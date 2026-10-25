@@ -118,10 +118,11 @@ typedef struct FtCollisionVectorPair {
 
 
 
+/* Début d'un FtAnimatedObjectTransform, vu par les sons des objets (seuls x et z sont lus). */
 typedef struct FtWorldObjectSoundPosition {
-    unsigned char pad_00[4];      /* 0x00 */
+    FtAddress32 spatial_object;   /* 0x00 */
     long position_x;              /* 0x04 */
-    unsigned char pad_08[4];      /* 0x08 */
+    long position_y;              /* 0x08 */
     long position_z;              /* 0x0C */
 } FtWorldObjectSoundPosition;
 
@@ -138,8 +139,8 @@ extern long g_app_observed_car_index;
 extern FtSimTrackCamera g_car_sound_track_references[];
 
 
-enum {
-    /* Proven by FtAnimatedObjectTransform size and 0x0042AA00 shl object id by 5. */
+enum FtWorldObjectSoundVoicesLayout {
+    /* Taille de FtAnimatedObjectTransform : l'original décale l'indice d'objet de 5 bits. */
     FT_WORLD_OBJECT_SOUND_VOICES_ANIMATED_OBJECT_TRANSFORM_STRIDE = 32
 };
 #define FT_WORLD_OBJECT_SOUND_VOICES_DOUBLE_AT(address) (*(double *)(uintptr_t)(address))
@@ -175,12 +176,16 @@ typedef struct FtDynamicEmitterRecord {
 } FtDynamicEmitterRecord;
 
 
+/* Même disposition que FtAnimatedObjectTransform (common/world/world.h). */
 typedef struct FtEmitterTransform {
-    unsigned char field_00[4];
+    FtAddress32 spatial_object;   /* 0 */
     long x;                       /* 4 */
     long y;                       /* 8 */
     long z;                       /* 12 */
-    unsigned char field_10[16];
+    long angle_x;                 /* 16 */
+    long angle_y;                 /* 20 */
+    long angle_z;                 /* 24 */
+    long movement_mode;           /* 28 */
 } FtEmitterTransform;
 #define FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_BASE ((unsigned char *)(uintptr_t)g_FtDynamicObjectEmitterTable)
 #define FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_RECORD ((FtDynamicEmitterRecord *)(void *)(FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_BASE + table_offset))
@@ -366,7 +371,7 @@ extern const double g_FtTransparentSpriteFixedPointOneOver1024;
 
 /* plot object update views. */
 
-enum {
+enum FtPlotObjectLayout {
     FT_PLOT_OBJECT_UPDATE_PLOT_OBJECT_COUNT = 200,
     FT_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_STRIDE = 0x20,
     FT_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_BOUNDS_STRIDE = 0x320
@@ -411,7 +416,7 @@ typedef struct FtPlotBoundsRecordPartial {
     long polygon_field_14;
     long polygon_field_18;
     long polygon_field_1c;
-    unsigned char unknown_20[FT_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_BOUNDS_STRIDE - 0x20];
+    unsigned char tail[FT_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_BOUNDS_STRIDE - 0x20]; /* Non lu par ces routines. */
 } FtPlotBoundsRecordPartial;
 #pragma pack(pop)
 
@@ -423,7 +428,7 @@ typedef struct FtPlotBoundsRecordPartial {
 
 /* super plot object update views. */
 
-enum {
+enum FtSuperPlotObjectLayout {
     FT_SUPER_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_STRIDE = 0x20,
     FT_SUPER_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_BOUNDS_STRIDE = 0x320
 };
@@ -491,7 +496,7 @@ typedef struct FtSuperPlotBoundsRecordPartial {
     long polygon_3_variant_5c;
     long polygon_3_index_60;
     long polygon_3_angle_64;
-    unsigned char unknown_68[FT_SUPER_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_BOUNDS_STRIDE - 0x68];
+    unsigned char tail[FT_SUPER_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_BOUNDS_STRIDE - 0x68]; /* Non lu par ces routines. */
 } FtSuperPlotBoundsRecordPartial;
 #pragma pack(pop)
 
@@ -599,24 +604,24 @@ extern double g_race_start_countdown_time;
     ((FtSimCar *)(uintptr_t)g_car_state_base)
 #pragma pack(push, 4)
 typedef struct FtLightningObjectPartial {
-    int32_t field_00;
+    int32_t unread_00;            /* Jamais lu par la mise à jour de l'éclair. */
     int32_t position_x_04;
     int32_t position_y_08;
     int32_t position_z_0c;
-    int32_t field_10;
+    int32_t unread_10;            /* Jamais lu par la mise à jour de l'éclair. */
     int32_t current_step_14;
     int32_t step_limit_18;
 } FtLightningObjectPartial;
 
 
 typedef struct FtLightningRuntimeRecordPartial {
-    int32_t field_00;
+    int32_t unread_00;            /* Jamais lu par la mise à jour de l'éclair. */
     int32_t coarse_x_04;
     int32_t coarse_y_08;
     int32_t coarse_z_0c;
     int32_t random_10;
     int32_t random_14;
-    int32_t field_18;
+    int32_t unread_18;            /* Jamais lu par la mise à jour de l'éclair. */
     FtAddress32 spatial_owner_1c;
 } FtLightningRuntimeRecordPartial;
 #pragma pack(pop)
@@ -680,7 +685,7 @@ typedef char FtType7StateProof[(sizeof(FtType7WorldObjectPartial)==28)?1:-1];
 
 /* deferred dynamic world object update views. */
 
-enum {
+enum FtDeferredDynamicWorldObjectLayout {
     FT_DEFERRED_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_STRIDE = 0x20,
     FT_DEFERRED_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_BOUNDS_STRIDE = 0x320
 };
@@ -756,7 +761,7 @@ typedef struct FtDynamicMeshBoundsPartial {
     long polygon_1_value_4_84;
     long polygon_1_value_5_88;
     long polygon_1_field_8c;
-    unsigned char unknown_90[FT_DEFERRED_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_BOUNDS_STRIDE - 0x90];
+    unsigned char tail[FT_DEFERRED_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_BOUNDS_STRIDE - 0x90]; /* Non lu par ces routines. */
 } FtDynamicMeshBoundsPartial;
 #pragma pack(pop)
 
