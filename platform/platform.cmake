@@ -34,7 +34,8 @@ FetchContent_MakeAvailable(SDL3)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "${FT_SAVED_MSVC_RUNTIME}")
 
 add_library(ft_platform STATIC
-    ${CMAKE_CURRENT_LIST_DIR}/ft_time.c)
+    ${CMAKE_CURRENT_LIST_DIR}/ft_time.c
+    ${CMAKE_CURRENT_LIST_DIR}/ft_window.c)
 target_include_directories(ft_platform PUBLIC ${PROJECT_SOURCE_DIR})
 target_link_libraries(ft_platform PUBLIC SDL3::SDL3-static)
 set_property(TARGET ft_platform PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")

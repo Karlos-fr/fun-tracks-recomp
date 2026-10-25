@@ -1,0 +1,241 @@
+/**
+ * @file ft_window.c
+ * @brief Fenêtre du jeu sur SDL3.
+ *
+ * Origine : FUN_WIN.EXE 0x00411FE0 (WinMain : classe de fenêtre et boucle des messages),
+ * 0x00412210 (MainWindowProc), 0x00412470 (RequestMainWindowClose) et la création de la fenêtre
+ * dans 0x0045B870 (InitializeDirectDrawDisplay).
+ */
+#include "platform/ft_window.h"
+
+#include <SDL3/SDL.h>
+/* Le jeu garde son point d'entrée : SDL_main.h sans remplacement de main. */
+#define SDL_MAIN_HANDLED
+#include <SDL3/SDL_main.h>
+
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#endif
+
+/** Fenêtre du jeu, ou NULL. */
+static SDL_Window *s_window;
+/** Non nul si la fenêtre courante couvre l'écran (mode plein écran). */
+static int s_is_fullscreen;
+/** Type de l'événement SDL propre à ft_window_request_close(). */
+static Uint32 s_close_event_type;
+/** Type de l'événement SDL d'activation (code 1 : active, 0 : inactive). */
+static Uint32 s_activation_event_type;
+
+#ifdef _WIN32
+/** Procédure de fenêtre de SDL, appelée après la nôtre. */
+static WNDPROC s_sdl_window_proc;
+
+/**
+ * @brief Procédure de fenêtre placée devant celle de SDL : relaie WM_ACTIVATEAPP.
+ *
+ * Le jeu de 1997 se mettait en pause sur WM_ACTIVATEAPP (MainWindowProc, 0x00412210). SDL ne
+ * signale le focus que pour la fenêtre au premier plan ; une fenêtre activée sans le premier plan
+ * (jeu lancé par un autre programme, comme le harnais) ne serait jamais active.
+ */
+static LRESULT CALLBACK activation_window_proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
+{
+    if (message == WM_ACTIVATEAPP) {
+        SDL_Event activation;
+
+        SDL_zero(activation);
+        activation.type = s_activation_event_type;
+        activation.user.code = wparam != 0;
+        SDL_PushEvent(&activation);
+    }
+    return CallWindowProcW(s_sdl_window_proc, window, message, wparam, lparam);
+}
+#endif
+
+int ft_window_initialize(void)
+{
+    /* Le jeu garde son propre point d'entrée (WinMain) : SDL n'y installe pas le sien. */
+    SDL_SetMainReady();
+    if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) {
+        return 0;
+    }
+    s_close_event_type = SDL_RegisterEvents(2);
+    s_activation_event_type = s_close_event_type + 1;
+    return s_close_event_type != 0;
+}
+
+void ft_window_shutdown(void)
+{
+    SDL_QuitSubSystem(SDL_INIT_VIDEO);
+}
+
+int ft_window_create(const char *title, int is_fullscreen, int client_width, int client_height)
+{
+    SDL_DisplayID display;
+    SDL_Rect bounds;
+
+    display = SDL_GetPrimaryDisplay();
+    s_is_fullscreen = is_fullscreen;
+    if (is_fullscreen) {
+        /* Fenêtre sans bord sur tout l'écran (WS_POPUP en 1997) ; DirectDraw la passe en exclusif. */
+        if (!SDL_GetDisplayBounds(display, &bounds)) {
+            return 0;
+        }
+        s_window = SDL_CreateWindow(title, bounds.w, bounds.h, SDL_WINDOW_HIDDEN | SDL_WINDOW_BORDERLESS);
+        if (s_window == NULL) {
+            return 0;
+        }
+        SDL_SetWindowPosition(s_window, bounds.x, bounds.y);
+    } else {
+        /* Zone cliente de la taille demandée, en haut à gauche de la zone de travail. */
+        s_window = SDL_CreateWindow(title, client_width, client_height, SDL_WINDOW_HIDDEN);
+        if (s_window == NULL) {
+            return 0;
+        }
+        if (SDL_GetDisplayUsableBounds(display, &bounds)) {
+            SDL_SetWindowPosition(s_window, bounds.x, bounds.y);
+        }
+    }
+#ifdef _WIN32
+    s_sdl_window_proc = (WNDPROC)SetWindowLongPtrW((HWND)ft_window_native_handle(), GWLP_WNDPROC,
+                                                   (LONG_PTR)activation_window_proc);
+#endif
+    return 1;
+}
+
+void ft_window_show(void)
+{
+    if (s_window != NULL) {
+        SDL_ShowWindow(s_window);
+        SDL_RaiseWindow(s_window);
+    }
+}
+
+void ft_window_destroy(void)
+{
+    if (s_window != NULL) {
+        SDL_DestroyWindow(s_window);
+        s_window = NULL;
+    }
+}
+
+void *ft_window_native_handle(void)
+{
+    if (s_window == NULL) {
+        return NULL;
+    }
+    return SDL_GetPointerProperty(SDL_GetWindowProperties(s_window), SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL);
+}
+
+void ft_window_get_client_rect(long rectangle[4])
+{
+    SDL_Rect bounds;
+    int x = 0;
+    int y = 0;
+    int width = 0;
+    int height = 0;
+
+    if (s_is_fullscreen) {
+        /* Plein écran : l'écran entier, comme GetSystemMetrics en 1997. */
+        if (SDL_GetDisplayBounds(SDL_GetPrimaryDisplay(), &bounds)) {
+            x = bounds.x;
+            y = bounds.y;
+            width = bounds.w;
+            height = bounds.h;
+        }
+    } else if (s_window != NULL) {
+        SDL_GetWindowPosition(s_window, &x, &y);
+        SDL_GetWindowSize(s_window, &width, &height);
+    }
+    rectangle[0] = x;
+    rectangle[1] = y;
+    rectangle[2] = x + width;
+    rectangle[3] = y + height;
+}
+
+void ft_window_set_cursor_visible(int is_visible)
+{
+    if (is_visible) {
+        SDL_ShowCursor();
+    } else {
+        SDL_HideCursor();
+    }
+}
+
+/**
+ * @brief Traduit un événement SDL en événement de fenêtre du jeu.
+ * @return 1 si l'événement concerne le jeu (event rempli), 0 sinon.
+ */
+static int translate_event(const SDL_Event *source, FtWindowEvent *event)
+{
+    event->kind = FT_WINDOW_EVENT_NONE;
+    if (source->type == s_close_event_type) {
+        event->kind = FT_WINDOW_EVENT_CLOSE;
+        return 1;
+    }
+    if (source->type == s_activation_event_type) {
+        event->kind = source->user.code ? FT_WINDOW_EVENT_ACTIVATED : FT_WINDOW_EVENT_DEACTIVATED;
+        return 1;
+    }
+    switch (source->type) {
+    case SDL_EVENT_QUIT:
+    case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
+        event->kind = FT_WINDOW_EVENT_CLOSE;
+        return 1;
+#ifndef _WIN32
+    /* Hors Windows, l'activité suit le focus de SDL. */
+    case SDL_EVENT_WINDOW_FOCUS_GAINED:
+        event->kind = FT_WINDOW_EVENT_ACTIVATED;
+        return 1;
+    case SDL_EVENT_WINDOW_FOCUS_LOST:
+        event->kind = FT_WINDOW_EVENT_DEACTIVATED;
+        return 1;
+#endif
+    case SDL_EVENT_WINDOW_MOVED:
+    case SDL_EVENT_WINDOW_RESIZED:
+        event->kind = FT_WINDOW_EVENT_MOVED;
+        return 1;
+    case SDL_EVENT_KEY_UP:
+        /* Alt+Entrée (WM_SYSKEYUP de la touche Entrée en 1997). */
+        if (source->key.key == SDLK_RETURN && (source->key.mod & SDL_KMOD_ALT) != 0) {
+            event->kind = FT_WINDOW_EVENT_TOGGLE_FULLSCREEN;
+            return 1;
+        }
+        return 0;
+    default:
+        return 0;
+    }
+}
+
+int ft_window_poll_event(FtWindowEvent *event)
+{
+    SDL_Event source;
+
+    while (SDL_PollEvent(&source)) {
+        if (translate_event(&source, event)) {
+            return 1;
+        }
+    }
+    event->kind = FT_WINDOW_EVENT_NONE;
+    return 0;
+}
+
+void ft_window_wait_event(FtWindowEvent *event)
+{
+    SDL_Event source;
+
+    for (;;) {
+        if (SDL_WaitEvent(&source) && translate_event(&source, event)) {
+            return;
+        }
+    }
+}
+
+void ft_window_request_close(void)
+{
+    SDL_Event close_event;
+
+    SDL_zero(close_event);
+    close_event.type = s_close_event_type;
+    SDL_PushEvent(&close_event);
+}

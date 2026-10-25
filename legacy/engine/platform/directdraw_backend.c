@@ -4,6 +4,7 @@
 #include <ddraw.h>
 #include <string.h>
 #include "tests/harness/ft_harness.h"
+#include "platform/ft_window.h"
 
 #include "platform/directdraw_backend.h"
 
@@ -132,14 +133,11 @@ int32_t __cdecl ft_platform_initialize_direct_draw_display(void)
     HRESULT cooperative_result;
 
     ft_render_initialize_direct_draw_surface_record_pools();
-    g_game_main_window=(FtAddress32)(uintptr_t)CreateWindowExA(
-        0x40000,g_application_window_class_name,g_application_window_title,
-        0x80080000,0,0,GetSystemMetrics(0),GetSystemMetrics(1),
-        NULL,NULL,(HINSTANCE)(uintptr_t)g_application_instance_handle,NULL);
+    /* Recomp (étape 5) : fenêtre de ft_window (SDL3) ; DirectDraw y dessine jusqu'à l'étape 6. */
+    if(!ft_window_create(g_application_window_title,g_app_fullscreen_graphics_mode_enabled,640,480)) return 0;
+    g_game_main_window=(FtAddress32)(uintptr_t)ft_window_native_handle();
     g_sound_window=g_game_main_window;
     if(g_game_main_window == 0) return 0;
-    UpdateWindow(FT_DDRAW_WINDOW);
-    SetFocus(FT_DDRAW_WINDOW);
     if(DirectDrawCreate(NULL,(LPDIRECTDRAW *)&g_direct_draw_interface,NULL)!=0) return 0;
     if (g_app_fullscreen_graphics_mode_enabled) {
         cooperative_result = IDirectDraw_SetCooperativeLevel(FT_DDRAW,FT_DDRAW_WINDOW,0x53);
@@ -153,26 +151,11 @@ int32_t __cdecl ft_platform_initialize_direct_draw_display(void)
     if(g_app_fullscreen_graphics_mode_enabled) {
         if(IDirectDraw_SetDisplayMode(FT_DDRAW,g_graphics_width,g_graphics_height,g_graphics_color_depth)!=0) return 0;
     } else {
-        LONG window_style;
+        /* La fenêtre décorée de 640 × 480 est faite par ft_window_create ; reste la profondeur
+         * de couleur du bureau, lue par la présentation en mode fenêtré. */
         desktop=GetDC(NULL);
         g_platform_desktop_color_depth=GetDeviceCaps(desktop,12)*GetDeviceCaps(desktop,14);
         ReleaseDC(NULL,desktop);
-        /* Keep the two style operations separate, as in the original. */
-        window_style=GetWindowLongA(FT_DDRAW_WINDOW,-16);
-        window_style &= 0x7fffffff;
-        window_style |= 0xc60000;
-        SetWindowLongA(FT_DDRAW_WINDOW,-16,window_style);
-        SetRect(&rectangle,0,0,640,480);
-        AdjustWindowRectEx(&rectangle,GetWindowLongA(FT_DDRAW_WINDOW,-16),
-            GetMenu(FT_DDRAW_WINDOW)!=NULL,GetWindowLongA(FT_DDRAW_WINDOW,-20));
-        SetWindowPos(FT_DDRAW_WINDOW,NULL,0,0,rectangle.right-rectangle.left,
-            rectangle.bottom-rectangle.top,0x16);
-        SetWindowPos(FT_DDRAW_WINDOW,(HWND)-2,0,0,0,0,0x13);
-        SystemParametersInfoA(0x30,0,&work_area,0);
-        GetWindowRect(FT_DDRAW_WINDOW,&rectangle);
-        if(rectangle.left<work_area.left) rectangle.left=work_area.left;
-        if(rectangle.top < work_area.top) rectangle.top=work_area.top;
-        SetWindowPos(FT_DDRAW_WINDOW,NULL,rectangle.left,rectangle.top,0,0,0x15);
     }
     // W12 PHASE: window_geometry END
 
@@ -259,7 +242,7 @@ int32_t __cdecl ft_platform_initialize_direct_draw_display(void)
     }
     // W12 PHASE: initial_palette END
     ft_platform_restore_lost_direct_draw_surfaces();
-    ShowWindow(FT_DDRAW_WINDOW,5);
+    ft_window_show();
     return 1;
 }
 
@@ -456,7 +439,7 @@ int32_t ft_platform_reinitialize_direct_draw_display_resources(void)
     }
 
     ft_platform_restore_lost_direct_draw_surfaces();
-    ShowWindow(FT_DDRAW_WINDOW, 5);
+    ft_window_show();
     return 1;
 }
 

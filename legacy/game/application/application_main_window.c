@@ -2,6 +2,7 @@
  * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
 #include "application/application_main_window.h"
 #include "platform/ft_time.h"
+#include "platform/ft_window.h"
 
 /* The WinMain file defines the DirectX GUIDs (INITGUID): the original keeps
  * them in this object's constants, 0x004793D8-0x00479567, right after those
@@ -17,13 +18,14 @@ DEFINE_GUID(g_net_direct_play_application_guid,
     0x1D29FDA4, 0x955E, 0x11D0, 0x98, 0x33, 0x00, 0x40, 0x05, 0x23, 0xDF, 0xFD);
 
 /* Origine : 0x00411FE0 WinMain. */
+/*
+ * Recomp (étape 5) : la fenêtre et ses événements viennent de ft_window (SDL3) ; plus de classe
+ * de fenêtre ni de boucle PeekMessage/GetMessage. Comme en 1997 : fenêtre active, un événement
+ * en attente est traité, sinon une image du jeu est jouée ; fenêtre inactive, on attend.
+ */
 int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR command_line, int show_command)
 {
-    struct FtWinMainLocals locals;
-    BOOL (FT_STDCALL *peek_proc)(LPMSG, HWND, UINT, UINT, UINT);
-    BOOL (FT_STDCALL *get_proc)(LPMSG, HWND, UINT, UINT);
-    LRESULT (FT_STDCALL *dispatch_proc)(const MSG *);
-    BOOL (FT_STDCALL *translate_proc)(const MSG *);
+    FtWindowEvent event;
 
     (void)previous;
     (void)command_line;
@@ -31,23 +33,10 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR command_line, i
 
     g_direct_play_application_guid_pointer = &g_net_direct_play_application_guid;
     g_application_instance_handle = (FtAddress32)(uintptr_t)instance;
-    g_app_main_window_cursor = (FtAddress32)(uintptr_t)LoadCursorA(0, IDC_ARROW);
 
-    locals.window_class.cbClsExtra = 0;
-    locals.window_class.cbWndExtra = 0;
-    locals.window_class.hInstance = (HINSTANCE)(uintptr_t)g_application_instance_handle;
-    locals.window_class.style = CS_DBLCLKS;
-    locals.window_class.lpfnWndProc = ft_app_main_window_proc;
-    locals.window_class.hIcon = LoadIconA(0, IDI_APPLICATION);
-    locals.window_class.hCursor = (HCURSOR)(uintptr_t)g_app_main_window_cursor;
-    locals.window_class.hbrBackground = (HBRUSH)GetStockObject(BLACK_BRUSH);
-    locals.window_class.lpszMenuName = 0;
-    locals.window_class.lpszClassName = g_application_window_class_name;
-
-    if ((((FtRegisterClassAAsIntProc)RegisterClassA)(&locals.window_class) & 0xffff) == 0) {
+    if (!ft_window_initialize()) {
         return 0;
     }
-
     /* Recomp (étape 5) : l'horloge vient de ft_time, plus du compteur Windows ni de winmm. */
     ft_time_initialize();
 
@@ -56,19 +45,12 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR command_line, i
         return 0;
     }
 
-    peek_proc = PeekMessageA;
-    get_proc = GetMessageA;
-    dispatch_proc = DispatchMessageA;
-    translate_proc = TranslateMessage;
-
     for (;;) {
         if (g_application_window_active != 0) {
-            if (peek_proc(&locals.message, 0, 0, 0, PM_NOREMOVE)) {
-                if (!get_proc(&locals.message, 0, 0, 0)) {
-                    return (int)locals.message.wParam;
+            if (ft_window_poll_event(&event)) {
+                if (!ft_app_handle_window_event(&event)) {
+                    break;
                 }
-                translate_proc(&locals.message);
-                dispatch_proc(&locals.message);
                 continue;
             }
             if (!ft_app_idle_frame_dispatch()) {
@@ -76,12 +58,13 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR command_line, i
             }
             continue;
         }
-        if (!get_proc(&locals.message, 0, 0, 0)) {
-            return (int)locals.message.wParam;
+        ft_window_wait_event(&event);
+        if (!ft_app_handle_window_event(&event)) {
+            break;
         }
-        translate_proc(&locals.message);
-        dispatch_proc(&locals.message);
     }
+    ft_window_shutdown();
+    return 0;
 }
 
 /* Origine : 0x00412170 IdleFrameDispatch. */
@@ -126,60 +109,57 @@ dispatch_active_phase:
 }
 
 /* Origine : 0x00412210 MainWindowProc. */
-LRESULT CALLBACK ft_app_main_window_proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
+/*
+ * Recomp (étape 5) : traite un événement de ft_window comme la procédure de fenêtre de 1997
+ * traitait ses messages. Renvoie 0 quand le jeu doit s'arrêter (WM_DESTROY puis PostQuitMessage).
+ */
+int ft_app_handle_window_event(const FtWindowEvent *event)
 {
-    switch (message) {
-    case WM_DESTROY:
+    switch (event->kind) {
+    case FT_WINDOW_EVENT_CLOSE:
+        /* WM_CLOSE détruisait la fenêtre ; WM_DESTROY arrêtait le jeu hors changement de mode. */
         if (g_graphics_mode_switch_in_progress == 0) {
             ft_app_shutdown_graphics_and_input();
-            PostQuitMessage(0);
-        }
-        return 0;
-
-    case WM_MOVE:
-    case WM_SIZE:
-        if (g_app_fullscreen_graphics_mode_enabled != 0) {
-            SetRect((RECT *)g_app_main_window_client_rectangle, 0, 0,
-                    GetSystemMetrics(0), GetSystemMetrics(1));
-        } else {
-            GetClientRect(window, (RECT *)g_app_main_window_client_rectangle);
-            ClientToScreen(window, (POINT *)g_app_main_window_client_rectangle);
-            ClientToScreen(window, (POINT *)(g_app_main_window_client_rectangle + 2));
+            ft_window_destroy();
+            return 0;
         }
         break;
 
-    case WM_ACTIVATEAPP:
-        g_application_window_active = wparam;
+    case FT_WINDOW_EVENT_MOVED:
+        ft_window_get_client_rect(g_app_main_window_client_rectangle);
         break;
 
-    case WM_SETCURSOR:
-        if (g_app_fullscreen_graphics_mode_enabled != 0) {
-            SetCursor(NULL);
-            return 1;
-        }
-        SetCursor((HCURSOR)(uintptr_t)g_app_main_window_cursor);
-        return 1;
+    case FT_WINDOW_EVENT_ACTIVATED:
+        g_application_window_active = 1;
+        /* WM_SETCURSOR : pas de pointeur en plein écran. */
+        ft_window_set_cursor_visible(g_app_fullscreen_graphics_mode_enabled == 0);
+        break;
 
-    case WM_CREATE:
-    case WM_KEYDOWN:
-        return 0;
+    case FT_WINDOW_EVENT_DEACTIVATED:
+        g_application_window_active = 0;
+        break;
 
-    case WM_SYSKEYUP:
-        if (wparam == 13 && g_application_subsystems_initialized == 1) {
+    case FT_WINDOW_EVENT_TOGGLE_FULLSCREEN:
+        /* Alt+Entrée : la fenêtre est refaite dans l'autre mode. */
+        if (g_application_subsystems_initialized == 1) {
             g_graphics_mode_switch_in_progress = 1;
             ft_platform_release_direct_input();
             ft_render_shutdown_graphics_backend();
-            DestroyWindow((HWND)(uintptr_t)g_game_main_window);
+            ft_window_destroy();
             g_app_fullscreen_graphics_mode_enabled =
                 g_app_fullscreen_graphics_mode_enabled == 0;
             ft_render_initialize_graphics_backend();
             ft_platform_initialize_direct_input(FT_DIRECTINPUT_ORIGINAL_REPEAT_DELAY_MS,
                                   FT_DIRECTINPUT_ORIGINAL_REPEAT_INTERVAL_MS);
+            ft_window_set_cursor_visible(g_app_fullscreen_graphics_mode_enabled == 0);
             g_graphics_mode_switch_in_progress = 0;
         }
         break;
+
+    default:
+        break;
     }
-    return DefWindowProcA(window, message, wparam, lparam);
+    return 1;
 }
 
 /* Origine : 0x004123A0 ReadApplicationClockMilliseconds. */
@@ -212,7 +192,7 @@ initialization_failed:
 /* Origine : 0x00412470 RequestMainWindowClose. */
 void ft_app_request_main_window_close(void)
 {
-    PostMessageA((HWND)(uintptr_t)g_game_main_window, WM_CLOSE, 0, 0);
+    ft_window_request_close();
 }
 
 /* Origine : 0x00412490 ShutdownGraphicsAndInput. */
@@ -263,9 +243,6 @@ long g_application_window_active;
 
 /* Origine : 0x004C5350 g_FtMainWindowClientRectangle. */
 long g_app_main_window_client_rectangle[4];
-
-/* Origine : 0x004C5360 g_FtMainWindowCursor. */
-FtAddress32 g_app_main_window_cursor;
 
 /* Origine : 0x004C5390 g_FtApplicationSubsystemsInitialized. */
 long g_application_subsystems_initialized;

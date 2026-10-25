@@ -17,7 +17,6 @@
 extern const GUID g_net_direct_play_application_guid;
 extern const GUID *g_direct_play_application_guid_pointer;
 extern FtAddress32 g_application_instance_handle;
-extern FtAddress32 g_app_main_window_cursor;
 extern long g_application_window_active;
 extern char g_application_window_class_name[];
 extern long g_application_lifecycle_phase;
@@ -47,7 +46,8 @@ extern int ft_render_shutdown_graphics_backend(void);
 
 int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR command_line, int show_command);
 long ft_app_idle_frame_dispatch(void);
-LRESULT CALLBACK ft_app_main_window_proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+struct FtWindowEvent;
+int ft_app_handle_window_event(const struct FtWindowEvent *event);
 long ft_app_read_application_clock_milliseconds(void);
 int ft_app_initialize_application_subsystems(void);
 void ft_app_request_main_window_close(void);
