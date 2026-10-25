@@ -43,8 +43,6 @@ extern "C" {
 #define g_ShutdownState g_gfx_is_sound_queue_enabled
 #define g_GraphicsResourceGroupA \
     (g_menu_palette_resources.sprite_handles)
-#define g_GraphicsResourceGroupB \
-    ((unsigned long *)(void *)g_FtOpaqueZeroFillRegion_004BE7D0)
 
 /* Owned data, in original address order. */
 
@@ -706,11 +704,11 @@ int ft_gfx_shutdown_game_runtime_resources(void)
         ++resource;
     } while (resource < g_GraphicsResourceGroupA + 5);
 
-    resource = g_GraphicsResourceGroupB;
+    resource = (unsigned long *)g_menu_car_icons;
     do {
         if (*resource != 0) ft_render_software_renderer_dispatch20(0, *resource);
         ++resource;
-    } while (resource < g_GraphicsResourceGroupB + 12);
+    } while (resource < (unsigned long *)g_menu_car_icons + 12);
 
     operator delete((void *)g_game_active_palette_buffer_address);
     operator delete((void *)g_menu_white_palette);

@@ -191,7 +191,7 @@ extern uint32_t g_app_shutdown_renderer_handles[4];
 
 extern int32_t g_menu_renderer_offsets[8];
 extern uint8_t g_FtObservedInitializedBlock_0047E4D8[128];
-extern uint8_t g_FtOpaqueZeroFillRegion_004BE7D0[48];
+extern FtAddress32 g_menu_car_icons[12];
 
 #define g_menu_snapshot_player_mode (*(int16_t *)&g_menu_snapshot_player_mode)
 #define g_gfx_software_framebuffer (*(FtAddress32 *)&g_gfx_software_framebuffer)
@@ -1000,7 +1000,7 @@ label_0040AE0E:
                     eax = scratch.participant_positions[position_index] + 105;
                     ecx = FT_I(esi - 323);
                     position_index += 2;
-                    edx = FT_I(((unsigned long)(uintptr_t)g_FtOpaqueZeroFillRegion_004BE7D0) + ecx * 4);
+                    edx = g_menu_car_icons[ecx];
                     ft_app_draw_software_resource_at_pixel_position(edx, ebp, eax);
                     sprintf(formatted_name, "%s", (const char *)(uintptr_t)edi);
                     eax = scratch.participant_positions[position_index - 2] + 127;

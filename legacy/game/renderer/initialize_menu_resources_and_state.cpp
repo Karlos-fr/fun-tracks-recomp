@@ -152,7 +152,7 @@ long ft_gfx_initialize_menu_resources_and_state(void)
     (*(unsigned long *)&g_menu_credits_second_sprite) = ft_render_software_renderer_dispatch20((FtAddress32)(uintptr_t)parameter_record, 0);
 
     /* Twelve handles occupy consecutive DWORD slots, independent of image rows. */
-    sprite_cursor = (FtAddress32 *)(void *)g_FtOpaqueZeroFillRegion_004BE7D0;
+    sprite_cursor = g_menu_car_icons;
     row_offset = 0;
     do {
         column_offset = row_offset;

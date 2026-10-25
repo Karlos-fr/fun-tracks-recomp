@@ -218,7 +218,7 @@ extern uint8_t g_FtObservedByteLookup_0047DC68[256];
 extern uint8_t g_FtObservedByteLookup_0047DD68[256];
 extern uint8_t g_FtObservedInitializedBlock_0047E4D8[128];
 extern int32_t g_menu_renderer_offsets[8];
-extern uint8_t g_FtOpaqueZeroFillRegion_004BE7D0[48];
+extern FtAddress32 g_menu_car_icons[12];
 extern FtAddress32 g_menu_snapshot_page;
 extern unsigned short g_menu_snapshot_player_mode;
 extern uint32_t g_app_shutdown_renderer_handles[4];

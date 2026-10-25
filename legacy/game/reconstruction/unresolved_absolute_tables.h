@@ -19,7 +19,7 @@ extern uint8_t g_FtObservedInitializedBlock_00497290[32];
 extern uint8_t g_FtObservedInitializedBlock_00498388[208];
 extern uint8_t g_FtObservedInitializedBlock_00498480[152];
 extern uint8_t g_FtObservedInitializedBlock_00499928[352];
-extern uint8_t g_FtOpaqueZeroFillRegion_004BE7D0[48];
+extern FtAddress32 g_menu_car_icons[12];
 extern uint8_t g_FtOpaqueZeroFillRegion_0051FB70[8];
 extern uint8_t g_FtOpaqueZeroFillRegion_0051FD28[256];
 extern uint8_t g_FtOpaqueZeroFillRegion_00525E50[8];

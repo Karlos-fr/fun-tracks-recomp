@@ -18,8 +18,9 @@ extern uint8_t g_FtObservedInitializedBlock_00497290[32];
 /* Defined by game_lifecycle_graphics.c (0x00498388). */
 extern uint8_t g_FtObservedInitializedBlock_00498388[208];
 
-// GLOBAL: FUNWIN 0x004BE7D0
-uint8_t g_FtOpaqueZeroFillRegion_004BE7D0[48];
+/** Vignettes 51 x 44 des voitures tirées des graphismes système, dessinées à côté du nom de chaque joueur réseau. */
+/* Origine : 0x004BE7D0 g_FtOpaqueZeroFillRegion_004BE7D0+0x0. */
+FtAddress32 g_menu_car_icons[12];
 
 // GLOBAL: FUNWIN 0x00525E50
 uint8_t g_FtOpaqueZeroFillRegion_00525E50[8];

@@ -1,0 +1,2 @@
+{"block": "g_FtOpaqueZeroFillRegion_004BE7D0", "address": "0x004BE7D0",
+ "fields": [{"offset": 0, "name": "g_menu_car_icons", "type": "FtAddress32", "count": 12, "doc": "Vignettes 51 x 44 des voitures tirées des graphismes système, dessinées à côté du nom de chaque joueur réseau."}]}

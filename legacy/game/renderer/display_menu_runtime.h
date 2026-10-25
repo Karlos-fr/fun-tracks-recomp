@@ -210,7 +210,7 @@ extern FtAddress32 g_menu_car_select_sprite;
 extern long g_menu_frame_tick;
 extern long g_menu_car_spin_time;
 extern FtAddress32 g_menu_intro_videos[6];
-extern unsigned char g_FtOpaqueZeroFillRegion_004BE7D0[48];
+extern FtAddress32 g_menu_car_icons[12];
 extern long g_menu_is_track_picture_refresh_requested;
 extern FtAddress32 g_software_render_shared_workspace;
 extern char g_menu_color_file_path[23];
