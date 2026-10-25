@@ -2,6 +2,7 @@
 #define FUNTRACKS_CAR_SIMULATION_RUNTIME_H
 
 #include "base_types.h"
+#include "settings/game_settings.h"
 #include "math/game_math.h"
 
 #include "base_types.h"
@@ -223,7 +224,6 @@ extern long g_FtRaceTimeSnapshotHighByOffset553094;
 extern long g_FtObservedCarSwitchDelay;
 extern FtDoubleLongPair g_FtCurrentLapRecordTime;
 
-extern uint8_t g_FtFunWinBtzBuffer[1431];
 extern long g_FtCarSoundReferenceVariant;
 extern long g_FtGameStateByOffset4949C0;
 
@@ -333,10 +333,9 @@ extern unsigned long g_FtCarMeshBufferAnchor[22000];
 #define FT_CAR_STATE_MOTION_TABLE_DOUBLE(table_, index_) \
     (*(double *)(void *)((unsigned char *)(table_) + ((index_) * 8)))
 
+/* Meilleur temps total du circuit index_ (première ligne du tableau). */
 #define FT_CAR_STATE_MOTION_TRACK_COMPARISON_VALUE(index_) \
-    (*(const double *)(const void *) \
-        ((const unsigned char *)(g_FtFunWinBtzBuffer + 467) + \
-        ((index_) * 120)))
+    (g_settings_race.track_records[(index_)].race.times_s[0])
 
 #define FT_CAR_STATE_MOTION_WHEEL_MESH_COUNTS \
     ((long *)(void *)*(FtAddress32 *)(void *)g_FtObservedAbsoluteData_00563DAC)
@@ -365,7 +364,7 @@ extern unsigned long g_FtCarMeshBufferAnchor[22000];
 
 #define FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK g_FtObservedAbsoluteData_004C5AC8
 
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionCursor (*(long *)(g_FtFunWinBtzBuffer + 0xf7))
+#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionCursor g_settings_race.cd_track
 
 #define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtObservedGlobal_00494970 g_FtGamePaused
 

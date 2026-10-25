@@ -52,7 +52,6 @@ extern FtAddress32 g_FtWorkAllocationByOffset5C2F18;
 extern unsigned char g_FtObservedAbsoluteData_005C2F20[12];
 extern FtAddress32 g_FtObservedAbsoluteData_005C2F30;
 extern FtAddress32 g_FtObservedAbsoluteData_005C2F34;
-extern uint8_t g_FtFunWinBtzBuffer[1431];
 extern FtAddress32 g_FtLevelMeshData;
 extern FtAddress32 g_FtAnimatedObjectCountPointer;
 extern char g_FtTrackRegionName[128];

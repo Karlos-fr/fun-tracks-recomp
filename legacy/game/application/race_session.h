@@ -199,7 +199,6 @@ extern long WriteExactFileContents(
     long byte_count);
 extern unsigned char g_FtGraphicsBackendConfigBlock[768];
 extern FtAddress32 g_FtSessionTrackedAllocationByOffset525E94;
-extern unsigned char g_FtFunWinBtzBuffer[1431];
 extern long g_FtRaceModeByOffset552F10;
 extern FtAddress32 g_FtFrameBuffer;
 

@@ -3,6 +3,7 @@
  * before it belongs to car_simulation_runtime (0x0043EF10).
  */
 #include "application/render_race_hud_status.h"
+#include "settings/game_settings.h"
 #include "renderer/software_render_parameters.h"
 extern long g_FtGraphicsModeSelection;
 
@@ -379,17 +380,17 @@ void RenderRaceHUDStatus(long car_index, void *effect_context)
         car = FT_HUD_FT_CAR_BASE+car_offset;
         if (FT_HUD_FT_L(car, 0x39c) == FT_HUD_g_FtCurrentLapOrPosition && FT_HUD_FT_L(car, 0x528) == 0 &&
                 (FT_HUD_g_FtObservedGlobal_00494970 == 0 || FT_HUD_g_FtRaceMode != 2)) {
-            if ((*(long *)(g_FtFunWinBtzBuffer + 0x593)) == 0) {
+            if (g_settings_race.language == 0) {
                 sprintf(text, "WARNING, YOU'RE LAST!");
-            } else if ((*(long *)(g_FtFunWinBtzBuffer + 0x593)) == 1) {
+            } else if (g_settings_race.language == 1) {
                 sprintf(text, "SIE SIND LETZTER!");
-            } else if ((*(long *)(g_FtFunWinBtzBuffer + 0x593)) == 2) {
+            } else if (g_settings_race.language == 2) {
                 sprintf(text, "ATTENZIONE, SEI ULTIMO");
-            } else if ((*(long *)(g_FtFunWinBtzBuffer + 0x593)) == 3) {
+            } else if (g_settings_race.language == 3) {
                 sprintf(text, "AVISO, ERES EL ULTIMO");
-            } else if ((*(long *)(g_FtFunWinBtzBuffer + 0x593)) == 4) {
+            } else if (g_settings_race.language == 4) {
                 sprintf(text, "VARNING, DU LIGGER SIST!");
-            } else if ((*(long *)(g_FtFunWinBtzBuffer + 0x593)) == 5) {
+            } else if (g_settings_race.language == 5) {
                 sprintf(text, "ATTENTION, VOUS ETES DERNIER!");
             }
             if (car_index == 0 && FT_HUD_g_FtGameStateByOffset55306C == 0) {

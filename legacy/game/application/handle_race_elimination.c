@@ -6,6 +6,7 @@
  * so the two routines were separate files.
  */
 #include "application/handle_race_elimination.h"
+#include "settings/game_settings.h"
 
 #define FT_CAR_STRIDE_23620 0x484c
 #define FT_CARS_23620 ((FtRaceEliminationCar23620 *)(uintptr_t)g_FtCarStateBase)
@@ -118,17 +119,17 @@ void HandleRaceElimination(void)
         }
     }
 
-    if ((*(long *)(g_FtFunWinBtzBuffer + 0x593)) == 0) {
+    if (g_settings_race.language == 0) {
         sprintf(message, "%s IS OUT", FT_PARTICIPANTS_23620[selected_index].text_3c);
-    } else if ((*(long *)(g_FtFunWinBtzBuffer + 0x593)) == 1) {
+    } else if (g_settings_race.language == 1) {
         sprintf(message, "%s IST AUSGESCHIEDEN", FT_PARTICIPANTS_23620[selected_index].text_3c);
-    } else if ((*(long *)(g_FtFunWinBtzBuffer + 0x593)) == 2) {
+    } else if (g_settings_race.language == 2) {
         sprintf(message, "%s \310 FUORI", FT_PARTICIPANTS_23620[selected_index].text_3c);
-    } else if ((*(long *)(g_FtFunWinBtzBuffer + 0x593)) == 3) {
+    } else if (g_settings_race.language == 3) {
         sprintf(message, "%s ESTA FUERA", FT_PARTICIPANTS_23620[selected_index].text_3c);
-    } else if ((*(long *)(g_FtFunWinBtzBuffer + 0x593)) == 4) {
+    } else if (g_settings_race.language == 4) {
         sprintf(message, "%s bR UTE", FT_PARTICIPANTS_23620[selected_index].text_3c);
-    } else if ((*(long *)(g_FtFunWinBtzBuffer + 0x593)) == 5) {
+    } else if (g_settings_race.language == 5) {
         sprintf(message, "%s EST ELIMINE", FT_PARTICIPANTS_23620[selected_index].text_3c);
     }
 

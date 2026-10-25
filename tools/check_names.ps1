@@ -32,6 +32,8 @@ foreach ($dir in 'game', 'render', 'platform', 'tests', 'legacy') {
         $lineNumber = 0
         foreach ($line in Get-Content $file.FullName) {
             $lineNumber++
+            # Les commentaires d'origine citent le nom du decomp, par définition.
+            if ($line -match 'Origine : 0x[0-9A-Fa-f]{8}') { continue }
             foreach ($rule in $rules) {
                 if ($rule.Name -like '*FtAddress32*' -and $relative.StartsWith('legacy/')) { continue }
                 if ($line -cmatch $rule.Pattern) {

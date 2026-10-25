@@ -4,6 +4,7 @@
  * Canonical grouping 00414D80..00416190; original object boundary unproven.
  */
 #include "world/track_geometry_loading.h"
+#include "settings/game_settings.h"
 
 #include <math.h>
 /* Only sprintf is used here; retain the opaque 32-bit stream declarations below. */
@@ -100,7 +101,6 @@ extern FtAddress32 g_FtWorkAllocationByOffset5C2F18;
 extern unsigned char g_FtObservedAbsoluteData_005C2F20[12];
 extern FtAddress32 g_FtObservedAbsoluteData_005C2F30;
 extern FtAddress32 g_FtObservedAbsoluteData_005C2F34;
-extern uint8_t g_FtFunWinBtzBuffer[1431];
 
 extern void BuildTrackTriangleConnectivityIndex(void);
 extern void FindNextValidTrackGridEntry(short entry, short side, short step);
@@ -176,7 +176,7 @@ long LoadTrackTriangleData(void)
         participant_offset = 76;
         work_offset = 124;
         do {
-            mode = (*(long *)(g_FtFunWinBtzBuffer + 12));
+            mode = g_settings_race.difficulty;
             switch ((unsigned long)mode) {
             case 0:
                 *(double *)(void *)FT_WORK_RECORD(work_offset) =

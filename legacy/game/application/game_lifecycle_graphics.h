@@ -106,7 +106,6 @@ extern FtAddress32 g_FtCarStateBase;
 extern long g_FtConfirmationPromptMode;
 extern long g_FtActiveCarCount;
 extern long g_FtGameLifecycleState;
-extern uint8_t g_FtFunWinBtzBuffer[1431];
 extern int32_t g_FtLftFontSlotLoadedByOffset5C80B0[13093];
 extern char g_FtParticipantQuitTextsByLanguage[900];
 extern char g_FtInsertCdPromptTextByLanguage[6][2][50];

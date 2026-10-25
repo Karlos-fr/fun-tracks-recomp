@@ -54,7 +54,6 @@ typedef struct FtOptionRecord {
 } FtOptionRecord;
 
 extern unsigned char g_FtObservedDataBlock_00404A40_004BE768[100];
-extern unsigned char g_FtObservedAbsoluteData_004BF580[1431];
 extern int32_t g_FtCheatIndexOrderByOffset4BE6E0[11];
 extern FtAddress32 g_FtObservedPointer_0047E558[12];
 

@@ -7,6 +7,7 @@
  */
 #define FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS
 #include "application/race_session.h"
+#include "settings/game_settings.h"
 extern long g_FtGraphicsModeSelection;
 #include "application/level_mesh_processing.h"
 #include <math.h>
@@ -378,7 +379,7 @@ cleanup:
 #define FT_LFT_FONT_52862C (*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x4c))
 #define FT_LFT_FONT_528644 (*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x64))
 #define FT_LFT_FONT_528650 (*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x70))
-#define FT_FUN_WIN_BTZ_BUFFER ((void *)g_FtFunWinBtzBuffer)
+#define FT_FUN_WIN_BTZ_BUFFER ((void *)&g_settings_race)
 #define FT_FUN_WIN_BTZ_FILE_NAME "fun_win.btz"
 #define FT_MAIN_MEMORY_ARENA g_FtMainMemoryArenaByOffset55307C
 
@@ -798,8 +799,8 @@ uint8_t g_FtObservedAbsoluteData_005285E0[536];
 
 
 
-// GLOBAL: FUNWIN 0x005c2170
-uint8_t g_FtFunWinBtzBuffer[1431];
+/* Origine : 0x005C2170 g_FtFunWinBtzBuffer. */
+FtSettings g_settings_race;
 
 
 /* Tracking declarations are read here so the 21 existing bodies keep their context. */

@@ -98,7 +98,6 @@ extern void __cdecl UpdateAndRenderMainMenu(void);
 extern int __cdecl ProcessMainMenuInputAndState(unsigned char input_code, signed char command);
 extern uint8_t g_FtObservedByteLookup_0047DD68[256];
 extern char g_FtNetworkGameText[13];
-extern unsigned char g_FtObservedAbsoluteData_004BF580[1431];
 extern char g_FtTrackText[6];
 
 extern FtMenuObjectRecord g_FtMenuObjectBank1Records[24];

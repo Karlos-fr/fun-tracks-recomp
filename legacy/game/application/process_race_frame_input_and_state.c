@@ -7,6 +7,7 @@
  * it stay with it (no evidence either way).
  */
 #include "application/process_race_frame_input_and_state.h"
+#include "settings/game_settings.h"
 #include "math/game_math.h"
 extern long g_FtGraphicsModeSelection;
 #include <math.h>
@@ -335,19 +336,19 @@ void ProcessRaceFrameInputAndState(void)
                             UpdateCdAudioStatus();
                             if ((*(long *)&g_FtCdAudioStateStorage) == 1) {
                                 ReadCdAudioDiscTrackInformation();
-                                if ((*(long *)(g_FtFunWinBtzBuffer + 0xf7)) > -1) {
-                                    (*(long *)(g_FtFunWinBtzBuffer + 0xf7))--;
+                                if (g_settings_race.cd_track > -1) {
+                                    g_settings_race.cd_track--;
                                 }
-                                if ((*(long *)(g_FtFunWinBtzBuffer + 0xf7)) == 0) {
+                                if (g_settings_race.cd_track == 0) {
                                     g_FtSelectedCdTrackNumberByOffset552E54 = ((const long *)((g_FtObservedAbsoluteData_00497CE8 + 108) + 0x144))[g_FtSelectedTrackIndex];
                                     if (g_FtSelectedCdTrackNumberByOffset552E54 > (*(long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x124))) {
                                         g_FtSelectedCdTrackNumberByOffset552E54 = (*(long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x124));
                                     }
-                                } else if ((*(long *)(g_FtFunWinBtzBuffer + 0xf7)) == -1) {
+                                } else if (g_settings_race.cd_track == -1) {
                                     g_FtSelectedCdTrackNumberByOffset552E54 = (long)(ft_math_draw_random_unit() *
                                         (*(long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x124)) + 1.0);
                                 } else {
-                                    g_FtSelectedCdTrackNumberByOffset552E54 = (*(long *)(g_FtFunWinBtzBuffer + 0xf7));
+                                    g_FtSelectedCdTrackNumberByOffset552E54 = g_settings_race.cd_track;
                                 }
                                 PlayCdAudioTrack(g_FtSelectedCdTrackNumberByOffset552E54);
                             }
@@ -363,19 +364,19 @@ void ProcessRaceFrameInputAndState(void)
                                 UpdateCdAudioStatus();
                                 if ((*(long *)&g_FtCdAudioStateStorage) == 1) {
                                     ReadCdAudioDiscTrackInformation();
-                                    if ((*(long *)(g_FtFunWinBtzBuffer + 0xf7)) < (*(long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x124))) {
-                                        (*(long *)(g_FtFunWinBtzBuffer + 0xf7))++;
+                                    if (g_settings_race.cd_track < (*(long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x124))) {
+                                        g_settings_race.cd_track++;
                                     }
-                                    if ((*(long *)(g_FtFunWinBtzBuffer + 0xf7)) == 0) {
+                                    if (g_settings_race.cd_track == 0) {
                                         g_FtSelectedCdTrackNumberByOffset552E54 = ((const long *)((g_FtObservedAbsoluteData_00497CE8 + 108) + 0x144))[g_FtSelectedTrackIndex];
                                         if (g_FtSelectedCdTrackNumberByOffset552E54 > (*(long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x124))) {
                                             g_FtSelectedCdTrackNumberByOffset552E54 = (*(long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x124));
                                         }
-                                    } else if ((*(long *)(g_FtFunWinBtzBuffer + 0xf7)) == -1) {
+                                    } else if (g_settings_race.cd_track == -1) {
                                         g_FtSelectedCdTrackNumberByOffset552E54 = (long)(ft_math_draw_random_unit() *
                                             (*(long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x124)) + 1.0);
                                     } else {
-                                        g_FtSelectedCdTrackNumberByOffset552E54 = (*(long *)(g_FtFunWinBtzBuffer + 0xf7));
+                                        g_FtSelectedCdTrackNumberByOffset552E54 = g_settings_race.cd_track;
                                     }
                                     PlayCdAudioTrack(g_FtSelectedCdTrackNumberByOffset552E54);
                                 }
@@ -417,12 +418,12 @@ void ProcessRaceFrameInputAndState(void)
 
     /* Blocs 16-17: modal key mapping and accept action. */
     if ((*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x4)) == 1) {
-        if ((GetKeyboardKeyState(0x15) == 1 && (*(long *)(g_FtFunWinBtzBuffer + 0x593)) == 0) ||
-            (GetKeyboardKeyState(0x24) == 1 && (*(long *)(g_FtFunWinBtzBuffer + 0x593)) == 1) ||
-            (GetKeyboardKeyState(0x1f) == 1 && (*(long *)(g_FtFunWinBtzBuffer + 0x593)) == 2) ||
-            (GetKeyboardKeyState(0x1f) == 1 && (*(long *)(g_FtFunWinBtzBuffer + 0x593)) == 3) ||
-            (GetKeyboardKeyState(0x24) == 1 && (*(long *)(g_FtFunWinBtzBuffer + 0x593)) == 4) ||
-            (GetKeyboardKeyState(0x18) == 1 && (*(long *)(g_FtFunWinBtzBuffer + 0x593)) == 5)) {
+        if ((GetKeyboardKeyState(0x15) == 1 && g_settings_race.language == 0) ||
+            (GetKeyboardKeyState(0x24) == 1 && g_settings_race.language == 1) ||
+            (GetKeyboardKeyState(0x1f) == 1 && g_settings_race.language == 2) ||
+            (GetKeyboardKeyState(0x1f) == 1 && g_settings_race.language == 3) ||
+            (GetKeyboardKeyState(0x24) == 1 && g_settings_race.language == 4) ||
+            (GetKeyboardKeyState(0x18) == 1 && g_settings_race.language == 5)) {
             if (g_FtObservedAbsoluteData_00552F18 > 1 && g_FtObservedAbsoluteData_00552F18 < 4) {
                 g_FtObservedAbsoluteData_00563D8C = 1;
             }
@@ -641,8 +642,8 @@ void ProcessActiveCarKeyboardControls(void)
 #define FT_SELECTED_TRACK_FOR_GHOST g_FtSelectedTrackIndex
 #define FT_PARTICIPANT_BASE_FOR_GHOST g_FtRaceParticipantBase
 #define FT_TRACK_SCORE_BASE ((long *)g_FtObservedAbsoluteData_00563D00)
-#define FT_CAMPAIGN_CODE (*(long *)(g_FtFunWinBtzBuffer + 243))
-#define FT_RESULT_POSITION_BASE ((long *)(g_FtFunWinBtzBuffer + 307))
+#define FT_CAMPAIGN_CODE g_settings_race.track_index
+#define FT_RESULT_POSITION_BASE ((long *)&g_settings_race.participant_order[0])
 #define FT_POINTS_BY_PLACE ((const long *)(g_FtObservedInitializedBlock_004929F8 + 28))
 #define FT_PRIMARY_CAR_STATE ((FtGhostRecordingCarPartial *)g_FtCarStateBase)
 /* Every word copy reloads these globals in the original. */
@@ -801,11 +802,7 @@ void SaveGhostCarRecording(void)
 #undef FT_SAVE_FRAME_INDEX
 #undef FT_GHOST_FRAME_CURSOR
 #undef FT_GHOST_BUFFER_FULL
-#define FT_FUN_WIN_BTZ_SIZE 1431
-#define FT_FUN_WIN_BTZ_SOURCE_STATE_OFFSET 263
-#define FT_FUN_WIN_BTZ_GRAPHICS_MODE_OFFSET 267
-#define FT_FUN_WIN_BTZ_SHUFFLE_TABLE_OFFSET 307
-#define FT_FUN_WIN_BTZ_BUFFER ((void *)g_FtFunWinBtzBuffer)
+#define FT_FUN_WIN_BTZ_ORDER g_settings_race.participant_order
 #define FT_FUN_WIN_BTZ_FILE_NAME "fun_win.btz"
 #define FT_CD_TRACK_SELECTION g_FtCdTrackSelectionByOffset527F6C
 #define FT_RACE_MODE g_FtRaceModeByOffset552F10
@@ -842,24 +839,19 @@ void SaveFunWinBtzState(void)
                 ++shuffle_step;
                 first_index = (int)(ft_math_draw_random_unit() * entry_count);
                 second_index = (int)(ft_math_draw_random_unit() * FT_ACTIVE_CAR_COUNT);
-                first_value = ((int *)(g_FtFunWinBtzBuffer + FT_FUN_WIN_BTZ_SHUFFLE_TABLE_OFFSET))[first_index];
-                ((int *)(g_FtFunWinBtzBuffer + FT_FUN_WIN_BTZ_SHUFFLE_TABLE_OFFSET))[first_index] =
-                    ((int *)(g_FtFunWinBtzBuffer + FT_FUN_WIN_BTZ_SHUFFLE_TABLE_OFFSET))[second_index];
+                first_value = FT_FUN_WIN_BTZ_ORDER[first_index];
+                FT_FUN_WIN_BTZ_ORDER[first_index] = FT_FUN_WIN_BTZ_ORDER[second_index];
                 entry_count = FT_ACTIVE_CAR_COUNT;
-                ((int *)(g_FtFunWinBtzBuffer + FT_FUN_WIN_BTZ_SHUFFLE_TABLE_OFFSET))[second_index] = first_value;
+                FT_FUN_WIN_BTZ_ORDER[second_index] = first_value;
             } while (shuffle_step < entry_count);
         }
     }
-    *(int *)(g_FtFunWinBtzBuffer + FT_FUN_WIN_BTZ_SOURCE_STATE_OFFSET) = FT_SESSION_SAVE_SOURCE_STATE;
-    *(int *)(g_FtFunWinBtzBuffer + FT_FUN_WIN_BTZ_GRAPHICS_MODE_OFFSET) = FT_GRAPHICS_MODE_SELECTION;
-    WriteExactFileContents(FT_FUN_WIN_BTZ_FILE_NAME,
-                           FT_FUN_WIN_BTZ_BUFFER, FT_FUN_WIN_BTZ_SIZE);
+    /* La taille de vue et la résolution changées pendant la course sont gardées. */
+    g_settings_race.view_size_index = FT_SESSION_SAVE_SOURCE_STATE;
+    g_settings_race.resolution = FT_GRAPHICS_MODE_SELECTION;
+    WriteExactFileContents(FT_FUN_WIN_BTZ_FILE_NAME, &g_settings_race, sizeof(g_settings_race));
 }
-#undef FT_FUN_WIN_BTZ_SIZE
-#undef FT_FUN_WIN_BTZ_SOURCE_STATE_OFFSET
-#undef FT_FUN_WIN_BTZ_GRAPHICS_MODE_OFFSET
-#undef FT_FUN_WIN_BTZ_SHUFFLE_TABLE_OFFSET
-#undef FT_FUN_WIN_BTZ_BUFFER
+#undef FT_FUN_WIN_BTZ_ORDER
 #undef FT_FUN_WIN_BTZ_FILE_NAME
 #undef FT_CD_TRACK_SELECTION
 #undef FT_RACE_MODE

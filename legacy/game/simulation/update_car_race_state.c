@@ -9,6 +9,7 @@
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
 #include "simulation/update_car_race_state.h"
+#include "settings/game_settings.h"
 #include "simulation/update_car_track_collision_state.h"
 #include <math.h>
 #include <stdlib.h>
@@ -391,22 +392,22 @@ void UpdateCarRaceState(long car_index)
                 FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_3b4_history[0].dword.high;
             g_FtCurrentLapRecordTime.dword.low =
                 FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_3b4_history[0].dword.low;
-            if ((*(long *)(g_FtFunWinBtzBuffer + 0x593)) == 0) {
+            if (g_settings_race.language == 0) {
                 format_text = "LAP RECORD";
                 sprintf(message_text, format_text);
-            } else if ((*(long *)(g_FtFunWinBtzBuffer + 0x593)) == 1) {
+            } else if (g_settings_race.language == 1) {
                 format_text = "RUNDENREKORD";
                 sprintf(message_text, format_text);
-            } else if ((*(long *)(g_FtFunWinBtzBuffer + 0x593)) == 2) {
+            } else if (g_settings_race.language == 2) {
                 format_text = "RECORD SUL GIRO";
                 sprintf(message_text, format_text);
-            } else if ((*(long *)(g_FtFunWinBtzBuffer + 0x593)) == 3) {
+            } else if (g_settings_race.language == 3) {
                 format_text = "RECORD DE VUELTA";
                 sprintf(message_text, format_text);
-            } else if ((*(long *)(g_FtFunWinBtzBuffer + 0x593)) == 4) {
+            } else if (g_settings_race.language == 4) {
                 format_text = "VARV REKORD";
                 sprintf(message_text, format_text);
-            } else if ((*(long *)(g_FtFunWinBtzBuffer + 0x593)) == 5) {
+            } else if (g_settings_race.language == 5) {
                 format_text = "RECORD DU TOUR";
                 sprintf(message_text, format_text);
             }
@@ -434,22 +435,22 @@ void UpdateCarRaceState(long car_index)
             goto after_second_mirrored_message;
         }
 
-        if ((*(long *)(g_FtFunWinBtzBuffer + 0x593)) == 0) {
+        if (g_settings_race.language == 0) {
             format_text = "TRACK RECORD";
             sprintf(message_text, format_text);
-        } else if ((*(long *)(g_FtFunWinBtzBuffer + 0x593)) == 1) {
+        } else if (g_settings_race.language == 1) {
             format_text = "STRECKENREKORD";
             sprintf(message_text, format_text);
-        } else if ((*(long *)(g_FtFunWinBtzBuffer + 0x593)) == 2) {
+        } else if (g_settings_race.language == 2) {
             format_text = "RECORD DELLA PISTA";
             sprintf(message_text, format_text);
-        } else if ((*(long *)(g_FtFunWinBtzBuffer + 0x593)) == 3) {
+        } else if (g_settings_race.language == 3) {
             format_text = "RECORD DE PISTA";
             sprintf(message_text, format_text);
-        } else if ((*(long *)(g_FtFunWinBtzBuffer + 0x593)) == 4) {
+        } else if (g_settings_race.language == 4) {
             format_text = "BAN REKORD";
             sprintf(message_text, format_text);
-        } else if ((*(long *)(g_FtFunWinBtzBuffer + 0x593)) == 5) {
+        } else if (g_settings_race.language == 5) {
             format_text = "RECORD DU CIRCUIT";
             sprintf(message_text, format_text);
         }

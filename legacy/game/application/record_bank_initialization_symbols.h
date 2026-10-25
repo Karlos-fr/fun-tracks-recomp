@@ -2,6 +2,7 @@
 #define FUNTRACKS_RECORD_BANK_INITIALIZATION_SYMBOLS_H
 
 #include "record_bank_initialization.h"
+#include "settings/game_settings.h"
 
 /* Names of the record bank fields, read in the data that holds them. */
 
@@ -31,7 +32,7 @@ extern long InitializeRendererInteractionState(void);
 #define g_FtDisplayDimensions ((FtDisplayDimensionPair *)g_FtDisplayDimensions)
 #define g_FtInitialMenuObjectTable ((unsigned long *)g_FtObservedDataBlock_00404A40_004BE768)
 #define g_FtDefaultConfigurationWords ((unsigned long *)g_FtDefaultConfigurationWordStorage)
-#define g_FtConfigurationWords ((unsigned long *)(g_FtObservedAbsoluteData_004BF580 + 0x1BF))
+#define g_FtConfigurationWords ((unsigned long *)&g_settings_menu.track_records[0].race.names[0][0])
 #define g_FtRendererSharedState (*(unsigned long *)&g_FtSoundQueueEnabledByOffset4BE874)
 #define g_FtRendererDefaultObject g_FtRendererDefaultEntryByOffset4C50D8
 #define g_FtRendererTransitionCallbacks (*(unsigned long *)&g_FtObservedDataBlock_00404A40_004C50DC)
@@ -53,10 +54,10 @@ extern long InitializeRendererInteractionState(void);
 #define g_FtMenuObjectBank3 (*(unsigned long *)(g_FtObservedDataBlock_00404A40_004BEB20 + 12))
 #define g_FtMenuObjectBank4 (*(unsigned long *)(g_FtObservedDataBlock_00404A40_004BEB20 + 16))
 #define g_FtMenuObjectBank5 (*(unsigned long *)(g_FtObservedDataBlock_00404A40_004BEB20 + 20))
-#define g_FtComplementaryInputMode (*(unsigned long *)(g_FtObservedAbsoluteData_004BF580 + 0x103))
-#define g_FtInputMode (*(unsigned long *)(g_FtObservedAbsoluteData_004BF580 + 0x107))
-#define g_FtInputSelectionUpperBound (*(unsigned long *)(g_FtObservedAbsoluteData_004BF580 + 0x0C))
-#define g_FtPersistentInputSelection (*(unsigned long *)(g_FtObservedAbsoluteData_004BF580 + 0x587))
+#define g_FtComplementaryInputMode (*(uint32_t *)&g_settings_menu.screen_size)
+#define g_FtInputMode (*(uint32_t *)&g_settings_menu.view_size_index)
+#define g_FtInputSelectionUpperBound (*(uint32_t *)&g_settings_menu.difficulty)
+#define g_FtPersistentInputSelection (*(uint32_t *)&g_settings_menu.unlocked_bonus_car_count)
 /* Original address bindings; these introduce no storage or new owner.
  * Storage with a reconstructed owner is named so the linker relocates it:
  * FT_ADDRESS_OF for values stored or pushed as integers, a byte pointer for
@@ -129,8 +130,8 @@ extern struct FtMenuObjectRecord *g_FtMenuObjectBankStorage5[128];
 #define FT_INITIAL_MENU_OBJECT_TABLE_BYTES (g_FtObservedDataBlock_00404A40_004BE768)
 /* 0x004BFA87: the 25 selection indices live at byte 1287 of the 1431-byte
  * serialized input configuration. */
-#define FT_MENU_SELECTION_INDICES ((unsigned long *)(g_FtObservedAbsoluteData_004BF580 + 1287))
-#define FT_SERIALIZED_INPUT_CONFIGURATION_ADDRESS FT_ADDRESS_OF(g_FtObservedAbsoluteData_004BF580)
+#define FT_MENU_SELECTION_INDICES ((unsigned long *)&g_settings_menu.menu_option_values[0])
+#define FT_SERIALIZED_INPUT_CONFIGURATION_ADDRESS FT_ADDRESS_OF(&g_settings_menu)
 /* 0x00490788: six original 100-byte menu object pointer tables. */
 #define FT_ORIGINAL_MENU_OBJECT_TABLE_BYTES ((unsigned char *)g_FtObservedDataBlock_00404A40_00490788)
 /* 0x004BE8C8: the six runtime copies of those tables. */

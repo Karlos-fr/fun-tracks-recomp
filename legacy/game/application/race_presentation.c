@@ -6,6 +6,7 @@
  * stay in race_presentation.h.
  */
 #include "application/race_presentation.h"
+#include "settings/game_settings.h"
 #include "renderer/software_render_parameters.h"
 extern long g_FtGraphicsModeSelection;
 #include <math.h>
@@ -94,8 +95,8 @@ extern long g_FtGraphicsModeSelection;
 #define FT_PAUSE_RACE_STATE_FLAG_A g_FtRaceStateFlagByOffset563DA8
 #define FT_PAUSE_RACE_STATE_FLAG_B g_FtRaceStateFlagByOffset563DB4
 #define FT_PAUSE_RENDERER_STATE g_FtRendererStateByOffset568C34
-#define FT_PAUSE_CD_TRACK_CHOICE (*(long *)(g_FtFunWinBtzBuffer + 0xf7))
-#define FT_PAUSE_LANGUAGE_INDEX (*(long *)(g_FtFunWinBtzBuffer + 0x593))
+#define FT_PAUSE_CD_TRACK_CHOICE g_settings_race.cd_track
+#define FT_PAUSE_LANGUAGE_INDEX g_settings_race.language
 #define FT_PAUSE_ACTIVE_COLOR_LOOKUP g_FtActiveColorLookupTableByOffset5C80A8
 #define FT_PAUSE_FONT_ALIGNMENT_BASE (*(unsigned long *)((unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0 + 0x4))
 
@@ -112,7 +113,7 @@ extern long g_FtGraphicsModeSelection;
 #define FT_PROMPT_FRAME_BUFFER g_FtFrameBuffer
 #define FT_PROMPT_RENDERER_STATE g_FtRendererStateByOffset568C34
 #define FT_PROMPT_CONFIRMATION_PROMPT_MODE g_FtConfirmationPromptMode
-#define FT_PROMPT_LANGUAGE_INDEX (*(long *)(g_FtFunWinBtzBuffer + 0x593))
+#define FT_PROMPT_LANGUAGE_INDEX g_settings_race.language
 #define FT_PROMPT_ACTIVE_COLOR_LOOKUP_TABLE \
     g_FtActiveColorLookupTableByOffset5C80A8
 #define FT_PROMPT_FONT_ALIGNMENT_BASE \
@@ -239,49 +240,48 @@ extern long g_FtGraphicsModeSelection;
               /* 0x49872C */
 
 
-#define FT_RESULTS_LOCALIZED30(base) ((base) + (*(long *)(g_FtFunWinBtzBuffer + 0x593)) * 30)
-#define FT_RESULTS_LOCALIZED50(base) ((base) + (*(long *)(g_FtFunWinBtzBuffer + 0x593)) * 50)
-#define FT_RESULTS_LOCALIZED100(base) ((base) + (*(long *)(g_FtFunWinBtzBuffer + 0x593)) * 100)
-#define FT_RESULTS_LOCALIZED210(base) ((base) + (*(long *)(g_FtFunWinBtzBuffer + 0x593)) * 210)
-#define FT_RESULTS_LOCALIZED245(base) ((base) + (*(long *)(g_FtFunWinBtzBuffer + 0x593)) * 245)
-#define FT_RESULTS_LOCALIZED70(base) ((base) + (*(long *)(g_FtFunWinBtzBuffer + 0x593)) * 70)
-#define FT_RESULTS_LOCALIZED40(base) ((base) + (*(long *)(g_FtFunWinBtzBuffer + 0x593)) * 40)
-#define FT_RESULTS_LEAGUE_NAME(base, tier) ((base) + (*(long *)(g_FtFunWinBtzBuffer + 0x593)) * 120 + (tier) * 30)
+#define FT_RESULTS_LOCALIZED30(base) ((base) + g_settings_race.language * 30)
+#define FT_RESULTS_LOCALIZED50(base) ((base) + g_settings_race.language * 50)
+#define FT_RESULTS_LOCALIZED100(base) ((base) + g_settings_race.language * 100)
+#define FT_RESULTS_LOCALIZED210(base) ((base) + g_settings_race.language * 210)
+#define FT_RESULTS_LOCALIZED245(base) ((base) + g_settings_race.language * 245)
+#define FT_RESULTS_LOCALIZED70(base) ((base) + g_settings_race.language * 70)
+#define FT_RESULTS_LOCALIZED40(base) ((base) + g_settings_race.language * 40)
+#define FT_RESULTS_LEAGUE_NAME(base, tier) ((base) + g_settings_race.language * 120 + (tier) * 30)
 #define FT_RESULTS_FONT_ALIGN(slot) (*(long *)((unsigned char *)&g_FtLftFontSlotLoadedByOffset5C80B0[1] + (slot) * 0x640))
 
 
-#define FT_RESULTS_RECORD_TIME_AT(base, track, slot) \
-    (*(double *)((unsigned char *)(base) + (track) * 120 + (slot) * 8))
-#define FT_RESULTS_RECORD_WORD_AT(base, track, slot, word) \
-    (*(unsigned long *)((unsigned char *)(base) + (track) * 120 + (slot) * 8 + (word) * 4))
-#define FT_RESULTS_RECORD_NAME_AT(base, track, slot) \
-    ((char *)(base) + (track) * 120 + (slot) * 4)
+/* Ligne d'un tableau de meilleurs temps (FtSettingsRecordTable), numérotée de 1 à 5 comme dans
+ * l'original ; un temps se déplace en deux mots de 32 bits. */
+#define FT_RESULTS_RECORD_TIME_AT(table, slot) ((table)->times_s[(slot) - 1])
+#define FT_RESULTS_RECORD_WORD_AT(table, slot, word) (((uint32_t *)&(table)->times_s[(slot) - 1])[word])
+#define FT_RESULTS_RECORD_NAME_AT(table, slot) ((table)->names[(slot) - 1])
 
-#define FT_RESULTS_INSERT_RECORD_DIRECT(time_expr, names_base, times_base, source_name) do { \
-    if ((time_expr) < FT_RESULTS_RECORD_TIME_AT((times_base), g_FtSelectedTrackIndex, 5)) { \
-        FT_RESULTS_RECORD_TIME_AT((times_base), g_FtSelectedTrackIndex, 5) = (time_expr); \
-        sprintf(FT_RESULTS_RECORD_NAME_AT((names_base), g_FtSelectedTrackIndex, 5), \
+#define FT_RESULTS_INSERT_RECORD_DIRECT(time_expr, table, source_name) do { \
+    if ((time_expr) < FT_RESULTS_RECORD_TIME_AT((table), 5)) { \
+        FT_RESULTS_RECORD_TIME_AT((table), 5) = (time_expr); \
+        sprintf(FT_RESULTS_RECORD_NAME_AT((table), 5), \
             "%s", (source_name)); \
         car_index = 4; \
         do { \
-            if (FT_RESULTS_RECORD_TIME_AT((times_base), g_FtSelectedTrackIndex, car_index) > \
-                FT_RESULTS_RECORD_TIME_AT((times_base), g_FtSelectedTrackIndex, car_index + 1)) { \
-                local.car_map[1] = (long)FT_RESULTS_RECORD_WORD_AT((times_base), g_FtSelectedTrackIndex, car_index, 1); \
-                local.car_map[0] = (long)FT_RESULTS_RECORD_WORD_AT((times_base), g_FtSelectedTrackIndex, car_index, 0); \
+            if (FT_RESULTS_RECORD_TIME_AT((table), car_index) > \
+                FT_RESULTS_RECORD_TIME_AT((table), car_index + 1)) { \
+                local.car_map[1] = (long)FT_RESULTS_RECORD_WORD_AT((table), car_index, 1); \
+                local.car_map[0] = (long)FT_RESULTS_RECORD_WORD_AT((table), car_index, 0); \
                 sprintf(local.swap_name, "%s", \
-                    FT_RESULTS_RECORD_NAME_AT((names_base), g_FtSelectedTrackIndex, car_index)); \
-                FT_RESULTS_RECORD_WORD_AT((times_base), g_FtSelectedTrackIndex, car_index, 1) = \
-                    FT_RESULTS_RECORD_WORD_AT((times_base), g_FtSelectedTrackIndex, car_index + 1, 1); \
-                FT_RESULTS_RECORD_WORD_AT((times_base), g_FtSelectedTrackIndex, car_index, 0) = \
-                    FT_RESULTS_RECORD_WORD_AT((times_base), g_FtSelectedTrackIndex, car_index + 1, 0); \
-                sprintf(FT_RESULTS_RECORD_NAME_AT((names_base), g_FtSelectedTrackIndex, car_index), \
+                    FT_RESULTS_RECORD_NAME_AT((table), car_index)); \
+                FT_RESULTS_RECORD_WORD_AT((table), car_index, 1) = \
+                    FT_RESULTS_RECORD_WORD_AT((table), car_index + 1, 1); \
+                FT_RESULTS_RECORD_WORD_AT((table), car_index, 0) = \
+                    FT_RESULTS_RECORD_WORD_AT((table), car_index + 1, 0); \
+                sprintf(FT_RESULTS_RECORD_NAME_AT((table), car_index), \
                     "%s", \
-                    FT_RESULTS_RECORD_NAME_AT((names_base), g_FtSelectedTrackIndex, car_index + 1)); \
-                FT_RESULTS_RECORD_WORD_AT((times_base), g_FtSelectedTrackIndex, car_index + 1, 1) = \
+                    FT_RESULTS_RECORD_NAME_AT((table), car_index + 1)); \
+                FT_RESULTS_RECORD_WORD_AT((table), car_index + 1, 1) = \
                     (unsigned long)local.car_map[1]; \
-                FT_RESULTS_RECORD_WORD_AT((times_base), g_FtSelectedTrackIndex, car_index + 1, 0) = \
+                FT_RESULTS_RECORD_WORD_AT((table), car_index + 1, 0) = \
                     (unsigned long)local.car_map[0]; \
-                sprintf(FT_RESULTS_RECORD_NAME_AT((names_base), g_FtSelectedTrackIndex, car_index + 1), \
+                sprintf(FT_RESULTS_RECORD_NAME_AT((table), car_index + 1), \
                     "%s", local.swap_name); \
             } \
             --car_index; \
@@ -1458,10 +1458,10 @@ long UpdateRaceResultsPresentation(void)
         }
 
         if (qualifies == 1) {
-            if (((*(long *)(g_FtFunWinBtzBuffer + 243)) == 4 && (*(long *)(g_FtFunWinBtzBuffer + 12)) == 0) ||
-                ((*(long *)(g_FtFunWinBtzBuffer + 243)) == 5 && (*(long *)(g_FtFunWinBtzBuffer + 12)) == 1) ||
-                ((*(long *)(g_FtFunWinBtzBuffer + 243)) == 6 && (*(long *)(g_FtFunWinBtzBuffer + 12)) == 2) ||
-                ((*(long *)(g_FtFunWinBtzBuffer + 243)) == 6 && (*(long *)(g_FtFunWinBtzBuffer + 12)) == 3)) {
+            if ((g_settings_race.track_index == 4 && g_settings_race.difficulty == 0) ||
+                (g_settings_race.track_index == 5 && g_settings_race.difficulty == 1) ||
+                (g_settings_race.track_index == 6 && g_settings_race.difficulty == 2) ||
+                (g_settings_race.track_index == 6 && g_settings_race.difficulty == 3)) {
                 FT_RESULTS_FONT_ALIGN(g_FtSystemFontHandles[6]) = 1;
                 RenderLftText(FT_RESULTS_LOCALIZED100(g_FtString00495F50),
                     g_FtSystemFontHandles[6], 160, 412);
@@ -1598,22 +1598,22 @@ long UpdateRaceResultsPresentation(void)
             }
 
             if (((long *)(g_FtObservedAbsoluteData_00525E68 + 0x4))[1] == 0 && g_FtRaceModeByOffset55306C == 0) {
-                if ((*(long *)(g_FtFunWinBtzBuffer + 243)) == 6 && (*(long *)(g_FtFunWinBtzBuffer + 12)) == 3)
-                    (*(long *)(g_FtFunWinBtzBuffer + 1419)) = 1;
-                if ((*(long *)(g_FtFunWinBtzBuffer + 243)) == 6 && (*(long *)(g_FtFunWinBtzBuffer + 12)) <= 2) {
-                    if ((*(long *)(g_FtFunWinBtzBuffer + 1415)) < 3)
-                        (*(long *)(g_FtFunWinBtzBuffer + 1415)) = 3;
-                    (*(long *)(g_FtFunWinBtzBuffer + 12)) = 3;
+                if (g_settings_race.track_index == 6 && g_settings_race.difficulty == 3)
+                    g_settings_race.is_last_bonus_car_unlocked = 1;
+                if (g_settings_race.track_index == 6 && g_settings_race.difficulty <= 2) {
+                    if (g_settings_race.unlocked_bonus_car_count < 3)
+                        g_settings_race.unlocked_bonus_car_count = 3;
+                    g_settings_race.difficulty = 3;
                 }
-                if ((*(long *)(g_FtFunWinBtzBuffer + 243)) == 5 && 1 >= (*(long *)(g_FtFunWinBtzBuffer + 12))) {
-                    if ((*(long *)(g_FtFunWinBtzBuffer + 1415)) < 2)
-                        (*(long *)(g_FtFunWinBtzBuffer + 1415)) = 2;
-                    (*(long *)(g_FtFunWinBtzBuffer + 12)) = 2;
+                if (g_settings_race.track_index == 5 && 1 >= g_settings_race.difficulty) {
+                    if (g_settings_race.unlocked_bonus_car_count < 2)
+                        g_settings_race.unlocked_bonus_car_count = 2;
+                    g_settings_race.difficulty = 2;
                 }
-                if ((*(long *)(g_FtFunWinBtzBuffer + 243)) == 4 && (*(long *)(g_FtFunWinBtzBuffer + 12)) == 0) {
-                    if ((*(long *)(g_FtFunWinBtzBuffer + 1415)) < 1)
-                        (*(long *)(g_FtFunWinBtzBuffer + 1415)) = 1;
-                    (*(long *)(g_FtFunWinBtzBuffer + 12)) = 1;
+                if (g_settings_race.track_index == 4 && g_settings_race.difficulty == 0) {
+                    if (g_settings_race.unlocked_bonus_car_count < 1)
+                        g_settings_race.unlocked_bonus_car_count = 1;
+                    g_settings_race.difficulty = 1;
                 }
             }
         }
@@ -1867,20 +1867,20 @@ long UpdateRaceResultsPresentation(void)
             0 == g_PerCarRecordProcessed[record_car] &&
             *(long *)((unsigned char *)(unsigned long)g_FtRaceParticipantBase + 4) == 0 &&
             (record_car == 0 || (record_car == 1 && g_FtRaceModeByOffset55306C == 1))) {
-            char *record_name = ((char *)(g_FtFunWinBtzBuffer + 108)) + record_car * 15;
+            char *record_name = ((char *)&g_settings_race.participant_names[0][0]) + record_car * 15;
             g_PerCarRecordProcessed[record_car] = 1;
             FT_RESULTS_INSERT_RECORD_DIRECT(
                 *(double *)((unsigned char *)(unsigned long)g_FtCarStateBase + i + 0x3a4),
-                ((char *)(g_FtFunWinBtzBuffer + 443)), (g_FtFunWinBtzBuffer + 459), record_name);
+                &g_settings_race.track_records[g_FtSelectedTrackIndex].race, record_name);
             FT_RESULTS_INSERT_RECORD_DIRECT(
                 *(double *)((unsigned char *)(unsigned long)g_FtCarStateBase + i + 0x3bc),
-                ((char *)(g_FtFunWinBtzBuffer + 503)), (g_FtFunWinBtzBuffer + 519), record_name);
+                &g_settings_race.track_records[g_FtSelectedTrackIndex].lap, record_name);
             FT_RESULTS_INSERT_RECORD_DIRECT(
                 *(double *)((unsigned char *)(unsigned long)g_FtCarStateBase + i + 0x3c4),
-                ((char *)(g_FtFunWinBtzBuffer + 503)), (g_FtFunWinBtzBuffer + 519), record_name);
+                &g_settings_race.track_records[g_FtSelectedTrackIndex].lap, record_name);
             FT_RESULTS_INSERT_RECORD_DIRECT(
                 *(double *)((unsigned char *)(unsigned long)g_FtCarStateBase + i + 0x3cc),
-                ((char *)(g_FtFunWinBtzBuffer + 503)), (g_FtFunWinBtzBuffer + 519), record_name);
+                &g_settings_race.track_records[g_FtSelectedTrackIndex].lap, record_name);
         }
         ++local.scores[0];
         i += 0x484c;
@@ -2538,41 +2538,41 @@ void __cdecl RenderRaceResultsScreen(void)
         if (j < g_FtActiveCarCount) order[i] = j;
     }
     /* The measured value is intentionally discarded, as in the ASM. */
-    MeasureLftTextWidth(((const char (*)[30])g_FtString00495450)[(*(long *)(g_FtFunWinBtzBuffer + 0x593))], g_FtSystemFontHandles[1]);
+    MeasureLftTextWidth(((const char (*)[30])g_FtString00495450)[g_settings_race.language], g_FtSystemFontHandles[1]);
     ConfigureSoftwareRenderTarget(g_FtRaceLargeWorkBufferByOffset563D40, 320, 320, 480, 8);
     g_FtActiveColorLookupTableByOffset5C80A8 = g_FtColorLookupTableByOffset525E64;
     if (g_FtRaceModeByOffset552F10 == 4) {
         ((Font *)(unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0)[g_FtSystemFontHandles[6]].alignment = 1;
-        RenderLftText(((const char (*)[30])g_FtString00495788)[(*(long *)(g_FtFunWinBtzBuffer + 0x593))], g_FtSystemFontHandles[6], 160, 412);
+        RenderLftText(((const char (*)[30])g_FtString00495788)[g_settings_race.language], g_FtSystemFontHandles[6], 160, 412);
         ((Font *)(unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0)[g_FtSystemFontHandles[6]].alignment = 0;
         ConfigureSoftwareRenderTarget(g_FtRaceLargeWorkBufferByOffset563D40, 640, 640, 240, 8);
         ((Font *)(unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0)[g_FtSystemFontHandles[7]].alignment = 1;
-        RenderLftText(((const char (*)[30])g_FtString00495788)[(*(long *)(g_FtFunWinBtzBuffer + 0x593))], g_FtSystemFontHandles[7], 320, 211);
+        RenderLftText(((const char (*)[30])g_FtString00495788)[g_settings_race.language], g_FtSystemFontHandles[7], 320, 211);
         ((Font *)(unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0)[g_FtSystemFontHandles[7]].alignment = 0;
         ConfigureSoftwareRenderTarget(g_FtRaceLargeWorkBufferByOffset563D40, 320, 320, 480, 8);
     } else {
         if (g_FtCdTrackSelectionByOffset527F6C != 0) {
             ((Font *)(unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0)[g_FtSystemFontHandles[6]].alignment = 1;
-            RenderLftText(((const char (*)[45])g_FtString00495678)[(*(long *)(g_FtFunWinBtzBuffer + 0x593))], g_FtSystemFontHandles[6], 160, 412);
+            RenderLftText(((const char (*)[45])g_FtString00495678)[g_settings_race.language], g_FtSystemFontHandles[6], 160, 412);
             ((Font *)(unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0)[g_FtSystemFontHandles[6]].alignment = 0;
             ConfigureSoftwareRenderTarget(g_FtRaceLargeWorkBufferByOffset563D40, 640, 640, 240, 8);
             ((Font *)(unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0)[g_FtSystemFontHandles[7]].alignment = 1;
-            RenderLftText(((const char (*)[45])g_FtString00495678)[(*(long *)(g_FtFunWinBtzBuffer + 0x593))], g_FtSystemFontHandles[7], 320, 211);
+            RenderLftText(((const char (*)[45])g_FtString00495678)[g_settings_race.language], g_FtSystemFontHandles[7], 320, 211);
             ((Font *)(unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0)[g_FtSystemFontHandles[7]].alignment = 0;
             ConfigureSoftwareRenderTarget(g_FtRaceLargeWorkBufferByOffset563D40, 320, 320, 480, 8);
             (*(I32 *)(g_FtObservedAbsoluteData_005285C4 + 0x4)) = 1;
 
         } else {
             I32 one, zero;
-            MeasureLftTextWidth(g_FtPressReturnToContinueText[(*(long *)(g_FtFunWinBtzBuffer + 0x593))], g_FtSystemFontHandles[6]);
+            MeasureLftTextWidth(g_FtPressReturnToContinueText[g_settings_race.language], g_FtSystemFontHandles[6]);
             one = 1;
             ((Font *)(unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0)[g_FtSystemFontHandles[6]].alignment = one;
-            RenderLftText(g_FtPressReturnToContinueText[(*(long *)(g_FtFunWinBtzBuffer + 0x593))], g_FtSystemFontHandles[6], 160, 412);
+            RenderLftText(g_FtPressReturnToContinueText[g_settings_race.language], g_FtSystemFontHandles[6], 160, 412);
             zero = 0;
             ((Font *)(unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0)[g_FtSystemFontHandles[6]].alignment = zero;
             ConfigureSoftwareRenderTarget(g_FtRaceLargeWorkBufferByOffset563D40, 640, 640, 240, 8);
             ((Font *)(unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0)[g_FtSystemFontHandles[7]].alignment = one;
-            RenderLftText(g_FtPressReturnToContinueText[(*(long *)(g_FtFunWinBtzBuffer + 0x593))], g_FtSystemFontHandles[7], 320, 211);
+            RenderLftText(g_FtPressReturnToContinueText[g_settings_race.language], g_FtSystemFontHandles[7], 320, 211);
             ((Font *)(unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0)[g_FtSystemFontHandles[7]].alignment = zero;
             ConfigureSoftwareRenderTarget(g_FtRaceLargeWorkBufferByOffset563D40, 320, 320, 480, 8);
         }

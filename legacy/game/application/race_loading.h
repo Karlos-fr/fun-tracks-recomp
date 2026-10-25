@@ -45,7 +45,6 @@ extern void SetSelectedTrackAssetNames(void);
 extern int sprintf(char *destination, const char *format, ...);
 
 extern char *g_FtObservedPointer_00494AB8;
-extern char g_FtFunWinBtzBuffer[1431];
 extern long g_FtCdTrackSelectionByOffset527F6C;
 extern long g_FtSelectedTrackIndex;
 extern long g_FtSelectedCdTrackNumberByOffset552E54;

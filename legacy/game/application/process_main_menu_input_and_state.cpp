@@ -8,6 +8,7 @@
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
 #include <math.h>
+#include "settings/game_settings.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -47,7 +48,6 @@ extern uint8_t g_FtObservedDataBlock_00404A40_004C50E4[16];
 extern uint8_t g_FtObservedDataBlock_00404A40_004C50F8[13];
 extern uint8_t g_FtObservedDataBlock_00404A40_004C50D0[5];
 
-extern unsigned char g_FtObservedAbsoluteData_004BF580[1431];
 
 extern FtAddress32 g_FtInputStateByteTableBase;
 
@@ -3198,20 +3198,20 @@ int __cdecl ProcessMainMenuInputAndState(unsigned char input_code, signed char c
 
     /* Paired state toggles. */
     if ((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x2c)) == (*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320) && g_FtRendererSavedCurrentEntryIndex4C532C == 2 &&
-        ((*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x127)) == 1 || (*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x127)) == 2)) {
-        if ((*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x123)) == 0 && cmd == 3) {
-            (*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x123)) = 2;
-        } else if ((*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x123)) == 3 && cmd == (signed char)0xFD) {
-            (*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x123)) = 1;
+        (g_settings_menu.player_controls[1] == 1 || g_settings_menu.player_controls[1] == 2)) {
+        if (g_settings_menu.player_controls[0] == 0 && cmd == 3) {
+            g_settings_menu.player_controls[0] = 2;
+        } else if (g_settings_menu.player_controls[0] == 3 && cmd == (signed char)0xFD) {
+            g_settings_menu.player_controls[0] = 1;
         }
     }
 
     if ((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x30)) == (*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320) && g_FtRendererSavedCurrentEntryIndex4C532C == 2 &&
-        ((*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x123)) == 1 || (*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x123)) == 2)) {
-        if ((*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x127)) == 0 && cmd == 3) {
-            (*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x127)) = 2;
-        } else if ((*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x127)) == 3 && cmd == (signed char)0xFD) {
-            (*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x127)) = 1;
+        (g_settings_menu.player_controls[0] == 1 || g_settings_menu.player_controls[0] == 2)) {
+        if (g_settings_menu.player_controls[1] == 0 && cmd == 3) {
+            g_settings_menu.player_controls[1] = 2;
+        } else if (g_settings_menu.player_controls[1] == 3 && cmd == (signed char)0xFD) {
+            g_settings_menu.player_controls[1] = 1;
         }
     }
 
@@ -3221,15 +3221,15 @@ int __cdecl ProcessMainMenuInputAndState(unsigned char input_code, signed char c
             (*(int *)g_FtObservedAbsoluteData_004BE6D8) = 1;
         }
 
-        if (((*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x593)) == 0 && cmd == 3) ||
-            ((*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x593)) == 2 && cmd == (signed char)0xFD)) {
-            (*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x593)) = 1;
+        if ((g_settings_menu.language == 0 && cmd == 3) ||
+            (g_settings_menu.language == 2 && cmd == (signed char)0xFD)) {
+            g_settings_menu.language = 1;
         }
 
         if (cmd == 6 && FT_MENU_VOICE_TIMER == 0.0) {
             /* Rebuild option list, excluding a small local set. */
             {
-            (*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x593)) = 5;
+            g_settings_menu.language = 5;
             (*(int *)(g_FtObservedAbsoluteData_004BE5F4 + 0x18)) = 5;
             (*(int *)(g_FtObservedDataBlock_00404A40_004C50E4 + 0x4)) = (*(int *)(g_FtObservedDataBlock_00404A40_004BEB20 + 0x14));
             candidate_output = (int *)g_FtCheatIndexOrderByOffset4BE6E0;
@@ -3239,10 +3239,10 @@ int __cdecl ProcessMainMenuInputAndState(unsigned char input_code, signed char c
 
             candidate_count = 0;
             i = 0;
-            exclusion.count = 4 - (*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x587));
+            exclusion.count = 4 - g_settings_menu.unlocked_bonus_car_count;
             for (; i < 11; ++i) {
                 int limit = exclusion.count;
-                if ((*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x58b)) != 0) --limit;
+                if (g_settings_menu.is_last_bonus_car_unlocked != 0) --limit;
                 for (j = 0; j < limit; ++j) {
                     if ((signed char)exclusion.indices[j] == i) break;
                 }
@@ -3254,9 +3254,9 @@ int __cdecl ProcessMainMenuInputAndState(unsigned char input_code, signed char c
             *(int *)(*(unsigned char **)(g_FtCheatTargetRecordPointerBByOffset4BE77C + 0x10) + 8) = g_FtCheatIndexCountByOffset4BE858 - 1;
 
             width = *(int *)(*(unsigned char **)(g_FtCheatTargetRecordPointerAByOffset4BE778 + 0x10) + 8);
-            if (width < (*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x40))) (*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x40)) = width;
+            if (width < g_settings_menu.player_cars[0]) g_settings_menu.player_cars[0] = width;
             width = *(int *)(*(unsigned char **)(g_FtCheatTargetRecordPointerBByOffset4BE77C + 0x10) + 8);
-            if (width < (*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x44))) (*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x44)) = width;
+            if (width < g_settings_menu.player_cars[1]) g_settings_menu.player_cars[1] = width;
 
             if ((*(int *)g_FtObservedAbsoluteData_0047DC60) != 0) {
                 /* Reset the frontend decoder time (double) and frame counter,
@@ -3533,7 +3533,6 @@ extern FtMenuItem g_FtInitialMenuObject11Items[7];
 extern FtMenuItem g_FtInitialMenuObject12Items[7];
 extern FtMenuItem g_FtInitialMenuObject8Items[1];
 
-extern unsigned char g_FtObservedAbsoluteData_004BF580[1431];
 
 /* Menu banks 0x0047EAE0-0x004920EF: this object's initialized data. It lies
  * between the code literals of reset_menu_input_and_selection_state
@@ -3640,35 +3639,35 @@ FtMenuTextElement g_FtMenuTextElements_0047EDB8[2] = {
 
 // GLOBAL: FUNWIN 0x0047EDE8
 FtMenuValueField g_FtMenuValueField_0047EDE8 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x17F), 16, -74, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][0], 16, -74, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0047EE00
 FtMenuValueField g_FtMenuValueField_0047EE00 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x180), 16, -55, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][1], 16, -55, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0047EE18
 FtMenuValueField g_FtMenuValueField_0047EE18 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x181), 16, -36, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][2], 16, -36, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0047EE30
 FtMenuValueField g_FtMenuValueField_0047EE30 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x182), 16, -17, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][3], 16, -17, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0047EE48
 FtMenuValueField g_FtMenuValueField_0047EE48 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x183), 16, 2, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][4], 16, 2, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0047EE60
 FtMenuValueField g_FtMenuValueField_0047EE60 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x184), 16, 21, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][5], 16, 21, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0047EE78
 FtMenuValueField g_FtMenuValueField_0047EE78 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x185), 16, 40, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][6], 16, 40, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0047EE90
 FtMenuValueField g_FtMenuValueField_0047EE90 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x186), 16, 59, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][7], 16, 59, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0047EEA8
 FtMenuItem g_FtInitialMenuObject13Items[8] = {
@@ -3732,35 +3731,35 @@ FtMenuTextElement g_FtMenuTextElements_0047F0D8[2] = {
 
 // GLOBAL: FUNWIN 0x0047F108
 FtMenuValueField g_FtMenuValueField_0047F108 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x187), 16, -74, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][0], 16, -74, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0047F120
 FtMenuValueField g_FtMenuValueField_0047F120 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x188), 16, -55, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][1], 16, -55, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0047F138
 FtMenuValueField g_FtMenuValueField_0047F138 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x189), 16, -36, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][2], 16, -36, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0047F150
 FtMenuValueField g_FtMenuValueField_0047F150 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x18A), 16, -17, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][3], 16, -17, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0047F168
 FtMenuValueField g_FtMenuValueField_0047F168 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x18B), 16, 2, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][4], 16, 2, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0047F180
 FtMenuValueField g_FtMenuValueField_0047F180 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x18C), 16, 21, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][5], 16, 21, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0047F198
 FtMenuValueField g_FtMenuValueField_0047F198 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x18D), 16, 40, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][6], 16, 40, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0047F1B0
 FtMenuValueField g_FtMenuValueField_0047F1B0 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x18E), 16, 59, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][7], 16, 59, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0047F1C8
 FtMenuItem g_FtInitialMenuObject14Items[8] = {
@@ -3810,9 +3809,9 @@ FtMenuTextElement g_FtMenuTextElements_0047F428[6] = {
 
 // GLOBAL: FUNWIN 0x0047F4B8
 FtMenuItem g_FtInitialMenuObject15Items[3] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0xC), 0, 0, g_FtMenuTextElements_0047F2A8, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x10), 0, 1, g_FtMenuTextElements_0047F398, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x14), 0, 1, g_FtMenuTextElements_0047F428, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.difficulty, 0, 0, g_FtMenuTextElements_0047F2A8, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.is_ghost_car_enabled, 0, 1, g_FtMenuTextElements_0047F398, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.has_obstacles, 0, 1, g_FtMenuTextElements_0047F428, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x0047F510
@@ -3883,12 +3882,12 @@ FtMenuTextElement g_FtMenuTextElements_0047F870[6] = {
 
 // GLOBAL: FUNWIN 0x0047F900
 FtMenuItem g_FtInitialMenuObject9Items[6] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x10B), 0, 2, g_FtMenuTextElements_0047F510, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x103), 0, 3, g_FtMenuTextElements_0047F5D0, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x15B), 0, 1, g_FtMenuTextElements_0047F6C0, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x10F), 0, 1, g_FtMenuTextElements_0047F750, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x113), 0, 1, g_FtMenuTextElements_0047F7E0, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x117), 0, 1, g_FtMenuTextElements_0047F870, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.resolution, 0, 2, g_FtMenuTextElements_0047F510, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.screen_size, 0, 3, g_FtMenuTextElements_0047F5D0, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.is_mip_mapping_enabled, 0, 1, g_FtMenuTextElements_0047F6C0, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.has_perspective_polygons, 0, 1, g_FtMenuTextElements_0047F750, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.has_skid_marks, 0, 1, g_FtMenuTextElements_0047F7E0, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.has_smoke, 0, 1, g_FtMenuTextElements_0047F870, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x0047F9A8
@@ -3991,9 +3990,9 @@ FtMenuTextElement g_FtMenuTextElements_0047FC78[56] = {
 
 // GLOBAL: FUNWIN 0x004801B8
 FtMenuItem g_FtInitialMenuObject10Items[3] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0xFB), 0, 1, g_FtMenuTextElements_0047F9A8, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0xFF), 0, 10, g_FtMenuTextElements_0047FA38, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0xF7), -1, 7, g_FtMenuTextElements_0047FC78, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.is_cd_music_enabled, 0, 1, g_FtMenuTextElements_0047F9A8, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.sfx_volume, 0, 10, g_FtMenuTextElements_0047FA38, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.cd_track, -1, 7, g_FtMenuTextElements_0047FC78, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x00480210
@@ -4056,14 +4055,14 @@ FtMenuTextElement g_FtMenuTextElements_004804B0[2] = {
 
 // GLOBAL: FUNWIN 0x004804E0
 FtMenuValueField g_FtMenuValueField_004804E0 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x6C), 14, -36, 3, 2, 31748, 0, 1, 0 };
+    { 0, (unsigned char *)&g_settings_menu.participant_names[0][0], 14, -36, 3, 2, 31748, 0, 1, 0 };
 
 // GLOBAL: FUNWIN 0x004804F8
 FtMenuItem g_FtInitialMenuObject11Items[7] = {
     { 0, 0, 0, g_FtMenuTextElements_00480210, 0, 0, &g_FtMenuValueField_004804E0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x48), 0, 1, g_FtMenuTextElements_00480240, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x123), 0, 3, g_FtMenuTextElements_004802D0, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x12B), 0, 1, g_FtMenuTextElements_004803C0, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.participant_gearboxes[0], 0, 1, g_FtMenuTextElements_00480240, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.player_controls[0], 0, 3, g_FtMenuTextElements_004802D0, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.player_auto_accelerate[0], 0, 1, g_FtMenuTextElements_004803C0, 0, 0, 0, 1 },
     { 0, 0, 0, g_FtMenuTextElements_00480450, 0, 0, 0, 1 },
     { 0, 0, 0, g_FtMenuTextElements_00480480, 0, 0, 0, 1 },
     { 0, 0, 0, g_FtMenuTextElements_004804B0, 0, 0, 0, 1 }
@@ -4129,14 +4128,14 @@ FtMenuTextElement g_FtMenuTextElements_00480860[2] = {
 
 // GLOBAL: FUNWIN 0x00480890
 FtMenuValueField g_FtMenuValueField_00480890 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0xE4), 14, -36, 3, 2, 31748, 0, 1, 0 };
+    { 0, (unsigned char *)&g_settings_menu.player2_name[0], 14, -36, 3, 2, 31748, 0, 1, 0 };
 
 // GLOBAL: FUNWIN 0x004808A8
 FtMenuItem g_FtInitialMenuObject12Items[7] = {
     { 0, 0, 0, g_FtMenuTextElements_004805C0, 0, 0, &g_FtMenuValueField_00480890, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x68), 0, 1, g_FtMenuTextElements_004805F0, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x127), 0, 3, g_FtMenuTextElements_00480680, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x12F), 0, 1, g_FtMenuTextElements_00480770, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.player2_gearbox, 0, 1, g_FtMenuTextElements_004805F0, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.player_controls[1], 0, 3, g_FtMenuTextElements_00480680, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.player_auto_accelerate[1], 0, 1, g_FtMenuTextElements_00480770, 0, 0, 0, 1 },
     { 0, 0, 0, g_FtMenuTextElements_00480800, 0, 0, 0, 1 },
     { 0, 0, 0, g_FtMenuTextElements_00480830, 0, 0, 0, 1 },
     { 0, 0, 0, g_FtMenuTextElements_00480860, 0, 0, 0, 1 }
@@ -4215,12 +4214,12 @@ FtMenuItem g_FtInitialMenuObject6Items[7] = {
 
 // GLOBAL: FUNWIN 0x00480CF8
 FtMenuItem g_FtInitialMenuObject4Items[1] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x40), 0, 10, 0, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.player_cars[0], 0, 10, 0, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x00480D18
 FtMenuItem g_FtInitialMenuObject5Items[1] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x44), 0, 10, 0, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.player_cars[1], 0, 10, 0, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x00480D38
@@ -4319,8 +4318,8 @@ FtMenuTextElement g_FtMenuTextElements_00481178[6] = {
 
 // GLOBAL: FUNWIN 0x00481208
 FtMenuItem g_FtInitialMenuObject16Items[2] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x57F), 0, 6, g_FtMenuTextElements_00480FF8, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x583), 0, 1, g_FtMenuTextElements_00481178, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.records_view_track, 0, 6, g_FtMenuTextElements_00480FF8, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.records_view_kind, 0, 1, g_FtMenuTextElements_00481178, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x00481240
@@ -4419,7 +4418,7 @@ FtMenuItem g_FtInitialMenuObject0Items[5] = {
 
 // GLOBAL: FUNWIN 0x00481608
 FtMenuItem g_FtDefaultMenuObjectItems[1] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x593), 0, 4, 0, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.language, 0, 4, 0, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x00481628
@@ -4620,35 +4619,35 @@ FtMenuTextElement g_FtMenuTextElements_00481D58[2] = {
 
 // GLOBAL: FUNWIN 0x00481D88
 FtMenuValueField g_FtMenuValueField_00481D88 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x17F), 28, -74, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][0], 28, -74, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00481DA0
 FtMenuValueField g_FtMenuValueField_00481DA0 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x180), 28, -55, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][1], 28, -55, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00481DB8
 FtMenuValueField g_FtMenuValueField_00481DB8 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x181), 28, -36, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][2], 28, -36, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00481DD0
 FtMenuValueField g_FtMenuValueField_00481DD0 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x182), 28, -17, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][3], 28, -17, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00481DE8
 FtMenuValueField g_FtMenuValueField_00481DE8 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x183), 28, 2, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][4], 28, 2, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00481E00
 FtMenuValueField g_FtMenuValueField_00481E00 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x184), 28, 21, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][5], 28, 21, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00481E18
 FtMenuValueField g_FtMenuValueField_00481E18 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x185), 28, 40, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][6], 28, 40, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00481E30
 FtMenuValueField g_FtMenuValueField_00481E30 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x186), 28, 59, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][7], 28, 59, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00481E48
 FtMenuItem g_FtMenuObjectBank1Record7Items[8] = {
@@ -4712,35 +4711,35 @@ FtMenuTextElement g_FtMenuTextElements_00482078[2] = {
 
 // GLOBAL: FUNWIN 0x004820A8
 FtMenuValueField g_FtMenuValueField_004820A8 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x187), 28, -74, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][0], 28, -74, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x004820C0
 FtMenuValueField g_FtMenuValueField_004820C0 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x188), 28, -55, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][1], 28, -55, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x004820D8
 FtMenuValueField g_FtMenuValueField_004820D8 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x189), 28, -36, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][2], 28, -36, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x004820F0
 FtMenuValueField g_FtMenuValueField_004820F0 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x18A), 28, -17, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][3], 28, -17, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00482108
 FtMenuValueField g_FtMenuValueField_00482108 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x18B), 28, 2, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][4], 28, 2, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00482120
 FtMenuValueField g_FtMenuValueField_00482120 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x18C), 28, 21, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][5], 28, 21, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00482138
 FtMenuValueField g_FtMenuValueField_00482138 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x18D), 28, 40, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][6], 28, 40, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00482150
 FtMenuValueField g_FtMenuValueField_00482150 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x18E), 28, 59, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][7], 28, 59, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00482168
 FtMenuItem g_FtMenuObjectBank1Record8Items[8] = {
@@ -4790,9 +4789,9 @@ FtMenuTextElement g_FtMenuTextElements_004823C8[6] = {
 
 // GLOBAL: FUNWIN 0x00482458
 FtMenuItem g_FtMenuObjectBank1Record9Items[3] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0xC), 0, 0, g_FtMenuTextElements_00482248, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x10), 0, 1, g_FtMenuTextElements_00482338, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x14), 0, 1, g_FtMenuTextElements_004823C8, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.difficulty, 0, 0, g_FtMenuTextElements_00482248, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.is_ghost_car_enabled, 0, 1, g_FtMenuTextElements_00482338, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.has_obstacles, 0, 1, g_FtMenuTextElements_004823C8, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x004824B0
@@ -4863,12 +4862,12 @@ FtMenuTextElement g_FtMenuTextElements_00482810[6] = {
 
 // GLOBAL: FUNWIN 0x004828A0
 FtMenuItem g_FtMenuObjectBank1Record10Items[6] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x10B), 0, 2, g_FtMenuTextElements_004824B0, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x103), 0, 3, g_FtMenuTextElements_00482570, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x15B), 0, 1, g_FtMenuTextElements_00482660, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x10F), 0, 1, g_FtMenuTextElements_004826F0, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x113), 0, 1, g_FtMenuTextElements_00482780, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x117), 0, 1, g_FtMenuTextElements_00482810, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.resolution, 0, 2, g_FtMenuTextElements_004824B0, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.screen_size, 0, 3, g_FtMenuTextElements_00482570, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.is_mip_mapping_enabled, 0, 1, g_FtMenuTextElements_00482660, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.has_perspective_polygons, 0, 1, g_FtMenuTextElements_004826F0, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.has_skid_marks, 0, 1, g_FtMenuTextElements_00482780, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.has_smoke, 0, 1, g_FtMenuTextElements_00482810, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x00482948
@@ -4971,9 +4970,9 @@ FtMenuTextElement g_FtMenuTextElements_00482C18[56] = {
 
 // GLOBAL: FUNWIN 0x00483158
 FtMenuItem g_FtMenuObjectBank1Record11Items[3] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0xFB), 0, 1, g_FtMenuTextElements_00482948, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0xFF), 0, 10, g_FtMenuTextElements_004829D8, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0xF7), -1, 7, g_FtMenuTextElements_00482C18, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.is_cd_music_enabled, 0, 1, g_FtMenuTextElements_00482948, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.sfx_volume, 0, 10, g_FtMenuTextElements_004829D8, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.cd_track, -1, 7, g_FtMenuTextElements_00482C18, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x004831B0
@@ -5036,14 +5035,14 @@ FtMenuTextElement g_FtMenuTextElements_00483450[2] = {
 
 // GLOBAL: FUNWIN 0x00483480
 FtMenuValueField g_FtMenuValueField_00483480 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x6C), 20, -36, 3, 2, 31748, 0, 1, 0 };
+    { 0, (unsigned char *)&g_settings_menu.participant_names[0][0], 20, -36, 3, 2, 31748, 0, 1, 0 };
 
 // GLOBAL: FUNWIN 0x00483498
 FtMenuItem g_FtMenuObjectBank1Record12Items[7] = {
     { 0, 0, 0, g_FtMenuTextElements_004831B0, 0, 0, &g_FtMenuValueField_00483480, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x48), 0, 1, g_FtMenuTextElements_004831E0, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x123), 0, 3, g_FtMenuTextElements_00483270, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x12B), 0, 1, g_FtMenuTextElements_00483360, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.participant_gearboxes[0], 0, 1, g_FtMenuTextElements_004831E0, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.player_controls[0], 0, 3, g_FtMenuTextElements_00483270, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.player_auto_accelerate[0], 0, 1, g_FtMenuTextElements_00483360, 0, 0, 0, 1 },
     { 0, 0, 0, g_FtMenuTextElements_004833F0, 0, 0, 0, 1 },
     { 0, 0, 0, g_FtMenuTextElements_00483420, 0, 0, 0, 1 },
     { 0, 0, 0, g_FtMenuTextElements_00483450, 0, 0, 0, 1 }
@@ -5109,14 +5108,14 @@ FtMenuTextElement g_FtMenuTextElements_00483800[2] = {
 
 // GLOBAL: FUNWIN 0x00483830
 FtMenuValueField g_FtMenuValueField_00483830 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0xE4), 20, -36, 3, 2, 31748, 0, 1, 0 };
+    { 0, (unsigned char *)&g_settings_menu.player2_name[0], 20, -36, 3, 2, 31748, 0, 1, 0 };
 
 // GLOBAL: FUNWIN 0x00483848
 FtMenuItem g_FtMenuObjectBank1Record13Items[7] = {
     { 0, 0, 0, g_FtMenuTextElements_00483560, 0, 0, &g_FtMenuValueField_00483830, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x68), 0, 1, g_FtMenuTextElements_00483590, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x127), 0, 3, g_FtMenuTextElements_00483620, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x12F), 0, 1, g_FtMenuTextElements_00483710, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.player2_gearbox, 0, 1, g_FtMenuTextElements_00483590, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.player_controls[1], 0, 3, g_FtMenuTextElements_00483620, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.player_auto_accelerate[1], 0, 1, g_FtMenuTextElements_00483710, 0, 0, 0, 1 },
     { 0, 0, 0, g_FtMenuTextElements_004837A0, 0, 0, 0, 1 },
     { 0, 0, 0, g_FtMenuTextElements_004837D0, 0, 0, 0, 1 },
     { 0, 0, 0, g_FtMenuTextElements_00483800, 0, 0, 0, 1 }
@@ -5196,12 +5195,12 @@ FtMenuItem g_FtMenuObjectBank1Record15Items[7] = {
 
 // GLOBAL: FUNWIN 0x00483C98
 FtMenuItem g_FtMenuObjectBank1Record17Items[1] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x40), 0, 10, 0, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.player_cars[0], 0, 10, 0, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x00483CB8
 FtMenuItem g_FtMenuObjectBank1Record16Items[1] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x44), 0, 10, 0, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.player_cars[1], 0, 10, 0, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x00483CD8
@@ -5300,8 +5299,8 @@ FtMenuTextElement g_FtMenuTextElements_00484118[6] = {
 
 // GLOBAL: FUNWIN 0x004841A8
 FtMenuItem g_FtMenuObjectBank1Record21Items[2] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x57F), 0, 6, g_FtMenuTextElements_00483F98, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x583), 0, 1, g_FtMenuTextElements_00484118, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.records_view_track, 0, 6, g_FtMenuTextElements_00483F98, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.records_view_kind, 0, 1, g_FtMenuTextElements_00484118, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x004841E0
@@ -5573,35 +5572,35 @@ FtMenuTextElement g_FtMenuTextElements_00484CC0[2] = {
 
 // GLOBAL: FUNWIN 0x00484CF0
 FtMenuValueField g_FtMenuValueField_00484CF0 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x17F), 32, -74, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][0], 32, -74, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00484D08
 FtMenuValueField g_FtMenuValueField_00484D08 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x180), 32, -55, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][1], 32, -55, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00484D20
 FtMenuValueField g_FtMenuValueField_00484D20 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x181), 32, -36, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][2], 32, -36, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00484D38
 FtMenuValueField g_FtMenuValueField_00484D38 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x182), 32, -17, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][3], 32, -17, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00484D50
 FtMenuValueField g_FtMenuValueField_00484D50 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x183), 32, 2, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][4], 32, 2, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00484D68
 FtMenuValueField g_FtMenuValueField_00484D68 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x184), 32, 21, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][5], 32, 21, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00484D80
 FtMenuValueField g_FtMenuValueField_00484D80 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x185), 32, 40, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][6], 32, 40, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00484D98
 FtMenuValueField g_FtMenuValueField_00484D98 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x186), 32, 59, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][7], 32, 59, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00484DB0
 FtMenuItem g_FtMenuObjectBank2Record7Items[8] = {
@@ -5665,35 +5664,35 @@ FtMenuTextElement g_FtMenuTextElements_00484FE0[2] = {
 
 // GLOBAL: FUNWIN 0x00485010
 FtMenuValueField g_FtMenuValueField_00485010 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x187), 32, -74, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][0], 32, -74, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00485028
 FtMenuValueField g_FtMenuValueField_00485028 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x188), 32, -55, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][1], 32, -55, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00485040
 FtMenuValueField g_FtMenuValueField_00485040 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x189), 32, -36, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][2], 32, -36, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00485058
 FtMenuValueField g_FtMenuValueField_00485058 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x18A), 32, -17, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][3], 32, -17, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00485070
 FtMenuValueField g_FtMenuValueField_00485070 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x18B), 32, 2, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][4], 32, 2, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00485088
 FtMenuValueField g_FtMenuValueField_00485088 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x18C), 32, 21, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][5], 32, 21, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x004850A0
 FtMenuValueField g_FtMenuValueField_004850A0 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x18D), 32, 40, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][6], 32, 40, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x004850B8
 FtMenuValueField g_FtMenuValueField_004850B8 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x18E), 32, 59, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][7], 32, 59, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x004850D0
 FtMenuItem g_FtMenuObjectBank2Record8Items[8] = {
@@ -5743,9 +5742,9 @@ FtMenuTextElement g_FtMenuTextElements_00485330[6] = {
 
 // GLOBAL: FUNWIN 0x004853C0
 FtMenuItem g_FtMenuObjectBank2Record9Items[3] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0xC), 0, 0, g_FtMenuTextElements_004851B0, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x10), 0, 1, g_FtMenuTextElements_004852A0, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x14), 0, 1, g_FtMenuTextElements_00485330, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.difficulty, 0, 0, g_FtMenuTextElements_004851B0, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.is_ghost_car_enabled, 0, 1, g_FtMenuTextElements_004852A0, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.has_obstacles, 0, 1, g_FtMenuTextElements_00485330, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x00485418
@@ -5816,12 +5815,12 @@ FtMenuTextElement g_FtMenuTextElements_00485778[6] = {
 
 // GLOBAL: FUNWIN 0x00485808
 FtMenuItem g_FtMenuObjectBank2Record10Items[6] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x10B), 0, 2, g_FtMenuTextElements_00485418, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x103), 0, 3, g_FtMenuTextElements_004854D8, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x15B), 0, 1, g_FtMenuTextElements_004855C8, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x10F), 0, 1, g_FtMenuTextElements_00485658, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x113), 0, 1, g_FtMenuTextElements_004856E8, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x117), 0, 1, g_FtMenuTextElements_00485778, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.resolution, 0, 2, g_FtMenuTextElements_00485418, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.screen_size, 0, 3, g_FtMenuTextElements_004854D8, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.is_mip_mapping_enabled, 0, 1, g_FtMenuTextElements_004855C8, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.has_perspective_polygons, 0, 1, g_FtMenuTextElements_00485658, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.has_skid_marks, 0, 1, g_FtMenuTextElements_004856E8, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.has_smoke, 0, 1, g_FtMenuTextElements_00485778, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x004858B0
@@ -5924,9 +5923,9 @@ FtMenuTextElement g_FtMenuTextElements_00485B80[56] = {
 
 // GLOBAL: FUNWIN 0x004860C0
 FtMenuItem g_FtMenuObjectBank2Record11Items[3] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0xFB), 0, 1, g_FtMenuTextElements_004858B0, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0xFF), 0, 10, g_FtMenuTextElements_00485940, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0xF7), -1, 7, g_FtMenuTextElements_00485B80, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.is_cd_music_enabled, 0, 1, g_FtMenuTextElements_004858B0, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.sfx_volume, 0, 10, g_FtMenuTextElements_00485940, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.cd_track, -1, 7, g_FtMenuTextElements_00485B80, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x00486118
@@ -5989,14 +5988,14 @@ FtMenuTextElement g_FtMenuTextElements_004863B8[2] = {
 
 // GLOBAL: FUNWIN 0x004863E8
 FtMenuValueField g_FtMenuValueField_004863E8 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x6C), 4, -36, 3, 2, 31748, 0, 1, 0 };
+    { 0, (unsigned char *)&g_settings_menu.participant_names[0][0], 4, -36, 3, 2, 31748, 0, 1, 0 };
 
 // GLOBAL: FUNWIN 0x00486400
 FtMenuItem g_FtMenuObjectBank2Record12Items[7] = {
     { 0, 0, 0, g_FtMenuTextElements_00486118, 0, 0, &g_FtMenuValueField_004863E8, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x48), 0, 1, g_FtMenuTextElements_00486148, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x123), 0, 3, g_FtMenuTextElements_004861D8, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x12B), 0, 1, g_FtMenuTextElements_004862C8, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.participant_gearboxes[0], 0, 1, g_FtMenuTextElements_00486148, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.player_controls[0], 0, 3, g_FtMenuTextElements_004861D8, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.player_auto_accelerate[0], 0, 1, g_FtMenuTextElements_004862C8, 0, 0, 0, 1 },
     { 0, 0, 0, g_FtMenuTextElements_00486358, 0, 0, 0, 1 },
     { 0, 0, 0, g_FtMenuTextElements_00486388, 0, 0, 0, 1 },
     { 0, 0, 0, g_FtMenuTextElements_004863B8, 0, 0, 0, 1 }
@@ -6062,14 +6061,14 @@ FtMenuTextElement g_FtMenuTextElements_00486768[2] = {
 
 // GLOBAL: FUNWIN 0x00486798
 FtMenuValueField g_FtMenuValueField_00486798 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0xE4), 4, -36, 3, 2, 31748, 0, 1, 0 };
+    { 0, (unsigned char *)&g_settings_menu.player2_name[0], 4, -36, 3, 2, 31748, 0, 1, 0 };
 
 // GLOBAL: FUNWIN 0x004867B0
 FtMenuItem g_FtMenuObjectBank2Record13Items[7] = {
     { 0, 0, 0, g_FtMenuTextElements_004864C8, 0, 0, &g_FtMenuValueField_00486798, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x68), 0, 1, g_FtMenuTextElements_004864F8, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x127), 0, 3, g_FtMenuTextElements_00486588, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x12F), 0, 1, g_FtMenuTextElements_00486678, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.player2_gearbox, 0, 1, g_FtMenuTextElements_004864F8, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.player_controls[1], 0, 3, g_FtMenuTextElements_00486588, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.player_auto_accelerate[1], 0, 1, g_FtMenuTextElements_00486678, 0, 0, 0, 1 },
     { 0, 0, 0, g_FtMenuTextElements_00486708, 0, 0, 0, 1 },
     { 0, 0, 0, g_FtMenuTextElements_00486738, 0, 0, 0, 1 },
     { 0, 0, 0, g_FtMenuTextElements_00486768, 0, 0, 0, 1 }
@@ -6149,12 +6148,12 @@ FtMenuItem g_FtMenuObjectBank2Record15Items[7] = {
 
 // GLOBAL: FUNWIN 0x00486C00
 FtMenuItem g_FtMenuObjectBank2Record17Items[1] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x40), 0, 10, 0, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.player_cars[0], 0, 10, 0, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x00486C20
 FtMenuItem g_FtMenuObjectBank2Record16Items[1] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x44), 0, 10, 0, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.player_cars[1], 0, 10, 0, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x00486C40
@@ -6253,8 +6252,8 @@ FtMenuTextElement g_FtMenuTextElements_00487080[6] = {
 
 // GLOBAL: FUNWIN 0x00487110
 FtMenuItem g_FtMenuObjectBank2Record21Items[2] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x57F), 0, 6, g_FtMenuTextElements_00486F00, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x583), 0, 1, g_FtMenuTextElements_00487080, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.records_view_track, 0, 6, g_FtMenuTextElements_00486F00, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.records_view_kind, 0, 1, g_FtMenuTextElements_00487080, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x00487148
@@ -6526,35 +6525,35 @@ FtMenuTextElement g_FtMenuTextElements_00487C28[2] = {
 
 // GLOBAL: FUNWIN 0x00487C58
 FtMenuValueField g_FtMenuValueField_00487C58 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x17F), 32, -74, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][0], 32, -74, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00487C70
 FtMenuValueField g_FtMenuValueField_00487C70 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x180), 32, -55, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][1], 32, -55, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00487C88
 FtMenuValueField g_FtMenuValueField_00487C88 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x181), 32, -36, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][2], 32, -36, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00487CA0
 FtMenuValueField g_FtMenuValueField_00487CA0 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x182), 32, -17, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][3], 32, -17, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00487CB8
 FtMenuValueField g_FtMenuValueField_00487CB8 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x183), 32, 2, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][4], 32, 2, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00487CD0
 FtMenuValueField g_FtMenuValueField_00487CD0 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x184), 32, 21, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][5], 32, 21, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00487CE8
 FtMenuValueField g_FtMenuValueField_00487CE8 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x185), 32, 40, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][6], 32, 40, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00487D00
 FtMenuValueField g_FtMenuValueField_00487D00 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x186), 32, 59, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][7], 32, 59, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00487D18
 FtMenuItem g_FtMenuObjectBank3Record7Items[8] = {
@@ -6618,35 +6617,35 @@ FtMenuTextElement g_FtMenuTextElements_00487F48[2] = {
 
 // GLOBAL: FUNWIN 0x00487F78
 FtMenuValueField g_FtMenuValueField_00487F78 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x187), 32, -74, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][0], 32, -74, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00487F90
 FtMenuValueField g_FtMenuValueField_00487F90 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x188), 32, -55, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][1], 32, -55, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00487FA8
 FtMenuValueField g_FtMenuValueField_00487FA8 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x189), 32, -36, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][2], 32, -36, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00487FC0
 FtMenuValueField g_FtMenuValueField_00487FC0 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x18A), 32, -17, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][3], 32, -17, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00487FD8
 FtMenuValueField g_FtMenuValueField_00487FD8 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x18B), 32, 2, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][4], 32, 2, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00487FF0
 FtMenuValueField g_FtMenuValueField_00487FF0 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x18C), 32, 21, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][5], 32, 21, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00488008
 FtMenuValueField g_FtMenuValueField_00488008 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x18D), 32, 40, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][6], 32, 40, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00488020
 FtMenuValueField g_FtMenuValueField_00488020 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x18E), 32, 59, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][7], 32, 59, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x00488038
 FtMenuItem g_FtMenuObjectBank3Record8Items[8] = {
@@ -6696,9 +6695,9 @@ FtMenuTextElement g_FtMenuTextElements_00488298[6] = {
 
 // GLOBAL: FUNWIN 0x00488328
 FtMenuItem g_FtMenuObjectBank3Record9Items[3] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0xC), 0, 0, g_FtMenuTextElements_00488118, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x10), 0, 1, g_FtMenuTextElements_00488208, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x14), 0, 1, g_FtMenuTextElements_00488298, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.difficulty, 0, 0, g_FtMenuTextElements_00488118, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.is_ghost_car_enabled, 0, 1, g_FtMenuTextElements_00488208, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.has_obstacles, 0, 1, g_FtMenuTextElements_00488298, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x00488380
@@ -6769,12 +6768,12 @@ FtMenuTextElement g_FtMenuTextElements_004886E0[6] = {
 
 // GLOBAL: FUNWIN 0x00488770
 FtMenuItem g_FtMenuObjectBank3Record10Items[6] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x10B), 0, 2, g_FtMenuTextElements_00488380, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x103), 0, 3, g_FtMenuTextElements_00488440, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x15B), 0, 1, g_FtMenuTextElements_00488530, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x10F), 0, 1, g_FtMenuTextElements_004885C0, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x113), 0, 1, g_FtMenuTextElements_00488650, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x117), 0, 1, g_FtMenuTextElements_004886E0, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.resolution, 0, 2, g_FtMenuTextElements_00488380, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.screen_size, 0, 3, g_FtMenuTextElements_00488440, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.is_mip_mapping_enabled, 0, 1, g_FtMenuTextElements_00488530, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.has_perspective_polygons, 0, 1, g_FtMenuTextElements_004885C0, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.has_skid_marks, 0, 1, g_FtMenuTextElements_00488650, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.has_smoke, 0, 1, g_FtMenuTextElements_004886E0, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x00488818
@@ -6877,9 +6876,9 @@ FtMenuTextElement g_FtMenuTextElements_00488AE8[56] = {
 
 // GLOBAL: FUNWIN 0x00489028
 FtMenuItem g_FtMenuObjectBank3Record11Items[3] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0xFB), 0, 1, g_FtMenuTextElements_00488818, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0xFF), 0, 10, g_FtMenuTextElements_004888A8, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0xF7), -1, 7, g_FtMenuTextElements_00488AE8, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.is_cd_music_enabled, 0, 1, g_FtMenuTextElements_00488818, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.sfx_volume, 0, 10, g_FtMenuTextElements_004888A8, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.cd_track, -1, 7, g_FtMenuTextElements_00488AE8, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x00489080
@@ -6942,14 +6941,14 @@ FtMenuTextElement g_FtMenuTextElements_00489320[2] = {
 
 // GLOBAL: FUNWIN 0x00489350
 FtMenuValueField g_FtMenuValueField_00489350 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x6C), 25, -36, 3, 2, 31748, 0, 1, 0 };
+    { 0, (unsigned char *)&g_settings_menu.participant_names[0][0], 25, -36, 3, 2, 31748, 0, 1, 0 };
 
 // GLOBAL: FUNWIN 0x00489368
 FtMenuItem g_FtMenuObjectBank3Record12Items[7] = {
     { 0, 0, 0, g_FtMenuTextElements_00489080, 0, 0, &g_FtMenuValueField_00489350, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x48), 0, 1, g_FtMenuTextElements_004890B0, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x123), 0, 3, g_FtMenuTextElements_00489140, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x12B), 0, 1, g_FtMenuTextElements_00489230, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.participant_gearboxes[0], 0, 1, g_FtMenuTextElements_004890B0, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.player_controls[0], 0, 3, g_FtMenuTextElements_00489140, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.player_auto_accelerate[0], 0, 1, g_FtMenuTextElements_00489230, 0, 0, 0, 1 },
     { 0, 0, 0, g_FtMenuTextElements_004892C0, 0, 0, 0, 1 },
     { 0, 0, 0, g_FtMenuTextElements_004892F0, 0, 0, 0, 1 },
     { 0, 0, 0, g_FtMenuTextElements_00489320, 0, 0, 0, 1 }
@@ -7015,14 +7014,14 @@ FtMenuTextElement g_FtMenuTextElements_004896D0[2] = {
 
 // GLOBAL: FUNWIN 0x00489700
 FtMenuValueField g_FtMenuValueField_00489700 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0xE4), 25, -36, 3, 2, 31748, 0, 1, 0 };
+    { 0, (unsigned char *)&g_settings_menu.player2_name[0], 25, -36, 3, 2, 31748, 0, 1, 0 };
 
 // GLOBAL: FUNWIN 0x00489718
 FtMenuItem g_FtMenuObjectBank3Record13Items[7] = {
     { 0, 0, 0, g_FtMenuTextElements_00489430, 0, 0, &g_FtMenuValueField_00489700, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x68), 0, 1, g_FtMenuTextElements_00489460, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x127), 0, 3, g_FtMenuTextElements_004894F0, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x12F), 0, 1, g_FtMenuTextElements_004895E0, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.player2_gearbox, 0, 1, g_FtMenuTextElements_00489460, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.player_controls[1], 0, 3, g_FtMenuTextElements_004894F0, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.player_auto_accelerate[1], 0, 1, g_FtMenuTextElements_004895E0, 0, 0, 0, 1 },
     { 0, 0, 0, g_FtMenuTextElements_00489670, 0, 0, 0, 1 },
     { 0, 0, 0, g_FtMenuTextElements_004896A0, 0, 0, 0, 1 },
     { 0, 0, 0, g_FtMenuTextElements_004896D0, 0, 0, 0, 1 }
@@ -7102,12 +7101,12 @@ FtMenuItem g_FtMenuObjectBank3Record15Items[7] = {
 
 // GLOBAL: FUNWIN 0x00489B68
 FtMenuItem g_FtMenuObjectBank3Record17Items[1] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x40), 0, 10, 0, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.player_cars[0], 0, 10, 0, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x00489B88
 FtMenuItem g_FtMenuObjectBank3Record16Items[1] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x44), 0, 10, 0, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.player_cars[1], 0, 10, 0, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x00489BA8
@@ -7206,8 +7205,8 @@ FtMenuTextElement g_FtMenuTextElements_00489FE8[6] = {
 
 // GLOBAL: FUNWIN 0x0048A078
 FtMenuItem g_FtMenuObjectBank3Record21Items[2] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x57F), 0, 6, g_FtMenuTextElements_00489E68, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x583), 0, 1, g_FtMenuTextElements_00489FE8, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.records_view_track, 0, 6, g_FtMenuTextElements_00489E68, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.records_view_kind, 0, 1, g_FtMenuTextElements_00489FE8, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x0048A0B0
@@ -7479,35 +7478,35 @@ FtMenuTextElement g_FtMenuTextElements_0048AB90[2] = {
 
 // GLOBAL: FUNWIN 0x0048ABC0
 FtMenuValueField g_FtMenuValueField_0048ABC0 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x17F), 24, -74, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][0], 24, -74, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0048ABD8
 FtMenuValueField g_FtMenuValueField_0048ABD8 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x180), 24, -55, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][1], 24, -55, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0048ABF0
 FtMenuValueField g_FtMenuValueField_0048ABF0 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x181), 24, -36, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][2], 24, -36, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0048AC08
 FtMenuValueField g_FtMenuValueField_0048AC08 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x182), 24, -17, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][3], 24, -17, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0048AC20
 FtMenuValueField g_FtMenuValueField_0048AC20 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x183), 24, 2, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][4], 24, 2, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0048AC38
 FtMenuValueField g_FtMenuValueField_0048AC38 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x184), 24, 21, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][5], 24, 21, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0048AC50
 FtMenuValueField g_FtMenuValueField_0048AC50 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x185), 24, 40, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][6], 24, 40, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0048AC68
 FtMenuValueField g_FtMenuValueField_0048AC68 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x186), 24, 59, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][7], 24, 59, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0048AC80
 FtMenuItem g_FtMenuObjectBank4Record7Items[8] = {
@@ -7571,35 +7570,35 @@ FtMenuTextElement g_FtMenuTextElements_0048AEB0[2] = {
 
 // GLOBAL: FUNWIN 0x0048AEE0
 FtMenuValueField g_FtMenuValueField_0048AEE0 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x187), 24, -74, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][0], 24, -74, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0048AEF8
 FtMenuValueField g_FtMenuValueField_0048AEF8 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x188), 24, -55, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][1], 24, -55, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0048AF10
 FtMenuValueField g_FtMenuValueField_0048AF10 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x189), 24, -36, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][2], 24, -36, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0048AF28
 FtMenuValueField g_FtMenuValueField_0048AF28 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x18A), 24, -17, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][3], 24, -17, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0048AF40
 FtMenuValueField g_FtMenuValueField_0048AF40 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x18B), 24, 2, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][4], 24, 2, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0048AF58
 FtMenuValueField g_FtMenuValueField_0048AF58 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x18C), 24, 21, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][5], 24, 21, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0048AF70
 FtMenuValueField g_FtMenuValueField_0048AF70 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x18D), 24, 40, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][6], 24, 40, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0048AF88
 FtMenuValueField g_FtMenuValueField_0048AF88 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x18E), 24, 59, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][7], 24, 59, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0048AFA0
 FtMenuItem g_FtMenuObjectBank4Record8Items[8] = {
@@ -7649,9 +7648,9 @@ FtMenuTextElement g_FtMenuTextElements_0048B200[6] = {
 
 // GLOBAL: FUNWIN 0x0048B290
 FtMenuItem g_FtMenuObjectBank4Record9Items[3] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0xC), 0, 0, g_FtMenuTextElements_0048B080, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x10), 0, 1, g_FtMenuTextElements_0048B170, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x14), 0, 1, g_FtMenuTextElements_0048B200, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.difficulty, 0, 0, g_FtMenuTextElements_0048B080, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.is_ghost_car_enabled, 0, 1, g_FtMenuTextElements_0048B170, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.has_obstacles, 0, 1, g_FtMenuTextElements_0048B200, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x0048B2E8
@@ -7722,12 +7721,12 @@ FtMenuTextElement g_FtMenuTextElements_0048B648[6] = {
 
 // GLOBAL: FUNWIN 0x0048B6D8
 FtMenuItem g_FtMenuObjectBank4Record10Items[6] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x10B), 0, 2, g_FtMenuTextElements_0048B2E8, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x103), 0, 3, g_FtMenuTextElements_0048B3A8, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x15B), 0, 1, g_FtMenuTextElements_0048B498, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x10F), 0, 1, g_FtMenuTextElements_0048B528, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x113), 0, 1, g_FtMenuTextElements_0048B5B8, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x117), 0, 1, g_FtMenuTextElements_0048B648, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.resolution, 0, 2, g_FtMenuTextElements_0048B2E8, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.screen_size, 0, 3, g_FtMenuTextElements_0048B3A8, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.is_mip_mapping_enabled, 0, 1, g_FtMenuTextElements_0048B498, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.has_perspective_polygons, 0, 1, g_FtMenuTextElements_0048B528, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.has_skid_marks, 0, 1, g_FtMenuTextElements_0048B5B8, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.has_smoke, 0, 1, g_FtMenuTextElements_0048B648, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x0048B780
@@ -7830,9 +7829,9 @@ FtMenuTextElement g_FtMenuTextElements_0048BA50[56] = {
 
 // GLOBAL: FUNWIN 0x0048BF90
 FtMenuItem g_FtMenuObjectBank4Record11Items[3] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0xFB), 0, 1, g_FtMenuTextElements_0048B780, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0xFF), 0, 10, g_FtMenuTextElements_0048B810, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0xF7), -1, 7, g_FtMenuTextElements_0048BA50, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.is_cd_music_enabled, 0, 1, g_FtMenuTextElements_0048B780, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.sfx_volume, 0, 10, g_FtMenuTextElements_0048B810, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.cd_track, -1, 7, g_FtMenuTextElements_0048BA50, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x0048BFE8
@@ -7895,14 +7894,14 @@ FtMenuTextElement g_FtMenuTextElements_0048C288[2] = {
 
 // GLOBAL: FUNWIN 0x0048C2B8
 FtMenuValueField g_FtMenuValueField_0048C2B8 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x6C), 18, -36, 3, 2, 31748, 0, 1, 0 };
+    { 0, (unsigned char *)&g_settings_menu.participant_names[0][0], 18, -36, 3, 2, 31748, 0, 1, 0 };
 
 // GLOBAL: FUNWIN 0x0048C2D0
 FtMenuItem g_FtMenuObjectBank4Record12Items[7] = {
     { 0, 0, 0, g_FtMenuTextElements_0048BFE8, 0, 0, &g_FtMenuValueField_0048C2B8, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x48), 0, 1, g_FtMenuTextElements_0048C018, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x123), 0, 3, g_FtMenuTextElements_0048C0A8, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x12B), 0, 1, g_FtMenuTextElements_0048C198, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.participant_gearboxes[0], 0, 1, g_FtMenuTextElements_0048C018, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.player_controls[0], 0, 3, g_FtMenuTextElements_0048C0A8, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.player_auto_accelerate[0], 0, 1, g_FtMenuTextElements_0048C198, 0, 0, 0, 1 },
     { 0, 0, 0, g_FtMenuTextElements_0048C228, 0, 0, 0, 1 },
     { 0, 0, 0, g_FtMenuTextElements_0048C258, 0, 0, 0, 1 },
     { 0, 0, 0, g_FtMenuTextElements_0048C288, 0, 0, 0, 1 }
@@ -7968,14 +7967,14 @@ FtMenuTextElement g_FtMenuTextElements_0048C638[2] = {
 
 // GLOBAL: FUNWIN 0x0048C668
 FtMenuValueField g_FtMenuValueField_0048C668 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0xE4), 18, -36, 3, 2, 31748, 0, 1, 0 };
+    { 0, (unsigned char *)&g_settings_menu.player2_name[0], 18, -36, 3, 2, 31748, 0, 1, 0 };
 
 // GLOBAL: FUNWIN 0x0048C680
 FtMenuItem g_FtMenuObjectBank4Record13Items[7] = {
     { 0, 0, 0, g_FtMenuTextElements_0048C398, 0, 0, &g_FtMenuValueField_0048C668, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x68), 0, 1, g_FtMenuTextElements_0048C3C8, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x127), 0, 3, g_FtMenuTextElements_0048C458, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x12F), 0, 1, g_FtMenuTextElements_0048C548, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.player2_gearbox, 0, 1, g_FtMenuTextElements_0048C3C8, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.player_controls[1], 0, 3, g_FtMenuTextElements_0048C458, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.player_auto_accelerate[1], 0, 1, g_FtMenuTextElements_0048C548, 0, 0, 0, 1 },
     { 0, 0, 0, g_FtMenuTextElements_0048C5D8, 0, 0, 0, 1 },
     { 0, 0, 0, g_FtMenuTextElements_0048C608, 0, 0, 0, 1 },
     { 0, 0, 0, g_FtMenuTextElements_0048C638, 0, 0, 0, 1 }
@@ -8055,12 +8054,12 @@ FtMenuItem g_FtMenuObjectBank4Record15Items[7] = {
 
 // GLOBAL: FUNWIN 0x0048CAD0
 FtMenuItem g_FtMenuObjectBank4Record17Items[1] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x40), 0, 10, 0, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.player_cars[0], 0, 10, 0, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x0048CAF0
 FtMenuItem g_FtMenuObjectBank4Record16Items[1] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x44), 0, 10, 0, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.player_cars[1], 0, 10, 0, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x0048CB10
@@ -8159,8 +8158,8 @@ FtMenuTextElement g_FtMenuTextElements_0048CF50[6] = {
 
 // GLOBAL: FUNWIN 0x0048CFE0
 FtMenuItem g_FtMenuObjectBank4Record21Items[2] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x57F), 0, 6, g_FtMenuTextElements_0048CDD0, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x583), 0, 1, g_FtMenuTextElements_0048CF50, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.records_view_track, 0, 6, g_FtMenuTextElements_0048CDD0, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.records_view_kind, 0, 1, g_FtMenuTextElements_0048CF50, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x0048D018
@@ -8432,35 +8431,35 @@ FtMenuTextElement g_FtMenuTextElements_0048DAF8[2] = {
 
 // GLOBAL: FUNWIN 0x0048DB28
 FtMenuValueField g_FtMenuValueField_0048DB28 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x17F), 28, -74, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][0], 28, -74, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0048DB40
 FtMenuValueField g_FtMenuValueField_0048DB40 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x180), 28, -55, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][1], 28, -55, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0048DB58
 FtMenuValueField g_FtMenuValueField_0048DB58 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x181), 28, -36, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][2], 28, -36, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0048DB70
 FtMenuValueField g_FtMenuValueField_0048DB70 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x182), 28, -17, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][3], 28, -17, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0048DB88
 FtMenuValueField g_FtMenuValueField_0048DB88 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x183), 28, 2, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][4], 28, 2, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0048DBA0
 FtMenuValueField g_FtMenuValueField_0048DBA0 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x184), 28, 21, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][5], 28, 21, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0048DBB8
 FtMenuValueField g_FtMenuValueField_0048DBB8 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x185), 28, 40, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][6], 28, 40, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0048DBD0
 FtMenuValueField g_FtMenuValueField_0048DBD0 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x186), 28, 59, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][7], 28, 59, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0048DBE8
 FtMenuItem g_FtMenuObjectBank5Record7Items[8] = {
@@ -8524,35 +8523,35 @@ FtMenuTextElement g_FtMenuTextElements_0048DE18[2] = {
 
 // GLOBAL: FUNWIN 0x0048DE48
 FtMenuValueField g_FtMenuValueField_0048DE48 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x187), 28, -74, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][0], 28, -74, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0048DE60
 FtMenuValueField g_FtMenuValueField_0048DE60 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x188), 28, -55, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][1], 28, -55, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0048DE78
 FtMenuValueField g_FtMenuValueField_0048DE78 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x189), 28, -36, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][2], 28, -36, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0048DE90
 FtMenuValueField g_FtMenuValueField_0048DE90 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x18A), 28, -17, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][3], 28, -17, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0048DEA8
 FtMenuValueField g_FtMenuValueField_0048DEA8 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x18B), 28, 2, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][4], 28, 2, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0048DEC0
 FtMenuValueField g_FtMenuValueField_0048DEC0 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x18C), 28, 21, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][5], 28, 21, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0048DED8
 FtMenuValueField g_FtMenuValueField_0048DED8 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x18D), 28, 40, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][6], 28, 40, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0048DEF0
 FtMenuValueField g_FtMenuValueField_0048DEF0 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x18E), 28, 59, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][7], 28, 59, 3, 2, 31745, 0, 3, 0 };
 
 // GLOBAL: FUNWIN 0x0048DF08
 FtMenuItem g_FtMenuObjectBank5Record8Items[8] = {
@@ -8602,9 +8601,9 @@ FtMenuTextElement g_FtMenuTextElements_0048E168[6] = {
 
 // GLOBAL: FUNWIN 0x0048E1F8
 FtMenuItem g_FtMenuObjectBank5Record9Items[3] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0xC), 0, 0, g_FtMenuTextElements_0048DFE8, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x10), 0, 1, g_FtMenuTextElements_0048E0D8, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x14), 0, 1, g_FtMenuTextElements_0048E168, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.difficulty, 0, 0, g_FtMenuTextElements_0048DFE8, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.is_ghost_car_enabled, 0, 1, g_FtMenuTextElements_0048E0D8, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.has_obstacles, 0, 1, g_FtMenuTextElements_0048E168, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x0048E250
@@ -8675,12 +8674,12 @@ FtMenuTextElement g_FtMenuTextElements_0048E5B0[6] = {
 
 // GLOBAL: FUNWIN 0x0048E640
 FtMenuItem g_FtMenuObjectBank5Record10Items[6] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x10B), 0, 2, g_FtMenuTextElements_0048E250, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x103), 0, 3, g_FtMenuTextElements_0048E310, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x15B), 0, 1, g_FtMenuTextElements_0048E400, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x10F), 0, 1, g_FtMenuTextElements_0048E490, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x113), 0, 1, g_FtMenuTextElements_0048E520, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x117), 0, 1, g_FtMenuTextElements_0048E5B0, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.resolution, 0, 2, g_FtMenuTextElements_0048E250, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.screen_size, 0, 3, g_FtMenuTextElements_0048E310, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.is_mip_mapping_enabled, 0, 1, g_FtMenuTextElements_0048E400, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.has_perspective_polygons, 0, 1, g_FtMenuTextElements_0048E490, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.has_skid_marks, 0, 1, g_FtMenuTextElements_0048E520, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.has_smoke, 0, 1, g_FtMenuTextElements_0048E5B0, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x0048E6E8
@@ -8783,9 +8782,9 @@ FtMenuTextElement g_FtMenuTextElements_0048E9B8[56] = {
 
 // GLOBAL: FUNWIN 0x0048EEF8
 FtMenuItem g_FtMenuObjectBank5Record11Items[3] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0xFB), 0, 1, g_FtMenuTextElements_0048E6E8, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0xFF), 0, 10, g_FtMenuTextElements_0048E778, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0xF7), -1, 7, g_FtMenuTextElements_0048E9B8, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.is_cd_music_enabled, 0, 1, g_FtMenuTextElements_0048E6E8, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.sfx_volume, 0, 10, g_FtMenuTextElements_0048E778, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.cd_track, -1, 7, g_FtMenuTextElements_0048E9B8, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x0048EF50
@@ -8848,14 +8847,14 @@ FtMenuTextElement g_FtMenuTextElements_0048F1F0[2] = {
 
 // GLOBAL: FUNWIN 0x0048F220
 FtMenuValueField g_FtMenuValueField_0048F220 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0x6C), 31, -36, 3, 2, 31748, 0, 1, 0 };
+    { 0, (unsigned char *)&g_settings_menu.participant_names[0][0], 31, -36, 3, 2, 31748, 0, 1, 0 };
 
 // GLOBAL: FUNWIN 0x0048F238
 FtMenuItem g_FtMenuObjectBank5Record12Items[7] = {
     { 0, 0, 0, g_FtMenuTextElements_0048EF50, 0, 0, &g_FtMenuValueField_0048F220, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x48), 0, 1, g_FtMenuTextElements_0048EF80, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x123), 0, 3, g_FtMenuTextElements_0048F010, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x12B), 0, 1, g_FtMenuTextElements_0048F100, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.participant_gearboxes[0], 0, 1, g_FtMenuTextElements_0048EF80, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.player_controls[0], 0, 3, g_FtMenuTextElements_0048F010, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.player_auto_accelerate[0], 0, 1, g_FtMenuTextElements_0048F100, 0, 0, 0, 1 },
     { 0, 0, 0, g_FtMenuTextElements_0048F190, 0, 0, 0, 1 },
     { 0, 0, 0, g_FtMenuTextElements_0048F1C0, 0, 0, 0, 1 },
     { 0, 0, 0, g_FtMenuTextElements_0048F1F0, 0, 0, 0, 1 }
@@ -8921,14 +8920,14 @@ FtMenuTextElement g_FtMenuTextElements_0048F5A0[2] = {
 
 // GLOBAL: FUNWIN 0x0048F5D0
 FtMenuValueField g_FtMenuValueField_0048F5D0 =
-    { 0, (unsigned char *)(g_FtObservedAbsoluteData_004BF580 + 0xE4), 31, -36, 3, 2, 31748, 0, 1, 0 };
+    { 0, (unsigned char *)&g_settings_menu.player2_name[0], 31, -36, 3, 2, 31748, 0, 1, 0 };
 
 // GLOBAL: FUNWIN 0x0048F5E8
 FtMenuItem g_FtMenuObjectBank5Record13Items[7] = {
     { 0, 0, 0, g_FtMenuTextElements_0048F300, 0, 0, &g_FtMenuValueField_0048F5D0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x68), 0, 1, g_FtMenuTextElements_0048F330, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x127), 0, 3, g_FtMenuTextElements_0048F3C0, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x12F), 0, 1, g_FtMenuTextElements_0048F4B0, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.player2_gearbox, 0, 1, g_FtMenuTextElements_0048F330, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.player_controls[1], 0, 3, g_FtMenuTextElements_0048F3C0, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.player_auto_accelerate[1], 0, 1, g_FtMenuTextElements_0048F4B0, 0, 0, 0, 1 },
     { 0, 0, 0, g_FtMenuTextElements_0048F540, 0, 0, 0, 1 },
     { 0, 0, 0, g_FtMenuTextElements_0048F570, 0, 0, 0, 1 },
     { 0, 0, 0, g_FtMenuTextElements_0048F5A0, 0, 0, 0, 1 }
@@ -9008,12 +9007,12 @@ FtMenuItem g_FtMenuObjectBank5Record15Items[7] = {
 
 // GLOBAL: FUNWIN 0x0048FA38
 FtMenuItem g_FtMenuObjectBank5Record17Items[1] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x40), 0, 10, 0, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.player_cars[0], 0, 10, 0, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x0048FA58
 FtMenuItem g_FtMenuObjectBank5Record16Items[1] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x44), 0, 10, 0, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.player_cars[1], 0, 10, 0, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x0048FA78
@@ -9112,8 +9111,8 @@ FtMenuTextElement g_FtMenuTextElements_0048FEB8[6] = {
 
 // GLOBAL: FUNWIN 0x0048FF48
 FtMenuItem g_FtMenuObjectBank5Record21Items[2] = {
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x57F), 0, 6, g_FtMenuTextElements_0048FD38, 0, 0, 0, 1 },
-    { (int32_t *)(g_FtObservedAbsoluteData_004BF580 + 0x583), 0, 1, g_FtMenuTextElements_0048FEB8, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.records_view_track, 0, 6, g_FtMenuTextElements_0048FD38, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.records_view_kind, 0, 1, g_FtMenuTextElements_0048FEB8, 0, 0, 0, 1 }
 };
 
 // GLOBAL: FUNWIN 0x0048FF80

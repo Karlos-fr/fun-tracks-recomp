@@ -62,3 +62,14 @@ Le jeu n'appelle plus ni Windows ni DirectX. Le moteur de rendu reçoit des prim
 - **Dossier `legacy/`** : code importé ; l'étape 4 le renomme sur place, module par module (décision du 2026-10-25 : il ne compile pas encore en 64 bits) ; `docs/NAME_EXCEPTIONS.txt` liste les fichiers pas encore traités et sert de suivi ; les tables de renommage sont dans `docs/renames/` (`tools/rename_symbols.py`), la carte `docs/ORIGIN_MAP.csv` est générée (`tools/gen_origin_map.py`). Un module passe dans `game/` quand il devient portable (étape 8) ; la règle `FtAddress32` du contrôle des noms attend aussi l'étape 8.
 - **DirectX** : seule la dernière version est visée. L'étape 1 n'utilise que le SDK Windows actuel ; DirectDraw, DirectSound et DirectInput 8 y restent jusqu'à l'étape 5 (SDL3, qui s'appuie sous Windows sur WASAPI et XInput) ; le moteur GPU Windows est Direct3D 12.
 - **Mise à jour de la référence** : quand le decomp corrige un défaut de comportement (exemple : `dae89b2b`, liste des ombres du décor), monter le sous-module et reporter la correction.
+
+## Point de reprise de l'étape 4
+
+Mesure : `python tools/naming_progress.py` (2026-10-25 : 9 entités renommées sur 2 095 ; 3 147 noms « Observed », 10 419 noms à adresse, 3 877 champs anonymes).
+
+Fait : module `math` (`game/math/game_math.c`) ; réglages et meilleurs temps (`common/settings/game_settings.h`, structure `FtSettings` de fun_win.btz, copies `g_settings_menu` et `g_settings_race`, 520 accès par décalage remplacés).
+
+Méthode, pour chaque sous-système : lire tous les usages d'une donnée avant de la nommer (plusieurs noms du decomp sont faux : `g_FtCdTrackSelectionByOffset527F6C` reçoit le mode de jeu, `g_FtPaletteMode` le mip-mapping) ; table dans `docs/renames/`, `tools/rename_symbols.py`, puis `tools/use_module_header.py` ; pour un bloc de données, structure dans un en-tête et réécriture des accès (`tools/struct_rewrite/`) ; `tools/check.ps1 -GameDir` exact à chaque lot, `tools/check_sanitizers.ps1` de temps en temps.
+
+Suite proposée : globales lues depuis g_settings_race au départ de la course (mode de jeu, nombre de joueurs, réglages d'affichage, `race_loading.c` vers 0x00418C70) ; tables d'éléments des pages de menu (`g_FtMenuTextElements_*`, 376 tables) ; puis les modules du plus petit au plus gros (`engine/runtime`, `game/platform`, `engine/formats`, `raster`, `engine/application`, `game/world`, `engine/platform`, `engine/audio`, `game/renderer`, `world`, `engine/renderer`, `game/simulation`, `game/application`).
+

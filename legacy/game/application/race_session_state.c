@@ -1,5 +1,6 @@
 /* Race session state reset, special level meshes and the 800x405 band lookup (0x0041FE50-0x0042022F). Original file proven by its constant pool 0x00479998-0x004799AF: -1.0, then 0.0 and 0.0f, second copies after those of ResetRaceTimingState and InitializeGameAudioAssets (0x00479988, 0x00479990). */
 #include "application/race_session_state.h"
+#include "settings/game_settings.h"
 
 /* Macros shared with the file this one was split from. */
 #define FT_TRACK_RECORD_VALUE_004BA9EC \
@@ -54,8 +55,7 @@
     FT_DWORD_IN(g_FtObservedAbsoluteData_00563E08, 4)
 #define FT_RACE_VALUE_005A20E0 \
     FT_DWORD_IN(g_FtObservedAbsoluteData_005A20E0, 0)
-#define FT_NETWORK_OR_GRID_FLAG_005C2263 \
-    FT_DWORD_IN((g_FtFunWinBtzBuffer + 243), 0)
+#define FT_NETWORK_OR_GRID_FLAG_005C2263 g_settings_race.track_index
 #define FT_RACE_VALUE_00552F4C FT_DWORD_IN(g_FtTrackRegionName, 12)
 #define FT_RACE_VALUE_00552F58 FT_DWORD_IN(g_FtTrackRegionName, 24)
 #define FT_RACE_VALUE_00552F68 FT_DWORD_IN(g_FtTrackRegionName, 40)

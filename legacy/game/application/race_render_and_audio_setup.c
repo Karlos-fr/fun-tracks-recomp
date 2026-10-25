@@ -1,5 +1,6 @@
 /* Race render configuration, renderer resources, race timing reset and game audio assets (0x0041F390-0x0041FE4F). Original file proven by its constant pool 0x00479988-0x00479997 (0.0, 0.0f, 5000.0f): the next file repeats 0.0 and 0.0f. */
 #include "application/race_render_and_audio_setup.h"
+#include "settings/game_settings.h"
 extern long g_FtGraphicsModeSelection;
 
 /* Macros shared with the file this one was split from. */
@@ -226,7 +227,7 @@ void ApplyRaceRendererResourceSet(void)
 #define FT_RACE_CLOCK_BASELINE g_FtRaceClockBaselineMilliseconds
 #define FT_CURRENT_LAP_RECORD g_FtCurrentLapRecordTime
 #define FT_ACTIVE_CAR_COUNT g_FtActiveCarCount
-#define FT_TRACK_LAP_RECORD_ANCHOR ((double *)(g_FtFunWinBtzBuffer + 0x20f))
+#define FT_TRACK_LAP_RECORD_ANCHOR ((double *)&g_settings_race.track_records[0].lap.times_s[0])
 #define FT_SELECTED_TRACK_INDEX g_FtSelectedTrackIndex
 #define FT_CAR_STATE_BASE g_FtCarStateBase
 #define FT_APPLICATION_CLOCK g_FtApplicationClockMilliseconds
@@ -288,8 +289,7 @@ void ApplyRaceRendererResourceSet(void)
     FT_DWORD_IN(g_FtObservedAbsoluteData_00563E08, 4)
 #define FT_RACE_VALUE_005A20E0 \
     FT_DWORD_IN(g_FtObservedAbsoluteData_005A20E0, 0)
-#define FT_NETWORK_OR_GRID_FLAG_005C2263 \
-    FT_DWORD_IN((g_FtFunWinBtzBuffer + 243), 0)
+#define FT_NETWORK_OR_GRID_FLAG_005C2263 g_settings_race.track_index
 #define FT_RACE_VALUE_00552F4C FT_DWORD_IN(g_FtTrackRegionName, 12)
 #define FT_RACE_VALUE_00552F58 FT_DWORD_IN(g_FtTrackRegionName, 24)
 #define FT_RACE_VALUE_00552F68 FT_DWORD_IN(g_FtTrackRegionName, 40)

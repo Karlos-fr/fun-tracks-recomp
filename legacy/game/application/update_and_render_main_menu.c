@@ -8,6 +8,7 @@
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
 #include "application/update_and_render_main_menu.h"
+#include "settings/game_settings.h"
 #include "application/process_main_menu_input_and_state.h"
 #include "application/render_main_menu_screen.h"
 #include "audio/cd_audio.h"
@@ -143,7 +144,6 @@ extern uint8_t g_FtObservedAbsoluteData_004BE720[8];
 
 extern uint8_t g_FtObservedAbsoluteData_004BE560[16];
 extern uint8_t g_FtObservedAbsoluteData_004BE710[4];
-extern unsigned char g_FtObservedAbsoluteData_004BF580[1431];
 extern uint8_t g_FtObservedAbsoluteData_004BE718[4];
 extern uint8_t g_FtObservedAbsoluteData_00563C58[8];
 /* Track abbreviation table (0x0047DFA0), referenced by address. */
@@ -214,15 +214,15 @@ void UpdateAndRenderMainMenu(void)
         g_FtObservedByteLookup_0047DD68[14] = 250;
     }
 
-    eax = (g_FtObservedAbsoluteData_004BF580 + 104)[4];
+    eax = g_settings_menu.participant_names[0][0];
     if ((unsigned char)eax == 0) {
-        (g_FtObservedAbsoluteData_004BF580 + 104)[4] = 32;
-        (g_FtObservedAbsoluteData_004BF580 + 104)[5] = 0;
+        g_settings_menu.participant_names[0][0] = 32;
+        g_settings_menu.participant_names[0][1] = 0;
     }
-    eax = (g_FtObservedAbsoluteData_004BF580 + 123)[0];
+    eax = g_settings_menu.participant_names[1][0];
     if ((unsigned char)eax == 0) {
-        (g_FtObservedAbsoluteData_004BF580 + 123)[0] = 32;
-        (g_FtObservedAbsoluteData_004BF580 + 123)[1] = 0;
+        g_settings_menu.participant_names[1][0] = 32;
+        g_settings_menu.participant_names[1][1] = 0;
     }
 
     /* Keep the original menu-pointer load before the target-record load.
@@ -230,22 +230,22 @@ void UpdateAndRenderMainMenu(void)
     eax = *(unsigned long *)&g_FtRendererSavedCurrentObject4C5320;
     ecx = (*(FtAddress32 *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x14));
     if (ecx == eax) {
-        eax = (g_FtObservedAbsoluteData_004BF580 + 383)[8];
+        eax = g_settings_menu.key_bindings[1][0];
         eax += ((unsigned long)(uintptr_t)g_FtObservedByteLookup_0047DD68);
         if (FT_B(eax) == 0) {
             FT_B(eax) = 253;
         }
-        eax = (g_FtObservedAbsoluteData_004BF580 + 383)[9];
+        eax = g_settings_menu.key_bindings[1][1];
         eax += ((unsigned long)(uintptr_t)g_FtObservedByteLookup_0047DD68);
         if (FT_B(eax) == 0) {
             FT_B(eax) = 3;
         }
-        eax = (g_FtObservedAbsoluteData_004BF580 + 383)[10];
+        eax = g_settings_menu.key_bindings[1][2];
         eax += ((unsigned long)(uintptr_t)g_FtObservedByteLookup_0047DD68);
         if (FT_B(eax) == 0) {
             FT_B(eax) = 255;
         }
-        eax = (g_FtObservedAbsoluteData_004BF580 + 383)[11];
+        eax = g_settings_menu.key_bindings[1][3];
         eax += ((unsigned long)(uintptr_t)g_FtObservedByteLookup_0047DD68);
         if (FT_B(eax) == 0) {
             FT_B(eax) = 1;
@@ -255,7 +255,7 @@ void UpdateAndRenderMainMenu(void)
         ecx = 0;
         do {
             /* This equivalent index form emits XOR before INC under /G5. */
-            ecx = (g_FtObservedAbsoluteData_004BF580 + 383)[8 + eax];
+            ecx = g_settings_menu.key_bindings[1][eax];
             ++eax;
             edx = g_FtObservedByteLookup_0047DC68[ecx];
             g_FtObservedByteLookup_0047DD68[ecx] = (unsigned char)edx;
@@ -298,7 +298,7 @@ void UpdateAndRenderMainMenu(void)
             FT_I(eax) = 25;
         }
         eax = (*(unsigned long *)((g_FtObservedDataBlock_00404A40_004BE768 + 24) + 16));
-        ecx = (*(long *)((g_FtObservedAbsoluteData_004BF580 + 243) + 4));
+        ecx = g_settings_menu.cd_track;
         edx = FT_U(eax + 16);
         if (FT_I(edx + 64) < (long)ecx) {
             eax = FT_U((uintptr_t)&g_FtInputStateByteTableBase);
@@ -307,12 +307,12 @@ void UpdateAndRenderMainMenu(void)
     }
 
     (*(long *)(g_FtObservedAbsoluteData_004BA9E8 + 4)) = 1;
-    eax = (*(long *)((g_FtObservedAbsoluteData_004BF580 + 267) + 24));
+    eax = g_settings_menu.player_controls[0];
     if ((long)eax <= 0) {
         (*(long *)(g_FtObservedAbsoluteData_004BA9E8 + 4)) = 0;
     }
     (*(long *)((g_FtObservedAbsoluteData_004BA9E8 + 64) + 8)) = 1;
-    eax = (*(long *)((g_FtObservedAbsoluteData_004BF580 + 267) + 28));
+    eax = g_settings_menu.player_controls[1];
     if ((long)eax <= 0) {
         (*(long *)((g_FtObservedAbsoluteData_004BA9E8 + 64) + 8)) = 0;
     }
@@ -743,7 +743,7 @@ label_0040A9C7:
         if ((long)ecx < 0) {
             /* Selection index is captured once; only the relative key advances. */
             edx = 0;
-            ecx = FT_I(((unsigned long)(uintptr_t)((g_FtObservedAbsoluteData_004BF580 + 16) + 48)) + eax * 4);
+            ecx = FT_I(((unsigned long)(uintptr_t)&g_settings_menu.player_cars[0]) + eax * 4);
             do {
                 eax = ecx + edx - 1;
                 if ((long)eax < 0)
@@ -775,7 +775,7 @@ label_0040A9C7:
 
         } else {
             edx = 0;
-            ecx = FT_I(((unsigned long)(uintptr_t)((g_FtObservedAbsoluteData_004BF580 + 16) + 48)) + eax * 4);
+            ecx = FT_I(((unsigned long)(uintptr_t)&g_settings_menu.player_cars[0]) + eax * 4);
             do {
                 eax = ecx + edx - 2;
                 if ((long)eax < 0)
@@ -805,7 +805,7 @@ label_0040A9C7:
         }
     } else {
         edx = 0;
-        ecx = FT_I(((unsigned long)(uintptr_t)((g_FtObservedAbsoluteData_004BF580 + 16) + 48)) + eax * 4);
+        ecx = FT_I(((unsigned long)(uintptr_t)&g_settings_menu.player_cars[0]) + eax * 4);
         do {
             eax = ecx + edx - 1;
             if ((long)eax < 0)
@@ -853,11 +853,11 @@ label_0040AE0E:
         eax = (*(long *)(g_FtObservedAbsoluteData_004BE710 + 0));
         FT_U((uintptr_t)&g_FtActiveColorLookupTableByOffset5C80A8) = ecx;
         if (eax != 2) {
-            eax = (*(long *)(g_FtObservedAbsoluteData_004BF580 + 8));
+            eax = g_settings_menu.game_mode;
             if (eax == 2) {
                 eax = g_FtActiveDirectPlayPlayerCount;
                 ++eax;
-                (*(long *)((g_FtObservedAbsoluteData_004BF580 + 339) + 0)) = eax;
+                g_settings_menu.participant_count = eax;
             }
         }
         ResetRegionNodeChain();
@@ -867,12 +867,12 @@ label_0040AE0E:
         ebx = counters.title_width / 2;
         AppendRegionNode(147 - ebx, 0, counters.title_width, -2, 0);
         AppendRegionNode(11, 1, edi, -2, 0);
-        AppendRegionNode(edi + 38, 1, MeasureLftTextWidth((const char *)(uintptr_t)FT_U(g_FtObservedDataBlock_00404A40_0047DFA0 + (*(long *)((g_FtObservedAbsoluteData_004BF580 + 243) + 0)) * 4), FT_I((uintptr_t)&g_FtSystemFontHandles[1])), -2, 1);
+        AppendRegionNode(edi + 38, 1, MeasureLftTextWidth((const char *)(uintptr_t)FT_U(g_FtObservedDataBlock_00404A40_0047DFA0 + g_settings_menu.track_index * 4), FT_I((uintptr_t)&g_FtSystemFontHandles[1])), -2, 1);
         RenderRegionNodeChainToBuffer((*(unsigned long *)(g_FtObservedAbsoluteData_004BE8B0 + 8)), FT_I(((unsigned long)(uintptr_t)(g_FtDisplayDimensions + 0)) + FT_I((uintptr_t)&g_FtDisplayModeIndexByOffset4BE730) * 8));
         RenderLftText((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_FtMenuTextsByLanguage) + 0x1Cu + (*(long *)(g_FtObservedAbsoluteData_004BE5F4 + 24)) * 25 * 8), FT_I((uintptr_t)&g_FtSystemFontHandles[1]), 160 - ebx, 10);
         edi += 51;
         RenderLftText((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_FtMenuTextsByLanguage) + 0x20u + (*(long *)(g_FtObservedAbsoluteData_004BE5F4 + 24)) * 25 * 8), g_FtSystemFontHandles[0], 24, 29);
-        RenderLftText((const char *)(uintptr_t)FT_U(g_FtObservedDataBlock_00404A40_0047DFA0 + (*(long *)((g_FtObservedAbsoluteData_004BF580 + 243) + 0)) * 4), FT_I((uintptr_t)&g_FtSystemFontHandles[2]), edi, 29);
+        RenderLftText((const char *)(uintptr_t)FT_U(g_FtObservedDataBlock_00404A40_0047DFA0 + g_settings_menu.track_index * 4), FT_I((uintptr_t)&g_FtSystemFontHandles[2]), edi, 29);
 
         scratch.participant_positions[0] = 0;
         scratch.participant_positions[1] = 0;
@@ -948,9 +948,9 @@ label_0040AE0E:
         scratch.participant_positions[71] = 30;
 
         ResetRegionNodeChain();
-        if ((*(long *)((g_FtObservedAbsoluteData_004BF580 + 339) + 0)) > 0) {
-            ecx = (uintptr_t)(g_FtObservedAbsoluteData_004BF580 + 351); /* participant statuses, 0x004BF6DF */
-            eax = (*(long *)((g_FtObservedAbsoluteData_004BF580 + 339) + 0));
+        if (g_settings_menu.participant_count > 0) {
+            ecx = (uintptr_t)&g_settings_menu.participant_controls[0]; /* participant statuses, 0x004BF6DF */
+            eax = g_settings_menu.participant_count;
             do {
                 edx = FT_I(ecx);
                 if (edx == 0 || edx == 2)
@@ -960,15 +960,15 @@ label_0040AE0E:
             } while (eax != 0);
         }
         eax = FT_I((uintptr_t)&g_FtSystemFontHandles[7]) * 25 * 64;
-        edx = (*(long *)((g_FtObservedAbsoluteData_004BF580 + 339) + 0));
+        edx = g_settings_menu.participant_count;
         participant_index = 0;
         FT_I(0x005C80B4u + eax) = 1;
         if ((long)edx > 0) {
             /* Integer offset avoids forming a pointer before the array when no
              * statuses are eligible; only eligible entries consume coordinates. */
             position_index = counters.local_008 * 12 - 11;
-            edi = (uintptr_t)(g_FtObservedAbsoluteData_004BF580 + 108); /* participant names, 0x004BF5EC */
-            esi = (uintptr_t)(g_FtObservedAbsoluteData_004BF580 + 351); /* participant statuses, 0x004BF6DF */
+            edi = (uintptr_t)&g_settings_menu.participant_names[0]; /* participant names, 0x004BF5EC */
+            esi = (uintptr_t)&g_settings_menu.participant_controls[0]; /* participant statuses, 0x004BF6DF */
             do {
                 eax = FT_I(esi);
                 if (eax == 0 || eax == 2) {
@@ -984,7 +984,7 @@ label_0040AE0E:
                 }
                 edi += 15;
                 esi += 4;
-            } while ((*(long *)((g_FtObservedAbsoluteData_004BF580 + 339) + 0)) > ++participant_index);
+            } while (g_settings_menu.participant_count > ++participant_index);
         }
         eax = FT_I((uintptr_t)&g_FtSystemFontHandles[7]);
         ecx = eax + eax * 4;
@@ -1023,7 +1023,7 @@ label_0040AE0E:
             RenderLftText((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_FtMenuTextsByLanguage) + 0x2Cu + (*(long *)(g_FtObservedAbsoluteData_004BE5F4 + 24)) * 25 * 8), FT_I((uintptr_t)&g_FtSystemFontHandles[1]), 160 - counters.title_width / 2, 174);
         }
     }
-    ExchangeDirectPlaySession((int *)g_FtObservedAbsoluteData_004BE710, g_FtObservedAbsoluteData_004BF580);
+    ExchangeDirectPlaySession((int *)g_FtObservedAbsoluteData_004BE710, (unsigned char *)&g_settings_menu);
 
 label_0040B46A:
     if ((*(long *)(g_FtObservedAbsoluteData_004BE718 + 0)) != 1)
@@ -1036,7 +1036,7 @@ label_0040B46A:
         RenderRegionNodeChainToBuffer((*(unsigned long *)(g_FtObservedAbsoluteData_004BE8B0 + 8)), FT_I(((unsigned long)(uintptr_t)(g_FtDisplayDimensions + 0)) + FT_I((uintptr_t)&g_FtDisplayModeIndexByOffset4BE730) * 8));
         RenderLftText((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_FtMenuTextsByLanguage) + 0x30u + (*(long *)(g_FtObservedAbsoluteData_004BE5F4 + 24)) * 25 * 8), FT_I((uintptr_t)&g_FtSystemFontHandles[1]), 160 - esi, 174);
     }
-    ProcessMultiplayerSyncStage2(g_FtObservedAbsoluteData_004BE710, g_FtObservedAbsoluteData_004BF580);
+    ProcessMultiplayerSyncStage2(g_FtObservedAbsoluteData_004BE710, &g_settings_menu);
 
 label_0040B52B:
     if ((*(long *)(g_FtObservedAbsoluteData_004BE718 + 0)) == 2) {
@@ -1216,8 +1216,8 @@ extern void (__cdecl *g_FtRendererDefaultTransitionCallbacks[5])(long unused, un
 extern uint8_t g_FtObservedByteLookup_0047DD68[256];
 
 
-// GLOBAL: FUNWIN 0x004BF580
-unsigned char g_FtObservedAbsoluteData_004BF580[1431];
+/* Origine : 0x004BF580 g_FtObservedAbsoluteData_004BF580. */
+FtSettings g_settings_menu;
 
 /* Mutable cheat state belongs to the menu routines above. The shared
  * cheat-string table retains its existing external storage owner. */

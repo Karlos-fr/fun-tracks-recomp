@@ -175,7 +175,6 @@ extern unsigned char g_FtObservedAbsoluteData_005C2F20[12];
 extern short g_FtTrackInteractionConfiguration[92];
 extern unsigned long g_FtObservedAbsoluteData_00493860[56];
 extern double g_FtCarMotionSlotWeights[30];
-extern uint8_t g_FtFunWinBtzBuffer[1431];
 extern int32_t g_FtSystemFontHandles[8];
 
 extern void FindNextValidTrackGridEntry(short entry_index, short side, short step);

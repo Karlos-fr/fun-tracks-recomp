@@ -28,7 +28,6 @@ extern uint8_t g_FtObservedAbsoluteData_005285E0[536];
 extern uint8_t g_FtOpaqueZeroFillRegion_0054F9F0[13200];
 extern uint8_t g_FtOpaqueZeroFillRegion_00552D90[176];
 extern uint8_t g_FtOpaqueZeroFillRegion_005A2070[80];
-extern uint8_t g_FtFunWinBtzBuffer[1431];
 extern uint8_t g_FtKeyboardKeyNameStorage[1976];
 extern uint8_t * g_FtKeyboardScanCodeNames[256];
 extern unsigned char g_FtObservedAbsoluteData_00527F80[1600];

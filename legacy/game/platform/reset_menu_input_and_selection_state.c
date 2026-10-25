@@ -8,14 +8,15 @@
  */
 
 #include "application/record_bank_storage.h"
+#include "settings/game_settings.h"
 #include "reconstruction/absolute_symbols.h"
 #include "platform/reset_menu_input_and_selection_state.h"
 #include <string.h>
 
 /* Persistent input configuration fields (unaligned DWORDs in the bank). */
-#define g_FtInputConfigPersistentField07 (*(long *)(g_FtObservedAbsoluteData_004BF580 + 1415))
-#define g_FtInputConfigPersistentField0B (*(long *)(g_FtObservedAbsoluteData_004BF580 + 1419))
-#define g_FtInputConfigPersistentField13 (*(long *)(g_FtObservedAbsoluteData_004BF580 + 1427))
+#define g_FtInputConfigPersistentField07 g_settings_menu.unlocked_bonus_car_count
+#define g_FtInputConfigPersistentField0B g_settings_menu.is_last_bonus_car_unlocked
+#define g_FtInputConfigPersistentField13 g_settings_menu.language
 #define FT_MENU_GRAPHICS_DISPATCH_ARGUMENT (*(FtAddress32 *)(void *)(g_FtObservedAbsoluteData_004BE5A8 + 8))
 #define FT_DIRECTPLAY_MODE_SELECTION (*(long *)(void *)g_FtObservedAbsoluteData_004BE634)
 #define FT_SESSION_SELECTION_STATE_ADDRESS ((FtAddress32)(uintptr_t)g_FtObservedAbsoluteData_004BE710)
@@ -148,98 +149,98 @@ void ResetMenuInputAndSelectionState(void)
     int i;
 
     for (offset = 0; offset < 100; offset += 4) {
-        *(int *)((char *)((int *)(g_FtObservedAbsoluteData_004BF580 + 0x507)) + offset) =
+        *(int *)((char *)((int *)&g_settings_menu.menu_option_values[0]) + offset) =
             (*(FtOptionRecord **)((char *)((FtOptionRecord * *)g_FtObservedDataBlock_00404A40_004BE768) + offset))->value;
     }
 
-    if (((int *)(g_FtObservedAbsoluteData_004BF580 + 0x507))[0] == 1) {
-        (*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x4)) = ((int *)(g_FtObservedAbsoluteData_004BF580 + 0x507))[2] ^ 1;
+    if (g_settings_menu.menu_option_values[0] == 1) {
+        g_settings_menu.is_two_players = g_settings_menu.menu_option_values[2] ^ 1;
     } else {
-        (*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x4)) = 0;
+        g_settings_menu.is_two_players = 0;
     }
 
-    if (((int *)(g_FtObservedAbsoluteData_004BF580 + 0x507))[3] == 0) {
-        (*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x8)) = 0;
-    } else if (((int *)(g_FtObservedAbsoluteData_004BF580 + 0x507))[3] == 1) {
-        (*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x8)) = 1;
-    } else if (((int *)(g_FtObservedAbsoluteData_004BF580 + 0x507))[3] == 2) {
-        (*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x8)) = 2;
-    } else if (((int *)(g_FtObservedAbsoluteData_004BF580 + 0x507))[3] == 3) {
-        (*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x8)) = 3;
+    if (g_settings_menu.menu_option_values[3] == 0) {
+        g_settings_menu.game_mode = 0;
+    } else if (g_settings_menu.menu_option_values[3] == 1) {
+        g_settings_menu.game_mode = 1;
+    } else if (g_settings_menu.menu_option_values[3] == 2) {
+        g_settings_menu.game_mode = 2;
+    } else if (g_settings_menu.menu_option_values[3] == 3) {
+        g_settings_menu.game_mode = 3;
     }
 
-    ((int *)(g_FtObservedAbsoluteData_004BF580 + 0x1c))[0] = g_FtCheatIndexOrderByOffset4BE6E0[(*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x40))];
-    if ((*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x4)) == 1) {
-        ((int *)(g_FtObservedAbsoluteData_004BF580 + 0x1c))[1] = g_FtCheatIndexOrderByOffset4BE6E0[(*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x44))];
+    g_settings_menu.participant_cars[0] = g_FtCheatIndexOrderByOffset4BE6E0[g_settings_menu.player_cars[0]];
+    if (g_settings_menu.is_two_players == 1) {
+        g_settings_menu.participant_cars[1] = g_FtCheatIndexOrderByOffset4BE6E0[g_settings_menu.player_cars[1]];
     } else {
-        ((int *)(g_FtObservedAbsoluteData_004BF580 + 0x1c))[1] = 1;
+        g_settings_menu.participant_cars[1] = 1;
     }
 
     for (i = 2; i < 8; ++i) {
-        ((int *)(g_FtObservedAbsoluteData_004BF580 + 0x1c))[i] = i;
+        g_settings_menu.participant_cars[i] = i;
     }
 
     {
         char *label;
         int *selection;
-        selection = &((int *)(g_FtObservedAbsoluteData_004BF580 + 0x1c))[1];
-        label = ((char (*)[15])(g_FtObservedAbsoluteData_004BF580 + 0x7b))[0];
+        selection = &g_settings_menu.participant_cars[1];
+        label = g_settings_menu.participant_names[1];
         do {
             strcpy(label, ((const char * *)g_FtObservedPointer_0047E558)[*selection]);
             ++selection;
             label += 15;
-        } while (label < ((char *)(g_FtObservedAbsoluteData_004BF580 + 0xe4)));
+        } while (label < ((char *)&g_settings_menu.player2_name[0]));
     }
 
-    if ((*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x4)) == 1) {
-        strcpy(((char (*)[15])(g_FtObservedAbsoluteData_004BF580 + 0x7b))[0], ((char *)(g_FtObservedAbsoluteData_004BF580 + 0xe4)));
+    if (g_settings_menu.is_two_players == 1) {
+        strcpy(g_settings_menu.participant_names[1], g_settings_menu.player2_name);
     }
 
-    if ((*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x4)) == 1) {
-        (*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x4c)) = (*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x68));
+    if (g_settings_menu.is_two_players == 1) {
+        g_settings_menu.participant_gearboxes[1] = g_settings_menu.player2_gearbox;
     } else {
-        (*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x4c)) = 1;
+        g_settings_menu.participant_gearboxes[1] = 1;
     }
 
     for (i = 0; i < 6; ++i) {
-        ((int *)(g_FtObservedAbsoluteData_004BF580 + 0x50))[i] = 1;
+        ((int *)&g_settings_menu.participant_gearboxes[2])[i] = 1;
     }
 
-    (*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x15f)) = 0;
+    g_settings_menu.participant_controls[0] = 0;
     if ((*(int *)g_FtObservedAbsoluteData_004BE710) != 2) {
-        (*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x15f)) = 2;
+        g_settings_menu.participant_controls[0] = 2;
     }
 
-    (*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x163)) = 0;
-    if ((*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x4)) != 1) {
-        (*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x163)) = 1;
+    g_settings_menu.participant_controls[1] = 0;
+    if (g_settings_menu.is_two_players != 1) {
+        g_settings_menu.participant_controls[1] = 1;
     }
 
     for (i = 0; i < 6; ++i) {
-        ((int *)(g_FtObservedAbsoluteData_004BF580 + 0x167))[i] = 1;
+        ((int *)&g_settings_menu.participant_controls[2])[i] = 1;
     }
 
-    if ((*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x8)) == 0) {
-        (*(int *)(g_FtObservedAbsoluteData_004BF580 + 0xf3)) = 0;
+    if (g_settings_menu.game_mode == 0) {
+        g_settings_menu.track_index = 0;
     } else {
-        (*(int *)(g_FtObservedAbsoluteData_004BF580 + 0xf3)) = (*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x51f));
+        g_settings_menu.track_index = g_settings_menu.menu_option_values[6];
     }
 
-    (*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x107)) = 3 - (*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x103));
+    g_settings_menu.view_size_index = 3 - g_settings_menu.screen_size;
 
-    if ((*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x8)) != 2) {
-        (*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x153)) = 6;
+    if (g_settings_menu.game_mode != 2) {
+        g_settings_menu.participant_count = 6;
     } else {
-        (*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x153)) = 2;
-        if ((*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x4)) == 0) {
-            (*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x153)) = 1;
+        g_settings_menu.participant_count = 2;
+        if (g_settings_menu.is_two_players == 0) {
+            g_settings_menu.participant_count = 1;
         }
     }
 
     for (i = 0; i < 8; ++i) {
-        ((int *)(g_FtObservedAbsoluteData_004BF580 + 0x133))[i] = i;
+        g_settings_menu.participant_order[i] = i;
     }
 
-    (*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x197)) = (*(int *)g_FtObservedAbsoluteData_004BE710);
-    (*(int *)(g_FtObservedAbsoluteData_004BF580 + 0x58f)) = 0;
+    g_settings_menu.network_mode = (*(int *)g_FtObservedAbsoluteData_004BE710);
+    g_settings_menu.cleared_on_menu_reset = 0;
 }

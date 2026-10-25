@@ -18,7 +18,6 @@ char *FormatDurationForRaceResults(double elapsed_seconds);
 void RenderMenuWorldObjectPreview(long object_key, long angle_delta, double preview_scale, long x_offset, long y_offset);
 void AdvanceAndSubmitSoftwareRenderFrame(void);
 void InitializeInputDefaults(void);
-extern unsigned char g_FtObservedAbsoluteData_004BF580[1431];
 extern unsigned char g_FtObservedDataBlock_00404A40_004BE768[100];
 extern unsigned char g_FtObservedDataBlock_00404A40_004BE8C8[600];
 /* File reads and default initialization cover this complete serialized block.
@@ -183,7 +182,6 @@ extern uint8_t g_FtObservedAbsoluteData_004BE878[32];
 extern uint8_t g_FtObservedAbsoluteData_004BE8B0[16];
 extern uint8_t g_FtObservedAbsoluteData_004BF550[24];
 extern uint8_t g_FtObservedAbsoluteData_004BF570[12];
-extern unsigned char g_FtObservedAbsoluteData_004BF580[1431];
 extern uint8_t g_FtObservedAbsoluteData_004C5336[4];
 extern uint8_t g_FtObservedAbsoluteData_00563C58[8];
 extern uint8_t g_FtObservedByteLookup_0047DC68[256];

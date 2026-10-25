@@ -7,6 +7,7 @@
  * file.
  */
 #include "application/game_lifecycle_graphics.h"
+#include "settings/game_settings.h"
 #include "renderer/software_render_parameters.h"
 #include "audio/cd_audio.h"
 
@@ -1488,7 +1489,7 @@ long RunGameFrame(void)
             }
         }
         now = (long)g_FtRaceElapsedSeconds;
-        if (g_FtObservedAbsoluteData_00494980+5 < now && (*(long *)(void *)(g_FtFunWinBtzBuffer + 251)) != 0) {
+        if (g_FtObservedAbsoluteData_00494980+5 < now && g_settings_race.is_cd_music_enabled != 0) {
             g_FtObservedAbsoluteData_00494980 = now;
             if (IsCdAudioPlaying() == 0)
                 PlayCdAudioTrack(g_FtSelectedCdTrackNumberByOffset552E54);
@@ -1507,12 +1508,12 @@ long RunGameFrame(void)
                     ++row;
                 } while (row < g_FtFrameHeight);
             }
-            if ((*(long *)(g_FtFunWinBtzBuffer + 0x593)) == 0) sprintf(text,"WAITING FOR OTHER PLAYERS");
-            else if ((*(long *)(g_FtFunWinBtzBuffer + 0x593)) == 1) sprintf(text,"WARTE AUF WEITERE SPIELER");
-            else if ((*(long *)(g_FtFunWinBtzBuffer + 0x593)) == 2) sprintf(text,"IN ATTESA DI ALTRI GIOCATORI");
-            else if ((*(long *)(g_FtFunWinBtzBuffer + 0x593)) == 3) sprintf(text,"ESPERANDO A OTROS JUGADORES");
-            else if ((*(long *)(g_FtFunWinBtzBuffer + 0x593)) == 4) sprintf(text,"VbNTAR Pa ANDRA SPELARE");
-            else if ((*(long *)(g_FtFunWinBtzBuffer + 0x593)) == 5) sprintf(text,"ATTENTE DES AUTRES JOUEURS");
+            if (g_settings_race.language == 0) sprintf(text,"WAITING FOR OTHER PLAYERS");
+            else if (g_settings_race.language == 1) sprintf(text,"WARTE AUF WEITERE SPIELER");
+            else if (g_settings_race.language == 2) sprintf(text,"IN ATTESA DI ALTRI GIOCATORI");
+            else if (g_settings_race.language == 3) sprintf(text,"ESPERANDO A OTROS JUGADORES");
+            else if (g_settings_race.language == 4) sprintf(text,"VbNTAR Pa ANDRA SPELARE");
+            else if (g_settings_race.language == 5) sprintf(text,"ATTENTE DES AUTRES JOUEURS");
             FT_FONT_ALIGNMENT(g_FtSystemFontHandles[7]) = 1;
             RenderLftText(text,g_FtSystemFontHandles[7],(long)((double)g_FtFrameWidth*0.5),(long)((double)g_FtFrameHeight*0.45));
             FT_FONT_ALIGNMENT(g_FtSystemFontHandles[7]) = 0;
@@ -1596,7 +1597,7 @@ void ProcessPendingMultiplayerNotification(void)
     if (g_FtPendingMultiplayerEventCode == FT_MULTIPLAYER_EVENT_HOST_QUIT &&
         g_FtHostQuitNotificationAge == 0) {
         AddTimedMessage(
-            ((const FtLocalizedMultiplayerNotificationText *)          (g_FtParticipantQuitTextsByLanguage + 50))[(*(long *)(g_FtFunWinBtzBuffer + 0x593))].text,
+            ((const FtLocalizedMultiplayerNotificationText *)          (g_FtParticipantQuitTextsByLanguage + 50))[g_settings_race.language].text,
             FT_MULTIPLAYER_NOTIFICATION_LIFETIME,
             FT_MULTIPLAYER_NOTIFICATION_DISPLAY,
             -1);
@@ -1607,7 +1608,7 @@ void ProcessPendingMultiplayerNotification(void)
             FT_MULTIPLAYER_EVENT_HOST_RESTART &&
         g_FtHostRestartNotificationAge == 0) {
         AddTimedMessage(
-            ((const FtLocalizedMultiplayerNotificationText *)          (g_FtParticipantQuitTextsByLanguage + 100))[(*(long *)(g_FtFunWinBtzBuffer + 0x593))].text,
+            ((const FtLocalizedMultiplayerNotificationText *)          (g_FtParticipantQuitTextsByLanguage + 100))[g_settings_race.language].text,
             FT_MULTIPLAYER_NOTIFICATION_LIFETIME,
             FT_MULTIPLAYER_NOTIFICATION_DISPLAY,
             -1);
@@ -1629,7 +1630,7 @@ void ProcessPendingMultiplayerNotification(void)
         g_FtRaceParticipantBase;
     sprintf(
         message,
-        ((const FtLocalizedMultiplayerNotificationText *)          g_FtParticipantQuitTextsByLanguage)[(*(long *)(g_FtFunWinBtzBuffer + 0x593))].text,
+        ((const FtLocalizedMultiplayerNotificationText *)          g_FtParticipantQuitTextsByLanguage)[g_settings_race.language].text,
         participants[g_FtPendingMultiplayerParticipantIndex].name);
     AddTimedMessage(
         message,

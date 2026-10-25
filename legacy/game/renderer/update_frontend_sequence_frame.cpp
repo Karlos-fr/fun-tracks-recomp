@@ -8,6 +8,7 @@
  */
 
 #include <stdlib.h>
+#include "settings/game_settings.h"
 #include "renderer/software_render_parameters.h"
 #include <string.h>
 
@@ -81,13 +82,13 @@ extern "C" {
 #define FT_FRONTEND_SOUND_B FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE8B0, 4)
 #define FT_FRONTEND_SOUND_BUFFER FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE8B0, 8)
 #define FT_FRONTEND_CD_STATE FT_LONG_IN(g_FtObservedAbsoluteData_004BE8B0, 12)
-#define FT_FRONTEND_FILE_BUFFER ((void *)g_FtObservedAbsoluteData_004BF580)
+#define FT_FRONTEND_FILE_BUFFER ((void *)&g_settings_menu)
 #define FT_FRONTEND_CHEAT_LATCH FT_LONG_IN(g_FtObservedAbsoluteData_004BF550, 0)
 #define FT_FRONTEND_CHEAT_FLASH FT_LONG_IN(g_FtObservedAbsoluteData_004BF550, 4)
 #define FT_FRONTEND_CHEAT_TIMEOUT FT_LONG_IN(g_FtObservedAbsoluteData_004BF550, 20)
-#define FT_FRONTEND_CD_CONFIG FT_LONG_IN((g_FtObservedAbsoluteData_004BF580 + 243), 4)
-#define FT_FRONTEND_CD_ENABLED FT_LONG_IN((g_FtObservedAbsoluteData_004BF580 + 243), 8)
-#define FT_FRONTEND_VOLUME FT_LONG_IN((g_FtObservedAbsoluteData_004BF580 + 243), 12)
+#define FT_FRONTEND_CD_CONFIG g_settings_menu.cd_track
+#define FT_FRONTEND_CD_ENABLED g_settings_menu.is_cd_music_enabled
+#define FT_FRONTEND_VOLUME g_settings_menu.sfx_volume
 #define FT_FRONTEND_PALETTE_PHASE FT_LONG_IN(g_FtObservedAbsoluteData_0047DC40, 0)
 #define FT_FRONTEND_CD_OVERRIDE FT_LONG_IN(g_FtObservedAbsoluteData_0047DC60, 0)
 #define FT_FRONTEND_PAD_RECORD ((unsigned char *)(void *)(g_FtObservedAbsoluteData_004BA9E8 + 16))

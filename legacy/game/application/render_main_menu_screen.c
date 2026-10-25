@@ -9,6 +9,7 @@
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
 #include "application/render_main_menu_screen.h"
+#include "settings/game_settings.h"
 #include "renderer/software_render_parameters.h"
 #include "application/process_main_menu_input_and_state.h"
 #include "application/update_and_render_main_menu.h"
@@ -57,7 +58,6 @@ extern unsigned char g_FtObservedDataBlock_00404A40_004BE768[100];
 
 extern uint8_t g_FtObservedAbsoluteData_004BE5F4[28];
 
-extern unsigned char g_FtObservedAbsoluteData_004BF580[1431];
 
 extern FtAddress32 g_FtColorLookupTableByOffset525E64;
 
@@ -509,7 +509,7 @@ void RenderRaceResults(void)
     /* Seven 120-byte result sets live in the serialized configuration.
      * Each variant has five four-byte names followed by five doubles.
      * Keep a fresh selector and font read for each text call. */
-    if (*(unsigned long *)(void *)(g_FtObservedAbsoluteData_004BF580 + 1411) == 0) {
+    if ((*(uint32_t *)&g_settings_menu.records_view_kind) == 0) {
         ResetRegionNodeChain();
         row_y = 77;
         do {
@@ -528,14 +528,10 @@ void RenderRaceResults(void)
             row_y = 77 + row_index * 19;
             ((long *)&(*(unsigned long *)((unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0 + 0x4)))[g_FtBlueDarkFontHandle * 400] = 1;
             RenderLftText(rank_labels[row_index], g_FtBlueDarkFontHandle, 59, row_y);
-            RenderLftText((const char *)(g_FtObservedAbsoluteData_004BF580 + 447 +
-                              ((*(long *)(g_FtObservedAbsoluteData_004BF580 + 1407)) *
-                               30 + row_index) * 4),
+            RenderLftText(g_settings_menu.track_records[g_settings_menu.records_view_track].race.names[row_index],
                           g_FtBlueDarkFontHandle, 116, row_y);
             RenderLftText(FormatDurationForRaceResults(
-                              *(double *)(g_FtObservedAbsoluteData_004BF580 + 467 +
-                                ((*(long *)(g_FtObservedAbsoluteData_004BF580 + 1407)) *
-                                 15 + row_index) * 8)),
+                              g_settings_menu.track_records[g_settings_menu.records_view_track].race.times_s[row_index]),
                           g_FtBlueDarkFontHandle, 217, row_y);
             ((long *)&(*(unsigned long *)((unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0 + 0x4)))[g_FtBlueDarkFontHandle * 400] = 0;
         }
@@ -558,14 +554,10 @@ void RenderRaceResults(void)
             row_y = 77 + row_index * 19;
             ((long *)&(*(unsigned long *)((unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0 + 0x4)))[g_FtBlueDarkFontHandle * 400] = 1;
             RenderLftText(rank_labels[row_index], g_FtBlueDarkFontHandle, 59, row_y);
-            RenderLftText((const char *)(g_FtObservedAbsoluteData_004BF580 + 507 +
-                              ((*(long *)(g_FtObservedAbsoluteData_004BF580 + 1407)) *
-                               30 + row_index) * 4),
+            RenderLftText(g_settings_menu.track_records[g_settings_menu.records_view_track].lap.names[row_index],
                           g_FtBlueDarkFontHandle, 116, row_y);
             RenderLftText(FormatDurationForRaceResults(
-                              *(double *)(g_FtObservedAbsoluteData_004BF580 + 527 +
-                                ((*(long *)(g_FtObservedAbsoluteData_004BF580 + 1407)) *
-                                 15 + row_index) * 8)),
+                              g_settings_menu.track_records[g_settings_menu.records_view_track].lap.times_s[row_index]),
                           g_FtBlueDarkFontHandle, 217, row_y);
             ((long *)&(*(unsigned long *)((unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0 + 0x4)))[g_FtBlueDarkFontHandle * 400] = 0;
         }
@@ -887,14 +879,11 @@ void AdvanceAndSubmitSoftwareRenderFrame(void)
 
 #undef g_FtDisplayDimensions
 
-/* The serialized block has proven byte offsets, not a recovered field taxonomy. */
-#define FT_CONFIG_LONG(offset) (*(long *)(g_FtObservedAbsoluteData_004BF580 + (offset)))
-#define FT_CONFIG_BYTE(offset) (g_FtObservedAbsoluteData_004BF580[(offset)])
 
 // FUNCTION: FUNWIN 0x0040C6E0
 /*
- * Restores scalar defaults, index tables and keyboard scan codes in the
- * 1431-byte fun_win.btz configuration. Field meanings remain unproven.
+ * Remet les réglages des menus (g_settings_menu) à leurs valeurs par défaut : options, voitures,
+ * noms PL1 et PL2, touches des deux joueurs, langue française.
  *
  * Parameters: none.
  * Returns: nothing.
@@ -902,94 +891,92 @@ void AdvanceAndSubmitSoftwareRenderFrame(void)
 void InitializeInputDefaults(void)
 {
     long index;
-    FT_CONFIG_LONG(0) = 31;
-    FT_CONFIG_LONG(4) = 0;
-    FT_CONFIG_LONG(8) = 0;
-    FT_CONFIG_LONG(12) = 0;
-    FT_CONFIG_LONG(16) = 1;
-    FT_CONFIG_LONG(20) = 1;
-    FT_CONFIG_LONG(24) = 1;
-    FT_CONFIG_LONG(28) = 0;
-    FT_CONFIG_LONG(32) = 2;
-    FT_CONFIG_LONG(36) = 3;
-    FT_CONFIG_LONG(40) = 4;
-    FT_CONFIG_LONG(44) = 5;
-    FT_CONFIG_LONG(48) = 7;
-    FT_CONFIG_LONG(52) = 8;
-    FT_CONFIG_LONG(56) = 8;
-    FT_CONFIG_LONG(60) = 0;
-    FT_CONFIG_LONG(64) = 0;
-    FT_CONFIG_LONG(68) = 0;
-    for (index = 0; index < 9; ++index) {
-        FT_CONFIG_LONG(72 + index * 4) = 1;
+    g_settings_menu.version = 31;
+    g_settings_menu.is_two_players = 0;
+    g_settings_menu.game_mode = 0;
+    g_settings_menu.difficulty = 0;
+    g_settings_menu.is_ghost_car_enabled = 1;
+    g_settings_menu.has_obstacles = 1;
+    g_settings_menu.unused_after_obstacles = 1;
+    g_settings_menu.participant_cars[0] = 0;
+    g_settings_menu.participant_cars[1] = 2;
+    g_settings_menu.participant_cars[2] = 3;
+    g_settings_menu.participant_cars[3] = 4;
+    g_settings_menu.participant_cars[4] = 5;
+    g_settings_menu.participant_cars[5] = 7;
+    g_settings_menu.participant_cars[6] = 8;
+    g_settings_menu.participant_cars[7] = 8;
+    g_settings_menu.unused_after_cars = 0;
+    g_settings_menu.player_cars[0] = 0;
+    g_settings_menu.player_cars[1] = 0;
+    /* Neuf mots à 1 dans l'original : les huit boîtes de vitesses, puis celle du joueur 2. */
+    for (index = 0; index < FT_SETTINGS_PARTICIPANT_COUNT_MAX; ++index) {
+        g_settings_menu.participant_gearboxes[index] = 1;
     }
-    FT_CONFIG_BYTE(108) = 80;
-    FT_CONFIG_BYTE(109) = 76;
-    FT_CONFIG_BYTE(110) = 49;
-    FT_CONFIG_BYTE(111) = 0;
-    FT_CONFIG_BYTE(228) = 80;
-    FT_CONFIG_BYTE(229) = 76;
-    FT_CONFIG_BYTE(230) = 50;
-    FT_CONFIG_BYTE(231) = 0;
-    FT_CONFIG_LONG(243) = 0;
-    FT_CONFIG_LONG(247) = 0;
-    FT_CONFIG_LONG(251) = 1;
-    FT_CONFIG_LONG(255) = 10;
-    FT_CONFIG_LONG(259) = 3;
-    FT_CONFIG_LONG(263) = 0;
-    FT_CONFIG_LONG(267) = 0;
-    /* Keep this zero store here: moving it to the later group changes
-     * MSVC 4.2's store scheduling and the original instruction order. */
-    FT_CONFIG_LONG(347) = 0;
-    FT_CONFIG_LONG(271) = 0;
-    FT_CONFIG_LONG(275) = 1;
-    FT_CONFIG_LONG(279) = 1;
-    FT_CONFIG_LONG(283) = 2;
-    FT_CONFIG_LONG(287) = 2;
-    FT_CONFIG_LONG(291) = 0;
-    FT_CONFIG_LONG(295) = 0;
-    FT_CONFIG_LONG(299) = 0;
-    FT_CONFIG_LONG(303) = 0;
-    for (index = 0; index < 8; ++index) {
-        FT_CONFIG_LONG(307 + index * 4) = index;
+    g_settings_menu.player2_gearbox = 1;
+    g_settings_menu.participant_names[0][0] = 'P';
+    g_settings_menu.participant_names[0][1] = 'L';
+    g_settings_menu.participant_names[0][2] = '1';
+    g_settings_menu.participant_names[0][3] = 0;
+    g_settings_menu.player2_name[0] = 'P';
+    g_settings_menu.player2_name[1] = 'L';
+    g_settings_menu.player2_name[2] = '2';
+    g_settings_menu.player2_name[3] = 0;
+    g_settings_menu.track_index = 0;
+    g_settings_menu.cd_track = 0;
+    g_settings_menu.is_cd_music_enabled = 1;
+    g_settings_menu.sfx_volume = 10;
+    g_settings_menu.screen_size = 3;
+    g_settings_menu.view_size_index = 0;
+    g_settings_menu.resolution = 0;
+    g_settings_menu.is_mip_mapping_enabled = 0;
+    g_settings_menu.has_perspective_polygons = 0;
+    g_settings_menu.has_skid_marks = 1;
+    g_settings_menu.has_smoke = 1;
+    g_settings_menu.unused_after_smoke[0] = 2;
+    g_settings_menu.unused_after_smoke[1] = 2;
+    g_settings_menu.player_controls[0] = 0;
+    g_settings_menu.player_controls[1] = 0;
+    g_settings_menu.player_auto_accelerate[0] = 0;
+    g_settings_menu.player_auto_accelerate[1] = 0;
+    for (index = 0; index < FT_SETTINGS_PARTICIPANT_COUNT_MAX; ++index) {
+        g_settings_menu.participant_order[index] = index;
     }
-    FT_CONFIG_LONG(343) = 0;
-    FT_CONFIG_LONG(351) = 0;
-    FT_CONFIG_LONG(339) = 1;
-    for (index = 0; index < 7; ++index) {
-        FT_CONFIG_LONG(355 + index * 4) = 1;
+    g_settings_menu.unused_after_participant_count = 0;
+    g_settings_menu.participant_controls[0] = 0;
+    g_settings_menu.participant_count = 1;
+    for (index = 1; index < FT_SETTINGS_PARTICIPANT_COUNT_MAX; ++index) {
+        g_settings_menu.participant_controls[index] = 1;
     }
-    FT_CONFIG_BYTE(383) = 203;
-    FT_CONFIG_BYTE(384) = 205;
-    FT_CONFIG_BYTE(385) = 200;
-    FT_CONFIG_BYTE(386) = 208;
-    FT_CONFIG_BYTE(387) = 53;
-    FT_CONFIG_BYTE(388) = 52;
-    FT_CONFIG_BYTE(389) = 54;
-    FT_CONFIG_BYTE(390) = 40;
-    FT_CONFIG_BYTE(391) = 46;
-    FT_CONFIG_BYTE(392) = 48;
-    FT_CONFIG_BYTE(393) = 33;
-    FT_CONFIG_BYTE(394) = 47;
-    FT_CONFIG_BYTE(395) = 42;
-    FT_CONFIG_BYTE(396) = 29;
-    FT_CONFIG_BYTE(397) = 44;
-    FT_CONFIG_BYTE(398) = 31;
-    FT_CONFIG_LONG(399) = 0;
-    FT_CONFIG_LONG(403) = 0;
-    FT_CONFIG_BYTE(411) = 71;
-    FT_CONFIG_BYTE(412) = 49;
-    FT_CONFIG_BYTE(413) = 0;
-    FT_CONFIG_BYTE(426) = 49;
-    FT_CONFIG_BYTE(427) = 50;
-    FT_CONFIG_BYTE(428) = 0;
-    FT_CONFIG_LONG(1407) = 0;
-    FT_CONFIG_LONG(1411) = 0;
-    FT_CONFIG_LONG(1415) = 0;
-    FT_CONFIG_LONG(1419) = 0;
-    FT_CONFIG_LONG(1423) = 0;
-    FT_CONFIG_LONG(1427) = 5;
+    g_settings_menu.key_bindings[0][0] = 0xcb; /* joueur 1, gauche : flèche gauche */
+    g_settings_menu.key_bindings[0][1] = 0xcd; /* joueur 1, droite : flèche droite */
+    g_settings_menu.key_bindings[0][2] = 0xc8; /* joueur 1, accélérer : flèche haut */
+    g_settings_menu.key_bindings[0][3] = 0xd0; /* joueur 1, freiner : flèche bas */
+    g_settings_menu.key_bindings[0][4] = 0x35; /* joueur 1, rapport + : / */
+    g_settings_menu.key_bindings[0][5] = 0x34; /* joueur 1, rapport - : . */
+    g_settings_menu.key_bindings[0][6] = 0x36; /* joueur 1, turbo : Maj droite */
+    g_settings_menu.key_bindings[0][7] = 0x28; /* joueur 1, rétroviseur : ' */
+    g_settings_menu.key_bindings[1][0] = 0x2e; /* joueur 2, gauche : C */
+    g_settings_menu.key_bindings[1][1] = 0x30; /* joueur 2, droite : B */
+    g_settings_menu.key_bindings[1][2] = 0x21; /* joueur 2, accélérer : F */
+    g_settings_menu.key_bindings[1][3] = 0x2f; /* joueur 2, freiner : V */
+    g_settings_menu.key_bindings[1][4] = 0x2a; /* joueur 2, rapport + : Maj gauche */
+    g_settings_menu.key_bindings[1][5] = 0x1d; /* joueur 2, rapport - : Ctrl gauche */
+    g_settings_menu.key_bindings[1][6] = 0x2c; /* joueur 2, turbo : Z */
+    g_settings_menu.key_bindings[1][7] = 0x1f; /* joueur 2, rétroviseur : S */
+    g_settings_menu.unused_after_key_bindings[0] = 0;
+    g_settings_menu.unused_after_key_bindings[1] = 0;
+    g_settings_menu.unused_texts[0][0] = 'G';
+    g_settings_menu.unused_texts[0][1] = '1';
+    g_settings_menu.unused_texts[0][2] = 0;
+    g_settings_menu.unused_texts[1][0] = '1';
+    g_settings_menu.unused_texts[1][1] = '2';
+    g_settings_menu.unused_texts[1][2] = 0;
+    g_settings_menu.records_view_track = 0;
+    g_settings_menu.records_view_kind = 0;
+    g_settings_menu.unlocked_bonus_car_count = 0;
+    g_settings_menu.is_last_bonus_car_unlocked = 0;
+    g_settings_menu.cleared_on_menu_reset = 0;
+    g_settings_menu.language = 5;
 }
 
-#undef FT_CONFIG_LONG
-#undef FT_CONFIG_BYTE

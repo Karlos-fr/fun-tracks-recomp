@@ -44,7 +44,6 @@ extern unsigned long g_FtRaceLargeWorkBufferByOffset563D40;
 extern long g_FtRaceStateFlagByOffset563DA8;
 extern long g_FtRaceStateFlagByOffset563DB4;
 extern unsigned long g_FtRendererStateByOffset568C34;
-extern uint8_t g_FtFunWinBtzBuffer[1431];
 extern unsigned long g_FtActiveColorLookupTableByOffset5C80A8;
 extern int32_t g_FtLftFontSlotLoadedByOffset5C80B0[13093];
 

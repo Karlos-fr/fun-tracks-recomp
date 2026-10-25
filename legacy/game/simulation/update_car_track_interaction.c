@@ -6,6 +6,7 @@
  * 0x00413310, 0x00414AA0 and 0x00414B20 stay with it (no proof either way).
  */
 #include <math.h>
+#include "settings/game_settings.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include "simulation/update_car_track_interaction.h"
@@ -169,7 +170,7 @@ void DrawBitmapFontTextTo8BitSurface(
 #define FT_TRACK_DIRECTIONS FT_PTR(FtTrackDirectionRecord, (*(FtAddress32 *)(g_FtTrackRegionName + 0x20)))
 #define FT_PARTICIPANTS FT_PTR(FtRaceParticipantRecord, g_FtRaceParticipantBase)
 #define FT_TRACK_INTERACTION_MODE \
-    (*(long *)(void *)(g_FtFunWinBtzBuffer + 12))
+    g_settings_race.difficulty
 
 // FUNCTION: FUNWIN 0x00413420
 /*
