@@ -295,9 +295,9 @@ long ft_platform_shutdown_joystick_input(void)
 }
 
 
-/* Version string opening the file's data; no routine reads it. */
-// GLOBAL: FUNWIN 0x004BA9E0
-char g_FtString004BA9E0[] = "1.00.0";
+/** Chaîne de version en tête des données du module d'origine ; aucune routine ne la lit. */
+/* Origine : 0x004BA9E0 g_FtString004BA9E0. */
+char g_platform_joystick_version_string[] = "1.00.0";
 // GLOBAL: FUNWIN 0x004BA9E8
 uint8_t g_FtObservedAbsoluteData_004BA9E8[264] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,

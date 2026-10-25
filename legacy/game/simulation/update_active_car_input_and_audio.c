@@ -224,7 +224,7 @@ actions_done:
             } else if (FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMenuHorizontalIntent == 1 && FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMenuPreviousHorizontalIntent == 0) {
                 ft_audio_update_cd_audio_status();
                 if (FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionAvailable == 1) {
-                    ReadCdAudioDiscTrackInformation();
+                    ft_audio_read_cd_audio_disc_track_information();
                     if (FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionCursor > -1) {
                         FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionCursor--;
                     }
@@ -243,7 +243,7 @@ actions_done:
             } else if (FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMenuHorizontalIntent == -1 && FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMenuPreviousHorizontalIntent == 0) {
                 ft_audio_update_cd_audio_status();
                 if (FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionAvailable == 1) {
-                    ReadCdAudioDiscTrackInformation();
+                    ft_audio_read_cd_audio_disc_track_information();
                     option_limit = FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionLimitCurrent;
                     option_cursor = FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionCursor;
                     if (option_cursor < option_limit) {

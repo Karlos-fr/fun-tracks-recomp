@@ -579,11 +579,11 @@ decoder_finished:
                     if (ft_audio_is_cd_audio_playing() == 0) {
                         ft_audio_clear_direct_sound_output_buffer_forwarder();
                         ft_audio_update_cd_audio_status();
-                        if ((*(long *)&g_cd_audio_state_storage) == 1) {
-                            ReadCdAudioDiscTrackInformation();
+                        if (g_audio_cd_state.is_media_present == 1) {
+                            ft_audio_read_cd_audio_disc_track_information();
                             if (FT_FRONTEND_CD_CONFIG == -1) {
                                 random_track = rand();
-                                ft_audio_play_cd_audio_track((random_track * (*(long *)((unsigned char *)&g_cd_audio_state_storage + 0x124))) / 32768 + 1);
+                                ft_audio_play_cd_audio_track((random_track * g_audio_cd_state.track_count) / 32768 + 1);
                             } else if (FT_FRONTEND_CD_CONFIG == 0) {
                                 ft_audio_play_cd_audio_track(7);
                             } else {
@@ -657,11 +657,11 @@ decoder_finished:
         FT_FRONTEND_SELECTED_TRACK = FT_FRONTEND_CD_CONFIG;
         ft_audio_clear_direct_sound_output_buffer_forwarder();
         ft_audio_update_cd_audio_status();
-        if ((*(long *)&g_cd_audio_state_storage) == 1) {
-            ReadCdAudioDiscTrackInformation();
+        if (g_audio_cd_state.is_media_present == 1) {
+            ft_audio_read_cd_audio_disc_track_information();
             if (FT_FRONTEND_CD_CONFIG == -1) {
                 random_track = rand();
-                ft_audio_play_cd_audio_track((random_track * (*(long *)((unsigned char *)&g_cd_audio_state_storage + 0x124))) / 32768 + 1);
+                ft_audio_play_cd_audio_track((random_track * g_audio_cd_state.track_count) / 32768 + 1);
             } else if (FT_FRONTEND_CD_CONFIG == 0) {
                 ft_audio_play_cd_audio_track(7);
             } else {

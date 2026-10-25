@@ -244,9 +244,9 @@ long ft_audio_set_sound_output_level(long level)
 
 /* Owned storage retained from the integrated routine sources.
  * This functional ownership does not establish the original object boundary. */
-/* Version string opening the file's data; no routine reads it. */
-// GLOBAL: FUNWIN 0x004BA794
-char g_FtString004BA794[] = "1.00.1";
+/** Chaîne de version en tête des données du module d'origine ; aucune routine ne la lit. */
+/* Origine : 0x004BA794 g_FtString004BA794. */
+char g_audio_sound_version_string[] = "1.00.1";
 /* Origine : 0x004BA79C g_FtSoundSystemState. */
 long g_sound_system_state = -1;
 

@@ -378,9 +378,9 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMenuPreviousVerticalIntent g_menu_previous_vertical_intent
 
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionAvailable (*(long *)&g_cd_audio_state_storage)
+#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionAvailable g_audio_cd_state.is_media_present
 
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionLimitCurrent (*(long *)((unsigned char *)&g_cd_audio_state_storage + 0x124))
+#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionLimitCurrent g_audio_cd_state.track_count
 
 #define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtRaceViewSelection g_FtCdTrackSelectionByOffset527F6C
 
@@ -1422,7 +1422,7 @@ extern unsigned char g_FtObservedAbsoluteData_00497CE8[752];
 
 extern void ft_platform_poll_joystick_input_state(void);
 extern long ft_audio_update_cd_audio_status(void);
-extern long ReadCdAudioDiscTrackInformation(void);
+extern long ft_audio_read_cd_audio_disc_track_information(void);
 extern long ft_audio_play_cd_audio_track(long track_number);
 extern double cos(double value);
 

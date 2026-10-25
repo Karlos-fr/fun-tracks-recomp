@@ -234,7 +234,7 @@ extern int32_t g_game_skip_display_mode_prepass_once;
 extern uint8_t g_FtObservedAbsoluteData_004BE710[4];
 extern uint8_t g_FtObservedAbsoluteData_004BE718[4];
 extern FtAddress32 g_game_main_window;
-extern int32_t g_FtNetworkModeByOffset50F9E4;
+extern int32_t g_net_session_mode;
 extern FtCodePtr32 g_FtImportDestroyWindow;
 
 extern uint8_t g_FtObservedDataBlock_00404A40_004C50D0[5];

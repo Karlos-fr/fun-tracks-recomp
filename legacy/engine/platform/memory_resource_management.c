@@ -4,9 +4,9 @@
 #include <string.h>
 #include "platform/memory_resource_management.h"
 
-/* Version string opening the file's data; no routine reads it. */
-// GLOBAL: FUNWIN 0x004BAB04
-char g_FtString004BAB04[] = "1.00.0";
+/** Chaîne de version en tête des données du module d'origine ; aucune routine ne la lit. */
+/* Origine : 0x004BAB04 g_FtString004BAB04. */
+char g_platform_memory_version_string[] = "1.00.0";
 /* Origine : 0x005C5470 g_FtMemoryArenaTable. */
 FtAddress32 g_memory_arena_table[256];
 

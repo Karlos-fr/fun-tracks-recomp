@@ -334,19 +334,19 @@ void ft_app_process_race_frame_input_and_state(void)
                         (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) = cursor_key;
                         if (g_FtPauseMenuSelectionByOffset563C04 == 3) {
                             ft_audio_update_cd_audio_status();
-                            if ((*(long *)&g_cd_audio_state_storage) == 1) {
-                                ReadCdAudioDiscTrackInformation();
+                            if (g_audio_cd_state.is_media_present == 1) {
+                                ft_audio_read_cd_audio_disc_track_information();
                                 if (g_settings_race.cd_track > -1) {
                                     g_settings_race.cd_track--;
                                 }
                                 if (g_settings_race.cd_track == 0) {
                                     g_FtSelectedCdTrackNumberByOffset552E54 = ((const long *)((g_FtObservedAbsoluteData_00497CE8 + 108) + 0x144))[g_app_selected_track_index];
-                                    if (g_FtSelectedCdTrackNumberByOffset552E54 > (*(long *)((unsigned char *)&g_cd_audio_state_storage + 0x124))) {
-                                        g_FtSelectedCdTrackNumberByOffset552E54 = (*(long *)((unsigned char *)&g_cd_audio_state_storage + 0x124));
+                                    if (g_FtSelectedCdTrackNumberByOffset552E54 > g_audio_cd_state.track_count) {
+                                        g_FtSelectedCdTrackNumberByOffset552E54 = g_audio_cd_state.track_count;
                                     }
                                 } else if (g_settings_race.cd_track == -1) {
                                     g_FtSelectedCdTrackNumberByOffset552E54 = (long)(ft_math_draw_random_unit() *
-                                        (*(long *)((unsigned char *)&g_cd_audio_state_storage + 0x124)) + 1.0);
+                                        g_audio_cd_state.track_count + 1.0);
                                 } else {
                                     g_FtSelectedCdTrackNumberByOffset552E54 = g_settings_race.cd_track;
                                 }
@@ -362,19 +362,19 @@ void ft_app_process_race_frame_input_and_state(void)
                             (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) = cursor_key;
                             if (g_FtPauseMenuSelectionByOffset563C04 == 3) {
                                 ft_audio_update_cd_audio_status();
-                                if ((*(long *)&g_cd_audio_state_storage) == 1) {
-                                    ReadCdAudioDiscTrackInformation();
-                                    if (g_settings_race.cd_track < (*(long *)((unsigned char *)&g_cd_audio_state_storage + 0x124))) {
+                                if (g_audio_cd_state.is_media_present == 1) {
+                                    ft_audio_read_cd_audio_disc_track_information();
+                                    if (g_settings_race.cd_track < g_audio_cd_state.track_count) {
                                         g_settings_race.cd_track++;
                                     }
                                     if (g_settings_race.cd_track == 0) {
                                         g_FtSelectedCdTrackNumberByOffset552E54 = ((const long *)((g_FtObservedAbsoluteData_00497CE8 + 108) + 0x144))[g_app_selected_track_index];
-                                        if (g_FtSelectedCdTrackNumberByOffset552E54 > (*(long *)((unsigned char *)&g_cd_audio_state_storage + 0x124))) {
-                                            g_FtSelectedCdTrackNumberByOffset552E54 = (*(long *)((unsigned char *)&g_cd_audio_state_storage + 0x124));
+                                        if (g_FtSelectedCdTrackNumberByOffset552E54 > g_audio_cd_state.track_count) {
+                                            g_FtSelectedCdTrackNumberByOffset552E54 = g_audio_cd_state.track_count;
                                         }
                                     } else if (g_settings_race.cd_track == -1) {
                                         g_FtSelectedCdTrackNumberByOffset552E54 = (long)(ft_math_draw_random_unit() *
-                                            (*(long *)((unsigned char *)&g_cd_audio_state_storage + 0x124)) + 1.0);
+                                            g_audio_cd_state.track_count + 1.0);
                                     } else {
                                         g_FtSelectedCdTrackNumberByOffset552E54 = g_settings_race.cd_track;
                                     }

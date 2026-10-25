@@ -14,8 +14,8 @@ const double g_lft_font_fixed_point_to_integer_scale = 0.00390625;
  * literals "fontExit()" (0x004BA6C0) and "LFT" (0x004BA6CC). The version
  * text is referenced by no code. The zero word 0x004BA6AC before it is the
  * alignment of this object's data (an array: 8 bytes). */
-// GLOBAL: FUNWIN 0x004BA6B0
-char g_FtString004BA6B0[] = "Font 1.00.2";
+/* Origine : 0x004BA6B0 g_FtString004BA6B0. */
+char g_render_font_version_string[] = "Font 1.00.2";
 // GLOBAL: FUNWIN 0x004BA6BC
 int32_t g_FtLftFontSubsystemInitialized4BA6BC = 0;
 

@@ -19,9 +19,9 @@
  * other objects use them. MSVC 4.2 emits a routine's literals in reverse
  * order of use: the copyright text before the banner, as in the original,
  * which places the version text before them as a named array. */
-/* Version string opening the file's data; no routine reads it. */
-// GLOBAL: FUNWIN 0x004BAB10
-char g_FtString004BAB10[] = "1.0.0";
+/** Chaîne de version en tête des données du module d'origine ; aucune routine ne la lit. */
+/* Origine : 0x004BAB10 g_FtString004BAB10. */
+char g_diag_version_string[] = "1.0.0";
 /* Origine : 0x004BAB18 g_FtBuildCompilationLabel. */
 char g_diag_build_compilation_label[] = "Compilation 0.91.0";
 /* Origine : 0x004BAB2C g_FtLastDiagnosticLine. */

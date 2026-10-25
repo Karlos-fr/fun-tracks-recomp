@@ -1293,7 +1293,7 @@ long ft_app_run_game_frame(void)
         ft_app_update_insert_cd_loading_screen();
     if (g_game_lifecycle_state == 1) {
         ft_net_shutdown_direct_play_session();
-        g_FtNetworkModeByOffset50F9E4 = 0;
+        g_net_session_mode = 0;
         if (ft_gfx_initialize_menu_scene_resources() == 0)
             goto exit_application;
         g_game_lifecycle_state = 0;
@@ -1522,8 +1522,8 @@ long ft_app_run_game_frame(void)
             ft_app_process_multiplayer_sync_stage3(&g_FtRaceModeByOffset552F10);
             if ((*(long *)(void *)g_FtObservedAbsoluteData_00552F18) == 3) {
                 ft_audio_update_cd_audio_status();
-                if ((*(long *)&g_cd_audio_state_storage) == 1) {
-                    ReadCdAudioDiscTrackInformation();
+                if (g_audio_cd_state.is_media_present == 1) {
+                    ft_audio_read_cd_audio_disc_track_information();
                     ft_audio_play_cd_audio_track(g_FtSelectedCdTrackNumberByOffset552E54);
                 }
             }

@@ -82,12 +82,12 @@ void ft_sys_reinitialize_runtime_subsystems_for_mode_change(
     ft_audio_resume_sound_system();
     g_graphics_mode_switch_in_progress = 0;
 
-    if (g_FtNetworkModeByOffset50F9E4 != 3 && g_FtNetworkModeByOffset50F9E4 != 4) {
+    if (g_net_session_mode != 3 && g_net_session_mode != 4) {
         *(unsigned char *)(uintptr_t)(g_input_state_byte_table_base + 1) = 1;
     } else {
         ft_net_refresh_direct_play_player_list();
         FT_DIRECTPLAY_MODE_SELECTION = 1;
-        if (g_FtNetworkModeByOffset50F9E4 != 3) {
+        if (g_net_session_mode != 3) {
             FT_DIRECTPLAY_MODE_SELECTION = 2;
         }
         FT_DIRECTPLAY_LIST_REFRESH_FLAG = 0;

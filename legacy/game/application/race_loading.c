@@ -537,7 +537,7 @@ extern long ft_gfx_configure_race_graphics_mode(void);
 extern FtAddress32 ft_platform_allocate_from_memory_arena(FtAddress32 arena, unsigned long size);
 extern void ft_app_fatal_out_of_memory(void);
 extern long ft_audio_update_cd_audio_status(void);
-extern long ReadCdAudioDiscTrackInformation(void);
+extern long ft_audio_read_cd_audio_disc_track_information(void);
 extern long ft_audio_play_cd_audio_track(long track_number);
 extern double ft_app_compute_frame_delta(void);
 extern void ft_app_reset_race_timing_state(void);
@@ -561,9 +561,9 @@ extern FtAddress32 g_world_spatial_object_pool;
 
 #define FT_ARENA_ALLOCATED_BYTES g_FtArenaAllocatedByteCountByOffset494960
 #define FT_LEVEL_SURFACE_FORMAT "LEVELS\\%s%s.SRF"
-#define FT_CD_AUDIO_MEDIA_PRESENT (*(int *)&g_cd_audio_state_storage)
+#define FT_CD_AUDIO_MEDIA_PRESENT g_audio_cd_state.is_media_present
 #define FT_VOLATILE_CD_AUDIO_MEDIA_PRESENT \
-    (*(int *)&g_cd_audio_state_storage)
+    g_audio_cd_state.is_media_present
 #define FT_PENDING_MULTIPLAYER_EVENT_CODE g_app_pending_multiplayer_event_code
 #define FT_PENDING_MULTIPLAYER_PARTICIPANT_INDEX \
     g_app_pending_multiplayer_participant_index
@@ -679,7 +679,7 @@ void ft_app_load_level_surface(void)
         cd_audio_media_present = FT_VOLATILE_CD_AUDIO_MEDIA_PRESENT;
         session_stage = cd_audio_media_present;
         if (session_stage == 1) {
-            ReadCdAudioDiscTrackInformation();
+            ft_audio_read_cd_audio_disc_track_information();
             ft_audio_play_cd_audio_track(FT_SELECTED_CD_TRACK_NUMBER);
         }
     }
@@ -965,7 +965,7 @@ void ft_app_load_selected_track_configuration(void)
 
     if (g_settings_race.cd_track == 0) {
         value = g_app_selected_track_index;
-        third_value = (*(long *)((unsigned char *)&g_cd_audio_state_storage + 0x124));
+        third_value = g_audio_cd_state.track_count;
         g_FtSelectedCdTrackNumberByOffset552E54 =
             ((long *)((g_FtObservedAbsoluteData_00497CE8 + 108) + 0x144))[value];
         if (g_FtSelectedCdTrackNumberByOffset552E54 > third_value) {
@@ -973,7 +973,7 @@ void ft_app_load_selected_track_configuration(void)
         }
     } else if (g_settings_race.cd_track == -1) {
         g_FtSelectedCdTrackNumberByOffset552E54 =
-            (long)(ft_math_draw_random_unit() * (*(long *)((unsigned char *)&g_cd_audio_state_storage + 0x124)) +
+            (long)(ft_math_draw_random_unit() * g_audio_cd_state.track_count +
                    1.0);
     } else {
         g_FtSelectedCdTrackNumberByOffset552E54 =

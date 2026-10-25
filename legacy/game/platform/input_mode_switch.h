@@ -43,7 +43,7 @@ extern long g_game_skip_display_mode_prepass_once;
 extern unsigned char g_FtObservedAbsoluteData_004BE710[4];
 extern unsigned char g_FtObservedAbsoluteData_004BE718[4];
 extern FtAddress32 g_game_main_window;
-extern long g_FtNetworkModeByOffset50F9E4;
+extern long g_net_session_mode;
 extern double g_FtInputRateAField4BE8C0;
 extern double g_FtInputRateBField4BE8A0;
 extern FtAddress32 g_input_state_byte_table_base;

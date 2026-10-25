@@ -97,7 +97,7 @@ extern void ft_gfx_blend_rgb_palette_bytes(FtAddress32 source_a, FtAddress32 sou
 extern long ft_audio_set_cd_audio_output_for_level(long level);
 extern long ft_audio_is_cd_audio_playing(void);
 extern long ft_audio_update_cd_audio_status(void);
-extern long ReadCdAudioDiscTrackInformation(void);
+extern long ft_audio_read_cd_audio_disc_track_information(void);
 extern long ft_audio_play_cd_audio_track(long track_number);
 extern long ft_audio_set_sound_output_level(long level);
 extern long ft_gfx_start_non_positional_sound(

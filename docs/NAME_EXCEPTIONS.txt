@@ -11,16 +11,7 @@ legacy/common/reconstruction/absolute_symbols_compat_696b953a.h
 legacy/common/renderer/software_render_parameters.h
 legacy/common/simulation/planar_motion.h
 legacy/common/world/world.h
-legacy/engine/application/application_diagnostics.c
-legacy/engine/application/application_diagnostics.h
-legacy/engine/application/debug_logging.c
-legacy/engine/application/directplay.c
-legacy/engine/application/directplay.h
-legacy/engine/application/directplay_session_shutdown.c
-legacy/engine/application/directplay_state_initialization.c
 legacy/engine/audio/active_sound_voice_pool.h
-legacy/engine/audio/cd_audio.c
-legacy/engine/audio/cd_audio.h
 legacy/engine/audio/sound_backend.c
 legacy/engine/audio/sound_backend.h
 legacy/engine/audio/sound_resource_bank.c
@@ -55,8 +46,6 @@ legacy/engine/renderer/software_renderer_resource.c
 legacy/engine/renderer/software_renderer_resource.h
 legacy/engine/renderer/software_sample_rasterization.c
 legacy/engine/renderer/software_sample_rasterization.h
-legacy/engine/runtime/file_utility.c
-legacy/engine/runtime/file_utility.h
 legacy/game/application/application_main_window.c
 legacy/game/application/application_main_window.h
 legacy/game/application/apply_script_player_transform_blend.c

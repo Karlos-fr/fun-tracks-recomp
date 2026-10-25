@@ -151,7 +151,7 @@ extern uint8_t g_FtObservedDataBlock_00404A40_0047DFA0[32];
 
 extern double g_FtInputRateBField4BE8A0;
 extern FtAddress32 g_input_state_byte_table_base;
-extern int32_t g_FtNetworkModeByOffset50F9E4;
+extern int32_t g_net_session_mode;
 extern FtAddress32 g_FtColorLookupTableByOffset525E64;
 
 extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
@@ -285,8 +285,8 @@ void ft_app_update_and_render_main_menu(void)
         }
     }
 
-    if ((*(int32_t *)((unsigned char *)&g_cd_audio_state_storage + 0x124)) > 0) {
-        ecx = (*(int32_t *)((unsigned char *)&g_cd_audio_state_storage + 0x124));
+    if (g_audio_cd_state.track_count > 0) {
+        ecx = g_audio_cd_state.track_count;
         eax = (*(unsigned long *)((g_FtObservedDataBlock_00404A40_004BE768 + 24) + 16));
         edx = FT_U(eax + 16);
         FT_I(edx + 64) = ecx;
@@ -833,7 +833,7 @@ label_0040A9C7:
 label_0040AE0E:
     if ((*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320) == (*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x20))) {
         eax = (*(long *)(g_FtObservedAbsoluteData_004BE560 + 8));
-        ecx = FT_I((uintptr_t)&g_FtNetworkModeByOffset50F9E4);
+        ecx = FT_I((uintptr_t)&g_net_session_mode);
         ++eax;
         (*(long *)(g_FtObservedAbsoluteData_004BE710 + 0)) = ecx;
         (*(long *)(g_FtObservedAbsoluteData_004BE560 + 8)) = eax;

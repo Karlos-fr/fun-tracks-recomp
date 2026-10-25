@@ -17,7 +17,7 @@
 /* Version text after the sound state (0x004BA79C); referenced by no code,
  * owner object unknown. */
 /* Defined by sound_runtime.c (0x004BA7A0). */
-extern char g_FtString004BA7A0[];
+extern char g_audio_cd_version_string[];
 
 // GLOBAL: FUNWIN 0x005C4338
 uint8_t g_FtSoftwareRasterizerStatePartial5C4338[128];
@@ -528,10 +528,10 @@ uint8_t g_FtObservedAbsoluteData_0058C8A8[4];
  * referenced by no code, owner object unknown. The first array keeps the
  * four zero bytes at 0x004BAB0C. */
 /* Defined by directplay.c (0x004BAB04). */
-extern char g_FtString004BAB04[12];
+extern char g_platform_memory_version_string[12];
 
 /* Defined by directplay.c (0x004BAB10). */
-extern char g_FtString004BAB10[8];
+extern char g_diag_version_string[8];
 
 
 

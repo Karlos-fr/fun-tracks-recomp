@@ -72,14 +72,14 @@ long ft_app_finalize_game_initialization(void)
     long byte_offset;
 
     ft_audio_update_cd_audio_status();
-    if ((*(long *)&g_cd_audio_state_storage) == 1) {
-        ReadCdAudioDiscTrackInformation();
+    if (g_audio_cd_state.is_media_present == 1) {
+        ft_audio_read_cd_audio_disc_track_information();
     }
 
     byte_offset = 8;
     do {
         g_FtGameStateByOffset4949C0 =
-            *(long *)((char *)((long *)((unsigned char *)&g_cd_audio_state_storage + 0x380)) + byte_offset);
+            *(long *)((char *)g_audio_cd_state.track_lengths_frames + byte_offset);
         byte_offset += 4;
     } while (byte_offset < 16);
 

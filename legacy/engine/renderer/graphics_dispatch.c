@@ -275,9 +275,9 @@ long ft_render_software_renderer_apply_config_dispatch(unsigned long a0)
  * (pulled fourth), so it belongs to this object, pulled third. In
  * directdraw_backend.c it made LINK pull that object at the first game
  * reference, ten members too early. */
-/* Version string opening the file's data; no routine reads it. */
-// GLOBAL: FUNWIN 0x004BA6D0
-char g_FtString004BA6D0[] = "1.01.0";
+/** Chaîne de version en tête des données du module d'origine ; aucune routine ne la lit. */
+/* Origine : 0x004BA6D0 g_FtString004BA6D0. */
+char g_render_graphics_version_string[] = "1.01.0";
 /* Origine : 0x004BA6D8 g_FtGraphicsWidth. */
 int32_t g_graphics_width=640;
 /* Origine : 0x004BA6DC g_FtGraphicsHeight. */

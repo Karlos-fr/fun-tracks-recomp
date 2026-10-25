@@ -165,7 +165,7 @@ extern uint32_t g_FtDisplayModeIndexByOffset4BE730;
 extern double g_frame_delta_time;
 extern double g_FtInputRateBField4BE8A0;
 extern FtAddress32 g_input_state_byte_table_base;
-extern int32_t g_FtNetworkModeByOffset50F9E4;
+extern int32_t g_net_session_mode;
 extern uint8_t g_FtObservedAbsoluteData_004BA9E8[264];
 extern uint8_t g_FtObservedAbsoluteData_004BE560[16];
 extern unsigned char g_FtObservedAbsoluteData_004BE578[20];

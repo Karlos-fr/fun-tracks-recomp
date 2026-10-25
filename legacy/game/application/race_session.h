@@ -327,7 +327,7 @@ extern void ft_audio_clear_direct_sound_output_buffer_forwarder(void);
 
 extern long ft_audio_update_cd_audio_status(void);
 
-extern long ReadCdAudioDiscTrackInformation(void);
+extern long ft_audio_read_cd_audio_disc_track_information(void);
 
 extern long ft_audio_play_cd_audio_track(long track_number);
 
