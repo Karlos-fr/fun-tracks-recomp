@@ -129,12 +129,13 @@ typedef struct FtRendererEntry {
 } FtRendererEntry;
 #pragma pack(pop)
 
+/* Page vue par le lecteur de pages : même disposition que FtMenuObjectRecord. */
 typedef struct FtRendererObject {
-    uint32_t reserved_00[2];
-    FtAddress32 title_08;
-    int32_t entry_count_0C;
-    FtAddress32 entries_10;
-    int32_t selected_entry_14;
+    uint32_t callbacks[2];       /* Mise à jour et traitement des entrées de la page. */
+    FtAddress32 key_commands;    /* Commande de chaque code de touche (g_menu_key_commands). */
+    int32_t item_count;
+    FtAddress32 items;           /* FtMenuItem[item_count]. */
+    int32_t selected_item;
 } FtRendererObject;
 
 typedef struct FtRendererTransitionCell {

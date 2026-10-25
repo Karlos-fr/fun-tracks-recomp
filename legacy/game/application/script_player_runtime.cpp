@@ -1156,13 +1156,13 @@ int32_t ft_app_move_renderer_selection(int16_t direction)
     if (direction > 0) {
         object = (FtRendererObject *)(uintptr_t)g_menu_active_page;
         target = g_menu_active_entry_index;
-        if (*(int16_t *)(uintptr_t)(object->entries_10 + target * 28 + 0x1A) == 0) {
+        if (*(int16_t *)(uintptr_t)(object->items + target * 28 + 0x1A) == 0) {
             return 0;
         }
     }
 
     object = (FtRendererObject *)(uintptr_t)g_menu_active_page;
-    object->selected_entry_14 = g_menu_active_entry_index;
+    object->selected_item = g_menu_active_entry_index;
 
     slot_byte_offset = g_menu_active_slot * 4;
     transition_index = 0;
@@ -1235,10 +1235,10 @@ transition_search_finished:
             g_menu_entry_by_slot[g_menu_active_slot - 1];
         g_menu_active_page = (FtAddress32)(uintptr_t)object;
         if ((*(int32_t *)&g_menu_is_entry_selection_kept) != 0) {
-            object->selected_entry_14 =
+            object->selected_item =
                 g_menu_selection_by_slot[g_menu_active_slot - 1];
         } else {
-            ((FtRendererObject *)(uintptr_t)g_menu_active_page)->selected_entry_14 = 0;
+            ((FtRendererObject *)(uintptr_t)g_menu_active_page)->selected_item = 0;
         }
         goto update_current_selection;
     }
@@ -1254,12 +1254,12 @@ apply_forward_transition:
     g_menu_entry_by_slot[g_menu_active_slot + 1] =
         (FtAddress32)(uintptr_t)object;
     if ((*(int32_t *)&g_menu_is_entry_selection_kept) == 0) {
-        object->selected_entry_14 = 0;
+        object->selected_item = 0;
     }
 
 update_current_selection:
     object = (FtRendererObject *)(uintptr_t)g_menu_active_page;
-    g_menu_active_entry_index = object->selected_entry_14;
+    g_menu_active_entry_index = object->selected_item;
     (*(int32_t *)((unsigned char *)g_menu_resource_pairs_end + 0x4)) = g_menu_active_entry_index;
 
 renderer_state_changed:
@@ -1267,7 +1267,7 @@ renderer_state_changed:
     g_menu_active_slot += direction;
 
     current_title = ((FtRendererObject *)(uintptr_t)
-        g_menu_active_page)->title_08;
+        g_menu_active_page)->key_commands;
     /* Default title: the empty string stored at 0x004931A8, inside the
        keyboard name storage block (offset 1720). */
     g_menu_script_input_states =
@@ -1278,7 +1278,7 @@ renderer_state_changed:
 
     {
         entries_field = &((FtRendererObject *)(uintptr_t)
-            g_menu_active_page)->entries_10;
+            g_menu_active_page)->items;
         entry = (uint8_t *)(uintptr_t)(*entries_field) +
             g_menu_active_entry_index * 28;
         detail = (FtRendererEntryDetail *)(uintptr_t)*(FtAddress32 *)(void *)(entry + 0x16);
@@ -1296,7 +1296,7 @@ renderer_state_changed:
 
     entry_index = 0;
     object = (FtRendererObject *)(uintptr_t)g_menu_active_page;
-    if (object->entry_count_0C > 0) {
+    if (object->item_count > 0) {
         do {
             if (entry_index == g_menu_active_entry_index) {
                 ft_app_build_renderer_entry_resource(entry_index, 0, 1);
@@ -1307,7 +1307,7 @@ renderer_state_changed:
             }
             ++entry_index;
             object = (FtRendererObject *)(uintptr_t)g_menu_active_page;
-        } while (entry_index < object->entry_count_0C);
+        } while (entry_index < object->item_count);
     }
 
     return 1;

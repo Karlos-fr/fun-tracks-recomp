@@ -76,10 +76,10 @@ typedef char FtMenuItem_size_must_be_28[(sizeof(FtMenuItem) == 28) ? 1 : -1];
 typedef struct FtMenuObjectRecord {
     void (__cdecl *update)(void);                      /* +0x00 */
     int (__cdecl *process_input)(unsigned char input_code, signed char command); /* +0x04 */
-    uint8_t *byte_lookup;                               /* +0x08 */
+    uint8_t *key_commands;                              /* +0x08 commande de chaque code de touche */
     int32_t item_count;                                 /* +0x0C */
     FtMenuItem *items;                                  /* +0x10 */
-    int32_t value_14;                                   /* +0x14 */
+    int32_t selected_item;                              /* +0x14 */
 } FtMenuObjectRecord;
 
 #endif
