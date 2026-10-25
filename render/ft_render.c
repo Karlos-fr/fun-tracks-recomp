@@ -12,6 +12,7 @@
 
 #include "platform/ft_window.h"
 #include "render/ft_render_engine.h"
+#include "render/ft_render_scene.h"
 #include "tests/harness/ft_harness.h"
 
 #include <SDL3/SDL.h>
@@ -177,4 +178,5 @@ void ft_render_present(void)
         s_color_image[index] = s_palette[s_image[index]];
     }
     s_engine->present(s_color_image);
+    ft_render_scene_clear();
 }

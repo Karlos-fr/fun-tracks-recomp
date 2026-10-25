@@ -1,0 +1,96 @@
+/**
+ * @file ft_render_scene.h
+ * @brief Scène 3D d'une image : caméra et objets visibles, donnés par le jeu au moteur GPU.
+ *
+ * Le jeu choisit lui-même les objets que la caméra voit, puis les projette pour son rastériseur
+ * (ft_scene_build_world_renderer_polygon_commands, FUN_WIN.EXE 0x00449FA0). Juste avant cette
+ * projection, il donne ici la caméra et ces objets ; le moteur GPU les trace en vraie 3D, le
+ * moteur logiciel les ignore. Une image compte une vue, deux en écran partagé, une pour la
+ * voiture des menus.
+ */
+#ifndef FT_RENDER_SCENE_H
+#define FT_RENDER_SCENE_H
+
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/** Nombre maximal de vues par image (écran partagé : deux). */
+#define FT_RENDER_SCENE_MAX_VIEWS 4
+/** Nombre maximal d'objets d'une vue (taille de la liste des objets visibles du jeu). */
+#define FT_RENDER_SCENE_MAX_OBJECTS 1500
+
+/**
+ * Caméra d'une vue, dans les unités du jeu. Un sommet du monde (x, y, z), relatif à la caméra, va
+ * à l'écran par la rotation des trois angles puis la projection : x_écran = center_x +
+ * scale_x × projection_scale × X / Z, y_écran = center_y + scale_y × Y / Z (formule exacte dans
+ * ft_scene_build_world_renderer_polygon_commands).
+ */
+typedef struct FtRenderCamera {
+    double position[3];            /**< Position x, y, z dans le monde. */
+    double angles_tenth_degree[3]; /**< Tangage, lacet, roulis, en dixièmes de degré. */
+    double projection_scale;       /**< Facteur horizontal ; négatif : image retournée (rétroviseur). */
+    int32_t scale_x;               /**< Focale horizontale, en pixels. */
+    int32_t scale_y;               /**< Focale verticale, en pixels. */
+    int32_t depth_bias;            /**< Profondeur ajoutée à chaque sommet (plan proche). */
+    int32_t center_x;              /**< Centre de projection à l'écran, en pixels. */
+    int32_t center_y;              /**< Centre de projection à l'écran, en pixels. */
+} FtRenderCamera;
+
+/** Rectangle de l'écran où la vue est tracée, en pixels, bornes comprises. */
+typedef struct FtRenderViewport {
+    int32_t left;   /**< Colonne de gauche. */
+    int32_t top;    /**< Ligne du haut. */
+    int32_t right;  /**< Colonne de droite. */
+    int32_t bottom; /**< Ligne du bas. */
+} FtRenderViewport;
+
+/** Objet visible : un maillage du jeu posé dans le monde. */
+typedef struct FtRenderObject {
+    const int32_t *mesh;        /**< Maillage en mémoire (fichier MSH chargé) : nombre de sommets, puis sommets et faces. */
+    int32_t position[3];        /**< Position x, y, z dans le monde. */
+    int16_t angles[3];          /**< Rotations x, y, z de l'objet (toutes nulles : objet non tourné). */
+    int16_t tag;                /**< Moins de 100 : décor fixe ; 100 + rang : voiture ; 200, 210 : objets mobiles. */
+} FtRenderObject;
+
+/** Vue d'une image : rectangle d'écran, caméra et objets visibles. */
+typedef struct FtRenderSceneView {
+    FtRenderViewport viewport;  /**< Rectangle de l'écran. */
+    FtRenderCamera camera;      /**< Caméra. */
+    int object_count;           /**< Nombre d'objets dans objects. */
+    const FtRenderObject *objects; /**< Objets visibles, dans l'ordre du jeu. */
+} FtRenderSceneView;
+
+/**
+ * @brief Ajoute une vue à l'image en cours (appelé par le jeu avant sa projection).
+ * @param viewport Rectangle de l'écran de la vue.
+ * @param camera Caméra de la vue.
+ * @return Tableau où le jeu range les objets de la vue (FT_RENDER_SCENE_MAX_OBJECTS places), ou
+ *         NULL si l'image a déjà FT_RENDER_SCENE_MAX_VIEWS vues ; ft_render_scene_set_object_count
+ *         en donne ensuite le nombre.
+ */
+FtRenderObject *ft_render_scene_add_view(const FtRenderViewport *viewport, const FtRenderCamera *camera);
+
+/**
+ * @brief Donne le nombre d'objets rangés dans la dernière vue ajoutée.
+ * @param object_count Nombre d'objets (borné à FT_RENDER_SCENE_MAX_OBJECTS).
+ */
+void ft_render_scene_set_object_count(int object_count);
+
+/**
+ * @brief Vues de l'image en cours (usage des moteurs).
+ * @param view_count Reçoit le nombre de vues.
+ * @return Les vues, dans l'ordre où le jeu les a tracées.
+ */
+const FtRenderSceneView *ft_render_scene_get_views(int *view_count);
+
+/** @brief Vide la scène : appelé après chaque présentation d'une image. */
+void ft_render_scene_clear(void);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* FT_RENDER_SCENE_H */

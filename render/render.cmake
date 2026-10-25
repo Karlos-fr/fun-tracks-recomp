@@ -28,6 +28,7 @@ set_property(TARGET ft_wgpu_native PROPERTY INTERFACE_LINK_LIBRARIES
 
 add_library(ft_render STATIC
     ${CMAKE_CURRENT_LIST_DIR}/ft_render.c
+    ${CMAKE_CURRENT_LIST_DIR}/ft_render_scene.c
     ${CMAKE_CURRENT_LIST_DIR}/ft_render_sdl.c
     ${CMAKE_CURRENT_LIST_DIR}/ft_render_webgpu.c)
 target_include_directories(ft_render PUBLIC ${PROJECT_SOURCE_DIR})

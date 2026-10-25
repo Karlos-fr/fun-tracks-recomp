@@ -25,6 +25,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "renderer/world_scene.h"
+#include "render/ft_render_scene.h"
 #include "platform/ft_fs.h"
 
 /*
@@ -3627,6 +3628,52 @@ long __cdecl ft_scene_build_world_renderer_visible_primitive_list(void)
 /* Keep the distinct state reloads present around the CRT conversions. */
 #define FT_POLYGON_STATE ((FtPolygonRendererState *)(uintptr_t)(*(const FtAddress32 *)(const void *)&g_world_renderer_state))
 
+/* Recomp (étape 7) : donne à ft_render la caméra et les objets visibles de la vue, avant la
+ * projection du jeu ; le moteur GPU les trace en 3D, le moteur logiciel les ignore. */
+static void submit_render_scene_view(void)
+{
+    const FtPolygonRendererState *state = FT_POLYGON_STATE;
+    const FtAddress32 *visible = (const FtAddress32 *)(uintptr_t)g_world_dword_pool1500;
+    FtRenderViewport viewport;
+    FtRenderCamera camera;
+    FtRenderObject *objects;
+    long index;
+
+    viewport.left = g_software_render_parameters.viewport_left;
+    viewport.top = g_software_render_parameters.viewport_top;
+    viewport.right = g_software_render_parameters.viewport_right;
+    viewport.bottom = g_software_render_parameters.viewport_bottom;
+    camera.position[0] = state->position_x;
+    camera.position[1] = state->position_y;
+    camera.position[2] = state->position_z;
+    camera.angles_tenth_degree[0] = state->angle_x;
+    camera.angles_tenth_degree[1] = state->angle_y;
+    camera.angles_tenth_degree[2] = state->angle_z;
+    camera.projection_scale = state->projection_scale;
+    camera.scale_x = state->scale_x;
+    camera.scale_y = state->scale_y;
+    camera.depth_bias = state->depth_bias;
+    camera.center_x = state->center_x;
+    camera.center_y = state->center_y;
+    objects = ft_render_scene_add_view(&viewport, &camera);
+    if (objects == NULL) {
+        return;
+    }
+    for (index = 0; index < state->object_count && index < FT_RENDER_SCENE_MAX_OBJECTS; ++index) {
+        const FtSpatialObject *object = (const FtSpatialObject *)(uintptr_t)visible[index];
+
+        objects[index].mesh = (const int32_t *)(uintptr_t)object->mesh_04;
+        objects[index].position[0] = object->coord_0c;
+        objects[index].position[1] = object->coord_10;
+        objects[index].position[2] = object->coord_14;
+        objects[index].angles[0] = object->angle_x;
+        objects[index].angles[1] = object->angle_y;
+        objects[index].angles[2] = object->angle_z;
+        objects[index].tag = object->object_tag;
+    }
+    ft_render_scene_set_object_count((int)index);
+}
+
 /* Origine : 0x00449FA0 BuildWorldRendererPolygonCommands. */
 /* Parameters: none. No return value.
  * Commands contain a mesh pointer and its projected vertex pointer, stride8.
@@ -3651,6 +3698,7 @@ void __cdecl ft_scene_build_world_renderer_polygon_commands(void)
     long old_count,remaining,mesh_index;
     long dy,dz,vx,vy,vz,x_numerator,depth;
 
+    submit_render_scene_view();
     state=FT_POLYGON_STATE;
     projection_scale=&state->projection_scale;
     if(0.0<*projection_scale) g_render_triangle_orientation_xor_mask=0;
