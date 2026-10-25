@@ -52,9 +52,7 @@ legacy/engine/runtime/file_utility.h
 legacy/game/application/application_main_window.c
 legacy/game/application/application_main_window.h
 legacy/game/application/apply_script_player_transform_blend.c
-legacy/game/application/apply_script_player_transform_blend.h
 legacy/game/application/apply_script_player_transform_delta.c
-legacy/game/application/apply_script_player_transform_delta.h
 legacy/game/application/canada_shadow_loading.c
 legacy/game/application/canada_texture_loading.c
 legacy/game/application/chunk_capacity.c
@@ -78,16 +76,12 @@ legacy/game/application/level_mesh_processing.h
 legacy/game/application/li00_record_table.c
 legacy/game/application/li03_record_table.c
 legacy/game/application/main_menu_runtime.h
-legacy/game/application/menu_canada_resources.cpp
 legacy/game/application/menu_canada_resources.h
-legacy/game/application/menu_object_records.h
-legacy/game/application/menu_text_tables.c
 legacy/game/application/menu_text_tables.h
 legacy/game/application/multiplayer_notifications.c
 legacy/game/application/multiplayer_sync.c
 legacy/game/application/multiplayer_sync.h
 legacy/game/application/process_main_menu_input_and_state.cpp
-legacy/game/application/process_main_menu_input_and_state.h
 legacy/game/application/process_race_frame_input_and_state.c
 legacy/game/application/process_race_frame_input_and_state.h
 legacy/game/application/race_loading.c
@@ -105,16 +99,12 @@ legacy/game/application/race_time_format.c
 legacy/game/application/record_active_car_ghost_frame.c
 legacy/game/application/record_active_car_ghost_frame.h
 legacy/game/application/record_bank_initialization.h
-legacy/game/application/record_bank_initialization_symbols.h
-legacy/game/application/record_bank_storage.h
 legacy/game/application/render_debug_telemetry.c
 legacy/game/application/render_debug_telemetry.h
 legacy/game/application/render_main_menu_screen.c
-legacy/game/application/render_main_menu_screen.h
 legacy/game/application/render_race_hud_status.c
 legacy/game/application/render_race_hud_status.h
 legacy/game/application/script_player_initialization.c
-legacy/game/application/script_player_memory.c
 legacy/game/application/script_player_runtime.cpp
 legacy/game/application/script_player_runtime.h
 legacy/game/application/script_player_transform_record.h
@@ -126,7 +116,6 @@ legacy/game/application/timed_messages.c
 legacy/game/application/timed_messages.h
 legacy/game/application/track_asset_names.c
 legacy/game/application/update_and_render_main_menu.c
-legacy/game/application/update_and_render_main_menu.h
 legacy/game/application/update_frame_and_race_timers.c
 legacy/game/application/update_frame_and_race_timers.h
 legacy/game/application/update_insert_cd_loading_screen.c
@@ -154,7 +143,6 @@ legacy/game/reconstruction/kernel_workspaces.h
 legacy/game/reconstruction/proven_data_constants.c
 legacy/game/reconstruction/unresolved_absolute_tables.c
 legacy/game/reconstruction/unresolved_absolute_tables.h
-legacy/game/renderer/apply_animated_menu_framebuffer_ripple.c
 legacy/game/renderer/configure_current_display_mode.c
 legacy/game/renderer/configure_race_graphics_mode.c
 legacy/game/renderer/configure_race_viewports_and_rasterizer.c
@@ -164,7 +152,6 @@ legacy/game/renderer/initialize_menu_resources_and_state.cpp
 legacy/game/renderer/palette_blend_present.c
 legacy/game/renderer/race_render_runtime.h
 legacy/game/renderer/update_frontend_sequence_frame.cpp
-legacy/game/renderer/update_frontend_sequence_frame.h
 legacy/game/simulation/active_car_auxiliary_position.c
 legacy/game/simulation/active_car_drive_response.c
 legacy/game/simulation/active_car_ghost_recording.c
