@@ -90,59 +90,52 @@ typedef struct FtDebugTelemetryCarState {
 #pragma pack(push, 4)
 
 
-typedef struct FtCarAuxiliaryState40960 {
-    unsigned char pad_000[0x38];
-    double field_38;              /* 0x38 */
-} FtCarAuxiliaryState40960;
+typedef struct FtRaceCarShakeView {
+    uint8_t auxiliary_state_before_shake[0x38];
+    double shake_amount;                  /**< Secousse de l'interface après un choc ; +0x38. */
+} FtRaceCarShakeView;
 
-typedef struct FtRaceRenderConfiguration40960 {
-    unsigned char pad_00[0x14];
-    long field_14;                /* 0x14 */
-    long field_18;                /* 0x18 */
-    long field_1c;                /* 0x1c */
-    long field_20;                /* 0x20 */
-    long field_24;                /* 0x24 */
-    long field_28;                /* 0x28 */
-    long field_2c;                /* 0x2c */
-    long field_30;                /* 0x30 */
-} FtRaceRenderConfiguration40960;
+/** Positions du compteur de vitesse dans g_race_hud_configuration (relatives au coin bas droit
+ *  de la vue du participant). Les cinq premiers mots servent à d'autres éléments. */
+typedef struct FtRaceSpeedGaugeLayout {
+    int32_t positions_before_gauge[5];
+    int32_t dial_x;                       /**< Fond du compteur ; +0x14. */
+    int32_t dial_y;                       /**< +0x18. */
+    int32_t cap_x;                        /**< Cache de l'aiguille, dessiné après elle ; +0x1C. */
+    int32_t cap_y;                        /**< +0x20. */
+    int32_t needle_center_x;              /**< Pivot de l'aiguille ; +0x24. */
+    int32_t needle_center_y;              /**< +0x28. */
+    int32_t needle_length;                /**< Longueur de l'aiguille ; +0x2C. */
+    int32_t needle_half_width;            /**< Demi-largeur de la base de l'aiguille ; +0x30. */
+} FtRaceSpeedGaugeLayout;
 
-typedef struct FtCarState40960 {
-    unsigned char pad_000[0x288];
-    double field_288;             /* 0x288 */
-    double field_290;             /* 0x290 */
-} FtCarState40960;
+/** Position du texte de vitesse dans la configuration de rendu active (8 mots). */
+typedef struct FtRaceSpeedTextLayout {
+    int32_t values_before_speed_text[6];
+    int32_t speed_text_x;                 /**< +0x18. */
+    int32_t speed_text_y;                 /**< +0x1C. */
+} FtRaceSpeedTextLayout;
 
-typedef struct FtCarMotion40960 {
-    unsigned char pad_000[0x98];
-    double field_098;             /* 0x98 */
-} FtCarMotion40960;
+typedef struct FtRaceCarGaugeView {
+    uint8_t car_state_before_gauge[0x288];
+    double gauge_target;                  /**< Valeur visée du compteur (× 2,7 = degrés) ; +0x288. */
+    double needle_angle_deg;              /**< Angle lissé de l'aiguille, borné à 270° ; +0x290. */
+} FtRaceCarGaugeView;
 
-typedef struct FtSoftwareRenderState40960 {
-    FtAddress32 field_00;         /* 0x00 */
-    FtAddress32 field_04;         /* 0x04 */
-    FtAddress32 field_08;         /* 0x08 */
-    FtAddress32 field_0c;         /* 0x0c */
-    FtAddress32 field_10;         /* 0x10 */
-    FtAddress32 field_14;         /* 0x14 */
-    FtAddress32 field_18;         /* 0x18 */
-    FtAddress32 field_1c;         /* 0x1c */
-} FtSoftwareRenderState40960;
+typedef struct FtRaceCarSpeedView {
+    uint8_t motion_state_before_speed[0x98];
+    double speed;                         /**< Vitesse (× 3,6 = km/h affichés) ; +0x98. */
+} FtRaceCarSpeedView;
 
-typedef struct FtRenderCommandPayload40960 {
-    long field_00;                /* 0x00 */
-    long field_04;                /* 0x04 */
-    long field_08;                /* 0x08 */
-    long field_0c;                /* 0x0c */
-    long field_10;                /* 0x10 */
-    long field_14;                /* 0x14 */
-    long field_18;                /* 0x18 */
-    long field_1c;                /* 0x1c */
-    long field_20;                /* 0x20 */
-    long field_24;                /* 0x24 */
-    long field_28;                /* 0x28 */
-    long field_2c;                /* 0x2c */
-} FtRenderCommandPayload40960;
+/** Commande de rendu logiciel d'un triangle plein (aiguille du compteur) : sommets en 24.8. */
+typedef struct FtRaceNeedleCommand {
+    int32_t opcode;                       /**< 15 : triangle plein. */
+    int32_t tip_x, tip_y, tip_z;          /**< Pointe de l'aiguille. */
+    int32_t side_x, side_y, side_z;       /**< Côté de la base. */
+    int32_t base_x, base_y, base_z;       /**< Autre côté de la base (longueur, pas demi-largeur). */
+    int32_t colour;                       /**< Indice de palette (196). */
+    int32_t parameter;                    /**< 0. */
+} FtRaceNeedleCommand;
 
 #pragma pack(pop)
 
