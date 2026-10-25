@@ -27,7 +27,6 @@ extern uint8_t * g_keyboard_scan_code_names[256];
 extern unsigned char g_sim_car_special_bounds[1600];
 extern unsigned char g_sim_car_wheel_meshes[66560];
 extern unsigned char g_sim_car_shadow_bounds[960];
-extern unsigned char g_FtObservedAbsoluteData_005C2710[480];
 extern char g_direct_play_player_name_buffer[80];
 extern FtSpriteDescriptor g_menu_page_sprite_descriptor;
 extern unsigned char g_l3d_light_scratch[84];

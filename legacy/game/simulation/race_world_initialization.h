@@ -10,25 +10,17 @@
 #include <math.h>
 #include "math/game_math.h"
 
-/* Recovered record views used by this unit. */
+#include "simulation/world_object_records.h"
+
 #pragma pack(push, 4)
-typedef struct FtWorldObjectPackedComponentRecord {
-    unsigned long packed_components;
-    unsigned char unknown_04[0x10];
-} FtWorldObjectPackedComponentRecord;
-
-typedef struct FtWorldObjectSourceTable {
-    long count;
-    unsigned long unknown_04;
-    FtWorldObjectPackedComponentRecord records[1];
-} FtWorldObjectSourceTable;
-
+/** Composantes extraites du mot de genre d'un objet de placement (12 octets par objet). */
 typedef struct FtWorldObjectComponents {
-    unsigned long component_12_15;
-    unsigned long component_16_23;
-    unsigned long component_24_31;
+    unsigned long component_12_15; /**< Bits 12 à 15, passés à l'objet spatial de l'objet. */
+    unsigned long component_16_23; /**< Bits 16 à 23. */
+    unsigned long component_24_31; /**< Bits 24 à 31. */
 } FtWorldObjectComponents;
 
+/** Objet spatial d'un flocon ou d'une goutte (world_object_pools.c), 32 octets. */
 typedef struct FtWeatherSpatialOwner {
     FtAddress32 spatial_object;
     int32_t position_x;
@@ -40,24 +32,24 @@ typedef struct FtWeatherSpatialOwner {
     int32_t movement_mode;
 } FtWeatherSpatialOwner;
 
+/** En-tête d'une zone de météo : deux mots remis à zéro par caméra. */
 typedef struct FtWeatherBoundsHeader { int32_t first; int32_t second; } FtWeatherBoundsHeader;
 
-enum {
+/** Tailles des enregistrements de voiture. */
+enum FtSimCarRecordSize {
     FT_CAR_AUXILIARY_STATE_SIZE = 0xC8,
     FT_CAR_STATE_SIZE = 0x484C
 };
-
-
 #pragma pack(pop)
 
-void PrepareWorldObjectComponentsByOffset41B350(void);
+void ft_sim_split_placement_kind_components(void);
 FtAddress32 ft_sim_initialize_renderer_byte_lookup(void);
 void ft_sim_create_world_objects(void);
 extern FtAddress32 g_world_object_component_table;
 
 extern FtAddress32 ft_platform_allocate_from_memory_arena(FtAddress32 arena, uint32_t size);
 extern void ft_app_fatal_out_of_memory(void);
-extern long ft_scene_allocate_world_spatial_object(FtAddress32 owner_slot, FtAddress32 bounds, FtAddress32 user, unsigned long field_1e, unsigned long field_20, long radius, unsigned long field_24);
+extern long ft_scene_allocate_world_spatial_object(FtAddress32 owner_slot, FtAddress32 bounds, FtAddress32 user, unsigned long object_kind, unsigned long track_segment, long radius, unsigned long component_value);
 extern long ft_scene_insert_world_spatial_object(void *owner_slot);
 extern void ft_diag_debug_log(const char *format, ...);
 extern long ft_sound_start_positional_sound(long a0, long a1, long a2, long a3, long a4, long a5, long a6, float a7, float a8);
@@ -103,13 +95,13 @@ extern FtAddress32 g_race_color_lookup_table;
 extern FtAddress32 g_render_active_color_lookup_table;
 extern int32_t g_render_lft_font_slots[13093];
 extern long g_race_is_mip_mapping_enabled;
-extern long g_FtObservedAbsoluteData_0054F9B8;
-extern long g_FtObservedAbsoluteData_00553460;
-extern long g_FtObservedAbsoluteData_00563DA0;
+extern long g_sim_lens_flare_count;
+extern FtAddress32 g_sim_lens_flare_objects;
+extern long g_sim_unread_world_reset_word;
 extern unsigned char g_sim_car_special_bounds[];
 extern unsigned char g_sim_car_wheel_meshes[];
 extern unsigned char g_sim_car_shadow_bounds[];
-extern unsigned char g_FtObservedAbsoluteData_005C2710[];
+extern FtSimCarNameSprite g_sim_car_name_sprites[8];
 extern long g_keyboard_cheat_toggle_flags[10];
 extern long g_race_render_configuration_index_table[];
 extern char g_track_region_name[128];
@@ -121,7 +113,8 @@ extern void ft_scene_load_or_build_palette_conversion_table(void *, const unsign
 extern int sprintf(char *, const char *, ...);
 extern long ft_render_configure_software_render_target(unsigned long, unsigned long, unsigned long, unsigned long, unsigned long);
 extern long ft_render_lft_text(const char *, long, long, long);
-enum {
+/** Disposition de la réserve des objets dynamiques (world_object_pools.c). */
+enum FtSimDynamicWorldPoolLayout {
     FT_DYNAMIC_WORLD_OBJECT_COUNT = 200,
     FT_DYNAMIC_WORLD_OWNER_SLOT_SIZE = 0x20,
     FT_DYNAMIC_WORLD_OWNER_STORAGE_SIZE = 0x1900,
@@ -159,7 +152,7 @@ extern int abs(int value);
 extern long g_FtRaceParticipantCountByOffset5287F8;
 extern long g_FtWorldRenderWidthScaleByOffset552D80;
 extern long g_app_vehicle_initial_motion_values[12];
-extern unsigned char g_FtObservedAbsoluteData_005530BC[12];
+extern long g_sim_first_car_start_position[3];
 extern double g_dynamic_world_reference_position0;
 extern double g_dynamic_world_reference_position1;
 extern double g_dynamic_world_reference_position2;
