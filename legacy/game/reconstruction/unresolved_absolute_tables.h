@@ -1,6 +1,7 @@
 #ifndef FUNTRACKS_UNRESOLVED_ABSOLUTE_TABLES_H
 #define FUNTRACKS_UNRESOLVED_ABSOLUTE_TABLES_H
 #include "base_types.h"
+#include "renderer/sprite_descriptor.h"
 
 /* Observed storage retained here while original object ownership remains open. */
 extern int16_t g_track_interaction_configuration[92];
@@ -35,7 +36,7 @@ extern unsigned char g_FtObservedAbsoluteData_005537D0[66560];
 extern unsigned char g_FtObservedAbsoluteData_0058C4E0[960];
 extern unsigned char g_FtObservedAbsoluteData_005C2710[480];
 extern char g_direct_play_player_name_buffer[80];
-extern unsigned char g_FtObservedDescriptorBlock_004C5110[32];
+extern FtSpriteDescriptor g_menu_page_sprite_descriptor;
 extern unsigned char g_FtObservedResourceRecord_00525640[84];
 extern unsigned char g_FtObservedResourceRecord_005256B8[1332];
 extern unsigned char g_FtObservedAbsoluteData_004974D8[576];

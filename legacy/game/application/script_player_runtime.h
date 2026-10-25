@@ -4,6 +4,7 @@
 /* Script player: LI chunk loading, renderer menu state and placements. */
 
 #include "base_types.h"
+#include "renderer/sprite_descriptor.h"
 #include "application/menu_network_session.h"
 #include "renderer/software_render_command_stream.h"
 #include <string.h>
@@ -156,18 +157,6 @@ typedef struct FtFixedScreenPositionPartial {
 } FtFixedScreenPositionPartial;
 #endif
 
-#pragma pack(push, 1)
-typedef struct FtSoftwareResourceDescriptor {
-    uint32_t unknown_00;
-    int32_t metric_x_04;
-    int32_t metric_y_08;
-    uint32_t unknown_0c;
-    FtAddress32 payload_10;
-    int32_t metric_z_14;
-    int32_t reserved_18;
-    int32_t reserved_1c;
-} FtSoftwareResourceDescriptor;
-#pragma pack(pop)
 
 
 /* ---- Globals -------------------------------------------------------- */
@@ -206,7 +195,7 @@ extern unsigned long g_menu_is_coordinate_scaling;
 extern unsigned long g_menu_is_entry_selection_kept;
 extern FtAddress32 g_menu_resource_pair_allocation[1];
 extern long g_menu_transition_index;
-extern unsigned char g_FtObservedDescriptorBlock_004C5110[32];
+extern FtSpriteDescriptor g_menu_page_sprite_descriptor;
 extern int32_t g_menu_is_exit_requested;
 extern long g_menu_script_step_index;
 extern int32_t g_menu_text_input_length;

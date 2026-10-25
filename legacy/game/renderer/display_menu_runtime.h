@@ -1,6 +1,7 @@
 #ifndef FUNTRACKS_DISPLAY_MENU_RUNTIME_H
 #define FUNTRACKS_DISPLAY_MENU_RUNTIME_H
 #include "base_types.h"
+#include "renderer/sprite_descriptor.h"
 #include "application/menu_pages.h"
 #include "application/menu_network_session.h"
 #include "renderer/cdp_types.h"
@@ -328,6 +329,6 @@ extern int abs(int value);
 
 
 /* Interior fields of the menu state blocks (evidence aliases). */
-extern uint8_t g_menu_resource_descriptor[32]; /* 0x004BE738, FtMenuResourceDescriptor in global_data_links.c; byte view, a struct tag here would add a name */
+extern FtSpriteDescriptor g_menu_resource_descriptor;
 
 #endif /* FUNTRACKS_DISPLAY_MENU_RUNTIME_H */

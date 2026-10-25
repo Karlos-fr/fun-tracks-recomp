@@ -5,6 +5,7 @@
  */
 
 #include "base_types.h"
+#include "renderer/sprite_descriptor.h"
 #include "renderer/cdp_types.h"
 #include "renderer/resource_memory.h"
 #include "application/menu_object_records.h"
@@ -462,23 +463,9 @@ FtMenuPaletteResources g_menu_palette_resources;
 // GLOBAL: FUNWIN 0x0054F958
 uint8_t g_FtObservedAbsoluteData_0054F958[8];
 
-/* Menu resource descriptor passed to ft_render_software_renderer_dispatch20 by
- * 0x00409F90 (original BSS, zero at load). Field names follow the views of
- * display_menu_runtime.c (FT_MENU_RESOURCE_*). The code reaches the size
- * (+4) and the source fields (+0x10) through this one datum. */
-typedef struct FtMenuResourceDescriptor {
-    int32_t field_00;                                   /* +0x00 */
-    int32_t width;                                      /* +0x04 */
-    int32_t height;                                     /* +0x08 */
-    int32_t field_0C;                                   /* +0x0C */
-    int32_t source;                                     /* +0x10 */
-    int32_t depth;                                      /* +0x14 */
-    int32_t x;                                          /* +0x18 */
-    int32_t y;                                          /* +0x1C */
-} FtMenuResourceDescriptor;
-
+/** Description d'image que les menus remplissent avant chaque création de ressource. */
 /* Origine : 0x004BE738 g_FtMenuResourceDescriptor. */
-FtMenuResourceDescriptor g_menu_resource_descriptor;
+FtSpriteDescriptor g_menu_resource_descriptor;
 
 /* Size of baltazar\data\menucar.plc (menu_canada_resources.c). It was only
  * reachable through the former 0x004BE748[20] block, which overlapped it. */
@@ -760,8 +747,9 @@ unsigned long g_menu_transition_count;
 int32_t g_menu_sound_queue_flag_address;
 /* Origine : 0x004C510C g_FtObservedAbsoluteData_004C510C. */
 long g_menu_transition_index;
-// GLOBAL: FUNWIN 0x004C5110
-unsigned char g_FtObservedDescriptorBlock_004C5110[32];
+/** Description d'image du lecteur de pages (images des entrées de page). */
+/* Origine : 0x004C5110 g_FtObservedDescriptorBlock_004C5110. */
+FtSpriteDescriptor g_menu_page_sprite_descriptor;
 /** Pas courant du lecteur de script dans l'image (0 jusqu'au temps écoulé). */
 /* Origine : 0x004C5138 g_FtObservedAbsoluteData_004C5138+0x0. */
 long g_menu_script_step_index;

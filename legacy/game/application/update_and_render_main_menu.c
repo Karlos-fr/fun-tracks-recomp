@@ -15,6 +15,7 @@
 #include "application/menu_text_tables.h"
 
 #include "base_types.h"
+#include "renderer/sprite_descriptor.h"
 #include "application/menu_pages.h"
 #include "application/menu_network_session.h"
 
@@ -144,7 +145,7 @@ extern FtAddress32 g_menu_title_sprite;
 extern long g_menu_track_picture_sprite;
 extern FtAddress32 g_menu_car_select_pictures;
 extern long g_menu_is_key_conflict_shown;
-extern uint8_t g_menu_resource_descriptor[32];
+extern FtSpriteDescriptor g_menu_resource_descriptor;
 
 extern FtAddress32 g_menu_track_sprites;
 extern FtAddress32 g_menu_credits_first_sprite;
@@ -361,11 +362,11 @@ void ft_app_update_and_render_main_menu(void)
     g_menu_is_track_picture_dirty = 0;
     eax = 186;
     edx = g_menu_snapshot_page;
-    (*(long *)(g_menu_resource_descriptor + 4)) = eax;
-    (*(long *)(g_menu_resource_descriptor + 20)) = eax;
-    (*(long *)(g_menu_resource_descriptor + 8)) = 61;
-    (*(long *)(g_menu_resource_descriptor + 24)) = 23808;
-    (*(long *)(g_menu_resource_descriptor + 28)) = 7808;
+    g_menu_resource_descriptor.width = eax;
+    g_menu_resource_descriptor.pitch = eax;
+    g_menu_resource_descriptor.height = 61;
+    g_menu_resource_descriptor.origin_x = 23808;
+    g_menu_resource_descriptor.origin_y = 7808;
     /* Natural entry stride and a separate resource index preserve the
      * decoded-key/result lifetimes required by MSVC 4.2 /G5. */
     ecx = FT_I(edx + 20) * 28;
@@ -373,10 +374,10 @@ void ft_app_update_and_render_main_menu(void)
     ecx = FT_U(eax + ecx);
     edx = FT_U(ecx);
     resource_index = g_menu_available_car_indices[edx];
-    (*(long *)(g_menu_resource_descriptor + 16)) =
+    g_menu_resource_descriptor.pixels =
         (*(long *)&g_menu_car_pictures) + resource_index * 11346;
     g_menu_car_picture_sprite =
-        ft_render_software_renderer_dispatch20((unsigned long)(uintptr_t)g_menu_resource_descriptor,
+        ft_render_software_renderer_dispatch20((unsigned long)(uintptr_t)&g_menu_resource_descriptor,
             g_menu_car_picture_sprite);
 
 label_0040A1EA:
@@ -412,21 +413,21 @@ label_0040A1EA:
             } while ((long)edi > (long)++ecx);
         }
         g_menu_is_track_picture_refresh_requested = 0;
-        (*(long *)(g_menu_resource_descriptor + 8)) = 99;
+        g_menu_resource_descriptor.height = 99;
         eax = 115;
         ecx = g_menu_pages[FT_MENU_PAGE_TRACK];
-        (*(long *)(g_menu_resource_descriptor + 4)) = eax;
-        (*(long *)(g_menu_resource_descriptor + 20)) = eax;
+        g_menu_resource_descriptor.width = eax;
+        g_menu_resource_descriptor.pitch = eax;
         eax = 14720;
         ebx = (*(long *)&g_menu_track_sprites);
-        (*(long *)(g_menu_resource_descriptor + 24)) = eax;
-        (*(long *)(g_menu_resource_descriptor + 28)) = eax;
+        g_menu_resource_descriptor.origin_x = eax;
+        g_menu_resource_descriptor.origin_y = eax;
         edx = FT_I(ecx + 20);
         ecx = g_menu_track_picture_sprite;
         eax = FT_I(((unsigned long)(uintptr_t)g_menu_renderer_offsets) + edx * 4);
         eax += ebx;
-        (*(long *)(g_menu_resource_descriptor + 16)) = eax;
-        eax = ft_render_software_renderer_dispatch20((unsigned long)(uintptr_t)g_menu_resource_descriptor, ecx);
+        g_menu_resource_descriptor.pixels = eax;
+        eax = ft_render_software_renderer_dispatch20((unsigned long)(uintptr_t)&g_menu_resource_descriptor, ecx);
         g_menu_track_picture_sprite = eax;
 
     }

@@ -6,6 +6,7 @@
 extern "C" {
 
 #include "application/script_player_runtime.h"
+#include "renderer/sprite_descriptor.h"
 
 /* Field access in the renderer menu objects, whose layouts are only
  * partially known: byte offsets from a base address. */
@@ -1421,24 +1422,24 @@ int32_t ft_app_build_renderer_entry_resource(
         if (payload == 0) {
             goto success;
         }
-        (*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110).metric_x_04 = FT_I16(variants_address + record_byte_offset + 8);
-        if ((*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110).metric_x_04 < 0) {
-            (*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110).metric_x_04 = (*(int32_t *)&g_menu_display_width);
+        g_menu_page_sprite_descriptor.width = FT_I16(variants_address + record_byte_offset + 8);
+        if (g_menu_page_sprite_descriptor.width < 0) {
+            g_menu_page_sprite_descriptor.width = (*(int32_t *)&g_menu_display_width);
         }
         variants_address = FT_U32(FT_U32(entry_table_slot_address) + entry_byte_offset + 0x0c);
-        (*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110).metric_y_08 = FT_I16(variants_address + record_byte_offset + 0x0a);
-        if ((*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110).metric_y_08 < 0) {
-            (*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110).metric_y_08 = (*(int32_t *)&g_menu_display_height);
+        g_menu_page_sprite_descriptor.height = FT_I16(variants_address + record_byte_offset + 0x0a);
+        if (g_menu_page_sprite_descriptor.height < 0) {
+            g_menu_page_sprite_descriptor.height = (*(int32_t *)&g_menu_display_height);
         }
         variants_address = FT_U32(FT_U32(entry_table_slot_address) + entry_byte_offset + 0x0c);
-        (*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110).metric_z_14 = FT_I16(variants_address + record_byte_offset + 0x0c);
-        (*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110).reserved_18 = 0;
-        (*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110).reserved_1c = 0;
+        g_menu_page_sprite_descriptor.pitch = FT_I16(variants_address + record_byte_offset + 0x0c);
+        g_menu_page_sprite_descriptor.origin_x = 0;
+        g_menu_page_sprite_descriptor.origin_y = 0;
         variants_address = FT_U32(FT_U32(entry_table_slot_address) + entry_byte_offset + 0x0c);
-        (*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110).payload_10 = FT_U32(variants_address + record_byte_offset);
+        g_menu_page_sprite_descriptor.pixels = FT_U32(variants_address + record_byte_offset);
         g_menu_resource_pairs[entry_index].first =
             (FtAddress32)ft_render_software_renderer_dispatch20(
-                (uint32_t)&(*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110),
+                (uint32_t)&g_menu_page_sprite_descriptor,
                 g_menu_resource_pairs[entry_index].first);
         return 1;
     }
@@ -1451,24 +1452,24 @@ int32_t ft_app_build_renderer_entry_resource(
         if (payload == 0) {
             goto success;
         }
-        (*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110).metric_x_04 = FT_I16(variants_address + record_byte_offset + 0x38);
-        if ((*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110).metric_x_04 <= 0) {
-            (*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110).metric_x_04 = (*(int32_t *)&g_menu_display_width);
+        g_menu_page_sprite_descriptor.width = FT_I16(variants_address + record_byte_offset + 0x38);
+        if (g_menu_page_sprite_descriptor.width <= 0) {
+            g_menu_page_sprite_descriptor.width = (*(int32_t *)&g_menu_display_width);
         }
         variants_address = FT_U32(FT_U32(entry_table_slot_address) + entry_byte_offset + 0x0c);
-        (*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110).metric_y_08 = FT_I16(variants_address + record_byte_offset + 0x3a);
-        if ((*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110).metric_y_08 <= 0) {
-            (*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110).metric_y_08 = (*(int32_t *)&g_menu_display_height);
+        g_menu_page_sprite_descriptor.height = FT_I16(variants_address + record_byte_offset + 0x3a);
+        if (g_menu_page_sprite_descriptor.height <= 0) {
+            g_menu_page_sprite_descriptor.height = (*(int32_t *)&g_menu_display_height);
         }
         variants_address = FT_U32(FT_U32(entry_table_slot_address) + entry_byte_offset + 0x0c);
-        (*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110).metric_z_14 = FT_I16(variants_address + record_byte_offset + 0x3c);
-        (*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110).reserved_18 = 0;
-        (*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110).reserved_1c = 0;
+        g_menu_page_sprite_descriptor.pitch = FT_I16(variants_address + record_byte_offset + 0x3c);
+        g_menu_page_sprite_descriptor.origin_x = 0;
+        g_menu_page_sprite_descriptor.origin_y = 0;
         variants_address = FT_U32(FT_U32(entry_table_slot_address) + entry_byte_offset + 0x0c);
-        (*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110).payload_10 = FT_U32(variants_address + record_byte_offset + 0x30);
+        g_menu_page_sprite_descriptor.pixels = FT_U32(variants_address + record_byte_offset + 0x30);
         g_menu_resource_pairs[entry_index].second =
             (FtAddress32)ft_render_software_renderer_dispatch20(
-                (uint32_t)&(*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110),
+                (uint32_t)&g_menu_page_sprite_descriptor,
                 g_menu_resource_pairs[entry_index].second);
         return 1;
     }
@@ -1485,21 +1486,21 @@ int32_t ft_app_build_renderer_entry_resource(
     if (payload == 0) {
         goto success;
     }
-    (*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110).metric_x_04 = FT_I16(fallback_record_address + 8);
-    if ((*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110).metric_x_04 <= 0) {
-        (*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110).metric_x_04 = (*(int32_t *)&g_menu_display_width);
+    g_menu_page_sprite_descriptor.width = FT_I16(fallback_record_address + 8);
+    if (g_menu_page_sprite_descriptor.width <= 0) {
+        g_menu_page_sprite_descriptor.width = (*(int32_t *)&g_menu_display_width);
     }
     fallback_chain_address = FT_U32(FT_U32(entry_table_slot_address) + entry_byte_offset + 0x16);
     fallback_record_address = FT_U32(fallback_chain_address);
-    (*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110).metric_y_08 = FT_I16(fallback_record_address + 0x0a);
-    if ((*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110).metric_y_08 <= 0) {
-        (*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110).metric_y_08 = (*(int32_t *)&g_menu_display_height);
+    g_menu_page_sprite_descriptor.height = FT_I16(fallback_record_address + 0x0a);
+    if (g_menu_page_sprite_descriptor.height <= 0) {
+        g_menu_page_sprite_descriptor.height = (*(int32_t *)&g_menu_display_height);
     }
     fallback_chain_address = FT_U32(FT_U32(entry_table_slot_address) + entry_byte_offset + 0x16);
     fallback_record_address = FT_U32(fallback_chain_address);
-    (*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110).metric_z_14 = FT_I16(fallback_record_address + 0x0c);
-    (*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110).reserved_18 = 0;
-    (*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110).reserved_1c = 0;
+    g_menu_page_sprite_descriptor.pitch = FT_I16(fallback_record_address + 0x0c);
+    g_menu_page_sprite_descriptor.origin_x = 0;
+    g_menu_page_sprite_descriptor.origin_y = 0;
     {
         uint32_t final_entry_base;
         uint32_t final_chain;
@@ -1507,10 +1508,10 @@ int32_t ft_app_build_renderer_entry_resource(
         final_entry_base = FT_U32(entry_table_slot_address);
         final_chain = FT_U32(final_entry_base + entry_byte_offset + 0x16);
         final_record = FT_U32(final_chain);
-        (*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110).payload_10 = FT_U32(final_record);
+        g_menu_page_sprite_descriptor.pixels = FT_U32(final_record);
         g_menu_resource_pairs[entry_index].second =
             (FtAddress32)ft_render_software_renderer_dispatch20(
-                (uint32_t)&(*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110),
+                (uint32_t)&g_menu_page_sprite_descriptor,
                 g_menu_resource_pairs[entry_index].second);
     }
 
@@ -1947,7 +1948,7 @@ extern int32_t g_menu_sound_queue_flag_address;
 
 extern long g_menu_transition_index;
 
-extern unsigned char g_FtObservedDescriptorBlock_004C5110[32];
+extern FtSpriteDescriptor g_menu_page_sprite_descriptor;
 
 extern long g_menu_script_step_index;
 

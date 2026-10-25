@@ -4,6 +4,7 @@
  * process_main_menu_input_and_state.c, update_and_render_main_menu.c and
  * render_main_menu_screen.c. */
 #include "base_types.h"
+#include "renderer/sprite_descriptor.h"
 #include "application/menu_pages.h"
 #include "application/menu_network_session.h"
 #include "renderer/cdp_types.h"
@@ -188,7 +189,7 @@ extern long g_menu_cd_check_timer;
 extern long g_menu_language_index;
 extern FtAddress32 g_menu_blend_palette;
 extern long g_menu_selector_spin_time;
-extern uint8_t g_menu_resource_descriptor[32];
+extern FtSpriteDescriptor g_menu_resource_descriptor;
 extern FtAddress32 g_menu_car_select_sprite;
 extern FtAddress32 g_menu_track_sprites;
 extern FtAddress32 g_menu_credits_first_sprite;
