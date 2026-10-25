@@ -21,9 +21,7 @@ int32_t g_render_mirror_viewport_right;
 int32_t g_render_mirror_viewport_bottom;
 uint32_t g_render_mirror_buffer;
 
-/* Routines nommées par le module mais jamais appelées sans transformation. */
-void ft_render_draw_transformed_image_kernel(void) { abort(); }
-void ft_render_initialize_lookup_edge_buffers(void) { abort(); }
+/* Routine nommée par le module (préparation jamais appelée). */
 void ft_render_initialize_sample_edge_buffers(void) { abort(); }
 
 /** Commande lue par le noyau (ESI) : mode, position, sprite, transformation. */
@@ -61,6 +59,7 @@ int ft_unit_test_sprite_blit(void)
     uint8_t *table = (uint8_t *)(((uintptr_t)table_allocation + 0xFFFFu) & ~(uintptr_t)0xFFFFu);
     static uint8_t image_kernel[IMAGE_PITCH * IMAGE_ROWS];
     static uint8_t image_c[IMAGE_PITCH * IMAGE_ROWS];
+    static uint8_t background[IMAGE_PITCH * IMAGE_ROWS + 65536];
     int trial;
     int failures = 0;
     int index;
@@ -70,6 +69,9 @@ int ft_unit_test_sprite_blit(void)
     }
     for (index = 0; index < 65536; ++index) {
         table[index] = (uint8_t)ft_unit_random();
+    }
+    for (index = 0; index < (int)sizeof(background); ++index) {
+        background[index] = (uint8_t)ft_unit_random();
     }
     for (trial = 0; trial < TRIAL_COUNT && failures < 5; ++trial) {
         FtRenderSpriteTarget target;
@@ -81,9 +83,8 @@ int ft_unit_test_sprite_blit(void)
         int32_t width = 1 + (int32_t)(ft_unit_random() % 120);
         int32_t height = 1 + (int32_t)(ft_unit_random() % 56);
 
-        for (index = 0; index < IMAGE_PITCH * IMAGE_ROWS; ++index) {
-            image_kernel[index] = (uint8_t)ft_unit_random();
-        }
+        /* Fond tiré une fois, pris à un décalage différent à chaque essai. */
+        memcpy(image_kernel, background + ft_unit_random() % 65536, sizeof(image_kernel));
         memcpy(image_c, image_kernel, sizeof(image_c));
         /* Découpe tirée dans l'image (parfois réduite). */
         target.pixels = image_c;

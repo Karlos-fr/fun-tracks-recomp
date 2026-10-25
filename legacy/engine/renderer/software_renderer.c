@@ -298,12 +298,13 @@ void ft_render_rasterize_current_software_renderer_resource(void)
     g_software_renderer_blit_parameters.color_lookup_1c =
         g_render_active_color_lookup_table;
 
-    /* Recomp (étape 8.2) : sans transformation, la copie est en C (render/software), vérifiée
-     * contre le noyau 0x00465CE5 par tests/units. */
-    if (g_software_renderer_blit_command.transform_0c == 0) {
+    /* Recomp (étape 8.2) : la copie est en C (render/software), vérifiée contre le noyau
+     * 0x00465CE5 et, pour les sprites tournés, contre la chaîne 0x00468DA0 par tests/units. */
+    {
         FtRenderSpriteTarget target;
         FtRenderSpriteSource source;
         const int32_t *sprite_position = (const int32_t *)(uintptr_t)g_software_renderer_blit_command.position_04;
+        const int32_t *matrix = (const int32_t *)(uintptr_t)g_software_renderer_blit_command.transform_0c;
 
         target.pixels = (uint8_t *)(uintptr_t)g_render_mirror_buffer;
         target.pitch = (int32_t)g_render_mirror_pitch;
@@ -319,24 +320,12 @@ void ft_render_rasterize_current_software_renderer_resource(void)
         source.bottom_fixed8 = g_software_renderer_blit_parameters.source_bottom_fixed8_14;
         source.page = (const uint8_t *)(uintptr_t)g_software_renderer_blit_parameters.source_page_18;
         source.blend_table = (const uint8_t *)(uintptr_t)g_software_renderer_blit_parameters.color_lookup_1c;
-        ft_render_blit_sprite(&target, sprite_position[0], sprite_position[1], &source);
-        return;
+        if (matrix == 0) {
+            ft_render_blit_sprite(&target, sprite_position[0], sprite_position[1], &source);
+        } else {
+            ft_render_blit_rotated_sprite(&target, sprite_position[0], sprite_position[1], &source, matrix);
+        }
     }
-
-#if defined(_MSC_VER) && defined(_M_IX86)
-    /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
-     * nommer dans le bloc (instructions sans effet) dit au compilateur qu'ils changent : il n'y
-     * garde plus de variable pendant l'appel. Les valeurs ne changent pas (des noyaux se passent
-     * des registres d'un bloc au suivant). */
-    __asm {
-        mov esi, offset g_software_renderer_blit_command
-        call ft_raster_blit_kernel
-        mov ebx, ebx
-        mov edi, edi
-    }
-#else
-    ft_raster_blit_kernel();
-#endif
 }
 
 /* Owned storage retained from the integrated routine sources.

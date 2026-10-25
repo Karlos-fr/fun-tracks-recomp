@@ -51,6 +51,20 @@ typedef struct FtRenderSpriteSource {
 void ft_render_blit_sprite(const FtRenderSpriteTarget *target, int32_t x_fixed8, int32_t y_fixed8,
                            const FtRenderSpriteSource *source);
 
+/**
+ * @brief Copie un sprite tourné ou mis à l'échelle (deux triangles texturés), découpé à l'image.
+ * @param target Image et rectangle de découpe.
+ * @param x_fixed8 Position du point d'accroche, en 256e de pixel.
+ * @param y_fixed8 Position verticale.
+ * @param source Sprite.
+ * @param matrix Matrice 2 × 2 en 65536e : x' = x·m0 + y·m2, y' = x·m1 + y·m3 (rotation et
+ * échelle du jeu : cosinus, sinus, sinus, cosinus).
+ * @note Origine : noyau 0x00468DA0 et tracé des triangles 0x0045CB80 (render/software/
+ * ft_render_rotated_sprite.c).
+ */
+void ft_render_blit_rotated_sprite(const FtRenderSpriteTarget *target, int32_t x_fixed8, int32_t y_fixed8,
+                                   const FtRenderSpriteSource *source, const int32_t matrix[4]);
+
 #ifdef __cplusplus
 }
 #endif

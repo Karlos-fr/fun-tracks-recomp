@@ -8,11 +8,21 @@ add_executable(ft_unit_tests
     ${PROJECT_SOURCE_DIR}/tests/units/spatial_bounds_test.c
     ${PROJECT_SOURCE_DIR}/tests/units/fixed_point_test.c
     ${PROJECT_SOURCE_DIR}/tests/units/sprite_blit_test.c
+    ${PROJECT_SOURCE_DIR}/tests/units/rotated_sprite_test.c
     ${PROJECT_SOURCE_DIR}/legacy/engine/renderer/software_renderer_blit_runtime_asm.asm
+    ${PROJECT_SOURCE_DIR}/legacy/engine/renderer/software_renderer_span_runtime.asm
+    ${PROJECT_SOURCE_DIR}/legacy/engine/renderer/software_lookup_rasterization.c
+    ${PROJECT_SOURCE_DIR}/legacy/engine/renderer/software_rasterizer_lookup_span_runtime.asm
+    ${PROJECT_SOURCE_DIR}/legacy/engine/renderer/raster_code_section_data_asm.asm
+    ${PROJECT_SOURCE_DIR}/legacy/game/renderer/raster_code_section_5D7A80_asm.asm
     ${PROJECT_SOURCE_DIR}/legacy/engine/audio/sound_voice_runtime.asm
     ${PROJECT_SOURCE_DIR}/legacy/game/renderer/cdp_frame_decoder_asm.asm
     ${PROJECT_SOURCE_DIR}/legacy/game/simulation/world_spatial_non_fpo_helpers_asm.asm)
 target_include_directories(ft_unit_tests PRIVATE ${PROJECT_SOURCE_DIR})
+# Le tracé des triangles d'origine (C du decomp) se compile avec les en-têtes du jeu importé.
+set_source_files_properties(${PROJECT_SOURCE_DIR}/legacy/engine/renderer/software_lookup_rasterization.c
+    PROPERTIES INCLUDE_DIRECTORIES "${PROJECT_SOURCE_DIR}/legacy;${PROJECT_SOURCE_DIR}/legacy/common;${PROJECT_SOURCE_DIR}/legacy/game;${PROJECT_SOURCE_DIR}/legacy/world;${PROJECT_SOURCE_DIR}/legacy/raster;${PROJECT_SOURCE_DIR}/legacy/engine"
+    COMPILE_OPTIONS "/W0")
 target_link_libraries(ft_unit_tests PRIVATE ft_game ft_render)
 set_property(TARGET ft_unit_tests PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
 target_compile_options(ft_unit_tests PRIVATE $<$<COMPILE_LANGUAGE:C>:/W3 /utf-8>

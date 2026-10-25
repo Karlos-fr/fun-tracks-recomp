@@ -30,6 +30,7 @@ add_library(ft_render STATIC
     ${CMAKE_CURRENT_LIST_DIR}/ft_render.c
     ${CMAKE_CURRENT_LIST_DIR}/ft_render_scene.c
     ${CMAKE_CURRENT_LIST_DIR}/software/ft_render_sprite.c
+    ${CMAKE_CURRENT_LIST_DIR}/software/ft_render_rotated_sprite.c
     ${CMAKE_CURRENT_LIST_DIR}/ft_render_sdl.c
     ${CMAKE_CURRENT_LIST_DIR}/ft_render_webgpu.c
     ${CMAKE_CURRENT_LIST_DIR}/ft_render_webgpu_scene.c)

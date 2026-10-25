@@ -52,6 +52,9 @@ int ft_unit_test_fixed_point(void);
 /** @brief Banc de la copie de sprites (render/software/ft_render_sprite). @return 0 si réussi. */
 int ft_unit_test_sprite_blit(void);
 
+/** @brief Banc des sprites tournés (render/software/ft_render_rotated_sprite). @return 0 si réussi. */
+int ft_unit_test_rotated_sprite(void);
+
 #ifdef __cplusplus
 }
 #endif
