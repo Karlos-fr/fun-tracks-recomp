@@ -1,0 +1,47 @@
+/**
+ * @file ft_time.c
+ * @brief Horloge du jeu sur le compteur haute résolution de SDL.
+ *
+ * Origine : FUN_WIN.EXE 0x004123A0 (ReadApplicationClockMilliseconds) et le choix de la minuterie
+ * dans WinMain (0x00411FE0).
+ */
+#include "platform/ft_time.h"
+
+#include <SDL3/SDL_timer.h>
+
+#include "tests/harness/ft_harness.h"
+
+/** Instant de démarrage, en nanosecondes de SDL. */
+static Uint64 s_origin_ns;
+/** Dernier échantillon lu, en millisecondes depuis le démarrage (0 : aucun encore). */
+static Uint64 s_previous_sample_ms;
+/** Millisecondes cumulées fenêtre active. */
+static Uint64 s_active_ms;
+
+void ft_time_initialize(void)
+{
+    s_origin_ns = SDL_GetTicksNS();
+    s_previous_sample_ms = 0;
+    s_active_ms = 0;
+}
+
+long ft_time_read_milliseconds(int is_window_active)
+{
+    Uint64 sample_ms;
+
+    /* Harnais : horloge déterministe, un pas par lecture. */
+    if (ft_harness_is_active()) {
+        return ft_harness_read_clock_ms();
+    }
+
+    sample_ms = (SDL_GetTicksNS() - s_origin_ns) / SDL_NS_PER_MS;
+    /* Comme en 1997 : la première lecture sert d'origine, sans compter de temps. */
+    if (s_previous_sample_ms == 0) {
+        s_previous_sample_ms = sample_ms;
+    }
+    if (is_window_active) {
+        s_active_ms += sample_ms - s_previous_sample_ms;
+    }
+    s_previous_sample_ms = sample_ms;
+    return (long)s_active_ms;
+}

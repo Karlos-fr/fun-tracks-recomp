@@ -5,6 +5,7 @@
 #   core-check   cœur du jeu seul, en-têtes Windows et DirectX interdits
 #   origines     docs/ORIGIN_MAP.csv à jour (tools/gen_origin_map.py)
 #   noms         tools/check_names.ps1
+#   documentation tools/check_docs.ps1 (game/, render/, platform/)
 #   harnais      chaque scénario ayant une référence (tests/harness/baselines) rejoué et comparé, si le
 #                dossier du jeu est donné par -GameDir ou la variable FT_GAME_DIR
 # Le build Linux du cœur tourne sur GitHub Actions (.github/workflows/linux-core.yml).
@@ -58,6 +59,10 @@ if ($LASTEXITCODE -ne 0) { $failed += 'ORIGIN_MAP' } else { Write-Output '  à j
 Write-Output '== noms'
 & (Join-Path $PSScriptRoot 'check_names.ps1') -Root $root
 if ($LASTEXITCODE -ne 0) { $failed += 'noms' }
+
+Write-Output '== documentation'
+& (Join-Path $PSScriptRoot 'check_docs.ps1') -Root $root
+if ($LASTEXITCODE -ne 0) { $failed += 'documentation' }
 
 if ($failed) {
     Write-Output "ÉCHEC : $($failed -join ', ')"

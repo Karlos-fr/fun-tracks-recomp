@@ -1,7 +1,7 @@
 /* Audit 2026-10-17: reconstructed bodies 0x00411FE0-0x00412499 inclusive; 1 physical run(s).
  * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
 #include "application/application_main_window.h"
-#include "tests/harness/ft_harness.h"
+#include "platform/ft_time.h"
 
 /* The WinMain file defines the DirectX GUIDs (INITGUID): the original keeps
  * them in this object's constants, 0x004793D8-0x00479567, right after those
@@ -48,13 +48,8 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR command_line, i
         return 0;
     }
 
-    g_app_high_resolution_timer_available =
-        (unsigned long)QueryPerformanceFrequency(&g_app_performance_counter_frequency) >= 1;
-    if (g_app_high_resolution_timer_available == 1) {
-        QueryPerformanceCounter(&g_app_performance_counter_origin);
-    } else {
-        timeBeginPeriod(1);
-    }
+    /* Recomp (étape 5) : l'horloge vient de ft_time, plus du compteur Windows ni de winmm. */
+    ft_time_initialize();
 
     ft_platform_prepare_application_subsystems();
     if (!ft_app_initialize_application_subsystems()) {
@@ -126,9 +121,6 @@ dispatch_active_phase:
     g_application_clock_milliseconds = ft_app_read_application_clock_milliseconds();
     ft_app_shutdown_game_lifecycle();
     ft_platform_shutdown_memory_subsystem();
-    if (g_app_high_resolution_timer_available == 0) {
-        timeEndPeriod(1);
-    }
     g_application_shutdown_completed = 1;
     return 0;
 }
@@ -193,30 +185,8 @@ LRESULT CALLBACK ft_app_main_window_proc(HWND window, UINT message, WPARAM wpara
 /* Origine : 0x004123A0 ReadApplicationClockMilliseconds. */
 long ft_app_read_application_clock_milliseconds(void)
 {
-    unsigned long sample;
-
-    /* Harnais (étape 2) : horloge déterministe, un tick par appel. */
-    if (ft_harness_is_active())
-        return ft_harness_read_clock_ms();
-
-    if (g_app_high_resolution_timer_available == 1) {
-        QueryPerformanceCounter(&g_app_performance_counter_sample);
-        sample = (unsigned long)(((g_app_performance_counter_sample.QuadPart -
-            g_app_performance_counter_origin.QuadPart) * 1000) /
-            g_app_performance_counter_frequency.QuadPart);
-    } else {
-        sample = timeGetTime();
-    }
-
-    if (g_app_previous_application_timer_sample == 0) {
-        g_app_previous_application_timer_sample = sample;
-    }
-    if (g_application_window_active != 0) {
-        g_app_active_application_milliseconds +=
-            sample - g_app_previous_application_timer_sample;
-    }
-    g_app_previous_application_timer_sample = sample;
-    return (long)g_app_active_application_milliseconds;
+    /* Recomp (étape 5) : le cumul du temps actif est fait par ft_time (harnais compris). */
+    return ft_time_read_milliseconds(g_application_window_active != 0);
 }
 
 /* Origine : 0x00412440 InitializeApplicationSubsystems. */
@@ -263,8 +233,6 @@ int ft_app_shutdown_graphics_and_input(void)
  * belong to this file; their array sizes are the gaps to the next datum.
  * 0x00493704 and 0x00493710 are read by no routine.
  */
-/* Origine : 0x00493700 g_FtHighResolutionTimerAvailable. */
-long g_app_high_resolution_timer_available = 0;
 /* Origine : 0x00493704 g_FtObservedAbsoluteData_00493704. */
 /** Mot (1) lu par aucun code, après g_app_high_resolution_timer_available. */
 long g_app_unused_after_timer_flag = 1;
@@ -285,23 +253,10 @@ long g_application_clock_milliseconds = 0;
 char g_application_window_class_name[56] = "Fun Tracks";
 /* Origine : 0x00493758 g_FtApplicationWindowTitle. */
 char g_application_window_title[52] = "Fun Tracks";
-/* Origine : 0x0049378C g_FtActiveApplicationMilliseconds. */
-unsigned long g_app_active_application_milliseconds = 0;
 /* Origine : 0x00493790 g_FtApplicationInitializationDispatched. */
 long g_application_initialization_dispatched = 0;
 /* Origine : 0x00493794 g_FtApplicationShutdownCompleted. */
 long g_application_shutdown_completed = 0;
-/* Origine : 0x00493798 g_FtPreviousApplicationTimerSample. */
-unsigned long g_app_previous_application_timer_sample = 0;
-
-/* Origine : 0x004C5348 g_FtPerformanceCounterFrequency. */
-LARGE_INTEGER g_app_performance_counter_frequency;
-
-/* Origine : 0x004C5368 g_FtPerformanceCounterOrigin. */
-LARGE_INTEGER g_app_performance_counter_origin;
-
-/* Origine : 0x004C5378 g_FtPerformanceCounterSample. */
-LARGE_INTEGER g_app_performance_counter_sample;
 
 /* Origine : 0x004C5384 g_FtApplicationWindowActive. */
 long g_application_window_active;

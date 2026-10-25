@@ -14,7 +14,6 @@
 #include "renderer/software_render_parameters.h"
 
 extern const double g_sim_zero_double_constant; /* 0x00479398, proven */
-extern long g_app_high_resolution_timer_available; /* 0x00493700, proven */
 extern long g_application_lifecycle_phase; /* 0x00493714, proven */
 extern long g_application_clock_milliseconds; /* 0x0049371C, proven */
 extern long g_application_initialization_dispatched; /* 0x00493790, proven */
