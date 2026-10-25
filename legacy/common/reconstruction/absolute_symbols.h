@@ -84,9 +84,6 @@ extern uint32_t g_FtRasterizerSampleStepByOffset4BAEF8; /* 0x004BAEF8, proven_ro
 extern FtAddress32 g_FtRasterizerSampleSourceByOffset4BAEFC; /* 0x004BAEFC, proven_role_not_named */
 extern FtAddress32 g_l3d_named_record_list_head; /* 0x004BAF0C, proven */
 extern int32_t g_FtFastPaletteCandidateLists[1024]; /* 0x004BCD60, proven */
-extern long g_PaletteIndicesLuma33To159[256]; /* 0x004BD160, proven_role_not_named */
-extern long g_PaletteIndicesLuma97To223[256]; /* 0x004BD560, proven_role_not_named */
-extern long g_PaletteIndicesLumaAbove160[256]; /* 0x004BD960, proven_role_not_named */
 extern int32_t g_FtPaletteGreenChromaRatioByIndex[256]; /* 0x004BDD60, proven */
 extern int32_t g_FtPaletteRedChromaRatioByIndex[256]; /* 0x004BE160, proven */
 extern int32_t g_FtSoundQueueEnabledByOffset4BE874; /* 0x004BE874, proven_role_not_named */

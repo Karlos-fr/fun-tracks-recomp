@@ -20,8 +20,10 @@
 /* Defined by sound_runtime.c (0x004BA7A0). */
 extern char g_FtString004BA7A0[];
 
-// GLOBAL: FUNWIN 0x005C4338
-uint8_t g_FtSoftwareRasterizerStatePartial5C4338[128];
+/* Origine : 0x005C4338 g_FtSoftwareRasterizerStatePartial5C4338. */
+/** État du rastériseur de triangles logiciel (sommets, coordonnées de texture), lu par
+ *  software_triangle_rasterizer.c. */
+uint8_t g_render_triangle_rasterizer_state[128];
 
 #ifndef FT_DEBUG_LOG_SWITCHES_DEFINED
 #define FT_DEBUG_LOG_SWITCHES_DEFINED
@@ -41,19 +43,17 @@ extern int32_t g_FtRendererModeFlag49C9AC;
  * the palette routines). Not the palette file's data: its .data is the one
  * pointer at 0x0047C67C, directly followed by the menu texts. File of origin
  * not proven. */
-// GLOBAL: FUNWIN 0x004BCD60
-long g_PaletteIndicesLumaBelow96[256];
-// GLOBAL: FUNWIN 0x004BD160
-long g_PaletteIndicesLuma33To159[256];
-// GLOBAL: FUNWIN 0x004BD560
-long g_PaletteIndicesLuma97To223[256];
-// GLOBAL: FUNWIN 0x004BD960
-long g_PaletteIndicesLumaAbove160[256];
-// GLOBAL: FUNWIN 0x004BDD60
-long g_PaletteGreenShareByIndex[256];
-// GLOBAL: FUNWIN 0x004BE160
-long g_PaletteRedShareByIndex[256];
-#define g_FtPaletteGreenChromaRatioByIndex g_PaletteGreenShareByIndex
+/* Origine : 0x004BCD60 g_PaletteIndicesLumaBelow96. */
+/** Indices de palette par bande de luminance (moins de 96, 33 à 159, 97 à 223, plus de 160),
+ *  chaque liste terminée par -1. Bizarrerie d'origine : quatre tableaux contigus que la
+ *  recherche de couleur parcourt d'un seul pointeur (bande × 256) ; réunis ici en un seul. */
+long g_palette_indices_by_luma_band[4][256];
+/* Origine : 0x004BDD60 g_PaletteGreenShareByIndex. */
+/** Part du vert de chaque entrée de palette (0 à 255). */
+long g_palette_green_share_by_index[256];
+/* Origine : 0x004BE160 g_PaletteRedShareByIndex. */
+/** Part du rouge de chaque entrée de palette (0 à 255 ; 85 pour un gris). */
+long g_palette_red_share_by_index[256];
 
 
 /* BEGIN PORTED SCALAR CONSTANTS */

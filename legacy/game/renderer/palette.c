@@ -137,37 +137,37 @@ void ft_gfx_build_rgb_palette_search_tables(const FtPaletteByte *palette_rgb)
     for (palette_index = 0; palette_index < 256; palette_index++) {
         mean_rgb_intensity = ft_gfx_compute_rgb_mean_intensity(palette_rgb + palette_index * 3);
         if (mean_rgb_intensity < 96) {
-            g_PaletteIndicesLumaBelow96[band_entry_count++] = palette_index;
+            g_palette_indices_by_luma_band[0][band_entry_count++] = palette_index;
         }
     }
-    g_PaletteIndicesLumaBelow96[band_entry_count] = -1;
+    g_palette_indices_by_luma_band[0][band_entry_count] = -1;
 
     band_entry_count = 0;
     for (palette_index = 0; palette_index < 256; palette_index++) {
         mean_rgb_intensity = ft_gfx_compute_rgb_mean_intensity(palette_rgb + palette_index * 3);
         if ((mean_rgb_intensity < 160) & (mean_rgb_intensity > 32)) {
-            g_PaletteIndicesLuma33To159[band_entry_count++] = palette_index;
+            g_palette_indices_by_luma_band[1][band_entry_count++] = palette_index;
         }
     }
-    g_PaletteIndicesLuma33To159[band_entry_count] = -1;
+    g_palette_indices_by_luma_band[1][band_entry_count] = -1;
 
     band_entry_count = 0;
     for (palette_index = 0; palette_index < 256; palette_index++) {
         mean_rgb_intensity = ft_gfx_compute_rgb_mean_intensity(palette_rgb + palette_index * 3);
         if ((mean_rgb_intensity < 224) & (mean_rgb_intensity > 96)) {
-            g_PaletteIndicesLuma97To223[band_entry_count++] = palette_index;
+            g_palette_indices_by_luma_band[2][band_entry_count++] = palette_index;
         }
     }
-    g_PaletteIndicesLuma97To223[band_entry_count] = -1;
+    g_palette_indices_by_luma_band[2][band_entry_count] = -1;
 
     band_entry_count = 0;
     for (palette_index = 0; palette_index < 256; palette_index++) {
         mean_rgb_intensity = ft_gfx_compute_rgb_mean_intensity(palette_rgb + palette_index * 3);
         if (mean_rgb_intensity > 160) {
-            g_PaletteIndicesLumaAbove160[band_entry_count++] = palette_index;
+            g_palette_indices_by_luma_band[3][band_entry_count++] = palette_index;
         }
     }
-    g_PaletteIndicesLumaAbove160[band_entry_count] = -1;
+    g_palette_indices_by_luma_band[3][band_entry_count] = -1;
 
     /* Share of red and green in each color, scaled to 0..255. The channel
      * sum is written out again in the green division: the original reloads
@@ -175,13 +175,13 @@ void ft_gfx_build_rgb_palette_search_tables(const FtPaletteByte *palette_rgb)
     for (palette_index = 0; palette_index < 256; palette_index++) {
         if (palette_rgb[palette_index * 3] + palette_rgb[palette_index * 3 + 1]
                 + palette_rgb[palette_index * 3 + 2] == 0) {
-            g_PaletteRedShareByIndex[palette_index] = 85;
-            g_PaletteGreenShareByIndex[palette_index] = 85;
+            g_palette_red_share_by_index[palette_index] = 85;
+            g_palette_green_share_by_index[palette_index] = 85;
         } else {
-            g_PaletteRedShareByIndex[palette_index] = (FtPaletteByte)(palette_rgb[palette_index * 3] * 255
+            g_palette_red_share_by_index[palette_index] = (FtPaletteByte)(palette_rgb[palette_index * 3] * 255
                 / (palette_rgb[palette_index * 3] + palette_rgb[palette_index * 3 + 1]
                     + palette_rgb[palette_index * 3 + 2]));
-            g_PaletteGreenShareByIndex[palette_index] = (FtPaletteByte)(palette_rgb[palette_index * 3 + 1] * 255
+            g_palette_green_share_by_index[palette_index] = (FtPaletteByte)(palette_rgb[palette_index * 3 + 1] * 255
                 / (palette_rgb[palette_index * 3] + palette_rgb[palette_index * 3 + 1]
                     + palette_rgb[palette_index * 3 + 2]));
         }
@@ -245,11 +245,11 @@ FtPaletteWord ft_gfx_find_nearest_rgb_palette_index_fast(const FtPaletteWord *rg
     bucket >>= 6;
     if (bucket > 3) bucket = 3;
     /* The four luma lists are consecutive 256-entry tables. */
-    candidates = g_PaletteIndicesLumaBelow96 + bucket * 256;
+    candidates = g_palette_indices_by_luma_band[0] + bucket * 256;
     best_distance = 0x7f000000;
     while (*candidates > -1) {
         palette_index = *candidates;
-        palette_ratio = g_PaletteRedShareByIndex[palette_index];
+        palette_ratio = g_palette_red_share_by_index[palette_index];
         if (palette_ratio > lower && palette_ratio < upper) {
             entry = palette_rgb + palette_index * 3;
             distance = g_gfx_secondary_signed_square_lookup_center_pointer[red - entry[0]];

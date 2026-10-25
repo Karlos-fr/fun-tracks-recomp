@@ -5,12 +5,9 @@
 typedef long FtPaletteWord;
 typedef unsigned char FtPaletteByte;
 
-extern FtPaletteWord g_PaletteIndicesLumaBelow96[256];
-extern FtPaletteWord g_PaletteIndicesLuma33To159[256];
-extern FtPaletteWord g_PaletteIndicesLuma97To223[256];
-extern FtPaletteWord g_PaletteIndicesLumaAbove160[256];
-extern FtPaletteWord g_PaletteGreenShareByIndex[256];
-extern FtPaletteWord g_PaletteRedShareByIndex[256];
+extern FtPaletteWord g_palette_indices_by_luma_band[4][256];
+extern FtPaletteWord g_palette_green_share_by_index[256];
+extern FtPaletteWord g_palette_red_share_by_index[256];
 
 /* External dependency, owned by level_mesh_processing.c. */
 extern FtPaletteWord *g_gfx_secondary_signed_square_lookup_center_pointer;

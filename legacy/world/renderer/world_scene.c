@@ -2072,7 +2072,7 @@ FtWorldMemoryRegionDescriptor g_world_memory_region_descriptors[500];
 extern long g_race_world_render_data;
 extern FtAddress32 g_FtRenderDataByOffset5C5384;
 extern FtAddress32 g_FtRenderDataByOffset5C53C4;
-extern unsigned char g_FtSoftwareRasterizerStatePartial5C4338[128];
+extern unsigned char g_render_triangle_rasterizer_state[128];
 
 /* View tables and renderer state pointer of the geometry routines. */
 // GLOBAL: FUNWIN 0x00499F98
@@ -4185,7 +4185,7 @@ void __cdecl ft_scene_select_world_renderer_rasterizer_callbacks(void)
     renderer_state = (long *)g_world_renderer_state;
     count = renderer_state[34];
     quarter_count = (count >> 2) + 1;
-    (*(long *)(g_FtSoftwareRasterizerStatePartial5C4338 + 124)) = quarter_count;
+    (*(long *)(g_render_triangle_rasterizer_state + 124)) = quarter_count;
     (g_FtObservedAbsoluteData_005C53C8) = count - quarter_count;
 
     if (g_FtRendererModeFlag49C9AC == 0) {
