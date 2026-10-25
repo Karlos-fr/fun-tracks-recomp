@@ -352,7 +352,7 @@ void ft_sim_update_car_race_state(long car_index)
         FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_374++;
         FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_378 = 0;
         if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_374 >= 3) {
-            if (g_FtCdTrackSelectionByOffset527F6C != 3) {
+            if (g_race_game_mode != 3) {
                 FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_528 = 1;
                 FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_3a0 =
                     FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_39c;
@@ -427,7 +427,7 @@ void ft_sim_update_car_race_state(long car_index)
         if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_374 != 3) {
             goto after_second_mirrored_message;
         }
-        if (g_FtCdTrackSelectionByOffset527F6C == 3) {
+        if (g_race_game_mode == 3) {
             goto after_second_mirrored_message;
         }
         if (!(FT_CAR_STATE_MOTION_TRACK_COMPARISON_VALUE(g_app_selected_track_index) >
@@ -1528,7 +1528,7 @@ bloc21_random_effect_gate:
     ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
 
 bloc22_after_random_effect:
-    if (g_FtRaceModeByOffset552F10 != 2) {
+    if (g_race_network_mode != 2) {
         if (contact_flag_1c > 0) {
             FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->state_4844 = -contact_flag_1c;
         } else if (surface_flag_28 > 0) {

@@ -103,15 +103,15 @@ extern int32_t g_sim_participant1_speed_range_flag;
 extern uint8_t g_FtObservedAbsoluteData_00525E18[40];
 extern uint8_t g_FtOpaqueZeroFillRegion_00525E50[8];
 extern FtAddress32 g_sim_animated_object_count_pointer;
-extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
+extern FtAddress32 g_race_memory_arena;
 extern FtAddress32 ft_platform_allocate_named_memory_arena_block(
     int32_t arena_index,
     uint32_t size);
 extern FtAddress32 ft_gfx_initialize_byte_selection_lookup_table(FtAddress32 table);
 extern uint32_t g_FtArenaAllocatedByteCountByOffset494960;
-extern FtAddress32 g_FtRendererByteLookupAllocationByOffset563CF8;
-extern FtAddress32 g_FtRendererStateByOffset568C34;
-extern FtAddress32 g_FtRenderDataByOffset5C53C4;
+extern FtAddress32 g_race_transparent_overlay_table;
+extern FtAddress32 g_race_color_blend_table;
+extern FtAddress32 g_world_color_blend_table;
 extern FtAddress32 g_world_renderer_state;
 extern FtAddress32 g_world_dword_pool1000;
 extern FtAddress32 g_level_color_file_buffer;
@@ -133,7 +133,7 @@ extern FtAddress32 g_race_participant_base;
 extern long g_sim_active_car_count;
 extern FtAddress32 g_FtCarObjectTransformRecordBaseByOffset552F20;
 extern int32_t g_app_system_font_handles[8];
-extern long g_FtRaceModeByOffset552F10;
+extern long g_race_network_mode;
 extern FtAddress32 g_frame_buffer;
 extern FtAddress32 g_FtColorLookupTableByOffset525E64;
 extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;

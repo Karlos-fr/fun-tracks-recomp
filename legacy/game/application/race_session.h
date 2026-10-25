@@ -72,22 +72,22 @@ extern unsigned long g_FtArenaAllocatedByteCountByOffset494960;
 extern long g_game_paused;
 extern long g_sim_active_car_count;
 extern long g_FtRemainingRaceParticipantCountByOffset527F24;
-extern long g_FtCdTrackSelectionByOffset527F6C;
+extern long g_race_game_mode;
 extern double g_ghost_frame_time;
 extern long g_app_pending_multiplayer_event_code;
 extern char g_track_region_name[128];
 extern FtAddress32 g_race_participant_base;
-extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
-extern long g_FtRaceSetupStateByOffset5530A8;
+extern FtAddress32 g_race_memory_arena;
+extern long g_race_results_screen_step;
 extern long g_ghost_recording_buffer_full;
 extern long g_race_frame_counter;
 extern long g_FtRaceParticipantProcessingCountByOffset553280;
 extern long g_race_timing_state;
-extern long g_FtPauseMenuSelectionByOffset563C04;
+extern long g_race_pause_menu_selection;
 extern long g_app_simulation_threshold_reached;
 extern FtAddress32 g_ghost_frame_buffer;
-extern long g_FtRaceStateFlagByOffset563DA8;
-extern long g_FtRaceStateFlagByOffset563DB4;
+extern long g_race_is_results_retry_taken;
+extern long g_race_pause_restart_ticks;
 extern long g_ui_confirmation_prompt_mode;
 extern long g_participant_quit_handled[8];
 extern unsigned char g_FtObservedAbsoluteData_004BA9E8[264];
@@ -199,7 +199,7 @@ extern long ft_file_write_exact_file_contents(
     long byte_count);
 extern unsigned char g_graphics_backend_config_block[768];
 extern FtAddress32 g_FtSessionTrackedAllocationByOffset525E94;
-extern long g_FtRaceModeByOffset552F10;
+extern long g_race_network_mode;
 extern FtAddress32 g_frame_buffer;
 
 
@@ -287,11 +287,11 @@ extern long g_game_mode7_output_flag;
 
 extern long g_app_pending_multiplayer_participant_index;
 
-extern long g_FtSelectedCdTrackNumberByOffset552E54;
+extern long g_race_cd_track_number;
 
 extern long g_FtObservedAbsoluteData_00552F18;
 
-extern long g_FtRaceParticipantCountByOffset552F28;
+extern long g_race_championship_retries_left;
 
 extern long g_frame_width;
 

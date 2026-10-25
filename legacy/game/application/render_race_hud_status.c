@@ -19,8 +19,8 @@ extern long g_graphics_mode_selection;
 /* Local views of the original owner blocks; no data is defined here. */
 #define FT_HUD_FT_WORDS(block) ((long *)(void *)(block))
 #define FT_HUD_g_FtObservedGlobal_00494970 g_game_paused
-#define FT_HUD_g_FtRaceMode g_FtRaceModeByOffset552F10
-#define FT_HUD_g_FtRaceViewSelection g_FtCdTrackSelectionByOffset527F6C
+#define FT_HUD_g_FtRaceMode g_race_network_mode
+#define FT_HUD_g_FtRaceViewSelection g_race_game_mode
 #define FT_HUD_g_FtRaceParticipantCount g_sim_active_car_count
 #define FT_HUD_g_FtGameStateByOffset553068 (*FT_HUD_FT_WORDS(g_FtObservedAbsoluteData_00553068))
 #define FT_HUD_g_FtGameStateByOffset55306C g_FtRaceModeByOffset55306C
@@ -157,7 +157,7 @@ void ft_app_render_race_hud_status(long car_index, void *effect_context)
         position[0]=(left+7)<<8;
         position[1]=(top+7)<<8;
         ft_render_software_renderer_dispatch1c(FT_HUD_g_FtHudResourceTable[0],position,0);
-        g_FtActiveColorLookupTableByOffset5C80A8=g_FtRendererStateByOffset568C34;
+        g_FtActiveColorLookupTableByOffset5C80A8=g_race_color_blend_table;
 
         if (FT_HUD_g_FtObservedDouble_00552E48==(-1.0)) {
             car=FT_HUD_FT_CAR_BASE+car_index*FT_HUD_FT_CAR_STATUS_STRIDE;
@@ -312,7 +312,7 @@ void ft_app_render_race_hud_status(long car_index, void *effect_context)
         position[1]=(FT_HUD_g_FtHudPositionTableB[16]+bottom)<<8;
         ft_render_software_renderer_dispatch1c(FT_HUD_FT_WORDS((g_FtObservedAbsoluteData_005285E0 + 56))[1],position,0);
     } else if (FT_HUD_FT_L(car,0x53c)==0 && FT_HUD_FT_D(car,0x534)>=100.0) {
-        if (g_game_paused==0 || g_FtRaceModeByOffset552F10!=2) {
+        if (g_game_paused==0 || g_race_network_mode!=2) {
             /* Blink counter addressed from the car base each time (no car temp). */
             ++FT_HUD_FT_L((FT_HUD_FT_CAR_BASE+car_offset),0x540);
             if (FT_HUD_FT_L((FT_HUD_FT_CAR_BASE+car_offset),0x540)>14) FT_HUD_FT_L((FT_HUD_FT_CAR_BASE+car_offset),0x540)=0;
@@ -328,7 +328,7 @@ void ft_app_render_race_hud_status(long car_index, void *effect_context)
             ft_render_software_renderer_dispatch1c(FT_HUD_FT_WORDS((g_FtObservedAbsoluteData_005285E0 + 56))[1],position,0);
         }
     } else if (FT_HUD_FT_L(car,0x53c)>0 || !(FT_HUD_FT_D(car,0x534)>=20.0)) {
-        if (g_game_paused==0 || g_FtRaceModeByOffset552F10!=2) {
+        if (g_game_paused==0 || g_race_network_mode!=2) {
             ++FT_HUD_FT_L((FT_HUD_FT_CAR_BASE+car_offset),0x540);
             if (FT_HUD_FT_L((FT_HUD_FT_CAR_BASE+car_offset),0x540)>1) FT_HUD_FT_L((FT_HUD_FT_CAR_BASE+car_offset),0x540)=0;
         }

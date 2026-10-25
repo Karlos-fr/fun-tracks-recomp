@@ -42,7 +42,7 @@ extern FtMenuTextElement g_menu_en_track_cape_thor_captions[4];
 extern char *g_FtObservedDataBlock_00404A40_0047DFA0[8];
 extern uint8_t g_FtObservedDataBlock_00404A40_004BFB18[21];
 extern unsigned char g_app_default_configuration_word_storage[840];
-extern FtAddress32 g_FtRendererDefaultEntryByOffset4C50D8;
+extern FtAddress32 g_menu_root_page;
 extern FtAddress32 g_FtObservedDataBlock_00404A40_004C50DC;
 extern uint8_t g_FtObservedDataBlock_00404A40_004C50E4[16];
 extern uint8_t g_FtObservedDataBlock_00404A40_004C50F8[13];

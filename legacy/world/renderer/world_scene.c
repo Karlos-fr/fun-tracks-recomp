@@ -2070,8 +2070,8 @@ FtWorldMemoryRegionDescriptor g_world_memory_region_descriptors[500];
 /* Data of other files used by the geometry and command routines. */
 extern uint8_t g_FtObservedAbsoluteData_005C53A8[4];
 extern long g_FtRenderDataByOffset5C43C0;
-extern FtAddress32 g_FtRenderDataByOffset5C5384;
-extern FtAddress32 g_FtRenderDataByOffset5C53C4;
+extern FtAddress32 g_world_transparent_overlay_table;
+extern FtAddress32 g_world_color_blend_table;
 extern unsigned char g_FtSoftwareRasterizerStatePartial5C4338[128];
 
 /* View tables and renderer state pointer of the geometry routines. */
@@ -5188,7 +5188,7 @@ accepted:
 // FUNCTION: FUNWIN 0x0044CBD0
 void ProcessRenderDataByOffset5C5384(void)
 {
-    ProcessRenderDataByOffset44CC50(g_FtRenderDataByOffset5C5384, 0);
+    ProcessRenderDataByOffset44CC50(g_world_transparent_overlay_table, 0);
 }
 
 // FUNCTION: FUNWIN 0x0044CBF0
@@ -5200,7 +5200,7 @@ void ProcessRenderDataByOffset5C43C0(void)
 // FUNCTION: FUNWIN 0x0044CC10
 void ProcessRenderDataByOffset5C5384WithOffset50(void)
 {
-    ProcessRenderDataByOffset44CC50(g_FtRenderDataByOffset5C5384, 80);
+    ProcessRenderDataByOffset44CC50(g_world_transparent_overlay_table, 80);
 }
 
 // FUNCTION: FUNWIN 0x0044CC30
@@ -5565,7 +5565,7 @@ void __cdecl ft_scene_emit_renderer_opcode8_primitive(void)
         payload->first_y_20 = command->first_y_0c;
         payload->second_x_24 = command->second_x_10;
         payload->second_y_28 = command->second_y_14;
-        payload->render_data_30 = (unsigned char *)g_FtRenderDataByOffset5C53C4;
+        payload->render_data_30 = (unsigned char *)g_world_color_blend_table;
 
         world_value = *(long *)(g_world_renderer_state + 132);
         numerator = (long)((0.003952569328248501f * (float)world_value) *

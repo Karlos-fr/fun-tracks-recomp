@@ -216,7 +216,7 @@ extern FtAddress32 g_sim_animated_object_transforms;
 extern FtAddress32 g_sim_animated_object_count_pointer;
 extern long g_app_selected_track_index;
 extern long g_FtRaceModeByOffset55306C;
-extern long g_FtRaceModeByOffset552F10;
+extern long g_race_network_mode;
 extern long g_FtRaceParticipantProcessingCountByOffset553280;
 extern double g_race_elapsed_seconds;
 extern long g_FtRaceTimeSnapshotLowByOffset553090;
@@ -382,7 +382,7 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionLimitCurrent (*(long *)((unsigned char *)&g_cd_audio_state_storage + 0x124))
 
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtRaceViewSelection g_FtCdTrackSelectionByOffset527F6C
+#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtRaceViewSelection g_race_game_mode
 
 #define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMode7OutputFlag g_game_mode7_output_flag
 
@@ -392,19 +392,19 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMode7Selection (*(long *)(void *)(g_FtObservedAbsoluteData_0054F988 + 0))
 
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionCommittedValue g_FtSelectedCdTrackNumberByOffset552E54
+#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionCommittedValue g_race_cd_track_number
 
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtRaceMode g_FtRaceModeByOffset552F10
+#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtRaceMode g_race_network_mode
 
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtRaceSubModeValue g_FtRaceParticipantCountByOffset552F28
+#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtRaceSubModeValue g_race_championship_retries_left
 
 #define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionProfileIndex g_app_selected_track_index
 
 #define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtGameStateByOffset55306C g_FtRaceModeByOffset55306C
 
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtGameStateByOffset5530A8 g_FtRaceSetupStateByOffset5530A8
+#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtGameStateByOffset5530A8 g_race_results_screen_step
 
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMenuChoice g_FtPauseMenuSelectionByOffset563C04
+#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMenuChoice g_race_pause_menu_selection
 
 #define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMode7CursorX (*(long *)(void *)(g_FtObservedAbsoluteData_00563C14 + 4))
 
@@ -412,9 +412,9 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMode7ConfirmEnabled g_game_mode7_confirm_enabled
 
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMode7FlagA g_FtRaceStateFlagByOffset563DA8
+#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMode7FlagA g_race_is_results_retry_taken
 
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMode7FlagB g_FtRaceStateFlagByOffset563DB4
+#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMode7FlagB g_race_pause_restart_ticks
 
 #define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMenuVideoState g_ui_confirmation_prompt_mode
 
@@ -1399,20 +1399,20 @@ extern long g_menu_vertical_intent;
 extern long g_menu_previous_horizontal_intent;
 extern long g_menu_previous_vertical_intent;
 extern long g_race_render_configuration_group;
-extern long g_FtCdTrackSelectionByOffset527F6C;
+extern long g_race_game_mode;
 extern long g_game_mode7_output_flag;
 extern long g_app_active_race_participant_index;
 extern unsigned char g_FtObservedAbsoluteData_005285C4[16];
 extern unsigned char g_FtObservedAbsoluteData_0054F988[8];
-extern long g_FtSelectedCdTrackNumberByOffset552E54;
-extern long g_FtRaceParticipantCountByOffset552F28;
-extern long g_FtRaceSetupStateByOffset5530A8;
-extern long g_FtPauseMenuSelectionByOffset563C04;
+extern long g_race_cd_track_number;
+extern long g_race_championship_retries_left;
+extern long g_race_results_screen_step;
+extern long g_race_pause_menu_selection;
 extern unsigned char g_FtObservedAbsoluteData_00563C14[8];
 extern long g_app_simulation_threshold_reached;
 extern long g_game_mode7_confirm_enabled;
-extern long g_FtRaceStateFlagByOffset563DA8;
-extern long g_FtRaceStateFlagByOffset563DB4;
+extern long g_race_is_results_retry_taken;
+extern long g_race_pause_restart_ticks;
 extern long g_ui_confirmation_prompt_mode;
 extern FtAddress32 g_frame_buffer;
 extern unsigned long g_frame_height;

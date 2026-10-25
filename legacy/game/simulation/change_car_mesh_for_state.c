@@ -118,7 +118,7 @@ void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
             FT_CHANGE_CAR_MESH_FOR_STATE_L(car, 0x374)++;
             FT_CHANGE_CAR_MESH_FOR_STATE_L(FT_CHANGE_CAR_MESH_FOR_STATE_CAR_BASE_26B40 + car_offset, 0x378) = 0;
             car = FT_CHANGE_CAR_MESH_FOR_STATE_CAR_BASE_26B40 + car_offset;
-            if (FT_CHANGE_CAR_MESH_FOR_STATE_L(car, 0x374) >= 3 && g_FtCdTrackSelectionByOffset527F6C != 3) {
+            if (FT_CHANGE_CAR_MESH_FOR_STATE_L(car, 0x374) >= 3 && g_race_game_mode != 3) {
                 FT_CHANGE_CAR_MESH_FOR_STATE_L(car, 0x528) = 1;
                 car = FT_CHANGE_CAR_MESH_FOR_STATE_CAR_BASE_26B40 + car_offset;
                 FT_CHANGE_CAR_MESH_FOR_STATE_L(car, 0x3a0) = FT_CHANGE_CAR_MESH_FOR_STATE_L(car, 0x39c);

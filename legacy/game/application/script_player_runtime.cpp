@@ -485,10 +485,10 @@ int32_t ft_app_initialize_renderer_interaction_state(void)
 
     g_FtRendererResourcePairAllocation4C5108[0] = (FtAddress32)operator new(0x300u);
     g_FtRendererMode4C4E58 = 0;
-    default_entry = g_FtRendererDefaultEntryByOffset4C50D8;
-    g_FtRendererAbortRequestedByOffset4C5134 = 0;
+    default_entry = g_menu_root_page;
+    g_menu_is_exit_requested = 0;
     g_FtRendererEntryBySlot4C5140[0] = default_entry;
-    g_FtRendererStringLengthByOffset4C513C = 0;
+    g_menu_text_input_length = 0;
     g_FtRendererCurrentSlot4C529C = 0;
     g_FtRendererSelectionBySlot4C4E88[0] = 0;
     g_FtRendererCurrentObject4C5298 = default_entry;
@@ -507,7 +507,7 @@ int32_t ft_app_initialize_renderer_interaction_state(void)
     (void)ft_app_read_renderer_frame_delta();
     (void)ft_app_move_renderer_selection(0);
     ft_app_snapshot_renderer_state();
-    g_FtRendererUpdateActiveByOffset4C4E80 = 1;
+    g_menu_is_first_navigation_frame = 1;
     return 1;
 }
 
@@ -530,7 +530,7 @@ int ft_app_advance_script_player_frame(void)
     g_FtRendererCurrentEntryIndex4C50CC =
         *(long *)(uintptr_t)(g_FtRendererCurrentObject4C5298 + 20);
     (*(double *)(void *)g_FtObservedAbsoluteData_004C5180) = ft_app_read_renderer_frame_delta();
-    if (g_FtRendererUpdateActiveByOffset4C4E80 == 0) {
+    if (g_menu_is_first_navigation_frame == 0) {
         (*(long *)(void *)g_FtObservedAbsoluteData_004C5336) = 0;
     }
 
@@ -562,8 +562,8 @@ int ft_app_advance_script_player_frame(void)
         } while (frame_integer >= (*(long *)(void *)g_FtObservedAbsoluteData_004C5138));
     }
 
-    if (g_FtRendererAbortRequestedByOffset4C5134 != 0) {
-        g_FtRendererAbortRequestedByOffset4C5134 = 0;
+    if (g_menu_is_exit_requested != 0) {
+        g_menu_is_exit_requested = 0;
         return -1;
     }
 
@@ -575,7 +575,7 @@ int ft_app_advance_script_player_frame(void)
         script_callback();
     }
     ft_app_snapshot_renderer_state();
-    g_FtRendererUpdateActiveByOffset4C4E80 = 0;
+    g_menu_is_first_navigation_frame = 0;
     return 1;
 }
 
@@ -667,18 +667,18 @@ long ft_app_submit_script_player_render_placements(void)
                     }
 
                     if ((label_period = FT_WORD_AT(FT_SCRIPT_PLAYER_DETAIL(entry_offset), 18)) == 0) {
-                        text_length = g_FtRendererStringLengthByOffset4C513C;
+                        text_length = g_menu_text_input_length;
                         ((char *)(g_FtObservedAbsoluteData_004C4FC7 + 0x1))[text_length] = FT_BYTE_AT(FT_SCRIPT_PLAYER_DETAIL(entry_offset), 17);
                         ((char *)(g_FtObservedAbsoluteData_004C4FC7 + 0x1))[text_length + 1] = 0;
                     } else {
                         blink_period = (long)label_period;
                         blink_remainder = g_application_clock_milliseconds % blink_period;
                         if (blink_remainder < (short)((long)label_period / 2)) {
-                            text_length = g_FtRendererStringLengthByOffset4C513C;
+                            text_length = g_menu_text_input_length;
                             ((char *)(g_FtObservedAbsoluteData_004C4FC7 + 0x1))[text_length] = FT_BYTE_AT(FT_SCRIPT_PLAYER_DETAIL(entry_offset), 17);
                             ((char *)(g_FtObservedAbsoluteData_004C4FC7 + 0x1))[text_length + 1] = 0;
                         } else {
-                            ((char *)(g_FtObservedAbsoluteData_004C4FC7 + 0x1))[g_FtRendererStringLengthByOffset4C513C] = 0;
+                            ((char *)(g_FtObservedAbsoluteData_004C4FC7 + 0x1))[g_menu_text_input_length] = 0;
                         }
                     }
                 }
@@ -790,21 +790,21 @@ void ft_app_update_and_render_script_player(void)
             input_index < 84) {
             translated = g_keyboard_scan_code_to_character[input_index];
             if (translated != 255) {
-                if ((long)FT_BYTE_AT(detail, 16) - 1 <= g_FtRendererStringLengthByOffset4C513C) {
-                    g_FtRendererStringLengthByOffset4C513C =
+                if ((long)FT_BYTE_AT(detail, 16) - 1 <= g_menu_text_input_length) {
+                    g_menu_text_input_length =
                         (long)FT_BYTE_AT(detail, 16) - 2;
                 }
                 {
-                    long output_length = g_FtRendererStringLengthByOffset4C513C + 1;
-                    g_FtRendererStringLengthByOffset4C513C = output_length;
+                    long output_length = g_menu_text_input_length + 1;
+                    g_menu_text_input_length = output_length;
                     ((char *)(g_FtObservedAbsoluteData_004C4FC7 + 0x1))[output_length - 1] = translated;
                 }
-                ((char *)(g_FtObservedAbsoluteData_004C4FC7 + 0x1))[g_FtRendererStringLengthByOffset4C513C] = 0;
+                ((char *)(g_FtObservedAbsoluteData_004C4FC7 + 0x1))[g_menu_text_input_length] = 0;
                 goto dispatch_input;
             }
-            if (input_index == 14 && g_FtRendererStringLengthByOffset4C513C > 0) {
-                ((char *)(g_FtObservedAbsoluteData_004C4FC7 + 0x1))[g_FtRendererStringLengthByOffset4C513C - 1] = 0;
-                --g_FtRendererStringLengthByOffset4C513C;
+            if (input_index == 14 && g_menu_text_input_length > 0) {
+                ((char *)(g_FtObservedAbsoluteData_004C4FC7 + 0x1))[g_menu_text_input_length - 1] = 0;
+                --g_menu_text_input_length;
                 goto dispatch_input;
             }
         } else if (detail != 0 && g_FtRendererMode4C4E58 == 3) {
@@ -995,21 +995,21 @@ dispatch_input:
                             g_FtRendererMode4C4E58 = 1;
                             strcpy((char *)((char *)(g_FtObservedAbsoluteData_004C4FC7 + 0x1)),
                                 (char *)(uintptr_t)FT_ADDRESS_AT((void *)(uintptr_t)FT_ADDRESS_AT((unsigned char *)(uintptr_t)*entries_field + selected_offset, 22), 4));
-                            g_FtRendererStringLengthByOffset4C513C =
+                            g_menu_text_input_length =
                                 strlen((char *)((char *)(g_FtObservedAbsoluteData_004C4FC7 + 0x1)));
                         } else if (FT_WORD_AT(detail, 20) == 3) {
                             ((char *)(g_FtObservedAbsoluteData_004C4FC7 + 0x1))[0] = 0;
-                            g_FtRendererStringLengthByOffset4C513C = 0;
+                            g_menu_text_input_length = 0;
                             g_FtRendererMode4C4E58 = 3;
                         }
                     }
                 } else if (g_FtRendererMode4C4E58 == 1) {
                     g_FtRendererMode4C4E58 = 0;
-                    ((char *)(g_FtObservedAbsoluteData_004C4FC7 + 0x1))[g_FtRendererStringLengthByOffset4C513C] = 0;
+                    ((char *)(g_FtObservedAbsoluteData_004C4FC7 + 0x1))[g_menu_text_input_length] = 0;
                     strcpy((char *)(uintptr_t)FT_ADDRESS_AT((void *)(uintptr_t)FT_ADDRESS_AT((unsigned char *)(uintptr_t)*entries_field + selected_offset, 22), 4), (char *)((char *)(g_FtObservedAbsoluteData_004C4FC7 + 0x1)));
                 } else if (g_FtRendererMode4C4E58 == 2) {
                     g_FtRendererMode4C4E58 = 0;
-                    ((char *)(g_FtObservedAbsoluteData_004C4FC7 + 0x1))[g_FtRendererStringLengthByOffset4C513C] = 0;
+                    ((char *)(g_FtObservedAbsoluteData_004C4FC7 + 0x1))[g_menu_text_input_length] = 0;
                     strcpy((char *)(uintptr_t)FT_ADDRESS_AT((void *)(uintptr_t)FT_ADDRESS_AT((unsigned char *)(uintptr_t)*entries_field + selected_offset, 22), 4), (char *)((char *)(g_FtObservedAbsoluteData_004C4FC7 + 0x1)));
                     entry = FT_SCRIPT_PLAYER_ENTRY((g_FtRendererCurrentEntryIndex4C50CC * 8 - g_FtRendererCurrentEntryIndex4C50CC) * 4);
                     if (FT_WORD_AT(entry, 16) == -1) {
@@ -1148,7 +1148,7 @@ int32_t ft_app_move_renderer_selection(int16_t direction)
 
     if (direction < 0) {
         if (g_FtRendererCurrentSlot4C529C == 0) {
-            g_FtRendererAbortRequestedByOffset4C5134 = 1;
+            g_menu_is_exit_requested = 1;
             return 0;
         }
     }
@@ -1288,7 +1288,7 @@ renderer_state_changed:
             detail = (FtRendererEntryDetail *)(uintptr_t)*(FtAddress32 *)(void *)(entry + 0x16);
             strcpy(((char *)(g_FtObservedAbsoluteData_004C4FC7 + 0x1)),
                 (const char *)(uintptr_t)detail->label_04);
-            g_FtRendererStringLengthByOffset4C513C =
+            g_menu_text_input_length =
                 (int32_t)strlen(((char *)(g_FtObservedAbsoluteData_004C4FC7 + 0x1)));
         }
     }

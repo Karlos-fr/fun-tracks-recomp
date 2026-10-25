@@ -82,7 +82,7 @@ void ft_sim_integrate_active_car_dynamics(long command_value, long mode_flag)
         if (*counter > 0) *counter /= 2;
     }
     if (FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_DYNAMICS_FLAG == 1) {
-        if (FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_L(FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_ACTIVE_PARTICIPANT, 4) == 0 && g_FtCdTrackSelectionByOffset527F6C != 2) {
+        if (FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_L(FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_ACTIVE_PARTICIPANT, 4) == 0 && g_race_game_mode != 2) {
             car = FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_ACTIVE_CAR;
             if (!(FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_D(car, 0x59c) + 182.0 >= g_ghost_frame_time)) {
                 FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_D(car, 0x594) = (double)(FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_L(car, 0x39c) - 1) * 1.5;

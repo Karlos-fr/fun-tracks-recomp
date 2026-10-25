@@ -7,7 +7,7 @@
     ((unsigned long)(uintptr_t)&g_dynamic_world_object_bounds_storage[0])
 #define FT_DYNAMIC_WORLD_OWNER_SLOTS \
     g_FtDynamicWorldOwnerSlotsByOffset54F994
-#define FT_MAIN_MEMORY_ARENA g_FtMainMemoryArenaByOffset55307C
+#define FT_MAIN_MEMORY_ARENA g_race_memory_arena
 #define FT_DYNAMIC_WORLD_OBJECTS \
     ((unsigned long)(uintptr_t)&g_dynamic_world_objects[0])
 #define FT_DYNAMIC_WORLD_OBJECTS_END \
@@ -71,7 +71,7 @@ void ft_sim_initialize_dynamic_world_object_pool(void)
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
     g_FtArenaAllocatedByteCountByOffset494960
-#define FT_MAIN_MEMORY_ARENA g_FtMainMemoryArenaByOffset55307C
+#define FT_MAIN_MEMORY_ARENA g_race_memory_arena
 #define FT_WORLD_OBJECT_SLOT_COUNT g_FtWorldObjectSlotCountByOffset5532F0
 #define FT_WORLD_OBJECT_SLOT_RECORDS \
     g_FtWorldObjectSlotRecordsByOffset563CEC
@@ -122,7 +122,7 @@ void ft_sim_initialize_world_object_slot_pool(void)
 #define g_app_selected_track_index g_app_selected_track_index
 #define g_FtWeatherMode g_race_speed_range_rule_mode
 #define g_FtWeatherState (g_FtObservedAbsoluteData_00563CF4)
-#define g_FtMainMemoryArena g_FtMainMemoryArenaByOffset55307C
+#define g_FtMainMemoryArena g_race_memory_arena
 #define g_FtCameraCount (*(int32_t *)(g_FtObservedAbsoluteData_0054F988 + 0x4))
 #define g_FtWeatherBoundsPrimary (*(FtAddress32 *)(g_FtObservedAbsoluteData_00563C30 + 0x4))
 #define g_FtWeatherBoundsSecondary (*(FtAddress32 *)g_FtObservedAbsoluteData_00563C30)

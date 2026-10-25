@@ -98,7 +98,7 @@ void ft_app_load_ghost_car_recording(void)
         recording_arena,
         FT_GHOST_RECORDING_BYTES);
 
-    if (g_FtCdTrackSelectionByOffset527F6C != 2) {
+    if (g_race_game_mode != 2) {
         goto cleanup;
     }
 
@@ -115,7 +115,7 @@ void ft_app_load_ghost_car_recording(void)
         }
     }
 
-    if (g_FtCdTrackSelectionByOffset527F6C != 2) {
+    if (g_race_game_mode != 2) {
         goto cleanup;
     }
     if (FT_LONG_IN(g_FtObservedAbsoluteData_00553068) != 1) {
@@ -153,7 +153,7 @@ void ft_app_load_ghost_car_recording(void)
         }
 
         g_ghost_object_transforms = ft_platform_allocate_from_memory_arena(
-            g_FtMainMemoryArenaByOffset55307C,
+            g_race_memory_arena,
             FT_GHOST_TRANSFORM_BYTES);
         g_FtArenaAllocatedByteCountByOffset494960 += FT_GHOST_TRANSFORM_BYTES;
         if (g_ghost_object_transforms == 0) {
@@ -381,7 +381,7 @@ cleanup:
 #define FT_LFT_FONT_528650 (*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x70))
 #define FT_FUN_WIN_BTZ_BUFFER ((void *)&g_settings_race)
 #define FT_FUN_WIN_BTZ_FILE_NAME "fun_win.btz"
-#define FT_MAIN_MEMORY_ARENA g_FtMainMemoryArenaByOffset55307C
+#define FT_MAIN_MEMORY_ARENA g_race_memory_arena
 
 /* Origine : 0x00420860 ReloadSessionResources. */
 void ft_app_reload_session_resources(void)
@@ -683,7 +683,7 @@ void ft_app_shutdown_game_core(void)
 #define FT_FRAME_RATE_SAMPLE_TOTAL g_frame_rate_sample_total
 #define FT_FRAME_RATE_SAMPLE_COUNT g_frame_rate_sample_count
 #define FT_GAME_PAUSED g_game_paused
-#define FT_RACE_MODE g_FtRaceModeByOffset552F10
+#define FT_RACE_MODE g_race_network_mode
 #define FT_RACE_CLOCK_BASELINE g_race_clock_baseline_milliseconds
 #define FT_RACE_ELAPSED_SECONDS g_race_elapsed_seconds
 #define FT_PREVIOUS_SCALED_FRAME_CLOCK g_app_previous_scaled_frame_clock

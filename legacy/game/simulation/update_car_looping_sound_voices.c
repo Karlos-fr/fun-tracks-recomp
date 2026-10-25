@@ -126,7 +126,7 @@ void ft_sim_update_car_looping_sound_voices(void)
         voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG((FT_LOOP_SOUND_CARS + g_app_active_race_participant_index * 18508),0x654));
         if (voice != 0) FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(voice,12) = 0;
     }
-    if (FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(g_FtObservedAbsoluteData_00553068,0) != 1 || g_FtCdTrackSelectionByOffset527F6C != 2)
+    if (FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(g_FtObservedAbsoluteData_00553068,0) != 1 || g_race_game_mode != 2)
         return;
     car = (FtCarSoundStatePartial *)(FT_LOOP_SOUND_CARS + g_app_active_race_participant_index * 18508);
     if (car->state_flag_354 == 0 && car->state_flag_358 == 0 && car->state_flag_35c == 0) {

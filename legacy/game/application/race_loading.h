@@ -45,14 +45,14 @@ extern void ft_app_set_selected_track_asset_names(void);
 extern int sprintf(char *destination, const char *format, ...);
 
 extern char *g_FtObservedPointer_00494AB8;
-extern long g_FtCdTrackSelectionByOffset527F6C;
+extern long g_race_game_mode;
 extern long g_app_selected_track_index;
-extern long g_FtSelectedCdTrackNumberByOffset552E54;
+extern long g_race_cd_track_number;
 extern char g_track_region_name[128];
 extern long g_race_render_configuration_group;
 extern uint8_t g_FtObservedAbsoluteData_00563C64[12];
 extern long g_FtRaceModeByOffset55306C;
-extern long g_FtRaceModeByOffset552F10;
+extern long g_race_network_mode;
 extern long g_FtObservedAbsoluteData_00553068;
 extern long g_FtObservedAbsoluteData_00553084;
 extern FtAddress32 g_level_shd_aligned_allocation;

@@ -1314,7 +1314,7 @@ long ft_app_run_game_frame(void)
     if (g_FtGameStateByOffset563DA4 == 1 && ft_gfx_shutdown_game_runtime_resources() != 0) {
         if (frontend_result == 2) {
             g_FtGameStateByOffset553290 = 1;
-            g_FtRaceParticipantCountByOffset552F28 = 3;
+            g_race_championship_retries_left = 3;
             g_game_lifecycle_state = 0;
             g_FtGameStateByOffset563C3C = 0;
             g_FtGameStateByOffset563DA4 = 0;
@@ -1348,7 +1348,7 @@ long ft_app_run_game_frame(void)
         ft_render_restore_graphics_surfaces();
         frame_delta = ft_app_compute_frame_delta();
         ft_platform_poll_direct_input_events();
-        if ((g_game_paused == 0 || g_FtRaceModeByOffset552F10 != 2) &&
+        if ((g_game_paused == 0 || g_race_network_mode != 2) &&
             !(frame_delta < 1.0) && (*(long *)(void *)g_FtObservedAbsoluteData_00552F18) == 4) {
             g_app_simulation_frame_delta = frame_delta;
             g_ghost_frame_time += frame_delta;
@@ -1367,11 +1367,11 @@ long ft_app_run_game_frame(void)
                     g_game_mode7_output_flag = 1;
                 }
             }
-            if (g_FtRaceModeByOffset552F10 != 2) {
+            if (g_race_network_mode != 2) {
                 if (g_app_pending_multiplayer_event_code != 0)
                     ft_app_process_pending_multiplayer_notification();
                 FT_CAR_DOUBLE(0,0x614) = g_ghost_frame_time;
-                if (g_FtRaceModeByOffset552F10 == 3) {
+                if (g_race_network_mode == 3) {
                     placement_index = 0;
                     if (g_sim_active_car_count > placement_index) {
                         offset = 0;
@@ -1385,8 +1385,8 @@ long ft_app_run_game_frame(void)
                         } while (g_sim_active_car_count > placement_index);
                     }
                 }
-                ft_app_broadcast_multiplayer_session_state(&g_FtRaceModeByOffset552F10,FT_BYTE_PTR(g_car_state_base),FT_BYTE_PTR(g_car_motion_base));
-                ft_app_update_multiplayer_sync_state_machine(&g_FtRaceModeByOffset552F10,FT_BYTE_PTR(g_car_state_base),FT_BYTE_PTR(g_car_motion_base),
+                ft_app_broadcast_multiplayer_session_state(&g_race_network_mode,FT_BYTE_PTR(g_car_state_base),FT_BYTE_PTR(g_car_motion_base));
+                ft_app_update_multiplayer_sync_state_machine(&g_race_network_mode,FT_BYTE_PTR(g_car_state_base),FT_BYTE_PTR(g_car_motion_base),
                     ((long *)(void *)&g_ghost_frame_time)[0],((long *)(void *)&g_ghost_frame_time)[1]);
                 if (g_app_pending_multiplayer_event_code != 0)
                     ft_app_process_pending_multiplayer_notification();
@@ -1442,14 +1442,14 @@ long ft_app_run_game_frame(void)
                     ++g_app_active_race_participant_index;
                 } while (g_sim_active_car_count > g_app_active_race_participant_index);
             }
-            if (g_FtCdTrackSelectionByOffset527F6C == 2 && g_FtRaceControlTimeValueByOffset552E48 == -1.0 && (*(long *)(void *)g_FtObservedAbsoluteData_00553068) == 1 && g_ghost_recording_buffer_full == 0)
+            if (g_race_game_mode == 2 && g_FtRaceControlTimeValueByOffset552E48 == -1.0 && (*(long *)(void *)g_FtObservedAbsoluteData_00553068) == 1 && g_ghost_recording_buffer_full == 0)
                 ft_sim_update_ghost_car_objects();
             ft_gfx_present_frame();
             (*(double *)(void *)g_FtObservedAbsoluteData_0054F9A0) += frame_delta;
             if ((*(double *)(void *)g_FtObservedAbsoluteData_0054F9A0) > 1.0) {
                 do {
                     ft_sim_update_weather_system();
-                    if (g_FtRaceStateFlagByOffset563DA8 == 0 && g_FtRaceStateFlagByOffset563DB4 == 0)
+                    if (g_race_is_results_retry_taken == 0 && g_race_pause_restart_ticks == 0)
                         ft_app_process_race_frame_input_and_state();
                     g_app_active_race_participant_index = 0;
                     if (g_sim_active_car_count > 0) {
@@ -1482,7 +1482,7 @@ long ft_app_run_game_frame(void)
             (*(double *)(void *)(g_FtObservedAbsoluteData_00563D44+4)) = (double)(g_application_clock_milliseconds-g_race_clock_baseline_milliseconds)*0.036;
             ft_app_render_race_frame(frame_delta);
         } else {
-            if (g_FtRaceStateFlagByOffset563DA8 == 0 && g_FtRaceStateFlagByOffset563DB4 == 0) {
+            if (g_race_is_results_retry_taken == 0 && g_race_pause_restart_ticks == 0) {
                 ft_app_process_race_frame_input_and_state();
                 if (g_game_paused == 1 && FT_PARTICIPANT_LONG(0,8) > 0)
                     ft_sim_update_active_car_input_and_audio();
@@ -1492,7 +1492,7 @@ long ft_app_run_game_frame(void)
         if (g_FtObservedAbsoluteData_00494980+5 < now && g_settings_race.is_cd_music_enabled != 0) {
             g_FtObservedAbsoluteData_00494980 = now;
             if (ft_audio_is_cd_audio_playing() == 0)
-                ft_audio_play_cd_audio_track(g_FtSelectedCdTrackNumberByOffset552E54);
+                ft_audio_play_cd_audio_track(g_race_cd_track_number);
         }
         if ((*(long *)(void *)g_FtObservedAbsoluteData_00552F18) == 2) {
             row = 0;
@@ -1519,17 +1519,17 @@ long ft_app_run_game_frame(void)
             FT_FONT_ALIGNMENT(g_app_system_font_handles[7]) = 0;
             if (g_game_paused == 0)
                 ft_gfx_present_frame();
-            ft_app_process_multiplayer_sync_stage3(&g_FtRaceModeByOffset552F10);
+            ft_app_process_multiplayer_sync_stage3(&g_race_network_mode);
             if ((*(long *)(void *)g_FtObservedAbsoluteData_00552F18) == 3) {
                 ft_audio_update_cd_audio_status();
                 if ((*(long *)&g_cd_audio_state_storage) == 1) {
                     ReadCdAudioDiscTrackInformation();
-                    ft_audio_play_cd_audio_track(g_FtSelectedCdTrackNumberByOffset552E54);
+                    ft_audio_play_cd_audio_track(g_race_cd_track_number);
                 }
             }
         }
         if ((*(long *)(void *)g_FtObservedAbsoluteData_00552F18) == 3) {
-            ft_app_process_multiplayer_sync_stage4(&g_FtRaceModeByOffset552F10);
+            ft_app_process_multiplayer_sync_stage4(&g_race_network_mode);
             if ((*(long *)(void *)g_FtObservedAbsoluteData_00552F18) == 4) {
                 ft_app_compute_frame_delta();
                 ft_app_reset_race_timing_state();
@@ -1537,16 +1537,16 @@ long ft_app_run_game_frame(void)
             }
         }
         if (g_game_paused == 1) {
-            if (g_FtRaceModeByOffset552F10 == 2) {
+            if (g_race_network_mode == 2) {
                 ft_app_render_race_frame(0.0);
                 if (g_dynamic_world_object_distance_gate_flag != 1) {
                     if (g_ui_confirmation_prompt_mode == 0) ft_app_render_pause_menu_overlay();
                     else ft_app_render_confirmation_prompt_overlay();
                 }
                 ft_gfx_present_frame();
-                if (g_FtRaceStateFlagByOffset563DB4 > 0) {
-                    g_FtRaceStateFlagByOffset563DB4 = (long)((double)g_FtRaceStateFlagByOffset563DB4+frame_delta);
-                    if (g_FtRaceStateFlagByOffset563DB4 > 20)
+                if (g_race_pause_restart_ticks > 0) {
+                    g_race_pause_restart_ticks = (long)((double)g_race_pause_restart_ticks+frame_delta);
+                    if (g_race_pause_restart_ticks > 20)
                         (*(long *)(void *)g_FtObservedAbsoluteData_00563D8C) = 1;
                 }
             } else {
@@ -1684,7 +1684,7 @@ int ft_app_initialize_game_core(void)
     }
     close(file_handle);
 
-    g_frame_buffer = ft_platform_allocate_from_memory_arena(g_FtMainMemoryArenaByOffset55307C, 489600);
+    g_frame_buffer = ft_platform_allocate_from_memory_arena(g_race_memory_arena, 489600);
     g_frame_buffer += 800;
 
     /* Preserve the original address calculation instead of folding it. */

@@ -96,7 +96,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
     allocation_size = (((active_car_count << 8) + active_car_count) * 9 * 2 +
         active_car_count) * 4;
     g_car_state_base = ft_platform_allocate_from_memory_arena(
-        g_FtMainMemoryArenaByOffset55307C, (unsigned long)allocation_size);
+        g_race_memory_arena, (unsigned long)allocation_size);
     active_car_count = g_sim_active_car_count;
     g_FtArenaAllocatedByteCountByOffset494960 += (unsigned long)
         ((((active_car_count << 8) + active_car_count) * 9 * 2 + active_car_count) * 4);
@@ -105,7 +105,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
     }
 
     FT_WHEEL_RECORD_BASE = ft_platform_allocate_from_memory_arena(
-        g_FtMainMemoryArenaByOffset55307C, 528);
+        g_race_memory_arena, 528);
     g_FtArenaAllocatedByteCountByOffset494960 +=
         (unsigned long)g_sim_active_car_count * 48;
     if (FT_WHEEL_RECORD_BASE == 0) {
@@ -116,7 +116,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
     allocation_size = ((active_car_count << 3) - active_car_count);
     allocation_size = (active_car_count + allocation_size * 4) << 4;
     g_car_motion_base = ft_platform_allocate_from_memory_arena(
-        g_FtMainMemoryArenaByOffset55307C, (unsigned long)allocation_size);
+        g_race_memory_arena, (unsigned long)allocation_size);
     active_car_count = g_sim_active_car_count;
     g_FtArenaAllocatedByteCountByOffset494960 += (unsigned long)
         ((active_car_count + ((active_car_count << 3) - active_car_count) * 4) << 4);

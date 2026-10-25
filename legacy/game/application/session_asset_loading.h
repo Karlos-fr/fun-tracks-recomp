@@ -39,7 +39,7 @@ extern FtAddress32 g_car_placement_data;
 extern FtAddress32 g_level_mesh_data;
 extern FtAddress32 g_car_mesh_data;
 extern FtAddress32 g_sim_ignition_bitmap_font_data;
-extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
+extern FtAddress32 g_race_memory_arena;
 extern FtAddress32 g_app_s_pan_gfx_pic_data;
 extern FtAddress32 g_app_n_pan_gfx_pic_data;
 extern FtAddress32 g_app_h_pan1_pic_data;

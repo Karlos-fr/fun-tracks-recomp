@@ -66,7 +66,7 @@ extern int g_track_selected_vertex_indices[50];
 extern FtAddress32 g_FtObservedAbsoluteData_005C2D10;
 extern volatile long g_FtObservedAbsoluteData_005C2DF0;
 extern long g_app_selected_track_index;
-extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
+extern FtAddress32 g_race_memory_arena;
 extern uint8_t g_FtObservedAbsoluteData_00553780[12];
 extern uint8_t g_FtObservedAbsoluteData_00553070[12];
 #endif /* FUNTRACKS_TRACK_GEOMETRY_LOADING_H */
