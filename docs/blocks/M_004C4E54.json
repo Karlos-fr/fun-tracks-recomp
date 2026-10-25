@@ -1,0 +1,12 @@
+{
+ "block": "g_FtObservedAbsoluteData_004C4E54",
+ "address": "0x004C4E54",
+ "fields": [
+  {
+   "offset": 0,
+   "name": "g_menu_script_input_states",
+   "type": "FtAddress32",
+   "doc": "Table des états d'entrée (un octet par commande) que le lecteur de script donne aux pages."
+  }
+ ]
+}

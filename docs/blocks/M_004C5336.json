@@ -1,0 +1,12 @@
+{
+ "block": "g_FtObservedAbsoluteData_004C5336",
+ "address": "0x004C5336",
+ "fields": [
+  {
+   "offset": 0,
+   "name": "g_menu_is_page_changed",
+   "type": "long",
+   "doc": "Mis à 1 quand la page ou l'entrée choisie du menu change, remis à 0 à chaque image sauf la première."
+  }
+ ]
+}

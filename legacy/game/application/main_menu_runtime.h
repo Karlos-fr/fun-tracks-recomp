@@ -212,7 +212,7 @@ extern FtAddress32 g_menu_car_select_pictures;
 extern long g_menu_is_key_conflict_shown;
 extern double g_menu_preview_phase;
 extern long g_menu_car_mesh_file_size;
-extern uint8_t g_FtObservedAbsoluteData_004C5336[4];
+extern long g_menu_is_page_changed;
 extern uint8_t g_FtObservedAbsoluteData_00563C58[8];
 extern uint8_t g_FtObservedByteLookup_0047DC68[256];
 extern uint8_t g_FtObservedByteLookup_0047DD68[256];

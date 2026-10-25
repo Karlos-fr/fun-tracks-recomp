@@ -1,0 +1,13 @@
+{
+ "block": "g_FtObservedAbsoluteData_004C4FC7",
+ "address": "0x004C4FC7",
+ "fields": [
+  {
+   "offset": 1,
+   "name": "g_menu_text_input",
+   "type": "char",
+   "doc": "Texte saisi dans le menu (nom du joueur…), terminé par 0 ; sa longueur est g_menu_text_input_length.",
+   "count": 260
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "block": "g_FtObservedAbsoluteData_004C4E48",
+ "address": "0x004C4E48",
+ "fields": [
+  {
+   "offset": 0,
+   "name": "g_menu_script_step_fraction",
+   "type": "double",
+   "doc": "Part du pas courant à jouer : 1 pour un pas entier, la fraction restante pour le dernier."
+  }
+ ]
+}

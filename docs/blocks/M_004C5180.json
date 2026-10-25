@@ -1,0 +1,12 @@
+{
+ "block": "g_FtObservedAbsoluteData_004C5180",
+ "address": "0x004C5180",
+ "fields": [
+  {
+   "offset": 0,
+   "name": "g_menu_script_frame_delta",
+   "type": "double",
+   "doc": "Temps écoulé de l'image pour le lecteur de script des menus ; il joue un pas par unité entière."
+  }
+ ]
+}

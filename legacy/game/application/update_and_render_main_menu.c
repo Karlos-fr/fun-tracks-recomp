@@ -137,7 +137,7 @@ extern int32_t g_application_clock_milliseconds;
 extern int32_t g_net_active_direct_play_player_count;
 
 extern uint8_t g_FtObservedAbsoluteData_004BA9E8[264];
-extern uint8_t g_FtObservedAbsoluteData_004C5336[4];
+extern long g_menu_is_page_changed;
 extern long g_menu_is_loaded;
 extern long g_menu_is_track_picture_dirty;
 extern FtAddress32 g_menu_title_sprite;
@@ -343,7 +343,7 @@ void ft_app_update_and_render_main_menu(void)
         (*(long *)((g_FtObservedAbsoluteData_004BA9E8 + 64) + 8)) = 0;
     }
 
-    eax = (*(long *)(g_FtObservedAbsoluteData_004C5336 + 0));
+    eax = g_menu_is_page_changed;
     if (eax == 0) {
         eax = g_menu_is_track_picture_dirty;
         if (eax == 0) {
@@ -381,7 +381,7 @@ void ft_app_update_and_render_main_menu(void)
             g_menu_car_picture_sprite);
 
 label_0040A1EA:
-    if (((*(long *)g_FtObservedAbsoluteData_004C5336 != 0) &&
+    if (((g_menu_is_page_changed != 0) &&
          ((*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320) == (*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x18)))) ||
         g_FtCheatSelectionRefreshFlagByOffset4BE728 != 0) {
         eax = (*(unsigned long *)((g_FtObservedDataBlock_00404A40_004BE768 + 24) + 0));
@@ -531,7 +531,7 @@ label_0040A44E:
         }
     }
     if ((*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320) == *(unsigned char **)(g_FtObservedDataBlock_00404A40_004BE768 + 64)) {
-        eax = (*(long *)(g_FtObservedAbsoluteData_004C5336 + 0));
+        eax = g_menu_is_page_changed;
         if (eax != 0) {
             ft_app_render_race_results();
         }
@@ -717,7 +717,7 @@ label_0040A8EB:
             ft_app_draw_software_resource_at_pixel_position_with_transform(g_menu_track_picture_sprite, 251, 136,
                 (float)(double)scratch.scale, 0.0f);
         }
-        eax = (*(long *)(g_FtObservedAbsoluteData_004C5336 + 0));
+        eax = g_menu_is_page_changed;
         if (eax != 0) {
             eax = (*(unsigned long *)(g_FtObservedDataBlock_00404A40_004BE768 + 0));
             ecx = FT_I(eax + 20);
@@ -748,7 +748,7 @@ label_0040A9C7:
         eax = 0;
     } else {
         eax = 1;
-        ecx = (*(long *)(g_FtObservedAbsoluteData_004C5336 + 0));
+        ecx = g_menu_is_page_changed;
         if (ecx != 0) {
             g_menu_network_ready_state = eax;
         }

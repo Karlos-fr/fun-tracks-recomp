@@ -519,8 +519,9 @@ uint8_t g_FtObservedAbsoluteData_00563D8C[4];
 /* Origine : 0x004BE800 g_FtObservedAbsoluteData_004BE800+0x0. */
 FtAddress32 g_menu_car_select_sprite;
 
-// GLOBAL: FUNWIN 0x004C5336
-uint8_t g_FtObservedAbsoluteData_004C5336[4];
+/** Mis à 1 quand la page ou l'entrée choisie du menu change, remis à 0 à chaque image sauf la première. */
+/* Origine : 0x004C5336 g_FtObservedAbsoluteData_004C5336+0x0. */
+long g_menu_is_page_changed;
 
 // GLOBAL: FUNWIN 0x00552F18
 uint8_t g_FtObservedAbsoluteData_00552F18[4];
@@ -714,14 +715,17 @@ FtAddress32 g_menu_car_select_pictures;
 /* Origine : 0x004BF564 g_FtObservedAbsoluteData_004BF550+0x14. */
 long g_menu_is_key_conflict_shown;
 /* src/game/application/script_player_runtime.cpp */
-// GLOBAL: FUNWIN 0x004C4E48
-uint8_t g_FtObservedAbsoluteData_004C4E48[8];
-// GLOBAL: FUNWIN 0x004C4E54
-uint8_t g_FtObservedAbsoluteData_004C4E54[4];
+/** Part du pas courant à jouer : 1 pour un pas entier, la fraction restante pour le dernier. */
+/* Origine : 0x004C4E48 g_FtObservedAbsoluteData_004C4E48+0x0. */
+double g_menu_script_step_fraction;
+/** Table des états d'entrée (un octet par commande) que le lecteur de script donne aux pages. */
+/* Origine : 0x004C4E54 g_FtObservedAbsoluteData_004C4E54+0x0. */
+FtAddress32 g_menu_script_input_states;
 // GLOBAL: FUNWIN 0x004C4E5C
 int32_t g_FtInputCounterByOffset4C4E5C;
-// GLOBAL: FUNWIN 0x004C4FC7
-uint8_t g_FtObservedAbsoluteData_004C4FC7[261];
+/** Texte saisi dans le menu (nom du joueur…), terminé par 0 ; sa longueur est g_menu_text_input_length. */
+/* Origine : 0x004C4FC8 g_FtObservedAbsoluteData_004C4FC7+0x1. */
+char g_menu_text_input[260];
 // GLOBAL: FUNWIN 0x004C50DC
 FtAddress32 g_FtObservedDataBlock_00404A40_004C50DC;
 /* Origine : 0x004C50E0 g_FtInputStateByteTableBase. */
@@ -730,14 +734,16 @@ FtAddress32 g_input_state_byte_table_base;
 uint8_t g_FtObservedDataBlock_00404A40_004C50E4[16];
 // GLOBAL: FUNWIN 0x004C50F4
 int32_t g_FtSoundQueueEnabledByOffset4C50F4;
-// GLOBAL: FUNWIN 0x004C510C
-long g_FtObservedAbsoluteData_004C510C;
+/* Origine : 0x004C510C g_FtObservedAbsoluteData_004C510C. */
+long g_menu_transition_index;
 // GLOBAL: FUNWIN 0x004C5110
 unsigned char g_FtObservedDescriptorBlock_004C5110[32];
-// GLOBAL: FUNWIN 0x004C5138
-uint8_t g_FtObservedAbsoluteData_004C5138[4];
-// GLOBAL: FUNWIN 0x004C5180
-uint8_t g_FtObservedAbsoluteData_004C5180[8];
+/** Pas courant du lecteur de script dans l'image (0 jusqu'au temps écoulé). */
+/* Origine : 0x004C5138 g_FtObservedAbsoluteData_004C5138+0x0. */
+long g_menu_script_step_index;
+/** Temps écoulé de l'image pour le lecteur de script des menus ; il joue un pas par unité entière. */
+/* Origine : 0x004C5180 g_FtObservedAbsoluteData_004C5180+0x0. */
+double g_menu_script_frame_delta;
 /* src/game/application/process_main_menu_input_and_state.cpp */
 // GLOBAL: FUNWIN 0x004BEB20
 uint8_t g_FtObservedDataBlock_00404A40_004BEB20[24];
