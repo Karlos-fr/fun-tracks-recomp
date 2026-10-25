@@ -1,0 +1,6 @@
+{"block": "g_FtObservedAbsoluteData_004BE820", "address": "0x004BE820",
+ "fields": [
+  {"offset": 0, "name": "g_menu_track_sprites", "type": "FtAddress32", "doc": "Contenu de baltazar/data/trk_spr.pic : vignettes des pistes du menu."},
+  {"offset": 4, "name": "g_menu_credits_first_sprite", "type": "FtAddress32", "doc": "Image 253 x 58 des crédits tirée des graphismes système, affichée en (160, 125) quand la phase de crédits vaut -2."},
+  {"offset": 8, "name": "g_menu_is_settings_saved", "type": "long", "doc": "Non nul une fois fun_win.btz écrit en sortie de frontend ; le frontend s'arrête alors."}
+ ]}

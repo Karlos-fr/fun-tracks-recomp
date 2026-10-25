@@ -1,0 +1,5 @@
+{"block": "g_FtObservedAbsoluteData_004BE720", "address": "0x004BE720",
+ "fields": [
+  {"offset": 0, "name": "g_menu_blend_palette", "type": "FtAddress32", "doc": "Palette de travail (768 octets) où se calculent les fondus du frontend avant d'être installée."},
+  {"offset": 4, "name": "g_menu_selector_spin_time", "type": "long", "doc": "Avance de l'animation de rotation de l'image choisie sur la page de sélection (0 : immobile) ; l'échelle vaut 1 - 0,005 fois ce temps."}
+ ]}

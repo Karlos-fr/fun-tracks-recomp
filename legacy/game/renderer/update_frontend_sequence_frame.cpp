@@ -56,14 +56,14 @@ extern "C" {
 #define FT_FRONTEND_CHEAT_COUNT g_menu_pending_network_role_selection
 #define FT_FRONTEND_FILE_STATE g_menu_network_session.role
 #define FT_FRONTEND_FILE_REQUEST g_menu_network_session.sync_stage
-#define FT_FRONTEND_PALETTE_DEST FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE720, 0)
-#define FT_FRONTEND_FLASH_COUNTER FT_LONG_IN(g_FtObservedAbsoluteData_004BE720, 4)
+#define FT_FRONTEND_PALETTE_DEST (*(unsigned long *)&g_menu_blend_palette)
+#define FT_FRONTEND_FLASH_COUNTER g_menu_selector_spin_time
 #define FT_FRONTEND_FRAME_COUNT FT_LONG_IN(g_FtObservedAbsoluteData_004BE72C, 0)
 #define FT_FRONTEND_TARGET_C FT_ADDRESS_IN((g_FtObservedDataBlock_00404A40_004BE768 + 24), 0)
 #define FT_FRONTEND_TARGET_D FT_ADDRESS_IN((g_FtObservedDataBlock_00404A40_004BE768 + 24), 4)
 #define FT_FRONTEND_TARGET_E FT_ADDRESS_IN((g_FtObservedDataBlock_00404A40_004BE768 + 24), 8)
 #define FT_FRONTEND_TARGET_F FT_ADDRESS_IN((g_FtObservedDataBlock_00404A40_004BE768 + 64), 20)
-#define FT_FRONTEND_FILE_WRITTEN FT_LONG_IN(g_FtObservedAbsoluteData_004BE820, 8)
+#define FT_FRONTEND_FILE_WRITTEN g_menu_is_settings_saved
 /* Double view of owner 0x004BE844 + 12; no separate storage is defined here.
  * A scalar declaration preserves the original FPU operand order. */
 #define FT_FRONTEND_TIMER_A g_menu_voice_timer
@@ -92,16 +92,16 @@ extern "C" {
 #define g_GraphicsResource0 (*(unsigned long *)&g_menu_car_picture_sprite)
 #define g_GraphicsResource1 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BF550, 12)
 #define g_GraphicsResource2 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BF550, 8)
-#define g_GraphicsResource3 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE820, 4)
+#define g_GraphicsResource3 (*(unsigned long *)&g_menu_credits_first_sprite)
 #define g_GraphicsResource4 (*(unsigned long *)&g_menu_credits_second_sprite)
-#define g_GraphicsResource5 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE800, 0)
+#define g_GraphicsResource5 (*(unsigned long *)&g_menu_car_select_sprite)
 #define g_GraphicsResourceGroupA \
     ((unsigned long *)(void *)(g_FtObservedAbsoluteData_004BE614 + 4))
 #define g_GraphicsResourceGroupB \
     ((unsigned long *)(void *)g_FtOpaqueZeroFillRegion_004BE7D0)
 #define g_OwnedAllocation00 g_game_active_palette_buffer_address
 #define g_OwnedAllocation01 (*(unsigned long *)&g_menu_white_palette)
-#define g_OwnedAllocation02 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE720, 0)
+#define g_OwnedAllocation02 (*(unsigned long *)&g_menu_blend_palette)
 #define g_OwnedAllocation03 g_FtSoftwareFramebufferByOffset4BE840
 #define g_OwnedAllocation04 g_software_render_shared_workspace
 #define g_OwnedAllocation05 (*(unsigned long *)&g_menu_back_buffer)
@@ -114,7 +114,7 @@ extern "C" {
 #define g_OwnedAllocation12 (*(unsigned long *)&g_menu_car_mesh_file)
 #define g_OwnedAllocation13 (*(unsigned long *)&g_menu_car_texture_allocation)
 #define g_OwnedAllocation14 (*(unsigned long *)&g_menu_car_pictures)
-#define g_OwnedAllocation15 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE820, 0)
+#define g_OwnedAllocation15 (*(unsigned long *)&g_menu_track_sprites)
 #define g_OwnedAllocation16 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BEB48, 0)
 #define g_OwnedAllocation17 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BF550, 16)
 #define g_OwnedAllocation18 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE8A8, 0)
@@ -171,7 +171,9 @@ extern uint8_t g_FtObservedAbsoluteData_004BE72C[4];
 
 extern FtAddress32 g_game_main_render_state_address;
 
-extern uint8_t g_FtObservedAbsoluteData_004BE820[12];
+extern FtAddress32 g_menu_track_sprites;
+extern FtAddress32 g_menu_credits_first_sprite;
+extern long g_menu_is_settings_saved;
 
 extern uint8_t g_FtObservedAbsoluteData_004BE830[16];
 

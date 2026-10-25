@@ -18,7 +18,7 @@ extern "C" {
  * (*(long *)g_FtObservedAbsoluteData_004BF570), high dword g_FtMenuPlacementStateB). */
 #define FT_MENU_PREVIEW_PHASE (*(double *)(void *)&(*(long *)g_FtObservedAbsoluteData_004BF570))
 
-extern long g_FtObservedAbsoluteData_004BE734;
+extern long g_menu_script_file_size;
 
 extern long g_menu_car_texture_size;
 
@@ -79,13 +79,13 @@ void ft_app_initialize_menu_canada_scene_resources(void)
     g_render_sequence_record_index = 0;
     g_render_sequence_frame_index = 0;
 
-    (g_FtObservedAbsoluteData_004BE734) = ft_file_get_file_size_by_path("baltazar\\data\\test.pfm");
+    (g_menu_script_file_size) = ft_file_get_file_size_by_path("baltazar\\data\\test.pfm");
     g_menu_script_file = (FtAddress32)(uintptr_t)operator new(
-        (unsigned long)(((g_FtObservedAbsoluteData_004BE734) / 4) * 4 + 4));
+        (unsigned long)(((g_menu_script_file_size) / 4) * 4 + 4));
     ft_file_read_exact_file_slice_at_offset(
         "baltazar\\data\\test.pfm",
         (void *)(uintptr_t)g_menu_script_file,
-        (unsigned long)(g_FtObservedAbsoluteData_004BE734),
+        (unsigned long)(g_menu_script_file_size),
         0);
 
     ft_app_load_canada_texture_files_into_page_table();

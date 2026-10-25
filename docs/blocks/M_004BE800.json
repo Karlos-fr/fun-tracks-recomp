@@ -1,0 +1,2 @@
+{"block": "g_FtObservedAbsoluteData_004BE800", "address": "0x004BE800",
+ "fields": [{"offset": 0, "name": "g_menu_car_select_sprite", "type": "FtAddress32", "doc": "Image 255 x 74 tirée de baltazar/data/car_sel.pic, affichée en (32, 122) sur la page des voitures."}]}

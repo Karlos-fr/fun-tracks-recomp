@@ -61,7 +61,7 @@ extern int32_t g_render_sequence_record_table_byte_size;
 extern FtAddress32 g_render_sequence_record_table;
 extern int32_t g_render_sequence_record_index;
 extern int32_t g_render_sequence_frame_index;
-extern long g_FtObservedAbsoluteData_004BE734;
+extern long g_menu_script_file_size;
 extern FtAddress32 g_app_canada_texture_page_table_anchor[30];
 extern FtAddress32 g_app_canada_shadow_tables[3];
 extern uint8_t g_FtObservedAbsoluteData_004BF570[12];

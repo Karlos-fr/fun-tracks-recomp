@@ -510,8 +510,9 @@ uint8_t g_FtObservedAbsoluteData_0054F9D0[4];
 uint8_t g_FtObservedAbsoluteData_00563D8C[4];
 
 
-// GLOBAL: FUNWIN 0x004BE800
-uint8_t g_FtObservedAbsoluteData_004BE800[4];
+/** Image 255 x 74 tirée de baltazar/data/car_sel.pic, affichée en (32, 122) sur la page des voitures. */
+/* Origine : 0x004BE800 g_FtObservedAbsoluteData_004BE800+0x0. */
+FtAddress32 g_menu_car_select_sprite;
 
 // GLOBAL: FUNWIN 0x004C5336
 uint8_t g_FtObservedAbsoluteData_004C5336[4];
@@ -591,8 +592,8 @@ extern void _fptrap(void);
 /* Zero-filled data used by the menu files compiled as C++ (which would
  * place it in their own .bss); file of origin not proven. */
 /* src/game/application/menu_canada_resources.cpp */
-// GLOBAL: FUNWIN 0x004BE734
-long g_FtObservedAbsoluteData_004BE734;
+/* Origine : 0x004BE734 g_FtObservedAbsoluteData_004BE734. */
+long g_menu_script_file_size;
 /* Origine : 0x004BE814 g_FtObservedAbsoluteData_004BE814. */
 long g_menu_car_texture_size;
 /* src/game/renderer/update_frontend_sequence_frame.cpp */
@@ -655,8 +656,15 @@ long g_game_skip_display_mode_prepass_once;
 uint8_t g_FtObservedAbsoluteData_004BE72C[4];
 /* Origine : 0x004BE818 g_FtMainRenderStateAddress. */
 FtAddress32 g_game_main_render_state_address;
-// GLOBAL: FUNWIN 0x004BE820
-uint8_t g_FtObservedAbsoluteData_004BE820[12];
+/** Contenu de baltazar/data/trk_spr.pic : vignettes des pistes du menu. */
+/* Origine : 0x004BE820 g_FtObservedAbsoluteData_004BE820+0x0. */
+FtAddress32 g_menu_track_sprites;
+/** Image 253 x 58 des crédits tirée des graphismes système, affichée en (160, 125) quand la phase de crédits vaut -2. */
+/* Origine : 0x004BE824 g_FtObservedAbsoluteData_004BE820+0x4. */
+FtAddress32 g_menu_credits_first_sprite;
+/** Non nul une fois fun_win.btz écrit en sortie de frontend ; le frontend s'arrête alors. */
+/* Origine : 0x004BE828 g_FtObservedAbsoluteData_004BE820+0x8. */
+long g_menu_is_settings_saved;
 // GLOBAL: FUNWIN 0x004BE830
 uint8_t g_FtObservedAbsoluteData_004BE830[16];
 // GLOBAL: FUNWIN 0x004BE86C

@@ -141,7 +141,9 @@ extern uint8_t g_FtObservedAbsoluteData_004C5336[4];
 extern uint8_t g_FtObservedAbsoluteData_004BF550[24];
 extern uint8_t g_menu_resource_descriptor[32];
 
-extern uint8_t g_FtObservedAbsoluteData_004BE820[12];
+extern FtAddress32 g_menu_track_sprites;
+extern FtAddress32 g_menu_credits_first_sprite;
+extern long g_menu_is_settings_saved;
 
 extern uint8_t g_FtObservedAbsoluteData_004BF570[12];
 extern long g_menu_voice_first_handle;
@@ -149,7 +151,7 @@ extern long g_menu_voice_second_handle;
 extern FtAddress32 g_menu_back_buffer;
 extern long g_menu_applied_cd_volume;
 extern uint8_t g_FtObservedAbsoluteData_004BE878[32];
-extern uint8_t g_FtObservedAbsoluteData_004BE800[4];
+extern FtAddress32 g_menu_car_select_sprite;
 extern uint8_t g_FtObservedDataBlock_00404A40_004BE768[100];
 extern FtAddress32 g_menu_car_mesh_file;
 extern FtAddress32 g_menu_script_file;
@@ -158,7 +160,8 @@ extern long g_menu_skip_frontend_update;
 extern FtAddress32 g_menu_car_placement_file;
 extern long g_menu_cd_check_timer;
 extern long g_menu_language_index;
-extern uint8_t g_FtObservedAbsoluteData_004BE720[8];
+extern FtAddress32 g_menu_blend_palette;
+extern long g_menu_selector_spin_time;
 
 extern double g_menu_intro_frame_time;
 extern long g_menu_page_entry_frame_count;
@@ -408,7 +411,7 @@ label_0040A1EA:
         (*(long *)(g_menu_resource_descriptor + 4)) = eax;
         (*(long *)(g_menu_resource_descriptor + 20)) = eax;
         eax = 14720;
-        ebx = (*(long *)(g_FtObservedAbsoluteData_004BE820 + 0));
+        ebx = (*(long *)&g_menu_track_sprites);
         (*(long *)(g_menu_resource_descriptor + 24)) = eax;
         (*(long *)(g_menu_resource_descriptor + 28)) = eax;
         edx = FT_I(ecx + 20);
@@ -514,7 +517,7 @@ label_0040A44E:
         short animation_cue;
         animation_cue = FT_US(((unsigned long)(uintptr_t)g_FtObservedInitializedBlock_0047E4D8) + eax * 8);
         if (animation_cue == -2) {
-            ft_app_draw_software_resource_at_pixel_position((*(unsigned long *)(g_FtObservedAbsoluteData_004BE820 + 4)), 160, 125);
+            ft_app_draw_software_resource_at_pixel_position((*(unsigned long *)&g_menu_credits_first_sprite), 160, 125);
         } else if (animation_cue == -3) {
             ft_app_draw_software_resource_at_pixel_position((*(unsigned long *)&g_menu_credits_second_sprite), 160, 125);
         }
@@ -671,7 +674,7 @@ label_0040A7A7:
         ft_app_draw_software_resource_at_pixel_position_with_transform(g_menu_car_picture_sprite, 160, 90,
             (float)(double)scratch.scale, 0.0f);
     }
-    ft_app_draw_software_resource_at_pixel_position((*(long *)(g_FtObservedAbsoluteData_004BE800 + 0)), 32, 122);
+    ft_app_draw_software_resource_at_pixel_position((*(long *)&g_menu_car_select_sprite), 32, 122);
     eax = (*(unsigned long *)(g_FtObservedDataBlock_00404A40_004BE768 + 0));
     ecx = FT_I(eax + 20);
     if (ecx == 1) {
@@ -692,14 +695,14 @@ label_0040A8EB:
     eax = g_FtRendererSavedCurrentObject4C5320;
     ecx = (*(unsigned long *)((g_FtObservedDataBlock_00404A40_004BE768 + 24) + 0));
     if (ecx == eax) {
-        scratch.scale = (double)(*(long *)(g_FtObservedAbsoluteData_004BE720 + 4)) * -0.005 + 1.0;
+        scratch.scale = (double)g_menu_selector_spin_time * -0.005 + 1.0;
         if ((double)scratch.scale < 0.0) {
             scratch.scale = -scratch.scale;
         }
         if (1.0 < (double)scratch.scale) {
             scratch.scale = 1;
         }
-        eax = (*(long *)(g_FtObservedAbsoluteData_004BE720 + 4));
+        eax = g_menu_selector_spin_time;
         if (eax == 0) {
             ft_app_draw_software_resource_at_pixel_position((*(long *)(g_FtObservedAbsoluteData_004BF550 + 12)), 251, 136);
         } else {
@@ -1240,8 +1243,12 @@ FtSettings g_settings_menu;
 /* Origine : 0x004BE718 g_FtObservedAbsoluteData_004BE718 (sync_stage). */
 FtMenuNetworkSession g_menu_network_session;
 
-// GLOBAL: FUNWIN 0x004BE720
-uint8_t g_FtObservedAbsoluteData_004BE720[8];
+/** Palette de travail (768 octets) où se calculent les fondus du frontend avant d'être installée. */
+/* Origine : 0x004BE720 g_FtObservedAbsoluteData_004BE720+0x0. */
+FtAddress32 g_menu_blend_palette;
+/** Avance de l'animation de rotation de l'image choisie sur la page de sélection (0 : immobile) ; l'échelle vaut 1 - 0,005 fois ce temps. */
+/* Origine : 0x004BE724 g_FtObservedAbsoluteData_004BE720+0x4. */
+long g_menu_selector_spin_time;
 
 
 #undef g_FtCheatIndexCountByOffset4BE858

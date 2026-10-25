@@ -25,8 +25,8 @@ extern "C" {
 #define FT_FRONTEND_TIMER_C g_menu_ripple_in_time
 
 /* Menu resource state. */
-#define FT_MENU_FILE_WRITTEN (*(long *)(g_FtObservedAbsoluteData_004BE820 + 0x8))
-#define FT_MENU_ALLOC_I FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE820, 0)
+#define FT_MENU_FILE_WRITTEN g_menu_is_settings_saved
+#define FT_MENU_ALLOC_I (*(unsigned long *)&g_menu_track_sprites)
 #define FT_MENU_FRAME_COUNT (*(long *)g_FtObservedAbsoluteData_004BE72C)
 #define FT_MENU_SELECTED_TRACK g_menu_pending_network_role_selection
 #define FT_MENU_FIELD_004BE608 g_menu_cd_check_timer
@@ -36,8 +36,8 @@ extern "C" {
 #define FT_MENU_COUNTER_C ((((long *)&g_menu_credits_time))[1])
 #define FT_MENU_ALLOC_B (*(unsigned long *)&g_menu_white_palette)
 #define FT_MENU_ALLOC_D FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE614, 0)
-#define FT_MENU_PALETTE_DEST FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE720, 0)
-#define FT_MENU_FLASH_COUNTER FT_LONG_IN(g_FtObservedAbsoluteData_004BE720, 4)
+#define FT_MENU_PALETTE_DEST (*(unsigned long *)&g_menu_blend_palette)
+#define FT_MENU_FLASH_COUNTER g_menu_selector_spin_time
 #define FT_MENU_SOUND_A (*(unsigned long *)&g_menu_voice_first_handle)
 #define FT_MENU_SOUND_B (*(unsigned long *)&g_menu_voice_second_handle)
 #define FT_MENU_SOUND_BUFFER (*(unsigned long *)&g_menu_back_buffer)
@@ -58,7 +58,7 @@ extern "C" {
 #define FT_MENU_FIELD_004BF550 FT_LONG_IN(g_FtObservedAbsoluteData_004BF550, 0)
 #define FT_MENU_FIELD_004BF558 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BF550, 8)
 #define FT_MENU_ALLOC_H FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE8A8, 0)
-#define FT_MENU_RENDER_HANDLE_004BE800 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE800, 0)
+#define FT_MENU_RENDER_HANDLE_004BE800 (*(unsigned long *)&g_menu_car_select_sprite)
 /* Five renderer handles at 004BE618, released by ft_gfx_shutdown_game_runtime_resources. */
 #define FT_MENU_RENDER_HANDLES ((long *)(void *)(g_FtObservedAbsoluteData_004BE614 + 4))
 #define FT_MENU_BLOCK_004BE6D8_FIELD_00 g_menu_resource_page_command_seen
@@ -185,7 +185,7 @@ long ft_gfx_initialize_menu_resources_and_state(void)
     FT_MENU_RESOURCE_X = 32384;
     FT_MENU_RESOURCE_Y = 7424;
     FT_MENU_RESOURCE_SOURCE = (long)g_app_system_graphics_data + 64334;
-    FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE820, 4) = ft_render_software_renderer_dispatch20((FtAddress32)(uintptr_t)parameter_record, 0);
+    (*(unsigned long *)&g_menu_credits_first_sprite) = ft_render_software_renderer_dispatch20((FtAddress32)(uintptr_t)parameter_record, 0);
 
     FT_MENU_RESOURCE_WIDTH = 126;
     FT_MENU_RESOURCE_HEIGHT = 106;

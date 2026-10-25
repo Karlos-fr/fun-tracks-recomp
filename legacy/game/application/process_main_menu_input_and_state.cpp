@@ -3064,7 +3064,8 @@ extern long g_menu_intro_frame_index;
 extern int32_t g_app_system_font_handles[8];
 extern FtCdpDecoder g_menu_intro_decoder;
 extern uint8_t g_FtObservedAbsoluteData_004BE878[32];
-extern uint8_t g_FtObservedAbsoluteData_004BE720[8];
+extern FtAddress32 g_menu_blend_palette;
+extern long g_menu_selector_spin_time;
 
 extern uint8_t g_FtObservedAbsoluteData_004BF550[24];
 
@@ -3335,10 +3336,10 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
     }
 
     if ((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x18)) == (*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320) && (abs_command == 1 || abs_command == 2)) {
-        if ((*(int *)(g_FtObservedAbsoluteData_004BE720 + 0x4)) == 0 ||
-            (double)(*(int *)(g_FtObservedAbsoluteData_004BE720 + 0x4)) > 200.0) {
-            if ((*(int *)(g_FtObservedAbsoluteData_004BE720 + 0x4)) == 0) {
-                (*(int *)(g_FtObservedAbsoluteData_004BE720 + 0x4)) = 1;
+        if (g_menu_selector_spin_time == 0 ||
+            (double)g_menu_selector_spin_time > 200.0) {
+            if (g_menu_selector_spin_time == 0) {
+                g_menu_selector_spin_time = 1;
             } else {
                 g_FtCheatSelectionRefreshFlagByOffset4BE728 = 1;
             }
