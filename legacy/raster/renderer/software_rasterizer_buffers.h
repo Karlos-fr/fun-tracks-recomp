@@ -1,14 +1,19 @@
 #ifndef FUNTRACKS_SOFTWARE_RASTERIZER_BUFFERS_H
 #define FUNTRACKS_SOFTWARE_RASTERIZER_BUFFERS_H
 #include "base_types.h"
-extern FtCodePtr32 g_FtSoftwareRasterizerBranchTargetByOffset5C42F0;
-extern FtCodePtr32 g_FtSoftwareRasterizerBranchTargetByOffset5C42F4;
-extern FtCodePtr32 g_FtSoftwareRasterizerBranchTargetByOffset5C42F8;
-extern FtCodePtr32 g_FtSoftwareRasterizerBranchTargetByOffset5C42FC;
-extern FtCodePtr32 g_FtSoftwareRasterizerBranchTargetByOffset5C4310;
-extern FtCodePtr32 g_FtSoftwareRasterizerBranchTargetByOffset5C4314;
-extern FtCodePtr32 g_FtSoftwareRasterizerBranchTargetByOffset5C4318;
-extern FtCodePtr32 g_FtSoftwareRasterizerBranchTargetByOffset5C431C;
+/*
+ * Sauts du noyau de ligne texturée (0x00454678) : fin de ligne selon les 0 à 3 pixels restants
+ * (lus par [index*4 + g_raster_triangle_a_index], index -4 à -1), et entrée de la boucle par
+ * 4 pixels selon l'alignement de la destination. Origine : 0x005C42F0 à 0x005C431C.
+ */
+extern FtCodePtr32 g_raster_span_tail_jump_0;
+extern FtCodePtr32 g_raster_span_tail_jump_1;
+extern FtCodePtr32 g_raster_span_tail_jump_2;
+extern FtCodePtr32 g_raster_span_tail_jump_3;
+extern FtCodePtr32 g_raster_span_head_jump_0;
+extern FtCodePtr32 g_raster_span_head_jump_1;
+extern FtCodePtr32 g_raster_span_head_jump_2;
+extern FtCodePtr32 g_raster_span_head_jump_3;
 /** 1 une fois les deux tampons d'arête alloués (données du module assembleur). */
 extern int32_t g_raster_edge_rows_allocated;
 /**

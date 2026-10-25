@@ -1,17 +1,6 @@
 # Fichiers exemptés de tools/check_names.ps1 : code importé du decomp pas encore renommé (étape 4).
 # Un chemin relatif ou un motif par ligne ; un module renommé sort de la liste, qui doit être vide à
 # la fin de l'étape 4. Elle sert donc aussi de suivi de l'avancement.
-legacy/base_types.h
-legacy/common/reconstruction/absolute_symbols.h
-legacy/engine/audio/sound_backend.c
-legacy/engine/audio/sound_runtime.c
-legacy/engine/renderer/lft_font.c
-legacy/engine/renderer/lft_font.h
-legacy/engine/renderer/resource_lookup_render.c
-legacy/engine/renderer/resource_memory.c
-legacy/engine/renderer/resource_memory.h
-legacy/engine/renderer/software_sample_rasterization.c
-legacy/engine/renderer/software_sample_rasterization.h
 legacy/game/application/format_race_time.c
 legacy/game/application/game_lifecycle_graphics.c
 legacy/game/application/game_lifecycle_graphics.h
@@ -35,8 +24,6 @@ legacy/game/application/update_frame_and_race_timers.c
 legacy/game/application/update_insert_cd_loading_screen.c
 legacy/game/application/update_race_cars.c
 legacy/game/application/update_race_participant_rankings.c
-legacy/game/audio/positional_sound.c
-legacy/game/audio/positional_sound.h
 legacy/game/harness_probe.c
 legacy/game/platform/input_mode_switch.h
 legacy/game/platform/set_input_counter_and_rate_a_on_code6.c
@@ -175,10 +162,3 @@ legacy/game/world/track_geometry_loading.h
 legacy/game/world/transparent_sprite_object_update.c
 legacy/game/world/world_geometry_pipeline.c
 legacy/game/world/world_geometry_pipeline.h
-legacy/raster/renderer/software_rasterizer_branch_tables_init.c
-legacy/raster/renderer/software_rasterizer_buffers.h
-legacy/raster/renderer/software_textured_triangle.c
-legacy/raster/renderer/software_textured_triangle.h
-legacy/world/renderer/renderer_bucket_type2_emit.c
-legacy/world/renderer/world_scene.c
-legacy/world/renderer/world_scene.h

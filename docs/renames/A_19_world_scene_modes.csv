@@ -1,0 +1,4 @@
+old,new
+g_FtWorldState49C9A4,g_scene_texture_detail_enabled
+g_FtRendererModeFlag49C9AC,g_scene_texel_variants_disabled
+g_FtWorldState49C9B4,g_scene_memory_sample_frame

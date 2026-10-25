@@ -10,53 +10,53 @@
 ; jumps through [index*4 + 0x005C4300] with index -4..3.
 .586
 OPTION CASEMAP:NONE
-PUBLIC _FtKernelAddress_005C42B0
-PUBLIC _FtKernelAddress_005C42C0
-PUBLIC _FtKernelAddress_005C42E0
-PUBLIC _FtKernelAddress_005C42E4
-PUBLIC _g_FtSoftwareRasterizerBranchTargetByOffset5C42F0
-PUBLIC _g_FtSoftwareRasterizerBranchTargetByOffset5C42F4
-PUBLIC _g_FtSoftwareRasterizerBranchTargetByOffset5C42F8
-PUBLIC _g_FtSoftwareRasterizerBranchTargetByOffset5C42FC
-PUBLIC _FtKernelAddress_005C4300
-PUBLIC _g_FtSoftwareRasterizerBranchTargetByOffset5C4310
-PUBLIC _g_FtSoftwareRasterizerBranchTargetByOffset5C4314
-PUBLIC _g_FtSoftwareRasterizerBranchTargetByOffset5C4318
-PUBLIC _g_FtSoftwareRasterizerBranchTargetByOffset5C431C
-PUBLIC _FtKernelAddress_005C4320
-PUBLIC _FtKernelAddress_005C4324
+PUBLIC _g_raster_triangle_min_x
+PUBLIC _g_raster_edge_input
+PUBLIC _g_raster_span_saved_destination
+PUBLIC _g_raster_triangle_c_index
+PUBLIC _g_raster_span_tail_jump_0
+PUBLIC _g_raster_span_tail_jump_1
+PUBLIC _g_raster_span_tail_jump_2
+PUBLIC _g_raster_span_tail_jump_3
+PUBLIC _g_raster_triangle_a_index
+PUBLIC _g_raster_span_head_jump_0
+PUBLIC _g_raster_span_head_jump_1
+PUBLIC _g_raster_span_head_jump_2
+PUBLIC _g_raster_span_head_jump_3
+PUBLIC _g_raster_triangle_b_index
+PUBLIC _g_raster_triangle_max_x
 _BSS SEGMENT DWORD PUBLIC FLAT 'BSS'
 ASSUME CS:FLAT, DS:FLAT, ES:FLAT, SS:FLAT
-_FtKernelAddress_005C42B0 LABEL BYTE
+_g_raster_triangle_min_x LABEL BYTE
     DB 16 DUP (?)
-_FtKernelAddress_005C42C0 LABEL BYTE
+_g_raster_edge_input LABEL BYTE
     DB 32 DUP (?)
-_FtKernelAddress_005C42E0 LABEL BYTE
+_g_raster_span_saved_destination LABEL BYTE
     DB 4 DUP (?)
-_FtKernelAddress_005C42E4 LABEL BYTE
+_g_raster_triangle_c_index LABEL BYTE
     DB 4 DUP (?)
 ; 0x005C42E8..0x005C42F0: scratch buffers owned by compiled C
-_g_FtSoftwareRasterizerBranchTargetByOffset5C42F0 LABEL BYTE
+_g_raster_span_tail_jump_0 LABEL BYTE
     DB 4 DUP (?)
-_g_FtSoftwareRasterizerBranchTargetByOffset5C42F4 LABEL BYTE
+_g_raster_span_tail_jump_1 LABEL BYTE
     DB 4 DUP (?)
-_g_FtSoftwareRasterizerBranchTargetByOffset5C42F8 LABEL BYTE
+_g_raster_span_tail_jump_2 LABEL BYTE
     DB 4 DUP (?)
-_g_FtSoftwareRasterizerBranchTargetByOffset5C42FC LABEL BYTE
+_g_raster_span_tail_jump_3 LABEL BYTE
     DB 4 DUP (?)
-_FtKernelAddress_005C4300 LABEL BYTE
+_g_raster_triangle_a_index LABEL BYTE
     DB 16 DUP (?)
-_g_FtSoftwareRasterizerBranchTargetByOffset5C4310 LABEL BYTE
+_g_raster_span_head_jump_0 LABEL BYTE
     DB 4 DUP (?)
-_g_FtSoftwareRasterizerBranchTargetByOffset5C4314 LABEL BYTE
+_g_raster_span_head_jump_1 LABEL BYTE
     DB 4 DUP (?)
-_g_FtSoftwareRasterizerBranchTargetByOffset5C4318 LABEL BYTE
+_g_raster_span_head_jump_2 LABEL BYTE
     DB 4 DUP (?)
-_g_FtSoftwareRasterizerBranchTargetByOffset5C431C LABEL BYTE
+_g_raster_span_head_jump_3 LABEL BYTE
     DB 4 DUP (?)
-_FtKernelAddress_005C4320 LABEL BYTE
+_g_raster_triangle_b_index LABEL BYTE
     DB 4 DUP (?)
-_FtKernelAddress_005C4324 LABEL BYTE
+_g_raster_triangle_max_x LABEL BYTE
     DB 4 DUP (?)
 _BSS ENDS
 END

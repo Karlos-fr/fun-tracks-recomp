@@ -12,14 +12,31 @@ extern long g_FtRendererClipMaximumYFixed;
 /** Octets d'une ligne du tampon d'image du rasteriseur (données du module assembleur). */
 extern long g_raster_framebuffer_pitch;
 
-/* Words of the rasterizer assembler modules (public labels there). */
-extern long FtKernelAddress_005C4324;
-extern long FtKernelAddress_005C42B0;
-extern long FtKernelAddress_005C4300;
-extern long FtKernelAddress_005C4320;
-extern long FtKernelAddress_005C42E4;
-extern long FtKernelAddress_005C42C0[8];
-extern long FtKernelAddress_005C42E0;
+/*
+ * État du triangle en cours, dans la zone non initialisée des modules assembleur (étiquettes
+ * publiques là-bas). Les sommets sont des couples (x, y) en virgule fixe 16.16, x aux indices
+ * impairs 1, 3, 5 du tableau de sommets.
+ */
+/** Plus grande abscisse des trois sommets. Origine : 0x005C4324. */
+extern long g_raster_triangle_max_x;
+/** Plus petite abscisse des trois sommets. Origine : 0x005C42B0. */
+extern long g_raster_triangle_min_x;
+/**
+ * Indices (1, 3 ou 5) des sommets a (le plus haut), b (celui du milieu) et c (le plus bas).
+ * Bizarrerie d'origine : le mot de g_raster_triangle_a_index sert aussi de base à la table
+ * des sauts de fin de ligne (g_raster_span_tail_jump_0..3, indices -4 à -1).
+ * Origine : 0x005C4300, 0x005C4320 et 0x005C42E4.
+ */
+extern long g_raster_triangle_a_index;
+extern long g_raster_triangle_b_index;
+extern long g_raster_triangle_c_index;
+/**
+ * Paramètres d'un parcours d'arête : x0, y0, x1, y1, puis u0, v0, u1, v1 pour une arête
+ * texturée. Origine : 0x005C42C0.
+ */
+extern long g_raster_edge_input[8];
+/** Destination du tracé gardée entre les deux moitiés du triangle. Origine : 0x005C42E0. */
+extern long g_raster_span_saved_destination;
 /** Adresse du tampon d'image du rasteriseur. */
 extern long g_raster_framebuffer;
 /*
@@ -42,12 +59,20 @@ extern long g_raster_triangle_c_v;
 extern long g_raster_triangle_texture;
 extern long g_raster_triangle_middle_span;
 
-/* Register-ABI kernels of the assembler modules. */
-extern void FtKernelAddress_005D7000(void);
-extern void FtKernelAddress_005D7200(void);
-extern void FtKernelAddress_005D7240(void);
-extern void FtKernelAddress_005D7270(void);
-extern void FtKernelAddress_005D7380(void);
+/*
+ * Noyaux à convention par registres du module assembleur 0x005D7000. Les parcours d'arête
+ * lisent g_raster_edge_input (ESI) et remplissent un tampon d'arête (EBX).
+ */
+/** Calcule les pas de texture du triangle et g_raster_triangle_middle_span. Origine : 0x005D7000. */
+extern void ft_raster_prepare_textured_triangle(void);
+/** Parcourt une arête texturée (x, u, v par ligne), sans découpe. Origine : 0x005D7200. */
+extern void ft_raster_walk_textured_edge(void);
+/** Parcourt une arête simple (x par ligne), sans découpe. Origine : 0x005D7240. */
+extern void ft_raster_walk_plain_edge(void);
+/** Parcourt une arête texturée découpée au rectangle de rendu. Origine : 0x005D7270. */
+extern void ft_raster_walk_textured_edge_clipped(void);
+/** Parcourt une arête simple découpée au rectangle de rendu. Origine : 0x005D7380. */
+extern void ft_raster_walk_plain_edge_clipped(void);
 /** Trace les lignes d'un demi-triangle texturé, de droite à gauche (ABI registres). */
 extern void ft_raster_draw_textured_spans(void);
 
