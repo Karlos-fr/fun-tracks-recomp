@@ -65,7 +65,7 @@ Le jeu n'appelle plus ni Windows ni DirectX. Le moteur de rendu reçoit des prim
 
 ## Point de reprise
 
-Étape 5 en cours : `ft_time`, `ft_window`, `ft_input`, `ft_audio` et `ft_music` faits (harnais exact) ; `ft_fs` et `ft_net` en cours. À vérifier à la main par l'utilisateur avant de cocher l'étape : le clavier réel pendant une partie complète, et la musique pendant une course.
+Étape 5 : les sept interfaces sont faites (`ft_time`, `ft_window`, `ft_input`, `ft_audio`, `ft_music`, `ft_fs`, `ft_net`, sur SDL3 3.4.8), harnais exact ; l'exécutable n'importe plus DirectInput, DirectSound ni DirectPlay, et `winmm` seulement pour la minuterie de SDL. Reste avant de cocher : les essais à la main de l'utilisateur (une partie au clavier réel, avec Alt+Entrée ; la musique pendant une course, lancée depuis le dossier du jeu) et un passage de `tools/check_sanitizers.ps1` sur l'état fusionné.
 
 Étape 4 terminée le 2026-10-25 (bilan dans le tableau). Les commentaires ne sont pas faits dans `legacy/` (337 fichiers sur 369 sans en-tête `@file`, environ 1 600 commentaires en anglais) : ils se font au déplacement, étapes 5 à 8. Avant le premier déplacement, écrire `tools/check_docs.ps1` (en-tête de fichier, Doxygen des `.h`, commentaires anglais repérés) pour `game/`, `render/` et `platform/`.
 
