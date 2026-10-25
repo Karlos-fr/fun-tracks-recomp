@@ -22,6 +22,7 @@ extern "C" {
 #include "application/menu_text_tables.h"
 
 #include "base_types.h"
+#include "application/menu_network_session.h"
 #include "renderer/cdp_types.h"
 
 #include "base_types.h"
@@ -3042,7 +3043,6 @@ extern long g_menu_voice_first_handle;
 extern long g_menu_voice_second_handle;
 extern FtAddress32 g_menu_back_buffer;
 extern long g_menu_applied_cd_volume;
-extern uint8_t g_FtObservedAbsoluteData_004BE710[4];
 extern long g_net_active_direct_play_player_count;
 extern int g_FtRendererSavedCurrentEntryIndex4C532C;
 extern long g_menu_resource_page_command_seen;
@@ -3169,13 +3169,13 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
 
     /* Some menu contexts swallow the cmd immediately. */
     if ((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x20)) == (*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320)) {
-        if (cmd == (signed char)0xFA && (*(int *)g_FtObservedAbsoluteData_004BE710) == 4) {
+        if (cmd == (signed char)0xFA && g_menu_network_session.role == 4) {
             return 0x441;
         }
-        if (cmd == (signed char)0xFA && (*(int *)g_FtObservedAbsoluteData_004BE710) == 3) {
+        if (cmd == (signed char)0xFA && g_menu_network_session.role == 3) {
             return 0x441;
         }
-        if (cmd != 6 || (*(int *)g_FtObservedAbsoluteData_004BE710) != 3 || g_net_active_direct_play_player_count <= 0) {
+        if (cmd != 6 || g_menu_network_session.role != 3 || g_net_active_direct_play_player_count <= 0) {
             return 0x441;
         }
     }

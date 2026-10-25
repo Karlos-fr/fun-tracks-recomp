@@ -2,6 +2,7 @@
 #define FUNTRACKS_INPUT_MODE_SWITCH_H
 
 #include "application/record_bank_storage.h"
+#include "application/menu_network_session.h"
 #include "reconstruction/absolute_symbols.h"
 
 /* Shared declarations of set_input_counter_and_rate_a_on_code6.c and
@@ -41,8 +42,6 @@ extern double g_menu_ripple_in_time;
 extern FtAddress32 g_menu_palette;
 extern long g_menu_pending_network_role_selection;
 extern long g_game_skip_display_mode_prepass_once;
-extern unsigned char g_FtObservedAbsoluteData_004BE710[4];
-extern unsigned char g_FtObservedAbsoluteData_004BE718[4];
 extern FtAddress32 g_game_main_window;
 extern long g_FtNetworkModeByOffset50F9E4;
 extern double g_FtInputRateAField4BE8C0;

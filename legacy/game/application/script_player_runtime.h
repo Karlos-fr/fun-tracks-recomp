@@ -4,6 +4,7 @@
 /* Script player: LI chunk loading, renderer menu state and placements. */
 
 #include "base_types.h"
+#include "application/menu_network_session.h"
 #include "renderer/software_render_command_stream.h"
 #include <string.h>
 #include <stdlib.h>
@@ -232,8 +233,6 @@ extern double g_menu_ripple_in_time;
 extern FtAddress32 g_menu_palette;
 extern long g_menu_pending_network_role_selection;
 extern int32_t g_game_skip_display_mode_prepass_once;
-extern uint8_t g_FtObservedAbsoluteData_004BE710[4];
-extern uint8_t g_FtObservedAbsoluteData_004BE718[4];
 extern FtAddress32 g_game_main_window;
 extern int32_t g_FtNetworkModeByOffset50F9E4;
 extern FtCodePtr32 g_FtImportDestroyWindow;

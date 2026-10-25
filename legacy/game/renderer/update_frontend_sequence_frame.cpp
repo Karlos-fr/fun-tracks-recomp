@@ -54,8 +54,8 @@ extern "C" {
 #define FT_FRONTEND_AUDIO_WAIT g_menu_cd_check_timer
 #define FT_FRONTEND_SELECTED_TRACK FT_LONG_IN(g_FtObservedAbsoluteData_004BE62C, 0)
 #define FT_FRONTEND_CHEAT_COUNT g_menu_pending_network_role_selection
-#define FT_FRONTEND_FILE_STATE FT_LONG_IN(g_FtObservedAbsoluteData_004BE710, 0)
-#define FT_FRONTEND_FILE_REQUEST FT_LONG_IN(g_FtObservedAbsoluteData_004BE718, 0)
+#define FT_FRONTEND_FILE_STATE g_menu_network_session.role
+#define FT_FRONTEND_FILE_REQUEST g_menu_network_session.sync_stage
 #define FT_FRONTEND_PALETTE_DEST FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE720, 0)
 #define FT_FRONTEND_FLASH_COUNTER FT_LONG_IN(g_FtObservedAbsoluteData_004BE720, 4)
 #define FT_FRONTEND_FRAME_COUNT FT_LONG_IN(g_FtObservedAbsoluteData_004BE72C, 0)
@@ -532,7 +532,7 @@ decoder_finished:
                         FT_FRONTEND_FILE_REQUEST = 1;
                     }
                     if (FT_FRONTEND_FILE_REQUEST == 1) {
-                        ft_app_process_multiplayer_sync_stage2((void *)g_FtObservedAbsoluteData_004BE710, FT_FRONTEND_FILE_BUFFER);
+                        ft_app_process_multiplayer_sync_stage2((void *)&g_menu_network_session, FT_FRONTEND_FILE_BUFFER);
                     }
                     ft_file_write_exact_file_contents("fun_win.btz", FT_FRONTEND_FILE_BUFFER, 1431);
                     FT_FRONTEND_CD_OVERRIDE = 0;

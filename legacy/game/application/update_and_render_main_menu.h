@@ -3,8 +3,6 @@
 
 #include "application/main_menu_runtime.h"
 
-extern uint8_t g_FtObservedAbsoluteData_004BE710[4];
-extern uint8_t g_FtObservedAbsoluteData_004BE718[4];
 extern uint8_t g_FtObservedAbsoluteData_004BE720[8];
 
 void ft_app_update_and_render_main_menu(void);

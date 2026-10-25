@@ -1,6 +1,7 @@
 #ifndef FUNTRACKS_DISPLAY_MENU_RUNTIME_H
 #define FUNTRACKS_DISPLAY_MENU_RUNTIME_H
 #include "base_types.h"
+#include "application/menu_network_session.h"
 #include "renderer/cdp_types.h"
 #include "renderer/software_render_parameters.h"
 #include "audio/audio.h"
@@ -71,8 +72,6 @@ extern long g_menu_cd_check_timer;
 extern long g_menu_language_index;
 extern unsigned char g_FtObservedAbsoluteData_004BE62C[4];
 extern long g_menu_pending_network_role_selection;
-extern unsigned char g_FtObservedAbsoluteData_004BE710[4];
-extern unsigned char g_FtObservedAbsoluteData_004BE718[4];
 extern unsigned char g_FtObservedAbsoluteData_004BE720[8];
 extern long g_FtCheatSelectionRefreshFlagByOffset4BE728;
 extern unsigned char g_FtObservedAbsoluteData_004BE72C[4];

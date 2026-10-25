@@ -4,6 +4,7 @@
  * process_main_menu_input_and_state.c, update_and_render_main_menu.c and
  * render_main_menu_screen.c. */
 #include "base_types.h"
+#include "application/menu_network_session.h"
 #include "renderer/cdp_types.h"
 #include "renderer/software_render_parameters.h"
 #include "application/record_bank_initialization.h"
@@ -185,8 +186,6 @@ extern long g_menu_skip_frontend_update;
 extern FtAddress32 g_menu_car_placement_file;
 extern long g_menu_cd_check_timer;
 extern long g_menu_language_index;
-extern uint8_t g_FtObservedAbsoluteData_004BE710[4];
-extern uint8_t g_FtObservedAbsoluteData_004BE718[4];
 extern uint8_t g_FtObservedAbsoluteData_004BE720[8];
 extern uint8_t g_menu_resource_descriptor[32];
 extern uint8_t g_FtObservedAbsoluteData_004BE800[4];

@@ -19,8 +19,8 @@
 #define g_FtInputConfigPersistentField13 g_settings_menu.language
 #define FT_MENU_GRAPHICS_DISPATCH_ARGUMENT g_menu_palette
 #define FT_DIRECTPLAY_MODE_SELECTION g_menu_pending_network_role_selection
-#define FT_SESSION_SELECTION_STATE_ADDRESS ((FtAddress32)(uintptr_t)g_FtObservedAbsoluteData_004BE710)
-#define FT_DIRECTPLAY_LIST_REFRESH_FLAG (*(long *)(void *)g_FtObservedAbsoluteData_004BE718)
+#define FT_SESSION_SELECTION_STATE_ADDRESS ((FtAddress32)(uintptr_t)&g_menu_network_session)
+#define FT_DIRECTPLAY_LIST_REFRESH_FLAG g_menu_network_session.sync_stage
 /* Double view of input rate B (low dword symbol at 0x004BE8A0). */
 #define FT_INPUT_RATE_B g_FtInputRateBField4BE8A0
 
@@ -207,7 +207,7 @@ void ft_sys_reset_menu_input_and_selection_state(void)
     }
 
     g_settings_menu.participant_controls[0] = 0;
-    if ((*(int *)g_FtObservedAbsoluteData_004BE710) != 2) {
+    if (g_menu_network_session.role != 2) {
         g_settings_menu.participant_controls[0] = 2;
     }
 
@@ -241,6 +241,6 @@ void ft_sys_reset_menu_input_and_selection_state(void)
         g_settings_menu.participant_order[i] = i;
     }
 
-    g_settings_menu.network_mode = (*(int *)g_FtObservedAbsoluteData_004BE710);
+    g_settings_menu.network_mode = g_menu_network_session.role;
     g_settings_menu.cleared_on_menu_reset = 0;
 }
