@@ -3618,35 +3618,35 @@ FtMenuTextElement g_menu_en_player1_keys_rear_view_captions[2] = {
 
 /* Origine : 0x0047EDE8 g_FtMenuValueField_0047EDE8. */
 FtMenuValueField g_menu_en_player1_keys_turn_left_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][0], 16, -74, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][0], 16, -74, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0047EE00 g_FtMenuValueField_0047EE00. */
 FtMenuValueField g_menu_en_player1_keys_turn_right_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][1], 16, -55, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][1], 16, -55, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0047EE18 g_FtMenuValueField_0047EE18. */
 FtMenuValueField g_menu_en_player1_keys_accelerate_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][2], 16, -36, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][2], 16, -36, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0047EE30 g_FtMenuValueField_0047EE30. */
 FtMenuValueField g_menu_en_player1_keys_brake_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][3], 16, -17, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][3], 16, -17, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0047EE48 g_FtMenuValueField_0047EE48. */
 FtMenuValueField g_menu_en_player1_keys_gear_up_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][4], 16, 2, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][4], 16, 2, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0047EE60 g_FtMenuValueField_0047EE60. */
 FtMenuValueField g_menu_en_player1_keys_gear_down_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][5], 16, 21, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][5], 16, 21, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0047EE78 g_FtMenuValueField_0047EE78. */
 FtMenuValueField g_menu_en_player1_keys_boost_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][6], 16, 40, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][6], 16, 40, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0047EE90 g_FtMenuValueField_0047EE90. */
 FtMenuValueField g_menu_en_player1_keys_rear_view_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][7], 16, 59, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][7], 16, 59, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0047EEA8 g_FtInitialMenuObject13Items. */
 FtMenuItem g_menu_en_player1_keys_items[8] = {
@@ -3710,35 +3710,35 @@ FtMenuTextElement g_menu_en_player2_keys_rear_view_captions[2] = {
 
 /* Origine : 0x0047F108 g_FtMenuValueField_0047F108. */
 FtMenuValueField g_menu_en_player2_keys_turn_left_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][0], 16, -74, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][0], 16, -74, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0047F120 g_FtMenuValueField_0047F120. */
 FtMenuValueField g_menu_en_player2_keys_turn_right_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][1], 16, -55, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][1], 16, -55, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0047F138 g_FtMenuValueField_0047F138. */
 FtMenuValueField g_menu_en_player2_keys_accelerate_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][2], 16, -36, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][2], 16, -36, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0047F150 g_FtMenuValueField_0047F150. */
 FtMenuValueField g_menu_en_player2_keys_brake_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][3], 16, -17, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][3], 16, -17, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0047F168 g_FtMenuValueField_0047F168. */
 FtMenuValueField g_menu_en_player2_keys_gear_up_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][4], 16, 2, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][4], 16, 2, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0047F180 g_FtMenuValueField_0047F180. */
 FtMenuValueField g_menu_en_player2_keys_gear_down_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][5], 16, 21, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][5], 16, 21, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0047F198 g_FtMenuValueField_0047F198. */
 FtMenuValueField g_menu_en_player2_keys_boost_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][6], 16, 40, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][6], 16, 40, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0047F1B0 g_FtMenuValueField_0047F1B0. */
 FtMenuValueField g_menu_en_player2_keys_rear_view_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][7], 16, 59, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][7], 16, 59, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0047F1C8 g_FtInitialMenuObject14Items. */
 FtMenuItem g_menu_en_player2_keys_items[8] = {
@@ -4034,7 +4034,7 @@ FtMenuTextElement g_menu_en_player1_options_pedals_calibration_captions[2] = {
 
 /* Origine : 0x004804E0 g_FtMenuValueField_004804E0. */
 FtMenuValueField g_menu_en_player1_options_name_value_field =
-    { 0, (unsigned char *)&g_settings_menu.participant_names[0][0], 14, -36, 3, 2, 31748, 0, 1, 0 };
+    { 0, (unsigned char *)&g_settings_menu.participant_names[0][0], 14, -36, 3, 2, 4, '|', 0, 1, 0 };
 
 /* Origine : 0x004804F8 g_FtInitialMenuObject11Items. */
 FtMenuItem g_menu_en_player1_options_items[7] = {
@@ -4107,7 +4107,7 @@ FtMenuTextElement g_menu_en_player2_options_pedals_calibration_captions[2] = {
 
 /* Origine : 0x00480890 g_FtMenuValueField_00480890. */
 FtMenuValueField g_menu_en_player2_options_name_value_field =
-    { 0, (unsigned char *)&g_settings_menu.player2_name[0], 14, -36, 3, 2, 31748, 0, 1, 0 };
+    { 0, (unsigned char *)&g_settings_menu.player2_name[0], 14, -36, 3, 2, 4, '|', 0, 1, 0 };
 
 /* Origine : 0x004808A8 g_FtInitialMenuObject12Items. */
 FtMenuItem g_menu_en_player2_options_items[7] = {
@@ -4598,35 +4598,35 @@ FtMenuTextElement g_menu_de_player1_keys_rear_view_captions[2] = {
 
 /* Origine : 0x00481D88 g_FtMenuValueField_00481D88. */
 FtMenuValueField g_menu_de_player1_keys_turn_left_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][0], 28, -74, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][0], 28, -74, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00481DA0 g_FtMenuValueField_00481DA0. */
 FtMenuValueField g_menu_de_player1_keys_turn_right_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][1], 28, -55, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][1], 28, -55, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00481DB8 g_FtMenuValueField_00481DB8. */
 FtMenuValueField g_menu_de_player1_keys_accelerate_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][2], 28, -36, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][2], 28, -36, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00481DD0 g_FtMenuValueField_00481DD0. */
 FtMenuValueField g_menu_de_player1_keys_brake_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][3], 28, -17, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][3], 28, -17, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00481DE8 g_FtMenuValueField_00481DE8. */
 FtMenuValueField g_menu_de_player1_keys_gear_up_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][4], 28, 2, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][4], 28, 2, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00481E00 g_FtMenuValueField_00481E00. */
 FtMenuValueField g_menu_de_player1_keys_gear_down_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][5], 28, 21, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][5], 28, 21, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00481E18 g_FtMenuValueField_00481E18. */
 FtMenuValueField g_menu_de_player1_keys_boost_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][6], 28, 40, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][6], 28, 40, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00481E30 g_FtMenuValueField_00481E30. */
 FtMenuValueField g_menu_de_player1_keys_rear_view_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][7], 28, 59, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][7], 28, 59, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00481E48 g_FtMenuObjectBank1Record7Items. */
 FtMenuItem g_menu_de_player1_keys_items[8] = {
@@ -4690,35 +4690,35 @@ FtMenuTextElement g_menu_de_player2_keys_rear_view_captions[2] = {
 
 /* Origine : 0x004820A8 g_FtMenuValueField_004820A8. */
 FtMenuValueField g_menu_de_player2_keys_turn_left_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][0], 28, -74, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][0], 28, -74, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x004820C0 g_FtMenuValueField_004820C0. */
 FtMenuValueField g_menu_de_player2_keys_turn_right_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][1], 28, -55, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][1], 28, -55, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x004820D8 g_FtMenuValueField_004820D8. */
 FtMenuValueField g_menu_de_player2_keys_accelerate_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][2], 28, -36, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][2], 28, -36, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x004820F0 g_FtMenuValueField_004820F0. */
 FtMenuValueField g_menu_de_player2_keys_brake_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][3], 28, -17, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][3], 28, -17, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00482108 g_FtMenuValueField_00482108. */
 FtMenuValueField g_menu_de_player2_keys_gear_up_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][4], 28, 2, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][4], 28, 2, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00482120 g_FtMenuValueField_00482120. */
 FtMenuValueField g_menu_de_player2_keys_gear_down_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][5], 28, 21, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][5], 28, 21, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00482138 g_FtMenuValueField_00482138. */
 FtMenuValueField g_menu_de_player2_keys_boost_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][6], 28, 40, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][6], 28, 40, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00482150 g_FtMenuValueField_00482150. */
 FtMenuValueField g_menu_de_player2_keys_rear_view_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][7], 28, 59, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][7], 28, 59, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00482168 g_FtMenuObjectBank1Record8Items. */
 FtMenuItem g_menu_de_player2_keys_items[8] = {
@@ -5014,7 +5014,7 @@ FtMenuTextElement g_menu_de_player1_options_pedals_calibration_captions[2] = {
 
 /* Origine : 0x00483480 g_FtMenuValueField_00483480. */
 FtMenuValueField g_menu_de_player1_options_name_value_field =
-    { 0, (unsigned char *)&g_settings_menu.participant_names[0][0], 20, -36, 3, 2, 31748, 0, 1, 0 };
+    { 0, (unsigned char *)&g_settings_menu.participant_names[0][0], 20, -36, 3, 2, 4, '|', 0, 1, 0 };
 
 /* Origine : 0x00483498 g_FtMenuObjectBank1Record12Items. */
 FtMenuItem g_menu_de_player1_options_items[7] = {
@@ -5087,7 +5087,7 @@ FtMenuTextElement g_menu_de_player2_options_pedals_calibration_captions[2] = {
 
 /* Origine : 0x00483830 g_FtMenuValueField_00483830. */
 FtMenuValueField g_menu_de_player2_options_name_value_field =
-    { 0, (unsigned char *)&g_settings_menu.player2_name[0], 20, -36, 3, 2, 31748, 0, 1, 0 };
+    { 0, (unsigned char *)&g_settings_menu.player2_name[0], 20, -36, 3, 2, 4, '|', 0, 1, 0 };
 
 /* Origine : 0x00483848 g_FtMenuObjectBank1Record13Items. */
 FtMenuItem g_menu_de_player2_options_items[7] = {
@@ -5551,35 +5551,35 @@ FtMenuTextElement g_menu_it_player1_keys_rear_view_captions[2] = {
 
 /* Origine : 0x00484CF0 g_FtMenuValueField_00484CF0. */
 FtMenuValueField g_menu_it_player1_keys_turn_left_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][0], 32, -74, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][0], 32, -74, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00484D08 g_FtMenuValueField_00484D08. */
 FtMenuValueField g_menu_it_player1_keys_turn_right_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][1], 32, -55, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][1], 32, -55, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00484D20 g_FtMenuValueField_00484D20. */
 FtMenuValueField g_menu_it_player1_keys_accelerate_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][2], 32, -36, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][2], 32, -36, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00484D38 g_FtMenuValueField_00484D38. */
 FtMenuValueField g_menu_it_player1_keys_brake_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][3], 32, -17, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][3], 32, -17, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00484D50 g_FtMenuValueField_00484D50. */
 FtMenuValueField g_menu_it_player1_keys_gear_up_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][4], 32, 2, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][4], 32, 2, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00484D68 g_FtMenuValueField_00484D68. */
 FtMenuValueField g_menu_it_player1_keys_gear_down_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][5], 32, 21, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][5], 32, 21, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00484D80 g_FtMenuValueField_00484D80. */
 FtMenuValueField g_menu_it_player1_keys_boost_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][6], 32, 40, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][6], 32, 40, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00484D98 g_FtMenuValueField_00484D98. */
 FtMenuValueField g_menu_it_player1_keys_rear_view_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][7], 32, 59, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][7], 32, 59, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00484DB0 g_FtMenuObjectBank2Record7Items. */
 FtMenuItem g_menu_it_player1_keys_items[8] = {
@@ -5643,35 +5643,35 @@ FtMenuTextElement g_menu_it_player2_keys_rear_view_captions[2] = {
 
 /* Origine : 0x00485010 g_FtMenuValueField_00485010. */
 FtMenuValueField g_menu_it_player2_keys_turn_left_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][0], 32, -74, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][0], 32, -74, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00485028 g_FtMenuValueField_00485028. */
 FtMenuValueField g_menu_it_player2_keys_turn_right_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][1], 32, -55, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][1], 32, -55, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00485040 g_FtMenuValueField_00485040. */
 FtMenuValueField g_menu_it_player2_keys_accelerate_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][2], 32, -36, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][2], 32, -36, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00485058 g_FtMenuValueField_00485058. */
 FtMenuValueField g_menu_it_player2_keys_brake_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][3], 32, -17, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][3], 32, -17, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00485070 g_FtMenuValueField_00485070. */
 FtMenuValueField g_menu_it_player2_keys_gear_up_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][4], 32, 2, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][4], 32, 2, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00485088 g_FtMenuValueField_00485088. */
 FtMenuValueField g_menu_it_player2_keys_gear_down_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][5], 32, 21, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][5], 32, 21, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x004850A0 g_FtMenuValueField_004850A0. */
 FtMenuValueField g_menu_it_player2_keys_boost_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][6], 32, 40, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][6], 32, 40, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x004850B8 g_FtMenuValueField_004850B8. */
 FtMenuValueField g_menu_it_player2_keys_rear_view_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][7], 32, 59, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][7], 32, 59, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x004850D0 g_FtMenuObjectBank2Record8Items. */
 FtMenuItem g_menu_it_player2_keys_items[8] = {
@@ -5967,7 +5967,7 @@ FtMenuTextElement g_menu_it_player1_options_pedals_calibration_captions[2] = {
 
 /* Origine : 0x004863E8 g_FtMenuValueField_004863E8. */
 FtMenuValueField g_menu_it_player1_options_name_value_field =
-    { 0, (unsigned char *)&g_settings_menu.participant_names[0][0], 4, -36, 3, 2, 31748, 0, 1, 0 };
+    { 0, (unsigned char *)&g_settings_menu.participant_names[0][0], 4, -36, 3, 2, 4, '|', 0, 1, 0 };
 
 /* Origine : 0x00486400 g_FtMenuObjectBank2Record12Items. */
 FtMenuItem g_menu_it_player1_options_items[7] = {
@@ -6040,7 +6040,7 @@ FtMenuTextElement g_menu_it_player2_options_pedals_calibration_captions[2] = {
 
 /* Origine : 0x00486798 g_FtMenuValueField_00486798. */
 FtMenuValueField g_menu_it_player2_options_name_value_field =
-    { 0, (unsigned char *)&g_settings_menu.player2_name[0], 4, -36, 3, 2, 31748, 0, 1, 0 };
+    { 0, (unsigned char *)&g_settings_menu.player2_name[0], 4, -36, 3, 2, 4, '|', 0, 1, 0 };
 
 /* Origine : 0x004867B0 g_FtMenuObjectBank2Record13Items. */
 FtMenuItem g_menu_it_player2_options_items[7] = {
@@ -6504,35 +6504,35 @@ FtMenuTextElement g_menu_es_player1_keys_rear_view_captions[2] = {
 
 /* Origine : 0x00487C58 g_FtMenuValueField_00487C58. */
 FtMenuValueField g_menu_es_player1_keys_turn_left_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][0], 32, -74, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][0], 32, -74, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00487C70 g_FtMenuValueField_00487C70. */
 FtMenuValueField g_menu_es_player1_keys_turn_right_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][1], 32, -55, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][1], 32, -55, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00487C88 g_FtMenuValueField_00487C88. */
 FtMenuValueField g_menu_es_player1_keys_accelerate_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][2], 32, -36, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][2], 32, -36, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00487CA0 g_FtMenuValueField_00487CA0. */
 FtMenuValueField g_menu_es_player1_keys_brake_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][3], 32, -17, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][3], 32, -17, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00487CB8 g_FtMenuValueField_00487CB8. */
 FtMenuValueField g_menu_es_player1_keys_gear_up_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][4], 32, 2, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][4], 32, 2, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00487CD0 g_FtMenuValueField_00487CD0. */
 FtMenuValueField g_menu_es_player1_keys_gear_down_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][5], 32, 21, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][5], 32, 21, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00487CE8 g_FtMenuValueField_00487CE8. */
 FtMenuValueField g_menu_es_player1_keys_boost_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][6], 32, 40, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][6], 32, 40, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00487D00 g_FtMenuValueField_00487D00. */
 FtMenuValueField g_menu_es_player1_keys_rear_view_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][7], 32, 59, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][7], 32, 59, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00487D18 g_FtMenuObjectBank3Record7Items. */
 FtMenuItem g_menu_es_player1_keys_items[8] = {
@@ -6596,35 +6596,35 @@ FtMenuTextElement g_menu_es_player2_keys_rear_view_captions[2] = {
 
 /* Origine : 0x00487F78 g_FtMenuValueField_00487F78. */
 FtMenuValueField g_menu_es_player2_keys_turn_left_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][0], 32, -74, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][0], 32, -74, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00487F90 g_FtMenuValueField_00487F90. */
 FtMenuValueField g_menu_es_player2_keys_turn_right_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][1], 32, -55, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][1], 32, -55, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00487FA8 g_FtMenuValueField_00487FA8. */
 FtMenuValueField g_menu_es_player2_keys_accelerate_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][2], 32, -36, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][2], 32, -36, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00487FC0 g_FtMenuValueField_00487FC0. */
 FtMenuValueField g_menu_es_player2_keys_brake_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][3], 32, -17, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][3], 32, -17, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00487FD8 g_FtMenuValueField_00487FD8. */
 FtMenuValueField g_menu_es_player2_keys_gear_up_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][4], 32, 2, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][4], 32, 2, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00487FF0 g_FtMenuValueField_00487FF0. */
 FtMenuValueField g_menu_es_player2_keys_gear_down_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][5], 32, 21, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][5], 32, 21, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00488008 g_FtMenuValueField_00488008. */
 FtMenuValueField g_menu_es_player2_keys_boost_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][6], 32, 40, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][6], 32, 40, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00488020 g_FtMenuValueField_00488020. */
 FtMenuValueField g_menu_es_player2_keys_rear_view_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][7], 32, 59, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][7], 32, 59, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x00488038 g_FtMenuObjectBank3Record8Items. */
 FtMenuItem g_menu_es_player2_keys_items[8] = {
@@ -6920,7 +6920,7 @@ FtMenuTextElement g_menu_es_player1_options_pedals_calibration_captions[2] = {
 
 /* Origine : 0x00489350 g_FtMenuValueField_00489350. */
 FtMenuValueField g_menu_es_player1_options_name_value_field =
-    { 0, (unsigned char *)&g_settings_menu.participant_names[0][0], 25, -36, 3, 2, 31748, 0, 1, 0 };
+    { 0, (unsigned char *)&g_settings_menu.participant_names[0][0], 25, -36, 3, 2, 4, '|', 0, 1, 0 };
 
 /* Origine : 0x00489368 g_FtMenuObjectBank3Record12Items. */
 FtMenuItem g_menu_es_player1_options_items[7] = {
@@ -6993,7 +6993,7 @@ FtMenuTextElement g_menu_es_player2_options_pedals_calibration_captions[2] = {
 
 /* Origine : 0x00489700 g_FtMenuValueField_00489700. */
 FtMenuValueField g_menu_es_player2_options_name_value_field =
-    { 0, (unsigned char *)&g_settings_menu.player2_name[0], 25, -36, 3, 2, 31748, 0, 1, 0 };
+    { 0, (unsigned char *)&g_settings_menu.player2_name[0], 25, -36, 3, 2, 4, '|', 0, 1, 0 };
 
 /* Origine : 0x00489718 g_FtMenuObjectBank3Record13Items. */
 FtMenuItem g_menu_es_player2_options_items[7] = {
@@ -7457,35 +7457,35 @@ FtMenuTextElement g_menu_sv_player1_keys_rear_view_captions[2] = {
 
 /* Origine : 0x0048ABC0 g_FtMenuValueField_0048ABC0. */
 FtMenuValueField g_menu_sv_player1_keys_turn_left_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][0], 24, -74, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][0], 24, -74, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0048ABD8 g_FtMenuValueField_0048ABD8. */
 FtMenuValueField g_menu_sv_player1_keys_turn_right_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][1], 24, -55, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][1], 24, -55, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0048ABF0 g_FtMenuValueField_0048ABF0. */
 FtMenuValueField g_menu_sv_player1_keys_accelerate_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][2], 24, -36, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][2], 24, -36, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0048AC08 g_FtMenuValueField_0048AC08. */
 FtMenuValueField g_menu_sv_player1_keys_brake_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][3], 24, -17, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][3], 24, -17, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0048AC20 g_FtMenuValueField_0048AC20. */
 FtMenuValueField g_menu_sv_player1_keys_gear_up_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][4], 24, 2, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][4], 24, 2, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0048AC38 g_FtMenuValueField_0048AC38. */
 FtMenuValueField g_menu_sv_player1_keys_gear_down_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][5], 24, 21, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][5], 24, 21, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0048AC50 g_FtMenuValueField_0048AC50. */
 FtMenuValueField g_menu_sv_player1_keys_boost_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][6], 24, 40, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][6], 24, 40, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0048AC68 g_FtMenuValueField_0048AC68. */
 FtMenuValueField g_menu_sv_player1_keys_rear_view_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][7], 24, 59, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][7], 24, 59, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0048AC80 g_FtMenuObjectBank4Record7Items. */
 FtMenuItem g_menu_sv_player1_keys_items[8] = {
@@ -7549,35 +7549,35 @@ FtMenuTextElement g_menu_sv_player2_keys_rear_view_captions[2] = {
 
 /* Origine : 0x0048AEE0 g_FtMenuValueField_0048AEE0. */
 FtMenuValueField g_menu_sv_player2_keys_turn_left_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][0], 24, -74, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][0], 24, -74, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0048AEF8 g_FtMenuValueField_0048AEF8. */
 FtMenuValueField g_menu_sv_player2_keys_turn_right_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][1], 24, -55, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][1], 24, -55, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0048AF10 g_FtMenuValueField_0048AF10. */
 FtMenuValueField g_menu_sv_player2_keys_accelerate_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][2], 24, -36, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][2], 24, -36, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0048AF28 g_FtMenuValueField_0048AF28. */
 FtMenuValueField g_menu_sv_player2_keys_brake_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][3], 24, -17, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][3], 24, -17, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0048AF40 g_FtMenuValueField_0048AF40. */
 FtMenuValueField g_menu_sv_player2_keys_gear_up_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][4], 24, 2, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][4], 24, 2, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0048AF58 g_FtMenuValueField_0048AF58. */
 FtMenuValueField g_menu_sv_player2_keys_gear_down_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][5], 24, 21, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][5], 24, 21, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0048AF70 g_FtMenuValueField_0048AF70. */
 FtMenuValueField g_menu_sv_player2_keys_boost_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][6], 24, 40, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][6], 24, 40, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0048AF88 g_FtMenuValueField_0048AF88. */
 FtMenuValueField g_menu_sv_player2_keys_rear_view_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][7], 24, 59, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][7], 24, 59, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0048AFA0 g_FtMenuObjectBank4Record8Items. */
 FtMenuItem g_menu_sv_player2_keys_items[8] = {
@@ -7873,7 +7873,7 @@ FtMenuTextElement g_menu_sv_player1_options_pedals_calibration_captions[2] = {
 
 /* Origine : 0x0048C2B8 g_FtMenuValueField_0048C2B8. */
 FtMenuValueField g_menu_sv_player1_options_name_value_field =
-    { 0, (unsigned char *)&g_settings_menu.participant_names[0][0], 18, -36, 3, 2, 31748, 0, 1, 0 };
+    { 0, (unsigned char *)&g_settings_menu.participant_names[0][0], 18, -36, 3, 2, 4, '|', 0, 1, 0 };
 
 /* Origine : 0x0048C2D0 g_FtMenuObjectBank4Record12Items. */
 FtMenuItem g_menu_sv_player1_options_items[7] = {
@@ -7946,7 +7946,7 @@ FtMenuTextElement g_menu_sv_player2_options_pedals_calibration_captions[2] = {
 
 /* Origine : 0x0048C668 g_FtMenuValueField_0048C668. */
 FtMenuValueField g_menu_sv_player2_options_name_value_field =
-    { 0, (unsigned char *)&g_settings_menu.player2_name[0], 18, -36, 3, 2, 31748, 0, 1, 0 };
+    { 0, (unsigned char *)&g_settings_menu.player2_name[0], 18, -36, 3, 2, 4, '|', 0, 1, 0 };
 
 /* Origine : 0x0048C680 g_FtMenuObjectBank4Record13Items. */
 FtMenuItem g_menu_sv_player2_options_items[7] = {
@@ -8410,35 +8410,35 @@ FtMenuTextElement g_menu_fr_player1_keys_rear_view_captions[2] = {
 
 /* Origine : 0x0048DB28 g_FtMenuValueField_0048DB28. */
 FtMenuValueField g_menu_fr_player1_keys_turn_left_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][0], 28, -74, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][0], 28, -74, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0048DB40 g_FtMenuValueField_0048DB40. */
 FtMenuValueField g_menu_fr_player1_keys_turn_right_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][1], 28, -55, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][1], 28, -55, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0048DB58 g_FtMenuValueField_0048DB58. */
 FtMenuValueField g_menu_fr_player1_keys_accelerate_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][2], 28, -36, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][2], 28, -36, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0048DB70 g_FtMenuValueField_0048DB70. */
 FtMenuValueField g_menu_fr_player1_keys_brake_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][3], 28, -17, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][3], 28, -17, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0048DB88 g_FtMenuValueField_0048DB88. */
 FtMenuValueField g_menu_fr_player1_keys_gear_up_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][4], 28, 2, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][4], 28, 2, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0048DBA0 g_FtMenuValueField_0048DBA0. */
 FtMenuValueField g_menu_fr_player1_keys_gear_down_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][5], 28, 21, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][5], 28, 21, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0048DBB8 g_FtMenuValueField_0048DBB8. */
 FtMenuValueField g_menu_fr_player1_keys_boost_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][6], 28, 40, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][6], 28, 40, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0048DBD0 g_FtMenuValueField_0048DBD0. */
 FtMenuValueField g_menu_fr_player1_keys_rear_view_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][7], 28, 59, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[0][7], 28, 59, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0048DBE8 g_FtMenuObjectBank5Record7Items. */
 FtMenuItem g_menu_fr_player1_keys_items[8] = {
@@ -8502,35 +8502,35 @@ FtMenuTextElement g_menu_fr_player2_keys_rear_view_captions[2] = {
 
 /* Origine : 0x0048DE48 g_FtMenuValueField_0048DE48. */
 FtMenuValueField g_menu_fr_player2_keys_turn_left_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][0], 28, -74, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][0], 28, -74, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0048DE60 g_FtMenuValueField_0048DE60. */
 FtMenuValueField g_menu_fr_player2_keys_turn_right_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][1], 28, -55, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][1], 28, -55, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0048DE78 g_FtMenuValueField_0048DE78. */
 FtMenuValueField g_menu_fr_player2_keys_accelerate_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][2], 28, -36, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][2], 28, -36, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0048DE90 g_FtMenuValueField_0048DE90. */
 FtMenuValueField g_menu_fr_player2_keys_brake_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][3], 28, -17, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][3], 28, -17, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0048DEA8 g_FtMenuValueField_0048DEA8. */
 FtMenuValueField g_menu_fr_player2_keys_gear_up_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][4], 28, 2, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][4], 28, 2, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0048DEC0 g_FtMenuValueField_0048DEC0. */
 FtMenuValueField g_menu_fr_player2_keys_gear_down_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][5], 28, 21, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][5], 28, 21, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0048DED8 g_FtMenuValueField_0048DED8. */
 FtMenuValueField g_menu_fr_player2_keys_boost_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][6], 28, 40, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][6], 28, 40, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0048DEF0 g_FtMenuValueField_0048DEF0. */
 FtMenuValueField g_menu_fr_player2_keys_rear_view_value_field =
-    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][7], 28, 59, 3, 2, 31745, 0, 3, 0 };
+    { 0, (unsigned char *)&g_settings_menu.key_bindings[1][7], 28, 59, 3, 2, 1, '|', 0, 3, 0 };
 
 /* Origine : 0x0048DF08 g_FtMenuObjectBank5Record8Items. */
 FtMenuItem g_menu_fr_player2_keys_items[8] = {
@@ -8826,7 +8826,7 @@ FtMenuTextElement g_menu_fr_player1_options_pedals_calibration_captions[2] = {
 
 /* Origine : 0x0048F220 g_FtMenuValueField_0048F220. */
 FtMenuValueField g_menu_fr_player1_options_name_value_field =
-    { 0, (unsigned char *)&g_settings_menu.participant_names[0][0], 31, -36, 3, 2, 31748, 0, 1, 0 };
+    { 0, (unsigned char *)&g_settings_menu.participant_names[0][0], 31, -36, 3, 2, 4, '|', 0, 1, 0 };
 
 /* Origine : 0x0048F238 g_FtMenuObjectBank5Record12Items. */
 FtMenuItem g_menu_fr_player1_options_items[7] = {
@@ -8899,7 +8899,7 @@ FtMenuTextElement g_menu_fr_player2_options_pedals_calibration_captions[2] = {
 
 /* Origine : 0x0048F5D0 g_FtMenuValueField_0048F5D0. */
 FtMenuValueField g_menu_fr_player2_options_name_value_field =
-    { 0, (unsigned char *)&g_settings_menu.player2_name[0], 31, -36, 3, 2, 31748, 0, 1, 0 };
+    { 0, (unsigned char *)&g_settings_menu.player2_name[0], 31, -36, 3, 2, 4, '|', 0, 1, 0 };
 
 /* Origine : 0x0048F5E8 g_FtMenuObjectBank5Record13Items. */
 FtMenuItem g_menu_fr_player2_options_items[7] = {

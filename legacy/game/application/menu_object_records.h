@@ -38,17 +38,19 @@ typedef struct FtMenuTextElement {
     int16_t font_index;                                 /* +0x16 */
 } FtMenuTextElement;
 
+/* Valeur modifiable d'une entrée (nom saisi ou touche affectée), dessinée après ses libellés. */
 typedef struct FtMenuValueField {
-    int32_t field_00;                                   /* +0x00 */
-    unsigned char *value;                               /* +0x04 */
+    const FtMenuTextElement *editing_caption;           /* +0x00 dessiné pendant la saisie (aucun dans le jeu) */
+    unsigned char *value;                               /* +0x04 texte, ou code de touche si kind vaut 3 */
     int16_t x;                                          /* +0x08 */
     int16_t y;                                          /* +0x0A */
-    int16_t font_index;                                 /* +0x0C */
-    int16_t field_0E;                                   /* +0x0E */
-    int16_t field_10;                                   /* +0x10 */
-    int16_t field_12;                                   /* +0x12 */
-    int16_t kind;                                       /* +0x14 */
-    int16_t field_16;                                   /* +0x16 */
+    int16_t selected_font_index;                        /* +0x0C police quand l'entrée est choisie */
+    int16_t font_index;                                 /* +0x0E police sinon */
+    uint8_t max_length;                                 /* +0x10 taille du texte, zéro final compris (1 : touche, 4 : nom de 3 lettres) */
+    char cursor_character;                              /* +0x11 ajouté au texte en saisie ('|') */
+    int16_t cursor_blink_period;                        /* +0x12 en millisecondes ; 0 : curseur fixe */
+    int16_t kind;                                       /* +0x14 1 : texte, 3 : touche */
+    int16_t reserved_16;                                /* +0x16 0 dans toutes les pages */
 } FtMenuValueField;
 
 typedef struct FtMenuItem {
