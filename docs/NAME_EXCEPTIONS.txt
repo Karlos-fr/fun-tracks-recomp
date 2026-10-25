@@ -179,5 +179,3 @@ legacy/game/world/track_geometry_loading.h
 legacy/game/world/transparent_sprite_object_update.c
 legacy/game/world/world_geometry_pipeline.c
 legacy/game/world/world_geometry_pipeline.h
-legacy/world/renderer/world_scene.c
-legacy/world/renderer/world_scene.h

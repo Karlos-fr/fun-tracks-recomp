@@ -21,8 +21,8 @@ extern long g_application_initialization_dispatched; /* 0x00493790, proven */
 extern long g_application_shutdown_completed; /* 0x00493794, proven */
 extern unsigned char g_app_flying_parts_smoke_frames[400]; /* 0x004980F8, proven_role_not_named */
 extern unsigned char g_app_flying_parts_flame_frames[256]; /* 0x00498288, proven_role_not_named */
-extern int32_t g_FtWorldState49C9A4; /* 0x0049C9A4, proven_role_not_named */
-extern int32_t g_FtWorldState49C9B4; /* 0x0049C9B4, proven_role_not_named */
+extern int32_t g_scene_texture_detail_enabled; /* 0x0049C9A4, proven_role_not_named */
+extern int32_t g_scene_memory_sample_frame; /* 0x0049C9B4, proven_role_not_named */
 extern int32_t g_raster_edge_rows_allocated; /* 0x004B3CDC, proven */
 extern int32_t g_direct_input_timer_mode_enabled; /* 0x004BA654, proven */
 extern uint8_t g_keyboard_code_to_text[84]; /* 0x004BA658, proven */
