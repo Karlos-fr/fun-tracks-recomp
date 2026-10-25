@@ -4,6 +4,7 @@
  * process_main_menu_input_and_state.c, update_and_render_main_menu.c and
  * render_main_menu_screen.c. */
 #include "base_types.h"
+#include "renderer/cdp_types.h"
 #include "renderer/software_render_parameters.h"
 #include "application/record_bank_initialization.h"
 #include "application/menu_object_records.h"
@@ -225,14 +226,15 @@ extern int32_t g_render_sequence_record_index;
 extern FtAddress32 g_render_sequence_record_table;
 extern int32_t g_render_sequence_frame_index;
 extern int32_t g_render_sequence_record_table_byte_size;
-extern uint8_t g_FtObservedAbsoluteData_004BE5A8[12];
+extern double g_menu_ripple_in_time;
+extern FtAddress32 g_menu_palette;
 extern int g_FtRendererSavedCurrentEntryIndex4C532C;
 extern uint8_t g_FtObservedAbsoluteData_004BE6D8[4];
 extern uint8_t g_FtObservedDataBlock_00404A40_004C50E4[16];
 extern uint8_t g_FtObservedDataBlock_00404A40_004BEB20[24];
 extern uint8_t g_FtObservedAbsoluteData_0047DC60[4];
 extern int g_FtMenuFramebufferClearField1;
-extern uint8_t g_FtObservedAbsoluteData_004BE5B8[36];
+extern FtCdpDecoder g_menu_intro_decoder;
 extern unsigned char g_keyboard_scan_code_names[];
 extern int32_t g_FtLftFontSlotLoadedByOffset5C80B0[13093];
 extern void (__cdecl *g_render_default_transition_callbacks[5])(long unused, unsigned char code);

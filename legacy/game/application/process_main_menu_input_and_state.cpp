@@ -22,6 +22,7 @@ extern "C" {
 #include "application/menu_text_tables.h"
 
 #include "base_types.h"
+#include "renderer/cdp_types.h"
 
 #include "base_types.h"
 
@@ -3025,7 +3026,8 @@ extern double g_menu_voice_timer;
 extern unsigned char g_FtObservedDataBlock_00404A40_004BE768[100];
 extern unsigned char g_FtObservedDataBlock_00404A40_004BE8C8[600];
 extern FtAddress32 g_FtObservedPointer_0047DC48;
-extern uint8_t g_FtObservedAbsoluteData_004BE5A8[12];
+extern double g_menu_ripple_in_time;
+extern FtAddress32 g_menu_palette;
 /* This declaration order restores the menu-gate loads and the secondary-list
  * owner reload under MSVC 4.2 /O2 /G5; all neighboring bodies stay unchanged. */
 
@@ -3060,7 +3062,7 @@ extern double g_menu_intro_frame_time;
 extern long g_menu_page_entry_frame_count;
 extern long g_menu_intro_frame_index;
 extern int32_t g_app_system_font_handles[8];
-extern uint8_t g_FtObservedAbsoluteData_004BE5B8[36];
+extern FtCdpDecoder g_menu_intro_decoder;
 extern uint8_t g_FtObservedAbsoluteData_004BE878[32];
 extern uint8_t g_FtObservedAbsoluteData_004BE720[8];
 
@@ -3304,11 +3306,11 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
 
                 memset(g_FtSoftwareFramebufferByOffset4BE840, 0, 0xFA00);
                 ft_gfx_present_software_framebuffer();
-                (*(int *)g_FtObservedAbsoluteData_004BE5B8) = (*(int *)(g_FtObservedAbsoluteData_004BE878 + 0x8));
-                (*(int *)(g_FtObservedAbsoluteData_004BE5B8 + 0x4)) = (int)g_FtSoftwareFramebufferByOffset4BE840;
-                ft_gfx_initialize_cdp_decoder_from_file_data(&(*(int *)g_FtObservedAbsoluteData_004BE5B8));
+                g_menu_intro_decoder.file_data = (*(int *)(g_FtObservedAbsoluteData_004BE878 + 0x8));
+                g_menu_intro_decoder.output_pixels = (int)g_FtSoftwareFramebufferByOffset4BE840;
+                ft_gfx_initialize_cdp_decoder_from_file_data(&g_menu_intro_decoder);
             } else {
-                (*(double *)g_FtObservedAbsoluteData_004BE5A8) = 0.01;
+                g_menu_ripple_in_time = 0.01;
                 ft_audio_release_sound_resource_allocation_by_index(0, 0, 3);
                 ft_app_initialize_menu_canada_scene_resources();
             }

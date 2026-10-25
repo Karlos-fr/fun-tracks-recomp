@@ -1,6 +1,7 @@
 #ifndef FUNTRACKS_DISPLAY_MENU_RUNTIME_H
 #define FUNTRACKS_DISPLAY_MENU_RUNTIME_H
 #include "base_types.h"
+#include "renderer/cdp_types.h"
 #include "renderer/software_render_parameters.h"
 #include "audio/audio.h"
 #include "application/record_bank_initialization.h"
@@ -55,9 +56,10 @@ extern long g_FtCheatStateDirtyFlagByOffset4BE58C;
 extern long g_menu_local_ready_state;
 extern double g_menu_credits_time;
 extern long g_menu_frontend_result;
-extern unsigned char g_FtObservedAbsoluteData_004BE5A8[12];
+extern double g_menu_ripple_in_time;
+extern FtAddress32 g_menu_palette;
 extern long g_menu_sound_output_level;
-extern unsigned char g_FtObservedAbsoluteData_004BE5B8[36];
+extern FtCdpDecoder g_menu_intro_decoder;
 extern unsigned char g_FtObservedAbsoluteData_004BE5E0[16];
 extern long g_menu_sound_available;
 extern FtAddress32 g_menu_car_mesh_file;
@@ -158,7 +160,8 @@ extern long g_app_system_font_handles[8];
 extern long g_menu_local_ready_state;
 extern double g_menu_credits_time;
 extern long g_menu_frontend_result;
-extern unsigned char g_FtObservedAbsoluteData_004BE5A8[12];
+extern double g_menu_ripple_in_time;
+extern FtAddress32 g_menu_palette;
 extern FtAddress32 g_menu_car_mesh_file;
 extern FtAddress32 g_menu_script_file;
 extern long g_menu_car_carousel_direction;
@@ -196,7 +199,7 @@ extern unsigned char g_FtOpaqueZeroFillRegion_004BE7D0[48];
 extern unsigned char g_FtObservedAbsoluteData_004BE614[24];
 extern long g_FtCheatSelectionRefreshFlagByOffset4BE728;
 extern FtAddress32 g_software_render_shared_workspace;
-extern char g_FtString0047E938[23];
+extern char g_menu_palette_file[23];
 extern FtAddress32 g_app_system_graphics_data;
 extern unsigned char g_FtObservedAbsoluteData_004BEB48[4];
 extern unsigned char g_FtObservedAbsoluteData_004BE8A8[4];

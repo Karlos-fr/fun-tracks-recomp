@@ -22,7 +22,7 @@ extern "C" {
 #define FT_ADDRESS_IN(block, offset) (*(FtAddress32 *)(void *)((block) + (offset)))
 #define FT_DOUBLE_IN(block, offset) (*(double *)(void *)((block) + (offset)))
 
-#define FT_FRONTEND_TIMER_C FT_DOUBLE_IN(g_FtObservedAbsoluteData_004BE5A8, 0)
+#define FT_FRONTEND_TIMER_C g_menu_ripple_in_time
 
 /* Menu resource state. */
 #define FT_MENU_FILE_WRITTEN (*(long *)(g_FtObservedAbsoluteData_004BE820 + 0x8))
@@ -125,7 +125,7 @@ long ft_gfx_initialize_menu_resources_and_state(void)
 
     allocation = (FtAddress32)(unsigned long)operator new(768);
     FT_MENU_ALLOC_D = allocation;
-    ft_file_read_exact_file_slice_at_offset(g_FtString0047E938, (void *)(unsigned long)allocation, 768, 8);
+    ft_file_read_exact_file_slice_at_offset(g_menu_palette_file, (void *)(unsigned long)allocation, 768, 8);
 
     allocation = (FtAddress32)(unsigned long)operator new(124806);
     FT_MENU_ALLOC_E = allocation;

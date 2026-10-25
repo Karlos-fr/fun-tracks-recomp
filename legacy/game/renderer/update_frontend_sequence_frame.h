@@ -5,14 +5,15 @@
 
 extern uint8_t g_FtObservedAbsoluteData_0047DC40[4];
 extern char g_menu_table_path[23];
-extern char g_FtString0047E938[23];
+extern char g_menu_palette_file[23];
 extern FtAddress32 g_menu_world_object_records;
 extern long g_menu_sound_output_level;
 extern long g_menu_local_ready_state;
 extern double g_menu_credits_time;
 extern long g_menu_frontend_result;
-extern uint8_t g_FtObservedAbsoluteData_004BE5A8[12];
-extern uint8_t g_FtObservedAbsoluteData_004BE5B8[36];
+extern double g_menu_ripple_in_time;
+extern FtAddress32 g_menu_palette;
+extern FtCdpDecoder g_menu_intro_decoder;
 extern uint8_t g_FtObservedAbsoluteData_004BE5E0[16];
 extern long g_menu_sound_available;
 extern FtAddress32 g_menu_car_mesh_file;

@@ -30,8 +30,6 @@ extern "C" {
 #define FT_DOUBLE_IN(block, offset) (*(double *)(void *)((block) + (offset)))
 
 /* Menu scene views used by ft_gfx_initialize_menu_scene_resources. */
-#define g_FtAlias_g_FtObservedAbsoluteData_004BE5A8_004BE5B0 \
-    (*(FtAddress32 *)(void *)(g_FtObservedAbsoluteData_004BE5A8 + 8))
 #define g_FtAlias_g_FtObservedAbsoluteData_004BE86C_004BE870 \
     (*(FtAddress32 *)(void *)((unsigned char *)g_FtObservedAbsoluteData_004BE86C + 4))
 
@@ -46,11 +44,11 @@ extern "C" {
 #define FT_FRONTEND_COUNTER_B g_menu_local_ready_state
 #define FT_FRONTEND_TIMER_B g_menu_credits_time
 #define FT_FRONTEND_RESULT g_menu_frontend_result
-#define FT_FRONTEND_TIMER_C FT_DOUBLE_IN(g_FtObservedAbsoluteData_004BE5A8, 0)
-#define FT_FRONTEND_PALETTE_B FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE5A8, 8)
-#define FT_FRONTEND_DECODER FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE5B8, 0)
-#define FT_FRONTEND_PALETTE_C FT_ADDRESS_IN((g_FtObservedAbsoluteData_004BE5B8 + 16), 0)
-#define FT_FRONTEND_PALETTE_MODE FT_WORD_IN((g_FtObservedAbsoluteData_004BE5B8 + 16), 4)
+#define FT_FRONTEND_TIMER_C g_menu_ripple_in_time
+#define FT_FRONTEND_PALETTE_B (*(unsigned long *)&g_menu_palette)
+#define FT_FRONTEND_DECODER g_menu_intro_decoder.file_data
+#define FT_FRONTEND_PALETTE_C g_menu_intro_decoder.palette
+#define FT_FRONTEND_PALETTE_MODE g_menu_intro_decoder.frame_index
 #define FT_FRONTEND_INPUT_STATE g_menu_car_carousel_direction
 #define FT_FRONTEND_RUNNING g_menu_skip_frontend_update
 #define FT_FRONTEND_AUDIO_WAIT g_menu_cd_check_timer
@@ -127,8 +125,8 @@ extern "C" {
 /* Origine : 0x0047E920 g_FtMenuTablePath. */
 char g_menu_table_path[23] = "baltazar\\data\\menu.tab";
 
-// GLOBAL: FUNWIN 0x0047E938
-char g_FtString0047E938[23] = "baltazar\\data\\menu.col";
+/* Origine : 0x0047E938 g_FtString0047E938. */
+char g_menu_palette_file[23] = "baltazar\\data\\menu.col";
 
 /* The 352-byte menu world-object block is allocated by the C++ dynamic
  * initializer of this global: MSVC emits $E2 (0x00402970, jmp $E1) and $E1
@@ -143,9 +141,10 @@ extern long g_menu_local_ready_state;
 extern double g_menu_credits_time;
 extern long g_menu_frontend_result;
 
-extern uint8_t g_FtObservedAbsoluteData_004BE5A8[12];
+extern double g_menu_ripple_in_time;
+extern FtAddress32 g_menu_palette;
 
-extern uint8_t g_FtObservedAbsoluteData_004BE5B8[36];
+extern FtCdpDecoder g_menu_intro_decoder;
 
 
 extern uint8_t g_FtObservedAbsoluteData_004BE5E0[16];
@@ -216,11 +215,11 @@ void ft_gfx_initialize_menu_scene_resources(void)
     FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE614, 0) =
         (FtAddress32)(uintptr_t)operator new(0x300);
     ft_file_read_exact_file_slice_at_offset(
-        g_FtString0047E938,
+        g_menu_palette_file,
         (void *)(uintptr_t)FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE614, 0),
         0x300,
         8);
-    g_FtAlias_g_FtObservedAbsoluteData_004BE5A8_004BE5B0 =
+    g_menu_palette =
         FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE614, 0);
 
     g_FtSoftwareFramebufferByOffset4BE840 =
@@ -229,7 +228,7 @@ void ft_gfx_initialize_menu_scene_resources(void)
     g_game_skip_display_mode_prepass_once = 1;
     g_game_main_render_state_address = render_target;
     ft_gfx_configure_current_display_mode();
-    ft_render_graphics_backend_dispatch30(g_FtAlias_g_FtObservedAbsoluteData_004BE5A8_004BE5B0);
+    ft_render_graphics_backend_dispatch30(g_menu_palette);
 
     if (*(FtAddress32 *)(uintptr_t)g_FtObservedAbsoluteData_0047DC60 != 0) {
         FtAddress32 cursor;
@@ -456,17 +455,17 @@ next_input_record:
                             FT_FRONTEND_DECODER_TIME = FT_FRONTEND_DECODER_TIME - 2.393103448275862;
                         }
                         ProcessSoundQueueIfFlag4BE874Set();
-                        if (ft_gfx_decode_next_cdp_frame((void *)g_FtObservedAbsoluteData_004BE5B8) == 0) {
+                        if (ft_gfx_decode_next_cdp_frame(&g_menu_intro_decoder) == 0) {
                             FT_FRONTEND_DECODER_FRAME = FT_FRONTEND_DECODER_FRAME + 1;
                             if (FT_FRONTEND_DECODER_FRAME == 6) {
                                 FT_FRONTEND_TIMER_A = 1278.0;
                             } else {
                                 FT_FRONTEND_DECODER = FT_FRONTEND_RESOURCES[FT_FRONTEND_DECODER_FRAME];
-                                ft_gfx_initialize_cdp_decoder_from_file_data((void *)g_FtObservedAbsoluteData_004BE5B8);
+                                ft_gfx_initialize_cdp_decoder_from_file_data(&g_menu_intro_decoder);
                             }
                         }
                         if (FT_FRONTEND_PALETTE_MODE == 2) {
-                            ft_gfx_upload_cdp_palette((void *)g_FtObservedAbsoluteData_004BE5B8);
+                            ft_gfx_upload_cdp_palette(&g_menu_intro_decoder);
                         }
                     }
                 }

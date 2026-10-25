@@ -17,7 +17,7 @@
 #define g_FtInputConfigPersistentField07 g_settings_menu.unlocked_bonus_car_count
 #define g_FtInputConfigPersistentField0B g_settings_menu.is_last_bonus_car_unlocked
 #define g_FtInputConfigPersistentField13 g_settings_menu.language
-#define FT_MENU_GRAPHICS_DISPATCH_ARGUMENT (*(FtAddress32 *)(void *)(g_FtObservedAbsoluteData_004BE5A8 + 8))
+#define FT_MENU_GRAPHICS_DISPATCH_ARGUMENT g_menu_palette
 #define FT_DIRECTPLAY_MODE_SELECTION (*(long *)(void *)g_FtObservedAbsoluteData_004BE634)
 #define FT_SESSION_SELECTION_STATE_ADDRESS ((FtAddress32)(uintptr_t)g_FtObservedAbsoluteData_004BE710)
 #define FT_DIRECTPLAY_LIST_REFRESH_FLAG (*(long *)(void *)g_FtObservedAbsoluteData_004BE718)

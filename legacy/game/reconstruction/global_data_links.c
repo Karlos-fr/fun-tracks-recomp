@@ -5,6 +5,7 @@
  */
 
 #include "base_types.h"
+#include "renderer/cdp_types.h"
 #include "renderer/resource_memory.h"
 #include "application/menu_object_records.h"
 
@@ -605,10 +606,15 @@ double g_menu_credits_time;
 /** Résultat du frontend rendu chaque image : 1 rester dans les menus, 2 lancer la course, 3 quitter le jeu. */
 /* Origine : 0x004BE5A0 g_FtObservedAbsoluteData_004BE594+0xc. */
 long g_menu_frontend_result;
-// GLOBAL: FUNWIN 0x004BE5A8
-uint8_t g_FtObservedAbsoluteData_004BE5A8[12];
-// GLOBAL: FUNWIN 0x004BE5B8
-uint8_t g_FtObservedAbsoluteData_004BE5B8[36];
+/** Temps de la vague d'entrée dans la scène du menu (0 : aucune) ; elle dure 28,8 unités. */
+/* Origine : 0x004BE5A8 g_FtObservedAbsoluteData_004BE5A8+0x0. */
+double g_menu_ripple_in_time;
+/** Palette des menus (768 octets lus dans le fichier de palette), installée à l'affichage des menus. */
+/* Origine : 0x004BE5B0 g_FtObservedAbsoluteData_004BE5A8+0x8. */
+FtAddress32 g_menu_palette;
+/** Décodeur de l'animation CDP d'introduction du frontend (ign*.cdp), image après image. */
+/* Origine : 0x004BE5B8 g_FtObservedAbsoluteData_004BE5B8. */
+FtCdpDecoder g_menu_intro_decoder;
 // GLOBAL: FUNWIN 0x004BE5E0
 uint8_t g_FtObservedAbsoluteData_004BE5E0[16];
 /* Origine : 0x004BE5F0 g_FtMenuSoundAvailable. */

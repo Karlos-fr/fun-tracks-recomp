@@ -228,7 +228,8 @@ extern uint8_t g_keyboard_key_name_storage[1976]; /* 0x00492AF0; +1720 = default
 
 extern int32_t g_app_fullscreen_graphics_mode_enabled;
 extern int32_t g_graphics_mode_switch_in_progress;
-extern uint8_t g_FtObservedAbsoluteData_004BE5A8[12];
+extern double g_menu_ripple_in_time;
+extern FtAddress32 g_menu_palette;
 extern uint8_t g_FtObservedAbsoluteData_004BE634[4];
 extern int32_t g_game_skip_display_mode_prepass_once;
 extern uint8_t g_FtObservedAbsoluteData_004BE710[4];

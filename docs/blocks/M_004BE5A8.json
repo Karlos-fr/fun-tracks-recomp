@@ -1,0 +1,6 @@
+{"block": "g_FtObservedAbsoluteData_004BE5A8", "address": "0x004BE5A8",
+ "aliases": {"g_FtAlias_g_FtObservedAbsoluteData_004BE5A8_004BE5B0": 8},
+ "fields": [
+  {"offset": 0, "name": "g_menu_ripple_in_time", "type": "double", "doc": "Temps de la vague d'entrée dans la scène du menu (0 : aucune) ; elle dure 28,8 unités."},
+  {"offset": 8, "name": "g_menu_palette", "type": "FtAddress32", "doc": "Palette des menus (768 octets lus dans le fichier de palette), installée à l'affichage des menus."}
+ ]}
