@@ -1,14 +1,4 @@
 # Fichiers exemptés de tools/check_names.ps1 : code importé du decomp pas encore renommé (étape 4).
 # Un chemin relatif ou un motif par ligne ; un module renommé sort de la liste, qui doit être vide à
 # la fin de l'étape 4. Elle sert donc aussi de suivi de l'avancement.
-legacy/game/application/race_loading.c
-legacy/game/simulation/car_simulation_runtime.h
-legacy/game/simulation/car_track_debug.c
-legacy/game/simulation/car_track_debug.h
-legacy/game/simulation/change_car_mesh_for_state.c
 legacy/game/simulation/dynamic_world_simulation.h
-legacy/game/simulation/process_active_car_effect_set0.c
-legacy/game/simulation/update_car_track_interaction.c
-legacy/game/simulation/update_collision_object.c
-legacy/game/world/track_geometry_loading.c
-legacy/game/world/track_geometry_loading.h

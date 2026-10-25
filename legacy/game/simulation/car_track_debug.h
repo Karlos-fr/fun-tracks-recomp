@@ -3,6 +3,7 @@
 #include "base_types.h"
 #include "reconstruction/global_data_links.h"
 #include "simulation/car.h"
+#include "world/track_geometry_loading.h"
 #pragma pack(push, 8)
 /* Sommet d'un maillage du décor (12 octets) ; seule la hauteur est lue. */
 typedef struct FtIndexedTripletValue {
@@ -55,54 +56,6 @@ enum FtSimTrackInteractionStrides {
 #pragma pack(push, 4)
 #pragma pack(pop)
 #pragma pack(push, 4)
-typedef struct FtTrackInteractionWorkRecord {
-    double field_00;              /* 0x00 */
-    unsigned char pad_0008[8];
-    double field_10;              /* 0x10 */
-    double field_18;              /* 0x18 */
-    double field_20;              /* 0x20 */
-    double field_28;              /* 0x28 */
-    unsigned char pad_0030[0x38 - 0x30];
-    double field_38;              /* 0x38 */
-    double field_40;              /* 0x40 */
-    unsigned char pad_0048[0x54 - 0x48];
-    long throttle_command;        /* 0x54, dernière commande d'accélération (0 à 100), barre de mise au point */
-    double field_58;              /* 0x58 */
-    long field_60;                /* 0x60 */
-    short field_64;               /* 0x64 */
-    short field_66;               /* 0x66 */
-    long direction_68;            /* 0x68 */
-    double randomized_6c;         /* 0x6c */
-    double output_74;             /* 0x74 */
-} FtTrackInteractionWorkRecord;
-#pragma pack(pop)
-#pragma pack(push, 4)
-typedef struct FtTrackInteractionEnvironmentEntry {
-    long field_00;                /* 0x00 */
-    FtAddress32 detail_04;        /* 0x04 */
-} FtTrackInteractionEnvironmentEntry;
-#pragma pack(pop)
-#pragma pack(push, 2)
-typedef struct FtTrackInteractionRoadDetail {
-    unsigned char kind_00;        /* 0x00 */
-    signed char field_01;         /* 0x01 */
-    long field_02;                /* 0x02 */
-    long field_06;                /* 0x06 */
-    long field_0a;                /* 0x0A */
-    long field_0e;                /* 0x0E */
-    unsigned char pad_0012[4];
-    long field_16;                /* 0x16 */
-    long field_1a;                /* 0x1A */
-    long field_1e;                /* 0x1E */
-    long field_22;                /* 0x22 */
-    long field_26;                /* 0x26 */
-    unsigned char pad_002a[4];
-    float field_2e;               /* 0x2E */
-    unsigned char pad_0032[0x4a - 0x32];
-    unsigned char mode_4a;        /* 0x4A */
-} FtTrackInteractionRoadDetail;
-#pragma pack(pop)
-#pragma pack(push, 4)
 #pragma pack(pop)
 #pragma pack(push, 4)
 #pragma pack(pop)
@@ -153,9 +106,6 @@ extern FtAddress32 g_race_car_wheel_transforms;
 extern FtAddress32 g_race_participant_base;
 extern FtAddress32 g_car_state_base;
 extern FtAddress32 g_car_motion_base;
-extern FtAddress32 g_FtWorkAllocationByOffset5C2DE8;
-extern FtAddress32 g_FtWorkAllocationByOffset5C2DF4;
-extern unsigned char g_FtObservedAbsoluteData_005C2F20[12];
 extern short g_track_interaction_configuration[92];
 /** Limite de vitesse d'un adversaire sur un segment de piste (update_car_track_interaction.c). */
 typedef struct FtSimOpponentSpeedLimit {
@@ -170,7 +120,6 @@ extern FtSimOpponentSpeedLimit g_sim_opponent_speed_limits[FT_SIM_SPEED_LIMIT_TR
 extern double g_car_motion_slot_weights[30];
 extern int32_t g_app_system_font_handles[8];
 
-extern void ft_track_find_next_valid_track_grid_entry(short entry_index, short side, short step);
 extern void ft_sim_update_active_car_simulation(long control_a, long control_b, long control_c, long control_d);
 extern int32_t ft_render_lft_text(
     const char *text,
