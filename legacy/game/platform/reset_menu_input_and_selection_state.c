@@ -32,8 +32,8 @@ void ft_sys_set_input_counter_and_rate_b_on_code6(long unused, unsigned char cod
 
 /* Origine : 0x004045F0 ReinitializeRuntimeSubsystemsForModeChange. */
 /*
- * Reinitializes window, graphics, input, sound and DirectPlay state when code 6
- * asks for a runtime mode change.
+ * Code 6 (entrée « Jeu en réseau ») : ferme la session réseau, laisse le joueur en choisir une,
+ * puis prépare la page du réseau ou revient au menu.
  *
  * Parameters:
  *   unused: ignored first caller argument.
@@ -44,39 +44,19 @@ void ft_sys_reinitialize_runtime_subsystems_for_mode_change(
     long unused,
     unsigned char code)
 {
-    FtAddress32 main_window;
-
     (void)unused;
     ft_net_shutdown_direct_play_session();
     if (code != 6) {
         return;
     }
 
-    g_graphics_mode_switch_in_progress = 1;
-    ft_audio_suspend_sound_system();
-    ft_platform_shutdown_direct_input();
-    ft_render_shutdown_graphics_backend();
-    main_window = g_game_main_window;
-    DestroyWindow(main_window);
-    g_app_fullscreen_graphics_mode_enabled = g_app_fullscreen_graphics_mode_enabled == 0;
-    ft_render_initialize_graphics_backend();
-    ft_platform_reinitialize_direct_input();
-    ft_audio_resume_sound_system();
-    g_graphics_mode_switch_in_progress = 0;
-
+    /*
+     * En 1997, le jeu quittait ici le plein écran (son, DirectInput et DirectDraw arrêtés, fenêtre
+     * détruite puis recréée) pour montrer le dialogue Windows de DirectPlay, puis y revenait de la
+     * même façon. Le réseau (ft_net) n'ouvre plus de dialogue Windows : les deux bascules sont
+     * retirées ; elles faisaient planter le jeu sous le harnais (mémoire libérée relue par ddraw).
+     */
     ft_net_initialize_direct_play_state_and_open_configuration_dialog();
-
-    g_graphics_mode_switch_in_progress = 1;
-    ft_audio_suspend_sound_system();
-    ft_platform_shutdown_direct_input();
-    ft_render_shutdown_graphics_backend();
-    main_window = g_game_main_window;
-    DestroyWindow(main_window);
-    g_app_fullscreen_graphics_mode_enabled = g_app_fullscreen_graphics_mode_enabled == 0;
-    ft_render_initialize_graphics_backend();
-    ft_platform_reinitialize_direct_input();
-    ft_audio_resume_sound_system();
-    g_graphics_mode_switch_in_progress = 0;
 
     if (g_net_session_mode != 3 && g_net_session_mode != 4) {
         *(unsigned char *)(uintptr_t)(g_input_state_byte_table_base + 1) = 1;
