@@ -68,7 +68,7 @@ extern "C" {
 #define FT_FRONTEND_FILE_WRITTEN FT_LONG_IN(g_FtObservedAbsoluteData_004BE820, 8)
 /* Double view of owner 0x004BE844 + 12; no separate storage is defined here.
  * A scalar declaration preserves the original FPU operand order. */
-#define FT_FRONTEND_TIMER_A (*(double *)(g_FtObservedAbsoluteData_004BE844 + 0xc))
+#define FT_FRONTEND_TIMER_A g_menu_voice_timer
 #define FT_FRONTEND_TIMER_F g_FtInputRateBField4BE8A0
 #define FT_FRONTEND_TIMER_G g_FtInputRateAField4BE8C0
 #define FT_FRONTEND_INPUT_FRAME FT_LONG_IN(g_FtObservedAbsoluteData_004BE878, 0)
@@ -91,11 +91,11 @@ extern "C" {
 
 /* Shutdown resources, released in the original fixed order. */
 #define g_ShutdownState g_FtSoundQueueEnabledByOffset4BE874
-#define g_GraphicsResource0 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE844, 4)
+#define g_GraphicsResource0 (*(unsigned long *)&g_menu_car_picture_sprite)
 #define g_GraphicsResource1 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BF550, 12)
 #define g_GraphicsResource2 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BF550, 8)
 #define g_GraphicsResource3 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE820, 4)
-#define g_GraphicsResource4 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE844, 0)
+#define g_GraphicsResource4 (*(unsigned long *)&g_menu_credits_second_sprite)
 #define g_GraphicsResource5 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE800, 0)
 #define g_GraphicsResourceGroupA \
     ((unsigned long *)(void *)(g_FtObservedAbsoluteData_004BE614 + 4))
@@ -115,7 +115,7 @@ extern "C" {
 #define g_OwnedAllocation11 (*(unsigned long *)&g_menu_car_placement_file)
 #define g_OwnedAllocation12 (*(unsigned long *)&g_menu_car_mesh_file)
 #define g_OwnedAllocation13 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE658, 0)
-#define g_OwnedAllocation14 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE844, 8)
+#define g_OwnedAllocation14 (*(unsigned long *)&g_menu_car_pictures)
 #define g_OwnedAllocation15 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE820, 0)
 #define g_OwnedAllocation16 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BEB48, 0)
 #define g_OwnedAllocation17 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BF550, 16)

@@ -1,0 +1,7 @@
+{"block": "g_FtObservedAbsoluteData_004BE844", "address": "0x004BE844",
+ "fields": [
+  {"offset": 0, "name": "g_menu_credits_second_sprite", "type": "FtAddress32", "doc": "Image 126 x 106 des crédits tirée des graphismes système, affichée en (160, 125) quand la phase de crédits vaut -3."},
+  {"offset": 4, "name": "g_menu_car_picture_sprite", "type": "long", "doc": "Image de la voiture choisie, refaite depuis g_menu_car_pictures à chaque changement de voiture."},
+  {"offset": 8, "name": "g_menu_car_pictures", "type": "FtAddress32", "doc": "Contenu de baltazar/data/bilar.pic : images des voitures, 11346 octets chacune."},
+  {"offset": 12, "name": "g_menu_voice_timer", "type": "double", "doc": "Temps écoulé de la voix du menu ; ramené à 1278 tant qu'il est positif et plus petit."}
+ ]}

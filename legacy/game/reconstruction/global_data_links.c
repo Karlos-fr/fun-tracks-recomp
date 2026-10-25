@@ -314,8 +314,18 @@ uint8_t g_FtObservedAbsoluteData_005532D0[28];
 // GLOBAL: FUNWIN 0x00563BD0
 uint8_t g_FtObservedAbsoluteData_00563BD0[20];
 
-// GLOBAL: FUNWIN 0x004BE844
-uint8_t g_FtObservedAbsoluteData_004BE844[20];
+/** Image 126 x 106 des crédits tirée des graphismes système, affichée en (160, 125) quand la phase de crédits vaut -3. */
+/* Origine : 0x004BE844 g_FtObservedAbsoluteData_004BE844+0x0. */
+FtAddress32 g_menu_credits_second_sprite;
+/** Image de la voiture choisie, refaite depuis g_menu_car_pictures à chaque changement de voiture. */
+/* Origine : 0x004BE848 g_FtObservedAbsoluteData_004BE844+0x4. */
+long g_menu_car_picture_sprite;
+/** Contenu de baltazar/data/bilar.pic : images des voitures, 11346 octets chacune. */
+/* Origine : 0x004BE84C g_FtObservedAbsoluteData_004BE844+0x8. */
+FtAddress32 g_menu_car_pictures;
+/** Temps écoulé de la voix du menu ; ramené à 1278 tant qu'il est positif et plus petit. */
+/* Origine : 0x004BE850 g_FtObservedAbsoluteData_004BE844+0xc. */
+double g_menu_voice_timer;
 
 // GLOBAL: FUNWIN 0x004BE578
 uint8_t g_FtObservedAbsoluteData_004BE578[20];

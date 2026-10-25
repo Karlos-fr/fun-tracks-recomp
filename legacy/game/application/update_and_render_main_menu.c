@@ -47,7 +47,10 @@ extern FtAddress32 g_software_render_shared_workspace;
  */
 
 extern unsigned char g_FtObservedAbsoluteData_004BE594[16];
-extern unsigned char g_FtObservedAbsoluteData_004BE844[20];
+extern FtAddress32 g_menu_credits_second_sprite;
+extern long g_menu_car_picture_sprite;
+extern FtAddress32 g_menu_car_pictures;
+extern double g_menu_voice_timer;
 /* Storage owners referenced by address (no original number left in code).
  * MSVC 4.2 allocates registers from the count of names declared before a
  * routine: each new name here is balanced by a removed unused one or by a
@@ -172,7 +175,6 @@ extern uint8_t g_FtObservedInitializedBlock_0047E4D8[128];
 extern uint8_t g_FtOpaqueZeroFillRegion_004BE7D0[48];
 
 #define g_FtRendererSavedMode4C5334 (*(int16_t *)&g_FtRendererSavedMode4C5334)
-#define g_FtObservedAbsoluteData_004BE844 ((uint8_t *)&g_FtObservedAbsoluteData_004BE844)
 #define g_FtObservedAbsoluteData_004BE594 ((uint8_t *)&g_FtObservedAbsoluteData_004BE594)
 #define g_FtObservedAbsoluteData_004BE578 ((uint8_t *)&g_FtObservedAbsoluteData_004BE578)
 #define g_FtSoftwareFramebufferByOffset4BE840 (*(FtAddress32 *)&g_FtSoftwareFramebufferByOffset4BE840)
@@ -355,10 +357,10 @@ void ft_app_update_and_render_main_menu(void)
     edx = FT_U(ecx);
     resource_index = g_FtCheatIndexOrderByOffset4BE6E0[edx];
     (*(long *)(g_menu_resource_descriptor + 16)) =
-        (*(long *)(g_FtObservedAbsoluteData_004BE844 + 8)) + resource_index * 11346;
-    (*(long *)(g_FtObservedAbsoluteData_004BE844 + 4)) =
+        (*(long *)&g_menu_car_pictures) + resource_index * 11346;
+    g_menu_car_picture_sprite =
         ft_render_software_renderer_dispatch20((unsigned long)(uintptr_t)g_menu_resource_descriptor,
-            (*(long *)(g_FtObservedAbsoluteData_004BE844 + 4)));
+            g_menu_car_picture_sprite);
 
 label_0040A1EA:
     if (((*(long *)g_FtObservedAbsoluteData_004C5336 != 0) &&
@@ -424,8 +426,8 @@ label_0040A2DD:
         }
     }
 
-    if ((*(double *)(g_FtObservedAbsoluteData_004BE844 + 12)) != 0.0) {
-        if ((*(double *)(g_FtObservedAbsoluteData_004BE844 + 12)) < 1278.0) {
+    if (g_menu_voice_timer != 0.0) {
+        if (g_menu_voice_timer < 1278.0) {
             goto label_0040A3DE;
         }
     }
@@ -484,13 +486,13 @@ label_0040A3DE:
     if (ecx == eax) {
         goto label_0040A44E;
     }
-    eax = (*(unsigned long *)(g_FtObservedAbsoluteData_004BE844 + 16));
-    ecx = (*(unsigned long *)(g_FtObservedAbsoluteData_004BE844 + 12));
+    eax = ((((unsigned long *)&g_menu_voice_timer))[1]);
+    ecx = (*(unsigned long *)&g_menu_voice_timer);
     eax &= 0x7fffffffUL;
     eax |= ecx;
     if (eax != 0) {
         /* Scalar view keeps FLD phase before FCOMP limit. */
-        if ((*(double *)(g_FtObservedAbsoluteData_004BE844 + 12)) < 1306.8) {
+        if (g_menu_voice_timer < 1306.8) {
             goto label_0040A44E;
         }
     }
@@ -507,7 +509,7 @@ label_0040A44E:
         if (animation_cue == -2) {
             ft_app_draw_software_resource_at_pixel_position((*(unsigned long *)(g_FtObservedAbsoluteData_004BE820 + 4)), 160, 125);
         } else if (animation_cue == -3) {
-            ft_app_draw_software_resource_at_pixel_position((*(unsigned long *)(g_FtObservedAbsoluteData_004BE844 + 0)), 160, 125);
+            ft_app_draw_software_resource_at_pixel_position((*(unsigned long *)&g_menu_credits_second_sprite), 160, 125);
         }
     }
     if ((*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320) == *(unsigned char **)(g_FtObservedDataBlock_00404A40_004BE768 + 64)) {
@@ -610,11 +612,11 @@ label_0040A44E:
     edx = FT_U(eax + 16);
     ecx = FT_U(edx + 12);
     if (ecx != 0) {
-        eax = (*(unsigned long *)(g_FtObservedAbsoluteData_004BE844 + 16));
-        edx = (*(unsigned long *)(g_FtObservedAbsoluteData_004BE844 + 12));
+        eax = ((((unsigned long *)&g_menu_voice_timer))[1]);
+        edx = (*(unsigned long *)&g_menu_voice_timer);
         eax &= 0x7fffffffUL;
         eax |= edx;
-        if (eax == 0 || !((*(double *)(g_FtObservedAbsoluteData_004BE844 + 12)) < 1306.8)) {
+        if (eax == 0 || !(g_menu_voice_timer < 1306.8)) {
             esi = FT_I((uintptr_t)&g_FtDisplayModeIndexByOffset4BE730) << 3;
             ecx = (long)FT_S(ecx + 6);
             eax = FT_I(esi + ((unsigned long)(uintptr_t)(g_display_dimensions + 4)));
@@ -658,9 +660,9 @@ label_0040A7A7:
     }
     eax = (*(long *)(g_FtObservedAbsoluteData_004BE878 + 4));
     if (eax == 0) {
-        ft_app_draw_software_resource_at_pixel_position((*(long *)(g_FtObservedAbsoluteData_004BE844 + 4)), 160, 90);
+        ft_app_draw_software_resource_at_pixel_position(g_menu_car_picture_sprite, 160, 90);
     } else {
-        ft_app_draw_software_resource_at_pixel_position_with_transform((*(long *)(g_FtObservedAbsoluteData_004BE844 + 4)), 160, 90,
+        ft_app_draw_software_resource_at_pixel_position_with_transform(g_menu_car_picture_sprite, 160, 90,
             (float)(double)scratch.scale, 0.0f);
     }
     ft_app_draw_software_resource_at_pixel_position((*(long *)(g_FtObservedAbsoluteData_004BE800 + 0)), 32, 122);
@@ -1062,10 +1064,10 @@ label_0040B52B:
         (*(long *)(g_FtObservedAbsoluteData_004BE560 + 8)) = 0;
     }
 label_0040B59C:
-    eax = (*(unsigned long *)(g_FtObservedAbsoluteData_004BE844 + 16)) & 0x7fffffff;
-    ecx = (*(unsigned long *)(g_FtObservedAbsoluteData_004BE844 + 12));
+    eax = ((((unsigned long *)&g_menu_voice_timer))[1]) & 0x7fffffff;
+    ecx = (*(unsigned long *)&g_menu_voice_timer);
     if ((eax | ecx) != 0) {
-        if ((*(double *)(g_FtObservedAbsoluteData_004BE844 + 12)) < 1306.8)
+        if (g_menu_voice_timer < 1306.8)
             return;
     }
     ft_app_draw_software_resource_at_pixel_position(g_app_shutdown_renderer_handles[0], 0, 0);
@@ -1091,7 +1093,6 @@ label_0040B59C:
 #undef FT_US
 #undef FT_B
 #undef g_FtRendererSavedMode4C5334
-#undef g_FtObservedAbsoluteData_004BE844
 #undef g_FtObservedAbsoluteData_004BE594
 #undef g_FtObservedAbsoluteData_004BE578
 #undef g_FtSoftwareFramebufferByOffset4BE840

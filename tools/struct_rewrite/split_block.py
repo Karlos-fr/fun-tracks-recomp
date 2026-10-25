@@ -40,10 +40,16 @@ def element(fields, offset):
 
 def lvalue(fields, offset, access_type):
     field, index, byte = element(fields, offset)
-    if field is None or byte:
+    access_type = " ".join(access_type.split())
+    if field is None:
         return None
     path = field["name"] + (f"[{index}]" if field.get("count", 1) > 1 else "")
-    access_type = " ".join(access_type.split())
+    if byte:
+        # Lecture d'une partie de l'élément (moitié d'un double...) : vue explicite.
+        size = SIZES.get(access_type)
+        if not size or byte % size:
+            return None
+        return f"(((({access_type} *)&{path}))[{byte // size}])"
     if access_type == field["type"] or (SIZES.get(access_type) == SIZES[field["type"]]
                                         and {access_type, field["type"]} <= {"long", "int", "int32_t"}):
         return path

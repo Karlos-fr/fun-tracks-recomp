@@ -54,7 +54,6 @@ extern FtAddress32 g_input_state_byte_table_base;
 extern uint8_t g_FtObservedByteLookup_0047DD68[256];
 
 #define g_FtRendererSavedMode4C5334 (*(int16_t *)&g_FtRendererSavedMode4C5334)
-#define g_FtObservedAbsoluteData_004BE844 ((uint8_t *)&g_FtObservedAbsoluteData_004BE844)
 #define g_FtObservedAbsoluteData_004BE594 ((uint8_t *)&g_FtObservedAbsoluteData_004BE594)
 #define g_FtObservedAbsoluteData_004BE578 ((uint8_t *)&g_FtObservedAbsoluteData_004BE578)
 #define g_FtSoftwareFramebufferByOffset4BE840 (*(FtAddress32 *)&g_FtSoftwareFramebufferByOffset4BE840)
@@ -62,7 +61,6 @@ extern uint8_t g_FtObservedByteLookup_0047DD68[256];
 /* Language text records: 200 bytes per language, base 0x0047DFE0. */
 
 #undef g_FtRendererSavedMode4C5334
-#undef g_FtObservedAbsoluteData_004BE844
 #undef g_FtObservedAbsoluteData_004BE594
 #undef g_FtObservedAbsoluteData_004BE578
 #undef g_FtSoftwareFramebufferByOffset4BE840
@@ -3018,7 +3016,10 @@ void *memcpy(void *, const void *, unsigned int);
 void *memset(void *, int, unsigned int);
 
 extern unsigned char g_FtObservedAbsoluteData_004BE594[16];
-extern unsigned char g_FtObservedAbsoluteData_004BE844[20];
+extern FtAddress32 g_menu_credits_second_sprite;
+extern long g_menu_car_picture_sprite;
+extern FtAddress32 g_menu_car_pictures;
+extern double g_menu_voice_timer;
 /* Storage owners referenced by address (no original number left in code).
  * MSVC 4.2 allocates registers from the count of names declared before a
  * routine: each new name here is balanced by a removed unused one or by a
@@ -3077,9 +3078,9 @@ extern void __cdecl ft_app_initialize_menu_canada_scene_resources(void);        
 extern void __cdecl SetInputCounterByOffset4C4E5C(int value);  /* 00410CB0 */
 
 #define FT_MENU_TRANSIENT_TIMER (*(double *)(g_FtObservedAbsoluteData_004BE594 + 4))
-#define FT_MENU_VOICE_TIMER (*(double *)(g_FtObservedAbsoluteData_004BE844 + 12))
-#define FT_MENU_VOICE_TIMER_LOW (*(long *)(g_FtObservedAbsoluteData_004BE844 + 12))
-#define FT_MENU_VOICE_TIMER_HIGH (*(long *)(g_FtObservedAbsoluteData_004BE844 + 16))
+#define FT_MENU_VOICE_TIMER g_menu_voice_timer
+#define FT_MENU_VOICE_TIMER_LOW (*(long *)&g_menu_voice_timer)
+#define FT_MENU_VOICE_TIMER_HIGH ((((long *)&g_menu_voice_timer))[1])
 #define FT_MENU_GRAPHICS_DISPATCH_VALUE (*(long *)(g_FtObservedAbsoluteData_004BE578 + 8))
 
 #define g_FtCheatTargetRecordPointerAByOffset4BE778 (*(unsigned char * *)&(*(FtAddress32 *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x10)))

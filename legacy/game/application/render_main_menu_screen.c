@@ -23,7 +23,10 @@
 
 void *memset(void *, int, unsigned int);
 
-extern unsigned char g_FtObservedAbsoluteData_004BE844[20];
+extern FtAddress32 g_menu_credits_second_sprite;
+extern long g_menu_car_picture_sprite;
+extern FtAddress32 g_menu_car_pictures;
+extern double g_menu_voice_timer;
 
 extern unsigned char * g_FtSoftwareFramebufferByOffset4BE840;
 extern unsigned short g_FtRendererSavedMode4C5334;
@@ -74,13 +77,11 @@ extern int32_t g_app_system_font_handles[8];
 extern uint8_t g_FtObservedInitializedBlock_0047E4D8[128];
 
 #define g_FtRendererSavedMode4C5334 (*(int16_t *)&g_FtRendererSavedMode4C5334)
-#define g_FtObservedAbsoluteData_004BE844 ((uint8_t *)&g_FtObservedAbsoluteData_004BE844)
 #define g_FtSoftwareFramebufferByOffset4BE840 (*(FtAddress32 *)&g_FtSoftwareFramebufferByOffset4BE840)
 #define g_display_dimensions ((uint8_t *)&g_display_dimensions)
 /* Language text records: 200 bytes per language, base 0x0047DFE0. */
 
 #undef g_FtRendererSavedMode4C5334
-#undef g_FtObservedAbsoluteData_004BE844
 #undef g_FtSoftwareFramebufferByOffset4BE840
 #undef g_display_dimensions
 
@@ -185,7 +186,7 @@ void ft_app_render_main_menu_screen(void)
     ProcessSoundQueueIfFlag4BE874Set();
     memset((void *)(unsigned long)(*(unsigned long *)(g_FtObservedAbsoluteData_004BE8B0 + 0x8)), 0, 64000);
 
-    if ((*(double *)(g_FtObservedAbsoluteData_004BE844 + 12)) != 0.0) {
+    if (g_menu_voice_timer != 0.0) {
         goto finished;
     }
 

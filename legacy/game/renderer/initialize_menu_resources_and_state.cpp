@@ -42,13 +42,13 @@ extern "C" {
 #define FT_MENU_SOUND_B FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE8B0, 4)
 #define FT_MENU_SOUND_BUFFER FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE8B0, 8)
 #define FT_MENU_CD_STATE (*(long *)(g_FtObservedAbsoluteData_004BE8B0 + 0xc))
-#define FT_MENU_ALLOC_E FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE844, 8)
+#define FT_MENU_ALLOC_E (*(unsigned long *)&g_menu_car_pictures)
 #define FT_MENU_ALLOC_F FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BEB48, 0)
 #define FT_MENU_ALLOC_G FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BF550, 16)
 #define FT_MENU_FIELD_004BF554 (*(long *)(g_FtObservedAbsoluteData_004BF550 + 0x4))
 #define FT_MENU_FIELD_004BF55C (*(long *)(g_FtObservedAbsoluteData_004BF550 + 0xc))
 #define FT_MENU_FIELD_004BF564 (*(long *)(g_FtObservedAbsoluteData_004BF550 + 0x14))
-#define FT_MENU_FIELD_004BE848 (*(long *)(g_FtObservedAbsoluteData_004BE844 + 0x4))
+#define FT_MENU_FIELD_004BE848 g_menu_car_picture_sprite
 #define FT_MENU_RESOURCE_WIDTH FT_LONG_IN((g_menu_resource_descriptor + 4), 0)
 #define FT_MENU_RESOURCE_HEIGHT FT_LONG_IN((g_menu_resource_descriptor + 4), 4)
 #define FT_MENU_RESOURCE_SOURCE FT_LONG_IN((g_menu_resource_descriptor + 16), 0)
@@ -148,9 +148,9 @@ long ft_gfx_initialize_menu_resources_and_state(void)
     ft_app_initialize_track_label_record_banks();
 
     index = 0;
-    FT_LONG_IN(g_FtObservedAbsoluteData_004BE844, 12) = index;
+    (*(long *)&g_menu_voice_timer) = index;
     FT_LONG_IN(g_FtObservedAbsoluteData_004BE560, 0) = index;
-    FT_LONG_IN(g_FtObservedAbsoluteData_004BE844, 16) = index;
+    ((((long *)&g_menu_voice_timer))[1]) = index;
     FT_LONG_IN(g_FtObservedAbsoluteData_004BE560, 4) = index;
     FT_MENU_COUNTER_B = index;
     FT_MENU_COUNTER_C = index;
@@ -193,7 +193,7 @@ long ft_gfx_initialize_menu_resources_and_state(void)
     FT_MENU_RESOURCE_X = 16128;
     FT_MENU_RESOURCE_Y = 13568;
     FT_MENU_RESOURCE_SOURCE = (long)g_app_system_graphics_data + 79182;
-    FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE844, 0) = ft_render_software_renderer_dispatch20((FtAddress32)(uintptr_t)parameter_record, 0);
+    (*(unsigned long *)&g_menu_credits_second_sprite) = ft_render_software_renderer_dispatch20((FtAddress32)(uintptr_t)parameter_record, 0);
 
     /* Twelve handles occupy consecutive DWORD slots, independent of image rows. */
     sprite_cursor = (FtAddress32 *)(void *)g_FtOpaqueZeroFillRegion_004BE7D0;
