@@ -58,7 +58,7 @@ void ft_app_render_debug_telemetry(void)
     }
 
     if (g_dynamic_world_object_distance_gate_flag == 1) {
-        frame_rate_div10 = (*(long *)g_FtObservedAbsoluteData_00563BEC) / 10;
+        frame_rate_div10 = g_race_editor_camera_roll / 10;
         sprintf(text, "ROLL %.1f", (double)frame_rate_div10);
         FT_TELEMETRY_DRAW_DEBUG_TEXT_LINE(text, 5, 30, 20);
         return;

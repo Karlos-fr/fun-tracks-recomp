@@ -9,6 +9,7 @@
 #define FUNTRACKS_PAUSE_MENU_OVERLAY_H
 
 #include "reconstruction/absolute_symbols.h"
+#include "reconstruction/global_data_links.h"
 
 extern int sprintf(char *destination, const char *format, ...);
 extern long ft_render_configure_software_render_target(
@@ -33,7 +34,6 @@ extern void ft_gfx_composite_indexed_rect_with_lookup(
 extern char g_app_localized_pause_menu_texts[6][7][30];
 extern unsigned long g_FtColorLookupTableByOffset525E64;
 extern long g_FtCdTrackSelectionByOffset527F6C;
-extern uint8_t g_FtObservedAbsoluteData_005285E0[536];
 extern long g_FtSelectedCdTrackNumberByOffset552E54;
 extern long g_FtRaceModeByOffset552F10;
 extern long g_FtRaceParticipantCountByOffset552F28;

@@ -128,7 +128,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
     /* First control row ends at 0x00492574; its eight LONGs begin at 0x00492558. */
     control = FT_LONG_PTR(g_FtObservedInitializedBlock_004924F8 + 124);
     ft_app_configure_race_participant_vehicles();
-    curve_output = (short *)(void *)g_FtOpaqueZeroFillRegion_0054F9F0;
+    curve_output = (short *)(void *)g_sim_car_direction_tables;
     participant_offset = 0;
     wheel_table_index = 0;
     car_index = 0;
@@ -267,7 +267,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
 
     active_car_count = g_sim_active_car_count;
     if (active_car_count > 0) {
-        wheel_output = g_FtObservedAbsoluteData_005537D0;
+        wheel_output = g_sim_car_wheel_meshes;
         participant = FT_BYTE_PTR(g_race_participant_base);
         do {
             wheel_index = 0;
@@ -311,10 +311,10 @@ void ft_sim_initialize_race_cars_and_wheels(void)
     motion_offset = 0;
     car_index = 0;
     if (g_sim_active_car_count > 0) {
-        special_bounds = FT_LONG_PTR(g_FtObservedAbsoluteData_00527F80);
+        special_bounds = FT_LONG_PTR(g_sim_car_special_bounds);
         car_offset = 0;
         participant_offset = 0;
-        shadow_bounds = FT_LONG_PTR(g_FtObservedAbsoluteData_0058C4E0);
+        shadow_bounds = FT_LONG_PTR(g_sim_car_shadow_bounds);
         do {
             if (g_sim_active_car_count != 1) {
                 start_offset = *FT_LONG_PTR((*(FtAddress32 *)(g_track_region_name + 0x20))) * 20;

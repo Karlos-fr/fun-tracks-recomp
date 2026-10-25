@@ -54,9 +54,9 @@ void ft_app_update_race_cars(double delta)
     double collision_scale;
     long auxiliary_offset;
 
-    delta += (*(double *)(void *)g_FtObservedAbsoluteData_0054F948);
-    (*(double *)(void *)g_FtObservedAbsoluteData_0054F948) = delta;
-    while ((*(double *)(void *)g_FtObservedAbsoluteData_0054F948) > 0.5) {
+    delta += g_race_car_update_accumulator;
+    g_race_car_update_accumulator = delta;
+    while (g_race_car_update_accumulator > 0.5) {
         car_index = 0;
         /* The offsets become live only after the positive-count guard. */
         if (g_sim_active_car_count > 0) {
@@ -411,7 +411,7 @@ void ft_app_update_race_cars(double delta)
                         (FT_D(body, 0xac) + FT_D(car, 0xf8)), 6.2831853071796);
                 }
 
-                if ((*(long *)(void *)g_FtObservedAbsoluteData_005531B8) == 1 &&
+                if (g_race_is_second_half_step == 1 &&
                         (FT_L(FT_PARTICIPANT_BASE, participant_offset + 4) == 1 ||
                          FT_L(FT_CAR_BASE + car_offset, 0x604) == 1)) {
                     g_app_active_race_participant_index = car_index;
@@ -437,7 +437,7 @@ void ft_app_update_race_cars(double delta)
             car_index++;
         }
 
-        if ((*(long *)(void *)g_FtObservedAbsoluteData_005531B8) == 0) {
+        if (g_race_is_second_half_step == 0) {
             g_race_network_sync_car_index++;
             if (g_race_network_sync_car_index >= g_sim_active_car_count) {
                 g_race_network_sync_car_index = 0;
@@ -448,7 +448,7 @@ void ft_app_update_race_cars(double delta)
                 g_ghost_recording_buffer_full == 0) {
             ft_app_record_active_car_ghost_frame();
         }
-        (*(double *)(void *)g_FtObservedAbsoluteData_0054F948) -= 0.5;
-        (*(long *)(void *)g_FtObservedAbsoluteData_005531B8) ^= 1;
+        g_race_car_update_accumulator -= 0.5;
+        g_race_is_second_half_step ^= 1;
     }
 }

@@ -350,7 +350,7 @@ weather_motion:
         }
     }
 
-    voice = ft_audio_resolve_sound_voice_handle(((int *)g_FtOpaqueZeroFillRegion_00525E50)[camera_index_14]);
+    voice = ft_audio_resolve_sound_voice_handle(((int *)g_sim_weather_sound_handles)[camera_index_14]);
     if (voice != 0) {
         ((long *)voice)[3] =
             (int)(((double)FT_WEATHER_OBJECT_UPDATE_I(list_18) * 0.01) * 65536.0);
@@ -412,7 +412,7 @@ finish_sound_fade:
         edi_value = 0;
         if (FT_WEATHER_OBJECT_UPDATE_CAMERA_COUNT > esi_value) {
             do {
-                voice = ft_audio_resolve_sound_voice_handle(*(int *)(g_FtOpaqueZeroFillRegion_00525E50 + esi_value));
+                voice = ft_audio_resolve_sound_voice_handle(*(int *)(g_sim_weather_sound_handles + esi_value));
                 if (voice != 0) {
                     eax_value = *(int *)((char *)&g_sim_participant0_speed_range_flag + esi_value);
                     if (eax_value == 1) {

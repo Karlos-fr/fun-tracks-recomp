@@ -53,7 +53,6 @@ typedef char ViewSize[(sizeof(FtViewRecord)==0x4c)?1:-1];
 
 extern int32_t g_race_render_configuration_group;
 extern double g_race_view_scale_pairs[8];
-extern uint8_t g_FtObservedAbsoluteData_005285C4[16];
 extern char g_track_region_name[128];
 extern int32_t g_FtWorldRenderWidthScaleByOffset552D80;
 extern FtAddress32 g_race_participant_base;

@@ -496,7 +496,6 @@ extern long ft_render_load_lft_font(const char *file_name, long option);
 
 extern unsigned long g_game_arena_allocated_byte_count;
 extern FtAddress32 g_sim_ignition_bitmap_font_data;
-extern uint8_t g_FtObservedAbsoluteData_005285E0[536];
 extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
 extern char g_font_asset_directory_name[32];
 
@@ -555,15 +554,15 @@ void ft_app_load_fonts(void)
     (void)read(file_handle, (void *)allocation, file_size);
     (void)close(file_handle);
 
-    FT_LOAD_FONT((*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x44)), FT_YELLOW_S_FONT_PATH);
-    FT_LOAD_FONT((*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x5c)), FT_POS_S_FONT_PATH);
-    FT_LOAD_FONT((*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x68)), FT_SPEED_S_FONT_PATH);
-    FT_LOAD_FONT((*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x48)), FT_YELLOW_FONT_PATH);
-    FT_LOAD_FONT((*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x60)), FT_POS_FONT_PATH);
-    FT_LOAD_FONT((*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x6c)), FT_SPEED_FONT_PATH);
-    FT_LOAD_FONT((*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x4c)), FT_YELLOW_H_FONT_PATH);
-    FT_LOAD_FONT((*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x64)), FT_POS_H_FONT_PATH);
-    FT_LOAD_FONT((*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x70)), FT_SPEED_H_FONT_PATH);
+    FT_LOAD_FONT((*(long *)&g_race_resource_handles[17]), FT_YELLOW_S_FONT_PATH);
+    FT_LOAD_FONT((*(long *)&g_race_resource_handles[23]), FT_POS_S_FONT_PATH);
+    FT_LOAD_FONT((*(long *)&g_race_resource_handles[26]), FT_SPEED_S_FONT_PATH);
+    FT_LOAD_FONT((*(long *)&g_race_resource_handles[18]), FT_YELLOW_FONT_PATH);
+    FT_LOAD_FONT((*(long *)&g_race_resource_handles[24]), FT_POS_FONT_PATH);
+    FT_LOAD_FONT((*(long *)&g_race_resource_handles[27]), FT_SPEED_FONT_PATH);
+    FT_LOAD_FONT((*(long *)&g_race_resource_handles[19]), FT_YELLOW_H_FONT_PATH);
+    FT_LOAD_FONT((*(long *)&g_race_resource_handles[25]), FT_POS_H_FONT_PATH);
+    FT_LOAD_FONT((*(long *)&g_race_resource_handles[28]), FT_SPEED_H_FONT_PATH);
 }
 
 

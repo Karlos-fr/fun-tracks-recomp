@@ -202,7 +202,7 @@ void ft_sim_update_car_race_state(long car_index)
         }
         lookup_enabled_68 = 0;
 
-        if ((*(long *)(g_FtObservedAbsoluteData_005285C4 + 0xc)) == 1) {
+        if (g_race_is_lightning_flash == 1) {
             track_result = (FtSpatialResult412F00Partial *)ft_sim_update_car_track_collision_state(
                 (long)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_000,
                 (long)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_008,
@@ -1424,7 +1424,7 @@ bloc21_after_scan_nearby_cars:
         participant = FT_CAR_STATE_MOTION_RACE_PARTICIPANT_AT_OFFSET(participant_offset);
         lane_index = 0;
         destination_words = (long *)(void *)
-            ((g_FtObservedAbsoluteData_005537D0 + 8) + car_index * 0x2080);
+            ((g_sim_car_wheel_meshes + 8) + car_index * 0x2080);
 
 bloc21_lane_copy_loop:
         table_index = lane_index + participant->field_00 * 4;

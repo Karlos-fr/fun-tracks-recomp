@@ -50,7 +50,6 @@ extern FtAddress32 g_app_n_signs_pic_data;
 extern FtAddress32 g_app_h_signs_pic_data;
 extern FtAddress32 g_app_pokal_pic_data;
 
-extern uint8_t g_FtObservedAbsoluteData_005285E0[536];
 
 extern char g_track_region_name[128];
 extern char g_track_directory_prefix[64];

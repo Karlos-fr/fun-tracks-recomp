@@ -232,7 +232,7 @@ void ft_sim_update_car_mesh_state(void)
             ft_diag_debug_log("Error while changing car mesh\n");
         }
 
-        point_destination = (g_FtObservedAbsoluteData_005537D0 + 8) + g_app_active_race_participant_index * 0x2080;
+        point_destination = (g_sim_car_wheel_meshes + 8) + g_app_active_race_participant_index * 0x2080;
         participant = FT_UPDATE_CAR_MESH_STATE_PARTICIPANT_BASE_35910 + g_app_active_race_participant_index * FT_UPDATE_CAR_MESH_STATE_PARTICIPANT_STRIDE_35910;
         loop_index = 0;
         while (loop_index < 4) {

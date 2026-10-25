@@ -196,6 +196,8 @@ class Rewriter:
             args, end = self.split_args(text, m.end() - 1)
             if args is None or not any(names_re.search(a) for a in args):
                 continue
+            if re.search(r"[;{]", defs[m.group(1)][1]):
+                continue  # macro d'instruction : seul son argument est réécrit
             params = [p.strip() for p in defs[m.group(1)][0].split(",")]
             if len(params) != len(args):
                 continue
@@ -314,7 +316,8 @@ class Rewriter:
         B = re.escape(mark) + r"(\d+)\x02"
         # 2. simplifications
         def strip_number_parens(m):
-            return re.sub(r"(?<![\w\]\)])\(\s*(" + NUM + r")\s*\)", lambda n: n.group(1), m.group(0))
+            line = re.sub(r"\(\s*\(\s*(" + NUM + r")\s*\)\s*\)", lambda n: "(" + n.group(1) + ")", m.group(0))
+            return re.sub(r"(\+\s*)\(\s*(" + NUM + r")\s*\)", lambda n: n.group(1) + n.group(2), line)
         for _ in range(6):
             before = text
             text = re.sub(r"[^\n]*\x01[^\n]*", strip_number_parens, text)

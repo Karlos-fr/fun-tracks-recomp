@@ -36,9 +36,9 @@ void ft_gfx_release_menu_background_data(void);
 /* The wheel meshes (2080 bytes each) start 8 bytes into 0x00525E98. The
  * original addresses them from 32 bytes before a mesh: +40 is its vertex
  * data, +44 its polygon data. */
-#define FT_GHOST_WHEEL_MESH_STORAGE_BASE (g_FtOpaqueZeroFillRegion_00525E98 - 24)
-#define FT_GHOST_WHEEL_MESH_BOUNDS_BASE (g_FtOpaqueZeroFillRegion_00525E98 + 8)
-#define FT_GHOST_WHEEL_MESH_COPY_BASE (g_FtOpaqueZeroFillRegion_00525E98 + 8)
+#define FT_GHOST_WHEEL_MESH_STORAGE_BASE (g_race_ghost_wheel_meshes - 24)
+#define FT_GHOST_WHEEL_MESH_BOUNDS_BASE (g_race_ghost_wheel_meshes + 8)
+#define FT_GHOST_WHEEL_MESH_COPY_BASE (g_race_ghost_wheel_meshes + 8)
 /* The body mesh copy is addressed the same way, from 32 bytes before it. */
 #define FT_GHOST_BODY_MESH_STORAGE_BASE ((unsigned char *)g_ghost_body_mesh_vertex_count - 32)
 
@@ -394,15 +394,15 @@ void ft_app_reload_session_resources(void)
     ft_app_save_fun_win_btz_state();
 
     ft_platform_release_tracked_allocation(0, FT_SESSION_TRACKED_ALLOCATION);
-    ft_render_release_lft_font((*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x44)));
-    ft_render_release_lft_font((*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x5c)));
-    ft_render_release_lft_font((*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x68)));
-    ft_render_release_lft_font((*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x48)));
-    ft_render_release_lft_font((*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x60)));
-    ft_render_release_lft_font((*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x6c)));
-    ft_render_release_lft_font((*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x4c)));
-    ft_render_release_lft_font((*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x64)));
-    ft_render_release_lft_font((*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x70)));
+    ft_render_release_lft_font((*(long *)&g_race_resource_handles[17]));
+    ft_render_release_lft_font((*(long *)&g_race_resource_handles[23]));
+    ft_render_release_lft_font((*(long *)&g_race_resource_handles[26]));
+    ft_render_release_lft_font((*(long *)&g_race_resource_handles[18]));
+    ft_render_release_lft_font((*(long *)&g_race_resource_handles[24]));
+    ft_render_release_lft_font((*(long *)&g_race_resource_handles[27]));
+    ft_render_release_lft_font((*(long *)&g_race_resource_handles[19]));
+    ft_render_release_lft_font((*(long *)&g_race_resource_handles[25]));
+    ft_render_release_lft_font((*(long *)&g_race_resource_handles[28]));
 
     ft_app_release_session_resource_collection();
     ft_file_write_exact_file_contents(
@@ -433,73 +433,73 @@ void ReleaseRendererSessionResourcesByOffset420980(void)
     /* Keep the matrix cursor separate: MSVC 4.2 assigns EBX here. */
     FtAddress32 *matrix_cursor;
 
-    ft_render_software_renderer_dispatch20(0, FT_SESSION_DWORD(g_FtObservedAbsoluteData_005285E0, 0));
-    ft_render_software_renderer_dispatch20(0, FT_SESSION_DWORD(g_FtObservedAbsoluteData_005285E0, 1));
-    ft_render_software_renderer_dispatch20(0, FT_SESSION_DWORD(g_FtObservedAbsoluteData_005285E0, 2));
-    ft_render_software_renderer_dispatch20(0, FT_SESSION_DWORD(g_FtObservedAbsoluteData_005285E0, 3));
+    ft_render_software_renderer_dispatch20(0, g_race_resource_handles[(0)]);
+    ft_render_software_renderer_dispatch20(0, g_race_resource_handles[(1)]);
+    ft_render_software_renderer_dispatch20(0, g_race_resource_handles[(2)]);
+    ft_render_software_renderer_dispatch20(0, g_race_resource_handles[(3)]);
 
-    ft_render_software_renderer_dispatch20(0, FT_SESSION_DWORD(g_FtObservedAbsoluteData_005285E0, 4));
-    cursor = ((FtAddress32 *)(void *)&g_FtObservedAbsoluteData_005285E0[20]);
+    ft_render_software_renderer_dispatch20(0, g_race_resource_handles[(4)]);
+    cursor = ((FtAddress32 *)(void *)&(*((uint8_t *)&g_race_resource_handles[5])));
     do {
         ft_render_software_renderer_dispatch20(0, *cursor);
         ++cursor;
-    } while (cursor < ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 56)));
+    } while (cursor < ((FtAddress32 *)&g_race_resource_handles[14]));
 
-    cursor = ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 56));
+    cursor = ((FtAddress32 *)&g_race_resource_handles[14]);
     do {
         ft_render_software_renderer_dispatch20(0, *cursor);
         ++cursor;
-    } while (cursor < ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 68)));
+    } while (cursor < ((FtAddress32 *)&g_race_resource_handles[17]));
 
-    cursor = ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 116));
+    cursor = ((FtAddress32 *)&g_race_resource_handles[29]);
     do {
         ft_render_software_renderer_dispatch20(0, *cursor);
         ++cursor;
-    } while (cursor < ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 132)));
+    } while (cursor < ((FtAddress32 *)&g_race_resource_handles[33]));
 
-    cursor = ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 132));
+    cursor = ((FtAddress32 *)&g_race_resource_handles[33]);
     do {
         ft_render_software_renderer_dispatch20(0, *cursor);
         ++cursor;
-    } while (cursor < ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 196)));
+    } while (cursor < ((FtAddress32 *)&g_race_resource_handles[49]));
 
-    cursor = ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 276));
+    cursor = ((FtAddress32 *)&g_race_resource_handles[69]);
     do {
         ft_render_software_renderer_dispatch20(0, *cursor);
         ++cursor;
-    } while (cursor < ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 300)));
+    } while (cursor < ((FtAddress32 *)&g_race_resource_handles[75]));
 
-    cursor = ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 300));
+    cursor = ((FtAddress32 *)&g_race_resource_handles[75]);
     do {
         ft_render_software_renderer_dispatch20(0, *cursor);
         ++cursor;
-    } while (cursor < ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 348)));
+    } while (cursor < ((FtAddress32 *)&g_race_resource_handles[87]));
 
-    cursor = ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 348));
+    cursor = ((FtAddress32 *)&g_race_resource_handles[87]);
     do {
         ft_render_software_renderer_dispatch20(0, *cursor);
         ++cursor;
-    } while (cursor < ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 388)));
+    } while (cursor < ((FtAddress32 *)&g_race_resource_handles[97]));
 
-    cursor = ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 388));
+    cursor = ((FtAddress32 *)&g_race_resource_handles[97]);
     do {
         ft_render_software_renderer_dispatch20(0, *cursor);
         ++cursor;
-    } while (cursor < ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 436)));
+    } while (cursor < ((FtAddress32 *)&g_race_resource_handles[109]));
 
-    ft_render_software_renderer_dispatch20(0, FT_SESSION_DWORD((g_FtObservedAbsoluteData_005285E0 + 524), 0));
-    ft_render_software_renderer_dispatch20(0, FT_SESSION_DWORD((g_FtObservedAbsoluteData_005285E0 + 524), 1));
-    ft_render_software_renderer_dispatch20(0, FT_SESSION_DWORD((g_FtObservedAbsoluteData_005285E0 + 524), 2));
+    ft_render_software_renderer_dispatch20(0, g_race_resource_handles[(0) + 131]);
+    ft_render_software_renderer_dispatch20(0, g_race_resource_handles[(1) + 131]);
+    ft_render_software_renderer_dispatch20(0, g_race_resource_handles[(2) + 131]);
 
-    ft_render_software_renderer_dispatch20(0, *((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 436)));
-    cursor = ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 440));
+    ft_render_software_renderer_dispatch20(0, g_race_resource_handles[109]);
+    cursor = ((FtAddress32 *)&g_race_resource_handles[110]);
     do {
         ft_render_software_renderer_dispatch20(0, *cursor);
         ++cursor;
-    } while (cursor < ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 452)));
+    } while (cursor < ((FtAddress32 *)&g_race_resource_handles[113]));
 
-    ft_render_software_renderer_dispatch20(0, (*(FtAddress32 *)(g_FtObservedAbsoluteData_005285E0 + 0x208)));
-    matrix_cursor = ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 472));
+    ft_render_software_renderer_dispatch20(0, g_race_resource_handles[130]);
+    matrix_cursor = ((FtAddress32 *)&g_race_resource_handles[118]);
     outer_count = 4;
     do {
         inner_count = 3;
@@ -722,8 +722,8 @@ extern int32_t g_frame_rate_sample_total;
 /* Defined by game_lifecycle_graphics.c (0x0049496C). */
 extern int32_t g_frame_rate_sample_count;
 
-// GLOBAL: FUNWIN 0x0054F948
-uint8_t g_FtObservedAbsoluteData_0054F948[8];
+/* Origine : 0x0054F948 g_FtObservedAbsoluteData_0054F948. */
+double g_race_car_update_accumulator;
 
 /* Origine : 0x0054F960 g_FtShutdownRendererHandles. */
 uint32_t g_app_shutdown_renderer_handles[4];
@@ -743,8 +743,8 @@ FtSoundInitializationConfigPartial g_race_sound_initialization_config;
 /* Origine : 0x005530E0 g_FtRaceFrameCounter. */
 int32_t g_race_frame_counter;
 
-// GLOBAL: FUNWIN 0x005531B8
-uint8_t g_FtObservedAbsoluteData_005531B8[4];
+/* Origine : 0x005531B8 g_FtObservedAbsoluteData_005531B8. */
+int32_t g_race_is_second_half_step;
 
 /* Origine : 0x005532C8 g_FtRaceTimingState. */
 int32_t g_race_timing_state;
@@ -755,8 +755,11 @@ int32_t g_app_simulation_threshold_reached;
 /* Defined by game_lifecycle_graphics.c (0x00494970). */
 extern int32_t g_game_paused;
 
-// GLOBAL: FUNWIN 0x00525E98
-uint8_t g_FtOpaqueZeroFillRegion_00525E98[8328];
+/* Origine : 0x00525E98 g_FtOpaqueZeroFillRegion_00525E98. */
+/** Maillages des quatre roues du fantôme (2 080 octets chacun, à partir de l'octet 8). Bizarrerie
+ *  d'origine : le code les adresse depuis 32 octets avant chaque maillage, donc avant le début du
+ *  tableau pour le premier. */
+uint8_t g_race_ghost_wheel_meshes[8328];
 
 /* Origine : 0x00553470 g_FtGraphicsBackendConfigBlock. */
 uint8_t g_graphics_backend_config_block[768];
@@ -764,11 +767,17 @@ uint8_t g_graphics_backend_config_block[768];
 // GLOBAL: FUNWIN 0x00525e94
 FtAddress32 g_FtSessionTrackedAllocationByOffset525E94;
 
-// GLOBAL: FUNWIN 0x005285C4
-uint8_t g_FtObservedAbsoluteData_005285C4[16];
+/* Origine : 0x005285C4 g_FtObservedAbsoluteData_005285C4. */
+int32_t g_race_split_view_width;
+/* Origine : 0x005285C8 g_FtObservedAbsoluteData_005285C4. */
+int32_t g_race_is_prompt_active;
+/* Origine : 0x005285CC g_FtObservedAbsoluteData_005285C4. */
+int32_t g_race_panel_resource_pitch;
+/* Origine : 0x005285D0 g_FtObservedAbsoluteData_005285C4. */
+int32_t g_race_is_lightning_flash;
 
-// GLOBAL: FUNWIN 0x005285E0
-uint8_t g_FtObservedAbsoluteData_005285E0[536];
+/* Origine : 0x005285E0 g_FtObservedAbsoluteData_005285E0. */
+FtAddress32 g_race_resource_handles[134];
 
 
 

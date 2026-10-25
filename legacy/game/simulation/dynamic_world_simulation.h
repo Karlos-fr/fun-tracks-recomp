@@ -133,7 +133,6 @@ typedef struct FtWorldObjectSoundPosition {
 
 extern FtActiveSoundVoicePartial *ft_audio_resolve_sound_voice_handle(long handle);
 extern long g_FtWorldRecordCountByOffset563CF0;
-extern uint8_t g_FtObservedAbsoluteData_00553070[12];
 extern FtAddress32 g_sim_animation_sequence_table;
 extern long g_race_is_two_players;
 extern long g_app_selected_track_index;
@@ -150,7 +149,7 @@ enum {
 };
 #define FT_WORLD_OBJECT_SOUND_VOICES_DOUBLE_AT(address) (*(double *)(uintptr_t)(address))
 #define FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_COUNT g_FtWorldRecordCountByOffset563CF0
-#define FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_TABLE (*(FtAddress32 *)(g_FtObservedAbsoluteData_00553070 + 0x8))
+#define FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_TABLE g_sim_world_object_sound_table
 #define FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_SEQUENCE_TABLE g_sim_animation_sequence_table
 #define FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_REQUIRE_SEQUENCE g_race_has_obstacles
 #define FT_WORLD_OBJECT_SOUND_VOICES_RACE_MODE g_race_is_two_players
@@ -789,7 +788,6 @@ extern uint8_t *ft_gfx_blend_rgb_palette_toward_color(const uint8_t *source_arg,
 
 extern int32_t ft_render_graphics_backend_dispatch30(uint32_t a0);
 extern FtAddress32 g_level_color_file_buffer;
-extern uint8_t g_FtObservedAbsoluteData_005285C4[16];
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_RUNTIME_RECORD(index_) \
     ((FtLightningRuntimeRecordPartial *)(uintptr_t) \
         (g_FtDynamicWorldOwnerSlotsByOffset54F994 + ((index_) << 5)))
@@ -1267,7 +1265,7 @@ extern int g_race_speed_range_rule_mode;
 extern long g_FtObservedAbsoluteData_00563CF4;
 extern double g_ghost_frame_time;
 extern int g_sim_participant0_speed_range_flag;
-extern uint8_t g_FtOpaqueZeroFillRegion_00525E50[8];
+extern uint8_t g_sim_weather_sound_handles[8];
 #define FT_WEATHER_OBJECT_UPDATE_I(addr) (*(int *)(addr))
 #define FT_WEATHER_OBJECT_UPDATE_U(addr) (*(FtAddress32 *)(addr))
 #define FT_WEATHER_OBJECT_UPDATE_D(addr) (*(double *)(addr))
@@ -1340,7 +1338,7 @@ typedef struct FtWeatherSystemCarPartial {
 extern long g_app_simulation_threshold_reached;
 extern long g_FtRaceParticipantProcessingCountByOffset553280;
 extern double g_race_elapsed_seconds;
-extern unsigned char g_FtOpaqueZeroFillRegion_005A2070[80];
+extern unsigned char g_race_hud_slot_timers[80];
 extern long g_FtRaceSetupStateByOffset5530A8;
 #define FT_WEATHER_SYSTEM_UPDATE_LONG_IN(bytes) (*(long *)(void *)(bytes))
 #define FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS ((FtWeatherSystemCarPartial *)(void *)g_car_state_base)
@@ -1355,7 +1353,7 @@ extern long g_FtRaceSetupStateByOffset5530A8;
 #define FT_WEATHER_SYSTEM_UPDATE_WEATHER_STAGE_INDEX g_race_result_reveal_row
 #define FT_WEATHER_SYSTEM_UPDATE_OBSERVED_FRAME_VALUE g_race_ghost_time_cs
 #define FT_WEATHER_SYSTEM_UPDATE_RACE_ELAPSED_SECONDS g_race_elapsed_seconds
-#define FT_WEATHER_SYSTEM_UPDATE_POST_FRAME_COUNTERS ((long *)(void *)g_FtOpaqueZeroFillRegion_005A2070)
+#define FT_WEATHER_SYSTEM_UPDATE_POST_FRAME_COUNTERS ((long *)(void *)g_race_hud_slot_timers)
 #define FT_WEATHER_SYSTEM_UPDATE_RACE_SETUP_STATE g_FtRaceSetupStateByOffset5530A8
 #define FT_WEATHER_SYSTEM_UPDATE_RACE_VALUE_00552F68 (*(double *)(g_track_region_name + 0x28))
 

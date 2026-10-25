@@ -132,7 +132,7 @@ void ft_sim_initialize_world_object_slot_pool(void)
 #define g_car_state_base g_car_state_base
 #define g_FtWeatherError "Error while creating the weather"
 #define g_FtTooManyCamerasError "Error, does not support more than 2 cameras!!!\n"
-#define g_FtWeatherSoundHandles ((int32_t *)g_FtOpaqueZeroFillRegion_00525E50)
+#define g_FtWeatherSoundHandles ((int32_t *)g_sim_weather_sound_handles)
 
 /* Origine : 0x0041CE90 InitializeWorldWeatherAndCameras. */
 void ft_sim_initialize_world_weather_and_cameras(void)

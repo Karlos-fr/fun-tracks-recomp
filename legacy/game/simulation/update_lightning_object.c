@@ -105,7 +105,7 @@ void ft_sim_update_lightning_object(void *object_arg, int32_t index)
             --fixed_count;
         } while (fixed_count != 0);
         /* The original initial-step branch skips this flag write on later steps. */
-        (*(int32_t *)(g_FtObservedAbsoluteData_005285C4 + 0xc)) = 1;
+        g_race_is_lightning_flash = 1;
     }
 
     runtime_offset = index << 5;
@@ -183,7 +183,7 @@ void ft_sim_update_lightning_object(void *object_arg, int32_t index)
         runtime_offset += g_FtDynamicWorldOwnerSlotsByOffset54F994;
         ft_scene_remove_world_spatial_object((void *)(uintptr_t)runtime_offset);
         *(int32_t *)object_arg = 0;
-        (*(int32_t *)(g_FtObservedAbsoluteData_005285C4 + 0xc)) = 0;
+        g_race_is_lightning_flash = 0;
     }
 
     object->current_step_14 = current_step;

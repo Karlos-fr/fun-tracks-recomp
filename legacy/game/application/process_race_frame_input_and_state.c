@@ -137,7 +137,7 @@ void ft_app_process_race_frame_input_and_state(void)
     if (ft_platform_get_keyboard_key_state(1) == 1) {
         handled = 1;
         if (g_ui_confirmation_prompt_mode == 0) {
-            if ((*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x4)) == 1) {
+            if (g_race_is_prompt_active == 1) {
                 g_game_mode7_output_flag = 2;
                 g_app_simulation_threshold_reached = 1;
             } else if (g_race_last_key_code != 1) {
@@ -156,7 +156,7 @@ void ft_app_process_race_frame_input_and_state(void)
             }
         } else {
             g_ui_confirmation_prompt_mode = 0;
-            (*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x4)) = 0;
+            g_race_is_prompt_active = 0;
         }
         g_race_last_key_code = 1;
     }
@@ -178,11 +178,11 @@ void ft_app_process_race_frame_input_and_state(void)
                     if (g_FtCdTrackSelectionByOffset527F6C != 0 || g_FtRaceParticipantCountByOffset552F28 > 0 ||
                             g_FtRaceStateFlagByOffset563DA8 != 0 || g_FtRaceStateFlagByOffset563DB4 != 0) {
                         g_ui_confirmation_prompt_mode = 2;
-                        (*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x4)) = 1;
+                        g_race_is_prompt_active = 1;
                     }
                 } else if (g_FtPauseMenuSelectionByOffset563C04 == 2) {
                     g_ui_confirmation_prompt_mode = 1;
-                    (*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x4)) = 1;
+                    g_race_is_prompt_active = 1;
                 }
             } else if (g_FtRaceSetupStateByOffset5530A8 == 8) {
                 g_game_mode7_output_flag = 0;
@@ -220,7 +220,7 @@ void ft_app_process_race_frame_input_and_state(void)
                          ((FtRaceCarState20EA0 *)
                           ((unsigned char *)*(FtAddress32 *)&g_car_state_base +
                            0x484c))->field_03a0 < 4)) {
-                    (*(long *)(void *)g_FtObservedAbsoluteData_00553070) = 0;
+                    g_race_revealed_result_rows = 0;
                     g_race_result_reveal_row = g_sim_active_car_count - 1;
                     g_car_sound_reference_variant++;
                     g_FtRaceSetupStateByOffset5530A8 = 4;
@@ -250,7 +250,7 @@ void ft_app_process_race_frame_input_and_state(void)
                     g_FtRaceSetupStateByOffset5530A8 = 6;
                 }
             } else if (g_FtRaceSetupStateByOffset5530A8 == 1 && g_FtCdTrackSelectionByOffset527F6C == 0) {
-                (*(long *)(void *)g_FtObservedAbsoluteData_00553070) = 0;
+                g_race_revealed_result_rows = 0;
                 g_FtRaceSetupStateByOffset5530A8 = 2;
                 g_FtRaceParticipantProcessingCountByOffset553280 = 6;
                 g_car_sound_reference_variant++;
@@ -418,7 +418,7 @@ void ft_app_process_race_frame_input_and_state(void)
     }
 
     /* Blocs 16-17: modal key mapping and accept action. */
-    if ((*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x4)) == 1) {
+    if (g_race_is_prompt_active == 1) {
         if ((ft_platform_get_keyboard_key_state(0x15) == 1 && g_settings_race.language == 0) ||
             (ft_platform_get_keyboard_key_state(0x24) == 1 && g_settings_race.language == 1) ||
             (ft_platform_get_keyboard_key_state(0x1f) == 1 && g_settings_race.language == 2) ||
@@ -476,7 +476,7 @@ void ft_app_process_race_frame_input_and_state(void)
                 handled = 1;
             } else {
                 g_ui_confirmation_prompt_mode = 0;
-                (*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x4)) = 0;
+                g_race_is_prompt_active = 0;
             }
         }
     }

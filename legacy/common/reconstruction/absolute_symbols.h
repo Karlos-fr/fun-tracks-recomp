@@ -191,7 +191,7 @@ extern FtAddress32 g_resource_chunk_cursor; /* 0x0052560C, proven */
 extern int32_t g_game_is_race_running; /* 0x00525E5C, proven_role_not_named */
 extern FtAddress32 g_level_color_file_buffer; /* 0x0054F900, proven */
 extern int32_t g_FtInitializationStatusByOffset54F970; /* 0x0054F970, proven_role_not_named */
-extern uint8_t g_FtOpaqueZeroFillRegion_0054F9F0[13200];
+extern uint8_t g_sim_car_direction_tables[13200];
 extern char g_track_region_name[128];
 extern FtAddress32 g_race_participant_base; /* 0x00552FFC, proven */
 extern uint32_t g_frame_width; /* 0x00553000, proven */

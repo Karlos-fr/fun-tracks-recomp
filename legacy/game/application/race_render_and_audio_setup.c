@@ -44,7 +44,7 @@ void ft_app_select_race_render_configuration(void)
         g_sim_active_race_render_configuration = (FtAddress32)g_race_render_configuration_preset2;
     }
 }
-#define FT_RACE_RENDERER_RESOURCE_HANDLES ((FtAddress32 *)g_FtObservedAbsoluteData_005285E0)
+#define FT_RACE_RENDERER_RESOURCE_HANDLES ((FtAddress32 *)&g_race_resource_handles[0])
 /* Origine : 0x0041F400 ApplyRaceRendererResourceSet. */
 /* Applies 37 existing handles; first 14 calls discard the returned handle.
  * Parameters: none. Returns: nothing. */
@@ -69,7 +69,7 @@ void ft_app_apply_race_renderer_resource_set(void)
         g_race_panel_secondary_picture = primary_picture;
         *(long **)(long * *)&g_race_panel_layout = (long *)&g_race_panel_layout_s[0];
         *(FtAddress32 *)(FtAddress32 *)&g_race_hud_configuration = (FtAddress32)(uintptr_t)((uint8_t *)&g_race_hud_configuration_s[0]);
-        *(long *)&(*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x8)) = 123;
+        *(long *)&g_race_panel_resource_pitch = 123;
         *(long *)(long *)&g_race_panel_picture_pitch = 56;
         g_race_signs_picture = signs_picture;
     }
@@ -80,7 +80,7 @@ void ft_app_apply_race_renderer_resource_set(void)
         g_race_panel_secondary_picture = primary_picture;
         *(long **)(long * *)&g_race_panel_layout = (long *)&g_race_panel_layout_n[0];
         *(FtAddress32 *)(FtAddress32 *)&g_race_hud_configuration = (FtAddress32)(uintptr_t)((uint8_t *)&g_race_hud_configuration_n[0]);
-        *(long *)&(*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x8)) = 227;
+        *(long *)&g_race_panel_resource_pitch = 227;
         *(long *)(long *)&g_race_panel_picture_pitch = 112;
         g_race_signs_picture = signs_picture;
     }
@@ -90,7 +90,7 @@ void ft_app_apply_race_renderer_resource_set(void)
         g_race_panel_picture = primary_picture;
         g_race_panel_secondary_picture = g_app_h_pan2_pic_data;
         g_race_signs_picture = signs_picture;
-        (*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x8)) = 256;
+        g_race_panel_resource_pitch = 256;
         (*(long * *)&g_race_panel_layout) = (long *)&g_race_panel_layout_h[0];
         g_race_hud_configuration = (FtAddress32)(uintptr_t)((uint8_t *)&g_race_hud_configuration_h[0]);
         g_race_panel_picture_pitch = 256;
@@ -99,7 +99,7 @@ void ft_app_apply_race_renderer_resource_set(void)
      * this local pointer changes the emitted address calculations. */
     descriptor = FT_RESOURCE_DESCRIPTOR;
     command[1] = descriptor[2];
-    pitch = (*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x8));
+    pitch = g_race_panel_resource_pitch;
     command[2] = descriptor[3];
     command[5] = pitch;
     command[6] = 0;
@@ -109,7 +109,7 @@ void ft_app_apply_race_renderer_resource_set(void)
         (unsigned long)FT_RACE_RENDERER_RESOURCE_HANDLES[0]);
     descriptor = FT_RESOURCE_DESCRIPTOR;
     command[1] = descriptor[6];
-    pitch = (*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x8));
+    pitch = g_race_panel_resource_pitch;
     command[2] = descriptor[7];
     command[5] = pitch;
     command[6] = 0;
@@ -119,7 +119,7 @@ void ft_app_apply_race_renderer_resource_set(void)
         (unsigned long)FT_RACE_RENDERER_RESOURCE_HANDLES[1]);
     descriptor = FT_RESOURCE_DESCRIPTOR;
     command[1] = descriptor[10];
-    pitch = (*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x8));
+    pitch = g_race_panel_resource_pitch;
     command[2] = descriptor[11];
     command[5] = pitch;
     command[6] = 0;
@@ -129,7 +129,7 @@ void ft_app_apply_race_renderer_resource_set(void)
         (unsigned long)FT_RACE_RENDERER_RESOURCE_HANDLES[2]);
     descriptor = FT_RESOURCE_DESCRIPTOR;
     command[1] = descriptor[14];
-    pitch = (*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x8));
+    pitch = g_race_panel_resource_pitch;
     command[2] = descriptor[15];
     command[5] = pitch;
     command[6] = 0;
@@ -139,7 +139,7 @@ void ft_app_apply_race_renderer_resource_set(void)
         (unsigned long)FT_RACE_RENDERER_RESOURCE_HANDLES[3]);
     descriptor = FT_RESOURCE_DESCRIPTOR;
     command[1] = descriptor[106];
-    pitch = (*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x8));
+    pitch = g_race_panel_resource_pitch;
     command[2] = descriptor[107];
     command[5] = pitch;
     command[6] = 0;
@@ -152,7 +152,7 @@ void ft_app_apply_race_renderer_resource_set(void)
     do {
         descriptor = (long *)((unsigned char *)FT_RESOURCE_DESCRIPTOR + source_offset);
         command[1] = descriptor[18];
-        pitch = (*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x8));
+        pitch = g_race_panel_resource_pitch;
         command[2] = descriptor[19];
         command[5] = pitch;
         command[6] = 0;
@@ -170,7 +170,7 @@ void ft_app_apply_race_renderer_resource_set(void)
     do {
         descriptor = (long *)((unsigned char *)FT_RESOURCE_DESCRIPTOR + source_offset);
         command[1] = descriptor[110];
-        pitch = (*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x8));
+        pitch = g_race_panel_resource_pitch;
         command[2] = descriptor[111];
         command[5] = pitch;
         command[4] = descriptor[109] * pitch + descriptor[108] + (long)(g_race_panel_picture) + 846;
@@ -296,7 +296,7 @@ void ft_app_reset_race_timing_state(void)
 #define FT_BYTE_AT(address) (*(unsigned char *)(uintptr_t)(address))
 #define FT_DWORD_AT(address) (*(long *)(uintptr_t)(address))
 #define FT_QWORD_AT(address) (*(double *)(uintptr_t)(address))
-#define FT_SOUND_REQUEST_BLOCK ((void *)g_FtObservedAbsoluteData_005532D0)
+#define FT_SOUND_REQUEST_BLOCK ((void *)g_audio_sound_request)
 #define FT_PARTICIPANT_TABLE_BYTES ((unsigned char *)(uintptr_t)g_race_participant_base)
 #define FT_CAR_RECORD_STRIDE 18508
 #define FT_CAR_NAME_STRIDE 76

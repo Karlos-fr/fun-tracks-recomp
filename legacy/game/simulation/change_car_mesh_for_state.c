@@ -105,7 +105,7 @@ void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
                    FT_CHANGE_CAR_MESH_FOR_STATE_D(other_car, 0x2fc) * angle_sin) * FT_CHANGE_CAR_MESH_FOR_STATE_D(car, 0x5cc) + FT_CHANGE_CAR_MESH_FOR_STATE_D(car, 0x10);
         probe = BuildCarCollisionSpatialObject412F00((long)world_x,
                         (long)(FT_CHANGE_CAR_MESH_FOR_STATE_D(car, 8) + 50.0), (long)world_z);
-        if (height == heights && (*(long *)(g_FtObservedAbsoluteData_005285C4 + 0xc)) == 1) {
+        if (height == heights && g_race_is_lightning_flash == 1) {
             car = FT_CHANGE_CAR_MESH_FOR_STATE_CAR_BASE_26B40 + car_offset;
             extra_probe = ft_sim_update_car_track_collision_state((long)FT_CHANGE_CAR_MESH_FOR_STATE_D(car, 0),
                               (long)FT_CHANGE_CAR_MESH_FOR_STATE_D(car, 8), (long)FT_CHANGE_CAR_MESH_FOR_STATE_D(car, 0x10), -1, 50);
@@ -385,7 +385,7 @@ void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
                 ft_diag_debug_log("Error while changing car mesh\n");
             }
             participant = (unsigned char *)g_race_participant_base + participant_offset;
-            wheel_destination = (g_FtObservedAbsoluteData_005537D0 + 8) + car_index * 8320;
+            wheel_destination = (g_sim_car_wheel_meshes + 8) + car_index * 8320;
             for (wheel = 0; wheel < 4; wheel++) {
                 model = FT_CHANGE_CAR_MESH_FOR_STATE_L(participant, 0);
                 row = model * 4 + wheel;

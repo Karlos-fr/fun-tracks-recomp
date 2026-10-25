@@ -551,7 +551,7 @@ extern double g_FtRaceControlTimeValueByOffset552E48;
 extern FtAddress32 g_app_timed_message_slots_address;
 extern char g_track_region_name[128];
 extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
-extern unsigned char g_FtObservedAbsoluteData_005531D0[176];
+extern unsigned char g_sim_saved_car_command_sets[176];
 extern int g_app_host_quit_notification_age;
 extern char g_track_directory_prefix[64];
 extern int g_app_host_restart_notification_age;
@@ -579,7 +579,7 @@ extern FtAddress32 g_world_spatial_object_pool;
     (*(FtAddress32 *)&g_app_timed_message_slots_address)
 #define FT_TRACK_REGION_NAME g_track_region_name
 #define FT_MAIN_MEMORY_ARENA g_FtMainMemoryArenaByOffset55307C
-#define FT_RACE_PARTICIPANT_RECORDS g_FtObservedAbsoluteData_005531D0
+#define FT_RACE_PARTICIPANT_RECORDS g_sim_saved_car_command_sets
 #define FT_HOST_QUIT_NOTIFICATION_AGE g_app_host_quit_notification_age
 #define FT_TRACK_DIRECTORY_PREFIX g_track_directory_prefix
 #define FT_RACE_TRANSITION_STATE \

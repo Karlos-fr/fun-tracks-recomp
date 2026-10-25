@@ -864,7 +864,7 @@ extern unsigned char g_FtOpaqueZeroFillRegion_0051FB70[];
 // GLOBAL: FUNWIN 0x0051FEB0
 extern unsigned char g_FtObservedAbsoluteData_0051FEB0[];
 // GLOBAL: FUNWIN 0x0051FEF0
-extern unsigned char g_FtObservedAbsoluteData_0051FEF0[];
+extern unsigned char g_render_mesh_scratch[];
 extern long ft_render_store_renderer_resource_record(unsigned long,long);
 extern long ft_render_find_next_occupied_resource_lookup_slot(long);
 extern void ft_render_get_resource_lookup_record_by_index(FtResourceLookupRecord *,long);
@@ -1429,7 +1429,7 @@ extern uint32_t g_render_command_source;
 extern uint32_t g_render_command_source_field1;
 extern uint32_t g_render_command_source_field2;
 extern uint32_t g_render_command_source_field3;
-extern unsigned char g_FtObservedAbsoluteData_0051FEF0[104];
+extern unsigned char g_render_mesh_scratch[104];
 extern uint32_t g_FtRendererStateByOffset51FC20[4];
 
 /* ---- External routines ---------------------------------------------- */

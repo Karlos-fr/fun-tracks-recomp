@@ -284,8 +284,9 @@ uint8_t g_car_mesh_asset_table_anchor[44];
 
 /* BEGIN RESOLVED ABSOLUTE DATA RANGES */
 
-// GLOBAL: FUNWIN 0x0051FEF0
-uint8_t g_FtObservedAbsoluteData_0051FEF0[104];
+/* Origine : 0x0051FEF0 g_FtObservedAbsoluteData_0051FEF0. */
+/** Zone de travail des maillages du moteur de rendu (coins, matrice, matériau). */
+uint8_t g_render_mesh_scratch[104];
 
 /* Origine : 0x004C5488 g_FtObservedAbsoluteData_004C5488. */
 int16_t g_track_geometry_table_by_track[8];
@@ -317,14 +318,19 @@ int32_t g_race_result_order[8];
 /* Origine : 0x00525E90 g_FtObservedAbsoluteData_00525E68. */
 int32_t g_race_unused_after_result_order;
 
-// GLOBAL: FUNWIN 0x0051AA80
-uint8_t g_FtObservedAbsoluteData_0051AA80[36];
+/* Origine : 0x0051AA80 g_FtObservedAbsoluteData_0051AA80. */
+/** État des arêtes du rendu logiciel par échantillons (lu par l'assembleur de
+ *  software_sample_rasterization.c). */
+uint8_t g_render_sample_edge_state[36];
 
 /* Origine : 0x005530F0 g_FtObservedAbsoluteData_005530F0. */
 FtAddress32 g_race_level_texture_addresses[50];
 
-// GLOBAL: FUNWIN 0x005532D0
-uint8_t g_FtObservedAbsoluteData_005532D0[28];
+/* Origine : 0x005532D0 g_FtObservedAbsoluteData_005532D0. */
+/** Requête de son remplie par ft_sound_start_positional_sound puis passée à
+ *  ft_audio_start_sound_voice. Bizarrerie d'origine : la requête lit un mot à +0x1C, après la fin
+ *  de ces 28 octets. */
+uint8_t g_audio_sound_request[28];
 
 /* Origine : 0x00563BD0 g_FtObservedAbsoluteData_00563BD0. */
 double g_race_animated_object_step_accumulator;
@@ -364,8 +370,9 @@ FtAddress32 g_race_signs_picture;
 uint8_t g_FtObservedAbsoluteData_004BE560[16];
 
 
-// GLOBAL: FUNWIN 0x005531D0
-uint8_t g_FtObservedAbsoluteData_005531D0[176];
+/* Origine : 0x005531D0 g_FtObservedAbsoluteData_005531D0. */
+/** Jeux de commandes des voitures mémorisés par la simulation. */
+uint8_t g_sim_saved_car_command_sets[176];
 
 /* Origine : 0x00553780 g_FtObservedAbsoluteData_00553780. */
 FtAddress32 g_race_hud_configuration;

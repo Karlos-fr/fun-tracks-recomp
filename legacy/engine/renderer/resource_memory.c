@@ -454,7 +454,7 @@ void ft_render_build_renderer_buckets_from_resource(
                 }
 
                 node = (FtRendererBucketNodePartial *)
-                    (g_FtObservedAbsoluteData_0051FEF0 + (g_render_resource_entry_count << 3));
+                    (g_render_mesh_scratch + (g_render_resource_entry_count << 3));
                 node->next_00 = g_render_shared_record_pointer_table[depth_key];
                 ++g_render_resource_entry_count;
                 node->source_dword_offset_04 = g_render_resource_table_offset;
@@ -3709,7 +3709,7 @@ extern FtAddress32 g_fmt_ds_primary_list_head;
 extern FtAddress32 g_fmt_ds_secondary_list_head;
 extern uint8_t g_FtObservedAbsoluteData_0052035C[];
 extern uint8_t g_FtObservedAbsoluteData_0052039C[];
-extern uint8_t g_FtObservedAbsoluteData_0051FEF0[];
+extern uint8_t g_render_mesh_scratch[];
 extern uint8_t g_FtOpaqueZeroFillRegion_0051FD28[];
 extern Ft3dsResourceScratch g_fmt_ds_parser_resource_scratch;
 
@@ -3721,7 +3721,7 @@ extern float g_FtObservedAbsoluteData_0051FB68;
 extern uint8_t g_FtObservedAbsoluteData_0051AB3C[];
 extern float g_FtObservedAbsoluteData_0051FE94;
 extern float g_FtObservedAbsoluteData_0051FB80;
-extern uint8_t g_FtObservedAbsoluteData_0051AA80[36];
+extern uint8_t g_render_sample_edge_state[36];
 extern uint8_t g_FtObservedAbsoluteData_0051AAA8[48];
 
 #define FT_CURSOR (*(unsigned char * *)(void *)((unsigned char *)&g_render_ds_chunk_cursor + 0))
@@ -3740,14 +3740,14 @@ extern Ft3dsMesh *g_gfx_ds_current_mesh;
 #define FT_MESH g_gfx_ds_current_mesh
 #define FT_TEXCOORDS (*(unsigned long * *)(void *)((unsigned char *)&g_render_command_buffer + 48))
 #define FT_FACTOR (*(float *)(void *)((unsigned char *)&g_render_command_buffer + 20))
-#define FT_MATERIAL (*(long *)(void *)((unsigned char *)&g_FtObservedAbsoluteData_0051FEF0 + 92))
-#define FT_FACE_INDEX (*(long *)(void *)((unsigned char *)&g_FtObservedAbsoluteData_0051FEF0 + 100))
+#define FT_MATERIAL (*(long *)(void *)((unsigned char *)&g_render_mesh_scratch + 92))
+#define FT_FACE_INDEX (*(long *)(void *)((unsigned char *)&g_render_mesh_scratch + 100))
 #define FT_NAME (*(Ft3dsName *)(void *)((unsigned char *)&g_FtOpaqueZeroFillRegion_0051FD28 + 0))
 #define FT_RESOURCE (*(Ft3dsResourceScratch *)(void *)((unsigned char *)&g_fmt_ds_parser_resource_scratch + 0))
 #define FT_RESULT (*(Ft3dsWords5 *)(void *)((unsigned char *)&g_fmt_ds_parse_result_values + 0))
 #define FT_COUNTS (*(Ft3dsWords5 *)(void *)((unsigned char *)&g_fmt_ds_parser_scratch_values + 0))
 #define FT_MATRIX_00 (g_FtObservedAbsoluteData_0051FE4C)
-#define FT_MATRIX_01 (*(float *)(void *)((unsigned char *)&g_FtObservedAbsoluteData_0051FEF0 + 88))
+#define FT_MATRIX_01 (*(float *)(void *)((unsigned char *)&g_render_mesh_scratch + 88))
 #define FT_MATRIX_02 (*(float *)(void *)((unsigned char *)&g_FtObservedAbsoluteData_0051FBF4 + 0))
 #define FT_MATRIX_10 (*(float *)(void *)((unsigned char *)&g_render_command_buffer + 52))
 #define FT_MATRIX_11 (g_FtObservedAbsoluteData_0051FEA8)
@@ -3755,9 +3755,9 @@ extern Ft3dsMesh *g_gfx_ds_current_mesh;
 #define FT_MATRIX_20 (g_FtObservedAbsoluteData_0051FB68)
 #define FT_MATRIX_21 (*(float *)(void *)((unsigned char *)&g_FtObservedAbsoluteData_0051AB3C + 0))
 #define FT_MATRIX_22 (g_FtObservedAbsoluteData_0051FE94)
-#define FT_X (*(float *)(void *)((unsigned char *)&g_FtObservedAbsoluteData_0051FEF0 + 96))
+#define FT_X (*(float *)(void *)((unsigned char *)&g_render_mesh_scratch + 96))
 #define FT_Y (g_FtObservedAbsoluteData_0051FB80)
-#define FT_Z (*(float *)(void *)((unsigned char *)&g_FtObservedAbsoluteData_0051AA80 + 32))
+#define FT_Z (*(float *)(void *)((unsigned char *)&g_render_sample_edge_state + 32))
 #define FT_LOOKUP_X (*(double *)(void *)((unsigned char *)&g_FtObservedAbsoluteData_0051AAA8 + 0))
 #define FT_LOOKUP_Y (*(double *)(void *)(g_FtObservedAbsoluteData_0051AAA8 + 8 + 0))
 #define FT_LOOKUP_Z (*(double *)(void *)(g_FtObservedAbsoluteData_0051AAA8 + 16 + 0))
@@ -4712,7 +4712,7 @@ void ft_render_initialize_state_record_with128_byte_buffer(FtHashTableState *sta
 #define FT_QUANTIZED (*(unsigned char * *)(void *)((unsigned char *)&g_render_quantized_rgb_palette_index_table + 0))
 #define FT_RGB_SCRATCH ((unsigned char *)(void *)((unsigned char *)&g_FtOpaqueZeroFillRegion_0051FB70 + 0))
 #define FT_GEOMETRY ((FtMeshVertex *)(void *)((unsigned char *)&g_FtObservedAbsoluteData_0051FEB0 + 0))
-#define FT_CORNERS ((FtMeshVertex *)(void *)((unsigned char *)&g_FtObservedAbsoluteData_0051FEF0 + 8))
+#define FT_CORNERS ((FtMeshVertex *)(void *)((unsigned char *)&g_render_mesh_scratch + 8))
 extern long g_mesh_light_lookup_indices[2];
 #define FT_SIGNED_SQUARE_CENTER_POINTER g_render_signed_square_lookup_center_pointer
 #define FT_SIGNED_SQUARE_CENTER g_render_signed_square_lookup_table[299]

@@ -227,6 +227,49 @@ extern int16_t g_track_geometry_table_by_track[8];
 extern int32_t g_sim_track_collision_results[16];
 extern int32_t g_sim_track_collision_positions_x[10];
 
+/* --- Session et présentation de course (race_session.c, race_presentation.c, HUD) -------------- */
+
+/** Largeur d'une vue en course à deux joueurs (pixels), fixée à la configuration des vues. */
+extern int32_t g_race_split_view_width;
+/** Question oui/non affichée en course (rejouer, quitter) : les touches y répondent. */
+extern int32_t g_race_is_prompt_active;
+/** Pas des ressources du tableau de bord (123, 227 ou 256 selon la configuration de rendu). */
+extern int32_t g_race_panel_resource_pitch;
+/** Éclair de l'orage visible (1 pendant le flash). */
+extern int32_t g_race_is_lightning_flash;
+/** Ressources du moteur de rendu de la course : sprites du tableau de bord, icônes et polices
+ *  (indices fixés par ft_app_apply_race_renderer_resource_set). */
+extern FtAddress32 g_race_resource_handles[134];
+/** Avance accumulée de la mise à jour des voitures, par demi-pas (0,5). */
+extern double g_race_car_update_accumulator;
+/** Demi-pas en cours de la mise à jour des voitures (0 ou 1, alterné à chaque demi-pas). */
+extern int32_t g_race_is_second_half_step;
+/** Position et angles de caméra mémorisés par le mode éditeur. */
+extern int32_t g_race_editor_saved_camera_position[3];
+extern int32_t g_race_editor_saved_camera_angles[3];
+/** Mot lu par aucun code, avant g_race_result_scores. */
+extern int32_t g_race_unused_before_result_scores;
+/** Score de chaque place du classement d'arrivée, trié avec g_race_result_order. */
+extern int32_t g_race_result_scores[9];
+/** Lignes du tableau des résultats déjà affichées. */
+extern int32_t g_race_revealed_result_rows;
+/** Nombre de sections de piste retenues au chargement de la géométrie. */
+extern int32_t g_track_relevant_section_count;
+/** Table des sons des objets du monde, allouée à la création du monde. */
+extern FtAddress32 g_sim_world_object_sound_table;
+/** Roulis de la caméra du mode éditeur, en dixièmes de degré. */
+extern int32_t g_race_editor_camera_roll;
+/** Décalage de la caméra du mode éditeur par rapport à la voiture suivie. */
+extern double g_race_editor_camera_offset_x;
+extern double g_race_editor_camera_offset_y;
+extern double g_race_editor_camera_offset_z;
+/** Échelle et rotation des sprites dessinés par l'interface (paramètres du rendu logiciel). */
+extern float g_race_sprite_scale;
+extern float g_race_sprite_rotation;
+/** Position des emplacements de l'interface de course (X puis Y). */
+extern int32_t g_race_hud_slot_x[24];
+extern int32_t g_race_hud_slot_y[20];
+
 #ifdef __cplusplus
 }
 #endif

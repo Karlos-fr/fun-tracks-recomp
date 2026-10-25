@@ -130,7 +130,7 @@ extern int32_t g_FtRasterSampleDeltaB;
 
 /* These eight words are consumed by the runtime ASM kernels. */
 extern int32_t g_render_raster_sample_edge_x0[8];
-extern unsigned char g_FtObservedAbsoluteData_0051AA80[36];
+extern unsigned char g_render_sample_edge_state[36];
 
 extern FtAddress32 g_render_raster_sample_triangle_source;
 extern FtAddress32 g_render_raster_sample_framebuffer_cursor;

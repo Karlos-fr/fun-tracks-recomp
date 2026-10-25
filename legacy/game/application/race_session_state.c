@@ -29,7 +29,7 @@ void ft_app_initialize_race_session_state(void)
 
     missing_value = -1;
     g_FtRaceParticipantProcessingCountByOffset553280 = 0;
-    (FT_DWORD_IN(g_FtObservedAbsoluteData_00553070, 0)) = 0;
+    g_race_revealed_result_rows = 0;
     g_FtRaceSetupStateByOffset5530A8 = 0;
     g_app_simulation_threshold_reached = 0;
     g_dynamic_world_object_distance_gate_value = -1.0;
@@ -42,11 +42,11 @@ void ft_app_initialize_race_session_state(void)
     g_ghost_frame_time = 0.0;
     g_race_next_track_index = g_app_selected_track_index;
     g_race_hud_sequence_state = 0;
-    (FT_DWORD_IN(g_FtObservedAbsoluteData_005285C4, 12)) = 0;
-    (FT_DWORD_IN(g_FtObservedAbsoluteData_0054F948, 0)) = 0;
+    g_race_is_lightning_flash = 0;
+    /* Les deux mots du double sont mis à zéro un par un dans l'original. */
+    g_race_car_update_accumulator = 0.0;
     /* Les deux mots du double sont mis à zéro un par un dans l'original. */
     g_race_simulation_step_accumulator = 0.0;
-    (FT_DWORD_IN(g_FtObservedAbsoluteData_0054F948, 4)) = 0;
     g_race_unused_after_reveal_width = 0;
     g_app_observed_car_index = 0;
     g_race_frame_counter = 0;
@@ -57,7 +57,7 @@ void ft_app_initialize_race_session_state(void)
     g_app_pending_multiplayer_event_code = 0;
     (FT_DWORD_IN(g_track_region_name, 44)) = 0;
     (FT_DWORD_IN((unsigned char *)g_race_render_configuration_index_table, 96)) = 0;
-    (FT_DWORD_IN(g_FtObservedAbsoluteData_005531B8, 0)) = 0;
+    g_race_is_second_half_step = 0;
     g_race_retry_or_quit_choice = 0;
     g_FtRaceStateFlagByOffset563DA8 = 0;
     g_FtRaceStateFlagByOffset563DB4 = 0;
@@ -119,12 +119,12 @@ void ft_app_initialize_race_session_state(void)
         g_race_result_reveal_row = g_sim_active_car_count - 1;
     }
 
-    limit_cursor = (long *)(void *)g_FtOpaqueZeroFillRegion_005A2070;
+    limit_cursor = (long *)(void *)g_race_hud_slot_timers;
     do {
         limit_cursor[0] = 100;
         ++limit_cursor;
         limit_cursor[9] = 100;
-    } while (limit_cursor < ((long *)(void *)(g_FtOpaqueZeroFillRegion_005A2070 + 40)));
+    } while (limit_cursor < ((long *)(void *)(g_race_hud_slot_timers + 40)));
 
     /* Form the field addresses before converting them to pointers: MSVC 4.2
      * then reloads the participant base for the second record, as in the ASM. */

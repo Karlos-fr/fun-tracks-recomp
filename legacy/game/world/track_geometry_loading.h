@@ -67,7 +67,6 @@ extern FtAddress32 g_FtObservedAbsoluteData_005C2D10;
 extern volatile long g_FtObservedAbsoluteData_005C2DF0;
 extern long g_app_selected_track_index;
 extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
-extern uint8_t g_FtObservedAbsoluteData_00553070[12];
 #endif /* FUNTRACKS_TRACK_GEOMETRY_LOADING_H */
 /* Declaration phases preserve the measured MSVC 4.2 source context. */
 

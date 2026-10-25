@@ -104,7 +104,7 @@ FtAddress32 ft_sim_initialize_renderer_byte_lookup(void)
 #define FT_CATEGORY_COUNT g_FtWorldRecordCountByOffset54F954
 #define FT_SECONDARY_COUNT (*(long *)(g_track_region_name + 0x38))
 #define FT_HELPER_COUNT g_FtObservedAbsoluteData_0054F9B8
-#define FT_SOUND_BASE FT_LONG_AT(g_FtObservedAbsoluteData_00553070,8)
+#define FT_SOUND_BASE (*(long *)&g_sim_world_object_sound_table)
 #define FT_KIND_BASE (*(long *)&g_race_world_object_kind_table)
 #define FT_HELPER_BASE g_FtObservedAbsoluteData_00553460
 #define FT_SECONDARY_BASE (*(long *)&g_race_track_effect_emitters)
@@ -493,10 +493,10 @@ other_kind:
         auxiliary_offset = 0;
         car_offset = 0;
         participant_offset = 0;
-        bounds_cursor = g_FtObservedAbsoluteData_0058C4E0;
-        special_bounds_cursor = g_FtObservedAbsoluteData_00527F80;
+        bounds_cursor = g_sim_car_shadow_bounds;
+        special_bounds_cursor = g_sim_car_special_bounds;
         transform_offset = 0;
-        wheel_bounds_cursor = g_FtObservedAbsoluteData_005537D0;
+        wheel_bounds_cursor = g_sim_car_wheel_meshes;
         do {
             FT_TRANSFORM(g_car_world_object_base,transform_offset)->position_x = (long)FT_DOUBLE_AT(g_car_state_base,car_offset+0x0);
             FT_TRANSFORM(g_car_world_object_base,transform_offset)->position_y = (long)FT_DOUBLE_AT(g_car_state_base,car_offset+0x8);

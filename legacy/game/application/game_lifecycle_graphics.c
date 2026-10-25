@@ -1307,7 +1307,7 @@ long ft_app_run_game_frame(void)
     if (g_game_race_loading_step == 3) {
         g_game_mode7_output_flag = 0;
         ft_app_load_level_surface();
-        (*(long *)(void *)(g_FtObservedAbsoluteData_005285C4 + 4)) = 0;
+        g_race_is_prompt_active = 0;
         g_game_unread_level_surface_flag = 1;
         g_game_race_loading_step = 0;
         g_game_is_race_running = 1;
@@ -1384,7 +1384,7 @@ long ft_app_run_game_frame(void)
                         --remaining;
                     } while (remaining != 0);
                 }
-                (*(long *)(void *)g_FtObservedAbsoluteData_00553070) = 0;
+                g_race_revealed_result_rows = 0;
                 g_FtRaceParticipantProcessingCountByOffset553280 = index;
             }
             /* The frontend result is dead here; reusing its home also retains

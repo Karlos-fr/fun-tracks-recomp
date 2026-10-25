@@ -42,7 +42,7 @@ void ft_sim_integrate_active_car_dynamics(long command_value, long mode_flag)
     car = FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_ACTIVE_CAR;
     participant = FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_ACTIVE_PARTICIPANT;
     scratch_index = (FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_L(car, 0x27c) + FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_L(participant, 0) * 3) * 25;
-    scratch_words = (short *)(void *)(g_FtOpaqueZeroFillRegion_0054F9F0 + scratch_index * 16);
+    scratch_words = (short *)(void *)(g_sim_car_direction_tables + scratch_index * 16);
     abs_motion = abs((long)(FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_D(FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_ACTIVE_MOTION, 0x98) * 3.6));
     if (FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_L(participant, 8) == 2) {
         if (mode_flag == 1) {

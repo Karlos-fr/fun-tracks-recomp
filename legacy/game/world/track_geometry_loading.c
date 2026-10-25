@@ -862,7 +862,6 @@ extern FtAddress32 g_sim_animated_object_count_pointer;
 extern FtAddress32 g_level_mesh_data;
 extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
 extern long g_FtRaceParticipantCountByOffset5287F8;
-extern uint8_t g_FtObservedAbsoluteData_00553070[12];
 extern FtAddress32 ft_platform_allocate_from_memory_arena(FtAddress32 arena,unsigned long size);
 
 #define FT_BYTE_PTR(address) ((unsigned char *)(uintptr_t)(address))
@@ -876,7 +875,7 @@ extern FtAddress32 ft_platform_allocate_from_memory_arena(FtAddress32 arena,unsi
 #define FT_TWO_PI 6.2831853071796
 #define FT_SURFACE_INDICES ((FtSurfaceDirectionHalf *)(uintptr_t)(g_race_track_section_table))
 #define FT_DIRECTIONS ((FtSurfaceDirection *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20)))
-#define FT_RELEVANT_COUNT (*(long *)(void *)&(*(FtAddress32 *)(g_FtObservedAbsoluteData_00553070 + 0x4)))
+#define FT_RELEVANT_COUNT (*(long *)(void *)&(*(FtAddress32 *)&g_track_relevant_section_count))
 /* Origine : 0x00416190 BuildTrackSurfaceGeometry. */
 /* Parameters: none. The sole original return leaves EAX zero. */
 long ft_track_build_track_surface_geometry(void)

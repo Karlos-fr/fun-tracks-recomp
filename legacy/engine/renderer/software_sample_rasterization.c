@@ -545,7 +545,7 @@ static __inline void FtRunRasterLookupEdgeKernel7FA0A_0045E0E0(void)
      * des registres d'un bloc au suivant). */
     __asm {
         mov ebx, g_FtRendererScratchBufferByOffset51AA5C
-        mov esi, offset g_FtObservedAbsoluteData_0051AA80
+        mov esi, offset g_render_sample_edge_state
         call FtRuntimeRasterLookupEdge7FA0Kernel
         mov edi, edi
     }
@@ -559,7 +559,7 @@ static __inline void FtRunRasterLookupEdgeKernel7FA0B_0045E0E0(void)
      * des registres d'un bloc au suivant). */
     __asm {
         mov ebx, g_FtRendererScratchBufferByOffset51AA60
-        mov esi, offset g_FtObservedAbsoluteData_0051AA80
+        mov esi, offset g_render_sample_edge_state
         call FtRuntimeRasterLookupEdge7FA0Kernel
         mov edi, edi
     }
@@ -573,7 +573,7 @@ static __inline void FtRunRasterLookupEdgeKernel7FA0C_0045E0E0(void)
      * des registres d'un bloc au suivant). */
     __asm {
         mov ebx, g_FtRendererScratchBufferByOffset51AA64
-        mov esi, offset g_FtObservedAbsoluteData_0051AA80
+        mov esi, offset g_render_sample_edge_state
         call FtRuntimeRasterLookupEdge7FA0Kernel
         mov edi, edi
     }
@@ -587,7 +587,7 @@ static __inline void FtRunRasterLookupEdgeKernel80C0A_0045E0E0(void)
      * des registres d'un bloc au suivant). */
     __asm {
         mov ebx, g_FtRendererScratchBufferByOffset51AA5C
-        mov esi, offset g_FtObservedAbsoluteData_0051AA80
+        mov esi, offset g_render_sample_edge_state
         call FtRuntimeRasterLookupEdge80C0Kernel
         mov edi, edi
     }
@@ -601,7 +601,7 @@ static __inline void FtRunRasterLookupEdgeKernel80C0B_0045E0E0(void)
      * des registres d'un bloc au suivant). */
     __asm {
         mov ebx, g_FtRendererScratchBufferByOffset51AA60
-        mov esi, offset g_FtObservedAbsoluteData_0051AA80
+        mov esi, offset g_render_sample_edge_state
         call FtRuntimeRasterLookupEdge80C0Kernel
         mov edi, edi
     }
@@ -615,7 +615,7 @@ static __inline void FtRunRasterLookupEdgeKernel80C0C_0045E0E0(void)
      * des registres d'un bloc au suivant). */
     __asm {
         mov ebx, g_FtRendererScratchBufferByOffset51AA64
-        mov esi, offset g_FtObservedAbsoluteData_0051AA80
+        mov esi, offset g_render_sample_edge_state
         call FtRuntimeRasterLookupEdge80C0Kernel
         mov edi, edi
     }
@@ -638,21 +638,21 @@ static __inline void FtBeginRasterSampleTriangle_0045E0E0(void)
 #undef FT_BUFFER_A
 #define FT_BUFFER_A g_FtRendererScratchBufferByOffset51AA5C
 #undef FT_EDGE_X0
-#define FT_EDGE_X0 (*(long *)(g_FtObservedAbsoluteData_0051AA80 + 0))
+#define FT_EDGE_X0 (*(long *)(g_render_sample_edge_state + 0))
 #undef FT_EDGE_Y0
-#define FT_EDGE_Y0 (*(long *)(g_FtObservedAbsoluteData_0051AA80 + 4))
+#define FT_EDGE_Y0 (*(long *)(g_render_sample_edge_state + 4))
 #undef FT_EDGE_X1
-#define FT_EDGE_X1 (*(long *)(g_FtObservedAbsoluteData_0051AA80 + 8))
+#define FT_EDGE_X1 (*(long *)(g_render_sample_edge_state + 8))
 #undef FT_EDGE_Y1
-#define FT_EDGE_Y1 (*(long *)(g_FtObservedAbsoluteData_0051AA80 + 12))
+#define FT_EDGE_Y1 (*(long *)(g_render_sample_edge_state + 12))
 #undef FT_EDGE_A0
-#define FT_EDGE_A0 (*(long *)(g_FtObservedAbsoluteData_0051AA80 + 16))
+#define FT_EDGE_A0 (*(long *)(g_render_sample_edge_state + 16))
 #undef FT_EDGE_B0
-#define FT_EDGE_B0 (*(long *)(g_FtObservedAbsoluteData_0051AA80 + 20))
+#define FT_EDGE_B0 (*(long *)(g_render_sample_edge_state + 20))
 #undef FT_EDGE_A1
-#define FT_EDGE_A1 (*(long *)(g_FtObservedAbsoluteData_0051AA80 + 24))
+#define FT_EDGE_A1 (*(long *)(g_render_sample_edge_state + 24))
 #undef FT_EDGE_B1
-#define FT_EDGE_B1 (*(long *)(g_FtObservedAbsoluteData_0051AA80 + 28))
+#define FT_EDGE_B1 (*(long *)(g_render_sample_edge_state + 28))
 void __cdecl ft_render_rasterize_clipped_software_sample_triangle(const FtRasterSampleTriangle *triangle)
 {
     int short_slope;

@@ -52,7 +52,7 @@ static __inline double FtScaleRaceTimeToMinutes(double elapsed_seconds)
 #define FT_VIEW_RENDER_COMMAND_PAYLOAD \
     ((FtRenderCommandPayload40960 *)(void *)g_render_command_write_cursor)
 #define FT_VIEW_FONT_HANDLE(index_) \
-    (*((long *)&(*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x68)) + (index_)))
+    (*((long *)&(*(long *)&g_race_resource_handles[26]) + (index_)))
 
 
 /* Origine : 0x004408E0 FormatRaceTime. */
@@ -167,7 +167,7 @@ void ft_app_update_race_hud_and_car_viewport_effects(long car_index, void *unuse
     point[0] = (view_state->field_14 + participant_x) << 8;
     point[1] = ((*(FtRaceRenderConfiguration40960 * *)&g_race_hud_configuration)->field_18 + participant_y) << 8;
     ft_render_software_renderer_dispatch1c(
-        *(long *)(void *)&g_FtObservedAbsoluteData_005285E0[12],
+        *(long *)&g_race_resource_handles[3],
         point,
         0);
 
@@ -244,7 +244,7 @@ void ft_app_update_race_hud_and_car_viewport_effects(long car_index, void *unuse
     point[0] = (view_state->field_1c + participant_x) << 8;
     point[1] = (view_state->field_20 + participant_y) << 8;
     ft_render_software_renderer_dispatch1c(
-        *(long *)(void *)&g_FtObservedAbsoluteData_005285E0[16],
+        *(long *)&g_race_resource_handles[4],
         point,
         0);
 
