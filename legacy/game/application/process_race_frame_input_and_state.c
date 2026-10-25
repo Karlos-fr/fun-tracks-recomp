@@ -7,6 +7,7 @@
  * it stay with it (no evidence either way).
  */
 #include "application/process_race_frame_input_and_state.h"
+#include "reconstruction/global_data_links.h"
 #include "settings/game_settings.h"
 #include "math/game_math.h"
 extern long g_graphics_mode_selection;
@@ -40,7 +41,7 @@ void ft_app_process_race_frame_input_and_state(void)
         handled = 1;
         if ((*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != 0x19) {
             g_game_paused ^= 1;
-            if (g_game_paused != 0 && g_FtObservedAbsoluteData_00563DBC == 1 && g_FtRaceModeByOffset552F10 == 2) {
+            if (g_game_paused != 0 &(long *)&g_race_is_sound_effects_enabled == 1 && g_FtRaceModeByOffset552F10 == 2) {
                 ft_audio_clear_direct_sound_output_buffer_forwarder();
             }
             ft_app_compute_frame_delta();
@@ -110,7 +111,7 @@ void ft_app_process_race_frame_input_and_state(void)
                 ft_app_select_race_render_configuration();
                 ft_app_apply_race_renderer_resource_set();
             }
-            (*(long *)(g_FtObservedAbsoluteData_00563C64 + 0x8)) = g_race_render_configuration_group;
+            g_race_view_size_index = g_race_render_configuration_group;
         }
     }
 
@@ -128,7 +129,7 @@ void ft_app_process_race_frame_input_and_state(void)
                 ft_app_select_race_render_configuration();
                 ft_app_apply_race_renderer_resource_set();
             }
-            (*(long *)(g_FtObservedAbsoluteData_00563C64 + 0x8)) = g_race_render_configuration_group;
+            g_race_view_size_index = g_race_render_configuration_group;
         }
     }
 
@@ -143,7 +144,7 @@ void ft_app_process_race_frame_input_and_state(void)
                 g_game_paused ^= 1;
                 g_ui_confirmation_prompt_mode = 0;
                 g_FtPauseMenuSelectionByOffset563C04 = 0;
-                if (g_game_paused != 0 && g_FtObservedAbsoluteData_00563DBC == 1 && g_FtRaceModeByOffset552F10 == 2) {
+                if (g_game_paused != 0 &(long *)&g_race_is_sound_effects_enabled == 1 && g_FtRaceModeByOffset552F10 == 2) {
                     ft_audio_clear_direct_sound_output_buffer_forwarder();
                 }
                 ft_app_compute_frame_delta();
@@ -189,7 +190,7 @@ void ft_app_process_race_frame_input_and_state(void)
             } else if (g_FtRaceSetupStateByOffset5530A8 == 7 && g_app_simulation_threshold_reached == 0 &&
                        g_FtCdTrackSelectionByOffset527F6C == 0 && g_ui_confirmation_prompt_mode == 0) {
                 if (g_game_mode7_confirm_enabled == 1) {
-                    if (g_FtRaceParticipantCountByOffset552F28 <= 0 || (*(long *)(void *)g_FtObservedAbsoluteData_0054F988) != 0) {
+                    if (g_FtRaceParticipantCountByOffset552F28 <= 0 || g_race_retry_or_quit_choice != 0) {
                         g_game_mode7_output_flag = 0;
                         g_app_simulation_threshold_reached = 1;
                     } else if (g_FtRaceStateFlagByOffset563DA8 == 0) {
@@ -206,7 +207,7 @@ void ft_app_process_race_frame_input_and_state(void)
                 if (g_game_mode7_confirm_enabled == 1) {
                     g_game_mode7_output_flag = 1;
                     g_app_simulation_threshold_reached = 1;
-                } else if (g_FtRaceModeByOffset55306C == 0) {
+                } else if (g_race_is_two_players == 0) {
                     g_FtRaceSetupStateByOffset5530A8 = 6;
                 } else {
                     g_FtRaceSetupStateByOffset5530A8 = 8;
@@ -215,7 +216,7 @@ void ft_app_process_race_frame_input_and_state(void)
                 car = (FtRaceCarState20EA0 *)(uintptr_t)g_car_state_base;
                 /* The mode guard is followed by a fresh car-base read in the ASM. */
                 if (car->field_03a0 < 4 ||
-                        (g_FtRaceModeByOffset55306C == 1 &&
+                        (g_race_is_two_players == 1 &&
                          ((FtRaceCarState20EA0 *)
                           ((unsigned char *)*(FtAddress32 *)&g_car_state_base +
                            0x484c))->field_03a0 < 4)) {
@@ -397,9 +398,9 @@ void ft_app_process_race_frame_input_and_state(void)
             handled = 1;
             if ((*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != cursor_key) {
                 (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) = cursor_key;
-                (*(long *)(void *)g_FtObservedAbsoluteData_0054F988)--;
-                if ((*(long *)(void *)g_FtObservedAbsoluteData_0054F988) < 0) {
-                    (*(long *)(void *)g_FtObservedAbsoluteData_0054F988) = 1;
+                g_race_retry_or_quit_choice--;
+                if (g_race_retry_or_quit_choice < 0) {
+                    g_race_retry_or_quit_choice = 1;
                 }
             }
         }
@@ -408,9 +409,9 @@ void ft_app_process_race_frame_input_and_state(void)
             handled = 1;
             if ((*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != cursor_key) {
                 (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) = cursor_key;
-                (*(long *)(void *)g_FtObservedAbsoluteData_0054F988)++;
-                if ((*(long *)(void *)g_FtObservedAbsoluteData_0054F988) > 1) {
-                    (*(long *)(void *)g_FtObservedAbsoluteData_0054F988) = 0;
+                g_race_retry_or_quit_choice++;
+                if (g_race_retry_or_quit_choice > 1) {
+                    g_race_retry_or_quit_choice = 0;
                 }
             }
         }
@@ -808,7 +809,7 @@ void ft_app_save_ghost_car_recording(void)
 #define FT_RACE_MODE g_FtRaceModeByOffset552F10
 #define FT_ACTIVE_CAR_COUNT g_sim_active_car_count
 #define FT_SESSION_SAVE_SOURCE_STATE \
-    (*(long *)(void *)(g_FtObservedAbsoluteData_00563C64 + 8))
+    g_race_view_size_index
 #define FT_GRAPHICS_MODE_SELECTION g_graphics_mode_selection
 
 /* Origine : 0x004225D0 SaveFunWinBtzState. */

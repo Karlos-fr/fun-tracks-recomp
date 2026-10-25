@@ -3,6 +3,7 @@
  * (0x0047A218 here, 0x0047A278 there).
  */
 #include "simulation/update_lightning_object.h"
+#include "reconstruction/global_data_links.h"
 
 /* Defined by game_lifecycle_graphics.c (0x00493CD0). */
 extern char g_FtObservedInitializedBlock_00493CD0[2032];
@@ -135,7 +136,7 @@ void ft_sim_update_lightning_object(void *object_arg, int32_t index)
         ft_scene_insert_world_spatial_object((void *)(uintptr_t)runtime_record_address);
     }
 
-    if ((*(int32_t *)(g_FtObservedAbsoluteData_0054F988 + 0x4)) == 1) {
+    if (g_race_player_view_count == 1) {
         if (current_step == 0) {
             blend_result = ft_gfx_blend_rgb_palette_toward_color(
                 (uint8_t *)(uintptr_t)(g_level_color_file_buffer + 8), 255,

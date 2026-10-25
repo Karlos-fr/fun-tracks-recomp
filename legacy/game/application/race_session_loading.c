@@ -3,8 +3,10 @@
 // GLOBAL: FUNWIN 0x00525E64
 FtAddress32 g_FtColorLookupTableByOffset525E64;
 
-// GLOBAL: FUNWIN 0x0055306C
-int32_t g_FtRaceModeByOffset55306C;
+/* Origine : 0x0055306C g_FtRaceModeByOffset55306C. */
+/** Course à deux joueurs sur écran partagé (réglage is_two_players, 0 ou 1), recopié au départ
+ *  de la course ; la voiture 1 est alors pilotée par le second joueur. */
+int32_t g_race_is_two_players;
 
 // GLOBAL: FUNWIN 0x00563D40
 FtAddress32 g_FtRaceLargeWorkBufferByOffset563D40;

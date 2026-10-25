@@ -1,6 +1,7 @@
 #ifndef FUNTRACKS_GAME_LIFECYCLE_GRAPHICS_H
 #define FUNTRACKS_GAME_LIFECYCLE_GRAPHICS_H
 #include "base_types.h"
+#include "reconstruction/global_data_links.h"
 #include <io.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -77,8 +78,7 @@ extern unsigned char g_FtObservedAbsoluteData_00552F18[4];
 extern long g_FtRaceParticipantCountByOffset552F28;
 extern FtAddress32 g_race_participant_base;
 extern long g_frame_width;
-extern unsigned char g_FtObservedAbsoluteData_00553068[4];
-extern long g_FtRaceModeByOffset55306C;
+extern long g_race_is_two_players;
 extern unsigned char g_FtObservedAbsoluteData_00553070[12];
 extern double g_race_elapsed_seconds;
 extern long g_ghost_recording_buffer_full;
@@ -88,7 +88,6 @@ extern long g_app_host_quit_notification_age;
 extern long g_dynamic_world_object_distance_gate_flag;
 extern long g_race_timing_state;
 extern unsigned char g_FtObservedAbsoluteData_00553780[12];
-extern unsigned char g_FtObservedAbsoluteData_00563BD0[20];
 extern long g_FtGameStateByOffset563BF4;
 extern long g_frame_height;
 extern long g_FtGameStateByOffset563C3C;
@@ -101,7 +100,6 @@ extern long g_FtGameStateByOffset563DA4;
 extern long g_FtRaceStateFlagByOffset563DA8;
 extern FtAddress32 g_frame_buffer;
 extern long g_FtRaceStateFlagByOffset563DB4;
-extern unsigned char g_FtObservedAbsoluteData_00563DBC[4];
 extern FtAddress32 g_car_state_base;
 extern long g_ui_confirmation_prompt_mode;
 extern long g_sim_active_car_count;

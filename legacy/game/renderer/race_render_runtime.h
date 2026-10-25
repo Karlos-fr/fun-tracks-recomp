@@ -1,6 +1,7 @@
 #ifndef FUNTRACKS_RACE_RENDER_RUNTIME_H
 #define FUNTRACKS_RACE_RENDER_RUNTIME_H
 #include "base_types.h"
+#include "reconstruction/global_data_links.h"
 #include "renderer/software_render_parameters.h"
 extern FtAddress32 g_frame_buffer;
 extern uint32_t g_frame_height;
@@ -29,9 +30,8 @@ extern int32_t g_sim_active_car_count;
 extern FtAddress32 g_car_auxiliary_state_base;
 extern int32_t g_FtInitializationStatusByOffset54F970;
 extern char g_graphics_error_buffer_anchor[256];
-extern int32_t g_FtRaceModeByOffset55306C;
+extern int32_t g_race_is_two_players;
 extern int32_t g_sim_participant0_speed_range_flag;
-extern uint8_t g_FtObservedAbsoluteData_0054F988[8];
 extern int32_t g_race_speed_range_rule_mode;
 extern uint8_t g_FtObservedAbsoluteData_00563C30[12];
 extern int32_t __cdecl ft_render_graphics_backend_dispatch08(void);

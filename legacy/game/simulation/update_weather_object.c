@@ -2,6 +2,7 @@
  * ft_sim_update_weather_system repeats 120 (0x0047A448 here, 0x0047A518 there).
  */
 #include "simulation/update_weather_object.h"
+#include "reconstruction/global_data_links.h"
 
 /* Origine : 0x00434840 UpdateWeatherObject. */
 /*
@@ -357,7 +358,7 @@ weather_motion:
 
     if (FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 1 &&
             ((int *)&g_sim_participant0_speed_range_flag)[camera_index_14] == 1 &&
-            *(int *)((uint8_t *)g_FtObservedAbsoluteData_00553084) == 1 &&
+            g_race_has_obstacles == 1 &&
             (int)(ft_math_draw_random_unit() * 200.0) == 0) {
         /* Original +08F8 reuses the camera-index slot for this random value. */
         camera_index_14 = (int)(ft_math_draw_random_unit() * 4.0);

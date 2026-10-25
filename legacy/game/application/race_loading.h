@@ -2,6 +2,7 @@
 #define FUNTRACKS_RACE_LOADING_H
 
 #include "base_types.h"
+#include "reconstruction/global_data_links.h"
 #include "math/game_math.h"
 
 void ft_app_draw_track_loading_screen(void);
@@ -16,7 +17,7 @@ extern FtAddress32 g_car_state_base;
 extern FtAddress32 g_car_motion_base;
 extern FtAddress32 g_car_world_object_base;
 extern FtAddress32 g_FtColorLookupTableByOffset525E64;
-extern long g_FtRaceModeByOffset55306C;
+extern long g_race_is_two_players;
 extern FtAddress32 g_FtRaceLargeWorkBufferByOffset563D40;
 extern FtAddress32 g_FtRaceSmallWorkBufferBByOffset563D88;
 extern FtAddress32 g_FtRaceSmallWorkBufferAByOffset563D90;
@@ -50,23 +51,12 @@ extern long g_app_selected_track_index;
 extern long g_FtSelectedCdTrackNumberByOffset552E54;
 extern char g_track_region_name[128];
 extern long g_race_render_configuration_group;
-extern uint8_t g_FtObservedAbsoluteData_00563C64[12];
-extern long g_FtRaceModeByOffset55306C;
+extern long g_race_is_two_players;
 extern long g_FtRaceModeByOffset552F10;
-extern long g_FtObservedAbsoluteData_00553068;
-extern long g_FtObservedAbsoluteData_00553084;
 extern FtAddress32 g_level_shd_aligned_allocation;
-extern long g_FtObservedAbsoluteData_00525E68;
-extern long g_FtObservedAbsoluteData_00552E58;
-extern uint8_t g_FtObservedAbsoluteData_00563BD0[20];
 extern long g_sim_opponent_configuration_index;
 extern long g_sim_active_car_count;
-extern long g_FtObservedAbsoluteData_0054F958;
-extern long g_FtObservedAbsoluteData_00527F20;
-extern long g_FtObservedAbsoluteData_00527F30;
-extern long g_FtObservedAbsoluteData_00563DBC;
-extern uint8_t g_FtObservedAbsoluteData_0058A434[8];
-extern uint8_t g_FtObservedAbsoluteData_0054F988[8];
+extern long g_race_cd_music_volume;
 extern FtAddress32 g_race_participant_base;
 extern long g_FtObservedInitializedBlock_00498480[];
 extern unsigned char g_FtObservedAbsoluteData_00497CE8[752];

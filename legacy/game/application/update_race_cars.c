@@ -16,9 +16,6 @@
 #define FT_CAR_BASE ((unsigned char *)(uintptr_t)g_car_state_base)
 #define FT_BODY_BASE ((unsigned char *)(uintptr_t)g_car_motion_base)
 #define FT_PARTICIPANT_BASE ((unsigned char *)(uintptr_t)g_race_participant_base)
-#define FT_TABLE_552F60 ((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20)))
-#define FT_TABLE_552E40 ((unsigned char *)(uintptr_t)g_world_object_component_table)
-#define FT_DATA_563DB8 ((unsigned char *)(uintptr_t)g_car_auxiliary_state_base)
 #define FT_L(ptr, off) (*(long *)(void *)((ptr) + (off)))
 #define FT_D(ptr, off) (*(double *)(void *)((ptr) + (off)))
 
@@ -246,12 +243,12 @@ void ft_app_update_race_cars(double delta)
                         (FT_L(FT_PARTICIPANT_BASE, participant_offset + 4) != 1 || g_FtRaceModeByOffset552F10 != 4)) {
                     table_index = FT_L(car, 0x364);
                     if (table_index >= 0) {
-                        table_index = FT_L(FT_TABLE_552F60, table_index * 24);
+                        table_index = FT_L(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20))), table_index * 24);
                     } else {
-                        table_index = FT_L(FT_TABLE_552F60, (abs(table_index) * 24) + 0x0c);
+                        table_index = FT_L(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20))), (abs(table_index) * 24) + 0x0c);
                     }
                     if (g_dynamic_world_object_distance_gate_value < 120.0) {
-                        g_FtObservedAbsoluteData_005C53A8 = FT_L(FT_TABLE_552E40, table_index * 12);
+                        g_FtObservedAbsoluteData_005C53A8 = FT_L(((unsigned char *)(uintptr_t)g_world_object_component_table), table_index * 12);
                     } else {
                         g_FtObservedAbsoluteData_005C53A8 = 0;
                     }
@@ -275,9 +272,9 @@ void ft_app_update_race_cars(double delta)
                     renderer = g_world_renderer_state;
                     FT_D(renderer, 0x28) = 0.0;
                     FT_L(g_world_renderer_state, 0x7c) = 0;
-                    FT_L(g_world_renderer_state, 0x80) = FT_L(FT_DATA_563DB8, auxiliary_offset + 0x58);
-                    FT_L(g_world_renderer_state, 0x84) = FT_L(FT_DATA_563DB8, auxiliary_offset + 0x5c);
-                    FT_L(g_world_renderer_state, 0x88) = (long)FT_D(FT_DATA_563DB8, auxiliary_offset + 0x60);
+                    FT_L(g_world_renderer_state, 0x80) = FT_L(((unsigned char *)(uintptr_t)g_car_auxiliary_state_base), auxiliary_offset + 0x58);
+                    FT_L(g_world_renderer_state, 0x84) = FT_L(((unsigned char *)(uintptr_t)g_car_auxiliary_state_base), auxiliary_offset + 0x5c);
+                    FT_L(g_world_renderer_state, 0x88) = (long)FT_D(((unsigned char *)(uintptr_t)g_car_auxiliary_state_base), auxiliary_offset + 0x60);
                     ft_scene_collect_nearby_world_spatial_objects();
                     car = FT_CAR_BASE + car_offset;
                     if (fabs(FT_D(car, 0) - FT_D(car, 0x4834)) > 150.0 ||

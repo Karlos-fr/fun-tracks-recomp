@@ -121,7 +121,7 @@ void UpdateActiveCarSoundAndParticleEffects(void)
             *field += *(const double *)(const void *)(g_FtObservedInitializedBlock_004924F8 + FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(participant,0) * 8);
         } else if (*field > 100.0) {
             if (g_app_active_race_participant_index == 0 ||
-                (g_FtRaceModeByOffset55306C == 1 && g_app_active_race_participant_index == 1)) {
+                (g_race_is_two_players == 1 && g_app_active_race_participant_index == 1)) {
                 FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(car,0x544) = ft_sound_start_positional_sound(0,3,2,0,65536,22000,0,
                     (float)(long)FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(car,0x48),
                     (float)(long)FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(car,0x50));

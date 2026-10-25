@@ -1,0 +1,3 @@
+old,new
+g_FtRaceModeByOffset55306C,g_race_is_two_players
+g_FtObservedAbsoluteData_00527F30,g_race_cd_music_volume

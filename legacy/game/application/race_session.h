@@ -2,6 +2,7 @@
 #define FUNTRACKS_RACE_SESSION_H
 
 #include "base_types.h"
+#include "reconstruction/global_data_links.h"
 #include "math/game_math.h"
 #include "simulation/car.h"
 
@@ -33,7 +34,7 @@ extern long g_race_render_configuration_preset0[8];
 extern long g_race_render_configuration_preset1[8];
 extern long g_race_render_configuration_preset2[8];
 extern long g_race_render_configuration_group;
-extern long g_FtRaceModeByOffset55306C;
+extern long g_race_is_two_players;
 extern long g_race_display_mode_code;
 extern long g_race_render_configuration_index_table[];
 extern FtAddress32 g_sim_active_race_render_configuration;
@@ -96,15 +97,12 @@ extern unsigned char g_FtObservedAbsoluteData_00527F40[44];
 extern unsigned char g_FtObservedAbsoluteData_005285C4[16];
 extern unsigned char g_FtObservedAbsoluteData_0054F948[8];
 extern unsigned char g_FtObservedAbsoluteData_0054F974[8];
-extern unsigned char g_FtObservedAbsoluteData_0054F988[4];
 extern unsigned char g_FtObservedAbsoluteData_0054F9A0[8];
 extern unsigned char g_FtObservedAbsoluteData_0054F9D0[4];
 extern unsigned char g_FtObservedAbsoluteData_00553070[12];
 extern unsigned char g_FtObservedAbsoluteData_005531B8[4];
 extern unsigned char g_FtObservedAbsoluteData_005531C0[16];
-extern unsigned char g_FtObservedAbsoluteData_00563BD0[8];
 extern unsigned char g_FtObservedAbsoluteData_00563C30[12];
-extern unsigned char g_FtObservedAbsoluteData_00563C64[12];
 extern unsigned char g_FtObservedAbsoluteData_00563D00[32];
 extern unsigned char g_FtObservedAbsoluteData_00563D44[16];
 extern unsigned char g_FtObservedAbsoluteData_00563E08[8];
@@ -140,13 +138,8 @@ extern char g_car_asset_directory_name[32];
 extern char g_FtString00494A50[11][9];
 extern char *g_FtString00494AB4;
 extern char g_FtString00497270[32];
-extern unsigned char g_FtObservedAbsoluteData_00527F20[4];
-extern unsigned char g_FtObservedAbsoluteData_0054F958[8];
-extern unsigned char g_FtObservedAbsoluteData_00553068[4];
-extern unsigned char g_FtObservedAbsoluteData_005530D0[10];
 extern unsigned char g_FtObservedAbsoluteData_005532D0[28];
 extern long g_PerCarRecordProcessed[8]; /* 0x00553010 */
-extern unsigned char g_FtObservedAbsoluteData_0058A434[8];
 extern unsigned char g_FtObservedAbsoluteData_0058C8A8[4];
 extern char g_track_directory_prefix[64];
 extern int sprintf(char *buffer, const char *format, ...);
@@ -175,7 +168,6 @@ extern FtAddress32 g_car_mesh_asset_table_anchor;
 extern FtAddress32 g_ghost_wheel_mesh_table_anchor[44];
 extern unsigned char g_FtObservedAbsoluteData_00553300[176];
 extern unsigned char g_FtObservedAbsoluteData_005533B0[176];
-extern uint8_t g_FtObservedAbsoluteData_00525E68[44];
 extern unsigned char g_FtOpaqueZeroFillRegion_00525E98[8328];
 extern long g_ghost_body_mesh_vertex_count[2000];
 extern FtAddress32 g_gfx_byte_band_lookup_base;
@@ -308,7 +300,6 @@ extern long g_game_mode7_confirm_enabled;
 
 extern long g_FtObservedAbsoluteData_00563D8C;
 
-extern long g_FtObservedAbsoluteData_00563DBC;
 
 extern long g_car_sound_reference_variant;
 

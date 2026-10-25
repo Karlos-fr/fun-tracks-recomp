@@ -46,8 +46,6 @@ static __inline double FtScaleRaceTimeToMinutes(double elapsed_seconds)
         (long)(index_) * FT_VIEW_CAR_MOTION_STRIDE))
 #define FT_VIEW_ACTIVE_RACE_RENDER_CONFIGURATION \
     ((FtRaceRenderConfiguration40960 *)(void *)g_sim_active_race_render_configuration)
-#define FT_VIEW_RACE_RENDER_CONFIGURATION_553780 \
-    (*(FtRaceRenderConfiguration40960 **)(void *)g_FtObservedAbsoluteData_00553780)
 #define FT_VIEW_RENDER_WORLD_STATE \
     ((FtSoftwareRenderState40960 *)(void *)&g_software_render_parameters.world_record_pool_base)
 #define FT_VIEW_RENDER_COMMAND_PAYLOAD \
@@ -164,9 +162,9 @@ void ft_app_update_race_hud_and_car_viewport_effects(long car_index, void *unuse
         participant_y = participant->field_38;
     }
 
-    view_state = FT_VIEW_RACE_RENDER_CONFIGURATION_553780;
+    view_state = (*(FtRaceRenderConfiguration40960 **)(void *)g_FtObservedAbsoluteData_00553780);
     point[0] = (view_state->field_14 + participant_x) << 8;
-    point[1] = (FT_VIEW_RACE_RENDER_CONFIGURATION_553780->field_18 + participant_y) << 8;
+    point[1] = ((*(FtRaceRenderConfiguration40960 **)(void *)g_FtObservedAbsoluteData_00553780)->field_18 + participant_y) << 8;
     ft_render_software_renderer_dispatch1c(
         *(long *)(void *)&g_FtObservedAbsoluteData_005285E0[12],
         point,
@@ -188,19 +186,19 @@ void ft_app_update_race_hud_and_car_viewport_effects(long car_index, void *unuse
     car_state = (FtCarState40960 *)(void *)(g_car_state_base + auxiliary_offset);
     angle_value = &car_state->field_290;
 
-    view_state = FT_VIEW_RACE_RENDER_CONFIGURATION_553780;
+    view_state = (*(FtRaceRenderConfiguration40960 **)(void *)g_FtObservedAbsoluteData_00553780);
     scaled_angle = (*angle_value + 180.0) *
         0.017453292519943334;
     radius_a = (double)view_state->field_2c;
     /* Keep the centers unrounded for all three coordinate pairs. */
     center_x = (double)(view_state->field_24 + participant_x);
     projected_a = (long)(cos(scaled_angle) * radius_a + center_x);
-    center_y = (double)(FT_VIEW_RACE_RENDER_CONFIGURATION_553780->field_28 + participant_y);
+    center_y = (double)((*(FtRaceRenderConfiguration40960 **)(void *)g_FtObservedAbsoluteData_00553780)->field_28 + participant_y);
     projected_b = (long)(sin(scaled_angle) * radius_a + center_y);
 
     angle_a = (*angle_value + 90.0) *
         0.017453292519943334;
-    radius_b = (double)FT_VIEW_RACE_RENDER_CONFIGURATION_553780->field_30;
+    radius_b = (double)(*(FtRaceRenderConfiguration40960 **)(void *)g_FtObservedAbsoluteData_00553780)->field_30;
     projected_c = (long)(cos(angle_a) * radius_b + center_x);
     projected_d = (long)(sin(angle_a) * radius_b + center_y);
 
@@ -241,7 +239,7 @@ void ft_app_update_race_hud_and_car_viewport_effects(long car_index, void *unuse
     FT_VIEW_RENDER_COMMAND_PAYLOAD->field_2c = 0;
     ft_app_process_software_render_command_stream(render_state);
 
-    view_state = FT_VIEW_RACE_RENDER_CONFIGURATION_553780;
+    view_state = (*(FtRaceRenderConfiguration40960 **)(void *)g_FtObservedAbsoluteData_00553780);
     point[0] = (view_state->field_1c + participant_x) << 8;
     point[1] = (view_state->field_20 + participant_y) << 8;
     ft_render_software_renderer_dispatch1c(

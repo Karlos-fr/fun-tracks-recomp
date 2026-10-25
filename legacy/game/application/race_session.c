@@ -7,6 +7,7 @@
  */
 #define FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS
 #include "application/race_session.h"
+#include "reconstruction/global_data_links.h"
 #include "settings/game_settings.h"
 extern long g_graphics_mode_selection;
 #include "application/level_mesh_processing.h"
@@ -102,14 +103,14 @@ void ft_app_load_ghost_car_recording(void)
         goto cleanup;
     }
 
-    if (FT_LONG_IN(g_FtObservedAbsoluteData_00553068) == 1) {
+    if (g_race_is_ghost_car_enabled == 1) {
         sprintf(local_frame, "GHOSTS\\%s.GST", g_track_level_name);
         if (ft_file_read_exact_file_slice_at_offset(
                 local_frame,
                 recording,
                 FT_GHOST_RECORDING_BYTES,
                 0) != 1) {
-            FT_LONG_IN(g_FtObservedAbsoluteData_00553068) = 0;
+            g_race_is_ghost_car_enabled = 0;
             FT_LONG_IN(g_FtObservedAbsoluteData_00525E44) =
                 FT_GHOST_FILE_TIME_FALLBACK;
         }
@@ -118,7 +119,7 @@ void ft_app_load_ghost_car_recording(void)
     if (g_FtCdTrackSelectionByOffset527F6C != 2) {
         goto cleanup;
     }
-    if (FT_LONG_IN(g_FtObservedAbsoluteData_00553068) != 1) {
+    if (g_race_is_ghost_car_enabled != 1) {
         goto cleanup;
     }
 
@@ -370,15 +371,6 @@ cleanup:
 #define FT_GRAPHICS_BACKEND_CONFIG_ADDRESS \
     ((uint32_t)(uintptr_t)g_graphics_backend_config_block)
 #define FT_SESSION_TRACKED_ALLOCATION g_FtSessionTrackedAllocationByOffset525E94
-#define FT_LFT_FONT_528624 (*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x44))
-#define FT_LFT_FONT_52863C (*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x5c))
-#define FT_LFT_FONT_528648 (*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x68))
-#define FT_LFT_FONT_528628 (*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x48))
-#define FT_LFT_FONT_528640 (*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x60))
-#define FT_LFT_FONT_52864C (*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x6c))
-#define FT_LFT_FONT_52862C (*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x4c))
-#define FT_LFT_FONT_528644 (*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x64))
-#define FT_LFT_FONT_528650 (*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x70))
 #define FT_FUN_WIN_BTZ_BUFFER ((void *)&g_settings_race)
 #define FT_FUN_WIN_BTZ_FILE_NAME "fun_win.btz"
 #define FT_MAIN_MEMORY_ARENA g_FtMainMemoryArenaByOffset55307C
@@ -404,15 +396,15 @@ void ft_app_reload_session_resources(void)
     ft_app_save_fun_win_btz_state();
 
     ft_platform_release_tracked_allocation(0, FT_SESSION_TRACKED_ALLOCATION);
-    ft_render_release_lft_font(FT_LFT_FONT_528624);
-    ft_render_release_lft_font(FT_LFT_FONT_52863C);
-    ft_render_release_lft_font(FT_LFT_FONT_528648);
-    ft_render_release_lft_font(FT_LFT_FONT_528628);
-    ft_render_release_lft_font(FT_LFT_FONT_528640);
-    ft_render_release_lft_font(FT_LFT_FONT_52864C);
-    ft_render_release_lft_font(FT_LFT_FONT_52862C);
-    ft_render_release_lft_font(FT_LFT_FONT_528644);
-    ft_render_release_lft_font(FT_LFT_FONT_528650);
+    ft_render_release_lft_font((*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x44)));
+    ft_render_release_lft_font((*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x5c)));
+    ft_render_release_lft_font((*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x68)));
+    ft_render_release_lft_font((*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x48)));
+    ft_render_release_lft_font((*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x60)));
+    ft_render_release_lft_font((*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x6c)));
+    ft_render_release_lft_font((*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x4c)));
+    ft_render_release_lft_font((*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x64)));
+    ft_render_release_lft_font((*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x70)));
 
     ft_app_release_session_resource_collection();
     ft_file_write_exact_file_contents(
@@ -612,15 +604,6 @@ void ReleaseRendererSessionResourcesByOffset420980(void)
 #undef FT_SESSION_DWORD
 #undef FT_GRAPHICS_BACKEND_CONFIG_ADDRESS
 #undef FT_SESSION_TRACKED_ALLOCATION
-#undef FT_LFT_FONT_528624
-#undef FT_LFT_FONT_52863C
-#undef FT_LFT_FONT_528648
-#undef FT_LFT_FONT_528628
-#undef FT_LFT_FONT_528640
-#undef FT_LFT_FONT_52864C
-#undef FT_LFT_FONT_52862C
-#undef FT_LFT_FONT_528644
-#undef FT_LFT_FONT_528650
 #undef FT_FUN_WIN_BTZ_BUFFER
 #undef FT_FUN_WIN_BTZ_FILE_NAME
 #undef FT_MAIN_MEMORY_ARENA
@@ -756,8 +739,8 @@ extern int32_t g_app_current_frame_rate;
 /* Origine : 0x0058C8A0 g_FtPreviousScaledFrameClock. */
 double g_app_previous_scaled_frame_clock;
 
-// GLOBAL: FUNWIN 0x005530D0
-uint8_t g_FtObservedAbsoluteData_005530D0[10];
+/* Origine : 0x005530D0 g_FtObservedAbsoluteData_005530D0. */
+FtSoundInitializationConfigPartial g_race_sound_initialization_config;
 
 /* Origine : 0x005530E0 g_FtRaceFrameCounter. */
 int32_t g_race_frame_counter;

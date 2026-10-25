@@ -10,7 +10,7 @@
 #include <string.h>
 #define FT_RACE_CONTROL_TIME g_FtRaceControlTimeValueByOffset552E48
 #define FT_RACE_TRIGGER_FLAG (*(int32_t *)(g_track_region_name + 0x18))
-#define FT_RACE_MODE g_FtRaceModeByOffset55306C
+#define FT_RACE_MODE g_race_is_two_players
 #define FT_RACE_FRAME_COUNTER g_race_frame_counter
 #define FT_RACE_TIMING_STATE g_race_timing_state
 #define FT_DISTANCE_GATE_VALUE g_dynamic_world_object_distance_gate_value

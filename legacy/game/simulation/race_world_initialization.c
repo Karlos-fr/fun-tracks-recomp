@@ -3,6 +3,7 @@
 /* Initialize the race world, object pools, cars and renderer resources.
  * Canonical bodies for 0041B350..0041E980; original object boundary unproven. */
 #include "simulation/race_world_initialization.h"
+#include "reconstruction/global_data_links.h"
 extern long g_graphics_mode_selection;
 #define FT_WORLD_OBJECT_SOURCE g_sim_animated_object_count_pointer
 #define FT_MAIN_MEMORY_ARENA g_FtMainMemoryArenaByOffset55307C
@@ -104,14 +105,14 @@ FtAddress32 ft_sim_initialize_renderer_byte_lookup(void)
 #define FT_SECONDARY_COUNT (*(long *)(g_track_region_name + 0x38))
 #define FT_HELPER_COUNT g_FtObservedAbsoluteData_0054F9B8
 #define FT_SOUND_BASE FT_LONG_AT(g_FtObservedAbsoluteData_00553070,8)
-#define FT_KIND_BASE FT_LONG_AT(g_FtObservedAbsoluteData_00563C64,4)
+#define FT_KIND_BASE (*(long *)&g_race_world_object_kind_table)
 #define FT_HELPER_BASE g_FtObservedAbsoluteData_00553460
-#define FT_SECONDARY_BASE FT_LONG_AT(g_FtObservedAbsoluteData_00525E68,4)
+#define FT_SECONDARY_BASE (*(long *)&g_race_track_effect_emitters)
 #define FT_COMPONENT_TRANSFORMS FT_LONG_AT(g_FtObservedAbsoluteData_00553780,4)
 #define FT_NAME_TRANSFORMS FT_LONG_AT(g_FtObservedAbsoluteData_00553780,8)
 #define FT_WHEEL_TRANSFORMS FT_LONG_AT(((unsigned char *)(g_track_region_name + 0x7c)),0)
 #define FT_SPECIAL_TRANSFORMS FT_LONG_AT(((unsigned char *)(g_track_region_name + 0x30)),0)
-#define FT_CATEGORY_ENABLED FT_LONG_AT(g_FtObservedAbsoluteData_00553084,0)
+#define FT_CATEGORY_ENABLED g_race_has_obstacles
 #define FT_ANGLE_SCALE 572.957795130822
 
 
@@ -139,7 +140,7 @@ void ft_sim_create_world_objects(void)
     auxiliary_offset = -1;
     phase = 0;
     ft_scene_initialize_world_memory_pools();
-    FT_LONG_AT(g_world_renderer_state,0x58) = FT_LONG_AT(g_FtObservedAbsoluteData_00525E68,0);
+    FT_LONG_AT(g_world_renderer_state,0x58) = g_race_has_perspective_polygons;
     /* Capture once: the original keeps this base across both word stores. */
     renderer_words = (long *)(void *)FT_BYTES(g_world_renderer_state);
     if (g_sim_opponent_configuration_index < 3) {
@@ -198,7 +199,7 @@ void ft_sim_create_world_objects(void)
     g_race_render_configuration_index_table[22] = one;
     g_race_render_configuration_index_table[23] = phase;
 
-    g_race_render_configuration_index = g_race_render_configuration_index_table[g_FtRaceModeByOffset55306C + (g_race_render_configuration_group + g_graphics_mode_selection * 4) * 2];
+    g_race_render_configuration_index = g_race_render_configuration_index_table[g_race_is_two_players + (g_race_render_configuration_group + g_graphics_mode_selection * 4) * 2];
     g_race_display_mode_code = 6;
     if (g_graphics_mode_selection != 0) g_race_display_mode_code = 7;
     if (ft_scene_initialize_world_spatial_index(51200,51200,1500) == -1) ft_app_fatal_out_of_memory();
@@ -613,7 +614,7 @@ other_kind:
         ft_diag_debug_log("Error while creating car arrow obj\n");
         exit(1);
     }
-    if (g_FtRaceModeByOffset55306C == 1) {
+    if (g_race_is_two_players == 1) {
         FT_TRANSFORM(FT_NAME_TRANSFORMS,(g_sim_active_car_count+1)*32)->position_x = (long)FT_DOUBLE_AT(g_car_state_base,18508+0x0);
         FT_TRANSFORM(FT_NAME_TRANSFORMS,(g_sim_active_car_count+1)*32)->position_y = (long)FT_DOUBLE_AT(g_car_state_base,18508+0x8);
         FT_TRANSFORM(FT_NAME_TRANSFORMS,(g_sim_active_car_count+1)*32)->position_z = (long)FT_DOUBLE_AT(g_car_state_base,18508+0x10);

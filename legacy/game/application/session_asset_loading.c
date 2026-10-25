@@ -522,15 +522,6 @@ extern char g_font_asset_directory_name[32];
 #define FT_IGNITION_FONT_PATH "%s\\IGNITION.FNT"
 #define FT_IGNITION_FONT_DATA g_sim_ignition_bitmap_font_data
 #define FT_MAIN_MEMORY_ARENA g_FtMainMemoryArenaByOffset55307C
-#define FT_LFT_FONT_528624 (*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x44))
-#define FT_LFT_FONT_528628 (*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x48))
-#define FT_LFT_FONT_52862C (*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x4c))
-#define FT_LFT_FONT_52863C (*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x5c))
-#define FT_LFT_FONT_528640 (*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x60))
-#define FT_LFT_FONT_528644 (*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x64))
-#define FT_LFT_FONT_528648 (*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x68))
-#define FT_LFT_FONT_52864C (*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x6c))
-#define FT_LFT_FONT_528650 (*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x70))
 
 #define FT_LOAD_FONT(destination, path_format) \
     do { \
@@ -570,15 +561,15 @@ void ft_app_load_fonts(void)
     (void)read(file_handle, (void *)allocation, file_size);
     (void)close(file_handle);
 
-    FT_LOAD_FONT(FT_LFT_FONT_528624, FT_YELLOW_S_FONT_PATH);
-    FT_LOAD_FONT(FT_LFT_FONT_52863C, FT_POS_S_FONT_PATH);
-    FT_LOAD_FONT(FT_LFT_FONT_528648, FT_SPEED_S_FONT_PATH);
-    FT_LOAD_FONT(FT_LFT_FONT_528628, FT_YELLOW_FONT_PATH);
-    FT_LOAD_FONT(FT_LFT_FONT_528640, FT_POS_FONT_PATH);
-    FT_LOAD_FONT(FT_LFT_FONT_52864C, FT_SPEED_FONT_PATH);
-    FT_LOAD_FONT(FT_LFT_FONT_52862C, FT_YELLOW_H_FONT_PATH);
-    FT_LOAD_FONT(FT_LFT_FONT_528644, FT_POS_H_FONT_PATH);
-    FT_LOAD_FONT(FT_LFT_FONT_528650, FT_SPEED_H_FONT_PATH);
+    FT_LOAD_FONT((*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x44)), FT_YELLOW_S_FONT_PATH);
+    FT_LOAD_FONT((*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x5c)), FT_POS_S_FONT_PATH);
+    FT_LOAD_FONT((*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x68)), FT_SPEED_S_FONT_PATH);
+    FT_LOAD_FONT((*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x48)), FT_YELLOW_FONT_PATH);
+    FT_LOAD_FONT((*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x60)), FT_POS_FONT_PATH);
+    FT_LOAD_FONT((*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x6c)), FT_SPEED_FONT_PATH);
+    FT_LOAD_FONT((*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x4c)), FT_YELLOW_H_FONT_PATH);
+    FT_LOAD_FONT((*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x64)), FT_POS_H_FONT_PATH);
+    FT_LOAD_FONT((*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x70)), FT_SPEED_H_FONT_PATH);
 }
 
 

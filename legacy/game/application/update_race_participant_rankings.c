@@ -5,6 +5,7 @@
  * it stay with it (no evidence either way).
  */
 #include "application/update_race_participant_rankings.h"
+#include "reconstruction/global_data_links.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -284,7 +285,7 @@ void ft_app_update_race_participant_rankings(void)
         }
     }
 
-    if (FT_LONG_IN(g_FtObservedAbsoluteData_00553068) == 1) {
+    if (g_race_is_ghost_car_enabled == 1) {
         participant = FT_CAR_STATE_AT(0);
         if (participant->active_flag_528 == 0) {
             threshold_selector = (*(long *)(g_track_region_name + 0x14));

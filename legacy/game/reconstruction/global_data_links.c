@@ -5,6 +5,7 @@
  */
 
 #include "base_types.h"
+#include "reconstruction/global_data_links.h"
 #include "renderer/resource_memory.h"
 #include "application/menu_object_records.h"
 
@@ -299,8 +300,14 @@ uint8_t g_FtObservedAbsoluteData_00525E18[40];
 extern uint8_t g_FtObservedAbsoluteData_004BA9E8[264];
 
 
-// GLOBAL: FUNWIN 0x00525E68
-uint8_t g_FtObservedAbsoluteData_00525E68[44];
+/* Origine : 0x00525E68 g_FtObservedAbsoluteData_00525E68. */
+int32_t g_race_has_perspective_polygons;
+/* Origine : 0x00525E6C g_FtObservedAbsoluteData_00525E68. */
+FtAddress32 g_race_track_effect_emitters;
+/* Origine : 0x00525E70 g_FtObservedAbsoluteData_00525E68. */
+int32_t g_race_result_order[8];
+/* Origine : 0x00525E90 g_FtObservedAbsoluteData_00525E68. */
+int32_t g_race_unused_after_result_order;
 
 // GLOBAL: FUNWIN 0x0051AA80
 uint8_t g_FtObservedAbsoluteData_0051AA80[36];
@@ -311,8 +318,14 @@ uint8_t g_FtObservedAbsoluteData_005530F0[200];
 // GLOBAL: FUNWIN 0x005532D0
 uint8_t g_FtObservedAbsoluteData_005532D0[28];
 
-// GLOBAL: FUNWIN 0x00563BD0
-uint8_t g_FtObservedAbsoluteData_00563BD0[20];
+/* Origine : 0x00563BD0 g_FtObservedAbsoluteData_00563BD0. */
+double g_race_animated_object_step_accumulator;
+/* Origine : 0x00563BD8 g_FtObservedAbsoluteData_00563BD0. */
+FtAddress32 g_race_panel_secondary_picture;
+/* Origine : 0x00563BDC g_FtObservedAbsoluteData_00563BD0. */
+FtAddress32 g_race_panel_picture;
+/* Origine : 0x00563BE0 g_FtObservedAbsoluteData_00563BD0. */
+int32_t g_race_has_smoke;
 
 // GLOBAL: FUNWIN 0x004BE844
 uint8_t g_FtObservedAbsoluteData_004BE844[20];
@@ -357,8 +370,12 @@ FtAddress32 g_level_shd_aligned_allocation;
 /* Origine : 0x00527F78 g_FtPaletteMode. */
 long g_race_is_mip_mapping_enabled;
 
-// GLOBAL: FUNWIN 0x00563C64
-uint8_t g_FtObservedAbsoluteData_00563C64[12];
+/* Origine : 0x00563C64 g_FtObservedAbsoluteData_00563C64. */
+int32_t g_race_unread_reset_value;
+/* Origine : 0x00563C68 g_FtObservedAbsoluteData_00563C64. */
+FtAddress32 g_race_world_object_kind_table;
+/* Origine : 0x00563C6C g_FtObservedAbsoluteData_00563C64. */
+int32_t g_race_view_size_index;
 
 // GLOBAL: FUNWIN 0x00563C30
 uint8_t g_FtObservedAbsoluteData_00563C30[12];
@@ -378,8 +395,10 @@ uint8_t g_FtObservedAbsoluteData_005D4D44[12];
 uint8_t g_FtObservedAbsoluteData_0058A450[16];
 
 
-// GLOBAL: FUNWIN 0x0054F988
-uint8_t g_FtObservedAbsoluteData_0054F988[8];
+/* Origine : 0x0054F988 g_FtObservedAbsoluteData_0054F988. */
+int32_t g_race_retry_or_quit_choice;
+/* Origine : 0x0054F98C g_FtObservedAbsoluteData_0054F988. */
+int32_t g_race_player_view_count;
 
 // GLOBAL: FUNWIN 0x00527F40
 uint8_t g_FtObservedAbsoluteData_00527F40[44];
@@ -396,14 +415,16 @@ uint8_t g_FtObservedAbsoluteData_00563C58[8];
 // GLOBAL: FUNWIN 0x00563E08
 uint8_t g_FtObservedAbsoluteData_00563E08[8];
 
-// GLOBAL: FUNWIN 0x0058A434
-uint8_t g_FtObservedAbsoluteData_0058A434[8];
+/* Origine : 0x0058A434 g_FtObservedAbsoluteData_0058A434. */
+int32_t g_race_observed_car_index;
+/* Origine : 0x0058A438 g_FtObservedAbsoluteData_0058A434. */
+int32_t g_race_sound_effects_volume;
 
 // GLOBAL: FUNWIN 0x004BE614
 uint8_t g_FtObservedAbsoluteData_004BE614[24];
 
-// GLOBAL: FUNWIN 0x0054F958
-uint8_t g_FtObservedAbsoluteData_0054F958[8];
+/* Origine : 0x0054F958 g_FtObservedAbsoluteData_0054F958. */
+int32_t g_race_sound_mixer_scale_row_count;
 
 /* Menu resource descriptor passed to ft_render_software_renderer_dispatch20 by
  * 0x00409F90 (original BSS, zero at load). Field names follow the views of
@@ -459,8 +480,8 @@ uint8_t g_FtObservedAbsoluteData_00563DAC[4];
 // GLOBAL: FUNWIN 0x005C53A8
 uint8_t g_FtObservedAbsoluteData_005C53A8[4];
 
-// GLOBAL: FUNWIN 0x00553084
-uint8_t g_FtObservedAbsoluteData_00553084[4];
+/* Origine : 0x00553084 g_FtObservedAbsoluteData_00553084. */
+int32_t g_race_has_obstacles;
 
 // GLOBAL: FUNWIN 0x00525E44
 uint8_t g_FtObservedAbsoluteData_00525E44[4];
@@ -492,8 +513,8 @@ long g_game_mode7_confirm_enabled;
 // GLOBAL: FUNWIN 0x00563D94
 uint8_t g_FtObservedAbsoluteData_00563D94[4];
 
-// GLOBAL: FUNWIN 0x00563DBC
-uint8_t g_FtObservedAbsoluteData_00563DBC[4];
+/* Origine : 0x00563DBC g_FtObservedAbsoluteData_00563DBC. */
+int32_t g_race_is_sound_effects_enabled;
 
 // GLOBAL: FUNWIN 0x005A20E0
 uint8_t g_FtObservedAbsoluteData_005A20E0[4];
@@ -502,14 +523,14 @@ uint8_t g_FtObservedAbsoluteData_005A20E0[4];
 uint8_t g_FtObservedAbsoluteData_004BE6D8[4];
 
 
-// GLOBAL: FUNWIN 0x00527F20
-uint8_t g_FtObservedAbsoluteData_00527F20[4];
+/* Origine : 0x00527F20 g_FtObservedAbsoluteData_00527F20. */
+int32_t g_race_sound_mixer_second_word;
 
 // GLOBAL: FUNWIN 0x0054F904
 uint8_t g_FtObservedAbsoluteData_0054F904[4];
 
-// GLOBAL: FUNWIN 0x00552E58
-uint8_t g_FtObservedAbsoluteData_00552E58[4];
+/* Origine : 0x00552E58 g_FtObservedAbsoluteData_00552E58. */
+int32_t g_race_has_skid_marks;
 
 // GLOBAL: FUNWIN 0x00553030
 uint8_t g_FtObservedAbsoluteData_00553030[4];

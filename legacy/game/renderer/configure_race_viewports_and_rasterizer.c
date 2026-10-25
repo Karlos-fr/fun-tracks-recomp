@@ -20,7 +20,7 @@ void __cdecl ft_gfx_configure_race_viewports_and_rasterizer(void)
 {
     int32_t i;
     int32_t scale_index;
-    if (g_FtRaceModeByOffset55306C && (*(int32_t *)(g_track_region_name + 0x18)) != 1) {
+    if (g_race_is_two_players && (*(int32_t *)(g_track_region_name + 0x18)) != 1) {
         (*(int32_t *)g_FtObservedAbsoluteData_005285C4) = (int32_t)((*(int32_t *)&g_frame_width) * *(double *)((uint8_t *)((double (*)[2])g_race_view_scale_pairs) + (scale_index = g_race_render_configuration_group * 16)) * 0.5);
     } else {
         (*(int32_t *)g_FtObservedAbsoluteData_005285C4) = (int32_t)((*(int32_t *)&g_frame_width) * *(double *)((uint8_t *)((double (*)[2])g_race_view_scale_pairs) + (scale_index = g_race_render_configuration_group * 16)));
@@ -29,7 +29,7 @@ void __cdecl ft_gfx_configure_race_viewports_and_rasterizer(void)
     g_FtWorldRenderWidthScaleByOffset552D80 = (int32_t)((*(int32_t *)&g_frame_width) * 204.796875);
     (*(int32_t *)(g_track_region_name + 0x1c)) = (int32_t)((*(int32_t *)&g_frame_height) * 327.675);
 
-    if (g_FtRaceModeByOffset55306C && (*(int32_t *)(g_track_region_name + 0x18)) != 1) {
+    if (g_race_is_two_players && (*(int32_t *)(g_track_region_name + 0x18)) != 1) {
         for (i = 0; g_sim_active_car_count > i; ++i) {
             (*(FtViewRecord * *)&g_race_participant_base)[i].left = ((*(int32_t *)&g_frame_width) / 4) * 3 - (*(int32_t *)g_FtObservedAbsoluteData_005285C4) / 2 + 1;
             (*(FtViewRecord * *)&g_race_participant_base)[i].top = (*(int32_t *)&g_frame_height) / 2 - (*(int32_t *)(g_track_region_name + 0x10)) / 2;
@@ -51,7 +51,7 @@ void __cdecl ft_gfx_configure_race_viewports_and_rasterizer(void)
             (*(FtViewRecord * *)&g_race_participant_base)[i].bottom = (*(int32_t *)(g_track_region_name + 0x10)) / 2 + (*(int32_t *)&g_frame_height) / 2;
         }
     }
-    if (g_FtRaceModeByOffset55306C && (*(int32_t *)(g_track_region_name + 0x18)) != 1) {
+    if (g_race_is_two_players && (*(int32_t *)(g_track_region_name + 0x18)) != 1) {
         ft_scene_configure_world_renderer_dimensions((*(int32_t *)&g_frame_width) / 2, (*(int32_t *)&g_frame_height));
     } else {
         ft_scene_configure_world_renderer_dimensions((*(int32_t *)&g_frame_width), (*(int32_t *)&g_frame_height));

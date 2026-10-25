@@ -9,6 +9,7 @@
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
 #include "simulation/update_car_race_state.h"
+#include "reconstruction/global_data_links.h"
 #include "settings/game_settings.h"
 #include "simulation/update_car_track_collision_state.h"
 #include <math.h>
@@ -220,7 +221,7 @@ void ft_sim_update_car_race_state(long car_index)
         }
 
         candidate_cursor = (FtWorldCandidateEntryPartial *)(void *)
-            (*(FtAddress32 *)(g_FtObservedAbsoluteData_00525E68 + 0x4));
+            g_race_track_effect_emitters;
 
         /* Bloc 04: boucle des candidats. */
         do {
@@ -295,7 +296,7 @@ void ft_sim_update_car_race_state(long car_index)
                 scan_index = (*(long *)(g_track_region_name + 0x38));
                 if (scan_index > 0) {
                     candidate_cursor = (FtWorldCandidateEntryPartial *)(void *)
-                        (*(FtAddress32 *)(g_FtObservedAbsoluteData_00525E68 + 0x4));
+                        g_race_track_effect_emitters;
                     do {
                         candidate_index = candidate_cursor->field_00;
                         animated_transform_table =
@@ -358,7 +359,7 @@ void ft_sim_update_car_race_state(long car_index)
                     FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_39c;
                 g_FtRaceParticipantProcessingCountByOffset553280++;
                 if (car_index == 0 ||
-                        (car_index == 1 && g_FtRaceModeByOffset55306C == 1)) {
+                        (car_index == 1 && g_race_is_two_players == 1)) {
                     g_dynamic_world_object_distance_gate_value = 0.0;
                     g_car_sound_reference_variant = 3;
                     g_app_observed_car_switch_delay = 100;
@@ -411,13 +412,13 @@ void ft_sim_update_car_race_state(long car_index)
                 format_text = "RECORD DU TOUR";
                 sprintf(message_text, format_text);
             }
-            if (car_index == 0 && g_FtRaceModeByOffset55306C == 0) {
+            if (car_index == 0 && g_race_is_two_players == 0) {
                 display_target = -1;
                 ft_app_add_timed_message(message_text, 80, 8, display_target);
-            } else if (car_index == 0 && g_FtRaceModeByOffset55306C == 1) {
+            } else if (car_index == 0 && g_race_is_two_players == 1) {
                 display_target = 0;
                 ft_app_add_timed_message(message_text, 80, 8, display_target);
-            } else if (car_index == 1 && g_FtRaceModeByOffset55306C == 1) {
+            } else if (car_index == 1 && g_race_is_two_players == 1) {
                 display_target = 1;
                 ft_app_add_timed_message(message_text, 80, 8, display_target);
             }
@@ -455,13 +456,13 @@ void ft_sim_update_car_race_state(long car_index)
             sprintf(message_text, format_text);
         }
 
-        if (car_index == 0 && g_FtRaceModeByOffset55306C == 0) {
+        if (car_index == 0 && g_race_is_two_players == 0) {
             display_target = -1;
             ft_app_add_timed_message(message_text, 80, 8, display_target);
-        } else if (car_index == 0 && g_FtRaceModeByOffset55306C == 1) {
+        } else if (car_index == 0 && g_race_is_two_players == 1) {
             display_target = 0;
             ft_app_add_timed_message(message_text, 80, 8, display_target);
-        } else if (car_index == 1 && g_FtRaceModeByOffset55306C == 1) {
+        } else if (car_index == 1 && g_race_is_two_players == 1) {
             display_target = 1;
             ft_app_add_timed_message(message_text, 80, 8, display_target);
         }

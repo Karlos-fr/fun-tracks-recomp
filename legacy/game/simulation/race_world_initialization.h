@@ -1,6 +1,7 @@
 #ifndef FUNTRACKS_RACE_WORLD_INITIALIZATION_H
 #define FUNTRACKS_RACE_WORLD_INITIALIZATION_H
 #include "base_types.h"
+#include "reconstruction/global_data_links.h"
 #include "reconstruction/absolute_symbols.h"
 #include <stdlib.h>
 #include <string.h>
@@ -88,7 +89,6 @@ extern FtAddress32 g_world_object_component_table;
 extern FtAddress32 ft_platform_allocate_from_memory_arena(FtAddress32 arena, uint32_t size);
 extern void ft_app_fatal_out_of_memory(void);
 extern long ft_scene_allocate_world_spatial_object(FtAddress32 owner_slot, FtAddress32 bounds, FtAddress32 user, unsigned long field_1e, unsigned long field_20, long radius, unsigned long field_24);
-extern uint8_t g_FtObservedAbsoluteData_0054F988[8];
 extern long ft_scene_insert_world_spatial_object(void *owner_slot);
 extern void ft_diag_debug_log(const char *format, ...);
 extern long ft_sound_start_positional_sound(long a0, long a1, long a2, long a3, long a4, long a5, long a6, float a7, float a8);
@@ -116,7 +116,7 @@ extern FtAddress32 g_world_renderer_state;
 extern FtAddress32 g_world_dword_pool1000;
 extern FtAddress32 g_level_color_file_buffer;
 extern long g_race_render_configuration_group;
-extern long g_FtRaceModeByOffset55306C;
+extern long g_race_is_two_players;
 extern long g_race_display_mode_code;
 extern long g_race_render_configuration_index;
 extern long g_sim_opponent_configuration_index;
@@ -138,17 +138,14 @@ extern FtAddress32 g_frame_buffer;
 extern FtAddress32 g_FtColorLookupTableByOffset525E64;
 extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
 extern int32_t g_FtLftFontSlotLoadedByOffset5C80B0[13093];
-extern unsigned char g_FtObservedAbsoluteData_00525E68[44];
 extern long g_race_is_mip_mapping_enabled;
 extern unsigned char g_FtObservedAbsoluteData_0054F904[4];
 extern unsigned char g_FtObservedAbsoluteData_0054F974[8];
 extern long g_FtObservedAbsoluteData_0054F9B8;
 extern unsigned char g_FtObservedAbsoluteData_00553070[12];
-extern unsigned char g_FtObservedAbsoluteData_00553084[4];
 extern unsigned char g_FtObservedAbsoluteData_005530F0[200];
 extern long g_FtObservedAbsoluteData_00553460;
 extern unsigned char g_FtObservedAbsoluteData_00553780[12];
-extern unsigned char g_FtObservedAbsoluteData_00563C64[12];
 extern long g_FtObservedAbsoluteData_00563DA0;
 extern unsigned char g_FtObservedAbsoluteData_00527F80[];
 extern unsigned char g_FtObservedAbsoluteData_005537D0[];
@@ -230,7 +227,6 @@ extern FtAddress32 g_app_h_pan2_pic_data;
 extern FtAddress32 g_app_s_signs_pic_data;
 extern FtAddress32 g_app_n_signs_pic_data;
 extern FtAddress32 g_app_h_signs_pic_data;
-extern uint8_t g_FtObservedAbsoluteData_00563BD0[20];
 extern long *g_FtObservedAbsoluteData_00563D94;
 extern uint8_t g_FtObservedAbsoluteData_00563D44[16];
 extern uint8_t g_FtObservedAbsoluteData_005285C4[16];

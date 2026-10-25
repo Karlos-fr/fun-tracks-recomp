@@ -7,6 +7,7 @@
  * file.
  */
 #include "application/game_lifecycle_graphics.h"
+#include "reconstruction/global_data_links.h"
 #include "settings/game_settings.h"
 #include "renderer/software_render_parameters.h"
 #include "audio/cd_audio.h"
@@ -1433,16 +1434,16 @@ long ft_app_run_game_frame(void)
                     }
                     ft_sim_update_car_physics_state();
                     ft_sim_process_active_car_effects_if_unblocked();
-                    if ((*(long *)(void *)g_FtObservedAbsoluteData_00563DBC) == 1)
+                    if (g_race_is_sound_effects_enabled == 1)
                         ft_audio_process_sound_queue();
-                    if (g_app_active_race_participant_index == 0 || (g_app_active_race_participant_index == 1 && g_FtRaceModeByOffset55306C == 1)) {
+                    if (g_app_active_race_participant_index == 0 || (g_app_active_race_participant_index == 1 && g_race_is_two_players == 1)) {
                         ft_app_update_participant_speed_range_flags();
                         ft_sim_update_car_heading_alignment_counter(g_app_active_race_participant_index,frame_delta);
                     }
                     ++g_app_active_race_participant_index;
                 } while (g_sim_active_car_count > g_app_active_race_participant_index);
             }
-            if (g_FtCdTrackSelectionByOffset527F6C == 2 && g_FtRaceControlTimeValueByOffset552E48 == -1.0 && (*(long *)(void *)g_FtObservedAbsoluteData_00553068) == 1 && g_ghost_recording_buffer_full == 0)
+            if (g_FtCdTrackSelectionByOffset527F6C == 2 && g_FtRaceControlTimeValueByOffset552E48 == -1.0 && g_race_is_ghost_car_enabled == 1 && g_ghost_recording_buffer_full == 0)
                 ft_sim_update_ghost_car_objects();
             ft_gfx_present_frame();
             (*(double *)(void *)g_FtObservedAbsoluteData_0054F9A0) += frame_delta;
@@ -1472,12 +1473,12 @@ long ft_app_run_game_frame(void)
                     (*(double *)(void *)g_FtObservedAbsoluteData_0054F9A0) -= 1.0;
                 } while ((*(double *)(void *)g_FtObservedAbsoluteData_0054F9A0) > 1.0);
             }
-            (*(double *)(void *)g_FtObservedAbsoluteData_00563BD0) += (double)(g_application_clock_milliseconds-g_race_clock_baseline_milliseconds)*0.036-(*(double *)(void *)(g_FtObservedAbsoluteData_00563D44+4));
-            if ((*(double *)(void *)g_FtObservedAbsoluteData_00563BD0) >= 1.0) {
+            g_race_animated_object_step_accumulator += (double)(g_application_clock_milliseconds-g_race_clock_baseline_milliseconds)*0.036-(*(double *)(void *)(g_FtObservedAbsoluteData_00563D44+4));
+            if (g_race_animated_object_step_accumulator >= 1.0) {
                 do {
                     ft_sim_update_animated_object();
-                    (*(double *)(void *)g_FtObservedAbsoluteData_00563BD0) -= 1.0;
-                } while ((*(double *)(void *)g_FtObservedAbsoluteData_00563BD0) >= 1.0);
+                    g_race_animated_object_step_accumulator -= 1.0;
+                } while (g_race_animated_object_step_accumulator >= 1.0);
             }
             (*(double *)(void *)(g_FtObservedAbsoluteData_00563D44+4)) = (double)(g_application_clock_milliseconds-g_race_clock_baseline_milliseconds)*0.036;
             ft_app_render_race_frame(frame_delta);

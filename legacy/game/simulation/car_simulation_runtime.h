@@ -2,6 +2,7 @@
 #define FUNTRACKS_CAR_SIMULATION_RUNTIME_H
 
 #include "base_types.h"
+#include "reconstruction/global_data_links.h"
 #include "settings/game_settings.h"
 #include "math/game_math.h"
 
@@ -215,7 +216,7 @@ typedef struct FtCarMeshPositionPartial { double position_00; unsigned char unkn
 extern FtAddress32 g_sim_animated_object_transforms;
 extern FtAddress32 g_sim_animated_object_count_pointer;
 extern long g_app_selected_track_index;
-extern long g_FtRaceModeByOffset55306C;
+extern long g_race_is_two_players;
 extern long g_FtRaceModeByOffset552F10;
 extern long g_FtRaceParticipantProcessingCountByOffset553280;
 extern double g_race_elapsed_seconds;
@@ -239,7 +240,6 @@ extern long g_FtObservedAbsoluteData_005A20D0;
 extern long g_sim_active_car_count;
 
 
-extern uint8_t g_FtObservedAbsoluteData_00525E68[44];
 
 extern int abs(int value);
 extern int sprintf(char *destination, const char *format, ...);
@@ -390,7 +390,7 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMenuNeedsRefresh (*(long *)(void *)(g_FtObservedAbsoluteData_005285C4 + 4))
 
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMode7Selection (*(long *)(void *)(g_FtObservedAbsoluteData_0054F988 + 0))
+#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMode7Selection g_race_retry_or_quit_choice
 
 #define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionCommittedValue g_FtSelectedCdTrackNumberByOffset552E54
 
@@ -400,7 +400,7 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionProfileIndex g_app_selected_track_index
 
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtGameStateByOffset55306C g_FtRaceModeByOffset55306C
+#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtGameStateByOffset55306C g_race_is_two_players
 
 #define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtGameStateByOffset5530A8 g_FtRaceSetupStateByOffset5530A8
 
@@ -732,7 +732,7 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_SELECTED_TRACK g_app_selected_track_index
 
-#define FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_RACE_MODE g_FtRaceModeByOffset55306C
+#define FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_RACE_MODE g_race_is_two_players
 
 #define FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_DISTANCE_STATE g_dynamic_world_object_distance_gate_value
 
@@ -1403,7 +1403,6 @@ extern long g_FtCdTrackSelectionByOffset527F6C;
 extern long g_game_mode7_output_flag;
 extern long g_app_active_race_participant_index;
 extern unsigned char g_FtObservedAbsoluteData_005285C4[16];
-extern unsigned char g_FtObservedAbsoluteData_0054F988[8];
 extern long g_FtSelectedCdTrackNumberByOffset552E54;
 extern long g_FtRaceParticipantCountByOffset552F28;
 extern long g_FtRaceSetupStateByOffset5530A8;
@@ -1482,7 +1481,6 @@ extern FtCarSoundReferencePartial
 extern long g_app_observed_car_index;
 extern char g_track_region_name[128];
 extern FtAddress32 g_ghost_object_transforms;
-extern unsigned char g_FtObservedAbsoluteData_00553068[4];
 extern unsigned char g_FtObservedAbsoluteData_0058C8A8[4];
 extern double g_dynamic_world_object_distance_gate_value;
 

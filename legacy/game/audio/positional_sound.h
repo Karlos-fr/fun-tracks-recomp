@@ -19,7 +19,7 @@ typedef struct FtCarSoundReferencePartial {
 } FtCarSoundReferencePartial;
 
 extern double g_dynamic_world_object_distance_gate_value;
-extern long g_FtRaceModeByOffset55306C;
+extern long g_race_is_two_players;
 extern long g_app_selected_track_index;
 extern long g_car_sound_reference_variant;
 extern long g_app_observed_car_index;

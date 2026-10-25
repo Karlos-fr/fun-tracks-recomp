@@ -108,8 +108,8 @@ void ft_app_handle_race_elimination(void)
     car = (FtRaceEliminationCar23620 *)((unsigned char *)FT_CARS_23620 + selected_index * FT_CAR_STRIDE_23620);
     car->field_3a0 = car->field_39c;
 
-    if ((g_FtRaceModeByOffset55306C == 0 && FT_CARS_23620[0].field_528 == 1) ||
-            (g_FtRaceModeByOffset55306C == 1 && FT_CARS_23620[0].field_528 == 1 &&
+    if ((g_race_is_two_players == 0 && FT_CARS_23620[0].field_528 == 1) ||
+            (g_race_is_two_players == 1 && FT_CARS_23620[0].field_528 == 1 &&
              ((FtRaceEliminationCar23620 *)((unsigned char *)FT_CARS_23620 + FT_CAR_STRIDE_23620))->field_528 == 1)) {
         if (0.0 > g_dynamic_world_object_distance_gate_value) {
             FT_DISTANCE_WORD_23620(0) = 0;
@@ -133,7 +133,7 @@ void ft_app_handle_race_elimination(void)
         sprintf(message, "%s EST ELIMINE", FT_PARTICIPANTS_23620[selected_index].text_3c);
     }
 
-    if (g_FtRaceModeByOffset55306C == 0) {
+    if (g_race_is_two_players == 0) {
         ft_app_add_timed_message(message, 0x50, 8, -1);
     } else {
         ft_app_add_timed_message(message, 0x50, 8, 0);
@@ -173,7 +173,7 @@ void ft_app_handle_race_elimination(void)
     }
 
     if (selected_index == 0 ||
-            (selected_index == 1 && g_FtRaceModeByOffset55306C == 1)) {
+            (selected_index == 1 && g_race_is_two_players == 1)) {
         g_car_sound_reference_variant = 3;
         g_app_observed_car_switch_delay = 100;
         FT_DISTANCE_WORD_23620(0) = 0;

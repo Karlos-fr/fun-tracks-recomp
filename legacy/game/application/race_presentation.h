@@ -4,6 +4,7 @@
 #define FUNTRACKS_RACE_PRESENTATION_H
 
 #include "base_types.h"
+#include "reconstruction/global_data_links.h"
 #include "math/game_math.h"
 #include "renderer/software_render_parameters.h"
 #include "simulation/car.h"
@@ -233,7 +234,7 @@ extern double g_FtRaceControlTimeValueByOffset552E48;
 extern int32_t g_app_selected_track_index;
 extern FtAddress32 g_race_participant_base;
 extern unsigned long g_frame_width;
-extern int32_t g_FtRaceModeByOffset55306C;
+extern int32_t g_race_is_two_players;
 extern uint8_t g_FtObservedAbsoluteData_00553098[12];
 extern int32_t g_FtRaceSetupStateByOffset5530A8;
 extern double g_dynamic_world_reference_position0;
@@ -255,7 +256,6 @@ extern uint8_t g_FtObservedAbsoluteData_00563D8C[4];
 extern FtAddress32 g_frame_buffer;
 extern FtAddress32 g_car_auxiliary_state_base;
 extern FtAddress32 g_car_state_base;
-extern uint8_t g_FtObservedAbsoluteData_0058A434[8];
 extern int32_t g_app_observed_car_index;
 extern double g_car_physics_accumulator0;
 extern double g_car_physics_accumulator2;
@@ -293,7 +293,6 @@ extern uint8_t g_FtObservedAbsoluteData_005A20E0[4];
 extern uint8_t g_FtObservedAbsoluteData_00563D00[32];
 extern uint8_t g_FtObservedAbsoluteData_0055303C[40];
 extern long g_PerCarRecordProcessed[];
-extern uint8_t g_FtObservedAbsoluteData_00525E68[44];
 extern uint8_t g_FtObservedInitializedBlock_004929F8[232];
 extern long g_ChampionshipThresholdA[6];
 extern long g_ChampionshipThresholdB[6];
@@ -308,7 +307,6 @@ extern char g_FtString00495788[184];
 extern char g_FtString00495678[272];
 extern char g_app_press_return_to_continue_text[6][50];
 extern char g_FtString00496928[96];
-extern uint8_t g_FtObservedAbsoluteData_0054F988[8];
 extern char g_FtString00496400[6][2][50];
 extern int32_t g_race_render_configuration_index_table[25];
 extern char g_FtString00496988[6][7][35];
@@ -330,7 +328,6 @@ extern long g_FtRaceParticipantCountByOffset5287F8;
 extern FtAddress32 g_sim_active_race_render_configuration;
 extern FtAddress32 g_render_command_write_cursor;
 extern double g_app_simulation_frame_delta;
-extern unsigned char g_FtObservedAbsoluteData_00553068[4];
 extern unsigned char g_FtObservedAbsoluteData_00563D94[4];
 extern unsigned char g_FtObservedAbsoluteData_005531C0[16];
 extern unsigned char g_FtObservedAbsoluteData_00563C30[12];

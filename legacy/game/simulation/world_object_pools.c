@@ -1,5 +1,6 @@
 /* World object pools, weather and cameras (0x0041CD60-0x0041D17F). Original file proven by its constant pool 0x00479880-0x0047988F: 0.0 and 0.0f, second copies after those of ft_sim_create_world_objects (0x00479850, 0x00479870). */
 #include "simulation/world_object_pools.h"
+#include "reconstruction/global_data_links.h"
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
     g_FtArenaAllocatedByteCountByOffset494960
@@ -123,7 +124,7 @@ void ft_sim_initialize_world_object_slot_pool(void)
 #define g_FtWeatherMode g_race_speed_range_rule_mode
 #define g_FtWeatherState (g_FtObservedAbsoluteData_00563CF4)
 #define g_FtMainMemoryArena g_FtMainMemoryArenaByOffset55307C
-#define g_FtCameraCount (*(int32_t *)(g_FtObservedAbsoluteData_0054F988 + 0x4))
+#define g_FtCameraCount g_race_player_view_count
 #define g_FtWeatherBoundsPrimary (*(FtAddress32 *)(g_FtObservedAbsoluteData_00563C30 + 0x4))
 #define g_FtWeatherBoundsSecondary (*(FtAddress32 *)g_FtObservedAbsoluteData_00563C30)
 #define g_FtWeatherSpatialOwners (*(FtAddress32 *)g_FtObservedAbsoluteData_00553030)

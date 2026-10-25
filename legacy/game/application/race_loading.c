@@ -7,6 +7,7 @@
  * Compiler profile: MSVC 4.2 /O2 /G5
  */
 #include "application/race_loading.h"
+#include "reconstruction/global_data_links.h"
 #include "settings/game_settings.h"
 /* Recomp (étape 3) : déclarations prouvées (uint32_t) ; ce fichier les déclarait en int, d'où
  * les conversions en long des macros ci-dessous, qui gardent l'arithmétique signée. */
@@ -370,7 +371,7 @@ extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
 extern FtAddress32 g_sim_animation_sequence_table;
 extern long g_race_is_mip_mapping_enabled;
 extern int32_t g_FtInitializationStatusByOffset54F970;
-extern int32_t g_FtRaceModeByOffset55306C;
+extern int32_t g_race_is_two_players;
 extern FtAddress32 g_FtRendererStateByOffset568C34;
 extern char g_graphics_error_buffer_anchor[256];
 extern FtAddress32 g_FtRaceSmallWorkBufferAByOffset563D90;
@@ -400,7 +401,7 @@ extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
 #define FT_ANIMATION_SEQUENCE_TABLE g_sim_animation_sequence_table
 #define FT_LEVEL_COLOR_FILE_BUFFER g_level_color_file_buffer
 #define FT_INITIALIZATION_STATUS g_FtInitializationStatusByOffset54F970
-#define FT_RACE_MODE g_FtRaceModeByOffset55306C
+#define FT_RACE_MODE g_race_is_two_players
 #define FT_RENDERER_STATE g_FtRendererStateByOffset568C34
 #define FT_GRAPHICS_ERROR_BUFFER (g_graphics_error_buffer_anchor)
 #define FT_RACE_SMALL_WORK_BUFFER_A g_FtRaceSmallWorkBufferAByOffset563D90
@@ -499,8 +500,10 @@ void ft_app_initialize_world_assets_with_progress(void)
 }
 
 
-// GLOBAL: FUNWIN 0x00527F30
-long g_FtObservedAbsoluteData_00527F30;
+/* Origine : 0x00527F30 g_FtObservedAbsoluteData_00527F30. */
+/** Volume de la musique du CD : réglage is_cd_music_enabled multiplié par 10, écrit au départ
+ *  de la course et lu par aucun code. */
+long g_race_cd_music_volume;
 
 // GLOBAL: FUNWIN 0x00563D54
 extern FtAddress32 g_car_motion_base;
@@ -937,30 +940,30 @@ void ft_app_load_selected_track_configuration(void)
     FT_TRACK_REGION_VALUE_80 = other_value;
     other_value = g_settings_race.network_mode;
     g_race_render_configuration_group = third_value;
-    (*(long *)(g_FtObservedAbsoluteData_00563C64 + 0x8)) = third_value;
-    g_FtRaceModeByOffset55306C = value;
+    g_race_view_size_index = third_value;
+    g_race_is_two_players = value;
     third_value = g_settings_race.is_ghost_car_enabled;
     value = g_settings_race.is_mip_mapping_enabled;
     g_FtRaceModeByOffset552F10 = other_value;
-    g_FtObservedAbsoluteData_00553068 = third_value;
+    g_race_is_ghost_car_enabled = third_value;
     other_value = g_settings_race.has_perspective_polygons;
     third_value = g_settings_race.has_skid_marks;
     g_race_is_mip_mapping_enabled = value;
-    g_FtObservedAbsoluteData_00525E68 = other_value;
+    g_race_has_perspective_polygons = other_value;
     value = g_settings_race.has_smoke;
     other_value = g_settings_race.difficulty;
     mode = g_settings_race.is_ghost_car_enabled;
-    g_FtObservedAbsoluteData_00552E58 = third_value;
+    g_race_has_skid_marks = third_value;
     third_value = g_settings_race.has_obstacles;
-    (*(long *)(g_FtObservedAbsoluteData_00563BD0 + 0x10)) = value;
+    g_race_has_smoke = value;
     g_sim_opponent_configuration_index = other_value;
-    g_FtObservedAbsoluteData_00553084 = third_value;
+    g_race_has_obstacles = third_value;
 
     if (mode == 1 && g_FtCdTrackSelectionByOffset527F6C != 2) {
-        g_FtObservedAbsoluteData_00553068 = 0;
+        g_race_is_ghost_car_enabled = 0;
     }
     if (g_FtCdTrackSelectionByOffset527F6C == 0) {
-        g_FtObservedAbsoluteData_00553084 = 1;
+        g_race_has_obstacles = 1;
     }
 
     if (g_settings_race.cd_track == 0) {
@@ -982,19 +985,19 @@ void ft_app_load_selected_track_configuration(void)
 
     value = g_settings_race.sfx_volume;
     other_value = g_settings_race.is_cd_music_enabled;
-    g_FtObservedAbsoluteData_0054F958 = 6;
-    g_FtObservedAbsoluteData_00527F20 = 100;
+    g_race_sound_mixer_scale_row_count = 6;
+    g_race_sound_mixer_second_word = 100;
     value = (value + value * 4) * 2;
-    (*(long *)(g_FtObservedAbsoluteData_0058A434 + 0x4)) = value;
+    g_race_sound_effects_volume = value;
     other_value = (other_value + other_value * 4) * 2;
-    third_value = (*(long *)(g_FtObservedAbsoluteData_0058A434 + 0x4));
-    g_FtObservedAbsoluteData_00527F30 = other_value;
+    third_value = g_race_sound_effects_volume;
+    g_race_cd_music_volume = other_value;
     /* MSVC 4.2 hoists the zero arm between the first scale calculation and
      * its publication. Keep both arms to preserve the original scheduling. */
     if (third_value == 0) {
-        g_FtObservedAbsoluteData_00563DBC = 0;
+        g_race_is_sound_effects_enabled = 0;
     } else {
-        g_FtObservedAbsoluteData_00563DBC = 1;
+        g_race_is_sound_effects_enabled = 1;
     }
 
     participant = 0;
@@ -1026,7 +1029,7 @@ void ft_app_load_selected_track_configuration(void)
                     (char *)name);
 
             if (record_offset == 0 ||
-                (record_offset == 76 && g_FtRaceModeByOffset55306C == 1)) {
+                (record_offset == 76 && g_race_is_two_players == 1)) {
                 if (g_sim_opponent_configuration_index < 3) {
                     FT_PARTICIPANT(record_offset)->display_code[0] = display_code[0];
                     FT_PARTICIPANT(record_offset)->display_code[1] = display_code[1];
@@ -1069,10 +1072,10 @@ void ft_app_load_selected_track_configuration(void)
         } while (remaining_participants != 0);
     }
     if (non_computer_count > 1) {
-        g_FtObservedAbsoluteData_00553068 = 0;
+        g_race_is_ghost_car_enabled = 0;
     }
-    (*(long *)(g_FtObservedAbsoluteData_0054F988 + 0x4)) =
-        g_FtRaceModeByOffset55306C + 1;
+    g_race_player_view_count =
+        g_race_is_two_players + 1;
     g_settings_race.language = 5;
 }
 
