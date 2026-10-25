@@ -28,14 +28,14 @@ int32_t g_FtLftFontSubsystemInitialized4BA6BC = 0;
 
 #define FT_LFT_FONT_SUBSYSTEM_INITIALIZED \
     g_FtLftFontSubsystemInitialized4BA6BC
-#define FT_LFT_FONT_REGISTRY_HANDLE g_FtLftFontRegistryHandle50E680
+#define FT_LFT_FONT_REGISTRY_HANDLE g_render_lft_font_resource_owner
 #define FT_LFT_FONT_SLOTS_BEGIN (&g_FtLftFontSlotLoadedByOffset5C80B0)
 #define FT_LFT_FONT_SLOTS_END \
     ((int32_t *)((unsigned char *)FT_LFT_FONT_SLOTS_BEGIN + \
         FT_LFT_FONT_SLOT_COUNT * FT_LFT_FONT_SLOT_SIZE))
-#define FT_LFT_FONT_CLEANUP_NAME g_FtLftFontCleanupName5C5460
-#define FT_LFT_FONT_CLEANUP_CALLBACK g_FtLftFontCleanupCallback5C5464
-#define FT_LFT_FONT_CLEANUP_CONTEXT g_FtLftFontCleanupContext5C5468
+#define FT_LFT_FONT_CLEANUP_NAME g_render_lft_font_cleanup_name
+#define FT_LFT_FONT_CLEANUP_CALLBACK g_render_lft_font_cleanup_callback
+#define FT_LFT_FONT_CLEANUP_CONTEXT g_render_lft_font_cleanup_value
 #define FT_LFT_FONT_MAGIC "LFT"
 #define FT_LAST_DIAGNOSTIC_LINE g_diag_last_diagnostic_line
 #define FT_LFT_FONT_SLOTS ((FtLftFontSlot *)&g_FtLftFontSlotLoadedByOffset5C80B0)

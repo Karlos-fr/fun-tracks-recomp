@@ -452,12 +452,12 @@ long __cdecl ft_platform_register_lft_font_cleanup_resource_flag20000(unsigned l
     g_sys_registered_memory_resource_active[slot_index] = 1;
     g_sys_registered_memory_resource_flags[slot_index] = 0x20000;
     g_sys_registered_memory_resource_name[slot_index] =
-        g_FtLftFontCleanupName5C5460;
+        g_render_lft_font_cleanup_name;
     g_sys_registered_memory_resource_owner[slot_index] = owner;
     g_sys_registered_memory_resource_value[slot_index] =
-        g_FtLftFontCleanupContext5C5468;
+        g_render_lft_font_cleanup_value;
     g_sys_registered_memory_resource_release_callback[slot_index] =
-        g_FtLftFontCleanupCallback5C5464;
+        g_render_lft_font_cleanup_callback;
     return slot_index;
 }
 
@@ -486,12 +486,12 @@ long __cdecl ft_platform_register_lft_font_cleanup_resource_flag10000(unsigned l
     g_sys_registered_memory_resource_active[slot_index] = 1;
     g_sys_registered_memory_resource_flags[slot_index] = 0x10000;
     g_sys_registered_memory_resource_name[slot_index] =
-        g_FtLftFontCleanupName5C5460;
+        g_render_lft_font_cleanup_name;
     g_sys_registered_memory_resource_owner[slot_index] = owner;
     g_sys_registered_memory_resource_value[slot_index] =
-        g_FtLftFontCleanupContext5C5468;
+        g_render_lft_font_cleanup_value;
     g_sys_registered_memory_resource_release_callback[slot_index] =
-        g_FtLftFontCleanupCallback5C5464;
+        g_render_lft_font_cleanup_callback;
     return slot_index;
 }
 
