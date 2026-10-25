@@ -643,8 +643,13 @@ extern int32_t g_FtCheatIndexOrderByOffset4BE6E0[11];
 extern int32_t g_FtCheatSelectionRefreshFlagByOffset4BE728;
 extern int32_t g_FtCheatIndexCountByOffset4BE858;
 extern FtAddress32 g_menu_language_pages[6][25];
-extern uint8_t g_FtObservedDataBlock_00404A40_004BEB20[24];
-extern uint8_t g_FtObservedDataBlock_00404A40_004BFB18[21];
+extern FtAddress32 g_menu_screens_by_language[6];
+extern unsigned char g_menu_fr_track_label_loaded_groups;
+extern unsigned char g_menu_en_track_label_loaded_groups;
+extern unsigned char g_menu_de_track_label_loaded_groups;
+extern unsigned char g_menu_it_track_label_loaded_groups;
+extern unsigned char g_menu_es_track_label_loaded_groups;
+extern unsigned char g_menu_sv_track_label_loaded_groups;
 extern int32_t g_keyboard_cheat_toggle_flags[10];
 
 int ft_app_initialize_track_label_record_banks(void);

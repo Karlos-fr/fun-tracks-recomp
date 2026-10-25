@@ -1,0 +1,4 @@
+{"block": "g_FtObservedDataBlock_00404A40_004BEB20", "address": "0x004BEB20",
+ "fields": [
+  {"offset": 0, "name": "g_menu_screens_by_language", "type": "FtAddress32", "count": 6, "doc": "Table des écrans de chaque langue (0 anglais à 5 français)."}
+ ]}

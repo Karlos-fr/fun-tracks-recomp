@@ -1,0 +1,5 @@
+{"block": "g_FtObservedDataBlock_00404A40_004C50D0", "address": "0x004C50D0",
+ "fields": [
+  {"offset": 0, "name": "g_menu_display_width", "type": "unsigned long", "doc": "Largeur de l'écran pour le lecteur de pages."},
+  {"offset": 4, "name": "g_menu_display_height", "type": "unsigned long", "doc": "Hauteur de l'écran pour le lecteur de pages."}
+ ]}

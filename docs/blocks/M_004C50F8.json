@@ -1,0 +1,7 @@
+{"block": "g_FtObservedDataBlock_00404A40_004C50F8", "address": "0x004C50F8",
+ "fields": [
+  {"offset": 0, "name": "g_menu_font_table", "type": "FtAddress32", "doc": "Polices du système données au lecteur de pages."},
+  {"offset": 4, "name": "g_menu_view_scale", "type": "unsigned long", "doc": "Échelle de l'affichage des pages (1 dans le jeu)."},
+  {"offset": 8, "name": "g_menu_is_coordinate_scaling", "type": "unsigned long", "doc": "Non nul : les positions des pages (sur 3200 x 2400) sont ramenées à la taille de l'écran."},
+  {"offset": 12, "name": "g_menu_is_entry_selection_kept", "type": "unsigned long", "doc": "Non nul : une page garde son entrée choisie quand on y revient."}
+ ]}

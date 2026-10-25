@@ -195,9 +195,15 @@ extern char g_menu_text_input[260];
 extern int32_t g_FtRendererCurrentEntryIndex4C50CC;
 extern FtAddress32 g_menu_root_page;
 extern FtAddress32 g_FtObservedDataBlock_00404A40_004C50DC;
-extern unsigned char g_FtObservedDataBlock_00404A40_004C50E4[];
+extern FtAddress32 g_menu_assignable_keys;
+extern FtAddress32 g_menu_screens;
+extern FtAddress32 g_menu_transitions;
+extern unsigned long g_menu_transition_count;
 extern int32_t g_FtSoundQueueEnabledByOffset4C50F4;
-extern uint8_t g_FtObservedDataBlock_00404A40_004C50F8[13];
+extern FtAddress32 g_menu_font_table;
+extern unsigned long g_menu_view_scale;
+extern unsigned long g_menu_is_coordinate_scaling;
+extern unsigned long g_menu_is_entry_selection_kept;
 extern FtAddress32 g_FtRendererResourcePairAllocation4C5108[1];
 extern long g_menu_transition_index;
 extern unsigned char g_FtObservedDescriptorBlock_004C5110[32];
@@ -237,7 +243,8 @@ extern FtAddress32 g_game_main_window;
 extern int32_t g_FtNetworkModeByOffset50F9E4;
 extern FtCodePtr32 g_FtImportDestroyWindow;
 
-extern uint8_t g_FtObservedDataBlock_00404A40_004C50D0[5];
+extern unsigned long g_menu_display_width;
+extern unsigned long g_menu_display_height;
 extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
 extern FtAddress32 g_FtColorLookupTableByOffset525E64;
 

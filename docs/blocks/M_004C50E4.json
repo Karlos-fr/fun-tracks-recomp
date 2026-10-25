@@ -1,0 +1,7 @@
+{"block": "g_FtObservedDataBlock_00404A40_004C50E4", "address": "0x004C50E4",
+ "fields": [
+  {"offset": 0, "name": "g_menu_assignable_keys", "type": "FtAddress32", "doc": "Table de 256 octets indexée par code de touche DirectInput : non nul si la touche peut être affectée à une commande."},
+  {"offset": 4, "name": "g_menu_screens", "type": "FtAddress32", "doc": "Table des écrans de la langue courante (128 pages, l'indice est le numéro d'écran)."},
+  {"offset": 8, "name": "g_menu_transitions", "type": "FtAddress32", "doc": "Table des transitions entre pages (FtRendererTransitionRecord par page)."},
+  {"offset": 12, "name": "g_menu_transition_count", "type": "unsigned long", "doc": "Nombre de pages de la table des transitions (25)."}
+ ]}

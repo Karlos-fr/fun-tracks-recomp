@@ -16,12 +16,6 @@ extern long ft_file_read_exact_file_slice_at_offset(
 extern long ft_app_initialize_renderer_interaction_state(void);
 
 
-#define g_FtTrackLabelBank5InitializedGroups g_FtObservedDataBlock_00404A40_004BFB18[0]
-#define g_FtTrackLabelBank0InitializedGroups g_FtObservedDataBlock_00404A40_004BFB18[4]
-#define g_FtTrackLabelBank1InitializedGroups g_FtObservedDataBlock_00404A40_004BFB18[8]
-#define g_FtTrackLabelBank2InitializedGroups g_FtObservedDataBlock_00404A40_004BFB18[12]
-#define g_FtTrackLabelBank3InitializedGroups g_FtObservedDataBlock_00404A40_004BFB18[16]
-#define g_FtTrackLabelBank4InitializedGroups g_FtObservedDataBlock_00404A40_004BFB18[20]
 #define g_FtMoosejawFallAbbreviationLabel g_FtObservedDataBlock_00404A40_0047DFA0[0]
 #define g_FtGoldRushLabel g_FtObservedDataBlock_00404A40_0047DFA0[1]
 #define g_FtSnakeIslandLabel g_FtObservedDataBlock_00404A40_0047DFA0[2]
@@ -37,24 +31,8 @@ extern long ft_app_initialize_renderer_interaction_state(void);
 #define g_FtRendererSharedState (*(unsigned long *)&g_FtSoundQueueEnabledByOffset4BE874)
 #define g_FtRendererDefaultObject g_menu_root_page
 #define g_FtRendererTransitionCallbacks (*(unsigned long *)&g_FtObservedDataBlock_00404A40_004C50DC)
-#define g_FtRendererAuxiliaryTable (*(unsigned long *)g_FtObservedDataBlock_00404A40_004C50E4)
-#define g_FtRendererObjectTable (*(unsigned long *)(g_FtObservedDataBlock_00404A40_004C50E4 + 4))
-#define g_FtRendererTransitionTable (*(unsigned long *)(g_FtObservedDataBlock_00404A40_004C50E4 + 8))
-#define g_FtRendererTransitionCount (*(unsigned long *)(g_FtObservedDataBlock_00404A40_004C50E4 + 12))
 #define g_FtRendererSharedStatePointer (*(unsigned long *)&g_FtSoundQueueEnabledByOffset4C50F4)
-#define g_FtRendererFontTable (*(unsigned long *)g_FtObservedDataBlock_00404A40_004C50F8)
-#define g_FtRendererViewScale (*(unsigned long *)(g_FtObservedDataBlock_00404A40_004C50F8 + 4))
-#define g_FtRendererScaleCoordinates (*(unsigned long *)(g_FtObservedDataBlock_00404A40_004C50F8 + 8))
-#define g_FtRendererPreserveEntrySelection (*(unsigned long *)(g_FtObservedDataBlock_00404A40_004C50F8 + 12))
-#define g_FtRendererDisplayWidth (*(unsigned long *)g_FtObservedDataBlock_00404A40_004C50D0)
-#define g_FtRendererDisplayHeight (*(unsigned long *)(g_FtObservedDataBlock_00404A40_004C50D0 + 4))
 #define g_FtDisplayModeIndex (*(unsigned long *)&g_FtDisplayModeIndexByOffset4BE730)
-#define g_FtMenuObjectBank0 (*(unsigned long *)g_FtObservedDataBlock_00404A40_004BEB20)
-#define g_FtMenuObjectBank1 (*(unsigned long *)(g_FtObservedDataBlock_00404A40_004BEB20 + 4))
-#define g_FtMenuObjectBank2 (*(unsigned long *)(g_FtObservedDataBlock_00404A40_004BEB20 + 8))
-#define g_FtMenuObjectBank3 (*(unsigned long *)(g_FtObservedDataBlock_00404A40_004BEB20 + 12))
-#define g_FtMenuObjectBank4 (*(unsigned long *)(g_FtObservedDataBlock_00404A40_004BEB20 + 16))
-#define g_FtMenuObjectBank5 (*(unsigned long *)(g_FtObservedDataBlock_00404A40_004BEB20 + 20))
 #define g_FtComplementaryInputMode (*(uint32_t *)&g_settings_menu.screen_size)
 #define g_FtInputMode (*(uint32_t *)&g_settings_menu.view_size_index)
 #define g_FtInputSelectionUpperBound (*(uint32_t *)&g_settings_menu.difficulty)

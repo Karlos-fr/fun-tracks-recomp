@@ -1,0 +1,42 @@
+{
+ "block": "g_FtObservedDataBlock_00404A40_004BFB18",
+ "address": "0x004BFB18",
+ "fields": [
+  {
+   "offset": 0,
+   "name": "g_menu_fr_track_label_loaded_groups",
+   "type": "unsigned char",
+   "doc": "Groupes de libellés de pistes déjà construits pour la banque française (un bit par groupe)."
+  },
+  {
+   "offset": 4,
+   "name": "g_menu_en_track_label_loaded_groups",
+   "type": "unsigned char",
+   "doc": "Groupes de libellés de pistes déjà construits pour la banque anglaise (un bit par groupe)."
+  },
+  {
+   "offset": 8,
+   "name": "g_menu_de_track_label_loaded_groups",
+   "type": "unsigned char",
+   "doc": "Groupes de libellés de pistes déjà construits pour la banque allemande (un bit par groupe)."
+  },
+  {
+   "offset": 12,
+   "name": "g_menu_it_track_label_loaded_groups",
+   "type": "unsigned char",
+   "doc": "Groupes de libellés de pistes déjà construits pour la banque italienne (un bit par groupe)."
+  },
+  {
+   "offset": 16,
+   "name": "g_menu_es_track_label_loaded_groups",
+   "type": "unsigned char",
+   "doc": "Groupes de libellés de pistes déjà construits pour la banque espagnole (un bit par groupe)."
+  },
+  {
+   "offset": 20,
+   "name": "g_menu_sv_track_label_loaded_groups",
+   "type": "unsigned char",
+   "doc": "Groupes de libellés de pistes déjà construits pour la banque suédoise (un bit par groupe)."
+  }
+ ]
+}

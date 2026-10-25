@@ -42,13 +42,25 @@ extern FtMenuTextElement g_menu_en_track_lost_ruins_captions[4];
 extern FtMenuTextElement g_menu_en_track_yodel_peaks_captions[4];
 extern FtMenuTextElement g_menu_en_track_cape_thor_captions[4];
 extern char *g_FtObservedDataBlock_00404A40_0047DFA0[8];
-extern uint8_t g_FtObservedDataBlock_00404A40_004BFB18[21];
+extern unsigned char g_menu_fr_track_label_loaded_groups;
+extern unsigned char g_menu_en_track_label_loaded_groups;
+extern unsigned char g_menu_de_track_label_loaded_groups;
+extern unsigned char g_menu_it_track_label_loaded_groups;
+extern unsigned char g_menu_es_track_label_loaded_groups;
+extern unsigned char g_menu_sv_track_label_loaded_groups;
 extern unsigned char g_app_default_configuration_word_storage[840];
 extern FtAddress32 g_menu_root_page;
 extern FtAddress32 g_FtObservedDataBlock_00404A40_004C50DC;
-extern uint8_t g_FtObservedDataBlock_00404A40_004C50E4[16];
-extern uint8_t g_FtObservedDataBlock_00404A40_004C50F8[13];
-extern uint8_t g_FtObservedDataBlock_00404A40_004C50D0[5];
+extern FtAddress32 g_menu_assignable_keys;
+extern FtAddress32 g_menu_screens;
+extern FtAddress32 g_menu_transitions;
+extern unsigned long g_menu_transition_count;
+extern FtAddress32 g_menu_font_table;
+extern unsigned long g_menu_view_scale;
+extern unsigned long g_menu_is_coordinate_scaling;
+extern unsigned long g_menu_is_entry_selection_kept;
+extern unsigned long g_menu_display_width;
+extern unsigned long g_menu_display_height;
 
 
 extern FtAddress32 g_input_state_byte_table_base;
@@ -136,9 +148,9 @@ int ft_app_initialize_track_label_record_banks(void)
      * constant registers (search on the routine distance, 2026-10-19);
      * the natural field order compiles to different registers there. */
     /* Track-label bank 0. */
-    initialized_groups = g_FtTrackLabelBank0InitializedGroups;
+    initialized_groups = g_menu_en_track_label_loaded_groups;
     if ((initialized_groups & 1) == 0) {
-        g_FtTrackLabelBank0InitializedGroups = (unsigned char)(initialized_groups | 1);
+        g_menu_en_track_label_loaded_groups = (unsigned char)(initialized_groups | 1);
         /* record 0 */
         g_menu_en_track_moosejaw_falls_captions[0].text = g_FtMoosejawFallsLabel;
         g_menu_en_track_moosejaw_falls_captions[0].x = -126;
@@ -178,9 +190,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_track_moosejaw_falls_captions[3].y = -37;
         g_menu_en_track_moosejaw_falls_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank0InitializedGroups;
+    initialized_groups = g_menu_en_track_label_loaded_groups;
     if ((initialized_groups & 2) == 0) {
-        g_FtTrackLabelBank0InitializedGroups = (unsigned char)(initialized_groups | 2);
+        g_menu_en_track_label_loaded_groups = (unsigned char)(initialized_groups | 2);
         /* record 0 */
         g_menu_en_track_gold_rush_captions[0].text = g_FtGoldRushLabel;
         g_menu_en_track_gold_rush_captions[0].x = -126;
@@ -220,9 +232,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_track_gold_rush_captions[3].y = -18;
         g_menu_en_track_gold_rush_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank0InitializedGroups;
+    initialized_groups = g_menu_en_track_label_loaded_groups;
     if ((initialized_groups & 4) == 0) {
-        g_FtTrackLabelBank0InitializedGroups = (unsigned char)(initialized_groups | 4);
+        g_menu_en_track_label_loaded_groups = (unsigned char)(initialized_groups | 4);
         /* record 0 */
         g_menu_en_track_snake_island_captions[0].text = g_FtSnakeIslandLabel;
         g_menu_en_track_snake_island_captions[0].x = -126;
@@ -262,9 +274,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_track_snake_island_captions[3].y = 1;
         g_menu_en_track_snake_island_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank0InitializedGroups;
+    initialized_groups = g_menu_en_track_label_loaded_groups;
     if ((initialized_groups & 8) == 0) {
-        g_FtTrackLabelBank0InitializedGroups = (unsigned char)(initialized_groups | 8);
+        g_menu_en_track_label_loaded_groups = (unsigned char)(initialized_groups | 8);
         g_menu_en_track_lost_ruins_captions[0].text = g_FtLostRuinsLabel;
         g_menu_en_track_lost_ruins_captions[0].x = -126;
         g_menu_en_track_lost_ruins_captions[0].y = 20;
@@ -300,9 +312,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_track_lost_ruins_captions[3].y = 20;
         g_menu_en_track_lost_ruins_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank0InitializedGroups;
+    initialized_groups = g_menu_en_track_label_loaded_groups;
     if ((initialized_groups & 16) == 0) {
-        g_FtTrackLabelBank0InitializedGroups = (unsigned char)(initialized_groups | 16);
+        g_menu_en_track_label_loaded_groups = (unsigned char)(initialized_groups | 16);
         /* record 0 */
         g_menu_en_track_yodel_peaks_captions[0].text = g_FtYodelPeaksLabel;
         g_menu_en_track_yodel_peaks_captions[0].x = -126;
@@ -342,9 +354,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_track_yodel_peaks_captions[3].y = 39;
         g_menu_en_track_yodel_peaks_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank0InitializedGroups;
+    initialized_groups = g_menu_en_track_label_loaded_groups;
     if ((initialized_groups & 32) == 0) {
-        g_FtTrackLabelBank0InitializedGroups = (unsigned char)(initialized_groups | 32);
+        g_menu_en_track_label_loaded_groups = (unsigned char)(initialized_groups | 32);
         /* record 0 */
         g_menu_en_track_cape_thor_captions[0].text = g_FtCapeThorLabel;
         g_menu_en_track_cape_thor_captions[0].x = -126;
@@ -384,9 +396,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_track_cape_thor_captions[3].y = 58;
         g_menu_en_track_cape_thor_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank0InitializedGroups;
+    initialized_groups = g_menu_en_track_label_loaded_groups;
     if ((initialized_groups & 64) == 0) {
-        g_FtTrackLabelBank0InitializedGroups = (unsigned char)(initialized_groups | 64);
+        g_menu_en_track_label_loaded_groups = (unsigned char)(initialized_groups | 64);
         /* record 0 */
         g_menu_en_track_tokyo_bullet_captions[0].text = g_FtTokyoBulletLabel;
         g_menu_en_track_tokyo_bullet_captions[0].x = -126;
@@ -426,9 +438,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_track_tokyo_bullet_captions[3].y = 77;
         g_menu_en_track_tokyo_bullet_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank0InitializedGroups;
+    initialized_groups = g_menu_en_track_label_loaded_groups;
     if ((initialized_groups & 128) == 0) {
-        g_FtTrackLabelBank0InitializedGroups = (unsigned char)(initialized_groups | 128);
+        g_menu_en_track_label_loaded_groups = (unsigned char)(initialized_groups | 128);
         /* record 0 */
         g_menu_en_best_times_track_captions[2].text = g_FtMoosejawFallsLabel;
         g_menu_en_best_times_track_captions[2].x = -40;
@@ -580,9 +592,9 @@ int ft_app_initialize_track_label_record_banks(void)
     }
 
     /* Track-label bank 1. */
-    initialized_groups = g_FtTrackLabelBank1InitializedGroups;
+    initialized_groups = g_menu_de_track_label_loaded_groups;
     if ((initialized_groups & 1) == 0) {
-        g_FtTrackLabelBank1InitializedGroups = (unsigned char)(initialized_groups | 1);
+        g_menu_de_track_label_loaded_groups = (unsigned char)(initialized_groups | 1);
         /* record 0 */
         g_menu_de_track_moosejaw_falls_captions[0].text = g_FtMoosejawFallsLabel;
         g_menu_de_track_moosejaw_falls_captions[0].x = -126;
@@ -622,9 +634,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_track_moosejaw_falls_captions[3].y = -37;
         g_menu_de_track_moosejaw_falls_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank1InitializedGroups;
+    initialized_groups = g_menu_de_track_label_loaded_groups;
     if ((initialized_groups & 2) == 0) {
-        g_FtTrackLabelBank1InitializedGroups = (unsigned char)(initialized_groups | 2);
+        g_menu_de_track_label_loaded_groups = (unsigned char)(initialized_groups | 2);
         /* record 0 */
         g_menu_de_track_gold_rush_captions[0].text = g_FtGoldRushLabel;
         g_menu_de_track_gold_rush_captions[0].x = -126;
@@ -664,9 +676,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_track_gold_rush_captions[3].y = -18;
         g_menu_de_track_gold_rush_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank1InitializedGroups;
+    initialized_groups = g_menu_de_track_label_loaded_groups;
     if ((initialized_groups & 4) == 0) {
-        g_FtTrackLabelBank1InitializedGroups = (unsigned char)(initialized_groups | 4);
+        g_menu_de_track_label_loaded_groups = (unsigned char)(initialized_groups | 4);
         /* record 0 */
         g_menu_de_track_snake_island_captions[0].text = g_FtSnakeIslandLabel;
         g_menu_de_track_snake_island_captions[0].x = -126;
@@ -706,9 +718,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_track_snake_island_captions[3].y = 1;
         g_menu_de_track_snake_island_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank1InitializedGroups;
+    initialized_groups = g_menu_de_track_label_loaded_groups;
     if ((initialized_groups & 8) == 0) {
-        g_FtTrackLabelBank1InitializedGroups = (unsigned char)(initialized_groups | 8);
+        g_menu_de_track_label_loaded_groups = (unsigned char)(initialized_groups | 8);
         /* record 0 */
         g_menu_de_track_lost_ruins_captions[0].text = g_FtLostRuinsLabel;
         g_menu_de_track_lost_ruins_captions[0].x = -126;
@@ -748,9 +760,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_track_lost_ruins_captions[3].y = 20;
         g_menu_de_track_lost_ruins_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank1InitializedGroups;
+    initialized_groups = g_menu_de_track_label_loaded_groups;
     if ((initialized_groups & 16) == 0) {
-        g_FtTrackLabelBank1InitializedGroups = (unsigned char)(initialized_groups | 16);
+        g_menu_de_track_label_loaded_groups = (unsigned char)(initialized_groups | 16);
         g_menu_de_track_yodel_peaks_captions[0].text = g_FtYodelPeaksLabel;
         g_menu_de_track_yodel_peaks_captions[0].x = -126;
         g_menu_de_track_yodel_peaks_captions[0].y = 39;
@@ -786,9 +798,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_track_yodel_peaks_captions[3].y = 39;
         g_menu_de_track_yodel_peaks_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank1InitializedGroups;
+    initialized_groups = g_menu_de_track_label_loaded_groups;
     if ((initialized_groups & 32) == 0) {
-        g_FtTrackLabelBank1InitializedGroups = (unsigned char)(initialized_groups | 32);
+        g_menu_de_track_label_loaded_groups = (unsigned char)(initialized_groups | 32);
         /* record 0 */
         g_menu_de_track_cape_thor_captions[0].text = g_FtCapeThorLabel;
         g_menu_de_track_cape_thor_captions[0].x = -126;
@@ -828,9 +840,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_track_cape_thor_captions[3].y = 58;
         g_menu_de_track_cape_thor_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank1InitializedGroups;
+    initialized_groups = g_menu_de_track_label_loaded_groups;
     if ((initialized_groups & 64) == 0) {
-        g_FtTrackLabelBank1InitializedGroups = (unsigned char)(initialized_groups | 64);
+        g_menu_de_track_label_loaded_groups = (unsigned char)(initialized_groups | 64);
         /* record 0 */
         g_menu_de_track_tokyo_bullet_captions[0].text = g_FtTokyoBulletLabel;
         g_menu_de_track_tokyo_bullet_captions[0].x = -126;
@@ -870,9 +882,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_track_tokyo_bullet_captions[3].y = 77;
         g_menu_de_track_tokyo_bullet_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank1InitializedGroups;
+    initialized_groups = g_menu_de_track_label_loaded_groups;
     if ((initialized_groups & 128) == 0) {
-        g_FtTrackLabelBank1InitializedGroups = (unsigned char)(initialized_groups | 128);
+        g_menu_de_track_label_loaded_groups = (unsigned char)(initialized_groups | 128);
         /* record 0 */
         g_menu_de_best_times_track_captions[2].text = g_FtMoosejawFallAbbreviationLabel;
         g_menu_de_best_times_track_captions[2].x = -18;
@@ -1024,9 +1036,9 @@ int ft_app_initialize_track_label_record_banks(void)
     }
 
     /* Track-label bank 2. */
-    initialized_groups = g_FtTrackLabelBank2InitializedGroups;
+    initialized_groups = g_menu_it_track_label_loaded_groups;
     if ((initialized_groups & 1) == 0) {
-        g_FtTrackLabelBank2InitializedGroups = (unsigned char)(initialized_groups | 1);
+        g_menu_it_track_label_loaded_groups = (unsigned char)(initialized_groups | 1);
         /* Store order measured against the original /G5 scheduling of this group. */
         g_menu_it_track_moosejaw_falls_captions[0].text = g_FtMoosejawFallsLabel;
         g_menu_it_track_moosejaw_falls_captions[1].field_08 = 16;
@@ -1063,9 +1075,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_track_moosejaw_falls_captions[3].font_index = 4;
         g_menu_it_track_moosejaw_falls_captions[3].y = -37;
     }
-    initialized_groups = g_FtTrackLabelBank2InitializedGroups;
+    initialized_groups = g_menu_it_track_label_loaded_groups;
     if ((initialized_groups & 2) == 0) {
-        g_FtTrackLabelBank2InitializedGroups = (unsigned char)(initialized_groups | 2);
+        g_menu_it_track_label_loaded_groups = (unsigned char)(initialized_groups | 2);
         /* record 0 */
         g_menu_it_track_gold_rush_captions[0].text = g_FtGoldRushLabel;
         g_menu_it_track_gold_rush_captions[0].x = -126;
@@ -1105,9 +1117,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_track_gold_rush_captions[3].y = -18;
         g_menu_it_track_gold_rush_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank2InitializedGroups;
+    initialized_groups = g_menu_it_track_label_loaded_groups;
     if ((initialized_groups & 4) == 0) {
-        g_FtTrackLabelBank2InitializedGroups = (unsigned char)(initialized_groups | 4);
+        g_menu_it_track_label_loaded_groups = (unsigned char)(initialized_groups | 4);
         /* record 0 */
         g_menu_it_track_snake_island_captions[0].text = g_FtSnakeIslandLabel;
         g_menu_it_track_snake_island_captions[0].x = -126;
@@ -1147,9 +1159,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_track_snake_island_captions[3].y = 1;
         g_menu_it_track_snake_island_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank2InitializedGroups;
+    initialized_groups = g_menu_it_track_label_loaded_groups;
     if ((initialized_groups & 8) == 0) {
-        g_FtTrackLabelBank2InitializedGroups = (unsigned char)(initialized_groups | 8);
+        g_menu_it_track_label_loaded_groups = (unsigned char)(initialized_groups | 8);
         /* record 0 */
         g_menu_it_track_lost_ruins_captions[0].text = g_FtLostRuinsLabel;
         g_menu_it_track_lost_ruins_captions[0].x = -126;
@@ -1189,9 +1201,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_track_lost_ruins_captions[3].y = 20;
         g_menu_it_track_lost_ruins_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank2InitializedGroups;
+    initialized_groups = g_menu_it_track_label_loaded_groups;
     if ((initialized_groups & 16) == 0) {
-        g_FtTrackLabelBank2InitializedGroups = (unsigned char)(initialized_groups | 16);
+        g_menu_it_track_label_loaded_groups = (unsigned char)(initialized_groups | 16);
         /* record 0 */
         g_menu_it_track_yodel_peaks_captions[0].text = g_FtYodelPeaksLabel;
         g_menu_it_track_yodel_peaks_captions[0].x = -126;
@@ -1231,9 +1243,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_track_yodel_peaks_captions[3].y = 39;
         g_menu_it_track_yodel_peaks_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank2InitializedGroups;
+    initialized_groups = g_menu_it_track_label_loaded_groups;
     if ((initialized_groups & 32) == 0) {
-        g_FtTrackLabelBank2InitializedGroups = (unsigned char)(initialized_groups | 32);
+        g_menu_it_track_label_loaded_groups = (unsigned char)(initialized_groups | 32);
         g_menu_it_track_cape_thor_captions[0].text = g_FtCapeThorLabel;
         g_menu_it_track_cape_thor_captions[0].x = -126;
         g_menu_it_track_cape_thor_captions[0].y = 58;
@@ -1269,9 +1281,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_track_cape_thor_captions[3].y = 58;
         g_menu_it_track_cape_thor_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank2InitializedGroups;
+    initialized_groups = g_menu_it_track_label_loaded_groups;
     if ((initialized_groups & 64) == 0) {
-        g_FtTrackLabelBank2InitializedGroups = (unsigned char)(initialized_groups | 64);
+        g_menu_it_track_label_loaded_groups = (unsigned char)(initialized_groups | 64);
         /* record 0 */
         g_menu_it_track_tokyo_bullet_captions[0].text = g_FtTokyoBulletLabel;
         g_menu_it_track_tokyo_bullet_captions[0].x = -126;
@@ -1311,9 +1323,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_track_tokyo_bullet_captions[3].y = 77;
         g_menu_it_track_tokyo_bullet_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank2InitializedGroups;
+    initialized_groups = g_menu_it_track_label_loaded_groups;
     if ((initialized_groups & 128) == 0) {
-        g_FtTrackLabelBank2InitializedGroups = (unsigned char)(initialized_groups | 128);
+        g_menu_it_track_label_loaded_groups = (unsigned char)(initialized_groups | 128);
         /* record 0 */
         g_menu_it_best_times_track_captions[2].text = g_FtMoosejawFallsLabel;
         g_menu_it_best_times_track_captions[2].x = -40;
@@ -1465,9 +1477,9 @@ int ft_app_initialize_track_label_record_banks(void)
     }
 
     /* Track-label bank 3. */
-    initialized_groups = g_FtTrackLabelBank3InitializedGroups;
+    initialized_groups = g_menu_es_track_label_loaded_groups;
     if ((initialized_groups & 1) == 0) {
-        g_FtTrackLabelBank3InitializedGroups = (unsigned char)(initialized_groups | 1);
+        g_menu_es_track_label_loaded_groups = (unsigned char)(initialized_groups | 1);
         /* record 0 */
         g_menu_es_track_moosejaw_falls_captions[0].text = g_FtMoosejawFallsLabel;
         g_menu_es_track_moosejaw_falls_captions[0].x = -126;
@@ -1507,9 +1519,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_track_moosejaw_falls_captions[3].y = -37;
         g_menu_es_track_moosejaw_falls_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank3InitializedGroups;
+    initialized_groups = g_menu_es_track_label_loaded_groups;
     if ((initialized_groups & 2) == 0) {
-        g_FtTrackLabelBank3InitializedGroups = (unsigned char)(initialized_groups | 2);
+        g_menu_es_track_label_loaded_groups = (unsigned char)(initialized_groups | 2);
         g_menu_es_track_gold_rush_captions[0].text = g_FtGoldRushLabel;
         g_menu_es_track_gold_rush_captions[0].x = -126;
         g_menu_es_track_gold_rush_captions[0].font_index = 1;
@@ -1545,9 +1557,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_track_gold_rush_captions[3].field_08 = 16;
         g_menu_es_track_gold_rush_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank3InitializedGroups;
+    initialized_groups = g_menu_es_track_label_loaded_groups;
     if ((initialized_groups & 4) == 0) {
-        g_FtTrackLabelBank3InitializedGroups = (unsigned char)(initialized_groups | 4);
+        g_menu_es_track_label_loaded_groups = (unsigned char)(initialized_groups | 4);
         /* record 0 */
         g_menu_es_track_snake_island_captions[0].text = g_FtSnakeIslandLabel;
         g_menu_es_track_snake_island_captions[0].x = -126;
@@ -1587,9 +1599,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_track_snake_island_captions[3].y = 1;
         g_menu_es_track_snake_island_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank3InitializedGroups;
+    initialized_groups = g_menu_es_track_label_loaded_groups;
     if ((initialized_groups & 8) == 0) {
-        g_FtTrackLabelBank3InitializedGroups = (unsigned char)(initialized_groups | 8);
+        g_menu_es_track_label_loaded_groups = (unsigned char)(initialized_groups | 8);
         /* record 0 */
         g_menu_es_track_lost_ruins_captions[0].text = g_FtLostRuinsLabel;
         g_menu_es_track_lost_ruins_captions[0].x = -126;
@@ -1629,9 +1641,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_track_lost_ruins_captions[3].y = 20;
         g_menu_es_track_lost_ruins_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank3InitializedGroups;
+    initialized_groups = g_menu_es_track_label_loaded_groups;
     if ((initialized_groups & 16) == 0) {
-        g_FtTrackLabelBank3InitializedGroups = (unsigned char)(initialized_groups | 16);
+        g_menu_es_track_label_loaded_groups = (unsigned char)(initialized_groups | 16);
         /* record 0 */
         g_menu_es_track_yodel_peaks_captions[0].text = g_FtYodelPeaksLabel;
         g_menu_es_track_yodel_peaks_captions[0].x = -126;
@@ -1671,9 +1683,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_track_yodel_peaks_captions[3].y = 39;
         g_menu_es_track_yodel_peaks_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank3InitializedGroups;
+    initialized_groups = g_menu_es_track_label_loaded_groups;
     if ((initialized_groups & 32) == 0) {
-        g_FtTrackLabelBank3InitializedGroups = (unsigned char)(initialized_groups | 32);
+        g_menu_es_track_label_loaded_groups = (unsigned char)(initialized_groups | 32);
         /* record 0 */
         g_menu_es_track_cape_thor_captions[0].text = g_FtCapeThorLabel;
         g_menu_es_track_cape_thor_captions[0].x = -126;
@@ -1713,9 +1725,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_track_cape_thor_captions[3].y = 58;
         g_menu_es_track_cape_thor_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank3InitializedGroups;
+    initialized_groups = g_menu_es_track_label_loaded_groups;
     if ((initialized_groups & 64) == 0) {
-        g_FtTrackLabelBank3InitializedGroups = (unsigned char)(initialized_groups | 64);
+        g_menu_es_track_label_loaded_groups = (unsigned char)(initialized_groups | 64);
         g_menu_es_track_tokyo_bullet_captions[0].text = g_FtTokyoBulletLabel;
         g_menu_es_track_tokyo_bullet_captions[0].x = -126;
         g_menu_es_track_tokyo_bullet_captions[0].y = 77;
@@ -1751,9 +1763,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_track_tokyo_bullet_captions[3].y = 77;
         g_menu_es_track_tokyo_bullet_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank3InitializedGroups;
+    initialized_groups = g_menu_es_track_label_loaded_groups;
     if ((initialized_groups & 128) == 0) {
-        g_FtTrackLabelBank3InitializedGroups = (unsigned char)(initialized_groups | 128);
+        g_menu_es_track_label_loaded_groups = (unsigned char)(initialized_groups | 128);
         /* record 0 */
         g_menu_es_best_times_track_captions[2].text = g_FtMoosejawFallAbbreviationLabel;
         g_menu_es_best_times_track_captions[2].x = -26;
@@ -1905,9 +1917,9 @@ int ft_app_initialize_track_label_record_banks(void)
     }
 
     /* Track-label bank 4. */
-    initialized_groups = g_FtTrackLabelBank4InitializedGroups;
+    initialized_groups = g_menu_sv_track_label_loaded_groups;
     if ((initialized_groups & 1) == 0) {
-        g_FtTrackLabelBank4InitializedGroups = (unsigned char)(initialized_groups | 1);
+        g_menu_sv_track_label_loaded_groups = (unsigned char)(initialized_groups | 1);
         /* record 0 */
         g_menu_sv_track_moosejaw_falls_captions[0].text = g_FtMoosejawFallsLabel;
         g_menu_sv_track_moosejaw_falls_captions[0].x = -126;
@@ -1947,9 +1959,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_track_moosejaw_falls_captions[3].y = -37;
         g_menu_sv_track_moosejaw_falls_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank4InitializedGroups;
+    initialized_groups = g_menu_sv_track_label_loaded_groups;
     if ((initialized_groups & 2) == 0) {
-        g_FtTrackLabelBank4InitializedGroups = (unsigned char)(initialized_groups | 2);
+        g_menu_sv_track_label_loaded_groups = (unsigned char)(initialized_groups | 2);
         /* record 0 */
         g_menu_sv_track_gold_rush_captions[0].text = g_FtGoldRushLabel;
         g_menu_sv_track_gold_rush_captions[0].x = -126;
@@ -1989,9 +2001,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_track_gold_rush_captions[3].y = -18;
         g_menu_sv_track_gold_rush_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank4InitializedGroups;
+    initialized_groups = g_menu_sv_track_label_loaded_groups;
     if ((initialized_groups & 4) == 0) {
-        g_FtTrackLabelBank4InitializedGroups = (unsigned char)(initialized_groups | 4);
+        g_menu_sv_track_label_loaded_groups = (unsigned char)(initialized_groups | 4);
         /* record 0 */
         g_menu_sv_track_snake_island_captions[0].text = g_FtSnakeIslandLabel;
         g_menu_sv_track_snake_island_captions[0].x = -126;
@@ -2030,9 +2042,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_track_snake_island_captions[3].y = 1;
         g_menu_sv_track_snake_island_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank4InitializedGroups;
+    initialized_groups = g_menu_sv_track_label_loaded_groups;
     if ((initialized_groups & 8) == 0) {
-        g_FtTrackLabelBank4InitializedGroups = (unsigned char)(initialized_groups | 8);
+        g_menu_sv_track_label_loaded_groups = (unsigned char)(initialized_groups | 8);
         /* record 0 */
         g_menu_sv_track_lost_ruins_captions[0].text = g_FtLostRuinsLabel;
         g_menu_sv_track_lost_ruins_captions[0].x = -126;
@@ -2072,9 +2084,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_track_lost_ruins_captions[3].y = 20;
         g_menu_sv_track_lost_ruins_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank4InitializedGroups;
+    initialized_groups = g_menu_sv_track_label_loaded_groups;
     if ((initialized_groups & 16) == 0) {
-        g_FtTrackLabelBank4InitializedGroups = (unsigned char)(initialized_groups | 16);
+        g_menu_sv_track_label_loaded_groups = (unsigned char)(initialized_groups | 16);
         /* record 0 */
         g_menu_sv_track_yodel_peaks_captions[0].text = g_FtYodelPeaksLabel;
         g_menu_sv_track_yodel_peaks_captions[0].x = -126;
@@ -2114,9 +2126,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_track_yodel_peaks_captions[3].y = 39;
         g_menu_sv_track_yodel_peaks_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank4InitializedGroups;
+    initialized_groups = g_menu_sv_track_label_loaded_groups;
     if ((initialized_groups & 32) == 0) {
-        g_FtTrackLabelBank4InitializedGroups = (unsigned char)(initialized_groups | 32);
+        g_menu_sv_track_label_loaded_groups = (unsigned char)(initialized_groups | 32);
         /* record 0 */
         g_menu_sv_track_cape_thor_captions[0].text = g_FtCapeThorLabel;
         g_menu_sv_track_cape_thor_captions[0].x = -126;
@@ -2156,9 +2168,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_track_cape_thor_captions[3].y = 58;
         g_menu_sv_track_cape_thor_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank4InitializedGroups;
+    initialized_groups = g_menu_sv_track_label_loaded_groups;
     if ((initialized_groups & 64) == 0) {
-        g_FtTrackLabelBank4InitializedGroups = (unsigned char)(initialized_groups | 64);
+        g_menu_sv_track_label_loaded_groups = (unsigned char)(initialized_groups | 64);
         /* record 0 */
         g_menu_sv_track_tokyo_bullet_captions[0].text = g_FtTokyoBulletLabel;
         g_menu_sv_track_tokyo_bullet_captions[0].x = -126;
@@ -2198,9 +2210,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_track_tokyo_bullet_captions[3].y = 77;
         g_menu_sv_track_tokyo_bullet_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank4InitializedGroups;
+    initialized_groups = g_menu_sv_track_label_loaded_groups;
     if ((initialized_groups & 128) == 0) {
-        g_FtTrackLabelBank4InitializedGroups = (unsigned char)(initialized_groups | 128);
+        g_menu_sv_track_label_loaded_groups = (unsigned char)(initialized_groups | 128);
         /* record 0 */
         g_menu_sv_best_times_track_captions[2].text = g_FtMoosejawFallsLabel;
         g_menu_sv_best_times_track_captions[2].x = -40;
@@ -2352,9 +2364,9 @@ int ft_app_initialize_track_label_record_banks(void)
     }
 
     /* Track-label bank 5. */
-    initialized_groups = g_FtTrackLabelBank5InitializedGroups;
+    initialized_groups = g_menu_fr_track_label_loaded_groups;
     if ((initialized_groups & 1) == 0) {
-        g_FtTrackLabelBank5InitializedGroups = (unsigned char)(initialized_groups | 1);
+        g_menu_fr_track_label_loaded_groups = (unsigned char)(initialized_groups | 1);
         /* record 0 */
         g_menu_fr_track_moosejaw_falls_captions[0].text = g_FtMoosejawFallsLabel;
         g_menu_fr_track_moosejaw_falls_captions[0].x = -126;
@@ -2394,9 +2406,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_track_moosejaw_falls_captions[3].y = -37;
         g_menu_fr_track_moosejaw_falls_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank5InitializedGroups;
+    initialized_groups = g_menu_fr_track_label_loaded_groups;
     if ((initialized_groups & 2) == 0) {
-        g_FtTrackLabelBank5InitializedGroups = (unsigned char)(initialized_groups | 2);
+        g_menu_fr_track_label_loaded_groups = (unsigned char)(initialized_groups | 2);
         /* record 0 */
         g_menu_fr_track_gold_rush_captions[0].text = g_FtGoldRushLabel;
         g_menu_fr_track_gold_rush_captions[0].x = -126;
@@ -2436,9 +2448,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_track_gold_rush_captions[3].y = -18;
         g_menu_fr_track_gold_rush_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank5InitializedGroups;
+    initialized_groups = g_menu_fr_track_label_loaded_groups;
     if ((initialized_groups & 4) == 0) {
-        g_FtTrackLabelBank5InitializedGroups = (unsigned char)(initialized_groups | 4);
+        g_menu_fr_track_label_loaded_groups = (unsigned char)(initialized_groups | 4);
         /* record 0 */
         g_menu_fr_track_snake_island_captions[0].text = g_FtSnakeIslandLabel;
         g_menu_fr_track_snake_island_captions[0].x = -126;
@@ -2478,9 +2490,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_track_snake_island_captions[3].y = 1;
         g_menu_fr_track_snake_island_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank5InitializedGroups;
+    initialized_groups = g_menu_fr_track_label_loaded_groups;
     if ((initialized_groups & 8) == 0) {
-        g_FtTrackLabelBank5InitializedGroups = (unsigned char)(initialized_groups | 8);
+        g_menu_fr_track_label_loaded_groups = (unsigned char)(initialized_groups | 8);
         g_menu_fr_track_lost_ruins_captions[0].text = g_FtLostRuinsLabel;
         g_menu_fr_track_lost_ruins_captions[0].x = -126;
         g_menu_fr_track_lost_ruins_captions[0].font_index = 1;
@@ -2517,9 +2529,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_track_lost_ruins_captions[3].font_index = 4;
 
     }
-    initialized_groups = g_FtTrackLabelBank5InitializedGroups;
+    initialized_groups = g_menu_fr_track_label_loaded_groups;
     if ((initialized_groups & 16) == 0) {
-        g_FtTrackLabelBank5InitializedGroups = (unsigned char)(initialized_groups | 16);
+        g_menu_fr_track_label_loaded_groups = (unsigned char)(initialized_groups | 16);
         /* record 0 */
         g_menu_fr_track_yodel_peaks_captions[0].text = g_FtYodelPeaksLabel;
         g_menu_fr_track_yodel_peaks_captions[0].x = -126;
@@ -2559,9 +2571,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_track_yodel_peaks_captions[3].y = 39;
         g_menu_fr_track_yodel_peaks_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank5InitializedGroups;
+    initialized_groups = g_menu_fr_track_label_loaded_groups;
     if ((initialized_groups & 32) == 0) {
-        g_FtTrackLabelBank5InitializedGroups = (unsigned char)(initialized_groups | 32);
+        g_menu_fr_track_label_loaded_groups = (unsigned char)(initialized_groups | 32);
         /* record 0 */
         g_menu_fr_track_cape_thor_captions[0].text = g_FtCapeThorLabel;
         g_menu_fr_track_cape_thor_captions[0].x = -126;
@@ -2601,9 +2613,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_track_cape_thor_captions[3].y = 58;
         g_menu_fr_track_cape_thor_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank5InitializedGroups;
+    initialized_groups = g_menu_fr_track_label_loaded_groups;
     if ((initialized_groups & 64) == 0) {
-        g_FtTrackLabelBank5InitializedGroups = (unsigned char)(initialized_groups | 64);
+        g_menu_fr_track_label_loaded_groups = (unsigned char)(initialized_groups | 64);
         /* record 0 */
         g_menu_fr_track_tokyo_bullet_captions[0].text = g_FtTokyoBulletLabel;
         g_menu_fr_track_tokyo_bullet_captions[0].x = -126;
@@ -2643,9 +2655,9 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_track_tokyo_bullet_captions[3].y = 77;
         g_menu_fr_track_tokyo_bullet_captions[3].font_index = 4;
     }
-    initialized_groups = g_FtTrackLabelBank5InitializedGroups;
+    initialized_groups = g_menu_fr_track_label_loaded_groups;
     if ((initialized_groups & 128) == 0) {
-        g_FtTrackLabelBank5InitializedGroups = (unsigned char)(initialized_groups | 128);
+        g_menu_fr_track_label_loaded_groups = (unsigned char)(initialized_groups | 128);
         /* record 0 */
         g_menu_fr_best_times_track_captions[2].text = g_FtMoosejawFallAbbreviationLabel;
         g_menu_fr_best_times_track_captions[2].x = -27;
@@ -2871,42 +2883,36 @@ int ft_app_initialize_track_label_record_banks(void)
         U32_AT(menu_object_address + 8) = g_FtPersistentInputSelection;
     } while (bank_byte_offset < 600);
 
-    g_FtMenuObjectBank1 = FT_MENU_OBJECT_BANK_STORAGE1_ADDRESS;
-    g_FtMenuObjectBank2 = FT_MENU_OBJECT_BANK_STORAGE2_ADDRESS;
-    g_FtMenuObjectBank0 = FT_MENU_OBJECT_BANK_STORAGE0_ADDRESS;
-    g_FtMenuObjectBank3 = FT_MENU_OBJECT_BANK_STORAGE3_ADDRESS;
+    g_menu_screens_by_language[1] = FT_MENU_OBJECT_BANK_STORAGE1_ADDRESS;
+    g_menu_screens_by_language[2] = FT_MENU_OBJECT_BANK_STORAGE2_ADDRESS;
+    g_menu_screens_by_language[0] = FT_MENU_OBJECT_BANK_STORAGE0_ADDRESS;
+    g_menu_screens_by_language[3] = FT_MENU_OBJECT_BANK_STORAGE3_ADDRESS;
 
-    g_FtRendererDisplayWidth = ((FtDisplayDimensions *)g_display_dimensions)[g_FtDisplayModeIndex].width;
-    g_FtRendererDisplayHeight = ((FtDisplayDimensions *)g_display_dimensions)[g_FtDisplayModeIndex].height;
-    g_FtMenuObjectBank4 = FT_MENU_OBJECT_BANK_STORAGE4_ADDRESS;
-    g_FtMenuObjectBank5 = FT_MENU_OBJECT_BANK_STORAGE5_ADDRESS;
+    g_menu_display_width = ((FtDisplayDimensions *)g_display_dimensions)[g_FtDisplayModeIndex].width;
+    g_menu_display_height = ((FtDisplayDimensions *)g_display_dimensions)[g_FtDisplayModeIndex].height;
+    g_menu_screens_by_language[4] = FT_MENU_OBJECT_BANK_STORAGE4_ADDRESS;
+    g_menu_screens_by_language[5] = FT_MENU_OBJECT_BANK_STORAGE5_ADDRESS;
     /* Typed pointer stores: a second integer copy of the same address makes
      * MSVC 4.2 hoist it into EBX/EDX for the whole routine; the original
      * keeps the immediates in place. */
     *(struct FtMenuObjectRecord **)&g_FtRendererDefaultObject = &g_menu_language_page;
     g_FtRendererTransitionCallbacks = FT_RENDERER_DEFAULT_TRANSITION_CALLBACKS_ADDRESS;
     g_input_state_byte_table_base = FT_INPUT_STATE_BYTES_ADDRESS;
-    g_FtRendererAuxiliaryTable = FT_RENDERER_DEFAULT_AUXILIARY_TABLE_ADDRESS;
-    g_FtRendererTransitionTable = FT_RENDERER_DEFAULT_TRANSITIONS_ADDRESS;
-    g_FtRendererTransitionCount = 25;
+    g_menu_assignable_keys = FT_RENDERER_DEFAULT_AUXILIARY_TABLE_ADDRESS;
+    g_menu_transitions = FT_RENDERER_DEFAULT_TRANSITIONS_ADDRESS;
+    g_menu_transition_count = 25;
     g_FtRendererSharedStatePointer = g_FtRendererSharedState;
-    *(struct FtMenuObjectRecord ***)&g_FtRendererObjectTable = g_menu_en_screens;
-    g_FtRendererFontTable = FT_SYSTEM_FONT_HANDLES_ADDRESS;
-    g_FtRendererViewScale = 1;
-    g_FtRendererScaleCoordinates = 0;
-    g_FtRendererPreserveEntrySelection = 1;
+    *(struct FtMenuObjectRecord ***)&g_menu_screens = g_menu_en_screens;
+    g_menu_font_table = FT_SYSTEM_FONT_HANDLES_ADDRESS;
+    g_menu_view_scale = 1;
+    g_menu_is_coordinate_scaling = 0;
+    g_menu_is_entry_selection_kept = 1;
 
     ft_app_initialize_renderer_interaction_state();
     return FT_DEFAULT_MENU_OBJECT_ADDRESS;
 }
 
 #undef U32_AT
-#undef g_FtTrackLabelBank5InitializedGroups
-#undef g_FtTrackLabelBank0InitializedGroups
-#undef g_FtTrackLabelBank1InitializedGroups
-#undef g_FtTrackLabelBank2InitializedGroups
-#undef g_FtTrackLabelBank3InitializedGroups
-#undef g_FtTrackLabelBank4InitializedGroups
 #undef g_FtMoosejawFallAbbreviationLabel
 #undef g_FtGoldRushLabel
 #undef g_FtGoldRushLabel
@@ -2934,24 +2940,8 @@ int ft_app_initialize_track_label_record_banks(void)
 #undef g_FtRendererDefaultObject
 #undef g_FtRendererTransitionCallbacks
 #undef g_input_state_byte_table_base
-#undef g_FtRendererAuxiliaryTable
-#undef g_FtRendererObjectTable
-#undef g_FtRendererTransitionTable
-#undef g_FtRendererTransitionCount
 #undef g_FtRendererSharedStatePointer
-#undef g_FtRendererFontTable
-#undef g_FtRendererViewScale
-#undef g_FtRendererScaleCoordinates
-#undef g_FtRendererPreserveEntrySelection
-#undef g_FtRendererDisplayWidth
-#undef g_FtRendererDisplayHeight
 #undef g_FtDisplayModeIndex
-#undef g_FtMenuObjectBank0
-#undef g_FtMenuObjectBank1
-#undef g_FtMenuObjectBank2
-#undef g_FtMenuObjectBank3
-#undef g_FtMenuObjectBank4
-#undef g_FtMenuObjectBank5
 #undef g_FtComplementaryInputMode
 #undef g_FtInputMode
 #undef g_FtInputSelectionUpperBound
@@ -3253,7 +3243,7 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
             {
             g_settings_menu.language = 5;
             g_menu_language_index = 5;
-            (*(int *)(g_FtObservedDataBlock_00404A40_004C50E4 + 0x4)) = (*(int *)(g_FtObservedDataBlock_00404A40_004BEB20 + 0x14));
+            (*(int *)&g_menu_screens) = (*(int *)&g_menu_screens_by_language[5]);
             candidate_output = (int *)g_FtCheatIndexOrderByOffset4BE6E0;
             /* Pages françaises (langue 5). */
             memcpy(g_menu_pages, g_menu_language_pages[5], sizeof(g_menu_pages));
@@ -9860,7 +9850,7 @@ FtAddress32 g_menu_pages[FT_MENU_PAGE_COUNT];
 /* Origine : 0x004BE8C8 g_FtObservedDataBlock_00404A40_004BE8C8. */
 FtAddress32 g_menu_language_pages[6][FT_MENU_PAGE_COUNT];
 
-extern uint8_t g_FtObservedDataBlock_00404A40_004BEB20[24];
+extern FtAddress32 g_menu_screens_by_language[6];
 
 
 /* Mutable cheat state belongs to the menu routines above. The shared
@@ -9883,7 +9873,12 @@ int32_t g_FtCheatSelectionRefreshFlagByOffset4BE728;
 int32_t g_FtCheatIndexCountByOffset4BE858;
 
 #undef g_keyboard_cheat_toggle_flags
-extern uint8_t g_FtObservedDataBlock_00404A40_004BFB18[21];
+extern unsigned char g_menu_fr_track_label_loaded_groups;
+extern unsigned char g_menu_en_track_label_loaded_groups;
+extern unsigned char g_menu_de_track_label_loaded_groups;
+extern unsigned char g_menu_it_track_label_loaded_groups;
+extern unsigned char g_menu_es_track_label_loaded_groups;
+extern unsigned char g_menu_sv_track_label_loaded_groups;
 
 /* Origine : 0x0054F920 g_FtKeyboardCheatToggleFlags. */
 int32_t g_keyboard_cheat_toggle_flags[10];

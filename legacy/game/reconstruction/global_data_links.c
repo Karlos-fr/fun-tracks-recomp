@@ -79,11 +79,25 @@ double g_FtRaceControlTimeValueByOffset552E48;
 
 /* BEGIN FPO-DEPENDENCY DATA */
 
-// GLOBAL: FUNWIN 0x004C50D0
-uint8_t g_FtObservedDataBlock_00404A40_004C50D0[5];
+/** Largeur de l'écran pour le lecteur de pages. */
+/* Origine : 0x004C50D0 g_FtObservedDataBlock_00404A40_004C50D0+0x0. */
+unsigned long g_menu_display_width;
+/** Hauteur de l'écran pour le lecteur de pages. */
+/* Origine : 0x004C50D4 g_FtObservedDataBlock_00404A40_004C50D0+0x4. */
+unsigned long g_menu_display_height;
 
-// GLOBAL: FUNWIN 0x004C50F8
-uint8_t g_FtObservedDataBlock_00404A40_004C50F8[13];
+/** Polices du système données au lecteur de pages. */
+/* Origine : 0x004C50F8 g_FtObservedDataBlock_00404A40_004C50F8+0x0. */
+FtAddress32 g_menu_font_table;
+/** Échelle de l'affichage des pages (1 dans le jeu). */
+/* Origine : 0x004C50FC g_FtObservedDataBlock_00404A40_004C50F8+0x4. */
+unsigned long g_menu_view_scale;
+/** Non nul : les positions des pages (sur 3200 x 2400) sont ramenées à la taille de l'écran. */
+/* Origine : 0x004C5100 g_FtObservedDataBlock_00404A40_004C50F8+0x8. */
+unsigned long g_menu_is_coordinate_scaling;
+/** Non nul : une page garde son entrée choisie quand on y revient. */
+/* Origine : 0x004C5104 g_FtObservedDataBlock_00404A40_004C50F8+0xc. */
+unsigned long g_menu_is_entry_selection_kept;
 
 /* Data owned by exact-only translation units in the global build. */
 
@@ -730,8 +744,18 @@ char g_menu_text_input[260];
 FtAddress32 g_FtObservedDataBlock_00404A40_004C50DC;
 /* Origine : 0x004C50E0 g_FtInputStateByteTableBase. */
 FtAddress32 g_input_state_byte_table_base;
-// GLOBAL: FUNWIN 0x004C50E4
-uint8_t g_FtObservedDataBlock_00404A40_004C50E4[16];
+/** Table de 256 octets indexée par code de touche DirectInput : non nul si la touche peut être affectée à une commande. */
+/* Origine : 0x004C50E4 g_FtObservedDataBlock_00404A40_004C50E4+0x0. */
+FtAddress32 g_menu_assignable_keys;
+/** Table des écrans de la langue courante (128 pages, l'indice est le numéro d'écran). */
+/* Origine : 0x004C50E8 g_FtObservedDataBlock_00404A40_004C50E4+0x4. */
+FtAddress32 g_menu_screens;
+/** Table des transitions entre pages (FtRendererTransitionRecord par page). */
+/* Origine : 0x004C50EC g_FtObservedDataBlock_00404A40_004C50E4+0x8. */
+FtAddress32 g_menu_transitions;
+/** Nombre de pages de la table des transitions (25). */
+/* Origine : 0x004C50F0 g_FtObservedDataBlock_00404A40_004C50E4+0xc. */
+unsigned long g_menu_transition_count;
 // GLOBAL: FUNWIN 0x004C50F4
 int32_t g_FtSoundQueueEnabledByOffset4C50F4;
 /* Origine : 0x004C510C g_FtObservedAbsoluteData_004C510C. */
@@ -745,10 +769,27 @@ long g_menu_script_step_index;
 /* Origine : 0x004C5180 g_FtObservedAbsoluteData_004C5180+0x0. */
 double g_menu_script_frame_delta;
 /* src/game/application/process_main_menu_input_and_state.cpp */
-// GLOBAL: FUNWIN 0x004BEB20
-uint8_t g_FtObservedDataBlock_00404A40_004BEB20[24];
-// GLOBAL: FUNWIN 0x004BFB18
-uint8_t g_FtObservedDataBlock_00404A40_004BFB18[21];
+/** Table des écrans de chaque langue (0 anglais à 5 français). */
+/* Origine : 0x004BEB20 g_FtObservedDataBlock_00404A40_004BEB20+0x0. */
+FtAddress32 g_menu_screens_by_language[6];
+/** Groupes de libellés de pistes déjà construits pour la banque française (un bit par groupe). */
+/* Origine : 0x004BFB18 g_FtObservedDataBlock_00404A40_004BFB18+0x0. */
+unsigned char g_menu_fr_track_label_loaded_groups;
+/** Groupes de libellés de pistes déjà construits pour la banque anglaise (un bit par groupe). */
+/* Origine : 0x004BFB1C g_FtObservedDataBlock_00404A40_004BFB18+0x4. */
+unsigned char g_menu_en_track_label_loaded_groups;
+/** Groupes de libellés de pistes déjà construits pour la banque allemande (un bit par groupe). */
+/* Origine : 0x004BFB20 g_FtObservedDataBlock_00404A40_004BFB18+0x8. */
+unsigned char g_menu_de_track_label_loaded_groups;
+/** Groupes de libellés de pistes déjà construits pour la banque italienne (un bit par groupe). */
+/* Origine : 0x004BFB24 g_FtObservedDataBlock_00404A40_004BFB18+0xc. */
+unsigned char g_menu_it_track_label_loaded_groups;
+/** Groupes de libellés de pistes déjà construits pour la banque espagnole (un bit par groupe). */
+/* Origine : 0x004BFB28 g_FtObservedDataBlock_00404A40_004BFB18+0x10. */
+unsigned char g_menu_es_track_label_loaded_groups;
+/** Groupes de libellés de pistes déjà construits pour la banque suédoise (un bit par groupe). */
+/* Origine : 0x004BFB2C g_FtObservedDataBlock_00404A40_004BFB18+0x14. */
+unsigned char g_menu_sv_track_label_loaded_groups;
 
 /* Main window handle (uninitialized, 0x004C539C). Not defined by the
  * engine library: a definition there would make LINK pull
