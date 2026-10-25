@@ -29,11 +29,11 @@
 void ft_app_reset_session_selection_state(void *unused)
 {
     (void)unused;
-    memset(g_FtSessionEntryFlags5C3240, 0, 23 * sizeof(long));
-    g_FtSessionCounter5C3228[0] = 0;
-    g_FtSessionCounter5C3234[0] = 0;
-    g_FtSessionSelectedEntry5C31AC = -1;
-    g_FtSessionValue5C322C[0] = 0;
+    memset(g_net_session_player_ready_flags, 0, 23 * sizeof(long));
+    g_net_session_poll_tick_count[0] = 0;
+    g_net_session_ready_resend_tick_count[0] = 0;
+    g_net_session_host_player_index = -1;
+    g_net_session_assigned_player_number[0] = 0;
 }
 
 
@@ -74,17 +74,17 @@ long ft_app_exchange_direct_play_session(long *session_state, unsigned char *ses
 
     state_value = session_state[0];
     if (state_value == 3) {
-        next_refresh_count = g_FtSessionCounter5C3228[0];
+        next_refresh_count = g_net_session_poll_tick_count[0];
         active_flag_count = 0;
         next_refresh_count++;
         roster_progress.changed = active_flag_count;
-        g_FtSessionCounter5C3228[0] = next_refresh_count;
+        g_net_session_poll_tick_count[0] = next_refresh_count;
         if (next_refresh_count <= 5) {
             goto roster_return;
         }
 
         message_size = 1024;
-        g_FtSessionCounter5C3228[0] = 0;
+        g_net_session_poll_tick_count[0] = 0;
         ft_net_refresh_direct_play_player_list();
         remaining_players = g_net_active_direct_play_player_count;
         if (remaining_players > 0) {
@@ -181,13 +181,13 @@ roster_return:
     }
 
     if (state_value == 4) {
-        g_FtSessionCounter5C3228[0]++;
+        g_net_session_poll_tick_count[0]++;
         active_player_index = 0;
         ft_net_refresh_direct_play_player_list();
-        g_FtSessionValue5C322C[0] = 0;
-        if (g_FtSessionCounter5C3228[0] > 5) {
+        g_net_session_assigned_player_number[0] = 0;
+        if (g_net_session_poll_tick_count[0] > 5) {
             active_player_count = g_net_active_direct_play_player_count;
-            g_FtSessionCounter5C3228[0] = 0;
+            g_net_session_poll_tick_count[0] = 0;
             if (active_player_count > 0) {
                 name_source = (char *)session_record + 108;
                 do {
@@ -199,9 +199,9 @@ roster_return:
                                                               &message_size, 1);
                     if (receive_result == 1 &&
                         *(long *)g_FtObservedAbsoluteData_004BFB50 == 1 &&
-                        g_FtSessionSelectedEntry5C31AC == -1) {
-                        g_FtSessionSelectedEntry5C31AC = received_player_index;
-                        g_FtSessionValue5C322C[0] =
+                        g_net_session_host_player_index == -1) {
+                        g_net_session_host_player_index = received_player_index;
+                        g_net_session_assigned_player_number[0] =
                             *(long *)(g_FtObservedAbsoluteData_004BFB50 + 4);
                         session_state[2] = 1;
                     }
@@ -211,7 +211,7 @@ roster_return:
                     selection_packet.value_two = 2;
                     sprintf(selection_packet.player_name, "%s", name_source);
                     message_size = 27;
-                    ft_net_send_direct_play_message(g_FtSessionSelectedEntry5C31AC,
+                    ft_net_send_direct_play_message(g_net_session_host_player_index,
                                           &selection_packet, 27);
                     active_player_index++;
                 } while (active_player_index < g_net_active_direct_play_player_count);
@@ -263,7 +263,7 @@ void ft_app_process_multiplayer_sync_stage2(void *state, void *session_state)
 
     if (*(long *)state == 4) {
         ft_net_refresh_direct_play_player_list();
-        player_index = g_FtSessionSelectedEntry5C31AC;
+        player_index = g_net_session_host_player_index;
         message_size = 1024;
         if (ft_net_receive_direct_play_message(&player_index, packet, &message_size, 0) == 1) {
             if (*(long *)packet == 6) {
@@ -350,7 +350,7 @@ void ft_app_process_multiplayer_sync_stage3(void *state)
                             0) == 1) {
                         do {
                             if ((*(long *)g_FtObservedAbsoluteData_004C1B50) == 9) {
-                                g_FtSessionEntryFlags5C3240[player_index] = 1;
+                                g_net_session_player_ready_flags[player_index] = 1;
                             }
 
                             (*(long *)g_FtObservedAbsoluteData_004C1B50) = 0;
@@ -369,7 +369,7 @@ void ft_app_process_multiplayer_sync_stage3(void *state)
 
         ready_count = 0;
         for (player = 0; player < g_net_active_direct_play_player_count; ++player) {
-            if (g_FtSessionEntryFlags5C3240[player] == 1) {
+            if (g_net_session_player_ready_flags[player] == 1) {
                 ++ready_count;
             }
         }
@@ -384,7 +384,7 @@ void ft_app_process_multiplayer_sync_stage3(void *state)
             }
             *(long *)((unsigned char *)state + 8) = 3;
             if (g_net_active_direct_play_player_count > 0) {
-                long *flag = g_FtSessionEntryFlags5C3240;
+                long *flag = g_net_session_player_ready_flags;
                 long count;
                 /* Countdown form emits the original rep stosd. */
                 for (count = g_net_active_direct_play_player_count; count > 0; --count) *flag++ = 0;
@@ -392,18 +392,18 @@ void ft_app_process_multiplayer_sync_stage3(void *state)
             return;
         }
     } else if (*(long *)state == 4) {
-        ++g_FtSessionCounter5C3234[0];
-        if (g_FtSessionCounter5C3234[0] > 5) {
-            g_FtSessionCounter5C3234[0] = 0;
+        ++g_net_session_ready_resend_tick_count[0];
+        if (g_net_session_ready_resend_tick_count[0] > 5) {
+            g_net_session_ready_resend_tick_count[0] = 0;
             message_size = 4;
             (*(long *)g_FtObservedAbsoluteData_004C1B50) = 9;
             ft_net_send_direct_play_message(
-                g_FtSessionSelectedEntry5C31AC,
+                g_net_session_host_player_index,
                 &(*(long *)g_FtObservedAbsoluteData_004C1B50),
                 4);
         }
 
-        player_index = g_FtSessionSelectedEntry5C31AC;
+        player_index = g_net_session_host_player_index;
         message_size = 1024;
         if (ft_net_receive_direct_play_message(
                 &player_index,
@@ -411,7 +411,7 @@ void ft_app_process_multiplayer_sync_stage3(void *state)
                 &message_size,
                 0) == 1) {
             if ((*(long *)g_FtObservedAbsoluteData_004C1B50) == 10 &&
-                player_index == g_FtSessionSelectedEntry5C31AC) {
+                player_index == g_net_session_host_player_index) {
                 *(long *)((unsigned char *)state + 8) = 3;
             }
         }
@@ -453,7 +453,7 @@ void ft_app_process_multiplayer_sync_stage4(void *state)
                             0);
                     while (result == 1) {
                         if ((*(long *)g_FtObservedAbsoluteData_004C2B50) == 3) {
-                            g_FtSessionEntryFlags5C3240[player_index] = 1;
+                            g_net_session_player_ready_flags[player_index] = 1;
                         }
 
                         (*(long *)g_FtObservedAbsoluteData_004C2B50) = 0;
@@ -472,7 +472,7 @@ void ft_app_process_multiplayer_sync_stage4(void *state)
 
         ready_count = 0;
         for (player = 0; player < g_net_active_direct_play_player_count; ++player) {
-            if (g_FtSessionEntryFlags5C3240[player] == 1) {
+            if (g_net_session_player_ready_flags[player] == 1) {
                 ++ready_count;
             }
         }
@@ -488,18 +488,18 @@ void ft_app_process_multiplayer_sync_stage4(void *state)
             return;
         }
     } else if (*(long *)state == 4) {
-        ++g_FtSessionCounter5C3234[0];
-        if (g_FtSessionCounter5C3234[0] > 10) {
-            g_FtSessionCounter5C3234[0] = 0;
+        ++g_net_session_ready_resend_tick_count[0];
+        if (g_net_session_ready_resend_tick_count[0] > 10) {
+            g_net_session_ready_resend_tick_count[0] = 0;
             message_size = 4;
             (*(long *)g_FtObservedAbsoluteData_004C2B50) = 3;
             ft_net_send_direct_play_message(
-                g_FtSessionSelectedEntry5C31AC,
+                g_net_session_host_player_index,
                 &(*(long *)g_FtObservedAbsoluteData_004C2B50),
                 4);
         }
 
-        player_index = g_FtSessionSelectedEntry5C31AC;
+        player_index = g_net_session_host_player_index;
         message_size = 1024;
         result = ft_net_receive_direct_play_message(
                 &player_index,
@@ -508,7 +508,7 @@ void ft_app_process_multiplayer_sync_stage4(void *state)
                 0);
         if (result == 1) {
             if ((*(long *)g_FtObservedAbsoluteData_004C2B50) == 4 &&
-                player_index == g_FtSessionSelectedEntry5C31AC) {
+                player_index == g_net_session_host_player_index) {
                 *(long *)((unsigned char *)state + 8) = 4;
             }
         }
@@ -678,7 +678,7 @@ void ft_app_update_multiplayer_sync_state_machine(
 
     if (*(long *)state == 4) {
         session_base = (unsigned char *)session_records;
-        player_index = g_FtSessionSelectedEntry5C31AC;
+        player_index = g_net_session_host_player_index;
         FT_DWORD_AT(g_FtObservedAbsoluteData_004C3B50, 0) = 0;
         message_size = 1024;
         if (ft_net_receive_direct_play_message(
@@ -690,7 +690,7 @@ void ft_app_update_multiplayer_sync_state_machine(
         }
 
         do {
-            if (g_FtSessionSelectedEntry5C31AC != player_index) {
+            if (g_net_session_host_player_index != player_index) {
                 return;
             }
 
@@ -781,7 +781,7 @@ void ft_app_update_multiplayer_sync_state_machine(
                 }
             }
 
-            player_index = g_FtSessionSelectedEntry5C31AC;
+            player_index = g_net_session_host_player_index;
             message_size = 1024;
         } while (ft_net_receive_direct_play_message(
                      &player_index,
@@ -906,7 +906,7 @@ void ft_app_broadcast_multiplayer_session_state(
         g_app_pending_multiplayer_event_code = 0;
     } else if (session_state[0] == 4) {
         FT_DWORD_AT(FT_PACKET, 0) = 5;
-        FT_WORD_AT(FT_PACKET, 4) = (short)g_FtSessionValue5C322C[0];
+        FT_WORD_AT(FT_PACKET, 4) = (short)g_net_session_assigned_player_number[0];
         FT_DWORD_AT(FT_PACKET, 16) = FT_DWORD_AT(session_table, 12);
         FT_DWORD_AT(FT_PACKET, 12) = FT_DWORD_AT(session_table, 8);
         FT_DWORD_AT(FT_PACKET, 24) = FT_DWORD_AT(session_table, 268);
@@ -966,7 +966,7 @@ void ft_app_broadcast_multiplayer_session_state(
         FT_DWORD_AT(FT_PACKET, 184) = FT_DWORD_AT(session_table, 192);
         FT_BYTE_AT(FT_PACKET, 196) = FT_BYTE_AT(session_table, 1376);
         FT_BYTE_AT(FT_PACKET, 193) = FT_BYTE_AT(session_table, 1340);
-        ft_net_send_direct_play_message(g_FtSessionSelectedEntry5C31AC, FT_PACKET, 198);
+        ft_net_send_direct_play_message(g_net_session_host_player_index, FT_PACKET, 198);
         g_app_pending_multiplayer_event_code = 0;
     }
 
@@ -988,8 +988,8 @@ void ft_app_broadcast_multiplayer_session_state(
 long ft_app_swap_zero_and_selected_session_entry_index(long entry_index)
 {
     if (entry_index == 0) {
-        entry_index = g_FtSessionValue5C322C[0];
-    } else if (g_FtSessionValue5C322C[0] == entry_index) {
+        entry_index = g_net_session_assigned_player_number[0];
+    } else if (g_net_session_assigned_player_number[0] == entry_index) {
         entry_index = 0;
     }
     return entry_index;

@@ -24,62 +24,41 @@
  */
 void __cdecl ft_sim_update_car_pair_averages(long car_index)
 {
-    ((FtCarPairView *)g_car_state_base)[car_index].average_640 =
-        (((FtCarPairView *)g_car_state_base)[car_index].field_058 +
-         ((FtCarPairView *)g_car_state_base)[car_index].field_078) *
+    ((FtSimCar *)g_car_state_base)[car_index].mean_axle_velocity_x =
+        (((FtSimCar *)g_car_state_base)[car_index].rear_axle_velocity_x +
+         ((FtSimCar *)g_car_state_base)[car_index].front_axle_velocity_x) *
         0.5;
-    ((FtCarPairView *)g_car_state_base)[car_index].average_648 =
-        (((FtCarPairView *)g_car_state_base)[car_index].field_080 +
-         ((FtCarPairView *)g_car_state_base)[car_index].field_060) *
+    ((FtSimCar *)g_car_state_base)[car_index].mean_axle_velocity_z =
+        (((FtSimCar *)g_car_state_base)[car_index].front_axle_velocity_z +
+         ((FtSimCar *)g_car_state_base)[car_index].rear_axle_velocity_z) *
         0.5;
 }
 
 /* Keep checks after the bodies: declaration context affects MSVC 4.2. */
 typedef char FtCarMotionStrideCheck[(sizeof(FtCarMotionView) == 0x1D0) ? 1 : -1];
 
-typedef char FtCarStateStrideCheck[(sizeof(FtCarStateView) == 0x484C) ? 1 : -1];
 
-FT_CAR_STATE_MOTION_MOTION_ASSERT(sizeof(FtPlanarResponseCar) == 0x484c, "car stride");
 
-FT_CAR_STATE_MOTION_MOTION_ASSERT(offsetof(FtPlanarResponseCar, position_18) == 0x18, "position 18");
 
-FT_CAR_STATE_MOTION_MOTION_ASSERT(offsetof(FtPlanarResponseCar, position_28) == 0x28, "position 28");
 
-FT_CAR_STATE_MOTION_MOTION_ASSERT(offsetof(FtPlanarResponseCar, reference_30) == 0x30, "reference 30");
 
-FT_CAR_STATE_MOTION_MOTION_ASSERT(offsetof(FtPlanarResponseCar, reference_40) == 0x40, "reference 40");
 
-FT_CAR_STATE_MOTION_MOTION_ASSERT(offsetof(FtPlanarResponseCar, response_b8) == 0xb8, "response b8");
 
-FT_CAR_STATE_MOTION_MOTION_ASSERT(offsetof(FtPlanarResponseCar, response_c0) == 0xc0, "response c0");
 
-FT_CAR_STATE_MOTION_MOTION_ASSERT(offsetof(FtPlanarResponseCar, damping_c8) == 0xc8, "damping c8");
 
-FT_CAR_STATE_MOTION_MOTION_ASSERT(offsetof(FtPlanarResponseCar, damping_d0) == 0xd0, "damping d0");
 
-FT_CAR_STATE_MOTION_MOTION_ASSERT(offsetof(FtPlanarResponseCar, limit_d8) == 0xd8, "limit d8");
 
-FT_CAR_STATE_MOTION_MOTION_ASSERT(offsetof(FtPlanarResponseCar, limit_e0) == 0xe0, "limit e0");
 
-FT_CAR_STATE_MOTION_MOTION_ASSERT(offsetof(FtPlanarResponseCar, heading_f8) == 0xf8, "heading f8");
 
 FT_CAR_STATE_MOTION_MOTION_ASSERT(sizeof(FtPlanarResponseParticipant) == 0x4c, "participant stride");
 
 FT_CAR_STATE_MOTION_MOTION_ASSERT(offsetof(FtPlanarResponseParticipant, type_00) == 0, "participant type");
 
-typedef char FtCarPairStrideCheck[(sizeof(FtCarPairView) == 0x484C) ? 1 : -1];
 
 FT_CAR_STATE_MOTION_MOTION_ASSERT(offsetof(FtCarMotionView, planar_position_68) == 0x68, "motion position 68");
 FT_CAR_STATE_MOTION_MOTION_ASSERT(offsetof(FtCarMotionView, planar_position_70) == 0x70, "motion position 70");
 FT_CAR_STATE_MOTION_MOTION_ASSERT(offsetof(FtCarMotionView, planar_velocity_78) == 0x78, "motion velocity 78");
 FT_CAR_STATE_MOTION_MOTION_ASSERT(offsetof(FtCarMotionView, planar_velocity_80) == 0x80, "motion velocity 80");
-FT_CAR_STATE_MOTION_MOTION_ASSERT(offsetof(FtCarStateView, state_4848) == 0x4848, "motion state 4848");
-FT_CAR_STATE_MOTION_MOTION_ASSERT(offsetof(FtCarPairView, field_058) == 0x58, "pair 58");
-FT_CAR_STATE_MOTION_MOTION_ASSERT(offsetof(FtCarPairView, field_060) == 0x60, "pair 60");
-FT_CAR_STATE_MOTION_MOTION_ASSERT(offsetof(FtCarPairView, field_078) == 0x78, "pair 78");
-FT_CAR_STATE_MOTION_MOTION_ASSERT(offsetof(FtCarPairView, field_080) == 0x80, "pair 80");
-FT_CAR_STATE_MOTION_MOTION_ASSERT(offsetof(FtCarPairView, average_640) == 0x640, "pair average 640");
-FT_CAR_STATE_MOTION_MOTION_ASSERT(offsetof(FtCarPairView, average_648) == 0x648, "pair average 648");
 
 /* update car track collision state */
 /* Integer track-face scan, polygon parity and shared collision result.
@@ -397,7 +376,7 @@ FtSpatialResult412F00Partial *ft_sim_find_track_surface_near_car(
     /* Local order and 32-bit spellings preserve measured MSVC 4.2 codegen. */    /* Original stack arguments 1..3 are coordinates; argument 4 selects the car. */
     FtSurfaceLookupCarAuxiliary *auxiliary_cars;
     long distance_limit;
-    FtSurfaceLookupCar *cars;
+    FtSimCar *cars;
     FtSurfaceLookupRenderer *renderer;
     FtSurfaceLookupObject *object;
     FtAddress32 *nearby;
@@ -428,24 +407,24 @@ FtSpatialResult412F00Partial *ft_sim_find_track_surface_near_car(
     triangle_x = result + 16;
     found = 0;
     triangle_z = 26 + result;
-    cars = (FtSurfaceLookupCar *)(unsigned long)g_car_state_base;
+    cars = (FtSimCar *)(unsigned long)g_car_state_base;
     near_enough = 0;
     /* CMP/SBB tests the unsigned value against one: every nonzero value wins. */
-    distance_limit = cars[car_index].field_274 != 0 ? 900 : 600;
+    distance_limit = cars[car_index].is_on_upper_level != 0 ? 900 : 600;
 
     renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_world_renderer_state;
     renderer->field_38 = 0;
-    cars = (FtSurfaceLookupCar *)(unsigned long)g_car_state_base;
+    cars = (FtSimCar *)(unsigned long)g_car_state_base;
     renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_world_renderer_state;
-    renderer->position_x_high = cars[car_index].position_x_high;
-    renderer->position_x = cars[car_index].position_x;
-    cars = (FtSurfaceLookupCar *)(unsigned long)g_car_state_base;
+    /* Copie du double de la voiture (l'original copie ses deux mots). */
+    *(double *)&renderer->position_x = cars[car_index].position_x;
+    cars = (FtSimCar *)(unsigned long)g_car_state_base;
     renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_world_renderer_state;
     renderer->raised_position_y = cars[car_index].position_y + 500.0;
-    cars = (FtSurfaceLookupCar *)(unsigned long)g_car_state_base;
+    cars = (FtSimCar *)(unsigned long)g_car_state_base;
     renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_world_renderer_state;
-    renderer->position_z_high = cars[car_index].position_z_high;
-    renderer->position_z = cars[car_index].position_z;
+    /* Copie du double de la voiture (l'original copie ses deux mots). */
+    *(double *)&renderer->position_z = cars[car_index].position_z;
     renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_world_renderer_state;
     *(double *)&renderer->field_18 = 850.0;
     renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_world_renderer_state;

@@ -34,7 +34,7 @@ void SpawnActiveCarDynamicEffects(void)
     int initial_gate;
     int scale_400;
     FtDynamicEffectCarMotionPartial *motion;
-    FtDynamicEffectCarStatePartial *car;
+    FtSimCar *car;
 
     initial_gate = (long)fmod(g_ghost_frame_time, 3.0);
     if (initial_gate != 0) {
@@ -49,18 +49,18 @@ void SpawnActiveCarDynamicEffects(void)
 
     active_index = g_app_active_race_participant_index;
     car = &FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_STATE_BASE[active_index];
-    if (car->state_5a8 != 1) {
+    if (car->is_full_throttle != 1) {
         goto second_effect_path;
     }
 
     command = FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND;
     command->type_00 = 1;
-    command->position_x_04 = (long)(car->field_000 * 1024.0);
-    command->position_y_08 = (long)(car->field_008 * 1024.0);
-    command->position_z_0c = (long)(car->field_010 * 1024.0);
+    command->position_x_04 = (long)(car->position_x * 1024.0);
+    command->position_y_08 = (long)(car->position_y * 1024.0);
+    command->position_z_0c = (long)(car->position_z * 1024.0);
 
     command->velocity_x_10 = (long)(((double)ft_math_draw_random_unit() *
-        1024.0 - 512.0) + car->field_018 * 921.6);
+        1024.0 - 512.0) + car->velocity_x * 921.6);
     scale_400 = 0x400;
     command->velocity_y_14 = scale_400;
 
@@ -68,7 +68,7 @@ void SpawnActiveCarDynamicEffects(void)
     current_value = current_value - (((512.0)));
     active_index = g_app_active_race_participant_index;
     car = &FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_STATE_BASE[active_index];
-    command->velocity_z_18 = (long)(current_value + car->field_028 * 921.6);
+    command->velocity_z_18 = (long)(current_value + car->velocity_z * 921.6);
     command->field_1c = scale_400;
 
     command->field_20 = 0;
@@ -86,9 +86,9 @@ void SpawnActiveCarDynamicEffects(void)
      * differently with the final car-address calculation. */
     FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND->field_40 = -50;
     FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND->field_44 = 22;
-    command->field_48 = (long)(car->field_108 * 572.957795130822);
-    command->field_4c = (long)(car->field_0f8 * 572.957795130822);
-    command->field_50 = (long)(car->field_110 * 572.957795130822);
+    command->field_48 = (long)(car->pitch_rad * 572.957795130822);
+    command->field_4c = (long)(car->heading_rad * 572.957795130822);
+    command->field_50 = (long)(car->roll_rad * 572.957795130822);
     command->field_54 = 0;
     command->field_58 = 50;
     ft_sim_insert_dynamic_world_object((const long *)command);
@@ -106,18 +106,18 @@ second_effect_path:
 
     active_index = g_app_active_race_participant_index;
     car = &FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_STATE_BASE[active_index];
-    if (car->state_5a8 != 1) {
+    if (car->is_full_throttle != 1) {
         return;
     }
 
     command = FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND;
     command->type_00 = 1;
-    command->position_x_04 = (long)(car->field_000 * 1024.0);
-    command->position_y_08 = (long)(car->field_008 * 1024.0);
-    command->position_z_0c = (long)(car->field_010 * 1024.0);
+    command->position_x_04 = (long)(car->position_x * 1024.0);
+    command->position_y_08 = (long)(car->position_y * 1024.0);
+    command->position_z_0c = (long)(car->position_z * 1024.0);
 
     command->velocity_x_10 = (long)(((double)ft_math_draw_random_unit() *
-        1024.0 - 512.0) + car->field_018 * 921.6);
+        1024.0 - 512.0) + car->velocity_x * 921.6);
     scale_400 = 0x400;
     command->velocity_y_14 = scale_400;
 
@@ -125,7 +125,7 @@ second_effect_path:
     active_index = g_app_active_race_participant_index;
     car = &FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_STATE_BASE[active_index];
     current_value -= (((512.0)));
-    command->velocity_z_18 = (long)(current_value + car->field_028 * 921.6);
+    command->velocity_z_18 = (long)(current_value + car->velocity_z * 921.6);
     command->field_1c = scale_400;
 
     command->field_20 = 0;
@@ -142,9 +142,9 @@ second_effect_path:
     /* Same fixed-command stores as the first path. */
     FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND->field_40 = -50;
     FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND->field_44 = -22;
-    command->field_48 = (long)(car->field_108 * 572.957795130822);
-    command->field_4c = (long)(car->field_0f8 * 572.957795130822);
-    command->field_50 = (long)(car->field_110 * 572.957795130822);
+    command->field_48 = (long)(car->pitch_rad * 572.957795130822);
+    command->field_4c = (long)(car->heading_rad * 572.957795130822);
+    command->field_50 = (long)(car->roll_rad * 572.957795130822);
     command->field_54 = 0;
     command->field_58 = 50;
     ft_sim_insert_dynamic_world_object((const long *)command);

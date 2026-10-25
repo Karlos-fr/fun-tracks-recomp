@@ -791,16 +791,16 @@ long ft_app_update_observed_car_selection(void)
 {
     long selected_index;
     long best_order;
-    FtCarStatePartial *cars;
+    FtSimCar *cars;
     long car_index;
 
     /* The original leaves selected_index untouched when no car qualifies. */
     if (g_FtCdTrackSelectionByOffset527F6C != 3) {
         best_order = g_sim_active_car_count + 1;
-        cars = (FtCarStatePartial *)(uintptr_t)g_car_state_base;
+        cars = (FtSimCar *)(uintptr_t)g_car_state_base;
         for (car_index = 0; car_index < g_sim_active_car_count; car_index++) {
-            if (cars[car_index].state_flag_528 == 0 && cars[car_index].race_order_39c < best_order) {
-                best_order = cars[car_index].race_order_39c;
+            if (cars[car_index].has_finished == 0 && cars[car_index].race_position < best_order) {
+                best_order = cars[car_index].race_position;
                 selected_index = car_index;
             }
         }
@@ -815,10 +815,10 @@ long ft_app_update_observed_car_selection(void)
     }
 
     best_order = 1;
-    cars = (FtCarStatePartial *)(uintptr_t)g_car_state_base;
+    cars = (FtSimCar *)(uintptr_t)g_car_state_base;
     for (car_index = 0; car_index < g_sim_active_car_count; car_index++) {
-        if (cars[car_index].state_flag_528 == 0 && cars[car_index].race_order_39c > best_order) {
-            best_order = cars[car_index].race_order_39c;
+        if (cars[car_index].has_finished == 0 && cars[car_index].race_position > best_order) {
+            best_order = cars[car_index].race_position;
             selected_index = car_index;
         }
     }

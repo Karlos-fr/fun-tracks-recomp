@@ -22,7 +22,7 @@ void ft_sim_update_car_heading_alignment_counter(
     int32_t direction_index;
     double target_heading;
 
-    direction_index = FT_CAR_HEADING_ALIGNMENT_CAR_HEADING_RECORDS[car_index].direction_record_364;
+    direction_index = FT_CAR_HEADING_ALIGNMENT_CAR_HEADING_RECORDS[car_index].track_segment;
     target_heading =
         (direction_index >= 0) ?
             FT_CAR_HEADING_ALIGNMENT_TRACK_DIRECTION_RECORDS[direction_index].forward_heading_04 -
@@ -35,7 +35,7 @@ void ft_sim_update_car_heading_alignment_counter(
 
     target_heading = fabs(
         target_heading - ft_math_wrap_to_period(
-            FT_CAR_HEADING_ALIGNMENT_CAR_HEADING_RECORDS[car_index].heading_f8,
+            FT_CAR_HEADING_ALIGNMENT_CAR_HEADING_RECORDS[car_index].heading_rad,
             6.2831853071796));
 
     /* Literal thresholds make MSVC compare the stored angle first, as in original. */
@@ -44,17 +44,17 @@ void ft_sim_update_car_heading_alignment_counter(
         int32_t *alignment_counter;
 
         alignment_counter =
-            &FT_CAR_HEADING_ALIGNMENT_CAR_HEADING_RECORDS[car_index].alignment_counter_580;
+            &FT_CAR_HEADING_ALIGNMENT_CAR_HEADING_RECORDS[car_index].wrong_way_frames;
         *alignment_counter =
             (int32_t)((double)*alignment_counter + adjustment);
-        if (FT_CAR_HEADING_ALIGNMENT_CAR_HEADING_RECORDS[car_index].alignment_counter_580 > 120) {
-            FT_CAR_HEADING_ALIGNMENT_CAR_HEADING_RECORDS[car_index].alignment_counter_580 = 120;
+        if (FT_CAR_HEADING_ALIGNMENT_CAR_HEADING_RECORDS[car_index].wrong_way_frames > 120) {
+            FT_CAR_HEADING_ALIGNMENT_CAR_HEADING_RECORDS[car_index].wrong_way_frames = 120;
         }
     } else {
         int32_t *alignment_counter;
 
         alignment_counter =
-            &FT_CAR_HEADING_ALIGNMENT_CAR_HEADING_RECORDS[car_index].alignment_counter_580;
+            &FT_CAR_HEADING_ALIGNMENT_CAR_HEADING_RECORDS[car_index].wrong_way_frames;
         if (*alignment_counter > 0) {
             *alignment_counter =
                 (int32_t)((double)*alignment_counter - adjustment);

@@ -1,6 +1,7 @@
 #ifndef FUNTRACKS_RACE_WORLD_INITIALIZATION_H
 #define FUNTRACKS_RACE_WORLD_INITIALIZATION_H
 #include "base_types.h"
+#include "simulation/car.h"
 #include "reconstruction/absolute_symbols.h"
 #include <stdlib.h>
 #include <string.h>
@@ -68,16 +69,6 @@ typedef struct FtInitialCarAuxiliaryState {
     double value_c0;
 } FtInitialCarAuxiliaryState;
 
-typedef struct FtInitialCarStateSource {
-    double position_00;
-    double position_08;
-    double position_10;
-    uint8_t unknown_018[0xF8 - 0x18];
-    double heading_f8;
-    uint8_t unknown_100[0x110 - 0x100];
-    double direction_110;
-    uint8_t unknown_118[FT_CAR_STATE_SIZE - 0x118];
-} FtInitialCarStateSource;
 #pragma pack(pop)
 
 void PrepareWorldObjectComponentsByOffset41B350(void);

@@ -32,7 +32,7 @@ double g_car_physics_accumulator2;
     (*(FtInitialCarAuxiliaryState *)((uint8_t *)(uintptr_t) \
         FT_CAR_AUXILIARY_BASE + (byte_offset)))
 #define FT_CAR_AT(byte_offset) \
-    (*(FtInitialCarStateSource *)((uint8_t *)(uintptr_t) \
+    (*(FtSimCar *)((uint8_t *)(uintptr_t) \
         FT_CAR_STATE_BASE + (byte_offset)))
 
 // FUNCTION: FUNWIN 0x0041E730
@@ -63,10 +63,10 @@ void InitializeCarPhysicsByOffset41E730(void)
             FT_AUXILIARY_AT(auxiliary_offset).limit_40 = 420.0;
             FT_AUXILIARY_AT(auxiliary_offset).limit_48 = 450.0;
             FT_AUXILIARY_AT(auxiliary_offset).elevated_position_00 =
-                FT_CAR_AT(car_state_offset).position_08 +
+                FT_CAR_AT(car_state_offset).position_y +
                 FT_INITIAL_HEIGHT_OFFSET;
             FT_AUXILIARY_AT(auxiliary_offset).heading_08 =
-                FT_CAR_AT(car_state_offset).heading_f8;
+                FT_CAR_AT(car_state_offset).heading_rad;
             FT_AUXILIARY_AT(auxiliary_offset).value_58 = 200;
             FT_AUXILIARY_AT(auxiliary_offset).value_5c = 164;
             FT_AUXILIARY_AT(auxiliary_offset).value_60 = 25.0;
@@ -78,19 +78,19 @@ void InitializeCarPhysicsByOffset41E730(void)
                     .projection_distance_54 *
                     cos(FT_AUXILIARY_AT(auxiliary_offset).heading_08) *
                     FT_PROJECTION_SCALE +
-                FT_CAR_AT(car_state_offset).position_00;
+                FT_CAR_AT(car_state_offset).position_x;
             FT_AUXILIARY_AT(auxiliary_offset).source_position_80 =
-                FT_CAR_AT(car_state_offset).position_08;
+                FT_CAR_AT(car_state_offset).position_y;
             FT_AUXILIARY_AT(auxiliary_offset).projected_position_88 =
                 (double)FT_AUXILIARY_AT(auxiliary_offset)
                     .projection_distance_54 *
                     sin(FT_AUXILIARY_AT(auxiliary_offset).heading_08) *
                     FT_PROJECTION_SCALE +
-                FT_CAR_AT(car_state_offset).position_10;
+                FT_CAR_AT(car_state_offset).position_z;
             FT_AUXILIARY_AT(auxiliary_offset).copied_heading_a8 =
-                FT_CAR_AT(car_state_offset).heading_f8;
+                FT_CAR_AT(car_state_offset).heading_rad;
             FT_AUXILIARY_AT(auxiliary_offset).copied_direction_b0 =
-                FT_CAR_AT(car_state_offset).direction_110;
+                FT_CAR_AT(car_state_offset).roll_rad;
 
             car_state_offset += FT_CAR_STATE_SIZE;
             auxiliary_offset += FT_CAR_AUXILIARY_STATE_SIZE;

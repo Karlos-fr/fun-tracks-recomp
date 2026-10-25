@@ -45,7 +45,7 @@ void ft_sim_update_active_car_simulation(
     long control_d)
 {
     long active_index;
-    FtActiveCarSimulationStatePartial *car;
+    FtSimCar *car;
     FtActiveParticipantSimulationPartial *participant;
     FtActiveCarMotionPartial *motion;
     FtActiveSoundVoicePartial *voice;
@@ -72,7 +72,7 @@ void ft_sim_update_active_car_simulation(
 
     active_index = g_app_active_race_participant_index;
     car = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_CARS[active_index];
-    if (car->field_027c > 0) {
+    if (car->gear > 0) {
         ft_sim_integrate_active_car_dynamics(control_a, 1);
     } else {
         active_index = g_app_active_race_participant_index;
@@ -105,12 +105,12 @@ void ft_sim_update_active_car_simulation(
 
     active_index = g_app_active_race_participant_index;
     car = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_CARS[active_index];
-    if (car->angle_metric_0090 > -1.5707963267949) {
-        if (car->angle_metric_0090 < 1.5707963267949) {
+    if (car->rear_slip_angle_rad > -1.5707963267949) {
+        if (car->rear_slip_angle_rad < 1.5707963267949) {
             goto metric_window_accepted;
         }
     }
-    if (car->angle_metric_0090 > 4.7123889803847) {
+    if (car->rear_slip_angle_rad > 4.7123889803847) {
 metric_window_accepted:
         active_index = g_app_active_race_participant_index;
         motion = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_MOTION[active_index];
@@ -123,27 +123,27 @@ metric_window_accepted:
     if (control_b <= 5) {
         goto after_low_state_clear;
     }
-    if (car->field_027c != 0) {
+    if (car->gear != 0) {
         active_index = g_app_active_race_participant_index;
         participant = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_PARTICIPANTS[active_index];
         if (participant->suppress_sound_04 != 1) {
             ft_sound_start_positional_sound(
                 0, 4, 2, 0, 0xD000, 0x55F0, 0,
-                (float)(long)car->position_x_0048,
-                (float)(long)car->position_z_0050);
+                (float)(long)car->rear_axle_x,
+                (float)(long)car->rear_axle_z);
         }
     }
 
     active_index = g_app_active_race_participant_index;
     car = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_CARS[active_index];
-    car->field_027c = 0;
+    car->gear = 0;
 
 after_low_state_clear:
     if (control_a > 50) {
         active_index = g_app_active_race_participant_index;
         car = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_CARS[active_index];
-        if (car->field_027c == 0) {
-            if (car->field_027c == 1) {
+        if (car->gear == 0) {
+            if (car->gear == 1) {
                 goto set_state_flag_one;
             }
             active_index = g_app_active_race_participant_index;
@@ -151,13 +151,13 @@ after_low_state_clear:
             if (participant->suppress_sound_04 != 1) {
                 ft_sound_start_positional_sound(
                     0, 4, 2, 0, 0xD000, 0x55F0, 0,
-                    (float)(long)car->position_x_0048,
-                    (float)(long)car->position_z_0050);
+                    (float)(long)car->rear_axle_x,
+                    (float)(long)car->rear_axle_z);
             }
 set_state_flag_one:
             active_index = g_app_active_race_participant_index;
             car = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_CARS[active_index];
-            car->field_027c = 1;
+            car->gear = 1;
         }
     }
 
@@ -167,22 +167,22 @@ after_state_flag_paths:
     if (control_d == 1) {
         active_index = g_app_active_race_participant_index;
     car = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_CARS[active_index];
-    field_0534_ptr = &car->field_0534;
+    field_0534_ptr = &car->turbo_charge;
     if (*field_0534_ptr >= 100.0) {
-        if (car->mode_053c == 0) {
+        if (car->turbo_mode == 0) {
             if (0.0 > g_FtRaceControlTimeValueByOffset552E48) {
-                if (car->field_0528 == 0) {
-                    car->mode_053c = 1;
+                if (car->has_finished == 0) {
+                    car->turbo_mode = 1;
 
                     active_index = g_app_active_race_participant_index;
                     car = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_CARS[active_index];
-                    car->countdown_0548 = 0;
+                    car->turbo_sound_delay = 0;
 
                     ft_sim_emit_active_car_sound_and_particle_burst();
 
                     active_index = g_app_active_race_participant_index;
                     car = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_CARS[active_index];
-                    sound_handle = car->sound_handle_0544;
+                    sound_handle = car->turbo_sound_handle;
                     if (sound_handle != 0) {
                         voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(sound_handle);
                         if (voice != 0) {
@@ -192,30 +192,30 @@ after_state_flag_paths:
 
                     active_index = g_app_active_race_participant_index;
                     car = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_CARS[active_index];
-                    car->sound_handle_0544 = ft_sound_start_positional_sound(
+                    car->turbo_sound_handle = ft_sound_start_positional_sound(
                         0, 3, 0, 0, 0xA000, 0x55F0, 0,
-                        (float)(long)car->position_x_0048,
-                        (float)(long)car->position_z_0050);
+                        (float)(long)car->rear_axle_x,
+                        (float)(long)car->rear_axle_z);
                     goto common_countdown;
                 }
             }
         }
     }
 
-    if (car->mode_053c == 0) {
-        if (car->countdown_0548 <= 0) {
+    if (car->turbo_mode == 0) {
+        if (car->turbo_sound_delay <= 0) {
             if (*field_0534_ptr > 20.0) {
                 active_index = g_app_active_race_participant_index;
                 participant = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_PARTICIPANTS[active_index];
                 if (participant->suppress_sound_04 != 1) {
-                    car->sound_handle_0544 = ft_sound_start_positional_sound(
+                    car->turbo_sound_handle = ft_sound_start_positional_sound(
                         0, 3, 1, 0, 0x5000, 0x55F0, 0,
-                        (float)(long)car->position_x_0048,
-                        (float)(long)car->position_z_0050);
+                        (float)(long)car->rear_axle_x,
+                        (float)(long)car->rear_axle_z);
 
                     active_index = g_app_active_race_participant_index;
                     car = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_CARS[active_index];
-                    car->countdown_0548 = 30;
+                    car->turbo_sound_delay = 30;
                 }
             }
         }
@@ -224,7 +224,7 @@ after_state_flag_paths:
 common_countdown:
     active_index = g_app_active_race_participant_index;
     car = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_CARS[active_index];
-    countdown_ptr = &car->countdown_0548;
+    countdown_ptr = &car->turbo_sound_delay;
     countdown = *countdown_ptr;
     if (countdown > 0) {
         countdown--;
@@ -238,17 +238,17 @@ common_countdown:
 
     active_index = g_app_active_race_participant_index;
     car = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_CARS[active_index];
-    car->mode_053c = 2;
+    car->turbo_mode = 2;
 
     active_index = g_app_active_race_participant_index;
     car = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_CARS[active_index];
-    car->countdown_0548 = 0;
+    car->turbo_sound_delay = 0;
 
     ft_sim_emit_active_car_sound_and_particle_burst();
 
     active_index = g_app_active_race_participant_index;
     car = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_CARS[active_index];
-    sound_handle = car->sound_handle_0544;
+    sound_handle = car->turbo_sound_handle;
     if (sound_handle != 0) {
         voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(sound_handle);
         if (voice != 0) {
@@ -258,10 +258,10 @@ common_countdown:
 
     active_index = g_app_active_race_participant_index;
     car = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_CARS[active_index];
-    car->sound_handle_0544 = ft_sound_start_positional_sound(
+    car->turbo_sound_handle = ft_sound_start_positional_sound(
         0, 3, 15, 0, 0x10000, 0x55F0, 0,
-        (float)(long)car->position_x_0048,
-        (float)(long)car->position_z_0050);
+        (float)(long)car->rear_axle_x,
+        (float)(long)car->rear_axle_z);
     }
 }
 

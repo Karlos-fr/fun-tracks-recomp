@@ -1,6 +1,7 @@
 #ifndef FUNTRACKS_CAR_TRACK_DEBUG_H
 #define FUNTRACKS_CAR_TRACK_DEBUG_H
 #include "base_types.h"
+#include "simulation/car.h"
 #pragma pack(push, 8)
 typedef struct FtIndexedTripletValue {
     unsigned long unknown_00;
@@ -46,20 +47,6 @@ enum {
     FT_TRACK_DIRECTION_STRIDE = 24
 };
 #pragma pack(push, 4)
-typedef struct FtTrackInteractionCarState {
-    double field_00;              /* 0x00 */
-    unsigned char pad_0008[8];
-    double field_10;              /* 0x10 */
-    unsigned char pad_0018[0x150 - 0x18];
-    long current_slots_150[4];    /* 0x150 */
-    unsigned char pad_0160[0x270 - 0x160];
-    long field_270;               /* 0x270 */
-    unsigned char pad_0274[0x364 - 0x274];
-    long race_value_364;          /* 0x364 */
-    unsigned char pad_0368[0x534 - 0x368];
-    double field_534;             /* 0x534 */
-    unsigned char pad_053c[FT_TRACK_INTERACTION_CAR_STRIDE - 0x53c];
-} FtTrackInteractionCarState;
 #pragma pack(pop)
 #pragma pack(push, 4)
 typedef struct FtTrackInteractionWorkRecord {

@@ -10,12 +10,12 @@
  * boundary and the consumed distance restore the original x87 lifetimes in
  * MSVC 4.2; it is not a separately identified original routine. */
 static __inline void FtProjectSurfaceEffectOffset(
-    FtEffectSet2CarPartial *projection_car, double *offset_x, double *offset_z)
+    FtSimCar *projection_car, double *offset_x, double *offset_z)
 {
     double projection_angle;
     double projection_distance;
 
-    projection_angle = projection_car->heading_0f8 + 1.5707963267949;
+    projection_angle = projection_car->heading_rad + 1.5707963267949;
     projection_distance = *(long *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_DISTANCE_TABLE_4338D0 +
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_PARTICIPANT_TABLE_4338D0[
             g_app_active_race_participant_index * 19] * 48 + 8);
@@ -34,20 +34,20 @@ static __inline void FtProjectSurfaceEffectOffset(
  */
 void ft_sim_process_active_car_effect_set2(void)
 {
-    FtEffectSet2CarPartial *car;
+    FtSimCar *car;
     long state;
     long one_value;
     double lateral_x;
     double lateral_z;
 
     car = &FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_CARS_4338D0[g_app_active_race_participant_index];
-    if (car->field_278 != 1) {
+    if (car->landing_frames != 1) {
         return;
     }
 
-    state = car->slot_158;
+    state = car->wheel_surface_codes[2];
     if (state < 0 || state > 39) {
-        state = car->slot_15c;
+        state = car->wheel_surface_codes[3];
         if (state < 0 || state > 39) {
             state = 0;
         }
@@ -64,9 +64,9 @@ void ft_sim_process_active_car_effect_set2(void)
     /* Effect 1: retain this repeated block in original order. */
     FtProjectSurfaceEffectOffset(car, &lateral_x, &lateral_z);
     g_FtDynamicEffectCommand[0] = one_value;
-    g_FtDynamicEffectCommand[1] = (long)((car->field_068 + lateral_x) * 1024.0);
-    g_FtDynamicEffectCommand[2] = (long)(car->position_y_008 * 1024.0);
-    g_FtDynamicEffectCommand[3] = (long)((car->field_070 + lateral_z) * 1024.0);
+    g_FtDynamicEffectCommand[1] = (long)((car->front_axle_x + lateral_x) * 1024.0);
+    g_FtDynamicEffectCommand[2] = (long)(car->position_y * 1024.0);
+    g_FtDynamicEffectCommand[3] = (long)((car->front_axle_z + lateral_z) * 1024.0);
     g_FtDynamicEffectCommand[4] = (long)(((double)ft_math_draw_random_unit() * 2.0 -
         1.0) * 1024.0);
     g_FtDynamicEffectCommand[5] = -1024;
@@ -98,9 +98,9 @@ void ft_sim_process_active_car_effect_set2(void)
     /* Effect 2: retain this repeated block in original order. */
     FtProjectSurfaceEffectOffset(car, &lateral_x, &lateral_z);
     g_FtDynamicEffectCommand[0] = one_value;
-    g_FtDynamicEffectCommand[1] = (long)((car->field_068 - lateral_x) * 1024.0);
-    g_FtDynamicEffectCommand[2] = (long)(car->position_y_008 * 1024.0);
-    g_FtDynamicEffectCommand[3] = (long)((car->field_070 - lateral_z) * 1024.0);
+    g_FtDynamicEffectCommand[1] = (long)((car->front_axle_x - lateral_x) * 1024.0);
+    g_FtDynamicEffectCommand[2] = (long)(car->position_y * 1024.0);
+    g_FtDynamicEffectCommand[3] = (long)((car->front_axle_z - lateral_z) * 1024.0);
     g_FtDynamicEffectCommand[4] = (long)(((double)ft_math_draw_random_unit() * 2.0 -
         1.0) * 1024.0);
     g_FtDynamicEffectCommand[5] = -1024;
@@ -130,9 +130,9 @@ void ft_sim_process_active_car_effect_set2(void)
     /* Effect 3: retain this repeated block in original order. */
     FtProjectSurfaceEffectOffset(car, &lateral_x, &lateral_z);
     g_FtDynamicEffectCommand[0] = one_value;
-    g_FtDynamicEffectCommand[1] = (long)((car->field_048 + lateral_x) * 1024.0);
-    g_FtDynamicEffectCommand[2] = (long)(car->position_y_008 * 1024.0);
-    g_FtDynamicEffectCommand[3] = (long)((car->field_050 + lateral_z) * 1024.0);
+    g_FtDynamicEffectCommand[1] = (long)((car->rear_axle_x + lateral_x) * 1024.0);
+    g_FtDynamicEffectCommand[2] = (long)(car->position_y * 1024.0);
+    g_FtDynamicEffectCommand[3] = (long)((car->rear_axle_z + lateral_z) * 1024.0);
     g_FtDynamicEffectCommand[4] = (long)(((double)ft_math_draw_random_unit() * 2.0 -
         1.0) * 1024.0);
     g_FtDynamicEffectCommand[5] = -1024;
@@ -161,9 +161,9 @@ void ft_sim_process_active_car_effect_set2(void)
     /* Effect 4: retain this repeated block in original order. */
     FtProjectSurfaceEffectOffset(car, &lateral_x, &lateral_z);
     g_FtDynamicEffectCommand[0] = one_value;
-    g_FtDynamicEffectCommand[1] = (long)((car->field_048 - lateral_x) * 1024.0);
-    g_FtDynamicEffectCommand[2] = (long)(car->position_y_008 * 1024.0);
-    g_FtDynamicEffectCommand[3] = (long)((car->field_050 - lateral_z) * 1024.0);
+    g_FtDynamicEffectCommand[1] = (long)((car->rear_axle_x - lateral_x) * 1024.0);
+    g_FtDynamicEffectCommand[2] = (long)(car->position_y * 1024.0);
+    g_FtDynamicEffectCommand[3] = (long)((car->rear_axle_z - lateral_z) * 1024.0);
     g_FtDynamicEffectCommand[4] = (long)(((double)ft_math_draw_random_unit() * 2.0 -
         1.0) * 1024.0);
     g_FtDynamicEffectCommand[5] = -1024;

@@ -11,15 +11,15 @@ void ft_sim_process_active_car_effect_set3(void)
 {
     /* Named-owner stores keep the command PUSH after fields 0x48/0x4C,
      * matching the original MSVC 4.2 schedule. */
-    FtSurfaceEffectCarPartial *car;
+    FtSimCar *car;
     FtDynamicEffectCommand *command;
     int32_t surface_state;
     double scaled_magnitude;
 
     car = &FT_ACTIVE_CAR_SURFACE_EFFECT_CAR_STATES[FT_ACTIVE_CAR_SURFACE_EFFECT_ACTIVE_CAR_INDEX];
-    surface_state = car->surface_state_158;
+    surface_state = car->wheel_surface_codes[2];
     if (surface_state < 0 || surface_state > 39) {
-        surface_state = car->alternate_surface_state_15c;
+        surface_state = car->wheel_surface_codes[3];
         if (surface_state < 0 || surface_state > 39) {
             surface_state = 0;
         }
@@ -28,14 +28,14 @@ void ft_sim_process_active_car_effect_set3(void)
     if (surface_state != 4 && surface_state != 14 && surface_state != 24) {
         return;
     }
-    if (car->magnitude_118 <= 20.0) {
+    if (car->speed_kmh <= 20.0) {
         return;
     }
-    if (car->effect_blocked_270 != 0) {
+    if (car->is_airborne != 0) {
         return;
     }
 
-    scaled_magnitude = car->magnitude_118 * car->magnitude_118 *
+    scaled_magnitude = car->speed_kmh * car->speed_kmh *
         0.001;
     if ((double)ft_math_draw_random_unit() * 70.0 >=
             scaled_magnitude) {
@@ -46,11 +46,11 @@ void ft_sim_process_active_car_effect_set3(void)
     FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->type_00 = 1;
     command = FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND;
     FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->position_x_04 =
-        (int32_t)(car->effect_position_x_048 * 1024.0);
+        (int32_t)(car->rear_axle_x * 1024.0);
     FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->position_y_08 =
-        (int32_t)(car->position_y_008 * 1024.0);
+        (int32_t)(car->position_y * 1024.0);
     FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->position_z_0c =
-        (int32_t)(car->effect_position_z_050 * 1024.0);
+        (int32_t)(car->rear_axle_z * 1024.0);
     FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->field_10 = 0;
     FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->field_14 = (int32_t)(((double)ft_math_draw_random_unit() *
         0.5 - 1.0) * 1024.0);
@@ -82,7 +82,7 @@ void ft_sim_process_active_car_effect_set3(void)
 void ft_sim_update_dynamic_world_objects(void)
 {
     FtDynamicWorldObject *object;
-    FtWorldUpdateCarPartial *car;
+    FtSimCar *car;
     float interval;
     int32_t object_index;
     int32_t car_offset;
@@ -165,15 +165,15 @@ void ft_sim_update_dynamic_world_objects(void)
         if (FT_DYNAMIC_WORLD_OBJECT_UPDATE_ACTIVE_CAR_COUNT > zero) {
             car_offset = zero;
             do {
-                car = (FtWorldUpdateCarPartial *)((uint8_t *)FT_DYNAMIC_WORLD_OBJECT_UPDATE_CAR_STATES +
+                car = (FtSimCar *)((uint8_t *)FT_DYNAMIC_WORLD_OBJECT_UPDATE_CAR_STATES +
                     car_offset);
-                if (car->participant_order_039c ==
+                if (car->race_position ==
                         FT_DYNAMIC_WORLD_OBJECT_UPDATE_REMAINING_RACE_PARTICIPANTS &&
                     FT_DYNAMIC_WORLD_OBJECT_UPDATE_RACE_CONTROL_TIME < 0.0 &&
-                    car->state_0354 == zero &&
-                    car->state_0358 == zero &&
-                    car->state_035c == zero &&
-                    car->state_0528 == zero) {
+                    car->is_recovering_fall == zero &&
+                    car->is_recovering_crash == zero &&
+                    car->is_recovering_drowned == zero &&
+                    car->has_finished == zero) {
                     EmitCarDynamicParticleEffects(car_index);
                 }
                 car_offset += FT_DYNAMIC_WORLD_OBJECT_UPDATE_CAR_STATE_STRIDE;

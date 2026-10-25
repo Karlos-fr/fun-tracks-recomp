@@ -314,7 +314,7 @@ void ft_app_reset_race_timing_state(void)
     if (car_count > car_index) {
         car_offset = 0;
         do {
-            car_offset = car_index * sizeof(FtCarStatePartial);
+            car_offset = car_index * sizeof(FtSimCar);
             selected_lap_record = FT_SELECTED_TRACK_LAP_RECORD;
             car_state = (uint8_t *)(uintptr_t)FT_CAR_STATE_BASE;
             FT_CURRENT_LAP_RECORD = selected_lap_record;

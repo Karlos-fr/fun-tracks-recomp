@@ -52,7 +52,7 @@ void ft_sim_update_car_race_state(long car_index)
     double world_y_9c;
     double delta_z_10;
     double delta_x_48;
-    FtRaceStateCarPartial *car;
+    FtSimCar *car;
     FtSpatialResult412F00Partial *track_result;
     FtSpatialResult412F00Partial *spatial_result;
     FtSpatialResult412F00Partial *second_spatial_result;
@@ -121,7 +121,7 @@ void ft_sim_update_car_race_state(long car_index)
     int setup_index;
     FtRaceParticipantPartial *participant;
     FtCarMotionPartial *motion;
-    FtRaceStateCarPartial *scan_car;
+    FtSimCar *scan_car;
     long effect_count;
     char message_text[100];
 
@@ -143,24 +143,24 @@ void ft_sim_update_car_race_state(long car_index)
         projection_sum_d = 0.0;
 
         /* Bloc 01: calcul du stride voiture, en gardant les etapes ASM. */
-        car_offset = car_index * sizeof(FtRaceStateCarPartial);
+        car_offset = car_index * sizeof(FtSimCar);
 
-        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->previous_slot_160 =
-            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->current_slot_150;
-        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->previous_slot_164 =
-            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->current_slot_154;
-        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->previous_slot_168 =
-            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->current_slot_158;
-        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->previous_slot_16c =
-            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->current_slot_15c;
+        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->previous_wheel_surface_codes[0] =
+            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->wheel_surface_codes[0];
+        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->previous_wheel_surface_codes[1] =
+            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->wheel_surface_codes[1];
+        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->previous_wheel_surface_codes[2] =
+            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->wheel_surface_codes[2];
+        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->previous_wheel_surface_codes[3] =
+            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->wheel_surface_codes[3];
 
         slot_reset_value = -1;
-        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->current_slot_150 = slot_reset_value;
+        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->wheel_surface_codes[0] = slot_reset_value;
         car_offset_ac = car_offset;
         car_offset_b8 = car_offset;
-        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->current_slot_154 = slot_reset_value;
-        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->current_slot_158 = slot_reset_value;
-        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->current_slot_15c = slot_reset_value;
+        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->wheel_surface_codes[1] = slot_reset_value;
+        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->wheel_surface_codes[2] = slot_reset_value;
+        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->wheel_surface_codes[3] = slot_reset_value;
 
         car = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset);
         projection_slot = &vector_values[0];
@@ -171,23 +171,23 @@ void ft_sim_update_car_race_state(long car_index)
         /* Le point de roue relit la base voiture (0x00563DC0) par son alias
          * existant : l original recharge la base au lieu de la partager
          * avec car (0x004246BA). */
-        scan_car = (FtRaceStateCarPartial *)(void *)
-            ((unsigned char *)(void *)(*(FtCarRecSound * *)&g_car_state_base) + car_offset_b8);
+        scan_car = (FtSimCar *)(void *)
+            ((unsigned char *)(void *)(*(FtSimCar * *)&g_car_state_base) + car_offset_b8);
 
         /* Bloc 02: premiere construction FPU et appel 0x00412F00. */
-        angle_cos = cos(car->angle_0f8);
-        angle_sin = sin(car->angle_0f8);
-        temp_a = scan_car->field_2fc * angle_cos -
-            scan_car->field_31c * angle_sin;
+        angle_cos = cos(car->heading_rad);
+        angle_sin = sin(car->heading_rad);
+        temp_a = scan_car->body_corner_x[0] * angle_cos -
+            scan_car->body_corner_z[0] * angle_sin;
 
         world_x_bc = temp_a *
-            car->field_5cc +
-            car->pos_000;
-        temp_c = car->pos_008;
-        world_y_9c = (scan_car->field_31c * angle_cos +
-            scan_car->field_2fc * angle_sin) *
-            car->field_5cc +
-            car->pos_010;
+            car->probe_spread +
+            car->position_x;
+        temp_c = car->position_y;
+        world_y_9c = (scan_car->body_corner_z[0] * angle_cos +
+            scan_car->body_corner_x[0] * angle_sin) *
+            car->probe_spread +
+            car->position_z;
 
         spatial_result = BuildCarCollisionSpatialObject412F00(
             (long)world_x_bc,
@@ -203,9 +203,9 @@ void ft_sim_update_car_race_state(long car_index)
 
         if ((*(long *)(g_FtObservedAbsoluteData_005285C4 + 0xc)) == 1) {
             track_result = (FtSpatialResult412F00Partial *)ft_sim_update_car_track_collision_state(
-                (long)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_000,
-                (long)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_008,
-                (long)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_010,
+                (long)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_x,
+                (long)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_y,
+                (long)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_z,
                 -1,
                 50);
             if (track_result->field_00 == 301) {
@@ -230,10 +230,10 @@ void ft_sim_update_car_race_state(long car_index)
             /* Lecture etroite volatile : l original charge X (puis Y) dans un
              * registre et le convertit via +0x48 ; Z reste un FILD direct. */
             temp_integer_48 = animated_transform_table[candidate_index * 8 + 1];
-            delta_x_48 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_000 -
+            delta_x_48 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_x -
                 (double)temp_integer_48;
             if (delta_x_48 < 200.0) {
-                delta_z_10 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_010 -
+                delta_z_10 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_z -
                     (double)animated_transform_table[candidate_index * 8 + 3];
                 if (delta_z_10 < 200.0) {
                     if (g_app_selected_track_index != 5) {
@@ -249,7 +249,7 @@ void ft_sim_update_car_race_state(long car_index)
 
                     if (fabs(delta_x_48) < 30.0) {
                         temp_integer_48 = animated_transform_table[candidate_index * 8 + 2];
-                        delta_x_48 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_008 -
+                        delta_x_48 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_y -
                             (double)temp_integer_48;
                         if (fabs(delta_x_48) < 30.0) {
                             if (fabs(delta_z_10) < 30.0) {
@@ -270,9 +270,9 @@ void ft_sim_update_car_race_state(long car_index)
         /* Bloc 04 fallback: chemin ft_sim_find_track_surface_near_car. */
     fallback_renderer_lookup:
         track_result = (FtSpatialResult412F00Partial *)ft_sim_find_track_surface_near_car(
-            (long)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_000,
-            (long)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_008,
-            (long)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_010,
+            (long)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_x,
+            (long)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_y,
+            (long)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_z,
             car_index);
         if (track_result->field_00 >= 300) {
             lookup_enabled_68 = 1;
@@ -304,12 +304,12 @@ void ft_sim_update_car_race_state(long car_index)
                         temp_integer_48 =
                             animated_transform_table[candidate_index * 8 + 1];
                         delta_x_48 = (double)temp_integer_48 -
-                            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_000;
+                            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_x;
                         if (fabs(delta_x_48) < 80.0) {
                             temp_integer_48 =
                                 animated_transform_table[candidate_index * 8 + 3];
                             delta_z_10 = (double)temp_integer_48 -
-                                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_010;
+                                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_z;
                             if (fabs(delta_z_10) < 80.0) {
                                 if (candidate_cursor->field_0c > 0) {
                                     surface_flag_28 = 1;
@@ -334,28 +334,28 @@ void ft_sim_update_car_race_state(long car_index)
         }
 
         /* Bloc 06: premier bloc miroir, gardes et mise a jour temps. */
-        if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_378 != 3) {
+        if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->lap_quarter != 3) {
             goto after_second_mirrored_message;
         }
         if (spatial_result->field_38 != 0) {
             goto after_second_mirrored_message;
         }
-        signed_abs_value = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_370;
+        signed_abs_value = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->sampled_track_segment;
         signed_abs_value = abs(signed_abs_value);
         if (signed_abs_value - g_FtRaceParticipantCountByOffset5287F8 != -1) {
             goto after_second_mirrored_message;
         }
-        if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_604 != 0) {
+        if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_qualified != 0) {
             goto after_second_mirrored_message;
         }
 
-        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_374++;
-        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_378 = 0;
-        if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_374 >= 3) {
+        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->laps_completed++;
+        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->lap_quarter = 0;
+        if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->laps_completed >= 3) {
             if (g_FtCdTrackSelectionByOffset527F6C != 3) {
-                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_528 = 1;
-                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_3a0 =
-                    FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_39c;
+                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->has_finished = 1;
+                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->finish_position =
+                    FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->race_position;
                 g_FtRaceParticipantProcessingCountByOffset553280++;
                 if (car_index == 0 ||
                         (car_index == 1 && g_FtRaceModeByOffset55306C == 1)) {
@@ -367,31 +367,28 @@ void ft_sim_update_car_race_state(long car_index)
             }
         }
 
-        /* +0x3AC/+0x3B0 forment le temps du tour courant (double) : la copie
-         * double donne MOV haut puis bas sur une seule base, comme 0x00424B03. */
-        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_3b4_history[0].value =
-            ((FtDoubleLongPair *)&FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_3ac)->value;
+        /* Le tour terminé devient le dernier tour (lap_times_s[0]), puis le tour n. */
+        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->lap_times_s[0] =
+            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->lap_time_s;
         car = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset);
-        if (car->field_374 < 4) {
-            FtDoubleLongPair *history_entry;
+        if (car->laps_completed < 4) {
+            double *history_entry;
             /* 0x00424B2E : l adresse de l entree relit la base voiture
              * (alias existant) au lieu de reprendre car. */
-            history_entry = &((FtRaceStateCarPartial *)(void *)
-                ((unsigned char *)(void *)(*(FtCarRecSound * *)&g_car_state_base) + car_offset))->
-                field_3b4_history[car->field_374];
-            history_entry->value = ((FtDoubleLongPair *)&car->field_3ac)->value;
+            history_entry = &((FtSimCar *)(void *)
+                ((unsigned char *)(void *)(*(FtSimCar * *)&g_car_state_base) + car_offset))->
+                lap_times_s[car->laps_completed];
+            *history_entry = car->lap_time_s;
         }
         /* Instantane du temps de course : une copie double (haut puis bas)
          * sur une seule base voiture, comme 0x00424B55. */
-        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_3d4.value =
+        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->lap_start_race_time_s =
             g_race_elapsed_seconds;
         /* Bloc 07: nouveau record et message du premier bloc miroir. */
-        if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_3b4_history[0].value <
+        if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->lap_times_s[0] <
                 g_sim_current_lap_record_time.value) {
-            g_sim_current_lap_record_time.dword.high =
-                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_3b4_history[0].dword.high;
-            g_sim_current_lap_record_time.dword.low =
-                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_3b4_history[0].dword.low;
+            g_sim_current_lap_record_time.value =
+                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->lap_times_s[0];
             if (g_settings_race.language == 0) {
                 format_text = "LAP RECORD";
                 sprintf(message_text, format_text);
@@ -424,14 +421,14 @@ void ft_sim_update_car_race_state(long car_index)
         }
 
         /* Bloc 08: deuxieme bloc miroir, non factorise. */
-        if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_374 != 3) {
+        if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->laps_completed != 3) {
             goto after_second_mirrored_message;
         }
         if (g_FtCdTrackSelectionByOffset527F6C == 3) {
             goto after_second_mirrored_message;
         }
         if (!(FT_CAR_STATE_MOTION_TRACK_COMPARISON_VALUE(g_app_selected_track_index) >
-                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_3a4)) {
+                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->race_time_s)) {
             goto after_second_mirrored_message;
         }
 
@@ -470,7 +467,7 @@ void ft_sim_update_car_race_state(long car_index)
         /* Bloc 09: projection et copie du record spatial courant. */
         {
             if (spatial_result->field_38 != 10000) {
-                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_370 = spatial_result->field_38;
+                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->sampled_track_segment = spatial_result->field_38;
             }
 
             /* Lectures etroites volatile : l original convertit ces deux mots
@@ -497,12 +494,12 @@ void ft_sim_update_car_race_state(long car_index)
             }
 
             *projection_slot = (double)result_word_14 + projection_value;
-            if (fabs(*projection_slot + FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_120) >
+            if (fabs(*projection_slot + FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->ground_height) >
                     5.0) {
                 if (g_app_selected_track_index == 6 &&
-                        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_364 > 193 &&
-                        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_364 < 201) {
-                    *projection_slot = -FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_120;
+                        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->track_segment > 193 &&
+                        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->track_segment < 201) {
+                    *projection_slot = -FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->ground_height;
                 }
             }
 
@@ -524,14 +521,14 @@ void ft_sim_update_car_race_state(long car_index)
 
             /* Bloc 10: echelle principale des codes contact, gardee en ordre ASM. */
             contact_code = contact_record_cursor[0];
-            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset_ac)->current_slot_150 = contact_code;
+            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset_ac)->wheel_surface_codes[0] = contact_code;
             loop_flag_34 = 0;
-            if (!(projection_value > FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_008)) {
+            if (!(projection_value > FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_y)) {
                 loop_flag_34 = 1;
             }
             /* 0x00424F47 : base voiture rechargee apres le test de hauteur. */
-            ((FtRaceStateCarPartial *)(void *)
-                ((unsigned char *)(void *)(*(FtCarRecSound * *)&g_car_state_base) + car_offset_ac))->field_5d8 = contact_code;
+            ((FtSimCar *)(void *)
+                ((unsigned char *)(void *)(*(FtSimCar * *)&g_car_state_base) + car_offset_ac))->probe_surface_codes[0] = contact_code;
 
             if (contact_code >= 80) {
                 if (contact_code == 80) {
@@ -559,44 +556,44 @@ void ft_sim_update_car_race_state(long car_index)
                     }
                 }
                 if (contact_code == 110) {
-                    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_274 == 0) {
+                    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_on_upper_level == 0) {
                         goto apply_contact_response;
                     }
                 }
                 if (contact_code == 111) {
                     if (loop_flag_34 == 0) {
-                        if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_274 == 0) {
+                        if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_on_upper_level == 0) {
                             goto apply_contact_response;
                         }
                     }
                 }
                 if (contact_code == 120) {
-                    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_274 == 0) {
+                    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_on_upper_level == 0) {
                         goto apply_contact_response;
                     }
                 }
                 if (contact_code == 121) {
-                    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_274 == 0) {
+                    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_on_upper_level == 0) {
                         goto apply_contact_response;
                     }
                 }
                 if (contact_code == 130) {
-                    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_274 == 0) {
+                    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_on_upper_level == 0) {
                         goto apply_contact_response;
                     }
                 }
                 if (contact_code == 131) {
-                    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_274 == 0) {
+                    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_on_upper_level == 0) {
                         goto apply_contact_response;
                     }
                 }
                 if (contact_code == 140) {
-                    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_274 == 0) {
+                    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_on_upper_level == 0) {
                         goto apply_contact_response;
                     }
                 }
                 if (contact_code == 141) {
-                    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_274 != 0) {
+                    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_on_upper_level != 0) {
                         goto after_contact_response_selection;
                     }
                 } else {
@@ -604,7 +601,7 @@ void ft_sim_update_car_race_state(long car_index)
                 }
 
     apply_contact_response:
-                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_57c = 1;
+                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->has_wall_contact = 1;
                 if (contact_code == 81) {
                     goto after_contact_loop_delta;
                 }
@@ -622,14 +619,14 @@ void ft_sim_update_car_race_state(long car_index)
 
                 if (contact_code >= 10) {
                     if (contact_code < 20) {
-                        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_274 = 1;
+                        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_on_upper_level = 1;
                         goto after_contact_response_selection;
                     }
                 }
                 if (contact_code >= 0) {
                     if (contact_code < 10) {
                         if (loop_flag_34 == 0) {
-                            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_274 = 0;
+                            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_on_upper_level = 0;
                         }
                     }
                 }
@@ -660,10 +657,10 @@ void ft_sim_update_car_race_state(long car_index)
         }
 
         post_loop_changed = 0;
-        if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_270 == 1) {
+        if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_airborne == 1) {
             goto use_current_car_state_after_loop;
         }
-        if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_278 != 0) {
+        if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->landing_frames != 0) {
             goto use_current_car_state_after_loop;
         }
         if (spatial_result->field_00 == -1) {
@@ -675,53 +672,53 @@ void ft_sim_update_car_race_state(long car_index)
         if (result_copy_c4[0] >= 100) {
             goto use_current_car_state_after_loop;
         }
-        if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_350 != 1) {
+        if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_just_recovered != 1) {
             goto apply_saved_car_state_after_loop;
         }
 
     use_current_car_state_after_loop:
-        result_copy_c4[14] = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_364;
-        result_copy_c4[15] = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_36c;
+        result_copy_c4[14] = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->track_segment;
+        result_copy_c4[15] = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->track_segment_kind;
 
     apply_saved_car_state_after_loop:
         if (result_copy_c4[14] != 10000) {
-            if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_364 != result_copy_c4[14]) {
+            if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->track_segment != result_copy_c4[14]) {
                 post_loop_changed = 1;
-                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_368 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_364;
+                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->previous_track_segment = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->track_segment;
             }
-            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_364 = result_copy_c4[14];
-            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_36c = result_copy_c4[15];
+            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->track_segment = result_copy_c4[14];
+            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->track_segment_kind = result_copy_c4[15];
         }
 
         if (post_loop_changed == 1) {
-            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_608 = 0;
+            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->frames_on_segment = 0;
         } else {
-            if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_608 < 29) {
-                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_608++;
+            if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->frames_on_segment < 29) {
+                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->frames_on_segment++;
             }
         }
 
         /* Bloc 11 suite: progression field_378 par quarts de gate. */
-        if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_378 == 0) {
-            signed_abs_value = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_364;
+        if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->lap_quarter == 0) {
+            signed_abs_value = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->track_segment;
             signed_abs_value = abs(signed_abs_value);
             if (signed_abs_value >= g_FtRaceParticipantCountByOffset5287F8 / 4 &&
                     signed_abs_value < (g_FtRaceParticipantCountByOffset5287F8 / 4) * 2) {
-                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_378 = 1;
+                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->lap_quarter = 1;
             }
-        } else if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_378 == 1) {
-            signed_abs_value = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_364;
+        } else if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->lap_quarter == 1) {
+            signed_abs_value = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->track_segment;
             signed_abs_value = abs(signed_abs_value);
             if (signed_abs_value >= (g_FtRaceParticipantCountByOffset5287F8 / 4) * 2 &&
                     signed_abs_value < (g_FtRaceParticipantCountByOffset5287F8 / 4) * 3) {
-                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_378 = 2;
+                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->lap_quarter = 2;
             }
-        } else if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_378 == 2) {
-            signed_abs_value = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_364;
+        } else if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->lap_quarter == 2) {
+            signed_abs_value = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->track_segment;
             signed_abs_value = abs(signed_abs_value);
             if (signed_abs_value >= (g_FtRaceParticipantCountByOffset5287F8 / 4) * 3 &&
                     signed_abs_value < (g_FtRaceParticipantCountByOffset5287F8 / 4) * 4) {
-                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_378 = 3;
+                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->lap_quarter = 3;
             }
         }
 
@@ -731,16 +728,16 @@ void ft_sim_update_car_race_state(long car_index)
         }
         if (result_copy_c4[0] > 40 && result_copy_c4[16] > 40 &&
                 result_copy_c4[32] > 40 && result_copy_c4[48] > 40 &&
-                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_270 == 0) {
-                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_5c8++;
-                if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_5c8 > 5) {
+                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_airborne == 0) {
+                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->stuck_frames++;
+                if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->stuck_frames > 5) {
                     contact_flag_1c = 1;
                 }
         } else {
-            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_5c8 = 0;
+            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->stuck_frames = 0;
         }
 
-        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_5fc = 0;
+        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->uses_close_probes = 0;
 
         /* Bloc 12: porte vers la deuxieme phase. */
         if (result_copy_c4[0] > 19) {
@@ -764,7 +761,7 @@ void ft_sim_update_car_race_state(long car_index)
         projection_sum_a = 0.0;
 
         car_offset_a4 = car_offset;
-        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_5fc = 1;
+        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->uses_close_probes = 1;
         projection_slot = &vector_values[0];
         local_2c = 4;
 
@@ -778,22 +775,22 @@ void ft_sim_update_car_race_state(long car_index)
     second_projection_loop_start:
         car = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset);
         /* Meme rechargement de la base qu en 0x00425443. */
-        scan_car = (FtRaceStateCarPartial *)(void *)
-            ((unsigned char *)(void *)(*(FtCarRecSound * *)&g_car_state_base) + second_sample_offset);
+        scan_car = (FtSimCar *)(void *)
+            ((unsigned char *)(void *)(*(FtSimCar * *)&g_car_state_base) + second_sample_offset);
 
-        angle_cos = cos(car->angle_0f8);
-        angle_sin = sin(car->angle_0f8);
-        temp_a = scan_car->field_2fc * angle_cos -
-            scan_car->field_31c * angle_sin;
+        angle_cos = cos(car->heading_rad);
+        angle_sin = sin(car->heading_rad);
+        temp_a = scan_car->body_corner_x[0] * angle_cos -
+            scan_car->body_corner_z[0] * angle_sin;
 
         world_x_bc = temp_a *
-            car->field_5cc * 0.5 +
-            car->pos_000;
-        temp_c = car->pos_008;
-        world_y_9c = (scan_car->field_31c * angle_cos +
-            scan_car->field_2fc * angle_sin) *
-            car->field_5cc * 0.5 +
-            car->pos_010;
+            car->probe_spread * 0.5 +
+            car->position_x;
+        temp_c = car->position_y;
+        world_y_9c = (scan_car->body_corner_z[0] * angle_cos +
+            scan_car->body_corner_x[0] * angle_sin) *
+            car->probe_spread * 0.5 +
+            car->position_z;
 
         second_spatial_result = BuildCarCollisionSpatialObject412F00(
             (long)world_x_bc,
@@ -823,11 +820,11 @@ void ft_sim_update_car_race_state(long car_index)
         }
 
         *projection_slot = (double)result_word_14 + projection_value;
-        if (fabs(*projection_slot + FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_120) > 5.0) {
+        if (fabs(*projection_slot + FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->ground_height) > 5.0) {
             if (g_app_selected_track_index == 6) {
-                if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_364 > 0xC1) {
-                    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_364 < 0xC9) {
-                        *projection_slot = -FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_120;
+                if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->track_segment > 0xC1) {
+                    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->track_segment < 0xC9) {
+                        *projection_slot = -FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->ground_height;
                     }
                 }
             }
@@ -849,17 +846,17 @@ void ft_sim_update_car_race_state(long car_index)
         memcpy(second_result_cursor, selected_result, 64);
 
         contact_code = second_result_cursor[0];
-        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset_a4)->current_slot_150 = contact_code;
+        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset_a4)->wheel_surface_codes[0] = contact_code;
 
         if (contact_code >= 10) {
             if (contact_code < 20) {
-                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_274 = 1;
+                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_on_upper_level = 1;
             }
         } else {
             if (contact_code >= 0) {
                 if (contact_code < 10) {
                     if (loop_flag_34 == 0) {
-                        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_274 = 0;
+                        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_on_upper_level = 0;
                     }
                 }
             }
@@ -889,7 +886,8 @@ void ft_sim_update_car_race_state(long car_index)
         }
 
         missing_record_cursor = result_copy_c4;
-        previous_record_cursor = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->record_table_170;
+        /* Les quatre contacts se parcourent comme 64 mots consécutifs. */
+        previous_record_cursor = (long *)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->wheel_contacts;
     bloc14_record_copy_loop:
         if (missing_record_cursor[0] < 0) {
             memcpy(missing_record_cursor, previous_record_cursor, 64);
@@ -905,38 +903,38 @@ void ft_sim_update_car_race_state(long car_index)
         adjusted_vector[1] = vector_values[1];
         adjusted_vector[2] = vector_values[2];
         adjusted_vector[3] = vector_values[3];
-        vector_threshold_10 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_118 * 0.5 +
+        vector_threshold_10 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->speed_kmh * 0.5 +
             100.0;
 
-        signed_abs_value = (long)(-FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_120 - vector_values[0]);
+        signed_abs_value = (long)(-FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->ground_height - vector_values[0]);
         signed_abs_value = abs(signed_abs_value);
         if ((double)signed_abs_value > vector_threshold_10 ||
                 result_copy_c4[0] >= 80) {
-            adjusted_vector[0] = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_020 - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_120;
+            adjusted_vector[0] = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->velocity_y - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->ground_height;
             accepted_vector_count++;
         }
 
-        signed_abs_value = (long)(-FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_120 - vector_values[1]);
+        signed_abs_value = (long)(-FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->ground_height - vector_values[1]);
         signed_abs_value = abs(signed_abs_value);
         if ((double)signed_abs_value > vector_threshold_10 ||
                 result_copy_c4[16] >= 80) {
-            adjusted_vector[1] = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_020 - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_120;
+            adjusted_vector[1] = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->velocity_y - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->ground_height;
             accepted_vector_count++;
         }
 
-        signed_abs_value = (long)(-FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_120 - vector_values[2]);
+        signed_abs_value = (long)(-FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->ground_height - vector_values[2]);
         signed_abs_value = abs(signed_abs_value);
         if ((double)signed_abs_value > vector_threshold_10 ||
                 result_copy_c4[32] >= 80) {
-            adjusted_vector[2] = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_020 - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_120;
+            adjusted_vector[2] = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->velocity_y - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->ground_height;
             accepted_vector_count++;
         }
 
-        signed_abs_value = (long)(-FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_120 - vector_values[3]);
+        signed_abs_value = (long)(-FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->ground_height - vector_values[3]);
         signed_abs_value = abs(signed_abs_value);
         if ((double)signed_abs_value > vector_threshold_10 ||
                 result_copy_c4[48] >= 80) {
-            adjusted_vector[3] = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_020 - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_120;
+            adjusted_vector[3] = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->velocity_y - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->ground_height;
             accepted_vector_count++;
         }
 
@@ -985,15 +983,15 @@ void ft_sim_update_car_race_state(long car_index)
             g_FtGameStateByOffset4949C0 = 0;
         }
 
-        if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->current_slot_150 >= 0 && FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->current_slot_150 < 30 &&
-                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->current_slot_154 >= 0 && FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->current_slot_154 < 30 &&
-                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->current_slot_158 >= 0 && FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->current_slot_158 < 30 &&
-                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->current_slot_15c >= 0 && FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->current_slot_15c < 30) {
-            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_148 =
-                (g_car_motion_slot_weights[FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->current_slot_15c] +
-                 g_car_motion_slot_weights[FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->current_slot_158] +
-                 g_car_motion_slot_weights[FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->current_slot_150] +
-                 g_car_motion_slot_weights[FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->current_slot_154]) *
+        if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->wheel_surface_codes[0] >= 0 && FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->wheel_surface_codes[0] < 30 &&
+                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->wheel_surface_codes[1] >= 0 && FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->wheel_surface_codes[1] < 30 &&
+                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->wheel_surface_codes[2] >= 0 && FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->wheel_surface_codes[2] < 30 &&
+                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->wheel_surface_codes[3] >= 0 && FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->wheel_surface_codes[3] < 30) {
+            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->grip =
+                (g_car_motion_slot_weights[FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->wheel_surface_codes[3]] +
+                 g_car_motion_slot_weights[FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->wheel_surface_codes[2]] +
+                 g_car_motion_slot_weights[FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->wheel_surface_codes[0]] +
+                 g_car_motion_slot_weights[FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->wheel_surface_codes[1]]) *
                 0.25;
 
             /* Bloc 15 suite: chemin participant different de 1. */
@@ -1010,10 +1008,10 @@ void ft_sim_update_car_race_state(long car_index)
                 motion_offset = motion_stride_index << 4;
                 motion = (FtCarMotionPartial *)(void *)
                     ((unsigned char *)(void *)g_car_motion_base + motion_offset);
-                FT_CAR_STATE_MOTION_CAR_MOTION_AT_OFFSET(motion_offset)->field_0c4 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_148 *
+                FT_CAR_STATE_MOTION_CAR_MOTION_AT_OFFSET(motion_offset)->field_0c4 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->grip *
                     FT_CAR_STATE_MOTION_TABLE_DOUBLE(g_FtObservedInitializedBlock_00492348,
                                     FT_CAR_STATE_MOTION_RACE_PARTICIPANT_AT_OFFSET(participant_offset)->field_00);
-                FT_CAR_STATE_MOTION_CAR_MOTION_AT_OFFSET(motion_offset)->field_0cc = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_148 *
+                FT_CAR_STATE_MOTION_CAR_MOTION_AT_OFFSET(motion_offset)->field_0cc = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->grip *
                     FT_CAR_STATE_MOTION_TABLE_DOUBLE(g_FtObservedInitializedBlock_00492348,
                                     FT_CAR_STATE_MOTION_RACE_PARTICIPANT_AT_OFFSET(participant_offset)->field_00) *
                     FT_CAR_STATE_MOTION_TABLE_DOUBLE(g_FtObservedInitializedBlock_004929F8,
@@ -1025,10 +1023,10 @@ void ft_sim_update_car_race_state(long car_index)
                 motion_offset = motion_stride_index << 4;
                 motion = (FtCarMotionPartial *)(void *)
                     ((unsigned char *)(void *)g_car_motion_base + motion_offset);
-                FT_CAR_STATE_MOTION_CAR_MOTION_AT_OFFSET(motion_offset)->field_0c4 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_148 *
+                FT_CAR_STATE_MOTION_CAR_MOTION_AT_OFFSET(motion_offset)->field_0c4 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->grip *
                     FT_CAR_STATE_MOTION_TABLE_DOUBLE(g_FtObservedAbsoluteData_004923A0, 0);
                 setup_index = g_sim_vehicle_setup_lookup_table[FT_CAR_STATE_MOTION_RACE_PARTICIPANT_AT_OFFSET(participant_offset)->field_00];
-                FT_CAR_STATE_MOTION_CAR_MOTION_AT_OFFSET(motion_offset)->field_0cc = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_148 *
+                FT_CAR_STATE_MOTION_CAR_MOTION_AT_OFFSET(motion_offset)->field_0cc = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->grip *
                     FT_CAR_STATE_MOTION_TABLE_DOUBLE(g_FtObservedInitializedBlock_00499928,
                                     setup_index + g_sim_opponent_configuration_index * 11) *
                     FT_CAR_STATE_MOTION_TABLE_DOUBLE(g_FtObservedAbsoluteData_004923A0, 0);
@@ -1065,16 +1063,16 @@ void ft_sim_update_car_race_state(long car_index)
     }
 
     /* Bloc 16 suite: transitions quand field_270 vaut zero. */
-    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_270 == 0) {
+    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_airborne == 0) {
         projection_sum_c = projection_sum_c * 0.5;
         projection_sum_d = projection_sum_d * 0.5;
         projection_sum_a = projection_sum_a * 0.5;
         projection_sum_e = projection_sum_e * 0.5;
 
         /* 0x00425C41 : facteur commun conserve pour les deux pentes. */
-        projection_divisor = (double)(FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_5fc + 1);
-        motion_ratio = fabs((FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_2fc - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_314) *
-                            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_5cc);
+        projection_divisor = (double)(FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->uses_close_probes + 1);
+        motion_ratio = fabs((FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->body_corner_x[0] - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->body_corner_x[3]) *
+                            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->probe_spread);
         motion_ratio = motion_ratio / projection_divisor;
         projection_value = projection_sum_d - projection_sum_c;
         slope_ratio = projection_value / motion_ratio;
@@ -1086,14 +1084,14 @@ void ft_sim_update_car_race_state(long car_index)
         }
 
         transition_value_c4 = asin(slope_ratio);
-        if (transition_value_c4 - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_110 > 0.1) {
-            transition_value_c4 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_110 + 0.1;
+        if (transition_value_c4 - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->roll_rad > 0.1) {
+            transition_value_c4 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->roll_rad + 0.1;
         }
-        if (transition_value_c4 - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_110 < -0.1) {
-            transition_value_c4 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_110 - 0.1;
+        if (transition_value_c4 - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->roll_rad < -0.1) {
+            transition_value_c4 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->roll_rad - 0.1;
         }
 
-        motion_ratio = fabs(FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_31c - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_324);
+        motion_ratio = fabs(FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->body_corner_z[0] - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->body_corner_z[1]);
         motion_ratio = motion_ratio / projection_divisor;
         projection_value = projection_sum_e - projection_sum_a;
         slope_ratio = projection_value / motion_ratio;
@@ -1105,55 +1103,55 @@ void ft_sim_update_car_race_state(long car_index)
         }
 
         angle_108 = asin(slope_ratio * (-0.6));
-        if (angle_108 - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_108 > 0.1) {
-            angle_108 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_108 + 0.1;
+        if (angle_108 - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pitch_rad > 0.1) {
+            angle_108 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pitch_rad + 0.1;
         }
-        if (angle_108 - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_108 < -0.1) {
-            angle_108 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_108 - 0.1;
+        if (angle_108 - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pitch_rad < -0.1) {
+            angle_108 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pitch_rad - 0.1;
         }
     } else {
-        angle_108 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_108;
-        transition_value_c4 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_110;
+        angle_108 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pitch_rad;
+        transition_value_c4 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->roll_rad;
     }
 
     /* Bloc 17 debut: appliquer les doubles courants et precedents. */
-    FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_128 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_120;
-    FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_120 = projection_sum_b;
+    FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->previous_ground_height = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->ground_height;
+    FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->ground_height = projection_sum_b;
 
-    if ((FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_5fc == 1 &&
-         FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_600 == 0) ||
-        (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_5fc == 0 &&
-         FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_600 == 1)) {
-        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_128 = projection_sum_b;
+    if ((FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->uses_close_probes == 1 &&
+         FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->previous_uses_close_probes == 0) ||
+        (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->uses_close_probes == 0 &&
+         FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->previous_uses_close_probes == 1)) {
+        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->previous_ground_height = projection_sum_b;
     }
 
-    FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_600 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_5fc;
+    FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->previous_uses_close_probes = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->uses_close_probes;
 
-    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_270 == 0) {
-        if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_554 == 0) {
-            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_108 = angle_108;
-            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_110 = transition_value_c4;
+    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_airborne == 0) {
+        if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->rollover_frames == 0) {
+            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pitch_rad = angle_108;
+            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->roll_rad = transition_value_c4;
             goto after_field_554_transition;
         }
     }
 
-    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_554 > 0) {
-        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_554++;
-        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_110 = fmod((double)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_554 * 0.078,
+    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->rollover_frames > 0) {
+        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->rollover_frames++;
+        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->roll_rad = fmod((double)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->rollover_frames * 0.078,
                               6.2831853071796);
-        if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_554 > 80) {
-            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_584 = (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_108 * 57.295779513082195) *
+        if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->rollover_frames > 80) {
+            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->body_pitch_tenth_deg = (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pitch_rad * 57.295779513082195) *
                 10.0;
-            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_58c = 0;
-            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_590 = 0;
-            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_110 = 0.0;
-            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_554 = 0;
+            /* L'original écrit les deux mots du double à zéro, un par un. */
+            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->body_roll_tenth_deg = 0.0;
+            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->roll_rad = 0.0;
+            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->rollover_frames = 0;
         }
         goto after_field_554_transition;
     }
 
-    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_110 < 0.78539816339745) {
-        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_110 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_130 + FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_110;
+    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->roll_rad < 0.78539816339745) {
+        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->roll_rad = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->roll_rate_rad + FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->roll_rad;
     }
 
 after_field_554_transition:
@@ -1165,14 +1163,14 @@ after_field_554_transition:
     }
 
     if (contact_flag_1c == 1) {
-        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_354 = 1;
+        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_recovering_fall = 1;
         g_FtDynamicEffectCommand[0] = 3;
         g_FtDynamicEffectCommand[1] =
-            (long)(FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_048 * 1024.0);
+            (long)(FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->rear_axle_x * 1024.0);
         g_FtDynamicEffectCommand[2] =
-            (long)(FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_008 * 1024.0);
+            (long)(FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_y * 1024.0);
         g_FtDynamicEffectCommand[3] =
-            (long)(FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_050 * 1024.0);
+            (long)(FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->rear_axle_z * 1024.0);
         g_FtDynamicEffectCommand[4] = car_index;
         g_FtDynamicEffectCommand[7] = 1;
         g_FtDynamicEffectCommand[5] = 0;
@@ -1182,7 +1180,7 @@ after_field_554_transition:
     }
 
     if (contact_flag_1c == 2) {
-        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_358 = 1;
+        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_recovering_crash = 1;
         g_FtDynamicEffectCommand[0] = 7;
         goto build_contact_effect_common;
     }
@@ -1191,16 +1189,16 @@ after_field_554_transition:
         goto after_contact_effect_command;
     }
 
-    FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_35c = 1;
+    FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_recovering_drowned = 1;
     g_FtDynamicEffectCommand[0] = 10;
 
 build_contact_effect_common:
     g_FtDynamicEffectCommand[1] =
-        (long)(FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_048 * 1024.0);
+        (long)(FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->rear_axle_x * 1024.0);
     g_FtDynamicEffectCommand[2] =
-        (long)(FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_008 * 1024.0);
+        (long)(FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_y * 1024.0);
     g_FtDynamicEffectCommand[3] =
-        (long)(FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_050 * 1024.0);
+        (long)(FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->rear_axle_z * 1024.0);
     g_FtDynamicEffectCommand[5] = 0;
     g_FtDynamicEffectCommand[6] = 80;
     g_FtDynamicEffectCommand[4] = car_index;
@@ -1217,24 +1215,24 @@ after_contact_effect_command:
         goto after_surface_effect_phase_a;
     }
 
-    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_270 != 0 || FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_554 != 0) {
+    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_airborne != 0 || FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->rollover_frames != 0) {
         goto after_surface_effect_phase_a;
     }
-    FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_554 = 1;
-    FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_020 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_020 - 8.0;
-    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_020 < -10.0) {
-        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_020 = -10.0;
+    FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->rollover_frames = 1;
+    FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->velocity_y = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->velocity_y - 8.0;
+    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->velocity_y < -10.0) {
+        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->velocity_y = -10.0;
     }
 
     effect_count = 1;
     do {
         g_FtDynamicEffectCommand[0] = 5;
         g_FtDynamicEffectCommand[1] =
-            (long)(FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_000 * 1024.0);
+            (long)(FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_x * 1024.0);
         g_FtDynamicEffectCommand[2] =
-            (long)(FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_008 * 1024.0);
+            (long)(FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_y * 1024.0);
         g_FtDynamicEffectCommand[3] =
-            (long)(FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_010 * 1024.0);
+            (long)(FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_z * 1024.0);
         g_FtDynamicEffectCommand[4] =
             (long)(((double)ft_math_draw_random_unit() * 4.0 -
                     2.0) * 1024.0);
@@ -1272,17 +1270,17 @@ after_surface_effect_phase_a:
     if (surface_flag_28 != 2) {
         goto after_surface_effect_phase_b;
     }
-    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_270 != 0) {
+    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_airborne != 0) {
         goto after_surface_effect_phase_b;
     }
 
-    vertical_delta = fabs(FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_008 - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_120);
+    vertical_delta = fabs(FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_y - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->ground_height);
     if (!(vertical_delta < 50.0)) {
         goto after_surface_effect_phase_b;
     }
 
-    FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_020 = (double)ft_math_draw_random_unit() *
-        (-3.0) + FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_020 - 4.5;
+    FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->velocity_y = (double)ft_math_draw_random_unit() *
+        (-3.0) + FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->velocity_y - 4.5;
 
     motion_stride_index = car_index * 8;
     motion_stride_index = motion_stride_index - car_index;
@@ -1294,9 +1292,9 @@ after_surface_effect_phase_a:
     *motion_vertical_slot = (double)ft_math_draw_random_unit() * (-1.5) +
         *motion_vertical_slot - 2.5;
 
-    FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_270 = 1;
-    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_020 < -10.0) {
-        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_020 = -10.0;
+    FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_airborne = 1;
+    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->velocity_y < -10.0) {
+        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->velocity_y = -10.0;
     }
 
     if (g_FtObservedAbsoluteData_005A20D0 != 0) {
@@ -1311,8 +1309,8 @@ after_surface_effect_phase_a:
         0x10000,
         0x55F0,
         0,
-        (float)(long)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_000,
-        (float)(long)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_010);
+        (float)(long)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_x,
+        (float)(long)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_z);
     g_FtObservedAbsoluteData_005A20D0 = 15;
 
 after_surface_effect_phase_b:
@@ -1320,28 +1318,28 @@ after_surface_effect_phase_b:
 
     /* Bloc 21: entree et sortie du mode mesh special. */
     if (surface_flag_28 == 3) {
-        if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_558 == 0) {
+        if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->flattened_frames == 0) {
             goto bloc21_enter_mesh_state;
         }
     }
-    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_55c != 0) {
+    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_flattened != 0) {
         goto bloc21_countdown_and_timer;
     }
-    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_560 != 1) {
+    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_flattening_locked != 1) {
         goto bloc21_countdown_and_timer;
     }
 
 bloc21_enter_mesh_state:
-    FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_55c = 1;
+    FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_flattened = 1;
     participant_offset = car_index + car_index * 8;
     participant_offset = car_index + participant_offset * 2;
     participant_offset = participant_offset * 4;
     participant = (FtRaceParticipantPartial *)(void *)
         ((unsigned char *)(void *)g_race_participant_base + participant_offset);
     if (participant->field_04 != 2 || car_index == 0) {
-        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_560 = 1;
+        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_flattening_locked = 1;
     }
-    FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_558 = 1;
+    FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->flattened_frames = 1;
     ft_sim_rebuild_car_mesh(car_index);
 
 bloc21_countdown_and_timer:
@@ -1349,20 +1347,20 @@ bloc21_countdown_and_timer:
         g_FtObservedAbsoluteData_005A20D0--;
     }
 
-    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_558 <= 0) {
+    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->flattened_frames <= 0) {
         goto bloc21_after_mesh_state;
     }
-    FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_558++;
+    FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->flattened_frames++;
     /* 0x00426506 : pointeur voiture materialise (EBP), puis la boucle
      * des voisins recharge la base par son alias. */
     car = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset);
-    if (car->field_558 >= 200) {
+    if (car->flattened_frames >= 200) {
         goto bloc21_scan_nearby_cars;
     }
-    if (car->field_55c != 1) {
+    if (car->is_flattened != 1) {
         goto bloc21_random_effect_gate;
     }
-    if (car->field_560 != 0) {
+    if (car->is_flattening_locked != 0) {
         goto bloc21_random_effect_gate;
     }
 
@@ -1372,14 +1370,14 @@ bloc21_scan_nearby_cars:
     if (g_sim_active_car_count <= 0) {
         goto bloc21_after_scan_nearby_cars;
     }
-    scan_car = (FtRaceStateCarPartial *)(void *)(*(FtCarRecSound * *)&g_car_state_base);
+    scan_car = (FtSimCar *)(void *)(*(FtSimCar * *)&g_car_state_base);
 
 bloc21_scan_loop:
-    projection_value = fabs(car->pos_000 - scan_car->pos_000);
+    projection_value = fabs(car->position_x - scan_car->position_x);
     if (!(projection_value < 30.0)) {
         goto bloc21_next_scan_car;
     }
-    vertical_delta = fabs(car->pos_010 - scan_car->pos_010);
+    vertical_delta = fabs(car->position_z - scan_car->position_z);
     if (!(vertical_delta < 30.0)) {
         goto bloc21_next_scan_car;
     }
@@ -1397,14 +1395,14 @@ bloc21_next_scan_car:
 
 bloc21_after_scan_nearby_cars:
     if (nearby_car_found == 0) {
-        car->field_55c = 0;
+        car->is_flattened = 0;
         participant_offset = car_index + car_index * 8;
         participant_offset = car_index + participant_offset * 2;
         participant_offset = participant_offset * 4;
         participant = (FtRaceParticipantPartial *)(void *)
             ((unsigned char *)(void *)g_race_participant_base + participant_offset);
         if (participant->field_04 != 2 || car_index == 0) {
-            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_560 = 0;
+            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_flattening_locked = 0;
         }
 
         if (ft_scene_initialize_spatial_object(
@@ -1458,9 +1456,9 @@ bloc21_next_lane_copy:
             goto bloc21_lane_copy_loop;
         }
 
-        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_558 = 0;
-        if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_270 == 0) {
-            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_020 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_020 - 6.0;
+        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->flattened_frames = 0;
+        if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_airborne == 0) {
+            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->velocity_y = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->velocity_y - 6.0;
         }
         ft_sound_start_positional_sound(
             0,
@@ -1470,10 +1468,10 @@ bloc21_next_lane_copy:
             0x10000,
             0x55F0,
             0,
-            (float)(long)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_000,
-            (float)(long)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_010);
+            (float)(long)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_x,
+            (float)(long)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_z);
     } else {
-        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_558 = 200;
+        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->flattened_frames = 200;
     }
     goto bloc21_random_effect_gate;
 
@@ -1489,12 +1487,12 @@ bloc21_random_effect_gate:
     g_FtDynamicEffectCommand[0] = 1;
     g_FtDynamicEffectCommand[1] =
         (long)(((double)ft_math_draw_random_unit() * 50.0 +
-            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_000 - 25.0) * 1024.0);
+            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_x - 25.0) * 1024.0);
     g_FtDynamicEffectCommand[2] =
-        (long)((FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_008 + 10.0) * 1024.0);
+        (long)((FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_y + 10.0) * 1024.0);
     g_FtDynamicEffectCommand[3] =
         (long)(((double)ft_math_draw_random_unit() * 50.0 +
-            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_010 - 25.0) * 1024.0);
+            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_z - 25.0) * 1024.0);
     g_FtDynamicEffectCommand[4] =
         (long)(((double)ft_math_draw_random_unit() - 0.5) *
             1024.0);
@@ -1530,9 +1528,9 @@ bloc21_random_effect_gate:
 bloc22_after_random_effect:
     if (g_FtRaceModeByOffset552F10 != 2) {
         if (contact_flag_1c > 0) {
-            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->state_4844 = -contact_flag_1c;
+            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->network_event = -contact_flag_1c;
         } else if (surface_flag_28 > 0) {
-            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->state_4844 = surface_flag_28;
+            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->network_event = surface_flag_28;
         }
     }
 }
@@ -1588,8 +1586,8 @@ void ft_sim_rebuild_car_mesh(long car_index)
 
     ft_sound_start_positional_sound(
         0, 2, 6, 0, 0x10000u, 0x55F0u, 0,
-        (float)(long)FT_CAR_STATE_MOTION_CAR_POSITIONS[car_index].position_00,
-        (float)(long)FT_CAR_STATE_MOTION_CAR_POSITIONS[car_index].position_10);
+        (float)(long)FT_CAR_STATE_MOTION_CAR_POSITIONS[car_index].position_x,
+        (float)(long)FT_CAR_STATE_MOTION_CAR_POSITIONS[car_index].position_z);
 }
 
 

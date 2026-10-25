@@ -22,7 +22,7 @@ void ft_sim_emit_car_impact_sound_and_particles(long car_a, long car_b)
     unsigned char *motion_a;
     unsigned char *car_a_ptr;
     unsigned char *car_b_ptr;
-    FtCarRecSound *sound_car;
+    FtSimCar *sound_car;
     double spread;
 
     volume = (long)((fabs(
@@ -31,14 +31,14 @@ void ft_sim_emit_car_impact_sound_and_particles(long car_a, long car_b)
     if (volume > 65536)
         volume = 65536;
 
-    sound_car = (FtCarRecSound *)((unsigned char *)(*(FtCarRecSound * *)&g_car_state_base) + car_a * 18508);
-    ft_sound_start_positional_sound(0, 2, 0, 0, volume, 22000, 0, (float)sound_car->x, (float)sound_car->z);
+    sound_car = (FtSimCar *)((unsigned char *)(*(FtSimCar * *)&g_car_state_base) + car_a * 18508);
+    ft_sound_start_positional_sound(0, 2, 0, 0, volume, 22000, 0, (float)sound_car->position_x, (float)sound_car->position_z);
 
     count = 6;
     do {
         motion_a = (*(unsigned char * *)&g_car_motion_base) + car_a * 464;
-        car_a_ptr = (unsigned char *)(*(FtCarRecSound * *)&g_car_state_base) + car_a * 18508;
-        car_b_ptr = (unsigned char *)(*(FtCarRecSound * *)&g_car_state_base) + car_b * 18508;
+        car_a_ptr = (unsigned char *)(*(FtSimCar * *)&g_car_state_base) + car_a * 18508;
+        car_b_ptr = (unsigned char *)(*(FtSimCar * *)&g_car_state_base) + car_b * 18508;
         g_FtDynamicEffectCommand[0] = 5;
         g_FtDynamicEffectCommand[1] = (long)(FT_CAR_STATE_MOTION_D64(motion_a, 0x1c0) * 22282.24);
         /* Parenthesized: MSVC 4.2 would fold * 0.5 * 1024.0 into one constant. */

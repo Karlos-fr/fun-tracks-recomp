@@ -23,7 +23,7 @@
 // FUNCTION: FUNWIN 0x004449B0
 void EmitCarDynamicParticleEffects(int32_t car_index)
 {
-    FtCarPartial *car;
+    FtSimCar *car;
     FtCarParticleCommandPartial *command;
     int32_t car_offset;
     int32_t count;
@@ -35,22 +35,22 @@ void EmitCarDynamicParticleEffects(int32_t car_index)
     do {
         command = (FtCarParticleCommandPartial *)g_FtDynamicEffectCommand;
         command->type_00 = 1;
-        car = (FtCarPartial *)((uint8_t *)g_car_state_base + car_offset);
-        command->position_x_04 = (int32_t)(car->position_x_000 * 1024.0);
-        command->position_y_08 = (int32_t)(car->position_y_008 * 1024.0);
-        command->position_z_0c = (int32_t)(car->position_z_010 * 1024.0);
+        car = (FtSimCar *)((uint8_t *)g_car_state_base + car_offset);
+        command->position_x_04 = (int32_t)(car->position_x * 1024.0);
+        command->position_y_08 = (int32_t)(car->position_y * 1024.0);
+        command->position_z_0c = (int32_t)(car->position_z * 1024.0);
 
         value = (double)ft_math_draw_random_unit() * 1024.0;
         value -= 512.0;
-        value += car->velocity_x_018 * 512.0;
+        value += car->velocity_x * 512.0;
         converted = (int32_t)value;
         command->velocity_y_14 = converted ? 0x400 : 0x400;
         command->velocity_x_10 = converted;
 
         value = (double)ft_math_draw_random_unit() * 1024.0;
         value -= 512.0;
-        car = (FtCarPartial *)((uint8_t *)g_car_state_base + car_offset);
-        value += car->velocity_z_028 * 512.0;
+        car = (FtSimCar *)((uint8_t *)g_car_state_base + car_offset);
+        value += car->velocity_z * 512.0;
         command->velocity_z_18 = (int32_t)value;
 
         command->field_20 = 0;
@@ -63,15 +63,15 @@ void EmitCarDynamicParticleEffects(int32_t car_index)
         command->field_28 = 0;
 
         value = (double)ft_math_draw_random_unit() * 10.0;
-        car = (FtCarPartial *)((uint8_t *)g_car_state_base + car_offset);
-        command->field_3c = (int32_t)(value + car->particle_height_5b8);
+        car = (FtSimCar *)((uint8_t *)g_car_state_base + car_offset);
+        command->field_3c = (int32_t)(value + car->body_min_x);
         command->field_40 = 0;
         converted = (int32_t)((double)ft_math_draw_random_unit() * 30.0 - 15.0);
         ((FtCarParticleCommandPartial *)g_FtDynamicEffectCommand)->field_44 = converted;
-        car = (FtCarPartial *)((uint8_t *)g_car_state_base + car_offset);
-        command->field_48 = (int32_t)(car->axis_108 * 572.957795130822);
-        command->field_4c = (int32_t)(car->axis_f8 * 572.957795130822);
-        command->field_50 = (int32_t)(car->axis_110 * 572.957795130822);
+        car = (FtSimCar *)((uint8_t *)g_car_state_base + car_offset);
+        command->field_48 = (int32_t)(car->pitch_rad * 572.957795130822);
+        command->field_4c = (int32_t)(car->heading_rad * 572.957795130822);
+        command->field_50 = (int32_t)(car->roll_rad * 572.957795130822);
         command->field_58 = 14;
         command->field_54 = 0;
         ft_sim_insert_dynamic_world_object((const int32_t *)command);
@@ -81,22 +81,22 @@ void EmitCarDynamicParticleEffects(int32_t car_index)
     if ((int32_t)((double)ft_math_draw_random_unit() * 2.0) == 0) {
         command = (FtCarParticleCommandPartial *)g_FtDynamicEffectCommand;
         command->type_00 = 1;
-        car = (FtCarPartial *)((uint8_t *)g_car_state_base + car_offset);
-        command->position_x_04 = (int32_t)(car->position_x_000 * 1024.0);
-        command->position_y_08 = (int32_t)(car->position_y_008 * 1024.0);
-        command->position_z_0c = (int32_t)(car->position_z_010 * 1024.0);
+        car = (FtSimCar *)((uint8_t *)g_car_state_base + car_offset);
+        command->position_x_04 = (int32_t)(car->position_x * 1024.0);
+        command->position_y_08 = (int32_t)(car->position_y * 1024.0);
+        command->position_z_0c = (int32_t)(car->position_z * 1024.0);
 
         value = (double)ft_math_draw_random_unit() * 1024.0;
         value -= 512.0;
-        value += car->velocity_x_018 * 512.0;
+        value += car->velocity_x * 512.0;
         converted = (int32_t)value;
         command->velocity_x_10 = converted;
         command->velocity_y_14 = 0x400;
 
         value = (double)ft_math_draw_random_unit() * 1024.0;
         value -= 512.0;
-        car = (FtCarPartial *)((uint8_t *)g_car_state_base + car_offset);
-        value += car->velocity_z_028 * 512.0;
+        car = (FtSimCar *)((uint8_t *)g_car_state_base + car_offset);
+        value += car->velocity_z * 512.0;
         command->velocity_z_18 = (int32_t)value;
 
         command->field_1c = 0x400;
@@ -110,15 +110,15 @@ void EmitCarDynamicParticleEffects(int32_t car_index)
         command->field_28 = 0;
 
         value = (double)ft_math_draw_random_unit() * 10.0;
-        car = (FtCarPartial *)((uint8_t *)g_car_state_base + car_offset);
-        command->field_3c = (int32_t)(value + car->particle_height_5b8);
+        car = (FtSimCar *)((uint8_t *)g_car_state_base + car_offset);
+        command->field_3c = (int32_t)(value + car->body_min_x);
         command->field_40 = 0;
         converted = (int32_t)((double)ft_math_draw_random_unit() * 50.0 - 25.0);
-        car = (FtCarPartial *)((uint8_t *)g_car_state_base + car_offset);
+        car = (FtSimCar *)((uint8_t *)g_car_state_base + car_offset);
         command->field_44 = converted;
-        command->field_48 = (int32_t)(car->axis_108 * 572.957795130822);
-        command->field_4c = (int32_t)(car->axis_f8 * 572.957795130822);
-        command->field_50 = (int32_t)(car->axis_110 * 572.957795130822);
+        command->field_48 = (int32_t)(car->pitch_rad * 572.957795130822);
+        command->field_4c = (int32_t)(car->heading_rad * 572.957795130822);
+        command->field_50 = (int32_t)(car->roll_rad * 572.957795130822);
         command->field_58 = 25;
         command->field_54 = 0;
         ft_sim_insert_dynamic_world_object((const int32_t *)command);
@@ -136,7 +136,7 @@ void ft_sim_update_active_car_drive_response(long control_value)
 {
     /* Separate input/output lifetimes allow the original three double slots. */
     double divisor;
-    FtDriveResponseCarPartial *car;
+    FtSimCar *car;
     double *response_state;
     double output;
     double ratio;
@@ -147,10 +147,10 @@ void ft_sim_update_active_car_drive_response(long control_value)
 
     car = &FT_ACTIVE_CAR_DRIVE_RESPONSE_DRIVE_CARS[FT_ACTIVE_CAR_DRIVE_RESPONSE_ACTIVE_PARTICIPANT_INDEX];
     control = (double)control_value;
-    car->filtered_input_0b0 +=
-        (((car->drive_source_0a8 * 0.01) *
+    car->steering_angle_deg +=
+        (((car->steering_rate_deg * 0.01) *
             control) * 4.0 -
-            car->filtered_input_0b0) * 0.1;
+            car->steering_angle_deg) * 0.1;
 
     /* This initialization point preserves the split immediate stores of 0.3. */
     ratio = 0.3;
@@ -181,7 +181,7 @@ void ft_sim_update_active_car_drive_response(long control_value)
     }
 
     output = (5.0 /
-        ((FtDriveResponseCarPartial *)(g_car_state_base + car_offset))->response_scale_148) *
+        ((FtSimCar *)(g_car_state_base + car_offset))->grip) *
         (control * 0.01) * ratio;
     if (output == 0.0) {
         /* This existing coefficient has its own original 0.5 address; the
@@ -222,18 +222,18 @@ void ft_sim_update_car_direction_state(int32_t car_index)
     /* Keep the table B load before the comparison with table A. */
     threshold_b = ((const short *)FT_CAR_DIRECTION_STATE_DIRECTION_TABLE_B)[table_index];
     if (FT_CAR_DIRECTION_STATE_DIRECTION_TABLE_A[table_index] <= threshold_b &&
-            ((FT_CAR_DIRECTION_STATE_DIRECTION_STATE[car_index].direction_angle_90 >
+            ((FT_CAR_DIRECTION_STATE_DIRECTION_STATE[car_index].rear_slip_angle_rad >
                     -1.5707963267949 &&
-                FT_CAR_DIRECTION_STATE_DIRECTION_STATE[car_index].direction_angle_90 <
+                FT_CAR_DIRECTION_STATE_DIRECTION_STATE[car_index].rear_slip_angle_rad <
                     1.5707963267949) ||
-            FT_CAR_DIRECTION_STATE_DIRECTION_STATE[car_index].direction_angle_90 >
+            FT_CAR_DIRECTION_STATE_DIRECTION_STATE[car_index].rear_slip_angle_rad >
                 4.7123889803847)) {
         next_state = 2;
     } else {
         next_state = 1;
     }
 
-    if (FT_CAR_DIRECTION_STATE_DIRECTION_STATE[car_index].direction_state_27c != next_state) {
+    if (FT_CAR_DIRECTION_STATE_DIRECTION_STATE[car_index].gear != next_state) {
         ++FT_CAR_DIRECTION_STATE_DIRECTION_PARTICIPANT[car_index].direction_change_counter_10;
     } else {
         FT_CAR_DIRECTION_STATE_DIRECTION_PARTICIPANT[car_index].direction_change_counter_10 = 0;
@@ -242,14 +242,14 @@ void ft_sim_update_car_direction_state(int32_t car_index)
     participant = &FT_CAR_DIRECTION_STATE_DIRECTION_PARTICIPANT[car_index];
     if (participant->direction_change_counter_10 >
         participant->direction_change_threshold_14) {
-        if (FT_CAR_DIRECTION_STATE_DIRECTION_STATE[car_index].direction_state_27c != next_state &&
+        if (FT_CAR_DIRECTION_STATE_DIRECTION_STATE[car_index].gear != next_state &&
             participant->participant_type_04 != 1) {
             ft_sound_start_positional_sound(
                 0, 4, 2, 0, 0xD000u, 0x55F0u, 0,
-                (float)(int32_t)FT_CAR_DIRECTION_STATE_DIRECTION_STATE[car_index].sound_position_48,
-                (float)(int32_t)FT_CAR_DIRECTION_STATE_DIRECTION_STATE[car_index].sound_position_50);
+                (float)(int32_t)FT_CAR_DIRECTION_STATE_DIRECTION_STATE[car_index].rear_axle_x,
+                (float)(int32_t)FT_CAR_DIRECTION_STATE_DIRECTION_STATE[car_index].rear_axle_z);
         }
-        FT_CAR_DIRECTION_STATE_DIRECTION_STATE[car_index].direction_state_27c = next_state;
+        FT_CAR_DIRECTION_STATE_DIRECTION_STATE[car_index].gear = next_state;
     }
 }
 

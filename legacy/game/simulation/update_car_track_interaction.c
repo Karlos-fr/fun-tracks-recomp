@@ -157,7 +157,7 @@ void ft_sim_draw_bitmap_font_text_to_8bit_surface(
 #define FT_TWO_PI (FT_PI * 2.0)
 #define FT_HALF_PI (FT_PI / 2.0)
 #define FT_QUARTER_PI (FT_PI / 4.0)
-#define FT_TRACK_CARS FT_PTR(FtTrackInteractionCarState, g_car_state_base)
+#define FT_TRACK_CARS FT_PTR(FtSimCar, g_car_state_base)
 #define FT_TRACK_WORK FT_PTR(FtTrackInteractionWorkRecord, g_FtWorkAllocationByOffset5C2DE8)
 #define FT_BYTE_PTR(address) ((unsigned char *)(uintptr_t)(address))
 #define FT_LONG_AT_BASE(base, offset) (*(long *)(void *)(FT_BYTE_PTR(base) + (offset)))
@@ -184,7 +184,7 @@ void ft_sim_draw_bitmap_font_text_to_8bit_surface(
 void ft_sim_update_car_track_interaction(char car_index)
 {
     /* Existing local declarations ordered by whole-unit MSVC 4.2 comparison. */
-    FtTrackInteractionCarState *car;
+    FtSimCar *car;
     int car_offset;
     FtTrackInteractionEnvironmentEntry *environment;
     FtTrackInteractionRoadDetail *road_detail;
@@ -460,15 +460,15 @@ direction_selected:
     }
 
     /* 0041381B: sums of corresponding endpoint distances, not segment lengths. */
-    car = (FtTrackInteractionCarState *)(void *)(FT_BYTE_PTR(g_car_state_base) + car_offset);
-    ny0 = (double)next_y0 - car->field_10;
-    nx0 = (double)next_x0 - car->field_00;
-    dy0 = (double)current_y0 - car->field_10;
-    ny1 = (double)next_y1 - car->field_10;
-    dx0 = (double)current_x0 - car->field_00;
-    nx1 = (double)next_x1 - car->field_00;
-    dy1 = (double)current_y1 - car->field_10;
-    dx1 = (double)current_x1 - car->field_00;
+    car = (FtSimCar *)(void *)(FT_BYTE_PTR(g_car_state_base) + car_offset);
+    ny0 = (double)next_y0 - car->position_z;
+    nx0 = (double)next_x0 - car->position_x;
+    dy0 = (double)current_y0 - car->position_z;
+    ny1 = (double)next_y1 - car->position_z;
+    dx0 = (double)current_x0 - car->position_x;
+    nx1 = (double)next_x1 - car->position_x;
+    dy1 = (double)current_y1 - car->position_z;
+    dx1 = (double)current_x1 - car->position_x;
     distance_0 = sqrt(ny0 * ny0 + nx0 * nx0);
     distance_0 = sqrt(dy0 * dy0 + dx0 * dx0) + distance_0;
     distance_1 = sqrt(ny1 * ny1 + nx1 * nx1);
@@ -489,13 +489,13 @@ direction_selected:
 
     /* 004139BD: after an accepted crossing, candidate is decremented while
      * the midpoint still belongs to the previously tested sample. */
-    car = (FtTrackInteractionCarState *)(void *)(FT_BYTE_PTR(g_car_state_base) + car_offset);
+    car = (FtSimCar *)(void *)(FT_BYTE_PTR(g_car_state_base) + car_offset);
     /* Reload after the work-state store: original 00413987 also reloads the owner. */
     /* 00413987: the original walks the four current contact slots but never
      * uses the result; MSVC 4.2 keeps only the empty counted loop. */
     next_entry = 0;
     for (sample_index = 0; sample_index < 4; sample_index++) {
-        if (car->current_slots_150[sample_index] != 0) {
+        if (car->wheel_surface_codes[sample_index] != 0) {
             next_entry++;
         }
     }
@@ -506,7 +506,7 @@ direction_selected:
         midpoint_x = (double)(current_x0 + (endpoint_a->field_0e - current_x0) / 2);
         current_y0 = endpoint_a->field_0a;
         midpoint_y = (double)(current_y0 + (endpoint_a->field_16 - current_y0) / 2);
-        bearing = atan2(midpoint_y - car->field_10, midpoint_x - car->field_00);
+        bearing = atan2(midpoint_y - car->position_z, midpoint_x - car->position_x);
 
         for (sample_index = 0; sample_index <= candidate; sample_index++) {
             angle_a = atan2(midpoint_y - samples[sample_index]->field_1e,
@@ -658,7 +658,7 @@ crossing_found:
     }
 
     /* 00414014: keep the two different angle-normalization orders. */
-    bearing = atan2(midpoint_y - car->field_10, midpoint_x - car->field_00);
+    bearing = atan2(midpoint_y - car->position_z, midpoint_x - car->position_x);
     angle_a = FT_DOUBLE_AT_BASE(car, 0x100) -
         FT_DOUBLE_AT_BASE(car, 0xF8);
     if (angle_a < -FT_PI) angle_a += FT_TWO_PI;
@@ -699,8 +699,8 @@ crossing_found:
     nearest_index = -1;
     for (sample_index = 0; sample_index < g_sim_active_car_count; sample_index++) {
         if (sample_index != input_index) {
-            dy0 = car->field_10 - FT_TRACK_CARS[sample_index].field_10;
-            dx0 = car->field_00 - FT_TRACK_CARS[sample_index].field_00;
+            dy0 = car->position_z - FT_TRACK_CARS[sample_index].position_z;
+            dx0 = car->position_x - FT_TRACK_CARS[sample_index].position_x;
             distance_0 = sqrt(dy0 * dy0 + dx0 * dx0);
             if (distance_0 < nearest_distance) {
                 nearest_index = sample_index;
@@ -781,7 +781,7 @@ crossing_found:
     ((FtTrackInteractionWorkRecord *)(FT_BYTE_PTR(g_FtWorkAllocationByOffset5C2DE8) + work_offset))
     if (fabs(road_delta) > 1.4 ||
         (FT_DOUBLE_AT_BASE(g_car_motion_base, input_index * 464 + 0x98) < (25.0 / 3.6) &&
-            car->field_270 == 0) ||
+            car->is_airborne == 0) ||
         ((double)FT_CURRENT_WORK->field_60 > 43.199999999999996 &&
             ((g_app_selected_track_index == 1 && direction_index > 84 &&
                 direction_index < 95 && FT_CURRENT_WORK->field_58 < 0.0) ||
@@ -820,8 +820,8 @@ crossing_found:
         if (timer_value > 97.19999999999999 && timer_value < 107.99999999999999) {
             FT_CURRENT_WORK->output_74 = 0.0;
         }
-        if (car->field_270 != 0) FT_CURRENT_WORK->output_74 = 0.0;
-        if (car->field_534 == 100.0 && car->field_270 == 0 && brake == 0 &&
+        if (car->is_airborne != 0) FT_CURRENT_WORK->output_74 = 0.0;
+        if (car->turbo_charge == 100.0 && car->is_airborne == 0 && brake == 0 &&
             ((FT_CURRENT_WORK->field_20 * 0.13 + 1.07 > curve_factor &&
                 selected_delta > 3 && fabs(FT_CURRENT_WORK->output_74) <
                     FT_CURRENT_WORK->field_20 * 5.0 + 3.0) || special_gate) &&

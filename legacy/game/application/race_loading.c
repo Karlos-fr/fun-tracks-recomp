@@ -556,7 +556,7 @@ extern char g_track_directory_prefix[64];
 extern uint8_t g_FtObservedAbsoluteData_00563C14[8];
 extern int g_FtObservedAbsoluteData_00563D8C;
 extern int g_app_host_restart_notification_age;
-extern int g_FtSessionEntryFlags5C3240[237];
+extern int g_net_session_player_ready_flags[237];
 extern FtAddress32 g_world_spatial_object_pool;
 
 #define FT_ARENA_ALLOCATED_BYTES g_FtArenaAllocatedByteCountByOffset494960
@@ -587,7 +587,7 @@ extern FtAddress32 g_world_spatial_object_pool;
     (*(int *)(g_FtObservedAbsoluteData_00563C14 + 0x4))
 #define FT_NETWORK_ROSTER_STATE g_FtObservedAbsoluteData_00563D8C
 #define FT_HOST_RESTART_NOTIFICATION_AGE g_app_host_restart_notification_age
-#define FT_SESSION_ENTRY_FLAGS g_FtSessionEntryFlags5C3240
+#define FT_SESSION_ENTRY_FLAGS g_net_session_player_ready_flags
 #define FT_WORLD_SPATIAL_OBJECT_POOL g_world_spatial_object_pool
 
 /* Origine : 0x00418C30 LoadLevelSurface. */
