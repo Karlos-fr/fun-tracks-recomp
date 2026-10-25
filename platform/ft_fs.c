@@ -178,7 +178,10 @@ static void resolve_path(const char *game_path, char *resolved)
 
         SDL_memcpy(element, cursor, element_length);
         element[element_length] = '\0';
-        if (is_searching && find_entry_ignoring_case(resolved, element, found)) {
+        if (SDL_strcmp(element, "..") == 0) {
+            /* Dossier parent : absent des listes de dossier, gardé tel quel. */
+            append_text(resolved, element);
+        } else if (is_searching && find_entry_ignoring_case(resolved, element, found)) {
             append_text(resolved, found);
         } else {
             is_searching = false;
