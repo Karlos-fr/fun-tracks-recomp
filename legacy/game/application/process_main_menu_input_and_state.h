@@ -2,6 +2,7 @@
 #define FUNTRACKS_APPLICATION_PROCESS_MAIN_MENU_INPUT_AND_STATE_H
 
 #include "application/main_menu_runtime.h"
+#include "application/menu_pages.h"
 
 extern FtMenuTextElement g_menu_en_track_tokyo_bullet_captions[4];
 extern FtMenuItem g_menu_en_track_items[7];
@@ -635,14 +636,13 @@ extern FtMenuTextElement g_menu_fr_main_quit_captions[2];
 extern FtMenuItem g_menu_fr_main_items[5];
 extern FtMenuObjectRecord g_menu_fr_pages[24];
 extern FtMenuObjectRecord *g_menu_fr_screens[128];
-extern FtAddress32 g_FtObservedDataBlock_00404A40_00490788[150];
+extern FtAddress32 g_menu_default_language_pages[150];
 extern int16_t g_render_default_transitions[25][32];
 extern int32_t g_FtCheatStateDirtyFlagByOffset4BE58C;
 extern int32_t g_FtCheatIndexOrderByOffset4BE6E0[11];
 extern int32_t g_FtCheatSelectionRefreshFlagByOffset4BE728;
-extern unsigned char g_FtObservedDataBlock_00404A40_004BE768[100];
 extern int32_t g_FtCheatIndexCountByOffset4BE858;
-extern unsigned char g_FtObservedDataBlock_00404A40_004BE8C8[600];
+extern FtAddress32 g_menu_language_pages[6][25];
 extern uint8_t g_FtObservedDataBlock_00404A40_004BEB20[24];
 extern uint8_t g_FtObservedDataBlock_00404A40_004BFB18[21];
 extern int32_t g_keyboard_cheat_toggle_flags[10];

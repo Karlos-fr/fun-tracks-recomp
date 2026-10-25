@@ -2,6 +2,7 @@
 #define FUNTRACKS_INPUT_MODE_SWITCH_H
 
 #include "application/record_bank_storage.h"
+#include "application/menu_pages.h"
 #include "application/menu_network_session.h"
 #include "reconstruction/absolute_symbols.h"
 
@@ -53,7 +54,6 @@ typedef struct FtOptionRecord {
     int value;
 } FtOptionRecord;
 
-extern unsigned char g_FtObservedDataBlock_00404A40_004BE768[100];
 extern int32_t g_FtCheatIndexOrderByOffset4BE6E0[11];
 extern FtAddress32 g_FtObservedPointer_0047E558[12];
 

@@ -1,6 +1,7 @@
 #ifndef FUNTRACKS_DISPLAY_MENU_RUNTIME_H
 #define FUNTRACKS_DISPLAY_MENU_RUNTIME_H
 #include "base_types.h"
+#include "application/menu_pages.h"
 #include "application/menu_network_session.h"
 #include "renderer/cdp_types.h"
 #include "renderer/software_render_parameters.h"
@@ -77,7 +78,6 @@ extern long g_menu_pending_network_role_selection;
 extern FtAddress32 g_menu_blend_palette;
 extern long g_menu_selector_spin_time;
 extern long g_FtCheatSelectionRefreshFlagByOffset4BE728;
-extern unsigned char g_FtObservedDataBlock_00404A40_004BE768[100];
 extern FtAddress32 g_menu_track_sprites;
 extern FtAddress32 g_menu_credits_first_sprite;
 extern long g_menu_is_settings_saved;

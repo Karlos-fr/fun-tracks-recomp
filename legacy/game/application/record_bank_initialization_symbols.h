@@ -2,6 +2,7 @@
 #define FUNTRACKS_RECORD_BANK_INITIALIZATION_SYMBOLS_H
 
 #include "record_bank_initialization.h"
+#include "application/menu_pages.h"
 #include "settings/game_settings.h"
 
 /* Names of the record bank fields, read in the data that holds them. */
@@ -30,7 +31,7 @@ extern long ft_app_initialize_renderer_interaction_state(void);
 #define g_FtTokyoBulletLabel g_FtObservedDataBlock_00404A40_0047DFA0[6]
 #define g_FtMoosejawFallsLabel g_FtObservedDataBlock_00404A40_0047DFA0[7]
 #define g_display_dimensions ((FtDisplayDimensionPair *)g_display_dimensions)
-#define g_FtInitialMenuObjectTable ((unsigned long *)g_FtObservedDataBlock_00404A40_004BE768)
+#define g_FtInitialMenuObjectTable ((unsigned long *)g_menu_pages)
 #define g_FtDefaultConfigurationWords ((unsigned long *)g_app_default_configuration_word_storage)
 #define g_FtConfigurationWords ((unsigned long *)&g_settings_menu.track_records[0].race.names[0][0])
 #define g_FtRendererSharedState (*(unsigned long *)&g_FtSoundQueueEnabledByOffset4BE874)
@@ -66,9 +67,9 @@ extern long ft_app_initialize_renderer_interaction_state(void);
  * routine). The renderer default tables (0x0047DF68, 0x0047DE68, 0x004909E0)
  * have no owner in src/ yet and keep their original numbers. */
 struct FtMenuObjectRecord;
-extern FtAddress32 g_FtObservedDataBlock_00404A40_00490788[150];
+extern FtAddress32 g_menu_default_language_pages[150];
 extern unsigned char g_direct_input_state_bytes[256];
-extern unsigned char g_FtObservedDataBlock_00404A40_004BE8C8[600];
+extern FtAddress32 g_menu_language_pages[6][25];
 extern struct FtMenuObjectRecord g_menu_en_main;
 extern struct FtMenuObjectRecord g_menu_en_options;
 extern struct FtMenuObjectRecord g_menu_en_multiplayer;
@@ -127,15 +128,15 @@ extern struct FtMenuObjectRecord *g_menu_fr_screens[128];
 #define FT_INITIAL_MENU_OBJECT23_ADDRESS FT_ADDRESS_OF(&g_menu_en_restore_settings_confirmation)
 #define FT_INITIAL_MENU_OBJECT24_ADDRESS FT_ADDRESS_OF(&g_menu_en_reset_ghost_confirmation)
 /* 0x004BE768: 25 menu object pointers, walked by byte offset. */
-#define FT_INITIAL_MENU_OBJECT_TABLE_BYTES (g_FtObservedDataBlock_00404A40_004BE768)
+#define FT_INITIAL_MENU_OBJECT_TABLE_BYTES ((unsigned char *)g_menu_pages)
 /* 0x004BFA87: the 25 selection indices live at byte 1287 of the 1431-byte
  * serialized input configuration. */
 #define FT_MENU_SELECTION_INDICES ((unsigned long *)&g_settings_menu.menu_option_values[0])
 #define FT_SERIALIZED_INPUT_CONFIGURATION_ADDRESS FT_ADDRESS_OF(&g_settings_menu)
 /* 0x00490788: six original 100-byte menu object pointer tables. */
-#define FT_ORIGINAL_MENU_OBJECT_TABLE_BYTES ((unsigned char *)g_FtObservedDataBlock_00404A40_00490788)
+#define FT_ORIGINAL_MENU_OBJECT_TABLE_BYTES ((unsigned char *)g_menu_default_language_pages)
 /* 0x004BE8C8: the six runtime copies of those tables. */
-#define FT_MENU_OBJECT_POINTER_BANK_BYTES (g_FtObservedDataBlock_00404A40_004BE8C8)
+#define FT_MENU_OBJECT_POINTER_BANK_BYTES ((unsigned char *)g_menu_language_pages)
 #define FT_MENU_OBJECT_BANK_STORAGE1_ADDRESS FT_ADDRESS_OF(g_menu_de_screens)
 #define FT_MENU_OBJECT_BANK_STORAGE2_ADDRESS FT_ADDRESS_OF(g_menu_it_screens)
 #define FT_MENU_OBJECT_BANK_STORAGE0_ADDRESS FT_ADDRESS_OF(g_menu_en_screens)

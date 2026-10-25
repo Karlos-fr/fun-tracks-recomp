@@ -22,6 +22,7 @@ extern "C" {
 #include "application/menu_text_tables.h"
 
 #include "base_types.h"
+#include "application/menu_pages.h"
 #include "application/menu_network_session.h"
 #include "renderer/cdp_types.h"
 
@@ -33,7 +34,6 @@ extern "C" {
 
 #include "base_types.h"
 
-extern uint8_t g_FtObservedDataBlock_00404A40_004BE768[100];
 
 extern FtMenuTextElement g_menu_en_track_moosejaw_falls_captions[4];
 extern FtMenuTextElement g_menu_en_track_gold_rush_captions[4];
@@ -3024,8 +3024,7 @@ extern double g_menu_voice_timer;
  * MSVC 4.2 allocates registers from the count of names declared before a
  * routine: each new name here is balanced by a removed unused one or by a
  * parameter of FtRaceResultsCompilationContext (see the unit manifest). */
-extern unsigned char g_FtObservedDataBlock_00404A40_004BE768[100];
-extern unsigned char g_FtObservedDataBlock_00404A40_004BE8C8[600];
+extern FtAddress32 g_menu_language_pages[6][FT_MENU_PAGE_COUNT];
 extern FtAddress32 g_FtObservedPointer_0047DC48;
 extern double g_menu_ripple_in_time;
 extern FtAddress32 g_menu_palette;
@@ -3099,8 +3098,8 @@ extern void __cdecl SetInputCounterByOffset4C4E5C(int value);  /* 00410CB0 */
 #define FT_MENU_VOICE_TIMER_HIGH ((((long *)&g_menu_voice_timer))[1])
 #define FT_MENU_GRAPHICS_DISPATCH_VALUE (*(long *)&g_menu_white_palette)
 
-#define g_FtCheatTargetRecordPointerAByOffset4BE778 (*(unsigned char * *)&(*(FtAddress32 *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x10)))
-#define g_FtCheatTargetRecordPointerBByOffset4BE77C (*(unsigned char * *)&(*(FtAddress32 *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x14)))
+#define g_FtCheatTargetRecordPointerAByOffset4BE778 (*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR])
+#define g_FtCheatTargetRecordPointerBByOffset4BE77C (*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_PLAYER2_CAR])
 #define g_FtCheatStateDirtyFlagByOffset4BE58C (*(int *)&g_FtCheatStateDirtyFlagByOffset4BE58C)
 #define g_FtCheatIndexCountByOffset4BE858 (*(int *)&g_FtCheatIndexCountByOffset4BE858)
 #define g_FtCheatSelectionRefreshFlagByOffset4BE728 (*(int *)&g_FtCheatSelectionRefreshFlagByOffset4BE728)
@@ -3176,7 +3175,7 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
     cmd = command;
 
     /* Some menu contexts swallow the cmd immediately. */
-    if ((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x20)) == (*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320)) {
+    if ((*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_NETWORK_SESSION]) == (*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320)) {
         if (cmd == (signed char)0xFA && g_menu_network_session.role == 4) {
             return 0x441;
         }
@@ -3197,9 +3196,9 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
         }
     }
 
-    if ((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x3c)) == (*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320)) {
+    if ((*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_RACE_OPTIONS]) == (*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320)) {
         if (g_FtRendererSavedCurrentEntryIndex4C532C == 0) {
-            if (*(int *)(*(unsigned char **)((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x3c)) + 0x10) + 8) == 0) {
+            if (*(int *)(*(unsigned char **)((*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_RACE_OPTIONS]) + 0x10) + 8) == 0) {
                 if (abs_command == 3) {
                     ft_gfx_start_non_positional_sound(0, 2, 0xFDE8, 0x55F0);
                     return 0x441;
@@ -3208,7 +3207,7 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
         }
     }
 
-    if ((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x54)) != (*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320)) {
+    if ((*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_LANGUAGE]) != (*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320)) {
         switch (abs_command) {
         case 1: ft_gfx_start_non_positional_sound(0, 1, 0xC350, 0x55F0); break;
         case 2: ft_gfx_start_non_positional_sound(0, 1, 0xC350, 0x55F0); break;
@@ -3220,7 +3219,7 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
     }
 
     /* Paired state toggles. */
-    if ((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x2c)) == (*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320) && g_FtRendererSavedCurrentEntryIndex4C532C == 2 &&
+    if ((*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_PLAYER1_OPTIONS]) == (*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320) && g_FtRendererSavedCurrentEntryIndex4C532C == 2 &&
         (g_settings_menu.player_controls[1] == 1 || g_settings_menu.player_controls[1] == 2)) {
         if (g_settings_menu.player_controls[0] == 0 && cmd == 3) {
             g_settings_menu.player_controls[0] = 2;
@@ -3229,7 +3228,7 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
         }
     }
 
-    if ((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x30)) == (*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320) && g_FtRendererSavedCurrentEntryIndex4C532C == 2 &&
+    if ((*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_PLAYER2_OPTIONS]) == (*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320) && g_FtRendererSavedCurrentEntryIndex4C532C == 2 &&
         (g_settings_menu.player_controls[0] == 1 || g_settings_menu.player_controls[0] == 2)) {
         if (g_settings_menu.player_controls[1] == 0 && cmd == 3) {
             g_settings_menu.player_controls[1] = 2;
@@ -3239,7 +3238,7 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
     }
 
     /* Resource-selection/menu page. */
-    if ((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x54)) == (*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320)) {
+    if ((*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_LANGUAGE]) == (*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320)) {
         if (cmd != 0) {
             g_menu_resource_page_command_seen = 1;
         }
@@ -3256,8 +3255,8 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
             g_menu_language_index = 5;
             (*(int *)(g_FtObservedDataBlock_00404A40_004C50E4 + 0x4)) = (*(int *)(g_FtObservedDataBlock_00404A40_004BEB20 + 0x14));
             candidate_output = (int *)g_FtCheatIndexOrderByOffset4BE6E0;
-            /* Reload the initial object table from runtime bank 5 (byte 500). */
-            memcpy(g_FtObservedDataBlock_00404A40_004BE768, g_FtObservedDataBlock_00404A40_004BE8C8 + 500, 100);
+            /* Pages françaises (langue 5). */
+            memcpy(g_menu_pages, g_menu_language_pages[5], sizeof(g_menu_pages));
             }
 
             candidate_count = 0;
@@ -3325,24 +3324,24 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
         }
     }
 
-    if ((*(unsigned char * *)g_FtObservedDataBlock_00404A40_004BE768) == (*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320) && cmd == (signed char)0xFA) {
+    if ((*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_MAIN]) == (*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320) && cmd == (signed char)0xFA) {
         return 0x441;
     }
-    if ((*(unsigned char * *)g_FtObservedDataBlock_00404A40_004BE768) == (*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320) && cmd == 6) {
-        *(unsigned short *)(*(unsigned char **)((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0xc)) + 0x10) + 0x1A) = 1;
+    if ((*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_MAIN]) == (*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320) && cmd == 6) {
+        *(unsigned short *)(*(unsigned char **)((*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_GAME_MODE]) + 0x10) + 0x1A) = 1;
     }
 
-    if ((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x8)) == (*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320) && cmd == 6) {
-        int toggled = *(int *)((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x8)) + 0x14);
+    if ((*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_MULTIPLAYER]) == (*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320) && cmd == 6) {
+        int toggled = *(int *)((*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_MULTIPLAYER]) + 0x14);
         toggled ^= 1;
-        *(unsigned short *)(*(unsigned char **)((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0xc)) + 0x10) + 0x1A) = (unsigned short)toggled;
-        if (*(unsigned short *)(*(unsigned char **)((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0xc)) + 0x10) + 0x1A) == 0 &&
-            *(int *)((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0xc)) + 0x14) == 0) {
-            *(int *)((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0xc)) + 0x14) = 1;
+        *(unsigned short *)(*(unsigned char **)((*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_GAME_MODE]) + 0x10) + 0x1A) = (unsigned short)toggled;
+        if (*(unsigned short *)(*(unsigned char **)((*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_GAME_MODE]) + 0x10) + 0x1A) == 0 &&
+            *(int *)((*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_GAME_MODE]) + 0x14) == 0) {
+            *(int *)((*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_GAME_MODE]) + 0x14) = 1;
         }
     }
 
-    if ((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x18)) == (*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320) && (abs_command == 1 || abs_command == 2)) {
+    if ((*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_TRACK]) == (*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320) && (abs_command == 1 || abs_command == 2)) {
         if (g_menu_selector_spin_time == 0 ||
             (double)g_menu_selector_spin_time > 200.0) {
             if (g_menu_selector_spin_time == 0) {
@@ -3358,11 +3357,11 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
     {
     unsigned char *list_record;
     list_record = (*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320);
-    if ((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x34)) == list_record && g_FtRendererSavedMode4C5334 == 3) {
+    if ((*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_PLAYER1_KEYS]) == list_record && g_FtRendererSavedMode4C5334 == 3) {
         int count;
         int selected_index;
         i = 0;
-        if ((count = *(int *)((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x34)) + 0x0C)) > i) {
+        if ((count = *(int *)((*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_PLAYER1_KEYS]) + 0x0C)) > i) {
             selected_index = *(int *)((*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320) + 0x14);
             do {
                 if (selected_index != i) {
@@ -3370,7 +3369,7 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
                      * under MSVC 4.2, removing the extra [EBP+0] byte. The
                      * default-only switch emits no dispatch instruction. */
                     switch ((int)(list_record = *(unsigned char **)(
-                        *(unsigned char **)((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x34)) + 0x10) + i * 28 + 0x16))) {
+                        *(unsigned char **)((*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_PLAYER1_KEYS]) + 0x10) + i * 28 + 0x16))) {
                     default:
                         if (**(unsigned char **)(list_record + 4) == input_code) {
                             g_menu_is_key_conflict_shown = 1;
@@ -3380,7 +3379,7 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
                         }
                     }
                 }
-                if (**(unsigned char **)(*(unsigned char **)(*(unsigned char **)((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x38)) + 0x10) + i * 28 + 0x16) + 4) == input_code) {
+                if (**(unsigned char **)(*(unsigned char **)(*(unsigned char **)((*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_PLAYER2_KEYS]) + 0x10) + i * 28 + 0x16) + 4) == input_code) {
                     g_menu_is_key_conflict_shown = 1;
                     SetInputCounterByOffset4C4E5C(0x44C);
                     ft_gfx_start_non_positional_sound(0, 2, 0xFDE8, 0x55F0);
@@ -3392,20 +3391,20 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
     }
     }
 
-    if ((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x38)) == (*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320) && g_FtRendererSavedMode4C5334 == 3) {
+    if ((*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_PLAYER2_KEYS]) == (*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320) && g_FtRendererSavedMode4C5334 == 3) {
         int count;
         int selected_index;
         i = 0;
-        if ((count = *(int *)((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x38)) + 0x0C)) > i) {
+        if ((count = *(int *)((*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_PLAYER2_KEYS]) + 0x0C)) > i) {
             selected_index = *(int *)((*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320) + 0x14);
             do {
-                if (selected_index != i && **(unsigned char **)(*(unsigned char **)(*(unsigned char **)((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x38)) + 0x10) + i * 28 + 0x16) + 4) == input_code) {
+                if (selected_index != i && **(unsigned char **)(*(unsigned char **)(*(unsigned char **)((*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_PLAYER2_KEYS]) + 0x10) + i * 28 + 0x16) + 4) == input_code) {
                     g_menu_is_key_conflict_shown = 1;
                     SetInputCounterByOffset4C4E5C(0x44C);
                     ft_gfx_start_non_positional_sound(0, 2, 0xFDE8, 0x55F0);
                     return 0x441;
                 }
-                if (**(unsigned char **)(*(unsigned char **)(*(unsigned char **)((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x34)) + 0x10) + i * 28 + 0x16) + 4) == input_code) {
+                if (**(unsigned char **)(*(unsigned char **)(*(unsigned char **)((*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_PLAYER1_KEYS]) + 0x10) + i * 28 + 0x16) + 4) == input_code) {
                     g_menu_is_key_conflict_shown = 1;
                     SetInputCounterByOffset4C4E5C(0x44C);
                     ft_gfx_start_non_positional_sound(0, 2, 0xFDE8, 0x55F0);
@@ -3458,11 +3457,11 @@ extern int32_t g_FtCheatIndexCountByOffset4BE858;
 #define FT_CHEAT_SELECTION_REFRESH \
     g_FtCheatSelectionRefreshFlagByOffset4BE728
 #define FT_CHEAT_TARGET_RECORD_A \
-    (*(FtAddress32 *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x10))
+    g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR]
 #define FT_CHEAT_TARGET_RECORD_B \
-    (*(FtAddress32 *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x14))
+    g_menu_pages[FT_MENU_PAGE_PLAYER2_CAR]
 #define FT_CHEAT_TARGET_RECORD_C \
-    (*(FtAddress32 *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x3c))
+    g_menu_pages[FT_MENU_PAGE_RACE_OPTIONS]
 #define FT_CHEAT_INDEX_COUNT g_FtCheatIndexCountByOffset4BE858
 
 char *ft_platform_find_and_consume_keyboard_cheat_code(char *cheat_code);
@@ -9303,8 +9302,9 @@ FtMenuObjectRecord *g_menu_fr_screens[128] = {
     0, 0, 0, 0, 0, 0, 0
 };
 
-// GLOBAL: FUNWIN 0x00490788
-FtAddress32 g_FtObservedDataBlock_00404A40_00490788[150] = {
+/** Tables d'origine des pages : 25 pages par langue, 6 langues, dans l'ordre de FtMenuPage. */
+/* Origine : 0x00490788 g_FtObservedDataBlock_00404A40_00490788. */
+FtAddress32 g_menu_default_language_pages[150] = {
     (FtAddress32)&g_menu_en_main,
     (FtAddress32)&g_menu_en_options,
     (FtAddress32)&g_menu_en_multiplayer,
@@ -9852,11 +9852,13 @@ int16_t g_render_default_transitions[25][32] = {
 /* Uninitialized menu/input storage (this object's .bss). Their object of
  * origin is not proven: the original interleaves them with other objects'
  * uninitialized data. */
-// GLOBAL: FUNWIN 0x004BE768
-unsigned char g_FtObservedDataBlock_00404A40_004BE768[100];
+/** Pages de la langue courante, copiées depuis g_menu_language_pages au changement de langue. */
+/* Origine : 0x004BE768 g_FtObservedDataBlock_00404A40_004BE768. */
+FtAddress32 g_menu_pages[FT_MENU_PAGE_COUNT];
 
-// GLOBAL: FUNWIN 0x004BE8C8
-unsigned char g_FtObservedDataBlock_00404A40_004BE8C8[600];
+/** Pages de chaque langue (0 anglais à 5 français), recopiées au démarrage depuis g_menu_default_language_pages. */
+/* Origine : 0x004BE8C8 g_FtObservedDataBlock_00404A40_004BE8C8. */
+FtAddress32 g_menu_language_pages[6][FT_MENU_PAGE_COUNT];
 
 extern uint8_t g_FtObservedDataBlock_00404A40_004BEB20[24];
 

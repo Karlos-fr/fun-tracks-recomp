@@ -4,6 +4,7 @@
  * process_main_menu_input_and_state.c, update_and_render_main_menu.c and
  * render_main_menu_screen.c. */
 #include "base_types.h"
+#include "application/menu_pages.h"
 #include "application/menu_network_session.h"
 #include "renderer/cdp_types.h"
 #include "renderer/software_render_parameters.h"
@@ -20,8 +21,7 @@ char *ft_app_format_duration_for_race_results(double elapsed_seconds);
 void ft_app_render_menu_world_object_preview(long object_key, long angle_delta, double preview_scale, long x_offset, long y_offset);
 void ft_app_advance_and_submit_software_render_frame(void);
 void ft_app_initialize_input_defaults(void);
-extern unsigned char g_FtObservedDataBlock_00404A40_004BE768[100];
-extern unsigned char g_FtObservedDataBlock_00404A40_004BE8C8[600];
+extern FtAddress32 g_menu_language_pages[6][25];
 /* File reads and default initialization cover this complete serialized block.
  * Individual fields remain byte views: this is not a recovered full schema. */
 typedef struct FtInputDefaultsSerializedBlock {
@@ -216,7 +216,6 @@ extern long g_menu_is_page_changed;
 extern uint8_t g_FtObservedAbsoluteData_00563C58[8];
 extern uint8_t g_FtObservedByteLookup_0047DC68[256];
 extern uint8_t g_FtObservedByteLookup_0047DD68[256];
-extern uint8_t g_FtObservedDataBlock_00404A40_004BE768[100];
 extern uint8_t g_FtObservedInitializedBlock_0047E4D8[128];
 extern int32_t g_menu_renderer_offsets[8];
 extern uint8_t g_FtOpaqueZeroFillRegion_004BE7D0[48];

@@ -8,6 +8,7 @@
  */
 
 #include "application/record_bank_storage.h"
+#include "application/menu_pages.h"
 #include "settings/game_settings.h"
 #include "reconstruction/absolute_symbols.h"
 #include "platform/reset_menu_input_and_selection_state.h"
@@ -150,7 +151,7 @@ void ft_sys_reset_menu_input_and_selection_state(void)
 
     for (offset = 0; offset < 100; offset += 4) {
         *(int *)((char *)((int *)&g_settings_menu.menu_option_values[0]) + offset) =
-            (*(FtOptionRecord **)((char *)((FtOptionRecord * *)g_FtObservedDataBlock_00404A40_004BE768) + offset))->value;
+            (*(FtOptionRecord **)((char *)((FtOptionRecord **)g_menu_pages) + offset))->value;
     }
 
     if (g_settings_menu.menu_option_values[0] == 1) {

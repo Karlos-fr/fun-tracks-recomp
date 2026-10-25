@@ -17,6 +17,7 @@
 extern "C" {
 
 #include "renderer/update_frontend_sequence_frame.h"
+#include "application/menu_pages.h"
 #include "renderer/configure_current_display_mode.h"
 #include "renderer/initialize_menu_resources_and_state.h"
 #include "renderer/apply_animated_menu_framebuffer_ripple.h"
@@ -54,10 +55,10 @@ extern "C" {
 #define FT_FRONTEND_FILE_REQUEST g_menu_network_session.sync_stage
 #define FT_FRONTEND_PALETTE_DEST (*(unsigned long *)&g_menu_blend_palette)
 #define FT_FRONTEND_FLASH_COUNTER g_menu_selector_spin_time
-#define FT_FRONTEND_TARGET_C FT_ADDRESS_IN((g_FtObservedDataBlock_00404A40_004BE768 + 24), 0)
-#define FT_FRONTEND_TARGET_D FT_ADDRESS_IN((g_FtObservedDataBlock_00404A40_004BE768 + 24), 4)
-#define FT_FRONTEND_TARGET_E FT_ADDRESS_IN((g_FtObservedDataBlock_00404A40_004BE768 + 24), 8)
-#define FT_FRONTEND_TARGET_F FT_ADDRESS_IN((g_FtObservedDataBlock_00404A40_004BE768 + 64), 20)
+#define FT_FRONTEND_TARGET_C g_menu_pages[FT_MENU_PAGE_TRACK]
+#define FT_FRONTEND_TARGET_D g_menu_pages[FT_MENU_PAGE_NETWORK_ROLE]
+#define FT_FRONTEND_TARGET_E g_menu_pages[FT_MENU_PAGE_NETWORK_SESSION]
+#define FT_FRONTEND_TARGET_F g_menu_pages[FT_MENU_PAGE_LANGUAGE]
 #define FT_FRONTEND_FILE_WRITTEN g_menu_is_settings_saved
 /* Double view of owner 0x004BE844 + 12; no separate storage is defined here.
  * A scalar declaration preserves the original FPU operand order. */
@@ -374,10 +375,10 @@ long ft_gfx_update_frontend_sequence_frame(void)
             input_record = FT_FRONTEND_PAD_RECORD;
             do {
                 if (input_record == FT_FRONTEND_PAD_RECORD) {
-                    if ((*(FtAddress32 *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x14)) == g_FtRendererSavedCurrentObject4C5320) goto next_input_record;
+                    if (g_menu_pages[FT_MENU_PAGE_PLAYER2_CAR] == g_FtRendererSavedCurrentObject4C5320) goto next_input_record;
                 }
                 if (input_record == FT_FRONTEND_PAD_RECORD + 68) {
-                    if ((*(FtAddress32 *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x10)) == g_FtRendererSavedCurrentObject4C5320) goto next_input_record;
+                    if (g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR] == g_FtRendererSavedCurrentObject4C5320) goto next_input_record;
                 }
                 if (*(long *)(void *)(input_record - 16) == 0 ||
                     *(long *)(void *)(input_record - 12) == 0) {
@@ -542,8 +543,8 @@ decoder_finished:
             if (FT_FRONTEND_TIMER_D > 0) {
                 FT_FRONTEND_TIMER_D += 27;
             }
-            if ((*(FtAddress32 *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x10)) == g_FtRendererSavedCurrentObject4C5320 ||
-                (*(FtAddress32 *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x14)) == g_FtRendererSavedCurrentObject4C5320) {
+            if (g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR] == g_FtRendererSavedCurrentObject4C5320 ||
+                g_menu_pages[FT_MENU_PAGE_PLAYER2_CAR] == g_FtRendererSavedCurrentObject4C5320) {
                 if ((double)FT_FRONTEND_TIMER_D >= 160.0 &&
                     (double)FT_FRONTEND_TIMER_D < 187.0) {
                     FT_FRONTEND_CHEAT_FLASH = 1;
