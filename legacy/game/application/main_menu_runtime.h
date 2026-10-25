@@ -229,7 +229,7 @@ extern int32_t g_render_sequence_record_table_byte_size;
 extern double g_menu_ripple_in_time;
 extern FtAddress32 g_menu_palette;
 extern int g_FtRendererSavedCurrentEntryIndex4C532C;
-extern uint8_t g_FtObservedAbsoluteData_004BE6D8[4];
+extern long g_menu_resource_page_command_seen;
 extern uint8_t g_FtObservedDataBlock_00404A40_004C50E4[16];
 extern uint8_t g_FtObservedDataBlock_00404A40_004BEB20[24];
 extern uint8_t g_FtObservedAbsoluteData_0047DC60[4];

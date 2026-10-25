@@ -1,0 +1,12 @@
+{
+ "block": "g_FtObservedAbsoluteData_004BE658",
+ "address": "0x004BE658",
+ "fields": [
+  {
+   "offset": 0,
+   "name": "g_menu_car_texture_allocation",
+   "type": "FtAddress32",
+   "doc": "Allocation de baltazar/data/menucar.tex agrandie de 64 Ko ; les textures sont placées à l'adresse alignée sur 64 Ko qu'elle contient."
+  }
+ ]
+}

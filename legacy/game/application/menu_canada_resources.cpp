@@ -20,7 +20,7 @@ extern "C" {
 
 extern long g_FtObservedAbsoluteData_004BE734;
 
-extern long g_FtObservedAbsoluteData_004BE814;
+extern long g_menu_car_texture_size;
 
 /* Origine : 0x0040C930 InitializeMenuCanadaSceneResources. */
 /*
@@ -115,17 +115,17 @@ void ft_app_initialize_menu_canada_scene_resources(void)
         (unsigned long)(*(long *)(g_FtObservedAbsoluteData_004BF570 + 0x8)),
         0);
 
-    (g_FtObservedAbsoluteData_004BE814) = ft_file_get_file_size_by_path("baltazar\\data\\menucar.tex");
-    (*(FtAddress32 *)g_FtObservedAbsoluteData_004BE658) = (FtAddress32)(uintptr_t)operator new(
-        (unsigned long)((g_FtObservedAbsoluteData_004BE814) + 65536));
-    allocation = (*(FtAddress32 *)g_FtObservedAbsoluteData_004BE658) + 65535u;
+    (g_menu_car_texture_size) = ft_file_get_file_size_by_path("baltazar\\data\\menucar.tex");
+    g_menu_car_texture_allocation = (FtAddress32)(uintptr_t)operator new(
+        (unsigned long)((g_menu_car_texture_size) + 65536));
+    allocation = g_menu_car_texture_allocation + 65535u;
     allocation &= 0xffff0000u;
     aligned_slot = (*(FtAddress32 * *)&g_world_dword_pool1000);
     *aligned_slot = allocation;
     ft_file_read_exact_file_slice_at_offset(
         "baltazar\\data\\menucar.tex",
         (void *)(uintptr_t)*(*(FtAddress32 * *)&g_world_dword_pool1000),
-        (unsigned long)(g_FtObservedAbsoluteData_004BE814),
+        (unsigned long)(g_menu_car_texture_size),
         0);
 
     ft_scene_build_texture_mipmaps(

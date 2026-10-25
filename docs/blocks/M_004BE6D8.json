@@ -1,0 +1,12 @@
+{
+ "block": "g_FtObservedAbsoluteData_004BE6D8",
+ "address": "0x004BE6D8",
+ "fields": [
+  {
+   "offset": 0,
+   "name": "g_menu_resource_page_command_seen",
+   "type": "long",
+   "doc": "Mis à 1 quand une commande arrive sur la page de choix de ressource, 0 à l'initialisation. Bizarrerie d'origine : jamais lu."
+  }
+ ]
+}

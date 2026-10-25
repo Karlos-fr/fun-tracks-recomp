@@ -536,8 +536,9 @@ uint8_t g_FtObservedAbsoluteData_00563DBC[4];
 // GLOBAL: FUNWIN 0x005A20E0
 uint8_t g_FtObservedAbsoluteData_005A20E0[4];
 
-// GLOBAL: FUNWIN 0x004BE6D8
-uint8_t g_FtObservedAbsoluteData_004BE6D8[4];
+/** Mis à 1 quand une commande arrive sur la page de choix de ressource, 0 à l'initialisation. Bizarrerie d'origine : jamais lu. */
+/* Origine : 0x004BE6D8 g_FtObservedAbsoluteData_004BE6D8+0x0. */
+long g_menu_resource_page_command_seen;
 
 
 // GLOBAL: FUNWIN 0x00527F20
@@ -592,8 +593,8 @@ extern void _fptrap(void);
 /* src/game/application/menu_canada_resources.cpp */
 // GLOBAL: FUNWIN 0x004BE734
 long g_FtObservedAbsoluteData_004BE734;
-// GLOBAL: FUNWIN 0x004BE814
-long g_FtObservedAbsoluteData_004BE814;
+/* Origine : 0x004BE814 g_FtObservedAbsoluteData_004BE814. */
+long g_menu_car_texture_size;
 /* src/game/renderer/update_frontend_sequence_frame.cpp */
 /* Origine : 0x004BE590 g_FtMenuSoundOutputLevel. */
 long g_menu_sound_output_level;
@@ -642,10 +643,12 @@ long g_menu_cd_check_timer;
 long g_menu_language_index;
 // GLOBAL: FUNWIN 0x004BE62C
 uint8_t g_FtObservedAbsoluteData_004BE62C[4];
-// GLOBAL: FUNWIN 0x004BE634
-uint8_t g_FtObservedAbsoluteData_004BE634[4];
-// GLOBAL: FUNWIN 0x004BE658
-uint8_t g_FtObservedAbsoluteData_004BE658[4];
+/** Choix à rendre à la page du rôle réseau après un changement de mode graphique en partie réseau (1 ou 2 : entrée choisie plus un ; 0 : rien). */
+/* Origine : 0x004BE634 g_FtObservedAbsoluteData_004BE634+0x0. */
+long g_menu_pending_network_role_selection;
+/** Allocation de baltazar/data/menucar.tex agrandie de 64 Ko ; les textures sont placées à l'adresse alignée sur 64 Ko qu'elle contient. */
+/* Origine : 0x004BE658 g_FtObservedAbsoluteData_004BE658+0x0. */
+FtAddress32 g_menu_car_texture_allocation;
 /* Origine : 0x004BE65C g_FtSkipDisplayModePrepassOnce. */
 long g_game_skip_display_mode_prepass_once;
 // GLOBAL: FUNWIN 0x004BE72C

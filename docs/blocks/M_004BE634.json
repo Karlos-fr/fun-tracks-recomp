@@ -1,0 +1,12 @@
+{
+ "block": "g_FtObservedAbsoluteData_004BE634",
+ "address": "0x004BE634",
+ "fields": [
+  {
+   "offset": 0,
+   "name": "g_menu_pending_network_role_selection",
+   "type": "long",
+   "doc": "Choix à rendre à la page du rôle réseau après un changement de mode graphique en partie réseau (1 ou 2 : entrée choisie plus un ; 0 : rien)."
+  }
+ ]
+}

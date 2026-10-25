@@ -53,7 +53,7 @@ extern "C" {
 #define FT_FRONTEND_RUNNING g_menu_skip_frontend_update
 #define FT_FRONTEND_AUDIO_WAIT g_menu_cd_check_timer
 #define FT_FRONTEND_SELECTED_TRACK FT_LONG_IN(g_FtObservedAbsoluteData_004BE62C, 0)
-#define FT_FRONTEND_CHEAT_COUNT FT_LONG_IN(g_FtObservedAbsoluteData_004BE634, 0)
+#define FT_FRONTEND_CHEAT_COUNT g_menu_pending_network_role_selection
 #define FT_FRONTEND_FILE_STATE FT_LONG_IN(g_FtObservedAbsoluteData_004BE710, 0)
 #define FT_FRONTEND_FILE_REQUEST FT_LONG_IN(g_FtObservedAbsoluteData_004BE718, 0)
 #define FT_FRONTEND_PALETTE_DEST FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE720, 0)
@@ -112,7 +112,7 @@ extern "C" {
 #define g_OwnedAllocation10 g_app_canada_shadow_workspace_allocation
 #define g_OwnedAllocation11 (*(unsigned long *)&g_menu_car_placement_file)
 #define g_OwnedAllocation12 (*(unsigned long *)&g_menu_car_mesh_file)
-#define g_OwnedAllocation13 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE658, 0)
+#define g_OwnedAllocation13 (*(unsigned long *)&g_menu_car_texture_allocation)
 #define g_OwnedAllocation14 (*(unsigned long *)&g_menu_car_pictures)
 #define g_OwnedAllocation15 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE820, 0)
 #define g_OwnedAllocation16 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BEB48, 0)
@@ -161,9 +161,9 @@ extern long g_menu_language_index;
 
 extern uint8_t g_FtObservedAbsoluteData_004BE62C[4];
 
-extern uint8_t g_FtObservedAbsoluteData_004BE634[4];
+extern long g_menu_pending_network_role_selection;
 
-extern uint8_t g_FtObservedAbsoluteData_004BE658[4];
+extern FtAddress32 g_menu_car_texture_allocation;
 
 extern long g_game_skip_display_mode_prepass_once;
 

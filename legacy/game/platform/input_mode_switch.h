@@ -39,7 +39,7 @@ extern long g_app_fullscreen_graphics_mode_enabled;
 extern long g_graphics_mode_switch_in_progress;
 extern double g_menu_ripple_in_time;
 extern FtAddress32 g_menu_palette;
-extern unsigned char g_FtObservedAbsoluteData_004BE634[4];
+extern long g_menu_pending_network_role_selection;
 extern long g_game_skip_display_mode_prepass_once;
 extern unsigned char g_FtObservedAbsoluteData_004BE710[4];
 extern unsigned char g_FtObservedAbsoluteData_004BE718[4];

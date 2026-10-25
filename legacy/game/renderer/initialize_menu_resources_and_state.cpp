@@ -28,7 +28,7 @@ extern "C" {
 #define FT_MENU_FILE_WRITTEN (*(long *)(g_FtObservedAbsoluteData_004BE820 + 0x8))
 #define FT_MENU_ALLOC_I FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE820, 0)
 #define FT_MENU_FRAME_COUNT (*(long *)g_FtObservedAbsoluteData_004BE72C)
-#define FT_MENU_SELECTED_TRACK (*(long *)g_FtObservedAbsoluteData_004BE634)
+#define FT_MENU_SELECTED_TRACK g_menu_pending_network_role_selection
 #define FT_MENU_FIELD_004BE608 g_menu_cd_check_timer
 #define FT_MENU_RESULT g_menu_frontend_result
 #define FT_MENU_COUNTER_A g_menu_local_ready_state
@@ -61,7 +61,7 @@ extern "C" {
 #define FT_MENU_RENDER_HANDLE_004BE800 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE800, 0)
 /* Five renderer handles at 004BE618, released by ft_gfx_shutdown_game_runtime_resources. */
 #define FT_MENU_RENDER_HANDLES ((long *)(void *)(g_FtObservedAbsoluteData_004BE614 + 4))
-#define FT_MENU_BLOCK_004BE6D8_FIELD_00 FT_LONG_IN(g_FtObservedAbsoluteData_004BE6D8, 0)
+#define FT_MENU_BLOCK_004BE6D8_FIELD_00 g_menu_resource_page_command_seen
 #define FT_MENU_BLOCK_004BE878_FIELD_04 FT_LONG_IN(g_FtObservedAbsoluteData_004BE878, 4)
 #define FT_MENU_FIELD_004BE5FC g_menu_car_carousel_direction
 #define FT_MENU_FIELD_004BE58C g_FtCheatStateDirtyFlagByOffset4BE58C

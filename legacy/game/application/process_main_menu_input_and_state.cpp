@@ -3045,7 +3045,7 @@ extern long g_menu_applied_cd_volume;
 extern uint8_t g_FtObservedAbsoluteData_004BE710[4];
 extern long g_net_active_direct_play_player_count;
 extern int g_FtRendererSavedCurrentEntryIndex4C532C;
-extern uint8_t g_FtObservedAbsoluteData_004BE6D8[4];
+extern long g_menu_resource_page_command_seen;
 extern FtAddress32 g_menu_car_mesh_file;
 extern FtAddress32 g_menu_script_file;
 extern long g_menu_car_carousel_direction;
@@ -3233,7 +3233,7 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
     /* Resource-selection/menu page. */
     if ((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x54)) == (*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320)) {
         if (cmd != 0) {
-            (*(int *)g_FtObservedAbsoluteData_004BE6D8) = 1;
+            g_menu_resource_page_command_seen = 1;
         }
 
         if ((g_settings_menu.language == 0 && cmd == 3) ||
