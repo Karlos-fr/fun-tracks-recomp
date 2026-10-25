@@ -3040,7 +3040,7 @@ extern unsigned char *__cdecl ft_audio_resolve_sound_voice_handle(int handle);  
 extern void __cdecl ft_audio_clear_sound_output_buffer_forwarder(void);    /* 00457A40 */
  /* 00403D10 */
 extern int __cdecl ft_render_measure_lft_text_width(const char *text, int font); /* 00456600 */
-extern long __cdecl ft_render_lft_text(const char *text, long font, long x, long y); /* 00456790 */
+extern int32_t __cdecl ft_render_lft_text(const char *text, int32_t font, int32_t x, int32_t y); /* 00456790 */
 extern void __cdecl ft_gfx_present_software_framebuffer(void);               /* 00403D70 */
 extern int __cdecl ft_file_get_file_size_by_path(const char *path);         /* 00457760 */
 extern long __cdecl ft_file_read_exact_file_slice_at_offset(const char *path, void *dst, unsigned long size, long offset); /* 00457550 */
@@ -3410,11 +3410,11 @@ extern int32_t g_menu_available_car_count;
 #define FT_CHEAT_INDEX_COUNT g_menu_available_car_count
 
 char *ft_platform_find_and_consume_keyboard_cheat_code(char *cheat_code);
-int32_t ft_gfx_start_non_positional_sound(
-    uint32_t block_index,
-    uint32_t resource_index,
-    uint32_t volume,
-    uint32_t playback_rate_hz);
+long ft_gfx_start_non_positional_sound(
+    unsigned long block_index,
+    unsigned long resource_index,
+    unsigned long volume,
+    unsigned long playback_rate_hz);
 /* Première entrée d'une page : les codes secrets changent sa valeur maximale. */
 static __inline FtMenuItem *first_page_item(FtAddress32 page)
 {

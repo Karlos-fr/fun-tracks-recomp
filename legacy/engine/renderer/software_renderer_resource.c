@@ -159,7 +159,7 @@ FtAddress32 g_render_sample_lower_edge;
 extern long g_render_lookup_edges_allocated;
 
 /* Defined by software_sample_rasterization.c (0x004BACE0). */
-extern long g_render_sample_edges_allocated;
+extern int32_t g_render_sample_edges_allocated;
 
 /* Origine : 0x0051A9CC g_FtRendererScratchStateByOffset51A9CC. */
 long g_render_lookup_cleared_word;

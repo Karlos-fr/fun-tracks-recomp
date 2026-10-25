@@ -882,7 +882,7 @@ void __cdecl ft_render_rasterize_clipped_software_sample_triangle(const FtRaster
 #undef FT_CLIP_LEFT
 
 /* Origine : 0x0045E700 ComputeRasterSampleEdgeSlopeQ8. */
-long ft_render_compute_raster_sample_edge_slope_q8(long x0,long y0,long x1,long y1)
+int32_t ft_render_compute_raster_sample_edge_slope_q8(int32_t x0,int32_t y0,int32_t x1,int32_t y1)
 {
     if (y1 == y0) {
         if (x0 > x1) return (long)0x80010000u;
@@ -891,4 +891,4 @@ long ft_render_compute_raster_sample_edge_slope_q8(long x0,long y0,long x1,long 
     return ((x0-x1)<<8)/(y0-y1);
 }
 /* Origine : 0x004BACE0 g_FtRendererScratchInitializedByOffset4BACE0. */
-long g_render_sample_edges_allocated = 0;
+int32_t g_render_sample_edges_allocated = 0;

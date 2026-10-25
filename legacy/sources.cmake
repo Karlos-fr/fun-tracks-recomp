@@ -132,8 +132,6 @@ set(FT_LEGACY_GAME_SOURCES
     legacy/game/renderer/palette_blend_present.c
     legacy/game/application/fatal_error.c
     legacy/game/simulation/race_participant_vehicles.c
-    legacy/game/renderer/cdp_frame_decoder_asm.asm
-    legacy/game/simulation/world_spatial_non_fpo_helpers_asm.asm
     legacy/game/renderer/framebuffer_screenshot.c
     legacy/game/application/finalize_game_initialization.c
     legacy/game/application/race_time_format.c
@@ -229,6 +227,5 @@ set(FT_LEGACY_ENGINE_SOURCES
     legacy/engine/renderer/software_rasterizer_sample_span_runtime.asm
     legacy/engine/formats/l3d_resource_parser.c
     legacy/engine/renderer/software_renderer_span_runtime.asm
-    legacy/engine/audio/sound_voice_runtime.asm
 )
 

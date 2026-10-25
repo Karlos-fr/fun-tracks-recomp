@@ -19,12 +19,12 @@ extern FtAddress32 g_application_instance_handle;
 extern long g_application_window_active;
 extern char g_application_window_class_name[];
 extern long g_application_lifecycle_phase;
-extern long g_application_clock_milliseconds;
+extern int32_t g_application_clock_milliseconds;
 extern long g_application_initialization_dispatched;
 extern long g_application_shutdown_completed;
 extern long g_graphics_mode_switch_in_progress;
 extern long g_app_main_window_client_rectangle[4];
-extern long g_app_fullscreen_graphics_mode_enabled;
+extern int32_t g_app_fullscreen_graphics_mode_enabled;
 
 extern int ft_platform_prepare_application_subsystems(void);
 extern int ft_app_initialize_game_lifecycle(void);

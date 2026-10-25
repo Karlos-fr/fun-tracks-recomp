@@ -37,14 +37,14 @@ extern long ft_app_set_menu_input_lock_time(long value);
 extern void ft_app_initialize_input_defaults(void);
 extern long ft_file_delete_file_and_map_result(const char *file_name);
 
-extern long g_app_fullscreen_graphics_mode_enabled;
+extern int32_t g_app_fullscreen_graphics_mode_enabled;
 extern long g_graphics_mode_switch_in_progress;
 extern double g_menu_ripple_in_time;
 extern FtAddress32 g_menu_palette;
 extern long g_menu_pending_network_role_selection;
 extern long g_game_skip_display_mode_prepass_once;
 extern FtAddress32 g_game_main_window;
-extern long g_net_session_mode;
+extern int32_t g_net_session_mode;
 extern double g_menu_quit_fade_time;
 extern double g_menu_start_race_fade_time;
 extern FtAddress32 g_input_state_byte_table_base;

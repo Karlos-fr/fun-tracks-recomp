@@ -125,7 +125,7 @@ static __inline FtRasterSampleEdgeEntry *ft_raster_edge_entry(FtAddress32 buffer
 
 extern void __cdecl ft_render_rasterize_clipped_software_triangle_lookup(const FtRasterLookupTriangle *triangle);
 
-extern long __cdecl ft_render_compute_raster_edge_slope_q8(long x0,long y0,long x1,long y1);
+extern int32_t __cdecl ft_render_compute_raster_edge_slope_q8(int32_t x0,int32_t y0,int32_t x1,int32_t y1);
 
 extern void __cdecl ft_render_configure_software_rasterizer_lookup_sampling(long first_delta,long second_delta,FtAddress32 source,FtAddress32 lookup_table);
 

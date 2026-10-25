@@ -24,7 +24,7 @@ extern long g_race_render_configuration_preset0[8];
 extern long g_race_render_configuration_preset1[8];
 extern long g_race_render_configuration_preset2[8];
 extern long g_race_render_configuration_group;
-extern long g_race_is_two_players;
+extern int32_t g_race_is_two_players;
 extern long g_race_display_mode_code;
 extern long g_race_render_configuration_index_table[];
 extern FtAddress32 g_sim_active_race_render_configuration;
@@ -41,16 +41,16 @@ extern FtAddress32 g_app_h_signs_pic_data;
 extern FtAddress32 g_app_system_graphics_data;
 extern FtAddress32 g_app_system_graphics2_data;
 extern FtAddress32 g_app_pokal_pic_data;
-extern long g_race_clock_baseline_milliseconds;
+extern int32_t g_race_clock_baseline_milliseconds;
 extern double g_sim_current_lap_record_time;
 /* Keep this order with g_sim_active_car_count for the elimination loop CMP. */
-extern long g_app_observed_car_index;
+extern int32_t g_app_observed_car_index;
 /* MSVC 4.2 uses this declaration order for the ghost-save comparison. */
 extern FtAddress32 g_car_state_base;
-extern long g_application_clock_milliseconds;
-extern unsigned long g_game_arena_allocated_byte_count;
-extern long g_game_paused;
-extern long g_sim_active_car_count;
+extern int32_t g_application_clock_milliseconds;
+extern uint32_t g_game_arena_allocated_byte_count;
+extern int32_t g_game_paused;
+extern int32_t g_sim_active_car_count;
 extern long g_sim_remaining_participant_count;
 extern long g_race_game_mode;
 extern double g_ghost_frame_time;
@@ -69,22 +69,22 @@ extern long g_race_car_arrow_bounds[14];
 extern FtAddress32 g_race_car_wheel_transforms;
 extern FtAddress32 g_race_participant_base;
 extern FtAddress32 g_race_memory_arena;
-extern long g_race_results_screen_step;
-extern long g_ghost_recording_buffer_full;
-extern long g_race_frame_counter;
+extern int32_t g_race_results_screen_step;
+extern int32_t g_ghost_recording_buffer_full;
+extern int32_t g_race_frame_counter;
 extern long g_race_result_row_count;
-extern long g_race_timing_state;
+extern int32_t g_race_timing_state;
 extern long g_race_pause_menu_selection;
-extern long g_app_simulation_threshold_reached;
+extern int32_t g_app_simulation_threshold_reached;
 extern FtAddress32 g_ghost_frame_buffer;
 extern long g_race_is_results_retry_taken;
 extern long g_race_pause_restart_ticks;
 extern long g_ui_confirmation_prompt_mode;
 extern long g_participant_quit_handled[8];
 #include "platform/joystick_devices.h"
-extern long g_app_selected_track_index;
+extern int32_t g_app_selected_track_index;
 extern unsigned char g_race_hud_slot_timers[80];
-extern FtAddress32 ft_platform_allocate_from_memory_arena(FtAddress32 arena_index, unsigned long size);
+extern FtAddress32 ft_platform_allocate_from_memory_arena(FtAddress32 arena_index, uint32_t size);
 extern void ft_app_fatal_out_of_memory(void);
 extern void ft_app_release_nested_allocation_record_table(void);
 extern void ft_app_build_nested_allocation_record_from_level_mesh(
@@ -271,7 +271,7 @@ extern long ft_audio_play_cd_audio_track(long track_number);
 
 extern void ft_sim_update_active_car_simulation(long a, long b, long c, long d);
 
-extern void ft_sim_update_car_direction_state(long participant_index);
+extern void ft_sim_update_car_direction_state(int32_t participant_index);
 
 enum FtGhostRecordingConstant {
     FT_GHOST_FRAME_COUNT = 0x5460,
@@ -321,7 +321,7 @@ extern void ft_sim_update_car_vertical_transition(long car_index);
 
 extern void ft_sim_update_car_planar_motion(void *body, long bypass_forces, double gravity_scale);
 
-extern void ft_app_emit_car_recovery_sound_and_particles(long car_index);
+extern void ft_app_emit_car_recovery_sound_and_particles(int32_t car_index);
 
 extern void ft_sim_update_car_planar_response(long car_index);
 
@@ -379,9 +379,9 @@ void ft_app_save_ghost_car_recording(void);
 void ft_app_save_fun_win_btz_state(void);
 void ft_app_update_race_cars(double delta);
 void ft_app_handle_race_elimination(void);
-void ft_app_emit_car_recovery_sound_and_particles(long car_index);
+void ft_app_emit_car_recovery_sound_and_particles(int32_t car_index);
 
-extern long g_application_clock_milliseconds;
+extern int32_t g_application_clock_milliseconds;
 extern long g_game_unread_graphics_error_flag;
 #endif
 
@@ -410,7 +410,7 @@ void ft_app_record_active_car_ghost_frame(void);
 extern int32_t g_sim_participant0_speed_range_flag;
 extern int32_t g_sim_participant1_speed_range_flag;
 extern int32_t g_race_speed_range_rule_mode;
-extern long g_sim_track_segment_count;
+extern int32_t g_sim_track_segment_count;
 extern long g_race_unread_ghost_comparison;
 
 #endif

@@ -245,7 +245,7 @@ long ft_platform_poll_joystick_input_state(void)
 
 /* Origine : 0x00459E60 ShutdownJoystickInput. */
 /* Rien à libérer ; renvoie 0. */
-long ft_platform_shutdown_joystick_input(void)
+int32_t ft_platform_shutdown_joystick_input(void)
 {
     return 0;
 }

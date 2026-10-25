@@ -660,7 +660,7 @@ finish:
  */
 int ft_gfx_shutdown_game_runtime_resources(void)
 {
-    unsigned long *resource;
+    uint32_t *resource;
 
     ft_audio_clear_sound_output_buffer_forwarder();
     ft_audio_stop_cd_audio_playback();
@@ -684,11 +684,11 @@ int ft_gfx_shutdown_game_runtime_resources(void)
         ++resource;
     } while (resource < g_menu_palette_resources.sprite_handles + 5);
 
-    resource = (unsigned long *)g_menu_car_icons;
+    resource = (uint32_t *)g_menu_car_icons;
     do {
         if (*resource != 0) ft_render_manage_software_resource_handle(0, *resource);
         ++resource;
-    } while (resource < (unsigned long *)g_menu_car_icons + 12);
+    } while (resource < (uint32_t *)g_menu_car_icons + 12);
 
     operator delete((void *)g_game_active_palette_buffer_address);
     operator delete((void *)g_menu_white_palette);

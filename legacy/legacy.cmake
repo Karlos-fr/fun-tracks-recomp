@@ -76,6 +76,7 @@ set_property(TARGET ft_harness PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
 ft_set_warnings(ft_harness)
 ft_legacy_sanitize(ft_harness)
 include(${PROJECT_SOURCE_DIR}/render/render.cmake)
+include(${PROJECT_SOURCE_DIR}/tests/units/units.cmake)
 
 foreach(part WORLD RASTER ENGINE)
     string(TOLOWER ${part} name)
@@ -96,7 +97,7 @@ if(FT_RESOURCE_FILE)
 endif()
 # Le harnais de comparaison (tests/harness) est lié au jeu ; il ne s'active qu'avec FT_HARNESS_SCRIPT.
 target_link_libraries(fun_tracks_legacy PRIVATE
-    ft_legacy_world ft_legacy_raster ft_legacy_engine ft_harness ft_render ft_platform
+    ft_legacy_world ft_legacy_raster ft_legacy_engine ft_harness ft_render ft_platform ft_game
     kernel32 user32 gdi32)
 # Base fixe et pas de DEP : le code de 1997 n'a été testé qu'ainsi (à revoir à l'étape 3).
 target_link_options(fun_tracks_legacy PRIVATE /SAFESEH:NO /DYNAMICBASE:NO /NXCOMPAT:NO

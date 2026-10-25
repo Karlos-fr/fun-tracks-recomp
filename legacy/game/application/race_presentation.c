@@ -1468,7 +1468,7 @@ long ft_app_update_race_results_presentation(void)
 
         qualifies = 0;
         if (g_sim_active_car_count > 0) {
-            long repeat = g_sim_active_car_count;
+            int32_t repeat = g_sim_active_car_count;
             long first_rank = *(long *)((unsigned char *)(unsigned long)g_car_state_base + 0x3a0);
             do {
                 if (first_rank < 4 ||
@@ -1559,7 +1559,7 @@ long ft_app_update_race_results_presentation(void)
 
         qualifies = 0;
         if (g_sim_active_car_count > 0) {
-            long repeat = g_sim_active_car_count;
+            int32_t repeat = g_sim_active_car_count;
             long first_rank = *(long *)((unsigned char *)(unsigned long)g_car_state_base + 0x3a0);
             do {
                 if (first_rank < 4 ||

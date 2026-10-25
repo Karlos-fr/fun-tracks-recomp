@@ -26,8 +26,14 @@ function(ft_set_warnings target)
 endfunction()
 
 add_library(ft_game STATIC
-    game/game_version.c)
+    game/game_version.c
+    game/audio/sound_voice_mixer.c
+    game/video/cdp_frame_decoder.c
+    game/simulation/spatial_bounds.c
+    game/math/fixed_point.c)
 target_include_directories(ft_game PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+# CRT statique, comme le jeu importé qui lie cette bibliothèque (legacy/legacy.cmake).
+set_property(TARGET ft_game PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
 target_compile_definitions(ft_game PRIVATE FT_VERSION_STRING="${PROJECT_VERSION}")
 ft_set_warnings(ft_game)
 if(FT_FORBID_PLATFORM_HEADERS)
@@ -39,6 +45,7 @@ endif()
 if(NOT FT_CORE_ONLY)
     add_executable(fun_tracks platform/main.c)
     target_link_libraries(fun_tracks PRIVATE ft_game)
+    set_property(TARGET fun_tracks PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
     ft_set_warnings(fun_tracks)
 endif()
 

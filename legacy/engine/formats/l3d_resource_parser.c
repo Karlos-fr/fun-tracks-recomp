@@ -90,8 +90,8 @@ extern void ft_render_initialize_resource_record_by_variant(void *record, int va
 extern void ft_render_release_resource_record_payload_allocations(void *record);
 extern void ft_render_append_dword_to_growable_array(
     FtAddress32 *array_address,
-    long *count,
-    unsigned long value);
+    int32_t *count,
+    uint32_t value);
 
 /* Origine : 0x004682A0 ParseL3dResourceFile. */
 /*
@@ -203,20 +203,20 @@ extern unsigned long ft_l3d_read_next_resource_chunk_dword(void);
 extern float ft_l3d_read_next_resource_chunk_float(void);
 extern void ft_render_get_resource_lookup_record_by_index(
     FtL3dInstanceRecord *destination,
-    long index);
+    int32_t index);
 extern long ft_render_update_resource_lookup_record_slot(
     FtL3dInstanceRecord *record,
     long index);
 extern FtAddress32 ft_render_store_renderer_resource_record(
     FtAddress32 source_address,
-    long slot);
+    int32_t slot);
 extern void ft_render_copy_resource_record_deep_by_index(void *destination, long index);
 extern long ft_render_store_or_remove_resource_record_by_index(void *source, long index);
-extern long ft_render_load_and_register_indexed_texture_resource(
+extern int32_t ft_render_load_and_register_indexed_texture_resource(
     const char *file_name,
     const char *path_prefix,
     FtAddress32 *array_allocations,
-    long *array_counts);
+    int32_t *array_counts);
 
 /* Le curseur du bloc vu comme la chaîne courante. */
 #define FT_CHUNK_STRING_CURSOR (*(char **)(void *)&g_resource_chunk_cursor)

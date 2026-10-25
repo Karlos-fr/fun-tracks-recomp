@@ -232,7 +232,7 @@ long g_application_lifecycle_phase = 0;
 /* Origine : 0x00493718 g_FtSoundWindow. */
 FtAddress32 g_sound_window = 0;
 /* Origine : 0x0049371C g_FtApplicationClockMilliseconds. */
-long g_application_clock_milliseconds = 0;
+int32_t g_application_clock_milliseconds = 0;
 /* Origine : 0x00493720 g_FtApplicationWindowClassName. */
 char g_application_window_class_name[56] = "Fun Tracks";
 /* Origine : 0x00493758 g_FtApplicationWindowTitle. */

@@ -2,20 +2,9 @@
 #define FUNTRACKS_BASE_TYPES_H
 
 #include <stddef.h>
-
-typedef signed char int8_t;
-typedef unsigned char uint8_t;
-typedef signed short int16_t;
-typedef unsigned short uint16_t;
-typedef signed long int32_t;
-typedef unsigned long uint32_t;
-/* MSVC 4.2 ne fournissait pas uintptr_t ; les compilateurs récents le définissent dans
- * vcruntime.h (que le stddef.h de clang-cl n'inclut pas). */
-#if !defined(_MSC_VER) || _MSC_VER < 1300
-typedef unsigned long uintptr_t;
-#else
-#include <vcruntime.h>
-#endif
+/* Recomp (étape 8) : types entiers de <stdint.h> (MSVC 4.2 n'en avait pas ; le decomp les
+ * définissait ici, int32_t en long, de même taille que int en 32 bits). */
+#include <stdint.h>
 
 /*
  * FUN_WIN.EXE is a 32-bit x86 program. Keep on-disk / in-memory addresses

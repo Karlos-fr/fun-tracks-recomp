@@ -2,7 +2,7 @@
 #include "application/directplay.h"
 
 /* Origine : 0x0050F9E4 g_FtNetworkModeByOffset50F9E4. */
-long g_net_session_mode;
+int32_t g_net_session_mode;
 
 /* Origine : 0x0050F874 g_FtDirectPlayLocalPlayerId. */
 unsigned long g_direct_play_local_player_id;

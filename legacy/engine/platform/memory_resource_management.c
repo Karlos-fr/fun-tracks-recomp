@@ -183,29 +183,15 @@ FtAddress32 __cdecl ft_platform_allocate_named_memory_arena_block(long arena_ind
 /* Allocate a block from an arena and clear it.
  * Parameters: arena_index selects the arena; byte_count is the block size.
  * Returns: the block address, or 0.
- * The clear is an __asm block (REP STOSD then REP STOSB): MSVC 4.2 gives the
- * original bytes, and like the original no FPO record. */
-FtAddress32 __cdecl ft_platform_allocate_from_memory_arena(long arena_index, unsigned long byte_count)
+ * The clear was an __asm block (REP STOSD then REP STOSB) in the original. */
+FtAddress32 __cdecl ft_platform_allocate_from_memory_arena(int32_t arena_index, uint32_t byte_count)
 {
     FtAddress32 allocation;
 
     allocation = ft_platform_allocate_named_memory_arena_block(arena_index, byte_count);
     if (allocation != 0) {
-        __asm {
-            pushf
-            push edi
-            cld
-            mov edi, allocation
-            xor eax, eax
-            mov ecx, byte_count
-            shr ecx, 2
-            rep stos dword ptr [edi]
-            mov ecx, byte_count
-            and ecx, 3
-            rep stos byte ptr [edi]
-            pop edi
-            popf
-        }
+        /* Recomp (étape 8.1) : REP STOSD puis REP STOSB de l'original. */
+        memset((void *)(uintptr_t)allocation, 0, byte_count);
     }
     return allocation;
 }

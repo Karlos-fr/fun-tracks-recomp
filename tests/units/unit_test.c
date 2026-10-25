@@ -1,0 +1,53 @@
+/**
+ * @file unit_test.c
+ * @brief Programme des bancs d'essai : lance chaque banc et rend 0 si tous réussissent.
+ *
+ * Origine : aucune (outil de la recomp, étape 8 du plan).
+ */
+#include "tests/units/unit_test.h"
+
+#include <stdarg.h>
+#include <stdio.h>
+
+/** État du tirage (xorshift 32 bits). */
+static uint32_t s_random_state = 0x2545F491u;
+
+uint32_t ft_unit_random(void)
+{
+    s_random_state ^= s_random_state << 13;
+    s_random_state ^= s_random_state >> 17;
+    s_random_state ^= s_random_state << 5;
+    return s_random_state;
+}
+
+void ft_unit_report(const char *test, int trial, const char *format, ...)
+{
+    va_list arguments;
+
+    printf("  %s : échec à l'essai %d : ", test, trial);
+    va_start(arguments, format);
+    vprintf(format, arguments);
+    va_end(arguments);
+    printf("\n");
+}
+
+int ft_unit_summary(const char *test, int trial_count, int failure_count)
+{
+    if (failure_count == 0) {
+        printf("  %s : %d essais identiques\n", test, trial_count);
+        return 0;
+    }
+    printf("  %s : %d échec(s)\n", test, failure_count);
+    return 1;
+}
+
+int main(void)
+{
+    int failures = 0;
+
+    failures += ft_unit_test_sound_voice_mixer();
+    failures += ft_unit_test_cdp_frame_decoder();
+    failures += ft_unit_test_spatial_bounds();
+    failures += ft_unit_test_fixed_point();
+    return failures != 0;
+}

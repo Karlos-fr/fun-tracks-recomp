@@ -24,7 +24,7 @@ extern FtAddress32 ft_platform_allocate_named_memory_arena_block(
     unsigned long size);
 extern long ft_render_load_lft_font(const char *file_name, long option);
 
-extern unsigned long g_game_arena_allocated_byte_count;
+extern uint32_t g_game_arena_allocated_byte_count;
 extern char g_car_asset_directory_name[];
 extern char g_app_light_sprite_name[];
 extern char g_app_smoke_sprite_name[];

@@ -248,7 +248,7 @@ long ft_audio_set_sound_output_level(long level)
 /* Origine : 0x004BA794 g_FtString004BA794. */
 char g_audio_sound_version_string[] = "1.00.1";
 /* Origine : 0x004BA79C g_FtSoundSystemState. */
-long g_sound_system_state = -1;
+int32_t g_sound_system_state = -1;
 
 
 /* Origine : 0x005C5408 g_FtSoundBackendConfigByOffset5C5408. */

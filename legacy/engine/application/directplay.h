@@ -64,7 +64,7 @@ extern unsigned long g_net_active_direct_play_player_ids[FT_NET_MAX_PLAYERS];
 extern long g_diag_last_diagnostic_line;
 
 /** Mode réseau choisi (FT_NET_MODE_*) ; remis à zéro à la fermeture de la session. Origine : 0x0050F9E4. */
-extern long g_net_session_mode;
+extern int32_t g_net_session_mode;
 
 /**
  * Session ouverte : 1 à l'initialisation, 0 à la fermeture ou à la réception de

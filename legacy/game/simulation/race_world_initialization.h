@@ -72,21 +72,21 @@ extern FtAddress32 g_world_renderer_state;
 extern FtAddress32 g_world_dword_pool1000;
 extern FtAddress32 g_level_color_file_buffer;
 extern long g_race_render_configuration_group;
-extern long g_race_is_two_players;
+extern int32_t g_race_is_two_players;
 extern long g_race_display_mode_code;
 extern long g_race_render_configuration_index;
-extern long g_sim_opponent_configuration_index;
+extern int32_t g_sim_opponent_configuration_index;
 extern FtAddress32 g_sim_level_object_transforms;
 extern long g_sim_collision_object_count;
 extern long g_sim_world_object_sound_count;
 extern long g_sim_world_object_kind_count;
 extern FtAddress32 g_level_mesh_data;
-extern long g_app_selected_track_index;
+extern int32_t g_app_selected_track_index;
 extern FtAddress32 g_sim_level_pos_entries;
 extern FtAddress32 g_car_state_base;
 extern FtAddress32 g_car_world_object_base;
 extern FtAddress32 g_race_participant_base;
-extern long g_sim_active_car_count;
+extern int32_t g_sim_active_car_count;
 extern FtAddress32 g_race_car_object_transforms;
 extern int32_t g_app_system_font_handles[8];
 extern long g_race_network_mode;
@@ -123,7 +123,7 @@ extern long ft_scene_build_texture_mipmaps(FtAddress32 *, long, long, long, long
 extern void ft_scene_load_or_build_palette_conversion_table(void *, const unsigned char *);
 extern int sprintf(char *, const char *, ...);
 extern long ft_render_configure_software_render_target(unsigned long, unsigned long, unsigned long, unsigned long, unsigned long);
-extern long ft_render_lft_text(const char *, long, long, long);
+extern int32_t ft_render_lft_text(const char *, int32_t, int32_t, int32_t);
 /** Disposition de la réserve des objets dynamiques (world_object_pools.c). */
 enum FtSimDynamicWorldPoolLayout {
     FT_DYNAMIC_WORLD_OBJECT_COUNT = 200,
@@ -160,7 +160,7 @@ extern FtAddress32 g_car_mesh_asset_table_anchor;
 extern FtAddress32 g_ghost_wheel_mesh_table_anchor[44];
 extern unsigned char g_sim_car_direction_tables[13200];
 extern int abs(int value);
-extern long g_sim_track_segment_count;
+extern int32_t g_sim_track_segment_count;
 extern long g_race_view_width_scale;
 extern long g_app_vehicle_initial_motion_values[12];
 extern long g_sim_first_car_start_position[3];

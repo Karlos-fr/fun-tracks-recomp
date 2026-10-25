@@ -11,7 +11,7 @@
 #define FT_CANADA_SHADE_ROW_SIZE 256
 
 extern long ft_render_measure_lft_text_width(const char *text, long font_slot);
-extern long ft_render_lft_text(const char *text, long font_slot, long x, long y);
+extern int32_t ft_render_lft_text(const char *text, int32_t font_slot, int32_t x, int32_t y);
 extern void ft_gfx_present_software_framebuffer(void);
 extern void ft_render_upload_graphics_palette(FtAddress32 value);
 extern long ft_file_get_file_size_by_path(const char *file_name);
@@ -20,10 +20,10 @@ extern long ft_file_read_exact_file_slice_at_offset(
     void *destination,
     unsigned long byte_count,
     long offset);
-extern long ft_app_initialize_script_player_from_li_chunks(
+extern int32_t ft_app_initialize_script_player_from_li_chunks(
     void *first_chunk,
-    const unsigned long *primary_lookup_table,
-    const unsigned long *secondary_lookup_values);
+    const uint32_t *primary_lookup_table,
+    const uint32_t *secondary_lookup_values);
 extern long ft_scene_build_texture_mipmaps(
     FtAddress32 state,
     long width,
@@ -72,7 +72,7 @@ extern FtAddress32 g_menu_car_texture_allocation;
 extern FtAddress32 g_world_dword_pool1000;
 extern FtAddress32 g_gfx_active_level_shadow_data;
 extern FtAddress32 g_game_main_render_state_address;
-extern long g_gfx_display_mode_index;
+extern int32_t g_gfx_display_mode_index;
 extern unsigned long g_display_dimensions[];
 extern FtAddress32 g_menu_world_object_records;
 extern char g_app_canada_texture_file_names[];

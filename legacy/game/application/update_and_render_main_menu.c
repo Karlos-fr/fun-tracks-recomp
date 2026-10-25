@@ -75,7 +75,7 @@ extern long g_menu_network_ready_state;
 
  /* 00403D10 */
 extern int __cdecl ft_render_measure_lft_text_width(const char *text, int font); /* 00456600 */
-extern long __cdecl ft_render_lft_text(const char *text, long font, long x, long y); /* 00456790 */
+extern int32_t __cdecl ft_render_lft_text(const char *text, int32_t font, int32_t x, int32_t y); /* 00456790 */
 
 #define g_menu_needs_redraw (*(int *)&g_menu_needs_redraw)
 #define g_menu_available_car_count (*(int *)&g_menu_available_car_count)
@@ -105,10 +105,10 @@ extern long ft_render_configure_software_render_target(unsigned long target,
     unsigned long width, unsigned long height, unsigned long parameter4,
     unsigned long parameter5);
 
-extern int32_t ft_app_draw_software_resource_at_pixel_position(unsigned long resource,
-    long x, long y);
+extern int32_t ft_app_draw_software_resource_at_pixel_position(uint32_t resource,
+    int32_t x, int32_t y);
 extern int32_t ft_app_draw_software_resource_at_pixel_position_with_transform(
-    unsigned long resource, long x, long y, float scale, float angle);
+    uint32_t resource, int32_t x, int32_t y, float scale, float angle);
 extern void ft_app_render_main_menu_screen(void);
 extern void ft_app_render_race_results(void);
 extern void ft_app_advance_and_submit_software_render_frame(void);
@@ -136,7 +136,7 @@ extern double g_frame_delta_time;
 
 extern int32_t g_application_clock_milliseconds;
 
-extern int32_t g_net_active_direct_play_player_count;
+extern long g_net_active_direct_play_player_count;
 
 #include "platform/joystick_devices.h"
 extern long g_menu_is_page_changed;

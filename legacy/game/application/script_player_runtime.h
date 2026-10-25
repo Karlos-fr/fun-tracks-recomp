@@ -220,7 +220,7 @@ extern uint32_t g_render_unread_hash_table[4];
 
 extern double g_gfx_previous_scaled_renderer_clock;
 
-extern long g_application_clock_milliseconds;
+extern int32_t g_application_clock_milliseconds;
 extern uint8_t *g_keyboard_scan_code_names[256];
 extern unsigned char g_keyboard_scan_code_to_character[84];
 extern uint8_t g_keyboard_key_name_storage[1976]; /* 0x00492AF0; +1720 = default empty title */

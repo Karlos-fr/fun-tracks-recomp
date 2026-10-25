@@ -4,7 +4,7 @@
 #include "audio/audio.h"
 #include "active_sound_voice_pool.h"
 
-extern long g_sound_system_state;
+extern int32_t g_sound_system_state;
 extern long g_sound_disabled;
 extern FtAddress32 g_sound_resource_bank_table_address;
 extern short g_sound_voice_generations[256];
@@ -21,7 +21,7 @@ extern short g_sound_mixer_request_unread_value;
 extern unsigned long g_sound_mixer_request_sample_rate;
 extern unsigned long g_sound_mixer_request_sample_bits;
 extern unsigned long g_sound_mixer_request_is_stereo;
-extern unsigned long g_sound_mixer_request_block_frames;
+extern uint32_t g_sound_mixer_request_block_frames;
 extern unsigned long g_sound_mixer_request_is_16_bit;
 extern FtActiveSoundVoicePoolState g_audio_active_sound_voice_pool;
 

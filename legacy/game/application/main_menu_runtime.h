@@ -130,7 +130,7 @@ typedef struct FtMenuPreviewRenderState {
 /* Shared storage remains in its owning subsystem. Observed interior views
  * resolve to the existing storage through the documented COFF aliases. */
 extern FtAddress32 g_render_active_color_lookup_table;
-extern int32_t g_net_active_direct_play_player_count;
+extern long g_net_active_direct_play_player_count;
 extern FtAddress32 g_gfx_active_level_shadow_data;
 extern int32_t g_application_clock_milliseconds;
 extern int32_t g_menu_available_car_count;

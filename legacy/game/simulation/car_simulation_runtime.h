@@ -64,8 +64,8 @@ typedef struct FtCarMeshBufferPartial { long vertex_count_00; long polygon_count
 #pragma pack(pop)
 extern FtAddress32 g_sim_level_object_transforms;
 extern FtAddress32 g_sim_level_placements;
-extern long g_app_selected_track_index;
-extern long g_race_is_two_players;
+extern int32_t g_app_selected_track_index;
+extern int32_t g_race_is_two_players;
 extern long g_race_network_mode;
 extern long g_race_result_row_count;
 extern double g_race_elapsed_seconds;
@@ -78,10 +78,10 @@ extern long g_game_unread_cd_audio_word;
 extern double g_car_motion_slot_weights[30];
 extern double g_sim_player_car_friction_table[44];
 extern long g_sim_vehicle_setup_lookup_table[11];
-extern long g_sim_opponent_configuration_index;
+extern int32_t g_sim_opponent_configuration_index;
 extern long g_sim_dynamic_effect_request[25];
 extern long g_sim_bump_sound_cooldown;
-extern long g_sim_active_car_count;
+extern int32_t g_sim_active_car_count;
 
 extern int abs(int value);
 extern int sprintf(char *destination, const char *format, ...);
@@ -126,7 +126,7 @@ extern long g_sim_car_surface_effect_frames[36];
 
 extern unsigned long g_car_mesh_asset_table_anchor;
 extern unsigned long g_car_world_object_base;
-extern unsigned long g_sim_car_mesh_buffers[22000];
+extern uint32_t g_sim_car_mesh_buffers[22000];
 
 /* Typed relocation alias of g_car_state_base, owned by world_asset_loading.c.
  * It has no separate storage definition. */
@@ -661,7 +661,7 @@ typedef struct FtGhostMeshHeader {
 extern FtAddress32 g_world_dword_pool1500;
 extern FtAddress32 g_world_renderer_state;
 extern double g_sim_track_edge_work[];
-extern long g_game_paused;
+extern int32_t g_game_paused;
 extern long g_app_selected_menu_repeat;
 extern long g_menu_horizontal_intent;
 extern long g_menu_vertical_intent;
@@ -673,9 +673,9 @@ extern long g_game_mode7_output_flag;
 extern long g_app_active_race_participant_index;
 extern long g_race_cd_track_number;
 extern long g_race_championship_retries_left;
-extern long g_race_results_screen_step;
+extern int32_t g_race_results_screen_step;
 extern long g_race_pause_menu_selection;
-extern long g_app_simulation_threshold_reached;
+extern int32_t g_app_simulation_threshold_reached;
 extern long g_game_mode7_confirm_enabled;
 extern long g_race_is_results_retry_taken;
 extern long g_race_pause_restart_ticks;
@@ -692,7 +692,7 @@ extern double cos(double value);
 
 extern unsigned char g_app_flying_parts_flame_frames[256]; /* 0x00498288 */
 
-extern long g_sim_track_segment_count;
+extern int32_t g_sim_track_segment_count;
 
 extern long g_sim_track_probe_triangle_y[3];
 extern long g_sim_track_probe_triangle_z[10];
@@ -734,7 +734,7 @@ extern long g_app_drive_response_step_counts[11];
 extern long g_car_sound_route_values[FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_ROUTE_COUNT];
 extern FtSimTrackCamera
     g_car_sound_track_references[FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_REFERENCE_COUNT];
-extern long g_app_observed_car_index;
+extern int32_t g_app_observed_car_index;
 extern char g_track_region_name[12];
 extern long g_race_end_fade_countdown;
 extern long g_race_view_height;
@@ -756,5 +756,5 @@ extern long g_ghost_body_mesh_vertex_count[2000];
 extern FtAddress32 g_ghost_frame_buffer;
 
 extern long g_app_vehicle_initial_motion_values[12];
-extern long g_sim_computer_car_effect_coefficient_by_model[11];
+extern int32_t g_sim_computer_car_effect_coefficient_by_model[11];
 #endif

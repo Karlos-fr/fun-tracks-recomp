@@ -1,8 +1,5 @@
-typedef unsigned long uint32_t;
-typedef long int32_t;
-typedef unsigned char uint8_t;
-typedef unsigned long FtAddress32;
-typedef unsigned long uintptr_t;
+#include <stdint.h>
+typedef uint32_t FtAddress32;
 
 #define FT_LI_CHUNK_END 0x7878696Cu
 #define FT_LI00_CHUNK 0x3030696Cu

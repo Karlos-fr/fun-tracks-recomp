@@ -439,7 +439,7 @@ long g_app_selected_menu_repeat = 0;
  *  les 5 secondes si elle s'est arrêtée. */
 long g_game_last_cd_music_check_s = 0;
 /* Origine : 0x00494984 g_FtObservedCarIndex. */
-long g_app_observed_car_index = 0;
+int32_t g_app_observed_car_index = 0;
 /* Origine : 0x00494988 g_FtObservedCarSwitchDelay. */
 long g_app_observed_car_switch_delay = 0;
 /* Origine : 0x0049498C g_FtObservedAbsoluteData_0049498C. */

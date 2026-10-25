@@ -44,7 +44,7 @@ extern long g_render_lft_font_cleanup_value;
 int __cdecl ft_platform_initialize_default_profile_state(void);
 long __cdecl ft_platform_create_named_memory_arena(const char *name);
 FtAddress32 __cdecl ft_platform_allocate_named_memory_arena_block(long arena_index, unsigned long size);
-FtAddress32 __cdecl ft_platform_allocate_from_memory_arena(long arena_index, unsigned long byte_count);
+FtAddress32 __cdecl ft_platform_allocate_from_memory_arena(int32_t arena_index, uint32_t byte_count);
 long __cdecl ft_platform_release_tracked_allocation(unsigned long arena_index, FtAddress32 allocation);
 long __cdecl ft_platform_release_named_memory_arena(long arena_index);
 long __cdecl ft_platform_release_all_named_memory_arenas(void);

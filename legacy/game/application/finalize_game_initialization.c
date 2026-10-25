@@ -4,4 +4,4 @@
 extern long g_game_unread_cd_audio_word;
 
 /* Origine : 0x005530DC g_FtGameInitializationReady. */
-long g_game_initialization_ready;
+int32_t g_game_initialization_ready;

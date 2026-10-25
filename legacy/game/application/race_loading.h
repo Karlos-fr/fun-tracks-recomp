@@ -8,7 +8,7 @@
 #include "simulation/car.h"
 
 void ft_app_draw_track_loading_screen(void);
-void ft_app_update_loading_progress(long progress);
+void ft_app_update_loading_progress(int32_t progress);
 void ft_app_initialize_race_session_memory_and_load_level(void);
 void ft_app_initialize_world_assets_with_progress(void);
 void ft_app_load_level_surface(void);
@@ -19,7 +19,7 @@ extern FtAddress32 g_car_state_base;
 extern FtAddress32 g_car_motion_base;
 extern FtAddress32 g_car_world_object_base;
 extern FtAddress32 g_race_color_lookup_table;
-extern long g_race_is_two_players;
+extern int32_t g_race_is_two_players;
 extern FtAddress32 g_race_large_work_buffer;
 extern FtAddress32 g_race_small_work_buffer_b;
 extern FtAddress32 g_race_small_work_buffer_a;
@@ -47,7 +47,7 @@ extern int sprintf(char *destination, const char *format, ...);
 
 extern char *g_app_settings_file_name;
 extern long g_race_game_mode;
-extern long g_app_selected_track_index;
+extern int32_t g_app_selected_track_index;
 extern long g_race_cd_track_number;
 extern char g_track_region_name[12];
 extern long g_race_end_fade_countdown;
@@ -62,11 +62,11 @@ extern long g_race_track_effect_emitter_count;
 extern long g_race_car_arrow_bounds[14];
 extern FtAddress32 g_race_car_wheel_transforms;
 extern long g_race_render_configuration_group;
-extern long g_race_is_two_players;
+extern int32_t g_race_is_two_players;
 extern long g_race_network_mode;
 extern FtAddress32 g_level_shd_aligned_allocation;
-extern long g_sim_opponent_configuration_index;
-extern long g_sim_active_car_count;
+extern int32_t g_sim_opponent_configuration_index;
+extern int32_t g_sim_active_car_count;
 extern long g_race_cd_music_volume;
 extern FtAddress32 g_race_participant_base;
 

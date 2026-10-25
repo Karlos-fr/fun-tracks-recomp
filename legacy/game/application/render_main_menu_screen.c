@@ -34,7 +34,7 @@ extern unsigned short g_menu_snapshot_player_mode;
 
  /* 00403D10 */
 extern int __cdecl ft_render_measure_lft_text_width(const char *text, int font); /* 00456600 */
-extern long __cdecl ft_render_lft_text(const char *text, long font, long x, long y); /* 00456790 */
+extern int32_t __cdecl ft_render_lft_text(const char *text, int32_t font, int32_t x, int32_t y); /* 00456790 */
 
 #include <math.h>
 #include <stdio.h>
@@ -470,7 +470,7 @@ finished:
 extern int32_t g_render_lft_font_slots[13093];
 extern void (__cdecl *g_menu_default_transition_callbacks[5])(long unused, unsigned char code);
 
-extern long ft_render_lft_text(const char *text, long font_slot, long x, long y);
+extern int32_t ft_render_lft_text(const char *text, int32_t font_slot, int32_t x, int32_t y);
 extern char *ft_app_format_duration_for_race_results(double elapsed_seconds);
 
 #define g_display_dimensions ((unsigned long (*)[2])&g_display_dimensions)

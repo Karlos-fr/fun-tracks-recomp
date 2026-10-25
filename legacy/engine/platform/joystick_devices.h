@@ -114,6 +114,6 @@ extern double g_joystick_v_axis_scale[FT_JOYSTICK_COUNT];
 
 long ft_platform_initialize_joystick_input_devices(void);
 long ft_platform_poll_joystick_input_state(void);
-long ft_platform_shutdown_joystick_input(void);
+int32_t ft_platform_shutdown_joystick_input(void);
 
 #endif

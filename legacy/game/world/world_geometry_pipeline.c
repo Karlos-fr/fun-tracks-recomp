@@ -4,6 +4,7 @@
  * Canonical grouping 00412580..00412CB0; original object boundary unproven.
  */
 #include "world/world_geometry_pipeline.h"
+#include "game/math/fixed_point.h"
 
 /* Origine : 0x00412580 ComputeSignedQ16Ratio. */
 /* Returns (numerator << 16) / denominator with a 64-bit dividend. */
@@ -13,20 +14,8 @@ int32_t ft_track_compute_signed_q16_ratio(
 {
     int32_t ratio;
 
-#if defined(_MSC_VER) && !defined(__clang__)
-    /* Original inline assembly (see the 00412580 candidate evidence). */
-    __asm {
-        mov eax, numerator
-        mov ebx, denominator
-        mov edx, eax
-        shl eax, 16
-        sar edx, 16
-        idiv ebx
-        mov ratio, eax
-    }
-#else
-    ratio = (int32_t)(((signed __int64)numerator << 16) / denominator);
-#endif
+    /* Recomp (étape 8.1) : calcul en C (game/math/fixed_point.c). */
+    ratio = ft_math_q16_ratio(numerator, denominator);
     return ratio;
 }
 

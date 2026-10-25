@@ -39,7 +39,7 @@ long g_race_championship_retries_left;
 /** Étape de l'écran des résultats en fin de course : 0 course en cours, 1 à 5 pages des
  *  classements, 6 et 7 qualification du championnat, 8 total des points. */
 /* Origine : 0x005530A8 g_FtRaceSetupStateByOffset5530A8. */
-long g_race_results_screen_step;
+int32_t g_race_results_screen_step;
 
 /** Ligne choisie dans le menu pause : 0 continuer, 1 recommencer, 2 quitter, 3 piste du CD. */
 /* Origine : 0x00563C04 g_FtPauseMenuSelectionByOffset563C04. */

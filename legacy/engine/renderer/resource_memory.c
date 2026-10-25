@@ -218,12 +218,12 @@ void ft_render_build_packed_angle_rotation_matrix_3x3(
  */
 void ft_render_build_composite_packed_angle_rotation_matrix_3x3(
     FtPackedAngleRotationMatrixConvention *matrix,
-    unsigned long angle_0,
-    unsigned long angle_1,
-    unsigned long angle_2,
-    unsigned long angle_3,
-    unsigned long angle_4,
-    unsigned long angle_5)
+    uint32_t angle_0,
+    uint32_t angle_1,
+    uint32_t angle_2,
+    uint32_t angle_3,
+    uint32_t angle_4,
+    uint32_t angle_5)
 {
     float cosine_0, sine_0;
     float cosine_1, sine_1;
@@ -576,7 +576,7 @@ FtResourceLookupRecord g_render_default_resource_lookup_record;
 
 
 /* Origine : 0x0045F5D0 AllocateMemoryIfNonzero. */
-FtAddress32 ft_render_allocate_memory_if_nonzero(unsigned long size)
+FtAddress32 ft_render_allocate_memory_if_nonzero(uint32_t size)
 {
     if (size == 0) {
         return 0;
@@ -698,7 +698,7 @@ void ft_render_initialize_default_resource_lookup_record(void)
 /* Origine : 0x0045F7C0 GetResourceLookupRecordByIndex. */
 void ft_render_get_resource_lookup_record_by_index(
     FtResourceLookupRecord *destination,
-    long index)
+    int32_t index)
 {
     const FtStoredResourceLookupRecord *source;
 
@@ -1388,9 +1388,9 @@ void ft_render_release_resource_record_allocations_by_variant(
 }
 
 /* Origine : 0x00460280 StoreRendererResourceRecord. */
-long ft_render_store_renderer_resource_record(
+int32_t ft_render_store_renderer_resource_record(
     FtAddress32 source_address,
-    long slot)
+    int32_t slot)
 {
     FtRendererResourceRecord *target;
     FtAddress32 *scan;
@@ -1796,7 +1796,7 @@ void ft_render_free_memory_if_nonzero_forwarder(FtAddress32 allocation)
 long g_render_packed_angle_sine_write_bias;
 
 /* Origine : 0x0051BB60 g_FtPackedAngleSineTable. */
-long g_render_packed_angle_sine_table[4096];
+int32_t g_render_packed_angle_sine_table[4096];
 
 
 /* Origine : 0x0046963C ft_render_initialize_packed_angle_sine_table. */
@@ -3780,11 +3780,11 @@ extern Ft3dsMesh *g_gfx_ds_current_mesh;
 
 extern unsigned char ft_render_read_next_ds_byte(void);
 extern unsigned short ft_render_read_next_ds_word(void);
-extern unsigned long ft_render_read_next_ds_dword(void);
+extern uint32_t ft_render_read_next_ds_dword(void);
 extern float ft_render_read_next_ds_float(void);
-extern long ft_render_store_renderer_resource_record(FtAddress32 source, long slot);
-extern void ft_render_append_dword_to_growable_array(FtAddress32 *allocation,long *count,unsigned long value);
-extern long ft_render_load_and_register_indexed_texture_resource(const char *name,const char *prefix,FtAddress32 *allocations,long *counts);
+extern int32_t ft_render_store_renderer_resource_record(FtAddress32 source, int32_t slot);
+extern void ft_render_append_dword_to_growable_array(FtAddress32 *allocation,int32_t *count,uint32_t value);
+extern int32_t ft_render_load_and_register_indexed_texture_resource(const char *name,const char *prefix,FtAddress32 *allocations,int32_t *counts);
 
 /* Origine : 0x00462670 Parse3dsChunks. */
 /* Parameters: none. Consumes one chunk and leaves the shared cursor at its end.
@@ -4246,7 +4246,7 @@ uint32_t ft_render_load_file_with_path_prefix(
 
 /* ---- Five-slot allocation records and growable dword arrays, 0x00463760..0x004637E0. */
 
-extern FtAddress32 ft_render_allocate_memory_if_nonzero(unsigned long size);
+extern FtAddress32 ft_render_allocate_memory_if_nonzero(uint32_t size);
 extern void ft_render_free_memory_if_nonzero(FtAddress32 allocation);
 
 /* Keep the append body first: placing it after both record helpers changes
@@ -4296,8 +4296,8 @@ void ft_render_release_five_allocation_record(FtFiveAllocationRecord *record)
  */
 void ft_render_append_dword_to_growable_array(
     FtAddress32 *allocation,
-    long *count,
-    unsigned long value)
+    int32_t *count,
+    uint32_t value)
 {
     FtAddress32 old_allocation;
     FtAddress32 new_allocation;
@@ -4336,7 +4336,7 @@ void ft_render_no_op_record_storage_arguments(
 
 /* ---- Hash tables and keyed record storage, 0x00463860..0x00463BE0. */
 
-extern unsigned long ft_render_allocate_memory_if_nonzero(unsigned long size);
+extern uint32_t ft_render_allocate_memory_if_nonzero(uint32_t size);
 
 /* Origine : 0x00463860 FindOrAllocateRecordStorage. */
 /*

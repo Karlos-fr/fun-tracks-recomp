@@ -13,6 +13,8 @@
 #include "reconstruction/absolute_symbols.h"
 #include "audio/sound_backend.h"
 #include "platform/ft_audio.h"
+#include "game/audio/sound_voice_mixer.h"
+#include "game/math/fixed_point.h"
 
 /** Trames d'un bloc de 10 ms au plus grand format de la table (44 100 Hz). */
 #define FT_SOUND_MIX_BLOCK_FRAMES_MAX 441
@@ -73,7 +75,7 @@ typedef struct FtSoundSamplePlaybackView {
 
 extern FtAddress32 malloc(unsigned long size);
 extern void free(void *allocation);
-extern long g_sound_system_state;
+extern int32_t g_sound_system_state;
 extern long g_sound_disabled;
 extern short g_sound_voice_generations[256];
 extern short g_sound_mixer_request_scale_rows;
@@ -81,14 +83,14 @@ extern short g_sound_mixer_request_unread_value;
 extern unsigned long g_sound_mixer_request_sample_rate;
 extern unsigned long g_sound_mixer_request_sample_bits;
 extern unsigned long g_sound_mixer_request_is_stereo;
-extern unsigned long g_sound_mixer_request_block_frames;
+extern uint32_t g_sound_mixer_request_block_frames;
 extern unsigned long g_sound_mixer_request_is_16_bit;
-extern long g_sound_mixer_unread_config_value;
-extern long g_sound_mixer_position_divisor;
+extern int32_t g_sound_mixer_unread_config_value;
+extern int32_t g_sound_mixer_position_divisor;
 extern unsigned char g_sound_mixer_is_stereo;
-extern long g_sound_mixer_scale_row_count;
-extern unsigned long g_sound_mixer_is_16_bit;
-extern unsigned long g_sound_mixer_sample_bits;
+extern int32_t g_sound_mixer_scale_row_count;
+extern uint32_t g_sound_mixer_is_16_bit;
+extern uint32_t g_sound_mixer_sample_bits;
 /* This declaration order keeps EDX for the split count in ft_audio_initialize_sound_mixer. */
 extern long g_sound_mixer_scratch_buffer_a_initialized;
 extern long g_sound_mixer_scratch_buffer_b_initialized;
@@ -172,98 +174,53 @@ void ft_audio_advance_sound_voice_position(
     unsigned long *position_low,
     unsigned long divisor)
 {
-#if defined(_MSC_VER) && defined(_M_IX86)
-    /*
-     * PROVEN ORIGINAL ASSEMBLY: MSVC 4.2 lowers the equivalent portable
-     * 64/32-bit expression below to __aulldiv. The original instead performs
-     * the quotient as two consecutive EDX:EAX / ECX divisions.
-     */
-    __asm {
-        mov eax, sample_step
-        mov esi, position_high
-        mov edi, position_low
-        mov ecx, divisor
-        xor edx, edx
-        shl eax, 8
-        div ecx
-        mov ebx, eax
-        xor eax, eax
-        div ecx
-        and eax, 0fffffff0h
-        add dword ptr [edi], eax
-        adc dword ptr [esi], ebx
-    }
-#else
-    union FtSoundFixed64 {
-        unsigned __int64 value;
-        unsigned long words[2];
-    } fractional_step;
-    unsigned long scaled_step;
-    unsigned long whole_step;
-    unsigned long old_low;
-    unsigned long new_low;
-
-    scaled_step = sample_step << 8;
-    whole_step = scaled_step / divisor;
-    fractional_step.words[0] = 0;
-    fractional_step.words[1] = scaled_step % divisor;
-    fractional_step.value /= divisor;
-    fractional_step.words[0] &= 0xfffffff0u;
-
-    old_low = *position_low;
-    new_low = old_low + fractional_step.words[0];
-    *position_low = new_low;
-    *position_high += whole_step + (new_low < old_low);
-#endif
+    /* Recomp (étape 8.1) : deux DIV de l'original, en C (game/math/fixed_point.c). */
+    ft_math_advance_q32_position((uint32_t)sample_step, (uint32_t *)position_high,
+                                 (uint32_t *)position_low, (uint32_t)divisor);
 }
 
 
 /* Origine : 0x00465EF0 UnsignedMultiplyHigh32. */
 unsigned long ft_audio_unsigned_multiply_high32(unsigned long left, unsigned long right)
 {
-    __asm {
-        mov eax, left
-        mov ebx, right
-        mul ebx
-        mov eax, edx
-    }
+    /* Recomp (étape 8.1) : MUL de l'original, en C (game/math/fixed_point.c). */
+    return ft_math_multiply_high32((uint32_t)left, (uint32_t)right);
 }
 
 
-extern void ft_audio_mix_sound_voice_kernel(
-    FtAddress32 voice,
-    FtAddress32 mix_buffer,
-    int sample_count,
-    FtAddress32 mixer_workspace);
-
-/*
- * ABI bridge contract:
- *   ESI = voice, EBX = mix_buffer, EAX = sample_count,
- *   EDI = mixer_workspace. The caller cleans the stack; EBX, ESI, and EDI
- *   are preserved. The register kernel has no separate C return value.
- */
 /* Origine : 0x00465F00 MixSoundVoiceSamples. */
+/* Recomp (étape 8.1) : le noyau assembleur 0x00469018 est remplacé par ft_audio_mix_voice
+ * (game/audio/sound_voice_mixer.c), vérifié contre lui par tests/units. */
 void ft_audio_mix_sound_voice_samples(
     FtAddress32 voice,
     FtAddress32 mix_buffer,
     int sample_count,
     FtAddress32 mixer_workspace)
 {
-#if defined(_MSC_VER) && defined(_M_IX86)
-    __asm {
-        mov esi, voice
-        mov ebx, mix_buffer
-        mov eax, sample_count
-        mov edi, mixer_workspace
-        call ft_audio_mix_sound_voice_kernel
-    }
-#else
-    ft_audio_mix_sound_voice_kernel(
-        voice,
-        mix_buffer,
-        sample_count,
-        mixer_workspace);
-#endif
+    FtAudioVoice *game_voice = (FtAudioVoice *)(uintptr_t)voice;
+    const FtSoundSamplePlaybackView *resource = (const FtSoundSamplePlaybackView *)(uintptr_t)game_voice->resource;
+    const FtAddress32 *mixer_words = (const FtAddress32 *)(uintptr_t)mixer_workspace;
+    FtAudioSampleInfo sample;
+    FtAudioVoiceState state;
+    FtAudioMixerTable mixer;
+
+    sample.samples = (const uint8_t *)(uintptr_t)resource->samples_address;
+    sample.sample_count = resource->sample_end_04;
+    sample.loop_start = resource->loop_start_08;
+    sample.loop_length = resource->loop_length_0c;
+    state.position = game_voice->sample_position;
+    state.position_fraction = game_voice->sample_position_fraction;
+    state.volume = game_voice->volume;
+    state.playback_rate_hz = game_voice->playback_rate_hz;
+    state.loops_left = game_voice->loops_left;
+    mixer.scale_table = (const int16_t *)(uintptr_t)mixer_words[0];
+    mixer.output_sample_rate = mixer_words[1];
+    mixer.output_level = mixer_words[2];
+    ft_audio_mix_voice(&state, &sample, (int16_t *)(uintptr_t)mix_buffer, sample_count, &mixer);
+    game_voice->sample_position = state.position;
+    game_voice->sample_position_fraction = state.position_fraction;
+    game_voice->playback_rate_hz = state.playback_rate_hz;
+    game_voice->loops_left = state.loops_left;
 }
 
 /* Origine : 0x00465F20 InitializeSoundMixer. */

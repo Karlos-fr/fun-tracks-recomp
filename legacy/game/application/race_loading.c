@@ -249,9 +249,7 @@ void ft_app_draw_track_loading_screen(void)
 }
 
 
-typedef signed long int32_t;
-typedef unsigned long uint32_t;
-typedef unsigned char uint8_t;
+#include <stdint.h>
 typedef uint32_t FtAddress32;
 
 extern FtAddress32 g_frame_buffer;
@@ -276,7 +274,7 @@ extern void ft_gfx_composite_indexed_rect_with_lookup(
     int32_t destination_stride);
 
 /* Origine : 0x00418A10 UpdateLoadingProgress. */
-void ft_app_update_loading_progress(long scale)
+void ft_app_update_loading_progress(int32_t scale)
 {
     long x;
     long row;
@@ -535,7 +533,7 @@ extern void ft_app_rebuild_special_level_mesh_records(void);
 extern void ft_app_load_ghost_car_recording(void);
 extern void ft_track_load_srf_level_data(const char *path, FtAddress32 pool);
 extern long ft_gfx_configure_race_graphics_mode(void);
-extern FtAddress32 ft_platform_allocate_from_memory_arena(FtAddress32 arena, unsigned long size);
+extern FtAddress32 ft_platform_allocate_from_memory_arena(FtAddress32 arena, uint32_t size);
 extern void ft_app_fatal_out_of_memory(void);
 extern long ft_audio_update_cd_audio_status(void);
 extern long ft_audio_read_cd_audio_disc_track_information(void);
@@ -543,7 +541,7 @@ extern long ft_audio_play_cd_audio_track(long track_number);
 extern double ft_app_compute_frame_delta(void);
 extern void ft_app_reset_race_timing_state(void);
 
-extern unsigned long g_game_arena_allocated_byte_count;
+extern uint32_t g_game_arena_allocated_byte_count;
 extern int g_app_pending_multiplayer_event_code;
 extern int g_app_pending_multiplayer_participant_index;
 extern double g_race_start_countdown_time;

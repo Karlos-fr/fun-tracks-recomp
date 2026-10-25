@@ -20,7 +20,7 @@ extern FtAddress32 ft_platform_allocate_named_memory_arena_block(
     long arena_index,
     unsigned long size);
 
-extern unsigned long g_game_arena_allocated_byte_count;
+extern uint32_t g_game_arena_allocated_byte_count;
 extern FtAddress32 g_sim_level_placements;
 extern char g_track_region_name[12];
 extern long g_race_end_fade_countdown;
@@ -112,7 +112,7 @@ extern FtAddress32 ft_platform_allocate_named_memory_arena_block(
     long arena_index,
     unsigned long size);
 
-extern unsigned long g_game_arena_allocated_byte_count;
+extern uint32_t g_game_arena_allocated_byte_count;
 extern char g_car_asset_directory_name[32];
 extern FtAddress32 g_level_mesh_data;
 extern FtAddress32 g_car_mesh_data;
@@ -207,9 +207,9 @@ extern void ft_diag_debug_log(const char *format, ...);
 extern void ft_app_fatal_out_of_memory(void);
 extern FtAddress32 ft_platform_allocate_from_memory_arena(
     FtAddress32 arena,
-    unsigned long size);
+    uint32_t size);
 
-extern unsigned long g_game_arena_allocated_byte_count;
+extern uint32_t g_game_arena_allocated_byte_count;
 extern char g_car_asset_directory_name[32];
 extern char g_app_light_sprite_name[16];
 extern char g_app_smoke_sprite_name[16];
@@ -527,7 +527,7 @@ extern FtAddress32 ft_platform_allocate_named_memory_arena_block(
     unsigned long size);
 extern long ft_render_load_lft_font(const char *file_name, long option);
 
-extern unsigned long g_game_arena_allocated_byte_count;
+extern uint32_t g_game_arena_allocated_byte_count;
 extern FtAddress32 g_sim_ignition_bitmap_font_data;
 extern FtAddress32 g_race_memory_arena;
 extern char g_font_asset_directory_name[32];
@@ -607,7 +607,7 @@ extern FtAddress32 ft_platform_allocate_named_memory_arena_block(
     long arena_index,
     unsigned long size);
 
-extern unsigned long g_game_arena_allocated_byte_count;
+extern uint32_t g_game_arena_allocated_byte_count;
 extern FtAddress32 g_race_memory_arena;
 extern FtAddress32 g_app_s_pan_gfx_pic_data;
 extern FtAddress32 g_app_n_pan_gfx_pic_data;

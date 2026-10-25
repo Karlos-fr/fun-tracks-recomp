@@ -9,6 +9,7 @@
  * Compiler profile: MSVC 4.2 /O2 /G5
  */
 #include "car_collision_spatial_kernel.h"
+#include "game/simulation/spatial_bounds.h"
 
 #define FT_COLLISION_DISTANCE_SENTINEL 1000000000L
 
@@ -80,8 +81,8 @@ extern unsigned char g_sim_collision_spatial_work[0xAC];
  * fixed_height : hauteur comparée à la moyenne de chaque triangle candidat.
  * Retour : le bloc résultat (0x004C53E0), type -1 si aucun triangle.
  *
- * Les deux parcours de bornes prennent leurs arguments en registres, d'où le bloc __asm ; le
- * reste est du C compilé (cadre EBP, sans enregistrement FPO, comme l'original).
+ * Les deux parcours de bornes, en assembleur dans l'original (arguments en registres), sont
+ * appelés en C (game/simulation/spatial_bounds.c).
  */
 long *ft_sim_probe_track_contact(
     long fixed_position,
@@ -103,36 +104,14 @@ long *ft_sim_probe_track_contact(
     FT_WORK.position = fixed_position;
     FT_WORK.depth = fixed_depth;
 
-    __asm {
-        push eax
-        push ebx
-        push ecx
-        push edx
-        push esi
-        push edi
-        mov eax, dword ptr [g_sim_collision_spatial_work + 0A8h]
-        mov esi, dword ptr [eax]
-        xor ecx, ecx
-        mov cx, word ptr [eax + 0Ah]
-        mov ebx, dword ptr [g_sim_collision_spatial_work + 9Ch]
-        mov edx, dword ptr [g_sim_collision_spatial_work + 0A0h]
-        mov edi, offset g_collision_spatial_scratch
-        call ft_sim_build_spatial_object_lower_bound
-        mov eax, dword ptr [g_sim_collision_spatial_work + 0A8h]
-        mov esi, dword ptr [eax + 4]
-        xor ecx, ecx
-        mov cx, word ptr [eax + 8]
-        mov ebx, dword ptr [g_sim_collision_spatial_work + 9Ch]
-        mov edx, dword ptr [g_sim_collision_spatial_work + 0A0h]
-        call ft_sim_build_spatial_object_upper_bound
-        mov dword ptr [g_sim_collision_spatial_work], edi
-        pop edi
-        pop esi
-        pop edx
-        pop ecx
-        pop ebx
-        pop eax
-    }
+    /* Recomp (étape 8.1) : les deux parcours de bornes (assembleur 0x004466A8 et 0x00446711)
+     * sont en C (game/simulation/spatial_bounds.c), vérifiés contre l'original par tests/units. */
+    FT_WORK.candidate_end = (FtSpatialCandidate *)ft_sim_collect_lower_bound_hits(
+        (const FtSpatialBound *const *)FT_WORK.cell->lower_items, FT_WORK.cell->lower_count,
+        FT_WORK.depth, FT_WORK.position, (FtSpatialHit *)g_collision_spatial_scratch);
+    FT_WORK.candidate_end = (FtSpatialCandidate *)ft_sim_collect_upper_bound_hits(
+        (const FtSpatialBound *const *)FT_WORK.cell->upper_items, FT_WORK.cell->upper_count,
+        FT_WORK.depth, FT_WORK.position, (FtSpatialHit *)FT_WORK.candidate_end);
 
     if (FT_WORK.candidate_end == g_collision_spatial_scratch) {
         FT_WORK.result_kind = -1;

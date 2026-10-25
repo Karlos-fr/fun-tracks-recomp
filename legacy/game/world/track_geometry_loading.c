@@ -640,8 +640,8 @@ void ft_track_dump_segment_node_lists(long environment_count)
 extern FtAddress32 g_sim_level_placements;
 extern FtAddress32 g_level_mesh_data;
 extern FtAddress32 g_race_memory_arena;
-extern long g_sim_track_segment_count;
-extern FtAddress32 ft_platform_allocate_from_memory_arena(FtAddress32 arena,unsigned long size);
+extern int32_t g_sim_track_segment_count;
+extern FtAddress32 ft_platform_allocate_from_memory_arena(FtAddress32 arena,uint32_t size);
 
 #define FT_BYTE_PTR(address) ((unsigned char *)(uintptr_t)(address))
 #define FT_PLACEMENT_BASE (*(unsigned char **)&g_sim_level_placements)

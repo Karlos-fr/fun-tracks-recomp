@@ -79,7 +79,7 @@ typedef struct FtCollisionContactSnapshot29A40 {
 } FtCollisionContactSnapshot29A40;
 #pragma pack(pop)
 extern long g_sim_collision_object_count;
-extern long g_sim_active_car_count;
+extern int32_t g_sim_active_car_count;
 extern FtAddress32 g_car_state_base;
 extern FtAddress32 g_car_motion_base;
 extern FtAddress32 g_sim_level_object_transforms;
@@ -130,10 +130,10 @@ typedef struct FtWorldObjectSoundPosition {
 extern FtAudioVoice *ft_audio_resolve_sound_voice_handle(long handle);
 extern long g_sim_world_object_sound_count;
 extern FtAddress32 g_sim_level_pos_entries;
-extern long g_race_is_two_players;
-extern long g_app_selected_track_index;
+extern int32_t g_race_is_two_players;
+extern int32_t g_app_selected_track_index;
 extern long g_sim_trackside_camera_index;
-extern long g_app_observed_car_index;
+extern int32_t g_app_observed_car_index;
 /* This declaration order preserves the value-first x87 comparison in
  * ft_sim_insert_dynamic_world_object with MSVC 4.2. */
 extern FtSimTrackCamera g_car_sound_track_references[];
@@ -205,7 +205,7 @@ extern int32_t g_app_active_race_participant_index;
 
 extern FtAddress32 g_race_participant_base;
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_EMITTER_GATE42BC g_race_has_smoke
-extern long g_car_effect_state_configuration[68];
+extern int32_t g_car_effect_state_configuration[68];
 extern long g_sim_skid_mark_next_index;
 extern FtAddress32 g_sim_skid_mark_spatial_slots;
 extern unsigned char g_sim_skid_mark_geometry[];
@@ -509,7 +509,7 @@ extern FtAddress32 g_race_car_object_transforms;
 extern long g_keyboard_cheat_toggle_flags[28];
 extern unsigned char g_app_flying_parts_smoke_frames[400];
 extern FtAddress32 g_sim_car_camera_base;
-extern long g_sim_track_segment_count;
+extern int32_t g_sim_track_segment_count;
 extern FtAddress32 g_sim_level_placements;
 extern FtAddress32 g_level_mesh_data;
 #pragma pack(push, 4)
@@ -937,11 +937,11 @@ extern void ft_render_free_memory_if_nonzero(FtAddress32 allocation);
 extern double __cdecl fmod(double x, double y);
 #pragma pack(push, 4)
 #pragma pack(pop)
-extern long g_app_simulation_threshold_reached;
+extern int32_t g_app_simulation_threshold_reached;
 extern long g_race_result_row_count;
 extern double g_race_elapsed_seconds;
 extern unsigned char g_race_hud_slot_timers[80];
-extern long g_race_results_screen_step;
+extern int32_t g_race_results_screen_step;
 #define FT_WEATHER_SYSTEM_UPDATE_LONG_IN(bytes) (*(long *)(void *)(bytes))
 #define FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS ((FtSimCar *)(void *)g_car_state_base)
 #define FT_WEATHER_SYSTEM_UPDATE_ACTIVE_CAR_COUNT g_sim_active_car_count

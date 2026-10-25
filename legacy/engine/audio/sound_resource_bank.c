@@ -7,6 +7,7 @@
  * The original object boundary and complete linkage remain unproven.
  */
 #include "audio/sound_resource_bank.h"
+#include "game/math/fixed_point.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -33,16 +34,8 @@ FtAddress32 g_sound_resource_bank_table_anchor[8];
  */
 unsigned long ft_audio_compute_unsigned_q32_reciprocal(unsigned long divisor)
 {
-    /* 2^32 / divisor with two 32-bit divisions (a 64-bit C division would
-     * call the CRT helper). */
-    __asm {
-        mov ecx, divisor
-        mov eax, 1
-        xor edx, edx
-        div ecx
-        xor eax, eax
-        div ecx
-    }
+    /* Recomp (étape 8.1) : calcul en C (game/math/fixed_point.c). */
+    return ft_math_q32_reciprocal(divisor);
 }
 
 /* Origine : 0x00458390 InitializeSoundResourceBankTable. */

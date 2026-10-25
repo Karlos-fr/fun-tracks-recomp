@@ -15,7 +15,7 @@
 
 extern const double g_sim_zero_double_constant; /* 0x00479398, proven */
 extern long g_application_lifecycle_phase; /* 0x00493714, proven */
-extern long g_application_clock_milliseconds; /* 0x0049371C, proven */
+extern int32_t g_application_clock_milliseconds; /* 0x0049371C, proven */
 extern long g_application_initialization_dispatched; /* 0x00493790, proven */
 extern long g_application_shutdown_completed; /* 0x00493794, proven */
 extern unsigned char g_app_flying_parts_smoke_frames[400]; /* 0x004980F8, proven_role_not_named */
@@ -41,7 +41,7 @@ typedef struct FtDebugLogSwitches {
 #endif
 extern FtDebugLogSwitches g_diag_debug_log_switches;
 extern long g_render_lookup_edges_allocated; /* 0x004BACDC, proven_role_not_named */
-extern long g_render_sample_edges_allocated; /* 0x004BACE0, proven_role_not_named */
+extern int32_t g_render_sample_edges_allocated; /* 0x004BACE0, proven_role_not_named */
 extern uint8_t g_render_lookup_span_carry; /* 0x004BAD58, proven_role_not_named */
 extern uint32_t g_render_lookup_span_step; /* 0x004BAD5C, proven_role_not_named */
 extern FtAddress32 g_render_lookup_span_source; /* 0x004BAD60, proven_role_not_named */

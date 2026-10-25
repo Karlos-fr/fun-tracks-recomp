@@ -34,6 +34,16 @@ if (Test-Path $exe) {
     Write-Output "== lancement : $(& $exe)"
 }
 
+Write-Output '== bancs d''essai (C face à l''assembleur d''origine)'
+$units = Join-Path $root 'build/windows-x86/Release/ft_unit_tests.exe'
+if (Test-Path $units) {
+    & $units | ForEach-Object { "$_" }
+    if ($LASTEXITCODE -ne 0) { $failed += 'bancs d''essai' }
+} else {
+    Write-Output '  absents (build windows-x86)'
+    $failed += 'bancs d''essai'
+}
+
 Write-Output '== harnais'
 if ($GameDir -and (Test-Path $GameDir) -and (Test-Path $exe)) {
     $env:PYTHONIOENCODING = 'utf-8'

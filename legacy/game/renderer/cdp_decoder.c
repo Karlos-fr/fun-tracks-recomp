@@ -1,7 +1,7 @@
 /* Audit 2026-10-17: reconstructed bodies 0x004124A0-0x0041257F inclusive; 1 physical run(s).
  * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
 #include "renderer/cdp_decoder.h"
-#include "renderer/cdp_frame_decoder.h"
+#include "game/video/cdp_frame_decoder.h"
 
 /* Origine : 0x004124A0 UploadCdpPalette. */
 long ft_gfx_upload_cdp_palette(const FtCdpDecoder *decoder)
@@ -49,32 +49,23 @@ long ft_gfx_initialize_cdp_decoder_from_file_data(FtCdpDecoder *decoder)
 /* Origine : 0x00412550 DecodeNextCdpFrame. */
 long ft_gfx_decode_next_cdp_frame(FtCdpDecoder *decoder)
 {
-    FtCdpDecoder *kernel_decoder;
+    FtCdpFrameStream stream;
     long result;
 
     if (!decoder->is_valid) {
         return -1;
     }
 
-    /* The kernel takes its decoder in EAX; the pointer goes through a local
-     * so the asm block loads it from the frame like the original. */
-    kernel_decoder = decoder;
-#if defined(_MSC_VER) && defined(_M_IX86)
-    /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
-     * nommer dans le bloc (instructions sans effet) dit au compilateur qu'ils changent : il n'y
-     * garde plus de variable pendant l'appel. Les valeurs ne changent pas (des noyaux se passent
-     * des registres d'un bloc au suivant). */
-    __asm {
-        mov eax, kernel_decoder
-        call ft_gfx_decode_cdp_frame_kernel
-        mov ebx, ebx
-        mov esi, esi
-        mov edi, edi
-        mov result, eax
-    }
-#else
-    result = ft_gfx_decode_cdp_frame_kernel(kernel_decoder);
-#endif
+    /* Recomp (étape 8.1) : le noyau assembleur 0x00499AB4 est remplacé par
+     * ft_video_decode_cdp_frame (game/video), vérifié contre lui par tests/units. */
+    stream.frames_start = (const uint8_t *)(uintptr_t)decoder->frame_stream_start;
+    stream.cursor = (const uint8_t *)(uintptr_t)decoder->frame_stream_cursor;
+    stream.frame_count = decoder->frame_count;
+    stream.frame_index = decoder->frame_index;
+    stream.loop_mode = decoder->loop_mode;
+    result = ft_video_decode_cdp_frame(&stream, (uint8_t *)(uintptr_t)decoder->output_pixels);
+    decoder->frame_stream_cursor = (FtAddress32)(uintptr_t)stream.cursor;
+    decoder->frame_index = stream.frame_index;
     return result;
 }
 

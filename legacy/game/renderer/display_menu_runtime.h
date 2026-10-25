@@ -87,7 +87,7 @@ extern FtAddress32 g_menu_credits_second_sprite;
 extern long g_menu_car_picture_sprite;
 extern FtAddress32 g_menu_car_pictures;
 extern double g_menu_voice_timer;
-extern long g_gfx_is_sound_queue_enabled;
+extern int32_t g_gfx_is_sound_queue_enabled;
 extern long g_menu_frame_tick;
 extern long g_menu_car_spin_time;
 extern FtAddress32 g_menu_intro_videos[6];
@@ -147,7 +147,7 @@ extern FtDisplayMenuRuntimeDimensions g_display_dimensions[3];
 extern long g_game_skip_display_mode_prepass_once;
 extern FtAddress32 g_game_main_render_state_address;
 extern FtAddress32 g_game_active_palette_buffer_address;
-extern unsigned long g_gfx_display_mode_index;
+extern uint32_t g_gfx_display_mode_index;
 #include "platform/graphics.h"
 extern FtAddress32 g_gfx_software_framebuffer;
 extern FtAddress32 g_gfx_active_level_shadow_data;
@@ -230,11 +230,11 @@ extern long ft_render_flip_graphics_surface(unsigned long surface_state);
 extern long ft_render_upload_graphics_palette(unsigned long palette_data);
 extern long ft_audio_initialize_sound_system(
     const FtAudioSystemConfig *config);
-extern long ft_render_lft_text(
+extern int32_t ft_render_lft_text(
     const char *text,
-    long font_slot,
-    long x,
-    long y);
+    int32_t font_slot,
+    int32_t x,
+    int32_t y);
 extern void ft_platform_poll_direct_input_events(void);
 extern unsigned long ft_platform_get_keyboard_key_state(unsigned char key_code);
 extern long ft_audio_load_sound_resource_bank_directory(

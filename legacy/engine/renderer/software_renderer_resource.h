@@ -50,7 +50,7 @@ extern FtAddress32 g_render_sample_upper_edge;
 extern FtAddress32 g_render_sample_long_edge;
 extern FtAddress32 g_render_sample_lower_edge;
 extern long g_render_lookup_edges_allocated;
-extern long g_render_sample_edges_allocated;
+extern int32_t g_render_sample_edges_allocated;
 extern long g_render_lookup_cleared_word;
 /** Remis à zéro par ft_render_initialize_sample_edge_buffers ; aucune routine ne le lit. Origine : 0x0051AA50. */
 extern long g_render_sample_cleared_word;
@@ -60,7 +60,7 @@ extern unsigned long g_software_renderer_resource_handle_pool_anchor[6000];
 
 /** État du noyau de tracé de ligne « lookup » (données de software_rasterizer_lookup_span_runtime.asm) : retenue, pas, source et table. */
 extern unsigned char g_render_lookup_span_carry;
-extern unsigned long g_render_lookup_span_step;
+extern uint32_t g_render_lookup_span_step;
 extern FtAddress32 g_render_lookup_span_source;
 extern FtAddress32 g_render_lookup_span_table;
 #endif

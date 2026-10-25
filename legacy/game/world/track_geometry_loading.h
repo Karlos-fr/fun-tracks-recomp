@@ -151,8 +151,8 @@ void ft_track_find_next_road_node(short entry_index, short side,
 void ft_track_dump_segment_node_lists(long environment_count);
 long ft_track_build_track_surface_geometry(void);
 
-extern long g_sim_active_car_count;
-extern long g_sim_track_segment_count;
+extern int32_t g_sim_active_car_count;
+extern int32_t g_sim_track_segment_count;
 extern FtAddress32 g_race_participant_base;
 /** États de conduite des adversaires (FtTrackOpponentState[g_sim_active_car_count]). */
 extern FtAddress32 g_track_opponent_states;
@@ -191,6 +191,6 @@ extern int g_track_retained_triangle_indices[50];
 extern int g_track_selected_vertex_indices[50];
 extern FtAddress32 g_track_edge_vertex_cursor;
 extern volatile long g_track_retained_triangle_count;
-extern long g_app_selected_track_index;
+extern int32_t g_app_selected_track_index;
 extern FtAddress32 g_race_memory_arena;
 #endif /* FUNTRACKS_TRACK_GEOMETRY_LOADING_H */

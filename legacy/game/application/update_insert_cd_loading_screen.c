@@ -65,7 +65,7 @@ void ft_app_update_insert_cd_loading_screen(void)
 extern long g_game_unread_cd_audio_word;
 
 /* Storage remains in finalize_game_initialization.c. */
-extern long g_game_initialization_ready;
+extern int32_t g_game_initialization_ready;
 /* Origine : 0x00418450 FinalizeGameInitialization. */
 long ft_app_finalize_game_initialization(void)
 {

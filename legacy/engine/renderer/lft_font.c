@@ -338,11 +338,11 @@ long ft_render_measure_lft_text_width(const char *text, long font_slot)
  *   y: screen y coordinate.
  * Returns: 1 on draw, 2 for a disabled field case, or 1040 for an invalid slot.
  */
-long ft_render_lft_text(
+int32_t ft_render_lft_text(
     const char *text,
-    long font_slot,
-    long x,
-    long y)
+    int32_t font_slot,
+    int32_t x,
+    int32_t y)
 {
     /* The saved alignment x and the last space conversion share the +0x14 slot.
      * A saved member preserves its original store and reloads. */

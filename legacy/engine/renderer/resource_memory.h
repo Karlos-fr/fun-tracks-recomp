@@ -171,7 +171,7 @@ extern FtPointerTableState g_render_variant_table;
 extern FtPointerTableState g_render_resource_lookup_table;
 extern FtPointerTableState g_render_resource_record_table;
 
-FtAddress32 ft_render_allocate_memory_if_nonzero(unsigned long size);
+FtAddress32 ft_render_allocate_memory_if_nonzero(uint32_t size);
 
 FtAddress32 ft_render_allocate_pointer_table_memory(unsigned long size);
 
@@ -183,7 +183,7 @@ void ft_render_initialize_default_resource_lookup_record(void);
 
 void ft_render_get_resource_lookup_record_by_index(
     FtResourceLookupRecord *destination,
-    long index);
+    int32_t index);
 
 long ft_render_find_next_occupied_resource_lookup_slot(long current_index);
 
@@ -239,9 +239,9 @@ void ft_render_release_resource_record_payload_allocations(
 void ft_render_release_resource_record_allocations_by_variant(
     FtResourceRecordReleaseState *record);
 
-long ft_render_store_renderer_resource_record(
+int32_t ft_render_store_renderer_resource_record(
     FtAddress32 source_address,
-    long slot);
+    int32_t slot);
 
 void ft_render_copy_resource_record_variant2_payload_deep(
     const FtResourceRecordVariant2Payload *source,
@@ -370,8 +370,8 @@ typedef struct FtRendererResourceTableState {
     unsigned long entries_0c;
 } FtRendererResourceTableState;
 /* Allocation and descriptor helpers retain their proven x86 address ABI. */
-extern unsigned long ft_render_allocate_memory_if_nonzero(unsigned long size);
-extern void ft_render_free_memory_if_nonzero(unsigned long allocation);
+extern uint32_t ft_render_allocate_memory_if_nonzero(uint32_t size);
+extern void ft_render_free_memory_if_nonzero(uint32_t allocation);
 extern void ft_render_duplicate_string_allocation(const char *source, char **copy_out);
 extern void ft_render_allocate_renderer_descriptor_storage(FtRendererResourceDescriptor *descriptor);
 extern void ft_render_release_renderer_registry_allocation(FtRendererResourceDescriptor *descriptor);
@@ -446,7 +446,7 @@ typedef struct FtRendererRegistryBucketLink {
 
 /* Definitions remain in renderer_registry.c and global_data_links.c. */
 extern FtRendererRegistryBlock g_render_image_page_block_template;
-extern unsigned long g_render_image_page_list_head;
+extern uint32_t g_render_image_page_list_head;
 /** Nombre de listes du registre, une par nombre de lignes (0 à 256). */
 #define FT_RENDER_REGISTRY_ROW_BUCKETS 257
 /** Listes de blocs du registre, indexées par nombre de lignes. Origine : 0x0051FF58. */
@@ -469,7 +469,7 @@ void ft_render_no_op_renderer_registry_arguments(unsigned long unused_first, uns
 
 
 extern long g_render_packed_angle_sine_write_bias;
-extern long g_render_packed_angle_sine_table[4096];
+extern int32_t g_render_packed_angle_sine_table[4096];
 
 void ft_render_initialize_packed_angle_sine_table(void);
 long ft_render_lookup_packed_angle_sine(unsigned long packed_index);
@@ -547,18 +547,18 @@ typedef struct FtUvPair { int32_t u; int32_t v; } FtUvPair;
 FtFiveAllocationRecord *ft_render_load_renderer_resource_file_by_extension(FtFiveAllocationRecord *, const char *, unsigned long, unsigned long, unsigned long);
 FtFiveAllocationRecord *ft_render_parse_renderer_resource_by_format(FtFiveAllocationRecord *, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long);
 void ft_render_transform_resource_lookup_index_lists(FtResourceIndexArraySet *array_set, FtResourceIndexCountSet *count_set, const FtDoubleVector3 *double_offset, const FtIntVector3 *integer_offset);
-FtFiveAllocationRecord ft_render_parse_renderer_resource_text_block(char *, unsigned long, unsigned long);
+FtFiveAllocationRecord ft_render_parse_renderer_resource_text_block(char *, uint32_t, uint32_t);
 char *ft_render_find_next_text_line(char *);
 FtFiveAllocationRecord ft_render_deserialize_indexed_mesh_resources(void *, unsigned long, unsigned long, unsigned long);
 
-extern unsigned long ft_render_load_file_with_path_prefix(const char *, const char *, FtAddress32 *);
+extern uint32_t ft_render_load_file_with_path_prefix(const char *, const char *, FtAddress32 *);
 extern void ft_render_free_memory_if_nonzero(FtAddress32);
 extern FtFiveAllocationRecord ft_l3d_parse_l3d_resource_file(unsigned long, unsigned long, unsigned long, unsigned long);
-extern void ft_render_get_resource_lookup_record_by_index(FtResourceLookupRecord *, long);
+extern void ft_render_get_resource_lookup_record_by_index(FtResourceLookupRecord *, int32_t);
 extern long ft_render_update_resource_lookup_record_slot(const FtResourceLookupRecord *, long);
-extern void ft_render_append_dword_to_growable_array(FtAddress32 *, long *, unsigned long);
-extern long ft_render_store_renderer_resource_record(FtAddress32, long);
-extern FtAddress32 ft_render_allocate_memory_if_nonzero(unsigned long);
+extern void ft_render_append_dword_to_growable_array(FtAddress32 *, int32_t *, uint32_t);
+extern int32_t ft_render_store_renderer_resource_record(FtAddress32, int32_t);
+extern FtAddress32 ft_render_allocate_memory_if_nonzero(uint32_t);
 
 /* ---- 3DS stream parsing and texture file loading. */
 
@@ -638,7 +638,7 @@ FtFiveAllocationRecord ft_render_parse_ds_chunk_stream(
 void ft_render_parse_ds_chunks(void);
 unsigned char ft_render_read_next_ds_byte(void);
 unsigned short ft_render_read_next_ds_word(void);
-unsigned long ft_render_read_next_ds_dword(void);
+uint32_t ft_render_read_next_ds_dword(void);
 float ft_render_read_next_ds_float(void);
 int32_t ft_render_load_and_register_texture_resource(
     const char *file_name, const char *path_prefix,
@@ -668,7 +668,7 @@ void ft_render_initialize_five_allocation_records(
     FtFiveAllocationRecord *first, FtFiveAllocationRecord *second);
 void ft_render_release_five_allocation_record(FtFiveAllocationRecord *record);
 void ft_render_append_dword_to_growable_array(
-    FtAddress32 *allocation, long *count, unsigned long value);
+    FtAddress32 *allocation, int32_t *count, uint32_t value);
 
 /* ---- Empty two-argument routine (role unknown). */
 
@@ -849,11 +849,11 @@ typedef union FtRgb24TextureFrame {
 
 
 /* Globals keep their existing data owners; only declarations live here. */
-extern unsigned long g_render_signed_square_lookup_center_pointer;
+extern uint32_t g_render_signed_square_lookup_center_pointer;
 extern long g_render_signed_square_lookup_table[810];
-extern long g_render_resource_conversion_pending;
-extern unsigned long g_render_rgb_palette_for_quantized_index_table;
-extern unsigned long g_render_quantized_rgb_palette_index_table;
+extern int32_t g_render_resource_conversion_pending;
+extern uint32_t g_render_rgb_palette_for_quantized_index_table;
+extern uint32_t g_render_quantized_rgb_palette_index_table;
 /**
  * Zone de travail RGB24 (lignes de 768 octets) de ft_render_prepare_renderer_resources_for_lookup.
  * Bizarrerie de reconstruction : déclarée sur 8 octets comme dans le decomp, alors que la routine
@@ -863,9 +863,9 @@ extern unsigned char g_render_rgb_scratch[];
 /** Les trois sommets de la face préparée par ft_render_compute_face_geometry. Origine : 0x0051FEB0. */
 extern FtMeshVertex g_render_face_geometry_vertices[3];
 extern unsigned char g_render_mesh_scratch[];
-extern long ft_render_store_renderer_resource_record(unsigned long,long);
+extern int32_t ft_render_store_renderer_resource_record(uint32_t,int32_t);
 extern long ft_render_find_next_occupied_resource_lookup_slot(long);
-extern void ft_render_get_resource_lookup_record_by_index(FtResourceLookupRecord *,long);
+extern void ft_render_get_resource_lookup_record_by_index(FtResourceLookupRecord *,int32_t);
 extern long ft_render_update_resource_lookup_record_slot(const FtResourceLookupRecord *,long);
 
 /* Public routines, in original address order. */

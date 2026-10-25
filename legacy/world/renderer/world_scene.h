@@ -129,7 +129,7 @@ extern long g_raster_clip_min_x_fixed;
 extern long g_raster_clip_min_y_fixed;
 extern long g_raster_clip_max_x_fixed;
 extern long g_raster_clip_max_y_fixed;
-extern long g_scene_memory_sample_frame;
+extern int32_t g_scene_memory_sample_frame;
 extern FtAddress32 g_world_renderer_state;
 extern FtAddress32 g_gfx_spatial_bucket_head_table_base;
 extern FtAddress32 g_world_record_pool_base;
@@ -222,7 +222,7 @@ typedef struct FtPaletteRgbBytes {
     unsigned char values[768];
 } FtPaletteRgbBytes;
 
-extern long g_scene_texel_variants_disabled;
+extern int32_t g_scene_texel_variants_disabled;
 
 
 long ft_scene_build_texture_mipmaps(
