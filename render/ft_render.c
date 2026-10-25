@@ -177,6 +177,6 @@ void ft_render_present(void)
     for (index = 0; index < count; ++index) {
         s_color_image[index] = s_palette[s_image[index]];
     }
-    s_engine->present(s_color_image);
+    s_engine->present(s_color_image, s_palette);
     ft_render_scene_clear();
 }

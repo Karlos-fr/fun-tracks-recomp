@@ -9,6 +9,7 @@
  */
 #include "render/ft_render_engine.h"
 #include "render/ft_render.h"
+#include "render/ft_render_webgpu_scene.h"
 
 #include <SDL3/SDL.h>
 #include <webgpu/webgpu.h>
@@ -268,6 +269,7 @@ static void release_image_texture(void)
 /** @brief Libère tous les objets WebGPU, dans l'ordre inverse de leur création. */
 static void destroy_engine(void)
 {
+    ft_render_webgpu_scene_destroy();
     release_image_texture();
     if (s_sampler != NULL) {
         wgpuSamplerRelease(s_sampler);
@@ -367,7 +369,8 @@ static int create_engine(SDL_Window *window, int is_vsync_enabled)
         return 0;
     }
     s_queue = wgpuDeviceGetQueue(s_device);
-    if (!choose_surface_format() || !create_pipeline()) {
+    if (!choose_surface_format() || !create_pipeline() ||
+        !ft_render_webgpu_scene_create(s_device, s_queue, s_surface_format)) {
         destroy_engine();
         return 0;
     }
@@ -409,8 +412,9 @@ static int set_image_size(int width, int height)
 }
 
 /** @brief Envoie l'image à la texture et la recopie dans la zone 4:3 de la fenêtre. */
-static void present(const uint32_t *pixels)
+static void present(const uint32_t *pixels, const uint32_t *palette)
 {
+    FtRenderDisplayArea area;
     WGPUTexelCopyTextureInfo destination = WGPU_TEXEL_COPY_TEXTURE_INFO_INIT;
     WGPUTexelCopyBufferLayout layout = WGPU_TEXEL_COPY_BUFFER_LAYOUT_INIT;
     WGPUExtent3D size = WGPU_EXTENT_3D_INIT;
@@ -472,6 +476,16 @@ static void present(const uint32_t *pixels)
     wgpuRenderPassEncoderDraw(pass, 3, 1, 0, 0);
     wgpuRenderPassEncoderEnd(pass);
     wgpuRenderPassEncoderRelease(pass);
+    /* Sous-étape 7.3 : la scène 3D par-dessus l'image du jeu, avec FT_RENDER_3D. */
+    if (SDL_getenv("FT_RENDER_3D") != NULL) {
+        area.x = ((float)s_surface_width - viewport_width) / 2.0f;
+        area.y = ((float)s_surface_height - viewport_height) / 2.0f;
+        area.width = viewport_width;
+        area.height = viewport_height;
+        area.image_width = s_image_width;
+        area.image_height = s_image_height;
+        ft_render_webgpu_scene_draw(encoder, view, s_surface_width, s_surface_height, &area, palette);
+    }
     commands = wgpuCommandEncoderFinish(encoder, NULL);
     wgpuQueueSubmit(s_queue, 1, &commands);
     wgpuCommandBufferRelease(commands);

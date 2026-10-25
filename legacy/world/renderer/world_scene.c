@@ -3670,6 +3670,17 @@ static void submit_render_scene_view(void)
         objects[index].angles[1] = object->angle_y;
         objects[index].angles[2] = object->angle_z;
         objects[index].tag = object->object_tag;
+        /* Jeu de textures de l'objet : table de pointeurs dont l'indice -5 est le niveau de
+         * détail le plus fin (lu ainsi par les émetteurs de triangles). */
+        objects[index].texture_set = NULL;
+        if (object->user_08 < 1000u) {
+            const FtAddress32 *resource_data = (const FtAddress32 *)(uintptr_t)
+                ((const FtAddress32 *)(uintptr_t)g_world_dword_pool1000)[object->user_08];
+
+            if (resource_data != NULL) {
+                objects[index].texture_set = (const uint8_t *)(uintptr_t)resource_data[-5];
+            }
+        }
     }
     ft_render_scene_set_object_count((int)index);
 }

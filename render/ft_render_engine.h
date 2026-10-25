@@ -36,9 +36,10 @@ typedef struct FtRenderEngine {
     int (*set_image_size)(int width, int height);
     /**
      * Affiche l'image en 4:3 sur toute la hauteur de la fenêtre, pixels francs, bandes noires.
-     * pixels : width × height mots 0xAARRGGBB, ligne après ligne.
+     * pixels : width × height mots 0xAARRGGBB, ligne après ligne ; palette : les 256 couleurs
+     * courantes (0xAARRGGBB), pour les moteurs qui tracent la scène 3D eux-mêmes.
      */
-    void (*present)(const uint32_t *pixels);
+    void (*present)(const uint32_t *pixels, const uint32_t *palette);
 } FtRenderEngine;
 
 /** Moteur SDL_Renderer (Direct3D 11 sous Windows, choisi par SDL). */

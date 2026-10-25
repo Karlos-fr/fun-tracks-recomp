@@ -53,6 +53,8 @@ typedef struct FtRenderObject {
     int32_t position[3];        /**< Position x, y, z dans le monde. */
     int16_t angles[3];          /**< Rotations x, y, z de l'objet (toutes nulles : objet non tourné). */
     int16_t tag;                /**< Moins de 100 : décor fixe ; 100 + rang : voiture ; 200, 210 : objets mobiles. */
+    const uint8_t *texture_set; /**< Pages de texture de l'objet (niveau de détail le plus fin), ou NULL ;
+                                     une face y choisit sa page par son décalage (multiple de 64 Ko). */
 } FtRenderObject;
 
 /** Vue d'une image : rectangle d'écran, caméra et objets visibles. */

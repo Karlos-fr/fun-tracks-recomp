@@ -1,0 +1,59 @@
+/**
+ * @file ft_render_webgpu_scene.h
+ * @brief Tracé 3D de la scène du jeu par WebGPU (usage interne du moteur WebGPU).
+ *
+ * Origine : la chaîne de rendu du monde de FUN_WIN.EXE (0x00449FA0 projection,
+ * 0x0044C320 parcours des faces) refaite sur la carte graphique : les maillages et les pages de
+ * texture du jeu sont convertis à leur première rencontre, puis tracés avec la caméra du jeu et
+ * un tampon de profondeur, à la résolution de la fenêtre.
+ */
+#ifndef FT_RENDER_WEBGPU_SCENE_H
+#define FT_RENDER_WEBGPU_SCENE_H
+
+#include <stdint.h>
+#include <webgpu/webgpu.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/** Zone de la fenêtre où l'image du jeu est affichée (4:3), en pixels de la surface. */
+typedef struct FtRenderDisplayArea {
+    float x;            /**< Bord gauche. */
+    float y;            /**< Bord haut. */
+    float width;        /**< Largeur. */
+    float height;       /**< Hauteur. */
+    int image_width;    /**< Largeur de l'image du jeu (640 ou 320). */
+    int image_height;   /**< Hauteur de l'image du jeu (480 ou 200). */
+} FtRenderDisplayArea;
+
+/**
+ * @brief Prépare le tracé 3D (pipeline, tampons).
+ * @param device Périphérique WebGPU.
+ * @param queue File de commandes.
+ * @param color_format Format de la surface de la fenêtre.
+ * @return 1 en cas de succès, 0 sinon.
+ */
+int ft_render_webgpu_scene_create(WGPUDevice device, WGPUQueue queue, WGPUTextureFormat color_format);
+
+/** @brief Libère maillages, textures et pipeline du tracé 3D. */
+void ft_render_webgpu_scene_destroy(void);
+
+/**
+ * @brief Trace les vues de la scène de l'image (ft_render_scene) par-dessus la surface.
+ * @param encoder Encodeur de commandes de l'image.
+ * @param color_view Image de la surface, déjà remplie (son contenu est gardé).
+ * @param surface_width Largeur de la surface en pixels.
+ * @param surface_height Hauteur de la surface en pixels.
+ * @param area Zone d'affichage de l'image du jeu.
+ * @param palette Palette courante, 256 mots 0xAARRGGBB.
+ */
+void ft_render_webgpu_scene_draw(WGPUCommandEncoder encoder, WGPUTextureView color_view,
+                                 int surface_width, int surface_height,
+                                 const FtRenderDisplayArea *area, const uint32_t *palette);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* FT_RENDER_WEBGPU_SCENE_H */
