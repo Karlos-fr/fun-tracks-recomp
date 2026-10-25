@@ -69,63 +69,63 @@ struct FtMenuObjectRecord;
 extern FtAddress32 g_FtObservedDataBlock_00404A40_00490788[150];
 extern unsigned char g_direct_input_state_bytes[256];
 extern unsigned char g_FtObservedDataBlock_00404A40_004BE8C8[600];
-extern struct FtMenuObjectRecord g_app_initial_menu_object0;
-extern struct FtMenuObjectRecord g_app_initial_menu_object1;
-extern struct FtMenuObjectRecord g_app_initial_menu_object2;
-extern struct FtMenuObjectRecord g_app_initial_menu_object3;
-extern struct FtMenuObjectRecord g_app_initial_menu_object4;
-extern struct FtMenuObjectRecord g_app_initial_menu_object5;
-extern struct FtMenuObjectRecord g_app_initial_menu_object6;
-extern struct FtMenuObjectRecord g_app_initial_menu_object7;
-extern struct FtMenuObjectRecord g_app_initial_menu_object8;
-extern struct FtMenuObjectRecord g_app_initial_menu_object9;
-extern struct FtMenuObjectRecord g_app_initial_menu_object10;
-extern struct FtMenuObjectRecord g_app_initial_menu_object11;
-extern struct FtMenuObjectRecord g_app_initial_menu_object12;
-extern struct FtMenuObjectRecord g_app_initial_menu_object13;
-extern struct FtMenuObjectRecord g_app_initial_menu_object14;
-extern struct FtMenuObjectRecord g_app_initial_menu_object15;
-extern struct FtMenuObjectRecord g_app_initial_menu_object16;
-extern struct FtMenuObjectRecord g_app_initial_menu_object17;
-extern struct FtMenuObjectRecord g_app_initial_menu_object18;
-extern struct FtMenuObjectRecord g_app_initial_menu_object19;
-extern struct FtMenuObjectRecord g_app_initial_menu_object20;
-extern struct FtMenuObjectRecord g_app_default_menu_object;
-extern struct FtMenuObjectRecord g_app_initial_menu_object22;
-extern struct FtMenuObjectRecord g_app_initial_menu_object23;
-extern struct FtMenuObjectRecord g_app_initial_menu_object24;
-extern struct FtMenuObjectRecord *g_menu_object_bank_storage0[128];
-extern struct FtMenuObjectRecord *g_menu_object_bank_storage1[128];
-extern struct FtMenuObjectRecord *g_menu_object_bank_storage2[128];
-extern struct FtMenuObjectRecord *g_menu_object_bank_storage3[128];
-extern struct FtMenuObjectRecord *g_menu_object_bank_storage4[128];
-extern struct FtMenuObjectRecord *g_menu_object_bank_storage5[128];
+extern struct FtMenuObjectRecord g_menu_en_main;
+extern struct FtMenuObjectRecord g_menu_en_options;
+extern struct FtMenuObjectRecord g_menu_en_multiplayer;
+extern struct FtMenuObjectRecord g_menu_en_game_mode;
+extern struct FtMenuObjectRecord g_menu_en_player1_car;
+extern struct FtMenuObjectRecord g_menu_en_player2_car;
+extern struct FtMenuObjectRecord g_menu_en_track;
+extern struct FtMenuObjectRecord g_menu_en_network_role;
+extern struct FtMenuObjectRecord g_menu_en_network_session;
+extern struct FtMenuObjectRecord g_menu_en_display_options;
+extern struct FtMenuObjectRecord g_menu_en_sound_options;
+extern struct FtMenuObjectRecord g_menu_en_player1_options;
+extern struct FtMenuObjectRecord g_menu_en_player2_options;
+extern struct FtMenuObjectRecord g_menu_en_player1_keys;
+extern struct FtMenuObjectRecord g_menu_en_player2_keys;
+extern struct FtMenuObjectRecord g_menu_en_race_options;
+extern struct FtMenuObjectRecord g_menu_en_best_times;
+extern struct FtMenuObjectRecord g_menu_en_player1_joystick_calibration;
+extern struct FtMenuObjectRecord g_menu_en_player2_joystick_calibration;
+extern struct FtMenuObjectRecord g_menu_en_player1_pedals_calibration;
+extern struct FtMenuObjectRecord g_menu_en_player2_pedals_calibration;
+extern struct FtMenuObjectRecord g_menu_language_page;
+extern struct FtMenuObjectRecord g_menu_en_quit_confirmation;
+extern struct FtMenuObjectRecord g_menu_en_restore_settings_confirmation;
+extern struct FtMenuObjectRecord g_menu_en_reset_ghost_confirmation;
+extern struct FtMenuObjectRecord *g_menu_en_screens[128];
+extern struct FtMenuObjectRecord *g_menu_de_screens[128];
+extern struct FtMenuObjectRecord *g_menu_it_screens[128];
+extern struct FtMenuObjectRecord *g_menu_es_screens[128];
+extern struct FtMenuObjectRecord *g_menu_sv_screens[128];
+extern struct FtMenuObjectRecord *g_menu_fr_screens[128];
 #define FT_ADDRESS_OF(storage) ((unsigned long)(uintptr_t)(storage))
-#define FT_INITIAL_MENU_OBJECT0_ADDRESS FT_ADDRESS_OF(&g_app_initial_menu_object0)
-#define FT_INITIAL_MENU_OBJECT1_ADDRESS FT_ADDRESS_OF(&g_app_initial_menu_object1)
-#define FT_INITIAL_MENU_OBJECT2_ADDRESS FT_ADDRESS_OF(&g_app_initial_menu_object2)
-#define FT_INITIAL_MENU_OBJECT3_ADDRESS FT_ADDRESS_OF(&g_app_initial_menu_object3)
-#define FT_INITIAL_MENU_OBJECT4_ADDRESS FT_ADDRESS_OF(&g_app_initial_menu_object4)
-#define FT_INITIAL_MENU_OBJECT5_ADDRESS FT_ADDRESS_OF(&g_app_initial_menu_object5)
-#define FT_INITIAL_MENU_OBJECT6_ADDRESS FT_ADDRESS_OF(&g_app_initial_menu_object6)
-#define FT_INITIAL_MENU_OBJECT7_ADDRESS FT_ADDRESS_OF(&g_app_initial_menu_object7)
-#define FT_INITIAL_MENU_OBJECT8_ADDRESS FT_ADDRESS_OF(&g_app_initial_menu_object8)
-#define FT_INITIAL_MENU_OBJECT9_ADDRESS FT_ADDRESS_OF(&g_app_initial_menu_object9)
-#define FT_INITIAL_MENU_OBJECT10_ADDRESS FT_ADDRESS_OF(&g_app_initial_menu_object10)
-#define FT_INITIAL_MENU_OBJECT11_ADDRESS FT_ADDRESS_OF(&g_app_initial_menu_object11)
-#define FT_INITIAL_MENU_OBJECT12_ADDRESS FT_ADDRESS_OF(&g_app_initial_menu_object12)
-#define FT_INITIAL_MENU_OBJECT13_ADDRESS FT_ADDRESS_OF(&g_app_initial_menu_object13)
-#define FT_INITIAL_MENU_OBJECT14_ADDRESS FT_ADDRESS_OF(&g_app_initial_menu_object14)
-#define FT_INITIAL_MENU_OBJECT15_ADDRESS FT_ADDRESS_OF(&g_app_initial_menu_object15)
-#define FT_INITIAL_MENU_OBJECT16_ADDRESS FT_ADDRESS_OF(&g_app_initial_menu_object16)
-#define FT_INITIAL_MENU_OBJECT17_ADDRESS FT_ADDRESS_OF(&g_app_initial_menu_object17)
-#define FT_INITIAL_MENU_OBJECT18_ADDRESS FT_ADDRESS_OF(&g_app_initial_menu_object18)
-#define FT_INITIAL_MENU_OBJECT19_ADDRESS FT_ADDRESS_OF(&g_app_initial_menu_object19)
-#define FT_INITIAL_MENU_OBJECT20_ADDRESS FT_ADDRESS_OF(&g_app_initial_menu_object20)
-#define FT_DEFAULT_MENU_OBJECT_ADDRESS FT_ADDRESS_OF(&g_app_default_menu_object)
-#define FT_INITIAL_MENU_OBJECT22_ADDRESS FT_ADDRESS_OF(&g_app_initial_menu_object22)
-#define FT_INITIAL_MENU_OBJECT23_ADDRESS FT_ADDRESS_OF(&g_app_initial_menu_object23)
-#define FT_INITIAL_MENU_OBJECT24_ADDRESS FT_ADDRESS_OF(&g_app_initial_menu_object24)
+#define FT_INITIAL_MENU_OBJECT0_ADDRESS FT_ADDRESS_OF(&g_menu_en_main)
+#define FT_INITIAL_MENU_OBJECT1_ADDRESS FT_ADDRESS_OF(&g_menu_en_options)
+#define FT_INITIAL_MENU_OBJECT2_ADDRESS FT_ADDRESS_OF(&g_menu_en_multiplayer)
+#define FT_INITIAL_MENU_OBJECT3_ADDRESS FT_ADDRESS_OF(&g_menu_en_game_mode)
+#define FT_INITIAL_MENU_OBJECT4_ADDRESS FT_ADDRESS_OF(&g_menu_en_player1_car)
+#define FT_INITIAL_MENU_OBJECT5_ADDRESS FT_ADDRESS_OF(&g_menu_en_player2_car)
+#define FT_INITIAL_MENU_OBJECT6_ADDRESS FT_ADDRESS_OF(&g_menu_en_track)
+#define FT_INITIAL_MENU_OBJECT7_ADDRESS FT_ADDRESS_OF(&g_menu_en_network_role)
+#define FT_INITIAL_MENU_OBJECT8_ADDRESS FT_ADDRESS_OF(&g_menu_en_network_session)
+#define FT_INITIAL_MENU_OBJECT9_ADDRESS FT_ADDRESS_OF(&g_menu_en_display_options)
+#define FT_INITIAL_MENU_OBJECT10_ADDRESS FT_ADDRESS_OF(&g_menu_en_sound_options)
+#define FT_INITIAL_MENU_OBJECT11_ADDRESS FT_ADDRESS_OF(&g_menu_en_player1_options)
+#define FT_INITIAL_MENU_OBJECT12_ADDRESS FT_ADDRESS_OF(&g_menu_en_player2_options)
+#define FT_INITIAL_MENU_OBJECT13_ADDRESS FT_ADDRESS_OF(&g_menu_en_player1_keys)
+#define FT_INITIAL_MENU_OBJECT14_ADDRESS FT_ADDRESS_OF(&g_menu_en_player2_keys)
+#define FT_INITIAL_MENU_OBJECT15_ADDRESS FT_ADDRESS_OF(&g_menu_en_race_options)
+#define FT_INITIAL_MENU_OBJECT16_ADDRESS FT_ADDRESS_OF(&g_menu_en_best_times)
+#define FT_INITIAL_MENU_OBJECT17_ADDRESS FT_ADDRESS_OF(&g_menu_en_player1_joystick_calibration)
+#define FT_INITIAL_MENU_OBJECT18_ADDRESS FT_ADDRESS_OF(&g_menu_en_player2_joystick_calibration)
+#define FT_INITIAL_MENU_OBJECT19_ADDRESS FT_ADDRESS_OF(&g_menu_en_player1_pedals_calibration)
+#define FT_INITIAL_MENU_OBJECT20_ADDRESS FT_ADDRESS_OF(&g_menu_en_player2_pedals_calibration)
+#define FT_DEFAULT_MENU_OBJECT_ADDRESS FT_ADDRESS_OF(&g_menu_language_page)
+#define FT_INITIAL_MENU_OBJECT22_ADDRESS FT_ADDRESS_OF(&g_menu_en_quit_confirmation)
+#define FT_INITIAL_MENU_OBJECT23_ADDRESS FT_ADDRESS_OF(&g_menu_en_restore_settings_confirmation)
+#define FT_INITIAL_MENU_OBJECT24_ADDRESS FT_ADDRESS_OF(&g_menu_en_reset_ghost_confirmation)
 /* 0x004BE768: 25 menu object pointers, walked by byte offset. */
 #define FT_INITIAL_MENU_OBJECT_TABLE_BYTES (g_FtObservedDataBlock_00404A40_004BE768)
 /* 0x004BFA87: the 25 selection indices live at byte 1287 of the 1431-byte
@@ -136,12 +136,12 @@ extern struct FtMenuObjectRecord *g_menu_object_bank_storage5[128];
 #define FT_ORIGINAL_MENU_OBJECT_TABLE_BYTES ((unsigned char *)g_FtObservedDataBlock_00404A40_00490788)
 /* 0x004BE8C8: the six runtime copies of those tables. */
 #define FT_MENU_OBJECT_POINTER_BANK_BYTES (g_FtObservedDataBlock_00404A40_004BE8C8)
-#define FT_MENU_OBJECT_BANK_STORAGE1_ADDRESS FT_ADDRESS_OF(g_menu_object_bank_storage1)
-#define FT_MENU_OBJECT_BANK_STORAGE2_ADDRESS FT_ADDRESS_OF(g_menu_object_bank_storage2)
-#define FT_MENU_OBJECT_BANK_STORAGE0_ADDRESS FT_ADDRESS_OF(g_menu_object_bank_storage0)
-#define FT_MENU_OBJECT_BANK_STORAGE3_ADDRESS FT_ADDRESS_OF(g_menu_object_bank_storage3)
-#define FT_MENU_OBJECT_BANK_STORAGE4_ADDRESS FT_ADDRESS_OF(g_menu_object_bank_storage4)
-#define FT_MENU_OBJECT_BANK_STORAGE5_ADDRESS FT_ADDRESS_OF(g_menu_object_bank_storage5)
+#define FT_MENU_OBJECT_BANK_STORAGE1_ADDRESS FT_ADDRESS_OF(g_menu_de_screens)
+#define FT_MENU_OBJECT_BANK_STORAGE2_ADDRESS FT_ADDRESS_OF(g_menu_it_screens)
+#define FT_MENU_OBJECT_BANK_STORAGE0_ADDRESS FT_ADDRESS_OF(g_menu_en_screens)
+#define FT_MENU_OBJECT_BANK_STORAGE3_ADDRESS FT_ADDRESS_OF(g_menu_es_screens)
+#define FT_MENU_OBJECT_BANK_STORAGE4_ADDRESS FT_ADDRESS_OF(g_menu_sv_screens)
+#define FT_MENU_OBJECT_BANK_STORAGE5_ADDRESS FT_ADDRESS_OF(g_menu_fr_screens)
 #define FT_RENDERER_DEFAULT_TRANSITION_CALLBACKS_ADDRESS FT_ADDRESS_OF(g_render_default_transition_callbacks)
 #define FT_INPUT_STATE_BYTES_ADDRESS FT_ADDRESS_OF(g_direct_input_state_bytes)
 #define FT_RENDERER_DEFAULT_AUXILIARY_TABLE_ADDRESS FT_ADDRESS_OF(g_render_default_auxiliary_table)
