@@ -14,22 +14,20 @@
 #include <string.h>
 #include "reconstruction/kernel_workspaces.h"
 
-// GLOBAL: FUNWIN 0x0047AEC0
-const unsigned char g_FtRdataConstantBlock_0047AEC0[8] = {
-    0, 0, 128, 63, 0, 0, 0, 0
-};
+/* Origine : 0x0047AEC0 g_FtRdataConstantBlock_0047AEC0. */
+const FtRasterUnitConstant g_raster_unit_constant = { 1.0f, 0.0f };
 
 /* Edge deltas of the last prepared triangle: three separate words (the
  * scan conversion reads the third one under its own name). */
-// GLOBAL: FUNWIN 0x005C4328
-long g_FtObservedAbsoluteData_005C4328;
-// GLOBAL: FUNWIN 0x005C432C
-long g_FtObservedAbsoluteData_005C432C;
-// GLOBAL: FUNWIN 0x005C4330
-long g_FtObservedAbsoluteData_005C4330;
+/* Origine : 0x005C4328 g_FtObservedAbsoluteData_005C4328. */
+long g_raster_scan_delta_z_23;
+/* Origine : 0x005C432C g_FtObservedAbsoluteData_005C432C. */
+long g_raster_scan_delta_y_12;
+/* Origine : 0x005C4330 g_FtObservedAbsoluteData_005C4330. */
+long g_raster_scan_delta_y_23;
 
-#define ENTRY_ONE (*(const float *)(g_FtRdataConstantBlock_0047AEC0 + 0))
-#define UNIT_VALUE (*(const float *)(g_FtRdataConstantBlock_0047AEC0 + 0))
+#define ENTRY_ONE (g_raster_unit_constant.one)
+#define UNIT_VALUE (g_raster_unit_constant.one)
 #define X1 (*(long *)(g_FtSoftwareRasterizerStatePartial5C4338 + 24))
 #define Y1 (*(long *)(g_FtSoftwareRasterizerStatePartial5C4338 + 28))
 #define Z1 (*(long *)(g_FtSoftwareRasterizerStatePartial5C4338 + 32))
@@ -54,9 +52,9 @@ long g_FtObservedAbsoluteData_005C4330;
 #define DZ12 (*(long *)((g_FtTriangleScanWorkspace.bytes + 0x80) + 44))
 #define DU23 (*(long *)(g_FtSoftwareRasterizerStatePartial5C4338 + 8))
 #define DV23 (*(long *)(g_FtSoftwareRasterizerStatePartial5C4338 + 12))
-#define DZ23 g_FtObservedAbsoluteData_005C4328
-#define DY12 g_FtObservedAbsoluteData_005C432C
-#define DY23 g_FtObservedAbsoluteData_005C4330
+#define DZ23 g_raster_scan_delta_z_23
+#define DY12 g_raster_scan_delta_y_12
+#define DY23 g_raster_scan_delta_y_23
 #define PIXEL_Y1 (*(long *)(g_FtSoftwareRasterizerStatePartial5C4338 + 96))
 #define PIXEL_Y2 (*(long *)(g_FtSoftwareRasterizerStatePartial5C4338 + 100))
 #define PIXEL_SPAN12 (*(long *)(g_FtSoftwareRasterizerStatePartial5C4338 + 0))
@@ -463,9 +461,9 @@ void ft_raster_rasterize_software_triangle(
     (*(int32_t *)(g_FtTriangleScanWorkspace.bytes + 0xbc)) = 0;
     if (primitive->type == 21) {
         (*(int32_t *)(g_FtTriangleScanWorkspace.bytes + 0xbc)) = 1;
-        (*(int32_t *)(g_FtTriangleScanWorkspace.bytes + 0xb8)) = primitive->field_44;
+        (*(int32_t *)(g_FtTriangleScanWorkspace.bytes + 0xb8)) = primitive->workspace_word_b8;
     }
-    (*(int32_t *)(g_FtTriangleScanWorkspace.bytes + 0xb4)) = primitive->field_04;
+    (*(int32_t *)(g_FtTriangleScanWorkspace.bytes + 0xb4)) = primitive->workspace_word_b4;
     ft_raster_sort_software_triangle_vertices(primitive);
     ft_raster_prepare_software_triangle_edges();
     ft_raster_prepare_software_triangle_scan_conversion();

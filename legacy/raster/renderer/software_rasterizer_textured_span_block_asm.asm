@@ -54,20 +54,20 @@ PUBLIC _FtKernelAddress_004559F0
 PUBLIC _FtKernelAddress_00455A0D
 PUBLIC _FtKernelAddress_00455ABA
 PUBLIC _FtKernelAddress_00455AD7
-PUBLIC _FtKernelAddress_00455AD8
-PUBLIC _FtKernelAddress_00455AF5
-PUBLIC _FtKernelAddress_00455B32
-PUBLIC _FtKernelAddress_00455B41
-PUBLIC _FtKernelAddress_00455B4E
-PUBLIC _FtKernelAddress_00455B66
-PUBLIC _FtKernelAddress_00455B9C
-PUBLIC _FtKernelAddress_00455BA2
-PUBLIC _FtKernelAddress_00455BAE
-PUBLIC _FtKernelAddress_00455BB9
-PUBLIC _FtKernelAddress_00455BD9
+PUBLIC _ft_raster_draw_textured_spans
+PUBLIC _ft_raster_textured_span_row
+PUBLIC _ft_raster_textured_span_head_1
+PUBLIC _ft_raster_textured_span_head_3
+PUBLIC _ft_raster_textured_span_head_2
+PUBLIC _ft_raster_textured_span_body
+PUBLIC _ft_raster_textured_span_tail_1
+PUBLIC _ft_raster_textured_span_tail_3
+PUBLIC _ft_raster_textured_span_tail_2
+PUBLIC _ft_raster_textured_span_next_row
+PUBLIC _ft_raster_textured_span_return
 EXTERN _FtKernelAddress_0044F2AD:NEAR
 EXTERN _FtKernelAddress_00450090:NEAR
-EXTERN _FtKernelAddress_0049C9E8:BYTE
+EXTERN _g_raster_framebuffer:BYTE
 EXTERN _FtKernelAddress_0049C9F0:BYTE
 EXTERN _FtKernelAddress_0049C9F4:BYTE
 EXTERN _FtKernelAddress_0049C9F8:BYTE
@@ -125,9 +125,9 @@ EXTERN _FtKernelAddress_004BA460:BYTE
 EXTERN _FtKernelAddress_004BA578:BYTE
 EXTERN _FtKernelAddress_004BA5AC:BYTE
 EXTERN _FtKernelAddress_004BA5B0:BYTE
-EXTERN _FtKernelAddress_004BA5B4:BYTE
+EXTERN _g_raster_triangle_texture:BYTE
 EXTERN _FtKernelAddress_005C4300:BYTE
-EXTERN _g_FtKernelScalar_0049CA34:BYTE
+EXTERN _g_raster_framebuffer_pitch:BYTE
 EXTERN _g_FtSoftwareRasterizerBranchTargetByOffset5C4310:BYTE
 EXTERN _g_FtSoftwareRasterizerScanlineOffsets:BYTE
 _TEXT SEGMENT DWORD PUBLIC FLAT 'CODE'
@@ -140,7 +140,7 @@ _FtKernelAddress_00454678:
     mov eax, dword ptr [_FtKernelAddress_0049C9FC]
     sub eax, dword ptr [_FtKernelAddress_0049C9F4]
     inc eax
-    mov ebx, dword ptr [_g_FtKernelScalar_0049CA34]
+    mov ebx, dword ptr [_g_raster_framebuffer_pitch]
     sub ebx, eax
     mov dword ptr [_FtKernelAddress_004B64EC], ebx
     mov ebx, eax
@@ -149,9 +149,9 @@ _FtKernelAddress_00454678:
     and ebx, 0Fh
     mov dword ptr [_FtKernelAddress_004B64E4], ebx
     mov eax, dword ptr [_FtKernelAddress_0049C9F8]
-    imul eax, dword ptr [_g_FtKernelScalar_0049CA34]
+    imul eax, dword ptr [_g_raster_framebuffer_pitch]
     add eax, dword ptr [_FtKernelAddress_0049C9F4]
-    add eax, dword ptr [_FtKernelAddress_0049C9E8]
+    add eax, dword ptr [_g_raster_framebuffer]
     mov ecx, dword ptr [esi + 8]
     shr ecx, 8
     mov ch, byte ptr [esi + 4]
@@ -338,7 +338,7 @@ L0045493F:
     mov dword ptr [_FtKernelAddress_004B64F4], ecx
 L0045496A:
     mov ebp, dword ptr [edx*4 + _g_FtSoftwareRasterizerScanlineOffsets]
-    add ebp, dword ptr [_FtKernelAddress_0049C9E8]
+    add ebp, dword ptr [_g_raster_framebuffer]
     dec ebp
     mov edx, dword ptr [_FtKernelAddress_004B6508]
     mov edi, eax
@@ -377,7 +377,7 @@ L004549CE:
 L004549D3:
     add edi, dword ptr [_FtKernelAddress_004B6500]
     add ebx, dword ptr [_FtKernelAddress_004B6504]
-    add ebp, dword ptr [_g_FtKernelScalar_0049CA34]
+    add ebp, dword ptr [_g_raster_framebuffer_pitch]
     dec dword ptr [_FtKernelAddress_004B64F4]
     jne L00454980
     mov eax, edi
@@ -519,7 +519,7 @@ _FtKernelAddress_00454B5C:
 _FtKernelAddress_00454B68:
     mov esi, dword ptr [ebx*4 + _g_FtSoftwareRasterizerScanlineOffsets]
     add esi, eax
-    add esi, dword ptr [_FtKernelAddress_0049C9E8]
+    add esi, dword ptr [_g_raster_framebuffer]
     sub ecx, eax
     sub edx, ebx
     inc ecx
@@ -831,7 +831,7 @@ L004550BA:
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004BA422]
-    add esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    add esi, dword ptr [_g_raster_framebuffer_pitch]
 L004550D6:
     mov ax, word ptr [_FtKernelAddress_004BA420]
 L004550DC:
@@ -839,7 +839,7 @@ L004550DC:
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004BA422]
-    add esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    add esi, dword ptr [_g_raster_framebuffer_pitch]
     dec ax
     jne L004550DC
     inc esi
@@ -855,7 +855,7 @@ L00455108:
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004BA422]
-    add esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    add esi, dword ptr [_g_raster_framebuffer_pitch]
 L00455124:
     mov dl, bh
     mov dl, byte ptr [edx]
@@ -874,13 +874,13 @@ L0045514B:
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004BA422]
-    add esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    add esi, dword ptr [_g_raster_framebuffer_pitch]
 L00455167:
     mov dl, bh
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004BA422]
-    add esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    add esi, dword ptr [_g_raster_framebuffer_pitch]
     mov dl, bh
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
@@ -898,18 +898,18 @@ L004551A1:
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004BA422]
-    add esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    add esi, dword ptr [_g_raster_framebuffer_pitch]
 L004551BD:
     mov dl, bh
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004BA422]
-    add esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    add esi, dword ptr [_g_raster_framebuffer_pitch]
     mov dl, bh
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004BA422]
-    add esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    add esi, dword ptr [_g_raster_framebuffer_pitch]
     mov dl, bh
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
@@ -927,23 +927,23 @@ L0045520A:
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004BA422]
-    add esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    add esi, dword ptr [_g_raster_framebuffer_pitch]
 L00455226:
     mov dl, bh
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004BA422]
-    add esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    add esi, dword ptr [_g_raster_framebuffer_pitch]
     mov dl, bh
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004BA422]
-    add esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    add esi, dword ptr [_g_raster_framebuffer_pitch]
     mov dl, bh
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004BA422]
-    add esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    add esi, dword ptr [_g_raster_framebuffer_pitch]
     mov dl, bh
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
@@ -972,7 +972,7 @@ L004552A3:
     inc esi
     dec ax
     jne L004552A3
-    add esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    add esi, dword ptr [_g_raster_framebuffer_pitch]
     dec word ptr [_FtKernelAddress_004BA41E]
     jne L00455286
     jmp _FtKernelAddress_0044F2AD
@@ -1091,7 +1091,7 @@ L0045541B:
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004BA422]
-    sub esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    sub esi, dword ptr [_g_raster_framebuffer_pitch]
 L00455437:
     mov ax, word ptr [_FtKernelAddress_004BA420]
 L0045543D:
@@ -1099,7 +1099,7 @@ L0045543D:
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004BA422]
-    sub esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    sub esi, dword ptr [_g_raster_framebuffer_pitch]
     dec ax
     jne L0045543D
     inc esi
@@ -1115,7 +1115,7 @@ L00455469:
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004BA422]
-    sub esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    sub esi, dword ptr [_g_raster_framebuffer_pitch]
 L00455485:
     mov dl, bh
     mov dl, byte ptr [edx]
@@ -1134,13 +1134,13 @@ L004554AC:
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004BA422]
-    sub esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    sub esi, dword ptr [_g_raster_framebuffer_pitch]
 L004554C8:
     mov dl, bh
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004BA422]
-    sub esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    sub esi, dword ptr [_g_raster_framebuffer_pitch]
     mov dl, bh
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
@@ -1158,18 +1158,18 @@ L00455502:
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004BA422]
-    sub esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    sub esi, dword ptr [_g_raster_framebuffer_pitch]
 L0045551E:
     mov dl, bh
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004BA422]
-    sub esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    sub esi, dword ptr [_g_raster_framebuffer_pitch]
     mov dl, bh
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004BA422]
-    sub esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    sub esi, dword ptr [_g_raster_framebuffer_pitch]
     mov dl, bh
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
@@ -1187,23 +1187,23 @@ L0045556B:
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004BA422]
-    sub esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    sub esi, dword ptr [_g_raster_framebuffer_pitch]
 L00455587:
     mov dl, bh
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004BA422]
-    sub esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    sub esi, dword ptr [_g_raster_framebuffer_pitch]
     mov dl, bh
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004BA422]
-    sub esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    sub esi, dword ptr [_g_raster_framebuffer_pitch]
     mov dl, bh
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004BA422]
-    sub esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    sub esi, dword ptr [_g_raster_framebuffer_pitch]
     mov dl, bh
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
@@ -1232,7 +1232,7 @@ L00455604:
     inc esi
     dec ax
     jne L00455604
-    sub esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    sub esi, dword ptr [_g_raster_framebuffer_pitch]
     dec word ptr [_FtKernelAddress_004BA41E]
     jne L004555E7
     jmp _FtKernelAddress_0044F2AD
@@ -1522,7 +1522,7 @@ _FtKernelAddress_004559F0:
     js _FtKernelAddress_00455AD7
     shl edx, 10h
     push ebp
-    mov ebx, dword ptr [_FtKernelAddress_004BA5B4]
+    mov ebx, dword ptr [_g_raster_triangle_texture]
     mov dl, byte ptr [_FtKernelAddress_004BA5AC]
     mov ebp, dword ptr [_FtKernelAddress_004BA5B0]
 _FtKernelAddress_00455A0D:
@@ -1605,7 +1605,7 @@ L00455AB4:
     mov byte ptr [edi + esi + 1], dh
 _FtKernelAddress_00455ABA:
     pop edi
-    mov eax, dword ptr [_g_FtKernelScalar_0049CA34]
+    mov eax, dword ptr [_g_raster_framebuffer_pitch]
     pop esi
     add edi, eax
     pop eax
@@ -1616,15 +1616,15 @@ _FtKernelAddress_00455ABA:
     pop ebp
 _FtKernelAddress_00455AD7:
     ret
-_FtKernelAddress_00455AD8:
+_ft_raster_draw_textured_spans:
     dec edx
-    js _FtKernelAddress_00455BD9
+    js _ft_raster_textured_span_return
     shl edx, 10h
     push ebp
-    mov ebx, dword ptr [_FtKernelAddress_004BA5B4]
+    mov ebx, dword ptr [_g_raster_triangle_texture]
     mov dl, byte ptr [_FtKernelAddress_004BA5AC]
     mov ebp, dword ptr [_FtKernelAddress_004BA5B0]
-_FtKernelAddress_00455AF5:
+_ft_raster_textured_span_row:
     mov ecx, dword ptr [esi + 4]
     push eax
     shl ecx, 10h
@@ -1636,33 +1636,33 @@ _FtKernelAddress_00455AF5:
     mov eax, dword ptr [eax]
     mov esi, dword ptr [esi + 8]
     sub esi, eax
-    js _FtKernelAddress_00455BB9
+    js _ft_raster_textured_span_next_row
     sub esi, 4
     lea edi, [eax + edi]
     mov bh, ch
     js L00455B91
     lea eax, [edi + esi]
     cmp esi, 8
-    js _FtKernelAddress_00455B66
+    js _ft_raster_textured_span_body
     and eax, 3
     mov eax, dword ptr [eax*4 + _g_FtSoftwareRasterizerBranchTargetByOffset5C4310]
     jmp eax
-_FtKernelAddress_00455B32:
+_ft_raster_textured_span_head_1:
     dec esi
     add ecx, ebp
     mov al, byte ptr [ebx]
     mov bh, ch
     mov byte ptr [edi + esi + 4], al
     adc bl, dl
-    jmp _FtKernelAddress_00455B66
-_FtKernelAddress_00455B41:
+    jmp _ft_raster_textured_span_body
+_ft_raster_textured_span_head_3:
     add ecx, ebp
     mov al, byte ptr [ebx]
     mov bh, ch
     mov byte ptr [edi + esi + 3], al
     adc bl, dl
     dec esi
-_FtKernelAddress_00455B4E:
+_ft_raster_textured_span_head_2:
     add ecx, ebp
     lea esi, [esi - 2]
     mov ah, byte ptr [ebx]
@@ -1673,7 +1673,7 @@ _FtKernelAddress_00455B4E:
     mov word ptr [edi + esi + 4], ax
     mov bh, ch
     adc bl, dl
-_FtKernelAddress_00455B66:
+_ft_raster_textured_span_body:
     add ecx, ebp
     mov ah, byte ptr [ebx]
     mov bh, ch
@@ -1693,31 +1693,31 @@ _FtKernelAddress_00455B66:
     adc bl, dl
     mov dword ptr [edi + esi], eax
     sub esi, 4
-    jns _FtKernelAddress_00455B66
+    jns _ft_raster_textured_span_body
 L00455B91:
     add ecx, ebp
     mov eax, dword ptr [esi*4 + _FtKernelAddress_005C4300]
     jmp eax
-_FtKernelAddress_00455B9C:
+_ft_raster_textured_span_tail_1:
     mov al, byte ptr [ebx]
     mov byte ptr [edi], al
-    jmp _FtKernelAddress_00455BB9
-_FtKernelAddress_00455BA2:
+    jmp _ft_raster_textured_span_next_row
+_ft_raster_textured_span_tail_3:
     mov al, byte ptr [ebx]
     mov bh, ch
     adc bl, dl
     nop
     add ecx, ebp
     mov byte ptr [edi + 2], al
-_FtKernelAddress_00455BAE:
+_ft_raster_textured_span_tail_2:
     mov ah, byte ptr [ebx]
     mov bh, ch
     adc bl, dl
     mov al, byte ptr [ebx]
     mov word ptr [edi], ax
-_FtKernelAddress_00455BB9:
+_ft_raster_textured_span_next_row:
     pop edi
-    mov eax, dword ptr [_g_FtKernelScalar_0049CA34]
+    mov eax, dword ptr [_g_raster_framebuffer_pitch]
     pop esi
     add edi, eax
     pop eax
@@ -1725,9 +1725,9 @@ _FtKernelAddress_00455BB9:
     mov cl, byte ptr [esi + 18h]
     lea esi, [esi + 0Ch]
     lea eax, [eax + 4]
-    jns _FtKernelAddress_00455AF5
+    jns _ft_raster_textured_span_row
     pop ebp
-_FtKernelAddress_00455BD9:
+_ft_raster_textured_span_return:
     ret
 _TEXT ENDS
 END

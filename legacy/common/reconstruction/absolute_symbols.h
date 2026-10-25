@@ -51,7 +51,7 @@ extern const char g_FtOutOfMemoryMessage; /* 0x004997A8, proven */
 extern int32_t g_FtWorldState49C9A4; /* 0x0049C9A4, proven_role_not_named */
 extern int32_t g_FtWorldState49C9B4; /* 0x0049C9B4, proven_role_not_named */
 extern const char g_FtBinaryWriteMode; /* 0x0049C9BC, proven */
-extern int32_t g_FtSoftwareRasterizerScratchInitialized; /* 0x004B3CDC, proven */
+extern int32_t g_raster_edge_rows_allocated; /* 0x004B3CDC, proven */
 extern int32_t g_direct_input_timer_mode_enabled; /* 0x004BA654, proven */
 extern uint8_t g_keyboard_code_to_text[84]; /* 0x004BA658, proven */
 extern int32_t g_graphics_width; /* 0x004BA6D8, proven */
@@ -216,8 +216,8 @@ extern FtAddress32 g_FtWorkAllocationByOffset5C2F14; /* 0x005C2F14, proven_role_
 extern FtAddress32 g_FtWorkAllocationByOffset5C2F18; /* 0x005C2F18, proven_role_not_named */
 extern unsigned char g_collision_spatial_scratch[400]; /* 0x005C2F40, proven_role_not_named */
 extern int32_t g_script_player_memory_arena_index; /* 0x005C30D0, proven */
-extern FtAddress32 g_FtSoftwareRasterizerScratchBufferByOffset5C42E8; /* 0x005C42E8, proven_role_not_named */
-extern FtAddress32 g_FtSoftwareRasterizerScratchBufferByOffset5C42EC; /* 0x005C42EC, proven_role_not_named */
+extern FtAddress32 g_raster_plain_edge_rows; /* 0x005C42E8, proven_role_not_named */
+extern FtAddress32 g_raster_textured_edge_rows; /* 0x005C42EC, proven_role_not_named */
 extern FtCodePtr32 g_FtSoftwareRasterizerBranchTargetByOffset5C42F0; /* 0x005C42F0, proven_role_not_named */
 extern FtCodePtr32 g_FtSoftwareRasterizerBranchTargetByOffset5C42F4; /* 0x005C42F4, proven_role_not_named */
 extern FtCodePtr32 g_FtSoftwareRasterizerBranchTargetByOffset5C42F8; /* 0x005C42F8, proven_role_not_named */

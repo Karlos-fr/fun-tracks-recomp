@@ -9,7 +9,7 @@
  * block 0x0049C9DC..0x004BA650. */
 
 /* Storage filled by the kernel. The width lives in kernel_workspaces.c
- * (g_FtKernelScalar_0049CA34); the height, the 600 scanline offsets and the
+ * (g_raster_framebuffer_pitch); the height, the 600 scanline offsets and the
  * 15002 reciprocals follow it in the original .data section. */
 /* In the .data of the rasterizer assembly module (0x0049CA38). */
 extern int32_t g_FtSoftwareRasterizerHeight;

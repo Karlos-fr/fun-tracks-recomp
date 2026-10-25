@@ -186,15 +186,15 @@ set(FT_LEGACY_RASTER_SOURCES
     legacy/raster/renderer/software_rasterizer_command_dispatcher_asm.asm
     legacy/raster/renderer/software_rasterizer_setup.c
     legacy/raster/renderer/software_rasterizer_buffers.c
-    legacy/raster/renderer/software_rasterizer_runtime_450090_init.c
-    legacy/raster/renderer/software_rasterizer_runtime_450090_asm.asm
+    legacy/raster/renderer/software_rasterizer_scratch_init.c
+    legacy/raster/renderer/software_rasterizer_dispatch_entries_asm.asm
     legacy/raster/renderer/software_triangle_rasterizer.c
     legacy/raster/renderer/software_triangle_rasterizer_block_asm.asm
-    legacy/raster/renderer/software_rasterizer_runtime_452180.c
-    legacy/raster/renderer/software_rasterizer_runtime_452930_init.c
-    legacy/raster/renderer/software_rasterizer_runtime_452930_asm.asm
+    legacy/raster/renderer/software_textured_triangle.c
+    legacy/raster/renderer/software_rasterizer_branch_tables_init.c
+    legacy/raster/renderer/software_rasterizer_dispatch_block_asm.asm
     legacy/raster/renderer/software_triangle_scan_runtime_asm.asm
-    legacy/raster/renderer/software_rasterizer_runtime_454678_asm.asm
+    legacy/raster/renderer/software_rasterizer_textured_span_block_asm.asm
     legacy/game/renderer/raster_code_section_5D7000_asm.asm
     legacy/game/renderer/raster_code_section_5D7A80_asm.asm
 )
