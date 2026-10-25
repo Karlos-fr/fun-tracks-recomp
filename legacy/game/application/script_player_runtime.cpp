@@ -1340,8 +1340,8 @@ void ft_app_submit_render_placement_record(FtRenderPlacementRecord *record, FtAd
         return;
     }
 
-    saved_context = g_FtActiveColorLookupTableByOffset5C80A8;
-    g_FtActiveColorLookupTableByOffset5C80A8 = g_FtColorLookupTableByOffset525E64;
+    saved_context = g_render_active_color_lookup_table;
+    g_render_active_color_lookup_table = g_FtColorLookupTableByOffset525E64;
 
     if ((*(int32_t *)(g_FtObservedDataBlock_00404A40_004C50F8 + 0x8)) != 0) {
         ft_render_lft_text(
@@ -1357,7 +1357,7 @@ void ft_app_submit_render_placement_record(FtRenderPlacementRecord *record, FtAd
             (int32_t)record->y1_14 + ((*(int32_t *)(g_FtObservedDataBlock_00404A40_004C50D0 + 0x4)) * (*(int32_t *)(g_FtObservedDataBlock_00404A40_004C50F8 + 0x4))) / 2);
     }
 
-    g_FtActiveColorLookupTableByOffset5C80A8 = saved_context;
+    g_render_active_color_lookup_table = saved_context;
 }
 
 

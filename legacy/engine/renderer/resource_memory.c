@@ -3178,8 +3178,8 @@ void ft_render_free_aligned_memory(unsigned long aligned_allocation)
     ft_render_free_memory_if_nonzero(allocation[-1]);
 }
 
-// FUNCTION: FUNWIN 0x00461BB0
-long RendererResourceCallbackImplByOffset461BB0(unsigned long value)
+/* Origine : 0x00461BB0 RendererResourceCallbackImplByOffset461BB0. */
+long ft_render_resource_callback_returns_zero(unsigned long value)
 {
     (void)value;
     return 0;

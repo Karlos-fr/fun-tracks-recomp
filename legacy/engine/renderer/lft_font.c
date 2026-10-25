@@ -16,8 +16,8 @@ const double g_lft_font_fixed_point_to_integer_scale = 0.00390625;
  * alignment of this object's data (an array: 8 bytes). */
 /* Origine : 0x004BA6B0 g_FtString004BA6B0. */
 char g_render_font_version_string[] = "Font 1.00.2";
-// GLOBAL: FUNWIN 0x004BA6BC
-int32_t g_FtLftFontSubsystemInitialized4BA6BC = 0;
+/* Origine : 0x004BA6BC g_FtLftFontSubsystemInitialized4BA6BC. */
+int32_t g_render_font_is_initialized = 0;
 
 /*
  * LFT font lifecycle, registration, loading, release, measuring, and text drawing.
@@ -27,26 +27,18 @@ int32_t g_FtLftFontSubsystemInitialized4BA6BC = 0;
  */
 
 #define FT_LFT_FONT_SUBSYSTEM_INITIALIZED \
-    g_FtLftFontSubsystemInitialized4BA6BC
+    g_render_font_is_initialized
 #define FT_LFT_FONT_REGISTRY_HANDLE g_FtLftFontRegistryHandle50E680
-#define FT_LFT_FONT_SLOTS_BEGIN (&g_FtLftFontSlotLoadedByOffset5C80B0)
-#define FT_LFT_FONT_SLOTS_END \
-    ((int32_t *)((unsigned char *)FT_LFT_FONT_SLOTS_BEGIN + \
-        FT_LFT_FONT_SLOT_COUNT * FT_LFT_FONT_SLOT_SIZE))
 #define FT_LFT_FONT_CLEANUP_NAME g_FtLftFontCleanupName5C5460
 #define FT_LFT_FONT_CLEANUP_CALLBACK g_FtLftFontCleanupCallback5C5464
 #define FT_LFT_FONT_CLEANUP_CONTEXT g_FtLftFontCleanupContext5C5468
 #define FT_LFT_FONT_MAGIC "LFT"
 #define FT_LAST_DIAGNOSTIC_LINE g_diag_last_diagnostic_line
-#define FT_LFT_FONT_SLOTS ((FtLftFontSlot *)&g_FtLftFontSlotLoadedByOffset5C80B0)
-#define FT_LFT_SLOT_AT_OFFSET \
-    ((FtLftFontSlot *)((uint8_t *)FT_LFT_FONT_SLOTS + slot_offset))
-#define FT_LFT_FONT_LOADED_BY_BYTE_OFFSET(offset) \
-    (*(int32_t *)((uint8_t *)&g_FtLftFontSlotLoadedByOffset5C80B0 + (offset)))
-#define FT_LFT_TEXT_MEASURE_SLOTS \
-    ((FtLftFontTextRenderingFields *)(void *)&g_FtLftFontSlotLoadedByOffset5C80B0)
-#define FT_LFT_RENDER_SLOTS \
-    ((FtLftFontRenderSlot *)(void *)&g_FtLftFontSlotLoadedByOffset5C80B0)
+#define FT_LFT_FONT_SLOTS ((FtLftFontSlot *)(void *)&g_FtLftFontSlotLoadedByOffset5C80B0)
+#define FT_LFT_FONT_SLOTS_END (FT_LFT_FONT_SLOTS + FT_LFT_FONT_SLOT_COUNT)
+#define FT_LFT_SLOT_AT_OFFSET (&FT_LFT_FONT_SLOTS[saved_index])
+#define FT_LFT_TEXT_MEASURE_SLOTS FT_LFT_FONT_SLOTS
+#define FT_LFT_RENDER_SLOTS FT_LFT_FONT_SLOTS
 #define FT_LFT_METRIC_SCALE g_lft_font_metric_scale
 #define FT_LFT_FIXED_TO_INTEGER_SCALE g_lft_font_fixed_point_to_integer_scale
 
@@ -59,7 +51,7 @@ int32_t g_FtLftFontSubsystemInitialized4BA6BC = 0;
  */
 int32_t ft_render_initialize_lft_font_system(void)
 {
-    FtLftFontSlotInitialization *slot;
+    FtLftFontSlot *slot;
     int32_t one;
     int32_t zero;
 
@@ -79,16 +71,16 @@ int32_t ft_render_initialize_lft_font_system(void)
     (void)ft_platform_register_lft_font_cleanup_resource_flag10000(
         (uint32_t)FT_LFT_FONT_REGISTRY_HANDLE);
 
-    slot = (FtLftFontSlotInitialization *)FT_LFT_FONT_SLOTS_BEGIN;
+    slot = FT_LFT_FONT_SLOTS;
     do {
-        slot->loaded = zero;
-        slot->field_04 = zero;
-        slot->field_08 = zero;
-        slot->field_0c = zero;
-        slot->field_10 = one;
-        slot->field_14 = one;
+        slot->is_loaded = zero;
+        slot->horizontal_alignment = zero;
+        slot->is_drawing_disabled = zero;
+        slot->use_variable_widths = zero;
+        slot->glyph_spacing = one;
+        slot->unread_flag = one;
         ++slot;
-    } while ((int32_t *)slot < FT_LFT_FONT_SLOTS_END);
+    } while (slot < FT_LFT_FONT_SLOTS_END);
 
     return 1;
 }
@@ -103,7 +95,7 @@ int32_t ft_render_initialize_lft_font_system(void)
 int32_t ft_render_shutdown_lft_font_system(void)
 {
     int32_t font_index;
-    int32_t *loaded;
+    FtLftFontSlot *slot;
 
     if (FT_LFT_FONT_SUBSYSTEM_INITIALIZED == 0) {
         return FT_LFT_FONT_NOT_INITIALIZED;
@@ -112,15 +104,15 @@ int32_t ft_render_shutdown_lft_font_system(void)
     (void)ft_platform_deactivate_registered_memory_resources_by_owner(
         (uint32_t)FT_LFT_FONT_REGISTRY_HANDLE);
     font_index = 0;
-    loaded = FT_LFT_FONT_SLOTS_BEGIN;
+    slot = FT_LFT_FONT_SLOTS;
     FT_LFT_FONT_SUBSYSTEM_INITIALIZED = font_index;
     do {
-        if (*loaded == 1) {
+        if (slot->is_loaded == 1) {
             (void)ft_render_release_lft_font(font_index);
         }
-        loaded = (int32_t *)((uint8_t *)loaded + FT_LFT_FONT_SLOT_SIZE);
+        ++slot;
         ++font_index;
-    } while (loaded < FT_LFT_FONT_SLOTS_END);
+    } while (slot < FT_LFT_FONT_SLOTS_END);
 
     return 1;
 }
@@ -138,7 +130,6 @@ int32_t ft_render_shutdown_lft_font_system(void)
 int32_t ft_render_register_lft_font_data(FtAddress32 font_data, int32_t option)
 {
     int slot_index;
-    int slot_offset;
     int saved_index;
     int glyph_index;
     FtLftFontSlot *slot;
@@ -155,17 +146,17 @@ int32_t ft_render_register_lft_font_data(FtAddress32 font_data, int32_t option)
         FT_LAST_DIAGNOSTIC_LINE = 1050;
         return -1;
     }
-    if (*(const uint16_t *)((uintptr_t)font_data + 4) != 100u) {
+    if (*(const uint16_t *)((uintptr_t)font_data + 4) != FT_LFT_FILE_VERSION) {
         FT_LAST_DIAGNOSTIC_LINE = 1060;
         return -1;
     }
 
     slot_index = 0;
     slot = FT_LFT_FONT_SLOTS;
-    while (slot->loaded != 0) {
+    while (slot->is_loaded != 0) {
         ++slot;
         ++slot_index;
-        if ((uintptr_t)slot >= (uintptr_t)FT_LFT_FONT_SLOTS_END) {
+        if (slot >= FT_LFT_FONT_SLOTS_END) {
             break;
         }
     }
@@ -174,39 +165,41 @@ int32_t ft_render_register_lft_font_data(FtAddress32 font_data, int32_t option)
         return -1;
     }
 
-    slot_offset = slot_index * FT_LFT_FONT_SLOT_SIZE;
     /* The original saves the scan index only after the free slot is found. */
     saved_index = slot_index;
-    FT_LFT_SLOT_AT_OFFSET->metric_06 = *(const uint16_t *)((uintptr_t)font_data + 6);
-    FT_LFT_SLOT_AT_OFFSET->metric_08 = *(const uint16_t *)((uintptr_t)font_data + 8);
-    FT_LFT_SLOT_AT_OFFSET->metric_0a = *(const uint16_t *)((uintptr_t)font_data + 10);
-    glyph_widths = (const uint16_t *)((uintptr_t)font_data + 0x68c);
+    FT_LFT_SLOT_AT_OFFSET->header_metric =
+        *(const uint16_t *)((uintptr_t)font_data + FT_LFT_FILE_HEADER_METRIC_OFFSET);
+    FT_LFT_SLOT_AT_OFFSET->default_glyph_width =
+        *(const int16_t *)((uintptr_t)font_data + FT_LFT_FILE_DEFAULT_WIDTH_OFFSET);
+    FT_LFT_SLOT_AT_OFFSET->glyph_height =
+        *(const uint16_t *)((uintptr_t)font_data + FT_LFT_FILE_HEIGHT_OFFSET);
+    glyph_widths = (const uint16_t *)((uintptr_t)font_data + FT_LFT_FILE_GLYPH_WIDTHS_OFFSET);
 
     glyph_index = 0;
     do {
-        FT_LFT_SLOT_AT_OFFSET->glyph_width[glyph_index] = glyph_widths[glyph_index];
+        FT_LFT_SLOT_AT_OFFSET->glyph_widths[glyph_index] = (int16_t)glyph_widths[glyph_index];
         ++glyph_index;
     } while (glyph_index < FT_LFT_FONT_GLYPH_COUNT);
 
     /* Keep the offset-array view inline: a cached pointer changes scheduling. */
-    glyph_pixels = (const uint8_t *)((uintptr_t)font_data + 0x84c);
+    glyph_pixels = (const uint8_t *)((uintptr_t)font_data + FT_LFT_FILE_PIXELS_OFFSET);
     glyph_index = 0;
     do {
-        if (((const int32_t *)((uintptr_t)font_data + 0x0c))[glyph_index] == -1) {
+        if (((const int32_t *)((uintptr_t)font_data + FT_LFT_FILE_GLYPH_OFFSETS_OFFSET))[glyph_index] == -1) {
             FT_LFT_SLOT_AT_OFFSET->glyph_active[glyph_index] = 0;
-            FT_LFT_SLOT_AT_OFFSET->glyph_resource[glyph_index] = 0;
+            FT_LFT_SLOT_AT_OFFSET->glyph_resources[glyph_index] = 0;
         } else {
             FT_LFT_SLOT_AT_OFFSET->glyph_active[glyph_index] = 1;
-            descriptor.width_04 = (int16_t)glyph_widths[glyph_index];
-            descriptor.height_08 =
-                (int16_t)*(const uint16_t *)((uintptr_t)font_data + 10);
-            descriptor.field_0c = 0;
-            descriptor.pixels_10 = (FtAddress32)(uintptr_t)(
-                glyph_pixels + ((const int32_t *)((uintptr_t)font_data + 0x0c))[glyph_index]);
-            descriptor.width_14 = (int16_t)glyph_widths[glyph_index];
-            descriptor.field_18 = 0;
-            descriptor.field_1c = 0;
-            FT_LFT_SLOT_AT_OFFSET->glyph_resource[glyph_index] =
+            descriptor.width = (int16_t)glyph_widths[glyph_index];
+            descriptor.height =
+                (int16_t)*(const uint16_t *)((uintptr_t)font_data + FT_LFT_FILE_HEIGHT_OFFSET);
+            descriptor.reserved_0c = 0;
+            descriptor.pixels = (FtAddress32)(uintptr_t)(
+                glyph_pixels + ((const int32_t *)((uintptr_t)font_data + FT_LFT_FILE_GLYPH_OFFSETS_OFFSET))[glyph_index]);
+            descriptor.pitch = (int16_t)glyph_widths[glyph_index];
+            descriptor.handle_word_a = 0;
+            descriptor.handle_word_b = 0;
+            FT_LFT_SLOT_AT_OFFSET->glyph_resources[glyph_index] =
                 (FtAddress32)ft_render_software_renderer_dispatch20(
                     (uint32_t)(uintptr_t)&descriptor,
                     0);
@@ -214,7 +207,7 @@ int32_t ft_render_register_lft_font_data(FtAddress32 font_data, int32_t option)
         ++glyph_index;
     } while (glyph_index < FT_LFT_FONT_GLYPH_COUNT);
 
-    FT_LFT_SLOT_AT_OFFSET->loaded = 1;
+    FT_LFT_SLOT_AT_OFFSET->is_loaded = 1;
     return saved_index;
 }
 
@@ -255,27 +248,16 @@ int32_t ft_render_load_lft_font(const char *file_name, int32_t option)
 int32_t ft_render_release_lft_font(int32_t font_index)
 {
     int32_t glyph_index;
-    int32_t font_byte_offset;
     int32_t one;
 
     glyph_index = 0;
-    font_byte_offset = font_index * 5;
     one = 1;
-    font_byte_offset *= 5;
-    font_byte_offset <<= 6;
-    FT_LFT_FONT_LOADED_BY_BYTE_OFFSET(font_byte_offset) = glyph_index;
+    FT_LFT_FONT_SLOTS[font_index].is_loaded = glyph_index;
     while (glyph_index < FT_LFT_FONT_GLYPH_COUNT) {
-        if (((uint8_t *)((unsigned char *)&g_FtLftFontSlotLoadedByOffset5C80B0 + 0x1e))[
-                font_byte_offset + glyph_index] == one) {
-            int32_t resource_index;
-
-            resource_index = font_index * 5;
-            resource_index *= 5;
-            resource_index <<= 4;
-            resource_index += glyph_index;
+        if (FT_LFT_FONT_SLOTS[font_index].glyph_active[glyph_index] == one) {
             (void)ft_render_software_renderer_dispatch20(
                 0,
-                ((FtAddress32 *)((unsigned char *)&g_FtLftFontSlotLoadedByOffset5C80B0 + 0x100))[resource_index]);
+                FT_LFT_FONT_SLOTS[font_index].glyph_resources[glyph_index]);
         }
         ++glyph_index;
     }
@@ -302,25 +284,25 @@ long ft_render_measure_lft_text_width(const char *text, long font_slot)
 
     width = 0;
     if (font_slot >= FT_LFT_FONT_SLOT_COUNT ||
-        FT_LFT_TEXT_MEASURE_SLOTS[font_slot].loaded_00 == 0) {
+        FT_LFT_TEXT_MEASURE_SLOTS[font_slot].is_loaded == 0) {
         FT_LAST_DIAGNOSTIC_LINE = 1040;
     }
 
-    if (FT_LFT_TEXT_MEASURE_SLOTS[font_slot].field_08 != 0)
+    if (FT_LFT_TEXT_MEASURE_SLOTS[font_slot].is_drawing_disabled != 0)
         return 2;
 
-    if (FT_LFT_TEXT_MEASURE_SLOTS[font_slot].use_variable_widths_0c == 0) {
+    if (FT_LFT_TEXT_MEASURE_SLOTS[font_slot].use_variable_widths == 0) {
         character_index = 0;
         while (character_index < (long)strlen(text)) {
             character = (char)text[character_index];
             if (character == 0)
                 break;
             if (((uint8_t *)FT_LFT_TEXT_MEASURE_SLOTS[font_slot].glyph_active)[character - 0x20] == 1) {
-                width += FT_LFT_TEXT_MEASURE_SLOTS[font_slot].glyph_spacing_10 +
-                    FT_LFT_TEXT_MEASURE_SLOTS[font_slot].default_glyph_width_1a;
+                width += FT_LFT_TEXT_MEASURE_SLOTS[font_slot].glyph_spacing +
+                    FT_LFT_TEXT_MEASURE_SLOTS[font_slot].default_glyph_width;
             } else if (character == 0x20)
-                width += FT_LFT_TEXT_MEASURE_SLOTS[font_slot].default_glyph_width_1a +
-                    FT_LFT_TEXT_MEASURE_SLOTS[font_slot].glyph_spacing_10;
+                width += FT_LFT_TEXT_MEASURE_SLOTS[font_slot].default_glyph_width +
+                    FT_LFT_TEXT_MEASURE_SLOTS[font_slot].glyph_spacing;
             ++character_index;
         }
         return width;
@@ -333,10 +315,10 @@ long ft_render_measure_lft_text_width(const char *text, long font_slot)
             break;
         if (FT_LFT_TEXT_MEASURE_SLOTS[font_slot].glyph_active[(long)character - 0x20] == 1) {
             width += FT_LFT_TEXT_MEASURE_SLOTS[font_slot].glyph_widths[(long)character - 0x20] +
-                FT_LFT_TEXT_MEASURE_SLOTS[font_slot].glyph_spacing_10;
+                FT_LFT_TEXT_MEASURE_SLOTS[font_slot].glyph_spacing;
         } else if (character == 0x20) {
             width += (long)(
-                ((double)(FT_LFT_TEXT_MEASURE_SLOTS[font_slot].default_glyph_width_1a << 8) *
+                ((double)(FT_LFT_TEXT_MEASURE_SLOTS[font_slot].default_glyph_width << 8) *
                 FT_LFT_METRIC_SCALE) * FT_LFT_FIXED_TO_INTEGER_SCALE);
         }
         ++character_index;
@@ -379,15 +361,15 @@ long ft_render_lft_text(
 
     saved.original_x = x;
     if (font_slot >= FT_LFT_FONT_SLOT_COUNT ||
-        FT_LFT_RENDER_SLOTS[font_slot].loaded_00 == 0) {
+        FT_LFT_RENDER_SLOTS[font_slot].is_loaded == 0) {
         return 1040;
     }
 
-    if (FT_LFT_RENDER_SLOTS[font_slot].field_08 != 0)
+    if (FT_LFT_RENDER_SLOTS[font_slot].is_drawing_disabled != 0)
         return 2;
 
-    if (FT_LFT_RENDER_SLOTS[font_slot].use_variable_widths_0c == 0) {
-        if (FT_LFT_RENDER_SLOTS[font_slot].horizontal_alignment_04 != 0) {
+    if (FT_LFT_RENDER_SLOTS[font_slot].use_variable_widths == 0) {
+        if (FT_LFT_RENDER_SLOTS[font_slot].horizontal_alignment != 0) {
             character_index = 0;
             while (character_index < (long)strlen(text)) {
                 character = (char)text[character_index];
@@ -395,17 +377,17 @@ long ft_render_lft_text(
                     break;
                 glyph_index = (long)character;
                 if (((uint8_t *)FT_LFT_RENDER_SLOTS[font_slot].glyph_active)[glyph_index - FT_LFT_SPACE_CHARACTER] == 1) {
-                    x += FT_LFT_RENDER_SLOTS[font_slot].glyph_spacing_10 +
-                        FT_LFT_RENDER_SLOTS[font_slot].default_glyph_width_1a;
+                    x += FT_LFT_RENDER_SLOTS[font_slot].glyph_spacing +
+                        FT_LFT_RENDER_SLOTS[font_slot].default_glyph_width;
                 } else if (character == FT_LFT_SPACE_CHARACTER)
-                    x += FT_LFT_RENDER_SLOTS[font_slot].default_glyph_width_1a +
-                        FT_LFT_RENDER_SLOTS[font_slot].glyph_spacing_10;
+                    x += FT_LFT_RENDER_SLOTS[font_slot].default_glyph_width +
+                        FT_LFT_RENDER_SLOTS[font_slot].glyph_spacing;
                 ++character_index;
             }
 
-            if (FT_LFT_RENDER_SLOTS[font_slot].horizontal_alignment_04 == 1)
+            if (FT_LFT_RENDER_SLOTS[font_slot].horizontal_alignment == 1)
                 x = saved.original_x + (saved.original_x - x) / 2;
-            else if (FT_LFT_RENDER_SLOTS[font_slot].horizontal_alignment_04 == 2)
+            else if (FT_LFT_RENDER_SLOTS[font_slot].horizontal_alignment == 2)
                 x = saved.original_x * 2 - x;
             else
                 x = saved.original_x;
@@ -420,7 +402,7 @@ long ft_render_lft_text(
             if (FT_LFT_RENDER_SLOTS[font_slot].glyph_active[glyph_index - FT_LFT_SPACE_CHARACTER] == 1) {
                 short glyph_width;
                 /* Unsigned capture, signed use preserves the original CMP DX,DI. */
-                unsigned short default_width = FT_LFT_RENDER_SLOTS[font_slot].default_glyph_width_1a;
+                unsigned short default_width = FT_LFT_RENDER_SLOTS[font_slot].default_glyph_width;
                 glyph_offset = 0;
                 glyph_width = FT_LFT_RENDER_SLOTS[font_slot].glyph_widths[glyph_index - FT_LFT_SPACE_CHARACTER];
                 if (glyph_width != (short)default_width) {
@@ -432,16 +414,16 @@ long ft_render_lft_text(
                     FT_LFT_RENDER_SLOTS[font_slot].glyph_resources[glyph_index - FT_LFT_SPACE_CHARACTER],
                     position,
                     NULL);
-                x += FT_LFT_RENDER_SLOTS[font_slot].default_glyph_width_1a +
-                    FT_LFT_RENDER_SLOTS[font_slot].glyph_spacing_10;
+                x += FT_LFT_RENDER_SLOTS[font_slot].default_glyph_width +
+                    FT_LFT_RENDER_SLOTS[font_slot].glyph_spacing;
             } else if (character == FT_LFT_SPACE_CHARACTER) {
-                x += FT_LFT_RENDER_SLOTS[font_slot].default_glyph_width_1a +
-                    FT_LFT_RENDER_SLOTS[font_slot].glyph_spacing_10;
+                x += FT_LFT_RENDER_SLOTS[font_slot].default_glyph_width +
+                    FT_LFT_RENDER_SLOTS[font_slot].glyph_spacing;
             }
             ++character_index;
         }
     } else {
-        if (FT_LFT_RENDER_SLOTS[font_slot].horizontal_alignment_04 != 0) {
+        if (FT_LFT_RENDER_SLOTS[font_slot].horizontal_alignment != 0) {
             character_index = 0;
             while (character_index < (long)strlen(text)) {
                 character = (char)text[character_index];
@@ -450,18 +432,18 @@ long ft_render_lft_text(
                 glyph_index = (long)character;
                 if (FT_LFT_RENDER_SLOTS[font_slot].glyph_active[glyph_index - FT_LFT_SPACE_CHARACTER] == 1) {
                     x += FT_LFT_RENDER_SLOTS[font_slot].glyph_widths[glyph_index - FT_LFT_SPACE_CHARACTER] +
-                        FT_LFT_RENDER_SLOTS[font_slot].glyph_spacing_10;
+                        FT_LFT_RENDER_SLOTS[font_slot].glyph_spacing;
                 } else if (character == FT_LFT_SPACE_CHARACTER) {
                     x += (long)(
-                        ((double)(FT_LFT_RENDER_SLOTS[font_slot].default_glyph_width_1a << 8) *
+                        ((double)(FT_LFT_RENDER_SLOTS[font_slot].default_glyph_width << 8) *
                         FT_LFT_METRIC_SCALE) * FT_LFT_FIXED_TO_INTEGER_SCALE);
                 }
                 ++character_index;
             }
 
-            if (FT_LFT_RENDER_SLOTS[font_slot].horizontal_alignment_04 == 1)
+            if (FT_LFT_RENDER_SLOTS[font_slot].horizontal_alignment == 1)
                 x = saved.original_x + (saved.original_x - x) / 2;
-            else if (FT_LFT_RENDER_SLOTS[font_slot].horizontal_alignment_04 == 2)
+            else if (FT_LFT_RENDER_SLOTS[font_slot].horizontal_alignment == 2)
                 x = saved.original_x * 2 - x;
             else
                 x = saved.original_x;
@@ -482,10 +464,10 @@ long ft_render_lft_text(
                     position,
                     NULL);
                 advance = FT_LFT_RENDER_SLOTS[font_slot].glyph_widths[glyph_index - FT_LFT_SPACE_CHARACTER] +
-                    FT_LFT_RENDER_SLOTS[font_slot].glyph_spacing_10;
+                    FT_LFT_RENDER_SLOTS[font_slot].glyph_spacing;
                 x += advance;
             } else if (character == FT_LFT_SPACE_CHARACTER) {
-                saved.scaled_width = FT_LFT_RENDER_SLOTS[font_slot].default_glyph_width_1a << 8;
+                saved.scaled_width = FT_LFT_RENDER_SLOTS[font_slot].default_glyph_width << 8;
                 x += (long)(((double)saved.scaled_width * FT_LFT_METRIC_SCALE) * FT_LFT_FIXED_TO_INTEGER_SCALE);
             }
             ++character_index;

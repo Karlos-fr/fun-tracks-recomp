@@ -157,7 +157,7 @@ void ft_app_render_race_hud_status(long car_index, void *effect_context)
         position[0]=(left+7)<<8;
         position[1]=(top+7)<<8;
         ft_render_software_renderer_dispatch1c(FT_HUD_g_FtHudResourceTable[0],position,0);
-        g_FtActiveColorLookupTableByOffset5C80A8=g_FtRendererStateByOffset568C34;
+        g_render_active_color_lookup_table=g_FtRendererStateByOffset568C34;
 
         if (FT_HUD_g_FtObservedDouble_00552E48==(-1.0)) {
             car=FT_HUD_FT_CAR_BASE+car_index*FT_HUD_FT_CAR_STATUS_STRIDE;

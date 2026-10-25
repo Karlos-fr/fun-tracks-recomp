@@ -19,13 +19,6 @@ legacy/engine/renderer/renderer.h
 legacy/engine/renderer/resource_lookup_render.c
 legacy/engine/renderer/resource_memory.c
 legacy/engine/renderer/resource_memory.h
-legacy/engine/renderer/software_lookup_rasterization.c
-legacy/engine/renderer/software_lookup_rasterization.h
-legacy/engine/renderer/software_rasterizer_sample_triangle.c
-legacy/engine/renderer/software_renderer.c
-legacy/engine/renderer/software_renderer.h
-legacy/engine/renderer/software_renderer_resource.c
-legacy/engine/renderer/software_renderer_resource.h
 legacy/engine/renderer/software_sample_rasterization.c
 legacy/engine/renderer/software_sample_rasterization.h
 legacy/game/application/application_main_window.c

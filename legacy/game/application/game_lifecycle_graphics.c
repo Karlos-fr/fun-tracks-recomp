@@ -1706,7 +1706,7 @@ int ft_app_initialize_game_core(void)
         ++column;
     } while (row_offset < 65536);
 
-    g_FtActiveColorLookupTableByOffset5C80A8 = g_FtColorLookupTableByOffset525E64;
+    g_render_active_color_lookup_table = g_FtColorLookupTableByOffset525E64;
     (*(int *)&g_gfx_byte_band_lookup_arena_index) = ft_platform_create_named_memory_arena(0);
 
     g_graphics_width = 640;

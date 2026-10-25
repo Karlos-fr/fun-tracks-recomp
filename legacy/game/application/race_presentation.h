@@ -280,7 +280,7 @@ extern unsigned long g_FtRaceLargeWorkBufferByOffset563D40;
 extern long g_FtRaceStateFlagByOffset563DA8;
 extern long g_FtRaceStateFlagByOffset563DB4;
 extern unsigned long g_FtRendererStateByOffset568C34;
-extern unsigned long g_FtActiveColorLookupTableByOffset5C80A8;
+extern unsigned long g_render_active_color_lookup_table;
 extern int32_t g_FtLftFontSlotLoadedByOffset5C80B0[13093];
 extern char g_app_quit_prompt_text_by_language[180];
 extern char g_app_restart_prompt_text_by_language[180];

@@ -116,7 +116,7 @@ extern char g_graphics_error_buffer_anchor[256];
 extern double g_FtObservedAbsoluteData_00494958;
 extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
 extern FtAddress32 g_FtColorLookupTableByOffset525E64;
-extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
+extern FtAddress32 g_render_active_color_lookup_table;
 extern FtAddress32 g_gfx_byte_band_lookup_arena_index;
 extern int g_graphics_back_buffer_count;
 extern int g_graphics_width;

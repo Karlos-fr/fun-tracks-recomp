@@ -72,16 +72,16 @@ typedef struct FtDebugLogSwitches {
 } FtDebugLogSwitches;
 #endif
 extern FtDebugLogSwitches g_diag_debug_log_switches;
-extern long g_FtRendererScratchInitializedByOffset4BACDC; /* 0x004BACDC, proven_role_not_named */
-extern long g_FtRendererScratchInitializedByOffset4BACE0; /* 0x004BACE0, proven_role_not_named */
+extern long g_render_lookup_edges_allocated; /* 0x004BACDC, proven_role_not_named */
+extern long g_render_sample_edges_allocated; /* 0x004BACE0, proven_role_not_named */
 extern char g_FtDefaultRendererResourceName; /* 0x004BACF0, proven */
-extern uint8_t g_FtRasterizerLookupCarryByOffset4BAD58; /* 0x004BAD58, proven_role_not_named */
-extern uint32_t g_FtRasterizerLookupStepByOffset4BAD5C; /* 0x004BAD5C, proven_role_not_named */
-extern FtAddress32 g_FtRasterizerLookupSourceByOffset4BAD60; /* 0x004BAD60, proven_role_not_named */
-extern FtAddress32 g_FtRasterizerLookupTableByOffset4BAD64; /* 0x004BAD64, proven_role_not_named */
-extern uint8_t g_FtRasterizerSampleCarryByOffset4BAEF4; /* 0x004BAEF4, proven_role_not_named */
-extern uint32_t g_FtRasterizerSampleStepByOffset4BAEF8; /* 0x004BAEF8, proven_role_not_named */
-extern FtAddress32 g_FtRasterizerSampleSourceByOffset4BAEFC; /* 0x004BAEFC, proven_role_not_named */
+extern uint8_t g_render_lookup_span_carry; /* 0x004BAD58, proven_role_not_named */
+extern uint32_t g_render_lookup_span_step; /* 0x004BAD5C, proven_role_not_named */
+extern FtAddress32 g_render_lookup_span_source; /* 0x004BAD60, proven_role_not_named */
+extern FtAddress32 g_render_lookup_span_table; /* 0x004BAD64, proven_role_not_named */
+extern uint8_t g_render_sample_span_carry; /* 0x004BAEF4, proven_role_not_named */
+extern uint32_t g_render_sample_span_step; /* 0x004BAEF8, proven_role_not_named */
+extern FtAddress32 g_render_sample_span_source; /* 0x004BAEFC, proven_role_not_named */
 extern FtAddress32 g_l3d_named_record_list_head; /* 0x004BAF0C, proven */
 extern int32_t g_FtFastPaletteCandidateLists[1024]; /* 0x004BCD60, proven */
 extern long g_PaletteIndicesLuma33To159[256]; /* 0x004BD160, proven_role_not_named */
@@ -160,14 +160,14 @@ extern FtAddress32 g_software_renderer_resource_free_slot_table_anchor[2000]; /*
 extern uint32_t g_software_renderer_resource_descriptor_scratch_anchor[16]; /* 0x00514B98, proven */
 extern unsigned long g_software_renderer_resource_handle_pool_anchor[6000]; /* 0x00514BD8, proven */
 extern FtAddress32 g_software_renderer_resource_free_slot_cursor; /* 0x0051A998, proven */
-extern long g_FtRendererScratchStateByOffset51A9CC; /* 0x0051A9CC, proven_role_not_named */
-extern FtAddress32 g_FtRendererScratchBufferByOffset51A9D8; /* 0x0051A9D8, proven_role_not_named */
-extern FtAddress32 g_FtRendererScratchBufferByOffset51A9DC; /* 0x0051A9DC, proven_role_not_named */
-extern FtAddress32 g_FtRendererScratchBufferByOffset51A9E0; /* 0x0051A9E0, proven_role_not_named */
-extern long g_FtRendererScratchStateByOffset51AA50; /* 0x0051AA50, proven_role_not_named */
-extern FtAddress32 g_FtRendererScratchBufferByOffset51AA5C; /* 0x0051AA5C, proven_role_not_named */
-extern FtAddress32 g_FtRendererScratchBufferByOffset51AA60; /* 0x0051AA60, proven_role_not_named */
-extern FtAddress32 g_FtRendererScratchBufferByOffset51AA64; /* 0x0051AA64, proven_role_not_named */
+extern long g_render_lookup_cleared_word; /* 0x0051A9CC, proven_role_not_named */
+extern FtAddress32 g_render_lookup_upper_edge; /* 0x0051A9D8, proven_role_not_named */
+extern FtAddress32 g_render_lookup_long_edge; /* 0x0051A9DC, proven_role_not_named */
+extern FtAddress32 g_render_lookup_lower_edge; /* 0x0051A9E0, proven_role_not_named */
+extern long g_render_sample_cleared_word; /* 0x0051AA50, proven_role_not_named */
+extern FtAddress32 g_render_sample_upper_edge; /* 0x0051AA5C, proven_role_not_named */
+extern FtAddress32 g_render_sample_long_edge; /* 0x0051AA60, proven_role_not_named */
+extern FtAddress32 g_render_sample_lower_edge; /* 0x0051AA64, proven_role_not_named */
 extern struct FtDefaultResourceRecord g_render_default_resource_record; /* 0x0051AAE0, proven */
 extern int32_t g_FtLookupTableByOffset51BB60; /* 0x0051BB60, proven */
 extern unsigned long g_FtDefaultResourceLookupField00; /* 0x0051FBC8, proven_role_not_named */

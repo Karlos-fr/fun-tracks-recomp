@@ -18,7 +18,7 @@ void ft_app_update_insert_cd_loading_screen(void)
     char text[52];
     int32_t i;
 
-    g_FtActiveColorLookupTableByOffset5C80A8 = g_FtColorLookupTableByOffset525E64;
+    g_render_active_color_lookup_table = g_FtColorLookupTableByOffset525E64;
     ((FtTextSlot *)(void *)((unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0 - 0x50))[g_app_system_font_handles[6]].centered_54 = 1;
 
     sprintf(text, g_app_insert_cd_prompt_text_by_language[5][0]);

@@ -84,8 +84,8 @@ FtSoftwareRendererResourceHandle *ft_render_manage_software_renderer_resource_ha
     handle->resource_id = (unsigned long)ft_render_manage_renderer_resource_descriptor(
         FT_RESOURCE_DESCRIPTOR_SCRATCH,
         (long)handle->resource_id);
-    handle->field_04 = descriptor[6];
-    handle->field_08 = descriptor[7];
+    handle->descriptor_word_6 = descriptor[6];
+    handle->descriptor_word_7 = descriptor[7];
     return handle;
 }
 
@@ -122,7 +122,7 @@ long ft_render_copy_software_renderer_resource_descriptor(
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x0045cab0
+/* Origine : 0x0045CAB0 RendererResourceCallbackByOffset45CAB0. */
 /*
  * Forwards one renderer resource value to the implementation callback.
  *
@@ -130,42 +130,42 @@ long ft_render_copy_software_renderer_resource_descriptor(
  *   value: renderer resource value forwarded unchanged.
  * Returns: the value returned by the implementation callback.
  */
-int RendererResourceCallbackByOffset45CAB0(unsigned int value)
+int ft_render_forward_resource_callback(unsigned int value)
 {
-    return RendererResourceCallbackImplByOffset461BB0(value);
+    return ft_render_resource_callback_returns_zero(value);
 }
 
 /* Owned storage retained from the integrated routine sources.
  * This functional ownership does not establish the original object boundary. */
-// GLOBAL: FUNWIN 0x0051A9D8
-FtAddress32 g_FtRendererScratchBufferByOffset51A9D8;
+/* Origine : 0x0051A9D8 g_FtRendererScratchBufferByOffset51A9D8. */
+FtAddress32 g_render_lookup_upper_edge;
 
-// GLOBAL: FUNWIN 0x0051A9DC
-FtAddress32 g_FtRendererScratchBufferByOffset51A9DC;
+/* Origine : 0x0051A9DC g_FtRendererScratchBufferByOffset51A9DC. */
+FtAddress32 g_render_lookup_long_edge;
 
-// GLOBAL: FUNWIN 0x0051A9E0
-FtAddress32 g_FtRendererScratchBufferByOffset51A9E0;
+/* Origine : 0x0051A9E0 g_FtRendererScratchBufferByOffset51A9E0. */
+FtAddress32 g_render_lookup_lower_edge;
 
-// GLOBAL: FUNWIN 0x0051AA5C
-FtAddress32 g_FtRendererScratchBufferByOffset51AA5C;
+/* Origine : 0x0051AA5C g_FtRendererScratchBufferByOffset51AA5C. */
+FtAddress32 g_render_sample_upper_edge;
 
-// GLOBAL: FUNWIN 0x0051AA60
-FtAddress32 g_FtRendererScratchBufferByOffset51AA60;
+/* Origine : 0x0051AA60 g_FtRendererScratchBufferByOffset51AA60. */
+FtAddress32 g_render_sample_long_edge;
 
-// GLOBAL: FUNWIN 0x0051AA64
-FtAddress32 g_FtRendererScratchBufferByOffset51AA64;
+/* Origine : 0x0051AA64 g_FtRendererScratchBufferByOffset51AA64. */
+FtAddress32 g_render_sample_lower_edge;
 
 /* Defined by software_lookup_rasterization.c (0x004BACDC). */
-extern long g_FtRendererScratchInitializedByOffset4BACDC;
+extern long g_render_lookup_edges_allocated;
 
 /* Defined by software_sample_rasterization.c (0x004BACE0). */
-extern long g_FtRendererScratchInitializedByOffset4BACE0;
+extern long g_render_sample_edges_allocated;
 
-// GLOBAL: FUNWIN 0x0051A9CC
-long g_FtRendererScratchStateByOffset51A9CC;
+/* Origine : 0x0051A9CC g_FtRendererScratchStateByOffset51A9CC. */
+long g_render_lookup_cleared_word;
 
-// GLOBAL: FUNWIN 0x0051AA50
-long g_FtRendererScratchStateByOffset51AA50;
+/* Origine : 0x0051AA50 g_FtRendererScratchStateByOffset51AA50. */
+long g_render_sample_cleared_word;
 
 /* The free-slot table ends where the descriptor scratch begins (the pool
  * initializer loops up to it), then the 2000 handle records follow: one

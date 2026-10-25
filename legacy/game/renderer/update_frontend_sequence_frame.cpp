@@ -250,7 +250,7 @@ void ft_gfx_initialize_menu_scene_resources(void)
         0x10000,
         0);
     g_gfx_active_level_shadow_data = FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE86C, 0);
-    g_FtActiveColorLookupTableByOffset5C80A8 = FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE86C, 0);
+    g_render_active_color_lookup_table = FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE86C, 0);
 
     entry_offset = g_FtDisplayModeIndexByOffset4BE730 << 3;
     ft_render_configure_software_render_target(

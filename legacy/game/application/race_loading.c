@@ -66,7 +66,7 @@ extern FtAddress32 g_FtObservedAbsoluteData_00563C58;
 extern FtAddress32 g_FtRaceLargeWorkBufferByOffset563D40;
 extern FtAddress32 g_frame_buffer;
 extern FtAddress32 g_FtRendererStateByOffset568C34;
-extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
+extern FtAddress32 g_render_active_color_lookup_table;
 
 #define FT_TRACK_NAME_TEXTS g_FtString00494AC0
 #define FT_LOADING_TEXTS g_FtString00495398
@@ -89,7 +89,7 @@ extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
 #define FT_FRAME_BUFFER g_frame_buffer
 #define FT_RENDERER_STATE g_FtRendererStateByOffset568C34
 #define FT_LANGUAGE_INDEX g_settings_race.language
-#define FT_ACTIVE_COLOR_LOOKUP g_FtActiveColorLookupTableByOffset5C80A8
+#define FT_ACTIVE_COLOR_LOOKUP g_render_active_color_lookup_table
 
 /* Origine : 0x004185E0 DrawTrackLoadingScreen. */
 /*
@@ -377,7 +377,7 @@ extern FtAddress32 g_FtRaceSmallWorkBufferAByOffset563D90;
 extern FtAddress32 g_FtRaceLargeWorkBufferByOffset563D40;
 extern FtAddress32 g_FtRaceSmallWorkBufferBByOffset563D88;
 extern FtAddress32 g_FtRenderDataByOffset5C43C0;
-extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
+extern FtAddress32 g_render_active_color_lookup_table;
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
     g_FtArenaAllocatedByteCountByOffset494960
@@ -409,7 +409,7 @@ extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
 #define FT_LEVEL_SHADOW_DATA g_level_shadow_data
 #define FT_RENDER_DATA g_FtRenderDataByOffset5C43C0
 #define FT_ACTIVE_COLOR_LOOKUP_TABLE \
-    g_FtActiveColorLookupTableByOffset5C80A8
+    g_render_active_color_lookup_table
 
 #define FT_LEVEL_SHD_ALIGNED_ALLOCATION g_level_shd_aligned_allocation
 

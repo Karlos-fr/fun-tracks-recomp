@@ -21,8 +21,8 @@ PUBLIC _g_FtRasterSampleVertex2A
 PUBLIC _g_FtRasterSampleVertex2B
 PUBLIC _g_FtRasterSampleDeltaA
 PUBLIC _g_FtRasterSampleDeltaB
-PUBLIC _g_FtObservedAbsoluteData_004BADA4
-PUBLIC _g_FtObservedAbsoluteData_004BADA8
+PUBLIC _g_render_raster_unread_word_a
+PUBLIC _g_render_raster_unread_word_b
 PUBLIC _FtKernelAddress_004BADAC
 PUBLIC _FtKernelAddress_004BADB0
 PUBLIC _FtKernelAddress_004BADB4
@@ -105,9 +105,9 @@ _g_FtRasterSampleDeltaA LABEL BYTE
     DB 000h, 000h, 000h, 000h
 _g_FtRasterSampleDeltaB LABEL BYTE
     DB 000h, 000h, 000h, 000h
-_g_FtObservedAbsoluteData_004BADA4 LABEL BYTE
+_g_render_raster_unread_word_a LABEL BYTE
     DB 000h, 000h, 000h, 000h
-_g_FtObservedAbsoluteData_004BADA8 LABEL BYTE
+_g_render_raster_unread_word_b LABEL BYTE
     DB 000h, 000h, 000h, 000h
 _FtKernelAddress_004BADAC LABEL BYTE
     DB 00h, 00h, 00h, 00h

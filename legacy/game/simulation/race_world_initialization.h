@@ -136,7 +136,7 @@ extern int32_t g_app_system_font_handles[8];
 extern long g_FtRaceModeByOffset552F10;
 extern FtAddress32 g_frame_buffer;
 extern FtAddress32 g_FtColorLookupTableByOffset525E64;
-extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
+extern FtAddress32 g_render_active_color_lookup_table;
 extern int32_t g_FtLftFontSlotLoadedByOffset5C80B0[13093];
 extern unsigned char g_FtObservedAbsoluteData_00525E68[44];
 extern long g_race_is_mip_mapping_enabled;

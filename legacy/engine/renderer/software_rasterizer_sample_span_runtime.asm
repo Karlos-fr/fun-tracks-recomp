@@ -8,9 +8,9 @@
 .586
 .387
 OPTION CASEMAP:NONE
-PUBLIC _g_FtRasterizerSampleCarryByOffset4BAEF4
-PUBLIC _g_FtRasterizerSampleStepByOffset4BAEF8
-PUBLIC _g_FtRasterizerSampleSourceByOffset4BAEFC
+PUBLIC _g_render_sample_span_carry
+PUBLIC _g_render_sample_span_step
+PUBLIC _g_render_sample_span_source
 PUBLIC _g_FtRasterizerBlendedSpanEdgeByte
 PUBLIC _DrawSoftwareRasterizerBlendedSampleSpanRegisterKernel
 PUBLIC _DrawSoftwareRasterizerSampleSpanRegisterKernel
@@ -25,24 +25,24 @@ _FtKernelAddress_00468160:
     neg eax
     neg ebx
     shr eax, 8
-    mov dword ptr [_g_FtRasterizerSampleSourceByOffset4BAEFC], ecx
+    mov dword ptr [_g_render_sample_span_source], ecx
     ror ebx, 10h
-    mov byte ptr [_g_FtRasterizerSampleCarryByOffset4BAEF4], bl
+    mov byte ptr [_g_render_sample_span_carry], bl
     mov bx, ax
-    mov dword ptr [_g_FtRasterizerSampleStepByOffset4BAEF8], ebx
+    mov dword ptr [_g_render_sample_span_step], ebx
     ret
 _DrawSoftwareRasterizerBlendedSampleSpanRegisterKernel:
 _FtKernelAddress_00468180:
     push ebp
     mov ebp, ebx
-    mov ebx, dword ptr [_g_FtRasterizerSampleSourceByOffset4BAEFC]
+    mov ebx, dword ptr [_g_render_sample_span_source]
     mov bl, byte ptr [eax + 4]
     mov bh, byte ptr [eax]
     mov dh, byte ptr [ebx]
     mov byte ptr [_g_FtRasterizerBlendedSpanEdgeByte], dh
     mov bx, bp
-    mov dl, byte ptr [_g_FtRasterizerSampleCarryByOffset4BAEF4]
-    mov ebp, dword ptr [_g_FtRasterizerSampleStepByOffset4BAEF8]
+    mov dl, byte ptr [_g_render_sample_span_carry]
+    mov ebp, dword ptr [_g_render_sample_span_step]
     sub esi, 4
     js L004681D4
 L004681AA:
@@ -89,10 +89,10 @@ _DrawSoftwareRasterizerSampleSpanRegisterKernel:
 _FtKernelAddress_004681F6:
     push ebp
     mov ebp, ebx
-    mov ebx, dword ptr [_g_FtRasterizerSampleSourceByOffset4BAEFC]
+    mov ebx, dword ptr [_g_render_sample_span_source]
     mov bx, bp
-    mov dl, byte ptr [_g_FtRasterizerSampleCarryByOffset4BAEF4]
-    mov ebp, dword ptr [_g_FtRasterizerSampleStepByOffset4BAEF8]
+    mov dl, byte ptr [_g_render_sample_span_carry]
+    mov ebp, dword ptr [_g_render_sample_span_step]
     sub esi, 4
     js L0046823D
 L00468213:
@@ -165,12 +165,12 @@ L00468250:
 _TEXT ENDS
 ; 0x004BAEF4-0x004BAF0B: the module's .data (original bytes)
 _DATA SEGMENT DWORD PUBLIC FLAT 'DATA'
-_g_FtRasterizerSampleCarryByOffset4BAEF4 LABEL BYTE
-_g_FtRasterizerSampleCarryByOffset4BAEF4 LABEL BYTE
+_g_render_sample_span_carry LABEL BYTE
+_g_render_sample_span_carry LABEL BYTE
     DB 000h, 000h, 000h, 000h
-_g_FtRasterizerSampleStepByOffset4BAEF8 LABEL BYTE
+_g_render_sample_span_step LABEL BYTE
     DB 000h, 000h, 000h, 000h
-_g_FtRasterizerSampleSourceByOffset4BAEFC LABEL BYTE
+_g_render_sample_span_source LABEL BYTE
     DB 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h
 _g_FtRasterizerBlendedSpanEdgeByte LABEL BYTE
     DB 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h

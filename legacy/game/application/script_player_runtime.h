@@ -238,7 +238,7 @@ extern int32_t g_net_session_mode;
 extern FtCodePtr32 g_FtImportDestroyWindow;
 
 extern uint8_t g_FtObservedDataBlock_00404A40_004C50D0[5];
-extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
+extern FtAddress32 g_render_active_color_lookup_table;
 extern FtAddress32 g_FtColorLookupTableByOffset525E64;
 
 /* ---- External routines ---------------------------------------------- */

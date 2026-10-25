@@ -17,8 +17,8 @@ PUBLIC _FtKernelAddress_00465CE5
 PUBLIC _FtKernelAddress_00465E98
 PUBLIC _FtRuntimeRasterizeSoftwareRendererBlitKernel
 EXTERN _FtKernelAddress_00468DA0:NEAR
-EXTERN _InitializeRendererScratchBuffersByOffset51A9D8:NEAR
-EXTERN _InitializeRendererScratchBuffersByOffset51AA5C:NEAR
+EXTERN _ft_render_initialize_lookup_edge_buffers:NEAR
+EXTERN _ft_render_initialize_sample_edge_buffers:NEAR
 EXTERN _g_render_mirror_buffer:BYTE
 EXTERN _g_render_mirror_pitch:BYTE
 EXTERN _g_render_mirror_viewport_bottom:BYTE
@@ -31,10 +31,10 @@ _FtKernelAddress_00465CC4:
     pushad
     mov eax, 1000h
     mov ebx, 1000h
-    call _InitializeRendererScratchBuffersByOffset51AA5C
+    call _ft_render_initialize_sample_edge_buffers
     mov eax, 1000h
     mov ebx, 1000h
-    call _InitializeRendererScratchBuffersByOffset51A9D8
+    call _ft_render_initialize_lookup_edge_buffers
     popad
     ret
 _FtRuntimeRasterizeSoftwareRendererBlitKernel:

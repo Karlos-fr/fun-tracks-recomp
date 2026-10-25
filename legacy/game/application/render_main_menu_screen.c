@@ -61,7 +61,7 @@ extern uint8_t g_FtObservedAbsoluteData_004BE5F4[28];
 
 extern FtAddress32 g_FtColorLookupTableByOffset525E64;
 
-extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
+extern FtAddress32 g_render_active_color_lookup_table;
 
 extern int32_t g_app_system_font_handles[8];
 
@@ -125,7 +125,7 @@ extern void ft_app_submit_script_player_render_placements(void);    /* 0x00410A3
 
 #define g_FtDisplayModeIndexByOffset4BE730 (*(unsigned long *)&g_FtDisplayModeIndexByOffset4BE730)
 #define g_FtColorLookupTableByOffset525E64 (*(unsigned long *)&g_FtColorLookupTableByOffset525E64)
-#define g_FtActiveColorLookupTableByOffset5C80A8 (*(unsigned long *)&g_FtActiveColorLookupTableByOffset5C80A8)
+#define g_render_active_color_lookup_table (*(unsigned long *)&g_render_active_color_lookup_table)
 #define g_display_dimensions ((unsigned char *)&g_display_dimensions)
 #define g_FtObservedInitializedBlock_0047E4D8 ((unsigned char *)&g_FtObservedInitializedBlock_0047E4D8)
 #define g_FtSoftwareFramebufferByOffset4BE840 ((unsigned char *)&g_FtSoftwareFramebufferByOffset4BE840)
@@ -184,7 +184,7 @@ void ft_app_render_main_menu_screen(void)
     }
 
     ft_render_configure_software_render_target((*(unsigned long *)(g_FtObservedAbsoluteData_004BE8B0 + 0x8)), ((FtMenuDisplayDimensions *)g_display_dimensions)[g_FtDisplayModeIndexByOffset4BE730].width, ((FtMenuDisplayDimensions *)g_display_dimensions)[g_FtDisplayModeIndexByOffset4BE730].width, ((FtMenuDisplayDimensions *)g_display_dimensions)[g_FtDisplayModeIndexByOffset4BE730].height, 8);
-    g_FtActiveColorLookupTableByOffset5C80A8 = g_FtColorLookupTableByOffset525E64;
+    g_render_active_color_lookup_table = g_FtColorLookupTableByOffset525E64;
 
     if (!((*(double *)(g_FtObservedAbsoluteData_004BE594 + 0x4)) >= 1080.0)) {
         ft_gfx_reset_region_node_chain();
@@ -423,7 +423,7 @@ prompt_blocks:
     }
 
 restore_target:
-    g_FtActiveColorLookupTableByOffset5C80A8 = FT_U32_AT((unsigned long)g_gfx_active_level_shadow_data);
+    g_render_active_color_lookup_table = FT_U32_AT((unsigned long)g_gfx_active_level_shadow_data);
     ft_render_configure_software_render_target(FT_U32_AT((unsigned long)g_FtSoftwareFramebufferByOffset4BE840), ((FtMenuDisplayDimensions *)g_display_dimensions)[g_FtDisplayModeIndexByOffset4BE730].width, ((FtMenuDisplayDimensions *)g_display_dimensions)[g_FtDisplayModeIndexByOffset4BE730].width, ((FtMenuDisplayDimensions *)g_display_dimensions)[g_FtDisplayModeIndexByOffset4BE730].height, 8);
 finished:
     return;
@@ -439,7 +439,7 @@ finished:
 #undef FtMenuTextBaseIndex
 #undef g_FtDisplayModeIndexByOffset4BE730
 #undef g_FtColorLookupTableByOffset525E64
-#undef g_FtActiveColorLookupTableByOffset5C80A8
+#undef g_render_active_color_lookup_table
 #undef g_display_dimensions
 #undef g_FtObservedInitializedBlock_0047E4D8
 #undef g_FtSoftwareFramebufferByOffset4BE840
@@ -468,7 +468,7 @@ extern char *ft_app_format_duration_for_race_results(double elapsed_seconds);
 #define g_FtDisplayModeIndexByOffset4BE730 (*(unsigned long *)&g_FtDisplayModeIndexByOffset4BE730)
 #define g_FtSoftwareFramebufferByOffset4BE840 (*(unsigned long *)&g_FtSoftwareFramebufferByOffset4BE840)
 #define g_FtColorLookupTableByOffset525E64 (*(unsigned long *)&g_FtColorLookupTableByOffset525E64)
-#define g_FtActiveColorLookupTableByOffset5C80A8 (*(unsigned long *)&g_FtActiveColorLookupTableByOffset5C80A8)
+#define g_render_active_color_lookup_table (*(unsigned long *)&g_render_active_color_lookup_table)
 #define g_gfx_active_level_shadow_data (*(unsigned long *)&g_gfx_active_level_shadow_data)
 #define g_FtBlueDarkFontHandle (*(unsigned long *)&g_app_system_font_handles[2])
 /* Origine : 0x0040C0B0 RenderRaceResults. */
@@ -504,7 +504,7 @@ void ft_app_render_race_results(void)
                                   (int)g_display_dimensions[display_mode][0],
                                   (int)g_display_dimensions[display_mode][0],
                                   g_display_dimensions[(long)display_mode][1], 8);
-    g_FtActiveColorLookupTableByOffset5C80A8 = g_FtColorLookupTableByOffset525E64;
+    g_render_active_color_lookup_table = g_FtColorLookupTableByOffset525E64;
 
     /* Seven 120-byte result sets live in the serialized configuration.
      * Each variant has five four-byte names followed by five doubles.
@@ -563,7 +563,7 @@ void ft_app_render_race_results(void)
         }
     }
 
-    g_FtActiveColorLookupTableByOffset5C80A8 = g_gfx_active_level_shadow_data;
+    g_render_active_color_lookup_table = g_gfx_active_level_shadow_data;
     display_mode = g_FtDisplayModeIndexByOffset4BE730;
     ft_render_configure_software_render_target(g_FtSoftwareFramebufferByOffset4BE840,
                                   g_display_dimensions[display_mode][0],
@@ -575,7 +575,7 @@ void ft_app_render_race_results(void)
 #undef g_FtDisplayModeIndexByOffset4BE730
 #undef g_FtSoftwareFramebufferByOffset4BE840
 #undef g_FtColorLookupTableByOffset525E64
-#undef g_FtActiveColorLookupTableByOffset5C80A8
+#undef g_render_active_color_lookup_table
 #undef g_gfx_active_level_shadow_data
 #undef g_FtBlueDarkFontHandle
 

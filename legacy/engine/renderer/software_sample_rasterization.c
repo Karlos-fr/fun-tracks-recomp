@@ -75,14 +75,14 @@ void ft_render_draw_software_rasterizer_sample_span(
 
 }
 
-#define FT_RENDERER_SCRATCH_STATE_ALT g_FtRendererScratchStateByOffset51AA50
-#define FT_RENDERER_SCRATCH_INITIALIZED_ALT g_FtRendererScratchInitializedByOffset4BACE0
-#define FT_RENDERER_SCRATCH_BUFFER_ALT_A g_FtRendererScratchBufferByOffset51AA5C
-#define FT_RENDERER_SCRATCH_BUFFER_ALT_B g_FtRendererScratchBufferByOffset51AA60
-#define FT_RENDERER_SCRATCH_BUFFER_ALT_C g_FtRendererScratchBufferByOffset51AA64
+#define FT_RENDERER_SCRATCH_STATE_ALT g_render_sample_cleared_word
+#define FT_RENDERER_SCRATCH_INITIALIZED_ALT g_render_sample_edges_allocated
+#define FT_RENDERER_SCRATCH_BUFFER_ALT_A g_render_sample_upper_edge
+#define FT_RENDERER_SCRATCH_BUFFER_ALT_B g_render_sample_long_edge
+#define FT_RENDERER_SCRATCH_BUFFER_ALT_C g_render_sample_lower_edge
 
-// FUNCTION: FUNWIN 0x0045D970
-void InitializeRendererScratchBuffersByOffset51AA5C(void)
+/* Origine : 0x0045D970 InitializeRendererScratchBuffersByOffset51AA5C. */
+void ft_render_initialize_sample_edge_buffers(void)
 {
     FT_RENDERER_SCRATCH_STATE_ALT = 0;
 
@@ -130,16 +130,16 @@ void InitializeRendererScratchBuffersByOffset51AA5C(void)
 #define FT_FRAMEBUFFER_CURSOR g_render_raster_sample_framebuffer_cursor
 #define FT_MIN_X g_render_raster_sample_minimum_x
 #define FT_MAX_X g_render_raster_sample_maximum_x
-#define FT_BUFFER_A g_FtRendererScratchBufferByOffset51AA5C
-#define FT_BUFFER_B g_FtRendererScratchBufferByOffset51AA60
-#define FT_BUFFER_C g_FtRendererScratchBufferByOffset51AA64
+#define FT_BUFFER_A g_render_sample_upper_edge
+#define FT_BUFFER_B g_render_sample_long_edge
+#define FT_BUFFER_C g_render_sample_lower_edge
 #define FT_VIEW_TOP g_render_mirror_viewport_top_fixed8
 #define FT_VIEW_BOTTOM g_render_mirror_viewport_bottom_fixed8
 #define FT_VIEW_LEFT g_render_mirror_viewport_left_fixed8
 #define FT_VIEW_RIGHT g_render_mirror_viewport_right_fixed8
 #define FT_PITCH g_render_mirror_pitch
 #define FT_FRAMEBUFFER g_render_mirror_buffer
-static __inline void FtRunRasterSampleEdgeKernelC00A_0045D9D0(void)
+static __inline void run_sample_sampled_edge_upper(void)
 {
 
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
@@ -147,7 +147,7 @@ static __inline void FtRunRasterSampleEdgeKernelC00A_0045D9D0(void)
      * garde plus de variable pendant l'appel. Les valeurs ne changent pas (des noyaux se passent
      * des registres d'un bloc au suivant). */
     __asm {
-        mov ebx, g_FtRendererScratchBufferByOffset51AA5C
+        mov ebx, g_render_sample_upper_edge
         mov esi, offset g_render_raster_sample_edge_x0
         call FtRuntimeRasterSampleEdgeC00Kernel
         mov edi, edi
@@ -155,7 +155,7 @@ static __inline void FtRunRasterSampleEdgeKernelC00A_0045D9D0(void)
 
 }
 
-static __inline void FtRunRasterSampleEdgeKernelC40A_0045D9D0(void)
+static __inline void run_sample_blend_edge_upper(void)
 {
 
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
@@ -163,7 +163,7 @@ static __inline void FtRunRasterSampleEdgeKernelC40A_0045D9D0(void)
      * garde plus de variable pendant l'appel. Les valeurs ne changent pas (des noyaux se passent
      * des registres d'un bloc au suivant). */
     __asm {
-        mov ebx, g_FtRendererScratchBufferByOffset51AA5C
+        mov ebx, g_render_sample_upper_edge
         mov esi, offset g_render_raster_sample_edge_x0
         call FtRuntimeRasterSampleEdgeC40Kernel
         mov edi, edi
@@ -171,63 +171,63 @@ static __inline void FtRunRasterSampleEdgeKernelC40A_0045D9D0(void)
 
 }
 
-static __inline void FtRunRasterSampleEdgeKernelC00B_0045D9D0(void)
+static __inline void run_sample_sampled_edge_long(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
      * nommer dans le bloc (instructions sans effet) dit au compilateur qu'ils changent : il n'y
      * garde plus de variable pendant l'appel. Les valeurs ne changent pas (des noyaux se passent
      * des registres d'un bloc au suivant). */
     __asm {
-        mov ebx, g_FtRendererScratchBufferByOffset51AA60
+        mov ebx, g_render_sample_long_edge
         mov esi, offset g_render_raster_sample_edge_x0
         call FtRuntimeRasterSampleEdgeC00Kernel
         mov edi, edi
     }
 }
 
-static __inline void FtRunRasterSampleEdgeKernelC40B_0045D9D0(void)
+static __inline void run_sample_blend_edge_long(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
      * nommer dans le bloc (instructions sans effet) dit au compilateur qu'ils changent : il n'y
      * garde plus de variable pendant l'appel. Les valeurs ne changent pas (des noyaux se passent
      * des registres d'un bloc au suivant). */
     __asm {
-        mov ebx, g_FtRendererScratchBufferByOffset51AA60
+        mov ebx, g_render_sample_long_edge
         mov esi, offset g_render_raster_sample_edge_x0
         call FtRuntimeRasterSampleEdgeC40Kernel
         mov edi, edi
     }
 }
 
-static __inline void FtRunRasterSampleEdgeKernelC00C_0045D9D0(void)
+static __inline void run_sample_sampled_edge_lower(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
      * nommer dans le bloc (instructions sans effet) dit au compilateur qu'ils changent : il n'y
      * garde plus de variable pendant l'appel. Les valeurs ne changent pas (des noyaux se passent
      * des registres d'un bloc au suivant). */
     __asm {
-        mov ebx, g_FtRendererScratchBufferByOffset51AA64
+        mov ebx, g_render_sample_lower_edge
         mov esi, offset g_render_raster_sample_edge_x0
         call FtRuntimeRasterSampleEdgeC00Kernel
         mov edi, edi
     }
 }
 
-static __inline void FtRunRasterSampleEdgeKernelC40C_0045D9D0(void)
+static __inline void run_sample_blend_edge_lower(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
      * nommer dans le bloc (instructions sans effet) dit au compilateur qu'ils changent : il n'y
      * garde plus de variable pendant l'appel. Les valeurs ne changent pas (des noyaux se passent
      * des registres d'un bloc au suivant). */
     __asm {
-        mov ebx, g_FtRendererScratchBufferByOffset51AA64
+        mov ebx, g_render_sample_lower_edge
         mov esi, offset g_render_raster_sample_edge_x0
         call FtRuntimeRasterSampleEdgeC40Kernel
         mov edi, edi
     }
 }
 
-static __inline void FtBeginRasterSampleTriangle_0045D9D0(void)
+static __inline void begin_sample_triangle(void)
 {
 
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
@@ -350,7 +350,7 @@ void ft_render_rasterize_software_sample_triangle(
         return;
     }
 
-    FtBeginRasterSampleTriangle_0045D9D0();
+    begin_sample_triangle();
     ft_render_configure_software_rasterizer_sampling(
         FT_SAMPLE_DELTA_B, FT_SAMPLE_DELTA_A, FT_SAMPLE_SOURCE);
     long_slope = ft_render_compute_raster_sample_edge_slope_q8(
@@ -369,7 +369,7 @@ void ft_render_rasterize_software_sample_triangle(
     FT_EDGE_B1 = FT_V1_B;
     // W12 PHASE: branche d'orientation gauche/droite BEGIN
     if (short_slope < long_slope) {
-        FtRunRasterSampleEdgeKernelC40A_0045D9D0();
+        run_sample_blend_edge_upper();
         FT_EDGE_X0 = FT_V0_X;
         FT_EDGE_Y0 = FT_V0_Y;
         FT_EDGE_X1 = FT_V2_X;
@@ -378,7 +378,7 @@ void ft_render_rasterize_software_sample_triangle(
         FT_EDGE_B0 = FT_V0_B;
         FT_EDGE_A1 = FT_V2_A;
         FT_EDGE_B1 = FT_V2_B;
-        FtRunRasterSampleEdgeKernelC00B_0045D9D0();
+        run_sample_sampled_edge_long();
         FT_EDGE_X0 = FT_V1_X;
         FT_EDGE_Y0 = FT_V1_Y;
         FT_EDGE_X1 = FT_V2_X;
@@ -387,39 +387,39 @@ void ft_render_rasterize_software_sample_triangle(
         FT_EDGE_B0 = FT_V1_B;
         FT_EDGE_A1 = FT_V2_A;
         FT_EDGE_B1 = FT_V2_B;
-        FtRunRasterSampleEdgeKernelC40C_0045D9D0();
-        FT_FRAMEBUFFER_CURSOR += ((FtRasterSampleEdgeBuffer *)FT_BUFFER_A)->first_row_00 * FT_PITCH;
+        run_sample_blend_edge_lower();
+        FT_FRAMEBUFFER_CURSOR += ((FtRasterSampleEdgeBuffer *)FT_BUFFER_A)->first_row * FT_PITCH;
         rows = 0;
-        while (rows < ((FtRasterSampleEdgeBuffer *)FT_BUFFER_A)->count_04) {
-            blend = (FtRasterSampleEdgeEntry *)(FT_BUFFER_A + rows * 12 + 8);
-            sample = (FtRasterSampleEdgeEntry *)(FT_BUFFER_B + rows * 12 + 8);
-            x = blend->x_08;
-            coordinate = sample->source_coordinate_04;
+        while (rows < ((FtRasterSampleEdgeBuffer *)FT_BUFFER_A)->row_count) {
+            blend = ft_raster_edge_entry(FT_BUFFER_A, rows);
+            sample = ft_raster_edge_entry(FT_BUFFER_B, rows);
+            x = blend->x;
+            coordinate = sample->source_coordinate;
             ft_render_draw_software_rasterizer_blended_sample_span(
                 FT_FRAMEBUFFER_CURSOR + x + 1,
-                sample->x_08 - x - 1,
-                (sample->sample_00 & 0xFFFFu) + ((unsigned long)coordinate << 24),
+                sample->x - x - 1,
+                (sample->sample & 0xFFFFu) + ((unsigned long)coordinate << 24),
                 (unsigned long)(coordinate >> 8), (FtAddress32)blend);
             FT_FRAMEBUFFER_CURSOR += FT_PITCH;
             rows++;
         }
         second_rows = 0;
-        while (second_rows < ((FtRasterSampleEdgeBuffer *)FT_BUFFER_C)->count_04) {
-            blend = (FtRasterSampleEdgeEntry *)(FT_BUFFER_C + second_rows * 12 + 8);
-            sample = (FtRasterSampleEdgeEntry *)(FT_BUFFER_B + rows * 12 + 8);
-            x = blend->x_08;
-            coordinate = sample->source_coordinate_04;
+        while (second_rows < ((FtRasterSampleEdgeBuffer *)FT_BUFFER_C)->row_count) {
+            blend = ft_raster_edge_entry(FT_BUFFER_C, second_rows);
+            sample = ft_raster_edge_entry(FT_BUFFER_B, rows);
+            x = blend->x;
+            coordinate = sample->source_coordinate;
             ft_render_draw_software_rasterizer_blended_sample_span(
                 FT_FRAMEBUFFER_CURSOR + x + 1,
-                sample->x_08 - x - 1,
-                (sample->sample_00 & 0xFFFFu) + ((unsigned long)coordinate << 24),
+                sample->x - x - 1,
+                (sample->sample & 0xFFFFu) + ((unsigned long)coordinate << 24),
                 (unsigned long)(coordinate >> 8), (FtAddress32)blend);
             FT_FRAMEBUFFER_CURSOR += FT_PITCH;
             rows++;
             second_rows++;
         }
     } else {
-        FtRunRasterSampleEdgeKernelC00A_0045D9D0();
+        run_sample_sampled_edge_upper();
         FT_EDGE_X0 = FT_V0_X;
         FT_EDGE_Y0 = FT_V0_Y;
         FT_EDGE_X1 = FT_V2_X;
@@ -428,7 +428,7 @@ void ft_render_rasterize_software_sample_triangle(
         FT_EDGE_B0 = FT_V0_B;
         FT_EDGE_A1 = FT_V2_A;
         FT_EDGE_B1 = FT_V2_B;
-        FtRunRasterSampleEdgeKernelC40B_0045D9D0();
+        run_sample_blend_edge_long();
         FT_EDGE_X0 = FT_V1_X;
         FT_EDGE_Y0 = FT_V1_Y;
         FT_EDGE_X1 = FT_V2_X;
@@ -437,39 +437,39 @@ void ft_render_rasterize_software_sample_triangle(
         FT_EDGE_B0 = FT_V1_B;
         FT_EDGE_A1 = FT_V2_A;
         FT_EDGE_B1 = FT_V2_B;
-        FtRunRasterSampleEdgeKernelC00C_0045D9D0();
-        FT_FRAMEBUFFER_CURSOR += ((FtRasterSampleEdgeBuffer *)FT_BUFFER_B)->first_row_00 * FT_PITCH;
+        run_sample_sampled_edge_lower();
+        FT_FRAMEBUFFER_CURSOR += ((FtRasterSampleEdgeBuffer *)FT_BUFFER_B)->first_row * FT_PITCH;
         offset = 0;
         rows = 0;
-        while (rows < ((FtRasterSampleEdgeBuffer *)FT_BUFFER_A)->count_04) {
-            blend = (FtRasterSampleEdgeEntry *)(FT_BUFFER_B + offset + 8);
-            sample = (FtRasterSampleEdgeEntry *)(FT_BUFFER_A + offset + 8);
-            x = blend->x_08;
-            coordinate = sample->source_coordinate_04;
+        while (rows < ((FtRasterSampleEdgeBuffer *)FT_BUFFER_A)->row_count) {
+            blend = ft_raster_edge_entry(FT_BUFFER_B, offset);
+            sample = ft_raster_edge_entry(FT_BUFFER_A, offset);
+            x = blend->x;
+            coordinate = sample->source_coordinate;
             ft_render_draw_software_rasterizer_blended_sample_span(
                 FT_FRAMEBUFFER_CURSOR + x + 1,
-                sample->x_08 - x - 1,
-                (sample->sample_00 & 0xFFFFu) + ((unsigned long)coordinate << 24),
+                sample->x - x - 1,
+                (sample->sample & 0xFFFFu) + ((unsigned long)coordinate << 24),
                 (unsigned long)(coordinate >> 8), (FtAddress32)blend);
             FT_FRAMEBUFFER_CURSOR += FT_PITCH;
-            offset += 12;
+            ++offset;
             rows++;
         }
         offset = 0;
         second_rows = 0;
-        while (second_rows < ((FtRasterSampleEdgeBuffer *)FT_BUFFER_C)->count_04) {
-            blend = (FtRasterSampleEdgeEntry *)(FT_BUFFER_B + rows * 12 + 8);
-            sample = (FtRasterSampleEdgeEntry *)(FT_BUFFER_C + offset + 8);
-            x = blend->x_08;
-            coordinate = sample->source_coordinate_04;
+        while (second_rows < ((FtRasterSampleEdgeBuffer *)FT_BUFFER_C)->row_count) {
+            blend = ft_raster_edge_entry(FT_BUFFER_B, rows);
+            sample = ft_raster_edge_entry(FT_BUFFER_C, offset);
+            x = blend->x;
+            coordinate = sample->source_coordinate;
             ft_render_draw_software_rasterizer_blended_sample_span(
                 FT_FRAMEBUFFER_CURSOR + x + 1,
-                sample->x_08 - x - 1,
-                (sample->sample_00 & 0xFFFFu) + ((unsigned long)coordinate << 24),
+                sample->x - x - 1,
+                (sample->sample & 0xFFFFu) + ((unsigned long)coordinate << 24),
                 (unsigned long)(coordinate >> 8), (FtAddress32)blend);
             FT_FRAMEBUFFER_CURSOR += FT_PITCH;
             rows++;
-            offset += 12;
+            ++offset;
             second_rows++;
         }
     }
@@ -529,99 +529,99 @@ void ft_render_rasterize_software_sample_triangle(
 #define FT_FRAMEBUFFER_CURSOR g_render_raster_sample_framebuffer_cursor
 #define FT_MIN_X g_render_raster_sample_minimum_x
 #define FT_MAX_X g_render_raster_sample_maximum_x
-#define FT_BUFFER_B g_FtRendererScratchBufferByOffset51AA60
-#define FT_BUFFER_C g_FtRendererScratchBufferByOffset51AA64
+#define FT_BUFFER_B g_render_sample_long_edge
+#define FT_BUFFER_C g_render_sample_lower_edge
 #define FT_VIEW_TOP g_render_mirror_viewport_top_fixed8
 #define FT_VIEW_BOTTOM g_render_mirror_viewport_bottom_fixed8
 #define FT_VIEW_LEFT g_render_mirror_viewport_left_fixed8
 #define FT_VIEW_RIGHT g_render_mirror_viewport_right_fixed8
 #define FT_PITCH g_render_mirror_pitch
 #define FT_CLIP_LEFT ((long)g_render_mirror_viewport_left)
-static __inline void FtRunRasterLookupEdgeKernel7FA0A_0045E0E0(void)
+static __inline void run_clipped_sample_sampled_edge_upper(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
      * nommer dans le bloc (instructions sans effet) dit au compilateur qu'ils changent : il n'y
      * garde plus de variable pendant l'appel. Les valeurs ne changent pas (des noyaux se passent
      * des registres d'un bloc au suivant). */
     __asm {
-        mov ebx, g_FtRendererScratchBufferByOffset51AA5C
+        mov ebx, g_render_sample_upper_edge
         mov esi, offset g_FtObservedAbsoluteData_0051AA80
         call FtRuntimeRasterLookupEdge7FA0Kernel
         mov edi, edi
     }
 }
 
-static __inline void FtRunRasterLookupEdgeKernel7FA0B_0045E0E0(void)
+static __inline void run_clipped_sample_sampled_edge_long(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
      * nommer dans le bloc (instructions sans effet) dit au compilateur qu'ils changent : il n'y
      * garde plus de variable pendant l'appel. Les valeurs ne changent pas (des noyaux se passent
      * des registres d'un bloc au suivant). */
     __asm {
-        mov ebx, g_FtRendererScratchBufferByOffset51AA60
+        mov ebx, g_render_sample_long_edge
         mov esi, offset g_FtObservedAbsoluteData_0051AA80
         call FtRuntimeRasterLookupEdge7FA0Kernel
         mov edi, edi
     }
 }
 
-static __inline void FtRunRasterLookupEdgeKernel7FA0C_0045E0E0(void)
+static __inline void run_clipped_sample_sampled_edge_lower(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
      * nommer dans le bloc (instructions sans effet) dit au compilateur qu'ils changent : il n'y
      * garde plus de variable pendant l'appel. Les valeurs ne changent pas (des noyaux se passent
      * des registres d'un bloc au suivant). */
     __asm {
-        mov ebx, g_FtRendererScratchBufferByOffset51AA64
+        mov ebx, g_render_sample_lower_edge
         mov esi, offset g_FtObservedAbsoluteData_0051AA80
         call FtRuntimeRasterLookupEdge7FA0Kernel
         mov edi, edi
     }
 }
 
-static __inline void FtRunRasterLookupEdgeKernel80C0A_0045E0E0(void)
+static __inline void run_clipped_sample_blend_edge_upper(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
      * nommer dans le bloc (instructions sans effet) dit au compilateur qu'ils changent : il n'y
      * garde plus de variable pendant l'appel. Les valeurs ne changent pas (des noyaux se passent
      * des registres d'un bloc au suivant). */
     __asm {
-        mov ebx, g_FtRendererScratchBufferByOffset51AA5C
+        mov ebx, g_render_sample_upper_edge
         mov esi, offset g_FtObservedAbsoluteData_0051AA80
         call FtRuntimeRasterLookupEdge80C0Kernel
         mov edi, edi
     }
 }
 
-static __inline void FtRunRasterLookupEdgeKernel80C0B_0045E0E0(void)
+static __inline void run_clipped_sample_blend_edge_long(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
      * nommer dans le bloc (instructions sans effet) dit au compilateur qu'ils changent : il n'y
      * garde plus de variable pendant l'appel. Les valeurs ne changent pas (des noyaux se passent
      * des registres d'un bloc au suivant). */
     __asm {
-        mov ebx, g_FtRendererScratchBufferByOffset51AA60
+        mov ebx, g_render_sample_long_edge
         mov esi, offset g_FtObservedAbsoluteData_0051AA80
         call FtRuntimeRasterLookupEdge80C0Kernel
         mov edi, edi
     }
 }
 
-static __inline void FtRunRasterLookupEdgeKernel80C0C_0045E0E0(void)
+static __inline void run_clipped_sample_blend_edge_lower(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
      * nommer dans le bloc (instructions sans effet) dit au compilateur qu'ils changent : il n'y
      * garde plus de variable pendant l'appel. Les valeurs ne changent pas (des noyaux se passent
      * des registres d'un bloc au suivant). */
     __asm {
-        mov ebx, g_FtRendererScratchBufferByOffset51AA64
+        mov ebx, g_render_sample_lower_edge
         mov esi, offset g_FtObservedAbsoluteData_0051AA80
         call FtRuntimeRasterLookupEdge80C0Kernel
         mov edi, edi
     }
 }
 
-static __inline void FtBeginRasterSampleTriangle_0045E0E0(void)
+static __inline void begin_clipped_sample_triangle(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
      * nommer dans le bloc (instructions sans effet) dit au compilateur qu'ils changent : il n'y
@@ -636,7 +636,7 @@ static __inline void FtBeginRasterSampleTriangle_0045E0E0(void)
 }
 /* Origine : 0x0045E0E0 RasterizeClippedSoftwareSampleTriangle. */
 #undef FT_BUFFER_A
-#define FT_BUFFER_A g_FtRendererScratchBufferByOffset51AA5C
+#define FT_BUFFER_A g_render_sample_upper_edge
 #undef FT_EDGE_X0
 #define FT_EDGE_X0 (*(long *)(g_FtObservedAbsoluteData_0051AA80 + 0))
 #undef FT_EDGE_Y0
@@ -660,9 +660,9 @@ void __cdecl ft_render_rasterize_clipped_software_sample_triangle(const FtRaster
     unsigned long offset;
     long rows;
     long x;
-    FtRasterSampleEdgeBuffer *blend;
+    FtRasterSampleEdgeEntry *blend;
     long second_rows;
-    FtRasterSampleEdgeBuffer *sample;
+    FtRasterSampleEdgeEntry *sample;
     int long_slope;
     long coordinate;
     unsigned int carried_offset;
@@ -673,7 +673,7 @@ void __cdecl ft_render_rasterize_clipped_software_sample_triangle(const FtRaster
     if ((long)FT_VIEW_LEFT > FT_MAX_X) return;
 
     (void)triangle;
-    FtBeginRasterSampleTriangle_0045E0E0();
+    begin_clipped_sample_triangle();
     ft_render_configure_software_rasterizer_sampling(
         FT_SAMPLE_DELTA_B, FT_SAMPLE_DELTA_A, FT_SAMPLE_SOURCE);
     long_slope = ft_render_compute_raster_sample_edge_slope_q8(
@@ -692,7 +692,7 @@ void __cdecl ft_render_rasterize_clipped_software_sample_triangle(const FtRaster
         FT_EDGE_B0 = FT_V0_B;
         FT_EDGE_A1 = FT_V1_A;
         FT_EDGE_B1 = FT_V1_B;
-        FtRunRasterLookupEdgeKernel80C0A_0045E0E0();
+        run_clipped_sample_blend_edge_upper();
         FT_EDGE_X0 = FT_V0_X;
         FT_EDGE_Y0 = FT_V0_Y;
         FT_EDGE_X1 = FT_V2_X;
@@ -701,7 +701,7 @@ void __cdecl ft_render_rasterize_clipped_software_sample_triangle(const FtRaster
         FT_EDGE_B0 = FT_V0_B;
         FT_EDGE_A1 = FT_V2_A;
         FT_EDGE_B1 = FT_V2_B;
-        FtRunRasterLookupEdgeKernel7FA0B_0045E0E0();
+        run_clipped_sample_sampled_edge_long();
         FT_EDGE_X0 = FT_V1_X;
         FT_EDGE_Y0 = FT_V1_Y;
         FT_EDGE_X1 = FT_V2_X;
@@ -710,53 +710,53 @@ void __cdecl ft_render_rasterize_clipped_software_sample_triangle(const FtRaster
         FT_EDGE_B0 = FT_V1_B;
         FT_EDGE_A1 = FT_V2_A;
         FT_EDGE_B1 = FT_V2_B;
-        FtRunRasterLookupEdgeKernel80C0C_0045E0E0();
-        FT_FRAMEBUFFER_CURSOR += ((FtRasterSampleEdgeBuffer *)FT_BUFFER_A)->first_row_00 * FT_PITCH;
+        run_clipped_sample_blend_edge_lower();
+        FT_FRAMEBUFFER_CURSOR += ((FtRasterSampleEdgeBuffer *)FT_BUFFER_A)->first_row * FT_PITCH;
         /* Row indexes are scaled here; the compiler strength-reduces them. */
-        for (rows = 0; rows < ((FtRasterSampleEdgeBuffer *)FT_BUFFER_A)->count_04; rows++) {
-            blend = (FtRasterSampleEdgeBuffer *)(FT_BUFFER_A + (rows * 12));
-            x = blend->entries_08[0].x_08;
+        for (rows = 0; rows < ((FtRasterSampleEdgeBuffer *)FT_BUFFER_A)->row_count; rows++) {
+            blend = ft_raster_edge_entry(FT_BUFFER_A, rows);
+            x = blend->x;
             /* Each branch rereads the sample buffer pointer, as in the original. */
             if (FT_CLIP_LEFT > x) {
-                sample = (FtRasterSampleEdgeBuffer *)(FT_BUFFER_B + (rows * 12));
+                sample = ft_raster_edge_entry(FT_BUFFER_B, rows);
                 ft_render_draw_software_rasterizer_sample_span(
                     FT_FRAMEBUFFER_CURSOR + FT_CLIP_LEFT,
-                    sample->entries_08[0].x_08 - FT_CLIP_LEFT,
-                    (sample->entries_08[0].sample_00 & 0xFFFFu) + ((unsigned long)sample->entries_08[0].source_coordinate_04 << 24),
-                    (unsigned long)(sample->entries_08[0].source_coordinate_04 >> 8));
+                    sample->x - FT_CLIP_LEFT,
+                    (sample->sample & 0xFFFFu) + ((unsigned long)sample->source_coordinate << 24),
+                    (unsigned long)(sample->source_coordinate >> 8));
             } else {
-                sample = (FtRasterSampleEdgeBuffer *)(FT_BUFFER_B + (rows * 12));
+                sample = ft_raster_edge_entry(FT_BUFFER_B, rows);
                 ft_render_draw_software_rasterizer_blended_sample_span(
                     FT_FRAMEBUFFER_CURSOR + x + 1,
-                    sample->entries_08[0].x_08 - x - 1,
-                    (sample->entries_08[0].sample_00 & 0xFFFFu) + ((unsigned long)sample->entries_08[0].source_coordinate_04 << 24),
-                    (unsigned long)(sample->entries_08[0].source_coordinate_04 >> 8),
-                    (FtAddress32)blend->entries_08);
+                    sample->x - x - 1,
+                    (sample->sample & 0xFFFFu) + ((unsigned long)sample->source_coordinate << 24),
+                    (unsigned long)(sample->source_coordinate >> 8),
+                    (FtAddress32)blend);
             }
             FT_FRAMEBUFFER_CURSOR += FT_PITCH;
         }
         /* The long edge continues at the rows actually processed above. */
-        for (second_rows = 0; second_rows < ((FtRasterSampleEdgeBuffer *)FT_BUFFER_C)->count_04; rows++, second_rows++) {
-            blend = (FtRasterSampleEdgeBuffer *)(FT_BUFFER_C + (second_rows * 12));
-            x = blend->entries_08[0].x_08;
+        for (second_rows = 0; second_rows < ((FtRasterSampleEdgeBuffer *)FT_BUFFER_C)->row_count; rows++, second_rows++) {
+            blend = ft_raster_edge_entry(FT_BUFFER_C, second_rows);
+            x = blend->x;
             if (FT_CLIP_LEFT > x) {
-                sample = (FtRasterSampleEdgeBuffer *)(FT_BUFFER_B + (rows * 12));
+                sample = ft_raster_edge_entry(FT_BUFFER_B, rows);
                 /* This coordinate has its own lifetime in the second plain span;
                  * MSVC keeps the sample pointer in ECX and its coordinate in EDX. */
-                coordinate = sample->entries_08[0].source_coordinate_04;
+                coordinate = sample->source_coordinate;
                 ft_render_draw_software_rasterizer_sample_span(
                     FT_FRAMEBUFFER_CURSOR + FT_CLIP_LEFT,
-                    sample->entries_08[0].x_08 - FT_CLIP_LEFT,
-                    (sample->entries_08[0].sample_00 & 0xFFFFu) + ((unsigned long)coordinate << 24),
+                    sample->x - FT_CLIP_LEFT,
+                    (sample->sample & 0xFFFFu) + ((unsigned long)coordinate << 24),
                     (unsigned long)(coordinate >> 8));
             } else {
-                sample = (FtRasterSampleEdgeBuffer *)(FT_BUFFER_B + (rows * 12));
+                sample = ft_raster_edge_entry(FT_BUFFER_B, rows);
                 ft_render_draw_software_rasterizer_blended_sample_span(
                     FT_FRAMEBUFFER_CURSOR + x + 1,
-                    sample->entries_08[0].x_08 - x - 1,
-                    (sample->entries_08[0].sample_00 & 0xFFFFu) + ((unsigned long)sample->entries_08[0].source_coordinate_04 << 24),
-                    (unsigned long)(sample->entries_08[0].source_coordinate_04 >> 8),
-                    (FtAddress32)blend->entries_08);
+                    sample->x - x - 1,
+                    (sample->sample & 0xFFFFu) + ((unsigned long)sample->source_coordinate << 24),
+                    (unsigned long)(sample->source_coordinate >> 8),
+                    (FtAddress32)blend);
             }
             FT_FRAMEBUFFER_CURSOR += FT_PITCH;
         }
@@ -769,7 +769,7 @@ void __cdecl ft_render_rasterize_clipped_software_sample_triangle(const FtRaster
         FT_EDGE_B0 = FT_V0_B;
         FT_EDGE_A1 = FT_V1_A;
         FT_EDGE_B1 = FT_V1_B;
-        FtRunRasterLookupEdgeKernel7FA0A_0045E0E0();
+        run_clipped_sample_sampled_edge_upper();
         FT_EDGE_X0 = FT_V0_X;
         FT_EDGE_Y0 = FT_V0_Y;
         FT_EDGE_X1 = FT_V2_X;
@@ -778,7 +778,7 @@ void __cdecl ft_render_rasterize_clipped_software_sample_triangle(const FtRaster
         FT_EDGE_B0 = FT_V0_B;
         FT_EDGE_A1 = FT_V2_A;
         FT_EDGE_B1 = FT_V2_B;
-        FtRunRasterLookupEdgeKernel80C0B_0045E0E0();
+        run_clipped_sample_blend_edge_long();
         FT_EDGE_X0 = FT_V1_X;
         FT_EDGE_Y0 = FT_V1_Y;
         FT_EDGE_X1 = FT_V2_X;
@@ -787,59 +787,59 @@ void __cdecl ft_render_rasterize_clipped_software_sample_triangle(const FtRaster
         FT_EDGE_B0 = FT_V1_B;
         FT_EDGE_A1 = FT_V2_A;
         FT_EDGE_B1 = FT_V2_B;
-        FtRunRasterLookupEdgeKernel7FA0C_0045E0E0();
-        FT_FRAMEBUFFER_CURSOR += ((FtRasterSampleEdgeBuffer *)FT_BUFFER_B)->first_row_00 * FT_PITCH;
+        run_clipped_sample_sampled_edge_lower();
+        FT_FRAMEBUFFER_CURSOR += ((FtRasterSampleEdgeBuffer *)FT_BUFFER_B)->first_row * FT_PITCH;
         /* This branch keeps explicit byte offsets: the original zeroes both
          * counters before the first loop guard. */
         offset = 0;
         rows = 0;
-        while (rows < ((FtRasterSampleEdgeBuffer *)FT_BUFFER_A)->count_04) {
-            blend = (FtRasterSampleEdgeBuffer *)(FT_BUFFER_B + (offset));
-            x = blend->entries_08[0].x_08;
+        while (rows < ((FtRasterSampleEdgeBuffer *)FT_BUFFER_A)->row_count) {
+            blend = ft_raster_edge_entry(FT_BUFFER_B, offset);
+            x = blend->x;
             if (FT_CLIP_LEFT > x) {
-                sample = (FtRasterSampleEdgeBuffer *)(FT_BUFFER_A + (offset));
+                sample = ft_raster_edge_entry(FT_BUFFER_A, offset);
                 ft_render_draw_software_rasterizer_sample_span(
                     FT_FRAMEBUFFER_CURSOR + FT_CLIP_LEFT,
-                    sample->entries_08[0].x_08 - FT_CLIP_LEFT,
-                    (sample->entries_08[0].sample_00 & 0xFFFFu) + ((unsigned long)sample->entries_08[0].source_coordinate_04 << 24),
-                    (unsigned long)(sample->entries_08[0].source_coordinate_04 >> 8));
+                    sample->x - FT_CLIP_LEFT,
+                    (sample->sample & 0xFFFFu) + ((unsigned long)sample->source_coordinate << 24),
+                    (unsigned long)(sample->source_coordinate >> 8));
             } else {
-                sample = (FtRasterSampleEdgeBuffer *)(FT_BUFFER_A + (offset));
+                sample = ft_raster_edge_entry(FT_BUFFER_A, offset);
                 ft_render_draw_software_rasterizer_blended_sample_span(
                     FT_FRAMEBUFFER_CURSOR + x + 1,
-                    sample->entries_08[0].x_08 - x - 1,
-                    (sample->entries_08[0].sample_00 & 0xFFFFu) + ((unsigned long)sample->entries_08[0].source_coordinate_04 << 24),
-                    (unsigned long)(sample->entries_08[0].source_coordinate_04 >> 8),
-                    (FtAddress32)blend->entries_08);
+                    sample->x - x - 1,
+                    (sample->sample & 0xFFFFu) + ((unsigned long)sample->source_coordinate << 24),
+                    (unsigned long)(sample->source_coordinate >> 8),
+                    (FtAddress32)blend);
             }
             FT_FRAMEBUFFER_CURSOR += FT_PITCH;
-            offset += 12;
+            ++offset;
             rows++;
         }
         offset = 0;
         second_rows = 0;
-        while (second_rows < ((FtRasterSampleEdgeBuffer *)FT_BUFFER_C)->count_04) {
-            blend = (FtRasterSampleEdgeBuffer *)(FT_BUFFER_B + (rows * 12));
-            x = blend->entries_08[0].x_08;
+        while (second_rows < ((FtRasterSampleEdgeBuffer *)FT_BUFFER_C)->row_count) {
+            blend = ft_raster_edge_entry(FT_BUFFER_B, rows);
+            x = blend->x;
             if (FT_CLIP_LEFT > x) {
-                sample = (FtRasterSampleEdgeBuffer *)(FT_BUFFER_C + (offset));
+                sample = ft_raster_edge_entry(FT_BUFFER_C, offset);
                 ft_render_draw_software_rasterizer_sample_span(
                     FT_FRAMEBUFFER_CURSOR + FT_CLIP_LEFT,
-                    sample->entries_08[0].x_08 - FT_CLIP_LEFT,
-                    (sample->entries_08[0].sample_00 & 0xFFFFu) + ((unsigned long)sample->entries_08[0].source_coordinate_04 << 24),
-                    (unsigned long)(sample->entries_08[0].source_coordinate_04 >> 8));
+                    sample->x - FT_CLIP_LEFT,
+                    (sample->sample & 0xFFFFu) + ((unsigned long)sample->source_coordinate << 24),
+                    (unsigned long)(sample->source_coordinate >> 8));
             } else {
-                sample = (FtRasterSampleEdgeBuffer *)(FT_BUFFER_C + (offset));
+                sample = ft_raster_edge_entry(FT_BUFFER_C, offset);
                 ft_render_draw_software_rasterizer_blended_sample_span(
                     FT_FRAMEBUFFER_CURSOR + x + 1,
-                    sample->entries_08[0].x_08 - x - 1,
-                    (sample->entries_08[0].sample_00 & 0xFFFFu) + ((unsigned long)sample->entries_08[0].source_coordinate_04 << 24),
-                    (unsigned long)(sample->entries_08[0].source_coordinate_04 >> 8),
-                    (FtAddress32)blend->entries_08);
+                    sample->x - x - 1,
+                    (sample->sample & 0xFFFFu) + ((unsigned long)sample->source_coordinate << 24),
+                    (unsigned long)(sample->source_coordinate >> 8),
+                    (FtAddress32)blend);
             }
             FT_FRAMEBUFFER_CURSOR += FT_PITCH;
             rows++;
-            offset += 12;
+            ++offset;
             second_rows++;
         }
     }
@@ -890,5 +890,5 @@ long ft_render_compute_raster_sample_edge_slope_q8(long x0,long y0,long x1,long 
     }
     return ((x0-x1)<<8)/(y0-y1);
 }
-// GLOBAL: FUNWIN 0x004BACE0
-long g_FtRendererScratchInitializedByOffset4BACE0 = 0;
+/* Origine : 0x004BACE0 g_FtRendererScratchInitializedByOffset4BACE0. */
+long g_render_sample_edges_allocated = 0;

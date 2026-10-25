@@ -159,22 +159,22 @@ extern int32_t g_FtWorldState49C9B4;
  * the font module version text; referenced by no code, owner object unknown. */
 
 /* In the .data of the span assembly module (0x004BAD58). */
-extern uint8_t g_FtRasterizerLookupCarryByOffset4BAD58;
+extern uint8_t g_render_lookup_span_carry;
 
 /* In the .data of the span assembly module (0x004BAD5C). */
-extern uint32_t g_FtRasterizerLookupStepByOffset4BAD5C;
+extern uint32_t g_render_lookup_span_step;
 
 /* In the .data of the span assembly module (0x004BAD60). */
-extern FtAddress32 g_FtRasterizerLookupSourceByOffset4BAD60;
+extern FtAddress32 g_render_lookup_span_source;
 
 /* In the .data of the span assembly module (0x004BAEF4). */
-extern uint8_t g_FtRasterizerSampleCarryByOffset4BAEF4;
+extern uint8_t g_render_sample_span_carry;
 
 /* In the .data of the span assembly module (0x004BAEF8). */
-extern uint32_t g_FtRasterizerSampleStepByOffset4BAEF8;
+extern uint32_t g_render_sample_span_step;
 
 /* In the .data of the span assembly module (0x004BAEFC). */
-extern FtAddress32 g_FtRasterizerSampleSourceByOffset4BAEFC;
+extern FtAddress32 g_render_sample_span_source;
 
 // GLOBAL: FUNWIN 0x004BE730
 uint32_t g_FtDisplayModeIndexByOffset4BE730;
@@ -251,7 +251,7 @@ typedef void (*FtRendererOpcodeHandler)(void);
 extern long g_FtObservedAbsoluteData_0049C938[26];
 
 /* In the .data of the span assembly module (0x004BAD64). */
-extern uint8_t g_FtRasterizerLookupTableByOffset4BAD64[4];
+extern uint8_t g_render_lookup_span_table[4];
 
 /* Storage for 0x004BE768 is owned by main_menu_runtime.c. */
 

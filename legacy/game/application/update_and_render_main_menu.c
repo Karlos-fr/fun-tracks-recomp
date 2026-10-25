@@ -154,7 +154,7 @@ extern FtAddress32 g_input_state_byte_table_base;
 extern int32_t g_net_session_mode;
 extern FtAddress32 g_FtColorLookupTableByOffset525E64;
 
-extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
+extern FtAddress32 g_render_active_color_lookup_table;
 
 extern int32_t g_app_system_font_handles[8];
 extern uint8_t g_FtObservedByteLookup_0047DC68[256];
@@ -851,7 +851,7 @@ label_0040AE0E:
         ft_render_configure_software_render_target((*(unsigned long *)(g_FtObservedAbsoluteData_004BE8B0 + 8)), ecx, ecx, edx, 8);
         ecx = FT_U((uintptr_t)&g_FtColorLookupTableByOffset525E64);
         eax = (*(long *)(g_FtObservedAbsoluteData_004BE710 + 0));
-        FT_U((uintptr_t)&g_FtActiveColorLookupTableByOffset5C80A8) = ecx;
+        FT_U((uintptr_t)&g_render_active_color_lookup_table) = ecx;
         if (eax != 2) {
             eax = g_settings_menu.game_mode;
             if (eax == 2) {
@@ -1046,7 +1046,7 @@ label_0040B52B:
             ft_sys_set_input_counter_and_rate_b_on_code6(0, 6);
     }
     eax = g_gfx_active_level_shadow_data;
-    FT_U((uintptr_t)&g_FtActiveColorLookupTableByOffset5C80A8) = eax;
+    FT_U((uintptr_t)&g_render_active_color_lookup_table) = eax;
     eax = FT_I((uintptr_t)&g_FtDisplayModeIndexByOffset4BE730) * 8;
     ecx = FT_I(((unsigned long)(uintptr_t)(g_display_dimensions + 0)) + eax);
     edx = FT_I(((unsigned long)(uintptr_t)(g_display_dimensions + 4)) + eax);
@@ -1147,7 +1147,7 @@ int32_t ft_app_draw_software_resource_at_pixel_position_with_transform(
 
 #define g_FtDisplayModeIndexByOffset4BE730 (*(unsigned long *)&g_FtDisplayModeIndexByOffset4BE730)
 #define g_FtColorLookupTableByOffset525E64 (*(unsigned long *)&g_FtColorLookupTableByOffset525E64)
-#define g_FtActiveColorLookupTableByOffset5C80A8 (*(unsigned long *)&g_FtActiveColorLookupTableByOffset5C80A8)
+#define g_render_active_color_lookup_table (*(unsigned long *)&g_render_active_color_lookup_table)
 #define g_display_dimensions ((unsigned char *)&g_display_dimensions)
 #define g_FtObservedInitializedBlock_0047E4D8 ((unsigned char *)&g_FtObservedInitializedBlock_0047E4D8)
 #define g_FtSoftwareFramebufferByOffset4BE840 ((unsigned char *)&g_FtSoftwareFramebufferByOffset4BE840)
@@ -1158,7 +1158,7 @@ int32_t ft_app_draw_software_resource_at_pixel_position_with_transform(
 
 #undef g_FtDisplayModeIndexByOffset4BE730
 #undef g_FtColorLookupTableByOffset525E64
-#undef g_FtActiveColorLookupTableByOffset5C80A8
+#undef g_render_active_color_lookup_table
 #undef g_display_dimensions
 #undef g_FtObservedInitializedBlock_0047E4D8
 #undef g_FtSoftwareFramebufferByOffset4BE840
@@ -1181,14 +1181,14 @@ extern void (__cdecl *g_render_default_transition_callbacks[5])(long unused, uns
 #define g_FtDisplayModeIndexByOffset4BE730 (*(unsigned long *)&g_FtDisplayModeIndexByOffset4BE730)
 #define g_FtSoftwareFramebufferByOffset4BE840 (*(unsigned long *)&g_FtSoftwareFramebufferByOffset4BE840)
 #define g_FtColorLookupTableByOffset525E64 (*(unsigned long *)&g_FtColorLookupTableByOffset525E64)
-#define g_FtActiveColorLookupTableByOffset5C80A8 (*(unsigned long *)&g_FtActiveColorLookupTableByOffset5C80A8)
+#define g_render_active_color_lookup_table (*(unsigned long *)&g_render_active_color_lookup_table)
 #define g_gfx_active_level_shadow_data (*(unsigned long *)&g_gfx_active_level_shadow_data)
 
 #undef g_display_dimensions
 #undef g_FtDisplayModeIndexByOffset4BE730
 #undef g_FtSoftwareFramebufferByOffset4BE840
 #undef g_FtColorLookupTableByOffset525E64
-#undef g_FtActiveColorLookupTableByOffset5C80A8
+#undef g_render_active_color_lookup_table
 #undef g_gfx_active_level_shadow_data
 
 /*

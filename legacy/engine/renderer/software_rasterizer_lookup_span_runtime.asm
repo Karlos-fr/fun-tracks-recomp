@@ -8,10 +8,10 @@
 .586
 .387
 OPTION CASEMAP:NONE
-PUBLIC _g_FtRasterizerLookupCarryByOffset4BAD58
-PUBLIC _g_FtRasterizerLookupStepByOffset4BAD5C
-PUBLIC _g_FtRasterizerLookupSourceByOffset4BAD60
-PUBLIC _g_FtRasterizerLookupTableByOffset4BAD64
+PUBLIC _g_render_lookup_span_carry
+PUBLIC _g_render_lookup_span_step
+PUBLIC _g_render_lookup_span_source
+PUBLIC _g_render_lookup_span_table
 PUBLIC _g_FtRasterizerBlendedSpanEdgeState
 PUBLIC _DrawSoftwareRasterizerBlendedSpanRegisterKernel
 PUBLIC _DrawSoftwareRasterizerLookupSpanRegisterKernel
@@ -23,29 +23,29 @@ _TEXT SEGMENT DWORD PUBLIC FLAT 'CODE'
 ASSUME CS:FLAT, DS:FLAT, ES:FLAT, SS:FLAT
 _FtRuntimeConfigureSoftwareRasterizerLookupSamplingKernel:
 _FtKernelAddress_0046804C:
-    mov dword ptr [_g_FtRasterizerLookupTableByOffset4BAD64], edx
+    mov dword ptr [_g_render_lookup_span_table], edx
     neg eax
     neg ebx
     shr eax, 8
-    mov dword ptr [_g_FtRasterizerLookupSourceByOffset4BAD60], ecx
+    mov dword ptr [_g_render_lookup_span_source], ecx
     ror ebx, 10h
-    mov byte ptr [_g_FtRasterizerLookupCarryByOffset4BAD58], bl
+    mov byte ptr [_g_render_lookup_span_carry], bl
     mov bx, ax
-    mov dword ptr [_g_FtRasterizerLookupStepByOffset4BAD5C], ebx
+    mov dword ptr [_g_render_lookup_span_step], ebx
     ret
 _DrawSoftwareRasterizerBlendedSpanRegisterKernel:
 _FtKernelAddress_00468072:
     push ebp
     mov ebp, ebx
-    mov ebx, dword ptr [_g_FtRasterizerLookupSourceByOffset4BAD60]
+    mov ebx, dword ptr [_g_render_lookup_span_source]
     mov bl, byte ptr [eax + 4]
     mov bh, byte ptr [eax]
     mov dh, byte ptr [ebx]
     mov byte ptr [_g_FtRasterizerBlendedSpanEdgeState], dh
     mov bx, bp
-    mov dl, byte ptr [_g_FtRasterizerLookupCarryByOffset4BAD58]
-    mov ebp, dword ptr [_g_FtRasterizerLookupStepByOffset4BAD5C]
-    mov eax, dword ptr [_g_FtRasterizerLookupTableByOffset4BAD64]
+    mov dl, byte ptr [_g_render_lookup_span_carry]
+    mov ebp, dword ptr [_g_render_lookup_span_step]
+    mov eax, dword ptr [_g_render_lookup_span_table]
     dec esi
     js L004680B2
 L0046809F:
@@ -72,11 +72,11 @@ _DrawSoftwareRasterizerLookupSpanRegisterKernel:
 _FtKernelAddress_004680C7:
     push ebp
     mov ebp, ebx
-    mov ebx, dword ptr [_g_FtRasterizerLookupSourceByOffset4BAD60]
+    mov ebx, dword ptr [_g_render_lookup_span_source]
     mov bx, bp
-    mov dl, byte ptr [_g_FtRasterizerLookupCarryByOffset4BAD58]
-    mov ebp, dword ptr [_g_FtRasterizerLookupStepByOffset4BAD5C]
-    mov eax, dword ptr [_g_FtRasterizerLookupTableByOffset4BAD64]
+    mov dl, byte ptr [_g_render_lookup_span_carry]
+    mov ebp, dword ptr [_g_render_lookup_span_step]
+    mov eax, dword ptr [_g_render_lookup_span_table]
     dec esi
     js L004680FA
 L004680E7:
@@ -134,14 +134,14 @@ L004680FA:
 _TEXT ENDS
 ; 0x004BAD58-0x004BAD6B: the module's .data (original bytes)
 _DATA SEGMENT DWORD PUBLIC FLAT 'DATA'
-_g_FtRasterizerLookupCarryByOffset4BAD58 LABEL BYTE
-_g_FtRasterizerLookupCarryByOffset4BAD58 LABEL BYTE
+_g_render_lookup_span_carry LABEL BYTE
+_g_render_lookup_span_carry LABEL BYTE
     DB 000h, 000h, 000h, 000h
-_g_FtRasterizerLookupStepByOffset4BAD5C LABEL BYTE
+_g_render_lookup_span_step LABEL BYTE
     DB 000h, 000h, 000h, 000h
-_g_FtRasterizerLookupSourceByOffset4BAD60 LABEL BYTE
+_g_render_lookup_span_source LABEL BYTE
     DB 000h, 000h, 000h, 000h
-_g_FtRasterizerLookupTableByOffset4BAD64 LABEL BYTE
+_g_render_lookup_span_table LABEL BYTE
     DB 000h, 000h, 000h, 000h
 _g_FtRasterizerBlendedSpanEdgeState LABEL BYTE
     DB 000h, 000h, 000h, 000h

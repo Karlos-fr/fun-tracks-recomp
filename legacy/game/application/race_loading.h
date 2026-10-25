@@ -20,7 +20,7 @@ extern long g_FtRaceModeByOffset55306C;
 extern FtAddress32 g_FtRaceLargeWorkBufferByOffset563D40;
 extern FtAddress32 g_FtRaceSmallWorkBufferBByOffset563D88;
 extern FtAddress32 g_FtRaceSmallWorkBufferAByOffset563D90;
-extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
+extern FtAddress32 g_render_active_color_lookup_table;
 extern FtAddress32 g_race_participant_base;
 extern FtAddress32 g_level_color_file_buffer;
 extern FtAddress32 g_FtRenderDataByOffset5C43C0;
