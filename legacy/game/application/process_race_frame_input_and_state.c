@@ -509,7 +509,6 @@ void ProcessActiveCarKeyboardControls(void)
      * Keep these declarations local: the shared header still has the wider
      * keyboard view. Unnamed parameters preserve the exact CU neighbors. */
     double ClassifyDoubleSign(double);
-    extern unsigned long GetKeyboardKeyState(unsigned char);
     FtActiveCarControl21BC0 *car;
     long *centering_value;
     long right_value;

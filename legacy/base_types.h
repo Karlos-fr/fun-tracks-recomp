@@ -9,9 +9,12 @@ typedef signed short int16_t;
 typedef unsigned short uint16_t;
 typedef signed long int32_t;
 typedef unsigned long uint32_t;
-/* MSVC 4.2 ne fournissait pas uintptr_t ; les compilateurs récents le définissent déjà. */
+/* MSVC 4.2 ne fournissait pas uintptr_t ; les compilateurs récents le définissent dans
+ * vcruntime.h (que le stddef.h de clang-cl n'inclut pas). */
 #if !defined(_MSC_VER) || _MSC_VER < 1300
 typedef unsigned long uintptr_t;
+#else
+#include <vcruntime.h>
 #endif
 
 /*

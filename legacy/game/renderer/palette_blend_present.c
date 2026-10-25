@@ -95,13 +95,11 @@ void __cdecl BlendRgbPaletteBytes(
             long i_fast;
             const unsigned char *b = source_b;
             unsigned char *d = destination;
-            /* MSVC based pointer retains indexed loads in the exact copy loop. */
-            typedef const unsigned char __based(b) *BBP;
-            BBP q;
+            /* Recomp (étape 3) : copie indexée simple ; le decomp employait un pointeur __based
+             * (extension MSVC) pour retrouver les octets d'origine. */
             i_fast = 0;
             do {
-                q = (BBP)(unsigned long)i_fast;
-                d[i_fast] = *q;
+                d[i_fast] = b[i_fast];
                 ++i_fast;
             } while (i_fast < 768);
         }

@@ -68,7 +68,8 @@ typedef struct FtCarCollisionSpatialWork {
     FtSpatialCell *cell;               /* 0x004C5480 */
 } FtCarCollisionSpatialWork;
 
-extern unsigned char FtKernelAddress_004C53D8[];
+/* Bloc de travail défini en assembleur, 0x004C53D8-0x004C5483. */
+extern unsigned char FtKernelAddress_004C53D8[0xAC];
 #define FT_WORK (*(FtCarCollisionSpatialWork *)FtKernelAddress_004C53D8)
 
 // FUNCTION: FUNWIN 0x00412F00

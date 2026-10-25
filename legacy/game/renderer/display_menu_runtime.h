@@ -73,7 +73,7 @@ extern double g_FtInputRateAField4BE8C0;
 extern FtAddress32 g_FtActivePaletteBufferAddress;
 extern double g_FtFrameDeltaTime;
 extern unsigned char g_FtObservedAbsoluteData_004BF550[24];
-extern unsigned char g_FtObservedAbsoluteData_004BF580[12];
+extern unsigned char g_FtObservedAbsoluteData_004BF580[1431];
 extern FtAddress32 g_FtInputStateByteTableBase;
 extern int RestoreGraphicsSurfaces(void);
 extern double UpdateAndReadClampedApplicationTimeDelta(void);

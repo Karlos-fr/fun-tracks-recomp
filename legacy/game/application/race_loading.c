@@ -7,6 +7,9 @@
  * Compiler profile: MSVC 4.2 /O2 /G5
  */
 #include "application/race_loading.h"
+/* Recomp (étape 3) : déclarations prouvées (uint32_t) ; ce fichier les déclarait en int, d'où
+ * les conversions en long des macros ci-dessous, qui gardent l'arithmétique signée. */
+#include "reconstruction/absolute_symbols.h"
 #include "audio/cd_audio.h"
 /*
  * Draws the track loading screen and composes its progress text regions.
@@ -46,7 +49,6 @@ extern int SoftwareRendererDispatch1C(
     int resource,
     const int *position,
     int transform);
-extern void UpdateLoadingProgress(int scale);
 extern int PresentFrameImpl(void);
 
 #define FT_UCHAR_PTR(address) ((unsigned char *)(uintptr_t)(address))
@@ -57,16 +59,12 @@ extern FtAddress32 g_FtSessionTrackedAllocationByOffset525E94;
 extern FtAddress32 g_FtColorLookupTableByOffset525E64;
 extern int g_FtShutdownRendererHandles[];
 extern int g_FtAdditionalShutdownRendererHandle;
-extern int g_FtSelectedTrackIndex;
 extern int32_t g_FtSystemFontHandles[8];
 /* Declaration order preserves MSVC 4.2 width-first products. */
-extern int g_FtFrameHeight;
-extern int g_FtFrameWidth;
 extern FtAddress32 g_FtObservedAbsoluteData_00563C58;
 extern FtAddress32 g_FtRaceLargeWorkBufferByOffset563D40;
 extern FtAddress32 g_FtFrameBuffer;
 extern FtAddress32 g_FtRendererStateByOffset568C34;
-extern uint8_t g_FtFunWinBtzBuffer[1431];
 extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
 
 #define FT_TRACK_NAME_TEXTS g_FtString00494AC0
@@ -83,8 +81,8 @@ extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
 #define FT_SELECTED_TRACK_INDEX g_FtSelectedTrackIndex
 #define FT_PROMPT_FONT_SLOT g_FtSystemFontHandles[1]
 #define FT_BLUE_LIGHT_FONT_HANDLE g_FtSystemFontHandles[3]
-#define FT_FRAME_WIDTH g_FtFrameWidth
-#define FT_FRAME_HEIGHT g_FtFrameHeight
+#define FT_FRAME_WIDTH ((long)g_FtFrameWidth)
+#define FT_FRAME_HEIGHT ((long)g_FtFrameHeight)
 #define FT_LEVEL_DESCRIPTOR g_FtObservedAbsoluteData_00563C58
 #define FT_RACE_LARGE_WORK_BUFFER g_FtRaceLargeWorkBufferByOffset563D40
 #define FT_FRAME_BUFFER g_FtFrameBuffer
@@ -253,7 +251,6 @@ typedef unsigned long uint32_t;
 typedef unsigned char uint8_t;
 typedef uint32_t FtAddress32;
 
-extern int32_t g_FtFrameWidth;
 extern FtAddress32 g_FtFrameBuffer;
 extern FtAddress32 g_FtSessionTrackedAllocationByOffset525E94;
 extern char g_FtString00495398[];
@@ -266,9 +263,8 @@ extern FtAddress32 g_FtRendererStateByOffset568C34;
 #define g_FtTextRecordTable g_FtString00495398
 #define g_FtCompositeSource g_FtRaceLargeWorkBufferByOffset563D40
 #define g_FtCompositeLookup g_FtRendererStateByOffset568C34
-#define FT_LOADING_FRAME_WIDTH g_FtFrameWidth
+#define FT_LOADING_FRAME_WIDTH ((long)g_FtFrameWidth)
 
-extern int32_t MeasureLftTextWidth(const char *text, int32_t font_slot);
 extern void CompositeIndexedRectWithLookup(
     FtAddress32 source,
     int32_t source_x,
@@ -281,7 +277,6 @@ extern void CompositeIndexedRectWithLookup(
     FtAddress32 color_lookup,
     int32_t source_stride,
     int32_t destination_stride);
-extern int32_t PresentFrameImpl(void);
 
 // FUNCTION: FUNWIN 0x00418A10
 void UpdateLoadingProgress(long scale)
@@ -343,7 +338,7 @@ extern int open(const char *path, int flags);
 extern int read(int handle, void *buffer, unsigned int count);
 extern int close(int handle);
 extern long filelength(int handle);
-extern void exit(int status);
+#include <stdlib.h>
 
 extern int32_t CreateNamedMemoryArena(const char *name);
 extern FtAddress32 AllocateNamedMemoryArenaBlock(
@@ -355,7 +350,6 @@ extern FtAddress32 LoadFileIntoTrackedAllocation(const char *path);
 extern void ConfigureDefault320x200RenderTarget(void);
 extern void DrawTrackLoadingScreen(void);
 extern int32_t GraphicsBackendDispatch08(void);
-extern void UpdateLoadingProgress(int progress);
 extern void LoadPlacementData(void);
 extern void LoadMeshData(void);
 extern void LoadTextureData(void);
@@ -532,7 +526,6 @@ extern int sprintf(char *destination, const char *format, ...);
 
 extern void BuildCyclicAnimationTranslationDeltas(void);
 extern void LoadTrackTriangleData(void);
-extern void UpdateLoadingProgress(int progress);
 extern void InitializeDynamicWorldObjectPool(void);
 extern void InitializeRaceRendererResources(void);
 extern void InitializeRaceSessionState(void);
@@ -552,8 +545,6 @@ extern unsigned long g_FtArenaAllocatedByteCountByOffset494960;
 extern int g_FtPendingMultiplayerEventCode;
 extern int g_FtPendingMultiplayerParticipantIndex;
 extern double g_FtRaceControlTimeValueByOffset552E48;
-extern int g_FtSelectedCdTrackNumberByOffset552E54;
-extern int g_FtRaceModeByOffset552F10;
 extern int g_FtObservedAbsoluteData_00552F18;
 extern FtAddress32 g_FtTimedMessageSlotsAddress;
 extern char g_FtTrackRegionName[128];

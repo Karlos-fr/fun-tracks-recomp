@@ -300,14 +300,14 @@ long ReinitializeDirectInput(void)
 static long read_harness_key_events(FtDirectInputDeviceData *events, unsigned long *event_count)
 {
     unsigned long count = 0;
-    uint8_t key_code;
+    int key_code;
     bool is_pressed;
-    uint32_t timestamp_ms;
-    uint32_t sequence;
+    unsigned int timestamp_ms;
+    unsigned int sequence;
 
     while (count < *event_count &&
            ft_harness_pop_key_event(&key_code, &is_pressed, &timestamp_ms, &sequence)) {
-        events[count].offset = key_code;
+        events[count].offset = (unsigned long)key_code;
         events[count].data = is_pressed ? 0x80u : 0u;
         events[count].timestamp = timestamp_ms;
         events[count].sequence = sequence;

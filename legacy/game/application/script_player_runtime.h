@@ -8,7 +8,6 @@
 #include <string.h>
 #include <stdlib.h>
 
-#undef 
 #undef FT_STDCALL
 #define FT_STDCALL __stdcall
 

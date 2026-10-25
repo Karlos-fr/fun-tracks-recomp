@@ -134,8 +134,6 @@ extern long g_FtActiveCarCount;
 extern FtAddress32 g_FtCarObjectTransformRecordBaseByOffset552F20;
 extern int32_t g_FtSystemFontHandles[8];
 extern long g_FtRaceModeByOffset552F10;
-extern long g_FtFrameWidth;
-extern long g_FtFrameHeight;
 extern FtAddress32 g_FtFrameBuffer;
 extern FtAddress32 g_FtColorLookupTableByOffset525E64;
 extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;

@@ -489,9 +489,6 @@ void LoadTextureData(void)
 
 
 /* Preserve the prototype visible before the later loaders in the original unit. */
-extern FtAddress32 AllocateNamedMemoryArenaBlock(
-    FtAddress32 arena,
-    unsigned long size);
 
 /* Source: src/application/font_assets_loading.c */
 
@@ -588,7 +585,6 @@ void LoadFonts(void)
 /* Source: src/application/ui_picture_assets_exact.c */
 
 
-extern void DebugLog(const char *message);
 extern void FatalOutOfMemory(void);
 extern FtAddress32 AllocateNamedMemoryArenaBlock(
     long arena_index,

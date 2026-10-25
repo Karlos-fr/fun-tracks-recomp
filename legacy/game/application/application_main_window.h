@@ -61,8 +61,8 @@ int ShutdownGraphicsAndInput(void);
 
 extern __declspec(dllimport) int FT_STDCALL QueryPerformanceFrequency(LARGE_INTEGER *frequency);
 extern __declspec(dllimport) int FT_STDCALL QueryPerformanceCounter(LARGE_INTEGER *sample);
-extern __declspec(dllimport) unsigned long FT_STDCALL timeBeginPeriod(unsigned long period_ms);
-extern __declspec(dllimport) unsigned long FT_STDCALL timeEndPeriod(unsigned long period_ms);
+extern __declspec(dllimport) unsigned int FT_STDCALL timeBeginPeriod(unsigned int period_ms);
+extern __declspec(dllimport) unsigned int FT_STDCALL timeEndPeriod(unsigned int period_ms);
 extern __declspec(dllimport) unsigned long FT_STDCALL timeGetTime(void);
 extern __declspec(dllimport) HCURSOR FT_STDCALL LoadCursorA(HINSTANCE instance, LPCSTR cursor_name);
 extern __declspec(dllimport) HICON FT_STDCALL LoadIconA(HINSTANCE instance, LPCSTR icon_name);

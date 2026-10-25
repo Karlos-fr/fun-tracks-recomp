@@ -788,7 +788,6 @@ int SubmitSoftwareRenderState40C5F0(FtAddress32 *state)
  */
 #include "reconstruction/absolute_symbols.h"
 
-extern int32_t ProcessSoundQueueIfFlag4BE874Set(void);
 extern FtAddress32 BuildSoftwareRenderCommandStreamByIndex(
     int32_t command_index);
 

@@ -38,7 +38,6 @@ extern int32_t __cdecl GraphicsBackendDispatch08(void);
 extern int __cdecl sprintf(char *, const char *, ...);
 extern void __cdecl UploadLevelPaletteAndSyncRenderState(void);
 extern uint8_t *__cdecl BlendRgbPaletteTowardColor(const uint8_t *,int32_t,int32_t,int32_t,double,const int32_t *);
-extern int32_t __cdecl GraphicsBackendDispatch30(const uint8_t *);
 extern int32_t __cdecl ConfigureSoftwareRenderTarget(uint32_t,uint32_t,uint32_t,uint32_t,uint32_t);
 extern void __cdecl ConfigureRaceViewportsAndRasterizer(void);
 extern double __cdecl ComputeFrameDelta(void);
@@ -63,7 +62,7 @@ extern uint8_t g_FtObservedAbsoluteData_00498458[8];
 extern void __cdecl ConfigureWorldRendererDimensions(int32_t width, int32_t height);
 extern int32_t __cdecl InitializeSoftwareRasterizerForFrame(uint32_t width, uint32_t height, uint32_t context);
 extern void __cdecl DebugLog(const char *message);
-extern void __cdecl exit(int32_t code);
+#include <stdlib.h>
 extern void __cdecl SubmitEmptySoftwareRenderCommandStream(void);
 
 /* Same storage as (*(int32_t *)&g_FtFrameWidth); declaration location is part of the tested context. */

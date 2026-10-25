@@ -118,7 +118,7 @@ extern void BuildNestedAllocationRecordFromLevelMesh(
 extern unsigned long *g_FtLevelMeshData;
 extern FtAddress32 g_FtAnimatedObjectCountPointer;
 extern int sprintf(char *destination, const char *format, ...);
-extern void exit(int status);
+#include <stdlib.h>
 extern int InitializeSoundSystem(void *configuration);
 extern int LoadSoundResourceDirectorySlot(const char *path, int bank, int slot);
 extern FtAddress32 LoadFileIntoTrackedAllocation(const char *path);

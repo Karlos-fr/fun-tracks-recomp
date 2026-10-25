@@ -49,7 +49,7 @@
     },
     {
       "name": "windows-x86-ubsan",
-      "displayName": "Windows 32 bits, UndefinedBehaviorSanitizer en mode piège (clang-cl, à lancer par tools/run_in_vcvars32.ps1)",
+      "displayName": "Windows 32 bits, UndefinedBehaviorSanitizer (clang-cl, à lancer par tools/run_in_vcvars32.ps1)",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/${presetName}",
       "condition": {

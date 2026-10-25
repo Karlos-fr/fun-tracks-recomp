@@ -84,8 +84,9 @@ void UpdateDynamicObjectEmitters(void)
                     if (FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_RECORD->type == 1) {
                         variant = 1;
                     }
-                    g_FtDynamicEffectCommand[1] = position_x << 10;
-                    g_FtDynamicEffectCommand[2] = position_y << 10;
+                    /* Recomp (étape 3) : multiplications, les positions pouvant être négatives. */
+                    g_FtDynamicEffectCommand[1] = position_x * 1024;
+                    g_FtDynamicEffectCommand[2] = position_y * 1024;
                     g_FtDynamicEffectCommand[0] = 1;
                     g_FtDynamicEffectCommand[3] = position_z << 10;
                     g_FtDynamicEffectCommand[4] = (long)((double)(GenerateUnitRandomFloat() -

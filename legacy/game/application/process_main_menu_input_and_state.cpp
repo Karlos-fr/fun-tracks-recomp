@@ -2871,7 +2871,7 @@ int InitializeTrackLabelRecordBanks(void)
         U32_AT(menu_object_address + 20) = 0;
         bank_byte_offset += 100;
         /* Keep this lookup separate from the inner-loop entry_byte_offset counter. */
-        menu_object_address = U32_AT(U32_AT((FT_MENU_OBJECT_POINTER_BANK_BYTES - 40) + bank_byte_offset) + 16);
+        menu_object_address = U32_AT(U32_AT(FT_MENU_OBJECT_POINTER_BANK_BYTES + (bank_byte_offset - 40)) + 16);
         U32_AT(menu_object_address + 8) = g_FtPersistentInputSelection;
     } while (bank_byte_offset < 600);
 

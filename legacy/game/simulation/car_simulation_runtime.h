@@ -273,7 +273,7 @@ extern int InitializeSpatialObject(
     long radius,
     long field_18);
 extern long DebugLog(const char *format, ...);
-extern void exit(int status);
+#include <stdlib.h>
 extern FtAddress32 g_FtGhostWheelMeshTableAnchor[44];
 extern unsigned char g_FtObservedAbsoluteData_005533B0[176];
 extern unsigned char g_FtObservedAbsoluteData_00553300[176];

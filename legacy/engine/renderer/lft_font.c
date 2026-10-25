@@ -474,8 +474,9 @@ long RenderLftText(
                 break;
             glyph_index = (long)character;
             if (FT_LFT_RENDER_SLOTS[font_slot].glyph_active[glyph_index - FT_LFT_SPACE_CHARACTER] == 1) {
-                position[0] = x << 8;
-                position[1] = y << 8;
+                /* Recomp (étape 3) : multiplications, x et y pouvant être négatifs. */
+                position[0] = x * 256;
+                position[1] = y * 256;
                 SoftwareRendererDispatch1C(
                     FT_LFT_RENDER_SLOTS[font_slot].glyph_resources[glyph_index - FT_LFT_SPACE_CHARACTER],
                     position,

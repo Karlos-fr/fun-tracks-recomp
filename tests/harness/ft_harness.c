@@ -7,6 +7,7 @@
  */
 #include "tests/harness/ft_harness.h"
 
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -221,8 +222,8 @@ long ft_harness_read_clock_ms(void)
     return s_tick * FT_HARNESS_TICK_MILLISECONDS;
 }
 
-bool ft_harness_pop_key_event(uint8_t *key_code, bool *is_pressed, uint32_t *timestamp_ms,
-                              uint32_t *sequence)
+bool ft_harness_pop_key_event(int *key_code, bool *is_pressed, unsigned int *timestamp_ms,
+                              unsigned int *sequence)
 {
     const FtHarnessKeyEvent *event;
 
@@ -232,12 +233,12 @@ bool ft_harness_pop_key_event(uint8_t *key_code, bool *is_pressed, uint32_t *tim
     event = &s_key_events[s_next_key_event++];
     *key_code = event->key_code;
     *is_pressed = event->is_pressed;
-    *timestamp_ms = (uint32_t)(s_tick * FT_HARNESS_TICK_MILLISECONDS);
+    *timestamp_ms = (unsigned int)(s_tick * FT_HARNESS_TICK_MILLISECONDS);
     *sequence = ++s_key_sequence;
     return true;
 }
 
-void ft_harness_record_palette(const uint8_t *rgb)
+void ft_harness_record_palette(const unsigned char *rgb)
 {
     memcpy(s_palette, rgb, sizeof(s_palette));
 }
@@ -306,7 +307,7 @@ static void write_bmp(const uint8_t *pixels, int pitch, int width, int height)
     fclose(file);
 }
 
-void ft_harness_capture_frame(const uint8_t *pixels, int pitch, int width, int height)
+void ft_harness_capture_frame(const unsigned char *pixels, int pitch, int width, int height)
 {
     FtHarnessRaceState state;
     uint32_t image_crc = 0;

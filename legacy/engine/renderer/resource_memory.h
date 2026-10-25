@@ -364,7 +364,6 @@ typedef struct FtRendererResourceTableState {
 extern unsigned long AllocateMemoryIfNonzero(unsigned long size);
 extern void FreeMemoryIfNonzero(unsigned long allocation);
 extern void DuplicateStringAllocation(const char *source, char **copy_out);
-extern void GrowPointerTableCapacity(void *table);
 extern void AllocateRendererDescriptorStorage(FtRendererResourceDescriptor *descriptor);
 extern void ReleaseRendererRegistryAllocation(FtRendererResourceDescriptor *descriptor);
 /* Original data owner remains global_data_links.c. */
@@ -553,18 +552,13 @@ char *FindNextTextLine(char *);
 FtFiveAllocationRecord DeserializeIndexedMeshResources(void *, unsigned long, unsigned long, unsigned long);
 
 extern unsigned long LoadFileWithPathPrefix(const char *, const char *, FtAddress32 *);
-extern void InitializeFiveAllocationRecords(void *, void *);
 extern void FreeMemoryIfNonzero(FtAddress32);
 extern FtFiveAllocationRecord ParseL3dResourceFile(unsigned long, unsigned long, unsigned long, unsigned long);
 extern void GetResourceLookupRecordByIndex(FtResourceLookupRecord *, long);
 extern long UpdateResourceLookupRecordSlot(const FtResourceLookupRecord *, long);
 extern void AppendDwordToGrowableArray(FtAddress32 *, long *, unsigned long);
-extern void InitializeResourceRecordByVariant(void *, long);
 extern long StoreRendererResourceRecord(FtAddress32, long);
-extern void ReleaseResourceRecordPayloadAllocations(void *);
 extern FtAddress32 AllocateMemoryIfNonzero(unsigned long);
-extern long FindResourceRecordByName(const char *);
-extern long LoadAndRegisterTextureResource(const char *, void *, void *, void *);
 
 /* ---- 3DS stream parsing and texture file loading. */
 
@@ -871,18 +865,10 @@ extern unsigned char g_FtOpaqueZeroFillRegion_0051FB70[];
 extern unsigned char g_FtObservedAbsoluteData_0051FEB0[];
 // GLOBAL: FUNWIN 0x0051FEF0
 extern unsigned char g_FtObservedAbsoluteData_0051FEF0[];
-extern void InitializeResourceRecordByVariant(FtRendererResourceRecord *,long);
-extern void ReleaseResourceRecordPayloadAllocations(FtRendererResourceRecord *);
 extern long StoreRendererResourceRecord(unsigned long,long);
 extern long FindNextOccupiedResourceLookupSlot(long);
 extern void GetResourceLookupRecordByIndex(FtResourceLookupRecord *,long);
 extern long UpdateResourceLookupRecordSlot(const FtResourceLookupRecord *,long);
-extern void CopyRendererResourceDescriptorDeepByIndex(FtRgbDescriptor *,long);
-extern long ManageRendererResourceDescriptor(const FtRgbDescriptor *,long);
-extern void ReleaseCopiedRendererResourceDescriptorAllocations(FtRgbDescriptor *);
-extern void CopyResourceRecordDeepByIndex(FtCopiedMaterial *,long);
-extern long StoreOrRemoveResourceRecordByIndex(const FtCopiedMaterial *,long);
-extern void ReleaseCopiedResourceRecordAllocations(FtCopiedMaterial *);
 
 /* Public routines, in original address order. */
 // FUNCTION: FUNWIN 0x00463C30
@@ -1460,23 +1446,12 @@ extern void BuildQuantizedRgbPaletteIndexTable(
     const uint8_t *palette, uint8_t *output);
 extern void GetResourceLookupRecordByIndex(
     FtResourceLookupRecord *destination, int32_t index);
-extern void InitializeResourceRecordByVariant(
-    FtRendererResourceRecord *record, int32_t variant);
 extern int32_t ConfigureSoftwareRenderTarget(
     uint32_t target, uint32_t width, uint32_t height,
     uint32_t parameter4, uint32_t parameter5);
 extern void PrepareRendererResourcesForLookup(
     FtResourceLookupRecord *lookup);
-extern void ReleaseResourceRecordPayloadAllocations(
-    FtRendererResourceRecord *record);
-extern void CopyResourceRecordDeepByIndex(
-    FtCopiedResourceRecordPartial *destination, long index);
-extern void ReleaseCopiedResourceRecordAllocations(
-    FtCopiedResourceRecordPartial *record);
-extern void CopyRendererResourceDescriptorByIndex(
-    FtRendererResourceDescriptorPartial *destination, long index);
 extern int32_t SoftwareRendererDispatch18(uint32_t command);
-extern void InitializeStateRecordWith128ByteBuffer(void *state);
 
 /* ---- Routines of this unit ------------------------------------------ */
 

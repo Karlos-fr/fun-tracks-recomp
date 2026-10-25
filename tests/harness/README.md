@@ -63,7 +63,7 @@ python tests/harness/compare_traces.py <trace_a> <trace_b>
   - bord du cercle d'ouverture (`ApplyFramebufferWarpBlend`, `cos(asin(x))` avec x tout près de -1) ;
   - positions des voitures : écart au dernier bit d'un double, qui grandit ensuite (trajectoires chaotiques).
 - EXE du decomp contre l'original : même famille d'écart flottant. Connu, il n'est pas à corriger.
-- Build AddressSanitizer (`windows-x86-asan`) : aucune alerte sur les deux scénarios (sa trace dérive en course : l'instrumentation change le code des flottants).
+- Builds AddressSanitizer (`windows-x86-asan`) et UndefinedBehaviorSanitizer (`windows-x86-ubsan`, défauts notés par `ubsan_minimal_handlers.c`) : aucune alerte sur les deux scénarios (`tools/check_sanitizers.ps1` ; leurs traces dérivent en course : l'instrumentation change le code des flottants).
 
 Le critère des étapes suivantes est donc la **référence de la recomp** (`baselines/<scénario>.txt`) : une étape qui ne veut pas changer le comportement doit la reproduire exactement. La comparaison à l'oracle reste une mesure : toute différence dans les menus est une régression ; en course, seuls les écarts flottants ci-dessus sont attendus.
 

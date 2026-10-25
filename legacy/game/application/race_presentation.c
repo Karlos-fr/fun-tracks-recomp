@@ -928,16 +928,14 @@ void ApplyFramebufferWarpBlend(int32_t amount)
                     uint8_t *src;
                     uint8_t source;
                     uint8_t current;
-                    dst = (uint8_t *)(uint32_t)(g_FtFrameWidth * y + x);
-                    dst += (uint32_t)g_FtFrameBuffer;
+                    /* Recomp (étape 3) : adresses calculées par index, sans pointeur hors de son
+                     * tampon (l'original partait d'un entier, puis reculait avant la table). */
+                    dst = (uint8_t *)(uintptr_t)g_FtFrameBuffer + (g_FtFrameWidth * y + x);
                     src = (*(uint8_t * *)(unsigned char *)&g_FtByteBandLookupBase);
                     source_x = g_FtFrameWidth / 2;
                     current = *dst;
-                    src -= source_x;
-                    src += x;
-                    src += 400;
+                    source = src[400 - source_x + x + inset];
                     ++x;
-                    source = src[inset];
                     *dst = (*(uint8_t * *)(unsigned char *)&g_FtRendererStateByOffset568C34)[((uint32_t)source << 8) + current];
                 } while (g_FtFrameWidth > x);
             }

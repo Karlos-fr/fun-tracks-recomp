@@ -1333,8 +1333,9 @@ long SortActiveSoundVoices(FtSoundMixerStatePartial *mixer)
         voices[voice_count] = voice;
         ++voice_count;
 
-        score = (long)sample_address
-            [(FtAddress32)(uintptr_t)resource + 0x10u];
+        /* Recomp (étape 3) : octet de l'échantillon, rangé à +0x10 dans la ressource ; l'original
+         * ajoutait l'adresse de la ressource à un pointeur. */
+        score = (long)((const unsigned char *)resource)[0x10u + (uintptr_t)sample_address];
         score *= (long)voice->field_10;
         score >>= resource->sample_index_shift_5c;
         score *= ((long)voice->field_0c >> 10);

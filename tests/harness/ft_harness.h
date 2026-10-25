@@ -12,7 +12,9 @@
 #define FT_HARNESS_H
 
 #include <stdbool.h>
-#include <stdint.h>
+
+/* L'interface n'emploie pas <stdint.h> : le code importé définit ses propres int32_t (en long),
+ * incompatibles avec ceux de la CRT pour un compilateur strict (clang). */
 
 /** Nombre maximal de voitures d'une course. */
 #define FT_HARNESS_CAR_COUNT_MAX 8
@@ -52,14 +54,14 @@ long ft_harness_read_clock_ms(void);
  * @param sequence Numéro d'ordre de l'événement, à partir de 1.
  * @return false quand aucune touche n'est due.
  */
-bool ft_harness_pop_key_event(uint8_t *key_code, bool *is_pressed, uint32_t *timestamp_ms,
-                              uint32_t *sequence);
+bool ft_harness_pop_key_event(int *key_code, bool *is_pressed, unsigned int *timestamp_ms,
+                              unsigned int *sequence);
 
 /**
  * @brief Retient la palette envoyée à l'écran.
  * @param rgb 256 couleurs, 3 octets (rouge, vert, bleu) chacune.
  */
-void ft_harness_record_palette(const uint8_t *rgb);
+void ft_harness_record_palette(const unsigned char *rgb);
 
 /**
  * @brief Ajoute à la trace une image copiée vers l'écran, et l'enregistre si le scénario le demande.
@@ -68,7 +70,7 @@ void ft_harness_record_palette(const uint8_t *rgb);
  * @param width Largeur en pixels.
  * @param height Hauteur en pixels.
  */
-void ft_harness_capture_frame(const uint8_t *pixels, int pitch, int width, int height);
+void ft_harness_capture_frame(const unsigned char *pixels, int pitch, int width, int height);
 
 /**
  * @brief Relève l'état de la course ; fourni par le jeu (legacy/game/harness_probe.c).

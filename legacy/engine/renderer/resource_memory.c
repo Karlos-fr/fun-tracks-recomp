@@ -565,7 +565,7 @@ uint32_t g_FtRendererStateByOffset5203A0[4];
 
 /* ---- Allocation tables and resource payload variants, 0x0045F5D0..0x00460850. */
 
-extern void *malloc(unsigned long size);
+#include <stdlib.h>
 extern void free(void *allocation);
 
 /* Repeated views of external owner blocks; no storage is defined here. */
@@ -3639,11 +3639,7 @@ extern FtAddress32 g_Ft3dsSecondaryListHead;
 #define FT_3DS_SECONDARY_HEAD g_Ft3dsSecondaryListHead
 
 
-extern void ReleaseResourceRecordPayloadAllocations(
-    Ft3dsResourceScratch *record);
 
-void InitializeResourceRecordByVariant(
-    Ft3dsResourceScratch *record, int32_t variant);
 void Parse3dsChunks(void);
 
 // FUNCTION: FUNWIN 0x00462570
@@ -3725,7 +3721,7 @@ extern float g_FtObservedAbsoluteData_0051FB68;
 extern uint8_t g_FtObservedAbsoluteData_0051AB3C[];
 extern float g_FtObservedAbsoluteData_0051FE94;
 extern float g_FtObservedAbsoluteData_0051FB80;
-extern uint8_t g_FtObservedAbsoluteData_0051AA80[];
+extern uint8_t g_FtObservedAbsoluteData_0051AA80[36];
 extern uint8_t g_FtObservedAbsoluteData_0051AAA8[48];
 
 #define FT_CURSOR (*(unsigned char * *)(void *)((unsigned char *)&g_Ft3dsChunkCursor + 0))
@@ -3778,8 +3774,6 @@ extern float ReadNext3dsFloat(void);
 extern long StoreRendererResourceRecord(FtAddress32 source, long slot);
 extern void AppendDwordToGrowableArray(FtAddress32 *allocation,long *count,unsigned long value);
 extern long LoadAndRegisterIndexedTextureResource(const char *name,const char *prefix,FtAddress32 *allocations,long *counts);
-extern void GetResourceLookupRecordByIndex(void *destination,long index);
-extern long UpdateResourceLookupRecordSlot(const void *record,long index);
 
 // FUNCTION: FUNWIN 0x00462670
 /* Parameters: none. Consumes one chunk and leaves the shared cursor at its end.
@@ -4069,22 +4063,6 @@ float ReadNext3dsFloat(void)
 
 extern FtAddress32 AllocateMemoryIfNonzero(uint32_t size);
 extern void FreeMemoryIfNonzero(FtAddress32 allocation);
-extern void CopyResourceRecordDeepByIndex(
-    FtCopiedResourceRecord *destination,
-    int32_t index);
-extern int32_t StoreOrRemoveResourceRecordByIndex(
-    const FtCopiedResourceRecord *source,
-    int32_t index);
-extern void ReleaseCopiedResourceRecordAllocations(
-    FtCopiedResourceRecord *record);
-extern void CopyRendererResourceDescriptorDeepByIndex(
-    FtTextureRendererDescriptorView *destination,
-    int32_t index);
-extern int32_t ManageRendererResourceDescriptor(
-    const FtTextureRendererDescriptorView *descriptor,
-    int32_t index);
-extern void ReleaseCopiedRendererResourceDescriptorAllocations(
-    FtTextureRendererDescriptorView *descriptor);
 extern uint32_t LoadFileWithPathPrefix(
     const char *file_name,
     const char *path_prefix,
