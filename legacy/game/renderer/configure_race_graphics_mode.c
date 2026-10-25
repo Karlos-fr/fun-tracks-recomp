@@ -24,7 +24,7 @@ int32_t __cdecl ft_gfx_configure_race_graphics_mode(void)
         g_FtGraphicsOptionByOffset4BA6E4 = 1;
         if (!ft_render_graphics_backend_dispatch08()) {
             sprintf(((char *)g_graphics_error_buffer_anchor),"Cannot use this graphics mode.\n");
-            g_FtInitializationStatusByOffset54F970 = 1;
+            g_game_unread_graphics_error_flag = 1;
             return 0;
         }
         g_frame_width = 320;
@@ -48,7 +48,7 @@ int32_t __cdecl ft_gfx_configure_race_graphics_mode(void)
         g_FtGraphicsOptionByOffset4BA6E4 = 1;
         if (!ft_render_graphics_backend_dispatch08()) {
             sprintf(((char *)g_graphics_error_buffer_anchor),"Cannot use this graphics mode.\n");
-            g_FtInitializationStatusByOffset54F970 = 1;
+            g_game_unread_graphics_error_flag = 1;
             return 0;
         }
         g_frame_width = 640;
@@ -72,7 +72,7 @@ int32_t __cdecl ft_gfx_configure_race_graphics_mode(void)
         g_FtGraphicsOptionByOffset4BA6E4 = 1;
         if (!ft_render_graphics_backend_dispatch08()) {
             sprintf(((char *)g_graphics_error_buffer_anchor),"Cannot use this graphics mode.\n");
-            g_FtInitializationStatusByOffset54F970 = 1;
+            g_game_unread_graphics_error_flag = 1;
             return 0;
         }
         g_frame_width = 800;

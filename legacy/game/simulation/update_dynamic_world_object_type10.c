@@ -126,10 +126,10 @@ void ft_sim_update_dynamic_world_object_type10(void *object_record, long object_
                 ft_scene_remove_world_spatial_object((void *)(uintptr_t)
                     (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_OWNER_GROUP + (car_index << 7) + 0x60));
             }
-            if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_L432040((void *)(uintptr_t)(g_FtCarObjectTransformRecordBaseByOffset552F20 +
+            if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_L432040((void *)(uintptr_t)(g_race_car_object_transforms +
                     (car_index << 5)), 0x1c) != 0 && FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CHEAT_GATE == 0) {
                 ft_scene_remove_world_spatial_object((void *)(uintptr_t)
-                    (g_FtCarObjectTransformRecordBaseByOffset552F20 + (car_index << 5)));
+                    (g_race_car_object_transforms + (car_index << 5)));
             }
             if (((long *)(uintptr_t)g_race_participant_base)[
                     car_index + car_index * 18] == 7 &&
@@ -307,10 +307,10 @@ void ft_sim_update_dynamic_world_object_type10(void *object_record, long object_
                 ft_scene_insert_world_spatial_object((void *)(uintptr_t)
                     (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_OWNER_GROUP + (car_index << 7) + 0x60));
             }
-            if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_L432040((void *)(uintptr_t)(g_FtCarObjectTransformRecordBaseByOffset552F20 +
+            if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_L432040((void *)(uintptr_t)(g_race_car_object_transforms +
                     (car_index << 5)), 0x1c) == 0 && FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CHEAT_GATE == 0) {
                 ft_scene_insert_world_spatial_object((void *)(uintptr_t)
-                    (g_FtCarObjectTransformRecordBaseByOffset552F20 + (car_index << 5)));
+                    (g_race_car_object_transforms + (car_index << 5)));
             }
             if (((long *)(uintptr_t)g_race_participant_base)[
                     car_index + car_index * 18] == 7 &&

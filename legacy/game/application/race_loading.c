@@ -57,13 +57,13 @@ extern int ft_gfx_present_frame_impl(void);
 #define FT_INT_AT(address) (*(int *)(uintptr_t)(address))
 extern char g_app_track_names_by_language[];
 extern char g_app_loading_text_by_language[];
-extern FtAddress32 g_FtSessionTrackedAllocationByOffset525E94;
-extern FtAddress32 g_FtColorLookupTableByOffset525E64;
+extern FtAddress32 g_race_source_picture_buffer;
+extern FtAddress32 g_race_color_lookup_table;
 extern int g_app_shutdown_renderer_handles[];
 extern int g_app_additional_shutdown_renderer_handle;
 extern int32_t g_app_system_font_handles[8];
 /* Declaration order preserves MSVC 4.2 width-first products. */
-extern FtAddress32 g_FtRaceLargeWorkBufferByOffset563D40;
+extern FtAddress32 g_race_large_work_buffer;
 extern FtAddress32 g_frame_buffer;
 extern FtAddress32 g_FtRendererStateByOffset568C34;
 extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
@@ -72,8 +72,8 @@ extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
 #define FT_LOADING_TEXTS g_app_loading_text_by_language
 #define FT_PERCENT_FORMAT "%s"
 
-#define FT_SOURCE_PICTURE g_FtSessionTrackedAllocationByOffset525E94
-#define FT_COLOR_LOOKUP g_FtColorLookupTableByOffset525E64
+#define FT_SOURCE_PICTURE g_race_source_picture_buffer
+#define FT_COLOR_LOOKUP g_race_color_lookup_table
 #define FT_TRACK_LOADING_RESOURCE_A g_app_shutdown_renderer_handles[0]
 #define FT_TRACK_LOADING_RESOURCE_B g_app_shutdown_renderer_handles[1]
 #define FT_TRACK_LOADING_RESOURCE_C g_app_shutdown_renderer_handles[2]
@@ -85,7 +85,7 @@ extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
 #define FT_FRAME_WIDTH ((long)g_frame_width)
 #define FT_FRAME_HEIGHT ((long)g_frame_height)
 #define FT_LEVEL_DESCRIPTOR g_race_render_target_descriptor
-#define FT_RACE_LARGE_WORK_BUFFER g_FtRaceLargeWorkBufferByOffset563D40
+#define FT_RACE_LARGE_WORK_BUFFER g_race_large_work_buffer
 #define FT_FRAME_BUFFER g_frame_buffer
 #define FT_RENDERER_STATE g_FtRendererStateByOffset568C34
 #define FT_LANGUAGE_INDEX g_settings_race.language
@@ -253,16 +253,16 @@ typedef unsigned char uint8_t;
 typedef uint32_t FtAddress32;
 
 extern FtAddress32 g_frame_buffer;
-extern FtAddress32 g_FtSessionTrackedAllocationByOffset525E94;
+extern FtAddress32 g_race_source_picture_buffer;
 extern char g_app_loading_text_by_language[];
-extern FtAddress32 g_FtRaceLargeWorkBufferByOffset563D40;
+extern FtAddress32 g_race_large_work_buffer;
 extern FtAddress32 g_FtRendererStateByOffset568C34;
 
-#define g_FtSourcePictureBase g_FtSessionTrackedAllocationByOffset525E94
+#define g_FtSourcePictureBase g_race_source_picture_buffer
 #define g_FtFontSlot g_app_system_font_handles[1]
 #define g_FtSelectedTextRecord g_settings_race.language
 #define g_FtTextRecordTable g_app_loading_text_by_language
-#define g_FtCompositeSource g_FtRaceLargeWorkBufferByOffset563D40
+#define g_FtCompositeSource g_race_large_work_buffer
 #define g_FtCompositeLookup g_FtRendererStateByOffset568C34
 #define FT_LOADING_FRAME_WIDTH ((long)g_frame_width)
 
@@ -364,19 +364,19 @@ extern int32_t g_graphics_width;
 extern int32_t g_graphics_height;
 extern int32_t g_graphics_color_depth;
 extern int32_t g_FtGraphicsOptionByOffset4BA6E4;
-extern FtAddress32 g_FtColorLookupTableByOffset525E64;
-extern FtAddress32 g_FtSessionTrackedAllocationByOffset525E94;
+extern FtAddress32 g_race_color_lookup_table;
+extern FtAddress32 g_race_source_picture_buffer;
 extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
 extern FtAddress32 g_sim_animation_sequence_table;
 extern long g_race_is_mip_mapping_enabled;
-extern int32_t g_FtInitializationStatusByOffset54F970;
+extern int32_t g_game_unread_graphics_error_flag;
 extern int32_t g_race_is_two_players;
 extern FtAddress32 g_FtRendererStateByOffset568C34;
 extern char g_graphics_error_buffer_anchor[256];
-extern FtAddress32 g_FtRaceSmallWorkBufferAByOffset563D90;
-extern FtAddress32 g_FtRaceLargeWorkBufferByOffset563D40;
-extern FtAddress32 g_FtRaceSmallWorkBufferBByOffset563D88;
-extern FtAddress32 g_FtRenderDataByOffset5C43C0;
+extern FtAddress32 g_race_small_work_buffer_a;
+extern FtAddress32 g_race_large_work_buffer;
+extern FtAddress32 g_race_small_work_buffer_b;
+extern FtAddress32 g_race_world_render_data;
 extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
@@ -394,20 +394,20 @@ extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
 #define FT_GRAPHICS_HEIGHT g_graphics_height
 #define FT_GRAPHICS_COLOR_DEPTH g_graphics_color_depth
 #define FT_GRAPHICS_OPTION g_FtGraphicsOptionByOffset4BA6E4
-#define FT_COLOR_LOOKUP_TABLE g_FtColorLookupTableByOffset525E64
-#define FT_SESSION_TRACKED_ALLOCATION g_FtSessionTrackedAllocationByOffset525E94
+#define FT_COLOR_LOOKUP_TABLE g_race_color_lookup_table
+#define FT_SESSION_TRACKED_ALLOCATION g_race_source_picture_buffer
 #define FT_MAIN_MEMORY_ARENA g_FtMainMemoryArenaByOffset55307C
 #define FT_ANIMATION_SEQUENCE_TABLE g_sim_animation_sequence_table
 #define FT_LEVEL_COLOR_FILE_BUFFER g_level_color_file_buffer
-#define FT_INITIALIZATION_STATUS g_FtInitializationStatusByOffset54F970
+#define FT_INITIALIZATION_STATUS g_game_unread_graphics_error_flag
 #define FT_RACE_MODE g_race_is_two_players
 #define FT_RENDERER_STATE g_FtRendererStateByOffset568C34
 #define FT_GRAPHICS_ERROR_BUFFER (g_graphics_error_buffer_anchor)
-#define FT_RACE_SMALL_WORK_BUFFER_A g_FtRaceSmallWorkBufferAByOffset563D90
-#define FT_RACE_LARGE_WORK_BUFFER g_FtRaceLargeWorkBufferByOffset563D40
-#define FT_RACE_SMALL_WORK_BUFFER_B g_FtRaceSmallWorkBufferBByOffset563D88
+#define FT_RACE_SMALL_WORK_BUFFER_A g_race_small_work_buffer_a
+#define FT_RACE_LARGE_WORK_BUFFER g_race_large_work_buffer
+#define FT_RACE_SMALL_WORK_BUFFER_B g_race_small_work_buffer_b
 #define FT_LEVEL_SHADOW_DATA g_level_shadow_data
-#define FT_RENDER_DATA g_FtRenderDataByOffset5C43C0
+#define FT_RENDER_DATA g_race_world_render_data
 #define FT_ACTIVE_COLOR_LOOKUP_TABLE \
     g_FtActiveColorLookupTableByOffset5C80A8
 
@@ -547,7 +547,7 @@ extern void ft_app_reset_race_timing_state(void);
 extern unsigned long g_game_arena_allocated_byte_count;
 extern int g_app_pending_multiplayer_event_code;
 extern int g_app_pending_multiplayer_participant_index;
-extern double g_FtRaceControlTimeValueByOffset552E48;
+extern double g_race_start_countdown_time;
 extern FtAddress32 g_app_timed_message_slots_address;
 extern char g_track_region_name[128];
 extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
@@ -566,7 +566,7 @@ extern FtAddress32 g_world_spatial_object_pool;
 #define FT_PENDING_MULTIPLAYER_EVENT_CODE g_app_pending_multiplayer_event_code
 #define FT_PENDING_MULTIPLAYER_PARTICIPANT_INDEX \
     g_app_pending_multiplayer_participant_index
-#define FT_RACE_CONTROL_TIME g_FtRaceControlTimeValueByOffset552E48
+#define FT_RACE_CONTROL_TIME g_race_start_countdown_time
 #define FT_SELECTED_CD_TRACK_NUMBER g_FtSelectedCdTrackNumberByOffset552E54
 #define FT_RACE_MODE_STATE g_FtRaceModeByOffset552F10
 #define FT_VOLATILE_RACE_MODE_STATE \

@@ -141,7 +141,7 @@ void ft_app_handle_race_elimination(void)
         ft_app_add_timed_message(message, 0x50, 8, 1);
     }
 
-    g_FtRaceParticipantProcessingCountByOffset553280++;
+    g_race_result_row_count++;
     g_FtRemainingRaceParticipantCountByOffset527F24--;
     if (g_FtRemainingRaceParticipantCountByOffset527F24 == 1) {
         /* The maximum is finished; reusing it for this index preserves the
@@ -162,7 +162,7 @@ void ft_app_handle_race_elimination(void)
                     g_race_finish_banner_timers[best_progress] = 0;
                     FT_DISTANCE_WORD_23620(1) = 0;
                 }
-                g_FtRaceParticipantProcessingCountByOffset553280 = g_sim_active_car_count;
+                g_race_result_row_count = g_sim_active_car_count;
             }
             best_progress++;
         }

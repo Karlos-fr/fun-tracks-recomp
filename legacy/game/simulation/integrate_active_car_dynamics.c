@@ -109,7 +109,7 @@ void ft_sim_integrate_active_car_dynamics(long command_value, long mode_flag)
     }
     if (adjusted_command > 50) FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_L(FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_CAR_BASE + car_offset, 0x5a8) = 1;
     else FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_L(FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_CAR_BASE + car_offset, 0x5a8) = 0;
-    if (0.0 > g_FtRaceControlTimeValueByOffset552E48) {
+    if (0.0 > g_race_start_countdown_time) {
         response = &FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_D(FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_ACTIVE_MOTION, 0xd8);
         *response = (work_value - *response) * 0.2 + *response;
     }
@@ -128,7 +128,7 @@ void ft_sim_integrate_active_car_dynamics(long command_value, long mode_flag)
             (double)FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_FIRST_RATIO_DIVISOR(FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_L(car, 0x27c) + FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_L(participant, 0) * 3);
         /* Original AH41 test also accepts unordered comparisons here. */
         if (!(work_value > 1.5)) {
-            if (FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_L(car, 0x270) != 1 && g_FtRaceControlTimeValueByOffset552E48 == -1.0) {
+            if (FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_L(car, 0x270) != 1 && g_race_start_countdown_time == -1.0) {
                 FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_D(car, 0x288) = work_value * 66.0;
             } else {
                 response = &FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_D(car, 0x288);

@@ -25,7 +25,7 @@
     ((FtTimedMessageParticipantView *)(uintptr_t)g_race_participant_base)
 #define FT_MESSAGE_RENDER_FRAME_WIDTH g_frame_width
 #define FT_MESSAGE_RENDER_FONT_ALIGNMENT_BASE \
-    ((uint8_t *)(void *)&(*(unsigned long *)((unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0 + 0x4)))
+    ((uint8_t *)(void *)&(*(unsigned long *)((unsigned char *)g_render_lft_font_slots + 0x4)))
 
 /* Origine : 0x00441290 AddTimedMessage. */
 /*

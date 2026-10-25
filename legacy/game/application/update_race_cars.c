@@ -422,8 +422,8 @@ void ft_app_update_race_cars(double delta)
                             ft_sim_update_car_direction_state(car_index);
                         }
                         if (g_race_network_sync_car_index != car_index ||
-                                (g_FtRaceControlTimeValueByOffset552E48 >= 0.0 &&
-                                 g_FtRaceControlTimeValueByOffset552E48 <= 170.0)) {
+                                (g_race_start_countdown_time >= 0.0 &&
+                                 g_race_start_countdown_time <= 170.0)) {
                             ft_sim_update_active_car_simulation(0x1f02, 0, 0, 0);
                         } else {
                             ft_sim_update_car_track_interaction((char)car_index);
@@ -444,7 +444,7 @@ void ft_app_update_race_cars(double delta)
             }
         }
         if (g_FtCdTrackSelectionByOffset527F6C == 2 &&
-                g_FtRaceControlTimeValueByOffset552E48 == (-1.0) &&
+                g_race_start_countdown_time == (-1.0) &&
                 g_ghost_recording_buffer_full == 0) {
             ft_app_record_active_car_ghost_frame();
         }

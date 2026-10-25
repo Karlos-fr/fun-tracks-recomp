@@ -92,7 +92,7 @@ extern int32_t g_FtPaletteRedChromaRatioByIndex[256]; /* 0x004BE160, proven */
 extern int32_t g_FtSoundQueueEnabledByOffset4BE874; /* 0x004BE874, proven_role_not_named */
 extern double g_FtInputRateBField4BE8A0; /* 0x004BE8A0, proven_role_not_named */
 extern double g_FtInputRateAField4BE8C0; /* 0x004BE8C0, proven_role_not_named */
-extern int32_t g_FtMaxDoubledChunkSizeByOffset4C4C54; /* 0x004C4C54, proven_role_not_named */
+extern int32_t g_app_max_doubled_chunk_size; /* 0x004C4C54, proven_role_not_named */
 extern int32_t g_FtInputCounterByOffset4C4E5C; /* 0x004C4E5C, proven_role_not_named */
 extern FtAddress32 g_input_state_byte_table_base; /* 0x004C50E0, proven */
 extern int32_t g_FtSoundQueueEnabledByOffset4C50F4; /* 0x004C50F4, proven_role_not_named */
@@ -190,7 +190,7 @@ extern FtAddress32 g_sound_mixer_auxiliary_allocation; /* 0x0052040C, proven_rol
 extern FtAddress32 g_resource_chunk_cursor; /* 0x0052560C, proven */
 extern int32_t g_game_is_race_running; /* 0x00525E5C, proven_role_not_named */
 extern FtAddress32 g_level_color_file_buffer; /* 0x0054F900, proven */
-extern int32_t g_FtInitializationStatusByOffset54F970; /* 0x0054F970, proven_role_not_named */
+extern int32_t g_game_unread_graphics_error_flag; /* 0x0054F970, proven_role_not_named */
 extern uint8_t g_sim_car_direction_tables[13200];
 extern char g_track_region_name[128];
 extern FtAddress32 g_race_participant_base; /* 0x00552FFC, proven */
@@ -226,7 +226,7 @@ extern FtCodePtr32 g_FtSoftwareRasterizerBranchTargetByOffset5C4310; /* 0x005C43
 extern FtCodePtr32 g_FtSoftwareRasterizerBranchTargetByOffset5C4314; /* 0x005C4314, proven_role_not_named */
 extern FtCodePtr32 g_FtSoftwareRasterizerBranchTargetByOffset5C4318; /* 0x005C4318, proven_role_not_named */
 extern FtCodePtr32 g_FtSoftwareRasterizerBranchTargetByOffset5C431C; /* 0x005C431C, proven_role_not_named */
-extern FtAddress32 g_FtRenderDataByOffset5C43C0; /* 0x005C43C0, proven_role_not_named */
+extern FtAddress32 g_race_world_render_data; /* 0x005C43C0, proven_role_not_named */
 extern int32_t g_world_memory_pool_descriptor_count; /* 0x005C5380, proven */
 extern FtAddress32 g_FtRenderDataByOffset5C5384; /* 0x005C5384, proven_role_not_named */
 extern FtAddress32 g_world_record_pool_base; /* 0x005C538C, proven */

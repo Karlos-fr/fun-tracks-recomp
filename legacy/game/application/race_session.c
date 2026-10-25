@@ -368,7 +368,7 @@ cleanup:
     (((FtAddress32 *)(void *)(block))[index])
 #define FT_GRAPHICS_BACKEND_CONFIG_ADDRESS \
     ((uint32_t)(uintptr_t)g_graphics_backend_config_block)
-#define FT_SESSION_TRACKED_ALLOCATION g_FtSessionTrackedAllocationByOffset525E94
+#define FT_SESSION_TRACKED_ALLOCATION g_race_source_picture_buffer
 #define FT_FUN_WIN_BTZ_BUFFER ((void *)&g_settings_race)
 #define FT_FUN_WIN_BTZ_FILE_NAME "fun_win.btz"
 #define FT_MAIN_MEMORY_ARENA g_FtMainMemoryArenaByOffset55307C
@@ -387,7 +387,7 @@ void ft_app_reload_session_resources(void)
     ft_gfx_present_frame();
     ft_audio_stop_cd_audio_playback();
     ft_track_release_loaded_srf_buffer();
-    ReleaseRendererSessionResourcesByOffset420980();
+    ft_app_release_renderer_session_resources();
     ft_track_release_five_global_work_allocations();
     ft_scene_shutdown_world_memory_pools();
     ft_audio_shutdown_sound_system();
@@ -418,14 +418,14 @@ void ft_app_reload_session_resources(void)
     ft_platform_release_named_memory_arena(FT_MAIN_MEMORY_ARENA);
 }
 
-// FUNCTION: FUNWIN 0x00420980
+/* Origine : 0x00420980 ReleaseRendererSessionResourcesByOffset420980. */
 /*
  * Unregisters the renderer resources held by the race/session resource tables.
  *
  * Parameters: none.
  * Returns: nothing.
  */
-void ReleaseRendererSessionResourcesByOffset420980(void)
+void ft_app_release_renderer_session_resources(void)
 {
     FtAddress32 *cursor;
     long outer_count;
@@ -764,8 +764,9 @@ uint8_t g_race_ghost_wheel_meshes[8328];
 /* Origine : 0x00553470 g_FtGraphicsBackendConfigBlock. */
 uint8_t g_graphics_backend_config_block[768];
 
-// GLOBAL: FUNWIN 0x00525e94
-FtAddress32 g_FtSessionTrackedAllocationByOffset525E94;
+/* Origine : 0x00525E94 g_FtSessionTrackedAllocationByOffset525E94. */
+/** Image source suivie par la session de course (libérée avec elle). */
+FtAddress32 g_race_source_picture_buffer;
 
 /* Origine : 0x005285C4 g_FtObservedAbsoluteData_005285C4. */
 int32_t g_race_split_view_width;

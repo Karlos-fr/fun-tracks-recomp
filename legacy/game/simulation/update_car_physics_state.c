@@ -38,7 +38,7 @@ void ft_sim_update_car_physics_state(void)
     long table_record;
     long table_value;
 
-    if (0.0 > g_FtRaceControlTimeValueByOffset552E48) {
+    if (0.0 > g_race_start_countdown_time) {
         smoothing = 10.0;
     } else {
         smoothing = 25.0;
@@ -198,7 +198,7 @@ projection_done:
         (car)->field_528 == 1;
     }
     damping = 10.0;
-    if (!(0.0 > g_FtRaceControlTimeValueByOffset552E48)) {
+    if (!(0.0 > g_race_start_countdown_time)) {
         damping = smoothing;
     }
     state = (car)->field_364;

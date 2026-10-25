@@ -218,7 +218,7 @@ extern FtAddress32 g_sim_animated_object_count_pointer;
 extern long g_app_selected_track_index;
 extern long g_race_is_two_players;
 extern long g_FtRaceModeByOffset552F10;
-extern long g_FtRaceParticipantProcessingCountByOffset553280;
+extern long g_race_result_row_count;
 extern double g_race_elapsed_seconds;
 extern long g_FtRaceTimeSnapshotLowByOffset553090;
 extern long g_FtRaceTimeSnapshotHighByOffset553094;
@@ -588,7 +588,7 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_SECONDARY ((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x30)) + object_offset)
 
-#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_SHADOW ((unsigned char *)(uintptr_t)g_FtCarObjectTransformRecordBaseByOffset552F20 + object_offset)
+#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_SHADOW ((unsigned char *)(uintptr_t)g_race_car_object_transforms + object_offset)
 
 #define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_NAME ((unsigned char *)(uintptr_t)g_race_car_name_objects + object_offset)
 
@@ -1432,7 +1432,7 @@ extern FtAddress32 g_level_mesh_data;
 
 extern double sin(double value);
 
-extern FtAddress32 g_FtCarObjectTransformRecordBaseByOffset552F20;
+extern FtAddress32 g_race_car_object_transforms;
 extern long g_keyboard_cheat_toggle_flags[10];
 extern unsigned char g_sim_car_shadow_bounds[960];
 
@@ -1446,7 +1446,7 @@ extern FtActiveSoundVoicePartial *ft_audio_resolve_sound_voice_handle(long handl
 extern long g_game_is_player_catch_up_enabled;
 extern double g_ghost_frame_time;
 extern unsigned char g_sim_car_direction_tables[13200];
-extern double g_FtRaceControlTimeValueByOffset552E48;
+extern double g_race_start_countdown_time;
 
 extern uint32_t g_app_active_car_particle_resource_grid[36];
 

@@ -60,8 +60,10 @@ long g_PaletteRedShareByIndex[256];
 
 /* END PORTED SCALAR CONSTANTS */
 
-// GLOBAL: FUNWIN 0x00552E48
-double g_FtRaceControlTimeValueByOffset552E48;
+/* Origine : 0x00552E48 g_FtRaceControlTimeValueByOffset552E48. */
+/** Horloge du compte à rebours de départ, en unités d'horloge (1/36 ms × 1 000) : de 0 à 200, puis
+ *  -1 une fois la course lancée. */
+double g_race_start_countdown_time;
 
 /* BEGIN AUTO-PORTED STRING DATA */
 
@@ -190,23 +192,30 @@ double g_FtInputRateAField4BE8C0;
 /* Storage for 0x004BE8C8 is owned by main_menu_runtime.c. */
 
 
-// GLOBAL: FUNWIN 0x0051FE30
-FtPointerTableState g_FtRendererStateByOffset51FE30;
+/* Origine : 0x0051FE30 g_FtRendererStateByOffset51FE30. */
+/** Table des variantes d'enregistrement de ressource du moteur de rendu (8 réservées). */
+FtPointerTableState g_render_variant_table;
 
-// GLOBAL: FUNWIN 0x0051FE98
-FtPointerTableState g_FtRendererStateByOffset51FE98;
+/* Origine : 0x0051FE98 g_FtRendererStateByOffset51FE98. */
+/** Chaîne d'indices des ressources du moteur de rendu. */
+FtPointerTableState g_render_resource_index_chain;
 
-// GLOBAL: FUNWIN 0x0054F970
-int32_t g_FtInitializationStatusByOffset54F970;
+/* Origine : 0x0054F970 g_FtInitializationStatusByOffset54F970. */
+/** Mis à 1 quand un message d'erreur graphique est écrit (mode graphique refusé) et lu par aucun
+ *  code ; remis à 0 à l'initialisation du jeu. */
+int32_t g_game_unread_graphics_error_flag;
 
-// GLOBAL: FUNWIN 0x00552F20
-FtAddress32 g_FtCarObjectTransformRecordBaseByOffset552F20;
+/* Origine : 0x00552F20 g_FtCarObjectTransformRecordBaseByOffset552F20. */
+/** Transformations des objets voiture (32 octets par voiture : position, angles), allouées à la
+ *  création du monde. */
+FtAddress32 g_race_car_object_transforms;
 
 /* Origine : 0x00553000 g_FtFrameWidth. */
 uint32_t g_frame_width;
 
-// GLOBAL: FUNWIN 0x00553280
-int32_t g_FtRaceParticipantProcessingCountByOffset553280;
+/* Origine : 0x00553280 g_FtRaceParticipantProcessingCountByOffset553280. */
+/** Nombre de lignes du tableau des résultats : participants arrivés ou éliminés. */
+int32_t g_race_result_row_count;
 
 /* Origine : 0x00563C10 g_FtFrameHeight. */
 uint32_t g_frame_height;
@@ -217,9 +226,11 @@ FtAddress32 g_frame_buffer;
 /* Origine : 0x0058C3C0 g_FtGraphicsErrorBufferAnchor. */
 char g_graphics_error_buffer_anchor[256];
 
-// GLOBAL: FUNWIN 0x005C80B0
+/* Origine : 0x005C80B0 g_FtLftFontSlotLoadedByOffset5C80B0. */
 /* Thirty 1600-byte font slots form one contiguous arena. */
-int32_t g_FtLftFontSlotLoadedByOffset5C80B0[13093];
+/** Arène des polices LFT : trente emplacements de 1 600 octets, lus par lft_font.c au travers de
+ *  ses vues. */
+int32_t g_render_lft_font_slots[13093];
 
 /* END BATCH-PORTED GLOBAL STATE */
 
@@ -257,18 +268,22 @@ extern uint8_t g_FtRasterizerLookupTableByOffset4BAD64[4];
 /* Storage for 0x004BE768 is owned by main_menu_runtime.c. */
 
 
-// GLOBAL: FUNWIN 0x0051FC88
-FtPointerTableState g_FtPointerTableFreeCursorByOffset51FC88;
+/* Origine : 0x0051FC88 g_FtPointerTableFreeCursorByOffset51FC88. */
+/** Table des blocs alloués par ft_render_allocate_pointer_table_memory (un pointeur par
+ *  emplacement). */
+FtPointerTableState g_render_allocation_table;
 
-// GLOBAL: FUNWIN 0x00520360
-FtPointerTableState g_FtResourceLookupStateByOffset520360;
+/* Origine : 0x00520360 g_FtResourceLookupStateByOffset520360. */
+/** Table de recherche des ressources du moteur de rendu. */
+FtPointerTableState g_render_resource_lookup_table;
 
 
 /* Origine : 0x00520380 g_FtRendererResourceNextSlot. */
 FtPointerTableState g_render_resource_next_slot;
 
-// GLOBAL: FUNWIN 0x005203B8
-FtPointerTableState g_FtResourceRecordStateByOffset5203B8;
+/* Origine : 0x005203B8 g_FtResourceRecordStateByOffset5203B8. */
+/** Table des enregistrements de ressource du moteur de rendu. */
+FtPointerTableState g_render_resource_record_table;
 
 
 /* Origine : 0x00563DD0 g_FtCarMeshAssetTableAnchor. */
@@ -573,8 +588,9 @@ FtAddress32 g_sim_weather_spatial_owners;
 /* Origine : 0x00563BF8 g_FtObservedAbsoluteData_00563BF8. */
 int32_t g_race_panel_picture_pitch;
 
-// GLOBAL: FUNWIN 0x00563CF4
-long g_FtObservedAbsoluteData_00563CF4;
+/* Origine : 0x00563CF4 g_FtObservedAbsoluteData_00563CF4. */
+/** Phase de la météo (objets de pluie et d'éclair). */
+long g_sim_weather_phase;
 
 /* Origine : 0x0058C8A8 g_FtObservedAbsoluteData_0058C8A8. */
 int32_t g_race_ghost_car_sound_handle;

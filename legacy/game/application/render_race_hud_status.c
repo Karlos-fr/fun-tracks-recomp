@@ -154,7 +154,7 @@ void ft_app_render_race_hud_status(long car_index, void *effect_context)
         ft_render_software_renderer_dispatch1c(FT_HUD_g_FtHudResourceTable[0],position,0);
         g_FtActiveColorLookupTableByOffset5C80A8=g_FtRendererStateByOffset568C34;
 
-        if (g_FtRaceControlTimeValueByOffset552E48==(-1.0)) {
+        if (g_race_start_countdown_time==(-1.0)) {
             car=FT_HUD_FT_CAR_BASE+car_index*FT_HUD_FT_CAR_STATUS_STRIDE;
             ft_render_lft_text(ft_app_format_race_time(FT_HUD_FT_D(car,0x3a4)),
                 FT_HUD_g_FtHudIconTable[g_race_render_configuration_index],left+7,
@@ -167,7 +167,7 @@ void ft_app_render_race_hud_status(long car_index, void *effect_context)
         position[0]=(left+7)<<8;
         position[1]=(FT_HUD_g_FtHudPositionTableB[0]+top)<<8;
         ft_render_software_renderer_dispatch1c(FT_HUD_g_FtHudResourceTable[1],position,0);
-        if ((-1.0) == g_FtRaceControlTimeValueByOffset552E48) {
+        if ((-1.0) == g_race_start_countdown_time) {
             car=FT_HUD_FT_CAR_BASE+car_index*FT_HUD_FT_CAR_STATUS_STRIDE;
             if (FT_HUD_FT_L(car,0x374)==0) {
                 ft_render_lft_text(ft_app_format_race_time(FT_HUD_FT_D(car,0x3ac)),
@@ -333,7 +333,7 @@ void ft_app_render_race_hud_status(long car_index, void *effect_context)
         ft_render_software_renderer_dispatch1c(((long *)&g_race_resource_handles[14])[1+FT_HUD_FT_L(car,0x540)],position,0);
     }
     car=FT_HUD_FT_CAR_BASE+car_offset;
-    if (FT_HUD_FT_L(car, 0x528) == 0 && g_FtRaceControlTimeValueByOffset552E48 == (-1.0)) {
+    if (FT_HUD_FT_L(car, 0x528) == 0 && g_race_start_countdown_time == (-1.0)) {
         local_value = FT_HUD_FT_L(car, 0x364);
         if (local_value >= 0) {
             table_index = FT_HUD_FT_L(((unsigned char *)(void *)(*(FtAddress32 *)(g_track_region_name + 0x20))), local_value * 0x18);
@@ -461,10 +461,10 @@ void ft_app_render_race_hud_status(long car_index, void *effect_context)
         }
     }
 
-    if ((g_FtRaceControlTimeValueByOffset552E48 < 50.0) ||
-            (100.0 <= g_FtRaceControlTimeValueByOffset552E48)) {
-        if (100.0 <= g_FtRaceControlTimeValueByOffset552E48 &&
-                g_FtRaceControlTimeValueByOffset552E48 < 150.0) {
+    if ((g_race_start_countdown_time < 50.0) ||
+            (100.0 <= g_race_start_countdown_time)) {
+        if (100.0 <= g_race_start_countdown_time &&
+                g_race_start_countdown_time < 150.0) {
             if (FT_HUD_g_FtHudSequenceState == 0) {
                 car = FT_HUD_FT_CAR_BASE+car_offset;
                 ft_sound_start_positional_sound(0, 4, 0, 0, 0x10000, 0x55f0, 0,
@@ -479,8 +479,8 @@ void ft_app_render_race_hud_status(long car_index, void *effect_context)
         position[1]=(FT_HUD_g_FtHudPositionTableB[25]+top)<<8;
         ft_render_software_renderer_dispatch1c(resource,position,0);
 
-        } else if (150.0 <= g_FtRaceControlTimeValueByOffset552E48 &&
-                   g_FtRaceControlTimeValueByOffset552E48 < 200.0) {
+        } else if (150.0 <= g_race_start_countdown_time &&
+                   g_race_start_countdown_time < 200.0) {
             if (FT_HUD_g_FtHudSequenceState == 1) {
                 car = FT_HUD_FT_CAR_BASE+car_offset;
                 ft_sound_start_positional_sound(0, 4, 0, 0, 0x10000, 0x55f0, 0,
@@ -495,7 +495,7 @@ void ft_app_render_race_hud_status(long car_index, void *effect_context)
         position[1]=(FT_HUD_g_FtHudPositionTableB[25]+top)<<8;
         ft_render_software_renderer_dispatch1c(resource,position,0);
 
-        } else if (g_FtRaceControlTimeValueByOffset552E48 == (-1.0) &&
+        } else if (g_race_start_countdown_time == (-1.0) &&
                    g_ghost_frame_time < 250.0) {
             if (FT_HUD_g_FtHudSequenceState == 2) {
                 car = FT_HUD_FT_CAR_BASE+car_offset;

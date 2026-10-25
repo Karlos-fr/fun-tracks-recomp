@@ -265,14 +265,16 @@ int ft_app_shutdown_graphics_and_input(void)
  */
 /* Origine : 0x00493700 g_FtHighResolutionTimerAvailable. */
 long g_app_high_resolution_timer_available = 0;
-// GLOBAL: FUNWIN 0x00493704
-long g_FtObservedAbsoluteData_00493704 = 1;
+/* Origine : 0x00493704 g_FtObservedAbsoluteData_00493704. */
+/** Mot (1) lu par aucun code, après g_app_high_resolution_timer_available. */
+long g_app_unused_after_timer_flag = 1;
 /* Origine : 0x00493708 g_FtFullscreenGraphicsModeEnabled. */
 int32_t g_app_fullscreen_graphics_mode_enabled = 1;
 /* Origine : 0x0049370C g_FtGraphicsModeSwitchInProgress. */
 long g_graphics_mode_switch_in_progress = 0;
-// GLOBAL: FUNWIN 0x00493710
-long g_FtObservedAbsoluteData_00493710 = 0;
+/* Origine : 0x00493710 g_FtObservedAbsoluteData_00493710. */
+/** Mot lu par aucun code, après g_graphics_mode_switch_in_progress. */
+long g_app_unused_after_mode_switch_flag = 0;
 /* Origine : 0x00493714 g_FtApplicationLifecyclePhase. */
 long g_application_lifecycle_phase = 0;
 /* Origine : 0x00493718 g_FtSoundWindow. */

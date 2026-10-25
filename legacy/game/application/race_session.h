@@ -15,7 +15,7 @@ void ft_app_rebuild_special_level_mesh_records(void);
 void ft_app_initialize_800x405_byte_band_lookup(void);
 void ft_app_load_ghost_car_recording(void);
 void ft_app_reload_session_resources(void);
-void ReleaseRendererSessionResourcesByOffset420980(void);
+void ft_app_release_renderer_session_resources(void);
 
 typedef struct FtPlacementMeshRecord {
     uint32_t unknown_00;
@@ -71,7 +71,7 @@ extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
 extern long g_FtRaceSetupStateByOffset5530A8;
 extern long g_ghost_recording_buffer_full;
 extern long g_race_frame_counter;
-extern long g_FtRaceParticipantProcessingCountByOffset553280;
+extern long g_race_result_row_count;
 extern long g_race_timing_state;
 extern long g_FtPauseMenuSelectionByOffset563C04;
 extern long g_app_simulation_threshold_reached;
@@ -146,7 +146,7 @@ extern long ft_render_graphics_backend_dispatch30(unsigned long state_address);
 extern long ft_gfx_present_frame(void);
 extern long ft_audio_stop_cd_audio_playback(void);
 extern void ft_track_release_loaded_srf_buffer(void);
-extern void ReleaseRendererSessionResourcesByOffset420980(void);
+extern void ft_app_release_renderer_session_resources(void);
 extern long ft_track_release_five_global_work_allocations(void);
 extern void ft_scene_shutdown_world_memory_pools(void);
 extern long ft_audio_shutdown_sound_system(void);
@@ -160,7 +160,7 @@ extern long ft_file_write_exact_file_contents(
     void *destination,
     long byte_count);
 extern unsigned char g_graphics_backend_config_block[768];
-extern FtAddress32 g_FtSessionTrackedAllocationByOffset525E94;
+extern FtAddress32 g_race_source_picture_buffer;
 extern long g_FtRaceModeByOffset552F10;
 extern FtAddress32 g_frame_buffer;
 
@@ -214,7 +214,7 @@ extern void ft_app_update_eligible_car_race_times(void);
 
 extern long ft_gfx_configure_race_graphics_mode(void);
 
-extern double g_FtRaceControlTimeValueByOffset552E48;
+extern double g_race_start_countdown_time;
 
 extern double g_app_simulation_frame_delta;
 
@@ -481,7 +481,7 @@ void ft_app_rebuild_special_level_mesh_records(void);
 void ft_app_initialize_800x405_byte_band_lookup(void);
 void ft_app_load_ghost_car_recording(void);
 void ft_app_reload_session_resources(void);
-void ReleaseRendererSessionResourcesByOffset420980(void);
+void ft_app_release_renderer_session_resources(void);
 void ft_app_shutdown_game_core(void);
 double ft_app_compute_frame_delta(void);
 void ft_app_update_frame_and_race_timers(void);
@@ -495,7 +495,7 @@ void ft_app_handle_race_elimination(void);
 void ft_app_emit_car_recovery_sound_and_particles(long car_index);
 
 extern long g_application_clock_milliseconds;
-extern long g_FtInitializationStatusByOffset54F970;
+extern long g_game_unread_graphics_error_flag;
 #endif
 
 /* Deferred in the canonical C to preserve the existing compiler context. */
@@ -541,6 +541,6 @@ extern int32_t g_sim_participant0_speed_range_flag;
 extern int32_t g_sim_participant1_speed_range_flag;
 extern int32_t g_race_speed_range_rule_mode;
 extern long g_FtRaceParticipantCountByOffset5287F8;
-extern unsigned char g_FtObservedAbsoluteData_0058C3B0[4];
+extern unsigned char g_race_unread_ghost_comparison[4];
 
 #endif

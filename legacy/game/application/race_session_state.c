@@ -28,7 +28,7 @@ void ft_app_initialize_race_session_state(void)
     long *clear_cursor;
 
     missing_value = -1;
-    g_FtRaceParticipantProcessingCountByOffset553280 = 0;
+    g_race_result_row_count = 0;
     g_race_revealed_result_rows = 0;
     g_FtRaceSetupStateByOffset5530A8 = 0;
     g_app_simulation_threshold_reached = 0;

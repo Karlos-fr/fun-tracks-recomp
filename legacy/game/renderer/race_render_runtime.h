@@ -28,7 +28,7 @@ typedef char AuxSize[(sizeof(FtRenderAuxRecord)==0xc8)?1:-1];
 extern int32_t g_graphics_width;
 extern int32_t g_sim_active_car_count;
 extern FtAddress32 g_car_auxiliary_state_base;
-extern int32_t g_FtInitializationStatusByOffset54F970;
+extern int32_t g_game_unread_graphics_error_flag;
 extern char g_graphics_error_buffer_anchor[256];
 extern int32_t g_race_is_two_players;
 extern int32_t g_sim_participant0_speed_range_flag;

@@ -154,13 +154,13 @@ typedef struct FtSizedAllocationCopySlotPartial {
 
 
 extern FtResourceLookupRecord g_render_default_resource_lookup_record;
-extern FtPointerTableState g_FtPointerTableFreeCursorByOffset51FC88;
+extern FtPointerTableState g_render_allocation_table;
 extern FtPointerTableState g_render_resource_next_slot;
-extern FtPointerTableState g_FtRendererStateByOffset51FE30;
+extern FtPointerTableState g_render_variant_table;
 /* This declaration order preserves the lookup CMP operands and exact neighbors
  * under MSVC 4.2 /O2. See historical/0045F8E0/summary.json. */
-extern FtPointerTableState g_FtResourceLookupStateByOffset520360;
-extern FtPointerTableState g_FtResourceRecordStateByOffset5203B8;
+extern FtPointerTableState g_render_resource_lookup_table;
+extern FtPointerTableState g_render_resource_record_table;
 
 FtAddress32 ft_render_allocate_memory_if_nonzero(unsigned long size);
 
@@ -487,7 +487,7 @@ typedef struct FtResourceRecordReferenceHeader {
 
 
 /* Keep the cursor in its existing contiguous data owner. */
-extern FtPointerTableState g_FtRendererStateByOffset51FE98;
+extern FtPointerTableState g_render_resource_index_chain;
 
 void InitializeRendererStateByOffset51FE98(void);
 void ft_render_build_resource_index_chain_name(char *destination, long chain_index);

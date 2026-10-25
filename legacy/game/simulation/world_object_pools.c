@@ -122,7 +122,7 @@ void ft_sim_initialize_world_object_slot_pool(void)
 
 #define g_app_selected_track_index g_app_selected_track_index
 #define g_FtWeatherMode g_race_speed_range_rule_mode
-#define g_FtWeatherState (g_FtObservedAbsoluteData_00563CF4)
+#define g_FtWeatherState (g_sim_weather_phase)
 #define g_FtMainMemoryArena g_FtMainMemoryArenaByOffset55307C
 #define g_FtCameraCount g_race_player_view_count
 #define g_FtWeatherBoundsPrimary g_race_level_info

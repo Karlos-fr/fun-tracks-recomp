@@ -2069,7 +2069,7 @@ FtWorldMemoryRegionDescriptor g_world_memory_region_descriptors[500];
  * transforms (0x00448AC0-0x0044B595). */
 
 /* Data of other files used by the geometry and command routines. */
-extern long g_FtRenderDataByOffset5C43C0;
+extern long g_race_world_render_data;
 extern FtAddress32 g_FtRenderDataByOffset5C5384;
 extern FtAddress32 g_FtRenderDataByOffset5C53C4;
 extern unsigned char g_FtSoftwareRasterizerStatePartial5C4338[128];
@@ -5194,7 +5194,7 @@ void ProcessRenderDataByOffset5C5384(void)
 // FUNCTION: FUNWIN 0x0044CBF0
 void ProcessRenderDataByOffset5C43C0(void)
 {
-    ProcessRenderDataByOffset44CC50(g_FtRenderDataByOffset5C43C0, 0);
+    ProcessRenderDataByOffset44CC50(g_race_world_render_data, 0);
 }
 
 // FUNCTION: FUNWIN 0x0044CC10
@@ -5206,7 +5206,7 @@ void ProcessRenderDataByOffset5C5384WithOffset50(void)
 // FUNCTION: FUNWIN 0x0044CC30
 void ProcessRenderDataByOffset5C43C0WithOffset50(void)
 {
-    ProcessRenderDataByOffset44CC50(g_FtRenderDataByOffset5C43C0, 80);
+    ProcessRenderDataByOffset44CC50(g_race_world_render_data, 80);
 }
 
 // FUNCTION: FUNWIN 0x0044CC50
@@ -5416,7 +5416,7 @@ void __cdecl ft_scene_emit_triangle_renderer_bucket_payload36(void)
     payload->third_x = vertices[third];
     payload->third_y = vertices[third + 1];
     payload->command_value = ((long *)g_render_current_command_cursor)[4];
-    payload->render_data = (unsigned char *)g_FtRenderDataByOffset5C43C0;
+    payload->render_data = (unsigned char *)g_race_world_render_data;
     if (*(short *)(g_render_current_world_record + 30) >= 100) {
         bucket = (depth >> 4) - 76;
         if (bucket < 0) bucket = 0;
@@ -5481,7 +5481,7 @@ void __cdecl ft_scene_emit_opcode7_renderer_bucket_payload68(void)
         payload->second_x_24 = command->second_x_10;
         payload->second_y_28 = command->second_y_14;
 
-        payload->render_data_30 = (unsigned char *)g_FtRenderDataByOffset5C43C0;
+        payload->render_data_30 = (unsigned char *)g_race_world_render_data;
         depth = triplet_base[triplet_offset + 2];
         perspective_factor = 4.0f / (float)depth;
         payload->perspective_a_34 =
@@ -5978,7 +5978,7 @@ void __cdecl ft_scene_emit_type2_renderer_bucket_payload(void)
         payload->triplet_y = triplet_base[triplet_offset + 1];
         payload->command_value = command[2];
         payload->render_data =
-            (unsigned char *)g_FtRenderDataByOffset5C43C0;
+            (unsigned char *)g_race_world_render_data;
         bucket_index *= 3;
         if (*(short *)(g_render_current_world_record + 30) >= 100) {
             bucket_index = (bucket_index >> 4) - 92;

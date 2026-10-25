@@ -231,12 +231,12 @@ void ft_gfx_initialize_menu_scene_resources(void)
         FtAddress32 cursor;
 
         g_FtAlias_g_FtObservedAbsoluteData_004BE5F4_004BE60C = 5;
-        cursor = (FtAddress32)((unsigned char *)&(*(unsigned long *)((unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0 + 0x4)) + 8);
+        cursor = (FtAddress32)((unsigned char *)&(*(unsigned long *)((unsigned char *)g_render_lft_font_slots + 0x4)) + 8);
         do {
             *(FtAddress32 *)(uintptr_t)cursor = 1;
             cursor += 0x640;
             *(FtAddress32 *)(uintptr_t)(cursor - 0x63c) = 0;
-        } while (cursor < (FtAddress32)((unsigned char *)&(*(unsigned long *)((unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0 + 0x4)) + 16008));
+        } while (cursor < (FtAddress32)((unsigned char *)&(*(unsigned long *)((unsigned char *)g_render_lft_font_slots + 0x4)) + 16008));
     }
 
     g_FtAlias_g_FtObservedAbsoluteData_004BE86C_004BE870 =

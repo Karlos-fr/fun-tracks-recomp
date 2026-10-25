@@ -172,7 +172,7 @@ typedef struct FtSoftwareResourceDescriptor {
 /* ---- Globals -------------------------------------------------------- */
 
 extern int32_t g_script_player_memory_arena_index;
-extern int32_t g_FtMaxDoubledChunkSizeByOffset4C4C54;
+extern int32_t g_app_max_doubled_chunk_size;
 extern int32_t g_app_max_sixfold_li00_chunk_size;
 extern FtAddress32 g_app_li00_record_table;
 extern FtAddress32 g_app_li02_record_table;
@@ -239,7 +239,7 @@ extern FtCodePtr32 g_FtImportDestroyWindow;
 
 extern uint8_t g_FtObservedDataBlock_00404A40_004C50D0[5];
 extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
-extern FtAddress32 g_FtColorLookupTableByOffset525E64;
+extern FtAddress32 g_race_color_lookup_table;
 
 /* ---- External routines ---------------------------------------------- */
 

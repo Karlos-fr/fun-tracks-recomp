@@ -159,7 +159,7 @@ extern int32_t g_FtCheatIndexCountByOffset4BE858;
 extern int32_t g_FtCheatIndexOrderByOffset4BE6E0[11];
 extern int32_t g_FtCheatSelectionRefreshFlagByOffset4BE728;
 extern int32_t g_FtCheatStateDirtyFlagByOffset4BE58C;
-extern FtAddress32 g_FtColorLookupTableByOffset525E64;
+extern FtAddress32 g_race_color_lookup_table;
 /* Raw owner storage; FtDisplayDimensions provides the established 8-byte view. */
 extern uint8_t g_display_dimensions[24];
 extern uint32_t g_FtDisplayModeIndexByOffset4BE730;
@@ -215,7 +215,7 @@ extern uint8_t g_FtObservedAbsoluteData_0047DC60[4];
 extern int g_FtMenuFramebufferClearField1;
 extern uint8_t g_FtObservedAbsoluteData_004BE5B8[36];
 extern unsigned char g_keyboard_scan_code_names[];
-extern int32_t g_FtLftFontSlotLoadedByOffset5C80B0[13093];
+extern int32_t g_render_lft_font_slots[13093];
 extern void (__cdecl *g_render_default_transition_callbacks[5])(long unused, unsigned char code);
 extern uint8_t g_render_default_auxiliary_table[256];
 extern int16_t g_render_default_transitions[25][32];

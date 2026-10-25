@@ -98,7 +98,7 @@ int32_t ft_app_initialize_script_player_from_li_chunks(
     }
     g_app_li01_scratch_buffer = ft_platform_allocate_named_memory_arena_block(
         g_script_player_memory_arena_index,
-        (uint32_t)g_FtMaxDoubledChunkSizeByOffset4C4C54);
+        (uint32_t)g_app_max_doubled_chunk_size);
     if (g_app_li01_scratch_buffer == 0u) {
         return -1;
     }
@@ -174,10 +174,10 @@ void ft_app_update_maximum_doubled_chunk_size(FtAddress32 chunk_address)
     int32_t required;
 
     chunk = (const FtChunkHeader *)(uintptr_t)chunk_address;
-    maximum = g_FtMaxDoubledChunkSizeByOffset4C4C54;
+    maximum = g_app_max_doubled_chunk_size;
     required = chunk->size * 2;
     if (maximum < required) {
-        g_FtMaxDoubledChunkSizeByOffset4C4C54 = required;
+        g_app_max_doubled_chunk_size = required;
     }
 }
 
@@ -1341,7 +1341,7 @@ void ft_app_submit_render_placement_record(FtRenderPlacementRecord *record, FtAd
     }
 
     saved_context = g_FtActiveColorLookupTableByOffset5C80A8;
-    g_FtActiveColorLookupTableByOffset5C80A8 = g_FtColorLookupTableByOffset525E64;
+    g_FtActiveColorLookupTableByOffset5C80A8 = g_race_color_lookup_table;
 
     if ((*(int32_t *)(g_FtObservedDataBlock_00404A40_004C50F8 + 0x8)) != 0) {
         ft_render_lft_text(

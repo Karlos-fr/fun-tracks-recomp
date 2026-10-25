@@ -126,7 +126,7 @@ extern long g_menu_sound_output_level;
 extern long g_menu_sound_available;
 extern long g_FtMenuSoundInitializationField04;
 extern short g_FtMenuSoundInitializationField08;
-extern int32_t g_FtLftFontSlotLoadedByOffset5C80B0[13093];
+extern int32_t g_render_lft_font_slots[13093];
 extern FtAddress32 g_gfx_byte_band_lookup_base;
 extern FtSoundRequestPartial g_gfx_non_positional_sound_request;
 extern double g_gfx_previous_scaled_application_clock;

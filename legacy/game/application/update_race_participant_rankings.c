@@ -13,8 +13,10 @@
 /* Keep the extent check at the former array definition: it also preserves
  * the following ranking routine's MSVC declaration context. */
 
-// GLOBAL: FUNWIN 0x0058C3B0
-uint8_t g_FtObservedAbsoluteData_0058C3B0[4];
+/* Origine : 0x0058C3B0 g_FtObservedAbsoluteData_0058C3B0. */
+/** Comparaison avec le fantôme à l'arrivée (1 : le fantôme est devant, 2 : le joueur), écrite et
+ *  lue par aucun code. */
+uint8_t g_race_unread_ghost_comparison[4];
 
 /* Tracking declarations are read here so the 21 existing bodies keep their context. */
 #undef FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS
@@ -294,11 +296,11 @@ void ft_app_update_race_participant_rankings(void)
             participant = FT_CAR_STATE_AT(0);
             if (threshold_value > first_key) {
                 participant->first_rank_39c = 2;
-                FT_LONG_IN(g_FtObservedAbsoluteData_0058C3B0) = 1;
+                FT_LONG_IN(g_race_unread_ghost_comparison) = 1;
                 return;
             }
             participant->first_rank_39c = 1;
-            FT_LONG_IN(g_FtObservedAbsoluteData_0058C3B0) = 2;
+            FT_LONG_IN(g_race_unread_ghost_comparison) = 2;
         }
     }
 }

@@ -123,7 +123,7 @@ void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
                 FT_CHANGE_CAR_MESH_FOR_STATE_L(car, 0x528) = 1;
                 car = FT_CHANGE_CAR_MESH_FOR_STATE_CAR_BASE_26B40 + car_offset;
                 FT_CHANGE_CAR_MESH_FOR_STATE_L(car, 0x3a0) = FT_CHANGE_CAR_MESH_FOR_STATE_L(car, 0x39c);
-                g_FtRaceParticipantProcessingCountByOffset553280++;
+                g_race_result_row_count++;
                 if (car_index == 0 || (car_index == 1 && g_race_is_two_players == 1)) {
                     FT_CHANGE_CAR_MESH_FOR_STATE_DISTANCE_WORD_26B40(0) = 0;
                     FT_CHANGE_CAR_MESH_FOR_STATE_DISTANCE_WORD_26B40(1) = 0;

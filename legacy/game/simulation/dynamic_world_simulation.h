@@ -595,7 +595,7 @@ typedef struct FtSuperPlotBoundsRecordPartial {
 
 /* update dynamic world object type3 views. */
 extern FtAddress32 g_car_world_object_base;
-extern FtAddress32 g_FtCarObjectTransformRecordBaseByOffset552F20;
+extern FtAddress32 g_race_car_object_transforms;
 extern long g_keyboard_cheat_toggle_flags[28];
 extern unsigned char g_app_flying_parts_smoke_frames[400];
 extern FtAddress32 g_car_auxiliary_state_base;
@@ -737,7 +737,7 @@ extern int32_t g_track_world_frame_intervals[7];
 extern int32_t g_FtRemainingRaceParticipantCountByOffset527F24;
 extern float g_dynamic_world_frame_accumulator;
 extern uint8_t g_dynamic_world_objects[20000];
-extern double g_FtRaceControlTimeValueByOffset552E48;
+extern double g_race_start_countdown_time;
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_OBJECTS \
     ((FtDynamicWorldObject *)&g_dynamic_world_objects[0])
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_OBJECTS_END \
@@ -753,7 +753,7 @@ extern double g_FtRaceControlTimeValueByOffset552E48;
     (*(int32_t *)(g_track_region_name + 0x38))
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_SELECTED_TRACK_INDEX g_app_selected_track_index
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_SELECTION_MODE g_FtCdTrackSelectionByOffset527F6C
-#define FT_DYNAMIC_WORLD_OBJECT_UPDATE_RACE_CONTROL_TIME g_FtRaceControlTimeValueByOffset552E48
+#define FT_DYNAMIC_WORLD_OBJECT_UPDATE_RACE_CONTROL_TIME g_race_start_countdown_time
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_ACTIVE_CAR_COUNT (*(int32_t *)&g_sim_active_car_count)
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_CAR_STATES \
     ((FtWorldUpdateCarPartial *)(uintptr_t)g_car_state_base)
@@ -1262,7 +1262,7 @@ extern int abs(int value);
 
 extern FtAddress32 g_level_shd_aligned_allocation;
 extern int g_race_speed_range_rule_mode;
-extern long g_FtObservedAbsoluteData_00563CF4;
+extern long g_sim_weather_phase;
 extern double g_ghost_frame_time;
 extern int g_sim_participant0_speed_range_flag;
 extern uint8_t g_sim_weather_sound_handles[8];
@@ -1303,7 +1303,7 @@ extern uint8_t g_sim_weather_sound_handles[8];
 #define FT_WEATHER_OBJECT_UPDATE_RACE_MODE g_race_is_two_players
 #define FT_WEATHER_OBJECT_UPDATE_SOUND_BASE g_level_color_file_buffer
 #define FT_WEATHER_OBJECT_UPDATE_CAMERA_COUNT (*(int *)(&g_race_player_view_count))
-#define FT_WEATHER_OBJECT_UPDATE_WEATHER_PHASE (g_FtObservedAbsoluteData_00563CF4)
+#define FT_WEATHER_OBJECT_UPDATE_WEATHER_PHASE (g_sim_weather_phase)
 #define FT_WEATHER_OBJECT_UPDATE_PHASE_LIMIT g_ghost_frame_time
 #define FT_WEATHER_OBJECT_UPDATE_OWNER_BASE g_sim_weather_spatial_owners
 #define FT_WEATHER_OBJECT_UPDATE_EFFECT ((int *)g_FtDynamicEffectCommand)
@@ -1336,7 +1336,7 @@ typedef struct FtWeatherSystemCarPartial {
 } FtWeatherSystemCarPartial;
 #pragma pack(pop)
 extern long g_app_simulation_threshold_reached;
-extern long g_FtRaceParticipantProcessingCountByOffset553280;
+extern long g_race_result_row_count;
 extern double g_race_elapsed_seconds;
 extern unsigned char g_race_hud_slot_timers[80];
 extern long g_FtRaceSetupStateByOffset5530A8;
@@ -1349,7 +1349,7 @@ extern long g_FtRaceSetupStateByOffset5530A8;
 #define FT_WEATHER_SYSTEM_UPDATE_SIMULATION_THRESHOLD_REACHED g_app_simulation_threshold_reached
 #define FT_WEATHER_SYSTEM_UPDATE_WEATHER_STAGE_TIMER g_race_result_reveal_width
 #define FT_WEATHER_SYSTEM_UPDATE_SELECTION_MODE g_FtCdTrackSelectionByOffset527F6C
-#define FT_WEATHER_SYSTEM_UPDATE_PARTICIPANT_PROCESSING_COUNT g_FtRaceParticipantProcessingCountByOffset553280
+#define FT_WEATHER_SYSTEM_UPDATE_PARTICIPANT_PROCESSING_COUNT g_race_result_row_count
 #define FT_WEATHER_SYSTEM_UPDATE_WEATHER_STAGE_INDEX g_race_result_reveal_row
 #define FT_WEATHER_SYSTEM_UPDATE_OBSERVED_FRAME_VALUE g_race_ghost_time_cs
 #define FT_WEATHER_SYSTEM_UPDATE_RACE_ELAPSED_SECONDS g_race_elapsed_seconds

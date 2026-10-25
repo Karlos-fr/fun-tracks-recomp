@@ -16,15 +16,15 @@ int ft_app_load_level_data_bundle(void);
 extern FtAddress32 g_car_state_base;
 extern FtAddress32 g_car_motion_base;
 extern FtAddress32 g_car_world_object_base;
-extern FtAddress32 g_FtColorLookupTableByOffset525E64;
+extern FtAddress32 g_race_color_lookup_table;
 extern long g_race_is_two_players;
-extern FtAddress32 g_FtRaceLargeWorkBufferByOffset563D40;
-extern FtAddress32 g_FtRaceSmallWorkBufferBByOffset563D88;
-extern FtAddress32 g_FtRaceSmallWorkBufferAByOffset563D90;
+extern FtAddress32 g_race_large_work_buffer;
+extern FtAddress32 g_race_small_work_buffer_b;
+extern FtAddress32 g_race_small_work_buffer_a;
 extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
 extern FtAddress32 g_race_participant_base;
 extern FtAddress32 g_level_color_file_buffer;
-extern FtAddress32 g_FtRenderDataByOffset5C43C0;
+extern FtAddress32 g_race_world_render_data;
 extern FtAddress32 g_level_shadow_data;
 
 #endif

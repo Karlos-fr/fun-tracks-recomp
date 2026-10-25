@@ -244,12 +244,12 @@ void ft_app_process_multiplayer_sync_stage2(void *state, void *session_state)
     long remapped_index;
     long *value_source;
 
-    packet = g_FtObservedAbsoluteData_004C0B50;
+    packet = g_net_stage2_message;
 
     if (*(long *)state == 3) {
         message_size = 1024;
         ft_net_receive_direct_play_message(&player_index, packet, &message_size, 1);
-        *(long *)g_FtObservedAbsoluteData_004C0B50 = 8;
+        *(long *)g_net_stage2_message = 8;
         message_size = 4;
         i = 0;
         if (g_net_active_direct_play_player_count > 0) {
@@ -337,7 +337,7 @@ void ft_app_process_multiplayer_sync_stage3(void *state)
 
     if (*(long *)state == 3) {
         player = 0;
-        (*(long *)g_FtObservedAbsoluteData_004C1B50) = 0;
+        (*(long *)g_net_stage3_message) = 0;
         if (g_net_active_direct_play_player_count > 0) {
             do {
                 if (g_net_active_direct_play_player_flags[player] != 0) {
@@ -345,20 +345,20 @@ void ft_app_process_multiplayer_sync_stage3(void *state)
                     message_size = 1024;
                     if (ft_net_receive_direct_play_message(
                             &player_index,
-                            &(*(long *)g_FtObservedAbsoluteData_004C1B50),
+                            &(*(long *)g_net_stage3_message),
                             &message_size,
                             0) == 1) {
                         do {
-                            if ((*(long *)g_FtObservedAbsoluteData_004C1B50) == 9) {
+                            if ((*(long *)g_net_stage3_message) == 9) {
                                 g_FtSessionEntryFlags5C3240[player_index] = 1;
                             }
 
-                            (*(long *)g_FtObservedAbsoluteData_004C1B50) = 0;
+                            (*(long *)g_net_stage3_message) = 0;
                             player_index = player;
                             message_size = 1024;
                         } while (ft_net_receive_direct_play_message(
                                      &player_index,
-                                     &(*(long *)g_FtObservedAbsoluteData_004C1B50),
+                                     &(*(long *)g_net_stage3_message),
                                      &message_size,
                                      0) == 1);
                     }
@@ -375,12 +375,12 @@ void ft_app_process_multiplayer_sync_stage3(void *state)
         }
 
         if (g_net_active_direct_play_player_count == ready_count) {
-            (*(long *)g_FtObservedAbsoluteData_004C1B50) = 10;
+            (*(long *)g_net_stage3_message) = 10;
             message_size = 4;
             /* The scan index now holds the number of players scanned. */
             player_index = player;
             for (player = 0; player < g_net_active_direct_play_player_count; ++player) {
-                ft_net_send_direct_play_message(player, &(*(long *)g_FtObservedAbsoluteData_004C1B50), message_size);
+                ft_net_send_direct_play_message(player, &(*(long *)g_net_stage3_message), message_size);
             }
             *(long *)((unsigned char *)state + 8) = 3;
             if (g_net_active_direct_play_player_count > 0) {
@@ -396,10 +396,10 @@ void ft_app_process_multiplayer_sync_stage3(void *state)
         if (g_FtSessionCounter5C3234[0] > 5) {
             g_FtSessionCounter5C3234[0] = 0;
             message_size = 4;
-            (*(long *)g_FtObservedAbsoluteData_004C1B50) = 9;
+            (*(long *)g_net_stage3_message) = 9;
             ft_net_send_direct_play_message(
                 g_FtSessionSelectedEntry5C31AC,
-                &(*(long *)g_FtObservedAbsoluteData_004C1B50),
+                &(*(long *)g_net_stage3_message),
                 4);
         }
 
@@ -407,10 +407,10 @@ void ft_app_process_multiplayer_sync_stage3(void *state)
         message_size = 1024;
         if (ft_net_receive_direct_play_message(
                 &player_index,
-                &(*(long *)g_FtObservedAbsoluteData_004C1B50),
+                &(*(long *)g_net_stage3_message),
                 &message_size,
                 0) == 1) {
-            if ((*(long *)g_FtObservedAbsoluteData_004C1B50) == 10 &&
+            if ((*(long *)g_net_stage3_message) == 10 &&
                 player_index == g_FtSessionSelectedEntry5C31AC) {
                 *(long *)((unsigned char *)state + 8) = 3;
             }
@@ -440,7 +440,7 @@ void ft_app_process_multiplayer_sync_stage4(void *state)
 
     if (*(long *)state == 3) {
         player = 0;
-        (*(long *)g_FtObservedAbsoluteData_004C2B50) = 0;
+        (*(long *)g_net_stage4_message) = 0;
         if (g_net_active_direct_play_player_count > 0) {
             do {
                 if (g_net_active_direct_play_player_flags[player] != 0) {
@@ -448,20 +448,20 @@ void ft_app_process_multiplayer_sync_stage4(void *state)
                     message_size = 1024;
                     result = ft_net_receive_direct_play_message(
                             &player_index,
-                            &(*(long *)g_FtObservedAbsoluteData_004C2B50),
+                            &(*(long *)g_net_stage4_message),
                             &message_size,
                             0);
                     while (result == 1) {
-                        if ((*(long *)g_FtObservedAbsoluteData_004C2B50) == 3) {
+                        if ((*(long *)g_net_stage4_message) == 3) {
                             g_FtSessionEntryFlags5C3240[player_index] = 1;
                         }
 
-                        (*(long *)g_FtObservedAbsoluteData_004C2B50) = 0;
+                        (*(long *)g_net_stage4_message) = 0;
                         player_index = player;
                         message_size = 1024;
                         result = ft_net_receive_direct_play_message(
                                      &player_index,
-                                     &(*(long *)g_FtObservedAbsoluteData_004C2B50),
+                                     &(*(long *)g_net_stage4_message),
                                      &message_size,
                                      0);
                     }
@@ -478,11 +478,11 @@ void ft_app_process_multiplayer_sync_stage4(void *state)
         }
 
         if (g_net_active_direct_play_player_count == ready_count) {
-            (*(long *)g_FtObservedAbsoluteData_004C2B50) = 4;
+            (*(long *)g_net_stage4_message) = 4;
             player_index = player;
             message_size = 4;
             for (player = 0; player < g_net_active_direct_play_player_count; ++player) {
-                ft_net_send_direct_play_message(player, &(*(long *)g_FtObservedAbsoluteData_004C2B50), message_size);
+                ft_net_send_direct_play_message(player, &(*(long *)g_net_stage4_message), message_size);
             }
             *(long *)((unsigned char *)state + 8) = 4;
             return;
@@ -492,10 +492,10 @@ void ft_app_process_multiplayer_sync_stage4(void *state)
         if (g_FtSessionCounter5C3234[0] > 10) {
             g_FtSessionCounter5C3234[0] = 0;
             message_size = 4;
-            (*(long *)g_FtObservedAbsoluteData_004C2B50) = 3;
+            (*(long *)g_net_stage4_message) = 3;
             ft_net_send_direct_play_message(
                 g_FtSessionSelectedEntry5C31AC,
-                &(*(long *)g_FtObservedAbsoluteData_004C2B50),
+                &(*(long *)g_net_stage4_message),
                 4);
         }
 
@@ -503,11 +503,11 @@ void ft_app_process_multiplayer_sync_stage4(void *state)
         message_size = 1024;
         result = ft_net_receive_direct_play_message(
                 &player_index,
-                &(*(long *)g_FtObservedAbsoluteData_004C2B50),
+                &(*(long *)g_net_stage4_message),
                 &message_size,
                 0);
         if (result == 1) {
-            if ((*(long *)g_FtObservedAbsoluteData_004C2B50) == 4 &&
+            if ((*(long *)g_net_stage4_message) == 4 &&
                 player_index == g_FtSessionSelectedEntry5C31AC) {
                 *(long *)((unsigned char *)state + 8) = 4;
             }
@@ -553,7 +553,7 @@ void ft_app_update_multiplayer_sync_state_machine(
 
     if (*(long *)state == 3) {
         session_base = (unsigned char *)session_records;
-        FT_DWORD_AT(g_FtObservedAbsoluteData_004C3B50, 0) = 0;
+        FT_DWORD_AT(g_net_sync_message, 0) = 0;
         /* Preserve the original immediate zero store before the player loop. */
         player = 0;
         if (g_net_active_direct_play_player_count <= 0) {
@@ -566,95 +566,95 @@ void ft_app_update_multiplayer_sync_state_machine(
                 player_index = player;
                 if (ft_net_receive_direct_play_message(
                         &player_index,
-                        g_FtObservedAbsoluteData_004C3B50,
+                        g_net_sync_message,
                         &message_size,
                         0) == 1) {
                     do {
-                        g_FtObservedAbsoluteData_005C3230 = g_FtObservedAbsoluteData_004C3B50;
-                        if (FT_DWORD_AT(g_FtObservedAbsoluteData_004C3B50, 0) == 5) {
-                            entry_index = FT_WORD_AT(g_FtObservedAbsoluteData_004C3B50, 4);
+                        g_net_sync_message_cursor = g_net_sync_message;
+                        if (FT_DWORD_AT(g_net_sync_message, 0) == 5) {
+                            entry_index = FT_WORD_AT(g_net_sync_message, 4);
                             if (entry_index >= 0 && (*(long *)(g_FtSessionRuntimeStatePartial5C30E0 + 0xc8)) > entry_index) {
                                 record = session_base + FT_PARTICIPANT_BYTE_OFFSET(entry_index);
-                                *(double *)(record + 8) = *(double *)(g_FtObservedAbsoluteData_004C3B50 + 12);
-                                packet = g_FtObservedAbsoluteData_005C3230;
+                                *(double *)(record + 8) = *(double *)(g_net_sync_message + 12);
+                                packet = g_net_sync_message_cursor;
                                 *(double *)(record + 264) = *(double *)(packet + 20);
-                                packet = g_FtObservedAbsoluteData_005C3230;
+                                packet = g_net_sync_message_cursor;
                                 *(double *)(record + 272) = *(double *)(packet + 28);
-                                packet_field = FT_WORD_AT(g_FtObservedAbsoluteData_005C3230, 6);
+                                packet_field = FT_WORD_AT(g_net_sync_message_cursor, 6);
                                 /* Keep both signed paths: the original emits JL then JLE. */
                                 if (packet_field < 0 || packet_field > 0) {
                                     FT_DWORD_AT(record, 18500) = packet_field;
                                 }
-                                packet_field = FT_WORD_AT(g_FtObservedAbsoluteData_005C3230, 8);
+                                packet_field = FT_WORD_AT(g_net_sync_message_cursor, 8);
                                 if (packet_field != 0) {
                                     g_app_pending_multiplayer_event_code = packet_field;
                                     g_app_pending_multiplayer_participant_index =
-                                        (short)ft_app_swap_zero_and_selected_session_entry_index(FT_WORD_AT(g_FtObservedAbsoluteData_005C3230, 10));
+                                        (short)ft_app_swap_zero_and_selected_session_entry_index(FT_WORD_AT(g_net_sync_message_cursor, 10));
                                 }
                                 view = (unsigned char *)view_records + FT_VIEW_BYTE_OFFSET(entry_index);
-                                packet = g_FtObservedAbsoluteData_005C3230;
+                                packet = g_net_sync_message_cursor;
                                 *(double *)(view + 40) = *(double *)(packet + 36);
-                                packet = g_FtObservedAbsoluteData_005C3230;
+                                packet = g_net_sync_message_cursor;
                                 *(double *)(view + 48) = *(double *)(packet + 44);
                                 *(double *)(view + 64) = *(double *)(view + 56);
                                 *(double *)(view + 88) = *(double *)(view + 80);
-                                packet = g_FtObservedAbsoluteData_005C3230;
+                                packet = g_net_sync_message_cursor;
                                 *(double *)(view + 56) = *(double *)(packet + 52);
-                                packet = g_FtObservedAbsoluteData_005C3230;
+                                packet = g_net_sync_message_cursor;
                                 *(double *)(view + 80) = *(double *)(packet + 60);
-                                packet = g_FtObservedAbsoluteData_005C3230;
+                                packet = g_net_sync_message_cursor;
                                 /* Native double transfers still emit high-word-first integer MOVs.
                                  * Reload the shared packet pointer between destination fields. */
                                 *(double *)(view + 104) = *(double *)(packet + 52);
-                                packet = g_FtObservedAbsoluteData_005C3230;
+                                packet = g_net_sync_message_cursor;
                                 /* This split keeps the measured MSVC copy allocation. */
                                 FT_DWORD_AT(view, 116) = FT_DWORD_AT(packet, 64);
                                 FT_DWORD_AT(view, 112) = FT_DWORD_AT(packet, 60);
-                                packet = g_FtObservedAbsoluteData_005C3230;
+                                packet = g_net_sync_message_cursor;
                                 *(double *)(view + 120) = *(double *)(packet + 68);
-                                packet = g_FtObservedAbsoluteData_005C3230;
+                                packet = g_net_sync_message_cursor;
                                 *(double *)(view + 128) = *(double *)(packet + 76);
-                                packet = g_FtObservedAbsoluteData_005C3230;
+                                packet = g_net_sync_message_cursor;
                                 *(double *)(view + 152) = *(double *)(packet + 84);
-                                packet = g_FtObservedAbsoluteData_005C3230;
+                                packet = g_net_sync_message_cursor;
                                 *(double *)(view + 160) = *(double *)(packet + 92);
-                                FT_DWORD_AT(view, 168) = FT_SBYTE_AT(g_FtObservedAbsoluteData_005C3230, 197);
-                                packet = g_FtObservedAbsoluteData_005C3230;
+                                FT_DWORD_AT(view, 168) = FT_SBYTE_AT(g_net_sync_message_cursor, 197);
+                                packet = g_net_sync_message_cursor;
                                 *(double *)(view + 172) = *(double *)(packet + 100);
-                                packet = g_FtObservedAbsoluteData_005C3230;
+                                packet = g_net_sync_message_cursor;
                                 *(double *)(view + 196) = *(double *)(packet + 108);
-                                FT_DWORD_AT(view, 212) = FT_SBYTE_AT(g_FtObservedAbsoluteData_005C3230, 192);
-                                packet = g_FtObservedAbsoluteData_005C3230;
+                                FT_DWORD_AT(view, 212) = FT_SBYTE_AT(g_net_sync_message_cursor, 192);
+                                packet = g_net_sync_message_cursor;
                                 *(double *)(view + 216) = *(double *)(packet + 116);
-                                packet = g_FtObservedAbsoluteData_005C3230;
+                                packet = g_net_sync_message_cursor;
                                 *(double *)(view + 440) = *(double *)(packet + 124);
-                                packet = g_FtObservedAbsoluteData_005C3230;
+                                packet = g_net_sync_message_cursor;
                                 *(double *)(view + 448) = *(double *)(packet + 132);
-                                packet = g_FtObservedAbsoluteData_005C3230;
+                                packet = g_net_sync_message_cursor;
                                 *(double *)(view + 456) = *(double *)(packet + 140);
-                                packet = g_FtObservedAbsoluteData_005C3230;
+                                packet = g_net_sync_message_cursor;
                                 *(double *)(record + 160) = *(double *)(packet + 156);
-                                packet = g_FtObservedAbsoluteData_005C3230;
+                                packet = g_net_sync_message_cursor;
                                 *(double *)(record + 144) = *(double *)(packet + 148);
-                                packet = g_FtObservedAbsoluteData_005C3230;
+                                packet = g_net_sync_message_cursor;
                                 *(double *)(record + 932) = *(double *)(packet + 164);
-                                FT_DWORD_AT(record, 928) = FT_SBYTE_AT(g_FtObservedAbsoluteData_005C3230, 194);
-                                FT_DWORD_AT(record, 1320) = FT_SBYTE_AT(g_FtObservedAbsoluteData_005C3230, 195);
-                                FT_DWORD_AT(record, 1448) = FT_DWORD_AT(g_FtObservedAbsoluteData_005C3230, 172);
-                                packet = g_FtObservedAbsoluteData_005C3230;
+                                FT_DWORD_AT(record, 928) = FT_SBYTE_AT(g_net_sync_message_cursor, 194);
+                                FT_DWORD_AT(record, 1320) = FT_SBYTE_AT(g_net_sync_message_cursor, 195);
+                                FT_DWORD_AT(record, 1448) = FT_DWORD_AT(g_net_sync_message_cursor, 172);
+                                packet = g_net_sync_message_cursor;
                                 *(double *)(record + 184) = *(double *)(packet + 176);
-                                packet = g_FtObservedAbsoluteData_005C3230;
+                                packet = g_net_sync_message_cursor;
                                 *(double *)(record + 192) = *(double *)(packet + 184);
-                                FT_DWORD_AT(record, 1376) = FT_SBYTE_AT(g_FtObservedAbsoluteData_005C3230, 196);
+                                FT_DWORD_AT(record, 1376) = FT_SBYTE_AT(g_net_sync_message_cursor, 196);
                                 *(double *)(record + 1564) = *(double *)(record + 1556);
                                 *(double *)(record + 1580) = *(double *)(record + 1572);
                                 FT_DWORD_AT(record, 1576) = field_b;
                                 FT_DWORD_AT(record, 1572) = field_a;
-                                if (FT_SBYTE_AT(g_FtObservedAbsoluteData_005C3230, 193) != FT_DWORD_AT(record, 1340)) {
-                                    if (FT_SBYTE_AT(g_FtObservedAbsoluteData_005C3230, 193) != 0) {
+                                if (FT_SBYTE_AT(g_net_sync_message_cursor, 193) != FT_DWORD_AT(record, 1340)) {
+                                    if (FT_SBYTE_AT(g_net_sync_message_cursor, 193) != 0) {
                                         FT_DWORD_AT(record, 1360) = 1;
                                     }
-                                    FT_DWORD_AT(record, 1340) = FT_SBYTE_AT(g_FtObservedAbsoluteData_005C3230, 193);
+                                    FT_DWORD_AT(record, 1340) = FT_SBYTE_AT(g_net_sync_message_cursor, 193);
                                 } else {
                                     FT_DWORD_AT(record, 1360) = 0;
                                 }
@@ -666,7 +666,7 @@ void ft_app_update_multiplayer_sync_state_machine(
                         message_size = 1024;
                     } while (ft_net_receive_direct_play_message(
                                  &player_index,
-                                 g_FtObservedAbsoluteData_004C3B50,
+                                 g_net_sync_message,
                                  &message_size,
                                  0) == 1);
                 }
@@ -679,11 +679,11 @@ void ft_app_update_multiplayer_sync_state_machine(
     if (*(long *)state == 4) {
         session_base = (unsigned char *)session_records;
         player_index = g_FtSessionSelectedEntry5C31AC;
-        FT_DWORD_AT(g_FtObservedAbsoluteData_004C3B50, 0) = 0;
+        FT_DWORD_AT(g_net_sync_message, 0) = 0;
         message_size = 1024;
         if (ft_net_receive_direct_play_message(
                 &player_index,
-                g_FtObservedAbsoluteData_004C3B50,
+                g_net_sync_message,
                 &message_size,
                 0) != 1) {
             return;
@@ -694,86 +694,86 @@ void ft_app_update_multiplayer_sync_state_machine(
                 return;
             }
 
-            g_FtObservedAbsoluteData_005C3230 = g_FtObservedAbsoluteData_004C3B50;
-            if (FT_DWORD_AT(g_FtObservedAbsoluteData_004C3B50, 0) == 5) {
+            g_net_sync_message_cursor = g_net_sync_message;
+            if (FT_DWORD_AT(g_net_sync_message, 0) == 5) {
                 entry_index = ft_app_swap_zero_and_selected_session_entry_index(
-                    FT_WORD_AT(g_FtObservedAbsoluteData_004C3B50, 4));
+                    FT_WORD_AT(g_net_sync_message, 4));
                 if (entry_index > 0 && entry_index < (*(long *)(g_FtSessionRuntimeStatePartial5C30E0 + 0xc8))) {
                     record = session_base + FT_PARTICIPANT_BYTE_OFFSET(entry_index);
-                    *(double *)(record + 8) = *(double *)(g_FtObservedAbsoluteData_005C3230 + 12);
-                    packet = g_FtObservedAbsoluteData_005C3230;
+                    *(double *)(record + 8) = *(double *)(g_net_sync_message_cursor + 12);
+                    packet = g_net_sync_message_cursor;
                     *(double *)(record + 264) = *(double *)(packet + 20);
-                    packet = g_FtObservedAbsoluteData_005C3230;
+                    packet = g_net_sync_message_cursor;
                     *(double *)(record + 272) = *(double *)(packet + 28);
-                    packet_field = FT_WORD_AT(g_FtObservedAbsoluteData_005C3230, 6);
+                    packet_field = FT_WORD_AT(g_net_sync_message_cursor, 6);
                     /* Same signed paths as state 3; zero leaves this field untouched. */
                     if (packet_field < 0 || packet_field > 0) {
                         FT_DWORD_AT(record, 18500) = packet_field;
                     }
-                    packet_field = FT_WORD_AT(g_FtObservedAbsoluteData_005C3230, 8);
+                    packet_field = FT_WORD_AT(g_net_sync_message_cursor, 8);
                     if (packet_field != 0) {
                         g_app_pending_multiplayer_event_code = packet_field;
                         g_app_pending_multiplayer_participant_index =
-                            (short)ft_app_swap_zero_and_selected_session_entry_index(FT_WORD_AT(g_FtObservedAbsoluteData_005C3230, 10));
+                            (short)ft_app_swap_zero_and_selected_session_entry_index(FT_WORD_AT(g_net_sync_message_cursor, 10));
                     }
                     view = (unsigned char *)view_records + FT_VIEW_BYTE_OFFSET(entry_index);
-                    packet = g_FtObservedAbsoluteData_005C3230;
+                    packet = g_net_sync_message_cursor;
                     *(double *)(view + 40) = *(double *)(packet + 36);
-                    packet = g_FtObservedAbsoluteData_005C3230;
+                    packet = g_net_sync_message_cursor;
                     *(double *)(view + 48) = *(double *)(packet + 44);
                     *(double *)(view + 64) = *(double *)(view + 56);
                     *(double *)(view + 88) = *(double *)(view + 80);
-                    packet = g_FtObservedAbsoluteData_005C3230;
+                    packet = g_net_sync_message_cursor;
                     *(double *)(view + 56) = *(double *)(packet + 52);
-                    packet = g_FtObservedAbsoluteData_005C3230;
+                    packet = g_net_sync_message_cursor;
                     *(double *)(view + 80) = *(double *)(packet + 60);
-                    packet = g_FtObservedAbsoluteData_005C3230;
+                    packet = g_net_sync_message_cursor;
                     /* The motion fields and their packet representations are doubles. */
                     *(double *)(view + 104) = *(double *)(packet + 52);
-                    packet = g_FtObservedAbsoluteData_005C3230;
+                    packet = g_net_sync_message_cursor;
                     *(double *)(view + 112) = *(double *)(packet + 60);
-                    packet = g_FtObservedAbsoluteData_005C3230;
+                    packet = g_net_sync_message_cursor;
                     *(double *)(view + 120) = *(double *)(packet + 68);
-                    packet = g_FtObservedAbsoluteData_005C3230;
+                    packet = g_net_sync_message_cursor;
                     *(double *)(view + 128) = *(double *)(packet + 76);
-                    packet = g_FtObservedAbsoluteData_005C3230;
+                    packet = g_net_sync_message_cursor;
                     *(double *)(view + 152) = *(double *)(packet + 84);
-                    packet = g_FtObservedAbsoluteData_005C3230;
+                    packet = g_net_sync_message_cursor;
                     *(double *)(view + 160) = *(double *)(packet + 92);
-                    FT_DWORD_AT(view, 168) = FT_SBYTE_AT(g_FtObservedAbsoluteData_005C3230, 197);
-                    packet = g_FtObservedAbsoluteData_005C3230;
+                    FT_DWORD_AT(view, 168) = FT_SBYTE_AT(g_net_sync_message_cursor, 197);
+                    packet = g_net_sync_message_cursor;
                     *(double *)(view + 172) = *(double *)(packet + 100);
-                    packet = g_FtObservedAbsoluteData_005C3230;
+                    packet = g_net_sync_message_cursor;
                     *(double *)(view + 196) = *(double *)(packet + 108);
-                    FT_DWORD_AT(view, 212) = FT_SBYTE_AT(g_FtObservedAbsoluteData_005C3230, 192);
-                    packet = g_FtObservedAbsoluteData_005C3230;
+                    FT_DWORD_AT(view, 212) = FT_SBYTE_AT(g_net_sync_message_cursor, 192);
+                    packet = g_net_sync_message_cursor;
                     *(double *)(view + 216) = *(double *)(packet + 116);
-                    packet = g_FtObservedAbsoluteData_005C3230;
+                    packet = g_net_sync_message_cursor;
                     *(double *)(view + 440) = *(double *)(packet + 124);
-                    packet = g_FtObservedAbsoluteData_005C3230;
+                    packet = g_net_sync_message_cursor;
                     *(double *)(view + 448) = *(double *)(packet + 132);
-                    packet = g_FtObservedAbsoluteData_005C3230;
+                    packet = g_net_sync_message_cursor;
                     *(double *)(view + 456) = *(double *)(packet + 140);
-                    packet = g_FtObservedAbsoluteData_005C3230;
+                    packet = g_net_sync_message_cursor;
                     *(double *)(record + 160) = *(double *)(packet + 156);
-                    packet = g_FtObservedAbsoluteData_005C3230;
+                    packet = g_net_sync_message_cursor;
                     *(double *)(record + 144) = *(double *)(packet + 148);
-                    packet = g_FtObservedAbsoluteData_005C3230;
+                    packet = g_net_sync_message_cursor;
                     *(double *)(record + 932) = *(double *)(packet + 164);
-                    FT_DWORD_AT(record, 928) = FT_SBYTE_AT(g_FtObservedAbsoluteData_005C3230, 194);
-                    FT_DWORD_AT(record, 1320) = FT_SBYTE_AT(g_FtObservedAbsoluteData_005C3230, 195);
-                    FT_DWORD_AT(record, 1448) = FT_DWORD_AT(g_FtObservedAbsoluteData_005C3230, 172);
-                    packet = g_FtObservedAbsoluteData_005C3230;
+                    FT_DWORD_AT(record, 928) = FT_SBYTE_AT(g_net_sync_message_cursor, 194);
+                    FT_DWORD_AT(record, 1320) = FT_SBYTE_AT(g_net_sync_message_cursor, 195);
+                    FT_DWORD_AT(record, 1448) = FT_DWORD_AT(g_net_sync_message_cursor, 172);
+                    packet = g_net_sync_message_cursor;
                     *(double *)(record + 184) = *(double *)(packet + 176);
-                    packet = g_FtObservedAbsoluteData_005C3230;
+                    packet = g_net_sync_message_cursor;
                     *(double *)(record + 192) = *(double *)(packet + 184);
-                    FT_DWORD_AT(record, 1376) = FT_SBYTE_AT(g_FtObservedAbsoluteData_005C3230, 196);
+                    FT_DWORD_AT(record, 1376) = FT_SBYTE_AT(g_net_sync_message_cursor, 196);
                     /* State 4 leaves the state-3 history and field_a/b untouched. */
-                    if (FT_SBYTE_AT(g_FtObservedAbsoluteData_005C3230, 193) != FT_DWORD_AT(record, 1340)) {
-                        if (FT_SBYTE_AT(g_FtObservedAbsoluteData_005C3230, 193) != 0) {
+                    if (FT_SBYTE_AT(g_net_sync_message_cursor, 193) != FT_DWORD_AT(record, 1340)) {
+                        if (FT_SBYTE_AT(g_net_sync_message_cursor, 193) != 0) {
                             FT_DWORD_AT(record, 1360) = 1;
                         }
-                        FT_DWORD_AT(record, 1340) = FT_SBYTE_AT(g_FtObservedAbsoluteData_005C3230, 193);
+                        FT_DWORD_AT(record, 1340) = FT_SBYTE_AT(g_net_sync_message_cursor, 193);
                     } else {
                         FT_DWORD_AT(record, 1360) = 0;
                     }
@@ -785,7 +785,7 @@ void ft_app_update_multiplayer_sync_state_machine(
             message_size = 1024;
         } while (ft_net_receive_direct_play_message(
                      &player_index,
-                     g_FtObservedAbsoluteData_004C3B50,
+                     g_net_sync_message,
                      &message_size,
                      0) == 1);
     }
@@ -998,21 +998,26 @@ long ft_app_swap_zero_and_selected_session_entry_index(long entry_index)
 // GLOBAL: FUNWIN 0x004BFB50
 uint8_t g_FtObservedAbsoluteData_004BFB50[4096];
 
-// GLOBAL: FUNWIN 0x004C0B50
-uint8_t g_FtObservedAbsoluteData_004C0B50[4096];
+/* Origine : 0x004C0B50 g_FtObservedAbsoluteData_004C0B50. */
+/** Message DirectPlay de l'étape 2 de la synchronisation (reçu, puis réponse de type 8). */
+uint8_t g_net_stage2_message[4096];
 
-// GLOBAL: FUNWIN 0x004C1B50
-uint8_t g_FtObservedAbsoluteData_004C1B50[4096];
+/* Origine : 0x004C1B50 g_FtObservedAbsoluteData_004C1B50. */
+/** Message DirectPlay de l'étape 3 de la synchronisation (types 9 et 10). */
+uint8_t g_net_stage3_message[4096];
 
-// GLOBAL: FUNWIN 0x004C2B50
-uint8_t g_FtObservedAbsoluteData_004C2B50[4096];
+/* Origine : 0x004C2B50 g_FtObservedAbsoluteData_004C2B50. */
+/** Message DirectPlay de l'étape 4 de la synchronisation (types 3 et 4). */
+uint8_t g_net_stage4_message[4096];
 
-// GLOBAL: FUNWIN 0x004C3B50
-uint8_t g_FtObservedAbsoluteData_004C3B50[4096];
+/* Origine : 0x004C3B50 g_FtObservedAbsoluteData_004C3B50. */
+/** Message DirectPlay reçu pendant la course (état des voitures, type 5). */
+uint8_t g_net_sync_message[4096];
 
 
 // GLOBAL: FUNWIN 0x005C30E0
 uint8_t g_FtSessionRuntimeStatePartial5C30E0[204];
 
-// GLOBAL: FUNWIN 0x005C3230
-unsigned char *g_FtObservedAbsoluteData_005C3230;
+/* Origine : 0x005C3230 g_FtObservedAbsoluteData_005C3230. */
+/** Message reçu en cours de lecture (pointe dans g_net_sync_message). */
+unsigned char *g_net_sync_message_cursor;

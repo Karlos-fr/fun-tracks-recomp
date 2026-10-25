@@ -252,7 +252,7 @@ void ft_app_process_race_frame_input_and_state(void)
             } else if (g_FtRaceSetupStateByOffset5530A8 == 1 && g_FtCdTrackSelectionByOffset527F6C == 0) {
                 g_race_revealed_result_rows = 0;
                 g_FtRaceSetupStateByOffset5530A8 = 2;
-                g_FtRaceParticipantProcessingCountByOffset553280 = 6;
+                g_race_result_row_count = 6;
                 g_car_sound_reference_variant++;
                 if (g_car_sound_reference_variant > 3) {
                     g_car_sound_reference_variant = 0;
