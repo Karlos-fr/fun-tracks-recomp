@@ -3,8 +3,9 @@
 #include "base_types.h"
 
 
-// GLOBAL: FUNWIN 0x00552D80
-int32_t g_FtWorldRenderWidthScaleByOffset552D80;
+/* Origine : 0x00552D80 g_FtWorldRenderWidthScaleByOffset552D80. */
+/** Échelle de largeur de la vue : largeur de l'image fois 204,796875 (65535 pour 320 pixels). */
+int32_t g_race_view_width_scale;
 
 
 

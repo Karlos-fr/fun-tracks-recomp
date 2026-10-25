@@ -488,7 +488,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
                 special_bounds[30] = 7936;
                 special_bounds[31] = 37888;
                 special_bounds[32] = 0;
-                special_bounds[33] = g_FtWorldRenderWidthScaleByOffset552D80 * 50;
+                special_bounds[33] = g_race_view_width_scale * 50;
                 special_bounds[34] = (*(long *)(g_track_region_name + 0x1c)) * 50;
             }
             if (car_offset == 0) {

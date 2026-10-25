@@ -46,19 +46,19 @@ typedef struct FtWorldGeometryRecordPartial {
     FtAddress32 owner_14;
 } FtWorldGeometryRecordPartial;
 
-typedef struct FtWorldGeometryVertex00412CB0 {
+typedef struct FtWorldGeometryVertex {
     int32_t x;
-    int32_t field_04;
-    int32_t y;
-} FtWorldGeometryVertex00412CB0;
+    int32_t height;  /* Hauteur, ignorée par la projection plane. */
+    int32_t y;       /* Deuxième coordonnée du plan (la profondeur). */
+} FtWorldGeometryVertex;
 
-typedef struct FtWorldGeometryFace00412CB0 {
-    int32_t field_00;
+typedef struct FtWorldGeometryFace {
+    int32_t surface_word;  /* Mot haut : code de surface de la face. */
     int32_t first_vertex;
     int32_t middle_vertex;
     int32_t last_vertex;
     uint8_t rest[0x1c];
-} FtWorldGeometryFace00412CB0;
+} FtWorldGeometryFace;
 
 
 extern FtAddress32 g_track_loaded_srf_buffer;

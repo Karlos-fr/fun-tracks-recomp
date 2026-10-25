@@ -274,10 +274,10 @@ typedef struct FtTransparentSpriteBoundsPartial {
 extern unsigned char g_dynamic_world_object_bounds_storage[0x27100];
 extern FtAddress32 g_FtDynamicWorldOwnerSlotsByOffset54F994;
 extern char g_track_region_name[128];
-extern long g_FtWorldRenderWidthScaleByOffset552D80;
+extern long g_race_view_width_scale;
 #define FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS ((FtTransparentSpriteBoundsPartial *)g_dynamic_world_object_bounds_storage)
 #define FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_DYNAMIC_WORLD_OWNER_BASE ((FtDynamicWorldOwnerSlotPartial *)g_FtDynamicWorldOwnerSlotsByOffset54F994)
-#define FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_WORLD_RENDER_WIDTH_SCALE g_FtWorldRenderWidthScaleByOffset552D80
+#define FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_WORLD_RENDER_WIDTH_SCALE g_race_view_width_scale
 #define FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_WORLD_RENDER_HEIGHT_SCALE (*(long *)(g_track_region_name + 0x1c))
 extern long ft_scene_remove_world_spatial_object(void *owner);
 
@@ -386,7 +386,7 @@ extern const double g_FtTransparentSpriteFixedPointOneOver1024;
 #define FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_BASE \
     ((FtTransparentSpriteObjectDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994))
 #define FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_WORLD_RENDER_WIDTH_SCALE \
-    g_FtWorldRenderWidthScaleByOffset552D80
+    g_race_view_width_scale
 #define FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_WORLD_RENDER_HEIGHT_SCALE \
     (*(long *)(g_track_region_name + 0x1c))
 #define FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_FIXED_POINT_ONE_OVER_1024 \

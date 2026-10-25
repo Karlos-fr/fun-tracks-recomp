@@ -26,7 +26,7 @@ extern unsigned long g_car_motion_base;
 extern unsigned long g_race_participant_base;
 
 extern unsigned char g_sim_car_special_bounds[1600];
-extern long g_FtWorldRenderWidthScaleByOffset552D80;
+extern long g_race_view_width_scale;
 
 #pragma pack(push, 4)
 typedef union FtDoubleLongPair {

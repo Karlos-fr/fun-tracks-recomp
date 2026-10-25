@@ -25,15 +25,11 @@ legacy/game/application/update_insert_cd_loading_screen.c
 legacy/game/application/update_race_cars.c
 legacy/game/application/update_race_participant_rankings.c
 legacy/game/harness_probe.c
-legacy/game/platform/input_mode_switch.h
-legacy/game/platform/set_input_counter_and_rate_a_on_code6.c
 legacy/game/reconstruction/bootstrap.c
 legacy/game/reconstruction/global_data_links.c
 legacy/game/reconstruction/kernel_workspaces.h
 legacy/game/reconstruction/unresolved_absolute_tables.c
 legacy/game/reconstruction/unresolved_absolute_tables.h
-legacy/game/renderer/configure_race_viewports_and_rasterizer.c
-legacy/game/renderer/race_render_runtime.h
 legacy/game/simulation/active_car_auxiliary_position.c
 legacy/game/simulation/active_car_drive_response.c
 legacy/game/simulation/active_car_ghost_recording.c
@@ -156,9 +152,5 @@ legacy/game/simulation/update_world_object_sound_voices.h
 legacy/game/simulation/world_object_pools.c
 legacy/game/simulation/world_object_pools.h
 legacy/game/simulation/world_object_slot_pool.c
-legacy/game/world/deferred_dynamic_world_object_update.c
 legacy/game/world/track_geometry_loading.c
 legacy/game/world/track_geometry_loading.h
-legacy/game/world/transparent_sprite_object_update.c
-legacy/game/world/world_geometry_pipeline.c
-legacy/game/world/world_geometry_pipeline.h

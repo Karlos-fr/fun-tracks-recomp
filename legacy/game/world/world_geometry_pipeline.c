@@ -440,18 +440,18 @@ void ft_track_collect_world_spatial_object_geometry(
     int32_t coord_14,
     FtSpatialObject *object)
 {
-    FtWorldGeometryVertex00412CB0 *vertex_base;
+    FtWorldGeometryVertex *vertex_base;
     int32_t face_index;
-    FtWorldGeometryFace00412CB0 *face;
-    FtWorldGeometryVertex00412CB0 *first;
-    FtWorldGeometryVertex00412CB0 *last;
-    FtWorldGeometryVertex00412CB0 *middle;
-    FtWorldGeometryVertex00412CB0 *swap;
+    FtWorldGeometryFace *face;
+    FtWorldGeometryVertex *first;
+    FtWorldGeometryVertex *last;
+    FtWorldGeometryVertex *middle;
+    FtWorldGeometryVertex *swap;
     FtWorldGeometryRecordPartial *record;
     int32_t slope;
 
-    vertex_base = (FtWorldGeometryVertex00412CB0 *)(owner + 2);
-    face = (FtWorldGeometryFace00412CB0 *)(owner + owner[0] * 3 + 2);
+    vertex_base = (FtWorldGeometryVertex *)(owner + 2);
+    face = (FtWorldGeometryFace *)(owner + owner[0] * 3 + 2);
     for (face_index = 0; face_index < owner[1]; face_index++) {
         first = &vertex_base[face->first_vertex];
         middle = &vertex_base[face->middle_vertex];
