@@ -24,11 +24,10 @@
 #define FT_WORLD_GEOMETRY_SCAN_CANDIDATE_SLOT (*(FtSpatialCandidate **)&g_world_geometry_collection_state[0xD8 / 4])
 
 extern unsigned long g_world_geometry_collection_state[];
-/* Eight zero bytes that no original routine reads. They follow the 4-byte
- * .data of world_geometry_pipeline (0x0049379C) at an 8-aligned address, so
- * they open the .data of this file. */
-// GLOBAL: FUNWIN 0x004937A0
-unsigned char g_FtObservedAbsoluteData_004937A0[8] = { 0 };
+/* Bizarrerie d'origine : huit octets nuls qu'aucune routine ne lit. Ils suivent les 4 octets de
+ * .data de world_geometry_pipeline (0x0049379C), alignés sur 8, et ouvrent le .data de ce fichier. */
+/* Origine : 0x004937A0 g_FtObservedAbsoluteData_004937A0. */
+unsigned char g_sim_collision_unread_bytes[8] = { 0 };
 /* Candidate scratch of 0x00412F00 (.bss). The program references only
  * 0x005C2F40 and 0x005C2F48 before the next referenced address 0x005C30D0,
  * so the extent is at most 0x190 bytes: 50 candidates. */
@@ -68,24 +67,23 @@ typedef struct FtCarCollisionSpatialWork {
     FtSpatialCell *cell;               /* 0x004C5480 */
 } FtCarCollisionSpatialWork;
 
-/* Bloc de travail défini en assembleur, 0x004C53D8-0x004C5483. */
-extern unsigned char FtKernelAddress_004C53D8[0xAC];
-#define FT_WORK (*(FtCarCollisionSpatialWork *)FtKernelAddress_004C53D8)
+/* Zone de travail du noyau, définie en assembleur (car_collision_spatial_kernel_bss_asm.asm). */
+extern unsigned char g_sim_collision_spatial_work[0xAC];
+#define FT_WORK (*(FtCarCollisionSpatialWork *)g_sim_collision_spatial_work)
 
-// FUNCTION: FUNWIN 0x00412F00
+/* Origine : 0x00412F00 BuildCarCollisionSpatialObject412F00. */
 /*
- * Builds the spatial collision result returned to car update routines.
+ * Cherche le triangle du décor sous un point et rend le contact avec la piste (type, normale,
+ * trois sommets dans le monde, étiquettes de l'objet) aux routines de mise à jour des voitures.
  *
- * Parameters:
- *   fixed_position: world coordinate used to select the cell and test bounds.
- *   fixed_height: height compared with the candidates' triangle average.
- *   fixed_depth: world coordinate used to select the cell and test bounds.
- * Returns: the result block (0x004C53E0).
+ * fixed_position, fixed_depth : coordonnées X et Z du point ; choisissent la cellule de la grille.
+ * fixed_height : hauteur comparée à la moyenne de chaque triangle candidat.
+ * Retour : le bloc résultat (0x004C53E0), type -1 si aucun triangle.
  *
- * The two bound scanners take their arguments in registers, hence the __asm
- * block; the rest is compiled C (EBP frame, no FPO record, as the original).
+ * Les deux parcours de bornes prennent leurs arguments en registres, d'où le bloc __asm ; le
+ * reste est du C compilé (cadre EBP, sans enregistrement FPO, comme l'original).
  */
-long *BuildCarCollisionSpatialObject412F00(
+long *ft_sim_probe_track_contact(
     long fixed_position,
     long fixed_height,
     long fixed_depth)
@@ -112,22 +110,22 @@ long *BuildCarCollisionSpatialObject412F00(
         push edx
         push esi
         push edi
-        mov eax, dword ptr [FtKernelAddress_004C53D8 + 0A8h]
+        mov eax, dword ptr [g_sim_collision_spatial_work + 0A8h]
         mov esi, dword ptr [eax]
         xor ecx, ecx
         mov cx, word ptr [eax + 0Ah]
-        mov ebx, dword ptr [FtKernelAddress_004C53D8 + 9Ch]
-        mov edx, dword ptr [FtKernelAddress_004C53D8 + 0A0h]
+        mov ebx, dword ptr [g_sim_collision_spatial_work + 9Ch]
+        mov edx, dword ptr [g_sim_collision_spatial_work + 0A0h]
         mov edi, offset g_collision_spatial_scratch
         call FtBuildSpatialObjectLowerBoundHelper466A8
-        mov eax, dword ptr [FtKernelAddress_004C53D8 + 0A8h]
+        mov eax, dword ptr [g_sim_collision_spatial_work + 0A8h]
         mov esi, dword ptr [eax + 4]
         xor ecx, ecx
         mov cx, word ptr [eax + 8]
-        mov ebx, dword ptr [FtKernelAddress_004C53D8 + 9Ch]
-        mov edx, dword ptr [FtKernelAddress_004C53D8 + 0A0h]
+        mov ebx, dword ptr [g_sim_collision_spatial_work + 9Ch]
+        mov edx, dword ptr [g_sim_collision_spatial_work + 0A0h]
         call FtBuildSpatialObjectUpperBoundHelper46711
-        mov dword ptr [FtKernelAddress_004C53D8], edi
+        mov dword ptr [g_sim_collision_spatial_work], edi
         pop edi
         pop esi
         pop edx

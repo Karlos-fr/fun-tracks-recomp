@@ -143,8 +143,8 @@ void ft_app_handle_race_elimination(void)
     }
 
     g_race_result_row_count++;
-    g_FtRemainingRaceParticipantCountByOffset527F24--;
-    if (g_FtRemainingRaceParticipantCountByOffset527F24 == 1) {
+    g_sim_remaining_participant_count--;
+    if (g_sim_remaining_participant_count == 1) {
         /* The maximum is finished; reusing it for this index preserves the
          * three original loop registers in MSVC 4.2. */
         best_progress = 0;

@@ -26,7 +26,7 @@ extern long g_graphics_mode_selection;
 #define FT_HUD_g_FtHudSpriteAlpha g_race_sprite_scale
 /* The sprite rotation is the float after the scale (0x563D74). */
 #define FT_HUD_g_FtHudSpriteRotation g_race_sprite_rotation
-#define FT_HUD_g_FtCurrentLapOrPosition g_FtRemainingRaceParticipantCountByOffset527F24
+#define FT_HUD_g_FtCurrentLapOrPosition g_sim_remaining_participant_count
 #define FT_HUD_g_FtRaceEliminationSlots ((long *)&g_race_finish_banner_timers[0])
 #define FT_HUD_g_FtHudSlotTimers FT_HUD_FT_WORDS(g_race_hud_slot_timers)
 #define FT_HUD_g_FtHudSlotTriggered ((long *)&g_race_hud_slot_triggered[0])
@@ -43,7 +43,7 @@ extern long g_graphics_mode_selection;
 #define FT_HUD_g_FtHudScreenIconA (*(long *)&g_race_resource_handles[131])
 #define FT_HUD_g_FtHudScreenIconB (*(long *)&g_race_resource_handles[132])
 #define FT_HUD_g_FtHudMarkerIcon (*(long *)&g_race_resource_handles[133])
-#define FT_HUD_g_FtHudScaleDivisor g_FtRaceParticipantCountByOffset5287F8
+#define FT_HUD_g_FtHudScaleDivisor g_sim_track_segment_count
 #define FT_HUD_g_FtHudPrimitiveStorage ((unsigned char *)(uintptr_t)g_render_command_write_cursor)
 
 #define FT_HUD_FT_CAR_STATUS_STRIDE 0x484c

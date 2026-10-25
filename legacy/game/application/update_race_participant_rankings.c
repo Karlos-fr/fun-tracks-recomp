@@ -97,14 +97,14 @@ void ft_app_update_race_participant_rankings(void)
         progress_cursor = (unsigned char *)(uintptr_t)g_car_state_base + 884;
         do {
             if (((FtRaceRankingCarStatePartial *)(void *)(progress_cursor - 884))->active_flag_528 == 0) {
-                progress_value = g_FtRaceParticipantCountByOffset5287F8 + 10;
+                progress_value = g_sim_track_segment_count + 10;
                 progress_value *= ((FtRaceRankingCarStatePartial *)(void *)(progress_cursor - 884))->progress_scale_374;
                 absolute_value = abs(((FtRaceRankingCarStatePartial *)(void *)(progress_cursor - 884))->signed_progress_offset_364);
                 computed_key = ((FtRaceRankingCarStatePartial *)(void *)(progress_cursor - 884))->key_base_608 +
                     ((progress_value + absolute_value) * 30);
                 *(long *)((unsigned char *)local_frame.key_stack + stack_byte_offset) = computed_key;
 
-                computed_key = g_FtRaceParticipantCountByOffset5287F8;
+                computed_key = g_sim_track_segment_count;
                 if ((computed_key / 4) <= absolute_value &&
                         ((FtRaceRankingCarStatePartial *)(void *)(progress_cursor - 884))->inactive_skip_flag_378 == 0) {
                     progress_value += progress_value;
@@ -115,7 +115,7 @@ void ft_app_update_race_participant_rankings(void)
                 if (g_race_game_mode != 3) {
                     active_delta = g_sim_active_car_count - ((FtRaceRankingCarStatePartial *)(void *)(progress_cursor - 884))->second_rank_or_group_3a0;
                     computed_key = active_delta + active_delta * 4;
-                    progress_value = g_FtRaceParticipantCountByOffset5287F8 + 10;
+                    progress_value = g_sim_track_segment_count + 10;
                     progress_value *= ((FtRaceRankingCarStatePartial *)(void *)(progress_cursor - 884))->progress_scale_374;
                     computed_key = ((FtRaceRankingCarStatePartial *)(void *)(progress_cursor - 884))->key_base_608 +
                         ((progress_value + computed_key * 2) * 30);
@@ -127,7 +127,7 @@ void ft_app_update_race_participant_rankings(void)
                         *(long *)((unsigned char *)local_frame.key_stack + stack_byte_offset) = computed_key;
                     }
                 } else {
-                    progress_value = g_FtRaceParticipantCountByOffset5287F8 + 10;
+                    progress_value = g_sim_track_segment_count + 10;
                     progress_value *= ((FtRaceRankingCarStatePartial *)(void *)(progress_cursor - 884))->progress_scale_374;
                     computed_key = ((FtRaceRankingCarStatePartial *)(void *)(progress_cursor - 884))->second_rank_or_group_3a0;
                     computed_key = computed_key + computed_key * 4;

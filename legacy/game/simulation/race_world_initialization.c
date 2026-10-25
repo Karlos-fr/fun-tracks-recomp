@@ -101,7 +101,7 @@ FtAddress32 ft_sim_initialize_renderer_byte_lookup(void)
 #define FT_PLACEMENT(offset,field) FT_LONG_AT(g_sim_level_placements,(offset)+(field))
 #define FT_PALETTE_MODE g_race_is_mip_mapping_enabled
 #define FT_CATEGORY_BASE (*(long *)&g_sim_collision_object_table)
-#define FT_CATEGORY_COUNT g_FtWorldRecordCountByOffset54F954
+#define FT_CATEGORY_COUNT g_sim_collision_object_count
 #define FT_SECONDARY_COUNT (*(long *)(g_track_region_name + 0x38))
 #define FT_HELPER_COUNT g_FtObservedAbsoluteData_0054F9B8
 #define FT_SOUND_BASE (*(long *)&g_sim_world_object_sound_table)
@@ -207,8 +207,8 @@ void ft_sim_create_world_objects(void)
     g_game_arena_allocated_byte_count = g_game_arena_allocated_byte_count + (FT_PLACEMENT_COUNT * 32);
     if (g_sim_level_object_transforms == 0) ft_app_fatal_out_of_memory();
     FT_CATEGORY_COUNT = 0;
-    g_FtWorldRecordCountByOffset563CF0 = 0;
-    g_FtWorldRecordCountByOffset563D78 = 0;
+    g_sim_world_object_sound_count = 0;
+    g_sim_world_object_kind_count = 0;
     FT_SECONDARY_COUNT = 0;
     FT_HELPER_COUNT = 0;
 
@@ -267,13 +267,13 @@ void ft_sim_create_world_objects(void)
              * (counters may alias the record), through one cached address. */
             if (FT_PLACEMENT(placement_offset,8) >= 150 && FT_PLACEMENT(placement_offset,8) < 200) ++FT_CATEGORY_COUNT;
             if (400 <= FT_PLACEMENT(placement_offset,8) && FT_PLACEMENT(placement_offset,8) < 500) {
-                if (FT_PLACEMENT(placement_offset,8) != 406 || g_app_selected_track_index != 1 || FT_CATEGORY_ENABLED != 0) ++g_FtWorldRecordCountByOffset563CF0;
+                if (FT_PLACEMENT(placement_offset,8) != 406 || g_app_selected_track_index != 1 || FT_CATEGORY_ENABLED != 0) ++g_sim_world_object_sound_count;
             }
             if ((FT_PLACEMENT(placement_offset,8) >= 350 && FT_PLACEMENT(placement_offset,8) < 360) || FT_PLACEMENT(placement_offset,8) == 304) {
                 if (FT_PLACEMENT(placement_offset,8) != 357 || FT_CATEGORY_ENABLED != 0) {
-                    ++g_FtWorldRecordCountByOffset563D78;
+                    ++g_sim_world_object_kind_count;
                     if (FT_PLACEMENT(placement_offset,8) == 357 && auxiliary_offset == -1) {
-                        ++g_FtWorldRecordCountByOffset563CF0;
+                        ++g_sim_world_object_sound_count;
                         auxiliary_offset = object_index;
                     }
                 }
@@ -360,9 +360,9 @@ next_placement:
             category_offset += 152;
         }
     }
-    if (0 < g_FtWorldRecordCountByOffset563CF0) {
-        FT_SOUND_BASE = ft_platform_allocate_from_memory_arena(g_race_memory_arena,g_FtWorldRecordCountByOffset563CF0*8);
-        g_game_arena_allocated_byte_count += g_FtWorldRecordCountByOffset563CF0*8;
+    if (0 < g_sim_world_object_sound_count) {
+        FT_SOUND_BASE = ft_platform_allocate_from_memory_arena(g_race_memory_arena,g_sim_world_object_sound_count*8);
+        g_game_arena_allocated_byte_count += g_sim_world_object_sound_count*8;
         if (FT_SOUND_BASE == 0) ft_app_fatal_out_of_memory();
         zero = 0;
         object_index = 0;
@@ -389,9 +389,9 @@ next_placement:
             } while (FT_PLACEMENT_COUNT > object_index);
         }
     }
-    if (g_FtWorldRecordCountByOffset563D78 > 0) {
-        FT_KIND_BASE = ft_platform_allocate_from_memory_arena(g_race_memory_arena,g_FtWorldRecordCountByOffset563D78*12);
-        g_game_arena_allocated_byte_count += g_FtWorldRecordCountByOffset563D78*12;
+    if (g_sim_world_object_kind_count > 0) {
+        FT_KIND_BASE = ft_platform_allocate_from_memory_arena(g_race_memory_arena,g_sim_world_object_kind_count*12);
+        g_game_arena_allocated_byte_count += g_sim_world_object_kind_count*12;
         if (FT_KIND_BASE == 0) ft_app_fatal_out_of_memory();
         if (FT_HELPER_COUNT > 0) {
             FT_HELPER_BASE = ft_platform_allocate_from_memory_arena(g_race_memory_arena,FT_HELPER_COUNT*32);
