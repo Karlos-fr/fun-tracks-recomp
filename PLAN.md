@@ -52,6 +52,17 @@ Le jeu n'appelle plus ni Windows ni DirectX. Le moteur de rendu reçoit des prim
 | [ ] | 9 | Évolutions Windows | écran large (champ de vision de la caméra, ancrage de l'interface), haute résolution, manette, réglages ; chaque évolution désactivable pour revenir au rendu d'origine | 4:3 d'origine et 16:9 au choix, harnais vert en mode d'origine |
 | [ ] | 10 | Autres plateformes | Linux (Vulkan), macOS arm64 (Metal par MoltenVK), Android (NDK, Vulkan / OpenGL ES, données dans l'APK, contrôles tactiles), Web (Emscripten, WebGL 2, boucle confiée au navigateur, données préchargées) ; portage en C du rastériseur si le mode logiciel y est voulu | harnais vert sous Linux et macOS ; Android et Web jouables |
 
+### Étape 7 en détail (décidé le 2026-10-25 : moteur GPU sur SDL_GPU, qui passe par Direct3D 12 sous Windows, puis Vulkan et Metal)
+
+Mesure sur les deux scénarios du harnais : le distributeur de commandes du rastériseur (`ft_raster_dispatch_commands`, 14 types connus) ne reçoit que les types 0, 2, 7, 15, 17, 18, 19 et 20 ; 17 (triangle texturé) domine (300 000 en course) ; s'y ajoutent les sprites (`ft_render_draw_software_resource`, noyau de copie) et des retouches de l'image par le processeur (fondu de fin de course, ligne de partage de l'écran, menus dessinés en mémoire).
+
+| Fait | Sous-étape | Travail | Fini quand |
+|---|---|---|---|
+| [ ] | 7.1 | Décoder les 8 commandes utilisées et les sprites : champs, sommets, coordonnées de texture, pages de texture, table d'ombrage, transparence, profondeur | structures nommées et documentées dans `render/ft_render_primitives.h`, chaque champ justifié par le noyau qui le lit |
+| [ ] | 7.2 | Primitives de `ft_render` : le jeu envoie ses primitives à `ft_render` au lieu d'appeler le distributeur ; le moteur logiciel les passe au rastériseur d'origine | harnais exact |
+| [ ] | 7.3 | Moteur SDL_GPU : pages de texture, tables d'ombrage et palette en textures ; un shader par type ; rendu en indices de palette à 640 × 480, relu dans l'image du jeu (les retouches par le processeur restent valables) ; écart mesuré image par image contre le moteur logiciel | écart mesuré et expliqué sur les deux scénarios |
+| [ ] | 7.4 | Choix du moteur dans les options ; essais à la main | menus et course jouables avec le moteur GPU |
+
 ## Points d'attention
 
 - **Flottants** : le jeu de 1997 calcule en x87 (80 bits), les compilateurs modernes en SSE. Le build de l'étape 1 force le x87 (`/arch:IA32`, `-mfpmath=387`) pour comparer à l'oracle ; ensuite le harnais travaille avec une tolérance.
