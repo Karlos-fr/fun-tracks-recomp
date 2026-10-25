@@ -19,7 +19,7 @@
 #define FT_RACE_PARTICIPANT_SIZE 0x4C
 
 /** Indices des touches d'un participant (même ordre que FtSettings.key_bindings). */
-enum {
+typedef enum FtRaceKey {
     FT_RACE_KEY_LEFT = 0,
     FT_RACE_KEY_RIGHT = 1,
     FT_RACE_KEY_ACCELERATE = 2,
@@ -29,7 +29,7 @@ enum {
     FT_RACE_KEY_TURBO = 6,
     FT_RACE_KEY_REAR_VIEW = 7,
     FT_RACE_KEY_COUNT = 8
-};
+} FtRaceKey;
 
 #pragma pack(push, 4)
 /** Un participant de la course. */
