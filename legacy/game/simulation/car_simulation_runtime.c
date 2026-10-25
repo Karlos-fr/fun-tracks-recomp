@@ -21,7 +21,7 @@ extern int32_t g_app_vehicle_initial_motion_values[12];
 
 
 /* Defined by race_participant_vehicles.c (0x00499928). */
-extern uint8_t g_FtObservedInitializedBlock_00499928[352];
+extern double g_sim_player_car_friction_table[44];
 
 /* Eleven car mesh buffers of 8000 bytes: vertex count, polygon count,
  * then the mesh data. */

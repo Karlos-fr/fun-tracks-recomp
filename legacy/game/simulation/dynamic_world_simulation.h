@@ -82,7 +82,9 @@ extern long g_sim_active_car_count;
 extern FtAddress32 g_car_state_base;
 extern FtAddress32 g_car_motion_base;
 extern FtAddress32 g_sim_level_object_transforms;
-extern unsigned char g_FtObservedAbsoluteData_004CD848[64];
+/* Deux quadrilatères (x, z) en flottants, comparés par ft_sim_update_collision_object : les quatre
+ * coins de la voiture, puis le carré de 60 unités autour de l'objet. */
+extern float g_sim_collision_overlap_quads[16];
 extern long g_FtDynamicEffectCommand[25];
 
 
@@ -101,7 +103,6 @@ extern long ft_diag_debug_log(const char *format, ...);
 #define FT_UPDATE_COLLISION_OBJECT_L(ptr, off) (*(long *)(void *)((unsigned char *)(ptr) + (off)))
 #define FT_UPDATE_COLLISION_OBJECT_F(ptr, off) (*(float *)(void *)((unsigned char *)(ptr) + (off)))
 #define FT_UPDATE_COLLISION_OBJECT_D(ptr, off) (*(double *)(void *)((unsigned char *)(ptr) + (off)))
-#define FT_UPDATE_COLLISION_OBJECT_POLYGON_29A40 ((float *)(void *)g_FtObservedAbsoluteData_004CD848)
 
 
 /* collision vector pair views. */

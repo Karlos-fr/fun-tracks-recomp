@@ -14,7 +14,7 @@ extern int32_t g_menu_renderer_offsets[8];
 extern int32_t g_app_vehicle_initial_motion_values[12];
 extern int32_t g_sim_computer_car_effect_coefficient_by_model[11];
 extern uint8_t g_menu_credits_phases[128];
-extern uint8_t g_FtObservedInitializedBlock_00499928[352];
+extern double g_sim_player_car_friction_table[44];
 extern FtAddress32 g_menu_car_icons[12];
 extern uint8_t g_render_rgb_scratch[8];
 extern uint8_t g_fmt_ds_name_buffer[256];

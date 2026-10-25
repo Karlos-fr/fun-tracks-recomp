@@ -224,8 +224,8 @@ projection_done:
         FT_SIM_ACTIVE_CAR_CAMERA->terrain_height_offset += FT_SIM_ACTIVE_CAR->speed_kmh * -0.3333333333333333;
     }
 
-    /* Smooth field_00 toward field_50: the ASM (+0xA68, FSUBP after FXCH)
-     * subtracts the drive/offset sum from field_50, not the reverse. */
+    /* Lisse la hauteur de la caméra vers height_above_car : l'original (FSUBP après FXCH)
+     * soustrait la somme accélération/décalage de height_above_car, et non l'inverse. */
     FT_SIM_ACTIVE_CAR_CAMERA->height +=
         ((double)FT_SIM_ACTIVE_CAR_CAMERA->height_above_car -
          (local_drive * -2.0 - FT_SIM_ACTIVE_CAR_CAMERA->chase_y +

@@ -1025,8 +1025,7 @@ void ft_sim_update_car_race_state(long car_index)
                     (*(double *)(void *)(((uint8_t *)&g_sim_player_car_power_factor) + ((0) * 8)));
                 setup_index = g_sim_vehicle_setup_lookup_table[FT_CAR_STATE_MOTION_RACE_PARTICIPANT_AT_OFFSET(participant_offset)->vehicle_model];
                 FT_CAR_STATE_MOTION_CAR_MOTION_AT_OFFSET(motion_offset)->friction_coefficient = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->grip *
-                    FT_CAR_STATE_MOTION_TABLE_DOUBLE(g_FtObservedInitializedBlock_00499928,
-                                    setup_index + g_sim_opponent_configuration_index * 11) *
+                    g_sim_player_car_friction_table[setup_index + g_sim_opponent_configuration_index * 11] *
                     (*(double *)(void *)(((uint8_t *)&g_sim_player_car_power_factor) + ((0) * 8)));
             }
         }

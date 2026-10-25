@@ -119,14 +119,10 @@ legacy/game/simulation/process_active_car_effect_set2.c
 legacy/game/simulation/process_active_car_effect_set2.h
 legacy/game/simulation/quantized_curve.c
 legacy/game/simulation/race_cars_and_wheels.c
-legacy/game/simulation/race_participant_vehicles.c
 legacy/game/simulation/race_world_initialization.c
 legacy/game/simulation/race_world_initialization.h
 legacy/game/simulation/spawn_active_car_dynamic_effects.c
-legacy/game/simulation/update_active_car_input_and_audio.c
-legacy/game/simulation/update_active_car_simulation.c
 legacy/game/simulation/update_car_mesh_state.c
-legacy/game/simulation/update_car_physics_state.c
 legacy/game/simulation/update_car_planar_response.c
 legacy/game/simulation/update_car_race_state.c
 legacy/game/simulation/update_car_track_collision_state.c

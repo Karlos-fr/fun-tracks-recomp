@@ -37,7 +37,6 @@ typedef union FtDoubleLongPair {
     } dword;
 } FtDoubleLongPair;
 
-
 /**
  * Objet de piste animé ou spécial, recensé au chargement (16 octets par objet).
  *
@@ -51,8 +50,6 @@ typedef struct FtSimTrackObjectEntry {
     long animation_phase; /**< Phase de départ de l'animation. */
     long trigger_state;   /**< Non nul : l'objet fait sauter une voiture sur une surface 305. */
 } FtSimTrackObjectEntry;
-
-
 
 #pragma pack(pop)
 
@@ -76,14 +73,12 @@ extern long g_sim_trackside_camera_index;
 extern long g_game_unread_cd_audio_word;
 
 extern double g_car_motion_slot_weights[30];
-extern unsigned char g_FtObservedInitializedBlock_00499928[352];
+extern double g_sim_player_car_friction_table[44];
 extern long g_sim_vehicle_setup_lookup_table[11];
 extern long g_sim_opponent_configuration_index;
 extern long g_FtDynamicEffectCommand[25];
 extern long g_FtObservedAbsoluteData_005A20D0;
 extern long g_sim_active_car_count;
-
-
 
 extern int abs(int value);
 extern int sprintf(char *destination, const char *format, ...);
@@ -218,87 +213,23 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK g_sim_track_edge_work
 
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionCursor g_settings_race.cd_track
-
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtObservedGlobal_00494970 g_game_paused
-
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtSelectedMenuRepeat g_app_selected_menu_repeat
-
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMenuHorizontalIntent g_menu_horizontal_intent
-
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMenuVerticalIntent g_menu_vertical_intent
-
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMenuPreviousHorizontalIntent g_menu_previous_horizontal_intent
-
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMenuPreviousVerticalIntent g_menu_previous_vertical_intent
-
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionAvailable g_audio_cd_state.is_media_present
-
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionLimitCurrent g_audio_cd_state.track_count
-
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtRaceViewSelection g_race_game_mode
-
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMode7OutputFlag g_game_mode7_output_flag
-
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtActiveCarIndex g_app_active_race_participant_index
-
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMenuNeedsRefresh g_race_is_prompt_active
-
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMode7Selection g_race_retry_or_quit_choice
-
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionCommittedValue g_race_cd_track_number
-
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtRaceMode g_race_network_mode
-
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtRaceSubModeValue g_race_championship_retries_left
-
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionProfileIndex g_app_selected_track_index
-
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtGameStateByOffset55306C g_race_is_two_players
-
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtGameStateByOffset5530A8 g_race_results_screen_step
-
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMenuChoice g_race_pause_menu_selection
-
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMode7CursorX g_race_last_key_code
-
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMode7Blocked g_app_simulation_threshold_reached
-
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMode7ConfirmEnabled g_game_mode7_confirm_enabled
-
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMode7FlagA g_race_is_results_retry_taken
-
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMode7FlagB g_race_pause_restart_ticks
-
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMenuVideoState g_ui_confirmation_prompt_mode
-
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtInputAxisWords (&g_joystick_devices.joysticks[0].x_axis)
-
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtInputButtonBytes ((signed char *)g_joystick_devices.joysticks[0].buttons)
-
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionTableByProfile g_race_default_cd_track_by_track
-
 #define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_RACE_PARTICIPANT_STRIDE 0x4c
 
 #define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_CAR_STATE_STRIDE 0x484c
 
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_PARTICIPANT_BASE ((unsigned char *)(void *)g_race_participant_base)
-
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_ACTIVE_CAR (FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_CAR_BASE + FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtActiveCarIndex * FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_CAR_STATE_STRIDE)
-
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_CAR_BASE ((unsigned char *)(void *)g_car_state_base)
+#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_ACTIVE_CAR (((unsigned char *)(void *)g_car_state_base) + g_app_active_race_participant_index * FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_CAR_STATE_STRIDE)
 
 #define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_L(base, offset) (*(long *)(void *)((unsigned char *)(void *)(base) + (offset)))
 
 #define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_D(base, offset) (*(double *)(void *)((unsigned char *)(void *)(base) + (offset)))
 
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_INPUT_AXIS_X(player) (FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtInputAxisWords[(player) * 34])
+#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_INPUT_AXIS_X(player) ((&g_joystick_devices.joysticks[0].x_axis)[(player) * 34])
 
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_INPUT_AXIS_Y(player) (FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtInputAxisWords[(player) * 34 + 1])
+#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_INPUT_AXIS_Y(player) ((&g_joystick_devices.joysticks[0].x_axis)[(player) * 34 + 1])
 
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_INPUT_BUTTON_A(player) (FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtInputButtonBytes[(player) * 68])
+#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_INPUT_BUTTON_A(player) (((signed char *)g_joystick_devices.joysticks[0].buttons)[(player) * 68])
 
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_INPUT_BUTTON_B(player) (FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtInputButtonBytes[(player) * 68 + 1])
+#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_INPUT_BUTTON_B(player) (((signed char *)g_joystick_devices.joysticks[0].buttons)[(player) * 68 + 1])
 
 #define FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_CAR ((unsigned char *)(void *)g_car_state_base + g_app_active_race_participant_index * 18508)
 
@@ -333,17 +264,6 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 #define FT_CHANGE_CAR_MESH_FOR_STATE_DISTANCE_WORD_26B40(i) (((long *)(void *)&g_dynamic_world_object_distance_gate_value)[i])
 
 #define FT_CHANGE_CAR_MESH_FOR_STATE_TIME_WORD_26B40(i) (((long *)(void *)&g_race_elapsed_seconds)[i])
-
-
-
-
-
-
-
-
-
-
-
 
 #define FT_UPDATE_CAR_MESH_STATE_CAR_STRIDE_35910 0x484c
 
@@ -456,9 +376,6 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_CAR_HEADING_ALIGNMENT_CAR_HEADING_RECORDS \
     ((FtSimCar *)(uintptr_t)g_car_state_base)
-
-#define FT_ACTIVE_CAR_SIMULATION_CURRENT_COMMANDS \
-    (*(FtActiveCarCurrentCommandPair *)(void *)g_FtObservedAbsoluteData_00563D58)
 
 #define FT_ACTIVE_CAR_SIMULATION_SAVED_COMMANDS \
     ((FtActiveCarSavedCommandSet *)(void *)g_sim_saved_car_command_sets)
@@ -614,8 +531,6 @@ typedef struct FtMeshSurfaceRecord26B40 {
 } FtMeshSurfaceRecord26B40;
 #pragma pack(push, 4)
 
-
-
 // SIZE 0xA8
 typedef struct FtSurfaceLookupRenderer {
     long position_x;                 /* 0x00 */
@@ -690,11 +605,8 @@ typedef struct FtSurfaceLookupMesh {
 #pragma pack(pop)
 #pragma pack(push, 4)
 
-
 #pragma pack(pop)
 #pragma pack(push, 4)
-
-
 
 typedef struct FtActiveCarSavedCommandSet {
     long command_a_00;
@@ -707,6 +619,9 @@ typedef struct FtActiveCarCurrentCommandPair {
     long command_a_00;
     long command_b_04;
 } FtActiveCarCurrentCommandPair;
+/* Deux premières commandes reçues par ft_sim_update_active_car_simulation, avant la reprise des
+ * commandes enregistrées (0x1F02) ; écrites seulement. Défini dans update_active_car_simulation.c. */
+extern FtActiveCarCurrentCommandPair g_sim_active_car_last_commands;
 #pragma pack(pop)
 #pragma pack(push, 4)
 
@@ -739,7 +654,6 @@ typedef struct FtSoundParticleCommandPartial {
 } FtSoundParticleCommandPartial;
 #pragma pack(pop)
 #pragma pack(push, 4)
-
 
 typedef struct FtDynamicEffectCommandPartial {
     long type_00;
@@ -806,7 +720,6 @@ enum {
 };
 #pragma pack(push, 4)
 
-
 #pragma pack(pop)
 #pragma pack(push, 4)
 struct FtDriveLocals {
@@ -816,7 +729,6 @@ struct FtDriveLocals {
 };
 #pragma pack(pop)
 #pragma pack(push, 4)
-
 
 #pragma pack(pop)
 enum {
@@ -898,7 +810,6 @@ extern long ft_scene_collect_nearby_world_spatial_objects(void);
 extern FtAddress32 g_world_object_component_table;
 extern FtAddress32 g_level_mesh_data;
 
-
 extern double sin(double value);
 
 extern FtAddress32 g_race_car_object_transforms;
@@ -909,7 +820,6 @@ extern long ft_scene_move_world_object(FtAnimatedObjectTransform *record);
 extern long ft_scene_insert_world_spatial_object(void *record);
 
 extern unsigned char g_sim_saved_car_command_sets[176];
-extern unsigned char g_FtObservedAbsoluteData_00563D58[8];
 
 extern FtAudioVoice *ft_audio_resolve_sound_voice_handle(long handle);
 extern long g_game_is_player_catch_up_enabled;
@@ -940,7 +850,6 @@ extern uint8_t g_race_ghost_wheel_meshes[8328];
 extern long g_ghost_playback_car_index;
 extern long g_ghost_body_mesh_vertex_count[2000];
 extern FtAddress32 g_ghost_frame_buffer;
-
 
 extern long g_app_vehicle_initial_motion_values[12];
 extern long g_sim_computer_car_effect_coefficient_by_model[11];

@@ -54,8 +54,8 @@ void ft_sim_update_active_car_simulation(
     long *countdown_ptr;
     long sound_handle;
 
-    FT_ACTIVE_CAR_SIMULATION_CURRENT_COMMANDS.command_a_00 = control_a;
-    FT_ACTIVE_CAR_SIMULATION_CURRENT_COMMANDS.command_b_04 = control_b;
+    g_sim_active_car_last_commands.command_a_00 = control_a;
+    g_sim_active_car_last_commands.command_b_04 = control_b;
 
     active_index = g_app_active_race_participant_index;
     if (control_a == 0x1F02) {
@@ -265,5 +265,7 @@ common_countdown:
     }
 }
 
-// GLOBAL: FUNWIN 0x00563D58
-uint8_t g_FtObservedAbsoluteData_00563D58[8];
+/* Deux premières commandes reçues par ft_sim_update_active_car_simulation, telles qu'elles
+ * arrivent (même 0x1F02) ; aucun lecteur connu dans l'original.
+ * Origine : 0x00563D58 g_FtObservedAbsoluteData_00563D58. */
+FtActiveCarCurrentCommandPair g_sim_active_car_last_commands;
