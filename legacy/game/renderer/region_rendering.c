@@ -15,6 +15,7 @@
  */
 
 #include <stdio.h>
+#include "platform/ft_fs.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -138,18 +139,18 @@ void ft_gfx_load_menu_background_data(void)
         '\325', '\264', '\326', '\273', '\375', '\274',
         '\300', '\275', '\302', '\364', '\0'
     };
-    FILE *stream;
+    FtFsFile *file;
     int index;
     char source_character;
 
     g_gfx_region_node_chain_head = NULL;
     g_gfx_region_node_chain_insertion_cursor = &g_gfx_region_node_chain_head;
 
-    stream = fopen("MenuBkg.dat", "rb");
-    if (stream != NULL) {
+    file = ft_fs_open_read("MenuBkg.dat");
+    if (file != NULL) {
         g_menu_background_buffer = (unsigned char *)calloc(sizeof(FtMenuBackgroundFile), 1);
-        fread(g_menu_background_buffer, sizeof(FtMenuBackgroundFile), 1, stream);
-        fclose(stream);
+        ft_fs_read(file, g_menu_background_buffer, sizeof(FtMenuBackgroundFile));
+        ft_fs_close(file);
     }
 
     for (index = 0; index < 256; ++index) {

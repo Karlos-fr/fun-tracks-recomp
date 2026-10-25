@@ -523,7 +523,12 @@ credits_phase:
     {
         /* Keep the cue 16-bit: a long adds a spurious zero-extension. */
         short animation_cue;
-        animation_cue = FT_US(((unsigned long)(uintptr_t)g_menu_credits_phases) + eax * 8);
+        /* Bizarrerie d'origine : avant 912 (page du réseau quittée sans session, par exemple),
+         * l'indice est négatif et 1997 lisait avant la table ; les mots lus là dans l'original
+         * (-14 676 à -14 504) ne sont ni -2 ni -3 : aucun dessin, comme ici sans lecture. */
+        animation_cue = (long)eax >= 0
+            ? (short)FT_US(((unsigned long)(uintptr_t)g_menu_credits_phases) + eax * 8)
+            : 0;
         if (animation_cue == -2) {
             ft_app_draw_software_resource_at_pixel_position((*(unsigned long *)&g_menu_credits_first_sprite), 160, 125);
         } else if (animation_cue == -3) {

@@ -25,6 +25,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "renderer/world_scene.h"
+#include "platform/ft_fs.h"
 
 /*
  * Variables static de fichier du bloc .bss d'origine 0x004CDBA8-0x0050DE0C, dans l'ordre des
@@ -2041,7 +2042,7 @@ void ft_scene_load_or_build_palette_conversion_table(void *unused_workspace, con
     unsigned long checksum;
     long palette_index;
     long palette_byte_index;
-    FILE *stream;
+    FtFsFile *file;
     unsigned long transferred;
     long best_distance;
     long distance;
@@ -2062,10 +2063,10 @@ void ft_scene_load_or_build_palette_conversion_table(void *unused_workspace, con
     strcat(file_name, "conv");
     strcat(file_name, ".tab");
 
-    stream = fopen(file_name, "rb");
-    if (stream != 0) {
-        transferred = fread(g_palette_conversion_table, 1, FT_PALETTE_CONVERSION_TABLE_SIZE, stream);
-        fclose(stream);
+    file = ft_fs_open_read(file_name);
+    if (file != NULL) {
+        transferred = ft_fs_read(file, g_palette_conversion_table, FT_PALETTE_CONVERSION_TABLE_SIZE);
+        ft_fs_close(file);
     }
 
     if (transferred != FT_PALETTE_CONVERSION_TABLE_SIZE) {
@@ -2103,10 +2104,10 @@ void ft_scene_load_or_build_palette_conversion_table(void *unused_workspace, con
             ++table_index;
         } while (table_index < (long)FT_PALETTE_CONVERSION_TABLE_SIZE);
 
-        stream = fopen(file_name, "wb");
-        if (stream != 0) {
-            fwrite(g_palette_conversion_table, 1, FT_PALETTE_CONVERSION_TABLE_SIZE, stream);
-            fclose(stream);
+        file = ft_fs_open_write(file_name);
+        if (file != NULL) {
+            ft_fs_write(file, g_palette_conversion_table, FT_PALETTE_CONVERSION_TABLE_SIZE);
+            ft_fs_close(file);
         }
     }
 }

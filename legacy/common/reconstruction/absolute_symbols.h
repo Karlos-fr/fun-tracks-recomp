@@ -170,7 +170,7 @@ extern FtAddress32 g_world_transparent_overlay_table; /* 0x005C5384, proven_role
 extern FtAddress32 g_world_record_pool_base; /* 0x005C538C, proven */
 extern FtAddress32 g_world_owned_allocation_table; /* 0x005C53A0, proven */
 extern int32_t g_world_owned_allocation_count; /* 0x005C53A4, proven */
-extern FtAddress32 g_diag_debug_log_stream; /* 0x005C5458, proven */
+extern struct FtFsFile *g_diag_debug_log_stream; /* 0x005C5458, proven */
 extern FtAddress32 g_memory_arena_table[256]; /* 0x005C5470, proven */
 
 #endif /* FUNTRACKS_ABSOLUTE_SYMBOLS_H */

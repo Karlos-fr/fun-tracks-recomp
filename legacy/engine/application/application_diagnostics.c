@@ -30,7 +30,7 @@ int32_t g_diag_last_diagnostic_line = 0;
 long g_diag_registered_memory_resources_initialized[1] = { 0 };
 
 /* Origine : 0x005C5458 g_FtDebugLogStream. */
-FtAddress32 g_diag_debug_log_stream;
+FtFsFile *g_diag_debug_log_stream;
 
 /* Origine : 0x0045B620 PublishBuildInformation. */
 /*
@@ -68,7 +68,7 @@ int ft_diag_initialize_debug_log(void)
     g_diag_debug_log_switches.enabled = 1;
     g_diag_debug_log_stream = 0;
     if (g_diag_debug_log_switches.file_output == 1) {
-        g_diag_debug_log_stream = (FtAddress32)fopen(g_diag_default_debug_log_file_name, "wb");
+        g_diag_debug_log_stream = ft_fs_open_write(g_diag_default_debug_log_file_name);
         if (g_diag_debug_log_stream == 0) {
             return 0;
         }
@@ -78,14 +78,16 @@ int ft_diag_initialize_debug_log(void)
 
 /* Origine : 0x0045B6C0 ShutdownDebugLog. */
 /*
- * Disable logging and close a nonzero stream. The stored stream is not cleared.
- * Parameters: none.
- * Returns: one if no close failed, zero on a CRT close error.
+ * Arrête le journal et ferme son fichier. Renvoie 1, ou 0 si la fermeture a échoué.
+ * En 1997, le flux fermé restait noté ; il est oublié ici, car un FtFsFile fermé est libéré.
  */
 int ft_diag_shutdown_debug_log(void)
 {
+    FtFsFile *stream = g_diag_debug_log_stream;
+
     g_diag_debug_log_switches.enabled = 0;
-    if (g_diag_debug_log_stream != 0 && fclose((FILE *)g_diag_debug_log_stream) != 0) {
+    g_diag_debug_log_stream = 0;
+    if (stream != 0 && !ft_fs_close(stream)) {
         return 0;
     }
     return 1;
@@ -116,17 +118,17 @@ int ft_diag_debug_log(const char *format, ...)
         (void)fflush(stdout);
     }
 
-    /* Preserve the two original flag reads around the possible fopen call. */
+    /* Les deux lectures du drapeau de 1997, avant et après l'ouverture éventuelle du fichier. */
     if (*(volatile unsigned char *)&g_diag_debug_log_switches.file_output == 1 &&
         g_diag_debug_log_stream == 0) {
-        g_diag_debug_log_stream = (FtAddress32)fopen(g_diag_default_debug_log_file_name, "wb");
+        g_diag_debug_log_stream = ft_fs_open_write(g_diag_default_debug_log_file_name);
         if (g_diag_debug_log_stream == 0) {
             return 0;
         }
     }
     if (*(volatile unsigned char *)&g_diag_debug_log_switches.file_output == 1) {
-        (void)fprintf((FILE *)g_diag_debug_log_stream, "%s", message);
-        (void)fflush((FILE *)g_diag_debug_log_stream);
+        (void)ft_fs_write(g_diag_debug_log_stream, message, strlen(message));
+        (void)ft_fs_flush(g_diag_debug_log_stream);
     }
     return 1;
 }

@@ -11,6 +11,7 @@
 #include "reconstruction/global_data_links.h"
 #include "settings/game_settings.h"
 #include "simulation/car.h"
+#include "platform/ft_fs.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -592,7 +593,6 @@ void ft_track_find_next_road_node(short entry_index, short side,
 #define FT_AI_LIST_ENTRY_FORMAT "  0x%.8x(type%3d)"
 #define FT_AI_ENVIRONMENT_HEADER_FORMAT "appsEnv[%d]:\0110x%.8x points to:"
 #define FT_AI_LISTS_DUMP_FILE_NAME "ailists.txt"
-#define FT_TEXT_WRITE_MODE "w"
 
 #define FT_AI_ENVIRONMENT_LISTS \
     ((FtAiEnvironmentEntry **)(uintptr_t)g_track_segment_node_lists)
@@ -604,31 +604,30 @@ void ft_track_find_next_road_node(short entry_index, short side,
  */
 void ft_track_dump_segment_node_lists(long environment_count)
 {
-    FILE *stream;
+    FtFsFile *file;
     FtAiEnvironmentEntry *entry_cursor;
     FtAiEnvironmentEntry entry;
     long environment_index;
 
-    stream = fopen(FT_AI_LISTS_DUMP_FILE_NAME, FT_TEXT_WRITE_MODE);
-    if (stream != 0) {
+    file = ft_fs_open_write(FT_AI_LISTS_DUMP_FILE_NAME);
+    if (file != NULL) {
         for (environment_index = 0; environment_index < environment_count; ++environment_index) {
-            fprintf(stream, FT_AI_ENVIRONMENT_HEADER_FORMAT,
+            ft_fs_print(file, FT_AI_ENVIRONMENT_HEADER_FORMAT,
                 environment_index, FT_AI_ENVIRONMENT_LISTS[environment_index]);
             entry_cursor = FT_AI_ENVIRONMENT_LISTS[environment_index];
             while (*entry_cursor != 0) {
                 entry = *entry_cursor++;
-                fprintf(stream, FT_AI_LIST_ENTRY_FORMAT, entry, (long)*entry);
+                ft_fs_print(file, FT_AI_LIST_ENTRY_FORMAT, entry, (long)*entry);
             }
-            fprintf(stream, FT_AI_LIST_NULL_TEXT);
+            ft_fs_print(file, FT_AI_LIST_NULL_TEXT);
         }
-        fclose(stream);
+        ft_fs_close(file);
     }
 }
 #undef FT_AI_LIST_NULL_TEXT
 #undef FT_AI_LIST_ENTRY_FORMAT
 #undef FT_AI_ENVIRONMENT_HEADER_FORMAT
 #undef FT_AI_LISTS_DUMP_FILE_NAME
-#undef FT_TEXT_WRITE_MODE
 #undef FT_AI_ENVIRONMENT_LISTS
 
 #include <math.h>

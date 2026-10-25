@@ -20,4 +20,4 @@ unsigned long g_net_active_direct_play_player_ids[23];
 long g_net_active_direct_play_player_flags[23];
 
 /* Origine : 0x005102F0 g_FtActiveDirectPlayPlayerRecords. */
-FtNetPlayerRecord g_net_active_direct_play_player_records[FT_DIRECTPLAY_MAX_PLAYERS];
+FtNetPlayerRecord g_net_active_direct_play_player_records[FT_NET_MAX_PLAYERS];

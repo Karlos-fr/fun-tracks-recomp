@@ -1667,7 +1667,7 @@ int ft_app_shutdown_game_lifecycle(void)
 int ft_app_initialize_game_core(void)
 {
     int command[8];
-    int file_handle;
+    FtFsFile *file_handle;
     int column;
     int row_offset;
     int row;
@@ -1678,11 +1678,11 @@ int ft_app_initialize_game_core(void)
     int descriptor_height;
     FtAddress32 lookup_address;
 
-    file_handle = open("LEVELS\\JAPAN\\JAPAN.COL", 32768);
-    if (file_handle < 0) {
+    file_handle = ft_fs_open_read("LEVELS\\JAPAN\\JAPAN.COL");
+    if (file_handle == NULL) {
         exit(0);
     }
-    close(file_handle);
+    ft_fs_close(file_handle);
 
     g_frame_buffer = ft_platform_allocate_from_memory_arena(g_race_memory_arena, 489600);
     g_frame_buffer += 800;

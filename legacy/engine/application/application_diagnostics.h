@@ -2,6 +2,7 @@
 #define FUNTRACKS_APPLICATION_DIAGNOSTICS_H
 
 #include "base_types.h"
+#include "platform/ft_fs.h"
 
 int ft_diag_publish_build_information(void);
 void ft_diag_set_debug_log_file_name(const char *file_name);
@@ -21,6 +22,7 @@ typedef struct FtDebugLogSwitches {
 } FtDebugLogSwitches;
 #endif
 extern FtDebugLogSwitches g_diag_debug_log_switches;
-extern FtAddress32 g_diag_debug_log_stream;
+/* Fichier du journal (Default.fil), ouvert à la première écriture. */
+extern FtFsFile *g_diag_debug_log_stream;
 
 #endif
