@@ -19,14 +19,18 @@ float g_sim_segment_intersection_coordinates[8];
 /* Origine : 0x004CD828 g_FtSegmentIntersectionSecondCoordinates. */
 float g_sim_segment_intersection_second_coordinates[8];
 
-// GLOBAL: FUNWIN 0x0054F90C
-float g_FtObservedAbsoluteData_0054F90C;
+/* Origine : 0x0054F90C g_FtObservedAbsoluteData_0054F90C. */
+/** Direction (radians, atan2 dz/dx) de la ligne de contact entre les deux points d'intersection
+ * les plus éloignés ; écrite par ft_sim_compute_collision_object_orientation_response. */
+float g_sim_collision_contact_angle;
 
-// GLOBAL: FUNWIN 0x00563C0C
-float g_FtObservedAbsoluteData_00563C0C;
+/* Origine : 0x00563C0C g_FtObservedAbsoluteData_00563C0C. */
+/** Point de contact : moyenne des intersections des contours des deux objets, X du monde. */
+float g_sim_collision_contact_x;
 
-// GLOBAL: FUNWIN 0x0058A460
-float g_FtObservedAbsoluteData_0058A460;
+/* Origine : 0x0058A460 g_FtObservedAbsoluteData_0058A460. */
+/** Point de contact, Z du monde. */
+float g_sim_collision_contact_z;
 
 /* Origine : 0x004290A0 AccumulateSegmentIntersection2D. */
 void ft_sim_accumulate_segment_intersection2d(
@@ -171,20 +175,20 @@ long ft_sim_compute_collision_object_contact_response(
     double squared_delta_b;
     float correction_44;
     /* Bloc 01: first sign test from object_a. */
-    delta_a = (double)g_FtObservedAbsoluteData_00563C0C - object_a->coordinate_a_00;
-    delta_b = (double)g_FtObservedAbsoluteData_0058A460 - object_a->coordinate_b_08;
+    delta_a = (double)g_sim_collision_contact_x - object_a->coordinate_a_00;
+    delta_b = (double)g_sim_collision_contact_z - object_a->coordinate_b_08;
     angle_a_14 = (float)atan2(delta_b, delta_a);
     squared_delta_a = delta_a * delta_a;
     local_3c = (float)sqrt(squared_delta_a + delta_b * delta_b);
-    scratch_0c = delta_b * cos((double)g_FtObservedAbsoluteData_0054F90C);
+    scratch_0c = delta_b * cos((double)g_sim_collision_contact_angle);
     sign_input_a = (float)(scratch_0c -
-        (sin((double)g_FtObservedAbsoluteData_0054F90C) * delta_a));
+        (sin((double)g_sim_collision_contact_angle) * delta_a));
     sign_call_value = sign_input_a;
     sign_a = ft_sim_get_float_sign(sign_call_value);
 
     /* Bloc 02: second object angle and radius preparation. */
-    delta_a = (double)g_FtObservedAbsoluteData_00563C0C - object_b->coordinate_a_00;
-    delta_b = (double)g_FtObservedAbsoluteData_0058A460 - object_b->coordinate_b_08;
+    delta_a = (double)g_sim_collision_contact_x - object_b->coordinate_a_00;
+    delta_b = (double)g_sim_collision_contact_z - object_b->coordinate_b_08;
     squared_delta_b = delta_b * delta_b;
     squared_delta_a = delta_a * delta_a;
     angle_b_18 = (float)atan2(delta_b, delta_a);
@@ -215,9 +219,9 @@ long ft_sim_compute_collision_object_contact_response(
     temp_b = (double)(*(float *)&local_38) -
         (double)(*(float *)&local_30);
     sign_input_b = (float)(
-        (cos((double)g_FtObservedAbsoluteData_0054F90C) *
+        (cos((double)g_sim_collision_contact_angle) *
          temp_b) -
-        (sin((double)g_FtObservedAbsoluteData_0054F90C) * temp_c));
+        (sin((double)g_sim_collision_contact_angle) * temp_c));
     sign_call_value = sign_input_b;
     sign_b = ft_sim_get_float_sign(sign_call_value);
 
@@ -227,8 +231,8 @@ long ft_sim_compute_collision_object_contact_response(
     }
 
     /* Bloc 07: shared absolute correction magnitude. */
-    sine_global = sin((double)g_FtObservedAbsoluteData_0054F90C);
-    cosine_global = cos((double)g_FtObservedAbsoluteData_0054F90C);
+    sine_global = sin((double)g_sim_collision_contact_angle);
+    cosine_global = cos((double)g_sim_collision_contact_angle);
     /* Preserve the signed x87 value for both ratios before taking abs(trunc). */
     temp_c =
         (((double)local_2c * sine_global) - ((double)local_30 * cosine_global)) -
@@ -238,8 +242,8 @@ long ft_sim_compute_collision_object_contact_response(
     object_b->magnitude_30 = (float)magnitude;
 
     /* Bloc 08: angle complements and scaled terms. */
-    temp_a = (double)(g_FtObservedAbsoluteData_0054F90C - angle_a_14);
-    temp_b = (double)(g_FtObservedAbsoluteData_0054F90C - angle_b_18);
+    temp_a = (double)(g_sim_collision_contact_angle - angle_a_14);
+    temp_b = (double)(g_sim_collision_contact_angle - angle_b_18);
     temp_a = cos(temp_a);
     temp_b = cos(temp_b);
     temp_a = (temp_a / object_a->divisor_2c) * object_a->scale_28;
@@ -250,11 +254,11 @@ long ft_sim_compute_collision_object_contact_response(
     *(float *)&projection_b_24 = (float)(object_b->scale_28 + object_a->scale_28);
 
     /* Bloc 09: separate float correction for object_a. */
-    scratch_0c = sin((double)g_FtObservedAbsoluteData_0054F90C);
+    scratch_0c = sin((double)g_sim_collision_contact_angle);
     /* L1C similarly becomes the rounded double cosine. The qualified access,
      * casts and nested sine-product capture reproduce the two original FMUL
      * operand pairs; they add no conversion instructions or memory accesses. */
-    (*(double *)&projection_a_1c) = cos((double)g_FtObservedAbsoluteData_0054F90C);
+    (*(double *)&projection_a_1c) = cos((double)g_sim_collision_contact_angle);
     correction_44 = (float)(
         (((object_b->scale_28 / (*(float *)&projection_b_24)) * temp_c) * (-1.5)) /
         ((((delta_a = (float)(double)(saved_sin_a_4c * scratch_0c)) +
@@ -272,9 +276,9 @@ long ft_sim_compute_collision_object_contact_response(
 
     /* Bloc 11: object_a +0x10/+0x18 uses its float correction. */
     object_a->response_a_10 = object_a->response_a_10 -
-        (sin((double)g_FtObservedAbsoluteData_0054F90C) * correction_44);
+        (sin((double)g_sim_collision_contact_angle) * correction_44);
     object_a->response_b_18 = object_a->response_b_18 +
-        cos((double)g_FtObservedAbsoluteData_0054F90C) * correction_44;
+        cos((double)g_sim_collision_contact_angle) * correction_44;
 
     /* Bloc 12: object_b uses its own double correction. */
     object_b->response_c_20 = object_b->response_c_20 - temp_b * correction_b;
@@ -282,9 +286,9 @@ long ft_sim_compute_collision_object_contact_response(
      * Only the two linear responses reload this rounded snapshot. */
     scratch_0c = correction_b;
     object_b->response_a_10 = object_b->response_a_10 +
-        (sin((double)g_FtObservedAbsoluteData_0054F90C) * (*(double *)&scratch_0c));
+        (sin((double)g_sim_collision_contact_angle) * (*(double *)&scratch_0c));
     object_b->response_b_18 = object_b->response_b_18 -
-        (cos((double)g_FtObservedAbsoluteData_0054F90C) * (*(double *)&scratch_0c));
+        (cos((double)g_sim_collision_contact_angle) * (*(double *)&scratch_0c));
     return 1;
 }
 
@@ -490,8 +494,8 @@ after_segment_scans:
         output_byte_offset++;
     }
 
-    g_FtObservedAbsoluteData_00563C0C = local_10 / (float)intersection_count;
-    g_FtObservedAbsoluteData_0058A460 = local_1c / (float)intersection_count;
+    g_sim_collision_contact_x = local_10 / (float)intersection_count;
+    g_sim_collision_contact_z = local_1c / (float)intersection_count;
 
     local_10 = 0.0f;
     outer_index = 0;
@@ -539,7 +543,7 @@ compute_angle:
               g_sim_segment_intersection_coordinates[best_inner_index];
     delta_a = g_sim_segment_intersection_second_coordinates[best_outer_index] -
               g_sim_segment_intersection_second_coordinates[best_inner_index];
-    g_FtObservedAbsoluteData_0054F90C = (float)atan2((double)delta_b, (double)delta_a);
+    g_sim_collision_contact_angle = (float)atan2((double)delta_b, (double)delta_a);
     return 1;
 }
 

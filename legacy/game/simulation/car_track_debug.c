@@ -74,14 +74,14 @@ void ft_sim_draw_active_car_debug_bars(void)
         do {
             row = 0;
             while (row <
-                   ((FtActiveCarDebugRecord *)(uintptr_t)(
+                   ((FtTrackInteractionWorkRecord *)(uintptr_t)(
                         FT_ACTIVE_CAR_DEBUG_RECORDS + record_offset))
-                           ->bar_height_source_54 /
+                           ->throttle_command /
                        2) {
                 ft_track_draw_debug_pixel_no_op(car_index, 50 - row, 0x3f);
                 ++row;
             }
-            record_offset += sizeof(FtActiveCarDebugRecord);
+            record_offset += sizeof(FtTrackInteractionWorkRecord);
             ++car_index;
         } while (car_index < FT_ACTIVE_CAR_COUNT);
     }

@@ -662,67 +662,67 @@ void ft_sim_update_transparent_sprite_object(void *object_record, long object_in
 {
     long next_x;
     long velocity_z;
-    FtTransparentSpriteMoveState *state;
+    FtSimSpriteParticle *state;
     long velocity_y;
     int velocity_x;
     /* Keep these useful locals in this order for MSVC 4.2 scheduling. */
     int work_value;
     long next_y;
-    state = (FtTransparentSpriteMoveState *)object_record;
+    state = (FtSimSpriteParticle *)object_record;
 
-    if (state->age_54 == 0) {
+    if (state->age == 0) {
         FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].vertex_count_00 = 1;
         FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].polygon_count_04 = 1;
-        FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].field_08 = state->bounds_field_3c;
-        FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].field_0c = state->bounds_field_40;
-        FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].field_10 = state->bounds_field_44;
+        FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].vertex_x = state->vertex_x;
+        FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].vertex_y = state->vertex_y;
+        FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].vertex_z = state->vertex_z;
         FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].polygon_type_14 = 7;
-        FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].field_18 = 0;
+        FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].polygon_vertex_index = 0;
         FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].frame_value_0_1c = 0;
         FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].frame_value_1_20 = 0;
         FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].frame_value_2_24 = 0;
         FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].frame_value_3_28 = 0;
-        FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].field_2c = 0;
+        FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].polygon_reserved = 0;
         FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].width_30 = 0;
         FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].height_34 = 0;
         ft_scene_initialize_spatial_object(
             (void *)&((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_sim_dynamic_world_owner_slots))[object_index],
-            &FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index], state->mesh_field_24, 200, 0, 20, 0);
+            &FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index], state->resource_index, 200, 0, 20, 0);
     }
 
     FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].frame_value_0_1c =
         ((FtTransparentSpriteAnimationFrame *)(uintptr_t)
-            state->animation_frames_38)[state->animation_position_28 / 1024]
+            state->animation_frames)[state->animation_position / 1024]
             .value_00 << 8;
     FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].frame_value_1_20 =
         ((FtTransparentSpriteAnimationFrame *)(uintptr_t)
-            state->animation_frames_38)[state->animation_position_28 / 1024]
+            state->animation_frames)[state->animation_position / 1024]
             .value_04 << 8;
     FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].frame_value_2_24 =
         ((FtTransparentSpriteAnimationFrame *)(uintptr_t)
-            state->animation_frames_38)[state->animation_position_28 / 1024]
+            state->animation_frames)[state->animation_position / 1024]
             .value_08 << 8;
     FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].frame_value_3_28 =
         ((FtTransparentSpriteAnimationFrame *)(uintptr_t)
-            state->animation_frames_38)[state->animation_position_28 / 1024]
+            state->animation_frames)[state->animation_position / 1024]
             .value_0c << 8;
     /* Existing aliases name the same original DWORDs. The native owner pointer
      * and width alias preserve the quotient order and slot address encoding. */
     FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].width_30 =
-        (state->width_scale_30 / 32) * (g_FtWorldRenderWidthScaleByOffset552D80 / 32);
+        (state->size / 32) * (FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_WORLD_RENDER_WIDTH_SCALE / 32);
     FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].height_34 =
-        (state->width_scale_30 / 32) *
+        (state->size / 32) *
         (FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_WORLD_RENDER_HEIGHT_SCALE / 32);
 
     ((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_sim_dynamic_world_owner_slots))[object_index].position_x_04 =
-        state->position_x_04 / 1024;
+        state->position_x / 1024;
     ((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_sim_dynamic_world_owner_slots))[object_index].position_y_08 =
-        state->position_y_08 / 1024;
+        state->position_y / 1024;
     ((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_sim_dynamic_world_owner_slots))[object_index].position_z_0c =
-        state->position_z_0c / 1024;
-    ((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_sim_dynamic_world_owner_slots))[object_index].orientation_x_10 = state->orientation_x_48;
-    ((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_sim_dynamic_world_owner_slots))[object_index].orientation_y_14 = state->orientation_y_4c;
-    ((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_sim_dynamic_world_owner_slots))[object_index].orientation_z_18 = state->orientation_z_50;
+        state->position_z / 1024;
+    ((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_sim_dynamic_world_owner_slots))[object_index].orientation_x_10 = state->angle_x;
+    ((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_sim_dynamic_world_owner_slots))[object_index].orientation_y_14 = state->angle_y;
+    ((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_sim_dynamic_world_owner_slots))[object_index].orientation_z_18 = state->angle_z;
 
     {
         work_value = ((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_sim_dynamic_world_owner_slots))[object_index].linked_1c;
@@ -735,36 +735,36 @@ void ft_sim_update_transparent_sprite_object(void *object_record, long object_in
         }
     }
 
-    velocity_x = state->velocity_x_10;
+    velocity_x = state->velocity_x;
     /* This one DWORD read keeps X captured before the Y/Z sums. Without it,
      * MSVC 4.2 folds the later X store into an in-place memory ADD. */
-    next_x = (*(long *)&state->position_x_04) + velocity_x;
-    velocity_y = state->velocity_y_14;
-    next_y = state->position_y_08 + velocity_y;
-    work_value = state->position_z_0c;
-    state->position_x_04 = next_x;
-    state->position_y_08 = next_y;
-    velocity_z = state->velocity_z_18;
-    state->position_z_0c = work_value + velocity_z;
+    next_x = (*(long *)&state->position_x) + velocity_x;
+    velocity_y = state->velocity_y;
+    next_y = state->position_y + velocity_y;
+    work_value = state->position_z;
+    state->position_x = next_x;
+    state->position_y = next_y;
+    velocity_z = state->velocity_z;
+    state->position_z = work_value + velocity_z;
     /* The coordinate snapshot is consumed; reuse it for the single damping
      * coefficient load and then for the lifetime, as in the original. */
-    work_value = state->horizontal_damping_1c;
-    state->velocity_x_10 = (work_value * velocity_x) / 1024;
-    state->velocity_y_14 = state->vertical_acceleration_20 + velocity_y;
+    work_value = state->horizontal_damping;
+    state->velocity_x = (work_value * velocity_x) / 1024;
+    state->velocity_y = state->vertical_acceleration + velocity_y;
     /* Keep the next Z velocity separate from its store while the independent
      * animation and width steps are captured, as in the original. */
     velocity_z = (velocity_z * work_value) / 1024;
-    velocity_x = state->animation_step_2c;
-    velocity_y = state->width_step_34;
-    state->velocity_z_18 = velocity_z;
-    state->animation_position_28 += velocity_x;
-    velocity_y = state->width_scale_30 + velocity_y;
-    work_value = state->lifetime_58;
-    state->width_scale_30 = velocity_y;
-    ++state->age_54;
-    if (state->age_54 >= work_value) {
+    velocity_x = state->animation_step;
+    velocity_y = state->size_step;
+    state->velocity_z = velocity_z;
+    state->animation_position += velocity_x;
+    velocity_y = state->size + velocity_y;
+    work_value = state->lifetime;
+    state->size = velocity_y;
+    ++state->age;
+    if (state->age >= work_value) {
         ft_scene_remove_world_spatial_object(&((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_sim_dynamic_world_owner_slots))[object_index]);
-        state->type_00 = 0;
+        state->type = 0;
     }
 }
 
@@ -773,7 +773,7 @@ void ft_sim_update_transparent_sprite_object_alt(
     FtTransparentSpriteMoveStateAlt *state,
     int32_t object_index)
 {
-    FtTransparentSpriteObjectTransparentSpriteBoundsPartial *bounds;
+    FtSimSpriteMesh *bounds;
     FtTransparentSpriteObjectDynamicWorldOwnerSlotPartial *owner_base;
     int32_t owner_linked;
     long velocity_z;
@@ -783,16 +783,16 @@ void ft_sim_update_transparent_sprite_object_alt(
         bounds = &FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_TRANSPARENT_SPRITE_BOUNDS[object_index];
         bounds->vertex_count_00 = 1;
         FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_TRANSPARENT_SPRITE_BOUNDS[object_index].polygon_count_04 = 1;
-        FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_TRANSPARENT_SPRITE_BOUNDS[object_index].field_08 = 0;
-        FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_TRANSPARENT_SPRITE_BOUNDS[object_index].field_0c = 0;
-        FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_TRANSPARENT_SPRITE_BOUNDS[object_index].field_10 = 0;
+        FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_TRANSPARENT_SPRITE_BOUNDS[object_index].vertex_x = 0;
+        FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_TRANSPARENT_SPRITE_BOUNDS[object_index].vertex_y = 0;
+        FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_TRANSPARENT_SPRITE_BOUNDS[object_index].vertex_z = 0;
         FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_TRANSPARENT_SPRITE_BOUNDS[object_index].polygon_type_14 = 7;
-        FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_TRANSPARENT_SPRITE_BOUNDS[object_index].field_18 = 0;
+        FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_TRANSPARENT_SPRITE_BOUNDS[object_index].polygon_vertex_index = 0;
         FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_TRANSPARENT_SPRITE_BOUNDS[object_index].frame_value_0_1c = 0;
         FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_TRANSPARENT_SPRITE_BOUNDS[object_index].frame_value_1_20 = 0;
         FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_TRANSPARENT_SPRITE_BOUNDS[object_index].frame_value_2_24 = 0;
         FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_TRANSPARENT_SPRITE_BOUNDS[object_index].frame_value_3_28 = 0;
-        FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_TRANSPARENT_SPRITE_BOUNDS[object_index].field_2c = 0;
+        FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_TRANSPARENT_SPRITE_BOUNDS[object_index].polygon_reserved = 0;
         FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_TRANSPARENT_SPRITE_BOUNDS[object_index].width_30 = 0;
         owner_base = FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_BASE;
         FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_TRANSPARENT_SPRITE_BOUNDS[object_index].height_34 = 0;
@@ -819,7 +819,7 @@ void ft_sim_update_transparent_sprite_object_alt(
         ((FtTransparentSpriteObjectTransparentSpriteAnimationFrame *)(uintptr_t)
             state->animation_frames_38)[state->animation_position_28 / 1024]
             .value_0c << 8;
-    ((FtTransparentSpriteObjectTransparentSpriteBoundsPartial *)
+    ((FtSimSpriteMesh *)
         FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_TRANSPARENT_SPRITE_BOUNDS)[object_index].width_30 =
         (((FtTransparentSpriteMoveStateAlt *)state)
             ->width_scale_30 / 32) *

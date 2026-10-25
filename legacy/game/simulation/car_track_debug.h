@@ -4,23 +4,27 @@
 #include "reconstruction/global_data_links.h"
 #include "simulation/car.h"
 #pragma pack(push, 8)
+/* Sommet d'un maillage du décor (12 octets) ; seule la hauteur est lue. */
 typedef struct FtIndexedTripletValue {
-    unsigned long unknown_00;
-    long value_04;
-    unsigned long unknown_08;
+    unsigned long x;     /* +0x00 */
+    long value_04;       /* +0x04, hauteur */
+    unsigned long z;     /* +0x08 */
 } FtIndexedTripletValue;
 #pragma pack(pop)
 #pragma pack(push, 8)
+/* Enregistrement spatial de l'objet qui porte le triangle (même disposition que FtSpatialOwner). */
 typedef struct FtIndexedTripletOwner {
-    unsigned long unknown_00;
-    FtAddress32 values_04;
-    unsigned long unknown_08[2];
-    long bias_10;
+    unsigned long record_id;     /* +0x00 */
+    FtAddress32 values_04;       /* +0x04, maillage : deux compteurs puis les sommets */
+    unsigned long resource_index; /* +0x08 */
+    long origin_x;               /* +0x0C */
+    long bias_10;                /* +0x10, hauteur de l'origine de l'objet */
 } FtIndexedTripletOwner;
 #pragma pack(pop)
 #pragma pack(push, 8)
+/* Triangle du décor (FtTripletRecord) : genre et normale, puis trois index de sommets. */
 typedef struct FtTripletIndices {
-    unsigned long unknown_00;
+    unsigned long normal_or_sort; /* +0x00, genre de surface dans le mot haut */
     long indices_04_0c[3];
 } FtTripletIndices;
 #pragma pack(pop)
@@ -32,7 +36,7 @@ typedef struct FtIndexedTripletContext {
 #pragma pack(pop)
 #pragma pack(push, 1)
 typedef struct FtBitmapFontAtlasPartial {
-    unsigned char unknown_000[2];
+    unsigned char unread_header[2]; /* +0x00, non lus par le dessin du texte. */
     short glyph_height;
     short glyph_spacing;
     signed char glyph_widths[192];
@@ -41,7 +45,8 @@ typedef struct FtBitmapFontAtlasPartial {
     unsigned char bitmap_pixels[1];
 } FtBitmapFontAtlasPartial;
 #pragma pack(pop)
-enum {
+/** Tailles des enregistrements lus par la conduite des adversaires. */
+enum FtSimTrackInteractionStrides {
     FT_TRACK_INTERACTION_CAR_STRIDE = 0x484C,
     FT_TRACK_INTERACTION_WORK_STRIDE = 0x7C,
     FT_TRACK_INTERACTION_PARTICIPANT_STRIDE = 0x4C,
@@ -61,7 +66,7 @@ typedef struct FtTrackInteractionWorkRecord {
     double field_38;              /* 0x38 */
     double field_40;              /* 0x40 */
     unsigned char pad_0048[0x54 - 0x48];
-    long field_54;                /* 0x54 */
+    long throttle_command;        /* 0x54, dernière commande d'accélération (0 à 100), barre de mise au point */
     double field_58;              /* 0x58 */
     long field_60;                /* 0x60 */
     short field_64;               /* 0x64 */
@@ -100,13 +105,6 @@ typedef struct FtTrackInteractionRoadDetail {
 #pragma pack(push, 4)
 #pragma pack(pop)
 #pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 8)
-typedef struct FtActiveCarDebugRecord {
-    uint8_t unknown_00[0x54];
-    int32_t bar_height_source_54;
-    uint8_t unknown_58[0x24];
-} FtActiveCarDebugRecord;
 #pragma pack(pop)
 
 long ft_sim_average_indexed_triplet_value_with_bias(
