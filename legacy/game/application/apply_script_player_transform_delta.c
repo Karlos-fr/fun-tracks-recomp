@@ -10,11 +10,11 @@ static __inline double ScriptDeltaSide(double x, double z, double sine, double c
 }
 
 /* Origine : 0x0040F630 ApplyScriptPlayerTransformDelta. */
-/* Pointer plus three doubles: caller0040F8A0 pushes/releases0x1C bytes.
- * Slot+1B8 receives the absolute projection impulse. Repeated products and
- * sign calls preserve the original x87 order and rounding points. */
-long ft_app_apply_script_player_transform_delta(
-    unsigned char *record,
+/* Impulsion de choc d'une voiture contre le bord de piste au point (target_x, target_z) ;
+ * contact_impulse reçoit son intensité. Les produits répétés et les appels de signe gardent
+ * l'ordre x87 et les arrondis de l'original. */
+long ft_app_apply_car_barrier_contact_impulse(
+    FtCarContactBody *record,
     double target_x,
     double target_z,
     double blend_angle)
@@ -37,9 +37,9 @@ long ft_app_apply_script_player_transform_delta(
     long first_gate;
     long quantized_z;
 
-    radius = FT_DOUBLE_AT(record, 16) * 0.3;
-    delta_x = target_x - FT_DOUBLE_AT(record, 104);
-    delta_z = target_z - FT_DOUBLE_AT(record, 112);
+    radius = record->elasticity * 0.3;
+    delta_x = target_x - record->position_x;
+    delta_z = target_z - record->position_z;
     if (delta_z == 0.0 && delta_x == 0.0) {
         target_angle = 0.0;
     } else {
@@ -51,21 +51,21 @@ long ft_app_apply_script_player_transform_delta(
     first_gate = ft_sim_compare_double_to_zero(ScriptDeltaSide(delta_x, delta_z, blend_sin, blend_cos));
 
     target_sin = sin(target_angle);
-    projected_a = FT_DOUBLE_AT(record, 120) -
-        (FT_DOUBLE_AT(record, 48) * distance) * target_sin;
+    projected_a = record->velocity_x -
+        (record->angular_velocity * distance) * target_sin;
     target_cos = cos(target_angle);
-    projected_b = ((FT_DOUBLE_AT(record, 48) * distance) * target_cos +
-        FT_DOUBLE_AT(record, 128)) * blend_cos;
+    projected_b = ((record->angular_velocity * distance) * target_cos +
+        record->velocity_z) * blend_cos;
     projected_a *= blend_sin;
     if (first_gate != ft_sim_compare_double_to_zero(projected_b - projected_a)) {
         return 0;
     }
 
     impulse = -(projected_a - projected_b);
-    correction = cos(blend_angle - target_angle) / FT_DOUBLE_AT(record, 8) *
-        FT_DOUBLE_AT(record, 0);
+    correction = cos(blend_angle - target_angle) / record->inertia *
+        record->mass;
     correction *= distance;
-    FT_DOUBLE_AT(record, 440) = fabs(impulse);
+    record->contact_impulse = fabs(impulse);
     correction *= 2.0;
     correction *= 0.5;
     if (correction > 0.1) {
@@ -80,13 +80,13 @@ long ft_app_apply_script_player_transform_delta(
     step = (-(1.0 + radius) * impulse) /
         ((blend_sin * target_sin + target_cos * blend_cos) * correction * distance +
             1.0);
-    FT_DOUBLE_AT(record, 48) += step * correction;
-    FT_DOUBLE_AT(record, 120) -= step * blend_sin;
-    FT_DOUBLE_AT(record, 128) += step * blend_cos;
+    record->angular_velocity += step * correction;
+    record->velocity_x -= step * blend_sin;
+    record->velocity_z += step * blend_cos;
     quantized_x = ft_sim_compare_double_to_zero(step);
-    FT_DOUBLE_AT(record, 104) += ((double)quantized_x * blend_sin) * -0.25;
+    record->position_x += ((double)quantized_x * blend_sin) * -0.25;
     quantized_z = ft_sim_compare_double_to_zero(step);
-    FT_DOUBLE_AT(record, 112) += ((double)quantized_z * blend_cos) * 0.25;
+    record->position_z += ((double)quantized_z * blend_cos) * 0.25;
     return 1;
 }
 

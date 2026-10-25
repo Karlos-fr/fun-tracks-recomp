@@ -4,18 +4,18 @@
 #include "application/apply_script_player_transform_blend.h"
 
 /*
- * Blends two script-player transform records toward a shared target position.
+ * Impulsion de choc entre deux voitures au point de contact (vitesses et rotation).
  *
  * Probable original compilation unit: 0x0040EB60-0x0040F8A0
  */
 
 /* Origine : 0x0040EB60 ApplyScriptPlayerTransformBlend. */
-/* Two packed records and three doubles, as passed by 0040EF90. The field
- * meanings remain partial; every double offset and expression follows ASM.
- * Keep the two sign calls for each step and the original product grouping. */
-long ft_app_apply_script_player_transform_blend(
-    unsigned char *first_record,
-    unsigned char *second_record,
+/* Applique aux deux voitures l'impulsion du choc au point (target_x, target_z), selon l'angle
+ * du contact ; écrit l'intensité dans contact_impulse. Renvoie 0 si les voitures s'éloignent.
+ * Garder les deux appels de signe par pas et le groupement des produits de l'original. */
+long ft_app_apply_car_pair_contact_impulse(
+    FtCarContactBody *first_record,
+    FtCarContactBody *second_record,
     double target_x,
     double target_z,
     double blend_angle)
@@ -45,9 +45,9 @@ long ft_app_apply_script_player_transform_blend(
     double restitution;
     double impulse;
 
-    radius_product = FT_DOUBLE_AT(first_record, 16) * FT_DOUBLE_AT(second_record, 16);
-    delta_x = target_x - FT_DOUBLE_AT(first_record, 104);
-    delta_z = target_z - FT_DOUBLE_AT(first_record, 112);
+    radius_product = first_record->elasticity * second_record->elasticity;
+    delta_x = target_x - first_record->position_x;
+    delta_z = target_z - first_record->position_z;
     if (delta_z == 0.0 && delta_x == 0.0) {
         first_angle = 0.0;
     } else {
@@ -58,8 +58,8 @@ long ft_app_apply_script_player_transform_blend(
     blend_sin = sin(blend_angle);
     first_gate = ft_sim_compare_double_to_zero(delta_z * blend_cos - delta_x * blend_sin);
 
-    delta_x = target_x - FT_DOUBLE_AT(second_record, 104);
-    delta_z = target_z - FT_DOUBLE_AT(second_record, 112);
+    delta_x = target_x - second_record->position_x;
+    delta_z = target_z - second_record->position_z;
     if (delta_z == 0.0 && delta_x == 0.0) {
         second_angle = 0.0;
     } else {
@@ -67,17 +67,17 @@ long ft_app_apply_script_player_transform_blend(
     }
     second_distance = sqrt(delta_x * delta_x + delta_z * delta_z);
     first_sin = sin(first_angle);
-    projected_first_x = FT_DOUBLE_AT(first_record, 120) -
-        FT_DOUBLE_AT(first_record, 48) * first_distance * first_sin;
+    projected_first_x = first_record->velocity_x -
+        first_record->angular_velocity * first_distance * first_sin;
     first_cos = cos(first_angle);
-    projected_first_z = (FT_DOUBLE_AT(first_record, 48) * first_distance) * first_cos +
-        FT_DOUBLE_AT(first_record, 128);
+    projected_first_z = (first_record->angular_velocity * first_distance) * first_cos +
+        first_record->velocity_z;
     delta_z = sin(second_angle);
-    projected_second_x = FT_DOUBLE_AT(second_record, 120) -
-        delta_z * FT_DOUBLE_AT(second_record, 48) * second_distance;
+    projected_second_x = second_record->velocity_x -
+        delta_z * second_record->angular_velocity * second_distance;
     second_cos = cos(second_angle);
-    projected_second_z = second_cos * FT_DOUBLE_AT(second_record, 48) * second_distance +
-        FT_DOUBLE_AT(second_record, 128);
+    projected_second_z = second_cos * second_record->angular_velocity * second_distance +
+        second_record->velocity_z;
     impulse = (projected_first_x - projected_second_x) * blend_sin;
     if (ft_sim_compare_double_to_zero((projected_first_z - projected_second_z) * blend_cos - impulse) != first_gate) {
         return 0;
@@ -85,40 +85,40 @@ long ft_app_apply_script_player_transform_blend(
 
     impulse = (projected_second_x * blend_sin - projected_second_z * blend_cos) -
         (blend_sin * projected_first_x - blend_cos * projected_first_z);
-    FT_DOUBLE_AT(first_record, 440) = fabs(impulse);
-    FT_DOUBLE_AT(second_record, 440) = FT_DOUBLE_AT(first_record, 440);
-    first_correction = cos(blend_angle - first_angle) / FT_DOUBLE_AT(first_record, 8) *
-        FT_DOUBLE_AT(first_record, 0);
+    first_record->contact_impulse = fabs(impulse);
+    second_record->contact_impulse = first_record->contact_impulse;
+    first_correction = cos(blend_angle - first_angle) / first_record->inertia *
+        first_record->mass;
     first_correction *= first_distance;
     first_correction *= 2.0;
-    second_correction = cos(blend_angle - second_angle) / FT_DOUBLE_AT(second_record, 8) *
-        FT_DOUBLE_AT(second_record, 0);
+    second_correction = cos(blend_angle - second_angle) / second_record->inertia *
+        second_record->mass;
     second_correction *= second_distance;
     second_correction *= 2.0;
-    mass_sum = FT_DOUBLE_AT(second_record, 0) + FT_DOUBLE_AT(first_record, 0);
+    mass_sum = second_record->mass + first_record->mass;
     restitution = 1.0 + radius_product;
     /* FCHS applies to the weighted impulse before restitution is multiplied. */
-    first_step = (FT_DOUBLE_AT(second_record, 0) / mass_sum * impulse * -restitution) /
+    first_step = (second_record->mass / mass_sum * impulse * -restitution) /
         ((blend_sin * first_sin + first_cos * blend_cos) * first_distance * first_correction +
             1.0);
-    delta_z = (FT_DOUBLE_AT(first_record, 0) / mass_sum * impulse * -restitution) /
+    delta_z = (first_record->mass / mass_sum * impulse * -restitution) /
         ((delta_z * blend_sin + second_cos * blend_cos) * second_correction * second_distance +
             1.0);
 
-    FT_DOUBLE_AT(first_record, 48) += first_step * first_correction;
-    FT_DOUBLE_AT(first_record, 120) -= first_step * blend_sin;
-    FT_DOUBLE_AT(first_record, 128) += first_step * blend_cos;
+    first_record->angular_velocity += first_step * first_correction;
+    first_record->velocity_x -= first_step * blend_sin;
+    first_record->velocity_z += first_step * blend_cos;
     quantized = ft_sim_compare_double_to_zero(first_step);
-    FT_DOUBLE_AT(first_record, 104) += ((double)quantized * blend_sin) * -0.25;
+    first_record->position_x += ((double)quantized * blend_sin) * -0.25;
     quantized = ft_sim_compare_double_to_zero(first_step);
-    FT_DOUBLE_AT(first_record, 112) += ((double)quantized * blend_cos) * 0.25;
-    FT_DOUBLE_AT(second_record, 48) -= delta_z * second_correction;
-    FT_DOUBLE_AT(second_record, 120) += blend_sin * delta_z;
-    FT_DOUBLE_AT(second_record, 128) -= delta_z * blend_cos;
+    first_record->position_z += ((double)quantized * blend_cos) * 0.25;
+    second_record->angular_velocity -= delta_z * second_correction;
+    second_record->velocity_x += blend_sin * delta_z;
+    second_record->velocity_z -= delta_z * blend_cos;
     quantized = ft_sim_compare_double_to_zero(delta_z);
-    FT_DOUBLE_AT(second_record, 104) += ((double)quantized * blend_sin) * 0.25;
+    second_record->position_x += ((double)quantized * blend_sin) * 0.25;
     quantized = ft_sim_compare_double_to_zero(delta_z);
-    FT_DOUBLE_AT(second_record, 112) += ((double)quantized * blend_cos) * -0.25;
+    second_record->position_z += ((double)quantized * blend_cos) * -0.25;
     return 1;
 }
 

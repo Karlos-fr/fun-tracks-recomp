@@ -5,8 +5,8 @@
 #include "application/apply_script_player_transform_blend.h"
 
 
-#define FT_INTERSECTION_X(index) g_script_player_contact_x[index]
-#define FT_INTERSECTION_Z(index) g_script_player_contact_z[index]
+#define FT_CAR_PAIR_CONTACT_X(index) g_app_car_pair_contact_x[index]
+#define FT_CAR_PAIR_CONTACT_Z(index) g_app_car_pair_contact_z[index]
 
-long ft_app_update_script_player_object_transforms(unsigned char *first_record, unsigned char *second_record);
+long ft_app_resolve_car_pair_contact(FtCarContactBody *first_record, FtCarContactBody *second_record);
 #endif

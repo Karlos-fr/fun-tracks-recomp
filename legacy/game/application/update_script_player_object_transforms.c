@@ -115,34 +115,32 @@ int32_t g_race_unused_score_table[4][7] = {
     { 10, 20, 30, 40, 50, 60, 70 }
 };
 /* Origine : 0x00492AA0 g_FtObservedInitializedBlock_004929F8. */
-int32_t g_script_player_segment_edges[16] = {
+int32_t g_app_car_outline_edges[16] = {
         0, 1, 1, 2, 2, 3, 3, 0, 0, 1, 1, 2,
         2, 3, 3, 0
     };
 /* Origine : 0x00492AE0 g_FtScriptPlayerArenaName. */
 char g_script_player_arena_name[14] = "Script Player";
 /* Origine : 0x004C4B50 g_FtObservedAbsoluteData_004C4B50. */
-double g_script_player_contact_z[8];
+double g_app_car_pair_contact_z[8];
 
 /* Origine : 0x004C4B90 g_FtObservedAbsoluteData_004C4B90. */
-double g_script_player_contact_x[8];
+double g_app_car_pair_contact_x[8];
 
 /* Origine : 0x0040EF90 UpdateScriptPlayerObjectTransforms. */
 /*
- * Finds crossing points between the planar command outlines of two packed
- * script-player transform records, stores the averaged contact span into both
- * records, runs the transform blend, then refreshes the planar point cache.
+ * Cherche les croisements des contours de deux voitures, range le point de contact moyen
+ * dans les deux enregistrements, applique l'impulsion du choc puis recalcule les contours.
  *
  * Parameters:
- *   first_record: first packed transform record updated in place.
- *   second_record: second packed transform record updated in place.
+ *   first_record, second_record: mouvement des deux voitures, modifié sur place.
  * Returns: 1 when at least one valid contact span was applied; otherwise 0.
  */
-long ft_app_update_script_player_object_transforms(
-    unsigned char *first_record,
-    unsigned char *second_record)
+long ft_app_resolve_car_pair_contact(
+    FtCarContactBody *first_record,
+    FtCarContactBody *second_record)
 {
-    unsigned char *first_points;
+    const FtPlanarPoint *first_points;
     double current_relative_x;
     const long *outer_indices;
     const long *inner_indices;
@@ -164,7 +162,7 @@ long ft_app_update_script_player_object_transforms(
     double current_relative_z;
     long outer;
     int inner;
-    unsigned char *second_points;
+    const FtPlanarPoint *second_points;
     double end_relative_x;
     double product_a;
     double product_b;
@@ -184,46 +182,40 @@ long ft_app_update_script_player_object_transforms(
     long far_a;
     int far_b;
 
-    first_points = first_record + 312;
-    second_points = second_record + 312;
+    first_points = first_record->world_outline;
+    second_points = second_record->world_outline;
 
-    FT_DWORD_AT(first_record, 440) = 0;
-    FT_DWORD_AT(first_record, 444) = 0;
-    FT_DWORD_AT(second_record, 440) = 0;
-    FT_DWORD_AT(second_record, 444) = 0;
-    FT_DWORD_AT(first_record, 448) = 0;
-    FT_DWORD_AT(first_record, 456) = 0;
-    FT_DWORD_AT(first_record, 452) = 0;
-    FT_DWORD_AT(first_record, 460) = 0;
-    FT_DWORD_AT(second_record, 448) = 0;
-    FT_DWORD_AT(second_record, 456) = 0;
-    FT_DWORD_AT(second_record, 452) = 0;
-    FT_DWORD_AT(second_record, 460) = 0;
+    first_record->contact_impulse = 0.0;
+    second_record->contact_impulse = 0.0;
+    first_record->contact_x = 0.0;
+    first_record->contact_z = 0.0;
+    second_record->contact_x = 0.0;
+    second_record->contact_z = 0.0;
 
-    dx = FT_DOUBLE_AT(first_record, 104) - FT_DOUBLE_AT(second_record, 104);
-    dz = FT_DOUBLE_AT(first_record, 112) - FT_DOUBLE_AT(second_record, 112);
+    dx = first_record->position_x - second_record->position_x;
+    dz = first_record->position_z - second_record->position_z;
     /* Squared distance first, then the squared radius stored before FCOMP. */
     dx = dx * dx + dz * dz;
-    radius_sum = FT_DOUBLE_AT(second_record, 304) + FT_DOUBLE_AT(first_record, 304);
+    radius_sum = second_record->contact_radius + first_record->contact_radius;
     radius_sum *= radius_sum;
     if (!(radius_sum >= dx)) {
         return 0;
     }
 
     contact_count = 0;
-    outer_indices = FT_SEGMENT_INDEX_TABLE;
+    outer_indices = FT_CAR_OUTLINE_EDGES;
     do {
         long outer_end;
         long outer_start;
 
         outer_start = outer_indices[0];
-        first_x0 = FT_DOUBLE_AT(first_points, outer_start * 16);
-        first_z0 = FT_DOUBLE_AT(first_points, outer_start * 16 + 8);
+        first_x0 = first_points[outer_start].x;
+        first_z0 = first_points[outer_start].y;
         outer_end = outer_indices[1];
-        first_x1 = FT_DOUBLE_AT(first_points, 16 * outer_end);
-        first_z1 = FT_DOUBLE_AT(first_points, outer_end * 16 + 8);
+        first_x1 = first_points[outer_end].x;
+        first_z1 = first_points[outer_end].y;
         first_segment_x = first_x0 - first_x1;
-        inner_indices = FT_SEGMENT_INDEX_TABLE;
+        inner_indices = FT_CAR_OUTLINE_EDGES;
         first_segment_z = first_z0 - first_z1;
         contact_offset = contact_count * 8;
         do {
@@ -232,10 +224,10 @@ long ft_app_update_script_player_object_transforms(
 
             inner_start = inner_indices[0];
             inner_end = inner_indices[1];
-            second_x0 = FT_DOUBLE_AT(second_points, inner_start * 16);
-            second_z0 = FT_DOUBLE_AT(second_points, inner_start * 16 + 8);
-            second_x1 = FT_DOUBLE_AT(second_points, 16 * inner_end);
-            second_z1 = FT_DOUBLE_AT(second_points, inner_end * 16 + 8);
+            second_x0 = second_points[inner_start].x;
+            second_z0 = second_points[inner_start].y;
+            second_x1 = second_points[inner_end].x;
+            second_z1 = second_points[inner_end].y;
 
             current_relative_x = first_x0 - second_x0;
             current_relative_z = first_z0 - second_z0;
@@ -275,16 +267,16 @@ long ft_app_update_script_player_object_transforms(
             contact_z = ((current_relative_x * (first_z0 - first_z1) * (second_z0 - second_z1) -
                 first_z0 * ((second_z0 - second_z1) * (first_x0 - first_x1))) + second_z0 * ((first_z0 - first_z1) * (second_x0 - second_x1))) / denominator;
             if (contact_offset >= 64) return 0;
-            FT_DOUBLE_AT(((uint8_t *)&g_script_player_contact_x[0]), contact_offset) = contact_x;
-            FT_DOUBLE_AT(((uint8_t *)&g_script_player_contact_z[0]), contact_offset) = contact_z;
+            g_app_car_pair_contact_x[contact_count] = contact_x;
+            g_app_car_pair_contact_z[contact_count] = contact_z;
             contact_offset += 8;
             ++contact_count;
 
 advance_second_pair:
             inner_indices += 2;
-        } while (inner_indices < FT_SEGMENT_INDEX_TABLE + 8);
+        } while (inner_indices < FT_CAR_OUTLINE_EDGES + 8);
         outer_indices += 2;
-    } while (outer_indices < FT_SEGMENT_INDEX_TABLE + 8);
+    } while (outer_indices < FT_CAR_OUTLINE_EDGES + 8);
 
     if (contact_count < 1) {
         return 0;
@@ -293,8 +285,8 @@ advance_second_pair:
     contact_z = 0.0;
     contact_x = 0.0;
     for (outer = 0; outer < contact_count; outer++) {
-        contact_x += FT_INTERSECTION_X(outer);
-        contact_z += FT_INTERSECTION_Z(outer);
+        contact_x += FT_CAR_PAIR_CONTACT_X(outer);
+        contact_z += FT_CAR_PAIR_CONTACT_Z(outer);
     }
     average_x = contact_x / (double)contact_count;
     average_z = contact_z / (double)contact_count;
@@ -303,8 +295,8 @@ advance_second_pair:
     far_distance = 0.0;
     for (outer = 0; outer <= contact_count - 2; outer++) {
         for (inner = outer; inner <= contact_count - 1; inner++) {
-            dz = FT_INTERSECTION_Z(outer) - FT_INTERSECTION_Z(inner);
-            dx = FT_INTERSECTION_X(outer) - FT_INTERSECTION_X(inner);
+            dz = FT_CAR_PAIR_CONTACT_Z(outer) - FT_CAR_PAIR_CONTACT_Z(inner);
+            dx = FT_CAR_PAIR_CONTACT_X(outer) - FT_CAR_PAIR_CONTACT_X(inner);
             distance = dx * dx + dz * dz;
             if (distance > far_distance) {
                 far_a = outer;
@@ -314,31 +306,31 @@ advance_second_pair:
         }
     }
 
-    dz = FT_INTERSECTION_Z(far_a) - FT_INTERSECTION_Z(far_b);
+    dz = FT_CAR_PAIR_CONTACT_Z(far_a) - FT_CAR_PAIR_CONTACT_Z(far_b);
     if (0.0 == dz) {
-        if (0.0 == FT_INTERSECTION_X(far_a) - FT_INTERSECTION_X(far_b)) {
+        if (0.0 == FT_CAR_PAIR_CONTACT_X(far_a) - FT_CAR_PAIR_CONTACT_X(far_b)) {
             contact_angle = 0.0;
             goto store_contact;
         }
     }
     contact_angle = atan2(dz,
-        FT_INTERSECTION_X(far_a) - FT_INTERSECTION_X(far_b));
+        FT_CAR_PAIR_CONTACT_X(far_a) - FT_CAR_PAIR_CONTACT_X(far_b));
 store_contact:
 
     /* +452 and +460 are high words of these two doubles. */
-    FT_DOUBLE_AT(first_record, 448) = average_x;
-    FT_DOUBLE_AT(first_record, 456) = average_z;
-    FT_DOUBLE_AT(second_record, 448) = average_x;
-    FT_DOUBLE_AT(second_record, 456) = average_z;
+    first_record->contact_x = average_x;
+    first_record->contact_z = average_z;
+    second_record->contact_x = average_x;
+    second_record->contact_z = average_z;
 
-    ft_app_apply_script_player_transform_blend(
+    ft_app_apply_car_pair_contact_impulse(
         first_record,
         second_record,
         average_x,
         average_z,
         contact_angle);
-    ft_sim_transform_car_planar_points(first_record, 1.0);
-    ft_sim_transform_car_planar_points(second_record, 1.0);
+    ft_sim_transform_car_planar_points((FtCarPlanarTransformPartial *)first_record, 1.0);
+    ft_sim_transform_car_planar_points((FtCarPlanarTransformPartial *)second_record, 1.0);
     return 1;
 }
 

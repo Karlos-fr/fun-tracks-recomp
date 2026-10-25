@@ -293,15 +293,15 @@ extern double g_sim_computer_difficulty_power[4];
 extern int32_t g_race_points_by_place[6];
 /** Quatre lignes de sept valeurs croissantes lues par aucun code. */
 extern int32_t g_race_unused_score_table[4][7];
-/** Paires d'indices des arêtes des contours plans parcourus par le lecteur de transformations
- *  (deux suites de quatre paires). */
-extern int32_t g_script_player_segment_edges[16];
-/** Points de contact trouvés entre deux contours (X et Z), par paire d'arêtes. */
-extern double g_script_player_contact_z[8];
-extern double g_script_player_contact_x[8];
-/** Points de contact de l'animation du lecteur de transformations (X et Z). */
-extern double g_script_player_animation_contact_z[8];
-extern double g_script_player_animation_contact_x[8];
+/** Arêtes des contours de voiture : paires d'indices des quatre points (deux suites de quatre
+ *  paires, pour le contour complet et le contour réduit). */
+extern int32_t g_app_car_outline_edges[16];
+/** Points de contact entre les contours de deux voitures (Z puis X), huit au plus. */
+extern double g_app_car_pair_contact_z[8];
+extern double g_app_car_pair_contact_x[8];
+/** Points de contact entre une voiture et le bord de piste (Z puis X), huit au plus. */
+extern double g_app_car_barrier_contact_z[8];
+extern double g_app_car_barrier_contact_x[8];
 
 #ifdef __cplusplus
 }

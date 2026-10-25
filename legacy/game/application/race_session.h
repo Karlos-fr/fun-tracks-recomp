@@ -419,7 +419,6 @@ extern void ft_app_handle_race_elimination(void);
 
 extern void ft_sim_rebuild_car_mesh(long car_index);
 
-extern long ft_app_update_script_player_object_transforms(void *body_a, void *body_b);
 
 extern void ft_sim_emit_car_impact_sound_and_particles(long car_index, long other_index);
 
@@ -427,7 +426,6 @@ extern void ft_scene_collect_nearby_world_spatial_objects(void);
 
 extern long ft_sim_collect_nearby_track_collision_geometry(long, long, long, long, long);
 
-extern void ft_app_update_script_player_animation(void *body, void *car_field, long value);
 
 
 extern void ft_sim_update_active_car_simulation(long control_a, long control_b,

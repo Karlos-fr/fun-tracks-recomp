@@ -5,24 +5,24 @@
 #include "reconstruction/global_data_links.h"
 
 /* Origine : 0x004C4BD0 g_FtObservedAbsoluteData_004C4BD0. */
-double g_script_player_animation_contact_z[8];
+double g_app_car_barrier_contact_z[8];
 
 /* Origine : 0x004C4C10 g_FtObservedAbsoluteData_004C4C10. */
-double g_script_player_animation_contact_x[8];
+double g_app_car_barrier_contact_x[8];
 
 /* Origine : 0x0040F8A0 UpdateScriptPlayerAnimation. */
-/* Intersect scaled animation segments with four outline edges, average the
- * contacts, select their widest span, and update the packed transform.
+/* Croise les segments du bord de piste proches (mis à l'échelle) avec le contour réduit de
+ * la voiture, fait la moyenne des contacts, prend leur plus grand écart pour l'angle et
+ * applique l'impulsion du choc contre le bord.
  *
- * Parameters: record owns the four outline points at +376; frame_points is
- * a sequence of four-double segments, with frame_count signed entries.
+ * Parameters: record, mouvement de la voiture ; frame_points, frame_count segments du bord.
  * Returns: 1 after applying a contact span; 0 for fewer than two contacts
  * or an intersection list exceeding eight entries. */
-long ft_app_update_script_player_animation(
-    unsigned char *record, unsigned char *frame_points, long frame_count)
+long ft_app_resolve_car_barrier_contact(
+    FtCarContactBody *record, const FtCarBarrierSegment *frame_points, long frame_count)
 {
-    unsigned char *frame_source;
-    unsigned char *record_points;
+    const FtCarBarrierSegment *frame_source;
+    const FtPlanarPoint *record_points;
     const long *edge;
     double frame_x0;
     double frame_z0;
@@ -62,21 +62,21 @@ long ft_app_update_script_player_animation(
     long far_second;
 
     contact_count = 0;
-    record_points = record + 376;
+    record_points = record->scaled_outline;
     frame_source = frame_points;
     for (frame_index = 0; frame_index < frame_count; ++frame_index) {
-        frame_x0 = FT_DOUBLE_AT(frame_source, 0) * 0.04596;
-        frame_z0 = FT_DOUBLE_AT(frame_source, 8) * 0.04596;
-        frame_x1 = FT_DOUBLE_AT(frame_source, 16) * 0.04596;
-        frame_z1 = FT_DOUBLE_AT(frame_source, 24) * 0.04596;
+        frame_x0 = frame_source->start_x * 0.04596;
+        frame_z0 = frame_source->start_z * 0.04596;
+        frame_x1 = frame_source->end_x * 0.04596;
+        frame_z1 = frame_source->end_z * 0.04596;
         frame_segment_x = frame_x0 - frame_x1;
         frame_segment_z = frame_z0 - frame_z1;
         /* The four outline edges are the second half of the index table. */
-        for (edge = FT_SEGMENT_INDEX_TABLE + 8; edge < FT_SEGMENT_INDEX_TABLE + 16; edge += 2) {
-            record_x0 = FT_DOUBLE_AT(record_points, edge[0] * 16);
-            record_z0 = FT_DOUBLE_AT(record_points, edge[0] * 16 + 8);
-            record_x1 = FT_DOUBLE_AT(record_points, edge[1] * 16);
-            record_z1 = FT_DOUBLE_AT(record_points, edge[1] * 16 + 8);
+        for (edge = FT_CAR_OUTLINE_EDGES + 8; edge < FT_CAR_OUTLINE_EDGES + 16; edge += 2) {
+            record_x0 = record_points[edge[0]].x;
+            record_z0 = record_points[edge[0]].y;
+            record_x1 = record_points[edge[1]].x;
+            record_z1 = record_points[edge[1]].y;
 
             /* Both outline points on the same side of the frame segment? */
             point0_delta_x = frame_x0 - record_x0;
@@ -118,11 +118,11 @@ long ft_app_update_script_player_animation(
                 frame_z0 * product_a + product_b * record_z0) / denominator;
             if (8 <= contact_count)
                 return 0;
-            FT_ANIMATION_INTERSECTION_X(contact_count) = contact_x;
-            FT_ANIMATION_INTERSECTION_Z(contact_count) = contact_z;
+            FT_CAR_BARRIER_CONTACT_X(contact_count) = contact_x;
+            FT_CAR_BARRIER_CONTACT_Z(contact_count) = contact_z;
             ++contact_count;
         }
-        frame_source += 32;
+        ++frame_source;
     }
     if (contact_count <= 1)
         return 0;
@@ -130,8 +130,8 @@ long ft_app_update_script_player_animation(
     average_x = 0.0;
     average_z = 0.0;
     for (index = 0; index < contact_count; ++index) {
-        average_x += FT_ANIMATION_INTERSECTION_X(index);
-        average_z += FT_ANIMATION_INTERSECTION_Z(index);
+        average_x += FT_CAR_BARRIER_CONTACT_X(index);
+        average_z += FT_CAR_BARRIER_CONTACT_Z(index);
     }
     far_distance = 0.0;
     average_x /= (double)contact_count;
@@ -140,8 +140,8 @@ long ft_app_update_script_player_animation(
      * distance strictly increases. */
     for (index = 0; index <= contact_count - 2; ++index) {
         for (other = index; other <= contact_count - 1; ++other) {
-            delta_x = FT_ANIMATION_INTERSECTION_X(index) - FT_ANIMATION_INTERSECTION_X(other);
-            delta_z = FT_ANIMATION_INTERSECTION_Z(index) - FT_ANIMATION_INTERSECTION_Z(other);
+            delta_x = FT_CAR_BARRIER_CONTACT_X(index) - FT_CAR_BARRIER_CONTACT_X(other);
+            delta_z = FT_CAR_BARRIER_CONTACT_Z(index) - FT_CAR_BARRIER_CONTACT_Z(other);
             distance = delta_x * delta_x + delta_z * delta_z;
             if (distance > far_distance) {
                 far_distance = distance;
@@ -151,16 +151,16 @@ long ft_app_update_script_player_animation(
         }
     }
 
-    delta_z = FT_ANIMATION_INTERSECTION_Z(far_first) - FT_ANIMATION_INTERSECTION_Z(far_second);
+    delta_z = FT_CAR_BARRIER_CONTACT_Z(far_first) - FT_CAR_BARRIER_CONTACT_Z(far_second);
     if (delta_z == 0.0 &&
-        FT_ANIMATION_INTERSECTION_X(far_first) - FT_ANIMATION_INTERSECTION_X(far_second) == 0.0) {
+        FT_CAR_BARRIER_CONTACT_X(far_first) - FT_CAR_BARRIER_CONTACT_X(far_second) == 0.0) {
         contact_angle = 0.0;
     } else {
         contact_angle = atan2(delta_z,
-            FT_ANIMATION_INTERSECTION_X(far_first) - FT_ANIMATION_INTERSECTION_X(far_second));
+            FT_CAR_BARRIER_CONTACT_X(far_first) - FT_CAR_BARRIER_CONTACT_X(far_second));
     }
-    ft_app_apply_script_player_transform_delta(record, average_x, average_z, contact_angle);
-    ft_sim_transform_car_planar_points(record, 1.0);
+    ft_app_apply_car_barrier_contact_impulse(record, average_x, average_z, contact_angle);
+    ft_sim_transform_car_planar_points((FtCarPlanarTransformPartial *)record, 1.0);
     return 1;
 }
 

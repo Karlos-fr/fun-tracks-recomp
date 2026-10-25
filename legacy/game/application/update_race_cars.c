@@ -6,6 +6,8 @@
  */
 #include "application/update_race_cars.h"
 #include "reconstruction/global_data_links.h"
+#include "application/update_script_player_object_transforms.h"
+#include "application/update_script_player_animation.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -203,8 +205,8 @@ void ft_app_update_race_cars(double delta)
                                     ft_sim_rebuild_car_mesh(other_index);
                                 }
                             }
-                            if (ft_app_update_script_player_object_transforms(FT_BODY_BASE + body_offset,
-                                              FT_BODY_BASE + other_body_offset) == 1) {
+                            if (ft_app_resolve_car_pair_contact((FtCarContactBody *)(FT_BODY_BASE + body_offset),
+                                              (FtCarContactBody *)(FT_BODY_BASE + other_body_offset)) == 1) {
                                 if ((FT_D(FT_BODY_BASE, body_offset + 0x1b8) +
                                         FT_D(FT_BODY_BASE, other_body_offset + 0x1b8)) *
                                         0.5 > 15.0) {
@@ -299,7 +301,8 @@ void ft_app_update_race_cars(double delta)
                 }
                 car = FT_CAR_BASE + car_offset;
                 if (FT_L(car, 0x35c) == 0) {
-                    ft_app_update_script_player_animation(FT_BODY_BASE + body_offset, car + 0x9b0,
+                    ft_app_resolve_car_barrier_contact((FtCarContactBody *)(FT_BODY_BASE + body_offset),
+                                 (const FtCarBarrierSegment *)(car + 0x9b0),
                                  transient_value);
                 }
                 if (FT_D(FT_BODY_BASE, body_offset + 0x1b8) > 5.0) {

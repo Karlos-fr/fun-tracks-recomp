@@ -5,10 +5,10 @@
 #include "application/apply_script_player_transform_delta.h"
 
 
-#define FT_ANIMATION_INTERSECTION_X(index) \
-    g_script_player_animation_contact_x[index]
-#define FT_ANIMATION_INTERSECTION_Z(index) \
-    g_script_player_animation_contact_z[index]
+#define FT_CAR_BARRIER_CONTACT_X(index) \
+    g_app_car_barrier_contact_x[index]
+#define FT_CAR_BARRIER_CONTACT_Z(index) \
+    g_app_car_barrier_contact_z[index]
 
-long ft_app_update_script_player_animation(unsigned char *record, unsigned char *frame_points, long frame_count);
+long ft_app_resolve_car_barrier_contact(FtCarContactBody *record, const FtCarBarrierSegment *frame_points, long frame_count);
 #endif
