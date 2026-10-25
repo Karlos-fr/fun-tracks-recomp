@@ -229,10 +229,7 @@ extern long g_car_sound_reference_variant;
 extern long g_game_unread_cd_audio_word;
 
 extern double g_car_motion_slot_weights[30];
-extern unsigned char g_FtObservedInitializedBlock_00492348[88];
-extern unsigned char g_FtObservedInitializedBlock_004929F8[232];
 extern unsigned char g_FtObservedInitializedBlock_00499928[352];
-extern unsigned char g_FtObservedAbsoluteData_004923A0[8];
 extern long g_sim_vehicle_setup_lookup_table[11];
 extern long g_sim_opponent_configuration_index;
 extern long g_FtDynamicEffectCommand[25];
@@ -646,11 +643,11 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_DYNAMICS_FLAG (g_game_is_player_catch_up_enabled)
 
-#define FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_CONFIG_DIVISOR (*(double *)(void *)(g_FtObservedAbsoluteData_00492978 + 96 + g_sim_opponent_configuration_index * 8))
+#define FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_CONFIG_DIVISOR (*(double *)(void *)(((uint8_t *)&g_sim_player_difficulty_power[0]) + g_sim_opponent_configuration_index * 8))
 
-#define FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_FIRST_RATIO_DIVISOR(index) (*(const long *)(const void *)(g_FtObservedInitializedBlock_004924F8 + 112 + (index) * 32))
+#define FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_FIRST_RATIO_DIVISOR(index) (*(const long *)(const void *)(((uint8_t *)&g_sim_car_drive_profiles[0][4]) + (index) * 32))
 
-#define FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_SECOND_RATIO_DIVISOR(index) (*(long *)(void *)(g_FtObservedAbsoluteData_00492978 + 16 + (index) * 32))
+#define FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_SECOND_RATIO_DIVISOR(index) (*(long *)(void *)(((uint8_t *)&g_sim_player_drive_profiles[0][4]) + (index) * 32))
 
 #define FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_ACTIVE_CAR_INDEX g_app_active_race_participant_index
 
@@ -1449,8 +1446,6 @@ extern FtActiveSoundVoicePartial *ft_audio_resolve_sound_voice_handle(long handl
 extern long g_game_is_player_catch_up_enabled;
 extern double g_ghost_frame_time;
 extern unsigned char g_sim_car_direction_tables[13200];
-extern unsigned char g_FtObservedInitializedBlock_004924F8[1152];
-extern char g_FtObservedAbsoluteData_00492978[128];
 extern double g_FtRaceControlTimeValueByOffset552E48;
 
 extern uint32_t g_app_active_car_particle_resource_grid[36];
@@ -1480,5 +1475,4 @@ extern FtAddress32 g_ghost_frame_buffer;
 
 extern long g_app_vehicle_initial_motion_values[12];
 extern long g_FtVehicleEffectMotionCoefficients[11];
-extern long g_FtObservedAbsoluteData_00492404;
 #endif

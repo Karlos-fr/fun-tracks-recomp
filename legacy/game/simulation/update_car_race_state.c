@@ -1012,13 +1012,10 @@ void ft_sim_update_car_race_state(long car_index)
                 motion = (FtCarMotionPartial *)(void *)
                     ((unsigned char *)(void *)g_car_motion_base + motion_offset);
                 FT_CAR_STATE_MOTION_CAR_MOTION_AT_OFFSET(motion_offset)->field_0c4 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_148 *
-                    FT_CAR_STATE_MOTION_TABLE_DOUBLE(g_FtObservedInitializedBlock_00492348,
-                                    FT_CAR_STATE_MOTION_RACE_PARTICIPANT_AT_OFFSET(participant_offset)->field_00);
+                    (*(double *)(void *)(((uint8_t *)&g_sim_computer_car_power_by_model[0]) + ((FT_CAR_STATE_MOTION_RACE_PARTICIPANT_AT_OFFSET(participant_offset)->field_00) * 8)));
                 FT_CAR_STATE_MOTION_CAR_MOTION_AT_OFFSET(motion_offset)->field_0cc = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_148 *
-                    FT_CAR_STATE_MOTION_TABLE_DOUBLE(g_FtObservedInitializedBlock_00492348,
-                                    FT_CAR_STATE_MOTION_RACE_PARTICIPANT_AT_OFFSET(participant_offset)->field_00) *
-                    FT_CAR_STATE_MOTION_TABLE_DOUBLE(g_FtObservedInitializedBlock_004929F8,
-                                    g_sim_opponent_configuration_index);
+                    (*(double *)(void *)(((uint8_t *)&g_sim_computer_car_power_by_model[0]) + ((FT_CAR_STATE_MOTION_RACE_PARTICIPANT_AT_OFFSET(participant_offset)->field_00) * 8))) *
+                    (*(double *)(void *)(((uint8_t *)&g_sim_computer_difficulty_power[0]) + ((g_sim_opponent_configuration_index) * 8)));
             } else {
                 motion_stride_index = car_index * 8;
                 motion_stride_index = motion_stride_index - car_index;
@@ -1027,12 +1024,12 @@ void ft_sim_update_car_race_state(long car_index)
                 motion = (FtCarMotionPartial *)(void *)
                     ((unsigned char *)(void *)g_car_motion_base + motion_offset);
                 FT_CAR_STATE_MOTION_CAR_MOTION_AT_OFFSET(motion_offset)->field_0c4 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_148 *
-                    FT_CAR_STATE_MOTION_TABLE_DOUBLE(g_FtObservedAbsoluteData_004923A0, 0);
+                    (*(double *)(void *)(((uint8_t *)&g_sim_player_car_power_factor) + ((0) * 8)));
                 setup_index = g_sim_vehicle_setup_lookup_table[FT_CAR_STATE_MOTION_RACE_PARTICIPANT_AT_OFFSET(participant_offset)->field_00];
                 FT_CAR_STATE_MOTION_CAR_MOTION_AT_OFFSET(motion_offset)->field_0cc = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_148 *
                     FT_CAR_STATE_MOTION_TABLE_DOUBLE(g_FtObservedInitializedBlock_00499928,
                                     setup_index + g_sim_opponent_configuration_index * 11) *
-                    FT_CAR_STATE_MOTION_TABLE_DOUBLE(g_FtObservedAbsoluteData_004923A0, 0);
+                    (*(double *)(void *)(((uint8_t *)&g_sim_player_car_power_factor) + ((0) * 8)));
             }
         }
 

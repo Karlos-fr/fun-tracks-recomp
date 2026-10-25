@@ -645,7 +645,6 @@ void ft_app_process_active_car_keyboard_controls(void)
 #define FT_TRACK_SCORE_BASE ((long *)&g_race_track_scores[0])
 #define FT_CAMPAIGN_CODE g_settings_race.track_index
 #define FT_RESULT_POSITION_BASE ((long *)&g_settings_race.participant_order[0])
-#define FT_POINTS_BY_PLACE ((const long *)(g_FtObservedInitializedBlock_004929F8 + 28))
 #define FT_PRIMARY_CAR_STATE ((FtGhostRecordingCarPartial *)g_car_state_base)
 /* Every word copy reloads these globals in the original. */
 #define FT_SAVE_FRAME_BYTES ((unsigned char *)(*(FtAddress32 *)&g_ghost_frame_buffer))
@@ -762,7 +761,7 @@ void ft_app_save_ghost_car_recording(void)
                 do {
                     car_state = *(long *)participant;
                     participant += FT_CAR_STATE_STRIDE;
-                    *score_cursor += FT_POINTS_BY_PLACE[car_state];
+                    *score_cursor += g_race_points_by_place[car_state - 1];
                     ++score_cursor;
                     --cursor;
                 } while (cursor != 0);
@@ -797,7 +796,6 @@ void ft_app_save_ghost_car_recording(void)
 #undef FT_TRACK_SCORE_BASE
 #undef FT_CAMPAIGN_CODE
 #undef FT_RESULT_POSITION_BASE
-#undef FT_POINTS_BY_PLACE
 #undef FT_PRIMARY_CAR_STATE
 #undef FT_SAVE_FRAME_BYTES
 #undef FT_SAVE_FRAME_INDEX

@@ -1582,7 +1582,7 @@ long ft_app_update_race_results_presentation(void)
                 int rank = *(long *)((unsigned char *)(unsigned long)g_car_state_base + score_index * 0x484c + 0x3a0);
                 g_race_result_order[score_index] = score_index;
                 g_race_result_scores[score_index] =
-                    ((long *)(g_FtObservedInitializedBlock_004929F8 + 0x1c))[rank] + g_race_track_scores[score_index];
+                    g_race_points_by_place[rank - 1] + g_race_track_scores[score_index];
             }
 
             /* Stable bubble sort in descending score order, swapping order indices. */
@@ -1637,7 +1637,7 @@ long ft_app_update_race_results_presentation(void)
             long rank = *(long *)((unsigned char *)(unsigned long)g_car_state_base +
                 score_index * 0x484c + 0x3a0);
             local.scores[score_index] =
-                ((long *)(g_FtObservedInitializedBlock_004929F8 + 0x1c))[rank] + g_race_track_scores[score_index];
+                g_race_points_by_place[rank - 1] + g_race_track_scores[score_index];
             local.car_map[score_index] = score_index;
         }
 
@@ -1791,7 +1791,7 @@ long ft_app_update_race_results_presentation(void)
                 FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 0;
                 rank = *(long *)((unsigned char *)(unsigned long)g_car_state_base +
                     selected_car * 0x484c + 0x3a0);
-                sprintf(local.message, "%d", ((long *)(g_FtObservedInitializedBlock_004929F8 + 0x1c))[rank]);
+                sprintf(local.message, "%d", g_race_points_by_place[rank - 1]);
                 FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 1;
                 ft_render_lft_text(local.message, g_app_system_font_handles[1], 207, y);
                 FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 0;
@@ -2073,8 +2073,7 @@ long ft_app_update_race_results_presentation(void)
                 (*(long *)(unsigned char *)&g_frame_width) / 2 - 68,
                 (long)((double)(*(long *)(unsigned char *)&g_frame_height) * 0.4 - 5.0));
 
-            i = ((long *)(g_FtObservedInitializedBlock_004929F8 + 0x1c))[
-                *(long *)((unsigned char *)(unsigned long)g_car_state_base + 0x3a0)] +
+            i = g_race_points_by_place[*(long *)((unsigned char *)(unsigned long)g_car_state_base + 0x3a0) - 1] +
                 g_race_track_scores[0];
             if (g_race_result_order[0] == 0)
                 sprintf(local.message, FT_RESULTS_LOCALIZED245(g_app_championship_completed_text_by_language[0][3]), i);
@@ -2193,7 +2192,7 @@ long ft_app_update_race_results_presentation(void)
                 car_index * 0x484c + 0x3a0);
             g_race_result_order[car_index] = car_index;
             g_race_result_scores[car_index] =
-                ((long *)(g_FtObservedInitializedBlock_004929F8 + 0x1c))[rank] + g_race_track_scores[car_index];
+                g_race_points_by_place[rank - 1] + g_race_track_scores[car_index];
             ++car_index;
         }
 
@@ -2239,8 +2238,8 @@ long ft_app_update_race_results_presentation(void)
             long rank1;
             rank0 = *(long *)((unsigned char *)(unsigned long)g_car_state_base + 0x3a0);
             rank1 = *(long *)((unsigned char *)(unsigned long)g_car_state_base + 0x484c + 0x3a0);
-            if (((long *)(g_FtObservedInitializedBlock_004929F8 + 0x1c))[rank0] + g_race_track_scores[0] >=
-                ((long *)(g_FtObservedInitializedBlock_004929F8 + 0x1c))[rank1] + g_race_track_scores[1]) {
+            if (g_race_points_by_place[rank0 - 1] + g_race_track_scores[0] >=
+                g_race_points_by_place[rank1 - 1] + g_race_track_scores[1]) {
                 car_index = 0;
                 other_car = 1;
             } else {
@@ -2293,8 +2292,8 @@ long ft_app_update_race_results_presentation(void)
             FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 0;
 
             sprintf(local.message, g_app_points_format_by_language,
-                ((long *)(g_FtObservedInitializedBlock_004929F8 + 0x1c))[*(long *)((unsigned char *)(unsigned long)g_car_state_base +
-                    display_car * 0x484c + 0x3a0)] + g_race_track_scores[display_car]);
+                g_race_points_by_place[*(long *)((unsigned char *)(unsigned long)g_car_state_base +
+                    display_car * 0x484c + 0x3a0) - 1] + g_race_track_scores[display_car]);
             text_width = ft_render_measure_lft_text_width(local.message, g_app_system_font_handles[1]);
             ft_gfx_append_region_node(175, 0, text_width, y_anchor - 23, 0);
             ft_gfx_render_region_node_chain_to_buffer(g_FtRaceLargeWorkBufferByOffset563D40, 0x140);
@@ -2344,8 +2343,8 @@ long ft_app_update_race_results_presentation(void)
             FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 0;
 
             sprintf(local.message, g_app_points_format_by_language,
-                g_race_track_scores[display_car] + ((long *)(g_FtObservedInitializedBlock_004929F8 + 0x1c))[*(long *)((unsigned char *)(unsigned long)g_car_state_base +
-                    display_car * 0x484c + 0x3a0)]);
+                g_race_track_scores[display_car] + g_race_points_by_place[*(long *)((unsigned char *)(unsigned long)g_car_state_base +
+                    display_car * 0x484c + 0x3a0) - 1]);
             text_width = ft_render_measure_lft_text_width(local.message, g_app_system_font_handles[1]);
             ft_gfx_append_region_node(175, 0, text_width, *(long *)&local.unknown04[4] + *(long *)&local.swap_name[4] + 7, 0);
             ft_gfx_render_region_node_chain_to_buffer(g_FtRaceLargeWorkBufferByOffset563D40, 0x140);

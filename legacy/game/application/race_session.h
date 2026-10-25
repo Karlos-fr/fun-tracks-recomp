@@ -389,7 +389,6 @@ extern int _ftol(void);
 
 
 
-extern unsigned char g_FtObservedInitializedBlock_004929F8[232];
 
 extern FtAddress32 g_world_object_component_table;
 

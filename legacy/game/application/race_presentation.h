@@ -274,7 +274,6 @@ extern int32_t g_ui_confirmation_prompt_mode;
 extern int32_t g_FtRaceParticipantProcessingCountByOffset553280;
 extern long g_game_mode7_confirm_enabled;
 extern long g_PerCarRecordProcessed[];
-extern uint8_t g_FtObservedInitializedBlock_004929F8[232];
 extern long g_ChampionshipThresholdA[6];
 extern long g_ChampionshipThresholdB[6];
 extern char g_app_track_results_title_by_language[184];

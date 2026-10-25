@@ -10,6 +10,7 @@
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
 #include "simulation/update_active_car_sound_and_particle_effects.h"
+#include "reconstruction/global_data_links.h"
 #include "simulation/emit_active_car_sound_and_particle_burst.h"
 #include "simulation/emit_active_car_particle_effects.h"
 #include <math.h>
@@ -102,7 +103,7 @@ void UpdateActiveCarSoundAndParticleEffects(void)
                 /* Original advances the captured pointer before FADD/FSTP. */
                 motion += 0xd8;
                 FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(motion,0) =
-                    (g_FtObservedAbsoluteData_00492404) * FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(car,0x534) + FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(motion,0) + extra;
+                    g_sim_player_car_effect_coefficient * FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(car,0x534) + FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(motion,0) + extra;
             }
         } else if (FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(car,0x53c) == 2) {
             motion += 0xd8;
@@ -118,7 +119,7 @@ void UpdateActiveCarSoundAndParticleEffects(void)
         field = &FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(car,0x534);
         if (!(*field >= 100.0) && mode == 0) {
             participant = FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_PARTICIPANT;
-            *field += *(const double *)(const void *)(g_FtObservedInitializedBlock_004924F8 + FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(participant,0) * 8);
+            *field += *(const double *)(const void *)(((uint8_t *)&g_sim_car_effect_rate_by_model[0]) + FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(participant,0) * 8);
         } else if (*field > 100.0) {
             if (g_app_active_race_participant_index == 0 ||
                 (g_race_is_two_players == 1 && g_app_active_race_participant_index == 1)) {
@@ -137,4 +138,3 @@ void UpdateActiveCarSoundAndParticleEffects(void)
 extern int32_t g_FtVehicleEffectMotionCoefficients[11];
 
 /* Defined by update_script_player_object_transforms.c (0x00492404). */
-extern long g_FtObservedAbsoluteData_00492404;

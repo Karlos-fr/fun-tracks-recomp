@@ -414,6 +414,31 @@ def initializer_bytes(body: str, old_type: str) -> bytes | None:
     """Octets d'un initialiseur « { 1, 0x2, -3, ... } » lu dans le type d'élément old_type."""
     import struct
     kind = kind_of(old_type)
+    if kind in ("i1", "u1") and body.strip().startswith('"'):
+        # Littéraux de chaîne concaténés : octets avec leurs échappements C.
+        out = bytearray()
+        for literal in re.findall(r'"((?:[^"\\]|\\.)*)"', body, re.S):
+            i = 0
+            while i < len(literal):
+                c = literal[i]
+                if c != "\\":
+                    out += c.encode("latin-1")
+                    i += 1
+                    continue
+                nxt = literal[i + 1]
+                if nxt in "01234567":
+                    m = re.match(r"[0-7]{1,3}", literal[i + 1:])
+                    out.append(int(m.group(0), 8) & 0xFF)
+                    i += 1 + len(m.group(0))
+                elif nxt == "x":
+                    m = re.match(r"[0-9A-Fa-f]+", literal[i + 2:])
+                    out.append(int(m.group(0), 16) & 0xFF)
+                    i += 2 + len(m.group(0))
+                else:
+                    out += {"n": b"\n", "t": b"\t", "r": b"\r", "\\": b"\\", '"': b'"', "'": b"'",
+                            "0": b"\0", "a": b"\a", "b": b"\b", "f": b"\f", "v": b"\v", "?": b"?"}[nxt]
+                    i += 2
+        return bytes(out)
     if kind is None or '"' in body or "'" in body:
         return None
     inner = re.sub(r"/\*.*?\*/|//[^\n]*", "", body.strip()[1:-1], flags=re.S)
@@ -464,7 +489,8 @@ def typed_values(data: bytes, f: Field) -> str:
                 return "{\n        " + ",\n        ".join(rows) + "\n    }"
             return "{ " + ", ".join(items) + " }"
         step = len(items) // dims[0]
-        return "{ " + ", ".join(nest(items[i * step:(i + 1) * step], dims[1:]) for i in range(dims[0])) + " }"
+        rows = [nest(items[i * step:(i + 1) * step], dims[1:]) for i in range(dims[0])]
+        return "{\n    " + ",\n    ".join(rows) + "\n}"
     return nest(values, f.dims)
 
 
@@ -609,7 +635,7 @@ def run(blocks: list[Block], dry_run: bool = False) -> int:
                 return comments + "".join(lines)
             text = re.sub(r"^([ \t]*)// GLOBAL: FUNWIN (0x[0-9A-Fa-f]{8})[ \t]*\n" + comment_lines
                           + r"[ \t]*(?!extern)((?:const[ \t]+)?[A-Za-z_][\w \t\*]*?)[ \t\*]*\b"
-                          + re.escape(b.old) + r"[ \t]*(?:\[[^\]\n]*\])*[ \t]*=[ \t]*(\{[^;]*\})[ \t]*;[^\n]*\n",
+                          + re.escape(b.old) + r"[ \t]*(?:\[[^\]\n]*\])*[ \t]*=[ \t]*(\{[^;]*\}|(?:\s*\"(?:[^\"\\\n]|\\.)*\")+)[ \t]*;[^\n]*\n",
                           initialized, text, flags=re.M)
         visible = visible_declarations(original, by_name, present)
         defs = rewriter.macro_definitions(text, path, by_name)

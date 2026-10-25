@@ -186,8 +186,6 @@ extern FtAddress32 g_car_mesh_data;
 extern FtAddress32 g_car_motion_base;
 extern FtAddress32 g_car_mesh_asset_table_anchor;
 extern FtAddress32 g_ghost_wheel_mesh_table_anchor[44];
-extern unsigned char g_FtObservedInitializedBlock_004924F8[1152];
-extern unsigned char g_FtObservedAbsoluteData_00492978[104];
 extern unsigned char g_sim_car_direction_tables[13200];
 extern int abs(int value);
 extern long g_FtRaceParticipantCountByOffset5287F8;

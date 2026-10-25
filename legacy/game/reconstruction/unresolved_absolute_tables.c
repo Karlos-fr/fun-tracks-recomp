@@ -9,7 +9,6 @@
 extern double g_car_motion_slot_weights[30];
 
 /* Defined by update_script_player_object_transforms.c (0x004929F8). */
-extern uint8_t g_FtObservedInitializedBlock_004929F8[232];
 
 /* Defined by game_lifecycle_graphics.c (0x00497290). */
 

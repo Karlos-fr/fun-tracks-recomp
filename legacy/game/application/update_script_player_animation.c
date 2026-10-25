@@ -2,12 +2,13 @@
  * copy of a constant per object): pool 0x00479380-0x00479397 (0.04596, 0.0,
  * 1.0); 0.0 repeats the previous pool. */
 #include "application/update_script_player_animation.h"
+#include "reconstruction/global_data_links.h"
 
-// GLOBAL: FUNWIN 0x004C4BD0
-uint8_t g_FtObservedAbsoluteData_004C4BD0[64];
+/* Origine : 0x004C4BD0 g_FtObservedAbsoluteData_004C4BD0. */
+double g_script_player_animation_contact_z[8];
 
-// GLOBAL: FUNWIN 0x004C4C10
-uint8_t g_FtObservedAbsoluteData_004C4C10[64];
+/* Origine : 0x004C4C10 g_FtObservedAbsoluteData_004C4C10. */
+double g_script_player_animation_contact_x[8];
 
 /* Origine : 0x0040F8A0 UpdateScriptPlayerAnimation. */
 /* Intersect scaled animation segments with four outline edges, average the

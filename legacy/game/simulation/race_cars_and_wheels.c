@@ -126,7 +126,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
     }
 
     /* First control row ends at 0x00492574; its eight LONGs begin at 0x00492558. */
-    control = FT_LONG_PTR(g_FtObservedInitializedBlock_004924F8 + 124);
+    control = ((long *)(uintptr_t)((uint8_t *)&g_sim_car_drive_profiles[0][7]));
     ft_app_configure_race_participant_vehicles();
     curve_output = (short *)(void *)g_sim_car_direction_tables;
     participant_offset = 0;
@@ -239,7 +239,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
                         ft_math_sample_cubic_segments(control[9], control[10], control[11], control[12],
                             control[13], control[14], control[15], control[16], curve_output + 400);
                     } else {
-                        fallback = FT_LONG_PTR(g_FtObservedAbsoluteData_00492978);
+                        fallback = ((long *)(uintptr_t)((uint8_t *)&g_sim_player_drive_profiles[0][0]));
                         ft_math_sample_cubic_segments(fallback[0], fallback[1], fallback[2], fallback[3],
                             fallback[4], fallback[5], fallback[6], fallback[7], curve_output);
                         ft_math_sample_cubic_segments(fallback[8], fallback[9], fallback[10], fallback[11],

@@ -270,6 +270,39 @@ extern float g_race_sprite_rotation;
 extern int32_t g_race_hud_slot_x[24];
 extern int32_t g_race_hud_slot_y[20];
 
+/* --- Tables des voitures et du score (définies avec update_script_player_object_transforms.c) -- */
+
+/** Facteur de puissance des voitures de l'ordinateur, par modèle (multiplie l'état +0x148). */
+extern double g_sim_computer_car_power_by_model[11];
+/** Facteur de puissance des voitures des joueurs (1,3). */
+extern double g_sim_player_car_power_factor;
+/** Coefficient d'effet des voitures des joueurs (145), en place du coefficient par modèle. */
+extern int32_t g_sim_player_car_effect_coefficient;
+/** Progression d'un effet de voiture à chaque image, par modèle (jusqu'à 100). */
+extern double g_sim_car_effect_rate_by_model[12];
+/** Profils de conduite des voitures de l'ordinateur : 11 modèles × 3 niveaux, huit mots chacun
+ *  (le cinquième sert de diviseur de rapport, le huitième de commande de repli). */
+extern int32_t g_sim_car_drive_profiles[33][8];
+/** Profils de conduite des voitures des joueurs, par niveau (même disposition). */
+extern int32_t g_sim_player_drive_profiles[3][8];
+/** Diviseur de puissance des joueurs, par niveau de difficulté. */
+extern double g_sim_player_difficulty_power[4];
+/** Facteur de puissance des voitures de l'ordinateur, par niveau de difficulté. */
+extern double g_sim_computer_difficulty_power[4];
+/** Points du championnat par place d'arrivée (1re à 6e). */
+extern int32_t g_race_points_by_place[6];
+/** Quatre lignes de sept valeurs croissantes lues par aucun code. */
+extern int32_t g_race_unused_score_table[4][7];
+/** Paires d'indices des arêtes des contours plans parcourus par le lecteur de transformations
+ *  (deux suites de quatre paires). */
+extern int32_t g_script_player_segment_edges[16];
+/** Points de contact trouvés entre deux contours (X et Z), par paire d'arêtes. */
+extern double g_script_player_contact_z[8];
+extern double g_script_player_contact_x[8];
+/** Points de contact de l'animation du lecteur de transformations (X et Z). */
+extern double g_script_player_animation_contact_z[8];
+extern double g_script_player_animation_contact_x[8];
+
 #ifdef __cplusplus
 }
 #endif
