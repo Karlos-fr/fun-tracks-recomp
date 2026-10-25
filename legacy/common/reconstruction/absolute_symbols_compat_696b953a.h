@@ -167,7 +167,7 @@ extern uint32_t g_FtDefaultResourceLookupField28; /* 0x0051FBF0, proven_role_not
 extern uint32_t g_FtRendererStateByOffset51FC20[4]; /* 0x0051FC20, proven_role_not_named */
 extern FtAddress32 g_render_ds_chunk_cursor; /* 0x0051FCD4, proven */
 extern FtAddress32 g_FtRendererRegistryHeadByOffset51FE40; /* 0x0051FE40, proven */
-extern uint32_t g_FtRendererRegistryLookupByOffset51FF58; /* 0x0051FF58, proven_role_not_named */
+extern uint32_t g_render_registry_row_buckets; /* 0x0051FF58, proven_role_not_named */
 extern FtAddress32 g_sound_mixer_workspace_allocation; /* 0x005203E4, proven */
 extern FtAddress32 g_sound_mixer_auxiliary_allocation; /* 0x0052040C, proven_role_not_named */
 extern FtAddress32 g_resource_chunk_cursor; /* 0x0052560C, proven */

@@ -53,8 +53,8 @@ extern uint8_t g_FtObservedAbsoluteData_004C5336[4];
 #define FT_RENDERER_SAVED_BYTE_COUNT \
     (*(long *)(void *)g_FtObservedAbsoluteData_004C5336)
 #define FT_RENDERER_STATE_51FC20 g_FtRendererStateByOffset51FC20
-#define FT_RENDERER_STATE_51FE30 (*(int32_t *)&g_FtRendererStateByOffset51FE30.unknown_00)
-#define FT_RENDERER_STATE_51FE98 (*(int32_t *)&g_FtRendererStateByOffset51FE98.unknown_00)
+#define FT_RENDERER_STATE_51FE30 (*(int32_t *)&g_FtRendererStateByOffset51FE30.free_slot_hint)
+#define FT_RENDERER_STATE_51FE98 (*(int32_t *)&g_FtRendererStateByOffset51FE98.free_slot_hint)
 
 
 
