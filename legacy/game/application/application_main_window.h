@@ -2,7 +2,6 @@
 #define FUNTRACKS_APPLICATION_MAIN_WINDOW_H
 
 #include <windows.h>
-#include <mmsystem.h>
 #include <string.h>
 
 #include "reconstruction/absolute_symbols.h"
@@ -52,36 +51,6 @@ long ft_app_read_application_clock_milliseconds(void);
 int ft_app_initialize_application_subsystems(void);
 void ft_app_request_main_window_close(void);
 int ft_app_shutdown_graphics_and_input(void);
-
-extern __declspec(dllimport) int FT_STDCALL QueryPerformanceFrequency(LARGE_INTEGER *frequency);
-extern __declspec(dllimport) int FT_STDCALL QueryPerformanceCounter(LARGE_INTEGER *sample);
-extern __declspec(dllimport) unsigned int FT_STDCALL timeBeginPeriod(unsigned int period_ms);
-extern __declspec(dllimport) unsigned int FT_STDCALL timeEndPeriod(unsigned int period_ms);
-extern __declspec(dllimport) unsigned long FT_STDCALL timeGetTime(void);
-extern __declspec(dllimport) HCURSOR FT_STDCALL LoadCursorA(HINSTANCE instance, LPCSTR cursor_name);
-extern __declspec(dllimport) HICON FT_STDCALL LoadIconA(HINSTANCE instance, LPCSTR icon_name);
-extern __declspec(dllimport) HGDIOBJ FT_STDCALL GetStockObject(int object_id);
-extern __declspec(dllimport) ATOM FT_STDCALL RegisterClassA(const WNDCLASSA *window_class);
-typedef int (FT_STDCALL *FtRegisterClassAAsIntProc)(const WNDCLASSA *window_class);
-extern __declspec(dllimport) BOOL FT_STDCALL PeekMessageA(LPMSG message, HWND window, UINT filter_min, UINT filter_max, UINT remove_message);
-extern __declspec(dllimport) BOOL FT_STDCALL GetMessageA(LPMSG message, HWND window, UINT filter_min, UINT filter_max);
-extern __declspec(dllimport) BOOL FT_STDCALL TranslateMessage(const MSG *message);
-extern __declspec(dllimport) LRESULT FT_STDCALL DispatchMessageA(const MSG *message);
-extern __declspec(dllimport) void FT_STDCALL PostQuitMessage(int exit_code);
-extern __declspec(dllimport) BOOL FT_STDCALL SetRect(RECT *rect, int left, int top, int right, int bottom);
-extern __declspec(dllimport) int FT_STDCALL GetSystemMetrics(int index);
-extern __declspec(dllimport) BOOL FT_STDCALL GetClientRect(HWND window, RECT *rect);
-extern __declspec(dllimport) BOOL FT_STDCALL ClientToScreen(HWND window, POINT *point);
-extern __declspec(dllimport) HCURSOR FT_STDCALL SetCursor(HCURSOR cursor);
-extern __declspec(dllimport) BOOL FT_STDCALL DestroyWindow(HWND window);
-extern __declspec(dllimport) LRESULT FT_STDCALL DefWindowProcA(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-extern __declspec(dllimport) BOOL FT_STDCALL PostMessageA(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-
-struct FtWinMainLocals {
-    MSG message;
-    WNDCLASSA window_class;
-};
-
 
 extern long g_application_subsystems_initialized;
 #endif
