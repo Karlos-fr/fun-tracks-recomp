@@ -15,8 +15,8 @@
 
 /**
  * Objet de collision du circuit (genres de placement 150 à 199 : 150, 152, 153 et 154) :
- * table g_sim_collision_object_table, un enregistrement de
- * 152 octets par objet compté par ft_sim_create_world_objects, avancé par ft_sim_update_collision_object. Positions en unités du monde, angles en
+ * table g_sim_collision_object_table de g_sim_collision_object_count enregistrements de 152
+ * octets, avancés par ft_sim_update_collision_object. Positions en unités du monde, angles en
  * dixièmes de degré.
  */
 typedef struct FtSimCollisionObject {

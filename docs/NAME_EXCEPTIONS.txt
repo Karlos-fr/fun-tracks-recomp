@@ -36,7 +36,6 @@ legacy/game/simulation/car_track_debug.h
 legacy/game/simulation/change_car_mesh_for_state.c
 legacy/game/simulation/dynamic_world_simulation.h
 legacy/game/simulation/process_active_car_effect_set0.c
-legacy/game/simulation/update_car_race_state.c
 legacy/game/simulation/update_car_track_interaction.c
 legacy/game/simulation/update_collision_object.c
 legacy/game/simulation/update_dynamic_object_emitters.c

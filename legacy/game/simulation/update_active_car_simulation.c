@@ -84,12 +84,12 @@ void ft_sim_update_active_car_simulation(
         }
     }
 
-    UpdateActiveCarSoundAndParticleEffects();
+    ft_sim_update_active_car_sound_and_particle_effects();
 
     active_index = g_app_active_race_participant_index;
     participant = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_PARTICIPANTS[active_index];
     if (participant->vehicle_model == 8) {
-        SpawnActiveCarDynamicEffects();
+        ft_sim_spawn_active_car_dynamic_effects();
     }
     ft_sim_update_active_car_sound_response();
     ft_sim_update_car_looping_sound_voices();

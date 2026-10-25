@@ -1,0 +1,3 @@
+old,new
+SpawnActiveCarDynamicEffects,ft_sim_spawn_active_car_dynamic_effects
+UpdateActiveCarSoundAndParticleEffects,ft_sim_update_active_car_sound_and_particle_effects

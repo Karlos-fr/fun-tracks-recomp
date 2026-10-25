@@ -1,5 +1,5 @@
 /*
- * SpawnActiveCarDynamicEffects (0x00444570): an original source file of its own.
+ * ft_sim_spawn_active_car_dynamic_effects (0x00444570): an original source file of its own.
  * Boundary with the previous file (emit_active_car_particle_effects): 1024.0 at
  * 0x0047ABC8 and 0x0047AB40; 512.0 at 0x0047ABD0 and 0x0047AB48; 921.6 at 0x0047ABD8 and
  * 0x0047ABA8.
@@ -18,14 +18,14 @@
  */
 
 
-// FUNCTION: FUNWIN 0x00444570
+/* Origine : 0x00444570 SpawnActiveCarDynamicEffects. */
 /*
  * Spawns up to two dynamic visual effects around the active car.
  *
  * Parameters: none.
  * Returns: nothing.
  */
-void SpawnActiveCarDynamicEffects(void)
+void ft_sim_spawn_active_car_dynamic_effects(void)
 {
 
     /* Local order and 32-bit spellings preserve measured MSVC 4.2 codegen. */    FtSimSpriteParticle *command;

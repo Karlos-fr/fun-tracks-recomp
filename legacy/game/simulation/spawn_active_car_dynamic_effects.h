@@ -3,6 +3,6 @@
 
 #include "simulation/car_simulation_runtime.h"
 
-extern void SpawnActiveCarDynamicEffects(void);
+extern void ft_sim_spawn_active_car_dynamic_effects(void);
 
 #endif
