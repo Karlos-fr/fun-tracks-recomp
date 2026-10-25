@@ -7,11 +7,12 @@
  * projection, il donne ici la caméra et ces objets ; le moteur GPU les trace en vraie 3D, le
  * moteur logiciel les ignore. Une image compte une vue, deux en écran partagé, une pour la
  * voiture des menus.
+ *
+ * Types de base du C seulement (int : 32 bits, short : 16 bits) : l'en-tête est inclus par le
+ * code de 1997, qui définit lui-même int.
  */
 #ifndef FT_RENDER_SCENE_H
 #define FT_RENDER_SCENE_H
-
-#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -32,38 +33,38 @@ typedef struct FtRenderCamera {
     double position[3];            /**< Position x, y, z dans le monde. */
     double angles_tenth_degree[3]; /**< Tangage, lacet, roulis, en dixièmes de degré. */
     double projection_scale;       /**< Facteur horizontal ; négatif : image retournée (rétroviseur). */
-    int32_t scale_x;               /**< Focale horizontale, en pixels. */
-    int32_t scale_y;               /**< Focale verticale, en pixels. */
-    int32_t depth_bias;            /**< Profondeur ajoutée à chaque sommet (plan proche). */
-    int32_t center_x;              /**< Centre de projection à l'écran, en pixels. */
-    int32_t center_y;              /**< Centre de projection à l'écran, en pixels. */
+    int scale_x;               /**< Focale horizontale, en pixels. */
+    int scale_y;               /**< Focale verticale, en pixels. */
+    int depth_bias;            /**< Profondeur ajoutée à chaque sommet (plan proche). */
+    int center_x;              /**< Centre de projection à l'écran, en pixels. */
+    int center_y;              /**< Centre de projection à l'écran, en pixels. */
 } FtRenderCamera;
 
 /** Rectangle de l'écran où la vue est tracée, en pixels, bornes comprises. */
 typedef struct FtRenderViewport {
-    int32_t left;   /**< Colonne de gauche. */
-    int32_t top;    /**< Ligne du haut. */
-    int32_t right;  /**< Colonne de droite. */
-    int32_t bottom; /**< Ligne du bas. */
+    int left;   /**< Colonne de gauche. */
+    int top;    /**< Ligne du haut. */
+    int right;  /**< Colonne de droite. */
+    int bottom; /**< Ligne du bas. */
 } FtRenderViewport;
 
 /** Objet visible : un maillage du jeu posé dans le monde. */
 typedef struct FtRenderObject {
-    const int32_t *mesh;        /**< Maillage en mémoire (fichier MSH chargé) : nombre de sommets, puis sommets et faces. */
-    int32_t position[3];        /**< Position x, y, z dans le monde. */
-    int16_t angles[3];          /**< Rotations x, y, z de l'objet (toutes nulles : objet non tourné). */
-    int16_t tag;                /**< Moins de 100 : décor fixe ; 100 + rang : voiture ; 200, 210 : objets mobiles. */
-    const uint8_t *texture_set; /**< Pages de texture de l'objet (niveau de détail le plus fin), ou NULL ;
+    const int *mesh;        /**< Maillage en mémoire (fichier MSH chargé) : nombre de sommets, puis sommets et faces. */
+    int position[3];        /**< Position x, y, z dans le monde. */
+    short angles[3];          /**< Rotations x, y, z de l'objet (toutes nulles : objet non tourné). */
+    short tag;                /**< Moins de 100 : décor fixe ; 100 + rang : voiture ; 200, 210 : objets mobiles. */
+    const unsigned char *texture_set; /**< Pages de texture de l'objet (niveau de détail le plus fin), ou NULL ;
                                      une face y choisit sa page par son décalage (multiple de 64 Ko). */
 } FtRenderObject;
 
 /** Tables de couleurs du jeu lues par les faces (64 Ko chacune, lues ligne × 256 + colonne). */
 typedef struct FtRenderSceneTables {
-    const uint8_t *translucent; /**< Faces translucides (codes 18 et 22) : [texel][écran]. */
-    const uint8_t *overlay;     /**< Faces de code 19 et 23 et sprites de code 7 : [texel][écran] ;
+    const unsigned char *translucent; /**< Faces translucides (codes 18 et 22) : [texel][écran]. */
+    const unsigned char *overlay;     /**< Faces de code 19 et 23 et sprites de code 7 : [texel][écran] ;
                                      ombres (code 20) et points (code 2) : [ligne][écran]. */
-    const uint8_t *color_blend; /**< Sprites de code 8 : [texel][écran]. */
-    const uint8_t *shade;       /**< Table d'ombrage du circuit : couleur des faces de code 15. */
+    const unsigned char *color_blend; /**< Sprites de code 8 : [texel][écran]. */
+    const unsigned char *shade;       /**< Table d'ombrage du circuit : couleur des faces de code 15. */
 } FtRenderSceneTables;
 
 /** Vue d'une image : rectangle d'écran, caméra et objets visibles. */

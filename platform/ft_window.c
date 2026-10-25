@@ -212,6 +212,11 @@ static int translate_event(const SDL_Event *source, FtWindowEvent *event)
             event->kind = FT_WINDOW_EVENT_TOGGLE_FULLSCREEN;
             return 1;
         }
+        /* F11, que le jeu n'emploie pas : bascule du moteur d'affichage (recomp). */
+        if (source->key.scancode == SDL_SCANCODE_F11) {
+            event->kind = FT_WINDOW_EVENT_TOGGLE_RENDER_MODE;
+            return 1;
+        }
         return 0;
     default:
         return 0;

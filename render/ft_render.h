@@ -8,6 +8,11 @@
  * tampons 8 bits avec le rastériseur d'origine (moteur logiciel) ; ft_render reçoit l'image finie
  * et sa palette de 256 couleurs, la convertit en couleurs vraies et l'affiche par une texture, en
  * 4:3 sur toute la hauteur de la fenêtre (bandes noires sur les côtés si besoin).
+ *
+ * Choix du moteur : réglage « moteur » de fun_tracks_recomp.ini (ft_settings) : « origine »
+ * (par défaut, l'image de 1997) ou « 3d » (WebGPU, scène 3D moderne ; image d'origine si la
+ * carte graphique ne le permet pas). Les variables d'environnement FT_RENDER_ENGINE=webgpu et
+ * FT_RENDER_3D=1 l'emportent (outils de mesure).
  */
 #ifndef FT_RENDER_H
 #define FT_RENDER_H
@@ -81,6 +86,12 @@ void ft_render_mark_world_image(const unsigned char *pixels, int pitch, int left
 
 /** @brief Remet toute l'image à la couleur 0. */
 void ft_render_clear_image(void);
+
+/**
+ * @brief Bascule entre la scène 3D moderne et l'image d'origine (touche F11).
+ * @note Sans effet si le moteur d'affichage ne trace pas la 3D (moteur d'origine).
+ */
+void ft_render_toggle_scene_3d(void);
 
 /**
  * @brief Affiche l'image du jeu avec la palette courante.

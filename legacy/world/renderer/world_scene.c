@@ -3637,6 +3637,7 @@ static void submit_render_scene_view(void)
     FtRenderViewport viewport;
     FtRenderCamera camera;
     FtRenderObject *objects;
+    FtRenderSceneTables tables;
     long index;
 
     viewport.left = g_software_render_parameters.viewport_left;
@@ -3655,16 +3656,18 @@ static void submit_render_scene_view(void)
     camera.depth_bias = state->depth_bias;
     camera.center_x = state->center_x;
     camera.center_y = state->center_y;
-    objects = ft_render_scene_add_view(&viewport, &camera,
-                                       (const uint8_t *)(uintptr_t)g_world_transparent_overlay_table,
-                                       (const uint8_t *)(uintptr_t)g_race_world_render_data);
+    tables.translucent = (const unsigned char *)(uintptr_t)g_world_transparent_overlay_table;
+    tables.overlay = (const unsigned char *)(uintptr_t)g_race_world_render_data;
+    tables.color_blend = (const unsigned char *)(uintptr_t)g_world_color_blend_table;
+    tables.shade = (const unsigned char *)(uintptr_t)g_software_render_parameters.level_shadow_data;
+    objects = ft_render_scene_add_view(&viewport, &camera, &tables);
     if (objects == NULL) {
         return;
     }
     for (index = 0; index < state->object_count && index < FT_RENDER_SCENE_MAX_OBJECTS; ++index) {
         const FtSpatialObject *object = (const FtSpatialObject *)(uintptr_t)visible[index];
 
-        objects[index].mesh = (const int32_t *)(uintptr_t)object->mesh_04;
+        objects[index].mesh = (const int *)(uintptr_t)object->mesh_04;
         objects[index].position[0] = object->coord_0c;
         objects[index].position[1] = object->coord_10;
         objects[index].position[2] = object->coord_14;
@@ -3680,7 +3683,7 @@ static void submit_render_scene_view(void)
                 ((const FtAddress32 *)(uintptr_t)g_world_dword_pool1000)[object->user_08];
 
             if (resource_data != NULL) {
-                objects[index].texture_set = (const uint8_t *)(uintptr_t)resource_data[-5];
+                objects[index].texture_set = (const unsigned char *)(uintptr_t)resource_data[-5];
             }
         }
     }

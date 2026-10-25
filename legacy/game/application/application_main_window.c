@@ -3,6 +3,7 @@
 #include "application/application_main_window.h"
 #include "platform/ft_time.h"
 #include "platform/ft_window.h"
+#include "render/ft_render.h"
 
 /* The WinMain file defines the DirectX GUIDs (INITGUID): the original keeps
  * them in this object's constants, 0x004793D8-0x00479567, right after those
@@ -135,6 +136,11 @@ int ft_app_handle_window_event(const FtWindowEvent *event)
 
     case FT_WINDOW_EVENT_DEACTIVATED:
         g_application_window_active = 0;
+        break;
+
+    case FT_WINDOW_EVENT_TOGGLE_RENDER_MODE:
+        /* Recomp (étape 7.5) : F11 bascule entre la 3D moderne et l'image d'origine. */
+        ft_render_toggle_scene_3d();
         break;
 
     case FT_WINDOW_EVENT_TOGGLE_FULLSCREEN:

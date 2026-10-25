@@ -10,6 +10,7 @@
  */
 #include "render/ft_render.h"
 
+#include "platform/ft_settings.h"
 #include "platform/ft_window.h"
 #include "render/ft_render_engine.h"
 #include "render/ft_render_scene.h"
@@ -21,6 +22,8 @@
 
 /** Moteur d'affichage en service, ou NULL. */
 static const FtRenderEngine *s_engine;
+/** Non nul : le moteur trace la scène 3D (moteur WebGPU), F11 l'inverse. */
+static int s_is_scene_3d;
 /** Image 8 bits du jeu (une couleur de palette par octet), ligne après ligne. */
 static unsigned char *s_image;
 /** Image en couleurs vraies (0xAARRGGBB), refaite à chaque présentation. */
@@ -67,12 +70,21 @@ static void release_image(void)
     s_height = 0;
 }
 
-/** @brief Moteur demandé par FT_RENDER_ENGINE (webgpu), SDL sinon. */
+/**
+ * @brief Moteur demandé : FT_RENDER_ENGINE (webgpu), sinon réglage « moteur » (3d : WebGPU avec
+ * la scène 3D) ; moteur d'origine (SDL) sinon. FT_RENDER_3D=1 active la scène 3D.
+ */
 static const FtRenderEngine *select_engine(void)
 {
     const char *name = SDL_getenv("FT_RENDER_ENGINE");
 
-    if (name != NULL && SDL_strcasecmp(name, g_render_engine_webgpu.name) == 0) {
+    s_is_scene_3d = SDL_getenv("FT_RENDER_3D") != NULL;
+    if (name != NULL) {
+        return SDL_strcasecmp(name, g_render_engine_webgpu.name) == 0 ? &g_render_engine_webgpu
+                                                                     : &g_render_engine_sdl;
+    }
+    if (SDL_strcasecmp(ft_settings_get("moteur", "origine"), "3d") == 0) {
+        s_is_scene_3d = 1;
         return &g_render_engine_webgpu;
     }
     return &g_render_engine_sdl;
@@ -92,7 +104,14 @@ int ft_render_create(int width, int height)
     /* La bascule de DirectDraw attendait le balayage ; le harnais, lui, ne doit pas attendre. */
     if (!engine->create(window, ft_harness_is_active() ? 0 : 1)) {
         SDL_Log("ft_render : moteur %s indisponible", engine->name);
-        return 0;
+        if (engine == &g_render_engine_sdl) {
+            return 0;
+        }
+        /* Repli : l'image d'origine par SDL. */
+        engine = &g_render_engine_sdl;
+        if (!engine->create(window, ft_harness_is_active() ? 0 : 1)) {
+            return 0;
+        }
     }
     s_engine = engine;
     if (!ft_render_set_image_size(width, height)) {
@@ -235,6 +254,11 @@ static int build_overlay(void)
     return 1;
 }
 
+void ft_render_toggle_scene_3d(void)
+{
+    s_is_scene_3d = !s_is_scene_3d;
+}
+
 void ft_render_clear_image(void)
 {
     if (s_image != NULL) {
@@ -255,7 +279,8 @@ void ft_render_present(void)
     for (index = 0; index < count; ++index) {
         s_color_image[index] = s_palette[s_image[index]];
     }
-    s_engine->present(s_color_image, s_palette, build_overlay() ? s_overlay : NULL);
+    s_engine->present(s_color_image, s_palette,
+                      s_is_scene_3d && s_engine == &g_render_engine_webgpu && build_overlay() ? s_overlay : NULL);
     s_world_rect_count = 0;
     ft_render_scene_clear();
 }

@@ -672,8 +672,8 @@ static void compare_with_software(const uint32_t *pixels, const uint32_t *palett
 }
 
 /**
- * @brief Affiche l'image du jeu dans la zone 4:3 ; avec FT_RENDER_3D, la scène 3D par-dessus
- * dans les vues de course, puis le calque d'interface.
+ * @brief Affiche l'image du jeu dans la zone 4:3 ; avec un calque d'interface (scène 3D
+ * demandée), la scène 3D par-dessus dans les vues de course, puis le calque.
  */
 static void present(const uint32_t *pixels, const uint32_t *palette, const uint32_t *overlay)
 {
@@ -685,7 +685,7 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
     WGPUCommandEncoder encoder;
     WGPURenderPassEncoder pass;
     WGPUCommandBuffer commands;
-    int is_scene_drawn = SDL_getenv("FT_RENDER_3D") != NULL && overlay != NULL;
+    int is_scene_drawn = overlay != NULL;
     static unsigned long s_frame_number;
 
     if (s_device == NULL || s_image_texture == NULL || !configure_surface()) {
