@@ -388,7 +388,7 @@ void ft_app_reload_session_resources(void)
 {
     int32_t byte_index;
 
-    ft_render_graphics_backend_dispatch30(FT_GRAPHICS_BACKEND_CONFIG_ADDRESS);
+    ft_render_upload_graphics_palette(FT_GRAPHICS_BACKEND_CONFIG_ADDRESS);
     for (byte_index = 0;
          byte_index < FT_FRAME_BUFFER_BYTE_COUNT;
          ++byte_index) {
@@ -443,78 +443,78 @@ void ReleaseRendererSessionResourcesByOffset420980(void)
     /* Keep the matrix cursor separate: MSVC 4.2 assigns EBX here. */
     FtAddress32 *matrix_cursor;
 
-    ft_render_software_renderer_dispatch20(0, FT_SESSION_DWORD(g_FtObservedAbsoluteData_005285E0, 0));
-    ft_render_software_renderer_dispatch20(0, FT_SESSION_DWORD(g_FtObservedAbsoluteData_005285E0, 1));
-    ft_render_software_renderer_dispatch20(0, FT_SESSION_DWORD(g_FtObservedAbsoluteData_005285E0, 2));
-    ft_render_software_renderer_dispatch20(0, FT_SESSION_DWORD(g_FtObservedAbsoluteData_005285E0, 3));
+    ft_render_manage_software_resource_handle(0, FT_SESSION_DWORD(g_FtObservedAbsoluteData_005285E0, 0));
+    ft_render_manage_software_resource_handle(0, FT_SESSION_DWORD(g_FtObservedAbsoluteData_005285E0, 1));
+    ft_render_manage_software_resource_handle(0, FT_SESSION_DWORD(g_FtObservedAbsoluteData_005285E0, 2));
+    ft_render_manage_software_resource_handle(0, FT_SESSION_DWORD(g_FtObservedAbsoluteData_005285E0, 3));
 
-    ft_render_software_renderer_dispatch20(0, FT_SESSION_DWORD(g_FtObservedAbsoluteData_005285E0, 4));
+    ft_render_manage_software_resource_handle(0, FT_SESSION_DWORD(g_FtObservedAbsoluteData_005285E0, 4));
     cursor = ((FtAddress32 *)(void *)&g_FtObservedAbsoluteData_005285E0[20]);
     do {
-        ft_render_software_renderer_dispatch20(0, *cursor);
+        ft_render_manage_software_resource_handle(0, *cursor);
         ++cursor;
     } while (cursor < ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 56)));
 
     cursor = ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 56));
     do {
-        ft_render_software_renderer_dispatch20(0, *cursor);
+        ft_render_manage_software_resource_handle(0, *cursor);
         ++cursor;
     } while (cursor < ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 68)));
 
     cursor = ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 116));
     do {
-        ft_render_software_renderer_dispatch20(0, *cursor);
+        ft_render_manage_software_resource_handle(0, *cursor);
         ++cursor;
     } while (cursor < ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 132)));
 
     cursor = ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 132));
     do {
-        ft_render_software_renderer_dispatch20(0, *cursor);
+        ft_render_manage_software_resource_handle(0, *cursor);
         ++cursor;
     } while (cursor < ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 196)));
 
     cursor = ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 276));
     do {
-        ft_render_software_renderer_dispatch20(0, *cursor);
+        ft_render_manage_software_resource_handle(0, *cursor);
         ++cursor;
     } while (cursor < ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 300)));
 
     cursor = ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 300));
     do {
-        ft_render_software_renderer_dispatch20(0, *cursor);
+        ft_render_manage_software_resource_handle(0, *cursor);
         ++cursor;
     } while (cursor < ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 348)));
 
     cursor = ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 348));
     do {
-        ft_render_software_renderer_dispatch20(0, *cursor);
+        ft_render_manage_software_resource_handle(0, *cursor);
         ++cursor;
     } while (cursor < ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 388)));
 
     cursor = ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 388));
     do {
-        ft_render_software_renderer_dispatch20(0, *cursor);
+        ft_render_manage_software_resource_handle(0, *cursor);
         ++cursor;
     } while (cursor < ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 436)));
 
-    ft_render_software_renderer_dispatch20(0, FT_SESSION_DWORD((g_FtObservedAbsoluteData_005285E0 + 524), 0));
-    ft_render_software_renderer_dispatch20(0, FT_SESSION_DWORD((g_FtObservedAbsoluteData_005285E0 + 524), 1));
-    ft_render_software_renderer_dispatch20(0, FT_SESSION_DWORD((g_FtObservedAbsoluteData_005285E0 + 524), 2));
+    ft_render_manage_software_resource_handle(0, FT_SESSION_DWORD((g_FtObservedAbsoluteData_005285E0 + 524), 0));
+    ft_render_manage_software_resource_handle(0, FT_SESSION_DWORD((g_FtObservedAbsoluteData_005285E0 + 524), 1));
+    ft_render_manage_software_resource_handle(0, FT_SESSION_DWORD((g_FtObservedAbsoluteData_005285E0 + 524), 2));
 
-    ft_render_software_renderer_dispatch20(0, *((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 436)));
+    ft_render_manage_software_resource_handle(0, *((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 436)));
     cursor = ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 440));
     do {
-        ft_render_software_renderer_dispatch20(0, *cursor);
+        ft_render_manage_software_resource_handle(0, *cursor);
         ++cursor;
     } while (cursor < ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 452)));
 
-    ft_render_software_renderer_dispatch20(0, (*(FtAddress32 *)(g_FtObservedAbsoluteData_005285E0 + 0x208)));
+    ft_render_manage_software_resource_handle(0, (*(FtAddress32 *)(g_FtObservedAbsoluteData_005285E0 + 0x208)));
     matrix_cursor = ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 472));
     outer_count = 4;
     do {
         inner_count = 3;
         do {
-            ft_render_software_renderer_dispatch20(0, *matrix_cursor);
+            ft_render_manage_software_resource_handle(0, *matrix_cursor);
             ++matrix_cursor;
             --inner_count;
         } while (inner_count != 0);
@@ -657,10 +657,10 @@ void ft_app_shutdown_game_core(void)
 
     handle = FT_SHUTDOWN_RENDERER_HANDLES;
     do {
-        (void)ft_render_software_renderer_dispatch20(0, *handle);
+        (void)ft_render_manage_software_resource_handle(0, *handle);
         ++handle;
     } while (handle < FT_SHUTDOWN_RENDERER_HANDLES + 4);
-    (void)ft_render_software_renderer_dispatch20(
+    (void)ft_render_manage_software_resource_handle(
         0,
         FT_ADDITIONAL_SHUTDOWN_RENDERER_HANDLE);
 

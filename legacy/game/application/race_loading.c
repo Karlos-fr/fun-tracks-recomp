@@ -46,7 +46,7 @@ extern int ft_render_configure_software_render_target(
     int height,
     int parameter4,
     int bits_per_pixel);
-extern int ft_render_software_renderer_dispatch1c(
+extern int ft_render_draw_software_resource(
     int resource,
     const int *position,
     int transform);
@@ -140,21 +140,21 @@ void ft_app_draw_track_loading_screen(void)
 
     locals[0] = 0;
     locals[1] = 0;
-    ft_render_software_renderer_dispatch1c(FT_TRACK_LOADING_RESOURCE_A, &locals[0], 0);
+    ft_render_draw_software_resource(FT_TRACK_LOADING_RESOURCE_A, &locals[0], 0);
 
     width = FT_FRAME_WIDTH - FT_INT_AT(FT_LEVEL_DESCRIPTOR + 8);
     locals[0] = width << 8;
     locals[1] = 0;
-    ft_render_software_renderer_dispatch1c(FT_TRACK_LOADING_RESOURCE_B, &locals[0], 0);
+    ft_render_draw_software_resource(FT_TRACK_LOADING_RESOURCE_B, &locals[0], 0);
 
     locals[0] = 0;
     height = FT_FRAME_HEIGHT - FT_INT_AT(FT_LEVEL_DESCRIPTOR + 12);
     locals[1] = height << 8;
-    ft_render_software_renderer_dispatch1c(FT_TRACK_LOADING_RESOURCE_C, &locals[0], 0);
+    ft_render_draw_software_resource(FT_TRACK_LOADING_RESOURCE_C, &locals[0], 0);
 
     locals[0] = (FT_FRAME_WIDTH - FT_INT_AT(FT_LEVEL_DESCRIPTOR + 8)) << 8;
     locals[1] = (FT_FRAME_HEIGHT - FT_INT_AT(FT_LEVEL_DESCRIPTOR + 12)) << 8;
-    ft_render_software_renderer_dispatch1c(FT_TRACK_LOADING_RESOURCE_D, &locals[0], 0);
+    ft_render_draw_software_resource(FT_TRACK_LOADING_RESOURCE_D, &locals[0], 0);
 
     for (index = 0; index < 480000; ++index) {
         FT_UCHAR_PTR(FT_RACE_LARGE_WORK_BUFFER)[index] = 0;
@@ -241,7 +241,7 @@ void ft_app_draw_track_loading_screen(void)
     locals[0] = 11264;
     locals[1] = 256;
     FT_ACTIVE_COLOR_LOOKUP = FT_RENDERER_STATE;
-    ft_render_software_renderer_dispatch1c(FT_TRACK_LOADING_RESOURCE_E, &locals[0], 0);
+    ft_render_draw_software_resource(FT_TRACK_LOADING_RESOURCE_E, &locals[0], 0);
     ft_app_update_loading_progress(0);
     ft_gfx_present_frame_impl();
 }
@@ -350,7 +350,7 @@ extern void ft_diag_debug_log(const char *format, ...);
 extern FtAddress32 ft_file_load_file_into_tracked_allocation(const char *path);
 extern void ft_app_configure_default_320x200_render_target(void);
 extern void ft_app_draw_track_loading_screen(void);
-extern int32_t ft_render_graphics_backend_dispatch08(void);
+extern int32_t ft_render_reinitialize_graphics_backend(void);
 extern void ft_app_load_placement_data(void);
 extern void ft_app_load_mesh_data(void);
 extern void ft_app_load_texture_data(void);
@@ -774,7 +774,7 @@ int ft_app_load_level_data_bundle(void)
     FT_GRAPHICS_HEIGHT = FT_GRAPHICS_HEIGHT_200;
     FT_GRAPHICS_COLOR_DEPTH = FT_GRAPHICS_COLOR_DEPTH_8;
     FT_GRAPHICS_OPTION = 1;
-    if (ft_render_graphics_backend_dispatch08() == 0) {
+    if (ft_render_reinitialize_graphics_backend() == 0) {
         sprintf(FT_GRAPHICS_ERROR_BUFFER, FT_CANNOT_USE_GRAPHICS_MODE_MESSAGE);
         FT_INITIALIZATION_STATUS = 1;
         return 0;

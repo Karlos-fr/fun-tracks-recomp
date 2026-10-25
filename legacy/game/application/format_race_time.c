@@ -167,7 +167,7 @@ void ft_app_update_race_hud_and_car_viewport_effects(long car_index, void *unuse
     view_state = FT_VIEW_RACE_RENDER_CONFIGURATION_553780;
     point[0] = (view_state->field_14 + participant_x) << 8;
     point[1] = (FT_VIEW_RACE_RENDER_CONFIGURATION_553780->field_18 + participant_y) << 8;
-    ft_render_software_renderer_dispatch1c(
+    ft_render_draw_software_resource(
         *(long *)(void *)&g_FtObservedAbsoluteData_005285E0[12],
         point,
         0);
@@ -244,7 +244,7 @@ void ft_app_update_race_hud_and_car_viewport_effects(long car_index, void *unuse
     view_state = FT_VIEW_RACE_RENDER_CONFIGURATION_553780;
     point[0] = (view_state->field_1c + participant_x) << 8;
     point[1] = (view_state->field_20 + participant_y) << 8;
-    ft_render_software_renderer_dispatch1c(
+    ft_render_draw_software_resource(
         *(long *)(void *)&g_FtObservedAbsoluteData_005285E0[16],
         point,
         0);

@@ -95,7 +95,7 @@ void ft_sys_reinitialize_runtime_subsystems_for_mode_change(
 
     g_game_skip_display_mode_prepass_once = 1;
     ft_gfx_configure_current_display_mode();
-    ft_render_graphics_backend_dispatch30(FT_MENU_GRAPHICS_DISPATCH_ARGUMENT);
+    ft_render_upload_graphics_palette(FT_MENU_GRAPHICS_DISPATCH_ARGUMENT);
     ft_app_reset_session_selection_state(FT_SESSION_SELECTION_STATE_ADDRESS);
 }
 

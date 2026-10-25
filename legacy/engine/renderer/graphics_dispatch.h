@@ -84,7 +84,8 @@ long ft_render_initialize_direct_draw_surface_record_pools(void);
 int ft_render_configure_graphics_backend(int backend);
 long ft_render_graphics_backend_dispatch00(
     unsigned long a0, unsigned long a1, unsigned long a2, unsigned long a3);
-long ft_render_graphics_backend_dispatch14(
+/** Copie rapide d'un rectangle entre deux surfaces (case 0x14, BltFast). */
+long ft_render_blit_graphics_surface(
     unsigned long a0,
     unsigned long a1,
     unsigned long a2,
@@ -93,7 +94,8 @@ long ft_render_graphics_backend_dispatch14(
     unsigned long a5,
     unsigned long a6,
     unsigned long a7);
-long ft_render_graphics_backend_dispatch18(
+/** Copie des pixels 8 bits de la mémoire vers une surface (case 0x18). */
+long ft_render_copy_pixels_to_graphics_surface(
     unsigned long a0,
     unsigned long a1,
     unsigned long a2,
@@ -103,17 +105,23 @@ long ft_render_graphics_backend_dispatch18(
     unsigned long a6,
     unsigned long a7,
     unsigned long a8);
-long ft_render_graphics_backend_dispatch1c(unsigned long a0);
+/** Efface une surface (case 0x1C). */
+long ft_render_clear_graphics_surface(unsigned long a0);
 int ft_render_initialize_graphics_backend(void);
-long ft_render_graphics_backend_dispatch08(void);
+/** Recrée les surfaces et la palette du dorsal graphique (case 0x08 ; DirectDraw : ft_platform_reinitialize_direct_draw_display_resources). */
+long ft_render_reinitialize_graphics_backend(void);
 int ft_render_shutdown_graphics_backend(void);
-long ft_render_graphics_backend_dispatch28(unsigned long a0, unsigned long a1);
-long ft_render_graphics_backend_dispatch2c(unsigned long a0);
-long ft_render_graphics_backend_dispatch30(unsigned long a0);
+/** Verrouille une surface dans un mode (case 0x28). */
+long ft_render_lock_graphics_surface(unsigned long a0, unsigned long a1);
+/** Déverrouille une surface (case 0x2C). */
+long ft_render_unlock_graphics_surface(unsigned long a0);
+/** Envoie une palette de 256 couleurs RGB au dorsal (case 0x30). */
+long ft_render_upload_graphics_palette(unsigned long a0);
 int ft_render_restore_graphics_surfaces(void);
 long ft_render_graphics_backend_dispatch10(
     unsigned long a0, unsigned long a1, unsigned long a2, unsigned long a3, unsigned long a4);
-long ft_render_graphics_backend_dispatch20(unsigned long a0);
+/** Bascule la surface primaire vers un tampon arrière (case 0x20). */
+long ft_render_flip_graphics_surface(unsigned long a0);
 long ft_render_software_renderer_dispatch08(void);
 long ft_render_software_renderer_dispatch0c(unsigned long a0);
 long ft_render_configure_software_render_target(
@@ -122,21 +130,30 @@ long ft_render_configure_software_render_target(
     unsigned long height,
     unsigned long parameter4,
     unsigned long parameter5);
-long ft_render_software_renderer_dispatch14(
+/** Fixe la fenêtre de tracé du rendu logiciel (case 0x14). */
+long ft_render_set_software_viewport(
     unsigned long a0, unsigned long a1, unsigned long a2, unsigned long a3);
-long ft_render_software_renderer_dispatch18(unsigned long a0);
-long ft_render_software_renderer_dispatch1c(
+/** Trace une liste de commandes du rendu logiciel (case 0x18). */
+long ft_render_process_software_list(unsigned long a0);
+/** Trace une image du rendu logiciel à une position, avec une transformation facultative (case 0x1C). */
+long ft_render_draw_software_resource(
     unsigned long a0, unsigned long a1, unsigned long a2);
-long ft_render_software_renderer_dispatch20(unsigned long a0, unsigned long a1);
+/** Crée, met à jour ou libère une poignée d'image du rendu logiciel (case 0x20). */
+long ft_render_manage_software_resource_handle(unsigned long a0, unsigned long a1);
 long ft_render_software_renderer_dispatch24(unsigned long a0, unsigned long a1);
 long ft_render_software_renderer_dispatch28(unsigned long a0);
 long ft_render_software_renderer_dispatch2c(unsigned long a0, unsigned long a1);
 long ft_render_software_renderer_dispatch30(unsigned long a0);
-long ft_render_software_renderer_dispatch38(unsigned long a0, unsigned long a1);
-long ft_render_software_renderer_dispatch34(unsigned long a0, unsigned long a1);
-long ft_render_software_renderer_dispatch3c(unsigned long a0);
-long ft_render_software_renderer_dispatch40(unsigned long a0, unsigned long a1);
-long ft_render_software_renderer_dispatch44(unsigned long a0);
+/** Enregistre, remplace ou retire un descripteur de ressource (case 0x38). */
+long ft_render_manage_software_descriptor(unsigned long a0, unsigned long a1);
+/** Copie complète d'un descripteur de ressource (case 0x34). */
+long ft_render_copy_software_descriptor_deep(unsigned long a0, unsigned long a1);
+/** Libère une copie de descripteur (case 0x3C). */
+long ft_render_release_software_descriptor_copy(unsigned long a0);
+/** Copie simple d'un descripteur de ressource (case 0x40). */
+long ft_render_copy_software_descriptor(unsigned long a0, unsigned long a1);
+/** Appelle le rappel de ressource du rendu logiciel, qui renvoie 0 (case 0x44). */
+long ft_render_call_software_resource_callback(unsigned long a0);
 long ft_render_software_renderer_get_config_dispatch(unsigned long a0);
 long ft_render_software_renderer_apply_config_dispatch(unsigned long a0);
 

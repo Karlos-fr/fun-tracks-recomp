@@ -61,7 +61,7 @@ void ft_app_initialize_menu_canada_scene_resources(void)
         94);
 
     ft_gfx_present_software_framebuffer();
-    ft_render_graphics_backend_dispatch30((*(FtAddress32 *)(g_FtObservedAbsoluteData_004BE5A8 + 0x8)));
+    ft_render_upload_graphics_palette((*(FtAddress32 *)(g_FtObservedAbsoluteData_004BE5A8 + 0x8)));
 
     g_app_canada_texture_load_buffer =
         (FtAddress32)(uintptr_t)operator new(1966079);

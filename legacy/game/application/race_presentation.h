@@ -350,7 +350,7 @@ extern void ft_scene_render_current_world_scene(void);
 int ft_app_process_software_render_command_stream(void *state);
 extern long ft_scene_insert_world_spatial_object(void *object);
 extern long ft_scene_remove_world_spatial_object(void *object);
-extern long ft_render_software_renderer_dispatch1c(unsigned long resource, long *position, void *extra);
+extern long ft_render_draw_software_resource(unsigned long resource, long *position, void *extra);
 extern void ft_app_save_ghost_car_recording(void);
 extern double asin(double value);
 extern double cos(double value);
@@ -364,7 +364,7 @@ extern void ft_gfx_reset_region_node_chain(void);
 extern long ft_render_lft_text(const char *text, long font, long x, long y);
 extern void ft_gfx_composite_indexed_rect_with_lookup(FtAddress32 source, long source_x, long source_y, long width, long height, FtAddress32 destination, long destination_x, long destination_y, FtAddress32 lookup, long source_stride, long destination_stride);
 extern long ft_gfx_configure_race_graphics_mode(void);
-extern long ft_render_software_renderer_dispatch14(unsigned long left, unsigned long top, unsigned long right, unsigned long bottom);
+extern long ft_render_set_software_viewport(unsigned long left, unsigned long top, unsigned long right, unsigned long bottom);
 extern long ft_audio_play_cd_audio_track(long track_number);
 extern double sin(double);
 extern void ft_sim_draw_bitmap_font_text_to_8bit_surface(

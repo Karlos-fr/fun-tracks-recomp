@@ -47,7 +47,7 @@ long ft_render_graphics_backend_dispatch00(
 }
 
 /* Origine : 0x00456C60 GraphicsBackendDispatch14. */
-long ft_render_graphics_backend_dispatch14(
+long ft_render_blit_graphics_surface(
     unsigned long a0,
     unsigned long a1,
     unsigned long a2,
@@ -62,7 +62,7 @@ long ft_render_graphics_backend_dispatch14(
 }
 
 /* Origine : 0x00456CA0 GraphicsBackendDispatch18. */
-long ft_render_graphics_backend_dispatch18(
+long ft_render_copy_pixels_to_graphics_surface(
     unsigned long a0,
     unsigned long a1,
     unsigned long a2,
@@ -78,7 +78,7 @@ long ft_render_graphics_backend_dispatch18(
 }
 
 /* Origine : 0x00456CE0 GraphicsBackendDispatch1C. */
-long ft_render_graphics_backend_dispatch1c(unsigned long a0)
+long ft_render_clear_graphics_surface(unsigned long a0)
 {
     return g_graphics_backend_slot1c_by_offset(a0);
 }
@@ -96,7 +96,7 @@ int ft_render_initialize_graphics_backend(void)
 }
 
 /* Origine : 0x00456D10 GraphicsBackendDispatch08. */
-long ft_render_graphics_backend_dispatch08(void)
+long ft_render_reinitialize_graphics_backend(void)
 {
     return g_graphics_backend_slot08_by_offset();
 }
@@ -114,19 +114,19 @@ int ft_render_shutdown_graphics_backend(void)
 }
 
 /* Origine : 0x00456D40 GraphicsBackendDispatch28. */
-long ft_render_graphics_backend_dispatch28(unsigned long a0, unsigned long a1)
+long ft_render_lock_graphics_surface(unsigned long a0, unsigned long a1)
 {
     return g_graphics_backend_slot28_by_offset(a0, a1);
 }
 
 /* Origine : 0x00456D60 GraphicsBackendDispatch2C. */
-long ft_render_graphics_backend_dispatch2c(unsigned long a0)
+long ft_render_unlock_graphics_surface(unsigned long a0)
 {
     return g_graphics_backend_slot2c_by_offset(a0);
 }
 
 /* Origine : 0x00456D70 GraphicsBackendDispatch30. */
-long ft_render_graphics_backend_dispatch30(unsigned long a0)
+long ft_render_upload_graphics_palette(unsigned long a0)
 {
     return g_graphics_backend_palette_or_upload(a0);
 }
@@ -145,7 +145,7 @@ long ft_render_graphics_backend_dispatch10(
 }
 
 /* Origine : 0x00456DC0 GraphicsBackendDispatch20. */
-long ft_render_graphics_backend_dispatch20(unsigned long a0)
+long ft_render_flip_graphics_surface(unsigned long a0)
 {
     return g_graphics_backend_slot20_by_offset(a0);
 }
@@ -177,27 +177,27 @@ long ft_render_configure_software_render_target(
 }
 
 /* Origine : 0x00456E20 SoftwareRendererDispatch14. */
-long ft_render_software_renderer_dispatch14(
+long ft_render_set_software_viewport(
     unsigned long a0, unsigned long a1, unsigned long a2, unsigned long a3)
 {
     return g_software_renderer_set_viewport(a0, a1, a2, a3);
 }
 
 /* Origine : 0x00456E40 SoftwareRendererDispatch18. */
-long ft_render_software_renderer_dispatch18(unsigned long a0)
+long ft_render_process_software_list(unsigned long a0)
 {
     return g_software_renderer_slot18_by_offset(a0);
 }
 
 /* Origine : 0x00456E50 SoftwareRendererDispatch1C. */
-long ft_render_software_renderer_dispatch1c(
+long ft_render_draw_software_resource(
     unsigned long a0, unsigned long a1, unsigned long a2)
 {
     return g_software_renderer_slot1c_by_offset(a0, a1, a2);
 }
 
 /* Origine : 0x00456E70 SoftwareRendererDispatch20. */
-long ft_render_software_renderer_dispatch20(unsigned long a0, unsigned long a1)
+long ft_render_manage_software_resource_handle(unsigned long a0, unsigned long a1)
 {
     return g_software_renderer_slot20_by_offset(a0, a1);
 }
@@ -227,31 +227,31 @@ long ft_render_software_renderer_dispatch30(unsigned long a0)
 }
 
 /* Origine : 0x00456EF0 SoftwareRendererDispatch38. */
-long ft_render_software_renderer_dispatch38(unsigned long a0, unsigned long a1)
+long ft_render_manage_software_descriptor(unsigned long a0, unsigned long a1)
 {
     return g_software_renderer_slot38_by_offset(a0, a1);
 }
 
 /* Origine : 0x00456F10 SoftwareRendererDispatch34. */
-long ft_render_software_renderer_dispatch34(unsigned long a0, unsigned long a1)
+long ft_render_copy_software_descriptor_deep(unsigned long a0, unsigned long a1)
 {
     return g_software_renderer_slot34_by_offset(a0, a1);
 }
 
 /* Origine : 0x00456F30 SoftwareRendererDispatch3C. */
-long ft_render_software_renderer_dispatch3c(unsigned long a0)
+long ft_render_release_software_descriptor_copy(unsigned long a0)
 {
     return g_software_renderer_slot3c_by_offset(a0);
 }
 
 /* Origine : 0x00456F40 SoftwareRendererDispatch40. */
-long ft_render_software_renderer_dispatch40(unsigned long a0, unsigned long a1)
+long ft_render_copy_software_descriptor(unsigned long a0, unsigned long a1)
 {
     return g_software_renderer_slot40_by_offset(a0, a1);
 }
 
 /* Origine : 0x00456F60 SoftwareRendererDispatch44. */
-long ft_render_software_renderer_dispatch44(unsigned long a0)
+long ft_render_call_software_resource_callback(unsigned long a0)
 {
     return g_software_renderer_slot44_by_offset(a0);
 }

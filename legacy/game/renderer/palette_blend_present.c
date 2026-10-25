@@ -27,7 +27,7 @@ long ft_gfx_present_frame_impl(void)
 
     presentation_mode = FT_FRAME_PRESENTATION_MODE;
     if (presentation_mode == 1) {
-        return ft_render_graphics_backend_dispatch18(
+        return ft_render_copy_pixels_to_graphics_surface(
             FT_FRAME_BUFFER,
             FT_FRAME_WIDTH,
             0,
@@ -38,7 +38,7 @@ long ft_gfx_present_frame_impl(void)
             0,
             0);
     }
-    (void)ft_render_graphics_backend_dispatch18(
+    (void)ft_render_copy_pixels_to_graphics_surface(
         FT_FRAME_BUFFER,
         FT_FRAME_WIDTH,
         0,
@@ -48,7 +48,7 @@ long ft_gfx_present_frame_impl(void)
         FT_SOFTWARE_SURFACE_STATE,
         0,
         0);
-    return ft_render_graphics_backend_dispatch20(FT_SOFTWARE_SURFACE_STATE);
+    return ft_render_flip_graphics_surface(FT_SOFTWARE_SURFACE_STATE);
 }
 
 /* Origine : 0x004465B0 ClampRgbPaletteDifference. */

@@ -225,7 +225,7 @@ void ft_gfx_initialize_menu_scene_resources(void)
     g_game_skip_display_mode_prepass_once = 1;
     g_game_main_render_state_address = render_target;
     ft_gfx_configure_current_display_mode();
-    ft_render_graphics_backend_dispatch30(g_FtAlias_g_FtObservedAbsoluteData_004BE5A8_004BE5B0);
+    ft_render_upload_graphics_palette(g_FtAlias_g_FtObservedAbsoluteData_004BE5A8_004BE5B0);
 
     if (*(FtAddress32 *)(uintptr_t)g_FtObservedAbsoluteData_0047DC60 != 0) {
         FtAddress32 cursor;
@@ -472,7 +472,7 @@ decoder_finished:
                 }
                 if (FT_FRONTEND_TIMER_A >= 1335.6) {
                     FT_FRONTEND_TIMER_A = 0.0;
-                    ft_render_graphics_backend_dispatch30(FT_FRONTEND_PALETTE_B);
+                    ft_render_upload_graphics_palette(FT_FRONTEND_PALETTE_B);
                     voice = ft_audio_resolve_sound_voice_handle(FT_FRONTEND_SOUND_A);
                     FT_FRONTEND_VOICE = voice;
                     if (voice != 0) {
@@ -612,23 +612,23 @@ decoder_finished:
             palette_blend = (long)((FT_FRONTEND_TIMER_A - 28.8) * 9.375);
             ft_gfx_blend_rgb_palette_bytes(FT_FRONTEND_PALETTE_A, FT_FRONTEND_PALETTE_C,
                 FT_FRONTEND_PALETTE_DEST, palette_blend);
-            ft_render_graphics_backend_dispatch30(FT_FRONTEND_PALETTE_DEST);
+            ft_render_upload_graphics_palette(FT_FRONTEND_PALETTE_DEST);
         } else if (FT_FRONTEND_TIMER_A >= 1249.2 && FT_FRONTEND_TIMER_A < 1278.0) {
             palette_blend = (long)((FT_FRONTEND_TIMER_A - 1249.2) * 9.375);
             ft_gfx_blend_rgb_palette_bytes(FT_FRONTEND_PALETTE_C, FT_FRONTEND_PALETTE_A,
                 FT_FRONTEND_PALETTE_DEST, palette_blend);
-            ft_render_graphics_backend_dispatch30(FT_FRONTEND_PALETTE_DEST);
+            ft_render_upload_graphics_palette(FT_FRONTEND_PALETTE_DEST);
         }
         if (FT_FRONTEND_TIMER_A < 28.8) {
             palette_blend = (long)(FT_FRONTEND_TIMER_A * 9.375);
             ft_gfx_blend_rgb_palette_bytes(g_game_active_palette_buffer_address, FT_FRONTEND_PALETTE_A,
                 FT_FRONTEND_PALETTE_DEST, palette_blend);
-            ft_render_graphics_backend_dispatch30(FT_FRONTEND_PALETTE_DEST);
+            ft_render_upload_graphics_palette(FT_FRONTEND_PALETTE_DEST);
         } else if (FT_FRONTEND_TIMER_A >= 1306.8) {
             palette_blend = (long)((FT_FRONTEND_TIMER_A - 1306.8) * 9.375);
             ft_gfx_blend_rgb_palette_bytes(FT_FRONTEND_PALETTE_A, FT_FRONTEND_PALETTE_B,
                 FT_FRONTEND_PALETTE_DEST, palette_blend);
-            ft_render_graphics_backend_dispatch30(FT_FRONTEND_PALETTE_DEST);
+            ft_render_upload_graphics_palette(FT_FRONTEND_PALETTE_DEST);
         } else {
             if (FT_FRONTEND_PALETTE_PHASE != 0) {
                 FT_FRONTEND_PALETTE_PHASE = 0;
@@ -697,7 +697,7 @@ decoder_finished:
             ++resource_cursor;
         } while (resource_cursor < FT_FRONTEND_RESOURCES + 6);
         ft_app_initialize_menu_canada_scene_resources();
-        ft_render_graphics_backend_dispatch30(FT_FRONTEND_PALETTE_A);
+        ft_render_upload_graphics_palette(FT_FRONTEND_PALETTE_A);
     }
 
     if (ft_app_advance_script_player_frame() == -1) {
@@ -754,29 +754,29 @@ int ft_gfx_shutdown_game_runtime_resources(void)
 
     ft_audio_clear_direct_sound_output_buffer_forwarder();
     ft_audio_stop_cd_audio_playback();
-    ft_render_graphics_backend_dispatch30((unsigned long)g_graphics_backend_config_block);
+    ft_render_upload_graphics_palette((unsigned long)g_graphics_backend_config_block);
     ft_app_release_renderer_resource_pair_table();
     ft_audio_shutdown_sound_system();
     g_ShutdownState = 0;
     ft_app_release_script_player_memory_arena();
     ft_scene_shutdown_world_memory_pools();
 
-    if (g_GraphicsResource0 != 0) ft_render_software_renderer_dispatch20(0, g_GraphicsResource0);
-    if (g_GraphicsResource1 != 0) ft_render_software_renderer_dispatch20(0, g_GraphicsResource1);
-    if (g_GraphicsResource2 != 0) ft_render_software_renderer_dispatch20(0, g_GraphicsResource2);
-    if (g_GraphicsResource3 != 0) ft_render_software_renderer_dispatch20(0, g_GraphicsResource3);
-    if (g_GraphicsResource4 != 0) ft_render_software_renderer_dispatch20(0, g_GraphicsResource4);
-    if (g_GraphicsResource5 != 0) ft_render_software_renderer_dispatch20(0, g_GraphicsResource5);
+    if (g_GraphicsResource0 != 0) ft_render_manage_software_resource_handle(0, g_GraphicsResource0);
+    if (g_GraphicsResource1 != 0) ft_render_manage_software_resource_handle(0, g_GraphicsResource1);
+    if (g_GraphicsResource2 != 0) ft_render_manage_software_resource_handle(0, g_GraphicsResource2);
+    if (g_GraphicsResource3 != 0) ft_render_manage_software_resource_handle(0, g_GraphicsResource3);
+    if (g_GraphicsResource4 != 0) ft_render_manage_software_resource_handle(0, g_GraphicsResource4);
+    if (g_GraphicsResource5 != 0) ft_render_manage_software_resource_handle(0, g_GraphicsResource5);
 
     resource = g_GraphicsResourceGroupA;
     do {
-        if (*resource != 0) ft_render_software_renderer_dispatch20(0, *resource);
+        if (*resource != 0) ft_render_manage_software_resource_handle(0, *resource);
         ++resource;
     } while (resource < g_GraphicsResourceGroupA + 5);
 
     resource = g_GraphicsResourceGroupB;
     do {
-        if (*resource != 0) ft_render_software_renderer_dispatch20(0, *resource);
+        if (*resource != 0) ft_render_manage_software_resource_handle(0, *resource);
         ++resource;
     } while (resource < g_GraphicsResourceGroupB + 12);
 

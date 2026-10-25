@@ -25,7 +25,7 @@ extern long ft_platform_shutdown_direct_input(void);
 extern long ft_platform_reinitialize_direct_input(void);
 extern long ft_render_initialize_graphics_backend(void);
 extern long ft_render_shutdown_graphics_backend(void);
-extern long ft_render_graphics_backend_dispatch30(FtAddress32 palette_data);
+extern long ft_render_upload_graphics_palette(FtAddress32 palette_data);
 extern long ft_audio_suspend_sound_system(void);
 extern long ft_audio_resume_sound_system(void);
 extern long ft_net_initialize_direct_play_state_and_open_configuration_dialog(void);

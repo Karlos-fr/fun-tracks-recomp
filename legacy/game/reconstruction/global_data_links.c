@@ -405,7 +405,7 @@ uint8_t g_FtObservedAbsoluteData_004BE614[24];
 // GLOBAL: FUNWIN 0x0054F958
 uint8_t g_FtObservedAbsoluteData_0054F958[8];
 
-/* Menu resource descriptor passed to ft_render_software_renderer_dispatch20 by
+/* Menu resource descriptor passed to ft_render_manage_software_resource_handle by
  * 0x00409F90 (original BSS, zero at load). Field names follow the views of
  * display_menu_runtime.c (FT_MENU_RESOURCE_*). The code reaches the size
  * (+4) and the source fields (+0x10) through this one datum. */

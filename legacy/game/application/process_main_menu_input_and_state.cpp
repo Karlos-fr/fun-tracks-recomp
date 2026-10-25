@@ -3054,7 +3054,7 @@ extern uint8_t g_FtObservedAbsoluteData_004BE720[8];
 extern uint8_t g_FtObservedAbsoluteData_004BF550[24];
 
 extern void __cdecl ft_app_process_keyboard_cheat_codes(void);                 /* 00409ED0 */
-extern void __cdecl ft_render_graphics_backend_dispatch30(int value);       /* 00456D70 */
+extern void __cdecl ft_render_upload_graphics_palette(int value);       /* 00456D70 */
 extern unsigned char *__cdecl ft_audio_resolve_sound_voice_handle(int handle);    /* 00457BD0 */
 extern void __cdecl ft_audio_clear_direct_sound_output_buffer_forwarder(void);    /* 00457A40 */
  /* 00403D10 */
@@ -3132,7 +3132,7 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
         if (FT_MENU_VOICE_TIMER < 1278.0) {
             FT_MENU_VOICE_TIMER_LOW = 0;
             FT_MENU_VOICE_TIMER_HIGH = 0x4093F800;
-            ft_render_graphics_backend_dispatch30(FT_MENU_GRAPHICS_DISPATCH_VALUE);
+            ft_render_upload_graphics_palette(FT_MENU_GRAPHICS_DISPATCH_VALUE);
 
             voice = ft_audio_resolve_sound_voice_handle((*(int *)g_FtObservedAbsoluteData_004BE8B0));
             (*(unsigned char * *)(g_FtObservedAbsoluteData_004BE578 + 0xc)) = voice;

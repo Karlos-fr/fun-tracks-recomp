@@ -13,7 +13,7 @@
 extern long ft_render_measure_lft_text_width(const char *text, long font_slot);
 extern long ft_render_lft_text(const char *text, long font_slot, long x, long y);
 extern void ft_gfx_present_software_framebuffer(void);
-extern void ft_render_graphics_backend_dispatch30(FtAddress32 value);
+extern void ft_render_upload_graphics_palette(FtAddress32 value);
 extern long ft_file_get_file_size_by_path(const char *file_name);
 extern long ft_file_read_exact_file_slice_at_offset(
     const char *file_name,

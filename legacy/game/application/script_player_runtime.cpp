@@ -713,10 +713,10 @@ int32_t ft_app_release_renderer_resource_pair_table(void)
     pair = g_FtRendererResourcePairs4C4CB0;
     do {
         if (pair->first != 0) {
-            (void)ft_render_software_renderer_dispatch20(0, pair->first);
+            (void)ft_render_manage_software_resource_handle(0, pair->first);
         }
         if (pair->second != 0) {
-            (void)ft_render_software_renderer_dispatch20(0, pair->second);
+            (void)ft_render_manage_software_resource_handle(0, pair->second);
         }
         ++pair;
     } while (pair < g_FtRendererResourcePairs4C4CB0 + 50);
@@ -1372,7 +1372,7 @@ int32_t DrawSoftwareResourceAtPixelPositionByOffset411A50(
 
     position.x_00 = x << 8;
     position.y_04 = y << 8;
-    return ft_render_software_renderer_dispatch1c(resource, &position, NULL);
+    return ft_render_draw_software_resource(resource, &position, NULL);
 }
 
 
@@ -1437,7 +1437,7 @@ int32_t ft_app_build_renderer_entry_resource(
         variants_address = FT_U32(FT_U32(entry_table_slot_address) + entry_byte_offset + 0x0c);
         (*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110).payload_10 = FT_U32(variants_address + record_byte_offset);
         g_FtRendererResourcePairs4C4CB0[entry_index].first =
-            (FtAddress32)ft_render_software_renderer_dispatch20(
+            (FtAddress32)ft_render_manage_software_resource_handle(
                 (uint32_t)&(*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110),
                 g_FtRendererResourcePairs4C4CB0[entry_index].first);
         return 1;
@@ -1467,7 +1467,7 @@ int32_t ft_app_build_renderer_entry_resource(
         variants_address = FT_U32(FT_U32(entry_table_slot_address) + entry_byte_offset + 0x0c);
         (*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110).payload_10 = FT_U32(variants_address + record_byte_offset + 0x30);
         g_FtRendererResourcePairs4C4CB0[entry_index].second =
-            (FtAddress32)ft_render_software_renderer_dispatch20(
+            (FtAddress32)ft_render_manage_software_resource_handle(
                 (uint32_t)&(*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110),
                 g_FtRendererResourcePairs4C4CB0[entry_index].second);
         return 1;
@@ -1509,7 +1509,7 @@ int32_t ft_app_build_renderer_entry_resource(
         final_record = FT_U32(final_chain);
         (*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110).payload_10 = FT_U32(final_record);
         g_FtRendererResourcePairs4C4CB0[entry_index].second =
-            (FtAddress32)ft_render_software_renderer_dispatch20(
+            (FtAddress32)ft_render_manage_software_resource_handle(
                 (uint32_t)&(*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110),
                 g_FtRendererResourcePairs4C4CB0[entry_index].second);
     }

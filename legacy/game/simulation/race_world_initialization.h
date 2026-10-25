@@ -221,7 +221,7 @@ extern double g_car_physics_accumulator2;
 extern FtAddress32 g_car_auxiliary_state_base;
 extern int32_t g_dynamic_world_object_distance_gate_flag;
 extern void ft_app_select_race_render_configuration(void);
-extern long ft_render_software_renderer_dispatch20(void *descriptor,
+extern long ft_render_manage_software_resource_handle(void *descriptor,
     unsigned long current_handle);
 extern FtAddress32 g_app_s_pan_gfx_pic_data;
 extern FtAddress32 g_app_n_pan_gfx_pic_data;

@@ -21,7 +21,7 @@ extern void ft_gfx_render_region_node_chain_to_buffer(void *buffer, long pitch);
 extern void ft_gfx_reset_region_node_chain(void);
 extern long ft_render_lft_text(
     const char *text, long font, long x, long y);
-extern void ft_render_software_renderer_dispatch1c(
+extern void ft_render_draw_software_resource(
     unsigned long resource, const long *position, unsigned long transform);
 extern void ft_gfx_composite_indexed_rect_with_lookup(
     void *source, long source_x, long source_y,

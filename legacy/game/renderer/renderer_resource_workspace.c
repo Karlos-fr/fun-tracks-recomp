@@ -51,7 +51,7 @@ typedef struct FtRendererDispatchCommand {
 } FtRendererDispatchCommand;
 
 
-extern int32_t ft_render_software_renderer_dispatch18(uint32_t command);
+extern int32_t ft_render_process_software_list(uint32_t command);
 
 /* Canonical routine moved to the renderer compilation unit. */
 

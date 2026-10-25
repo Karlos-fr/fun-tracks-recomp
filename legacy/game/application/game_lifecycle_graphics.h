@@ -212,7 +212,7 @@ extern void ft_app_render_confirmation_prompt_overlay(void);
 extern void ft_app_reload_session_resources(void);
 extern FtAddress32 ft_platform_allocate_from_memory_arena(FtAddress32 arena, unsigned long size);
 extern int ft_platform_create_named_memory_arena(const char *name);
-extern int ft_render_graphics_backend_dispatch08(void);
+extern int ft_render_reinitialize_graphics_backend(void);
 extern int ft_diag_initialize_debug_log(void);
 extern void ft_gfx_load_menu_background_data(void);
 extern void ft_app_initialize_800x405_byte_band_lookup(void);
@@ -220,11 +220,11 @@ extern void ft_platform_initialize_joystick_input_devices(void);
 extern long ft_audio_initialize_cd_audio_device(void);
 extern long ft_audio_set_cd_audio_output_for_level(long level);
 extern int ft_render_configure_software_render_target( FtAddress32 buffer, int pitch, int width, int height, int bits_per_pixel);
-extern int ft_render_software_renderer_dispatch20(void *command, int zero);
+extern int ft_render_manage_software_resource_handle(void *command, int zero);
 extern FtAddress32 ft_file_load_file_into_tracked_allocation( const char *file_name);
 extern int32_t ft_render_load_lft_font(const char *file_name, int32_t option);
 extern int32_t ft_gfx_present_frame_impl(void);
 extern int32_t ft_platform_get_keyboard_key_state(int32_t key);
-extern int32_t ft_render_graphics_backend_dispatch30(uint32_t palette_data);
+extern int32_t ft_render_upload_graphics_palette(uint32_t palette_data);
 
 #endif /* FUNTRACKS_GAME_LIFECYCLE_GRAPHICS_H */

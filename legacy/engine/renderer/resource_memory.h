@@ -1471,7 +1471,7 @@ extern int32_t ft_render_configure_software_render_target(
     uint32_t parameter4, uint32_t parameter5);
 extern void ft_render_prepare_renderer_resources_for_lookup(
     FtResourceLookupRecord *lookup);
-extern int32_t ft_render_software_renderer_dispatch18(uint32_t command);
+extern int32_t ft_render_process_software_list(uint32_t command);
 
 /* ---- Routines of this unit ------------------------------------------ */
 

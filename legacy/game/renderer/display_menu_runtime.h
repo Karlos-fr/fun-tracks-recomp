@@ -87,7 +87,7 @@ extern int ft_gfx_decode_next_cdp_frame(void *decoder);
 extern int ft_gfx_initialize_cdp_decoder_from_file_data(void *decoder);
 extern void ft_gfx_upload_cdp_palette(void *decoder);
 extern void SetInputCounterByOffset4C4E5C(long value);
-extern long ft_render_graphics_backend_dispatch30(unsigned long palette_data);
+extern long ft_render_upload_graphics_palette(unsigned long palette_data);
 extern FtAddress32 ft_audio_resolve_sound_voice_handle(FtAddress32 handle);
 extern void ft_audio_clear_direct_sound_output_buffer_forwarder(void);
 extern void ft_audio_release_sound_resource_allocation_by_index(long group, long index, long type);
@@ -162,8 +162,8 @@ extern FtAddress32 g_app_system_graphics_data;
 extern unsigned char g_FtObservedAbsoluteData_004BEB48[4];
 extern unsigned char g_FtObservedAbsoluteData_004BE8A8[4];
 
-extern long ft_render_graphics_backend_dispatch08(void);
-extern long ft_render_graphics_backend_dispatch18(
+extern long ft_render_reinitialize_graphics_backend(void);
+extern long ft_render_copy_pixels_to_graphics_surface(
     unsigned long source,
     unsigned long source_pitch,
     unsigned long source_x,
@@ -173,9 +173,9 @@ extern long ft_render_graphics_backend_dispatch18(
     unsigned long surface_state,
     unsigned long destination_x,
     unsigned long destination_y);
-extern long ft_render_graphics_backend_dispatch1c(unsigned long surface_state);
-extern long ft_render_graphics_backend_dispatch20(unsigned long surface_state);
-extern long ft_render_graphics_backend_dispatch30(unsigned long palette_data);
+extern long ft_render_clear_graphics_surface(unsigned long surface_state);
+extern long ft_render_flip_graphics_surface(unsigned long surface_state);
+extern long ft_render_upload_graphics_palette(unsigned long palette_data);
 extern long ft_audio_initialize_sound_system(
     const FtSoundInitializationConfigPartial *config);
 extern long ft_render_lft_text(
@@ -197,7 +197,7 @@ extern int ft_file_read_exact_file_slice_at_offset(
     unsigned long size,
     long offset);
 extern int ft_render_restore_graphics_surfaces(void);
-extern int ft_render_software_renderer_dispatch20(unsigned long command, unsigned long zero);
+extern int ft_render_manage_software_resource_handle(unsigned long command, unsigned long zero);
 extern double ft_app_compute_frame_delta(void);
 extern double asin(double value);
 extern double cos(double value);

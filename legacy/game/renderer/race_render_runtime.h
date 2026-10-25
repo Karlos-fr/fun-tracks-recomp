@@ -34,7 +34,7 @@ extern int32_t g_sim_participant0_speed_range_flag;
 extern uint8_t g_FtObservedAbsoluteData_0054F988[8];
 extern int32_t g_race_speed_range_rule_mode;
 extern uint8_t g_FtObservedAbsoluteData_00563C30[12];
-extern int32_t __cdecl ft_render_graphics_backend_dispatch08(void);
+extern int32_t __cdecl ft_render_reinitialize_graphics_backend(void);
 extern int __cdecl sprintf(char *, const char *, ...);
 extern void __cdecl ft_gfx_upload_level_palette_and_sync_render_state(void);
 extern uint8_t *__cdecl ft_gfx_blend_rgb_palette_toward_color(const uint8_t *,int32_t,int32_t,int32_t,double,const int32_t *);
@@ -75,7 +75,7 @@ extern void InitializeSoftwareRasterizerRegisterKernel(
 
 extern int ft_app_process_software_render_command_stream(FtAddress32 *renderer_state);
 
-extern int32_t ft_render_graphics_backend_dispatch30(uint32_t palette_data);
+extern int32_t ft_render_upload_graphics_palette(uint32_t palette_data);
 
 extern uint8_t g_FtRgbTripletWorkspace004CD8A8[768];
 
@@ -100,11 +100,11 @@ extern long g_FtFramePresentationModeByOffset4949A4;
 
 long ft_gfx_present_frame(void);
 long ft_gfx_present_frame_impl(void);
-long ft_render_graphics_backend_dispatch18(unsigned long source,
+long ft_render_copy_pixels_to_graphics_surface(unsigned long source,
     unsigned long source_pitch, unsigned long source_x, unsigned long source_y,
     unsigned long width, unsigned long height, unsigned long surface_state,
     unsigned long destination_x, unsigned long destination_y);
-long ft_render_graphics_backend_dispatch20(unsigned long surface_state);
+long ft_render_flip_graphics_surface(unsigned long surface_state);
 
 
 

@@ -21,7 +21,7 @@ int32_t __cdecl ft_gfx_configure_race_graphics_mode(void)
         g_graphics_height = 200;
         g_graphics_color_depth = 8;
         g_graphics_back_buffer_count = 1;
-        if (!ft_render_graphics_backend_dispatch08()) {
+        if (!ft_render_reinitialize_graphics_backend()) {
             sprintf(((char *)g_graphics_error_buffer_anchor),"Cannot use this graphics mode.\n");
             g_FtInitializationStatusByOffset54F970 = 1;
             return 0;
@@ -36,7 +36,7 @@ int32_t __cdecl ft_gfx_configure_race_graphics_mode(void)
         ft_gfx_upload_level_palette_and_sync_render_state();
         if (g_sim_participant0_speed_range_flag == 1 && !g_FtRaceModeByOffset55306C && (*(int32_t *)(g_FtObservedAbsoluteData_0054F988 + 0x4)) == 1 && g_race_speed_range_rule_mode == 1) {
             int32_t value = (*(FtLevelInfo * *)(g_FtObservedAbsoluteData_00563C30 + 0x4))->palette_factor / 2;
-            ft_render_graphics_backend_dispatch30(ft_gfx_blend_rgb_palette_toward_color((*(uint8_t * *)&g_level_color_file_buffer) + 8,34,34,49,
+            ft_render_upload_graphics_palette(ft_gfx_blend_rgb_palette_toward_color((*(uint8_t * *)&g_level_color_file_buffer) + 8,34,34,49,
                 (value * 0.02) * 0.5,0));
         }
     }
@@ -45,7 +45,7 @@ int32_t __cdecl ft_gfx_configure_race_graphics_mode(void)
         g_graphics_height = 480;
         g_graphics_color_depth = 8;
         g_graphics_back_buffer_count = 1;
-        if (!ft_render_graphics_backend_dispatch08()) {
+        if (!ft_render_reinitialize_graphics_backend()) {
             sprintf(((char *)g_graphics_error_buffer_anchor),"Cannot use this graphics mode.\n");
             g_FtInitializationStatusByOffset54F970 = 1;
             return 0;
@@ -60,7 +60,7 @@ int32_t __cdecl ft_gfx_configure_race_graphics_mode(void)
         ft_gfx_upload_level_palette_and_sync_render_state();
         if (g_sim_participant0_speed_range_flag == 1 && !g_FtRaceModeByOffset55306C && (*(int32_t *)(g_FtObservedAbsoluteData_0054F988 + 0x4)) == 1 && g_race_speed_range_rule_mode == 1) {
             int32_t value = (*(FtLevelInfo * *)(g_FtObservedAbsoluteData_00563C30 + 0x4))->palette_factor / 2;
-            ft_render_graphics_backend_dispatch30(ft_gfx_blend_rgb_palette_toward_color((*(uint8_t * *)&g_level_color_file_buffer) + 8,34,34,49,
+            ft_render_upload_graphics_palette(ft_gfx_blend_rgb_palette_toward_color((*(uint8_t * *)&g_level_color_file_buffer) + 8,34,34,49,
                 (value * 0.02) * 0.5,0));
         }
     }
@@ -69,7 +69,7 @@ int32_t __cdecl ft_gfx_configure_race_graphics_mode(void)
         g_graphics_height = 600;
         g_graphics_color_depth = 8;
         g_graphics_back_buffer_count = 1;
-        if (!ft_render_graphics_backend_dispatch08()) {
+        if (!ft_render_reinitialize_graphics_backend()) {
             sprintf(((char *)g_graphics_error_buffer_anchor),"Cannot use this graphics mode.\n");
             g_FtInitializationStatusByOffset54F970 = 1;
             return 0;
@@ -84,7 +84,7 @@ int32_t __cdecl ft_gfx_configure_race_graphics_mode(void)
         ft_gfx_upload_level_palette_and_sync_render_state();
         if (g_sim_participant0_speed_range_flag == 1 && !g_FtRaceModeByOffset55306C && (*(int32_t *)(g_FtObservedAbsoluteData_0054F988 + 0x4)) == 1 && g_race_speed_range_rule_mode == 1) {
             int32_t value = (*(FtLevelInfo * *)(g_FtObservedAbsoluteData_00563C30 + 0x4))->palette_factor / 2;
-            ft_render_graphics_backend_dispatch30(ft_gfx_blend_rgb_palette_toward_color((*(uint8_t * *)&g_level_color_file_buffer) + 8,34,34,49,
+            ft_render_upload_graphics_palette(ft_gfx_blend_rgb_palette_toward_color((*(uint8_t * *)&g_level_color_file_buffer) + 8,34,34,49,
                 (value * 0.02) * 0.5,0));
         }
     }

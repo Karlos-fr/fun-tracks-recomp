@@ -200,7 +200,7 @@ int32_t ft_render_register_lft_font_data(FtAddress32 font_data, int32_t option)
             descriptor.handle_word_a = 0;
             descriptor.handle_word_b = 0;
             FT_LFT_SLOT_AT_OFFSET->glyph_resources[glyph_index] =
-                (FtAddress32)ft_render_software_renderer_dispatch20(
+                (FtAddress32)ft_render_manage_software_resource_handle(
                     (uint32_t)(uintptr_t)&descriptor,
                     0);
         }
@@ -255,7 +255,7 @@ int32_t ft_render_release_lft_font(int32_t font_index)
     FT_LFT_FONT_SLOTS[font_index].is_loaded = glyph_index;
     while (glyph_index < FT_LFT_FONT_GLYPH_COUNT) {
         if (FT_LFT_FONT_SLOTS[font_index].glyph_active[glyph_index] == one) {
-            (void)ft_render_software_renderer_dispatch20(
+            (void)ft_render_manage_software_resource_handle(
                 0,
                 FT_LFT_FONT_SLOTS[font_index].glyph_resources[glyph_index]);
         }
@@ -410,7 +410,7 @@ long ft_render_lft_text(
                 }
                 position[0] = (x + glyph_offset) << 8;
                 position[1] = y << 8;
-                ft_render_software_renderer_dispatch1c(
+                ft_render_draw_software_resource(
                     FT_LFT_RENDER_SLOTS[font_slot].glyph_resources[glyph_index - FT_LFT_SPACE_CHARACTER],
                     position,
                     NULL);
@@ -459,7 +459,7 @@ long ft_render_lft_text(
                 /* Recomp (étape 3) : multiplications, x et y pouvant être négatifs. */
                 position[0] = x * 256;
                 position[1] = y * 256;
-                ft_render_software_renderer_dispatch1c(
+                ft_render_draw_software_resource(
                     FT_LFT_RENDER_SLOTS[font_slot].glyph_resources[glyph_index - FT_LFT_SPACE_CHARACTER],
                     position,
                     NULL);

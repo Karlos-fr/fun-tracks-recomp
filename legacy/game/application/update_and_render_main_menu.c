@@ -101,7 +101,7 @@ extern int32_t ft_app_draw_software_resource_at_pixel_position_with_transform(
 extern void ft_app_render_main_menu_screen(void);
 extern void ft_app_render_race_results(void);
 extern void ft_app_advance_and_submit_software_render_frame(void);
-extern long ft_render_software_renderer_dispatch20(unsigned long descriptor, unsigned long resource);
+extern long ft_render_manage_software_resource_handle(unsigned long descriptor, unsigned long resource);
 extern void ft_app_render_menu_world_object_preview(long object_key, long angle_delta,
     double preview_scale, long x_offset, long y_offset);
 extern void ft_sys_reset_menu_input_and_selection_state(void);
@@ -351,7 +351,7 @@ void ft_app_update_and_render_main_menu(void)
     (*(long *)(g_menu_resource_descriptor + 16)) =
         (*(long *)(g_FtObservedAbsoluteData_004BE844 + 8)) + resource_index * 11346;
     (*(long *)(g_FtObservedAbsoluteData_004BE844 + 4)) =
-        ft_render_software_renderer_dispatch20((unsigned long)(uintptr_t)g_menu_resource_descriptor,
+        ft_render_manage_software_resource_handle((unsigned long)(uintptr_t)g_menu_resource_descriptor,
             (*(long *)(g_FtObservedAbsoluteData_004BE844 + 4)));
 
 label_0040A1EA:
@@ -401,7 +401,7 @@ label_0040A1EA:
         eax = FT_I(((unsigned long)(uintptr_t)g_menu_renderer_offsets) + edx * 4);
         eax += ebx;
         (*(long *)(g_menu_resource_descriptor + 16)) = eax;
-        eax = ft_render_software_renderer_dispatch20((unsigned long)(uintptr_t)g_menu_resource_descriptor, ecx);
+        eax = ft_render_manage_software_resource_handle((unsigned long)(uintptr_t)g_menu_resource_descriptor, ecx);
         (*(long *)(g_FtObservedAbsoluteData_004BF550 + 12)) = eax;
 
     }
@@ -1091,7 +1091,7 @@ label_0040B59C:
 #undef g_FtSoftwareFramebufferByOffset4BE840
 #undef g_display_dimensions
 
-extern int32_t ft_render_software_renderer_dispatch1c(
+extern int32_t ft_render_draw_software_resource(
     uint32_t resource,
     FtFixedScreenPositionPartial *position,
     void *transform);
@@ -1105,7 +1105,7 @@ int32_t ft_app_draw_software_resource_at_pixel_position(
 
     position.x_00 = x << 8;
     position.y_04 = y << 8;
-    return ft_render_software_renderer_dispatch1c(resource, &position, NULL);
+    return ft_render_draw_software_resource(resource, &position, NULL);
 }
 
 #include "base_types.h"
@@ -1125,7 +1125,7 @@ int32_t ft_app_draw_software_resource_at_pixel_position_with_transform(
     position.y_04 = y << 8;
     transform.scale_00 = scale;
     transform.angle_04 = angle;
-    return ft_render_software_renderer_dispatch1c(resource, &position, &transform);
+    return ft_render_draw_software_resource(resource, &position, &transform);
 }
 
 /*

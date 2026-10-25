@@ -548,7 +548,7 @@ void ft_render_submit_renderer_bucket_links(void)
         return;
     }
 
-    ft_render_software_renderer_dispatch18((uint32_t)&command);
+    ft_render_process_software_list((uint32_t)&command);
 }
 
 /* Origine : 0x0045F5C0 InitializeRendererStateByOffset51FC20. */

@@ -99,7 +99,7 @@ int32_t ft_app_apply_selected_graphics_mode(void)
         g_graphics_height = 200;
         g_graphics_color_depth = 8;
         g_graphics_back_buffer_count = 1;
-        if (ft_render_graphics_backend_dispatch08() != 0) {
+        if (ft_render_reinitialize_graphics_backend() != 0) {
             goto done;
         }
         sprintf((g_graphics_error_buffer_anchor), "Cannot use this graphics mode.\n");
@@ -112,7 +112,7 @@ int32_t ft_app_apply_selected_graphics_mode(void)
         g_graphics_height = 480;
         g_graphics_color_depth = 8;
         g_graphics_back_buffer_count = 1;
-        if (ft_render_graphics_backend_dispatch08() != 0) {
+        if (ft_render_reinitialize_graphics_backend() != 0) {
             goto done;
         }
         sprintf((g_graphics_error_buffer_anchor), "Cannot use this graphics mode.\n");
@@ -125,7 +125,7 @@ int32_t ft_app_apply_selected_graphics_mode(void)
         g_graphics_height = 600;
         g_graphics_color_depth = 8;
         g_graphics_back_buffer_count = 1;
-        if (ft_render_graphics_backend_dispatch08() != 0) {
+        if (ft_render_reinitialize_graphics_backend() != 0) {
             goto done;
         }
         sprintf((g_graphics_error_buffer_anchor), "Cannot use this graphics mode.\n");
