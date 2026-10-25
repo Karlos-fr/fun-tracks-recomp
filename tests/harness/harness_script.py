@@ -45,6 +45,31 @@ SAVE_FILES = ("fun_win.btz", "Default.fil")
 
 
 @contextlib.contextmanager
+def game_lock():
+    """Une seule partie à la fois sur le poste (le jeu ne tourne pas en deux exemplaires et les
+    parties partagent les fichiers de sauvegarde). Les autres attendent leur tour."""
+    import msvcrt
+    import os
+    import tempfile
+    import time
+    path = os.path.join(tempfile.gettempdir(), "fun_tracks_harness.lock")
+    handle = open(path, "a+b")
+    while True:
+        try:
+            handle.seek(0)
+            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+            break
+        except OSError:
+            time.sleep(1)
+    try:
+        yield
+    finally:
+        handle.seek(0)
+        msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+        handle.close()
+
+
+@contextlib.contextmanager
 def fresh_saves(game: pathlib.Path):
     """Joue une partie sans fichiers de sauvegarde, puis remet ceux de l'installation.
 
