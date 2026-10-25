@@ -38,10 +38,10 @@ extern "C" {
 #define FT_MENU_ALLOC_D FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE614, 0)
 #define FT_MENU_PALETTE_DEST FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE720, 0)
 #define FT_MENU_FLASH_COUNTER FT_LONG_IN(g_FtObservedAbsoluteData_004BE720, 4)
-#define FT_MENU_SOUND_A FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE8B0, 0)
-#define FT_MENU_SOUND_B FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE8B0, 4)
-#define FT_MENU_SOUND_BUFFER FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE8B0, 8)
-#define FT_MENU_CD_STATE (*(long *)(g_FtObservedAbsoluteData_004BE8B0 + 0xc))
+#define FT_MENU_SOUND_A (*(unsigned long *)&g_menu_voice_first_handle)
+#define FT_MENU_SOUND_B (*(unsigned long *)&g_menu_voice_second_handle)
+#define FT_MENU_SOUND_BUFFER (*(unsigned long *)&g_menu_back_buffer)
+#define FT_MENU_CD_STATE g_menu_applied_cd_volume
 #define FT_MENU_ALLOC_E (*(unsigned long *)&g_menu_car_pictures)
 #define FT_MENU_ALLOC_F FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BEB48, 0)
 #define FT_MENU_ALLOC_G FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BF550, 16)
@@ -149,12 +149,12 @@ long ft_gfx_initialize_menu_resources_and_state(void)
 
     index = 0;
     (*(long *)&g_menu_voice_timer) = index;
-    FT_LONG_IN(g_FtObservedAbsoluteData_004BE560, 0) = index;
+    (*(long *)&g_menu_intro_frame_time) = index;
     ((((long *)&g_menu_voice_timer))[1]) = index;
-    FT_LONG_IN(g_FtObservedAbsoluteData_004BE560, 4) = index;
+    ((((long *)&g_menu_intro_frame_time))[1]) = index;
     FT_MENU_COUNTER_B = index;
     FT_MENU_COUNTER_C = index;
-    FT_LONG_IN(g_FtObservedAbsoluteData_004BE560, 12) = index;
+    g_menu_intro_frame_index = index;
     FT_MENU_FIELD_004BE608 = index;
     FT_LONG_IN(g_FtObservedAbsoluteData_004BE62C, 0) = -99;
     FT_MENU_CD_STATE = -99;

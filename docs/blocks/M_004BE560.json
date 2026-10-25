@@ -1,0 +1,6 @@
+{"block": "g_FtObservedAbsoluteData_004BE560", "address": "0x004BE560",
+ "fields": [
+  {"offset": 0, "name": "g_menu_intro_frame_time", "type": "double", "doc": "Temps accumulé de l'animation d'introduction du frontend ; une image avance tous les 2,3931 unités."},
+  {"offset": 8, "name": "g_menu_page_entry_frame_count", "type": "long", "doc": "Images passées sur la page courante du menu ; à la première, l'entrée et la sélection du menu sont remises à zéro."},
+  {"offset": 12, "name": "g_menu_intro_frame_index", "type": "long", "doc": "Image courante de l'animation d'introduction (0 à 6)."}
+ ]}

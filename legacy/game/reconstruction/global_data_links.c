@@ -333,8 +333,18 @@ uint8_t g_FtObservedAbsoluteData_004BE578[20];
 
 
 
-// GLOBAL: FUNWIN 0x004BE8B0
-uint8_t g_FtObservedAbsoluteData_004BE8B0[16];
+/** Premier son de la voix du menu ; sa voix est coupée quand le minuteur de voix s'achève. */
+/* Origine : 0x004BE8B0 g_FtObservedAbsoluteData_004BE8B0+0x0. */
+long g_menu_voice_first_handle;
+/** Second son de la voix du menu, coupé avec le premier. */
+/* Origine : 0x004BE8B4 g_FtObservedAbsoluteData_004BE8B0+0x4. */
+long g_menu_voice_second_handle;
+/** Image hors écran du menu (64321 octets) où se composent les pages avant l'affichage. */
+/* Origine : 0x004BE8B8 g_FtObservedAbsoluteData_004BE8B0+0x8. */
+FtAddress32 g_menu_back_buffer;
+/** Dernier volume CD appliqué par le menu (-99 au départ : aucun) ; le volume réel vaut ce niveau fois 25,5. */
+/* Origine : 0x004BE8BC g_FtObservedAbsoluteData_004BE8B0+0xc. */
+long g_menu_applied_cd_volume;
 
 // GLOBAL: FUNWIN 0x00553300
 uint8_t g_FtObservedAbsoluteData_00553300[176];
@@ -345,8 +355,15 @@ uint8_t g_FtObservedAbsoluteData_005533B0[176];
 // GLOBAL: FUNWIN 0x00563D44
 uint8_t g_FtObservedAbsoluteData_00563D44[16];
 
-// GLOBAL: FUNWIN 0x004BE560
-uint8_t g_FtObservedAbsoluteData_004BE560[16];
+/** Temps accumulé de l'animation d'introduction du frontend ; une image avance tous les 2,3931 unités. */
+/* Origine : 0x004BE560 g_FtObservedAbsoluteData_004BE560+0x0. */
+double g_menu_intro_frame_time;
+/** Images passées sur la page courante du menu ; à la première, l'entrée et la sélection du menu sont remises à zéro. */
+/* Origine : 0x004BE568 g_FtObservedAbsoluteData_004BE560+0x8. */
+long g_menu_page_entry_frame_count;
+/** Image courante de l'animation d'introduction (0 à 6). */
+/* Origine : 0x004BE56C g_FtObservedAbsoluteData_004BE560+0xc. */
+long g_menu_intro_frame_index;
 
 
 // GLOBAL: FUNWIN 0x005531D0

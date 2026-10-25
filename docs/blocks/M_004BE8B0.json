@@ -1,0 +1,7 @@
+{"block": "g_FtObservedAbsoluteData_004BE8B0", "address": "0x004BE8B0",
+ "fields": [
+  {"offset": 0, "name": "g_menu_voice_first_handle", "type": "long", "doc": "Premier son de la voix du menu ; sa voix est coupée quand le minuteur de voix s'achève."},
+  {"offset": 4, "name": "g_menu_voice_second_handle", "type": "long", "doc": "Second son de la voix du menu, coupé avec le premier."},
+  {"offset": 8, "name": "g_menu_back_buffer", "type": "FtAddress32", "doc": "Image hors écran du menu (64321 octets) où se composent les pages avant l'affichage."},
+  {"offset": 12, "name": "g_menu_applied_cd_volume", "type": "long", "doc": "Dernier volume CD appliqué par le menu (-99 au départ : aucun) ; le volume réel vaut ce niveau fois 25,5."}
+ ]}

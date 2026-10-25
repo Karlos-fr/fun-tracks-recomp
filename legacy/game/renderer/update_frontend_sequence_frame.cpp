@@ -38,8 +38,8 @@ extern "C" {
 /* Front-end sequence state. The scalar double view of 0x004BE850 keeps the
  * original FPU operand order; literal doubles emit the proven .rdata pool. */
 #define FT_FRONTEND_TIME_STEP FT_DOUBLE_IN(g_FtObservedAbsoluteData_004BE578, 0)
-#define FT_FRONTEND_DECODER_TIME FT_DOUBLE_IN(g_FtObservedAbsoluteData_004BE560, 0)
-#define FT_FRONTEND_DECODER_FRAME FT_LONG_IN(g_FtObservedAbsoluteData_004BE560, 12)
+#define FT_FRONTEND_DECODER_TIME g_menu_intro_frame_time
+#define FT_FRONTEND_DECODER_FRAME g_menu_intro_frame_index
 #define FT_FRONTEND_PALETTE_A FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE578, 8)
 #define FT_FRONTEND_VOICE FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE578, 12)
 #define FT_FRONTEND_COUNTER_A FT_LONG_IN(g_FtObservedAbsoluteData_004BE578, 16)
@@ -74,10 +74,10 @@ extern "C" {
 #define FT_FRONTEND_INPUT_FRAME FT_LONG_IN(g_FtObservedAbsoluteData_004BE878, 0)
 #define FT_FRONTEND_TIMER_D FT_LONG_IN(g_FtObservedAbsoluteData_004BE878, 4)
 #define FT_FRONTEND_RESOURCES ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_004BE878 + 8))
-#define FT_FRONTEND_SOUND_A FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE8B0, 0)
-#define FT_FRONTEND_SOUND_B FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE8B0, 4)
-#define FT_FRONTEND_SOUND_BUFFER FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE8B0, 8)
-#define FT_FRONTEND_CD_STATE FT_LONG_IN(g_FtObservedAbsoluteData_004BE8B0, 12)
+#define FT_FRONTEND_SOUND_A (*(unsigned long *)&g_menu_voice_first_handle)
+#define FT_FRONTEND_SOUND_B (*(unsigned long *)&g_menu_voice_second_handle)
+#define FT_FRONTEND_SOUND_BUFFER (*(unsigned long *)&g_menu_back_buffer)
+#define FT_FRONTEND_CD_STATE g_menu_applied_cd_volume
 #define FT_FRONTEND_FILE_BUFFER ((void *)&g_settings_menu)
 #define FT_FRONTEND_CHEAT_LATCH FT_LONG_IN(g_FtObservedAbsoluteData_004BF550, 0)
 #define FT_FRONTEND_CHEAT_FLASH FT_LONG_IN(g_FtObservedAbsoluteData_004BF550, 4)
@@ -106,7 +106,7 @@ extern "C" {
 #define g_OwnedAllocation02 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE720, 0)
 #define g_OwnedAllocation03 g_FtSoftwareFramebufferByOffset4BE840
 #define g_OwnedAllocation04 g_software_render_shared_workspace
-#define g_OwnedAllocation05 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE8B0, 8)
+#define g_OwnedAllocation05 (*(unsigned long *)&g_menu_back_buffer)
 #define g_OwnedAllocation06 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE614, 0)
 #define g_OwnedAllocation07 (*(unsigned long *)&g_menu_script_file)
 #define g_OwnedAllocation08 g_render_sequence_record_table

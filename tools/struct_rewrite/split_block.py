@@ -91,8 +91,9 @@ def rewrite(text, spec):
         return f"{field['name']}[{index}]" if element_index == 0 else f"{field['name']}[{element_index} + ({index})]"
     text = re.sub(r"\(\s*\(\s*" + TYPE + r"\s*\*\s*\)\s*\(?\s*" + name + r"\s*(?:\+\s*" + NUM + r")?\s*\)?\s*\)\s*\[([^\[\]]+)\]",
                   indexed, text)
-    value = (r"\*\s*\(\s*" + TYPE + r"\s*\*\s*\)\s*(?:\(\s*void\s*\*\s*\)\s*)?(?:\(\s*\(\s*unsigned char\s*\*\s*\)\s*)?\(?\s*&?\s*"
-             + name + r"\s*(?:\+\s*" + NUM + r")?\s*\)?")
+    # Parenthèses autour du nom appariées : « *(T *)B) » ne doit pas avaler la parenthèse d'un appel.
+    value = (r"\*\s*\(\s*" + TYPE + r"\s*\*\s*\)\s*(?:\(\s*void\s*\*\s*\)\s*)?"
+             r"(?:\(\s*(?:\(\s*unsigned char\s*\*\s*\)\s*)?&?\s*" + name + r"\s*(?:\+\s*" + NUM + r")?\s*\)|&?\s*" + name + r"(?!\s*\+))")
     text = re.sub(r"\(\s*" + value + r"\s*\)", lambda m: replace_value(m, m.group(1), int(m.group(2) or "0", 0)), text)
     text = re.sub(value, lambda m: replace_value(m, m.group(1), int(m.group(2) or "0", 0)), text)
 

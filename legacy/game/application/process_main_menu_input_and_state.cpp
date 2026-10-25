@@ -3035,7 +3035,10 @@ extern unsigned char * g_FtSoftwareFramebufferByOffset4BE840;
 extern unsigned short g_FtRendererSavedMode4C5334;
 
 extern unsigned char g_FtObservedAbsoluteData_004BE578[20];
-extern uint8_t g_FtObservedAbsoluteData_004BE8B0[16];
+extern long g_menu_voice_first_handle;
+extern long g_menu_voice_second_handle;
+extern FtAddress32 g_menu_back_buffer;
+extern long g_menu_applied_cd_volume;
 extern uint8_t g_FtObservedAbsoluteData_004BE710[4];
 extern long g_net_active_direct_play_player_count;
 extern int g_FtRendererSavedCurrentEntryIndex4C532C;
@@ -3052,7 +3055,9 @@ extern uint8_t g_FtObservedAbsoluteData_0047DC60[4];
 /* 0x004BE560 is the frontend decoder time, a double (fld/fstp qword in
  * 0x00402BB0); 0x004BE56C is its frame counter. The double store gives the
  * original scheduling of the framebuffer clear. */
-extern uint8_t g_FtObservedAbsoluteData_004BE560[16];
+extern double g_menu_intro_frame_time;
+extern long g_menu_page_entry_frame_count;
+extern long g_menu_intro_frame_index;
 extern int32_t g_app_system_font_handles[8];
 extern uint8_t g_FtObservedAbsoluteData_004BE5B8[36];
 extern uint8_t g_FtObservedAbsoluteData_004BE878[32];
@@ -3141,13 +3146,13 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
             FT_MENU_VOICE_TIMER_HIGH = 0x4093F800;
             ft_render_graphics_backend_dispatch30(FT_MENU_GRAPHICS_DISPATCH_VALUE);
 
-            voice = ft_audio_resolve_sound_voice_handle((*(int *)g_FtObservedAbsoluteData_004BE8B0));
+            voice = ft_audio_resolve_sound_voice_handle(g_menu_voice_first_handle);
             (*(unsigned char * *)(g_FtObservedAbsoluteData_004BE578 + 0xc)) = voice;
             if (voice != NULL) {
                 *(int *)(voice + 0x10) = 0;
             }
 
-            voice = ft_audio_resolve_sound_voice_handle((*(int *)(g_FtObservedAbsoluteData_004BE8B0 + 0x4)));
+            voice = ft_audio_resolve_sound_voice_handle(g_menu_voice_second_handle);
             (*(unsigned char * *)(g_FtObservedAbsoluteData_004BE578 + 0xc)) = voice;
             if (voice != NULL) {
                 *(int *)(voice + 0x10) = 0;
@@ -3268,8 +3273,8 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
             if ((*(int *)g_FtObservedAbsoluteData_0047DC60) != 0) {
                 /* Reset the frontend decoder time (double) and frame counter,
                  * then clear the 320x200 8-bit framebuffer (16000 DWORDs). */
-                (*(double *)g_FtObservedAbsoluteData_004BE560) = 0.0;
-                (*(int *)(g_FtObservedAbsoluteData_004BE560 + 0xc)) = 0;
+                g_menu_intro_frame_time = 0.0;
+                g_menu_intro_frame_index = 0;
                 FT_MENU_VOICE_TIMER = 0.01;
                 memset(g_FtSoftwareFramebufferByOffset4BE840, 0, 0xFA00);
 
