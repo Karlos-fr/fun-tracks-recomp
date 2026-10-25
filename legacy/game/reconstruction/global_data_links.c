@@ -327,8 +327,18 @@ FtAddress32 g_menu_car_pictures;
 /* Origine : 0x004BE850 g_FtObservedAbsoluteData_004BE844+0xc. */
 double g_menu_voice_timer;
 
-// GLOBAL: FUNWIN 0x004BE578
-uint8_t g_FtObservedAbsoluteData_004BE578[20];
+/** Avance de l'horloge du frontend pour cette image (au moins 1), ajoutée à tous ses minuteurs. */
+/* Origine : 0x004BE578 g_FtObservedAbsoluteData_004BE578+0x0. */
+double g_menu_frame_time_step;
+/** Palette blanche (768 octets à 255) vers laquelle et depuis laquelle le frontend fait ses fondus. */
+/* Origine : 0x004BE580 g_FtObservedAbsoluteData_004BE578+0x8. */
+FtAddress32 g_menu_white_palette;
+/** Dernière voix sonore résolue par le menu (structure de voix du mixeur). */
+/* Origine : 0x004BE584 g_FtObservedAbsoluteData_004BE578+0xc. */
+FtAddress32 g_menu_last_voice;
+/** Mis à 1 en partie réseau quand le second joueur n'est pas prêt, -1 à l'initialisation. Bizarrerie d'origine : jamais lu. */
+/* Origine : 0x004BE588 g_FtObservedAbsoluteData_004BE578+0x10. */
+long g_menu_network_ready_state;
 
 
 
@@ -586,8 +596,15 @@ long g_FtObservedAbsoluteData_004BE814;
 /* src/game/renderer/update_frontend_sequence_frame.cpp */
 /* Origine : 0x004BE590 g_FtMenuSoundOutputLevel. */
 long g_menu_sound_output_level;
-// GLOBAL: FUNWIN 0x004BE594
-uint8_t g_FtObservedAbsoluteData_004BE594[16];
+/** Mis à 1 sur la page des voitures quand les deux joueurs sont prêts. Bizarrerie d'origine : jamais lu. */
+/* Origine : 0x004BE594 g_FtObservedAbsoluteData_004BE594+0x0. */
+long g_menu_local_ready_state;
+/** Temps des crédits ; à partir de 1080, une phase de crédits dure 168. */
+/* Origine : 0x004BE598 g_FtObservedAbsoluteData_004BE594+0x4. */
+double g_menu_credits_time;
+/** Résultat du frontend rendu chaque image : 1 rester dans les menus, 2 lancer la course, 3 quitter le jeu. */
+/* Origine : 0x004BE5A0 g_FtObservedAbsoluteData_004BE594+0xc. */
+long g_menu_frontend_result;
 // GLOBAL: FUNWIN 0x004BE5A8
 uint8_t g_FtObservedAbsoluteData_004BE5A8[12];
 // GLOBAL: FUNWIN 0x004BE5B8

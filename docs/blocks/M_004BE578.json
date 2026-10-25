@@ -1,0 +1,7 @@
+{"block": "g_FtObservedAbsoluteData_004BE578", "address": "0x004BE578",
+ "fields": [
+  {"offset": 0, "name": "g_menu_frame_time_step", "type": "double", "doc": "Avance de l'horloge du frontend pour cette image (au moins 1), ajoutée à tous ses minuteurs."},
+  {"offset": 8, "name": "g_menu_white_palette", "type": "FtAddress32", "doc": "Palette blanche (768 octets à 255) vers laquelle et depuis laquelle le frontend fait ses fondus."},
+  {"offset": 12, "name": "g_menu_last_voice", "type": "FtAddress32", "doc": "Dernière voix sonore résolue par le menu (structure de voix du mixeur)."},
+  {"offset": 16, "name": "g_menu_network_ready_state", "type": "long", "doc": "Mis à 1 en partie réseau quand le second joueur n'est pas prêt, -1 à l'initialisation. Bizarrerie d'origine : jamais lu."}
+ ]}

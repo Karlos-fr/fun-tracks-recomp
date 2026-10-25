@@ -105,7 +105,9 @@ extern long g_menu_applied_cd_volume;
  * FCOMP limit in all four tests. See historical/0040B6F0, unit_main_menu_20261017.
  * The required order depends on earlier declarations: since 00409F90 declares
  * the 0047DFE0 text table, the limit must come first here. */
-extern uint8_t g_FtObservedAbsoluteData_004BE594[16];
+extern long g_menu_local_ready_state;
+extern double g_menu_credits_time;
+extern long g_menu_frontend_result;
 
 
 extern unsigned char g_keyboard_scan_code_names[];
@@ -196,7 +198,7 @@ void ft_app_render_main_menu_screen(void)
     ft_render_configure_software_render_target((*(unsigned long *)&g_menu_back_buffer), ((FtMenuDisplayDimensions *)g_display_dimensions)[g_FtDisplayModeIndexByOffset4BE730].width, ((FtMenuDisplayDimensions *)g_display_dimensions)[g_FtDisplayModeIndexByOffset4BE730].width, ((FtMenuDisplayDimensions *)g_display_dimensions)[g_FtDisplayModeIndexByOffset4BE730].height, 8);
     g_FtActiveColorLookupTableByOffset5C80A8 = g_FtColorLookupTableByOffset525E64;
 
-    if (!((*(double *)(g_FtObservedAbsoluteData_004BE594 + 0x4)) >= 1080.0)) {
+    if (!(g_menu_credits_time >= 1080.0)) {
         ft_gfx_reset_region_node_chain();
         /* MSVC 4.2: order this initial store before the current-object read.
          * Later count uses stay ordinary: the original reuses incremented ECX. */
@@ -294,7 +296,7 @@ void ft_app_render_main_menu_screen(void)
     }
 
     /* The original truncates before signed integer division. */
-    phase_index = (long)((*(double *)(g_FtObservedAbsoluteData_004BE594 + 0x4)) - 1080.0) / 168;
+    phase_index = (long)(g_menu_credits_time - 1080.0) / 168;
     ft_gfx_reset_region_node_chain();
     text_id = FT_S16_AT((unsigned long)g_FtObservedInitializedBlock_0047E4D8 + phase_index * 8);
     if (text_id >= 0) {
@@ -324,13 +326,13 @@ void ft_app_render_main_menu_screen(void)
 
 after_object_list:
     if (FT_S32_AT((unsigned long)(g_FtObservedAbsoluteData_004BF550 + 20)) == 0) {
-        if (!((*(double *)(g_FtObservedAbsoluteData_004BE594 + 0x4)) >= 1080.0)) {
+        if (!(g_menu_credits_time >= 1080.0)) {
             ft_gfx_render_region_node_chain_to_buffer((*(unsigned long *)&g_menu_back_buffer), FT_U32_AT((unsigned long)g_display_dimensions + ((long)g_FtDisplayModeIndexByOffset4BE730) * 8));
             ft_app_submit_script_player_render_placements();
             goto prompt_blocks;
         }
     }
-    if ((*(double *)(g_FtObservedAbsoluteData_004BE594 + 0x4)) >= 1080.0) {
+    if (g_menu_credits_time >= 1080.0) {
         if (FT_S16_AT((unsigned long)g_FtObservedInitializedBlock_0047E4D8 + phase_index * 8) >= 0) {
             ft_render_lft_text((const char *)(unsigned long)title_or_offset, FT_S32_AT((unsigned long)g_FtPromptFontSlot), 24, 74);
         }
@@ -354,7 +356,7 @@ after_object_list:
     }
 
 prompt_blocks:
-    if (!((*(double *)(g_FtObservedAbsoluteData_004BE594 + 0x4)) >= 1080.0)) {
+    if (!(g_menu_credits_time >= 1080.0)) {
         if (FT_S32_AT((unsigned long)(g_FtObservedAbsoluteData_004BF550 + 20)) != 0) {
             ft_gfx_reset_region_node_chain();
             text_width = ft_render_measure_lft_text_width((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)&g_menu_texts_by_language) + FtMenuTextBaseIndex() * 8), FT_S32_AT((unsigned long)g_FtPromptFontSlot));

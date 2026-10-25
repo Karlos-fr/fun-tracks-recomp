@@ -54,15 +54,11 @@ extern FtAddress32 g_input_state_byte_table_base;
 extern uint8_t g_FtObservedByteLookup_0047DD68[256];
 
 #define g_FtRendererSavedMode4C5334 (*(int16_t *)&g_FtRendererSavedMode4C5334)
-#define g_FtObservedAbsoluteData_004BE594 ((uint8_t *)&g_FtObservedAbsoluteData_004BE594)
-#define g_FtObservedAbsoluteData_004BE578 ((uint8_t *)&g_FtObservedAbsoluteData_004BE578)
 #define g_FtSoftwareFramebufferByOffset4BE840 (*(FtAddress32 *)&g_FtSoftwareFramebufferByOffset4BE840)
 #define g_display_dimensions ((uint8_t *)&g_display_dimensions)
 /* Language text records: 200 bytes per language, base 0x0047DFE0. */
 
 #undef g_FtRendererSavedMode4C5334
-#undef g_FtObservedAbsoluteData_004BE594
-#undef g_FtObservedAbsoluteData_004BE578
 #undef g_FtSoftwareFramebufferByOffset4BE840
 #undef g_display_dimensions
 
@@ -3015,7 +3011,9 @@ int ft_app_initialize_track_label_record_banks(void)
 void *memcpy(void *, const void *, unsigned int);
 void *memset(void *, int, unsigned int);
 
-extern unsigned char g_FtObservedAbsoluteData_004BE594[16];
+extern long g_menu_local_ready_state;
+extern double g_menu_credits_time;
+extern long g_menu_frontend_result;
 extern FtAddress32 g_menu_credits_second_sprite;
 extern long g_menu_car_picture_sprite;
 extern FtAddress32 g_menu_car_pictures;
@@ -3034,7 +3032,10 @@ extern uint8_t g_FtObservedAbsoluteData_004BE5A8[12];
 extern unsigned char * g_FtSoftwareFramebufferByOffset4BE840;
 extern unsigned short g_FtRendererSavedMode4C5334;
 
-extern unsigned char g_FtObservedAbsoluteData_004BE578[20];
+extern double g_menu_frame_time_step;
+extern FtAddress32 g_menu_white_palette;
+extern FtAddress32 g_menu_last_voice;
+extern long g_menu_network_ready_state;
 extern long g_menu_voice_first_handle;
 extern long g_menu_voice_second_handle;
 extern FtAddress32 g_menu_back_buffer;
@@ -3082,11 +3083,11 @@ extern void __cdecl ft_audio_release_sound_resource_allocation_by_index(int a, i
 extern void __cdecl ft_app_initialize_menu_canada_scene_resources(void);                 /* 0040C930 */
 extern void __cdecl SetInputCounterByOffset4C4E5C(int value);  /* 00410CB0 */
 
-#define FT_MENU_TRANSIENT_TIMER (*(double *)(g_FtObservedAbsoluteData_004BE594 + 4))
+#define FT_MENU_TRANSIENT_TIMER g_menu_credits_time
 #define FT_MENU_VOICE_TIMER g_menu_voice_timer
 #define FT_MENU_VOICE_TIMER_LOW (*(long *)&g_menu_voice_timer)
 #define FT_MENU_VOICE_TIMER_HIGH ((((long *)&g_menu_voice_timer))[1])
-#define FT_MENU_GRAPHICS_DISPATCH_VALUE (*(long *)(g_FtObservedAbsoluteData_004BE578 + 8))
+#define FT_MENU_GRAPHICS_DISPATCH_VALUE (*(long *)&g_menu_white_palette)
 
 #define g_FtCheatTargetRecordPointerAByOffset4BE778 (*(unsigned char * *)&(*(FtAddress32 *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x10)))
 #define g_FtCheatTargetRecordPointerBByOffset4BE77C (*(unsigned char * *)&(*(FtAddress32 *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x14)))
@@ -3147,13 +3148,13 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
             ft_render_graphics_backend_dispatch30(FT_MENU_GRAPHICS_DISPATCH_VALUE);
 
             voice = ft_audio_resolve_sound_voice_handle(g_menu_voice_first_handle);
-            (*(unsigned char * *)(g_FtObservedAbsoluteData_004BE578 + 0xc)) = voice;
+            (*(unsigned char **)&g_menu_last_voice) = voice;
             if (voice != NULL) {
                 *(int *)(voice + 0x10) = 0;
             }
 
             voice = ft_audio_resolve_sound_voice_handle(g_menu_voice_second_handle);
-            (*(unsigned char * *)(g_FtObservedAbsoluteData_004BE578 + 0xc)) = voice;
+            (*(unsigned char **)&g_menu_last_voice) = voice;
             if (voice != NULL) {
                 *(int *)(voice + 0x10) = 0;
             }

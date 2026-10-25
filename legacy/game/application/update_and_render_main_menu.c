@@ -46,7 +46,9 @@ extern FtAddress32 g_software_render_shared_workspace;
  * Compiler profile: MSVC 4.2 /O2
  */
 
-extern unsigned char g_FtObservedAbsoluteData_004BE594[16];
+extern long g_menu_local_ready_state;
+extern double g_menu_credits_time;
+extern long g_menu_frontend_result;
 extern FtAddress32 g_menu_credits_second_sprite;
 extern long g_menu_car_picture_sprite;
 extern FtAddress32 g_menu_car_pictures;
@@ -62,7 +64,10 @@ extern unsigned char g_FtObservedDataBlock_00404A40_004BE768[100];
 extern unsigned char * g_FtSoftwareFramebufferByOffset4BE840;
 extern unsigned short g_FtRendererSavedMode4C5334;
 
-extern unsigned char g_FtObservedAbsoluteData_004BE578[20];
+extern double g_menu_frame_time_step;
+extern FtAddress32 g_menu_white_palette;
+extern FtAddress32 g_menu_last_voice;
+extern long g_menu_network_ready_state;
 
 
  /* 00403D10 */
@@ -180,8 +185,6 @@ extern uint8_t g_FtObservedInitializedBlock_0047E4D8[128];
 extern uint8_t g_FtOpaqueZeroFillRegion_004BE7D0[48];
 
 #define g_FtRendererSavedMode4C5334 (*(int16_t *)&g_FtRendererSavedMode4C5334)
-#define g_FtObservedAbsoluteData_004BE594 ((uint8_t *)&g_FtObservedAbsoluteData_004BE594)
-#define g_FtObservedAbsoluteData_004BE578 ((uint8_t *)&g_FtObservedAbsoluteData_004BE578)
 #define g_FtSoftwareFramebufferByOffset4BE840 (*(FtAddress32 *)&g_FtSoftwareFramebufferByOffset4BE840)
 #define g_display_dimensions ((uint8_t *)&g_display_dimensions)
 /* Language text records: 200 bytes per language, base 0x0047DFE0. */
@@ -425,7 +428,7 @@ label_0040A2DD:
         ft_app_render_main_menu_screen();
         if ((*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320) == *(unsigned char **)(g_FtObservedDataBlock_00404A40_004BE768 + 64)) {
             /* File-scope declarations regress the exact prefix under /G5. */
-            if ((*(double *)(g_FtObservedAbsoluteData_004BE594 + 4)) < 1080.0) {
+            if (g_menu_credits_time < 1080.0) {
                 ft_app_render_race_results();
             }
         }
@@ -504,7 +507,7 @@ label_0040A3DE:
 
     ft_app_draw_software_resource_at_pixel_position((*(unsigned long *)(g_FtObservedAbsoluteData_004BF550 + 8)), 54, 2);
 label_0040A44E:
-    eax = (unsigned long)((long)((*(double *)(g_FtObservedAbsoluteData_004BE594 + 4)) - 1080.0));
+    eax = (unsigned long)((long)(g_menu_credits_time - 1080.0));
     ecx = 168;
     eax = (long)eax / (long)ecx;
     {
@@ -529,7 +532,7 @@ label_0040A44E:
         /* Native timer view preserves FLD timer / FCOMP limit. */
         /* Keep argument loads inside each branch: common temporaries hoist them
          * before IDIV and change the measured register allocation. */
-        if ((*(double *)(g_FtObservedAbsoluteData_004BE594 + 0x4)) > 1080.0) {
+        if (g_menu_credits_time > 1080.0) {
             if ((long)g_application_clock_milliseconds % 809 < 500) {
                 ft_gfx_composite_indexed_rect_with_lookup(
                     (*(unsigned long *)&g_menu_back_buffer),
@@ -644,7 +647,7 @@ label_0040A76B:
     ft_gfx_composite_indexed_rect_with_lookup((*(unsigned long *)&g_menu_back_buffer), 0, 64, 319, 159, edx, 0, 64, ecx, eax, eax);
 
 label_0040A7A7:
-    if ((*(double *)(g_FtObservedAbsoluteData_004BE594 + 4)) >= 1080.0) {
+    if (g_menu_credits_time >= 1080.0) {
         goto label_0040AE0E;
     }
     eax = g_FtRendererSavedCurrentObject4C5320;
@@ -712,11 +715,11 @@ label_0040A8EB:
                 eax = (*(unsigned long *)(g_FtObservedDataBlock_00404A40_004BE768 + 8));
                 ecx = FT_I(eax + 20);
                 if (ecx == 0) {
-                    (*(long *)(g_FtObservedAbsoluteData_004BE578 + 16)) = 1;
+                    g_menu_network_ready_state = 1;
                     goto label_0040A9C7;
                 }
             }
-            (*(long *)(g_FtObservedAbsoluteData_004BE594 + 0)) = 1;
+            g_menu_local_ready_state = 1;
         }
     }
 
@@ -737,7 +740,7 @@ label_0040A9C7:
         eax = 1;
         ecx = (*(long *)(g_FtObservedAbsoluteData_004C5336 + 0));
         if (ecx != 0) {
-            (*(long *)(g_FtObservedAbsoluteData_004BE578 + 16)) = eax;
+            g_menu_network_ready_state = eax;
         }
     }
     /* Preview carousel: 004791F0 holds the double factors; every scale and
@@ -1097,8 +1100,6 @@ label_0040B59C:
 #undef FT_US
 #undef FT_B
 #undef g_FtRendererSavedMode4C5334
-#undef g_FtObservedAbsoluteData_004BE594
-#undef g_FtObservedAbsoluteData_004BE578
 #undef g_FtSoftwareFramebufferByOffset4BE840
 #undef g_display_dimensions
 

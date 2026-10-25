@@ -37,15 +37,15 @@ extern "C" {
 
 /* Front-end sequence state. The scalar double view of 0x004BE850 keeps the
  * original FPU operand order; literal doubles emit the proven .rdata pool. */
-#define FT_FRONTEND_TIME_STEP FT_DOUBLE_IN(g_FtObservedAbsoluteData_004BE578, 0)
+#define FT_FRONTEND_TIME_STEP g_menu_frame_time_step
 #define FT_FRONTEND_DECODER_TIME g_menu_intro_frame_time
 #define FT_FRONTEND_DECODER_FRAME g_menu_intro_frame_index
-#define FT_FRONTEND_PALETTE_A FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE578, 8)
-#define FT_FRONTEND_VOICE FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE578, 12)
-#define FT_FRONTEND_COUNTER_A FT_LONG_IN(g_FtObservedAbsoluteData_004BE578, 16)
-#define FT_FRONTEND_COUNTER_B FT_LONG_IN(g_FtObservedAbsoluteData_004BE594, 0)
-#define FT_FRONTEND_TIMER_B FT_DOUBLE_IN(g_FtObservedAbsoluteData_004BE594, 4)
-#define FT_FRONTEND_RESULT FT_LONG_IN(g_FtObservedAbsoluteData_004BE594, 12)
+#define FT_FRONTEND_PALETTE_A (*(unsigned long *)&g_menu_white_palette)
+#define FT_FRONTEND_VOICE (*(unsigned long *)&g_menu_last_voice)
+#define FT_FRONTEND_COUNTER_A g_menu_network_ready_state
+#define FT_FRONTEND_COUNTER_B g_menu_local_ready_state
+#define FT_FRONTEND_TIMER_B g_menu_credits_time
+#define FT_FRONTEND_RESULT g_menu_frontend_result
 #define FT_FRONTEND_TIMER_C FT_DOUBLE_IN(g_FtObservedAbsoluteData_004BE5A8, 0)
 #define FT_FRONTEND_PALETTE_B FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE5A8, 8)
 #define FT_FRONTEND_DECODER FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE5B8, 0)
@@ -102,7 +102,7 @@ extern "C" {
 #define g_GraphicsResourceGroupB \
     ((unsigned long *)(void *)g_FtOpaqueZeroFillRegion_004BE7D0)
 #define g_OwnedAllocation00 g_game_active_palette_buffer_address
-#define g_OwnedAllocation01 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE578, 8)
+#define g_OwnedAllocation01 (*(unsigned long *)&g_menu_white_palette)
 #define g_OwnedAllocation02 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE720, 0)
 #define g_OwnedAllocation03 g_FtSoftwareFramebufferByOffset4BE840
 #define g_OwnedAllocation04 g_software_render_shared_workspace
@@ -139,7 +139,9 @@ FtAddress32 g_menu_world_object_records = (FtAddress32)(uintptr_t)operator new(3
 
 extern long g_menu_sound_output_level;
 
-extern uint8_t g_FtObservedAbsoluteData_004BE594[16];
+extern long g_menu_local_ready_state;
+extern double g_menu_credits_time;
+extern long g_menu_frontend_result;
 
 extern uint8_t g_FtObservedAbsoluteData_004BE5A8[12];
 

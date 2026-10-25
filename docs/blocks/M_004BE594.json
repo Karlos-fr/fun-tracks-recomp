@@ -1,0 +1,6 @@
+{"block": "g_FtObservedAbsoluteData_004BE594", "address": "0x004BE594",
+ "fields": [
+  {"offset": 0, "name": "g_menu_local_ready_state", "type": "long", "doc": "Mis à 1 sur la page des voitures quand les deux joueurs sont prêts. Bizarrerie d'origine : jamais lu."},
+  {"offset": 4, "name": "g_menu_credits_time", "type": "double", "doc": "Temps des crédits ; à partir de 1080, une phase de crédits dure 168."},
+  {"offset": 12, "name": "g_menu_frontend_result", "type": "long", "doc": "Résultat du frontend rendu chaque image : 1 rester dans les menus, 2 lancer la course, 3 quitter le jeu."}
+ ]}

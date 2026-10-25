@@ -40,7 +40,10 @@ typedef struct FtLongPairPartial {
 
 /* Front-end sequence state and dependencies. */
 extern double g_FtInputRateBField4BE8A0;
-extern unsigned char g_FtObservedAbsoluteData_004BE578[20];
+extern double g_menu_frame_time_step;
+extern FtAddress32 g_menu_white_palette;
+extern FtAddress32 g_menu_last_voice;
+extern long g_menu_network_ready_state;
 extern FtAddress32 g_FtRendererSavedCurrentObject4C5320;
 extern unsigned char g_FtObservedAbsoluteData_004BA9E8[264];
 extern unsigned char g_FtObservedAbsoluteData_0047DC40[4];
@@ -49,7 +52,9 @@ extern double g_menu_intro_frame_time;
 extern long g_menu_page_entry_frame_count;
 extern long g_menu_intro_frame_index;
 extern long g_FtCheatStateDirtyFlagByOffset4BE58C;
-extern unsigned char g_FtObservedAbsoluteData_004BE594[16];
+extern long g_menu_local_ready_state;
+extern double g_menu_credits_time;
+extern long g_menu_frontend_result;
 extern unsigned char g_FtObservedAbsoluteData_004BE5A8[12];
 extern long g_menu_sound_output_level;
 extern unsigned char g_FtObservedAbsoluteData_004BE5B8[36];
@@ -150,7 +155,9 @@ extern double g_frame_delta_time;
 extern char g_menu_table_path[23];
 extern long g_app_system_font_handles[8];
 
-extern unsigned char g_FtObservedAbsoluteData_004BE594[16];
+extern long g_menu_local_ready_state;
+extern double g_menu_credits_time;
+extern long g_menu_frontend_result;
 extern unsigned char g_FtObservedAbsoluteData_004BE5A8[12];
 extern FtAddress32 g_menu_car_mesh_file;
 extern FtAddress32 g_menu_script_file;
@@ -162,7 +169,10 @@ extern long g_menu_language_index;
 extern unsigned char g_FtObservedAbsoluteData_004BE634[4];
 extern unsigned char g_FtObservedAbsoluteData_004BE72C[4];
 extern unsigned char g_FtObservedAbsoluteData_004BE820[12];
-extern unsigned char g_FtObservedAbsoluteData_004BE578[20];
+extern double g_menu_frame_time_step;
+extern FtAddress32 g_menu_white_palette;
+extern FtAddress32 g_menu_last_voice;
+extern long g_menu_network_ready_state;
 extern unsigned char g_FtObservedAbsoluteData_004BE720[8];
 extern long g_menu_voice_first_handle;
 extern long g_menu_voice_second_handle;

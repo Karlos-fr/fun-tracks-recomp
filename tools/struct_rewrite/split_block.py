@@ -74,8 +74,8 @@ def rewrite(text, spec):
         count += 1
         return expression
 
-    text = re.sub(r"\bFT_(LONG|DWORD|U32|S32|I|ADDRESS)_IN\(\s*\(?\s*" + name + r"\s*(?:\+\s*" + NUM + r")?\s*\)?\s*,\s*" + NUM + r"\s*\)",
-                  lambda m: replace_value(m, "unsigned long" if m.group(1) in ("DWORD", "U32", "ADDRESS") else "long",
+    text = re.sub(r"\bFT_(LONG|DWORD|U32|S32|I|ADDRESS|DOUBLE)_IN\(\s*\(?\s*" + name + r"\s*(?:\+\s*" + NUM + r")?\s*\)?\s*,\s*" + NUM + r"\s*\)",
+                  lambda m: replace_value(m, "double" if m.group(1) == "DOUBLE" else "unsigned long" if m.group(1) in ("DWORD", "U32", "ADDRESS") else "long",
                                           int(m.group(2) or "0", 0) + int(m.group(3), 0)), text)
     text = re.sub(r"\bFT_(S32|U32|S16|U16|U8|S8)_AT\(\s*\(\s*(?:unsigned long|uintptr_t)\s*\)\s*\(?\s*\(?\s*" + name + r"\s*\)?\s*(?:\+\s*" + NUM + r")?\s*\)?\s*\)",
                   lambda m: replace_value(m, {"S32": "long", "U32": "unsigned long", "S16": "short", "U16": "unsigned short",

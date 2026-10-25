@@ -30,11 +30,11 @@ extern "C" {
 #define FT_MENU_FRAME_COUNT (*(long *)g_FtObservedAbsoluteData_004BE72C)
 #define FT_MENU_SELECTED_TRACK (*(long *)g_FtObservedAbsoluteData_004BE634)
 #define FT_MENU_FIELD_004BE608 g_menu_cd_check_timer
-#define FT_MENU_RESULT (*(long *)(g_FtObservedAbsoluteData_004BE594 + 0xc))
-#define FT_MENU_COUNTER_A FT_LONG_IN(g_FtObservedAbsoluteData_004BE594, 0)
-#define FT_MENU_COUNTER_B FT_LONG_IN(g_FtObservedAbsoluteData_004BE594, 4)
-#define FT_MENU_COUNTER_C FT_LONG_IN(g_FtObservedAbsoluteData_004BE594, 8)
-#define FT_MENU_ALLOC_B FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE578, 8)
+#define FT_MENU_RESULT g_menu_frontend_result
+#define FT_MENU_COUNTER_A g_menu_local_ready_state
+#define FT_MENU_COUNTER_B (*(long *)&g_menu_credits_time)
+#define FT_MENU_COUNTER_C ((((long *)&g_menu_credits_time))[1])
+#define FT_MENU_ALLOC_B (*(unsigned long *)&g_menu_white_palette)
 #define FT_MENU_ALLOC_D FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE614, 0)
 #define FT_MENU_PALETTE_DEST FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE720, 0)
 #define FT_MENU_FLASH_COUNTER FT_LONG_IN(g_FtObservedAbsoluteData_004BE720, 4)
@@ -69,7 +69,7 @@ extern "C" {
 #define FT_MENU_FIELD_004BE5E4 FT_LONG_IN(g_FtObservedAbsoluteData_004BE5E0, 4)
 #define FT_MENU_FIELD_004BE5E8 FT_LONG_IN(g_FtObservedAbsoluteData_004BE5E0, 8)
 #define FT_MENU_FIELD_004BE5EC FT_LONG_IN(g_FtObservedAbsoluteData_004BE5E0, 12)
-#define FT_MENU_FIELD_004BE588 FT_LONG_IN(g_FtObservedAbsoluteData_004BE578, 16)
+#define FT_MENU_FIELD_004BE588 g_menu_network_ready_state
 #define FT_MENU_FIELD_004BE830 FT_LONG_IN(g_FtObservedAbsoluteData_004BE830, 0)
 #define FT_MENU_FIELD_004BE834 FT_LONG_IN(g_FtObservedAbsoluteData_004BE830, 4)
 #define FT_MENU_FIELD_004BE838 FT_LONG_IN(g_FtObservedAbsoluteData_004BE830, 8)
