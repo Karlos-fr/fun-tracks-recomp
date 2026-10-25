@@ -49,6 +49,9 @@ int ft_unit_test_spatial_bounds(void);
 /** @brief Banc des calculs en virgule fixe (game/math/fixed_point). @return 0 si réussi. */
 int ft_unit_test_fixed_point(void);
 
+/** @brief Banc de la copie de sprites (render/software/ft_render_sprite). @return 0 si réussi. */
+int ft_unit_test_sprite_blit(void);
+
 #ifdef __cplusplus
 }
 #endif

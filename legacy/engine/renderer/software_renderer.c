@@ -10,6 +10,7 @@
 #include <stddef.h>
 
 #include "renderer/software_renderer.h"
+#include "render/software/ft_render_sprite.h"
 
 /* Origine : 0x00456F90 RegisterSoftwareRendererCallbacks. */
 long ft_render_register_software_renderer_callbacks(void)
@@ -296,6 +297,31 @@ void ft_render_rasterize_current_software_renderer_resource(void)
         encoded_source & 0xffff0000u;
     g_software_renderer_blit_parameters.color_lookup_1c =
         g_render_active_color_lookup_table;
+
+    /* Recomp (étape 8.2) : sans transformation, la copie est en C (render/software), vérifiée
+     * contre le noyau 0x00465CE5 par tests/units. */
+    if (g_software_renderer_blit_command.transform_0c == 0) {
+        FtRenderSpriteTarget target;
+        FtRenderSpriteSource source;
+        const int32_t *sprite_position = (const int32_t *)(uintptr_t)g_software_renderer_blit_command.position_04;
+
+        target.pixels = (uint8_t *)(uintptr_t)g_render_mirror_buffer;
+        target.pitch = (int32_t)g_render_mirror_pitch;
+        target.left = g_render_mirror_viewport_left;
+        target.top = g_render_mirror_viewport_top;
+        target.right = g_render_mirror_viewport_right;
+        target.bottom = g_render_mirror_viewport_bottom;
+        source.hotspot_x_fixed8 = g_software_renderer_blit_parameters.destination_x_00;
+        source.hotspot_y_fixed8 = g_software_renderer_blit_parameters.destination_y_04;
+        source.left_fixed8 = g_software_renderer_blit_parameters.source_left_fixed8_08;
+        source.top_fixed8 = g_software_renderer_blit_parameters.source_top_fixed8_0c;
+        source.right_fixed8 = g_software_renderer_blit_parameters.source_right_fixed8_10;
+        source.bottom_fixed8 = g_software_renderer_blit_parameters.source_bottom_fixed8_14;
+        source.page = (const uint8_t *)(uintptr_t)g_software_renderer_blit_parameters.source_page_18;
+        source.blend_table = (const uint8_t *)(uintptr_t)g_software_renderer_blit_parameters.color_lookup_1c;
+        ft_render_blit_sprite(&target, sprite_position[0], sprite_position[1], &source);
+        return;
+    }
 
 #if defined(_MSC_VER) && defined(_M_IX86)
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les

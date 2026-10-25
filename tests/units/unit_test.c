@@ -49,5 +49,6 @@ int main(void)
     failures += ft_unit_test_cdp_frame_decoder();
     failures += ft_unit_test_spatial_bounds();
     failures += ft_unit_test_fixed_point();
+    failures += ft_unit_test_sprite_blit();
     return failures != 0;
 }
