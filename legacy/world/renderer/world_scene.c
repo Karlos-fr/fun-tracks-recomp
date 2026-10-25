@@ -3655,7 +3655,9 @@ static void submit_render_scene_view(void)
     camera.depth_bias = state->depth_bias;
     camera.center_x = state->center_x;
     camera.center_y = state->center_y;
-    objects = ft_render_scene_add_view(&viewport, &camera);
+    objects = ft_render_scene_add_view(&viewport, &camera,
+                                       (const uint8_t *)(uintptr_t)g_world_transparent_overlay_table,
+                                       (const uint8_t *)(uintptr_t)g_race_world_render_data);
     if (objects == NULL) {
         return;
     }

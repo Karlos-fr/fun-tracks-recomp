@@ -4,12 +4,25 @@
  *
  * Origine : FUN_WIN.EXE 0x00449FA0 (BuildWorldRendererPolygonCommands : caméra et projection),
  * 0x0044AA30 (TransformWorldRendererPolygonVariantA : rotation des objets), 0x0044C320
- * (DispatchWorldRendererCommandLists : parcours des faces d'un maillage) et 0x00452930 (type 17 :
- * lecture des pages de texture). Le maillage d'un fichier MSH commence par son nombre de sommets
- * et son nombre de faces, puis les sommets (x, y, z entiers), puis les faces ; une face commence
- * par son code (octet bas du premier mot) et sa taille dépend du code. Une page de texture fait
- * 256 × 256 couleurs de palette ; la palette est appliquée par la carte graphique.
- * Sous-étape 7.3 du plan : faces opaques texturées seulement (codes 17 et 21).
+ * (DispatchWorldRendererCommandLists : parcours des faces d'un maillage), 0x00452930 (type 17 :
+ * lecture des pages de texture), 0x00450090 (type 18 : table de mélange) et 0x00454730
+ * (type 19 : teinte). Le maillage d'un fichier MSH commence par son nombre de sommets et son
+ * nombre de faces, puis les sommets (x, y, z entiers), puis les faces ; une face commence par son
+ * code (octet bas du premier mot) et sa taille dépend du code. Une page de texture fait 256 × 256
+ * couleurs de palette ; la palette est appliquée par la carte graphique.
+ *
+ * Trois sortes de faces :
+ * - opaques (codes 17 et 21) : le texel, par la palette ;
+ * - translucides (codes 18 et 22 : table de mélange des faces translucides ; 19 et 23 : table de
+ *   surimpression) : le jeu écrit table[texel × 256 + couleur à l'écran] ;
+ * - ombres (code 20) : le jeu écrit table de surimpression[ligne × 256 + couleur à l'écran] ;
+ * - sprites (code 7 : fumée, particules) : un carré face à la caméra, centré sur un sommet,
+ *   texturé et mélangé par la table de surimpression (0x0044D1E0, type 7 du rastériseur).
+ * Les objets à effets réécrivent leur maillage à chaque image : une empreinte du contenu fait
+ * reconvertir un maillage qui a changé.
+ * La carte graphique ne lit pas l'écran sous un pixel ; pour chaque ligne d'une table, une
+ * couleur c et une transparence a sont ajustées (moindres carrés sur les 256 couleurs de la
+ * palette) pour que c + (1 - a) × écran approche la table, puis le mélange est fait ainsi.
  */
 #include "render/ft_render_webgpu_scene.h"
 
@@ -17,6 +30,7 @@
 
 #include <SDL3/SDL.h>
 #include <math.h>
+#include <string.h>
 
 /** Nombre maximal de maillages convertis. */
 #define MAX_MESHES 4096
@@ -32,12 +46,22 @@
 #define NEAR_PLANE 1.0f
 /** Nombre total d'objets de toutes les vues d'une image. */
 #define MAX_FRAME_OBJECTS (FT_RENDER_SCENE_MAX_VIEWS * FT_RENDER_SCENE_MAX_OBJECTS)
+/** Lignes de mélange ajustées : table des faces translucides, puis table de surimpression. */
+#define MATERIAL_ROWS 512
 
-/** Sommet d'un maillage converti : position dans l'objet, texel, page. */
+/** Sorte de mélange d'un sommet (bits 16 et suivants de SceneVertex::page). */
+enum SceneBlendKind {
+    SCENE_BLEND_TRANSLUCENT = 0, /* Table des faces translucides, ligne du texel. */
+    SCENE_BLEND_OVERLAY = 1,     /* Table de surimpression, ligne du texel. */
+    SCENE_BLEND_SHADOW = 2       /* Table de surimpression, ligne donnée (page = ligne). */
+};
+
+/** Sommet d'un maillage converti : position dans l'objet, texel, page et sorte de mélange. */
 typedef struct SceneVertex {
     float position[3];
     float texel[2];
-    uint32_t page;
+    uint32_t page;    /* Page de texture (16 bits bas) ; sorte de mélange (bits 16 et suivants). */
+    float corner[2];  /* Sprites : décalage du coin à l'écran, en pixels × profondeur ; 0 sinon. */
 } SceneVertex;
 
 /** Jeu de pages de texture, tableau de textures de la carte graphique. */
@@ -49,19 +73,21 @@ typedef struct TextureSet {
     WGPUBindGroup bind_group;
 } TextureSet;
 
-/** Maillage converti. */
+/** Maillage converti : les faces opaques, puis les faces mélangées, dans un seul tampon. */
 typedef struct MeshEntry {
     const int32_t *mesh;
     int texture_set;
     WGPUBuffer vertices;
-    uint32_t vertex_count;
+    uint32_t opaque_count;   /* Sommets des faces opaques (en tête). */
+    uint32_t blended_count;  /* Sommets des faces translucides et des ombres (à la suite). */
+    uint32_t content_hash;   /* Empreinte du maillage à sa conversion. */
 } MeshEntry;
 
 /** Vue pour le shader : lignes de la rotation, projection, profondeur. */
 typedef struct GpuView {
     float rows[3][4];
     float projection[4]; /* ax, bx, ay, by : clip.x = ax*w + bx*X, clip.y = ay*w + by*Y. */
-    float misc[4];       /* depth_bias, plan proche. */
+    float misc[4];       /* depth_bias, plan proche, 2 / largeur et 2 / hauteur de l'image. */
 } GpuView;
 
 /** Objet pour le shader : position relative à la caméra (w : vue), colonnes de sa rotation. */
@@ -81,12 +107,14 @@ static const int s_face_code_dwords[FACE_CODE_COUNT] = {
 
 static WGPUDevice s_device;
 static WGPUQueue s_queue;
-static WGPURenderPipeline s_pipeline;
+static WGPURenderPipeline s_opaque_pipeline;
+static WGPURenderPipeline s_blended_pipeline;
 static WGPUBindGroupLayout s_frame_layout;
 static WGPUBindGroupLayout s_pages_layout;
 static WGPUBuffer s_view_buffer;
 static WGPUBuffer s_object_buffer;
 static WGPUBuffer s_palette_buffer;
+static WGPUBuffer s_material_buffer;
 static WGPUBindGroup s_frame_group;
 static WGPUTexture s_depth_texture;
 static WGPUTextureView s_depth_view;
@@ -97,18 +125,26 @@ static int s_mesh_count;
 static TextureSet s_texture_sets[MAX_TEXTURE_SETS];
 static int s_texture_set_count;
 static GpuObject s_frame_objects[MAX_FRAME_OBJECTS];
+/** Lignes de mélange ajustées (couleur c, transparence a), pour s_material_buffer. */
+static float s_materials[MATERIAL_ROWS][4];
+/** Palette et tables des lignes ajustées, pour ne refaire l'ajustement qu'à leur changement. */
+static uint32_t s_material_palette[256];
+static const uint8_t *s_material_tables[2];
+static int s_has_materials;
 /** Faces rencontrées par code, pour le journal (FT_RENDER_SCENE_LOG). */
 static unsigned long s_face_code_counts[FACE_CODE_COUNT];
 
-/** Shader WGSL : projection du jeu, texel lu dans la page, palette appliquée. */
+/** Shader WGSL : projection du jeu, texel lu dans la page, palette ou mélange ajusté. */
 static const char s_shader_source[] =
     "struct View { r0: vec4f, r1: vec4f, r2: vec4f, projection: vec4f, misc: vec4f };\n"
     "struct Object { offset: vec4f, c0: vec4f, c1: vec4f, c2: vec4f };\n"
     "@group(0) @binding(0) var<storage, read> views: array<View>;\n"
     "@group(0) @binding(1) var<storage, read> objects: array<Object>;\n"
     "@group(0) @binding(2) var<storage, read> palette: array<u32, 256>;\n"
+    "@group(0) @binding(3) var<storage, read> materials: array<vec4f, 512>;\n"
     "@group(1) @binding(0) var pages: texture_2d_array<u32>;\n"
-    "struct VertexInput { @location(0) position: vec3f, @location(1) texel: vec2f, @location(2) page: u32 };\n"
+    "struct VertexInput { @location(0) position: vec3f, @location(1) texel: vec2f, @location(2) page: u32,\n"
+    "    @location(3) corner: vec2f };\n"
     "struct VertexOutput { @builtin(position) position: vec4f, @location(0) texel: vec2f,\n"
     "    @location(1) @interpolate(flat) page: u32 };\n"
     "@vertex fn vertex_main(input: VertexInput, @builtin(instance_index) object_index: u32) -> VertexOutput {\n"
@@ -120,17 +156,31 @@ static const char s_shader_source[] =
     "    let y = dot(view.r1.xyz, world);\n"
     "    let w = dot(view.r2.xyz, world) + view.misc.x;\n"
     "    var output: VertexOutput;\n"
-    "    output.position = vec4f(view.projection.x * w + view.projection.y * x,\n"
-    "                            view.projection.z * w + view.projection.w * y, view.misc.y, w);\n"
+    "    output.position = vec4f(view.projection.x * w + view.projection.y * x\n"
+    "                                + input.corner.x * view.misc.z,\n"
+    "                            view.projection.z * w + view.projection.w * y\n"
+    "                                - input.corner.y * view.misc.w, view.misc.y, w);\n"
     "    output.texel = input.texel;\n"
     "    output.page = input.page;\n"
     "    return output;\n"
     "}\n"
-    "@fragment fn fragment_main(input: VertexOutput) -> @location(0) vec4f {\n"
+    "fn texel_index(input: VertexOutput) -> u32 {\n"
     "    let texel = vec2i(floor(input.texel)) & vec2i(255);\n"
-    "    let index = textureLoad(pages, texel, i32(input.page), 0).r;\n"
-    "    let color = palette[index];\n"
+    "    return textureLoad(pages, texel, i32(input.page & 0xffffu), 0).r;\n"
+    "}\n"
+    "@fragment fn fragment_opaque(input: VertexOutput) -> @location(0) vec4f {\n"
+    "    let color = palette[texel_index(input)];\n"
     "    return vec4f(f32((color >> 16u) & 255u), f32((color >> 8u) & 255u), f32(color & 255u), 255.0) / 255.0;\n"
+    "}\n"
+    "@fragment fn fragment_blended(input: VertexOutput) -> @location(0) vec4f {\n"
+    "    let kind = input.page >> 16u;\n"
+    "    var row: u32;\n"
+    "    if (kind == 2u) {\n"
+    "        row = 256u + (input.page & 255u);\n"
+    "    } else {\n"
+    "        row = kind * 256u + texel_index(input);\n"
+    "    }\n"
+    "    return materials[row];\n"
     "}\n";
 
 /** @brief Chaîne WebGPU d'une chaîne C. */
@@ -143,7 +193,7 @@ static WGPUStringView string_view(const char *text)
     return view;
 }
 
-/** @brief Tampon de stockage de la carte graphique. */
+/** @brief Tampon de la carte graphique, rempli par la file de commandes. */
 static WGPUBuffer create_buffer(uint64_t size, WGPUBufferUsage usage)
 {
     WGPUBufferDescriptor descriptor = WGPU_BUFFER_DESCRIPTOR_INIT;
@@ -153,23 +203,25 @@ static WGPUBuffer create_buffer(uint64_t size, WGPUBufferUsage usage)
     return wgpuDeviceCreateBuffer(s_device, &descriptor);
 }
 
-/** @brief Pipeline du tracé 3D et dispositions de ses liaisons. */
-static int create_pipeline(WGPUTextureFormat color_format)
+/** @brief Pipelines du tracé 3D (faces opaques, faces mélangées) et dispositions des liaisons. */
+static int create_pipelines(WGPUTextureFormat color_format)
 {
     WGPUShaderSourceWGSL wgsl = WGPU_SHADER_SOURCE_WGSL_INIT;
     WGPUShaderModuleDescriptor module_descriptor = WGPU_SHADER_MODULE_DESCRIPTOR_INIT;
     WGPUShaderModule module;
-    WGPUBindGroupLayoutEntry frame_entries[3] = { WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT,
-        WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT, WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT };
+    WGPUBindGroupLayoutEntry frame_entries[4] = { WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT,
+        WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT, WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT,
+        WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT };
     WGPUBindGroupLayoutEntry page_entry = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
     WGPUBindGroupLayoutDescriptor layout_descriptor = WGPU_BIND_GROUP_LAYOUT_DESCRIPTOR_INIT;
     WGPUBindGroupLayout layouts[2];
     WGPUPipelineLayoutDescriptor pipeline_layout_descriptor = WGPU_PIPELINE_LAYOUT_DESCRIPTOR_INIT;
     WGPUPipelineLayout pipeline_layout;
-    WGPUVertexAttribute attributes[3] = { WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT,
-                                          WGPU_VERTEX_ATTRIBUTE_INIT };
+    WGPUVertexAttribute attributes[4] = { WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT,
+                                          WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT };
     WGPUVertexBufferLayout vertex_layout = WGPU_VERTEX_BUFFER_LAYOUT_INIT;
     WGPUColorTargetState target = WGPU_COLOR_TARGET_STATE_INIT;
+    WGPUBlendState blend = WGPU_BLEND_STATE_INIT;
     WGPUFragmentState fragment = WGPU_FRAGMENT_STATE_INIT;
     WGPUDepthStencilState depth = WGPU_DEPTH_STENCIL_STATE_INIT;
     WGPURenderPipelineDescriptor pipeline_descriptor = WGPU_RENDER_PIPELINE_DESCRIPTOR_INIT;
@@ -182,12 +234,12 @@ static int create_pipeline(WGPUTextureFormat color_format)
         return 0;
     }
 
-    for (index = 0; index < 3; ++index) {
+    for (index = 0; index < 4; ++index) {
         frame_entries[index].binding = (uint32_t)index;
-        frame_entries[index].visibility = index == 2 ? WGPUShaderStage_Fragment : WGPUShaderStage_Vertex;
+        frame_entries[index].visibility = index >= 2 ? WGPUShaderStage_Fragment : WGPUShaderStage_Vertex;
         frame_entries[index].buffer.type = WGPUBufferBindingType_ReadOnlyStorage;
     }
-    layout_descriptor.entryCount = 3;
+    layout_descriptor.entryCount = 4;
     layout_descriptor.entries = frame_entries;
     s_frame_layout = wgpuDeviceCreateBindGroupLayout(s_device, &layout_descriptor);
     page_entry.binding = 0;
@@ -212,14 +264,17 @@ static int create_pipeline(WGPUTextureFormat color_format)
     attributes[2].format = WGPUVertexFormat_Uint32;
     attributes[2].offset = 20;
     attributes[2].shaderLocation = 2;
+    attributes[3].format = WGPUVertexFormat_Float32x2;
+    attributes[3].offset = 24;
+    attributes[3].shaderLocation = 3;
     vertex_layout.stepMode = WGPUVertexStepMode_Vertex;
     vertex_layout.arrayStride = sizeof(SceneVertex);
-    vertex_layout.attributeCount = 3;
+    vertex_layout.attributeCount = 4;
     vertex_layout.attributes = attributes;
 
     target.format = color_format;
     fragment.module = module;
-    fragment.entryPoint = string_view("fragment_main");
+    fragment.entryPoint = string_view("fragment_opaque");
     fragment.targetCount = 1;
     fragment.targets = &target;
     /* Profondeur inversée : 1 au plan proche, 0 au loin ; le plus grand l'emporte. */
@@ -235,26 +290,43 @@ static int create_pipeline(WGPUTextureFormat color_format)
     pipeline_descriptor.primitive.cullMode = WGPUCullMode_None;
     pipeline_descriptor.depthStencil = &depth;
     pipeline_descriptor.fragment = &fragment;
-    s_pipeline = wgpuDeviceCreateRenderPipeline(s_device, &pipeline_descriptor);
+    s_opaque_pipeline = wgpuDeviceCreateRenderPipeline(s_device, &pipeline_descriptor);
+
+    /* Faces mélangées : couleur + (1 - a) × écran, sans écrire la profondeur ; légèrement
+     * avancées pour ne pas se battre avec le sol (ombres posées dessus). */
+    blend.color.operation = WGPUBlendOperation_Add;
+    blend.color.srcFactor = WGPUBlendFactor_One;
+    blend.color.dstFactor = WGPUBlendFactor_OneMinusSrcAlpha;
+    blend.alpha.operation = WGPUBlendOperation_Add;
+    blend.alpha.srcFactor = WGPUBlendFactor_Zero;
+    blend.alpha.dstFactor = WGPUBlendFactor_One;
+    target.blend = &blend;
+    fragment.entryPoint = string_view("fragment_blended");
+    depth.depthWriteEnabled = WGPUOptionalBool_False;
+    depth.depthCompare = WGPUCompareFunction_GreaterEqual;
+    depth.depthBiasSlopeScale = 1.0f;
+    s_blended_pipeline = wgpuDeviceCreateRenderPipeline(s_device, &pipeline_descriptor);
     wgpuPipelineLayoutRelease(pipeline_layout);
     wgpuShaderModuleRelease(module);
-    return s_pipeline != NULL;
+    return s_opaque_pipeline != NULL && s_blended_pipeline != NULL;
 }
 
 int ft_render_webgpu_scene_create(WGPUDevice device, WGPUQueue queue, WGPUTextureFormat color_format)
 {
-    WGPUBindGroupEntry entries[3] = { WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT,
-                                      WGPU_BIND_GROUP_ENTRY_INIT };
+    WGPUBindGroupEntry entries[4] = { WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT,
+                                      WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT };
     WGPUBindGroupDescriptor descriptor = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
 
     s_device = device;
     s_queue = queue;
-    if (!create_pipeline(color_format)) {
+    s_has_materials = 0;
+    if (!create_pipelines(color_format)) {
         return 0;
     }
     s_view_buffer = create_buffer(sizeof(GpuView) * FT_RENDER_SCENE_MAX_VIEWS, WGPUBufferUsage_Storage);
     s_object_buffer = create_buffer(sizeof(s_frame_objects), WGPUBufferUsage_Storage);
     s_palette_buffer = create_buffer(256 * sizeof(uint32_t), WGPUBufferUsage_Storage);
+    s_material_buffer = create_buffer(sizeof(s_materials), WGPUBufferUsage_Storage);
     entries[0].binding = 0;
     entries[0].buffer = s_view_buffer;
     entries[0].size = sizeof(GpuView) * FT_RENDER_SCENE_MAX_VIEWS;
@@ -264,8 +336,11 @@ int ft_render_webgpu_scene_create(WGPUDevice device, WGPUQueue queue, WGPUTextur
     entries[2].binding = 2;
     entries[2].buffer = s_palette_buffer;
     entries[2].size = 256 * sizeof(uint32_t);
+    entries[3].binding = 3;
+    entries[3].buffer = s_material_buffer;
+    entries[3].size = sizeof(s_materials);
     descriptor.layout = s_frame_layout;
-    descriptor.entryCount = 3;
+    descriptor.entryCount = 4;
     descriptor.entries = entries;
     s_frame_group = wgpuDeviceCreateBindGroup(s_device, &descriptor);
     return s_frame_group != NULL;
@@ -285,14 +360,21 @@ static void release_texture_set(TextureSet *set)
     set->page_count = 0;
 }
 
+/** @brief Libère un tampon de la carte graphique s'il existe. */
+static void release_buffer(WGPUBuffer *buffer)
+{
+    if (*buffer != NULL) {
+        wgpuBufferRelease(*buffer);
+        *buffer = NULL;
+    }
+}
+
 void ft_render_webgpu_scene_destroy(void)
 {
     int index;
 
     for (index = 0; index < s_mesh_count; ++index) {
-        if (s_meshes[index].vertices != NULL) {
-            wgpuBufferRelease(s_meshes[index].vertices);
-        }
+        release_buffer(&s_meshes[index].vertices);
     }
     s_mesh_count = 0;
     for (index = 0; index < s_texture_set_count; ++index) {
@@ -313,21 +395,17 @@ void ft_render_webgpu_scene_destroy(void)
         wgpuBindGroupRelease(s_frame_group);
         s_frame_group = NULL;
     }
-    if (s_view_buffer != NULL) {
-        wgpuBufferRelease(s_view_buffer);
-        s_view_buffer = NULL;
+    release_buffer(&s_view_buffer);
+    release_buffer(&s_object_buffer);
+    release_buffer(&s_palette_buffer);
+    release_buffer(&s_material_buffer);
+    if (s_opaque_pipeline != NULL) {
+        wgpuRenderPipelineRelease(s_opaque_pipeline);
+        s_opaque_pipeline = NULL;
     }
-    if (s_object_buffer != NULL) {
-        wgpuBufferRelease(s_object_buffer);
-        s_object_buffer = NULL;
-    }
-    if (s_palette_buffer != NULL) {
-        wgpuBufferRelease(s_palette_buffer);
-        s_palette_buffer = NULL;
-    }
-    if (s_pipeline != NULL) {
-        wgpuRenderPipelineRelease(s_pipeline);
-        s_pipeline = NULL;
+    if (s_blended_pipeline != NULL) {
+        wgpuRenderPipelineRelease(s_blended_pipeline);
+        s_blended_pipeline = NULL;
     }
     if (s_frame_layout != NULL) {
         wgpuBindGroupLayoutRelease(s_frame_layout);
@@ -358,90 +436,230 @@ static int find_texture_set(const uint8_t *texture_set)
     return s_texture_set_count++;
 }
 
-/** @brief Convertit un maillage du jeu en sommets de triangles (faces opaques texturées). */
-static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set)
+/** @brief Ajoute les trois sommets d'une face texturée (page, sorte de mélange). */
+static void add_textured_face(SceneVertex *out, const int32_t *vertices, const int32_t *face,
+                              uint32_t page)
+{
+    int corner;
+
+    for (corner = 0; corner < 3; ++corner) {
+        const int32_t *vertex = vertices + face[1 + corner] * 3;
+
+        out[corner].position[0] = (float)vertex[0];
+        out[corner].position[1] = (float)vertex[1];
+        out[corner].position[2] = (float)vertex[2];
+        /* Coordonnées de texture en 256e de texel. */
+        out[corner].texel[0] = (float)face[4 + corner * 2] / 256.0f;
+        out[corner].texel[1] = (float)face[5 + corner * 2] / 256.0f;
+        out[corner].page = page;
+        out[corner].corner[0] = 0.0f;
+        out[corner].corner[1] = 0.0f;
+    }
+}
+
+/**
+ * @brief Ajoute un sprite (code 7) : deux triangles autour d'un sommet. Le jeu donne le rectangle
+ * de texture (u gauche, v haut, u droit, v bas, en 256e de texel) et deux facteurs ; à l'écran,
+ * la demi-largeur vaut demi-largeur de texture × facteur a / (65536 × profondeur) en 256e de
+ * pixel (facteur b pour la hauteur), soit, en pixels × profondeur, (u droit - u gauche) / 2 × a /
+ * (256 × 65536).
+ */
+static void add_sprite(SceneVertex *out, const int32_t *vertices, const int32_t *face, uint32_t page)
+{
+    static const int corners[6][2] = { { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 0 }, { 1, 1 }, { 0, 1 } };
+    const int32_t *vertex = vertices + face[1] * 3;
+    double half_width = (double)((face[2] + face[4]) / 2 - face[2]) * (double)face[7] / (256.0 * 65536.0);
+    double half_height = (double)((face[3] + face[5]) / 2 - face[3]) * (double)face[8] / (256.0 * 65536.0);
+    int index;
+
+    for (index = 0; index < 6; ++index) {
+        int right = corners[index][0];
+        int bottom = corners[index][1];
+
+        out[index].position[0] = (float)vertex[0];
+        out[index].position[1] = (float)vertex[1];
+        out[index].position[2] = (float)vertex[2];
+        out[index].texel[0] = (float)(right ? face[4] : face[2]) / 256.0f;
+        out[index].texel[1] = (float)(bottom ? face[5] : face[3]) / 256.0f;
+        out[index].page = ((uint32_t)SCENE_BLEND_OVERLAY << 16) | page;
+        out[index].corner[0] = (float)(right ? half_width : -half_width);
+        out[index].corner[1] = (float)(bottom ? half_height : -half_height);
+    }
+}
+
+/**
+ * @brief Empreinte du contenu d'un maillage (en-tête, sommets, faces jusqu'à l'arrêt de la liste).
+ */
+static uint32_t hash_mesh(const int32_t *mesh)
+{
+    uint32_t hash = 2166136261u;
+    const int32_t *word = mesh;
+    const int32_t *face = mesh + 2 + mesh[0] * 3;
+    int32_t face_index;
+
+    if (mesh[0] < 0 || mesh[1] < 0) {
+        return 0;
+    }
+    while (word < face) {
+        hash = (hash ^ (uint32_t)*word++) * 16777619u;
+    }
+    for (face_index = 0; face_index < mesh[1]; ++face_index) {
+        int code = (signed char)(face[0] & 0xff);
+        int count;
+
+        if (code < 0 || code >= FACE_CODE_COUNT || s_face_code_dwords[code] == 0) {
+            break;
+        }
+        for (count = 0; count < s_face_code_dwords[code]; ++count) {
+            hash = (hash ^ (uint32_t)face[count]) * 16777619u;
+        }
+        face += s_face_code_dwords[code];
+    }
+    return hash;
+}
+
+/**
+ * @brief Convertit un maillage du jeu : faces opaques (17, 21), translucides (18, 19, 22, 23)
+ * et ombres (20) ; les autres codes sont comptés mais pas tracés.
+ */
+static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slot, uint32_t content_hash)
 {
     MeshEntry *entry;
     const int32_t *vertices = mesh + 2;
     const int32_t *face = mesh + 2 + mesh[0] * 3;
     int32_t face_count = mesh[1];
-    SceneVertex *converted;
-    uint32_t vertex_count = 0;
+    SceneVertex *opaque;
+    SceneVertex *blended;
+    uint32_t opaque_count = 0;
+    uint32_t blended_count = 0;
     int set_index = -1;
     uintptr_t base = 0;
     int32_t face_index;
     WGPUBufferDescriptor descriptor = WGPU_BUFFER_DESCRIPTOR_INIT;
 
-    if (s_mesh_count == MAX_MESHES || mesh[0] < 0 || face_count < 0) {
+    if ((slot == s_mesh_count && s_mesh_count == MAX_MESHES) || mesh[0] < 0 || face_count < 0) {
         return -1;
     }
     if (texture_set != NULL) {
         set_index = find_texture_set(texture_set);
-        base = s_texture_sets[set_index < 0 ? 0 : set_index].base;
+        if (set_index >= 0) {
+            base = s_texture_sets[set_index].base;
+        }
     }
-    converted = (SceneVertex *)SDL_malloc((size_t)(face_count > 0 ? face_count : 1) * 3 * sizeof(SceneVertex));
-    if (converted == NULL) {
+    opaque = (SceneVertex *)SDL_malloc((size_t)(face_count > 0 ? face_count : 1) * 3 * sizeof(SceneVertex));
+    blended = (SceneVertex *)SDL_malloc((size_t)(face_count > 0 ? face_count : 1) * 6 * sizeof(SceneVertex));
+    if (opaque == NULL || blended == NULL) {
+        SDL_free(opaque);
+        SDL_free(blended);
         return -1;
     }
     for (face_index = 0; face_index < face_count; ++face_index) {
         int code = (signed char)(face[0] & 0xff);
-        int corner;
-        uint32_t page;
 
         if (code < 0 || code >= FACE_CODE_COUNT || s_face_code_dwords[code] == 0) {
             break; /* Le jeu arrête la liste. */
         }
-        ++s_face_code_counts[code];
-        if ((code == 17 || code == 21) && set_index >= 0) {
-            /* Page : adresse du jeu + décalage de la face, seuls les 16 bits hauts comptent. */
-            page = (uint32_t)((((uintptr_t)texture_set + (uint32_t)face[10]) & ~(uintptr_t)(PAGE_BYTES - 1u))
-                              - base) / PAGE_BYTES;
+        if (++s_face_code_counts[code] == 1 && SDL_getenv("FT_RENDER_SCENE_LOG") != NULL) {
+            SDL_Log("tracé 3D : première face de code %d", code);
+        }
+        if (code == 20) {
+            /* Ombre : trois sommets et une ligne de la table de surimpression. */
+            int corner;
+
+            for (corner = 0; corner < 3; ++corner) {
+                const int32_t *vertex = vertices + face[1 + corner] * 3;
+                SceneVertex *out = &blended[blended_count + (uint32_t)corner];
+
+                out->position[0] = (float)vertex[0];
+                out->position[1] = (float)vertex[1];
+                out->position[2] = (float)vertex[2];
+                out->texel[0] = 0.0f;
+                out->texel[1] = 0.0f;
+                out->page = ((uint32_t)SCENE_BLEND_SHADOW << 16) | ((uint32_t)face[4] & 0xffu);
+                out->corner[0] = 0.0f;
+                out->corner[1] = 0.0f;
+            }
+            blended_count += 3;
+        } else if (code == 7 && set_index >= 0) {
+            /* Sprite : page du jeu de textures + décalage (mot 6). */
+            uint32_t page = (uint32_t)((((uintptr_t)texture_set + (uint32_t)face[6]) &
+                                        ~(uintptr_t)(PAGE_BYTES - 1u)) - base) / PAGE_BYTES;
+
             if (page < MAX_PAGES) {
                 if ((int)page + 1 > s_texture_sets[set_index].needed_page_count) {
                     s_texture_sets[set_index].needed_page_count = (int)page + 1;
                 }
-                for (corner = 0; corner < 3; ++corner) {
-                    const int32_t *vertex = vertices + face[1 + corner] * 3;
-                    SceneVertex *out = &converted[vertex_count++];
+                add_sprite(&blended[blended_count], vertices, face, page);
+                blended_count += 6;
+            }
+        } else if (s_face_code_dwords[code] == 11 && set_index >= 0) {
+            /* Page : adresse du jeu + décalage de la face, seuls les 16 bits hauts comptent. */
+            uint32_t page = (uint32_t)((((uintptr_t)texture_set + (uint32_t)face[10]) &
+                                        ~(uintptr_t)(PAGE_BYTES - 1u)) - base) / PAGE_BYTES;
 
-                    out->position[0] = (float)vertex[0];
-                    out->position[1] = (float)vertex[1];
-                    out->position[2] = (float)vertex[2];
-                    /* Coordonnées de texture en 256e de texel. */
-                    out->texel[0] = (float)face[4 + corner * 2] / 256.0f;
-                    out->texel[1] = (float)face[5 + corner * 2] / 256.0f;
-                    out->page = page;
+            if (page < MAX_PAGES) {
+                if ((int)page + 1 > s_texture_sets[set_index].needed_page_count) {
+                    s_texture_sets[set_index].needed_page_count = (int)page + 1;
+                }
+                if (code == 17 || code == 21) {
+                    add_textured_face(&opaque[opaque_count], vertices, face, page);
+                    opaque_count += 3;
+                } else {
+                    uint32_t kind = (code == 18 || code == 22) ? SCENE_BLEND_TRANSLUCENT : SCENE_BLEND_OVERLAY;
+
+                    add_textured_face(&blended[blended_count], vertices, face, (kind << 16) | page);
+                    blended_count += 3;
                 }
             }
         }
         face += s_face_code_dwords[code];
     }
-    entry = &s_meshes[s_mesh_count];
+    entry = &s_meshes[slot];
+    release_buffer(&entry->vertices);
+    entry->content_hash = content_hash;
     entry->mesh = mesh;
     entry->texture_set = set_index;
-    entry->vertex_count = vertex_count;
+    entry->opaque_count = opaque_count;
+    entry->blended_count = blended_count;
     entry->vertices = NULL;
-    if (vertex_count > 0) {
-        descriptor.size = (uint64_t)vertex_count * sizeof(SceneVertex);
+    if (opaque_count + blended_count > 0) {
+        descriptor.size = (uint64_t)(opaque_count + blended_count) * sizeof(SceneVertex);
         descriptor.usage = WGPUBufferUsage_Vertex | WGPUBufferUsage_CopyDst;
         entry->vertices = wgpuDeviceCreateBuffer(s_device, &descriptor);
-        wgpuQueueWriteBuffer(s_queue, entry->vertices, 0, converted, (size_t)descriptor.size);
+        if (opaque_count > 0) {
+            wgpuQueueWriteBuffer(s_queue, entry->vertices, 0, opaque, opaque_count * sizeof(SceneVertex));
+        }
+        if (blended_count > 0) {
+            wgpuQueueWriteBuffer(s_queue, entry->vertices, opaque_count * sizeof(SceneVertex), blended,
+                                 blended_count * sizeof(SceneVertex));
+        }
     }
-    SDL_free(converted);
-    return s_mesh_count++;
+    SDL_free(opaque);
+    SDL_free(blended);
+    if (slot == s_mesh_count) {
+        ++s_mesh_count;
+    }
+    return slot;
 }
 
-/** @brief Maillage converti d'un objet (converti à la première rencontre). */
+/** @brief Maillage converti d'un objet (converti à la première rencontre ou s'il a changé). */
 static int find_mesh(const FtRenderObject *object)
 {
+    uint32_t content_hash = hash_mesh(object->mesh);
     int index;
 
     for (index = 0; index < s_mesh_count; ++index) {
         if (s_meshes[index].mesh == object->mesh) {
-            return index;
+            if (s_meshes[index].content_hash == content_hash) {
+                return index;
+            }
+            return convert_mesh(object->mesh, object->texture_set, index, content_hash);
         }
     }
-    return convert_mesh(object->mesh, object->texture_set);
+    if (s_mesh_count < MAX_MESHES) {
+        s_meshes[s_mesh_count].vertices = NULL;
+    }
+    return convert_mesh(object->mesh, object->texture_set, s_mesh_count, content_hash);
 }
 
 /**
@@ -491,6 +709,85 @@ static void upload_texture_set(TextureSet *set)
     size.depthOrArrayLayers = (uint32_t)set->page_count;
     wgpuQueueWriteTexture(s_queue, &destination, (const void *)set->base,
                           (size_t)set->page_count * PAGE_BYTES, &layout, &size);
+}
+
+/**
+ * @brief Ajuste une ligne d'une table du jeu : sortie ≈ c + k × écran (k commun aux trois
+ * composantes, borné à [0, 1]) par moindres carrés sur les 256 couleurs ; rend c et a = 1 - k.
+ */
+static void fit_material_row(const uint8_t *row, const uint32_t *palette, float *out)
+{
+    double mean_in[3] = { 0.0, 0.0, 0.0 };
+    double mean_out[3] = { 0.0, 0.0, 0.0 };
+    double covariance = 0.0;
+    double variance = 0.0;
+    double keep;
+    int color;
+    int channel;
+
+    for (color = 0; color < 256; ++color) {
+        for (channel = 0; channel < 3; ++channel) {
+            int shift = 16 - 8 * channel;
+
+            mean_in[channel] += (double)((palette[color] >> shift) & 255u) / 255.0;
+            mean_out[channel] += (double)((palette[row[color]] >> shift) & 255u) / 255.0;
+        }
+    }
+    for (channel = 0; channel < 3; ++channel) {
+        mean_in[channel] /= 256.0;
+        mean_out[channel] /= 256.0;
+    }
+    for (color = 0; color < 256; ++color) {
+        for (channel = 0; channel < 3; ++channel) {
+            int shift = 16 - 8 * channel;
+            double in = (double)((palette[color] >> shift) & 255u) / 255.0 - mean_in[channel];
+            double result = (double)((palette[row[color]] >> shift) & 255u) / 255.0 - mean_out[channel];
+
+            covariance += in * result;
+            variance += in * in;
+        }
+    }
+    keep = variance > 0.0 ? covariance / variance : 0.0;
+    if (keep < 0.0) keep = 0.0;
+    if (keep > 1.0) keep = 1.0;
+    for (channel = 0; channel < 3; ++channel) {
+        double value = mean_out[channel] - keep * mean_in[channel];
+
+        out[channel] = (float)(value < 0.0 ? 0.0 : (value > 1.0 ? 1.0 : value));
+    }
+    out[3] = (float)(1.0 - keep);
+}
+
+/** @brief Refait les lignes de mélange si la palette ou les tables ont changé. */
+static void update_materials(const FtRenderSceneView *view, const uint32_t *palette)
+{
+    const uint8_t *tables[2];
+    int table;
+    int row;
+
+    tables[0] = view->translucent_table;
+    tables[1] = view->overlay_table;
+    if (s_has_materials && tables[0] == s_material_tables[0] && tables[1] == s_material_tables[1] &&
+        memcmp(palette, s_material_palette, sizeof(s_material_palette)) == 0) {
+        return;
+    }
+    for (table = 0; table < 2; ++table) {
+        for (row = 0; row < 256; ++row) {
+            float *out = s_materials[table * 256 + row];
+
+            if (tables[table] == NULL) {
+                out[0] = out[1] = out[2] = 0.0f;
+                out[3] = 0.0f; /* Sans table : rien n'est tracé. */
+            } else {
+                fit_material_row(tables[table] + row * 256, palette, out);
+            }
+        }
+    }
+    memcpy(s_material_palette, palette, sizeof(s_material_palette));
+    s_material_tables[0] = tables[0];
+    s_material_tables[1] = tables[1];
+    s_has_materials = 1;
+    wgpuQueueWriteBuffer(s_queue, s_material_buffer, 0, s_materials, sizeof(s_materials));
 }
 
 /** @brief Texture de profondeur à la taille de la surface. */
@@ -550,6 +847,8 @@ static void build_view(const FtRenderSceneView *view, int image_width, int image
     out->projection[3] = (float)(2.0 * camera->scale_y / image_height);
     out->misc[0] = (float)camera->depth_bias;
     out->misc[1] = NEAR_PLANE;
+    out->misc[2] = (float)(2.0 / image_width);
+    out->misc[3] = (float)(2.0 / image_height);
 }
 
 /**
@@ -583,6 +882,31 @@ static void build_object(const FtRenderObject *object, const FtRenderCamera *cam
     out->columns[2][3] = 0.0f;
 }
 
+/** @brief Rectangle de la vue dans la surface (rogné) ; 0 s'il est vide. */
+static int view_scissor(const FtRenderSceneView *view, const FtRenderDisplayArea *area,
+                        int surface_width, int surface_height, uint32_t rect[4])
+{
+    float scale_x = area->width / (float)area->image_width;
+    float scale_y = area->height / (float)area->image_height;
+    float left = area->x + (float)view->viewport.left * scale_x;
+    float top = area->y + (float)view->viewport.top * scale_y;
+    float right = area->x + (float)(view->viewport.right + 1) * scale_x;
+    float bottom = area->y + (float)(view->viewport.bottom + 1) * scale_y;
+
+    if (left < 0.0f) left = 0.0f;
+    if (top < 0.0f) top = 0.0f;
+    if (right > (float)surface_width) right = (float)surface_width;
+    if (bottom > (float)surface_height) bottom = (float)surface_height;
+    if (right <= left || bottom <= top) {
+        return 0;
+    }
+    rect[0] = (uint32_t)left;
+    rect[1] = (uint32_t)top;
+    rect[2] = (uint32_t)(right - left);
+    rect[3] = (uint32_t)(bottom - top);
+    return 1;
+}
+
 void ft_render_webgpu_scene_draw(WGPUCommandEncoder encoder, WGPUTextureView color_view,
                                  int surface_width, int surface_height,
                                  const FtRenderDisplayArea *area, const uint32_t *palette)
@@ -592,6 +916,7 @@ void ft_render_webgpu_scene_draw(WGPUCommandEncoder encoder, WGPUTextureView col
     int view_index;
     int object_total = 0;
     int index;
+    int pass_index;
     GpuView gpu_views[FT_RENDER_SCENE_MAX_VIEWS];
     static int s_mesh_of_object[MAX_FRAME_OBJECTS];
     WGPURenderPassColorAttachment color = WGPU_RENDER_PASS_COLOR_ATTACHMENT_INIT;
@@ -600,7 +925,7 @@ void ft_render_webgpu_scene_draw(WGPUCommandEncoder encoder, WGPUTextureView col
     WGPURenderPassEncoder pass;
 
     views = ft_render_scene_get_views(&view_count);
-    if (s_pipeline == NULL || view_count == 0) {
+    if (s_opaque_pipeline == NULL || view_count == 0) {
         return;
     }
     /* Objets de toutes les vues, maillages convertis et pages chargées. */
@@ -612,6 +937,9 @@ void ft_render_webgpu_scene_draw(WGPUCommandEncoder encoder, WGPUTextureView col
             build_object(&view->objects[index], &view->camera, view_index, &s_frame_objects[object_total]);
             s_mesh_of_object[object_total] = find_mesh(&view->objects[index]);
             ++object_total;
+        }
+        if (view->is_world_drawn) {
+            update_materials(view, palette);
         }
     }
     for (index = 0; index < s_texture_set_count; ++index) {
@@ -638,43 +966,40 @@ void ft_render_webgpu_scene_draw(WGPUCommandEncoder encoder, WGPUTextureView col
     pass = wgpuCommandEncoderBeginRenderPass(encoder, &pass_descriptor);
     /* Projection sur toute l'image du jeu ; chaque vue est rognée à son rectangle. */
     wgpuRenderPassEncoderSetViewport(pass, area->x, area->y, area->width, area->height, 0.0f, 1.0f);
-    wgpuRenderPassEncoderSetPipeline(pass, s_pipeline);
     wgpuRenderPassEncoderSetBindGroup(pass, 0, s_frame_group, 0, NULL);
-    object_total = 0;
-    for (view_index = 0; view_index < view_count; ++view_index) {
-        const FtRenderSceneView *view = &views[view_index];
-        float scale_x = area->width / (float)area->image_width;
-        float scale_y = area->height / (float)area->image_height;
-        float left = area->x + (float)view->viewport.left * scale_x;
-        float top = area->y + (float)view->viewport.top * scale_y;
-        float right = area->x + (float)(view->viewport.right + 1) * scale_x;
-        float bottom = area->y + (float)(view->viewport.bottom + 1) * scale_y;
+    /* Faces opaques de toutes les vues, puis faces mélangées (translucides, ombres). */
+    for (pass_index = 0; pass_index < 2; ++pass_index) {
+        wgpuRenderPassEncoderSetPipeline(pass, pass_index == 0 ? s_opaque_pipeline : s_blended_pipeline);
+        object_total = 0;
+        for (view_index = 0; view_index < view_count; ++view_index) {
+            const FtRenderSceneView *view = &views[view_index];
+            uint32_t rect[4];
 
-        if (left < 0.0f) left = 0.0f;
-        if (top < 0.0f) top = 0.0f;
-        if (right > (float)surface_width) right = (float)surface_width;
-        if (bottom > (float)surface_height) bottom = (float)surface_height;
-        /* Seules les vues de course (décor gardé pour le calque d'interface) passent en 3D. */
-        if (!view->is_world_drawn || right <= left || bottom <= top) {
-            object_total += view->object_count;
-            continue;
-        }
-        wgpuRenderPassEncoderSetScissorRect(pass, (uint32_t)left, (uint32_t)top,
-                                            (uint32_t)(right - left), (uint32_t)(bottom - top));
-        for (index = 0; index < view->object_count && object_total < MAX_FRAME_OBJECTS; ++index) {
-            int mesh_index = s_mesh_of_object[object_total];
-
-            if (mesh_index >= 0 && s_meshes[mesh_index].vertex_count > 0 &&
-                s_meshes[mesh_index].texture_set >= 0 &&
-                s_texture_sets[s_meshes[mesh_index].texture_set].bind_group != NULL) {
-                const MeshEntry *mesh = &s_meshes[mesh_index];
-
-                wgpuRenderPassEncoderSetBindGroup(pass, 1, s_texture_sets[mesh->texture_set].bind_group, 0, NULL);
-                wgpuRenderPassEncoderSetVertexBuffer(pass, 0, mesh->vertices, 0,
-                                                     (uint64_t)mesh->vertex_count * sizeof(SceneVertex));
-                wgpuRenderPassEncoderDraw(pass, mesh->vertex_count, 1, 0, (uint32_t)object_total);
+            /* Seules les vues de course (décor gardé pour le calque d'interface) passent en 3D. */
+            if (!view->is_world_drawn ||
+                !view_scissor(view, area, surface_width, surface_height, rect)) {
+                object_total += view->object_count;
+                continue;
             }
-            ++object_total;
+            wgpuRenderPassEncoderSetScissorRect(pass, rect[0], rect[1], rect[2], rect[3]);
+            for (index = 0; index < view->object_count && object_total < MAX_FRAME_OBJECTS; ++index) {
+                int mesh_index = s_mesh_of_object[object_total];
+
+                if (mesh_index >= 0 && s_meshes[mesh_index].texture_set >= 0 &&
+                    s_texture_sets[s_meshes[mesh_index].texture_set].bind_group != NULL) {
+                    const MeshEntry *mesh = &s_meshes[mesh_index];
+                    uint32_t first = pass_index == 0 ? 0u : mesh->opaque_count;
+                    uint32_t count = pass_index == 0 ? mesh->opaque_count : mesh->blended_count;
+
+                    if (count > 0) {
+                        wgpuRenderPassEncoderSetBindGroup(pass, 1, s_texture_sets[mesh->texture_set].bind_group,
+                                                          0, NULL);
+                        wgpuRenderPassEncoderSetVertexBuffer(pass, 0, mesh->vertices, 0, WGPU_WHOLE_SIZE);
+                        wgpuRenderPassEncoderDraw(pass, count, 1, first, (uint32_t)object_total);
+                    }
+                }
+                ++object_total;
+            }
         }
     }
     wgpuRenderPassEncoderEnd(pass);

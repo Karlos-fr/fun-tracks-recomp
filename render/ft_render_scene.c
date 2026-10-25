@@ -19,7 +19,8 @@ static int s_view_count;
 /** Numéro de l'image en cours, pour le journal. */
 static unsigned long s_frame_number;
 
-FtRenderObject *ft_render_scene_add_view(const FtRenderViewport *viewport, const FtRenderCamera *camera)
+FtRenderObject *ft_render_scene_add_view(const FtRenderViewport *viewport, const FtRenderCamera *camera,
+                                         const uint8_t *translucent_table, const uint8_t *overlay_table)
 {
     FtRenderSceneView *view;
 
@@ -31,6 +32,8 @@ FtRenderObject *ft_render_scene_add_view(const FtRenderViewport *viewport, const
     view->camera = *camera;
     view->object_count = 0;
     view->is_world_drawn = 0;
+    view->translucent_table = translucent_table;
+    view->overlay_table = overlay_table;
     view->objects = s_objects[s_view_count];
     ++s_view_count;
     return s_objects[s_view_count - 1];
