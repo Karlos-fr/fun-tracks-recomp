@@ -91,7 +91,7 @@ extern "C" {
 #define FT_FRONTEND_VOLUME g_settings_menu.sfx_volume
 #define FT_FRONTEND_PALETTE_PHASE FT_LONG_IN(g_FtObservedAbsoluteData_0047DC40, 0)
 #define FT_FRONTEND_CD_OVERRIDE FT_LONG_IN(g_FtObservedAbsoluteData_0047DC60, 0)
-#define FT_FRONTEND_PAD_RECORD ((unsigned char *)(void *)(g_FtObservedAbsoluteData_004BA9E8 + 16))
+#define FT_FRONTEND_PAD_RECORD ((unsigned char *)&g_joystick_devices.joysticks[0].x_axis)
 
 /* Shutdown resources, released in the original fixed order. */
 #define g_ShutdownState g_FtSoundQueueEnabledByOffset4BE874

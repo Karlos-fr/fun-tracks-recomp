@@ -296,7 +296,7 @@ uint8_t g_FtObservedAbsoluteData_00525E18[40];
 /* Joystick input: two 68-byte joystick records, then the 32 button bit
  * masks (1, 2, 4, ... 0x80000000) the polling loop tests one by one. */
 /* Defined by joystick_devices.c (0x004BA9E8). */
-extern uint8_t g_FtObservedAbsoluteData_004BA9E8[264];
+#include "platform/joystick_devices.h"
 
 
 // GLOBAL: FUNWIN 0x00525E68

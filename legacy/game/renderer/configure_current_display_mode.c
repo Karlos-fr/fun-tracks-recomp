@@ -17,14 +17,14 @@
 #define FT_GRAPHICS_WIDTH g_graphics_width
 #define FT_GRAPHICS_HEIGHT g_graphics_height
 #define FT_GRAPHICS_DEPTH g_graphics_color_depth
-#define FT_GRAPHICS_OPTION g_FtGraphicsOptionByOffset4BA6E4
+#define FT_GRAPHICS_OPTION g_graphics_back_buffer_count
 #define FT_SKIP_DISPLAY_MODE_PREPASS g_game_skip_display_mode_prepass_once
 #define FT_MAIN_RENDER_STATE_ADDRESS g_game_main_render_state_address
 #define FT_ACTIVE_PALETTE_BUFFER_ADDRESS g_game_active_palette_buffer_address
 #define FT_DISPLAY_MODE_INDEX g_FtDisplayModeIndexByOffset4BE730
 #define FT_SOFTWARE_FRAMEBUFFER g_FtSoftwareFramebufferByOffset4BE840
 #define FT_GRAPHICS_SURFACE_STATE_ADDRESS \
-    ((FtAddress32)(unsigned long)g_FtGraphicsSurfaceStateByOffset50E688)
+    ((FtAddress32)(unsigned long)g_graphics_surface_records.back_buffers)
 #define FT_MENU_SOUND_CONFIG (&g_menu_sound_initialization_field00)
 #define FT_SOUND_WARNING_ACKNOWLEDGED g_sound_card_warning_acknowledged
 #define FT_MINI_FONT_ALIGNMENT \

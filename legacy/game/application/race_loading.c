@@ -363,7 +363,7 @@ extern uint32_t g_FtArenaAllocatedByteCountByOffset494960;
 extern int32_t g_graphics_width;
 extern int32_t g_graphics_height;
 extern int32_t g_graphics_color_depth;
-extern int32_t g_FtGraphicsOptionByOffset4BA6E4;
+extern int32_t g_graphics_back_buffer_count;
 extern FtAddress32 g_FtColorLookupTableByOffset525E64;
 extern FtAddress32 g_FtSessionTrackedAllocationByOffset525E94;
 extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
@@ -393,7 +393,7 @@ extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
 #define FT_GRAPHICS_WIDTH g_graphics_width
 #define FT_GRAPHICS_HEIGHT g_graphics_height
 #define FT_GRAPHICS_COLOR_DEPTH g_graphics_color_depth
-#define FT_GRAPHICS_OPTION g_FtGraphicsOptionByOffset4BA6E4
+#define FT_GRAPHICS_OPTION g_graphics_back_buffer_count
 #define FT_COLOR_LOOKUP_TABLE g_FtColorLookupTableByOffset525E64
 #define FT_SESSION_TRACKED_ALLOCATION g_FtSessionTrackedAllocationByOffset525E94
 #define FT_MAIN_MEMORY_ARENA g_FtMainMemoryArenaByOffset55307C

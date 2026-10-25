@@ -4,67 +4,112 @@
 #include <stddef.h>
 #include "base_types.h"
 
+/** Nombre de manettes gérées (identifiants WinMM 0 et 1). */
+#define FT_JOYSTICK_COUNT 2
+/** Nombre de boutons lus par manette (un masque par bouton). */
+#define FT_JOYSTICK_BUTTON_COUNT 32
+
 #pragma pack(push, 4)
-typedef struct FtWinmmJoyInfoExPartial {
-    unsigned long size_00;          /* 0x00 */
-    unsigned long flags_04;         /* 0x04 */
-    unsigned long x_position_08;    /* 0x08 */
-    unsigned long y_position_0c;    /* 0x0C */
-    unsigned long z_position_10;    /* 0x10 */
-    unsigned long r_position_14;    /* 0x14 */
-    unsigned long u_position_18;    /* 0x18 */
-    unsigned long v_position_1c;    /* 0x1C */
-    unsigned long buttons_20;       /* 0x20 */
-    unsigned long button_number_24; /* 0x24 */
-    unsigned long pov_28;           /* 0x28 */
-    unsigned long reserved1_2c;     /* 0x2C */
-    unsigned long reserved2_30;     /* 0x30 */
-} FtWinmmJoyInfoExPartial;
+/** JOYINFOEX de WinMM (mmsystem.h), 52 octets. */
+typedef struct FtWinmmJoyInfoEx {
+    unsigned long size;
+    unsigned long flags;
+    unsigned long x_position;
+    unsigned long y_position;
+    unsigned long z_position;
+    unsigned long r_position;
+    unsigned long u_position;
+    unsigned long v_position;
+    unsigned long buttons;          /**< Un bit par bouton enfoncé. */
+    unsigned long button_number;
+    unsigned long pov;
+    unsigned long reserved1;
+    unsigned long reserved2;
+} FtWinmmJoyInfoEx;
 
-typedef struct FtWinmmJoyInfoCursorPartial {
-    unsigned long flags_00;         /* 0x00 */
-    unsigned long x_position_04;    /* 0x04 */
-    unsigned long y_position_08;    /* 0x08 */
-    unsigned long z_position_0c;    /* 0x0C */
-    unsigned long r_position_10;    /* 0x10 */
-    unsigned long u_position_14;    /* 0x14 */
-    unsigned long v_position_18;    /* 0x18 */
-    unsigned long buttons_1c;       /* 0x1C */
-    unsigned long button_number_20; /* 0x20 */
-    unsigned long pov_24;           /* 0x24 */
-    unsigned long reserved1_28;     /* 0x28 */
-    unsigned long reserved2_2c;     /* 0x2C */
-    unsigned long reserved3_30;     /* 0x30 */
-} FtWinmmJoyInfoCursorPartial;
+/** JOYCAPSA de WinMM (mmsystem.h), 404 octets ; bornes des axes et nombre de boutons. */
+typedef struct FtWinmmJoyCapsA {
+    unsigned short manufacturer_id;
+    unsigned short product_id;
+    char product_name[32];
+    unsigned long x_min;            /**< +36 */
+    unsigned long x_max;
+    unsigned long y_min;
+    unsigned long y_max;
+    unsigned long z_min;
+    unsigned long z_max;
+    unsigned long button_count;
+    unsigned long period_min;
+    unsigned long period_max;
+    unsigned long r_min;            /**< +72 */
+    unsigned long r_max;
+    unsigned long u_min;
+    unsigned long u_max;
+    unsigned long v_min;
+    unsigned long v_max;
+    unsigned long caps;             /**< +96 : JOYCAPS_HASZ (1), HASR (2), HASU (4), HASV (8), HASPOV (16). */
+    unsigned long max_axes;
+    unsigned long axis_count;
+    unsigned long max_buttons;      /**< +108 */
+    char registry_key[32];
+    char oem_vxd[260];
+} FtWinmmJoyCapsA;
 
-typedef struct FtJoystickRuntimeStatePartial {
-    long present_00;              /* 0x00 */
-    long enabled_04;              /* 0x04 */
-    long query_mode_08;           /* 0x08 */
-    long button_count_0c;         /* 0x0C */
-    short x_axis_10;              /* 0x10 */
-    short y_axis_12;              /* 0x12 */
-    short z_axis_14;              /* 0x14 */
-    short r_axis_16;              /* 0x16 */
-    short u_axis_18;              /* 0x18 */
-    short v_axis_1a;              /* 0x1A */
-    short raw_extra_axis_1c;      /* 0x1C */
-    short optional_axes_1e;       /* 0x1E */
-    unsigned char button_20[36];  /* 0x20 */
-} FtJoystickRuntimeStatePartial;
+/**
+ * État d'une manette lu par le jeu, enregistrement d'origine de 68 octets. Axes en pourcentage
+ * (-100 à 100), boutons à 0 ou 1.
+ */
+typedef struct FtJoystickState {
+    long is_present;                /**< 1 si joyGetDevCapsA a réussi. */
+    long is_enabled;                /**< 1 si un joueur utilise cette manette (réglages du menu). */
+    long query_mode;                /**< 1 : joyGetPosEx avec JOY_RETURNALL (0x8FF), sinon flags à 0. */
+    long button_count;              /**< Mis à 4 à l'initialisation ; borne la lecture des boutons. */
+    short x_axis;                   /**< +0x10 */
+    short y_axis;
+    short z_axis;
+    short r_axis;
+    short u_axis;
+    short v_axis;
+    short pov;                      /**< +0x1C : dwPOV recopié tel quel. */
+    short optional_axes;            /**< +0x1E : wCaps de JOYCAPSA (axes z, r, u, v et pov présents). */
+    unsigned char buttons[FT_JOYSTICK_BUTTON_COUNT]; /**< +0x20 */
+    short max_buttons;              /**< +0x40 : wMaxButtons de JOYCAPSA ; jamais relu. */
+    unsigned char padding[2];
+} FtJoystickState;
+
+/** Les deux manettes et les masques des 32 boutons (1, 2, 4... 0x80000000). */
+typedef struct FtJoystickDevices {
+    FtJoystickState joysticks[FT_JOYSTICK_COUNT];
+    unsigned long button_masks[FT_JOYSTICK_BUTTON_COUNT]; /**< +0x88 */
+} FtJoystickDevices;
+
+/** Constantes des axes, en .rdata à l'origine : étendue et centre en pourcentage. */
+typedef struct FtJoystickAxisConstants {
+    double span_percent;            /**< 200 : une course complète de l'axe. */
+    double center_percent;          /**< 100 : retranché pour centrer l'axe sur zéro. */
+} FtJoystickAxisConstants;
 #pragma pack(pop)
 
+typedef char FtJoystickStateSizeCheck[sizeof(FtJoystickState) == 68 ? 1 : -1];
+typedef char FtJoystickDevicesSizeCheck[sizeof(FtJoystickDevices) == 264 ? 1 : -1];
+typedef char FtWinmmJoyCapsASizeCheck[offsetof(FtWinmmJoyCapsA, max_buttons) == 108 ? 1 : -1];
+typedef char FtWinmmJoyInfoExSizeCheck[sizeof(FtWinmmJoyInfoEx) == 52 ? 1 : -1];
 
-extern unsigned char g_FtObservedAbsoluteData_004BA9E8[264];
-extern unsigned char g_joystick_caps_query_buffer[404];
-extern unsigned char g_joystick_query_records[104];
-extern const unsigned char g_FtRdataConstantBlock_0047AEE0[];
-extern double g_FtObservedPlayerScale_0050F548[2];
-extern double g_FtObservedPlayerScale_0050F558[2];
-extern double g_FtObservedPlayerScale_0050F568[2];
-extern double g_FtObservedPlayerScale_0050F578[2];
-extern double g_FtObservedPlayerScale_0050F588[2];
-extern double g_FtObservedPlayerScale_0050F598[2];
+/** État des deux manettes. Origine : 0x004BA9E8. */
+extern FtJoystickDevices g_joystick_devices;
+/** Tampon de joyGetDevCapsA, partagé par les deux manettes. Origine : 0x0050F5A8. */
+extern FtWinmmJoyCapsA g_joystick_caps_query_buffer;
+/** Tampons de joyGetPosEx, un par manette. Origine : 0x0050F740. */
+extern FtWinmmJoyInfoEx g_joystick_query_records[FT_JOYSTICK_COUNT];
+/** Étendue et centre des axes. Origine : 0x0047AEE0. */
+extern const FtJoystickAxisConstants g_joystick_axis_constants;
+/** Facteurs de conversion des axes en pourcentage (200 / (max - min)), un par manette. Origine : 0x0050F548 à 0x0050F598. */
+extern double g_joystick_r_axis_scale[FT_JOYSTICK_COUNT];
+extern double g_joystick_x_axis_scale[FT_JOYSTICK_COUNT];
+extern double g_joystick_y_axis_scale[FT_JOYSTICK_COUNT];
+extern double g_joystick_z_axis_scale[FT_JOYSTICK_COUNT];
+extern double g_joystick_u_axis_scale[FT_JOYSTICK_COUNT];
+extern double g_joystick_v_axis_scale[FT_JOYSTICK_COUNT];
 
 
 long ft_platform_initialize_joystick_input_devices(void);

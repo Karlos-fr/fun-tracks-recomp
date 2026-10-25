@@ -23,10 +23,6 @@ typedef long (*FtNoArgInt32Fn)(void);
 typedef int (*FtNoArgIntFn)(void);
 typedef long (*FtConfigureTargetFn)(unsigned long, unsigned long, unsigned long, unsigned long, unsigned long);
 
-typedef struct FtDirectDrawSurfaceRecord {
-    unsigned long fields[12];
-} FtDirectDrawSurfaceRecord;
-
 
 extern int ft_platform_register_direct_draw_backend_callbacks(void);
 extern int ft_render_register_software_renderer_callbacks(void);
@@ -64,37 +60,23 @@ extern FtFn1 g_software_renderer_slot44_by_offset;
 extern FtFn1 g_software_renderer_apply_config;
 extern FtFn1 g_software_renderer_get_config;
 
-/* The three record pools are one datum owned by this unit (the loops run
- * from one pool into the next):
- * 5 first records (0x0050E688), the primary record (0x0050E778) and
- * 20 second records (0x0050E7A8..0x0050EB68). */
-#define FT_DIRECTDRAW_FIRST_RECORDS \
-    ((FtDirectDrawSurfaceRecord *)g_FtGraphicsSurfaceStateByOffset50E688)
-#define FT_DIRECTDRAW_PRIMARY_RECORD \
-    ((FtDirectDrawSurfaceRecord *)(g_FtGraphicsSurfaceStateByOffset50E688 + 240))
-#define FT_DIRECTDRAW_SECOND_RECORDS \
-    ((FtDirectDrawSurfaceRecord *)(g_FtGraphicsSurfaceStateByOffset50E688 + 288))
-#define FT_DIRECTDRAW_SECOND_RECORDS_END \
-    ((FtDirectDrawSurfaceRecord *)((g_FtGraphicsSurfaceStateByOffset50E688 + 288) + 960))
-
-extern unsigned char g_FtGraphicsSurfaceStateByOffset50E688[1248];
-
+/* Vide un enregistrement de surface et le range dans la réserve pool. */
 static __inline void InitializeDirectDrawSurfaceRecord(
-    FtDirectDrawSurfaceRecord *record,
-    unsigned long field_28)
+    FtGraphicsSurfaceRecord *record,
+    unsigned long pool)
 {
-    record->fields[0] = 0;
-    record->fields[1] = 0;
-    record->fields[2] = 0;
-    record->fields[3] = 0;
-    record->fields[4] = 0;
-    record->fields[5] = 0;
-    record->fields[6] = 0;
-    record->fields[7] = 0;
-    record->fields[8] = 0;
-    record->fields[9] = 0;
-    record->fields[10] = field_28;
-    record->fields[11] = 0;
+    record->active = 0;
+    record->restore_pending = 0;
+    record->locked = 0;
+    record->lock_mode = 0;
+    record->lock_address = 0;
+    record->pixels = 0;
+    record->pitch_bytes = 0;
+    record->width = 0;
+    record->height = 0;
+    record->color_depth = 0;
+    record->pool = pool;
+    record->surface = 0;
 }
 
 
@@ -161,7 +143,6 @@ long ft_render_software_renderer_apply_config_dispatch(unsigned long a0);
 extern int32_t g_graphics_width;
 extern int32_t g_graphics_height;
 extern int32_t g_graphics_color_depth;
-extern int32_t g_FtGraphicsOptionByOffset4BA6E4;
-extern long g_FtFramePresentationModeByOffset4949A4;
-extern unsigned char g_FtGraphicsSurfaceStateByOffset50E688[1248];
+/** Nombre de tampons arrière demandés à DirectDraw en plein écran (1 à 4). Origine : 0x004BA6E4. */
+extern int32_t g_graphics_back_buffer_count;
 #endif

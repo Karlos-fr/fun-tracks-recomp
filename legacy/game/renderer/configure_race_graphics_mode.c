@@ -5,7 +5,7 @@
 /* Recomp (étape 3) : les quatre réglages du mode (0x004BA6D8-0x004BA6E7) sont écrits par leur nom,
  * et non plus à travers une structure posée sur g_graphics_width. */
 extern long g_graphics_mode_selection;
-extern int32_t g_FtGraphicsOptionByOffset4BA6E4;
+extern int32_t g_graphics_back_buffer_count;
 extern int32_t g_graphics_color_depth;
 extern int32_t g_graphics_height;
 
@@ -20,7 +20,7 @@ int32_t __cdecl ft_gfx_configure_race_graphics_mode(void)
         g_graphics_width = 320;
         g_graphics_height = 200;
         g_graphics_color_depth = 8;
-        g_FtGraphicsOptionByOffset4BA6E4 = 1;
+        g_graphics_back_buffer_count = 1;
         if (!ft_render_graphics_backend_dispatch08()) {
             sprintf(((char *)g_graphics_error_buffer_anchor),"Cannot use this graphics mode.\n");
             g_FtInitializationStatusByOffset54F970 = 1;
@@ -44,7 +44,7 @@ int32_t __cdecl ft_gfx_configure_race_graphics_mode(void)
         g_graphics_width = 640;
         g_graphics_height = 480;
         g_graphics_color_depth = 8;
-        g_FtGraphicsOptionByOffset4BA6E4 = 1;
+        g_graphics_back_buffer_count = 1;
         if (!ft_render_graphics_backend_dispatch08()) {
             sprintf(((char *)g_graphics_error_buffer_anchor),"Cannot use this graphics mode.\n");
             g_FtInitializationStatusByOffset54F970 = 1;
@@ -68,7 +68,7 @@ int32_t __cdecl ft_gfx_configure_race_graphics_mode(void)
         g_graphics_width = 800;
         g_graphics_height = 600;
         g_graphics_color_depth = 8;
-        g_FtGraphicsOptionByOffset4BA6E4 = 1;
+        g_graphics_back_buffer_count = 1;
         if (!ft_render_graphics_backend_dispatch08()) {
             sprintf(((char *)g_graphics_error_buffer_anchor),"Cannot use this graphics mode.\n");
             g_FtInitializationStatusByOffset54F970 = 1;

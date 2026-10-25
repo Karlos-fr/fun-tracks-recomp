@@ -42,7 +42,7 @@ typedef struct FtLongPairPartial {
 extern double g_FtInputRateBField4BE8A0;
 extern unsigned char g_FtObservedAbsoluteData_004BE578[20];
 extern FtAddress32 g_FtRendererSavedCurrentObject4C5320;
-extern unsigned char g_FtObservedAbsoluteData_004BA9E8[264];
+#include "platform/joystick_devices.h"
 extern unsigned char g_FtObservedAbsoluteData_0047DC40[4];
 extern unsigned char g_FtObservedAbsoluteData_0047DC60[4];
 extern unsigned char g_FtObservedAbsoluteData_004BE560[16];
@@ -76,7 +76,6 @@ extern unsigned char g_FtObservedAbsoluteData_004BF550[24];
 extern FtAddress32 g_input_state_byte_table_base;
 extern int ft_render_restore_graphics_surfaces(void);
 extern double ft_gfx_update_and_read_clamped_application_time_delta(void);
-extern void ft_platform_poll_joystick_input_state(void);
 extern void ft_platform_poll_direct_input_events(void);
 extern void ft_gfx_no_op_after_direct_input_poll(void);
 extern void ft_gfx_apply_animated_menu_framebuffer_ripple(double position);
@@ -118,7 +117,7 @@ extern long g_game_skip_display_mode_prepass_once;
 extern FtAddress32 g_game_main_render_state_address;
 extern FtAddress32 g_game_active_palette_buffer_address;
 extern unsigned long g_FtDisplayModeIndexByOffset4BE730;
-extern unsigned char g_FtGraphicsSurfaceStateByOffset50E688[1248];
+#include "platform/graphics.h"
 extern FtAddress32 g_FtSoftwareFramebufferByOffset4BE840;
 extern FtAddress32 g_gfx_active_level_shadow_data;
 extern long g_sound_card_warning_acknowledged;

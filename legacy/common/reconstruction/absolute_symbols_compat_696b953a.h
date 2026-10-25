@@ -43,7 +43,7 @@ extern uint8_t g_keyboard_code_to_text[84]; /* 0x004BA658, proven */
 extern int32_t g_graphics_width; /* 0x004BA6D8, proven */
 extern int32_t g_graphics_height; /* 0x004BA6DC, proven */
 extern int32_t g_graphics_color_depth; /* 0x004BA6E0, proven */
-extern int32_t g_FtGraphicsOptionByOffset4BA6E4; /* 0x004BA6E4, proven_role_not_named */
+extern int32_t g_graphics_back_buffer_count; /* 0x004BA6E4, proven_role_not_named */
 extern FtAddress32 g_FtHeaderCompatByOffset004BA6F0; /* 0x004BA6F0, proven */
 extern const char g_FtReadMode; /* 0x004BA78C, proven */
 extern int32_t g_sound_system_state; /* 0x004BA79C, proven */
@@ -83,14 +83,14 @@ extern int32_t g_application_subsystems_initialized; /* 0x004C5390, proven */
 extern FtAddress32 g_game_main_window; /* 0x004C539C, proven */
 extern int32_t g_FtRasterizerFlagByOffset50DD6C; /* 0x0050DD6C, proven_role_not_named */
 extern FtAddress32 g_keyboard_text_ring_cursor; /* 0x0050DE10, proven */
-extern FtCodePtr32 g_FtKeyboardEventHookByOffset50DE14; /* 0x0050DE14, proven_role_not_named */
+extern FtCodePtr32 g_keyboard_event_hook; /* 0x0050DE14, proven_role_not_named */
 extern uint8_t g_keyboard_text_ring[32]; /* 0x0050DE18, proven */
 extern uint8_t g_FtKeyboardTextRingWrap; /* 0x0050DE38, proven */
 extern uint8_t g_keyboard_key_states[256]; /* 0x0050DE60, proven */
-extern uint32_t g_FtDirectInputValueByOffset50DF64; /* 0x0050DF64, proven_role_not_named */
-extern uint32_t g_FtDirectInputValueByOffset50E274; /* 0x0050E274, proven_role_not_named */
-extern FtCodePtr32 g_FtInputPollHookByOffset50E678; /* 0x0050E678, proven_role_not_named */
-extern FtAddress32 g_FtDirectInputTimerContextByOffset50E67C; /* 0x0050E67C, proven_role_not_named */
+extern uint32_t g_keyboard_repeat_delay_ms; /* 0x0050DF64, proven_role_not_named */
+extern uint32_t g_keyboard_repeat_interval_ms; /* 0x0050E274, proven_role_not_named */
+extern FtCodePtr32 g_direct_input_timer_poll_hook; /* 0x0050E678, proven_role_not_named */
+extern FtAddress32 g_direct_input_timer_period_ms; /* 0x0050E67C, proven_role_not_named */
 extern FtCodePtr32 g_graphics_backend_slot00_by_offset; /* 0x0050EB68, proven */
 extern FtCodePtr32 g_graphics_backend_initialize; /* 0x0050EB6C, proven */
 extern FtCodePtr32 g_graphics_backend_slot08_by_offset; /* 0x0050EB70, proven */

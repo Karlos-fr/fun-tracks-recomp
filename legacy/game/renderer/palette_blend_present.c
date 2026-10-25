@@ -11,8 +11,8 @@
 
 
 #define FT_FRAME_PRESENTATION_MODE g_FtFramePresentationModeByOffset4949A4
-#define FT_PRIMARY_SURFACE_RECORD ((unsigned long)(g_FtGraphicsSurfaceStateByOffset50E688 + 240))
-#define FT_SOFTWARE_SURFACE_STATE ((unsigned long)g_FtGraphicsSurfaceStateByOffset50E688)
+#define FT_PRIMARY_SURFACE_RECORD ((unsigned long)&g_graphics_surface_records.primary)
+#define FT_SOFTWARE_SURFACE_STATE ((unsigned long)g_graphics_surface_records.back_buffers)
 #define FT_FRAME_WIDTH g_frame_width
 #define FT_FRAME_HEIGHT g_frame_height
 #define FT_FRAME_BUFFER g_frame_buffer

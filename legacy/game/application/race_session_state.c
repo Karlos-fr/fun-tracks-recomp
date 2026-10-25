@@ -4,9 +4,9 @@
 
 /* Macros shared with the file this one was split from. */
 #define FT_TRACK_RECORD_VALUE_004BA9EC \
-    FT_DWORD_IN(g_FtObservedAbsoluteData_004BA9E8, 4)
+    g_joystick_devices.joysticks[0].is_enabled
 #define FT_TRACK_RECORD_VALUE_004BAA30 \
-    FT_DWORD_IN((g_FtObservedAbsoluteData_004BA9E8 + 64), 8)
+    g_joystick_devices.joysticks[1].is_enabled
 #define FT_UNKNOWN_00525E2C \
     (*(float *)(void *)(g_FtObservedAbsoluteData_00525E18 + 20))
 #define FT_UNKNOWN_005285D0 \

@@ -98,7 +98,7 @@ int32_t ft_app_apply_selected_graphics_mode(void)
         g_graphics_width = 320;
         g_graphics_height = 200;
         g_graphics_color_depth = 8;
-        g_FtGraphicsOptionByOffset4BA6E4 = 1;
+        g_graphics_back_buffer_count = 1;
         if (ft_render_graphics_backend_dispatch08() != 0) {
             goto done;
         }
@@ -111,7 +111,7 @@ int32_t ft_app_apply_selected_graphics_mode(void)
         g_graphics_width = 640;
         g_graphics_height = 480;
         g_graphics_color_depth = 8;
-        g_FtGraphicsOptionByOffset4BA6E4 = 1;
+        g_graphics_back_buffer_count = 1;
         if (ft_render_graphics_backend_dispatch08() != 0) {
             goto done;
         }
@@ -124,7 +124,7 @@ int32_t ft_app_apply_selected_graphics_mode(void)
         g_graphics_width = 800;
         g_graphics_height = 600;
         g_graphics_color_depth = 8;
-        g_FtGraphicsOptionByOffset4BA6E4 = 1;
+        g_graphics_back_buffer_count = 1;
         if (ft_render_graphics_backend_dispatch08() != 0) {
             goto done;
         }

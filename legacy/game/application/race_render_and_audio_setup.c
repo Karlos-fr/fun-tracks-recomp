@@ -238,9 +238,9 @@ void ft_app_apply_race_renderer_resource_set(void)
     (*(double *)((uint8_t *)FT_TRACK_LAP_RECORD_ANCHOR + \
         FT_SELECTED_TRACK_INDEX * FT_TRACK_RECORD_STRIDE))
 #define FT_TRACK_RECORD_VALUE_004BA9EC \
-    FT_DWORD_IN(g_FtObservedAbsoluteData_004BA9E8, 4)
+    g_joystick_devices.joysticks[0].is_enabled
 #define FT_TRACK_RECORD_VALUE_004BAA30 \
-    FT_DWORD_IN((g_FtObservedAbsoluteData_004BA9E8 + 64), 8)
+    g_joystick_devices.joysticks[1].is_enabled
 #define FT_UNKNOWN_00525E2C \
     FT_DWORD_IN(g_FtObservedAbsoluteData_00525E18, 20)
 #define FT_UNKNOWN_005285D0 \

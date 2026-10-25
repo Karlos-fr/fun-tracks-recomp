@@ -1712,7 +1712,7 @@ int ft_app_initialize_game_core(void)
     g_graphics_width = 640;
     g_graphics_height = 480;
     g_graphics_color_depth = 8;
-    g_FtGraphicsOptionByOffset4BA6E4 = 1;
+    g_graphics_back_buffer_count = 1;
     if (ft_render_graphics_backend_dispatch08() == 0) {
         sprintf(g_graphics_error_buffer_anchor, "Cannot set graphics mode.\n");
         g_FtInitializationStatusByOffset54F970 = 1;
@@ -1722,7 +1722,7 @@ int ft_app_initialize_game_core(void)
     g_graphics_width = 320;
     g_graphics_height = 200;
     g_graphics_color_depth = 8;
-    g_FtGraphicsOptionByOffset4BA6E4 = 1;
+    g_graphics_back_buffer_count = 1;
     if (ft_render_graphics_backend_dispatch08() == 0) {
         sprintf(g_graphics_error_buffer_anchor, "Cannot set graphics mode.\n");
         g_FtInitializationStatusByOffset54F970 = 1;

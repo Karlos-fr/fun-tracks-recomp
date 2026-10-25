@@ -118,7 +118,7 @@ extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
 extern FtAddress32 g_FtColorLookupTableByOffset525E64;
 extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
 extern FtAddress32 g_gfx_byte_band_lookup_arena_index;
-extern int g_FtGraphicsOptionByOffset4BA6E4;
+extern int g_graphics_back_buffer_count;
 extern int g_graphics_width;
 extern int g_graphics_height;
 extern int g_graphics_color_depth;

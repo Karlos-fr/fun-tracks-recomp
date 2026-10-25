@@ -127,7 +127,7 @@ extern int32_t g_application_clock_milliseconds;
 
 extern int32_t g_net_active_direct_play_player_count;
 
-extern uint8_t g_FtObservedAbsoluteData_004BA9E8[264];
+#include "platform/joystick_devices.h"
 extern uint8_t g_FtObservedAbsoluteData_004C5336[4];
 extern uint8_t g_FtObservedAbsoluteData_004BF550[24];
 extern uint8_t g_menu_resource_descriptor[32];
@@ -306,15 +306,15 @@ void ft_app_update_and_render_main_menu(void)
         }
     }
 
-    (*(long *)(g_FtObservedAbsoluteData_004BA9E8 + 4)) = 1;
+    g_joystick_devices.joysticks[0].is_enabled = 1;
     eax = g_settings_menu.player_controls[0];
     if ((long)eax <= 0) {
-        (*(long *)(g_FtObservedAbsoluteData_004BA9E8 + 4)) = 0;
+        g_joystick_devices.joysticks[0].is_enabled = 0;
     }
-    (*(long *)((g_FtObservedAbsoluteData_004BA9E8 + 64) + 8)) = 1;
+    g_joystick_devices.joysticks[1].is_enabled = 1;
     eax = g_settings_menu.player_controls[1];
     if ((long)eax <= 0) {
-        (*(long *)((g_FtObservedAbsoluteData_004BA9E8 + 64) + 8)) = 0;
+        g_joystick_devices.joysticks[1].is_enabled = 0;
     }
 
     eax = (*(long *)(g_FtObservedAbsoluteData_004C5336 + 0));

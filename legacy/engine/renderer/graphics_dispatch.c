@@ -5,25 +5,25 @@
 /* Origine : 0x00456B70 InitializeDirectDrawSurfaceRecordPools. */
 long ft_render_initialize_direct_draw_surface_record_pools(void)
 {
-    FtDirectDrawSurfaceRecord *record;
+    FtGraphicsSurfaceRecord *record;
 
-    record = FT_DIRECTDRAW_PRIMARY_RECORD;
+    record = &g_graphics_surface_records.primary;
     do {
-        InitializeDirectDrawSurfaceRecord(record, 0);
+        InitializeDirectDrawSurfaceRecord(record, FT_GRAPHICS_SURFACE_POOL_PRIMARY);
         ++record;
-    } while (record < FT_DIRECTDRAW_SECOND_RECORDS);
+    } while (record < g_graphics_surface_records.offscreen);
 
-    record = FT_DIRECTDRAW_FIRST_RECORDS;
+    record = g_graphics_surface_records.back_buffers;
     do {
-        InitializeDirectDrawSurfaceRecord(record, 1);
+        InitializeDirectDrawSurfaceRecord(record, FT_GRAPHICS_SURFACE_POOL_BACK_BUFFER);
         ++record;
-    } while (record < FT_DIRECTDRAW_PRIMARY_RECORD);
+    } while (record < &g_graphics_surface_records.primary);
 
-    record = FT_DIRECTDRAW_SECOND_RECORDS;
+    record = g_graphics_surface_records.offscreen;
     do {
-        InitializeDirectDrawSurfaceRecord(record, 2);
+        InitializeDirectDrawSurfaceRecord(record, FT_GRAPHICS_SURFACE_POOL_OFFSCREEN);
         ++record;
-    } while (record < FT_DIRECTDRAW_SECOND_RECORDS_END);
+    } while (record < g_graphics_surface_records.offscreen + FT_GRAPHICS_MAX_OFFSCREEN_SURFACES);
 
     return 1;
 }
@@ -284,15 +284,12 @@ int32_t g_graphics_width=640;
 int32_t g_graphics_height=480;
 /* Origine : 0x004BA6E0 g_FtGraphicsColorDepth. */
 int32_t g_graphics_color_depth=8;
-// GLOBAL: FUNWIN 0x004BA6E4
-int32_t g_FtGraphicsOptionByOffset4BA6E4=1;
+/* Origine : 0x004BA6E4 g_FtGraphicsOptionByOffset4BA6E4. */
+int32_t g_graphics_back_buffer_count=1;
 
-/* Defined by game_lifecycle_graphics.c (0x004949A4). */
-extern long g_FtFramePresentationModeByOffset4949A4;
+/* Origine : 0x0050E688 g_FtGraphicsSurfaceStateByOffset50E688. */
+FtGraphicsSurfaceRecords g_graphics_surface_records;
 
-// GLOBAL: FUNWIN 0x0050E688
-unsigned char g_FtGraphicsSurfaceStateByOffset50E688[1248];
-
-/* Unread words closing the file's data (0, then 1.0f). */
-// GLOBAL: FUNWIN 0x004BA6E8
-unsigned char g_FtObservedAbsoluteData_004BA6E8[8] = { 0, 0, 0, 0, 0, 0, 0x80, 0x3F };
+/** Deux mots jamais lus qui ferment les données du module d'origine (0, puis 1.0f). */
+/* Origine : 0x004BA6E8 g_FtObservedAbsoluteData_004BA6E8. */
+unsigned char g_graphics_dispatch_trailing_words[8] = { 0, 0, 0, 0, 0, 0, 0x80, 0x3F };

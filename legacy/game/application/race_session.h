@@ -90,7 +90,7 @@ extern long g_FtRaceStateFlagByOffset563DA8;
 extern long g_FtRaceStateFlagByOffset563DB4;
 extern long g_ui_confirmation_prompt_mode;
 extern long g_participant_quit_handled[8];
-extern unsigned char g_FtObservedAbsoluteData_004BA9E8[264];
+#include "platform/joystick_devices.h"
 extern unsigned char g_FtObservedAbsoluteData_00525E18[24];
 extern unsigned char g_FtObservedAbsoluteData_00527F40[44];
 extern unsigned char g_FtObservedAbsoluteData_005285C4[16];

@@ -96,7 +96,7 @@ extern int32_t g_app_screenshot_sequence_number;
 
 
 extern long g_FtFramePresentationModeByOffset4949A4;
-extern unsigned char g_FtGraphicsSurfaceStateByOffset50E688[1248];
+#include "platform/graphics.h"
 
 long ft_gfx_present_frame(void);
 long ft_gfx_present_frame_impl(void);

@@ -21,7 +21,7 @@ extern long ft_audio_initialize_active_sound_voice_pool(FtAddress32 state);
 extern FtSoundOutputRegions *ft_audio_lock_sound_output_regions(void);
 extern long ft_audio_mix_active_sounds_into_output_regions(
     FtSoundOutputRegions *regions,
-    FtSoundMixerStatePartial *mixer);
+    FtSoundMixerPoolView *mixer);
 extern long ft_audio_unlock_sound_output_buffer_and_advance_cursor(void);
 extern FtAddress32 ft_audio_resolve_sound_resource(
     unsigned long bank_index,
@@ -44,21 +44,21 @@ long ft_audio_initialize_sound_system(
         return 0;
     }
 
-    g_FtSoundBackendConfigByOffset5C5408 = config->field_00;
-    g_FtSoundBackendConfigByOffset5C540C = config->field_04;
+    g_sound_lead_block_count = config->field_00;
+    g_sound_config_unread_value = config->field_04;
     if (ft_audio_initialize_direct_sound() == 0) {
         g_sound_disabled = 1;
         return 1;
     }
 
     g_sound_system_state = 1;
-    g_FtSoundMixerConfigByOffset5C5442 = (short)config->field_04;
-    g_FtSoundMixerConfigByOffset5C5440 = (short)config->field_08;
-    g_FtSoundMixerConfigByOffset5C5444 = g_FtSoundBackendOutputByOffset5C53F0;
-    g_FtSoundMixerConfigByOffset5C5448 = g_FtSoundBackendOutputByOffset5C53F4;
-    g_FtSoundMixerConfigByOffset5C544C = g_FtSoundBackendOutputByOffset5C53F8;
-    g_FtSoundMixerConfigByOffset5C5450 = g_FtSoundBackendOutputByOffset5C53FC;
-    g_FtSoundMixerConfigByOffset5C5454 = g_FtSoundBackendOutputByOffset5C5400;
+    g_sound_mixer_request_unread_value = (short)config->field_04;
+    g_sound_mixer_request_scale_rows = (short)config->field_08;
+    g_sound_mixer_request_sample_rate = g_sound_output_sample_rate;
+    g_sound_mixer_request_sample_bits = g_sound_output_sample_bits;
+    g_sound_mixer_request_is_stereo = g_sound_output_is_stereo;
+    g_sound_mixer_request_block_frames = g_sound_output_block_frames;
+    g_sound_mixer_request_is_16_bit = g_sound_output_is_16_bit;
     if (ft_audio_initialize_sound_mixer() == 0) {
         (void)ft_audio_release_all_sound_resource_banks();
         (void)ft_audio_shutdown_direct_sound();
@@ -86,7 +86,7 @@ long ft_audio_process_sound_queue(void)
         while (regions != 0) {
             (void)ft_audio_mix_active_sounds_into_output_regions(
                 regions,
-                (FtSoundMixerStatePartial *)&g_audio_active_sound_voice_pool);
+                (FtSoundMixerPoolView *)&g_audio_active_sound_voice_pool);
             (void)ft_audio_unlock_sound_output_buffer_and_advance_cursor();
             regions = ft_audio_lock_sound_output_regions();
         }
@@ -251,35 +251,35 @@ char g_audio_sound_version_string[] = "1.00.1";
 long g_sound_system_state = -1;
 
 
-// GLOBAL: FUNWIN 0x005C5408
-unsigned long g_FtSoundBackendConfigByOffset5C5408;
+/* Origine : 0x005C5408 g_FtSoundBackendConfigByOffset5C5408. */
+unsigned long g_sound_lead_block_count;
 
 /* Origine : 0x0050ED40 g_FtSoundDisabled. */
 long g_sound_disabled;
 
-// GLOBAL: FUNWIN 0x005C5440
-short g_FtSoundMixerConfigByOffset5C5440;
+/* Origine : 0x005C5440 g_FtSoundMixerConfigByOffset5C5440. */
+short g_sound_mixer_request_scale_rows;
 
-// GLOBAL: FUNWIN 0x005C5442
-short g_FtSoundMixerConfigByOffset5C5442;
+/* Origine : 0x005C5442 g_FtSoundMixerConfigByOffset5C5442. */
+short g_sound_mixer_request_unread_value;
 
-// GLOBAL: FUNWIN 0x005C5444
-unsigned long g_FtSoundMixerConfigByOffset5C5444;
+/* Origine : 0x005C5444 g_FtSoundMixerConfigByOffset5C5444. */
+unsigned long g_sound_mixer_request_sample_rate;
 
-// GLOBAL: FUNWIN 0x005C5448
-unsigned long g_FtSoundMixerConfigByOffset5C5448;
+/* Origine : 0x005C5448 g_FtSoundMixerConfigByOffset5C5448. */
+unsigned long g_sound_mixer_request_sample_bits;
 
-// GLOBAL: FUNWIN 0x005C544C
-unsigned long g_FtSoundMixerConfigByOffset5C544C;
+/* Origine : 0x005C544C g_FtSoundMixerConfigByOffset5C544C. */
+unsigned long g_sound_mixer_request_is_stereo;
 
-// GLOBAL: FUNWIN 0x005C5450
-uint32_t g_FtSoundMixerConfigByOffset5C5450;
+/* Origine : 0x005C5450 g_FtSoundMixerConfigByOffset5C5450. */
+uint32_t g_sound_mixer_request_block_frames;
 
-// GLOBAL: FUNWIN 0x005C5454
-unsigned long g_FtSoundMixerConfigByOffset5C5454;
+/* Origine : 0x005C5454 g_FtSoundMixerConfigByOffset5C5454. */
+unsigned long g_sound_mixer_request_is_16_bit;
 
-// GLOBAL: FUNWIN 0x005C540C
-unsigned long g_FtSoundBackendConfigByOffset5C540C;
+/* Origine : 0x005C540C g_FtSoundBackendConfigByOffset5C540C. */
+unsigned long g_sound_config_unread_value;
 
 /* Origine : 0x0050ED44 g_FtSoundResourceBankTableAddress. */
 FtAddress32 g_sound_resource_bank_table_address;
