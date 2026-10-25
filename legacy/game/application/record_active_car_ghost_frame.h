@@ -1,0 +1,9 @@
+/* Original file of RecordActiveCarGhostFrame; its declarations stay in
+ * application/race_session.h.
+ */
+#ifndef FT_APPLICATION_RECORD_ACTIVE_CAR_GHOST_FRAME_H
+#define FT_APPLICATION_RECORD_ACTIVE_CAR_GHOST_FRAME_H
+
+#include "application/race_session.h"
+
+#endif

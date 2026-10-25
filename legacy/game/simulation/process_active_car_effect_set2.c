@@ -1,0 +1,191 @@
+/* ProcessActiveCarEffectSet2 (0x004338D0). Original file: pool
+ * 0x0047A3C0-0x0047A3E7; ProcessActiveCarEffectSet3 repeats 1024 (0x0047A3C8
+ * here, 0x0047A400 there).
+ */
+#include "simulation/process_active_car_effect_set2.h"
+
+/* process active car effect set2 */
+
+/* Compute both offsets before the coordinate conversions. This real inline
+ * boundary and the consumed distance restore the original x87 lifetimes in
+ * MSVC 4.2; it is not a separately identified original routine. */
+static __inline void FtProjectSurfaceEffectOffset(
+    FtEffectSet2CarPartial *projection_car, double *offset_x, double *offset_z)
+{
+    double projection_angle;
+    double projection_distance;
+
+    projection_angle = projection_car->heading_0f8 + 1.5707963267949;
+    projection_distance = *(long *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_DISTANCE_TABLE_4338D0 +
+        FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_PARTICIPANT_TABLE_4338D0[
+            g_FtActiveRaceParticipantIndex * 19] * 48 + 8);
+    *offset_x = cos(projection_angle) * projection_distance;
+    projection_distance *= sin(projection_angle);
+    *offset_z = projection_distance;
+}
+
+// FUNCTION: FUNWIN 0x004338D0
+/*
+ * Emits four dynamic type-1 effects around the active car when its current
+ * surface state is accepted by the classification table.
+ *
+ * Parameters: none.
+ * Returns: nothing.
+ */
+void ProcessActiveCarEffectSet2(void)
+{
+    FtEffectSet2CarPartial *car;
+    long state;
+    long one_value;
+    double lateral_x;
+    double lateral_z;
+
+    car = &FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_CARS_4338D0[g_FtActiveRaceParticipantIndex];
+    if (car->field_278 != 1) {
+        return;
+    }
+
+    state = car->slot_158;
+    if (state < 0 || state > 39) {
+        state = car->slot_15c;
+        if (state < 0 || state > 39) {
+            state = 0;
+        }
+    }
+
+    one_value = 1;
+    /* Original MOV CL / CMP CL,BL compares only one byte. */
+    if (((unsigned char *)((unsigned char *)g_FtCarEffectStateConfiguration + 0x78))[state] != (unsigned char)one_value) {
+        return;
+    }
+
+    /* Direct command-array writes keep the original absolute stores and
+     * their scheduling under MSVC 4.2. Keep all four emission blocks. */
+    /* Effect 1: retain this repeated block in original order. */
+    FtProjectSurfaceEffectOffset(car, &lateral_x, &lateral_z);
+    g_FtDynamicEffectCommand[0] = one_value;
+    g_FtDynamicEffectCommand[1] = (long)((car->field_068 + lateral_x) * 1024.0);
+    g_FtDynamicEffectCommand[2] = (long)(car->position_y_008 * 1024.0);
+    g_FtDynamicEffectCommand[3] = (long)((car->field_070 + lateral_z) * 1024.0);
+    g_FtDynamicEffectCommand[4] = (long)(((double)GenerateUnitRandomFloat() * 2.0 -
+        1.0) * 1024.0);
+    g_FtDynamicEffectCommand[5] = -1024;
+    g_FtDynamicEffectCommand[6] = (long)(((double)GenerateUnitRandomFloat() * 2.0 -
+        1.0) * 1024.0);
+    /* Natural field order keeps the first zero after the random FMUL in
+     * MSVC 4.2. The emitted stores retain the original 8/7/9/11/10 order. */
+    g_FtDynamicEffectCommand[7] = 1024;
+    g_FtDynamicEffectCommand[8] = 0;
+    g_FtDynamicEffectCommand[9] = 4;
+    g_FtDynamicEffectCommand[10] = 0;
+    g_FtDynamicEffectCommand[11] = 204;
+    g_FtDynamicEffectCommand[12] = (long)(((double)GenerateUnitRandomFloat() * 50.0 +
+        50.0) * 1024.0);
+    g_FtDynamicEffectCommand[13] = (long)(((double)GenerateUnitRandomFloat() * 2.0 +
+        2.0) * 1024.0);
+    g_FtDynamicEffectCommand[15] = 0;
+    g_FtDynamicEffectCommand[16] = 0;
+    g_FtDynamicEffectCommand[17] = 0;
+    g_FtDynamicEffectCommand[18] = 0;
+    g_FtDynamicEffectCommand[19] = 0;
+    g_FtDynamicEffectCommand[20] = 0;
+    g_FtDynamicEffectCommand[21] = 0;
+    g_FtDynamicEffectCommand[14] = (long)(void *)&g_FtActiveCarSurfaceEffectResourceAnchor;
+    g_FtDynamicEffectCommand[22] = 40;
+
+    InsertDynamicWorldObject(g_FtDynamicEffectCommand);
+    car = &FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_CARS_4338D0[g_FtActiveRaceParticipantIndex];
+    /* Effect 2: retain this repeated block in original order. */
+    FtProjectSurfaceEffectOffset(car, &lateral_x, &lateral_z);
+    g_FtDynamicEffectCommand[0] = one_value;
+    g_FtDynamicEffectCommand[1] = (long)((car->field_068 - lateral_x) * 1024.0);
+    g_FtDynamicEffectCommand[2] = (long)(car->position_y_008 * 1024.0);
+    g_FtDynamicEffectCommand[3] = (long)((car->field_070 - lateral_z) * 1024.0);
+    g_FtDynamicEffectCommand[4] = (long)(((double)GenerateUnitRandomFloat() * 2.0 -
+        1.0) * 1024.0);
+    g_FtDynamicEffectCommand[5] = -1024;
+    g_FtDynamicEffectCommand[6] = (long)(((double)GenerateUnitRandomFloat() * 2.0 -
+        1.0) * 1024.0);
+    g_FtDynamicEffectCommand[8] = 0;
+    g_FtDynamicEffectCommand[10] = 0;
+    g_FtDynamicEffectCommand[7] = 1024;
+    g_FtDynamicEffectCommand[9] = 4;
+    g_FtDynamicEffectCommand[11] = 204;
+
+    g_FtDynamicEffectCommand[12] = (long)(((double)GenerateUnitRandomFloat() * 50.0 +
+        50.0) * 1024.0);
+    g_FtDynamicEffectCommand[13] = (long)(((double)GenerateUnitRandomFloat() * 2.0 +
+        2.0) * 1024.0);
+    g_FtDynamicEffectCommand[15] = 0;
+    g_FtDynamicEffectCommand[16] = 0;
+    g_FtDynamicEffectCommand[17] = 0;
+    g_FtDynamicEffectCommand[18] = 0;
+    g_FtDynamicEffectCommand[19] = 0;
+    g_FtDynamicEffectCommand[20] = 0;
+    g_FtDynamicEffectCommand[14] = (long)(void *)&g_FtActiveCarSurfaceEffectResourceAnchor;
+    g_FtDynamicEffectCommand[22] = 40;
+    g_FtDynamicEffectCommand[21] = 0;
+    InsertDynamicWorldObject(g_FtDynamicEffectCommand);
+    car = &FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_CARS_4338D0[g_FtActiveRaceParticipantIndex];
+    /* Effect 3: retain this repeated block in original order. */
+    FtProjectSurfaceEffectOffset(car, &lateral_x, &lateral_z);
+    g_FtDynamicEffectCommand[0] = one_value;
+    g_FtDynamicEffectCommand[1] = (long)((car->field_048 + lateral_x) * 1024.0);
+    g_FtDynamicEffectCommand[2] = (long)(car->position_y_008 * 1024.0);
+    g_FtDynamicEffectCommand[3] = (long)((car->field_050 + lateral_z) * 1024.0);
+    g_FtDynamicEffectCommand[4] = (long)(((double)GenerateUnitRandomFloat() * 2.0 -
+        1.0) * 1024.0);
+    g_FtDynamicEffectCommand[5] = -1024;
+    g_FtDynamicEffectCommand[6] = (long)(((double)GenerateUnitRandomFloat() * 2.0 -
+        1.0) * 1024.0);
+    g_FtDynamicEffectCommand[8] = 0;
+    g_FtDynamicEffectCommand[7] = 1024;
+    g_FtDynamicEffectCommand[9] = 4;
+    g_FtDynamicEffectCommand[11] = 204;
+    g_FtDynamicEffectCommand[10] = 0;
+    g_FtDynamicEffectCommand[12] = (long)(((double)GenerateUnitRandomFloat() * 50.0 +
+        50.0) * 1024.0);
+    g_FtDynamicEffectCommand[13] = (long)(((double)GenerateUnitRandomFloat() * 2.0 +
+        2.0) * 1024.0);
+    g_FtDynamicEffectCommand[15] = 0;
+    g_FtDynamicEffectCommand[16] = 0;
+    g_FtDynamicEffectCommand[17] = 0;
+    g_FtDynamicEffectCommand[18] = 0;
+    g_FtDynamicEffectCommand[19] = 0;
+    g_FtDynamicEffectCommand[20] = 0;
+    g_FtDynamicEffectCommand[14] = (long)(void *)&g_FtActiveCarSurfaceEffectResourceAnchor;
+    g_FtDynamicEffectCommand[22] = 40;
+    g_FtDynamicEffectCommand[21] = 0;
+    InsertDynamicWorldObject(g_FtDynamicEffectCommand);
+    car = &FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_CARS_4338D0[g_FtActiveRaceParticipantIndex];
+    /* Effect 4: retain this repeated block in original order. */
+    FtProjectSurfaceEffectOffset(car, &lateral_x, &lateral_z);
+    g_FtDynamicEffectCommand[0] = one_value;
+    g_FtDynamicEffectCommand[1] = (long)((car->field_048 - lateral_x) * 1024.0);
+    g_FtDynamicEffectCommand[2] = (long)(car->position_y_008 * 1024.0);
+    g_FtDynamicEffectCommand[3] = (long)((car->field_050 - lateral_z) * 1024.0);
+    g_FtDynamicEffectCommand[4] = (long)(((double)GenerateUnitRandomFloat() * 2.0 -
+        1.0) * 1024.0);
+    g_FtDynamicEffectCommand[5] = -1024;
+    g_FtDynamicEffectCommand[6] = (long)(((double)GenerateUnitRandomFloat() * 2.0 -
+        1.0) * 1024.0);
+    g_FtDynamicEffectCommand[8] = 0;
+    g_FtDynamicEffectCommand[7] = 1024;
+    g_FtDynamicEffectCommand[9] = 4;
+    g_FtDynamicEffectCommand[11] = 204;
+    g_FtDynamicEffectCommand[10] = 0;
+    g_FtDynamicEffectCommand[12] = (long)(((double)GenerateUnitRandomFloat() * 50.0 +
+        50.0) * 1024.0);
+    g_FtDynamicEffectCommand[13] = (long)(((double)GenerateUnitRandomFloat() * 2.0 +
+        2.0) * 1024.0);
+    g_FtDynamicEffectCommand[15] = 0;
+    g_FtDynamicEffectCommand[16] = 0;
+    g_FtDynamicEffectCommand[17] = 0;
+    g_FtDynamicEffectCommand[18] = 0;
+    g_FtDynamicEffectCommand[19] = 0;
+    g_FtDynamicEffectCommand[20] = 0;
+    g_FtDynamicEffectCommand[14] = (long)(void *)&g_FtActiveCarSurfaceEffectResourceAnchor;
+    g_FtDynamicEffectCommand[22] = 40;
+    g_FtDynamicEffectCommand[21] = 0;
+    InsertDynamicWorldObject(g_FtDynamicEffectCommand);
+}

@@ -1,0 +1,278 @@
+/* Audit 2026-10-17: reconstructed bodies 0x0040C930-0x0040CDC4 inclusive; 1 physical run(s).
+ * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
+/*
+ * Canada/menu resource loading unit.
+ *
+ * Probable original compilation unit: 0x0040C930-0x0040CD40
+ * Compiler profile: MSVC 4.2 /O2 /G5
+ */
+
+/* Compiled as C++ for operator new and delete (0x004695E0, 0x004695F0,
+ * called by the original routines); every name keeps C linkage. */
+extern "C" {
+
+#include "application/menu_canada_resources.h"
+#include "application/menu_text_tables.h"
+
+/* Double view of the menu preview phase at 0x004BF570 (low dword symbol
+ * (*(long *)g_FtObservedAbsoluteData_004BF570), high dword g_FtMenuPlacementStateB). */
+#define FT_MENU_PREVIEW_PHASE (*(double *)(void *)&(*(long *)g_FtObservedAbsoluteData_004BF570))
+
+extern long g_FtObservedAbsoluteData_004BE734;
+
+extern long g_FtObservedAbsoluteData_004BE814;
+
+// FUNCTION: FUNWIN 0x0040C930
+/*
+ * Loads the default front-end resources, prepares Canada texture/shadow lookup
+ * data and initializes the menu car object records.
+ *
+ * Parameters: none.
+ * Returns: nothing.
+ */
+void InitializeMenuCanadaSceneResources(void)
+{
+    unsigned long *fill;
+    long fill_count;
+    long text_width;
+    long size;
+    FtAddress32 allocation;
+    FtAddress32 *aligned_slot;
+    long render_state;
+    FtAddress32 object_records;
+    long object_offset;
+    long mesh_cursor;
+    long zero_value;
+
+    fill = (unsigned long *)(uintptr_t)g_FtSoftwareFramebufferByOffset4BE840;
+    fill_count = 16000;
+    do {
+        *fill++ = 0xfbfbfbfbu;
+        --fill_count;
+    } while (fill_count != 0);
+
+    text_width = MeasureLftTextWidth(
+        ((const char * *)((unsigned char *)&g_FtMenuTextsByLanguage + 0xb8))[(*(long *)(g_FtObservedAbsoluteData_004BE5F4 + 0x18)) * 50],
+        g_FtSystemFontHandles[7]);
+    RenderLftText(
+        ((const char * *)((unsigned char *)&g_FtMenuTextsByLanguage + 0xb8))[(*(long *)(g_FtObservedAbsoluteData_004BE5F4 + 0x18)) * 50],
+        g_FtSystemFontHandles[7],
+        160 - text_width / 2,
+        94);
+
+    PresentSoftwareFramebuffer();
+    GraphicsBackendDispatch30((*(FtAddress32 *)(g_FtObservedAbsoluteData_004BE5A8 + 0x8)));
+
+    g_FtCanadaTextureLoadBuffer =
+        (FtAddress32)(uintptr_t)operator new(1966079);
+    g_FtCanadaShadowWorkspaceAllocation =
+        (FtAddress32)(uintptr_t)operator new(196607);
+
+    g_FtRenderSequenceRecordTableByteSize = GetFileSizeByPath("baltazar\\data\\default.psq");
+    g_FtRenderSequenceRecordTable = (FtAddress32)(uintptr_t)operator new(
+        (unsigned long)((g_FtRenderSequenceRecordTableByteSize / 4) * 4));
+    ReadExactFileSliceAtOffset(
+        "baltazar\\data\\default.psq",
+        (void *)(uintptr_t)g_FtRenderSequenceRecordTable,
+        (unsigned long)g_FtRenderSequenceRecordTableByteSize,
+        0);
+    g_FtRenderSequenceRecordIndex = 0;
+    g_FtRenderSequenceFrameIndex = 0;
+
+    (g_FtObservedAbsoluteData_004BE734) = GetFileSizeByPath("baltazar\\data\\test.pfm");
+    (*(FtAddress32 *)(g_FtObservedAbsoluteData_004BE5F4 + 0x4)) = (FtAddress32)(uintptr_t)operator new(
+        (unsigned long)(((g_FtObservedAbsoluteData_004BE734) / 4) * 4 + 4));
+    ReadExactFileSliceAtOffset(
+        "baltazar\\data\\test.pfm",
+        (void *)(uintptr_t)(*(FtAddress32 *)(g_FtObservedAbsoluteData_004BE5F4 + 0x4)),
+        (unsigned long)(g_FtObservedAbsoluteData_004BE734),
+        0);
+
+    LoadCanadaTextureFilesIntoPageTable();
+    LoadCanadaShadowDataAndBuildShadeTable();
+    InitializeScriptPlayerFromLiChunks(
+        (void *)(uintptr_t)(*(FtAddress32 *)(g_FtObservedAbsoluteData_004BE5F4 + 0x4)),
+        g_FtCanadaTexturePageTableAnchor,
+        g_FtCanadaShadowTables);
+
+    FT_MENU_PREVIEW_PHASE = 0.0;
+
+    g_FtMenuCarPlacementFileSize = GetFileSizeByPath("baltazar\\data\\menucar.plc");
+    (*(FtAddress32 *)(g_FtObservedAbsoluteData_004BE5F4 + 0x10)) = (FtAddress32)(uintptr_t)operator new(
+        (unsigned long)((g_FtMenuCarPlacementFileSize / 4) * 4 + 4));
+    ReadExactFileSliceAtOffset(
+        "baltazar\\data\\menucar.plc",
+        (void *)(uintptr_t)(*(FtAddress32 *)(g_FtObservedAbsoluteData_004BE5F4 + 0x10)),
+        (unsigned long)g_FtMenuCarPlacementFileSize,
+        0);
+
+    (*(long *)(g_FtObservedAbsoluteData_004BF570 + 0x8)) = GetFileSizeByPath("baltazar\\data\\menucar.msh");
+    (*(FtAddress32 *)g_FtObservedAbsoluteData_004BE5F4) = (FtAddress32)(uintptr_t)operator new(
+        (unsigned long)(((*(long *)(g_FtObservedAbsoluteData_004BF570 + 0x8)) / 4) * 4 + 4));
+    ReadExactFileSliceAtOffset(
+        "baltazar\\data\\menucar.msh",
+        (void *)(uintptr_t)(*(FtAddress32 *)g_FtObservedAbsoluteData_004BE5F4),
+        (unsigned long)(*(long *)(g_FtObservedAbsoluteData_004BF570 + 0x8)),
+        0);
+
+    (g_FtObservedAbsoluteData_004BE814) = GetFileSizeByPath("baltazar\\data\\menucar.tex");
+    (*(FtAddress32 *)g_FtObservedAbsoluteData_004BE658) = (FtAddress32)(uintptr_t)operator new(
+        (unsigned long)((g_FtObservedAbsoluteData_004BE814) + 65536));
+    allocation = (*(FtAddress32 *)g_FtObservedAbsoluteData_004BE658) + 65535u;
+    allocation &= 0xffff0000u;
+    aligned_slot = (*(FtAddress32 * *)&g_FtWorldDwordPool1000);
+    *aligned_slot = allocation;
+    ReadExactFileSliceAtOffset(
+        "baltazar\\data\\menucar.tex",
+        (void *)(uintptr_t)*(*(FtAddress32 * *)&g_FtWorldDwordPool1000),
+        (unsigned long)(g_FtObservedAbsoluteData_004BE814),
+        0);
+
+    BuildTextureMipmaps(
+        (FtAddress32)(uintptr_t)(*(FtAddress32 * *)&g_FtWorldDwordPool1000),
+        500,
+        0,
+        0,
+        64,
+        64,
+        100,
+        g_FtActiveLevelShadowData,
+        (*(FtAddress32 *)(g_FtObservedAbsoluteData_004BE5A8 + 0x8)));
+
+    render_state = g_FtMainRenderStateAddress;
+    *(double *)(uintptr_t)(render_state + 0) = 1000.0;
+    render_state = g_FtMainRenderStateAddress;
+    *(double *)(uintptr_t)(render_state + 8) = 1100.0;
+    render_state = g_FtMainRenderStateAddress;
+    *(double *)(uintptr_t)(render_state + 16) = 800.0;
+    render_state = g_FtMainRenderStateAddress;
+    *(long *)(uintptr_t)(render_state + 112) = 1000;
+    render_state = g_FtMainRenderStateAddress;
+    *(long *)(uintptr_t)(render_state + 116) = 1000;
+    render_state = g_FtMainRenderStateAddress;
+    *(long *)(uintptr_t)(render_state + 120) = 1000;
+    render_state = g_FtMainRenderStateAddress;
+    *(long *)(uintptr_t)(render_state + 124) = 0;
+    render_state = g_FtMainRenderStateAddress;
+    *(long *)(uintptr_t)(render_state + 156) =
+        (long)g_FtDisplayDimensions[g_FtDisplayModeIndexByOffset4BE730 * 2] / 2;
+    render_state = g_FtMainRenderStateAddress;
+    *(double *)(uintptr_t)(render_state + 48) = 1.0;
+
+    object_offset = 0;
+    zero_value = 0;
+    mesh_cursor = 0;
+    /* For-loop increments retain the original argument-push scheduling. */
+    for (; object_offset < 352; object_offset += 32, mesh_cursor += 20) {
+        object_records = g_FtMenuWorldObjectRecords;
+        *(long *)(uintptr_t)(object_records + object_offset + 4) = 1000;
+        object_records = g_FtMenuWorldObjectRecords;
+        *(long *)(uintptr_t)(object_records + object_offset + 8) = 1000;
+        object_records = g_FtMenuWorldObjectRecords;
+        *(long *)(uintptr_t)(object_records + object_offset + 12) = 1000;
+        object_records = g_FtMenuWorldObjectRecords;
+        *(long *)(uintptr_t)(object_records + object_offset + 16) = zero_value;
+        object_records = g_FtMenuWorldObjectRecords;
+        *(long *)(uintptr_t)(object_records + object_offset + 20) = zero_value;
+        object_records = g_FtMenuWorldObjectRecords;
+        *(long *)(uintptr_t)(object_records + object_offset + 24) = zero_value;
+        AllocateWorldSpatialObject(
+            g_FtMenuWorldObjectRecords + object_offset,
+            (*(FtAddress32 *)g_FtObservedAbsoluteData_004BE5F4) +
+                (*(long *)(uintptr_t)((*(FtAddress32 *)(g_FtObservedAbsoluteData_004BE5F4 + 0x10)) + mesh_cursor + 4) * 4),
+            zero_value,
+            zero_value,
+            zero_value,
+            -1,
+            zero_value);
+    }
+}
+
+#if !defined(FT_MENU_CANADA_SCENE_BODY_ONLY)
+// FUNCTION: FUNWIN 0x0040CCA0
+long LoadCanadaTextureFilesIntoPageTable(void)
+{
+    const char *file_name;
+    long file_size;
+    FtAddress32 destination;
+    long page_count;
+    long pages_remaining;
+    FtAddress32 *page_entry;
+
+    destination = g_FtCanadaTextureLoadBuffer;
+    destination += FT_CANADA_TEXTURE_PAGE_SIZE - 1;
+    page_count = 0;
+    destination &= ~(FT_CANADA_TEXTURE_PAGE_SIZE - 1);
+    file_name = g_FtCanadaTextureFileNames;
+
+    do {
+        file_size = GetFileSizeByPath(file_name);
+        if (file_size <= 0) {
+            return -1;
+        }
+        if (file_size > FT_CANADA_TEXTURE_MAX_FILE_SIZE) {
+            file_size = FT_CANADA_TEXTURE_MAX_FILE_SIZE;
+        }
+
+        ReadExactFileSliceAtOffset(
+            file_name,
+            (void *)(uintptr_t)destination,
+            (unsigned long)file_size,
+            0);
+
+        if (file_size > 0) {
+            page_entry = g_FtCanadaTexturePageTableAnchor + page_count;
+            pages_remaining = (long)(
+                (unsigned long)(file_size + FT_CANADA_TEXTURE_PAGE_SIZE - 1) >> 16);
+            page_count += pages_remaining;
+            do {
+                *page_entry++ = destination;
+                destination += FT_CANADA_TEXTURE_PAGE_SIZE;
+                --pages_remaining;
+            } while (pages_remaining != 0);
+        }
+
+        file_name += FT_CANADA_TEXTURE_PATH_STRIDE;
+    } while (file_name < g_FtCanadaTextureFileNames + FT_CANADA_TEXTURE_FILE_COUNT * FT_CANADA_TEXTURE_PATH_STRIDE);
+
+    (g_FtCanadaTexturePageTableAnchor)[page_count] = 0u;
+    return 0;
+}
+
+// FUNCTION: FUNWIN 0x0040CD40
+long LoadCanadaShadowDataAndBuildShadeTable(void)
+{
+    unsigned char *cursor;
+    long shade;
+
+    cursor = (unsigned char *)(uintptr_t)(
+        (g_FtCanadaShadowWorkspaceAllocation +
+         FT_CANADA_SHADOW_BLOCK_SIZE - 1u) &
+        ~(FT_CANADA_SHADOW_BLOCK_SIZE - 1u));
+    g_FtCanadaShadowTables[0] = (FtAddress32)(uintptr_t)cursor;
+    ReadExactFileSliceAtOffset(
+        g_FtCanadaShadowFileName,
+        cursor,
+        FT_CANADA_SHADOW_BLOCK_SIZE,
+        0);
+
+    cursor += FT_CANADA_SHADOW_BLOCK_SIZE;
+    g_FtCanadaShadowTables[1] = (FtAddress32)(uintptr_t)cursor;
+    shade = 0;
+    do {
+        *cursor++ = (unsigned char)shade;
+        ++shade;
+    } while (shade < FT_CANADA_SHADE_ROW_SIZE);
+
+    shade = 1;
+    do {
+        memset(cursor, (char)shade, FT_CANADA_SHADE_ROW_SIZE);
+        cursor += FT_CANADA_SHADE_ROW_SIZE;
+        ++shade;
+    } while (shade < FT_CANADA_SHADE_ROW_SIZE);
+
+    return g_FtCanadaShadowTables[2] = 0;
+}
+#endif
+
+} /* extern "C" */

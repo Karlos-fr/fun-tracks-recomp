@@ -1,0 +1,194 @@
+/* ProcessActiveCarEffectSet1 (0x004333E0). Original file: pool
+ * 0x0047A380-0x0047A3BF; ProcessActiveCarEffectSet2 repeats 1024 (0x0047A3A0
+ * here, 0x0047A3C8 there).
+ */
+#include "simulation/process_active_car_effect_set1.h"
+
+// FUNCTION: FUNWIN 0x004333E0
+/*
+ * Emits two dynamic type-8 effects from one of four active-car effect slots.
+ *
+ * Parameters: none.
+ * Returns: nothing.
+ */
+void ProcessActiveCarEffectSet1(void)
+{
+    /* Keep the participant byte offset separate from the table offset.
+     * Together with direct command access, this preserves the EBP address
+     * chain in the emission loop under MSVC 4.2. */
+    int participant_offset;
+    int table_index;
+    int emit_count;
+    long slot_state;
+    /* Shorter final-block input lifetimes recover its x87 form. */
+    double local_x;
+    long last_z;
+    int slot_index;
+    double local_z;
+    double scaled_z_velocity;
+    double heading_sin;
+    double heading_cos;
+    double offset_x;
+    double offset_z;
+    int vertical_base;
+    /* Keep random X in slot 0x10 and scaled X in slot 0x2C. */
+    double scaled_y_velocity;
+    double random_z;
+    int last_x;
+    double scaled_x_velocity;
+    double random_x;
+    /* Declaration position recovers the emission allocation. */
+    FtEffectSet1CarPartial *car;
+
+    car = &FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_CARS_4333E0[g_FtActiveRaceParticipantIndex];
+    /* AH,0x41 rejects equality, less-than and unordered. */
+    if (!(car->field_118 > 5.0)) {
+        return;
+    }
+    if (car->blocked_270 != 0) {
+        return;
+    }
+
+    slot_index = 0;
+
+slot_loop:
+    car = &FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_CARS_4333E0[g_FtActiveRaceParticipantIndex];
+    car->effect_active_360 = 0;
+
+    car = &FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_CARS_4333E0[g_FtActiveRaceParticipantIndex];
+    slot_state = car->slot_150;
+    if (slot_state == 6 || slot_state == 16 || slot_state == 26 ||
+            FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_GLOBAL_EFFECT_GATE_4333E0 == 1) {
+        if (slot_index == 0) {
+            heading_cos = cos(car->heading_0f8);
+            /* Participant stride is 19 words; table_index is a byte offset. */
+            table_index = FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_RACE_PARTICIPANT_INDEX_TABLE_4333E0[
+                g_FtActiveRaceParticipantIndex * 19] * 16;
+            local_z = *(long *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_Z_TABLE_4333E0 + table_index + 12);
+            heading_sin = sin(car->heading_0f8);
+            local_x = *(long *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_X_TABLE_4333E0 + table_index + 12);
+            offset_x = heading_cos * (double)local_z -
+                heading_sin * (double)local_x;
+            offset_z = heading_sin * (double)local_z +
+                heading_cos * (double)local_x;
+            car->effect_active_360 = 1;
+        }
+    }
+
+    car = &FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_CARS_4333E0[g_FtActiveRaceParticipantIndex];
+    slot_state = car->slot_154;
+    if (slot_state == 6 || slot_state == 16 || slot_state == 26 ||
+            FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_GLOBAL_EFFECT_GATE_4333E0 == 1) {
+        if (slot_index == 1) {
+            heading_cos = cos(car->heading_0f8);
+            /* Participant stride is 19 words; table_index is a byte offset. */
+            table_index = FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_RACE_PARTICIPANT_INDEX_TABLE_4333E0[
+                g_FtActiveRaceParticipantIndex * 19] * 16;
+            local_z = *(long *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_Z_TABLE_4333E0 + table_index + 8);
+            heading_sin = sin(car->heading_0f8);
+            local_x = *(long *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_X_TABLE_4333E0 + table_index + 8);
+            offset_x = heading_cos * (double)local_z -
+                heading_sin * (double)local_x;
+            offset_z = heading_sin * (double)local_z +
+                heading_cos * (double)local_x;
+            car->effect_active_360 = 1;
+        }
+    }
+
+    car = &FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_CARS_4333E0[g_FtActiveRaceParticipantIndex];
+    slot_state = car->slot_158;
+    if (slot_state == 6 || slot_state == 16 || slot_state == 26 ||
+            FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_GLOBAL_EFFECT_GATE_4333E0 == 1) {
+        if (slot_index == 2) {
+            heading_cos = cos(car->heading_0f8);
+            /* Participant stride is 19 words; table_index is a byte offset. */
+            table_index = FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_RACE_PARTICIPANT_INDEX_TABLE_4333E0[
+                g_FtActiveRaceParticipantIndex * 19] * 16;
+            local_z = *(long *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_Z_TABLE_4333E0 + table_index + 4);
+            heading_sin = sin(car->heading_0f8);
+            local_x = *(long *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_X_TABLE_4333E0 + table_index + 4);
+            offset_x = heading_cos * (double)local_z -
+                heading_sin * (double)local_x;
+            offset_z = heading_sin * (double)local_z +
+                heading_cos * (double)local_x;
+            car->effect_active_360 = 1;
+        }
+    }
+
+    car = &FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_CARS_4333E0[g_FtActiveRaceParticipantIndex];
+    slot_state = car->slot_15c;
+    if (slot_state == 6 || slot_state == 16 || slot_state == 26 ||
+            FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_GLOBAL_EFFECT_GATE_4333E0 == 1) {
+        if (slot_index == 3) {
+            heading_cos = cos(car->heading_0f8);
+            /* Participant stride is 19 words; table_index is a byte offset. */
+            table_index = FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_RACE_PARTICIPANT_INDEX_TABLE_4333E0[
+                g_FtActiveRaceParticipantIndex * 19] * 16;
+            last_z = *(long *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_Z_TABLE_4333E0 + table_index);
+            last_x = *(long *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_X_TABLE_4333E0 + table_index);
+            heading_sin = sin(car->heading_0f8);
+            offset_x = heading_cos * (double)last_z;
+            offset_x -= heading_sin * (double)last_x;
+            heading_cos *= (double)last_x;
+            heading_sin *= (double)last_z;
+            offset_z = heading_sin + heading_cos;
+            car->effect_active_360 = 1;
+        }
+    }
+
+    car = &FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_CARS_4333E0[g_FtActiveRaceParticipantIndex];
+    if (car->effect_active_360 == 1) {
+        scaled_x_velocity = car->field_018 * 0.2857142857142857;
+        scaled_y_velocity = (*(double *)&car->field_118) * 0.06666666666666667;
+        scaled_y_velocity += 1.0;
+        scaled_z_velocity = (*(double *)&car->field_028) * 0.2857142857142857;
+        vertical_base = (long)(scaled_y_velocity * 1024.0);
+        emit_count = 2;
+
+emit_loop:
+        random_x = (double)GenerateUnitRandomFloat() *
+            4.0 - 2.0;
+        random_z = (double)GenerateUnitRandomFloat() *
+            4.0 - 2.0;
+        /* Capture the byte offset before publishing the command type. */
+        participant_offset = g_FtActiveRaceParticipantIndex * sizeof(FtEffectSet1CarPartial);
+        g_FtDynamicEffectCommand[0] = 8;
+        car = (FtEffectSet1CarPartial *)((unsigned char *)g_FtCarStateBase + participant_offset);
+        g_FtDynamicEffectCommand[1] = (long)((car->position_x_000 + offset_x) *
+            1024.0);
+        g_FtDynamicEffectCommand[2] = (long)(car->position_y_008 * 1024.0);
+        g_FtDynamicEffectCommand[3] = (long)((car->position_z_010 + offset_z) *
+            1024.0);
+        g_FtDynamicEffectCommand[4] = (long)((random_x + scaled_x_velocity) *
+            1024.0);
+        g_FtDynamicEffectCommand[5] = vertical_base;
+        g_FtDynamicEffectCommand[6] = (long)((random_z + scaled_z_velocity) *
+            1024.0);
+        g_FtDynamicEffectCommand[12] = 0;
+        g_FtDynamicEffectCommand[13] = 0;
+        g_FtDynamicEffectCommand[14] = 0;
+        g_FtDynamicEffectCommand[7] = 983;
+        g_FtDynamicEffectCommand[8] = -153;
+        g_FtDynamicEffectCommand[9] = 125952;
+        g_FtDynamicEffectCommand[10] = -32;
+        g_FtDynamicEffectCommand[11] = 1;
+        g_FtDynamicEffectCommand[15] = (long)((double)GenerateUnitRandomFloat() *
+            100.0);
+        g_FtDynamicEffectCommand[16] = (long)((double)GenerateUnitRandomFloat() *
+            100.0);
+        g_FtDynamicEffectCommand[17] = (long)((double)GenerateUnitRandomFloat() *
+            100.0);
+        g_FtDynamicEffectCommand[18] = 0;
+        g_FtDynamicEffectCommand[19] = 60;
+        InsertDynamicWorldObject(g_FtDynamicEffectCommand);
+        --emit_count;
+        if (emit_count != 0) {
+            goto emit_loop;
+        }
+    }
+
+    ++slot_index;
+    if (slot_index < 4) {
+        goto slot_loop;
+    }
+}

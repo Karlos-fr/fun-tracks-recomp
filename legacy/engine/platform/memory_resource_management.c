@@ -1,0 +1,573 @@
+/* Audit 2026-10-17: reconstructed bodies 0x0045AE80-0x0045B613 inclusive; 1 physical run(s).
+ * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
+#include <stdlib.h>
+#include <string.h>
+#include "platform/memory_resource_management.h"
+
+/* Version string opening the file's data; no routine reads it. */
+// GLOBAL: FUNWIN 0x004BAB04
+char g_FtString004BAB04[] = "1.00.0";
+// GLOBAL: FUNWIN 0x005C5470
+FtAddress32 g_FtMemoryArenaTable[256];
+
+extern void *__cdecl malloc(size_t size);
+extern int PublishBuildInformation(void);
+extern int ResetDirectInputState(void);
+extern int InitializeRendererStateTables(void);
+extern int ConfigureGraphicsBackend(int backend);
+
+// FUNCTION: FUNWIN 0x0045AE80
+int __cdecl InitializeDefaultProfileState(void)
+{
+    memset(g_FtMemoryArenaTable, 0, 256 * sizeof(FtAddress32));
+    CreateNamedMemoryArena("DEFAULT");
+    return 1;
+}
+
+
+// FUNCTION: FUNWIN 0x0045AEB0
+long __cdecl CreateNamedMemoryArena(const char *name)
+{
+    FtMemoryArena *arena;
+    FtAddress32 *slot;
+    long index;
+    long length;
+
+    slot = g_FtMemoryArenaTable;
+    index = 0;
+    while (*slot != 0) {
+        ++slot;
+        ++index;
+        if (slot >= g_FtMemoryArenaTable + 256) {
+            break;
+        }
+    }
+    if (index == 256) {
+        return -1;
+    }
+
+    arena = (FtMemoryArena *)malloc(sizeof(FtMemoryArena));
+    if (arena == NULL) {
+        return -1;
+    }
+    g_FtMemoryArenaTable[index] = (FtAddress32)arena;
+
+    if (name != NULL) {
+        length = 0;
+        while (name[length] != '\0' && length < 63) {
+            arena->name[length] =
+                name[length];
+            ++length;
+        }
+        arena->name[length] = '\0';
+    } else {
+        arena->name[0] = '\0';
+    }
+
+    memset(arena->allocation_tables, 0,
+           sizeof(arena->allocation_tables));
+    return index;
+}
+
+// FUNCTION: FUNWIN 0x0045AF40
+FtAddress32 __cdecl AllocateNamedMemoryArenaBlock(long arena_index, unsigned long size)
+{
+    FtMemoryArena *arena;
+    FtMemoryArenaAllocationTable *table;
+    FtMemoryArenaAllocationPage *page;
+    long table_index, record_index, page_index;
+    FtMemoryArenaAllocationRecord *record;
+    void *allocation;
+    FtMemoryArenaAllocationTable **table_slot;
+    FtMemoryArenaAllocationPage **page_slot;
+    unsigned long *record_size;
+
+
+    arena = (FtMemoryArena *)g_FtMemoryArenaTable[arena_index];
+    table_slot = arena->allocation_tables;
+    table_index = 0;
+
+    while (*table_slot != 0 && table_index < 64) {
+        table = *table_slot;
+        page_index = 0;
+
+        while (table->pages[page_index] != 0) {
+            page_slot = &table->pages[page_index];
+            if (page_index >= 64) {
+                break;
+            }
+            page = *page_slot;
+            record_size = &page->records[0].size;
+            record_index = 0;
+
+            while (*record_size != 0 && record_index < 16) {
+                record_size += 2;
+                ++record_index;
+            }
+
+            if (record_index != 16) {
+                allocation = malloc(size);
+                if (allocation == 0) {
+                    return 0;
+                }
+                record = &page->records[record_index];
+                record->allocation = allocation;
+                record->size = size;
+                return (FtAddress32)allocation;
+            }
+            ++page_slot;
+            ++page_index;
+        }
+
+        if (page_index != 64) {
+            page = (FtMemoryArenaAllocationPage *)malloc(sizeof(FtMemoryArenaAllocationPage));
+            if (page == 0) {
+                return 0;
+            }
+            table->pages[page_index] = page;
+            {
+                long clear_count;
+                unsigned long *clear_ptr;
+                clear_ptr = &page->records[1].size;
+                clear_count = 15;
+                do {
+                    *clear_ptr = 0;
+                    clear_ptr += 2;
+                } while (--clear_count != 0);
+            }
+
+            allocation = malloc(size);
+            if (allocation == 0) {
+                return 0;
+            }
+            page->records[0].allocation = allocation;
+            page->records[0].size = size;
+            return (FtAddress32)allocation;
+        }
+
+        ++table_slot;
+        ++table_index;
+    }
+
+    if (table_index == 64) {
+        return 0;
+    }
+
+    table = (FtMemoryArenaAllocationTable *)malloc(sizeof(FtMemoryArenaAllocationTable));
+    if (table == 0) {
+        return 0;
+    }
+    arena->allocation_tables[table_index] = table;
+    memset(table, 0, sizeof(*table));
+
+    page = (FtMemoryArenaAllocationPage *)malloc(sizeof(FtMemoryArenaAllocationPage));
+    if (page == 0) {
+        return 0;
+    }
+    table->pages[0] = page;
+
+    for (record_index = 0; record_index < 16; ++record_index) {
+        page->records[record_index].size = 0;
+    }
+
+    allocation = malloc(size);
+    if (allocation == 0) {
+        return 0;
+    }
+    page->records[0].allocation = allocation;
+    page->records[0].size = size;
+    return (FtAddress32)allocation;
+}
+
+// FUNCTION: FUNWIN 0x0045B0E0
+/* Allocate a block from an arena and clear it.
+ * Parameters: arena_index selects the arena; byte_count is the block size.
+ * Returns: the block address, or 0.
+ * The clear is an __asm block (REP STOSD then REP STOSB): MSVC 4.2 gives the
+ * original bytes, and like the original no FPO record. */
+FtAddress32 __cdecl AllocateFromMemoryArena(long arena_index, unsigned long byte_count)
+{
+    FtAddress32 allocation;
+
+    allocation = AllocateNamedMemoryArenaBlock(arena_index, byte_count);
+    if (allocation != 0) {
+        __asm {
+            pushf
+            push edi
+            cld
+            mov edi, allocation
+            xor eax, eax
+            mov ecx, byte_count
+            shr ecx, 2
+            rep stos dword ptr [edi]
+            mov ecx, byte_count
+            and ecx, 3
+            rep stos byte ptr [edi]
+            pop edi
+            popf
+        }
+    }
+    return allocation;
+}
+
+// FUNCTION: FUNWIN 0x0045B130
+/*
+ * Parameters: arena_index selects an existing arena; allocation is the block
+ * address to find. Returns 1 after free and size reset, or 0 when absent.
+ * The address field is deliberately left unchanged, as in the original.
+ */
+long __cdecl ReleaseTrackedAllocation(unsigned long arena_index, FtAddress32 allocation)
+{
+    FtMemoryArenaAllocationPage **page_slot;
+    FtMemoryArenaAllocationRecord *record;
+    long table_index = 0;
+    FtMemoryArenaAllocationPage *page;
+    long page_index;
+    FtMemoryArenaAllocationTable **table_slot;
+    long record_index;
+
+    table_slot = ((FtMemoryArena *)g_FtMemoryArenaTable[arena_index])->allocation_tables;
+    do {
+        /* pages is the first member; keep a null table null until its test. */
+        page_slot = (FtMemoryArenaAllocationPage **)*table_slot;
+        if (page_slot != 0) {
+            page_index = 0;
+            do {
+                page = *page_slot;
+                if (page != 0) {
+                    record_index = 0;
+                    record = page->records;
+                    do {
+                        if (record->allocation == (void *)allocation) {
+                            free((void *)allocation);
+                            page->records[record_index].size = 0;
+                            return 1;
+                        }
+                        ++record;
+                        ++record_index;
+                    } while (record_index < 16);
+                }
+                ++page_slot;
+                ++page_index;
+            } while (page_index < 64);
+        }
+        ++table_slot;
+        ++table_index;
+    } while (table_index < 64);
+    return 0;
+}
+
+// FUNCTION: FUNWIN 0x0045B1B0
+long __cdecl ReleaseNamedMemoryArena(long arena_index)
+{
+    FtMemoryArena *arena;
+    FtMemoryArenaAllocationTable *table;
+    FtMemoryArenaAllocationPage *page;
+    long table_index;
+    long page_index;
+    long record_index;
+
+    arena = (FtMemoryArena *)g_FtMemoryArenaTable[arena_index];
+    for (table_index = 0; table_index < 64; ++table_index) {
+        if (arena->allocation_tables[table_index] == 0) {
+            continue;
+        }
+        table = arena->allocation_tables[table_index];
+        for (page_index = 0; page_index < 64; ++page_index) {
+            if (table->pages[page_index] == 0) {
+                continue;
+            }
+            page = table->pages[page_index];
+            for (record_index = 0; record_index < 16; ++record_index) {
+                if (page->records[record_index].size != 0) {
+                    free(page->records[record_index].allocation);
+                }
+            }
+            free(page);
+        }
+        free(table);
+    }
+    free(arena);
+    g_FtMemoryArenaTable[arena_index] = 0;
+    return 1;
+}
+
+// FUNCTION: FUNWIN 0x0045B270
+long __cdecl ReleaseAllNamedMemoryArenas(void)
+{
+    long index;
+
+    for (index = 0; index < 256; ++index) {
+        if (g_FtMemoryArenaTable[index] != 0) {
+            ReleaseNamedMemoryArena(index);
+        }
+    }
+    return 1;
+}
+
+// FUNCTION: FUNWIN 0x0045B2A0
+int PrepareApplicationSubsystems(void)
+{
+    PublishBuildInformation();
+    InitializeDefaultProfileState();
+    InitializeIndexedResourceState();
+    ResetDirectInputState();
+    InitializeRendererStateTables();
+    ConfigureGraphicsBackend(0);
+    return 1;
+}
+
+// FUNCTION: FUNWIN 0x0045B2D0
+long __cdecl ShutdownMemorySubsystem(void)
+{
+    ReleaseRegisteredMemoryResources();
+    ReleaseAllNamedMemoryArenas();
+    return 1;
+}
+
+// FUNCTION: FUNWIN 0x0045B2E0
+long __cdecl AcquireRegisteredMemoryResourceHandle(void)
+{
+    short cursor;
+    long index;
+
+    if (g_FtRegisteredMemoryResourcesInitialized[0] == 0) {
+        return -1;
+    }
+
+    cursor = g_FtRegisteredMemoryResourceFreeIndexCursor;
+    index = cursor;
+    if (index + 1 < 200) {
+        g_FtRegisteredMemoryResourceFreeIndexCursor = (short)(cursor + 1);
+        return (short)g_FtRegisteredMemoryResourceFreeIndices[index];
+    }
+
+    return -1;
+}
+
+// FUNCTION: FUNWIN 0x0045B320
+long __cdecl InitializeIndexedResourceState(void)
+{
+    long index;
+    unsigned short free_index;
+
+    if (g_FtRegisteredMemoryResourcesInitialized[0] == 1) {
+        return 1;
+    }
+
+    g_FtRegisteredMemoryResourcesInitialized[0] = 1;
+    memset(g_FtRegisteredMemoryResourceActive, 0, 200 * sizeof(long));
+
+    index = 0;
+    while (index < 200) {
+        free_index = (unsigned short)(index + 1);
+        ++index;
+        /* The original base is two bytes before FreeIndices (0x0051122E).
+         * Incrementing index first writes entries 1..200 from 0x00511230.
+         * Keep this bias: direct indexing changes the original instruction shape. */
+        ((unsigned short *)((char *)g_FtRegisteredMemoryResourceValue + 798))[index] = free_index;
+    }
+
+    g_FtRegisteredMemoryResourceFreeIndexCursor = 0;
+    return 1;
+}
+
+// FUNCTION: FUNWIN 0x0045B370
+long __cdecl ReleaseRegisteredMemoryResources(void)
+{
+    long byte_offset;
+    unsigned long category;
+
+    if (g_FtRegisteredMemoryResourcesInitialized[0] == 0) {
+        return 1;
+    }
+
+    byte_offset = 0;
+    category = 0x10000;
+    g_FtRegisteredMemoryResourcesInitialized[0] = 0;
+    do {
+        if (*(long *)((unsigned char *)
+                g_FtRegisteredMemoryResourceActive + byte_offset) == 1 &&
+            *(unsigned long *)((unsigned char *)
+                g_FtRegisteredMemoryResourceFlags + byte_offset) ==
+                    category) {
+            *(long *)((unsigned char *)
+                g_FtRegisteredMemoryResourceActive + byte_offset) = 0;
+            ((FtRegisteredMemoryResourceReleaseCallback)
+                *(FtCodePtr32 *)((unsigned char *)
+                    g_FtRegisteredMemoryResourceReleaseCallback +
+                    byte_offset))(
+                        *(unsigned long *)((unsigned char *)
+                            g_FtRegisteredMemoryResourceValue +
+                            byte_offset));
+        }
+        byte_offset += 4;
+    } while (byte_offset < 800);
+
+    byte_offset = 0;
+    category = 0x20000;
+    do {
+        if (*(long *)((unsigned char *)
+                g_FtRegisteredMemoryResourceActive + byte_offset) == 1 &&
+            *(unsigned long *)((unsigned char *)
+                g_FtRegisteredMemoryResourceFlags + byte_offset) ==
+                    category) {
+            *(long *)((unsigned char *)
+                g_FtRegisteredMemoryResourceActive + byte_offset) = 0;
+            ((FtRegisteredMemoryResourceReleaseCallback)
+                *(FtCodePtr32 *)((unsigned char *)
+                    g_FtRegisteredMemoryResourceReleaseCallback +
+                    byte_offset))(
+                        *(unsigned long *)((unsigned char *)
+                            g_FtRegisteredMemoryResourceValue +
+                            byte_offset));
+        }
+        byte_offset += 4;
+    } while (byte_offset < 800);
+
+    return 1;
+}
+
+// FUNCTION: FUNWIN 0x0045B410
+long __cdecl RegisterLftFontCleanupResourceFlag20000(unsigned long owner)
+{
+    long slot_index;
+    long inactive;
+
+    if (g_FtRegisteredMemoryResourcesInitialized[0] == 0) {
+        return 0;
+    }
+
+    slot_index = 0;
+    inactive = 0;
+    do {
+        if (slot_index == 200) {
+            return -1;
+        }
+        if (g_FtRegisteredMemoryResourceActive[slot_index] == inactive) {
+            break;
+        }
+        ++slot_index;
+    } while (slot_index <= 200);
+
+    g_FtRegisteredMemoryResourceActive[slot_index] = 1;
+    g_FtRegisteredMemoryResourceFlags[slot_index] = 0x20000;
+    g_FtRegisteredMemoryResourceName[slot_index] =
+        g_FtLftFontCleanupName5C5460;
+    g_FtRegisteredMemoryResourceOwner[slot_index] = owner;
+    g_FtRegisteredMemoryResourceValue[slot_index] =
+        g_FtLftFontCleanupContext5C5468;
+    g_FtRegisteredMemoryResourceReleaseCallback[slot_index] =
+        g_FtLftFontCleanupCallback5C5464;
+    return slot_index;
+}
+
+// FUNCTION: FUNWIN 0x0045B490
+long __cdecl RegisterLftFontCleanupResourceFlag10000(unsigned long owner)
+{
+    long slot_index;
+    long inactive;
+
+    if (g_FtRegisteredMemoryResourcesInitialized[0] == 0) {
+        return 0;
+    }
+
+    slot_index = 0;
+    inactive = 0;
+    do {
+        if (slot_index == 200) {
+            return -1;
+        }
+        if (g_FtRegisteredMemoryResourceActive[slot_index] == inactive) {
+            break;
+        }
+        ++slot_index;
+    } while (slot_index <= 200);
+
+    g_FtRegisteredMemoryResourceActive[slot_index] = 1;
+    g_FtRegisteredMemoryResourceFlags[slot_index] = 0x10000;
+    g_FtRegisteredMemoryResourceName[slot_index] =
+        g_FtLftFontCleanupName5C5460;
+    g_FtRegisteredMemoryResourceOwner[slot_index] = owner;
+    g_FtRegisteredMemoryResourceValue[slot_index] =
+        g_FtLftFontCleanupContext5C5468;
+    g_FtRegisteredMemoryResourceReleaseCallback[slot_index] =
+        g_FtLftFontCleanupCallback5C5464;
+    return slot_index;
+}
+
+// FUNCTION: FUNWIN 0x0045B510
+long __cdecl ClearRegisteredMemoryResourceSlot(unsigned long slot_index)
+{
+    if (g_FtRegisteredMemoryResourcesInitialized[0] == 0) {
+        return 0;
+    }
+    g_FtRegisteredMemoryResourceActive[slot_index] = 0;
+    return 1;
+}
+
+
+// FUNCTION: FUNWIN 0x0045B540
+long __cdecl DeactivateRegisteredMemoryResourcesByOwner(unsigned long owner)
+{
+    long byte_offset;
+
+    if (g_FtRegisteredMemoryResourcesInitialized[0] == 0) {
+        return 0;
+    }
+
+    byte_offset = 0;
+    do {
+        if (*(long *)((unsigned char *)g_FtRegisteredMemoryResourceActive + byte_offset) == 1 &&
+            *(unsigned long *)((unsigned char *)g_FtRegisteredMemoryResourceOwner + byte_offset) == owner) {
+            *(long *)((unsigned char *)g_FtRegisteredMemoryResourceActive + byte_offset) = 0;
+        }
+        byte_offset += 4;
+    } while (byte_offset < 800);
+
+    return 1;
+}
+
+// FUNCTION: FUNWIN 0x0045B580
+long __cdecl ReleaseRegisteredMemoryResourceSlot(unsigned long slot_index)
+{
+    if (g_FtRegisteredMemoryResourcesInitialized[0] == 0) {
+        return 0;
+    }
+    g_FtRegisteredMemoryResourceActive[slot_index] = 0;
+    ((FtRegisteredMemoryResourceReleaseCallback)
+        g_FtRegisteredMemoryResourceReleaseCallback[slot_index])(
+            g_FtRegisteredMemoryResourceValue[slot_index]);
+    return 1;
+}
+
+// FUNCTION: FUNWIN 0x0045B5C0
+long __cdecl ReleaseRegisteredMemoryResourcesByOwner(unsigned long owner)
+{
+    long byte_offset;
+
+    if (g_FtRegisteredMemoryResourcesInitialized[0] == 0) {
+        return 0;
+    }
+
+    byte_offset = 0;
+    do {
+        if (*(long *)((unsigned char *)
+                g_FtRegisteredMemoryResourceActive + byte_offset) == 1 &&
+            *(unsigned long *)((unsigned char *)
+                g_FtRegisteredMemoryResourceOwner + byte_offset) == owner) {
+            *(long *)((unsigned char *)
+                g_FtRegisteredMemoryResourceActive + byte_offset) = 0;
+            ((FtRegisteredMemoryResourceReleaseCallback)
+                *(FtCodePtr32 *)((unsigned char *)
+                    g_FtRegisteredMemoryResourceReleaseCallback +
+                    byte_offset))(
+                        *(unsigned long *)((unsigned char *)
+                            g_FtRegisteredMemoryResourceValue +
+                            byte_offset));
+        }
+        byte_offset += 4;
+    } while (byte_offset < 800);
+
+    return 1;
+}

@@ -1,0 +1,8 @@
+#ifndef FUNTRACKS_UPLOAD_LEVEL_PALETTE_AND_SYNC_RENDER_STATE_H
+#define FUNTRACKS_UPLOAD_LEVEL_PALETTE_AND_SYNC_RENDER_STATE_H
+/* Shared renderer declarations live in race_render_runtime.h. */
+#include "renderer/race_render_runtime.h"
+
+void UploadLevelPaletteAndSyncRenderState(void);
+
+#endif

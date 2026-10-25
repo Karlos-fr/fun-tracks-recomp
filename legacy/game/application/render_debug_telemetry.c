@@ -1,0 +1,137 @@
+/* RenderDebugTelemetry and DrawCarCoordinateDebugOverlay
+ * (0x0043EAE0-0x0043EF05). Separate original file: other units lie on both
+ * sides (positional_sound 0x0043E830, car_simulation_runtime 0x0043EF10); no
+ * constant, the two stay together.
+ */
+#include "application/render_debug_telemetry.h"
+
+/* debug telemetry overlay. */
+/*
+ * Overlay de telemetrie de debug rendu en police bitmap 8 bits.
+ *
+ * Probable original compilation unit: 0x0043EAE0-0x0043ED87
+ * Compiler profile: MSVC 4.2 /O2 /G5
+ */
+
+
+#define FT_TELEMETRY_FT_DEBUG_FRAME_RATE_ENABLED     (*(long *)(g_FtObservedAbsoluteData_00494990 + 0x4))
+#define FT_TELEMETRY_FT_RECORDING_OVERLAY_ENABLED     g_FtRecordingOverlayEnabled
+#define FT_TELEMETRY_FT_FRAMEBUFFER ((unsigned char *)g_FtFrameBuffer)
+#define FT_TELEMETRY_FT_FRAMEBUFFER_STRIDE (*(long *)&g_FtFrameWidth)
+#define FT_TELEMETRY_FT_DEBUG_FONT ((const void *)g_FtIgnitionBitmapFontData)
+#define FT_TELEMETRY_FT_CAR_STATE ((FtDebugTelemetryCarState *)(uintptr_t)g_FtCarStateBase)
+#define FT_TELEMETRY_FT_TRACK_RECORD ((FtDebugTelemetryParticipant *)(uintptr_t)g_FtRaceParticipantBase)
+
+
+#define FT_TELEMETRY_DRAW_DEBUG_TEXT_LINE(text_pointer, x_value, y_value, color_value) \
+    DrawBitmapFontTextTo8BitSurface( \
+        (x_value), \
+        (y_value), \
+        (text_pointer), \
+        FT_TELEMETRY_FT_FRAMEBUFFER, \
+        FT_TELEMETRY_FT_FRAMEBUFFER_STRIDE, \
+        FT_TELEMETRY_FT_DEBUG_FONT, \
+        (unsigned char)(color_value))
+
+// FUNCTION: FUNWIN 0x0043EAE0
+/*
+ * Dessine les lignes de telemetrie activees par les flags de debug runtime.
+ *
+ * Parameters: none.
+ * Returns: nothing.
+ */
+void RenderDebugTelemetry(void)
+{
+    /* 32 text bytes plus the compiler integer-to-double scratch give frame 0x24. */
+    char text[32];
+    long frame_rate_div10;
+
+    if (FT_TELEMETRY_FT_DEBUG_FRAME_RATE_ENABLED != 0) {
+        sprintf(text, "FPS %d", g_FtCurrentFrameRate);
+        FT_TELEMETRY_DRAW_DEBUG_TEXT_LINE(text, 270, 0, 20);
+    }
+
+    if (FT_TELEMETRY_FT_RECORDING_OVERLAY_ENABLED == 1) {
+        sprintf(text, "RECORDING!");
+        FT_TELEMETRY_DRAW_DEBUG_TEXT_LINE(text, 150, 10, 20);
+    }
+
+    if (g_FtDynamicWorldObjectDistanceGateFlag == 1) {
+        frame_rate_div10 = (*(long *)g_FtObservedAbsoluteData_00563BEC) / 10;
+        sprintf(text, "ROLL %.1f", (double)frame_rate_div10);
+        FT_TELEMETRY_DRAW_DEBUG_TEXT_LINE(text, 5, 30, 20);
+        return;
+    }
+
+    sprintf(text, "OLDROADNR %d", FT_TELEMETRY_FT_CAR_STATE->race_value_364);
+    FT_TELEMETRY_DRAW_DEBUG_TEXT_LINE(text, 5, 10, 20);
+
+    sprintf(text, "SQUASHED2 %d", FT_TELEMETRY_FT_CAR_STATE->old_road_number_4dac);
+    FT_TELEMETRY_DRAW_DEBUG_TEXT_LINE(text, 5, 20, 20);
+
+    sprintf(text, "TYPE1 %d", FT_TELEMETRY_FT_TRACK_RECORD->field_04);
+    FT_TELEMETRY_DRAW_DEBUG_TEXT_LINE(text, 0, 40, 20);
+
+    sprintf(text, "TYPE2 %d", FT_TELEMETRY_FT_TRACK_RECORD->field_50);
+    FT_TELEMETRY_DRAW_DEBUG_TEXT_LINE(text, 0, 50, 20);
+
+    sprintf(text, "SKILLNAD %.3f",
+        (double)fabs(FT_TELEMETRY_FT_CAR_STATE->telemetry_storage.double_slots[0x128 / sizeof(double)] -
+                     FT_TELEMETRY_FT_CAR_STATE->telemetry_storage.double_slots[0x120 / sizeof(double)]));
+    FT_TELEMETRY_DRAW_DEBUG_TEXT_LINE(text, 0, 60, 20);
+
+    sprintf(text, "SPEED %.3f",
+        (double)fabs(FT_TELEMETRY_FT_CAR_STATE->telemetry_storage.double_slots[0x118 / sizeof(double)]));
+    FT_TELEMETRY_DRAW_DEBUG_TEXT_LINE(text, 0, 70, 20);
+}
+
+/* car coordinate debug overlay. */
+// FUNCTION: FUNWIN 0x0043ED90
+void DrawCarCoordinateDebugOverlay(void)
+{
+    char buffer[32];
+
+    if (g_FtCarCoordinateDebugOverlayEnabled == 0) {
+        return;
+    }
+
+    sprintf(buffer, "X %.0f", g_FtDynamicWorldReferencePosition2);
+    DrawBitmapFontTextTo8BitSurface(
+        0, 0, buffer,
+        (uint8_t *)(uint32_t)g_FtFrameBuffer,
+        (*(long *)&g_FtFrameWidth),
+        (const void *)(uint32_t)g_FtIgnitionBitmapFontData,
+        20);
+
+    sprintf(buffer, "Y %.0f", g_FtDynamicWorldReferencePosition1);
+    DrawBitmapFontTextTo8BitSurface(
+        0, 10, buffer,
+        (uint8_t *)(uint32_t)g_FtFrameBuffer,
+        (*(long *)&g_FtFrameWidth),
+        (const void *)(uint32_t)g_FtIgnitionBitmapFontData,
+        20);
+
+    sprintf(buffer, "Z %.0f", g_FtDynamicWorldReferencePosition0);
+    DrawBitmapFontTextTo8BitSurface(
+        0, 20, buffer,
+        (uint8_t *)(uint32_t)g_FtFrameBuffer,
+        (*(long *)&g_FtFrameWidth),
+        (const void *)(uint32_t)g_FtIgnitionBitmapFontData,
+        20);
+
+    sprintf(buffer, "X VIN %.2f", g_FtCarPhysicsAccumulator0);
+    DrawBitmapFontTextTo8BitSurface(
+        0, 30, buffer,
+        (uint8_t *)(uint32_t)g_FtFrameBuffer,
+        (*(long *)&g_FtFrameWidth),
+        (const void *)(uint32_t)g_FtIgnitionBitmapFontData,
+        20);
+
+    sprintf(buffer, "Y VIN %.2f", g_FtCarPhysicsAccumulator2);
+    DrawBitmapFontTextTo8BitSurface(
+        0, 40, buffer,
+        (uint8_t *)(uint32_t)g_FtFrameBuffer,
+        (*(long *)&g_FtFrameWidth),
+        (const void *)(uint32_t)g_FtIgnitionBitmapFontData,
+        20);
+}

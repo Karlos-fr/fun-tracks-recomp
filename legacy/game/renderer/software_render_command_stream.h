@@ -1,0 +1,11 @@
+#ifndef FUNTRACKS_SOFTWARE_RENDER_COMMAND_STREAM_H
+#define FUNTRACKS_SOFTWARE_RENDER_COMMAND_STREAM_H
+#include "base_types.h"
+/* Observed LI00 descriptor, built at004100B0 and read at00410380. */
+typedef struct FtRenderCommandSourceRecord {
+    unsigned char *command_bytes;
+    short *pair_words;
+    long pair_count;
+} FtRenderCommandSourceRecord;
+unsigned long BuildSoftwareRenderCommandStreamByIndex(long command_index);
+#endif

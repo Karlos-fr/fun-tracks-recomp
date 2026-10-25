@@ -1,0 +1,155 @@
+/* UpdateFlyingPartsObject (0x0042FC80). Original file: pool
+ * 0x0047A1C0-0x0047A20F; UpdateLightningObject repeats 4 (0x0047A1D8 here,
+ * 0x0047A210 there).
+ */
+#include "simulation/update_flying_parts_object.h"
+
+
+// FUNCTION: FUNWIN 0x0042FC80
+void UpdateFlyingPartsObject(FtFlyingPartsMoveState *state,int32_t object_index)
+{
+    int32_t x,y,z;
+    int32_t vx,vy,vz;
+    int32_t damping,accel;
+    int32_t az,ax,ay;
+    int32_t avx,avy,avz;
+    int32_t material,variant,mode,lifetime,age;
+
+    x=state->position_x_04;
+    y=state->position_y_08;
+    z=state->position_z_0c;
+    vx=state->velocity_x_10;
+    vy=state->velocity_y_14;
+    vz=state->velocity_z_18;
+    damping=state->horizontal_damping_1c;
+    accel=state->vertical_acceleration_20;
+    ax=state->orientation_x_24;
+    ay=state->orientation_y_28;
+    az=state->orientation_z_2c;
+    avx=state->angular_velocity_x_30;
+    avy=state->angular_velocity_y_34;
+    avz=state->angular_velocity_z_38;
+    material=state->material_3c;
+    variant=state->smoke_variant_40;
+    mode=state->trail_mode_44;
+    age=state->age_48;
+    lifetime=state->lifetime_4c;
+
+    /* Generate the initial two-sided triangular debris mesh. */
+    if(age==0) {
+        FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[0]=3;
+        FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[1]=2;
+        FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[2]=(int32_t)(GenerateUnitRandomFloat()*5.0+8.0);
+        FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[3]=0;
+        FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[4]=0;
+        FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[5]=(int32_t)(GenerateUnitRandomFloat()*-5.0-4.0);
+        FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[6]=0;
+        FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[7]=(int32_t)(GenerateUnitRandomFloat()*-5.0-4.0);
+        FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[8]=(int32_t)(GenerateUnitRandomFloat()*-5.0-4.0);
+        FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[9]=0;
+        FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[10]=(int32_t)(GenerateUnitRandomFloat()*5.0+4.0);
+        FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[11]=15;
+        FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[12]=0;
+        FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[13]=1;
+        FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[14]=2;
+        FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[15]=material;
+        FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[16]=15;
+        FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[17]=0;
+        FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[18]=2;
+        FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[19]=1;
+        FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[20]=material;
+        InitializeSpatialObject(&FT_FLYING_PARTS_OBJECT_UPDATE_OWNER[object_index],&FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index],0,200,0,0,0);
+    }
+    /* Mode 0 and 1 intentionally use different vertical effect speeds. */
+    if(mode==0) {
+        if(GenerateUnitRandomFloat()>0.85) {
+            FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[0]=1;
+            FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[1]=x; FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[2]=y; FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[3]=z;
+            FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[4]=0;
+            FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[5]=(int32_t)(GenerateUnitRandomFloat()+1.0);
+            FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[6]=0;
+            FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[7]=1024;
+            FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[8]=0;
+            FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[9]=variant+4;
+            FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[10]=0;
+            FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[11]=409;
+            FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[12]=51200;
+            FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[13]=2048;
+            FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[14]=(FtAddress32)(uintptr_t)((const uint8_t *)g_FtFlyingPartsSmokeFrames);
+            FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[15]=0; FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[16]=0; FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[17]=0;
+            FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[18]=0; FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[19]=0; FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[20]=0; FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[21]=0;
+            FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[22]=19;
+            InsertDynamicWorldObject(FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT);
+        }
+    } else if(mode==1) {
+        if(GenerateUnitRandomFloat()>0.85) {
+            FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[0]=1;
+            FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[1]=x; FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[2]=y; FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[3]=z;
+            FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[4]=0;
+            FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[5]=(int32_t)((GenerateUnitRandomFloat()+1.0)*1024.0);
+            FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[6]=0;
+            FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[7]=1024;
+            FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[8]=0;
+            FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[9]=7;
+            FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[10]=0;
+            FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[11]=256;
+            FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[12]=51200;
+            FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[13]=2048;
+            FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[14]=(FtAddress32)(uintptr_t)g_FtFlyingPartsFlameFrames;
+            FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[15]=0; FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[16]=0; FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[17]=0;
+            FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[18]=0; FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[19]=0; FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[20]=0; FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[21]=0;
+            FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[22]=28;
+            if(InsertDynamicWorldObject(FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT)!=-1) {
+                if(GenerateUnitRandomFloat()*24.0<2.0) {
+                    StartPositionalSound(0,2,8,0,0x4000,0,0,(float)(x/1024),(float)(z/1024));
+                }
+            }
+        }
+    }
+    /* Single-step wrap, not modulo: equality at 0x384000 is retained. */
+    ax+=avx; ay+=avy; az+=avz;
+    if(ax>0x384000) ax-=0x384000;
+    if(ax<0) ax+=0x384000;
+    if(ay>0x384000) ay-=0x384000;
+    if(ay<0) ay+=0x384000;
+    if(az>0x384000) az-=0x384000;
+    if(az<0) az+=0x384000;
+    {
+    uint32_t owner_offset;
+    owner_offset=object_index*32;
+    (*(int32_t *)((uint8_t *)(uintptr_t)(owner_offset+4)+g_FtDynamicWorldOwnerSlotsByOffset54F994))=x/1024;
+    (*(int32_t *)((uint8_t *)(uintptr_t)(owner_offset+8)+g_FtDynamicWorldOwnerSlotsByOffset54F994))=y/1024;
+    (*(int32_t *)((uint8_t *)(uintptr_t)(owner_offset+12)+g_FtDynamicWorldOwnerSlotsByOffset54F994))=z/1024;
+    (*(int32_t *)((uint8_t *)(uintptr_t)(owner_offset+16)+g_FtDynamicWorldOwnerSlotsByOffset54F994))=ax/1024;
+    (*(int32_t *)((uint8_t *)(uintptr_t)(owner_offset+20)+g_FtDynamicWorldOwnerSlotsByOffset54F994))=ay/1024;
+    (*(int32_t *)((uint8_t *)(uintptr_t)(owner_offset+24)+g_FtDynamicWorldOwnerSlotsByOffset54F994))=az/1024;
+    if(((FtFlyingPartsOwner *)(void *)(uintptr_t)(owner_offset+g_FtDynamicWorldOwnerSlotsByOffset54F994))->linked_1c==0) {
+        InsertWorldSpatialObject((void *)(uintptr_t)(owner_offset+g_FtDynamicWorldOwnerSlotsByOffset54F994));
+    } else {
+        if(MoveWorldObject((void *)(uintptr_t)(owner_offset+g_FtDynamicWorldOwnerSlotsByOffset54F994))!=0) {
+            DebugLog("FEL VID LI_MOVEOBJECT FLYING PARTS\n");
+        }
+    }
+    /* Publish the old position above; integrate the next state only now. */
+    x+=vx; y+=vy; z+=vz;
+    vx=(int32_t)((double)vx*damping*0.0009765625);
+    vy+=accel;
+    vz=(int32_t)((double)vz*damping*0.0009765625);
+    ++age;
+    if(age>=lifetime) {
+        owner_offset += g_FtDynamicWorldOwnerSlotsByOffset54F994;
+        RemoveWorldSpatialObject((void *)(uintptr_t)owner_offset);
+        state->type_00=0;
+    }
+    }
+    state->position_x_04=x;
+    state->position_y_08=y;
+    state->position_z_0c=z;
+    state->velocity_x_10=vx;
+    state->velocity_y_14=vy;
+    state->velocity_z_18=vz;
+    state->orientation_x_24=ax;
+    state->orientation_y_28=ay;
+    state->orientation_z_2c=az;
+    state->age_48=age;
+}

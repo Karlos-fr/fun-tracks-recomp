@@ -1,0 +1,153 @@
+/*
+ * UpdateCarVerticalTransition, IntegrateCarPlanarPosition, UpdateCarPlanarResponse: one
+ * original source file (0x00423EA0, 0x00423F00, 0x00423F70).
+ * Boundary with the next file (emit_car_impact_sound_and_particles): 0.5 at 0x00479BB8
+ * and 0x00479C00; 3.0 at 0x00479BD8 and 0x00479C28.
+ * No duplicated constant between UpdateCarVerticalTransition (5.0),
+ * IntegrateCarPlanarPosition (1/72) and UpdateCarPlanarResponse: no proven
+ * boundary, kept together; the three pools follow each other (0x00479BA8-0x00479C00).
+ * Compiler profile: MSVC 4.2 /O2 /G5.
+ */
+#include "simulation/update_car_planar_response.h"
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+
+/* car state motion */
+/*
+ * Car motion, race/contact state, impact effects and mesh rebuilding.
+ */
+
+// FUNCTION: FUNWIN 0x00423EA0
+/*
+ * Release state_270 when the car crosses its vertical transition margin.
+ * Parameters: car_index selects a 18508-byte car record.
+ * Returns: nothing.
+ */
+void UpdateCarVerticalTransition(long car_index)
+{
+    long car_offset;
+    unsigned char *car;
+
+    car_offset = car_index * 18508;
+    car = FT_CAR_STATE_MOTION_CAR_STATE_BYTES + car_offset;
+    if (*(double *)(car + 0x120) + 5.0 >
+            *(double *)(car + 0x08) &&
+        *(long *)(car + 0x270) == 1) {
+        *(long *)(car + 0x270) = 0;
+        ((FtRaceStateCarPartial *)g_FtCarStateBase)[car_index].field_278 = 1;
+    }
+}
+
+// FUNCTION: FUNWIN 0x00423F00
+/*
+ * Integrate the two planar coordinates while state_4848 is zero.
+ * Parameters: car_index selects the 18508-byte state and 464-byte motion records.
+ * Returns: nothing.
+ */
+void __cdecl IntegrateCarPlanarPosition(long car_index)
+{
+    if (((FtCarStateView *)g_FtCarStateBase)[car_index].state_4848 == 0) {
+        ((FtCarMotionView *)g_FtCarMotionBase)[car_index].planar_position_68 +=
+            ((FtCarMotionView *)g_FtCarMotionBase)[car_index].planar_velocity_78 *
+            0.013888888888888888;
+        ((FtCarMotionView *)g_FtCarMotionBase)[car_index].planar_position_70 +=
+            ((FtCarMotionView *)g_FtCarMotionBase)[car_index].planar_velocity_80 *
+            0.013888888888888888;
+    }
+}
+
+// FUNCTION: FUNWIN 0x00423F70
+/*
+ * Bound the difference from a car's reference point, rotate it into two
+ * response components, and update projected values for type 7 participants.
+ *
+ * Parameters:
+ *   car_index: zero-based index in the car and participant arrays.
+ * Returns: nothing.
+ */
+void __cdecl UpdateCarPlanarResponse(int car_index)
+{
+    /* Local order and store placement preserve the measured MSVC 4.2 allocation. */
+    double difference_28;
+    double heading;
+    FtPlanarResponseCar *car;
+    double sine_term;
+    double difference_18;
+    double response_delta;
+    double next_heading;
+
+    car = FT_CAR_STATE_MOTION_CAR;
+    difference_18 = car->position_18 - car->reference_30;
+    difference_28 = car->position_28 - car->reference_40;
+
+    if (difference_18 > 0.5) {
+        difference_18 = 0.5;
+    }
+    if (difference_18 < -0.5) {
+        difference_18 = -0.5;
+    }
+    if (difference_28 > 0.5) {
+        difference_28 = 0.5;
+    }
+    if (difference_28 < -0.5) {
+        difference_28 = -0.5;
+    }
+
+    heading = 6.2831853071796 - car->heading_f8;
+    sine_term = sin(heading) * difference_18;
+    response_delta = sine_term + cos(heading) * difference_28;
+    car->response_b8 = response_delta * -3.0 + car->response_b8;
+    /* This exact period literal keeps MSVC's second angle on the x87 stack. */
+    next_heading = 6.2831853071796;
+
+    heading = next_heading - FT_CAR_STATE_MOTION_CAR->heading_f8;
+    FT_CAR_STATE_MOTION_CAR->response_c0 =
+        (sin(heading) * difference_28 - cos(heading) * difference_18) *
+        3.0 +
+        FT_CAR_STATE_MOTION_CAR->response_c0;
+
+    FT_CAR_STATE_MOTION_CAR->response_c0 = FT_CAR_STATE_MOTION_CAR->damping_d0 * FT_CAR_STATE_MOTION_CAR->response_c0;
+    FT_CAR_STATE_MOTION_CAR->response_b8 = FT_CAR_STATE_MOTION_CAR->damping_c8 * FT_CAR_STATE_MOTION_CAR->response_b8;
+
+    car = FT_CAR_STATE_MOTION_CAR;
+    if (car->limit_e0 < car->response_c0) {
+        car->response_c0 = car->limit_e0;
+    }
+    car = FT_CAR_STATE_MOTION_CAR;
+    if (-car->limit_e0 > car->response_c0) {
+        car->response_c0 = -car->limit_e0;
+    }
+    car = FT_CAR_STATE_MOTION_CAR;
+    if (car->limit_d8 < car->response_b8) {
+        car->response_b8 = car->limit_d8;
+    }
+    car = FT_CAR_STATE_MOTION_CAR;
+    if (-car->limit_d8 > car->response_b8) {
+        car->response_b8 = -car->limit_d8;
+    }
+
+    if (7 == FT_CAR_STATE_MOTION_PARTICIPANTS[car_index].type_00) {
+        /* A distinct projection pointer keeps the index in EDX and the car
+         * offset in ECX, as in the original. */
+        long output_offset = car_index * 200;
+        FtPlanarResponseCar *projection_car = FT_CAR_STATE_MOTION_CAR;
+
+        FT_CAR_STATE_MOTION_OUTPUT((g_FtObservedAbsoluteData_00527F80 + 20), 0) =
+            (long)(projection_car->response_c0 * 0.15 + 15.0);
+        FT_CAR_STATE_MOTION_OUTPUT((g_FtObservedAbsoluteData_00527F80 + 28), 0) =
+            (long)(projection_car->response_b8 * 0.15 + 10.0);
+        FT_CAR_STATE_MOTION_OUTPUT((g_FtObservedAbsoluteData_00527F80 + 28), 4) =
+            (long)(projection_car->response_c0 * 0.4 + 15.0);
+        FT_CAR_STATE_MOTION_OUTPUT((g_FtObservedAbsoluteData_00527F80 + 40), 0) =
+            (long)(projection_car->response_b8 * 0.4 + 10.0);
+        FT_CAR_STATE_MOTION_OUTPUT((g_FtObservedAbsoluteData_00527F80 + 40), 4) =
+            (long)(projection_car->response_c0 + 15.0);
+        FT_CAR_STATE_MOTION_OUTPUT((g_FtObservedAbsoluteData_00527F80 + 52), 0) =
+            (long)(projection_car->response_b8 + 10.0);
+        FT_CAR_STATE_MOTION_OUTPUT((g_FtObservedAbsoluteData_00527F80 + 132), 0) =
+            g_FtWorldRenderWidthScaleByOffset552D80 * 50;
+        FT_CAR_STATE_MOTION_OUTPUT((g_FtObservedAbsoluteData_00527F80 + 132), 4) =
+            (*(long *)(g_FtTrackRegionName + 0x1c)) * 50;
+    }
+}

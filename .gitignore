@@ -20,3 +20,6 @@
 CMakeUserPresets.json
 .vs/
 .vscode/
+
+# Réglages propres au poste
+/local/settings.cmake

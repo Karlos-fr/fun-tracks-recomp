@@ -1,0 +1,253 @@
+#ifndef FUNTRACKS_RACE_WORLD_INITIALIZATION_H
+#define FUNTRACKS_RACE_WORLD_INITIALIZATION_H
+#include "base_types.h"
+#include "reconstruction/absolute_symbols.h"
+#include <stdlib.h>
+#include <string.h>
+#include "world/world.h"
+#include <math.h>
+#include "math/wrap_angle_radians.h"
+
+/* Recovered record views used by this unit. */
+#pragma pack(push, 4)
+typedef struct FtWorldObjectPackedComponentRecord {
+    unsigned long packed_components;
+    unsigned char unknown_04[0x10];
+} FtWorldObjectPackedComponentRecord;
+
+typedef struct FtWorldObjectSourceTable {
+    long count;
+    unsigned long unknown_04;
+    FtWorldObjectPackedComponentRecord records[1];
+} FtWorldObjectSourceTable;
+
+typedef struct FtWorldObjectComponents {
+    unsigned long component_12_15;
+    unsigned long component_16_23;
+    unsigned long component_24_31;
+} FtWorldObjectComponents;
+
+typedef struct FtWeatherSpatialOwner {
+    FtAddress32 spatial_object;
+    int32_t position_x;
+    int32_t position_y;
+    int32_t position_z;
+    int32_t angle_x;
+    int32_t angle_y;
+    int32_t angle_z;
+    int32_t movement_mode;
+} FtWeatherSpatialOwner;
+
+typedef struct FtWeatherBoundsHeader { int32_t first; int32_t second; } FtWeatherBoundsHeader;
+
+enum {
+    FT_CAR_AUXILIARY_STATE_SIZE = 0xC8,
+    FT_CAR_STATE_SIZE = 0x484C
+};
+
+typedef struct FtInitialCarAuxiliaryState {
+    double elevated_position_00;
+    double heading_08;
+    uint8_t unknown_010[0x38 - 0x10];
+    double value_38;
+    double limit_40;
+    double limit_48;
+    int32_t projection_distance_50;
+    int32_t projection_distance_54;
+    int32_t value_58;
+    int32_t value_5c;
+    double value_60;
+    uint8_t unknown_068[0x78 - 0x68];
+    double projected_position_78;
+    double source_position_80;
+    double projected_position_88;
+    uint8_t unknown_090[0xA8 - 0x90];
+    double copied_heading_a8;
+    double copied_direction_b0;
+    uint8_t unknown_0b8[0xC0 - 0xB8];
+    double value_c0;
+} FtInitialCarAuxiliaryState;
+
+typedef struct FtInitialCarStateSource {
+    double position_00;
+    double position_08;
+    double position_10;
+    uint8_t unknown_018[0xF8 - 0x18];
+    double heading_f8;
+    uint8_t unknown_100[0x110 - 0x100];
+    double direction_110;
+    uint8_t unknown_118[FT_CAR_STATE_SIZE - 0x118];
+} FtInitialCarStateSource;
+#pragma pack(pop)
+
+void PrepareWorldObjectComponentsByOffset41B350(void);
+FtAddress32 InitializeRendererByteLookup(void);
+void CreateWorldObjects(void);
+extern FtAddress32 g_FtWorldObjectComponentTable;
+
+extern FtAddress32 AllocateFromMemoryArena(FtAddress32 arena, uint32_t size);
+extern void FatalOutOfMemory(void);
+extern long AllocateWorldSpatialObject(FtAddress32 owner_slot, FtAddress32 bounds, FtAddress32 user, unsigned long field_1e, unsigned long field_20, long radius, unsigned long field_24);
+extern uint8_t g_FtObservedAbsoluteData_0054F988[8];
+extern long InsertWorldSpatialObject(void *owner_slot);
+extern void DebugLog(const char *format, ...);
+extern long StartPositionalSound(long a0, long a1, long a2, long a3, long a4, long a5, long a6, float a7, float a8);
+extern int32_t g_FtRaceSpeedRangeRuleMode;
+extern long g_FtObservedAbsoluteData_00563CF4;
+extern uint8_t g_FtObservedAbsoluteData_00563C30[12];
+extern uint8_t g_FtObservedAbsoluteData_00553030[4];
+extern uint8_t g_FtObservedAbsoluteData_00563D28[8];
+extern uint8_t g_FtObservedAbsoluteData_00563D38[8];
+extern int32_t g_FtParticipant0SpeedRangeFlag;
+extern int32_t g_FtParticipant1SpeedRangeFlag;
+extern uint8_t g_FtObservedAbsoluteData_00525E18[40];
+extern uint8_t g_FtOpaqueZeroFillRegion_00525E50[8];
+extern FtAddress32 g_FtAnimatedObjectCountPointer;
+extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
+extern FtAddress32 AllocateNamedMemoryArenaBlock(
+    int32_t arena_index,
+    uint32_t size);
+extern FtAddress32 InitializeByteSelectionLookupTable(FtAddress32 table);
+extern uint32_t g_FtArenaAllocatedByteCountByOffset494960;
+extern FtAddress32 g_FtRendererByteLookupAllocationByOffset563CF8;
+extern FtAddress32 g_FtRendererStateByOffset568C34;
+extern FtAddress32 g_FtRenderDataByOffset5C53C4;
+extern FtAddress32 g_FtWorldRendererState;
+extern FtAddress32 g_FtWorldDwordPool1000;
+extern FtAddress32 g_FtLevelColorFileBuffer;
+extern long g_FtRaceRenderConfigurationGroup;
+extern long g_FtRaceModeByOffset55306C;
+extern long g_FtRaceDisplayModeCode;
+extern long g_FtRaceRenderConfigurationIndex;
+extern long g_FtOpponentConfigurationIndex;
+extern FtAddress32 g_FtAnimatedObjectTransforms;
+extern long g_FtWorldRecordCountByOffset54F954;
+extern long g_FtWorldRecordCountByOffset563CF0;
+extern long g_FtWorldRecordCountByOffset563D78;
+extern FtAddress32 g_FtLevelMeshData;
+extern long g_FtSelectedTrackIndex;
+extern FtAddress32 g_FtAnimationSequenceTable;
+extern FtAddress32 g_FtCarStateBase;
+extern FtAddress32 g_FtCarWorldObjectBase;
+extern FtAddress32 g_FtRaceParticipantBase;
+extern long g_FtActiveCarCount;
+extern FtAddress32 g_FtCarObjectTransformRecordBaseByOffset552F20;
+extern int32_t g_FtSystemFontHandles[8];
+extern long g_FtRaceModeByOffset552F10;
+extern long g_FtFrameWidth;
+extern long g_FtFrameHeight;
+extern FtAddress32 g_FtFrameBuffer;
+extern FtAddress32 g_FtColorLookupTableByOffset525E64;
+extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
+extern int32_t g_FtLftFontSlotLoadedByOffset5C80B0[13093];
+extern unsigned char g_FtObservedAbsoluteData_00525E68[44];
+extern long g_FtPaletteMode;
+extern unsigned char g_FtObservedAbsoluteData_0054F904[4];
+extern unsigned char g_FtObservedAbsoluteData_0054F974[8];
+extern long g_FtObservedAbsoluteData_0054F9B8;
+extern unsigned char g_FtObservedAbsoluteData_00553070[12];
+extern unsigned char g_FtObservedAbsoluteData_00553084[4];
+extern unsigned char g_FtObservedAbsoluteData_005530F0[200];
+extern long g_FtObservedAbsoluteData_00553460;
+extern unsigned char g_FtObservedAbsoluteData_00553780[12];
+extern unsigned char g_FtObservedAbsoluteData_00563C64[12];
+extern long g_FtObservedAbsoluteData_00563DA0;
+extern unsigned char g_FtObservedAbsoluteData_00527F80[];
+extern unsigned char g_FtObservedAbsoluteData_005537D0[];
+extern unsigned char g_FtObservedAbsoluteData_0058C4E0[];
+extern unsigned char g_FtObservedAbsoluteData_005C2710[];
+extern long g_FtKeyboardCheatToggleFlags[10];
+extern long g_FtRaceRenderConfigurationIndexTable[];
+extern unsigned char g_FtObservedInitializedBlock_00498388[208];
+extern char g_FtTrackRegionName[128];
+extern char g_FtTrackDirectoryPrefix[];
+extern void *InitializeWorldMemoryPools(void);
+extern long InitializeWorldSpatialIndex(long, long, long);
+extern long BuildTextureMipmaps(FtAddress32 *, long, long, long, long, long, long, const void *, const unsigned char *);
+extern void LoadOrBuildPaletteConversionTable(void *, const unsigned char *);
+extern int sprintf(char *, const char *, ...);
+extern long ConfigureSoftwareRenderTarget(unsigned long, unsigned long, unsigned long, unsigned long, unsigned long);
+extern long RenderLftText(const char *, long, long, long);
+enum {
+    FT_DYNAMIC_WORLD_OBJECT_COUNT = 200,
+    FT_DYNAMIC_WORLD_OWNER_SLOT_SIZE = 0x20,
+    FT_DYNAMIC_WORLD_OWNER_STORAGE_SIZE = 0x1900,
+    FT_DYNAMIC_WORLD_BOUNDS_STRIDE = 0x320,
+    FT_DYNAMIC_WORLD_BOUNDS_STORAGE_SIZE = 0x27100
+};
+extern unsigned char g_FtDynamicWorldObjectBoundsStorage[0x27100];
+extern unsigned long g_FtDynamicWorldOwnerSlotsByOffset54F994;
+extern unsigned char g_FtDynamicWorldObjects[20000];
+static __inline void EnsureDynamicWorldOwnerSlots(unsigned long allocation)
+{
+    if (allocation == 0u) {
+        FatalOutOfMemory();
+    }
+}
+enum {
+    FT_WORLD_OBJECT_SLOT_SIZE = 0x20,
+    FT_WORLD_OBJECT_SLOT_STORAGE_SIZE = 0x5780,
+    FT_WORLD_OBJECT_SHARED_BOUNDS_RECORD_SIZE = 0x34,
+    FT_WORLD_OBJECT_SHARED_BOUNDS_RECORD_COUNT = 700,
+    FT_WORLD_OBJECT_SHARED_BOUNDS_STORAGE_SIZE =
+        FT_WORLD_OBJECT_SHARED_BOUNDS_RECORD_SIZE *
+        FT_WORLD_OBJECT_SHARED_BOUNDS_RECORD_COUNT
+};
+extern int32_t g_FtWorldObjectSlotCountByOffset5532F0;
+extern FtAddress32 g_FtWorldObjectSlotRecordsByOffset563CEC;
+extern uint8_t g_FtWorldObjectSharedBoundsByOffset568C40[];
+extern void ConfigureRaceParticipantVehicles(void);
+extern FtAddress32 g_FtCarPlacementData;
+extern FtAddress32 g_FtCarMeshData;
+extern FtAddress32 g_FtCarMotionBase;
+extern FtAddress32 g_FtCarMeshAssetTableAnchor;
+extern FtAddress32 g_FtGhostWheelMeshTableAnchor[44];
+extern unsigned char g_FtObservedAbsoluteData_00563DAC[4];
+extern unsigned char g_FtObservedAbsoluteData_00553300[176];
+extern unsigned char g_FtObservedAbsoluteData_005533B0[176];
+extern unsigned char g_FtObservedInitializedBlock_004924F8[1152];
+extern unsigned char g_FtObservedAbsoluteData_00492978[104];
+extern unsigned char g_FtOpaqueZeroFillRegion_0054F9F0[13200];
+extern int abs(int value);
+extern void SampleCubicInterpolationSegments(long x0, long y0,
+    long x1, long y1, long x2, long y2, long x3, long y3, short *out);
+extern long g_FtRaceParticipantCountByOffset5287F8;
+extern long g_FtWorldRenderWidthScaleByOffset552D80;
+extern long g_FtVehicleInitialMotionValues[12];
+extern unsigned char g_FtObservedInitializedBlock_00497290[32];
+extern unsigned char g_FtObservedAbsoluteData_005530BC[12];
+extern double g_FtDynamicWorldReferencePosition0;
+extern double g_FtDynamicWorldReferencePosition1;
+extern double g_FtDynamicWorldReferencePosition2;
+extern double g_FtCarPhysicsAccumulator0;
+extern double g_FtCarPhysicsAccumulator1;
+extern double g_FtCarPhysicsAccumulator2;
+extern FtAddress32 g_FtCarAuxiliaryStateBase;
+extern int32_t g_FtDynamicWorldObjectDistanceGateFlag;
+extern void SelectRaceRenderConfiguration(void);
+extern long SoftwareRendererDispatch20(void *descriptor,
+    unsigned long current_handle);
+extern FtAddress32 g_FtSPanGfxPicData;
+extern FtAddress32 g_FtNPanGfxPicData;
+extern FtAddress32 g_FtHPan1PicData;
+extern FtAddress32 g_FtHPan2PicData;
+extern FtAddress32 g_FtSSignsPicData;
+extern FtAddress32 g_FtNSignsPicData;
+extern FtAddress32 g_FtHSignsPicData;
+extern uint8_t g_FtObservedAbsoluteData_00563BD0[20];
+extern long *g_FtObservedAbsoluteData_00563D94;
+extern uint8_t g_FtObservedAbsoluteData_00563D44[16];
+extern uint8_t g_FtObservedAbsoluteData_005285C4[16];
+extern long g_FtObservedAbsoluteData_00563BF8;
+extern FtAddress32 g_FtObservedAbsoluteData_005285E0[536];
+extern unsigned char g_FtObservedAbsoluteData_004974D8[];
+extern unsigned char g_FtObservedAbsoluteData_00497718[];
+extern unsigned char g_FtObservedAbsoluteData_00497958[];
+extern unsigned char g_FtObservedAbsoluteData_00497C08[];
+extern unsigned char g_FtObservedAbsoluteData_00497C78[];
+extern unsigned char g_FtObservedAbsoluteData_00497CE8[752];
+extern FtAddress32 g_FtSystemGraphicsData;
+extern FtAddress32 g_FtSystemGraphics2Data;
+extern FtAddress32 g_FtPokalPicData;
+
+#endif

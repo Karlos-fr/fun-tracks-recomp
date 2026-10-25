@@ -1,0 +1,179 @@
+/* Software render submission, palette blending toward a color and
+ * screenshot: original code 0x00445F40-0x004462A0. The next files (0x004462B0
+ * onwards) each hold their own copy of the same constants, so this file ends
+ * before them. No routine here reads a floating-point constant, so a boundary
+ * inside this range is not proven. Compiler profile: MSVC 4.2 /O2 /G5.
+ */
+#include "renderer/race_render_runtime.h"
+#include <stdlib.h>
+
+// GLOBAL: FUNWIN 0x004CD8A8
+uint8_t g_FtRgbTripletWorkspace004CD8A8[768];
+
+// FUNCTION: FUNWIN 0x00445F40
+/* Submit command 11 with four coordinates shifted by eight bits.
+ * Parameters: x0/y0/x1/y1 are coordinates; value is the command payload.
+ * Returns: nothing. */
+void SubmitSoftwareRenderCommand11(
+    int32_t x0,
+    int32_t y0,
+    int32_t x1,
+    int32_t y1,
+    uint32_t value)
+{
+    *(FtAddress32 *)(uintptr_t)g_FtWorldRecordPoolBase =
+        g_FtRenderCommandWriteCursor;
+    *(FtAddress32 *)(uintptr_t)(g_FtWorldRecordPoolBase + 4) = 0;
+
+    *(uint32_t *)(uintptr_t)g_FtRenderCommandWriteCursor = 11;
+    *(int32_t *)(uintptr_t)(g_FtRenderCommandWriteCursor + 4) = x0 << 8;
+    *(int32_t *)(uintptr_t)(g_FtRenderCommandWriteCursor + 8) = y0 << 8;
+    *(int32_t *)(uintptr_t)(g_FtRenderCommandWriteCursor + 16) = x1 << 8;
+    *(int32_t *)(uintptr_t)(g_FtRenderCommandWriteCursor + 20) = y1 << 8;
+    *(uint32_t *)(uintptr_t)(g_FtRenderCommandWriteCursor + 28) = value;
+    *(uint32_t *)(uintptr_t)(g_FtRenderCommandWriteCursor + 36) = 0;
+
+    ProcessSoftwareRenderCommandStream(&g_FtRenderWorldRecordPoolBase);
+}
+
+// FUNCTION: FUNWIN 0x00445FD0
+/* Submit command 1 with two coordinates shifted by eight bits.
+ * Parameters: x/y are coordinates; value is the command payload.
+ * Returns: nothing. */
+void SubmitSoftwareRenderCommand1(
+    int32_t x,
+    int32_t y,
+    uint32_t value)
+{
+    *(FtAddress32 *)(uintptr_t)g_FtWorldRecordPoolBase =
+        g_FtRenderCommandWriteCursor;
+    *(FtAddress32 *)(uintptr_t)(g_FtWorldRecordPoolBase + 4) = 0;
+
+    *(uint32_t *)(uintptr_t)g_FtRenderCommandWriteCursor = 1;
+    *(int32_t *)(uintptr_t)(g_FtRenderCommandWriteCursor + 4) = x << 8;
+    *(int32_t *)(uintptr_t)(g_FtRenderCommandWriteCursor + 8) = y << 8;
+    *(uint32_t *)(uintptr_t)(g_FtRenderCommandWriteCursor + 12) = 0;
+    *(uint32_t *)(uintptr_t)(g_FtRenderCommandWriteCursor + 16) = value;
+    *(uint32_t *)(uintptr_t)(g_FtRenderCommandWriteCursor + 20) = 0;
+
+    ProcessSoftwareRenderCommandStream(&g_FtRenderWorldRecordPoolBase);
+}
+
+// FUNCTION: FUNWIN 0x00446040
+/* Blend RGB palette bytes toward a color, except masked entries.
+ * Parameters: source_arg contains 768 bytes; red/green/blue are target channels;
+ * amount is the interpolation factor; preserve_mask may be null.
+ * Returns: the existing palette workspace. */
+uint8_t *BlendRgbPaletteTowardColor(
+    const uint8_t *source_arg,
+    int32_t red,
+    int32_t green,
+    int32_t blue,
+    double amount,
+    const int32_t *preserve_mask)
+{
+    uint32_t i;
+    uint32_t source = (uint32_t)source_arg;
+    uintptr_t mask_cursor;
+    uint8_t *p;
+
+    for (i = 0; (int32_t)i < 768; ++i) {
+        g_FtRgbTripletWorkspace004CD8A8[i] =
+            ((const uint8_t *)(uintptr_t)source)[i];
+    }
+    p = g_FtRgbTripletWorkspace004CD8A8;
+    mask_cursor = (uintptr_t)preserve_mask;
+    do {
+        if (preserve_mask != 0) {
+            if (*(const int32_t *)mask_cursor == 0) {
+                p[0] = (uint8_t)(p[0] + (int32_t)((red - p[0]) * amount));
+                p[1] = (uint8_t)(p[1] + (int32_t)((green - p[1]) * amount));
+                p[2] = (uint8_t)(p[2] + (int32_t)((blue - p[2]) * amount));
+            }
+        } else {
+            p[0] = (uint8_t)(p[0] + (int32_t)((red - p[0]) * amount));
+            p[1] = (uint8_t)(p[1] + (int32_t)((green - p[1]) * amount));
+            p[2] = (uint8_t)(p[2] + (int32_t)((blue - p[2]) * amount));
+        }
+        p += 3;
+        mask_cursor += 4;
+    } while (p < g_FtRgbTripletWorkspace004CD8A8 + 768);
+    return g_FtRgbTripletWorkspace004CD8A8;
+}
+
+static __inline uint32_t FtScreenshotPixelCount(void)
+{
+    uint32_t pixel_count;
+
+    pixel_count = g_FtFrameWidth;
+    pixel_count *= g_FtFrameHeight;
+    return pixel_count;
+}
+
+// FUNCTION: FUNWIN 0x00446160
+/* Write the indexed frame and level palette to the next IGN%d.TGA file.
+ * Parameters: none. Returns: nothing. */
+void SaveIndexedFramebufferScreenshot(void)
+{
+    char file_name[16];
+    int32_t arena_index;
+    uint8_t *output;
+    uint8_t *palette_output;
+    uint8_t *palette_input;
+    uint8_t *frame_buffer;
+    uint32_t byte_count;
+    int32_t palette_offset;
+    int32_t pixel_index;
+
+    arena_index = CreateNamedMemoryArena(NULL);
+    sprintf(
+        file_name,
+        "IGN%d.TGA",
+        g_FtScreenshotSequenceNumber++);
+
+    byte_count = FtScreenshotPixelCount() + 0x312u;
+    output = (uint8_t *)(uintptr_t)AllocateFromMemoryArena(
+        (FtAddress32)arena_index,
+        byte_count);
+
+    output[0] = 0;
+    output[1] = 1;
+    output[2] = 1;
+    output[3] = 0;
+    output[4] = 0;
+    output[5] = 0;
+    output[6] = 1;
+    output[7] = 0x18;
+    output[8] = 0;
+    output[9] = 0;
+    output[10] = 0;
+    output[11] = 0;
+    output[12] = 0;
+    output[13] = 0;
+    output[14] = 0;
+    output[15] = 0;
+    output[16] = 8;
+    output[17] = 0x20;
+    *(uint16_t *)(output + 12) = (uint16_t)g_FtFrameWidth;
+    *(uint16_t *)(output + 14) = (uint16_t)g_FtFrameHeight;
+
+    palette_output = output + 0x14;
+    /* Both cursors advance in the iteration expression, as in the original. */
+    for (palette_offset = 0; palette_offset < 0x300; palette_output += 3, palette_offset += 3) {
+        palette_input = (uint8_t *)(uintptr_t)g_FtLevelColorFileBuffer;
+        palette_output[0] = palette_input[palette_offset + 8];
+        palette_input = (uint8_t *)(uintptr_t)g_FtLevelColorFileBuffer;
+        palette_output[-1] = palette_input[palette_offset + 9];
+        palette_input = (uint8_t *)(uintptr_t)g_FtLevelColorFileBuffer;
+        palette_output[-2] = palette_input[palette_offset + 10];
+    }
+
+    /* For-loop increments preserve load/INC/store scheduling. */
+    for (pixel_index = 0; (int32_t)FtScreenshotPixelCount() > pixel_index; ++pixel_index) {
+        output[pixel_index + 0x312] = ((uint8_t *)(uintptr_t)g_FtFrameBuffer)[pixel_index];
+    }
+
+    byte_count = FtScreenshotPixelCount() + 0x312u;
+    WriteExactFileContents(file_name, output, (int32_t)byte_count);
+    ReleaseNamedMemoryArena(arena_index);
+}

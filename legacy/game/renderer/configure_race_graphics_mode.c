@@ -1,0 +1,94 @@
+/* Original source file proven by its compiler constant pool (MSVC 4.2 keeps one
+ * copy of a constant per object): pool 0x0047A828-0x0047A847 (25.0, 0.02,
+ * 0.5, 10.0); the next file stores its own 0.5 at 0x0047A848. */
+#include "renderer/configure_race_graphics_mode.h"
+extern long g_FtGraphicsModeSelection;
+
+// FUNCTION: FUNWIN 0x0043DFB0
+/* Configure the selected graphics mode, palette and frame buffer.
+ * Parameters: none. Returns: 0, including after recording a backend error. */
+int32_t __cdecl ConfigureRaceGraphicsMode(void)
+{
+    int32_t i;
+    if (g_FtGraphicsModeSelection == 0) {
+        int32_t i;
+        (*(FtModeSettings *)&g_FtGraphicsWidth).width = 320;
+        (*(FtModeSettings *)&g_FtGraphicsWidth).height = 200;
+        (*(FtModeSettings *)&g_FtGraphicsWidth).bits = 8;
+        (*(FtModeSettings *)&g_FtGraphicsWidth).flags = 1;
+        if (!GraphicsBackendDispatch08()) {
+            sprintf(((char *)g_FtGraphicsErrorBufferAnchor),"Cannot use this graphics mode.\n");
+            g_FtInitializationStatusByOffset54F970 = 1;
+            return 0;
+        }
+        g_FtFrameWidth = 320;
+        (*(int32_t *)&g_FtFrameHeight) = 200;
+        for (i = 0; g_FtActiveCarCount > i; ++i) {
+            (*(FtRenderAuxRecord * *)&g_FtCarAuxiliaryStateBase)[i].field58 = 200;
+            (*(FtRenderAuxRecord * *)&g_FtCarAuxiliaryStateBase)[i].field5c = 164;
+            (*(FtRenderAuxRecord * *)&g_FtCarAuxiliaryStateBase)[i].field60 = 25.0;
+        }
+        UploadLevelPaletteAndSyncRenderState();
+        if (g_FtParticipant0SpeedRangeFlag == 1 && !g_FtRaceModeByOffset55306C && (*(int32_t *)(g_FtObservedAbsoluteData_0054F988 + 0x4)) == 1 && g_FtRaceSpeedRangeRuleMode == 1) {
+            int32_t value = (*(FtLevelInfo * *)(g_FtObservedAbsoluteData_00563C30 + 0x4))->palette_factor / 2;
+            GraphicsBackendDispatch30(BlendRgbPaletteTowardColor((*(uint8_t * *)&g_FtLevelColorFileBuffer) + 8,34,34,49,
+                (value * 0.02) * 0.5,0));
+        }
+    }
+    if (g_FtGraphicsModeSelection == 1) {
+        (*(FtModeSettings *)&g_FtGraphicsWidth).width = 640;
+        (*(FtModeSettings *)&g_FtGraphicsWidth).height = 480;
+        (*(FtModeSettings *)&g_FtGraphicsWidth).bits = 8;
+        (*(FtModeSettings *)&g_FtGraphicsWidth).flags = 1;
+        if (!GraphicsBackendDispatch08()) {
+            sprintf(((char *)g_FtGraphicsErrorBufferAnchor),"Cannot use this graphics mode.\n");
+            g_FtInitializationStatusByOffset54F970 = 1;
+            return 0;
+        }
+        g_FtFrameWidth = 640;
+        (*(int32_t *)&g_FtFrameHeight) = 480;
+        for (i = 0; g_FtActiveCarCount > i; ++i) {
+            (*(FtRenderAuxRecord * *)&g_FtCarAuxiliaryStateBase)[i].field58 = 425;
+            (*(FtRenderAuxRecord * *)&g_FtCarAuxiliaryStateBase)[i].field5c = 425;
+            (*(FtRenderAuxRecord * *)&g_FtCarAuxiliaryStateBase)[i].field60 = 10.0;
+        }
+        UploadLevelPaletteAndSyncRenderState();
+        if (g_FtParticipant0SpeedRangeFlag == 1 && !g_FtRaceModeByOffset55306C && (*(int32_t *)(g_FtObservedAbsoluteData_0054F988 + 0x4)) == 1 && g_FtRaceSpeedRangeRuleMode == 1) {
+            int32_t value = (*(FtLevelInfo * *)(g_FtObservedAbsoluteData_00563C30 + 0x4))->palette_factor / 2;
+            GraphicsBackendDispatch30(BlendRgbPaletteTowardColor((*(uint8_t * *)&g_FtLevelColorFileBuffer) + 8,34,34,49,
+                (value * 0.02) * 0.5,0));
+        }
+    }
+    if (g_FtGraphicsModeSelection == 2) {
+        (*(FtModeSettings *)&g_FtGraphicsWidth).width = 800;
+        (*(FtModeSettings *)&g_FtGraphicsWidth).height = 600;
+        (*(FtModeSettings *)&g_FtGraphicsWidth).bits = 8;
+        (*(FtModeSettings *)&g_FtGraphicsWidth).flags = 1;
+        if (!GraphicsBackendDispatch08()) {
+            sprintf(((char *)g_FtGraphicsErrorBufferAnchor),"Cannot use this graphics mode.\n");
+            g_FtInitializationStatusByOffset54F970 = 1;
+            return 0;
+        }
+        g_FtFrameWidth = 800;
+        (*(int32_t *)&g_FtFrameHeight) = 600;
+        for (i = 0; g_FtActiveCarCount > i; ++i) {
+            (*(FtRenderAuxRecord * *)&g_FtCarAuxiliaryStateBase)[i].field58 = 550;
+            (*(FtRenderAuxRecord * *)&g_FtCarAuxiliaryStateBase)[i].field5c = 550;
+            (*(FtRenderAuxRecord * *)&g_FtCarAuxiliaryStateBase)[i].field60 = 10.0;
+        }
+        UploadLevelPaletteAndSyncRenderState();
+        if (g_FtParticipant0SpeedRangeFlag == 1 && !g_FtRaceModeByOffset55306C && (*(int32_t *)(g_FtObservedAbsoluteData_0054F988 + 0x4)) == 1 && g_FtRaceSpeedRangeRuleMode == 1) {
+            int32_t value = (*(FtLevelInfo * *)(g_FtObservedAbsoluteData_00563C30 + 0x4))->palette_factor / 2;
+            GraphicsBackendDispatch30(BlendRgbPaletteTowardColor((*(uint8_t * *)&g_FtLevelColorFileBuffer) + 8,34,34,49,
+                (value * 0.02) * 0.5,0));
+        }
+    }
+    ConfigureSoftwareRenderTarget((uint32_t)(*(uint8_t * *)&g_FtFrameBuffer),g_FtFrameWidth,g_FtFrameWidth,(*(int32_t *)&g_FtFrameHeight),8);
+    for (i = 0; (*(int32_t *)&g_FtFrameWidth) * (*(int32_t *)&g_FtFrameHeight) > i; ++i) {
+        (*(uint8_t * *)&g_FtFrameBuffer)[i] = 0;
+    }
+    ConfigureRaceViewportsAndRasterizer();
+    ComputeFrameDelta();
+    return 0;
+}
+

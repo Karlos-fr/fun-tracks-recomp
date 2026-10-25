@@ -18,5 +18,7 @@ cmake --preset windows-x86
 cmake --build --preset windows-x86
 ```
 
+Le jeu importé du decomp est `build/windows-x86/Release/fun_tracks_legacy.exe` : le lancer depuis le dossier d'une installation de Fun Tracks. Sous Windows 10/11, ce jeu 8 bits DirectDraw demande la compatibilité `DWM8And16BitMitigation` (variable `__COMPAT_LAYER` ou onglet Compatibilité). Les ressources d'origine (icône, dialogue du multijoueur) sont facultatives : voir `local/settings.cmake.example`.
+
 Vérification complète avant un commit : `powershell -File tools\check.ps1`.
 Conventions de code : [CONVENTIONS.md](CONVENTIONS.md).

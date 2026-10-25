@@ -1,0 +1,132 @@
+/* Timed messages (0x00441290-0x00441473). Separate original file: race_session
+ * (0x004411E0) lies before it and race_render_runtime (0x00441480) after it;
+ * no constant.
+ */
+#include "application/timed_messages.h"
+
+/* timed message slots. */
+/*
+ * Timed message slot allocation and lifetime updates.
+ * Compiler profile: MSVC 4.2 /O2 /G5.
+ */
+
+
+#define FT_MESSAGE_TIMED_MESSAGE_SLOTS \
+    ((FtTimedMessageSlot *)g_FtTimedMessageSlotsAddress)
+#define FT_MESSAGE_RELOADED_TIMED_MESSAGE_SLOTS FT_MESSAGE_TIMED_MESSAGE_SLOTS
+#define FT_MESSAGE_PERCENT_STRING_FORMAT "%s"
+
+/* timed message render. */
+#define FT_MESSAGE_RENDER_DISPLAY_MODE g_FtRaceDisplayModeCode
+#define FT_MESSAGE_RENDER_MESSAGE_SLOTS \
+    ((FtTimedMessageRenderSlot *)(uintptr_t)g_FtTimedMessageSlotsAddress)
+#define FT_MESSAGE_RENDER_FONT_HANDLES ((int32_t *)(void *)&g_FtSystemFontHandles)
+#define FT_MESSAGE_RENDER_PARTICIPANTS \
+    ((FtTimedMessageParticipantView *)(uintptr_t)g_FtRaceParticipantBase)
+#define FT_MESSAGE_RENDER_FRAME_WIDTH g_FtFrameWidth
+#define FT_MESSAGE_RENDER_FONT_ALIGNMENT_BASE \
+    ((uint8_t *)(void *)&(*(unsigned long *)((unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0 + 0x4)))
+
+// FUNCTION: FUNWIN 0x00441290
+/*
+ * Fill the first free entry among the five timed message slots.
+ * Parameters: text, lifetime, blink half-period, and target region index.
+ * Returns: slot index, or -1 when all five slots are occupied.
+ */
+long AddTimedMessage(
+    const char *text,
+    long lifetime,
+    long display_parameter,
+    long target_index)
+{
+    FtTimedMessageSlot *slot;
+    long index;
+
+    slot = FT_MESSAGE_RELOADED_TIMED_MESSAGE_SLOTS;
+    index = 0;
+    while (index < 5) {
+        if (slot->active == 0) {
+            break;
+        }
+        ++slot;
+        ++index;
+    }
+    if (index == 5) {
+        return -1;
+    }
+
+    FT_MESSAGE_RELOADED_TIMED_MESSAGE_SLOTS[index].active = 1;
+    sprintf(FT_MESSAGE_RELOADED_TIMED_MESSAGE_SLOTS[index].text, FT_MESSAGE_PERCENT_STRING_FORMAT, text);
+    FT_MESSAGE_RELOADED_TIMED_MESSAGE_SLOTS[index].lifetime = lifetime;
+    FT_MESSAGE_RELOADED_TIMED_MESSAGE_SLOTS[index].display_parameter = display_parameter;
+    FT_MESSAGE_RELOADED_TIMED_MESSAGE_SLOTS[index].age = 0;
+    FT_MESSAGE_RELOADED_TIMED_MESSAGE_SLOTS[index].target_index = target_index;
+    return index;
+}
+
+// FUNCTION: FUNWIN 0x00441330
+void UpdateTimedMessageSlotLifetimes(void)
+{
+    long byte_offset;
+    FtTimedMessageSlot *slot;
+
+    byte_offset = 0;
+    do {
+        slot = (FtTimedMessageSlot *)
+            ((uint8_t *)FT_MESSAGE_TIMED_MESSAGE_SLOTS + byte_offset);
+        if (slot->active == 1) {
+            slot->age++;
+            slot = (FtTimedMessageSlot *)
+                ((uint8_t *)FT_MESSAGE_TIMED_MESSAGE_SLOTS + byte_offset);
+            if (slot->lifetime < slot->age) {
+                slot->active = 0;
+            }
+        }
+        byte_offset += sizeof(FtTimedMessageSlot);
+    } while (byte_offset < 5 * (long)sizeof(FtTimedMessageSlot));
+}
+
+// FUNCTION: FUNWIN 0x00441370
+void RenderTimedMessages(void)
+{
+    int32_t byte_offset;
+    int32_t message_index;
+    FtTimedMessageRenderSlot *slot;
+    FtTimedMessageParticipantView *participant;
+    int32_t font_handle;
+    int32_t x;
+    int32_t y;
+
+    byte_offset = 0;
+    message_index = 0;
+    do {
+        slot = (FtTimedMessageRenderSlot *)
+            ((uint8_t *)FT_MESSAGE_RENDER_MESSAGE_SLOTS + byte_offset);
+        if (slot->active_00 == 1 &&
+            (double)slot->blink_half_period_6c >=
+                fmod((double)slot->age_70,
+                     (double)(slot->blink_half_period_6c * 2))) {
+            if (slot->target_participant_74 == -1) {
+                x = (int32_t)FT_MESSAGE_RENDER_FRAME_WIDTH / 2;
+            } else {
+                participant = &FT_MESSAGE_RENDER_PARTICIPANTS[slot->target_participant_74];
+                x = participant->left_2c +
+                    (participant->right_34 - participant->left_2c) / 2;
+            }
+
+            font_handle = FT_MESSAGE_RENDER_FONT_HANDLES[FT_MESSAGE_RENDER_DISPLAY_MODE];
+            *(int32_t *)(FT_MESSAGE_RENDER_FONT_ALIGNMENT_BASE +
+                         font_handle * FT_MESSAGE_RENDER_LFT_FONT_SLOT_SIZE) = 1;
+            y = FT_MESSAGE_RENDER_PARTICIPANTS[0].top_38 +
+                (5 - FT_MESSAGE_RENDER_DISPLAY_MODE) * (message_index + 1) * 8;
+            RenderLftText(slot->text_04, font_handle, x, y);
+
+            font_handle = FT_MESSAGE_RENDER_FONT_HANDLES[FT_MESSAGE_RENDER_DISPLAY_MODE];
+            *(int32_t *)(FT_MESSAGE_RENDER_FONT_ALIGNMENT_BASE +
+                         font_handle * FT_MESSAGE_RENDER_LFT_FONT_SLOT_SIZE) = 0;
+        }
+        byte_offset += FT_MESSAGE_RENDER_TIMED_MESSAGE_SLOT_SIZE;
+        ++message_index;
+    } while (byte_offset < FT_MESSAGE_RENDER_TIMED_MESSAGE_COUNT *
+                             FT_MESSAGE_RENDER_TIMED_MESSAGE_SLOT_SIZE);
+}

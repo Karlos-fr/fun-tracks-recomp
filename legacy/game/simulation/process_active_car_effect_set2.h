@@ -1,0 +1,9 @@
+/* Original file of ProcessActiveCarEffectSet2; its declarations stay in
+ * simulation/dynamic_world_simulation.h.
+ */
+#ifndef FT_SIMULATION_PROCESS_ACTIVE_CAR_EFFECT_SET2_H
+#define FT_SIMULATION_PROCESS_ACTIVE_CAR_EFFECT_SET2_H
+
+#include "simulation/dynamic_world_simulation.h"
+
+#endif

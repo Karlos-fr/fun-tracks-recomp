@@ -1,0 +1,76 @@
+#include "base_types.h"
+
+/* The 44-byte lookup record uses four-byte packing in every view. */
+#pragma pack(push, 4)
+typedef struct FtResourceLookupRecord {
+    uint32_t values[11];
+} FtResourceLookupRecord;
+#pragma pack(pop)
+
+typedef struct FtRendererResourceRecord {
+    FtAddress32 name_00;
+    uint32_t fields_04_to_30[12];
+    int32_t variant_34;
+    FtAddress32 payload_38;
+} FtRendererResourceRecord;
+
+typedef struct FtStoredResourceLookupRecord {
+    uint32_t values[24];
+} FtStoredResourceLookupRecord;
+
+
+extern FtAddress32 AllocateMemoryIfNonzero(uint32_t size);
+extern void BuildQuantizedRgbPaletteIndexTable(
+    const uint8_t *palette, uint8_t *output);
+extern void GetResourceLookupRecordByIndex(
+    FtResourceLookupRecord *destination, int32_t index);
+extern void InitializeResourceRecordByVariant(
+    FtRendererResourceRecord *record, int32_t variant);
+extern int32_t ConfigureSoftwareRenderTarget(
+    uint32_t target, uint32_t width, uint32_t height,
+    uint32_t parameter4, uint32_t parameter5);
+extern void NoOpBeforeRendererResourceStateReset(void);
+extern void InitializeRendererResourceWorkspace(void);
+extern void SubmitRendererBucketLinks(void);
+
+extern FtAddress32 g_FtRgbPaletteForQuantizedIndexTable;
+extern FtAddress32 g_FtQuantizedRgbPaletteIndexTable;
+
+#define FT_PALETTE_INITIALIZATION_PENDING \
+    g_FtQuantizedPaletteInitializationPending
+#define FT_RESOURCE_CONVERSION_PENDING \
+    g_FtRendererResourceConversionPending
+#define FT_RESOURCE_LOOKUP_CAPACITY \
+    g_FtResourceLookupStateByOffset520360.capacity
+#define FT_RESOURCE_LOOKUP_ENTRIES \
+    g_FtResourceLookupStateByOffset520360.entries
+
+/* Defined by resource_memory.c (0x004BACE8). */
+extern int32_t g_FtQuantizedPaletteInitializationPending;
+/* Defined by resource_memory.c (0x004BACEC). */
+extern int32_t g_FtRendererResourceConversionPending;
+
+extern void PrepareRendererResourcesForLookup(
+    FtResourceLookupRecord *lookup);
+extern void RenderResourceWithPackedAngleTransform(
+    FtStoredResourceLookupRecord stored,
+    FtResourceLookupRecord lookup,
+    uint32_t render_target);
+
+/* MSVC 4.2 context preserves the original CMP operand order.
+ * This unused inline declaration emits no code; original CU is unproven. */
+
+
+/* Canonical routine moved to the renderer compilation unit. */
+
+
+// STUB: FUNWIN 0x0045E9B0
+
+
+/* 0x00463E00 is reconstructed in mesh_resource_preparation.c. */
+
+// GLOBAL: FUNWIN 0x0051AB34
+FtAddress32 g_FtRgbPaletteForQuantizedIndexTable;
+
+// GLOBAL: FUNWIN 0x0051FE48
+FtAddress32 g_FtQuantizedRgbPaletteIndexTable;

@@ -1,0 +1,75 @@
+#ifndef FUNTRACKS_TRACK_GEOMETRY_LOADING_H
+#define FUNTRACKS_TRACK_GEOMETRY_LOADING_H
+#include "base_types.h"
+#pragma pack(push, 1)
+typedef struct FtTriangleLoadedRoad {
+    unsigned char field_00;
+    unsigned char field_01;
+    long x0_02, y0_06, z0_0a;
+    long x1_0e, y1_12, z1_16;
+    long x0_inner_1a, z0_inner_1e, x1_inner_22, z1_inner_26;
+    float angle_2a, angle_2e, angle_32, angle_36;
+    float angle_3a, angle_3e, angle_42, angle_46;
+    unsigned char mode_4a;
+} FtTriangleLoadedRoad;
+#pragma pack(pop)
+typedef char *FtAiEnvironmentEntry;
+#pragma pack(push, 4)
+typedef struct FtSurfaceDirectionHalf {
+    long placement;
+    double heading;
+} FtSurfaceDirectionHalf;
+#pragma pack(pop)
+#pragma pack(push, 4)
+typedef struct FtSurfaceDirection {
+    FtSurfaceDirectionHalf forward;
+    FtSurfaceDirectionHalf reverse;
+} FtSurfaceDirection;
+#pragma pack(pop)
+
+long LoadTrackTriangleData(void);
+int32_t ReleaseFiveGlobalWorkAllocations(void);
+void BuildTrackTriangleConnectivityIndex(void);
+void DrawDebugPixelNoOp(
+    int32_t x,
+    int32_t y,
+    int8_t color);
+void FindNextValidTrackGridEntry(short entry_index, short side,
+    short step);
+void DumpAiEnvironmentLists(long environment_count);
+long BuildTrackSurfaceGeometry(void);
+
+extern unsigned char g_FtObservedAbsoluteData_00493940[40];
+extern unsigned char g_FtObservedAbsoluteData_004C5488[120];
+extern long g_FtActiveCarCount;
+extern long g_FtRaceParticipantCountByOffset5287F8;
+extern FtAddress32 g_FtRaceParticipantBase;
+extern FtAddress32 g_FtWorkAllocationByOffset5C2DE8;
+extern FtAddress32 g_FtWorkAllocationByOffset5C2DEC;
+extern FtAddress32 g_FtWorkAllocationByOffset5C2DF4;
+extern FtAddress32 g_FtWorkAllocationByOffset5C2F14;
+extern FtAddress32 g_FtWorkAllocationByOffset5C2F18;
+extern unsigned char g_FtObservedAbsoluteData_005C2F20[12];
+extern FtAddress32 g_FtObservedAbsoluteData_005C2F30;
+extern FtAddress32 g_FtObservedAbsoluteData_005C2F34;
+extern uint8_t g_FtFunWinBtzBuffer[1431];
+extern FtAddress32 g_FtLevelMeshData;
+extern FtAddress32 g_FtAnimatedObjectCountPointer;
+extern char g_FtTrackRegionName[128];
+extern char g_FtTrackDirectoryPrefix[64];
+extern unsigned char g_FtObservedAbsoluteData_005C28F0[20];
+extern unsigned char g_FtObservedAbsoluteData_005C29D8[20];
+extern long g_FtObservedAbsoluteData_005C2DF8;
+extern long g_FtObservedAbsoluteData_005C2E00;
+extern FtAddress32 g_FtObservedAbsoluteData_005C2F10;
+extern int g_FtTrackRetainedTriangleIndices[50];
+extern int g_FtTrackSelectedVertexIndices[50];
+extern FtAddress32 g_FtObservedAbsoluteData_005C2D10;
+extern volatile long g_FtObservedAbsoluteData_005C2DF0;
+extern long g_FtSelectedTrackIndex;
+extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
+extern uint8_t g_FtObservedAbsoluteData_00553780[12];
+extern uint8_t g_FtObservedAbsoluteData_00553070[12];
+#endif /* FUNTRACKS_TRACK_GEOMETRY_LOADING_H */
+/* Declaration phases preserve the measured MSVC 4.2 source context. */
+

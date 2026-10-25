@@ -1,0 +1,77 @@
+#ifndef FUNTRACKS_SESSION_ASSET_LOADING_H
+#define FUNTRACKS_SESSION_ASSET_LOADING_H
+
+#include <fcntl.h>
+#include <io.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "base_types.h"
+
+/* Shared declarations for the session asset loading compilation unit. */
+
+enum {
+    FT_OPEN_BINARY_READ = 0x8000,
+    FT_TEXTURE_ALIGNMENT_BYTES = 0x10000
+};
+
+
+extern void DebugLog(const char *message, ...);
+extern void DebugLog(const char *format, ...);
+extern void FatalOutOfMemory(void);
+extern FtAddress32 AllocateNamedMemoryArenaBlock(
+    long arena_index,
+    unsigned long size);
+extern long LoadLftFont(const char *file_name, long option);
+
+extern unsigned long g_FtArenaAllocatedByteCountByOffset494960;
+extern char g_FtCarAssetDirectoryName[];
+extern char g_FtString00497210[];
+extern char g_FtString00497220[];
+extern char g_FtString00497230[];
+extern char g_FtString00497250[];
+extern char g_FtString00497260[];
+extern char g_FtString00497270[];
+
+extern FtAddress32 g_FtAnimatedObjectCountPointer;
+extern FtAddress32 g_FtCarPlacementData;
+extern FtAddress32 g_FtLevelMeshData;
+extern FtAddress32 g_FtCarMeshData;
+extern FtAddress32 g_FtIgnitionBitmapFontData;
+extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
+extern FtAddress32 g_FtSPanGfxPicData;
+extern FtAddress32 g_FtNPanGfxPicData;
+extern FtAddress32 g_FtHPan1PicData;
+extern FtAddress32 g_FtHPan2PicData;
+extern FtAddress32 g_FtSSignsPicData;
+extern FtAddress32 g_FtNSignsPicData;
+extern FtAddress32 g_FtHSignsPicData;
+extern FtAddress32 g_FtPokalPicData;
+
+extern uint8_t g_FtObservedAbsoluteData_005285E0[536];
+
+extern char g_FtTrackRegionName[128];
+extern char g_FtTrackDirectoryPrefix[64];
+extern unsigned char g_FtObservedAbsoluteData_005530F0[200];
+extern unsigned char g_FtObservedAbsoluteData_0054F974[8];
+
+typedef struct FtTextureLoadWorkspace {
+    char texture_path[52];
+    unsigned long level_texture_size;
+    unsigned long cars_texture_size;
+    unsigned long smoke_texture_size;
+    unsigned long darksmok_texture_size;
+    unsigned long boom_texture_size;
+    unsigned long exsmoke_texture_size;
+    unsigned long divspr_texture_size;
+    char texture_name[52];
+} FtTextureLoadWorkspace;
+
+
+void LoadPlacementData(void);
+void LoadMeshData(void);
+void LoadTextureData(void);
+void LoadFonts(void);
+void LoadUiPictureAssets(void);
+#endif /* FUNTRACKS_SESSION_ASSET_LOADING_H */

@@ -1,0 +1,247 @@
+/* UpdateWeatherSystem, animated objects and quantized curve
+ * (0x00435350-0x0043590A). Original file: pool 0x0047A4D8-0x0047A53F, no value
+ * repeated between UpdateWeatherSystem and EvaluateQuantizedCurve; the file
+ * ends before car_simulation_runtime (0x00435910). Its constant pool is
+ * emitted by this source alone; the routines without constants after it stay
+ * with it (no evidence either way).
+ */
+#include "simulation/update_weather_system.h"
+
+// FUNCTION: FUNWIN 0x00435350
+void UpdateWeatherSystem(void)
+{
+    FtWeatherSystemCarPartial *car;
+    double *field_60c;
+    double wrapped_value;
+    long active_car_count;
+    long *counter;
+    long next_stage;
+    long observed_value;
+
+    FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX = 0;
+    if (FT_WEATHER_SYSTEM_UPDATE_ACTIVE_CAR_COUNT <= 0) goto update_weather_object;
+per_car_loop:
+    car = &FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS[FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX];
+    if (car->weather_state_554 == 0) {
+        car->field_584 = ((car->field_108 * 57.295779513082195 + car->field_0b8) * 10.0 - car->field_584) * 0.25 + car->field_584;
+        wrapped_value = fmod((FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS[FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX].field_110 * 57.295779513082195 + FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS[FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX].field_0c0) * 10.0 - FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS[FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX].field_58c, 3600.0);
+        car = &FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS[FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX];
+        if (wrapped_value > 1800.0) {
+            do { wrapped_value -= 3600.0; } while (wrapped_value > 1800.0);
+        }
+        while (wrapped_value < (-1800.0)) wrapped_value += 3600.0;
+        car->field_58c = wrapped_value * 0.25 + car->field_58c;
+    } else {
+        car->field_584 = (car->field_108 * 57.295779513082195) * 10.0;
+        car = &FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS[FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX];
+        car->field_58c = (car->field_110 * 57.295779513082195) * 10.0;
+    }
+    SpawnWeatherDynamicObjects();
+    field_60c = &FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS[FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX].field_60c;
+    if (0.0 < *field_60c) {
+        if (*field_60c < 10.0) *field_60c += 0.3;
+    }
+    ++FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX;
+    active_car_count = *(long *)&FT_WEATHER_SYSTEM_UPDATE_ACTIVE_CAR_COUNT;
+    if (active_car_count > FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX) goto per_car_loop;
+update_weather_object:
+    UpdateWeatherObject();
+    if (FT_WEATHER_SYSTEM_UPDATE_RACE_MODE != 0) goto check_two_player_weather_gate;
+    if (FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS[0].state_flag_528 == 1) goto weather_gate_open;
+check_two_player_weather_gate:
+    if (FT_WEATHER_SYSTEM_UPDATE_RACE_MODE != 1) goto increment_frame_counters;
+    if (FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS[0].state_flag_528 != 1) goto increment_frame_counters;
+    if (FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS[1].state_flag_528 != 1) goto increment_frame_counters;
+weather_gate_open:
+    /* Reuse the finished angle temporary: MSVC 4.2 then keeps the
+     * original value-first FPU comparison without another stack slot. */
+    wrapped_value = FT_WEATHER_SYSTEM_UPDATE_DISTANCE_GATE_VALUE;
+    if (wrapped_value < 120.0) goto increment_frame_counters;
+    if (FT_WEATHER_SYSTEM_UPDATE_SIMULATION_THRESHOLD_REACHED != 0) goto increment_frame_counters;
+    FT_WEATHER_SYSTEM_UPDATE_WEATHER_STAGE_TIMER += 10;
+    if (FT_WEATHER_SYSTEM_UPDATE_WEATHER_STAGE_TIMER <= 319) goto increment_frame_counters;
+    FT_WEATHER_SYSTEM_UPDATE_WEATHER_STAGE_TIMER = 319;
+    switch (FT_WEATHER_SYSTEM_UPDATE_SELECTION_MODE) { case 3: goto reverse_stage_selection; }
+    if (FT_WEATHER_SYSTEM_UPDATE_PARTICIPANT_PROCESSING_COUNT - 1 <= FT_WEATHER_SYSTEM_UPDATE_WEATHER_STAGE_INDEX) goto compare_observed_time;
+    FT_WEATHER_SYSTEM_UPDATE_WEATHER_STAGE_TIMER = 0;
+    FT_WEATHER_SYSTEM_UPDATE_WEATHER_STAGE_INDEX = FT_WEATHER_SYSTEM_UPDATE_WEATHER_STAGE_INDEX + 1;
+compare_observed_time:
+    observed_value = FT_WEATHER_SYSTEM_UPDATE_OBSERVED_FRAME_VALUE / 100;
+    if ((double)observed_value >= FT_WEATHER_SYSTEM_UPDATE_RACE_ELAPSED_SECONDS) goto increment_frame_counters;
+    if (FT_WEATHER_SYSTEM_UPDATE_WEATHER_STAGE_INDEX >= 2) goto increment_frame_counters;
+    if (FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS[0].state_flag_528 != 0) goto check_single_participant_stage;
+    if (FT_WEATHER_SYSTEM_UPDATE_PARTICIPANT_PROCESSING_COUNT == 0) goto advance_stage;
+check_single_participant_stage:
+    if (FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS[0].state_flag_528 != 1) goto increment_frame_counters;
+    if (FT_WEATHER_SYSTEM_UPDATE_PARTICIPANT_PROCESSING_COUNT != 1) goto increment_frame_counters;
+advance_stage:
+    next_stage = FT_WEATHER_SYSTEM_UPDATE_WEATHER_STAGE_INDEX + 1;
+    goto store_stage;
+reverse_stage_selection:
+    if (5 - FT_WEATHER_SYSTEM_UPDATE_WEATHER_STAGE_INDEX >= FT_WEATHER_SYSTEM_UPDATE_PARTICIPANT_PROCESSING_COUNT - 1) goto increment_frame_counters;
+    next_stage = FT_WEATHER_SYSTEM_UPDATE_WEATHER_STAGE_INDEX - 1;
+store_stage:
+    FT_WEATHER_SYSTEM_UPDATE_WEATHER_STAGE_TIMER = 0;
+    FT_WEATHER_SYSTEM_UPDATE_WEATHER_STAGE_INDEX = next_stage;
+increment_frame_counters:
+    counter = FT_WEATHER_SYSTEM_UPDATE_POST_FRAME_COUNTERS;
+    do { ++*counter; ++counter; ++counter[9]; } while (counter < FT_WEATHER_SYSTEM_UPDATE_POST_FRAME_COUNTERS + 10);
+    if (FT_WEATHER_SYSTEM_UPDATE_RACE_SETUP_STATE != 7) return;
+    if (FT_WEATHER_SYSTEM_UPDATE_RACE_VALUE_00552F68 >= 1.57) return;
+    FT_WEATHER_SYSTEM_UPDATE_RACE_VALUE_00552F68 = FT_WEATHER_SYSTEM_UPDATE_RACE_VALUE_00552F68 + 0.1;
+}
+
+// FUNCTION: FUNWIN 0x004356D0
+/* Convert each sequence's translations to cyclic differences.
+ * Parameters: none. Returns: nothing.
+ * The final frame is compared with the saved initial translation.
+ */
+void BuildCyclicAnimationTranslationDeltas(void)
+{
+    long *next_frame;
+    long *frames;
+    long *sequence;
+    long *frame;
+    long initial_x;
+    long initial_y;
+    long initial_z;
+    long frame_index;
+    long frame_count_minus_one;
+    long sequence_index;
+    long object_index;
+
+    object_index = 0;
+    if (FT_ANIMATED_OBJECT_ANIMATED_OBJECT_COUNT <= 0) {
+        return;
+    }
+
+    do {
+        sequence_index = (*(long **)(void *)&FT_ANIMATED_OBJECT_ANIMATION_SEQUENCE_TABLE)[object_index];
+        if (sequence_index != -1) {
+            sequence = (*(long **)(void *)&FT_ANIMATED_OBJECT_ANIMATION_SEQUENCE_TABLE) +
+                (sequence_index + object_index);
+            frames = sequence + 2;
+            initial_x = frames[0];
+            initial_y = frames[1];
+            initial_z = frames[2];
+            frame_index = 0;
+            frame_count_minus_one = sequence[0] - 1;
+            if (frame_count_minus_one > 0) {
+                next_frame = frames + 6;
+                frame = frames;
+                do {
+                    frame[0] -= next_frame[0];
+                    frame[1] -= next_frame[1];
+                    frame[2] -= next_frame[2];
+                    frame += 6;
+                    ++frame_index;
+                    next_frame += 6;
+                    /* The original reloads the count after each frame write. */
+                } while (sequence[0] - 1 > frame_index);
+            }
+            frame = frames + frame_index * 6;
+            frame[0] -= initial_x;
+            frame[1] -= initial_y;
+            frame[2] -= initial_z;
+        }
+        ++object_index;
+    } while (FT_ANIMATED_OBJECT_ANIMATED_OBJECT_COUNT > object_index);
+}
+
+// FUNCTION: FUNWIN 0x004357A0
+void UpdateAnimatedObject(void)
+{
+    FtAnimationSequencePartial *sequence;
+    int32_t *field;
+    int32_t frame_address;
+    int32_t sequence_index;
+    int32_t transform_offset;
+    int32_t sequence_map_offset;
+    int32_t object_index;
+
+    sequence_map_offset = 0;
+    object_index = 0;
+    if (FT_ANIMATED_OBJECT_ANIMATED_OBJECT_COUNT <= 0) {
+        return;
+    }
+
+    transform_offset = 0;
+    do {
+        if ((*(int32_t *)(uintptr_t)(FT_ANIMATED_OBJECT_ANIMATION_SEQUENCE_TABLE +
+                    sequence_map_offset) != -1) &&
+                (*(int32_t *)(uintptr_t)(FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS +
+                    0x1c + transform_offset) == 1)) {
+            sequence_index = *(int32_t *)(uintptr_t)
+                (FT_ANIMATED_OBJECT_ANIMATION_SEQUENCE_TABLE + sequence_map_offset) +
+                object_index;
+            sequence = (FtAnimationSequencePartial *)(uintptr_t)
+                (FT_ANIMATED_OBJECT_ANIMATION_SEQUENCE_TABLE + sequence_index * 4);
+            if (sequence->current_frame == sequence->frame_count) {
+                sequence->current_frame = 0;
+            }
+
+            frame_address = sequence->current_frame;
+            frame_address = frame_address + frame_address * 2;
+            frame_address = (int32_t)(uintptr_t)sequence + 8 +
+                frame_address * 8;
+            field = (int32_t *)(uintptr_t)(FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS +
+                4 + transform_offset);
+            *field = *field - *(int32_t *)(uintptr_t)frame_address;
+            field = (int32_t *)(uintptr_t)(FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS +
+                8 + transform_offset);
+            *field = *field - *(int32_t *)(uintptr_t)(frame_address + 4);
+            field = (int32_t *)(uintptr_t)(FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS +
+                0x0c + transform_offset);
+            *field = *field - *(int32_t *)(uintptr_t)(frame_address + 8);
+            *(int32_t *)(uintptr_t)(FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS +
+                0x10 + transform_offset) =
+                *(int32_t *)(uintptr_t)(frame_address + 0x0c);
+            *(int32_t *)(uintptr_t)(FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS +
+                0x14 + transform_offset) =
+                *(int32_t *)(uintptr_t)(frame_address + 0x10);
+            *(int32_t *)(uintptr_t)(FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS +
+                0x18 + transform_offset) =
+                *(int32_t *)(uintptr_t)(frame_address + 0x14);
+
+            frame_address = *(int32_t *)(uintptr_t)
+                (FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS + 0x10 + transform_offset);
+            if (frame_address >= 3600) {
+                *(int32_t *)(uintptr_t)(FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS +
+                    0x10 + transform_offset) = frame_address - 3600;
+            }
+            frame_address = *(int32_t *)(uintptr_t)
+                (FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS + 0x14 + transform_offset);
+            if (frame_address >= 3600) {
+                *(int32_t *)(uintptr_t)(FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS +
+                    0x14 + transform_offset) = frame_address - 3600;
+            }
+            frame_address = *(int32_t *)(uintptr_t)
+                (FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS + 0x18 + transform_offset);
+            if (frame_address >= 3600) {
+                *(int32_t *)(uintptr_t)(FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS +
+                    0x18 + transform_offset) = frame_address - 3600;
+            }
+
+            frame_address = MoveWorldObject(
+                (FtAnimatedObjectTransform *)(uintptr_t)
+                    (FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS + transform_offset));
+            if (frame_address != 0) {
+                DebugLog("FEL VID LI_MOVEOBJECT ANIM OBJ\n");
+            }
+            sequence->current_frame = sequence->current_frame + 1;
+        }
+
+        transform_offset = transform_offset + 0x20;
+        sequence_map_offset = sequence_map_offset + 4;
+    } while (FT_ANIMATED_OBJECT_ANIMATED_OBJECT_COUNT > (object_index = object_index + 1));
+}
+
+// FUNCTION: FUNWIN 0x004358E0
+double EvaluateQuantizedCurve(double value)
+{
+    int32_t index;
+
+    index = (int32_t)(value * 200.0);
+    return (double)g_FtQuantizedCurveLookup[index] *
+        0.005;
+}

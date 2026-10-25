@@ -41,3 +41,13 @@ if(NOT FT_CORE_ONLY)
     target_link_libraries(fun_tracks PRIVATE ft_game)
     ft_set_warnings(fun_tracks)
 endif()
+
+# Réglages propres au poste (chemins), non versionnés : voir local/settings.cmake.example.
+include(${CMAKE_CURRENT_SOURCE_DIR}/local/settings.cmake OPTIONAL)
+
+# Jeu importé du decomp (legacy/) : Windows 32 bits seulement, jusqu'au passage en 64 bits.
+option(FT_LEGACY "Construire le jeu importé du decomp (legacy/)" ON)
+if(FT_LEGACY AND NOT FT_CORE_ONLY AND WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 4)
+    enable_language(CXX)
+    include(${CMAKE_CURRENT_SOURCE_DIR}/legacy/legacy.cmake)
+endif()

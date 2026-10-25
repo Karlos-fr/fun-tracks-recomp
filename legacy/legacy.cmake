@@ -1,0 +1,53 @@
+# Build du jeu importé du decomp (legacy/), Windows 32 bits, avec le compilateur moderne.
+#
+# Le code garde sa couche Windows de 1997 (DirectDraw, DirectSound, DirectInput, DirectPlay,
+# winmm) jusqu'à l'étape 5 du plan. Les trois bibliothèques statiques de 1996 (world, raster,
+# engine) restent des bibliothèques, comme dans l'original.
+#
+# DirectX : uniquement le SDK Windows actuel (DirectDraw, DirectSound, DirectInput 8, dxguid) ;
+# DirectPlay, absent du SDK, est chargé à la demande par directplay.c (dplayx.dll).
+#
+# Chemin propre au poste (local/settings.cmake, non versionné) :
+#   FT_RESOURCE_FILE  facultatif : ressources compilées (.res) du jeu d'origine ; sans elles, le jeu
+#                     n'a pas d'icône et le dialogue du multijoueur manque.
+include(${CMAKE_CURRENT_LIST_DIR}/sources.cmake)
+
+set(FT_RESOURCE_FILE "" CACHE FILEPATH "Ressources compilées du jeu d'origine (.res), facultatif")
+
+enable_language(ASM_MASM)
+
+# Options communes : x87 comme en 1997 (comparaison avec l'oracle), pas d'avertissement bloquant
+# dans le code importé, CRT sans avertissement de sécurité.
+function(ft_legacy_target target)
+    # CRT statique, comme LIBC.LIB en 1997 : les déclarations du code d'origine (exit...) n'ont
+    # pas l'attribut d'import de la CRT en DLL.
+    set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
+    target_include_directories(${target} PRIVATE
+        ${PROJECT_SOURCE_DIR}/legacy
+        ${PROJECT_SOURCE_DIR}/legacy/common
+        ${PROJECT_SOURCE_DIR}/legacy/game
+        ${PROJECT_SOURCE_DIR}/legacy/world
+        ${PROJECT_SOURCE_DIR}/legacy/raster
+        ${PROJECT_SOURCE_DIR}/legacy/engine)
+    target_compile_definitions(${target} PRIVATE WIN32 _WINDOWS NDEBUG _CRT_SECURE_NO_WARNINGS)
+    target_compile_options(${target} PRIVATE
+        $<$<COMPILE_LANGUAGE:C,CXX>:/O2 /arch:IA32 /W3 /utf-8>
+        $<$<COMPILE_LANGUAGE:ASM_MASM>:/safeseh>)
+endfunction()
+
+foreach(part WORLD RASTER ENGINE)
+    string(TOLOWER ${part} name)
+    add_library(ft_legacy_${name} STATIC ${FT_LEGACY_${part}_SOURCES})
+    ft_legacy_target(ft_legacy_${name})
+endforeach()
+
+add_executable(fun_tracks_legacy WIN32 ${FT_LEGACY_GAME_SOURCES})
+ft_legacy_target(fun_tracks_legacy)
+if(FT_RESOURCE_FILE)
+    target_sources(fun_tracks_legacy PRIVATE ${FT_RESOURCE_FILE})
+endif()
+target_link_libraries(fun_tracks_legacy PRIVATE
+    ft_legacy_world ft_legacy_raster ft_legacy_engine
+    kernel32 user32 gdi32 winmm ddraw dsound dinput8 dxguid)
+# Base fixe et pas de DEP : le code de 1997 n'a été testé qu'ainsi (à revoir à l'étape 3).
+target_link_options(fun_tracks_legacy PRIVATE /SAFESEH:NO /DYNAMICBASE:NO /NXCOMPAT:NO)

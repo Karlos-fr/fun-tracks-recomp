@@ -1,0 +1,567 @@
+#ifndef FUNTRACKS_WORLD_SCENE_H
+#define FUNTRACKS_WORLD_SCENE_H
+
+#include "world/world.h"
+
+typedef struct FtRendererBucketNodeForScene {
+    FtAddress32 payload; /* 0x00 */
+    FtAddress32 next;    /* 0x04 */
+} FtRendererBucketNodeForScene;
+
+
+typedef struct FtWorldMemoryRegionDescriptor {
+    FtAddress32 base;
+    long size;
+} FtWorldMemoryRegionDescriptor;
+
+#pragma pack(push, 4)
+typedef struct FtWorldSpatialBoundsPartial {
+    long vertex_count_00;
+    long field_04;
+    long vertices_08[1][3];
+} FtWorldSpatialBoundsPartial;
+#pragma pack(pop)
+
+typedef struct FtSpatialOwnerSlot {
+    FtAddress32 object;
+    long coord_0c;
+    long coord_10;
+    long coord_14;
+    long field_18;
+    long field_1a;
+    long field_1c;
+    long inserted;
+} FtSpatialOwnerSlot;
+
+#pragma pack(push, 4)
+typedef struct FtSpatialObjectOwnerPartial {
+    FtAddress32 spatial_record_00;
+} FtSpatialObjectOwnerPartial;
+
+typedef struct FtSpatialObjectRecordPartial {
+    unsigned char unknown_00[4];
+    FtAddress32 mesh_04;
+    long field_08;
+    unsigned char unknown_0c[18];
+    unsigned short object_id_1e;
+    unsigned short field_20;
+    short radius_22;
+    unsigned short field_24;
+} FtSpatialObjectRecordPartial;
+
+typedef struct FtSpatialMeshVertex {
+    long x;
+    long y;
+    long z;
+} FtSpatialMeshVertex;
+
+typedef struct FtMeshVertexListPartial {
+    long vertex_count_00;
+    long field_04;
+    FtSpatialMeshVertex vertices_08[1];
+} FtMeshVertexListPartial;
+#pragma pack(pop)
+
+#pragma pack(push,1)
+typedef struct FtWorldSpatialObjectLinkPartial {
+    unsigned char pad_00[12];
+    long position_x_0c;
+    unsigned char pad_10[4];
+    long position_z_14;
+    unsigned char pad_18[14];
+    struct FtWorldSpatialObjectLinkPartial *next_26;
+} FtWorldSpatialObjectLinkPartial;
+
+typedef struct FtWorldSpatialOwnerSlotPartial {
+    FtWorldSpatialObjectLinkPartial *object_00;
+    unsigned char pad_04[24];
+    long inserted_1c;
+} FtWorldSpatialOwnerSlotPartial;
+#pragma pack(pop)
+
+typedef struct FtWorldRendererDimensionFields {
+    unsigned char unknown_00[128];
+    long scaled_width_80;
+    long scaled_height_84;
+    long combined_dimension_scale_88;
+    unsigned char unknown_8c[16];
+    long half_width_9c;
+    long half_height_a0;
+    unsigned char unknown_a4[4];
+} FtWorldRendererDimensionFields;
+
+extern int32_t g_FtSoftwareRenderViewportLeft;
+extern int32_t g_FtSoftwareRenderViewportTop;
+extern int32_t g_FtSoftwareRenderViewportRight;
+extern int32_t g_FtSoftwareRenderViewportBottom;
+extern long g_FtRendererClipMinimumXFixed;
+extern long g_FtRendererClipMinimumYFixed;
+extern long g_FtRendererClipMaximumXFixed;
+extern long g_FtRendererClipMaximumYFixed;
+extern long g_FtWorldState49C9B4;
+extern FtAddress32 g_FtWorldRendererState;
+extern FtAddress32 g_FtSpatialBucketHeadTableBase;
+extern FtAddress32 g_FtWorldRecordPoolBase;
+/* Keep the measured order of these existing pool declarations: MSVC 4.2
+ * uses it for allocation captures in InitializeWorldMemoryPools. */
+extern FtAddress32 g_FtRenderCommandWriteCursor;
+extern FtAddress32 g_FtWorldSineTableBase;
+extern FtAddress32 g_FtWorldSineTableOffset900;
+extern FtAddress32 g_FtWorldEightByteRecordPool;
+extern FtAddress32 g_FtWorldDwordPool1000;
+extern FtAddress32 g_FtWorldDwordPool1500;
+extern FtAddress32 g_FtWorldOwnedAllocationTable;
+extern FtAddress32 g_FtWorldDwordPool3000;
+extern FtWorldMemoryRegionDescriptor g_FtWorldMemoryRegionDescriptors[500];
+extern long g_FtWorldMemoryPoolDescriptorCount;
+extern FtAddress32 g_FtWorldTwelveByteRecordPool;
+extern long g_FtWorldOwnedAllocationCount;
+extern long g_FtWorldState49C9A4;
+extern FtAddress32 g_FtWorldSpatialCellHeads;
+extern long g_FtWorldSpatialGridWidth;
+extern FtAddress32 g_FtWorldSpatialFreeList;
+extern FtAddress32 g_FtWorldSpatialObjectPool;
+extern FtAddress32 g_FtWorldSpatialFreeCursor;
+extern long g_FtWorldSpatialWidthUnits;
+extern long g_FtWorldSpatialHeightUnits;
+
+FtAddress32 RenderCurrentWorldScene(void);
+void *__cdecl InitializeWorldMemoryPools(void);
+void ShutdownWorldMemoryPools(void);
+long InitializeWorldSpatialIndex(
+    long world_width,
+    long world_height,
+    long object_capacity);
+long AllocateWorldSpatialObject(
+    FtAddress32 owner_slot,
+    FtAddress32 bounds,
+    FtAddress32 user,
+    unsigned long field_1e,
+    unsigned long field_20,
+    long radius,
+    unsigned long field_24);
+long InsertWorldSpatialObject(FtSpatialOwnerSlot *owner_slot);
+long MoveWorldObject(FtAnimatedObjectTransform *transform);
+int InitializeSpatialObject(
+    FtSpatialObjectOwnerPartial *owner,
+    FtMeshVertexListPartial *mesh,
+    long field_08,
+    unsigned short object_id,
+    unsigned short field_20,
+    short radius_or_auto,
+    unsigned short field_24);
+long __cdecl RemoveWorldSpatialObject(FtWorldSpatialOwnerSlotPartial *owner);
+long ReturnWorldSpatialObjectToPool(FtAddress32 owner_slot_address);
+long ConfigureWorldRendererDimensions(long width, long height);
+
+void AccumulateRandomWorldMemorySamples(long);
+
+/* Indexed texture preparation (same original file). */
+/* Four interpolated rows follow the packed key of four source indices. */
+typedef struct FtPaletteInterpolationCacheRecord {
+    unsigned int source_key;
+    unsigned char output[4][4];
+} FtPaletteInterpolationCacheRecord;
+
+typedef struct FtRgbInt {
+    int red;
+    int green;
+    int blue;
+} FtRgbInt;
+
+/* The ASM walks three adjacent integer components on the stack. */
+typedef union FtRgbComponents {
+    FtRgbInt rgb;
+    int component[3];
+} FtRgbComponents;
+
+typedef struct FtRgbInt32 {
+    long red;
+    long green;
+    long blue;
+} FtRgbInt32;
+
+typedef struct FtRgb8 {
+    unsigned char red;
+    unsigned char green;
+    unsigned char blue;
+} FtRgb8;
+
+typedef struct FtPaletteRgbBytes {
+    unsigned char values[768];
+} FtPaletteRgbBytes;
+
+extern long g_FtRendererModeFlag49C9AC;
+
+
+long BuildTextureMipmaps(
+    FtAddress32 *texture_slot, long scale_seed, long unused_parameter,
+    long mip_level_count, long source_width, long source_height,
+    long plane_height, const void *unused_context,
+    const unsigned char *palette_rgb);
+void BuildPaletteInterpolatedTextureBlocks(
+    const unsigned char *source_indices, const unsigned char *palette_rgba,
+    int unused_width, int source_height, FtAddress32 *output_block_planes);
+void CopyRgbPaletteToFourByteEntries(
+    const unsigned char *source_rgb, unsigned char *destination_entries);
+void ConvertIndexedImageWithOptionalRadiusDither(
+    const unsigned char *source, unsigned char *destination,
+    long width, long height, long row_stride,
+    const unsigned char *palette_entries, const void *unused_context, long radius);
+void ConvertIndexedImageWithPaletteDither(
+    const unsigned char *source, unsigned char *destination,
+    long width, long height, long row_stride,
+    const unsigned char *palette_entries, const void *unused_context);
+void ConvertIndexedImageWithRadiusPaletteDither(
+    const unsigned char *source, unsigned char *destination,
+    long width, long height, long row_stride,
+    const unsigned char *palette_entries, const void *unused_context, long radius);
+void LoadOrBuildPaletteConversionTable(
+    void *unused_workspace, const unsigned char *palette);
+long FindNearestPaletteColorIndex(
+    const FtRgbInt32 *target, const FtRgb8 *palette);
+
+
+/* World renderer geometry (same original file). */
+typedef struct FtOrientationState {
+    double position_x;             /* 0x00 */
+    double position_y;             /* 0x08 */
+    double position_z;             /* 0x10 */
+    double pitch_tenths;           /* 0x18 */
+    double heading_tenths;         /* 0x20 */
+    double scalar_28;              /* 0x28 */
+    unsigned char pad_30_6f[0x40];
+    long target_x;              /* 0x70 */
+    long target_y;              /* 0x74 */
+    long target_z;              /* 0x78 */
+    long scalar_7c;             /* 0x7c */
+} FtOrientationState;
+
+typedef struct FtWorldRendererSpatialCollectState {
+    double position_x;
+    double position_y;
+    double position_z;
+    double angle_x;
+    double angle_y;
+    unsigned char pad_28_5f[56];
+    long nearby_count;         /* +0x60 */
+    long nearby_count_mirror;  /* +0x64 */
+} FtWorldRendererSpatialCollectState;
+
+typedef struct FtWorldRendererViewTransformState {
+    double position_x, position_y, position_z;
+    double angle_x, angle_y, angle_z;
+    unsigned char pad_30_5f[48];
+    long nearby_count;          /* +0x60 */
+    long nearby_count_mirror;   /* +0x64 */
+    unsigned char pad_68_7f[24];
+    long projection_scale_x;    /* +0x80 */
+    long projection_scale_y;    /* +0x84 */
+    long depth_bias;            /* +0x88 */
+    unsigned char pad_8c_9b[16];
+    long projection_center_x;   /* +0x9C */
+    long projection_center_y;   /* +0xA0 */
+    long view_cell_span;        /* +0xA4 */
+} FtWorldRendererViewTransformState;
+
+typedef struct FtPolygonRendererState {
+    double position_x, position_y, position_z;
+    double angle_x, angle_y, angle_z;
+    double projection_scale;                /* +0x30 */
+    unsigned char pad_38_5b[36];
+    long vertex_count;                      /* +0x5C */
+    long object_count;                      /* +0x60 */
+    unsigned char pad_64_7f[28];
+    long scale_x, scale_y, depth_bias;       /* +0x80..88 */
+    unsigned char pad_8c_9b[16];
+    long center_x, center_y;                /* +0x9C..A0 */
+} FtPolygonRendererState;
+
+typedef struct FtPolygonBatchState {
+    double position_x, position_y, position_z;
+    double angle_x, angle_y, angle_z;
+    double projection_scale;                /* +0x30 */
+    unsigned char pad_38_5b[36];
+    long vertex_count;                      /* +0x5C */
+    long object_count;                      /* +0x60 */
+    unsigned char pad_64_7f[28];
+    long scale_x, scale_y, depth_bias;       /* +0x80..88 */
+    unsigned char pad_8c_9b[16];
+    long center_x, center_y;                /* +0x9C..A0 */
+} FtPolygonBatchState;
+
+#pragma pack(push, 4)
+typedef struct FtWorldRendererStatePartial {
+    unsigned char unknown_00[0x18];
+    double rotation_x_tenths_degrees_18;
+    double rotation_y_tenths_degrees_20;
+    double rotation_z_tenths_degrees_28;
+    unsigned char unknown_30[0xa8 - 0x30];
+} FtWorldRendererStatePartial;
+#pragma pack(pop)
+
+typedef struct FtFixedRotationMatrix3x3 {
+    long m00;
+    long m01;
+    long m02;
+    long m10;
+    long m11;
+    long m12;
+    long m20;
+    long m21;
+    long m22;
+} FtFixedRotationMatrix3x3;
+
+typedef struct FtPolygonVariantState {
+    unsigned char pad_00_5b[92];
+    long vertex_count;                 /* +0x5C */
+} FtPolygonVariantState;
+
+
+long UpdateOrientationAngles(void);
+long __cdecl CollectNearbyWorldSpatialObjects(void);
+long __cdecl BuildWorldRendererViewTransform(void);
+long __cdecl BuildWorldRendererVisiblePrimitiveList(void);
+void __cdecl BuildWorldRendererPolygonCommands(void);
+long __cdecl ProcessWorldRendererPolygonBatch(void);
+long __cdecl TransformWorldRendererPolygonVariantA(
+    long dx,long dy,long dz,FtSpatialObject *object,long *mesh);
+long __cdecl TransformWorldRendererPolygonVariantB(
+    long dx,long dy,long dz,FtSpatialObject *object,long *mesh);
+long ReturnZeroBeforeRendererRotationMatrixBuild(void);
+void BuildWorldRendererFixedRotationMatrix3x3(
+    FtFixedRotationMatrix3x3 *matrix);
+
+/* World renderer commands (same original file). */
+/* Native x86 views used by renderer command dispatch and bucket payloads. */
+
+typedef void (__cdecl *FtRendererOpcodeCallback)(void);
+
+typedef struct FtValueNode {
+    unsigned long value;
+    struct FtValueNode *next;
+} FtValueNode;
+
+typedef struct FtBucketNode {
+    long *payload;
+    struct FtBucketNode *next;
+} FtBucketNode;
+
+typedef struct FtRendererBucketNodeType2 {
+    void *payload;
+    struct FtRendererBucketNodeType2 *next;
+} FtRendererBucketNodeType2;
+
+typedef struct FtRendererType2Payload {
+    long kind;
+    long triplet_x;
+    long triplet_y;
+    long command_value;
+    unsigned char *render_data;
+} FtRendererType2Payload;
+
+typedef struct FtRendererCommandPayload24 {
+    unsigned long command_tag;
+    long triplet_x;
+    long triplet_y;
+    unsigned long unknown_0c;
+    long command_value;
+    unsigned long zero_14;
+} FtRendererCommandPayload24;
+
+typedef struct FtRendererPairedTripletPayload36 {
+    unsigned long command_tag;
+    long first_x;
+    long first_y;
+    unsigned long unknown_0c;
+    long second_x;
+    long second_y;
+    unsigned long unknown_18;
+    long command_value;
+    unsigned long zero_20;
+} FtRendererPairedTripletPayload36;
+
+typedef struct FtRendererPairedTripletPayload40 {
+    unsigned long command_tag;
+    long first_x;
+    long first_y;
+    unsigned long unknown_0c;
+    long second_x;
+    long second_y;
+    unsigned long unknown_18;
+    long command_value_1c;
+    long command_value_20;
+    long command_value_24;
+} FtRendererPairedTripletPayload40;
+
+typedef struct FtRendererTrianglePayload36 {
+    unsigned long kind;
+    long first_x;
+    long first_y;
+    long second_x;
+    long second_y;
+    long third_x;
+    long third_y;
+    long command_value;
+    unsigned char *render_data;
+} FtRendererTrianglePayload36;
+
+typedef struct FtRendererTrianglePayload48 {
+    unsigned long command_tag;
+    long first_x;
+    long first_y;
+    unsigned long unknown_0c;
+    long second_x;
+    long second_y;
+    unsigned long unknown_18;
+    long third_x;
+    long third_y;
+    unsigned long unknown_24;
+    long command_value;
+    unsigned long zero_2c;
+} FtRendererTrianglePayload48;
+
+typedef struct FtRendererTrianglePayload56 {
+    unsigned long command_tag;
+    long first_x;
+    long first_y;
+    unsigned long unknown_0c;
+    unsigned long zero_10;
+    long second_x;
+    long second_y;
+    unsigned long unknown_1c;
+    unsigned long zero_20;
+    long third_x;
+    long third_y;
+    unsigned long unknown_2c;
+    unsigned long zero_30;
+    long command_value;
+} FtRendererTrianglePayload56;
+
+typedef struct FtWorldRendererDispatchState {
+    unsigned char pad_00[96];
+    int command_list_count;      /* 96 */
+    int field_64;                /* 100 */
+    int emitted_bucket_count;    /* 104 */
+} FtWorldRendererDispatchState;
+
+typedef struct FtRendererCommandListHeader {
+    int command_count;           /* 0 */
+    int field_04;                /* 4 */
+} FtRendererCommandListHeader;
+
+typedef struct FtRendererCommandListEntry {
+    unsigned long command_list;    /* 0 */
+    unsigned long triplet_table;   /* 4 */
+} FtRendererCommandListEntry;
+
+typedef struct FtRendererWorldRecordHeader {
+    int field_00;                /* 0 */
+    int field_04;                /* 4 */
+    int resource_index;          /* 8 */
+} FtRendererWorldRecordHeader;
+
+typedef struct FtRendererBucketNodeOpcode7 {
+    void *payload;
+    struct FtRendererBucketNodeOpcode7 *next;
+} FtRendererBucketNodeOpcode7;
+
+typedef struct FtRendererOpcode7Command {
+    long opcode_00;
+    long triplet_index_04;
+    long first_x_08;
+    long first_y_0c;
+    long second_x_10;
+    long second_y_14;
+    long resource_offset_18;
+    long perspective_a_1c;
+    long perspective_b_20;
+} FtRendererOpcode7Command;
+
+typedef struct FtRendererOpcode7Payload {
+    long kind_00;
+    long *first_pair_04;
+    long *second_pair_08;
+    long triplet_x_0c;
+    long triplet_y_10;
+    long half_delta_x_14;
+    long half_delta_y_18;
+    long first_x_1c;
+    long first_y_20;
+    long second_x_24;
+    long second_y_28;
+    long resource_offset_2c;
+    unsigned char *render_data_30;
+    long perspective_a_34;
+    long zero_38;
+    long zero_3c;
+    long perspective_b_40;
+} FtRendererOpcode7Payload;
+
+typedef struct FtRendererBucketNodeOpcode8 {
+    void *payload; /* 0 */
+    struct FtRendererBucketNodeOpcode8 *next;   /* 4 */
+} FtRendererBucketNodeOpcode8;
+
+typedef struct FtRendererOpcode8Command {
+    long opcode_00;          /* 0 */
+    long triplet_index_04;   /* 4 */
+    long first_x_08;         /* 8 */
+    long first_y_0c;         /* 12 */
+    long second_x_10;        /* 16 */
+    long second_y_14;        /* 20 */
+    long resource_offset_18; /* 24 */
+    long scale_a_1c;         /* 28 */
+    long scale_b_20;         /* 32 */
+} FtRendererOpcode8Command;
+
+typedef struct FtRendererOpcode8Payload {
+    long kind_00;            /* 0 */
+    long *first_pair_04;  /* 4 */
+    long *second_pair_08; /* 8 */
+    long triplet_x_0c;       /* 12 */
+    long triplet_y_10;       /* 16 */
+    long half_delta_x_14;    /* 20 */
+    long half_delta_y_18;    /* 24 */
+    long first_x_1c;         /* 28 */
+    long first_y_20;         /* 32 */
+    long second_x_24;        /* 36 */
+    long second_y_28;        /* 40 */
+    long resource_offset_2c; /* 44 */
+    unsigned char *render_data_30; /* 48 */
+    long converted_a_34;     /* 52 */
+    long zero_38;            /* 56 */
+    long zero_3c;            /* 60 */
+    long converted_b_40;     /* 64 */
+} FtRendererOpcode8Payload;
+
+int __cdecl ReturnZeroBeforeRasterizerDispatchSelection(void);
+void __cdecl SelectWorldRendererRasterizerCallbacks(void);
+void EnableRasterizerFlagByOffset50DD6C(void);
+long __cdecl CollectAndClearRendererBucketPayloads(void);
+void __cdecl EmitTaggedRendererBucketPayload(void);
+void __cdecl EmitPairedTripletRendererBucketPayload40ZeroTail(void);
+void __cdecl EmitTriangleRendererBucketPayload48(void);
+void __cdecl EmitZeroPaddedTriangleRendererBucketPayload56(void);
+void __cdecl EmitDepthInterpolatedType17TriangleCommandBuckets(void);
+int DispatchWorldRendererCommandLists(void);
+void __cdecl EmitTriangleCommandBucketPayloads(void);
+void EmitType17TriangleCommandBuckets(void);
+void ProcessRenderDataByOffset5C5384(void);
+void ProcessRenderDataByOffset5C43C0(void);
+void ProcessRenderDataByOffset5C5384WithOffset50(void);
+void ProcessRenderDataByOffset5C43C0WithOffset50(void);
+void __cdecl ProcessRenderDataByOffset44CC50(
+    unsigned long render_data, long bucket_offset);
+void __cdecl EmitTriangleRendererBucketPayload36(void);
+void __cdecl EmitOpcode7RendererBucketPayload68(void);
+void __cdecl EmitRendererOpcode8Primitive(void);
+void __cdecl EmitPairedTripletRendererBucketPayload36(void);
+void __cdecl EmitPairedTripletRendererBucketPayload40(void);
+void __cdecl ProcessRendererOpcode21(void);
+void __cdecl EmitType2RendererBucketPayload(void);
+void __cdecl RasterizeWorldRendererTriangleVariantDD90(void);
+void __cdecl EmitResourceDetailInterpolatedTriangleCommands(void);
+void __cdecl EmitBiasedResourceDetailTriangleCommands(void);
+
+#endif

@@ -1,0 +1,645 @@
+/*
+ * Named linkage carriers for proven original globals that otherwise remain
+ * anonymous compiler literals.  This source is linked after reconstructed
+ * function sources so exposing the names does not perturb their literal pools.
+ */
+
+#include "base_types.h"
+#include "renderer/resource_memory.h"
+#include "application/menu_object_records.h"
+
+/*
+ * Partially understood zero-filled state blocks.  Their byte extents are
+ * proven by the original accesses and the adjacent known symbols; field
+ * layouts remain intentionally opaque.
+ */
+
+/* Version text after the sound state (0x004BA79C); referenced by no code,
+ * owner object unknown. */
+/* Defined by sound_runtime.c (0x004BA7A0). */
+extern char g_FtString004BA7A0[];
+
+// GLOBAL: FUNWIN 0x005C4338
+uint8_t g_FtSoftwareRasterizerStatePartial5C4338[128];
+
+#ifndef FT_DEBUG_LOG_SWITCHES_DEFINED
+#define FT_DEBUG_LOG_SWITCHES_DEFINED
+/* Debug log switches, three bytes in a row (0x004BAC80). */
+typedef struct FtDebugLogSwitches {
+    unsigned char enabled;
+    unsigned char console_output;
+    unsigned char file_output;
+} FtDebugLogSwitches;
+#endif
+extern FtDebugLogSwitches g_FtDebugLogSwitches;
+
+/* Defined by world_scene.c (0x0049C9AC). */
+extern int32_t g_FtRendererModeFlag49C9AC;
+
+/* Palette search tables 0x004BCD60-0x004BE55F (zero, filled at run time by
+ * the palette routines). Not the palette file's data: its .data is the one
+ * pointer at 0x0047C67C, directly followed by the menu texts. File of origin
+ * not proven. */
+// GLOBAL: FUNWIN 0x004BCD60
+long g_PaletteIndicesLumaBelow96[256];
+// GLOBAL: FUNWIN 0x004BD160
+long g_PaletteIndicesLuma33To159[256];
+// GLOBAL: FUNWIN 0x004BD560
+long g_PaletteIndicesLuma97To223[256];
+// GLOBAL: FUNWIN 0x004BD960
+long g_PaletteIndicesLumaAbove160[256];
+// GLOBAL: FUNWIN 0x004BDD60
+long g_PaletteGreenShareByIndex[256];
+// GLOBAL: FUNWIN 0x004BE160
+long g_PaletteRedShareByIndex[256];
+#define g_FtPaletteGreenChromaRatioByIndex g_PaletteGreenShareByIndex
+
+
+/* BEGIN PORTED SCALAR CONSTANTS */
+
+/* END PORTED SCALAR CONSTANTS */
+
+// GLOBAL: FUNWIN 0x00552E48
+double g_FtRaceControlTimeValueByOffset552E48;
+
+/* BEGIN AUTO-PORTED STRING DATA */
+
+
+
+
+/* Mesh passed by UpdateLightningObject (0x00430300) to 0x004471A0.
+ * Header: 17 vertices, 22 faces; then 17 x/y/z triples and 22 five-word
+ * faces (0x00493D9C-0x00493F5B). 163 words = 652 bytes; the words after
+ * 0x00493F5C have no proven link to this mesh. */
+
+
+/* END AUTO-PORTED STRING DATA */
+
+/* BEGIN FPO-DEPENDENCY DATA */
+
+// GLOBAL: FUNWIN 0x004C50D0
+uint8_t g_FtObservedDataBlock_00404A40_004C50D0[5];
+
+// GLOBAL: FUNWIN 0x004C50F8
+uint8_t g_FtObservedDataBlock_00404A40_004C50F8[13];
+
+/* Data owned by exact-only translation units in the global build. */
+
+
+// GLOBAL: FUNWIN 0x004CDD17
+uint8_t g_FtPaletteConversionTableWriteBias;
+
+
+/* END FPO-DEPENDENCY DATA */
+
+/* BEGIN BATCH-PORTED GLOBAL STATE */
+
+extern void __cdecl UpdateAndRenderMainMenu(void);
+extern int __cdecl ProcessMainMenuInputAndState(unsigned char input_code, signed char command);
+extern uint8_t g_FtObservedByteLookup_0047DD68[256];
+extern char g_FtNetworkGameText[13];
+extern unsigned char g_FtObservedAbsoluteData_004BF580[1431];
+extern char g_FtTrackText[6];
+
+extern FtMenuObjectRecord g_FtMenuObjectBank1Records[24];
+extern FtMenuObjectRecord g_FtMenuObjectBank2Records[24];
+extern FtMenuObjectRecord g_FtMenuObjectBank3Records[24];
+extern FtMenuObjectRecord g_FtMenuObjectBank4Records[24];
+extern FtMenuObjectRecord g_FtMenuObjectBank5Records[24];
+extern FtMenuObjectRecord g_FtInitialMenuObject22;
+extern FtMenuObjectRecord g_FtInitialMenuObject23;
+extern FtMenuObjectRecord g_FtInitialMenuObject24;
+extern FtMenuObjectRecord g_FtInitialMenuObject17;
+extern FtMenuObjectRecord g_FtInitialMenuObject18;
+extern FtMenuObjectRecord g_FtInitialMenuObject19;
+extern FtMenuObjectRecord g_FtInitialMenuObject20;
+extern FtMenuObjectRecord g_FtInitialMenuObject13;
+extern FtMenuObjectRecord g_FtInitialMenuObject14;
+extern FtMenuObjectRecord g_FtInitialMenuObject15;
+extern FtMenuObjectRecord g_FtInitialMenuObject9;
+extern FtMenuObjectRecord g_FtInitialMenuObject10;
+extern FtMenuObjectRecord g_FtInitialMenuObject11;
+extern FtMenuObjectRecord g_FtInitialMenuObject12;
+extern FtMenuObjectRecord g_FtInitialMenuObject8;
+extern FtMenuObjectRecord g_FtInitialMenuObject6;
+extern FtMenuObjectRecord g_FtInitialMenuObject5;
+extern FtMenuObjectRecord g_FtInitialMenuObject4;
+extern FtMenuObjectRecord g_FtInitialMenuObject3;
+extern FtMenuObjectRecord g_FtInitialMenuObject7;
+extern FtMenuObjectRecord g_FtInitialMenuObject2;
+extern FtMenuObjectRecord g_FtInitialMenuObject16;
+extern FtMenuObjectRecord g_FtInitialMenuObject1;
+extern FtMenuObjectRecord g_FtInitialMenuObject0;
+extern FtMenuObjectRecord g_FtDefaultMenuObject;
+extern FtMenuItem g_FtMenuObjectBank5Record0Items[2];
+extern FtMenuItem g_FtMenuObjectBank5Record1Items[2];
+extern FtMenuItem g_FtMenuObjectBank5Record2Items[2];
+extern FtMenuItem g_FtMenuObjectBank5Record3Items[1];
+extern FtMenuItem g_FtMenuObjectBank5Record4Items[1];
+
+/* Menu texts referenced by the text elements (contents of the original). */
+/* Menu texts 0x00491020-0x00491F93 are defined by main_menu_runtime.c. */
+
+
+/* Bank 5 menu object pointer table, 128 entries. MoveRendererSelection
+ * (0x00411580) indexes it with transition targets beyond entry 25, so the
+ * whole table is one object (separate tails were padded apart by MSVC). */
+
+
+/* 25 default transition records of 32 signed words. */
+
+/* 0x00498710 and 0x0049871C: owned by the render context block in
+ * src/renderer/software_render_frame_advance.c. */
+
+/* Defined by world_scene.c (0x0049C9A4). */
+
+/* Defined by world_scene.c (0x0049C9B4). */
+extern int32_t g_FtWorldState49C9B4;
+
+/* After the keyboard table (0x004BA658, 84 bytes): four zero bytes, then
+ * the font module version text; referenced by no code, owner object unknown. */
+
+/* In the .data of the span assembly module (0x004BAD58). */
+extern uint8_t g_FtRasterizerLookupCarryByOffset4BAD58;
+
+/* In the .data of the span assembly module (0x004BAD5C). */
+extern uint32_t g_FtRasterizerLookupStepByOffset4BAD5C;
+
+/* In the .data of the span assembly module (0x004BAD60). */
+extern FtAddress32 g_FtRasterizerLookupSourceByOffset4BAD60;
+
+/* In the .data of the span assembly module (0x004BAEF4). */
+extern uint8_t g_FtRasterizerSampleCarryByOffset4BAEF4;
+
+/* In the .data of the span assembly module (0x004BAEF8). */
+extern uint32_t g_FtRasterizerSampleStepByOffset4BAEF8;
+
+/* In the .data of the span assembly module (0x004BAEFC). */
+extern FtAddress32 g_FtRasterizerSampleSourceByOffset4BAEFC;
+
+// GLOBAL: FUNWIN 0x004BE730
+uint32_t g_FtDisplayModeIndexByOffset4BE730;
+
+// GLOBAL: FUNWIN 0x004BE840
+FtAddress32 g_FtSoftwareFramebufferByOffset4BE840;
+
+// GLOBAL: FUNWIN 0x004BE8C0
+double g_FtInputRateAField4BE8C0;
+
+
+/* Storage for 0x004BE8C8 is owned by main_menu_runtime.c. */
+
+
+// GLOBAL: FUNWIN 0x0051FE30
+FtPointerTableState g_FtRendererStateByOffset51FE30;
+
+// GLOBAL: FUNWIN 0x0051FE98
+FtPointerTableState g_FtRendererStateByOffset51FE98;
+
+// GLOBAL: FUNWIN 0x0054F970
+int32_t g_FtInitializationStatusByOffset54F970;
+
+// GLOBAL: FUNWIN 0x00552F20
+FtAddress32 g_FtCarObjectTransformRecordBaseByOffset552F20;
+
+// GLOBAL: FUNWIN 0x00553000
+uint32_t g_FtFrameWidth;
+
+// GLOBAL: FUNWIN 0x00553280
+int32_t g_FtRaceParticipantProcessingCountByOffset553280;
+
+// GLOBAL: FUNWIN 0x00563C10
+uint32_t g_FtFrameHeight;
+
+// GLOBAL: FUNWIN 0x00563DB0
+FtAddress32 g_FtFrameBuffer;
+
+// GLOBAL: FUNWIN 0x0058C3C0
+char g_FtGraphicsErrorBufferAnchor[256];
+
+// GLOBAL: FUNWIN 0x005C80B0
+/* Thirty 1600-byte font slots form one contiguous arena. */
+int32_t g_FtLftFontSlotLoadedByOffset5C80B0[13093];
+
+/* END BATCH-PORTED GLOBAL STATE */
+
+/* BEGIN PORTED STRING DATA FROM UNREGISTERED FALLBACK SOURCES */
+/* END PORTED STRING DATA FROM UNREGISTERED FALLBACK SOURCES */
+
+/* BEGIN PORTED CRT CONSTANT DATA */
+
+/* END PORTED CRT CONSTANT DATA */
+
+/* BEGIN PORTED RDATA CONSTANT BLOCKS */
+
+/* 0x00479E10 (500.0) and 0x00479E18 (850.0) are compiler constants of
+ * car_simulation_runtime (FindTrackSurfaceNearCar). The three doubles that
+ * follow (0.0, 0.0, 1.0) are referenced by no code; owner unknown. */
+/* 0x0047AEB0..0x0047AEBF are the two opcode 8 scale constants emitted by
+ * world_renderer_commands.c; only the float 1.0 that follows stays here. */
+
+/* 0x0047AEF0..0x0047AFC7 is the literal pool of renderer/resource_memory.c.
+ * The words that follow belong to later objects not yet rebuilt in C. */
+/* END PORTED RDATA CONSTANT BLOCKS */
+
+/* BEGIN AUTO-PORTED TABLE DATA */
+
+typedef void (*FtRendererOpcodeHandler)(void);
+
+/* 26 small values after the opcode handler table; referenced by no
+ * code, owner object unknown. */
+/* Defined by world_scene.c (0x0049C938). */
+extern long g_FtObservedAbsoluteData_0049C938[26];
+
+/* In the .data of the span assembly module (0x004BAD64). */
+extern uint8_t g_FtRasterizerLookupTableByOffset4BAD64[4];
+
+/* Storage for 0x004BE768 is owned by main_menu_runtime.c. */
+
+
+// GLOBAL: FUNWIN 0x0051FC88
+FtPointerTableState g_FtPointerTableFreeCursorByOffset51FC88;
+
+// GLOBAL: FUNWIN 0x00520360
+FtPointerTableState g_FtResourceLookupStateByOffset520360;
+
+
+// GLOBAL: FUNWIN 0x00520380
+FtPointerTableState g_FtRendererResourceNextSlot;
+
+// GLOBAL: FUNWIN 0x005203B8
+FtPointerTableState g_FtResourceRecordStateByOffset5203B8;
+
+
+// GLOBAL: FUNWIN 0x00563DD0
+uint8_t g_FtCarMeshAssetTableAnchor[44];
+
+
+/* END AUTO-PORTED TABLE DATA */
+
+/* BEGIN RESOLVED ABSOLUTE STRINGS */
+
+
+/* END RESOLVED ABSOLUTE STRINGS */
+
+/* BEGIN RESOLVED ABSOLUTE DATA RANGES */
+
+// GLOBAL: FUNWIN 0x0051FEF0
+uint8_t g_FtObservedAbsoluteData_0051FEF0[104];
+
+// GLOBAL: FUNWIN 0x004C5488
+uint8_t g_FtObservedAbsoluteData_004C5488[120];
+
+
+// GLOBAL: FUNWIN 0x00525E18
+uint8_t g_FtObservedAbsoluteData_00525E18[40];
+
+/* Joystick input: two 68-byte joystick records, then the 32 button bit
+ * masks (1, 2, 4, ... 0x80000000) the polling loop tests one by one. */
+/* Defined by joystick_devices.c (0x004BA9E8). */
+extern uint8_t g_FtObservedAbsoluteData_004BA9E8[264];
+
+
+// GLOBAL: FUNWIN 0x00525E68
+uint8_t g_FtObservedAbsoluteData_00525E68[44];
+
+// GLOBAL: FUNWIN 0x0051AA80
+uint8_t g_FtObservedAbsoluteData_0051AA80[36];
+
+// GLOBAL: FUNWIN 0x005530F0
+uint8_t g_FtObservedAbsoluteData_005530F0[200];
+
+// GLOBAL: FUNWIN 0x005532D0
+uint8_t g_FtObservedAbsoluteData_005532D0[28];
+
+// GLOBAL: FUNWIN 0x00563BD0
+uint8_t g_FtObservedAbsoluteData_00563BD0[20];
+
+// GLOBAL: FUNWIN 0x004BE844
+uint8_t g_FtObservedAbsoluteData_004BE844[20];
+
+// GLOBAL: FUNWIN 0x004BE578
+uint8_t g_FtObservedAbsoluteData_004BE578[20];
+
+
+
+
+// GLOBAL: FUNWIN 0x004BE8B0
+uint8_t g_FtObservedAbsoluteData_004BE8B0[16];
+
+// GLOBAL: FUNWIN 0x00553300
+uint8_t g_FtObservedAbsoluteData_00553300[176];
+
+// GLOBAL: FUNWIN 0x005533B0
+uint8_t g_FtObservedAbsoluteData_005533B0[176];
+
+// GLOBAL: FUNWIN 0x00563D44
+uint8_t g_FtObservedAbsoluteData_00563D44[16];
+
+// GLOBAL: FUNWIN 0x004BE560
+uint8_t g_FtObservedAbsoluteData_004BE560[16];
+
+
+// GLOBAL: FUNWIN 0x005531D0
+uint8_t g_FtObservedAbsoluteData_005531D0[176];
+
+// GLOBAL: FUNWIN 0x00553780
+uint8_t g_FtObservedAbsoluteData_00553780[12];
+
+/* Mode 7 output flag (0, 1 or 2), set by the race frame and the car input. */
+// GLOBAL: FUNWIN 0x00527F70
+long g_FtMode7OutputFlag;
+
+/* SHD level buffer, aligned on 64 KB by LoadLevelDataBundle. */
+// GLOBAL: FUNWIN 0x00527F74
+FtAddress32 g_FtLevelShdAlignedAllocation;
+
+/* Palette mode read from the track configuration. */
+// GLOBAL: FUNWIN 0x00527F78
+long g_FtPaletteMode;
+
+// GLOBAL: FUNWIN 0x00563C64
+uint8_t g_FtObservedAbsoluteData_00563C64[12];
+
+// GLOBAL: FUNWIN 0x00563C30
+uint8_t g_FtObservedAbsoluteData_00563C30[12];
+
+
+/* Storage for 0x004BF580 is owned by main_menu_runtime.c. */
+
+
+// GLOBAL: FUNWIN 0x004BF570
+uint8_t g_FtObservedAbsoluteData_004BF570[12];
+
+// GLOBAL: FUNWIN 0x005D4D44
+uint8_t g_FtObservedAbsoluteData_005D4D44[12];
+
+
+// GLOBAL: FUNWIN 0x0058A450
+uint8_t g_FtObservedAbsoluteData_0058A450[16];
+
+
+// GLOBAL: FUNWIN 0x0054F988
+uint8_t g_FtObservedAbsoluteData_0054F988[8];
+
+// GLOBAL: FUNWIN 0x00527F40
+uint8_t g_FtObservedAbsoluteData_00527F40[44];
+
+// GLOBAL: FUNWIN 0x0054F974
+uint8_t g_FtObservedAbsoluteData_0054F974[8];
+
+// GLOBAL: FUNWIN 0x00563C14
+uint8_t g_FtObservedAbsoluteData_00563C14[8];
+
+// GLOBAL: FUNWIN 0x00563C58
+uint8_t g_FtObservedAbsoluteData_00563C58[8];
+
+// GLOBAL: FUNWIN 0x00563E08
+uint8_t g_FtObservedAbsoluteData_00563E08[8];
+
+// GLOBAL: FUNWIN 0x0058A434
+uint8_t g_FtObservedAbsoluteData_0058A434[8];
+
+// GLOBAL: FUNWIN 0x004BE614
+uint8_t g_FtObservedAbsoluteData_004BE614[24];
+
+// GLOBAL: FUNWIN 0x0054F958
+uint8_t g_FtObservedAbsoluteData_0054F958[8];
+
+/* Menu resource descriptor passed to SoftwareRendererDispatch20 by
+ * 0x00409F90 (original BSS, zero at load). Field names follow the views of
+ * display_menu_runtime.c (FT_MENU_RESOURCE_*). The code reaches the size
+ * (+4) and the source fields (+0x10) through this one datum. */
+typedef struct FtMenuResourceDescriptor {
+    int32_t field_00;                                   /* +0x00 */
+    int32_t width;                                      /* +0x04 */
+    int32_t height;                                     /* +0x08 */
+    int32_t field_0C;                                   /* +0x0C */
+    int32_t source;                                     /* +0x10 */
+    int32_t depth;                                      /* +0x14 */
+    int32_t x;                                          /* +0x18 */
+    int32_t y;                                          /* +0x1C */
+} FtMenuResourceDescriptor;
+
+// GLOBAL: FUNWIN 0x004BE738
+FtMenuResourceDescriptor g_FtMenuResourceDescriptor;
+
+/* Size of baltazar\data\menucar.plc (menu_canada_resources.c). It was only
+ * reachable through the former 0x004BE748[20] block, which overlapped it. */
+// GLOBAL: FUNWIN 0x004BE758
+long g_FtMenuCarPlacementFileSize;
+
+
+// GLOBAL: FUNWIN 0x0054F9A0
+uint8_t g_FtObservedAbsoluteData_0054F9A0[8];
+
+// GLOBAL: FUNWIN 0x005531C0
+uint8_t g_FtObservedAbsoluteData_005531C0[16];
+
+// GLOBAL: FUNWIN 0x00563D28
+uint8_t g_FtObservedAbsoluteData_00563D28[8];
+
+// GLOBAL: FUNWIN 0x00563D38
+uint8_t g_FtObservedAbsoluteData_00563D38[8];
+
+
+// GLOBAL: FUNWIN 0x00563D00
+uint8_t g_FtObservedAbsoluteData_00563D00[32];
+
+
+
+/* END RESOLVED ABSOLUTE DATA RANGES */
+
+/* BEGIN RESOLVED ABSOLUTE SCALARS */
+
+
+
+// GLOBAL: FUNWIN 0x00563DAC
+uint8_t g_FtObservedAbsoluteData_00563DAC[4];
+
+// GLOBAL: FUNWIN 0x005C53A8
+uint8_t g_FtObservedAbsoluteData_005C53A8[4];
+
+// GLOBAL: FUNWIN 0x00553084
+uint8_t g_FtObservedAbsoluteData_00553084[4];
+
+// GLOBAL: FUNWIN 0x00525E44
+uint8_t g_FtObservedAbsoluteData_00525E44[4];
+
+// GLOBAL: FUNWIN 0x0054F9D0
+uint8_t g_FtObservedAbsoluteData_0054F9D0[4];
+
+// GLOBAL: FUNWIN 0x00563D8C
+uint8_t g_FtObservedAbsoluteData_00563D8C[4];
+
+
+// GLOBAL: FUNWIN 0x004BE800
+uint8_t g_FtObservedAbsoluteData_004BE800[4];
+
+// GLOBAL: FUNWIN 0x004C5336
+uint8_t g_FtObservedAbsoluteData_004C5336[4];
+
+// GLOBAL: FUNWIN 0x00552F18
+uint8_t g_FtObservedAbsoluteData_00552F18[4];
+
+/* Zero-filled race words of 0x00552F58-0x00552FBF; file of origin not
+ * proven. */
+/* Car arrow mesh: vertex count, flags and one 48-byte vertex. */
+
+/* Mode 7 confirmation enabled (0 or 1), set by the race menus. */
+// GLOBAL: FUNWIN 0x00563D68
+long g_FtMode7ConfirmEnabled;
+
+// GLOBAL: FUNWIN 0x00563D94
+uint8_t g_FtObservedAbsoluteData_00563D94[4];
+
+// GLOBAL: FUNWIN 0x00563DBC
+uint8_t g_FtObservedAbsoluteData_00563DBC[4];
+
+// GLOBAL: FUNWIN 0x005A20E0
+uint8_t g_FtObservedAbsoluteData_005A20E0[4];
+
+// GLOBAL: FUNWIN 0x004BE6D8
+uint8_t g_FtObservedAbsoluteData_004BE6D8[4];
+
+
+// GLOBAL: FUNWIN 0x00527F20
+uint8_t g_FtObservedAbsoluteData_00527F20[4];
+
+// GLOBAL: FUNWIN 0x0054F904
+uint8_t g_FtObservedAbsoluteData_0054F904[4];
+
+// GLOBAL: FUNWIN 0x00552E58
+uint8_t g_FtObservedAbsoluteData_00552E58[4];
+
+// GLOBAL: FUNWIN 0x00553030
+uint8_t g_FtObservedAbsoluteData_00553030[4];
+
+// GLOBAL: FUNWIN 0x00563BF8
+uint8_t g_FtObservedAbsoluteData_00563BF8[4];
+
+// GLOBAL: FUNWIN 0x00563CF4
+long g_FtObservedAbsoluteData_00563CF4;
+
+// GLOBAL: FUNWIN 0x0058C8A8
+uint8_t g_FtObservedAbsoluteData_0058C8A8[4];
+
+
+/* Version texts after the DirectPlay enumeration flag (0x004BAB00);
+ * referenced by no code, owner object unknown. The first array keeps the
+ * four zero bytes at 0x004BAB0C. */
+/* Defined by directplay.c (0x004BAB04). */
+extern char g_FtString004BAB04[12];
+
+/* Defined by directplay.c (0x004BAB10). */
+extern char g_FtString004BAB10[8];
+
+
+
+
+
+
+/* END RESOLVED ABSOLUTE SCALARS */
+
+/* BEGIN RESOLVED ABSOLUTE POINTER DATA */
+
+extern void _fptrap(void);
+
+/* END RESOLVED ABSOLUTE POINTER DATA */
+
+/* BEGIN RESOLVED ABSOLUTE REVIEWED RANGES */
+/* END RESOLVED ABSOLUTE REVIEWED RANGES */
+
+/* Zero-filled data used by the menu files compiled as C++ (which would
+ * place it in their own .bss); file of origin not proven. */
+/* src/game/application/menu_canada_resources.cpp */
+// GLOBAL: FUNWIN 0x004BE734
+long g_FtObservedAbsoluteData_004BE734;
+// GLOBAL: FUNWIN 0x004BE814
+long g_FtObservedAbsoluteData_004BE814;
+/* src/game/renderer/update_frontend_sequence_frame.cpp */
+// GLOBAL: FUNWIN 0x004BE590
+long g_FtMenuSoundOutputLevel;
+// GLOBAL: FUNWIN 0x004BE594
+uint8_t g_FtObservedAbsoluteData_004BE594[16];
+// GLOBAL: FUNWIN 0x004BE5A8
+uint8_t g_FtObservedAbsoluteData_004BE5A8[12];
+// GLOBAL: FUNWIN 0x004BE5B8
+uint8_t g_FtObservedAbsoluteData_004BE5B8[36];
+// GLOBAL: FUNWIN 0x004BE5E0
+uint8_t g_FtObservedAbsoluteData_004BE5E0[16];
+// GLOBAL: FUNWIN 0x004BE5F0
+long g_FtMenuSoundAvailable;
+// GLOBAL: FUNWIN 0x004BE5F4
+uint8_t g_FtObservedAbsoluteData_004BE5F4[28];
+// GLOBAL: FUNWIN 0x004BE62C
+uint8_t g_FtObservedAbsoluteData_004BE62C[4];
+// GLOBAL: FUNWIN 0x004BE634
+uint8_t g_FtObservedAbsoluteData_004BE634[4];
+// GLOBAL: FUNWIN 0x004BE658
+uint8_t g_FtObservedAbsoluteData_004BE658[4];
+// GLOBAL: FUNWIN 0x004BE65C
+long g_FtSkipDisplayModePrepassOnce;
+// GLOBAL: FUNWIN 0x004BE72C
+uint8_t g_FtObservedAbsoluteData_004BE72C[4];
+// GLOBAL: FUNWIN 0x004BE818
+FtAddress32 g_FtMainRenderStateAddress;
+// GLOBAL: FUNWIN 0x004BE820
+uint8_t g_FtObservedAbsoluteData_004BE820[12];
+// GLOBAL: FUNWIN 0x004BE830
+uint8_t g_FtObservedAbsoluteData_004BE830[16];
+// GLOBAL: FUNWIN 0x004BE86C
+uint8_t g_FtObservedAbsoluteData_004BE86C[8];
+// GLOBAL: FUNWIN 0x004BE874
+int32_t g_FtSoundQueueEnabledByOffset4BE874;
+// GLOBAL: FUNWIN 0x004BE878
+uint8_t g_FtObservedAbsoluteData_004BE878[32];
+// GLOBAL: FUNWIN 0x004BE8A0
+double g_FtInputRateBField4BE8A0;
+// GLOBAL: FUNWIN 0x004BE8A8
+uint8_t g_FtObservedAbsoluteData_004BE8A8[4];
+// GLOBAL: FUNWIN 0x004BEB38
+FtAddress32 g_FtActivePaletteBufferAddress;
+// GLOBAL: FUNWIN 0x004BEB40
+double g_FtFrameDeltaTime;
+// GLOBAL: FUNWIN 0x004BEB48
+uint8_t g_FtObservedAbsoluteData_004BEB48[4];
+// GLOBAL: FUNWIN 0x004BF550
+uint8_t g_FtObservedAbsoluteData_004BF550[24];
+/* src/game/application/script_player_runtime.cpp */
+// GLOBAL: FUNWIN 0x004C4E48
+uint8_t g_FtObservedAbsoluteData_004C4E48[8];
+// GLOBAL: FUNWIN 0x004C4E54
+uint8_t g_FtObservedAbsoluteData_004C4E54[4];
+// GLOBAL: FUNWIN 0x004C4E5C
+int32_t g_FtInputCounterByOffset4C4E5C;
+// GLOBAL: FUNWIN 0x004C4FC7
+uint8_t g_FtObservedAbsoluteData_004C4FC7[261];
+// GLOBAL: FUNWIN 0x004C50DC
+FtAddress32 g_FtObservedDataBlock_00404A40_004C50DC;
+// GLOBAL: FUNWIN 0x004C50E0
+FtAddress32 g_FtInputStateByteTableBase;
+// GLOBAL: FUNWIN 0x004C50E4
+uint8_t g_FtObservedDataBlock_00404A40_004C50E4[16];
+// GLOBAL: FUNWIN 0x004C50F4
+int32_t g_FtSoundQueueEnabledByOffset4C50F4;
+// GLOBAL: FUNWIN 0x004C510C
+long g_FtObservedAbsoluteData_004C510C;
+// GLOBAL: FUNWIN 0x004C5110
+unsigned char g_FtObservedDescriptorBlock_004C5110[32];
+// GLOBAL: FUNWIN 0x004C5138
+uint8_t g_FtObservedAbsoluteData_004C5138[4];
+// GLOBAL: FUNWIN 0x004C5180
+uint8_t g_FtObservedAbsoluteData_004C5180[8];
+/* src/game/application/process_main_menu_input_and_state.cpp */
+// GLOBAL: FUNWIN 0x004BEB20
+uint8_t g_FtObservedDataBlock_00404A40_004BEB20[24];
+// GLOBAL: FUNWIN 0x004BFB18
+uint8_t g_FtObservedDataBlock_00404A40_004BFB18[21];
+
+/* Main window handle (uninitialized, 0x004C539C). Not defined by the
+ * engine library: a definition there would make LINK pull
+ * directdraw_backend.obj at the first game reference, before directplay,
+ * memory management and diagnostics, unlike the original code order. */
+// GLOBAL: FUNWIN 0x004C539C
+FtAddress32 g_FtMainWindow;

@@ -1,0 +1,9 @@
+#ifndef FUNTRACKS_UPDATE_ACTIVE_CAR_SOUND_AND_PARTICLE_EFFECTS_H
+#define FUNTRACKS_UPDATE_ACTIVE_CAR_SOUND_AND_PARTICLE_EFFECTS_H
+
+#include "simulation/car_simulation_runtime.h"
+
+void UpdateActiveCarControlIntensityState(long intensity);
+void UpdateActiveCarSoundAndParticleEffects(void);
+
+#endif

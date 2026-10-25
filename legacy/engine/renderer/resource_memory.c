@@ -1,0 +1,6081 @@
+/*
+ * Renderer resources: state tables, lookup rendering, packed-angle matrices
+ * and projection, allocation tables, resource records and their payload
+ * variants, packed-angle sines, index chains, renderer descriptors, resource
+ * file and 3DS loading, hash tables and mesh texture preparation,
+ * 0x0045E740..0x00465CA0. MSVC 4.2 /O2 (engine library).
+ *
+ * One original file. Its routines share compiler literals that only one
+ * object can hold (0x0047AEF8 and 0x0047AF04 are read by 0x0045F0D0/0x0045F160
+ * and by 0x00463E00/0x00464D30; 0x0047AF10, 0x0047AF14, 0x0047AF24, 0x0047AF38
+ * by 0x0045FC20 and by 0x00463E00..0x00465BF0), and this file compiled alone
+ * emits the original literal pool 0x0047AEF0..0x0047AFC7 byte for byte, in the
+ * same order (see NATURAL_BUILD_PLAN.md). The assembly module at 0x00465CE5
+ * ends the object.
+ */
+#include "renderer/resource_memory.h"
+#include <math.h>
+#include <string.h>
+#include <fcntl.h>
+#include <io.h>
+#include <stdlib.h>
+#include <stdio.h>
+
+/* ---- Renderer state tables, lookup rendering, packed-angle matrices and
+ * projection, 0x0045E740..0x0045F5C0. */
+/* Sine of a packed angle (one turn = 2^32) from the Q31 table. */
+static __inline double PackedAngleSine(uint32_t angle)
+{
+    uint32_t offset;
+
+    offset = (angle & 0xfff3ffffu) >> 18;
+    return (double)*(const int32_t *)(
+        (const uint8_t *)g_FtPackedAngleSineTable + offset) / 2147483648.0;
+}
+
+// FUNCTION: FUNWIN 0x0045E740
+void __cdecl InitializeRendererStateTables(void)
+{
+    g_51FD00.unknown_00 = 0;
+    g_51FD00.unknown_04 = 0;
+    g_51FD00.capacity = 0;
+    g_51FD00.entries = 0;
+    g_FtRendererStateByOffset51FE98 = g_51FD00;
+    g_FtResourceRecordStateByOffset5203B8 = g_51FD00;
+    g_FtResourceLookupStateByOffset520360 = g_51FD00;
+    g_FtRendererStateByOffset51FE30 = g_51FD00;
+    g_FtPointerTableFreeCursorByOffset51FC88 = g_51FD00;
+    (*(FtPointerTableState *)g_FtRendererStateByOffset5203A0) = g_51FD00;
+    g_FtRendererResourceNextSlot = g_51FD00;
+    InitializeRendererStateByOffset51FC20();
+    InitializePackedAngleSineTable();
+    InitializeDefaultRendererResourceDescriptor();
+    InitializeRendererRegistryState();
+    InitializeRendererStateByOffset51FE98();
+    InitializeDefaultResourceLookupRecord();
+    InitializeRendererStateByOffset51FE30();
+    InitializeResourceRecordRegistry();
+}
+
+// FUNCTION: FUNWIN 0x0045E890
+void RenderResourceLookupEntries(
+    int32_t lookup_index,
+    uint32_t render_target,
+    const uint8_t *palette)
+{
+    FtResourceLookupRecord lookup;
+    FtRendererResourceRecord resource;
+    FtStoredResourceLookupRecord *stored;
+    const unsigned long *payload;
+    int32_t index;
+
+    if (g_FtQuantizedPaletteInitializationPending == 1) {
+        g_FtRgbPaletteForQuantizedIndexTable = (FtAddress32)palette;
+        g_FtQuantizedRgbPaletteIndexTable = AllocateMemoryIfNonzero(0x10000u);
+        if (g_FtRendererResourceConversionPending == 1) {
+            BuildQuantizedRgbPaletteIndexTable(
+                (const uint8_t *)g_FtRgbPaletteForQuantizedIndexTable,
+                (uint8_t *)g_FtQuantizedRgbPaletteIndexTable);
+        }
+    }
+
+    GetResourceLookupRecordByIndex(&lookup, lookup_index);
+    InitializeResourceRecordByVariant(&resource, lookup.resource_index);
+    payload = (const unsigned long *)resource.payload_38;
+    if (g_FtQuantizedPaletteInitializationPending == 1) {
+        PrepareRendererResourcesForLookup(&lookup);
+    }
+    g_FtQuantizedPaletteInitializationPending = 0;
+
+    ConfigureSoftwareRenderTarget(render_target, payload[5], payload[5], payload[6], 8u);
+    NoOpBeforeRendererResourceStateReset();
+    InitializeRendererResourceWorkspace();
+
+    for (index = 1; index < g_FtResourceLookupStateByOffset520360.capacity; ++index) {
+        stored = (FtStoredResourceLookupRecord *)g_FtResourceLookupStateByOffset520360.entries[index];
+        if (stored != 0) {
+            RenderResourceWithPackedAngleTransform(*stored, lookup, render_target);
+        }
+    }
+
+    SubmitRendererBucketLinks();
+}
+
+// FUNCTION: FUNWIN 0x0045E9B0
+void RenderResourceWithPackedAngleTransform(
+    FtStoredResourceLookupRecord stored,
+    FtResourceLookupRecord lookup,
+    unsigned long render_target)
+{
+    FtPackedAngleVector3 negative_angles;
+    float projected_z;
+    float projected_y;
+    float projected_x;
+    FtPackedAngleRotationMatrixConvention base_matrix;
+    FtRendererResourceRecord primary_resource;
+    FtRendererResourceRecord secondary_resource;
+    double delta_x;
+    double delta_y;
+    double delta_z;
+    FtAddress32 workspace_cursor;
+
+    negative_angles.angle_0 = (unsigned long)-(long)lookup.secondary.values[0];
+    negative_angles.angle_1 = (unsigned long)-(long)lookup.secondary.values[1];
+    negative_angles.angle_2 = (unsigned long)-(long)lookup.secondary.values[2];
+
+    BuildPackedAngleRotationMatrix3x3(&base_matrix, negative_angles);
+
+    /* The records hold doubles at these dword positions. */
+    delta_z = stored.lookup.position.y - lookup.position.y;
+    delta_y = stored.lookup.position.z - lookup.position.z;
+    delta_x = stored.lookup.position.x - lookup.position.x;
+
+    projected_x = (float)(base_matrix.element[3] * delta_z +
+                          base_matrix.element[6] * delta_y +
+                          base_matrix.element[0] * delta_x);
+    projected_y = (float)(base_matrix.element[4] * delta_z +
+                          base_matrix.element[7] * delta_y +
+                          base_matrix.element[1] * delta_x);
+    projected_z = (float)(base_matrix.element[5] * delta_z +
+                          base_matrix.element[8] * delta_y +
+                          base_matrix.element[2] * delta_x);
+
+    BuildCompositePackedAngleRotationMatrix3x3(
+        &base_matrix,
+        stored.lookup.secondary.values[0],
+        stored.lookup.secondary.values[1],
+        stored.lookup.secondary.values[2],
+        negative_angles.angle_0,
+        negative_angles.angle_1,
+        negative_angles.angle_2);
+
+    InitializeResourceRecordByVariant(&primary_resource, stored.lookup.resource_index);
+    InitializeResourceRecordByVariant(&secondary_resource, lookup.resource_index);
+
+    if (primary_resource.variant_34 == 1) {
+        workspace_cursor = g_FtRendererWorkspaceCursorA;
+
+        TransformRendererVerticesToWorkspace(
+            (const FtFloatVector3Array *)primary_resource.payload_38,
+            (const FtProjectionContextPartial *)secondary_resource.payload_38,
+            (const FtFloatMatrix3x3 *)&base_matrix,
+            workspace_cursor,
+            projected_x,
+            projected_y,
+            projected_z);
+
+        BuildRendererBucketsFromResource(
+            primary_resource.payload_38,
+            secondary_resource.payload_38,
+            render_target,
+            workspace_cursor);
+    }
+
+    ReleaseResourceRecordPayloadAllocations(&primary_resource);
+    ReleaseResourceRecordPayloadAllocations(&secondary_resource);
+}
+
+// FUNCTION: FUNWIN 0x0045EB50
+void BuildPackedAngleRotationMatrix3x3(
+    FtPackedAngleRotationMatrixConvention *matrix,
+    FtPackedAngleVector3 angles)
+{
+    float cosine_0;
+    float sine_0;
+    float cosine_1;
+    float sine_1;
+    float cosine_2;
+    float sine_2;
+    float sine_1_cosine_0;
+    float sine_1_sine_0;
+
+    cosine_0 = PackedAngleSine(angles.angle_0 + 0x40000000u);
+    sine_0 = PackedAngleSine(angles.angle_0);
+    cosine_1 = PackedAngleSine(angles.angle_1 + 0x40000000u);
+    sine_1 = PackedAngleSine(angles.angle_1);
+    cosine_2 = PackedAngleSine(angles.angle_2 + 0x40000000u);
+    sine_2 = PackedAngleSine(angles.angle_2);
+
+    matrix->element[0] = cosine_1 * cosine_0;
+    matrix->element[1] = -(cosine_1 * sine_0);
+    matrix->element[2] = sine_1;
+
+    sine_1_cosine_0 = sine_1 * cosine_0;
+    matrix->element[3] = sine_0 * cosine_2 + sine_2 * sine_1_cosine_0;
+    sine_1_sine_0 = sine_1 * sine_0;
+    matrix->element[4] = cosine_2 * cosine_0 - sine_2 * sine_1_sine_0;
+    matrix->element[5] = -(cosine_1 * sine_2);
+    matrix->element[6] = sine_2 * sine_0 - cosine_2 * sine_1_cosine_0;
+    matrix->element[7] = cosine_2 * sine_1_sine_0 + cosine_0 * sine_2;
+    matrix->element[8] = cosine_2 * cosine_1;
+}
+
+// FUNCTION: FUNWIN 0x0045EC70
+/*
+ * Compose two packed-angle rotations directly into a 3x3 float matrix.
+ * Parameters: matrix receives nine floats; angle_0..2 and angle_3..5 are
+ * the two sets of unsigned, wrapping packed angles.
+ * Returns: nothing.
+ */
+void BuildCompositePackedAngleRotationMatrix3x3(
+    FtPackedAngleRotationMatrixConvention *matrix,
+    unsigned long angle_0,
+    unsigned long angle_1,
+    unsigned long angle_2,
+    unsigned long angle_3,
+    unsigned long angle_4,
+    unsigned long angle_5)
+{
+    float cosine_0, sine_0;
+    float cosine_1, sine_1;
+    float cosine_2, sine_2;
+    float cosine_3, sine_3;
+    float cosine_4, sine_4;
+    float cosine_5, sine_5;
+    float element_10, element_11, element_20, element_21;
+    float cosine_5_sine_4;
+    float product;
+    float row_sum;
+    float row_scaled;
+    float row_difference;
+    float residual;
+
+    cosine_0 = PackedAngleSine(angle_0 + 0x40000000u);
+    sine_0 = PackedAngleSine(angle_0);
+    cosine_1 = PackedAngleSine(angle_1 + 0x40000000u);
+    sine_1 = PackedAngleSine(angle_1);
+    cosine_2 = PackedAngleSine(angle_2 + 0x40000000u);
+    sine_2 = PackedAngleSine(angle_2);
+    cosine_3 = PackedAngleSine(angle_3 + 0x40000000u);
+    sine_3 = PackedAngleSine(angle_3);
+    cosine_4 = PackedAngleSine(angle_4 + 0x40000000u);
+    sine_4 = PackedAngleSine(angle_4);
+    cosine_5 = PackedAngleSine(angle_5 + 0x40000000u);
+    sine_5 = PackedAngleSine(angle_5);
+
+    /* Second rotation (angles 3..5). */
+    element_10 = (sine_5 * sine_4) * cosine_3 + cosine_5 * sine_3;
+    cosine_5_sine_4 = cosine_5 * sine_4;
+    element_20 = sine_3 * sine_5 - cosine_3 * cosine_5_sine_4;
+    element_21 = sine_3 * cosine_5_sine_4 + cosine_3 * sine_5;
+    element_11 = cosine_5 * cosine_3 - (sine_4 * sine_3) * sine_5;
+
+    matrix->element[0] = ((cosine_4 * cosine_3) * cosine_0 - element_10 * sine_0) * cosine_1 +
+        element_20 * sine_1;
+    matrix->element[1] = element_21 * sine_1 -
+        ((cosine_4 * sine_3) * cosine_0 + element_11 * sine_0) * cosine_1;
+    matrix->element[2] = ((cosine_1 * sine_0) * sine_5 + cosine_5 * sine_1) * cosine_4 +
+        (sine_4 * cosine_1) * cosine_0;
+
+    product = sine_2 * sine_1;
+    row_difference = cosine_2 * cosine_0 - product * sine_0;
+    row_sum = cosine_2 * sine_0 + product * cosine_0;
+    row_scaled = row_sum * cosine_4;
+    matrix->element[3] = (cosine_3 * row_scaled - (sine_2 * cosine_1) * element_20) +
+        row_difference * element_10;
+    matrix->element[4] = row_difference * element_11 - (sine_2 * cosine_1) * element_21 -
+        sine_3 * row_scaled;
+    matrix->element[5] = sine_4 * row_sum -
+        ((cosine_5 * sine_2) * cosine_1 + row_difference * sine_5) * cosine_4;
+
+    product = cosine_2 * sine_1;
+    row_sum = sine_2 * cosine_0 + product * sine_0;
+    residual = sine_0 * sine_2 - product * cosine_0;
+    product = cosine_4 * residual;
+    matrix->element[6] = ((cosine_2 * cosine_1) * element_20 + cosine_3 * product) +
+        row_sum * element_10;
+    matrix->element[7] = ((cosine_1 * cosine_2) * element_21 - sine_3 * product) +
+        row_sum * element_11;
+    matrix->element[8] = ((cosine_2 * cosine_5) * cosine_1 - row_sum * sine_5) * cosine_4 +
+        sine_4 * residual;
+}
+
+// FUNCTION: FUNWIN 0x0045EFD0
+/* Project the resource vertices through a float matrix into workspace triples.
+ * Parameters: vertices and projection describe the input and viewport; matrix
+ * is the 3x3 transform, unused is ignored, tx/ty/tz are its translation.
+ * Returns: nothing; advances the workspace cursor by three words per vertex. */
+void TransformRendererVerticesToWorkspace(
+    const FtFloatVector3Array *vertices,
+    const FtProjectionContextPartial *projection,
+    const FtFloatMatrix3x3 *matrix,
+    uint32_t unused,
+    float tx,
+    float ty,
+    float tz)
+{
+    const FtFloatVector3 *vertex;
+    long remaining;
+    float scale_x;
+    long center_x;
+    float scale_y;
+    long center_y;
+    float transformed_x;
+    float transformed_y;
+    float transformed_z;
+
+    center_x = projection->center_x_30;
+    center_y = projection->center_y_34;
+    scale_x = projection->scale_x_2c;
+    scale_y = projection->scale_y_28;
+    vertex = (const FtFloatVector3 *)vertices->values_04;
+    remaining = vertices->count_00;
+
+    while (remaining > 0) {
+        transformed_x = vertex->x_00 * matrix->values[0] + vertex->z_08 * matrix->values[6] +
+                        vertex->y_04 * matrix->values[3] + tx;
+        transformed_y = vertex->x_00 * matrix->values[1] + vertex->z_08 * matrix->values[7] +
+                        vertex->y_04 * matrix->values[4] + ty;
+        transformed_z = vertex->x_00 * matrix->values[2] + vertex->y_04 * matrix->values[5] +
+                        vertex->z_08 * matrix->values[8] + tz;
+
+        *(int32_t *)g_FtRendererWorkspaceCursorA =
+            (int32_t)(transformed_x * scale_x / transformed_z) + center_x;
+        g_FtRendererWorkspaceCursorA += sizeof(int32_t);
+        *(int32_t *)g_FtRendererWorkspaceCursorA =
+            (int32_t)(transformed_y * scale_y / transformed_z) + center_y;
+        g_FtRendererWorkspaceCursorA += sizeof(int32_t);
+        *(int32_t *)g_FtRendererWorkspaceCursorA = (int32_t)transformed_z;
+        g_FtRendererWorkspaceCursorA += sizeof(int32_t);
+
+        ++vertex;
+        --remaining;
+    }
+}
+
+// FUNCTION: FUNWIN 0x0045F0D0
+void TransformAndProjectRendererPoint(
+    const double point[3],
+    const float matrix[9],
+    double projected[3],
+    const double translation[3])
+{
+    float transformed_y;
+    float transformed_z;
+    float transformed_x;
+
+    transformed_y = matrix[7] * point[2] + matrix[1] * point[0] + matrix[4] * point[1] + translation[1];
+    transformed_z = matrix[5] * point[1] + matrix[2] * point[0] + matrix[8] * point[2] + translation[2];
+    transformed_x = matrix[3] * point[1] + matrix[6] * point[2] + matrix[0] * point[0] + translation[0];
+
+    projected[0] = transformed_x * 65536.0f / transformed_z + 40960.0f;
+    projected[1] = transformed_y * 65536.0f / transformed_z + 25600.0f;
+    projected[2] = transformed_z;
+}
+
+// FUNCTION: FUNWIN 0x0045F150
+void NoOpBeforeRendererResourceStateReset(void)
+{
+}
+
+// FUNCTION: FUNWIN 0x0045F160
+/* Append visible source faces to depth buckets and emit their UV payload.
+ * Parameters: source address, two unread ABI slots, projected vertex base.
+ * Returns: nothing; advances the command, node and payload cursors. */
+void BuildRendererBucketsFromResource(
+    FtAddress32 source_address,
+    unsigned long unknown_arg_1,
+    unsigned long unknown_arg_2,
+    FtAddress32 vertex_table_address)
+{
+    FtRendererBucketSourcePartial *source;
+    FtRendererFaceIndexRecordPartial *face;
+    FtRendererVertexPartial *vertex0;
+    FtRendererVertexPartial *vertex1;
+    FtRendererVertexPartial *vertex2;
+    FtRendererVertexPartial *vertices;
+    FtCopiedResourceRecordPartial resource_record;
+    FtRendererResourceDescriptorPartial descriptor;
+    FtRendererBucketNodePartial *node;
+    unsigned long resource_offset;
+    unsigned long face_offset;
+    long coordinate_offset;
+    long remaining_faces;
+    long x1;
+    long y1;
+    long cross_a;
+    long cross_b;
+    long depth_key;
+    unsigned long table_offset;
+    unsigned long packed;
+    unsigned long red;
+    unsigned long green;
+    unsigned long blue;
+    const float *uv;
+    unsigned long *workspace;
+
+    source = (FtRendererBucketSourcePartial *)source_address;
+    face_offset = 0;
+    if (source->face_count_0c <= 0) {
+        return;
+    }
+
+    coordinate_offset = 0;
+    resource_offset = 0;
+    remaining_faces = source->face_count_0c;
+    vertices = (FtRendererVertexPartial *)vertex_table_address;
+
+    do {
+        face = (FtRendererFaceIndexRecordPartial *)(source->face_records_10 + face_offset);
+        vertex0 = vertices + face->index0_04;
+        vertex1 = vertices + face->index1_08;
+        vertex2 = vertices + face->index2_0c;
+
+        /* Back-face test on the screen coordinates (1/8 pixel). */
+        x1 = vertex1->x_00 >> 3;
+        y1 = vertex1->y_04 >> 3;
+        cross_a = ((vertex0->y_04 >> 3) - y1) * ((vertex2->x_00 >> 3) - x1);
+        cross_b = ((vertex2->y_04 >> 3) - y1) * ((vertex0->x_00 >> 3) - x1);
+
+        if (cross_a <= cross_b &&
+            vertex0->depth_08 > 0 && vertex1->depth_08 > 0 && vertex2->depth_08 > 0 &&
+            source->resource_index_table_1c != 0) {
+            CopyResourceRecordDeepByIndex(&resource_record,
+                *(long *)(source->resource_index_table_1c + resource_offset));
+
+            if (resource_record.payload_21 != 0 &&
+                *(long *)(resource_record.payload_21 + 4) == 1) {
+                /* The copy may change the face records: read them again. */
+                table_offset = g_FtRendererResourceTableOffset;
+                face = (FtRendererFaceIndexRecordPartial *)(source->face_records_10 + face_offset);
+                (&g_FtRendererCommandSource)[table_offset + 0] = (unsigned long)(vertices + face->index0_04);
+                (&g_FtRendererCommandSource)[table_offset + 1] = (unsigned long)(vertices + face->index1_08);
+                (&g_FtRendererCommandSource)[table_offset + 2] = (unsigned long)(vertices + face->index2_0c);
+
+                depth_key = ((vertices + face->index1_08)->depth_08 +
+                             (vertices + face->index0_04)->depth_08 +
+                             (vertices + face->index2_0c)->depth_08) >> 7;
+                if ((depth_key & (long)0xFFFFFE00u) != 0) {
+                    if (depth_key < 0) {
+                        depth_key = 0;
+                    } else {
+                        depth_key = 1023;
+                    }
+                }
+
+                node = (FtRendererBucketNodePartial *)
+                    (g_FtObservedAbsoluteData_0051FEF0 + (g_FtRendererResourceEntryCount << 3));
+                node->next_00 = g_FtRendererSharedRecordPointerTable[depth_key];
+                ++g_FtRendererResourceEntryCount;
+                node->source_dword_offset_04 = g_FtRendererResourceTableOffset;
+                g_FtRendererResourceTableOffset += 4;
+                g_FtRendererSharedRecordPointerTable[depth_key] = (FtAddress32)node;
+                (&g_FtRendererCommandSourceField3)[table_offset] = g_FtRendererWorkspaceCursorB;
+
+                CopyRendererResourceDescriptorByIndex(&descriptor,
+                    *(long *)(resource_record.payload_21 + 8));
+
+                /* One packed DWORD supplies the three color components. */
+                packed = descriptor.field_10;
+                red = (packed & 0x000000FFu) << 8;
+                green = packed & 0x0000FF00u;
+                blue = packed & 0xFFFF0000u;
+
+                uv = (const float *)(source->float_values_14 + coordinate_offset);
+                workspace = (unsigned long *)g_FtRendererWorkspaceCursorB;
+                workspace[0] = blue;
+                workspace[1] = 0;
+                workspace[2] = (long)(uv[0] * descriptor.scale_x_04 * 256.0f) + red;
+                workspace[3] = (long)(uv[1] * descriptor.scale_y_08 * 256.0f) + green;
+                workspace[4] = (long)(uv[2] * descriptor.scale_x_04 * 256.0f) + red;
+                workspace[5] = (long)(uv[3] * descriptor.scale_y_08 * 256.0f) + green;
+                workspace[6] = (long)(uv[4] * descriptor.scale_x_04 * 256.0f) + red;
+                workspace[7] = (long)(uv[5] * descriptor.scale_y_08 * 256.0f) + green;
+                g_FtRendererWorkspaceCursorB += 32;
+            }
+            ReleaseCopiedResourceRecordAllocations(&resource_record);
+        }
+
+        resource_offset += 4;
+        coordinate_offset += 24;
+        face_offset += 16;
+    } while (--remaining_faces != 0);
+}
+
+// FUNCTION: FUNWIN 0x0045F4C0
+void InitializeRendererResourceWorkspace(void)
+{
+    unsigned int index;
+
+    g_FtRendererSharedRecordField0 = 0u;
+    g_FtRendererSharedRecordField4 = 0u;
+    for (index = 0; index < 1024u; ++index) {
+        g_FtRendererSharedRecordPointerTable[index] = (FtAddress32)&g_FtRendererSharedRecordField0;
+    }
+    g_FtRendererResourceTableOffset = 0u;
+    g_FtRendererWorkspaceCursorB = (FtAddress32)&g_FtRendererWorkspaceB;
+    g_FtRendererWorkspaceCursorA = (FtAddress32)&g_FtRendererWorkspaceA;
+    g_FtRendererResourceEntryCount = 0u;
+}
+
+// FUNCTION: FUNWIN 0x0045F510
+void SubmitRendererBucketLinks(void)
+{
+    FtRendererDispatchCommand command;
+    FtRendererBucketLink *link;
+    FtAddress32 *bucket;
+    int32_t output_offset;
+
+    command.state_00 = (FtAddress32)&command.field_10;
+    command.data_04 = (FtAddress32)&g_FtRendererCommandBuffer;
+    command.field_08 = 0u;
+    command.field_0c = 0u;
+    command.field_10 = 0u;
+
+    /* Walk the depth buckets from the farthest to the nearest. */
+    output_offset = 0;
+    bucket = g_FtRendererSharedRecordPointerTableLast;
+    do {
+        link = (FtRendererBucketLink *)*bucket;
+        while (link->next_00 != 0u) {
+            (&g_FtRendererCommandBuffer)[output_offset + 0] =
+                (&g_FtRendererCommandSource)[link->source_dword_offset_04];
+            (&g_FtRendererCommandBuffer)[output_offset + 1] =
+                (&g_FtRendererCommandSourceField1)[link->source_dword_offset_04];
+            (&g_FtRendererCommandBuffer)[output_offset + 2] =
+                (&g_FtRendererCommandSourceField2)[link->source_dword_offset_04];
+            (&g_FtRendererCommandBuffer)[output_offset + 3] =
+                (&g_FtRendererCommandSourceField3)[link->source_dword_offset_04];
+            output_offset += 4;
+            link = (FtRendererBucketLink *)link->next_00;
+        }
+        --bucket;
+    } while (bucket >= &g_FtRendererSharedRecordPointerTable[0]);
+
+    (&g_FtRendererCommandBuffer)[output_offset] = 0u;
+    ++output_offset;
+    if (output_offset <= 2) {
+        return;
+    }
+
+    SoftwareRendererDispatch18((uint32_t)&command);
+}
+
+// FUNCTION: FUNWIN 0x0045F5C0
+void InitializeRendererStateByOffset51FC20(void)
+{
+    InitializeStateRecordWith128ByteBuffer(g_FtRendererStateByOffset51FC20);
+}
+
+// GLOBAL: FUNWIN 0x0051FD00
+FtPointerTableState g_51FD00;
+
+// GLOBAL: FUNWIN 0x005203A0
+uint32_t g_FtRendererStateByOffset5203A0[4];
+
+/* ---- Allocation tables and resource payload variants, 0x0045F5D0..0x00460850. */
+
+extern void *malloc(unsigned long size);
+extern void free(void *allocation);
+
+/* Repeated views of external owner blocks; no storage is defined here. */
+#define FT_RENDERER_RECORD_TABLE \
+    ((FtRendererPointerTableView *)&g_FtRendererStateByOffset51FE30)
+
+// GLOBAL: FUNWIN 0x0051FBC8
+FtResourceLookupRecord g_FtDefaultResourceLookupRecord;
+
+
+// FUNCTION: FUNWIN 0x0045F5D0
+FtAddress32 AllocateMemoryIfNonzero(unsigned long size)
+{
+    if (size == 0) {
+        return 0;
+    }
+
+    return (FtAddress32)malloc(size);
+}
+
+
+// FUNCTION: FUNWIN 0x0045F5F0
+FtAddress32 AllocatePointerTableMemory(unsigned long size)
+{
+    long slot;
+    long entry_offset;
+    FtAddress32 *entry;
+
+    if (size == 0) {
+        return 0;
+    }
+
+    slot = (*(long *)&g_FtPointerTableFreeCursorByOffset51FC88.unknown_00);
+    if (slot >= g_FtPointerTableFreeCursorByOffset51FC88.capacity) {
+        GrowPointerTableCapacity((&g_FtPointerTableFreeCursorByOffset51FC88));
+        return AllocateMemoryIfNonzero(size);
+    }
+
+    if ((*(int32_t *)&g_FtPointerTableFreeCursorByOffset51FC88.unknown_04) < (*(long *)&g_FtPointerTableFreeCursorByOffset51FC88.unknown_00)) {
+        (*(int32_t *)&g_FtPointerTableFreeCursorByOffset51FC88.unknown_04) = (*(long *)&g_FtPointerTableFreeCursorByOffset51FC88.unknown_00) - 1;
+    }
+
+    entry_offset = slot * 4;
+    /* Keep the byte offset separate: array indexing changes MSVC's addressing. */
+    *(FtAddress32 *)((unsigned char *)g_FtPointerTableFreeCursorByOffset51FC88.entries + entry_offset) =
+        (FtAddress32)malloc(size);
+
+    if (slot < g_FtPointerTableFreeCursorByOffset51FC88.capacity) {
+        entry = (FtAddress32 *)((unsigned char *)g_FtPointerTableFreeCursorByOffset51FC88.entries + entry_offset);
+        while (*entry != 0) {
+            ++entry;
+            ++slot;
+            if (slot >= g_FtPointerTableFreeCursorByOffset51FC88.capacity) {
+                break;
+            }
+        }
+    }
+
+    (*(long *)&g_FtPointerTableFreeCursorByOffset51FC88.unknown_00) = slot;
+    return *(FtAddress32 *)((unsigned char *)g_FtPointerTableFreeCursorByOffset51FC88.entries + entry_offset);
+}
+
+// FUNCTION: FUNWIN 0x0045F690
+void GrowPointerTableCapacity(FtPointerTableState *table)
+{
+    FtAddress32 *old_entries;
+    long index;
+
+    old_entries = table->entries;
+    table->entries = (FtAddress32 *)malloc(
+        (unsigned long)(table->capacity + 1000) * sizeof(FtAddress32));
+    for (index = 0; index < table->capacity; ++index) {
+        table->entries[index] = old_entries[index];
+    }
+
+    for (index = table->capacity; index < table->capacity + 1000; ++index) {
+        table->entries[index] = 0;
+    }
+
+    table->capacity += 1000;
+    free(old_entries);
+}
+
+// FUNCTION: FUNWIN 0x0045F720
+void ReleasePointerTableAllocation(FtAddress32 allocation)
+{
+    FtAddress32 *entry;
+    long *capacity;
+    long index;
+
+    if (allocation == 0) {
+        return;
+    }
+
+    index = 0;
+    capacity = &g_FtPointerTableFreeCursorByOffset51FC88.capacity;
+    if (*capacity <= index) {
+        return;
+    }
+
+    entry = g_FtPointerTableFreeCursorByOffset51FC88.entries;
+    while (*entry != allocation) {
+        ++entry;
+        ++index;
+        if (index >= *capacity) {
+            return;
+        }
+    }
+
+    g_FtPointerTableFreeCursorByOffset51FC88.entries[index] = 0;
+    free((void *)allocation);
+    if (index < (*(long *)&g_FtPointerTableFreeCursorByOffset51FC88.unknown_00)) {
+        (*(long *)&g_FtPointerTableFreeCursorByOffset51FC88.unknown_00) = index;
+    }
+}
+
+// FUNCTION: FUNWIN 0x0045F770
+void InitializeDefaultResourceLookupRecord(void)
+{
+    g_FtDefaultResourceLookupRecord.position.x = 0.0;
+    g_FtDefaultResourceLookupRecord.position.y = 0.0;
+    g_FtDefaultResourceLookupRecord.position.z = 0.0;
+    g_FtDefaultResourceLookupRecord.secondary.values[0] = 0;
+    g_FtDefaultResourceLookupRecord.secondary.values[1] = 0;
+    g_FtDefaultResourceLookupRecord.secondary.values[2] = 0;
+    g_FtDefaultResourceLookupRecord.resource_index = 0;
+    (&g_FtResourceLookupStateByOffset520360)->unknown_00 = 1;
+    g_FtDefaultResourceLookupRecord.field_28 = 0;
+}
+
+// FUNCTION: FUNWIN 0x0045F7C0
+void GetResourceLookupRecordByIndex(
+    FtResourceLookupRecord *destination,
+    long index)
+{
+    const FtStoredResourceLookupRecord *source;
+
+    if (index < g_FtResourceLookupStateByOffset520360.capacity && index > 0) {
+        source = (const FtStoredResourceLookupRecord *)
+            g_FtResourceLookupStateByOffset520360.entries[index];
+        if (source == 0) {
+            *destination = g_FtDefaultResourceLookupRecord;
+            return;
+        }
+
+        LoadResourceLookupRecord(destination, source);
+        return;
+    }
+
+    *destination = g_FtDefaultResourceLookupRecord;
+}
+
+// FUNCTION: FUNWIN 0x0045F820
+long FindNextOccupiedResourceLookupSlot(long current_index)
+{
+    return FindNextOccupiedPointerTableSlot(
+        current_index,
+        (&g_FtResourceLookupStateByOffset520360));
+}
+
+// FUNCTION: FUNWIN 0x0045F840
+long FindNextOccupiedRendererStateSlot(long current_index)
+{
+    return FindNextOccupiedPointerTableSlot(
+        current_index,
+        (&g_FtRendererStateByOffset51FE30));
+}
+
+// FUNCTION: FUNWIN 0x0045F860
+long FindNextOccupiedResourceRecordSlot(long current_index)
+{
+    return FindNextOccupiedPointerTableSlot(
+        current_index,
+        (&g_FtResourceRecordStateByOffset5203B8));
+}
+
+// FUNCTION: FUNWIN 0x0045F880
+long FindNextOccupiedRendererResourceSlot(long current_index)
+{
+    return FindNextOccupiedPointerTableSlot(
+        current_index,
+        (&g_FtRendererResourceNextSlot));
+}
+
+
+// FUNCTION: FUNWIN 0x0045F8A0
+long FindNextOccupiedPointerTableSlot(
+    long current_index,
+    const FtPointerTableState *table)
+{
+    FtAddress32 *entry;
+
+    if (current_index >= table->capacity) {
+        return -1;
+    }
+    if (current_index < 0) {
+        return -1;
+    }
+
+    /* Shared exhausted exit. Tested early returns also regress exact neighbors. */
+    ++current_index;
+    if (current_index >= table->capacity) {
+        goto exhausted;
+    }
+
+    entry = &table->entries[current_index];
+    while (*entry == 0) {
+        ++entry;
+        ++current_index;
+        if (current_index >= table->capacity) {
+            goto exhausted;
+        }
+    }
+
+    return current_index;
+
+exhausted:
+    return -1;
+}
+
+
+// FUNCTION: FUNWIN 0x0045F8E0
+/*
+ * Parameters:
+ *   record: lookup fields to store; NULL releases the selected slot.
+ *   index: zero selects a free slot for a non-NULL record, otherwise an
+ *          explicit slot index, strictly between zero and capacity.
+ * Returns: the stored slot index, or zero for deletion or an invalid index.
+ */
+long UpdateResourceLookupRecordSlot(
+    const FtResourceLookupRecord *record,
+    long index)
+{
+    long next_index;
+    long entry_offset;
+    FtAddress32 *entry;
+
+    /* Keep the null-first nesting: a combined retry condition changes MSVC's
+     * branch layout and repeats the record test after table growth. */
+    for (;;) {
+        if (record == 0) {
+            if (index > 0 && index < g_FtResourceLookupStateByOffset520360.capacity) {
+                FreeMemoryIfNonzero(g_FtResourceLookupStateByOffset520360.entries[index]);
+                g_FtResourceLookupStateByOffset520360.entries[index] = 0;
+                if (index < (long)g_FtResourceLookupStateByOffset520360.unknown_00) {
+                    g_FtResourceLookupStateByOffset520360.unknown_00 = (unsigned long)index;
+                }
+            }
+            return 0;
+        } else {
+            if (index == 0) {
+                if ((long)g_FtResourceLookupStateByOffset520360.unknown_00 >= g_FtResourceLookupStateByOffset520360.capacity) {
+                    GrowPointerTableCapacity(&g_FtResourceLookupStateByOffset520360);
+                    continue;
+                }
+
+                index = (long)g_FtResourceLookupStateByOffset520360.unknown_00;
+                next_index = index + 1;
+                if (next_index < g_FtResourceLookupStateByOffset520360.capacity) {
+                    entry = &g_FtResourceLookupStateByOffset520360.entries[next_index];
+                    while (*entry != 0) {
+                        ++entry;
+                        ++next_index;
+                        if (next_index >= g_FtResourceLookupStateByOffset520360.capacity) {
+                            break;
+                        }
+                    }
+                }
+                g_FtResourceLookupStateByOffset520360.unknown_00 = (unsigned long)next_index;
+            } else {
+                if (index < 0 || index >= g_FtResourceLookupStateByOffset520360.capacity) {
+                    return 0;
+                }
+            }
+
+            /* Separate byte offset preserves the original SIB operands. */
+            entry_offset = index * (long)sizeof(FtAddress32);
+            entry = (FtAddress32 *)((unsigned char *)g_FtResourceLookupStateByOffset520360.entries +
+                                   entry_offset);
+            if (*entry == 0) {
+                *entry = AllocateMemoryIfNonzero(
+                    (unsigned long)sizeof(FtStoredResourceLookupRecord));
+            }
+            StoreResourceLookupRecord(
+                (FtStoredResourceLookupRecord *)
+                    *(FtAddress32 *)((unsigned char *)g_FtResourceLookupStateByOffset520360.entries +
+                                    entry_offset),
+                record);
+            return index;
+        }
+    }
+}
+
+// FUNCTION: FUNWIN 0x0045F9E0
+void FreeMemoryIfNonzero(FtAddress32 allocation)
+{
+    if (allocation != 0) {
+        free((void *)allocation);
+    }
+}
+
+// FUNCTION: FUNWIN 0x0045FA00
+void StoreResourceLookupRecord(
+    FtStoredResourceLookupRecord *destination,
+    const FtResourceLookupRecord *source)
+{
+    destination->lookup.position = source->position;
+    destination->lookup.secondary = source->secondary;
+    destination->lookup.resource_index = source->resource_index;
+    destination->lookup.field_28 = source->field_28;
+}
+
+// FUNCTION: FUNWIN 0x0045FA40
+void LoadResourceLookupRecord(
+    FtResourceLookupRecord *destination,
+    const FtStoredResourceLookupRecord *source)
+{
+    destination->position = source->lookup.position;
+    destination->secondary = source->lookup.secondary;
+    destination->resource_index = source->lookup.resource_index;
+    destination->field_28 = source->lookup.field_28;
+}
+
+// FUNCTION: FUNWIN 0x0045FA80
+void ClearResourceLookupSlotSelectedByFlag(long select_free_slot)
+{
+    /* Shared scan/growth cleanup preserves the unit context; structured trials
+     * regress the exact variant dispatcher and linked-allocation copy. */
+    long index;
+    long scan_index;
+    long copy_index;
+    long clear_index;
+    FtAddress32 *scan_entry;
+    FtAddress32 new_entries_address;
+    FtAddress32 *new_entries;
+    FtAddress32 allocation;
+
+    index = select_free_slot;
+    if (index != 0) {
+        index = (*(long *)&g_FtResourceLookupStateByOffset520360.unknown_04);
+        scan_index = index;
+        if (index < g_FtResourceLookupStateByOffset520360.capacity) {
+            scan_entry = &g_FtResourceLookupStateByOffset520360.entries[index];
+scan_next_entry:
+            if (*scan_entry == 0) {
+                (*(long *)&g_FtResourceLookupStateByOffset520360.unknown_04) = scan_index;
+                goto scan_complete;
+            }
+            ++scan_entry;
+            ++scan_index;
+            if (scan_index < g_FtResourceLookupStateByOffset520360.capacity) goto scan_next_entry;
+        }
+scan_complete:
+        if (scan_index != g_FtResourceLookupStateByOffset520360.capacity) goto release_slot;
+        {
+            /* Initialize before allocation: MSVC 4.2 then clears EDI before
+             * forming the allocation size, matching the original scheduling. */
+            copy_index = 0;
+            new_entries_address = AllocateMemoryIfNonzero((unsigned long)(g_FtResourceLookupStateByOffset520360.capacity + 1000) * (unsigned long)sizeof(FtAddress32));
+            new_entries = (FtAddress32 *)new_entries_address;
+            if (g_FtResourceLookupStateByOffset520360.capacity > 0) {
+copy_next_entry:
+                new_entries[copy_index] = g_FtResourceLookupStateByOffset520360.entries[copy_index];
+                ++copy_index;
+                if (copy_index < g_FtResourceLookupStateByOffset520360.capacity) goto copy_next_entry;
+            }
+copy_complete:
+            clear_index = g_FtResourceLookupStateByOffset520360.capacity;
+            while (clear_index < g_FtResourceLookupStateByOffset520360.capacity + 1000) {
+                new_entries[clear_index] = 0;
+                ++clear_index;
+            }
+            scan_index = g_FtResourceLookupStateByOffset520360.capacity;
+            g_FtResourceLookupStateByOffset520360.capacity += 1000;
+            (*(long *)&g_FtResourceLookupStateByOffset520360.unknown_04) = scan_index;
+        }
+    }
+release_slot:
+    allocation = g_FtResourceLookupStateByOffset520360.entries[index];
+    if (allocation != 0) FreeMemoryIfNonzero(allocation);
+    g_FtResourceLookupStateByOffset520360.entries[index] = 0;
+}
+
+// FUNCTION: FUNWIN 0x0045FB80
+void InitializeRendererStateByOffset51FE30(void)
+{
+    (*(int32_t *)&g_FtRendererStateByOffset51FE30.unknown_00) = 8;
+}
+
+// FUNCTION: FUNWIN 0x0045FB90
+void InitializeResourceRecordVariant1(unsigned long *record)
+{
+    /* Constant locals preserve the following exact initializers in MSVC 4.2.
+     * Replacing them with direct zeros regresses FE30 and the chain copy. */
+    unsigned long *target;
+    unsigned long zero;
+    FtResourceRecordVariant1Payload *payload;
+    unsigned long alias;
+
+    target = record;
+    zero = 0;
+    target[0] = zero;
+    ((float *)target)[1] = 1.0f;
+    target[13] = 1;
+    ((float *)target)[2] = 0.0f;
+
+    payload = (FtResourceRecordVariant1Payload *)
+        AllocateMemoryIfNonzero(sizeof(FtResourceRecordVariant1Payload));
+    payload->fields_00_to_20[0] = zero;
+    payload->fields_00_to_20[1] = zero;
+    payload->fields_00_to_20[2] = zero;
+    payload->fields_00_to_20[3] = zero;
+    payload->fields_00_to_20[4] = zero;
+    payload->fields_00_to_20[5] = zero;
+    payload->fields_00_to_20[6] = zero;
+    payload->fields_00_to_20[7] = zero;
+    payload->fields_00_to_20[8] = zero;
+
+    alias = target[0];
+    target[14] = (unsigned long)payload;
+    target[3] = alias;
+    target[4] = target[14];
+    payload = (FtResourceRecordVariant1Payload *)target[14];
+    target[5] = payload->fields_00_to_20[1];
+    payload = (FtResourceRecordVariant1Payload *)target[14];
+    target[6] = payload->fields_00_to_20[2];
+    payload = (FtResourceRecordVariant1Payload *)target[14];
+    target[7] = payload->fields_00_to_20[4];
+    payload = (FtResourceRecordVariant1Payload *)target[14];
+    target[8] = payload->fields_00_to_20[5];
+    payload = (FtResourceRecordVariant1Payload *)target[14];
+    target[9] = payload->fields_00_to_20[6];
+    payload = (FtResourceRecordVariant1Payload *)target[14];
+    target[10] = payload->fields_00_to_20[7];
+}
+
+// FUNCTION: FUNWIN 0x0045FC20
+void InitializeResourceRecordVariant2(unsigned long *record)
+{
+    unsigned long *target;
+    unsigned long zero;
+    FtResourceRecordVariant2Payload *payload;
+    long fixed_dimension;
+    double angle;
+
+    target = record;
+    zero = 0;
+    target[0] = zero;
+    ((float *)target)[1] = 1.0f;
+    target[13] = 2;
+    ((float *)target)[2] = 0.0f;
+
+    payload = (FtResourceRecordVariant2Payload *)
+        AllocateMemoryIfNonzero(sizeof(FtResourceRecordVariant2Payload));
+    payload->horizontal_angle_00 = 45.0;
+    payload->vertical_angle_04 = 45.0;
+    payload->field_0c = 320.0f;
+    payload->field_08 = 240.0f;
+    payload->width_14 = 640;
+    payload->height_18 = 480;
+    payload->unknown_1c_to_24[0] = zero;
+    payload->unknown_1c_to_24[1] = zero;
+    payload->unknown_1c_to_24[2] = zero;
+    payload->allocation_chain_38 = zero;
+    target[14] = (unsigned long)payload;
+
+    /* Degrees to radians in separate steps: MSVC 4.2 keeps the three
+     * multiplications (2.0f, 3.141596, 1/360) and their constants. */
+    fixed_dimension = payload->height_18 << 8;
+    angle = payload->vertical_angle_04 * 2.0f;
+    angle = angle * 3.141596;
+    angle = angle / 360.0;
+    payload->vertical_projection_scale_28 =
+        (float)((double)fixed_dimension / (tan(angle) * 2.0));
+
+    fixed_dimension = payload->width_14 << 8;
+    angle = payload->horizontal_angle_00 * 2.0f;
+    angle = angle * 3.141596;
+    angle = angle / 360.0;
+    payload->horizontal_projection_scale_2c =
+        (float)((double)fixed_dimension / (tan(angle) * 2.0));
+
+    payload->half_width_fixed_30 = (payload->width_14 << 8) / 2;
+    payload->half_height_fixed_34 = (payload->height_18 << 8) / 2;
+    target[3] = target[0];
+    target[4] = target[14];
+}
+
+// FUNCTION: FUNWIN 0x0045FD10
+void InitializeResourceRecordVariant3(unsigned long *record)
+{
+    unsigned long *target;
+    FtResourceRecordVariant3Payload *payload;
+    unsigned long scale;
+    unsigned long alias;
+
+    target = record;
+    ((float *)target)[1] = 1.0f;
+    ((float *)target)[2] = 0.0f;
+    target[13] = 3;
+    target[0] = 0;
+
+    payload = (FtResourceRecordVariant3Payload *)
+        AllocateMemoryIfNonzero(sizeof(FtResourceRecordVariant3Payload));
+    scale = 256;
+    payload->field_00 = 0;
+    payload->fields_04_to_0c[0] = scale;
+    payload->fields_04_to_0c[1] = scale;
+    payload->fields_04_to_0c[2] = scale;
+    payload->field_10 = 0;
+    payload->field_1c = 100.0f;
+    payload->field_20 = 0;
+
+    alias = target[0];
+    target[14] = (unsigned long)payload;
+    target[3] = alias;
+    target[4] = target[14];
+}
+
+// FUNCTION: FUNWIN 0x0045FD80
+void InitializeResourceRecordVariant4(unsigned long *record)
+{
+    unsigned long *target;
+    unsigned long zero;
+    FtResourceRecordVariant4Payload *payload;
+    unsigned long alias;
+
+    target = record;
+    zero = 0;
+    target[0] = zero;
+    ((float *)target)[1] = 1.0f;
+    target[13] = 4;
+    ((float *)target)[2] = 0.0f;
+
+    payload = (FtResourceRecordVariant4Payload *)
+        AllocateMemoryIfNonzero(sizeof(FtResourceRecordVariant4Payload));
+    payload->fields_00_to_20[0] = zero;
+    payload->fields_00_to_20[1] = zero;
+    payload->fields_00_to_20[2] = zero;
+    payload->fields_00_to_20[3] = zero;
+    payload->fields_00_to_20[4] = zero;
+    payload->fields_00_to_20[5] = zero;
+    payload->fields_00_to_20[6] = zero;
+    payload->fields_00_to_20[7] = zero;
+    payload->fields_00_to_20[8] = zero;
+    payload->flag_24 = (unsigned char)zero;
+    payload->field_25 = zero;
+    payload->allocation_chain_29 = zero;
+
+    alias = target[0];
+    target[14] = (unsigned long)payload;
+    target[3] = alias;
+    target[4] = target[14];
+}
+
+// FUNCTION: FUNWIN 0x0045FDE0
+void InitializeResourceRecordVariant5(unsigned long *record)
+{
+    unsigned long *target;
+    unsigned long zero;
+    unsigned long *payload;
+    unsigned long alias;
+
+    target = record;
+    zero = 0;
+    target[0] = zero;
+    ((float *)target)[1] = 1.0f;
+    target[13] = 5;
+    ((float *)target)[2] = 0.0f;
+
+    payload = (unsigned long *)AllocateMemoryIfNonzero(20);
+    payload[0] = zero;
+    payload[1] = zero;
+    payload[2] = zero;
+    payload[3] = zero;
+    payload[4] = zero;
+
+    alias = target[0];
+    target[14] = (unsigned long)payload;
+    target[3] = alias;
+    target[4] = target[14];
+    payload = (unsigned long *)target[14];
+    target[5] = payload[4];
+}
+
+// FUNCTION: FUNWIN 0x0045FE30
+void InitializeSizedResourceRecordVariant1(
+    unsigned long *record,
+    long count)
+{
+    unsigned long *target;
+    long zero;
+    FtResourceRecordVariant1SizedPayload *payload;
+    FtResourceRecordVariant1SizedEntry *entry;
+    unsigned long *values;
+    long index;
+    unsigned long alias;
+
+    target = record;
+    target[0] = (zero = 0);
+    ((float *)target)[1] = 1.0f;
+    target[13] = 1;
+    ((float *)target)[2] = 0.0f;
+
+    payload = (FtResourceRecordVariant1SizedPayload *)
+        AllocateMemoryIfNonzero(sizeof(FtResourceRecordVariant1SizedPayload));
+    payload->entry_count_00 = count;
+    payload->entries_04_stride_0c =
+        AllocateMemoryIfNonzero((unsigned long)count * 0x0cu);
+    payload->transient_08 =
+        AllocateMemoryIfNonzero((unsigned long)payload->entry_count_00 * 8);
+    payload->group_count_0c = count;
+    payload->compact_groups_10 =
+        AllocateMemoryIfNonzero((unsigned long)count * 16);
+    payload->group_pairs_14 =
+        AllocateMemoryIfNonzero((unsigned long)payload->group_count_0c * 16);
+    payload->transient_18 =
+        AllocateMemoryIfNonzero((unsigned long)payload->group_count_0c * 8);
+    payload->group_values_1c =
+        AllocateMemoryIfNonzero((unsigned long)payload->group_count_0c * 4);
+    payload->allocation_chain_20 = zero;
+
+    entry = (FtResourceRecordVariant1SizedEntry *)
+        payload->compact_groups_10;
+    while (zero < payload->group_count_0c) {
+        entry->kind = 3;
+        entry->fields_04_to_0c[0] = 0;
+        entry->fields_04_to_0c[1] = 0;
+        entry->fields_04_to_0c[2] = 0;
+        ++entry;
+        ++zero;
+    }
+
+    values = (unsigned long *)payload->group_values_1c;
+    index = 0;
+    while (index < payload->group_count_0c) {
+        *values = 0;
+        ++values;
+        ++index;
+    }
+
+    alias = target[0];
+    target[14] = (unsigned long)payload;
+    target[3] = alias;
+    target[4] = target[14];
+    payload = (FtResourceRecordVariant1SizedPayload *)target[14];
+    target[5] = payload->entries_04_stride_0c;
+    payload = (FtResourceRecordVariant1SizedPayload *)target[14];
+    target[6] = payload->transient_08;
+    payload = (FtResourceRecordVariant1SizedPayload *)target[14];
+    target[7] = payload->compact_groups_10;
+    payload = (FtResourceRecordVariant1SizedPayload *)target[14];
+    target[8] = payload->group_pairs_14;
+    payload = (FtResourceRecordVariant1SizedPayload *)target[14];
+    target[9] = payload->transient_18;
+    payload = (FtResourceRecordVariant1SizedPayload *)target[14];
+    target[10] = payload->group_values_1c;
+}
+
+// FUNCTION: FUNWIN 0x0045FF60
+void InitializeResourceRecordByVariant(
+    FtResourceRecordPayloadOwners *record,
+    long variant)
+{
+    FtResourceRecordPayloadOwners *source;
+    long payload_count;
+    FtAddress32 *payload_out;
+
+    if (variant > 7 && g_FtRendererStateByOffset51FE30.capacity <= variant) {
+        variant = 0;
+    }
+    if (variant < 0) {
+        variant = 0;
+    }
+
+    if (variant >= 0 && variant <= 7) {
+        switch (variant) {
+        case 0:
+            InitializeResourceRecordVariant1((unsigned long *)record);
+            return;
+        case 1:
+            InitializeResourceRecordVariant2((unsigned long *)record);
+            return;
+        case 2:
+            InitializeResourceRecordVariant3((unsigned long *)record);
+            return;
+        case 3:
+            InitializeResourceRecordVariant4((unsigned long *)record);
+            return;
+        case 4:
+            InitializeResourceRecordVariant5((unsigned long *)record);
+            return;
+        case 5:
+            InitializeSizedResourceRecordVariant1((unsigned long *)record, 100);
+            return;
+        case 6:
+            InitializeSizedResourceRecordVariant1((unsigned long *)record, 10000);
+            return;
+        case 7:
+            InitializeSizedResourceRecordVariant1((unsigned long *)record, 100000);
+            return;
+        default:
+            return;
+        }
+    } else {
+
+        source = (FtResourceRecordPayloadOwners *)
+            ((FtAddress32 *)(*(FtAddress32 *)&g_FtRendererStateByOffset51FE30.entries))[variant];
+        *record = *source;
+        DuplicateStringAllocation(
+            (const char *)source->name_00,
+            (char **)&record->name_00);
+        payload_count = 1;
+        record->fields_04_to_30[2] = record->name_00;
+
+        if (source->variant_34 == 1) {
+            CopySizedResourceRecordVariant1PayloadDeep(
+                (const void *)source->payload_38,
+                (FtResourceRecordVariant1SizedPayload **)&record->payload_38);
+            payload_out = &record->payload_38;
+            /* Reload the owner after each output store, as in the original. */
+            record->fields_04_to_30[3] = *payload_out;
+            record->fields_04_to_30[4] = ((unsigned long *)*payload_out)[1];
+            record->fields_04_to_30[5] = ((unsigned long *)*payload_out)[2];
+            record->fields_04_to_30[6] = ((unsigned long *)*payload_out)[4];
+            record->fields_04_to_30[7] = ((unsigned long *)*payload_out)[5];
+            record->fields_04_to_30[8] = ((unsigned long *)*payload_out)[6];
+            record->fields_04_to_30[9] = ((unsigned long *)*payload_out)[7];
+            payload_count = 8;
+        }
+        if (source->variant_34 == 2) {
+            CopyResourceRecordVariant2PayloadDeep(
+                (const void *)source->payload_38,
+                (FtAddress32 *)&record->payload_38);
+            /* Postincrement keeps the original increment inside call setup. */
+            ((unsigned long *)record)[payload_count++ + 3] = record->payload_38;
+        }
+        if (source->variant_34 == 3) {
+            CopyNineDwordResourceRecordDeep(
+                (const void *)source->payload_38,
+                (FtNineDwordResourceRecord **)&source->payload_38);
+            /* Postincrement keeps the original increment inside call setup. */
+            ((unsigned long *)record)[payload_count++ + 3] = record->payload_38;
+        }
+        if (source->variant_34 == 4) {
+            CopyResourceRecordVariant4PayloadDeep(
+                (const void *)source->payload_38,
+                (FtResourceRecordVariant4Payload **)&record->payload_38);
+            ((unsigned long *)record)[payload_count + 3] = record->payload_38;
+        }
+    }
+}
+
+// FUNCTION: FUNWIN 0x00460130
+void ReleaseResourceRecordPayloadAllocations(
+    FtResourceRecordPayloadAllocationView *record)
+{
+    FtAddress32 *allocation;
+    long remaining;
+
+    FreeMemoryIfNonzero(record->common_allocation_0c);
+    FreeMemoryIfNonzero(record->common_allocation_10);
+
+    switch (record->variant) {
+    case 1:
+        allocation = record->variant_allocations_14_to_28;
+        remaining = 6;
+        do {
+            FreeMemoryIfNonzero(*allocation);
+            ++allocation;
+        } while (--remaining != 0);
+        return;
+
+    case 5:
+        FreeMemoryIfNonzero(record->variant_allocations_14_to_28[0]);
+        return;
+    }
+}
+
+// FUNCTION: FUNWIN 0x00460190
+void ReleaseResourceRecordAllocationsByVariant(
+    FtResourceRecordReleaseState *record)
+{
+    FreeMemoryIfNonzero(record->common_allocation_00);
+
+    switch (record->variant) {
+    case 1:
+        FreeMemoryIfNonzero(
+            ((FtAddress32 *)record->payload)[1]);
+        FreeMemoryIfNonzero(
+            ((FtAddress32 *)record->payload)[2]);
+        FreeMemoryIfNonzero(
+            ((FtAddress32 *)record->payload)[4]);
+        FreeMemoryIfNonzero(
+            ((FtAddress32 *)record->payload)[5]);
+        FreeMemoryIfNonzero(
+            ((FtAddress32 *)record->payload)[6]);
+        FreeMemoryIfNonzero(
+            ((FtAddress32 *)record->payload)[7]);
+        FreeMemoryIfNonzero(record->payload);
+        return;
+
+    case 2:
+        FreeMemoryIfNonzero(record->payload);
+        return;
+
+    case 3:
+        FreeMemoryIfNonzero(record->payload);
+        return;
+
+    case 4:
+        FreeMemoryIfNonzero(record->payload);
+        return;
+
+    case 5:
+        FreeMemoryIfNonzero(
+            ((FtAddress32 *)record->payload)[3]);
+        FreeMemoryIfNonzero(record->payload);
+        return;
+    }
+}
+
+// FUNCTION: FUNWIN 0x00460280
+long StoreRendererResourceRecord(
+    FtAddress32 source_address,
+    long slot)
+{
+    FtRendererResourceRecord *target;
+    FtAddress32 *scan;
+    long next_slot;
+
+    for (;;) {
+        if (source_address == 0) {
+            if (slot > 7 &&
+                slot < FT_RENDERER_RECORD_TABLE->capacity_08) {
+                target = (FtRendererResourceRecord *)
+                    ((FtAddress32 *)FT_RENDERER_RECORD_TABLE->entries_0c)[slot];
+                if (target != 0) {
+                    ReleaseResourceRecordAllocationsByVariant((FtResourceRecordReleaseState *)target);
+                }
+                FreeMemoryIfNonzero(((FtAddress32 *)FT_RENDERER_RECORD_TABLE->entries_0c)[slot]);
+                ((FtAddress32 *)FT_RENDERER_RECORD_TABLE->entries_0c)[slot] = 0;
+                if (slot < FT_RENDERER_RECORD_TABLE->cursor_00) {
+                    FT_RENDERER_RECORD_TABLE->cursor_00 = slot;
+                }
+            }
+            return 0;
+        }
+        /* Automatic selection bypasses the explicit-index range check. */
+        if (slot == 0) {
+            if (FT_RENDERER_RECORD_TABLE->cursor_00 >= FT_RENDERER_RECORD_TABLE->capacity_08) {
+                GrowPointerTableCapacity(&g_FtRendererStateByOffset51FE30);
+                slot = 0;
+                continue;
+            }
+            slot = FT_RENDERER_RECORD_TABLE->cursor_00;
+            next_slot = slot + 1;
+            if (next_slot < FT_RENDERER_RECORD_TABLE->capacity_08) {
+                scan = (FtAddress32 *)FT_RENDERER_RECORD_TABLE->entries_0c + next_slot;
+                while (*scan != 0) {
+                    ++scan;
+                    ++next_slot;
+                    if (next_slot >= FT_RENDERER_RECORD_TABLE->capacity_08) {
+                        break;
+                    }
+                }
+            }
+            FT_RENDERER_RECORD_TABLE->cursor_00 = next_slot;
+        } else if (slot < 0 || slot >= FT_RENDERER_RECORD_TABLE->capacity_08) {
+            return 0;
+        }
+        break;
+    }
+    target = (FtRendererResourceRecord *)
+        ((FtAddress32 *)FT_RENDERER_RECORD_TABLE->entries_0c)[slot];
+    if (target != 0) {
+        ReleaseResourceRecordAllocationsByVariant((FtResourceRecordReleaseState *)target);
+    }
+
+    if (((FtAddress32 *)FT_RENDERER_RECORD_TABLE->entries_0c)[slot] == 0) {
+        ((FtAddress32 *)FT_RENDERER_RECORD_TABLE->entries_0c)[slot] = AllocateMemoryIfNonzero(
+            sizeof(FtRendererResourceRecord));
+    }
+
+    target = (FtRendererResourceRecord *)
+        ((FtAddress32 *)FT_RENDERER_RECORD_TABLE->entries_0c)[slot];
+    *target = *((const FtRendererResourceRecord *)source_address);
+    DuplicateStringAllocation(
+        (const char *)((const FtRendererResourceRecord *)source_address)->name_00,
+        (char **)&target->name_00);
+
+    if (target->variant_34 == 1) {
+        CopySizedResourceRecordVariant1PayloadDeep(
+            (const void *)((const FtRendererResourceRecord *)source_address)->payload_38,
+            (FtResourceRecordVariant1SizedPayload **)&target->payload_38);
+    }
+    if (target->variant_34 == 2) {
+        CopyResourceRecordVariant2PayloadDeep(
+            (const void *)((const FtRendererResourceRecord *)source_address)->payload_38,
+            (FtAddress32 *)&target->payload_38);
+    }
+    if (target->variant_34 == 3) {
+        CopyNineDwordResourceRecordDeep(
+            (const void *)((const FtRendererResourceRecord *)source_address)->payload_38,
+            (FtNineDwordResourceRecord **)&target->payload_38);
+    }
+    if (target->variant_34 == 4) {
+        CopyResourceRecordVariant4PayloadDeep(
+            (const void *)((const FtRendererResourceRecord *)source_address)->payload_38,
+            (FtResourceRecordVariant4Payload **)&target->payload_38);
+    }
+    return slot;
+}
+
+// FUNCTION: FUNWIN 0x00460430
+void CopyResourceRecordVariant2PayloadDeep(
+    const FtResourceRecordVariant2Payload *source,
+    FtAddress32 *copy_out)
+{
+    FtResourceRecordVariant2Payload *copy;
+    long fixed_dimension;
+    double angle;
+
+    if (source != 0) {
+        *copy_out = AllocateMemoryIfNonzero(
+            sizeof(FtResourceRecordVariant2Payload));
+        *(FtResourceRecordVariant2Payload *)*copy_out = *source;
+        copy = (FtResourceRecordVariant2Payload *)*copy_out;
+
+        fixed_dimension = copy->height_18 << 8;
+        angle = copy->vertical_angle_04 * 2.0f;
+        angle = angle * 3.141596;
+        angle = angle / 360.0;
+        copy->vertical_projection_scale_28 =
+            (float)((double)fixed_dimension / (tan(angle) * 2.0));
+
+        fixed_dimension = copy->width_14 << 8;
+        angle = copy->horizontal_angle_00 * 2.0f;
+        angle = angle * 3.141596;
+        angle = angle / 360.0;
+        copy->horizontal_projection_scale_2c =
+            (float)((double)fixed_dimension / (tan(angle) * 2.0));
+
+        copy->half_width_fixed_30 = (copy->width_14 << 8) / 2;
+        copy->half_height_fixed_34 = (copy->height_18 << 8) / 2;
+        CopyLinkedSizedAllocations(
+            source->allocation_chain_38,
+            &((FtResourceRecordVariant2Payload *)*copy_out)
+                 ->allocation_chain_38);
+    } else {
+        *copy_out = 0;
+    }
+}
+
+// FUNCTION: FUNWIN 0x00460510
+void CopyNineDwordResourceRecordDeep(
+    const FtNineDwordResourceRecord *source,
+    FtNineDwordResourceRecord **copy_out)
+{
+    FtNineDwordResourceRecord *copy;
+
+    if (source != 0) {
+        copy = (FtNineDwordResourceRecord *)
+            AllocateMemoryIfNonzero(sizeof(FtNineDwordResourceRecord));
+        *copy_out = copy;
+        *copy = *source;
+        CopyLinkedSizedAllocations(
+            source->allocation_chain,
+            &(*copy_out)->allocation_chain);
+    } else {
+        *copy_out = 0;
+    }
+}
+
+// FUNCTION: FUNWIN 0x00460560
+void CopyResourceRecordVariant4PayloadDeep(
+    const FtResourceRecordVariant4Payload *source,
+    FtResourceRecordVariant4Payload **copy_out)
+{
+    FtResourceRecordVariant4Payload *copy;
+
+    if (source != 0) {
+        copy = (FtResourceRecordVariant4Payload *)
+            AllocateMemoryIfNonzero(sizeof(FtResourceRecordVariant4Payload));
+        *copy_out = copy;
+        *copy = *source;
+        CopyLinkedSizedAllocations(
+            source->allocation_chain_29,
+            &(*copy_out)->allocation_chain_29);
+    } else {
+        *copy_out = 0;
+    }
+}
+
+
+// FUNCTION: FUNWIN 0x004605B0
+/*
+ * Parameters: source is a zero-terminated string or NULL; copy_out receives
+ * a newly allocated copy, including its terminator, or NULL for null input.
+ * Returns: nothing. Allocation failure is not checked in the original.
+ */
+void DuplicateStringAllocation(
+    const char *source,
+    char **copy_out)
+{
+    int index;
+    char *copy;
+    int length;
+
+    length = 0;
+    if (source == 0) {
+        *copy_out = 0;
+        return;
+    }
+
+    while (source[length] != '\0') {
+        ++length;
+    }
+    ++length;
+
+    *copy_out = (char *)AllocateMemoryIfNonzero((unsigned long)length);
+    copy = *copy_out;
+
+    for (index = 0; index < length; ++index) {
+        copy[index] = source[index];
+    }
+}
+
+// FUNCTION: FUNWIN 0x00460600
+/*
+ * Deep-copy the sized variant-1 payload and its allocation chain. Rebuild the
+ * entry, compact-group, pair and value arrays; clear both transient pointers.
+ * A missing value array still receives a newly allocated, zeroed copy.
+ * Parameters: source may be null; copy_out receives the allocated copy or null.
+ * Returns: nothing. Allocation failures are unchecked, as in the original.
+ */
+void CopySizedResourceRecordVariant1PayloadDeep(
+    const FtResourceRecordVariant1SizedPayload *source,
+    FtResourceRecordVariant1SizedPayload **copy_out)
+{
+    long byte_offset;
+    long group_count;
+    long expanded_count;
+    long remaining;
+    long index;
+
+    if (source != 0) {
+        *copy_out = (FtResourceRecordVariant1SizedPayload *)
+            AllocateMemoryIfNonzero(
+                sizeof(FtResourceRecordVariant1SizedPayload));
+        **copy_out = *source;
+
+        remaining = source->entry_count_00;
+        if (source->entries_04_stride_0c != 0) {
+            (*copy_out)->entries_04_stride_0c = AllocateMemoryIfNonzero(
+                (unsigned long)remaining * sizeof(FtThreeDwordEntry));
+            if (remaining > 0) {
+                byte_offset = 0;
+                do {
+                    FtThreeDwordEntry *source_entry = (FtThreeDwordEntry *)((unsigned char *)
+                        source->entries_04_stride_0c + byte_offset);
+                    FtThreeDwordEntry *copy_entry = (FtThreeDwordEntry *)((unsigned char *)
+                        (*copy_out)->entries_04_stride_0c +
+                        byte_offset);
+                    /* La copie du record de 12 octets garde les registres ASM. */
+                    *copy_entry = *source_entry;
+                    byte_offset += 12;
+                } while (--remaining != 0);
+            }
+        }
+
+        if (source->transient_08 != 0) {
+            (*copy_out)->transient_08 = 0;
+        }
+
+        group_count = source->group_count_0c;
+        /* Reuse the finished entry offset for the compact-table address.
+         * MSVC 4.2 then saves group_count before loading that address. */
+        byte_offset = (long)source->compact_groups_10;
+        if (byte_offset != 0) {
+            expanded_count = 0;
+            if (group_count > 0) {
+                remaining = group_count;
+                do {
+                    expanded_count += (long)((unsigned long *)
+                        byte_offset)[expanded_count];
+                    ++expanded_count;
+                } while (--remaining != 0);
+            }
+
+            (*copy_out)->compact_groups_10 = AllocateMemoryIfNonzero(
+                (unsigned long)expanded_count * sizeof(unsigned long));
+            if (expanded_count > 0) {
+                byte_offset = 0;
+                index = expanded_count;
+                do {
+                    *(unsigned long *)((unsigned char *)
+                        (*copy_out)->compact_groups_10 + byte_offset) =
+                        *(unsigned long *)((unsigned char *)
+                            source->compact_groups_10 + byte_offset);
+                    byte_offset += 4;
+                } while (--index != 0);
+            }
+
+            if (source->group_pairs_14 != 0) {
+                (*copy_out)->group_pairs_14 = AllocateMemoryIfNonzero(
+                    (unsigned long)(expanded_count - source->group_count_0c) *
+                    sizeof(FtTwoDwordEntry));
+                index = 0;
+                byte_offset = 0;
+                if (expanded_count - source->group_count_0c > 0) {
+                    do {
+                        /* Integer byte addresses keep the second store before
+                         * the next bound calculation under MSVC 4.2. */
+                        *(unsigned long *)((*copy_out)->group_pairs_14 +
+                            byte_offset) =
+                            *(unsigned long *)(source->group_pairs_14 +
+                                byte_offset);
+                        byte_offset += 8;
+                        ++index;
+                        *(unsigned long *)((*copy_out)->group_pairs_14 +
+                            byte_offset - 4) =
+                            *(unsigned long *)(source->group_pairs_14 +
+                                byte_offset - 4);
+                    } while (index <
+                             expanded_count - source->group_count_0c);
+                }
+            }
+        }
+
+        if (source->transient_18 != 0) {
+            (*copy_out)->transient_18 = 0;
+        }
+
+        if (source->group_values_1c != 0) {
+            (*copy_out)->group_values_1c = AllocateMemoryIfNonzero(
+                (unsigned long)group_count * sizeof(unsigned long));
+            if (group_count > 0) {
+                byte_offset = 0;
+                remaining = group_count;
+                do {
+                    *(unsigned long *)((unsigned char *)
+                        (*copy_out)->group_values_1c + byte_offset) =
+                        *(unsigned long *)((unsigned char *)
+                            source->group_values_1c + byte_offset);
+                    byte_offset += 4;
+                } while (--remaining != 0);
+            }
+        } else {
+            (*copy_out)->group_values_1c = AllocateMemoryIfNonzero(
+                (unsigned long)group_count * sizeof(unsigned long));
+            if (group_count > 0) {
+                /* The finished copy counter now carries the byte offset;
+                 * byte_offset counts down, preserving the original EDX/ECX. */
+                remaining = 0;
+                byte_offset = group_count;
+                do {
+                    *(unsigned long *)((unsigned char *)
+                        (*copy_out)->group_values_1c + remaining) = 0;
+                    remaining += 4;
+                } while (--byte_offset != 0);
+            }
+        }
+
+        CopyLinkedSizedAllocations(
+            source->allocation_chain_20,
+            &(*copy_out)->allocation_chain_20);
+    } else {
+        *copy_out = 0;
+    }
+}
+
+
+// FUNCTION: FUNWIN 0x00460800
+/*
+ * Copy size_00 bytes from each node, including its leading header bytes.
+ * Parameters:
+ *   source: address of the first source node, or zero for an empty chain.
+ *   copy_out: writable eight-byte slots, including a final null-address slot.
+ * Returns: nothing. The second word of every output slot is left untouched.
+ */
+void CopyLinkedSizedAllocations(FtAddress32 source, FtAddress32 *copy_out)
+{
+    FtSizedAllocationCopySlotPartial *copy_cursor;
+    unsigned char *copy;
+    long size;
+    long index;
+    FtLinkedSizedAllocationPartial *source_node;
+
+    source_node = (FtLinkedSizedAllocationPartial *)source;
+    copy_cursor = (FtSizedAllocationCopySlotPartial *)copy_out;
+    /* This jump keeps the empty-chain epilogue after the traversal in MSVC. */
+    if (source_node != 0) goto copy_node;
+    copy_cursor->allocation_00 = 0;
+    return;
+copy_node:
+    {
+        do {
+            size = source_node->size_00;
+            /* Publish before reloading: the original keeps the copy in ECX. */
+            copy_cursor->allocation_00 = AllocateMemoryIfNonzero((unsigned long)size);
+            copy = (unsigned char *)copy_cursor->allocation_00;
+            index = 0;
+            if (size > 0) {
+                do {
+                    copy[index] = ((unsigned char *)source_node)[index];
+                    ++index;
+                } while (index < size);
+            }
+            ++copy_cursor;
+            source_node = (FtLinkedSizedAllocationPartial *)source_node->next_08;
+        } while (source_node != 0);
+
+        copy_cursor->allocation_00 = 0;
+    }
+}
+
+// FUNCTION: FUNWIN 0x00460850
+void FreeMemoryIfNonzeroForwarder(FtAddress32 allocation)
+{
+    if (allocation != 0) {
+        FreeMemoryIfNonzero(allocation);
+    }
+}
+
+/* ---- Packed-angle sine table, 0x00460870..0x004608D0. */
+
+// GLOBAL: FUNWIN 0x0051bb5c
+long g_FtPackedAngleSineWriteBias;
+
+// GLOBAL: FUNWIN 0x0051bb60
+long g_FtPackedAngleSineTable[4096];
+
+
+// LIBRARY: FUNWIN 0x0046963c
+// __ftol
+
+// FUNCTION: FUNWIN 0x00460870
+/* Fill 4096 signed sine samples from the packed-angle phase.
+ * Parameters: none. Returns: nothing.
+ */
+void InitializePackedAngleSineTable(void)
+{
+    long index;
+    double angle;
+
+    /* Separate steps keep the 1/4096 and 6.283192 multiplications apart. */
+    for (index = 0; index < 4096; ++index) {
+        angle = index / 4096.0;
+        angle = angle * 6.283192;
+        g_FtPackedAngleSineTable[index] = (long)(sin(angle) * 2147418112.0);
+    }
+}
+
+// FUNCTION: FUNWIN 0x004608B0
+/* Read a signed sample at the packed byte offset.
+ * Parameters: packed_index: angle bits; low fractional bits are masked.
+ * Returns: the signed table sample.
+ */
+long LookupTable51BB60ByPackedIndex(unsigned long packed_index)
+{
+    packed_index &= 0xfff3ffffu;
+    packed_index >>= 18;
+    return *(const long *)(
+        (const unsigned char *)g_FtPackedAngleSineTable + packed_index);
+}
+
+// FUNCTION: FUNWIN 0x004608D0
+/* Read a signed sample after adding a quarter turn.
+ * Parameters: packed_index: angle bits; low fractional bits are masked.
+ * Returns: the signed table sample.
+ */
+long LookupTable51BB60ByOffsetPackedIndex(unsigned long packed_index)
+{
+    packed_index += 0x40000000u;
+    packed_index &= 0xfff3ffffu;
+    packed_index >>= 18;
+    return *(const long *)(
+        (const unsigned char *)g_FtPackedAngleSineTable + packed_index);
+}
+
+/* ---- Resource names as zero-terminated chains of record indices, 0x004608F0..0x00460C20. */
+
+
+/* Address ABI matches the existing owners; storage is not moved here. */
+#define FT_RESOURCE_INDEX_CHAIN_STATE (&g_FtRendererStateByOffset51FE98)
+#define FT_RESOURCE_INDEX_CHAIN_CURSOR (*(int32_t *)&g_FtRendererStateByOffset51FE98.unknown_00)
+#define FT_RESOURCE_INDEX_CHAIN_CAPACITY g_FtRendererStateByOffset51FE98.capacity
+#define FT_RESOURCE_INDEX_CHAIN_ENTRIES ((unsigned long *)(*(unsigned long *)&g_FtRendererStateByOffset51FE98.entries))
+#define FT_RESOURCE_RECORD_CAPACITY g_FtResourceRecordStateByOffset5203B8.capacity
+#define FT_RESOURCE_RECORD_ENTRIES ((unsigned long *)(*(unsigned long *)&g_FtResourceRecordStateByOffset5203B8.entries))
+
+// FUNCTION: FUNWIN 0x004608F0
+/* Start automatic chain slot selection at index one.
+ * Parameters: none. Returns: nothing.
+ */
+void InitializeRendererStateByOffset51FE98(void)
+{
+    (*(int32_t *)&g_FtRendererStateByOffset51FE98.unknown_00) = 1;
+}
+
+
+// FUNCTION: FUNWIN 0x00460900
+/* Build a dotted name from the selected chain.
+ * Parameters: destination: output buffer; chain_index: positive table slot.
+ * Returns: nothing.
+ */
+void BuildResourceIndexChainName(
+    char *destination,
+    long chain_index)
+{
+    /* Original +0x1B tests an uninitialized stack slot, not the loaded chain.
+     * Preserve this observed defect; a null-chain test would change behavior.
+     */
+    long original_uninitialized_guard;
+    const FtAddress32 *chain;
+    const FtResourceRecordReferenceHeader *record;
+    const char *name;
+    long output_index;
+    char character;
+
+    if (chain_index >= FT_RESOURCE_INDEX_CHAIN_CAPACITY ||
+        chain_index <= 0) {
+        destination[0] = '\0';
+        return;
+    }
+
+    chain = (const FtAddress32 *)
+        FT_RESOURCE_INDEX_CHAIN_ENTRIES[chain_index];
+    if (original_uninitialized_guard == 0) {
+        destination[0] = '\0';
+        return;
+    }
+
+    output_index = 0;
+    destination[0] = '\0';
+    for (;;) {
+        record = (const FtResourceRecordReferenceHeader *)
+            FT_RESOURCE_RECORD_ENTRIES[*chain];
+        name = record->name;
+
+        if (output_index < 255) {
+            do {
+                character = name[output_index];
+                if (character == '\0') {
+                    break;
+                }
+                destination[output_index] = character;
+                ++output_index;
+            } while (output_index < 255);
+        }
+
+        ++chain;
+        if (*chain == 0) {
+            break;
+        }
+        destination[output_index] = '.';
+        ++output_index;
+    }
+    destination[output_index] = '\0';
+}
+
+
+// FUNCTION: FUNWIN 0x00460990
+/* Select, remove or replace a chain and acquire its record references.
+ * Parameters: name: writable dotted name, or null to remove; index: slot, zero for automatic selection.
+ * Returns: the selected slot, or zero for removal or invalid bounds.
+ */
+long StoreOrRemoveResourceIndexChainByName(
+    char *name,
+    long index)
+{
+    int component_count = 0;
+    /* These declaration positions retain the slot bounds and record-name
+     * character load order in MSVC 4.2. */
+    long next_index;
+    const char *record_name;
+    FtDefaultResourceRecord copied_record;
+    long component_indices[100];
+    FtDefaultResourceRecord *record;
+    FtAddress32 *slot;
+    int record_index;
+    long character_index;
+    long component_length;
+    char *component_end;
+    char saved_character;
+    FtAddress32 allocation;
+
+    /* select or remove the destination chain slot. */
+    /* Shared exits retain the measured branch layout and matching prefix. */
+retry_selection:
+    if (name == 0) {
+        if (index < 0 ||
+            (FT_RESOURCE_INDEX_CHAIN_CAPACITY <= index) != 0) {
+            goto return_zero;
+        }
+        FreeMemoryIfNonzero(FT_RESOURCE_INDEX_CHAIN_ENTRIES[index]);
+        FT_RESOURCE_INDEX_CHAIN_ENTRIES[index] = 0;
+        if ((FT_RESOURCE_INDEX_CHAIN_CURSOR <= index) == 0) {
+            FT_RESOURCE_INDEX_CHAIN_CURSOR = index;
+        }
+return_zero:
+        return 0;
+    }
+
+    if (index == 0) {
+        if (FT_RESOURCE_INDEX_CHAIN_CAPACITY <=
+            FT_RESOURCE_INDEX_CHAIN_CURSOR) {
+            GrowPointerTableCapacity(FT_RESOURCE_INDEX_CHAIN_STATE);
+            index = 0;
+            goto retry_selection;
+        }
+
+        index = FT_RESOURCE_INDEX_CHAIN_CURSOR;
+        next_index = index + 1;
+        /* Memory-first comparison retained by MSVC 4.2 with this form. */
+        if (FT_RESOURCE_INDEX_CHAIN_CAPACITY > next_index) {
+            slot = &FT_RESOURCE_INDEX_CHAIN_ENTRIES[next_index];
+            while (*slot != 0) {
+                ++slot;
+                ++next_index;
+                if (next_index >= FT_RESOURCE_INDEX_CHAIN_CAPACITY) {
+                    break;
+                }
+            }
+        }
+        FT_RESOURCE_INDEX_CHAIN_CURSOR = next_index;
+    } else if (index < 0 ||
+               (FT_RESOURCE_INDEX_CHAIN_CAPACITY <= index) != 0) {
+        return 0;
+    }
+
+    if (name == 0) {
+        FreeMemoryIfNonzero(FT_RESOURCE_INDEX_CHAIN_ENTRIES[index]);
+        FT_RESOURCE_INDEX_CHAIN_ENTRIES[index] = 0;
+        goto return_index;
+    }
+
+    /* resolve each dot-separated component to a resource index. */
+    for (;;) {
+        component_length = 0;
+        if (*name != '\0') {
+            while (name[component_length] != '.') {
+                ++component_length;
+                if (name[component_length] == '\0') {
+                    break;
+                }
+            }
+        }
+
+        record_index = 0;
+        while (record_index < FT_RESOURCE_RECORD_CAPACITY) {
+            record = (FtDefaultResourceRecord *)
+                FT_RESOURCE_RECORD_ENTRIES[record_index];
+            if (record != 0) {
+                record_name = record->name;
+                if (record_name != 0) {
+                    character_index = 0;
+                    if (component_length > 0) {
+                        for (;;) {
+                            saved_character = record_name[character_index];
+                            if (name[character_index] != saved_character) {
+                                break;
+                            }
+                            ++character_index;
+                            if (character_index >= component_length) {
+                                break;
+                            }
+                        }
+                    }
+                    if (record_name[character_index] == '\0') {
+                        record = (FtDefaultResourceRecord *)
+                            FT_RESOURCE_RECORD_ENTRIES[record_index];
+                        component_indices[component_count++] = record_index;
+                        ++record->field_04;
+                        break;
+                    }
+                }
+            }
+            ++record_index;
+        }
+
+        /* materialize a missing component from the default record. */
+        if (record_index == FT_RESOURCE_RECORD_CAPACITY) {
+            CopyResourceRecordDeepByIndex(&copied_record, 0);
+            ++copied_record.field_04;
+            component_end = name + component_length;
+            saved_character = *component_end;
+            *component_end = '\0';
+            copied_record.name = name;
+            *component_end = saved_character;
+            record_index = StoreOrRemoveResourceRecordByIndex(
+                &copied_record, 0);
+            ReleaseCopiedResourceRecordAllocations(&copied_record);
+            component_indices[component_count] = record_index;
+            ++component_count;
+        }
+
+        name += component_length;
+        if (*name == '\0') {
+            break;
+        }
+        ++name;
+    }
+
+    /* publish a zero-terminated index chain. */
+    allocation = AllocateMemoryIfNonzero(
+        (unsigned long)(component_count + 1) * sizeof(long));
+    slot = (FtAddress32 *)allocation;
+    if (component_count > 0) {
+        memcpy(slot, component_indices,
+               (unsigned long)component_count * sizeof(long));
+    }
+    slot[component_count] = 0;
+    FreeMemoryIfNonzero(FT_RESOURCE_INDEX_CHAIN_ENTRIES[index]);
+    FT_RESOURCE_INDEX_CHAIN_ENTRIES[index] = allocation;
+
+return_index:
+    return index;
+}
+
+// FUNCTION: FUNWIN 0x00460C20
+/* Release record references while leading chain table slots remain empty.
+ * Parameters: unused: original argument is not read.
+ * Returns: nothing.
+ */
+void ReleaseLeadingUnchainedResourceReferences(long unused)
+{
+    long index;
+    FtResourceRecordReferenceHeader *record;
+
+    (void)unused;
+    if (FT_RESOURCE_INDEX_CHAIN_ENTRIES[0] != 0) {
+        return;
+    }
+
+    index = 0;
+    do {
+        record = (FtResourceRecordReferenceHeader *)
+            FT_RESOURCE_RECORD_ENTRIES[index];
+        --record->reference_count;
+        record = (FtResourceRecordReferenceHeader *)
+            FT_RESOURCE_RECORD_ENTRIES[index];
+        if (record->delete_when_unreferenced == 1 &&
+            record->reference_count == 0) {
+            StoreOrRemoveResourceRecordByIndex(0, index);
+        }
+        ++index;
+    } while (FT_RESOURCE_INDEX_CHAIN_ENTRIES[index] == 0);
+}
+
+
+/* ---- Resource records, renderer descriptors and their registry, 0x00460C80..0x00461B90. */
+
+#define FT_RECORD_STATE ((FtRendererPointerTableView *)&g_FtResourceRecordStateByOffset5203B8)
+#define FT_RECORD_ENTRIES ((unsigned long *)(*(unsigned long *)&g_FtResourceRecordStateByOffset5203B8.entries))
+#define FT_RENDERER_STATE ((FtRendererResourceTableState *)&g_FtRendererResourceNextSlot)
+
+
+// FUNCTION: FUNWIN 0x00460C80
+/* Initialize the default record and both resource lookup states.
+ * Parameters: none.
+ * Returns: nothing.
+ */
+void InitializeResourceRecordRegistry(void)
+{
+    FtDefaultResourceRecord *record = &g_FtDefaultResourceRecord;
+
+    InitializeStateRecordWith128ByteBuffer(&g_FtResourceNameHashTableByOffset520370);
+    record->name = "default";
+    record->field_0c = 1.0;
+    record->field_1c = 0;
+    record->field_04 = 0;
+    record->field_20 = 0;
+    record->field_18 = 0.4;
+    record->field_14 = 0.5;
+    record->field_10 = 0.1;
+    {
+        /* Keep the pointer local: direct field writes add three reloads. */
+        long *serialized_block = (long *)AllocateMemoryIfNonzero(16);
+
+        record->serialized_block = serialized_block;
+        serialized_block[0] = 12;
+        serialized_block[1] = 0;
+        serialized_block[2] = 4095;
+        serialized_block[3] = 0;
+    }
+    g_FtResourceRecordStateByOffset5203B8.unknown_00 = 1;
+}
+
+// FUNCTION: FUNWIN 0x00460D10
+/* Copy matching records using the input name prefix before a period.
+ * Parameters: destination record, input name.
+ * Returns: nothing.
+ */
+void CopyResourceRecordByBaseName(
+    FtDefaultResourceRecord *destination,
+    const char *name)
+{
+    const char *selected_name;
+    long name_length;
+    long index;
+    const FtResourceRecordNameView *record;
+    long offset;
+    char current;
+
+    selected_name = name;
+    if (selected_name == 0) {
+        InitializeDefaultResourceRecord(destination);
+        return;
+    }
+
+    name_length = 0;
+    for (;;) {
+        current = selected_name[name_length];
+        if (current == '\0' || current == '.') {
+            break;
+        }
+        ++name_length;
+        if (name_length >= 256) {
+            break;
+        }
+    }
+
+    if (name_length == 0) {
+        InitializeDefaultResourceRecord(destination);
+        return;
+    }
+
+    index = 0;
+    if (g_FtResourceRecordStateByOffset5203B8.capacity <= index) {
+        return;
+    }
+    do {
+        record = (const FtResourceRecordNameView *)
+            FT_RECORD_ENTRIES[index];
+        offset = 0;
+        if (name_length > 0) {
+            const char *record_name;
+
+            record_name = (const char *)record->name;
+            do {
+                current = selected_name[offset];
+                if (record_name[offset] != current) {
+                    break;
+                }
+                ++offset;
+            } while (offset < name_length);
+        }
+
+        if (offset == name_length &&
+            ((const char *)record->name)[offset] == '\0') {
+            CopyResourceRecordDeepByIndex(destination, index);
+        }
+        ++index;
+    } while (g_FtResourceRecordStateByOffset5203B8.capacity > index);
+}
+
+// FUNCTION: FUNWIN 0x00460DB0
+/* Find a resource record through the name hash table.
+ * Parameters: resource name.
+ * Returns: the stored table value, or zero.
+ */
+unsigned long FindResourceRecordByName(const char *name)
+{
+    unsigned long hash = ComputeStringHash(name);
+    long slot;
+    return FindHashTableValue(hash, &g_FtResourceNameHashTableByOffset520370, &slot);
+}
+
+// FUNCTION: FUNWIN 0x00460DE0
+/* Copy the default record and duplicate its owned name and block.
+ * Parameters: destination record.
+ * Returns: nothing.
+ */
+void InitializeDefaultResourceRecord(FtDefaultResourceRecord *record)
+{
+    *record = g_FtDefaultResourceRecord;
+    DuplicateStringAllocation(
+        record->name,
+        (char **)&record->name);
+    DuplicateSerializedResourceBlock(
+        (const unsigned char *)record->serialized_block,
+        (unsigned char **)&record->serialized_block);
+    record->owned_name_copy = record->name;
+    record->owned_blob_copy = record->serialized_block;
+}
+
+// FUNCTION: FUNWIN 0x00460E20
+/* Copy a record by index, falling back to the default record.
+ * Parameters: destination record, table index.
+ * Returns: nothing.
+ */
+void CopyResourceRecordDeepByIndex(
+    FtDefaultResourceRecord *destination,
+    long index)
+{
+    const FtDefaultResourceRecord *source;
+
+    if (index > 0 && g_FtResourceRecordStateByOffset5203B8.capacity > index) {
+        source = (const FtDefaultResourceRecord *)
+            FT_RECORD_ENTRIES[index];
+        if (source == 0) {
+            InitializeDefaultResourceRecord(destination);
+            return;
+        }
+
+        *destination = *source;
+        DuplicateStringAllocation(
+            destination->name,
+            (char **)&destination->name);
+        DuplicateSerializedResourceBlock(
+            (const unsigned char *)destination->serialized_block,
+            (unsigned char **)&destination->serialized_block);
+        destination->owned_name_copy = destination->name;
+        destination->owned_blob_copy = destination->serialized_block;
+    } else {
+        InitializeDefaultResourceRecord(destination);
+    }
+}
+
+
+// FUNCTION: FUNWIN 0x00460EA0
+/* Validate encoded spans and duplicate the serialized byte block.
+ * Parameters: source bytes, output allocation pointer.
+ * Returns: last scanned span or copied byte count; callers ignore it.
+ */
+long DuplicateSerializedResourceBlock(const unsigned char *source, unsigned char **out_copy)
+{
+    unsigned char *copy;
+    long span;
+    long total;
+    span = 1;
+    if (source != 0) {
+        total = 0;
+        while (span != 0) {
+            span = *(const long *)(source + total);
+            total += span;
+            if (span > 30 || span < 0) { *out_copy = 0; return span; }
+        }
+        total += 4;
+        copy = (*out_copy = (unsigned char *)AllocateMemoryIfNonzero((unsigned long)total));
+        span = 0;
+        if (total > 0) {
+            do {
+                unsigned char ch;
+                ch = source[span];
+                ++span;
+                copy[span - 1] = ch;
+            } while (span < total);
+        }
+    } else { *out_copy = 0; }
+    return span;
+}
+
+// FUNCTION: FUNWIN 0x00460F10
+/* Store or remove a record and update the name hash table.
+ * Parameters: source record or null, index; zero selects a free slot.
+ * Returns: selected index, or zero.
+ */
+long StoreOrRemoveResourceRecordByIndex(
+    const FtStoredResourceRecord *source,
+    long index)
+{
+    FtStoredResourceRecord *record;
+    long next_index;
+    unsigned long *slot;
+    unsigned long hash;
+
+    /* Keep forward exits: fully nesting these paths changes the exact 419 bytes. */
+    for (;;) {
+        if (source == 0) {
+            break;
+        }
+        if (index == 0) {
+            next_index = FT_RECORD_STATE->cursor_00;
+            /* The owner view preserves this CMP after the CU declaration reorder. */
+            if (next_index < FT_RECORD_STATE->capacity_08) {
+                goto choose_automatic_slot;
+            }
+            GrowPointerTableCapacity(FT_RECORD_STATE);
+            continue;
+        }
+        if (index < 0 || index >= FT_RECORD_STATE->capacity_08) {
+            return 0;
+        }
+        goto store_record;
+    }
+
+    if (index > 0 && index < FT_RECORD_STATE->capacity_08) {
+        record = (FtStoredResourceRecord *)
+            FT_RECORD_ENTRIES[index];
+        if (record != 0) {
+            hash = ComputeStringHash(record->name);
+            RemoveHashTableValueAndCompactCluster(
+                hash, (unsigned long)index, &g_FtResourceNameHashTableByOffset520370);
+            FreeMemoryIfNonzero((unsigned long)record->name);
+            FreeMemoryIfNonzero((unsigned long)record->serialized_block);
+        }
+        FreeMemoryIfNonzero(FT_RECORD_ENTRIES[index]);
+        FT_RECORD_ENTRIES[index] = 0;
+        if (FT_RECORD_STATE->cursor_00 > index) {
+            FT_RECORD_STATE->cursor_00 = index;
+        }
+    }
+    return 0;
+
+choose_automatic_slot:
+    index = FT_RECORD_STATE->cursor_00;
+    next_index = index + 1;
+    if (next_index < g_FtResourceRecordStateByOffset5203B8.capacity) {
+        slot = &FT_RECORD_ENTRIES[next_index];
+        while (*slot != 0) {
+            ++slot;
+            ++next_index;
+            if (next_index >= g_FtResourceRecordStateByOffset5203B8.capacity) {
+                break;
+            }
+        }
+    }
+    FT_RECORD_STATE->cursor_00 = next_index;
+
+store_record:
+    slot = &FT_RECORD_ENTRIES[index];
+    record = (FtStoredResourceRecord *)*slot;
+    if (record == 0) {
+        *slot = AllocateMemoryIfNonzero(sizeof(FtStoredResourceRecord));
+    } else {
+        hash = ComputeStringHash(record->name);
+        RemoveHashTableValueAndCompactCluster(
+            hash, (unsigned long)index, &g_FtResourceNameHashTableByOffset520370);
+        FreeMemoryIfNonzero((unsigned long)record->name);
+        FreeMemoryIfNonzero((unsigned long)record->serialized_block);
+    }
+
+    record = (FtStoredResourceRecord *)
+        FT_RECORD_ENTRIES[index];
+    *record = *source;
+    DuplicateStringAllocation(
+        record->name,
+        (char **)&record->name);
+    hash = ComputeStringHash(record->name);
+    InsertHashTableEntry(
+        hash, (unsigned long)index, &g_FtResourceNameHashTableByOffset520370);
+    DuplicateSerializedResourceBlock(
+        record->serialized_block,
+        &record->serialized_block);
+    return index;
+}
+
+
+// FUNCTION: FUNWIN 0x004610C0
+/* Store a record by name or index, or release its allocations.
+ * Parameters: source record or null, requested index.
+ * Returns: selected index, or zero.
+ */
+long StoreResourceRecordByNameOrIndex(
+    const FtNamedResourceRecord *source,
+    long index)
+{
+    FtNamedResourceRecord *record;
+    unsigned long *slot;
+    const unsigned char *name;
+    long found;
+    long scan;
+    long length;
+    long character;
+    const unsigned char *existing_name;
+    long next_index;
+
+    if (source == 0) {
+        if (index > 0 || FT_RECORD_STATE->capacity_08 > index) {
+            record = (FtNamedResourceRecord *)
+                ((unsigned long *)FT_RECORD_STATE->entries_0c)[index];
+            FreeMemoryIfNonzero((unsigned long)record->name_00);
+            FreeMemoryIfNonzero((unsigned long)record->serialized_block_21);
+            record = (FtNamedResourceRecord *)
+                ((unsigned long *)FT_RECORD_STATE->entries_0c)[index];
+            FreeMemoryIfNonzero((unsigned long)record);
+            FT_RECORD_STATE->entries_0c = 0;
+            if (FT_RECORD_STATE->cursor_00 > index) {
+                FT_RECORD_STATE->cursor_00 = index;
+            }
+        }
+        return 0;
+    }
+
+    if (index == 0) {
+        if (FT_RECORD_STATE->capacity_08
+            <= FT_RECORD_STATE->cursor_00) {
+            GrowPointerTableCapacity(FT_RECORD_STATE);
+            return StoreOrRemoveResourceRecordByIndex((const FtStoredResourceRecord *)source, index);
+        }
+
+        name = (const unsigned char *)source->name_00;
+        length = 0;
+        found = 0;
+        if (name != 0) {
+            do {
+                if (name[length] == 0) {
+                    break;
+                }
+                ++length;
+            } while (length < 128);
+            if (length != 0) {
+                scan = 0;
+                if (FT_RECORD_STATE->capacity_08 > 0) {
+                    slot = ((unsigned long *)FT_RECORD_STATE->entries_0c);
+                    do {
+                        record = (FtNamedResourceRecord *)
+                            *slot;
+                        if (record != 0) {
+                            existing_name = (const unsigned char *)record->name_00;
+                            if (existing_name != 0) {
+                                character = 0;
+                                while (character < length) {
+                                    if (name[character] != existing_name[character]) {
+                                        break;
+                                    }
+                                    ++character;
+                                }
+                                if (length != 0) {
+                                    found = 1;
+                                    index = scan;
+                                    break;
+                                }
+                            }
+                        }
+                        ++slot;
+                        ++scan;
+                    } while (scan < FT_RECORD_STATE->capacity_08);
+                }
+            }
+        }
+
+        if (!found) {
+            index = FT_RECORD_STATE->cursor_00;
+            next_index = index + 1;
+            while (next_index < FT_RECORD_STATE->capacity_08
+                   && ((unsigned long *)FT_RECORD_STATE->entries_0c)[next_index] != 0) {
+                ++next_index;
+            }
+            FT_RECORD_STATE->cursor_00 = next_index;
+        }
+    } else if (index < 0 || index >= FT_RECORD_STATE->capacity_08) {
+        return 0;
+    }
+
+    slot = ((unsigned long *)FT_RECORD_STATE->entries_0c);
+    slot += index;
+    record = (FtNamedResourceRecord *)*slot;
+    if (record == 0) {
+        *slot = AllocateMemoryIfNonzero(sizeof(FtNamedResourceRecord));
+    } else {
+        FreeMemoryIfNonzero((unsigned long)record->name_00);
+        record->name_00 = 0;
+        FreeMemoryIfNonzero((unsigned long)record->serialized_block_21);
+        record->serialized_block_21 = 0;
+    }
+
+    record = (FtNamedResourceRecord *)
+        ((unsigned long *)FT_RECORD_STATE->entries_0c)[index];
+    *record = *source;
+    DuplicateStringAllocation(
+        record->name_00,
+        (char **)&record->name_00);
+    DuplicateSerializedResourceBlock(
+        (const unsigned char *)record->serialized_block_21,
+        &record->serialized_block_21);
+    return index;
+}
+
+// FUNCTION: FUNWIN 0x004612E0
+/* Release the two allocations owned by a copied record.
+ * Parameters: copied record.
+ * Returns: nothing.
+ */
+void ReleaseCopiedResourceRecordAllocations(FtDefaultResourceRecord *record)
+{
+    FreeMemoryIfNonzero((unsigned long)record->owned_name_copy);
+    FreeMemoryIfNonzero((unsigned long)record->owned_blob_copy);
+}
+
+// FUNCTION: FUNWIN 0x00461300
+/* Initialize the default renderer descriptor and next free slot.
+ * Parameters: none.
+ * Returns: nothing.
+ */
+void InitializeDefaultRendererResourceDescriptor(void)
+{
+    g_FtDefaultRendererResourceNamePointer.name = "default";
+    g_FtDefaultRendererResourceNamePointer.row_bytes = 0;
+    g_FtDefaultRendererResourceNamePointer.row_count = 0;
+    g_FtDefaultRendererResourceNamePointer.unknown_0c = 0;
+    g_FtDefaultRendererResourceNamePointer.data = 0;
+    g_FtDefaultRendererResourceNamePointer.row_stride = 0;
+    g_FtDefaultRendererResourceNamePointer.owned_name_copy = 0;
+    (*(long *)&g_FtRendererResourceNextSlot.unknown_00) = 1;
+}
+
+
+// FUNCTION: FUNWIN 0x00461340
+/* Copy a renderer descriptor and duplicate its name and pixels.
+ * Parameters: destination descriptor, table index.
+ * Returns: nothing.
+ */
+void CopyRendererResourceDescriptorDeepByIndex(
+    FtCopiedRendererResourceDescriptor *destination,
+    long index)
+{
+    const FtCopiedRendererResourceDescriptor *source;
+
+    if (index >= 0 && index < g_FtRendererResourceNextSlot.capacity) {
+        if ((*(unsigned long * *)&g_FtRendererResourceNextSlot.entries)[index] == 0)
+            index = 0;
+        source = (const FtCopiedRendererResourceDescriptor *)
+            (*(unsigned long * *)&g_FtRendererResourceNextSlot.entries)[index];
+    } else {
+        index = 0;
+    }
+    if (index == 0)
+        source = ((const FtCopiedRendererResourceDescriptor *)&g_FtDefaultRendererResourceNamePointer);
+
+    *destination = *source;
+    DuplicateStringAllocation(
+        source->name,
+        (char **)&destination->name);
+    destination->owned_name_copy = destination->name;
+    destination->data = (unsigned char *)AllocateMemoryIfNonzero(
+        (unsigned long)(destination->row_count * destination->row_bytes));
+    destination->row_stride = destination->row_bytes;
+    CopyRendererResourceDescriptorData(source, destination);
+    destination->owned_data_copy = destination->data;
+}
+
+
+// FUNCTION: FUNWIN 0x004613D0
+/* Copy descriptor pixels row by row using each row stride.
+ * Parameters: source and destination descriptors.
+ * Returns: nothing.
+ */
+void CopyRendererResourceDescriptorData(const FtCopiedRendererResourceDescriptor *source, FtCopiedRendererResourceDescriptor *destination)
+{
+    long column;
+    long row;
+    unsigned char *source_row;
+    unsigned char *destination_row;
+
+    source_row = (unsigned char *)source->data;
+    destination_row = (unsigned char *)destination->data;
+    for (row = 0; row < source->row_count; ++row) {
+        for (column = 0; column < source->row_bytes; ++column) {
+            destination_row[column] = source_row[column];
+        }
+        source_row += source->row_stride;
+        destination_row += destination->row_stride;
+    }
+}
+
+
+// FUNCTION: FUNWIN 0x00461410
+/* Copy a descriptor by index, falling back to the default descriptor.
+ * Parameters: destination descriptor, table index.
+ * Returns: nothing.
+ */
+void CopyRendererResourceDescriptorByIndex(
+    FtRendererResourceDescriptor *destination,
+    long index)
+{
+    const FtRendererResourceDescriptor *source;
+
+    if (index == 0) {
+        *destination = (*(const FtRendererResourceDescriptor *)&g_FtDefaultRendererResourceNamePointer);
+        return;
+    }
+    if (index < 0 || index >= g_FtRendererResourceNextSlot.capacity) {
+        *destination = (*(const FtRendererResourceDescriptor *)&g_FtDefaultRendererResourceNamePointer);
+        return;
+    }
+
+    source = (const FtRendererResourceDescriptor *)
+        (*(unsigned long * *)&g_FtRendererResourceNextSlot.entries)[index];
+    if (source == 0) {
+        *destination = (*(const FtRendererResourceDescriptor *)&g_FtDefaultRendererResourceNamePointer);
+        return;
+    }
+
+    *destination = *source;
+    destination->fields[6] = 0;
+    destination->fields[7] = 0;
+}
+
+// FUNCTION: FUNWIN 0x00461490
+/* Store or remove a renderer descriptor and its allocations.
+ * Parameters: source descriptor or null, requested index.
+ * Returns: selected index, or zero.
+ */
+long ManageRendererResourceDescriptor(
+    const FtRendererResourceDescriptor *descriptor,
+    long index)
+{
+    FtRendererResourceDescriptor *destination;
+    long next;
+    FtRendererResourceDescriptor **slot;
+
+    for (;;) {
+        if (descriptor == 0) {
+            if (index > 0 && index < g_FtRendererResourceNextSlot.capacity) {
+                if ((*(unsigned long * *)&g_FtRendererResourceNextSlot.entries)[index] != 0) {
+                    FreeMemoryIfNonzero((unsigned long)
+                        ((FtRendererResourceDescriptor *)
+                            (*(unsigned long * *)&g_FtRendererResourceNextSlot.entries)[index])->fields[0]);
+                    ReleaseRendererRegistryAllocation(
+                        (FtRendererResourceDescriptor *)
+                            (*(unsigned long * *)&g_FtRendererResourceNextSlot.entries)[index]);
+                }
+                if ((*(long *)&g_FtRendererResourceNextSlot.unknown_00) > index) {
+                    (*(long *)&g_FtRendererResourceNextSlot.unknown_00) = index;
+                }
+                FreeMemoryIfNonzero((*(unsigned long * *)&g_FtRendererResourceNextSlot.entries)[index]);
+                (*(unsigned long * *)&g_FtRendererResourceNextSlot.entries)[index] = 0;
+            }
+            return 0;
+        }
+        /* Keep selection inside the retry loop; a second index test changes
+         * MSVC block order and duplicates the null-descriptor exit. */
+        if (index == 0) {
+            next = FT_RENDERER_STATE->next_slot_00;
+            if (next >= g_FtRendererResourceNextSlot.capacity) {
+                GrowPointerTableCapacity(FT_RENDERER_STATE);
+                continue;
+            }
+            index = (*(long *)&g_FtRendererResourceNextSlot.unknown_00);
+            next = index + 1;
+            if (next < FT_RENDERER_STATE->capacity_08) {
+                slot = (FtRendererResourceDescriptor **)((*(unsigned long * *)&g_FtRendererResourceNextSlot.entries) + next);
+                while (*slot != 0) {
+                    ++slot;
+                    ++next;
+                    if (next >= FT_RENDERER_STATE->capacity_08) {
+                        break;
+                    }
+                }
+            }
+            (*(long *)&g_FtRendererResourceNextSlot.unknown_00) = next;
+        } else if (index < 0 || index >= g_FtRendererResourceNextSlot.capacity) {
+            return 0;
+        }
+        break;
+    }
+    slot = (FtRendererResourceDescriptor **)
+        &(*(unsigned long * *)&g_FtRendererResourceNextSlot.entries)[index];
+    if (*slot == 0) {
+        *slot = (FtRendererResourceDescriptor *)
+            AllocateMemoryIfNonzero(sizeof(FtRendererResourceDescriptor));
+    } else {
+        /* Capture the replaced descriptor before releasing its owned fields. */
+        destination = *slot;
+        FreeMemoryIfNonzero(destination->fields[0]);
+        ReleaseRendererRegistryAllocation(
+            (FtRendererResourceDescriptor *)
+                (*(unsigned long * *)&g_FtRendererResourceNextSlot.entries)[index]);
+    }
+
+    destination = (FtRendererResourceDescriptor *)
+        (*(unsigned long * *)&g_FtRendererResourceNextSlot.entries)[index];
+    /* Sixteen forward DWORD copies; duplicate the name read from that copy. */
+    *destination = *descriptor;
+    DuplicateStringAllocation(
+        (const char *)destination->fields[0],
+        (char **)&destination->fields[0]);
+    AllocateRendererDescriptorStorage(destination);
+    return index;
+}
+
+
+// FUNCTION: FUNWIN 0x004615E0
+/* Release the name and pixels owned by a copied descriptor.
+ * Parameters: copied descriptor.
+ * Returns: nothing.
+ */
+void ReleaseCopiedRendererResourceDescriptorAllocations(FtCopiedRendererResourceDescriptor *descriptor)
+{
+    FreeMemoryIfNonzero((unsigned long)descriptor->owned_name_copy);
+    FreeMemoryIfNonzero((unsigned long)descriptor->owned_data_copy);
+}
+
+
+/* Registry storage views; external data retain their existing owners. */
+
+// FUNCTION: FUNWIN 0x00461600
+/* Clear the six-word registry template, lookup table and list head. */
+void InitializeRendererRegistryState(void)
+{
+    g_FtRendererRegistryStateByOffset51FC00.previous = 0;
+    g_FtRendererRegistryStateByOffset51FC00.next = 0;
+    g_FtRendererRegistryStateByOffset51FC00.entries = 0;
+    g_FtRendererRegistryStateByOffset51FC00.range_start = 0;
+    g_FtRendererRegistryStateByOffset51FC00.range_end = 0;
+    g_FtRendererRegistryStateByOffset51FC00.aligned_storage = 0;
+    memset(g_FtRendererRegistryLookupByOffset51FF58, 0, 257 * sizeof(unsigned long));
+    g_FtRendererRegistryHeadByOffset51FE40 = 0;
+}
+
+// FUNCTION: FUNWIN 0x00461640
+/* Registry callback: both arguments are unused; returns zero. */
+long ReturnZeroRendererRegistryArguments(unsigned long unused_first, unsigned long unused_second)
+{
+    (void)unused_first;
+    (void)unused_second;
+    return 0;
+}
+
+// FUNCTION: FUNWIN 0x00461650
+/* Registry callback: both arguments are unused; returns nothing. */
+void NoOpRendererRegistryArguments(unsigned long unused_first, unsigned long unused_second)
+{
+    (void)unused_first;
+    (void)unused_second;
+}
+
+// FUNCTION: FUNWIN 0x00461660
+/* Allocate pixel storage for a descriptor, then copy its original rows.
+ * Parameter: descriptor storage; Returns: nothing.
+ */
+void AllocateRendererDescriptorStorage(
+    FtRendererResourceDescriptor *storage)
+{
+    /* Interpret the shared descriptor storage through its proven field layout. */
+    FtCopiedRendererResourceDescriptor *descriptor = (FtCopiedRendererResourceDescriptor *)storage;
+    FtCopiedRendererResourceDescriptor source;
+    FtRendererRegistryBucketNode *bucket;
+    FtRendererRegistryBlock *outer_block;
+    FtRendererRegistryBlock *insertion;
+    FtRendererRegistryBlock *block;
+
+    /* Deux chemins creent le bucket puis recommencent la validation.
+     * Le test en tete du parcours suit le saut arriere de l'ASM. */
+    while (descriptor->row_count > 0) {
+        if (descriptor->row_count > 256 ||
+            descriptor->row_bytes <= 0 || descriptor->row_bytes > 256) {
+            return;
+        }
+        bucket = ((FtRendererRegistryBucketNode **)g_FtRendererRegistryLookupByOffset51FF58)[descriptor->row_count];
+        if (bucket == 0) {
+            EnsureRendererRegistryRowBucket(
+                descriptor->row_count,
+                (FtRendererRegistryBlock *)g_FtRendererRegistryHeadByOffset51FE40);
+            continue;
+        }
+        for (;;) {
+            if (bucket == 0) {
+                break;
+            }
+            outer_block = bucket->block;
+            insertion = FindRendererRegistryRangeInsertion(
+                descriptor->row_bytes,
+                outer_block->entries);
+            if (insertion != 0) {
+                if (insertion == (FtRendererRegistryBlock *)-1) {
+                    block = (FtRendererRegistryBlock *)
+                        AllocateMemoryIfNonzero(sizeof(FtRendererRegistryBlock));
+                    *block = g_FtRendererRegistryStateByOffset51FC00;
+                    block->range_end = descriptor->row_bytes;
+                    block->aligned_storage =
+                        outer_block->aligned_storage + block->range_start;
+                    block->next = outer_block->entries;
+                    if (block->next != 0) {
+                        block->next->previous = block;
+                    }
+                    outer_block->entries = block;
+                } else {
+                    block = (FtRendererRegistryBlock *)
+                        AllocateMemoryIfNonzero(sizeof(FtRendererRegistryBlock));
+                    *block = g_FtRendererRegistryStateByOffset51FC00;
+                    block->range_start = insertion->range_end;
+                    block->range_end = insertion->range_end + descriptor->row_bytes;
+                    block->aligned_storage =
+                        outer_block->aligned_storage + block->range_start;
+                    LinkRendererRegistryBlockBetween(
+                        insertion, block,
+                        insertion->next);
+                }
+                source = *descriptor;
+                descriptor->data = block->aligned_storage;
+                descriptor->row_stride = 256;
+                CopyRendererResourceDescriptorData(&source, descriptor);
+                return;
+            }
+            bucket = bucket->next;
+        }
+
+        EnsureRendererRegistryRowBucket(
+            descriptor->row_count,
+            (FtRendererRegistryBlock *)g_FtRendererRegistryHeadByOffset51FE40);
+    }
+}
+
+// FUNCTION: FUNWIN 0x004617C0
+/* Link a block between its previous and next neighbors.
+ * Parameters: previous block, new block, next block; Returns: nothing.
+ */
+void LinkRendererRegistryBlockBetween(
+    FtRendererRegistryBlock *previous,
+    FtRendererRegistryBlock *block,
+    FtRendererRegistryBlock *next)
+{
+    block->next = next;
+    block->previous = previous;
+    if (previous != 0) {
+        previous->next = block;
+    }
+    if (next != 0) {
+        next->previous = block;
+    }
+}
+
+// FUNCTION: FUNWIN 0x004617F0
+/*
+ * Find room for a row range, create its registry block, and link the row bucket.
+ * Parameters:
+ *   row_count: range length and index in the row bucket lookup table.
+ *   head: first storage block to scan; a null head triggers block creation.
+ * Returns: nothing.
+ */
+void EnsureRendererRegistryRowBucket(
+    long row_count,
+    FtRendererRegistryBlock *head)
+{
+    FtRendererRegistryBucketNode *bucket;
+    FtRendererRegistryBlock *insertion;
+    FtRendererRegistryBlock *block;
+
+    for (;;) {
+        if (head == 0) {
+            CreateRendererRegistryBlock();
+            head = (FtRendererRegistryBlock *)
+                g_FtRendererRegistryHeadByOffset51FE40;
+            continue;
+        }
+        /* Keep the scan test separate from the initial creation test. */
+        for (;;) {
+            if (head == 0) {
+                break;
+            }
+            insertion = FindRendererRegistryRangeInsertion(
+                row_count,
+                head->entries);
+            if (insertion == 0) {
+                head = head->next;
+                continue;
+            }
+
+            if (insertion == (FtRendererRegistryBlock *)-1) {
+                block = (FtRendererRegistryBlock *)
+                    AllocateMemoryIfNonzero(sizeof(FtRendererRegistryBlock));
+                *block = g_FtRendererRegistryStateByOffset51FC00;
+                block->range_end = row_count;
+                /* Rows are 256 bytes wide. */
+                block->aligned_storage =
+                    head->aligned_storage + (block->range_start << 8);
+                block->next = head->entries;
+                if (block->next != 0) {
+                    block->next->previous = block;
+                }
+                head->entries = block;
+            } else {
+                block = (FtRendererRegistryBlock *)
+                    AllocateMemoryIfNonzero(sizeof(FtRendererRegistryBlock));
+                *block = g_FtRendererRegistryStateByOffset51FC00;
+                block->range_start = insertion->range_end;
+                block->range_end = insertion->range_end + row_count;
+                block->aligned_storage =
+                    head->aligned_storage + (block->range_start << 8);
+                LinkRendererRegistryBlockBetween(
+                    insertion,
+                    block,
+                    insertion->next);
+            }
+            goto link_bucket;
+        }
+
+        CreateRendererRegistryBlock();
+        head = (FtRendererRegistryBlock *)g_FtRendererRegistryHeadByOffset51FE40;
+    }
+
+link_bucket:
+    bucket = (FtRendererRegistryBucketNode *)
+        AllocateMemoryIfNonzero(sizeof(FtRendererRegistryBucketNode));
+    bucket->next = ((FtRendererRegistryBucketNode **)g_FtRendererRegistryLookupByOffset51FF58)[row_count];
+    bucket->block = block;
+    ((FtRendererRegistryBucketNode **)g_FtRendererRegistryLookupByOffset51FF58)[row_count] = bucket;
+}
+
+// FUNCTION: FUNWIN 0x00461910
+/* Create a storage block and attach it to the registry head.
+ * Parameters: none; Returns: nothing.
+ */
+void CreateRendererRegistryBlock(void)
+{
+    FtRendererRegistryBlock *block = (FtRendererRegistryBlock *)
+        AllocateMemoryIfNonzero(sizeof(FtRendererRegistryBlock));
+    *block = g_FtRendererRegistryStateByOffset51FC00;
+    block->next = g_FtRendererRegistryHeadByOffset51FE40;
+    block->aligned_storage = (unsigned char *)AllocateAlignedMemory(65536, 65536);
+    if (g_FtRendererRegistryHeadByOffset51FE40 != 0) {
+        ((FtRendererRegistryBlock *)g_FtRendererRegistryHeadByOffset51FE40)
+            ->previous = block;
+    }
+    g_FtRendererRegistryHeadByOffset51FE40 = (unsigned long)block;
+}
+
+// FUNCTION: FUNWIN 0x00461970
+/* Allocate aligned storage; keep the raw allocation in the preceding word. */
+unsigned long AllocateAlignedMemory(unsigned long size, unsigned long alignment)
+{
+    unsigned long raw_allocation;
+    unsigned long result;
+
+    raw_allocation = AllocateMemoryIfNonzero(size + alignment + 4);
+    result = raw_allocation + alignment + 4;
+    result -= (raw_allocation + 4) % alignment;
+    *(unsigned long *)(result - 4) = raw_allocation;
+    return result;
+}
+
+// FUNCTION: FUNWIN 0x004619A0
+/* Find a gap of the requested width in the ordered block list.
+ * Parameters: width, first block.
+ * Returns: insertion block, -1 for the leading gap, or null when full.
+ */
+FtRendererRegistryBlock *FindRendererRegistryRangeInsertion(
+    long width,
+    FtRendererRegistryBlock *block)
+{
+    FtRendererRegistryBlock *next;
+    long next_start;
+
+    if (block == 0) {
+        return (FtRendererRegistryBlock *)-1;
+    }
+    if (block->range_start >= width) {
+        return (FtRendererRegistryBlock *)-1;
+    }
+
+    do {
+        next = block->next;
+        next_start = 256;
+        if (next != 0) {
+            next_start = next->range_start;
+        }
+        if (next_start - block->range_end >= width) {
+            return block;
+        }
+        block = next;
+    } while (next != 0);
+
+    return 0;
+}
+
+// FUNCTION: FUNWIN 0x004619E0
+/* Release a descriptor allocation and unlink empty registry blocks.
+ * Parameter: descriptor storage; Returns: nothing.
+ */
+void ReleaseRendererRegistryAllocation(
+    FtRendererResourceDescriptor *storage)
+{
+    /* Interpret the shared descriptor storage through its proven field layout. */
+    FtCopiedRendererResourceDescriptor *allocation = (FtCopiedRendererResourceDescriptor *)storage;
+    FtRendererRegistryNode *outer;
+    FtRendererRegistryNode *middle;
+    FtRendererRegistryNode *leaf;
+    long address;
+    FtRendererRegistryBucketLink *link;
+    FtRendererRegistryBucketLink *previous_link;
+    long outer_key;
+    long middle_key;
+    long bucket_index;
+    long range_width;
+
+    bucket_index = allocation->row_count;
+    if (bucket_index <= 0 || bucket_index > 256) {
+        return;
+    }
+    range_width = allocation->row_bytes;
+    if (range_width <= 0 || range_width > 256) {
+        return;
+    }
+
+    address = (long)allocation->data;
+    outer = (FtRendererRegistryNode *)g_FtRendererRegistryHeadByOffset51FE40;
+    outer_key = address & 0xFFFF0000;
+    middle_key = address & 0xFFFFFF00;
+    if (outer == 0) {
+        return;
+    }
+    while (outer->key_08 != outer_key) {
+        outer = outer->next_14;
+        if (outer == 0) {
+            return;
+        }
+    }
+
+    middle = outer->child_0c;
+    while (middle->key_08 != middle_key) {
+        middle = middle->next_14;
+        if (middle == 0) {
+            return;
+        }
+    }
+
+    leaf = middle->child_0c;
+    while (leaf->key_08 != address) {
+        leaf = leaf->next_14;
+        if (leaf == 0) {
+            return;
+        }
+    }
+
+    previous_link = 0;
+    link = ((FtRendererRegistryBucketLink **)g_FtRendererRegistryLookupByOffset51FF58)[bucket_index];
+    while (link->node_04 != middle) {
+        previous_link = link;
+        link = link->next_00;
+        if (link == 0) {
+            return;
+        }
+    }
+
+    if (leaf->next_14 == 0 && leaf->previous_10 == 0) {
+        if (middle->next_14 == 0 && middle->previous_10 == 0) {
+            FreeAlignedMemory(outer->key_08);
+            if (outer->previous_10 != 0) {
+                outer->previous_10
+                    ->next_14 = outer->next_14;
+            } else {
+                g_FtRendererRegistryHeadByOffset51FE40 = (unsigned long)outer->next_14;
+            }
+            if (outer->next_14 != 0) {
+                outer->next_14
+                    ->previous_10 = outer->previous_10;
+            }
+            FreeMemoryIfNonzero((unsigned long)outer);
+        } else {
+            if (middle->previous_10 != 0) {
+                middle->previous_10
+                    ->next_14 = middle->next_14;
+            } else {
+                outer->child_0c = middle->next_14;
+            }
+            if (middle->next_14 != 0) {
+                middle->next_14
+                    ->previous_10 = middle->previous_10;
+            }
+        }
+
+        if (previous_link != 0) {
+            previous_link->next_00 = link->next_00;
+        } else {
+            /* Reload after the free calls, as in the original. */
+            ((FtRendererRegistryBucketLink **)g_FtRendererRegistryLookupByOffset51FF58)[allocation->row_count] = link->next_00;
+        }
+        FreeMemoryIfNonzero((unsigned long)link);
+        FreeMemoryIfNonzero((unsigned long)middle);
+    } else {
+        if (leaf->previous_10 != 0) {
+            leaf->previous_10
+                ->next_14 = leaf->next_14;
+        } else {
+            middle->child_0c = leaf->next_14;
+        }
+        if (leaf->next_14 != 0) {
+            leaf->next_14
+                ->previous_10 = leaf->previous_10;
+        }
+    }
+
+    FreeMemoryIfNonzero((unsigned long)leaf);
+}
+
+// GLOBAL: FUNWIN 0x0051FF58
+uint8_t g_FtRendererRegistryLookupByOffset51FF58[1028];
+
+// GLOBAL: FUNWIN 0x00520370
+FtHashTableState g_FtResourceNameHashTableByOffset520370;
+
+// GLOBAL: FUNWIN 0x004BACE4
+FtAddress32 g_FtSignedSquareLookupCenterPointer = 0;
+// GLOBAL: FUNWIN 0x004BACE8
+int32_t g_FtQuantizedPaletteInitializationPending = 1;
+// GLOBAL: FUNWIN 0x004BACEC
+int32_t g_FtRendererResourceConversionPending = 0;
+
+// GLOBAL: FUNWIN 0x0051AAE0
+FtDefaultResourceRecord g_FtDefaultResourceRecord;
+
+/* Default renderer descriptor (index 0); the block keeps the name of its
+ * first word. */
+// GLOBAL: FUNWIN 0x0051FB88
+FtCopiedRendererResourceDescriptor g_FtDefaultRendererResourceNamePointer;
+
+/* Check all remaining record and table offsets with the historical compiler. */
+
+
+// FUNCTION: FUNWIN 0x00461B90
+/* Free the allocation base stored immediately before the aligned pointer. */
+void FreeAlignedMemory(unsigned long aligned_allocation)
+{
+    unsigned long *allocation = (unsigned long *)aligned_allocation;
+    FreeMemoryIfNonzero(allocation[-1]);
+}
+
+// FUNCTION: FUNWIN 0x00461BB0
+long RendererResourceCallbackImplByOffset461BB0(unsigned long value)
+{
+    (void)value;
+    return 0;
+}
+
+/* ---- Resource file selection and parsers, 0x00461BC0..0x00462240. */
+
+// FUNCTION: FUNWIN 0x00461BC0
+/*
+ * Loads a renderer resource file, selects a parser from the filename
+ * extension, copies the five resulting allocation handles to the caller, and
+ * releases the loaded file buffer.
+ *
+ * Parameters:
+ *   out_allocations: destination for five renderer allocation handles.
+ *   file_name: resource path whose extension selects the parser.
+ *   renderer_arg_a: forwarded parser argument.
+ *   renderer_arg_b: forwarded parser argument.
+ *   renderer_arg_c: forwarded parser argument.
+ * Returns: out_allocations.
+ */
+FtFiveAllocationRecord *LoadRendererResourceFileByExtension(
+    FtFiveAllocationRecord *out_allocations,
+    const char *file_name,
+    unsigned long renderer_arg_a,
+    unsigned long renderer_arg_b,
+    unsigned long renderer_arg_c)
+{
+    FtAddress32 loaded_file;
+    FtFiveAllocationRecord result;
+    FtFiveAllocationRecord fallback;
+    FtFiveAllocationRecord parsed;
+    unsigned long format;
+    long index;
+    long extension_offset;
+    const char *extension;
+
+    format = 0;
+    LoadFileWithPathPrefix(file_name, "", &loaded_file);
+
+    for (index = 0; index < 512; ++index) {
+        if (file_name[index] == '\0') {
+            break;
+        }
+        if (file_name[index] == '.') {
+            extension_offset = index + 1;
+        }
+    }
+
+    extension = file_name + extension_offset;
+    if (strcmpi("geo", extension) == 0) {
+        format = 1;
+    }
+    if (strcmpi("tmp", extension) == 0) {
+        format = 3;
+    }
+    if (strcmpi("3ds", extension) == 0) {
+        format = 4;
+    }
+    if (strcmpi("l3d", extension) == 0) {
+        format = 5;
+    }
+
+    if (format != 0) {
+        result = *ParseRendererResourceByFormat(&parsed, format, loaded_file,
+                                                renderer_arg_a, renderer_arg_b, renderer_arg_c);
+    } else {
+        InitializeFiveAllocationRecords(&result, &fallback);
+    }
+
+    FreeMemoryIfNonzero(loaded_file);
+    *out_allocations = result;
+    return out_allocations;
+}
+
+// FUNCTION: FUNWIN 0x00461CD0
+/* Parse formats 1/3/4/5; other formats return the initialized empty result.
+ * Parameters: output 20-byte record, format, source and three forwarded DWORDs.
+ * Returns: output pointer. Transform receives arg_a and arg_b in every case. */
+FtFiveAllocationRecord *ParseRendererResourceByFormat(
+    FtFiveAllocationRecord *out_allocations,
+    unsigned long format,
+    unsigned long source,
+    unsigned long arg_a,
+    unsigned long arg_b,
+    unsigned long arg_c)
+{
+    FtFiveAllocationRecord allocations;
+    FtFiveAllocationRecord counts;
+
+    InitializeFiveAllocationRecords(&allocations, &counts);
+    switch (format) {
+    case 1:
+        allocations = ParseRendererResourceTextBlock((char *)source, arg_a, arg_b);
+        TransformResourceLookupIndexLists((FtResourceIndexArraySet *)&allocations, (FtResourceIndexCountSet *)&counts, (const FtDoubleVector3 *)arg_a, (const FtIntVector3 *)arg_b);
+        *out_allocations = allocations;
+        return out_allocations;
+    case 3:
+        allocations = DeserializeIndexedMeshResources((void *)source, arg_a, arg_b, arg_c);
+        TransformResourceLookupIndexLists((FtResourceIndexArraySet *)&allocations, (FtResourceIndexCountSet *)&counts, (const FtDoubleVector3 *)arg_a, (const FtIntVector3 *)arg_b);
+        *out_allocations = allocations;
+        return out_allocations;
+    case 4:
+        allocations = Parse3dsChunkStream(source, arg_c, arg_a, arg_b);
+        TransformResourceLookupIndexLists((FtResourceIndexArraySet *)&allocations, (FtResourceIndexCountSet *)&counts, (const FtDoubleVector3 *)arg_a, (const FtIntVector3 *)arg_b);
+        *out_allocations = allocations;
+        return out_allocations;
+    case 5:
+        allocations = ParseL3dResourceFile(source, arg_c, arg_a, arg_b);
+        TransformResourceLookupIndexLists((FtResourceIndexArraySet *)&allocations, (FtResourceIndexCountSet *)&counts, (const FtDoubleVector3 *)arg_a, (const FtIntVector3 *)arg_b);
+        *out_allocations = allocations;
+        return out_allocations;
+    default:
+        *out_allocations = allocations;
+        return out_allocations;
+    }
+}
+
+// FUNCTION: FUNWIN 0x00461E90
+/* Offset the lookup records listed in the primary index list, or create one
+ * record per secondary index when there is no primary list. */
+void TransformResourceLookupIndexLists(
+    FtResourceIndexArraySet *array_set,
+    FtResourceIndexCountSet *count_set,
+    const FtDoubleVector3 *double_offset,
+    const FtIntVector3 *integer_offset)
+{
+    long *primary_indices;
+    long *secondary_indices;
+    FtResourceLookupRecord record;
+    FtIntVector3 *record_position;
+    FtDoubleVector3 *record_origin;
+    long new_index;
+
+    primary_indices = (long *)array_set->arrays[2];
+    secondary_indices = (long *)array_set->arrays[3];
+    if (double_offset == 0) return;
+
+    /* The record holds three doubles at +0 and three integers at +0x18. */
+    record_origin = (FtDoubleVector3 *)&record.position;
+    record_position = (FtIntVector3 *)&record.secondary;
+
+    if (primary_indices == 0) {
+        if (secondary_indices != 0 && *secondary_indices != 0) {
+            do {
+                GetResourceLookupRecordByIndex(&record, 0);
+                record.resource_index = (uint32_t)*secondary_indices++;
+                *record_position = *integer_offset;
+                *record_origin = *double_offset;
+                new_index = UpdateResourceLookupRecordSlot(&record, 0);
+                AppendDwordToGrowableArray(&array_set->arrays[2], &count_set->counts[2],
+                                           (uint32_t)new_index);
+            } while (*secondary_indices != 0);
+        }
+        /* The terminator is appended even when the secondary list is empty. */
+        AppendDwordToGrowableArray(&array_set->arrays[2], &count_set->counts[2], 0);
+        return;
+    }
+
+    while (*primary_indices != 0) {
+        GetResourceLookupRecordByIndex(&record, *primary_indices);
+        record_position->x += integer_offset->x;
+        record_position->y += integer_offset->y;
+        record_position->z += integer_offset->z;
+        record_origin->x += double_offset->x;
+        record_origin->y += double_offset->y;
+        record_origin->z += double_offset->z;
+        UpdateResourceLookupRecordSlot(&record, *primary_indices);
+        ++primary_indices;
+    }
+}
+
+// FUNCTION: FUNWIN 0x00461FD0
+/* Parse a text mesh: a vertex count, the vertices (scaled by 1000) and the
+ * triangle lines, then store the resulting renderer record. */
+FtFiveAllocationRecord ParseRendererResourceTextBlock(
+    char *text,
+    uint32_t unused3,
+    uint32_t unused4)
+{
+    int32_t triple_count;
+    float f0;
+    float f1;
+    float f2;
+    int32_t entry_a;
+    int32_t entry_b;
+    int32_t entry_c;
+    FtFiveAllocationRecord allocations;
+    int32_t ignored_entry_id;
+    FtFiveAllocationRecord counts;
+    FtRendererResourceRecord record;
+    char *line;
+    FtSizedPayload *payload;
+    int32_t renderer_slot;
+    int32_t index;
+
+    InitializeFiveAllocationRecords(&allocations, &counts);
+
+    line = FindNextTextLine(text);
+    sscanf(line, "%d", &triple_count);
+    line = FindNextTextLine(line);
+
+    if (triple_count < 100) {
+        InitializeResourceRecordByVariant(&record, 5);
+    } else if (triple_count < 10000) {
+        InitializeResourceRecordByVariant(&record, 6);
+    } else if (triple_count < 100000) {
+        InitializeResourceRecordByVariant(&record, 7);
+    } else {
+        return allocations;
+    }
+
+    payload = (FtSizedPayload *)record.payload_38;
+
+    index = 0;
+    while (index < triple_count) {
+        if (line == 0) {
+            ReleaseResourceRecordPayloadAllocations(&record);
+            return allocations;
+        }
+        sscanf(line, "%f %f %f", &f0, &f1, &f2);
+        line = FindNextTextLine(line);
+        payload->float_triples_04[index].x = f0 * 1000.0f;
+        payload->float_triples_04[index].y = f1 * 1000.0f;
+        payload->float_triples_04[index].z = f2 * 1000.0f;
+        ++index;
+    }
+
+    payload->count_00 = triple_count;
+
+    index = 0;
+    while (line != 0) {
+        sscanf(line, "%d %d %d %d", &ignored_entry_id, &entry_a, &entry_b, &entry_c);
+        line = FindNextTextLine(line);
+        payload->entries_10[index].kind = 3;
+        payload->entries_10[index].a = entry_a;
+        payload->entries_10[index].b = entry_b;
+        payload->entries_10[index].c = entry_c;
+        ++index;
+    }
+
+    payload->count_0c = index + 1;
+
+    renderer_slot = StoreRendererResourceRecord((FtAddress32)&record, 0);
+    if (renderer_slot != 0) {
+        AppendDwordToGrowableArray(&allocations.allocations[3], (long *)&counts.allocations[3],
+                                   (uint32_t)renderer_slot);
+    }
+    AppendDwordToGrowableArray(&allocations.allocations[3], (long *)&counts.allocations[3], 0);
+
+    ReleaseResourceRecordPayloadAllocations(&record);
+    return allocations;
+}
+
+// FUNCTION: FUNWIN 0x00462200
+/* Returns the start of the next non-empty line, or zero at the end. */
+char *FindNextTextLine(char *text)
+{
+    int32_t offset;
+    uint8_t character;
+
+    offset = 0;
+    do {
+        character = (uint8_t)text[offset];
+        ++offset;
+    } while (character != '\n' && character != '\r');
+    if (character == '\0') {
+        return 0;
+    }
+    --offset;
+    do {
+        ++offset;
+        character = (uint8_t)text[offset];
+        if (character == '\0') {
+            return 0;
+        }
+    } while (character == '\n' || character == '\r');
+    return text + offset;
+}
+
+// FUNCTION: FUNWIN 0x00462240
+/* Read the binary mesh records of a resource stream: per object a vertex
+ * count, a face count, the vertices with their texture coordinates, then the
+ * faces with their texture name. Returns the five allocation lists. */
+FtFiveAllocationRecord DeserializeIndexedMeshResources(void *input, unsigned long arg3, unsigned long arg4, unsigned long context)
+{
+    FtFiveAllocationRecord allocations;
+    FtFiveAllocationRecord counts;
+    FtRendererResourceRecord resource;
+    FtSizedPayload *mesh;
+    FtUvPair *uv_pairs;
+    FtUvPair *uv_entry;
+    float *face_uv;
+    const unsigned char *stream;
+    long object_count;
+    long object_index;
+    long vertex_count;
+    long face_count;
+    long index;
+    long first;
+    long second;
+    long third;
+    long handle;
+
+    stream = (const unsigned char *)input;
+    InitializeFiveAllocationRecords(&allocations, &counts);
+    object_count = *(const long *)stream;
+    stream += 4;
+
+    for (object_index = 0; object_index < object_count; ++object_index) {
+        vertex_count = *(const long *)stream;
+        stream += 4;
+        face_count = *(const long *)stream;
+        stream += 4;
+
+        if (vertex_count < 50) {
+            InitializeResourceRecordByVariant(&resource, 5);
+        } else if (vertex_count < 5000) {
+            InitializeResourceRecordByVariant(&resource, 6);
+        } else if (vertex_count < 50000) {
+            InitializeResourceRecordByVariant(&resource, 7);
+        } else {
+            return allocations;
+        }
+
+        mesh = (FtSizedPayload *)resource.payload_38;
+        uv_pairs = (FtUvPair *)AllocateMemoryIfNonzero(vertex_count << 3);
+
+        /* Vertices: three integer coordinates, then U and V (V flipped),
+         * kept as 16.16 fixed point until the faces are read. */
+        for (index = 0; index < vertex_count; ++index) {
+            mesh->float_triples_04[index].x = (float)*(const long *)stream;
+            stream += 4;
+            mesh->float_triples_04[index].y = (float)*(const long *)stream;
+            stream += 4;
+            mesh->float_triples_04[index].z = (float)*(const long *)stream;
+            stream += 4;
+            uv_pairs[index].u = (long)(*(const float *)stream * 65535.0f);
+            stream += 4;
+            uv_pairs[index].v = (long)((1.0f - *(const float *)stream) * 65535.0f);
+            stream += 4;
+        }
+
+        mesh->count_00 = vertex_count;
+        for (index = 0; index < face_count; ++index) {
+            first = *(const long *)stream;
+            second = *(const long *)(stream + 4);
+            third = *(const long *)(stream + 8);
+            stream += 12;
+
+            mesh->entries_10[index].kind = 3;
+            mesh->entries_10[index].a = first;
+            mesh->entries_10[index].b = second;
+            mesh->entries_10[index].c = third;
+
+            face_uv = (float *)mesh->array_14 + index * 6;
+            uv_entry = &uv_pairs[first];
+            face_uv[0] = (float)uv_entry->u * (1.0f / 65536.0f);
+            face_uv[1] = (float)uv_entry->v * (1.0f / 65536.0f);
+            uv_entry = &uv_pairs[second];
+            face_uv[2] = (float)uv_entry->u * (1.0f / 65536.0f);
+            face_uv[3] = (float)uv_entry->v * (1.0f / 65536.0f);
+            uv_entry = &uv_pairs[third];
+            face_uv[4] = (float)uv_entry->u * (1.0f / 65536.0f);
+            face_uv[5] = (float)uv_entry->v * (1.0f / 65536.0f);
+
+            /* Texture name, NUL-terminated. */
+            handle = FindResourceRecordByName((const char *)stream);
+            if (handle == 0) {
+                handle = LoadAndRegisterTextureResource((const char *)stream, (void *)context,
+                                                        &allocations, &counts);
+            }
+            ((long *)mesh->array_1c)[index] = handle;
+            while (*stream != 0) ++stream;
+            ++stream;
+        }
+
+        FreeMemoryIfNonzero((FtAddress32)uv_pairs);
+        mesh->count_0c = face_count;
+        handle = StoreRendererResourceRecord((FtAddress32)&resource, 0);
+        if (handle != 0) {
+            AppendDwordToGrowableArray(&allocations.allocations[3], (long *)&counts.allocations[3], handle);
+        }
+        ReleaseResourceRecordPayloadAllocations(&resource);
+    }
+
+    AppendDwordToGrowableArray(&allocations.allocations[1], (long *)&counts.allocations[1], 0);
+    AppendDwordToGrowableArray(&allocations.allocations[4], (long *)&counts.allocations[4], 0);
+    AppendDwordToGrowableArray(&allocations.allocations[3], (long *)&counts.allocations[3], 0);
+    return allocations;
+}
+
+/* ---- 3DS stream parsing, texture registration and file loading, 0x00462570..0x004636B0. */
+
+// GLOBAL: FUNWIN 0x0051AAA8
+uint8_t g_FtObservedAbsoluteData_0051AAA8[48];
+
+
+// GLOBAL: FUNWIN 0x0051AAD8
+long g_FtObservedAbsoluteData_0051AAD8;
+
+// GLOBAL: FUNWIN 0x0051AB3C
+uint8_t g_FtObservedAbsoluteData_0051AB3C[8];
+
+// GLOBAL: FUNWIN 0x0051FB68
+float g_FtObservedAbsoluteData_0051FB68;
+
+// GLOBAL: FUNWIN 0x0051FB78
+long g_FtObservedAbsoluteData_0051FB78;
+
+// GLOBAL: FUNWIN 0x0051FB80
+float g_FtObservedAbsoluteData_0051FB80;
+
+// GLOBAL: FUNWIN 0x0051FBF4
+uint8_t g_FtObservedAbsoluteData_0051FBF4[8];
+
+// GLOBAL: FUNWIN 0x0051FCD4
+FtAddress32 g_Ft3dsChunkCursor;
+
+// GLOBAL: FUNWIN 0x0051FD28
+uint8_t g_FtOpaqueZeroFillRegion_0051FD28[256];
+
+// GLOBAL: FUNWIN 0x0051FE4C
+float g_FtObservedAbsoluteData_0051FE4C;
+
+// GLOBAL: FUNWIN 0x0051FE94
+float g_FtObservedAbsoluteData_0051FE94;
+
+// GLOBAL: FUNWIN 0x0051FEA8
+float g_FtObservedAbsoluteData_0051FEA8;
+
+// GLOBAL: FUNWIN 0x0052035C
+uint8_t g_FtObservedAbsoluteData_0052035C[4];
+
+// GLOBAL: FUNWIN 0x0052039C
+uint8_t g_FtObservedAbsoluteData_0052039C[4];
+
+// GLOBAL: FUNWIN 0x005203B0
+float g_FtObservedAbsoluteData_005203B0;
+
+extern uint32_t g_Ft3dsParseResultValues[219];
+extern FtAddress32 g_Ft3dsPrimaryListInsertCursor;
+extern FtAddress32 g_Ft3dsSecondaryListInsertCursor;
+extern uint32_t g_Ft3dsParserScratchValues[22];
+extern FtAddress32 g_Ft3dsChunkEnd;
+
+extern FtAddress32 g_Ft3dsPrimaryListHead;
+extern FtAddress32 g_Ft3dsSecondaryListHead;
+#define FT_3DS_RESULT g_Ft3dsParseResultValues
+#define FT_3DS_PRIMARY_CURSOR g_Ft3dsPrimaryListInsertCursor
+#define FT_3DS_SECONDARY_CURSOR g_Ft3dsSecondaryListInsertCursor
+#define FT_3DS_SCRATCH g_Ft3dsParserScratchValues
+#define FT_3DS_CHUNK_CURSOR g_Ft3dsChunkCursor
+#define FT_3DS_CHUNK_END g_Ft3dsChunkEnd
+#define FT_3DS_RESOURCE_SCRATCH g_Ft3dsParserResourceScratch
+#define FT_3DS_PRIMARY_HEAD g_Ft3dsPrimaryListHead
+#define FT_3DS_SECONDARY_HEAD g_Ft3dsSecondaryListHead
+
+
+extern void ReleaseResourceRecordPayloadAllocations(
+    Ft3dsResourceScratch *record);
+
+void InitializeResourceRecordByVariant(
+    Ft3dsResourceScratch *record, int32_t variant);
+void Parse3dsChunks(void);
+
+// FUNCTION: FUNWIN 0x00462570
+FtFiveAllocationRecord Parse3dsChunkStream(
+    FtAddress32 chunk_cursor, FtAddress32 chunk_end,
+    uint32_t unused_08, uint32_t unused_0c)
+{
+    Ft3dsPrimaryAllocationNode *primary;
+    Ft3dsSecondaryAllocationNode *secondary;
+    FtAddress32 next;
+    FtAddress32 zero;
+
+    (void)unused_08;
+    (void)unused_0c;
+    zero = 0;
+    FT_3DS_RESULT[0] = zero;
+    FT_3DS_RESULT[1] = zero;
+    FT_3DS_RESULT[2] = zero;
+    FT_3DS_RESULT[3] = zero;
+    FT_3DS_RESULT[4] = zero;
+    FT_3DS_SCRATCH[0] = zero;
+    FT_3DS_SCRATCH[1] = zero;
+    FT_3DS_SCRATCH[2] = zero;
+    FT_3DS_SCRATCH[3] = zero;
+    FT_3DS_SCRATCH[4] = zero;
+    FT_3DS_CHUNK_CURSOR = chunk_cursor;
+    FT_3DS_CHUNK_END = chunk_end;
+    FT_3DS_PRIMARY_HEAD = zero;
+    FT_3DS_SECONDARY_HEAD = zero;
+    FT_3DS_PRIMARY_CURSOR = (FtAddress32)(uintptr_t)&FT_3DS_PRIMARY_HEAD;
+    FT_3DS_SECONDARY_CURSOR = (FtAddress32)(uintptr_t)&FT_3DS_SECONDARY_HEAD;
+
+    InitializeResourceRecordByVariant(&FT_3DS_RESOURCE_SCRATCH, 7);
+    Parse3dsChunks();
+    ReleaseResourceRecordPayloadAllocations(&FT_3DS_RESOURCE_SCRATCH);
+
+    if ((primary = (Ft3dsPrimaryAllocationNode *)(uintptr_t)FT_3DS_PRIMARY_HEAD) !=
+            (Ft3dsPrimaryAllocationNode *)(uintptr_t)zero) {
+        do {
+        free((void *)(uintptr_t)primary->allocation);
+        next = primary->next;
+        free(primary);
+        primary = (Ft3dsPrimaryAllocationNode *)(uintptr_t)next;
+        } while (next != 0);
+    }
+    secondary = (Ft3dsSecondaryAllocationNode *)(uintptr_t)FT_3DS_SECONDARY_HEAD;
+    if (secondary != 0) {
+        do {
+        free((void *)(uintptr_t)secondary->allocation);
+        next = secondary->next;
+        free(secondary);
+        secondary = (Ft3dsSecondaryAllocationNode *)(uintptr_t)next;
+        } while (next != 0);
+    }
+    return *(FtFiveAllocationRecord *)(void *)FT_3DS_RESULT;
+}
+
+
+extern FtAddress32 g_Ft3dsChunkCursor;
+extern FtAddress32 g_Ft3dsChunkEnd;
+extern long g_FtObservedAbsoluteData_0051AAD8;
+extern uint8_t g_FtObservedAbsoluteData_0051FBF4[];
+extern long g_FtObservedAbsoluteData_0051FB78;
+extern FtAddress32 g_Ft3dsPrimaryListInsertCursor;
+extern FtAddress32 g_Ft3dsSecondaryListInsertCursor;
+extern FtAddress32 g_Ft3dsPrimaryListHead;
+extern FtAddress32 g_Ft3dsSecondaryListHead;
+extern uint8_t g_FtObservedAbsoluteData_0052035C[];
+extern uint8_t g_FtObservedAbsoluteData_0052039C[];
+extern uint8_t g_FtObservedAbsoluteData_0051FEF0[];
+extern uint8_t g_FtOpaqueZeroFillRegion_0051FD28[];
+extern Ft3dsResourceScratch g_Ft3dsParserResourceScratch;
+
+
+extern float g_FtObservedAbsoluteData_0051FE4C;
+extern float g_FtObservedAbsoluteData_0051FEA8;
+extern float g_FtObservedAbsoluteData_005203B0;
+extern float g_FtObservedAbsoluteData_0051FB68;
+extern uint8_t g_FtObservedAbsoluteData_0051AB3C[];
+extern float g_FtObservedAbsoluteData_0051FE94;
+extern float g_FtObservedAbsoluteData_0051FB80;
+extern uint8_t g_FtObservedAbsoluteData_0051AA80[];
+extern uint8_t g_FtObservedAbsoluteData_0051AAA8[48];
+
+#define FT_CURSOR (*(unsigned char * *)(void *)((unsigned char *)&g_Ft3dsChunkCursor + 0))
+#define FT_CHUNK_END (*(char * *)(void *)((unsigned char *)&g_Ft3dsChunkEnd + 0))
+#define FT_INDEX (g_FtObservedAbsoluteData_0051AAD8)
+#define FT_BYTE_VALUE (*(long *)(void *)((unsigned char *)&g_FtObservedAbsoluteData_0051FBF4 + 4))
+#define FT_HANDLE (g_FtObservedAbsoluteData_0051FB78)
+#define FT_PRIMARY_CURSOR (*(Ft3dsPrimaryNode ** *)(void *)((unsigned char *)&g_Ft3dsPrimaryListInsertCursor + 0))
+#define FT_SECONDARY_CURSOR (*(Ft3dsSecondaryNode ** *)(void *)((unsigned char *)&g_Ft3dsSecondaryListInsertCursor + 0))
+#define FT_PRIMARY_HEAD (*(Ft3dsPrimaryNode * *)(void *)((unsigned char *)&g_Ft3dsPrimaryListHead + 0))
+#define FT_SECONDARY_HEAD (*(Ft3dsSecondaryNode * *)(void *)((unsigned char *)&g_Ft3dsSecondaryListHead + 0))
+#define FT_PRIMARY_WALK (*(Ft3dsPrimaryNode * *)(void *)((unsigned char *)&g_FtObservedAbsoluteData_0052035C + 0))
+#define FT_SECONDARY_WALK (*(Ft3dsSecondaryNode * *)(void *)((unsigned char *)&g_FtObservedAbsoluteData_0052039C + 0))
+/* Native pointer at command-buffer +16; storage remains in its existing owner. */
+extern Ft3dsMesh *g_Ft3dsCurrentMesh;
+#define FT_MESH g_Ft3dsCurrentMesh
+#define FT_TEXCOORDS (*(unsigned long * *)(void *)((unsigned char *)&g_FtRendererCommandBuffer + 48))
+#define FT_FACTOR (*(float *)(void *)((unsigned char *)&g_FtRendererCommandBuffer + 20))
+#define FT_MATERIAL (*(long *)(void *)((unsigned char *)&g_FtObservedAbsoluteData_0051FEF0 + 92))
+#define FT_FACE_INDEX (*(long *)(void *)((unsigned char *)&g_FtObservedAbsoluteData_0051FEF0 + 100))
+#define FT_NAME (*(Ft3dsName *)(void *)((unsigned char *)&g_FtOpaqueZeroFillRegion_0051FD28 + 0))
+#define FT_RESOURCE (*(Ft3dsResourceScratch *)(void *)((unsigned char *)&g_Ft3dsParserResourceScratch + 0))
+#define FT_RESULT (*(Ft3dsWords5 *)(void *)((unsigned char *)&g_Ft3dsParseResultValues + 0))
+#define FT_COUNTS (*(Ft3dsWords5 *)(void *)((unsigned char *)&g_Ft3dsParserScratchValues + 0))
+#define FT_MATRIX_00 (g_FtObservedAbsoluteData_0051FE4C)
+#define FT_MATRIX_01 (*(float *)(void *)((unsigned char *)&g_FtObservedAbsoluteData_0051FEF0 + 88))
+#define FT_MATRIX_02 (*(float *)(void *)((unsigned char *)&g_FtObservedAbsoluteData_0051FBF4 + 0))
+#define FT_MATRIX_10 (*(float *)(void *)((unsigned char *)&g_FtRendererCommandBuffer + 52))
+#define FT_MATRIX_11 (g_FtObservedAbsoluteData_0051FEA8)
+#define FT_MATRIX_12 (g_FtObservedAbsoluteData_005203B0)
+#define FT_MATRIX_20 (g_FtObservedAbsoluteData_0051FB68)
+#define FT_MATRIX_21 (*(float *)(void *)((unsigned char *)&g_FtObservedAbsoluteData_0051AB3C + 0))
+#define FT_MATRIX_22 (g_FtObservedAbsoluteData_0051FE94)
+#define FT_X (*(float *)(void *)((unsigned char *)&g_FtObservedAbsoluteData_0051FEF0 + 96))
+#define FT_Y (g_FtObservedAbsoluteData_0051FB80)
+#define FT_Z (*(float *)(void *)((unsigned char *)&g_FtObservedAbsoluteData_0051AA80 + 32))
+#define FT_LOOKUP_X (*(double *)(void *)((unsigned char *)&g_FtObservedAbsoluteData_0051AAA8 + 0))
+#define FT_LOOKUP_Y (*(double *)(void *)(g_FtObservedAbsoluteData_0051AAA8 + 8 + 0))
+#define FT_LOOKUP_Z (*(double *)(void *)(g_FtObservedAbsoluteData_0051AAA8 + 16 + 0))
+#define FT_LOOKUP_18 (*(unsigned long *)(void *)(g_FtObservedAbsoluteData_0051AAA8 + 24 + 0))
+#define FT_LOOKUP_1C (*(unsigned long *)(void *)(g_FtObservedAbsoluteData_0051AAA8 + 24 + 4))
+#define FT_LOOKUP_20 (*(unsigned long *)(void *)(g_FtObservedAbsoluteData_0051AAA8 + 24 + 8))
+#define FT_LOOKUP_HANDLE (*(long *)(void *)(g_FtObservedAbsoluteData_0051AAA8 + 24 + 12))
+#define FT_LOOKUP_RESULT (*(long *)(void *)((unsigned char *)&g_FtObservedAbsoluteData_0051AB3C + 4))
+
+extern unsigned char ReadNext3dsByte(void);
+extern unsigned short ReadNext3dsWord(void);
+extern unsigned long ReadNext3dsDword(void);
+extern float ReadNext3dsFloat(void);
+extern long StoreRendererResourceRecord(FtAddress32 source, long slot);
+extern void AppendDwordToGrowableArray(FtAddress32 *allocation,long *count,unsigned long value);
+extern long LoadAndRegisterIndexedTextureResource(const char *name,const char *prefix,FtAddress32 *allocations,long *counts);
+extern void GetResourceLookupRecordByIndex(void *destination,long index);
+extern long UpdateResourceLookupRecordSlot(const void *record,long index);
+
+// FUNCTION: FUNWIN 0x00462670
+/* Parameters: none. Consumes one chunk and leaves the shared cursor at its end.
+ * Mesh, material and node chunks recurse through the same shared scratch state.
+ */
+void Parse3dsChunks(void)
+{
+    /* Local order preserves EDI=start and ESI=size in the original prologue.
+     * Inline chunk bounds keep the container cases after the mesh/name cases. */
+    unsigned long size;
+    unsigned char *start;
+    unsigned char *texture_name;
+    unsigned short kind;
+    /* Retained declaration preserves the following texture-loader codegen. */
+    char byte_value;
+    long converted;
+
+    start=FT_CURSOR;
+    kind=ReadNext3dsWord();
+    size=ReadNext3dsDword();
+    switch (kind) {
+    case 0x4000:
+        FT_INDEX=0;
+        do {
+            FT_BYTE_VALUE=(char)(FT_NAME[FT_INDEX++]=ReadNext3dsByte());
+        } while (FT_BYTE_VALUE!=0);
+        while (FT_CURSOR<start+size) Parse3dsChunks();
+        break;
+    case 0x4100:
+        FT_RESOURCE.words[1]=0;
+        FT_RESOURCE.words[2]=0;
+        FT_MESH=(Ft3dsMesh *)(uintptr_t)FT_RESOURCE.words[14];
+        FT_MESH->face_count=0;
+        FT_MESH->vertex_count=0;
+        *(unsigned long *)(void *)&FT_MATRIX_00=0x3F800000UL;
+        *(unsigned long *)(void *)&FT_MATRIX_01=0;
+        *(unsigned long *)(void *)&FT_MATRIX_02=0;
+        *(unsigned long *)(void *)&FT_MATRIX_10=0;
+        *(unsigned long *)(void *)&FT_MATRIX_11=0x3F800000UL;
+        *(unsigned long *)(void *)&FT_MATRIX_12=0;
+        *(unsigned long *)(void *)&FT_MATRIX_20=0;
+        *(unsigned long *)(void *)&FT_MATRIX_21=0;
+        *(unsigned long *)(void *)&FT_MATRIX_22=0x3F800000UL;
+        FT_TEXCOORDS=0;
+        while (FT_CURSOR<start+size) Parse3dsChunks();
+        if (FT_MESH->face_count==0 || FT_MESH->vertex_count==0) break;
+        FT_HANDLE=StoreRendererResourceRecord((FtAddress32)(uintptr_t)&FT_RESOURCE,0);
+        if (FT_HANDLE==0) break;
+        AppendDwordToGrowableArray(&FT_RESULT[3],(long *)&FT_COUNTS[3],FT_HANDLE);
+        *FT_PRIMARY_CURSOR=(Ft3dsPrimaryNode *)calloc(48,1);
+        FT_INDEX=0;
+        while (FT_NAME[FT_INDEX]!=0) ++FT_INDEX;
+        (*FT_PRIMARY_CURSOR)->name=(char *)calloc(FT_INDEX+1,1);
+        while (FT_INDEX>=0) {
+            (*FT_PRIMARY_CURSOR)->name[FT_INDEX]=FT_NAME[FT_INDEX];
+            --FT_INDEX;
+        }
+        (*FT_PRIMARY_CURSOR)->handle=FT_HANDLE;
+        *(unsigned long *)(void *)&(*FT_PRIMARY_CURSOR)->matrix[0]=*(unsigned long *)(void *)&FT_MATRIX_00;
+        *(unsigned long *)(void *)&(*FT_PRIMARY_CURSOR)->matrix[1]=*(unsigned long *)(void *)&FT_MATRIX_01;
+        *(unsigned long *)(void *)&(*FT_PRIMARY_CURSOR)->matrix[2]=*(unsigned long *)(void *)&FT_MATRIX_02;
+        *(unsigned long *)(void *)&(*FT_PRIMARY_CURSOR)->matrix[3]=*(unsigned long *)(void *)&FT_MATRIX_10;
+        *(unsigned long *)(void *)&(*FT_PRIMARY_CURSOR)->matrix[4]=*(unsigned long *)(void *)&FT_MATRIX_11;
+        *(unsigned long *)(void *)&(*FT_PRIMARY_CURSOR)->matrix[5]=*(unsigned long *)(void *)&FT_MATRIX_12;
+        *(unsigned long *)(void *)&(*FT_PRIMARY_CURSOR)->matrix[6]=*(unsigned long *)(void *)&FT_MATRIX_20;
+        *(unsigned long *)(void *)&(*FT_PRIMARY_CURSOR)->matrix[7]=*(unsigned long *)(void *)&FT_MATRIX_21;
+        *(unsigned long *)(void *)&(*FT_PRIMARY_CURSOR)->matrix[8]=*(unsigned long *)(void *)&FT_MATRIX_22;
+        (*FT_PRIMARY_CURSOR)->next=0;
+        FT_PRIMARY_CURSOR=&(*FT_PRIMARY_CURSOR)->next;
+        break;
+    case 0x4110:
+        FT_MESH->vertex_count=ReadNext3dsWord();
+        FT_INDEX=0;
+        while (FT_MESH->vertex_count>FT_INDEX) {
+            FT_MESH->materials[FT_INDEX]=0;
+            FT_MESH->vertices[3*FT_INDEX]=ReadNext3dsFloat();
+            FT_MESH->vertices[3*FT_INDEX+1]=ReadNext3dsFloat();
+            FT_MESH->vertices[3*FT_INDEX+2]=ReadNext3dsFloat();
+            ++FT_INDEX;
+        }
+        FT_MATERIAL=0;
+        break;
+    case 0x4120:
+        FT_MESH->face_count=ReadNext3dsWord();
+        FT_INDEX=0;
+        while (FT_MESH->face_count>FT_INDEX) {
+            FT_MESH->faces[FT_INDEX].count=3;
+            FT_MESH->faces[FT_INDEX].vertices[0]=ReadNext3dsWord();
+            FT_MESH->faces[FT_INDEX].vertices[1]=ReadNext3dsWord();
+            FT_MESH->faces[FT_INDEX].vertices[2]=ReadNext3dsWord();
+            FT_FACE_INDEX=ReadNext3dsWord();
+            if (FT_TEXCOORDS==0) {
+                ((float *)FT_MESH->texcoords)[6*FT_INDEX+0]=0.999998987f;
+                ((float *)FT_MESH->texcoords)[6*FT_INDEX+1]=0.999998987f;
+                ((float *)FT_MESH->texcoords)[6*FT_INDEX+2]=0.0f;
+                ((float *)FT_MESH->texcoords)[6*FT_INDEX+3]=0.999998987f;
+                ((float *)FT_MESH->texcoords)[6*FT_INDEX+4]=0.0f;
+                ((float *)FT_MESH->texcoords)[6*FT_INDEX+5]=0.0f;
+            } else {
+                FT_MESH->texcoords[6*FT_INDEX+0]=FT_TEXCOORDS[2*FT_MESH->faces[FT_INDEX].vertices[0]+0];
+                FT_MESH->texcoords[6*FT_INDEX+1]=FT_TEXCOORDS[2*FT_MESH->faces[FT_INDEX].vertices[0]+1];
+                FT_MESH->texcoords[6*FT_INDEX+2]=FT_TEXCOORDS[2*FT_MESH->faces[FT_INDEX].vertices[1]+0];
+                FT_MESH->texcoords[6*FT_INDEX+3]=FT_TEXCOORDS[2*FT_MESH->faces[FT_INDEX].vertices[1]+1];
+                FT_MESH->texcoords[6*FT_INDEX+4]=FT_TEXCOORDS[2*FT_MESH->faces[FT_INDEX].vertices[2]+0];
+                FT_MESH->texcoords[6*FT_INDEX+5]=FT_TEXCOORDS[2*FT_MESH->faces[FT_INDEX].vertices[2]+1];
+            }
+            ++FT_INDEX;
+        }
+        while (FT_CURSOR<start+size) Parse3dsChunks();
+        break;
+    case 0x4130:
+        FT_SECONDARY_WALK=FT_SECONDARY_HEAD;
+        while (FT_SECONDARY_WALK!=0) {
+            if (strcmp(FT_SECONDARY_WALK->name,(char *)FT_CURSOR)==0) {
+                FT_MATERIAL=FT_SECONDARY_WALK->handle;
+                *(unsigned long *)(void *)&FT_FACTOR=*(unsigned long *)(void *)&FT_SECONDARY_WALK->factor;
+                break;
+            }
+            FT_SECONDARY_WALK=FT_SECONDARY_WALK->next;
+        }
+        while (*FT_CURSOR!=0) ++FT_CURSOR;
+        ++FT_CURSOR;
+        FT_BYTE_VALUE=ReadNext3dsWord();
+        FT_INDEX=0;
+        if (FT_INDEX<FT_BYTE_VALUE) do {
+            FT_FACE_INDEX=ReadNext3dsWord();
+            FT_MESH->materials[FT_FACE_INDEX]=FT_MATERIAL;
+            ++FT_INDEX;
+        } while (FT_INDEX<FT_BYTE_VALUE);
+        break;
+    case 0x4140:
+        ReadNext3dsWord();
+        FT_TEXCOORDS=(unsigned long *)FT_CURSOR;
+        break;
+    case 0x4160:
+        FT_MATRIX_00=ReadNext3dsFloat();
+        FT_MATRIX_01=ReadNext3dsFloat();
+        FT_MATRIX_02=ReadNext3dsFloat();
+        FT_MATRIX_10=ReadNext3dsFloat();
+        FT_MATRIX_11=ReadNext3dsFloat();
+        FT_MATRIX_12=ReadNext3dsFloat();
+        FT_MATRIX_20=ReadNext3dsFloat();
+        FT_MATRIX_21=ReadNext3dsFloat();
+        FT_MATRIX_22=ReadNext3dsFloat();
+        break;
+    case 0xA000:
+        FT_INDEX=0;
+        do {
+            FT_BYTE_VALUE=(char)(FT_NAME[FT_INDEX++]=ReadNext3dsByte());
+        } while (FT_BYTE_VALUE!=0);
+        break;
+    case 0xA100:
+        FT_INDEX=ReadNext3dsWord();
+        break;
+    case 0xA300:
+        /* Original keeps this base across the scans for the last two writes. */
+        texture_name=FT_CURSOR;
+        FT_INDEX=0;
+        while (FT_CURSOR[FT_INDEX]!=0) ++FT_INDEX;
+        /* Preserve the original backward search, including its assumed dot. */
+        while (FT_CURSOR[FT_INDEX]!='.' || FT_INDEX<=0) --FT_INDEX;
+        if (FT_INDEX==0) break;
+        FT_CURSOR[FT_INDEX+1]='T';
+        texture_name[FT_INDEX+2]='G';
+        texture_name[FT_INDEX+3]='A';
+        FT_HANDLE=LoadAndRegisterIndexedTextureResource((char *)FT_CURSOR,FT_CHUNK_END,FT_RESULT,(long *)FT_COUNTS);
+        break;
+    case 0xA35C:
+        FT_FACTOR=(float)(ReadNext3dsFloat()*3.14159265/180.0);
+        break;
+    case 0xAFFF:
+        *(unsigned long *)(void *)&FT_FACTOR=0;
+        FT_HANDLE=0;
+        while (FT_CURSOR<start+size) Parse3dsChunks();
+        if (FT_HANDLE==0) break;
+        *FT_SECONDARY_CURSOR=(Ft3dsSecondaryNode *)calloc(20,1);
+        FT_INDEX=0;
+        while (FT_NAME[FT_INDEX]!=0) ++FT_INDEX;
+        (*FT_SECONDARY_CURSOR)->name=(char *)calloc(FT_INDEX+1,1);
+        while (FT_INDEX>=0) {
+            (*FT_SECONDARY_CURSOR)->name[FT_INDEX]=FT_NAME[FT_INDEX];
+            --FT_INDEX;
+        }
+        (*FT_SECONDARY_CURSOR)->handle=FT_HANDLE;
+        *(unsigned long *)(void *)&(*FT_SECONDARY_CURSOR)->factor=*(unsigned long *)(void *)&FT_FACTOR;
+        (*FT_SECONDARY_CURSOR)->next=0;
+        FT_SECONDARY_CURSOR=&(*FT_SECONDARY_CURSOR)->next;
+        break;
+    case 0xB002:
+        FT_HANDLE=0;
+        while (FT_CURSOR<start+size) Parse3dsChunks();
+        break;
+    case 0xB010:
+        FT_INDEX=0;
+        do {
+            FT_BYTE_VALUE=ReadNext3dsByte();
+            FT_NAME[FT_INDEX++]=(unsigned char)FT_BYTE_VALUE;
+        } while (FT_BYTE_VALUE!=0);
+        FT_PRIMARY_WALK=FT_PRIMARY_HEAD;
+        while (FT_PRIMARY_WALK!=0) {
+            if (strcmp(FT_PRIMARY_WALK->name,(char *)FT_NAME)==0) {
+                FT_HANDLE=FT_PRIMARY_WALK->handle;
+                break;
+            }
+            FT_PRIMARY_WALK=FT_PRIMARY_WALK->next;
+        }
+        break;
+    case 0xB013:
+        if (FT_HANDLE==0) break;
+        FT_X=ReadNext3dsFloat();
+        FT_Y=ReadNext3dsFloat();
+        FT_Z=ReadNext3dsFloat();
+        GetResourceLookupRecordByIndex(&FT_LOOKUP_X,0);
+        FT_LOOKUP_HANDLE=FT_HANDLE;
+        converted=(long)-(FT_PRIMARY_WALK->matrix[2]*FT_Z+FT_PRIMARY_WALK->matrix[0]*FT_X+FT_PRIMARY_WALK->matrix[1]*FT_Y);
+        FT_LOOKUP_X=(double)converted;
+        converted=(long)-(FT_PRIMARY_WALK->matrix[3]*FT_X+FT_PRIMARY_WALK->matrix[4]*FT_Y+FT_PRIMARY_WALK->matrix[5]*FT_Z);
+        FT_LOOKUP_Y=(double)converted;
+        converted=(long)-(FT_PRIMARY_WALK->matrix[6]*FT_X+FT_PRIMARY_WALK->matrix[7]*FT_Y+FT_PRIMARY_WALK->matrix[8]*FT_Z);
+        FT_LOOKUP_18=0;
+        FT_LOOKUP_1C=0;
+        FT_LOOKUP_20=0;
+        FT_LOOKUP_Z=(double)converted;
+        FT_LOOKUP_RESULT=UpdateResourceLookupRecordSlot(&FT_LOOKUP_X,0);
+        if (FT_LOOKUP_RESULT!=0)
+            AppendDwordToGrowableArray(&FT_RESULT[2],(long *)&FT_COUNTS[2],FT_LOOKUP_RESULT);
+        break;
+    case 0x3D3D:
+        while (FT_CURSOR<start+size) Parse3dsChunks();
+        break;
+    case 0x4700:
+        while (FT_CURSOR<start+size) Parse3dsChunks();
+        break;
+    case 0x4D4D:
+        while (FT_CURSOR<start+size) Parse3dsChunks();
+        break;
+    case 0xA200:
+        while (FT_CURSOR<start+size) Parse3dsChunks();
+        break;
+    case 0xB000:
+        while (FT_CURSOR<start+size) Parse3dsChunks();
+        break;
+    }
+    FT_CURSOR=start+size;
+}
+
+// FUNCTION: FUNWIN 0x00463340
+uint8_t ReadNext3dsByte(void)
+{
+    uint8_t value;
+
+    value = *(uint8_t *)(uintptr_t)FT_3DS_CHUNK_CURSOR;
+    ++FT_3DS_CHUNK_CURSOR;
+
+    return value;
+}
+
+// FUNCTION: FUNWIN 0x00463350
+uint16_t ReadNext3dsWord(void)
+{
+    uint16_t value;
+
+    value = *(uint16_t *)(uintptr_t)FT_3DS_CHUNK_CURSOR;
+    FT_3DS_CHUNK_CURSOR += 2;
+    return value;
+}
+
+// FUNCTION: FUNWIN 0x00463360
+uint32_t ReadNext3dsDword(void)
+{
+    uint32_t value;
+
+    value = *(uint32_t *)(uintptr_t)FT_3DS_CHUNK_CURSOR;
+    FT_3DS_CHUNK_CURSOR += 4;
+    return value;
+}
+
+// FUNCTION: FUNWIN 0x00463370
+float ReadNext3dsFloat(void)
+{
+    float value;
+
+    value = *(float *)(uintptr_t)FT_3DS_CHUNK_CURSOR;
+    FT_3DS_CHUNK_CURSOR += 4;
+    return value;
+}
+
+extern FtAddress32 AllocateMemoryIfNonzero(uint32_t size);
+extern void FreeMemoryIfNonzero(FtAddress32 allocation);
+extern void CopyResourceRecordDeepByIndex(
+    FtCopiedResourceRecord *destination,
+    int32_t index);
+extern int32_t StoreOrRemoveResourceRecordByIndex(
+    const FtCopiedResourceRecord *source,
+    int32_t index);
+extern void ReleaseCopiedResourceRecordAllocations(
+    FtCopiedResourceRecord *record);
+extern void CopyRendererResourceDescriptorDeepByIndex(
+    FtTextureRendererDescriptorView *destination,
+    int32_t index);
+extern int32_t ManageRendererResourceDescriptor(
+    const FtTextureRendererDescriptorView *descriptor,
+    int32_t index);
+extern void ReleaseCopiedRendererResourceDescriptorAllocations(
+    FtTextureRendererDescriptorView *descriptor);
+extern uint32_t LoadFileWithPathPrefix(
+    const char *file_name,
+    const char *path_prefix,
+    FtAddress32 *allocation_out);
+extern void AppendDwordToGrowableArray(
+    FtAddress32 *allocation,
+    int32_t *count,
+    uint32_t value);
+
+// FUNCTION: FUNWIN 0x00463380
+int32_t LoadAndRegisterTextureResource(
+    const char *file_name,
+    const char *path_prefix,
+    FtAddress32 *array_allocations,
+    int32_t *array_counts)
+{
+    int8_t *file_data;
+    FtTextureRendererDescriptorView descriptor;
+    FtCopiedResourceRecord resource_record;
+    int32_t renderer_resource_index;
+    int32_t resource_index;
+
+    (void)LoadFileWithPathPrefix(
+        file_name, path_prefix, (FtAddress32 *)&file_data);
+
+    CopyResourceRecordDeepByIndex(&resource_record, 0);
+    CopyRendererResourceDescriptorDeepByIndex(&descriptor, 0);
+
+    descriptor.name = (FtAddress32)(uintptr_t)file_name;
+    descriptor.row_bytes =
+        ((int32_t)file_data[7] << 8) + (int32_t)file_data[6];
+    descriptor.row_count =
+        ((int32_t)file_data[9] << 8) + (int32_t)file_data[8];
+    descriptor.row_stride = descriptor.row_bytes;
+    descriptor.data = (FtAddress32)(uintptr_t)(file_data + 0x34e);
+
+    renderer_resource_index = ManageRendererResourceDescriptor(&descriptor, 0);
+    ReleaseCopiedRendererResourceDescriptorAllocations(&descriptor);
+    FreeMemoryIfNonzero((FtAddress32)(uintptr_t)file_data);
+
+    resource_record.serialized_block =
+        AllocateMemoryIfNonzero(sizeof(FtTextureResourceReferenceBlock));
+    resource_record.name = (FtAddress32)(uintptr_t)file_name;
+    ((FtTextureResourceReferenceBlock *)(uintptr_t)
+        resource_record.serialized_block)->payload_size = 0x0cu;
+    ((FtTextureResourceReferenceBlock *)(uintptr_t)
+        resource_record.serialized_block)->kind = 1u;
+    ((FtTextureResourceReferenceBlock *)(uintptr_t)
+        resource_record.serialized_block)->renderer_resource_index =
+        renderer_resource_index;
+    ((FtTextureResourceReferenceBlock *)(uintptr_t)
+        resource_record.serialized_block)->unknown_0c = 0u;
+
+    resource_index = StoreOrRemoveResourceRecordByIndex(&resource_record, 0);
+    ReleaseCopiedResourceRecordAllocations(&resource_record);
+    FreeMemoryIfNonzero(resource_record.serialized_block);
+
+    AppendDwordToGrowableArray(
+        &array_allocations[1], &array_counts[1], (uint32_t)resource_index);
+    AppendDwordToGrowableArray(
+        &array_allocations[4], &array_counts[4],
+        (uint32_t)renderer_resource_index);
+    return resource_index;
+}
+
+// FUNCTION: FUNWIN 0x004634D0
+int32_t LoadAndRegisterIndexedTextureResource(
+    const char *file_name,
+    const char *path_prefix,
+    FtAddress32 *array_allocations,
+    int32_t *array_counts)
+{
+    int32_t return_value;
+    uint8_t *file_data;
+    FtTextureRendererDescriptorView descriptor;
+    FtCopiedResourceRecord resource_record;
+    long header_span;
+    int32_t plane_count;
+    int32_t packed_row_width;
+    int32_t renderer_resource_index;
+    int32_t resource_index;
+
+    if (LoadFileWithPathPrefix(
+            file_name, path_prefix, (FtAddress32 *)&file_data) == 0) {
+        return 0;
+    }
+
+    if (file_data[1] != 1 || file_data[0x10] != 8) {
+        FreeMemoryIfNonzero((FtAddress32)(uintptr_t)file_data);
+        return 0;
+    }
+
+    header_span = file_data[0];
+    plane_count = file_data[7];
+    packed_row_width = ((int32_t)file_data[6] << 8) + file_data[5];
+
+    CopyResourceRecordDeepByIndex(&resource_record, 0);
+    CopyRendererResourceDescriptorDeepByIndex(&descriptor, 0);
+
+    descriptor.name = (FtAddress32)(uintptr_t)file_name;
+    descriptor.row_bytes =
+        ((int32_t)file_data[13] << 8) + file_data[12];
+    descriptor.row_count =
+        ((int32_t)file_data[15] << 8) + file_data[14];
+    descriptor.row_stride = descriptor.row_bytes;
+    descriptor.data = (FtAddress32)(uintptr_t)(
+        file_data + header_span +
+        (plane_count * packed_row_width) / 8 + 0x12u);
+
+    renderer_resource_index = ManageRendererResourceDescriptor(&descriptor, 0);
+    ReleaseCopiedRendererResourceDescriptorAllocations(&descriptor);
+    FreeMemoryIfNonzero((FtAddress32)(uintptr_t)file_data);
+
+    resource_record.serialized_block =
+        AllocateMemoryIfNonzero(sizeof(FtTextureResourceReferenceBlock));
+    resource_record.name = (FtAddress32)(uintptr_t)file_name;
+    ((FtTextureResourceReferenceBlock *)(uintptr_t)
+         resource_record.serialized_block)->payload_size = 0x0cu;
+    ((FtTextureResourceReferenceBlock *)(uintptr_t)
+         resource_record.serialized_block)->kind = 1u;
+    ((FtTextureResourceReferenceBlock *)(uintptr_t)
+         resource_record.serialized_block)->renderer_resource_index =
+        renderer_resource_index;
+    ((FtTextureResourceReferenceBlock *)(uintptr_t)
+         resource_record.serialized_block)->unknown_0c = 0u;
+
+    resource_index = StoreOrRemoveResourceRecordByIndex(&resource_record, 0);
+    ReleaseCopiedResourceRecordAllocations(&resource_record);
+    FreeMemoryIfNonzero(resource_record.serialized_block);
+
+    if (array_allocations != 0) {
+        AppendDwordToGrowableArray(
+            &array_allocations[1], &array_counts[1], (uint32_t)resource_index);
+        AppendDwordToGrowableArray(
+            &array_allocations[4], &array_counts[4],
+            (uint32_t)renderer_resource_index);
+    }
+    return_value = resource_index;
+    return return_value;
+}
+
+
+extern FtAddress32 AllocateMemoryIfNonzero(uint32_t size);
+
+// FUNCTION: FUNWIN 0x004636B0
+uint32_t LoadFileWithPathPrefix(
+    const char *file_name,
+    const char *path_prefix,
+    FtAddress32 *allocation_out)
+{
+    char path[256];
+    int32_t file_handle;
+    uint32_t file_size;
+    FtAddress32 allocation;
+
+    strcpy(path, path_prefix);
+    strncat(path, file_name, 0x40u);
+    file_handle = open(path, _O_BINARY);
+    if (file_handle <= 0) {
+        return 0u;
+    }
+
+    file_size = (uint32_t)filelength(file_handle);
+    allocation = AllocateMemoryIfNonzero(file_size);
+    *allocation_out = allocation;
+    (void)read(file_handle, (void *)allocation, file_size);
+    (void)close(file_handle);
+    return file_size;
+}
+
+/* ---- Five-slot allocation records and growable dword arrays, 0x00463760..0x004637E0. */
+
+extern FtAddress32 AllocateMemoryIfNonzero(unsigned long size);
+extern void FreeMemoryIfNonzero(FtAddress32 allocation);
+
+/* Keep the append body first: placing it after both record helpers changes
+ * MSVC 4.2 register allocation in the copy loop (114 instead of 112 bytes). */
+// FUNCTION: FUNWIN 0x00463760
+/* Clear both five-slot blocks; the second block can hold associated counts.
+ * Parameters: first and second are writable 20-byte blocks.
+ * Returns: nothing.
+ */
+void InitializeFiveAllocationRecords(
+    FtFiveAllocationRecord *first,
+    FtFiveAllocationRecord *second)
+{
+    first->allocations[0] = 0;
+    first->allocations[1] = 0;
+    first->allocations[2] = 0;
+    first->allocations[3] = 0;
+    first->allocations[4] = 0;
+
+    second->allocations[0] = 0;
+    second->allocations[1] = 0;
+    second->allocations[2] = 0;
+    second->allocations[3] = 0;
+    second->allocations[4] = 0;
+}
+
+// FUNCTION: FUNWIN 0x00463790
+/* Free the five stored allocations, then the record itself.
+ * Parameters: record is an allocated five-slot record.
+ * Returns: nothing.
+ */
+void ReleaseFiveAllocationRecord(FtFiveAllocationRecord *record)
+{
+    FreeMemoryIfNonzero(record->allocations[0]);
+    FreeMemoryIfNonzero(record->allocations[1]);
+    FreeMemoryIfNonzero(record->allocations[2]);
+    FreeMemoryIfNonzero(record->allocations[3]);
+    FreeMemoryIfNonzero(record->allocations[4]);
+    FreeMemoryIfNonzero((FtAddress32)(uintptr_t)record);
+}
+
+
+// FUNCTION: FUNWIN 0x004637E0
+/* Grow by 50 dwords when count is divisible by 50, then append value.
+ * Parameters: allocation and count are updated; value is the appended word.
+ * Returns: nothing.
+ */
+void AppendDwordToGrowableArray(
+    FtAddress32 *allocation,
+    long *count,
+    unsigned long value)
+{
+    FtAddress32 old_allocation;
+    FtAddress32 new_allocation;
+    long index;
+    unsigned long *old_entries;
+    unsigned long *new_entries;
+
+    old_allocation = *allocation;
+    if ((*count % 50) == 0) {
+        new_allocation = AllocateMemoryIfNonzero(
+            (unsigned long)(*count + 50) * sizeof(unsigned long));
+        old_entries = (unsigned long *)(uintptr_t)old_allocation;
+        new_entries = (unsigned long *)(uintptr_t)new_allocation;
+        index = 0;
+        while (index < *count) {
+            new_entries[index] = old_entries[index];
+            ++index;
+        }
+        FreeMemoryIfNonzero(old_allocation);
+        *allocation = new_allocation;
+    }
+
+    ((unsigned long *)(uintptr_t)*allocation)[*count] = value;
+    ++*count;
+}
+
+// FUNCTION: FUNWIN 0x00463850
+/* Parameters: two unused words. Returns: nothing. Original body is RET. */
+void NoOpRecordStorageArguments(
+    unsigned long unused_first,
+    unsigned long unused_second)
+{
+    (void)unused_first;
+    (void)unused_second;
+}
+
+/* ---- Hash tables and keyed record storage, 0x00463860..0x00463BE0. */
+
+extern unsigned long AllocateMemoryIfNonzero(unsigned long size);
+
+// FUNCTION: FUNWIN 0x00463860
+/*
+ * Find a record payload or allocate payload_size plus twelve bytes if absent.
+ * Only the new allocation address is written through records here.
+ *
+ * Parameters:
+ *   key: key passed to the record lookup.
+ *   records: address of the record-list base address; updated on allocation.
+ *   payload_size: requested payload size in bytes.
+ *   unused: fourth argument, not read by the original routine.
+ * Returns: existing payload address or the new allocation address.
+ */
+unsigned long FindOrAllocateRecordStorage(
+    unsigned long key,
+    unsigned long *records,
+    unsigned long payload_size,
+    unsigned long unused)
+{
+    unsigned long storage;
+
+    storage = FindRecordPayloadByKey(*records, key);
+    if (storage == 0u) {
+        storage = AllocateMemoryIfNonzero(payload_size + 12u);
+        *records = storage;
+    }
+    return storage;
+}
+
+// FUNCTION: FUNWIN 0x00463890
+/*
+ * Follow the linked records until a matching key is found.
+ *
+ * Parameters:
+ *   records: base address; the first record starts four bytes after it.
+ *   key: key compared with each record's first word.
+ * Returns: address twelve bytes after the matching record, or zero if absent.
+ */
+unsigned long FindRecordPayloadByKey(unsigned long records, unsigned long key)
+{
+    unsigned long *record;
+
+    if (records == 0u) {
+        return 0u;
+    }
+    record = (unsigned long *)(unsigned long)(records + 4u);
+    while (record != 0) {
+        if (record[0] == key) {
+            return (unsigned long)(record + 3);
+        }
+        record = (unsigned long *)(unsigned long)record[1];
+    }
+    return 0u;
+}
+// FUNCTION: FUNWIN 0x004638C0
+/*
+ * Hash a terminated string, sign-extending each character byte. Characters
+ * are mixed by 257, 257 then 33 (plus one), in groups of three.
+ *
+ * Parameters:
+ *   text: zero-terminated input string.
+ * Returns: accumulated hash bits, or zero for an empty string.
+ */
+unsigned long ComputeStringHash(const char *text)
+{
+    const signed char *cursor;
+    long hash;
+    signed char character;
+
+    cursor = (const signed char *)text;
+    hash = 0;
+    for (;;) {
+        character = *cursor;
+        if (character == 0) {
+            return (unsigned long)hash;
+        }
+        hash = hash * 257 + character;
+        ++cursor;
+
+        character = *cursor;
+        if (character == 0) {
+            return (unsigned long)hash;
+        }
+        hash = hash * 257 + character;
+        ++cursor;
+
+        character = *cursor;
+        if (character == 0) {
+            return (unsigned long)hash;
+        }
+        hash = hash * 33 + character;
+        ++cursor;
+        ++hash;
+    }
+}
+// FUNCTION: FUNWIN 0x00463910
+/*
+ * Find a hash in the entry array, wrapping the scan at its end.
+ *
+ * Parameters:
+ *   hash: key to find.
+ *   table_data: address of the hash table state.
+ *   slot_out: receives the matching slot; unchanged if no match is found.
+ * Returns: stored value, or zero when an empty slot ends the search.
+ */
+unsigned long FindHashTableValue(
+    unsigned long hash,
+    const void *table_data,
+    long *slot_out)
+{
+    const FtHashTableState *table;
+    long slot;
+
+    table = (const FtHashTableState *)table_data;
+    slot = (long)(hash & table->mask);
+
+    if (slot < table->capacity) {
+        while (slot < table->capacity) {
+            if (((const FtHashTableEntry *)(unsigned long)table->entries)[slot].hash == hash) {
+                *slot_out = slot;
+                return ((const FtHashTableEntry *)(unsigned long)table->entries)[slot].value;
+            }
+            if (((const FtHashTableEntry *)(unsigned long)table->entries)[slot].value == 0) {
+                return 0;
+            }
+            ++slot;
+        }
+    }
+
+    slot = 0;
+    for (;;) {
+        if (((const FtHashTableEntry *)(unsigned long)table->entries)[slot].hash == hash) {
+            *slot_out = slot;
+            return ((const FtHashTableEntry *)(unsigned long)table->entries)[slot].value;
+        }
+        if (((const FtHashTableEntry *)(unsigned long)table->entries)[slot].value == 0) {
+            return 0;
+        }
+        ++slot;
+    }
+}
+
+// FUNCTION: FUNWIN 0x00463990
+/*
+ * Remove a value and compact the surrounding probe cluster.
+ * Shrink the table when its capacity exceeds sixteen and its count is low.
+ *
+ * Parameters:
+ *   hash: supplies the starting slot through the table mask.
+ *   value: stored value to remove.
+ *   table: table state to update.
+ * Returns: nothing.
+ */
+void RemoveHashTableValueAndCompactCluster(
+    unsigned long hash,
+    unsigned long value,
+    FtHashTableState *table)
+{
+    FtHashTableEntry *entries;
+    long mask;
+    long hole;
+    long slot;
+
+    hole = -1;
+    entries = (FtHashTableEntry *)(unsigned long)table->entries;
+    mask = (long)table->mask;
+    slot = (long)hash;
+    slot &= mask;
+
+    if (entries[slot].value != 0) {
+        for (;;) {
+            if (entries[slot].value == value) {
+                hole = slot;
+                entries[slot].value = 0;
+                entries[slot].hash = 0;
+                --table->count;
+                break;
+            }
+
+            ++slot;
+            slot &= mask;
+            if (entries[slot].value == 0) {
+                break;
+            }
+        }
+    }
+
+    if (hole != -1) {
+        long no_move;
+
+        do {
+            long ideal;
+            long scan;
+
+            no_move = 1;
+            mask = (long)table->mask;
+            scan = (hole + 1) & mask;
+            while (entries[scan].value != 0) {
+                ++scan;
+                scan &= mask;
+            }
+            --scan;
+            scan &= mask;
+
+            while (hole != scan) {
+                if (hole > scan) {
+                    ideal = (long)entries[scan].hash;
+                    ideal &= mask;
+                    if (hole > ideal && scan < ideal) {
+                        entries[hole] = entries[scan];
+                        entries[scan].hash = 0;
+                        entries[scan].value = 0;
+                        no_move = 0;
+                        hole = scan;
+                        break;
+                    }
+                } else {
+                    ideal = (long)entries[scan].hash;
+                    ideal &= mask;
+                    if (ideal < hole) {
+                        entries[hole] = entries[scan];
+                        entries[scan].hash = 0;
+                        entries[scan].value = 0;
+                        no_move = 0;
+                        hole = scan;
+                        break;
+                    }
+                }
+
+                --scan;
+                scan &= mask;
+            }
+        } while (no_move != 1);
+    }
+
+    if (table->capacity > 16) {
+        if (table->count * 8 < table->capacity) {
+            ShrinkHashTableAndReinsertEntries(table);
+        }
+    }
+}
+
+// FUNCTION: FUNWIN 0x00463A80
+/*
+ * Insert a hash/value pair in the next empty slot and grow a crowded table.
+ *
+ * Parameters:
+ *   hash: key stored in the selected entry.
+ *   value: nonzero stored value; zero denotes an empty entry.
+ *   table: table state and entry array to update.
+ * Returns: nothing.
+ */
+void InsertHashTableEntry(
+    unsigned long hash,
+    unsigned long value,
+    FtHashTableState *table)
+{
+    unsigned long mask;
+    FtHashTableEntry *entries;
+    unsigned long slot;
+
+    mask = table->mask;
+    slot = hash & mask;
+    entries = (FtHashTableEntry *)table->entries;
+
+    if (entries[slot].value != 0) {
+        do {
+            slot = (slot + 1) & mask;
+        } while (entries[slot].value != 0);
+    }
+
+    entries[slot].hash = hash;
+    entries[slot].value = value;
+    ++table->count;
+
+    if (table->count * 2 > table->capacity) {
+        GrowHashTableAndReinsertEntries(table);
+    }
+}
+
+// FUNCTION: FUNWIN 0x00463AD0
+/*
+ * Double the entry capacity, clear the new array and reinsert occupied entries.
+ *
+ * Parameters:
+ *   table: table whose entry array and mask are replaced.
+ * Returns: nothing.
+ */
+void GrowHashTableAndReinsertEntries(FtHashTableState *table)
+{
+    FtHashTableEntry *old_entries;
+    FtHashTableEntry *new_entries;
+    long old_slot_count;
+    long index;
+
+    old_entries = (FtHashTableEntry *)table->entries;
+    old_slot_count = table->capacity;
+    new_entries = (FtHashTableEntry *)malloc(old_slot_count * 16);
+    table->entries = (unsigned long)new_entries;
+    /* Two new entries per old slot. */
+    for (index = 0; index < old_slot_count; ++index) {
+        new_entries[2 * index].hash = 0;
+        new_entries[2 * index].value = 0;
+        new_entries[2 * index + 1].hash = 0;
+        new_entries[2 * index + 1].value = 0;
+    }
+
+    table->capacity <<= 1;
+    table->mask = table->mask * 2 + 1;
+
+    for (index = 0; index < old_slot_count; ++index) {
+        if (old_entries[index].value != 0) {
+            InsertHashTableEntry(old_entries[index].hash, old_entries[index].value, table);
+        }
+    }
+
+    free(old_entries);
+}
+
+// FUNCTION: FUNWIN 0x00463B50
+/*
+ * Halve the entry capacity, clear the new array and reinsert occupied entries.
+ *
+ * Parameters:
+ *   table: table whose entry array and mask are replaced.
+ * Returns: nothing.
+ */
+void ShrinkHashTableAndReinsertEntries(FtHashTableState *table)
+{
+    FtHashTableEntry *old_entries;
+    FtHashTableEntry *new_entries;
+    long old_slot_count;
+    long index;
+
+    old_entries = (FtHashTableEntry *)table->entries;
+    old_slot_count = table->capacity;
+    new_entries = (FtHashTableEntry *)malloc(((unsigned long)old_slot_count * 8) / 2);
+    table->entries = (unsigned long)new_entries;
+    for (index = 0; index < old_slot_count / 2; ++index) {
+        new_entries[index].hash = 0;
+        new_entries[index].value = 0;
+    }
+
+    /* The mask is halved as a signed long. */
+    table->mask = (long)table->mask / 2;
+    table->capacity /= 2;
+
+    for (index = 0; index < old_slot_count; ++index) {
+        if (old_entries[index].value != 0) {
+            InsertHashTableEntry(old_entries[index].hash, old_entries[index].value, table);
+        }
+    }
+
+    free(old_entries);
+}
+
+// FUNCTION: FUNWIN 0x00463BE0
+/*
+ * Allocate and clear a 128-byte array for sixteen hash entries.
+ *
+ * Parameters:
+ *   state: receives the entry address, capacity sixteen, mask fifteen and count zero.
+ * Returns: nothing.
+ */
+void InitializeStateRecordWith128ByteBuffer(FtHashTableState *state)
+{
+    long index;
+
+    state->entries = AllocateMemoryIfNonzero(128u);
+    for (index = 0; index < 16; ++index) {
+        ((FtHashTableEntry *)state->entries)[index].hash = 0;
+        ((FtHashTableEntry *)state->entries)[index].value = 0;
+    }
+
+    state->mask = 15;
+    state->count = 0;
+    state->capacity = 16;
+}
+
+/* ---- RGB textures, palettes and mesh geometry preparation, 0x00463C30..0x00465CA0. */
+
+#define FT_PENDING (*(long *)(void *)((unsigned char *)&g_FtRendererResourceConversionPending + 0))
+#define FT_PALETTE (*(unsigned char * *)(void *)((unsigned char *)&g_FtRgbPaletteForQuantizedIndexTable + 0))
+#define FT_QUANTIZED (*(unsigned char * *)(void *)((unsigned char *)&g_FtQuantizedRgbPaletteIndexTable + 0))
+#define FT_RGB_SCRATCH ((unsigned char *)(void *)((unsigned char *)&g_FtOpaqueZeroFillRegion_0051FB70 + 0))
+#define FT_GEOMETRY ((FtMeshVertex *)(void *)((unsigned char *)&g_FtObservedAbsoluteData_0051FEB0 + 0))
+#define FT_CORNERS ((FtMeshVertex *)(void *)((unsigned char *)&g_FtObservedAbsoluteData_0051FEF0 + 8))
+extern long g_FtMeshLightLookupIndices[2];
+#define FT_SIGNED_SQUARE_CENTER_POINTER g_FtSignedSquareLookupCenterPointer
+#define FT_SIGNED_SQUARE_CENTER g_FtSignedSquareLookupTable[299]
+#define FT_SIGNED_SQUARES ((const long *)(unsigned long)g_FtSignedSquareLookupCenterPointer)
+
+/* Arithmetic helpers are expanded into their callers; the original ASM
+ * contains these operations directly, without separate helper calls. */
+
+static __inline long FtFixed16ToInteger(long value)
+{
+    /* Signed division gives the original CDQ/AND/ADD/SAR truncation. */
+    return value / 65536;
+}
+
+static __inline double ComputeSquaredDistanceVec3d(
+    const FtVec3d *left,
+    const FtVec3d *right)
+{
+    return (left->y - right->y) * (left->y - right->y) +
+           (left->z - right->z) * (left->z - right->z) +
+           (left->x - right->x) * (left->x - right->x);
+}
+
+// FUNCTION: FUNWIN 0x00463C30
+/*
+ * Construit la table des indices de palette pour les RGB quantifies par pas de 8.
+ *
+ * Parameters:
+ *   palette: palette de 256 triplets RGB.
+ *   output: table de sortie de 32768 indices.
+ * Returns: nothing.
+ */
+void BuildQuantizedRgbPaletteIndexTable(
+    const unsigned char *palette,
+    unsigned char *output)
+{
+    long rgb[3];
+    long red;
+    long green;
+    long blue;
+
+    InitializeSignedSquareLookupTable();
+    red = 0;
+    do {
+        rgb[0] = red;
+        green = 0;
+        do {
+            rgb[1] = green;
+            blue = 0;
+            do {
+                rgb[2] = blue;
+                *output++ = (unsigned char)FindNearestPaletteIndex(
+                    rgb, palette, output);
+                blue += 8;
+            } while (blue < 256);
+            green += 8;
+        } while (green < 256);
+        red += 8;
+    } while (red < 256);
+}
+
+// FUNCTION: FUNWIN 0x00463CA0
+/*
+ * Initialise la table symetrique des carres autour de son centre global.
+ *
+ * Parameters: none.
+ * Returns: nothing.
+ */
+void InitializeSignedSquareLookupTable(void)
+{
+    unsigned long byte_offset;
+    long index;
+    unsigned long center_address;
+
+    center_address = (unsigned long)&FT_SIGNED_SQUARE_CENTER;
+    if (FT_SIGNED_SQUARE_CENTER_POINTER != center_address) {
+        index = 0;
+        FT_SIGNED_SQUARE_CENTER_POINTER = center_address;
+        do {
+            byte_offset = (unsigned long)index * sizeof(long);
+            *(long *)(unsigned long)(
+                FT_SIGNED_SQUARE_CENTER_POINTER + byte_offset) =
+                    index * index;
+            *(long *)(unsigned long)(
+                FT_SIGNED_SQUARE_CENTER_POINTER - byte_offset) =
+                    *(long *)(unsigned long)(
+                        FT_SIGNED_SQUARE_CENTER_POINTER + byte_offset);
+            ++index;
+        } while (index < 300);
+    }
+}
+
+// FUNCTION: FUNWIN 0x00463CF0
+/*
+ * Cherche la couleur de palette dont la distance RGB au carre est minimale.
+ *
+ * Parameters:
+ *   rgb: trois composantes RGB entieres.
+ *   palette: palette de 256 triplets RGB.
+ *   unused_output_cursor: parametre non utilise.
+ * Returns: indice de palette entre 0 et 255.
+ */
+long FindNearestPaletteIndex(
+    const long *rgb,
+    const unsigned char *palette,
+    unsigned char *unused_output_cursor)
+{
+    long best_index;
+    const unsigned char *candidate;
+    long best_distance;
+    long candidate_index;
+    long palette_offset;
+    long distance;
+    const unsigned char *bytes;
+
+    (void)unused_output_cursor;
+    best_distance = 2130706432;
+    palette_offset = 0;
+    candidate_index = 0;
+
+    do {
+        candidate = palette + palette_offset;
+        bytes = candidate;
+        distance = FT_SIGNED_SQUARES[rgb[0] - bytes[0]];
+        if (distance < best_distance) {
+            distance += FT_SIGNED_SQUARES[rgb[1] - bytes[1]];
+            if (distance < best_distance) {
+                distance += FT_SIGNED_SQUARES[rgb[2] - bytes[2]];
+                if (distance < best_distance) {
+                    best_index = candidate_index;
+                    best_distance = distance;
+                }
+            }
+        }
+        palette_offset += 3;
+        ++candidate_index;
+    } while (candidate_index < 256);
+
+    return best_index;
+}
+
+// FUNCTION: FUNWIN 0x00463D90
+/*
+ * Convertit des lignes RGB24 en pixels RGB565.
+ *
+ * Parameters:
+ *   source: pixels RGB24 en entree.
+ *   width: nombre de pixels par ligne.
+ *   height: nombre de lignes.
+ *   source_stride: pas entre lignes source, en octets.
+ *   destination: pixels RGB565 en sortie.
+ *   destination_stride: pas entre lignes destination, en octets.
+ *   unused_table: parametre non utilise.
+ * Returns: nothing.
+ */
+void ConvertRgb24RowsToRgb565(
+    const unsigned char *source,
+    long width,
+    long height,
+    long source_stride,
+    unsigned short *destination,
+    long destination_stride,
+    const void *unused_table)
+{
+    long row;
+    long column;
+    unsigned short *destination_pixel;
+    const unsigned char *source_pixel;
+
+    (void)unused_table;
+    for (row = 0; row < height; ++row) {
+        source_pixel = source;
+        destination_pixel = destination;
+        for (column = 0; column < width; ++column) {
+            *destination_pixel++ =
+                (unsigned short)(((unsigned short)(source_pixel[0] & 0xF8u) << 8) +
+                           ((unsigned short)(source_pixel[1] & 0xFCu) << 3) +
+                           ((unsigned short)source_pixel[2] >> 3));
+            source_pixel += 3;
+        }
+        source += source_stride;
+        destination = (unsigned short *)
+            ((unsigned char *)destination + destination_stride);
+    }
+}
+
+// FUNCTION: FUNWIN 0x00463E00
+/*
+ * Prepare les ressources, la geometrie et les textures du record selectionne.
+ *
+ * Parameters:
+ *   input: record de recherche fournissant position et indice de ressource.
+ * Returns: nothing.
+ */
+void PrepareRendererResourcesForLookup(FtResourceLookupRecord *input)
+{
+    FtMeshResourceLocals l;
+    FtPreparedMesh *mesh;
+    long index;
+    long *light_cursor;
+    long width,height;
+    long multiplier;
+    long exponent;
+    long remaining;
+    unsigned char *segment1,*segment2;
+    FtVec3d *direction;
+    FtMeshVertex *vertex;
+    float *length;
+    float *uv;
+    long uv_count;
+    float delta_x,delta_y,delta_z,delta_u,delta_v;
+    float fraction_a,fraction_b;
+    double distance;
+
+    l.pixel45=45;
+    l.light_count=0;
+    if (FT_PENDING!=1) return;
+    InitializeResourceRecordByVariant(&l.resource,input->resource_index);
+    if (l.resource.variant_34!=2) return;
+    FT_PENDING=0;
+    l.control=(float *)l.resource.payload_38;
+    l.texture_reference.kind=1;
+    l.texture_reference.index=0;
+    l.texture_reference.size=12;
+    l.texture_reference.field_0c=0;
+    CopyRendererResourceDescriptorDeepByIndex(&l.default_pixel_descriptor,0);
+    l.default_pixel_descriptor.width=1;
+    l.default_pixel_descriptor.height=1;
+    l.default_pixel_descriptor.data=(unsigned char *)&l.pixel45;
+    l.default_pixel_descriptor.owned_name=0;
+    l.default_descriptor=ManageRendererResourceDescriptor(&l.default_pixel_descriptor,0);
+    light_cursor=g_FtMeshLightLookupIndices;
+    /* Continue after the previous slot, as the original ESI loop does.
+     * The original tests `index != -1` twice: once to skip the body and
+     * once more at the bottom of the loop (do/while form). */
+    index=0;
+    do {
+        index=FindNextOccupiedResourceLookupSlot(index);
+        if (index!=-1) {
+            GetResourceLookupRecordByIndex(&l.lookup,index);
+            InitializeResourceRecordByVariant(&l.resource,l.lookup.resource_index);
+            if (l.resource.variant_34==3) {
+                *light_cursor++=index;
+                ++l.light_count;
+            }
+            ReleaseResourceRecordPayloadAllocations(&l.resource);
+        }
+    } while (index!=-1);
+    l.lookup_index=0;
+    for (;;) {
+        l.lookup_index=FindNextOccupiedResourceLookupSlot(l.lookup_index);
+        if (l.lookup_index==-1) return;
+        if (l.lookup_index==0) continue;
+        GetResourceLookupRecordByIndex(&l.lookup,l.lookup_index);
+        if (l.lookup.resource_index==0) continue;
+        InitializeResourceRecordByVariant(&l.resource,l.lookup.resource_index);
+        if (l.resource.variant_34==1) {
+            mesh=(FtPreparedMesh *)l.resource.payload_38;
+            l.face_index=0;
+            l.face_count=&mesh->face_count;
+            if (*l.face_count>0) {
+                l.uv_offset=0;
+                l.material_offset=0;
+                do {
+                    ComputeTriangleGeometryBasis(&l.lookup,mesh,l.face_index);
+                    l.point0.x=FT_GEOMETRY[0].x;
+                    l.point0.y=FT_GEOMETRY[0].y;
+                    l.point0.z=FT_GEOMETRY[0].z;
+                    l.point1.x=FT_GEOMETRY[1].x;
+                    l.point1.y=FT_GEOMETRY[1].y;
+                    l.point1.z=FT_GEOMETRY[1].z;
+                    l.point2.x=FT_GEOMETRY[2].x;
+                    l.point2.y=FT_GEOMETRY[2].y;
+                    l.point2.z=FT_GEOMETRY[2].z;
+                    ComputeNormalizedDifferenceCrossProduct(&l.point0,&l.point1,&l.point2,&l.normal);
+                    NormalizeVec3dInPlace(&l.normal);
+                    l.point0.x=FT_CORNERS[0].x;
+                    l.point0.y=FT_CORNERS[0].y;
+                    l.point0.z=FT_CORNERS[0].z;
+                    l.point1.x=FT_CORNERS[1].x;
+                    l.point1.y=FT_CORNERS[1].y;
+                    l.point1.z=FT_CORNERS[1].z;
+                    l.point2.x=FT_CORNERS[2].x;
+                    l.point2.y=FT_CORNERS[2].y;
+                    l.point2.z=FT_CORNERS[2].z;
+                    l.point3.x=FT_CORNERS[3].x;
+                    l.point3.y=FT_CORNERS[3].y;
+                    l.point3.z=FT_CORNERS[3].z;
+                    l.distance_a.real=(float)DistanceVec3d(&l.point0,&l.point1);
+                    l.distance_b.real=(float)DistanceVec3d(&l.point0,&l.point3);
+                    width=(long)(l.distance_a.real/30.0f+1.0);
+                    height=(long)(l.distance_b.real/30.0f+1.0);
+                    fraction_a=(width*30.0f)/l.distance_a.real;
+                    fraction_b=(height*30.0f)/l.distance_b.real;
+                    multiplier=1;
+                    if ((height>128)|(width>128)) {
+                        do {
+                            multiplier+=multiplier;
+                            width=(width+1)/2;
+                            height=(height+1)/2;
+                            fraction_a=((float)multiplier*width*30.0f)/l.distance_a.real;
+                            fraction_b=((float)multiplier*height*30.0f)/l.distance_b.real;
+                        } while ((height>128)|(width>128));
+                    }
+                    l.corner_c[0]=(FT_CORNERS[3].x-FT_CORNERS[0].x)*fraction_b+FT_CORNERS[0].x;
+                    l.corner_c[1]=(FT_CORNERS[3].y-FT_CORNERS[0].y)*fraction_b+FT_CORNERS[0].y;
+                    l.corner_c[2]=(FT_CORNERS[3].z-FT_CORNERS[0].z)*fraction_b+FT_CORNERS[0].z;
+                    l.corners[3].x=FT_CORNERS[0].x;
+                    l.corners[3].y=FT_CORNERS[0].y;
+                    l.corners[3].z=FT_CORNERS[0].z;
+                    delta_x=(FT_CORNERS[1].x-FT_CORNERS[0].x)*fraction_a;
+                    l.corners[2].x=FT_CORNERS[0].x+delta_x;
+                    delta_y=(FT_CORNERS[1].y-FT_CORNERS[0].y)*fraction_a;
+                    l.corners[2].y=FT_CORNERS[0].y+delta_y;
+                    delta_z=(FT_CORNERS[1].z-FT_CORNERS[0].z)*fraction_a;
+                    l.corners[2].z=FT_CORNERS[0].z+delta_z;
+                    l.corners[1].x=delta_x+l.corner_c[0];
+                    l.corners[1].y=delta_y+l.corner_c[1];
+                    l.corners[1].z=delta_z+l.corner_c[2];
+                    l.corners[0].x=l.corner_c[0];
+                    l.corners[0].y=l.corner_c[1];
+                    l.corners[0].z=l.corner_c[2];
+                    l.centroid.x=(FT_GEOMETRY[1].x+FT_GEOMETRY[2].x+FT_GEOMETRY[0].x)/3.0f;
+                    l.centroid.y=(FT_GEOMETRY[0].y+FT_GEOMETRY[1].y+FT_GEOMETRY[2].y)/3.0f;
+                    l.centroid.z=(FT_GEOMETRY[1].z+FT_GEOMETRY[2].z+FT_GEOMETRY[0].z)/3.0f;
+                    distance=DistanceVec3d(&input->position,&l.centroid);
+                    l.wide_temp.denominator=l.control[11]/256.0;
+                    l.fraction_a.real=(float)(distance/l.wide_temp.denominator);
+                    if (l.fraction_a.real>1.0f) {
+                        exponent=0;
+                        while (l.fraction_a.real>1.0f) {
+                            l.fraction_a.real=(float)(l.fraction_a.real/2.0);
+                            ++exponent;
+                        }
+                    } else {
+                        exponent=-1;
+                        while (l.fraction_a.real<1.0f) {
+                            l.fraction_a.real*=2.0f;
+                            --exponent;
+                        }
+                    }
+                    l.scale=(float)(pow(2.0,(double)exponent)*l.wide_temp.denominator);
+                    l.wide_temp.real=l.control[11]*l.distance_a.real;
+                    l.fraction_a.real=l.control[11]*l.distance_b.real;
+                    width=(long)(l.wide_temp.real/(l.scale*256.0f)+1.0);
+                    height=(long)(l.fraction_a.real/(l.scale*256.0f)+1.0);
+                    if (height==0) height=1;
+                    if (width==0) width=1;
+                    while ((height|width)>=128) {
+                        l.scale*=2.0f;
+                        width=(long)(l.wide_temp.real/(l.scale*256.0f)+1.0);
+                        height=(long)(l.fraction_a.real/(l.scale*256.0f)+1.0);
+                    }
+                    /* FIDIVR at +0x7AA/+0x7B4 puts the integer extent in the numerator. */
+                    fraction_a=(float)width/(l.wide_temp.real/(l.scale*256.0f));
+                    fraction_b=(float)height/(l.fraction_a.real/(l.scale*256.0f));
+                    *(unsigned long *)(void *)&l.mapping[0].x=*(unsigned long *)(void *)&FT_CORNERS[0].x;
+                    *(unsigned long *)(void *)&l.mapping[0].y=*(unsigned long *)(void *)&FT_CORNERS[0].y;
+                    *(unsigned long *)(void *)&l.mapping[0].z=*(unsigned long *)(void *)&FT_CORNERS[0].z;
+                    *(unsigned long *)(void *)&l.mapping[0].u=*(unsigned long *)(void *)&FT_CORNERS[0].u;
+                    *(unsigned long *)(void *)&l.mapping[0].v=*(unsigned long *)(void *)&FT_CORNERS[0].v;
+                    delta_x=(FT_CORNERS[1].x-FT_CORNERS[0].x)*fraction_a;
+                    l.mapping[1].x=FT_CORNERS[0].x+delta_x;
+                    delta_y=(FT_CORNERS[1].y-FT_CORNERS[0].y)*fraction_a;
+                    l.mapping[1].y=FT_CORNERS[0].y+delta_y;
+                    delta_z=(FT_CORNERS[1].z-FT_CORNERS[0].z)*fraction_a;
+                    l.mapping[1].z=FT_CORNERS[0].z+delta_z;
+                    delta_u=(FT_CORNERS[1].u-FT_CORNERS[0].u)*fraction_a;
+                    l.mapping[1].u=FT_CORNERS[0].u+delta_u;
+                    delta_v=(FT_CORNERS[1].v-FT_CORNERS[0].v)*fraction_a;
+                    l.mapping[1].v=FT_CORNERS[0].v+delta_v;
+                    l.mapping[3].x=(FT_CORNERS[3].x-FT_CORNERS[0].x)*fraction_b+FT_CORNERS[0].x;
+                    l.mapping[3].y=(FT_CORNERS[3].y-FT_CORNERS[0].y)*fraction_b+FT_CORNERS[0].y;
+                    l.mapping[3].z=(FT_CORNERS[3].z-FT_CORNERS[0].z)*fraction_b+FT_CORNERS[0].z;
+                    l.mapping[3].u=(FT_CORNERS[3].u-FT_CORNERS[0].u)*fraction_b+FT_CORNERS[0].u;
+                    l.mapping[3].v=(FT_CORNERS[3].v-FT_CORNERS[0].v)*fraction_b+FT_CORNERS[0].v;
+                    l.mapping[2].x=delta_x+l.mapping[3].x;
+                    l.mapping[2].y=delta_y+l.mapping[3].y;
+                    l.mapping[2].z=delta_z+l.mapping[3].z;
+                    l.mapping[2].u=delta_u+l.mapping[3].u;
+                    l.mapping[2].v=delta_v+l.mapping[3].v;
+                    CopyResourceRecordDeepByIndex(&l.material,*(long *)((unsigned char *)mesh->materials+l.material_offset));
+                    if (l.material.serialized!=0 && l.material.serialized[1]==1)
+                        CopyRendererResourceDescriptorDeepByIndex(&l.descriptor,l.material.serialized[2]);
+                    else
+                        CopyRendererResourceDescriptorDeepByIndex(&l.descriptor,l.default_descriptor);
+                    FillRgb24RectangleWith12(FT_RGB_SCRATCH,width,height,768);
+                    if (l.light_count>0) {
+                        light_cursor=g_FtMeshLightLookupIndices;
+                        remaining=l.light_count;
+                        do {
+                            GetResourceLookupRecordByIndex(&l.light_lookup,*light_cursor++);
+                            InitializeResourceRecordByVariant(&l.light_resource,l.light_lookup.resource_index);
+                            GenerateRgb24TextureFromGeometry(width,height,FT_RGB_SCRATCH,
+                                &l.corners[3],&l.corners[2],&l.corners[1],&l.corners[0],
+                                &l.normal,&l.light_lookup.position,(const void *)input,(const void *)&l.material);
+                            ReleaseResourceRecordPayloadAllocations(&l.light_resource);
+                        } while (--remaining!=0);
+                    }
+                    segment1=FT_RGB_SCRATCH+height*768;
+                    ConvertPaletteIndexRowsToRgb24(l.descriptor.data,l.descriptor.width,l.descriptor.height,l.descriptor.stride,segment1,768,FT_PALETTE);
+                    l.descriptor.data=segment1;
+                    l.descriptor.stride=256;
+                    segment2=FT_RGB_SCRATCH+(l.descriptor.height+height)*768;
+                    MultiplyWrappedRgb24Rectangle((long)segment1,0,0,l.descriptor.width,l.descriptor.height,768,
+                        FT_RGB_SCRATCH,0,0,width,height,768,segment2,width,height,768,l.mapping,&l.descriptor);
+                    l.distance_a.integer=width;
+                    l.distance_b.integer=height;
+                    width+=height;
+                    segment1=FT_RGB_SCRATCH+(l.descriptor.height+width)*768;
+                    ConvertRgb24RowsToPaletteIndices(segment2,l.distance_a.integer,l.distance_b.integer,768,segment1,256,FT_QUANTIZED);
+                    ReleaseCopiedRendererResourceDescriptorAllocations(&l.descriptor);
+                    CopyRendererResourceDescriptorDeepByIndex(&l.descriptor,0);
+                    l.descriptor.data=segment1;
+                    l.descriptor.width=l.distance_a.integer;
+                    l.descriptor.height=l.distance_b.integer;
+                    l.descriptor.stride=256;
+                    l.wide_temp.integer=ManageRendererResourceDescriptor(&l.descriptor,0);
+                    ReleaseCopiedRendererResourceDescriptorAllocations(&l.descriptor);
+                    vertex=FT_GEOMETRY;
+                    length=l.lengths;
+                    direction=l.directions;
+                    do {
+                        direction->x=vertex->x-l.mapping[0].x;
+                        direction->y=vertex->y-l.mapping[0].y;
+                        direction->z=vertex->z-l.mapping[0].z;
+                        *length++=(float)LengthVec3d(direction);
+                        vertex++;
+                        NormalizeVec3dInPlace(direction++);
+                    } while (direction<l.directions+3);
+                    l.edge_a.x=l.mapping[1].x-l.mapping[0].x;
+                    l.edge_a.y=l.mapping[1].y-l.mapping[0].y;
+                    l.edge_a.z=l.mapping[1].z-l.mapping[0].z;
+                    l.edge_b.x=l.mapping[3].x-l.mapping[0].x;
+                    l.edge_b.y=l.mapping[3].y-l.mapping[0].y;
+                    l.edge_b.z=l.mapping[3].z-l.mapping[0].z;
+                    l.fraction_a.real=(float)LengthVec3d(&l.edge_a);
+                    l.distance_a.real=(float)LengthVec3d(&l.edge_b);
+                    NormalizeVec3dInPlace(&l.edge_a);
+                    NormalizeVec3dInPlace(&l.edge_b);
+                    *(float *)((unsigned char *)mesh->uv+l.uv_offset+0)=(float)(DotVec3d(&l.edge_a,&l.directions[0])*l.lengths[0]/l.fraction_a.real);
+                    *(float *)((unsigned char *)mesh->uv+l.uv_offset+4)=(float)(DotVec3d(&l.edge_b,&l.directions[0])*l.lengths[0]/l.distance_a.real);
+                    *(float *)((unsigned char *)mesh->uv+l.uv_offset+8)=(float)(DotVec3d(&l.edge_a,&l.directions[1])*l.lengths[1]/l.fraction_a.real);
+                    *(float *)((unsigned char *)mesh->uv+l.uv_offset+12)=(float)(DotVec3d(&l.edge_b,&l.directions[1])*l.lengths[1]/l.distance_a.real);
+                    *(float *)((unsigned char *)mesh->uv+l.uv_offset+16)=(float)(DotVec3d(&l.edge_a,&l.directions[2])*l.lengths[2]/l.fraction_a.real);
+                    *(float *)((unsigned char *)mesh->uv+l.uv_offset+20)=(float)(DotVec3d(&l.edge_b,&l.directions[2])*l.lengths[2]/l.distance_a.real);
+                    /* Preserve the original two ordered comparisons and exact
+                     * replacement bits; the upper test is against the mapped double. */
+                    uv=(float *)((unsigned char *)mesh->uv+l.uv_offset);
+                    uv_count=6;
+                    do {
+                        if (*uv>1.0) *uv=0.999999;
+                        if (0.0>*uv) *uv=1e-7;
+                        ++uv;
+                    } while (--uv_count!=0);
+                    l.texture_reference.index=l.wide_temp.integer;
+                    l.material.serialized=(unsigned long *)&l.texture_reference;
+                    *(long *)((unsigned char *)mesh->materials+l.material_offset)=StoreOrRemoveResourceRecordByIndex(&l.material,0);
+                    ReleaseCopiedResourceRecordAllocations(&l.material);
+                    ++l.face_index;
+                    l.uv_offset+=24;
+                    l.material_offset+=4;
+                } while (*l.face_count>l.face_index);
+            }
+            l.lookup.resource_index=StoreRendererResourceRecord((unsigned long)&l.resource,0);
+            UpdateResourceLookupRecordSlot(&l.lookup,l.lookup_index);
+        }
+        ReleaseResourceRecordPayloadAllocations(&l.resource);
+    }
+}
+
+// FUNCTION: FUNWIN 0x00464CB0
+/*
+ * Convertit des lignes RGB24 en indices de palette quantifiee.
+ *
+ * Parameters:
+ *   source: pixels RGB24 en entree.
+ *   width: nombre de pixels par ligne.
+ *   height: nombre de lignes.
+ *   source_stride: pas entre lignes source, en octets.
+ *   destination: indices de palette en sortie.
+ *   destination_stride: pas entre lignes destination, en octets.
+ *   quantized_palette_indices: table de 32768 indices RGB quantifies.
+ * Returns: nothing.
+ */
+void ConvertRgb24RowsToPaletteIndices(
+    const unsigned char *source,
+    long width,
+    long height,
+    long source_stride,
+    unsigned char *destination,
+    long destination_stride,
+    const unsigned char *quantized_palette_indices)
+{
+    long row;
+    long column;
+    unsigned char *destination_pixel;
+    const unsigned char *source_pixel;
+
+    for (row = 0; row < height; ++row) {
+        source_pixel = source;
+        destination_pixel = destination;
+        for (column = 0; column < width; ++column) {
+            *destination_pixel++ = quantized_palette_indices[
+                ((unsigned long)(source_pixel[0] & 0xF8u) << 7) +
+                ((unsigned long)(source_pixel[1] & 0xF8u) << 2) +
+                ((unsigned long)source_pixel[2] >> 3)];
+            source_pixel += 3;
+        }
+        source += source_stride;
+        destination += destination_stride;
+    }
+}
+
+// FUNCTION: FUNWIN 0x00464D30
+/*
+ * Multiplie les composantes RGB par une image echantillonnee avec bouclage.
+ *
+ * Parameters:
+ *   unused_01: parametre non utilise.
+ *   unused_02: parametre non utilise.
+ *   unused_03: parametre non utilise.
+ *   unused_04: parametre non utilise.
+ *   unused_05: parametre non utilise.
+ *   unused_06: parametre non utilise.
+ *   source_pixels: pixels RGB24 source.
+ *   source_x: debut horizontal source.
+ *   source_y: debut vertical source.
+ *   source_x_end: borne horizontale source.
+ *   source_y_end: borne verticale source.
+ *   source_stride: pas de ligne source, en octets.
+ *   destination_pixels: pixels RGB24 de sortie.
+ *   width: largeur de sortie, en pixels.
+ *   height: hauteur de sortie, en pixels.
+ *   destination_stride: pas de ligne destination, en octets.
+ *   mapping: coordonnees de correspondance UV.
+ *   mapped_image: image utilisee comme multiplicateur.
+ * Returns: nothing.
+ */
+void MultiplyWrappedRgb24Rectangle(
+    long unused_01,
+    long unused_02,
+    long unused_03,
+    long unused_04,
+    long unused_05,
+    long unused_06,
+    const unsigned char *source_pixels,
+    long source_x,
+    long source_y,
+    long source_x_end,
+    long source_y_end,
+    long source_stride,
+    unsigned char *destination_pixels,
+    long width,
+    long height,
+    long destination_stride,
+    const FtRgb24MappingCorners *mapping,
+    const FtRgb24ImageDescriptor *mapped_image)
+{
+    /* The dimensions die before scanning. Reusing their stack words restores
+     * the measured MSVC 4.2 homes without adding an artificial context. */
+    float product;
+    FtScalarTemp width_temp;
+    FtScalarTemp height_temp;
+    long mapped_width_fixed;
+    long mapped_v_dx;
+    int mapped_u_dx;
+    long mapped_u;
+    long mapped_v_dy;
+    long mapped_u_dy;
+    long source_y_dy;
+    long source_x_dx;
+    long mapped_height_fixed;
+    long mapped_v;
+    int mapped_stride;
+    int row;
+    int current_source_y;
+    const unsigned char *mapped_pixels;
+
+    (void)unused_01;
+    (void)unused_02;
+    (void)unused_03;
+    (void)unused_04;
+    (void)unused_06;
+    (void)unused_05;
+
+    width_temp.real = (float)mapped_image->width_04;
+    /* Separate assignments retain the original multiply-before-divide order. */
+    product = mapping->u1_20 - mapping->u0_0c;
+    product *= width_temp.real;
+    mapped_u_dx = (long)((product / (float)width) * 65536.0f);
+    height_temp.real = (float)mapped_image->height_08;
+    product = mapping->u2_48 - mapping->u0_0c;
+    product *= height_temp.real;
+    mapped_u_dy = (long)((product / (float)height) * 65536.0f);
+    product = mapping->v1_24 - mapping->v0_10;
+    product *= width_temp.real;
+    mapped_v_dx = (long)((product / (float)width) * 65536.0f);
+    product = mapping->v2_4c - mapping->v0_10;
+    product *= height_temp.real;
+    mapped_v_dy = (long)((product / (float)height) * 65536.0f);
+
+    source_x_dx = ((source_x_end << 16) - source_x) / width;
+    source_y_dy = ((source_y_end << 16) - source_y) / height;
+    mapped_width_fixed = mapped_image->width_04 << 16;
+    mapped_height_fixed = mapped_image->height_08 << 16;
+
+    mapped_stride = mapped_image->row_stride_14;
+    while (mapped_u_dx > mapped_width_fixed) {
+        mapped_u_dx -= mapped_width_fixed;
+    }
+    while (mapped_u_dx < 0) {
+        mapped_u_dx += mapped_width_fixed;
+    }
+    while (mapped_v_dx > mapped_height_fixed) {
+        mapped_v_dx -= mapped_height_fixed;
+    }
+    while (mapped_v_dx < 0) {
+        mapped_v_dx += mapped_height_fixed;
+    }
+    while (mapped_u_dy > mapped_width_fixed) {
+        mapped_u_dy -= mapped_width_fixed;
+    }
+    while (mapped_u_dy < 0) {
+        mapped_u_dy += mapped_width_fixed;
+    }
+    while (mapped_v_dy > mapped_height_fixed) {
+        mapped_v_dy -= mapped_height_fixed;
+    }
+    while (mapped_v_dy < 0) {
+        mapped_v_dy += mapped_height_fixed;
+    }
+
+    mapped_u = (long)(mapping->u0_0c * width_temp.real *
+                         65536.0f);
+    mapped_v = (long)(mapping->v0_10 * height_temp.real *
+                         65536.0f);
+    while (mapped_u > mapped_width_fixed) {
+        mapped_u %= mapped_width_fixed;
+    }
+    while (mapped_u < 0) {
+        mapped_u += mapped_width_fixed;
+    }
+    while (mapped_v > mapped_height_fixed) {
+        mapped_v %= mapped_height_fixed;
+    }
+    while (mapped_v < 0) {
+        mapped_v += mapped_height_fixed;
+    }
+
+    current_source_y = source_y;
+    mapped_pixels = mapped_image->pixels_10;
+    if (0 >= height) {
+        return;
+    }
+
+    row = height;
+    do {
+        long current_source_x;
+        long current_u;
+        long current_v;
+        unsigned char *destination;
+        long column;
+
+        current_source_x = source_x;
+        current_u = mapped_u;
+        current_v = mapped_v;
+        destination = destination_pixels;
+        /* On the original x86 target this word now holds the source row. */
+        width_temp.integer = (long)source_pixels +
+                             FtFixed16ToInteger(current_source_y) * source_stride;
+
+        if (width > 0) {
+            column = width;
+            do {
+                const unsigned char *source;
+                /* This order reduces the measured RGB allocation mismatch. */
+                long blue;
+                int green;
+                long red;
+                unsigned long mapped_blue;
+
+                /* The consumed height word successively holds the X byte
+                 * offset, mapped pixel address and zero-extended blue byte. */
+                height_temp.integer = FtFixed16ToInteger(current_source_x) * 3;
+                source = (const unsigned char *)(width_temp.integer +
+                                                height_temp.integer);
+                /* The mapped stride counts pixels; RGB triples follow the sum. */
+                height_temp.integer = (long)mapped_pixels +
+                         (FtFixed16ToInteger(current_v) * mapped_stride +
+                          FtFixed16ToInteger(current_u)) * 3;
+
+                red = ((unsigned long)source[0] *
+                       (unsigned long)((const unsigned char *)height_temp.integer)[0]) >> 7;
+                green = ((unsigned long)source[1] *
+                         (unsigned long)((const unsigned char *)height_temp.integer)[1]) >> 7;
+                mapped_blue = ((const unsigned char *)height_temp.integer)[2];
+                height_temp.integer = 0;
+                *(unsigned char *)&height_temp.integer = source[2];
+                blue = (mapped_blue * (unsigned long)height_temp.integer) >> 7;
+                if (red < 256) {
+                    destination[0] = (unsigned char)red;
+                } else {
+                    destination[0] = 255;
+                }
+                if (green < 256) {
+                    destination[1] = (unsigned char)green;
+                } else {
+                    destination[1] = 255;
+                }
+                if (blue < 256) {
+                    destination[2] = (unsigned char)blue;
+                } else {
+                    destination[2] = 255;
+                }
+
+                destination += 3;
+                current_u += mapped_u_dx;
+                current_v += mapped_v_dx;
+                current_source_x += source_x_dx;
+                if (current_v > mapped_height_fixed) {
+                    current_v -= mapped_height_fixed;
+                }
+                if (current_u > mapped_width_fixed) {
+                    current_u -= mapped_width_fixed;
+                }
+            } while (--column != 0);
+        }
+
+        current_source_y += source_y_dy;
+        mapped_u += mapped_u_dy;
+        mapped_v += mapped_v_dy;
+        if (mapped_height_fixed < mapped_v) {
+            mapped_v -= mapped_height_fixed;
+        }
+        if (mapped_u > mapped_width_fixed) {
+            mapped_u -= mapped_width_fixed;
+        }
+        destination_pixels += destination_stride;
+    } while (--row != 0);
+}
+
+
+// FUNCTION: FUNWIN 0x00465120
+/*
+ * Remplit un rectangle RGB24 avec la valeur 12 pour chaque composante.
+ *
+ * Parameters:
+ *   destination: tampon RGB24 de sortie.
+ *   width: largeur du rectangle, en pixels.
+ *   height: hauteur du rectangle, en pixels.
+ *   row_stride: pas de ligne, en octets.
+ * Returns: nothing.
+ */
+void FillRgb24RectangleWith12(
+    unsigned char *destination,
+    long width,
+    long height,
+    long row_stride)
+{
+    long remaining;
+    long gap;
+
+    if (height <= 0) {
+        return;
+    }
+
+    /* Keep the row gap separate and advance the parameter directly:
+     * MSVC then loads stride/width/destination in the original order. */
+    gap = row_stride;
+    gap -= width * 3;
+    do {
+        if (width > 0) {
+            remaining = width;
+            do {
+                destination[0] = 12;
+                destination += 3;
+                --remaining;
+                destination[-2] = 12;
+                destination[-1] = 12;
+            } while (remaining != 0);
+        }
+        destination += gap;
+    } while (--height != 0);
+}
+
+// FUNCTION: FUNWIN 0x00465160
+/*
+ * Convertit des lignes d indices de palette en triplets RGB24.
+ *
+ * Parameters:
+ *   source: indices de palette source.
+ *   width: nombre de pixels par ligne.
+ *   height: nombre de lignes.
+ *   source_stride: pas entre lignes source, en octets.
+ *   destination: pixels RGB24 en sortie.
+ *   destination_stride: pas entre lignes destination, en octets.
+ *   palette: palette de 256 triplets RGB.
+ * Returns: nothing.
+ */
+void ConvertPaletteIndexRowsToRgb24(
+    const unsigned char *source,
+    long width,
+    long height,
+    long source_stride,
+    unsigned char *destination,
+    long destination_stride,
+    const unsigned char *palette)
+{
+    unsigned long palette_offset;
+    long row;
+    long column;
+    long source_row_skip;
+    long destination_row_skip;
+
+    if (height > 0) {
+        source_row_skip = source_stride - width;
+        destination_row_skip = destination_stride - width * 3;
+        row = height;
+        do {
+            if (width > 0) {
+                column = width;
+                do {
+                    palette_offset = (unsigned long)*source;
+                    destination += 3;
+                    ++source;
+                    palette_offset *= 3;
+                    destination[-3] = palette[palette_offset];
+                    destination[-2] = palette[palette_offset + 1];
+                    destination[-1] = palette[palette_offset + 2];
+                } while (--column != 0);
+            }
+            source += source_row_skip;
+            destination += destination_row_skip;
+        } while (--row != 0);
+    }
+}
+
+
+// FUNCTION: FUNWIN 0x004651E0
+/*
+ * Calcule la geometrie et les coordonnees de texture de la face selectionnee.
+ *
+ * Parameters:
+ *   lookup: record fournissant la translation.
+ *   mesh: tableaux de sommets, faces et UV.
+ *   face_index: indice de la face dans le maillage.
+ * Returns: nothing.
+ */
+void ComputeTriangleGeometryBasis(const FtResourceLookupRecord *lookup,
+    const FtPreparedMesh *mesh, long face_index)
+{
+    double x=lookup->position.x, y=lookup->position.y, z=lookup->position.z;
+    float distance, maximum;
+    FtVec3d *point_b;
+    /* Keep this remainder before the first vector call: ordinary storage
+     * lets MSVC defer it, changing subsequent vector and scalar slots. */
+    long index_b;
+    long index_c,index_a;
+    FtVec3d work_a,work_b,points[3],point_d,point_e;
+    FtVec3d *destination;
+    FtMeshVertex *vertex;
+    long edge;
+    double delta_u,delta_v;
+    FT_GEOMETRY[0].x=(float)(mesh->vertices[mesh->faces[face_index].vertices[0]*3+0]+x);
+    FT_GEOMETRY[0].y=(float)(mesh->vertices[mesh->faces[face_index].vertices[0]*3+1]+y);
+    FT_GEOMETRY[0].z=(float)(mesh->vertices[mesh->faces[face_index].vertices[0]*3+2]+z);
+    FT_GEOMETRY[1].x=(float)(mesh->vertices[mesh->faces[face_index].vertices[1]*3+0]+x);
+    FT_GEOMETRY[1].y=(float)(mesh->vertices[mesh->faces[face_index].vertices[1]*3+1]+y);
+    FT_GEOMETRY[1].z=(float)(mesh->vertices[mesh->faces[face_index].vertices[1]*3+2]+z);
+    FT_GEOMETRY[2].x=(float)(mesh->vertices[mesh->faces[face_index].vertices[2]*3+0]+x);
+    FT_GEOMETRY[2].y=(float)(mesh->vertices[mesh->faces[face_index].vertices[2]*3+1]+y);
+    FT_GEOMETRY[2].z=(float)(mesh->vertices[mesh->faces[face_index].vertices[2]*3+2]+z);
+    *(unsigned long *)(void *)&FT_GEOMETRY[0].u=((unsigned long *)(void *)mesh->uv)[face_index*6+0];
+    *(unsigned long *)(void *)&FT_GEOMETRY[0].v=((unsigned long *)(void *)mesh->uv)[face_index*6+1];
+    *(unsigned long *)(void *)&FT_GEOMETRY[1].u=((unsigned long *)(void *)mesh->uv)[face_index*6+2];
+    *(unsigned long *)(void *)&FT_GEOMETRY[1].v=((unsigned long *)(void *)mesh->uv)[face_index*6+3];
+    *(unsigned long *)(void *)&FT_GEOMETRY[2].u=((unsigned long *)(void *)mesh->uv)[face_index*6+4];
+    *(unsigned long *)(void *)&FT_GEOMETRY[2].v=((unsigned long *)(void *)mesh->uv)[face_index*6+5];
+    destination=points;
+    vertex=FT_GEOMETRY;
+    do {
+        destination->x=vertex->x;
+        destination->y=vertex->y;
+        destination->z=vertex->z;
+        ++vertex;
+        ++destination;
+    } while (destination<points+3);
+    work_a=points[0];
+    work_b=points[1];
+    maximum=(float)SquaredDistanceVec3d(&work_a,&work_b);
+    edge=0;
+    work_a=points[1];
+    work_b=points[2];
+    if ((distance=(float)SquaredDistanceVec3d(&work_a,&work_b))>maximum) {
+        edge=1;
+        maximum=distance;
+    }
+    work_a=points[2];
+    work_b=points[0];
+    if (SquaredDistanceVec3d(&work_a,&work_b)>maximum) edge=2;
+    index_a=(edge+1)%3;
+    index_b=(edge+2)%3;
+    index_c=(edge+3)%3;
+    work_a=points[index_c];
+    SubtractVec3dInPlace(&work_a,&points[index_a]);
+    point_b=&points[index_b];
+    work_b=*point_b;
+    SubtractVec3dInPlace(&work_b,&points[index_a]);
+    distance=(float)LengthVec3d(&work_a);
+    maximum=(float)LengthVec3d(&work_b);
+    NormalizeVec3dInPlace(&work_a);
+    NormalizeVec3dInPlace(&work_b);
+    /* Keep the product separate so MSVC emits FMUL before FDIV. */
+    delta_u=DotVec3d(&work_b,&work_a)*maximum;
+    distance=(float)(delta_u/distance);
+    work_a=points[index_c];
+    SubtractVec3dInPlace(&work_a,&points[index_a]);
+    ScaleVec3dByFloat(&work_a,distance);
+    AddVec3dInPlace(&work_a,&points[index_a]);
+    work_b=*point_b;
+    SubtractVec3dInPlace(&work_b,&work_a);
+    point_d=points[index_a];
+    AddVec3dInPlace(&point_d,&work_b);
+    point_e=points[index_c];
+    AddVec3dInPlace(&point_e,&work_b);
+    FT_CORNERS[0].x=(float)points[index_c].x;
+    FT_CORNERS[0].y=(float)points[index_c].y;
+    FT_CORNERS[0].z=(float)points[index_c].z;
+    *(unsigned long *)(void *)&FT_CORNERS[0].u=*(unsigned long *)(void *)&FT_GEOMETRY[index_c].u;
+    *(unsigned long *)(void *)&FT_CORNERS[0].v=*(unsigned long *)(void *)&FT_GEOMETRY[index_c].v;
+    FT_CORNERS[1].x=(float)points[index_a].x;
+    FT_CORNERS[1].y=(float)points[index_a].y;
+    FT_CORNERS[1].z=(float)points[index_a].z;
+    *(unsigned long *)(void *)&FT_CORNERS[1].u=*(unsigned long *)(void *)&FT_GEOMETRY[index_a].u;
+    *(unsigned long *)(void *)&FT_CORNERS[1].v=*(unsigned long *)(void *)&FT_GEOMETRY[index_a].v;
+    /* The UV residual uses vertex B; capture its index once for both channels. */
+    edge=index_b;
+    delta_u=FT_GEOMETRY[edge].u-((FT_CORNERS[0].u-FT_CORNERS[1].u)*distance+FT_CORNERS[1].u);
+    delta_v=FT_GEOMETRY[edge].v-((FT_CORNERS[0].v-FT_CORNERS[1].v)*distance+FT_CORNERS[1].v);
+    FT_CORNERS[2].x=(float)point_d.x;
+    FT_CORNERS[2].y=(float)point_d.y;
+    FT_CORNERS[2].z=(float)point_d.z;
+    FT_CORNERS[2].u=(float)(FT_CORNERS[1].u+delta_u);
+    FT_CORNERS[2].v=(float)(FT_CORNERS[1].v+delta_v);
+    FT_CORNERS[3].x=(float)point_e.x;
+    FT_CORNERS[3].y=(float)point_e.y;
+    FT_CORNERS[3].z=(float)point_e.z;
+    FT_CORNERS[3].u=(float)(FT_CORNERS[0].u+delta_u);
+    FT_CORNERS[3].v=(float)(FT_CORNERS[0].v+delta_v);
+}
+
+// FUNCTION: FUNWIN 0x00465720
+/*
+ * Genere ou modifie une texture RGB24 a partir de vecteurs 3D.
+ *
+ * Parameters:
+ *   inner_count: nombre d elements dans la boucle interne.
+ *   outer_count: nombre de passes externes.
+ *   output_rgb: tampon RGB modifie par triplets d octets.
+ *   vector_a: premier vecteur source.
+ *   vector_d: second vecteur source de bord.
+ *   vector_b: second vecteur source.
+ *   vector_c: vecteur source de l autre bord.
+ *   dot_reference: reference pour le produit scalaire normalise.
+ *   dot_subtrahend: vecteur soustrait dans le produit scalaire.
+ *   color_scale: champs entiers RGB et echelle couleur.
+ *   control_scale: echelle flottante supplementaire.
+ * Returns: nothing.
+ */
+void GenerateRgb24TextureFromGeometry(
+    long inner_count,
+    long outer_count,
+    unsigned char *output_rgb,
+    const FtVec3d *vector_a,
+    const FtVec3d *vector_d,
+    const FtVec3d *vector_b,
+    const FtVec3d *vector_c,
+    const FtVec3d *dot_reference,
+    const FtVec3d *dot_subtrahend,
+    const FtRgbGeometryScalePartial *color_scale,
+    const FtRgbGeometryControlPartial *control_scale)
+{
+    /* Separate scalar lifetimes let MSVC reuse its conversion slot; an
+     * aggregate frame reserves four extra bytes and changes every offset. */
+    float dot_product;
+    long pixel_value;
+    long green_value, output_offset;
+    float red_scale, green_scale, blue_scale;
+    long inner_remaining, outer_remaining;
+    FtVec3d work_delta, work_point, outer_delta_a, outer_point_a,
+        outer_delta_c, outer_point_c;
+    float distance_factor;
+    long pixel_offset;
+    unsigned char *pixel;
+    long red_value;
+    long blue_value;
+    dot_product = (float)DotVec3dWithNormalizedDifference(
+        dot_reference,
+        vector_a,
+        dot_subtrahend);
+    distance_factor = DistanceVec3d(vector_a, dot_subtrahend);
+    distance_factor = distance_factor * distance_factor;
+    distance_factor = 300.0f / (distance_factor + 1.0f);
+    if (((double)(((dot_product * control_scale->field_14) *
+            color_scale->color_scale_1c) * distance_factor)) >= 0.005) {
+        outer_point_a = *vector_a;
+        outer_delta_a = *vector_b;
+        SubtractVec3dInPlace(&outer_delta_a, vector_a);
+        DivideVec3dByFloat(&outer_delta_a,
+                           (float)outer_count);
+
+        outer_point_c = *vector_d;
+        outer_delta_c = *vector_c;
+        SubtractVec3dInPlace(&outer_delta_c,
+                             vector_d);
+        DivideVec3dByFloat(&outer_delta_c,
+                           (float)outer_count);
+
+        red_scale = (float)color_scale->red_base_04 *
+            control_scale->field_14 * color_scale->color_scale_1c;
+        green_scale = (float)color_scale->green_base_08 *
+            control_scale->field_14 * color_scale->color_scale_1c;
+        blue_scale = (float)color_scale->blue_base_0c *
+            control_scale->field_14 * color_scale->color_scale_1c;
+        if (outer_count > 0) {
+            float inner_divisor;
+            inner_divisor = (float)inner_count;
+            output_offset = 0;
+            outer_remaining = outer_count;
+
+            do {
+                work_point = outer_point_a;
+                work_delta = outer_point_c;
+                SubtractVec3dInPlace(&work_delta, &outer_point_a);
+                DivideVec3dByFloat(&work_delta,
+                                   inner_divisor);
+
+                if (inner_count > 0) {
+                    pixel_offset = output_offset;
+                    inner_remaining = inner_count;
+
+                    do {
+                        dot_product = (float)DotVec3dWithNormalizedDifference(
+                            dot_reference,
+                            &work_point,
+                            dot_subtrahend);
+                        if (dot_product > 0.0f) {
+                            distance_factor = SquaredDistanceVec3d(
+                                &work_point,
+                                dot_subtrahend);
+                            distance_factor = 300.0f / (distance_factor + 1.0f);
+                            distance_factor = distance_factor * dot_product;
+                            pixel = output_rgb + pixel_offset;
+                            pixel_value = (long)pixel[0];
+                            red_value = (long)(red_scale * distance_factor +
+                                pixel_value);
+                            pixel_value = (long)pixel[1];
+                            green_value = (long)(green_scale * distance_factor +
+                                pixel_value);
+                            pixel_value = (long)pixel[2];
+                            blue_value = (long)(blue_scale * distance_factor +
+                                pixel_value);
+
+                            /* Keep the stores in both arms for the original
+                             * CMP/store/branch scheduling under /O2. */
+                            if (red_value >= 256) {
+                                pixel[0] = (unsigned char)red_value;
+                                pixel[0] = 255;
+                            } else {
+                                pixel[0] = (unsigned char)red_value;
+                            }
+                            if (green_value < 256) {
+                                pixel[1] = (unsigned char)green_value;
+                            } else {
+                                pixel[1] = 255;
+                            }
+                            if (blue_value >= 256) {
+                                pixel[2] = (unsigned char)blue_value;
+                                pixel[2] = 255;
+                            } else {
+                                pixel[2] = (unsigned char)blue_value;
+                            }
+                        }
+
+                        AddVec3dInPlace(&work_point, &work_delta);
+                        pixel_offset += 3;
+                        inner_remaining--;
+                    } while (inner_remaining != 0);
+                }
+
+                AddVec3dInPlace(&outer_point_a, &outer_delta_a);
+                AddVec3dInPlace(&outer_point_c, &outer_delta_c);
+                output_offset += 768;
+                outer_remaining--;
+            } while (outer_remaining != 0);
+        }
+    }
+}
+
+// FUNCTION: FUNWIN 0x00465A40
+/*
+ * Calcule le produit scalaire avec la difference normalisee de deux vecteurs.
+ *
+ * Parameters:
+ *   reference: vecteur du produit scalaire.
+ *   minuend: vecteur dont on soustrait subtrahend.
+ *   subtrahend: vecteur soustrait.
+ * Returns: produit scalaire.
+ */
+double DotVec3dWithNormalizedDifference(
+    const FtVec3d *reference,
+    const FtVec3d *minuend,
+    const FtVec3d *subtrahend)
+{
+    FtVec3d difference;
+
+    difference = *minuend;
+    SubtractVec3dInPlace(&difference, subtrahend);
+    NormalizeVec3dInPlace(&difference);
+    return DotVec3d(&difference, reference);
+}
+
+// FUNCTION: FUNWIN 0x00465A90
+/*
+ * Calcule le produit scalaire de deux vecteurs 3D.
+ *
+ * Parameters:
+ *   left: premier vecteur.
+ *   right: second vecteur.
+ * Returns: produit scalaire.
+ */
+double DotVec3d(
+    const FtVec3d *left,
+    const FtVec3d *right)
+{
+    return left->y * right->y +
+           left->z * right->z +
+           left->x * right->x;
+}
+
+// FUNCTION: FUNWIN 0x00465AB0
+/*
+ * Calcule le produit vectoriel des directions normalisees depuis une origine.
+ *
+ * Parameters:
+ *   first: extremite de la premiere direction.
+ *   origin: origine commune.
+ *   second: extremite de la seconde direction.
+ *   result: vecteur de sortie.
+ * Returns: nothing.
+ */
+void ComputeNormalizedDifferenceCrossProduct(
+    const FtVec3d *first,
+    const FtVec3d *origin,
+    const FtVec3d *second,
+    FtVec3d *result)
+{
+    FtVec3d first_direction;
+    FtVec3d second_direction;
+
+    first_direction = *first;
+    SubtractVec3dInPlace(&first_direction, origin);
+    second_direction = *second;
+    SubtractVec3dInPlace(&second_direction, origin);
+    NormalizeVec3dInPlace(&first_direction);
+    NormalizeVec3dInPlace(&second_direction);
+    CrossVec3d(&first_direction, &second_direction, result);
+}
+
+// FUNCTION: FUNWIN 0x00465B30
+/*
+ * Calcule le produit vectoriel de deux vecteurs 3D.
+ *
+ * Parameters:
+ *   left: premier vecteur.
+ *   right: second vecteur.
+ *   result: vecteur de sortie.
+ * Returns: nothing.
+ */
+void CrossVec3d(
+    const FtVec3d *left,
+    const FtVec3d *right,
+    FtVec3d *result)
+{
+    result->x = left->y * right->z - right->y * left->z;
+    result->y = right->x * left->z - left->x * right->z;
+    result->z = left->x * right->y - right->x * left->y;
+}
+
+// FUNCTION: FUNWIN 0x00465B70
+/*
+ * Calcule la distance euclidienne entre deux vecteurs 3D.
+ *
+ * Parameters:
+ *   left: premier vecteur.
+ *   right: second vecteur.
+ * Returns: distance euclidienne.
+ */
+double DistanceVec3d(
+    const FtVec3d *left,
+    const FtVec3d *right)
+{
+    return sqrt(ComputeSquaredDistanceVec3d(left, right));
+}
+
+// FUNCTION: FUNWIN 0x00465BA0
+/*
+ * Calcule le carre de la distance entre deux vecteurs 3D.
+ *
+ * Parameters:
+ *   left: premier vecteur.
+ *   right: second vecteur.
+ * Returns: distance au carre.
+ */
+double SquaredDistanceVec3d(
+    const FtVec3d *left,
+    const FtVec3d *right)
+{
+    return (left->y - right->y) * (left->y - right->y) +
+           (left->z - right->z) * (left->z - right->z) +
+           (left->x - right->x) * (left->x - right->x);
+}
+
+// FUNCTION: FUNWIN 0x00465BD0
+/*
+ * Calcule la longueur euclidienne d un vecteur 3D.
+ *
+ * Parameters:
+ *   vector: vecteur a mesurer.
+ * Returns: longueur du vecteur.
+ */
+double LengthVec3d(const FtVec3d *vector)
+{
+    return sqrt((vector->x * vector->x + vector->y * vector->y) +
+                vector->z * vector->z);
+}
+
+// FUNCTION: FUNWIN 0x00465BF0
+/*
+ * Normalise un vecteur 3D en place si sa longueur est non nulle.
+ *
+ * Parameters:
+ *   vector: vecteur modifie en place.
+ * Returns: nothing.
+ */
+void NormalizeVec3dInPlace(FtVec3d *vector)
+{
+    float length;
+
+    length = (float)LengthVec3d(vector);
+    if (length != 0.0f) {
+        DivideVec3dByFloat(vector, length);
+    }
+}
+
+// FUNCTION: FUNWIN 0x00465C30
+/*
+ * Divise chaque composante d un vecteur 3D par un scalaire.
+ *
+ * Parameters:
+ *   vector: vecteur modifie en place.
+ *   divisor: diviseur scalaire.
+ * Returns: nothing.
+ */
+void DivideVec3dByFloat(FtVec3d *vector, float divisor)
+{
+    vector->x /= divisor;
+    vector->y /= divisor;
+    vector->z /= divisor;
+}
+
+// FUNCTION: FUNWIN 0x00465C50
+/*
+ * Multiplie chaque composante d un vecteur 3D par un scalaire.
+ *
+ * Parameters:
+ *   vector: vecteur modifie en place.
+ *   scale: multiplicateur scalaire.
+ * Returns: nothing.
+ */
+void ScaleVec3dByFloat(FtVec3d *vector, float scale)
+{
+    vector->x *= scale;
+    vector->y *= scale;
+    vector->z *= scale;
+}
+
+// FUNCTION: FUNWIN 0x00465C70
+/*
+ * Soustrait un vecteur 3D au vecteur destination.
+ *
+ * Parameters:
+ *   destination: vecteur modifie en place.
+ *   subtrahend: vecteur soustrait.
+ * Returns: nothing.
+ */
+void SubtractVec3dInPlace(
+    FtVec3d *destination,
+    const FtVec3d *subtrahend)
+{
+    destination->x -= subtrahend->x;
+    destination->y -= subtrahend->y;
+    destination->z -= subtrahend->z;
+}
+
+
+// FUNCTION: FUNWIN 0x00465CA0
+/*
+ * Ajoute un vecteur 3D au vecteur destination.
+ *
+ * Parameters:
+ *   destination: vecteur modifie en place.
+ *   addend: vecteur ajoute.
+ * Returns: nothing.
+ */
+void AddVec3dInPlace(
+    FtVec3d *destination,
+    const FtVec3d *addend)
+{
+    destination->x += addend->x;
+    destination->y += addend->y;
+    destination->z += addend->z;
+}
+
+
+/* Owned storage retained from the integrated routine sources.
+ * This functional ownership does not establish the original object boundary. */
+
+// GLOBAL: FUNWIN 0x0051AEB4
+/* Signed squares of -299..+299; InitializeSignedSquareLookupTable fills it
+ * around its centre, entry 299 at 0x0051B360 (0x0051AEB4..0x0051B80F). */
+long g_FtSignedSquareLookupTable[810];
+
+// GLOBAL: FUNWIN 0x0051FB70
+uint8_t g_FtOpaqueZeroFillRegion_0051FB70[8];
+
+// GLOBAL: FUNWIN 0x0051FCD8
+long g_FtMeshLightLookupIndices[2];
+
+// GLOBAL: FUNWIN 0x0051FEB0
+uint8_t g_FtObservedAbsoluteData_0051FEB0[60];
+
+/* Layout XYZUV observe dans ComputeTriangleGeometryBasis. */

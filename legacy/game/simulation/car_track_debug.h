@@ -1,0 +1,194 @@
+#ifndef FUNTRACKS_CAR_TRACK_DEBUG_H
+#define FUNTRACKS_CAR_TRACK_DEBUG_H
+#include "base_types.h"
+#pragma pack(push, 8)
+typedef struct FtIndexedTripletValue {
+    unsigned long unknown_00;
+    long value_04;
+    unsigned long unknown_08;
+} FtIndexedTripletValue;
+#pragma pack(pop)
+#pragma pack(push, 8)
+typedef struct FtIndexedTripletOwner {
+    unsigned long unknown_00;
+    FtAddress32 values_04;
+    unsigned long unknown_08[2];
+    long bias_10;
+} FtIndexedTripletOwner;
+#pragma pack(pop)
+#pragma pack(push, 8)
+typedef struct FtTripletIndices {
+    unsigned long unknown_00;
+    long indices_04_0c[3];
+} FtTripletIndices;
+#pragma pack(pop)
+#pragma pack(push, 8)
+typedef struct FtIndexedTripletContext {
+    FtAddress32 owner_00;
+    FtAddress32 indices_04;
+} FtIndexedTripletContext;
+#pragma pack(pop)
+#pragma pack(push, 1)
+typedef struct FtBitmapFontAtlasPartial {
+    unsigned char unknown_000[2];
+    short glyph_height;
+    short glyph_spacing;
+    signed char glyph_widths[192];
+    signed char character_to_glyph[256];
+    int glyph_bitmap_offsets[224];
+    unsigned char bitmap_pixels[1];
+} FtBitmapFontAtlasPartial;
+#pragma pack(pop)
+enum {
+    FT_TRACK_INTERACTION_CAR_STRIDE = 0x484C,
+    FT_TRACK_INTERACTION_WORK_STRIDE = 0x7C,
+    FT_TRACK_INTERACTION_PARTICIPANT_STRIDE = 0x4C,
+    FT_TRACK_DIRECTION_STRIDE = 24
+};
+#pragma pack(push, 4)
+typedef struct FtTrackInteractionCarState {
+    double field_00;              /* 0x00 */
+    unsigned char pad_0008[8];
+    double field_10;              /* 0x10 */
+    unsigned char pad_0018[0x150 - 0x18];
+    long current_slots_150[4];    /* 0x150 */
+    unsigned char pad_0160[0x270 - 0x160];
+    long field_270;               /* 0x270 */
+    unsigned char pad_0274[0x364 - 0x274];
+    long race_value_364;          /* 0x364 */
+    unsigned char pad_0368[0x534 - 0x368];
+    double field_534;             /* 0x534 */
+    unsigned char pad_053c[FT_TRACK_INTERACTION_CAR_STRIDE - 0x53c];
+} FtTrackInteractionCarState;
+#pragma pack(pop)
+#pragma pack(push, 4)
+typedef struct FtTrackInteractionWorkRecord {
+    double field_00;              /* 0x00 */
+    unsigned char pad_0008[8];
+    double field_10;              /* 0x10 */
+    double field_18;              /* 0x18 */
+    double field_20;              /* 0x20 */
+    double field_28;              /* 0x28 */
+    unsigned char pad_0030[0x38 - 0x30];
+    double field_38;              /* 0x38 */
+    double field_40;              /* 0x40 */
+    unsigned char pad_0048[0x54 - 0x48];
+    long field_54;                /* 0x54 */
+    double field_58;              /* 0x58 */
+    long field_60;                /* 0x60 */
+    short field_64;               /* 0x64 */
+    short field_66;               /* 0x66 */
+    long direction_68;            /* 0x68 */
+    double randomized_6c;         /* 0x6c */
+    double output_74;             /* 0x74 */
+} FtTrackInteractionWorkRecord;
+#pragma pack(pop)
+#pragma pack(push, 4)
+typedef struct FtTrackInteractionEnvironmentEntry {
+    long field_00;                /* 0x00 */
+    FtAddress32 detail_04;        /* 0x04 */
+} FtTrackInteractionEnvironmentEntry;
+#pragma pack(pop)
+#pragma pack(push, 2)
+typedef struct FtTrackInteractionRoadDetail {
+    unsigned char kind_00;        /* 0x00 */
+    signed char field_01;         /* 0x01 */
+    long field_02;                /* 0x02 */
+    long field_06;                /* 0x06 */
+    long field_0a;                /* 0x0A */
+    long field_0e;                /* 0x0E */
+    unsigned char pad_0012[4];
+    long field_16;                /* 0x16 */
+    long field_1a;                /* 0x1A */
+    long field_1e;                /* 0x1E */
+    long field_22;                /* 0x22 */
+    long field_26;                /* 0x26 */
+    unsigned char pad_002a[4];
+    float field_2e;               /* 0x2E */
+    unsigned char pad_0032[0x4a - 0x32];
+    unsigned char mode_4a;        /* 0x4A */
+} FtTrackInteractionRoadDetail;
+#pragma pack(pop)
+#pragma pack(push, 4)
+typedef struct FtTrackDirectionRecord {
+    long forward_value_00;        /* 0x00 */
+    double forward_heading_04;    /* 0x04 */
+    long reverse_value_0c;        /* 0x0C */
+    double reverse_heading_10;    /* 0x10 */
+} FtTrackDirectionRecord;
+#pragma pack(pop)
+#pragma pack(push, 4)
+typedef struct FtRaceParticipantRecord {
+    long field_00;                /* 0x00 */
+    long field_04;                /* 0x04 */
+    long field_08;                /* 0x08 */
+    unsigned char pad_000c[FT_TRACK_INTERACTION_PARTICIPANT_STRIDE - 0x0c];
+} FtRaceParticipantRecord;
+#pragma pack(pop)
+#pragma pack(push, 8)
+typedef struct FtActiveCarDebugRecord {
+    uint8_t unknown_00[0x54];
+    int32_t bar_height_source_54;
+    uint8_t unknown_58[0x24];
+} FtActiveCarDebugRecord;
+#pragma pack(pop)
+
+long AverageIndexedTripletValueWithBias(
+    const FtIndexedTripletContext *context,
+    unsigned long unused_1,
+    unsigned long unused_2);
+void DrawBitmapFontTextTo8BitSurface(
+    long x,
+    long y,
+    const char *text,
+    unsigned char *surface,
+    long stride,
+    const void *font_data,
+    int color_bias);
+void UpdateCarTrackInteraction(char car_index);
+void DrawDebugIntegerLabelAndAdvanceRow(
+    const char *label,
+    int32_t value);
+void DrawDebugFloatLabelAndAdvanceRow(
+    const char *label,
+    double value);
+void DrawCarDebugLinkedRecordMarkers(int32_t car_index);
+void DrawDebugVectorEndpoints(
+    double horizontal_delta,
+    int16_t y,
+    int8_t color);
+void DrawActiveCarDebugBars(void);
+extern FtAddress32 g_FtIgnitionBitmapFontData;
+
+extern long g_FtDebugIntegerOverlayRowY;
+extern long g_FtRaceParticipantCountByOffset5287F8;
+extern long g_FtSelectedTrackIndex;
+extern long g_FtActiveCarCount;
+extern char g_FtTrackRegionName[128];
+extern FtAddress32 g_FtRaceParticipantBase;
+extern FtAddress32 g_FtCarStateBase;
+extern FtAddress32 g_FtCarMotionBase;
+extern FtAddress32 g_FtWorkAllocationByOffset5C2DE8;
+extern FtAddress32 g_FtWorkAllocationByOffset5C2DF4;
+extern unsigned char g_FtObservedAbsoluteData_004C5488[120];
+extern unsigned char g_FtObservedAbsoluteData_005C2F20[12];
+extern short g_FtTrackInteractionConfiguration[92];
+extern unsigned long g_FtObservedAbsoluteData_00493860[56];
+extern double g_FtCarMotionSlotWeights[30];
+extern uint8_t g_FtFunWinBtzBuffer[1431];
+extern int32_t g_FtSystemFontHandles[8];
+
+extern void FindNextValidTrackGridEntry(short entry_index, short side, short step);
+extern void UpdateActiveCarSimulation(long control_a, long control_b, long control_c, long control_d);
+extern int32_t RenderLftText(
+    const char *text,
+    int32_t font_slot,
+    int32_t x,
+    int32_t y);
+void DrawDebugPixelNoOp(
+    int32_t x,
+    int32_t y,
+    int8_t color);
+
+
+#endif /* FUNTRACKS_CAR_TRACK_DEBUG_H */

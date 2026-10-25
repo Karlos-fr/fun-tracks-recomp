@@ -1,0 +1,4 @@
+# Copier en local/settings.cmake (non versionné) et adapter les chemins de ce poste.
+
+# Facultatif : ressources compilées du jeu d'origine (.res).
+# set(FT_RESOURCE_FILE "C:/chemin/vers/FUN_WIN.res" CACHE FILEPATH "" FORCE)

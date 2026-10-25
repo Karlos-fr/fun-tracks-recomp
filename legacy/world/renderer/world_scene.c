@@ -1,0 +1,6743 @@
+/* World code of the original: scene, memory pools, spatial grid, indexed
+ * texture preparation, renderer geometry and renderer commands, one source
+ * file, bodies 0x00446800-0x0044F19D in address order.
+ * Proof (2026-10-22/23): the uninitialized zone of the original .data
+ * (0x004BCC40-0x00525BF0) holds the .bss sections of the objects in LINK pull
+ * order, one object per block, then the COMMON symbols (0x00525E58-0x005C80A8).
+ * MSVC 4.2 puts only uninitialized `static` variables in .bss (a zero
+ * initializer goes to .data, an uninitialized extern becomes COMMON), so every
+ * datum of the block 0x004CDBA8-0x0050DE0C is a file static; it is read and
+ * written only by the routines below (scene: palette table 0x004CDD18 and
+ * sampler accumulator 0x0050DD4C; geometry and commands: the rest, interleaved
+ * at 4-byte granularity) and is bounded by race_render_runtime's statics
+ * (0x004CD8A8+768) and directinput_backend's (0x0050DE10). The constant pool
+ * 0x0047ADC0-0x0047AEBF holds each value once, in first-use order of these
+ * routines. The sampler 0x00448A40, referenced by nothing, is placed by LINK
+ * with its object after FindNearestPaletteColorIndex.
+ * MSVC 4.2 orders a file's .bss statics by name, not by declaration (measured
+ * on this toolchain), so the static block below is declared in original
+ * address order for reading and compared member by member.
+ * MSVC 4.2 /O2 /G5. */
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "renderer/world_scene.h"
+
+/* File statics of the original .bss block 0x004CDBA8-0x0050DE0C, in original
+ * address order. A 4-byte-aligned original address rules out an array (MSVC
+ * 4.2 aligns every static of 8 bytes or more on 8): those words are scalars.
+ * Extents of the opaque blocks are the proven accesses; field layouts are
+ * still unknown. */
+// GLOBAL: FUNWIN 0x004CDBA8
+static uint8_t g_FtObservedAbsoluteData_004CDBA8[16];
+// GLOBAL: FUNWIN 0x004CDBBC
+static long g_FtObservedAbsoluteData_004CDBBC;
+// GLOBAL: FUNWIN 0x004CDBC0
+static long g_FtObservedAbsoluteData_004CDBC0;
+// GLOBAL: FUNWIN 0x004CDBC4
+static long g_FtObservedAbsoluteData_004CDBC4;
+// GLOBAL: FUNWIN 0x004CDBC8
+static long g_FtObservedAbsoluteData_004CDBC8;
+// GLOBAL: FUNWIN 0x004CDBCC
+static long g_FtObservedAbsoluteData_004CDBCC;
+// GLOBAL: FUNWIN 0x004CDBD0
+static long g_FtObservedAbsoluteData_004CDBD0;
+// GLOBAL: FUNWIN 0x004CDBD4
+static long g_FtObservedAbsoluteData_004CDBD4;
+// GLOBAL: FUNWIN 0x004CDBD8
+static long g_FtObservedAbsoluteData_004CDBD8;
+// GLOBAL: FUNWIN 0x004CDBDC
+static long g_FtObservedAbsoluteData_004CDBDC;
+// GLOBAL: FUNWIN 0x004CDBE0
+static long g_FtObservedAbsoluteData_004CDBE0;
+// GLOBAL: FUNWIN 0x004CDBE4
+static long g_FtObservedAbsoluteData_004CDBE4;
+// GLOBAL: FUNWIN 0x004CDBE8
+static long g_FtObservedAbsoluteData_004CDBE8;
+// GLOBAL: FUNWIN 0x004CDBEC
+static long g_FtObservedAbsoluteData_004CDBEC;
+// GLOBAL: FUNWIN 0x004CDBF0
+static long g_FtObservedAbsoluteData_004CDBF0;
+// GLOBAL: FUNWIN 0x004CDBF4
+static long g_FtObservedAbsoluteData_004CDBF4;
+// GLOBAL: FUNWIN 0x004CDC1C
+static long g_FtObservedAbsoluteData_004CDC1C;
+// GLOBAL: FUNWIN 0x004CDC20
+static long g_FtObservedAbsoluteData_004CDC20;
+// GLOBAL: FUNWIN 0x004CDC24
+static long g_FtObservedAbsoluteData_004CDC24;
+// GLOBAL: FUNWIN 0x004CDC28
+static FtAddress32 g_FtRendererCurrentResourceData;
+// GLOBAL: FUNWIN 0x004CDC2C
+static long g_FtObservedAbsoluteData_004CDC2C;
+// GLOBAL: FUNWIN 0x004CDC30
+static long g_FtObservedAbsoluteData_004CDC30;
+// GLOBAL: FUNWIN 0x004CDC34
+static long g_FtObservedAbsoluteData_004CDC34;
+// GLOBAL: FUNWIN 0x004CDC38
+static long g_FtObservedAbsoluteData_004CDC38;
+// GLOBAL: FUNWIN 0x004CDC3C
+static long g_FtObservedAbsoluteData_004CDC3C;
+// GLOBAL: FUNWIN 0x004CDC40
+static long g_FtObservedAbsoluteData_004CDC40;
+// GLOBAL: FUNWIN 0x004CDC44
+static long g_FtObservedAbsoluteData_004CDC44;
+// GLOBAL: FUNWIN 0x004CDC48
+static long g_FtObservedAbsoluteData_004CDC48;
+// GLOBAL: FUNWIN 0x004CDC4C
+static long g_FtObservedAbsoluteData_004CDC4C;
+// GLOBAL: FUNWIN 0x004CDC50
+static long g_FtObservedAbsoluteData_004CDC50;
+// GLOBAL: FUNWIN 0x004CDC54
+static long g_FtObservedAbsoluteData_004CDC54;
+// GLOBAL: FUNWIN 0x004CDC58
+static long g_FtObservedAbsoluteData_004CDC58;
+// GLOBAL: FUNWIN 0x004CDC5C
+static long g_FtObservedAbsoluteData_004CDC5C;
+/* Fixed-point 3x3 rotation coefficients of the polygon projection. */
+// GLOBAL: FUNWIN 0x004CDC60
+static long g_FtObservedAbsoluteData_004CDC60[9];
+// GLOBAL: FUNWIN 0x004CDC84
+static FtAddress32 g_FtRendererBucketNodeAllocationCursor;
+// GLOBAL: FUNWIN 0x004CDC88
+static uint8_t g_FtObservedAbsoluteData_004CDC88[96];
+// GLOBAL: FUNWIN 0x004CDCE8
+static uint8_t g_FtObservedAbsoluteData_004CDCE8[44];
+// GLOBAL: FUNWIN 0x004CDD18
+static uint8_t g_FtPaletteConversionTable[262144];
+// GLOBAL: FUNWIN 0x0050DD18
+static uint8_t g_FtObservedAbsoluteData_0050DD18[16];
+// GLOBAL: FUNWIN 0x0050DD28
+static FtAddress32 g_FtRendererCurrentWorldRecord;
+// GLOBAL: FUNWIN 0x0050DD2C
+static long g_FtObservedAbsoluteData_0050DD2C;
+// GLOBAL: FUNWIN 0x0050DD30
+static long g_FtObservedAbsoluteData_0050DD30;
+// GLOBAL: FUNWIN 0x0050DD34
+static long g_FtObservedAbsoluteData_0050DD34;
+// GLOBAL: FUNWIN 0x0050DD38
+static long g_FtObservedAbsoluteData_0050DD38;
+// GLOBAL: FUNWIN 0x0050DD3C
+static long g_FtObservedAbsoluteData_0050DD3C;
+// GLOBAL: FUNWIN 0x0050DD40
+static long g_FtObservedAbsoluteData_0050DD40;
+// GLOBAL: FUNWIN 0x0050DD44
+static float g_FtObservedAbsoluteData_0050DD44;
+// GLOBAL: FUNWIN 0x0050DD48
+static long g_FtObservedAbsoluteData_0050DD48;
+// GLOBAL: FUNWIN 0x0050DD4C
+static long g_FtRandomMemorySampleAccumulator;
+// GLOBAL: FUNWIN 0x0050DD50
+static uint8_t g_FtObservedAbsoluteData_0050DD50[12];
+// GLOBAL: FUNWIN 0x0050DD60
+static uint8_t g_FtObservedAbsoluteData_0050DD60[12];
+// GLOBAL: FUNWIN 0x0050DD6C
+static int32_t g_FtRasterizerFlagByOffset50DD6C;
+// GLOBAL: FUNWIN 0x0050DD70
+static uint8_t g_FtObservedAbsoluteData_0050DD70[28];
+// GLOBAL: FUNWIN 0x0050DD8C
+static FtAddress32 g_FtRendererCurrentTripletTableBase;
+// GLOBAL: FUNWIN 0x0050DD90
+static uint8_t g_FtObservedAbsoluteData_0050DD90[68];
+// GLOBAL: FUNWIN 0x0050DDD8
+static long g_FtObservedAbsoluteData_0050DDD8;
+// GLOBAL: FUNWIN 0x0050DDDC
+static FtAddress32 g_FtRendererCurrentCommandCursor;
+// GLOBAL: FUNWIN 0x0050DDE0
+static uint8_t g_FtObservedAbsoluteData_0050DDE0[44];
+
+
+/* World scene, memory pools and spatial grid. */
+
+// FUNCTION: FUNWIN 0x00446800
+/*
+ * Updates fixed clipping limits, runs the enabled world-renderer stages, flushes
+ * spatial bucket payloads, and advances the random memory sampler counter.
+ *
+ * Parameters: none.
+ * Returns: current world record output pool base.
+ */
+FtAddress32 RenderCurrentWorldScene(void)
+{
+    long *renderer_state;
+    long bucket_index;
+    long *bucket_head;
+    FtRendererBucketNodeForScene *node;
+    long output_index;
+    long descriptor_index;
+    long region_count;
+    long iteration_count;
+    signed char *region_base;
+    long region_size;
+
+    g_FtRendererClipMinimumXFixed = g_FtSoftwareRenderViewportLeft << 8;
+    g_FtRendererClipMinimumYFixed = g_FtSoftwareRenderViewportTop << 8;
+    g_FtRendererClipMaximumXFixed = (g_FtSoftwareRenderViewportRight + 1) << 8;
+    g_FtRendererClipMaximumYFixed = (g_FtSoftwareRenderViewportBottom + 1) << 8;
+
+    renderer_state = (long *)g_FtWorldRendererState;
+    if (renderer_state[14] != 0) {
+        UpdateOrientationAngles();
+        renderer_state = (long *)g_FtWorldRendererState;
+    }
+    if (renderer_state[15] != 0) {
+        BuildWorldRendererViewTransform();
+        renderer_state = (long *)g_FtWorldRendererState;
+    }
+    if (renderer_state[16] != 0) {
+        BuildWorldRendererPolygonCommands();
+        renderer_state = (long *)g_FtWorldRendererState;
+    }
+    if (renderer_state[20] != 0) {
+        DispatchWorldRendererCommandLists();
+        renderer_state = (long *)g_FtWorldRendererState;
+    }
+
+    output_index = 0;
+    if (renderer_state[21] != 0) {
+        bucket_index = 5999;
+        bucket_head = (long *)g_FtSpatialBucketHeadTableBase + 5999;
+        do {
+            node = (FtRendererBucketNodeForScene *)*bucket_head;
+            if (node != 0) {
+                ((FtAddress32 *)g_FtWorldRecordPoolBase)[output_index++] = node->payload;
+                while (node->next != 0) {
+                    node = (FtRendererBucketNodeForScene *)node->next;
+                    ((FtAddress32 *)g_FtWorldRecordPoolBase)[output_index++] = node->payload;
+                }
+            }
+            *bucket_head = 0;
+            bucket_head--;
+            bucket_index--;
+        } while (bucket_index >= 0);
+        ((FtAddress32 *)g_FtWorldRecordPoolBase)[output_index] = 0;
+    }
+
+    /* Sample random bytes of the world memory regions: 40 rounds during
+     * the first frames, then 2 per frame. */
+    if (g_FtWorldState49C9B4 != 0) {
+        if (g_FtWorldState49C9B4 < 10) {
+            region_count = g_FtWorldMemoryPoolDescriptorCount / 2;
+            if (region_count > 0) {
+                iteration_count = 40;
+                do {
+                    descriptor_index = rand() % region_count;
+                    region_base = (signed char *)g_FtWorldMemoryRegionDescriptors[descriptor_index].base;
+                    region_size = g_FtWorldMemoryRegionDescriptors[descriptor_index].size;
+                    g_FtRandomMemorySampleAccumulator += region_base[(rand() << 10) % region_size];
+                    g_FtRandomMemorySampleAccumulator += region_base[(rand() << 10) % region_size];
+                    g_FtRandomMemorySampleAccumulator += region_base[(rand() << 10) % region_size];
+                } while (--iteration_count != 0);
+            }
+        } else {
+            region_count = g_FtWorldMemoryPoolDescriptorCount / 2;
+            if (region_count > 0) {
+                iteration_count = 2;
+                do {
+                    descriptor_index = rand() % region_count;
+                    region_base = (signed char *)g_FtWorldMemoryRegionDescriptors[descriptor_index].base;
+                    region_size = g_FtWorldMemoryRegionDescriptors[descriptor_index].size;
+                    g_FtRandomMemorySampleAccumulator += region_base[(rand() << 10) % region_size];
+                    g_FtRandomMemorySampleAccumulator += region_base[(rand() << 10) % region_size];
+                    g_FtRandomMemorySampleAccumulator += region_base[(rand() << 10) % region_size];
+                } while (--iteration_count != 0);
+            }
+        }
+        g_FtWorldState49C9B4++;
+    }
+
+    if (g_FtWorldState49C9B4 == 100) {
+        g_FtWorldState49C9B4 = 0;
+    }
+
+    return g_FtWorldRecordPoolBase;
+}
+
+
+// FUNCTION: FUNWIN 0x00446A00
+/* Allocate the shared pools, register owned allocations, set defaults and build
+ * 8100 sine samples. No parameters; return the renderer state, or zero. */
+void *__cdecl InitializeWorldMemoryPools(void)
+{
+    FtAddress32 *owned;
+    FtAddress32 *regions;
+    unsigned long *state;
+    float *sines;
+    FtAddress32 sine_allocation, renderer_allocation, twelve_allocation, thousand_allocation;
+    long angle, descriptor_slot, owned_count;
+
+    g_FtWorldOwnedAllocationTable=(FtAddress32)calloc(5000,4);
+    g_FtWorldOwnedAllocationCount=0;
+    g_FtWorldDwordPool1500=(FtAddress32)calloc(1500,4);
+    g_FtWorldDwordPool3000=(FtAddress32)calloc(3000,4);
+    {
+        FtAddress32 bucket_allocation;
+        bucket_allocation = (FtAddress32)calloc(6200,4);
+        descriptor_slot=g_FtWorldMemoryPoolDescriptorCount;
+        ++descriptor_slot;
+        ++descriptor_slot;
+        g_FtSpatialBucketHeadTableBase = bucket_allocation;
+        g_FtWorldMemoryPoolDescriptorCount=descriptor_slot;
+        regions=(FtAddress32 *)g_FtWorldMemoryRegionDescriptors;
+        regions[descriptor_slot-2]=bucket_allocation;
+        regions[descriptor_slot-1]=6800;
+        memset((void *)bucket_allocation,0,6000*4);
+    }
+    g_FtWorldRendererState=(FtAddress32)calloc(1,168);
+    g_FtWorldTwelveByteRecordPool=(FtAddress32)calloc(20000,12);
+    g_FtWorldEightByteRecordPool=(FtAddress32)calloc(14000,8);
+    thousand_allocation=(FtAddress32)calloc(1000,4);
+    descriptor_slot=g_FtWorldMemoryPoolDescriptorCount;
+    regions[descriptor_slot]=thousand_allocation;
+    ++descriptor_slot;
+    g_FtWorldDwordPool1000=thousand_allocation;
+    regions[descriptor_slot]=4000;
+    ++descriptor_slot;
+    g_FtWorldMemoryPoolDescriptorCount=descriptor_slot;
+    g_FtWorldRecordPoolBase=g_FtWorldTwelveByteRecordPool;
+    g_FtRenderCommandWriteCursor=(FtAddress32)calloc(150000,4);
+    sine_allocation=(FtAddress32)calloc(8100,4);
+    g_FtWorldSineTableBase=sine_allocation;
+    descriptor_slot=g_FtWorldMemoryPoolDescriptorCount;
+    ++descriptor_slot;
+    /* Capture registration state after all allocations, before publishing
+     * the final descriptor pair; these arrays cannot alias the globals. */
+    owned_count=g_FtWorldOwnedAllocationCount;
+    ++descriptor_slot;
+    owned=(FtAddress32 *)g_FtWorldOwnedAllocationTable;
+    regions[descriptor_slot-2]=sine_allocation;
+    regions[descriptor_slot-1]=10800;
+    g_FtWorldMemoryPoolDescriptorCount=descriptor_slot;
+    owned[owned_count++]=g_FtWorldDwordPool1500;
+    owned[owned_count++]=g_FtWorldDwordPool3000;
+    owned[owned_count++]=g_FtSpatialBucketHeadTableBase;
+    owned[owned_count++]=(renderer_allocation=g_FtWorldRendererState);
+    owned[owned_count++]=(twelve_allocation=g_FtWorldTwelveByteRecordPool);
+    owned[owned_count++]=g_FtWorldEightByteRecordPool;
+    owned[owned_count++]=(thousand_allocation=
+        g_FtWorldDwordPool1000);
+    owned[owned_count++]=g_FtRenderCommandWriteCursor;
+    owned[owned_count++]=sine_allocation;
+    g_FtWorldOwnedAllocationCount=owned_count;
+
+    /* L ASM conserve le dernier calloc dans EDX et republie cette base entre les tests. */
+    if(!renderer_allocation) return 0;
+    g_FtWorldSineTableBase=sine_allocation;
+    if(!twelve_allocation) return 0;
+    g_FtWorldSineTableBase=sine_allocation;
+    if(!g_FtWorldEightByteRecordPool) return 0;
+    g_FtWorldSineTableBase=sine_allocation;
+    if(!g_FtWorldDwordPool1500) return 0;
+    g_FtWorldSineTableBase=sine_allocation;
+    if(!g_FtRenderCommandWriteCursor) return 0;
+    g_FtWorldSineTableBase=sine_allocation;
+    if(!g_FtSpatialBucketHeadTableBase) return 0;
+    g_FtWorldSineTableBase=sine_allocation;
+    if(!sine_allocation) return 0;
+    g_FtWorldSineTableBase=sine_allocation;
+    if(!thousand_allocation) return 0;
+    g_FtWorldSineTableBase=sine_allocation;
+
+    /* This legacy slot view preserves the separated low/high writes at +0x30.
+     * A natural double store emits an additional noncontiguous constant pool;
+     * a typed extern store also regresses code and exact neighbors (summary).
+     * Recovering a typed initializer with the original schedule remains open. */
+    state=(unsigned long *)renderer_allocation;
+    state[14]=1; state[15]=1; state[16]=1;
+    state[17]=1; state[18]=1; state[19]=1;
+    state[20]=1; state[21]=1; state[22]=1;
+    state[35]=1; state[36]=1; state[37]=1;
+    state[32]=253; state[33]=207; state[34]=44; state[38]=10;
+    *(double *)&state[6]=0.0; *(double *)&state[8]=0.0; *(double *)&state[10]=0.0;
+    *(double *)&state[0]=0.0; *(double *)&state[2]=0.0; *(double *)&state[4]=0.0;
+    state[41]=0;
+    state[39]=160; *(double *)&state[12]=1.0; state[40]=100;
+
+
+    sines=(float *)sine_allocation;
+    for(angle=-1800;angle<6300;angle++)
+        /* Parentheses necessaires pour FMUL 0.1 puis FMUL radians, dans cet ordre. */
+        sines[angle+1800]=(float)sin(0.017453292519943334*
+            ((double)angle*0.1));
+    g_FtWorldSineTableBase=sine_allocation;
+    g_FtWorldSineTableOffset900=sine_allocation+3600;
+
+    return state;
+}
+
+
+// FUNCTION: FUNWIN 0x00446D60
+/* Release registered allocations and their table, then reset pool counters and
+ * world flags. No parameters or return value. */
+void ShutdownWorldMemoryPools(void)
+{
+    long table;
+    long index, count;
+    long byte_offset;
+    unsigned long entry;
+
+    table = (long)g_FtWorldOwnedAllocationTable;
+    index = 0;
+    if (table != 0) {
+        count = g_FtWorldOwnedAllocationCount;
+        if (count > index) {
+            byte_offset = 0;
+            do {
+                /* Cancelling offsets preserve the original EDI+EAX encoding.
+                 * Three simpler address forms change one byte under /O2 /G5. */
+                entry = *(unsigned long *)((unsigned char *)(unsigned long)(byte_offset + 1) + (table - 1u));
+                if (entry != 0) {
+                    free((void *)entry);
+                    table = (long)g_FtWorldOwnedAllocationTable;
+                    count = g_FtWorldOwnedAllocationCount;
+                }
+                byte_offset += 4;
+                ++index;
+            } while (count > index);
+        }
+        free((void *)table);
+    }
+
+    g_FtWorldOwnedAllocationTable = 0;
+    g_FtWorldOwnedAllocationCount = 0;
+    g_FtWorldMemoryPoolDescriptorCount = 0;
+    g_FtWorldState49C9B4 = 1;
+    g_FtWorldState49C9A4 = 0;
+}
+
+
+// FUNCTION: FUNWIN 0x00446DD0
+/* Build cell heads and a free list of 42-byte records. Width/height are world
+ * units; capacity counts records. Return zero, or -1 on allocation failure. */
+long InitializeWorldSpatialIndex(
+    long world_width,
+    long world_height,
+    long object_capacity)
+{
+    FtAddress32 *free_list;
+    FtAddress32 *free_cursor;
+    FtAddress32 *owned_allocations;
+    unsigned char *object_pool;
+    unsigned char *object_cursor;
+    FtAddress32 *cell_heads;
+    long allocation_count;
+    unsigned int remaining;
+    long grid_height;
+
+    g_FtWorldSpatialWidthUnits = world_width;
+    g_FtWorldSpatialHeightUnits = world_height;
+    /* Reuse the width parameter for the rounded grid width, as in the ASM. */
+    world_width = (world_width + FT_WORLD_SPATIAL_CELL_UNITS - 1) /
+        FT_WORLD_SPATIAL_CELL_UNITS;
+    g_FtWorldSpatialGridWidth = world_width;
+
+    grid_height = (world_height + FT_WORLD_SPATIAL_CELL_UNITS - 1) /
+        FT_WORLD_SPATIAL_CELL_UNITS;
+    g_FtWorldSpatialCellHeads = (FtAddress32)calloc(
+        grid_height * world_width,
+        sizeof(FtAddress32));
+
+    g_FtWorldSpatialFreeList = (FtAddress32)calloc(
+        object_capacity + 5,
+        sizeof(FtAddress32));
+
+    /* The calloc count has its own unsigned range across both calls. This
+     * preserves EDI for the argument/countdown and ESI for the signed guard
+     * and sentinel; only positive capacities enter the countdown loop. */
+    remaining = object_capacity;
+    object_pool = (unsigned char *)calloc(
+        remaining,
+        sizeof(FtSpatialObject));
+    free_list = (FtAddress32 *)g_FtWorldSpatialFreeList;
+    /* These single DWORD reads preserve the original capture order in MSVC
+     * 4.2. Ordinary reads merge the increments and reorder the publication. */
+    cell_heads = (FtAddress32 *)g_FtWorldSpatialCellHeads;
+    allocation_count = g_FtWorldOwnedAllocationCount;
+    owned_allocations = (FtAddress32 *)g_FtWorldOwnedAllocationTable;
+    g_FtWorldSpatialObjectPool = (FtAddress32)object_pool;
+    g_FtWorldSpatialFreeCursor = (FtAddress32)free_list;
+    owned_allocations[allocation_count++] = (FtAddress32)cell_heads;
+    owned_allocations[allocation_count++] = (FtAddress32)free_list;
+    owned_allocations[allocation_count++] = (FtAddress32)object_pool;
+    g_FtWorldOwnedAllocationCount = allocation_count;
+
+    if (cell_heads == 0 || object_pool == 0 || free_list == 0) {
+        return -1;
+    }
+
+    if (object_capacity > 0) {
+        free_cursor = free_list;
+        object_cursor = object_pool;
+        do {
+            *free_cursor++ = (FtAddress32)object_cursor;
+            object_cursor += sizeof(FtSpatialObject);
+            --remaining;
+        } while (remaining != 0);
+    }
+    free_list[object_capacity] = (FtAddress32)-1;
+    return 0;
+}
+
+
+// FUNCTION: FUNWIN 0x00446EC0
+/* Take one free spatial record and initialize it from the owner and bounds.
+ * The last four cdecl slots supply short fields. Return zero, or -1 if full. */
+long AllocateWorldSpatialObject(
+    FtAddress32 owner_slot,
+    FtAddress32 bounds,
+    FtAddress32 user,
+    unsigned long field_1e,
+    unsigned long field_20,
+    long radius,
+    unsigned long field_24)
+{
+    FtSpatialObject *record;
+    FtWorldSpatialBoundsPartial *bounds_record;
+    FtAddress32 record_address;
+    FtAddress32 *free_cursor;
+    FtAnimatedObjectTransform *owner;
+
+    free_cursor = (FtAddress32 *)g_FtWorldSpatialFreeCursor;
+    record_address = *free_cursor;
+    if (record_address == (FtAddress32)-1) {
+        return -1;
+    }
+    g_FtWorldSpatialFreeCursor =
+        (FtAddress32)(free_cursor + 1);
+
+    record = (FtSpatialObject *)record_address;
+    record->user_08 = user;
+    bounds_record = (FtWorldSpatialBoundsPartial *)bounds;
+    record->link_or_self_00 = record_address;
+    record->mesh_04 = bounds;
+    owner = (FtAnimatedObjectTransform *)owner_slot;
+    {
+        /* The consumed coordinates carry the successive owner angles. */
+        long y = owner->position_y;
+        int x = owner->position_x;
+        int z = owner->position_z;
+        record->coord_0c = x;
+        record->coord_10 = y;
+        x = owner->angle_x;
+        record->field_18 = (short)x;
+        y = owner->angle_y;
+        record->coord_14 = z;
+        record->field_1a = (short)y;
+        z = owner->angle_z;
+        record->field_1c = (short)z;
+        record->field_1e = (short)field_1e;
+        owner->spatial_object = record_address;
+        record->field_20 = (short)field_20;
+        /* Keep the radius value available for the word comparison below. */
+        record->radius_22 = (short)radius;
+        record->next_26 = 0;
+        record->field_24 = (short)field_24;
+        owner->movement_mode = 0;
+    }
+
+    if ((short)radius == -1) {
+        int maximum_radius;
+        int remaining;
+        long (*vertex)[3];
+        /* Keep the vertex temporaries in the scan scope: MSVC 4.2 then
+         * preserves the original X/Y/Z absolute-value and x87 sequence. */
+        int z;
+        int y;
+        int x;
+        int coordinate_sum;
+
+        maximum_radius = -1000;
+        if (bounds_record->vertex_count_00 > 0) {
+            remaining = bounds_record->vertex_count_00;
+            vertex = bounds_record->vertices_08;
+            do {
+                x = (*vertex)[0];
+                y = (*vertex)[1];
+                z = (*vertex)[2];
+                coordinate_sum =
+                    abs(x) + abs(y) + abs(z);
+                if (coordinate_sum > maximum_radius) {
+
+                    /* Reuse the consumed Z for the radius to preserve CMP order.
+                     * FILD y, x, z; the squared Z is reloaded from memory. */
+                    z = (long)sqrt(
+                        ((double)y * (double)y + (double)x * (double)x) +
+                        (double)(*vertex)[2] * (double)(*vertex)[2]);
+                    if (z > maximum_radius) {
+                        maximum_radius = z;
+                    }
+                }
+                ++vertex;
+                --remaining;
+            } while (remaining != 0);
+        }
+        record->radius_22 = (short)maximum_radius;
+    }
+
+    return 0;
+}
+
+
+// FUNCTION: FUNWIN 0x00446FE0
+/*
+ * Copy the owner coordinates and three short fields into its spatial object,
+ * then prepend the object to the cell selected by signed X/Z division by 256.
+ * Parameters: owner_slot, a 32-byte owner record; inserted == 1 skips insertion.
+ * Returns: always 0.
+ */
+long InsertWorldSpatialObject(FtSpatialOwnerSlot *owner_slot)
+{
+    /* Keep the row multiply before X division, as in the original. */
+    long coord_10;
+    long coord_0c;
+    long inserted;
+    long cell_index;
+    FtSpatialObject *object;
+    FtAddress32 *heads;
+    inserted = owner_slot->inserted;
+    /* MSVC 4.2 retains the original register load for the flag this way. */
+    if ((inserted ? inserted : inserted) != 1) {
+        object = (FtSpatialObject *)(unsigned long)owner_slot->object;
+        coord_0c = owner_slot->coord_0c;
+        coord_10 = owner_slot->coord_10;
+        object->field_18 = (short)owner_slot->field_18;
+        object->field_1a = (short)owner_slot->field_1a;
+        object->field_1c = (short)owner_slot->field_1c;
+        object->coord_0c = coord_0c;
+        object->coord_10 = coord_10;
+        coord_10 = owner_slot->coord_14;
+        object->coord_14 = coord_10;
+        cell_index = coord_10 / 256;
+        cell_index *= g_FtWorldSpatialGridWidth;
+        cell_index += coord_0c / 256;
+        /* Prepend through a pointer to the cell head, as in the ASM (load the
+         * head, then take its address). The remaining gap is MSVC's EAX/EDX
+         * choice for coord_10/field_18 and the head (444 -> 264). */
+        heads = (FtAddress32 *)(unsigned long)g_FtWorldSpatialCellHeads + cell_index;
+        owner_slot->inserted = 1;
+        object->next_26 = *heads;
+        *heads = (FtAddress32)object;
+    }
+    return 0;
+}
+
+
+// FUNCTION: FUNWIN 0x00447060
+/* Move the owner record, checking world extents and relinking its grid cell
+ * when needed. Return zero for a valid position, otherwise -1. */
+long MoveWorldObject(FtAnimatedObjectTransform *transform)
+{
+    /* Keep the previous X coordinate separate from its cell column. Together
+     * with the row-value reuse below, this preserves MSVC 4.2's registers. */
+    FtSpatialObject *current;
+    FtAddress32 *cell_heads;
+    long world_extent;
+    int new_y;
+    FtAddress32 *cell_head;
+    int old_cell_index;
+    FtSpatialObject *object;
+    long new_x;
+    int new_z;
+    int old_x;
+    int old_cell_x;
+    int row_width;
+    long new_cell_x;
+
+    object = (FtSpatialObject *)transform->spatial_object;
+    old_x = object->coord_0c;
+    /* This local holds the previous Z until relink_cell, then the grid width.
+     * Dividing it before overwriting it preserves the original MOV order. */
+    row_width = object->coord_14;
+    new_x = transform->position_x;
+
+    /* The forward exits share the invalid-position epilogue. Direct returns
+     * were compared and regress this routine and the exact dimension neighbor. */
+    if (new_x < 0) {
+        goto invalid_position;
+    }
+    new_z = transform->position_z;
+    if (new_z < 0) {
+        goto invalid_position;
+    }
+    world_extent = g_FtWorldSpatialWidthUnits;
+    if (world_extent < new_x) {
+        goto invalid_position;
+    }
+    world_extent = g_FtWorldSpatialHeightUnits;
+    if (world_extent < new_z) {
+        goto invalid_position;
+    }
+
+    new_y = transform->position_y;
+    object->coord_0c = new_x;
+    object->coord_10 = new_y;
+    object->coord_14 = new_z;
+    object->field_18 = (short)transform->angle_x;
+    object->field_1a = (short)transform->angle_y;
+    object->field_1c = (short)transform->angle_z;
+
+    if (transform->movement_mode != 1) {
+        goto moved;
+    }
+
+    new_cell_x = new_x / FT_WORLD_SPATIAL_CELL_UNITS;
+    old_cell_x = old_x / FT_WORLD_SPATIAL_CELL_UNITS;
+    if (new_cell_x != old_cell_x) {
+        goto relink_cell;
+    }
+    /* The previous X is consumed; reuse its local for the new Z quotient. */
+    if ((old_x = new_z / FT_WORLD_SPATIAL_CELL_UNITS) ==
+        row_width / FT_WORLD_SPATIAL_CELL_UNITS) {
+        goto moved;
+    }
+
+relink_cell:
+    old_cell_index = row_width / FT_WORLD_SPATIAL_CELL_UNITS;
+    row_width = g_FtWorldSpatialGridWidth;
+    old_cell_index = old_cell_index * row_width + old_cell_x;
+    cell_heads = (FtAddress32 *)g_FtWorldSpatialCellHeads;
+    cell_head = &cell_heads[old_cell_index];
+    current = (FtSpatialObject *)*cell_head;
+    if (current == object) {
+        *cell_head = object->next_26;
+    } else {
+        if ((FtSpatialObject *)current->next_26 != object) {
+            do {
+                current = (FtSpatialObject *)current->next_26;
+            } while ((FtSpatialObject *)current->next_26 != object);
+        }
+        current->next_26 = object->next_26;
+    }
+
+    cell_head = &cell_heads[
+        (new_z / FT_WORLD_SPATIAL_CELL_UNITS) * row_width + new_cell_x];
+    object->next_26 = *cell_head;
+    *cell_head = (FtAddress32)object;
+
+moved:
+    return 0;
+
+invalid_position:
+    return -1;
+}
+
+
+// FUNCTION: FUNWIN 0x004471A0
+/*
+ * Replace the mesh and short fields of an allocated spatial record.
+ * Parameters: owner holds the record; mesh supplies integer vertices;
+ * field_08, object_id, field_20 and field_24 are copied to the record;
+ * radius_or_auto is the radius, or -1 to calculate it from the vertices.
+ * Returns: zero.
+ */
+int InitializeSpatialObject(
+    FtSpatialObjectOwnerPartial *owner,
+    FtMeshVertexListPartial *mesh,
+    long field_08,
+    unsigned short object_id,
+    unsigned short field_20,
+    short radius_or_auto,
+    unsigned short field_24)
+{
+    FtSpatialObjectRecordPartial *record;
+    FtSpatialMeshVertex *vertex;
+    long remaining;
+    long maximum_radius;
+
+    record = (FtSpatialObjectRecordPartial *)owner->spatial_record_00;
+    record->mesh_04 = (FtAddress32)mesh;
+    record->field_08 = field_08;
+    record->object_id_1e = object_id;
+    record->radius_22 = radius_or_auto;
+    record->field_20 = field_20;
+    record->field_24 = field_24;
+
+    if (radius_or_auto == -1) {
+        maximum_radius = -1000;
+        if (mesh->vertex_count_00 > 0) {
+            remaining = mesh->vertex_count_00;
+            vertex = mesh->vertices_08;
+            do {
+                long z;
+                long y;
+                long x;
+                long coordinate_sum;
+
+                x = vertex->x;
+                y = vertex->y;
+                z = vertex->z;
+                coordinate_sum =
+                    abs(x) +
+                    abs(y) +
+                    abs(z);
+                if (coordinate_sum > maximum_radius) {
+                    /* Preserve the x87 sum order (X squared + Z squared) + Y squared.
+                     * Reusing the consumed Z local preserves the final CMP operands. */
+                    z = (long)sqrt(
+                        ((double)x * x + (double)z * z) +
+                        (double)y * y);
+                    if (maximum_radius < z) {
+                        maximum_radius = z;
+                    }
+                }
+                ++vertex;
+                --remaining;
+            } while (remaining != 0);
+        }
+        record->radius_22 = (short)maximum_radius;
+    }
+
+    return 0;
+}
+
+
+// FUNCTION: FUNWIN 0x00447280
+/*
+ * Removes an inserted spatial object from its grid-cell linked list.
+ *
+ * Parameters:
+ *   owner: owner slot whose +0x1c flag says whether object_00 is linked.
+ * Returns: always 0.
+ */
+long __cdecl RemoveWorldSpatialObject(FtWorldSpatialOwnerSlotPartial *owner)
+{
+    FtWorldSpatialObjectLinkPartial *object;
+    FtWorldSpatialObjectLinkPartial *current;
+    FtWorldSpatialObjectLinkPartial *first_next;
+    FtWorldSpatialObjectLinkPartial **cell;
+    FtWorldSpatialObjectLinkPartial **row;
+    long cell_row;
+    long cell_column;
+    long inserted;
+
+    inserted = owner->inserted_1c;
+    if ((inserted ? inserted : inserted) == 1) {
+        object = owner->object_00;
+        cell_row = object->position_z_14 / 256;
+        cell_row *= g_FtWorldSpatialGridWidth;
+        cell_column = object->position_x_0c / 256;
+        row = (FtWorldSpatialObjectLinkPartial **)g_FtWorldSpatialCellHeads + cell_row;
+        cell = row + cell_column + 1;
+        current = cell[-1];
+        --cell;
+
+        if (object == *cell) {
+            *cell = object->next_26;
+        } else {
+            first_next = current->next_26;
+            if (first_next != object) {
+                do {
+                    current = current->next_26;
+                } while (current->next_26 != object);
+            }
+            current->next_26 = object->next_26;
+        }
+        owner->inserted_1c = 0;
+    }
+    return 0;
+}
+
+
+// FUNCTION: FUNWIN 0x004472F0
+/* Push the owner's spatial record back onto the pool free stack; return zero. */
+long ReturnWorldSpatialObjectToPool(FtAddress32 owner_slot_address)
+{
+    FtAddress32 cursor_address;
+    FtAddress32 *free_slot;
+    FtAddress32 *owner_slot;
+    FtAddress32 object_address;
+
+    cursor_address = g_FtWorldSpatialFreeCursor;
+    owner_slot = (FtAddress32 *)owner_slot_address;
+    cursor_address -= sizeof(FtAddress32);
+    g_FtWorldSpatialFreeCursor = cursor_address;
+    free_slot = (FtAddress32 *)cursor_address;
+    object_address = *owner_slot;
+    *free_slot = object_address;
+    return 0;
+}
+
+
+// FUNCTION: FUNWIN 0x00447310
+/*
+ * Set normalized dimensions, combined scale and half dimensions in the state.
+ * Parameters: width and height in pixels. Returns: zero.
+ * Float temporaries and explicit product association preserve the FPU order.
+ * The two 0.5f literals share the original four-byte compiler constant pool.
+ */
+long ConfigureWorldRendererDimensions(long width, long height)
+{
+    FtWorldRendererDimensionFields *state;
+    float width_value;
+    float height_value;
+    double normalized_width;
+    double normalized_height;
+    long scaled_width;
+
+    width_value = (float)width;
+    height_value = (float)height;
+    normalized_width = width_value * 0.003125;
+    normalized_height = height_value * 0.005;
+    scaled_width = (long)(normalized_width * 253.0);
+    state = ((FtWorldRendererDimensionFields *)g_FtWorldRendererState);
+    state->scaled_width_80 = scaled_width;
+    state->scaled_height_84 = (long)(normalized_height * 207.45999999999998);
+    state->combined_dimension_scale_88 = (long)(((
+        normalized_width +
+        height_value * 0.004166666666666667) *
+        0.3333333333333333) * 40.0);
+    state->half_width_9c = (long)(width_value * 0.5f);
+    state->half_height_a0 = (long)(height_value * 0.5f);
+    return 0;
+}
+
+
+// GLOBAL: FUNWIN 0x005C43C4
+FtAddress32 g_FtWorldSineTableBase;
+
+// GLOBAL: FUNWIN 0x005C43C8
+FtAddress32 g_FtWorldSineTableOffset900;
+
+// GLOBAL: FUNWIN 0x005C43D0
+FtAddress32 g_FtWorldEightByteRecordPool;
+
+// GLOBAL: FUNWIN 0x005C5398
+FtAddress32 g_FtWorldDwordPool1000;
+
+// GLOBAL: FUNWIN 0x005C539C
+FtAddress32 g_FtWorldDwordPool1500;
+
+// GLOBAL: FUNWIN 0x005C53BC
+FtAddress32 g_FtWorldTwelveByteRecordPool;
+
+// GLOBAL: FUNWIN 0x005C53CC
+FtAddress32 g_FtWorldDwordPool3000;
+
+// GLOBAL: FUNWIN 0x005C5380
+long g_FtWorldMemoryPoolDescriptorCount;
+
+// GLOBAL: FUNWIN 0x005C53A0
+FtAddress32 g_FtWorldOwnedAllocationTable;
+
+// GLOBAL: FUNWIN 0x005C53A4
+long g_FtWorldOwnedAllocationCount;
+
+// GLOBAL: FUNWIN 0x005C43BC
+FtAddress32 g_FtWorldSpatialCellHeads;
+
+// GLOBAL: FUNWIN 0x005C5388
+long g_FtWorldSpatialGridWidth;
+
+// GLOBAL: FUNWIN 0x005C5390
+FtAddress32 g_FtWorldSpatialFreeList;
+
+// GLOBAL: FUNWIN 0x005C53AC
+FtAddress32 g_FtWorldSpatialObjectPool;
+
+// GLOBAL: FUNWIN 0x005C53B8
+FtAddress32 g_FtWorldSpatialFreeCursor;
+
+// GLOBAL: FUNWIN 0x005C53D8
+long g_FtWorldSpatialWidthUnits;
+
+// GLOBAL: FUNWIN 0x005C53DC
+long g_FtWorldSpatialHeightUnits;
+
+enum {
+    FT_PALETTE_ENTRY_COUNT = 256,
+    FT_PALETTE_ENTRY_SIZE = 4,
+    FT_SOURCE_ROW_BYTES = 256,
+    FT_SOURCE_BLOCK_WIDTH = 64,
+    FT_OUTPUT_ROW_BYTES = 256,
+    FT_OUTPUT_PHASE_COUNT = 4,
+    FT_OUTPUT_BYTES_PER_SOURCE_ROW = 1024,
+    FT_COLOR_FIXED_MAX = 1023,
+    FT_CACHE_RECORD_COUNT = 65536,
+    FT_PALETTE_ENTRY_STRIDE = 4,
+    FT_PALETTE_COMPONENT_COUNT = 3,
+    FT_DITHER_COMPONENT_MAX = 1023,
+    FT_PALETTE_COLOR_COUNT = 256,
+    FT_PALETTE_BYTE_COUNT = 768,
+    FT_PALETTE_CONVERSION_TABLE_SIZE = 262144,
+    FT_PALETTE_CONVERSION_PATH_SIZE = 32,
+    FT_PALETTE_CHECKSUM_TEXT_SIZE = 20
+};
+
+#define FT_MIP_SCALE 0.0078125
+
+/* These aliases describe the shared allocation tables, not private storage. */
+#define FT_WORLD_MEMORY_REGIONS g_FtWorldMemoryRegionDescriptors
+#define FT_WORLD_MEMORY_REGION_COUNT g_FtWorldMemoryPoolDescriptorCount
+#define FT_WORLD_OWNED_ALLOCATIONS ((FtAddress32 *)g_FtWorldOwnedAllocationTable)
+#define FT_WORLD_OWNED_ALLOCATION_COUNT g_FtWorldOwnedAllocationCount
+
+// FUNCTION: FUNWIN 0x004473B0
+/*
+ * Allocates a mipmap descriptor block, builds up to four reduced indexed-image
+ * levels, and optionally expands the original texture into four interpolated
+ * palette planes.
+ *
+ * Parameters:
+ *   texture_slot: address of the source texture pointer; receives the plane table.
+ *   scale_seed: observed seed for the first conversion budget.
+ *   unused_parameter: not read by the recovered assembly.
+ *   mip_level_count: number of mip entries requested by the caller.
+ *   source_width: width passed to the dither conversion kernels.
+ *   source_height: height passed to the dither conversion kernels.
+ *   plane_height: height used for allocated 256-byte rows and interpolation.
+ *   unused_context: forwarded to conversion helpers but not read by their current bodies.
+ *   palette_rgb: 256 RGB triplets copied into a local RGBA table.
+ * Returns: zero.
+ */
+long BuildTextureMipmaps(
+    FtAddress32 *texture_slot,
+    long scale_seed,
+    long unused_parameter,
+    long mip_level_count,
+    long source_width,
+    long source_height,
+    long plane_height,
+    const void *unused_context,
+    const unsigned char *palette_rgb)
+{
+    unsigned char palette_rgba[FT_PALETTE_ENTRY_COUNT * FT_PALETTE_ENTRY_SIZE];
+    unsigned char *palette_cursor;
+    const unsigned char *source_palette_cursor;
+    FtAddress32 *mip_planes;
+    FtAddress32 *mip_table;
+    /* The source address dies after the row snapshot; its word then holds
+     * the signed column quotient until the next level resets the address. */
+    FtAddress32 source_or_repeat;
+    FtAddress32 current_destination;
+    long allocation_or_budget;
+    float conversion_budget;
+    long descriptor_slot;
+    long last_mip_index;
+    int conversion_budget_per_level;
+    int conversion_budget_used;
+    long allocation_size_with_slack;
+    int mip_index;
+    FtAddress32 source_plane_row;
+    int plane_row_bytes;
+    int column_repeat_count;
+    int row_repeat_count;
+    int source_rows_per_plane_row;
+    int y;
+    int output_row_step;
+
+    (void)unused_parameter;
+
+    palette_cursor = palette_rgba;
+    source_palette_cursor = palette_rgb;
+    do {
+        palette_cursor[0] = source_palette_cursor[0];
+        palette_cursor[1] = source_palette_cursor[1];
+        palette_cursor[2] = source_palette_cursor[2];
+        source_palette_cursor += 3;
+        palette_cursor += 4;
+    } while (palette_cursor < palette_rgba + sizeof(palette_rgba));
+
+    /* The seed product stays live across calloc, as in the original. */
+    scale_seed *= 3;
+    allocation_or_budget = (long)calloc(21, 4);
+    ((FtAddress32 *)g_FtWorldOwnedAllocationTable)[g_FtWorldOwnedAllocationCount++] = (FtAddress32)allocation_or_budget;
+    mip_table = (FtAddress32 *)allocation_or_budget;
+    allocation_or_budget += 20;
+    mip_planes = (FtAddress32 *)allocation_or_budget;
+
+    allocation_or_budget = (long)(conversion_budget = (float)((double)scale_seed * FT_MIP_SCALE));
+    conversion_budget_used = 0;
+    while (conversion_budget_used < allocation_or_budget &&
+           conversion_budget_used < 6000) {
+        ++conversion_budget_used;
+    }
+
+    /* This literal emits the float at 0047AE18 and keeps budget loaded first. */
+    conversion_budget_per_level = (long)(conversion_budget *= 2.0f);
+    source_or_repeat = *texture_slot;
+    mip_table[0] = source_or_repeat;
+    mip_table[1] = source_or_repeat;
+    mip_table[2] = source_or_repeat;
+    mip_table[3] = source_or_repeat;
+    mip_table[4] = source_or_repeat;
+    *mip_planes = source_or_repeat;
+
+    mip_index = 0;
+    last_mip_index = mip_level_count - 1;
+    if (last_mip_index > 0) {
+        allocation_size_with_slack = (plane_height << 8) + 65535;
+        /* Keep the second observed DWORD read and its separate shift. */
+        plane_row_bytes = *(long *)&plane_height << 8;
+        source_rows_per_plane_row = plane_height / source_height;
+
+        do {
+            FtAddress32 aligned_allocation;
+            FtAddress32 raw_allocation;
+
+            g_FtWorldState49C9B4 = 1;
+            g_FtWorldState49C9A4 = 1;
+            raw_allocation = (FtAddress32)calloc(
+                allocation_size_with_slack, 1);
+            ((FtAddress32 *)g_FtWorldOwnedAllocationTable)[g_FtWorldOwnedAllocationCount++] = raw_allocation;
+            aligned_allocation = (65535 + raw_allocation) & 0xffff0000UL;
+            /* Advance over each DWORD of the pair before publishing the count.
+             * The separate indices retain both INCs under MSVC 4.2. */
+            descriptor_slot = g_FtWorldMemoryPoolDescriptorCount;
+            ++descriptor_slot;
+            ((long *)g_FtWorldMemoryRegionDescriptors)[descriptor_slot - 1] = (long)aligned_allocation;
+            ++descriptor_slot;
+            ((long *)g_FtWorldMemoryRegionDescriptors)[descriptor_slot - 1] = plane_row_bytes;
+            g_FtWorldMemoryPoolDescriptorCount = descriptor_slot;
+
+            row_repeat_count = 1 + mip_index;
+            if (row_repeat_count < 5) {
+                mip_table[mip_index + 1] = aligned_allocation;
+            }
+
+            column_repeat_count = 0;
+            while (conversion_budget_per_level > column_repeat_count &&
+                   conversion_budget_used < 6000) {
+                ++column_repeat_count;
+                ++conversion_budget_used;
+            }
+
+            if (source_rows_per_plane_row > 0) {
+                current_destination = aligned_allocation;
+                source_plane_row = source_or_repeat;
+                output_row_step = source_height << 8;
+                source_or_repeat = 256 / source_width;
+                y = source_rows_per_plane_row;
+                do {
+                    unsigned char *source_row;
+                    unsigned char *destination_row;
+                    int x_count;
+
+                    if ((int)source_or_repeat > 0) {
+                        x_count = source_or_repeat;
+                        source_row = (unsigned char *)source_plane_row;
+                        destination_row = (unsigned char *)current_destination;
+                        do {
+                            if (mip_index == 0) {
+                                ConvertIndexedImageWithPaletteDither(
+                                    source_row,
+                                    destination_row,
+                                    source_width,
+                                    source_height,
+                                    256,
+                                    palette_rgba,
+                                    unused_context);
+                            } else {
+                                ConvertIndexedImageWithRadiusPaletteDither(
+                                    source_row,
+                                    destination_row,
+                                    source_width,
+                                    source_height,
+                                    256,
+                                    palette_rgba,
+                                    unused_context,
+                                    mip_index);
+                            }
+                            source_row += source_width;
+                            destination_row += source_width;
+                            --x_count;
+                        } while (x_count != 0);
+                    }
+
+                    current_destination += output_row_step;
+                    source_plane_row += output_row_step;
+                    --y;
+                } while (y != 0);
+            }
+
+            conversion_budget_per_level = (long)(conversion_budget *= 2.0f);
+            source_or_repeat = aligned_allocation;
+            mip_index = row_repeat_count;
+        } while (last_mip_index > mip_index);
+    }
+
+    for (; mip_index < 4; ++mip_index) {
+        mip_table[mip_index + 1] = source_or_repeat;
+    }
+
+    *texture_slot = (FtAddress32)mip_planes;
+    if (g_FtRendererModeFlag49C9AC == 0 && mip_level_count > 1) {
+        BuildPaletteInterpolatedTextureBlocks(
+            (const unsigned char *)mip_table[0],
+            palette_rgba,
+            (long)unused_context,
+            plane_height,
+            mip_planes);
+    }
+
+    return 0;
+}
+
+// FUNCTION: FUNWIN 0x004476F0
+void BuildPaletteInterpolatedTextureBlocks(
+    const unsigned char *source_indices,
+    const unsigned char *palette_rgba,
+    int unused_width,
+    int source_height,
+    FtAddress32 *output_block_planes)
+{
+    /* Keep this declaration order for the measured MSVC 4.2
+     * stack and allocation of the palette interpolation loops. */
+    FtPaletteInterpolationCacheRecord *record;
+    FtPaletteInterpolationCacheRecord *cache;
+    FtAddress32 *output_planes;
+    unsigned char *output_base;
+    unsigned char *raw_output;
+    FtRgbComponents error;
+    unsigned char lower_right;
+    unsigned char upper_right;
+    int block_start;
+    unsigned int hash_index;
+    unsigned char lower_left;
+    int allocation_count;
+    unsigned int source_key;
+    long column;
+    int descriptor_slot;
+    FtAddress32 *owned_allocations;
+    long output_allocation_size;
+    unsigned char upper_left;
+    int row;
+    unsigned char *output_row;
+    int padded_allocation_size;
+
+    (void)unused_width;
+
+    cache = (FtPaletteInterpolationCacheRecord *)calloc(
+        FT_CACHE_RECORD_COUNT,
+        sizeof(FtPaletteInterpolationCacheRecord));
+    cache[0].source_key = 1;
+    record = cache;
+    hash_index = FT_CACHE_RECORD_COUNT;
+    do {
+        record->source_key = 0;
+        ++record;
+        --hash_index;
+    } while (hash_index != 0);
+
+    output_planes = output_block_planes;
+    block_start = 0;
+    do {
+        /* Both sizes are written per block; MSVC hoists them separately and
+         * rereads source_height, as the original prologue does. */
+        padded_allocation_size = source_height * FT_OUTPUT_BYTES_PER_SOURCE_ROW + 65535;
+        raw_output = (unsigned char *)calloc(
+            (unsigned int)padded_allocation_size, 1);
+        owned_allocations = FT_WORLD_OWNED_ALLOCATIONS;
+        allocation_count = FT_WORLD_OWNED_ALLOCATION_COUNT;
+        ++allocation_count;
+        FT_WORLD_OWNED_ALLOCATION_COUNT = allocation_count;
+        owned_allocations[allocation_count - 1] = (FtAddress32)raw_output;
+
+        output_base = (unsigned char *)(((unsigned long)raw_output + 65535) &
+            0xffff0000UL);
+        output_allocation_size = FT_OUTPUT_BYTES_PER_SOURCE_ROW * source_height;
+        /* Same pair shape as BuildTextureMipmaps: direct global stores let
+         * MSVC keep both INCs and publish the count before the two DWORDs. */
+        descriptor_slot = FT_WORLD_MEMORY_REGION_COUNT;
+        ++descriptor_slot;
+        ((FtAddress32 *)FT_WORLD_MEMORY_REGIONS)[descriptor_slot - 1] = (FtAddress32)output_base;
+        ++descriptor_slot;
+        ((FtAddress32 *)FT_WORLD_MEMORY_REGIONS)[descriptor_slot - 1] = (FtAddress32)output_allocation_size;
+        FT_WORLD_MEMORY_REGION_COUNT = descriptor_slot;
+
+        output_planes[0] = (FtAddress32)output_base;
+        output_planes[1] = (FtAddress32)output_base;
+        output_planes[2] = (FtAddress32)output_base;
+        output_planes[3] = (FtAddress32)output_base;
+        output_planes += (FT_OUTPUT_PHASE_COUNT);
+
+        row = 0;
+        while (row < source_height) {
+            /* Recomputed per row: MSVC turns it into the original row IV. */
+            output_row = output_base + row * FT_OUTPUT_BYTES_PER_SOURCE_ROW;
+            error.rgb.red = 0;
+            error.rgb.green = 0;
+            error.rgb.blue = 0;
+            column = 0;
+            while (FT_SOURCE_BLOCK_WIDTH > column) {
+                upper_left = source_indices[
+                    block_start + column + row * FT_SOURCE_ROW_BYTES];
+                if (column < FT_SOURCE_BLOCK_WIDTH - 1) {
+                    upper_right = source_indices[
+                        block_start + column + row * FT_SOURCE_ROW_BYTES + 1];
+                } else {
+                    upper_right = source_indices[
+                        block_start + column + row * FT_SOURCE_ROW_BYTES];
+                }
+                if (row < source_height - 1) {
+                    lower_left = source_indices[
+                        block_start + column + row * FT_SOURCE_ROW_BYTES +
+                        FT_SOURCE_ROW_BYTES];
+                    if (column < FT_SOURCE_BLOCK_WIDTH - 1) {
+                        lower_right = source_indices[
+                            block_start + column + row * FT_SOURCE_ROW_BYTES +
+                            FT_SOURCE_ROW_BYTES + 1];
+                    } else {
+                        lower_right = source_indices[
+                            block_start + column + row * FT_SOURCE_ROW_BYTES +
+                            FT_SOURCE_ROW_BYTES];
+                    }
+                } else {
+                    lower_left = source_indices[
+                        block_start + column + row * FT_SOURCE_ROW_BYTES];
+                    if (column < FT_SOURCE_BLOCK_WIDTH - 1) {
+                        lower_right = source_indices[
+                            block_start + column + row * FT_SOURCE_ROW_BYTES + 1];
+                    } else {
+                        lower_right = source_indices[
+                            block_start + column + row * FT_SOURCE_ROW_BYTES];
+                    }
+                }
+
+                source_key = (unsigned int)lower_right;
+                source_key = (source_key << 8) + lower_left;
+                source_key = (source_key << 8) + upper_right;
+                source_key = (source_key << 8) + upper_left;
+                hash_index = (source_key + (source_key >> 17) +
+                    lower_left + upper_right) & 0xFFFFu;
+                record = &cache[hash_index];
+                if (record->source_key != source_key) {
+                    FtRgbInt upper_right_color;
+                    FtRgbInt lower_left_color;
+                    FtRgbInt lower_right_color;
+                    FtRgbInt upper_left_color;
+                    long right_green;
+                    int right_red;
+                    long vertical_right_add_blue;
+                    int right_blue;
+                    int right_numerator_blue;
+                    int right_numerator_green;
+                    int vertical_right_add_green;
+                    long vertical_right_add_red;
+                    int vertical_left_add_blue;
+                    int right_numerator_red;
+                    long left_numerator_green;
+                    int vertical_left_add_green;
+                    int left_numerator_blue;
+                    int vertical_left_add_red;
+                    int left_green;
+                    long left_red;
+                    long left_numerator_red;
+                    unsigned char *direct_output;
+                    int left_blue;
+                    long palette_red;
+                    FtRgbComponents color;
+                    int *color_component;
+                    int *error_component;
+                    unsigned char palette_index;
+                    long component;
+                    long vertical_phase;
+
+                    record->source_key = source_key;
+                    upper_left_color.red = palette_rgba[(unsigned int)upper_left * 4 + 0];
+                    upper_left_color.green = palette_rgba[(unsigned int)upper_left * 4 + 1];
+                    upper_right_color.red = palette_rgba[(unsigned int)upper_right * 4 + 0];
+                    upper_left_color.blue = palette_rgba[(unsigned int)upper_left * 4 + 2];
+                    upper_right_color.green = palette_rgba[(unsigned int)upper_right * 4 + 1];
+                    upper_right_color.blue = palette_rgba[(unsigned int)upper_right * 4 + 2];
+                    lower_left_color.red = palette_rgba[(unsigned int)lower_left * 4 + 0];
+                    lower_left_color.green = palette_rgba[(unsigned int)lower_left * 4 + 1];
+                    lower_left_color.blue = palette_rgba[(unsigned int)lower_left * 4 + 2];
+                    lower_right_color.red = palette_rgba[(unsigned int)lower_right * 4 + 0];
+                    lower_right_color.green = palette_rgba[(unsigned int)lower_right * 4 + 1];
+                    lower_right_color.blue = palette_rgba[(unsigned int)lower_right * 4 + 2];
+
+                    vertical_right_add_blue = 0;
+                    right_numerator_blue = upper_right_color.blue * 4;
+                    vertical_right_add_green = 0;
+                    right_numerator_red = upper_right_color.red * 4;
+                    vertical_right_add_red = 0;
+                    right_numerator_green = 4 * upper_right_color.green;
+                    vertical_left_add_blue = 0;
+                    left_numerator_blue = upper_left_color.blue * 4;
+                    vertical_left_add_green = 0;
+                    left_numerator_green = 4 * upper_left_color.green;
+                    vertical_left_add_red = 0;
+                    left_numerator_red = 4 * upper_left_color.red;
+
+                    vertical_phase = 0;
+                    direct_output = output_row + column * 4;
+                    do {
+                        left_blue = (vertical_left_add_blue + left_numerator_blue) / 4;
+                        left_red = (left_numerator_red + vertical_left_add_red) / 4;
+                        left_green = (vertical_left_add_green + left_numerator_green) / 4;
+                        right_red = (vertical_right_add_red + right_numerator_red) / 4;
+                        right_blue = (vertical_right_add_blue + right_numerator_blue) / 4;
+                        right_green = (right_numerator_green + vertical_right_add_green) / 4;
+
+                        color.rgb.red = 4 * left_red;
+                        color.rgb.green = left_green * 4;
+                        color.rgb.blue = left_blue * 4;
+                        color_component = color.component;
+                        error_component = error.component;
+                        component = 0;
+                        do {
+                            color_component[component] += error_component[component] + 8;
+                            if (FT_COLOR_FIXED_MAX < color_component[component])
+                                color_component[component] = FT_COLOR_FIXED_MAX;
+                            if (color_component[component] < 0)
+                                color_component[component] = 0;
+                            ++component;
+                        } while (3 > component);
+                        palette_index = g_FtPaletteConversionTable[
+                            ((unsigned int)(color.rgb.blue & 0x3F0) >> 4) +
+                            ((unsigned int)(0x3F0 & color.rgb.red) << 8) +
+                            ((unsigned int)(color.rgb.green & 0x3F0) << 2)];
+                        record->output[vertical_phase][0] = palette_index;
+                        palette_red = palette_rgba[(unsigned int)palette_index * 4];
+                        /* ASM publishes pixel0 before reading green and blue. */
+                        *direct_output = palette_index;
+                        error.rgb.red = (color.rgb.red - palette_red * 4) / 2;
+                        error.rgb.green = (color.rgb.green -
+                            palette_rgba[(unsigned int)palette_index * 4 + 1] * 4) / 2;
+                        error.rgb.blue = (color.rgb.blue -
+                            palette_rgba[(unsigned int)palette_index * 4 + 2] * 4) / 2;
+
+                        color.rgb.red = left_red * 3 + right_red;
+                        color.rgb.green = left_green * 3 + right_green;
+                        color.rgb.blue = left_blue * 3 + right_blue;
+                        color_component = color.component;
+                        error_component = error.component;
+                        component = 0;
+                        do {
+                            color_component[component] += error_component[component] + 8;
+                            if (color_component[component] > FT_COLOR_FIXED_MAX)
+                                color_component[component] = FT_COLOR_FIXED_MAX;
+                            if (color_component[component] < 0)
+                                color_component[component] = 0;
+                            ++component;
+                        } while (3 > component);
+                        palette_index = g_FtPaletteConversionTable[
+                            ((unsigned int)(0x3F0 & color.rgb.blue) >> 4) +
+                            ((unsigned int)(color.rgb.red & 0x3F0) << 8) +
+                            ((unsigned int)(color.rgb.green & 0x3F0) << 2)];
+                        record->output[vertical_phase][1] = palette_index;
+                        palette_red = palette_rgba[(unsigned int)palette_index * 4];
+                        error.rgb.red = (color.rgb.red - palette_red * 4) / 2;
+                        error.rgb.green = (color.rgb.green -
+                            palette_rgba[(unsigned int)palette_index * 4 + 1] * 4) / 2;
+                        error.rgb.blue = (color.rgb.blue -
+                            palette_rgba[(unsigned int)palette_index * 4 + 2] * 4) / 2;
+
+                        color.rgb.red = (left_red + right_red) * 2;
+                        color.rgb.green = (left_green + right_green) * 2;
+                        color.rgb.blue = (right_blue + left_blue) * 2;
+                        error_component = error.component;
+                        color_component = color.component;
+                        component = 0;
+                        do {
+                            color_component[component] += error_component[component] + 8;
+                            if (FT_COLOR_FIXED_MAX < color_component[component])
+                                color_component[component] = FT_COLOR_FIXED_MAX;
+                            if (0 > color_component[component])
+                                color_component[component] = 0;
+                            component++;
+                        } while (3 > component);
+                        palette_index = g_FtPaletteConversionTable[
+                            ((unsigned int)(0x3F0 & color.rgb.blue) >> 4) +
+                            ((unsigned int)(0x3F0 & color.rgb.red) << 8) +
+                            ((unsigned int)(color.rgb.green & 0x3F0) << 2)];
+                        record->output[vertical_phase][2] = palette_index;
+                        palette_red = palette_rgba[(unsigned int)palette_index * 4];
+                        error.rgb.red = (color.rgb.red - palette_red * 4) / 2;
+                        error.rgb.green = (color.rgb.green -
+                            palette_rgba[(unsigned int)palette_index * 4 + 1] * 4) / 2;
+                        error.rgb.blue = (color.rgb.blue -
+                            palette_rgba[(unsigned int)palette_index * 4 + 2] * 4) / 2;
+
+                        color.rgb.red = left_red + right_red * 3;
+                        color.rgb.green = left_green + right_green * 3;
+                        color.rgb.blue = left_blue + right_blue * 3;
+                        color_component = color.component;
+                        error_component = error.component;
+                        component = 0;
+                        do {
+                            color_component[component] += error_component[component] + 8;
+                            if (FT_COLOR_FIXED_MAX < color_component[component])
+                                color_component[component] = FT_COLOR_FIXED_MAX;
+                            if (color_component[component] < 0)
+                                color_component[component] = 0;
+                            ++component;
+                        } while (3 > component);
+                        palette_index = g_FtPaletteConversionTable[
+                            ((unsigned int)(0x3F0 & color.rgb.blue) >> 4) +
+                            ((unsigned int)(0x3F0 & color.rgb.red) << 8) +
+                            ((unsigned int)(color.rgb.green & 0x3F0) << 2)];
+                        palette_red = palette_rgba[(unsigned int)palette_index * 4];
+                        record->output[vertical_phase][3] = palette_index;
+                        error.rgb.red = (color.rgb.red - palette_red * 4) / 2;
+                        error.rgb.green = (color.rgb.green -
+                            palette_rgba[(unsigned int)palette_index * 4 + 1] * 4) / 2;
+                        error.rgb.blue = (color.rgb.blue -
+                            palette_rgba[(unsigned int)palette_index * 4 + 2] * 4) / 2;
+
+                        right_numerator_blue -= upper_right_color.blue;
+                        direct_output += (FT_OUTPUT_ROW_BYTES);
+                        vertical_right_add_green += (lower_right_color.green);
+                        vertical_right_add_blue += (lower_right_color.blue);
+                        right_numerator_green -= (upper_right_color.green);
+                        vertical_right_add_red += (lower_right_color.red);
+                        right_numerator_red -= (upper_right_color.red);
+                        vertical_left_add_blue += lower_left_color.blue;
+                        left_numerator_blue -= (upper_left_color.blue);
+                        vertical_left_add_green += (lower_left_color.green);
+                        left_numerator_green -= upper_left_color.green;
+                        vertical_left_add_red += (lower_left_color.red);
+                        ++vertical_phase;
+                        left_numerator_red -= (upper_left_color.red);
+                    } while (vertical_phase < FT_OUTPUT_PHASE_COUNT);
+                    error.rgb.red = 0;
+                    error.rgb.green = 0;
+                    error.rgb.blue = 0;
+                }
+
+                ((unsigned int *)output_row)[column] =
+                    ((unsigned int *)record->output)[0];
+                ((unsigned int *)(output_row + FT_OUTPUT_ROW_BYTES))[column] =
+                    ((unsigned int *)record->output)[1];
+                ((unsigned int *)(output_row + FT_OUTPUT_ROW_BYTES * 2))[column] =
+                    ((unsigned int *)record->output)[2];
+                ((unsigned int *)(output_row + FT_OUTPUT_ROW_BYTES * 3))[column] =
+                    ((unsigned int *)record->output)[3];
+                ++column;
+            }
+            ++row;
+        }
+        block_start += (FT_SOURCE_BLOCK_WIDTH);
+    } while (FT_SOURCE_ROW_BYTES > block_start);
+
+    free(cache);
+}
+
+// FUNCTION: FUNWIN 0x00448040
+void CopyRgbPaletteToFourByteEntries(
+    const unsigned char *source_rgb,
+    unsigned char *destination_entries)
+{
+    long remaining;
+    unsigned char *destination;
+    const unsigned char *source;
+
+    source = source_rgb;
+    destination = destination_entries;
+    remaining = FT_PALETTE_ENTRY_COUNT;
+
+    do {
+        destination[0] = source[0];
+        destination[1] = source[1];
+        destination[2] = source[2];
+        source += 3;
+        destination += 4;
+    } while (--remaining != 0);
+}
+
+// FUNCTION: FUNWIN 0x00448070
+void ConvertIndexedImageWithOptionalRadiusDither(
+    const unsigned char *source,
+    unsigned char *destination,
+    long width,
+    long height,
+    long row_stride,
+    const unsigned char *palette_entries,
+    const void *unused_context,
+    long radius)
+{
+    if (radius == 0) {
+        ConvertIndexedImageWithPaletteDither(
+            source,
+            destination,
+            width,
+            height,
+            row_stride,
+            palette_entries,
+            unused_context);
+        return;
+    }
+
+    ConvertIndexedImageWithRadiusPaletteDither(
+        source,
+        destination,
+        width,
+        height,
+        row_stride,
+        palette_entries,
+        unused_context,
+        radius);
+}
+
+// FUNCTION: FUNWIN 0x004480E0
+/* Convert an indexed image using four neighboring palette samples and carry
+ * half the quantization error to the next pixel. Error resets at each row.
+ * Parameters: source/destination byte images, signed width/height and row stride,
+ * four-byte palette entries and one unused context DWORD. Returns: nothing. */
+void ConvertIndexedImageWithPaletteDither(
+    const unsigned char *source,
+    unsigned char *destination,
+    long width,
+    long height,
+    long row_stride,
+    const unsigned char *palette_entries,
+    const void *unused_context)
+{
+    /* Function-scope edge limits keep the original CMP orientations in MSVC
+     * 4.2: last_y before y gives CMP [y],last_y; last_x after y gives x first. */
+    long last_y;
+    long y;
+    long last_x;
+
+    (void)unused_context;
+    for (y = 0; y < height; ++y) {
+        long error[FT_PALETTE_COMPONENT_COUNT];
+        long x;
+
+        x = 0;
+        /* The intrinsic emits the observed LEA and three indirect zero stores. */
+        memset(error, 0, sizeof(error));
+
+        if (width > 0) {
+            last_x = width - 1;
+            last_y = height - 1;
+            for (; x < width; ++x) {
+                long component_totals[FT_PALETTE_COMPONENT_COUNT];
+                /* Initializing here restores EAX cursor / ESI component. */
+                long *cursor = component_totals;
+                long component;
+                unsigned long palette_index;
+                /* Border branches reuse captured samples, as in the ASM. */
+                long current;
+                long error_offset;
+
+                palette_index =
+                    (unsigned long)source[0] * FT_PALETTE_ENTRY_STRIDE;
+                component = 0;
+                do {
+                    current = palette_entries[palette_index + component];
+                    *cursor = current;
+                    if (x < last_x) {
+                        *cursor = current + palette_entries[source[1] * 4 + component];
+                    } else {
+                        *cursor = current * 2;
+                    }
+                    if (y < last_y) {
+                        current = palette_entries[source[row_stride] * 4 + component];
+                        *cursor += current;
+                        if (x < last_x) {
+                            *cursor += palette_entries[source[row_stride + 1] * 4 + component];
+                        } else {
+                            *cursor += current;
+                        }
+                    } else {
+                        *cursor += current;
+                        if (x < last_x) {
+                            *cursor += palette_entries[source[1] * 4 + component];
+                        } else {
+                            *cursor += current;
+                        }
+                    }
+                    ++cursor;
+                    ++component;
+                } while ((unsigned long)cursor < (unsigned long)(component_totals + 3));
+
+                component = 0;
+                do {
+                    component_totals[component] =
+                        component_totals[component]
+                        + error[component] + 8;
+                    if (component_totals[component]
+                        > FT_DITHER_COMPONENT_MAX) {
+                        component_totals[component] =
+                            FT_DITHER_COMPONENT_MAX;
+                    }
+                    if (component_totals[component] < 0) {
+                        component_totals[component] = 0;
+                    }
+                    ++component;
+                } while (component < FT_PALETTE_COMPONENT_COUNT);
+
+                palette_index = g_FtPaletteConversionTable[
+                    (((unsigned long)component_totals[0] & 0x3f0u) << 8)
+                    + (((unsigned long)component_totals[1] & 0x3f0u) << 2)
+                    + (((unsigned long)component_totals[2] & 0x3f0u) >> 4)];
+                *destination = (unsigned char)palette_index;
+
+                /* Keep the byte offset independent of the palette channel, as
+                 * in the original. Both arrays remain aligned long[3] values. */
+                error_offset = 0;
+                component = 0;
+                do {
+                    *(long *)((char *)error + error_offset) =
+                        (*(long *)((char *)component_totals + error_offset)
+                         - (long)palette_entries[
+                             palette_index * FT_PALETTE_ENTRY_STRIDE
+                                 + (unsigned long)component]
+                             * FT_PALETTE_ENTRY_STRIDE)
+                        / 2;
+                    error_offset += 4;
+                    ++component;
+                } while (error_offset < 12);
+
+                ++destination;
+                ++source;
+            }
+        }
+
+        source -= width;
+        source += row_stride;
+        destination -= width;
+        destination += row_stride;
+    }
+}
+
+// FUNCTION: FUNWIN 0x00448320
+/* The original clamps x-radius and y-radius with strict >0 tests.
+ * Source stays fixed: the eight row pointers/offsets advance by row_stride.
+ * unused_context is not read; radius supplies the corner displacement.
+ */
+void ConvertIndexedImageWithRadiusPaletteDither(
+    const unsigned char *source,
+    unsigned char *destination,
+    long width,
+    long height,
+    long row_stride,
+    const unsigned char *palette_entries,
+    const void *unused_context,
+    long radius)
+{
+    long bottom_right_offset;
+    const unsigned char *bottom_right_edge;
+    const unsigned char *bottom_left_edge;
+    long bottom_left_offset;
+    const unsigned char *top_right_edge;
+    long top_right_offset;
+    const unsigned char *top_left_edge;
+    long top_left_offset;
+    long y;
+
+    (void)unused_context;
+    y = 0;
+    if (height > 0) {
+        bottom_right_offset = radius * row_stride;
+        bottom_right_edge =
+            source + width + bottom_right_offset - 1;
+        bottom_left_edge = source + bottom_right_offset;
+        bottom_left_offset = (row_stride - 1) * radius;
+        top_right_edge = source + width - bottom_right_offset - 1;
+        top_right_offset = -bottom_right_offset;
+        top_left_edge = source - bottom_right_offset;
+        top_left_offset = (-1 - row_stride) * radius;
+
+        do {
+            long error[FT_PALETTE_COMPONENT_COUNT];
+            long x;
+            long top_y;
+            long bottom_y;
+
+            memset(error, 0, sizeof(error));
+            x = 0;
+            if (width > 0) {
+                top_y = y - radius;
+                bottom_y = y + radius;
+                do {
+                    long component_totals[FT_PALETTE_COMPONENT_COUNT];
+                    long component;
+                    long *cursor = component_totals;
+                    unsigned long palette_index;
+
+                    component = 0;
+                    do {
+                        unsigned long source_index;
+
+                        if (top_y > 0) {
+                            if (x - radius > 0) {
+                                source_index =
+                                    source[x + top_left_offset];
+                            } else {
+                                source_index = *top_left_edge;
+                            }
+                            *cursor = palette_entries[
+                                source_index * FT_PALETTE_ENTRY_STRIDE
+                                    + (unsigned long)component];
+
+                            if (x + radius < width) {
+                                source_index = source[
+                                    x + radius + top_right_offset];
+                            } else {
+                                source_index = *top_right_edge;
+                            }
+                        } else {
+                            if (x - radius > 0) {
+                                source_index = source[x - radius];
+                            } else {
+                                source_index = source[0];
+                            }
+                            *cursor = palette_entries[
+                                source_index * FT_PALETTE_ENTRY_STRIDE
+                                    + (unsigned long)component];
+
+                            if (x + radius < width) {
+                                source_index = source[x + radius];
+                            } else {
+                                source_index = source[width - 1];
+                            }
+                        }
+                        *cursor += palette_entries[
+                            source_index * FT_PALETTE_ENTRY_STRIDE
+                                + (unsigned long)component];
+
+                        if (bottom_y < height) {
+                            if (x - radius > 0) {
+                                source_index = source[
+                                    x + bottom_left_offset];
+                            } else {
+                                source_index = *bottom_left_edge;
+                            }
+                            *cursor += palette_entries[
+                                source_index * FT_PALETTE_ENTRY_STRIDE
+                                    + (unsigned long)component];
+
+                            if (x + radius < width) {
+                                source_index = source[
+                                    x + radius + bottom_right_offset];
+                            } else {
+                                source_index = *bottom_right_edge;
+                            }
+                        } else {
+                            long bottom_row_offset;
+
+                            if (x - radius > 0) {
+                                bottom_row_offset = (height - 1) * row_stride;
+                                source_index = source[
+                                    bottom_row_offset + x - radius];
+                            } else {
+                                bottom_row_offset = (height - 1) * row_stride;
+                                source_index = source[bottom_row_offset];
+                            }
+                            /* +0x268/+0x289 clear a DWORD then store one byte.
+                             * Reuse the not-yet-live result for this scratch. */
+                            palette_index = 0;
+                            *(unsigned char *)&palette_index = palette_entries[
+                                source_index * FT_PALETTE_ENTRY_STRIDE
+                                    + (unsigned long)component];
+                            *cursor += palette_index;
+
+                            if (x + radius < width) {
+                                /* At the bottom border, +0x2BE reads the first
+                                 * source row; only the right-edge fallback
+                                 * below includes bottom_row_offset. */
+                                source_index = source[x + radius];
+                            } else {
+                                source_index = source[
+                                    bottom_row_offset + width - 1];
+                            }
+                        }
+                        *cursor += palette_entries[
+                            source_index * FT_PALETTE_ENTRY_STRIDE
+                                + (unsigned long)component];
+                        ++cursor;
+                        ++component;
+                    } while ((unsigned long)cursor < (unsigned long)(component_totals + 3));
+
+                    component = 0;
+                    do {
+                        component_totals[component] =
+                            component_totals[component]
+                            + error[component] + 8;
+                        if (component_totals[component]
+                            > FT_DITHER_COMPONENT_MAX) {
+                            component_totals[component] =
+                                FT_DITHER_COMPONENT_MAX;
+                        }
+                        if (component_totals[component] < 0) {
+                            component_totals[component] = 0;
+                        }
+                        ++component;
+                    } while (component < FT_PALETTE_COMPONENT_COUNT);
+
+                    palette_index = g_FtPaletteConversionTable[
+                        (((unsigned long)component_totals[0] & 0x3f0u) << 8)
+                        + (((unsigned long)component_totals[1] & 0x3f0u) << 2)
+                        + (((unsigned long)component_totals[2] & 0x3f0u) >> 4)];
+                    destination[x] = (unsigned char)palette_index;
+
+                    component = 0;
+                    do {
+                        error[component] =
+                            (component_totals[component]
+                             - (long)palette_entries[
+                                 palette_index * FT_PALETTE_ENTRY_STRIDE
+                                     + (unsigned long)component]
+                                 * FT_PALETTE_ENTRY_STRIDE)
+                            / 2;
+                        ++component;
+                    } while (component < FT_PALETTE_COMPONENT_COUNT);
+
+                    ++x;
+                } while (x < width);
+            }
+
+            destination += row_stride;
+            bottom_right_edge += row_stride;
+            bottom_right_offset += row_stride;
+            bottom_left_edge += row_stride;
+            bottom_left_offset += row_stride;
+            top_right_edge += row_stride;
+            top_right_offset += row_stride;
+            top_left_edge += row_stride;
+            top_left_offset += row_stride;
+            ++y;
+        } while (y < height);
+    }
+}
+
+/* Fully inlined: the original has no checksum call. Keeping the checksum
+ * locals here restores the caller's SIB encodings and text-buffer slots. */
+static __inline unsigned long ComputePaletteChecksum(const FtPaletteRgbBytes *palette)
+{
+    unsigned long checksum = 0;
+    long offset = 0;
+    do {
+        checksum += palette->values[offset];
+        checksum = _rotl(checksum, 1);
+        ++offset;
+    } while (offset < FT_PALETTE_BYTE_COUNT);
+    return checksum & 0xffff;
+}
+
+// FUNCTION: FUNWIN 0x00448750
+void LoadOrBuildPaletteConversionTable(void *unused_workspace, const unsigned char *palette)
+{
+    long table_index;
+    long red;
+    long green;
+    long blue;
+    long best_palette_index;
+    char checksum_text[FT_PALETTE_CHECKSUM_TEXT_SIZE];
+    char file_name[FT_PALETTE_CONVERSION_PATH_SIZE];
+    unsigned long checksum;
+    long palette_index;
+    long palette_byte_index;
+    FILE *stream;
+    unsigned long transferred;
+    long best_distance;
+    long distance;
+    long component_difference;
+
+    (void)unused_workspace;
+
+    checksum = ComputePaletteChecksum((const FtPaletteRgbBytes *)palette);
+
+    transferred = 0;
+    file_name[0] = '\0';
+    strcat(file_name, ".\\levels\\");
+    /* Old name, resolved by OLDNAMES.LIB: the original holds xtoa.obj
+     * after the second-pass import thunks, where LINK puts what OLDNAMES
+     * sends back to LIBC.LIB. */
+    ultoa((unsigned long)checksum, checksum_text, 16);
+    strcat(file_name, checksum_text);
+    strcat(file_name, "conv");
+    strcat(file_name, ".tab");
+
+    stream = fopen(file_name, "rb");
+    if (stream != 0) {
+        transferred = fread(g_FtPaletteConversionTable, 1, FT_PALETTE_CONVERSION_TABLE_SIZE, stream);
+        fclose(stream);
+    }
+
+    if (transferred != FT_PALETTE_CONVERSION_TABLE_SIZE) {
+        table_index = 0;
+        do {
+            red = (long)((table_index & 0x3f000u) >> 10);
+            green = (long)((table_index & 0x0fc0) >> 4);
+            blue = (long)((table_index & 0x003fu) << 2);
+
+            palette_byte_index = 0;
+            palette_index = 0;
+            best_distance = 2130706432;
+            do {
+                /* Biased address expressions preserve the original SIB encodings.
+                 * Direct palette[offset] reads add a byte under MSVC 4.2. */
+                component_difference = red - (long)((const unsigned char *)(unsigned long)(palette_byte_index + 1))[(unsigned long)palette - 1];
+                distance = component_difference * component_difference;
+                if (distance < best_distance) {
+                    component_difference = green - (long)((const unsigned char *)(unsigned long)(palette_byte_index + 1))[(unsigned long)palette];
+                    distance += component_difference * component_difference;
+                    if (distance < best_distance) {
+                        component_difference = blue - (long)((const unsigned char *)(unsigned long)(palette_byte_index + 2))[(unsigned long)palette];
+                        distance += component_difference * component_difference;
+                        if (distance < best_distance) {
+                            best_distance = distance;
+                            best_palette_index = palette_index;
+                        }
+                    }
+                }
+                palette_byte_index += FT_PALETTE_COMPONENT_COUNT;
+                ++palette_index;
+            } while (palette_index < FT_PALETTE_COLOR_COUNT);
+
+            g_FtPaletteConversionTable[table_index] = (unsigned char)best_palette_index;
+            ++table_index;
+        } while (table_index < (long)FT_PALETTE_CONVERSION_TABLE_SIZE);
+
+        stream = fopen(file_name, "wb");
+        if (stream != 0) {
+            fwrite(g_FtPaletteConversionTable, 1, FT_PALETTE_CONVERSION_TABLE_SIZE, stream);
+            fclose(stream);
+        }
+    }
+}
+
+// FUNCTION: FUNWIN 0x00448990
+long FindNearestPaletteColorIndex(
+    const FtRgbInt32 *target,
+    const FtRgb8 *palette)
+{
+    /* This local order preserves the original base/index order in all three reads. */
+    long offset;
+    long best_index;
+    long best_distance;
+    long index;
+    const unsigned char *palette_bytes;
+    long distance;
+    long difference;
+
+    palette_bytes = (const unsigned char *)palette;
+    best_distance = 2130706432;
+    index = 0;
+    offset = 0;
+    do {
+        difference = target->red - palette_bytes[offset];
+        distance = difference * difference;
+        if (distance < best_distance) {
+            difference = target->green - palette_bytes[offset + 1];
+            distance += difference * difference;
+            if (distance < best_distance) {
+                difference = target->blue - palette_bytes[offset + 2];
+                distance += difference * difference;
+                if (distance < best_distance) {
+                    best_index = index;
+                    best_distance = distance;
+                }
+            }
+        }
+        offset += 3;
+        ++index;
+    } while (index < FT_PALETTE_ENTRY_COUNT);
+
+    return best_index;
+}
+
+// FUNCTION: FUNWIN 0x00448A40
+/* Add three signed byte samples from a random world memory region per iteration.
+ * Parameters: iteration_count, number of regions to sample; nonpositive skips.
+ * Returns: nothing. */
+void AccumulateRandomWorldMemorySamples(long iteration_count)
+{
+    signed char *region_base;
+    long region_size;
+    long region_count;
+    long region_index;
+
+    region_count = g_FtWorldMemoryPoolDescriptorCount / 2;
+    if (region_count <= 0 || iteration_count <= 0) {
+        return;
+    }
+
+    do {
+        region_index = rand() % region_count;
+        region_base = (signed char *)g_FtWorldMemoryRegionDescriptors[region_index].base;
+        region_size = g_FtWorldMemoryRegionDescriptors[region_index].size;
+        g_FtRandomMemorySampleAccumulator += region_base[(rand() << 10) % region_size];
+        g_FtRandomMemorySampleAccumulator += region_base[(rand() << 10) % region_size];
+        g_FtRandomMemorySampleAccumulator += region_base[(rand() << 10) % region_size];
+    } while (--iteration_count != 0);
+}
+
+/* Layout checks follow the bodies: moving these typedef assertions before
+ * the bodies changes MSVC 4.2 optimizer context. All fields/strides are checked. */
+
+// GLOBAL: FUNWIN 0x005C43E0
+FtWorldMemoryRegionDescriptor g_FtWorldMemoryRegionDescriptors[500];
+
+/* World renderer geometry: orientation, visibility, projection and polygon
+ * transforms (0x00448AC0-0x0044B595). */
+
+/* Data of other files used by the geometry and command routines. */
+extern uint8_t g_FtObservedAbsoluteData_005C53A8[4];
+extern long g_FtRenderDataByOffset5C43C0;
+extern FtAddress32 g_FtRenderDataByOffset5C5384;
+extern FtAddress32 g_FtRenderDataByOffset5C53C4;
+extern unsigned char g_FtSoftwareRasterizerStatePartial5C4338[128];
+
+/* View tables and renderer state pointer of the geometry routines. */
+// GLOBAL: FUNWIN 0x00499F98
+unsigned long g_FtObservedAbsoluteData_00499F98[46] = {
+    0x0000005F, 0xFFFFFFF6, 0xFFFFFFFC, 0x00000008, 0xFFFFFFF6, 0x0000000C,
+    0xFFFFFFF3, 0x0000000E, 0xFFFFFFF1, 0x00000010, 0xFFFFFFEF, 0x00000012,
+    0xFFFFFFEE, 0x00000012, 0xFFFFFFED, 0x00000014, 0xFFFFFFEC, 0x00000013,
+    0xFFFFFFED, 0x00000013, 0xFFFFFFED, 0x00000013, 0xFFFFFFED, 0x00000013,
+    0xFFFFFFED, 0x00000013, 0xFFFFFFED, 0x00000013, 0xFFFFFFED, 0x00000013,
+    0xFFFFFFEE, 0x00000011, 0xFFFFFFEF, 0x00000010, 0xFFFFFFF1, 0x0000000E,
+    0xFFFFFFF3, 0x0000000C, 0xFFFFFFF5, 0x0000000A, 0xFFFFFFF8, 0x00000002,
+    0xFFFFEC78, 0xFFFFEC78, 0xFFFFEC78, 0x00000000
+};
+
+// GLOBAL: FUNWIN 0x0049A050
+unsigned long g_FtObservedAbsoluteData_0049A050[2594] = {
+    0x00000000, 0x00000008, 0x00000001, 0x00000008, 0x00000002, 0x00000007,
+    0x00000004, 0x00000007, 0x00000005, 0x00000006, 0x00000006, 0x00000005,
+    0x00000007, 0x00000004, 0x00000007, 0x00000002, 0x00000008, 0x00000001,
+    0x00000008, 0x00000000, 0x00000008, 0xFFFFFFFF, 0x00000007, 0xFFFFFFFE,
+    0x00000007, 0xFFFFFFFC, 0x00000006, 0xFFFFFFFB, 0x00000005, 0xFFFFFFFA,
+    0x00000004, 0xFFFFFFF9, 0x00000002, 0xFFFFFFF9, 0x00000001, 0xFFFFFFF8,
+    0x00000000, 0xFFFFFFF8, 0xFFFFFFFF, 0xFFFFFFF8, 0xFFFFFFFE, 0xFFFFFFF9,
+    0xFFFFFFFC, 0xFFFFFFF9, 0xFFFFFFFB, 0xFFFFFFFA, 0xFFFFFFFA, 0xFFFFFFFB,
+    0xFFFFFFF9, 0xFFFFFFFC, 0xFFFFFFF9, 0xFFFFFFFE, 0xFFFFFFF8, 0xFFFFFFFF,
+    0xFFFFFFF8, 0x00000000, 0xFFFFFFF8, 0x00000001, 0xFFFFFFF9, 0x00000002,
+    0xFFFFFFF9, 0x00000004, 0xFFFFFFFA, 0x00000005, 0xFFFFFFFB, 0x00000006,
+    0xFFFFFFFC, 0x00000007, 0xFFFFFFFE, 0x00000007, 0xFFFFFFFF, 0x00000008,
+    0x00000000, 0x00000008, 0x00000001, 0x00000008, 0x00000002, 0x00000007,
+    0x00000004, 0x00000007, 0x00000005, 0x00000006, 0x00000006, 0x00000005,
+    0x00000007, 0x00000004, 0x00000007, 0x00000002, 0x00000008, 0x00000001,
+    0x00000008, 0x00000000, 0x00000008, 0xFFFFFFFF, 0x00000007, 0xFFFFFFFE,
+    0x00000007, 0xFFFFFFFC, 0x00000006, 0xFFFFFFFB, 0x00000005, 0xFFFFFFFA,
+    0x00000004, 0xFFFFFFF9, 0x00000002, 0xFFFFFFF9, 0x00000001, 0xFFFFFFF8,
+    0x00000000, 0xFFFFFFF8, 0xFFFFFFFF, 0xFFFFFFF8, 0xFFFFFFFE, 0xFFFFFFF9,
+    0xFFFFFFFC, 0xFFFFFFF9, 0xFFFFFFFB, 0xFFFFFFFA, 0xFFFFFFFA, 0xFFFFFFFB,
+    0xFFFFFFF9, 0xFFFFFFFC, 0xFFFFFFF9, 0xFFFFFFFE, 0xFFFFFFF8, 0xFFFFFFFF,
+    0xFFFFFFF8, 0x00000000, 0xFFFFFFF8, 0x00000001, 0xFFFFFFF9, 0x00000002,
+    0xFFFFFFF9, 0x00000004, 0xFFFFFFFA, 0x00000005, 0xFFFFFFFB, 0x00000006,
+    0xFFFFFFFC, 0x00000007, 0xFFFFFFFE, 0x00000007, 0xFFFFFFFF, 0x00000008,
+    0x00000000, 0x00000007, 0x00000001, 0x00000007, 0x00000002, 0x00000007,
+    0x00000003, 0x00000006, 0x00000005, 0x00000006, 0x00000006, 0x00000005,
+    0x00000006, 0x00000003, 0x00000007, 0x00000002, 0x00000007, 0x00000001,
+    0x00000007, 0x00000000, 0x00000007, 0xFFFFFFFF, 0x00000007, 0xFFFFFFFE,
+    0x00000006, 0xFFFFFFFD, 0x00000006, 0xFFFFFFFB, 0x00000005, 0xFFFFFFFA,
+    0x00000003, 0xFFFFFFFA, 0x00000002, 0xFFFFFFF9, 0x00000001, 0xFFFFFFF9,
+    0x00000000, 0xFFFFFFF9, 0xFFFFFFFF, 0xFFFFFFF9, 0xFFFFFFFE, 0xFFFFFFF9,
+    0xFFFFFFFD, 0xFFFFFFFA, 0xFFFFFFFB, 0xFFFFFFFA, 0xFFFFFFFA, 0xFFFFFFFB,
+    0xFFFFFFFA, 0xFFFFFFFD, 0xFFFFFFF9, 0xFFFFFFFE, 0xFFFFFFF9, 0xFFFFFFFF,
+    0xFFFFFFF9, 0x00000000, 0xFFFFFFF9, 0x00000001, 0xFFFFFFF9, 0x00000002,
+    0xFFFFFFFA, 0x00000003, 0xFFFFFFFA, 0x00000005, 0xFFFFFFFB, 0x00000006,
+    0xFFFFFFFD, 0x00000006, 0xFFFFFFFE, 0x00000007, 0xFFFFFFFF, 0x00000007,
+    0x00000000, 0x00000007, 0x00000001, 0x00000007, 0x00000002, 0x00000006,
+    0x00000003, 0x00000006, 0x00000004, 0x00000005, 0x00000005, 0x00000004,
+    0x00000006, 0x00000003, 0x00000006, 0x00000002, 0x00000007, 0x00000001,
+    0x00000007, 0x00000000, 0x00000007, 0xFFFFFFFF, 0x00000006, 0xFFFFFFFE,
+    0x00000006, 0xFFFFFFFD, 0x00000005, 0xFFFFFFFC, 0x00000004, 0xFFFFFFFB,
+    0x00000003, 0xFFFFFFFA, 0x00000002, 0xFFFFFFFA, 0x00000001, 0xFFFFFFF9,
+    0x00000000, 0xFFFFFFF9, 0xFFFFFFFF, 0xFFFFFFF9, 0xFFFFFFFE, 0xFFFFFFFA,
+    0xFFFFFFFD, 0xFFFFFFFA, 0xFFFFFFFC, 0xFFFFFFFB, 0xFFFFFFFB, 0xFFFFFFFC,
+    0xFFFFFFFA, 0xFFFFFFFD, 0xFFFFFFFA, 0xFFFFFFFE, 0xFFFFFFF9, 0xFFFFFFFF,
+    0xFFFFFFF9, 0x00000000, 0xFFFFFFF9, 0x00000001, 0xFFFFFFFA, 0x00000002,
+    0xFFFFFFFA, 0x00000003, 0xFFFFFFFB, 0x00000004, 0xFFFFFFFC, 0x00000005,
+    0xFFFFFFFD, 0x00000006, 0xFFFFFFFE, 0x00000006, 0xFFFFFFFF, 0x00000007,
+    0x00000000, 0x00000006, 0x00000001, 0x00000006, 0x00000002, 0x00000006,
+    0x00000003, 0x00000005, 0x00000004, 0x00000004, 0x00000004, 0x00000004,
+    0x00000005, 0x00000003, 0x00000006, 0x00000002, 0x00000006, 0x00000001,
+    0x00000006, 0x00000000, 0x00000006, 0xFFFFFFFF, 0x00000006, 0xFFFFFFFE,
+    0x00000005, 0xFFFFFFFD, 0x00000004, 0xFFFFFFFC, 0x00000004, 0xFFFFFFFC,
+    0x00000003, 0xFFFFFFFB, 0x00000002, 0xFFFFFFFA, 0x00000001, 0xFFFFFFFA,
+    0x00000000, 0xFFFFFFFA, 0xFFFFFFFF, 0xFFFFFFFA, 0xFFFFFFFE, 0xFFFFFFFA,
+    0xFFFFFFFD, 0xFFFFFFFB, 0xFFFFFFFC, 0xFFFFFFFC, 0xFFFFFFFC, 0xFFFFFFFC,
+    0xFFFFFFFB, 0xFFFFFFFD, 0xFFFFFFFA, 0xFFFFFFFE, 0xFFFFFFFA, 0xFFFFFFFF,
+    0xFFFFFFFA, 0x00000000, 0xFFFFFFFA, 0x00000001, 0xFFFFFFFA, 0x00000002,
+    0xFFFFFFFB, 0x00000003, 0xFFFFFFFC, 0x00000004, 0xFFFFFFFC, 0x00000004,
+    0xFFFFFFFD, 0x00000005, 0xFFFFFFFE, 0x00000006, 0xFFFFFFFF, 0x00000006,
+    0x00000000, 0x00000005, 0x00000000, 0x00000005, 0x00000001, 0x00000005,
+    0x00000002, 0x00000004, 0x00000003, 0x00000004, 0x00000004, 0x00000003,
+    0x00000004, 0x00000002, 0x00000005, 0x00000001, 0x00000005, 0x00000000,
+    0x00000005, 0x00000000, 0x00000005, 0x00000000, 0x00000005, 0xFFFFFFFF,
+    0x00000004, 0xFFFFFFFE, 0x00000004, 0xFFFFFFFD, 0x00000003, 0xFFFFFFFC,
+    0x00000002, 0xFFFFFFFC, 0x00000001, 0xFFFFFFFB, 0x00000000, 0xFFFFFFFB,
+    0x00000000, 0xFFFFFFFB, 0x00000000, 0xFFFFFFFB, 0xFFFFFFFF, 0xFFFFFFFB,
+    0xFFFFFFFE, 0xFFFFFFFC, 0xFFFFFFFD, 0xFFFFFFFC, 0xFFFFFFFC, 0xFFFFFFFD,
+    0xFFFFFFFC, 0xFFFFFFFE, 0xFFFFFFFB, 0xFFFFFFFF, 0xFFFFFFFB, 0x00000000,
+    0xFFFFFFFB, 0x00000000, 0xFFFFFFFB, 0x00000000, 0xFFFFFFFB, 0x00000001,
+    0xFFFFFFFC, 0x00000002, 0xFFFFFFFC, 0x00000003, 0xFFFFFFFD, 0x00000004,
+    0xFFFFFFFE, 0x00000004, 0xFFFFFFFF, 0x00000005, 0x00000000, 0x00000005,
+    0x00000000, 0x00000004, 0x00000000, 0x00000004, 0x00000001, 0x00000003,
+    0x00000002, 0x00000003, 0x00000002, 0x00000003, 0x00000003, 0x00000002,
+    0x00000003, 0x00000002, 0x00000003, 0x00000001, 0x00000004, 0x00000000,
+    0x00000004, 0x00000000, 0x00000004, 0x00000000, 0x00000003, 0xFFFFFFFF,
+    0x00000003, 0xFFFFFFFE, 0x00000003, 0xFFFFFFFE, 0x00000002, 0xFFFFFFFD,
+    0x00000002, 0xFFFFFFFD, 0x00000001, 0xFFFFFFFD, 0x00000000, 0xFFFFFFFC,
+    0x00000000, 0xFFFFFFFC, 0x00000000, 0xFFFFFFFC, 0xFFFFFFFF, 0xFFFFFFFD,
+    0xFFFFFFFE, 0xFFFFFFFD, 0xFFFFFFFE, 0xFFFFFFFD, 0xFFFFFFFD, 0xFFFFFFFE,
+    0xFFFFFFFD, 0xFFFFFFFE, 0xFFFFFFFD, 0xFFFFFFFF, 0xFFFFFFFC, 0x00000000,
+    0xFFFFFFFC, 0x00000000, 0xFFFFFFFC, 0x00000000, 0xFFFFFFFD, 0x00000001,
+    0xFFFFFFFD, 0x00000002, 0xFFFFFFFD, 0x00000002, 0xFFFFFFFE, 0x00000003,
+    0xFFFFFFFE, 0x00000003, 0xFFFFFFFF, 0x00000003, 0x00000000, 0x00000004,
+    0x00000000, 0x00000002, 0x00000000, 0x00000002, 0x00000000, 0x00000002,
+    0x00000001, 0x00000002, 0x00000001, 0x00000002, 0x00000002, 0x00000001,
+    0x00000002, 0x00000001, 0x00000002, 0x00000000, 0x00000002, 0x00000000,
+    0x00000002, 0x00000000, 0x00000002, 0x00000000, 0x00000002, 0x00000000,
+    0x00000002, 0xFFFFFFFF, 0x00000002, 0xFFFFFFFF, 0x00000001, 0xFFFFFFFE,
+    0x00000001, 0xFFFFFFFE, 0x00000000, 0xFFFFFFFE, 0x00000000, 0xFFFFFFFE,
+    0x00000000, 0xFFFFFFFE, 0x00000000, 0xFFFFFFFE, 0x00000000, 0xFFFFFFFE,
+    0xFFFFFFFF, 0xFFFFFFFE, 0xFFFFFFFF, 0xFFFFFFFE, 0xFFFFFFFE, 0xFFFFFFFF,
+    0xFFFFFFFE, 0xFFFFFFFF, 0xFFFFFFFE, 0x00000000, 0xFFFFFFFE, 0x00000000,
+    0xFFFFFFFE, 0x00000000, 0xFFFFFFFE, 0x00000000, 0xFFFFFFFE, 0x00000000,
+    0xFFFFFFFE, 0x00000001, 0xFFFFFFFE, 0x00000001, 0xFFFFFFFF, 0x00000002,
+    0xFFFFFFFF, 0x00000002, 0x00000000, 0x00000002, 0x00000000, 0x00000002,
+    0x00000000, 0x00000001, 0x00000000, 0x00000001, 0x00000000, 0x00000001,
+    0x00000000, 0x00000001, 0x00000000, 0x00000001, 0x00000001, 0x00000000,
+    0x00000001, 0x00000000, 0x00000001, 0x00000000, 0x00000001, 0x00000000,
+    0x00000001, 0x00000000, 0x00000001, 0x00000000, 0x00000001, 0x00000000,
+    0x00000001, 0x00000000, 0x00000001, 0x00000000, 0x00000000, 0xFFFFFFFF,
+    0x00000000, 0xFFFFFFFF, 0x00000000, 0xFFFFFFFF, 0x00000000, 0xFFFFFFFF,
+    0x00000000, 0xFFFFFFFF, 0x00000000, 0xFFFFFFFF, 0x00000000, 0xFFFFFFFF,
+    0x00000000, 0xFFFFFFFF, 0x00000000, 0xFFFFFFFF, 0xFFFFFFFF, 0x00000000,
+    0xFFFFFFFF, 0x00000000, 0xFFFFFFFF, 0x00000000, 0xFFFFFFFF, 0x00000000,
+    0xFFFFFFFF, 0x00000000, 0xFFFFFFFF, 0x00000000, 0xFFFFFFFF, 0x00000000,
+    0xFFFFFFFF, 0x00000000, 0xFFFFFFFF, 0x00000000, 0x00000000, 0x00000001,
+    0x00000000, 0x00000001, 0x00000000, 0x00000001, 0x00000000, 0x00000001,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0xFFFFFFFF, 0x00000000, 0xFFFFFFFF, 0x00000000, 0xFFFFFFFF,
+    0x00000000, 0xFFFFFFFF, 0x00000000, 0xFFFFFFFF, 0xFFFFFFFF, 0x00000000,
+    0xFFFFFFFF, 0x00000000, 0xFFFFFFFF, 0x00000000, 0xFFFFFFFF, 0x00000000,
+    0xFFFFFFFF, 0x00000000, 0xFFFFFFFF, 0x00000000, 0xFFFFFFFF, 0x00000000,
+    0xFFFFFFFF, 0x00000000, 0xFFFFFFFF, 0x00000000, 0x00000000, 0x00000001,
+    0x00000000, 0x00000001, 0x00000000, 0x00000001, 0x00000000, 0x00000001,
+    0x00000000, 0x00000001, 0x00000000, 0x00000001, 0x00000000, 0x00000001,
+    0x00000000, 0x00000001, 0x00000000, 0x00000001, 0x00000001, 0x00000000,
+    0x00000001, 0x00000000, 0x00000001, 0x00000000, 0x00000001, 0x00000000,
+    0x00000001, 0x00000000, 0x00000001, 0x00000000, 0x00000001, 0x00000000,
+    0x00000001, 0x00000000, 0x00000001, 0x00000000, 0x00000000, 0xFFFFFFFF,
+    0x00000000, 0xFFFFFFFF, 0x00000000, 0xFFFFFFFF, 0x00000000, 0xFFFFFFFF,
+    0x00000000, 0xFFFFFFFE, 0x00000000, 0xFFFFFFFE, 0x00000000, 0xFFFFFFFE,
+    0xFFFFFFFF, 0xFFFFFFFE, 0xFFFFFFFF, 0xFFFFFFFE, 0xFFFFFFFE, 0xFFFFFFFF,
+    0xFFFFFFFE, 0xFFFFFFFF, 0xFFFFFFFE, 0x00000000, 0xFFFFFFFE, 0x00000000,
+    0xFFFFFFFE, 0x00000000, 0xFFFFFFFE, 0x00000000, 0xFFFFFFFE, 0x00000000,
+    0xFFFFFFFE, 0x00000001, 0xFFFFFFFE, 0x00000001, 0xFFFFFFFF, 0x00000002,
+    0xFFFFFFFF, 0x00000002, 0x00000000, 0x00000002, 0x00000000, 0x00000002,
+    0x00000000, 0x00000002, 0x00000000, 0x00000002, 0x00000000, 0x00000002,
+    0x00000001, 0x00000002, 0x00000001, 0x00000002, 0x00000002, 0x00000001,
+    0x00000002, 0x00000001, 0x00000002, 0x00000000, 0x00000002, 0x00000000,
+    0x00000002, 0x00000000, 0x00000002, 0x00000000, 0x00000002, 0x00000000,
+    0x00000002, 0xFFFFFFFF, 0x00000002, 0xFFFFFFFF, 0x00000001, 0xFFFFFFFE,
+    0x00000001, 0xFFFFFFFE, 0x00000000, 0xFFFFFFFE, 0x00000000, 0xFFFFFFFE,
+    0x00000000, 0xFFFFFFFC, 0x00000000, 0xFFFFFFFC, 0xFFFFFFFF, 0xFFFFFFFD,
+    0xFFFFFFFE, 0xFFFFFFFD, 0xFFFFFFFE, 0xFFFFFFFD, 0xFFFFFFFD, 0xFFFFFFFE,
+    0xFFFFFFFD, 0xFFFFFFFE, 0xFFFFFFFD, 0xFFFFFFFF, 0xFFFFFFFC, 0x00000000,
+    0xFFFFFFFC, 0x00000000, 0xFFFFFFFC, 0x00000000, 0xFFFFFFFD, 0x00000001,
+    0xFFFFFFFD, 0x00000002, 0xFFFFFFFD, 0x00000002, 0xFFFFFFFE, 0x00000003,
+    0xFFFFFFFE, 0x00000003, 0xFFFFFFFF, 0x00000003, 0x00000000, 0x00000004,
+    0x00000000, 0x00000004, 0x00000000, 0x00000004, 0x00000001, 0x00000003,
+    0x00000002, 0x00000003, 0x00000002, 0x00000003, 0x00000003, 0x00000002,
+    0x00000003, 0x00000002, 0x00000003, 0x00000001, 0x00000004, 0x00000000,
+    0x00000004, 0x00000000, 0x00000004, 0x00000000, 0x00000003, 0xFFFFFFFF,
+    0x00000003, 0xFFFFFFFE, 0x00000003, 0xFFFFFFFE, 0x00000002, 0xFFFFFFFD,
+    0x00000002, 0xFFFFFFFD, 0x00000001, 0xFFFFFFFD, 0x00000000, 0xFFFFFFFC,
+    0x00000000, 0xFFFFFFFB, 0x00000000, 0xFFFFFFFB, 0xFFFFFFFF, 0xFFFFFFFB,
+    0xFFFFFFFE, 0xFFFFFFFC, 0xFFFFFFFD, 0xFFFFFFFC, 0xFFFFFFFC, 0xFFFFFFFD,
+    0xFFFFFFFC, 0xFFFFFFFE, 0xFFFFFFFB, 0xFFFFFFFF, 0xFFFFFFFB, 0x00000000,
+    0xFFFFFFFB, 0x00000000, 0xFFFFFFFB, 0x00000000, 0xFFFFFFFB, 0x00000001,
+    0xFFFFFFFC, 0x00000002, 0xFFFFFFFC, 0x00000003, 0xFFFFFFFD, 0x00000004,
+    0xFFFFFFFE, 0x00000004, 0xFFFFFFFF, 0x00000005, 0x00000000, 0x00000005,
+    0x00000000, 0x00000005, 0x00000000, 0x00000005, 0x00000001, 0x00000005,
+    0x00000002, 0x00000004, 0x00000003, 0x00000004, 0x00000004, 0x00000003,
+    0x00000004, 0x00000002, 0x00000005, 0x00000001, 0x00000005, 0x00000000,
+    0x00000005, 0x00000000, 0x00000005, 0x00000000, 0x00000005, 0xFFFFFFFF,
+    0x00000004, 0xFFFFFFFE, 0x00000004, 0xFFFFFFFD, 0x00000003, 0xFFFFFFFC,
+    0x00000002, 0xFFFFFFFC, 0x00000001, 0xFFFFFFFB, 0x00000000, 0xFFFFFFFB,
+    0x00000000, 0xFFFFFFFA, 0xFFFFFFFF, 0xFFFFFFFA, 0xFFFFFFFE, 0xFFFFFFFA,
+    0xFFFFFFFD, 0xFFFFFFFB, 0xFFFFFFFC, 0xFFFFFFFC, 0xFFFFFFFC, 0xFFFFFFFC,
+    0xFFFFFFFB, 0xFFFFFFFD, 0xFFFFFFFA, 0xFFFFFFFE, 0xFFFFFFFA, 0xFFFFFFFF,
+    0xFFFFFFFA, 0x00000000, 0xFFFFFFFA, 0x00000001, 0xFFFFFFFA, 0x00000002,
+    0xFFFFFFFB, 0x00000003, 0xFFFFFFFC, 0x00000004, 0xFFFFFFFC, 0x00000004,
+    0xFFFFFFFD, 0x00000005, 0xFFFFFFFE, 0x00000006, 0xFFFFFFFF, 0x00000006,
+    0x00000000, 0x00000006, 0x00000001, 0x00000006, 0x00000002, 0x00000006,
+    0x00000003, 0x00000005, 0x00000004, 0x00000004, 0x00000004, 0x00000004,
+    0x00000005, 0x00000003, 0x00000006, 0x00000002, 0x00000006, 0x00000001,
+    0x00000006, 0x00000000, 0x00000006, 0xFFFFFFFF, 0x00000006, 0xFFFFFFFE,
+    0x00000005, 0xFFFFFFFD, 0x00000004, 0xFFFFFFFC, 0x00000004, 0xFFFFFFFC,
+    0x00000003, 0xFFFFFFFB, 0x00000002, 0xFFFFFFFA, 0x00000001, 0xFFFFFFFA,
+    0x00000000, 0xFFFFFFF9, 0xFFFFFFFF, 0xFFFFFFF9, 0xFFFFFFFE, 0xFFFFFFFA,
+    0xFFFFFFFD, 0xFFFFFFFA, 0xFFFFFFFC, 0xFFFFFFFB, 0xFFFFFFFB, 0xFFFFFFFC,
+    0xFFFFFFFA, 0xFFFFFFFD, 0xFFFFFFFA, 0xFFFFFFFE, 0xFFFFFFF9, 0xFFFFFFFF,
+    0xFFFFFFF9, 0x00000000, 0xFFFFFFF9, 0x00000001, 0xFFFFFFFA, 0x00000002,
+    0xFFFFFFFA, 0x00000003, 0xFFFFFFFB, 0x00000004, 0xFFFFFFFC, 0x00000005,
+    0xFFFFFFFD, 0x00000006, 0xFFFFFFFE, 0x00000006, 0xFFFFFFFF, 0x00000007,
+    0x00000000, 0x00000007, 0x00000001, 0x00000007, 0x00000002, 0x00000006,
+    0x00000003, 0x00000006, 0x00000004, 0x00000005, 0x00000005, 0x00000004,
+    0x00000006, 0x00000003, 0x00000006, 0x00000002, 0x00000007, 0x00000001,
+    0x00000007, 0x00000000, 0x00000007, 0xFFFFFFFF, 0x00000006, 0xFFFFFFFE,
+    0x00000006, 0xFFFFFFFD, 0x00000005, 0xFFFFFFFC, 0x00000004, 0xFFFFFFFB,
+    0x00000003, 0xFFFFFFFA, 0x00000002, 0xFFFFFFFA, 0x00000001, 0xFFFFFFF9,
+    0x00000000, 0xFFFFFFF9, 0xFFFFFFFF, 0xFFFFFFF9, 0xFFFFFFFE, 0xFFFFFFF9,
+    0xFFFFFFFD, 0xFFFFFFFA, 0xFFFFFFFB, 0xFFFFFFFA, 0xFFFFFFFA, 0xFFFFFFFB,
+    0xFFFFFFFA, 0xFFFFFFFD, 0xFFFFFFF9, 0xFFFFFFFE, 0xFFFFFFF9, 0xFFFFFFFF,
+    0xFFFFFFF9, 0x00000000, 0xFFFFFFF9, 0x00000001, 0xFFFFFFF9, 0x00000002,
+    0xFFFFFFFA, 0x00000003, 0xFFFFFFFA, 0x00000005, 0xFFFFFFFB, 0x00000006,
+    0xFFFFFFFD, 0x00000006, 0xFFFFFFFE, 0x00000007, 0xFFFFFFFF, 0x00000007,
+    0x00000000, 0x00000007, 0x00000001, 0x00000007, 0x00000002, 0x00000007,
+    0x00000003, 0x00000006, 0x00000005, 0x00000006, 0x00000006, 0x00000005,
+    0x00000006, 0x00000003, 0x00000007, 0x00000002, 0x00000007, 0x00000001,
+    0x00000007, 0x00000000, 0x00000007, 0xFFFFFFFF, 0x00000007, 0xFFFFFFFE,
+    0x00000006, 0xFFFFFFFD, 0x00000006, 0xFFFFFFFB, 0x00000005, 0xFFFFFFFA,
+    0x00000003, 0xFFFFFFFA, 0x00000002, 0xFFFFFFF9, 0x00000001, 0xFFFFFFF9,
+    0x00000000, 0xFFFFFFF8, 0xFFFFFFFF, 0xFFFFFFF8, 0xFFFFFFFE, 0xFFFFFFF9,
+    0xFFFFFFFC, 0xFFFFFFF9, 0xFFFFFFFB, 0xFFFFFFFA, 0xFFFFFFFA, 0xFFFFFFFB,
+    0xFFFFFFF9, 0xFFFFFFFC, 0xFFFFFFF9, 0xFFFFFFFE, 0xFFFFFFF8, 0xFFFFFFFF,
+    0xFFFFFFF8, 0x00000000, 0xFFFFFFF8, 0x00000001, 0xFFFFFFF9, 0x00000002,
+    0xFFFFFFF9, 0x00000004, 0xFFFFFFFA, 0x00000005, 0xFFFFFFFB, 0x00000006,
+    0xFFFFFFFC, 0x00000007, 0xFFFFFFFE, 0x00000007, 0xFFFFFFFF, 0x00000008,
+    0x00000000, 0x00000008, 0x00000001, 0x00000008, 0x00000002, 0x00000007,
+    0x00000004, 0x00000007, 0x00000005, 0x00000006, 0x00000006, 0x00000005,
+    0x00000007, 0x00000004, 0x00000007, 0x00000002, 0x00000008, 0x00000001,
+    0x00000008, 0x00000000, 0x00000008, 0xFFFFFFFF, 0x00000007, 0xFFFFFFFE,
+    0x00000007, 0xFFFFFFFC, 0x00000006, 0xFFFFFFFB, 0x00000005, 0xFFFFFFFA,
+    0x00000004, 0xFFFFFFF9, 0x00000002, 0xFFFFFFF9, 0x00000001, 0xFFFFFFF8,
+    0x00000000, 0xFFFFFFF8, 0xFFFFFFFF, 0xFFFFFFF8, 0xFFFFFFFE, 0xFFFFFFF9,
+    0xFFFFFFFC, 0xFFFFFFF9, 0xFFFFFFFB, 0xFFFFFFFA, 0xFFFFFFFA, 0xFFFFFFFB,
+    0xFFFFFFF9, 0xFFFFFFFC, 0xFFFFFFF9, 0xFFFFFFFE, 0xFFFFFFF8, 0xFFFFFFFF,
+    0xFFFFFFF8, 0x00000000, 0xFFFFFFF8, 0x00000001, 0xFFFFFFF9, 0x00000002,
+    0xFFFFFFF9, 0x00000004, 0xFFFFFFFA, 0x00000005, 0xFFFFFFFB, 0x00000006,
+    0xFFFFFFFC, 0x00000007, 0xFFFFFFFE, 0x00000007, 0xFFFFFFFF, 0x00000008,
+    0x00000000, 0x00000008, 0x00000001, 0x00000008, 0x00000002, 0x00000007,
+    0x00000004, 0x00000007, 0x00000005, 0x00000006, 0x00000006, 0x00000005,
+    0x00000007, 0x00000004, 0x00000007, 0x00000002, 0x00000008, 0x00000001,
+    0x00000008, 0x00000000, 0x00000008, 0xFFFFFFFF, 0x00000007, 0xFFFFFFFE,
+    0x00000007, 0xFFFFFFFC, 0x00000006, 0xFFFFFFFB, 0x00000005, 0xFFFFFFFA,
+    0x00000004, 0xFFFFFFF9, 0x00000002, 0xFFFFFFF9, 0x00000001, 0xFFFFFFF8,
+    0x00000000, 0xFFFFFFF8, 0xFFFFFFFF, 0xFFFFFFF8, 0xFFFFFFFE, 0xFFFFFFF9,
+    0xFFFFFFFC, 0xFFFFFFF9, 0xFFFFFFFB, 0xFFFFFFFA, 0xFFFFFFFA, 0xFFFFFFFB,
+    0xFFFFFFF9, 0xFFFFFFFC, 0xFFFFFFF9, 0xFFFFFFFE, 0xFFFFFFF8, 0xFFFFFFFF,
+    0xFFFFFFF8, 0x00000000, 0xFFFFFFF8, 0x00000001, 0xFFFFFFF9, 0x00000002,
+    0xFFFFFFF9, 0x00000004, 0xFFFFFFFA, 0x00000005, 0xFFFFFFFB, 0x00000006,
+    0xFFFFFFFC, 0x00000007, 0xFFFFFFFE, 0x00000007, 0xFFFFFFFF, 0x00000008,
+    0x00000000, 0x00000008, 0x00000001, 0x00000008, 0x00000002, 0x00000007,
+    0x00000004, 0x00000007, 0x00000005, 0x00000006, 0x00000006, 0x00000005,
+    0x00000007, 0x00000004, 0x00000007, 0x00000002, 0x00000008, 0x00000001,
+    0x00000008, 0x00000000, 0x00000008, 0xFFFFFFFF, 0x00000007, 0xFFFFFFFE,
+    0x00000007, 0xFFFFFFFC, 0x00000006, 0xFFFFFFFB, 0x00000005, 0xFFFFFFFA,
+    0x00000004, 0xFFFFFFF9, 0x00000002, 0xFFFFFFF9, 0x00000001, 0xFFFFFFF8,
+    0x00000000, 0xFFFFFFF9, 0xFFFFFFFF, 0xFFFFFFF9, 0xFFFFFFFE, 0xFFFFFFF9,
+    0xFFFFFFFD, 0xFFFFFFFA, 0xFFFFFFFB, 0xFFFFFFFA, 0xFFFFFFFA, 0xFFFFFFFB,
+    0xFFFFFFFA, 0xFFFFFFFD, 0xFFFFFFF9, 0xFFFFFFFE, 0xFFFFFFF9, 0xFFFFFFFF,
+    0xFFFFFFF9, 0x00000000, 0xFFFFFFF9, 0x00000001, 0xFFFFFFF9, 0x00000002,
+    0xFFFFFFFA, 0x00000003, 0xFFFFFFFA, 0x00000005, 0xFFFFFFFB, 0x00000006,
+    0xFFFFFFFD, 0x00000006, 0xFFFFFFFE, 0x00000007, 0xFFFFFFFF, 0x00000007,
+    0x00000000, 0x00000007, 0x00000001, 0x00000007, 0x00000002, 0x00000007,
+    0x00000003, 0x00000006, 0x00000005, 0x00000006, 0x00000006, 0x00000005,
+    0x00000006, 0x00000003, 0x00000007, 0x00000002, 0x00000007, 0x00000001,
+    0x00000007, 0x00000000, 0x00000007, 0xFFFFFFFF, 0x00000007, 0xFFFFFFFE,
+    0x00000006, 0xFFFFFFFD, 0x00000006, 0xFFFFFFFB, 0x00000005, 0xFFFFFFFA,
+    0x00000003, 0xFFFFFFFA, 0x00000002, 0xFFFFFFF9, 0x00000001, 0xFFFFFFF9,
+    0x00000000, 0xFFFFFFF9, 0xFFFFFFFF, 0xFFFFFFF9, 0xFFFFFFFE, 0xFFFFFFFA,
+    0xFFFFFFFD, 0xFFFFFFFA, 0xFFFFFFFC, 0xFFFFFFFB, 0xFFFFFFFB, 0xFFFFFFFC,
+    0xFFFFFFFA, 0xFFFFFFFD, 0xFFFFFFFA, 0xFFFFFFFE, 0xFFFFFFF9, 0xFFFFFFFF,
+    0xFFFFFFF9, 0x00000000, 0xFFFFFFF9, 0x00000001, 0xFFFFFFFA, 0x00000002,
+    0xFFFFFFFA, 0x00000003, 0xFFFFFFFB, 0x00000004, 0xFFFFFFFC, 0x00000005,
+    0xFFFFFFFD, 0x00000006, 0xFFFFFFFE, 0x00000006, 0xFFFFFFFF, 0x00000007,
+    0x00000000, 0x00000007, 0x00000001, 0x00000007, 0x00000002, 0x00000006,
+    0x00000003, 0x00000006, 0x00000004, 0x00000005, 0x00000005, 0x00000004,
+    0x00000006, 0x00000003, 0x00000006, 0x00000002, 0x00000007, 0x00000001,
+    0x00000007, 0x00000000, 0x00000007, 0xFFFFFFFF, 0x00000006, 0xFFFFFFFE,
+    0x00000006, 0xFFFFFFFD, 0x00000005, 0xFFFFFFFC, 0x00000004, 0xFFFFFFFB,
+    0x00000003, 0xFFFFFFFA, 0x00000002, 0xFFFFFFFA, 0x00000001, 0xFFFFFFF9,
+    0x00000000, 0xFFFFFFFA, 0xFFFFFFFF, 0xFFFFFFFA, 0xFFFFFFFE, 0xFFFFFFFA,
+    0xFFFFFFFD, 0xFFFFFFFB, 0xFFFFFFFC, 0xFFFFFFFC, 0xFFFFFFFC, 0xFFFFFFFC,
+    0xFFFFFFFB, 0xFFFFFFFD, 0xFFFFFFFA, 0xFFFFFFFE, 0xFFFFFFFA, 0xFFFFFFFF,
+    0xFFFFFFFA, 0x00000000, 0xFFFFFFFA, 0x00000001, 0xFFFFFFFA, 0x00000002,
+    0xFFFFFFFB, 0x00000003, 0xFFFFFFFC, 0x00000004, 0xFFFFFFFC, 0x00000004,
+    0xFFFFFFFD, 0x00000005, 0xFFFFFFFE, 0x00000006, 0xFFFFFFFF, 0x00000006,
+    0x00000000, 0x00000006, 0x00000001, 0x00000006, 0x00000002, 0x00000006,
+    0x00000003, 0x00000005, 0x00000004, 0x00000004, 0x00000004, 0x00000004,
+    0x00000005, 0x00000003, 0x00000006, 0x00000002, 0x00000006, 0x00000001,
+    0x00000006, 0x00000000, 0x00000006, 0xFFFFFFFF, 0x00000006, 0xFFFFFFFE,
+    0x00000005, 0xFFFFFFFD, 0x00000004, 0xFFFFFFFC, 0x00000004, 0xFFFFFFFC,
+    0x00000003, 0xFFFFFFFB, 0x00000002, 0xFFFFFFFA, 0x00000001, 0xFFFFFFFA,
+    0x00000000, 0xFFFFFFFB, 0x00000000, 0xFFFFFFFB, 0xFFFFFFFF, 0xFFFFFFFB,
+    0xFFFFFFFE, 0xFFFFFFFC, 0xFFFFFFFD, 0xFFFFFFFC, 0xFFFFFFFC, 0xFFFFFFFD,
+    0xFFFFFFFC, 0xFFFFFFFE, 0xFFFFFFFB, 0xFFFFFFFF, 0xFFFFFFFB, 0x00000000,
+    0xFFFFFFFB, 0x00000000, 0xFFFFFFFB, 0x00000000, 0xFFFFFFFB, 0x00000001,
+    0xFFFFFFFC, 0x00000002, 0xFFFFFFFC, 0x00000003, 0xFFFFFFFD, 0x00000004,
+    0xFFFFFFFE, 0x00000004, 0xFFFFFFFF, 0x00000005, 0x00000000, 0x00000005,
+    0x00000000, 0x00000005, 0x00000000, 0x00000005, 0x00000001, 0x00000005,
+    0x00000002, 0x00000004, 0x00000003, 0x00000004, 0x00000004, 0x00000003,
+    0x00000004, 0x00000002, 0x00000005, 0x00000001, 0x00000005, 0x00000000,
+    0x00000005, 0x00000000, 0x00000005, 0x00000000, 0x00000005, 0xFFFFFFFF,
+    0x00000004, 0xFFFFFFFE, 0x00000004, 0xFFFFFFFD, 0x00000003, 0xFFFFFFFC,
+    0x00000002, 0xFFFFFFFC, 0x00000001, 0xFFFFFFFB, 0x00000000, 0xFFFFFFFB,
+    0x00000000, 0xFFFFFFFC, 0x00000000, 0xFFFFFFFC, 0xFFFFFFFF, 0xFFFFFFFD,
+    0xFFFFFFFE, 0xFFFFFFFD, 0xFFFFFFFE, 0xFFFFFFFD, 0xFFFFFFFD, 0xFFFFFFFE,
+    0xFFFFFFFD, 0xFFFFFFFE, 0xFFFFFFFD, 0xFFFFFFFF, 0xFFFFFFFC, 0x00000000,
+    0xFFFFFFFC, 0x00000000, 0xFFFFFFFC, 0x00000000, 0xFFFFFFFD, 0x00000001,
+    0xFFFFFFFD, 0x00000002, 0xFFFFFFFD, 0x00000002, 0xFFFFFFFE, 0x00000003,
+    0xFFFFFFFE, 0x00000003, 0xFFFFFFFF, 0x00000003, 0x00000000, 0x00000004,
+    0x00000000, 0x00000004, 0x00000000, 0x00000004, 0x00000001, 0x00000003,
+    0x00000002, 0x00000003, 0x00000002, 0x00000003, 0x00000003, 0x00000002,
+    0x00000003, 0x00000002, 0x00000003, 0x00000001, 0x00000004, 0x00000000,
+    0x00000004, 0x00000000, 0x00000004, 0x00000000, 0x00000003, 0xFFFFFFFF,
+    0x00000003, 0xFFFFFFFE, 0x00000003, 0xFFFFFFFE, 0x00000002, 0xFFFFFFFD,
+    0x00000002, 0xFFFFFFFD, 0x00000001, 0xFFFFFFFD, 0x00000000, 0xFFFFFFFC,
+    0x00000000, 0xFFFFFFFE, 0x00000000, 0xFFFFFFFE, 0x00000000, 0xFFFFFFFE,
+    0xFFFFFFFF, 0xFFFFFFFE, 0xFFFFFFFF, 0xFFFFFFFE, 0xFFFFFFFE, 0xFFFFFFFF,
+    0xFFFFFFFE, 0xFFFFFFFF, 0xFFFFFFFE, 0x00000000, 0xFFFFFFFE, 0x00000000,
+    0xFFFFFFFE, 0x00000000, 0xFFFFFFFE, 0x00000000, 0xFFFFFFFE, 0x00000000,
+    0xFFFFFFFE, 0x00000001, 0xFFFFFFFE, 0x00000001, 0xFFFFFFFF, 0x00000002,
+    0xFFFFFFFF, 0x00000002, 0x00000000, 0x00000002, 0x00000000, 0x00000002,
+    0x00000000, 0x00000002, 0x00000000, 0x00000002, 0x00000000, 0x00000002,
+    0x00000001, 0x00000002, 0x00000001, 0x00000002, 0x00000002, 0x00000001,
+    0x00000002, 0x00000001, 0x00000002, 0x00000000, 0x00000002, 0x00000000,
+    0x00000002, 0x00000000, 0x00000002, 0x00000000, 0x00000002, 0x00000000,
+    0x00000002, 0xFFFFFFFF, 0x00000002, 0xFFFFFFFF, 0x00000001, 0xFFFFFFFE,
+    0x00000001, 0xFFFFFFFE, 0x00000000, 0xFFFFFFFE, 0x00000000, 0xFFFFFFFE,
+    0x00000000, 0xFFFFFFFF, 0x00000000, 0xFFFFFFFF, 0x00000000, 0xFFFFFFFF,
+    0x00000000, 0xFFFFFFFF, 0x00000000, 0xFFFFFFFF, 0xFFFFFFFF, 0x00000000,
+    0xFFFFFFFF, 0x00000000, 0xFFFFFFFF, 0x00000000, 0xFFFFFFFF, 0x00000000,
+    0xFFFFFFFF, 0x00000000, 0xFFFFFFFF, 0x00000000, 0xFFFFFFFF, 0x00000000,
+    0xFFFFFFFF, 0x00000000, 0xFFFFFFFF, 0x00000000, 0x00000000, 0x00000001,
+    0x00000000, 0x00000001, 0x00000000, 0x00000001, 0x00000000, 0x00000001,
+    0x00000000, 0x00000001, 0x00000000, 0x00000001, 0x00000000, 0x00000001,
+    0x00000000, 0x00000001, 0x00000000, 0x00000001, 0x00000001, 0x00000000,
+    0x00000001, 0x00000000, 0x00000001, 0x00000000, 0x00000001, 0x00000000,
+    0x00000001, 0x00000000, 0x00000001, 0x00000000, 0x00000001, 0x00000000,
+    0x00000001, 0x00000000, 0x00000001, 0x00000000, 0x00000000, 0xFFFFFFFF,
+    0x00000000, 0xFFFFFFFF, 0x00000000, 0xFFFFFFFF, 0x00000000, 0xFFFFFFFF,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000001, 0x00000000, 0x00000001, 0x00000000, 0x00000001,
+    0x00000000, 0x00000001, 0x00000000, 0x00000001, 0x00000001, 0x00000000,
+    0x00000001, 0x00000000, 0x00000001, 0x00000000, 0x00000001, 0x00000000,
+    0x00000001, 0x00000000, 0x00000001, 0x00000000, 0x00000001, 0x00000000,
+    0x00000001, 0x00000000, 0x00000001, 0x00000000, 0x00000000, 0xFFFFFFFF,
+    0x00000000, 0xFFFFFFFF, 0x00000000, 0xFFFFFFFF, 0x00000000, 0xFFFFFFFF,
+    0x00000000, 0xFFFFFFFF, 0x00000000, 0xFFFFFFFF, 0x00000000, 0xFFFFFFFF,
+    0x00000000, 0xFFFFFFFF, 0x00000000, 0xFFFFFFFF, 0xFFFFFFFF, 0x00000000,
+    0xFFFFFFFF, 0x00000000, 0xFFFFFFFF, 0x00000000, 0xFFFFFFFF, 0x00000000,
+    0xFFFFFFFF, 0x00000000, 0xFFFFFFFF, 0x00000000, 0xFFFFFFFF, 0x00000000,
+    0xFFFFFFFF, 0x00000000, 0xFFFFFFFF, 0x00000000, 0x00000000, 0x00000001,
+    0x00000000, 0x00000001, 0x00000000, 0x00000001, 0x00000000, 0x00000001,
+    0x00000000, 0x00000002, 0x00000000, 0x00000002, 0x00000000, 0x00000002,
+    0x00000001, 0x00000002, 0x00000001, 0x00000002, 0x00000002, 0x00000001,
+    0x00000002, 0x00000001, 0x00000002, 0x00000000, 0x00000002, 0x00000000,
+    0x00000002, 0x00000000, 0x00000002, 0x00000000, 0x00000002, 0x00000000,
+    0x00000002, 0xFFFFFFFF, 0x00000002, 0xFFFFFFFF, 0x00000001, 0xFFFFFFFE,
+    0x00000001, 0xFFFFFFFE, 0x00000000, 0xFFFFFFFE, 0x00000000, 0xFFFFFFFE,
+    0x00000000, 0xFFFFFFFE, 0x00000000, 0xFFFFFFFE, 0x00000000, 0xFFFFFFFE,
+    0xFFFFFFFF, 0xFFFFFFFE, 0xFFFFFFFF, 0xFFFFFFFE, 0xFFFFFFFE, 0xFFFFFFFF,
+    0xFFFFFFFE, 0xFFFFFFFF, 0xFFFFFFFE, 0x00000000, 0xFFFFFFFE, 0x00000000,
+    0xFFFFFFFE, 0x00000000, 0xFFFFFFFE, 0x00000000, 0xFFFFFFFE, 0x00000000,
+    0xFFFFFFFE, 0x00000001, 0xFFFFFFFE, 0x00000001, 0xFFFFFFFF, 0x00000002,
+    0xFFFFFFFF, 0x00000002, 0x00000000, 0x00000002, 0x00000000, 0x00000002,
+    0x00000000, 0x00000004, 0x00000000, 0x00000004, 0x00000001, 0x00000003,
+    0x00000002, 0x00000003, 0x00000002, 0x00000003, 0x00000003, 0x00000002,
+    0x00000003, 0x00000002, 0x00000003, 0x00000001, 0x00000004, 0x00000000,
+    0x00000004, 0x00000000, 0x00000004, 0x00000000, 0x00000003, 0xFFFFFFFF,
+    0x00000003, 0xFFFFFFFE, 0x00000003, 0xFFFFFFFE, 0x00000002, 0xFFFFFFFD,
+    0x00000002, 0xFFFFFFFD, 0x00000001, 0xFFFFFFFD, 0x00000000, 0xFFFFFFFC,
+    0x00000000, 0xFFFFFFFC, 0x00000000, 0xFFFFFFFC, 0xFFFFFFFF, 0xFFFFFFFD,
+    0xFFFFFFFE, 0xFFFFFFFD, 0xFFFFFFFE, 0xFFFFFFFD, 0xFFFFFFFD, 0xFFFFFFFE,
+    0xFFFFFFFD, 0xFFFFFFFE, 0xFFFFFFFD, 0xFFFFFFFF, 0xFFFFFFFC, 0x00000000,
+    0xFFFFFFFC, 0x00000000, 0xFFFFFFFC, 0x00000000, 0xFFFFFFFD, 0x00000001,
+    0xFFFFFFFD, 0x00000002, 0xFFFFFFFD, 0x00000002, 0xFFFFFFFE, 0x00000003,
+    0xFFFFFFFE, 0x00000003, 0xFFFFFFFF, 0x00000003, 0x00000000, 0x00000004,
+    0x00000000, 0x00000005, 0x00000000, 0x00000005, 0x00000001, 0x00000005,
+    0x00000002, 0x00000004, 0x00000003, 0x00000004, 0x00000004, 0x00000003,
+    0x00000004, 0x00000002, 0x00000005, 0x00000001, 0x00000005, 0x00000000,
+    0x00000005, 0x00000000, 0x00000005, 0x00000000, 0x00000005, 0xFFFFFFFF,
+    0x00000004, 0xFFFFFFFE, 0x00000004, 0xFFFFFFFD, 0x00000003, 0xFFFFFFFC,
+    0x00000002, 0xFFFFFFFC, 0x00000001, 0xFFFFFFFB, 0x00000000, 0xFFFFFFFB,
+    0x00000000, 0xFFFFFFFB, 0x00000000, 0xFFFFFFFB, 0xFFFFFFFF, 0xFFFFFFFB,
+    0xFFFFFFFE, 0xFFFFFFFC, 0xFFFFFFFD, 0xFFFFFFFC, 0xFFFFFFFC, 0xFFFFFFFD,
+    0xFFFFFFFC, 0xFFFFFFFE, 0xFFFFFFFB, 0xFFFFFFFF, 0xFFFFFFFB, 0x00000000,
+    0xFFFFFFFB, 0x00000000, 0xFFFFFFFB, 0x00000000, 0xFFFFFFFB, 0x00000001,
+    0xFFFFFFFC, 0x00000002, 0xFFFFFFFC, 0x00000003, 0xFFFFFFFD, 0x00000004,
+    0xFFFFFFFE, 0x00000004, 0xFFFFFFFF, 0x00000005, 0x00000000, 0x00000005,
+    0x00000000, 0x00000006, 0x00000001, 0x00000006, 0x00000002, 0x00000006,
+    0x00000003, 0x00000005, 0x00000004, 0x00000004, 0x00000004, 0x00000004,
+    0x00000005, 0x00000003, 0x00000006, 0x00000002, 0x00000006, 0x00000001,
+    0x00000006, 0x00000000, 0x00000006, 0xFFFFFFFF, 0x00000006, 0xFFFFFFFE,
+    0x00000005, 0xFFFFFFFD, 0x00000004, 0xFFFFFFFC, 0x00000004, 0xFFFFFFFC,
+    0x00000003, 0xFFFFFFFB, 0x00000002, 0xFFFFFFFA, 0x00000001, 0xFFFFFFFA,
+    0x00000000, 0xFFFFFFFA, 0xFFFFFFFF, 0xFFFFFFFA, 0xFFFFFFFE, 0xFFFFFFFA,
+    0xFFFFFFFD, 0xFFFFFFFB, 0xFFFFFFFC, 0xFFFFFFFC, 0xFFFFFFFC, 0xFFFFFFFC,
+    0xFFFFFFFB, 0xFFFFFFFD, 0xFFFFFFFA, 0xFFFFFFFE, 0xFFFFFFFA, 0xFFFFFFFF,
+    0xFFFFFFFA, 0x00000000, 0xFFFFFFFA, 0x00000001, 0xFFFFFFFA, 0x00000002,
+    0xFFFFFFFB, 0x00000003, 0xFFFFFFFC, 0x00000004, 0xFFFFFFFC, 0x00000004,
+    0xFFFFFFFD, 0x00000005, 0xFFFFFFFE, 0x00000006, 0xFFFFFFFF, 0x00000006,
+    0x00000000, 0x00000007, 0x00000001, 0x00000007, 0x00000002, 0x00000006,
+    0x00000003, 0x00000006, 0x00000004, 0x00000005, 0x00000005, 0x00000004,
+    0x00000006, 0x00000003, 0x00000006, 0x00000002, 0x00000007, 0x00000001,
+    0x00000007, 0x00000000, 0x00000007, 0xFFFFFFFF, 0x00000006, 0xFFFFFFFE,
+    0x00000006, 0xFFFFFFFD, 0x00000005, 0xFFFFFFFC, 0x00000004, 0xFFFFFFFB,
+    0x00000003, 0xFFFFFFFA, 0x00000002, 0xFFFFFFFA, 0x00000001, 0xFFFFFFF9,
+    0x00000000, 0xFFFFFFF9, 0xFFFFFFFF, 0xFFFFFFF9, 0xFFFFFFFE, 0xFFFFFFFA,
+    0xFFFFFFFD, 0xFFFFFFFA, 0xFFFFFFFC, 0xFFFFFFFB, 0xFFFFFFFB, 0xFFFFFFFC,
+    0xFFFFFFFA, 0xFFFFFFFD, 0xFFFFFFFA, 0xFFFFFFFE, 0xFFFFFFF9, 0xFFFFFFFF,
+    0xFFFFFFF9, 0x00000000, 0xFFFFFFF9, 0x00000001, 0xFFFFFFFA, 0x00000002,
+    0xFFFFFFFA, 0x00000003, 0xFFFFFFFB, 0x00000004, 0xFFFFFFFC, 0x00000005,
+    0xFFFFFFFD, 0x00000006, 0xFFFFFFFE, 0x00000006, 0xFFFFFFFF, 0x00000007,
+    0x00000000, 0x00000007, 0x00000001, 0x00000007, 0x00000002, 0x00000007,
+    0x00000003, 0x00000006, 0x00000005, 0x00000006, 0x00000006, 0x00000005,
+    0x00000006, 0x00000003, 0x00000007, 0x00000002, 0x00000007, 0x00000001,
+    0x00000007, 0x00000000, 0x00000007, 0xFFFFFFFF, 0x00000007, 0xFFFFFFFE,
+    0x00000006, 0xFFFFFFFD, 0x00000006, 0xFFFFFFFB, 0x00000005, 0xFFFFFFFA,
+    0x00000003, 0xFFFFFFFA, 0x00000002, 0xFFFFFFF9, 0x00000001, 0xFFFFFFF9,
+    0x00000000, 0xFFFFFFF9, 0xFFFFFFFF, 0xFFFFFFF9, 0xFFFFFFFE, 0xFFFFFFF9,
+    0xFFFFFFFD, 0xFFFFFFFA, 0xFFFFFFFB, 0xFFFFFFFA, 0xFFFFFFFA, 0xFFFFFFFB,
+    0xFFFFFFFA, 0xFFFFFFFD, 0xFFFFFFF9, 0xFFFFFFFE, 0xFFFFFFF9, 0xFFFFFFFF,
+    0xFFFFFFF9, 0x00000000, 0xFFFFFFF9, 0x00000001, 0xFFFFFFF9, 0x00000002,
+    0xFFFFFFFA, 0x00000003, 0xFFFFFFFA, 0x00000005, 0xFFFFFFFB, 0x00000006,
+    0xFFFFFFFD, 0x00000006, 0xFFFFFFFE, 0x00000007, 0xFFFFFFFF, 0x00000007,
+    0x00000000, 0x00000008, 0x00000001, 0x00000008, 0x00000002, 0x00000007,
+    0x00000004, 0x00000007, 0x00000005, 0x00000006, 0x00000006, 0x00000005,
+    0x00000007, 0x00000004, 0x00000007, 0x00000002, 0x00000008, 0x00000001,
+    0x00000008, 0x00000000, 0x00000008, 0xFFFFFFFF, 0x00000007, 0xFFFFFFFE,
+    0x00000007, 0xFFFFFFFC, 0x00000006, 0xFFFFFFFB, 0x00000005, 0xFFFFFFFA,
+    0x00000004, 0xFFFFFFF9, 0x00000002, 0xFFFFFFF9, 0x00000001, 0xFFFFFFF8,
+    0x00000000, 0xFFFFFFF8, 0xFFFFFFFF, 0xFFFFFFF8, 0xFFFFFFFE, 0xFFFFFFF9,
+    0xFFFFFFFC, 0xFFFFFFF9, 0xFFFFFFFB, 0xFFFFFFFA, 0xFFFFFFFA, 0xFFFFFFFB,
+    0xFFFFFFF9, 0xFFFFFFFC, 0xFFFFFFF9, 0xFFFFFFFE, 0xFFFFFFF8, 0xFFFFFFFF,
+    0xFFFFFFF8, 0x00000000, 0xFFFFFFF8, 0x00000001, 0xFFFFFFF9, 0x00000002,
+    0xFFFFFFF9, 0x00000004, 0xFFFFFFFA, 0x00000005, 0xFFFFFFFB, 0x00000006,
+    0xFFFFFFFC, 0x00000007, 0xFFFFFFFE, 0x00000007, 0xFFFFFFFF, 0x00000008,
+    0x00000000, 0x00000000
+};
+
+// GLOBAL: FUNWIN 0x0049C8D8
+FtRendererOpcodeCallback g_FtRendererOpcodeDispatchTable[24] = {
+    EnableRasterizerFlagByOffset50DD6C,
+    EmitTaggedRendererBucketPayload,
+    EmitType2RendererBucketPayload,
+    EnableRasterizerFlagByOffset50DD6C,
+    EnableRasterizerFlagByOffset50DD6C,
+    EnableRasterizerFlagByOffset50DD6C,
+    EnableRasterizerFlagByOffset50DD6C,
+    EmitOpcode7RendererBucketPayload68,
+    EmitRendererOpcode8Primitive,
+    EnableRasterizerFlagByOffset50DD6C,
+    EnableRasterizerFlagByOffset50DD6C,
+    EmitPairedTripletRendererBucketPayload36,
+    EmitPairedTripletRendererBucketPayload40ZeroTail,
+    EmitPairedTripletRendererBucketPayload40,
+    EnableRasterizerFlagByOffset50DD6C,
+    EmitTriangleRendererBucketPayload48,
+    EmitZeroPaddedTriangleRendererBucketPayload56,
+    EmitTriangleCommandBucketPayloads,
+    ProcessRenderDataByOffset5C5384,
+    ProcessRenderDataByOffset5C43C0,
+    EmitTriangleRendererBucketPayload36,
+    ProcessRendererOpcode21,
+    ProcessRenderDataByOffset5C5384WithOffset50,
+    ProcessRenderDataByOffset5C43C0WithOffset50
+};
+/* Two zero words, then 24 small values (0 to 11) read by no named access;
+ * unknown role. */
+// GLOBAL: FUNWIN 0x0049C938
+long g_FtObservedAbsoluteData_0049C938[26] = {
+    0x00000000, 0x00000000, 0x00000000, 0x00000003, 0x00000003, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000009, 0x00000009, 0x00000000,
+    0x00000000, 0x00000004, 0x00000004, 0x00000000, 0x00000006, 0x00000005,
+    0x00000005, 0x0000000B, 0x0000000B, 0x0000000B, 0x00000005, 0x0000000B,
+    0x0000000B, 0x0000000B
+};
+// GLOBAL: FUNWIN 0x0049C9A0
+int32_t g_FtRendererTriangleOrientationXorMask = 0;
+// GLOBAL: FUNWIN 0x0049C9A4
+long g_FtWorldState49C9A4 = 0;
+/* Read by no routine (0x97063011 in the original). */
+// GLOBAL: FUNWIN 0x0049C9A8
+unsigned long g_FtObservedAbsoluteData_0049C9A8 = 0x97063011UL;
+// GLOBAL: FUNWIN 0x0049C9AC
+int32_t g_FtRendererModeFlag49C9AC = 320017171;
+/* Read by no routine (0x00001248 in the original). */
+// GLOBAL: FUNWIN 0x0049C9B0
+unsigned long g_FtObservedAbsoluteData_0049C9B0 = 0x00001248UL;
+// GLOBAL: FUNWIN 0x0049C9B4
+int32_t g_FtWorldState49C9B4 = 1;
+// GLOBAL: FUNWIN 0x0049C9B8
+uint8_t g_FtObservedAbsoluteData_0049C9B8[4] = { 1, 0, 0, 0 };
+
+// GLOBAL: FUNWIN 0x005C53C0
+FtAddress32 g_FtWorldRendererState;
+
+// FUNCTION: FUNWIN 0x00448AC0
+long UpdateOrientationAngles(void)
+{
+    FtOrientationState *state;
+    double delta_x;
+    double delta_z;
+    long dx;
+    long dy;
+    long dz;
+    float horizontal;
+
+    state = (FtOrientationState *)(unsigned long)g_FtWorldRendererState;
+
+    delta_x = (double)state->target_x - state->position_x;
+    dx = (long)delta_x;
+    dy = (long)((double)(-state->target_y) + state->position_y);
+    delta_z = (double)state->target_z - state->position_z;
+    dz = (long)delta_z;
+    horizontal = (float)sqrt(delta_x * delta_x + delta_z * delta_z);
+
+    if (dy > 0 && horizontal > 0.0f) {
+        state->pitch_tenths = (double)(long)(
+            atan((double)dy / (double)horizontal) *
+            572.957795130822);
+        goto pitch_done;
+    }
+    if (dy < 0 && horizontal > 0.0f) {
+        state->pitch_tenths = (double)(long)(
+            atan((double)horizontal / (double)(-dy)) *
+            572.957795130822 + 2700.0);
+        goto pitch_done;
+    }
+    if (dy == 0) {
+        state->pitch_tenths = 0.0;
+        goto pitch_done;
+    }
+    if (dy == 0 && horizontal == 0.0f) {
+        state->pitch_tenths = 0.0;
+        goto pitch_done;
+    }
+    if (dy < 0 && horizontal == 0.0f) {
+        state->pitch_tenths = 2700.0;
+        goto pitch_done;
+    }
+    if (dy > 0 && horizontal == 0.0f) {
+        state->pitch_tenths = 900.0;
+    }
+pitch_done:
+
+    if (dx > 0 && dz > 0) {
+        state->heading_tenths = (double)(long)(
+            atan((double)dx / (double)dz) *
+            572.957795130822);
+        goto heading_done;
+    }
+    if (dz < 0 && dx > 0) {
+        state->heading_tenths = (double)(long)(
+            atan((double)(-dz) / (double)dx) *
+            572.957795130822 + 900.0);
+        goto heading_done;
+    }
+    if (dx < 0 && dz < 0) {
+        state->heading_tenths = (double)(long)(
+            atan((double)dx / (double)dz) *
+            572.957795130822 + 1800.0);
+        goto heading_done;
+    }
+    if (dz > 0 && dx < 0) {
+        state->heading_tenths = (double)(long)(
+            atan((double)dz / (double)(-dx)) *
+            572.957795130822 + 2700.0);
+        goto heading_done;
+    }
+    if (dx == 0 && dz > 0) {
+        state->heading_tenths = 0.0;
+        goto heading_done;
+    }
+    if (dx == 0 && dz < 0) {
+        state->heading_tenths = 1800.0;
+        goto heading_done;
+    }
+    if (dz == 0 && dx > 0) {
+        state->heading_tenths = 900.0;
+        goto heading_done;
+    }
+    if (dz == 0 && dx < 0) {
+        state->heading_tenths = 2700.0;
+    }
+heading_done:
+
+    state->scalar_28 = (double)state->scalar_7c;
+    return 0;
+}
+
+/* Collects nearby objects from the renderer's spatial-grid window.
+ * Compiler profile: MSVC 4.2 /O2 /G5.
+ */
+
+#define FT_SPATIAL_ANGLE_SCALE 0.01
+#define FT_SPATIAL_ROWS ((const long *)(const void *)g_FtObservedAbsoluteData_00499F98)
+#define FT_SPATIAL_DIRECTIONS ((const long *)(const void *)g_FtObservedAbsoluteData_0049A050)
+
+/* Renderer state, cell-head table and output list are separate allocations
+ * (world_scene.c). This local alias setting restores the conversion setup. */
+// FUNCTION: FUNWIN 0x00448D60
+/* Parameters: none. Returns zero.
+ * A non-self-linked cell head rejects the whole chain. Later non-self-linked
+ * nodes are skipped individually. The two filter paths retain the ASM order.
+ */
+long __cdecl CollectNearbyWorldSpatialObjects(void)
+{
+    /* Declaration order preserves the conversion and list registers.
+     * After the direction lookup, direction is reused as the column index. */
+    long direction;
+    FtWorldRendererSpatialCollectState *state;
+    double angle_sample;
+    long row_count;
+    long cell_base;
+    FtSpatialObject **cell_heads;
+    FtSpatialObject **output;
+    FtSpatialObject **output_cursor;
+    FtSpatialObject *object;
+    long ring_index;
+    long row_step;
+    short filter_value;
+
+    state = (FtWorldRendererSpatialCollectState *)(uintptr_t)g_FtWorldRendererState;
+    angle_sample = state->angle_x * FT_SPATIAL_ANGLE_SCALE;
+    state->nearby_count = 0;
+    direction = (long)angle_sample;
+    direction *= 36;
+    direction += (long)(state->angle_y * FT_SPATIAL_ANGLE_SCALE);
+    /* The original indexes the pair table with a byte offset. */
+    direction *= 8;
+    cell_base = *(const long *)(const void *)(g_FtObservedAbsoluteData_0049A050 + direction + 4) + (long)state->position_z / 256;
+    cell_base += FT_SPATIAL_ROWS[1];
+    cell_base *= g_FtWorldSpatialGridWidth;
+    cell_base += (long)state->position_x / 256;
+    cell_base += *(const long *)(const void *)(g_FtObservedAbsoluteData_0049A050 + direction);
+    cell_base += FT_SPATIAL_ROWS[2];
+    cell_heads = (FtSpatialObject **)(uintptr_t)g_FtWorldSpatialCellHeads + cell_base;
+    ring_index = 3;
+    if ((*(long *)g_FtObservedAbsoluteData_005C53A8) == 0) {
+        if (FT_SPATIAL_ROWS[ring_index] != -5000) {
+            do {
+                row_count = FT_SPATIAL_ROWS[ring_index];
+                if (row_count > 0) {
+                    for (direction = 0; direction < row_count; direction++) {
+                        output = (FtSpatialObject **)(uintptr_t)g_FtWorldDwordPool1500;
+                        object = cell_heads[1];
+                        cell_heads++;
+                        if (object != 0 && object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
+                            output[++state->nearby_count - 1] = object;
+                            if (object->next_26 != 0) {
+                                output_cursor = output + state->nearby_count;
+                                do {
+                                    object = (FtSpatialObject *)(uintptr_t)object->next_26;
+                                    if (object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
+                                        *output_cursor = object;
+                                        output_cursor++;
+                                        state->nearby_count++;
+                                    }
+                                } while (object->next_26 != 0);
+                            }
+                        }
+                    }
+                }
+                ring_index++;
+                /* One narrow width read restores both row transitions;
+                 * ordinary reads keep the addresses but reorder the loads. */
+                row_step = FT_SPATIAL_ROWS[ring_index] +
+                    *(const long *)&g_FtWorldSpatialGridWidth;
+                ring_index++;
+                cell_heads += row_step;
+            } while (FT_SPATIAL_ROWS[ring_index] != -5000);
+        }
+    } else {
+        if (FT_SPATIAL_ROWS[ring_index] != -5000) {
+            output = (FtSpatialObject **)(uintptr_t)g_FtWorldDwordPool1500;
+            do {
+                row_count = FT_SPATIAL_ROWS[ring_index];
+                if (row_count > 0) {
+                    for (direction = 0; direction < row_count; direction++) {
+                        object = cell_heads[1];
+                        cell_heads++;
+                        if (object != 0 && object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
+                            filter_value = object->field_24;
+                            if (filter_value == 0 || (long)filter_value == (*(long *)g_FtObservedAbsoluteData_005C53A8)) {
+                                output[++state->nearby_count - 1] = object;
+                            }
+                            if (object->next_26 != 0) {
+                                output_cursor = output + state->nearby_count;
+                                do {
+                                    object = (FtSpatialObject *)(uintptr_t)object->next_26;
+                                    if (object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
+                                        filter_value = object->field_24;
+                                        if (filter_value == 0 || (long)filter_value == (*(long *)g_FtObservedAbsoluteData_005C53A8)) {
+                                            *output_cursor = object;
+                                            output_cursor++;
+                                            state->nearby_count++;
+                                        }
+                                    }
+                                } while (object->next_26 != 0);
+                            }
+                        }
+                    }
+                }
+                ring_index++;
+                row_step = FT_SPATIAL_ROWS[ring_index] + g_FtWorldSpatialGridWidth;
+                cell_heads += row_step;
+                ring_index++;
+            } while (FT_SPATIAL_ROWS[ring_index] != -5000);
+        }
+    }
+    state->nearby_count_mirror = state->nearby_count;
+    return 0;
+}
+
+
+/* Collects spatial candidates, then projects and filters them in place.
+ * Compiler profile: MSVC 4.2 /O2 /G5.
+ */
+
+#define FT_VIEW_DIRECTION_SCALE 0.01
+#define FT_VIEW_ANGLE_SCALE 0.0017453292519943333
+#define FT_VIEW_ROWS ((const long *)(const void *)g_FtObservedAbsoluteData_00499F98)
+#define FT_VIEW_DIRECTION_PAIRS ((const long *)(const void *)g_FtObservedAbsoluteData_0049A050)
+
+/* Retain the span reloads observed in the ASM; only this field uses a
+ * view to prevent MSVC from reusing the initial snapshot. */
+#define FT_VIEW_SPAN (*(const long *)(const void *)&state->view_cell_span)
+
+/* The renderer state, cell heads and output list are separate allocations
+ * (world_scene.c). This local alias setting restores the measured x87 setup
+ * and collection registers under MSVC 4.2; later code still differs. */
+
+// FUNCTION: FUNWIN 0x00448FA0
+/* Parameters: none. Returns zero.
+ * nearby_count_mirror receives the candidate count before projection filtering.
+ * A non-self-linked cell head rejects its whole chain; later nodes are skipped
+ * individually. Keep the four collection paths in the original order.
+ */
+long __cdecl BuildWorldRendererViewTransform(void)
+{
+    FtAddress32 *cell;
+    FtWorldRendererViewTransformState *state;
+    FtSpatialObject *object;
+    FtAddress32 *input_cursor;
+    FtAddress32 *output;
+    FtAddress32 *output_cursor;
+    int half_span;
+    long filter;
+    int initial_span;
+    int cell_index;
+    long rows;
+    long direction;
+    double angle;
+    long columns;
+    int ring_index;
+    long row_step;
+    long span_third;
+    double span_factor;
+    short object_filter;
+    long matrix[9];
+    long negative_scale_x;
+    long negative_scale_y;
+    int center_x;
+    long depth_bias;
+    long clip_min_x;
+    int center_y;
+    int clip_max_x;
+    long clip_max_y;
+    long clip_min_y;
+    long remaining;
+    long dx;
+    int dy;
+    long dz;
+    long depth;
+    /* Keep margin before radius for the measured MSVC 4.2 allocation. */
+    int margin;
+    long radius;
+    int projected;
+
+    state=(FtWorldRendererViewTransformState *)(uintptr_t)g_FtWorldRendererState;
+    state->nearby_count=0;
+    initial_span=state->view_cell_span;
+    if (initial_span != 0) {
+        angle=state->angle_y*FT_VIEW_ANGLE_SCALE;
+        span_third=initial_span/3;
+        span_factor=(double)span_third;
+        half_span=FT_VIEW_SPAN/2;
+        cell_index=(long)(cos(angle)*span_factor);
+        cell_index += (((long)state->position_z/256));
+        cell_index-=half_span;
+        cell_index *= (g_FtWorldSpatialGridWidth);
+        cell_index += ((long)(sin(angle)*span_factor));
+        cell_index += ((long)state->position_x/256);
+        cell_index -= (half_span);
+        cell=(FtAddress32 *)(uintptr_t)g_FtWorldSpatialCellHeads+cell_index;
+        filter=(*(long *)g_FtObservedAbsoluteData_005C53A8);
+        if (filter == 0) {
+            if(FT_VIEW_SPAN > 0) {
+                /* The stride and row counter share one fresh span read. */
+                output=(FtAddress32 *)(uintptr_t)g_FtWorldDwordPool1500;
+                row_step=(g_FtWorldSpatialGridWidth-(rows=FT_VIEW_SPAN))*4;
+                do {
+                    /* Reuse the finished span temporary for the column guard. */
+                    initial_span=FT_VIEW_SPAN;
+                    if(initial_span > 0) {
+                        columns=initial_span;
+                        do {
+                            object=(FtSpatialObject *)(uintptr_t)*cell;
+                            if(object != 0 && object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
+                                output[++state->nearby_count-1]=(FtAddress32)(uintptr_t)object;
+                                if (object->next_26 != 0) {
+                                    output_cursor=output+state->nearby_count;
+                                    do {
+                                        object=(FtSpatialObject *)(uintptr_t)object->next_26;
+                                        if(object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
+                                            *output_cursor=(FtAddress32)(uintptr_t)object;
+                                            output_cursor++;
+                                            state->nearby_count++;
+                                        }
+                                    } while(0 != object->next_26);
+                                }
+                            }
+                            cell++;
+                            --columns;
+                        } while(0 != columns);
+                    }
+                    cell=(FtAddress32 *)((unsigned char *)cell+row_step);
+                    rows--;
+                } while(rows!=0);
+            }
+        } else {
+            if(0 < FT_VIEW_SPAN) {
+                /* The stride and row counter share one fresh span read. */
+                output=(FtAddress32 *)(uintptr_t)g_FtWorldDwordPool1500;
+                row_step=(g_FtWorldSpatialGridWidth-(rows=FT_VIEW_SPAN))*4;
+                do {
+                    /* Reuse the finished span temporary for the column guard. */
+                    initial_span=FT_VIEW_SPAN;
+                    if(initial_span > 0) {
+                        columns=initial_span;
+                        do {
+                            object=(FtSpatialObject *)(uintptr_t)*cell;
+                            if(object != 0 && object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
+                                object_filter=object->field_24;
+                                if(object_filter==0 || (long)object_filter==filter) {
+                                    output[++state->nearby_count-1]=(FtAddress32)(uintptr_t)object;
+                                }
+                                if(object->next_26 != 0) {
+                                    output_cursor=output+state->nearby_count;
+                                    do {
+                                        object=(FtSpatialObject *)(uintptr_t)object->next_26;
+                                        if(object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
+                                            object_filter=object->field_24;
+                                            if(object_filter==0 || (long)object_filter==filter) {
+                                                *output_cursor=(FtAddress32)(uintptr_t)object;
+                                                output_cursor++;
+                                                state->nearby_count++;
+                                            }
+                                        }
+                                    } while(0 != object->next_26);
+                                }
+                            }
+                            cell++;
+                            --columns;
+                        } while(0 != columns);
+                    }
+                    cell=(FtAddress32 *)((unsigned char *)cell+row_step);
+                    rows--;
+                } while(rows != 0);
+            }
+        }
+    } else {
+        direction=(long)(state->angle_x*FT_VIEW_DIRECTION_SCALE)*36;
+        direction+=(long)(state->angle_y*FT_VIEW_DIRECTION_SCALE);
+        cell_index=FT_VIEW_DIRECTION_PAIRS[direction*2+1]+(long)state->position_z/256;
+        cell_index += (FT_VIEW_ROWS[1]);
+        cell_index *= (g_FtWorldSpatialGridWidth);
+        cell_index+=(long)state->position_x/256;
+        cell_index += (FT_VIEW_DIRECTION_PAIRS[direction*2]);
+        cell_index += ((FT_VIEW_ROWS[2]));
+        cell=(FtAddress32 *)(uintptr_t)g_FtWorldSpatialCellHeads+cell_index;
+        ring_index=3;
+        filter=(*(long *)g_FtObservedAbsoluteData_005C53A8);
+        if(filter==0) {
+            if(FT_VIEW_ROWS[ring_index]!=-5000) {
+                do {
+                    /* Reuse the finished span temporary for the column guard. */
+                    initial_span=FT_VIEW_ROWS[ring_index];
+                    if(initial_span > 0) {
+                        /* This capture separates the list/cell lifetimes;
+                         * MSVC hoists its single read before the row loop. */
+                        output=(FtAddress32 *)(uintptr_t)g_FtWorldDwordPool1500;
+                        columns=initial_span;
+                        do {
+                            object=(FtSpatialObject *)(uintptr_t)cell[1];
+                            ++cell;
+                            if(0 != object && object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
+                                output[++state->nearby_count-1]=(FtAddress32)(uintptr_t)object;
+                                if(object->next_26 != 0) {
+                                    output_cursor=(FtAddress32 *)((long)output+state->nearby_count*4);
+                                    do {
+                                        object=(FtSpatialObject *)(uintptr_t)object->next_26;
+                                        if(object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
+                                            *output_cursor=(FtAddress32)(uintptr_t)object;
+                                            ++output_cursor;
+                                            state->nearby_count++;
+                                        }
+                                    } while(0 != object->next_26);
+                                }
+                            }
+                            --columns;
+                        } while(columns!=0);
+                    }
+                    ring_index++;
+                    row_step=g_FtWorldSpatialGridWidth + FT_VIEW_ROWS[ring_index];
+                    ++ring_index;
+                    cell += (row_step);
+                } while(FT_VIEW_ROWS[ring_index]!=-5000);
+            }
+        } else {
+            if(FT_VIEW_ROWS[ring_index]!=-5000) {
+                output=(FtAddress32 *)(uintptr_t)g_FtWorldDwordPool1500;
+                do {
+                    /* Reuse the finished span temporary for the column guard. */
+                    initial_span=FT_VIEW_ROWS[ring_index];
+                    if(0 < initial_span) {
+                        columns=initial_span;
+                        do {
+                            object=(FtSpatialObject *)(uintptr_t)cell[1];
+                            cell++;
+                            if(0 != object && object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
+                                object_filter=object->field_24;
+                                if(0 == object_filter || (long)object_filter==filter) {
+                                    output[++state->nearby_count-1]=(FtAddress32)(uintptr_t)object;
+                                }
+                                if (object->next_26 != 0) {
+                                    output_cursor=state->nearby_count + output;
+                                    do {
+                                        object=(FtSpatialObject *)(uintptr_t)object->next_26;
+                                        if(object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
+                                            object_filter=object->field_24;
+                                            if(0 == object_filter || (long)object_filter==filter) {
+                                                *output_cursor=(FtAddress32)(uintptr_t)object;
+                                                ++output_cursor;
+                                                state->nearby_count++;
+                                            }
+                                        }
+                                    } while(0 != object->next_26);
+                                }
+                            }
+                            columns--;
+                        } while(columns!=0);
+                    }
+                    ++ring_index;
+                    row_step=FT_VIEW_ROWS[ring_index]+g_FtWorldSpatialGridWidth;
+                    ring_index++;
+                    cell+=row_step;
+                } while(FT_VIEW_ROWS[ring_index]!=-5000);
+            }
+        }
+    }
+
+    negative_scale_x=-state->projection_scale_x;
+    negative_scale_y=-state->projection_scale_y;
+    depth_bias=state->depth_bias;
+    center_x=state->projection_center_x;
+    center_y=state->projection_center_y;
+    clip_min_x=g_FtRendererClipMinimumXFixed>>8;
+    clip_max_x=g_FtRendererClipMaximumXFixed>>8;
+    clip_min_y=g_FtRendererClipMinimumYFixed>>8;
+    clip_max_y=g_FtRendererClipMaximumYFixed>>8;
+    BuildWorldRendererFixedRotationMatrix3x3((FtFixedRotationMatrix3x3 *)matrix);
+    state=(FtWorldRendererViewTransformState *)(uintptr_t)g_FtWorldRendererState;
+    /* Reuse the finished ring scalar for the tested count. The projection
+     * decrement starts only under the positive guard, as in the original. */
+    ring_index=state->nearby_count;
+    state->nearby_count_mirror=ring_index;
+    state->nearby_count=0;
+    if(ring_index > 0) {
+        output_cursor=(FtAddress32 *)(uintptr_t)g_FtWorldDwordPool1500;
+        remaining=ring_index;
+        input_cursor=output_cursor;
+        do {
+            object=(FtSpatialObject *)(uintptr_t)*input_cursor;
+            dx=(long)((double)object->coord_0c-state->position_x);
+            dy=(long)((double)object->coord_10-state->position_y);
+            dz=(long)((double)object->coord_14-state->position_z);
+            depth=((dz*matrix[8]+dy*matrix[7]+dx*matrix[6])>>15)+depth_bias;
+            radius=object->radius_22;
+            if(depth+radius<0) goto next_view_object;
+            if(depth < depth_bias) depth=depth_bias;
+            projected=((dz*matrix[2]+dy*matrix[1]+dx*matrix[0])>>15)*negative_scale_x/depth+center_x;
+            margin=2-negative_scale_x*radius/depth;
+            /* The horizontal ASM rejects only when both comparisons hold. */
+            if(projected+margin<clip_min_x && projected-margin>clip_max_x)
+                goto next_view_object;
+            projected=((dz*matrix[5]+dy*matrix[4]+dx*matrix[3])>>15)*negative_scale_y/depth+center_y;
+            margin=2-negative_scale_y*radius/depth;
+            if(projected+margin<=clip_min_y || projected-margin>=clip_max_y)
+                goto next_view_object;
+            output_cursor++;
+            state->nearby_count++;
+            output_cursor[-1]=(FtAddress32)(uintptr_t)object;
+        next_view_object:
+            ++input_cursor;
+            remaining--;
+        } while(remaining!=0);
+    }
+    return 0;
+}
+
+
+/* Collects spatial candidates, then projects and filters them in place.
+ * Compiler profile: MSVC 4.2 /O2 /G5.
+ */
+
+#define FT_VIEW_DIRECTION_SCALE 0.01
+#define FT_VIEW_ANGLE_SCALE 0.0017453292519943333
+#define FT_VIEW_ROWS ((const long *)(const void *)g_FtObservedAbsoluteData_00499F98)
+#define FT_VIEW_DIRECTION_PAIRS ((const long *)(const void *)g_FtObservedAbsoluteData_0049A050)
+
+#define FT_VISIBLE_STATE ((FtWorldRendererViewTransformState *)(uintptr_t)g_FtWorldRendererState)
+#define FT_VISIBLE_LONG(base,offset) (*(long *)(void *)((base)+(offset)))
+#define FT_VISIBLE_CACHE_MIN_X FT_VISIBLE_LONG(g_FtObservedAbsoluteData_0050DD70,24)
+#define FT_VISIBLE_CACHE_MAX_X FT_VISIBLE_LONG(g_FtObservedAbsoluteData_0050DD60,8)
+#define FT_VISIBLE_CACHE_MIN_Y g_FtObservedAbsoluteData_0050DD2C
+#define FT_VISIBLE_CACHE_MAX_Y g_FtObservedAbsoluteData_004CDC24
+#define FT_VISIBLE_CACHE_SCALE_X FT_VISIBLE_LONG(g_FtObservedAbsoluteData_0050DD90,20)
+#define FT_VISIBLE_CACHE_SCALE_Y g_FtObservedAbsoluteData_004CDC20
+#define FT_VISIBLE_DIRTY FT_VISIBLE_LONG(g_FtObservedAbsoluteData_0049C9B8,0)
+#define FT_VISIBLE_DENOMINATOR_SCALE (-256.0)
+#define FT_VISIBLE_CORNER_SCALE 1000.0
+#define FT_VISIBLE_NORMAL_SCALE 262144.0f
+#define FT_VISIBLE_NORMALS ((float *)(void *)(g_FtObservedAbsoluteData_004CDC88+24))
+#define FT_VISIBLE_POINT ((float *)(void *)(g_FtObservedAbsoluteData_004CDC88 + 72))
+#define FT_VISIBLE_ROTATION ((float *)(void *)g_FtObservedAbsoluteData_004CDCE8)
+
+
+// FUNCTION: FUNWIN 0x004495A0
+/* Parameters: none. Returns zero.
+ * Captures span/count/yaw/z references, collects candidates, rebuilds cached
+ * view planes when needed, rotates them and compacts the candidate list.
+ */
+long __cdecl BuildWorldRendererVisiblePrimitiveList(void)
+{
+    long *nearby_count;
+    FtWorldRendererViewTransformState *state;
+    const double *yaw_pointer, *z_pointer;
+    FtSpatialObject **cell, **output, **output_cursor, **input_cursor;
+    FtSpatialObject *object;
+    long span, span_third, half_span, cell_index, direction, filter;
+    long rows, columns, row_step, ring_index;
+    short object_filter;
+    double angle, span_factor;
+    double denominator_x, denominator_y;
+    long center_x, center_y, left_fixed;
+    float left, right, top, bottom;
+    float length;
+    double pitch, yaw, roll, cosine_pitch, cosine_yaw, sine_pitch, sine_yaw, sine_roll;
+    float cosine_roll, sine_pitch_sine_yaw;
+    float *normal, *normal_z;
+    long *plane, tx, ty, tz, remaining, radius, accumulator, plane_value;
+    long corner, next_corner, vector;
+    /* These two phases use the same original stack range. */
+    union {
+        float corners[4][3];
+        /* Four plane records and the three coordinates of the fifth vector. */
+        long planes[19];
+    } scratch;
+    state=(FtWorldRendererViewTransformState *)(uintptr_t)g_FtWorldRendererState;
+    span=state->view_cell_span;
+    state=FT_VISIBLE_STATE;
+    if (span != 0) {
+        state->nearby_count=0;
+        nearby_count=&state->nearby_count;
+        span_third=span/3;
+        yaw_pointer=&FT_VISIBLE_STATE->angle_y;
+        angle=*yaw_pointer*FT_VIEW_ANGLE_SCALE;
+        z_pointer=&FT_VISIBLE_STATE->position_z;
+        span_factor=(double)span_third;
+        half_span=span/2;
+        cell_index=(long)(cos(angle)*span_factor);
+        cell_index += ((long)*z_pointer/256);
+        cell_index -= (half_span);
+        cell_index*=g_FtWorldSpatialGridWidth;
+        cell_index+=(long)(sin(angle)*span_factor);
+        cell_index+=(long)FT_VISIBLE_STATE->position_x/256;
+        cell_index-=half_span;
+        output=(FtSpatialObject **)(uintptr_t)g_FtWorldDwordPool1500;
+        cell=(FtSpatialObject **)(uintptr_t)g_FtWorldSpatialCellHeads+cell_index;
+        filter=(*(long *)g_FtObservedAbsoluteData_005C53A8);
+        if(filter==0) {
+            if(span > 0) {
+                output=(FtSpatialObject **)(uintptr_t)g_FtWorldDwordPool1500;
+                rows=span;
+                row_step=(g_FtWorldSpatialGridWidth-span)*4;
+                do {
+                    columns=span;
+                    if(columns > 0) {
+                        do {
+                            object=*cell;
+                            if(0 != object && object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
+                                output[*nearby_count]=object;
+                                (*nearby_count)++;
+                                if(object->next_26 != 0) {
+                                    output_cursor=output+(*nearby_count);
+                                    do {
+                                        object=(FtSpatialObject *)(uintptr_t)object->next_26;
+                                        if(object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
+                                            *output_cursor=object;
+                                            ++output_cursor;
+                                            (*nearby_count)++;
+                                        }
+                                    } while(0 != object->next_26);
+                                }
+                            }
+                            ++cell;
+                            --columns;
+                        } while(columns != 0);
+                    }
+                    cell=(FtSpatialObject **)((unsigned char *)cell+row_step);
+                    --rows;
+                } while(rows!=0);
+            }
+        } else {
+            if(0 < span) {
+                row_step=(g_FtWorldSpatialGridWidth-span)*4;
+                output=(FtSpatialObject **)(uintptr_t)g_FtWorldDwordPool1500;
+                rows=span;
+                do {
+                    columns=span;
+                    if(columns > 0) {
+                        do {
+                            object=*cell;
+                            if(object != 0 && object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
+                                object_filter=object->field_24;
+                                if(0 == object_filter || (long)object_filter==filter) {
+                                    output[*nearby_count]=object;
+                                    (*nearby_count)++;
+                                }
+                                if (object->next_26 != 0) {
+                                    output_cursor=output+(*nearby_count);
+                                    do {
+                                        object=(FtSpatialObject *)(uintptr_t)object->next_26;
+                                        if(object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
+                                            object_filter=object->field_24;
+                                            if(object_filter == 0 || (long)object_filter==filter) {
+                                                *output_cursor=object;
+                                                (*nearby_count)++;
+                                                ++output_cursor;
+                                            }
+                                        }
+                                    } while(object->next_26 != 0);
+                                }
+                            }
+                            ++cell;
+                            --columns;
+                        } while(columns != 0);
+                    }
+                    cell=(FtSpatialObject **)((unsigned char *)cell+row_step);
+                    rows--;
+                } while(0 != rows);
+            }
+        }
+    } else {
+        state=FT_VISIBLE_STATE;
+        state->nearby_count=0;
+        yaw_pointer=&FT_VISIBLE_STATE->angle_y;
+        direction=(long)(FT_VISIBLE_STATE->angle_x*FT_VIEW_DIRECTION_SCALE)*36;
+        nearby_count=&state->nearby_count;
+        direction+=(long)(*yaw_pointer*FT_VIEW_DIRECTION_SCALE);
+        z_pointer=&FT_VISIBLE_STATE->position_z;
+        cell_index=FT_VIEW_DIRECTION_PAIRS[direction*2+1]+(long)*z_pointer/256;
+        cell_index += (FT_VIEW_ROWS[1]);
+        cell_index *= (g_FtWorldSpatialGridWidth);
+        cell_index += ((long)FT_VISIBLE_STATE->position_x/256);
+        cell_index+=FT_VIEW_DIRECTION_PAIRS[direction*2];
+        cell_index += (FT_VIEW_ROWS[2]);
+        filter=(*(long *)g_FtObservedAbsoluteData_005C53A8);
+        ring_index=3;
+        output=(FtSpatialObject **)(uintptr_t)g_FtWorldDwordPool1500;
+        cell=(FtSpatialObject **)(uintptr_t)g_FtWorldSpatialCellHeads+cell_index;
+        if (filter == 0) {
+            if(FT_VIEW_ROWS[ring_index]!=-5000) {
+                output=(FtSpatialObject **)(uintptr_t)g_FtWorldDwordPool1500;
+                do {
+                    columns=FT_VIEW_ROWS[ring_index];
+                    if(columns > 0) {
+                        do {
+                            object=cell[1];
+                            cell++;
+                            if(object != 0 && object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
+                                output[*nearby_count]=object;
+                                (*nearby_count)++;
+                                if (object->next_26 != 0) {
+                                    output_cursor=output+(*nearby_count);
+                                    do {
+                                        object=(FtSpatialObject *)(uintptr_t)object->next_26;
+                                        if(object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
+                                            *output_cursor=object;
+                                            (*nearby_count)++;
+                                            ++output_cursor;
+                                        }
+                                    } while(object->next_26 != 0);
+                                }
+                            }
+                            columns--;
+                        } while(0 != columns);
+                    }
+                    ++ring_index;
+                    row_step=FT_VIEW_ROWS[ring_index]+g_FtWorldSpatialGridWidth;
+                    cell += (row_step);
+                    ++ring_index;
+                } while(FT_VIEW_ROWS[ring_index]!=-5000);
+            }
+        } else {
+            if(FT_VIEW_ROWS[ring_index]!=-5000) {
+                output=(FtSpatialObject **)(uintptr_t)g_FtWorldDwordPool1500;
+                do {
+                    columns=ring_index[FT_VIEW_ROWS];
+                    if(columns > 0) {
+                        do {
+                            object=cell[1];
+                            ++cell;
+                            if(object != 0 && object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
+                                object_filter=object->field_24;
+                                if(object_filter==0 || (long)object_filter==filter) {
+                                    output[*nearby_count]=object;
+                                    (*nearby_count)++;
+                                }
+                                if (object->next_26 != 0) {
+                                    output_cursor=output+(*nearby_count);
+                                    do {
+                                        object=(FtSpatialObject *)(uintptr_t)object->next_26;
+                                        if(object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
+                                            object_filter=object->field_24;
+                                            if(object_filter==0 || (long)object_filter==filter) {
+                                                *output_cursor=object;
+                                                ++output_cursor;
+                                                (*nearby_count)++;
+                                            }
+                                        }
+                                    } while(object->next_26 != 0);
+                                }
+                            }
+                            --columns;
+                        } while(columns != 0);
+                    }
+                    ++ring_index;
+                    row_step=FT_VIEW_ROWS[ring_index]+g_FtWorldSpatialGridWidth;
+                    ring_index++;
+                    cell += (row_step);
+                } while(FT_VIEW_ROWS[ring_index]!=-5000);
+            }
+        }
+    }
+
+    state=FT_VISIBLE_STATE;
+    center_x=state->projection_center_x;
+    left_fixed=g_FtRendererClipMinimumXFixed-(center_x<<8);
+    if(FT_VISIBLE_CACHE_MIN_X != left_fixed ||
+       FT_VISIBLE_CACHE_MAX_X!=g_FtRendererClipMaximumXFixed-(center_x<<8) ||
+       FT_VISIBLE_CACHE_MIN_Y!=g_FtRendererClipMinimumYFixed-(FT_VISIBLE_STATE->projection_center_y<<8) ||
+       FT_VISIBLE_CACHE_MAX_Y!=g_FtRendererClipMaximumYFixed-(FT_VISIBLE_STATE->projection_center_y<<8) ||
+       FT_VISIBLE_STATE->projection_scale_x != FT_VISIBLE_CACHE_SCALE_X ||
+       FT_VISIBLE_CACHE_SCALE_Y!=FT_VISIBLE_STATE->projection_scale_y ||
+       FT_VISIBLE_DIRTY==1) {
+        FT_VISIBLE_DIRTY=0;
+        FT_VISIBLE_CACHE_MIN_X=left_fixed;
+        FT_VISIBLE_CACHE_MAX_X=g_FtRendererClipMaximumXFixed-(center_x<<8);
+        center_y=FT_VISIBLE_STATE->projection_center_y;
+        FT_VISIBLE_CACHE_MIN_Y=g_FtRendererClipMinimumYFixed-(center_y<<8);
+        FT_VISIBLE_CACHE_MAX_Y=g_FtRendererClipMaximumYFixed-(center_y<<8);
+        FT_VISIBLE_CACHE_SCALE_X=FT_VISIBLE_STATE->projection_scale_x;
+        FT_VISIBLE_CACHE_SCALE_Y=FT_VISIBLE_STATE->projection_scale_y;
+        /* The original multiplies by the corner scale before dividing, and
+         * converts each float corner once per store (float locals). */
+        denominator_x=(double)FT_VISIBLE_CACHE_SCALE_X*FT_VISIBLE_DENOMINATOR_SCALE;
+        left=((double)(((-1-center_x)<<8)+g_FtRendererClipMinimumXFixed)*FT_VISIBLE_CORNER_SCALE)/denominator_x;
+        denominator_y=(double)FT_VISIBLE_CACHE_SCALE_Y*FT_VISIBLE_DENOMINATOR_SCALE;
+        right=((double)(((1-center_x)<<8)+g_FtRendererClipMaximumXFixed)*FT_VISIBLE_CORNER_SCALE)/denominator_x;
+        top=((double)(((-1-center_y)<<8)+g_FtRendererClipMinimumYFixed)*FT_VISIBLE_CORNER_SCALE)/denominator_y;
+        bottom=((double)(((1-center_y)<<8)+g_FtRendererClipMaximumYFixed)*FT_VISIBLE_CORNER_SCALE)/denominator_y;
+        scratch.corners[0][0]=left;
+        scratch.corners[0][1]=top;
+        scratch.corners[0][2]=1000.0f;
+        scratch.corners[1][0]=right;
+        scratch.corners[1][1]=top;
+        scratch.corners[1][2]=1000.0f;
+        scratch.corners[2][0]=right;
+        scratch.corners[2][1]=bottom;
+        scratch.corners[2][2]=1000.0f;
+        scratch.corners[3][0]=left;
+        scratch.corners[3][1]=bottom;
+        corner=0;
+        scratch.corners[3][2]=1000.0f;
+        /* One shared index advances the corner and normal streams.
+         * With corner=1, FT_VISIBLE_NORMALS[corner*3-3] starts at 004CDCA0. */
+        do {
+            ++corner;
+            next_corner=corner&3;
+            FT_VISIBLE_NORMALS[corner*3-3]=scratch.corners[next_corner][2]*scratch.corners[corner-1][1]-
+                scratch.corners[next_corner][1]*scratch.corners[corner-1][2];
+            FT_VISIBLE_NORMALS[corner*3-2]=scratch.corners[next_corner][0]*scratch.corners[corner-1][2]-
+                scratch.corners[next_corner][2]*scratch.corners[corner-1][0];
+            FT_VISIBLE_NORMALS[corner*3-1]=scratch.corners[next_corner][1]*scratch.corners[corner-1][0]-
+                scratch.corners[next_corner][0]*scratch.corners[corner-1][1];
+            length=(float)sqrt(FT_VISIBLE_NORMALS[corner*3-1]*FT_VISIBLE_NORMALS[corner*3-1]+
+                FT_VISIBLE_NORMALS[corner*3-2]*FT_VISIBLE_NORMALS[corner*3-2]+
+                FT_VISIBLE_NORMALS[corner*3-3]*FT_VISIBLE_NORMALS[corner*3-3]);
+            /* No zero-length guard appears in the original. */
+            FT_VISIBLE_NORMALS[corner*3-3]=(float)(FT_VISIBLE_NORMALS[corner*3-3]/length*FT_VISIBLE_NORMAL_SCALE);
+            FT_VISIBLE_NORMALS[corner*3-2]=(float)(FT_VISIBLE_NORMALS[corner*3-2]/length*FT_VISIBLE_NORMAL_SCALE);
+            FT_VISIBLE_NORMALS[corner*3-1]=(float)(FT_VISIBLE_NORMALS[corner*3-1]/length*FT_VISIBLE_NORMAL_SCALE);
+        } while(corner < 4);
+    }
+
+    state=FT_VISIBLE_STATE;
+    pitch=state->angle_x*FT_VIEW_ANGLE_SCALE;
+    yaw=*yaw_pointer*FT_VIEW_ANGLE_SCALE;
+    cosine_pitch=cos(pitch);
+    cosine_yaw=cos(yaw);
+    sine_pitch=sin(pitch);
+    roll=state->angle_z*FT_VIEW_ANGLE_SCALE;
+    sine_yaw=sin(yaw);
+    cosine_roll=(float)cos(roll);
+    sine_pitch_sine_yaw=(float)(sine_pitch * sine_yaw);
+    sine_roll=sin(roll);
+    FT_VISIBLE_ROTATION[0]=(float)(cosine_roll*cosine_yaw+sine_pitch_sine_yaw*sine_roll);
+    FT_VISIBLE_ROTATION[1]=(float)(cosine_roll*sine_pitch_sine_yaw-cosine_yaw*sine_roll);
+    FT_VISIBLE_ROTATION[2]=sine_pitch_sine_yaw;
+    FT_VISIBLE_ROTATION[3]=(float)(cosine_pitch * sine_roll);
+    FT_VISIBLE_ROTATION[4]=(float)(cosine_roll*cosine_pitch);
+    FT_VISIBLE_ROTATION[5]=(float)-sine_pitch;
+    FT_VISIBLE_ROTATION[6]=(float)(sine_roll*(sine_pitch*cosine_yaw)-cosine_roll*sine_yaw);
+    FT_VISIBLE_ROTATION[7]=(float)(sine_yaw*sine_roll+cosine_roll*(sine_pitch*cosine_yaw));
+    FT_VISIBLE_POINT[0]=0.0f;
+    FT_VISIBLE_ROTATION[8]=(float)(cosine_pitch*cosine_yaw);
+    FT_VISIBLE_POINT[1]=0.0f;
+    FT_VISIBLE_POINT[2]=0.0f;
+    normal=FT_VISIBLE_NORMALS;
+    normal_z=normal + 2;
+    /* Rotate four plane normals and the point (fifth vector) into the
+     * indexed local plane records; the state reloads after each __ftol
+     * follow from this indexed form. */
+    vector=0;
+    do {
+        scratch.planes[vector*4]=(long)(normal_z[0]*sine_pitch_sine_yaw+
+            normal_z[-1]*FT_VISIBLE_ROTATION[1]+normal_z[-2]*FT_VISIBLE_ROTATION[0]);
+        scratch.planes[vector*4+1]=(long)(normal_z[-2]*FT_VISIBLE_ROTATION[3]+
+            normal_z[-1]*FT_VISIBLE_ROTATION[4]+normal_z[0]*FT_VISIBLE_ROTATION[5]);
+        scratch.planes[vector*4+2]=(long)(normal_z[0]*FT_VISIBLE_ROTATION[8]+
+            normal_z[-1]*FT_VISIBLE_ROTATION[7]+normal_z[-2]*FT_VISIBLE_ROTATION[6]);
+        vector++;
+        normal_z += 3;
+    } while(normal_z<FT_VISIBLE_NORMALS+17);
+    tx=(long)(FT_VISIBLE_STATE->position_x-(double)scratch.planes[16]);
+    ty=(long)(FT_VISIBLE_STATE->position_y-(double)scratch.planes[17]);
+    tz=(long)(*z_pointer-(double)scratch.planes[18]);
+    remaining=*nearby_count;
+    FT_VISIBLE_STATE->nearby_count_mirror=remaining;
+    *nearby_count=0;
+    plane=&scratch.planes[3];
+    do {
+        plane[0]=-(plane[-1]*tz+plane[-2]*ty+plane[-3]*tx);
+        plane+=4;
+    } while(plane<&scratch.planes[19]);
+    if(0 < remaining) {
+        output_cursor=output;
+        input_cursor=output;
+        do {
+            object=*input_cursor;
+            accumulator=0;
+            radius=(long)object->radius_22<<18;
+            plane=&scratch.planes[2];
+            do {
+                plane_value=plane[-1]*object->coord_10+plane[-2]*object->coord_0c+
+                    plane[0]*object->coord_14+plane[1]+radius;
+                accumulator |= (plane_value);
+                if(0 > accumulator) break;
+                plane += 4;
+            } while(plane<&scratch.planes[18]);
+            /* The original also rejects the all-zero accumulator. */
+            if(0 < accumulator) {
+                ++output_cursor;
+                output_cursor[-1]=object;
+                (*nearby_count)++;
+            }
+            ++input_cursor;
+            --remaining;
+        } while(0 != remaining);
+    }
+    return 0;
+}
+
+
+/* Builds mesh/vertex command pairs and projects ordinary mesh vertices.
+ * Compiler profile: MSVC 4.2 /O2 /G5.
+ */
+
+/* Keep the distinct state reloads present around the CRT conversions. */
+#define FT_POLYGON_STATE ((FtPolygonRendererState *)(uintptr_t)(*(const FtAddress32 *)(const void *)&g_FtWorldRendererState))
+#define FT_POLYGON_MATRIX ((float *)(void *)g_FtObservedAbsoluteData_004CDCE8)
+#define FT_POLYGON_FIXED g_FtObservedAbsoluteData_004CDC60
+#define FT_POLYGON_LONG(owner,offset) (*(long *)(void *)((owner)+(offset)))
+#define FT_POLYGON_CENTER_X g_FtObservedAbsoluteData_004CDBBC
+#define FT_POLYGON_CENTER_Y g_FtObservedAbsoluteData_004CDBE8
+#define FT_POLYGON_TRANSLATION_X FT_POLYGON_LONG(g_FtObservedAbsoluteData_0050DD90,56)
+#define FT_POLYGON_TRANSLATION_Y FT_POLYGON_LONG(g_FtObservedAbsoluteData_0050DDE0,0)
+#define FT_POLYGON_DEPTH_BIAS FT_POLYGON_LONG(g_FtObservedAbsoluteData_0050DDE0,28)
+#define FT_POLYGON_TRANSLATION_Z FT_POLYGON_LONG(g_FtObservedAbsoluteData_0050DDE0,36)
+
+// FUNCTION: FUNWIN 0x00449FA0
+/* Parameters: none. No return value.
+ * Commands contain a mesh pointer and its projected vertex pointer, stride8.
+ * A nonzero object short at +18/+1A/+1C uses the original variant callee.
+ */
+void __cdecl BuildWorldRendererPolygonCommands(void)
+{
+    /* Keep the measured local and independent update order for
+     * MSVC 4.2 allocation in this compilation unit. */
+    FtPolygonRendererState *state;
+    double *projection_scale;
+    double pitch,yaw,roll; float cp,cy,sp,sy,sr;
+    long initial_scale_x,center_x,center_y;
+    long integer_x,integer_y,integer_z,dx,y_numerator;
+    float cr,scale_x,scale_y,sp_sy,sp_cy;
+
+    long fraction_x,fraction_y,fraction_z;
+    long object_index,command_offset,input_offset;
+    FtSpatialObject *object;
+    long *mesh,*vertex;
+    FtAddress32 *command;
+    long old_count,remaining,mesh_index;
+    long dy,dz,vx,vy,vz,x_numerator,depth;
+
+    state=FT_POLYGON_STATE;
+    projection_scale=&state->projection_scale;
+    if(0.0<*projection_scale) g_FtRendererTriangleOrientationXorMask=0;
+    else g_FtRendererTriangleOrientationXorMask=-1;
+    state=FT_POLYGON_STATE;
+    initial_scale_x=state->scale_x;
+    if(300 < initial_scale_x) {
+        ProcessWorldRendererPolygonBatch();
+        return;
+    }
+    state=FT_POLYGON_STATE;
+    state->vertex_count=0;
+    FT_POLYGON_DEPTH_BIAS=state->depth_bias<<2;
+    pitch=state->angle_x*(-0.0017453292519943333);
+    center_x=state->center_x;
+    FT_POLYGON_CENTER_X=center_x<<8;
+    cp=cos(pitch);
+    center_y=state->center_y;
+    FT_POLYGON_CENTER_Y=center_y<<8;
+    yaw=state->angle_y*(-0.0017453292519943333);
+    /* Capture roll before yaw's trig uses for the measured x87 lifetimes. */
+    roll=state->angle_z*(-0.0017453292519943333);
+    cy=cos(yaw);
+    sp=sin(pitch);
+    sy=sin(yaw);
+    cr=(float)cos(roll);
+    sr=sin(roll);
+    sp_sy=(float)(sp*sy);
+    scale_x=(float)((double)-initial_scale_x * *projection_scale*1024.0);
+    scale_y=(float)((double)-state->scale_y*1024.0);
+    /* These single-precision intermediates are explicit stores in the ASM. */
+    FT_POLYGON_MATRIX[0]=(float)((cr*cy-sp_sy*sr)*scale_x);
+    sp_cy=(float)(sp*cy);
+    FT_POLYGON_MATRIX[1]=(float)(-(scale_x*cp*sr));
+    FT_POLYGON_MATRIX[2]=(float)((cr*sy+(sp*cy)*sr)*scale_x);
+    FT_POLYGON_MATRIX[3]=(float)((cy*sr+sp_sy*cr)*scale_y);
+    FT_POLYGON_MATRIX[4]=(float)(scale_y*cp*cr);
+    FT_POLYGON_MATRIX[6]=(float)(-(sy*cp)*262144.0);
+    FT_POLYGON_MATRIX[7]=(float)(sp*262144.0);
+    FT_POLYGON_MATRIX[5]=(float)((sr*sy-sp_cy*cr)*scale_y);
+    FT_POLYGON_MATRIX[8]=(float)(cy*cp*262144.0);
+    FT_POLYGON_FIXED[0]=(long)FT_POLYGON_MATRIX[0];
+    FT_POLYGON_FIXED[1]=(long)FT_POLYGON_MATRIX[1];
+    FT_POLYGON_FIXED[2]=(long)FT_POLYGON_MATRIX[2];
+    FT_POLYGON_FIXED[3]=(long)FT_POLYGON_MATRIX[3];
+    FT_POLYGON_FIXED[4]=(long)FT_POLYGON_MATRIX[4];
+    FT_POLYGON_FIXED[5]=(long)FT_POLYGON_MATRIX[5];
+    FT_POLYGON_FIXED[6]=(long)FT_POLYGON_MATRIX[6];
+    FT_POLYGON_FIXED[7]=(long)FT_POLYGON_MATRIX[7];
+    FT_POLYGON_FIXED[8]=(long)FT_POLYGON_MATRIX[8];
+    integer_x=(long)FT_POLYGON_STATE->position_x;
+    fraction_x=(long)((FT_POLYGON_STATE->position_x-(double)integer_x)*4096.0);
+    integer_y=(long)FT_POLYGON_STATE->position_y;
+    fraction_y=(long)((FT_POLYGON_STATE->position_y-(double)integer_y)*4096.0);
+    integer_z=(long)FT_POLYGON_STATE->position_z;
+    fraction_z=(long)((FT_POLYGON_STATE->position_z-(double)integer_z)*4096.0);
+    /* /4096 is signed truncation; replacing it with >>12 changes negatives. */
+    FT_POLYGON_TRANSLATION_X=(fraction_x*FT_POLYGON_FIXED[0]+fraction_z*FT_POLYGON_FIXED[2]+fraction_y*FT_POLYGON_FIXED[1])/4096;
+    FT_POLYGON_TRANSLATION_Y=(fraction_x*FT_POLYGON_FIXED[3]+fraction_z*FT_POLYGON_FIXED[5]+fraction_y*FT_POLYGON_FIXED[4])/4096;
+    FT_POLYGON_TRANSLATION_Z=(fraction_x*FT_POLYGON_FIXED[6]+fraction_z*FT_POLYGON_FIXED[8]+fraction_y*FT_POLYGON_FIXED[7])/4096;
+    object_index=0;
+    if(0 < FT_POLYGON_STATE->object_count) {
+        command_offset=0;
+        input_offset=0;
+        do {
+            state=FT_POLYGON_STATE;
+            object=(FtSpatialObject *)(uintptr_t)*(FtAddress32 *)(uintptr_t)(input_offset + g_FtWorldDwordPool1500);
+            command=(FtAddress32 *)(uintptr_t)(command_offset + g_FtWorldDwordPool3000);
+            mesh=(long *)(uintptr_t)object->mesh_04;
+            old_count=state->vertex_count;
+            vertex=(long *)(uintptr_t)g_FtWorldTwelveByteRecordPool+old_count*3;
+            command[0]=(FtAddress32)(uintptr_t)mesh;
+            dx=object->coord_0c-integer_x;
+            dy=object->coord_10-integer_y;
+            command[1]=(FtAddress32)(uintptr_t)vertex;
+            dz=object->coord_14-integer_z;
+            if((short)(object->field_18|object->field_1a|object->field_1c)!=0) {
+                TransformWorldRendererPolygonVariantA(dx,dy,dz,object,mesh);
+            } else {
+                mesh_index=2;
+                remaining=mesh[0];
+                if(remaining > 0) {
+                    FT_POLYGON_STATE->vertex_count=old_count+remaining;
+                    do {
+                        ++mesh_index;
+                        vy=dy;
+                        vx=mesh[mesh_index-1]+dx;
+                        vy -= (mesh[mesh_index]);
+                        vz=mesh[mesh_index+1]+dz;
+                        mesh_index += 2;
+                        x_numerator=vx*FT_POLYGON_FIXED[0]+vz*FT_POLYGON_FIXED[2]+vy*FT_POLYGON_FIXED[1]-FT_POLYGON_TRANSLATION_X;
+                        y_numerator=vx*FT_POLYGON_FIXED[3]+vz*FT_POLYGON_FIXED[5]+vy*FT_POLYGON_FIXED[4]-FT_POLYGON_TRANSLATION_Y;
+                        depth=FT_POLYGON_DEPTH_BIAS+((vx*FT_POLYGON_FIXED[6]+vz*FT_POLYGON_FIXED[8]+vy*FT_POLYGON_FIXED[7]-FT_POLYGON_TRANSLATION_Z)>>16);
+                        if(depth < FT_POLYGON_DEPTH_BIAS) depth=FT_POLYGON_DEPTH_BIAS;
+                        vertex += 3;
+                        vertex[-3]=FT_POLYGON_CENTER_X+x_numerator/depth;
+                        vertex[-1]=depth;
+                        vertex[-2]=FT_POLYGON_CENTER_Y+y_numerator/depth;
+                        --remaining;
+                    } while(remaining!=0);
+                }
+            }
+            command_offset += 8;
+            input_offset += 4;
+            ++object_index;
+        } while(object_index < FT_POLYGON_STATE->object_count);
+    }
+}
+
+
+/* Projects polygon batches with a 256 coefficient scale and fourfold output.
+ * Compiler profile: MSVC 4.2 /O2 /G5.
+ */
+
+#define FT_BATCH_STATE ((FtPolygonBatchState *)(uintptr_t)g_FtWorldRendererState)
+#define FT_BATCH_MATRIX ((float *)(void *)g_FtObservedAbsoluteData_004CDCE8)
+#define FT_BATCH_FIXED g_FtObservedAbsoluteData_004CDC60
+#define FT_BATCH_LONG(owner,offset) (*(long *)(void *)((owner)+(offset)))
+#define FT_BATCH_CENTER_X g_FtObservedAbsoluteData_004CDBBC
+#define FT_BATCH_CENTER_Y g_FtObservedAbsoluteData_004CDBE8
+#define FT_BATCH_TRANSLATION_X FT_BATCH_LONG(g_FtObservedAbsoluteData_0050DD90,56)
+#define FT_BATCH_TRANSLATION_Y FT_BATCH_LONG(g_FtObservedAbsoluteData_0050DDE0,0)
+#define FT_BATCH_DEPTH_BIAS FT_BATCH_LONG(g_FtObservedAbsoluteData_0050DDE0,28)
+#define FT_BATCH_TRANSLATION_Z FT_BATCH_LONG(g_FtObservedAbsoluteData_0050DDE0,36)
+
+#define FT_BATCH_SINGLE(value) (value)
+
+// FUNCTION: FUNWIN 0x0044A500
+/* Parameters: none. Returns zero.
+ * Commands contain a mesh pointer and its projected vertex pointer, stride8.
+ * A nonzero object short at +18/+1A/+1C uses the original variant callee.
+ */
+long __cdecl ProcessWorldRendererPolygonBatch(void)
+{
+    /* Keep the measured local and independent update order for
+     * MSVC 4.2 allocation in this compilation unit. */
+    FtPolygonBatchState *state;
+    double pitch,yaw,roll,cp,cy,sp,sy,sr;
+    long center_x;
+    long integer_x,integer_y,integer_z;
+    long fraction_x,fraction_y,fraction_z;
+    long object_index,command_offset,input_offset;
+    float cr,scale_x,scale_y,sp_sy,sp_cy;
+    FtSpatialObject *object;
+    long *mesh,*vertex;
+    FtAddress32 *command;
+    long old_count,remaining,mesh_index;
+    long dx,dy,dz,vx,vy,vz,x_numerator,y_numerator,depth;
+
+    state=FT_BATCH_STATE;
+    depth=state->depth_bias<<2;
+    state->vertex_count=0;
+    FT_BATCH_DEPTH_BIAS=depth;
+    center_x=state->center_x;
+    pitch=state->angle_x*(-0.0017453292519943333);
+    FT_BATCH_CENTER_X=center_x<<8;
+    cp=cos(pitch);
+    FT_BATCH_CENTER_Y=state->center_y<<8;
+    yaw=state->angle_y * (-0.0017453292519943333);
+    cy=cos(yaw);
+    roll=state->angle_z*(-0.0017453292519943333);
+    sp=sin(pitch);
+    sy=sin(yaw);
+    cr=(float)cos(roll);
+    sr=sin(roll);
+    /* Keep this rounded product before the scales for the x87 lifetimes. */
+    sp_sy=(float)(sp * sy);
+    scale_x=(float)((double)-state->scale_x*state->projection_scale*256.0);
+    scale_y=(float)((double)-state->scale_y*256.0);
+    /* These single-precision intermediates are explicit stores in the ASM. */
+    FT_BATCH_MATRIX[0]=(float)((cr*cy-sp_sy*sr)*FT_BATCH_SINGLE(scale_x));
+    FT_BATCH_MATRIX[1]=(float)(-(FT_BATCH_SINGLE(scale_x)*cp*sr));
+    sp_cy=(float)(sp*cy);
+    FT_BATCH_MATRIX[2]=(float)((cr*sy+sp_cy*sr)*FT_BATCH_SINGLE(scale_x));
+    FT_BATCH_MATRIX[3]=(float)((cy*sr+cr*sp_sy)*FT_BATCH_SINGLE(scale_y));
+    FT_BATCH_MATRIX[4]=(float)(FT_BATCH_SINGLE(scale_y)*cp*cr);
+    FT_BATCH_MATRIX[6]=(float)((-(cp * sy))*262144.0);
+    FT_BATCH_MATRIX[5]=(float)((sr*sy-cr*sp_cy)*FT_BATCH_SINGLE(scale_y));
+    /* Keep this independent row after the scaled rows for its x87 lifetime. */
+    FT_BATCH_MATRIX[7]=(float)(sp*262144.0);
+    FT_BATCH_MATRIX[8]=(float)(cp*cy*262144.0);
+    FT_BATCH_FIXED[0]=(long)FT_BATCH_MATRIX[0];
+    FT_BATCH_FIXED[1]=(long)FT_BATCH_MATRIX[1];
+    FT_BATCH_FIXED[2]=(long)FT_BATCH_MATRIX[2];
+    FT_BATCH_FIXED[3]=(long)FT_BATCH_MATRIX[3];
+    FT_BATCH_FIXED[4]=(long)FT_BATCH_MATRIX[4];
+    FT_BATCH_FIXED[5]=(long)FT_BATCH_MATRIX[5];
+    FT_BATCH_FIXED[6]=(long)FT_BATCH_MATRIX[6];
+    FT_BATCH_FIXED[7]=(long)FT_BATCH_MATRIX[7];
+    FT_BATCH_FIXED[8]=(long)FT_BATCH_MATRIX[8];
+    integer_x=(long)FT_BATCH_STATE->position_x;
+    fraction_x=(long)((FT_BATCH_STATE->position_x-(double)integer_x)*4096.0);
+    integer_y=(int)FT_BATCH_STATE->position_y;
+    fraction_y=(long)((FT_BATCH_STATE->position_y-(double)integer_y)*4096.0);
+    integer_z=(long)FT_BATCH_STATE->position_z;
+    fraction_z=(long)((FT_BATCH_STATE->position_z-(double)integer_z)*4096.0);
+    /* /4096 is signed truncation; replacing it with >>12 changes negatives. */
+    FT_BATCH_TRANSLATION_X=(fraction_z*FT_BATCH_FIXED[2]+fraction_y*FT_BATCH_FIXED[1]+fraction_x*FT_BATCH_FIXED[0])/4096;
+    FT_BATCH_TRANSLATION_Y=(fraction_z*FT_BATCH_FIXED[5]+fraction_y*FT_BATCH_FIXED[4]+fraction_x*FT_BATCH_FIXED[3])/4096;
+    FT_BATCH_TRANSLATION_Z=(fraction_z*FT_BATCH_FIXED[8]+fraction_y*FT_BATCH_FIXED[7]+fraction_x*FT_BATCH_FIXED[6])/4096;
+    object_index=0;
+    if(FT_BATCH_STATE->object_count > 0) {
+        command_offset=0;
+        input_offset=0;
+        do {
+            object=(FtSpatialObject *)(uintptr_t)*(FtAddress32 *)(uintptr_t)(input_offset + g_FtWorldDwordPool1500);
+            command=(FtAddress32 *)(uintptr_t)(command_offset + g_FtWorldDwordPool3000);
+            mesh=(long *)(uintptr_t)object->mesh_04;
+            state=FT_BATCH_STATE;
+            command[0]=(FtAddress32)(uintptr_t)mesh;
+            old_count=state->vertex_count;
+            vertex=(long *)(uintptr_t)g_FtWorldTwelveByteRecordPool+old_count*3;
+            command=(FtAddress32 *)(uintptr_t)(command_offset + g_FtWorldDwordPool3000);
+            command[1]=(FtAddress32)(uintptr_t)vertex;
+            dx=object->coord_0c-integer_x;
+            dy=object->coord_10-integer_y;
+            dz=object->coord_14-integer_z;
+            if((short)(object->field_18|object->field_1a|object->field_1c)!=0) {
+                TransformWorldRendererPolygonVariantB(dx,dy,dz,object,mesh);
+            } else {
+                mesh_index=2;
+                remaining=mesh[0];
+                if(remaining > 0) {
+                    FT_BATCH_STATE->vertex_count=old_count+remaining;
+                    do {
+                        vx=mesh[mesh_index] + dx;
+                        vy=mesh[mesh_index+1];
+                        ++mesh_index;
+                        vy=dy-vy;
+                        mesh_index++;
+                        ++mesh_index;
+                        vz=dz+mesh[mesh_index-1];
+                        y_numerator=vz*FT_BATCH_FIXED[5]+vy*FT_BATCH_FIXED[4]+vx*FT_BATCH_FIXED[3]-FT_BATCH_TRANSLATION_Y;
+                        x_numerator=vz*FT_BATCH_FIXED[2]+vy*FT_BATCH_FIXED[1]+vx*FT_BATCH_FIXED[0]-FT_BATCH_TRANSLATION_X;
+                        depth=FT_BATCH_DEPTH_BIAS+((vz*FT_BATCH_FIXED[8]+vy*FT_BATCH_FIXED[7]+vx*FT_BATCH_FIXED[6]-FT_BATCH_TRANSLATION_Z)>>16);
+                        if(FT_BATCH_DEPTH_BIAS > depth) depth=FT_BATCH_DEPTH_BIAS;
+                        /* Consume the numerators before their stores, so DEC
+                         * follows the second IDIV and supplies the loop flags. */
+                        x_numerator /= depth;
+                        vertex += 3;
+                        vertex[-3]=FT_BATCH_CENTER_X+x_numerator*4;
+                        y_numerator /= depth;
+                        --remaining;
+                        vertex[-1]=depth;
+                        vertex[-2]=FT_BATCH_CENTER_Y+y_numerator*4;
+                    } while(0 != remaining);
+                }
+            }
+            input_offset += 4;
+            command_offset += 8;
+            ++object_index;
+        } while(object_index < FT_BATCH_STATE->object_count);
+    }
+    return 0;
+}
+
+#define FT_VARIANT_FIXED g_FtObservedAbsoluteData_004CDC60
+#define FT_VARIANT_PROJECTION ((float *)(void *)g_FtObservedAbsoluteData_004CDCE8)
+#define FT_VARIANT_LONG(owner,offset) (*(long *)(void *)((owner)+(offset)))
+#define FT_VARIANT_TRANSLATION_X FT_VARIANT_LONG(g_FtObservedAbsoluteData_0050DD90,56)
+#define FT_VARIANT_TRANSLATION_Y FT_VARIANT_LONG(g_FtObservedAbsoluteData_0050DDE0,0)
+#define FT_VARIANT_TRANSLATION_Z FT_VARIANT_LONG(g_FtObservedAbsoluteData_0050DDE0,36)
+#define FT_VARIANT_DEPTH_BIAS FT_VARIANT_LONG(g_FtObservedAbsoluteData_0050DDE0,28)
+#define FT_VARIANT_CENTER_X g_FtObservedAbsoluteData_004CDBBC
+#define FT_VARIANT_CENTER_Y g_FtObservedAbsoluteData_004CDBE8
+
+
+// FUNCTION: FUNWIN 0x0044AA30
+/* Parameters: integer displacement dx/dy/dz, spatial object, mesh DWORD stream.
+ * Returns zero. Normalizes the object's three angle shorts in place, including
+ * the original inclusive 3600 endpoint. Mesh vertices begin at DWORD2.
+ */
+long __cdecl TransformWorldRendererPolygonVariantA(
+    long dx,long dy,long dz,FtSpatialObject *object,long *mesh)
+{
+    long translation_x,translation_y,translation_z;
+    long offset_x,offset_y,offset_z;
+    /* These local orders retain the measured angle and x87 register choices. */
+    short angle_z,angle_y,angle_x;
+    unsigned short numerator,quotient,period;
+    float *cosine_table,*sine_table;
+    float cp,cy,cr,sy,sp,sr;
+    /* The ASM reuses the product slot for the nine fixed coefficients.
+     * The union makes these disjoint lifetimes share the same storage. */
+    union { float product; long fixed[9]; } coefficients;
+    /* Row1 col2 remains in sp, as in the x87 stack; the other slots are stored. */
+    float rotation[9];
+    /* Keep all nine fixed coefficients in their original stack slots. */
+    long mesh_index,remaining,old_count;
+    FtPolygonVariantState *state;
+    long *vertex;
+    long vx,vy,vz,x_numerator,y_numerator;
+
+    translation_x=dz*FT_VARIANT_FIXED[2]+dy*FT_VARIANT_FIXED[1]+dx*FT_VARIANT_FIXED[0]-FT_VARIANT_TRANSLATION_X;
+    translation_y=dz*FT_VARIANT_FIXED[5]+dy*FT_VARIANT_FIXED[4]+dx*FT_VARIANT_FIXED[3]-FT_VARIANT_TRANSLATION_Y;
+    translation_z=dz*FT_VARIANT_FIXED[8]+dy*FT_VARIANT_FIXED[7]+dx*FT_VARIANT_FIXED[6]-FT_VARIANT_TRANSLATION_Z;
+    angle_x=object->field_18;
+    angle_y=object->field_1a;
+    angle_z=object->field_1c;
+    /* The sign-extended short OR is compared as unsigned in the original. */
+    if((unsigned long)(long)(short)(angle_x|angle_y|angle_z)>3600) {
+        if(0 > angle_x) {
+            numerator=(unsigned short)(3599-angle_x);
+            period=3600;
+            quotient=(unsigned short)(numerator/period);
+            object->field_18=(short)(quotient*period+angle_x);
+        }
+        if(0 > angle_y) {
+            numerator=(unsigned short)(3599-angle_y);
+            period=3600;
+            quotient=(unsigned short)(numerator/period);
+            object->field_1a=(short)(quotient*period+angle_y);
+        }
+        if(angle_z < 0) {
+            period=3600;
+            numerator=(unsigned short)(3599-angle_z);
+            quotient=(unsigned short)(numerator/period);
+            object->field_1c=(short)(quotient*period+angle_z);
+        }
+        angle_x=object->field_18;
+        if(angle_x > 3600) {
+            numerator=(unsigned short)(angle_x-1);
+            period=3600;
+            quotient=(unsigned short)(numerator/period);
+            object->field_18=(short)(angle_x-quotient*period);
+        }
+        angle_y=object->field_1a;
+        if(angle_y > 3600) {
+            numerator=(unsigned short)(angle_y-1);
+            period=3600;
+            quotient=(unsigned short)(numerator/period);
+            object->field_1a=(short)(angle_y-quotient*period);
+        }
+        angle_z=object->field_1c;
+        if(3600 < angle_z) {
+            numerator=(unsigned short)(angle_z-1);
+            period=3600;
+            quotient=(unsigned short)(numerator/period);
+            object->field_1c=(short)(angle_z-quotient*period);
+        }
+    }
+    offset_x=(long)object->field_18*4;
+    offset_y=(long)object->field_1a*4;
+    cosine_table=(float *)(uintptr_t)g_FtWorldSineTableOffset900;
+    offset_z=(long)object->field_1c*4;
+    sine_table=(float *)(uintptr_t)g_FtWorldSineTableBase;
+    /* Table initialization proves these reads: cp/cy/cr are cosines;
+     * sp/sy are negative sines, sr is the positive sine of angle Z. */
+    cy=*(float *)((unsigned char *)cosine_table+21600-offset_y);
+    cp=*(float *)((unsigned char *)cosine_table+21600-offset_x);
+    cr=*(float *)((unsigned char *)cosine_table+7200+offset_z);
+    sp=*(float *)((unsigned char *)sine_table+21600-offset_x);
+    sy=*(float *)((unsigned char *)sine_table+21600-offset_y);
+    sr=*(float *)((unsigned char *)sine_table+7200+offset_z);
+    coefficients.product=(float)(sp*sy);
+    rotation[0]=(float)(cy*cr+sr*coefficients.product);
+    rotation[1]=(float)(coefficients.product*cr-sr*cy);
+    rotation[2]=(float)(cp*sy);
+    rotation[3]=(float)(-(sr * cp));
+    rotation[4]=(float)(-(cp*cr));
+    /* Keep the float snapshot and the extended first use as separate work. */
+    coefficients.product=(float)(sp*cy);
+    rotation[6]=(float)((sp * cy)*sr-sy*cr);
+    rotation[7]=(float)(sy*sr+coefficients.product*cr);
+    rotation[8]=(float)(cp * cy);
+    /* The remaining coefficient is sp itself, held by the original x87 stack.
+     * Keep these nine compositions explicit, with their observed sum order. */
+    coefficients.fixed[0]=(long)((rotation[6]*FT_VARIANT_PROJECTION[2]+rotation[3]*FT_VARIANT_PROJECTION[1])+rotation[0]*FT_VARIANT_PROJECTION[0]);
+    coefficients.fixed[1]=(long)((rotation[7]*FT_VARIANT_PROJECTION[2]+rotation[4]*FT_VARIANT_PROJECTION[1])+rotation[1]*FT_VARIANT_PROJECTION[0]);
+    coefficients.fixed[2]=(long)((rotation[8]*FT_VARIANT_PROJECTION[2]+rotation[2]*FT_VARIANT_PROJECTION[0])+FT_VARIANT_PROJECTION[1]*sp);
+    coefficients.fixed[3]=(long)((rotation[6]*FT_VARIANT_PROJECTION[5]+rotation[3]*FT_VARIANT_PROJECTION[4])+rotation[0]*FT_VARIANT_PROJECTION[3]);
+    coefficients.fixed[4]=(long)((rotation[7]*FT_VARIANT_PROJECTION[5]+rotation[1]*FT_VARIANT_PROJECTION[3])+rotation[4]*FT_VARIANT_PROJECTION[4]);
+    coefficients.fixed[5]=(long)((rotation[8]*FT_VARIANT_PROJECTION[5]+rotation[2]*FT_VARIANT_PROJECTION[3])+FT_VARIANT_PROJECTION[4]*sp);
+    coefficients.fixed[6]=(long)((rotation[3]*FT_VARIANT_PROJECTION[7]+rotation[6]*FT_VARIANT_PROJECTION[8])+rotation[0]*FT_VARIANT_PROJECTION[6]);
+    coefficients.fixed[7]=(long)((rotation[1]*FT_VARIANT_PROJECTION[6]+rotation[4]*FT_VARIANT_PROJECTION[7])+rotation[7]*FT_VARIANT_PROJECTION[8]);
+    coefficients.fixed[8]=(long)((rotation[2]*FT_VARIANT_PROJECTION[6]+rotation[8]*FT_VARIANT_PROJECTION[8])+FT_VARIANT_PROJECTION[7]*sp);
+    mesh_index=2;
+    remaining=mesh[0];
+    if(remaining > 0) {
+        state=(FtPolygonVariantState *)(uintptr_t)g_FtWorldRendererState;
+        old_count=state->vertex_count;
+        vertex=(long *)(uintptr_t)g_FtWorldTwelveByteRecordPool+old_count*3;
+        /* Consume the old count after forming the output address. */
+        old_count+=remaining;
+        state->vertex_count=old_count;
+        do {
+            ++mesh_index;
+            ++mesh_index;
+            vy=mesh[mesh_index-1];
+            vx=mesh[mesh_index-2];
+            vz=mesh[mesh_index];
+            x_numerator=translation_x+(vy*coefficients.fixed[1]+vz*coefficients.fixed[2]+vx*coefficients.fixed[0]);
+            ++mesh_index;
+            y_numerator=translation_y+(vz*coefficients.fixed[5]+vy*coefficients.fixed[4]+vx*coefficients.fixed[3]);
+            /* The table offset is dead; its local now carries vertex depth.
+             * A separate depth local changes MSVC 4.2's register allocation. */
+            offset_z=FT_VARIANT_DEPTH_BIAS+((vz*coefficients.fixed[8]+vy*coefficients.fixed[7]+vx*coefficients.fixed[6]+translation_z)>>16);
+            if(offset_z < FT_VARIANT_DEPTH_BIAS) offset_z=FT_VARIANT_DEPTH_BIAS;
+            vertex += 3;
+            vertex[-3]=FT_VARIANT_CENTER_X+x_numerator/offset_z;
+            vertex[-1]=offset_z;
+            vertex[-2]=FT_VARIANT_CENTER_Y+y_numerator/offset_z;
+            --remaining;
+        } while(remaining != 0);
+    }
+    return 0;
+}
+
+
+// FUNCTION: FUNWIN 0x0044AF50
+/* Parameters: integer displacement dx/dy/dz, spatial object, mesh DWORD stream.
+ * Returns zero. Normalizes the object's three angle shorts in place, including
+ * the original inclusive 3600 endpoint. Mesh vertices begin at DWORD2.
+ */
+long __cdecl TransformWorldRendererPolygonVariantB(
+    long dx,long dy,long dz,FtSpatialObject *object,long *mesh)
+{
+    /* Keep the measured local and independent update order for
+     * MSVC 4.2 allocation in this compilation unit. */
+    long translation_x,translation_y,translation_z;
+    short angle_z,angle_x,angle_y;
+    float *cosine_table,*sine_table;
+    unsigned short numerator,quotient,period;
+    long offset_x,offset_y,offset_z;
+    float cp,cy,cr,sp,sy,sr;
+    /* Product and fixed coefficients have disjoint lifetimes in the ASM. */
+    union { float product; long fixed[9]; } coefficients;
+    /* Row1 col2 remains in sp, as in the x87 stack; the other slots are stored. */
+    float rotation[9];
+    /* Keep all nine fixed coefficients in their original stack slots. */
+    long mesh_index,remaining,old_count;
+    long *vertex;
+    FtPolygonVariantState *state;
+    long vx,vy,vz,x_numerator,y_numerator,depth;
+
+    translation_x=dz*FT_VARIANT_FIXED[2]+dy*FT_VARIANT_FIXED[1]+dx*FT_VARIANT_FIXED[0]-FT_VARIANT_TRANSLATION_X;
+    translation_y=dz*FT_VARIANT_FIXED[5]+dy*FT_VARIANT_FIXED[4]+dx*FT_VARIANT_FIXED[3]-FT_VARIANT_TRANSLATION_Y;
+    translation_z=dz*FT_VARIANT_FIXED[8]+dy*FT_VARIANT_FIXED[7]+dx*FT_VARIANT_FIXED[6]-FT_VARIANT_TRANSLATION_Z;
+    angle_x=object->field_18;
+    angle_y=object->field_1a;
+    angle_z=object->field_1c;
+    /* The sign-extended short OR is compared as unsigned in the original. */
+    if((unsigned long)(long)(short)(angle_x|angle_y|angle_z)>3600) {
+        if(angle_x<0) {
+            period=3600;
+            numerator=(unsigned short)(3599-angle_x);
+            quotient=(unsigned short)(numerator/period);
+            object->field_18=(short)(quotient*period+angle_x);
+        }
+        if(0 > angle_y) {
+            numerator=(unsigned short)(3599-angle_y);
+            period=3600;
+            quotient=(unsigned short)(numerator/period);
+            object->field_1a=(short)(quotient*period+angle_y);
+        }
+        if(angle_z<0) {
+            period=3600;
+            numerator=(unsigned short)(3599-angle_z);
+            quotient=(unsigned short)(numerator/period);
+            object->field_1c=(short)(quotient*period+angle_z);
+        }
+        angle_x=object->field_18;
+        if(3600 < angle_x) {
+            numerator=(unsigned short)(angle_x-1);
+            period=3600;
+            quotient=(unsigned short)(numerator/period);
+            object->field_18=(short)(angle_x-quotient*period);
+        }
+        angle_y=object->field_1a;
+        if(3600 < angle_y) {
+            numerator=(unsigned short)(angle_y-1);
+            period=3600;
+            quotient=(unsigned short)(numerator/period);
+            object->field_1a=(short)(angle_y-quotient*period);
+        }
+        angle_z=object->field_1c;
+        if(3600 < angle_z) {
+            period=3600;
+            numerator=(unsigned short)(angle_z-1);
+            quotient=(unsigned short)(numerator/period);
+            object->field_1c=(short)(angle_z-quotient*period);
+        }
+    }
+    offset_z=(long)object->field_1c*4;
+    offset_x=(long)object->field_18*4;
+    sine_table=(float *)(uintptr_t)g_FtWorldSineTableBase;
+    cosine_table=(float *)(uintptr_t)g_FtWorldSineTableOffset900;
+    offset_y=(long)object->field_1a*4;
+    /* Table initialization proves these reads: cp/cy/cr are cosines;
+     * sp/sy are negative sines, sr is the positive sine of angle Z. */
+    cy=*(float *)((unsigned char *)cosine_table+21600-offset_y);
+    cp=*(float *)((unsigned char *)cosine_table+21600-offset_x);
+    cr=*(float *)((unsigned char *)cosine_table+7200+offset_z);
+    sr=*(float *)((unsigned char *)sine_table+7200+offset_z);
+    sp=*(float *)((unsigned char *)sine_table+21600-offset_x);
+    sy=*(float *)((unsigned char *)sine_table+21600-offset_y);
+    coefficients.product=(float)(sp * sy);
+    rotation[0]=(float)(cy*cr+sr*coefficients.product);
+    rotation[1]=(float)(coefficients.product*cr-sr*cy);
+    rotation[2]=(float)(cp*sy);
+    rotation[3]=(float)(-(sr*cp));
+    rotation[4]=(float)(-(cp*cr));
+    /* Keep the float snapshot and the extended first use as separate work. */
+    coefficients.product=(float)(sp*cy);
+    rotation[6]=(float)((sp*cy)*sr-sy*cr);
+    rotation[7]=(float)(sy*sr+coefficients.product*cr);
+    rotation[8]=(float)(cp*cy);
+    /* The remaining coefficient is sp itself, held by the original x87 stack.
+     * Keep these nine compositions explicit, with their observed sum order. */
+    coefficients.fixed[0]=(long)((rotation[6]*FT_VARIANT_PROJECTION[2]+rotation[3]*FT_VARIANT_PROJECTION[1])+rotation[0]*FT_VARIANT_PROJECTION[0]);
+    coefficients.fixed[1]=(long)((rotation[7]*FT_VARIANT_PROJECTION[2]+rotation[4]*FT_VARIANT_PROJECTION[1])+rotation[1]*FT_VARIANT_PROJECTION[0]);
+    coefficients.fixed[2]=(long)((rotation[8]*FT_VARIANT_PROJECTION[2]+rotation[2]*FT_VARIANT_PROJECTION[0])+FT_VARIANT_PROJECTION[1]*sp);
+    coefficients.fixed[3]=(long)((rotation[6]*FT_VARIANT_PROJECTION[5]+rotation[3]*FT_VARIANT_PROJECTION[4])+rotation[0]*FT_VARIANT_PROJECTION[3]);
+    coefficients.fixed[4]=(long)((rotation[7]*FT_VARIANT_PROJECTION[5]+rotation[1]*FT_VARIANT_PROJECTION[3])+rotation[4]*FT_VARIANT_PROJECTION[4]);
+    coefficients.fixed[5]=(long)((rotation[8]*FT_VARIANT_PROJECTION[5]+rotation[2]*FT_VARIANT_PROJECTION[3])+FT_VARIANT_PROJECTION[4]*sp);
+    coefficients.fixed[6]=(long)((rotation[3]*FT_VARIANT_PROJECTION[7]+rotation[6]*FT_VARIANT_PROJECTION[8])+rotation[0]*FT_VARIANT_PROJECTION[6]);
+    coefficients.fixed[7]=(long)((rotation[1]*FT_VARIANT_PROJECTION[6]+rotation[7]*FT_VARIANT_PROJECTION[8])+rotation[4]*FT_VARIANT_PROJECTION[7]);
+    coefficients.fixed[8]=(long)((rotation[2]*FT_VARIANT_PROJECTION[6]+rotation[8]*FT_VARIANT_PROJECTION[8])+FT_VARIANT_PROJECTION[7]*sp);
+    mesh_index=2;
+    remaining=mesh[0];
+    if(remaining>0) {
+        state=(FtPolygonVariantState *)(uintptr_t)g_FtWorldRendererState;
+        old_count=state->vertex_count;
+        vertex=(long *)(uintptr_t)g_FtWorldTwelveByteRecordPool+old_count*3;
+        state->vertex_count=old_count + remaining;
+        do {
+            ++mesh_index;
+            ++mesh_index;
+            vy=mesh[mesh_index-1];
+            vx=mesh[mesh_index-2];
+            mesh_index++;
+            vz=mesh[mesh_index-1];
+            x_numerator=translation_x+(vy*coefficients.fixed[1]+vz*coefficients.fixed[2]+vx*coefficients.fixed[0]);
+            y_numerator=translation_y+(vz*coefficients.fixed[5]+vy*coefficients.fixed[4]+vx*coefficients.fixed[3]);
+            depth=FT_VARIANT_DEPTH_BIAS+((vy*coefficients.fixed[7]+vz*coefficients.fixed[8]+vx*coefficients.fixed[6]+translation_z)>>16);
+            if(depth < FT_VARIANT_DEPTH_BIAS) depth=FT_VARIANT_DEPTH_BIAS;
+            vertex += 3;
+            /* Multiply the quotient after the signed division, as in the ASM. */
+            vertex[-3]=FT_VARIANT_CENTER_X+(x_numerator/depth)*4;
+            vertex[-1]=depth;
+            vertex[-2]=FT_VARIANT_CENTER_Y+(y_numerator/depth)*4;
+            remaining--;
+        } while(remaining != 0);
+    }
+    return 0;
+}
+
+// FUNCTION: FUNWIN 0x0044B460
+long ReturnZeroBeforeRendererRotationMatrixBuild(void)
+{
+    return 0;
+}
+
+#define FT_WORLD_RENDERER_STATE \
+    ((FtWorldRendererStatePartial *)(uintptr_t)g_FtWorldRendererState)
+#define FT_WORLD_RENDERER_ANGLE_SCALE (-0.0017453292519943333)
+#define FT_WORLD_RENDERER_MATRIX_SCALE 16384.0
+/* This sixteen-parameter inline is not emitted. It preserves the measured
+ * MSVC 4.2 x87 allocation; it is not an original routine declaration. */
+
+
+// FUNCTION: FUNWIN 0x0044B470
+/*
+ * Build the fixed-point rotation matrix from the renderer angles.
+ *
+ * Parameters: matrix receives the nine coefficients, scaled by 16384.
+ * Returns: nothing.
+ */
+void BuildWorldRendererFixedRotationMatrix3x3(
+    FtFixedRotationMatrix3x3 *matrix)
+{
+    FtWorldRendererStatePartial *state;
+    /* Declaration order preserves the original x87 lifetimes under /O2 /G5. */
+    double angle_x;
+    double angle_y;
+    double angle_z;
+    double cosine_x;
+    double cosine_y;
+    double cosine_z;
+    double sine_x;
+    double sine_z;
+    double sine_x_sine_y;
+    double sine_y;
+    double sine_x_cosine_y;
+    double cosine_y_sine_z;
+
+    state = FT_WORLD_RENDERER_STATE;
+    angle_x = state->rotation_x_tenths_degrees_18 *
+        FT_WORLD_RENDERER_ANGLE_SCALE;
+    cosine_x = cos(angle_x);
+    angle_y = state->rotation_y_tenths_degrees_20 *
+        FT_WORLD_RENDERER_ANGLE_SCALE;
+    cosine_y = cos(angle_y);
+    angle_z = state->rotation_z_tenths_degrees_28 *
+        FT_WORLD_RENDERER_ANGLE_SCALE;
+    cosine_z = cos(angle_z);
+    sine_x = sin(angle_x);
+    sine_y = sin(angle_y);
+    sine_z = sin(angle_z);
+
+    matrix->m00 = (long)((cosine_z * cosine_y -
+                             (sine_x_sine_y = sine_x * sine_y) * sine_z) *
+                            FT_WORLD_RENDERER_MATRIX_SCALE);
+    /* The negated product folds the scale into one -16384.0 literal. */
+    matrix->m01 = (long)(-(cosine_x * sine_z) * 16384.0);
+    matrix->m02 = (long)((cosine_z * sine_y +
+                             (sine_x_cosine_y = sine_x * cosine_y) * sine_z) *
+                            FT_WORLD_RENDERER_MATRIX_SCALE);
+    /* Keep this product separate so it precedes the reloaded double product. */
+    cosine_y_sine_z = cosine_y * sine_z;
+    matrix->m10 = (long)((cosine_y_sine_z +
+                             cosine_z * sine_x_sine_y) *
+                            FT_WORLD_RENDERER_MATRIX_SCALE);
+    matrix->m11 = (long)(cosine_z * cosine_x *
+                            FT_WORLD_RENDERER_MATRIX_SCALE);
+    matrix->m12 = (long)((sine_z * sine_y -
+                             cosine_z * sine_x_cosine_y) *
+                            FT_WORLD_RENDERER_MATRIX_SCALE);
+    matrix->m20 = (long)(-(cosine_x * sine_y) * 16384.0);
+    matrix->m21 = (long)(sine_x * FT_WORLD_RENDERER_MATRIX_SCALE);
+    matrix->m22 = (long)(cosine_x * cosine_y *
+                            FT_WORLD_RENDERER_MATRIX_SCALE);
+}
+
+/* World renderer commands: dispatch, clipping and depth-bucket emission
+ * (0x0044B5A0-0x0044F19D). */
+
+/* Renderer opcode handlers, one per opcode 0..23 (17 and 21 are
+ * switched by SelectWorldRendererRasterizerCallbacks). */
+
+// GLOBAL: FUNWIN 0x005C53C8
+long g_FtObservedAbsoluteData_005C53C8;
+
+// FUNCTION: FUNWIN 0x0044B5A0
+/*
+ * Returns zero; its original role is not established.
+ *
+ * Parameters: none.
+ * Returns: zero.
+ */
+int __cdecl ReturnZeroBeforeRasterizerDispatchSelection(void)
+{
+    return 0;
+}
+
+// FUNCTION: FUNWIN 0x0044B5B0
+/*
+ * Choisit deux callbacks de rasterisation selon l'etat courant du renderer et
+ * remet deux champs de dispatch a zero.
+ *
+ * Parameters: none.
+ * Returns: nothing.
+ */
+void __cdecl SelectWorldRendererRasterizerCallbacks(void)
+{
+    /* Word offsets 34/22/26/27 are the original fields 88/58/68/6C. */
+    long *renderer_state;
+    long count;
+    long quarter_count;
+    long world_state;
+
+    renderer_state = (long *)g_FtWorldRendererState;
+    count = renderer_state[34];
+    quarter_count = (count >> 2) + 1;
+    (*(long *)(g_FtSoftwareRasterizerStatePartial5C4338 + 124)) = quarter_count;
+    (g_FtObservedAbsoluteData_005C53C8) = count - quarter_count;
+
+    if (g_FtRendererModeFlag49C9AC == 0) {
+        world_state = g_FtWorldState49C9A4;
+        if (renderer_state[22] == 0) {
+            if (world_state == 0) {
+                g_FtRendererOpcodeDispatchTable[17] = EmitTriangleCommandBucketPayloads;
+            } else {
+                g_FtRendererOpcodeDispatchTable[17] = RasterizeWorldRendererTriangleVariantDD90;
+            }
+        } else {
+            if (world_state == 0) {
+                g_FtRendererOpcodeDispatchTable[17] = EmitDepthInterpolatedType17TriangleCommandBuckets;
+            } else {
+                g_FtRendererOpcodeDispatchTable[17] = EmitResourceDetailInterpolatedTriangleCommands;
+            }
+        }
+        if (world_state == 0) {
+            g_FtRendererOpcodeDispatchTable[21] = ProcessRendererOpcode21;
+        } else {
+            g_FtRendererOpcodeDispatchTable[21] = EmitBiasedResourceDetailTriangleCommands;
+        }
+    } else {
+        if (renderer_state[22] == 0) {
+            if (g_FtWorldState49C9A4 == 0) {
+                g_FtRendererOpcodeDispatchTable[17] = EmitTriangleCommandBucketPayloads;
+            } else {
+                g_FtRendererOpcodeDispatchTable[17] = EmitType17TriangleCommandBuckets;
+            }
+        } else {
+            g_FtRendererOpcodeDispatchTable[17] = EmitDepthInterpolatedType17TriangleCommandBuckets;
+        }
+        g_FtRendererOpcodeDispatchTable[21] = ProcessRendererOpcode21;
+    }
+    renderer_state[26] = 0;
+    renderer_state[27] = 0;
+}
+
+// FUNCTION: FUNWIN 0x0044b690
+void EnableRasterizerFlagByOffset50DD6C(void)
+{
+    g_FtRasterizerFlagByOffset50DD6C = 1;
+}
+
+// FUNCTION: FUNWIN 0x0044B6A0
+/* Parameters: none. Returns zero after terminating the output with a null entry.
+ * Bucket nodes and the output array occupy separate buffers (/Oa).
+ */
+long __cdecl CollectAndClearRendererBucketPayloads(void)
+{
+    FtValueNode **head;
+    unsigned long *output;
+    long output_count;
+    FtValueNode *node;
+    long outer_count;
+
+    head = (FtValueNode **)(g_FtSpatialBucketHeadTableBase + 23996);
+    outer_count = 5999;
+    output = (unsigned long *)g_FtWorldRecordPoolBase;
+    output_count = 0;
+
+    do {
+        node = *head;
+        if (node != 0) {
+            output[output_count++] = node->value;
+            while (node->next != 0) {
+                node = node->next;
+                output[output_count++] = node->value;
+            }
+        }
+        *head = 0;
+        --head;
+    } while (--outer_count >= 0);
+
+    output[output_count] = 0;
+    return 0;
+}
+
+// FUNCTION: FUNWIN 0x0044B710
+void __cdecl EmitTaggedRendererBucketPayload(void)
+{
+    long *command;
+    long *triplets;
+    long index;
+    long depth;
+    FtBucketNode *node;
+    long *payload;
+    FtBucketNode *next_node;
+    FtBucketNode **heads;
+
+    command = (long *)g_FtRendererCurrentCommandCursor;
+    triplets = (long *)g_FtRendererCurrentTripletTableBase;
+    index = command[1] * 3;
+    depth = triplets[index + 2];
+    if (depth > 200) {
+        node = (FtBucketNode *)g_FtRendererBucketNodeAllocationCursor;
+        payload = node->payload;
+        payload[0] = command[0] & 0xffff;
+        payload[1] = triplets[index];
+        payload[2] = triplets[index + 1];
+        payload[5] = 0;
+        payload[4] = command[2];
+        depth *= 3;
+        if (*(short *)(g_FtRendererCurrentWorldRecord + 30) >= 100) {
+            depth = (depth >> 4) - 92;
+            if (depth < 0) depth = 0;
+        } else {
+            depth >>= 4;
+        }
+        next_node = node + 1;
+        next_node->payload = payload + 6;
+        if (depth >= 6000) depth = 5999;
+        heads = (FtBucketNode **)g_FtSpatialBucketHeadTableBase;
+        g_FtRendererBucketNodeAllocationCursor = (unsigned long)next_node;
+        node->next = heads[depth];
+        heads[depth] = node;
+    }
+    g_FtRendererCurrentCommandCursor = (unsigned long)(command + 3);
+}
+
+// FUNCTION: FUNWIN 0x0044B7C0
+/* Emit paired-triplet payload40 with two zero tail words when depth sum>400.
+ * Parameters: none. Returns: nothing. Always advance command by 16 bytes.
+ */
+void __cdecl EmitPairedTripletRendererBucketPayload40ZeroTail(void)
+{
+    long *command;
+    long first_index;
+    FtRendererPairedTripletPayload40 *payload;
+    long second_index;
+    long *triplet_base;
+    FtRendererBucketNodeType2 *node;
+    FtRendererBucketNodeType2 *next_node;
+    unsigned long *bucket_heads;
+    long bucket_index;
+
+    command = (long *)g_FtRendererCurrentCommandCursor;
+    first_index = command[1] * 3;
+    second_index = command[2] * 3;
+    triplet_base = (long *)g_FtRendererCurrentTripletTableBase;
+
+    if (triplet_base[first_index + 2] + triplet_base[second_index + 2] > 400) {
+        node = (FtRendererBucketNodeType2 *)g_FtRendererBucketNodeAllocationCursor;
+        payload = (FtRendererPairedTripletPayload40 *)node->payload;
+        payload->command_tag = command[0] & 0xffff;
+        payload->first_x = triplet_base[first_index];
+        payload->first_y = triplet_base[first_index + 1];
+        payload->command_value_20 = 0;
+        payload->command_value_24 = 0;
+        payload->second_x = triplet_base[second_index];
+        payload->second_y = triplet_base[second_index + 1];
+        payload->command_value_1c = command[3];
+
+        if (*(short *)(g_FtRendererCurrentWorldRecord + 30) >= 100) {
+            bucket_index = ((triplet_base[first_index + 2] + triplet_base[second_index + 2] * 2) >> 4) - 92;
+            if (bucket_index < 0) bucket_index = 0;
+        } else {
+            bucket_index = (triplet_base[first_index + 2] + triplet_base[second_index + 2] * 2) >> 4;
+        }
+        next_node = node + 1;
+        next_node->payload = payload + 1;
+        if (bucket_index >= 6000) {
+            bucket_index = 5999;
+        }
+
+        bucket_heads = (unsigned long *)g_FtSpatialBucketHeadTableBase;
+        g_FtRendererBucketNodeAllocationCursor = (unsigned long)next_node;
+        node->next = (FtRendererBucketNodeType2 *)bucket_heads[bucket_index];
+        bucket_heads[bucket_index] = (unsigned long)node;
+    }
+
+    g_FtRendererCurrentCommandCursor = (unsigned long)(command + 4);
+}
+
+
+// FUNCTION: FUNWIN 0x0044B8A0
+/* Emit a 48-byte triangle payload after four clip tests and orientation/depth
+ * rejection. Parameters: none. Returns: nothing. Advance command by 20 bytes.
+ * Payload gaps +12/+24/+36 remain untouched, as in the original.
+ */
+void __cdecl EmitTriangleRendererBucketPayload48(void)
+{
+    long *command;
+    long *triplet_base;
+    long first_index;
+    long second_index;
+    long third_index;
+    long first_x;
+    long first_y;
+    long second_x;
+    long second_y;
+    long maximum;
+    long minimum;
+    long orientation;
+    long depth_sum;
+    long bucket_index;
+    FtRendererBucketNodeType2 *node;
+    FtRendererBucketNodeType2 *next_node;
+    FtRendererTrianglePayload48 *payload;
+    unsigned long *bucket_heads;
+
+    command = (long *)g_FtRendererCurrentCommandCursor;
+    first_index = command[1] * 3;
+    third_index = command[3] * 3;
+    second_index = command[2] * 3;
+    triplet_base = (long *)g_FtRendererCurrentTripletTableBase;
+    second_x = triplet_base[second_index];
+    first_x = triplet_base[first_index];
+    maximum = second_x;
+    if (maximum <= first_x) maximum = first_x;
+    if (maximum <= triplet_base[third_index]) maximum = triplet_base[third_index];
+    if (maximum < g_FtRendererClipMinimumXFixed) goto clip_rejected;
+    minimum = second_x;
+    if (minimum >= first_x) minimum = first_x;
+    if (minimum >= triplet_base[third_index]) minimum = triplet_base[third_index];
+    if (g_FtRendererClipMaximumXFixed < minimum) goto clip_rejected;
+
+    second_y = triplet_base[second_index + 1];
+    first_y = triplet_base[first_index + 1];
+    maximum = second_y;
+    if (maximum <= first_y) maximum = first_y;
+    if (maximum <= triplet_base[third_index + 1]) maximum = triplet_base[third_index + 1];
+    if (maximum < g_FtRendererClipMinimumYFixed) goto clip_rejected;
+    minimum = second_y;
+    if (minimum >= first_y) minimum = first_y;
+    if (minimum >= triplet_base[third_index + 1]) minimum = triplet_base[third_index + 1];
+    if (g_FtRendererClipMaximumYFixed < minimum) goto clip_rejected;
+
+    orientation = (triplet_base[third_index + 1] - second_y) * (first_x - second_x) +
+                  (second_y - first_y) * (triplet_base[third_index] - second_x);
+    orientation ^= g_FtRendererTriangleOrientationXorMask;
+    depth_sum = triplet_base[third_index + 2] +
+                triplet_base[second_index + 2] + triplet_base[first_index + 2];
+    if (depth_sum > 600 && orientation > 0) {
+        node = (FtRendererBucketNodeType2 *)g_FtRendererBucketNodeAllocationCursor;
+        payload = (FtRendererTrianglePayload48 *)node->payload;
+        payload->command_tag = command[0] & 0xffff;
+        payload->first_x = first_x;
+        payload->first_y = first_y;
+        payload->second_x = second_x;
+        payload->second_y = second_y;
+        payload->third_x = triplet_base[third_index];
+        payload->third_y = triplet_base[third_index + 1];
+        payload->zero_2c = 0;
+        payload->command_value = command[4];
+        if (*(short *)(g_FtRendererCurrentWorldRecord + 30) >= 100) {
+            bucket_index = (depth_sum >> 4) - 92;
+            if (bucket_index < 0) bucket_index = 0;
+        } else {
+            bucket_index = depth_sum >> 4;
+        }
+        next_node = node + 1;
+        next_node->payload = payload + 1;
+        if (bucket_index >= 6000) bucket_index = 5999;
+        bucket_heads = (unsigned long *)g_FtSpatialBucketHeadTableBase;
+        g_FtRendererBucketNodeAllocationCursor = (unsigned long)next_node;
+        node->next = (FtRendererBucketNodeType2 *)bucket_heads[bucket_index];
+        bucket_heads[bucket_index] = (unsigned long)node;
+    }
+    g_FtRendererCurrentCommandCursor += 20;
+    return;
+clip_rejected:
+    g_FtRendererCurrentCommandCursor += 20;
+}
+
+// FUNCTION: FUNWIN 0x0044BAB0
+/* Emit a 56-byte triangle payload after four clip tests and orientation/depth
+ * rejection. Parameters: none. Returns: nothing. Advance command by 20 bytes.
+ * Payload gaps +12/+28/+44 remain untouched, as in the original.
+ */
+void __cdecl EmitZeroPaddedTriangleRendererBucketPayload56(void)
+{
+    long *command;
+    long *triplet_base;
+    long first_index;
+    long second_index;
+    long third_index;
+    long first_x;
+    long first_y;
+    long second_x;
+    long second_y;
+    long maximum;
+    long minimum;
+    long orientation;
+    long depth_sum;
+    long bucket_index;
+    FtRendererBucketNodeType2 *node;
+    FtRendererBucketNodeType2 *next_node;
+    FtRendererTrianglePayload56 *payload;
+    unsigned long *bucket_heads;
+
+    command = (long *)g_FtRendererCurrentCommandCursor;
+    first_index = command[1] * 3;
+    second_index = command[2] * 3;
+    third_index = command[3] * 3;
+    triplet_base = (long *)g_FtRendererCurrentTripletTableBase;
+    first_x = triplet_base[first_index];
+    second_x = triplet_base[second_index];
+    maximum = second_x;
+    if (maximum <= first_x) maximum = first_x;
+    if (maximum <= triplet_base[third_index]) maximum = triplet_base[third_index];
+    if (maximum < g_FtRendererClipMinimumXFixed) goto clip_rejected;
+    minimum = second_x;
+    if (minimum >= first_x) minimum = first_x;
+    if (minimum >= triplet_base[third_index]) minimum = triplet_base[third_index];
+    if (g_FtRendererClipMaximumXFixed < minimum) goto clip_rejected;
+
+    first_y = triplet_base[first_index + 1];
+    second_y = triplet_base[second_index + 1];
+    maximum = second_y;
+    if (maximum <= first_y) maximum = first_y;
+    if (maximum <= triplet_base[third_index + 1]) maximum = triplet_base[third_index + 1];
+    if (maximum < g_FtRendererClipMinimumYFixed) goto clip_rejected;
+    minimum = second_y;
+    if (minimum >= first_y) minimum = first_y;
+    if (minimum >= triplet_base[third_index + 1]) minimum = triplet_base[third_index + 1];
+    if (g_FtRendererClipMaximumYFixed < minimum) goto clip_rejected;
+
+    orientation = (triplet_base[third_index + 1] - second_y) * (first_x - second_x) +
+                  (second_y - first_y) * (triplet_base[third_index] - second_x);
+    orientation ^= g_FtRendererTriangleOrientationXorMask;
+    depth_sum = triplet_base[third_index + 2] +
+                triplet_base[second_index + 2] + triplet_base[first_index + 2];
+    if (depth_sum > 600 && orientation > 0) {
+        node = (FtRendererBucketNodeType2 *)g_FtRendererBucketNodeAllocationCursor;
+        payload = (FtRendererTrianglePayload56 *)node->payload;
+        payload->command_tag = command[0] & 0xffff;
+        payload->first_x = first_x;
+        payload->first_y = first_y;
+        payload->second_x = second_x;
+        payload->second_y = second_y;
+        payload->third_x = triplet_base[third_index];
+        payload->third_y = triplet_base[third_index + 1];
+        payload->zero_10 = 0;
+        payload->zero_20 = 0;
+        payload->zero_30 = 0;
+        payload->command_value = command[4];
+        if (*(short *)(g_FtRendererCurrentWorldRecord + 30) >= 100) {
+            bucket_index = (depth_sum >> 4) - 92;
+            if (bucket_index < 0) bucket_index = 0;
+        } else {
+            bucket_index = depth_sum >> 4;
+        }
+        next_node = node + 1;
+        next_node->payload = payload + 1;
+        if (bucket_index >= 6000) bucket_index = 5999;
+        bucket_heads = (unsigned long *)g_FtSpatialBucketHeadTableBase;
+        g_FtRendererBucketNodeAllocationCursor = (unsigned long)next_node;
+        node->next = (FtRendererBucketNodeType2 *)bucket_heads[bucket_index];
+        bucket_heads[bucket_index] = (unsigned long)node;
+    }
+    g_FtRendererCurrentCommandCursor += 20;
+    return;
+clip_rejected:
+    g_FtRendererCurrentCommandCursor += 20;
+}
+
+// FUNCTION: FUNWIN 0x0044BCC0
+/* Consume consecutive 44-byte commands tagged17 and emit accepted triangles.
+ * Parameters: none; command, triplet, world, resource and buckets are global.
+ * Returns: nothing. Remaining count includes the first unconsumed command.
+ * Full clipping remains active after a clipped rejection, as in the ASM.
+ */
+void __cdecl EmitDepthInterpolatedType17TriangleCommandBuckets(void)
+{
+    long *vertices;
+    long *command;
+    long first;
+    long x;
+    long y;
+    long z;
+    long extent;
+    long second_x;
+    long second_y;
+    long third_x;
+    long third_y;
+    long second_z;
+    long third_z;
+    long depth_sum;
+    long a;
+    long b;
+    long c;
+    long area;
+    long x1, y1, x2, y2, x3, y3;
+    short world_kind;
+    long *payload;
+    long next_node;
+    long *node;
+    long *heads;
+    unsigned char tag;
+
+    vertices = (long *)g_FtRendererCurrentTripletTableBase;
+    command = (long *)g_FtRendererCurrentCommandCursor;
+    g_FtObservedAbsoluteData_004CDBE4 = (long)vertices;
+    do {
+        first = command[1];
+        y = command[2];
+        z = command[3];
+        first *= 3;
+        g_FtObservedAbsoluteData_004CDBC0 = y * 3;
+        z *= 3;
+        y = vertices[first + 1];
+        x = vertices[first];
+        extent = g_FtRendererClipMaximumXFixed;
+        (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 24)) = z;
+        extent -= x;
+        z = g_FtRendererClipMaximumYFixed - y;
+        z |= extent;
+        z |= y - g_FtRendererClipMinimumYFixed;
+        z |= x - g_FtRendererClipMinimumXFixed;
+        if (z < 0) {
+clip_triangle:
+            x = vertices[first];
+            y = vertices[g_FtObservedAbsoluteData_004CDBC0];
+            extent = y;
+            if (extent <= x) extent = x;
+            z = (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 24));
+            g_FtObservedAbsoluteData_004CDC34 = extent;
+            z = vertices[z];
+            if (extent <= z) extent = z;
+            g_FtObservedAbsoluteData_004CDBC4 = first;
+            if (extent < g_FtRendererClipMinimumXFixed) goto rejected;
+            if (y >= x) y = x;
+            g_FtObservedAbsoluteData_004CDC34 = y;
+            if (y >= z) y = z;
+            else g_FtObservedAbsoluteData_004CDC34 = y;
+            g_FtObservedAbsoluteData_004CDBC4 = first;
+            if (g_FtRendererClipMaximumXFixed < y) goto rejected;
+
+            y = vertices[g_FtObservedAbsoluteData_004CDBC0 + 1];
+            x = vertices[first + 1];
+            extent = y;
+            if (extent <= x) extent = x;
+            z = (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 24));
+            g_FtObservedAbsoluteData_004CDC34 = extent;
+            z = vertices[z + 1];
+            if (extent <= z) extent = z;
+            g_FtObservedAbsoluteData_004CDBC4 = first;
+            if (extent < g_FtRendererClipMinimumYFixed) goto rejected;
+            if (y >= x) y = x;
+            g_FtObservedAbsoluteData_004CDC34 = y;
+            if (y >= z) y = z;
+            else g_FtObservedAbsoluteData_004CDC34 = y;
+            g_FtObservedAbsoluteData_004CDBC4 = first;
+            if (g_FtRendererClipMaximumYFixed >= y) goto accepted;
+rejected:
+            tag = *((unsigned char *)command + 44);
+            command += 11;
+            g_FtRendererCurrentCommandCursor = (long)command;
+            --g_FtRasterizerFlagByOffset50DD6C;
+            if (tag != 17 || g_FtRasterizerFlagByOffset50DD6C <= 0) {
+                ++g_FtRasterizerFlagByOffset50DD6C;
+                return;
+            }
+            first = command[1];
+            y = command[2];
+            z = command[3];
+            first *= 3;
+            g_FtObservedAbsoluteData_004CDBC0 = y * 3;
+            (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 24)) = z * 3;
+            goto clip_triangle;
+        }
+accepted:
+        g_FtObservedAbsoluteData_004CDBC4 = first;
+        second_y = vertices[g_FtObservedAbsoluteData_004CDBC0 + 1];
+        third_x = vertices[(*(long *)(g_FtObservedAbsoluteData_0050DD90 + 24))];
+        a = second_y >> 4;
+        second_x = vertices[g_FtObservedAbsoluteData_004CDBC0];
+        b = second_x >> 4;
+        third_y = vertices[(*(long *)(g_FtObservedAbsoluteData_0050DD90 + 24)) + 1];
+        c = vertices[first + 1] >> 4;
+        area = a - c;
+        c = (third_x >> 4) - b;
+        area *= c;
+        c = (third_y >> 4) - a;
+        a = (vertices[first] >> 4) - b;
+        area += c * a;
+        z = (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 24));
+        area ^= g_FtRendererTriangleOrientationXorMask;
+        x = g_FtObservedAbsoluteData_004CDBC0;
+        g_FtObservedAbsoluteData_0050DD3C = area;
+        second_z = vertices[x + 2];
+        third_z = vertices[z + 2];
+        depth_sum = second_z + third_z;
+        depth_sum += vertices[first + 2];
+        if (depth_sum > 600 && area > 0) {
+            (*(long *)(g_FtObservedAbsoluteData_0050DD18 + 4)) = depth_sum >> 4;
+            payload = *(long **)g_FtRendererBucketNodeAllocationCursor;
+            /* Detail slot: compare the screen area of the triangle with the
+             * area of its texture coordinates (both in 1/256 units). */
+            if (g_FtWorldState49C9A4 == 1) {
+                x1 = vertices[first] >> 8;
+                y1 = vertices[first + 1] >> 8;
+                x2 = second_x >> 8;
+                y2 = second_y >> 8;
+                x3 = third_x >> 8;
+                y3 = third_y >> 8;
+                area = (y3 + y2) * (x3 - x2) + (y2 + y1) * (x2 - x1) + (y1 + y3) * (x1 - x3);
+                g_FtObservedAbsoluteData_004CDC5C = abs((area * 3) >> 1);
+
+                x1 = command[4] >> 8;
+                y1 = command[5] >> 8;
+                x2 = command[6] >> 8;
+                y2 = command[7] >> 8;
+                x3 = command[8] >> 8;
+                y3 = command[9] >> 8;
+                area = abs((y3 + y1) * (x1 - x3) + (y3 + y2) * (x3 - x2) + (y2 + y1) * (x2 - x1));
+                g_FtObservedAbsoluteData_0050DD48 = area;
+                if (g_FtObservedAbsoluteData_004CDC5C > area) {
+                    g_FtObservedAbsoluteData_0050DD48 = -5;
+                } else {
+                    g_FtObservedAbsoluteData_0050DD48 = (g_FtObservedAbsoluteData_004CDC5C * 4 <= area) - 4;
+                }
+            } else {
+                g_FtObservedAbsoluteData_0050DD48 = -5;
+            }
+            world_kind = *(short *)(g_FtRendererCurrentWorldRecord + 30);
+            z = world_kind;
+            (*(long *)(g_FtObservedAbsoluteData_0050DD18 + 12)) = z;
+            if ((*(long *)(g_FtObservedAbsoluteData_0050DD18 + 4)) <= 720 &&
+                (z < 100 || z == 200 ||
+                 (z >= 300 && z <= 302))) {
+                if ((*(long *)(g_FtObservedAbsoluteData_0050DD18 + 4)) <= 480) {
+                    payload[4] = vertices[first + 2];
+                    payload[7] = second_z;
+                    payload[10] = third_z;
+                } else {
+                    g_FtObservedAbsoluteData_004CDBF4 = depth_sum / 3;
+                    x = 720 - (*(long *)(g_FtObservedAbsoluteData_0050DD18 + 4));
+                    y = vertices[first + 2] - g_FtObservedAbsoluteData_004CDBF4;
+                    (*(float *)&g_FtObservedAbsoluteData_0050DD18) = (float)x * 0.004166666883975267f;
+                    payload[4] = (long)((float)y * (*(float *)&g_FtObservedAbsoluteData_0050DD18)) + g_FtObservedAbsoluteData_004CDBF4;
+                    payload[7] = (long)((float)(second_z - g_FtObservedAbsoluteData_004CDBF4) * (*(float *)&g_FtObservedAbsoluteData_0050DD18)) + g_FtObservedAbsoluteData_004CDBF4;
+                    (*(long *)(g_FtObservedAbsoluteData_004CDBA8 + 8)) = third_z;
+                    payload[10] = (long)((float)(third_z - g_FtObservedAbsoluteData_004CDBF4) * (*(float *)&g_FtObservedAbsoluteData_0050DD18)) + g_FtObservedAbsoluteData_004CDBF4;
+                }
+                x = vertices[first];
+                y = vertices[first + 1];
+                (*(long *)(g_FtObservedAbsoluteData_0050DDE0 + 24)) = (long)payload;
+                payload[0] = 20;
+                payload[2] = x;
+                payload[3] = y;
+                payload[5] = second_x;
+                payload[6] = second_y;
+                payload[8] = third_x;
+                payload[9] = third_y;
+                payload[11] = command[4];
+                payload[12] = command[5];
+                payload[13] = command[6];
+                payload[14] = command[7];
+                payload[15] = command[8];
+                payload[16] = command[9];
+                x = ((long *)g_FtRendererCurrentResourceData)[g_FtObservedAbsoluteData_0050DD48] + command[10];
+                next_node = g_FtRendererBucketNodeAllocationCursor + 8;
+                payload += 17;
+                payload[-16] = x;
+            } else {
+                x = vertices[first];
+                y = vertices[first + 1];
+                (*(long *)(g_FtObservedAbsoluteData_0050DDE0 + 24)) = (long)payload;
+                payload[0] = 17;
+                payload[1] = x;
+                payload[2] = y;
+                payload[3] = second_x;
+                payload[4] = second_y;
+                payload[5] = third_x;
+                payload[6] = third_y;
+                payload[7] = (long)(command + 4);
+                x = ((long *)g_FtRendererCurrentResourceData)[g_FtObservedAbsoluteData_0050DD48];
+                payload += 9;
+                x += command[10];
+                payload[-1] = x;
+                next_node = g_FtRendererBucketNodeAllocationCursor + 8;
+            }
+            *(long *)next_node = (long)payload;
+            if (world_kind >= 100) {
+                if (world_kind == 210) (*(long *)(g_FtObservedAbsoluteData_0050DD18 + 4)) -= 84;
+                else (*(long *)(g_FtObservedAbsoluteData_0050DD18 + 4)) -= 92;
+                if ((*(long *)(g_FtObservedAbsoluteData_0050DD18 + 4)) < 0) (*(long *)(g_FtObservedAbsoluteData_0050DD18 + 4)) = 0;
+            }
+            if ((*(long *)(g_FtObservedAbsoluteData_0050DD18 + 4)) >= 6000) (*(long *)(g_FtObservedAbsoluteData_0050DD18 + 4)) = 5999;
+            heads = (long *)g_FtSpatialBucketHeadTableBase;
+            x = (*(long *)(g_FtObservedAbsoluteData_0050DD18 + 4));
+            node = (long *)g_FtRendererBucketNodeAllocationCursor;
+            g_FtRendererBucketNodeAllocationCursor = next_node;
+            node[1] = heads[x];
+            heads[x] = (long)node;
+        }
+        tag = *((unsigned char *)command + 44);
+        command += 11;
+        g_FtRendererCurrentCommandCursor = (long)command;
+        --g_FtRasterizerFlagByOffset50DD6C;
+    } while (tag == 17 && g_FtRasterizerFlagByOffset50DD6C > 0);
+    ++g_FtRasterizerFlagByOffset50DD6C;
+}
+
+// FUNCTION: FUNWIN 0x0044C320
+/*
+ * Publishes each world renderer command list, dispatches every opcode callback,
+ * and stores the number of emitted eight-byte bucket records.
+ *
+ * Parameters: none.
+ * Returns: zero.
+ */
+int DispatchWorldRendererCommandLists(void)
+{
+    FtRendererCommandListHeader *header;
+    int record_offset;
+    int entry_offset;
+    int list_index;
+
+    SelectWorldRendererRasterizerCallbacks();
+    g_FtRendererBucketNodeAllocationCursor = g_FtWorldEightByteRecordPool;
+    *(unsigned long *)g_FtRendererBucketNodeAllocationCursor = g_FtRenderCommandWriteCursor;
+    list_index = 0;
+    if (((FtWorldRendererDispatchState *)g_FtWorldRendererState)->command_list_count > 0)
+    {
+        entry_offset = 0;
+        record_offset = 0;
+        do
+        {
+            g_FtRendererCurrentWorldRecord = *(unsigned long *)(g_FtWorldDwordPool1500 + record_offset);
+            header = *(FtRendererCommandListHeader **)(g_FtWorldDwordPool3000 + entry_offset);
+            g_FtRendererCurrentResourceData = ((unsigned long *)g_FtWorldDwordPool1000)
+                [((FtRendererWorldRecordHeader *)g_FtRendererCurrentWorldRecord)->resource_index];
+            g_FtRendererCurrentCommandCursor = (unsigned long)((long *)header + header->command_count * 3 + 2);
+            g_FtRendererCurrentTripletTableBase = ((FtRendererCommandListEntry *)(g_FtWorldDwordPool3000 + entry_offset))->triplet_table;
+            for (g_FtRasterizerFlagByOffset50DD6C = header->field_04;
+                 g_FtRasterizerFlagByOffset50DD6C > 0;
+                 --g_FtRasterizerFlagByOffset50DD6C)
+            {
+                g_FtRendererOpcodeDispatchTable[*(signed char *)g_FtRendererCurrentCommandCursor]();
+            }
+            entry_offset += 8;
+            record_offset += 4;
+            ++list_index;
+        }
+        while (list_index < ((FtWorldRendererDispatchState *)g_FtWorldRendererState)->command_list_count);
+    }
+    ((FtWorldRendererDispatchState *)g_FtWorldRendererState)->emitted_bucket_count =
+        ((long)g_FtRendererBucketNodeAllocationCursor - (long)g_FtWorldEightByteRecordPool) / 8;
+    *(unsigned long *)g_FtRendererBucketNodeAllocationCursor = 0;
+    return 0;
+}
+
+
+// FUNCTION: FUNWIN 0x0044C410
+/* Consume consecutive 44-byte commands tagged17 and emit accepted triangles.
+ * Parameters: none; command, triplets, world, resource and buckets are global.
+ * Returns: nothing. Remaining count includes the first unconsumed command.
+ * After a clipped rejection, subsequent commands reenter full clipping.
+ */
+void __cdecl EmitTriangleCommandBucketPayloads(void)
+{
+    long *command;
+    long *payload;
+    long orientation;
+    long a;
+    long first;
+    long extent;
+    long *vertices;
+    long third_x;
+    long c;
+    long x;
+    FtBucketNode *next_node;
+    long second_y;
+    short kind;
+    unsigned char tag;
+    long second_x;
+    long third_y;
+    long z;
+    FtBucketNode *node;
+    long y;
+    long depth;
+    FtBucketNode **heads;
+    long b;
+
+    vertices = (long *)g_FtRendererCurrentTripletTableBase;
+    command = (long *)g_FtRendererCurrentCommandCursor;
+    g_FtObservedAbsoluteData_004CDC1C = (long)vertices;
+    do
+    {
+        first = command[1];
+        first *= 3;
+        y = command[2];
+        extent = g_FtRendererClipMaximumXFixed;
+        (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 4)) = 3 * y;
+        y = vertices[first + 1];
+        x = vertices[first];
+        z = 3 * command[3];
+        extent -= x;
+        g_FtObservedAbsoluteData_004CDBE0 = z;
+        z = g_FtRendererClipMaximumYFixed - y;
+        z |= extent;
+        z |= y - g_FtRendererClipMinimumYFixed;
+        z |= x - g_FtRendererClipMinimumXFixed;
+        if (z < 0)
+        {
+            /* After a rejection, check the next triangle against all four edges. */
+            for (;;)
+            {
+                z = g_FtObservedAbsoluteData_004CDBE0;
+                y = vertices[(*(long *)(g_FtObservedAbsoluteData_0050DD90 + 4))];
+                extent = y;
+                x = vertices[first];
+                if (extent <= x) extent = x;
+                (*(long *)g_FtObservedAbsoluteData_0050DD90) = extent;
+                z = vertices[z];
+                if (extent <= z) extent = z;
+                g_FtObservedAbsoluteData_004CDBD8 = first;
+                if (extent >= g_FtRendererClipMinimumXFixed)
+                {
+                    if (x <= y) y = x;
+                    (*(long *)g_FtObservedAbsoluteData_0050DD90) = y;
+                    if (z <= y) y = z;
+                    else (*(long *)g_FtObservedAbsoluteData_0050DD90) = y;
+                    g_FtObservedAbsoluteData_004CDBD8 = first;
+                    if (g_FtRendererClipMaximumXFixed >= y)
+                    {
+                        z = g_FtObservedAbsoluteData_004CDBE0;
+                        y = vertices[(*(long *)(g_FtObservedAbsoluteData_0050DD90 + 4)) + 1];
+                        extent = y;
+                        x = vertices[first + 1];
+                        if (extent <= x) extent = x;
+                        (*(long *)g_FtObservedAbsoluteData_0050DD90) = extent;
+                        z = vertices[z + 1];
+                        if (z >= extent) extent = z;
+                        g_FtObservedAbsoluteData_004CDBD8 = first;
+                        if (g_FtRendererClipMinimumYFixed <= extent)
+                        {
+                            if (y >= x) y = x;
+                            (*(long *)g_FtObservedAbsoluteData_0050DD90) = y;
+                            if (z <= y) y = z;
+                            else (*(long *)g_FtObservedAbsoluteData_0050DD90) = y;
+                            g_FtObservedAbsoluteData_004CDBD8 = first;
+                            if (y <= g_FtRendererClipMaximumYFixed)
+                                break;
+                        }
+                    }
+                }
+
+                tag = *((unsigned char *)command + 44);
+                --g_FtRasterizerFlagByOffset50DD6C;
+                command += 11;
+                g_FtRendererCurrentCommandCursor = (long)command;
+                if (tag != 17 || g_FtRasterizerFlagByOffset50DD6C <= 0)
+                {
+                    ++g_FtRasterizerFlagByOffset50DD6C;
+                    return;
+                }
+                y = command[2];
+                first = command[1];
+                first *= 3;
+                (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 4)) = 3 * y;
+                g_FtObservedAbsoluteData_004CDBE0 = command[3] * 3;
+            }
+        }
+        x = *(long *)(g_FtObservedAbsoluteData_0050DD90 + 4);
+        z = g_FtObservedAbsoluteData_004CDBE0;
+        g_FtObservedAbsoluteData_004CDBD8 = first;
+        second_y = vertices[x + 1];
+        third_x = vertices[z];
+        a = second_y >> 4;
+        second_x = vertices[x];
+        third_y = vertices[g_FtObservedAbsoluteData_004CDBE0 + 1];
+        b = second_x >> 4;
+        c = vertices[first + 1] >> 4;
+        orientation = (a - c) * ((third_x >> 4) - b) +
+                      ((third_y >> 4) - a) * ((vertices[first] >> 4) - b);
+        orientation ^= g_FtRendererTriangleOrientationXorMask;
+        (*(long *)g_FtObservedAbsoluteData_0050DD90) = orientation;
+        depth = vertices[x + 2] + vertices[z + 2] + vertices[first + 2];
+        if (depth > 600 && orientation > 0)
+        {
+            node = (FtBucketNode *)g_FtRendererBucketNodeAllocationCursor;
+            depth >>= 4;
+            payload = node->payload;
+            y = vertices[first + 1];
+            x = vertices[first];
+            (*(long *)(g_FtObservedAbsoluteData_0050DD70 + 8)) = (long)payload;
+            payload[0] = 17;
+            payload[1] = x;
+            payload[2] = y;
+            payload[3] = second_x;
+            payload[4] = second_y;
+            payload[5] = third_x;
+            payload[6] = third_y;
+            payload[7] = (long)(command + 4);
+            x = ((long *)g_FtRendererCurrentResourceData)[-5];
+            y = command[10];
+            next_node = (FtBucketNode *)g_FtRendererBucketNodeAllocationCursor + 1;
+            payload += 9;
+            x += y;
+            next_node->payload = payload;
+            payload[-1] = x;
+            kind = *(short *)(g_FtRendererCurrentWorldRecord + 30);
+            if (kind >= 100)
+            {
+                if (kind == 210) depth -= 84;
+                else depth -= 92;
+                (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 36)) = depth;
+                if (depth < 0) depth = 0;
+            }
+            (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 36)) = depth;
+            if (depth >= 6000) depth = 5999;
+            (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 36)) = depth;
+            node = (FtBucketNode *)g_FtRendererBucketNodeAllocationCursor;
+            heads = (FtBucketNode **)g_FtSpatialBucketHeadTableBase;
+            g_FtRendererBucketNodeAllocationCursor = (unsigned long)next_node;
+            node->next = heads[depth];
+            heads[depth] = node;
+        }
+        tag = *((unsigned char *)command + 44);
+        command += 11;
+        --g_FtRasterizerFlagByOffset50DD6C;
+        g_FtRendererCurrentCommandCursor = (long)command;
+    } while (tag == 17 && g_FtRasterizerFlagByOffset50DD6C > 0);
+    ++g_FtRasterizerFlagByOffset50DD6C;
+}
+
+// FUNCTION: FUNWIN 0x0044C740
+/* Consume consecutive 44-byte commands tagged 17 and emit accepted triangles.
+ * Parameters: none; command, triplet, resource and bucket state are global.
+ * Returns: nothing. Remaining count includes the first unconsumed command.
+ */
+void EmitType17TriangleCommandBuckets(void)
+{
+    long *command;
+    long *vertices;
+    long *payload;
+    long z;
+    long extent;
+    long first;
+    long slot;
+    long x;
+    long depth;
+    long a;
+    long c;
+    long area;
+    long y;
+    long second_x, second_y, third_x, third_y;
+    long x1, y1, x2, y2, x3, y3;
+    long *node;
+    long next_node;
+    short kind;
+    unsigned char tag;
+    long *heads;
+
+    vertices = (long *)g_FtRendererCurrentTripletTableBase;
+    command = (long *)g_FtRendererCurrentCommandCursor;
+    (*(long *)(g_FtObservedAbsoluteData_004CDCE8 + 36)) = (long)vertices;
+    do {
+        y = command[2];
+        first = command[1];
+        z = command[3];
+        first *= 3;
+        g_FtObservedAbsoluteData_004CDBD4 = y * 3;
+        g_FtObservedAbsoluteData_004CDC48 = z * 3;
+        x = vertices[first];
+        y = vertices[first+1];
+        z = g_FtRendererClipMaximumYFixed - y;
+        extent = g_FtRendererClipMaximumXFixed - x;
+        z |= extent;
+        y -= g_FtRendererClipMinimumYFixed;
+        z |= y;
+        x -= g_FtRendererClipMinimumXFixed;
+        z |= x;
+        if (z < 0) {
+clip_triangle:
+            x = vertices[first];
+            extent = x;
+            y = vertices[g_FtObservedAbsoluteData_004CDBD4];
+            if (extent <= y) extent = y;
+            z = g_FtObservedAbsoluteData_004CDC48;
+            (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 12)) = extent;
+            z = vertices[z];
+            if (extent <= z) extent = z;
+            (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 4)) = first;
+            if (extent < g_FtRendererClipMinimumXFixed) goto rejected;
+            if (x >= y) x = y;
+            (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 12)) = x;
+            if (x >= z) x = z;
+            else (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 12)) = x;
+            extent = x;
+            (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 4)) = first;
+            if (g_FtRendererClipMaximumXFixed < extent) goto rejected;
+            x = vertices[g_FtObservedAbsoluteData_004CDBD4+1];
+            y = vertices[first+1];
+            extent = x;
+            if (extent <= y) extent = y;
+            z = g_FtObservedAbsoluteData_004CDC48;
+            (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 12)) = extent;
+            z = vertices[z+1];
+            if (extent <= z) extent = z;
+            (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 4)) = first;
+            if (extent < g_FtRendererClipMinimumYFixed) goto rejected;
+            if (x >= y) x = y;
+            (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 12)) = x;
+            if (x >= z) x = z;
+            else (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 12)) = x;
+            extent = x;
+            (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 4)) = first;
+            if (g_FtRendererClipMaximumYFixed >= extent) goto accepted;
+rejected:
+            tag = *((unsigned char *)command + 44);
+            command += 11;
+            --g_FtRasterizerFlagByOffset50DD6C;
+            g_FtRendererCurrentCommandCursor = (long)command;
+            if (tag != 17 || g_FtRasterizerFlagByOffset50DD6C <= 0) {
+                ++g_FtRasterizerFlagByOffset50DD6C;
+                return;
+            }
+            first = command[1];
+            y = command[2];
+            z = command[3];
+            first *= 3;
+            g_FtObservedAbsoluteData_004CDBD4 = y * 3;
+            g_FtObservedAbsoluteData_004CDC48 = z * 3;
+            goto clip_triangle;
+        }
+accepted:
+        (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 4)) = first;
+        second_x = vertices[g_FtObservedAbsoluteData_004CDBD4];
+        second_y = vertices[g_FtObservedAbsoluteData_004CDBD4 + 1];
+        third_x = vertices[g_FtObservedAbsoluteData_004CDC48];
+        third_y = vertices[g_FtObservedAbsoluteData_004CDC48 + 1];
+        a = second_y >> 4;
+        c = second_x >> 4;
+        area = (a - (vertices[first + 1] >> 4)) * ((third_x >> 4) - c) +
+               ((third_y >> 4) - a) * ((vertices[first] >> 4) - c);
+        (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 12)) = area ^ g_FtRendererTriangleOrientationXorMask;
+        depth = vertices[g_FtObservedAbsoluteData_004CDC48 + 2] +
+                vertices[first + 2] +
+                vertices[g_FtObservedAbsoluteData_004CDBD4 + 2];
+        if (depth > 600 && (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 12)) > 0) {
+            depth >>= 4;
+            payload = *(long **)g_FtRendererBucketNodeAllocationCursor;
+            payload[0] = 17;
+            payload[1] = vertices[first];
+            payload[2] = vertices[first + 1];
+            payload[3] = second_x;
+            payload[4] = second_y;
+            payload[5] = third_x;
+            payload[6] = third_y;
+            payload[7] = (long)(command + 4);
+
+            /* Detail slot: screen area against texture-coordinate area. */
+            x1 = vertices[first] >> 8;
+            y1 = vertices[first + 1] >> 8;
+            x2 = second_x >> 8;
+            y2 = second_y >> 8;
+            x3 = third_x >> 8;
+            y3 = third_y >> 8;
+            area = (y2 + y3) * (x3 - x2) + (y3 + y1) * (x1 - x3) + (y2 + y1) * (x2 - x1);
+            (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 44)) = abs((area * 3) >> 1);
+            x1 = command[4] >> 8;
+            y1 = command[5] >> 8;
+            x2 = command[6] >> 8;
+            y2 = command[7] >> 8;
+            x3 = command[8] >> 8;
+            y3 = command[9] >> 8;
+            area = abs((y1 + y3) * (x1 - x3) + (y2 + y3) * (x3 - x2) + (y1 + y2) * (x2 - x1));
+            g_FtObservedAbsoluteData_0050DD30 = area;
+            if ((*(long *)(g_FtObservedAbsoluteData_0050DD90 + 44)) > area) {
+                slot = -5;
+            } else {
+                slot = ((*(long *)(g_FtObservedAbsoluteData_0050DD90 + 44)) * 4 <= area) - 4;
+            }
+            (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 32)) = (long)payload;
+            g_FtObservedAbsoluteData_0050DD30 = slot;
+            payload += 9;
+            area = ((long *)g_FtRendererCurrentResourceData)[slot] + command[10];
+            payload[-1] = area;
+            next_node = g_FtRendererBucketNodeAllocationCursor+8;
+            kind = *(short *)(g_FtRendererCurrentWorldRecord+30);
+            *(long *)next_node = (long)payload;
+            if (kind >= 100) {
+                if (kind == 210) depth -= 84;
+                else depth -= 92;
+                g_FtObservedAbsoluteData_004CDBC8 = depth;
+                if (depth < 0) depth = 0;
+            }
+            g_FtObservedAbsoluteData_004CDBC8 = depth;
+            if (depth >= 6000) depth = 5999;
+            heads = (long *)g_FtSpatialBucketHeadTableBase;
+            node = (long *)g_FtRendererBucketNodeAllocationCursor;
+            g_FtObservedAbsoluteData_004CDBC8 = depth;
+            g_FtRendererBucketNodeAllocationCursor = next_node;
+            node[1] = heads[depth];
+            heads[depth] = (long)node;
+        }
+        tag = *((unsigned char *)command + 44);
+        --g_FtRasterizerFlagByOffset50DD6C;
+        command += 11;
+        g_FtRendererCurrentCommandCursor = (long)command;
+    } while (tag == 17 && 0 < g_FtRasterizerFlagByOffset50DD6C);
+    ++g_FtRasterizerFlagByOffset50DD6C;
+}
+
+// FUNCTION: FUNWIN 0x0044CBD0
+void ProcessRenderDataByOffset5C5384(void)
+{
+    ProcessRenderDataByOffset44CC50(g_FtRenderDataByOffset5C5384, 0);
+}
+
+// FUNCTION: FUNWIN 0x0044CBF0
+void ProcessRenderDataByOffset5C43C0(void)
+{
+    ProcessRenderDataByOffset44CC50(g_FtRenderDataByOffset5C43C0, 0);
+}
+
+// FUNCTION: FUNWIN 0x0044CC10
+void ProcessRenderDataByOffset5C5384WithOffset50(void)
+{
+    ProcessRenderDataByOffset44CC50(g_FtRenderDataByOffset5C5384, 80);
+}
+
+// FUNCTION: FUNWIN 0x0044CC30
+void ProcessRenderDataByOffset5C43C0WithOffset50(void)
+{
+    ProcessRenderDataByOffset44CC50(g_FtRenderDataByOffset5C43C0, 80);
+}
+
+// FUNCTION: FUNWIN 0x0044CC50
+/* render_data is copied into the payload; bucket_offset adjusts its list.
+ * Clipped/rejected commands still advance the captured cursor by 44 bytes.
+ */
+void __cdecl ProcessRenderDataByOffset44CC50(
+    unsigned long render_data, long bucket_offset)
+{
+    long *vertices;
+    long *command;
+    long bucket;
+    long third;
+    long first;
+    long first_z;
+    long third_y;
+    long third_x;
+    long first_x;
+    int average;
+    long first_y;
+    int extent;
+    long third_z;
+    long second_x;
+    int second;
+    int second_y;
+    int orientation;
+    int depth;
+    long *payload;
+    long kind;
+    double factor;
+    int *heads;
+    int *next_node;
+    long *node;
+
+    command = (long *)g_FtRendererCurrentCommandCursor;
+    first = command[1] * 3;
+    second = 3 * command[2];
+    third = command[3] * 3;
+    vertices = (long *)g_FtRendererCurrentTripletTableBase;
+    first_x = vertices[first];
+    extent = vertices[second];
+    if (extent <= first_x) extent = first_x;
+    third_x = vertices[third];
+    if (extent <= third_x) extent = third_x;
+    if (extent < g_FtRendererClipMinimumXFixed) goto clipped;
+    extent = vertices[second];
+    if (extent >= first_x) extent = first_x;
+    extent = third_x > extent ? extent : third_x;
+    if (g_FtRendererClipMaximumXFixed < extent) goto clipped;
+
+    first_y = vertices[first + 1];
+    extent = vertices[second + 1];
+    if (extent <= first_y) extent = first_y;
+    third_y = vertices[third + 1];
+    if (extent <= third_y) extent = third_y;
+    if (extent < g_FtRendererClipMinimumYFixed) goto clipped;
+    extent = vertices[second + 1];
+    if (extent >= first_y) extent = first_y;
+    extent = extent < third_y ? extent : third_y;
+    if (g_FtRendererClipMaximumYFixed < extent) goto clipped;
+
+    second_y = vertices[second + 1] >> 4;
+    second_x = vertices[second] >> 4;
+    orientation = ((third_y >> 4) - second_y) *
+        ((first_x >> 4) - second_x);
+    orientation += (second_y - (first_y >> 4)) *
+        ((third_x >> 4) - second_x);
+    orientation ^= g_FtRendererTriangleOrientationXorMask;
+    third_z = vertices[third + 2];
+    first_z = vertices[first + 2];
+    depth = (vertices[second + 2] + third_z) + first_z;
+    if (depth <= 600 || orientation <= 0) goto done;
+
+    payload = (long *)*(long *)g_FtRendererBucketNodeAllocationCursor;
+    bucket = depth >> 4;
+    kind = *(short *)(g_FtRendererCurrentWorldRecord + 30);
+    if (bucket <= 720 &&
+        (kind < 100 || kind == 200 || (kind >= 300 && kind <= 302)) &&
+        *(long *)(g_FtWorldRendererState + 88) != 0 &&
+        ((unsigned long)command[0] & 0xffff0000UL) != 0x004d0000UL) {
+        if (bucket <= 480) {
+            payload[4] = first_z;
+            payload[7] = vertices[second + 2];
+            payload[10] = third_z;
+        } else {
+            /* Interpolate the three depths toward their average. */
+            average = depth / 3;
+            factor = (float)(720 - bucket) * 0.004166666883975267f;
+            payload[4] = (long)(factor * (first_z - average)) + average;
+            payload[7] = (long)(factor * (vertices[second + 2] - average)) + average;
+            payload[10] = (long)(factor * (third_z - average)) + average;
+        }
+        payload[0] = 21;
+        payload[2] = first_x;
+        payload[3] = first_y;
+        payload[5] = vertices[second];
+        payload[6] = vertices[second + 1];
+        payload[8] = third_x;
+        payload[9] = third_y;
+        payload[11] = command[4];
+        payload[12] = command[5];
+        payload[13] = command[6];
+        payload[14] = command[7];
+        payload[15] = command[8];
+        payload[16] = command[9];
+        payload[17] = (long)render_data;
+        next_node = (long *)(g_FtRendererBucketNodeAllocationCursor + 8);
+        payload[1] = ((long *)g_FtRendererCurrentResourceData)[-5] + command[10];
+        payload += 18;
+    } else {
+        payload[0] = 18;
+        payload[1] = first_x;
+        payload[2] = first_y;
+        payload[3] = vertices[second];
+        payload[4] = vertices[second + 1];
+        payload[5] = third_x;
+        payload[6] = third_y;
+        payload[7] = (long)(command + 4);
+        payload[9] = (long)render_data;
+        payload[8] = ((long *)g_FtRendererCurrentResourceData)[-5] + command[10];
+        next_node = (long *)(g_FtRendererBucketNodeAllocationCursor + 8);
+        payload += 10;
+    }
+    *next_node = (long)payload;
+    bucket -= bucket_offset;
+    if (*(short *)(g_FtRendererCurrentWorldRecord + 30) >= 100)
+        bucket -= 92;
+    heads = (long *)g_FtSpatialBucketHeadTableBase;
+    if (bucket < 0) bucket = 0;
+    if (bucket >= 6000) bucket = 5999;
+    node = (long *)g_FtRendererBucketNodeAllocationCursor;
+    g_FtRendererBucketNodeAllocationCursor = (long)next_node;
+    node[1] = heads[bucket];
+    heads[bucket] = (long)node;
+done:
+    g_FtRendererCurrentCommandCursor = (long)(command + 11);
+    return;
+clipped:
+    g_FtRendererCurrentCommandCursor = (long)(command + 11);
+}
+
+
+// FUNCTION: FUNWIN 0x0044D030
+/* No parameters or return value. Consume one command even when clipped.
+ * Orientation uses the unshifted coordinates, unlike the adjacent family.
+ */
+void __cdecl EmitTriangleRendererBucketPayload36(void)
+{
+    long second;
+    int first_x;
+    int first;
+    long depth;
+    int *vertices;
+    int orientation;
+    int third;
+    long extent;
+    int bucket;
+    long *heads;
+    long *next_node;
+    FtRendererTrianglePayload36 *payload;
+    long *node;
+    long first_y;
+    int scratch;
+
+    first = ((long *)g_FtRendererCurrentCommandCursor)[1] * 3;
+    vertices = (int *)g_FtRendererCurrentTripletTableBase;
+    second = ((long *)g_FtRendererCurrentCommandCursor)[2] * 3;
+    first_x = vertices[first];
+    third = ((long *)g_FtRendererCurrentCommandCursor)[3] * 3;
+    extent = vertices[second];
+    if (first_x >= extent) extent = first_x;
+    scratch = vertices[third];
+    if (scratch >= extent) extent = scratch;
+    if (g_FtRendererClipMinimumXFixed > extent) goto clipped;
+    extent = vertices[second];
+    if (extent >= first_x) extent = first_x;
+    scratch = vertices[third];
+    if (scratch > extent) scratch = extent;
+    if (scratch > g_FtRendererClipMaximumXFixed) goto clipped;
+
+    first_y = vertices[first + 1];
+    extent = vertices[second + 1];
+    if (extent <= first_y) extent = first_y;
+    scratch = vertices[third + 1];
+    if (scratch >= extent) extent = scratch;
+    if (extent < g_FtRendererClipMinimumYFixed) goto clipped;
+    extent = vertices[second + 1];
+    if (extent >= first_y) extent = first_y;
+    scratch = vertices[third + 1];
+    if (scratch > extent) scratch = extent;
+    if (scratch > g_FtRendererClipMaximumYFixed) goto clipped;
+
+    orientation = (vertices[second + 1] - first_y) *
+        (vertices[third] - vertices[second]);
+    scratch = first_x - vertices[second];
+    orientation += (vertices[third + 1] - vertices[second + 1]) * scratch;
+    orientation ^= g_FtRendererTriangleOrientationXorMask;
+    depth = (vertices[third + 2] + vertices[second + 2]) + vertices[first + 2];
+    if (depth <= 600 || orientation <= 0) goto done;
+
+    payload = (FtRendererTrianglePayload36 *)*(long *)g_FtRendererBucketNodeAllocationCursor;
+    payload->kind = 19;
+    payload->first_x = first_x;
+    payload->first_y = first_y;
+    payload->second_x = vertices[second];
+    payload->second_y = vertices[second + 1];
+    payload->third_x = vertices[third];
+    payload->third_y = vertices[third + 1];
+    payload->command_value = ((long *)g_FtRendererCurrentCommandCursor)[4];
+    payload->render_data = (unsigned char *)g_FtRenderDataByOffset5C43C0;
+    if (*(short *)(g_FtRendererCurrentWorldRecord + 30) >= 100) {
+        bucket = (depth >> 4) - 76;
+        if (bucket < 0) bucket = 0;
+    } else {
+        bucket = depth >> 4;
+    }
+    node = (long *)g_FtRendererBucketNodeAllocationCursor;
+    node[2] = (long)(payload + 1);
+    next_node = node + 2;
+    if (bucket >= 6000) bucket = 5999;
+    heads = (long *)g_FtSpatialBucketHeadTableBase;
+    g_FtRendererBucketNodeAllocationCursor = (long)next_node;
+    node[1] = heads[bucket];
+    heads[bucket] = (long)node;
+done:
+    g_FtRendererCurrentCommandCursor += 20;
+    return;
+clipped:
+    g_FtRendererCurrentCommandCursor += 20;
+}
+
+// FUNCTION: FUNWIN 0x0044D220
+/* Emit a 68-byte opcode-7 payload and link it by depth when depth exceeds 200.
+ * Parameters: none. Returns: nothing. Consume one 36-byte command.
+ */
+void __cdecl EmitOpcode7RendererBucketPayload68(void)
+{
+    FtRendererOpcode7Command *command;
+    long triplet_offset;
+    long *triplet_base;
+    FtRendererBucketNodeOpcode7 *node;
+    FtRendererOpcode7Payload *payload;
+    FtRendererBucketNodeOpcode7 *next_node;
+    double perspective_factor;
+    double depth;
+    long bucket_index;
+
+    command = (FtRendererOpcode7Command *)g_FtRendererCurrentCommandCursor;
+    triplet_offset = command->triplet_index_04 * 3;
+    triplet_base = (long *)g_FtRendererCurrentTripletTableBase;
+
+    if (triplet_base[triplet_offset + 2] > 200) {
+        unsigned long *bucket_heads;
+        node = (FtRendererBucketNodeOpcode7 *)g_FtRendererBucketNodeAllocationCursor;
+        payload = (FtRendererOpcode7Payload *)node->payload;
+
+        payload->kind_00 = 7;
+        payload->first_pair_04 =
+            &payload->half_delta_x_14;
+        payload->second_pair_08 =
+            &payload->perspective_a_34;
+        payload->triplet_x_0c = triplet_base[triplet_offset];
+        payload->triplet_y_10 = triplet_base[triplet_offset + 1];
+        payload->half_delta_x_14 =
+            (command->first_x_08 + command->second_x_10) / 2 -
+            command->first_x_08;
+        payload->half_delta_y_18 =
+            (command->first_y_0c + command->second_y_14) / 2 -
+            command->first_y_0c;
+        payload->first_x_1c = command->first_x_08;
+        payload->first_y_20 = command->first_y_0c;
+        payload->second_x_24 = command->second_x_10;
+        payload->second_y_28 = command->second_y_14;
+
+        payload->render_data_30 = (unsigned char *)g_FtRenderDataByOffset5C43C0;
+        depth = triplet_base[triplet_offset + 2];
+        perspective_factor = 4.0f / (float)depth;
+        payload->perspective_a_34 =
+            (long)(perspective_factor * command->perspective_a_1c);
+        payload->zero_38 = 0;
+        payload->zero_3c = 0;
+        payload->perspective_b_40 =
+            (long)(perspective_factor * command->perspective_b_20);
+
+        bucket_index =
+            ((long)(depth * 2.8)) >> 4;
+        payload->resource_offset_2c =
+            *(long *)(g_FtRendererCurrentResourceData - 20) +
+            command->resource_offset_18;
+        if (*(short *)(g_FtRendererCurrentWorldRecord + 30) >= 100) {
+            bucket_index -= 92;
+            if (bucket_index < 0)
+                bucket_index = 0;
+        }
+        next_node = node + 1;
+        next_node->payload = (payload + 1);
+        if (bucket_index >= 6000)
+            bucket_index = 5999;
+
+        bucket_heads = (unsigned long *)g_FtSpatialBucketHeadTableBase;
+        node->next = (FtRendererBucketNodeOpcode7 *)bucket_heads[bucket_index];
+        g_FtRendererBucketNodeAllocationCursor = (unsigned long)next_node;
+        bucket_heads[bucket_index] = (unsigned long)node;
+    }
+
+    ++command;
+    g_FtRendererCurrentCommandCursor = (unsigned long)command;
+}
+
+// FUNCTION: FUNWIN 0x0044D360
+/*
+ * Emits one opcode 8 renderer primitive into the depth bucket list when the
+ * selected triplet depth is greater than 200.
+ *
+ * Parameters: none.
+ * Returns: nothing.
+ */
+void __cdecl EmitRendererOpcode8Primitive(void)
+{
+    FtRendererOpcode8Command *command;
+    long triplet_offset;
+    long *triplet_base;
+    long world_value;
+    FtRendererBucketNodeOpcode8 *node;
+    FtRendererOpcode8Payload *payload;
+    long bucket_index;
+    long *first_pair;
+
+    command = (FtRendererOpcode8Command *)g_FtRendererCurrentCommandCursor;
+    triplet_offset = command->triplet_index_04 * 3;
+    triplet_base = (long *)g_FtRendererCurrentTripletTableBase;
+
+    if (triplet_base[triplet_offset + 2] > 200) {
+        long numerator;
+        long x_delta;
+        long y_delta;
+        long *bucket_heads;
+        FtRendererBucketNodeOpcode8 *next_node;
+
+        node = (FtRendererBucketNodeOpcode8 *)
+            g_FtRendererBucketNodeAllocationCursor;
+        payload = (FtRendererOpcode8Payload *)node->payload;
+
+        payload->kind_00 = 7;
+        first_pair = &payload->half_delta_x_14;
+        payload->first_pair_04 = first_pair;
+        payload->second_pair_08 = &payload->converted_a_34;
+        payload->triplet_x_0c = triplet_base[triplet_offset] & 0xffffff00UL;
+        payload->triplet_y_10 = triplet_base[triplet_offset + 1] & 0xffffff00UL;
+
+        x_delta = command->first_x_08 + command->second_x_10;
+        *first_pair = x_delta / 2 - command->first_x_08;
+        y_delta = command->first_y_0c + command->second_y_14;
+        payload->half_delta_y_18 = y_delta / 2 - command->first_y_0c;
+        payload->first_x_1c = command->first_x_08;
+        payload->first_y_20 = command->first_y_0c;
+        payload->second_x_24 = command->second_x_10;
+        payload->second_y_28 = command->second_y_14;
+        payload->render_data_30 = (unsigned char *)g_FtRenderDataByOffset5C53C4;
+
+        world_value = *(long *)(g_FtWorldRendererState + 132);
+        numerator = (long)((0.003952569328248501f * (float)world_value) *
+                           (double)command->scale_a_1c);
+        payload->zero_38 = 0;
+        payload->zero_3c = 0;
+        payload->converted_a_34 = numerator;
+        payload->converted_b_40 = (long)(((double)world_value * 0.004820206304829848) *
+                                         (double)command->scale_b_20);
+
+        bucket_index = ((long)((double)triplet_base[triplet_offset + 2] *
+                              2.8)) >> 4;
+        payload->resource_offset_2c =
+            *(long *)(g_FtRendererCurrentResourceData - 20) +
+            command->resource_offset_18;
+        if (*(short *)(g_FtRendererCurrentWorldRecord + 30) >= 100) {
+            bucket_index -= 92;
+            if (bucket_index < 0) {
+                bucket_index = 0;
+            }
+        }
+
+        next_node = node + 1;
+        next_node->payload = (payload + 1);
+        if (bucket_index >= 6000) {
+            bucket_index = 5999;
+        }
+
+        bucket_heads = (long *)g_FtSpatialBucketHeadTableBase;
+        node->next = (FtRendererBucketNodeOpcode8 *)bucket_heads[bucket_index];
+        bucket_heads[bucket_index] = (long)node;
+        g_FtRendererBucketNodeAllocationCursor = (unsigned long)next_node;
+    }
+
+    ++command;
+    g_FtRendererCurrentCommandCursor = (unsigned long)command;
+}
+
+
+// FUNCTION: FUNWIN 0x0044D4D0
+/* Emit a paired-triplet payload if the sum of depths exceeds 400.
+ * Parameters: none. Returns: nothing. Always advance the command by 16 bytes.
+ */
+void __cdecl EmitPairedTripletRendererBucketPayload36(void)
+{
+    long *command;
+    long second_index;
+    long first_index;
+    FtRendererPairedTripletPayload36 *payload;
+    long *triplet_base;
+    FtRendererBucketNodeType2 *node;
+    FtRendererBucketNodeType2 *next_node;
+    unsigned long *bucket_heads;
+    long bucket_index;
+
+    command = (long *)g_FtRendererCurrentCommandCursor;
+    first_index = command[1] * 3;
+    second_index = command[2] * 3;
+    triplet_base = (long *)g_FtRendererCurrentTripletTableBase;
+
+    if (triplet_base[first_index + 2] + triplet_base[second_index + 2] > 400) {
+        node = (FtRendererBucketNodeType2 *)g_FtRendererBucketNodeAllocationCursor;
+        payload = (FtRendererPairedTripletPayload36 *)node->payload;
+        payload->command_tag = command[0] & 0xffff;
+        payload->first_x = triplet_base[first_index];
+        payload->first_y = triplet_base[first_index + 1];
+        payload->zero_20 = 0;
+        payload->second_x = triplet_base[second_index];
+        payload->second_y = triplet_base[second_index + 1];
+        payload->command_value = command[3];
+
+        if (*(short *)(g_FtRendererCurrentWorldRecord + 30) >= 100) {
+            bucket_index = ((triplet_base[first_index + 2] + triplet_base[second_index + 2] * 2) >> 4) - 92;
+            if (bucket_index < 0) bucket_index = 0;
+        } else {
+            bucket_index = (triplet_base[first_index + 2] + triplet_base[second_index + 2] * 2) >> 4;
+        }
+        next_node = node + 1;
+        next_node->payload = payload + 1;
+        if (bucket_index >= 6000) {
+            bucket_index = 5999;
+        }
+
+        bucket_heads = (unsigned long *)g_FtSpatialBucketHeadTableBase;
+        g_FtRendererBucketNodeAllocationCursor = (unsigned long)next_node;
+        node->next = (FtRendererBucketNodeType2 *)bucket_heads[bucket_index];
+        bucket_heads[bucket_index] = (unsigned long)node;
+    }
+
+    g_FtRendererCurrentCommandCursor = (unsigned long)(command + 4);
+}
+
+
+// FUNCTION: FUNWIN 0x0044D5A0
+/* Emit a 40-byte paired-triplet payload when the depth sum exceeds 400.
+ * Parameters: none. Returns: nothing. Always advance the command by 24 bytes.
+ */
+void __cdecl EmitPairedTripletRendererBucketPayload40(void)
+{
+    long *command;
+    FtRendererPairedTripletPayload40 *payload;
+    long first_offset;
+    long second_offset;
+    long *triplet_base;
+    FtRendererBucketNodeType2 *next_node;
+    long bucket_index;
+    FtRendererBucketNodeType2 *node;
+    unsigned long *bucket_heads;
+
+    command = (long *)g_FtRendererCurrentCommandCursor;
+    first_offset = command[1] * 3;
+    second_offset = command[2] * 3;
+    triplet_base = (long *)g_FtRendererCurrentTripletTableBase;
+    if (triplet_base[first_offset + 2] + triplet_base[second_offset + 2] > 400) {
+        node = (FtRendererBucketNodeType2 *)g_FtRendererBucketNodeAllocationCursor;
+        payload = (FtRendererPairedTripletPayload40 *)node->payload;
+        payload->command_tag = command[0] & 0xffff;
+        payload->first_x = triplet_base[first_offset];
+        payload->first_y = triplet_base[first_offset + 1];
+        payload->second_x = triplet_base[second_offset];
+        payload->second_y = triplet_base[second_offset + 1];
+        payload->command_value_1c = command[5];
+        payload->command_value_20 = command[3];
+        payload->command_value_24 = command[4];
+        if (*(short *)(g_FtRendererCurrentWorldRecord + 30) >= 100) {
+            bucket_index = ((triplet_base[first_offset + 2] + triplet_base[second_offset + 2] * 2) >> 4) - 92;
+            if (bucket_index < 0) bucket_index = 0;
+        } else {
+            bucket_index = (triplet_base[first_offset + 2] + triplet_base[second_offset + 2] * 2) >> 4;
+        }
+        next_node = node + 1;
+        next_node->payload = payload + 1;
+        if (bucket_index >= 6000) bucket_index = 5999;
+        g_FtRendererBucketNodeAllocationCursor = (unsigned long)next_node;
+        bucket_heads = (unsigned long *)g_FtSpatialBucketHeadTableBase;
+        node->next = (FtRendererBucketNodeType2 *)bucket_heads[bucket_index];
+        bucket_heads[bucket_index] = (unsigned long)node;
+    }
+    g_FtRendererCurrentCommandCursor = (unsigned long)(command + 6);
+}
+
+
+// FUNCTION: FUNWIN 0x0044D680
+/* Consume consecutive 44-byte commands tagged21 and emit accepted triangles.
+ * Parameters: none; command, triplet, world, resource and buckets are global.
+ * Returns: nothing. Remaining count is decremented only when another type-21 command follows and count >=3.
+ * Full clipping remains active after a clipped rejection, as in the ASM.
+ */
+void __cdecl ProcessRendererOpcode21(void)
+{
+    long *command;
+    long *vertices;
+    long first;
+    long y;
+    long x;
+    long z;
+    long extent;
+    long second_x;
+    long second_y;
+    long third_x;
+    long third_y;
+    long second_z;
+    long third_z;
+    long depth_sum;
+    long a;
+    long b;
+    long c;
+    long area;
+    long x1, y1, x2, y2, x3, y3;
+    short world_kind;
+    long *payload;
+    long next_node;
+    long *heads;
+    unsigned char tag;
+
+    vertices = (long *)g_FtRendererCurrentTripletTableBase;
+    command = (long *)g_FtRendererCurrentCommandCursor;
+    g_FtObservedAbsoluteData_004CDC3C = (long)vertices;
+    do {
+        first = command[1];
+        y = command[2];
+        z = command[3];
+        first *= 3;
+        (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 12)) = y * 3;
+        z *= 3;
+        y = vertices[first + 1];
+        x = vertices[first];
+        extent = g_FtRendererClipMaximumXFixed;
+        (*(long *)g_FtObservedAbsoluteData_004CDC88) = z;
+        extent -= x;
+        z = g_FtRendererClipMaximumYFixed - y;
+        z |= extent;
+        z |= y - g_FtRendererClipMinimumYFixed;
+        z |= x - g_FtRendererClipMinimumXFixed;
+        if (z < 0) {
+clip_triangle:
+            x = vertices[first];
+            y = vertices[(*(long *)(g_FtObservedAbsoluteData_0050DD90 + 12))];
+            extent = x;
+            if (extent <= y) extent = y;
+            z = (*(long *)g_FtObservedAbsoluteData_004CDC88);
+            g_FtObservedAbsoluteData_004CDC4C = extent;
+            z = vertices[z];
+            if (extent <= z) extent = z;
+            (*(long *)(g_FtObservedAbsoluteData_004CDCE8 + 40)) = first;
+            if (extent < g_FtRendererClipMinimumXFixed) goto rejected;
+            if (x >= y) x = y;
+            g_FtObservedAbsoluteData_004CDC4C = x;
+            if (x >= z) x = z;
+            else g_FtObservedAbsoluteData_004CDC4C = x;
+            (*(long *)(g_FtObservedAbsoluteData_004CDCE8 + 40)) = first;
+            if (g_FtRendererClipMaximumXFixed < x) goto rejected;
+
+            x = vertices[first + 1];
+            y = vertices[(*(long *)(g_FtObservedAbsoluteData_0050DD90 + 12)) + 1];
+            extent = x;
+            if (extent <= y) extent = y;
+            z = (*(long *)g_FtObservedAbsoluteData_004CDC88);
+            g_FtObservedAbsoluteData_004CDC4C = extent;
+            z = vertices[z + 1];
+            if (extent <= z) extent = z;
+            (*(long *)(g_FtObservedAbsoluteData_004CDCE8 + 40)) = first;
+            if (extent < g_FtRendererClipMinimumYFixed) goto rejected;
+            if (x >= y) x = y;
+            g_FtObservedAbsoluteData_004CDC4C = x;
+            if (x >= z) x = z;
+            else g_FtObservedAbsoluteData_004CDC4C = x;
+            (*(long *)(g_FtObservedAbsoluteData_004CDCE8 + 40)) = first;
+            if (g_FtRendererClipMaximumYFixed >= x) goto accepted;
+rejected:
+            tag = *((unsigned char *)command + 44);
+            command += 11;
+            g_FtRendererCurrentCommandCursor = (long)command;
+            if (tag != 21 || g_FtRasterizerFlagByOffset50DD6C < 3) return;
+            --g_FtRasterizerFlagByOffset50DD6C;
+            first = command[1];
+            y = command[2];
+            z = command[3];
+            first *= 3;
+            (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 12)) = y * 3;
+            (*(long *)g_FtObservedAbsoluteData_004CDC88) = z * 3;
+            goto clip_triangle;
+        }
+accepted:
+        (*(long *)(g_FtObservedAbsoluteData_004CDCE8 + 40)) = first;
+        second_y = vertices[(*(long *)(g_FtObservedAbsoluteData_0050DD90 + 12)) + 1];
+        third_x = vertices[(*(long *)g_FtObservedAbsoluteData_004CDC88)];
+        a = second_y >> 4;
+        second_x = vertices[(*(long *)(g_FtObservedAbsoluteData_0050DD90 + 12))];
+        b = second_x >> 4;
+        third_y = vertices[(*(long *)g_FtObservedAbsoluteData_004CDC88) + 1];
+        c = vertices[first + 1] >> 4;
+        area = a - c;
+        c = (third_x >> 4) - b;
+        area *= c;
+        c = (third_y >> 4) - a;
+        a = (vertices[first] >> 4) - b;
+        area += c * a;
+        z = (*(long *)g_FtObservedAbsoluteData_004CDC88);
+        area ^= g_FtRendererTriangleOrientationXorMask;
+        x = (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 12));
+        (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 60)) = area;
+        third_z = vertices[z + 2];
+        second_z = vertices[x + 2];
+        depth_sum = third_z + second_z;
+        depth_sum += vertices[first + 2];
+        if (depth_sum > 600 && (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 60)) > 0) {
+            g_FtObservedAbsoluteData_004CDC44 = depth_sum >> 4;
+            payload = *(long **)g_FtRendererBucketNodeAllocationCursor;
+            /* Detail slot: screen area against texture-coordinate area. */
+            if (g_FtWorldState49C9A4 == 1) {
+                x1 = vertices[first] >> 8;
+                y1 = vertices[first + 1] >> 8;
+                x2 = second_x >> 8;
+                y2 = second_y >> 8;
+                x3 = third_x >> 8;
+                y3 = third_y >> 8;
+                area = (y2 + y1) * (x2 - x1) + (y1 + y3) * (x1 - x3) + (y2 + y3) * (x3 - x2);
+                (*(long *)(g_FtObservedAbsoluteData_0050DD70 + 20)) = abs((area * 3) >> 1);
+
+                x1 = command[4] >> 8;
+                y1 = command[5] >> 8;
+                x2 = command[6] >> 8;
+                y2 = command[7] >> 8;
+                x3 = command[8] >> 8;
+                y3 = command[9] >> 8;
+                area = abs((y3 + y1) * (x1 - x3) + (y3 + y2) * (x3 - x2) + (y2 + y1) * (x2 - x1));
+                (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 28)) = area;
+                if ((*(long *)(g_FtObservedAbsoluteData_0050DD70 + 20)) > area) {
+                    (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 28)) = -5;
+                } else {
+                    (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 28)) = ((*(long *)(g_FtObservedAbsoluteData_0050DD70 + 20)) * 4 <= area) - 4;
+                }
+            } else {
+                (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 28)) = -5;
+            }
+            if (*(long *)(g_FtWorldRendererState + 88) == 0) goto simple_payload;
+            z = *(short *)(g_FtRendererCurrentWorldRecord + 30);
+            (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 16)) = z;
+            if (g_FtObservedAbsoluteData_004CDC44 <= 720 &&
+                (z < 100 || z == 200 || (z >= 300 && z <= 302))) {
+                if (g_FtObservedAbsoluteData_004CDC44 <= 480) {
+                    payload[4] = vertices[first + 2];
+                    payload[7] = second_z;
+                    payload[10] = third_z;
+                } else {
+                    (*(long *)(g_FtObservedAbsoluteData_0050DD60 + 4)) = depth_sum / 3;
+                    x = 720 - g_FtObservedAbsoluteData_004CDC44;
+                    y = vertices[first + 2] - (*(long *)(g_FtObservedAbsoluteData_0050DD60 + 4));
+                    (*(float *)(g_FtObservedAbsoluteData_0050DDE0 + 8)) = (float)x * 0.004166666883975267f;
+                    payload[4] = (long)((float)y * (*(float *)(g_FtObservedAbsoluteData_0050DDE0 + 8))) + (*(long *)(g_FtObservedAbsoluteData_0050DD60 + 4));
+                    payload[7] = (long)((float)(second_z - (*(long *)(g_FtObservedAbsoluteData_0050DD60 + 4))) * (*(float *)(g_FtObservedAbsoluteData_0050DDE0 + 8))) + (*(long *)(g_FtObservedAbsoluteData_0050DD60 + 4));
+                    (*(long *)(g_FtObservedAbsoluteData_0050DD18 + 8)) = third_z;
+                    payload[10] = (long)((float)(third_z - (*(long *)(g_FtObservedAbsoluteData_0050DD60 + 4))) * (*(float *)(g_FtObservedAbsoluteData_0050DDE0 + 8))) + (*(long *)(g_FtObservedAbsoluteData_0050DD60 + 4));
+                }
+                x = vertices[first];
+                y = vertices[first + 1];
+                (*(long *)(g_FtObservedAbsoluteData_0050DDE0 + 16)) = (long)payload;
+                payload[0] = 20;
+                payload[2] = x;
+                payload[3] = y;
+                payload[5] = second_x;
+                payload[6] = second_y;
+                payload[8] = third_x;
+                payload[9] = third_y;
+                payload[11] = command[4];
+                payload[12] = command[5];
+                payload[13] = command[6];
+                payload[14] = command[7];
+                payload[15] = command[8];
+                payload[16] = command[9];
+                a = (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 28));
+                payload += 17;
+                b = g_FtRendererCurrentResourceData;
+                c = command[10];
+                x = ((long *)b)[a] + c;
+                next_node = g_FtRendererBucketNodeAllocationCursor + 8;
+                payload[-16] = x;
+            } else {
+simple_payload:
+                x = vertices[first];
+                y = vertices[first + 1];
+                (*(long *)(g_FtObservedAbsoluteData_0050DDE0 + 16)) = (long)payload;
+                payload[0] = 17;
+                payload[1] = x;
+                payload[2] = y;
+                payload[3] = second_x;
+                b = g_FtRendererCurrentResourceData;
+                payload[4] = second_y;
+                payload[5] = third_x;
+                a = (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 28));
+                payload[6] = third_y;
+                payload[7] = (long)(command + 4);
+                x = ((long *)b)[a];
+                payload += 9;
+                x += command[10];
+                next_node = g_FtRendererBucketNodeAllocationCursor + 8;
+                payload[-1] = x;
+            }
+            /* This callback applies -80 even for world kinds below100. */
+            x = g_FtObservedAbsoluteData_004CDC44 - 80;
+            *(long *)next_node = (long)payload;
+            g_FtObservedAbsoluteData_004CDC44 = x;
+            world_kind = *(short *)(g_FtRendererCurrentWorldRecord + 30);
+            if (world_kind >= 100) {
+                if (world_kind == 210) g_FtObservedAbsoluteData_004CDC44 -= 84;
+                else g_FtObservedAbsoluteData_004CDC44 -= 92;
+            }
+            if (g_FtObservedAbsoluteData_004CDC44 < 0) g_FtObservedAbsoluteData_004CDC44 = 0;
+            if (g_FtObservedAbsoluteData_004CDC44 >= 6000) g_FtObservedAbsoluteData_004CDC44 = 5999;
+            heads = (long *)g_FtSpatialBucketHeadTableBase;
+            x = g_FtObservedAbsoluteData_004CDC44;
+            ((long *)g_FtRendererBucketNodeAllocationCursor)[1] = heads[x];
+            heads[x] = (long)g_FtRendererBucketNodeAllocationCursor;
+            g_FtRendererBucketNodeAllocationCursor = next_node;
+        }
+        tag = *((unsigned char *)command + 44);
+        command += 11;
+        g_FtRendererCurrentCommandCursor = (long)command;
+        if (tag != 21 || g_FtRasterizerFlagByOffset50DD6C < 3) return;
+        --g_FtRasterizerFlagByOffset50DD6C;
+    } while (1);
+}
+
+// FUNCTION: FUNWIN 0x0044DCE0
+/*
+ * Emit a type-2 payload and link it into the clamped depth bucket when depth>200.
+ * Parameters: none. Returns: nothing. Always advance the command by 12 bytes.
+ */
+void __cdecl EmitType2RendererBucketPayload(void)
+{
+    long triplet_offset;
+    long *command;
+    long *triplet_base;
+    FtRendererType2Payload *payload;
+    unsigned long *bucket_heads;
+    FtRendererBucketNodeType2 *next_node;
+    long bucket_index;
+    FtRendererBucketNodeType2 *node;
+
+    command = (long *)g_FtRendererCurrentCommandCursor;
+    triplet_base = (long *)g_FtRendererCurrentTripletTableBase;
+    triplet_offset = command[1] * 3;
+    bucket_index = triplet_base[triplet_offset + 2];
+    if (bucket_index > 200) {
+        node = (FtRendererBucketNodeType2 *)g_FtRendererBucketNodeAllocationCursor;
+        payload = (FtRendererType2Payload *)node->payload;
+        payload->kind = 2;
+        payload->triplet_x = triplet_base[triplet_offset];
+        payload->triplet_y = triplet_base[triplet_offset + 1];
+        payload->command_value = command[2];
+        payload->render_data =
+            (unsigned char *)g_FtRenderDataByOffset5C43C0;
+        bucket_index *= 3;
+        if (*(short *)(g_FtRendererCurrentWorldRecord + 30) >= 100) {
+            bucket_index = (bucket_index >> 4) - 92;
+            if (bucket_index < 0) bucket_index = 0;
+        } else {
+            bucket_index >>= 4;
+        }
+        next_node = node + 1;
+        next_node->payload = (void *)(1 + payload);
+        if (6000 <= bucket_index) bucket_index = 5999;
+        bucket_heads = (unsigned long *)g_FtSpatialBucketHeadTableBase;
+        g_FtRendererBucketNodeAllocationCursor = (unsigned long)next_node;
+        node->next = (FtRendererBucketNodeType2 *)bucket_heads[bucket_index];
+        bucket_heads[bucket_index] = (unsigned long)node;
+    }
+    g_FtRendererCurrentCommandCursor = (unsigned long)(command + 3);
+}
+
+
+// FUNCTION: FUNWIN 0x0044DD90
+/* Consume consecutive 44-byte commands tagged17 and emit accepted triangles.
+ * Parameters: none; command, triplet, world, resource and buckets are global.
+ * Returns: nothing. Remaining count includes the first unconsumed command.
+ * Full clipping remains active after a clipped rejection, as in the ASM.
+ */
+void __cdecl RasterizeWorldRendererTriangleVariantDD90(void)
+{
+    long *command;
+    long *vertices;
+    int first;
+    long y;
+    int z;
+    long x;
+    long extent;
+    long third_x;
+    int second_y;
+    long third_y;
+    long depth_sum;
+    long area;
+    long bucket;
+    long slot;
+    long second_x;
+    short kind;
+    long first_z;
+    long a;
+    long b;
+    long c;
+    long x1, y1, x2, y2, x3, y3;
+    long screen_area;
+    long *resource_data;
+    long *payload;
+    long next_node;
+    unsigned char tag;
+    long *heads;
+
+    vertices = (long *)g_FtRendererCurrentTripletTableBase;
+    command = (long *)g_FtRendererCurrentCommandCursor;
+    (*(long *)(g_FtObservedAbsoluteData_0050DDE0 + 4)) = (long)vertices;
+    do {
+        first = command[1] * 3;
+        g_FtObservedAbsoluteData_004CDC40 = command[2] * 3;
+        z = command[3] * 3;
+        y = vertices[first + 1];
+        x = vertices[first];
+        extent = g_FtRendererClipMaximumXFixed;
+        g_FtObservedAbsoluteData_0050DD34 = z;
+        extent -= x;
+        z = g_FtRendererClipMaximumYFixed - y;
+        z |= extent;
+        z |= y - g_FtRendererClipMinimumYFixed;
+        z |= x - g_FtRendererClipMinimumXFixed;
+        if (z < 0) {
+clip_triangle:
+            x = vertices[first];
+            y = vertices[g_FtObservedAbsoluteData_004CDC40];
+            extent = x;
+            if (extent <= y) extent = y;
+            z = g_FtObservedAbsoluteData_0050DD34;
+            g_FtObservedAbsoluteData_0050DD40 = extent;
+            z = vertices[z];
+            if (extent <= z) extent = z;
+            g_FtObservedAbsoluteData_004CDC30 = first;
+            if (extent < g_FtRendererClipMinimumXFixed) goto rejected;
+            if (x >= y) x = y;
+            g_FtObservedAbsoluteData_0050DD40 = x;
+            if (x >= z) x = z;
+            else g_FtObservedAbsoluteData_0050DD40 = x;
+            g_FtObservedAbsoluteData_004CDC30 = first;
+            if (g_FtRendererClipMaximumXFixed < x) goto rejected;
+
+            x = vertices[first + 1];
+            y = vertices[g_FtObservedAbsoluteData_004CDC40 + 1];
+            extent = x;
+            if (extent <= y) extent = y;
+            z = g_FtObservedAbsoluteData_0050DD34;
+            g_FtObservedAbsoluteData_0050DD40 = extent;
+            z = vertices[z + 1];
+            if (extent <= z) extent = z;
+            g_FtObservedAbsoluteData_004CDC30 = first;
+            if (extent < g_FtRendererClipMinimumYFixed) goto rejected;
+            if (x >= y) x = y;
+            g_FtObservedAbsoluteData_0050DD40 = x;
+            if (x >= z) x = z;
+            else g_FtObservedAbsoluteData_0050DD40 = x;
+            g_FtObservedAbsoluteData_004CDC30 = first;
+            if (g_FtRendererClipMaximumYFixed >= x) goto accepted;
+rejected:
+            tag = *((unsigned char *)command + 44);
+            command += 11;
+            g_FtRendererCurrentCommandCursor = (long)command;
+            --g_FtRasterizerFlagByOffset50DD6C;
+            if (tag != 17 || g_FtRasterizerFlagByOffset50DD6C <= 0) {
+                ++g_FtRasterizerFlagByOffset50DD6C;
+                return;
+            }
+            first = command[1];
+            y = command[2];
+            z = command[3];
+            first *= 3;
+            g_FtObservedAbsoluteData_004CDC40 = y * 3;
+            g_FtObservedAbsoluteData_0050DD34 = z * 3;
+            goto clip_triangle;
+        }
+accepted:
+        g_FtObservedAbsoluteData_004CDC30 = first;
+        second_y = vertices[g_FtObservedAbsoluteData_004CDC40 + 1];
+        third_x = vertices[g_FtObservedAbsoluteData_0050DD34];
+        a = second_y >> 4;
+        second_x = vertices[g_FtObservedAbsoluteData_004CDC40];
+        b = second_x >> 4;
+        third_y = vertices[g_FtObservedAbsoluteData_0050DD34 + 1];
+        c = vertices[first + 1] >> 4;
+        area = a - c;
+        c = (third_x >> 4) - b;
+        area *= c;
+        c = (third_y >> 4) - a;
+        a = (vertices[first] >> 4) - b;
+        first_z = vertices[first + 2];
+        area += c * a;
+        z = g_FtObservedAbsoluteData_0050DD34;
+        area ^= g_FtRendererTriangleOrientationXorMask;
+        x = g_FtObservedAbsoluteData_004CDC40;
+        g_FtObservedAbsoluteData_0050DD40 = area;
+        depth_sum = first_z + vertices[z + 2];
+        depth_sum += vertices[x + 2];
+        if (depth_sum > 600 && g_FtObservedAbsoluteData_0050DD40 > 0) {
+            bucket = depth_sum >> 4;
+            payload = *(long **)g_FtRendererBucketNodeAllocationCursor;
+            /* Detail slot: screen area against texture-coordinate area. */
+            x1 = vertices[first] >> 8;
+            y1 = vertices[first + 1] >> 8;
+            x2 = second_x >> 8;
+            y2 = second_y >> 8;
+            x3 = third_x >> 8;
+            y3 = third_y >> 8;
+            area = (y1 + y3) * (x1 - x3) + (y3 + y2) * (x3 - x2) + (y2 + y1) * (x2 - x1);
+            (*(long *)(g_FtObservedAbsoluteData_0050DD70 + 0)) = abs((area * 3) >> 1);
+
+            x1 = command[4] >> 8;
+            y1 = command[5] >> 8;
+            x2 = command[6] >> 8;
+            y2 = command[7] >> 8;
+            x3 = command[8] >> 8;
+            y3 = command[9] >> 8;
+            area = abs((y1 + y3) * (x1 - x3) + (y3 + y2) * (x3 - x2) + (y2 + y1) * (x2 - x1));
+            (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 16)) = area;
+            screen_area = (*(long *)(g_FtObservedAbsoluteData_0050DD70 + 0));
+            if (screen_area > area) {
+                slot = -5;
+            } else if ((screen_area << 2) > area) {
+                slot = -4;
+            } else {
+                slot = ((screen_area << 4) <= area) - 3;
+            }
+            payload[1] = vertices[first];
+            payload[2] = vertices[first + 1];
+            payload[3] = second_x;
+            payload[4] = second_y;
+            payload[5] = third_x;
+            payload[6] = third_y;
+            payload[7] = (long)(command + 4);
+            resource_data = (long *)g_FtRendererCurrentResourceData;
+            (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 16)) = slot;
+            if (slot == -5 && resource_data[-5] != resource_data[0]) {
+                /* Type 22: texel address taken from the first UV pair. */
+                x = command[4] >> 14;
+                y = command[5] >> 14;
+                payload[0] = 22;
+                (*(long *)(g_FtObservedAbsoluteData_0050DD70 + 16)) = x;
+                (*(long *)(g_FtObservedAbsoluteData_0050DDE0 + 40)) = y;
+                payload[8] = ((command[10] + (y << 14)) << 2) +
+                             *(long *)((unsigned char *)resource_data + (x << 4));
+            } else {
+                payload[0] = 17;
+                payload[8] = resource_data[slot] + command[10];
+            }
+            next_node = g_FtRendererBucketNodeAllocationCursor + 8;
+            kind = *(short *)(g_FtRendererCurrentWorldRecord + 30);
+            (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 64)) = (long)payload;
+            payload += 9;
+            *(long *)next_node = (long)payload;
+            if (kind >= 100) {
+                if (kind == 210) bucket -= 84;
+                else bucket -= 92;
+                g_FtObservedAbsoluteData_004CDC2C = bucket;
+                if (bucket < 0) bucket = 0;
+            }
+            g_FtObservedAbsoluteData_004CDC2C = bucket;
+            if (bucket >= 6000) bucket = 5999;
+            heads = (long *)g_FtSpatialBucketHeadTableBase;
+            g_FtObservedAbsoluteData_004CDC2C = bucket;
+            ((long *)g_FtRendererBucketNodeAllocationCursor)[1] = heads[bucket];
+            heads[bucket] = (long)g_FtRendererBucketNodeAllocationCursor;
+            g_FtRendererBucketNodeAllocationCursor = next_node;
+        }
+        tag = *((unsigned char *)command + 44);
+        command += 11;
+        g_FtRendererCurrentCommandCursor = (long)command;
+        --g_FtRasterizerFlagByOffset50DD6C;
+    } while (tag == 17 && g_FtRasterizerFlagByOffset50DD6C > 0);
+    ++g_FtRasterizerFlagByOffset50DD6C;
+}
+
+// FUNCTION: FUNWIN 0x0044E2E0
+/* Consume consecutive 44-byte commands tagged17 and emit accepted triangles.
+ * Parameters: none; command, triplet, world, resource and buckets are global.
+ * Returns: nothing. Remaining count includes the first unconsumed command.
+ * Full clipping remains active after a clipped rejection, as in the ASM.
+ */
+void __cdecl EmitResourceDetailInterpolatedTriangleCommands(void)
+{
+    long *vertices;
+    long *command;
+    long first;
+    long x;
+    long y;
+    long z;
+    long extent;
+    long second_x;
+    long second_y;
+    long third_x;
+    long third_y;
+    long second_z;
+    long third_z;
+    long depth_sum;
+    long a;
+    long b;
+    long c;
+    long area;
+    long x1, y1, x2, y2, x3, y3;
+    long screen_area;
+    short world_kind;
+    long *payload;
+    long next_node;
+    long *heads;
+    unsigned char tag;
+
+    vertices = (long *)g_FtRendererCurrentTripletTableBase;
+    command = (long *)g_FtRendererCurrentCommandCursor;
+    g_FtObservedAbsoluteData_004CDBEC = (long)vertices;
+    do {
+        first = command[1];
+        y = command[2];
+        z = command[3];
+        first *= 3;
+        (*(long *)(g_FtObservedAbsoluteData_004CDBA8 + 12)) = y * 3;
+        z *= 3;
+        y = vertices[first + 1];
+        x = vertices[first];
+        extent = g_FtRendererClipMaximumXFixed;
+        (*(long *)(g_FtObservedAbsoluteData_0050DDE0 + 32)) = z;
+        extent -= x;
+        z = g_FtRendererClipMaximumYFixed - y;
+        z |= extent;
+        z |= y - g_FtRendererClipMinimumYFixed;
+        z |= x - g_FtRendererClipMinimumXFixed;
+        if (z < 0) {
+clip_triangle:
+            x = vertices[first];
+            y = vertices[(*(long *)(g_FtObservedAbsoluteData_004CDBA8 + 12))];
+            extent = y;
+            if (extent <= x) extent = x;
+            z = (*(long *)(g_FtObservedAbsoluteData_0050DDE0 + 32));
+            g_FtObservedAbsoluteData_004CDC54 = extent;
+            z = vertices[z];
+            if (extent <= z) extent = z;
+            (*(long *)(g_FtObservedAbsoluteData_0050DD70 + 12)) = first;
+            if (extent < g_FtRendererClipMinimumXFixed) goto rejected;
+            if (y >= x) y = x;
+            g_FtObservedAbsoluteData_004CDC54 = y;
+            if (y >= z) y = z;
+            else g_FtObservedAbsoluteData_004CDC54 = y;
+            (*(long *)(g_FtObservedAbsoluteData_0050DD70 + 12)) = first;
+            if (g_FtRendererClipMaximumXFixed < y) goto rejected;
+
+            y = vertices[(*(long *)(g_FtObservedAbsoluteData_004CDBA8 + 12)) + 1];
+            x = vertices[first + 1];
+            extent = y;
+            if (extent <= x) extent = x;
+            z = (*(long *)(g_FtObservedAbsoluteData_0050DDE0 + 32));
+            g_FtObservedAbsoluteData_004CDC54 = extent;
+            z = vertices[z + 1];
+            if (extent <= z) extent = z;
+            (*(long *)(g_FtObservedAbsoluteData_0050DD70 + 12)) = first;
+            if (extent < g_FtRendererClipMinimumYFixed) goto rejected;
+            if (y >= x) y = x;
+            g_FtObservedAbsoluteData_004CDC54 = y;
+            if (y >= z) y = z;
+            else g_FtObservedAbsoluteData_004CDC54 = y;
+            (*(long *)(g_FtObservedAbsoluteData_0050DD70 + 12)) = first;
+            if (g_FtRendererClipMaximumYFixed >= y) goto accepted;
+rejected:
+            tag = *((unsigned char *)command + 44);
+            command += 11;
+            g_FtRendererCurrentCommandCursor = (long)command;
+            --g_FtRasterizerFlagByOffset50DD6C;
+            if (tag != 17 || g_FtRasterizerFlagByOffset50DD6C <= 0) {
+                ++g_FtRasterizerFlagByOffset50DD6C;
+                return;
+            }
+            first = command[1];
+            y = command[2];
+            z = command[3];
+            first *= 3;
+            (*(long *)(g_FtObservedAbsoluteData_004CDBA8 + 12)) = y * 3;
+            (*(long *)(g_FtObservedAbsoluteData_0050DDE0 + 32)) = z * 3;
+            goto clip_triangle;
+        }
+accepted:
+        (*(long *)(g_FtObservedAbsoluteData_0050DD70 + 12)) = first;
+        third_y = vertices[(*(long *)(g_FtObservedAbsoluteData_0050DDE0 + 32)) + 1];
+        second_y = vertices[(*(long *)(g_FtObservedAbsoluteData_004CDBA8 + 12)) + 1];
+        a = second_y >> 4;
+        second_x = vertices[(*(long *)(g_FtObservedAbsoluteData_004CDBA8 + 12))];
+        b = second_x >> 4;
+        third_x = vertices[(*(long *)(g_FtObservedAbsoluteData_0050DDE0 + 32))];
+        c = (vertices[first] >> 4) - b;
+        area = ((third_y >> 4) - a) * c;
+        c = vertices[first + 1] >> 4;
+        a -= c;
+        c = (third_x >> 4) - b;
+        area += a * c;
+        area ^= g_FtRendererTriangleOrientationXorMask;
+        x = (*(long *)(g_FtObservedAbsoluteData_004CDBA8 + 12));
+        z = (*(long *)(g_FtObservedAbsoluteData_0050DDE0 + 32));
+        second_z = vertices[x + 2];
+        (g_FtObservedAbsoluteData_0050DDD8) = area;
+        third_z = vertices[z + 2];
+        depth_sum = second_z + vertices[first + 2];
+        depth_sum += third_z;
+        if (depth_sum > 600 && area > 0) {
+            (*(long *)(g_FtObservedAbsoluteData_0050DD50 + 8)) = depth_sum >> 4;
+            payload = *(long **)g_FtRendererBucketNodeAllocationCursor;
+            /* Detail slot: screen area against texture-coordinate area. */
+            if (g_FtWorldState49C9A4 == 1) {
+                x1 = vertices[first] >> 8;
+                y1 = vertices[first + 1] >> 8;
+                x2 = second_x >> 8;
+                y2 = second_y >> 8;
+                x3 = third_x >> 8;
+                y3 = third_y >> 8;
+                area = (y1 + y3) * (x1 - x3) + (y1 + y2) * (x2 - x1) + (y2 + y3) * (x3 - x2);
+                (*(long *)(g_FtObservedAbsoluteData_0050DD50 + 0)) = abs((area * 3) >> 1);
+
+                x1 = command[4] >> 8;
+                y1 = command[5] >> 8;
+                x2 = command[6] >> 8;
+                y2 = command[7] >> 8;
+                x3 = command[8] >> 8;
+                y3 = command[9] >> 8;
+                area = abs((y3 + y1) * (x1 - x3) + (y3 + y2) * (x3 - x2) + (y2 + y1) * (x2 - x1));
+                (*(long *)(g_FtObservedAbsoluteData_004CDBA8 + 0)) = area;
+                screen_area = (*(long *)(g_FtObservedAbsoluteData_0050DD50 + 0));
+                if (screen_area > area) {
+                    (*(long *)(g_FtObservedAbsoluteData_004CDBA8 + 0)) = -5;
+                } else if ((screen_area << 2) > area) {
+                    (*(long *)(g_FtObservedAbsoluteData_004CDBA8 + 0)) = -4;
+                } else {
+                    (*(long *)(g_FtObservedAbsoluteData_004CDBA8 + 0)) = ((screen_area << 4) <= area) - 3;
+                }
+            } else {
+                (*(long *)(g_FtObservedAbsoluteData_004CDBA8 + 0)) = -4;
+            }
+            world_kind = *(short *)(g_FtRendererCurrentWorldRecord + 30);
+            z = world_kind;
+            (*(long *)(g_FtObservedAbsoluteData_0050DD70 + 4)) = z;
+            if ((*(long *)(g_FtObservedAbsoluteData_0050DD50 + 8)) <= 720 &&
+                (z < 100 || z == 200 ||
+                 (z >= 300 && z <= 302))) {
+                if ((*(long *)(g_FtObservedAbsoluteData_0050DD50 + 8)) <= 480) {
+                    payload[4] = vertices[first + 2];
+                    payload[7] = second_z;
+                    payload[10] = third_z;
+                } else {
+                    g_FtObservedAbsoluteData_004CDBD0 = depth_sum / 3;
+                    x = 720 - (*(long *)(g_FtObservedAbsoluteData_0050DD50 + 8));
+                    y = vertices[first + 2] - g_FtObservedAbsoluteData_004CDBD0;
+                    g_FtObservedAbsoluteData_0050DD44 = (float)x * 0.004166666883975267f;
+                    payload[4] = (long)((float)y * g_FtObservedAbsoluteData_0050DD44) + g_FtObservedAbsoluteData_004CDBD0;
+                    payload[7] = (long)((float)(second_z - g_FtObservedAbsoluteData_004CDBD0) * g_FtObservedAbsoluteData_0050DD44) + g_FtObservedAbsoluteData_004CDBD0;
+                    (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 8)) = third_z;
+                    payload[10] = (long)((float)(third_z - g_FtObservedAbsoluteData_004CDBD0) * g_FtObservedAbsoluteData_0050DD44) + g_FtObservedAbsoluteData_004CDBD0;
+                }
+                x = vertices[first];
+                y = vertices[first + 1];
+                payload[0] = 20;
+                payload[2] = x;
+                payload[3] = y;
+                payload[5] = second_x;
+                payload[6] = second_y;
+                payload[8] = third_x;
+                payload[9] = third_y;
+                z = (*(long *)(g_FtObservedAbsoluteData_004CDBA8 + 0));
+                if (z == -5 && ((long *)g_FtRendererCurrentResourceData)[-5] != ((long *)g_FtRendererCurrentResourceData)[0]) {
+                    x = command[4];
+                    y = command[5];
+                    payload[11] = (x & 16383) << 2;
+                    payload[12] = (y & 16383) << 2;
+                    payload[13] = (command[6] & 16383) << 2;
+                    payload[14] = (command[7] & 16383) << 2;
+                    payload[15] = (command[8] & 16383) << 2;
+                    x >>= 14;
+                    y >>= 14;
+                    g_FtObservedAbsoluteData_0050DD38 = x;
+                    (*(long *)(g_FtObservedAbsoluteData_0050DDE0 + 12)) = y;
+                    payload[16] = (command[9] & 16383) << 2;
+                    y <<= 14;
+                    x <<= 4;
+                    y += command[10];
+                    z = *(long *)(g_FtRendererCurrentResourceData + x);
+                    x = z + y * 4;
+                } else {
+                    payload[11] = command[4];
+                    payload[12] = command[5];
+                    payload[13] = command[6];
+                    payload[14] = command[7];
+                    payload[15] = command[8];
+                    payload[16] = command[9];
+                    x = ((long *)g_FtRendererCurrentResourceData)[(*(long *)(g_FtObservedAbsoluteData_004CDBA8 + 0))] + command[10];
+                }
+                next_node = g_FtRendererBucketNodeAllocationCursor + 8;
+                payload[1] = x;
+                (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 48)) = (long)payload;
+                payload += 17;
+            } else {
+                x = vertices[first];
+                y = vertices[first + 1];
+                payload[1] = x;
+                payload[2] = y;
+                payload[3] = second_x;
+                payload[4] = second_y;
+                payload[5] = third_x;
+                payload[6] = third_y;
+                payload[7] = (long)(command + 4);
+                z = (*(long *)(g_FtObservedAbsoluteData_004CDBA8 + 0));
+                if (z == -5 && ((long *)g_FtRendererCurrentResourceData)[-5] != ((long *)g_FtRendererCurrentResourceData)[0]) {
+                    x = command[4] >> 14;
+                    y = command[5] >> 14;
+                    payload[0] = 22;
+                    g_FtObservedAbsoluteData_0050DD38 = x;
+                    (*(long *)(g_FtObservedAbsoluteData_0050DDE0 + 12)) = y;
+                    payload[8] = *(long *)(g_FtRendererCurrentResourceData + (x << 4)) +
+                                 (command[10] + (y << 14)) * 4;
+                } else {
+                    payload[0] = 17;
+                    payload[8] = ((long *)g_FtRendererCurrentResourceData)[z] + command[10];
+                }
+                next_node = g_FtRendererBucketNodeAllocationCursor + 8;
+                (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 48)) = (long)payload;
+                payload += 9;
+            }
+            *(long *)next_node = (long)payload;
+            if (world_kind >= 100) {
+                if (world_kind == 210) (*(long *)(g_FtObservedAbsoluteData_0050DD50 + 8)) -= 84;
+                else (*(long *)(g_FtObservedAbsoluteData_0050DD50 + 8)) -= 92;
+                if ((*(long *)(g_FtObservedAbsoluteData_0050DD50 + 8)) < 0) (*(long *)(g_FtObservedAbsoluteData_0050DD50 + 8)) = 0;
+            }
+            if ((*(long *)(g_FtObservedAbsoluteData_0050DD50 + 8)) >= 6000) (*(long *)(g_FtObservedAbsoluteData_0050DD50 + 8)) = 5999;
+            heads = (long *)g_FtSpatialBucketHeadTableBase;
+            x = (*(long *)(g_FtObservedAbsoluteData_0050DD50 + 8));
+            ((long *)g_FtRendererBucketNodeAllocationCursor)[1] = heads[x];
+            heads[x] = (long)g_FtRendererBucketNodeAllocationCursor;
+            g_FtRendererBucketNodeAllocationCursor = next_node;
+        }
+        tag = *((unsigned char *)command + 44);
+        command += 11;
+        g_FtRendererCurrentCommandCursor = (long)command;
+        --g_FtRasterizerFlagByOffset50DD6C;
+    } while (tag == 17 && g_FtRasterizerFlagByOffset50DD6C > 0);
+    ++g_FtRasterizerFlagByOffset50DD6C;
+}
+
+// FUNCTION: FUNWIN 0x0044EA30
+/* Consume consecutive 44-byte commands tagged17 and emit accepted triangles.
+ * Parameters: none; command, triplet, world, resource and buckets are global.
+ * Returns: nothing. Remaining count includes the first unconsumed command.
+ * Full clipping remains active after a clipped rejection, as in the ASM.
+ */
+void __cdecl EmitBiasedResourceDetailTriangleCommands(void)
+{
+    long *vertices;
+    long *command;
+    long first;
+    long x;
+    long y;
+    long z;
+    long extent;
+    long second_x;
+    long second_y;
+    long third_x;
+    long third_y;
+    long second_z;
+    long third_z;
+    long depth_sum;
+    long a;
+    long b;
+    long c;
+    long area;
+    long x1, y1, x2, y2, x3, y3;
+    long screen_area;
+    short kind;
+    long *payload;
+    long next_node;
+    long *heads;
+    unsigned char tag;
+
+    vertices = (long *)g_FtRendererCurrentTripletTableBase;
+    command = (long *)g_FtRendererCurrentCommandCursor;
+    g_FtObservedAbsoluteData_004CDBCC = (long)vertices;
+    do {
+        first = command[1];
+        y = command[2];
+        z = command[3];
+        first *= 3;
+        (*(long *)((g_FtObservedAbsoluteData_004CDC88 + 72) + 16)) = y * 3;
+        z *= 3;
+        y = vertices[first + 1];
+        x = vertices[first];
+        extent = g_FtRendererClipMaximumXFixed;
+        (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 52)) = z;
+        extent -= x;
+        z = g_FtRendererClipMaximumYFixed - y;
+        z |= extent;
+        z |= y - g_FtRendererClipMinimumYFixed;
+        z |= x - g_FtRendererClipMinimumXFixed;
+        if (z < 0) {
+clip_triangle:
+            x = vertices[first];
+            y = vertices[(*(long *)((g_FtObservedAbsoluteData_004CDC88 + 72) + 16))];
+            extent = y;
+            if (extent <= x) extent = x;
+            z = (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 52));
+            (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 20)) = extent;
+            z = vertices[z];
+            if (extent <= z) extent = z;
+            g_FtObservedAbsoluteData_004CDC50 = first;
+            if (extent < g_FtRendererClipMinimumXFixed) goto rejected;
+            if (y >= x) y = x;
+            (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 20)) = y;
+            if (y >= z) y = z;
+            else (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 20)) = y;
+            g_FtObservedAbsoluteData_004CDC50 = first;
+            if (g_FtRendererClipMaximumXFixed < y) goto rejected;
+
+            y = vertices[(*(long *)((g_FtObservedAbsoluteData_004CDC88 + 72) + 16)) + 1];
+            x = vertices[first + 1];
+            extent = y;
+            if (extent <= x) extent = x;
+            z = (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 52));
+            (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 20)) = extent;
+            z = vertices[z + 1];
+            if (extent <= z) extent = z;
+            g_FtObservedAbsoluteData_004CDC50 = first;
+            if (extent < g_FtRendererClipMinimumYFixed) goto rejected;
+            if (y >= x) y = x;
+            (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 20)) = y;
+            if (y >= z) y = z;
+            else (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 20)) = y;
+            g_FtObservedAbsoluteData_004CDC50 = first;
+            if (g_FtRendererClipMaximumYFixed >= y) goto accepted;
+rejected:
+            tag = *((unsigned char *)command + 44);
+            command += 11;
+            g_FtRendererCurrentCommandCursor = (long)command;
+            --g_FtRasterizerFlagByOffset50DD6C;
+            if (tag != 17 || g_FtRasterizerFlagByOffset50DD6C <= 0) {
+                ++g_FtRasterizerFlagByOffset50DD6C;
+                return;
+            }
+            first = command[1];
+            y = command[2];
+            z = command[3];
+            first *= 3;
+            (*(long *)((g_FtObservedAbsoluteData_004CDC88 + 72) + 16)) = y * 3;
+            (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 52)) = z * 3;
+            goto clip_triangle;
+        }
+accepted:
+        g_FtObservedAbsoluteData_004CDC50 = first;
+        third_y = vertices[(*(long *)(g_FtObservedAbsoluteData_0050DD90 + 52)) + 1];
+        second_y = vertices[(*(long *)((g_FtObservedAbsoluteData_004CDC88 + 72) + 16)) + 1];
+        a = second_y >> 4;
+        second_x = vertices[(*(long *)((g_FtObservedAbsoluteData_004CDC88 + 72) + 16))];
+        b = second_x >> 4;
+        third_x = vertices[(*(long *)(g_FtObservedAbsoluteData_0050DD90 + 52))];
+        c = (vertices[first] >> 4) - b;
+        area = ((third_y >> 4) - a) * c;
+        c = vertices[first + 1] >> 4;
+        a -= c;
+        c = (third_x >> 4) - b;
+        area += a * c;
+        area ^= g_FtRendererTriangleOrientationXorMask;
+        x = (*(long *)((g_FtObservedAbsoluteData_004CDC88 + 72) + 16));
+        z = (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 52));
+        second_z = vertices[x + 2];
+        (*(long *)(g_FtObservedAbsoluteData_004CDBA8 + 4)) = area;
+        third_z = vertices[z + 2];
+        depth_sum = second_z + third_z;
+        depth_sum += vertices[first + 2];
+        if (depth_sum > 600 && area > 0) {
+            (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 40)) = depth_sum >> 4;
+            payload = *(long **)g_FtRendererBucketNodeAllocationCursor;
+            /* Detail slot: screen area against texture-coordinate area. */
+            if (g_FtWorldState49C9A4 == 1) {
+                x1 = vertices[first] >> 8;
+                y1 = vertices[first + 1] >> 8;
+                x2 = second_x >> 8;
+                y2 = second_y >> 8;
+                x3 = third_x >> 8;
+                y3 = third_y >> 8;
+                area = (y3 + y2) * (x3 - x2) + (y2 + y1) * (x2 - x1) + (y1 + y3) * (x1 - x3);
+                g_FtObservedAbsoluteData_004CDC58 = abs((area * 3) >> 1);
+
+                x1 = command[4] >> 8;
+                y1 = command[5] >> 8;
+                x2 = command[6] >> 8;
+                y2 = command[7] >> 8;
+                x3 = command[8] >> 8;
+                y3 = command[9] >> 8;
+                area = abs((y3 + y1) * (x1 - x3) + (y3 + y2) * (x3 - x2) + (y2 + y1) * (x2 - x1));
+                g_FtObservedAbsoluteData_004CDC38 = area;
+                screen_area = g_FtObservedAbsoluteData_004CDC58;
+                if (screen_area > area) {
+                    g_FtObservedAbsoluteData_004CDC38 = -5;
+                } else if ((screen_area << 2) > area) {
+                    g_FtObservedAbsoluteData_004CDC38 = -4;
+                } else {
+                    g_FtObservedAbsoluteData_004CDC38 = ((screen_area << 4) <= area) - 3;
+                }
+            } else {
+                g_FtObservedAbsoluteData_004CDC38 = -4;
+            }
+            kind = *(short *)(g_FtRendererCurrentWorldRecord + 30);
+            z = kind;
+            (*(long *)((g_FtObservedAbsoluteData_004CDC88 + 72) + 12)) = z;
+            if ((*(long *)(g_FtObservedAbsoluteData_0050DD90 + 40)) <= 720 &&
+                (z < 100 || z == 200 ||
+                 (z >= 300 && z <= 302))) {
+                if ((*(long *)(g_FtObservedAbsoluteData_0050DD90 + 40)) <= 480) {
+                    payload[4] = vertices[first + 2];
+                    payload[7] = second_z;
+                    payload[10] = third_z;
+                } else {
+                    (*(long *)(g_FtObservedAbsoluteData_0050DD50 + 4)) = depth_sum / 3;
+                    x = 720 - (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 40));
+                    y = vertices[first + 2] - (*(long *)(g_FtObservedAbsoluteData_0050DD50 + 4));
+                    (*(float *)(g_FtObservedAbsoluteData_0050DD90 + 8)) = (float)x * 0.004166666883975267f;
+                    payload[4] = (long)((float)y * (*(float *)(g_FtObservedAbsoluteData_0050DD90 + 8))) + (*(long *)(g_FtObservedAbsoluteData_0050DD50 + 4));
+                    payload[7] = (long)((float)(second_z - (*(long *)(g_FtObservedAbsoluteData_0050DD50 + 4))) * (*(float *)(g_FtObservedAbsoluteData_0050DD90 + 8))) + (*(long *)(g_FtObservedAbsoluteData_0050DD50 + 4));
+                    g_FtObservedAbsoluteData_004CDBF0 = third_z;
+                    payload[10] = (long)((float)(third_z - (*(long *)(g_FtObservedAbsoluteData_0050DD50 + 4))) * (*(float *)(g_FtObservedAbsoluteData_0050DD90 + 8))) + (*(long *)(g_FtObservedAbsoluteData_0050DD50 + 4));
+                }
+                x = vertices[first];
+                y = vertices[first + 1];
+                payload[0] = 20;
+                payload[2] = x;
+                payload[3] = y;
+                payload[5] = second_x;
+                payload[6] = second_y;
+                payload[8] = third_x;
+                payload[9] = third_y;
+                z = g_FtObservedAbsoluteData_004CDC38;
+                if (z == -5 && ((long *)g_FtRendererCurrentResourceData)[-5] != ((long *)g_FtRendererCurrentResourceData)[0]) {
+                    x = command[4];
+                    y = command[5];
+                    payload[11] = (x & 16383) << 2;
+                    payload[12] = (y & 16383) << 2;
+                    payload[13] = (command[6] & 16383) << 2;
+                    payload[14] = (command[7] & 16383) << 2;
+                    payload[15] = (command[8] & 16383) << 2;
+                    x >>= 14;
+                    y >>= 14;
+                    (*(long *)(g_FtObservedAbsoluteData_0050DD60 + 0)) = x;
+                    g_FtObservedAbsoluteData_004CDBDC = y;
+                    payload[16] = (command[9] & 16383) << 2;
+                    y <<= 14;
+                    x <<= 4;
+                    y += command[10];
+                    z = *(long *)(g_FtRendererCurrentResourceData + x);
+                    x = z + y * 4;
+                } else {
+                    payload[11] = command[4];
+                    payload[12] = command[5];
+                    payload[13] = command[6];
+                    payload[14] = command[7];
+                    payload[15] = command[8];
+                    payload[16] = command[9];
+                    x = ((long *)g_FtRendererCurrentResourceData)[g_FtObservedAbsoluteData_004CDC38] + command[10];
+                }
+                next_node = g_FtRendererBucketNodeAllocationCursor + 8;
+                payload[1] = x;
+                (*(long *)(g_FtObservedAbsoluteData_0050DDE0 + 20)) = (long)payload;
+                payload += 17;
+            } else {
+                x = vertices[first];
+                y = vertices[first + 1];
+                payload[1] = x;
+                payload[2] = y;
+                payload[3] = second_x;
+                payload[4] = second_y;
+                payload[5] = third_x;
+                payload[6] = third_y;
+                payload[7] = (long)(command + 4);
+                z = g_FtObservedAbsoluteData_004CDC38;
+                if (z == -5 && ((long *)g_FtRendererCurrentResourceData)[-5] != ((long *)g_FtRendererCurrentResourceData)[0]) {
+                    x = command[4] >> 14;
+                    y = command[5] >> 14;
+                    payload[0] = 22;
+                    (*(long *)(g_FtObservedAbsoluteData_0050DD60 + 0)) = x;
+                    g_FtObservedAbsoluteData_004CDBDC = y;
+                    payload[8] = *(long *)(g_FtRendererCurrentResourceData + (x << 4)) +
+                                 (command[10] + (y << 14)) * 4;
+                } else {
+                    payload[0] = 17;
+                    payload[8] = ((long *)g_FtRendererCurrentResourceData)[z] + command[10];
+                }
+                next_node = g_FtRendererBucketNodeAllocationCursor + 8;
+                (*(long *)(g_FtObservedAbsoluteData_0050DDE0 + 20)) = (long)payload;
+                payload += 9;
+            }
+            *(long *)next_node = (long)payload;
+            /* This variant biases every bucket before the world-kind bias. */
+            (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 40)) -= 80;
+            if (kind >= 100) {
+                if (kind == 210) (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 40)) -= 84;
+                else (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 40)) -= 92;
+            }
+            if ((*(long *)(g_FtObservedAbsoluteData_0050DD90 + 40)) < 0) (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 40)) = 0;
+            if ((*(long *)(g_FtObservedAbsoluteData_0050DD90 + 40)) >= 6000) (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 40)) = 5999;
+            heads = (long *)g_FtSpatialBucketHeadTableBase;
+            x = (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 40));
+            ((long *)g_FtRendererBucketNodeAllocationCursor)[1] = heads[x];
+            heads[x] = (long)g_FtRendererBucketNodeAllocationCursor;
+            g_FtRendererBucketNodeAllocationCursor = next_node;
+        }
+        tag = *((unsigned char *)command + 44);
+        command += 11;
+        g_FtRendererCurrentCommandCursor = (long)command;
+        --g_FtRasterizerFlagByOffset50DD6C;
+    } while (tag == 17 && g_FtRasterizerFlagByOffset50DD6C > 0);
+    ++g_FtRasterizerFlagByOffset50DD6C;
+}
+

@@ -1,0 +1,9 @@
+#ifndef FUNTRACKS_RENDERER_INITIALIZE_MENU_RESOURCES_AND_STATE_H
+#define FUNTRACKS_RENDERER_INITIALIZE_MENU_RESOURCES_AND_STATE_H
+
+#include "renderer/display_menu_runtime.h"
+
+
+long InitializeMenuResourcesAndState(void);
+
+#endif /* FUNTRACKS_RENDERER_INITIALIZE_MENU_RESOURCES_AND_STATE_H */
