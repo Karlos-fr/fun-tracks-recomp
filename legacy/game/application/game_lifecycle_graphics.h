@@ -1,6 +1,7 @@
 #ifndef FUNTRACKS_GAME_LIFECYCLE_GRAPHICS_H
 #define FUNTRACKS_GAME_LIFECYCLE_GRAPHICS_H
 #include "base_types.h"
+#include "application/race_participant.h"
 #include "reconstruction/global_data_links.h"
 #include <io.h>
 #include <stdio.h>
@@ -21,10 +22,6 @@ typedef struct FtLocalizedMultiplayerNotificationText {
 } FtLocalizedMultiplayerNotificationText;
 #pragma pack(pop)
 #pragma pack(push, 8)
-typedef struct FtMultiplayerParticipantPartial {
-    uint8_t unknown_00[0x3C];
-    char name[16];
-} FtMultiplayerParticipantPartial;
 #pragma pack(pop)
 #pragma pack(push, 8)
 typedef struct FtMultiplayerCarPartial {

@@ -6,13 +6,14 @@
  * so the two routines were separate files.
  */
 #include "application/handle_race_elimination.h"
+#include "application/race_participant.h"
 #include "reconstruction/global_data_links.h"
 #include "settings/game_settings.h"
 
 #define FT_CAR_STRIDE_23620 0x484c
 #define FT_CARS_23620 ((FtRaceEliminationCar23620 *)(uintptr_t)g_car_state_base)
 #define FT_PARTICIPANTS_23620 \
-    ((FtRaceEliminationParticipant23620 *)(uintptr_t)g_race_participant_base)
+    ((FtRaceParticipant *)(uintptr_t)g_race_participant_base)
 #define FT_CAR_DOUBLE_23620(ptr, off) (*(double *)((unsigned char *)(ptr) + (off)))
 /* Preserve the interleaved low-word, slot, high-word stores. */
 #define FT_DISTANCE_WORD_23620(i) (((long *)(void *)&g_dynamic_world_object_distance_gate_value)[i])
@@ -121,17 +122,17 @@ void ft_app_handle_race_elimination(void)
     }
 
     if (g_settings_race.language == 0) {
-        sprintf(message, "%s IS OUT", FT_PARTICIPANTS_23620[selected_index].text_3c);
+        sprintf(message, "%s IS OUT", FT_PARTICIPANTS_23620[selected_index].name);
     } else if (g_settings_race.language == 1) {
-        sprintf(message, "%s IST AUSGESCHIEDEN", FT_PARTICIPANTS_23620[selected_index].text_3c);
+        sprintf(message, "%s IST AUSGESCHIEDEN", FT_PARTICIPANTS_23620[selected_index].name);
     } else if (g_settings_race.language == 2) {
-        sprintf(message, "%s \310 FUORI", FT_PARTICIPANTS_23620[selected_index].text_3c);
+        sprintf(message, "%s \310 FUORI", FT_PARTICIPANTS_23620[selected_index].name);
     } else if (g_settings_race.language == 3) {
-        sprintf(message, "%s ESTA FUERA", FT_PARTICIPANTS_23620[selected_index].text_3c);
+        sprintf(message, "%s ESTA FUERA", FT_PARTICIPANTS_23620[selected_index].name);
     } else if (g_settings_race.language == 4) {
-        sprintf(message, "%s bR UTE", FT_PARTICIPANTS_23620[selected_index].text_3c);
+        sprintf(message, "%s bR UTE", FT_PARTICIPANTS_23620[selected_index].name);
     } else if (g_settings_race.language == 5) {
-        sprintf(message, "%s EST ELIMINE", FT_PARTICIPANTS_23620[selected_index].text_3c);
+        sprintf(message, "%s EST ELIMINE", FT_PARTICIPANTS_23620[selected_index].name);
     }
 
     if (g_race_is_two_players == 0) {

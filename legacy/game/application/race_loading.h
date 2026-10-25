@@ -2,6 +2,7 @@
 #define FUNTRACKS_RACE_LOADING_H
 
 #include "base_types.h"
+#include "application/race_participant.h"
 #include "reconstruction/global_data_links.h"
 #include "math/game_math.h"
 
@@ -59,20 +60,6 @@ extern long g_sim_active_car_count;
 extern long g_race_cd_music_volume;
 extern FtAddress32 g_race_participant_base;
 
-// SIZE 0x4C
-typedef struct FtRaceParticipantRecord {
-    long vehicle_id;                 /* 0x00 */
-    long control_type;               /* 0x04 */
-    long value_08;                   /* 0x08 */
-    long value_0c;                   /* 0x0C */
-    long value_10;                   /* 0x10 */
-    long value_14;                   /* 0x14 */
-    long value_18;                   /* 0x18 */
-    unsigned char display_code[8];  /* 0x1C */
-    unsigned char pad_24[24];       /* 0x24 */
-    char display_name[16];          /* 0x3C */
-} FtRaceParticipantRecord;
-
 
 void ft_app_load_selected_track_configuration(void);
 
@@ -93,13 +80,6 @@ enum {
 };
 
 #pragma pack(push, 4)
-typedef struct FtVehicleParticipantPartial {
-    int32_t vehicle_id_00;
-    int32_t control_type_04;
-    uint8_t unknown_08[0x3C - 0x08];
-    char display_code_3c[0x10];
-} FtVehicleParticipantPartial;
-
 typedef struct FtVehicleSetupCarPartial {
     uint8_t unknown_000[0x524];
     int32_t setup_value_524;

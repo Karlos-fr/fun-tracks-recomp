@@ -4,6 +4,7 @@
  * constant, the two stay together.
  */
 #include "application/render_debug_telemetry.h"
+#include "application/race_participant.h"
 #include "reconstruction/global_data_links.h"
 
 /* debug telemetry overlay. */
@@ -21,7 +22,7 @@
 #define FT_TELEMETRY_FT_FRAMEBUFFER_STRIDE (*(long *)&g_frame_width)
 #define FT_TELEMETRY_FT_DEBUG_FONT ((const void *)g_sim_ignition_bitmap_font_data)
 #define FT_TELEMETRY_FT_CAR_STATE ((FtDebugTelemetryCarState *)(uintptr_t)g_car_state_base)
-#define FT_TELEMETRY_FT_TRACK_RECORD ((FtDebugTelemetryParticipant *)(uintptr_t)g_race_participant_base)
+#define FT_TELEMETRY_FT_TRACK_RECORD ((FtRaceParticipant *)(uintptr_t)g_race_participant_base)
 
 
 #define FT_TELEMETRY_DRAW_DEBUG_TEXT_LINE(text_pointer, x_value, y_value, color_value) \
@@ -70,10 +71,10 @@ void ft_app_render_debug_telemetry(void)
     sprintf(text, "SQUASHED2 %d", FT_TELEMETRY_FT_CAR_STATE->old_road_number_4dac);
     FT_TELEMETRY_DRAW_DEBUG_TEXT_LINE(text, 5, 20, 20);
 
-    sprintf(text, "TYPE1 %d", FT_TELEMETRY_FT_TRACK_RECORD->field_04);
+    sprintf(text, "TYPE1 %d", FT_TELEMETRY_FT_TRACK_RECORD->control_type);
     FT_TELEMETRY_DRAW_DEBUG_TEXT_LINE(text, 0, 40, 20);
 
-    sprintf(text, "TYPE2 %d", FT_TELEMETRY_FT_TRACK_RECORD->field_50);
+    sprintf(text, "TYPE2 %d", FT_TELEMETRY_FT_TRACK_RECORD[1].control_type);
     FT_TELEMETRY_DRAW_DEBUG_TEXT_LINE(text, 0, 50, 20);
 
     sprintf(text, "SKILLNAD %.3f",

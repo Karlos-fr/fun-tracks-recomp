@@ -2,6 +2,7 @@
 #define FUNTRACKS_RACE_SESSION_H
 
 #include "base_types.h"
+#include "application/race_participant.h"
 #include "reconstruction/global_data_links.h"
 #include "math/game_math.h"
 #include "simulation/car.h"
@@ -219,11 +220,6 @@ extern double g_race_start_countdown_time;
 extern double g_app_simulation_frame_delta;
 
 #pragma pack(push, 4)
-typedef struct FtRaceParticipantControlPartial {
-    uint8_t unknown_00[0x08];
-    int32_t control_mode_08;
-    uint8_t unknown_0c[0x4C - 0x0C];
-} FtRaceParticipantControlPartial;
 #pragma pack(pop)
 
 
@@ -290,25 +286,6 @@ extern long ReadCdAudioDiscTrackInformation(void);
 extern long ft_audio_play_cd_audio_track(long track_number);
 
 #pragma pack(push, 4)
-typedef struct FtActiveParticipantControl21BC0 {
-    unsigned char pad_00[0x08];
-    long control_mode_08;         /* 0x08 */
-    long field_0c;                /* 0x0c */
-    unsigned char pad_10[0x08];
-    long field_18;                /* 0x18 */
-    unsigned char key_1c;          /* 0x1c */
-    unsigned char key_1d;          /* 0x1d */
-    unsigned char key_1e;          /* 0x1e */
-    unsigned char key_1f;          /* 0x1f */
-    unsigned char key_20;          /* 0x20 */
-    unsigned char key_21;          /* 0x21 */
-    unsigned char key_22;          /* 0x22 */
-    unsigned char key_23;          /* 0x23 */
-    long last_key_24;             /* 0x24 */
-    long last_key_28;             /* 0x28 */
-    unsigned char pad_2c[0x20];
-} FtActiveParticipantControl21BC0;
-
 typedef struct FtActiveCarControl21BC0 {
     unsigned char pad_000[0x27c];
     long field_27c;               /* 0x27c */
@@ -449,12 +426,6 @@ typedef struct FtRaceEliminationCar23620 {
     double field_60c;             /* 0x60c */
 } FtRaceEliminationCar23620;
 
-typedef struct FtRaceEliminationParticipant23620 {
-    unsigned char pad_00[0x04];
-    long field_04;                /* 0x04 */
-    unsigned char pad_08[0x34];
-    char text_3c[16];             /* 0x3c */
-} FtRaceEliminationParticipant23620;
 #pragma pack(pop)
 
 

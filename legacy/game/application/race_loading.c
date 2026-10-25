@@ -7,6 +7,7 @@
  * Compiler profile: MSVC 4.2 /O2 /G5
  */
 #include "application/race_loading.h"
+#include "application/race_participant.h"
 #include "reconstruction/global_data_links.h"
 #include "settings/game_settings.h"
 /* Recomp (étape 3) : déclarations prouvées (uint32_t) ; ce fichier les déclarait en int, d'où
@@ -689,7 +690,7 @@ void ft_app_load_level_surface(void)
 
 
 #define FT_PARTICIPANT(offset) \
-    ((FtRaceParticipantRecord *)((unsigned char *)g_race_participant_base + (offset)))
+    ((FtRaceParticipant *)((unsigned char *)g_race_participant_base + (offset)))
 #define FT_TRACK_REGION_VALUE_80 g_graphics_mode_selection
 /* The configuration sources advance by four bytes independently of the record. */
 #define FT_CONFIG_WORD(symbol, offset) \
@@ -1008,40 +1009,40 @@ void ft_app_load_selected_track_configuration(void)
             other_value = FT_CONFIG_WORD(
                 ((long *)&g_settings_race.participant_gearboxes[0]),
                 source_offset);
-            FT_PARTICIPANT(record_offset)->value_0c = other_value;
+            FT_PARTICIPANT(record_offset)->gearbox = other_value;
             value = FT_CONFIG_WORD(
                 ((long *)&g_settings_race.participant_controls[0]),
                 source_offset);
             FT_PARTICIPANT(record_offset)->control_type = value;
-            FT_PARTICIPANT(record_offset)->value_14 = 30;
-            FT_PARTICIPANT(record_offset)->value_18 = 0;
+            FT_PARTICIPANT(record_offset)->direction_change_threshold = 30;
+            FT_PARTICIPANT(record_offset)->auto_accelerate = 0;
             value = FT_CONFIG_WORD(
                 ((long *)&g_settings_race.participant_order[0]),
                 source_offset);
             (*(long *)(void *)((unsigned char *)(((long *)&g_race_participant_start_order[0])) + (source_offset))) = value;
-            sprintf(FT_PARTICIPANT(record_offset)->display_name,
+            sprintf(FT_PARTICIPANT(record_offset)->name,
                     "%s",
                     (char *)name);
 
             if (record_offset == 0 ||
                 (record_offset == 76 && g_race_is_two_players == 1)) {
                 if (g_sim_opponent_configuration_index < 3) {
-                    FT_PARTICIPANT(record_offset)->display_code[0] = display_code[0];
-                    FT_PARTICIPANT(record_offset)->display_code[1] = display_code[1];
+                    FT_PARTICIPANT(record_offset)->key_bindings[0] = display_code[0];
+                    FT_PARTICIPANT(record_offset)->key_bindings[1] = display_code[1];
                 } else {
-                    FT_PARTICIPANT(record_offset)->display_code[0] = display_code[1];
-                    FT_PARTICIPANT(record_offset)->display_code[1] = display_code[0];
+                    FT_PARTICIPANT(record_offset)->key_bindings[0] = display_code[1];
+                    FT_PARTICIPANT(record_offset)->key_bindings[1] = display_code[0];
                 }
-                FT_PARTICIPANT(record_offset)->display_code[2] = display_code[2];
-                FT_PARTICIPANT(record_offset)->display_code[3] = display_code[3];
-                FT_PARTICIPANT(record_offset)->display_code[4] = display_code[4];
-                FT_PARTICIPANT(record_offset)->display_code[5] = display_code[5];
-                FT_PARTICIPANT(record_offset)->display_code[6] = display_code[6];
-                FT_PARTICIPANT(record_offset)->display_code[7] = display_code[7];
-                FT_PARTICIPANT(record_offset)->value_08 =
+                FT_PARTICIPANT(record_offset)->key_bindings[2] = display_code[2];
+                FT_PARTICIPANT(record_offset)->key_bindings[3] = display_code[3];
+                FT_PARTICIPANT(record_offset)->key_bindings[4] = display_code[4];
+                FT_PARTICIPANT(record_offset)->key_bindings[5] = display_code[5];
+                FT_PARTICIPANT(record_offset)->key_bindings[6] = display_code[6];
+                FT_PARTICIPANT(record_offset)->key_bindings[7] = display_code[7];
+                FT_PARTICIPANT(record_offset)->input_device =
                     FT_CONFIG_WORD(((long *)&g_settings_race.player_controls[0]),
                                    source_offset);
-                FT_PARTICIPANT(record_offset)->value_18 =
+                FT_PARTICIPANT(record_offset)->auto_accelerate =
                     FT_CONFIG_WORD(
                         ((long *)&g_settings_race.player_auto_accelerate[0]),
                         source_offset);
@@ -1082,7 +1083,7 @@ void ft_app_load_selected_track_configuration(void)
 #define FT_SETUP_LOOKUP g_sim_vehicle_setup_lookup_table
 #define FT_OPPONENT_CONFIGURATION g_sim_opponent_configuration_index
 #define FT_PARTICIPANTS \
-    ((FtVehicleParticipantPartial *)(uintptr_t)g_race_participant_base)
+    ((FtRaceParticipant *)(uintptr_t)g_race_participant_base)
 #define FT_CARS ((FtVehicleSetupCarPartial *)(uintptr_t)g_car_state_base)
 #define FT_ACTIVE_CAR_COUNT g_sim_active_car_count
 
@@ -1114,7 +1115,7 @@ void ft_app_configure_race_participant_vehicles(void)
     long search_index;
     long car_offset, zero;
     const int32_t *assignment_cursor;
-    FtVehicleParticipantPartial *participant;
+    FtRaceParticipant *participant;
 
     scan.player_count = 0;
     initial_count = FT_ACTIVE_CAR_COUNT;
@@ -1137,8 +1138,8 @@ void ft_app_configure_race_participant_vehicles(void)
     if (FT_ACTIVE_CAR_COUNT > participant_index) {
         scan.participant_offset = 0;
         do {
-            participant = (FtVehicleParticipantPartial *)(void *)((unsigned char *)FT_PARTICIPANTS+scan.participant_offset);
-            if (participant->control_type_04 == 1) {
+            participant = (FtRaceParticipant *)(void *)((unsigned char *)FT_PARTICIPANTS+scan.participant_offset);
+            if (participant->control_type == 1) {
                 candidate_is_unused = 1;
                 if (scan.player_count > 0) {
                     search_cursor = player_vehicle_ids;
@@ -1167,10 +1168,10 @@ void ft_app_configure_race_participant_vehicles(void)
                     }
                     /* Use the old index before advancing it. MSVC schedules
                      * INC first and retains -1 in the address calculation. */
-                    participant->vehicle_id_00 = FT_COMPUTER_ASSIGNMENTS[FT_OPPONENT_CONFIGURATION*10+replacement_index];
+                    participant->vehicle_id = FT_COMPUTER_ASSIGNMENTS[FT_OPPONENT_CONFIGURATION*10+replacement_index];
                     ++replacement_index;
                 } else {
-                    participant->vehicle_id_00 = FT_COMPUTER_ASSIGNMENTS[FT_OPPONENT_CONFIGURATION*10+computer_index];
+                    participant->vehicle_id = FT_COMPUTER_ASSIGNMENTS[FT_OPPONENT_CONFIGURATION*10+computer_index];
                 }
                 ++computer_index;
             }
@@ -1182,9 +1183,9 @@ void ft_app_configure_race_participant_vehicles(void)
     if (FT_ACTIVE_CAR_COUNT > participant_index) {
         scan.participant_offset = 0;
         do {
-            participant = (FtVehicleParticipantPartial *)(void *)((unsigned char *)FT_PARTICIPANTS+scan.participant_offset);
-            if (participant->control_type_04 == 1)
-                sprintf(participant->display_code_3c,"%s",&FT_VEHICLE_CODES[participant->vehicle_id_00*4]);
+            participant = (FtRaceParticipant *)(void *)((unsigned char *)FT_PARTICIPANTS+scan.participant_offset);
+            if (participant->control_type == 1)
+                sprintf(participant->name,"%s",&FT_VEHICLE_CODES[participant->vehicle_id*4]);
             scan.participant_offset += 76;
             ++participant_index;
         } while (FT_ACTIVE_CAR_COUNT > participant_index);
@@ -1195,12 +1196,12 @@ void ft_app_configure_race_participant_vehicles(void)
         car_offset = 0;
         scan.participant_offset = 0;
         do {
-            participant = (FtVehicleParticipantPartial *)(void *)((unsigned char *)FT_PARTICIPANTS+scan.participant_offset);
-            if (participant->control_type_04 == 1) {
+            participant = (FtRaceParticipant *)(void *)((unsigned char *)FT_PARTICIPANTS+scan.participant_offset);
+            if (participant->control_type == 1) {
                 *(long *)(void *)((unsigned char *)FT_CARS+car_offset+0x524) =
-                    FT_SETUP_VALUES[FT_SETUP_LOOKUP[participant->vehicle_id_00]+FT_OPPONENT_CONFIGURATION*11];
-                participant = (FtVehicleParticipantPartial *)(void *)((unsigned char *)FT_PARTICIPANTS+scan.participant_offset);
-                FT_VEHICLE_TUNING[participant->vehicle_id_00*9+5] = FT_OPPONENT_CONFIGURATION*0.19+0.4;
+                    FT_SETUP_VALUES[FT_SETUP_LOOKUP[participant->vehicle_id]+FT_OPPONENT_CONFIGURATION*11];
+                participant = (FtRaceParticipant *)(void *)((unsigned char *)FT_PARTICIPANTS+scan.participant_offset);
+                FT_VEHICLE_TUNING[participant->vehicle_id*9+5] = FT_OPPONENT_CONFIGURATION*0.19+0.4;
             } else {
                 *(long *)(void *)((unsigned char *)FT_CARS+car_offset+0x524) = zero;
             }

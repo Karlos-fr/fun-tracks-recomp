@@ -6,6 +6,7 @@
  * stay in race_presentation.h.
  */
 #include "application/race_presentation.h"
+#include "application/race_participant.h"
 #include "reconstruction/global_data_links.h"
 #include "settings/game_settings.h"
 #include "renderer/software_render_parameters.h"
@@ -25,7 +26,7 @@ extern long g_graphics_mode_selection;
 #define FT_FRAME_CARS FT_FRAME_PTR(g_car_state_base)
 #define FT_FRAME_CAR(i) (FT_FRAME_CARS+(i)*18508)
 #define FT_FRAME_AUX(i) (FT_FRAME_PTR(g_car_auxiliary_state_base)+(i)*200)
-#define FT_FRAME_PART(i) (((FtRaceFrameParticipantPartial *)(uintptr_t)g_race_participant_base)+(i))
+#define FT_FRAME_PART(i) (((FtRaceParticipant *)(uintptr_t)g_race_participant_base)+(i))
 #define FT_FRAME_RENDERER FT_FRAME_PTR(g_world_renderer_state)
 #define FT_FRAME_PIXEL_BUFFER FT_FRAME_PTR(g_frame_buffer)
 #define FT_FRAME_WIDTH ((long)g_frame_width)
@@ -56,7 +57,7 @@ extern long g_graphics_mode_selection;
 
 /* race participant region mirror. */
 #define FT_MIRROR_RACE_PARTICIPANT_AT(offset) \
-    (*(FtRaceParticipantRenderRegion *)(uintptr_t)( \
+    (*(FtRaceParticipant *)(uintptr_t)( \
         g_race_participant_base + (offset)))
 
 #undef HVAL
@@ -432,20 +433,20 @@ void ft_app_render_race_frame(double delta)
         else
             FT_FRAME_LONG(FT_FRAME_RENDERER, 0xa4) = 0;
     } else if (FT_FRAME_TRACK == 2) {
-        y = FT_FRAME_PART(FT_FRAME_VIEWED)->viewport_top_30;
-        while (y < FT_FRAME_PART(FT_FRAME_VIEWED)->viewport_top_30 + (FT_FRAME_HEIGHT / 200) * 25) {
-            x = FT_FRAME_PART(FT_FRAME_VIEWED)->viewport_left_2c;
-            while (x < FT_FRAME_PART(FT_FRAME_VIEWED)->viewport_right_34) {
+        y = FT_FRAME_PART(FT_FRAME_VIEWED)->view_top;
+        while (y < FT_FRAME_PART(FT_FRAME_VIEWED)->view_top + (FT_FRAME_HEIGHT / 200) * 25) {
+            x = FT_FRAME_PART(FT_FRAME_VIEWED)->view_left;
+            while (x < FT_FRAME_PART(FT_FRAME_VIEWED)->view_right) {
                 FT_FRAME_PIXEL_BUFFER[y * FT_FRAME_WIDTH + x] = 0x72;
                 x++;
             }
             y++;
         }
         if (FT_FRAME_VARIANT == 1 && FT_FRAME_SINGLE == 0) {
-            y = FT_FRAME_PART(1)->viewport_top_30;
-            while (y < FT_FRAME_PART(1)->viewport_top_30 + (FT_FRAME_HEIGHT / 200) * 25) {
-                x = FT_FRAME_PART(1)->viewport_left_2c;
-                while (x < FT_FRAME_PART(1)->viewport_right_34) {
+            y = FT_FRAME_PART(1)->view_top;
+            while (y < FT_FRAME_PART(1)->view_top + (FT_FRAME_HEIGHT / 200) * 25) {
+                x = FT_FRAME_PART(1)->view_left;
+                while (x < FT_FRAME_PART(1)->view_right) {
                     FT_FRAME_PIXEL_BUFFER[y * FT_FRAME_WIDTH + x] = 0x72;
                     x++;
                 }
@@ -469,20 +470,20 @@ void ft_app_render_race_frame(double delta)
         FT_FRAME_LONG(FT_FRAME_RENDERER, 0xa4) = state > 6 && state < 14 ? 35 : 0;
     }
     if (FT_FRAME_CHEAT_OVERHEAD == 1) {
-        y = FT_FRAME_PART(FT_FRAME_VIEWED)->viewport_top_30;
-        while (y < FT_FRAME_PART(FT_FRAME_VIEWED)->viewport_bottom_38) {
-            x = FT_FRAME_PART(FT_FRAME_VIEWED)->viewport_left_2c;
-            while (x < FT_FRAME_PART(FT_FRAME_VIEWED)->viewport_right_34) {
+        y = FT_FRAME_PART(FT_FRAME_VIEWED)->view_top;
+        while (y < FT_FRAME_PART(FT_FRAME_VIEWED)->view_bottom) {
+            x = FT_FRAME_PART(FT_FRAME_VIEWED)->view_left;
+            while (x < FT_FRAME_PART(FT_FRAME_VIEWED)->view_right) {
                 FT_FRAME_PIXEL_BUFFER[y * FT_FRAME_WIDTH + x] = FT_FRAME_FILL_COLOUR;
                 x++;
             }
             y++;
         }
         if (FT_FRAME_VARIANT == 1 && FT_FRAME_SINGLE == 0) {
-            y = FT_FRAME_PART(1)->viewport_top_30;
-            while (y < FT_FRAME_PART(1)->viewport_bottom_38) {
-                x = FT_FRAME_PART(1)->viewport_left_2c;
-                while (x < FT_FRAME_PART(1)->viewport_right_34) {
+            y = FT_FRAME_PART(1)->view_top;
+            while (y < FT_FRAME_PART(1)->view_bottom) {
+                x = FT_FRAME_PART(1)->view_left;
+                while (x < FT_FRAME_PART(1)->view_right) {
                     FT_FRAME_PIXEL_BUFFER[y * FT_FRAME_WIDTH + x] = FT_FRAME_FILL_COLOUR;
                     x++;
                 }
@@ -673,10 +674,10 @@ void ft_app_render_race_frame(double delta)
     g_software_render_parameters.level_shadow_data = g_level_shadow_data;
     g_software_render_parameters.workspace_b = g_frame_buffer;
     g_software_render_parameters.workspace_a = g_frame_buffer;
-    g_software_render_parameters.viewport_left = FT_FRAME_PART(FT_FRAME_VIEWED)->viewport_left_2c;
-    g_software_render_parameters.viewport_top = FT_FRAME_PART(FT_FRAME_VIEWED)->viewport_top_30;
-    g_software_render_parameters.viewport_right = FT_FRAME_PART(FT_FRAME_VIEWED)->viewport_right_34 - 1;
-    g_software_render_parameters.viewport_bottom = FT_FRAME_PART(FT_FRAME_VIEWED)->viewport_bottom_38 - 1;
+    g_software_render_parameters.viewport_left = FT_FRAME_PART(FT_FRAME_VIEWED)->view_left;
+    g_software_render_parameters.viewport_top = FT_FRAME_PART(FT_FRAME_VIEWED)->view_top;
+    g_software_render_parameters.viewport_right = FT_FRAME_PART(FT_FRAME_VIEWED)->view_right - 1;
+    g_software_render_parameters.viewport_bottom = FT_FRAME_PART(FT_FRAME_VIEWED)->view_bottom - 1;
     state = FT_FRAME_LONG(FT_FRAME_CAR(FT_FRAME_VIEWED), 0x364);
     if (state >= 0) record = FT_FRAME_LONG(FT_FRAME_PTR((*(FtAddress32 *)(g_track_region_name + 0x20))) + state * 24, 0);
     else record = FT_FRAME_LONG(FT_FRAME_PTR((*(FtAddress32 *)(g_track_region_name + 0x20))) + abs(state) * 24, 0x0c);
@@ -707,10 +708,10 @@ void ft_app_render_race_frame(double delta)
         g_software_render_parameters.level_shadow_data = g_level_shadow_data;
         g_software_render_parameters.workspace_a = g_frame_buffer;
         g_software_render_parameters.workspace_b = g_frame_buffer;
-        g_software_render_parameters.viewport_left = FT_FRAME_PART(1)->viewport_left_2c;
-        g_software_render_parameters.viewport_top = FT_FRAME_PART(1)->viewport_top_30;
-        g_software_render_parameters.viewport_right = FT_FRAME_PART(1)->viewport_right_34 - 1;
-        g_software_render_parameters.viewport_bottom = FT_FRAME_PART(1)->viewport_bottom_38 - 1;
+        g_software_render_parameters.viewport_left = FT_FRAME_PART(1)->view_left;
+        g_software_render_parameters.viewport_top = FT_FRAME_PART(1)->view_top;
+        g_software_render_parameters.viewport_right = FT_FRAME_PART(1)->view_right - 1;
+        g_software_render_parameters.viewport_bottom = FT_FRAME_PART(1)->view_bottom - 1;
         if (FT_FRAME_CONTROL_TIME >= 60.0 && !(FT_FRAME_CONTROL_TIME >= 130.0) &&
             (long)(FT_FRAME_CONTROL_TIME * 0.125) % 2 == 0) {
             object = FT_FRAME_EXTRA_OBJECT(g_sim_active_car_count + 1);
@@ -734,8 +735,8 @@ void ft_app_render_race_frame(double delta)
          (FT_FRAME_VARIANT == 1 && FT_FRAME_LONG(FT_FRAME_CAR(0), 0x528) == 1 && FT_FRAME_LONG(FT_FRAME_CAR(1), 0x528) == 1)) &&
         FT_FRAME_TIMER >= 120.0 && g_app_simulation_threshold_reached == 0 && FT_FRAME_EDITOR == 0)
         ft_app_update_race_results_presentation();
-    bottom = FT_FRAME_PART(0)->viewport_bottom_38;
-    right = FT_FRAME_PART(0)->viewport_right_34;
+    bottom = FT_FRAME_PART(0)->view_bottom;
+    right = FT_FRAME_PART(0)->view_right;
     if (g_race_render_configuration_group == 0 && (FT_FRAME_VARIANT == 0 || FT_FRAME_SINGLE == 1)) {
         position[0] = 0;
         position[1] = 0;
@@ -853,9 +854,9 @@ void ft_app_mirror_race_participant_framebuffer_region(long participant_index)
     long bottom;
 
     participant_offset =
-        participant_index * (long)sizeof(FtRaceParticipantRenderRegion);
-    row = FT_MIRROR_RACE_PARTICIPANT_AT(participant_offset).top_30;
-    bottom = FT_MIRROR_RACE_PARTICIPANT_AT(participant_offset).bottom_38;
+        participant_index * (long)sizeof(FtRaceParticipant);
+    row = FT_MIRROR_RACE_PARTICIPANT_AT(participant_offset).view_top;
+    bottom = FT_MIRROR_RACE_PARTICIPANT_AT(participant_offset).view_bottom;
     while (row < bottom) {
         long offset;
         long left;
@@ -863,16 +864,16 @@ void ft_app_mirror_race_participant_framebuffer_region(long participant_index)
         long half_width;
 
         offset = 0;
-        right = FT_MIRROR_RACE_PARTICIPANT_AT(participant_offset).right_34;
-        left = FT_MIRROR_RACE_PARTICIPANT_AT(participant_offset).left_2c;
+        right = FT_MIRROR_RACE_PARTICIPANT_AT(participant_offset).view_right;
+        left = FT_MIRROR_RACE_PARTICIPANT_AT(participant_offset).view_left;
         half_width = (right - left) / 2;
         while (offset < half_width) {
             /* Integer temporary preserves the original zero extension. */
             long saved_pixel;
             unsigned char *pixel;
 
-            left = FT_MIRROR_RACE_PARTICIPANT_AT(participant_offset).left_2c + offset;
-            right = FT_MIRROR_RACE_PARTICIPANT_AT(participant_offset).right_34 - offset;
+            left = FT_MIRROR_RACE_PARTICIPANT_AT(participant_offset).view_left + offset;
+            right = FT_MIRROR_RACE_PARTICIPANT_AT(participant_offset).view_right - offset;
             /* Keep the byte-pointer addition here: casting the whole sum
              * exchanges two ADD operands under MSVC 4.2. The existing frame
              * aliases preserve its global-load order (same storage). */
@@ -881,15 +882,15 @@ void ft_app_mirror_race_participant_framebuffer_region(long participant_index)
             *pixel = *(unsigned char *)(right + g_frame_buffer + row * (*(long *)(unsigned char *)&g_frame_width) - 1);
             *(unsigned char *)(
                 g_frame_buffer + row * (*(long *)(unsigned char *)&g_frame_width) +
-                FT_MIRROR_RACE_PARTICIPANT_AT(participant_offset).right_34 -
+                FT_MIRROR_RACE_PARTICIPANT_AT(participant_offset).view_right -
                 offset - 1) = saved_pixel;
             ++offset;
-            right = FT_MIRROR_RACE_PARTICIPANT_AT(participant_offset).right_34;
-            left = FT_MIRROR_RACE_PARTICIPANT_AT(participant_offset).left_2c;
+            right = FT_MIRROR_RACE_PARTICIPANT_AT(participant_offset).view_right;
+            left = FT_MIRROR_RACE_PARTICIPANT_AT(participant_offset).view_left;
             half_width = (right - left) / 2;
         }
         ++row;
-        bottom = FT_MIRROR_RACE_PARTICIPANT_AT(participant_offset).bottom_38;
+        bottom = FT_MIRROR_RACE_PARTICIPANT_AT(participant_offset).view_bottom;
     }
 }
 

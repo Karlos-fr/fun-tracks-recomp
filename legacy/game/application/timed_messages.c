@@ -3,6 +3,7 @@
  * no constant.
  */
 #include "application/timed_messages.h"
+#include "application/race_participant.h"
 
 /* timed message slots. */
 /*
@@ -22,7 +23,7 @@
     ((FtTimedMessageRenderSlot *)(uintptr_t)g_app_timed_message_slots_address)
 #define FT_MESSAGE_RENDER_FONT_HANDLES ((int32_t *)(void *)&g_app_system_font_handles)
 #define FT_MESSAGE_RENDER_PARTICIPANTS \
-    ((FtTimedMessageParticipantView *)(uintptr_t)g_race_participant_base)
+    ((FtRaceParticipant *)(uintptr_t)g_race_participant_base)
 #define FT_MESSAGE_RENDER_FRAME_WIDTH g_frame_width
 #define FT_MESSAGE_RENDER_FONT_ALIGNMENT_BASE \
     ((uint8_t *)(void *)&(*(unsigned long *)((unsigned char *)g_render_lft_font_slots + 0x4)))
@@ -92,7 +93,7 @@ void ft_app_render_timed_messages(void)
     int32_t byte_offset;
     int32_t message_index;
     FtTimedMessageRenderSlot *slot;
-    FtTimedMessageParticipantView *participant;
+    FtRaceParticipant *participant;
     int32_t font_handle;
     int32_t x;
     int32_t y;
@@ -110,14 +111,14 @@ void ft_app_render_timed_messages(void)
                 x = (int32_t)FT_MESSAGE_RENDER_FRAME_WIDTH / 2;
             } else {
                 participant = &FT_MESSAGE_RENDER_PARTICIPANTS[slot->target_participant_74];
-                x = participant->left_2c +
-                    (participant->right_34 - participant->left_2c) / 2;
+                x = participant->view_left +
+                    (participant->view_right - participant->view_left) / 2;
             }
 
             font_handle = FT_MESSAGE_RENDER_FONT_HANDLES[FT_MESSAGE_RENDER_DISPLAY_MODE];
             *(int32_t *)(FT_MESSAGE_RENDER_FONT_ALIGNMENT_BASE +
                          font_handle * FT_MESSAGE_RENDER_LFT_FONT_SLOT_SIZE) = 1;
-            y = FT_MESSAGE_RENDER_PARTICIPANTS[0].top_38 +
+            y = FT_MESSAGE_RENDER_PARTICIPANTS[0].view_bottom +
                 (5 - FT_MESSAGE_RENDER_DISPLAY_MODE) * (message_index + 1) * 8;
             ft_render_lft_text(slot->text_04, font_handle, x, y);
 

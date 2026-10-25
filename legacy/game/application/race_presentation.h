@@ -4,6 +4,7 @@
 #define FUNTRACKS_RACE_PRESENTATION_H
 
 #include "base_types.h"
+#include "application/race_participant.h"
 #include "reconstruction/global_data_links.h"
 #include "math/game_math.h"
 #include "renderer/software_render_parameters.h"
@@ -17,26 +18,8 @@ typedef struct FtCarSoundReferencePartial {
     float position_00, field_04, position_08, field_0c, field_10;
 } FtCarSoundReferencePartial;
 
-typedef struct FtRaceFrameParticipantPartial {
-    unsigned char unknown_000[0x2c];
-    long viewport_left_2c;
-    long viewport_top_30;
-    long viewport_right_34;
-    long viewport_bottom_38;
-    unsigned char unknown_03c[0x4c - 0x3c];
-} FtRaceFrameParticipantPartial;
-
 #pragma pack(pop)
 
-
-typedef struct FtRaceParticipantRenderRegion {
-    unsigned char unknown_00[0x2c];
-    long left_2c;
-    long top_30;
-    long right_34;
-    long bottom_38;
-    unsigned char unknown_3c[0x10];
-} FtRaceParticipantRenderRegion;
 
 
 typedef struct FtHeightBox { int32_t value; } FtHeightBox;
@@ -101,13 +84,6 @@ typedef struct FtDebugTelemetryCarState {
 #pragma pack(push, 4)
 
 
-typedef struct FtDebugTelemetryParticipant {
-    unsigned char unknown_00[4];
-    long field_04;                  /* +0x04 */
-    unsigned char unknown_08[0x50 - 0x08];
-    long field_50;                  /* +0x50 */
-} FtDebugTelemetryParticipant;
-
 #pragma pack(pop)
 
 
@@ -118,14 +94,6 @@ typedef struct FtCarAuxiliaryState40960 {
     unsigned char pad_000[0x38];
     double field_38;              /* 0x38 */
 } FtCarAuxiliaryState40960;
-
-typedef struct FtRaceParticipant40960 {
-    unsigned char pad_00[0x2c];
-    long field_2c;                /* 0x2c */
-    long field_30;                /* 0x30 */
-    long field_34;                /* 0x34 */
-    long field_38;                /* 0x38 */
-} FtRaceParticipant40960;
 
 typedef struct FtRaceRenderConfiguration40960 {
     unsigned char pad_00[0x14];
@@ -205,15 +173,6 @@ typedef struct FtTimedMessageRenderSlot {
     int32_t target_participant_74;
 } FtTimedMessageRenderSlot;
 
-
-typedef struct FtTimedMessageParticipantView {
-    uint8_t unknown_00[0x2C];
-    int32_t left_2c;
-    uint8_t unknown_30[0x34 - 0x30];
-    int32_t right_34;
-    int32_t top_38;
-    uint8_t unknown_3c[FT_MESSAGE_RENDER_RACE_PARTICIPANT_SIZE - 0x3C];
-} FtTimedMessageParticipantView;
 
 
 extern int32_t g_game_paused;

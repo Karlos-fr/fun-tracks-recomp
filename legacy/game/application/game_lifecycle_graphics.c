@@ -7,6 +7,7 @@
  * file.
  */
 #include "application/game_lifecycle_graphics.h"
+#include "application/race_participant.h"
 #include "reconstruction/global_data_links.h"
 #include "settings/game_settings.h"
 #include "renderer/software_render_parameters.h"
@@ -1572,7 +1573,7 @@ exit_application:
 void ft_app_process_pending_multiplayer_notification(void)
 {
     char message[100];
-    FtMultiplayerParticipantPartial *participants;
+    FtRaceParticipant *participants;
     FtMultiplayerCarPartial *cars;
 
     if (g_app_pending_multiplayer_event_code == FT_MULTIPLAYER_EVENT_HOST_QUIT &&
@@ -1607,7 +1608,7 @@ void ft_app_process_pending_multiplayer_notification(void)
         return;
     }
 
-    participants = (FtMultiplayerParticipantPartial *)(uintptr_t)
+    participants = (FtRaceParticipant *)(uintptr_t)
         g_race_participant_base;
     sprintf(
         message,
