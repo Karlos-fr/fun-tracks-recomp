@@ -15,13 +15,17 @@ Quatre crochets rendent le jeu déterministe et l'observent :
 
 Ailleurs, le jeu est déjà déterministe : son hasard (`rand`) est semé à partir des données du circuit.
 
+Le jeu écrit dans son dossier ses meilleurs temps, ses réglages et ses derniers choix (`fun_win.btz`) et un profil (`Default.fil`). Chaque partie du harnais démarre **sans ces fichiers** : ils sont mis de côté, le jeu les recrée par défaut (affichage 320×200), puis ceux de l'installation sont remis. Sans cela, une partie dépendrait des précédentes (un changement de voiture est mémorisé).
+
 Deux façons de poser ces crochets, pour une même trace :
 - **recomp** : harnais intégré (`ft_harness.c`), appelé depuis le code importé, actif quand la variable `FT_HARNESS_SCRIPT` donne un scénario (sortie dans `FT_HARNESS_OUTPUT`) ;
 - **oracle** (original ou EXE du decomp, compilés en 1997 ou avec MSVC 4.2) : `oracle_driver.py` lance l'exécutable sous un petit débogueur, sans le modifier. Adresses de l'original par défaut, ou celles d'un fichier `.map` (EXE du decomp).
 
 ## Scénario
 
-Une commande par ligne, repérée par son tick (`scenarios/single_race.txt`) :
+Une commande par ligne, repérée par son tick. Scénarios : `single_race` (menus par défaut, course, accélération), `menus_tour` (meilleurs temps, mode poursuite, autre voiture, autre circuit, début de course ; aucun réglage modifié).
+
+Format :
 
 ```
 # commentaire
@@ -50,16 +54,17 @@ python tests/harness/run_scenario.py tests/harness/scenarios/single_race.txt --g
 python tests/harness/compare_traces.py <trace_a> <trace_b>
 ```
 
-`tools/check.ps1 -GameDir <dossier du jeu>` (ou la variable `FT_GAME_DIR`) rejoue `single_race` et la compare à sa référence.
+`tools/check.ps1 -GameDir <dossier du jeu>` (ou la variable `FT_GAME_DIR`) rejoue chaque scénario qui a une référence dans `baselines/` et le compare à elle.
 
-## État mesuré (2026-10-25)
+## État mesuré (2026-10-25, sauvegardes neuves)
 
-- Original contre lui-même, recomp contre elle-même : traces identiques d'une exécution à l'autre (1 620 images sur 1 620).
-- Recomp contre l'EXE du decomp : les 686 premières images (introduction, menus, choix de la voiture et du circuit, chargement) sont identiques au pixel près. En course, deux écarts flottants connus :
+- Chaque exécutable (original, EXE du decomp, recomp) est déterministe : deux parties donnent des traces identiques.
+- Recomp contre l'EXE du decomp : menus, choix et chargements identiques au pixel près. En course, deux écarts flottants connus :
   - bord du cercle d'ouverture (`ApplyFramebufferWarpBlend`, `cos(asin(x))` avec x tout près de -1) ;
-  - positions des voitures, à partir de l'image 877 : écart au dernier bit d'un double, qui grandit ensuite (trajectoires chaotiques).
-- EXE du decomp contre l'original : même famille d'écart flottant (image 906). Connu, il n'est pas à corriger.
+  - positions des voitures : écart au dernier bit d'un double, qui grandit ensuite (trajectoires chaotiques).
+- EXE du decomp contre l'original : même famille d'écart flottant. Connu, il n'est pas à corriger.
+- Build AddressSanitizer (`windows-x86-asan`) : aucune alerte sur les deux scénarios (sa trace dérive en course : l'instrumentation change le code des flottants).
 
-Le critère des étapes suivantes est donc la **référence de la recomp** (`baselines/single_race.txt`) : une étape qui ne veut pas changer le comportement doit la reproduire exactement. La comparaison à l'oracle reste une mesure : toute différence dans les menus est une régression ; en course, seuls les écarts flottants ci-dessus sont attendus.
+Le critère des étapes suivantes est donc la **référence de la recomp** (`baselines/<scénario>.txt`) : une étape qui ne veut pas changer le comportement doit la reproduire exactement. La comparaison à l'oracle reste une mesure : toute différence dans les menus est une régression ; en course, seuls les écarts flottants ci-dessus sont attendus.
 
-Une référence est propre à une installation du jeu (version des données) : après un changement voulu de comportement, la régénérer avec `run_scenario.py` et le dire dans le commit.
+Une référence dépend de la version des données du jeu : après un changement voulu de comportement, la régénérer avec `run_scenario.py` et le dire dans le commit.

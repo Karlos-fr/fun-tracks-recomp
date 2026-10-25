@@ -18,6 +18,20 @@ enable_language(ASM_MASM)
 
 # Options communes : x87 comme en 1997 (comparaison avec l'oracle), pas d'avertissement bloquant
 # dans le code importé, CRT sans avertissement de sécurité.
+# Assainissement (étape 3) : FT_SANITIZER=address ajoute AddressSanitizer (MSVC) au jeu importé et
+# au harnais ; undefined ajoute UndefinedBehaviorSanitizer en mode piège (clang-cl, sans runtime).
+set(FT_SANITIZER "" CACHE STRING "Détecteur d'erreurs du jeu importé : vide, address ou undefined")
+function(ft_legacy_sanitize target)
+    if(FT_SANITIZER STREQUAL "address")
+        target_compile_options(${target} PRIVATE $<$<COMPILE_LANGUAGE:C,CXX>:/fsanitize=address /Zi>)
+        target_link_options(${target} PRIVATE $<$<STREQUAL:$<TARGET_PROPERTY:TYPE>,EXECUTABLE>:/DEBUG /INCREMENTAL:NO>)
+    elseif(FT_SANITIZER STREQUAL "undefined")
+        target_compile_options(${target} PRIVATE
+            $<$<COMPILE_LANGUAGE:C,CXX>:-fsanitize=undefined -fsanitize-trap=undefined /Zi>)
+        target_link_options(${target} PRIVATE $<$<STREQUAL:$<TARGET_PROPERTY:TYPE>,EXECUTABLE>:/DEBUG>)
+    endif()
+endfunction()
+
 function(ft_legacy_target target)
     # CRT statique, comme LIBC.LIB en 1997 : les déclarations du code d'origine (exit...) n'ont
     # pas l'attribut d'import de la CRT en DLL.
@@ -34,6 +48,7 @@ function(ft_legacy_target target)
     target_compile_options(${target} PRIVATE
         $<$<COMPILE_LANGUAGE:C,CXX>:/O2 /arch:IA32 /W3 /utf-8>
         $<$<COMPILE_LANGUAGE:ASM_MASM>:/safeseh>)
+    ft_legacy_sanitize(${target})
 endfunction()
 
 add_library(ft_harness STATIC ${PROJECT_SOURCE_DIR}/tests/harness/ft_harness.c)
@@ -41,6 +56,7 @@ target_include_directories(ft_harness PUBLIC ${PROJECT_SOURCE_DIR})
 target_compile_definitions(ft_harness PRIVATE _CRT_SECURE_NO_WARNINGS)
 set_property(TARGET ft_harness PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
 ft_set_warnings(ft_harness)
+ft_legacy_sanitize(ft_harness)
 
 foreach(part WORLD RASTER ENGINE)
     string(TOLOWER ${part} name)

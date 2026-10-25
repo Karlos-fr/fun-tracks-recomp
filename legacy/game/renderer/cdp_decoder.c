@@ -61,9 +61,16 @@ long DecodeNextCdpFrame(FtCdpDecoder *decoder)
      * so the asm block loads it from the frame like the original. */
     kernel_decoder = decoder;
 #if defined(_MSC_VER) && defined(_M_IX86)
+    /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
+     * nommer dans le bloc (instructions sans effet) dit au compilateur qu'ils changent : il n'y
+     * garde plus de variable pendant l'appel. Les valeurs ne changent pas (des noyaux se passent
+     * des registres d'un bloc au suivant). */
     __asm {
         mov eax, kernel_decoder
         call DecodeCdpFrameRegisterKernel
+        mov ebx, ebx
+        mov esi, esi
+        mov edi, edi
         mov result, eax
     }
 #else

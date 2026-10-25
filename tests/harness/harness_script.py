@@ -13,8 +13,10 @@ Le module C (ft_harness.c) lit le même format ; les deux tables de touches doiv
 """
 from __future__ import annotations
 
+import contextlib
 import dataclasses
 import pathlib
+import shutil
 import struct
 import zlib
 
@@ -36,6 +38,33 @@ KEY_CODES = {
 }
 
 TRACE_HEADER = "# fun-tracks-harness 1"
+
+# Fichiers que le jeu écrit dans son dossier : meilleurs temps, réglages et derniers choix
+# (fun_win.btz), profil (Default.fil). Absents, le jeu les recrée par défaut au démarrage.
+SAVE_FILES = ("fun_win.btz", "Default.fil")
+
+
+@contextlib.contextmanager
+def fresh_saves(game: pathlib.Path):
+    """Joue une partie sans fichiers de sauvegarde, puis remet ceux de l'installation.
+
+    Sans cela, une partie dépendrait des précédentes (un changement de voiture est mémorisé).
+    """
+    kept = {}
+    for name in SAVE_FILES:
+        path = game / name
+        if path.exists():
+            kept[name] = path.read_bytes()
+            path.unlink()
+    try:
+        yield
+    finally:
+        for name in SAVE_FILES:
+            path = game / name
+            if name in kept:
+                path.write_bytes(kept[name])
+            elif path.exists():
+                path.unlink()
 
 
 @dataclasses.dataclass

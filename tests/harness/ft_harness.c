@@ -336,6 +336,8 @@ void ft_harness_capture_frame(const uint8_t *pixels, int pitch, int width, int h
         print_double_bits(s_trace, state.cars[index].z);
     }
     fputc('\n', s_trace);
+    /* Ligne écrite tout de suite : la trace reste lisible si le jeu s'arrête brutalement. */
+    fflush(s_trace);
     if (s_next_image_tick < s_image_tick_count && s_tick >= s_image_ticks[s_next_image_tick]) {
         ++s_next_image_tick;
         write_bmp(pixels, pitch, width, height);

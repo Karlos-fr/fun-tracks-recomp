@@ -87,20 +87,20 @@ FtAddress32 __cdecl AllocateNamedMemoryArenaBlock(long arena_index, unsigned lon
     table_slot = arena->allocation_tables;
     table_index = 0;
 
-    while (*table_slot != 0 && table_index < 64) {
+    /* Recomp (étape 3) : chaque boucle vérifie sa borne avant de lire la case.
+     * Bizarrerie d'origine : l'original lit d'abord la case suivant la dernière (table, page ou
+     * enregistrement pleins) et, si elle n'est pas nulle, continue au-delà. */
+    while (table_index < 64 && *table_slot != 0) {
         table = *table_slot;
         page_index = 0;
 
-        while (table->pages[page_index] != 0) {
+        while (page_index < 64 && table->pages[page_index] != 0) {
             page_slot = &table->pages[page_index];
-            if (page_index >= 64) {
-                break;
-            }
             page = *page_slot;
             record_size = &page->records[0].size;
             record_index = 0;
 
-            while (*record_size != 0 && record_index < 16) {
+            while (record_index < 16 && *record_size != 0) {
                 record_size += 2;
                 ++record_index;
             }
@@ -361,11 +361,10 @@ long __cdecl InitializeIndexedResourceState(void)
     index = 0;
     while (index < 200) {
         free_index = (unsigned short)(index + 1);
+        /* Recomp (étape 3) : l'original écrit FreeIndices depuis la fin de Value (+798 octets),
+         * les deux tableaux étant voisins ; ici, écriture directe dans FreeIndices. */
+        g_FtRegisteredMemoryResourceFreeIndices[index] = free_index;
         ++index;
-        /* The original base is two bytes before FreeIndices (0x0051122E).
-         * Incrementing index first writes entries 1..200 from 0x00511230.
-         * Keep this bias: direct indexing changes the original instruction shape. */
-        ((unsigned short *)((char *)g_FtRegisteredMemoryResourceValue + 798))[index] = free_index;
     }
 
     g_FtRegisteredMemoryResourceFreeIndexCursor = 0;

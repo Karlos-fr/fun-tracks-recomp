@@ -40,7 +40,13 @@ extern int RunGameFrame(void);
 extern int ShutdownGameLifecycle(void);
 extern int ShutdownMemorySubsystem(void);
 extern int ConfigureGraphicsBackend(int backend);
-extern int InitializeDirectInput(void);
+/* Recomp (étape 3) : InitializeDirectInput (0x00455BF0) prend le délai et la cadence de répétition
+ * des touches. Bizarrerie d'origine : le jeu l'appelle sans argument et la routine lit ce qui est
+ * sur la pile ; mesuré sur l'original (harnais, 2026-10-25) : 0x004120BA et 0x0019FF74, soit plus
+ * de 28 minutes : aucune répétition automatique. Ces valeurs sont passées explicitement. */
+#define FT_DIRECTINPUT_ORIGINAL_REPEAT_DELAY_MS 0x004120BAu
+#define FT_DIRECTINPUT_ORIGINAL_REPEAT_INTERVAL_MS 0x0019FF74u
+extern long InitializeDirectInput(unsigned long repeat_delay, unsigned long repeat_interval);
 extern int ReleaseDirectInput(void);
 extern int InitializeGraphicsBackend(void);
 extern int ShutdownGraphicsBackend(void);

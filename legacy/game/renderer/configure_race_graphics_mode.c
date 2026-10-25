@@ -2,7 +2,12 @@
  * copy of a constant per object): pool 0x0047A828-0x0047A847 (25.0, 0.02,
  * 0.5, 10.0); the next file stores its own 0.5 at 0x0047A848. */
 #include "renderer/configure_race_graphics_mode.h"
+/* Recomp (étape 3) : les quatre réglages du mode (0x004BA6D8-0x004BA6E7) sont écrits par leur nom,
+ * et non plus à travers une structure posée sur g_FtGraphicsWidth. */
 extern long g_FtGraphicsModeSelection;
+extern int32_t g_FtGraphicsOptionByOffset4BA6E4;
+extern int32_t g_FtGraphicsColorDepth;
+extern int32_t g_FtGraphicsHeight;
 
 // FUNCTION: FUNWIN 0x0043DFB0
 /* Configure the selected graphics mode, palette and frame buffer.
@@ -12,10 +17,10 @@ int32_t __cdecl ConfigureRaceGraphicsMode(void)
     int32_t i;
     if (g_FtGraphicsModeSelection == 0) {
         int32_t i;
-        (*(FtModeSettings *)&g_FtGraphicsWidth).width = 320;
-        (*(FtModeSettings *)&g_FtGraphicsWidth).height = 200;
-        (*(FtModeSettings *)&g_FtGraphicsWidth).bits = 8;
-        (*(FtModeSettings *)&g_FtGraphicsWidth).flags = 1;
+        g_FtGraphicsWidth = 320;
+        g_FtGraphicsHeight = 200;
+        g_FtGraphicsColorDepth = 8;
+        g_FtGraphicsOptionByOffset4BA6E4 = 1;
         if (!GraphicsBackendDispatch08()) {
             sprintf(((char *)g_FtGraphicsErrorBufferAnchor),"Cannot use this graphics mode.\n");
             g_FtInitializationStatusByOffset54F970 = 1;
@@ -36,10 +41,10 @@ int32_t __cdecl ConfigureRaceGraphicsMode(void)
         }
     }
     if (g_FtGraphicsModeSelection == 1) {
-        (*(FtModeSettings *)&g_FtGraphicsWidth).width = 640;
-        (*(FtModeSettings *)&g_FtGraphicsWidth).height = 480;
-        (*(FtModeSettings *)&g_FtGraphicsWidth).bits = 8;
-        (*(FtModeSettings *)&g_FtGraphicsWidth).flags = 1;
+        g_FtGraphicsWidth = 640;
+        g_FtGraphicsHeight = 480;
+        g_FtGraphicsColorDepth = 8;
+        g_FtGraphicsOptionByOffset4BA6E4 = 1;
         if (!GraphicsBackendDispatch08()) {
             sprintf(((char *)g_FtGraphicsErrorBufferAnchor),"Cannot use this graphics mode.\n");
             g_FtInitializationStatusByOffset54F970 = 1;
@@ -60,10 +65,10 @@ int32_t __cdecl ConfigureRaceGraphicsMode(void)
         }
     }
     if (g_FtGraphicsModeSelection == 2) {
-        (*(FtModeSettings *)&g_FtGraphicsWidth).width = 800;
-        (*(FtModeSettings *)&g_FtGraphicsWidth).height = 600;
-        (*(FtModeSettings *)&g_FtGraphicsWidth).bits = 8;
-        (*(FtModeSettings *)&g_FtGraphicsWidth).flags = 1;
+        g_FtGraphicsWidth = 800;
+        g_FtGraphicsHeight = 600;
+        g_FtGraphicsColorDepth = 8;
+        g_FtGraphicsOptionByOffset4BA6E4 = 1;
         if (!GraphicsBackendDispatch08()) {
             sprintf(((char *)g_FtGraphicsErrorBufferAnchor),"Cannot use this graphics mode.\n");
             g_FtInitializationStatusByOffset54F970 = 1;

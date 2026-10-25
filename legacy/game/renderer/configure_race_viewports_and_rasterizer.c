@@ -94,11 +94,16 @@ int32_t InitializeSoftwareRasterizerForFrame(
     FtAddress32 context)
 {
 #if defined(_MSC_VER) && defined(_M_IX86)
+    /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
+     * nommer dans le bloc (instructions sans effet) dit au compilateur qu'ils changent : il n'y
+     * garde plus de variable pendant l'appel. Les valeurs ne changent pas (des noyaux se passent
+     * des registres d'un bloc au suivant). */
     __asm {
         mov eax, width
         mov ebx, height
         mov esi, context
         call InitializeSoftwareRasterizerRegisterKernel
+        mov edi, edi
     }
 #else
     InitializeSoftwareRasterizerRegisterKernel(width, height, context);

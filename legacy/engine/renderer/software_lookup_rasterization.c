@@ -39,12 +39,18 @@ void ConfigureSoftwareRasterizerLookupSampling(
     FtAddress32 lookup_table)
 {
 #if defined(_MSC_VER) && defined(_M_IX86)
+    /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
+     * nommer dans le bloc (instructions sans effet) dit au compilateur qu'ils changent : il n'y
+     * garde plus de variable pendant l'appel. Les valeurs ne changent pas (des noyaux se passent
+     * des registres d'un bloc au suivant). */
     __asm {
         mov eax, first_delta
         mov ebx, second_delta
         mov ecx, source
         mov edx, lookup_table
         call FtRuntimeConfigureSoftwareRasterizerLookupSamplingKernel
+        mov esi, esi
+        mov edi, edi
     }
 #endif
 }
@@ -150,61 +156,100 @@ void InitializeRendererScratchBuffersByOffset51A9D8(void)
 #define FT_EDGE_B1 (*(long *)(g_FtObservedAbsoluteData_0051A9A0 + 28))
 static __inline void FtRunRasterSampleEdgeKernelC00A_0045CB80(void)
 {
+    /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
+     * nommer dans le bloc (instructions sans effet) dit au compilateur qu'ils changent : il n'y
+     * garde plus de variable pendant l'appel. Les valeurs ne changent pas (des noyaux se passent
+     * des registres d'un bloc au suivant). */
     __asm {
         mov ebx, g_FtRendererScratchBufferByOffset51A9D8
         mov esi, offset g_FtObservedAbsoluteData_0051A9A0
         call FtRuntimeRasterSampleEdgeC00Kernel
+        mov edi, edi
     }
 }
 
 static __inline void FtRunRasterSampleEdgeKernelC00B_0045CB80(void)
 {
+    /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
+     * nommer dans le bloc (instructions sans effet) dit au compilateur qu'ils changent : il n'y
+     * garde plus de variable pendant l'appel. Les valeurs ne changent pas (des noyaux se passent
+     * des registres d'un bloc au suivant). */
     __asm {
         mov ebx, g_FtRendererScratchBufferByOffset51A9DC
         mov esi, offset g_FtObservedAbsoluteData_0051A9A0
         call FtRuntimeRasterSampleEdgeC00Kernel
+        mov edi, edi
     }
 }
 
 static __inline void FtRunRasterSampleEdgeKernelC00C_0045CB80(void)
 {
+    /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
+     * nommer dans le bloc (instructions sans effet) dit au compilateur qu'ils changent : il n'y
+     * garde plus de variable pendant l'appel. Les valeurs ne changent pas (des noyaux se passent
+     * des registres d'un bloc au suivant). */
     __asm {
         mov ebx, g_FtRendererScratchBufferByOffset51A9E0
         mov esi, offset g_FtObservedAbsoluteData_0051A9A0
         call FtRuntimeRasterSampleEdgeC00Kernel
+        mov edi, edi
     }
 }
 
 static __inline void FtRunRasterSampleEdgeKernelC40A_0045CB80(void)
 {
+    /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
+     * nommer dans le bloc (instructions sans effet) dit au compilateur qu'ils changent : il n'y
+     * garde plus de variable pendant l'appel. Les valeurs ne changent pas (des noyaux se passent
+     * des registres d'un bloc au suivant). */
     __asm {
         mov ebx, g_FtRendererScratchBufferByOffset51A9D8
         mov esi, offset g_FtObservedAbsoluteData_0051A9A0
         call FtRuntimeRasterSampleEdgeC40Kernel
+        mov edi, edi
     }
 }
 
 static __inline void FtRunRasterSampleEdgeKernelC40B_0045CB80(void)
 {
+    /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
+     * nommer dans le bloc (instructions sans effet) dit au compilateur qu'ils changent : il n'y
+     * garde plus de variable pendant l'appel. Les valeurs ne changent pas (des noyaux se passent
+     * des registres d'un bloc au suivant). */
     __asm {
         mov ebx, g_FtRendererScratchBufferByOffset51A9DC
         mov esi, offset g_FtObservedAbsoluteData_0051A9A0
         call FtRuntimeRasterSampleEdgeC40Kernel
+        mov edi, edi
     }
 }
 
 static __inline void FtRunRasterSampleEdgeKernelC40C_0045CB80(void)
 {
+    /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
+     * nommer dans le bloc (instructions sans effet) dit au compilateur qu'ils changent : il n'y
+     * garde plus de variable pendant l'appel. Les valeurs ne changent pas (des noyaux se passent
+     * des registres d'un bloc au suivant). */
     __asm {
         mov ebx, g_FtRendererScratchBufferByOffset51A9E0
         mov esi, offset g_FtObservedAbsoluteData_0051A9A0
         call FtRuntimeRasterSampleEdgeC40Kernel
+        mov edi, edi
     }
 }
 
 static __inline void FtBeginRasterSampleTriangle_0045CB80(void)
 {
-    __asm { call FtRuntimeRasterSampleBeginKernel }
+    /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
+     * nommer dans le bloc (instructions sans effet) dit au compilateur qu'ils changent : il n'y
+     * garde plus de variable pendant l'appel. Les valeurs ne changent pas (des noyaux se passent
+     * des registres d'un bloc au suivant). */
+    __asm {
+        call FtRuntimeRasterSampleBeginKernel
+        mov ebx, ebx
+        mov esi, esi
+        mov edi, edi
+    }
 }
 // FUNCTION: FUNWIN 0x0045CB80
 /*
@@ -550,61 +595,100 @@ void RasterizeSoftwareTriangleLookup(
 #define FT_CLIP_LEFT ((long)g_FtRendererMirrorViewportLeft)
 static __inline void FtRunRasterLookupEdgeKernel7FA0A_0045D2A0(void)
 {
+    /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
+     * nommer dans le bloc (instructions sans effet) dit au compilateur qu'ils changent : il n'y
+     * garde plus de variable pendant l'appel. Les valeurs ne changent pas (des noyaux se passent
+     * des registres d'un bloc au suivant). */
     __asm {
         mov ebx, g_FtRendererScratchBufferByOffset51A9D8
         mov esi, offset g_FtObservedAbsoluteData_0051AA00
         call FtRuntimeRasterLookupEdge7FA0Kernel
+        mov edi, edi
     }
 }
 
 static __inline void FtRunRasterLookupEdgeKernel7FA0B_0045D2A0(void)
 {
+    /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
+     * nommer dans le bloc (instructions sans effet) dit au compilateur qu'ils changent : il n'y
+     * garde plus de variable pendant l'appel. Les valeurs ne changent pas (des noyaux se passent
+     * des registres d'un bloc au suivant). */
     __asm {
         mov ebx, g_FtRendererScratchBufferByOffset51A9DC
         mov esi, offset g_FtObservedAbsoluteData_0051AA00
         call FtRuntimeRasterLookupEdge7FA0Kernel
+        mov edi, edi
     }
 }
 
 static __inline void FtRunRasterLookupEdgeKernel7FA0C_0045D2A0(void)
 {
+    /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
+     * nommer dans le bloc (instructions sans effet) dit au compilateur qu'ils changent : il n'y
+     * garde plus de variable pendant l'appel. Les valeurs ne changent pas (des noyaux se passent
+     * des registres d'un bloc au suivant). */
     __asm {
         mov ebx, g_FtRendererScratchBufferByOffset51A9E0
         mov esi, offset g_FtObservedAbsoluteData_0051AA00
         call FtRuntimeRasterLookupEdge7FA0Kernel
+        mov edi, edi
     }
 }
 
 static __inline void FtRunRasterLookupEdgeKernel80C0A_0045D2A0(void)
 {
+    /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
+     * nommer dans le bloc (instructions sans effet) dit au compilateur qu'ils changent : il n'y
+     * garde plus de variable pendant l'appel. Les valeurs ne changent pas (des noyaux se passent
+     * des registres d'un bloc au suivant). */
     __asm {
         mov ebx, g_FtRendererScratchBufferByOffset51A9D8
         mov esi, offset g_FtObservedAbsoluteData_0051AA00
         call FtRuntimeRasterLookupEdge80C0Kernel
+        mov edi, edi
     }
 }
 
 static __inline void FtRunRasterLookupEdgeKernel80C0B_0045D2A0(void)
 {
+    /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
+     * nommer dans le bloc (instructions sans effet) dit au compilateur qu'ils changent : il n'y
+     * garde plus de variable pendant l'appel. Les valeurs ne changent pas (des noyaux se passent
+     * des registres d'un bloc au suivant). */
     __asm {
         mov ebx, g_FtRendererScratchBufferByOffset51A9DC
         mov esi, offset g_FtObservedAbsoluteData_0051AA00
         call FtRuntimeRasterLookupEdge80C0Kernel
+        mov edi, edi
     }
 }
 
 static __inline void FtRunRasterLookupEdgeKernel80C0C_0045D2A0(void)
 {
+    /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
+     * nommer dans le bloc (instructions sans effet) dit au compilateur qu'ils changent : il n'y
+     * garde plus de variable pendant l'appel. Les valeurs ne changent pas (des noyaux se passent
+     * des registres d'un bloc au suivant). */
     __asm {
         mov ebx, g_FtRendererScratchBufferByOffset51A9E0
         mov esi, offset g_FtObservedAbsoluteData_0051AA00
         call FtRuntimeRasterLookupEdge80C0Kernel
+        mov edi, edi
     }
 }
 
 static __inline void FtBeginRasterSampleTriangle_0045D2A0(void)
 {
-    __asm { call FtRuntimeRasterSampleBeginKernel }
+    /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
+     * nommer dans le bloc (instructions sans effet) dit au compilateur qu'ils changent : il n'y
+     * garde plus de variable pendant l'appel. Les valeurs ne changent pas (des noyaux se passent
+     * des registres d'un bloc au suivant). */
+    __asm {
+        call FtRuntimeRasterSampleBeginKernel
+        mov ebx, ebx
+        mov esi, esi
+        mov edi, edi
+    }
 }
 
 // FUNCTION: FUNWIN 0x0045D2A0

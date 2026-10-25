@@ -1,0 +1,50 @@
+# Tour des menus : meilleurs temps, mode poursuite, autre voiture (deux fois à droite), autre
+# circuit (trois fois en bas), début de course. Aucun réglage n'est modifié.
+250 press RETURN
+254 release RETURN
+340 press RETURN
+344 release RETURN
+# Meilleurs temps (aller-retour)
+400 press DOWN
+403 release DOWN
+415 press DOWN
+418 release DOWN
+430 press DOWN
+433 release DOWN
+450 press RETURN
+454 release RETURN
+560 press ESCAPE
+564 release ESCAPE
+# Jeu en solo (remonter tout en haut)
+620 press UP
+623 release UP
+635 press UP
+638 release UP
+650 press UP
+653 release UP
+680 press RETURN
+684 release RETURN
+# Mode poursuite
+740 press DOWN
+743 release DOWN
+755 press DOWN
+758 release DOWN
+770 press DOWN
+773 release DOWN
+800 press RETURN
+804 release RETURN
+870 press RIGHT
+873 release RIGHT
+900 press RIGHT
+903 release RIGHT
+960 press RETURN
+964 release RETURN
+1030 press DOWN
+1033 release DOWN
+1045 press DOWN
+1048 release DOWN
+1060 press DOWN
+1063 release DOWN
+1100 press RETURN
+1104 release RETURN
+1300 end

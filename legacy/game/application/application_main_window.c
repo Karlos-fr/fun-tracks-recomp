@@ -181,7 +181,8 @@ LRESULT CALLBACK MainWindowProc(HWND window, UINT message, WPARAM wparam, LPARAM
             g_FtFullscreenGraphicsModeEnabled =
                 g_FtFullscreenGraphicsModeEnabled == 0;
             InitializeGraphicsBackend();
-            InitializeDirectInput();
+            InitializeDirectInput(FT_DIRECTINPUT_ORIGINAL_REPEAT_DELAY_MS,
+                                  FT_DIRECTINPUT_ORIGINAL_REPEAT_INTERVAL_MS);
             g_FtGraphicsModeSwitchInProgress = 0;
         }
         break;
@@ -226,7 +227,8 @@ int InitializeApplicationSubsystems(void)
     if (!InitializeGraphicsBackend()) {
         goto initialization_failed;
     }
-    if (!InitializeDirectInput()) {
+    if (!InitializeDirectInput(FT_DIRECTINPUT_ORIGINAL_REPEAT_DELAY_MS,
+                               FT_DIRECTINPUT_ORIGINAL_REPEAT_INTERVAL_MS)) {
         goto initialization_failed;
     }
 

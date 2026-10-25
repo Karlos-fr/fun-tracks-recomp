@@ -298,9 +298,15 @@ void RasterizeCurrentSoftwareRendererResource(void)
         g_FtActiveColorLookupTableByOffset5C80A8;
 
 #if defined(_MSC_VER) && defined(_M_IX86)
+    /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
+     * nommer dans le bloc (instructions sans effet) dit au compilateur qu'ils changent : il n'y
+     * garde plus de variable pendant l'appel. Les valeurs ne changent pas (des noyaux se passent
+     * des registres d'un bloc au suivant). */
     __asm {
         mov esi, offset g_FtSoftwareRendererBlitCommand
         call FtRuntimeRasterizeSoftwareRendererBlitKernel
+        mov ebx, ebx
+        mov edi, edi
     }
 #else
     FtRuntimeRasterizeSoftwareRendererBlitKernel();

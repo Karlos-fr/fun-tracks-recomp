@@ -18,6 +18,9 @@ import pathlib
 import subprocess
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import harness_script as hs  # noqa: E402
+
 HERE = pathlib.Path(__file__).resolve().parent
 DEFAULT_RECOMP = HERE.parents[1] / "build" / "windows-x86" / "Release" / "fun_tracks_legacy.exe"
 
@@ -27,7 +30,8 @@ def run_recomp(exe: pathlib.Path, scenario: pathlib.Path, game: pathlib.Path,
     output.mkdir(parents=True, exist_ok=True)
     environment = dict(os.environ, __COMPAT_LAYER="DWM8And16BitMitigation",
                        FT_HARNESS_SCRIPT=str(scenario), FT_HARNESS_OUTPUT=str(output))
-    result = subprocess.run([str(exe)], cwd=game, env=environment, timeout=3600)
+    with hs.fresh_saves(game):
+        result = subprocess.run([str(exe)], cwd=game, env=environment, timeout=3600)
     if result.returncode != 0:
         raise SystemExit(f"recomp : code de sortie {result.returncode}")
 

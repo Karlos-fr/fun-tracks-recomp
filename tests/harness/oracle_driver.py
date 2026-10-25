@@ -343,7 +343,8 @@ def main() -> int:
     exe = options.exe.resolve()
     run = OracleRun(exe, (options.game or exe.parent).resolve(), hs.load_scenario(options.scenario),
                     options.output, symbols)
-    result = run.run()
+    with hs.fresh_saves(run.game):
+        result = run.run()
     print(f"durée {time.time() - started:.1f} s")
     return result
 

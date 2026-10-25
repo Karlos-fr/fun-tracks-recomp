@@ -1,32 +1,84 @@
 {
   "version": 6,
-  "cmakeMinimumRequired": { "major": 3, "minor": 28, "patch": 0 },
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 28,
+    "patch": 0
+  },
   "configurePresets": [
     {
       "name": "windows-base",
       "hidden": true,
       "generator": "Visual Studio 17 2022",
       "binaryDir": "${sourceDir}/build/${presetName}",
-      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" }
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      }
     },
     {
       "name": "windows-x86",
       "displayName": "Windows 32 bits (MSVC)",
       "inherits": "windows-base",
-      "architecture": { "value": "Win32", "strategy": "set" }
+      "architecture": {
+        "value": "Win32",
+        "strategy": "set"
+      }
     },
     {
       "name": "windows-x64",
       "displayName": "Windows 64 bits (MSVC)",
       "inherits": "windows-base",
-      "architecture": { "value": "x64", "strategy": "set" }
+      "architecture": {
+        "value": "x64",
+        "strategy": "set"
+      }
+    },
+    {
+      "name": "windows-x86-asan",
+      "displayName": "Windows 32 bits, AddressSanitizer (MSVC)",
+      "inherits": "windows-base",
+      "architecture": {
+        "value": "Win32",
+        "strategy": "set"
+      },
+      "cacheVariables": {
+        "FT_SANITIZER": "address"
+      }
+    },
+    {
+      "name": "windows-x86-ubsan",
+      "displayName": "Windows 32 bits, UndefinedBehaviorSanitizer en mode piège (clang-cl, à lancer par tools/run_in_vcvars32.ps1)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "CMAKE_C_COMPILER": "clang-cl",
+        "CMAKE_CXX_COMPILER": "clang-cl",
+        "CMAKE_C_COMPILER_TARGET": "i686-pc-windows-msvc",
+        "CMAKE_CXX_COMPILER_TARGET": "i686-pc-windows-msvc",
+        "CMAKE_LINKER": "link",
+        "FT_SANITIZER": "undefined"
+      }
     },
     {
       "name": "core-check",
       "displayName": "Cœur portable : en-têtes Windows et DirectX interdits (MSVC)",
       "inherits": "windows-base",
-      "architecture": { "value": "Win32", "strategy": "set" },
-      "cacheVariables": { "FT_CORE_ONLY": "ON", "FT_FORBID_PLATFORM_HEADERS": "ON" }
+      "architecture": {
+        "value": "Win32",
+        "strategy": "set"
+      },
+      "cacheVariables": {
+        "FT_CORE_ONLY": "ON",
+        "FT_FORBID_PLATFORM_HEADERS": "ON"
+      }
     },
     {
       "name": "linux-core",
@@ -39,13 +91,41 @@
         "FT_CORE_ONLY": "ON",
         "FT_FORBID_PLATFORM_HEADERS": "ON"
       },
-      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" }
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      }
     }
   ],
   "buildPresets": [
-    { "name": "windows-x86", "configurePreset": "windows-x86", "configuration": "Release" },
-    { "name": "windows-x64", "configurePreset": "windows-x64", "configuration": "Release" },
-    { "name": "core-check", "configurePreset": "core-check", "configuration": "Release" },
-    { "name": "linux-core", "configurePreset": "linux-core" }
+    {
+      "name": "windows-x86",
+      "configurePreset": "windows-x86",
+      "configuration": "Release"
+    },
+    {
+      "name": "windows-x64",
+      "configurePreset": "windows-x64",
+      "configuration": "Release"
+    },
+    {
+      "name": "core-check",
+      "configurePreset": "core-check",
+      "configuration": "Release"
+    },
+    {
+      "name": "windows-x86-asan",
+      "configurePreset": "windows-x86-asan",
+      "configuration": "RelWithDebInfo"
+    },
+    {
+      "name": "windows-x86-ubsan",
+      "configurePreset": "windows-x86-ubsan"
+    },
+    {
+      "name": "linux-core",
+      "configurePreset": "linux-core"
+    }
   ]
 }
