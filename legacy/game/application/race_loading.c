@@ -367,7 +367,7 @@ extern int32_t g_FtGraphicsOptionByOffset4BA6E4;
 extern FtAddress32 g_FtColorLookupTableByOffset525E64;
 extern FtAddress32 g_FtSessionTrackedAllocationByOffset525E94;
 extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
-extern FtAddress32 g_sim_animation_sequence_table;
+extern FtAddress32 g_sim_level_pos_entries;
 extern long g_race_is_mip_mapping_enabled;
 extern int32_t g_FtInitializationStatusByOffset54F970;
 extern int32_t g_FtRaceModeByOffset55306C;
@@ -397,7 +397,7 @@ extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
 #define FT_COLOR_LOOKUP_TABLE g_FtColorLookupTableByOffset525E64
 #define FT_SESSION_TRACKED_ALLOCATION g_FtSessionTrackedAllocationByOffset525E94
 #define FT_MAIN_MEMORY_ARENA g_FtMainMemoryArenaByOffset55307C
-#define FT_ANIMATION_SEQUENCE_TABLE g_sim_animation_sequence_table
+#define FT_ANIMATION_SEQUENCE_TABLE g_sim_level_pos_entries
 #define FT_LEVEL_COLOR_FILE_BUFFER g_level_color_file_buffer
 #define FT_INITIALIZATION_STATUS g_FtInitializationStatusByOffset54F970
 #define FT_RACE_MODE g_FtRaceModeByOffset55306C

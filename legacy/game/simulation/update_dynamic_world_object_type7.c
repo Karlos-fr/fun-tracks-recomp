@@ -495,7 +495,7 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
             if (heading < 0.0) heading += 6.2831853071796;
         }
         /* Observed stride is 20, including the Z read at offset 20. */
-        geometry = (long *)(uintptr_t)g_sim_animated_object_count_pointer + geometry_id * 5;
+        geometry = (long *)(uintptr_t)g_sim_level_placements + geometry_id * 5;
         origin_x = 25600 + geometry[3];
         origin_y = geometry[4];
         mesh = (long *)(uintptr_t)g_level_mesh_data + geometry[1];

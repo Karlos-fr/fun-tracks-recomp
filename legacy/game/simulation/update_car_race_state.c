@@ -225,7 +225,7 @@ void ft_sim_update_car_race_state(long car_index)
         /* Bloc 04: boucle des candidats. */
         do {
             candidate_index = candidate_cursor->object_index;
-            animated_transform_table = (long *)(void *)g_sim_animated_object_transforms;
+            animated_transform_table = (long *)(void *)g_sim_level_object_transforms;
 
             /* Lecture etroite volatile : l original charge X (puis Y) dans un
              * registre et le convertit via +0x48 ; Z reste un FILD direct. */
@@ -241,7 +241,7 @@ void ft_sim_update_car_race_state(long car_index)
                     }
 
                     animated_count_table =
-                        (long *)(void *)g_sim_animated_object_count_pointer;
+                        (long *)(void *)g_sim_level_placements;
                     animated_type = animated_count_table[candidate_index * 5 + 2];
                     if (300 != animated_type) {
                         goto fallback_renderer_lookup;
@@ -299,7 +299,7 @@ void ft_sim_update_car_race_state(long car_index)
                     do {
                         candidate_index = candidate_cursor->object_index;
                         animated_transform_table =
-                            (long *)(void *)g_sim_animated_object_transforms;
+                            (long *)(void *)g_sim_level_object_transforms;
 
                         temp_integer_48 =
                             animated_transform_table[candidate_index * 8 + 1];

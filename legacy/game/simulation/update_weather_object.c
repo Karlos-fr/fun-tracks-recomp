@@ -369,7 +369,7 @@ weather_motion:
         } else {
             eax_value = FT_WEATHER_OBJECT_UPDATE_I((*(FtAddress32 *)(g_track_region_name + 0x20)) + (camera_index_14 + camera_index_14 * 2) * 8);
         }
-        eax_value = g_sim_animated_object_count_pointer + eax_value * 20;
+        eax_value = g_sim_level_placements + eax_value * 20;
         edi_value = FT_WEATHER_OBJECT_UPDATE_I(eax_value + 12) + 25600;
         ebx_value = -FT_WEATHER_OBJECT_UPDATE_I(eax_value + 16);
         ebp_value = FT_WEATHER_OBJECT_UPDATE_I(eax_value + 20) + 25600;

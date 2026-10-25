@@ -117,7 +117,7 @@ extern void ft_app_build_nested_allocation_record_from_level_mesh(
     unsigned int *mesh_record,
     int mode);
 extern unsigned long *g_level_mesh_data;
-extern FtAddress32 g_sim_animated_object_count_pointer;
+extern FtAddress32 g_sim_level_placements;
 extern int sprintf(char *destination, const char *format, ...);
 #include <stdlib.h>
 extern int ft_audio_initialize_sound_system(void *configuration);

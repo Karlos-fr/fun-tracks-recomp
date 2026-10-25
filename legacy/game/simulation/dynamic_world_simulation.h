@@ -81,7 +81,7 @@ extern FtAddress32 g_FtObservedAbsoluteData_0054F904;
 extern long g_sim_active_car_count;
 extern FtAddress32 g_car_state_base;
 extern FtAddress32 g_car_motion_base;
-extern FtAddress32 g_sim_animated_object_transforms;
+extern FtAddress32 g_sim_level_object_transforms;
 extern unsigned char g_FtObservedAbsoluteData_004CD848[64];
 extern long g_FtDynamicEffectCommand[25];
 extern unsigned char g_FtObservedAbsoluteData_00497CE8[752];
@@ -98,7 +98,7 @@ extern long ft_diag_debug_log(const char *format, ...);
 #define FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 ((unsigned char *)g_FtObservedAbsoluteData_0054F904)
 #define FT_UPDATE_COLLISION_OBJECT_CARS_29A40 ((unsigned char *)g_car_state_base)
 #define FT_UPDATE_COLLISION_OBJECT_BODIES_29A40 ((unsigned char *)g_car_motion_base)
-#define FT_UPDATE_COLLISION_OBJECT_SPATIAL_29A40 ((unsigned char *)g_sim_animated_object_transforms)
+#define FT_UPDATE_COLLISION_OBJECT_SPATIAL_29A40 ((unsigned char *)g_sim_level_object_transforms)
 #define FT_UPDATE_COLLISION_OBJECT_L(ptr, off) (*(long *)(void *)((unsigned char *)(ptr) + (off)))
 #define FT_UPDATE_COLLISION_OBJECT_F(ptr, off) (*(float *)(void *)((unsigned char *)(ptr) + (off)))
 #define FT_UPDATE_COLLISION_OBJECT_D(ptr, off) (*(double *)(void *)((unsigned char *)(ptr) + (off)))
@@ -135,7 +135,7 @@ typedef struct FtWorldObjectSoundPosition {
 extern FtActiveSoundVoicePartial *ft_audio_resolve_sound_voice_handle(long handle);
 extern long g_FtWorldRecordCountByOffset563CF0;
 extern uint8_t g_FtObservedAbsoluteData_00553070[12];
-extern FtAddress32 g_sim_animation_sequence_table;
+extern FtAddress32 g_sim_level_pos_entries;
 extern unsigned char g_FtObservedAbsoluteData_00553084[4];
 extern long g_FtRaceModeByOffset55306C;
 extern long g_app_selected_track_index;
@@ -153,7 +153,7 @@ enum {
 #define FT_WORLD_OBJECT_SOUND_VOICES_DOUBLE_AT(address) (*(double *)(uintptr_t)(address))
 #define FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_COUNT g_FtWorldRecordCountByOffset563CF0
 #define FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_TABLE (*(FtAddress32 *)(g_FtObservedAbsoluteData_00553070 + 0x8))
-#define FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_SEQUENCE_TABLE g_sim_animation_sequence_table
+#define FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_SEQUENCE_TABLE g_sim_level_pos_entries
 #define FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_REQUIRE_SEQUENCE (*(long *)g_FtObservedAbsoluteData_00553084)
 #define FT_WORLD_OBJECT_SOUND_VOICES_RACE_MODE g_FtRaceModeByOffset55306C
 #define FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_BASE g_car_state_base
@@ -161,7 +161,7 @@ enum {
 #define FT_WORLD_OBJECT_SOUND_VOICES_ROUTE_REFERENCE_VARIANT g_car_sound_reference_variant
 #define FT_WORLD_OBJECT_SOUND_VOICES_TRACK_REFERENCE_TABLE g_car_sound_track_references
 #define FT_WORLD_OBJECT_SOUND_VOICES_OBSERVED_CAR_INDEX g_app_observed_car_index
-#define FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_POSITION_BASE g_sim_animated_object_transforms
+#define FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_POSITION_BASE g_sim_level_object_transforms
 #define FT_WORLD_OBJECT_SOUND_VOICES_DISTANCE_GATE_VALUE g_dynamic_world_object_distance_gate_value
 #define FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_FLAG_OFFSET offsetof(FtSimCar, has_finished)
 #define FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_STRIDE sizeof(FtSimCar)
@@ -194,7 +194,7 @@ typedef struct FtEmitterTransform {
 } FtEmitterTransform;
 #define FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_BASE ((unsigned char *)(uintptr_t)g_FtDynamicObjectEmitterTable)
 #define FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_RECORD ((FtDynamicEmitterRecord *)(void *)(FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_BASE + table_offset))
-#define FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_TRANSFORM_BASE ((unsigned char *)(uintptr_t)g_sim_animated_object_transforms)
+#define FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_TRANSFORM_BASE ((unsigned char *)(uintptr_t)g_sim_level_object_transforms)
 #define FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_TRANSFORM_RECORD ((FtEmitterTransform *)(void *)(FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_TRANSFORM_BASE + (object_index << 5)))
 
 
@@ -202,7 +202,7 @@ typedef struct FtEmitterTransform {
 extern uint8_t g_FtObservedAbsoluteData_00525E68[44];
 #define FT_UPDATE_TRACK_EFFECT_EMITTERS_TRACK_EMITTER_STRIDE_42B5D0 0x10
 #define FT_UPDATE_TRACK_EFFECT_EMITTERS_TRACK_EMITTER_BASE_42B5D0 ((unsigned char *)(*(FtAddress32 *)(g_FtObservedAbsoluteData_00525E68 + 0x4)))
-#define FT_UPDATE_TRACK_EFFECT_EMITTERS_ANIMATED_OBJECT_BASE_42B5D0 ((unsigned char *)g_sim_animated_object_transforms)
+#define FT_UPDATE_TRACK_EFFECT_EMITTERS_ANIMATED_OBJECT_BASE_42B5D0 ((unsigned char *)g_sim_level_object_transforms)
 #define FT_UPDATE_TRACK_EFFECT_EMITTERS_L42B5(ptr_, off_) (*(long *)(void *)((ptr_) + (off_)))
 #define FT_UPDATE_TRACK_EFFECT_EMITTERS_ENTRY42B5(off_) FT_UPDATE_TRACK_EFFECT_EMITTERS_L42B5(FT_UPDATE_TRACK_EFFECT_EMITTERS_TRACK_EMITTER_BASE_42B5D0 + entry_offset, (off_))
 #define FT_UPDATE_TRACK_EFFECT_EMITTERS_ANIM42B5(off_) FT_UPDATE_TRACK_EFFECT_EMITTERS_L42B5(FT_UPDATE_TRACK_EFFECT_EMITTERS_ANIMATED_OBJECT_BASE_42B5D0 + object_offset, (off_))
@@ -551,7 +551,7 @@ extern long g_keyboard_cheat_toggle_flags[28];
 extern unsigned char g_app_flying_parts_smoke_frames[400];
 extern FtAddress32 g_sim_car_camera_base;
 extern long g_FtRaceParticipantCountByOffset5287F8;
-extern FtAddress32 g_sim_animated_object_count_pointer;
+extern FtAddress32 g_sim_level_placements;
 extern FtAddress32 g_level_mesh_data;
 #pragma pack(push, 4)
 typedef union FtType3DoubleWords { double value; long words[2]; } FtType3DoubleWords;
@@ -1049,9 +1049,9 @@ extern int32_t g_app_quantized_curve_lookup[200];
 
 /* animated object views. */
 #define FT_ANIMATED_OBJECT_ANIMATED_OBJECT_COUNT \
-    (*(int32_t *)(uintptr_t)g_sim_animated_object_count_pointer)
-#define FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS g_sim_animated_object_transforms
-#define FT_ANIMATED_OBJECT_ANIMATION_SEQUENCE_TABLE g_sim_animation_sequence_table
+    (*(int32_t *)(uintptr_t)g_sim_level_placements)
+#define FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS g_sim_level_object_transforms
+#define FT_ANIMATED_OBJECT_ANIMATION_SEQUENCE_TABLE g_sim_level_pos_entries
 
 /* Canonical entry points. */
 void ft_sim_accumulate_segment_intersection2d(

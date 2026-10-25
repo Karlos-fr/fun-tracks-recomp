@@ -314,9 +314,9 @@ void ft_sim_initialize_race_cars_and_wheels(void)
         do {
             if (g_sim_active_car_count != 1) {
                 start_offset = *FT_LONG_PTR((*(FtAddress32 *)(g_track_region_name + 0x20))) * 20;
-                origin_x = (double)(*FT_LONG_PTR(g_sim_animated_object_count_pointer + start_offset + 12) + 25600);
-                origin_y = (double)(30 - *FT_LONG_PTR(g_sim_animated_object_count_pointer + start_offset + 16));
-                origin_z = (double)(*FT_LONG_PTR(g_sim_animated_object_count_pointer + start_offset + 20) + 25600);
+                origin_x = (double)(*FT_LONG_PTR(g_sim_level_placements + start_offset + 12) + 25600);
+                origin_y = (double)(30 - *FT_LONG_PTR(g_sim_level_placements + start_offset + 16));
+                origin_z = (double)(*FT_LONG_PTR(g_sim_level_placements + start_offset + 20) + 25600);
                 angle = ft_math_wrap_radians(FT_DIRECTION_HEADING - FT_PI_OVER_TWO);
                 rank = FT_START_RANK(car_index);
                 half_rank = rank / 2;
@@ -328,9 +328,9 @@ void ft_sim_initialize_race_cars_and_wheels(void)
                     (double)lateral * cos(FT_DIRECTION_HEADING - FT_PI_OVER_TWO));
             } else {
                 start_offset = *FT_LONG_PTR((*(FtAddress32 *)(g_track_region_name + 0x20))) * 20;
-                origin_x = (double)(*FT_LONG_PTR(g_sim_animated_object_count_pointer + start_offset + 12) + 25600);
-                origin_y = (double)(40 - *FT_LONG_PTR(g_sim_animated_object_count_pointer + start_offset + 16));
-                origin_z = (double)(*FT_LONG_PTR(g_sim_animated_object_count_pointer + start_offset + 20) + 25600);
+                origin_x = (double)(*FT_LONG_PTR(g_sim_level_placements + start_offset + 12) + 25600);
+                origin_y = (double)(40 - *FT_LONG_PTR(g_sim_level_placements + start_offset + 16));
+                origin_z = (double)(*FT_LONG_PTR(g_sim_level_placements + start_offset + 20) + 25600);
                 angle = ft_math_wrap_radians(FT_DIRECTION_HEADING - FT_PI_OVER_TWO);
                 origin_x = origin_x + cos(FT_DIRECTION_HEADING - FT_PI_OVER_TWO) * FT_START_DISTANCE;
                 origin_z = origin_z + (sin(FT_DIRECTION_HEADING - FT_PI_OVER_TWO) * FT_START_DISTANCE);

@@ -59,8 +59,8 @@ typedef struct FtSimTrackObjectEntry {
 typedef struct FtCarMeshAssetPartial { long vertex_count_00; long polygon_count_04; long data_08[1]; } FtCarMeshAssetPartial;
 typedef struct FtCarMeshBufferPartial { long vertex_count_00; long polygon_count_04; long data_08[(0x1f40-8)/4]; } FtCarMeshBufferPartial;
 #pragma pack(pop)
-extern FtAddress32 g_sim_animated_object_transforms;
-extern FtAddress32 g_sim_animated_object_count_pointer;
+extern FtAddress32 g_sim_level_object_transforms;
+extern FtAddress32 g_sim_level_placements;
 extern long g_app_selected_track_index;
 extern long g_FtRaceModeByOffset55306C;
 extern long g_FtRaceModeByOffset552F10;
@@ -371,11 +371,13 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_UPDATE_CAR_MESH_STATE_PARTICIPANT_BASE_35910 ((unsigned char *)(uintptr_t)g_race_participant_base)
 
-#define FT_UPDATE_CAR_MESH_STATE_TABLE_552F60_35910 ((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20)))
+/** Segments de la piste chargée (adresse rangée au mot +0x20 du bloc g_track_region_name). */
+#define FT_SIM_TRACK_SEGMENTS ((FtSimTrackSegment *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20)))
 
 #define FT_UPDATE_CAR_MESH_STATE_TABLE_552E40_35910 ((unsigned char *)(uintptr_t)g_world_object_component_table)
 
-#define FT_UPDATE_CAR_MESH_STATE_TRACK_RECORDS_35910 ((unsigned char *)(uintptr_t)g_sim_animated_object_count_pointer)
+/** Placements du niveau chargé. */
+#define FT_SIM_LEVEL_PLACEMENTS ((FtSimPlacementTable *)(uintptr_t)g_sim_level_placements)
 
 #define FT_UPDATE_CAR_MESH_STATE_LEVEL_MESH_35910 ((unsigned char *)(uintptr_t)g_level_mesh_data)
 
@@ -431,17 +433,15 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
  * reloads the car base in EAX as in the original, without an extra EBX base. */
 #define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_CAR ((FtSimCar *)(g_car_state_base + car_offset))
 
-#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_BODY ((unsigned char *)(uintptr_t)g_car_world_object_base + object_offset)
+#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_BODY ((FtAnimatedObjectTransform *)((unsigned char *)(uintptr_t)g_car_world_object_base + object_offset))
 
-#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_WHEEL ((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x7c)) + wheel_offset)
+#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_WHEEL ((FtAnimatedObjectTransform *)((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x7c)) + wheel_offset))
 
-#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_SECONDARY ((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x30)) + object_offset)
+#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_SECONDARY ((FtAnimatedObjectTransform *)((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x30)) + object_offset))
 
-#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_SHADOW ((unsigned char *)(uintptr_t)g_FtCarObjectTransformRecordBaseByOffset552F20 + object_offset)
+#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_SHADOW ((FtAnimatedObjectTransform *)((unsigned char *)(uintptr_t)g_FtCarObjectTransformRecordBaseByOffset552F20 + object_offset))
 
-#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_NAME ((unsigned char *)(uintptr_t)*(FtAddress32 *)(void *)(g_FtObservedAbsoluteData_00553780+8) + object_offset)
-
-#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_PARTICIPANT ((unsigned char *)(uintptr_t)g_race_participant_base + participant_offset)
+#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_NAME ((FtAnimatedObjectTransform *)((unsigned char *)(uintptr_t)*(FtAddress32 *)(void *)(g_FtObservedAbsoluteData_00553780+8) + object_offset))
 
 #define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_POINT_COUNTS ((long *)(uintptr_t)*(FtAddress32 *)(void *)g_FtObservedAbsoluteData_00563DAC)
 
@@ -454,7 +454,7 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 #define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_MOVE_DISABLED g_keyboard_cheat_toggle_flags[4]
 
 #define FT_CAR_HEADING_ALIGNMENT_TRACK_DIRECTION_RECORDS \
-    ((FtTrackDirectionRecordPartial *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20)))
+    ((FtSimTrackSegment *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20)))
 
 #define FT_CAR_HEADING_ALIGNMENT_CAR_HEADING_RECORDS \
     ((FtSimCar *)(uintptr_t)g_car_state_base)
@@ -700,12 +700,6 @@ typedef struct FtSurfaceLookupMesh {
 #pragma pack(push, 4)
 #pragma pack(pop)
 #pragma pack(push, 4)
-typedef struct FtTrackDirectionRecordPartial {
-    uint32_t unknown_00;
-    double forward_heading_04;
-    uint32_t unknown_0c;
-    double reverse_heading_10;
-} FtTrackDirectionRecordPartial;
 
 
 #pragma pack(pop)

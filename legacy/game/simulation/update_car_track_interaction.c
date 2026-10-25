@@ -167,7 +167,7 @@ void ft_sim_draw_bitmap_font_text_to_8bit_surface(
 #define FT_ENVIRONMENT_PRIMARY_INDEX (*(short *)(void *)(g_FtObservedAbsoluteData_005C2F20))
 #define FT_ENVIRONMENT_SECONDARY_INDEX (*(short *)(void *)(g_FtObservedAbsoluteData_005C2F20 + 2))
 #define FT_ENVIRONMENT_DETAIL_TABLE (*(FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005C2F20 + 8))
-#define FT_TRACK_DIRECTIONS FT_PTR(FtTrackDirectionRecord, (*(FtAddress32 *)(g_track_region_name + 0x20)))
+#define FT_TRACK_DIRECTIONS FT_PTR(FtSimTrackSegment, (*(FtAddress32 *)(g_track_region_name + 0x20)))
 #define FT_PARTICIPANTS FT_PTR(FtSimRaceParticipant, g_race_participant_base)
 #define FT_TRACK_INTERACTION_MODE \
     g_settings_race.difficulty
@@ -188,7 +188,7 @@ void ft_sim_update_car_track_interaction(char car_index)
     int car_offset;
     FtTrackInteractionEnvironmentEntry *environment;
     FtTrackInteractionRoadDetail *road_detail;
-    FtTrackDirectionRecord *direction_record;
+    FtSimTrackSegment *direction_record;
     long work_offset;
     long selected_direction;
     int signed_direction;
@@ -311,8 +311,8 @@ direction_selected:
                 work = (FtTrackInteractionWorkRecord *)(void *)(FT_BYTE_PTR(g_FtWorkAllocationByOffset5C2DE8) + (((input_index << 5) - input_index) << 2));
                 if (work->field_66 == 0) {
                     direction_record = &FT_TRACK_DIRECTIONS[direction_index];
-                    if (direction_record->forward_value_00 ==
-                            direction_record->reverse_value_0c) {
+                    if (direction_record->forward_placement ==
+                            direction_record->reverse_placement) {
                         if (work->field_58 < 0.0) {
                             selected_side = 1;
                         } else {
@@ -328,8 +328,8 @@ direction_selected:
                 work = (FtTrackInteractionWorkRecord *)(void *)(FT_BYTE_PTR(g_FtWorkAllocationByOffset5C2DE8) + (((input_index << 5) - input_index) << 2));
                 if (work->field_66 == 0) {
                     direction_record = &FT_TRACK_DIRECTIONS[direction_index];
-                    if (direction_record->forward_value_00 ==
-                            direction_record->reverse_value_0c) {
+                    if (direction_record->forward_placement ==
+                            direction_record->reverse_placement) {
                         if (work->field_58 > 0.0) {
                             selected_side = 1;
                         } else {

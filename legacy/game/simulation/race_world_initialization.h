@@ -71,7 +71,7 @@ extern int32_t g_sim_participant0_speed_range_flag;
 extern int32_t g_sim_participant1_speed_range_flag;
 extern uint8_t g_FtObservedAbsoluteData_00525E18[40];
 extern uint8_t g_FtOpaqueZeroFillRegion_00525E50[8];
-extern FtAddress32 g_sim_animated_object_count_pointer;
+extern FtAddress32 g_sim_level_placements;
 extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
 extern FtAddress32 ft_platform_allocate_named_memory_arena_block(
     int32_t arena_index,
@@ -89,13 +89,13 @@ extern long g_FtRaceModeByOffset55306C;
 extern long g_race_display_mode_code;
 extern long g_race_render_configuration_index;
 extern long g_sim_opponent_configuration_index;
-extern FtAddress32 g_sim_animated_object_transforms;
+extern FtAddress32 g_sim_level_object_transforms;
 extern long g_FtWorldRecordCountByOffset54F954;
 extern long g_FtWorldRecordCountByOffset563CF0;
 extern long g_FtWorldRecordCountByOffset563D78;
 extern FtAddress32 g_level_mesh_data;
 extern long g_app_selected_track_index;
-extern FtAddress32 g_sim_animation_sequence_table;
+extern FtAddress32 g_sim_level_pos_entries;
 extern FtAddress32 g_car_state_base;
 extern FtAddress32 g_car_world_object_base;
 extern FtAddress32 g_race_participant_base;

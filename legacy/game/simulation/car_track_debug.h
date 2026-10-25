@@ -97,12 +97,6 @@ typedef struct FtTrackInteractionRoadDetail {
 } FtTrackInteractionRoadDetail;
 #pragma pack(pop)
 #pragma pack(push, 4)
-typedef struct FtTrackDirectionRecord {
-    long forward_value_00;        /* 0x00 */
-    double forward_heading_04;    /* 0x04 */
-    long reverse_value_0c;        /* 0x0C */
-    double reverse_heading_10;    /* 0x10 */
-} FtTrackDirectionRecord;
 #pragma pack(pop)
 #pragma pack(push, 4)
 #pragma pack(pop)

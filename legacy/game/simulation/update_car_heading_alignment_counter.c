@@ -25,9 +25,9 @@ void ft_sim_update_car_heading_alignment_counter(
     direction_index = FT_CAR_HEADING_ALIGNMENT_CAR_HEADING_RECORDS[car_index].track_segment;
     target_heading =
         (direction_index >= 0) ?
-            FT_CAR_HEADING_ALIGNMENT_TRACK_DIRECTION_RECORDS[direction_index].forward_heading_04 -
+            FT_CAR_HEADING_ALIGNMENT_TRACK_DIRECTION_RECORDS[direction_index].forward_heading_rad -
                 1.5707963267949 :
-            FT_CAR_HEADING_ALIGNMENT_TRACK_DIRECTION_RECORDS[abs(direction_index)].reverse_heading_10 -
+            FT_CAR_HEADING_ALIGNMENT_TRACK_DIRECTION_RECORDS[abs(direction_index)].reverse_heading_rad -
                 1.5707963267949;
     target_heading =
         ft_math_wrap_to_period(

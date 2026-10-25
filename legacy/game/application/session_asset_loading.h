@@ -34,7 +34,7 @@ extern char g_FtString00497250[];
 extern char g_FtString00497260[];
 extern char g_FtString00497270[];
 
-extern FtAddress32 g_sim_animated_object_count_pointer;
+extern FtAddress32 g_sim_level_placements;
 extern FtAddress32 g_car_placement_data;
 extern FtAddress32 g_level_mesh_data;
 extern FtAddress32 g_car_mesh_data;

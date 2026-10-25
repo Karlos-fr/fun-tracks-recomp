@@ -298,7 +298,7 @@ void ft_app_apply_race_renderer_resource_set(void)
 #define FT_RACE_LIMIT_TABLE_005A2098 \
     ((long *)(void *)(g_FtOpaqueZeroFillRegion_005A2070 + 40))
 #define FT_LEVEL_MESH_DATA g_level_mesh_data
-#define FT_PLACEMENT_MESH_RECORD_TABLE g_sim_animated_object_count_pointer
+#define FT_PLACEMENT_MESH_RECORD_TABLE g_sim_level_placements
 
 /* Origine : 0x0041F8E0 ResetRaceTimingState. */
 void ft_app_reset_race_timing_state(void)

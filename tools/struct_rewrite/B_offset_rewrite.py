@@ -147,6 +147,9 @@ def main() -> int:
             left.append(f"{line}: décalage non constant : {text[match.start():end]}")
             continue
         offset += options.base_offset
+        if offset < 0:
+            left.append(f"{line}: décalage négatif : {text[match.start():end]}")
+            continue
         record_size = table[-1][1]
         element = offset // record_size
         offset -= element * record_size

@@ -34,6 +34,35 @@ typedef struct FtSimTrackContact {
     long object_kind;    /**< Genre de l'objet : moins de 100 piste, 300 à 349 objet spécial. */
 } FtSimTrackContact;
 
+/** Un objet placé sur le circuit (fichier de placement du niveau ou des voitures), 20 octets. */
+typedef struct FtSimPlacement {
+    long mesh_index;   /**< +0x00, Index du maillage dans les données de maillage chargées. */
+    long kind;         /**< +0x04, Genre de l'objet (piste, objet animé 150 à 199, son 400 à 499...). */
+    long x;            /**< +0x08, Position, à décaler de 25600 pour le monde. */
+    long y;            /**< +0x0C, Hauteur, mesurée vers le bas. */
+    long z;            /**< +0x10, Position, à décaler de 25600 pour le monde. */
+} FtSimPlacement;
+
+/** Table de placement : nombre d'objets puis les objets. */
+typedef struct FtSimPlacementTable {
+    long count;
+    FtSimPlacement records[1]; /**< count enregistrements en réalité. */
+} FtSimPlacementTable;
+
+/**
+ * Segment de la piste : les deux sens de parcours, chacun avec son objet de piste et sa
+ * direction (24 octets). Un segment négatif dans FtSimCar désigne le sens inverse.
+ *
+ * Origine : tableau pointé par le mot +0x20 du bloc g_track_region_name, rempli au chargement
+ * du circuit ; un par segment (g_FtRaceParticipantCountByOffset5287F8 segments).
+ */
+typedef struct FtSimTrackSegment {
+    long forward_placement;      /**< +0x00, Objet de piste du sens normal (index de placement). */
+    double forward_heading_rad;  /**< +0x04, Direction de la route dans le sens normal (+ pi/2). */
+    long reverse_placement;      /**< +0x0C, Objet de piste du sens inverse ; égal au précédent sur une route sans voies séparées. */
+    double reverse_heading_rad;  /**< +0x10, Direction de la route dans le sens inverse (+ pi/2). */
+} FtSimTrackSegment;
+
 /** Une voiture de la course : enregistrement d'origine de 0x484C octets. */
 typedef struct FtSimCar {
     double position_x;                               /**< +0x0000, Position dans le monde (unités du monde, +25600 au centre de la carte). */
@@ -204,6 +233,8 @@ typedef struct FtSimCar {
 #pragma pack(pop)
 
 typedef char FtSimTrackContactSizeCheck[(sizeof(FtSimTrackContact) == 64) ? 1 : -1];
+typedef char FtSimPlacementSizeCheck[(sizeof(FtSimPlacement) == 20) ? 1 : -1];
+typedef char FtSimTrackSegmentSizeCheck[(sizeof(FtSimTrackSegment) == 24) ? 1 : -1];
 typedef char FtSimCarSizeCheck[(sizeof(FtSimCar) == 0x484C) ? 1 : -1];
 typedef char FtSimCarTurboCheck[(offsetof(FtSimCar, turbo_charge) == 0x534) ? 1 : -1];
 typedef char FtSimCarProbeSpreadCheck[(offsetof(FtSimCar, probe_spread) == 0x5CC) ? 1 : -1];
