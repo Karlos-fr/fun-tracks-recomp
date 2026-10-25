@@ -557,19 +557,19 @@ void ft_app_render_race_frame(double delta)
                 (FT_FRAME_VARIANT == 1 && FT_FRAME_LONG(FT_FRAME_CAR(0), 0x528) == 1 && FT_FRAME_LONG(FT_FRAME_CAR(1), 0x528) == 1))) {
         if (FT_FRAME_CYCLE != 3) {
             record = FT_FRAME_TRACK * 3 + FT_FRAME_CYCLE;
-            camera_x = FT_FRAME_CAMERA(record).position_00;
+            camera_x = FT_FRAME_CAMERA(record).x;
             bob = sin(g_ghost_frame_time * 0.05) * 8.0;
-            camera_z = FT_FRAME_CAMERA(record).position_08;
-            camera_pitch = FT_FRAME_CAMERA(record).field_0c * 1.8e+02f * 3.1830988618379;
-            camera_y = bob + FT_FRAME_CAMERA(record).field_04;
-            camera_yaw = FT_FRAME_CAMERA(record).field_10 * 1.8e+02f * 3.1830988618379;
+            camera_z = FT_FRAME_CAMERA(record).z;
+            camera_pitch = FT_FRAME_CAMERA(record).pitch_rad * 1.8e+02f * 3.1830988618379;
+            camera_y = bob + FT_FRAME_CAMERA(record).y;
+            camera_yaw = FT_FRAME_CAMERA(record).yaw_rad * 1.8e+02f * 3.1830988618379;
             if (FT_FRAME_VARIANT == 1 && FT_FRAME_SINGLE == 0) {
                 record = FT_FRAME_TRACK * 3;
-                secondary_x = FT_FRAME_CAMERA(record).position_00;
-                secondary_y = FT_FRAME_CAMERA(record).field_04 + bob;
-                secondary_z = FT_FRAME_CAMERA(record).position_08;
-                secondary_pitch = FT_FRAME_CAMERA(record).field_0c * 1.8e+02f * 3.1830988618379;
-                secondary_yaw = FT_FRAME_CAMERA(record).field_10 * 1.8e+02f * 3.1830988618379;
+                secondary_x = FT_FRAME_CAMERA(record).x;
+                secondary_y = FT_FRAME_CAMERA(record).y + bob;
+                secondary_z = FT_FRAME_CAMERA(record).z;
+                secondary_pitch = FT_FRAME_CAMERA(record).pitch_rad * 1.8e+02f * 3.1830988618379;
+                secondary_yaw = FT_FRAME_CAMERA(record).yaw_rad * 1.8e+02f * 3.1830988618379;
             }
         } else {
             FT_FRAME_SELECTION = ft_app_update_observed_car_selection();
@@ -577,15 +577,15 @@ void ft_app_render_race_frame(double delta)
                 FT_FRAME_CYCLE = 0;
                 FT_FRAME_VIEWED = 0;
                 record = FT_FRAME_TRACK * 3;
-                scratch_x = FT_FRAME_CAMERA(record).position_00;
+                scratch_x = FT_FRAME_CAMERA(record).x;
                 camera_x = scratch_x;
-                scratch_y = sin(g_ghost_frame_time * 0.05) * 8.0 + FT_FRAME_CAMERA(record).field_04;
-                scratch_z = FT_FRAME_CAMERA(record).position_08;
+                scratch_y = sin(g_ghost_frame_time * 0.05) * 8.0 + FT_FRAME_CAMERA(record).y;
+                scratch_z = FT_FRAME_CAMERA(record).z;
                 camera_y = scratch_y;
                 camera_z = scratch_z;
-                scratch_pitch = FT_FRAME_CAMERA(record).field_0c * 1.8e+02f * 3.1830988618379;
+                scratch_pitch = FT_FRAME_CAMERA(record).pitch_rad * 1.8e+02f * 3.1830988618379;
                 camera_pitch = scratch_pitch;
-                scratch_yaw = FT_FRAME_CAMERA(record).field_10 * 1.8e+02f * 3.1830988618379;
+                scratch_yaw = FT_FRAME_CAMERA(record).yaw_rad * 1.8e+02f * 3.1830988618379;
                 camera_yaw = scratch_yaw;
                 if (FT_FRAME_VARIANT == 1 && FT_FRAME_SINGLE == 0) {
                     secondary_x = scratch_x; secondary_y = scratch_y; secondary_z = scratch_z;
@@ -2229,7 +2229,7 @@ long ft_app_update_race_results_presentation(void)
 
         /* Height-derived anchors are stored in the same scratch DWORDs used
          * by the original FPO frame. */
-        *(long *)&local.unknown04[4] = (*(long *)(unsigned char *)&g_frame_height) / 2;
+        local.center_y = (*(long *)(unsigned char *)&g_frame_height) / 2;
         *(long *)&local.swap_name[4] = (*(long *)(unsigned char *)&g_frame_height) / 8;
 
         /* Choose which of cars 0/1 is displayed first from their current
@@ -2265,7 +2265,7 @@ long ft_app_update_race_results_presentation(void)
             else if (g_race_result_order[4] == display_car) order_pos = 4;
             else if (g_race_result_order[5] == display_car) order_pos = 5;
 
-            y_anchor = *(long *)&local.unknown04[4] - *(long *)&local.swap_name[4];
+            y_anchor = local.center_y - *(long *)&local.swap_name[4];
             local.position_x = 0x2800;
             local.position_y = (y_anchor - 13) << 8;
             g_race_sprite_scale = (g_graphics_mode_selection == 0) ? 0.5f : 1.0f;
@@ -2319,7 +2319,7 @@ long ft_app_update_race_results_presentation(void)
             else if (g_race_result_order[5] == display_car) order_pos = 5;
 
             local.position_x = 0x2800;
-            local.position_y = (*(long *)&local.unknown04[4] + *(long *)&local.swap_name[4] + 25) << 8;
+            local.position_y = (local.center_y + *(long *)&local.swap_name[4] + 25) << 8;
             g_race_sprite_scale = (g_graphics_mode_selection == 0) ? 0.5f : 1.0f;
             g_race_sprite_rotation = 0.0f;
             if (order_pos < 3) {
@@ -2328,11 +2328,11 @@ long ft_app_update_race_results_presentation(void)
                     &local.position_x, &g_race_sprite_scale);
             }
             local.position_x = 0x4600;
-            local.position_y = (*(long *)&local.unknown04[4] + *(long *)&local.swap_name[4] + 15) << 8;
+            local.position_y = (local.center_y + *(long *)&local.swap_name[4] + 15) << 8;
             ft_render_draw_software_resource(
                 g_race_resource_handles[order_pos + 69], &local.position_x, 0);
 
-            ft_gfx_append_region_node(100, 0, 45, *(long *)&local.unknown04[4] + *(long *)&local.swap_name[4] + 7, 0);
+            ft_gfx_append_region_node(100, 0, 45, local.center_y + *(long *)&local.swap_name[4] + 7, 0);
             ft_gfx_render_region_node_chain_to_buffer(g_race_large_work_buffer, 0x140);
             ft_gfx_reset_region_node_chain();
 
@@ -2340,19 +2340,19 @@ long ft_app_update_race_results_presentation(void)
             sprintf(local.message, "%s",
                 (char *)(unsigned long)g_race_participant_base + participant_offset + 0x3c);
             FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 1;
-            ft_render_lft_text(local.message, g_app_system_font_handles[1], 135, *(long *)&local.unknown04[4] + *(long *)&local.swap_name[4] + 19);
+            ft_render_lft_text(local.message, g_app_system_font_handles[1], 135, local.center_y + *(long *)&local.swap_name[4] + 19);
             FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 0;
 
             sprintf(local.message, g_app_points_format_by_language,
                 g_race_track_scores[display_car] + g_race_points_by_place[*(long *)((unsigned char *)(unsigned long)g_car_state_base +
                     display_car * 0x484c + 0x3a0) - 1]);
             text_width = ft_render_measure_lft_text_width(local.message, g_app_system_font_handles[1]);
-            ft_gfx_append_region_node(175, 0, text_width, *(long *)&local.unknown04[4] + *(long *)&local.swap_name[4] + 7, 0);
+            ft_gfx_append_region_node(175, 0, text_width, local.center_y + *(long *)&local.swap_name[4] + 7, 0);
             ft_gfx_render_region_node_chain_to_buffer(g_race_large_work_buffer, 0x140);
             ft_gfx_reset_region_node_chain();
             FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 1;
             ft_render_lft_text(local.message, g_app_system_font_handles[1],
-                188 + text_width / 2, *(long *)&local.unknown04[4] + *(long *)&local.swap_name[4] + 19);
+                188 + text_width / 2, local.center_y + *(long *)&local.swap_name[4] + 19);
             FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 0;
         }
 
@@ -2540,7 +2540,7 @@ void __cdecl ft_app_render_race_results_screen(void)
     /* Build the original local rank-to-car map (not consumed later here). */
     for (i = 0; g_race_result_row_count > i; ++i) {
         for (j = 0; j < g_sim_active_car_count; ++j) {
-            if ((*(Car * *)(unsigned char *)&g_car_state_base)[j].rank - i == 1) break;
+            if (((FtSimCar *)(uintptr_t)g_car_state_base)[j].finish_position - i == 1) break;
         }
         if (j < g_sim_active_car_count) order[i] = j;
     }

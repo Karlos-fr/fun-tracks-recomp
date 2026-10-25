@@ -30,7 +30,7 @@ void ft_app_process_race_frame_input_and_state(void)
     long handled;
     long participant_offset;
     long cursor_key;
-    FtRaceCarState20EA0 *car;
+    FtSimCar *car;
     long byte_index;
     long *participant_flag;
     long participant_index;
@@ -214,13 +214,13 @@ void ft_app_process_race_frame_input_and_state(void)
                     g_race_results_screen_step = 8;
                 }
             } else if (g_race_results_screen_step == 3 && g_race_game_mode == 0) {
-                car = (FtRaceCarState20EA0 *)(uintptr_t)g_car_state_base;
+                car = (FtSimCar *)(uintptr_t)g_car_state_base;
                 /* The mode guard is followed by a fresh car-base read in the ASM. */
-                if (car->field_03a0 < 4 ||
+                if (car->finish_position < 4 ||
                         (g_race_is_two_players == 1 &&
-                         ((FtRaceCarState20EA0 *)
+                         ((FtSimCar *)
                           ((unsigned char *)*(FtAddress32 *)&g_car_state_base +
-                           0x484c))->field_03a0 < 4)) {
+                           0x484c))->finish_position < 4)) {
                     g_race_revealed_result_rows = 0;
                     g_race_result_reveal_row = g_sim_active_car_count - 1;
                     g_sim_trackside_camera_index++;
@@ -236,12 +236,12 @@ void ft_app_process_race_frame_input_and_state(void)
                     participant_index = 0;
                     if (g_sim_active_car_count > 0) {
                         do {
-                            car = (FtRaceCarState20EA0 *)(void *)((unsigned char *)g_car_state_base + participant_offset);
-                            participant_flag = &car->field_0528;
+                            car = (FtSimCar *)(void *)((unsigned char *)g_car_state_base + participant_offset);
+                            participant_flag = &car->has_finished;
                             if (*participant_flag == 0) {
                                 *participant_flag = 1;
-                                car = (FtRaceCarState20EA0 *)(void *)((unsigned char *)g_car_state_base + participant_offset);
-                                car->field_03a0 = car->field_039c;
+                                car = (FtSimCar *)(void *)((unsigned char *)g_car_state_base + participant_offset);
+                                car->finish_position = car->race_position;
                             }
                             participant_offset += 0x484c;
                             participant_index++;
@@ -492,7 +492,7 @@ void ft_app_process_race_frame_input_and_state(void)
     (((FtRaceParticipant *)(uintptr_t)g_race_participant_base) + \
      g_app_active_race_participant_index)
 #define FT_ACTIVE_CAR21BC0 \
-    ((FtActiveCarControl21BC0 *)(void *) \
+    ((FtSimCar *)(void *) \
         ((unsigned char *)(uintptr_t)g_car_state_base + \
          g_app_active_race_participant_index * 0x484c))
 #define FT_HEADING_TABLE21BC0 \
@@ -512,7 +512,7 @@ void ft_app_process_active_car_keyboard_controls(void)
     /* The original callees consume a byte key and return the sign in ST(0).
      * Keep these declarations local: the shared header still has the wider
      * keyboard view. Unnamed parameters preserve the exact CU neighbors. */
-    FtActiveCarControl21BC0 *car;
+    FtSimCar *car;
     long *centering_value;
     long right_value;
     long left_value;
@@ -535,78 +535,78 @@ void ft_app_process_active_car_keyboard_controls(void)
         if (ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_LEFT]) == 1) {
             FT_ACTIVE_PARTICIPANT21BC0->last_steering_key = FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_LEFT];
             car = FT_ACTIVE_CAR21BC0;
-            heading_index = car->field_364;
+            heading_index = car->track_segment;
             if (heading_index >= 0) {
                 /* Form the triplet first to preserve the original table/index registers. */
                 heading_index = heading_index + heading_index * 2;
-                car->field_9a8 = *(double *)(void *)(FT_HEADING_TABLE21BC0 + heading_index * 8 + 4) - 1.5707963267949;
+                car->keyboard_steering_target_rad = *(double *)(void *)(FT_HEADING_TABLE21BC0 + heading_index * 8 + 4) - 1.5707963267949;
             } else {
-                car->field_9a8 = FT_TABLE_DOUBLE21BC0(abs(heading_index), 0x10) - 1.5707963267949;
+                car->keyboard_steering_target_rad = FT_TABLE_DOUBLE21BC0(abs(heading_index), 0x10) - 1.5707963267949;
             }
-            FT_ACTIVE_CAR21BC0->field_9a4 = 0x32;
-            FT_ACTIVE_CAR21BC0->field_344 = -100;
+            FT_ACTIVE_CAR21BC0->keyboard_steering_hold = 0x32;
+            FT_ACTIVE_CAR21BC0->keyboard_steering = -100;
         }
 
         if (ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_RIGHT]) == 1) {
             FT_ACTIVE_PARTICIPANT21BC0->last_steering_key = FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_RIGHT];
             car = FT_ACTIVE_CAR21BC0;
-            heading_index = car->field_364;
+            heading_index = car->track_segment;
             if (heading_index >= 0) {
-                car->field_9a8 = FT_TABLE_DOUBLE21BC0(heading_index, 4) - 1.5707963267949;
+                car->keyboard_steering_target_rad = FT_TABLE_DOUBLE21BC0(heading_index, 4) - 1.5707963267949;
             } else {
-                car->field_9a8 = FT_TABLE_DOUBLE21BC0(abs(heading_index), 0x10) - 1.5707963267949;
+                car->keyboard_steering_target_rad = FT_TABLE_DOUBLE21BC0(abs(heading_index), 0x10) - 1.5707963267949;
             }
-            FT_ACTIVE_CAR21BC0->field_9a4 = -0x32;
-            FT_ACTIVE_CAR21BC0->field_344 = 100;
+            FT_ACTIVE_CAR21BC0->keyboard_steering_hold = -0x32;
+            FT_ACTIVE_CAR21BC0->keyboard_steering = 100;
         }
 
         if (ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_LEFT]) == 0 &&
                 ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_RIGHT]) == 0) {
-            centering_value = &FT_ACTIVE_CAR21BC0->field_9a4;
+            centering_value = &FT_ACTIVE_CAR21BC0->keyboard_steering_hold;
             field_as_double = (double)*centering_value;
             *centering_value = (long)(field_as_double - ft_math_classify_sign(field_as_double));
-            FT_ACTIVE_CAR21BC0->field_344 = 0;
+            FT_ACTIVE_CAR21BC0->keyboard_steering = 0;
         }
 
         if (FT_ACTIVE_PARTICIPANT21BC0->auto_accelerate == 1 && right_value == 0) {
             left_value = 100;
         }
 
-        if (FT_ACTIVE_CAR21BC0->field_558 > 0) {
-            FT_ACTIVE_CAR21BC0->field_344 = -FT_ACTIVE_CAR21BC0->field_344;
+        if (FT_ACTIVE_CAR21BC0->flattened_frames > 0) {
+            FT_ACTIVE_CAR21BC0->keyboard_steering = -FT_ACTIVE_CAR21BC0->keyboard_steering;
         }
 
         if (ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_TURBO]) == 1 &&
-                FT_ACTIVE_CAR21BC0->field_354 == 0 && FT_ACTIVE_CAR21BC0->field_35c == 0 && FT_ACTIVE_CAR21BC0->field_358 == 0) {
-            FT_ACTIVE_CAR21BC0->field_52c = 1;
+                FT_ACTIVE_CAR21BC0->is_recovering_fall == 0 && FT_ACTIVE_CAR21BC0->is_recovering_drowned == 0 && FT_ACTIVE_CAR21BC0->is_recovering_crash == 0) {
+            FT_ACTIVE_CAR21BC0->turbo_request = 1;
         } else {
-            FT_ACTIVE_CAR21BC0->field_52c = 0;
+            FT_ACTIVE_CAR21BC0->turbo_request = 0;
         }
 
-        if (FT_ACTIVE_CAR21BC0->field_3a4 < 0.25 &&
-                FT_ACTIVE_CAR21BC0->field_52c == 1 &&
-                FT_ACTIVE_CAR21BC0->field_530 == 0 &&
-                FT_ACTIVE_CAR21BC0->field_53c == 0) {
-            FT_ACTIVE_CAR21BC0->field_52c = 2;
+        if (FT_ACTIVE_CAR21BC0->race_time_s < 0.25 &&
+                FT_ACTIVE_CAR21BC0->turbo_request == 1 &&
+                FT_ACTIVE_CAR21BC0->previous_turbo_request == 0 &&
+                FT_ACTIVE_CAR21BC0->turbo_mode == 0) {
+            FT_ACTIVE_CAR21BC0->turbo_request = 2;
         }
 
-        if (FT_ACTIVE_CAR21BC0->field_5a4 == 0 &&
+        if (FT_ACTIVE_CAR21BC0->is_second_button_held == 0 &&
                 ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_REAR_VIEW]) == 1) {
-            FT_ACTIVE_CAR21BC0->field_5a4 = 1;
-        } else if (FT_ACTIVE_CAR21BC0->field_5a4 == 1 &&
+            FT_ACTIVE_CAR21BC0->is_second_button_held = 1;
+        } else if (FT_ACTIVE_CAR21BC0->is_second_button_held == 1 &&
                 ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_REAR_VIEW]) == 0) {
-            FT_ACTIVE_CAR21BC0->field_5a4 = 0;
+            FT_ACTIVE_CAR21BC0->is_second_button_held = 0;
         }
 
         ft_sim_update_active_car_simulation(left_value, right_value,
-                                       FT_ACTIVE_CAR21BC0->field_344, FT_ACTIVE_CAR21BC0->field_52c);
+                                       FT_ACTIVE_CAR21BC0->keyboard_steering, FT_ACTIVE_CAR21BC0->turbo_request);
     }
 
     if (ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_GEAR_UP]) == 1) {
         if (FT_ACTIVE_PARTICIPANT21BC0->last_gear_key != FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_GEAR_UP] && FT_ACTIVE_PARTICIPANT21BC0->gearbox == 0) {
             FT_ACTIVE_PARTICIPANT21BC0->last_gear_key = FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_GEAR_UP];
-            if (FT_ACTIVE_CAR21BC0->field_27c < 2) {
-                FT_ACTIVE_CAR21BC0->field_27c++;
+            if (FT_ACTIVE_CAR21BC0->gear < 2) {
+                FT_ACTIVE_CAR21BC0->gear++;
             }
         }
     }
@@ -614,8 +614,8 @@ void ft_app_process_active_car_keyboard_controls(void)
     if (ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_GEAR_DOWN]) == 1) {
         if (FT_ACTIVE_PARTICIPANT21BC0->last_gear_key != FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_GEAR_DOWN] && FT_ACTIVE_PARTICIPANT21BC0->gearbox == 0) {
             FT_ACTIVE_PARTICIPANT21BC0->last_gear_key = FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_GEAR_DOWN];
-            if (FT_ACTIVE_CAR21BC0->field_27c > 0) {
-                FT_ACTIVE_CAR21BC0->field_27c--;
+            if (FT_ACTIVE_CAR21BC0->gear > 0) {
+                FT_ACTIVE_CAR21BC0->gear--;
             }
         }
     }
@@ -625,11 +625,11 @@ void ft_app_process_active_car_keyboard_controls(void)
         FT_ACTIVE_PARTICIPANT21BC0->last_gear_key = 0;
     }
 
-    if (FT_ACTIVE_PARTICIPANT21BC0->gearbox == 1 && FT_ACTIVE_CAR21BC0->field_27c != 0) {
+    if (FT_ACTIVE_PARTICIPANT21BC0->gearbox == 1 && FT_ACTIVE_CAR21BC0->gear != 0) {
         ft_sim_update_car_direction_state(g_app_active_race_participant_index);
     }
 
-    FT_ACTIVE_CAR21BC0->field_530 = FT_ACTIVE_CAR21BC0->field_52c;
+    FT_ACTIVE_CAR21BC0->previous_turbo_request = FT_ACTIVE_CAR21BC0->turbo_request;
 }
 #undef FT_ACTIVE_PARTICIPANT21BC0
 #undef FT_ACTIVE_CAR21BC0
@@ -646,7 +646,7 @@ void ft_app_process_active_car_keyboard_controls(void)
 #define FT_TRACK_SCORE_BASE ((long *)&g_race_track_scores[0])
 #define FT_CAMPAIGN_CODE g_settings_race.track_index
 #define FT_RESULT_POSITION_BASE ((long *)&g_settings_race.participant_order[0])
-#define FT_PRIMARY_CAR_STATE ((FtGhostRecordingCarPartial *)g_car_state_base)
+#define FT_PRIMARY_CAR_STATE ((FtSimCar *)g_car_state_base)
 /* Every word copy reloads these globals in the original. */
 #define FT_SAVE_FRAME_BYTES ((unsigned char *)(*(FtAddress32 *)&g_ghost_frame_buffer))
 #define FT_SAVE_FRAME_INDEX (*(long *)&(*(long *)(g_track_region_name + 0x14)))
@@ -683,7 +683,7 @@ void ft_app_save_ghost_car_recording(void)
             cursor = FT_GHOST_FRAME_CURSOR;
             if (cursor < FT_GHOST_FRAME_COUNT) {
                 frame_offset = cursor * FT_GHOST_FRAME_SIZE;
-                /* Fixed source frame; state_0c is deliberately untouched. */
+                /* Fixed source frame; state is deliberately untouched. */
                 do {
                     source_index = FT_SAVE_FRAME_INDEX;
                     word = *(short *)(FT_SAVE_FRAME_BYTES + source_index * 14 -14);

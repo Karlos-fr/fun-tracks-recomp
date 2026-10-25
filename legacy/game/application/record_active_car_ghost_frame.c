@@ -14,13 +14,13 @@
 
 /* Lectures distinctes observees dans les branches et le calcul d etat ASM. */
 #define FT_GHOST_CAR_RELOAD \
-    ((FtGhostRecordingCarPartial *)(uintptr_t)(*(FtAddress32 *)&g_car_state_base))
+    ((FtSimCar *)(uintptr_t)(*(FtAddress32 *)&g_car_state_base))
 #define FT_GHOST_FRAME_TIME g_ghost_frame_time
 #define FT_RACE_PARTICIPANT_COUNT g_FtRaceParticipantCountByOffset5287F8
 #define FT_GHOST_FRAME_CURSOR (*(long *)(g_track_region_name + 0x14))
 #define FT_GHOST_BUFFER_FULL g_ghost_recording_buffer_full
 #define FT_GHOST_FRAMES ((FtGhostCarFrame *)(uintptr_t)g_ghost_frame_buffer)
-#define FT_GHOST_CAR ((FtGhostRecordingCarPartial *)(uintptr_t)g_car_state_base)
+#define FT_GHOST_CAR ((FtSimCar *)(uintptr_t)g_car_state_base)
 #define FT_SIMULATION_THRESHOLD_REACHED g_app_simulation_threshold_reached
 
 /* Origine : 0x00445D30 RecordActiveCarGhostFrame. */
@@ -40,35 +40,35 @@ void ft_app_record_active_car_ghost_frame(void)
         return;
     }
 
-    FT_GHOST_FRAMES[FT_GHOST_FRAME_CURSOR].position_00 =
-        (int16_t)(FT_GHOST_CAR[0].position_00 - 25600.0);
-    FT_GHOST_FRAMES[FT_GHOST_FRAME_CURSOR].position_02 =
-        (int16_t)(FT_GHOST_CAR[0].state_flag_354 == 0 ?
-            FT_GHOST_CAR[0].position_08 :
-            FT_GHOST_CAR[0].position_08 + 5000.0);
-    FT_GHOST_FRAMES[FT_GHOST_FRAME_CURSOR].position_04 =
-        (int16_t)(FT_GHOST_CAR[0].position_10 - 25600.0);
-    FT_GHOST_FRAMES[FT_GHOST_FRAME_CURSOR].angle_06 =
-        (int16_t)(ft_math_wrap_radians(FT_GHOST_CAR[0].angle_108) *
+    FT_GHOST_FRAMES[FT_GHOST_FRAME_CURSOR].position_x =
+        (int16_t)(FT_GHOST_CAR[0].position_x - 25600.0);
+    FT_GHOST_FRAMES[FT_GHOST_FRAME_CURSOR].position_y =
+        (int16_t)(FT_GHOST_CAR[0].is_recovering_fall == 0 ?
+            FT_GHOST_CAR[0].position_y :
+            FT_GHOST_CAR[0].position_y + 5000.0);
+    FT_GHOST_FRAMES[FT_GHOST_FRAME_CURSOR].position_z =
+        (int16_t)(FT_GHOST_CAR[0].position_z - 25600.0);
+    FT_GHOST_FRAMES[FT_GHOST_FRAME_CURSOR].angle_x =
+        (int16_t)(ft_math_wrap_radians(FT_GHOST_CAR[0].roll_rad) *
             1024.0);
-    FT_GHOST_FRAMES[FT_GHOST_FRAME_CURSOR].angle_08 =
-        (int16_t)(ft_math_wrap_radians(FT_GHOST_CAR[0].angle_f8) *
+    FT_GHOST_FRAMES[FT_GHOST_FRAME_CURSOR].angle_y =
+        (int16_t)(ft_math_wrap_radians(FT_GHOST_CAR[0].heading_rad) *
             1024.0);
-    FT_GHOST_FRAMES[FT_GHOST_FRAME_CURSOR].angle_0a =
-        (int16_t)(ft_math_wrap_radians(FT_GHOST_CAR[0].angle_110) *
+    FT_GHOST_FRAMES[FT_GHOST_FRAME_CURSOR].angle_z =
+        (int16_t)(ft_math_wrap_radians(FT_GHOST_CAR[0].pitch_rad) *
             1024.0);
 
-    state_product = FT_GHOST_CAR[0].state_374;
+    state_product = FT_GHOST_CAR[0].laps_completed;
     state_product *= FT_RACE_PARTICIPANT_COUNT + 10;
-    absolute_state = abs(FT_GHOST_CAR_RELOAD[0].state_364);
+    absolute_state = abs(FT_GHOST_CAR_RELOAD[0].track_segment);
     state_value = absolute_state + state_product;
     participant_quarter = FT_RACE_PARTICIPANT_COUNT / 4;
     if (participant_quarter <= absolute_state) {
-        if (FT_GHOST_CAR_RELOAD[0].state_flag_378 == 0) {
+        if (FT_GHOST_CAR_RELOAD[0].lap_quarter == 0) {
             state_value = state_product;
         }
     }
-    FT_GHOST_FRAMES[FT_GHOST_FRAME_CURSOR].state_0c =
+    FT_GHOST_FRAMES[FT_GHOST_FRAME_CURSOR].state =
         (int16_t)state_value;
 
     ++FT_GHOST_FRAME_CURSOR;

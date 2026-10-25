@@ -24,8 +24,8 @@ void ft_gfx_release_menu_background_data(void);
  * Reconstructed grouping; original object boundary remains unproven.
  */
 
-#define FT_LONG_IN(bytes) (*(long *)(void *)(bytes))
-#define FT_DOUBLE_IN(bytes) (*(double *)(void *)(bytes))
+/* Première voiture : la voiture du joueur, dont le fantôme reprend la pose de départ. */
+#define FT_GHOST_FIRST_CAR ((FtSimCar *)(uintptr_t)g_car_state_base)
 #define FT_GHOST_FRAME_BUFFER_BYTES ((unsigned char *)(uintptr_t)g_ghost_frame_buffer)
 #define FT_GHOST_RECORDING_BYTES 302412
 #define FT_GHOST_FRAME_BYTES 302400
@@ -162,19 +162,19 @@ void ft_app_load_ghost_car_recording(void)
         }
 
         *(long *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms + 4) =
-            (long)FT_DOUBLE_IN((unsigned char *)(uintptr_t)g_car_state_base);
+            (long)FT_GHOST_FIRST_CAR->position_x;
         *(long *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms + 8) =
-            (long)FT_DOUBLE_IN((unsigned char *)(uintptr_t)g_car_state_base + 8);
+            (long)FT_GHOST_FIRST_CAR->position_y;
         *(long *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms + 12) =
-            (long)FT_DOUBLE_IN((unsigned char *)(uintptr_t)g_car_state_base + 16);
+            (long)FT_GHOST_FIRST_CAR->position_z;
         *(long *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms + 16) =
-            (long)(FT_DOUBLE_IN((unsigned char *)(uintptr_t)g_car_state_base + 264) *
+            (long)(FT_GHOST_FIRST_CAR->roll_rad *
                 572.957795130822);
         *(long *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms + 20) =
-            (long)(FT_DOUBLE_IN((unsigned char *)(uintptr_t)g_car_state_base + 248) *
+            (long)(FT_GHOST_FIRST_CAR->heading_rad *
                 572.957795130822);
         *(long *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms + 24) =
-            (long)(FT_DOUBLE_IN((unsigned char *)(uintptr_t)g_car_state_base + 272) *
+            (long)(FT_GHOST_FIRST_CAR->pitch_rad *
                 572.957795130822);
 
         body_mesh = (unsigned char *)(uintptr_t)
@@ -317,24 +317,24 @@ void ft_app_load_ghost_car_recording(void)
 
             *(long *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms +
                     transform_offset + 36) =
-                (long)FT_DOUBLE_IN((unsigned char *)(uintptr_t)g_car_state_base);
+                (long)FT_GHOST_FIRST_CAR->position_x;
             *(long *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms +
                     transform_offset + 40) =
-                (long)FT_DOUBLE_IN((unsigned char *)(uintptr_t)g_car_state_base + 8);
+                (long)FT_GHOST_FIRST_CAR->position_y;
             *(long *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms +
                     transform_offset + 44) =
-                (long)FT_DOUBLE_IN((unsigned char *)(uintptr_t)g_car_state_base + 16);
+                (long)FT_GHOST_FIRST_CAR->position_z;
             *(long *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms +
                     transform_offset + 48) =
-                (long)(FT_DOUBLE_IN((unsigned char *)(uintptr_t)g_car_state_base + 264) *
+                (long)(FT_GHOST_FIRST_CAR->roll_rad *
                     572.957795130822);
             *(long *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms +
                     transform_offset + 52) =
-                (long)(FT_DOUBLE_IN((unsigned char *)(uintptr_t)g_car_state_base + 248) *
+                (long)(FT_GHOST_FIRST_CAR->heading_rad *
                     572.957795130822);
             *(long *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms +
                     transform_offset + 56) =
-                (long)(FT_DOUBLE_IN((unsigned char *)(uintptr_t)g_car_state_base + 272) *
+                (long)(FT_GHOST_FIRST_CAR->pitch_rad *
                     572.957795130822);
 
             if (ft_scene_allocate_world_spatial_object(
@@ -523,69 +523,18 @@ void ft_app_release_renderer_session_resources(void)
 #undef FT_SELECTED_TRACK_LAP_RECORD
 #undef FT_DWORD_AT
 #undef FT_DWORD_IN
-#undef FT_TRACK_RECORD_VALUE_004BA9EC
-#undef FT_TRACK_RECORD_VALUE_004BAA30
-#undef FT_UNKNOWN_00525E2C
-#undef FT_UNKNOWN_005285D0
-#undef FT_RACE_DOUBLE_LO_0054F948
-#undef FT_RACE_DOUBLE_HI_0054F94C
-#undef FT_RACE_FLAG_0054F978
-#undef FT_RACE_STATE_0054F988
-#undef FT_RACE_DOUBLE_LO_0054F9A0
-#undef FT_RACE_DOUBLE_HI_0054F9A4
-#undef FT_RACE_VALUE_0054F9D0
-#undef FT_RACE_VALUE_00553070
-#undef FT_RACE_VALUE_005531B8
-#undef FT_RACE_VALUE_005531C0
-#undef FT_RACE_VALUE_005531C4
-#undef FT_RACE_VALUE_00563BD0
-#undef FT_RACE_VALUE_00563BD4
-#undef FT_RACE_VALUE_00563C38
-#undef FT_RACE_VALUE_00563C64
-#undef FT_RACE_VALUE_00563CE0
-#undef FT_RACE_VALUE_00563D44
-#undef FT_RACE_VALUE_00563D48
-#undef FT_RACE_VALUE_00563D4C
-#undef FT_RACE_VALUE_00563E08
-#undef FT_RACE_VALUE_00563E0C
-#undef FT_RACE_VALUE_005A20E0
-#undef FT_NETWORK_OR_GRID_FLAG_005C2263
-#undef FT_RACE_VALUE_00552F4C
-#undef FT_RACE_VALUE_00552F58
-#undef FT_RACE_VALUE_00552F68
-#undef FT_RACE_VALUE_00552F6C
-#undef FT_RACE_TABLE_00553010
-#undef FT_RACE_LIMIT_TABLE_005A2098
 #undef FT_LEVEL_MESH_DATA
 #undef FT_PLACEMENT_MESH_RECORD_TABLE
 #undef FT_WORD_IN
 #undef FT_BYTE_AT
-#undef FT_QWORD_AT
-#undef FT_SOUND_CONFIG_VALUE_005530D0
-#undef FT_SOUND_CONFIG_VALUE_005530D4
-#undef FT_SOUND_CONFIG_VALUE_005530D8
-#undef FT_UNKNOWN_VALUE_00527F20
-#undef FT_UNKNOWN_VALUE_0054F958
-#undef FT_RACE_MODE_VALUE_00553068
-#undef FT_AUDIO_HANDLE_0058C8A8
-#undef FT_AUDIO_SCALE_0058A438
 #undef FT_SOUND_REQUEST_BLOCK
 #undef FT_PARTICIPANT_TABLE_BYTES
 #undef FT_CAR_RECORD_STRIDE
 #undef FT_CAR_NAME_STRIDE
 #undef FT_ENGINE_SAMPLE_BYTES
-#undef FT_ENGINE_SAMPLE_BLOCK_A
-#undef FT_ENGINE_SAMPLE_BLOCK_B
-#undef FT_ENGINE_SAMPLE_BLOCK_C
-#undef FT_ENGINE_SAMPLE_BLOCK_D
-#undef FT_ENGINE_SOUND_HANDLE_A
-#undef FT_ENGINE_SOUND_HANDLE_B
-#undef FT_SOUND_HANDLE_FIELD_A
-#undef FT_SOUND_HANDLE_FIELD_B
 #undef FT_BYTE_BAND_LOOKUP_BASE
 #undef FT_BYTE_BAND_LOOKUP_ARENA_INDEX
-#undef FT_LONG_IN
-#undef FT_DOUBLE_IN
+#undef FT_GHOST_FIRST_CAR
 #undef FT_GHOST_FRAME_BUFFER_BYTES
 #undef FT_GHOST_RECORDING_BYTES
 #undef FT_GHOST_FRAME_BYTES

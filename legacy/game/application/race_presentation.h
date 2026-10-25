@@ -14,9 +14,6 @@
 #pragma pack(push, 4)
 
 
-typedef struct FtCarSoundReferencePartial {
-    float position_00, field_04, position_08, field_0c, field_10;
-} FtCarSoundReferencePartial;
 
 #pragma pack(pop)
 
@@ -40,7 +37,8 @@ enum FtRacePromptConstant {
 typedef struct FtResultsLocals {
     long position_x;                 /* pair passed to renderer; do not address before local */
     long position_y;              /* physical frame slot immediately after position_x */
-    unsigned char unknown04[8];
+    long unused_after_position;      /* jamais lu ni écrit */
+    long center_y;                   /* moitié de la hauteur de l'image */
     long car_map[8];
     char swap_name[8];
     char message[52];
@@ -58,25 +56,12 @@ typedef unsigned long U32;
 
 typedef unsigned char U8;
 
-typedef struct Car { U8 prefix[0x3a0]; I32 rank; U8 tail[0x484c-0x3a4]; } Car;
 
 typedef struct Font { I32 loaded; I32 alignment; U8 rest[0x640-8]; } Font;
 
 #pragma pack(push, 4)
 
 
-typedef struct FtDebugTelemetryCarState {
-    /* Byte storage stays opaque; only double slots +0x118/+0x120/+0x128 are read.
-     * This array view keeps the original MSVC register choice for the subtraction. */
-    union FtDebugTelemetryStorage {
-        unsigned char bytes[0x130];
-        double double_slots[0x130 / sizeof(double)];
-    } telemetry_storage;
-    unsigned char unknown_130[0x364 - 0x130];
-    long race_value_364;             /* +0x0364 */
-    unsigned char unknown_368[0x4DAC - 0x368];
-    long old_road_number_4dac;       /* +0x4DAC */
-} FtDebugTelemetryCarState;
 
 #pragma pack(pop)
 
@@ -171,7 +156,7 @@ typedef struct FtTimedMessageRenderSlot {
 extern int32_t g_game_paused;
 /* Existing declaration order preserves the observed-car CMPs in MSVC 4.2. */
 extern long g_race_game_mode;
-extern FtCarSoundReferencePartial g_car_sound_track_references[21];
+extern FtSimTrackCamera g_car_sound_track_references[21];
 extern int32_t g_race_render_configuration_group;
 extern double g_ghost_frame_time;
 extern int32_t g_keyboard_cheat_toggle_flags[10];

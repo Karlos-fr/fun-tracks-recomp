@@ -2,6 +2,7 @@
 #define FUNTRACKS_GAME_LIFECYCLE_GRAPHICS_H
 #include "base_types.h"
 #include "application/race_participant.h"
+#include "simulation/car.h"
 #include "reconstruction/global_data_links.h"
 #include <io.h>
 #include <stdio.h>
@@ -23,22 +24,16 @@ typedef struct FtLocalizedMultiplayerNotificationText {
 #pragma pack(pop)
 #pragma pack(push, 8)
 #pragma pack(pop)
-#pragma pack(push, 8)
-typedef struct FtMultiplayerCarPartial {
-    uint8_t unknown_000[0x374];
-    int32_t field_374;
-    uint8_t unknown_378[0x528 - 0x378];
-    int32_t state_flag_528;
-    uint8_t unknown_52c[0x484C - 0x52C];
-} FtMultiplayerCarPartial;
-#pragma pack(pop)
-#pragma pack(push, 8)
-typedef struct FtTextSlot {
-    uint8_t pad_00[0x54];
-    int32_t centered_54;
-    uint8_t pad_58[0x640 - 0x58];
-} FtTextSlot;
-#pragma pack(pop)
+/**
+ * Vue côté jeu d'un emplacement de police LFT (FtLftFontSlot, engine/renderer/lft_font.h, 0x640
+ * octets) : ce module déclare g_render_lft_font_slots comme un tableau et ne peut donc pas
+ * inclure lft_font.h. Seuls les deux premiers mots servent ici.
+ */
+typedef struct FtAppLftFontSlotView {
+    int32_t is_loaded;
+    int32_t horizontal_alignment; /**< 0 à gauche de x, 1 centré sur x, 2 à droite de x. */
+    uint8_t glyph_data[0x640 - 8];
+} FtAppLftFontSlotView;
 
 int ft_app_initialize_game_lifecycle(void);
 int ft_app_shutdown_game_lifecycle(void);

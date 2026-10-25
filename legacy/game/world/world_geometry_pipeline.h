@@ -46,19 +46,21 @@ typedef struct FtWorldGeometryRecordPartial {
     FtAddress32 owner_14;
 } FtWorldGeometryRecordPartial;
 
-typedef struct FtWorldGeometryVertex00412CB0 {
+/** Sommet d'un maillage d'objet du monde (trois mots) ; la collecte plane lit x et y. */
+typedef struct FtWorldMeshVertex {
     int32_t x;
-    int32_t field_04;
-    int32_t y;
-} FtWorldGeometryVertex00412CB0;
+    int32_t height; /**< Hauteur, ignorée par la projection plane. */
+    int32_t y;      /**< Seconde coordonnée du plan (z du monde). */
+} FtWorldMeshVertex;
 
-typedef struct FtWorldGeometryFace00412CB0 {
-    int32_t field_00;
+/** Face d'un maillage d'objet du monde (0x2C octets) : suit les sommets. */
+typedef struct FtWorldMeshFace {
+    int32_t header_word; /**< Premier mot de la face, non lu par la collecte de géométrie. */
     int32_t first_vertex;
     int32_t middle_vertex;
     int32_t last_vertex;
     uint8_t rest[0x1c];
-} FtWorldGeometryFace00412CB0;
+} FtWorldMeshFace;
 
 
 extern FtAddress32 g_track_loaded_srf_buffer;

@@ -291,24 +291,13 @@ void ft_app_reset_race_timing_state(void)
  * Compiler profile: MSVC 4.2 /O2 /G5
  */
 
-#define FT_DWORD_IN(block, offset) (*(long *)(void *)((block) + (offset)))
-#define FT_WORD_IN(block, offset) (*(short *)(void *)((block) + (offset)))
-#define FT_BYTE_AT(address) (*(unsigned char *)(uintptr_t)(address))
-#define FT_DWORD_AT(address) (*(long *)(uintptr_t)(address))
-#define FT_QWORD_AT(address) (*(double *)(uintptr_t)(address))
+/* Enregistrement de voiture à un décalage en octets de g_car_state_base. */
+#define FT_AUDIO_CAR_AT(car_offset) ((FtSimCar *)(uintptr_t)(g_car_state_base + (car_offset)))
 #define FT_SOUND_REQUEST_BLOCK ((void *)g_audio_sound_request)
 #define FT_PARTICIPANT_TABLE_BYTES ((unsigned char *)(uintptr_t)g_race_participant_base)
 #define FT_CAR_RECORD_STRIDE 18508
 #define FT_CAR_NAME_STRIDE 76
 #define FT_ENGINE_SAMPLE_BYTES 200
-#define FT_ENGINE_SAMPLE_BLOCK_A 1624
-#define FT_ENGINE_SAMPLE_BLOCK_B 1824
-#define FT_ENGINE_SAMPLE_BLOCK_C 2024
-#define FT_ENGINE_SAMPLE_BLOCK_D 2224
-#define FT_ENGINE_SOUND_HANDLE_A 1616
-#define FT_ENGINE_SOUND_HANDLE_B 1620
-#define FT_SOUND_HANDLE_FIELD_A 2424
-#define FT_SOUND_HANDLE_FIELD_B 2428
 
 /* Origine : 0x0041F9A0 InitializeGameAudioAssets. */
 /*
@@ -399,14 +388,15 @@ void ft_app_initialize_game_audio_assets(void)
 
             sample_index = 0;
             do {
-                FT_BYTE_AT(g_car_state_base + sample_index + sound_car_offset + FT_ENGINE_SAMPLE_BLOCK_A) =
-                    FT_BYTE_AT(engine_info + sample_index);
-                FT_BYTE_AT(g_car_state_base + sample_index + sound_car_offset + FT_ENGINE_SAMPLE_BLOCK_B) =
-                    FT_BYTE_AT(engine_info + sample_index + 200);
-                FT_BYTE_AT(g_car_state_base + sample_index + sound_car_offset + FT_ENGINE_SAMPLE_BLOCK_C) =
-                    FT_BYTE_AT(engine_info + sample_index + 400);
-                FT_BYTE_AT(g_car_state_base + sample_index + sound_car_offset + FT_ENGINE_SAMPLE_BLOCK_D) =
-                    FT_BYTE_AT(engine_info + sample_index + 600);
+                /* ENGINE.INF : quatre tables de 200 octets, dans l'ordre des champs. */
+                FT_AUDIO_CAR_AT(sound_car_offset)->engine_pitch_table_a[sample_index] =
+                    ((signed char *)(uintptr_t)engine_info)[sample_index];
+                FT_AUDIO_CAR_AT(sound_car_offset)->engine_volume_table_a[sample_index] =
+                    ((signed char *)(uintptr_t)engine_info)[sample_index + 200];
+                FT_AUDIO_CAR_AT(sound_car_offset)->engine_pitch_table_b[sample_index] =
+                    ((signed char *)(uintptr_t)engine_info)[sample_index + 400];
+                FT_AUDIO_CAR_AT(sound_car_offset)->engine_volume_table_b[sample_index] =
+                    ((signed char *)(uintptr_t)engine_info)[sample_index + 600];
                 ++sample_index;
             } while (sample_index < FT_ENGINE_SAMPLE_BYTES);
 
@@ -426,7 +416,7 @@ void ft_app_initialize_game_audio_assets(void)
         car_offset = 0;
         /* The for increments preserve the original interleaving with call pushes. */
         for (; g_sim_active_car_count > active_car_index; car_offset += FT_CAR_RECORD_STRIDE, ++active_car_index) {
-            FT_DWORD_AT(g_car_state_base + car_offset + FT_ENGINE_SOUND_HANDLE_A) =
+            FT_AUDIO_CAR_AT(car_offset)->engine_voice_handles[0] =
                 ft_sound_start_positional_sound(
                     2,
                     active_car_index,
@@ -435,10 +425,10 @@ void ft_app_initialize_game_audio_assets(void)
                     65536,
                     5000,
                     0,
-                    (float)(long)FT_QWORD_AT(g_car_state_base + car_offset + 0x48),
-                    (float)(long)FT_QWORD_AT(g_car_state_base + car_offset + 0x50));
+                    (float)(long)FT_AUDIO_CAR_AT(car_offset)->rear_axle_x,
+                    (float)(long)FT_AUDIO_CAR_AT(car_offset)->rear_axle_z);
 
-            FT_DWORD_AT(g_car_state_base + car_offset + FT_ENGINE_SOUND_HANDLE_B) =
+            FT_AUDIO_CAR_AT(car_offset)->engine_voice_handles[1] =
                 ft_sound_start_positional_sound(
                     2,
                     active_car_index,
@@ -447,14 +437,14 @@ void ft_app_initialize_game_audio_assets(void)
                     65536,
                     5000,
                     0,
-                    (float)(long)FT_QWORD_AT(g_car_state_base + car_offset + 0x48),
-                    (float)(long)FT_QWORD_AT(g_car_state_base + car_offset + 0x50));
+                    (float)(long)FT_AUDIO_CAR_AT(car_offset)->rear_axle_x,
+                    (float)(long)FT_AUDIO_CAR_AT(car_offset)->rear_axle_z);
 
-            FT_DWORD_AT(g_car_state_base + car_offset + FT_SOUND_HANDLE_FIELD_A) =
+            FT_AUDIO_CAR_AT(car_offset)->response_sound_handles[0] =
                 ft_sound_start_positional_sound(0, 0, 0, -1, 0, 5000, 0, 0.0f, 0.0f);
             sound_position_y = 0;
             sound_position_x = 0;
-            FT_DWORD_AT(g_car_state_base + car_offset + FT_SOUND_HANDLE_FIELD_B) =
+            FT_AUDIO_CAR_AT(car_offset)->response_sound_handles[1] =
                 ft_sound_start_positional_sound(
                     0,
                     0,

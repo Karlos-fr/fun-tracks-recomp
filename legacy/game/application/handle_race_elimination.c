@@ -1,7 +1,7 @@
 #define FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS
 /* ft_app_handle_race_elimination (0x00423620). Original file: pool
  * 0x00479B18-0x00479B2F (0.0, 1024, 1.0). Its 0.0 and 1.0 (unreferenced: the
- * field_60c test and store) are second copies of those of ft_app_update_race_cars
+ * weather_values[0] test and store) are second copies of those of ft_app_update_race_cars
  * (0x00479AD0, 0x00479A60): MSVC 4.2 keeps one copy of a constant per file,
  * so the two routines were separate files.
  */
@@ -10,61 +10,45 @@
 #include "reconstruction/global_data_links.h"
 #include "settings/game_settings.h"
 
-#define FT_CAR_STRIDE_23620 0x484c
-#define FT_CARS_23620 ((FtRaceEliminationCar23620 *)(uintptr_t)g_car_state_base)
-#define FT_PARTICIPANTS_23620 \
-    ((FtRaceParticipant *)(uintptr_t)g_race_participant_base)
-#define FT_CAR_DOUBLE_23620(ptr, off) (*(double *)((unsigned char *)(ptr) + (off)))
-/* Preserve the interleaved low-word, slot, high-word stores. */
-#define FT_DISTANCE_WORD_23620(i) (((long *)(void *)&g_dynamic_world_object_distance_gate_value)[i])
+#define FT_ELIMINATION_CARS ((FtSimCar *)(uintptr_t)g_car_state_base)
+#define FT_ELIMINATION_PARTICIPANTS ((FtRaceParticipant *)(uintptr_t)g_race_participant_base)
+/* Les deux mots du double g_dynamic_world_object_distance_gate_value, remis à zéro un par un
+ * autour d'une autre écriture, comme dans l'original. */
+#define FT_ELIMINATION_DISTANCE_WORD(i) (((long *)(void *)&g_dynamic_world_object_distance_gate_value)[i])
 
 /* Origine : 0x00423620 HandleRaceElimination. */
 /*
- * Handles race elimination state and messages.
- *
- * Parameters: none.
- * Returns: nothing.
+ * Élimine la voiture la plus en retard : celle, seule encore en course, dont les tours terminés
+ * sont inférieurs à ceux du meilleur concurrent encore en course (ou le participant réseau
+ * signalé par l'événement 3). La voiture explose, est arrêtée et prend sa place courante comme
+ * place d'arrivée ; s'il ne reste qu'un concurrent, toutes les voitures encore en course sont
+ * arrêtées.
  */
 void ft_app_handle_race_elimination(void)
 {
-    long best_progress;
-    long remaining_count;
-    long *scan;
+    long best_laps;
+    long car_index;
     long eligible_count;
     long selected_index;
-    long index;
-    FtRaceEliminationCar23620 *car;
+    FtSimCar *cars;
+    FtSimCar *car;
     char message[100];
 
-    remaining_count = g_sim_active_car_count;
-    best_progress = 0;
+    cars = FT_ELIMINATION_CARS;
+    best_laps = 0;
     eligible_count = 0;
 
-    /* The progress cursor keeps the original +374 bias. The stop flag is
-     * 109 DWORDs later in each car; both fields keep their native addresses. */
-    if (remaining_count > 0) {
-        scan = &FT_CARS_23620->field_374;
-        do {
-            /* The later scan index can first capture this progress value;
-             * this keeps the original CMP and the following CU context. */
-            if (scan[109] == 0 && (index = *scan) > best_progress) {
-                best_progress = index;
-            }
-            scan += FT_CAR_STRIDE_23620 / sizeof(*scan);
-        } while (--remaining_count);
+    for (car_index = 0; car_index < g_sim_active_car_count; car_index++) {
+        if (cars[car_index].has_finished == 0 && cars[car_index].laps_completed > best_laps) {
+            best_laps = cars[car_index].laps_completed;
+        }
     }
 
-    index = 0;
-    while (index < g_sim_active_car_count) {
-        car = (FtRaceEliminationCar23620 *)
-            ((unsigned char *)(void *)FT_CARS_23620 + index * FT_CAR_STRIDE_23620);
-        /* Keep both tests relative to the stop flag, as in the original. */
-        scan = &car->field_528;
-        if (*scan == 0 && scan[-109] < best_progress) {
+    for (car_index = 0; car_index < g_sim_active_car_count; car_index++) {
+        if (cars[car_index].has_finished == 0 && cars[car_index].laps_completed < best_laps) {
             eligible_count++;
-            selected_index = index;
+            selected_index = car_index;
         }
-        index++;
     }
 
     if (!(eligible_count == 1 && g_race_network_mode != 4)) {
@@ -77,62 +61,58 @@ void ft_app_handle_race_elimination(void)
         selected_index = g_app_pending_multiplayer_participant_index;
     }
 
-    car = (FtRaceEliminationCar23620 *)
-        ((unsigned char *)(void *)FT_CARS_23620 + selected_index * FT_CAR_STRIDE_23620);
-    if (car->field_60c != 0.0) {
+    car = &cars[selected_index];
+    /* weather_values[0] sert ici de marque « déjà éliminée » (0 puis 1). */
+    if (car->weather_values[0] != 0.0) {
         return;
     }
 
-    ft_diag_debug_log("BIL %d RACEEND %d BLOW %.3f", selected_index, car->field_528,
-             FT_CAR_DOUBLE_23620(car, 0x60c));
+    ft_diag_debug_log("BIL %d RACEEND %d BLOW %.3f", selected_index, car->has_finished,
+             car->weather_values[0]);
 
-    car = (FtRaceEliminationCar23620 *)((unsigned char *)FT_CARS_23620 + selected_index * FT_CAR_STRIDE_23620);
-    car->field_354 = 1;
+    car->is_recovering_fall = 1;
     g_FtDynamicEffectCommand[0] = 3;
-    car = (FtRaceEliminationCar23620 *)((unsigned char *)FT_CARS_23620 + selected_index * FT_CAR_STRIDE_23620);
-    g_FtDynamicEffectCommand[1] = (long)(FT_CAR_DOUBLE_23620(car, 0x48) * 1024.0);
-    g_FtDynamicEffectCommand[2] = (long)(FT_CAR_DOUBLE_23620(car, 8) * 1024.0);
-    g_FtDynamicEffectCommand[3] = (long)(FT_CAR_DOUBLE_23620(car, 0x50) * 1024.0);
+    g_FtDynamicEffectCommand[1] = (long)(car->rear_axle_x * 1024.0);
+    g_FtDynamicEffectCommand[2] = (long)(car->position_y * 1024.0);
+    g_FtDynamicEffectCommand[3] = (long)(car->rear_axle_z * 1024.0);
     g_FtDynamicEffectCommand[4] = selected_index;
     g_FtDynamicEffectCommand[5] = 0;
     g_FtDynamicEffectCommand[6] = 0x50;
     g_FtDynamicEffectCommand[7] = 1;
     ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
 
-    car = (FtRaceEliminationCar23620 *)((unsigned char *)FT_CARS_23620 + selected_index * FT_CAR_STRIDE_23620);
-    car->field_60c = 1.0;
-    /* The original uses car zero, with direct double-to-float conversion. */
+    car->weather_values[0] = 1.0;
+    /* Bizarrerie d'origine : le son de l'explosion est placé sur la première voiture, pas sur
+     * la voiture éliminée. */
     ft_sound_start_positional_sound(0, 2, 4, 0, 0xc000, 0x55f0, 0,
-        (float)FT_CAR_DOUBLE_23620(FT_CARS_23620, 0),
-        (float)FT_CAR_DOUBLE_23620(FT_CARS_23620, 0x10));
-    car = (FtRaceEliminationCar23620 *)((unsigned char *)FT_CARS_23620 + selected_index * FT_CAR_STRIDE_23620);
-    car->field_528 = 1;
-    car = (FtRaceEliminationCar23620 *)((unsigned char *)FT_CARS_23620 + selected_index * FT_CAR_STRIDE_23620);
-    car->field_3a0 = car->field_39c;
+        (float)cars[0].position_x,
+        (float)cars[0].position_z);
+    car->has_finished = 1;
+    car->finish_position = car->race_position;
 
-    if ((g_race_is_two_players == 0 && FT_CARS_23620[0].field_528 == 1) ||
-            (g_race_is_two_players == 1 && FT_CARS_23620[0].field_528 == 1 &&
-             ((FtRaceEliminationCar23620 *)((unsigned char *)FT_CARS_23620 + FT_CAR_STRIDE_23620))->field_528 == 1)) {
+    if ((g_race_is_two_players == 0 && cars[0].has_finished == 1) ||
+            (g_race_is_two_players == 1 && cars[0].has_finished == 1 &&
+             cars[1].has_finished == 1)) {
         if (0.0 > g_dynamic_world_object_distance_gate_value) {
-            FT_DISTANCE_WORD_23620(0) = 0;
+            FT_ELIMINATION_DISTANCE_WORD(0) = 0;
             g_race_finish_banner_timers[0] = 0;
-            FT_DISTANCE_WORD_23620(1) = 0;
+            FT_ELIMINATION_DISTANCE_WORD(1) = 0;
             g_race_finish_banner_timers[1] = 0;
         }
     }
 
     if (g_settings_race.language == 0) {
-        sprintf(message, "%s IS OUT", FT_PARTICIPANTS_23620[selected_index].name);
+        sprintf(message, "%s IS OUT", FT_ELIMINATION_PARTICIPANTS[selected_index].name);
     } else if (g_settings_race.language == 1) {
-        sprintf(message, "%s IST AUSGESCHIEDEN", FT_PARTICIPANTS_23620[selected_index].name);
+        sprintf(message, "%s IST AUSGESCHIEDEN", FT_ELIMINATION_PARTICIPANTS[selected_index].name);
     } else if (g_settings_race.language == 2) {
-        sprintf(message, "%s \310 FUORI", FT_PARTICIPANTS_23620[selected_index].name);
+        sprintf(message, "%s \310 FUORI", FT_ELIMINATION_PARTICIPANTS[selected_index].name);
     } else if (g_settings_race.language == 3) {
-        sprintf(message, "%s ESTA FUERA", FT_PARTICIPANTS_23620[selected_index].name);
+        sprintf(message, "%s ESTA FUERA", FT_ELIMINATION_PARTICIPANTS[selected_index].name);
     } else if (g_settings_race.language == 4) {
-        sprintf(message, "%s bR UTE", FT_PARTICIPANTS_23620[selected_index].name);
+        sprintf(message, "%s bR UTE", FT_ELIMINATION_PARTICIPANTS[selected_index].name);
     } else if (g_settings_race.language == 5) {
-        sprintf(message, "%s EST ELIMINE", FT_PARTICIPANTS_23620[selected_index].name);
+        sprintf(message, "%s EST ELIMINE", FT_ELIMINATION_PARTICIPANTS[selected_index].name);
     }
 
     if (g_race_is_two_players == 0) {
@@ -145,27 +125,18 @@ void ft_app_handle_race_elimination(void)
     g_race_result_row_count++;
     g_FtRemainingRaceParticipantCountByOffset527F24--;
     if (g_FtRemainingRaceParticipantCountByOffset527F24 == 1) {
-        /* The maximum is finished; reusing it for this index preserves the
-         * three original loop registers in MSVC 4.2. */
-        best_progress = 0;
-        /* This operand order retains the original CMP/JG in MSVC 4.2. */
-        while (g_sim_active_car_count > best_progress) {
-            car = (FtRaceEliminationCar23620 *)
-                ((unsigned char *)(void *)FT_CARS_23620 + best_progress * FT_CAR_STRIDE_23620);
-            /* Keep the tested flag's address for its following write. */
-            scan = &car->field_528;
-            if (*scan == 0) {
-                *scan = 1;
-                car = (FtRaceEliminationCar23620 *)((unsigned char *)FT_CARS_23620 + best_progress * FT_CAR_STRIDE_23620);
-                car->field_3a0 = car->field_39c;
+        for (car_index = 0; car_index < g_sim_active_car_count; car_index++) {
+            car = &cars[car_index];
+            if (car->has_finished == 0) {
+                car->has_finished = 1;
+                car->finish_position = car->race_position;
                 if (0.0 > g_dynamic_world_object_distance_gate_value) {
-                    FT_DISTANCE_WORD_23620(0) = 0;
-                    g_race_finish_banner_timers[best_progress] = 0;
-                    FT_DISTANCE_WORD_23620(1) = 0;
+                    FT_ELIMINATION_DISTANCE_WORD(0) = 0;
+                    g_race_finish_banner_timers[car_index] = 0;
+                    FT_ELIMINATION_DISTANCE_WORD(1) = 0;
                 }
                 g_race_result_row_count = g_sim_active_car_count;
             }
-            best_progress++;
         }
     }
 
@@ -178,17 +149,14 @@ void ft_app_handle_race_elimination(void)
             (selected_index == 1 && g_race_is_two_players == 1)) {
         g_sim_trackside_camera_index = 3;
         g_app_observed_car_switch_delay = 100;
-        FT_DISTANCE_WORD_23620(0) = 0;
+        FT_ELIMINATION_DISTANCE_WORD(0) = 0;
         g_race_finish_banner_timers[selected_index] = 0;
-        FT_DISTANCE_WORD_23620(1) = 0;
+        FT_ELIMINATION_DISTANCE_WORD(1) = 0;
     }
 }
-#undef FT_EFFECT_SCALE_23620
-#undef FT_CAR_STRIDE_23620
-#undef FT_CARS_23620
-#undef FT_PARTICIPANTS_23620
-#undef FT_CAR_DOUBLE_23620
-#undef FT_DISTANCE_WORD_23620
+#undef FT_ELIMINATION_CARS
+#undef FT_ELIMINATION_PARTICIPANTS
+#undef FT_ELIMINATION_DISTANCE_WORD
 
 
 

@@ -21,7 +21,7 @@
 #define FT_TELEMETRY_FT_FRAMEBUFFER ((unsigned char *)g_frame_buffer)
 #define FT_TELEMETRY_FT_FRAMEBUFFER_STRIDE (*(long *)&g_frame_width)
 #define FT_TELEMETRY_FT_DEBUG_FONT ((const void *)g_sim_ignition_bitmap_font_data)
-#define FT_TELEMETRY_FT_CAR_STATE ((FtDebugTelemetryCarState *)(uintptr_t)g_car_state_base)
+#define FT_TELEMETRY_FT_CAR_STATE ((FtSimCar *)(uintptr_t)g_car_state_base)
 #define FT_TELEMETRY_FT_TRACK_RECORD ((FtRaceParticipant *)(uintptr_t)g_race_participant_base)
 
 
@@ -65,10 +65,12 @@ void ft_app_render_debug_telemetry(void)
         return;
     }
 
-    sprintf(text, "OLDROADNR %d", FT_TELEMETRY_FT_CAR_STATE->race_value_364);
+    sprintf(text, "OLDROADNR %d", FT_TELEMETRY_FT_CAR_STATE->track_segment);
     FT_TELEMETRY_DRAW_DEBUG_TEXT_LINE(text, 5, 10, 20);
 
-    sprintf(text, "SQUASHED2 %d", FT_TELEMETRY_FT_CAR_STATE->old_road_number_4dac);
+    /* Bizarrerie d'origine : le mot lu (+0x4DAC de la première voiture) tombe dans la seconde
+     * voiture, sur is_flattening_locked ; l'étiquette « SQUASHED2 » le confirme. */
+    sprintf(text, "SQUASHED2 %d", FT_TELEMETRY_FT_CAR_STATE[1].is_flattening_locked);
     FT_TELEMETRY_DRAW_DEBUG_TEXT_LINE(text, 5, 20, 20);
 
     sprintf(text, "TYPE1 %d", FT_TELEMETRY_FT_TRACK_RECORD->control_type);
@@ -78,12 +80,12 @@ void ft_app_render_debug_telemetry(void)
     FT_TELEMETRY_DRAW_DEBUG_TEXT_LINE(text, 0, 50, 20);
 
     sprintf(text, "SKILLNAD %.3f",
-        (double)fabs(FT_TELEMETRY_FT_CAR_STATE->telemetry_storage.double_slots[0x128 / sizeof(double)] -
-                     FT_TELEMETRY_FT_CAR_STATE->telemetry_storage.double_slots[0x120 / sizeof(double)]));
+        (double)fabs(FT_TELEMETRY_FT_CAR_STATE->previous_ground_height -
+                     FT_TELEMETRY_FT_CAR_STATE->ground_height));
     FT_TELEMETRY_DRAW_DEBUG_TEXT_LINE(text, 0, 60, 20);
 
     sprintf(text, "SPEED %.3f",
-        (double)fabs(FT_TELEMETRY_FT_CAR_STATE->telemetry_storage.double_slots[0x118 / sizeof(double)]));
+        (double)fabs(FT_TELEMETRY_FT_CAR_STATE->speed_kmh));
     FT_TELEMETRY_DRAW_DEBUG_TEXT_LINE(text, 0, 70, 20);
 }
 

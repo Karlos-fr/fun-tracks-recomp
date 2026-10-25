@@ -145,29 +145,20 @@ void ft_app_initialize_race_session_state(void)
 /* Origine : 0x00420080 RebuildSpecialLevelMeshRecords. */
 void ft_app_rebuild_special_level_mesh_records(void)
 {
-    uint32_t record_offset;
     int32_t record_index;
-    FtPlacementMeshRecord *record;
+    FtSimPlacementTable *placements;
     uint32_t *level_mesh_data;
 
     ft_app_release_nested_allocation_record_table();
-    record_index = 0;
-    if (((FtPlacementMeshRecordTable *)(uintptr_t)
-             FT_PLACEMENT_MESH_RECORD_TABLE)->count > 0) {
-        record_offset = 0;
-        do {
-            record = (FtPlacementMeshRecord *)(uintptr_t)(
-                FT_PLACEMENT_MESH_RECORD_TABLE + record_offset);
-            if (record->type == 250) {
-                level_mesh_data = FT_LEVEL_MESH_DATA;
-                ft_app_build_nested_allocation_record_from_level_mesh(
-                    &level_mesh_data[record->mesh_index],
-                    0);
-            }
-            record_offset += sizeof(FtPlacementMeshRecord);
-            ++record_index;
-        } while (((FtPlacementMeshRecordTable *)(uintptr_t)
-                       FT_PLACEMENT_MESH_RECORD_TABLE)->count > record_index);
+    placements = (FtSimPlacementTable *)(uintptr_t)FT_PLACEMENT_MESH_RECORD_TABLE;
+    for (record_index = 0; record_index < placements->count; ++record_index) {
+        /* Genre 250 : maillage spécial du niveau, reconstruit à chaque course. */
+        if (placements->records[record_index].kind == 250) {
+            level_mesh_data = FT_LEVEL_MESH_DATA;
+            ft_app_build_nested_allocation_record_from_level_mesh(
+                &level_mesh_data[placements->records[record_index].mesh_index],
+                0);
+        }
     }
 }
 #define FT_BYTE_BAND_LOOKUP_BASE g_gfx_byte_band_lookup_base

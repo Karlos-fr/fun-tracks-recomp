@@ -1169,16 +1169,9 @@ int32_t g_race_track_order_by_difficulty[4][7] = { { 0, 1, 2, 3, 4, 0, 0 }, { 3,
 /* Origine : 0x004984F0 g_FtObservedInitializedBlock_00498480. */
 /** Dix mots après l'ordre des circuits, lus par aucun code. */
 int32_t g_race_unused_after_track_order[10] = { 0, 0, 22848, 31581, 0, 0, 0, 0, 0, 0 };
-/* Same layout as FtCarSoundReferencePartial in car_simulation_runtime.h. */
-typedef struct FtCarSoundTrackReference {
-    float position_00;
-    float field_04;
-    float position_08;
-    float field_0c;
-    float field_10;
-} FtCarSoundTrackReference;
 /* Origine : 0x00498518 g_FtCarSoundTrackReferences. */
-FtCarSoundTrackReference g_car_sound_track_references[21] = {
+/** Caméras fixes au bord de la piste après l'arrivée, trois par circuit (7 circuits). */
+FtSimTrackCamera g_car_sound_track_references[21] = {
     { 27271.0f, 1380.0f, 24168.0f, 1.0f, 1.71000004f },
     { 25496.0f, 685.0f, 29226.0f, 0.74000001f, 4.67000008f },
     { 20893.0f, 930.0f, 21161.0f, 0.860000014f, 0.460000008f },
@@ -1576,7 +1569,7 @@ void ft_app_process_pending_multiplayer_notification(void)
 {
     char message[100];
     FtRaceParticipant *participants;
-    FtMultiplayerCarPartial *cars;
+    FtSimCar *cars;
 
     if (g_app_pending_multiplayer_event_code == FT_MULTIPLAYER_EVENT_HOST_QUIT &&
         g_app_host_quit_notification_age == 0) {
@@ -1622,10 +1615,10 @@ void ft_app_process_pending_multiplayer_notification(void)
         FT_MULTIPLAYER_NOTIFICATION_DISPLAY,
         -1);
 
-    cars = (FtMultiplayerCarPartial *)(uintptr_t)g_car_state_base;
-    cars[g_app_pending_multiplayer_participant_index].state_flag_528 = 1;
-    cars = (FtMultiplayerCarPartial *)(uintptr_t)g_car_state_base;
-    cars[g_app_pending_multiplayer_participant_index].field_374 = 0;
+    cars = (FtSimCar *)(uintptr_t)g_car_state_base;
+    cars[g_app_pending_multiplayer_participant_index].has_finished = 1;
+    cars = (FtSimCar *)(uintptr_t)g_car_state_base;
+    cars[g_app_pending_multiplayer_participant_index].laps_completed = 0;
     if (g_app_pending_multiplayer_participant_index == 0) {
         g_app_host_quit_notification_age = 1;
     }

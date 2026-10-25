@@ -5,6 +5,7 @@
 #include "application/race_participant.h"
 #include "reconstruction/global_data_links.h"
 #include "math/game_math.h"
+#include "simulation/car.h"
 
 void ft_app_draw_track_loading_screen(void);
 void ft_app_update_loading_progress(long progress);
@@ -79,13 +80,6 @@ enum FtRaceVehicleSetupConstant {
     FT_SETUP_VALUES_PER_CONFIGURATION = 11
 };
 
-#pragma pack(push, 4)
-typedef struct FtVehicleSetupCarPartial {
-    uint8_t unknown_000[0x524];
-    int32_t setup_value_524;
-    uint8_t unknown_528[FT_CAR_STATE_STRIDE - 0x528];
-} FtVehicleSetupCarPartial;
-#pragma pack(pop)
 
 
 extern double g_sim_vehicle_tuning_table[(FT_VEHICLE_COUNT + 1) * FT_TUNING_VALUES_PER_VEHICLE];

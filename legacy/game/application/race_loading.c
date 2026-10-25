@@ -1084,7 +1084,7 @@ void ft_app_load_selected_track_configuration(void)
 #define FT_OPPONENT_CONFIGURATION g_sim_opponent_configuration_index
 #define FT_PARTICIPANTS \
     ((FtRaceParticipant *)(uintptr_t)g_race_participant_base)
-#define FT_CARS ((FtVehicleSetupCarPartial *)(uintptr_t)g_car_state_base)
+#define FT_CARS ((FtSimCar *)(uintptr_t)g_car_state_base)
 #define FT_ACTIVE_CAR_COUNT g_sim_active_car_count
 
 
@@ -1198,12 +1198,12 @@ void ft_app_configure_race_participant_vehicles(void)
         do {
             participant = (FtRaceParticipant *)(void *)((unsigned char *)FT_PARTICIPANTS+scan.participant_offset);
             if (participant->control_type == 1) {
-                *(long *)(void *)((unsigned char *)FT_CARS+car_offset+0x524) =
+                ((FtSimCar *)(void *)((unsigned char *)FT_CARS+car_offset))->engine_torque_bonus =
                     FT_SETUP_VALUES[FT_SETUP_LOOKUP[participant->vehicle_id]+FT_OPPONENT_CONFIGURATION*11];
                 participant = (FtRaceParticipant *)(void *)((unsigned char *)FT_PARTICIPANTS+scan.participant_offset);
                 FT_VEHICLE_TUNING[participant->vehicle_id*9+5] = FT_OPPONENT_CONFIGURATION*0.19+0.4;
             } else {
-                *(long *)(void *)((unsigned char *)FT_CARS+car_offset+0x524) = zero;
+                ((FtSimCar *)(void *)((unsigned char *)FT_CARS+car_offset))->engine_torque_bonus = zero;
             }
             car_offset += 18508;
             scan.participant_offset += 76;

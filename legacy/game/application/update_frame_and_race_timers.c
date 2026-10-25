@@ -19,7 +19,7 @@
 #define FT_SIMULATION_FRAME_DELTA g_app_simulation_frame_delta
 #define FT_RACE_STATE_COUNTER g_race_is_results_retry_taken
 #define FT_RACE_TIMING_CARS \
-    ((FtRaceTimingCarPartial *)(uintptr_t)g_car_state_base)
+    ((FtSimCar *)(uintptr_t)g_car_state_base)
 
 /* Origine : 0x00420D00 UpdateFrameAndRaceTimers. */
 void ft_app_update_frame_and_race_timers(void)
@@ -43,7 +43,7 @@ void ft_app_update_frame_and_race_timers(void)
 
             FT_RACE_CONTROL_TIME = -1.0;
             FT_RACE_TIMING_STATE = 2;
-            FT_RACE_TIMING_CARS[0].countdown_4844 = 10;
+            FT_RACE_TIMING_CARS[0].network_event = 10;
         }
     }
 
@@ -51,8 +51,8 @@ void ft_app_update_frame_and_race_timers(void)
     ft_app_update_eligible_car_race_times();
 
     if (FT_RACE_MODE == 1 &&
-        FT_RACE_TIMING_CARS[0].timing_gate_0528 == 1 &&
-        FT_RACE_TIMING_CARS[1].timing_gate_0528 == 1 &&
+        FT_RACE_TIMING_CARS[0].has_finished == 1 &&
+        FT_RACE_TIMING_CARS[1].has_finished == 1 &&
         FT_RACE_TRIGGER_FLAG == 0 &&
         /* A literal preserves the original FLD value / FCOMP threshold order. */
         FT_DISTANCE_GATE_VALUE >= 120.0) {

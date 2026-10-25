@@ -18,17 +18,6 @@ void ft_app_load_ghost_car_recording(void);
 void ft_app_reload_session_resources(void);
 void ft_app_release_renderer_session_resources(void);
 
-typedef struct FtPlacementMeshRecord {
-    uint32_t unknown_00;
-    uint32_t mesh_index;
-    int32_t type;
-    uint32_t unknown_0c[2];
-} FtPlacementMeshRecord;
-
-typedef struct FtPlacementMeshRecordTable {
-    int32_t count;
-    FtPlacementMeshRecord records[1];
-} FtPlacementMeshRecordTable;
 
 
 extern long g_race_render_configuration_preset0[8];
@@ -130,10 +119,10 @@ extern long ft_scene_allocate_world_spatial_object(
     void *owner_transform,
     void *mesh_bounds,
     long user,
-    long field_1e,
-    long field_20,
+    long object_tag,
+    long placement_component,
     long radius,
-    long field_24);
+    long visibility_group);
 extern char g_track_level_name[12];
 extern long g_ghost_playback_car_index;
 extern FtAddress32 g_ghost_object_transforms;
@@ -196,15 +185,6 @@ extern double g_race_elapsed_seconds;
 
 extern double g_app_previous_scaled_frame_clock;
 
-#pragma pack(push, 4)
-typedef struct FtRaceTimingCarPartial {
-    uint8_t unknown_0000[0x528];
-    int32_t timing_gate_0528;
-    uint8_t unknown_052c[0x4844 - 0x052c];
-    int32_t countdown_4844;
-    uint8_t unknown_4848[0x484C - 0x4848];
-} FtRaceTimingCarPartial;
-#pragma pack(pop)
 
 
 extern double ft_app_compute_frame_delta(void);
@@ -225,15 +205,6 @@ extern double g_app_simulation_frame_delta;
 
 extern int32_t g_app_active_race_participant_index;
 
-#pragma pack(push, 4)
-typedef struct FtRaceCarState20EA0 {
-    unsigned char pad_0000[0x39c];
-    long field_039c;              /* 0x039c */
-    long field_03a0;              /* 0x03a0 */
-    unsigned char pad_03a4[0x184];
-    long field_0528;              /* 0x0528 */
-} FtRaceCarState20EA0;
-#pragma pack(pop)
 
 
 
@@ -285,34 +256,6 @@ extern long ft_audio_read_cd_audio_disc_track_information(void);
 
 extern long ft_audio_play_cd_audio_track(long track_number);
 
-#pragma pack(push, 4)
-typedef struct FtActiveCarControl21BC0 {
-    unsigned char pad_000[0x27c];
-    long field_27c;               /* 0x27c */
-    unsigned char pad_280[0x0c4];
-    long field_344;               /* 0x344 */
-    unsigned char pad_348[0x00c];
-    long field_354;               /* 0x354 */
-    long field_358;               /* 0x358 */
-    long field_35c;               /* 0x35c */
-    unsigned char pad_360[0x004];
-    long field_364;               /* 0x364 */
-    unsigned char pad_368[0x03c];
-    double field_3a4;             /* 0x3a4 */
-    unsigned char pad_3ac[0x180];
-    long field_52c;               /* 0x52c */
-    long field_530;               /* 0x530 */
-    unsigned char pad_534[0x008];
-    long field_53c;               /* 0x53c */
-    unsigned char pad_540[0x018];
-    long field_558;               /* 0x558 */
-    unsigned char pad_55c[0x048];
-    long field_5a4;               /* 0x5a4 */
-    unsigned char pad_5a8[0x3fc];
-    long field_9a4;               /* 0x9a4 */
-    double field_9a8;             /* 0x9a8 */
-} FtActiveCarControl21BC0;
-#pragma pack(pop)
 
 
 extern void ft_sim_update_active_car_simulation(long a, long b, long c, long d);
@@ -326,37 +269,18 @@ enum FtGhostRecordingConstant {
 };
 
 #pragma pack(push, 2)
+/** Image enregistrée du fantôme (14 octets) ; même disposition que dans car_simulation_runtime.h. */
 typedef struct FtGhostCarFrame {
-    int16_t position_00;
-    int16_t position_02;
-    int16_t position_04;
-    int16_t angle_06;
-    int16_t angle_08;
-    int16_t angle_0a;
-    int16_t state_0c;
+    int16_t position_x; /**< Position - 25600. */
+    int16_t position_y; /**< Hauteur, + 5000 pendant une remise en piste après une sortie. */
+    int16_t position_z; /**< Position - 25600. */
+    int16_t angle_x;    /**< Roulis en radians x 1024. */
+    int16_t angle_y;    /**< Cap en radians x 1024. */
+    int16_t angle_z;    /**< Tangage en radians x 1024. */
+    int16_t state;      /**< Progression : tours x (segments + 10) + segment. */
 } FtGhostCarFrame;
 #pragma pack(pop)
 
-#pragma pack(push, 4)
-typedef struct FtGhostRecordingCarPartial {
-    double position_00;
-    double position_08;
-    double position_10;
-    uint8_t unknown_018[0xF8 - 0x18];
-    double angle_f8;
-    double angle_100;
-    double angle_108;
-    double angle_110;
-    uint8_t unknown_118[0x354 - 0x118];
-    int32_t state_flag_354;
-    uint8_t unknown_358[0x364 - 0x358];
-    int32_t state_364;
-    uint8_t unknown_368[0x374 - 0x368];
-    int32_t state_374;
-    int32_t state_flag_378;
-    uint8_t unknown_37c[FT_CAR_STATE_STRIDE - 0x37C];
-} FtGhostRecordingCarPartial;
-#pragma pack(pop)
 
 
 extern int32_t g_FtRaceParticipantCountByOffset5287F8;
@@ -384,7 +308,7 @@ extern void ft_sim_integrate_car_planar_position(long car_index);
 
 extern void ft_sim_update_car_vertical_transition(long car_index);
 
-extern void ft_sim_update_car_planar_motion(void *body, long field_270, double scale);
+extern void ft_sim_update_car_planar_motion(void *body, long bypass_forces, double gravity_scale);
 
 extern void ft_app_emit_car_recovery_sound_and_particles(long car_index);
 
@@ -411,22 +335,6 @@ extern void ft_sim_update_car_track_interaction(char car_index);
 
 extern void ft_app_record_active_car_ghost_frame(void);
 
-#pragma pack(push, 4)
-typedef struct FtRaceEliminationCar23620 {
-    unsigned char pad_000[0x354];
-    long field_354;               /* 0x354 */
-    unsigned char pad_358[0x1c];
-    long field_374;               /* 0x374 */
-    unsigned char pad_378[0x024];
-    long field_39c;               /* 0x39c */
-    long field_3a0;               /* 0x3a0 */
-    unsigned char pad_3a4[0x184];
-    long field_528;               /* 0x528 */
-    unsigned char pad_52c[0x0e0];
-    double field_60c;             /* 0x60c */
-} FtRaceEliminationCar23620;
-
-#pragma pack(pop)
 
 
 extern long g_app_observed_car_switch_delay;
@@ -469,23 +377,6 @@ extern long g_game_unread_graphics_error_flag;
 /* Deferred in the canonical C to preserve the existing compiler context. */
 #if !defined(FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS) && !defined(FUNTRACKS_RACE_SESSION_TRACKING_H)
 #define FUNTRACKS_RACE_SESSION_TRACKING_H
-#pragma pack(push, 4)
-typedef struct FtRaceRankingCarStatePartial {
-    unsigned char pad_0000[0x364];
-    long signed_progress_offset_364;      /* 0x364 */
-    unsigned char pad_0368[0x374 - 0x368];
-    long progress_scale_374;              /* 0x374 */
-    long inactive_skip_flag_378;          /* 0x378 */
-    unsigned char pad_037C[0x39C - 0x37C];
-    long first_rank_39c;                  /* 0x39C */
-    long second_rank_or_group_3a0;        /* 0x3A0 */
-    double group_sort_value_3a4;          /* 0x3A4 */
-    unsigned char pad_03AC[0x528 - 0x3AC];
-    long active_flag_528;                 /* 0x528 */
-    unsigned char pad_052C[0x608 - 0x52C];
-    long key_base_608;                    /* 0x608 */
-} FtRaceRankingCarStatePartial;
-#pragma pack(pop)
 
 /* Raw words preserve the original MOV copies, including NaN payloads. */
 typedef union FtRaceRankingDoubleWords {
@@ -509,6 +400,6 @@ extern int32_t g_sim_participant0_speed_range_flag;
 extern int32_t g_sim_participant1_speed_range_flag;
 extern int32_t g_race_speed_range_rule_mode;
 extern long g_FtRaceParticipantCountByOffset5287F8;
-extern unsigned char g_race_unread_ghost_comparison[4];
+extern long g_race_unread_ghost_comparison;
 
 #endif
