@@ -347,7 +347,7 @@ void ft_app_update_and_render_main_menu(void)
     if (eax == 0) {
         eax = g_menu_is_track_picture_dirty;
         if (eax == 0) {
-            goto label_0040A1EA;
+            goto track_picture_refresh;
         }
     }
     /* Preserve the same load order for the paired menu-record gate. */
@@ -356,7 +356,7 @@ void ft_app_update_and_render_main_menu(void)
     if (ecx != eax) {
         ecx = g_menu_pages[FT_MENU_PAGE_PLAYER2_CAR];
         if (ecx != eax) {
-            goto label_0040A1EA;
+            goto track_picture_refresh;
         }
     }
     g_menu_is_track_picture_dirty = 0;
@@ -380,7 +380,7 @@ void ft_app_update_and_render_main_menu(void)
         ft_render_software_renderer_dispatch20((unsigned long)(uintptr_t)&g_menu_resource_descriptor,
             g_menu_car_picture_sprite);
 
-label_0040A1EA:
+track_picture_refresh:
     if (((g_menu_is_page_changed != 0) &&
          ((*(unsigned char **)&g_menu_snapshot_page) == (*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_TRACK]))) ||
         g_menu_is_track_picture_refresh_requested != 0) {
@@ -431,7 +431,7 @@ label_0040A1EA:
         g_menu_track_picture_sprite = eax;
 
     }
-label_0040A2DD:
+redraw_screen:
     eax = g_menu_needs_redraw;
     if (eax != 0) {
         g_menu_needs_redraw = 0;
@@ -446,7 +446,7 @@ label_0040A2DD:
 
     if (g_menu_voice_timer != 0.0) {
         if (g_menu_voice_timer < 1278.0) {
-            goto label_0040A3DE;
+            goto language_page;
         }
     }
 
@@ -459,7 +459,7 @@ label_0040A2DD:
             edi += 4;
             --ecx;
         } while (ecx != 0);
-        goto label_0040A3DE;
+        goto language_page;
     }
 
     /* The fresh captured operand preserves FLD period / FADD frame delta. */
@@ -481,28 +481,28 @@ label_0040A2DD:
         --edx;
     } while (edx != 0);
 
-label_0040A3DE:
+language_page:
     eax = (unsigned long)(*(unsigned char **)&g_menu_snapshot_page);
     ecx = (unsigned long)(*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_LANGUAGE]);
     if (ecx == eax) {
-        goto label_0040A44E;
+        goto credits_phase;
     }
     ecx = (unsigned long)(*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_PLAYER1_KEYS]);
     if (ecx == eax) {
-        goto label_0040A44E;
+        goto credits_phase;
     }
     ecx = (unsigned long)(*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_PLAYER2_KEYS]);
     if (ecx == eax) {
-        goto label_0040A44E;
+        goto credits_phase;
     }
     /* A fresh slot read preserves CMP node,current under MSVC 4.2 /G5. */
     ecx = g_menu_pages[FT_MENU_PAGE_BEST_TIMES];
     if (ecx == eax) {
-        goto label_0040A44E;
+        goto credits_phase;
     }
     ecx = (unsigned long)(*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_NETWORK_SESSION]);
     if (ecx == eax) {
-        goto label_0040A44E;
+        goto credits_phase;
     }
     eax = ((((unsigned long *)&g_menu_voice_timer))[1]);
     ecx = (*(unsigned long *)&g_menu_voice_timer);
@@ -511,12 +511,12 @@ label_0040A3DE:
     if (eax != 0) {
         /* Scalar view keeps FLD phase before FCOMP limit. */
         if (g_menu_voice_timer < 1306.8) {
-            goto label_0040A44E;
+            goto credits_phase;
         }
     }
 
     ft_app_draw_software_resource_at_pixel_position((*(unsigned long *)&g_menu_title_sprite), 54, 2);
-label_0040A44E:
+credits_phase:
     eax = (unsigned long)((long)(g_menu_credits_time - 1080.0));
     ecx = 168;
     eax = (long)eax / (long)ecx;
@@ -558,7 +558,7 @@ label_0040A44E:
                     FT_U((unsigned long)g_display_dimensions + g_gfx_display_mode_index * 8),
                     FT_U((unsigned long)g_display_dimensions + g_gfx_display_mode_index * 8));
             }
-            goto label_0040A7A7;
+            goto page_overlays;
         }
     }
 
@@ -568,7 +568,7 @@ label_0040A44E:
         edx = FT_U((uintptr_t)&g_gfx_software_framebuffer);
         eax = FT_U(((unsigned long)(uintptr_t)(g_display_dimensions + 0)) + eax * 8);
         ft_gfx_composite_indexed_rect_with_lookup((*(unsigned long *)&g_menu_back_buffer), 8, 0, 319, 180, edx, 8, 0, ecx, eax, eax);
-        goto label_0040A7A7;
+        goto page_overlays;
     }
     eax = g_menu_snapshot_page;
     ecx = g_menu_pages[FT_MENU_PAGE_NETWORK_SESSION];
@@ -578,15 +578,15 @@ label_0040A44E:
         edx = FT_U((uintptr_t)&g_gfx_software_framebuffer);
         eax = FT_U(((unsigned long)(uintptr_t)(g_display_dimensions + 0)) + eax * 8);
         ft_gfx_composite_indexed_rect_with_lookup((*(unsigned long *)&g_menu_back_buffer), 10, 0, 319, 199, edx, 10, 0, ecx, eax, eax);
-        goto label_0040A7A7;
+        goto page_overlays;
     }
     eax = g_menu_snapshot_page;
     ecx = g_menu_pages[FT_MENU_PAGE_QUIT_CONFIRMATION];
-    if (ecx == eax) goto label_0040A76B;
+    if (ecx == eax) goto draw_to_framebuffer;
     ecx = g_menu_pages[FT_MENU_PAGE_RESTORE_SETTINGS_CONFIRMATION];
-    if (ecx == eax) goto label_0040A76B;
+    if (ecx == eax) goto draw_to_framebuffer;
     ecx = g_menu_pages[FT_MENU_PAGE_RESET_GHOST_CONFIRMATION];
-    if (ecx == eax) goto label_0040A76B;
+    if (ecx == eax) goto draw_to_framebuffer;
     ecx = g_menu_pages[FT_MENU_PAGE_PLAYER1_JOYSTICK_CALIBRATION];
     if (ecx == eax) {
         eax = FT_I((uintptr_t)&g_gfx_display_mode_index);
@@ -594,7 +594,7 @@ label_0040A44E:
         edx = FT_U((uintptr_t)&g_gfx_software_framebuffer);
         eax = FT_U(((unsigned long)(uintptr_t)(g_display_dimensions + 0)) + eax * 8);
         ft_gfx_composite_indexed_rect_with_lookup((*(unsigned long *)&g_menu_back_buffer), 0, 65, 320, 168, edx, 0, 65, ecx, eax, eax);
-        goto label_0040A7A7;
+        goto page_overlays;
     }
     eax = g_menu_snapshot_page;
     ecx = g_menu_pages[FT_MENU_PAGE_PLAYER2_JOYSTICK_CALIBRATION];
@@ -604,7 +604,7 @@ label_0040A44E:
         edx = FT_U((uintptr_t)&g_gfx_software_framebuffer);
         eax = FT_U(((unsigned long)(uintptr_t)(g_display_dimensions + 0)) + eax * 8);
         ft_gfx_composite_indexed_rect_with_lookup((*(unsigned long *)&g_menu_back_buffer), 0, 65, 320, 168, edx, 0, 65, ecx, eax, eax);
-        goto label_0040A7A7;
+        goto page_overlays;
     }
     eax = g_menu_snapshot_page;
     ecx = g_menu_pages[FT_MENU_PAGE_PLAYER1_PEDALS_CALIBRATION];
@@ -614,7 +614,7 @@ label_0040A44E:
         edx = FT_U((uintptr_t)&g_gfx_software_framebuffer);
         eax = FT_U(((unsigned long)(uintptr_t)(g_display_dimensions + 0)) + eax * 8);
         ft_gfx_composite_indexed_rect_with_lookup((*(unsigned long *)&g_menu_back_buffer), 0, 65, 320, 188, edx, 0, 65, ecx, eax, eax);
-        goto label_0040A7A7;
+        goto page_overlays;
     }
     eax = g_menu_snapshot_page;
     ecx = g_menu_pages[FT_MENU_PAGE_PLAYER2_PEDALS_CALIBRATION];
@@ -624,7 +624,7 @@ label_0040A44E:
         edx = FT_U((uintptr_t)&g_gfx_software_framebuffer);
         eax = FT_U(((unsigned long)(uintptr_t)(g_display_dimensions + 0)) + eax * 8);
         ft_gfx_composite_indexed_rect_with_lookup((*(unsigned long *)&g_menu_back_buffer), 0, 65, 320, 188, edx, 0, 65, ecx, eax, eax);
-        goto label_0040A7A7;
+        goto page_overlays;
     }
     eax = g_menu_snapshot_page;
     edx = FT_U(eax + 16);
@@ -647,25 +647,25 @@ label_0040A44E:
                 FT_U(esi + (unsigned long)g_display_dimensions));
         }
     }
-    goto label_0040A7A7;
+    goto page_overlays;
 
-label_0040A76B:
+draw_to_framebuffer:
     eax = FT_I((uintptr_t)&g_gfx_display_mode_index);
     ecx = g_gfx_active_level_shadow_data;
     edx = FT_U((uintptr_t)&g_gfx_software_framebuffer);
     eax = FT_U(((unsigned long)(uintptr_t)(g_display_dimensions + 0)) + eax * 8);
     ft_gfx_composite_indexed_rect_with_lookup((*(unsigned long *)&g_menu_back_buffer), 0, 64, 319, 159, edx, 0, 64, ecx, eax, eax);
 
-label_0040A7A7:
+page_overlays:
     if (g_menu_credits_time >= 1080.0) {
-        goto label_0040AE0E;
+        goto network_session_page;
     }
     eax = g_menu_snapshot_page;
     ecx = g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR];
     if (ecx != eax) {
         ecx = g_menu_pages[FT_MENU_PAGE_PLAYER2_CAR];
         if (ecx != eax) {
-            goto label_0040A8EB;
+            goto track_page_overlay;
         }
     }
     scratch.scale = (double)g_menu_car_spin_time * -0.00625 + 1.0;
@@ -699,7 +699,7 @@ label_0040A7A7:
         }
     }
 
-label_0040A8EB:
+track_page_overlay:
     eax = g_menu_snapshot_page;
     ecx = g_menu_pages[FT_MENU_PAGE_TRACK];
     if (ecx == eax) {
@@ -726,20 +726,20 @@ label_0040A8EB:
                 ecx = FT_I(eax + 20);
                 if (ecx == 0) {
                     g_menu_network_ready_state = 1;
-                    goto label_0040A9C7;
+                    goto car_page_overlay;
                 }
             }
             g_menu_local_ready_state = 1;
         }
     }
 
-label_0040A9C7:
+car_page_overlay:
     eax = g_menu_snapshot_page;
     ecx = g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR];
     if (ecx != eax) {
         ecx = g_menu_pages[FT_MENU_PAGE_PLAYER2_CAR];
         if (ecx != eax) {
-            goto label_0040AE0E;
+            goto network_session_page;
         }
     }
     eax = g_menu_snapshot_page;
@@ -855,7 +855,7 @@ label_0040A9C7:
 #undef FT_PREVIEW_PHASE_SINE
 #undef FT_PREVIEW_TURN
 
-label_0040AE0E:
+network_session_page:
     if ((*(unsigned char **)&g_menu_snapshot_page) == (*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_NETWORK_SESSION])) {
         eax = g_menu_page_entry_frame_count;
         ecx = FT_I((uintptr_t)&g_FtNetworkModeByOffset50F9E4);
@@ -1018,7 +1018,7 @@ label_0040AE0E:
         FT_I(0x005C80B4u + eax) = 0;
         ft_gfx_render_region_node_chain_to_buffer((*(unsigned long *)&g_menu_back_buffer), FT_I(((unsigned long)(uintptr_t)(g_display_dimensions + 0)) + ecx * 8));
         if (g_menu_network_session.sync_stage != 0)
-            goto label_0040B46A;
+            goto network_sync_start;
         ft_gfx_reset_region_node_chain();
         eax = g_menu_network_session.role;
         if (eax == 3) {
@@ -1050,9 +1050,9 @@ label_0040AE0E:
     }
     ft_app_exchange_direct_play_session((long *)&g_menu_network_session, (unsigned char *)&g_settings_menu);
 
-label_0040B46A:
+network_sync_start:
     if (g_menu_network_session.sync_stage != 1)
-        goto label_0040B52B;
+        goto network_sync_wait;
     ft_gfx_reset_region_node_chain();
     if (g_menu_network_session.role == 4) {
         ecx = ft_render_measure_lft_text_width((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x30u + g_menu_language_index * 25 * 8), FT_I((uintptr_t)&g_app_system_font_handles[1]));
@@ -1063,7 +1063,7 @@ label_0040B46A:
     }
     ft_app_process_multiplayer_sync_stage2(&g_menu_network_session, &g_settings_menu);
 
-label_0040B52B:
+network_sync_wait:
     if (g_menu_network_session.sync_stage == 2) {
         eax = FT_U((uintptr_t)&g_menu_start_race_fade_time + 4) & 0x7fffffff;
         ecx = FT_U((uintptr_t)&g_menu_start_race_fade_time);
@@ -1080,7 +1080,7 @@ label_0040B52B:
         g_menu_network_session.role = 2;
         g_menu_page_entry_frame_count = 0;
     }
-label_0040B59C:
+voice_timer_check:
     eax = ((((unsigned long *)&g_menu_voice_timer))[1]) & 0x7fffffff;
     ecx = (*(unsigned long *)&g_menu_voice_timer);
     if ((eax | ecx) != 0) {
