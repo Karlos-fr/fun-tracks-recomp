@@ -213,9 +213,9 @@ void ft_app_update_and_render_main_menu(void)
      * pair together and the index ordinary preserves the 352-byte frame.
      * Volatile width preserves the separate measurement paths below. */
     long participant_index;
-    struct {
+    struct FtMenuParticipantCounters {
         long title_width;
-        long local_008;
+        long eligible_count;  /* Joueurs réseau affichés. */
     } counters;
     long position_index;
     long clock_remainder;
@@ -235,7 +235,7 @@ void ft_app_update_and_render_main_menu(void)
 
     eax = 0;
     g_menu_key_commands[14] = (unsigned char)eax;
-    counters.local_008 = eax;
+    counters.eligible_count = eax;
     if ((unsigned short)g_menu_snapshot_player_mode == (unsigned short)eax) {
         g_menu_key_commands[14] = 250;
     }
@@ -979,7 +979,7 @@ network_session_page:
             do {
                 edx = FT_I(ecx);
                 if (edx == 0 || edx == 2)
-                    ++counters.local_008;
+                    ++counters.eligible_count;
                 ecx += 4;
                 --eax;
             } while (eax != 0);
@@ -991,7 +991,7 @@ network_session_page:
         if ((long)edx > 0) {
             /* Integer offset avoids forming a pointer before the array when no
              * statuses are eligible; only eligible entries consume coordinates. */
-            position_index = counters.local_008 * 12 - 11;
+            position_index = counters.eligible_count * 12 - 11;
             edi = (uintptr_t)&g_settings_menu.participant_names[0]; /* participant names, 0x004BF5EC */
             esi = (uintptr_t)&g_settings_menu.participant_controls[0]; /* participant statuses, 0x004BF6DF */
             do {

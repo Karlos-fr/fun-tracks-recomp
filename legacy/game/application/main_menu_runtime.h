@@ -36,7 +36,7 @@ typedef struct FtInputDefaultsSerializedBlock {
 typedef struct FtFixedScreenPositionPartial {
     int32_t x_00;
     int32_t y_04;
-    int32_t field_08;
+    int32_t reserved_08;  /* Jamais écrit par les appels du menu. */
 } FtFixedScreenPositionPartial;
 #endif
 
@@ -46,31 +46,6 @@ typedef struct FtSoftwareRenderTransform {
     float scale_00;
     float angle_04;
 } FtSoftwareRenderTransform;
-#endif
-
-#ifndef FUNTRACKS_FT_CHEAT_TARGET_RECORD_DEFINED
-#define FUNTRACKS_FT_CHEAT_TARGET_RECORD_DEFINED
-typedef struct FtCheatTargetRecord {
-    uint8_t unknown_00[16];
-    FtAddress32 target_state_10;
-} FtCheatTargetRecord;
-#endif
-
-#ifndef FUNTRACKS_FT_CHEAT_TARGET_STATE_DEFINED
-#define FUNTRACKS_FT_CHEAT_TARGET_STATE_DEFINED
-typedef struct FtCheatTargetState {
-    uint8_t unknown_00[8];
-    int32_t selection_08;
-} FtCheatTargetState;
-#endif
-
-#ifndef FUNTRACKS_FT_RENDER_SEQUENCE_RECORD_DEFINED
-#define FUNTRACKS_FT_RENDER_SEQUENCE_RECORD_DEFINED
-typedef struct FtRenderSequenceRecord {
-    int32_t first_command_index;
-    int32_t frame_count;
-    int32_t unknown_08;
-} FtRenderSequenceRecord;
 #endif
 
 #ifndef FUNTRACKS_FT_DISPLAY_DIMENSIONS_DEFINED

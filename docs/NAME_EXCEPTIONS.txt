@@ -16,12 +16,8 @@ legacy/game/application/format_race_time.c
 legacy/game/application/game_lifecycle_graphics.c
 legacy/game/application/game_lifecycle_graphics.h
 legacy/game/application/handle_race_elimination.c
-legacy/game/application/main_menu_runtime.h
-legacy/game/application/menu_canada_resources.h
-legacy/game/application/menu_text_tables.h
 legacy/game/application/multiplayer_sync.c
 legacy/game/application/multiplayer_sync.h
-legacy/game/application/process_main_menu_input_and_state.cpp
 legacy/game/application/process_race_frame_input_and_state.c
 legacy/game/application/race_loading.c
 legacy/game/application/race_loading.h
@@ -32,14 +28,9 @@ legacy/game/application/race_session.c
 legacy/game/application/race_session.h
 legacy/game/application/race_session_state.c
 legacy/game/application/record_active_car_ghost_frame.c
-legacy/game/application/record_bank_initialization.h
-legacy/game/application/render_main_menu_screen.c
 legacy/game/application/render_race_hud_status.c
-legacy/game/application/script_player_runtime.cpp
-legacy/game/application/script_player_runtime.h
 legacy/game/application/session_asset_loading.c
 legacy/game/application/session_asset_loading.h
-legacy/game/application/update_and_render_main_menu.c
 legacy/game/application/update_frame_and_race_timers.c
 legacy/game/application/update_insert_cd_loading_screen.c
 legacy/game/application/update_race_cars.c
@@ -55,9 +46,7 @@ legacy/game/reconstruction/kernel_workspaces.h
 legacy/game/reconstruction/unresolved_absolute_tables.c
 legacy/game/reconstruction/unresolved_absolute_tables.h
 legacy/game/renderer/configure_race_viewports_and_rasterizer.c
-legacy/game/renderer/initialize_menu_resources_and_state.cpp
 legacy/game/renderer/race_render_runtime.h
-legacy/game/renderer/update_frontend_sequence_frame.cpp
 legacy/game/simulation/active_car_auxiliary_position.c
 legacy/game/simulation/active_car_drive_response.c
 legacy/game/simulation/active_car_ghost_recording.c

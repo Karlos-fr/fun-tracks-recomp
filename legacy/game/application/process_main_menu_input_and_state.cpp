@@ -3057,7 +3057,7 @@ extern void __cdecl ft_gfx_present_software_framebuffer(void);               /* 
 extern int __cdecl ft_file_get_file_size_by_path(const char *path);         /* 00457760 */
 extern long __cdecl ft_file_read_exact_file_slice_at_offset(const char *path, void *dst, unsigned long size, long offset); /* 00457550 */
 extern long __cdecl ft_gfx_start_non_positional_sound(unsigned long block_index, unsigned long resource_index,
-    unsigned long attenuated_value, unsigned long field_14); /* 00403D10 */
+    unsigned long volume, unsigned long playback_rate_hz); /* 00403D10 */
 extern void __cdecl ft_gfx_initialize_cdp_decoder_from_file_data(void *state);  /* 004124C0 */
 extern void __cdecl ft_audio_release_sound_resource_allocation_by_index(int a, int b, int c); /* 00458EB0 */
 extern void __cdecl ft_app_initialize_menu_canada_scene_resources(void);                 /* 0040C930 */
@@ -3425,15 +3425,12 @@ char *ft_platform_find_and_consume_keyboard_cheat_code(char *cheat_code);
 int32_t ft_gfx_start_non_positional_sound(
     uint32_t block_index,
     uint32_t resource_index,
-    uint32_t attenuated_value,
-    uint32_t field_14);
-static __inline FtCheatTargetState *FtCheatTargetStateFromRecord(
-    FtAddress32 record)
+    uint32_t volume,
+    uint32_t playback_rate_hz);
+/* Première entrée d'une page : les codes secrets changent sa valeur maximale. */
+static __inline FtMenuItem *FtMenuPageFirstItem(FtAddress32 page)
 {
-    FtCheatTargetRecord *target_record;
-
-    target_record = (FtCheatTargetRecord *)(uintptr_t)record;
-    return (FtCheatTargetState *)(uintptr_t)target_record->target_state_10;
+    return ((FtMenuObjectRecord *)(uintptr_t)page)->items;
 }
 
 /* Origine : 0x00409ED0 ProcessKeyboardCheatCodes. */
@@ -3460,7 +3457,7 @@ void ft_app_process_keyboard_cheat_codes(void)
 
     toggle = FT_CHEAT_TOGGLE_FLAGS[1];
     if (toggle != 0) {
-        FtCheatTargetStateFromRecord(FT_CHEAT_TARGET_RECORD_C)->selection_08 = 3;
+        FtMenuPageFirstItem(FT_CHEAT_TARGET_RECORD_C)->maximum = 3;
         FT_CHEAT_STATE_DIRTY = 1;
         FT_CHEAT_SELECTION_REFRESH = 1;
     }
@@ -3474,8 +3471,8 @@ void ft_app_process_keyboard_cheat_codes(void)
         } while (index < 11);
 
         FT_CHEAT_INDEX_COUNT = 11;
-        FtCheatTargetStateFromRecord(FT_CHEAT_TARGET_RECORD_A)->selection_08 = 10;
-        FtCheatTargetStateFromRecord(FT_CHEAT_TARGET_RECORD_B)->selection_08 =
+        FtMenuPageFirstItem(FT_CHEAT_TARGET_RECORD_A)->maximum = 10;
+        FtMenuPageFirstItem(FT_CHEAT_TARGET_RECORD_B)->maximum =
             FT_CHEAT_INDEX_COUNT - 1;
         FT_CHEAT_STATE_DIRTY = 1;
     }

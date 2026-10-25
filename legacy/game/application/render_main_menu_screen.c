@@ -161,7 +161,7 @@ extern void ft_app_submit_script_player_render_placements(void);    /* 0x00410A3
 void ft_app_render_main_menu_screen(void)
 {
     /* Original ESP+18 holds the object count, then the first saved text. */
-    union {
+    union FtMenuRowStorage {
         long object_count;
         long saved_row_text[3];
     } row_storage;

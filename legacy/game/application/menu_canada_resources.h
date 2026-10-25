@@ -38,10 +38,10 @@ extern long ft_scene_allocate_world_spatial_object(
     FtAddress32 owner_slot,
     FtAddress32 bounds,
     FtAddress32 user,
-    unsigned long field_1e,
-    unsigned long field_20,
+    unsigned long object_tag,
+    unsigned long placement_component,
     long radius,
-    unsigned long field_24);
+    unsigned long visibility_group);
 extern void *memset(void *destination, int value, unsigned long count);
 
 extern FtAddress32 g_gfx_software_framebuffer;
