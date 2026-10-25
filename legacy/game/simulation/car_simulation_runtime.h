@@ -37,30 +37,19 @@ typedef union FtDoubleLongPair {
 } FtDoubleLongPair;
 
 
-typedef struct FtSpatialResult412F00Partial {
-    long field_00;
-    long field_04;
-    long field_08;
-    long field_0c;
-    long field_10;
-    long field_14;
-    long field_18;
-    long field_1c;
-    long field_20;
-    long field_24;
-    long field_28;
-    long field_2c;
-    long field_30;
-    long field_34;
-    long field_38;
-} FtSpatialResult412F00Partial;
-
-typedef struct FtWorldCandidateEntryPartial {
-    long field_00;
-    long field_04;
-    long field_08;
-    long field_0c;
-} FtWorldCandidateEntryPartial;
+/**
+ * Objet de piste animé ou spécial, recensé au chargement (16 octets par objet).
+ *
+ * Origine : tableau alloué par ft_sim_initialize_race_world (race_world_initialization.c), dont
+ * l'adresse est rangée à g_FtObservedAbsoluteData_00525E68 + 4 ; le nombre d'objets est rangé
+ * dans le bloc g_track_region_name (+0x38).
+ */
+typedef struct FtSimTrackObjectEntry {
+    long object_index;    /**< Index dans les transformations des objets animés. */
+    long placement_kind;  /**< Genre de l'objet dans le placement du circuit (302...). */
+    long animation_phase; /**< Phase de départ de l'animation. */
+    long trigger_state;   /**< Non nul : l'objet fait sauter une voiture sur une surface 305. */
+} FtSimTrackObjectEntry;
 
 
 
@@ -107,7 +96,7 @@ extern long ft_app_add_timed_message(
     long display_parameter,
     long target_index);
 
-extern FtSpatialResult412F00Partial *BuildCarCollisionSpatialObject412F00(
+extern FtSimTrackContact *BuildCarCollisionSpatialObject412F00(
     long coordinate_a,
     long coordinate_b,
     long coordinate_c);

@@ -67,7 +67,7 @@ void __cdecl ft_sim_update_car_pair_averages(long car_index)
  * car pointer lists at slot*10; height_bias enters the signed candidate metric.
  * Returns: shared result; its first word is -1 when no usable face is found.
  */
-FtSpatialResult412F00Partial *ft_sim_update_car_track_collision_state(long x, long y, long z,
+FtSimTrackContact *ft_sim_update_car_track_collision_state(long x, long y, long z,
                                          long pointer_slot, long height_bias)
 {
     /* Local order and 32-bit spellings preserve measured MSVC 4.2 codegen;
@@ -336,7 +336,7 @@ FtSpatialResult412F00Partial *ft_sim_update_car_track_collision_state(long x, lo
             FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[15] = FT_TRACK_CANDIDATE_FIELD(selected_index, 15);
         } else FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[0] = -1;
     } else if (special_found == 0) FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[0] = -1;
-    return (FtSpatialResult412F00Partial *)FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0;
+    return (FtSimTrackContact *)FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0;
 }
 
 /* world surface lookup */
@@ -361,7 +361,7 @@ FtSpatialResult412F00Partial *ft_sim_update_car_track_collision_state(long x, lo
  * Returns: address of the shared surface-result record; its first field is -1
  *   when no triangle was found.
  */
-FtSpatialResult412F00Partial *ft_sim_find_track_surface_near_car(
+FtSimTrackContact *ft_sim_find_track_surface_near_car(
     long position_x, long position_z, long position_y,
     long car_index)
 {
@@ -529,7 +529,7 @@ FtSpatialResult412F00Partial *ft_sim_find_track_surface_near_car(
 
     if (!found)
         result[0] = -1;
-    return (FtSpatialResult412F00Partial *)result;
+    return (FtSimTrackContact *)result;
 }
 
 

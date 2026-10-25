@@ -53,11 +53,11 @@ void ft_sim_update_car_race_state(long car_index)
     double delta_z_10;
     double delta_x_48;
     FtSimCar *car;
-    FtSpatialResult412F00Partial *track_result;
-    FtSpatialResult412F00Partial *spatial_result;
-    FtSpatialResult412F00Partial *second_spatial_result;
-    FtSpatialResult412F00Partial *selected_result;
-    FtWorldCandidateEntryPartial *candidate_cursor;
+    FtSimTrackContact *track_result;
+    FtSimTrackContact *spatial_result;
+    FtSimTrackContact *second_spatial_result;
+    FtSimTrackContact *selected_result;
+    FtSimTrackObjectEntry *candidate_cursor;
     long candidate_count;
     long *animated_count_table;
     long *animated_transform_table;
@@ -202,13 +202,13 @@ void ft_sim_update_car_race_state(long car_index)
         lookup_enabled_68 = 0;
 
         if ((*(long *)(g_FtObservedAbsoluteData_005285C4 + 0xc)) == 1) {
-            track_result = (FtSpatialResult412F00Partial *)ft_sim_update_car_track_collision_state(
+            track_result = (FtSimTrackContact *)ft_sim_update_car_track_collision_state(
                 (long)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_x,
                 (long)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_y,
                 (long)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_z,
                 -1,
                 50);
-            if (track_result->field_00 == 301) {
+            if (track_result->surface_code == 301) {
                 surface_flag_28 = 1;
             }
         }
@@ -219,12 +219,12 @@ void ft_sim_update_car_race_state(long car_index)
             goto after_candidate_scan;
         }
 
-        candidate_cursor = (FtWorldCandidateEntryPartial *)(void *)
+        candidate_cursor = (FtSimTrackObjectEntry *)(void *)
             (*(FtAddress32 *)(g_FtObservedAbsoluteData_00525E68 + 0x4));
 
         /* Bloc 04: boucle des candidats. */
         do {
-            candidate_index = candidate_cursor->field_00;
+            candidate_index = candidate_cursor->object_index;
             animated_transform_table = (long *)(void *)g_sim_animated_object_transforms;
 
             /* Lecture etroite volatile : l original charge X (puis Y) dans un
@@ -269,12 +269,12 @@ void ft_sim_update_car_race_state(long car_index)
 
         /* Bloc 04 fallback: chemin ft_sim_find_track_surface_near_car. */
     fallback_renderer_lookup:
-        track_result = (FtSpatialResult412F00Partial *)ft_sim_find_track_surface_near_car(
+        track_result = (FtSimTrackContact *)ft_sim_find_track_surface_near_car(
             (long)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_x,
             (long)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_y,
             (long)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_z,
             car_index);
-        if (track_result->field_00 >= 300) {
+        if (track_result->surface_code >= 300) {
             lookup_enabled_68 = 1;
             selected_result = track_result;
         }
@@ -283,7 +283,7 @@ void ft_sim_update_car_race_state(long car_index)
         /* Bloc 05: classification du resultat spatial. */
         if (lookup_enabled_68 == 1) {
             selected_result = track_result;
-            result_id_10 = selected_result->field_00;
+            result_id_10 = selected_result->surface_code;
 
             if (result_id_10 == 300) {
                 contact_flag_1c = 1;
@@ -294,10 +294,10 @@ void ft_sim_update_car_race_state(long car_index)
             if (result_id_10 == 305) {
                 scan_index = (*(long *)(g_track_region_name + 0x38));
                 if (scan_index > 0) {
-                    candidate_cursor = (FtWorldCandidateEntryPartial *)(void *)
+                    candidate_cursor = (FtSimTrackObjectEntry *)(void *)
                         (*(FtAddress32 *)(g_FtObservedAbsoluteData_00525E68 + 0x4));
                     do {
-                        candidate_index = candidate_cursor->field_00;
+                        candidate_index = candidate_cursor->object_index;
                         animated_transform_table =
                             (long *)(void *)g_sim_animated_object_transforms;
 
@@ -311,7 +311,7 @@ void ft_sim_update_car_race_state(long car_index)
                             delta_z_10 = (double)temp_integer_48 -
                                 FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_z;
                             if (fabs(delta_z_10) < 80.0) {
-                                if (candidate_cursor->field_0c > 0) {
+                                if (candidate_cursor->trigger_state > 0) {
                                     surface_flag_28 = 1;
                                 }
                             }
@@ -337,7 +337,7 @@ void ft_sim_update_car_race_state(long car_index)
         if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->lap_quarter != 3) {
             goto after_second_mirrored_message;
         }
-        if (spatial_result->field_38 != 0) {
+        if (spatial_result->track_segment != 0) {
             goto after_second_mirrored_message;
         }
         signed_abs_value = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->sampled_track_segment;
@@ -466,29 +466,29 @@ void ft_sim_update_car_race_state(long car_index)
     after_second_mirrored_message:
         /* Bloc 09: projection et copie du record spatial courant. */
         {
-            if (spatial_result->field_38 != 10000) {
-                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->sampled_track_segment = spatial_result->field_38;
+            if (spatial_result->track_segment != 10000) {
+                FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->sampled_track_segment = spatial_result->track_segment;
             }
 
             /* Lectures etroites volatile : l original convertit ces deux mots
              * depuis leur registre (MOV puis FILD du temporaire), sans refaire
              * FILD sur le champ du record. */
-            result_word_18 = spatial_result->field_18;
-            result_word_10 = spatial_result->field_10;
-            result_word_14 = spatial_result->field_14;
-            result_word_08 = spatial_result->field_08;
+            result_word_18 = spatial_result->vertices[0][2];
+            result_word_10 = spatial_result->vertices[0][0];
+            result_word_14 = spatial_result->vertices[0][1];
+            result_word_08 = spatial_result->normal[1];
 
             normal_y_1 = (double)result_word_08;
             /* fsubrp keeps the edge difference before the world displacement. */
-            projection_value = ((double)(spatial_result->field_24 - result_word_18) -
+            projection_value = ((double)(spatial_result->vertices[1][2] - result_word_18) -
                 (world_y_9c - (double)result_word_18)) *
-                (double)spatial_result->field_0c;
+                (double)spatial_result->normal[2];
             projection_value = projection_value +
-                (((double)(spatial_result->field_1c - result_word_10) -
+                (((double)(spatial_result->vertices[1][0] - result_word_10) -
                   (world_x_bc - (double)result_word_10)) *
-                 (double)spatial_result->field_04);
+                 (double)spatial_result->normal[0]);
             projection_value = projection_value +
-                (double)(spatial_result->field_20 - result_word_14) * normal_y_1;
+                (double)(spatial_result->vertices[1][1] - result_word_14) * normal_y_1;
             if (result_word_08 != 0) {
                 projection_value = projection_value / normal_y_1;
             }
@@ -663,7 +663,7 @@ void ft_sim_update_car_race_state(long car_index)
         if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->landing_frames != 0) {
             goto use_current_car_state_after_loop;
         }
-        if (spatial_result->field_00 == -1) {
+        if (spatial_result->surface_code == -1) {
             goto use_current_car_state_after_loop;
         }
         if (flag_10 == 0) {
@@ -800,22 +800,22 @@ void ft_sim_update_car_race_state(long car_index)
 
         /* Meme forme que la premiere projection : trois mots convertis
          * depuis leur registre ; le test du diviseur relit field_08. */
-        result_word_10 = second_spatial_result->field_10;
-        result_word_14 = second_spatial_result->field_14;
-        result_word_08 = second_spatial_result->field_08;
-        result_word_18 = second_spatial_result->field_18;
+        result_word_10 = second_spatial_result->vertices[0][0];
+        result_word_14 = second_spatial_result->vertices[0][1];
+        result_word_08 = second_spatial_result->normal[1];
+        result_word_18 = second_spatial_result->vertices[0][2];
 
         normal_y_2 = (double)result_word_08;
-        projection_value = ((double)(second_spatial_result->field_24 - result_word_18) -
+        projection_value = ((double)(second_spatial_result->vertices[1][2] - result_word_18) -
             (world_y_9c - (double)result_word_18)) *
-            (double)second_spatial_result->field_0c;
+            (double)second_spatial_result->normal[2];
         projection_value = projection_value +
-            (((double)(second_spatial_result->field_1c - result_word_10) -
+            (((double)(second_spatial_result->vertices[1][0] - result_word_10) -
               (world_x_bc - (double)result_word_10)) *
-             (double)second_spatial_result->field_04);
+             (double)second_spatial_result->normal[0]);
         projection_value = projection_value +
-            (double)(second_spatial_result->field_20 - result_word_14) * normal_y_2;
-        if (second_spatial_result->field_08 != 0) {
+            (double)(second_spatial_result->vertices[1][1] - result_word_14) * normal_y_2;
+        if (second_spatial_result->normal[1] != 0) {
             projection_value = projection_value / normal_y_2;
         }
 
