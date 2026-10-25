@@ -103,7 +103,7 @@ uint8_t *ft_gfx_blend_rgb_palette_toward_color(
     return g_gfx_blended_palette;
 }
 
-static __inline uint32_t FtScreenshotPixelCount(void)
+static __inline uint32_t count_screenshot_pixels(void)
 {
     uint32_t pixel_count;
 
@@ -133,7 +133,7 @@ void ft_gfx_save_indexed_framebuffer_screenshot(void)
         "IGN%d.TGA",
         g_app_screenshot_sequence_number++);
 
-    byte_count = FtScreenshotPixelCount() + 0x312u;
+    byte_count = count_screenshot_pixels() + 0x312u;
     output = (uint8_t *)(uintptr_t)ft_platform_allocate_from_memory_arena(
         (FtAddress32)arena_index,
         byte_count);
@@ -171,11 +171,11 @@ void ft_gfx_save_indexed_framebuffer_screenshot(void)
     }
 
     /* For-loop increments preserve load/INC/store scheduling. */
-    for (pixel_index = 0; (int32_t)FtScreenshotPixelCount() > pixel_index; ++pixel_index) {
+    for (pixel_index = 0; (int32_t)count_screenshot_pixels() > pixel_index; ++pixel_index) {
         output[pixel_index + 0x312] = ((uint8_t *)(uintptr_t)g_frame_buffer)[pixel_index];
     }
 
-    byte_count = FtScreenshotPixelCount() + 0x312u;
+    byte_count = count_screenshot_pixels() + 0x312u;
     ft_file_write_exact_file_contents(file_name, output, (int32_t)byte_count);
     ft_platform_release_named_memory_arena(arena_index);
 }
