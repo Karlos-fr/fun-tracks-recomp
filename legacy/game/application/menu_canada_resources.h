@@ -44,7 +44,7 @@ extern long ft_scene_allocate_world_spatial_object(
     unsigned long field_24);
 extern void *memset(void *destination, int value, unsigned long count);
 
-extern FtAddress32 g_FtSoftwareFramebufferByOffset4BE840;
+extern FtAddress32 g_gfx_software_framebuffer;
 extern FtAddress32 g_menu_car_mesh_file;
 extern FtAddress32 g_menu_script_file;
 extern long g_menu_car_carousel_direction;
@@ -73,7 +73,7 @@ extern FtAddress32 g_menu_car_texture_allocation;
 extern FtAddress32 g_world_dword_pool1000;
 extern FtAddress32 g_gfx_active_level_shadow_data;
 extern FtAddress32 g_game_main_render_state_address;
-extern long g_FtDisplayModeIndexByOffset4BE730;
+extern long g_gfx_display_mode_index;
 extern unsigned long g_display_dimensions[];
 extern FtAddress32 g_menu_world_object_records;
 extern char g_app_canada_texture_file_names[];

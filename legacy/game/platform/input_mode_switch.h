@@ -33,7 +33,7 @@ extern long ft_audio_resume_sound_system(void);
 extern long ft_net_initialize_direct_play_state_and_open_configuration_dialog(void);
 extern long ft_net_shutdown_direct_play_session(void);
 extern long ft_net_refresh_direct_play_player_list(void);
-extern long SetInputCounterByOffset4C4E5C(long value);
+extern long ft_app_set_menu_input_lock_time(long value);
 extern void ft_app_initialize_input_defaults(void);
 extern long ft_file_delete_file_and_map_result(const char *file_name);
 
@@ -45,8 +45,8 @@ extern long g_menu_pending_network_role_selection;
 extern long g_game_skip_display_mode_prepass_once;
 extern FtAddress32 g_game_main_window;
 extern long g_FtNetworkModeByOffset50F9E4;
-extern double g_FtInputRateAField4BE8C0;
-extern double g_FtInputRateBField4BE8A0;
+extern double g_menu_quit_fade_time;
+extern double g_menu_start_race_fade_time;
 extern FtAddress32 g_input_state_byte_table_base;
 
 typedef struct FtOptionRecord {
@@ -54,7 +54,7 @@ typedef struct FtOptionRecord {
     int value;
 } FtOptionRecord;
 
-extern int32_t g_FtCheatIndexOrderByOffset4BE6E0[11];
+extern int32_t g_menu_available_car_indices[11];
 extern FtAddress32 g_FtObservedPointer_0047E558[12];
 
 /* Command handlers; the first argument is ignored by the byte-code handlers. */

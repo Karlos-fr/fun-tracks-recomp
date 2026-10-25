@@ -23,14 +23,14 @@
 #define FT_SESSION_SELECTION_STATE_ADDRESS ((FtAddress32)(uintptr_t)&g_menu_network_session)
 #define FT_DIRECTPLAY_LIST_REFRESH_FLAG g_menu_network_session.sync_stage
 /* Double view of input rate B (low dword symbol at 0x004BE8A0). */
-#define FT_INPUT_RATE_B g_FtInputRateBField4BE8A0
+#define FT_INPUT_RATE_B g_menu_start_race_fade_time
 
 /* Origine : 0x004045C0 SetInputCounterAndRateBOnCode6. */
 void ft_sys_set_input_counter_and_rate_b_on_code6(long unused, unsigned char code)
 {
     (void)unused;
     if (code == 6u) {
-        SetInputCounterByOffset4C4E5C(0x320);
+        ft_app_set_menu_input_lock_time(0x320);
         FT_INPUT_RATE_B = 0.01;
     }
 }
@@ -170,9 +170,9 @@ void ft_sys_reset_menu_input_and_selection_state(void)
         g_settings_menu.game_mode = 3;
     }
 
-    g_settings_menu.participant_cars[0] = g_FtCheatIndexOrderByOffset4BE6E0[g_settings_menu.player_cars[0]];
+    g_settings_menu.participant_cars[0] = g_menu_available_car_indices[g_settings_menu.player_cars[0]];
     if (g_settings_menu.is_two_players == 1) {
-        g_settings_menu.participant_cars[1] = g_FtCheatIndexOrderByOffset4BE6E0[g_settings_menu.player_cars[1]];
+        g_settings_menu.participant_cars[1] = g_menu_available_car_indices[g_settings_menu.player_cars[1]];
     } else {
         g_settings_menu.participant_cars[1] = 1;
     }

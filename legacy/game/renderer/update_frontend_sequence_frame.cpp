@@ -63,8 +63,8 @@ extern "C" {
 /* Double view of owner 0x004BE844 + 12; no separate storage is defined here.
  * A scalar declaration preserves the original FPU operand order. */
 #define FT_FRONTEND_TIMER_A g_menu_voice_timer
-#define FT_FRONTEND_TIMER_F g_FtInputRateBField4BE8A0
-#define FT_FRONTEND_TIMER_G g_FtInputRateAField4BE8C0
+#define FT_FRONTEND_TIMER_F g_menu_start_race_fade_time
+#define FT_FRONTEND_TIMER_G g_menu_quit_fade_time
 #define FT_FRONTEND_INPUT_FRAME g_menu_frame_tick
 #define FT_FRONTEND_TIMER_D g_menu_car_spin_time
 #define FT_FRONTEND_RESOURCES g_menu_intro_videos
@@ -84,7 +84,7 @@ extern "C" {
 #define FT_FRONTEND_PAD_RECORD ((unsigned char *)(void *)(g_FtObservedAbsoluteData_004BA9E8 + 16))
 
 /* Shutdown resources, released in the original fixed order. */
-#define g_ShutdownState g_FtSoundQueueEnabledByOffset4BE874
+#define g_ShutdownState g_gfx_is_sound_queue_enabled
 #define g_GraphicsResource0 (*(unsigned long *)&g_menu_car_picture_sprite)
 #define g_GraphicsResource1 (*(unsigned long *)&g_menu_track_picture_sprite)
 #define g_GraphicsResource2 (*(unsigned long *)&g_menu_title_sprite)
@@ -98,7 +98,7 @@ extern "C" {
 #define g_OwnedAllocation00 g_game_active_palette_buffer_address
 #define g_OwnedAllocation01 (*(unsigned long *)&g_menu_white_palette)
 #define g_OwnedAllocation02 (*(unsigned long *)&g_menu_blend_palette)
-#define g_OwnedAllocation03 g_FtSoftwareFramebufferByOffset4BE840
+#define g_OwnedAllocation03 g_gfx_software_framebuffer
 #define g_OwnedAllocation04 g_software_render_shared_workspace
 #define g_OwnedAllocation05 (*(unsigned long *)&g_menu_back_buffer)
 #define g_OwnedAllocation06 g_menu_palette_resources.palette
@@ -171,13 +171,13 @@ extern long g_menu_is_settings_saved;
 
 
 
-extern int32_t g_FtSoundQueueEnabledByOffset4BE874;
+extern int32_t g_gfx_is_sound_queue_enabled;
 
 extern long g_menu_frame_tick;
 extern long g_menu_car_spin_time;
 extern FtAddress32 g_menu_intro_videos[6];
 
-extern double g_FtInputRateBField4BE8A0;
+extern double g_menu_start_race_fade_time;
 
 
 
@@ -209,7 +209,7 @@ void ft_gfx_initialize_menu_scene_resources(void)
     FtAddress32 entry_offset;
 
     g_menu_skip_frontend_update = 0;
-    g_FtDisplayModeIndexByOffset4BE730 = 0;
+    g_gfx_display_mode_index = 0;
 
     g_menu_palette_resources.palette =
         (FtAddress32)(uintptr_t)operator new(0x300);
@@ -221,7 +221,7 @@ void ft_gfx_initialize_menu_scene_resources(void)
     g_menu_palette =
         g_menu_palette_resources.palette;
 
-    g_FtSoftwareFramebufferByOffset4BE840 =
+    g_gfx_software_framebuffer =
         (FtAddress32)(uintptr_t)operator new(0xfb41);
     render_target = ft_scene_initialize_world_memory_pools();
     g_game_skip_display_mode_prepass_once = 1;
@@ -254,15 +254,15 @@ void ft_gfx_initialize_menu_scene_resources(void)
     g_gfx_active_level_shadow_data = g_menu_color_table.table;
     g_FtActiveColorLookupTableByOffset5C80A8 = g_menu_color_table.table;
 
-    entry_offset = g_FtDisplayModeIndexByOffset4BE730 << 3;
+    entry_offset = g_gfx_display_mode_index << 3;
     ft_render_configure_software_render_target(
-        g_FtSoftwareFramebufferByOffset4BE840,
-        g_display_dimensions[g_FtDisplayModeIndexByOffset4BE730].width,
-        g_display_dimensions[g_FtDisplayModeIndexByOffset4BE730].width,
-        g_display_dimensions[g_FtDisplayModeIndexByOffset4BE730].height,
+        g_gfx_software_framebuffer,
+        g_display_dimensions[g_gfx_display_mode_index].width,
+        g_display_dimensions[g_gfx_display_mode_index].width,
+        g_display_dimensions[g_gfx_display_mode_index].height,
         8);
 
-    render_target = g_FtSoftwareFramebufferByOffset4BE840;
+    render_target = g_gfx_software_framebuffer;
     for (entry_offset = 0; entry_offset < 0xfa00; entry_offset += 4) {
         *(FtAddress32 *)(uintptr_t)(render_target + entry_offset) = 0;
     }
@@ -289,12 +289,12 @@ void ft_gfx_initialize_menu_scene_resources(void)
     ft_gfx_present_software_framebuffer();
     ft_scene_initialize_world_spatial_index(0x7d0, 0x7d0, 0xb);
     *(FtAddress32 *)(uintptr_t)(g_game_main_render_state_address + 0x3c) = 0;
-    g_software_render_parameters.workspace_a = g_FtSoftwareFramebufferByOffset4BE840;
+    g_software_render_parameters.workspace_a = g_gfx_software_framebuffer;
 
-    entry_offset = g_FtDisplayModeIndexByOffset4BE730 << 3;
+    entry_offset = g_gfx_display_mode_index << 3;
     ft_gfx_initialize_software_rasterizer(
-        g_display_dimensions[g_FtDisplayModeIndexByOffset4BE730].width,
-        g_display_dimensions[g_FtDisplayModeIndexByOffset4BE730].height,
+        g_display_dimensions[g_gfx_display_mode_index].width,
+        g_display_dimensions[g_gfx_display_mode_index].height,
         0);
     ft_gfx_initialize_menu_sound_and_warn_if_unavailable();
     ft_platform_poll_direct_input_events();
@@ -375,10 +375,10 @@ long ft_gfx_update_frontend_sequence_frame(void)
             input_record = FT_FRONTEND_PAD_RECORD;
             do {
                 if (input_record == FT_FRONTEND_PAD_RECORD) {
-                    if (g_menu_pages[FT_MENU_PAGE_PLAYER2_CAR] == g_FtRendererSavedCurrentObject4C5320) goto next_input_record;
+                    if (g_menu_pages[FT_MENU_PAGE_PLAYER2_CAR] == g_menu_snapshot_page) goto next_input_record;
                 }
                 if (input_record == FT_FRONTEND_PAD_RECORD + 68) {
-                    if (g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR] == g_FtRendererSavedCurrentObject4C5320) goto next_input_record;
+                    if (g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR] == g_menu_snapshot_page) goto next_input_record;
                 }
                 if (*(long *)(void *)(input_record - 16) == 0 ||
                     *(long *)(void *)(input_record - 12) == 0) {
@@ -470,7 +470,7 @@ next_input_record:
                 }
 decoder_finished:
                 if (FT_FRONTEND_TIMER_A > 1312.56) {
-                    SetInputCounterByOffset4C4E5C(0);
+                    ft_app_set_menu_input_lock_time(0);
                 }
                 if (FT_FRONTEND_TIMER_A >= 1335.6) {
                     FT_FRONTEND_TIMER_A = 0.0;
@@ -492,8 +492,8 @@ decoder_finished:
             }
 
             if (FT_FRONTEND_TIMER_A == 0.0 &&
-                FT_FRONTEND_TARGET_F != g_FtRendererSavedCurrentObject4C5320 &&
-                FT_FRONTEND_TARGET_E != g_FtRendererSavedCurrentObject4C5320) {
+                FT_FRONTEND_TARGET_F != g_menu_snapshot_page &&
+                FT_FRONTEND_TARGET_E != g_menu_snapshot_page) {
                 FT_FRONTEND_TIMER_B = FT_FRONTEND_TIMER_B + FT_FRONTEND_TIME_STEP;
                 if (FT_FRONTEND_TIMER_B >= 3780.0) {
                     FT_FRONTEND_TIMER_B = 1080.0;
@@ -501,7 +501,7 @@ decoder_finished:
                 if (FT_FRONTEND_TIMER_B >= 1080.0) {
                     converted_value = (long)(FT_FRONTEND_TIMER_B - 1080.0);
                     if (converted_value % 168 == 0 && converted_value / 168 < 16) {
-                        g_FtCheatStateDirtyFlagByOffset4BE58C = 1;
+                        g_menu_needs_redraw = 1;
                     }
                 }
             }
@@ -543,8 +543,8 @@ decoder_finished:
             if (FT_FRONTEND_TIMER_D > 0) {
                 FT_FRONTEND_TIMER_D += 27;
             }
-            if (g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR] == g_FtRendererSavedCurrentObject4C5320 ||
-                g_menu_pages[FT_MENU_PAGE_PLAYER2_CAR] == g_FtRendererSavedCurrentObject4C5320) {
+            if (g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR] == g_menu_snapshot_page ||
+                g_menu_pages[FT_MENU_PAGE_PLAYER2_CAR] == g_menu_snapshot_page) {
                 if ((double)FT_FRONTEND_TIMER_D >= 160.0 &&
                     (double)FT_FRONTEND_TIMER_D < 187.0) {
                     FT_FRONTEND_CHEAT_FLASH = 1;
@@ -561,10 +561,10 @@ decoder_finished:
             if (FT_FRONTEND_COUNTER_A > 0) FT_FRONTEND_COUNTER_A += 27;
             if (FT_FRONTEND_COUNTER_A >= 600) FT_FRONTEND_COUNTER_A = 0;
             if (FT_FRONTEND_FLASH_COUNTER > 0) FT_FRONTEND_FLASH_COUNTER += 27;
-            if (FT_FRONTEND_TARGET_C == g_FtRendererSavedCurrentObject4C5320) {
+            if (FT_FRONTEND_TARGET_C == g_menu_snapshot_page) {
                 if ((double)FT_FRONTEND_FLASH_COUNTER >= 200.0 &&
                     (double)FT_FRONTEND_FLASH_COUNTER < 227.0) {
-                    g_FtCheatSelectionRefreshFlagByOffset4BE728 = 1;
+                    g_menu_is_track_picture_refresh_requested = 1;
                 } else if (FT_FRONTEND_FLASH_COUNTER >= 400) {
                     FT_FRONTEND_FLASH_COUNTER = 0;
                 }
@@ -574,7 +574,7 @@ decoder_finished:
 
             if (FT_FRONTEND_CD_ENABLED != 0 &&
                 (FT_FRONTEND_TIMER_A == 0.0 || FT_FRONTEND_TIMER_A >= 1278.0) &&
-                FT_FRONTEND_TARGET_F != g_FtRendererSavedCurrentObject4C5320) {
+                FT_FRONTEND_TARGET_F != g_menu_snapshot_page) {
                 FT_FRONTEND_AUDIO_WAIT += 27;
                 if (FT_FRONTEND_AUDIO_WAIT > 2000) {
                     FT_FRONTEND_AUDIO_WAIT = 0;
@@ -598,7 +598,7 @@ decoder_finished:
             if (FT_FRONTEND_CHEAT_TIMEOUT != 0) {
                 FT_FRONTEND_CHEAT_TIMEOUT += 27;
                 if ((double)FT_FRONTEND_CHEAT_TIMEOUT > 1100.0) {
-                    g_FtCheatStateDirtyFlagByOffset4BE58C = 1;
+                    g_menu_needs_redraw = 1;
                     FT_FRONTEND_CHEAT_TIMEOUT = 0;
                 }
             }
@@ -639,7 +639,7 @@ decoder_finished:
                     for (tick_index = 16000; tick_index != 0; --tick_index) *pixels++ = 0;
                 }
                 {
-                    unsigned long *pixels = (unsigned long *)(uintptr_t)g_FtSoftwareFramebufferByOffset4BE840;
+                    unsigned long *pixels = (unsigned long *)(uintptr_t)g_gfx_software_framebuffer;
                     for (tick_index = 16000; tick_index != 0; --tick_index) *pixels++ = 0;
                 }
                 FT_FRONTEND_SOUND_A = (FtAddress32)ft_gfx_start_non_positional_sound(0, 3, 65000, 22050);
@@ -654,7 +654,7 @@ decoder_finished:
     }
     if (FT_FRONTEND_CD_ENABLED != 0 &&
         (FT_FRONTEND_TIMER_A == 0.0 || FT_FRONTEND_TIMER_A > 1278.0) &&
-        FT_FRONTEND_TARGET_F != g_FtRendererSavedCurrentObject4C5320 &&
+        FT_FRONTEND_TARGET_F != g_menu_snapshot_page &&
         g_menu_applied_cd_track_setting != FT_FRONTEND_CD_CONFIG) {
         g_menu_applied_cd_track_setting = FT_FRONTEND_CD_CONFIG;
         ft_audio_clear_direct_sound_output_buffer_forwarder();
@@ -676,16 +676,16 @@ decoder_finished:
     if (converted_value != g_menu_sound_output_level) {
         g_menu_sound_output_level = converted_value;
         if (converted_value == 0) {
-            g_FtSoundQueueEnabledByOffset4BE874 = 0;
+            g_gfx_is_sound_queue_enabled = 0;
         } else if (g_menu_sound_available != 0) {
-            g_FtSoundQueueEnabledByOffset4BE874 = 1;
+            g_gfx_is_sound_queue_enabled = 1;
         }
-        if (g_FtSoundQueueEnabledByOffset4BE874 != 0 && g_menu_sound_available != 0) {
+        if (g_gfx_is_sound_queue_enabled != 0 && g_menu_sound_available != 0) {
             ft_audio_set_sound_output_level(converted_value);
         }
     }
 
-    if (FT_FRONTEND_TARGET_F == g_FtRendererSavedCurrentObject4C5320) {
+    if (FT_FRONTEND_TARGET_F == g_menu_snapshot_page) {
         if (FT_FRONTEND_CD_OVERRIDE == 0) {
             ((unsigned char *)(uintptr_t)g_input_state_byte_table_base)[28] = 1;
         }
@@ -708,9 +708,9 @@ finish:
         /* Keep the shared early epilogue before the remaining frame work. */
         return FT_FRONTEND_RESULT;
     }
-    if (FT_FRONTEND_TARGET_D == g_FtRendererSavedCurrentObject4C5320) {
+    if (FT_FRONTEND_TARGET_D == g_menu_snapshot_page) {
         if (FT_FRONTEND_CHEAT_COUNT != 0) {
-            ((long *)(uintptr_t)g_FtRendererSavedCurrentObject4C5320)[5] = FT_FRONTEND_CHEAT_COUNT - 1;
+            ((long *)(uintptr_t)g_menu_snapshot_page)[5] = FT_FRONTEND_CHEAT_COUNT - 1;
             ((unsigned char *)(uintptr_t)g_input_state_byte_table_base)[28] = 1;
             ft_app_advance_script_player_frame();
             FT_FRONTEND_CHEAT_COUNT = 0;

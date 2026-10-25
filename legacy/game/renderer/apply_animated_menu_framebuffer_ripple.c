@@ -25,8 +25,8 @@
  * dimension table, the framebuffer and the colour lookup (see the unit
  * manifest targets). */
 extern long ft_gfx_process_sound_queue_if_enabled(void);
-extern uint32_t g_FtDisplayModeIndexByOffset4BE730;
-extern FtAddress32 g_FtSoftwareFramebufferByOffset4BE840;
+extern uint32_t g_gfx_display_mode_index;
+extern FtAddress32 g_gfx_software_framebuffer;
 extern FtAddress32 g_gfx_byte_band_lookup_base;
 extern FtAddress32 g_gfx_active_level_shadow_data;
 
@@ -76,7 +76,7 @@ void ft_gfx_apply_animated_menu_framebuffer_ripple(double radius)
     double end_row;
 
     ft_gfx_process_sound_queue_if_enabled();
-    mode = (*(long *)&g_FtDisplayModeIndexByOffset4BE730);
+    mode = (*(long *)&g_gfx_display_mode_index);
     width = ((long (*)[2])g_display_dimensions)[mode][0];
     scale = width / 320;
     radius = ((double)scale * radius) * 4.0;
@@ -84,7 +84,7 @@ void ft_gfx_apply_animated_menu_framebuffer_ripple(double radius)
     end_row = (double)scale * 300.0;
 
     while ((double)row < end_row) {
-        mode = (*(long *)&g_FtDisplayModeIndexByOffset4BE730);
+        mode = (*(long *)&g_gfx_display_mode_index);
         height = ((long (*)[2])g_display_dimensions)[mode][1];
         half_height = (double)(height / 2);
         if ((double)row > (double)half_height - radius &&
@@ -111,12 +111,12 @@ void ft_gfx_apply_animated_menu_framebuffer_ripple(double radius)
             if (width > 0) {
                 width = span * 800;
                 do {
-                    long iter_width = ((long (*)[2])g_display_dimensions)[(*(long *)&g_FtDisplayModeIndexByOffset4BE730)][0];
+                    long iter_width = ((long (*)[2])g_display_dimensions)[(*(long *)&g_gfx_display_mode_index)][0];
                     unsigned char pixel;
                     unsigned char *destination;
                     long lookup_index;
 
-                    destination = (*(unsigned char * *)&g_FtSoftwareFramebufferByOffset4BE840) + iter_width * row + height;
+                    destination = (*(unsigned char * *)&g_gfx_software_framebuffer) + iter_width * row + height;
                     lookup_index = (*(long *)&g_gfx_byte_band_lookup_base) - iter_width / 2 + height;
                     pixel = *destination;
                     lookup_index = ((unsigned char *)(unsigned long)lookup_index)[width + 0x190];
@@ -125,7 +125,7 @@ void ft_gfx_apply_animated_menu_framebuffer_ripple(double radius)
                     lookup_index <<= 8;
                     lookup_index += pixel;
                     *destination = (*(unsigned char * *)&g_gfx_active_level_shadow_data)[lookup_index];
-                } while (height < ((long (*)[2])g_display_dimensions)[(*(long *)&g_FtDisplayModeIndexByOffset4BE730)][0]);
+                } while (height < ((long (*)[2])g_display_dimensions)[(*(long *)&g_gfx_display_mode_index)][0]);
             }
         }
         ++row;

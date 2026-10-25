@@ -58,7 +58,7 @@ extern "C" {
 #define FT_MENU_BLOCK_004BE6D8_FIELD_00 g_menu_resource_page_command_seen
 #define FT_MENU_BLOCK_004BE878_FIELD_04 g_menu_car_spin_time
 #define FT_MENU_FIELD_004BE5FC g_menu_car_carousel_direction
-#define FT_MENU_FIELD_004BE58C g_FtCheatStateDirtyFlagByOffset4BE58C
+#define FT_MENU_FIELD_004BE58C g_menu_needs_redraw
 #define FT_MENU_FIELD_004BE588 g_menu_network_ready_state
 
 /* Origine : 0x00403E50 InitializeMenuResourcesAndState. */
@@ -83,12 +83,12 @@ long ft_gfx_initialize_menu_resources_and_state(void)
     FT_MENU_FILE_WRITTEN = index;
     g_menu_frame_count = index;
     FT_FRONTEND_TIMER_C = 0.0;
-    (*(FtLongPairPartial *)&g_FtInputRateAField4BE8C0).low = index;
-    (*(FtLongPairPartial *)&g_FtInputRateAField4BE8C0).high = index;
-    (*(FtLongPairPartial *)&g_FtInputRateBField4BE8A0).low = index;
+    (*(FtLongPairPartial *)&g_menu_quit_fade_time).low = index;
+    (*(FtLongPairPartial *)&g_menu_quit_fade_time).high = index;
+    (*(FtLongPairPartial *)&g_menu_start_race_fade_time).low = index;
     FT_MENU_SELECTED_TRACK = index;
     FT_MENU_RESULT = 1;
-    (*(FtLongPairPartial *)&g_FtInputRateBField4BE8A0).high = index;
+    (*(FtLongPairPartial *)&g_menu_start_race_fade_time).high = index;
 
     g_game_active_palette_buffer_address =
         (FtAddress32)(unsigned long)operator new(768);
@@ -150,7 +150,7 @@ long ft_gfx_initialize_menu_resources_and_state(void)
     FT_MENU_FIELD_004BE848 = index;
     FT_MENU_FIELD_004BF554 = index;
     FT_MENU_FIELD_004BF55C = index;
-    g_FtCheatSelectionRefreshFlagByOffset4BE728 = index;
+    g_menu_is_track_picture_refresh_requested = index;
     FT_MENU_FLASH_COUNTER = index;
 
     parameter_record = g_menu_resource_descriptor;

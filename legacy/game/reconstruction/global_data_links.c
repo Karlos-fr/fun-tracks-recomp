@@ -192,14 +192,14 @@ extern uint32_t g_FtRasterizerSampleStepByOffset4BAEF8;
 /* In the .data of the span assembly module (0x004BAEFC). */
 extern FtAddress32 g_FtRasterizerSampleSourceByOffset4BAEFC;
 
-// GLOBAL: FUNWIN 0x004BE730
-uint32_t g_FtDisplayModeIndexByOffset4BE730;
+/* Origine : 0x004BE730 g_FtDisplayModeIndexByOffset4BE730. */
+uint32_t g_gfx_display_mode_index;
 
-// GLOBAL: FUNWIN 0x004BE840
-FtAddress32 g_FtSoftwareFramebufferByOffset4BE840;
+/* Origine : 0x004BE840 g_FtSoftwareFramebufferByOffset4BE840. */
+FtAddress32 g_gfx_software_framebuffer;
 
-// GLOBAL: FUNWIN 0x004BE8C0
-double g_FtInputRateAField4BE8C0;
+/* Origine : 0x004BE8C0 g_FtInputRateAField4BE8C0. */
+double g_menu_quit_fade_time;
 
 
 /* Storage for 0x004BE8C8 is owned by main_menu_runtime.c. */
@@ -689,8 +689,8 @@ long g_menu_is_settings_saved;
 FtMenuPadButtonLatches g_menu_pad_button_latches;
 /* Origine : 0x004BE86C g_FtObservedAbsoluteData_004BE86C. */
 FtMenuColorTable g_menu_color_table;
-// GLOBAL: FUNWIN 0x004BE874
-int32_t g_FtSoundQueueEnabledByOffset4BE874;
+/* Origine : 0x004BE874 g_FtSoundQueueEnabledByOffset4BE874. */
+int32_t g_gfx_is_sound_queue_enabled;
 /** Pas d'horloge traité dans la boucle de mise à jour du frontend (0 jusqu'au temps écoulé de l'image). */
 /* Origine : 0x004BE878 g_FtObservedAbsoluteData_004BE878+0x0. */
 long g_menu_frame_tick;
@@ -700,8 +700,8 @@ long g_menu_car_spin_time;
 /** Contenu des six animations CDP d'introduction, joués l'un après l'autre. */
 /* Origine : 0x004BE880 g_FtObservedAbsoluteData_004BE878+0x8. */
 FtAddress32 g_menu_intro_videos[6];
-// GLOBAL: FUNWIN 0x004BE8A0
-double g_FtInputRateBField4BE8A0;
+/* Origine : 0x004BE8A0 g_FtInputRateBField4BE8A0. */
+double g_menu_start_race_fade_time;
 /* Origine : 0x004BE8A8 g_FtObservedAbsoluteData_004BE8A8. */
 FtAddress32 g_menu_flags_picture;
 /* Origine : 0x004BEB38 g_FtActivePaletteBufferAddress. */
@@ -735,13 +735,13 @@ double g_menu_script_step_fraction;
 /** Table des états d'entrée (un octet par commande) que le lecteur de script donne aux pages. */
 /* Origine : 0x004C4E54 g_FtObservedAbsoluteData_004C4E54+0x0. */
 FtAddress32 g_menu_script_input_states;
-// GLOBAL: FUNWIN 0x004C4E5C
-int32_t g_FtInputCounterByOffset4C4E5C;
+/* Origine : 0x004C4E5C g_FtInputCounterByOffset4C4E5C. */
+int32_t g_menu_input_lock_time;
 /** Texte saisi dans le menu (nom du joueur…), terminé par 0 ; sa longueur est g_menu_text_input_length. */
 /* Origine : 0x004C4FC8 g_FtObservedAbsoluteData_004C4FC7+0x1. */
 char g_menu_text_input[260];
-// GLOBAL: FUNWIN 0x004C50DC
-FtAddress32 g_FtObservedDataBlock_00404A40_004C50DC;
+/* Origine : 0x004C50DC g_FtObservedDataBlock_00404A40_004C50DC. */
+FtAddress32 g_menu_transition_callbacks;
 /* Origine : 0x004C50E0 g_FtInputStateByteTableBase. */
 FtAddress32 g_input_state_byte_table_base;
 /** Table de 256 octets indexée par code de touche DirectInput : non nul si la touche peut être affectée à une commande. */
@@ -756,8 +756,8 @@ FtAddress32 g_menu_transitions;
 /** Nombre de pages de la table des transitions (25). */
 /* Origine : 0x004C50F0 g_FtObservedDataBlock_00404A40_004C50E4+0xc. */
 unsigned long g_menu_transition_count;
-// GLOBAL: FUNWIN 0x004C50F4
-int32_t g_FtSoundQueueEnabledByOffset4C50F4;
+/* Origine : 0x004C50F4 g_FtSoundQueueEnabledByOffset4C50F4. */
+int32_t g_menu_sound_queue_flag_address;
 /* Origine : 0x004C510C g_FtObservedAbsoluteData_004C510C. */
 long g_menu_transition_index;
 // GLOBAL: FUNWIN 0x004C5110

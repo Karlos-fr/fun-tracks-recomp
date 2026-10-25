@@ -21,8 +21,8 @@
 #define FT_SKIP_DISPLAY_MODE_PREPASS g_game_skip_display_mode_prepass_once
 #define FT_MAIN_RENDER_STATE_ADDRESS g_game_main_render_state_address
 #define FT_ACTIVE_PALETTE_BUFFER_ADDRESS g_game_active_palette_buffer_address
-#define FT_DISPLAY_MODE_INDEX g_FtDisplayModeIndexByOffset4BE730
-#define FT_SOFTWARE_FRAMEBUFFER g_FtSoftwareFramebufferByOffset4BE840
+#define FT_DISPLAY_MODE_INDEX g_gfx_display_mode_index
+#define FT_SOFTWARE_FRAMEBUFFER g_gfx_software_framebuffer
 #define FT_GRAPHICS_SURFACE_STATE_ADDRESS \
     ((FtAddress32)(unsigned long)g_FtGraphicsSurfaceStateByOffset50E688)
 #define FT_MENU_SOUND_CONFIG (&g_menu_sound_system_config)
@@ -30,7 +30,7 @@
 #define FT_MINI_FONT_ALIGNMENT \
     (*(long *)((unsigned char *)&(*(unsigned long *)((unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0 + 0x4)) + \
         (unsigned long)g_app_system_font_handles[6] * FT_LFT_FONT_SLOT_STRIDE))
-#define FT_SOUND_QUEUE_ENABLED g_FtSoundQueueEnabledByOffset4BE874
+#define FT_SOUND_QUEUE_ENABLED g_gfx_is_sound_queue_enabled
 #define FT_NON_POSITIONAL_SOUND_REQUEST g_gfx_non_positional_sound_request
 
 /* Owned data, in original address order. */
@@ -95,7 +95,7 @@ void ft_gfx_initialize_menu_sound_and_warn_if_unavailable(void)
         warning_acknowledged = FT_SOUND_WARNING_ACKNOWLEDGED;
         if (warning_acknowledged == 0) {
             memset(
-                (void *)(unsigned long)g_FtSoftwareFramebufferByOffset4BE840,
+                (void *)(unsigned long)g_gfx_software_framebuffer,
                 0,
                 FT_MENU_FRAMEBUFFER_BYTE_COUNT);
 
@@ -122,13 +122,13 @@ void ft_gfx_initialize_menu_sound_and_warn_if_unavailable(void)
 
     if (initialization_result == 0) {
         g_menu_sound_available = 0;
-        g_FtSoundQueueEnabledByOffset4BE874 = 0;
+        g_gfx_is_sound_queue_enabled = 0;
         return;
     }
 
     if (initialization_result == 1) {
         g_menu_sound_available = 1;
-        g_FtSoundQueueEnabledByOffset4BE874 = 1;
+        g_gfx_is_sound_queue_enabled = 1;
         (void)ft_audio_load_sound_resource_bank_directory("baltazar\\data\\sound\\", 0);
         g_menu_sound_output_level = 0xffff;
         (void)ft_audio_set_sound_output_level(0xffff);

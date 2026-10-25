@@ -42,7 +42,7 @@ void ft_app_initialize_menu_canada_scene_resources(void)
     long mesh_cursor;
     long zero_value;
 
-    fill = (unsigned long *)(uintptr_t)g_FtSoftwareFramebufferByOffset4BE840;
+    fill = (unsigned long *)(uintptr_t)g_gfx_software_framebuffer;
     fill_count = 16000;
     do {
         *fill++ = 0xfbfbfbfbu;
@@ -153,7 +153,7 @@ void ft_app_initialize_menu_canada_scene_resources(void)
     *(long *)(uintptr_t)(render_state + 124) = 0;
     render_state = g_game_main_render_state_address;
     *(long *)(uintptr_t)(render_state + 156) =
-        (long)g_display_dimensions[g_FtDisplayModeIndexByOffset4BE730 * 2] / 2;
+        (long)g_display_dimensions[g_gfx_display_mode_index * 2] / 2;
     render_state = g_game_main_render_state_address;
     *(double *)(uintptr_t)(render_state + 48) = 1.0;
 
