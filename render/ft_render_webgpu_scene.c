@@ -17,7 +17,10 @@
  *   surimpression) : le jeu écrit table[texel × 256 + couleur à l'écran] ;
  * - ombres (code 20) : le jeu écrit table de surimpression[ligne × 256 + couleur à l'écran] ;
  * - sprites (code 7 : fumée, particules) : un carré face à la caméra, centré sur un sommet,
- *   texturé et mélangé par la table de surimpression (0x0044D1E0, type 7 du rastériseur).
+ *   texturé et mélangé par la table de surimpression (0x0044D1E0, type 7 du rastériseur) ;
+ * - sprites de taille fixe à l'écran (code 8, 0x0044D360) : mélangés par la table de couleurs ;
+ * - triangles d'une couleur (code 15) : table d'ombrage du circuit[couleur × 256] ;
+ * - points (code 2, poussière) : un pixel du jeu teinté par la table de surimpression.
  * Les objets à effets réécrivent leur maillage à chaque image : une empreinte du contenu fait
  * reconvertir un maillage qui a changé.
  * La carte graphique ne lit pas l'écran sous un pixel ; pour chaque ligne d'une table, une
@@ -46,14 +49,17 @@
 #define NEAR_PLANE 1.0f
 /** Nombre total d'objets de toutes les vues d'une image. */
 #define MAX_FRAME_OBJECTS (FT_RENDER_SCENE_MAX_VIEWS * FT_RENDER_SCENE_MAX_OBJECTS)
-/** Lignes de mélange ajustées : table des faces translucides, puis table de surimpression. */
-#define MATERIAL_ROWS 512
+/** Lignes de mélange ajustées : faces translucides, surimpression, puis table de couleurs. */
+#define MATERIAL_ROWS 768
 
 /** Sorte de mélange d'un sommet (bits 16 et suivants de SceneVertex::page). */
 enum SceneBlendKind {
     SCENE_BLEND_TRANSLUCENT = 0, /* Table des faces translucides, ligne du texel. */
     SCENE_BLEND_OVERLAY = 1,     /* Table de surimpression, ligne du texel. */
-    SCENE_BLEND_SHADOW = 2       /* Table de surimpression, ligne donnée (page = ligne). */
+    SCENE_BLEND_SHADOW = 2,      /* Table de surimpression, ligne donnée (page = ligne). */
+    SCENE_BLEND_FLAT = 3,        /* Couleur de palette donnée (page = couleur), opaque. */
+    SCENE_BLEND_POINT = 4,       /* Comme SCENE_BLEND_SHADOW ; coin en pixels, taille fixe. */
+    SCENE_BLEND_COLOR = 5        /* Table de couleurs, ligne du texel ; coin en pixels, taille fixe. */
 };
 
 /** Sommet d'un maillage converti : position dans l'objet, texel, page et sorte de mélange. */
@@ -61,7 +67,8 @@ typedef struct SceneVertex {
     float position[3];
     float texel[2];
     uint32_t page;    /* Page de texture (16 bits bas) ; sorte de mélange (bits 16 et suivants). */
-    float corner[2];  /* Sprites : décalage du coin à l'écran, en pixels × profondeur ; 0 sinon. */
+    float corner[2];  /* Sprites : décalage du coin à l'écran, en pixels × profondeur (taille fixe :
+                         en pixels) ; 0 sinon. */
 } SceneVertex;
 
 /** Jeu de pages de texture, tableau de textures de la carte graphique. */
@@ -129,7 +136,7 @@ static GpuObject s_frame_objects[MAX_FRAME_OBJECTS];
 static float s_materials[MATERIAL_ROWS][4];
 /** Palette et tables des lignes ajustées, pour ne refaire l'ajustement qu'à leur changement. */
 static uint32_t s_material_palette[256];
-static const uint8_t *s_material_tables[2];
+static const uint8_t *s_material_tables[3];
 static int s_has_materials;
 /** Faces rencontrées par code, pour le journal (FT_RENDER_SCENE_LOG). */
 static unsigned long s_face_code_counts[FACE_CODE_COUNT];
@@ -141,7 +148,7 @@ static const char s_shader_source[] =
     "@group(0) @binding(0) var<storage, read> views: array<View>;\n"
     "@group(0) @binding(1) var<storage, read> objects: array<Object>;\n"
     "@group(0) @binding(2) var<storage, read> palette: array<u32, 256>;\n"
-    "@group(0) @binding(3) var<storage, read> materials: array<vec4f, 512>;\n"
+    "@group(0) @binding(3) var<storage, read> materials: array<vec4f, 768>;\n"
     "@group(1) @binding(0) var pages: texture_2d_array<u32>;\n"
     "struct VertexInput { @location(0) position: vec3f, @location(1) texel: vec2f, @location(2) page: u32,\n"
     "    @location(3) corner: vec2f };\n"
@@ -155,11 +162,16 @@ static const char s_shader_source[] =
     "    let x = dot(view.r0.xyz, world);\n"
     "    let y = dot(view.r1.xyz, world);\n"
     "    let w = dot(view.r2.xyz, world) + view.misc.x;\n"
+    "    let kind = input.page >> 16u;\n"
+    "    var corner = input.corner;\n"
+    "    if (kind == 4u || kind == 5u) {\n"
+    "        corner = corner * w;\n"
+    "    }\n"
     "    var output: VertexOutput;\n"
     "    output.position = vec4f(view.projection.x * w + view.projection.y * x\n"
-    "                                + input.corner.x * view.misc.z,\n"
+    "                                + corner.x * view.misc.z,\n"
     "                            view.projection.z * w + view.projection.w * y\n"
-    "                                - input.corner.y * view.misc.w, view.misc.y, w);\n"
+    "                                - corner.y * view.misc.w, view.misc.y, w);\n"
     "    output.texel = input.texel;\n"
     "    output.page = input.page;\n"
     "    return output;\n"
@@ -175,8 +187,14 @@ static const char s_shader_source[] =
     "@fragment fn fragment_blended(input: VertexOutput) -> @location(0) vec4f {\n"
     "    let kind = input.page >> 16u;\n"
     "    var row: u32;\n"
-    "    if (kind == 2u) {\n"
+    "    if (kind == 3u) {\n"
+    "        let color = palette[input.page & 255u];\n"
+    "        return vec4f(f32((color >> 16u) & 255u), f32((color >> 8u) & 255u), f32(color & 255u), 255.0) / 255.0;\n"
+    "    }\n"
+    "    if (kind == 2u || kind == 4u) {\n"
     "        row = 256u + (input.page & 255u);\n"
+    "    } else if (kind == 5u) {\n"
+    "        row = 512u + texel_index(input);\n"
     "    } else {\n"
     "        row = kind * 256u + texel_index(input);\n"
     "    }\n"
@@ -464,12 +482,13 @@ static void add_textured_face(SceneVertex *out, const int32_t *vertices, const i
  * pixel (facteur b pour la hauteur), soit, en pixels × profondeur, (u droit - u gauche) / 2 × a /
  * (256 × 65536).
  */
-static void add_sprite(SceneVertex *out, const int32_t *vertices, const int32_t *face, uint32_t page)
+static void add_sprite(SceneVertex *out, const int32_t *vertices, const int32_t *face, uint32_t page,
+                       uint32_t kind, double scale_x, double scale_y)
 {
     static const int corners[6][2] = { { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 0 }, { 1, 1 }, { 0, 1 } };
     const int32_t *vertex = vertices + face[1] * 3;
-    double half_width = (double)((face[2] + face[4]) / 2 - face[2]) * (double)face[7] / (256.0 * 65536.0);
-    double half_height = (double)((face[3] + face[5]) / 2 - face[3]) * (double)face[8] / (256.0 * 65536.0);
+    double half_width = (double)((face[2] + face[4]) / 2 - face[2]) * scale_x / (256.0 * 65536.0);
+    double half_height = (double)((face[3] + face[5]) / 2 - face[3]) * scale_y / (256.0 * 65536.0);
     int index;
 
     for (index = 0; index < 6; ++index) {
@@ -481,7 +500,7 @@ static void add_sprite(SceneVertex *out, const int32_t *vertices, const int32_t 
         out[index].position[2] = (float)vertex[2];
         out[index].texel[0] = (float)(right ? face[4] : face[2]) / 256.0f;
         out[index].texel[1] = (float)(bottom ? face[5] : face[3]) / 256.0f;
-        out[index].page = ((uint32_t)SCENE_BLEND_OVERLAY << 16) | page;
+        out[index].page = (kind << 16) | page;
         out[index].corner[0] = (float)(right ? half_width : -half_width);
         out[index].corner[1] = (float)(bottom ? half_height : -half_height);
     }
@@ -522,7 +541,8 @@ static uint32_t hash_mesh(const int32_t *mesh)
  * @brief Convertit un maillage du jeu : faces opaques (17, 21), translucides (18, 19, 22, 23)
  * et ombres (20) ; les autres codes sont comptés mais pas tracés.
  */
-static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slot, uint32_t content_hash)
+static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slot, uint32_t content_hash,
+                        const FtRenderSceneView *view)
 {
     MeshEntry *entry;
     const int32_t *vertices = mesh + 2;
@@ -589,9 +609,62 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
                 if ((int)page + 1 > s_texture_sets[set_index].needed_page_count) {
                     s_texture_sets[set_index].needed_page_count = (int)page + 1;
                 }
-                add_sprite(&blended[blended_count], vertices, face, page);
+                add_sprite(&blended[blended_count], vertices, face, page, SCENE_BLEND_OVERLAY,
+                           (double)face[7], (double)face[8]);
                 blended_count += 6;
             }
+        } else if (code == 8 && set_index >= 0) {
+            /* Sprite de taille fixe : facteurs du jeu, focale verticale × 1/253 et × 1/207,46. */
+            uint32_t page = (uint32_t)((((uintptr_t)texture_set + (uint32_t)face[6]) &
+                                        ~(uintptr_t)(PAGE_BYTES - 1u)) - base) / PAGE_BYTES;
+
+            if (page < MAX_PAGES) {
+                if ((int)page + 1 > s_texture_sets[set_index].needed_page_count) {
+                    s_texture_sets[set_index].needed_page_count = (int)page + 1;
+                }
+                add_sprite(&blended[blended_count], vertices, face, page, SCENE_BLEND_COLOR,
+                           (double)(long)((0.003952569328248501f * (float)view->camera.scale_y) * (double)face[7]),
+                           (double)(long)(((double)view->camera.scale_y * 0.004820206304829848) * (double)face[8]));
+                blended_count += 6;
+            }
+        } else if (code == 15 && view->tables.shade != NULL) {
+            /* Triangle d'une couleur : table d'ombrage[couleur × 256]. */
+            int corner;
+            uint32_t color = view->tables.shade[((uint32_t)face[4] & 0xffu) * 256u];
+
+            for (corner = 0; corner < 3; ++corner) {
+                const int32_t *vertex = vertices + face[1 + corner] * 3;
+                SceneVertex *out = &blended[blended_count + (uint32_t)corner];
+
+                out->position[0] = (float)vertex[0];
+                out->position[1] = (float)vertex[1];
+                out->position[2] = (float)vertex[2];
+                out->texel[0] = 0.0f;
+                out->texel[1] = 0.0f;
+                out->page = ((uint32_t)SCENE_BLEND_FLAT << 16) | color;
+                out->corner[0] = 0.0f;
+                out->corner[1] = 0.0f;
+            }
+            blended_count += 3;
+        } else if (code == 2) {
+            /* Point : un pixel du jeu, teinté par la table de surimpression (ligne du mot 2). */
+            static const int corners[6][2] = { { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 0 }, { 1, 1 }, { 0, 1 } };
+            const int32_t *vertex = vertices + face[1] * 3;
+            int index;
+
+            for (index = 0; index < 6; ++index) {
+                SceneVertex *out = &blended[blended_count + (uint32_t)index];
+
+                out->position[0] = (float)vertex[0];
+                out->position[1] = (float)vertex[1];
+                out->position[2] = (float)vertex[2];
+                out->texel[0] = 0.0f;
+                out->texel[1] = 0.0f;
+                out->page = ((uint32_t)SCENE_BLEND_POINT << 16) | ((uint32_t)face[2] & 0xffu);
+                out->corner[0] = corners[index][0] ? 0.5f : -0.5f;
+                out->corner[1] = corners[index][1] ? 0.5f : -0.5f;
+            }
+            blended_count += 6;
         } else if (s_face_code_dwords[code] == 11 && set_index >= 0) {
             /* Page : adresse du jeu + décalage de la face, seuls les 16 bits hauts comptent. */
             uint32_t page = (uint32_t)((((uintptr_t)texture_set + (uint32_t)face[10]) &
@@ -643,7 +716,7 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
 }
 
 /** @brief Maillage converti d'un objet (converti à la première rencontre ou s'il a changé). */
-static int find_mesh(const FtRenderObject *object)
+static int find_mesh(const FtRenderObject *object, const FtRenderSceneView *view)
 {
     uint32_t content_hash = hash_mesh(object->mesh);
     int index;
@@ -653,13 +726,13 @@ static int find_mesh(const FtRenderObject *object)
             if (s_meshes[index].content_hash == content_hash) {
                 return index;
             }
-            return convert_mesh(object->mesh, object->texture_set, index, content_hash);
+            return convert_mesh(object->mesh, object->texture_set, index, content_hash, view);
         }
     }
     if (s_mesh_count < MAX_MESHES) {
         s_meshes[s_mesh_count].vertices = NULL;
     }
-    return convert_mesh(object->mesh, object->texture_set, s_mesh_count, content_hash);
+    return convert_mesh(object->mesh, object->texture_set, s_mesh_count, content_hash, view);
 }
 
 /**
@@ -761,17 +834,19 @@ static void fit_material_row(const uint8_t *row, const uint32_t *palette, float 
 /** @brief Refait les lignes de mélange si la palette ou les tables ont changé. */
 static void update_materials(const FtRenderSceneView *view, const uint32_t *palette)
 {
-    const uint8_t *tables[2];
+    const uint8_t *tables[3];
     int table;
     int row;
 
-    tables[0] = view->translucent_table;
-    tables[1] = view->overlay_table;
+    tables[0] = view->tables.translucent;
+    tables[1] = view->tables.overlay;
+    tables[2] = view->tables.color_blend;
     if (s_has_materials && tables[0] == s_material_tables[0] && tables[1] == s_material_tables[1] &&
+        tables[2] == s_material_tables[2] &&
         memcmp(palette, s_material_palette, sizeof(s_material_palette)) == 0) {
         return;
     }
-    for (table = 0; table < 2; ++table) {
+    for (table = 0; table < 3; ++table) {
         for (row = 0; row < 256; ++row) {
             float *out = s_materials[table * 256 + row];
 
@@ -786,6 +861,7 @@ static void update_materials(const FtRenderSceneView *view, const uint32_t *pale
     memcpy(s_material_palette, palette, sizeof(s_material_palette));
     s_material_tables[0] = tables[0];
     s_material_tables[1] = tables[1];
+    s_material_tables[2] = tables[2];
     s_has_materials = 1;
     wgpuQueueWriteBuffer(s_queue, s_material_buffer, 0, s_materials, sizeof(s_materials));
 }
@@ -935,7 +1011,7 @@ void ft_render_webgpu_scene_draw(WGPUCommandEncoder encoder, WGPUTextureView col
         build_view(view, area->image_width, area->image_height, &gpu_views[view_index]);
         for (index = 0; index < view->object_count && object_total < MAX_FRAME_OBJECTS; ++index) {
             build_object(&view->objects[index], &view->camera, view_index, &s_frame_objects[object_total]);
-            s_mesh_of_object[object_total] = find_mesh(&view->objects[index]);
+            s_mesh_of_object[object_total] = find_mesh(&view->objects[index], view);
             ++object_total;
         }
         if (view->is_world_drawn) {

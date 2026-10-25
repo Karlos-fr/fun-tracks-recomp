@@ -57,6 +57,15 @@ typedef struct FtRenderObject {
                                      une face y choisit sa page par son décalage (multiple de 64 Ko). */
 } FtRenderObject;
 
+/** Tables de couleurs du jeu lues par les faces (64 Ko chacune, lues ligne × 256 + colonne). */
+typedef struct FtRenderSceneTables {
+    const uint8_t *translucent; /**< Faces translucides (codes 18 et 22) : [texel][écran]. */
+    const uint8_t *overlay;     /**< Faces de code 19 et 23 et sprites de code 7 : [texel][écran] ;
+                                     ombres (code 20) et points (code 2) : [ligne][écran]. */
+    const uint8_t *color_blend; /**< Sprites de code 8 : [texel][écran]. */
+    const uint8_t *shade;       /**< Table d'ombrage du circuit : couleur des faces de code 15. */
+} FtRenderSceneTables;
+
 /** Vue d'une image : rectangle d'écran, caméra et objets visibles. */
 typedef struct FtRenderSceneView {
     FtRenderViewport viewport;  /**< Rectangle de l'écran. */
@@ -64,24 +73,20 @@ typedef struct FtRenderSceneView {
     int object_count;           /**< Nombre d'objets dans objects. */
     int is_world_drawn;         /**< Non nul quand le jeu a fini le décor de la vue (ft_render_mark_world_image). */
     const FtRenderObject *objects; /**< Objets visibles, dans l'ordre du jeu. */
-    const uint8_t *translucent_table; /**< Table de mélange des faces translucides (codes 18 et 22) :
-                                           couleur = table[texel × 256 + couleur à l'écran]. */
-    const uint8_t *overlay_table;     /**< Table des faces de code 19 et 23 (même règle) et des ombres
-                                           (code 20 : couleur = table[ligne × 256 + couleur à l'écran]). */
+    FtRenderSceneTables tables; /**< Tables de couleurs du jeu pour cette vue. */
 } FtRenderSceneView;
 
 /**
  * @brief Ajoute une vue à l'image en cours (appelé par le jeu avant sa projection).
  * @param viewport Rectangle de l'écran de la vue.
  * @param camera Caméra de la vue.
- * @param translucent_table Table de mélange des faces translucides (FtRenderSceneView).
- * @param overlay_table Table des faces de code 19 et 23 et des ombres (FtRenderSceneView).
+ * @param tables Tables de couleurs du jeu (FtRenderSceneTables).
  * @return Tableau où le jeu range les objets de la vue (FT_RENDER_SCENE_MAX_OBJECTS places), ou
  *         NULL si l'image a déjà FT_RENDER_SCENE_MAX_VIEWS vues ; ft_render_scene_set_object_count
  *         en donne ensuite le nombre.
  */
 FtRenderObject *ft_render_scene_add_view(const FtRenderViewport *viewport, const FtRenderCamera *camera,
-                                         const uint8_t *translucent_table, const uint8_t *overlay_table);
+                                         const FtRenderSceneTables *tables);
 
 /**
  * @brief Donne le nombre d'objets rangés dans la dernière vue ajoutée.

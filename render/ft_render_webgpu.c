@@ -488,6 +488,189 @@ static void draw_layer(WGPUCommandEncoder encoder, WGPUTextureView view, WGPURen
     wgpuRenderPassEncoderRelease(pass);
 }
 
+/** Rappel de la lecture d'un tampon : note la fin. */
+static void on_buffer_mapped(WGPUMapAsyncStatus status, WGPUStringView message, void *userdata1, void *userdata2)
+{
+    (void)message;
+    (void)userdata2;
+    *(int *)userdata1 = status == WGPUMapAsyncStatus_Success ? 1 : -1;
+}
+
+/** @brief Écrit une image BMP 24 bits (lignes de bas en haut) depuis des mots 0xAARRGGBB. */
+static void write_bmp(const char *path, const uint32_t *pixels, int width, int height)
+{
+    SDL_IOStream *file = SDL_IOFromFile(path, "wb");
+    uint8_t header[54];
+    uint32_t row_bytes = (uint32_t)((width * 3 + 3) & ~3);
+    uint32_t file_size = 54u + row_bytes * (uint32_t)height;
+    uint8_t *row;
+    int y;
+    int x;
+
+    if (file == NULL) {
+        return;
+    }
+    SDL_zeroa(header);
+    header[0] = 'B';
+    header[1] = 'M';
+    SDL_memcpy(header + 2, &file_size, 4);
+    header[10] = 54;
+    header[14] = 40;
+    SDL_memcpy(header + 18, &width, 4);
+    SDL_memcpy(header + 22, &height, 4);
+    header[26] = 1;
+    header[28] = 24;
+    SDL_WriteIO(file, header, sizeof(header));
+    row = (uint8_t *)SDL_calloc(row_bytes, 1);
+    for (y = height - 1; row != NULL && y >= 0; --y) {
+        for (x = 0; x < width; ++x) {
+            uint32_t color = pixels[y * width + x];
+
+            row[x * 3 + 0] = (uint8_t)color;
+            row[x * 3 + 1] = (uint8_t)(color >> 8);
+            row[x * 3 + 2] = (uint8_t)(color >> 16);
+        }
+        SDL_WriteIO(file, row, row_bytes);
+    }
+    SDL_free(row);
+    SDL_CloseIO(file);
+}
+
+/**
+ * @brief Mesure de l'écart avec le moteur logiciel (FT_RENDER_COMPARE=dossier) : l'image est
+ * aussi tracée hors écran à la taille de l'image du jeu (image, scène 3D, calque d'interface),
+ * relue et comparée pixel à pixel à l'image du moteur logiciel. Une ligne par image mesurée dans
+ * dossier/compare.txt : numéro, écart moyen par composante (0 à 255), part des pixels dont une
+ * composante s'écarte de plus de 48 ; une paire d'images BMP toutes les 5 mesures.
+ */
+static void compare_with_software(const uint32_t *pixels, const uint32_t *palette, unsigned long frame)
+{
+    const char *directory = SDL_getenv("FT_RENDER_COMPARE");
+    WGPUTextureDescriptor descriptor = WGPU_TEXTURE_DESCRIPTOR_INIT;
+    WGPUBufferDescriptor buffer_descriptor = WGPU_BUFFER_DESCRIPTOR_INIT;
+    WGPUTexelCopyTextureInfo source = WGPU_TEXEL_COPY_TEXTURE_INFO_INIT;
+    WGPUTexelCopyBufferInfo destination = WGPU_TEXEL_COPY_BUFFER_INFO_INIT;
+    WGPUExtent3D size = WGPU_EXTENT_3D_INIT;
+    WGPUBufferMapCallbackInfo map_callback = WGPU_BUFFER_MAP_CALLBACK_INFO_INIT;
+    WGPURenderPassColorAttachment attachment = WGPU_RENDER_PASS_COLOR_ATTACHMENT_INIT;
+    WGPURenderPassDescriptor pass_descriptor = WGPU_RENDER_PASS_DESCRIPTOR_INIT;
+    FtRenderDisplayArea area;
+    WGPUTexture texture;
+    WGPUTextureView view;
+    WGPUBuffer buffer;
+    WGPUCommandEncoder encoder;
+    WGPURenderPassEncoder pass;
+    WGPUCommandBuffer commands;
+    size_t byte_count = (size_t)s_image_width * (size_t)s_image_height * 4u;
+    int is_mapped = 0;
+    static unsigned long s_compare_count;
+
+    if (directory == NULL) {
+        return;
+    }
+    descriptor.usage = WGPUTextureUsage_RenderAttachment | WGPUTextureUsage_CopySrc;
+    descriptor.dimension = WGPUTextureDimension_2D;
+    descriptor.size.width = (uint32_t)s_image_width;
+    descriptor.size.height = (uint32_t)s_image_height;
+    descriptor.size.depthOrArrayLayers = 1;
+    descriptor.format = s_surface_format;
+    texture = wgpuDeviceCreateTexture(s_device, &descriptor);
+    view = wgpuTextureCreateView(texture, NULL);
+    buffer_descriptor.size = byte_count;
+    buffer_descriptor.usage = WGPUBufferUsage_CopyDst | WGPUBufferUsage_MapRead;
+    buffer = wgpuDeviceCreateBuffer(s_device, &buffer_descriptor);
+
+    area.x = 0.0f;
+    area.y = 0.0f;
+    area.width = (float)s_image_width;
+    area.height = (float)s_image_height;
+    area.image_width = s_image_width;
+    area.image_height = s_image_height;
+    encoder = wgpuDeviceCreateCommandEncoder(s_device, NULL);
+    attachment.view = view;
+    attachment.loadOp = WGPULoadOp_Clear;
+    attachment.storeOp = WGPUStoreOp_Store;
+    attachment.clearValue.a = 1.0;
+    pass_descriptor.colorAttachmentCount = 1;
+    pass_descriptor.colorAttachments = &attachment;
+    pass = wgpuCommandEncoderBeginRenderPass(encoder, &pass_descriptor);
+    wgpuRenderPassEncoderEnd(pass);
+    wgpuRenderPassEncoderRelease(pass);
+    draw_layer(encoder, view, s_pipeline, s_bind_group, &area);
+    ft_render_webgpu_scene_draw(encoder, view, s_image_width, s_image_height, &area, palette);
+    draw_layer(encoder, view, s_overlay_pipeline, s_overlay_bind_group, &area);
+    source.texture = texture;
+    destination.buffer = buffer;
+    destination.layout.bytesPerRow = (uint32_t)s_image_width * 4u;
+    destination.layout.rowsPerImage = (uint32_t)s_image_height;
+    size.width = (uint32_t)s_image_width;
+    size.height = (uint32_t)s_image_height;
+    size.depthOrArrayLayers = 1;
+    wgpuCommandEncoderCopyTextureToBuffer(encoder, &source, &destination, &size);
+    commands = wgpuCommandEncoderFinish(encoder, NULL);
+    wgpuQueueSubmit(s_queue, 1, &commands);
+    wgpuCommandBufferRelease(commands);
+    wgpuCommandEncoderRelease(encoder);
+
+    map_callback.mode = WGPUCallbackMode_AllowSpontaneous;
+    map_callback.callback = on_buffer_mapped;
+    map_callback.userdata1 = &is_mapped;
+    wgpuBufferMapAsync(buffer, WGPUMapMode_Read, 0, byte_count, map_callback);
+    while (is_mapped == 0) {
+        wgpuDevicePoll(s_device, 1, NULL);
+    }
+    if (is_mapped == 1) {
+        const uint8_t *gpu = (const uint8_t *)wgpuBufferGetConstMappedRange(buffer, 0, byte_count);
+        uint32_t *gpu_pixels = (uint32_t *)SDL_malloc(byte_count);
+        int is_rgba = s_surface_format == WGPUTextureFormat_RGBA8Unorm;
+        double total = 0.0;
+        unsigned long far_pixels = 0;
+        size_t count = (size_t)s_image_width * (size_t)s_image_height;
+        size_t index;
+        char path[512];
+        SDL_IOStream *log;
+
+        for (index = 0; gpu != NULL && gpu_pixels != NULL && index < count; ++index) {
+            const uint8_t *pixel = gpu + index * 4;
+            uint32_t red = is_rgba ? pixel[0] : pixel[2];
+            uint32_t green = pixel[1];
+            uint32_t blue = is_rgba ? pixel[2] : pixel[0];
+            uint32_t reference = pixels[index];
+            int dr = (int)red - (int)((reference >> 16) & 255u);
+            int dg = (int)green - (int)((reference >> 8) & 255u);
+            int db = (int)blue - (int)(reference & 255u);
+
+            dr = dr < 0 ? -dr : dr;
+            dg = dg < 0 ? -dg : dg;
+            db = db < 0 ? -db : db;
+            total += (double)(dr + dg + db) / 3.0;
+            if (dr > 48 || dg > 48 || db > 48) {
+                ++far_pixels;
+            }
+            gpu_pixels[index] = 0xff000000u | (red << 16) | (green << 8) | blue;
+        }
+        SDL_snprintf(path, sizeof(path), "%s/compare.txt", directory);
+        log = SDL_IOFromFile(path, s_compare_count == 0 ? "w" : "a");
+        if (log != NULL) {
+            SDL_IOprintf(log, "image %lu écart_moyen %.2f pixels_écartés %.2f%%\n", frame,
+                         total / (double)count, 100.0 * (double)far_pixels / (double)count);
+            SDL_CloseIO(log);
+        }
+        if (gpu_pixels != NULL && s_compare_count % 5 == 0) {
+            SDL_snprintf(path, sizeof(path), "%s/image_%05lu_gpu.bmp", directory, frame);
+            write_bmp(path, gpu_pixels, s_image_width, s_image_height);
+            SDL_snprintf(path, sizeof(path), "%s/image_%05lu_logiciel.bmp", directory, frame);
+            write_bmp(path, pixels, s_image_width, s_image_height);
+        }
+        ++s_compare_count;
+        SDL_free(gpu_pixels);
+        wgpuBufferUnmap(buffer);
+    }
+    wgpuBufferRelease(buffer);
+    wgpuTextureViewRelease(view);
+    wgpuTextureRelease(texture);
+}
+
 /**
  * @brief Affiche l'image du jeu dans la zone 4:3 ; avec FT_RENDER_3D, la scène 3D par-dessus
  * dans les vues de course, puis le calque d'interface.
@@ -503,6 +686,7 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
     WGPURenderPassEncoder pass;
     WGPUCommandBuffer commands;
     int is_scene_drawn = SDL_getenv("FT_RENDER_3D") != NULL && overlay != NULL;
+    static unsigned long s_frame_number;
 
     if (s_device == NULL || s_image_texture == NULL || !configure_surface()) {
         return;
@@ -510,6 +694,11 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
     write_layer(s_image_texture, pixels);
     if (is_scene_drawn) {
         write_layer(s_overlay_texture, overlay);
+    }
+    /* Mesure de l'écart avec le moteur logiciel, une image sur 50 (FT_RENDER_COMPARE). */
+    ++s_frame_number;
+    if (is_scene_drawn && s_frame_number % 50 == 0) {
+        compare_with_software(pixels, palette, s_frame_number);
     }
 
     wgpuSurfaceGetCurrentTexture(s_surface, &surface_texture);
