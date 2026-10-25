@@ -81,11 +81,18 @@ def main() -> int:
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("table", type=pathlib.Path)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--tolerant", action="store_true",
+                        help="fusion : ignore les noms introuvables ou déjà employés")
+    parser.add_argument("--only", nargs="+", type=pathlib.Path,
+                        help="fusion : ne traite que ces fichiers")
     options = parser.parse_args()
     with options.table.open(encoding="utf-8") as handle:
         pairs = [(row["old"].strip(), row["new"].strip()) for row in csv.DictReader(handle)
                  if row.get("old", "").strip()]
     files = source_files()
+    if options.only:
+        wanted = {path.resolve() for path in options.only}
+        files = [path for path in files if path.resolve() in wanted]
     contents = {path: read(path) for path in files}
     present = set()
     for text, _, _ in contents.values():
@@ -107,6 +114,9 @@ def main() -> int:
             errors.append(f"introuvable : {old}")
         if new not in mapping and new in present:
             errors.append(f"déjà employé : {new}")
+    if options.tolerant:
+        errors = [error for error in errors
+                  if not error.startswith(("introuvable", "déjà employé"))]
     if errors:
         print("\n".join(errors))
         return 1
