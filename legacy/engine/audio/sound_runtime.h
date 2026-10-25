@@ -38,7 +38,7 @@ long ft_audio_initialize_sound_system(
     const FtAudioSystemConfig *config);
 long ft_audio_process_sound_queue(void);
 long ft_audio_shutdown_sound_system(void);
-long ft_audio_clear_direct_sound_output_buffer_forwarder(void);
+long ft_audio_clear_sound_output_buffer_forwarder(void);
 long ft_audio_suspend_sound_system(void);
 long ft_audio_resume_sound_system(void);
 long ft_audio_initialize_default_sound_request(FtAudioSoundRequest *request);

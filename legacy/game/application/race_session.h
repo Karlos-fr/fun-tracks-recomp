@@ -259,7 +259,7 @@ extern void ft_app_update_race_participant_rankings(void);
 
 extern void ft_gfx_save_indexed_framebuffer_screenshot(void);
 
-extern void ft_audio_clear_direct_sound_output_buffer_forwarder(void);
+extern void ft_audio_clear_sound_output_buffer_forwarder(void);
 
 extern long ft_audio_update_cd_audio_status(void);
 

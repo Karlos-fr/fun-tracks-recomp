@@ -95,7 +95,7 @@ endif()
 # Le harnais de comparaison (tests/harness) est lié au jeu ; il ne s'active qu'avec FT_HARNESS_SCRIPT.
 target_link_libraries(fun_tracks_legacy PRIVATE
     ft_legacy_world ft_legacy_raster ft_legacy_engine ft_harness ft_platform
-    kernel32 user32 gdi32 winmm ddraw dsound dinput8 dxguid)
+    kernel32 user32 gdi32 winmm ddraw dinput8 dxguid)
 # Base fixe et pas de DEP : le code de 1997 n'a été testé qu'ainsi (à revoir à l'étape 3).
 target_link_options(fun_tracks_legacy PRIVATE /SAFESEH:NO /DYNAMICBASE:NO /NXCOMPAT:NO
     /MAP:$<TARGET_FILE_DIR:fun_tracks_legacy>/fun_tracks_legacy.map)

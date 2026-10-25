@@ -33,11 +33,33 @@ FetchContent_Declare(SDL3
 FetchContent_MakeAvailable(SDL3)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "${FT_SAVED_MSVC_RUNTIME}")
 
+# stb_vorbis (domaine public), décodeur des musiques Music/trackNN.ogg (ft_music) : le seul fichier
+# stb_vorbis.c, figé à un commit de github.com/nothings/stb et vérifié par son empreinte.
+set(FT_STB_VORBIS_COMMIT "003501f6d7a8668ce8b6d875e34dd97ad0d5d5b5" CACHE STRING
+    "Commit de github.com/nothings/stb dont stb_vorbis.c (v1.22) est compilé avec le jeu")
+FetchContent_Declare(stb_vorbis
+    URL https://raw.githubusercontent.com/nothings/stb/${FT_STB_VORBIS_COMMIT}/stb_vorbis.c
+    URL_HASH SHA256=4c7cb2ff1f7011e9d67950446b7eb9ca044f2e464d76bfbb0b84dd2e23e65636
+    DOWNLOAD_NO_EXTRACT TRUE)
+FetchContent_MakeAvailable(stb_vorbis)
+# Code tiers : compilé tel quel, sans les avertissements du code nouveau.
+add_library(ft_stb_vorbis STATIC ${stb_vorbis_SOURCE_DIR}/stb_vorbis.c)
+target_compile_definitions(ft_stb_vorbis PRIVATE STB_VORBIS_NO_PUSHDATA_API _CRT_SECURE_NO_WARNINGS)
+target_include_directories(ft_stb_vorbis SYSTEM INTERFACE ${stb_vorbis_SOURCE_DIR})
+set_property(TARGET ft_stb_vorbis PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
+if(MSVC)
+    target_compile_options(ft_stb_vorbis PRIVATE /W0)
+else()
+    target_compile_options(ft_stb_vorbis PRIVATE -w)
+endif()
+
 add_library(ft_platform STATIC
+    ${CMAKE_CURRENT_LIST_DIR}/ft_audio.c
+    ${CMAKE_CURRENT_LIST_DIR}/ft_input.c
+    ${CMAKE_CURRENT_LIST_DIR}/ft_music.c
     ${CMAKE_CURRENT_LIST_DIR}/ft_time.c
-    ${CMAKE_CURRENT_LIST_DIR}/ft_window.c
-    ${CMAKE_CURRENT_LIST_DIR}/ft_input.c)
+    ${CMAKE_CURRENT_LIST_DIR}/ft_window.c)
 target_include_directories(ft_platform PUBLIC ${PROJECT_SOURCE_DIR})
-target_link_libraries(ft_platform PUBLIC SDL3::SDL3-static)
+target_link_libraries(ft_platform PUBLIC SDL3::SDL3-static PRIVATE ft_stb_vorbis)
 set_property(TARGET ft_platform PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
 ft_set_warnings(ft_platform)
