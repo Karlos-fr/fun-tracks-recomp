@@ -8,8 +8,10 @@
 #include "simulation/update_collision_object.h"
 #include "reconstruction/global_data_links.h"
 
-// GLOBAL: FUNWIN 0x004CD848
-uint8_t g_FtObservedAbsoluteData_004CD848[64];
+/* Coins (x, z) de la voiture (0 à 7) puis du carré de l'objet (8 à 15), passés au test de
+ * recouvrement ft_sim_compute_collision_object_orientation_response.
+ * Origine : 0x004CD848 g_FtObservedAbsoluteData_004CD848. */
+float g_sim_collision_overlap_quads[16];
 
 /* Origine : 0x00429A40 UpdateCollisionObject. */
 /* Update car contacts and moving collision objects, synchronize their spatial
@@ -64,42 +66,42 @@ void ft_sim_update_collision_object(void)
                                     fabs(FT_UPDATE_COLLISION_OBJECT_D(car, 0x10) - FT_UPDATE_COLLISION_OBJECT_D(object, 0x1c)) < 150.0) {
                                     /* Repeated trig and the rounded cosine product follow the ASM. */
                                     cosine_product = cos(FT_UPDATE_COLLISION_OBJECT_D(car, 0xf8)) * FT_UPDATE_COLLISION_OBJECT_D(car, 0x2fc);
-                                    FT_UPDATE_COLLISION_OBJECT_POLYGON_29A40[0] = (float)(cosine_product -
+                                    g_sim_collision_overlap_quads[0] = (float)(cosine_product -
                                         sin(FT_UPDATE_COLLISION_OBJECT_D(car, 0xf8)) * FT_UPDATE_COLLISION_OBJECT_D(car, 0x31c) + FT_UPDATE_COLLISION_OBJECT_D(car, 0));
                                     cosine_product = cos(FT_UPDATE_COLLISION_OBJECT_D(car, 0xf8)) * FT_UPDATE_COLLISION_OBJECT_D(car, 0x31c);
-                                    FT_UPDATE_COLLISION_OBJECT_POLYGON_29A40[1] = (float)(sin(FT_UPDATE_COLLISION_OBJECT_D(car, 0xf8)) *
+                                    g_sim_collision_overlap_quads[1] = (float)(sin(FT_UPDATE_COLLISION_OBJECT_D(car, 0xf8)) *
                                         FT_UPDATE_COLLISION_OBJECT_D(car, 0x2fc) + cosine_product + FT_UPDATE_COLLISION_OBJECT_D(car, 0x10));
                                     /* Repeated trig and the rounded cosine product follow the ASM. */
                                     cosine_product = cos(FT_UPDATE_COLLISION_OBJECT_D(car, 0xf8)) * FT_UPDATE_COLLISION_OBJECT_D(car, 0x304);
-                                    FT_UPDATE_COLLISION_OBJECT_POLYGON_29A40[2] = (float)(cosine_product -
+                                    g_sim_collision_overlap_quads[2] = (float)(cosine_product -
                                         sin(FT_UPDATE_COLLISION_OBJECT_D(car, 0xf8)) * FT_UPDATE_COLLISION_OBJECT_D(car, 0x324) + FT_UPDATE_COLLISION_OBJECT_D(car, 0));
                                     cosine_product = cos(FT_UPDATE_COLLISION_OBJECT_D(car, 0xf8)) * FT_UPDATE_COLLISION_OBJECT_D(car, 0x324);
-                                    FT_UPDATE_COLLISION_OBJECT_POLYGON_29A40[3] = (float)(sin(FT_UPDATE_COLLISION_OBJECT_D(car, 0xf8)) *
+                                    g_sim_collision_overlap_quads[3] = (float)(sin(FT_UPDATE_COLLISION_OBJECT_D(car, 0xf8)) *
                                         FT_UPDATE_COLLISION_OBJECT_D(car, 0x304) + cosine_product + FT_UPDATE_COLLISION_OBJECT_D(car, 0x10));
                                     /* Repeated trig and the rounded cosine product follow the ASM. */
                                     cosine_product = cos(FT_UPDATE_COLLISION_OBJECT_D(car, 0xf8)) * FT_UPDATE_COLLISION_OBJECT_D(car, 0x30c);
-                                    FT_UPDATE_COLLISION_OBJECT_POLYGON_29A40[4] = (float)(cosine_product -
+                                    g_sim_collision_overlap_quads[4] = (float)(cosine_product -
                                         sin(FT_UPDATE_COLLISION_OBJECT_D(car, 0xf8)) * FT_UPDATE_COLLISION_OBJECT_D(car, 0x32c) + FT_UPDATE_COLLISION_OBJECT_D(car, 0));
                                     cosine_product = cos(FT_UPDATE_COLLISION_OBJECT_D(car, 0xf8)) * FT_UPDATE_COLLISION_OBJECT_D(car, 0x32c);
-                                    FT_UPDATE_COLLISION_OBJECT_POLYGON_29A40[5] = (float)(sin(FT_UPDATE_COLLISION_OBJECT_D(car, 0xf8)) *
+                                    g_sim_collision_overlap_quads[5] = (float)(sin(FT_UPDATE_COLLISION_OBJECT_D(car, 0xf8)) *
                                         FT_UPDATE_COLLISION_OBJECT_D(car, 0x30c) + cosine_product + FT_UPDATE_COLLISION_OBJECT_D(car, 0x10));
                                     /* Repeated trig and the rounded cosine product follow the ASM. */
                                     cosine_product = cos(FT_UPDATE_COLLISION_OBJECT_D(car, 0xf8)) * FT_UPDATE_COLLISION_OBJECT_D(car, 0x314);
-                                    FT_UPDATE_COLLISION_OBJECT_POLYGON_29A40[6] = (float)(cosine_product -
+                                    g_sim_collision_overlap_quads[6] = (float)(cosine_product -
                                         sin(FT_UPDATE_COLLISION_OBJECT_D(car, 0xf8)) * FT_UPDATE_COLLISION_OBJECT_D(car, 0x334) + FT_UPDATE_COLLISION_OBJECT_D(car, 0));
                                     cosine_product = cos(FT_UPDATE_COLLISION_OBJECT_D(car, 0xf8)) * FT_UPDATE_COLLISION_OBJECT_D(car, 0x334);
-                                    FT_UPDATE_COLLISION_OBJECT_POLYGON_29A40[7] = (float)(sin(FT_UPDATE_COLLISION_OBJECT_D(car, 0xf8)) *
+                                    g_sim_collision_overlap_quads[7] = (float)(sin(FT_UPDATE_COLLISION_OBJECT_D(car, 0xf8)) *
                                         FT_UPDATE_COLLISION_OBJECT_D(car, 0x314) + cosine_product + FT_UPDATE_COLLISION_OBJECT_D(car, 0x10));
-                                    FT_UPDATE_COLLISION_OBJECT_POLYGON_29A40[8] = (float)(FT_UPDATE_COLLISION_OBJECT_D(object, 0x0c) - 30.0);
-                                    FT_UPDATE_COLLISION_OBJECT_POLYGON_29A40[9] = (float)(FT_UPDATE_COLLISION_OBJECT_D(object, 0x1c) - 30.0);
-                                    FT_UPDATE_COLLISION_OBJECT_POLYGON_29A40[10] = (float)(FT_UPDATE_COLLISION_OBJECT_D(object, 0x0c) + 30.0);
-                                    FT_UPDATE_COLLISION_OBJECT_POLYGON_29A40[11] = (float)(FT_UPDATE_COLLISION_OBJECT_D(object, 0x1c) - 30.0);
-                                    FT_UPDATE_COLLISION_OBJECT_POLYGON_29A40[12] = (float)(FT_UPDATE_COLLISION_OBJECT_D(object, 0x0c) + 30.0);
-                                    FT_UPDATE_COLLISION_OBJECT_POLYGON_29A40[13] = (float)(FT_UPDATE_COLLISION_OBJECT_D(object, 0x1c) + 30.0);
-                                    FT_UPDATE_COLLISION_OBJECT_POLYGON_29A40[14] = (float)(FT_UPDATE_COLLISION_OBJECT_D(object, 0x0c) - 30.0);
-                                    FT_UPDATE_COLLISION_OBJECT_POLYGON_29A40[15] = (float)(FT_UPDATE_COLLISION_OBJECT_D(object, 0x1c) + 30.0);
-                                    if (ft_sim_compute_collision_object_orientation_response(FT_UPDATE_COLLISION_OBJECT_POLYGON_29A40, 4,
-                                            FT_UPDATE_COLLISION_OBJECT_POLYGON_29A40 + 8, 4) != 0) {
+                                    g_sim_collision_overlap_quads[8] = (float)(FT_UPDATE_COLLISION_OBJECT_D(object, 0x0c) - 30.0);
+                                    g_sim_collision_overlap_quads[9] = (float)(FT_UPDATE_COLLISION_OBJECT_D(object, 0x1c) - 30.0);
+                                    g_sim_collision_overlap_quads[10] = (float)(FT_UPDATE_COLLISION_OBJECT_D(object, 0x0c) + 30.0);
+                                    g_sim_collision_overlap_quads[11] = (float)(FT_UPDATE_COLLISION_OBJECT_D(object, 0x1c) - 30.0);
+                                    g_sim_collision_overlap_quads[12] = (float)(FT_UPDATE_COLLISION_OBJECT_D(object, 0x0c) + 30.0);
+                                    g_sim_collision_overlap_quads[13] = (float)(FT_UPDATE_COLLISION_OBJECT_D(object, 0x1c) + 30.0);
+                                    g_sim_collision_overlap_quads[14] = (float)(FT_UPDATE_COLLISION_OBJECT_D(object, 0x0c) - 30.0);
+                                    g_sim_collision_overlap_quads[15] = (float)(FT_UPDATE_COLLISION_OBJECT_D(object, 0x1c) + 30.0);
+                                    if (ft_sim_compute_collision_object_orientation_response(g_sim_collision_overlap_quads, 4,
+                                            g_sim_collision_overlap_quads + 8, 4) != 0) {
                                         car = FT_UPDATE_COLLISION_OBJECT_CARS_29A40 + car_offset;
                                         car_contact.coordinate_x_00 = FT_UPDATE_COLLISION_OBJECT_D(car, 0x0);
                                         car_contact.coordinate_z_08 = FT_UPDATE_COLLISION_OBJECT_D(car, 0x10);

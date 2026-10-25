@@ -1,12 +1,12 @@
 /*
- * ft_sim_update_active_car_control_intensity_state, UpdateActiveCarSoundAndParticleEffects: one
+ * ft_sim_update_active_car_control_intensity_state, ft_sim_update_active_car_sound_and_particle_effects: one
  * original source file (0x00442E90, 0x00442FE0).
  * Boundary with the previous file (integrate_active_car_dynamics): 0.4 at 0x0047AAB8 and
  * 0x0047AA30; -1.0 at 0x0047AAC0 and 0x0047AA90; 2.0 at 0x0047AAC8 and 0x0047AA48.
  * Boundary with the next file (emit_active_car_sound_and_particle_burst): 2.0 at
  * 0x0047AAC8 and 0x0047AB20; 20.0 at 0x0047AAE0 and 0x0047AB28.
  * No duplicated constant between ft_sim_update_active_car_control_intensity_state and
- * UpdateActiveCarSoundAndParticleEffects: kept together.
+ * ft_sim_update_active_car_sound_and_particle_effects: kept together.
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
 #include "simulation/update_active_car_sound_and_particle_effects.h"
@@ -47,12 +47,12 @@ void ft_sim_update_active_car_control_intensity_state(long intensity)
 /* Active-car sound requests and temporary motion effects.
  */
 
-// FUNCTION: FUNWIN 0x00442FE0
+/* Origine : 0x00442FE0 UpdateActiveCarSoundAndParticleEffects. */
 /* Updates sound handles, temporary motion values and particle emission.
  * Literal constants retain the original operands; the merged pool is compared memberwise.
  * Parameters: none. Returns: nothing.
  */
-void UpdateActiveCarSoundAndParticleEffects(void)
+void ft_sim_update_active_car_sound_and_particle_effects(void)
 {
     FtSimCar *car;
     FtSimCarBody *motion;

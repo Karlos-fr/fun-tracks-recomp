@@ -86,6 +86,7 @@ store_stage:
 increment_frame_counters:
     counter = FT_WEATHER_SYSTEM_UPDATE_POST_FRAME_COUNTERS;
     do { ++*counter; ++counter; ++counter[9]; } while (counter < FT_WEATHER_SYSTEM_UPDATE_POST_FRAME_COUNTERS + 10);
+    /* Étape 7 des résultats : l'image « game over » descend en quart de sinus (race_presentation.c). */
     if (FT_WEATHER_SYSTEM_UPDATE_RACE_SETUP_STATE != 7) return;
     if (FT_WEATHER_SYSTEM_UPDATE_RESULTS_DROP_ANGLE_RAD >= 1.57) return;
     FT_WEATHER_SYSTEM_UPDATE_RESULTS_DROP_ANGLE_RAD = FT_WEATHER_SYSTEM_UPDATE_RESULTS_DROP_ANGLE_RAD + 0.1;

@@ -88,7 +88,9 @@ enum FtRaceVehicleSetupConstant {
     FT_VEHICLE_COUNT = 10,
     FT_VEHICLE_CODE_SIZE = 4,
     FT_TUNING_VALUES_PER_VEHICLE = 9,
-    FT_SETUP_VALUES_PER_CONFIGURATION = 11
+    FT_SETUP_VALUES_PER_CONFIGURATION = 11,
+    /* Lignes de g_sim_player_car_friction_table (configurations des adversaires). */
+    FT_PLAYER_FRICTION_CONFIGURATION_COUNT = 4
 };
 
 

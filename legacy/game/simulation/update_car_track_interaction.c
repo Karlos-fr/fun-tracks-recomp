@@ -24,18 +24,18 @@ int16_t g_track_interaction_configuration[92] = {
     45, 0, 2, 50, 0, 2, 50, 0
 };
 
-// GLOBAL: FUNWIN 0x00493860
-unsigned long g_FtObservedAbsoluteData_00493860[56] = {
-    0x01F4FFAC, 0x01F4FF8A, 0x0000FC19, 0x0000FC19, 0x0000FC19, 0x0000FC19,
-    0x0000FC19, 0x0000FC19, 0x01F40068, 0x006E008C, 0x005A008E, 0x005A0090,
-    0x005A0092, 0x006E0094, 0x0000FC19, 0x0000FC19, 0x01F4004E, 0x0000FC19,
-    0x0000FC19, 0x0000FC19, 0x0000FC19, 0x0000FC19, 0x0000FC19, 0x0000FC19,
-    0x01F4FF4C, 0x01F400AE, 0x006E005A, 0x0050005C, 0x0050005E, 0x0000FC19,
-    0x0000FC19, 0x0000FC19, 0x00780030, 0x005A0032, 0x005AFFCC, 0x0082FFCA,
-    0x01F4FFB2, 0x01F4FF46, 0x006E0064, 0x006E006A, 0x01F40064, 0x0000FC19,
-    0x0000FC19, 0x0000FC19, 0x0000FC19, 0x0000FC19, 0x0000FC19, 0x0000FC19,
-    0x0064009A, 0x01F400C0, 0x00640072, 0x006E0074, 0x0000FC19, 0x0000FC19,
-    0x0000FC19, 0x0000FC19
+/* Limites de vitesse des adversaires par géométrie de circuit (g_track_geometry_table_by_track) :
+ * huit couples (segment de piste pair, vitesse en km/h) ; le dernier couple dont le segment
+ * correspond l'emporte. 500 : pleine accélération ; -999 : couple inutilisé.
+ * Origine : 0x00493860 g_FtObservedAbsoluteData_00493860. */
+FtSimOpponentSpeedLimit g_sim_opponent_speed_limits[FT_SIM_SPEED_LIMIT_TRACK_COUNT][FT_SIM_SPEED_LIMITS_PER_TRACK] = {
+    {{-84, 500}, {-118, 500}, {-999, 0}, {-999, 0}, {-999, 0}, {-999, 0}, {-999, 0}, {-999, 0}},
+    {{104, 500}, {140, 110}, {142, 90}, {144, 90}, {146, 90}, {148, 110}, {-999, 0}, {-999, 0}},
+    {{78, 500}, {-999, 0}, {-999, 0}, {-999, 0}, {-999, 0}, {-999, 0}, {-999, 0}, {-999, 0}},
+    {{-180, 500}, {174, 500}, {90, 110}, {92, 80}, {94, 80}, {-999, 0}, {-999, 0}, {-999, 0}},
+    {{48, 120}, {50, 90}, {-52, 90}, {-54, 130}, {-78, 500}, {-186, 500}, {100, 110}, {106, 110}},
+    {{100, 500}, {-999, 0}, {-999, 0}, {-999, 0}, {-999, 0}, {-999, 0}, {-999, 0}, {-999, 0}},
+    {{154, 100}, {192, 500}, {114, 100}, {116, 110}, {-999, 0}, {-999, 0}, {-999, 0}, {-999, 0}}
 };
 
 #define FT_TUNING_DEFAULTS \
@@ -624,17 +624,14 @@ crossing_found:
     selected_direction = signed_direction & 0xFFFFFFFE;
     special_value = -1.0;
     /* The row start stays in each displacement: index the table directly. */
-#define FT_SPECIAL_ENTRY(index) \
-    (((const short *)g_FtObservedAbsoluteData_00493860)[table_index * 16 + (index)])
-    if (FT_SPECIAL_ENTRY(0) == selected_direction) special_value = FT_SPECIAL_ENTRY(1);
-    if (FT_SPECIAL_ENTRY(2) == selected_direction) special_value = FT_SPECIAL_ENTRY(3);
-    if (FT_SPECIAL_ENTRY(4) == selected_direction) special_value = FT_SPECIAL_ENTRY(5);
-    if (FT_SPECIAL_ENTRY(6) == selected_direction) special_value = FT_SPECIAL_ENTRY(7);
-    if (FT_SPECIAL_ENTRY(8) == selected_direction) special_value = FT_SPECIAL_ENTRY(9);
-    if (FT_SPECIAL_ENTRY(10) == selected_direction) special_value = FT_SPECIAL_ENTRY(11);
-    if (FT_SPECIAL_ENTRY(12) == selected_direction) special_value = FT_SPECIAL_ENTRY(13);
-    if (FT_SPECIAL_ENTRY(14) == selected_direction) special_value = FT_SPECIAL_ENTRY(15);
-#undef FT_SPECIAL_ENTRY
+    if (g_sim_opponent_speed_limits[table_index][0].segment_index == selected_direction) special_value = g_sim_opponent_speed_limits[table_index][0].speed_limit_kmh;
+    if (g_sim_opponent_speed_limits[table_index][1].segment_index == selected_direction) special_value = g_sim_opponent_speed_limits[table_index][1].speed_limit_kmh;
+    if (g_sim_opponent_speed_limits[table_index][2].segment_index == selected_direction) special_value = g_sim_opponent_speed_limits[table_index][2].speed_limit_kmh;
+    if (g_sim_opponent_speed_limits[table_index][3].segment_index == selected_direction) special_value = g_sim_opponent_speed_limits[table_index][3].speed_limit_kmh;
+    if (g_sim_opponent_speed_limits[table_index][4].segment_index == selected_direction) special_value = g_sim_opponent_speed_limits[table_index][4].speed_limit_kmh;
+    if (g_sim_opponent_speed_limits[table_index][5].segment_index == selected_direction) special_value = g_sim_opponent_speed_limits[table_index][5].speed_limit_kmh;
+    if (g_sim_opponent_speed_limits[table_index][6].segment_index == selected_direction) special_value = g_sim_opponent_speed_limits[table_index][6].speed_limit_kmh;
+    if (g_sim_opponent_speed_limits[table_index][7].segment_index == selected_direction) special_value = g_sim_opponent_speed_limits[table_index][7].speed_limit_kmh;
 
     brake = 0;
     if (special_value != -1.0 && special_value != 500.0) {

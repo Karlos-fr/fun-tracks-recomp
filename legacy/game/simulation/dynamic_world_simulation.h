@@ -1,5 +1,6 @@
 #ifndef FUNTRACKS_DYNAMIC_WORLD_SIMULATION_H
 #define FUNTRACKS_DYNAMIC_WORLD_SIMULATION_H
+#include "simulation/world_object_records.h"
 #include "base_types.h"
 #include "reconstruction/global_data_links.h"
 #include "math/game_math.h"
@@ -82,7 +83,9 @@ extern long g_sim_active_car_count;
 extern FtAddress32 g_car_state_base;
 extern FtAddress32 g_car_motion_base;
 extern FtAddress32 g_sim_level_object_transforms;
-extern unsigned char g_FtObservedAbsoluteData_004CD848[64];
+/* Deux quadrilatères (x, z) en flottants, comparés par ft_sim_update_collision_object : les quatre
+ * coins de la voiture, puis le carré de 60 unités autour de l'objet. */
+extern float g_sim_collision_overlap_quads[16];
 extern long g_FtDynamicEffectCommand[25];
 
 
@@ -101,7 +104,6 @@ extern long ft_diag_debug_log(const char *format, ...);
 #define FT_UPDATE_COLLISION_OBJECT_L(ptr, off) (*(long *)(void *)((unsigned char *)(ptr) + (off)))
 #define FT_UPDATE_COLLISION_OBJECT_F(ptr, off) (*(float *)(void *)((unsigned char *)(ptr) + (off)))
 #define FT_UPDATE_COLLISION_OBJECT_D(ptr, off) (*(double *)(void *)((unsigned char *)(ptr) + (off)))
-#define FT_UPDATE_COLLISION_OBJECT_POLYGON_29A40 ((float *)(void *)g_FtObservedAbsoluteData_004CD848)
 
 
 /* collision vector pair views. */
@@ -186,13 +188,7 @@ typedef struct FtEmitterTransform {
 #define FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_TRANSFORM_RECORD ((FtEmitterTransform *)(void *)(FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_TRANSFORM_BASE + (object_index << 5)))
 
 
-/* update track effect emitters views. */
-#define FT_UPDATE_TRACK_EFFECT_EMITTERS_TRACK_EMITTER_STRIDE 0x10
-#define FT_UPDATE_TRACK_EFFECT_EMITTERS_TRACK_EMITTER_BASE ((unsigned char *)(g_race_track_effect_emitters))
-#define FT_UPDATE_TRACK_EFFECT_EMITTERS_ANIMATED_OBJECT_BASE ((unsigned char *)g_sim_level_object_transforms)
-#define FT_UPDATE_TRACK_EFFECT_EMITTERS_L42B5(ptr_, off_) (*(long *)(void *)((ptr_) + (off_)))
-#define FT_UPDATE_TRACK_EFFECT_EMITTERS_ENTRY42B5(off_) FT_UPDATE_TRACK_EFFECT_EMITTERS_L42B5(FT_UPDATE_TRACK_EFFECT_EMITTERS_TRACK_EMITTER_BASE + entry_offset, (off_))
-#define FT_UPDATE_TRACK_EFFECT_EMITTERS_ANIM42B5(off_) FT_UPDATE_TRACK_EFFECT_EMITTERS_L42B5(FT_UPDATE_TRACK_EFFECT_EMITTERS_ANIMATED_OBJECT_BASE + object_offset, (off_))
+/* FtSimTrackEffectEmitter : simulation/world_object_records.h. */
 
 /* active car effects views. */
 extern int32_t g_app_active_race_participant_index;
@@ -208,9 +204,9 @@ extern int32_t g_app_active_race_participant_index;
 extern FtAddress32 g_race_participant_base;
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_EMITTER_GATE42BC g_race_has_smoke
 extern long g_car_effect_state_configuration[68];
-extern long g_FtWorldObjectSlotCountByOffset5532F0;
-extern FtAddress32 g_FtWorldObjectSlotRecordsByOffset563CEC;
-extern unsigned char g_FtWorldObjectSharedBoundsByOffset568C40[];
+extern long g_sim_skid_mark_next_index;
+extern FtAddress32 g_sim_skid_mark_spatial_slots;
+extern unsigned char g_sim_skid_mark_geometry[];
 extern int ft_scene_initialize_spatial_object(void *owner, void *mesh, long resource_index,
     unsigned short object_id, unsigned short placement_component, short radius_or_auto,
     unsigned short visibility_group);
@@ -219,7 +215,7 @@ extern long ft_scene_insert_world_spatial_object(void *owner);
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(p, o) (*(long *)((unsigned char *)(p) + (o)))
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_D42BC(p, o) (*(double *)((unsigned char *)(p) + (o)))
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC ((unsigned char *)g_sim_car_mesh_point_table +     ((long *)g_race_participant_base)[g_app_active_race_participant_index * 19] * 48)
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC ((unsigned char *)g_FtWorldObjectSlotRecordsByOffset563CEC +     g_FtWorldObjectSlotCountByOffset5532F0 * 32)
+#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC ((unsigned char *)g_sim_skid_mark_spatial_slots +     g_sim_skid_mark_next_index * 32)
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_TRACE_GATE42BC g_race_has_skid_marks
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SOUND_RATE42BC(t) (g_car_effect_state_configuration[38 + (t)])
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SOUND_LEVEL42BC(t) (g_car_effect_state_configuration[48 + (t)])
@@ -636,7 +632,6 @@ extern FtAddress32 g_level_color_file_buffer;
     ((FtLightningRuntimeRecordPartial *)(uintptr_t) \
         (g_sim_dynamic_world_owner_slots + ((index_) << 5)))
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND ((int32_t *)g_FtDynamicEffectCommand)
-#define FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_MESH g_sim_lightning_mesh
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COARSE_COORDINATE(coordinate_) ((coordinate_) / 1024)
 
 /* update dynamic world object type7 views. */

@@ -157,7 +157,16 @@ extern FtAddress32 g_FtWorkAllocationByOffset5C2DE8;
 extern FtAddress32 g_FtWorkAllocationByOffset5C2DF4;
 extern unsigned char g_FtObservedAbsoluteData_005C2F20[12];
 extern short g_track_interaction_configuration[92];
-extern unsigned long g_FtObservedAbsoluteData_00493860[56];
+/** Limite de vitesse d'un adversaire sur un segment de piste (update_car_track_interaction.c). */
+typedef struct FtSimOpponentSpeedLimit {
+    short segment_index;   /**< Segment de piste pair ; -999 : inutilisé. */
+    short speed_limit_kmh; /**< Vitesse visée ; 500 : pleine accélération. */
+} FtSimOpponentSpeedLimit;
+enum FtSimOpponentSpeedLimitLayout {
+    FT_SIM_SPEED_LIMIT_TRACK_COUNT = 7,
+    FT_SIM_SPEED_LIMITS_PER_TRACK = 8
+};
+extern FtSimOpponentSpeedLimit g_sim_opponent_speed_limits[FT_SIM_SPEED_LIMIT_TRACK_COUNT][FT_SIM_SPEED_LIMITS_PER_TRACK];
 extern double g_car_motion_slot_weights[30];
 extern int32_t g_app_system_font_handles[8];
 

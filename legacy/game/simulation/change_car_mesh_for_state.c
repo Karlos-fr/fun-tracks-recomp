@@ -220,8 +220,7 @@ void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
                 FT_SIM_CAR(car_index)->grip * g_sim_player_car_power_factor;
             model = FT_SIM_PARTICIPANT(car_index)->vehicle_model;
             FT_SIM_CAR_BODY(car_index)->friction_coefficient =
-                FT_CHANGE_CAR_MESH_FOR_STATE_D(g_FtObservedInitializedBlock_00499928,
-                    (g_sim_vehicle_setup_lookup_table[model] + g_sim_opponent_configuration_index * 11) * 8) *
+                g_sim_player_car_friction_table[g_sim_vehicle_setup_lookup_table[model] + g_sim_opponent_configuration_index * 11] *
                 FT_SIM_CAR(car_index)->grip * g_sim_player_car_power_factor;
         }
     }

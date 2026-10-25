@@ -24,8 +24,8 @@ void ft_sim_update_track_effect_emitters(void)
     long position_y;
     long position_z;
     long converted;
-    unsigned char *entry;
-    unsigned char *animated_object;
+    FtSimTrackEffectEmitter *entry;
+    FtEmitterTransform *animated_object;
 
     entry_index = 0;
 
@@ -35,21 +35,21 @@ void ft_sim_update_track_effect_emitters(void)
 
     entry_offset = 0;
     do {
-        entry = FT_UPDATE_TRACK_EFFECT_EMITTERS_TRACK_EMITTER_BASE + entry_offset;
-        if (FT_UPDATE_TRACK_EFFECT_EMITTERS_ENTRY42B5(4) == 0x12e) {
-            object_index = FT_UPDATE_TRACK_EFFECT_EMITTERS_ENTRY42B5(0);
-            FT_UPDATE_TRACK_EFFECT_EMITTERS_ENTRY42B5(8)++;
+        entry = (FtSimTrackEffectEmitter *)(void *)((unsigned char *)g_race_track_effect_emitters + entry_offset);
+        if (entry->object_type == 0x12e) {
+            object_index = entry->object_index;
+            entry->frame_counter++;
             /* Original AH41 rejects equality and unordered values. */
-            if ((double)FT_UPDATE_TRACK_EFFECT_EMITTERS_ENTRY42B5(8) >
+            if ((double)entry->frame_counter >
                     (double)ft_math_draw_random_unit() + 1.0) {
                 object_offset = object_index << 5;
                 position_x = (long)((double)ft_math_draw_random_unit() *
-                    150.0 + (double)FT_UPDATE_TRACK_EFFECT_EMITTERS_ANIM42B5(4) -
+                    150.0 + (double)((FtEmitterTransform *)(void *)((unsigned char *)g_sim_level_object_transforms + object_offset))->x -
                     75.0);
-                animated_object = FT_UPDATE_TRACK_EFFECT_EMITTERS_ANIMATED_OBJECT_BASE + object_offset;
-                position_y = FT_UPDATE_TRACK_EFFECT_EMITTERS_L42B5(animated_object, 8);
+                animated_object = (FtEmitterTransform *)(void *)((unsigned char *)g_sim_level_object_transforms + object_offset);
+                position_y = animated_object->y;
                 position_z = (long)((double)ft_math_draw_random_unit() *
-                    150.0 + (double)FT_UPDATE_TRACK_EFFECT_EMITTERS_L42B5(animated_object, 12) -
+                    150.0 + (double)animated_object->z -
                     75.0);
 
                 g_FtDynamicEffectCommand[2] = position_y << 10;
@@ -85,7 +85,7 @@ void ft_sim_update_track_effect_emitters(void)
                 g_FtDynamicEffectCommand[21] = 0;
                 g_FtDynamicEffectCommand[22] = 30;
                 ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
-                FT_UPDATE_TRACK_EFFECT_EMITTERS_ENTRY42B5(8) = 0;
+                entry->frame_counter = 0;
             }
 
             converted = (long)((double)ft_math_draw_random_unit() *
@@ -93,13 +93,13 @@ void ft_sim_update_track_effect_emitters(void)
             if (converted == 1) {
                 object_offset = object_index << 5;
                 position_x = (long)((double)ft_math_draw_random_unit() *
-                    100.0 + (double)FT_UPDATE_TRACK_EFFECT_EMITTERS_ANIM42B5(4) -
+                    100.0 + (double)((FtEmitterTransform *)(void *)((unsigned char *)g_sim_level_object_transforms + object_offset))->x -
                     50.0);
                 position_y = (long)((double)ft_math_draw_random_unit() *
                     100.0 +
-                    (double)(FT_UPDATE_TRACK_EFFECT_EMITTERS_ANIM42B5(8) + 200));
+                    (double)(((FtEmitterTransform *)(void *)((unsigned char *)g_sim_level_object_transforms + object_offset))->y + 200));
                 position_z = (long)((double)ft_math_draw_random_unit() *
-                    100.0 + (double)FT_UPDATE_TRACK_EFFECT_EMITTERS_ANIM42B5(0x0c) -
+                    100.0 + (double)((FtEmitterTransform *)(void *)((unsigned char *)g_sim_level_object_transforms + object_offset))->z -
                     50.0);
 
                 g_FtDynamicEffectCommand[1] = position_x << 10;
@@ -145,24 +145,24 @@ void ft_sim_update_track_effect_emitters(void)
             }
         }
 
-        entry = FT_UPDATE_TRACK_EFFECT_EMITTERS_TRACK_EMITTER_BASE + entry_offset;
-        if (FT_UPDATE_TRACK_EFFECT_EMITTERS_ENTRY42B5(4) == 0x131) {
-            object_index = FT_UPDATE_TRACK_EFFECT_EMITTERS_ENTRY42B5(0);
-            FT_UPDATE_TRACK_EFFECT_EMITTERS_ENTRY42B5(8)++;
-            if (FT_UPDATE_TRACK_EFFECT_EMITTERS_ENTRY42B5(8) > 40 && FT_UPDATE_TRACK_EFFECT_EMITTERS_ENTRY42B5(0x0c) == 0) {
-                FT_UPDATE_TRACK_EFFECT_EMITTERS_ENTRY42B5(0x0c) = 1;
+        entry = (FtSimTrackEffectEmitter *)(void *)((unsigned char *)g_race_track_effect_emitters + entry_offset);
+        if (entry->object_type == 0x131) {
+            object_index = entry->object_index;
+            entry->frame_counter++;
+            if (entry->frame_counter > 40 && entry->burst_step == 0) {
+                entry->burst_step = 1;
             }
-            if (FT_UPDATE_TRACK_EFFECT_EMITTERS_ENTRY42B5(0x0c) > 0) {
+            if (entry->burst_step > 0) {
                 object_offset = object_index << 5;
                 position_x = (long)((double)ft_math_draw_random_unit() *
-                    50.0 + (double)FT_UPDATE_TRACK_EFFECT_EMITTERS_ANIM42B5(4) -
+                    50.0 + (double)((FtEmitterTransform *)(void *)((unsigned char *)g_sim_level_object_transforms + object_offset))->x -
                     25.0);
-                animated_object = FT_UPDATE_TRACK_EFFECT_EMITTERS_ANIMATED_OBJECT_BASE + object_offset;
-                position_y = FT_UPDATE_TRACK_EFFECT_EMITTERS_L42B5(animated_object, 8);
+                animated_object = (FtEmitterTransform *)(void *)((unsigned char *)g_sim_level_object_transforms + object_offset);
+                position_y = animated_object->y;
                 position_z = (long)((double)ft_math_draw_random_unit() *
-                    50.0 + (double)FT_UPDATE_TRACK_EFFECT_EMITTERS_L42B5(animated_object, 12) -
+                    50.0 + (double)animated_object->z -
                     25.0);
-                if ((FT_UPDATE_TRACK_EFFECT_EMITTERS_ENTRY42B5(0x0c) & 1) == 0) {
+                if ((entry->burst_step & 1) == 0) {
                     g_FtDynamicEffectCommand[0] = 1;
                     g_FtDynamicEffectCommand[1] = position_x << 10;
                     g_FtDynamicEffectCommand[2] = position_y << 10;
@@ -205,15 +205,15 @@ void ft_sim_update_track_effect_emitters(void)
                     g_FtDynamicEffectCommand[22] = 20;
                     ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
                 }
-                FT_UPDATE_TRACK_EFFECT_EMITTERS_ENTRY42B5(0x0c)++;
-                if (FT_UPDATE_TRACK_EFFECT_EMITTERS_ENTRY42B5(0x0c) > 15) {
-                    FT_UPDATE_TRACK_EFFECT_EMITTERS_ENTRY42B5(0x0c) = 0;
-                    FT_UPDATE_TRACK_EFFECT_EMITTERS_ENTRY42B5(8) = 0;
+                entry->burst_step++;
+                if (entry->burst_step > 15) {
+                    entry->burst_step = 0;
+                    entry->frame_counter = 0;
                 }
             }
         }
 
-        entry_offset += FT_UPDATE_TRACK_EFFECT_EMITTERS_TRACK_EMITTER_STRIDE;
+        entry_offset += sizeof(FtSimTrackEffectEmitter);
         entry_index++;
     } while (entry_index < g_race_track_effect_emitter_count);
 }

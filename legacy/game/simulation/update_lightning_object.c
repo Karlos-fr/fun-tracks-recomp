@@ -42,7 +42,7 @@ void ft_sim_update_lightning_object(void *object_arg, int32_t index)
 
     if (current_step == 0) {
         ft_scene_initialize_spatial_object(FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_RUNTIME_RECORD(index),
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_MESH, 0, 0x12D, 0, 100, 0);
+            g_sim_lightning_mesh, 0, 0x12D, 0, 100, 0);
 
         burst_count = 8;
         do {

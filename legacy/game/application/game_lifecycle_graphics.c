@@ -1455,9 +1455,9 @@ long ft_app_run_game_frame(void)
                                 (FT_PARTICIPANT_LONG(g_app_active_race_participant_index,4) == 2 && g_app_active_race_participant_index == 0)))
                                 ft_app_update_active_participant_controls();
                             if (FT_PARTICIPANT_LONG(g_app_active_race_participant_index,4) == 2 && g_app_active_race_participant_index != 0) {
-                                UpdateActiveCarSoundAndParticleEffects();
+                                ft_sim_update_active_car_sound_and_particle_effects();
                                 if (FT_PARTICIPANT_LONG(g_app_active_race_participant_index,0) == 8)
-                                    SpawnActiveCarDynamicEffects();
+                                    ft_sim_spawn_active_car_dynamic_effects();
                             }
                             if (FT_CAR_LONG(g_app_active_race_participant_index,0x350) == 1)
                                 ft_sim_update_car_mesh_state();

@@ -516,7 +516,7 @@ void ft_sim_update_car_race_state(long car_index)
                 projection_sum_e = projection_sum_e + *projection_slot;
             }
 
-            /* Original copies all 64 bytes with rep movsd, including field_3c. */
+            /* L'original copie les 64 octets par rep movsd, mot +0x3C compris. */
             memcpy(contact_record_cursor, spatial_result, 64);
             projection_value = 20.0 - *projection_slot;
 
@@ -650,9 +650,9 @@ void ft_sim_update_car_race_state(long car_index)
             goto projection_loop_start;
         }
 
-        /* Bloc 11: portes post-boucle et mise a jour field_364/field_36C. */
+        /* Bloc 11 : portes après la boucle, mise à jour de track_segment et track_segment_kind. */
         flag_10 = 0;
-        /* 0x00425127: compare field_38 of the first two copied records. */
+        /* 0x00425127 : compare le mot 14 (segment de piste) des deux premiers contacts copiés. */
         if (result_copy_c4[14] == result_copy_c4[30]) {
             flag_10 = 1;
         }
@@ -699,7 +699,7 @@ void ft_sim_update_car_race_state(long car_index)
             }
         }
 
-        /* Bloc 11 suite: progression field_378 par quarts de gate. */
+        /* Bloc 11 suite : progression de lap_quarter par quarts de tour. */
         if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->lap_quarter == 0) {
             signed_abs_value = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->track_segment;
             signed_abs_value = abs(signed_abs_value);
@@ -800,7 +800,7 @@ void ft_sim_update_car_race_state(long car_index)
         selected_result = second_spatial_result;
 
         /* Meme forme que la premiere projection : trois mots convertis
-         * depuis leur registre ; le test du diviseur relit field_08. */
+         * depuis leur registre ; le test du diviseur relit normal[1]. */
         result_word_10 = second_spatial_result->vertices[0][0];
         result_word_14 = second_spatial_result->vertices[0][1];
         result_word_08 = second_spatial_result->normal[1];
@@ -1025,8 +1025,7 @@ void ft_sim_update_car_race_state(long car_index)
                     (*(double *)(void *)(((uint8_t *)&g_sim_player_car_power_factor) + ((0) * 8)));
                 setup_index = g_sim_vehicle_setup_lookup_table[FT_CAR_STATE_MOTION_RACE_PARTICIPANT_AT_OFFSET(participant_offset)->vehicle_model];
                 FT_CAR_STATE_MOTION_CAR_MOTION_AT_OFFSET(motion_offset)->friction_coefficient = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->grip *
-                    FT_CAR_STATE_MOTION_TABLE_DOUBLE(g_FtObservedInitializedBlock_00499928,
-                                    setup_index + g_sim_opponent_configuration_index * 11) *
+                    g_sim_player_car_friction_table[setup_index + g_sim_opponent_configuration_index * 11] *
                     (*(double *)(void *)(((uint8_t *)&g_sim_player_car_power_factor) + ((0) * 8)));
             }
         }
@@ -1060,7 +1059,7 @@ void ft_sim_update_car_race_state(long car_index)
 
     }
 
-    /* Bloc 16 suite: transitions quand field_270 vaut zero. */
+    /* Bloc 16 suite : transitions quand is_airborne vaut zéro. */
     if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_airborne == 0) {
         projection_sum_c = projection_sum_c * 0.5;
         projection_sum_d = projection_sum_d * 0.5;

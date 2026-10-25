@@ -474,7 +474,7 @@ void ft_app_initialize_race_session_memory_and_load_level(void)
 
 #include "base_types.h"
 
-void PrepareWorldObjectComponentsByOffset41B350(void);
+void ft_sim_split_placement_kind_components(void);
 void ft_track_build_track_surface_geometry(void);
 void ft_app_update_loading_progress(int32_t progress);
 FtAddress32 ft_sim_initialize_renderer_byte_lookup(void);
@@ -490,7 +490,7 @@ extern FtAddress32 g_car_state_base;
 /* Origine : 0x00418BD0 InitializeWorldAssetsWithProgress. */
 void ft_app_initialize_world_assets_with_progress(void)
 {
-    PrepareWorldObjectComponentsByOffset41B350();
+    ft_sim_split_placement_kind_components();
     ft_track_build_track_surface_geometry();
     ft_app_update_loading_progress(34);
 

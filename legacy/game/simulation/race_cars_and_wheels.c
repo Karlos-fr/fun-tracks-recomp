@@ -492,9 +492,9 @@ void ft_sim_initialize_race_cars_and_wheels(void)
                 special_bounds[34] = g_race_view_height_scale * 50;
             }
             if (car_offset == 0) {
-                FT_LONG_PTR(g_FtObservedAbsoluteData_005530BC)[0] = (long)*FT_DOUBLE_PTR(g_car_state_base);
-                FT_LONG_PTR(g_FtObservedAbsoluteData_005530BC)[1] = (long)*FT_DOUBLE_PTR(g_car_state_base + 8);
-                FT_LONG_PTR(g_FtObservedAbsoluteData_005530BC)[2] = (long)*FT_DOUBLE_PTR(g_car_state_base + 16);
+                g_sim_first_car_start_position[0] = (long)*FT_DOUBLE_PTR(g_car_state_base);
+                g_sim_first_car_start_position[1] = (long)*FT_DOUBLE_PTR(g_car_state_base + 8);
+                g_sim_first_car_start_position[2] = (long)*FT_DOUBLE_PTR(g_car_state_base + 16);
             }
             maximum_x = -1000;
             minimum_x = 1000;
