@@ -121,12 +121,9 @@ legacy/game/simulation/quantized_curve.c
 legacy/game/simulation/race_cars_and_wheels.c
 legacy/game/simulation/race_world_initialization.c
 legacy/game/simulation/race_world_initialization.h
-legacy/game/simulation/spawn_active_car_dynamic_effects.c
 legacy/game/simulation/update_car_mesh_state.c
 legacy/game/simulation/update_car_planar_response.c
 legacy/game/simulation/update_car_race_state.c
-legacy/game/simulation/update_car_track_collision_state.c
-legacy/game/simulation/update_car_track_collision_state.h
 legacy/game/simulation/update_car_track_interaction.c
 legacy/game/simulation/update_collision_object.c
 legacy/game/simulation/update_dynamic_object_emitters.c
@@ -136,9 +133,7 @@ legacy/game/simulation/update_flying_parts_object.c
 legacy/game/simulation/update_lightning_object.c
 legacy/game/simulation/update_plot_object.c
 legacy/game/simulation/update_super_plot_object.c
-legacy/game/simulation/update_track_effect_emitters.c
 legacy/game/simulation/update_weather_object.c
-legacy/game/simulation/update_weather_system.c
 legacy/game/simulation/world_object_pools.c
 legacy/game/world/deferred_dynamic_world_object_update.c
 legacy/game/world/track_geometry_loading.c

@@ -11,7 +11,7 @@
 void ft_sim_update_weather_system(void)
 {
     FtSimCar *car;
-    double *field_60c;
+    double *first_weather_value;
     double wrapped_value;
     long active_car_count;
     long *counter;
@@ -37,9 +37,9 @@ per_car_loop:
         car->body_pitch_tenth_deg = (car->pitch_rad * 57.295779513082195) * 10.0;
     }
     ft_sim_spawn_weather_dynamic_objects();
-    field_60c = &FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS[FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX].weather_values[0];
-    if (0.0 < *field_60c) {
-        if (*field_60c < 10.0) *field_60c += 0.3;
+    first_weather_value = &FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS[FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX].weather_values[0];
+    if (0.0 < *first_weather_value) {
+        if (*first_weather_value < 10.0) *first_weather_value += 0.3;
     }
     ++FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX;
     active_car_count = *(long *)&FT_WEATHER_SYSTEM_UPDATE_ACTIVE_CAR_COUNT;
@@ -86,9 +86,10 @@ store_stage:
 increment_frame_counters:
     counter = FT_WEATHER_SYSTEM_UPDATE_POST_FRAME_COUNTERS;
     do { ++*counter; ++counter; ++counter[9]; } while (counter < FT_WEATHER_SYSTEM_UPDATE_POST_FRAME_COUNTERS + 10);
+    /* Étape 7 des résultats : l'image « game over » descend en quart de sinus (race_presentation.c). */
     if (FT_WEATHER_SYSTEM_UPDATE_RACE_SETUP_STATE != 7) return;
-    if (FT_WEATHER_SYSTEM_UPDATE_RACE_VALUE_00552F68 >= 1.57) return;
-    FT_WEATHER_SYSTEM_UPDATE_RACE_VALUE_00552F68 = FT_WEATHER_SYSTEM_UPDATE_RACE_VALUE_00552F68 + 0.1;
+    if (FT_WEATHER_SYSTEM_UPDATE_GAME_OVER_SLIDE_ANGLE_RAD >= 1.57) return;
+    FT_WEATHER_SYSTEM_UPDATE_GAME_OVER_SLIDE_ANGLE_RAD = FT_WEATHER_SYSTEM_UPDATE_GAME_OVER_SLIDE_ANGLE_RAD + 0.1;
 }
 
 /* Origine : 0x004356D0 BuildCyclicAnimationTranslationDeltas. */

@@ -5,11 +5,11 @@
 
 void ft_sim_update_car_pair_averages(long car_index);
 extern FtSimTrackContact *ft_sim_update_car_track_collision_state(
-    long field_00,
-    long coordinate_a,
-    long coordinate_b,
-    long coordinate_c,
-    long field_10);
+    long x,
+    long y,
+    long z,
+    long pointer_slot,
+    long height_bias);
 extern FtSimTrackContact *ft_sim_find_track_surface_near_car(
     long coordinate_x,
     long coordinate_y,

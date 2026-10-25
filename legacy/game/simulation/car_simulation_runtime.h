@@ -1,6 +1,7 @@
 #ifndef FUNTRACKS_CAR_SIMULATION_RUNTIME_H
 #define FUNTRACKS_CAR_SIMULATION_RUNTIME_H
 
+#include "simulation/world_object_records.h"
 #include "base_types.h"
 #include "reconstruction/global_data_links.h"
 #include "simulation/car.h"
@@ -438,7 +439,7 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_STATE_BASE ((FtSimCar *)(uintptr_t)g_car_state_base)
 
-#define FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND ((FtDynamicEffectCommandPartial *)(void *)&g_FtDynamicEffectCommand[0])
+#define FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND ((FtSimSpriteEffectCommand *)(void *)&g_FtDynamicEffectCommand[0])
 
 #define FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_RESOURCE ((FtAddress32)(uintptr_t)&g_app_flying_parts_smoke_frames[0])
 
@@ -532,29 +533,7 @@ typedef struct FtMeshSurfaceRecord26B40 {
 #pragma pack(push, 4)
 
 // SIZE 0xA8
-typedef struct FtSurfaceLookupRenderer {
-    long position_x;                 /* 0x00 */
-    long position_x_high;            /* 0x04 */
-    double raised_position_y;        /* 0x08 */
-    long position_z;                 /* 0x10 */
-    long position_z_high;            /* 0x14 */
-    long field_18;                   /* 0x18 */
-    float field_1c;                  /* 0x1c */
-    long field_20;                   /* 0x20 */
-    long field_24;                   /* 0x24 */
-    long field_28;                   /* 0x28 */
-    long field_2c;                   /* 0x2c */
-    unsigned char pad_30[8];
-    long field_38;                   /* 0x38 */
-    unsigned char pad_3c[36];
-    long nearby_count;               /* 0x60 */
-    unsigned char pad_64[24];
-    long field_7c;                   /* 0x7c */
-    long field_80;                   /* 0x80 */
-    long field_84;                   /* 0x84 */
-    long field_88;                   /* 0x88 */
-    unsigned char pad_8c[28];
-} FtSurfaceLookupRenderer;
+/* FtSimWorldViewState (vue du rendu du monde) : simulation/world_object_records.h. */
 
 /** Objet de piste proche (FtSpatialObject) tel que le lit la recherche de surface spéciale. */
 typedef struct FtSurfaceLookupObject {
@@ -655,33 +634,38 @@ typedef struct FtSoundParticleCommandPartial {
 #pragma pack(pop)
 #pragma pack(push, 4)
 
-typedef struct FtDynamicEffectCommandPartial {
-    long type_00;
-    long position_x_04;
-    long position_y_08;
-    long position_z_0c;
-    long velocity_x_10;
-    long velocity_y_14;
-    long velocity_z_18;
-    long field_1c;
-    long field_20;
-    long field_24;
-    long field_28;
-    long field_2c;
-    long field_30;
-    long field_34;
-    FtAddress32 resource_38;
-    long field_3c;
-    long field_40;
-    long field_44;
-    long field_48;
-    long field_4c;
-    long field_50;
-    long field_54;
-    long field_58;
-    long field_5c;
-    long field_60;
-} FtDynamicEffectCommandPartial;
+/**
+ * Commande d'insertion d'un sprite transparent (objet dynamique de type 1, fumée), copiée telle
+ * quelle dans la table des objets dynamiques par ft_sim_insert_dynamic_world_object puis lue par
+ * ft_sim_update_transparent_sprite_object (même disposition que FtTransparentSpriteMoveState).
+ * Positions et vitesses en 1/1024 d'unité du monde. 25 mots.
+ */
+typedef struct FtSimSpriteEffectCommand {
+    long type;                    /**< +0x00, Type d'objet dynamique (1). */
+    long position_x;              /**< +0x04 */
+    long position_y;              /**< +0x08 */
+    long position_z;              /**< +0x0C */
+    long velocity_x;              /**< +0x10, Ajoutée à la position à chaque image. */
+    long velocity_y;              /**< +0x14 */
+    long velocity_z;              /**< +0x18 */
+    long horizontal_damping;      /**< +0x1C, Facteur des vitesses x et z, sur 1024. */
+    long vertical_acceleration;   /**< +0x20, Ajoutée à la vitesse y à chaque image. */
+    long spatial_record_value;    /**< +0x24, Recopiée dans l'enregistrement spatial (+0x08). */
+    long animation_position;      /**< +0x28, Image de l'animation, sur 1024. */
+    long animation_step;          /**< +0x2C */
+    long width_scale;             /**< +0x30, Taille du sprite. */
+    long width_step;              /**< +0x34 */
+    FtAddress32 animation_frames; /**< +0x38, Images de l'animation. */
+    long sprite_offset_x;         /**< +0x3C, Décalage du sommet du sprite. */
+    long sprite_offset_y;         /**< +0x40 */
+    long sprite_offset_z;         /**< +0x44 */
+    long orientation_x;           /**< +0x48, Dixièmes de degré. */
+    long orientation_y;           /**< +0x4C */
+    long orientation_z;           /**< +0x50 */
+    long age;                     /**< +0x54, Images écoulées (0 : objet neuf). */
+    long lifetime;                /**< +0x58, Images avant disparition. */
+    long unused_tail[2];          /**< +0x5C, Fin de l'enregistrement de 100 octets, non lue. */
+} FtSimSpriteEffectCommand;
 #pragma pack(pop)
 #pragma pack(push,4)
 

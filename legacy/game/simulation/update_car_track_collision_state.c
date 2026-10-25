@@ -368,7 +368,7 @@ FtSimTrackContact *ft_sim_find_track_surface_near_car(
     FtSimCarCamera *auxiliary_cars;
     long distance_limit;
     FtSimCar *cars;
-    FtSurfaceLookupRenderer *renderer;
+    FtSimWorldViewState *renderer;
     FtSurfaceLookupObject *object;
     FtAddress32 *nearby;
     int object_y;
@@ -403,43 +403,43 @@ FtSimTrackContact *ft_sim_find_track_surface_near_car(
     /* CMP/SBB tests the unsigned value against one: every nonzero value wins. */
     distance_limit = cars[car_index].is_on_upper_level != 0 ? 900 : 600;
 
-    renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_world_renderer_state;
-    renderer->field_38 = 0;
+    renderer = (FtSimWorldViewState *)(unsigned long)g_world_renderer_state;
+    renderer->is_look_at_target = 0;
     cars = (FtSimCar *)(unsigned long)g_car_state_base;
-    renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_world_renderer_state;
-    /* Copie du double de la voiture (l'original copie ses deux mots). */
-    *(double *)&renderer->position_x = cars[car_index].position_x;
+    renderer = (FtSimWorldViewState *)(unsigned long)g_world_renderer_state;
+    /* L'original copie le double de la voiture mot à mot. */
+    renderer->position_x = cars[car_index].position_x;
     cars = (FtSimCar *)(unsigned long)g_car_state_base;
-    renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_world_renderer_state;
-    renderer->raised_position_y = cars[car_index].position_y + 500.0;
+    renderer = (FtSimWorldViewState *)(unsigned long)g_world_renderer_state;
+    renderer->position_y = cars[car_index].position_y + 500.0;
     cars = (FtSimCar *)(unsigned long)g_car_state_base;
-    renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_world_renderer_state;
-    /* Copie du double de la voiture (l'original copie ses deux mots). */
-    *(double *)&renderer->position_z = cars[car_index].position_z;
-    renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_world_renderer_state;
-    *(double *)&renderer->field_18 = 850.0;
-    renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_world_renderer_state;
-    *(double *)&renderer->field_20 = 0.0;
-    renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_world_renderer_state;
-    *(double *)&renderer->field_28 = 0.0;
-    renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_world_renderer_state;
-    renderer->field_7c = 0;
+    renderer = (FtSimWorldViewState *)(unsigned long)g_world_renderer_state;
+    /* L'original copie le double de la voiture mot à mot. */
+    renderer->position_z = cars[car_index].position_z;
+    renderer = (FtSimWorldViewState *)(unsigned long)g_world_renderer_state;
+    renderer->pitch_tenth_deg = 850.0;
+    renderer = (FtSimWorldViewState *)(unsigned long)g_world_renderer_state;
+    renderer->heading_tenth_deg = 0.0;
+    renderer = (FtSimWorldViewState *)(unsigned long)g_world_renderer_state;
+    renderer->roll_tenth_deg = 0.0;
+    renderer = (FtSimWorldViewState *)(unsigned long)g_world_renderer_state;
+    renderer->target_roll = 0;
     auxiliary_cars = (FtSimCarCamera *)(unsigned long)
         g_sim_car_camera_base;
-    renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_world_renderer_state;
-    renderer->field_80 = auxiliary_cars[car_index].projection_scale_x;
+    renderer = (FtSimWorldViewState *)(unsigned long)g_world_renderer_state;
+    renderer->projection_scale_x = auxiliary_cars[car_index].projection_scale_x;
     auxiliary_cars = (FtSimCarCamera *)(unsigned long)
         g_sim_car_camera_base;
-    renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_world_renderer_state;
-    renderer->field_84 = auxiliary_cars[car_index].projection_scale_y;
+    renderer = (FtSimWorldViewState *)(unsigned long)g_world_renderer_state;
+    renderer->projection_scale_y = auxiliary_cars[car_index].projection_scale_y;
     auxiliary_cars = (FtSimCarCamera *)(unsigned long)
         g_sim_car_camera_base;
     edge_other = (long)auxiliary_cars[car_index].depth_bias;
-    renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_world_renderer_state;
-    renderer->field_88 = edge_other;
+    renderer = (FtSimWorldViewState *)(unsigned long)g_world_renderer_state;
+    renderer->depth_bias = edge_other;
 
     ft_scene_collect_nearby_world_spatial_objects();
-    renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_world_renderer_state;
+    renderer = (FtSimWorldViewState *)(unsigned long)g_world_renderer_state;
     /* The pool pointer is read only once the loop is known to run. */
     nearby_count = &renderer->nearby_count;
     object_index = 0;

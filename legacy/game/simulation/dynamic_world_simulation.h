@@ -1,5 +1,6 @@
 #ifndef FUNTRACKS_DYNAMIC_WORLD_SIMULATION_H
 #define FUNTRACKS_DYNAMIC_WORLD_SIMULATION_H
+#include "simulation/world_object_records.h"
 #include "base_types.h"
 #include "reconstruction/global_data_links.h"
 #include "math/game_math.h"
@@ -187,13 +188,7 @@ typedef struct FtEmitterTransform {
 #define FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_TRANSFORM_RECORD ((FtEmitterTransform *)(void *)(FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_TRANSFORM_BASE + (object_index << 5)))
 
 
-/* update track effect emitters views. */
-#define FT_UPDATE_TRACK_EFFECT_EMITTERS_TRACK_EMITTER_STRIDE_42B5D0 0x10
-#define FT_UPDATE_TRACK_EFFECT_EMITTERS_TRACK_EMITTER_BASE_42B5D0 ((unsigned char *)(g_race_track_effect_emitters))
-#define FT_UPDATE_TRACK_EFFECT_EMITTERS_ANIMATED_OBJECT_BASE_42B5D0 ((unsigned char *)g_sim_level_object_transforms)
-#define FT_UPDATE_TRACK_EFFECT_EMITTERS_L42B5(ptr_, off_) (*(long *)(void *)((ptr_) + (off_)))
-#define FT_UPDATE_TRACK_EFFECT_EMITTERS_ENTRY42B5(off_) FT_UPDATE_TRACK_EFFECT_EMITTERS_L42B5(FT_UPDATE_TRACK_EFFECT_EMITTERS_TRACK_EMITTER_BASE_42B5D0 + entry_offset, (off_))
-#define FT_UPDATE_TRACK_EFFECT_EMITTERS_ANIM42B5(off_) FT_UPDATE_TRACK_EFFECT_EMITTERS_L42B5(FT_UPDATE_TRACK_EFFECT_EMITTERS_ANIMATED_OBJECT_BASE_42B5D0 + object_offset, (off_))
+/* FtSimTrackEffectEmitter : simulation/world_object_records.h. */
 
 /* active car effects views. */
 extern int32_t g_app_active_race_participant_index;
@@ -660,7 +655,6 @@ extern FtAddress32 g_level_color_file_buffer;
     ((FtLightningRuntimeRecordPartial *)(uintptr_t) \
         (g_FtDynamicWorldOwnerSlotsByOffset54F994 + ((index_) << 5)))
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND ((int32_t *)g_FtDynamicEffectCommand)
-#define FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_MESH_00493CD0 g_sim_lightning_mesh
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COARSE_COORDINATE(coordinate_) ((coordinate_) / 1024)
 
 /* update dynamic world object type7 views. */
@@ -808,7 +802,6 @@ typedef struct FtType10WorldObjectPartial {
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CHEAT_GATE g_keyboard_cheat_toggle_flags[4]
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(i) ((unsigned char *)(uintptr_t)g_car_state_base + (i)*18508)
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_L432040(p,o) (*(long *)(void *)((unsigned char *)(p)+(o)))
-#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_D432040(p,o) (*(double *)(void *)((unsigned char *)(p)+(o)))
 
 
 
@@ -1011,7 +1004,7 @@ extern long g_race_results_screen_step;
 #define FT_WEATHER_SYSTEM_UPDATE_RACE_ELAPSED_SECONDS g_race_elapsed_seconds
 #define FT_WEATHER_SYSTEM_UPDATE_POST_FRAME_COUNTERS ((long *)(void *)g_race_hud_slot_timers)
 #define FT_WEATHER_SYSTEM_UPDATE_RACE_SETUP_STATE g_race_results_screen_step
-#define FT_WEATHER_SYSTEM_UPDATE_RACE_VALUE_00552F68 (*(double *)(g_track_region_name + 0x28))
+#define FT_WEATHER_SYSTEM_UPDATE_GAME_OVER_SLIDE_ANGLE_RAD (*(double *)(g_track_region_name + 0x28))
 
 /* quantized curve views. */
 /* Lightning mesh of ft_sim_update_lightning_object (0x00493CD0, global_data_links.c).

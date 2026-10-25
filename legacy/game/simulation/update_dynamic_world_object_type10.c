@@ -29,7 +29,9 @@ void ft_sim_update_dynamic_world_object_type10(void *object_record, long object_
     long direction, magnitude, geometry_id, steps;
     long origin_x, origin_y, origin_z, remaining;
     long a, b, c, blocked, i;
-    long *geometry, *mesh, *face, *reverse_slot;
+    long *geometry, *mesh, *face;
+    const FtSimTrackSegment *segments;
+    const FtSimTrackSegment *reverse_slot;
     unsigned char *track, *other;
     int loop_count;
     double motion_step, heading, selected_heading, alternate_heading, curve_input, curve;
@@ -169,37 +171,42 @@ void ft_sim_update_dynamic_world_object_type10(void *object_record, long object_
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(car_index);
         direction = ((FtSimCar *)(void *)car)->track_segment;
         magnitude = direction < 0 ? -direction : direction;
-        /* The track base is reloaded in every arm in the original. */
+        /* Les segments de piste de la région (pointeur rangé à g_track_region_name + 0x20) ; la
+         * direction de la piste deux segments plus loin donne le cap des débris. */
+        segments = (const FtSimTrackSegment *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20));
         if (magnitude + 2 < g_FtRaceParticipantCountByOffset5287F8) {
             if (direction >= 0) {
-                heading = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_D432040(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20))) + direction * 24, 0x34) - 1.5707963267949;
-                geometry_id = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_L432040(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20))) + direction * 24, 0x30);
+                heading = segments[direction + 2].forward_heading_rad - 1.5707963267949;
+                geometry_id = segments[direction + 2].forward_placement;
                 if (heading < 0.0) heading += 6.2831853071796;
             } else {
-                reverse_slot = (long *)(void *)(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20))) + magnitude * 24 + 0x3c);
-                heading = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_D432040(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20))) + magnitude * 24, 0x40) - 1.5707963267949;
-                geometry_id = *reverse_slot;
+                reverse_slot = &segments[magnitude + 2];
+                heading = segments[magnitude + 2].reverse_heading_rad - 1.5707963267949;
+                geometry_id = reverse_slot->reverse_placement;
                 if (heading < 0.0) heading += 6.2831853071796;
                 if (10000 == geometry_id) {
-                    heading = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_D432040(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20))) + direction * 24, 0x34) - 1.5707963267949;
-                    geometry_id = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_L432040(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20))) + direction * 24, 0x30);
+                    /* Bizarrerie d'origine : l'indice reste celui du sens inverse (négatif), donc
+                     * lit le segment direction + 2, avant le segment courant. */
+                    heading = segments[direction + 2].forward_heading_rad - 1.5707963267949;
+                    geometry_id = segments[direction + 2].forward_placement;
                     if (0.0 > heading) heading += 6.2831853071796;
                 }
                 if (geometry_id == -2) {
+                    /* -2 : segment sans objet dans ce sens ; on avance jusqu'au suivant. */
                     steps = 0;
                     do {
-                        reverse_slot += 6;
-                        geometry_id = *reverse_slot;
+                        ++reverse_slot;
+                        geometry_id = reverse_slot->reverse_placement;
                         steps++;
                     } while (geometry_id == -2);
-                    heading = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_D432040(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20))) + (magnitude + steps) * 24, 0x34) - 1.5707963267949;
-                    geometry_id = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_L432040(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20))) + (magnitude + steps) * 24, 0x30);
+                    heading = segments[magnitude + steps + 2].forward_heading_rad - 1.5707963267949;
+                    geometry_id = segments[magnitude + steps + 2].forward_placement;
                     if (0.0 > heading) heading += 6.2831853071796;
                 }
             }
         } else {
-            heading = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_D432040(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20))), 4) - 1.5707963267949;
-            geometry_id = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_L432040(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20))), 0);
+            heading = segments[0].forward_heading_rad - 1.5707963267949;
+            geometry_id = segments[0].forward_placement;
             if (heading < 0.0) heading += 6.2831853071796;
         }
         /* Observed stride is 20, including the Z read at offset 20. */
