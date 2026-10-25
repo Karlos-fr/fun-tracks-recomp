@@ -393,7 +393,7 @@ decoder_finished:
                     if (voice != 0) {
                         ((long *)(uintptr_t)voice)[4] = 0;
                     }
-                    ft_audio_clear_direct_sound_output_buffer_forwarder();
+                    ft_audio_clear_sound_output_buffer_forwarder();
                     ft_audio_release_sound_resource_allocation_by_index(0, 0, 3);
                     g_menu_credits_time = 1079.9;
                 }
@@ -487,7 +487,7 @@ decoder_finished:
                 if (g_menu_cd_check_timer > 2000) {
                     g_menu_cd_check_timer = 0;
                     if (ft_audio_is_cd_audio_playing() == 0) {
-                        ft_audio_clear_direct_sound_output_buffer_forwarder();
+                        ft_audio_clear_sound_output_buffer_forwarder();
                         ft_audio_update_cd_audio_status();
                         if (g_audio_cd_state.is_media_present == 1) {
                             ft_audio_read_cd_audio_disc_track_information();
@@ -565,7 +565,7 @@ decoder_finished:
         g_menu_pages[FT_MENU_PAGE_LANGUAGE] != g_menu_snapshot_page &&
         g_menu_applied_cd_track_setting != g_settings_menu.cd_track) {
         g_menu_applied_cd_track_setting = g_settings_menu.cd_track;
-        ft_audio_clear_direct_sound_output_buffer_forwarder();
+        ft_audio_clear_sound_output_buffer_forwarder();
         ft_audio_update_cd_audio_status();
         if (g_audio_cd_state.is_media_present == 1) {
             ft_audio_read_cd_audio_disc_track_information();
@@ -662,7 +662,7 @@ int ft_gfx_shutdown_game_runtime_resources(void)
 {
     unsigned long *resource;
 
-    ft_audio_clear_direct_sound_output_buffer_forwarder();
+    ft_audio_clear_sound_output_buffer_forwarder();
     ft_audio_stop_cd_audio_playback();
     ft_render_upload_graphics_palette((unsigned long)g_graphics_backend_config_block);
     ft_app_release_renderer_resource_pair_table();

@@ -3037,7 +3037,7 @@ extern long g_menu_is_key_conflict_shown;
 extern void __cdecl ft_app_process_keyboard_cheat_codes(void);                 /* 00409ED0 */
 extern void __cdecl ft_render_upload_graphics_palette(int value);       /* 00456D70 */
 extern unsigned char *__cdecl ft_audio_resolve_sound_voice_handle(int handle);    /* 00457BD0 */
-extern void __cdecl ft_audio_clear_direct_sound_output_buffer_forwarder(void);    /* 00457A40 */
+extern void __cdecl ft_audio_clear_sound_output_buffer_forwarder(void);    /* 00457A40 */
  /* 00403D10 */
 extern int __cdecl ft_render_measure_lft_text_width(const char *text, int font); /* 00456600 */
 extern long __cdecl ft_render_lft_text(const char *text, long font, long x, long y); /* 00456790 */
@@ -3119,7 +3119,7 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
             if (voice != NULL) {
                 *(int *)(voice + 0x10) = 0;
             }
-            ft_audio_clear_direct_sound_output_buffer_forwarder();
+            ft_audio_clear_sound_output_buffer_forwarder();
             return 0x441;
         }
     }

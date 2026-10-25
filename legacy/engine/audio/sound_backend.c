@@ -1,10 +1,9 @@
-/* Audit 2026-10-17: reconstructed bodies 0x00465EC0-0x0046804A inclusive; 1 physical run(s).
- * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
 /*
- * DirectSound backend and mixer routines.
+ * Mélangeur des voix du jeu et sa sortie.
  *
- * Probable original compilation unit: 0x00465EC0-0x0046804B
- * Compiler profile: MSVC 4.2 /O2
+ * Unité d'origine probable : 0x00465EC0-0x0046804B (MSVC 4.2 /O2). Le mélangeur est celui de
+ * 1997. La sortie DirectSound (tampon circulaire verrouillé, négociation du format) est remplacée
+ * par platform/ft_audio (étape 5 du plan) : chaque bloc de 10 ms mélangé est confié au flux SDL.
  */
 
 #include <stddef.h>
@@ -13,66 +12,25 @@
 #include "audio/audio.h"
 #include "reconstruction/absolute_symbols.h"
 #include "audio/sound_backend.h"
+#include "platform/ft_audio.h"
 
-#if defined(_MSC_VER)
-#define FT_STDCALL __stdcall
-#else
-#define FT_STDCALL
-#endif
+/** Trames d'un bloc de 10 ms au plus grand format de la table (44 100 Hz). */
+#define FT_SOUND_MIX_BLOCK_FRAMES_MAX 441
+/** Formats de sortie de la table du jeu. */
+#define FT_SOUND_OUTPUT_FORMAT_COUNT 6
+/** Blocs ajoutés à l'avance de lecture de la configuration (carte non émulée en 1997). */
+#define FT_SOUND_OUTPUT_LEAD_EXTRA_BLOCKS 2
 
-typedef int (FT_STDCALL *FtDirectSoundBufferLockProc)(
-    void *buffer,
-    unsigned int offset,
-    unsigned int bytes,
-    void **region_1,
-    unsigned int *region_1_size,
-    void **region_2,
-    unsigned int *region_2_size,
-    unsigned int flags);
-typedef int (FT_STDCALL *FtDirectSoundBufferStopProc)(void *buffer);
-typedef int (FT_STDCALL *FtDirectSoundBufferUnlockProc)(
-    void *buffer,
-    void *region_1,
-    unsigned int region_1_size,
-    void *region_2,
-    unsigned int region_2_size);
-typedef int (FT_STDCALL *FtDirectSoundBufferPlayProc)(void *buffer, unsigned int, unsigned int, unsigned int);
-typedef int (FT_STDCALL *FtDirectSoundBufferRestoreProc)(void *buffer);
-typedef int (FT_STDCALL *FtDirectSoundBufferPositionProc)(void *buffer, int *, int *);
-
-typedef struct FtDirectSoundBufferVtable {
-    void *methods_00_through_0c[4];
-    FtDirectSoundBufferPositionProc get_position_10;
-    void *methods_14_through_28[6];
-    FtDirectSoundBufferLockProc lock_2c;
-    FtDirectSoundBufferPlayProc play_30;
-    void *methods_34_through_44[5];
-    FtDirectSoundBufferStopProc stop_48;
-    FtDirectSoundBufferUnlockProc unlock_4c;
-    FtDirectSoundBufferRestoreProc restore_50;
-} FtDirectSoundBufferVtable;
-
-typedef struct FtDirectSoundBuffer {
-    FtDirectSoundBufferVtable *vtable;
-} FtDirectSoundBuffer;
-
-/** Les deux zones verrouillées du tampon de sortie, rendues au mélangeur (Lock peut couper en deux). */
+/**
+ * Zones où le mélangeur écrit un bloc, rendues par ft_audio_lock_sound_output_regions. Le tampon
+ * DirectSound pouvait couper le bloc en deux ; le bloc de ft_audio est toujours d'un seul tenant.
+ */
 typedef struct FtSoundWriteRegions {
     void *region1;
     void *region2;
     unsigned long frames1;          /**< Taille de region1, en trames. */
-    unsigned long frames2;          /**< Taille de region2, en trames. */
+    unsigned long frames2;          /**< Taille de region2, en trames (toujours 0). */
 } FtSoundWriteRegions;
-
-/**
- * Intervalle du tampon de sortie protégé autour de la lecture, en octets : de la position de
- * lecture plus l'avance (start_bytes) à un bloc plus loin (end_bytes), modulo la taille du tampon.
- * L'écriture n'a lieu que si le curseur d'écriture est hors de cet intervalle.
- */
-typedef struct FtSoundLockGuard {
-    long end_bytes;
-    long start_bytes;               /**< Reçoit d'abord le curseur d'écriture de GetCurrentPosition. */
-} FtSoundLockGuard;
 
 typedef struct FtSoundOutputRegions {
     FtAddress32 first_data;
@@ -113,71 +71,8 @@ typedef struct FtSoundSamplePlaybackView {
 
 #include "audio/active_sound_voice_pool.h"
 
-typedef unsigned long (FT_STDCALL *FtComReleaseFunction)(void *self);
-typedef struct FtComVtablePartial {
-    FtCodePtr32 query_interface;
-    FtCodePtr32 add_ref;
-    FtComReleaseFunction release;
-} FtComVtablePartial;
-typedef struct FtComInterfacePartial {
-    FtComVtablePartial *vtable;
-} FtComInterfacePartial;
-
-struct FtDsPcmFormat {
-    unsigned short tag, channels;
-    unsigned long sample_rate, average_bytes;
-    unsigned short block_align, bits;
-};
-struct FtDsBufferDesc {
-    unsigned long size, flags, bytes, reserved;
-    struct FtDsPcmFormat *format;
-};
-struct FtDsBufferCaps { unsigned long size, flags, bytes, unlock_rate, cpu_overhead; };
-struct FtDsCaps { unsigned long words[24]; };
-
-typedef long (FT_STDCALL *FtDsCreateProc)(void *, void **, void *);
-typedef long (FT_STDCALL *FtDsCooperateProc)(void *, FtAddress32, unsigned long);
-typedef long (FT_STDCALL *FtDsCreateBufferProc)(void *, const struct FtDsBufferDesc *, void **, void *);
-typedef long (FT_STDCALL *FtDsFormatProc)(void *, const struct FtDsPcmFormat *pcfxFormat);
-typedef long (FT_STDCALL *FtDsBufferCapsProc)(void *, struct FtDsBufferCaps *);
-typedef long (FT_STDCALL *FtDsCapsProc)(void *, struct FtDsCaps *);
-typedef long (FT_STDCALL *FtDsPlayProc)(void *, unsigned long, unsigned long, unsigned long);
-/* Méthode slot de la vtable d'une interface DirectSound (dsound.h). */
-#define FT_DS_METHOD(object, slot, type) ((type)(*(FtCodePtr32 **)(object))[slot])
-
-/** Cases des vtables IDirectSound et IDirectSoundBuffer appelées ici (ordre de dsound.h). */
-enum FtDirectSoundMethodSlot {
-    FT_DS_SLOT_CREATE_SOUND_BUFFER = 3,
-    FT_DS_SLOT_GET_CAPS = 4,
-    FT_DS_SLOT_SET_COOPERATIVE_LEVEL = 6,
-    FT_DSB_SLOT_GET_CAPS = 3,
-    FT_DSB_SLOT_PLAY = 12,
-    FT_DSB_SLOT_SET_FORMAT = 14
-};
-
-/** Valeurs de dsound.h et mmreg.h employées par ft_audio_initialize_direct_sound. */
-enum FtDirectSoundConstant {
-    FT_DSSCL_EXCLUSIVE = 3,
-    FT_DSSCL_WRITEPRIMARY = 4,
-    FT_DSBCAPS_PRIMARYBUFFER = 0x01,
-    /** DSBCAPS_LOCSOFTWARE | DSBCAPS_CTRLFREQUENCY | DSBCAPS_CTRLPAN | DSBCAPS_CTRLVOLUME. */
-    FT_DSBCAPS_SECONDARY_BUFFER = 0xE8,
-    FT_DSBPLAY_LOOPING = 1,
-    FT_DSCAPS_EMULDRIVER = 0x20,
-    FT_WAVE_FORMAT_PCM = 1,
-    /** Taille de DSBUFFERDESC dans DirectX 3 (sans guid3DAlgorithm). */
-    FT_DSBUFFERDESC_DX3_SIZE = 20,
-    /** Taille de DSBCAPS. */
-    FT_DSBCAPS_SIZE = 20,
-    /** Taille de DSCAPS. */
-    FT_DSCAPS_SIZE = 96
-};
-
 extern FtAddress32 malloc(unsigned long size);
 extern void free(void *allocation);
-extern long FT_STDCALL DirectSoundCreate(void *lpGuid, void **ppDS, void *pUnkOuter);
-#define FT_DS_CREATE DirectSoundCreate
-
 extern long g_sound_system_state;
 extern long g_sound_disabled;
 extern short g_sound_voice_generations[256];
@@ -205,28 +100,12 @@ extern long g_sound_mixer_scratch_buffer_c_initialized;
 extern FtAddress32 g_sound_mixer_sample_scale_table[3];
 extern FtAddress32 g_sound_mixer_workspace_allocation;
 extern FtAddress32 g_sound_mixer_auxiliary_allocation;
-/* Keep the lock globals in this declaration order: MSVC 4.2 /O2 uses
- * it for the guard loads, multiplication and cursor comparisons. */
-extern long g_sound_playback_started;
 extern long g_sound_output_initialized;
 extern long g_sound_output_lead_bytes;
-extern long g_sound_output_write_cursor;
-extern void *g_sound_locked_region1_address;
-extern void *g_sound_locked_region2_address;
-extern long g_sound_output_buffer_selector;
 extern long g_sound_output_buffer_size;
-extern unsigned long g_sound_locked_region1_size;
-extern unsigned long g_sound_locked_region2_size;
 extern unsigned long g_sound_lead_block_count;
 extern unsigned long g_sound_output_block_frames;
-extern FtDirectSoundBuffer *g_sound_secondary_buffer;
-extern FtDirectSoundBuffer *g_sound_primary_buffer;
-
-extern unsigned long g_sound_unused_backend_value;
-extern void *g_direct_sound_interface;
 extern unsigned long g_sound_output_bytes_per_frame;
-extern FtCodePtr32 g_audio_import_direct_sound_create;
-extern FtAddress32 g_sound_window;
 extern unsigned long g_sound_output_sample_rate;
 extern unsigned long g_sound_output_sample_bits;
 extern unsigned long g_sound_output_is_stereo;
@@ -274,19 +153,6 @@ extern unsigned long g_sound_output_is_16_bit;
 #define FT_SCRATCH_BUFFER_A_INITIALIZED g_sound_mixer_scratch_buffer_a_initialized
 #define FT_SCRATCH_BUFFER_B_INITIALIZED g_sound_mixer_scratch_buffer_b_initialized
 #define FT_SCRATCH_BUFFER_C_INITIALIZED g_sound_mixer_scratch_buffer_c_initialized
-#define FT_BUFFER_LOST ((long)0x88780096UL)
-#define FT_SOUND_OUTPUT_INITIALIZED g_sound_output_initialized
-#define FT_SOUND_LOCKED_REGION_1 g_sound_locked_region1_address
-#define FT_SOUND_LOCKED_REGION_1_SIZE g_sound_locked_region1_size
-#define FT_SOUND_OUTPUT_BUFFER_SELECTOR g_sound_output_buffer_selector
-#define FT_SOUND_OUTPUT_WRITE_CURSOR g_sound_output_write_cursor
-#define FT_SOUND_LOCKED_REGION_2 g_sound_locked_region2_address
-#define FT_SOUND_LOCKED_REGION_2_SIZE g_sound_locked_region2_size
-#define FT_SOUND_OUTPUT_BYTES_PER_FRAME g_sound_output_bytes_per_frame
-#define FT_SOUND_OUTPUT_BUFFER_SIZE g_sound_output_buffer_size
-#define FT_DIRECT_SOUND_OUTPUT_BUFFER_0 g_sound_secondary_buffer
-#define FT_DIRECT_SOUND_OUTPUT_BUFFER_1 g_sound_primary_buffer
-#define FT_SOUND_OUTPUT_FRAME_COUNT g_sound_output_block_frames
 
 extern void ft_audio_build_sound_mixer_sample_scale_table(long step);
 extern long ft_audio_collect_finished_sound_voices(FtActiveSoundVoicePoolState *mixer);
@@ -1460,434 +1326,131 @@ find_exchange:
 }
 
 
-/* Origine : 0x00467500 ClearDirectSoundOutputBuffer. */
-/*
- * Stops the selected DirectSound output buffer, locks its full storage,
- * clears the returned byte range and unlocks it.
- *
- * Parameters: none.
- * Returns: zero.
- */
-int ft_audio_clear_direct_sound_output_buffer(void)
-{
-    int index;
+/** Bloc où le mélangeur écrit avant de le confier à ft_audio : 10 ms au plus grand format (44 100 Hz, stéréo, 16 bits). */
+static short s_sound_mix_block[FT_SOUND_MIX_BLOCK_FRAMES_MAX * 2];
 
+/** Un format de sortie de la table du jeu. */
+typedef struct FtSoundOutputFormat {
+    int channel_count;
+    int sample_rate;
+    int sample_bits;
+} FtSoundOutputFormat;
+
+/** Formats essayés dans l'ordre (table de 1997) ; SDL accepte le premier : mono, 22 050 Hz, 16 bits. */
+static const FtSoundOutputFormat s_sound_output_formats[FT_SOUND_OUTPUT_FORMAT_COUNT] = {
+    {1, 22050, 16}, {2, 22050, 16}, {1, 44100, 16}, {1, 22050, 8}, {2, 22050, 8}, {2, 44100, 8}};
+
+/* Origine : 0x00467500 ClearDirectSoundOutputBuffer. */
+/* Vide la sortie (les blocs en attente sont abandonnés) ; renvoie 0. En 1997 : arrêt du tampon
+ * DirectSound et mise à zéro de tout son contenu. */
+int ft_audio_clear_sound_output_buffer(void)
+{
     if (g_sound_output_initialized != 1) {
         return 0;
     }
-
-    if (g_sound_output_buffer_selector == 1) {
-        g_sound_primary_buffer->vtable->stop_48(
-            g_sound_primary_buffer);
-        g_sound_playback_started = 0;
-        if (g_sound_primary_buffer->vtable->lock_2c(
-                g_sound_primary_buffer,
-                0,
-                (unsigned int)g_sound_output_buffer_size,
-                &g_sound_locked_region1_address,
-                &g_sound_locked_region1_size,
-                &g_sound_locked_region2_address,
-                &g_sound_locked_region2_size,
-                0) != 0) {
-            return 0;
-        }
-
-        index = 0;
-        while (index < g_sound_output_buffer_size) {
-            ((unsigned char *)g_sound_locked_region1_address)[index] = 0;
-            ++index;
-        }
-
-        g_sound_primary_buffer->vtable->unlock_4c(
-            g_sound_primary_buffer,
-            g_sound_locked_region1_address,
-            g_sound_locked_region1_size,
-            g_sound_locked_region2_address,
-            g_sound_locked_region2_size);
-        return 0;
-    }
-
-    g_sound_secondary_buffer->vtable->stop_48(
-        g_sound_secondary_buffer);
-    g_sound_playback_started = 0;
-    if (g_sound_secondary_buffer->vtable->lock_2c(
-            g_sound_secondary_buffer,
-            0,
-            (unsigned int)g_sound_output_buffer_size,
-            &g_sound_locked_region1_address,
-            &g_sound_locked_region1_size,
-            &g_sound_locked_region2_address,
-            &g_sound_locked_region2_size,
-            0) != 0) {
-        return 0;
-    }
-
-    index = 0;
-    while (index < g_sound_output_buffer_size) {
-        ((unsigned char *)g_sound_locked_region1_address)[index] = 0;
-        ++index;
-    }
-
-    g_sound_secondary_buffer->vtable->unlock_4c(
-        g_sound_secondary_buffer,
-        g_sound_locked_region1_address,
-        g_sound_locked_region1_size,
-        g_sound_locked_region2_address,
-        g_sound_locked_region2_size);
+    ft_audio_clear_output();
     return 0;
 }
 
-
-/* Signed word view preserves the original denominator reload after the
- * pointer stores. The unsigned byte counts still select unsigned DIV.
- * A cached value or local pointer changes MSVC 4.2 scheduling; storage stays
- * in its existing owner with its existing unsigned declaration. */
-#define FT_SOUND_LOCK_BYTES_PER_FRAME (*(long *)&g_sound_output_bytes_per_frame)
-
 /* Origine : 0x00467640 LockSoundOutputRegions. */
-/*
- * Lock writable output regions outside the guarded playback interval.
- * Parameters: none.
- * Returns: shared region addresses/frame counts, or NULL on failure,
- * overlap with playback, or a restored buffer awaiting the next attempt.
- */
+/* Rend le bloc à mélanger si la sortie a moins que l'avance de lecture en attente, sinon NULL.
+ * En 1997 : verrou du tampon circulaire hors de l'intervalle protégé autour de la lecture. */
 FtSoundWriteRegions *ft_audio_lock_sound_output_regions(void)
 {
-    unsigned long byte_count;
+    long queued_bytes;
+
     if (g_sound_output_initialized != 1) {
         return 0;
     }
-    if (g_sound_output_buffer_selector == 1) {
-        if (g_sound_playback_started == 0) {
-            (void)g_sound_primary_buffer->vtable->play_30(g_sound_primary_buffer, 0, 0, FT_DSBPLAY_LOOPING);
-            g_sound_playback_started = 1;
-        }
-        (void)g_sound_primary_buffer->vtable->get_position_10(
-            g_sound_primary_buffer, &g_sound_play_cursor, &g_sound_lock_guard.start_bytes);
-        g_sound_lock_guard.start_bytes = (long)((unsigned long)(g_sound_play_cursor) + (unsigned long)g_sound_output_lead_bytes);
-        if (g_sound_lock_guard.start_bytes >= g_sound_output_buffer_size) {
-            g_sound_lock_guard.start_bytes -= g_sound_output_buffer_size;
-        }
-        byte_count = g_sound_output_block_frames * FT_SOUND_LOCK_BYTES_PER_FRAME;
-        g_sound_lock_guard.end_bytes = (long)((unsigned long)g_sound_lock_guard.start_bytes + byte_count);
-        if (g_sound_lock_guard.end_bytes >= g_sound_output_buffer_size) {
-            g_sound_lock_guard.end_bytes -= g_sound_output_buffer_size;
-            if (g_sound_output_write_cursor < g_sound_lock_guard.end_bytes ||
-                g_sound_output_write_cursor >= g_sound_lock_guard.start_bytes) {
-                return 0;
-            }
-        } else {
-            if (g_sound_output_write_cursor < g_sound_lock_guard.end_bytes &&
-                g_sound_output_write_cursor >= g_sound_lock_guard.start_bytes) {
-                return 0;
-            }
-        }
-        g_sound_lock_result = g_sound_primary_buffer->vtable->lock_2c(
-            g_sound_primary_buffer, (unsigned long)g_sound_output_write_cursor, byte_count,
-            &g_sound_locked_region1_address, &g_sound_locked_region1_size, &g_sound_locked_region2_address, &g_sound_locked_region2_size, 0);
-        if (g_sound_lock_result == FT_BUFFER_LOST) {
-            (void)g_sound_primary_buffer->vtable->restore_50(g_sound_primary_buffer);
-            (void)g_sound_primary_buffer->vtable->play_30(g_sound_primary_buffer, 0, 0, FT_DSBPLAY_LOOPING);
-            return 0;
-        }
-        if (g_sound_lock_result != 0) {
-            return 0;
-        }
-        g_sound_write_regions.region1 = g_sound_locked_region1_address;
-        g_sound_write_regions.region2 = g_sound_locked_region2_address;
-        g_sound_write_regions.frames1 = g_sound_locked_region1_size / FT_SOUND_LOCK_BYTES_PER_FRAME;
-        g_sound_write_regions.frames2 = g_sound_locked_region2_size / FT_SOUND_LOCK_BYTES_PER_FRAME;
-        return &g_sound_write_regions;
-    }
-
-    if (g_sound_playback_started == 0) {
-        (void)g_sound_secondary_buffer->vtable->play_30(g_sound_secondary_buffer, 0, 0, FT_DSBPLAY_LOOPING);
-        g_sound_playback_started = 1;
-    }
-    (void)g_sound_secondary_buffer->vtable->get_position_10(
-        g_sound_secondary_buffer, &g_sound_play_cursor, &g_sound_lock_guard.start_bytes);
-    g_sound_lock_guard.start_bytes = (long)((unsigned long)(g_sound_play_cursor) + (unsigned long)g_sound_output_lead_bytes);
-    if (g_sound_lock_guard.start_bytes >= g_sound_output_buffer_size) {
-        g_sound_lock_guard.start_bytes -= g_sound_output_buffer_size;
-    }
-    byte_count = g_sound_output_block_frames * FT_SOUND_LOCK_BYTES_PER_FRAME;
-    g_sound_lock_guard.end_bytes = (long)((unsigned long)g_sound_lock_guard.start_bytes + byte_count);
-    if (g_sound_lock_guard.end_bytes >= g_sound_output_buffer_size) {
-        g_sound_lock_guard.end_bytes -= g_sound_output_buffer_size;
-        if (g_sound_output_write_cursor < g_sound_lock_guard.end_bytes ||
-            g_sound_output_write_cursor >= g_sound_lock_guard.start_bytes) {
-            return 0;
-        }
-    } else {
-        if (g_sound_output_write_cursor < g_sound_lock_guard.end_bytes &&
-            g_sound_output_write_cursor >= g_sound_lock_guard.start_bytes) {
-            return 0;
-        }
-    }
-    g_sound_lock_result = g_sound_secondary_buffer->vtable->lock_2c(
-        g_sound_secondary_buffer, (unsigned long)g_sound_output_write_cursor, byte_count,
-        &g_sound_locked_region1_address, &g_sound_locked_region1_size, &g_sound_locked_region2_address, &g_sound_locked_region2_size, 0);
-    if (g_sound_lock_result == FT_BUFFER_LOST) {
-        (void)g_sound_secondary_buffer->vtable->restore_50(g_sound_secondary_buffer);
-        (void)g_sound_secondary_buffer->vtable->play_30(g_sound_secondary_buffer, 0, 0, FT_DSBPLAY_LOOPING);
+    queued_bytes = (long)ft_audio_get_queued_output_frames() * (long)g_sound_output_bytes_per_frame;
+    if (queued_bytes >= g_sound_output_lead_bytes) {
         return 0;
     }
-    if (g_sound_lock_result != 0) {
-        return 0;
-    }
-    g_sound_write_regions.region1 = g_sound_locked_region1_address;
-    g_sound_write_regions.region2 = g_sound_locked_region2_address;
-    g_sound_write_regions.frames1 = g_sound_locked_region1_size / FT_SOUND_LOCK_BYTES_PER_FRAME;
-    g_sound_write_regions.frames2 = g_sound_locked_region2_size / FT_SOUND_LOCK_BYTES_PER_FRAME;
+    g_sound_write_regions.region1 = s_sound_mix_block;
+    g_sound_write_regions.region2 = 0;
+    g_sound_write_regions.frames1 = g_sound_output_block_frames;
+    g_sound_write_regions.frames2 = 0;
     return &g_sound_write_regions;
 }
 
-#undef FT_SOUND_LOCK_BYTES_PER_FRAME
-
 /* Origine : 0x00467920 UnlockSoundOutputBufferAndAdvanceCursor. */
+/* Confie le bloc mélangé à la sortie ; renvoie 0. */
 long ft_audio_unlock_sound_output_buffer_and_advance_cursor(void)
 {
-    if (FT_SOUND_OUTPUT_INITIALIZED != 1) {
+    if (g_sound_output_initialized != 1) {
         return 0;
     }
-
-    if (FT_SOUND_OUTPUT_BUFFER_SELECTOR == 1) {
-        (void)FT_DIRECT_SOUND_OUTPUT_BUFFER_1->vtable->unlock_4c(
-            FT_DIRECT_SOUND_OUTPUT_BUFFER_1,
-            FT_SOUND_LOCKED_REGION_1,
-            FT_SOUND_LOCKED_REGION_1_SIZE,
-            FT_SOUND_LOCKED_REGION_2,
-            FT_SOUND_LOCKED_REGION_2_SIZE);
-
-        FT_SOUND_OUTPUT_WRITE_CURSOR +=
-            FT_SOUND_OUTPUT_FRAME_COUNT * FT_SOUND_OUTPUT_BYTES_PER_FRAME;
-        while (!(FT_SOUND_OUTPUT_BUFFER_SIZE > FT_SOUND_OUTPUT_WRITE_CURSOR)) {
-            FT_SOUND_OUTPUT_WRITE_CURSOR -= FT_SOUND_OUTPUT_BUFFER_SIZE;
-        }
-        return 0;
-    }
-
-    (void)FT_DIRECT_SOUND_OUTPUT_BUFFER_0->vtable->unlock_4c(
-        FT_DIRECT_SOUND_OUTPUT_BUFFER_0,
-        FT_SOUND_LOCKED_REGION_1,
-        FT_SOUND_LOCKED_REGION_1_SIZE,
-        FT_SOUND_LOCKED_REGION_2,
-        FT_SOUND_LOCKED_REGION_2_SIZE);
-
-    FT_SOUND_OUTPUT_WRITE_CURSOR +=
-        FT_SOUND_OUTPUT_FRAME_COUNT * FT_SOUND_OUTPUT_BYTES_PER_FRAME;
-    while (!(FT_SOUND_OUTPUT_BUFFER_SIZE > FT_SOUND_OUTPUT_WRITE_CURSOR)) {
-        FT_SOUND_OUTPUT_WRITE_CURSOR -= FT_SOUND_OUTPUT_BUFFER_SIZE;
-    }
+    (void)ft_audio_queue_output(s_sound_mix_block, (int)g_sound_output_block_frames);
     return 0;
 }
 
-static __inline void release_com_interface(void *object)
-{
-    FtComInterfacePartial *interface_object;
-
-    interface_object = (FtComInterfacePartial *)object;
-    interface_object->vtable->release(object);
-}
-
-
 /* Origine : 0x004679E0 ShutdownDirectSound. */
-long ft_audio_shutdown_direct_sound(void)
+/* Ferme la sortie ; renvoie 0. */
+long ft_audio_shutdown_sound_output(void)
 {
     if (g_sound_output_initialized != 1)
         return 0;
 
     g_sound_output_initialized = 0;
-    if (g_direct_sound_interface != 0) {
-        if (g_sound_secondary_buffer != 0) {
-            release_com_interface(
-                g_sound_secondary_buffer);
-            g_sound_secondary_buffer = 0;
-        }
-        if (g_sound_primary_buffer != 0) {
-            release_com_interface(
-                g_sound_primary_buffer);
-            g_sound_primary_buffer = 0;
-        }
-        release_com_interface(g_direct_sound_interface);
-        g_direct_sound_interface = 0;
-    }
+    ft_audio_close_output();
     return 0;
 }
 
-
 /* Origine : 0x00467A50 InitializeDirectSound. */
-/* Negotiate PCM output and start playback.
- * Parameters: none. Returns 1 on success, otherwise 0. */
-long ft_audio_initialize_direct_sound(void)
+/* Ouvre la sortie au premier format accepté de la table et fixe le bloc de 10 ms, la taille du
+ * tampon (une seconde, comme le tampon secondaire de 1997) et l'avance de lecture.
+ * Renvoie 1, ou 0 si la sortie est déjà ouverte ou si aucun format n'est accepté. */
+long ft_audio_initialize_sound_output(void)
 {
-    struct FtDsPcmFormat format;
-    /* Keep the two cadence homes adjacent, with the PCM format independent. */
-    struct FtSoundCadence { unsigned long frames; unsigned short alignment; } cadence;
-    struct FtDsBufferDesc desc;
-    /* Keep the three format tables contiguous in the original stack order. */
-    struct FtSoundFormatOptions { long channels[6],rates[6],bits[6]; } options={{1,2,1,1,2,2},{22050,22050,44100,22050,22050,44100},{16,16,16,8,8,8}};
-    struct FtDsBufferCaps buffer_caps;
-    struct FtDsCaps caps;
-    long i, result, maximum_lead;
-    unsigned long average;
+    const FtSoundOutputFormat *format = 0;
+    long block_bytes;
+    long maximum_lead;
+    int index;
 
-    /* Device creation and cooperative level negotiation. */
-    if (g_sound_output_initialized==1) goto failure;
-    g_sound_unused_backend_value=4;
-    g_sound_primary_buffer=0;
-    g_sound_secondary_buffer=0;
-    g_sound_output_buffer_selector=0;
-    g_sound_output_initialized=0;
-    if (FT_DS_CREATE(0,&g_direct_sound_interface,0)!=0) goto failure;
-    if (FT_DS_METHOD(g_direct_sound_interface,FT_DS_SLOT_SET_COOPERATIVE_LEVEL,FtDsCooperateProc)(g_direct_sound_interface,g_sound_window,FT_DSSCL_WRITEPRIMARY)!=0) {
-        if (FT_DS_METHOD(g_direct_sound_interface,FT_DS_SLOT_SET_COOPERATIVE_LEVEL,FtDsCooperateProc)(g_direct_sound_interface,g_sound_window,FT_DSSCL_EXCLUSIVE)!=0) goto failure;
-        memset(&desc,0,sizeof(desc));
-        desc.size=FT_DSBUFFERDESC_DX3_SIZE; desc.flags=FT_DSBCAPS_PRIMARYBUFFER; desc.bytes=0; desc.format=0;
-        if (FT_DS_METHOD(g_direct_sound_interface,FT_DS_SLOT_CREATE_SOUND_BUFFER,FtDsCreateBufferProc)(g_direct_sound_interface,&desc,&g_sound_primary_buffer,0)!=0) goto failure;
-
-        // W12 PHASE: secondary_format_negotiation BEGIN
-        for (i=0;i<6;++i) {
-            long sample_rate;
-            long sample_bits;
-
-            memset(&format,0,sizeof(format));
-            format.tag=FT_WAVE_FORMAT_PCM; format.channels=(unsigned short)options.channels[i];
-            format.bits=(unsigned short)(sample_bits=options.bits[i]); format.sample_rate=(sample_rate=options.rates[i]);
-            cadence.alignment=(unsigned short)(options.bits[i]*options.channels[i]/8);
-            format.block_align=cadence.alignment;
-            g_sound_output_bytes_per_frame=cadence.alignment;
-            cadence.frames=(unsigned long)sample_rate/100;
-            average=cadence.alignment*sample_rate; format.average_bytes=average;
-            result=FT_DS_METHOD(g_sound_primary_buffer,FT_DSB_SLOT_SET_FORMAT,FtDsFormatProc)(g_sound_primary_buffer,&format);
-            g_sound_output_sample_rate=sample_rate;
-            g_sound_output_sample_bits=sample_bits;
-            g_sound_output_is_stereo=options.channels[i]-1;
-            g_sound_output_is_16_bit=sample_bits/8-1;
-            if (result==0) {
-                memset(&format,0,sizeof(format));
-                format.channels=(unsigned short)options.channels[i]; format.block_align=cadence.alignment;
-                format.bits=(unsigned short)options.bits[i]; format.sample_rate=sample_rate; format.average_bytes=average;
-                memset(&desc,0,sizeof(desc));
-                g_sound_output_buffer_size=average;
-                desc.size=FT_DSBUFFERDESC_DX3_SIZE; desc.flags=FT_DSBCAPS_SECONDARY_BUFFER; desc.bytes=average; desc.format=&format; format.tag=FT_WAVE_FORMAT_PCM;
-                result=FT_DS_METHOD(g_direct_sound_interface,FT_DS_SLOT_CREATE_SOUND_BUFFER,FtDsCreateBufferProc)(g_direct_sound_interface,&desc,&g_sound_secondary_buffer,0);
-                if (result!=0) goto failure;
-                i=6;
-            }
+    if (g_sound_output_initialized == 1) {
+        return 0;
+    }
+    for (index = 0; index < FT_SOUND_OUTPUT_FORMAT_COUNT; ++index) {
+        if (ft_audio_open_output(s_sound_output_formats[index].sample_rate,
+                                 s_sound_output_formats[index].channel_count,
+                                 s_sound_output_formats[index].sample_bits)) {
+            format = &s_sound_output_formats[index];
+            break;
         }
-        if (result!=0) goto failure;
-
-        // W12 PHASE: secondary_format_negotiation END
-
-        /* Secondary capacity, lead distance, and playback. */
-        g_sound_output_block_frames=cadence.frames;
-        buffer_caps.size=FT_DSBCAPS_SIZE;
-        if (FT_DS_METHOD(g_sound_secondary_buffer,FT_DSB_SLOT_GET_CAPS,FtDsBufferCapsProc)(g_sound_secondary_buffer,&buffer_caps)!=0) goto failure;
-        g_sound_output_buffer_size=buffer_caps.bytes;
-        g_sound_output_lead_bytes=(g_sound_lead_block_count+27)*cadence.frames*g_sound_output_bytes_per_frame;
-        memset(&caps,0,sizeof(caps)); caps.words[0]=FT_DSCAPS_SIZE;
-        if (FT_DS_METHOD(g_direct_sound_interface,FT_DS_SLOT_GET_CAPS,FtDsCapsProc)(g_direct_sound_interface,&caps)==0 && !(caps.words[1]&FT_DSCAPS_EMULDRIVER))
-            g_sound_output_lead_bytes=(g_sound_lead_block_count+2)*cadence.frames*g_sound_output_bytes_per_frame;
-        maximum_lead=g_sound_output_buffer_size-cadence.frames*g_sound_output_bytes_per_frame;
-        if (maximum_lead<g_sound_output_lead_bytes) g_sound_output_lead_bytes=maximum_lead;
-        g_sound_output_write_cursor=0;
-        FT_DS_METHOD(g_sound_primary_buffer,FT_DSB_SLOT_PLAY,FtDsPlayProc)(g_sound_primary_buffer,0,0,FT_DSBPLAY_LOOPING);
-        FT_DS_METHOD(g_sound_secondary_buffer,FT_DSB_SLOT_PLAY,FtDsPlayProc)(g_sound_secondary_buffer,0,0,FT_DSBPLAY_LOOPING);
-        g_sound_playback_started=1; g_sound_output_initialized=1;
-        return 1;
+    }
+    if (format == 0) {
+        return 0;
     }
 
-    // W12 PHASE: primary_format_negotiation BEGIN
-    g_sound_output_buffer_selector=1;
-    memset(&desc,0,sizeof(desc)); desc.size=FT_DSBUFFERDESC_DX3_SIZE; desc.flags=FT_DSBCAPS_PRIMARYBUFFER; desc.bytes=0; desc.format=0;
-    if (FT_DS_METHOD(g_direct_sound_interface,FT_DS_SLOT_CREATE_SOUND_BUFFER,FtDsCreateBufferProc)(g_direct_sound_interface,&desc,&g_sound_primary_buffer,0)!=0) goto failure;
-    for(i=0;i<6;++i) {
-        long channel_count;
-        long sample_bits;
-        /* This unsigned view preserves the original field rereads and the
-         * table reload after SetFormat; an ordinary value cast is folded. */
-        unsigned long sample_rate=*(unsigned long *)&options.rates[i];
-        memset(&format,0,sizeof(format));
-        format.tag=FT_WAVE_FORMAT_PCM;
-        format.channels=(unsigned short)(channel_count=options.channels[i]);
-        format.sample_rate=sample_rate;
-        format.bits=(unsigned short)(sample_bits=options.bits[i]);
-        format.block_align=(unsigned short)(sample_bits*channel_count/8);
-        g_sound_output_bytes_per_frame=format.block_align;
-        cadence.frames=format.sample_rate/100;
-        format.average_bytes=format.sample_rate*format.block_align;
-        result=FT_DS_METHOD(g_sound_primary_buffer,FT_DSB_SLOT_SET_FORMAT,FtDsFormatProc)(g_sound_primary_buffer,&format);
-        g_sound_output_sample_rate=options.rates[i];
-        g_sound_output_is_stereo=channel_count-1;
-        g_sound_output_sample_bits=sample_bits;
-        g_sound_output_is_16_bit=sample_bits/8-1;
-        if(result==0) i=6;
+    g_sound_output_sample_rate = (unsigned long)format->sample_rate;
+    g_sound_output_sample_bits = (unsigned long)format->sample_bits;
+    g_sound_output_is_stereo = (unsigned long)(format->channel_count - 1);
+    g_sound_output_is_16_bit = (unsigned long)(format->sample_bits / 8 - 1);
+    g_sound_output_bytes_per_frame = (unsigned long)(format->channel_count * format->sample_bits / 8);
+    g_sound_output_block_frames = g_sound_output_sample_rate / 100;
+    g_sound_output_buffer_size = (long)(g_sound_output_sample_rate * g_sound_output_bytes_per_frame);
+
+    /* Avance de lecture : la configuration du jeu plus deux blocs, le calcul de 1997 pour une
+     * carte non émulée (25 blocs de plus sinon), bornée à la taille du tampon moins un bloc. */
+    block_bytes = (long)(g_sound_output_block_frames * g_sound_output_bytes_per_frame);
+    g_sound_output_lead_bytes =
+        (long)(g_sound_lead_block_count + FT_SOUND_OUTPUT_LEAD_EXTRA_BLOCKS) * block_bytes;
+    maximum_lead = g_sound_output_buffer_size - block_bytes;
+    if (maximum_lead < g_sound_output_lead_bytes) {
+        g_sound_output_lead_bytes = maximum_lead;
     }
-    if(result!=0) goto failure;
-
-    // W12 PHASE: primary_format_negotiation END
-
-    /* Primary capacity, lead distance, and playback. */
-    buffer_caps.size=FT_DSBCAPS_SIZE;
-    if(FT_DS_METHOD(g_sound_primary_buffer,FT_DSB_SLOT_GET_CAPS,FtDsBufferCapsProc)(g_sound_primary_buffer,&buffer_caps)!=0) goto failure;
-    g_sound_output_block_frames=cadence.frames;
-    g_sound_output_buffer_size=buffer_caps.bytes;
-    g_sound_output_lead_bytes=g_sound_lead_block_count*cadence.frames*g_sound_output_bytes_per_frame;
-    /* Preserve the distinct signed read used by the capacity calculation;
-     * a value cast lets MSVC merge the two original frame-size products. */
-    cadence.frames*=*(long *)&g_sound_output_bytes_per_frame;
-    maximum_lead=g_sound_output_buffer_size-cadence.frames;
-    if(maximum_lead<g_sound_output_lead_bytes) g_sound_output_lead_bytes=maximum_lead;
-    g_sound_output_write_cursor=0;
-    FT_DS_METHOD(g_sound_primary_buffer,FT_DSB_SLOT_PLAY,FtDsPlayProc)(g_sound_primary_buffer,0,0,FT_DSBPLAY_LOOPING);
-    g_sound_playback_started=1; g_sound_output_initialized=1;
+    g_sound_output_initialized = 1;
     return 1;
-failure:
-    return 0;
 }
 
 
 /* Owned storage retained from the integrated routine sources.
  * This functional ownership does not establish the original object boundary. */
-/* Origine : 0x004BAD40 g_FtSoundPlaybackStarted. */
-long g_sound_playback_started = 0;
-
 /* Origine : 0x00520418 g_FtSoundOutputLeadBytes. */
 long g_sound_output_lead_bytes;
 
-/* Origine : 0x005C5404 g_FtSoundBackendValueByOffset5C5404. */
-unsigned long g_sound_unused_backend_value;
-
 /* Origine : 0x004BAD44 g_FtSoundOutputInitialized. */
 long g_sound_output_initialized = 0;
-
-/* Origine : 0x0052041C g_FtObservedAbsoluteData_0052041C. */
-FtSoundLockGuard g_sound_lock_guard;
-
-/* Origine : 0x00520424 g_FtSoundLockedRegion1Address. */
-void *g_sound_locked_region1_address;
-
-/* Origine : 0x00520428 g_FtSoundLockedRegion2Address. */
-void *g_sound_locked_region2_address;
-
-/* Origine : 0x0052042C g_FtSoundOutputBufferSelector. */
-long g_sound_output_buffer_selector;
-
-/* Origine : 0x00520430 g_FtObservedAbsoluteData_00520430. */
-long g_sound_lock_result;
-
-/* Origine : 0x00520434 g_FtSoundOutputWriteCursor. */
-long g_sound_output_write_cursor;
-
-/* Origine : 0x00520438 g_FtObservedAbsoluteData_00520438. */
-long g_sound_play_cursor;
-
-/* Origine : 0x0052043C g_FtSoundLockedRegion1Size. */
-uint32_t g_sound_locked_region1_size;
-
-/* Origine : 0x00520440 g_FtSoundLockedRegion2Size. */
-uint32_t g_sound_locked_region2_size;
 
 /* Origine : 0x00520444 g_FtSoundOutputBytesPerFrame. */
 unsigned long g_sound_output_bytes_per_frame;
@@ -1895,14 +1458,8 @@ unsigned long g_sound_output_bytes_per_frame;
 /* Origine : 0x00520448 g_FtSoundOutputBufferSize. */
 long g_sound_output_buffer_size;
 
-/* Origine : 0x005C5410 g_FtDirectSoundOutputBufferByOffset5C5410. */
-FtDirectSoundBuffer *g_sound_secondary_buffer;
-
 /* Origine : 0x005C5420 g_FtObservedAbsoluteData_005C5420. */
 FtSoundWriteRegions g_sound_write_regions;
-
-/* Origine : 0x005C5430 g_FtDirectSoundOutputBufferByOffset5C5430. */
-FtDirectSoundBuffer *g_sound_primary_buffer;
 
 /* Origine : 0x005C53F0 g_FtSoundBackendOutputByOffset5C53F0. */
 unsigned long g_sound_output_sample_rate;
@@ -1918,9 +1475,6 @@ unsigned long g_sound_output_block_frames;
 
 /* Origine : 0x005C5400 g_FtSoundBackendOutputByOffset5C5400. */
 unsigned long g_sound_output_is_16_bit;
-
-/* Origine : 0x005C53E4 g_FtDirectSoundInterface. */
-void *g_direct_sound_interface;
 
 /* Origine : 0x005203D0 g_FtSoundMixerScratchBufferBInitialized. */
 long g_sound_mixer_scratch_buffer_b_initialized;

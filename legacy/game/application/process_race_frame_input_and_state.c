@@ -43,7 +43,7 @@ void ft_app_process_race_frame_input_and_state(void)
         if (g_race_last_key_code != 0x19) {
             g_game_paused ^= 1;
             if (g_game_paused != 0 && g_race_is_sound_effects_enabled == 1 && g_race_network_mode == 2) {
-                ft_audio_clear_direct_sound_output_buffer_forwarder();
+                ft_audio_clear_sound_output_buffer_forwarder();
             }
             ft_app_compute_frame_delta();
             g_race_pause_menu_selection = 0;
@@ -146,7 +146,7 @@ void ft_app_process_race_frame_input_and_state(void)
                 g_ui_confirmation_prompt_mode = 0;
                 g_race_pause_menu_selection = 0;
                 if (g_game_paused != 0 && g_race_is_sound_effects_enabled == 1 && g_race_network_mode == 2) {
-                    ft_audio_clear_direct_sound_output_buffer_forwarder();
+                    ft_audio_clear_sound_output_buffer_forwarder();
                 }
                 ft_app_compute_frame_delta();
                 if (g_game_paused == 0 && g_race_render_configuration_group != 0) {

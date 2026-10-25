@@ -12,9 +12,9 @@
 
 extern long ft_audio_release_all_sound_resource_banks(void);
 extern long ft_audio_release_sound_mixer_allocations(void);
-extern long ft_audio_shutdown_direct_sound(void);
-extern long ft_audio_initialize_direct_sound(void);
-extern long ft_audio_clear_direct_sound_output_buffer(void);
+extern long ft_audio_shutdown_sound_output(void);
+extern long ft_audio_initialize_sound_output(void);
+extern long ft_audio_clear_sound_output_buffer(void);
 extern FtAddress32 ft_audio_initialize_sound_resource_bank_table(void);
 extern long ft_audio_initialize_sound_mixer(void);
 extern long ft_audio_initialize_active_sound_voice_pool(FtAddress32 state);
@@ -46,7 +46,7 @@ long ft_audio_initialize_sound_system(
 
     g_sound_lead_block_count = config->output_lead_frame_count;
     g_sound_config_unread_value = config->unread_setting;
-    if (ft_audio_initialize_direct_sound() == 0) {
+    if (ft_audio_initialize_sound_output() == 0) {
         g_sound_disabled = 1;
         return 1;
     }
@@ -61,7 +61,7 @@ long ft_audio_initialize_sound_system(
     g_sound_mixer_request_is_16_bit = g_sound_output_is_16_bit;
     if (ft_audio_initialize_sound_mixer() == 0) {
         (void)ft_audio_release_all_sound_resource_banks();
-        (void)ft_audio_shutdown_direct_sound();
+        (void)ft_audio_shutdown_sound_output();
         return 0;
     }
 
@@ -103,7 +103,7 @@ long ft_audio_shutdown_sound_system(void)
     }
 
     if (g_sound_disabled == 0) {
-        (void)ft_audio_shutdown_direct_sound();
+        (void)ft_audio_shutdown_sound_output();
         (void)ft_audio_release_sound_mixer_allocations();
     }
 
@@ -113,16 +113,16 @@ long ft_audio_shutdown_sound_system(void)
 }
 
 /* Origine : 0x00457A40 ClearDirectSoundOutputBufferForwarder. */
-long ft_audio_clear_direct_sound_output_buffer_forwarder(void)
+long ft_audio_clear_sound_output_buffer_forwarder(void)
 {
-    return ft_audio_clear_direct_sound_output_buffer();
+    return ft_audio_clear_sound_output_buffer();
 }
 
 /* Origine : 0x00457A50 SuspendSoundSystem. */
 long ft_audio_suspend_sound_system(void)
 {
     if (g_sound_disabled == 0 && g_sound_system_state == 1) {
-        (void)ft_audio_shutdown_direct_sound();
+        (void)ft_audio_shutdown_sound_output();
         g_sound_system_state = 0;
     }
 
@@ -133,7 +133,7 @@ long ft_audio_suspend_sound_system(void)
 long ft_audio_resume_sound_system(void)
 {
     if (g_sound_disabled == 0 && g_sound_system_state == 0) {
-        (void)ft_audio_initialize_direct_sound();
+        (void)ft_audio_initialize_sound_output();
         g_sound_system_state = 1;
     }
 

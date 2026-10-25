@@ -222,6 +222,11 @@ long ft_harness_read_clock_ms(void)
     return s_tick * FT_HARNESS_TICK_MILLISECONDS;
 }
 
+long ft_harness_peek_clock_ms(void)
+{
+    return s_tick < 0 ? 0 : s_tick * FT_HARNESS_TICK_MILLISECONDS;
+}
+
 bool ft_harness_pop_key_event(int *key_code, bool *is_pressed, unsigned int *timestamp_ms,
                               unsigned int *sequence)
 {

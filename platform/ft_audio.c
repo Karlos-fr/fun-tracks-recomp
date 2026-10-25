@@ -1,0 +1,243 @@
+/**
+ * @file ft_audio.c
+ * @brief Sortie son sur SDL3 : un flux poussé par le jeu pour les effets, un flux tiré pour la
+ *        musique, chacun sur son périphérique logique (SDL les mélange sur la sortie réelle).
+ *
+ * Origine : remplace le tampon DirectSound de FUN_WIN.EXE (InitializeDirectSound 0x00467A50,
+ * LockSoundOutputRegions 0x00467640, UnlockSoundOutputBufferAndAdvanceCursor 0x00467920,
+ * ClearDirectSoundOutputBuffer 0x00467500, ShutdownDirectSound 0x004679E0).
+ */
+#include "platform/ft_audio.h"
+
+#include <SDL3/SDL_audio.h>
+#include <SDL3/SDL_init.h>
+
+#include "tests/harness/ft_harness.h"
+
+/** Trames de musique produites par appel de la source (tampon sur la pile du fil audio). */
+#define FT_AUDIO_MUSIC_CHUNK_FRAMES 1024
+/** Canaux au plus d'une source de musique. */
+#define FT_AUDIO_MUSIC_CHANNELS_MAX 2
+
+/** Flux des effets ; NULL quand la sortie est fermée (et toujours avec le harnais). */
+static SDL_AudioStream *s_output_stream;
+/** Octets d'une trame de la sortie des effets ; 0 quand elle est fermée. */
+static int s_output_bytes_per_frame;
+/** Fréquence de la sortie des effets (Hz), pour la sortie virtuelle du harnais. */
+static int s_output_sample_rate;
+/** Harnais : trames écrites dans la sortie virtuelle depuis son ouverture. */
+static Uint64 s_virtual_written_frames;
+/** Harnais : horloge (ms) à l'ouverture de la sortie virtuelle ; elle se vide à partir de là. */
+static long s_virtual_origin_ms;
+
+/** Flux de la musique ; NULL quand elle est arrêtée. */
+static SDL_AudioStream *s_music_stream;
+/** Source de la musique, lue sous le verrou du flux (le fil audio l'appelle sous ce verrou). */
+static FtAudioMusicFillFn s_music_fill;
+/** Donnée rendue à la source. */
+static void *s_music_user_data;
+/** Canaux de la source en cours. */
+static int s_music_channel_count;
+/** Volume de la musique, 0 à 1. */
+static float s_music_gain = 1.0f;
+
+/** Prépare le sous-système audio de SDL ; false s'il n'y a pas de son. */
+static bool initialize_audio_subsystem(void)
+{
+    if (SDL_WasInit(SDL_INIT_AUDIO) != 0) {
+        return true;
+    }
+    return SDL_InitSubSystem(SDL_INIT_AUDIO);
+}
+
+/** Format SDL des échantillons du mélangeur du jeu : 16 bits signés ou 8 bits non signés. */
+static bool select_output_format(int sample_bits, SDL_AudioFormat *format)
+{
+    if (sample_bits == 16) {
+        *format = SDL_AUDIO_S16;
+        return true;
+    }
+    if (sample_bits == 8) {
+        *format = SDL_AUDIO_U8;
+        return true;
+    }
+    return false;
+}
+
+bool ft_audio_open_output(int sample_rate, int channel_count, int sample_bits)
+{
+    SDL_AudioSpec spec;
+
+    ft_audio_close_output();
+    if (sample_rate <= 0 || channel_count < 1 || channel_count > 2 ||
+        !select_output_format(sample_bits, &spec.format)) {
+        return false;
+    }
+    spec.channels = channel_count;
+    spec.freq = sample_rate;
+
+    if (ft_harness_is_active()) {
+        /* Sortie virtuelle : rien n'est joué, elle se vide au rythme de l'horloge du harnais. */
+        s_virtual_written_frames = 0;
+        s_virtual_origin_ms = ft_harness_peek_clock_ms();
+    } else {
+        if (!initialize_audio_subsystem()) {
+            return false;
+        }
+        s_output_stream =
+            SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, NULL, NULL);
+        if (s_output_stream == NULL) {
+            return false;
+        }
+        SDL_ResumeAudioStreamDevice(s_output_stream);
+    }
+    s_output_bytes_per_frame = channel_count * sample_bits / 8;
+    s_output_sample_rate = sample_rate;
+    return true;
+}
+
+void ft_audio_close_output(void)
+{
+    if (s_output_stream != NULL) {
+        SDL_DestroyAudioStream(s_output_stream);
+        s_output_stream = NULL;
+    }
+    s_output_bytes_per_frame = 0;
+}
+
+/** Harnais : trames déjà jouées par la sortie virtuelle, d'après l'horloge déterministe. */
+static Uint64 virtual_played_frames(void)
+{
+    long elapsed_ms = ft_harness_peek_clock_ms() - s_virtual_origin_ms;
+
+    if (elapsed_ms <= 0) {
+        return 0;
+    }
+    return (Uint64)elapsed_ms * (Uint64)s_output_sample_rate / 1000u;
+}
+
+int ft_audio_get_queued_output_frames(void)
+{
+    Uint64 played_frames;
+    int queued_bytes;
+
+    if (s_output_bytes_per_frame == 0) {
+        return 0;
+    }
+    if (s_output_stream == NULL) {
+        /* Harnais. Une sortie vidée repart de vide, comme un flux réel en manque de données. */
+        played_frames = virtual_played_frames();
+        if (s_virtual_written_frames < played_frames) {
+            s_virtual_written_frames = played_frames;
+        }
+        return (int)(s_virtual_written_frames - played_frames);
+    }
+    queued_bytes = SDL_GetAudioStreamQueued(s_output_stream);
+    return queued_bytes > 0 ? queued_bytes / s_output_bytes_per_frame : 0;
+}
+
+bool ft_audio_queue_output(const void *samples, int frame_count)
+{
+    if (s_output_bytes_per_frame == 0 || frame_count < 0) {
+        return false;
+    }
+    if (s_output_stream == NULL) {
+        (void)ft_audio_get_queued_output_frames();
+        s_virtual_written_frames += (Uint64)frame_count;
+        return true;
+    }
+    return SDL_PutAudioStreamData(s_output_stream, samples, frame_count * s_output_bytes_per_frame);
+}
+
+void ft_audio_clear_output(void)
+{
+    if (s_output_stream != NULL) {
+        SDL_ClearAudioStream(s_output_stream);
+    } else if (s_output_bytes_per_frame != 0) {
+        s_virtual_written_frames = virtual_played_frames();
+    }
+}
+
+/** Fil audio de SDL : demande à la source de quoi couvrir ce que le périphérique réclame. */
+static void SDLCALL pull_music(void *user_data, SDL_AudioStream *stream, int additional_amount,
+                               int total_amount)
+{
+    short samples[FT_AUDIO_MUSIC_CHUNK_FRAMES * FT_AUDIO_MUSIC_CHANNELS_MAX];
+    int frame_bytes = s_music_channel_count * (int)sizeof(short);
+    int frame_count;
+
+    (void)user_data;
+    (void)total_amount;
+    while (additional_amount > 0 && s_music_fill != NULL) {
+        frame_count = s_music_fill(s_music_user_data, samples, FT_AUDIO_MUSIC_CHUNK_FRAMES);
+        if (frame_count <= 0) {
+            break;
+        }
+        if (!SDL_PutAudioStreamData(stream, samples, frame_count * frame_bytes)) {
+            break;
+        }
+        additional_amount -= frame_count * frame_bytes;
+    }
+}
+
+bool ft_audio_start_music(int sample_rate, int channel_count, FtAudioMusicFillFn fill,
+                          void *user_data)
+{
+    SDL_AudioSpec spec;
+
+    if (ft_harness_is_active() || fill == NULL || sample_rate <= 0 || channel_count < 1 ||
+        channel_count > FT_AUDIO_MUSIC_CHANNELS_MAX || !initialize_audio_subsystem()) {
+        return false;
+    }
+    spec.format = SDL_AUDIO_S16;
+    spec.channels = channel_count;
+    spec.freq = sample_rate;
+
+    if (s_music_stream == NULL) {
+        s_music_stream =
+            SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, pull_music, NULL);
+        if (s_music_stream == NULL) {
+            return false;
+        }
+        s_music_fill = fill;
+        s_music_user_data = user_data;
+        s_music_channel_count = channel_count;
+        SDL_SetAudioStreamGain(s_music_stream, s_music_gain);
+        SDL_ResumeAudioStreamDevice(s_music_stream);
+        return true;
+    }
+
+    /* Flux déjà ouvert : nouvelle source sous le verrou, que le fil audio tient pendant pull_music. */
+    SDL_LockAudioStream(s_music_stream);
+    SDL_ClearAudioStream(s_music_stream);
+    SDL_SetAudioStreamFormat(s_music_stream, &spec, NULL);
+    s_music_fill = fill;
+    s_music_user_data = user_data;
+    s_music_channel_count = channel_count;
+    SDL_UnlockAudioStream(s_music_stream);
+    return true;
+}
+
+void ft_audio_stop_music(void)
+{
+    if (s_music_stream == NULL) {
+        return;
+    }
+    SDL_LockAudioStream(s_music_stream);
+    s_music_fill = NULL;
+    s_music_user_data = NULL;
+    SDL_UnlockAudioStream(s_music_stream);
+    SDL_DestroyAudioStream(s_music_stream);
+    s_music_stream = NULL;
+}
+
+void ft_audio_set_music_gain(float gain)
+{
+    if (gain < 0.0f) {
+        gain = 0.0f;
+    }
+    s_music_gain = gain;
+    if (s_music_stream != NULL) {
+        SDL_SetAudioStreamGain(s_music_stream, gain);
+    }
+}

@@ -120,7 +120,7 @@ extern void ft_gfx_upload_cdp_palette(void *decoder);
 extern void ft_app_set_menu_input_lock_time(long value);
 extern long ft_render_upload_graphics_palette(unsigned long palette_data);
 extern FtAddress32 ft_audio_resolve_sound_voice_handle(FtAddress32 handle);
-extern void ft_audio_clear_direct_sound_output_buffer_forwarder(void);
+extern void ft_audio_clear_sound_output_buffer_forwarder(void);
 extern void ft_audio_release_sound_resource_allocation_by_index(long group, long index, long type);
 extern void ft_file_write_exact_file_contents(const char *name, const void *bytes, unsigned long length);
 extern void ft_gfx_blend_rgb_palette_bytes(FtAddress32 source_a, FtAddress32 source_b, FtAddress32 destination, long blend);

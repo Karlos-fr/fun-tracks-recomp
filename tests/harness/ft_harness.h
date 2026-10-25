@@ -47,6 +47,12 @@ bool ft_harness_is_active(void);
 long ft_harness_read_clock_ms(void);
 
 /**
+ * @brief Lit l'horloge du harnais sans l'avancer (sortie son virtuelle de ft_audio).
+ * @return Temps du dernier tick lu par le jeu, en millisecondes (0 avant la première lecture).
+ */
+long ft_harness_peek_clock_ms(void);
+
+/**
  * @brief Donne la prochaine touche du scénario due au tick courant.
  * @param key_code Code DirectInput (DIK_*) de la touche.
  * @param is_pressed true pour un appui, false pour un relâchement.

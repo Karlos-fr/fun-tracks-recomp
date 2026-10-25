@@ -6,9 +6,7 @@
 #include "active_sound_voice_pool.h"
 
 /* Backend layouts remain private to sound_backend.c. */
-struct FtDirectSoundBuffer;
 struct FtSoundWriteRegions;
-struct FtSoundLockGuard;
 struct FtSoundOutputRegions;
 struct FtSoundMixerPoolView;
 
@@ -44,30 +42,15 @@ extern long g_sound_mixer_scratch_buffer_c_initialized;
 extern FtAddress32 g_sound_mixer_sample_scale_table[3];
 extern FtAddress32 g_sound_mixer_workspace_allocation;
 extern FtAddress32 g_sound_mixer_auxiliary_allocation;
-extern long g_sound_playback_started;
 extern long g_sound_output_lead_bytes;
-/** Mis à 4 par ft_audio_initialize_direct_sound ; aucune routine ne le lit. Origine : 0x005C5404. */
-extern unsigned long g_sound_unused_backend_value;
-extern void *g_direct_sound_interface;
 /**
  * Avance d'écriture sur la lecture, en blocs de 10 ms (premier mot de la configuration : 5 au
- * menu, 10 en course) ; 25 blocs de plus si la carte n'est pas émulée. Origine : 0x005C5408.
+ * menu, 10 en course) ; ft_audio_initialize_sound_output y ajoute deux blocs. Origine : 0x005C5408.
  */
 extern unsigned long g_sound_lead_block_count;
-extern FtCodePtr32 g_audio_import_direct_sound_create;
-extern FtAddress32 g_sound_window;
 extern long g_sound_output_initialized;
-extern long g_sound_output_buffer_selector;
-extern long g_sound_output_write_cursor;
 extern unsigned long g_sound_output_bytes_per_frame;
 extern long g_sound_output_buffer_size;
-/** Tampon secondaire où le jeu écrit quand le primaire n'est pas accessible en écriture. Origine : 0x005C5410. */
-extern struct FtDirectSoundBuffer *g_sound_secondary_buffer;
-/**
- * Tampon primaire DirectSound ; le jeu y écrit directement si DSSCL_WRITEPRIMARY est accordé
- * (g_sound_output_buffer_selector à 1). Origine : 0x005C5430.
- */
-extern struct FtDirectSoundBuffer *g_sound_primary_buffer;
 /** Format de sortie négocié : fréquence (Hz). Origine : 0x005C53F0. */
 extern unsigned long g_sound_output_sample_rate;
 /** Format de sortie : bits par échantillon (8 ou 16). Origine : 0x005C53F4. */
@@ -78,17 +61,7 @@ extern unsigned long g_sound_output_is_stereo;
 extern unsigned long g_sound_output_block_frames;
 /** Format de sortie : octets par échantillon moins un (1 en 16 bits). Origine : 0x005C5400. */
 extern unsigned long g_sound_output_is_16_bit;
-extern void *g_sound_locked_region1_address;
-extern void *g_sound_locked_region2_address;
-extern unsigned long g_sound_locked_region1_size;
-extern unsigned long g_sound_locked_region2_size;
-/** Intervalle protégé autour de la position de lecture (octets). Origine : 0x0052041C. */
-extern struct FtSoundLockGuard g_sound_lock_guard;
-/** Résultat du dernier Lock du tampon de sortie (HRESULT). Origine : 0x00520430. */
-extern long g_sound_lock_result;
-/** Position de lecture rendue par GetCurrentPosition (octets). Origine : 0x00520438. */
-extern long g_sound_play_cursor;
-/** Zones verrouillées rendues par ft_audio_lock_sound_output_regions. Origine : 0x005C5420. */
+/** Bloc à mélanger rendu par ft_audio_lock_sound_output_regions. Origine : 0x005C5420. */
 extern struct FtSoundWriteRegions g_sound_write_regions;
 
 extern void ft_audio_build_sound_mixer_sample_scale_table(long step);
@@ -106,9 +79,9 @@ long ft_audio_mix_active_sounds_into_output_regions(
     struct FtSoundOutputRegions *regions,
     struct FtSoundMixerPoolView *mixer);
 long ft_audio_release_sound_mixer_allocations(void);
-int ft_audio_clear_direct_sound_output_buffer(void);
-long ft_audio_shutdown_direct_sound(void);
-long ft_audio_initialize_direct_sound(void);
+int ft_audio_clear_sound_output_buffer(void);
+long ft_audio_shutdown_sound_output(void);
+long ft_audio_initialize_sound_output(void);
 long ft_audio_initialize_active_sound_voice_pool(
     FtActiveSoundVoicePoolState *pool);
 struct FtSoundWriteRegions *ft_audio_lock_sound_output_regions(void);
