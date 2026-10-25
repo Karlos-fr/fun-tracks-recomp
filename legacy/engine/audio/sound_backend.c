@@ -225,7 +225,7 @@ extern FtDirectSoundBuffer *g_sound_primary_buffer;
 extern unsigned long g_sound_unused_backend_value;
 extern void *g_direct_sound_interface;
 extern unsigned long g_sound_output_bytes_per_frame;
-extern FtCodePtr32 g_FtImportDirectSoundCreate;
+extern FtCodePtr32 g_audio_import_direct_sound_create;
 extern FtAddress32 g_sound_window;
 extern unsigned long g_sound_output_sample_rate;
 extern unsigned long g_sound_output_sample_bits;
@@ -364,7 +364,7 @@ unsigned long ft_audio_unsigned_multiply_high32(unsigned long left, unsigned lon
 }
 
 
-extern void MixSoundVoiceRegisterKernel(
+extern void ft_audio_mix_sound_voice_kernel(
     FtAddress32 voice,
     FtAddress32 mix_buffer,
     int sample_count,
@@ -376,7 +376,6 @@ extern void MixSoundVoiceRegisterKernel(
  *   EDI = mixer_workspace. The caller cleans the stack; EBX, ESI, and EDI
  *   are preserved. The register kernel has no separate C return value.
  */
-// ABI BRIDGE: FUNWIN 0x00465F00
 /* Origine : 0x00465F00 MixSoundVoiceSamples. */
 void ft_audio_mix_sound_voice_samples(
     FtAddress32 voice,
@@ -390,10 +389,10 @@ void ft_audio_mix_sound_voice_samples(
         mov ebx, mix_buffer
         mov eax, sample_count
         mov edi, mixer_workspace
-        call MixSoundVoiceRegisterKernel
+        call ft_audio_mix_sound_voice_kernel
     }
 #else
-    MixSoundVoiceRegisterKernel(
+    ft_audio_mix_sound_voice_kernel(
         voice,
         mix_buffer,
         sample_count,
@@ -1683,7 +1682,7 @@ long ft_audio_unlock_sound_output_buffer_and_advance_cursor(void)
     return 0;
 }
 
-static __inline void FtReleaseComInterface(void *object)
+static __inline void release_com_interface(void *object)
 {
     FtComInterfacePartial *interface_object;
 
@@ -1701,16 +1700,16 @@ long ft_audio_shutdown_direct_sound(void)
     g_sound_output_initialized = 0;
     if (g_direct_sound_interface != 0) {
         if (g_sound_secondary_buffer != 0) {
-            FtReleaseComInterface(
+            release_com_interface(
                 g_sound_secondary_buffer);
             g_sound_secondary_buffer = 0;
         }
         if (g_sound_primary_buffer != 0) {
-            FtReleaseComInterface(
+            release_com_interface(
                 g_sound_primary_buffer);
             g_sound_primary_buffer = 0;
         }
-        FtReleaseComInterface(g_direct_sound_interface);
+        release_com_interface(g_direct_sound_interface);
         g_direct_sound_interface = 0;
     }
     return 0;

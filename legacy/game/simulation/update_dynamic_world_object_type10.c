@@ -55,7 +55,7 @@ void ft_sim_update_dynamic_world_object_type10(void *object_record, long object_
     car_index = record->car_index;
     mode = record->phase;
     lifetime = record->lifetime;
-    command = g_FtDynamicEffectCommand;
+    command = g_sim_dynamic_effect_request;
 
     ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(car_index))->turbo_charge = 100.0;
     ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(car_index))->turbo_mode = 0;

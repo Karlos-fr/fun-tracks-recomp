@@ -11,10 +11,10 @@
 .586
 .387
 OPTION CASEMAP:NONE
-PUBLIC _g_FtSoftwareRendererBlitWorkspace
+PUBLIC _g_render_blit_workspace
 PUBLIC _ft_render_initialize_edge_buffers_unused
 PUBLIC _ft_render_blit_done
-PUBLIC _FtRuntimeRasterizeSoftwareRendererBlitKernel
+PUBLIC _ft_raster_blit_kernel
 EXTERN _ft_render_draw_transformed_image_kernel:NEAR
 EXTERN _ft_render_initialize_lookup_edge_buffers:NEAR
 EXTERN _ft_render_initialize_sample_edge_buffers:NEAR
@@ -36,20 +36,20 @@ _ft_render_initialize_edge_buffers_unused:
     call _ft_render_initialize_lookup_edge_buffers
     popad
     ret
-_FtRuntimeRasterizeSoftwareRendererBlitKernel:
+_ft_raster_blit_kernel:
     pushad
     cmp dword ptr [esi + 0Ch], 0
     je blit_untransformed
     mov ebx, dword ptr [esi + 4]
     mov eax, dword ptr [ebx]
-    mov dword ptr [_g_FtSoftwareRendererBlitWorkspace+24], eax
+    mov dword ptr [_g_render_blit_workspace+24], eax
     mov eax, dword ptr [ebx + 4]
-    mov dword ptr [_g_FtSoftwareRendererBlitWorkspace+28], eax
+    mov dword ptr [_g_render_blit_workspace+28], eax
     mov eax, dword ptr [esi + 8]
-    mov dword ptr [_g_FtSoftwareRendererBlitWorkspace+16], eax
+    mov dword ptr [_g_render_blit_workspace+16], eax
     mov eax, dword ptr [esi + 0Ch]
-    mov dword ptr [_g_FtSoftwareRendererBlitWorkspace+20], eax
-    mov esi, offset _g_FtSoftwareRendererBlitWorkspace+12
+    mov dword ptr [_g_render_blit_workspace+20], eax
+    mov esi, offset _g_render_blit_workspace+12
     call _ft_render_draw_transformed_image_kernel
     popad
     ret
@@ -58,19 +58,19 @@ blit_untransformed:
     mov ebx, dword ptr [eax + 0Ch]
     mov bl, byte ptr [eax + 9]
     add ebx, dword ptr [eax + 18h]
-    mov dword ptr [_g_FtSoftwareRendererBlitWorkspace], ebx
+    mov dword ptr [_g_render_blit_workspace], ebx
     mov ebx, dword ptr [eax + 10h]
     sar ebx, 8
     mov ecx, dword ptr [eax + 8]
     sar ecx, 8
     sub ebx, ecx
-    mov dword ptr [_g_FtSoftwareRendererBlitWorkspace+4], ebx
+    mov dword ptr [_g_render_blit_workspace+4], ebx
     mov ebx, dword ptr [eax + 14h]
     sar ebx, 8
     mov ecx, dword ptr [eax + 0Ch]
     sar ecx, 8
     sub ebx, ecx
-    mov dword ptr [_g_FtSoftwareRendererBlitWorkspace+8], ebx
+    mov dword ptr [_g_render_blit_workspace+8], ebx
     mov edx, dword ptr [esi + 4]
     mov ebx, dword ptr [edx]
     mov ecx, dword ptr [edx + 4]
@@ -82,33 +82,33 @@ blit_untransformed:
     jge blit_clip_bottom
     neg ecx
     add ecx, dword ptr [_g_render_mirror_viewport_top]
-    sub dword ptr [_g_FtSoftwareRendererBlitWorkspace+8], ecx
+    sub dword ptr [_g_render_blit_workspace+8], ecx
     jle _ft_render_blit_done
     shl ecx, 8
-    add dword ptr [_g_FtSoftwareRendererBlitWorkspace], ecx
+    add dword ptr [_g_render_blit_workspace], ecx
     mov ecx, dword ptr [_g_render_mirror_viewport_top]
 blit_clip_bottom:
     mov edx, ecx
-    add edx, dword ptr [_g_FtSoftwareRendererBlitWorkspace+8]
+    add edx, dword ptr [_g_render_blit_workspace+8]
     sub edx, dword ptr [_g_render_mirror_viewport_bottom]
     jle blit_clip_left
-    sub dword ptr [_g_FtSoftwareRendererBlitWorkspace+8], edx
+    sub dword ptr [_g_render_blit_workspace+8], edx
     jle _ft_render_blit_done
 blit_clip_left:
     cmp ebx, dword ptr [_g_render_mirror_viewport_left]
     jge blit_clip_right
     neg ebx
     add ebx, dword ptr [_g_render_mirror_viewport_left]
-    sub dword ptr [_g_FtSoftwareRendererBlitWorkspace+4], ebx
+    sub dword ptr [_g_render_blit_workspace+4], ebx
     jle _ft_render_blit_done
-    add dword ptr [_g_FtSoftwareRendererBlitWorkspace], ebx
+    add dword ptr [_g_render_blit_workspace], ebx
     mov ebx, dword ptr [_g_render_mirror_viewport_left]
 blit_clip_right:
     mov edx, ebx
-    add edx, dword ptr [_g_FtSoftwareRendererBlitWorkspace+4]
+    add edx, dword ptr [_g_render_blit_workspace+4]
     sub edx, dword ptr [_g_render_mirror_viewport_right]
     jle blit_start_rows
-    sub dword ptr [_g_FtSoftwareRendererBlitWorkspace+4], edx
+    sub dword ptr [_g_render_blit_workspace+4], edx
     jle _ft_render_blit_done
 blit_start_rows:
     imul ecx, dword ptr [_g_render_mirror_pitch]
@@ -117,9 +117,9 @@ blit_start_rows:
     add ebx, dword ptr [_g_render_mirror_buffer]
     mov edi, ebx
     mov ebx, dword ptr [eax + 1Ch]
-    mov ebp, dword ptr [_g_FtSoftwareRendererBlitWorkspace+8]
-    mov esi, dword ptr [_g_FtSoftwareRendererBlitWorkspace]
-    mov ecx, dword ptr [_g_FtSoftwareRendererBlitWorkspace+4]
+    mov ebp, dword ptr [_g_render_blit_workspace+8]
+    mov esi, dword ptr [_g_render_blit_workspace]
+    mov ecx, dword ptr [_g_render_blit_workspace+4]
     mov edx, ebx
 blit_row:
     sub ecx, 6
@@ -165,7 +165,7 @@ blit_next_row:
     add esi, 100h
     add edi, eax
     dec ebp
-    mov ecx, dword ptr [_g_FtSoftwareRendererBlitWorkspace+4]
+    mov ecx, dword ptr [_g_render_blit_workspace+4]
     jne blit_row
 _ft_render_blit_done:
     popad
@@ -190,8 +190,8 @@ blit_single_pixel:
 ; 0x004BAD20-0x004BAD3F: the module's .data (original bytes)
 _TEXT ENDS
 _DATA SEGMENT DWORD PUBLIC FLAT 'DATA'
-_g_FtSoftwareRendererBlitWorkspace LABEL BYTE
-_g_FtSoftwareRendererBlitWorkspace LABEL BYTE
+_g_render_blit_workspace LABEL BYTE
+_g_render_blit_workspace LABEL BYTE
     DB 32 DUP (0h)
 _DATA ENDS
 END

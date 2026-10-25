@@ -11,13 +11,13 @@ OPTION CASEMAP:NONE
 PUBLIC _g_render_sample_span_carry
 PUBLIC _g_render_sample_span_step
 PUBLIC _g_render_sample_span_source
-PUBLIC _g_FtRasterizerBlendedSpanEdgeByte
-PUBLIC _DrawSoftwareRasterizerBlendedSampleSpanRegisterKernel
-PUBLIC _DrawSoftwareRasterizerSampleSpanRegisterKernel
-PUBLIC _FtRuntimeConfigureSoftwareRasterizerSamplingKernel
+PUBLIC _g_raster_blended_span_edge_byte
+PUBLIC _ft_raster_draw_blended_sample_span_kernel
+PUBLIC _ft_raster_draw_sample_span_kernel
+PUBLIC _ft_raster_configure_sampling_kernel
 _TEXT SEGMENT DWORD PUBLIC FLAT 'CODE'
 ASSUME CS:FLAT, DS:FLAT, ES:FLAT, SS:FLAT
-_FtRuntimeConfigureSoftwareRasterizerSamplingKernel:
+_ft_raster_configure_sampling_kernel:
     neg eax
     neg ebx
     shr eax, 8
@@ -27,14 +27,14 @@ _FtRuntimeConfigureSoftwareRasterizerSamplingKernel:
     mov bx, ax
     mov dword ptr [_g_render_sample_span_step], ebx
     ret
-_DrawSoftwareRasterizerBlendedSampleSpanRegisterKernel:
+_ft_raster_draw_blended_sample_span_kernel:
     push ebp
     mov ebp, ebx
     mov ebx, dword ptr [_g_render_sample_span_source]
     mov bl, byte ptr [eax + 4]
     mov bh, byte ptr [eax]
     mov dh, byte ptr [ebx]
-    mov byte ptr [_g_FtRasterizerBlendedSpanEdgeByte], dh
+    mov byte ptr [_g_raster_blended_span_edge_byte], dh
     mov bx, bp
     mov dl, byte ptr [_g_render_sample_span_carry]
     mov ebp, dword ptr [_g_render_sample_span_step]
@@ -75,12 +75,12 @@ blended_sample_pixel_loop:
 blended_sample_edge_pixel:
     cmp esi, -1
     js blended_sample_done
-    mov al, byte ptr [_g_FtRasterizerBlendedSpanEdgeByte]
+    mov al, byte ptr [_g_raster_blended_span_edge_byte]
     mov byte ptr [edi + esi], al
 blended_sample_done:
     pop ebp
     ret
-_DrawSoftwareRasterizerSampleSpanRegisterKernel:
+_ft_raster_draw_sample_span_kernel:
     push ebp
     mov ebp, ebx
     mov ebx, dword ptr [_g_render_sample_span_source]
@@ -166,7 +166,7 @@ _g_render_sample_span_step LABEL BYTE
     DB 000h, 000h, 000h, 000h
 _g_render_sample_span_source LABEL BYTE
     DB 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h
-_g_FtRasterizerBlendedSpanEdgeByte LABEL BYTE
+_g_raster_blended_span_edge_byte LABEL BYTE
     DB 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h
 _DATA ENDS
 END

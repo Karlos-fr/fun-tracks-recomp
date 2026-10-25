@@ -12,11 +12,11 @@
 #include <ddraw.h>
 #include "platform/directinput_guids.h"
 
-// GLOBAL: FUNWIN 0x00479558
-DEFINE_GUID(g_FtDirectPlayApplicationGuid,
+/* Origine : 0x00479558 g_net_direct_play_application_guid. */
+DEFINE_GUID(g_net_direct_play_application_guid,
     0x1D29FDA4, 0x955E, 0x11D0, 0x98, 0x33, 0x00, 0x40, 0x05, 0x23, 0xDF, 0xFD);
 
-// FUNCTION: FUNWIN 0x00411FE0
+/* Origine : 0x00411FE0 WinMain. */
 int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR command_line, int show_command)
 {
     struct FtWinMainLocals locals;
@@ -29,7 +29,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR command_line, i
     (void)command_line;
     (void)show_command;
 
-    g_direct_play_application_guid_pointer = &g_FtDirectPlayApplicationGuid;
+    g_direct_play_application_guid_pointer = &g_net_direct_play_application_guid;
     g_application_instance_handle = (FtAddress32)(uintptr_t)instance;
     g_app_main_window_cursor = (FtAddress32)(uintptr_t)LoadCursorA(0, IDC_ARROW);
 

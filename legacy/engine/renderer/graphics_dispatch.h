@@ -61,7 +61,7 @@ extern FtFn1 g_software_renderer_apply_config;
 extern FtFn1 g_software_renderer_get_config;
 
 /* Vide un enregistrement de surface et le range dans la réserve pool. */
-static __inline void InitializeDirectDrawSurfaceRecord(
+static __inline void initialize_direct_draw_surface_record(
     FtGraphicsSurfaceRecord *record,
     unsigned long pool)
 {

@@ -96,10 +96,10 @@ EXTERN _ft_raster_walk_plain_edge:NEAR
 EXTERN _ft_raster_walk_textured_edge_clipped:NEAR
 EXTERN _ft_raster_walk_plain_edge_clipped:NEAR
 EXTERN _g_raster_framebuffer_pitch:BYTE
-EXTERN _g_FtRendererClipMaximumXFixed:BYTE
-EXTERN _g_FtRendererClipMaximumYFixed:BYTE
-EXTERN _g_FtRendererClipMinimumXFixed:BYTE
-EXTERN _g_FtRendererClipMinimumYFixed:BYTE
+EXTERN _g_raster_clip_max_x_fixed:BYTE
+EXTERN _g_raster_clip_max_y_fixed:BYTE
+EXTERN _g_raster_clip_min_x_fixed:BYTE
+EXTERN _g_raster_clip_min_y_fixed:BYTE
 EXTERN _g_raster_reciprocal_table:BYTE
 EXTERN _g_raster_scanline_offsets:BYTE
 EXTERN _g_raster_plain_edge_rows:BYTE
@@ -171,9 +171,9 @@ L004529DC:
     mov dword ptr [_g_raster_triangle_c_index], ecx
     mov dword ptr [ebp - 4], edi
     mov dword ptr [ebp - 8], ebx
-    mov ebx, dword ptr [_g_FtRendererClipMaximumYFixed]
+    mov ebx, dword ptr [_g_raster_clip_max_y_fixed]
     sub ebx, edi
-    mov edi, dword ptr [_g_FtRendererClipMaximumXFixed]
+    mov edi, dword ptr [_g_raster_clip_max_x_fixed]
     mov dword ptr [ebp - 14h], edi
     mov edi, dword ptr [_g_raster_triangle_max_x]
     sub dword ptr [ebp - 14h], edi
@@ -181,14 +181,14 @@ L004529DC:
     or ebx, edi
     mov edi, dword ptr [ebp - 8]
     mov dword ptr [ebp - 10h], edi
-    mov edi, dword ptr [_g_FtRendererClipMinimumYFixed]
+    mov edi, dword ptr [_g_raster_clip_min_y_fixed]
     sub dword ptr [ebp - 10h], edi
     mov edi, dword ptr [ebp - 10h]
     or ebx, edi
     mov edi, dword ptr [_g_raster_triangle_min_x]
     mov dword ptr [ebp - 0Ch], edi
     mov dword ptr [_g_raster_triangle_b_index], esi
-    mov edi, dword ptr [_g_FtRendererClipMinimumXFixed]
+    mov edi, dword ptr [_g_raster_clip_min_x_fixed]
     sub dword ptr [ebp - 0Ch], edi
     mov edi, dword ptr [ebp - 0Ch]
     or ebx, edi
@@ -386,17 +386,17 @@ _FtKernelAddress_00452BD8:
     pop ebp
     ret
 _FtKernelAddress_00452CE3:
-    mov ebx, dword ptr [_g_FtRendererClipMaximumXFixed]
+    mov ebx, dword ptr [_g_raster_clip_max_x_fixed]
     mov edi, dword ptr [_g_raster_triangle_min_x]
     sub ebx, edi
-    mov edi, dword ptr [_g_FtRendererClipMaximumYFixed]
+    mov edi, dword ptr [_g_raster_clip_max_y_fixed]
     sub edi, dword ptr [ebp - 8]
     or ebx, edi
     mov edi, dword ptr [ebp - 4]
-    sub edi, dword ptr [_g_FtRendererClipMinimumYFixed]
+    sub edi, dword ptr [_g_raster_clip_min_y_fixed]
     or ebx, edi
     mov edi, dword ptr [_g_raster_triangle_max_x]
-    sub edi, dword ptr [_g_FtRendererClipMinimumXFixed]
+    sub edi, dword ptr [_g_raster_clip_min_x_fixed]
     or ebx, edi
     jl _FtKernelAddress_00452FE4
     mov edi, dword ptr [edx + 20h]

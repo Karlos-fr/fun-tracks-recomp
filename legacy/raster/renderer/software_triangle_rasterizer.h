@@ -34,9 +34,9 @@ extern long g_raster_scan_delta_y_12;
 extern long g_raster_scan_delta_y_23;
 /* Existing second-span word; storage stays in the previous-span block. */
 /* Interior words of the primary scan record; storage remains in its byte block. */
-extern long g_FtRendererClipMinimumYFixed;
-extern long g_FtRendererClipMaximumYFixed;
-void PrepareFpuTriangleScanRuntime45390C(void);
+extern long g_raster_clip_min_y_fixed;
+extern long g_raster_clip_max_y_fixed;
+void ft_raster_prepare_fpu_triangle_scan(void);
 int ft_platform_reset_direct_input_state(void);
 
 #endif

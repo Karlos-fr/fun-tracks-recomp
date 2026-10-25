@@ -32,5 +32,5 @@ extern FtSpriteDescriptor g_menu_page_sprite_descriptor;
 extern unsigned char g_l3d_light_scratch[84];
 extern unsigned char g_l3d_mesh_scratch[1332];
 extern unsigned char g_app_default_configuration_word_storage[840];
-extern long g_PerCarRecordProcessed[8];
+extern long g_race_is_best_time_recorded[8];
 #endif

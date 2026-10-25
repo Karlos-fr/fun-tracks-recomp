@@ -4,7 +4,7 @@
 #include "application/apply_script_player_transform_delta.h"
 
 /* Side of a point relative to a direction (sine, cosine). */
-static __inline double ScriptDeltaSide(double x, double z, double sine, double cosine)
+static __inline double compute_delta_side(double x, double z, double sine, double cosine)
 {
     return z * cosine - x * sine;
 }
@@ -48,7 +48,7 @@ long ft_app_apply_car_barrier_contact_impulse(
     distance = sqrt(delta_x * delta_x + delta_z * delta_z);
     blend_cos = cos(blend_angle);
     blend_sin = sin(blend_angle);
-    first_gate = ft_sim_compare_double_to_zero(ScriptDeltaSide(delta_x, delta_z, blend_sin, blend_cos));
+    first_gate = ft_sim_compare_double_to_zero(compute_delta_side(delta_x, delta_z, blend_sin, blend_cos));
 
     target_sin = sin(target_angle);
     projected_a = record->velocity_x -

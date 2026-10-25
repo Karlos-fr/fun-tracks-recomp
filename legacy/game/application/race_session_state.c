@@ -87,7 +87,7 @@ void ft_app_initialize_race_session_state(void)
 
     memset(g_participant_quit_handled, 0, 8u * sizeof(long));
 
-    clear_cursor = ((long *)g_PerCarRecordProcessed);
+    clear_cursor = ((long *)g_race_is_best_time_recorded);
     memset(clear_cursor, 0, 8u * sizeof(long));
 
     zero = 0;

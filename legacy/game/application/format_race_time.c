@@ -14,7 +14,7 @@
 #define FT_TIME_RACE_RESULT_TIME_TEXT_BUFFER g_race_result_time_text_buffer
 
 
-static __inline double FtScaleRaceTimeToMinutes(double elapsed_seconds)
+static __inline double scale_race_time_to_minutes(double elapsed_seconds)
 {
     return elapsed_seconds * 0.016666666666666666;
 }
@@ -64,7 +64,7 @@ char *ft_app_format_race_time(double elapsed_seconds)
     int32_t seconds_in_minute;
     int32_t centiseconds;
 
-    minutes = (int32_t)FtScaleRaceTimeToMinutes(elapsed_seconds);
+    minutes = (int32_t)scale_race_time_to_minutes(elapsed_seconds);
     if (minutes > 99) {
         minutes = 99;
     }

@@ -14,7 +14,7 @@
 #define FT_STDCALL
 #endif
 
-extern const GUID g_FtDirectPlayApplicationGuid;
+extern const GUID g_net_direct_play_application_guid;
 extern const GUID *g_direct_play_application_guid_pointer;
 extern FtAddress32 g_application_instance_handle;
 extern FtAddress32 g_app_main_window_cursor;

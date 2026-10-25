@@ -34,8 +34,8 @@ unsigned char g_sim_collision_unread_bytes[8] = { 0 };
 /* Origine : 0x005C2F40 g_FtCollisionSpatialScratch. */
 FtSpatialCandidate g_collision_spatial_scratch[50];
 extern long ft_sim_average_indexed_triplet_value_with_bias(void *context, long fixed_position, long fixed_depth);
-extern void FtBuildSpatialObjectLowerBoundHelper466A8(void);
-extern void FtBuildSpatialObjectUpperBoundHelper46711(void);
+extern void ft_sim_build_spatial_object_lower_bound(void);
+extern void ft_sim_build_spatial_object_upper_bound(void);
 
 
 /* Work area of the kernel, 0x004C53D8..0x004C5483 (.bss, the assembler
@@ -117,14 +117,14 @@ long *ft_sim_probe_track_contact(
         mov ebx, dword ptr [g_sim_collision_spatial_work + 9Ch]
         mov edx, dword ptr [g_sim_collision_spatial_work + 0A0h]
         mov edi, offset g_collision_spatial_scratch
-        call FtBuildSpatialObjectLowerBoundHelper466A8
+        call ft_sim_build_spatial_object_lower_bound
         mov eax, dword ptr [g_sim_collision_spatial_work + 0A8h]
         mov esi, dword ptr [eax + 4]
         xor ecx, ecx
         mov cx, word ptr [eax + 8]
         mov ebx, dword ptr [g_sim_collision_spatial_work + 9Ch]
         mov edx, dword ptr [g_sim_collision_spatial_work + 0A0h]
-        call FtBuildSpatialObjectUpperBoundHelper46711
+        call ft_sim_build_spatial_object_upper_bound
         mov dword ptr [g_sim_collision_spatial_work], edi
         pop edi
         pop esi

@@ -376,17 +376,12 @@ extern void ft_render_duplicate_string_allocation(const char *source, char **cop
 extern void ft_render_allocate_renderer_descriptor_storage(FtRendererResourceDescriptor *descriptor);
 extern void ft_render_release_renderer_registry_allocation(FtRendererResourceDescriptor *descriptor);
 /* Original data owner remains global_data_links.c. */
-// GLOBAL: FUNWIN 0x004BACF0
-// GLOBAL: FUNWIN 0x0051AAE0
 extern FtDefaultResourceRecord g_render_default_resource_record;
-// GLOBAL: FUNWIN 0x00520370
 /** Table de hachage des noms de ressources (hachage du nom vers indice d'enregistrement). Origine : 0x00520370. */
 extern FtHashTableState g_render_resource_name_hash_table;
-// GLOBAL: FUNWIN 0x00520380
 extern FtPointerTableState g_render_resource_next_slot;
 /* Globals defined in resource_record.c. Their original object boundary is unproven. */
 /* Declaration order preserves the descriptor cursor comparisons in MSVC 4.2. */
-// GLOBAL: FUNWIN 0x0051FB88
 extern FtCopiedRendererResourceDescriptor g_render_default_renderer_resource_name_pointer;
 void ft_render_initialize_resource_record_registry(void);
 void ft_render_copy_resource_record_by_base_name(
@@ -450,11 +445,8 @@ typedef struct FtRendererRegistryBucketLink {
 
 
 /* Definitions remain in renderer_registry.c and global_data_links.c. */
-// GLOBAL: FUNWIN 0x0051FC00
 extern FtRendererRegistryBlock g_render_image_page_block_template;
-// GLOBAL: FUNWIN 0x0051FE40
 extern unsigned long g_render_image_page_list_head;
-// GLOBAL: FUNWIN 0x0051FF58
 /** Nombre de listes du registre, une par nombre de lignes (0 à 256). */
 #define FT_RENDER_REGISTRY_ROW_BUCKETS 257
 /** Listes de blocs du registre, indexées par nombre de lignes. Origine : 0x0051FF58. */
@@ -468,11 +460,6 @@ void ft_render_create_renderer_registry_block(void);
 FtRendererRegistryBlock *ft_render_find_renderer_registry_range_insertion(long width,
     FtRendererRegistryBlock *block);
 
-// GLOBAL: FUNWIN 0x0051FC04
-// GLOBAL: FUNWIN 0x0051FC08
-// GLOBAL: FUNWIN 0x0051FC0C
-// GLOBAL: FUNWIN 0x0051FC10
-// GLOBAL: FUNWIN 0x0051FC14
 void ft_render_initialize_renderer_registry_state(void);
 long ft_render_return_zero_renderer_registry_arguments(unsigned long unused_first, unsigned long unused_second);
 void ft_render_no_op_renderer_registry_arguments(unsigned long unused_first, unsigned long unused_second);
@@ -862,27 +849,19 @@ typedef union FtRgb24TextureFrame {
 
 
 /* Globals keep their existing data owners; only declarations live here. */
-// GLOBAL: FUNWIN 0x004BACE4
 extern unsigned long g_render_signed_square_lookup_center_pointer;
-// GLOBAL: FUNWIN 0x0051B360
 extern long g_render_signed_square_lookup_table[810];
-// GLOBAL: FUNWIN 0x004BACEC
 extern long g_render_resource_conversion_pending;
-// GLOBAL: FUNWIN 0x0051AB34
 extern unsigned long g_render_rgb_palette_for_quantized_index_table;
-// GLOBAL: FUNWIN 0x0051FE48
 extern unsigned long g_render_quantized_rgb_palette_index_table;
-// GLOBAL: FUNWIN 0x0051FB70
 /**
  * Zone de travail RGB24 (lignes de 768 octets) de ft_render_prepare_renderer_resources_for_lookup.
  * Bizarrerie de reconstruction : déclarée sur 8 octets comme dans le decomp, alors que la routine
  * y écrit des lignes entières ; la taille réelle reste à établir. Origine : 0x0051FB70.
  */
 extern unsigned char g_render_rgb_scratch[];
-// GLOBAL: FUNWIN 0x0051FEB0
 /** Les trois sommets de la face préparée par ft_render_compute_face_geometry. Origine : 0x0051FEB0. */
 extern FtMeshVertex g_render_face_geometry_vertices[3];
-// GLOBAL: FUNWIN 0x0051FEF0
 extern unsigned char g_render_mesh_scratch[];
 extern long ft_render_store_renderer_resource_record(unsigned long,long);
 extern long ft_render_find_next_occupied_resource_lookup_slot(long);
@@ -890,7 +869,7 @@ extern void ft_render_get_resource_lookup_record_by_index(FtResourceLookupRecord
 extern long ft_render_update_resource_lookup_record_slot(const FtResourceLookupRecord *,long);
 
 /* Public routines, in original address order. */
-// FUNCTION: FUNWIN 0x00463C30
+/* Origine : 0x00463C30 ft_render_build_quantized_rgb_palette_index_table. */
 /*
  * Construit la table des indices de palette pour les RGB quantifies par pas de 8.
  *
@@ -903,7 +882,7 @@ void ft_render_build_quantized_rgb_palette_index_table(
     const unsigned char *palette,
     unsigned char *output);
 
-// FUNCTION: FUNWIN 0x00463CA0
+/* Origine : 0x00463CA0 ft_render_initialize_signed_square_lookup_table. */
 /*
  * Initialise la table symetrique des carres autour de son centre global.
  *
@@ -912,7 +891,7 @@ void ft_render_build_quantized_rgb_palette_index_table(
  */
 void ft_render_initialize_signed_square_lookup_table(void);
 
-// FUNCTION: FUNWIN 0x00463CF0
+/* Origine : 0x00463CF0 ft_render_find_nearest_palette_index. */
 /*
  * Cherche la couleur de palette dont la distance RGB au carre est minimale.
  *
@@ -927,7 +906,7 @@ long ft_render_find_nearest_palette_index(
     const unsigned char *palette,
     unsigned char *unused_output_cursor);
 
-// FUNCTION: FUNWIN 0x00463D90
+/* Origine : 0x00463D90 ft_render_convert_rgb24_rows_to_rgb565. */
 /*
  * Convertit des lignes RGB24 en pixels RGB565.
  *
@@ -950,7 +929,7 @@ void ft_render_convert_rgb24_rows_to_rgb565(
     long destination_stride,
     const void *unused_table);
 
-// FUNCTION: FUNWIN 0x00463E00
+/* Origine : 0x00463E00 ft_render_prepare_renderer_resources_for_lookup. */
 /*
  * Prepare les ressources, la geometrie et les textures du record selectionne.
  *
@@ -960,7 +939,7 @@ void ft_render_convert_rgb24_rows_to_rgb565(
  */
 void ft_render_prepare_renderer_resources_for_lookup(FtResourceLookupRecord *input);
 
-// FUNCTION: FUNWIN 0x00464CB0
+/* Origine : 0x00464CB0 ft_render_convert_rgb24_rows_to_palette_indices. */
 /*
  * Convertit des lignes RGB24 en indices de palette quantifiee.
  *
@@ -983,7 +962,7 @@ void ft_render_convert_rgb24_rows_to_palette_indices(
     long destination_stride,
     const unsigned char *quantized_palette_indices);
 
-// FUNCTION: FUNWIN 0x00464D30
+/* Origine : 0x00464D30 ft_render_multiply_wrapped_rgb24_rectangle. */
 /*
  * Multiplie les composantes RGB par une image echantillonnee avec bouclage.
  *
@@ -1028,7 +1007,7 @@ void ft_render_multiply_wrapped_rgb24_rectangle(
     const FtRgb24MappingCorners *mapping,
     const FtRgb24ImageDescriptor *mapped_image);
 
-// FUNCTION: FUNWIN 0x00465120
+/* Origine : 0x00465120 ft_render_fill_rgb24_rectangle_with12. */
 /*
  * Remplit un rectangle RGB24 avec la valeur 12 pour chaque composante.
  *
@@ -1045,7 +1024,7 @@ void ft_render_fill_rgb24_rectangle_with12(
     long height,
     long row_stride);
 
-// FUNCTION: FUNWIN 0x00465160
+/* Origine : 0x00465160 ft_render_convert_palette_index_rows_to_rgb24. */
 /*
  * Convertit des lignes d indices de palette en triplets RGB24.
  *
@@ -1068,7 +1047,7 @@ void ft_render_convert_palette_index_rows_to_rgb24(
     long destination_stride,
     const unsigned char *palette);
 
-// FUNCTION: FUNWIN 0x004651E0
+/* Origine : 0x004651E0 ft_render_compute_triangle_geometry_basis. */
 /*
  * Calcule la geometrie et les coordonnees de texture de la face selectionnee.
  *
@@ -1081,7 +1060,7 @@ void ft_render_convert_palette_index_rows_to_rgb24(
 void ft_render_compute_triangle_geometry_basis(const FtResourceLookupRecord *lookup,
     const FtPreparedMesh *mesh, long face_index);
 
-// FUNCTION: FUNWIN 0x00465720
+/* Origine : 0x00465720 ft_render_generate_rgb24_texture_from_geometry. */
 /*
  * Genere ou modifie une texture RGB24 a partir de vecteurs 3D.
  *
@@ -1112,7 +1091,7 @@ void ft_render_generate_rgb24_texture_from_geometry(
     const FtRgbGeometryScalePartial *color_scale,
     const FtRgbGeometryControlPartial *control_scale);
 
-// FUNCTION: FUNWIN 0x00465A40
+/* Origine : 0x00465A40 ft_render_dot_vec3d_with_normalized_difference. */
 /*
  * Calcule le produit scalaire avec la difference normalisee de deux vecteurs.
  *
@@ -1127,7 +1106,7 @@ double ft_render_dot_vec3d_with_normalized_difference(
     const FtVec3d *minuend,
     const FtVec3d *subtrahend);
 
-// FUNCTION: FUNWIN 0x00465A90
+/* Origine : 0x00465A90 ft_render_dot_vec3d. */
 /*
  * Calcule le produit scalaire de deux vecteurs 3D.
  *
@@ -1140,7 +1119,7 @@ double ft_render_dot_vec3d(
     const FtVec3d *left,
     const FtVec3d *right);
 
-// FUNCTION: FUNWIN 0x00465AB0
+/* Origine : 0x00465AB0 ft_render_compute_normalized_difference_cross_product. */
 /*
  * Calcule le produit vectoriel des directions normalisees depuis une origine.
  *
@@ -1157,7 +1136,7 @@ void ft_render_compute_normalized_difference_cross_product(
     const FtVec3d *second,
     FtVec3d *result);
 
-// FUNCTION: FUNWIN 0x00465B30
+/* Origine : 0x00465B30 ft_render_cross_vec3d. */
 /*
  * Calcule le produit vectoriel de deux vecteurs 3D.
  *
@@ -1172,7 +1151,7 @@ void ft_render_cross_vec3d(
     const FtVec3d *right,
     FtVec3d *result);
 
-// FUNCTION: FUNWIN 0x00465B70
+/* Origine : 0x00465B70 ft_render_distance_vec3d. */
 /*
  * Calcule la distance euclidienne entre deux vecteurs 3D.
  *
@@ -1185,7 +1164,7 @@ double ft_render_distance_vec3d(
     const FtVec3d *left,
     const FtVec3d *right);
 
-// FUNCTION: FUNWIN 0x00465BA0
+/* Origine : 0x00465BA0 ft_render_squared_distance_vec3d. */
 /*
  * Calcule le carre de la distance entre deux vecteurs 3D.
  *
@@ -1198,7 +1177,7 @@ double ft_render_squared_distance_vec3d(
     const FtVec3d *left,
     const FtVec3d *right);
 
-// FUNCTION: FUNWIN 0x00465BD0
+/* Origine : 0x00465BD0 ft_render_length_vec3d. */
 /*
  * Calcule la longueur euclidienne d un vecteur 3D.
  *
@@ -1208,7 +1187,7 @@ double ft_render_squared_distance_vec3d(
  */
 double ft_render_length_vec3d(const FtVec3d *vector);
 
-// FUNCTION: FUNWIN 0x00465BF0
+/* Origine : 0x00465BF0 ft_render_normalize_vec3d_in_place. */
 /*
  * Normalise un vecteur 3D en place si sa longueur est non nulle.
  *
@@ -1218,7 +1197,7 @@ double ft_render_length_vec3d(const FtVec3d *vector);
  */
 void ft_render_normalize_vec3d_in_place(FtVec3d *vector);
 
-// FUNCTION: FUNWIN 0x00465C30
+/* Origine : 0x00465C30 ft_render_divide_vec3d_by_float. */
 /*
  * Divise chaque composante d un vecteur 3D par un scalaire.
  *
@@ -1229,7 +1208,7 @@ void ft_render_normalize_vec3d_in_place(FtVec3d *vector);
  */
 void ft_render_divide_vec3d_by_float(FtVec3d *vector, float divisor);
 
-// FUNCTION: FUNWIN 0x00465C50
+/* Origine : 0x00465C50 ft_render_scale_vec3d_by_float. */
 /*
  * Multiplie chaque composante d un vecteur 3D par un scalaire.
  *
@@ -1240,7 +1219,7 @@ void ft_render_divide_vec3d_by_float(FtVec3d *vector, float divisor);
  */
 void ft_render_scale_vec3d_by_float(FtVec3d *vector, float scale);
 
-// FUNCTION: FUNWIN 0x00465C70
+/* Origine : 0x00465C70 ft_render_subtract_vec3d_in_place. */
 /*
  * Soustrait un vecteur 3D au vecteur destination.
  *
@@ -1253,7 +1232,7 @@ void ft_render_subtract_vec3d_in_place(
     FtVec3d *destination,
     const FtVec3d *subtrahend);
 
-// FUNCTION: FUNWIN 0x00465CA0
+/* Origine : 0x00465CA0 ft_render_add_vec3d_in_place. */
 /*
  * Ajoute un vecteur 3D au vecteur destination.
  *

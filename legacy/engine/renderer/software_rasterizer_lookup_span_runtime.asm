@@ -12,13 +12,13 @@ PUBLIC _g_render_lookup_span_carry
 PUBLIC _g_render_lookup_span_step
 PUBLIC _g_render_lookup_span_source
 PUBLIC _g_render_lookup_span_table
-PUBLIC _g_FtRasterizerBlendedSpanEdgeState
-PUBLIC _DrawSoftwareRasterizerBlendedSpanRegisterKernel
-PUBLIC _DrawSoftwareRasterizerLookupSpanRegisterKernel
-PUBLIC _FtRuntimeConfigureSoftwareRasterizerLookupSamplingKernel
+PUBLIC _g_raster_blended_span_edge_state
+PUBLIC _ft_raster_draw_blended_span_kernel
+PUBLIC _ft_raster_draw_lookup_span_kernel
+PUBLIC _ft_raster_configure_lookup_sampling_kernel
 _TEXT SEGMENT DWORD PUBLIC FLAT 'CODE'
 ASSUME CS:FLAT, DS:FLAT, ES:FLAT, SS:FLAT
-_FtRuntimeConfigureSoftwareRasterizerLookupSamplingKernel:
+_ft_raster_configure_lookup_sampling_kernel:
     mov dword ptr [_g_render_lookup_span_table], edx
     neg eax
     neg ebx
@@ -29,14 +29,14 @@ _FtRuntimeConfigureSoftwareRasterizerLookupSamplingKernel:
     mov bx, ax
     mov dword ptr [_g_render_lookup_span_step], ebx
     ret
-_DrawSoftwareRasterizerBlendedSpanRegisterKernel:
+_ft_raster_draw_blended_span_kernel:
     push ebp
     mov ebp, ebx
     mov ebx, dword ptr [_g_render_lookup_span_source]
     mov bl, byte ptr [eax + 4]
     mov bh, byte ptr [eax]
     mov dh, byte ptr [ebx]
-    mov byte ptr [_g_FtRasterizerBlendedSpanEdgeState], dh
+    mov byte ptr [_g_raster_blended_span_edge_state], dh
     mov bx, bp
     mov dl, byte ptr [_g_render_lookup_span_carry]
     mov ebp, dword ptr [_g_render_lookup_span_step]
@@ -56,14 +56,14 @@ blended_lookup_pixel_loop:
 blended_lookup_edge_pixel:
     cmp esi, -1
     js blended_lookup_done
-    mov ah, byte ptr [_g_FtRasterizerBlendedSpanEdgeState]
+    mov ah, byte ptr [_g_raster_blended_span_edge_state]
     mov al, byte ptr [edi + esi]
     mov dh, byte ptr [eax]
     mov byte ptr [edi + esi], dh
 blended_lookup_done:
     pop ebp
     ret
-_DrawSoftwareRasterizerLookupSpanRegisterKernel:
+_ft_raster_draw_lookup_span_kernel:
     push ebp
     mov ebp, ebx
     mov ebx, dword ptr [_g_render_lookup_span_source]
@@ -137,7 +137,7 @@ _g_render_lookup_span_source LABEL BYTE
     DB 000h, 000h, 000h, 000h
 _g_render_lookup_span_table LABEL BYTE
     DB 000h, 000h, 000h, 000h
-_g_FtRasterizerBlendedSpanEdgeState LABEL BYTE
+_g_raster_blended_span_edge_state LABEL BYTE
     DB 000h, 000h, 000h, 000h
 _DATA ENDS
 END

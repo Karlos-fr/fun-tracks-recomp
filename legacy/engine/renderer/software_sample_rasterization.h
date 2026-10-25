@@ -84,22 +84,22 @@ int32_t ft_render_compute_raster_sample_edge_slope_q8(
     int32_t y0,
     int32_t x1,
     int32_t y1);
-void FtRuntimeConfigureSoftwareRasterizerSamplingKernel(void);
+void ft_raster_configure_sampling_kernel(void);
 
 /* Register-ABI kernels: EDI destination, ESI pixel count, ECX accumulator,
  * EBX source coordinate (and EAX blend edge state for the blended span). */
-extern void DrawSoftwareRasterizerBlendedSampleSpanRegisterKernel(
+extern void ft_raster_draw_blended_sample_span_kernel(
     FtAddress32 destination,
     int32_t pixel_count,
     uint32_t sampling_accumulator,
     uint32_t source_coordinate,
     FtAddress32 blend_edge_state);
-extern void DrawSoftwareRasterizerSampleSpanRegisterKernel(
+extern void ft_raster_draw_sample_span_kernel(
     FtAddress32 destination,
     int32_t pixel_count,
     uint32_t sampling_accumulator,
     uint32_t source_coordinate);
-extern void FtRuntimeConfigureSoftwareRasterizerLookupSamplingKernel(void);
+extern void ft_raster_configure_lookup_sampling_kernel(void);
 
 /*
  * Raster edge kernels generated into the fixed renderer code arena at
@@ -107,11 +107,11 @@ extern void FtRuntimeConfigureSoftwareRasterizerLookupSamplingKernel(void);
  * output buffer and ESI is the eight-DWORD edge state beginning at
  * 0x0051AA28. No calculation is performed in assembly here.
  */
-extern void FtRuntimeRasterSampleBeginKernel(void);
-extern void FtRuntimeRasterSampleEdgeC00Kernel(void);
-extern void FtRuntimeRasterSampleEdgeC40Kernel(void);
-extern void FtRuntimeRasterLookupEdge7FA0Kernel(void);
-extern void FtRuntimeRasterLookupEdge80C0Kernel(void);
+extern void ft_raster_begin_sample_triangle_kernel(void);
+extern void ft_raster_walk_sampled_edge_kernel(void);
+extern void ft_raster_walk_blend_edge_kernel(void);
+extern void ft_raster_walk_clipped_sampled_edge_kernel(void);
+extern void ft_raster_walk_clipped_blend_edge_kernel(void);
 
 extern FtAddress32 malloc(uint32_t size);
 
@@ -121,20 +121,20 @@ extern FtAddress32 g_render_sample_upper_edge;
 extern FtAddress32 g_render_sample_long_edge;
 extern FtAddress32 g_render_sample_lower_edge;
 
-extern int32_t g_FtRasterSampleVertex0X;
-extern int32_t g_FtRasterSampleVertex0Y;
-extern int32_t g_FtRasterSampleVertex1X;
-extern int32_t g_FtRasterSampleVertex1Y;
-extern int32_t g_FtRasterSampleVertex2X;
-extern int32_t g_FtRasterSampleVertex2Y;
-extern int32_t g_FtRasterSampleVertex0A;
-extern int32_t g_FtRasterSampleVertex0B;
-extern int32_t g_FtRasterSampleVertex1A;
-extern int32_t g_FtRasterSampleVertex1B;
-extern int32_t g_FtRasterSampleVertex2A;
-extern int32_t g_FtRasterSampleVertex2B;
-extern int32_t g_FtRasterSampleDeltaA;
-extern int32_t g_FtRasterSampleDeltaB;
+extern int32_t g_raster_sample_vertex0_x;
+extern int32_t g_raster_sample_vertex0_y;
+extern int32_t g_raster_sample_vertex1_x;
+extern int32_t g_raster_sample_vertex1_y;
+extern int32_t g_raster_sample_vertex2_x;
+extern int32_t g_raster_sample_vertex2_y;
+extern int32_t g_raster_sample_vertex0_a;
+extern int32_t g_raster_sample_vertex0_b;
+extern int32_t g_raster_sample_vertex1_a;
+extern int32_t g_raster_sample_vertex1_b;
+extern int32_t g_raster_sample_vertex2_a;
+extern int32_t g_raster_sample_vertex2_b;
+extern int32_t g_raster_sample_delta_a;
+extern int32_t g_raster_sample_delta_b;
 
 /* These eight words are consumed by the runtime ASM kernels. */
 extern int32_t g_render_raster_sample_edge_x0[8];

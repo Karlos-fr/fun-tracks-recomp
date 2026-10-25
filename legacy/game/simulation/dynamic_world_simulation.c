@@ -174,7 +174,7 @@ void ft_sim_update_dynamic_world_objects(void)
                     car->is_recovering_crash == zero &&
                     car->is_recovering_drowned == zero &&
                     car->has_finished == zero) {
-                    EmitCarDynamicParticleEffects(car_index);
+                    ft_sim_emit_car_dynamic_particle_effects(car_index);
                 }
                 car_offset += FT_DYNAMIC_WORLD_OBJECT_UPDATE_CAR_STATE_STRIDE;
                 ++car_index;

@@ -8,33 +8,33 @@
 .586
 .387
 OPTION CASEMAP:NONE
-PUBLIC _CdpDecodeEndOfFrame
-PUBLIC _CdpDecodeEscapedLiteral
-PUBLIC _CdpDecodeFillLongRun
-PUBLIC _CdpDecodeFillRun
-PUBLIC _CdpDecodeLiteralPixel
-PUBLIC _CdpDecodeSkip2
-PUBLIC _CdpDecodeSkip3
-PUBLIC _CdpDecodeSkip4
-PUBLIC _CdpDecodeSkip5
-PUBLIC _CdpDecodeSkipByteCount
-PUBLIC _CdpDecodeSkipWordCount
-PUBLIC _DecodeCdpFrameRegisterKernel
-PUBLIC _g_FtCdpDecodeDispatchTable
-PUBLIC _g_FtCdpDecodeKernelDecoder
+PUBLIC _ft_gfx_cdp_decode_end_of_frame
+PUBLIC _ft_gfx_cdp_decode_escaped_literal
+PUBLIC _ft_gfx_cdp_decode_fill_long_run
+PUBLIC _ft_gfx_cdp_decode_fill_run
+PUBLIC _ft_gfx_cdp_decode_literal_pixel
+PUBLIC _ft_gfx_cdp_decode_skip_2
+PUBLIC _ft_gfx_cdp_decode_skip_3
+PUBLIC _ft_gfx_cdp_decode_skip_4
+PUBLIC _ft_gfx_cdp_decode_skip_5
+PUBLIC _ft_gfx_cdp_decode_skip_byte_count
+PUBLIC _ft_gfx_cdp_decode_skip_word_count
+PUBLIC _ft_gfx_decode_cdp_frame_kernel
+PUBLIC _g_gfx_cdp_decode_dispatch_table
+PUBLIC _g_gfx_cdp_decode_kernel_decoder
 _DATA SEGMENT DWORD PUBLIC FLAT 'DATA'
 ASSUME CS:FLAT, DS:FLAT, ES:FLAT, SS:FLAT
-_DecodeCdpFrameRegisterKernel:
+_ft_gfx_decode_cdp_frame_kernel:
     pushad
-    mov dword ptr [_g_FtCdpDecodeKernelDecoder], eax
+    mov dword ptr [_g_gfx_cdp_decode_kernel_decoder], eax
     mov esi, dword ptr [eax + 1Eh]
     mov edi, dword ptr [eax + 4]
     mov eax, 0
-    mov ecx, offset _g_FtCdpDecodeDispatchTable
+    mov ecx, offset _g_gfx_cdp_decode_dispatch_table
     mov al, byte ptr [esi]
     inc esi
     jmp dword ptr [ecx + eax*4]
-_CdpDecodeEscapedLiteral:
+_ft_gfx_cdp_decode_escaped_literal:
     mov dl, byte ptr [esi]
     inc esi
     mov byte ptr [edi], dl
@@ -42,27 +42,27 @@ _CdpDecodeEscapedLiteral:
     mov al, byte ptr [esi]
     inc esi
     jmp dword ptr [ecx + eax*4]
-_CdpDecodeSkip2:
+_ft_gfx_cdp_decode_skip_2:
     add edi, 2
     mov al, byte ptr [esi]
     inc esi
     jmp dword ptr [ecx + eax*4]
-_CdpDecodeSkip3:
+_ft_gfx_cdp_decode_skip_3:
     add edi, 3
     mov al, byte ptr [esi]
     inc esi
     jmp dword ptr [ecx + eax*4]
-_CdpDecodeSkip4:
+_ft_gfx_cdp_decode_skip_4:
     add edi, 4
     mov al, byte ptr [esi]
     inc esi
     jmp dword ptr [ecx + eax*4]
-_CdpDecodeSkip5:
+_ft_gfx_cdp_decode_skip_5:
     add edi, 5
     mov al, byte ptr [esi]
     inc esi
     jmp dword ptr [ecx + eax*4]
-_CdpDecodeSkipByteCount:
+_ft_gfx_cdp_decode_skip_byte_count:
     mov edx, 0
     mov dl, byte ptr [esi]
     inc esi
@@ -70,7 +70,7 @@ _CdpDecodeSkipByteCount:
     mov al, byte ptr [esi]
     inc esi
     jmp dword ptr [ecx + eax*4]
-_CdpDecodeSkipWordCount:
+_ft_gfx_cdp_decode_skip_word_count:
     mov edx, 0
     mov dx, word ptr [esi]
     add esi, 2
@@ -78,7 +78,7 @@ _CdpDecodeSkipWordCount:
     mov al, byte ptr [esi]
     inc esi
     jmp dword ptr [ecx + eax*4]
-_CdpDecodeFillRun:
+_ft_gfx_cdp_decode_fill_run:
     mov dx, word ptr [esi]
     add esi, 2
 L00499B29:
@@ -89,7 +89,7 @@ L00499B29:
     mov al, byte ptr [esi]
     inc esi
     jmp dword ptr [ecx + eax*4]
-_CdpDecodeFillLongRun:
+_ft_gfx_cdp_decode_fill_long_run:
     mov dx, word ptr [esi]
     add esi, 2
     mov al, byte ptr [esi]
@@ -102,14 +102,14 @@ L00499B3F:
     mov al, byte ptr [esi]
     inc esi
     jmp dword ptr [ecx + eax*4]
-_CdpDecodeLiteralPixel:
+_ft_gfx_cdp_decode_literal_pixel:
     mov byte ptr [edi], al
     inc edi
     mov al, byte ptr [esi]
     inc esi
     jmp dword ptr [ecx + eax*4]
-_CdpDecodeEndOfFrame:
-    mov edi, dword ptr [_g_FtCdpDecodeKernelDecoder]
+_ft_gfx_cdp_decode_end_of_frame:
+    mov edi, dword ptr [_g_gfx_cdp_decode_kernel_decoder]
     mov dword ptr [edi + 1Eh], esi
     inc word ptr [edi + 14h]
     mov ax, word ptr [edi + 8]
@@ -127,264 +127,264 @@ L00499B86:
     popad
     mov eax, 1
     ret
-_g_FtCdpDecodeDispatchTable LABEL BYTE
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeLiteralPixel
-    DD _CdpDecodeEscapedLiteral
-    DD _CdpDecodeSkip2
-    DD _CdpDecodeSkip3
-    DD _CdpDecodeSkip4
-    DD _CdpDecodeSkip5
-    DD _CdpDecodeSkipByteCount
-    DD _CdpDecodeSkipWordCount
-    DD _CdpDecodeFillRun
-    DD _CdpDecodeFillLongRun
-    DD _CdpDecodeEndOfFrame
-_g_FtCdpDecodeKernelDecoder LABEL BYTE
+_g_gfx_cdp_decode_dispatch_table LABEL BYTE
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_literal_pixel
+    DD _ft_gfx_cdp_decode_escaped_literal
+    DD _ft_gfx_cdp_decode_skip_2
+    DD _ft_gfx_cdp_decode_skip_3
+    DD _ft_gfx_cdp_decode_skip_4
+    DD _ft_gfx_cdp_decode_skip_5
+    DD _ft_gfx_cdp_decode_skip_byte_count
+    DD _ft_gfx_cdp_decode_skip_word_count
+    DD _ft_gfx_cdp_decode_fill_run
+    DD _ft_gfx_cdp_decode_fill_long_run
+    DD _ft_gfx_cdp_decode_end_of_frame
+_g_gfx_cdp_decode_kernel_decoder LABEL BYTE
     DB 00h, 00h, 00h, 00h
 _DATA ENDS
 END

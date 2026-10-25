@@ -9,7 +9,10 @@ param([string]$Root = (Split-Path -Parent $PSScriptRoot))
 
 $rules = @(
     @{ Name = 'nom tiré d''une adresse (ObservedAbsoluteData, OpaqueZeroFillRegion)'; Pattern = 'ObservedAbsoluteData|OpaqueZeroFillRegion|ObservedDataBlock|ObservedInitializedBlock' },
-    @{ Name = 'nom contenant une adresse hexadécimale'; Pattern = '\b[A-Za-z_]\w*?(?:_|By|Offset)(?:0x)?[0-9A-Fa-f]{6,8}\b' },
+    @{ Name = 'nom contenant une adresse hexadécimale'; Pattern = '\b[A-Za-z_]\w*?(?:_|By|Offset)(?:0x)?[0-9A-Fa-f]{6,8}\b|\b[A-Za-z_]\w*[a-z][0-9A-F]{6,8}\b' },
+    @{ Name = 'donnée nommée à la façon du decomp (g_Ft..., au lieu de g_<module>_<nom>)'; Pattern = '\bg_[A-Z]\w*' },
+    @{ Name = 'marqueur du decomp (à convertir en « Origine : »)'; Pattern = '//\s*(?:FUNCTION|GLOBAL|STUB|LIBRARY|ABI BRIDGE):\s*FUNWIN' },
+    @{ Name = 'fonction nommée à la façon du decomp (ft_<module>_..., ou verbe_objet si static)'; Pattern = '^(?!.*\bFT_DLLIMPORT\b)(?!.*\b(?:DirectSoundCreate|DirectInput8Create|DirectDrawCreate|DirectPlayCreate)\b)(?!\s*(?:return|else|typedef|case|goto)\b)\s*(?:[A-Za-z_]\w*\s+(?:\*\s*)*){1,5}\**\s*(?!WinMain\b)[A-Z][a-z][A-Za-z0-9]*\s*\(' },
     @{ Name = 'accès par décalage brut (FT_LONG_AT, FT_DWORD_AT, ...)'; Pattern = '\bFT_(?:LONG|DWORD|WORD|BYTE|DOUBLE|FLOAT)_(?:AT|IN)\s*\(' },
     @{ Name = 'champ sans nom (field_XX, unknown_XX)'; Pattern = '\b(?:field|unknown|unk|pad)_[0-9A-Fa-f]+\b' },
     @{ Name = 'structure, union ou enum anonyme'; Pattern = '\b(?:struct|union|enum)\s*\{' },

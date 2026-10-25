@@ -17,12 +17,12 @@ PUBLIC _FtRuntimeRasterClipEdge8270Kernel
 PUBLIC _FtRuntimeRasterClipRight8489Kernel
 PUBLIC _FtRuntimeRasterLineStep81E0Kernel
 PUBLIC _FtRuntimeRasterLineStep8220Kernel
-PUBLIC _FtRuntimeRasterLookupEdge7FA0Kernel
-PUBLIC _FtRuntimeRasterLookupEdge80C0Kernel
+PUBLIC _ft_raster_walk_clipped_sampled_edge_kernel
+PUBLIC _ft_raster_walk_clipped_blend_edge_kernel
 PUBLIC _FtRuntimeRasterPrepareEdge84D0Kernel
-PUBLIC _FtRuntimeRasterSampleBeginKernel
-PUBLIC _FtRuntimeRasterSampleEdgeC00Kernel
-PUBLIC _FtRuntimeRasterSampleEdgeC40Kernel
+PUBLIC _ft_raster_begin_sample_triangle_kernel
+PUBLIC _ft_raster_walk_sampled_edge_kernel
+PUBLIC _ft_raster_walk_blend_edge_kernel
 EXTERN _FtKernelAddress_004BADAC:BYTE
 EXTERN _FtKernelAddress_004BADB0:BYTE
 EXTERN _FtKernelAddress_004BADB4:BYTE
@@ -74,9 +74,9 @@ EXTERN _FtKernelAddress_004BAED0:BYTE
 EXTERN _FtKernelAddress_004BAED4:BYTE
 EXTERN _FtKernelAddress_004BAEDC:BYTE
 EXTERN _FtKernelAddress_004BAEE0:BYTE
-EXTERN _g_FtRasterSampleDeltaA:BYTE
-EXTERN _g_FtRasterSampleDeltaB:BYTE
-EXTERN _g_FtRasterSampleVertex0X:BYTE
+EXTERN _g_raster_sample_delta_a:BYTE
+EXTERN _g_raster_sample_delta_b:BYTE
+EXTERN _g_raster_sample_vertex0_x:BYTE
 EXTERN _g_render_mirror_viewport_bottom:BYTE
 EXTERN _g_render_mirror_viewport_bottom_fixed8:BYTE
 EXTERN _g_render_mirror_viewport_right_fixed8:BYTE
@@ -84,8 +84,8 @@ EXTERN _g_render_mirror_viewport_top:BYTE
 EXTERN _g_render_mirror_viewport_top_fixed8:BYTE
 code SEGMENT PARA PUBLIC FLAT 'DATA'
 ASSUME CS:FLAT, DS:FLAT, ES:FLAT, SS:FLAT
-_FtRuntimeRasterSampleBeginKernel:
-    mov ebx, offset _g_FtRasterSampleVertex0X
+_ft_raster_begin_sample_triangle_kernel:
+    mov ebx, offset _g_raster_sample_vertex0_x
     mov eax, dword ptr [ebx + 0Ch]
     sub eax, dword ptr [ebx + 4]
     mov dword ptr [_FtKernelAddress_004BADEC], eax
@@ -143,7 +143,7 @@ L005D7B2C:
     sar edx, 10h
     shl eax, 10h
     idiv dword ptr [_FtKernelAddress_004BADF4]
-    mov dword ptr [_g_FtRasterSampleDeltaA], eax
+    mov dword ptr [_g_raster_sample_delta_a], eax
     neg eax
     sar eax, 3
     mov edx, eax
@@ -168,7 +168,7 @@ L005D7B2C:
     sar edx, 10h
     shl eax, 10h
     idiv dword ptr [_FtKernelAddress_004BADF4]
-    mov dword ptr [_g_FtRasterSampleDeltaB], eax
+    mov dword ptr [_g_raster_sample_delta_b], eax
     neg eax
     sar eax, 3
     mov edx, eax
@@ -189,7 +189,7 @@ L005D7B2C:
     ret
     xchg ebx, ebx
     xchg ebx, ebx
-_FtRuntimeRasterSampleEdgeC00Kernel:
+_ft_raster_walk_sampled_edge_kernel:
     push ebp
     mov edx, dword ptr [esi + 4]
     sar edx, 8
@@ -213,7 +213,7 @@ L005D7C39:
     xchg ebx, ebx
     xchg ebx, ebx
     nop
-_FtRuntimeRasterSampleEdgeC40Kernel:
+_ft_raster_walk_blend_edge_kernel:
     push ebp
     mov edx, dword ptr [esi + 4]
     sar edx, 8
@@ -501,7 +501,7 @@ _FtKernelAddress_005D7F93:
     xchg ebx, ebx
     xchg ebx, ebx
     nop
-_FtRuntimeRasterLookupEdge7FA0Kernel:
+_ft_raster_walk_clipped_sampled_edge_kernel:
     push ebp
     mov eax, dword ptr [esi + 0Ch]
     cmp dword ptr [_g_render_mirror_viewport_top_fixed8], eax
@@ -586,7 +586,7 @@ _FtKernelAddress_005D80B8:
     xchg ebx, ebx
     xchg ebx, ebx
     xchg ebx, ebx
-_FtRuntimeRasterLookupEdge80C0Kernel:
+_ft_raster_walk_clipped_blend_edge_kernel:
     push ebp
     mov eax, dword ptr [esi + 0Ch]
     cmp dword ptr [_g_render_mirror_viewport_top_fixed8], eax
@@ -792,12 +792,12 @@ L005D830B:
     mov ecx, dword ptr [esi + 8]
     sub ecx, dword ptr [_g_render_mirror_viewport_right_fixed8]
     mov eax, ecx
-    imul dword ptr [_g_FtRasterSampleDeltaA]
+    imul dword ptr [_g_raster_sample_delta_a]
     mov ax, dx
     ror eax, 10h
     sub dword ptr [esi + 18h], eax
     mov eax, ecx
-    imul dword ptr [_g_FtRasterSampleDeltaB]
+    imul dword ptr [_g_raster_sample_delta_b]
     mov ax, dx
     ror eax, 10h
     sub dword ptr [esi + 1Ch], eax
@@ -844,12 +844,12 @@ L005D83D3:
     mov ecx, dword ptr [esi]
     sub ecx, dword ptr [_g_render_mirror_viewport_right_fixed8]
     mov eax, ecx
-    imul dword ptr [_g_FtRasterSampleDeltaA]
+    imul dword ptr [_g_raster_sample_delta_a]
     mov ax, dx
     ror eax, 10h
     sub dword ptr [esi + 10h], eax
     mov eax, ecx
-    imul dword ptr [_g_FtRasterSampleDeltaB]
+    imul dword ptr [_g_raster_sample_delta_b]
     mov ax, dx
     ror eax, 10h
     sub dword ptr [esi + 14h], eax
@@ -908,12 +908,12 @@ _FtRuntimeRasterClipRight8489Kernel:
     mov ecx, dword ptr [esi + 8]
     sub ecx, dword ptr [_g_render_mirror_viewport_right_fixed8]
     mov eax, ecx
-    imul dword ptr [_g_FtRasterSampleDeltaA]
+    imul dword ptr [_g_raster_sample_delta_a]
     mov ax, dx
     ror eax, 10h
     sub dword ptr [esi + 18h], eax
     mov eax, ecx
-    imul dword ptr [_g_FtRasterSampleDeltaB]
+    imul dword ptr [_g_raster_sample_delta_b]
     mov ax, dx
     ror eax, 10h
     sub dword ptr [esi + 1Ch], eax

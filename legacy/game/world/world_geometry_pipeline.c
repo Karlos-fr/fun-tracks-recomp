@@ -198,7 +198,7 @@ long ft_track_serialize_world_geometry_to_file(
 }
 
 /* Add a record whose edge goes down from y_04 when it crosses the cell. */
-static __inline void CollectDescendingGeometryRecord(
+static __inline void collect_descending_geometry_record(
     FtWorldGeometryCellSubmission *output, FtWorldGeometryRecordPartial *record,
     long min_x, long scan_y, long span)
 {
@@ -250,7 +250,7 @@ static __inline void CollectDescendingGeometryRecord(
 }
 
 /* Add a record whose edge goes up to y_04 when it crosses the cell. */
-static __inline void CollectAscendingGeometryRecord(
+static __inline void collect_ascending_geometry_record(
     FtWorldGeometryCellSubmission *output, FtWorldGeometryRecordPartial *record,
     long min_x, long scan_y, long span)
 {
@@ -407,9 +407,9 @@ void ft_track_collect_visible_world_geometry_records(
          ++record) {
         span = record->span_10;
         if (span > 0) {
-            CollectDescendingGeometryRecord(output, record, min_x, scan_y, span);
+            collect_descending_geometry_record(output, record, min_x, scan_y, span);
         } else {
-            CollectAscendingGeometryRecord(output, record, min_x, scan_y, span);
+            collect_ascending_geometry_record(output, record, min_x, scan_y, span);
         }
     }
 }

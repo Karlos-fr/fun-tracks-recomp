@@ -17,18 +17,6 @@ extern long ft_app_initialize_renderer_interaction_state(void);
 
 
 #define g_display_dimensions ((FtDisplayDimensionPair *)g_display_dimensions)
-#define g_FtInitialMenuObjectTable ((unsigned long *)g_menu_pages)
-#define g_FtDefaultConfigurationWords ((unsigned long *)g_app_default_configuration_word_storage)
-#define g_FtConfigurationWords ((unsigned long *)&g_settings_menu.track_records[0].race.names[0][0])
-#define g_FtRendererSharedState (*(unsigned long *)&g_gfx_is_sound_queue_enabled)
-#define g_FtRendererDefaultObject g_menu_root_page
-#define g_FtRendererTransitionCallbacks (*(unsigned long *)&g_menu_transition_callbacks)
-#define g_FtRendererSharedStatePointer (*(unsigned long *)&g_menu_sound_queue_flag_address)
-#define g_FtDisplayModeIndex (*(unsigned long *)&g_gfx_display_mode_index)
-#define g_FtComplementaryInputMode (*(uint32_t *)&g_settings_menu.screen_size)
-#define g_FtInputMode (*(uint32_t *)&g_settings_menu.view_size_index)
-#define g_FtInputSelectionUpperBound (*(uint32_t *)&g_settings_menu.difficulty)
-#define g_FtPersistentInputSelection (*(uint32_t *)&g_settings_menu.unlocked_bonus_car_count)
 /* Original address bindings; these introduce no storage or new owner.
  * Storage with a reconstructed owner is named so the linker relocates it:
  * FT_ADDRESS_OF for values stored or pushed as integers, a byte pointer for

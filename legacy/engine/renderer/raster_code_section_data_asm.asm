@@ -7,20 +7,20 @@
 ; DB lines keep instructions whose MASM encoding differs from the original.
 .586
 OPTION CASEMAP:NONE
-PUBLIC _g_FtRasterSampleVertex0X
-PUBLIC _g_FtRasterSampleVertex0Y
-PUBLIC _g_FtRasterSampleVertex1X
-PUBLIC _g_FtRasterSampleVertex1Y
-PUBLIC _g_FtRasterSampleVertex2X
-PUBLIC _g_FtRasterSampleVertex2Y
-PUBLIC _g_FtRasterSampleVertex0A
-PUBLIC _g_FtRasterSampleVertex0B
-PUBLIC _g_FtRasterSampleVertex1A
-PUBLIC _g_FtRasterSampleVertex1B
-PUBLIC _g_FtRasterSampleVertex2A
-PUBLIC _g_FtRasterSampleVertex2B
-PUBLIC _g_FtRasterSampleDeltaA
-PUBLIC _g_FtRasterSampleDeltaB
+PUBLIC _g_raster_sample_vertex0_x
+PUBLIC _g_raster_sample_vertex0_y
+PUBLIC _g_raster_sample_vertex1_x
+PUBLIC _g_raster_sample_vertex1_y
+PUBLIC _g_raster_sample_vertex2_x
+PUBLIC _g_raster_sample_vertex2_y
+PUBLIC _g_raster_sample_vertex0_a
+PUBLIC _g_raster_sample_vertex0_b
+PUBLIC _g_raster_sample_vertex1_a
+PUBLIC _g_raster_sample_vertex1_b
+PUBLIC _g_raster_sample_vertex2_a
+PUBLIC _g_raster_sample_vertex2_b
+PUBLIC _g_raster_sample_delta_a
+PUBLIC _g_raster_sample_delta_b
 PUBLIC _g_render_raster_unread_word_a
 PUBLIC _g_render_raster_unread_word_b
 PUBLIC _FtKernelAddress_004BADAC
@@ -77,33 +77,33 @@ PUBLIC _FtKernelAddress_004BAEE0
 _DATA SEGMENT DWORD PUBLIC FLAT 'DATA'
 ASSUME CS:FLAT, DS:FLAT, ES:FLAT, SS:FLAT
 ; 0x004BAD6C-0x004BADAB: sample triangle state read by the C rasterizer
-_g_FtRasterSampleVertex0X LABEL BYTE
+_g_raster_sample_vertex0_x LABEL BYTE
     DB 000h, 000h, 000h, 000h
-_g_FtRasterSampleVertex0Y LABEL BYTE
+_g_raster_sample_vertex0_y LABEL BYTE
     DB 000h, 000h, 000h, 000h
-_g_FtRasterSampleVertex1X LABEL BYTE
+_g_raster_sample_vertex1_x LABEL BYTE
     DB 000h, 000h, 000h, 000h
-_g_FtRasterSampleVertex1Y LABEL BYTE
+_g_raster_sample_vertex1_y LABEL BYTE
     DB 000h, 000h, 000h, 000h
-_g_FtRasterSampleVertex2X LABEL BYTE
+_g_raster_sample_vertex2_x LABEL BYTE
     DB 000h, 000h, 000h, 000h
-_g_FtRasterSampleVertex2Y LABEL BYTE
+_g_raster_sample_vertex2_y LABEL BYTE
     DB 000h, 000h, 000h, 000h
-_g_FtRasterSampleVertex0A LABEL BYTE
+_g_raster_sample_vertex0_a LABEL BYTE
     DB 000h, 000h, 000h, 000h
-_g_FtRasterSampleVertex0B LABEL BYTE
+_g_raster_sample_vertex0_b LABEL BYTE
     DB 000h, 000h, 000h, 000h
-_g_FtRasterSampleVertex1A LABEL BYTE
+_g_raster_sample_vertex1_a LABEL BYTE
     DB 000h, 000h, 000h, 000h
-_g_FtRasterSampleVertex1B LABEL BYTE
+_g_raster_sample_vertex1_b LABEL BYTE
     DB 000h, 000h, 000h, 000h
-_g_FtRasterSampleVertex2A LABEL BYTE
+_g_raster_sample_vertex2_a LABEL BYTE
     DB 000h, 000h, 000h, 000h
-_g_FtRasterSampleVertex2B LABEL BYTE
+_g_raster_sample_vertex2_b LABEL BYTE
     DB 000h, 000h, 000h, 000h
-_g_FtRasterSampleDeltaA LABEL BYTE
+_g_raster_sample_delta_a LABEL BYTE
     DB 000h, 000h, 000h, 000h
-_g_FtRasterSampleDeltaB LABEL BYTE
+_g_raster_sample_delta_b LABEL BYTE
     DB 000h, 000h, 000h, 000h
 _g_render_raster_unread_word_a LABEL BYTE
     DB 000h, 000h, 000h, 000h

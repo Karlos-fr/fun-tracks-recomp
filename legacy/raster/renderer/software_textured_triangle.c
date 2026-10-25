@@ -70,8 +70,8 @@ void ft_raster_rasterize_textured_triangle(long *vertex)
     yc = vertex[c + 1];
     ya = vertex[a + 1];
 
-    if (((g_FtRendererClipMaximumYFixed - yc) | (g_FtRendererClipMaximumXFixed - g_raster_triangle_max_x)
-         | (ya - g_FtRendererClipMinimumYFixed) | (g_raster_triangle_min_x - g_FtRendererClipMinimumXFixed)) >= 0) {
+    if (((g_raster_clip_max_y_fixed - yc) | (g_raster_clip_max_x_fixed - g_raster_triangle_max_x)
+         | (ya - g_raster_clip_min_y_fixed) | (g_raster_triangle_min_x - g_raster_clip_min_x_fixed)) >= 0) {
         g_raster_triangle_texture = vertex[8];
         g_raster_triangle_a_x = vertex[a];
         g_raster_triangle_a_y = vertex[a + 1];
@@ -248,8 +248,8 @@ void ft_raster_rasterize_textured_triangle(long *vertex)
     }
 
     /* The other orientation of the triangle against the clip rectangle. */
-    if (((g_FtRendererClipMaximumXFixed - g_raster_triangle_min_x) | (g_FtRendererClipMaximumYFixed - ya)
-         | (yc - g_FtRendererClipMinimumYFixed) | (g_raster_triangle_max_x - g_FtRendererClipMinimumXFixed)) >= 0) {
+    if (((g_raster_clip_max_x_fixed - g_raster_triangle_min_x) | (g_raster_clip_max_y_fixed - ya)
+         | (yc - g_raster_clip_min_y_fixed) | (g_raster_triangle_max_x - g_raster_clip_min_x_fixed)) >= 0) {
         g_raster_triangle_texture = vertex[8];
         g_raster_triangle_a_x = vertex[a];
         g_raster_triangle_a_y = vertex[a + 1];

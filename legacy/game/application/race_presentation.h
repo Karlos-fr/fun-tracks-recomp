@@ -200,9 +200,6 @@ extern FtAddress32 g_race_car_wheel_transforms;
 extern long g_app_observed_car_switch_delay;
 extern int32_t g_sim_active_car_count;
 extern FtAddress32 g_gfx_byte_band_lookup_base;
-extern double g_D2;
-extern double g_DHalf;
-extern double g_DThreeQuarters;
 extern char g_app_localized_pause_menu_texts[6][7][30];
 extern unsigned long g_race_color_lookup_table;
 extern long g_race_cd_track_number;
@@ -221,9 +218,7 @@ extern char g_app_restart_prompt_text_by_language[180];
 extern int32_t g_ui_confirmation_prompt_mode;
 extern int32_t g_race_result_row_count;
 extern long g_game_mode7_confirm_enabled;
-extern long g_PerCarRecordProcessed[];
-extern long g_ChampionshipThresholdA[6];
-extern long g_ChampionshipThresholdB[6];
+extern long g_race_is_best_time_recorded[];
 extern char g_app_track_results_title_by_language[184];
 extern char g_app_track_score_title_by_language[184];
 extern char g_app_total_score_title_by_language[184];
@@ -314,7 +309,7 @@ void ft_app_render_timed_messages(void);
 #endif
 
 /* Championship threshold table at 0x005A2070, [tier][slot]; the two tiers
- * are also visible above as g_ChampionshipThresholdA/B.  Declared last on
+ * were once also declared as two separate six-entry tables.  Declared last on
  * purpose: moving this name earlier changes the register allocation of
  * ft_app_format_race_time (0x004408E0) and makes it non-exact. */
 

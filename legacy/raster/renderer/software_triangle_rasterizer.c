@@ -43,13 +43,13 @@ long g_raster_scan_delta_y_23;
 #define Z3 (*(long *)(g_render_triangle_rasterizer_state + 72))
 #define U3 (*(long *)(g_render_triangle_rasterizer_state + 76))
 #define V3 (*(long *)(g_render_triangle_rasterizer_state + 80))
-#define DU13 (*(long *)((g_FtTriangleScanWorkspace.bytes + 0x80) + 24))
-#define DV13 (*(long *)((g_FtTriangleScanWorkspace.bytes + 0x80) + 28))
+#define DU13 (*(long *)((g_raster_triangle_scan_workspace.bytes + 0x80) + 24))
+#define DV13 (*(long *)((g_raster_triangle_scan_workspace.bytes + 0x80) + 28))
 /* This ordinary store lets MSVC schedule the second depth load before it. */
-#define DU12 (*(long *)((g_FtTriangleScanWorkspace.bytes + 0x80) + 32))
-#define DV12 (*(long *)((g_FtTriangleScanWorkspace.bytes + 0x80) + 36))
-#define DZ13 (*(long *)((g_FtTriangleScanWorkspace.bytes + 0x80) + 40))
-#define DZ12 (*(long *)((g_FtTriangleScanWorkspace.bytes + 0x80) + 44))
+#define DU12 (*(long *)((g_raster_triangle_scan_workspace.bytes + 0x80) + 32))
+#define DV12 (*(long *)((g_raster_triangle_scan_workspace.bytes + 0x80) + 36))
+#define DZ13 (*(long *)((g_raster_triangle_scan_workspace.bytes + 0x80) + 40))
+#define DZ12 (*(long *)((g_raster_triangle_scan_workspace.bytes + 0x80) + 44))
 #define DU23 (*(long *)(g_render_triangle_rasterizer_state + 8))
 #define DV23 (*(long *)(g_render_triangle_rasterizer_state + 12))
 #define DZ23 g_raster_scan_delta_z_23
@@ -59,26 +59,26 @@ long g_raster_scan_delta_y_23;
 #define PIXEL_Y2 (*(long *)(g_render_triangle_rasterizer_state + 100))
 #define PIXEL_SPAN12 (*(long *)(g_render_triangle_rasterizer_state + 0))
 #define PIXEL_SPAN23 (*(long *)(g_render_triangle_rasterizer_state + 4))
-#define SLOPE13 (*(float *)((g_FtTriangleScanWorkspace.bytes + 0x80) + 0))
-#define SLOPE12 (*(float *)((g_FtTriangleScanWorkspace.bytes + 0x80) + 4))
+#define SLOPE13 (*(float *)((g_raster_triangle_scan_workspace.bytes + 0x80) + 0))
+#define SLOPE12 (*(float *)((g_raster_triangle_scan_workspace.bytes + 0x80) + 4))
 #define SLOPE23 (*(float *)(g_render_triangle_rasterizer_state + 108))
-#define LENGTH13_Z (*(float *)((g_FtTriangleScanWorkspace.bytes + 0x80) + 8))
-#define NEG_DZ13 (*(float *)((g_FtTriangleScanWorkspace.bytes + 0x80) + 12))
-#define LENGTH12_Z (*(float *)((g_FtTriangleScanWorkspace.bytes + 0x80) + 16))
-#define NEG_DZ12 (*(float *)((g_FtTriangleScanWorkspace.bytes + 0x80) + 20))
+#define LENGTH13_Z (*(float *)((g_raster_triangle_scan_workspace.bytes + 0x80) + 8))
+#define NEG_DZ13 (*(float *)((g_raster_triangle_scan_workspace.bytes + 0x80) + 12))
+#define LENGTH12_Z (*(float *)((g_raster_triangle_scan_workspace.bytes + 0x80) + 16))
+#define NEG_DZ12 (*(float *)((g_raster_triangle_scan_workspace.bytes + 0x80) + 20))
 #define LENGTH23_Z (*(float *)(g_render_triangle_rasterizer_state + 120))
 #define NEG_DZ23 (*(float *)(g_render_triangle_rasterizer_state + 116))
-#define LENGTH_SLOPE13 (*(float *)((g_FtTriangleScanWorkspace.bytes + 0x48) + 12))
-#define LENGTH_SLOPE12 (*(float *)((g_FtTriangleScanWorkspace.bytes + 0x48) + 24))
+#define LENGTH_SLOPE13 (*(float *)((g_raster_triangle_scan_workspace.bytes + 0x48) + 12))
+#define LENGTH_SLOPE12 (*(float *)((g_raster_triangle_scan_workspace.bytes + 0x48) + 24))
 #define LENGTH_SLOPE23 (*(float *)(g_render_triangle_rasterizer_state + 112))
-#define SIDE_FLAG (*(long *)((g_FtTriangleScanWorkspace.bytes + 0x80) + 48))
+#define SIDE_FLAG (*(long *)((g_raster_triangle_scan_workspace.bytes + 0x80) + 48))
 #define FT_SCAN_STATE ((long *)g_render_triangle_rasterizer_state)
-#define FT_SCAN_PRIMARY_LONG ((long *)(g_FtTriangleScanWorkspace.bytes + 0x48))
-#define FT_SCAN_PRIMARY_COPY ((long *)(g_FtTriangleScanWorkspace.bytes + 0x48))
-#define FT_SCAN_PRIMARY_FLOAT ((float *)(g_FtTriangleScanWorkspace.bytes + 0x48))
-#define FT_SCAN_SECONDARY_LONG ((long *)(g_FtTriangleScanWorkspace.bytes + 0x80))
+#define FT_SCAN_PRIMARY_LONG ((long *)(g_raster_triangle_scan_workspace.bytes + 0x48))
+#define FT_SCAN_PRIMARY_COPY ((long *)(g_raster_triangle_scan_workspace.bytes + 0x48))
+#define FT_SCAN_PRIMARY_FLOAT ((float *)(g_raster_triangle_scan_workspace.bytes + 0x48))
+#define FT_SCAN_SECONDARY_LONG ((long *)(g_raster_triangle_scan_workspace.bytes + 0x80))
 #define FT_SOFTWARE_RASTERIZER_STATE ((long *)g_render_triangle_rasterizer_state)
-#define FT_SOFTWARE_TRIANGLE_OUTPUT ((long *)(g_FtTriangleScanWorkspace.bytes + 0xc0))
+#define FT_SOFTWARE_TRIANGLE_OUTPUT ((long *)(g_raster_triangle_scan_workspace.bytes + 0xc0))
 
 /* Origine : 0x004510C0 PrepareSoftwareTriangleEdges. */
 /* Prepare mapping differences, perspective factors, and three edge slopes.
@@ -292,25 +292,25 @@ void ft_raster_sort_software_triangle_vertices(
 }
 
 /* Raw-word captures preserve the second edge's float bits and integer deltas. */
-static __inline void FtCopySecondTriangleEdge(long previous_start, long copied_word)
+static __inline void copy_second_triangle_edge(long previous_start, long copied_word)
 {
     long saved_slope_or_depth;
     long saved_u_or_length;
     /* This existing scalar alias lets MSVC publish the count before the
      * pending x87 result stores, as in the original scan-conversion body. */
     DY23 = previous_start;
-    (*(long *)(g_FtTriangleScanWorkspace.bytes + 0x64)) = copied_word;
-    (*(long *)(g_FtTriangleScanWorkspace.bytes + 0x68)) = FT_SCAN_STATE[12];
+    (*(long *)(g_raster_triangle_scan_workspace.bytes + 0x64)) = copied_word;
+    (*(long *)(g_raster_triangle_scan_workspace.bytes + 0x68)) = FT_SCAN_STATE[12];
     copied_word = FT_SCAN_STATE[13];
     saved_slope_or_depth = FT_SCAN_STATE[27];
-    (*(long *)(g_FtTriangleScanWorkspace.bytes + 0x6c)) = copied_word;
+    (*(long *)(g_raster_triangle_scan_workspace.bytes + 0x6c)) = copied_word;
     copied_word = FT_SCAN_STATE[14];
     saved_u_or_length = FT_SCAN_STATE[2];
-    (*(long *)(g_FtTriangleScanWorkspace.bytes + 0x70)) = copied_word;
+    (*(long *)(g_raster_triangle_scan_workspace.bytes + 0x70)) = copied_word;
     FT_SCAN_SECONDARY_LONG[1] = saved_slope_or_depth;
     copied_word = FT_SCAN_STATE[15];
     saved_slope_or_depth = DZ23;
-    (*(long *)(g_FtTriangleScanWorkspace.bytes + 0x74)) = copied_word;
+    (*(long *)(g_raster_triangle_scan_workspace.bytes + 0x74)) = copied_word;
     FT_SCAN_SECONDARY_LONG[8] = saved_u_or_length;
     copied_word = FT_SCAN_STATE[3];
     saved_u_or_length = FT_SCAN_STATE[30];
@@ -340,13 +340,13 @@ void ft_raster_prepare_software_triangle_scan_conversion(void)
     long first_start;
     long second_start;
 
-    minimum_clip_delta = g_FtRendererClipMinimumYFixed - FT_SCAN_STATE[7];
+    minimum_clip_delta = g_raster_clip_min_y_fixed - FT_SCAN_STATE[7];
     FT_SCAN_STATE[4] = minimum_clip_delta;
     if (minimum_clip_delta < 0) {
         minimum_clip_delta = 0;
     }
 
-    maximum_clip_delta = FT_SCAN_STATE[17] - g_FtRendererClipMaximumYFixed;
+    maximum_clip_delta = FT_SCAN_STATE[17] - g_raster_clip_max_y_fixed;
     FT_SCAN_STATE[5] = maximum_clip_delta;
     if (maximum_clip_delta < 0) {
         maximum_clip_delta = 0;
@@ -382,19 +382,19 @@ void ft_raster_prepare_software_triangle_scan_conversion(void)
             (float)FT_SCAN_PRIMARY_LONG[4] * FT_SCAN_PRIMARY_FLOAT[3];
         /* Scalar views of these five proven words let MSVC reuse EAX for the
          * transient copies, without allocating an additional saved EBP. */
-        (*(long *)(g_FtTriangleScanWorkspace.bytes + 0x64)) = FT_SCAN_STATE[6];
-        (*(long *)(g_FtTriangleScanWorkspace.bytes + 0x68)) = FT_SCAN_STATE[7];
+        (*(long *)(g_raster_triangle_scan_workspace.bytes + 0x64)) = FT_SCAN_STATE[6];
+        (*(long *)(g_raster_triangle_scan_workspace.bytes + 0x68)) = FT_SCAN_STATE[7];
         fractional_step = FT_SCAN_STATE[8];
-        (*(long *)(g_FtTriangleScanWorkspace.bytes + 0x6c)) = fractional_step;
+        (*(long *)(g_raster_triangle_scan_workspace.bytes + 0x6c)) = fractional_step;
         FT_SCAN_PRIMARY_COPY[0] = previous_end;
-        (*(long *)(g_FtTriangleScanWorkspace.bytes + 0x70)) = FT_SCAN_STATE[9];
-        (*(long *)(g_FtTriangleScanWorkspace.bytes + 0x74)) = FT_SCAN_STATE[10];
+        (*(long *)(g_raster_triangle_scan_workspace.bytes + 0x70)) = FT_SCAN_STATE[9];
+        (*(long *)(g_raster_triangle_scan_workspace.bytes + 0x74)) = FT_SCAN_STATE[10];
         if (previous_start > maximum_clip_delta) {
             --previous_end;
             FT_SCAN_PRIMARY_COPY[0] = previous_end;
         }
 
-        PrepareFpuTriangleScanRuntime45390C();
+        ft_raster_prepare_fpu_triangle_scan();
 
         /* Read the span words back after the call, the second span count
          * first since the next test uses it. */
@@ -444,10 +444,10 @@ void ft_raster_prepare_software_triangle_scan_conversion(void)
     /* Here MSVC schedules the count subtraction between the two FILDs. */
     previous_start -= maximum_clip_delta;
     second_start = FT_SCAN_STATE[11];
-    FtCopySecondTriangleEdge(previous_start, second_start);
+    copy_second_triangle_edge(previous_start, second_start);
     DY12 = previous_start;
     FT_SCAN_PRIMARY_COPY[0] = previous_start;
-    PrepareFpuTriangleScanRuntime45390C();
+    ft_raster_prepare_fpu_triangle_scan();
 }
 
 /* Origine : 0x00451820 RasterizeSoftwareTriangle. */
@@ -458,12 +458,12 @@ void ft_raster_prepare_software_triangle_scan_conversion(void)
 void ft_raster_rasterize_software_triangle(
     const FtSoftwareTrianglePrimitive *primitive)
 {
-    (*(int32_t *)(g_FtTriangleScanWorkspace.bytes + 0xbc)) = 0;
+    (*(int32_t *)(g_raster_triangle_scan_workspace.bytes + 0xbc)) = 0;
     if (primitive->type == 21) {
-        (*(int32_t *)(g_FtTriangleScanWorkspace.bytes + 0xbc)) = 1;
-        (*(int32_t *)(g_FtTriangleScanWorkspace.bytes + 0xb8)) = primitive->workspace_word_b8;
+        (*(int32_t *)(g_raster_triangle_scan_workspace.bytes + 0xbc)) = 1;
+        (*(int32_t *)(g_raster_triangle_scan_workspace.bytes + 0xb8)) = primitive->workspace_word_b8;
     }
-    (*(int32_t *)(g_FtTriangleScanWorkspace.bytes + 0xb4)) = primitive->workspace_word_b4;
+    (*(int32_t *)(g_raster_triangle_scan_workspace.bytes + 0xb4)) = primitive->workspace_word_b4;
     ft_raster_sort_software_triangle_vertices(primitive);
     ft_raster_prepare_software_triangle_edges();
     ft_raster_prepare_software_triangle_scan_conversion();

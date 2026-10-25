@@ -135,7 +135,7 @@ enum FtSimDynamicWorldPoolLayout {
 extern unsigned char g_dynamic_world_object_bounds_storage[0x27100];
 extern unsigned long g_sim_dynamic_world_owner_slots;
 extern unsigned char g_dynamic_world_objects[20000];
-static __inline void EnsureDynamicWorldOwnerSlots(unsigned long allocation)
+static __inline void ensure_dynamic_world_owner_slots(unsigned long allocation)
 {
     if (allocation == 0u) {
         ft_app_fatal_out_of_memory();

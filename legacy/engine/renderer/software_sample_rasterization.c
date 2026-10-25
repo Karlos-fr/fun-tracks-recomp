@@ -21,7 +21,7 @@ void ft_render_configure_software_rasterizer_sampling(
         mov eax, first_delta
         mov ebx, second_delta
         mov ecx, source
-        call FtRuntimeConfigureSoftwareRasterizerSamplingKernel
+        call ft_raster_configure_sampling_kernel
         mov esi, esi
         mov edi, edi
     }
@@ -51,7 +51,7 @@ void ft_render_draw_software_rasterizer_blended_sample_span(
         mov ecx, sampling_accumulator
         mov ebx, source_coordinate
         mov eax, blend_edge_state
-        call DrawSoftwareRasterizerBlendedSampleSpanRegisterKernel
+        call ft_raster_draw_blended_sample_span_kernel
     }
 
 }
@@ -70,7 +70,7 @@ void ft_render_draw_software_rasterizer_sample_span(
         mov esi, pixel_count
         mov ecx, sampling_accumulator
         mov ebx, source_coordinate
-        call DrawSoftwareRasterizerSampleSpanRegisterKernel
+        call ft_raster_draw_sample_span_kernel
     }
 
 }
@@ -104,20 +104,20 @@ void ft_render_initialize_sample_edge_buffers(void)
 #undef FT_RENDERER_SCRATCH_BUFFER_ALT_B
 #undef FT_RENDERER_SCRATCH_BUFFER_ALT_C
 
-#define FT_V0_X g_FtRasterSampleVertex0X
-#define FT_V0_Y g_FtRasterSampleVertex0Y
-#define FT_V1_X g_FtRasterSampleVertex1X
-#define FT_V1_Y g_FtRasterSampleVertex1Y
-#define FT_V2_X g_FtRasterSampleVertex2X
-#define FT_V2_Y g_FtRasterSampleVertex2Y
-#define FT_V0_A g_FtRasterSampleVertex0A
-#define FT_V0_B g_FtRasterSampleVertex0B
-#define FT_V1_A g_FtRasterSampleVertex1A
-#define FT_V1_B g_FtRasterSampleVertex1B
-#define FT_V2_A g_FtRasterSampleVertex2A
-#define FT_V2_B g_FtRasterSampleVertex2B
-#define FT_SAMPLE_DELTA_A g_FtRasterSampleDeltaA
-#define FT_SAMPLE_DELTA_B g_FtRasterSampleDeltaB
+#define FT_V0_X g_raster_sample_vertex0_x
+#define FT_V0_Y g_raster_sample_vertex0_y
+#define FT_V1_X g_raster_sample_vertex1_x
+#define FT_V1_Y g_raster_sample_vertex1_y
+#define FT_V2_X g_raster_sample_vertex2_x
+#define FT_V2_Y g_raster_sample_vertex2_y
+#define FT_V0_A g_raster_sample_vertex0_a
+#define FT_V0_B g_raster_sample_vertex0_b
+#define FT_V1_A g_raster_sample_vertex1_a
+#define FT_V1_B g_raster_sample_vertex1_b
+#define FT_V2_A g_raster_sample_vertex2_a
+#define FT_V2_B g_raster_sample_vertex2_b
+#define FT_SAMPLE_DELTA_A g_raster_sample_delta_a
+#define FT_SAMPLE_DELTA_B g_raster_sample_delta_b
 #define FT_EDGE_X0 (g_render_raster_sample_edge_x0[0])
 #define FT_EDGE_Y0 (g_render_raster_sample_edge_x0[1])
 #define FT_EDGE_X1 (g_render_raster_sample_edge_x0[2])
@@ -149,7 +149,7 @@ static __inline void run_sample_sampled_edge_upper(void)
     __asm {
         mov ebx, g_render_sample_upper_edge
         mov esi, offset g_render_raster_sample_edge_x0
-        call FtRuntimeRasterSampleEdgeC00Kernel
+        call ft_raster_walk_sampled_edge_kernel
         mov edi, edi
     }
 
@@ -165,7 +165,7 @@ static __inline void run_sample_blend_edge_upper(void)
     __asm {
         mov ebx, g_render_sample_upper_edge
         mov esi, offset g_render_raster_sample_edge_x0
-        call FtRuntimeRasterSampleEdgeC40Kernel
+        call ft_raster_walk_blend_edge_kernel
         mov edi, edi
     }
 
@@ -180,7 +180,7 @@ static __inline void run_sample_sampled_edge_long(void)
     __asm {
         mov ebx, g_render_sample_long_edge
         mov esi, offset g_render_raster_sample_edge_x0
-        call FtRuntimeRasterSampleEdgeC00Kernel
+        call ft_raster_walk_sampled_edge_kernel
         mov edi, edi
     }
 }
@@ -194,7 +194,7 @@ static __inline void run_sample_blend_edge_long(void)
     __asm {
         mov ebx, g_render_sample_long_edge
         mov esi, offset g_render_raster_sample_edge_x0
-        call FtRuntimeRasterSampleEdgeC40Kernel
+        call ft_raster_walk_blend_edge_kernel
         mov edi, edi
     }
 }
@@ -208,7 +208,7 @@ static __inline void run_sample_sampled_edge_lower(void)
     __asm {
         mov ebx, g_render_sample_lower_edge
         mov esi, offset g_render_raster_sample_edge_x0
-        call FtRuntimeRasterSampleEdgeC00Kernel
+        call ft_raster_walk_sampled_edge_kernel
         mov edi, edi
     }
 }
@@ -222,7 +222,7 @@ static __inline void run_sample_blend_edge_lower(void)
     __asm {
         mov ebx, g_render_sample_lower_edge
         mov esi, offset g_render_raster_sample_edge_x0
-        call FtRuntimeRasterSampleEdgeC40Kernel
+        call ft_raster_walk_blend_edge_kernel
         mov edi, edi
     }
 }
@@ -235,7 +235,7 @@ static __inline void begin_sample_triangle(void)
      * garde plus de variable pendant l'appel. Les valeurs ne changent pas (des noyaux se passent
      * des registres d'un bloc au suivant). */
     __asm {
-        call FtRuntimeRasterSampleBeginKernel
+        call ft_raster_begin_sample_triangle_kernel
         mov ebx, ebx
         mov esi, esi
         mov edi, edi
@@ -511,20 +511,20 @@ void ft_render_rasterize_software_sample_triangle(
 #undef FT_PITCH
 #undef FT_FRAMEBUFFER
 
-#define FT_V0_X g_FtRasterSampleVertex0X
-#define FT_V0_Y g_FtRasterSampleVertex0Y
-#define FT_V1_X g_FtRasterSampleVertex1X
-#define FT_V1_Y g_FtRasterSampleVertex1Y
-#define FT_V2_X g_FtRasterSampleVertex2X
-#define FT_V2_Y g_FtRasterSampleVertex2Y
-#define FT_V0_A g_FtRasterSampleVertex0A
-#define FT_V0_B g_FtRasterSampleVertex0B
-#define FT_V1_A g_FtRasterSampleVertex1A
-#define FT_V1_B g_FtRasterSampleVertex1B
-#define FT_V2_A g_FtRasterSampleVertex2A
-#define FT_V2_B g_FtRasterSampleVertex2B
-#define FT_SAMPLE_DELTA_A g_FtRasterSampleDeltaA
-#define FT_SAMPLE_DELTA_B g_FtRasterSampleDeltaB
+#define FT_V0_X g_raster_sample_vertex0_x
+#define FT_V0_Y g_raster_sample_vertex0_y
+#define FT_V1_X g_raster_sample_vertex1_x
+#define FT_V1_Y g_raster_sample_vertex1_y
+#define FT_V2_X g_raster_sample_vertex2_x
+#define FT_V2_Y g_raster_sample_vertex2_y
+#define FT_V0_A g_raster_sample_vertex0_a
+#define FT_V0_B g_raster_sample_vertex0_b
+#define FT_V1_A g_raster_sample_vertex1_a
+#define FT_V1_B g_raster_sample_vertex1_b
+#define FT_V2_A g_raster_sample_vertex2_a
+#define FT_V2_B g_raster_sample_vertex2_b
+#define FT_SAMPLE_DELTA_A g_raster_sample_delta_a
+#define FT_SAMPLE_DELTA_B g_raster_sample_delta_b
 #define FT_SAMPLE_SOURCE g_render_raster_sample_triangle_source
 #define FT_FRAMEBUFFER_CURSOR g_render_raster_sample_framebuffer_cursor
 #define FT_MIN_X g_render_raster_sample_minimum_x
@@ -546,7 +546,7 @@ static __inline void run_clipped_sample_sampled_edge_upper(void)
     __asm {
         mov ebx, g_render_sample_upper_edge
         mov esi, offset g_render_sample_edge_state
-        call FtRuntimeRasterLookupEdge7FA0Kernel
+        call ft_raster_walk_clipped_sampled_edge_kernel
         mov edi, edi
     }
 }
@@ -560,7 +560,7 @@ static __inline void run_clipped_sample_sampled_edge_long(void)
     __asm {
         mov ebx, g_render_sample_long_edge
         mov esi, offset g_render_sample_edge_state
-        call FtRuntimeRasterLookupEdge7FA0Kernel
+        call ft_raster_walk_clipped_sampled_edge_kernel
         mov edi, edi
     }
 }
@@ -574,7 +574,7 @@ static __inline void run_clipped_sample_sampled_edge_lower(void)
     __asm {
         mov ebx, g_render_sample_lower_edge
         mov esi, offset g_render_sample_edge_state
-        call FtRuntimeRasterLookupEdge7FA0Kernel
+        call ft_raster_walk_clipped_sampled_edge_kernel
         mov edi, edi
     }
 }
@@ -588,7 +588,7 @@ static __inline void run_clipped_sample_blend_edge_upper(void)
     __asm {
         mov ebx, g_render_sample_upper_edge
         mov esi, offset g_render_sample_edge_state
-        call FtRuntimeRasterLookupEdge80C0Kernel
+        call ft_raster_walk_clipped_blend_edge_kernel
         mov edi, edi
     }
 }
@@ -602,7 +602,7 @@ static __inline void run_clipped_sample_blend_edge_long(void)
     __asm {
         mov ebx, g_render_sample_long_edge
         mov esi, offset g_render_sample_edge_state
-        call FtRuntimeRasterLookupEdge80C0Kernel
+        call ft_raster_walk_clipped_blend_edge_kernel
         mov edi, edi
     }
 }
@@ -616,7 +616,7 @@ static __inline void run_clipped_sample_blend_edge_lower(void)
     __asm {
         mov ebx, g_render_sample_lower_edge
         mov esi, offset g_render_sample_edge_state
-        call FtRuntimeRasterLookupEdge80C0Kernel
+        call ft_raster_walk_clipped_blend_edge_kernel
         mov edi, edi
     }
 }
@@ -628,7 +628,7 @@ static __inline void begin_clipped_sample_triangle(void)
      * garde plus de variable pendant l'appel. Les valeurs ne changent pas (des noyaux se passent
      * des registres d'un bloc au suivant). */
     __asm {
-        call FtRuntimeRasterSampleBeginKernel
+        call ft_raster_begin_sample_triangle_kernel
         mov ebx, ebx
         mov esi, esi
         mov edi, edi

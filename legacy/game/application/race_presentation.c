@@ -16,7 +16,7 @@ extern long g_graphics_mode_selection;
 #include <stdlib.h>
 
 /* render race frame. */
-/* Race frame; MSVC4.2 /O2, original0x00436990. */
+/* Race frame; MSVC4.2 /O2, original 0x00436990. */
 
 
 #define FT_FRAME_LONG(p,o) (*(long *)(void *)((unsigned char *)(p)+(o)))
@@ -1872,11 +1872,11 @@ long ft_app_update_race_results_presentation(void)
     while (local.scores[0] < g_sim_active_car_count) {
         long record_car = local.scores[0];
         if (*(long *)((unsigned char *)(unsigned long)g_car_state_base + i + 0x528) == 1 &&
-            0 == g_PerCarRecordProcessed[record_car] &&
+            0 == g_race_is_best_time_recorded[record_car] &&
             *(long *)((unsigned char *)(unsigned long)g_race_participant_base + 4) == 0 &&
             (record_car == 0 || (record_car == 1 && g_race_is_two_players == 1))) {
             char *record_name = ((char *)&g_settings_race.participant_names[0][0]) + record_car * 15;
-            g_PerCarRecordProcessed[record_car] = 1;
+            g_race_is_best_time_recorded[record_car] = 1;
             FT_RESULTS_INSERT_RECORD_DIRECT(
                 *(double *)((unsigned char *)(unsigned long)g_car_state_base + i + 0x3a4),
                 &g_settings_race.track_records[g_app_selected_track_index].race, record_name);

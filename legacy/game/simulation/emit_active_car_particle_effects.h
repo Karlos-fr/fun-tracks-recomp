@@ -3,6 +3,6 @@
 
 #include "simulation/car_simulation_runtime.h"
 
-void EmitActiveCarParticleEffects(void);
+void ft_sim_emit_active_car_particle_effects(void);
 
 #endif

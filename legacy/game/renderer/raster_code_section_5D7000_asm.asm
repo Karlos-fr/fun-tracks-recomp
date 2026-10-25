@@ -68,9 +68,9 @@ EXTERN _FtKernelAddress_004BA634:BYTE
 EXTERN _FtKernelAddress_004BA638:BYTE
 EXTERN _FtKernelAddress_004BA63C:BYTE
 EXTERN _FtKernelAddress_004BA640:BYTE
-EXTERN _g_FtRendererClipMaximumXFixed:BYTE
-EXTERN _g_FtRendererClipMaximumYFixed:BYTE
-EXTERN _g_FtRendererClipMinimumYFixed:BYTE
+EXTERN _g_raster_clip_max_x_fixed:BYTE
+EXTERN _g_raster_clip_max_y_fixed:BYTE
+EXTERN _g_raster_clip_min_y_fixed:BYTE
 STACK SEGMENT PARA PUBLIC FLAT 'DATA'
 ASSUME CS:FLAT, DS:FLAT, ES:FLAT, SS:FLAT
     DB 512 DUP (0)
@@ -283,13 +283,13 @@ L005D726E:
 _ft_raster_walk_textured_edge_clipped:
     push ebp
     mov eax, dword ptr [esi + 0Ch]
-    cmp dword ptr [_g_FtRendererClipMinimumYFixed], eax
+    cmp dword ptr [_g_raster_clip_min_y_fixed], eax
     jl L005D7288
     mov dword ptr [ebx + 4], 0
     DB 0E9h, 0F2h, 00h, 00h, 00h ; jmp 0x5d737a
 L005D7288:
     mov eax, dword ptr [esi + 4]
-    cmp dword ptr [_g_FtRendererClipMaximumYFixed], eax
+    cmp dword ptr [_g_raster_clip_max_y_fixed], eax
     jg L005D729F
     mov dword ptr [ebx + 4], 0
     DB 0E9h, 0DBh, 00h, 00h, 00h ; jmp 0x5d737a
@@ -362,7 +362,7 @@ _FtKernelAddress_005D737A:
 _ft_raster_walk_plain_edge_clipped:
     push ebp
     mov eax, dword ptr [esi + 0Ch]
-    cmp dword ptr [_g_FtRendererClipMinimumYFixed], eax
+    cmp dword ptr [_g_raster_clip_min_y_fixed], eax
     jl L005D739F
     mov dword ptr [ebx + 4], 0
     mov eax, dword ptr [_g_raster_clip_min_y_copy]
@@ -370,7 +370,7 @@ _ft_raster_walk_plain_edge_clipped:
     jmp _FtKernelAddress_005D7463
 L005D739F:
     mov eax, dword ptr [esi + 4]
-    cmp dword ptr [_g_FtRendererClipMaximumYFixed], eax
+    cmp dword ptr [_g_raster_clip_max_y_fixed], eax
     jg L005D73BD
     mov dword ptr [ebx + 4], 0
     mov eax, dword ptr [_g_raster_clip_end_y]
@@ -519,11 +519,11 @@ L005D74E8:
     xchg ebx, ebx
 _FtKernelAddress_005D7530:
     mov eax, dword ptr [esi + 4]
-    cmp dword ptr [_g_FtRendererClipMinimumYFixed], eax
+    cmp dword ptr [_g_raster_clip_min_y_fixed], eax
     jle L005D757E
     mov ecx, dword ptr [esi + 0Ch]
     sub ecx, eax
-    mov edx, dword ptr [_g_FtRendererClipMinimumYFixed]
+    mov edx, dword ptr [_g_raster_clip_min_y_fixed]
     sub edx, eax
     xor eax, eax
     div ecx
@@ -544,15 +544,15 @@ _FtKernelAddress_005D7530:
     shl eax, 1
     imul ecx
     add dword ptr [esi], edx
-    mov edx, dword ptr [_g_FtRendererClipMinimumYFixed]
+    mov edx, dword ptr [_g_raster_clip_min_y_fixed]
     mov dword ptr [esi + 4], edx
 L005D757E:
     mov edx, dword ptr [esi + 0Ch]
-    cmp dword ptr [_g_FtRendererClipMaximumYFixed], edx
+    cmp dword ptr [_g_raster_clip_max_y_fixed], edx
     jge L005D75CB
     mov ecx, edx
     sub ecx, dword ptr [esi + 4]
-    sub edx, dword ptr [_g_FtRendererClipMaximumYFixed]
+    sub edx, dword ptr [_g_raster_clip_max_y_fixed]
     xor eax, eax
     div ecx
     shr eax, 1
@@ -572,18 +572,18 @@ L005D757E:
     shl eax, 1
     imul ecx
     sub dword ptr [esi + 8], edx
-    mov edx, dword ptr [_g_FtRendererClipMaximumYFixed]
+    mov edx, dword ptr [_g_raster_clip_max_y_fixed]
     mov dword ptr [esi + 0Ch], edx
 L005D75CB:
     mov dword ptr [_FtKernelAddress_004BA62C], 0
     mov edx, dword ptr [esi]
-    cmp dword ptr [_g_FtRendererClipMaximumXFixed], edx
+    cmp dword ptr [_g_raster_clip_max_x_fixed], edx
     jge _FtKernelAddress_005D76C4
     mov edx, dword ptr [esi + 8]
-    cmp dword ptr [_g_FtRendererClipMaximumXFixed], edx
+    cmp dword ptr [_g_raster_clip_max_x_fixed], edx
     jg L005D7623
     mov ecx, dword ptr [esi + 8]
-    sub ecx, dword ptr [_g_FtRendererClipMaximumXFixed]
+    sub ecx, dword ptr [_g_raster_clip_max_x_fixed]
     mov eax, ecx
     imul dword ptr [_FtKernelAddress_004BA5B8]
     mov ax, dx
@@ -594,7 +594,7 @@ L005D75CB:
     mov ax, dx
     ror eax, 10h
     sub dword ptr [esi + 1Ch], eax
-    mov eax, dword ptr [_g_FtRendererClipMaximumXFixed]
+    mov eax, dword ptr [_g_raster_clip_max_x_fixed]
     mov dword ptr [esi + 8], eax
     jmp L005D7693
 L005D7623:
@@ -608,7 +608,7 @@ L005D7623:
     mov eax, dword ptr [esi + 1Ch]
     mov dword ptr [_FtKernelAddress_004BA63C], eax
     mov ecx, dword ptr [esi]
-    mov edx, dword ptr [_g_FtRendererClipMaximumXFixed]
+    mov edx, dword ptr [_g_raster_clip_max_x_fixed]
     mov eax, dword ptr [esi + 8]
     sub ecx, eax
     sub edx, eax
@@ -631,11 +631,11 @@ L005D7623:
     shl eax, 1
     imul ecx
     sub dword ptr [esi + 0Ch], edx
-    mov eax, dword ptr [_g_FtRendererClipMaximumXFixed]
+    mov eax, dword ptr [_g_raster_clip_max_x_fixed]
     mov dword ptr [esi + 8], eax
 L005D7693:
     mov ecx, dword ptr [esi]
-    sub ecx, dword ptr [_g_FtRendererClipMaximumXFixed]
+    sub ecx, dword ptr [_g_raster_clip_max_x_fixed]
     mov eax, ecx
     imul dword ptr [_FtKernelAddress_004BA5B8]
     mov ax, dx
@@ -646,11 +646,11 @@ L005D7693:
     mov ax, dx
     ror eax, 10h
     sub dword ptr [esi + 14h], eax
-    mov eax, dword ptr [_g_FtRendererClipMaximumXFixed]
+    mov eax, dword ptr [_g_raster_clip_max_x_fixed]
     mov dword ptr [esi], eax
 _FtKernelAddress_005D76C4:
     mov edx, dword ptr [esi + 8]
-    cmp dword ptr [_g_FtRendererClipMaximumXFixed], edx
+    cmp dword ptr [_g_raster_clip_max_x_fixed], edx
     jge L005D774A
     mov dword ptr [_FtKernelAddress_004BA62C], 1
     mov eax, dword ptr [esi + 8]
@@ -663,7 +663,7 @@ _FtKernelAddress_005D76C4:
     mov dword ptr [_FtKernelAddress_004BA63C], edx
     mov edx, dword ptr [esi + 8]
     mov ecx, edx
-    sub edx, dword ptr [_g_FtRendererClipMaximumXFixed]
+    sub edx, dword ptr [_g_raster_clip_max_x_fixed]
     sub ecx, dword ptr [esi]
     xor eax, eax
     cmp edx, ecx
@@ -690,16 +690,16 @@ L005D7717:
     shl eax, 1
     imul ecx
     sub dword ptr [esi + 0Ch], edx
-    mov eax, dword ptr [_g_FtRendererClipMaximumXFixed]
+    mov eax, dword ptr [_g_raster_clip_max_x_fixed]
     mov dword ptr [esi + 8], eax
 L005D774A:
     ret
 _FtKernelAddress_005D774B:
     mov eax, dword ptr [esi + 8]
-    cmp dword ptr [_g_FtRendererClipMaximumXFixed], eax
+    cmp dword ptr [_g_raster_clip_max_x_fixed], eax
     jge L005D7789
     mov ecx, dword ptr [esi + 8]
-    sub ecx, dword ptr [_g_FtRendererClipMaximumXFixed]
+    sub ecx, dword ptr [_g_raster_clip_max_x_fixed]
     mov eax, ecx
     imul dword ptr [_FtKernelAddress_004BA5B8]
     mov ax, dx
@@ -710,7 +710,7 @@ _FtKernelAddress_005D774B:
     mov ax, dx
     ror eax, 10h
     sub dword ptr [esi + 1Ch], eax
-    mov eax, dword ptr [_g_FtRendererClipMaximumXFixed]
+    mov eax, dword ptr [_g_raster_clip_max_x_fixed]
     mov dword ptr [esi + 8], eax
 L005D7789:
     ret
@@ -815,11 +815,11 @@ L005D7841:
     nop
 _FtKernelAddress_005D78A0:
     mov eax, dword ptr [esi + 4]
-    cmp dword ptr [_g_FtRendererClipMinimumYFixed], eax
+    cmp dword ptr [_g_raster_clip_min_y_fixed], eax
     jle L005D78D4
     mov ecx, dword ptr [esi + 0Ch]
     sub ecx, eax
-    mov edx, dword ptr [_g_FtRendererClipMinimumYFixed]
+    mov edx, dword ptr [_g_raster_clip_min_y_fixed]
     sub edx, eax
     xor eax, eax
     div ecx
@@ -830,15 +830,15 @@ _FtKernelAddress_005D78A0:
     shl eax, 1
     imul ecx
     add dword ptr [esi], edx
-    mov edx, dword ptr [_g_FtRendererClipMinimumYFixed]
+    mov edx, dword ptr [_g_raster_clip_min_y_fixed]
     mov dword ptr [esi + 4], edx
 L005D78D4:
     mov edx, dword ptr [esi + 0Ch]
-    cmp dword ptr [_g_FtRendererClipMaximumYFixed], edx
+    cmp dword ptr [_g_raster_clip_max_y_fixed], edx
     jge L005D7907
     mov ecx, edx
     sub ecx, dword ptr [esi + 4]
-    sub edx, dword ptr [_g_FtRendererClipMaximumYFixed]
+    sub edx, dword ptr [_g_raster_clip_max_y_fixed]
     xor eax, eax
     div ecx
     shr eax, 1
@@ -848,17 +848,17 @@ L005D78D4:
     shl eax, 1
     imul ecx
     sub dword ptr [esi + 8], edx
-    mov edx, dword ptr [_g_FtRendererClipMaximumYFixed]
+    mov edx, dword ptr [_g_raster_clip_max_y_fixed]
     mov dword ptr [esi + 0Ch], edx
 L005D7907:
     mov dword ptr [_FtKernelAddress_004BA62C], 0
     mov edx, dword ptr [esi]
-    cmp dword ptr [_g_FtRendererClipMaximumXFixed], edx
+    cmp dword ptr [_g_raster_clip_max_x_fixed], edx
     jge L005D797D
     mov edx, dword ptr [esi + 8]
-    cmp dword ptr [_g_FtRendererClipMaximumXFixed], edx
+    cmp dword ptr [_g_raster_clip_max_x_fixed], edx
     jg L005D7930
-    mov eax, dword ptr [_g_FtRendererClipMaximumXFixed]
+    mov eax, dword ptr [_g_raster_clip_max_x_fixed]
     mov dword ptr [esi + 8], eax
     jmp L005D7976
 L005D7930:
@@ -868,7 +868,7 @@ L005D7930:
     mov dword ptr [_FtKernelAddress_004BA630], eax
     mov dword ptr [_FtKernelAddress_004BA634], edx
     mov ecx, dword ptr [esi]
-    mov edx, dword ptr [_g_FtRendererClipMaximumXFixed]
+    mov edx, dword ptr [_g_raster_clip_max_x_fixed]
     sub ecx, eax
     sub edx, eax
     xor eax, eax
@@ -881,14 +881,14 @@ L005D7930:
     shl eax, 1
     imul ecx
     sub dword ptr [esi + 0Ch], edx
-    mov eax, dword ptr [_g_FtRendererClipMaximumXFixed]
+    mov eax, dword ptr [_g_raster_clip_max_x_fixed]
     mov dword ptr [esi + 8], eax
 L005D7976:
-    mov eax, dword ptr [_g_FtRendererClipMaximumXFixed]
+    mov eax, dword ptr [_g_raster_clip_max_x_fixed]
     mov dword ptr [esi], eax
 L005D797D:
     mov edx, dword ptr [esi + 8]
-    cmp dword ptr [_g_FtRendererClipMaximumXFixed], edx
+    cmp dword ptr [_g_raster_clip_max_x_fixed], edx
     jge L005D79D9
     mov edx, dword ptr [esi + 0Ch]
     mov dword ptr [_FtKernelAddress_004BA62C], 1
@@ -897,7 +897,7 @@ L005D797D:
     mov edx, dword ptr [esi + 8]
     mov dword ptr [_FtKernelAddress_004BA630], eax
     mov ecx, edx
-    mov eax, dword ptr [_g_FtRendererClipMaximumXFixed]
+    mov eax, dword ptr [_g_raster_clip_max_x_fixed]
     sub ecx, dword ptr [esi]
     sub edx, eax
     xor eax, eax
@@ -915,17 +915,17 @@ L005D79C0:
     shl eax, 1
     imul ecx
     sub dword ptr [esi + 0Ch], edx
-    mov eax, dword ptr [_g_FtRendererClipMaximumXFixed]
+    mov eax, dword ptr [_g_raster_clip_max_x_fixed]
     mov dword ptr [esi + 8], eax
 L005D79D9:
     ret
 _FtKernelAddress_005D79DA:
     mov eax, dword ptr [esi + 8]
-    cmp dword ptr [_g_FtRendererClipMaximumXFixed], eax
+    cmp dword ptr [_g_raster_clip_max_x_fixed], eax
     jge L005D79F6
     mov ecx, dword ptr [esi + 8]
-    sub ecx, dword ptr [_g_FtRendererClipMaximumXFixed]
-    mov eax, dword ptr [_g_FtRendererClipMaximumXFixed]
+    sub ecx, dword ptr [_g_raster_clip_max_x_fixed]
+    mov eax, dword ptr [_g_raster_clip_max_x_fixed]
     mov dword ptr [esi + 8], eax
 L005D79F6:
     ret

@@ -22,7 +22,7 @@
 /* The shared secondary-distance calculation keeps both magnitudes on x87.
  * The result is truncated to long before the caller takes its square root.
  * This is a reconstruction helper, not an identified original routine. */
-static __inline long FtLoopSoundSquaredDistance(double x, double z)
+static __inline long loop_sound_squared_distance(double x, double z)
 {
     x = fabs(x);
     z = fabs(z);
@@ -91,7 +91,7 @@ void ft_sim_update_car_looping_sound_voices(void)
         if (0.0 > delta_z)
             delta_z = 0.0;
         if (g_race_is_two_players == 1 && g_race_is_single_view == 0) {
-            squared_distance = FtLoopSoundSquaredDistance(
+            squared_distance = loop_sound_squared_distance(
                 car->position_x - FT_SIM_CAR(1)->position_x,
                 car->position_z - FT_SIM_CAR(1)->position_z);
             if (squared_distance != 0)
@@ -138,7 +138,7 @@ void ft_sim_update_car_looping_sound_voices(void)
             delta_z = 1.0;
         if (0.0 > delta_z) delta_z = 0.0;
         if (g_race_is_two_players == 1) {
-            squared_distance = FtLoopSoundSquaredDistance(
+            squared_distance = loop_sound_squared_distance(
                 (double)FT_SIM_GHOST_OBJECTS[0].position_x -
                     FT_SIM_CAR(1)->position_x,
                 (double)FT_SIM_GHOST_OBJECTS[0].position_z -
@@ -165,7 +165,7 @@ void ft_sim_update_car_looping_sound_voices(void)
 
 /* Shade each polygon field of one wheel mesh. The destination offset is
  * measured in longs; the historical wheel shade stride is 2080 bytes. */
-static __inline void FtShadeGhostWheelMesh(FtAddress32 *slot, long shade, long word_offset)
+static __inline void shade_ghost_wheel_mesh(FtAddress32 *slot, long shade, long word_offset)
 {
     long shade_offset;
     FtGhostMeshHeader *mesh;
@@ -245,7 +245,7 @@ void ft_sim_update_ghost_car_objects(void)
      * original table cursor (EDX) beside the shade offset (EDI). */
     wheel_index = 0;
     do {
-        FtShadeGhostWheelMesh(&FT_GHOST_CAR_PLAYBACK_GHOST_WHEEL_MESH_TABLE[FT_GHOST_CAR_PLAYBACK_PLAYBACK_CAR_INDEX * 4 + wheel_index], wheel_shade, wheel_index * 520);
+        shade_ghost_wheel_mesh(&FT_GHOST_CAR_PLAYBACK_GHOST_WHEEL_MESH_TABLE[FT_GHOST_CAR_PLAYBACK_PLAYBACK_CAR_INDEX * 4 + wheel_index], wheel_shade, wheel_index * 520);
         ++wheel_index;
     } while (wheel_index < FT_GHOST_CAR_PLAYBACK_GHOST_WHEEL_COUNT);
 

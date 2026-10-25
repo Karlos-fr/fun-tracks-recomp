@@ -8,13 +8,13 @@
 .586
 .387
 OPTION CASEMAP:NONE
-PUBLIC _FtBuildSpatialObjectLowerBoundHelper466A8
-PUBLIC _FtBuildSpatialObjectUpperBoundHelper46711
+PUBLIC _ft_sim_build_spatial_object_lower_bound
+PUBLIC _ft_sim_build_spatial_object_upper_bound
 PUBLIC _FtKernelAddress_004466A8
 PUBLIC _FtKernelAddress_00446711
 _TEXT SEGMENT DWORD PUBLIC FLAT 'CODE'
 ASSUME CS:FLAT, DS:FLAT, ES:FLAT, SS:FLAT
-_FtBuildSpatialObjectLowerBoundHelper466A8:
+_ft_sim_build_spatial_object_lower_bound:
 _FtKernelAddress_004466A8:
     push ebp
     mov ebp, esi
@@ -64,7 +64,7 @@ L00446705:
 L0044670F:
     pop ebp
     ret
-_FtBuildSpatialObjectUpperBoundHelper46711:
+_ft_sim_build_spatial_object_upper_bound:
 _FtKernelAddress_00446711:
     push ebp
     mov ebp, esi

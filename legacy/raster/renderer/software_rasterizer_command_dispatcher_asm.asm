@@ -11,16 +11,16 @@
 .586
 .387
 OPTION CASEMAP:NONE
-PUBLIC _g_FtRendererClipMinimumXFixed
-PUBLIC _g_FtRendererClipMinimumYFixed
-PUBLIC _g_FtRendererClipMaximumXFixed
-PUBLIC _g_FtRendererClipMaximumYFixed
+PUBLIC _g_raster_clip_min_x_fixed
+PUBLIC _g_raster_clip_min_y_fixed
+PUBLIC _g_raster_clip_max_x_fixed
+PUBLIC _g_raster_clip_max_y_fixed
 PUBLIC _g_raster_framebuffer_pitch
 PUBLIC _g_raster_framebuffer_height
 PUBLIC _g_raster_scanline_offsets
 PUBLIC _g_raster_reciprocal_table
 PUBLIC _g_raster_edge_rows_allocated
-PUBLIC _g_FtTriangleScanWorkspace
+PUBLIC _g_raster_triangle_scan_workspace
 PUBLIC _ft_raster_dispatch_next_command
 PUBLIC _ft_raster_dispatch_invalid_command
 PUBLIC _ft_raster_command_7
@@ -411,8 +411,8 @@ _ft_raster_dispatch_commands:
     shl ebx, 8
     mov dword ptr [_g_raster_clip_min_x_fixed8], eax
     mov dword ptr [_g_raster_clip_min_y_fixed8], ebx
-    mov dword ptr [_g_FtRendererClipMinimumXFixed], eax
-    mov dword ptr [_g_FtRendererClipMinimumYFixed], ebx
+    mov dword ptr [_g_raster_clip_min_x_fixed], eax
+    mov dword ptr [_g_raster_clip_min_y_fixed], ebx
     mov eax, dword ptr [esi + 18h]
     mov ebx, dword ptr [esi + 1Ch]
     mov dword ptr [_g_raster_clip_max_x], eax
@@ -422,11 +422,11 @@ _ft_raster_dispatch_commands:
     mov dword ptr [_g_raster_clip_end_x], eax
     shl eax, 8
     mov dword ptr [_g_raster_clip_end_y], ebx
-    mov dword ptr [_g_FtRendererClipMaximumXFixed], eax
+    mov dword ptr [_g_raster_clip_max_x_fixed], eax
     dec eax
     shl ebx, 8
     mov dword ptr [_g_raster_clip_max_x_fixed8], eax
-    mov dword ptr [_g_FtRendererClipMaximumYFixed], ebx
+    mov dword ptr [_g_raster_clip_max_y_fixed], ebx
     dec ebx
     mov dword ptr [_g_raster_clip_max_y_fixed8], ebx
 _ft_raster_dispatch_next_command:
@@ -1469,14 +1469,14 @@ _g_raster_clip_max_x_fixed8 LABEL BYTE
 _g_raster_clip_max_y_fixed8 LABEL BYTE
     DB 00h, 00h, 00h, 00h
 ; 0x0049CA24-0x004ABE07: data read by the C files under these names
-_g_FtRendererClipMinimumXFixed LABEL BYTE
-_g_FtRendererClipMinimumXFixed LABEL BYTE
+_g_raster_clip_min_x_fixed LABEL BYTE
+_g_raster_clip_min_x_fixed LABEL BYTE
     DB 000h, 000h, 000h, 000h
-_g_FtRendererClipMinimumYFixed LABEL BYTE
+_g_raster_clip_min_y_fixed LABEL BYTE
     DB 000h, 000h, 000h, 000h
-_g_FtRendererClipMaximumXFixed LABEL BYTE
+_g_raster_clip_max_x_fixed LABEL BYTE
     DB 000h, 000h, 000h, 000h
-_g_FtRendererClipMaximumYFixed LABEL BYTE
+_g_raster_clip_max_y_fixed LABEL BYTE
     DB 000h, 000h, 000h, 000h
 _g_raster_framebuffer_pitch LABEL BYTE
     DB 000h, 000h, 000h, 000h
@@ -9737,8 +9737,8 @@ _FtKernelAddress_004B3D84 LABEL BYTE
 _FtKernelAddress_004B6304 LABEL BYTE
     DB 00h, 00h, 00h, 00h
 ; 0x004B6308-0x004B6497: data read by the C files under these names
-_g_FtTriangleScanWorkspace LABEL BYTE
-_g_FtTriangleScanWorkspace LABEL BYTE
+_g_raster_triangle_scan_workspace LABEL BYTE
+_g_raster_triangle_scan_workspace LABEL BYTE
     DB 34 DUP (0h)
     DB 0C0h, 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h
     DB 000h, 000h, 00Fh, 000h, 000h, 000h, 010h, 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h

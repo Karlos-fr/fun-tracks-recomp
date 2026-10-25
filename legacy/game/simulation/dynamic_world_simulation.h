@@ -19,8 +19,8 @@ typedef struct FtSegmentIntersectionAccumulator {
     int32_t x_sum;
     int32_t y_sum;
 } FtSegmentIntersectionAccumulator;
-extern const double g_FtSegmentDegenerateOffset;
-#define FT_SEGMENT_INTERSECTION_SEGMENT_DEGENERATE_OFFSET g_FtSegmentDegenerateOffset
+extern const double g_sim_segment_degenerate_offset;
+#define FT_SEGMENT_INTERSECTION_SEGMENT_DEGENERATE_OFFSET g_sim_segment_degenerate_offset
 
 /* clockwise angle views. */
 
@@ -86,7 +86,7 @@ extern FtAddress32 g_sim_level_object_transforms;
 /* Deux quadrilatères (x, z) en flottants, comparés par ft_sim_update_collision_object : les quatre
  * coins de la voiture, puis le carré de 60 unités autour de l'objet. */
 extern float g_sim_collision_overlap_quads[16];
-extern long g_FtDynamicEffectCommand[25];
+extern long g_sim_dynamic_effect_request[25];
 
 
 extern long *ft_sim_probe_track_contact(long coordinate_a,
@@ -161,9 +161,6 @@ enum FtWorldObjectSoundVoicesLayout {
 
 /* update dynamic object emitters views. */
 extern long g_sim_world_object_kind_count;
-#define g_FtDynamicObjectEmitterTable g_race_world_object_kind_table
-#define g_FtEmitterGlobalGate563BE0 g_race_has_smoke
-#define g_FtEmitterGate553084 g_race_has_obstacles
 extern long g_race_game_mode;
 extern long g_sim_car_surface_effect_frames[36];
 extern unsigned long g_app_active_car_particle_resource_grid[36];
@@ -187,7 +184,7 @@ typedef struct FtEmitterTransform {
     long angle_z;                 /* 24 */
     long movement_mode;           /* 28 */
 } FtEmitterTransform;
-#define FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_BASE ((unsigned char *)(uintptr_t)g_FtDynamicObjectEmitterTable)
+#define FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_BASE ((unsigned char *)(uintptr_t)g_race_world_object_kind_table)
 #define FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_RECORD ((FtDynamicEmitterRecord *)(void *)(FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_BASE + table_offset))
 #define FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_TRANSFORM_BASE ((unsigned char *)(uintptr_t)g_sim_level_object_transforms)
 #define FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_TRANSFORM_RECORD ((FtEmitterTransform *)(void *)(FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_TRANSFORM_BASE + (object_index << 5)))
@@ -355,7 +352,7 @@ typedef struct FtTransparentSpriteObjectDynamicWorldOwnerSlotPartial {
 #pragma pack(pop)
 
 
-extern const double g_FtTransparentSpriteFixedPointOneOver1024;
+extern const double g_sim_transparent_sprite_one_over_1024;
 #define FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_TRANSPARENT_SPRITE_BOUNDS \
     ((FtSimSpriteMesh *)&((uint8_t *)g_dynamic_world_object_bounds_storage)[0])
 /* Native aliases preserve MSVC 4.2 reloads and address-register allocation.
@@ -367,7 +364,7 @@ extern const double g_FtTransparentSpriteFixedPointOneOver1024;
 #define FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_WORLD_RENDER_HEIGHT_SCALE \
     g_race_view_height_scale
 #define FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_FIXED_POINT_ONE_OVER_1024 \
-    g_FtTransparentSpriteFixedPointOneOver1024
+    g_sim_transparent_sprite_one_over_1024
 
 /* plot object update views. */
 
@@ -560,7 +557,7 @@ typedef char FtType3StateProof[(sizeof(FtType3WorldObjectPartial)==32)?1:-1];
 extern uint8_t g_app_flying_parts_flame_frames[];
 #define FT_FLYING_PARTS_OBJECT_UPDATE_MESH ((FtFlyingPartsMesh *)&((uint8_t *)g_dynamic_world_object_bounds_storage)[0])
 #define FT_FLYING_PARTS_OBJECT_UPDATE_OWNER ((FtFlyingPartsOwner *)(uintptr_t)g_sim_dynamic_world_owner_slots)
-#define FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT ((int32_t *)g_FtDynamicEffectCommand)
+#define FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT ((int32_t *)g_sim_dynamic_effect_request)
 
 /* dynamic world object update views. */
 
@@ -575,7 +572,7 @@ enum FtSimDynamicWorldUpdateConstants {
 
 extern void ft_app_apply_nested_allocation_record_frame_deltas(void);
 
-extern void EmitCarDynamicParticleEffects(int32_t car_index);
+extern void ft_sim_emit_car_dynamic_particle_effects(int32_t car_index);
 
 extern void ft_app_update_timed_message_slot_lifetimes(void);
 extern int32_t g_track_world_frame_intervals[7];
@@ -636,7 +633,7 @@ extern FtAddress32 g_level_color_file_buffer;
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_RUNTIME_RECORD(index_) \
     ((FtLightningRuntimeRecordPartial *)(uintptr_t) \
         (g_sim_dynamic_world_owner_slots + ((index_) << 5)))
-#define FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND ((int32_t *)g_FtDynamicEffectCommand)
+#define FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND ((int32_t *)g_sim_dynamic_effect_request)
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COARSE_COORDINATE(coordinate_) ((coordinate_) / 1024)
 
 /* update dynamic world object type7 views. */
@@ -846,7 +843,7 @@ typedef struct FtPos3d { double x; double y; double z; } FtPos3d;
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_DISTANCE_TABLE \
     ((long *)(unsigned long)(g_sim_car_mesh_point_table))
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_PARTICIPANT_TABLE ((long *)(unsigned long)g_race_participant_base)
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_COMMAND g_FtDynamicEffectCommand
+#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_COMMAND g_sim_dynamic_effect_request
 
 /* active car surface effect views. */
 #pragma pack(push, 4)
@@ -859,7 +856,7 @@ typedef struct FtPos3d { double x; double y; double z; } FtPos3d;
 #define FT_ACTIVE_CAR_SURFACE_EFFECT_CAR_STATES ((FtSimCar *)(uintptr_t)g_car_state_base)
 #define FT_ACTIVE_CAR_SURFACE_EFFECT_RANDOM_RANGE 150.0
 #define FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_RESOURCE ((FtAddress32)(uintptr_t)&g_sim_car_surface_effect_frames)
-#define FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND ((FtSimSpriteParticle *)&((int32_t *)g_FtDynamicEffectCommand)[0])
+#define FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND ((FtSimSpriteParticle *)&((int32_t *)g_sim_dynamic_effect_request)[0])
 
 /* dynamic world object insert views. */
 
@@ -929,7 +926,7 @@ extern uint8_t g_sim_weather_sound_handles[8];
 #define FT_WEATHER_OBJECT_UPDATE_WEATHER_PHASE (g_sim_weather_phase)
 #define FT_WEATHER_OBJECT_UPDATE_PHASE_LIMIT g_ghost_frame_time
 #define FT_WEATHER_OBJECT_UPDATE_OWNER_BASE g_sim_weather_spatial_owners
-#define FT_WEATHER_OBJECT_UPDATE_EFFECT ((int *)g_FtDynamicEffectCommand)
+#define FT_WEATHER_OBJECT_UPDATE_EFFECT ((int *)g_sim_dynamic_effect_request)
 
 /* weather system update views. */
 

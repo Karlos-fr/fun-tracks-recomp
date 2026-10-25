@@ -12,7 +12,7 @@ void ft_app_render_menu_world_object_preview(
     double preview_scale,
     long x_offset,
     long y_offset);
-int SubmitSoftwareRenderState40C5F0(FtAddress32 *state);
+int ft_app_submit_menu_software_render_state(FtAddress32 *state);
 void ft_app_advance_and_submit_software_render_frame(void);
 void ft_app_initialize_input_defaults(void);
 

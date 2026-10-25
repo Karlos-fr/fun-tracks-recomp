@@ -9,19 +9,19 @@ long ft_render_initialize_direct_draw_surface_record_pools(void)
 
     record = &g_graphics_surface_records.primary;
     do {
-        InitializeDirectDrawSurfaceRecord(record, FT_GRAPHICS_SURFACE_POOL_PRIMARY);
+        initialize_direct_draw_surface_record(record, FT_GRAPHICS_SURFACE_POOL_PRIMARY);
         ++record;
     } while (record < g_graphics_surface_records.offscreen);
 
     record = g_graphics_surface_records.back_buffers;
     do {
-        InitializeDirectDrawSurfaceRecord(record, FT_GRAPHICS_SURFACE_POOL_BACK_BUFFER);
+        initialize_direct_draw_surface_record(record, FT_GRAPHICS_SURFACE_POOL_BACK_BUFFER);
         ++record;
     } while (record < &g_graphics_surface_records.primary);
 
     record = g_graphics_surface_records.offscreen;
     do {
-        InitializeDirectDrawSurfaceRecord(record, FT_GRAPHICS_SURFACE_POOL_OFFSCREEN);
+        initialize_direct_draw_surface_record(record, FT_GRAPHICS_SURFACE_POOL_OFFSCREEN);
         ++record;
     } while (record < g_graphics_surface_records.offscreen + FT_GRAPHICS_MAX_OFFSCREEN_SURFACES);
 

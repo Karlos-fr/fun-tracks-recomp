@@ -15,9 +15,6 @@
 #include <string.h>
 
 /* Persistent input configuration fields (unaligned DWORDs in the bank). */
-#define g_FtInputConfigPersistentField07 g_settings_menu.unlocked_bonus_car_count
-#define g_FtInputConfigPersistentField0B g_settings_menu.is_last_bonus_car_unlocked
-#define g_FtInputConfigPersistentField13 g_settings_menu.language
 #define FT_DIRECTPLAY_MODE_SELECTION g_menu_pending_network_role_selection
 #define FT_SESSION_SELECTION_STATE_ADDRESS ((FtAddress32)(uintptr_t)&g_menu_network_session)
 #define FT_DIRECTPLAY_LIST_REFRESH_FLAG g_menu_network_session.sync_stage
@@ -109,13 +106,13 @@ void ft_sys_reset_input_defaults_preserving_selected_fields_on_code6(
 
     (void)unused;
     if (code == 6u) {
-        saved_field_07 = g_FtInputConfigPersistentField07;
-        saved_field_0b = g_FtInputConfigPersistentField0B;
-        saved_field_13 = g_FtInputConfigPersistentField13;
+        saved_field_07 = g_settings_menu.unlocked_bonus_car_count;
+        saved_field_0b = g_settings_menu.is_last_bonus_car_unlocked;
+        saved_field_13 = g_settings_menu.language;
         ft_app_initialize_input_defaults();
-        g_FtInputConfigPersistentField07 = saved_field_07;
-        g_FtInputConfigPersistentField0B = saved_field_0b;
-        g_FtInputConfigPersistentField13 = saved_field_13;
+        g_settings_menu.unlocked_bonus_car_count = saved_field_07;
+        g_settings_menu.is_last_bonus_car_unlocked = saved_field_0b;
+        g_settings_menu.language = saved_field_13;
         *(unsigned char *)(uintptr_t)(g_input_state_byte_table_base + 1u) = 1u;
     }
 }

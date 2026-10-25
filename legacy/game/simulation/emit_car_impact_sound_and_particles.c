@@ -39,33 +39,33 @@ void ft_sim_emit_car_impact_sound_and_particles(long car_a, long car_b)
         motion_a = (*(unsigned char * *)&g_car_motion_base) + car_a * 464;
         car_a_ptr = (unsigned char *)(*(FtSimCar * *)&g_car_state_base) + car_a * 18508;
         car_b_ptr = (unsigned char *)(*(FtSimCar * *)&g_car_state_base) + car_b * 18508;
-        g_FtDynamicEffectCommand[0] = 5;
-        g_FtDynamicEffectCommand[1] = (long)(FT_CAR_STATE_MOTION_D64(motion_a, 0x1c0) * 22282.24);
+        g_sim_dynamic_effect_request[0] = 5;
+        g_sim_dynamic_effect_request[1] = (long)(FT_CAR_STATE_MOTION_D64(motion_a, 0x1c0) * 22282.24);
         /* Parenthesized: MSVC 4.2 would fold * 0.5 * 1024.0 into one constant. */
-        g_FtDynamicEffectCommand[2] = (long)(((FT_CAR_STATE_MOTION_D64(car_b_ptr, 0x08) +
+        g_sim_dynamic_effect_request[2] = (long)(((FT_CAR_STATE_MOTION_D64(car_b_ptr, 0x08) +
             FT_CAR_STATE_MOTION_D64(car_a_ptr, 0x08)) * 0.5) * 1024.0);
-        g_FtDynamicEffectCommand[3] = (long)(FT_CAR_STATE_MOTION_D64(motion_a, 0x1c8) * 22282.24);
-        g_FtDynamicEffectCommand[4] = (long)((ft_math_draw_random_unit() * 6.0 +
+        g_sim_dynamic_effect_request[3] = (long)(FT_CAR_STATE_MOTION_D64(motion_a, 0x1c8) * 22282.24);
+        g_sim_dynamic_effect_request[4] = (long)((ft_math_draw_random_unit() * 6.0 +
             (FT_CAR_STATE_MOTION_D64(car_b_ptr, 0x640) + FT_CAR_STATE_MOTION_D64(car_a_ptr, 0x640)) * 0.5 -
             3.0) * 1024.0);
         spread = ft_math_draw_random_unit() * 3.0;
-        g_FtDynamicEffectCommand[5] = (long)((spread + 3.0) * 1024.0);
-        g_FtDynamicEffectCommand[6] = (long)((ft_math_draw_random_unit() * 6.0 +
+        g_sim_dynamic_effect_request[5] = (long)((spread + 3.0) * 1024.0);
+        g_sim_dynamic_effect_request[6] = (long)((ft_math_draw_random_unit() * 6.0 +
             (FT_CAR_STATE_MOTION_D64(car_b_ptr, 0x648) + FT_CAR_STATE_MOTION_D64(car_a_ptr, 0x648)) * 0.5 -
             3.0) * 1024.0);
-        g_FtDynamicEffectCommand[7] = 1024;
-        g_FtDynamicEffectCommand[8] = -614;
-        g_FtDynamicEffectCommand[9] = 0;
-        g_FtDynamicEffectCommand[10] = 0;
-        g_FtDynamicEffectCommand[11] = 0;
-        g_FtDynamicEffectCommand[12] = (long)((ft_math_draw_random_unit() * 100.0 - 50.0) * 1024.0);
-        g_FtDynamicEffectCommand[13] = (long)((ft_math_draw_random_unit() * 100.0 - 50.0) * 1024.0);
-        g_FtDynamicEffectCommand[14] = (long)((ft_math_draw_random_unit() * 100.0 - 50.0) * 1024.0);
-        g_FtDynamicEffectCommand[15] = 0;
-        g_FtDynamicEffectCommand[16] = 1;
-        g_FtDynamicEffectCommand[17] = 0;
-        g_FtDynamicEffectCommand[18] = 0;
-        g_FtDynamicEffectCommand[19] = 15;
-        ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
+        g_sim_dynamic_effect_request[7] = 1024;
+        g_sim_dynamic_effect_request[8] = -614;
+        g_sim_dynamic_effect_request[9] = 0;
+        g_sim_dynamic_effect_request[10] = 0;
+        g_sim_dynamic_effect_request[11] = 0;
+        g_sim_dynamic_effect_request[12] = (long)((ft_math_draw_random_unit() * 100.0 - 50.0) * 1024.0);
+        g_sim_dynamic_effect_request[13] = (long)((ft_math_draw_random_unit() * 100.0 - 50.0) * 1024.0);
+        g_sim_dynamic_effect_request[14] = (long)((ft_math_draw_random_unit() * 100.0 - 50.0) * 1024.0);
+        g_sim_dynamic_effect_request[15] = 0;
+        g_sim_dynamic_effect_request[16] = 1;
+        g_sim_dynamic_effect_request[17] = 0;
+        g_sim_dynamic_effect_request[18] = 0;
+        g_sim_dynamic_effect_request[19] = 15;
+        ft_sim_insert_dynamic_world_object(g_sim_dynamic_effect_request);
     } while (--count != 0);
 }

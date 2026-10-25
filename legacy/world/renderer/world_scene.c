@@ -291,10 +291,10 @@ FtAddress32 ft_scene_render_current_world_scene(void)
     signed char *region_base;
     long region_size;
 
-    g_FtRendererClipMinimumXFixed = g_software_render_parameters.viewport_left << 8;
-    g_FtRendererClipMinimumYFixed = g_software_render_parameters.viewport_top << 8;
-    g_FtRendererClipMaximumXFixed = (g_software_render_parameters.viewport_right + 1) << 8;
-    g_FtRendererClipMaximumYFixed = (g_software_render_parameters.viewport_bottom + 1) << 8;
+    g_raster_clip_min_x_fixed = g_software_render_parameters.viewport_left << 8;
+    g_raster_clip_min_y_fixed = g_software_render_parameters.viewport_top << 8;
+    g_raster_clip_max_x_fixed = (g_software_render_parameters.viewport_right + 1) << 8;
+    g_raster_clip_max_y_fixed = (g_software_render_parameters.viewport_bottom + 1) << 8;
 
     renderer_state = (long *)g_world_renderer_state;
     if (renderer_state[14] != 0) {
@@ -2016,7 +2016,7 @@ void ft_scene_convert_indexed_image_with_radius_palette_dither(
 
 /* Fully inlined: the original has no checksum call. Keeping the checksum
  * locals here restores the caller's SIB encodings and text-buffer slots. */
-static __inline unsigned long ComputePaletteChecksum(const FtPaletteRgbBytes *palette)
+static __inline unsigned long compute_palette_checksum(const FtPaletteRgbBytes *palette)
 {
     unsigned long checksum = 0;
     long offset = 0;
@@ -2049,7 +2049,7 @@ void ft_scene_load_or_build_palette_conversion_table(void *unused_workspace, con
 
     (void)unused_workspace;
 
-    checksum = ComputePaletteChecksum((const FtPaletteRgbBytes *)palette);
+    checksum = compute_palette_checksum((const FtPaletteRgbBytes *)palette);
 
     transferred = 0;
     file_name[0] = '\0';
@@ -3201,10 +3201,10 @@ long __cdecl ft_scene_build_world_renderer_view_transform(void)
     depth_bias=state->depth_bias;
     center_x=state->projection_center_x;
     center_y=state->projection_center_y;
-    clip_min_x=g_FtRendererClipMinimumXFixed>>8;
-    clip_max_x=g_FtRendererClipMaximumXFixed>>8;
-    clip_min_y=g_FtRendererClipMinimumYFixed>>8;
-    clip_max_y=g_FtRendererClipMaximumYFixed>>8;
+    clip_min_x=g_raster_clip_min_x_fixed>>8;
+    clip_max_x=g_raster_clip_max_x_fixed>>8;
+    clip_min_y=g_raster_clip_min_y_fixed>>8;
+    clip_max_y=g_raster_clip_max_y_fixed>>8;
     ft_scene_build_world_renderer_fixed_rotation_matrix_3x3((FtFixedRotationMatrix3x3 *)matrix);
     state=(FtWorldRendererViewTransformState *)(uintptr_t)g_world_renderer_state;
     /* Reuse the finished ring scalar for the tested count. The projection
@@ -3482,30 +3482,30 @@ long __cdecl ft_scene_build_world_renderer_visible_primitive_list(void)
 
     state=FT_VISIBLE_STATE;
     center_x=state->projection_center_x;
-    left_fixed=g_FtRendererClipMinimumXFixed-(center_x<<8);
+    left_fixed=g_raster_clip_min_x_fixed-(center_x<<8);
     if(s_view_cache_clip_min_x != left_fixed ||
-       s_view_cache_clip_max_x!=g_FtRendererClipMaximumXFixed-(center_x<<8) ||
-       s_view_cache_clip_min_y!=g_FtRendererClipMinimumYFixed-(FT_VISIBLE_STATE->projection_center_y<<8) ||
-       s_view_cache_clip_max_y!=g_FtRendererClipMaximumYFixed-(FT_VISIBLE_STATE->projection_center_y<<8) ||
+       s_view_cache_clip_max_x!=g_raster_clip_max_x_fixed-(center_x<<8) ||
+       s_view_cache_clip_min_y!=g_raster_clip_min_y_fixed-(FT_VISIBLE_STATE->projection_center_y<<8) ||
+       s_view_cache_clip_max_y!=g_raster_clip_max_y_fixed-(FT_VISIBLE_STATE->projection_center_y<<8) ||
        FT_VISIBLE_STATE->projection_scale_x != s_view_cache_scale_x ||
        s_view_cache_scale_y!=FT_VISIBLE_STATE->projection_scale_y ||
        g_scene_view_planes_dirty==1) {
         g_scene_view_planes_dirty=0;
         s_view_cache_clip_min_x=left_fixed;
-        s_view_cache_clip_max_x=g_FtRendererClipMaximumXFixed-(center_x<<8);
+        s_view_cache_clip_max_x=g_raster_clip_max_x_fixed-(center_x<<8);
         center_y=FT_VISIBLE_STATE->projection_center_y;
-        s_view_cache_clip_min_y=g_FtRendererClipMinimumYFixed-(center_y<<8);
-        s_view_cache_clip_max_y=g_FtRendererClipMaximumYFixed-(center_y<<8);
+        s_view_cache_clip_min_y=g_raster_clip_min_y_fixed-(center_y<<8);
+        s_view_cache_clip_max_y=g_raster_clip_max_y_fixed-(center_y<<8);
         s_view_cache_scale_x=FT_VISIBLE_STATE->projection_scale_x;
         s_view_cache_scale_y=FT_VISIBLE_STATE->projection_scale_y;
         /* The original multiplies by the corner scale before dividing, and
          * converts each float corner once per store (float locals). */
         denominator_x=(double)s_view_cache_scale_x*FT_VISIBLE_DENOMINATOR_SCALE;
-        left=((double)(((-1-center_x)<<8)+g_FtRendererClipMinimumXFixed)*FT_VISIBLE_CORNER_SCALE)/denominator_x;
+        left=((double)(((-1-center_x)<<8)+g_raster_clip_min_x_fixed)*FT_VISIBLE_CORNER_SCALE)/denominator_x;
         denominator_y=(double)s_view_cache_scale_y*FT_VISIBLE_DENOMINATOR_SCALE;
-        right=((double)(((1-center_x)<<8)+g_FtRendererClipMaximumXFixed)*FT_VISIBLE_CORNER_SCALE)/denominator_x;
-        top=((double)(((-1-center_y)<<8)+g_FtRendererClipMinimumYFixed)*FT_VISIBLE_CORNER_SCALE)/denominator_y;
-        bottom=((double)(((1-center_y)<<8)+g_FtRendererClipMaximumYFixed)*FT_VISIBLE_CORNER_SCALE)/denominator_y;
+        right=((double)(((1-center_x)<<8)+g_raster_clip_max_x_fixed)*FT_VISIBLE_CORNER_SCALE)/denominator_x;
+        top=((double)(((-1-center_y)<<8)+g_raster_clip_min_y_fixed)*FT_VISIBLE_CORNER_SCALE)/denominator_y;
+        bottom=((double)(((1-center_y)<<8)+g_raster_clip_max_y_fixed)*FT_VISIBLE_CORNER_SCALE)/denominator_y;
         scratch.corners[0][0]=left;
         scratch.corners[0][1]=top;
         scratch.corners[0][2]=1000.0f;
@@ -4511,22 +4511,22 @@ void __cdecl ft_scene_emit_triangle_renderer_bucket_payload48(void)
     maximum = second_x;
     if (maximum <= first_x) maximum = first_x;
     if (maximum <= triplet_base[third_index]) maximum = triplet_base[third_index];
-    if (maximum < g_FtRendererClipMinimumXFixed) goto clip_rejected;
+    if (maximum < g_raster_clip_min_x_fixed) goto clip_rejected;
     minimum = second_x;
     if (minimum >= first_x) minimum = first_x;
     if (minimum >= triplet_base[third_index]) minimum = triplet_base[third_index];
-    if (g_FtRendererClipMaximumXFixed < minimum) goto clip_rejected;
+    if (g_raster_clip_max_x_fixed < minimum) goto clip_rejected;
 
     second_y = triplet_base[second_index + 1];
     first_y = triplet_base[first_index + 1];
     maximum = second_y;
     if (maximum <= first_y) maximum = first_y;
     if (maximum <= triplet_base[third_index + 1]) maximum = triplet_base[third_index + 1];
-    if (maximum < g_FtRendererClipMinimumYFixed) goto clip_rejected;
+    if (maximum < g_raster_clip_min_y_fixed) goto clip_rejected;
     minimum = second_y;
     if (minimum >= first_y) minimum = first_y;
     if (minimum >= triplet_base[third_index + 1]) minimum = triplet_base[third_index + 1];
-    if (g_FtRendererClipMaximumYFixed < minimum) goto clip_rejected;
+    if (g_raster_clip_max_y_fixed < minimum) goto clip_rejected;
 
     orientation = (triplet_base[third_index + 1] - second_y) * (first_x - second_x) +
                   (second_y - first_y) * (triplet_base[third_index] - second_x);
@@ -4601,22 +4601,22 @@ void __cdecl ft_scene_emit_zero_padded_triangle_renderer_bucket_payload56(void)
     maximum = second_x;
     if (maximum <= first_x) maximum = first_x;
     if (maximum <= triplet_base[third_index]) maximum = triplet_base[third_index];
-    if (maximum < g_FtRendererClipMinimumXFixed) goto clip_rejected;
+    if (maximum < g_raster_clip_min_x_fixed) goto clip_rejected;
     minimum = second_x;
     if (minimum >= first_x) minimum = first_x;
     if (minimum >= triplet_base[third_index]) minimum = triplet_base[third_index];
-    if (g_FtRendererClipMaximumXFixed < minimum) goto clip_rejected;
+    if (g_raster_clip_max_x_fixed < minimum) goto clip_rejected;
 
     first_y = triplet_base[first_index + 1];
     second_y = triplet_base[second_index + 1];
     maximum = second_y;
     if (maximum <= first_y) maximum = first_y;
     if (maximum <= triplet_base[third_index + 1]) maximum = triplet_base[third_index + 1];
-    if (maximum < g_FtRendererClipMinimumYFixed) goto clip_rejected;
+    if (maximum < g_raster_clip_min_y_fixed) goto clip_rejected;
     minimum = second_y;
     if (minimum >= first_y) minimum = first_y;
     if (minimum >= triplet_base[third_index + 1]) minimum = triplet_base[third_index + 1];
-    if (g_FtRendererClipMaximumYFixed < minimum) goto clip_rejected;
+    if (g_raster_clip_max_y_fixed < minimum) goto clip_rejected;
 
     orientation = (triplet_base[third_index + 1] - second_y) * (first_x - second_x) +
                   (second_y - first_y) * (triplet_base[third_index] - second_x);
@@ -4703,13 +4703,13 @@ void __cdecl ft_scene_emit_depth_interpolated_type17_triangle_command_buckets(vo
         z *= 3;
         y = vertices[first + 1];
         x = vertices[first];
-        extent = g_FtRendererClipMaximumXFixed;
+        extent = g_raster_clip_max_x_fixed;
         s_depth17_third_offset = z;
         extent -= x;
-        z = g_FtRendererClipMaximumYFixed - y;
+        z = g_raster_clip_max_y_fixed - y;
         z |= extent;
-        z |= y - g_FtRendererClipMinimumYFixed;
-        z |= x - g_FtRendererClipMinimumXFixed;
+        z |= y - g_raster_clip_min_y_fixed;
+        z |= x - g_raster_clip_min_x_fixed;
         if (z < 0) {
 clip_triangle:
             x = vertices[first];
@@ -4721,13 +4721,13 @@ clip_triangle:
             z = vertices[z];
             if (extent <= z) extent = z;
             s_depth17_first_offset = first;
-            if (extent < g_FtRendererClipMinimumXFixed) goto rejected;
+            if (extent < g_raster_clip_min_x_fixed) goto rejected;
             if (y >= x) y = x;
             s_depth17_clip_extent = y;
             if (y >= z) y = z;
             else s_depth17_clip_extent = y;
             s_depth17_first_offset = first;
-            if (g_FtRendererClipMaximumXFixed < y) goto rejected;
+            if (g_raster_clip_max_x_fixed < y) goto rejected;
 
             y = vertices[s_depth17_second_offset + 1];
             x = vertices[first + 1];
@@ -4738,13 +4738,13 @@ clip_triangle:
             z = vertices[z + 1];
             if (extent <= z) extent = z;
             s_depth17_first_offset = first;
-            if (extent < g_FtRendererClipMinimumYFixed) goto rejected;
+            if (extent < g_raster_clip_min_y_fixed) goto rejected;
             if (y >= x) y = x;
             s_depth17_clip_extent = y;
             if (y >= z) y = z;
             else s_depth17_clip_extent = y;
             s_depth17_first_offset = first;
-            if (g_FtRendererClipMaximumYFixed >= y) goto accepted;
+            if (g_raster_clip_max_y_fixed >= y) goto accepted;
 rejected:
             tag = *((unsigned char *)command + 44);
             command += 11;
@@ -4985,17 +4985,17 @@ void __cdecl ft_scene_emit_triangle_command_bucket_payloads(void)
         first = command[1];
         first *= 3;
         y = command[2];
-        extent = g_FtRendererClipMaximumXFixed;
+        extent = g_raster_clip_max_x_fixed;
         s_plain17_second_offset = 3 * y;
         y = vertices[first + 1];
         x = vertices[first];
         z = 3 * command[3];
         extent -= x;
         s_plain17_third_offset = z;
-        z = g_FtRendererClipMaximumYFixed - y;
+        z = g_raster_clip_max_y_fixed - y;
         z |= extent;
-        z |= y - g_FtRendererClipMinimumYFixed;
-        z |= x - g_FtRendererClipMinimumXFixed;
+        z |= y - g_raster_clip_min_y_fixed;
+        z |= x - g_raster_clip_min_x_fixed;
         if (z < 0)
         {
             /* After a rejection, check the next triangle against all four edges. */
@@ -5010,14 +5010,14 @@ void __cdecl ft_scene_emit_triangle_command_bucket_payloads(void)
                 z = vertices[z];
                 if (extent <= z) extent = z;
                 s_plain17_first_offset = first;
-                if (extent >= g_FtRendererClipMinimumXFixed)
+                if (extent >= g_raster_clip_min_x_fixed)
                 {
                     if (x <= y) y = x;
                     s_plain17_clip_extent = y;
                     if (z <= y) y = z;
                     else s_plain17_clip_extent = y;
                     s_plain17_first_offset = first;
-                    if (g_FtRendererClipMaximumXFixed >= y)
+                    if (g_raster_clip_max_x_fixed >= y)
                     {
                         z = s_plain17_third_offset;
                         y = vertices[s_plain17_second_offset + 1];
@@ -5028,14 +5028,14 @@ void __cdecl ft_scene_emit_triangle_command_bucket_payloads(void)
                         z = vertices[z + 1];
                         if (z >= extent) extent = z;
                         s_plain17_first_offset = first;
-                        if (g_FtRendererClipMinimumYFixed <= extent)
+                        if (g_raster_clip_min_y_fixed <= extent)
                         {
                             if (y >= x) y = x;
                             s_plain17_clip_extent = y;
                             if (z <= y) y = z;
                             else s_plain17_clip_extent = y;
                             s_plain17_first_offset = first;
-                            if (y <= g_FtRendererClipMaximumYFixed)
+                            if (y <= g_raster_clip_max_y_fixed)
                                 break;
                         }
                     }
@@ -5160,12 +5160,12 @@ void ft_scene_emit_type17_triangle_command_buckets(void)
         s_detail17_third_offset = z * 3;
         x = vertices[first];
         y = vertices[first+1];
-        z = g_FtRendererClipMaximumYFixed - y;
-        extent = g_FtRendererClipMaximumXFixed - x;
+        z = g_raster_clip_max_y_fixed - y;
+        extent = g_raster_clip_max_x_fixed - x;
         z |= extent;
-        y -= g_FtRendererClipMinimumYFixed;
+        y -= g_raster_clip_min_y_fixed;
         z |= y;
-        x -= g_FtRendererClipMinimumXFixed;
+        x -= g_raster_clip_min_x_fixed;
         z |= x;
         if (z < 0) {
 clip_triangle:
@@ -5178,14 +5178,14 @@ clip_triangle:
             z = vertices[z];
             if (extent <= z) extent = z;
             s_detail17_first_offset = first;
-            if (extent < g_FtRendererClipMinimumXFixed) goto rejected;
+            if (extent < g_raster_clip_min_x_fixed) goto rejected;
             if (x >= y) x = y;
             s_detail17_clip_extent = x;
             if (x >= z) x = z;
             else s_detail17_clip_extent = x;
             extent = x;
             s_detail17_first_offset = first;
-            if (g_FtRendererClipMaximumXFixed < extent) goto rejected;
+            if (g_raster_clip_max_x_fixed < extent) goto rejected;
             x = vertices[s_detail17_second_offset+1];
             y = vertices[first+1];
             extent = x;
@@ -5195,14 +5195,14 @@ clip_triangle:
             z = vertices[z+1];
             if (extent <= z) extent = z;
             s_detail17_first_offset = first;
-            if (extent < g_FtRendererClipMinimumYFixed) goto rejected;
+            if (extent < g_raster_clip_min_y_fixed) goto rejected;
             if (x >= y) x = y;
             s_detail17_clip_extent = x;
             if (x >= z) x = z;
             else s_detail17_clip_extent = x;
             extent = x;
             s_detail17_first_offset = first;
-            if (g_FtRendererClipMaximumYFixed >= extent) goto accepted;
+            if (g_raster_clip_max_y_fixed >= extent) goto accepted;
 rejected:
             tag = *((unsigned char *)command + 44);
             command += 11;
@@ -5365,22 +5365,22 @@ void __cdecl ft_scene_emit_overlay_triangle(
     if (extent <= first_x) extent = first_x;
     third_x = vertices[third];
     if (extent <= third_x) extent = third_x;
-    if (extent < g_FtRendererClipMinimumXFixed) goto clipped;
+    if (extent < g_raster_clip_min_x_fixed) goto clipped;
     extent = vertices[second];
     if (extent >= first_x) extent = first_x;
     extent = third_x > extent ? extent : third_x;
-    if (g_FtRendererClipMaximumXFixed < extent) goto clipped;
+    if (g_raster_clip_max_x_fixed < extent) goto clipped;
 
     first_y = vertices[first + 1];
     extent = vertices[second + 1];
     if (extent <= first_y) extent = first_y;
     third_y = vertices[third + 1];
     if (extent <= third_y) extent = third_y;
-    if (extent < g_FtRendererClipMinimumYFixed) goto clipped;
+    if (extent < g_raster_clip_min_y_fixed) goto clipped;
     extent = vertices[second + 1];
     if (extent >= first_y) extent = first_y;
     extent = extent < third_y ? extent : third_y;
-    if (g_FtRendererClipMaximumYFixed < extent) goto clipped;
+    if (g_raster_clip_max_y_fixed < extent) goto clipped;
 
     second_y = vertices[second + 1] >> 4;
     second_x = vertices[second] >> 4;
@@ -5494,24 +5494,24 @@ void __cdecl ft_scene_emit_triangle_renderer_bucket_payload36(void)
     if (first_x >= extent) extent = first_x;
     scratch = vertices[third];
     if (scratch >= extent) extent = scratch;
-    if (g_FtRendererClipMinimumXFixed > extent) goto clipped;
+    if (g_raster_clip_min_x_fixed > extent) goto clipped;
     extent = vertices[second];
     if (extent >= first_x) extent = first_x;
     scratch = vertices[third];
     if (scratch > extent) scratch = extent;
-    if (scratch > g_FtRendererClipMaximumXFixed) goto clipped;
+    if (scratch > g_raster_clip_max_x_fixed) goto clipped;
 
     first_y = vertices[first + 1];
     extent = vertices[second + 1];
     if (extent <= first_y) extent = first_y;
     scratch = vertices[third + 1];
     if (scratch >= extent) extent = scratch;
-    if (extent < g_FtRendererClipMinimumYFixed) goto clipped;
+    if (extent < g_raster_clip_min_y_fixed) goto clipped;
     extent = vertices[second + 1];
     if (extent >= first_y) extent = first_y;
     scratch = vertices[third + 1];
     if (scratch > extent) scratch = extent;
-    if (scratch > g_FtRendererClipMaximumYFixed) goto clipped;
+    if (scratch > g_raster_clip_max_y_fixed) goto clipped;
 
     orientation = (vertices[second + 1] - first_y) *
         (vertices[third] - vertices[second]);
@@ -5867,13 +5867,13 @@ void __cdecl ft_scene_process_renderer_opcode21(void)
         z *= 3;
         y = vertices[first + 1];
         x = vertices[first];
-        extent = g_FtRendererClipMaximumXFixed;
+        extent = g_raster_clip_max_x_fixed;
         s_depth21_third_offset = z;
         extent -= x;
-        z = g_FtRendererClipMaximumYFixed - y;
+        z = g_raster_clip_max_y_fixed - y;
         z |= extent;
-        z |= y - g_FtRendererClipMinimumYFixed;
-        z |= x - g_FtRendererClipMinimumXFixed;
+        z |= y - g_raster_clip_min_y_fixed;
+        z |= x - g_raster_clip_min_x_fixed;
         if (z < 0) {
 clip_triangle:
             x = vertices[first];
@@ -5885,13 +5885,13 @@ clip_triangle:
             z = vertices[z];
             if (extent <= z) extent = z;
             s_depth21_first_offset = first;
-            if (extent < g_FtRendererClipMinimumXFixed) goto rejected;
+            if (extent < g_raster_clip_min_x_fixed) goto rejected;
             if (x >= y) x = y;
             s_depth21_clip_extent = x;
             if (x >= z) x = z;
             else s_depth21_clip_extent = x;
             s_depth21_first_offset = first;
-            if (g_FtRendererClipMaximumXFixed < x) goto rejected;
+            if (g_raster_clip_max_x_fixed < x) goto rejected;
 
             x = vertices[first + 1];
             y = vertices[s_depth21_second_offset + 1];
@@ -5902,13 +5902,13 @@ clip_triangle:
             z = vertices[z + 1];
             if (extent <= z) extent = z;
             s_depth21_first_offset = first;
-            if (extent < g_FtRendererClipMinimumYFixed) goto rejected;
+            if (extent < g_raster_clip_min_y_fixed) goto rejected;
             if (x >= y) x = y;
             s_depth21_clip_extent = x;
             if (x >= z) x = z;
             else s_depth21_clip_extent = x;
             s_depth21_first_offset = first;
-            if (g_FtRendererClipMaximumYFixed >= x) goto accepted;
+            if (g_raster_clip_max_y_fixed >= x) goto accepted;
 rejected:
             tag = *((unsigned char *)command + 44);
             command += 11;
@@ -6157,13 +6157,13 @@ void __cdecl ft_scene_rasterize_world_renderer_triangle_variant_dd_90(void)
         z = command[3] * 3;
         y = vertices[first + 1];
         x = vertices[first];
-        extent = g_FtRendererClipMaximumXFixed;
+        extent = g_raster_clip_max_x_fixed;
         s_texel17_third_offset = z;
         extent -= x;
-        z = g_FtRendererClipMaximumYFixed - y;
+        z = g_raster_clip_max_y_fixed - y;
         z |= extent;
-        z |= y - g_FtRendererClipMinimumYFixed;
-        z |= x - g_FtRendererClipMinimumXFixed;
+        z |= y - g_raster_clip_min_y_fixed;
+        z |= x - g_raster_clip_min_x_fixed;
         if (z < 0) {
 clip_triangle:
             x = vertices[first];
@@ -6175,13 +6175,13 @@ clip_triangle:
             z = vertices[z];
             if (extent <= z) extent = z;
             s_texel17_first_offset = first;
-            if (extent < g_FtRendererClipMinimumXFixed) goto rejected;
+            if (extent < g_raster_clip_min_x_fixed) goto rejected;
             if (x >= y) x = y;
             s_texel17_clip_extent = x;
             if (x >= z) x = z;
             else s_texel17_clip_extent = x;
             s_texel17_first_offset = first;
-            if (g_FtRendererClipMaximumXFixed < x) goto rejected;
+            if (g_raster_clip_max_x_fixed < x) goto rejected;
 
             x = vertices[first + 1];
             y = vertices[s_texel17_second_offset + 1];
@@ -6192,13 +6192,13 @@ clip_triangle:
             z = vertices[z + 1];
             if (extent <= z) extent = z;
             s_texel17_first_offset = first;
-            if (extent < g_FtRendererClipMinimumYFixed) goto rejected;
+            if (extent < g_raster_clip_min_y_fixed) goto rejected;
             if (x >= y) x = y;
             s_texel17_clip_extent = x;
             if (x >= z) x = z;
             else s_texel17_clip_extent = x;
             s_texel17_first_offset = first;
-            if (g_FtRendererClipMaximumYFixed >= x) goto accepted;
+            if (g_raster_clip_max_y_fixed >= x) goto accepted;
 rejected:
             tag = *((unsigned char *)command + 44);
             command += 11;
@@ -6362,13 +6362,13 @@ void __cdecl ft_scene_emit_resource_detail_interpolated_triangle_commands(void)
         z *= 3;
         y = vertices[first + 1];
         x = vertices[first];
-        extent = g_FtRendererClipMaximumXFixed;
+        extent = g_raster_clip_max_x_fixed;
         s_texel_depth17_third_offset = z;
         extent -= x;
-        z = g_FtRendererClipMaximumYFixed - y;
+        z = g_raster_clip_max_y_fixed - y;
         z |= extent;
-        z |= y - g_FtRendererClipMinimumYFixed;
-        z |= x - g_FtRendererClipMinimumXFixed;
+        z |= y - g_raster_clip_min_y_fixed;
+        z |= x - g_raster_clip_min_x_fixed;
         if (z < 0) {
 clip_triangle:
             x = vertices[first];
@@ -6380,13 +6380,13 @@ clip_triangle:
             z = vertices[z];
             if (extent <= z) extent = z;
             s_texel_depth17_first_offset = first;
-            if (extent < g_FtRendererClipMinimumXFixed) goto rejected;
+            if (extent < g_raster_clip_min_x_fixed) goto rejected;
             if (y >= x) y = x;
             s_texel_depth17_clip_extent = y;
             if (y >= z) y = z;
             else s_texel_depth17_clip_extent = y;
             s_texel_depth17_first_offset = first;
-            if (g_FtRendererClipMaximumXFixed < y) goto rejected;
+            if (g_raster_clip_max_x_fixed < y) goto rejected;
 
             y = vertices[s_texel_depth17_second_offset + 1];
             x = vertices[first + 1];
@@ -6397,13 +6397,13 @@ clip_triangle:
             z = vertices[z + 1];
             if (extent <= z) extent = z;
             s_texel_depth17_first_offset = first;
-            if (extent < g_FtRendererClipMinimumYFixed) goto rejected;
+            if (extent < g_raster_clip_min_y_fixed) goto rejected;
             if (y >= x) y = x;
             s_texel_depth17_clip_extent = y;
             if (y >= z) y = z;
             else s_texel_depth17_clip_extent = y;
             s_texel_depth17_first_offset = first;
-            if (g_FtRendererClipMaximumYFixed >= y) goto accepted;
+            if (g_raster_clip_max_y_fixed >= y) goto accepted;
 rejected:
             tag = *((unsigned char *)command + 44);
             command += 11;
@@ -6631,13 +6631,13 @@ void __cdecl ft_scene_emit_biased_resource_detail_triangle_commands(void)
         z *= 3;
         y = vertices[first + 1];
         x = vertices[first];
-        extent = g_FtRendererClipMaximumXFixed;
+        extent = g_raster_clip_max_x_fixed;
         s_texel_depth21_third_offset = z;
         extent -= x;
-        z = g_FtRendererClipMaximumYFixed - y;
+        z = g_raster_clip_max_y_fixed - y;
         z |= extent;
-        z |= y - g_FtRendererClipMinimumYFixed;
-        z |= x - g_FtRendererClipMinimumXFixed;
+        z |= y - g_raster_clip_min_y_fixed;
+        z |= x - g_raster_clip_min_x_fixed;
         if (z < 0) {
 clip_triangle:
             x = vertices[first];
@@ -6649,13 +6649,13 @@ clip_triangle:
             z = vertices[z];
             if (extent <= z) extent = z;
             s_texel_depth21_first_offset = first;
-            if (extent < g_FtRendererClipMinimumXFixed) goto rejected;
+            if (extent < g_raster_clip_min_x_fixed) goto rejected;
             if (y >= x) y = x;
             s_texel_depth21_clip_extent = y;
             if (y >= z) y = z;
             else s_texel_depth21_clip_extent = y;
             s_texel_depth21_first_offset = first;
-            if (g_FtRendererClipMaximumXFixed < y) goto rejected;
+            if (g_raster_clip_max_x_fixed < y) goto rejected;
 
             y = vertices[s_texel_depth21_second_offset + 1];
             x = vertices[first + 1];
@@ -6666,13 +6666,13 @@ clip_triangle:
             z = vertices[z + 1];
             if (extent <= z) extent = z;
             s_texel_depth21_first_offset = first;
-            if (extent < g_FtRendererClipMinimumYFixed) goto rejected;
+            if (extent < g_raster_clip_min_y_fixed) goto rejected;
             if (y >= x) y = x;
             s_texel_depth21_clip_extent = y;
             if (y >= z) y = z;
             else s_texel_depth21_clip_extent = y;
             s_texel_depth21_first_offset = first;
-            if (g_FtRendererClipMaximumYFixed >= y) goto accepted;
+            if (g_raster_clip_max_y_fixed >= y) goto accepted;
 rejected:
             tag = *((unsigned char *)command + 44);
             command += 11;

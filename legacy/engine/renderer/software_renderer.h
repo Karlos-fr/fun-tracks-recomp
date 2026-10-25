@@ -143,6 +143,6 @@ long ft_render_manage_renderer_resource_descriptor(const void *descriptor, long 
 long ft_render_resource_callback_returns_zero(unsigned long value);
 void ft_render_rasterize_software_sample_triangle(const FtRasterSampleTriangle *triangle);
 void ft_render_copy_renderer_resource_descriptor_by_index(FtRendererResourceDescriptor *destination, long index);
-void FtRuntimeRasterizeSoftwareRendererBlitKernel(void);
+void ft_raster_blit_kernel(void);
 
 #endif

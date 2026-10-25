@@ -5,10 +5,10 @@
 #include "renderer/software_rasterizer_buffers.h"
 
 /* Clip rectangle of the software renderer, 16.16 fixed point. */
-extern long g_FtRendererClipMinimumXFixed;
-extern long g_FtRendererClipMinimumYFixed;
-extern long g_FtRendererClipMaximumXFixed;
-extern long g_FtRendererClipMaximumYFixed;
+extern long g_raster_clip_min_x_fixed;
+extern long g_raster_clip_min_y_fixed;
+extern long g_raster_clip_max_x_fixed;
+extern long g_raster_clip_max_y_fixed;
 /** Octets d'une ligne du tampon d'image du rasteriseur (données du module assembleur). */
 extern long g_raster_framebuffer_pitch;
 

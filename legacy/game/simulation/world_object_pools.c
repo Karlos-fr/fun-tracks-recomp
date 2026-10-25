@@ -53,7 +53,7 @@ void ft_sim_initialize_dynamic_world_object_pool(void)
             ft_diag_debug_log("Error while creating the world");
             exit(1);
         }
-        EnsureDynamicWorldOwnerSlots(FT_DYNAMIC_WORLD_OWNER_SLOTS);
+        ensure_dynamic_world_owner_slots(FT_DYNAMIC_WORLD_OWNER_SLOTS);
 
         owner_offset += FT_DYNAMIC_WORLD_OWNER_SLOT_SIZE;
         bounds += FT_DYNAMIC_WORLD_BOUNDS_STRIDE;
@@ -110,18 +110,7 @@ void ft_sim_initialize_skid_mark_pool(void)
 
 
 #define g_app_selected_track_index g_app_selected_track_index
-#define g_FtWeatherMode g_race_speed_range_rule_mode
-#define g_FtWeatherState (g_sim_weather_phase)
-#define g_FtMainMemoryArena g_race_memory_arena
-#define g_FtCameraCount g_race_player_view_count
-#define g_FtWeatherBoundsPrimary g_race_level_info
-#define g_FtWeatherBoundsSecondary g_sim_weather_secondary_bounds
-#define g_FtWeatherSpatialOwners g_sim_weather_spatial_owners
-#define g_FtArenaAllocatedByteCount (*(int32_t *)&g_game_arena_allocated_byte_count)
 #define g_car_state_base g_car_state_base
-#define g_FtWeatherError "Error while creating the weather"
-#define g_FtTooManyCamerasError "Error, does not support more than 2 cameras!!!\n"
-#define g_FtWeatherSoundHandles ((int32_t *)g_sim_weather_sound_handles)
 
 /* Origine : 0x0041CE90 InitializeWorldWeatherAndCameras. */
 void ft_sim_initialize_world_weather_and_cameras(void)
@@ -134,40 +123,40 @@ void ft_sim_initialize_world_weather_and_cameras(void)
     int32_t camera_index;
     int32_t zero;
 
-    g_FtWeatherState = 0;
-    g_FtWeatherMode = 0;
-    if (g_app_selected_track_index == 0) g_FtWeatherMode = 1;
-    if (g_app_selected_track_index == 4) g_FtWeatherMode = 2;
-    if (g_app_selected_track_index == 1) g_FtWeatherMode = 3;
+    (g_sim_weather_phase) = 0;
+    g_race_speed_range_rule_mode = 0;
+    if (g_app_selected_track_index == 0) g_race_speed_range_rule_mode = 1;
+    if (g_app_selected_track_index == 4) g_race_speed_range_rule_mode = 2;
+    if (g_app_selected_track_index == 1) g_race_speed_range_rule_mode = 3;
 
-    if (g_FtWeatherMode == 1 || g_FtWeatherMode == 2) {
-        g_FtWeatherBoundsPrimary = ft_platform_allocate_from_memory_arena(g_FtMainMemoryArena, 0x9C40u);
-        g_FtWeatherBoundsSecondary = ft_platform_allocate_from_memory_arena(g_FtMainMemoryArena, 0x9C40u);
+    if (g_race_speed_range_rule_mode == 1 || g_race_speed_range_rule_mode == 2) {
+        g_race_level_info = ft_platform_allocate_from_memory_arena(g_race_memory_arena, 0x9C40u);
+        g_sim_weather_secondary_bounds = ft_platform_allocate_from_memory_arena(g_race_memory_arena, 0x9C40u);
 
         bounds_camera_index = 0;
-        if (g_FtCameraCount > bounds_camera_index) {
+        if (g_race_player_view_count > bounds_camera_index) {
             do {
                 FtWeatherBoundsHeader *bounds_header;
                 if (bounds_camera_index == 0)
-                    bounds = g_FtWeatherBoundsPrimary;
+                    bounds = g_race_level_info;
                 else
-                    bounds = g_FtWeatherBoundsSecondary;
+                    bounds = g_sim_weather_secondary_bounds;
                 bounds_header = (FtWeatherBoundsHeader *)(uintptr_t)bounds;
                 ++bounds_camera_index;
                 bounds_header->first = 0;
                 bounds_header->second = 0;
-            } while (g_FtCameraCount > bounds_camera_index);
+            } while (g_race_player_view_count > bounds_camera_index);
         }
 
-        g_FtWeatherSpatialOwners = ft_platform_allocate_from_memory_arena(
-            g_FtMainMemoryArena,
-            g_FtCameraCount * 9 * 32);
-        g_FtArenaAllocatedByteCount += g_FtCameraCount * 9 * 32;
-        if (g_FtWeatherSpatialOwners == 0)
+        g_sim_weather_spatial_owners = ft_platform_allocate_from_memory_arena(
+            g_race_memory_arena,
+            g_race_player_view_count * 9 * 32);
+        (*(int32_t *)&g_game_arena_allocated_byte_count) += g_race_player_view_count * 9 * 32;
+        if (g_sim_weather_spatial_owners == 0)
             ft_app_fatal_out_of_memory();
 
         camera_index = 0;
-        if (g_FtCameraCount > camera_index) {
+        if (g_race_player_view_count > camera_index) {
             owner_offset = 0;
             do {
                 remaining = 9;
@@ -175,40 +164,40 @@ void ft_sim_initialize_world_weather_and_cameras(void)
                 do {
                     if (camera_index == 0) {
                         if (ft_scene_allocate_world_spatial_object(
-                                g_FtWeatherSpatialOwners + owner_offset,
-                                g_FtWeatherBoundsPrimary,
+                                g_sim_weather_spatial_owners + owner_offset,
+                                g_race_level_info,
                                 2, 200, zero, 1000, zero) == -1) {
-                            ft_diag_debug_log(g_FtWeatherError);
+                            ft_diag_debug_log("Error while creating the weather");
                             exit(1);
                         }
                     } else if (camera_index == 1) {
                         if (ft_scene_allocate_world_spatial_object(
-                                g_FtWeatherSpatialOwners + owner_offset,
-                                g_FtWeatherBoundsSecondary,
+                                g_sim_weather_spatial_owners + owner_offset,
+                                g_sim_weather_secondary_bounds,
                                 2, 200, zero, 1000, zero) == -1) {
-                            ft_diag_debug_log(g_FtWeatherError);
+                            ft_diag_debug_log("Error while creating the weather");
                             exit(1);
                         }
                     } else {
-                        ft_diag_debug_log(g_FtTooManyCamerasError);
+                        ft_diag_debug_log("Error, does not support more than 2 cameras!!!\n");
                         exit(1);
                     }
 
-                    ((FtWeatherSpatialOwner *)(uintptr_t)(g_FtWeatherSpatialOwners + owner_offset))->position_x =
+                    ((FtWeatherSpatialOwner *)(uintptr_t)(g_sim_weather_spatial_owners + owner_offset))->position_x =
                         (int32_t)*(double *)(uintptr_t)(g_car_state_base + 0);
-                    ((FtWeatherSpatialOwner *)(uintptr_t)(g_FtWeatherSpatialOwners + owner_offset))->position_y =
+                    ((FtWeatherSpatialOwner *)(uintptr_t)(g_sim_weather_spatial_owners + owner_offset))->position_y =
                         (int32_t)*(double *)(uintptr_t)(g_car_state_base + 8);
-                    ((FtWeatherSpatialOwner *)(uintptr_t)(g_FtWeatherSpatialOwners + owner_offset))->position_z =
+                    ((FtWeatherSpatialOwner *)(uintptr_t)(g_sim_weather_spatial_owners + owner_offset))->position_z =
                         (int32_t)*(double *)(uintptr_t)(g_car_state_base + 16);
-                    ((FtWeatherSpatialOwner *)(uintptr_t)(g_FtWeatherSpatialOwners + owner_offset))->angle_x = zero;
-                    ((FtWeatherSpatialOwner *)(uintptr_t)(g_FtWeatherSpatialOwners + owner_offset))->angle_y = zero;
-                    ((FtWeatherSpatialOwner *)(uintptr_t)(g_FtWeatherSpatialOwners + owner_offset))->angle_z = zero;
-                    ft_scene_insert_world_spatial_object((FtWeatherSpatialOwner *)(uintptr_t)(g_FtWeatherSpatialOwners + owner_offset));
+                    ((FtWeatherSpatialOwner *)(uintptr_t)(g_sim_weather_spatial_owners + owner_offset))->angle_x = zero;
+                    ((FtWeatherSpatialOwner *)(uintptr_t)(g_sim_weather_spatial_owners + owner_offset))->angle_y = zero;
+                    ((FtWeatherSpatialOwner *)(uintptr_t)(g_sim_weather_spatial_owners + owner_offset))->angle_z = zero;
+                    ft_scene_insert_world_spatial_object((FtWeatherSpatialOwner *)(uintptr_t)(g_sim_weather_spatial_owners + owner_offset));
                     owner_offset += 0x20;
                     --remaining;
                 } while (remaining != 0);
                 ++camera_index;
-            } while (g_FtCameraCount > camera_index);
+            } while (g_race_player_view_count > camera_index);
         }
 
         /* Bizarrerie d'origine : chaque paire de mots est mise à zéro par une écriture de double. */
@@ -219,33 +208,22 @@ void ft_sim_initialize_world_weather_and_cameras(void)
         g_sim_snow_sway_phase_by_camera[0]=0.0; g_sim_snow_sway_phase_by_camera[1]=0.0;
     }
 
-    if (g_FtWeatherMode == 1 || g_FtWeatherMode == 2 || g_FtWeatherMode == 3) {
+    if (g_race_speed_range_rule_mode == 1 || g_race_speed_range_rule_mode == 2 || g_race_speed_range_rule_mode == 3) {
         camera_index = 0;
-        if (g_FtCameraCount > camera_index) {
+        if (g_race_player_view_count > camera_index) {
             do {
-                if (g_FtWeatherMode == 1) {
-                    g_FtWeatherSoundHandles[camera_index] =
+                if (g_race_speed_range_rule_mode == 1) {
+                    ((int32_t *)g_sim_weather_sound_handles)[camera_index] =
                         ft_sound_start_positional_sound(1,0,0,-1,0,0,0,0,0);
                 }
-                if (g_FtWeatherMode == 3) {
-                    g_FtWeatherSoundHandles[camera_index] =
+                if (g_race_speed_range_rule_mode == 3) {
+                    ((int32_t *)g_sim_weather_sound_handles)[camera_index] =
                         ft_sound_start_positional_sound(1,0,2,-1,0,0,0,0,0);
                 }
                 ++camera_index;
-            } while (g_FtCameraCount > camera_index);
+            } while (g_race_player_view_count > camera_index);
         }
     }
 }
 #undef g_app_selected_track_index
-#undef g_FtWeatherMode
-#undef g_FtWeatherState
-#undef g_FtMainMemoryArena
-#undef g_FtCameraCount
-#undef g_FtWeatherBoundsPrimary
-#undef g_FtWeatherBoundsSecondary
-#undef g_FtWeatherSpatialOwners
-#undef g_FtArenaAllocatedByteCount
 #undef g_car_state_base
-#undef g_FtWeatherError
-#undef g_FtTooManyCamerasError
-#undef g_FtWeatherSoundHandles

@@ -7,7 +7,7 @@
 
 /* Initializes six track-label record banks and applies their configuration.
  * No parameters. Returns the address of the default menu object in the original ABI.
- * FUNCTION: FUNWIN 0x00404A40
+ * Adresse d'origine : 0x00404A40.
  */
 extern int ft_app_initialize_track_label_record_banks(void);
 

@@ -86,7 +86,6 @@ void __cdecl ft_gfx_configure_race_viewports_and_rasterizer(void)
  *   EBX and ESI are preserved. The wrapper ignores the kernel result and
  *   returns 1.
  */
-// ABI BRIDGE: FUNWIN 0x0043e7c0
 /* Origine : 0x0043E7C0 InitializeSoftwareRasterizerForFrame. */
 int32_t ft_gfx_initialize_software_rasterizer_for_frame(
     uint32_t width,

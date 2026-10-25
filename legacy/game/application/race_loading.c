@@ -259,12 +259,6 @@ extern char g_app_loading_text_by_language[];
 extern FtAddress32 g_race_large_work_buffer;
 extern FtAddress32 g_race_color_blend_table;
 
-#define g_FtSourcePictureBase g_race_source_picture_buffer
-#define g_FtFontSlot g_app_system_font_handles[1]
-#define g_FtSelectedTextRecord g_settings_race.language
-#define g_FtTextRecordTable g_app_loading_text_by_language
-#define g_FtCompositeSource g_race_large_work_buffer
-#define g_FtCompositeLookup g_race_color_blend_table
 #define FT_LOADING_FRAME_WIDTH ((long)g_frame_width)
 
 extern void ft_gfx_composite_indexed_rect_with_lookup(
@@ -297,24 +291,24 @@ void ft_app_update_loading_progress(long scale)
             index = row * FT_LOADING_FRAME_WIDTH + x;
             pixel_base = (unsigned char *)(index + 0x34e);
             ((unsigned char *)g_frame_buffer)[index] =
-                pixel_base[(unsigned long)g_FtSourcePictureBase];
+                pixel_base[(unsigned long)g_race_source_picture_buffer];
             ++x;
         } while (x < 295);
         ++row;
     } while (row < 27);
 
-    offset = (long)((double)((ft_render_measure_lft_text_width(g_FtTextRecordTable + g_FtSelectedTextRecord * 30, g_FtFontSlot) + 20) * scale) *
+    offset = (long)((double)((ft_render_measure_lft_text_width(g_app_loading_text_by_language + g_settings_race.language * 30, g_app_system_font_handles[1]) + 20) * scale) *
         0.011899999999999999);
 
     ft_gfx_composite_indexed_rect_with_lookup(
-        g_FtCompositeSource, 0, 50, FT_LOADING_FRAME_WIDTH / 3 + offset, 75,
-        g_frame_buffer, 0, 4, g_FtCompositeLookup, 320,
+        g_race_large_work_buffer, 0, 50, FT_LOADING_FRAME_WIDTH / 3 + offset, 75,
+        g_frame_buffer, 0, 4, g_race_color_blend_table, 320,
         FT_LOADING_FRAME_WIDTH);
 
     center_x = FT_LOADING_FRAME_WIDTH / 3 + offset;
     ft_gfx_composite_indexed_rect_with_lookup(
-        g_FtCompositeSource, center_x, 100, 320, 125,
-        g_frame_buffer, center_x, 4, g_FtCompositeLookup, 320,
+        g_race_large_work_buffer, center_x, 100, 320, 125,
+        g_frame_buffer, center_x, 4, g_race_color_blend_table, 320,
         FT_LOADING_FRAME_WIDTH);
 
     ft_gfx_present_frame_impl();
@@ -483,7 +477,6 @@ void ft_sim_initialize_car_cameras(void);
 void ft_app_initialize_game_audio_assets(void);
 void ft_sim_create_world_objects(void);
 
-// GLOBAL: FUNWIN 0x00563DC0
 extern FtAddress32 g_car_state_base;
 
 
@@ -516,10 +509,8 @@ void ft_app_initialize_world_assets_with_progress(void)
  *  de la course et lu par aucun code. */
 long g_race_cd_music_volume;
 
-// GLOBAL: FUNWIN 0x00563D54
 extern FtAddress32 g_car_motion_base;
 
-// GLOBAL: FUNWIN 0x00563DFC
 extern FtAddress32 g_car_world_object_base;
 
 

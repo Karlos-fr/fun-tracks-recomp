@@ -45,7 +45,7 @@ void ft_gfx_release_menu_background_data(void);
 /* The inline copy has its own index lifetime: MSVC 4.2 then uses the
  * original source/destination registers in the wheel loop. This boundary is
  * measured codegen context, not evidence of an original helper. */
-static __inline void CopyGhostMeshValues(long *mesh, long *destination)
+static __inline void copy_ghost_mesh_values(long *mesh, long *destination)
 {
     int index = 0;
     if (mesh[0] * 3 + mesh[1] * 11 + 2 > 0) {
@@ -260,7 +260,7 @@ void ft_app_load_ghost_car_recording(void)
                 exit(1);
             }
 
-            CopyGhostMeshValues((long *)body_mesh,
+            copy_ghost_mesh_values((long *)body_mesh,
                 (long *)(FT_GHOST_WHEEL_MESH_COPY_BASE + frame_offset));
 
             polygon_index = 0;
@@ -570,7 +570,7 @@ extern char *g_app_test_ais_file_name;
 
 
 
-// GLOBAL: FUNWIN 0x0049916C
+/* Origine : 0x0049916C ft_app_shutdown_game_core. */
 /* A literal retains MSVC 4.2's 4-byte string alignment; a named array emits8. */
 #define FT_NORMAL_SHUTDOWN_FORMAT "Funtracks has been shutdown normaly. Average framerate:%d\n"
 

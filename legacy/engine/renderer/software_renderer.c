@@ -304,12 +304,12 @@ void ft_render_rasterize_current_software_renderer_resource(void)
      * des registres d'un bloc au suivant). */
     __asm {
         mov esi, offset g_software_renderer_blit_command
-        call FtRuntimeRasterizeSoftwareRendererBlitKernel
+        call ft_raster_blit_kernel
         mov ebx, ebx
         mov edi, edi
     }
 #else
-    FtRuntimeRasterizeSoftwareRendererBlitKernel();
+    ft_raster_blit_kernel();
 #endif
 }
 

@@ -26,7 +26,7 @@ extern int32_t ft_app_load_li03_record_table(
     const FtLiChunkHeader *chunk,
     const uint32_t *primary_lookup_table,
     const uint32_t *secondary_lookup_table);
-extern void BuildLi00RecordTable(FtLiChunkHeader *chunk);
+extern void ft_app_build_li00_record_table(FtLiChunkHeader *chunk);
 
 extern int32_t g_app_max_sixfold_li00_chunk_size;
 extern FtAddress32 g_app_li00_record_table;

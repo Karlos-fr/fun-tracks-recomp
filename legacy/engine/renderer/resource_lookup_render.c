@@ -64,7 +64,7 @@ extern void ft_render_resource_with_packed_angle_transform(
 /* Canonical routine moved to the renderer compilation unit. */
 
 
-// STUB: FUNWIN 0x0045E9B0
+/* Origine : 0x0045E9B0 g_render_rgb_palette_for_quantized_index_table. */
 
 
 /* 0x00463E00 is reconstructed in mesh_resource_preparation.c. */

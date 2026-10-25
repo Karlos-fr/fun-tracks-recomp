@@ -24,7 +24,7 @@
 /* ---- Renderer state tables, lookup rendering, packed-angle matrices and
  * projection, 0x0045E740..0x0045F5C0. */
 /* Sine of a packed angle (one turn = 2^32) from the Q31 table. */
-static __inline double PackedAngleSine(uint32_t angle)
+static __inline double packed_angle_sine(uint32_t angle)
 {
     uint32_t offset;
 
@@ -189,12 +189,12 @@ void ft_render_build_packed_angle_rotation_matrix_3x3(
     float sine_1_cosine_0;
     float sine_1_sine_0;
 
-    cosine_0 = PackedAngleSine(angles.angle_0 + 0x40000000u);
-    sine_0 = PackedAngleSine(angles.angle_0);
-    cosine_1 = PackedAngleSine(angles.angle_1 + 0x40000000u);
-    sine_1 = PackedAngleSine(angles.angle_1);
-    cosine_2 = PackedAngleSine(angles.angle_2 + 0x40000000u);
-    sine_2 = PackedAngleSine(angles.angle_2);
+    cosine_0 = packed_angle_sine(angles.angle_0 + 0x40000000u);
+    sine_0 = packed_angle_sine(angles.angle_0);
+    cosine_1 = packed_angle_sine(angles.angle_1 + 0x40000000u);
+    sine_1 = packed_angle_sine(angles.angle_1);
+    cosine_2 = packed_angle_sine(angles.angle_2 + 0x40000000u);
+    sine_2 = packed_angle_sine(angles.angle_2);
 
     matrix->element[0] = cosine_1 * cosine_0;
     matrix->element[1] = -(cosine_1 * sine_0);
@@ -240,18 +240,18 @@ void ft_render_build_composite_packed_angle_rotation_matrix_3x3(
     float row_difference;
     float residual;
 
-    cosine_0 = PackedAngleSine(angle_0 + 0x40000000u);
-    sine_0 = PackedAngleSine(angle_0);
-    cosine_1 = PackedAngleSine(angle_1 + 0x40000000u);
-    sine_1 = PackedAngleSine(angle_1);
-    cosine_2 = PackedAngleSine(angle_2 + 0x40000000u);
-    sine_2 = PackedAngleSine(angle_2);
-    cosine_3 = PackedAngleSine(angle_3 + 0x40000000u);
-    sine_3 = PackedAngleSine(angle_3);
-    cosine_4 = PackedAngleSine(angle_4 + 0x40000000u);
-    sine_4 = PackedAngleSine(angle_4);
-    cosine_5 = PackedAngleSine(angle_5 + 0x40000000u);
-    sine_5 = PackedAngleSine(angle_5);
+    cosine_0 = packed_angle_sine(angle_0 + 0x40000000u);
+    sine_0 = packed_angle_sine(angle_0);
+    cosine_1 = packed_angle_sine(angle_1 + 0x40000000u);
+    sine_1 = packed_angle_sine(angle_1);
+    cosine_2 = packed_angle_sine(angle_2 + 0x40000000u);
+    sine_2 = packed_angle_sine(angle_2);
+    cosine_3 = packed_angle_sine(angle_3 + 0x40000000u);
+    sine_3 = packed_angle_sine(angle_3);
+    cosine_4 = packed_angle_sine(angle_4 + 0x40000000u);
+    sine_4 = packed_angle_sine(angle_4);
+    cosine_5 = packed_angle_sine(angle_5 + 0x40000000u);
+    sine_5 = packed_angle_sine(angle_5);
 
     /* Second rotation (angles 3..5). */
     element_10 = (sine_5 * sine_4) * cosine_3 + cosine_5 * sine_3;
@@ -1800,7 +1800,7 @@ long g_render_packed_angle_sine_write_bias;
 long g_render_packed_angle_sine_table[4096];
 
 
-// LIBRARY: FUNWIN 0x0046963c
+/* Origine : 0x0046963C ft_render_initialize_packed_angle_sine_table. */
 // __ftol
 
 /* Origine : 0x00460870 InitializePackedAngleSineTable. */
@@ -4733,13 +4733,13 @@ extern long g_mesh_light_lookup_indices[2];
 /* Arithmetic helpers are expanded into their callers; the original ASM
  * contains these operations directly, without separate helper calls. */
 
-static __inline long FtFixed16ToInteger(long value)
+static __inline long fixed16_to_integer(long value)
 {
     /* Signed division gives the original CDQ/AND/ADD/SAR truncation. */
     return value / 65536;
 }
 
-static __inline double ComputeSquaredDistanceVec3d(
+static __inline double compute_squared_distance_vec3d(
     const FtVec3d *left,
     const FtVec3d *right)
 {
@@ -5395,7 +5395,7 @@ void ft_render_multiply_wrapped_rgb24_rectangle(
         destination = destination_pixels;
         /* On the original x86 target this word now holds the source row. */
         width_temp.integer = (long)source_pixels +
-                             FtFixed16ToInteger(current_source_y) * source_stride;
+                             fixed16_to_integer(current_source_y) * source_stride;
 
         if (width > 0) {
             column = width;
@@ -5409,13 +5409,13 @@ void ft_render_multiply_wrapped_rgb24_rectangle(
 
                 /* The consumed height word successively holds the X byte
                  * offset, mapped pixel address and zero-extended blue byte. */
-                height_temp.integer = FtFixed16ToInteger(current_source_x) * 3;
+                height_temp.integer = fixed16_to_integer(current_source_x) * 3;
                 source = (const unsigned char *)(width_temp.integer +
                                                 height_temp.integer);
                 /* The mapped stride counts pixels; RGB triples follow the sum. */
                 height_temp.integer = (long)mapped_pixels +
-                         (FtFixed16ToInteger(current_v) * mapped_stride +
-                          FtFixed16ToInteger(current_u)) * 3;
+                         (fixed16_to_integer(current_v) * mapped_stride +
+                          fixed16_to_integer(current_u)) * 3;
 
                 red = ((unsigned long)source[0] *
                        (unsigned long)((const unsigned char *)height_temp.integer)[0]) >> 7;
@@ -5928,7 +5928,7 @@ double ft_render_distance_vec3d(
     const FtVec3d *left,
     const FtVec3d *right)
 {
-    return sqrt(ComputeSquaredDistanceVec3d(left, right));
+    return sqrt(compute_squared_distance_vec3d(left, right));
 }
 
 /* Origine : 0x00465BA0 SquaredDistanceVec3d. */

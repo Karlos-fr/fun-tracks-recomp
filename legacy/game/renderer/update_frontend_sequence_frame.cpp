@@ -34,9 +34,6 @@ extern "C" {
 #define FT_FRONTEND_PAD_RECORD ((unsigned char *)&g_joystick_devices.joysticks[0].x_axis)
 
 /* Shutdown resources, released in the original fixed order. */
-#define g_ShutdownState g_gfx_is_sound_queue_enabled
-#define g_GraphicsResourceGroupA \
-    (g_menu_palette_resources.sprite_handles)
 
 /* Owned data, in original address order. */
 
@@ -219,7 +216,6 @@ void ft_gfx_initialize_menu_scene_resources(void)
  *   EBX and ESI are preserved. The wrapper ignores the kernel result and
  *   returns 1.
  */
-// ABI BRIDGE: FUNWIN 0x00402b90
 /* Origine : 0x00402B90 InitializeSoftwareRasterizer. */
 int ft_gfx_initialize_software_rasterizer(
     unsigned long width,
@@ -671,7 +667,7 @@ int ft_gfx_shutdown_game_runtime_resources(void)
     ft_render_upload_graphics_palette((unsigned long)g_graphics_backend_config_block);
     ft_app_release_renderer_resource_pair_table();
     ft_audio_shutdown_sound_system();
-    g_ShutdownState = 0;
+    g_gfx_is_sound_queue_enabled = 0;
     ft_app_release_script_player_memory_arena();
     ft_scene_shutdown_world_memory_pools();
 
@@ -682,11 +678,11 @@ int ft_gfx_shutdown_game_runtime_resources(void)
     if (g_menu_credits_second_sprite != 0) ft_render_manage_software_resource_handle(0, g_menu_credits_second_sprite);
     if (g_menu_car_select_sprite != 0) ft_render_manage_software_resource_handle(0, g_menu_car_select_sprite);
 
-    resource = g_GraphicsResourceGroupA;
+    resource = g_menu_palette_resources.sprite_handles;
     do {
         if (*resource != 0) ft_render_manage_software_resource_handle(0, *resource);
         ++resource;
-    } while (resource < g_GraphicsResourceGroupA + 5);
+    } while (resource < g_menu_palette_resources.sprite_handles + 5);
 
     resource = (unsigned long *)g_menu_car_icons;
     do {

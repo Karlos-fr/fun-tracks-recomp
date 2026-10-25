@@ -8,7 +8,7 @@
 .586
 .387
 OPTION CASEMAP:NONE
-PUBLIC _g_FtSoftwareRendererSpanWorkspace
+PUBLIC _g_render_span_workspace
 PUBLIC _ft_render_draw_transformed_image_kernel
 EXTERN _ft_render_rasterize_software_triangle_lookup:NEAR
 _TEXT SEGMENT DWORD PUBLIC FLAT 'CODE'
@@ -17,19 +17,19 @@ _ft_render_draw_transformed_image_kernel:
     push edi
     mov ebp, dword ptr [esi + 4]
     mov eax, dword ptr [ebp + 0Ch]
-    mov dword ptr [_g_FtSoftwareRendererSpanWorkspace+32], eax
+    mov dword ptr [_g_render_span_workspace+32], eax
     mov eax, dword ptr [ebp + 14h]
     sub eax, 10h
-    mov dword ptr [_g_FtSoftwareRendererSpanWorkspace+36], eax
+    mov dword ptr [_g_render_span_workspace+36], eax
     mov eax, dword ptr [ebp + 8]
-    mov dword ptr [_g_FtSoftwareRendererSpanWorkspace+40], eax
+    mov dword ptr [_g_render_span_workspace+40], eax
     mov eax, dword ptr [ebp + 10h]
     sub eax, 10h
-    mov dword ptr [_g_FtSoftwareRendererSpanWorkspace+44], eax
+    mov dword ptr [_g_render_span_workspace+44], eax
     mov eax, dword ptr [ebp + 1Ch]
-    mov dword ptr [_g_FtSoftwareRendererSpanWorkspace+48], eax
+    mov dword ptr [_g_render_span_workspace+48], eax
     mov eax, dword ptr [ebp + 18h]
-    mov dword ptr [_g_FtSoftwareRendererSpanWorkspace+52], eax
+    mov dword ptr [_g_render_span_workspace+52], eax
     mov ecx, dword ptr [esi + 8]
     mov eax, dword ptr [ebp]
     neg eax
@@ -37,28 +37,28 @@ _ft_render_draw_transformed_image_kernel:
     imul ebx
     mov ax, dx
     rol eax, 10h
-    mov dword ptr [_g_FtSoftwareRendererSpanWorkspace], eax
+    mov dword ptr [_g_render_span_workspace], eax
     mov eax, dword ptr [ebp + 4]
     neg eax
     mov ebx, dword ptr [ecx + 8]
     imul ebx
     mov ax, dx
     rol eax, 10h
-    add dword ptr [_g_FtSoftwareRendererSpanWorkspace], eax
+    add dword ptr [_g_render_span_workspace], eax
     mov eax, dword ptr [ebp]
     neg eax
     mov ebx, dword ptr [ecx + 4]
     imul ebx
     mov ax, dx
     rol eax, 10h
-    mov dword ptr [_g_FtSoftwareRendererSpanWorkspace+4], eax
+    mov dword ptr [_g_render_span_workspace+4], eax
     mov eax, dword ptr [ebp + 4]
     neg eax
     mov ebx, dword ptr [ecx + 0Ch]
     imul ebx
     mov ax, dx
     rol eax, 10h
-    add dword ptr [_g_FtSoftwareRendererSpanWorkspace+4], eax
+    add dword ptr [_g_render_span_workspace+4], eax
     mov ebx, dword ptr [ebp + 10h]
     sub ebx, 10h
     sub ebx, dword ptr [ebp + 8]
@@ -66,12 +66,12 @@ _ft_render_draw_transformed_image_kernel:
     imul ebx
     mov ax, dx
     rol eax, 10h
-    mov dword ptr [_g_FtSoftwareRendererSpanWorkspace+12], eax
+    mov dword ptr [_g_render_span_workspace+12], eax
     mov eax, dword ptr [ecx]
     imul ebx
     mov ax, dx
     rol eax, 10h
-    mov dword ptr [_g_FtSoftwareRendererSpanWorkspace+8], eax
+    mov dword ptr [_g_render_span_workspace+8], eax
     mov ebx, dword ptr [ebp + 14h]
     sub ebx, 10h
     sub ebx, dword ptr [ebp + 0Ch]
@@ -79,105 +79,105 @@ _ft_render_draw_transformed_image_kernel:
     imul ebx
     mov ax, dx
     rol eax, 10h
-    add eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+4]
-    mov dword ptr [_g_FtSoftwareRendererSpanWorkspace+20], eax
-    add eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+12]
-    mov dword ptr [_g_FtSoftwareRendererSpanWorkspace+28], eax
-    mov eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+12]
-    add eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+4]
-    mov dword ptr [_g_FtSoftwareRendererSpanWorkspace+12], eax
+    add eax, dword ptr [_g_render_span_workspace+4]
+    mov dword ptr [_g_render_span_workspace+20], eax
+    add eax, dword ptr [_g_render_span_workspace+12]
+    mov dword ptr [_g_render_span_workspace+28], eax
+    mov eax, dword ptr [_g_render_span_workspace+12]
+    add eax, dword ptr [_g_render_span_workspace+4]
+    mov dword ptr [_g_render_span_workspace+12], eax
     mov eax, dword ptr [ecx + 8]
     imul ebx
     mov ax, dx
     rol eax, 10h
-    add eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace]
-    mov dword ptr [_g_FtSoftwareRendererSpanWorkspace+16], eax
-    add eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+8]
-    mov dword ptr [_g_FtSoftwareRendererSpanWorkspace+24], eax
-    mov eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+8]
-    add eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace]
-    mov dword ptr [_g_FtSoftwareRendererSpanWorkspace+8], eax
-    mov eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace]
+    add eax, dword ptr [_g_render_span_workspace]
+    mov dword ptr [_g_render_span_workspace+16], eax
+    add eax, dword ptr [_g_render_span_workspace+8]
+    mov dword ptr [_g_render_span_workspace+24], eax
+    mov eax, dword ptr [_g_render_span_workspace+8]
+    add eax, dword ptr [_g_render_span_workspace]
+    mov dword ptr [_g_render_span_workspace+8], eax
+    mov eax, dword ptr [_g_render_span_workspace]
     add eax, dword ptr [esi + 0Ch]
-    mov dword ptr [_g_FtSoftwareRendererSpanWorkspace], eax
-    mov eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+4]
+    mov dword ptr [_g_render_span_workspace], eax
+    mov eax, dword ptr [_g_render_span_workspace+4]
     add eax, dword ptr [esi + 10h]
-    mov dword ptr [_g_FtSoftwareRendererSpanWorkspace+4], eax
-    mov eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+8]
+    mov dword ptr [_g_render_span_workspace+4], eax
+    mov eax, dword ptr [_g_render_span_workspace+8]
     add eax, dword ptr [esi + 0Ch]
-    mov dword ptr [_g_FtSoftwareRendererSpanWorkspace+8], eax
-    mov eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+12]
+    mov dword ptr [_g_render_span_workspace+8], eax
+    mov eax, dword ptr [_g_render_span_workspace+12]
     add eax, dword ptr [esi + 10h]
-    mov dword ptr [_g_FtSoftwareRendererSpanWorkspace+12], eax
-    mov eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+16]
+    mov dword ptr [_g_render_span_workspace+12], eax
+    mov eax, dword ptr [_g_render_span_workspace+16]
     add eax, dword ptr [esi + 0Ch]
-    mov dword ptr [_g_FtSoftwareRendererSpanWorkspace+16], eax
-    mov eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+20]
+    mov dword ptr [_g_render_span_workspace+16], eax
+    mov eax, dword ptr [_g_render_span_workspace+20]
     add eax, dword ptr [esi + 10h]
-    mov dword ptr [_g_FtSoftwareRendererSpanWorkspace+20], eax
-    mov eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+24]
+    mov dword ptr [_g_render_span_workspace+20], eax
+    mov eax, dword ptr [_g_render_span_workspace+24]
     add eax, dword ptr [esi + 0Ch]
-    mov dword ptr [_g_FtSoftwareRendererSpanWorkspace+24], eax
-    mov eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+28]
+    mov dword ptr [_g_render_span_workspace+24], eax
+    mov eax, dword ptr [_g_render_span_workspace+28]
     add eax, dword ptr [esi + 10h]
-    mov dword ptr [_g_FtSoftwareRendererSpanWorkspace+28], eax
-    mov esi, offset _g_FtSoftwareRendererSpanWorkspace+56
-    mov eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace]
+    mov dword ptr [_g_render_span_workspace+28], eax
+    mov esi, offset _g_render_span_workspace+56
+    mov eax, dword ptr [_g_render_span_workspace]
     mov dword ptr [esi + 4], eax
-    mov eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+4]
+    mov eax, dword ptr [_g_render_span_workspace+4]
     mov dword ptr [esi + 8], eax
-    mov eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+8]
+    mov eax, dword ptr [_g_render_span_workspace+8]
     mov dword ptr [esi + 0Ch], eax
-    mov eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+12]
+    mov eax, dword ptr [_g_render_span_workspace+12]
     mov dword ptr [esi + 10h], eax
-    mov eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+16]
+    mov eax, dword ptr [_g_render_span_workspace+16]
     mov dword ptr [esi + 14h], eax
-    mov eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+20]
+    mov eax, dword ptr [_g_render_span_workspace+20]
     mov dword ptr [esi + 18h], eax
-    mov eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+32]
+    mov eax, dword ptr [_g_render_span_workspace+32]
     mov dword ptr [esi + 20h], eax
     mov dword ptr [esi + 28h], eax
-    mov eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+36]
+    mov eax, dword ptr [_g_render_span_workspace+36]
     mov dword ptr [esi + 30h], eax
-    mov eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+40]
+    mov eax, dword ptr [_g_render_span_workspace+40]
     mov dword ptr [esi + 1Ch], eax
     mov dword ptr [esi + 2Ch], eax
-    mov eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+44]
+    mov eax, dword ptr [_g_render_span_workspace+44]
     mov dword ptr [esi + 24h], eax
-    mov eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+52]
+    mov eax, dword ptr [_g_render_span_workspace+52]
     mov dword ptr [esi + 34h], eax
-    mov eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+48]
+    mov eax, dword ptr [_g_render_span_workspace+48]
     mov dword ptr [esi + 38h], eax
     mov eax, esi
     push eax
     call _ft_render_rasterize_software_triangle_lookup
     pop eax
-    mov esi, offset _g_FtSoftwareRendererSpanWorkspace+56
-    mov eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+8]
+    mov esi, offset _g_render_span_workspace+56
+    mov eax, dword ptr [_g_render_span_workspace+8]
     mov dword ptr [esi + 4], eax
-    mov eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+12]
+    mov eax, dword ptr [_g_render_span_workspace+12]
     mov dword ptr [esi + 8], eax
-    mov eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+16]
+    mov eax, dword ptr [_g_render_span_workspace+16]
     mov dword ptr [esi + 0Ch], eax
-    mov eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+20]
+    mov eax, dword ptr [_g_render_span_workspace+20]
     mov dword ptr [esi + 10h], eax
-    mov eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+24]
+    mov eax, dword ptr [_g_render_span_workspace+24]
     mov dword ptr [esi + 14h], eax
-    mov eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+28]
+    mov eax, dword ptr [_g_render_span_workspace+28]
     mov dword ptr [esi + 18h], eax
-    mov eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+32]
+    mov eax, dword ptr [_g_render_span_workspace+32]
     mov dword ptr [esi + 20h], eax
-    mov eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+36]
+    mov eax, dword ptr [_g_render_span_workspace+36]
     mov dword ptr [esi + 28h], eax
     mov dword ptr [esi + 30h], eax
-    mov eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+44]
+    mov eax, dword ptr [_g_render_span_workspace+44]
     mov dword ptr [esi + 1Ch], eax
     mov dword ptr [esi + 2Ch], eax
-    mov eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+40]
+    mov eax, dword ptr [_g_render_span_workspace+40]
     mov dword ptr [esi + 24h], eax
-    mov eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+52]
+    mov eax, dword ptr [_g_render_span_workspace+52]
     mov dword ptr [esi + 34h], eax
-    mov eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+48]
+    mov eax, dword ptr [_g_render_span_workspace+48]
     mov dword ptr [esi + 38h], eax
     mov eax, esi
     push eax
@@ -188,8 +188,8 @@ _ft_render_draw_transformed_image_kernel:
 _TEXT ENDS
 ; 0x004BAF14-0x004BB063: the module's .data (original bytes)
 _DATA SEGMENT DWORD PUBLIC FLAT 'DATA'
-_g_FtSoftwareRendererSpanWorkspace LABEL BYTE
-_g_FtSoftwareRendererSpanWorkspace LABEL BYTE
+_g_render_span_workspace LABEL BYTE
+_g_render_span_workspace LABEL BYTE
     DB 336 DUP (0h)
 _DATA ENDS
 END

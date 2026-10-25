@@ -1,12 +1,12 @@
 /*
- * EmitCarDynamicParticleEffects, ft_sim_update_active_car_drive_response, ft_sim_update_car_direction_state:
+ * ft_sim_emit_car_dynamic_particle_effects, ft_sim_update_active_car_drive_response, ft_sim_update_car_direction_state:
  * one original source file (0x004449B0, 0x00444D40, 0x00444F40).
  * Boundary with the previous file (spawn_active_car_dynamic_effects): 1024.0 at
  * 0x0047ABE8 and 0x0047ABC8; 512.0 at 0x0047ABF0 and 0x0047ABD0; 572.957795130822 at
  * 0x0047AC10 and 0x0047ABE0.
  * Boundary with the next file (update_active_car_sound_response): 10.0 at 0x0047ABF8 and
  * 0x0047ACA8; 0.01 at 0x0047AC30 and 0x0047ACB8.
- * No duplicated constant between EmitCarDynamicParticleEffects,
+ * No duplicated constant between ft_sim_emit_car_dynamic_particle_effects,
  * ft_sim_update_active_car_drive_response and ft_sim_update_car_direction_state: kept together. 0.01 is
  * stored for ft_sim_update_active_car_drive_response (0x0047AC30) and ft_sim_update_active_car_sound_response
  * (0x0047ACB8), so a boundary lies between them; whether ft_sim_update_car_direction_state
@@ -20,8 +20,8 @@
 
 /* car dynamic particle effects */
 
-// FUNCTION: FUNWIN 0x004449B0
-void EmitCarDynamicParticleEffects(int32_t car_index)
+/* Origine : 0x004449B0 EmitCarDynamicParticleEffects. */
+void ft_sim_emit_car_dynamic_particle_effects(int32_t car_index)
 {
     FtSimCar *car;
     FtSimSpriteParticle *command;
@@ -33,7 +33,7 @@ void EmitCarDynamicParticleEffects(int32_t car_index)
     car_offset = car_index * 0x484C;
     count = 2;
     do {
-        command = (FtSimSpriteParticle *)g_FtDynamicEffectCommand;
+        command = (FtSimSpriteParticle *)g_sim_dynamic_effect_request;
         command->type = 1;
         car = (FtSimCar *)((uint8_t *)g_car_state_base + car_offset);
         command->position_x = (int32_t)(car->position_x * 1024.0);
@@ -67,7 +67,7 @@ void EmitCarDynamicParticleEffects(int32_t car_index)
         command->vertex_x = (int32_t)(value + car->body_min_x);
         command->vertex_y = 0;
         converted = (int32_t)((double)ft_math_draw_random_unit() * 30.0 - 15.0);
-        ((FtSimSpriteParticle *)g_FtDynamicEffectCommand)->vertex_z = converted;
+        ((FtSimSpriteParticle *)g_sim_dynamic_effect_request)->vertex_z = converted;
         car = (FtSimCar *)((uint8_t *)g_car_state_base + car_offset);
         command->angle_x = (int32_t)(car->roll_rad * 572.957795130822);
         command->angle_y = (int32_t)(car->heading_rad * 572.957795130822);
@@ -79,7 +79,7 @@ void EmitCarDynamicParticleEffects(int32_t car_index)
     } while (count != 0);
 
     if ((int32_t)((double)ft_math_draw_random_unit() * 2.0) == 0) {
-        command = (FtSimSpriteParticle *)g_FtDynamicEffectCommand;
+        command = (FtSimSpriteParticle *)g_sim_dynamic_effect_request;
         command->type = 1;
         car = (FtSimCar *)((uint8_t *)g_car_state_base + car_offset);
         command->position_x = (int32_t)(car->position_x * 1024.0);
@@ -100,11 +100,11 @@ void EmitCarDynamicParticleEffects(int32_t car_index)
         command->velocity_z = (int32_t)value;
 
         command->horizontal_damping = 0x400;
-        ((FtSimSpriteParticle *)g_FtDynamicEffectCommand)->resource_index = 5;
-        ((FtSimSpriteParticle *)g_FtDynamicEffectCommand)->animation_step = 0x133;
-        ((FtSimSpriteParticle *)g_FtDynamicEffectCommand)->size = 0x25800;
-        ((FtSimSpriteParticle *)g_FtDynamicEffectCommand)->size_step = 0x1000;
-        ((FtSimSpriteParticle *)g_FtDynamicEffectCommand)->animation_frames =
+        ((FtSimSpriteParticle *)g_sim_dynamic_effect_request)->resource_index = 5;
+        ((FtSimSpriteParticle *)g_sim_dynamic_effect_request)->animation_step = 0x133;
+        ((FtSimSpriteParticle *)g_sim_dynamic_effect_request)->size = 0x25800;
+        ((FtSimSpriteParticle *)g_sim_dynamic_effect_request)->size_step = 0x1000;
+        ((FtSimSpriteParticle *)g_sim_dynamic_effect_request)->animation_frames =
             (FtAddress32)(uintptr_t)g_app_flying_parts_smoke_frames;
         command->vertical_acceleration = 0;
         command->animation_position = 0;

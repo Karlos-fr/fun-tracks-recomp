@@ -59,8 +59,8 @@ unsigned char g_sim_car_wheel_meshes[66560];
 /** Boîtes englobantes des ombres des voitures : huit emplacements de 120 octets. */
 unsigned char g_sim_car_shadow_bounds[960];
 
-// GLOBAL: FUNWIN 0x00553010
-long g_PerCarRecordProcessed[8];
+/* Origine : 0x00553010 g_PerCarRecordProcessed. */
+long g_race_is_best_time_recorded[8];
 
 /* Defined by game_lifecycle_graphics.c (0x004974D8). */
 

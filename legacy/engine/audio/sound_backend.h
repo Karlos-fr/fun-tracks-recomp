@@ -54,7 +54,7 @@ extern void *g_direct_sound_interface;
  * menu, 10 en course) ; 25 blocs de plus si la carte n'est pas émulée. Origine : 0x005C5408.
  */
 extern unsigned long g_sound_lead_block_count;
-extern FtCodePtr32 g_FtImportDirectSoundCreate;
+extern FtCodePtr32 g_audio_import_direct_sound_create;
 extern FtAddress32 g_sound_window;
 extern long g_sound_output_initialized;
 extern long g_sound_output_buffer_selector;

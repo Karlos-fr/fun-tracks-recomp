@@ -111,12 +111,12 @@ int32_t ft_app_initialize_script_player_from_li_chunks(
         return -1;
     }
 
-    BuildLi00RecordTable(first_chunk);
+    ft_app_build_li00_record_table(first_chunk);
     return li00_count;
 }
 
 
-void BuildLi00RecordTable(FtLiChunkHeader *chunk)
+void ft_app_build_li00_record_table(FtLiChunkHeader *chunk)
 {
     FtLiChunkHeader *current;
     int32_t li01_word_count;

@@ -233,7 +233,6 @@ extern long g_menu_pending_network_role_selection;
 extern int32_t g_game_skip_display_mode_prepass_once;
 extern FtAddress32 g_game_main_window;
 extern int32_t g_net_session_mode;
-extern FtCodePtr32 g_FtImportDestroyWindow;
 
 extern unsigned long g_menu_display_width;
 extern unsigned long g_menu_display_height;
@@ -272,7 +271,7 @@ int32_t ft_app_initialize_script_player_from_li_chunks(
     FtLiChunkHeader *first_chunk,
     const uint32_t *primary_lookup_table,
     const uint32_t *secondary_lookup_values);
-void BuildLi00RecordTable(FtLiChunkHeader *chunk);
+void ft_app_build_li00_record_table(FtLiChunkHeader *chunk);
 void ft_app_update_maximum_sixfold_li00_chunk_size(FtAddress32 chunk_address);
 void ft_app_update_maximum_doubled_chunk_size(FtAddress32 chunk_address);
 int32_t ft_app_load_li02_record_table(

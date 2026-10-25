@@ -63,15 +63,15 @@ void ft_app_emit_car_recovery_sound_and_particles(int32_t car_index)
           I32_AT(CURRENT_CAR, 0x274) == 1)) ||
         (-35.0) > impact_delta) {
         I32_AT(CURRENT_CAR, 0x354) = 1;
-        g_FtDynamicEffectCommand[0] = 3;
-        g_FtDynamicEffectCommand[1] = (int32_t)(D64_AT(CURRENT_CAR, 0x48) * 1024.0);
-        g_FtDynamicEffectCommand[2] = (int32_t)(D64_AT(CURRENT_CAR, 0x08) * 1024.0);
-        g_FtDynamicEffectCommand[3] = (int32_t)(D64_AT(CURRENT_CAR, 0x50) * 1024.0);
-        g_FtDynamicEffectCommand[4] = car_index;
-        g_FtDynamicEffectCommand[7] = 1;
-        g_FtDynamicEffectCommand[5] = 0;
-        g_FtDynamicEffectCommand[6] = 0x50;
-        ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
+        g_sim_dynamic_effect_request[0] = 3;
+        g_sim_dynamic_effect_request[1] = (int32_t)(D64_AT(CURRENT_CAR, 0x48) * 1024.0);
+        g_sim_dynamic_effect_request[2] = (int32_t)(D64_AT(CURRENT_CAR, 0x08) * 1024.0);
+        g_sim_dynamic_effect_request[3] = (int32_t)(D64_AT(CURRENT_CAR, 0x50) * 1024.0);
+        g_sim_dynamic_effect_request[4] = car_index;
+        g_sim_dynamic_effect_request[7] = 1;
+        g_sim_dynamic_effect_request[5] = 0;
+        g_sim_dynamic_effect_request[6] = 0x50;
+        ft_sim_insert_dynamic_world_object(g_sim_dynamic_effect_request);
         I32_AT(CURRENT_CAR, 0x4844) = -1;
     }
 
@@ -84,14 +84,14 @@ void ft_app_emit_car_recovery_sound_and_particles(int32_t car_index)
         (((mode2 >= 130 && mode2 <= 150) || (mode2 >= 30 && mode2 < 40)) &&
          I32_AT(state_car, 0x274) == 1)) {
         I32_AT(state_car, 0x358) = 1;
-        g_FtDynamicEffectCommand[0] = 7;
-        g_FtDynamicEffectCommand[1] = (int32_t)(D64_AT(CURRENT_CAR, 0x48) * 1024.0);
-        g_FtDynamicEffectCommand[2] = (int32_t)(D64_AT(CURRENT_CAR, 0x08) * 1024.0);
-        g_FtDynamicEffectCommand[3] = (int32_t)(D64_AT(CURRENT_CAR, 0x50) * 1024.0);
-        g_FtDynamicEffectCommand[4] = car_index;
-        g_FtDynamicEffectCommand[5] = 0;
-        g_FtDynamicEffectCommand[6] = 0x50;
-        ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
+        g_sim_dynamic_effect_request[0] = 7;
+        g_sim_dynamic_effect_request[1] = (int32_t)(D64_AT(CURRENT_CAR, 0x48) * 1024.0);
+        g_sim_dynamic_effect_request[2] = (int32_t)(D64_AT(CURRENT_CAR, 0x08) * 1024.0);
+        g_sim_dynamic_effect_request[3] = (int32_t)(D64_AT(CURRENT_CAR, 0x50) * 1024.0);
+        g_sim_dynamic_effect_request[4] = car_index;
+        g_sim_dynamic_effect_request[5] = 0;
+        g_sim_dynamic_effect_request[6] = 0x50;
+        ft_sim_insert_dynamic_world_object(g_sim_dynamic_effect_request);
         I32_AT(CURRENT_CAR, 0x4844) = -2;
     }
     }

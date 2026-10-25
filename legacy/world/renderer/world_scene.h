@@ -125,10 +125,10 @@ typedef struct FtWorldRendererDimensionFields {
     long view_cell_span;
 } FtWorldRendererDimensionFields;
 
-extern long g_FtRendererClipMinimumXFixed;
-extern long g_FtRendererClipMinimumYFixed;
-extern long g_FtRendererClipMaximumXFixed;
-extern long g_FtRendererClipMaximumYFixed;
+extern long g_raster_clip_min_x_fixed;
+extern long g_raster_clip_min_y_fixed;
+extern long g_raster_clip_max_x_fixed;
+extern long g_raster_clip_max_y_fixed;
 extern long g_scene_memory_sample_frame;
 extern FtAddress32 g_world_renderer_state;
 extern FtAddress32 g_gfx_spatial_bucket_head_table_base;

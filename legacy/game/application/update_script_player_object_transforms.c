@@ -39,7 +39,7 @@ int32_t g_app_vehicle_initial_motion_values[12] = {
 int32_t g_sim_computer_car_effect_coefficient_by_model[11] = {
     110, 250, 125, 280, 220, 210, 370, 200, 190, 375, 380
 };
-// GLOBAL: FUNWIN 0x00492404
+/* Origine : 0x00492404 g_sim_player_car_effect_coefficient. */
 long g_sim_player_car_effect_coefficient = 145;
 /* Origine : 0x00492408 g_FtDriveResponseThresholds. */
 double g_app_drive_response_thresholds[11] = {

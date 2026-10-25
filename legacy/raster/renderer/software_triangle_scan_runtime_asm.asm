@@ -27,265 +27,265 @@ PUBLIC _FtKernelAddress_00454302
 PUBLIC _FtKernelAddress_004544E0
 PUBLIC _FtKernelAddress_0045457C
 PUBLIC _FtKernelAddress_004545A3
-PUBLIC _PrepareFpuTriangleScanRuntime45390C
+PUBLIC _ft_raster_prepare_fpu_triangle_scan
 EXTERN _g_raster_framebuffer:BYTE
 EXTERN _g_raster_framebuffer_pitch:BYTE
-EXTERN _g_FtRendererClipMaximumXFixed:BYTE
-EXTERN _g_FtRendererClipMinimumXFixed:BYTE
-EXTERN _g_FtTriangleScanWorkspace:BYTE
+EXTERN _g_raster_clip_max_x_fixed:BYTE
+EXTERN _g_raster_clip_min_x_fixed:BYTE
+EXTERN _g_raster_triangle_scan_workspace:BYTE
 _TEXT SEGMENT DWORD PUBLIC FLAT 'CODE'
 ASSUME CS:FLAT, DS:FLAT, ES:FLAT, SS:FLAT
-_PrepareFpuTriangleScanRuntime45390C:
+_ft_raster_prepare_fpu_triangle_scan:
 _FtKernelAddress_0045390C:
     push ebp
     wait
     fninit
-    fnstcw word ptr [_g_FtTriangleScanWorkspace+36]
-    mov ax, word ptr [_g_FtTriangleScanWorkspace+36]
+    fnstcw word ptr [_g_raster_triangle_scan_workspace+36]
+    mov ax, word ptr [_g_raster_triangle_scan_workspace+36]
     and ax, 0FCFFh
-    mov word ptr [_g_FtTriangleScanWorkspace+38], ax
-    fldcw word ptr [_g_FtTriangleScanWorkspace+38]
-    mov eax, dword ptr [_g_FtTriangleScanWorkspace+88]
-    cmp eax, dword ptr [_g_FtTriangleScanWorkspace+72]
+    mov word ptr [_g_raster_triangle_scan_workspace+38], ax
+    fldcw word ptr [_g_raster_triangle_scan_workspace+38]
+    mov eax, dword ptr [_g_raster_triangle_scan_workspace+88]
+    cmp eax, dword ptr [_g_raster_triangle_scan_workspace+72]
     jg _FtKernelAddress_00453B31
-    mov eax, dword ptr [_g_FtTriangleScanWorkspace+76]
-    add eax, dword ptr [_g_FtTriangleScanWorkspace+196]
+    mov eax, dword ptr [_g_raster_triangle_scan_workspace+76]
+    add eax, dword ptr [_g_raster_triangle_scan_workspace+196]
     shr eax, 8
     mul dword ptr [_g_raster_framebuffer_pitch]
     add eax, dword ptr [_g_raster_framebuffer]
     sub eax, dword ptr [_g_raster_framebuffer_pitch]
-    mov dword ptr [_g_FtTriangleScanWorkspace+224], eax
+    mov dword ptr [_g_raster_triangle_scan_workspace+224], eax
     jmp L0045396F
 _FtKernelAddress_00453964:
     mov eax, dword ptr [_g_raster_framebuffer_pitch]
-    add dword ptr [_g_FtTriangleScanWorkspace+224], eax
+    add dword ptr [_g_raster_triangle_scan_workspace+224], eax
 L0045396F:
-    fld dword ptr [_g_FtTriangleScanWorkspace+80]
+    fld dword ptr [_g_raster_triangle_scan_workspace+80]
     fld st(0)
-    fild dword ptr [_g_FtTriangleScanWorkspace+88]
-    fild dword ptr [_g_FtTriangleScanWorkspace+76]
-    fmul dword ptr [_g_FtTriangleScanWorkspace+128]
+    fild dword ptr [_g_raster_triangle_scan_workspace+88]
+    fild dword ptr [_g_raster_triangle_scan_workspace+76]
+    fmul dword ptr [_g_raster_triangle_scan_workspace+128]
     fxch st(1)
-    fmul dword ptr [_g_FtTriangleScanWorkspace+132]
+    fmul dword ptr [_g_raster_triangle_scan_workspace+132]
     fxch st(1)
-    fiadd dword ptr [_g_FtTriangleScanWorkspace+192]
+    fiadd dword ptr [_g_raster_triangle_scan_workspace+192]
     fxch st(1)
-    fiadd dword ptr [_g_FtTriangleScanWorkspace+100]
+    fiadd dword ptr [_g_raster_triangle_scan_workspace+100]
     fxch st(1)
-    fistp dword ptr [_g_FtTriangleScanWorkspace+236]
-    fistp dword ptr [_g_FtTriangleScanWorkspace+280]
-    fmul dword ptr [_g_FtTriangleScanWorkspace+140]
-    fadd dword ptr [_g_FtTriangleScanWorkspace+136]
+    fistp dword ptr [_g_raster_triangle_scan_workspace+236]
+    fistp dword ptr [_g_raster_triangle_scan_workspace+280]
+    fmul dword ptr [_g_raster_triangle_scan_workspace+140]
+    fadd dword ptr [_g_raster_triangle_scan_workspace+136]
     DB 0DEh, 0F9h ; fdivp st(1)
-    test dword ptr [_g_FtTriangleScanWorkspace+176], 0FFFFFFFFh
+    test dword ptr [_g_raster_triangle_scan_workspace+176], 0FFFFFFFFh
     jne L004539EE
-    mov eax, dword ptr [_g_FtTriangleScanWorkspace+236]
-    mov ebx, dword ptr [_g_FtRendererClipMinimumXFixed]
-    cmp eax, dword ptr [_g_FtRendererClipMaximumXFixed]
+    mov eax, dword ptr [_g_raster_triangle_scan_workspace+236]
+    mov ebx, dword ptr [_g_raster_clip_min_x_fixed]
+    cmp eax, dword ptr [_g_raster_clip_max_x_fixed]
     jge _FtKernelAddress_00453AE1
-    cmp ebx, dword ptr [_g_FtTriangleScanWorkspace+280]
+    cmp ebx, dword ptr [_g_raster_triangle_scan_workspace+280]
     jg _FtKernelAddress_00453AE1
     jmp L00453A11
 L004539EE:
-    mov eax, dword ptr [_g_FtTriangleScanWorkspace+236]
-    mov ebx, dword ptr [_g_FtRendererClipMaximumXFixed]
-    cmp eax, dword ptr [_g_FtRendererClipMinimumXFixed]
+    mov eax, dword ptr [_g_raster_triangle_scan_workspace+236]
+    mov ebx, dword ptr [_g_raster_clip_max_x_fixed]
+    cmp eax, dword ptr [_g_raster_clip_min_x_fixed]
     jl _FtKernelAddress_00453AE1
-    cmp ebx, dword ptr [_g_FtTriangleScanWorkspace+280]
+    cmp ebx, dword ptr [_g_raster_triangle_scan_workspace+280]
     jle _FtKernelAddress_00453AE1
 L00453A11:
     sar eax, 8
-    mov ebx, dword ptr [_g_FtTriangleScanWorkspace+280]
+    mov ebx, dword ptr [_g_raster_triangle_scan_workspace+280]
     sar ebx, 8
     sub eax, ebx
     je _FtKernelAddress_00453AE1
-    fild dword ptr [_g_FtTriangleScanWorkspace+168]
-    fild dword ptr [_g_FtTriangleScanWorkspace+156]
-    fild dword ptr [_g_FtTriangleScanWorkspace+152]
+    fild dword ptr [_g_raster_triangle_scan_workspace+168]
+    fild dword ptr [_g_raster_triangle_scan_workspace+156]
+    fild dword ptr [_g_raster_triangle_scan_workspace+152]
     DB 0D8h, 0CBh ; fmul st(3)
-    fild dword ptr [_g_FtTriangleScanWorkspace+204]
+    fild dword ptr [_g_raster_triangle_scan_workspace+204]
     fxch st(2)
     DB 0D8h, 0CCh ; fmul st(4)
-    fild dword ptr [_g_FtTriangleScanWorkspace+208]
+    fild dword ptr [_g_raster_triangle_scan_workspace+208]
     fxch st(4)
     DB 0D8h, 0CDh ; fmul st(5)
-    fild dword ptr [_g_FtTriangleScanWorkspace+200]
+    fild dword ptr [_g_raster_triangle_scan_workspace+200]
     fxch st(4)
     DB 0DEh, 0C3h ; faddp st(3)
     fxch st(1)
     DB 0DEh, 0C4h ; faddp st(4)
     DB 0DEh, 0C2h ; faddp st(2)
-    fistp dword ptr [_g_FtTriangleScanWorkspace+16]
+    fistp dword ptr [_g_raster_triangle_scan_workspace+16]
     fxch st(1)
-    fistp dword ptr [_g_FtTriangleScanWorkspace+20]
-    fistp dword ptr [_g_FtTriangleScanWorkspace+264]
-    fstp dword ptr [_g_FtTriangleScanWorkspace+24]
-    fld dword ptr [_g_FtTriangleScanWorkspace+92]
+    fistp dword ptr [_g_raster_triangle_scan_workspace+20]
+    fistp dword ptr [_g_raster_triangle_scan_workspace+264]
+    fstp dword ptr [_g_raster_triangle_scan_workspace+24]
+    fld dword ptr [_g_raster_triangle_scan_workspace+92]
     fld st(0)
-    fmul dword ptr [_g_FtTriangleScanWorkspace+148]
-    fadd dword ptr [_g_FtTriangleScanWorkspace+144]
+    fmul dword ptr [_g_raster_triangle_scan_workspace+148]
+    fadd dword ptr [_g_raster_triangle_scan_workspace+144]
     DB 0DEh, 0F9h ; fdivp st(1)
-    fild dword ptr [_g_FtTriangleScanWorkspace+172]
-    fild dword ptr [_g_FtTriangleScanWorkspace+164]
-    fild dword ptr [_g_FtTriangleScanWorkspace+160]
+    fild dword ptr [_g_raster_triangle_scan_workspace+172]
+    fild dword ptr [_g_raster_triangle_scan_workspace+164]
+    fild dword ptr [_g_raster_triangle_scan_workspace+160]
     DB 0D8h, 0CBh ; fmul st(3)
-    fild dword ptr [_g_FtTriangleScanWorkspace+112]
+    fild dword ptr [_g_raster_triangle_scan_workspace+112]
     fxch st(2)
     DB 0D8h, 0CCh ; fmul st(4)
-    fild dword ptr [_g_FtTriangleScanWorkspace+116]
+    fild dword ptr [_g_raster_triangle_scan_workspace+116]
     fxch st(4)
     DB 0D8h, 0CDh ; fmul st(5)
-    fild dword ptr [_g_FtTriangleScanWorkspace+108]
+    fild dword ptr [_g_raster_triangle_scan_workspace+108]
     fxch st(4)
     DB 0DEh, 0C3h ; faddp st(3)
     fxch st(1)
     DB 0DEh, 0C4h ; faddp st(4)
     DB 0DEh, 0C2h ; faddp st(2)
-    fistp dword ptr [_g_FtTriangleScanWorkspace+212]
+    fistp dword ptr [_g_raster_triangle_scan_workspace+212]
     fxch st(1)
-    fistp dword ptr [_g_FtTriangleScanWorkspace+216]
-    fistp dword ptr [_g_FtTriangleScanWorkspace+268]
-    fstp dword ptr [_g_FtTriangleScanWorkspace+24]
+    fistp dword ptr [_g_raster_triangle_scan_workspace+216]
+    fistp dword ptr [_g_raster_triangle_scan_workspace+268]
+    fstp dword ptr [_g_raster_triangle_scan_workspace+24]
     jmp L00453B3D
 _FtKernelAddress_00453AE1:
-    fstp dword ptr [_g_FtTriangleScanWorkspace+24]
+    fstp dword ptr [_g_raster_triangle_scan_workspace+24]
 _FtKernelAddress_00453AE7:
-    add dword ptr [_g_FtTriangleScanWorkspace+76], 100h
-    add dword ptr [_g_FtTriangleScanWorkspace+88], 100h
-    fild dword ptr [_g_FtTriangleScanWorkspace+76]
-    fmul dword ptr [_g_FtTriangleScanWorkspace+84]
-    fstp dword ptr [_g_FtTriangleScanWorkspace+80]
-    fild dword ptr [_g_FtTriangleScanWorkspace+88]
-    fmul dword ptr [_g_FtTriangleScanWorkspace+96]
-    fstp dword ptr [_g_FtTriangleScanWorkspace+92]
-    mov eax, dword ptr [_g_FtTriangleScanWorkspace+88]
-    cmp eax, dword ptr [_g_FtTriangleScanWorkspace+72]
+    add dword ptr [_g_raster_triangle_scan_workspace+76], 100h
+    add dword ptr [_g_raster_triangle_scan_workspace+88], 100h
+    fild dword ptr [_g_raster_triangle_scan_workspace+76]
+    fmul dword ptr [_g_raster_triangle_scan_workspace+84]
+    fstp dword ptr [_g_raster_triangle_scan_workspace+80]
+    fild dword ptr [_g_raster_triangle_scan_workspace+88]
+    fmul dword ptr [_g_raster_triangle_scan_workspace+96]
+    fstp dword ptr [_g_raster_triangle_scan_workspace+92]
+    mov eax, dword ptr [_g_raster_triangle_scan_workspace+88]
+    cmp eax, dword ptr [_g_raster_triangle_scan_workspace+72]
     jg _FtKernelAddress_00453B31
     jmp _FtKernelAddress_00453964
 _FtKernelAddress_00453B31:
     wait
     fninit
-    fldcw word ptr [_g_FtTriangleScanWorkspace+36]
+    fldcw word ptr [_g_raster_triangle_scan_workspace+36]
     wait
     pop ebp
     ret
 L00453B3D:
-    test dword ptr [_g_FtTriangleScanWorkspace+176], 0FFFFFFFFh
+    test dword ptr [_g_raster_triangle_scan_workspace+176], 0FFFFFFFFh
     jne L00453BA3
-    mov eax, dword ptr [_g_FtTriangleScanWorkspace+264]
-    mov ebx, dword ptr [_g_FtTriangleScanWorkspace+268]
-    mov dword ptr [_g_FtTriangleScanWorkspace+264], ebx
-    mov dword ptr [_g_FtTriangleScanWorkspace+268], eax
-    mov eax, dword ptr [_g_FtTriangleScanWorkspace+236]
-    mov ecx, dword ptr [_g_FtTriangleScanWorkspace+280]
-    mov dword ptr [_g_FtTriangleScanWorkspace+236], ecx
-    mov dword ptr [_g_FtTriangleScanWorkspace+280], eax
-    mov eax, dword ptr [_g_FtTriangleScanWorkspace+16]
-    mov ebx, dword ptr [_g_FtTriangleScanWorkspace+20]
-    mov ecx, dword ptr [_g_FtTriangleScanWorkspace+212]
-    mov edx, dword ptr [_g_FtTriangleScanWorkspace+216]
-    mov dword ptr [_g_FtTriangleScanWorkspace+16], ecx
-    mov dword ptr [_g_FtTriangleScanWorkspace+20], edx
-    mov dword ptr [_g_FtTriangleScanWorkspace+212], eax
-    mov dword ptr [_g_FtTriangleScanWorkspace+216], ebx
+    mov eax, dword ptr [_g_raster_triangle_scan_workspace+264]
+    mov ebx, dword ptr [_g_raster_triangle_scan_workspace+268]
+    mov dword ptr [_g_raster_triangle_scan_workspace+264], ebx
+    mov dword ptr [_g_raster_triangle_scan_workspace+268], eax
+    mov eax, dword ptr [_g_raster_triangle_scan_workspace+236]
+    mov ecx, dword ptr [_g_raster_triangle_scan_workspace+280]
+    mov dword ptr [_g_raster_triangle_scan_workspace+236], ecx
+    mov dword ptr [_g_raster_triangle_scan_workspace+280], eax
+    mov eax, dword ptr [_g_raster_triangle_scan_workspace+16]
+    mov ebx, dword ptr [_g_raster_triangle_scan_workspace+20]
+    mov ecx, dword ptr [_g_raster_triangle_scan_workspace+212]
+    mov edx, dword ptr [_g_raster_triangle_scan_workspace+216]
+    mov dword ptr [_g_raster_triangle_scan_workspace+16], ecx
+    mov dword ptr [_g_raster_triangle_scan_workspace+20], edx
+    mov dword ptr [_g_raster_triangle_scan_workspace+212], eax
+    mov dword ptr [_g_raster_triangle_scan_workspace+216], ebx
 L00453BA3:
-    mov eax, dword ptr [_g_FtTriangleScanWorkspace+236]
-    sub eax, dword ptr [_g_FtTriangleScanWorkspace+280]
-    mov dword ptr [_g_FtTriangleScanWorkspace+288], eax
-    mov eax, dword ptr [_g_FtTriangleScanWorkspace+16]
-    mov ebx, dword ptr [_g_FtTriangleScanWorkspace+20]
-    mov dword ptr [_g_FtTriangleScanWorkspace+120], eax
-    mov dword ptr [_g_FtTriangleScanWorkspace+124], ebx
-    fild dword ptr [_g_FtTriangleScanWorkspace+268]
-    fidiv dword ptr [_g_FtTriangleScanWorkspace+264]
-    mov eax, dword ptr [_g_FtTriangleScanWorkspace+212]
-    mov ebx, dword ptr [_g_FtTriangleScanWorkspace+216]
-    sub eax, dword ptr [_g_FtTriangleScanWorkspace+16]
-    sub ebx, dword ptr [_g_FtTriangleScanWorkspace+20]
-    mov dword ptr [_g_FtTriangleScanWorkspace+64], eax
-    mov dword ptr [_g_FtTriangleScanWorkspace+68], ebx
-    mov eax, dword ptr [_g_FtTriangleScanWorkspace+268]
-    sub eax, dword ptr [_g_FtTriangleScanWorkspace+264]
-    mov dword ptr [_g_FtTriangleScanWorkspace+300], eax
-    mov eax, dword ptr [_g_FtTriangleScanWorkspace+236]
-    mov ebx, dword ptr [_g_FtTriangleScanWorkspace+280]
-    mov ecx, dword ptr [_g_FtRendererClipMinimumXFixed]
+    mov eax, dword ptr [_g_raster_triangle_scan_workspace+236]
+    sub eax, dword ptr [_g_raster_triangle_scan_workspace+280]
+    mov dword ptr [_g_raster_triangle_scan_workspace+288], eax
+    mov eax, dword ptr [_g_raster_triangle_scan_workspace+16]
+    mov ebx, dword ptr [_g_raster_triangle_scan_workspace+20]
+    mov dword ptr [_g_raster_triangle_scan_workspace+120], eax
+    mov dword ptr [_g_raster_triangle_scan_workspace+124], ebx
+    fild dword ptr [_g_raster_triangle_scan_workspace+268]
+    fidiv dword ptr [_g_raster_triangle_scan_workspace+264]
+    mov eax, dword ptr [_g_raster_triangle_scan_workspace+212]
+    mov ebx, dword ptr [_g_raster_triangle_scan_workspace+216]
+    sub eax, dword ptr [_g_raster_triangle_scan_workspace+16]
+    sub ebx, dword ptr [_g_raster_triangle_scan_workspace+20]
+    mov dword ptr [_g_raster_triangle_scan_workspace+64], eax
+    mov dword ptr [_g_raster_triangle_scan_workspace+68], ebx
+    mov eax, dword ptr [_g_raster_triangle_scan_workspace+268]
+    sub eax, dword ptr [_g_raster_triangle_scan_workspace+264]
+    mov dword ptr [_g_raster_triangle_scan_workspace+300], eax
+    mov eax, dword ptr [_g_raster_triangle_scan_workspace+236]
+    mov ebx, dword ptr [_g_raster_triangle_scan_workspace+280]
+    mov ecx, dword ptr [_g_raster_clip_min_x_fixed]
     cmp ebx, ecx
     jg L00453C21
     mov ebx, ecx
     add ebx, 10h
 L00453C21:
-    mov dword ptr [_g_FtTriangleScanWorkspace+280], ebx
+    mov dword ptr [_g_raster_triangle_scan_workspace+280], ebx
     and ebx, 0FFFFFF00h
     add ebx, 100h
     sub eax, ebx
-    mov dword ptr [_g_FtTriangleScanWorkspace+260], eax
+    mov dword ptr [_g_raster_triangle_scan_workspace+260], eax
     fld st(0)
-    fimul dword ptr [_g_FtTriangleScanWorkspace+288]
-    fstp dword ptr [_g_FtTriangleScanWorkspace+292]
+    fimul dword ptr [_g_raster_triangle_scan_workspace+288]
+    fstp dword ptr [_g_raster_triangle_scan_workspace+292]
     fchs
     fld1
     DB 0DEh, 0C1h ; faddp st(1)
-    fstp dword ptr [_g_FtTriangleScanWorkspace+296]
-    mov eax, dword ptr [_g_FtTriangleScanWorkspace+236]
+    fstp dword ptr [_g_raster_triangle_scan_workspace+296]
+    mov eax, dword ptr [_g_raster_triangle_scan_workspace+236]
     mov ebx, eax
     and eax, 0FFh
-    mov dword ptr [_g_FtTriangleScanWorkspace+256], eax
-    mov ecx, dword ptr [_g_FtRendererClipMaximumXFixed]
+    mov dword ptr [_g_raster_triangle_scan_workspace+256], eax
+    mov ecx, dword ptr [_g_raster_clip_max_x_fixed]
     cmp ebx, ecx
     jl L00453C87
-    mov eax, dword ptr [_g_FtTriangleScanWorkspace+236]
-    mov dword ptr [_g_FtTriangleScanWorkspace+236], ecx
+    mov eax, dword ptr [_g_raster_triangle_scan_workspace+236]
+    mov dword ptr [_g_raster_triangle_scan_workspace+236], ecx
     and ecx, 0FFFFFF00h
     sub eax, ecx
-    mov dword ptr [_g_FtTriangleScanWorkspace+256], eax
+    mov dword ptr [_g_raster_triangle_scan_workspace+256], eax
 L00453C87:
-    fild dword ptr [_g_FtTriangleScanWorkspace+256]
+    fild dword ptr [_g_raster_triangle_scan_workspace+256]
     fld st(0)
-    fmul dword ptr [_g_FtTriangleScanWorkspace+296]
-    fadd dword ptr [_g_FtTriangleScanWorkspace+292]
+    fmul dword ptr [_g_raster_triangle_scan_workspace+296]
+    fadd dword ptr [_g_raster_triangle_scan_workspace+292]
     DB 0DEh, 0F9h ; fdivp st(1)
-    mov eax, dword ptr [_g_FtTriangleScanWorkspace+236]
+    mov eax, dword ptr [_g_raster_triangle_scan_workspace+236]
     shr eax, 8
-    mov ebx, dword ptr [_g_FtTriangleScanWorkspace+280]
+    mov ebx, dword ptr [_g_raster_triangle_scan_workspace+280]
     shr ebx, 8
     sub eax, ebx
     jle _FtKernelAddress_00453AE1
-    mov dword ptr [_g_FtTriangleScanWorkspace+244], eax
-    mov eax, dword ptr [_g_FtTriangleScanWorkspace+236]
+    mov dword ptr [_g_raster_triangle_scan_workspace+244], eax
+    mov eax, dword ptr [_g_raster_triangle_scan_workspace+236]
     and eax, 0FFFFFF00h
     sub eax, 100h
-    mov dword ptr [_g_FtTriangleScanWorkspace+236], eax
-    fild dword ptr [_g_FtTriangleScanWorkspace+64]
-    fild dword ptr [_g_FtTriangleScanWorkspace+68]
+    mov dword ptr [_g_raster_triangle_scan_workspace+236], eax
+    fild dword ptr [_g_raster_triangle_scan_workspace+64]
+    fild dword ptr [_g_raster_triangle_scan_workspace+68]
     fxch st(1)
     DB 0D8h, 0CAh ; fmul st(2)
-    fild dword ptr [_g_FtTriangleScanWorkspace+120]
+    fild dword ptr [_g_raster_triangle_scan_workspace+120]
     fxch st(2)
     DB 0D8h, 0CBh ; fmul st(3)
-    fild dword ptr [_g_FtTriangleScanWorkspace+124]
+    fild dword ptr [_g_raster_triangle_scan_workspace+124]
     fxch st(2)
     DB 0DEh, 0C3h ; faddp st(3)
     DB 0DEh, 0C1h ; faddp st(1)
     fxch st(1)
-    fistp dword ptr [_g_FtTriangleScanWorkspace+16]
-    fistp dword ptr [_g_FtTriangleScanWorkspace+20]
-    fstp dword ptr [_g_FtTriangleScanWorkspace+24]
-    mov eax, dword ptr [_g_FtTriangleScanWorkspace+16]
-    mov ebx, dword ptr [_g_FtTriangleScanWorkspace+20]
+    fistp dword ptr [_g_raster_triangle_scan_workspace+16]
+    fistp dword ptr [_g_raster_triangle_scan_workspace+20]
+    fstp dword ptr [_g_raster_triangle_scan_workspace+24]
+    mov eax, dword ptr [_g_raster_triangle_scan_workspace+16]
+    mov ebx, dword ptr [_g_raster_triangle_scan_workspace+20]
     shl eax, 10h
     and ebx, 0FFFFh
     or eax, ebx
-    mov dword ptr [_g_FtTriangleScanWorkspace+220], eax
-    mov eax, dword ptr [_g_FtTriangleScanWorkspace+180]
-    mov dword ptr [_g_FtTriangleScanWorkspace+232], eax
-    mov eax, dword ptr [_g_FtTriangleScanWorkspace+236]
-    cmp eax, dword ptr [_g_FtRendererClipMaximumXFixed]
+    mov dword ptr [_g_raster_triangle_scan_workspace+220], eax
+    mov eax, dword ptr [_g_raster_triangle_scan_workspace+180]
+    mov dword ptr [_g_raster_triangle_scan_workspace+232], eax
+    mov eax, dword ptr [_g_raster_triangle_scan_workspace+236]
+    cmp eax, dword ptr [_g_raster_clip_max_x_fixed]
     jg L00453D5E
-    mov eax, dword ptr [_g_FtTriangleScanWorkspace+244]
+    mov eax, dword ptr [_g_raster_triangle_scan_workspace+244]
     cmp eax, dword ptr [_g_raster_framebuffer_pitch]
     jg L00453D5E
-    test dword ptr [_g_FtTriangleScanWorkspace+188], 1
+    test dword ptr [_g_raster_triangle_scan_workspace+188], 1
     jne L00453D59
     jmp _FtKernelAddress_00453DF8
 L00453D59:
@@ -293,54 +293,54 @@ L00453D59:
 L00453D5E:
     jmp _FtKernelAddress_00453AE7
 _ft_raster_initialize_triangle_scan:
-    fnstcw word ptr [_g_FtTriangleScanWorkspace+36]
-    mov ax, word ptr [_g_FtTriangleScanWorkspace+36]
+    fnstcw word ptr [_g_raster_triangle_scan_workspace+36]
+    mov ax, word ptr [_g_raster_triangle_scan_workspace+36]
     and ax, 0FCFFh
-    mov word ptr [_g_FtTriangleScanWorkspace+38], ax
-    fldcw word ptr [_g_FtTriangleScanWorkspace+38]
-    mov edi, offset _g_FtTriangleScanWorkspace+312
-    mov esi, offset _g_FtTriangleScanWorkspace+392
+    mov word ptr [_g_raster_triangle_scan_workspace+38], ax
+    fldcw word ptr [_g_raster_triangle_scan_workspace+38]
+    mov edi, offset _g_raster_triangle_scan_workspace+312
+    mov esi, offset _g_raster_triangle_scan_workspace+392
     mov ecx, 10h
     mov edx, 0
 L00453D93:
-    mov dword ptr [_g_FtTriangleScanWorkspace+24], 0Fh
-    fild dword ptr [_g_FtTriangleScanWorkspace+24]
-    mov dword ptr [_g_FtTriangleScanWorkspace+24], edx
-    fimul dword ptr [_g_FtTriangleScanWorkspace+24]
+    mov dword ptr [_g_raster_triangle_scan_workspace+24], 0Fh
+    fild dword ptr [_g_raster_triangle_scan_workspace+24]
+    mov dword ptr [_g_raster_triangle_scan_workspace+24], edx
+    fimul dword ptr [_g_raster_triangle_scan_workspace+24]
     fistp dword ptr [esi + ecx*4]
     fld1
-    mov dword ptr [_g_FtTriangleScanWorkspace+24], ecx
-    fidiv dword ptr [_g_FtTriangleScanWorkspace+24]
+    mov dword ptr [_g_raster_triangle_scan_workspace+24], ecx
+    fidiv dword ptr [_g_raster_triangle_scan_workspace+24]
     fstp dword ptr [edi + ecx*4]
     inc edx
     dec ecx
     jne L00453D93
-    mov dword ptr [_g_FtTriangleScanWorkspace+24], 0
-    fild dword ptr [_g_FtTriangleScanWorkspace+24]
+    mov dword ptr [_g_raster_triangle_scan_workspace+24], 0
+    fild dword ptr [_g_raster_triangle_scan_workspace+24]
     fist dword ptr [edi]
     fistp dword ptr [esi]
-    mov dword ptr [_g_FtTriangleScanWorkspace+24], 1000h
-    fild dword ptr [_g_FtTriangleScanWorkspace+24]
-    fstp dword ptr [_g_FtTriangleScanWorkspace+8]
-    fldcw word ptr [_g_FtTriangleScanWorkspace+36]
+    mov dword ptr [_g_raster_triangle_scan_workspace+24], 1000h
+    fild dword ptr [_g_raster_triangle_scan_workspace+24]
+    fstp dword ptr [_g_raster_triangle_scan_workspace+8]
+    fldcw word ptr [_g_raster_triangle_scan_workspace+36]
     ret
 _FtKernelAddress_00453DF8:
-    mov edx, dword ptr [_g_FtTriangleScanWorkspace+220]
-    mov esi, dword ptr [_g_FtTriangleScanWorkspace+232]
-    mov ecx, dword ptr [_g_FtTriangleScanWorkspace+244]
-    mov edi, dword ptr [_g_FtTriangleScanWorkspace+224]
-    mov eax, dword ptr [_g_FtTriangleScanWorkspace+236]
+    mov edx, dword ptr [_g_raster_triangle_scan_workspace+220]
+    mov esi, dword ptr [_g_raster_triangle_scan_workspace+232]
+    mov ecx, dword ptr [_g_raster_triangle_scan_workspace+244]
+    mov edi, dword ptr [_g_raster_triangle_scan_workspace+224]
+    mov eax, dword ptr [_g_raster_triangle_scan_workspace+236]
     shr eax, 8
     add edi, eax
     cmp ecx, 10h
     jle _FtKernelAddress_004540F3
-    fild dword ptr [_g_FtTriangleScanWorkspace+32]
-    fild dword ptr [_g_FtTriangleScanWorkspace+68]
-    fild dword ptr [_g_FtTriangleScanWorkspace+64]
-    fld dword ptr [_g_FtTriangleScanWorkspace+296]
-    fld dword ptr [_g_FtTriangleScanWorkspace+292]
-    fild dword ptr [_g_FtTriangleScanWorkspace+256]
-    fadd dword ptr [_g_FtTriangleScanWorkspace+8]
+    fild dword ptr [_g_raster_triangle_scan_workspace+32]
+    fild dword ptr [_g_raster_triangle_scan_workspace+68]
+    fild dword ptr [_g_raster_triangle_scan_workspace+64]
+    fld dword ptr [_g_raster_triangle_scan_workspace+296]
+    fld dword ptr [_g_raster_triangle_scan_workspace+292]
+    fild dword ptr [_g_raster_triangle_scan_workspace+256]
+    fadd dword ptr [_g_raster_triangle_scan_workspace+8]
     dec ecx
     fld st(0)
     DB 0D8h, 0CBh ; fmul st(3)
@@ -356,36 +356,36 @@ _FtKernelAddress_00453DF8:
     DB 0D8h, 0CDh ; fmul st(5)
     fxch st(1)
     inc ecx
-    mov dword ptr [_g_FtTriangleScanWorkspace+60], ecx
-    mov dword ptr [_g_FtTriangleScanWorkspace+4], eax
+    mov dword ptr [_g_raster_triangle_scan_workspace+60], ecx
+    mov dword ptr [_g_raster_triangle_scan_workspace+4], eax
     DB 0D8h, 0CEh ; fmul st(6)
     fxch st(1)
-    fistp dword ptr [_g_FtTriangleScanWorkspace+24]
+    fistp dword ptr [_g_raster_triangle_scan_workspace+24]
     inc edi
-    mov ebx, dword ptr [_g_FtTriangleScanWorkspace+24]
-    fistp dword ptr [_g_FtTriangleScanWorkspace+24]
-    mov ecx, dword ptr [_g_FtTriangleScanWorkspace+24]
-    add ebx, dword ptr [_g_FtTriangleScanWorkspace+120]
-    add ecx, dword ptr [_g_FtTriangleScanWorkspace+124]
+    mov ebx, dword ptr [_g_raster_triangle_scan_workspace+24]
+    fistp dword ptr [_g_raster_triangle_scan_workspace+24]
+    mov ecx, dword ptr [_g_raster_triangle_scan_workspace+24]
+    add ebx, dword ptr [_g_raster_triangle_scan_workspace+120]
+    add ecx, dword ptr [_g_raster_triangle_scan_workspace+124]
     shl eax, 0Ch
-    mov edx, dword ptr [_g_FtTriangleScanWorkspace+260]
-    add eax, dword ptr [_g_FtTriangleScanWorkspace+256]
+    mov edx, dword ptr [_g_raster_triangle_scan_workspace+260]
+    add eax, dword ptr [_g_raster_triangle_scan_workspace+256]
     sub edx, eax
-    mov dword ptr [_g_FtTriangleScanWorkspace], edx
-    mov edx, dword ptr [_g_FtTriangleScanWorkspace+220]
+    mov dword ptr [_g_raster_triangle_scan_workspace], edx
+    mov edx, dword ptr [_g_raster_triangle_scan_workspace+220]
     jmp _FtKernelAddress_0045402C
 _FtKernelAddress_00453EC2:
-    fiadd dword ptr [_g_FtTriangleScanWorkspace]
+    fiadd dword ptr [_g_raster_triangle_scan_workspace]
     jmp L00453ED0
 _FtKernelAddress_00453ECA:
-    fadd dword ptr [_g_FtTriangleScanWorkspace+8]
+    fadd dword ptr [_g_raster_triangle_scan_workspace+8]
 L00453ED0:
-    mov dword ptr [_g_FtTriangleScanWorkspace+24], edx
+    mov dword ptr [_g_raster_triangle_scan_workspace+24], edx
     mov eax, ebx
     shl eax, 10h
     and ecx, 0FFFFh
     or eax, ecx
-    mov dword ptr [_g_FtTriangleScanWorkspace+12], eax
+    mov dword ptr [_g_raster_triangle_scan_workspace+12], eax
     mov eax, edx
     shr eax, 10h
     and edx, 0FFFFh
@@ -396,7 +396,7 @@ L00453ED0:
     shl ebx, 10h
     and ecx, 0FFFFh
     or ebx, ecx
-    mov edx, dword ptr [_g_FtTriangleScanWorkspace+24]
+    mov edx, dword ptr [_g_raster_triangle_scan_workspace+24]
     mov ebp, ebx
     sub dx, bx
     mov ebx, edx
@@ -467,7 +467,7 @@ L00453ED0:
     mov bh, dh
     shl eax, 10h
     mov ecx, edx
-    fstp dword ptr [_g_FtTriangleScanWorkspace+24]
+    fstp dword ptr [_g_raster_triangle_scan_workspace+24]
     shr ecx, 18h
     add edx, ebp
     DB 0D8h, 0CDh ; fmul st(5)
@@ -495,21 +495,21 @@ L00453ED0:
     shr ecx, 18h
     add edx, ebp
     mov ah, byte ptr [esi + ebx]
-    mov ebx, dword ptr [_g_FtTriangleScanWorkspace+24]
-    add ebx, dword ptr [_g_FtTriangleScanWorkspace+120]
+    mov ebx, dword ptr [_g_raster_triangle_scan_workspace+24]
+    add ebx, dword ptr [_g_raster_triangle_scan_workspace+120]
     mov ch, dh
-    fstp dword ptr [_g_FtTriangleScanWorkspace+24]
-    mov edx, dword ptr [_g_FtTriangleScanWorkspace+12]
+    fstp dword ptr [_g_raster_triangle_scan_workspace+24]
+    mov edx, dword ptr [_g_raster_triangle_scan_workspace+12]
     mov al, byte ptr [esi + ecx]
-    mov ecx, dword ptr [_g_FtTriangleScanWorkspace+24]
-    add ecx, dword ptr [_g_FtTriangleScanWorkspace+124]
+    mov ecx, dword ptr [_g_raster_triangle_scan_workspace+24]
+    add ecx, dword ptr [_g_raster_triangle_scan_workspace+124]
     mov dword ptr [edi - 10h], eax
     sub edi, 10h
 _FtKernelAddress_0045402C:
-    dec dword ptr [_g_FtTriangleScanWorkspace+4]
+    dec dword ptr [_g_raster_triangle_scan_workspace+4]
     jg _FtKernelAddress_00453ECA
     je _FtKernelAddress_00453EC2
-    mov dword ptr [_g_FtTriangleScanWorkspace+220], edx
+    mov dword ptr [_g_raster_triangle_scan_workspace+220], edx
     mov eax, edx
     shr eax, 10h
     and edx, 0FFFFh
@@ -517,14 +517,14 @@ _FtKernelAddress_0045402C:
     and ecx, 0FFFFh
     sub ebx, eax
     sub ecx, edx
-    mov dword ptr [_g_FtTriangleScanWorkspace+64], ebx
-    mov dword ptr [_g_FtTriangleScanWorkspace+68], ecx
-    mov ecx, dword ptr [_g_FtTriangleScanWorkspace+60]
+    mov dword ptr [_g_raster_triangle_scan_workspace+64], ebx
+    mov dword ptr [_g_raster_triangle_scan_workspace+68], ecx
+    mov ecx, dword ptr [_g_raster_triangle_scan_workspace+60]
     dec edi
-    mov ebx, offset _g_FtTriangleScanWorkspace+312
-    fild dword ptr [_g_FtTriangleScanWorkspace+64]
+    mov ebx, offset _g_raster_triangle_scan_workspace+312
+    fild dword ptr [_g_raster_triangle_scan_workspace+64]
     fmul dword ptr [ebx + ecx*4]
-    fild dword ptr [_g_FtTriangleScanWorkspace+68]
+    fild dword ptr [_g_raster_triangle_scan_workspace+68]
     fmul dword ptr [ebx + ecx*4]
     fxch st(1)
     mov eax, ecx
@@ -538,75 +538,75 @@ _FtKernelAddress_0045402C:
     mov cl, al
     shl ecx, 8
     fxch st(1)
-    fstp dword ptr [_g_FtTriangleScanWorkspace+24]
-    mov ebx, dword ptr [_g_FtTriangleScanWorkspace+24]
+    fstp dword ptr [_g_raster_triangle_scan_workspace+24]
+    mov ebx, dword ptr [_g_raster_triangle_scan_workspace+24]
     mov cl, bh
-    fstp dword ptr [_g_FtTriangleScanWorkspace+24]
+    fstp dword ptr [_g_raster_triangle_scan_workspace+24]
     shl ebx, 18h
-    mov edx, dword ptr [_g_FtTriangleScanWorkspace+24]
+    mov edx, dword ptr [_g_raster_triangle_scan_workspace+24]
     and edx, 0FFFFh
     mov ebp, ebx
     or ebp, edx
-    mov edx, dword ptr [_g_FtTriangleScanWorkspace+220]
+    mov edx, dword ptr [_g_raster_triangle_scan_workspace+220]
     shl edx, 8
-    mov ebx, dword ptr [_g_FtTriangleScanWorkspace+232]
-    mov dx, word ptr [_g_FtTriangleScanWorkspace+220]
-    mov bh, byte ptr [_g_FtTriangleScanWorkspace+221]
-    mov bl, byte ptr [_g_FtTriangleScanWorkspace+223]
+    mov ebx, dword ptr [_g_raster_triangle_scan_workspace+232]
+    mov dx, word ptr [_g_raster_triangle_scan_workspace+220]
+    mov bh, byte ptr [_g_raster_triangle_scan_workspace+221]
+    mov bl, byte ptr [_g_raster_triangle_scan_workspace+223]
     jmp _FtKernelAddress_004541D4
 _FtKernelAddress_004540F3:
-    fild dword ptr [_g_FtTriangleScanWorkspace+32]
-    fild dword ptr [_g_FtTriangleScanWorkspace+260]
+    fild dword ptr [_g_raster_triangle_scan_workspace+32]
+    fild dword ptr [_g_raster_triangle_scan_workspace+260]
     fld st(0)
-    fmul dword ptr [_g_FtTriangleScanWorkspace+296]
-    fadd dword ptr [_g_FtTriangleScanWorkspace+292]
+    fmul dword ptr [_g_raster_triangle_scan_workspace+296]
+    fadd dword ptr [_g_raster_triangle_scan_workspace+292]
     DB 0DEh, 0F9h ; fdivp st(1)
     cmp eax, dword ptr [esi + ebx]
-    fild dword ptr [_g_FtTriangleScanWorkspace+64]
+    fild dword ptr [_g_raster_triangle_scan_workspace+64]
     mov eax, ecx
     mov edx, ecx
     and edx, 0FFFFFFFCh
     DB 0D8h, 0C9h ; fmul st(1)
-    fild dword ptr [_g_FtTriangleScanWorkspace+68]
+    fild dword ptr [_g_raster_triangle_scan_workspace+68]
     and eax, 3
     shr edx, 2
     DB 0D8h, 0CAh ; fmul st(2)
     fxch st(1)
-    fistp dword ptr [_g_FtTriangleScanWorkspace+64]
-    fistp dword ptr [_g_FtTriangleScanWorkspace+68]
-    mov ebx, dword ptr [_g_FtTriangleScanWorkspace+120]
-    sub ebx, dword ptr [_g_FtTriangleScanWorkspace+16]
-    add dword ptr [_g_FtTriangleScanWorkspace+64], ebx
-    mov ebx, dword ptr [_g_FtTriangleScanWorkspace+124]
-    sub ebx, dword ptr [_g_FtTriangleScanWorkspace+20]
-    add dword ptr [_g_FtTriangleScanWorkspace+68], ebx
+    fistp dword ptr [_g_raster_triangle_scan_workspace+64]
+    fistp dword ptr [_g_raster_triangle_scan_workspace+68]
+    mov ebx, dword ptr [_g_raster_triangle_scan_workspace+120]
+    sub ebx, dword ptr [_g_raster_triangle_scan_workspace+16]
+    add dword ptr [_g_raster_triangle_scan_workspace+64], ebx
+    mov ebx, dword ptr [_g_raster_triangle_scan_workspace+124]
+    sub ebx, dword ptr [_g_raster_triangle_scan_workspace+20]
+    add dword ptr [_g_raster_triangle_scan_workspace+68], ebx
     mov dh, al
     shl edx, 8
-    mov ebx, offset _g_FtTriangleScanWorkspace+312
-    fild dword ptr [_g_FtTriangleScanWorkspace+64]
-    fild dword ptr [_g_FtTriangleScanWorkspace+68]
+    mov ebx, offset _g_raster_triangle_scan_workspace+312
+    fild dword ptr [_g_raster_triangle_scan_workspace+64]
+    fild dword ptr [_g_raster_triangle_scan_workspace+68]
     fxch st(1)
     fmul dword ptr [ebx + ecx*4]
     fxch st(1)
     fmul dword ptr [ebx + ecx*4]
     fxch st(1)
-    fistp dword ptr [_g_FtTriangleScanWorkspace+24]
+    fistp dword ptr [_g_raster_triangle_scan_workspace+24]
     mov ecx, edx
-    mov ebx, dword ptr [_g_FtTriangleScanWorkspace+24]
+    mov ebx, dword ptr [_g_raster_triangle_scan_workspace+24]
     mov cl, bh
-    fistp dword ptr [_g_FtTriangleScanWorkspace+24]
+    fistp dword ptr [_g_raster_triangle_scan_workspace+24]
     shl ebx, 18h
-    mov edx, dword ptr [_g_FtTriangleScanWorkspace+24]
+    mov edx, dword ptr [_g_raster_triangle_scan_workspace+24]
     and edx, 0FFFFh
     mov ebp, ebx
     or ebp, edx
-    mov edx, dword ptr [_g_FtTriangleScanWorkspace+220]
+    mov edx, dword ptr [_g_raster_triangle_scan_workspace+220]
     shl edx, 8
-    mov ebx, dword ptr [_g_FtTriangleScanWorkspace+232]
-    mov dx, word ptr [_g_FtTriangleScanWorkspace+220]
-    mov bh, byte ptr [_g_FtTriangleScanWorkspace+221]
+    mov ebx, dword ptr [_g_raster_triangle_scan_workspace+232]
+    mov dx, word ptr [_g_raster_triangle_scan_workspace+220]
+    mov bh, byte ptr [_g_raster_triangle_scan_workspace+221]
     and edx, 0FF00FFFFh
-    mov bl, byte ptr [_g_FtTriangleScanWorkspace+223]
+    mov bl, byte ptr [_g_raster_triangle_scan_workspace+223]
 _FtKernelAddress_004541D4:
     dec ch
     jl L0045420D
@@ -655,26 +655,26 @@ L00454221:
     jge L00454216
     wait
     fninit
-    fldcw word ptr [_g_FtTriangleScanWorkspace+38]
+    fldcw word ptr [_g_raster_triangle_scan_workspace+38]
     wait
     jmp _FtKernelAddress_00453AE7
 _FtKernelAddress_00454234:
-    mov edx, dword ptr [_g_FtTriangleScanWorkspace+220]
-    mov esi, dword ptr [_g_FtTriangleScanWorkspace+232]
-    mov ecx, dword ptr [_g_FtTriangleScanWorkspace+244]
-    mov edi, dword ptr [_g_FtTriangleScanWorkspace+224]
-    mov eax, dword ptr [_g_FtTriangleScanWorkspace+236]
+    mov edx, dword ptr [_g_raster_triangle_scan_workspace+220]
+    mov esi, dword ptr [_g_raster_triangle_scan_workspace+232]
+    mov ecx, dword ptr [_g_raster_triangle_scan_workspace+244]
+    mov edi, dword ptr [_g_raster_triangle_scan_workspace+224]
+    mov eax, dword ptr [_g_raster_triangle_scan_workspace+236]
     shr eax, 8
     add edi, eax
     cmp ecx, 10h
     jle _FtKernelAddress_004545A3
-    fild dword ptr [_g_FtTriangleScanWorkspace+32]
-    fild dword ptr [_g_FtTriangleScanWorkspace+68]
-    fild dword ptr [_g_FtTriangleScanWorkspace+64]
-    fld dword ptr [_g_FtTriangleScanWorkspace+296]
-    fld dword ptr [_g_FtTriangleScanWorkspace+292]
-    fild dword ptr [_g_FtTriangleScanWorkspace+256]
-    fadd dword ptr [_g_FtTriangleScanWorkspace+8]
+    fild dword ptr [_g_raster_triangle_scan_workspace+32]
+    fild dword ptr [_g_raster_triangle_scan_workspace+68]
+    fild dword ptr [_g_raster_triangle_scan_workspace+64]
+    fld dword ptr [_g_raster_triangle_scan_workspace+296]
+    fld dword ptr [_g_raster_triangle_scan_workspace+292]
+    fild dword ptr [_g_raster_triangle_scan_workspace+256]
+    fadd dword ptr [_g_raster_triangle_scan_workspace+8]
     dec ecx
     fld st(0)
     DB 0D8h, 0CBh ; fmul st(3)
@@ -689,36 +689,36 @@ _FtKernelAddress_00454234:
     DB 0D8h, 0CDh ; fmul st(5)
     fxch st(1)
     inc ecx
-    mov dword ptr [_g_FtTriangleScanWorkspace+60], ecx
-    mov dword ptr [_g_FtTriangleScanWorkspace+4], eax
+    mov dword ptr [_g_raster_triangle_scan_workspace+60], ecx
+    mov dword ptr [_g_raster_triangle_scan_workspace+4], eax
     DB 0D8h, 0CEh ; fmul st(6)
     fxch st(1)
-    fistp dword ptr [_g_FtTriangleScanWorkspace+24]
-    mov ebx, dword ptr [_g_FtTriangleScanWorkspace+24]
-    fistp dword ptr [_g_FtTriangleScanWorkspace+24]
-    mov ecx, dword ptr [_g_FtTriangleScanWorkspace+24]
+    fistp dword ptr [_g_raster_triangle_scan_workspace+24]
+    mov ebx, dword ptr [_g_raster_triangle_scan_workspace+24]
+    fistp dword ptr [_g_raster_triangle_scan_workspace+24]
+    mov ecx, dword ptr [_g_raster_triangle_scan_workspace+24]
 _FtKernelAddress_004542CC:
-    add ebx, dword ptr [_g_FtTriangleScanWorkspace+120]
-    add ecx, dword ptr [_g_FtTriangleScanWorkspace+124]
+    add ebx, dword ptr [_g_raster_triangle_scan_workspace+120]
+    add ecx, dword ptr [_g_raster_triangle_scan_workspace+124]
     shl eax, 0Ch
-    mov edx, dword ptr [_g_FtTriangleScanWorkspace+260]
-    add eax, dword ptr [_g_FtTriangleScanWorkspace+256]
+    mov edx, dword ptr [_g_raster_triangle_scan_workspace+260]
+    add eax, dword ptr [_g_raster_triangle_scan_workspace+256]
     sub edx, eax
-    mov dword ptr [_g_FtTriangleScanWorkspace], edx
-    mov edx, dword ptr [_g_FtTriangleScanWorkspace+220]
+    mov dword ptr [_g_raster_triangle_scan_workspace], edx
+    mov edx, dword ptr [_g_raster_triangle_scan_workspace+220]
     jmp _FtKernelAddress_004544E0
 _FtKernelAddress_004542FA:
-    fiadd dword ptr [_g_FtTriangleScanWorkspace]
+    fiadd dword ptr [_g_raster_triangle_scan_workspace]
     jmp L00454308
 _FtKernelAddress_00454302:
-    fadd dword ptr [_g_FtTriangleScanWorkspace+8]
+    fadd dword ptr [_g_raster_triangle_scan_workspace+8]
 L00454308:
-    mov dword ptr [_g_FtTriangleScanWorkspace+24], edx
+    mov dword ptr [_g_raster_triangle_scan_workspace+24], edx
     mov eax, ebx
     shl eax, 10h
     and ecx, 0FFFFh
     or eax, ecx
-    mov dword ptr [_g_FtTriangleScanWorkspace+12], eax
+    mov dword ptr [_g_raster_triangle_scan_workspace+12], eax
     mov eax, edx
     shr eax, 10h
     and edx, 0FFFFh
@@ -729,10 +729,10 @@ L00454308:
     shl ebx, 10h
     and ecx, 0FFFFh
     or ebx, ecx
-    mov edx, dword ptr [_g_FtTriangleScanWorkspace+24]
+    mov edx, dword ptr [_g_raster_triangle_scan_workspace+24]
     mov ebp, ebx
     sub dx, bx
-    mov ebx, dword ptr [_g_FtTriangleScanWorkspace+184]
+    mov ebx, dword ptr [_g_raster_triangle_scan_workspace+184]
     mov ecx, edx
     fld st(0)
     fld st(0)
@@ -848,7 +848,7 @@ L00454308:
     mov ah, dh
     mov cl, byte ptr [edi - 0Ch]
     mov ah, byte ptr [esi + eax]
-    fstp dword ptr [_g_FtTriangleScanWorkspace+24]
+    fstp dword ptr [_g_raster_triangle_scan_workspace+24]
     mov al, byte ptr [edi - 0Dh]
     mov cl, byte ptr [ebx + ecx]
     mov al, byte ptr [ebx + eax]
@@ -868,22 +868,22 @@ L00454308:
     mov cl, byte ptr [edi - 0Eh]
     mov ah, byte ptr [esi + eax]
     mov al, byte ptr [edi - 0Fh]
-    mov edx, dword ptr [_g_FtTriangleScanWorkspace+12]
+    mov edx, dword ptr [_g_raster_triangle_scan_workspace+12]
     mov cl, byte ptr [ebx + ecx]
     mov al, byte ptr [ebx + eax]
     mov byte ptr [edi - 0Eh], cl
     mov byte ptr [edi - 0Fh], al
-    mov ebx, dword ptr [_g_FtTriangleScanWorkspace+24]
-    add ebx, dword ptr [_g_FtTriangleScanWorkspace+120]
-    fstp dword ptr [_g_FtTriangleScanWorkspace+24]
-    mov ecx, dword ptr [_g_FtTriangleScanWorkspace+24]
+    mov ebx, dword ptr [_g_raster_triangle_scan_workspace+24]
+    add ebx, dword ptr [_g_raster_triangle_scan_workspace+120]
+    fstp dword ptr [_g_raster_triangle_scan_workspace+24]
+    mov ecx, dword ptr [_g_raster_triangle_scan_workspace+24]
     sub edi, 10h
-    add ecx, dword ptr [_g_FtTriangleScanWorkspace+124]
+    add ecx, dword ptr [_g_raster_triangle_scan_workspace+124]
 _FtKernelAddress_004544E0:
-    dec dword ptr [_g_FtTriangleScanWorkspace+4]
+    dec dword ptr [_g_raster_triangle_scan_workspace+4]
     jg _FtKernelAddress_00454302
     je _FtKernelAddress_004542FA
-    mov dword ptr [_g_FtTriangleScanWorkspace+220], edx
+    mov dword ptr [_g_raster_triangle_scan_workspace+220], edx
     mov eax, edx
     shr eax, 10h
     and edx, 0FFFFh
@@ -891,29 +891,29 @@ _FtKernelAddress_004544E0:
     and ecx, 0FFFFh
     sub ebx, eax
     sub ecx, edx
-    mov dword ptr [_g_FtTriangleScanWorkspace+64], ebx
-    mov dword ptr [_g_FtTriangleScanWorkspace+68], ecx
-    mov ecx, dword ptr [_g_FtTriangleScanWorkspace+60]
+    mov dword ptr [_g_raster_triangle_scan_workspace+64], ebx
+    mov dword ptr [_g_raster_triangle_scan_workspace+68], ecx
+    mov ecx, dword ptr [_g_raster_triangle_scan_workspace+60]
     cmp ecx, 0
     je L00454594
-    mov ebx, offset _g_FtTriangleScanWorkspace+312
-    fild dword ptr [_g_FtTriangleScanWorkspace+64]
+    mov ebx, offset _g_raster_triangle_scan_workspace+312
+    fild dword ptr [_g_raster_triangle_scan_workspace+64]
     fmul dword ptr [ebx + ecx*4]
-    fild dword ptr [_g_FtTriangleScanWorkspace+68]
+    fild dword ptr [_g_raster_triangle_scan_workspace+68]
     fmul dword ptr [ebx + ecx*4]
     sub edi, ecx
     fxch st(1)
-    fistp dword ptr [_g_FtTriangleScanWorkspace+24]
-    mov esi, dword ptr [_g_FtTriangleScanWorkspace+232]
-    mov ebx, dword ptr [_g_FtTriangleScanWorkspace+24]
-    fistp dword ptr [_g_FtTriangleScanWorkspace+24]
+    fistp dword ptr [_g_raster_triangle_scan_workspace+24]
+    mov esi, dword ptr [_g_raster_triangle_scan_workspace+232]
+    mov ebx, dword ptr [_g_raster_triangle_scan_workspace+24]
+    fistp dword ptr [_g_raster_triangle_scan_workspace+24]
     shl ebx, 10h
-    mov edx, dword ptr [_g_FtTriangleScanWorkspace+24]
+    mov edx, dword ptr [_g_raster_triangle_scan_workspace+24]
     and edx, 0FFFFh
     mov ebp, ebx
     or ebp, edx
-    mov edx, dword ptr [_g_FtTriangleScanWorkspace+220]
-    mov ebx, dword ptr [_g_FtTriangleScanWorkspace+184]
+    mov edx, dword ptr [_g_raster_triangle_scan_workspace+220]
+    mov ebx, dword ptr [_g_raster_triangle_scan_workspace+184]
 _FtKernelAddress_0045457C:
     mov eax, edx
     shr eax, 18h
@@ -928,54 +928,54 @@ _FtKernelAddress_0045457C:
 L00454594:
     wait
     fninit
-    fldcw word ptr [_g_FtTriangleScanWorkspace+36]
+    fldcw word ptr [_g_raster_triangle_scan_workspace+36]
     wait
     jmp _FtKernelAddress_00453AE7
 _FtKernelAddress_004545A3:
-    fild dword ptr [_g_FtTriangleScanWorkspace+32]
+    fild dword ptr [_g_raster_triangle_scan_workspace+32]
     cmp ecx, 0
     je L00454594
-    fild dword ptr [_g_FtTriangleScanWorkspace+260]
+    fild dword ptr [_g_raster_triangle_scan_workspace+260]
     fld st(0)
-    fmul dword ptr [_g_FtTriangleScanWorkspace+296]
-    fadd dword ptr [_g_FtTriangleScanWorkspace+292]
+    fmul dword ptr [_g_raster_triangle_scan_workspace+296]
+    fadd dword ptr [_g_raster_triangle_scan_workspace+292]
     DB 0DEh, 0F9h ; fdivp st(1)
     cmp eax, dword ptr [esi + ebx]
-    fild dword ptr [_g_FtTriangleScanWorkspace+64]
+    fild dword ptr [_g_raster_triangle_scan_workspace+64]
     DB 0D8h, 0C9h ; fmul st(1)
-    fild dword ptr [_g_FtTriangleScanWorkspace+68]
+    fild dword ptr [_g_raster_triangle_scan_workspace+68]
     DB 0D8h, 0CAh ; fmul st(2)
     fxch st(1)
-    fistp dword ptr [_g_FtTriangleScanWorkspace+64]
-    fistp dword ptr [_g_FtTriangleScanWorkspace+68]
-    mov ebx, dword ptr [_g_FtTriangleScanWorkspace+120]
-    sub ebx, dword ptr [_g_FtTriangleScanWorkspace+16]
-    add dword ptr [_g_FtTriangleScanWorkspace+64], ebx
-    mov ebx, dword ptr [_g_FtTriangleScanWorkspace+124]
-    sub ebx, dword ptr [_g_FtTriangleScanWorkspace+20]
-    add dword ptr [_g_FtTriangleScanWorkspace+68], ebx
-    mov ebx, offset _g_FtTriangleScanWorkspace+312
-    fild dword ptr [_g_FtTriangleScanWorkspace+64]
-    fild dword ptr [_g_FtTriangleScanWorkspace+68]
+    fistp dword ptr [_g_raster_triangle_scan_workspace+64]
+    fistp dword ptr [_g_raster_triangle_scan_workspace+68]
+    mov ebx, dword ptr [_g_raster_triangle_scan_workspace+120]
+    sub ebx, dword ptr [_g_raster_triangle_scan_workspace+16]
+    add dword ptr [_g_raster_triangle_scan_workspace+64], ebx
+    mov ebx, dword ptr [_g_raster_triangle_scan_workspace+124]
+    sub ebx, dword ptr [_g_raster_triangle_scan_workspace+20]
+    add dword ptr [_g_raster_triangle_scan_workspace+68], ebx
+    mov ebx, offset _g_raster_triangle_scan_workspace+312
+    fild dword ptr [_g_raster_triangle_scan_workspace+64]
+    fild dword ptr [_g_raster_triangle_scan_workspace+68]
     fxch st(1)
     fmul dword ptr [ebx + ecx*4]
     fxch st(1)
     fmul dword ptr [ebx + ecx*4]
     fxch st(1)
-    fistp dword ptr [_g_FtTriangleScanWorkspace+24]
-    mov ebx, dword ptr [_g_FtTriangleScanWorkspace+24]
-    fistp dword ptr [_g_FtTriangleScanWorkspace+24]
+    fistp dword ptr [_g_raster_triangle_scan_workspace+24]
+    mov ebx, dword ptr [_g_raster_triangle_scan_workspace+24]
+    fistp dword ptr [_g_raster_triangle_scan_workspace+24]
     shl ebx, 10h
-    mov edx, dword ptr [_g_FtTriangleScanWorkspace+24]
+    mov edx, dword ptr [_g_raster_triangle_scan_workspace+24]
     and edx, 0FFFFh
     mov ebp, ebx
     or ebp, edx
-    mov edx, dword ptr [_g_FtTriangleScanWorkspace+220]
-    mov ebx, dword ptr [_g_FtTriangleScanWorkspace+232]
-    fstp dword ptr [_g_FtTriangleScanWorkspace+24]
-    fstp dword ptr [_g_FtTriangleScanWorkspace+24]
-    mov ebx, dword ptr [_g_FtTriangleScanWorkspace+184]
-    mov esi, dword ptr [_g_FtTriangleScanWorkspace+232]
+    mov edx, dword ptr [_g_raster_triangle_scan_workspace+220]
+    mov ebx, dword ptr [_g_raster_triangle_scan_workspace+232]
+    fstp dword ptr [_g_raster_triangle_scan_workspace+24]
+    fstp dword ptr [_g_raster_triangle_scan_workspace+24]
+    mov ebx, dword ptr [_g_raster_triangle_scan_workspace+184]
+    mov esi, dword ptr [_g_raster_triangle_scan_workspace+232]
     sub edi, ecx
     jmp _FtKernelAddress_0045457C
 _TEXT ENDS

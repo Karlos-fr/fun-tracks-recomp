@@ -52,7 +52,6 @@ extern uint8_t g_render_sample_span_carry; /* 0x004BAEF4, proven_role_not_named 
 extern uint32_t g_render_sample_span_step; /* 0x004BAEF8, proven_role_not_named */
 extern FtAddress32 g_render_sample_span_source; /* 0x004BAEFC, proven_role_not_named */
 extern FtAddress32 g_l3d_named_record_list_head; /* 0x004BAF0C, proven */
-extern int32_t g_FtPaletteGreenChromaRatioByIndex[256]; /* 0x004BDD60, proven */
 extern int32_t g_gfx_is_sound_queue_enabled; /* 0x004BE874, proven_role_not_named */
 extern double g_menu_start_race_fade_time; /* 0x004BE8A0, proven_role_not_named */
 extern double g_menu_quit_fade_time; /* 0x004BE8C0, proven_role_not_named */

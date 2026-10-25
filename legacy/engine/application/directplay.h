@@ -390,7 +390,7 @@ extern FT_DLLIMPORT int FT_STDCALL GetDlgItemTextA(
 
 extern const FtGuid *g_direct_play_application_guid_pointer;
 
-extern const FtGuid g_FtDirectPlayApplicationGuid;
+extern const FtGuid g_net_direct_play_application_guid;
 
 extern FtAddress32 g_application_instance_handle;
 

@@ -9,5 +9,5 @@
 /* Defined by game_lifecycle_graphics.c (0x00497FD8). */
 extern long g_sim_car_surface_effect_frames[36];
 
-// GLOBAL: FUNWIN 0x005c2100
-int32_t g_FtDynamicEffectCommand[25];
+/* Origine : 0x005C2100 g_FtDynamicEffectCommand. */
+int32_t g_sim_dynamic_effect_request[25];

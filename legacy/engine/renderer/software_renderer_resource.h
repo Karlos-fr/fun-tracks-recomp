@@ -39,7 +39,7 @@ extern void ft_render_copy_renderer_resource_descriptor_deep_by_index(
     long index);
 long ft_render_resource_callback_returns_zero(
     unsigned long value);
-extern void FtRuntimeConfigureSoftwareRasterizerLookupSamplingKernel(void);
+extern void ft_raster_configure_lookup_sampling_kernel(void);
 
 /** Tampons d'arête (haut, longue, bas) du rasteriseur « lookup », voir software_lookup_rasterization.h. */
 extern FtAddress32 g_render_lookup_upper_edge;

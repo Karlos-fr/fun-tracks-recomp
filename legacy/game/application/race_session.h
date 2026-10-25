@@ -115,7 +115,7 @@ extern char g_app_car_model_names[11][9];
 extern char *g_app_test_ais_file_name;
 extern char g_app_general_asset_directory_name[32];
 extern unsigned char g_audio_sound_request[28];
-extern long g_PerCarRecordProcessed[8]; /* 0x00553010 */
+extern long g_race_is_best_time_recorded[8]; /* 0x00553010 */
 extern char g_track_directory_prefix[64];
 extern int sprintf(char *buffer, const char *format, ...);
 extern int ft_diag_debug_log(const char *format, ...);
@@ -350,7 +350,7 @@ extern void ft_app_record_active_car_ghost_frame(void);
 
 extern long g_app_observed_car_switch_delay;
 
-extern long g_FtDynamicEffectCommand[25];
+extern long g_sim_dynamic_effect_request[25];
 
 
 

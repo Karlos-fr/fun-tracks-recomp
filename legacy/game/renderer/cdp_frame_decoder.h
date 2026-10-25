@@ -6,25 +6,25 @@
 /* Original non-FPO kernel: EAX carries decoder; the wrapper owns the stack
  * argument. This is a register ABI, not an ordinary callable C function.
  */
-extern long DecodeCdpFrameRegisterKernel(FtCdpDecoder *decoder);
+extern long ft_gfx_decode_cdp_frame_kernel(FtCdpDecoder *decoder);
 
 /* Opcode handlers of the kernel (0x00499AD0..0x00499B8D). They share the
  * kernel's register state and are only reached through the dispatch table. */
-void CdpDecodeEscapedLiteral(void);
-void CdpDecodeSkip2(void);
-void CdpDecodeSkip3(void);
-void CdpDecodeSkip4(void);
-void CdpDecodeSkip5(void);
-void CdpDecodeSkipByteCount(void);
-void CdpDecodeSkipWordCount(void);
-void CdpDecodeFillRun(void);
-void CdpDecodeFillLongRun(void);
-void CdpDecodeLiteralPixel(void);
-void CdpDecodeEndOfFrame(void);
+void ft_gfx_cdp_decode_escaped_literal(void);
+void ft_gfx_cdp_decode_skip_2(void);
+void ft_gfx_cdp_decode_skip_3(void);
+void ft_gfx_cdp_decode_skip_4(void);
+void ft_gfx_cdp_decode_skip_5(void);
+void ft_gfx_cdp_decode_skip_byte_count(void);
+void ft_gfx_cdp_decode_skip_word_count(void);
+void ft_gfx_cdp_decode_fill_run(void);
+void ft_gfx_cdp_decode_fill_long_run(void);
+void ft_gfx_cdp_decode_literal_pixel(void);
+void ft_gfx_cdp_decode_end_of_frame(void);
 
 /* 256 handler addresses indexed by opcode (0x00499B8D) and the decoder saved
  * by the kernel entry (0x00499F8D); both follow the kernel in the original. */
-extern FtAddress32 g_FtCdpDecodeDispatchTable[256];
-extern FtAddress32 g_FtCdpDecodeKernelDecoder;
+extern FtAddress32 g_gfx_cdp_decode_dispatch_table[256];
+extern FtAddress32 g_gfx_cdp_decode_kernel_decoder;
 
 #endif

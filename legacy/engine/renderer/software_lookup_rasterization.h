@@ -51,16 +51,16 @@ void ft_render_draw_software_rasterizer_lookup_span(
 
 void ft_render_initialize_lookup_edge_buffers(void);
 
-extern void FtRuntimeConfigureSoftwareRasterizerLookupSamplingKernel(void);
+extern void ft_raster_configure_lookup_sampling_kernel(void);
 
-extern void DrawSoftwareRasterizerBlendedSpanRegisterKernel(
+extern void ft_raster_draw_blended_span_kernel(
     FtAddress32 destination,
     long pixel_count,
     unsigned long lookup_accumulator,
     unsigned long source_coordinate,
     FtAddress32 blend_edge_state);
 
-extern void DrawSoftwareRasterizerLookupSpanRegisterKernel(
+extern void ft_raster_draw_lookup_span_kernel(
     FtAddress32 destination,
     long pixel_count,
     unsigned long lookup_accumulator,
@@ -131,45 +131,45 @@ extern void __cdecl ft_render_configure_software_rasterizer_lookup_sampling(long
 
 extern void __cdecl ft_render_draw_software_rasterizer_blended_span(FtAddress32 destination,long pixel_count,unsigned long lookup_accumulator,unsigned long source_coordinate,FtAddress32 blend_edge_state);
 
-extern void __cdecl FtRuntimeRasterSampleBeginKernel(void);
+extern void __cdecl ft_raster_begin_sample_triangle_kernel(void);
 
-extern void __cdecl FtRuntimeRasterSampleEdgeC00Kernel(void);
+extern void __cdecl ft_raster_walk_sampled_edge_kernel(void);
 
-extern void __cdecl FtRuntimeRasterSampleEdgeC40Kernel(void);
+extern void __cdecl ft_raster_walk_blend_edge_kernel(void);
 
-extern int32_t g_FtRasterSampleVertex1X;
+extern int32_t g_raster_sample_vertex1_x;
 
-extern int32_t g_FtRasterSampleVertex1Y;
+extern int32_t g_raster_sample_vertex1_y;
 
-extern int32_t g_FtRasterSampleVertex0X;
+extern int32_t g_raster_sample_vertex0_x;
 
-extern int32_t g_FtRasterSampleVertex2Y;
+extern int32_t g_raster_sample_vertex2_y;
 
 /** Abscisse maximale du triangle en cours. Origine : 0x0051A9F8. */
 extern long g_render_lookup_maximum_x;
 
-extern int32_t g_FtRasterSampleVertex0Y;
+extern int32_t g_raster_sample_vertex0_y;
 
-extern int32_t g_FtRasterSampleVertex0A;
+extern int32_t g_raster_sample_vertex0_a;
 
-extern int32_t g_FtRasterSampleVertex0B;
+extern int32_t g_raster_sample_vertex0_b;
 
-extern int32_t g_FtRasterSampleVertex1A;
+extern int32_t g_raster_sample_vertex1_a;
 
-extern int32_t g_FtRasterSampleVertex1B;
+extern int32_t g_raster_sample_vertex1_b;
 
-extern int32_t g_FtRasterSampleVertex2A;
+extern int32_t g_raster_sample_vertex2_a;
 
-extern int32_t g_FtRasterSampleVertex2B;
+extern int32_t g_raster_sample_vertex2_b;
 
-extern int32_t g_FtRasterSampleDeltaA;
+extern int32_t g_raster_sample_delta_a;
 
-extern int32_t g_FtRasterSampleDeltaB;
+extern int32_t g_raster_sample_delta_b;
 
 /** Image source du triangle en cours. Origine : 0x0051A9C4. */
 extern unsigned long g_render_lookup_triangle_source;
 
-extern int32_t g_FtRasterSampleVertex2X;
+extern int32_t g_raster_sample_vertex2_x;
 
 /** Origine : 0x0051A9D0. */
 extern FtRasterSpanCursor g_render_lookup_span_cursor;
@@ -192,9 +192,9 @@ extern FtRasterEdgeInput g_render_lookup_edge_input;
 void ft_render_rasterize_software_triangle_lookup(
     const FtRasterLookupTriangle *triangle);
 
-extern void __cdecl FtRuntimeRasterLookupEdge7FA0Kernel(void);
+extern void __cdecl ft_raster_walk_clipped_sampled_edge_kernel(void);
 
-extern void __cdecl FtRuntimeRasterLookupEdge80C0Kernel(void);
+extern void __cdecl ft_raster_walk_clipped_blend_edge_kernel(void);
 
 /** Entrée des noyaux d'arête du tracé découpé. Origine : 0x0051AA00. */
 extern FtRasterClippedEdgeInput g_render_lookup_clipped_edge_input;

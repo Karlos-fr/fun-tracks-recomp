@@ -26,8 +26,6 @@ typedef struct FtLi00Record {
 extern FtAddress32 g_app_li00_record_table;
 #define FT_LI00_RECORD_TABLE g_app_li00_record_table
 
-/* Non-emitted MSVC 4.2 context; original source context is unknown. */
-static __inline long FtSibContext(long p0, long p1, long p2, long p3, long p4, long p5, long p6, long p7, long p8) { return p0; }
 
 
 /* Origine : 0x004C4C50 g_FtLi00RecordTable. */

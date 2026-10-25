@@ -46,7 +46,6 @@ long ft_gfx_initialize_cdp_decoder_from_file_data(FtCdpDecoder *decoder)
 }
 
 /* The frame decoder kernel takes the decoder in EAX. */
-// ABI BRIDGE: FUNWIN 0x00412550
 /* Origine : 0x00412550 DecodeNextCdpFrame. */
 long ft_gfx_decode_next_cdp_frame(FtCdpDecoder *decoder)
 {
@@ -67,14 +66,14 @@ long ft_gfx_decode_next_cdp_frame(FtCdpDecoder *decoder)
      * des registres d'un bloc au suivant). */
     __asm {
         mov eax, kernel_decoder
-        call DecodeCdpFrameRegisterKernel
+        call ft_gfx_decode_cdp_frame_kernel
         mov ebx, ebx
         mov esi, esi
         mov edi, edi
         mov result, eax
     }
 #else
-    result = DecodeCdpFrameRegisterKernel(kernel_decoder);
+    result = ft_gfx_decode_cdp_frame_kernel(kernel_decoder);
 #endif
     return result;
 }

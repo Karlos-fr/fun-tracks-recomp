@@ -9,7 +9,7 @@
 /* Compute both offsets before the coordinate conversions. This real inline
  * boundary and the consumed distance restore the original x87 lifetimes in
  * MSVC 4.2; it is not a separately identified original routine. */
-static __inline void FtProjectSurfaceEffectOffset(
+static __inline void project_surface_effect_offset(
     FtSimCar *projection_car, double *offset_x, double *offset_z)
 {
     double projection_angle;
@@ -62,130 +62,130 @@ void ft_sim_process_active_car_effect_set2(void)
     /* Direct command-array writes keep the original absolute stores and
      * their scheduling under MSVC 4.2. Keep all four emission blocks. */
     /* Effect 1: retain this repeated block in original order. */
-    FtProjectSurfaceEffectOffset(car, &lateral_x, &lateral_z);
-    g_FtDynamicEffectCommand[0] = one_value;
-    g_FtDynamicEffectCommand[1] = (long)((car->front_axle_x + lateral_x) * 1024.0);
-    g_FtDynamicEffectCommand[2] = (long)(car->position_y * 1024.0);
-    g_FtDynamicEffectCommand[3] = (long)((car->front_axle_z + lateral_z) * 1024.0);
-    g_FtDynamicEffectCommand[4] = (long)(((double)ft_math_draw_random_unit() * 2.0 -
+    project_surface_effect_offset(car, &lateral_x, &lateral_z);
+    g_sim_dynamic_effect_request[0] = one_value;
+    g_sim_dynamic_effect_request[1] = (long)((car->front_axle_x + lateral_x) * 1024.0);
+    g_sim_dynamic_effect_request[2] = (long)(car->position_y * 1024.0);
+    g_sim_dynamic_effect_request[3] = (long)((car->front_axle_z + lateral_z) * 1024.0);
+    g_sim_dynamic_effect_request[4] = (long)(((double)ft_math_draw_random_unit() * 2.0 -
         1.0) * 1024.0);
-    g_FtDynamicEffectCommand[5] = -1024;
-    g_FtDynamicEffectCommand[6] = (long)(((double)ft_math_draw_random_unit() * 2.0 -
+    g_sim_dynamic_effect_request[5] = -1024;
+    g_sim_dynamic_effect_request[6] = (long)(((double)ft_math_draw_random_unit() * 2.0 -
         1.0) * 1024.0);
     /* Natural field order keeps the first zero after the random FMUL in
      * MSVC 4.2. The emitted stores retain the original 8/7/9/11/10 order. */
-    g_FtDynamicEffectCommand[7] = 1024;
-    g_FtDynamicEffectCommand[8] = 0;
-    g_FtDynamicEffectCommand[9] = 4;
-    g_FtDynamicEffectCommand[10] = 0;
-    g_FtDynamicEffectCommand[11] = 204;
-    g_FtDynamicEffectCommand[12] = (long)(((double)ft_math_draw_random_unit() * 50.0 +
+    g_sim_dynamic_effect_request[7] = 1024;
+    g_sim_dynamic_effect_request[8] = 0;
+    g_sim_dynamic_effect_request[9] = 4;
+    g_sim_dynamic_effect_request[10] = 0;
+    g_sim_dynamic_effect_request[11] = 204;
+    g_sim_dynamic_effect_request[12] = (long)(((double)ft_math_draw_random_unit() * 50.0 +
         50.0) * 1024.0);
-    g_FtDynamicEffectCommand[13] = (long)(((double)ft_math_draw_random_unit() * 2.0 +
+    g_sim_dynamic_effect_request[13] = (long)(((double)ft_math_draw_random_unit() * 2.0 +
         2.0) * 1024.0);
-    g_FtDynamicEffectCommand[15] = 0;
-    g_FtDynamicEffectCommand[16] = 0;
-    g_FtDynamicEffectCommand[17] = 0;
-    g_FtDynamicEffectCommand[18] = 0;
-    g_FtDynamicEffectCommand[19] = 0;
-    g_FtDynamicEffectCommand[20] = 0;
-    g_FtDynamicEffectCommand[21] = 0;
-    g_FtDynamicEffectCommand[14] = (long)(void *)&g_sim_car_surface_effect_frames;
-    g_FtDynamicEffectCommand[22] = 40;
+    g_sim_dynamic_effect_request[15] = 0;
+    g_sim_dynamic_effect_request[16] = 0;
+    g_sim_dynamic_effect_request[17] = 0;
+    g_sim_dynamic_effect_request[18] = 0;
+    g_sim_dynamic_effect_request[19] = 0;
+    g_sim_dynamic_effect_request[20] = 0;
+    g_sim_dynamic_effect_request[21] = 0;
+    g_sim_dynamic_effect_request[14] = (long)(void *)&g_sim_car_surface_effect_frames;
+    g_sim_dynamic_effect_request[22] = 40;
 
-    ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
+    ft_sim_insert_dynamic_world_object(g_sim_dynamic_effect_request);
     car = &FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_CARS[g_app_active_race_participant_index];
     /* Effect 2: retain this repeated block in original order. */
-    FtProjectSurfaceEffectOffset(car, &lateral_x, &lateral_z);
-    g_FtDynamicEffectCommand[0] = one_value;
-    g_FtDynamicEffectCommand[1] = (long)((car->front_axle_x - lateral_x) * 1024.0);
-    g_FtDynamicEffectCommand[2] = (long)(car->position_y * 1024.0);
-    g_FtDynamicEffectCommand[3] = (long)((car->front_axle_z - lateral_z) * 1024.0);
-    g_FtDynamicEffectCommand[4] = (long)(((double)ft_math_draw_random_unit() * 2.0 -
+    project_surface_effect_offset(car, &lateral_x, &lateral_z);
+    g_sim_dynamic_effect_request[0] = one_value;
+    g_sim_dynamic_effect_request[1] = (long)((car->front_axle_x - lateral_x) * 1024.0);
+    g_sim_dynamic_effect_request[2] = (long)(car->position_y * 1024.0);
+    g_sim_dynamic_effect_request[3] = (long)((car->front_axle_z - lateral_z) * 1024.0);
+    g_sim_dynamic_effect_request[4] = (long)(((double)ft_math_draw_random_unit() * 2.0 -
         1.0) * 1024.0);
-    g_FtDynamicEffectCommand[5] = -1024;
-    g_FtDynamicEffectCommand[6] = (long)(((double)ft_math_draw_random_unit() * 2.0 -
+    g_sim_dynamic_effect_request[5] = -1024;
+    g_sim_dynamic_effect_request[6] = (long)(((double)ft_math_draw_random_unit() * 2.0 -
         1.0) * 1024.0);
-    g_FtDynamicEffectCommand[8] = 0;
-    g_FtDynamicEffectCommand[10] = 0;
-    g_FtDynamicEffectCommand[7] = 1024;
-    g_FtDynamicEffectCommand[9] = 4;
-    g_FtDynamicEffectCommand[11] = 204;
+    g_sim_dynamic_effect_request[8] = 0;
+    g_sim_dynamic_effect_request[10] = 0;
+    g_sim_dynamic_effect_request[7] = 1024;
+    g_sim_dynamic_effect_request[9] = 4;
+    g_sim_dynamic_effect_request[11] = 204;
 
-    g_FtDynamicEffectCommand[12] = (long)(((double)ft_math_draw_random_unit() * 50.0 +
+    g_sim_dynamic_effect_request[12] = (long)(((double)ft_math_draw_random_unit() * 50.0 +
         50.0) * 1024.0);
-    g_FtDynamicEffectCommand[13] = (long)(((double)ft_math_draw_random_unit() * 2.0 +
+    g_sim_dynamic_effect_request[13] = (long)(((double)ft_math_draw_random_unit() * 2.0 +
         2.0) * 1024.0);
-    g_FtDynamicEffectCommand[15] = 0;
-    g_FtDynamicEffectCommand[16] = 0;
-    g_FtDynamicEffectCommand[17] = 0;
-    g_FtDynamicEffectCommand[18] = 0;
-    g_FtDynamicEffectCommand[19] = 0;
-    g_FtDynamicEffectCommand[20] = 0;
-    g_FtDynamicEffectCommand[14] = (long)(void *)&g_sim_car_surface_effect_frames;
-    g_FtDynamicEffectCommand[22] = 40;
-    g_FtDynamicEffectCommand[21] = 0;
-    ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
+    g_sim_dynamic_effect_request[15] = 0;
+    g_sim_dynamic_effect_request[16] = 0;
+    g_sim_dynamic_effect_request[17] = 0;
+    g_sim_dynamic_effect_request[18] = 0;
+    g_sim_dynamic_effect_request[19] = 0;
+    g_sim_dynamic_effect_request[20] = 0;
+    g_sim_dynamic_effect_request[14] = (long)(void *)&g_sim_car_surface_effect_frames;
+    g_sim_dynamic_effect_request[22] = 40;
+    g_sim_dynamic_effect_request[21] = 0;
+    ft_sim_insert_dynamic_world_object(g_sim_dynamic_effect_request);
     car = &FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_CARS[g_app_active_race_participant_index];
     /* Effect 3: retain this repeated block in original order. */
-    FtProjectSurfaceEffectOffset(car, &lateral_x, &lateral_z);
-    g_FtDynamicEffectCommand[0] = one_value;
-    g_FtDynamicEffectCommand[1] = (long)((car->rear_axle_x + lateral_x) * 1024.0);
-    g_FtDynamicEffectCommand[2] = (long)(car->position_y * 1024.0);
-    g_FtDynamicEffectCommand[3] = (long)((car->rear_axle_z + lateral_z) * 1024.0);
-    g_FtDynamicEffectCommand[4] = (long)(((double)ft_math_draw_random_unit() * 2.0 -
+    project_surface_effect_offset(car, &lateral_x, &lateral_z);
+    g_sim_dynamic_effect_request[0] = one_value;
+    g_sim_dynamic_effect_request[1] = (long)((car->rear_axle_x + lateral_x) * 1024.0);
+    g_sim_dynamic_effect_request[2] = (long)(car->position_y * 1024.0);
+    g_sim_dynamic_effect_request[3] = (long)((car->rear_axle_z + lateral_z) * 1024.0);
+    g_sim_dynamic_effect_request[4] = (long)(((double)ft_math_draw_random_unit() * 2.0 -
         1.0) * 1024.0);
-    g_FtDynamicEffectCommand[5] = -1024;
-    g_FtDynamicEffectCommand[6] = (long)(((double)ft_math_draw_random_unit() * 2.0 -
+    g_sim_dynamic_effect_request[5] = -1024;
+    g_sim_dynamic_effect_request[6] = (long)(((double)ft_math_draw_random_unit() * 2.0 -
         1.0) * 1024.0);
-    g_FtDynamicEffectCommand[8] = 0;
-    g_FtDynamicEffectCommand[7] = 1024;
-    g_FtDynamicEffectCommand[9] = 4;
-    g_FtDynamicEffectCommand[11] = 204;
-    g_FtDynamicEffectCommand[10] = 0;
-    g_FtDynamicEffectCommand[12] = (long)(((double)ft_math_draw_random_unit() * 50.0 +
+    g_sim_dynamic_effect_request[8] = 0;
+    g_sim_dynamic_effect_request[7] = 1024;
+    g_sim_dynamic_effect_request[9] = 4;
+    g_sim_dynamic_effect_request[11] = 204;
+    g_sim_dynamic_effect_request[10] = 0;
+    g_sim_dynamic_effect_request[12] = (long)(((double)ft_math_draw_random_unit() * 50.0 +
         50.0) * 1024.0);
-    g_FtDynamicEffectCommand[13] = (long)(((double)ft_math_draw_random_unit() * 2.0 +
+    g_sim_dynamic_effect_request[13] = (long)(((double)ft_math_draw_random_unit() * 2.0 +
         2.0) * 1024.0);
-    g_FtDynamicEffectCommand[15] = 0;
-    g_FtDynamicEffectCommand[16] = 0;
-    g_FtDynamicEffectCommand[17] = 0;
-    g_FtDynamicEffectCommand[18] = 0;
-    g_FtDynamicEffectCommand[19] = 0;
-    g_FtDynamicEffectCommand[20] = 0;
-    g_FtDynamicEffectCommand[14] = (long)(void *)&g_sim_car_surface_effect_frames;
-    g_FtDynamicEffectCommand[22] = 40;
-    g_FtDynamicEffectCommand[21] = 0;
-    ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
+    g_sim_dynamic_effect_request[15] = 0;
+    g_sim_dynamic_effect_request[16] = 0;
+    g_sim_dynamic_effect_request[17] = 0;
+    g_sim_dynamic_effect_request[18] = 0;
+    g_sim_dynamic_effect_request[19] = 0;
+    g_sim_dynamic_effect_request[20] = 0;
+    g_sim_dynamic_effect_request[14] = (long)(void *)&g_sim_car_surface_effect_frames;
+    g_sim_dynamic_effect_request[22] = 40;
+    g_sim_dynamic_effect_request[21] = 0;
+    ft_sim_insert_dynamic_world_object(g_sim_dynamic_effect_request);
     car = &FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_CARS[g_app_active_race_participant_index];
     /* Effect 4: retain this repeated block in original order. */
-    FtProjectSurfaceEffectOffset(car, &lateral_x, &lateral_z);
-    g_FtDynamicEffectCommand[0] = one_value;
-    g_FtDynamicEffectCommand[1] = (long)((car->rear_axle_x - lateral_x) * 1024.0);
-    g_FtDynamicEffectCommand[2] = (long)(car->position_y * 1024.0);
-    g_FtDynamicEffectCommand[3] = (long)((car->rear_axle_z - lateral_z) * 1024.0);
-    g_FtDynamicEffectCommand[4] = (long)(((double)ft_math_draw_random_unit() * 2.0 -
+    project_surface_effect_offset(car, &lateral_x, &lateral_z);
+    g_sim_dynamic_effect_request[0] = one_value;
+    g_sim_dynamic_effect_request[1] = (long)((car->rear_axle_x - lateral_x) * 1024.0);
+    g_sim_dynamic_effect_request[2] = (long)(car->position_y * 1024.0);
+    g_sim_dynamic_effect_request[3] = (long)((car->rear_axle_z - lateral_z) * 1024.0);
+    g_sim_dynamic_effect_request[4] = (long)(((double)ft_math_draw_random_unit() * 2.0 -
         1.0) * 1024.0);
-    g_FtDynamicEffectCommand[5] = -1024;
-    g_FtDynamicEffectCommand[6] = (long)(((double)ft_math_draw_random_unit() * 2.0 -
+    g_sim_dynamic_effect_request[5] = -1024;
+    g_sim_dynamic_effect_request[6] = (long)(((double)ft_math_draw_random_unit() * 2.0 -
         1.0) * 1024.0);
-    g_FtDynamicEffectCommand[8] = 0;
-    g_FtDynamicEffectCommand[7] = 1024;
-    g_FtDynamicEffectCommand[9] = 4;
-    g_FtDynamicEffectCommand[11] = 204;
-    g_FtDynamicEffectCommand[10] = 0;
-    g_FtDynamicEffectCommand[12] = (long)(((double)ft_math_draw_random_unit() * 50.0 +
+    g_sim_dynamic_effect_request[8] = 0;
+    g_sim_dynamic_effect_request[7] = 1024;
+    g_sim_dynamic_effect_request[9] = 4;
+    g_sim_dynamic_effect_request[11] = 204;
+    g_sim_dynamic_effect_request[10] = 0;
+    g_sim_dynamic_effect_request[12] = (long)(((double)ft_math_draw_random_unit() * 50.0 +
         50.0) * 1024.0);
-    g_FtDynamicEffectCommand[13] = (long)(((double)ft_math_draw_random_unit() * 2.0 +
+    g_sim_dynamic_effect_request[13] = (long)(((double)ft_math_draw_random_unit() * 2.0 +
         2.0) * 1024.0);
-    g_FtDynamicEffectCommand[15] = 0;
-    g_FtDynamicEffectCommand[16] = 0;
-    g_FtDynamicEffectCommand[17] = 0;
-    g_FtDynamicEffectCommand[18] = 0;
-    g_FtDynamicEffectCommand[19] = 0;
-    g_FtDynamicEffectCommand[20] = 0;
-    g_FtDynamicEffectCommand[14] = (long)(void *)&g_sim_car_surface_effect_frames;
-    g_FtDynamicEffectCommand[22] = 40;
-    g_FtDynamicEffectCommand[21] = 0;
-    ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
+    g_sim_dynamic_effect_request[15] = 0;
+    g_sim_dynamic_effect_request[16] = 0;
+    g_sim_dynamic_effect_request[17] = 0;
+    g_sim_dynamic_effect_request[18] = 0;
+    g_sim_dynamic_effect_request[19] = 0;
+    g_sim_dynamic_effect_request[20] = 0;
+    g_sim_dynamic_effect_request[14] = (long)(void *)&g_sim_car_surface_effect_frames;
+    g_sim_dynamic_effect_request[22] = 40;
+    g_sim_dynamic_effect_request[21] = 0;
+    ft_sim_insert_dynamic_world_object(g_sim_dynamic_effect_request);
 }
