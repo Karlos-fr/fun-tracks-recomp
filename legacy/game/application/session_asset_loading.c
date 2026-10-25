@@ -19,7 +19,7 @@ extern FtAddress32 ft_platform_allocate_named_memory_arena_block(
     long arena_index,
     unsigned long size);
 
-extern unsigned long g_FtArenaAllocatedByteCountByOffset494960;
+extern unsigned long g_game_arena_allocated_byte_count;
 extern FtAddress32 g_sim_animated_object_count_pointer;
 extern char g_track_region_name[128];
 extern FtAddress32 g_car_placement_data;
@@ -27,7 +27,7 @@ extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
 extern char g_track_directory_prefix[64];
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
-    g_FtArenaAllocatedByteCountByOffset494960
+    g_game_arena_allocated_byte_count
 #define FT_FILE_READ_ERROR_FORMAT "Error while trying to read %s\n"
 #define FT_CAR_PLACEMENT_FILE_NAME "CARS\\CARS.PLC"
 #define FT_LEVEL_PLACEMENT_PATH_FORMAT "LEVELS\\%s%s.PLC"
@@ -100,7 +100,7 @@ extern FtAddress32 ft_platform_allocate_named_memory_arena_block(
     long arena_index,
     unsigned long size);
 
-extern unsigned long g_FtArenaAllocatedByteCountByOffset494960;
+extern unsigned long g_game_arena_allocated_byte_count;
 extern char g_car_asset_directory_name[32];
 extern FtAddress32 g_level_mesh_data;
 extern FtAddress32 g_car_mesh_data;
@@ -109,7 +109,7 @@ extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
 extern char g_track_directory_prefix[64];
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
-    g_FtArenaAllocatedByteCountByOffset494960
+    g_game_arena_allocated_byte_count
 #define FT_CAR_ASSET_DIRECTORY_NAME g_car_asset_directory_name
 #define FT_FILE_READ_ERROR_FORMAT "Error while trying to read %s\n"
 #define FT_CAR_MESH_PATH_FORMAT "%sCARS.MSH"
@@ -186,15 +186,15 @@ extern FtAddress32 ft_platform_allocate_from_memory_arena(
     FtAddress32 arena,
     unsigned long size);
 
-extern unsigned long g_FtArenaAllocatedByteCountByOffset494960;
+extern unsigned long g_game_arena_allocated_byte_count;
 extern char g_car_asset_directory_name[32];
-extern char g_FtString00497210[16];
-extern char g_FtString00497220[16];
-extern char g_FtString00497230[16];
-extern char g_FtString00497240[16];
-extern char g_FtString00497250[16];
-extern char g_FtString00497260[16];
-extern char g_FtString00497270[32];
+extern char g_app_light_sprite_name[16];
+extern char g_app_smoke_sprite_name[16];
+extern char g_app_dark_smoke_sprite_name[16];
+extern char g_app_explosion_sprite_name[16];
+extern char g_app_explosion_smoke_sprite_name[16];
+extern char g_app_misc_sprite_name[16];
+extern char g_app_general_asset_directory_name[32];
 extern char g_track_region_name[128];
 extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
 extern unsigned char g_FtObservedAbsoluteData_005530F0[200];
@@ -202,15 +202,15 @@ extern char g_track_directory_prefix[64];
 extern unsigned char g_FtObservedAbsoluteData_0054F974[8];
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
-    g_FtArenaAllocatedByteCountByOffset494960
+    g_game_arena_allocated_byte_count
 #define FT_CAR_TEXTURE_DIRECTORY g_car_asset_directory_name
-#define FT_GENERAL_LIGHT_NAME g_FtString00497210
-#define FT_GENERAL_SMOKE_NAME g_FtString00497220
-#define FT_GENERAL_DARKSMOK_NAME g_FtString00497230
-#define FT_GENERAL_BOOM_NAME g_FtString00497240
-#define FT_GENERAL_EXSMOKE_NAME g_FtString00497250
-#define FT_GENERAL_DIVSPR_NAME g_FtString00497260
-#define FT_GENERAL_TEXTURE_DIRECTORY g_FtString00497270
+#define FT_GENERAL_LIGHT_NAME g_app_light_sprite_name
+#define FT_GENERAL_SMOKE_NAME g_app_smoke_sprite_name
+#define FT_GENERAL_DARKSMOK_NAME g_app_dark_smoke_sprite_name
+#define FT_GENERAL_BOOM_NAME g_app_explosion_sprite_name
+#define FT_GENERAL_EXSMOKE_NAME g_app_explosion_smoke_sprite_name
+#define FT_GENERAL_DIVSPR_NAME g_app_misc_sprite_name
+#define FT_GENERAL_TEXTURE_DIRECTORY g_app_general_asset_directory_name
 #define FT_FILE_READ_ERROR_FORMAT "Error while trying to read %s\n"
 #define FT_CARS_TEXTURE_JOINED_FORMAT "%sCARS.TEX"
 #define FT_TEXTURE_EXTENSION ".TEX" /* literal of this unit, 0x00498BB8 */
@@ -500,13 +500,13 @@ extern FtAddress32 ft_platform_allocate_named_memory_arena_block(
     unsigned long size);
 extern long ft_render_load_lft_font(const char *file_name, long option);
 
-extern unsigned long g_FtArenaAllocatedByteCountByOffset494960;
+extern unsigned long g_game_arena_allocated_byte_count;
 extern FtAddress32 g_sim_ignition_bitmap_font_data;
 extern uint8_t g_FtObservedAbsoluteData_005285E0[536];
 extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
 extern char g_font_asset_directory_name[32];
 
-#define FT_ARENA_ALLOCATED_BYTE_COUNT g_FtArenaAllocatedByteCountByOffset494960
+#define FT_ARENA_ALLOCATED_BYTE_COUNT g_game_arena_allocated_byte_count
 #define FT_FONT_DIRECTORY g_font_asset_directory_name
 #define FT_FILE_READ_ERROR_FORMAT "Error while trying to read %s\n"
 #define FT_SPEED_H_FONT_PATH "%s\\speed_h.lft"
@@ -581,7 +581,7 @@ extern FtAddress32 ft_platform_allocate_named_memory_arena_block(
     long arena_index,
     unsigned long size);
 
-extern unsigned long g_FtArenaAllocatedByteCountByOffset494960;
+extern unsigned long g_game_arena_allocated_byte_count;
 extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
 extern FtAddress32 g_app_s_pan_gfx_pic_data;
 extern FtAddress32 g_app_n_pan_gfx_pic_data;
@@ -593,7 +593,7 @@ extern FtAddress32 g_app_h_signs_pic_data;
 extern FtAddress32 g_app_pokal_pic_data;
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
-    g_FtArenaAllocatedByteCountByOffset494960
+    g_game_arena_allocated_byte_count
 #define FT_MAIN_MEMORY_ARENA g_FtMainMemoryArenaByOffset55307C
 
 #define FT_S_PANGFX_FILE "s_pangfx.pic"
@@ -729,24 +729,24 @@ FtAddress32 g_app_pokal_pic_data;
  * reconstruction scaffolding (original .data layout). */
 
 /* Defined by game_lifecycle_graphics.c (0x00497210). */
-extern char g_FtString00497210[16];
+extern char g_app_light_sprite_name[16];
 
 /* Defined by game_lifecycle_graphics.c (0x00497220). */
-extern char g_FtString00497220[16];
+extern char g_app_smoke_sprite_name[16];
 
 /* Defined by game_lifecycle_graphics.c (0x00497230). */
-extern char g_FtString00497230[16];
+extern char g_app_dark_smoke_sprite_name[16];
 
 /* Defined by game_lifecycle_graphics.c (0x00497240). */
-extern char g_FtString00497240[16];
+extern char g_app_explosion_sprite_name[16];
 
 /* Defined by game_lifecycle_graphics.c (0x00497250). */
-extern char g_FtString00497250[16];
+extern char g_app_explosion_smoke_sprite_name[16];
 
 /* Defined by game_lifecycle_graphics.c (0x00497260). */
-extern char g_FtString00497260[16];
+extern char g_app_misc_sprite_name[16];
 
 /* Defined by game_lifecycle_graphics.c (0x00497270). */
-extern char g_FtString00497270[32];
+extern char g_app_general_asset_directory_name[32];
 
 /* End of moved data. */

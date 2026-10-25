@@ -4,6 +4,7 @@
  * constant, the two stay together.
  */
 #include "application/render_debug_telemetry.h"
+#include "reconstruction/global_data_links.h"
 
 /* debug telemetry overlay. */
 /*
@@ -14,7 +15,7 @@
  */
 
 
-#define FT_TELEMETRY_FT_DEBUG_FRAME_RATE_ENABLED     (*(long *)(g_FtObservedAbsoluteData_00494990 + 0x4))
+#define FT_TELEMETRY_FT_DEBUG_FRAME_RATE_ENABLED     g_game_debug_frame_rate_enabled
 #define FT_TELEMETRY_FT_RECORDING_OVERLAY_ENABLED     g_app_recording_overlay_enabled
 #define FT_TELEMETRY_FT_FRAMEBUFFER ((unsigned char *)g_frame_buffer)
 #define FT_TELEMETRY_FT_FRAMEBUFFER_STRIDE (*(long *)&g_frame_width)

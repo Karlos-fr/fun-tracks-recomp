@@ -6,7 +6,7 @@
  * proven. */
 
 /* Defined by game_lifecycle_graphics.c (0x00494960). */
-extern uint32_t g_FtArenaAllocatedByteCountByOffset494960;
+extern uint32_t g_game_arena_allocated_byte_count;
 // GLOBAL: FUNWIN 0x0055307c
 FtAddress32 g_FtMainMemoryArenaByOffset55307C;
 // GLOBAL: FUNWIN 0x00563cf8

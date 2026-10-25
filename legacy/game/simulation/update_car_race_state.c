@@ -983,7 +983,7 @@ void ft_sim_update_car_race_state(long car_index)
         projection_value = projection_sum_b * 0.25;
         if (projection_value > 1800.0 ||
                 projection_value < -1800.0) {
-            g_FtGameStateByOffset4949C0 = 0;
+            g_game_unread_cd_audio_word = 0;
         }
 
         if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->current_slot_150 >= 0 && FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->current_slot_150 < 30 &&

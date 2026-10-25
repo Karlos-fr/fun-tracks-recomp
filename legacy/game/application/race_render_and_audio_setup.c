@@ -67,8 +67,8 @@ void ft_app_apply_race_renderer_resource_set(void)
         signs_picture = g_app_s_signs_pic_data;
         *(FtAddress32 *)&g_race_panel_picture = primary_picture;
         g_race_panel_secondary_picture = primary_picture;
-        *(long **)&g_FtObservedAbsoluteData_00563D94 = (long *)g_FtObservedAbsoluteData_004974D8;
-        *(FtAddress32 *)&g_FtObservedAbsoluteData_00553780 = (FtAddress32)(uintptr_t)g_FtObservedAbsoluteData_00497C08;
+        *(long **)&g_FtObservedAbsoluteData_00563D94 = (long *)&g_race_panel_layout_s[0];
+        *(FtAddress32 *)&g_FtObservedAbsoluteData_00553780 = (FtAddress32)(uintptr_t)((uint8_t *)&g_race_hud_configuration_s[0]);
         *(long *)&(*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x8)) = 123;
         *(long *)&g_FtObservedAbsoluteData_00563BF8 = 56;
         (*(FtAddress32 *)(g_FtObservedAbsoluteData_00563D44 + 0xc)) = signs_picture;
@@ -78,8 +78,8 @@ void ft_app_apply_race_renderer_resource_set(void)
         signs_picture = g_app_n_signs_pic_data;
         *(FtAddress32 *)&g_race_panel_picture = primary_picture;
         g_race_panel_secondary_picture = primary_picture;
-        *(long **)&g_FtObservedAbsoluteData_00563D94 = (long *)g_FtObservedAbsoluteData_00497718;
-        *(FtAddress32 *)&g_FtObservedAbsoluteData_00553780 = (FtAddress32)(uintptr_t)g_FtObservedAbsoluteData_00497C78;
+        *(long **)&g_FtObservedAbsoluteData_00563D94 = (long *)&g_race_panel_layout_n[0];
+        *(FtAddress32 *)&g_FtObservedAbsoluteData_00553780 = (FtAddress32)(uintptr_t)((uint8_t *)&g_race_hud_configuration_n[0]);
         *(long *)&(*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x8)) = 227;
         *(long *)&g_FtObservedAbsoluteData_00563BF8 = 112;
         (*(FtAddress32 *)(g_FtObservedAbsoluteData_00563D44 + 0xc)) = signs_picture;
@@ -91,8 +91,8 @@ void ft_app_apply_race_renderer_resource_set(void)
         g_race_panel_secondary_picture = g_app_h_pan2_pic_data;
         (*(FtAddress32 *)(g_FtObservedAbsoluteData_00563D44 + 0xc)) = signs_picture;
         (*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x8)) = 256;
-        g_FtObservedAbsoluteData_00563D94 = (long *)g_FtObservedAbsoluteData_00497958;
-        g_FtObservedAbsoluteData_00553780 = (FtAddress32)(uintptr_t)g_FtObservedAbsoluteData_00497CE8;
+        g_FtObservedAbsoluteData_00563D94 = (long *)&g_race_panel_layout_h[0];
+        g_FtObservedAbsoluteData_00553780 = (FtAddress32)(uintptr_t)((uint8_t *)&g_race_hud_configuration_h[0]);
         g_FtObservedAbsoluteData_00563BF8 = 256;
     }
     /* Keep the shared table base and original DWORD field offsets; advancing
@@ -340,27 +340,27 @@ void ft_app_initialize_game_audio_assets(void)
         exit(1);
     }
 
-    sprintf(sound_path, "%sSOUND\\ROLL", g_FtString00497270);
+    sprintf(sound_path, "%sSOUND\\ROLL", g_app_general_asset_directory_name);
     if (ft_audio_load_sound_resource_directory_slot(sound_path, 0, 0) == 0) {
         ft_diag_debug_log("Error while loading sound\n");
         exit(1);
     }
-    sprintf(sound_path, "%sSOUND\\SKID", g_FtString00497270);
+    sprintf(sound_path, "%sSOUND\\SKID", g_app_general_asset_directory_name);
     if (ft_audio_load_sound_resource_directory_slot(sound_path, 0, 1) == 0) {
         ft_diag_debug_log("Error while loading sound\n");
         exit(1);
     }
-    sprintf(sound_path, "%sSOUND\\COLL", g_FtString00497270);
+    sprintf(sound_path, "%sSOUND\\COLL", g_app_general_asset_directory_name);
     if (ft_audio_load_sound_resource_directory_slot(sound_path, 0, 2) == 0) {
         ft_diag_debug_log("Error while loading sound\n");
         exit(1);
     }
-    sprintf(sound_path, "%sSOUND\\BOOST", g_FtString00497270);
+    sprintf(sound_path, "%sSOUND\\BOOST", g_app_general_asset_directory_name);
     if (ft_audio_load_sound_resource_directory_slot(sound_path, 0, 3) == 0) {
         ft_diag_debug_log("Error while loading sound\n");
         exit(1);
     }
-    sprintf(sound_path, "%sSOUND\\DIV", g_FtString00497270);
+    sprintf(sound_path, "%sSOUND\\DIV", g_app_general_asset_directory_name);
     if (ft_audio_load_sound_resource_directory_slot(sound_path, 0, 4) == 0) {
         ft_diag_debug_log("Error while loading sound\n");
         exit(1);
@@ -380,7 +380,7 @@ void ft_app_initialize_game_audio_assets(void)
                 sound_path,
                 "%s%s\\SOUND",
                 g_car_asset_directory_name,
-                g_FtString00494A50[*(long *)(void *)(FT_PARTICIPANT_TABLE_BYTES + name_offset)]);
+                g_app_car_model_names[*(long *)(void *)(FT_PARTICIPANT_TABLE_BYTES + name_offset)]);
             if (ft_audio_load_sound_resource_directory_slot(sound_path, 2, active_car_index) == 0) {
                 ft_diag_debug_log("Error while loading sound\n");
                 exit(1);
@@ -390,7 +390,7 @@ void ft_app_initialize_game_audio_assets(void)
                 sound_path,
                 "%s%s\\SOUND\\ENGINE.INF",
                 g_car_asset_directory_name,
-                g_FtString00494A50[*(long *)(void *)(FT_PARTICIPANT_TABLE_BYTES + name_offset)]);
+                g_app_car_model_names[*(long *)(void *)(FT_PARTICIPANT_TABLE_BYTES + name_offset)]);
             engine_info = ft_file_load_file_into_tracked_allocation(sound_path);
             if (engine_info == 0u) {
                 ft_diag_debug_log("Error while loading %s\n", sound_path);

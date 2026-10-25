@@ -5,6 +5,7 @@
  * evidence either way).
  */
 #include "simulation/update_dynamic_world_object_type7.h"
+#include "reconstruction/global_data_links.h"
 
 /* Origine : 0x004307B0 UpdateDynamicWorldObjectType7. */
 /*
@@ -136,7 +137,7 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
         command[11] = 0;
         command[12] = -40;
-        command[13] = (long)(((unsigned char *)(g_FtObservedAbsoluteData_00497CE8 + 108)) + 468);
+        command[13] = (long)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
         command[14] = 3;
         command[15] = (long)(((FtType7CarRecord *)(void *)car)->position_x.value * 1024.0);
         command[16] = (long)(((FtType7CarRecord *)(void *)car)->position_y.value * 1024.0);
@@ -162,7 +163,7 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
         command[11] = 0;
         command[12] = -40;
-        command[13] = (long)(((unsigned char *)(g_FtObservedAbsoluteData_00497CE8 + 108)) + 468);
+        command[13] = (long)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
         command[14] = 3;
         command[15] = (long)(((FtType7CarRecord *)(void *)car)->position_x.value * 1024.0);
         command[16] = (long)(((FtType7CarRecord *)(void *)car)->position_y.value * 1024.0);
@@ -188,7 +189,7 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
         command[12] = -60;
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
         command[10] = -40;
-        command[13] = (long)(((unsigned char *)(g_FtObservedAbsoluteData_00497CE8 + 108)) + 468);
+        command[13] = (long)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
         command[14] = 3;
         command[15] = (long)(((FtType7CarRecord *)(void *)car)->position_x.value * 1024.0);
         command[16] = (long)(((FtType7CarRecord *)(void *)car)->position_y.value * 1024.0);
@@ -213,7 +214,7 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
         command[8] = -300;
         command[10] = -40;
         command[12] = 60;
-        command[13] = (long)(((unsigned char *)(g_FtObservedAbsoluteData_00497CE8 + 108)) + 468);
+        command[13] = (long)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
         command[14] = 3;
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
         command[15] = (long)(((FtType7CarRecord *)(void *)car)->position_x.value * 1024.0);
@@ -240,7 +241,7 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
         command[11] = 0;
         command[12] = 40;
-        command[13] = (long)(((unsigned char *)(g_FtObservedAbsoluteData_00497CE8 + 108)) + 468);
+        command[13] = (long)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
         command[14] = 3;
         command[15] = (long)(((FtType7CarRecord *)(void *)car)->position_x.value * 1024.0);
         command[16] = (long)(((FtType7CarRecord *)(void *)car)->position_y.value * 1024.0);
@@ -265,7 +266,7 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
         command[5] = -300;
         command[8] = -300;
         command[12] = 40;
-        command[13] = (long)(((unsigned char *)(g_FtObservedAbsoluteData_00497CE8 + 108)) + 468);
+        command[13] = (long)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
         command[14] = 3;
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
         command[15] = (long)(((FtType7CarRecord *)(void *)car)->position_x.value * 1024.0);
@@ -292,7 +293,7 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
         command[12] = -60;
         command[10] = 40;
-        command[13] = (long)(((unsigned char *)(g_FtObservedAbsoluteData_00497CE8 + 108)) + 468);
+        command[13] = (long)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
         command[14] = 3;
         command[15] = (long)(((FtType7CarRecord *)(void *)car)->position_x.value * 1024.0);
         command[16] = (long)(((FtType7CarRecord *)(void *)car)->position_y.value * 1024.0);
@@ -318,7 +319,7 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
         command[12] = 60;
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
         command[10] = 40;
-        command[13] = (long)(((unsigned char *)(g_FtObservedAbsoluteData_00497CE8 + 108)) + 468);
+        command[13] = (long)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
         command[14] = 3;
         command[15] = (long)(((FtType7CarRecord *)(void *)car)->position_x.value * 1024.0);
         command[16] = (long)(((FtType7CarRecord *)(void *)car)->position_y.value * 1024.0);
@@ -344,7 +345,7 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
         command[12] = 0;
         command[11] = 10;
-        command[13] = (long)(((unsigned char *)(g_FtObservedAbsoluteData_00497CE8 + 108)) + 468);
+        command[13] = (long)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
         command[14] = 3;
         command[15] = (long)(((FtType7CarRecord *)(void *)car)->position_x.value * 1024.0);
         command[16] = (long)(((FtType7CarRecord *)(void *)car)->position_y.value * 1024.0);
@@ -370,7 +371,7 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
         command[12] = 0;
         command[11] = 10;
-        command[13] = (long)(((unsigned char *)(g_FtObservedAbsoluteData_00497CE8 + 108)) + 468);
+        command[13] = (long)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
         command[14] = 3;
         command[15] = (long)(((FtType7CarRecord *)(void *)car)->position_x.value * 1024.0);
         command[16] = (long)(((FtType7CarRecord *)(void *)car)->position_y.value * 1024.0);
@@ -395,7 +396,7 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
         command[10] = 60;
         command[12] = -60;
         command[11] = 10;
-        command[13] = (long)(((unsigned char *)(g_FtObservedAbsoluteData_00497CE8 + 108)) + 468);
+        command[13] = (long)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
         command[14] = 3;
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
         command[15] = (long)(((FtType7CarRecord *)(void *)car)->position_x.value * 1024.0);
@@ -420,7 +421,7 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
         command[5] = 10;
         command[8] = 10;
         command[11] = 10;
-        command[13] = (long)(((unsigned char *)(g_FtObservedAbsoluteData_00497CE8 + 108)) + 468);
+        command[13] = (long)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
         command[14] = 3;
         command[12] = -60;
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);

@@ -188,20 +188,20 @@ extern uint32_t g_FtRendererRegistryLookupByOffset51FF58; /* 0x0051FF58, proven_
 extern FtAddress32 g_sound_mixer_workspace_allocation; /* 0x005203E4, proven */
 extern FtAddress32 g_sound_mixer_auxiliary_allocation; /* 0x0052040C, proven_role_not_named */
 extern FtAddress32 g_resource_chunk_cursor; /* 0x0052560C, proven */
-extern int32_t g_FtGameStateByOffset525E5C; /* 0x00525E5C, proven_role_not_named */
+extern int32_t g_game_is_race_running; /* 0x00525E5C, proven_role_not_named */
 extern FtAddress32 g_level_color_file_buffer; /* 0x0054F900, proven */
 extern int32_t g_FtInitializationStatusByOffset54F970; /* 0x0054F970, proven_role_not_named */
 extern uint8_t g_FtOpaqueZeroFillRegion_0054F9F0[13200];
 extern char g_track_region_name[128];
 extern FtAddress32 g_race_participant_base; /* 0x00552FFC, proven */
 extern uint32_t g_frame_width; /* 0x00553000, proven */
-extern int32_t g_FtGameStateByOffset553290; /* 0x00553290, proven_role_not_named */
+extern int32_t g_game_race_loading_step; /* 0x00553290, proven_role_not_named */
 extern FtAddress32 g_level_shadow_data; /* 0x00563BE4, proven */
-extern int32_t g_FtGameStateByOffset563BF4; /* 0x00563BF4, proven_role_not_named */
+extern int32_t g_game_is_race_ending; /* 0x00563BF4, proven_role_not_named */
 extern uint32_t g_frame_height; /* 0x00563C10, proven */
-extern int32_t g_FtGameStateByOffset563C3C; /* 0x00563C3C, proven_role_not_named */
+extern int32_t g_game_is_frontend_running; /* 0x00563C3C, proven_role_not_named */
 extern FtAddress32 g_car_motion_base; /* 0x00563D54, proven */
-extern int32_t g_FtGameStateByOffset563DA4; /* 0x00563DA4, proven_role_not_named */
+extern int32_t g_game_is_frontend_done; /* 0x00563DA4, proven_role_not_named */
 extern FtAddress32 g_frame_buffer; /* 0x00563DB0, proven */
 extern FtAddress32 g_car_state_base; /* 0x00563DC0, proven */
 extern FtAddress32 g_car_mesh_asset_table_anchor; /* 0x00563DD0, proven */

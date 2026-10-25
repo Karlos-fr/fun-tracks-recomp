@@ -341,7 +341,7 @@ void ft_app_process_race_frame_input_and_state(void)
                                     g_settings_race.cd_track--;
                                 }
                                 if (g_settings_race.cd_track == 0) {
-                                    g_FtSelectedCdTrackNumberByOffset552E54 = ((const long *)((g_FtObservedAbsoluteData_00497CE8 + 108) + 0x144))[g_app_selected_track_index];
+                                    g_FtSelectedCdTrackNumberByOffset552E54 = g_race_default_cd_track_by_track[g_app_selected_track_index];
                                     if (g_FtSelectedCdTrackNumberByOffset552E54 > (*(long *)((unsigned char *)&g_cd_audio_state_storage + 0x124))) {
                                         g_FtSelectedCdTrackNumberByOffset552E54 = (*(long *)((unsigned char *)&g_cd_audio_state_storage + 0x124));
                                     }
@@ -369,7 +369,7 @@ void ft_app_process_race_frame_input_and_state(void)
                                         g_settings_race.cd_track++;
                                     }
                                     if (g_settings_race.cd_track == 0) {
-                                        g_FtSelectedCdTrackNumberByOffset552E54 = ((const long *)((g_FtObservedAbsoluteData_00497CE8 + 108) + 0x144))[g_app_selected_track_index];
+                                        g_FtSelectedCdTrackNumberByOffset552E54 = g_race_default_cd_track_by_track[g_app_selected_track_index];
                                         if (g_FtSelectedCdTrackNumberByOffset552E54 > (*(long *)((unsigned char *)&g_cd_audio_state_storage + 0x124))) {
                                             g_FtSelectedCdTrackNumberByOffset552E54 = (*(long *)((unsigned char *)&g_cd_audio_state_storage + 0x124));
                                         }

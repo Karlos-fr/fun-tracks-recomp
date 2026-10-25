@@ -184,7 +184,7 @@ projection_done:
     body = FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY;
     if ((body)->field_48 > 3600.0 ||
             (body)->field_48 < -3600.0) {
-        g_FtGameStateByOffset4949C0 = 0;
+        g_game_unread_cd_audio_word = 0;
     }
     (body)->field_48 =
         (((body)->field_00 - (double)(body)->field_50 -

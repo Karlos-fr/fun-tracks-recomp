@@ -17,7 +17,7 @@ double g_car_physics_accumulator2;
 
 #define FT_INITIAL_HEIGHT_OFFSET 1400.0
 #define FT_PROJECTION_SCALE -0.5
-#define FT_ARENA_ALLOCATED_BYTES g_FtArenaAllocatedByteCountByOffset494960
+#define FT_ARENA_ALLOCATED_BYTES g_game_arena_allocated_byte_count
 #define FT_MAIN_MEMORY_ARENA g_FtMainMemoryArenaByOffset55307C
 #define FT_ACTIVE_CAR_COUNT g_sim_active_car_count
 #define FT_CAR_AUXILIARY_BASE g_car_auxiliary_state_base
@@ -152,23 +152,23 @@ void ft_sim_initialize_race_renderer_resources(void)
         signs_picture = g_app_s_signs_pic_data;
         g_race_panel_picture = primary_picture;
         g_race_panel_secondary_picture = primary_picture;
-        FT_RACE_RENDERER_DESCRIPTOR_BASE = (FtAddress32)(uintptr_t)g_FtObservedAbsoluteData_00497C08;
+        FT_RACE_RENDERER_DESCRIPTOR_BASE = (FtAddress32)(uintptr_t)((uint8_t *)&g_race_hud_configuration_s[0]);
         (*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x8)) = 123;
         g_FtObservedAbsoluteData_00563BF8 = 56;
         (*(FtAddress32 *)(g_FtObservedAbsoluteData_00563D44 + 0xc)) = signs_picture;
         /* This position keeps the preceding picture loads first in MSVC 4.2. */
-        g_FtObservedAbsoluteData_00563D94 = (long *)g_FtObservedAbsoluteData_004974D8;
+        g_FtObservedAbsoluteData_00563D94 = (long *)&g_race_panel_layout_s[0];
     }
     if (g_race_render_configuration_index == 1) {
         primary_picture = g_app_n_pan_gfx_pic_data;
         signs_picture = g_app_n_signs_pic_data;
         g_race_panel_picture = primary_picture;
         g_race_panel_secondary_picture = primary_picture;
-        FT_RACE_RENDERER_DESCRIPTOR_BASE = (FtAddress32)(uintptr_t)g_FtObservedAbsoluteData_00497C78;
+        FT_RACE_RENDERER_DESCRIPTOR_BASE = (FtAddress32)(uintptr_t)((uint8_t *)&g_race_hud_configuration_n[0]);
         (*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x8)) = 227;
         g_FtObservedAbsoluteData_00563BF8 = 112;
         (*(FtAddress32 *)(g_FtObservedAbsoluteData_00563D44 + 0xc)) = signs_picture;
-        g_FtObservedAbsoluteData_00563D94 = (long *)g_FtObservedAbsoluteData_00497718;
+        g_FtObservedAbsoluteData_00563D94 = (long *)&g_race_panel_layout_n[0];
     }
     if (g_race_render_configuration_index == 2) {
         primary_picture = g_app_h_pan1_pic_data;
@@ -177,8 +177,8 @@ void ft_sim_initialize_race_renderer_resources(void)
         g_race_panel_secondary_picture = g_app_h_pan2_pic_data;
         (*(FtAddress32 *)(g_FtObservedAbsoluteData_00563D44 + 0xc)) = signs_picture;
         (*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x8)) = 256;
-        g_FtObservedAbsoluteData_00563D94 = (long *)g_FtObservedAbsoluteData_00497958;
-        FT_RACE_RENDERER_DESCRIPTOR_BASE = (FtAddress32)(uintptr_t)g_FtObservedAbsoluteData_00497CE8;
+        g_FtObservedAbsoluteData_00563D94 = (long *)&g_race_panel_layout_h[0];
+        FT_RACE_RENDERER_DESCRIPTOR_BASE = (FtAddress32)(uintptr_t)((uint8_t *)&g_race_hud_configuration_h[0]);
         g_FtObservedAbsoluteData_00563BF8 = 256;
     }
     ft_app_select_race_render_configuration();

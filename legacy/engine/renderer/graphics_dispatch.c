@@ -288,7 +288,7 @@ int32_t g_graphics_color_depth=8;
 int32_t g_FtGraphicsOptionByOffset4BA6E4=1;
 
 /* Defined by game_lifecycle_graphics.c (0x004949A4). */
-extern long g_FtFramePresentationModeByOffset4949A4;
+extern long g_game_frame_presentation_mode;
 
 // GLOBAL: FUNWIN 0x0050E688
 unsigned char g_FtGraphicsSurfaceStateByOffset50E688[1248];

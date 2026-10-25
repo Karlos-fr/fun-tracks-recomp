@@ -25,14 +25,14 @@ extern FtAddress32 ft_platform_allocate_named_memory_arena_block(
     unsigned long size);
 extern long ft_render_load_lft_font(const char *file_name, long option);
 
-extern unsigned long g_FtArenaAllocatedByteCountByOffset494960;
+extern unsigned long g_game_arena_allocated_byte_count;
 extern char g_car_asset_directory_name[];
-extern char g_FtString00497210[];
-extern char g_FtString00497220[];
-extern char g_FtString00497230[];
-extern char g_FtString00497250[];
-extern char g_FtString00497260[];
-extern char g_FtString00497270[];
+extern char g_app_light_sprite_name[];
+extern char g_app_smoke_sprite_name[];
+extern char g_app_dark_smoke_sprite_name[];
+extern char g_app_explosion_smoke_sprite_name[];
+extern char g_app_misc_sprite_name[];
+extern char g_app_general_asset_directory_name[];
 
 extern FtAddress32 g_sim_animated_object_count_pointer;
 extern FtAddress32 g_car_placement_data;

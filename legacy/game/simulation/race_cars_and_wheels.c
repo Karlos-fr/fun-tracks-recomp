@@ -1,5 +1,6 @@
 /* Race cars and wheels setup (0x0041D180). Original file proven by its constant pool 0x00479890-0x0047994F: its 0.0 (0x004798A0) and 1.0 (0x00479908) repeat those of the preceding files. */
 #include "simulation/race_cars_and_wheels.h"
+#include "reconstruction/global_data_links.h"
 
 #define FT_BYTE_PTR(address) ((unsigned char *)(uintptr_t)(address))
 #define FT_LONG_PTR(address) ((long *)(uintptr_t)(address))
@@ -34,7 +35,7 @@
 #define FT_TWO 2.0
 #define FT_BOUND_SCALE 1.1
 #define FT_MOTION_BOUND_SCALE (FT_BOUND_SCALE * 0.04596)
-#define FT_START_RANK(index) (FT_LONG_PTR(g_FtObservedInitializedBlock_00497290)[index])
+#define FT_START_RANK(index) g_race_participant_start_order[index]
 #define FT_DIRECTION_HEADING (*FT_DOUBLE_PTR((*(FtAddress32 *)(g_track_region_name + 0x20)) + 4))
 
 /* Origine : 0x0041D180 InitializeRaceCarsAndWheels. */
@@ -98,7 +99,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
     g_car_state_base = ft_platform_allocate_from_memory_arena(
         g_FtMainMemoryArenaByOffset55307C, (unsigned long)allocation_size);
     active_car_count = g_sim_active_car_count;
-    g_FtArenaAllocatedByteCountByOffset494960 += (unsigned long)
+    g_game_arena_allocated_byte_count += (unsigned long)
         ((((active_car_count << 8) + active_car_count) * 9 * 2 + active_car_count) * 4);
     if (g_car_state_base == 0) {
         ft_app_fatal_out_of_memory();
@@ -106,7 +107,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
 
     FT_WHEEL_RECORD_BASE = ft_platform_allocate_from_memory_arena(
         g_FtMainMemoryArenaByOffset55307C, 528);
-    g_FtArenaAllocatedByteCountByOffset494960 +=
+    g_game_arena_allocated_byte_count +=
         (unsigned long)g_sim_active_car_count * 48;
     if (FT_WHEEL_RECORD_BASE == 0) {
         ft_app_fatal_out_of_memory();
@@ -118,7 +119,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
     g_car_motion_base = ft_platform_allocate_from_memory_arena(
         g_FtMainMemoryArenaByOffset55307C, (unsigned long)allocation_size);
     active_car_count = g_sim_active_car_count;
-    g_FtArenaAllocatedByteCountByOffset494960 += (unsigned long)
+    g_game_arena_allocated_byte_count += (unsigned long)
         ((active_car_count + ((active_car_count << 3) - active_car_count) * 4) << 4);
     if (g_car_motion_base == 0) {
         ft_app_fatal_out_of_memory();

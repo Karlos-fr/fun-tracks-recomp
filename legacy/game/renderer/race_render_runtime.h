@@ -58,7 +58,6 @@ extern uint8_t g_FtObservedAbsoluteData_005285C4[16];
 extern char g_track_region_name[128];
 extern int32_t g_FtWorldRenderWidthScaleByOffset552D80;
 extern FtAddress32 g_race_participant_base;
-extern uint8_t g_FtObservedAbsoluteData_00498458[8];
 extern void __cdecl ft_scene_configure_world_renderer_dimensions(int32_t width, int32_t height);
 extern int32_t __cdecl ft_gfx_initialize_software_rasterizer_for_frame(uint32_t width, uint32_t height, uint32_t context);
 extern void __cdecl ft_diag_debug_log(const char *message);
@@ -95,7 +94,7 @@ extern int32_t g_app_screenshot_sequence_number;
 
 
 
-extern long g_FtFramePresentationModeByOffset4949A4;
+extern long g_game_frame_presentation_mode;
 extern unsigned char g_FtGraphicsSurfaceStateByOffset50E688[1248];
 
 long ft_gfx_present_frame(void);

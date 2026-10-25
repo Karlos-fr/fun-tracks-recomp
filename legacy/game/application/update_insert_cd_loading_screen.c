@@ -62,7 +62,7 @@ void ft_app_update_insert_cd_loading_screen(void)
 }
 
 /* Storage remains in finalize_game_initialization.c. */
-extern long g_FtGameStateByOffset4949C0;
+extern long g_game_unread_cd_audio_word;
 
 /* Storage remains in finalize_game_initialization.c. */
 extern long g_game_initialization_ready;
@@ -78,7 +78,7 @@ long ft_app_finalize_game_initialization(void)
 
     byte_offset = 8;
     do {
-        g_FtGameStateByOffset4949C0 =
+        g_game_unread_cd_audio_word =
             *(long *)((char *)((long *)((unsigned char *)&g_cd_audio_state_storage + 0x380)) + byte_offset);
         byte_offset += 4;
     } while (byte_offset < 16);

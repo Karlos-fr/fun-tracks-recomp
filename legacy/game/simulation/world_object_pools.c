@@ -3,7 +3,7 @@
 #include "reconstruction/global_data_links.h"
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
-    g_FtArenaAllocatedByteCountByOffset494960
+    g_game_arena_allocated_byte_count
 #define FT_DYNAMIC_WORLD_BOUNDS_BASE \
     ((unsigned long)(uintptr_t)&g_dynamic_world_object_bounds_storage[0])
 #define FT_DYNAMIC_WORLD_OWNER_SLOTS \
@@ -71,7 +71,7 @@ void ft_sim_initialize_dynamic_world_object_pool(void)
 #undef FT_DYNAMIC_WORLD_OBJECTS_END
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
-    g_FtArenaAllocatedByteCountByOffset494960
+    g_game_arena_allocated_byte_count
 #define FT_MAIN_MEMORY_ARENA g_FtMainMemoryArenaByOffset55307C
 #define FT_WORLD_OBJECT_SLOT_COUNT g_FtWorldObjectSlotCountByOffset5532F0
 #define FT_WORLD_OBJECT_SLOT_RECORDS \
@@ -128,7 +128,7 @@ void ft_sim_initialize_world_object_slot_pool(void)
 #define g_FtWeatherBoundsPrimary (*(FtAddress32 *)(g_FtObservedAbsoluteData_00563C30 + 0x4))
 #define g_FtWeatherBoundsSecondary (*(FtAddress32 *)g_FtObservedAbsoluteData_00563C30)
 #define g_FtWeatherSpatialOwners (*(FtAddress32 *)g_FtObservedAbsoluteData_00553030)
-#define g_FtArenaAllocatedByteCount (*(int32_t *)&g_FtArenaAllocatedByteCountByOffset494960)
+#define g_FtArenaAllocatedByteCount (*(int32_t *)&g_game_arena_allocated_byte_count)
 #define g_car_state_base g_car_state_base
 #define g_FtWeatherError "Error while creating the weather"
 #define g_FtTooManyCamerasError "Error, does not support more than 2 cameras!!!\n"

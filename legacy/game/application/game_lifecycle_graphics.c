@@ -35,8 +35,9 @@
  * (explicitly zero-initialized, hence in .data rather than COMMON). Scalars
  * only: MSVC 4.2 would align an array of 8 bytes or more on 8, and several of
  * these start at 4 mod 8. */
-// GLOBAL: FUNWIN 0x00493CD0
-char g_FtObservedInitializedBlock_00493CD0[2032] =
+/* Origine : 0x00493CD0 g_FtObservedInitializedBlock_00493CD0. */
+/** Maillage de l'éclair passé par ft_sim_update_lightning_object au rendu : 17 sommets et 22 faces. */
+char g_sim_lightning_mesh[2032] =
     "\021\000\000\000"
     "\026\000\000\000"
     "\012\000\000\000"
@@ -409,10 +410,13 @@ int32_t g_app_quantized_curve_lookup[294] = {
     42, 40, 36, 31, 28, 23,
     17, 13, 9, 5, 0, 0
 };
-// GLOBAL: FUNWIN 0x00494958
-double g_FtObservedAbsoluteData_00494958 = 6.56; /* game version */
-// GLOBAL: FUNWIN 0x00494960
-uint32_t g_FtArenaAllocatedByteCountByOffset494960 = 0;
+/* Origine : 0x00494958 g_FtObservedAbsoluteData_00494958. */
+/** Numéro de version du jeu (6.56), écrit dans le journal au démarrage. */
+double g_game_version = 6.56; /* game version */
+/* Origine : 0x00494960 g_FtArenaAllocatedByteCountByOffset494960. */
+/** Octets pris dans l'arène mémoire principale par les allocations de la course (somme tenue par
+ *  chaque allocateur). */
+uint32_t g_game_arena_allocated_byte_count = 0;
 /* Origine : 0x00494964 g_FtCurrentFrameRate. */
 int32_t g_app_current_frame_rate = 0;
 /* Origine : 0x00494968 g_FtFrameRateSampleTotal. */
@@ -421,28 +425,45 @@ int32_t g_frame_rate_sample_total = 0;
 int32_t g_frame_rate_sample_count = 0;
 /* Origine : 0x00494970 g_FtGamePaused. */
 int32_t g_game_paused = 0;
-// GLOBAL: FUNWIN 0x00494974
-long g_FtObservedAbsoluteData_00494974 = 0;
-// GLOBAL: FUNWIN 0x00494978
-long g_FtObservedAbsoluteData_00494978 = 0;
+/* Origine : 0x00494974 g_FtObservedAbsoluteData_00494974. */
+/** Mot lu par aucun code, après g_game_paused. */
+long g_game_unused_after_paused_flag = 0;
+/* Origine : 0x00494978 g_FtObservedAbsoluteData_00494978. */
+/** Mot lu par aucun code, avant g_app_selected_menu_repeat. */
+long g_game_unused_before_menu_repeat = 0;
 /* Origine : 0x0049497C g_FtSelectedMenuRepeat. */
 long g_app_selected_menu_repeat = 0;
-// GLOBAL: FUNWIN 0x00494980
-long g_FtObservedAbsoluteData_00494980 = 0;
+/* Origine : 0x00494980 g_FtObservedAbsoluteData_00494980. */
+/** Dernière vérification de la musique du CD, en secondes de course : la piste est relancée toutes
+ *  les 5 secondes si elle s'est arrêtée. */
+long g_game_last_cd_music_check_s = 0;
 /* Origine : 0x00494984 g_FtObservedCarIndex. */
 long g_app_observed_car_index = 0;
 /* Origine : 0x00494988 g_FtObservedCarSwitchDelay. */
 long g_app_observed_car_switch_delay = 0;
-// GLOBAL: FUNWIN 0x0049498C
-long g_FtObservedAbsoluteData_0049498C = 1;
-// GLOBAL: FUNWIN 0x00494990
-uint8_t g_FtObservedAbsoluteData_00494990[12] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+/* Origine : 0x0049498C g_FtObservedAbsoluteData_0049498C. */
+/** Mot (1) lu par aucun code, après g_app_observed_car_switch_delay. */
+long g_game_unused_after_observed_car_delay = 1;
+/* Origine : 0x00494990 g_FtObservedAbsoluteData_00494990. */
+/** Réglage de mise au point (0 dans l'original) : à 1, le second jeu d'effets de voiture est
+ *  émis sur toutes les cases de piste. */
+int32_t g_game_debug_forces_car_effects = 0;
+/* Origine : 0x00494994 g_FtObservedAbsoluteData_00494990. */
+/** Réglage de mise au point (0 dans l'original) : affiche les images par seconde en course. */
+int32_t g_game_debug_frame_rate_enabled = 0;
+/* Origine : 0x00494998 g_FtObservedAbsoluteData_00494990. */
+/** Mis à 1 après le chargement de la surface du niveau et lu par aucun code. */
+int32_t g_game_unread_level_surface_flag = 0;
 /* Origine : 0x0049499C g_FtCarCoordinateDebugOverlayEnabled. */
 int32_t g_car_coordinate_debug_overlay_enabled = 0;
-// GLOBAL: FUNWIN 0x004949A0
-long g_FtObservedAbsoluteData_004949A0 = 1;
-// GLOBAL: FUNWIN 0x004949A4
-long g_FtFramePresentationModeByOffset4949A4 = 0;
+/* Origine : 0x004949A0 g_FtObservedAbsoluteData_004949A0. */
+/** Bonus de puissance des voitures des joueurs selon leur place, recalculé toutes les 182 unités
+ *  d'horloge hors mode de jeu 2 (toujours 1). */
+long g_game_is_player_catch_up_enabled = 1;
+/* Origine : 0x004949A4 g_FtFramePresentationModeByOffset4949A4. */
+/** Mode de copie de l'image vers l'écran (1 : copie directe par le pilote graphique, sinon
+ *  conversion de palette). */
+long g_game_frame_presentation_mode = 0;
 /* Origine : 0x004949A8 g_FtScreenshotSequenceNumber. */
 int32_t g_app_screenshot_sequence_number = 0;
 /* Origine : 0x004949AC g_FtMenuHorizontalIntent. */
@@ -455,14 +476,19 @@ long g_menu_previous_horizontal_intent = 0;
 long g_menu_previous_vertical_intent = 0;
 /* Origine : 0x004949BC g_FtRecordingOverlayEnabled. */
 long g_app_recording_overlay_enabled = 0;
-// GLOBAL: FUNWIN 0x004949C0
-long g_FtGameStateByOffset4949C0 = 0;
-// GLOBAL: FUNWIN 0x004949C4
-long g_FtObservedAbsoluteData_004949C4 = 0;
-// GLOBAL: FUNWIN 0x004949C8
-long g_FtObservedAbsoluteData_004949C8 = 0;
-// GLOBAL: FUNWIN 0x004949CC
-long g_FtObservedAbsoluteData_004949CC = 0;
+/* Origine : 0x004949C0 g_FtGameStateByOffset4949C0. */
+/** Copie d'un mot de l'état du CD audio (+0x38C) à la fin de l'initialisation, remise à 0 par la
+ *  physique des voitures et lue par aucun code. */
+long g_game_unread_cd_audio_word = 0;
+/* Origine : 0x004949C4 g_FtObservedAbsoluteData_004949C4. */
+/** Mot lu par aucun code, avant g_race_view_scale_pairs. */
+long g_game_unused_before_view_scales_0 = 0;
+/* Origine : 0x004949C8 g_FtObservedAbsoluteData_004949C8. */
+/** Mot lu par aucun code, avant g_race_view_scale_pairs. */
+long g_game_unused_before_view_scales_1 = 0;
+/* Origine : 0x004949CC g_FtObservedAbsoluteData_004949CC. */
+/** Mot lu par aucun code, avant g_race_view_scale_pairs. */
+long g_game_unused_before_view_scales_2 = 0;
 /* Origine : 0x004949D0 g_FtRaceViewScalePairs. */
 double g_race_view_scale_pairs[8] = {
     1.0, 1.0,
@@ -474,17 +500,21 @@ double g_race_view_scale_pairs[8] = {
 char g_car_asset_directory_name[32] = "CARS\\";
 /* Origine : 0x00494A30 g_FtFontAssetDirectoryName. */
 char g_font_asset_directory_name[32] = "FONTS\\";
-// GLOBAL: FUNWIN 0x00494A50
-char g_FtString00494A50[11][9] = {
+/* Origine : 0x00494A50 g_FtString00494A50. */
+/** Noms des modèles de voiture (dossiers de sons et de maillages), par numéro de voiture. */
+char g_app_car_model_names[11][9] = {
     "COOPER", "PORSCHE", "JEEP", "COP", "MUSTANG", "SCHOOL",
     "VAN", "VW", "TRUCK", "DODGE", "NASCAR"
 };
-// GLOBAL: FUNWIN 0x00494AB4
-char *g_FtString00494AB4 = "CARS\\TEST.AIS";
-// GLOBAL: FUNWIN 0x00494AB8
-char *g_FtObservedPointer_00494AB8 = "fun_win.btz";
-// GLOBAL: FUNWIN 0x00494AC0
-char g_FtString00494AC0[632] =
+/* Origine : 0x00494AB4 g_FtString00494AB4. */
+/** Chemin d'un fichier de trajectoire de test (CARS\TEST.AIS). */
+char *g_app_test_ais_file_name = "CARS\\TEST.AIS";
+/* Origine : 0x00494AB8 g_FtObservedPointer_00494AB8. */
+/** Nom du fichier des réglages et meilleurs temps (fun_win.btz), relu au départ de chaque course. */
+char *g_app_settings_file_name = "fun_win.btz";
+/* Origine : 0x00494AC0 g_FtString00494AC0. */
+/** Noms des sept circuits, par langue (lignes de 15 octets, zéro final compris). */
+char g_app_track_names_by_language[632] =
     "MOOSEJAW FALLS\000"
     "GOLD RUSH\000\000\000\000\000\000"
     "SNAKE ISLAND\000\000\000"
@@ -564,48 +594,55 @@ char g_app_restart_prompt_text_by_language[180] =
     "iREINICIAR? (S/N)\0\0\0\0\0\0\0\0\0\0\0\0\0"
     "STARTA OM? (J/N)\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
     "REDEMARRER? (O/N)\0\0\0\0\0\0\0\0\0\0\0\0";
-// GLOBAL: FUNWIN 0x00495398
-char g_FtString00495398[184] =
+/* Origine : 0x00495398 g_FtString00495398. */
+/** Texte « chargement », par langue (lignes de 30 octets). */
+char g_app_loading_text_by_language[184] =
     "LOADING\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
     "LADE...\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
     "CARICAMENTO\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
     "CARGANDO\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
     "LADDAR\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
     "CHARGEMENT\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
-// GLOBAL: FUNWIN 0x00495450
-char g_FtString00495450[184] =
+/* Origine : 0x00495450 g_FtString00495450. */
+/** Titre « résultats du circuit », par langue (lignes de 30 octets). */
+char g_app_track_results_title_by_language[184] =
     "TRACK RESULTS\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
     "STRECKENERGEBNISSE\000\000\000\000\000\000\000\000\000\000\000\000"
     "RISULTATI\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
     "RESULTADO\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
     "BANRESULTAT\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
     "RESULTATS DU CIRCUIT\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
-// GLOBAL: FUNWIN 0x00495508
-char g_FtString00495508[184] =
+/* Origine : 0x00495508 g_FtString00495508. */
+/** Titre « score du circuit », par langue (lignes de 30 octets). */
+char g_app_track_score_title_by_language[184] =
     "TRACK SCORE\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
     "STRECKENERGEBNIS\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
     "PUNTEGGIO\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
     "PUNTUACION\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
     "BANPObNG\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
     "SCORE DU CIRCUIT\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
-// GLOBAL: FUNWIN 0x004955C0
-char g_FtString004955C0[184] =
+/* Origine : 0x004955C0 g_FtString004955C0. */
+/** Titre « score total », par langue (lignes de 30 octets). */
+char g_app_total_score_title_by_language[184] =
     "TOTAL SCORE\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
     "PUNKTE GESAMT\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
     "PUNTEGGIO TOTALE\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
     "PUNTUACIeN TOTAL\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
     "TOTAL PObNG\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
     "SCORE TOTAL\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
-// GLOBAL: FUNWIN 0x00495678
-char g_FtString00495678[272] =
+/* Origine : 0x00495678 g_FtString00495678. */
+/** Question « rejouer le circuit ? (O/N) », par langue (lignes de 45 octets). */
+char g_app_play_track_again_prompt_by_language[272] =
     "PLAY TRACK AGAIN? (Y/N)\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
     "NOCHMAL FAHREN? (J/N)\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
     "VUOI RIGIOCARE SULLA STESSA PISTA? (S/N)\000\000\000\000\000"
     "iCOMPETIR OTRA VEZ? (S/N)\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
     "SPELA BANAN IGEN? (J/N)\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
     "RECOMMENCER LE CIRCUIT? (O/N)\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
-// GLOBAL: FUNWIN 0x00495788
-char g_FtString00495788[184] =
+/* Origine : 0x00495788 g_FtString00495788. */
+/** Texte « attente de l'hôte », par langue (lignes de 30 octets). Bizarrerie d'origine : la version
+ *  française dit « ECHEC DE CONNEXION ». */
+char g_app_waiting_for_host_text_by_language[184] =
     "WAITING FOR HOST\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
     "WARTE AUF HOST\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
     "IN ATTESA DI UN HOST\000\000\000\000\000\000\000\000\000\000"
@@ -668,24 +705,27 @@ char g_participant_quit_texts_by_language[900] =
     "%s A QUITTE LA PARTIE" FT_Z16 FT_Z8 FT_Z4 FT_Z1
     "LE CLIENT A QUITTE LA PARTIE" FT_Z16 FT_Z4 FT_Z2
     "LE CLIENT REDEMARRE LA PARTIE" FT_Z16 FT_Z4 FT_Z1;
-// GLOBAL: FUNWIN 0x00495F50
-char g_FtString00495F50[600] =
+/* Origine : 0x00495F50 g_FtString00495F50. */
+/** Message de fin de niveau de difficulté, par langue (lignes de 100 octets). */
+char g_app_difficulty_completed_text_by_language[600] =
     "YOU HAVE COMPLETED THIS DIFFICULTY LEVEL! PRESS RETURN\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
     "SEHR GUT! SIE HABEN DIESEN SCHWIERIGKEITSGRAD GEMEISTERT!\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
     "BRAVO! HAI COMPLETATO QUESTO DIFFICILE LIVELLO!\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
     "jBIEN HECHO HAS COMPLETADO ESTE DIFICIL NIVEL! PULSA INTRO\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
     "DU HAR KLARAT DENNA NIVa! TRYCK RETURN\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
     "VOUS AVEZ TERMINE CE NIVEAU DE DIFFICULTE! APPUYEZ SUR ENTREE\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
-// GLOBAL: FUNWIN 0x004961A8
-char g_FtString004961A8[600] =
+/* Origine : 0x004961A8 g_FtString004961A8. */
+/** Message « entrée pour le circuit suivant », par langue (lignes de 100 octets). */
+char g_app_next_track_prompt_by_language[600] =
     "WELL DONE! PRESS RETURN TO ADVANCE TO NEXT TRACK\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
     "MIT ENTER GEHT\264S ZUR NbCHSTEN STRECKE\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
     "PREMI INVIO PER ACCEDERE ALLA PISTA SUCCESSIVA\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
     "PULSA INTRO PARA AVANZAR A LA SIGUIENTE PISTA\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
     "BRA GJORT! TRYCK RETURN FcR ATT KOMMA TILL NbSTA BANA\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
     "APPUYEZ SUR ENTREE POUR AVANCER JUSQU'AU CIRCUIT SUIVANT\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
-// GLOBAL: FUNWIN 0x00496400
-char g_FtString00496400[6][2][50] = {
+/* Origine : 0x00496400 g_FtString00496400. */
+/** Message en deux lignes « il faut finir troisième ou mieux », par langue. */
+char g_app_place_required_text_by_language[6][2][50] = {
     {
         "SORRY, YOU MUST REACH THIRD",
         "PLACE OR BETTER TO PROCEED."
@@ -711,8 +751,9 @@ char g_FtString00496400[6][2][50] = {
         "MOINS TROISIEME POUR CONTINUER"
     }
 };
-// GLOBAL: FUNWIN 0x00496658
-char g_FtString00496658[6][4][30] = {
+/* Origine : 0x00496658 g_FtString00496658. */
+/** Noms des quatre niveaux de difficulté (dont le mode miroir), par langue. */
+char g_app_difficulty_names_by_language[6][4][30] = {
     {
         "NOVICE",
         "AMATEUR",
@@ -750,16 +791,19 @@ char g_FtString00496658[6][4][30] = {
         "MODE MIRROIR"
     }
 };
-// GLOBAL: FUNWIN 0x00496928
-char g_FtString00496928[96] =
+/* Origine : 0x00496928 g_FtString00496928. */
+/** Format « %d PTS », par langue (lignes de 16 octets). Bizarrerie d'origine : seule la première
+ *  ligne (anglais) sert. */
+char g_app_points_format_by_language[96] =
     "%d PTS\000\000\000\000\000\000\000\000\000"
     "%d PUNKT.\000\000\000\000\000\000"
     "%d PTS\000\000\000\000\000\000\000\000\000"
     "%d PTS\000\000\000\000\000\000\000\000\000"
     "%d PObNG\000\000\000\000\000\000\000"
     "%d POINTS\000\000\000\000\000\000\000\000\000\000\000\000";
-// GLOBAL: FUNWIN 0x00496988
-char g_FtString00496988[6][7][35] = {
+/* Origine : 0x00496988 g_FtString00496988. */
+/** Message de fin de championnat en sept lignes, par langue. */
+char g_app_championship_completed_text_by_language[6][7][35] = {
     {
         "CONGRATULATIONS!",
         "YOU HAVE COMPLETED THE",
@@ -854,25 +898,31 @@ char g_app_gold_statue_requirement_line1[6][2][35] = {
 /* Eleven codes of four characters: the ten vehicles, then IGN. */
 char g_app_vehicle_code_table[11 * 4] =
     "COO\0BAN\0VAC\0ENF\0RED\0BUS\0MON\0BUG\0SMO\0VEG\0IGN";
-// GLOBAL: FUNWIN 0x00497210
-char g_FtString00497210[16] = "LIGHT";
-// GLOBAL: FUNWIN 0x00497220
-char g_FtString00497220[16] = "SMOKE";
-// GLOBAL: FUNWIN 0x00497230
-char g_FtString00497230[16] = "DARKSMOK";
-// GLOBAL: FUNWIN 0x00497240
-char g_FtString00497240[16] = "BOOM";
-// GLOBAL: FUNWIN 0x00497250
-char g_FtString00497250[16] = "EXSMOKE";
-// GLOBAL: FUNWIN 0x00497260
-char g_FtString00497260[16] = "DIVSPR";
-// GLOBAL: FUNWIN 0x00497270
-char g_FtString00497270[32] = "GENERAL\\";
-// GLOBAL: FUNWIN 0x00497290
-uint8_t g_FtObservedInitializedBlock_00497290[32] = {
-    0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0,
-    4, 0, 0, 0, 5, 0, 0, 0, 6, 0, 0, 0, 7, 0, 0, 0
-};
+/* Origine : 0x00497210 g_FtString00497210. */
+/** Nom de la feuille de sprites des lumières (LIGHT). */
+char g_app_light_sprite_name[16] = "LIGHT";
+/* Origine : 0x00497220 g_FtString00497220. */
+/** Nom de la feuille de sprites de la fumée (SMOKE). */
+char g_app_smoke_sprite_name[16] = "SMOKE";
+/* Origine : 0x00497230 g_FtString00497230. */
+/** Nom de la feuille de sprites de la fumée noire (DARKSMOK). */
+char g_app_dark_smoke_sprite_name[16] = "DARKSMOK";
+/* Origine : 0x00497240 g_FtString00497240. */
+/** Nom de la feuille de sprites des explosions (BOOM). */
+char g_app_explosion_sprite_name[16] = "BOOM";
+/* Origine : 0x00497250 g_FtString00497250. */
+/** Nom de la feuille de sprites de la fumée d'explosion (EXSMOKE). */
+char g_app_explosion_smoke_sprite_name[16] = "EXSMOKE";
+/* Origine : 0x00497260 g_FtString00497260. */
+/** Nom de la feuille de sprites divers (DIVSPR). */
+char g_app_misc_sprite_name[16] = "DIVSPR";
+/* Origine : 0x00497270 g_FtString00497270. */
+/** Dossier des données communes (GENERAL\), préfixe des sons et sprites de course. */
+char g_app_general_asset_directory_name[32] = "GENERAL\\";
+/* Origine : 0x00497290 g_FtObservedInitializedBlock_00497290. */
+/** Place de départ de chaque participant, recopiée du réglage participant_order au départ de la
+ *  course. */
+int32_t g_race_participant_start_order[8] = { 0, 1, 2, 3, 4, 5, 6, 7 };
 /* Origine : 0x004972B0 g_FtCarMotionSlotWeights. */
 double g_car_motion_slot_weights[30] = {
     4.5, 4.0, 4.5, 4.5, 3.5, 3.5, 3.5, 4.5, 4.5, 0.01,
@@ -895,124 +945,59 @@ int32_t g_car_effect_state_configuration[68] = {
 long g_car_sound_route_values[10] = {
     16384, 24576, 0, 24576, 0, 0, 0, 16384, 0, 0
 };
-// GLOBAL: FUNWIN 0x004974D8
-unsigned char g_FtObservedAbsoluteData_004974D8[576] = {
-    0, 0, 0, 0, 0, 0, 0, 0, 55, 0, 0, 0, 8, 0, 0, 0,
-    0, 0, 0, 0, 8, 0, 0, 0, 42, 0, 0, 0, 8, 0, 0, 0,
-    0, 0, 0, 0, 16, 0, 0, 0, 23, 0, 0, 0, 8, 0, 0, 0,
-    0, 0, 0, 0, 24, 0, 0, 0, 41, 0, 0, 0, 33, 0, 0, 0,
-    0, 0, 0, 0, 57, 0, 0, 0, 13, 0, 0, 0, 22, 0, 0, 0,
-    13, 0, 0, 0, 57, 0, 0, 0, 13, 0, 0, 0, 22, 0, 0, 0,
-    26, 0, 0, 0, 57, 0, 0, 0, 13, 0, 0, 0, 22, 0, 0, 0,
-    39, 0, 0, 0, 57, 0, 0, 0, 13, 0, 0, 0, 22, 0, 0, 0,
-    52, 0, 0, 0, 57, 0, 0, 0, 13, 0, 0, 0, 22, 0, 0, 0,
-    65, 0, 0, 0, 57, 0, 0, 0, 13, 0, 0, 0, 22, 0, 0, 0,
-    78, 0, 0, 0, 57, 0, 0, 0, 13, 0, 0, 0, 22, 0, 0, 0,
-    91, 0, 0, 0, 57, 0, 0, 0, 13, 0, 0, 0, 22, 0, 0, 0,
-    104, 0, 0, 0, 57, 0, 0, 0, 13, 0, 0, 0, 22, 0, 0, 0,
-    0, 0, 0, 0, 75, 0, 0, 0, 24, 0, 0, 0, 22, 0, 0, 0,
-    54, 0, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 16, 0, 0, 0,
-    70, 0, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 16, 0, 0, 0,
-    86, 0, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 16, 0, 0, 0,
-    102, 0, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 16, 0, 0, 0,
-    118, 0, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 16, 0, 0, 0,
-    54, 0, 0, 0, 16, 0, 0, 0, 16, 0, 0, 0, 16, 0, 0, 0,
-    70, 0, 0, 0, 16, 0, 0, 0, 16, 0, 0, 0, 16, 0, 0, 0,
-    86, 0, 0, 0, 16, 0, 0, 0, 16, 0, 0, 0, 16, 0, 0, 0,
-    54, 0, 0, 0, 32, 0, 0, 0, 16, 0, 0, 0, 16, 0, 0, 0,
-    70, 0, 0, 0, 32, 0, 0, 0, 16, 0, 0, 0, 16, 0, 0, 0,
-    86, 0, 0, 0, 32, 0, 0, 0, 16, 0, 0, 0, 16, 0, 0, 0,
-    102, 0, 0, 0, 32, 0, 0, 0, 16, 0, 0, 0, 16, 0, 0, 0,
-    0, 0, 0, 0, 79, 0, 0, 0, 8, 0, 0, 0, 8, 0, 0, 0,
-    21, 0, 0, 0, 89, 0, 0, 0, 10, 0, 0, 0, 29, 0, 0, 0,
-    21, 0, 0, 0, 79, 0, 0, 0, 10, 0, 0, 0, 10, 0, 0, 0,
-    31, 0, 0, 0, 79, 0, 0, 0, 10, 0, 0, 0, 10, 0, 0, 0,
-    21, 0, 0, 0, 89, 0, 0, 0, 10, 0, 0, 0, 29, 0, 0, 0,
-    0, 0, 0, 0, 87, 0, 0, 0, 7, 0, 0, 0, 9, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0,
-    123, 0, 0, 0, 139, 0, 0, 0, 104, 0, 0, 0, 33, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 14, 0, 0, 0, 14, 0, 0, 0,
-    127, 0, 0, 0, 0, 0, 0, 0, 20, 0, 0, 0, 18, 0, 0, 0,
-};
-// GLOBAL: FUNWIN 0x00497718
-unsigned char g_FtObservedAbsoluteData_00497718[576] = {
-    0, 0, 0, 0, 0, 0, 0, 0, 83, 0, 0, 0, 12, 0, 0, 0,
-    0, 0, 0, 0, 12, 0, 0, 0, 70, 0, 0, 0, 12, 0, 0, 0,
-    0, 0, 0, 0, 24, 0, 0, 0, 27, 0, 0, 0, 12, 0, 0, 0,
-    0, 0, 0, 0, 36, 0, 0, 0, 78, 0, 0, 0, 64, 0, 0, 0,
-    0, 0, 0, 0, 100, 0, 0, 0, 22, 0, 0, 0, 39, 0, 0, 0,
-    22, 0, 0, 0, 100, 0, 0, 0, 22, 0, 0, 0, 39, 0, 0, 0,
-    44, 0, 0, 0, 100, 0, 0, 0, 22, 0, 0, 0, 39, 0, 0, 0,
-    66, 0, 0, 0, 100, 0, 0, 0, 22, 0, 0, 0, 39, 0, 0, 0,
-    88, 0, 0, 0, 100, 0, 0, 0, 22, 0, 0, 0, 39, 0, 0, 0,
-    110, 0, 0, 0, 100, 0, 0, 0, 22, 0, 0, 0, 39, 0, 0, 0,
-    132, 0, 0, 0, 100, 0, 0, 0, 22, 0, 0, 0, 39, 0, 0, 0,
-    154, 0, 0, 0, 100, 0, 0, 0, 22, 0, 0, 0, 39, 0, 0, 0,
-    176, 0, 0, 0, 100, 0, 0, 0, 22, 0, 0, 0, 39, 0, 0, 0,
-    0, 0, 0, 0, 139, 0, 0, 0, 46, 0, 0, 0, 44, 0, 0, 0,
-    83, 0, 0, 0, 0, 0, 0, 0, 32, 0, 0, 0, 32, 0, 0, 0,
-    115, 0, 0, 0, 0, 0, 0, 0, 32, 0, 0, 0, 32, 0, 0, 0,
-    147, 0, 0, 0, 0, 0, 0, 0, 32, 0, 0, 0, 32, 0, 0, 0,
-    179, 0, 0, 0, 0, 0, 0, 0, 32, 0, 0, 0, 32, 0, 0, 0,
-    211, 0, 0, 0, 0, 0, 0, 0, 32, 0, 0, 0, 32, 0, 0, 0,
-    104, 0, 0, 0, 32, 0, 0, 0, 32, 0, 0, 0, 32, 0, 0, 0,
-    136, 0, 0, 0, 32, 0, 0, 0, 32, 0, 0, 0, 32, 0, 0, 0,
-    168, 0, 0, 0, 32, 0, 0, 0, 32, 0, 0, 0, 32, 0, 0, 0,
-    104, 0, 0, 0, 64, 0, 0, 0, 32, 0, 0, 0, 32, 0, 0, 0,
-    136, 0, 0, 0, 64, 0, 0, 0, 32, 0, 0, 0, 32, 0, 0, 0,
-    168, 0, 0, 0, 64, 0, 0, 0, 32, 0, 0, 0, 32, 0, 0, 0,
-    200, 0, 0, 0, 64, 0, 0, 0, 32, 0, 0, 0, 32, 0, 0, 0,
-    109, 0, 0, 0, 139, 0, 0, 0, 14, 0, 0, 0, 14, 0, 0, 0,
-    46, 0, 0, 0, 159, 0, 0, 0, 21, 0, 0, 0, 58, 0, 0, 0,
-    46, 0, 0, 0, 139, 0, 0, 0, 21, 0, 0, 0, 20, 0, 0, 0,
-    88, 0, 0, 0, 139, 0, 0, 0, 21, 0, 0, 0, 20, 0, 0, 0,
-    0, 0, 0, 0, 139, 0, 0, 0, 9, 0, 0, 0, 100, 0, 0, 0,
-    9, 0, 0, 0, 139, 0, 0, 0, 12, 0, 0, 0, 17, 0, 0, 0,
-    9, 0, 0, 0, 207, 0, 0, 0, 10, 0, 0, 0, 19, 0, 0, 0,
-    123, 0, 0, 0, 139, 0, 0, 0, 104, 0, 0, 0, 33, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 28, 0, 0, 0, 28, 0, 0, 0,
-    127, 0, 0, 0, 0, 0, 0, 0, 20, 0, 0, 0, 18, 0, 0, 0,
-};
-// GLOBAL: FUNWIN 0x00497958
-unsigned char g_FtObservedAbsoluteData_00497958[592] = {
-    0, 0, 0, 0, 0, 0, 0, 0, 161, 0, 0, 0, 24, 0, 0, 0,
-    0, 0, 0, 0, 24, 0, 0, 0, 129, 0, 0, 0, 24, 0, 0, 0,
-    0, 0, 0, 0, 48, 0, 0, 0, 64, 0, 0, 0, 24, 0, 0, 0,
-    0, 0, 0, 0, 72, 0, 0, 0, 157, 0, 0, 0, 130, 0, 0, 0,
-    0, 0, 0, 0, 56, 0, 0, 0, 45, 0, 0, 0, 76, 0, 0, 0,
-    45, 0, 0, 0, 56, 0, 0, 0, 45, 0, 0, 0, 76, 0, 0, 0,
-    90, 0, 0, 0, 56, 0, 0, 0, 45, 0, 0, 0, 76, 0, 0, 0,
-    135, 0, 0, 0, 56, 0, 0, 0, 45, 0, 0, 0, 76, 0, 0, 0,
-    180, 0, 0, 0, 56, 0, 0, 0, 45, 0, 0, 0, 76, 0, 0, 0,
-    0, 0, 0, 0, 132, 0, 0, 0, 45, 0, 0, 0, 76, 0, 0, 0,
-    45, 0, 0, 0, 132, 0, 0, 0, 45, 0, 0, 0, 76, 0, 0, 0,
-    90, 0, 0, 0, 132, 0, 0, 0, 45, 0, 0, 0, 76, 0, 0, 0,
-    135, 0, 0, 0, 132, 0, 0, 0, 45, 0, 0, 0, 76, 0, 0, 0,
-    0, 0, 0, 0, 139, 0, 0, 0, 46, 0, 0, 0, 44, 0, 0, 0,
-    83, 0, 0, 0, 0, 0, 0, 0, 32, 0, 0, 0, 32, 0, 0, 0,
-    115, 0, 0, 0, 0, 0, 0, 0, 32, 0, 0, 0, 32, 0, 0, 0,
-    147, 0, 0, 0, 0, 0, 0, 0, 32, 0, 0, 0, 32, 0, 0, 0,
-    179, 0, 0, 0, 0, 0, 0, 0, 32, 0, 0, 0, 32, 0, 0, 0,
-    211, 0, 0, 0, 0, 0, 0, 0, 32, 0, 0, 0, 32, 0, 0, 0,
-    104, 0, 0, 0, 32, 0, 0, 0, 32, 0, 0, 0, 32, 0, 0, 0,
-    136, 0, 0, 0, 32, 0, 0, 0, 32, 0, 0, 0, 32, 0, 0, 0,
-    168, 0, 0, 0, 32, 0, 0, 0, 32, 0, 0, 0, 32, 0, 0, 0,
-    104, 0, 0, 0, 64, 0, 0, 0, 32, 0, 0, 0, 32, 0, 0, 0,
-    136, 0, 0, 0, 64, 0, 0, 0, 32, 0, 0, 0, 32, 0, 0, 0,
-    168, 0, 0, 0, 64, 0, 0, 0, 32, 0, 0, 0, 32, 0, 0, 0,
-    200, 0, 0, 0, 64, 0, 0, 0, 32, 0, 0, 0, 32, 0, 0, 0,
-    0, 0, 0, 0, 202, 0, 0, 0, 29, 0, 0, 0, 29, 0, 0, 0,
-    161, 0, 0, 0, 88, 0, 0, 0, 45, 0, 0, 0, 111, 0, 0, 0,
-    161, 0, 0, 0, 0, 0, 0, 0, 45, 0, 0, 0, 44, 0, 0, 0,
-    161, 0, 0, 0, 44, 0, 0, 0, 45, 0, 0, 0, 44, 0, 0, 0,
-    0, 0, 0, 0, 139, 0, 0, 0, 9, 0, 0, 0, 100, 0, 0, 0,
-    9, 0, 0, 0, 139, 0, 0, 0, 12, 0, 0, 0, 17, 0, 0, 0,
-    9, 0, 0, 0, 207, 0, 0, 0, 10, 0, 0, 0, 19, 0, 0, 0,
-    123, 0, 0, 0, 139, 0, 0, 0, 104, 0, 0, 0, 33, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 56, 0, 0, 0, 56, 0, 0, 0,
-    83, 0, 0, 0, 0, 0, 0, 0, 44, 0, 0, 0, 38, 0, 0, 0,
-    236, 0, 0, 0, 0, 0, 0, 0, 20, 0, 0, 0, 20, 0, 0, 0,
-};
+/* Origine : 0x004974D8 g_FtObservedAbsoluteData_004974D8. */
+/** Rectangles du tableau de bord S_PAN (configuration de rendu 0) : quadruplets lus par la
+ *  préparation de l'interface de course. */
+int32_t g_race_panel_layout_s[144] = {
+        0, 0, 55, 8, 0, 8, 42, 8, 0, 16, 23, 8,
+        0, 24, 41, 33, 0, 57, 13, 22, 13, 57, 13, 22,
+        26, 57, 13, 22, 39, 57, 13, 22, 52, 57, 13, 22,
+        65, 57, 13, 22, 78, 57, 13, 22, 91, 57, 13, 22,
+        104, 57, 13, 22, 0, 75, 24, 22, 54, 0, 16, 16,
+        70, 0, 16, 16, 86, 0, 16, 16, 102, 0, 16, 16,
+        118, 0, 16, 16, 54, 16, 16, 16, 70, 16, 16, 16,
+        86, 16, 16, 16, 54, 32, 16, 16, 70, 32, 16, 16,
+        86, 32, 16, 16, 102, 32, 16, 16, 0, 79, 8, 8,
+        21, 89, 10, 29, 21, 79, 10, 10, 31, 79, 10, 10,
+        21, 89, 10, 29, 0, 87, 7, 9, 0, 0, 1, 1,
+        123, 139, 104, 33, 0, 0, 14, 14, 127, 0, 20, 18
+    };
+/* Origine : 0x00497718 g_FtObservedAbsoluteData_00497718. */
+/** Rectangles du tableau de bord N_PAN (configuration de rendu 1). */
+int32_t g_race_panel_layout_n[144] = {
+        0, 0, 83, 12, 0, 12, 70, 12, 0, 24, 27, 12,
+        0, 36, 78, 64, 0, 100, 22, 39, 22, 100, 22, 39,
+        44, 100, 22, 39, 66, 100, 22, 39, 88, 100, 22, 39,
+        110, 100, 22, 39, 132, 100, 22, 39, 154, 100, 22, 39,
+        176, 100, 22, 39, 0, 139, 46, 44, 83, 0, 32, 32,
+        115, 0, 32, 32, 147, 0, 32, 32, 179, 0, 32, 32,
+        211, 0, 32, 32, 104, 32, 32, 32, 136, 32, 32, 32,
+        168, 32, 32, 32, 104, 64, 32, 32, 136, 64, 32, 32,
+        168, 64, 32, 32, 200, 64, 32, 32, 109, 139, 14, 14,
+        46, 159, 21, 58, 46, 139, 21, 20, 88, 139, 21, 20,
+        0, 139, 9, 100, 9, 139, 12, 17, 9, 207, 10, 19,
+        123, 139, 104, 33, 0, 0, 28, 28, 127, 0, 20, 18
+    };
+/* Origine : 0x00497958 g_FtObservedAbsoluteData_00497958. */
+/** Rectangles du tableau de bord H_PAN (configuration de rendu 2). */
+int32_t g_race_panel_layout_h[144] = {
+        0, 0, 161, 24, 0, 24, 129, 24, 0, 48, 64, 24,
+        0, 72, 157, 130, 0, 56, 45, 76, 45, 56, 45, 76,
+        90, 56, 45, 76, 135, 56, 45, 76, 180, 56, 45, 76,
+        0, 132, 45, 76, 45, 132, 45, 76, 90, 132, 45, 76,
+        135, 132, 45, 76, 0, 139, 46, 44, 83, 0, 32, 32,
+        115, 0, 32, 32, 147, 0, 32, 32, 179, 0, 32, 32,
+        211, 0, 32, 32, 104, 32, 32, 32, 136, 32, 32, 32,
+        168, 32, 32, 32, 104, 64, 32, 32, 136, 64, 32, 32,
+        168, 64, 32, 32, 200, 64, 32, 32, 0, 202, 29, 29,
+        161, 88, 45, 111, 161, 0, 45, 44, 161, 44, 45, 44,
+        0, 139, 9, 100, 9, 139, 12, 17, 9, 207, 10, 19,
+        123, 139, 104, 33, 0, 0, 56, 56, 83, 0, 44, 38
+    };
+/* Origine : 0x00497B98 g_FtObservedAbsoluteData_00497958. */
+/** Descripteur de la cible de rendu par défaut (quatre mots), publié à l'initialisation des
+ *  graphismes. */
+int32_t g_race_default_render_target_descriptor[4] = { 236, 0, 20, 20 };
 /* Origine : 0x00497BA8 g_FtRaceRenderConfigurationPreset0. */
 int32_t g_race_render_configuration_preset0[8] = {
     15, 32, 42, 52, 4, -20, -18, -11
@@ -1025,77 +1010,64 @@ int32_t g_race_render_configuration_preset1[8] = {
 int32_t g_race_render_configuration_preset2[8] = {
     40, 98, 124, 150, 16, -80, -88, -56
 };
-// GLOBAL: FUNWIN 0x00497C08
-unsigned char g_FtObservedAbsoluteData_00497C08[112] = {
-    24, 0, 0, 0, 4, 0, 0, 0, 229, 255, 255, 255, 243, 255, 255, 255,
-    219, 255, 255, 255, 215, 255, 255, 255, 224, 255, 255, 255, 229, 255, 255, 255,
-    237, 255, 255, 255, 232, 255, 255, 255, 240, 255, 255, 255, 1, 0, 0, 0,
-    12, 0, 0, 0, 244, 255, 255, 255, 186, 255, 255, 255, 244, 255, 255, 255,
-    178, 255, 255, 255, 246, 255, 255, 255, 212, 255, 255, 255, 250, 255, 255, 255,
-    14, 0, 0, 0, 155, 255, 255, 255, 14, 0, 0, 0, 206, 255, 255, 255,
-    96, 0, 0, 0, 30, 0, 0, 0, 59, 255, 255, 255, 1, 0, 0, 0,
-};
-// GLOBAL: FUNWIN 0x00497C78
-unsigned char g_FtObservedAbsoluteData_00497C78[112] = {
-    33, 0, 0, 0, 8, 0, 0, 0, 201, 255, 255, 255, 228, 255, 255, 255,
-    183, 255, 255, 255, 168, 255, 255, 255, 187, 255, 255, 255, 194, 255, 255, 255,
-    213, 255, 255, 255, 200, 255, 255, 255, 219, 255, 255, 255, 3, 0, 0, 0,
-    26, 0, 0, 0, 233, 255, 255, 255, 126, 255, 255, 255, 233, 255, 255, 255,
-    106, 255, 255, 255, 237, 255, 255, 255, 177, 255, 255, 255, 249, 255, 255, 255,
-    14, 0, 0, 0, 155, 255, 255, 255, 14, 0, 0, 0, 206, 255, 255, 255,
-    96, 0, 0, 0, 30, 0, 0, 0, 80, 255, 255, 255, 1, 0, 0, 0,
-};
-// GLOBAL: FUNWIN 0x00497CE8
+/* Origine : 0x00497C08 g_FtObservedAbsoluteData_00497C08. */
+/** Positions de l'interface de course pour la configuration de rendu 0 (28 mots). */
+int32_t g_race_hud_configuration_s[28] = {
+        24, 4, -27, -13, -37, -41, -32, -27, -19, -24, -16, 1,
+        12, -12, -70, -12, -78, -10, -44, -6, 14, -101, 14, -50,
+        96, 30, -197, 1
+    };
+/* Origine : 0x00497C78 g_FtObservedAbsoluteData_00497C78. */
+/** Positions de l'interface de course pour la configuration de rendu 1 (28 mots). */
+int32_t g_race_hud_configuration_n[28] = {
+        33, 8, -55, -28, -73, -88, -69, -62, -43, -56, -37, 3,
+        26, -23, -130, -23, -150, -19, -79, -7, 14, -101, 14, -50,
+        96, 30, -176, 1
+    };
 /* The block observed at 0x00497D54 starts at offset 108. */
-unsigned char g_FtObservedAbsoluteData_00497CE8[752] = {
-    66, 0, 0, 0, 12, 0, 0, 0, 146, 255, 255, 255, 200, 255, 255, 255,
-    110, 255, 255, 255, 80, 255, 255, 255, 118, 255, 255, 255, 131, 255, 255, 255,
-    169, 255, 255, 255, 146, 255, 255, 255, 184, 255, 255, 255, 6, 0, 0, 0,
-    52, 0, 0, 0, 210, 255, 255, 255, 252, 254, 255, 255, 210, 255, 255, 255,
-    208, 254, 255, 255, 218, 255, 255, 255, 100, 255, 255, 255, 246, 255, 255, 255,
-    28, 0, 0, 0, 54, 255, 255, 255, 28, 0, 0, 0, 206, 255, 255, 255,
-    96, 0, 0, 0, 60, 0, 0, 0, 160, 254, 255, 255, 2, 0, 0, 0,
-    0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0,
-    4, 0, 0, 0, 5, 0, 0, 0, 6, 0, 0, 0, 7, 0, 0, 0,
-    8, 0, 0, 0, 9, 0, 0, 0, 10, 0, 0, 0, 11, 0, 0, 0,
-    12, 0, 0, 0, 13, 0, 0, 0, 14, 0, 0, 0, 15, 0, 0, 0,
-    16, 0, 0, 0, 17, 0, 0, 0, 18, 0, 0, 0, 19, 0, 0, 0,
-    0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0,
-    4, 0, 0, 0, 5, 0, 0, 0, 6, 0, 0, 0, 7, 0, 0, 0,
-    8, 0, 0, 0, 9, 0, 0, 0, 10, 0, 0, 0, 11, 0, 0, 0,
-    12, 0, 0, 0, 13, 0, 0, 0, 14, 0, 0, 0, 15, 0, 0, 0,
-    16, 0, 0, 0, 17, 0, 0, 0, 18, 0, 0, 0, 19, 0, 0, 0,
-    0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0,
-    4, 0, 0, 0, 5, 0, 0, 0, 6, 0, 0, 0, 7, 0, 0, 0,
-    8, 0, 0, 0, 9, 0, 0, 0, 10, 0, 0, 0, 11, 0, 0, 0,
-    12, 0, 0, 0, 13, 0, 0, 0, 14, 0, 0, 0, 15, 0, 0, 0,
-    16, 0, 0, 0, 17, 0, 0, 0, 18, 0, 0, 0, 19, 0, 0, 0,
-    1, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0,
-    5, 0, 0, 0, 4, 0, 0, 0, 7, 0, 0, 0, 6, 0, 0, 0,
-    8, 0, 0, 0, 9, 0, 0, 0, 11, 0, 0, 0, 10, 0, 0, 0,
-    12, 0, 0, 0, 13, 0, 0, 0, 14, 0, 0, 0, 15, 0, 0, 0,
-    16, 0, 0, 0, 17, 0, 0, 0, 18, 0, 0, 0, 19, 0, 0, 0,
-    2, 0, 0, 0, 3, 0, 0, 0, 4, 0, 0, 0, 5, 0, 0, 0,
-    6, 0, 0, 0, 6, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0,
-    189, 0, 0, 0, 41, 0, 0, 0, 121, 0, 0, 0, 103, 0, 0, 0,
-    114, 0, 0, 0, 190, 0, 0, 0, 229, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 64, 0, 0, 0, 64, 0, 0, 0,
-    64, 0, 0, 0, 0, 0, 0, 0, 128, 0, 0, 0, 64, 0, 0, 0,
-    128, 0, 0, 0, 0, 0, 0, 0, 192, 0, 0, 0, 64, 0, 0, 0,
-    192, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 64, 0, 0, 0,
-    0, 0, 0, 0, 64, 0, 0, 0, 64, 0, 0, 0, 128, 0, 0, 0,
-    64, 0, 0, 0, 64, 0, 0, 0, 128, 0, 0, 0, 128, 0, 0, 0,
-    128, 0, 0, 0, 64, 0, 0, 0, 192, 0, 0, 0, 128, 0, 0, 0,
-    192, 0, 0, 0, 64, 0, 0, 0, 0, 1, 0, 0, 128, 0, 0, 0,
-    0, 0, 0, 0, 128, 0, 0, 0, 64, 0, 0, 0, 192, 0, 0, 0,
-    64, 0, 0, 0, 128, 0, 0, 0, 128, 0, 0, 0, 192, 0, 0, 0,
-    128, 0, 0, 0, 128, 0, 0, 0, 192, 0, 0, 0, 192, 0, 0, 0,
-    192, 0, 0, 0, 128, 0, 0, 0, 0, 1, 0, 0, 192, 0, 0, 0,
-    0, 0, 0, 0, 192, 0, 0, 0, 64, 0, 0, 0, 0, 1, 0, 0,
-    64, 0, 0, 0, 192, 0, 0, 0, 128, 0, 0, 0, 0, 1, 0, 0,
-    128, 0, 0, 0, 192, 0, 0, 0, 192, 0, 0, 0, 0, 1, 0, 0,
-    192, 0, 0, 0, 192, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0
-};
+/* Origine : 0x00497CE8 g_FtObservedAbsoluteData_00497CE8. */
+/** Positions de l'interface de course pour la configuration de rendu 2 (28 mots). */
+int32_t g_race_hud_configuration_h[28] = {
+        66, 12, -110, -56, -146, -176, -138, -125, -87, -110, -72, 6,
+        52, -46, -260, -46, -304, -38, -156, -10, 28, -202, 28, -50,
+        96, 60, -352, 2
+    };
+/* Origine : 0x00497D58 g_FtObservedAbsoluteData_00497CE8. */
+/** Icône de panneau affichée pour chaque valeur 1 à 20, par niveau de difficulté ; le mode miroir
+ *  (3) échange les paires gauche et droite. */
+int32_t g_race_sign_icon_order_by_difficulty[4][20] = { {
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+        12, 13, 14, 15, 16, 17, 18, 19
+    }, {
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+        12, 13, 14, 15, 16, 17, 18, 19
+    }, {
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+        12, 13, 14, 15, 16, 17, 18, 19
+    }, {
+        1, 0, 3, 2, 5, 4, 7, 6, 8, 9, 11, 10,
+        12, 13, 14, 15, 16, 17, 18, 19
+    } };
+/* Origine : 0x00497E98 g_FtObservedAbsoluteData_00497CE8. */
+/** Piste du CD jouée par défaut sur chaque circuit (réglage cd_track à 0). */
+int32_t g_race_default_cd_track_by_track[8] = { 2, 3, 4, 5, 6, 6, 7, 0 };
+/* Origine : 0x00497EB8 g_FtObservedAbsoluteData_00497CE8. */
+/** Couleur de fond (indice de palette) de chaque circuit dans la présentation hors course. */
+int32_t g_race_track_fill_colours[8] = { 189, 41, 121, 103, 114, 190, 229, 0 };
+/* Origine : 0x00497ED8 g_FtObservedAbsoluteData_00497CE8. */
+/** Cadres de sprite des objets de collision. */
+int32_t g_sim_collision_object_sprite_frames[20] = {
+        0, 0, 64, 64, 64, 0, 128, 64, 128, 0, 192, 64,
+        192, 0, 256, 64, 0, 64, 64, 128
+    };
+/* Origine : 0x00497F28 g_FtObservedAbsoluteData_00497CE8. */
+/** Cadres de sprite des objets dynamiques du genre 7. */
+int32_t g_sim_type7_object_sprite_frames[44] = {
+        64, 64, 128, 128, 128, 64, 192, 128, 192, 64, 256, 128,
+        0, 128, 64, 192, 64, 128, 128, 192, 128, 128, 192, 192,
+        192, 128, 256, 192, 0, 192, 64, 256, 64, 192, 128, 256,
+        128, 192, 192, 256, 192, 192, 256, 256
+    };
 // GLOBAL: FUNWIN 0x00497fd8
 long g_FtActiveCarSurfaceEffectResourceAnchor[36] = {
     0, 0, 64, 64, 64, 0,
@@ -1163,36 +1135,37 @@ unsigned char g_app_flying_parts_flame_frames[256] = {
     128, 0, 0, 0, 192, 0, 0, 0, 192, 0, 0, 0, 0, 1, 0, 0,
     192, 0, 0, 0, 192, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0,
 };
-// GLOBAL: FUNWIN 0x00498388
-uint8_t g_FtObservedInitializedBlock_00498388[208] = {
-    0, 0, 0, 0, 0, 0, 0, 0, 42, 0, 0, 0, 42, 0, 0, 0,
-    42, 0, 0, 0, 0, 0, 0, 0, 84, 0, 0, 0, 42, 0, 0, 0,
-    84, 0, 0, 0, 0, 0, 0, 0, 126, 0, 0, 0, 42, 0, 0, 0,
-    126, 0, 0, 0, 0, 0, 0, 0, 168, 0, 0, 0, 42, 0, 0, 0,
-    0, 0, 0, 0, 42, 0, 0, 0, 42, 0, 0, 0, 84, 0, 0, 0,
-    42, 0, 0, 0, 42, 0, 0, 0, 84, 0, 0, 0, 84, 0, 0, 0,
-    84, 0, 0, 0, 42, 0, 0, 0, 126, 0, 0, 0, 84, 0, 0, 0,
-    126, 0, 0, 0, 42, 0, 0, 0, 168, 0, 0, 0, 84, 0, 0, 0,
-    33, 0, 0, 0, 84, 0, 0, 0, 66, 0, 0, 0, 117, 0, 0, 0,
-    0, 0, 0, 0, 148, 0, 0, 0, 33, 0, 0, 0, 181, 0, 0, 0,
-    1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 64, 0, 0, 0, 64, 0, 0, 0, 0, 0, 0
-};
-// GLOBAL: FUNWIN 0x00498458
-uint8_t g_FtObservedAbsoluteData_00498458[8] = {
-    156, 255, 99, 0, 156, 255, 99, 0
-};
+/* Origine : 0x00498388 g_FtObservedInitializedBlock_00498388. */
+/** Deux suites de cadres de sprite des particules émises par les voitures. */
+int32_t g_sim_car_particle_frames[2][16] = { {
+        0, 0, 42, 42, 42, 0, 84, 42, 84, 0, 126, 42,
+        126, 0, 168, 42
+    }, {
+        0, 42, 42, 84, 42, 42, 84, 84, 84, 42, 126, 84,
+        126, 42, 168, 84
+    } };
+/* Origine : 0x00498408 g_FtObservedInitializedBlock_00498388. */
+/** Cadre de sprite lu par aucun code. */
+int32_t g_sim_unused_particle_frame[4] = { 33, 84, 66, 117 };
+/* Origine : 0x00498418 g_FtObservedInitializedBlock_00498388. */
+/** Cadre de sprite unique des particules projetées au hasard par les voitures. */
+int32_t g_sim_single_particle_frame[4] = { 0, 148, 33, 181 };
+/* Origine : 0x00498428 g_FtObservedInitializedBlock_00498388. */
+/** Descripteur des objets d'éclat de lentille (lens flare) créés avec les objets du monde. */
+int32_t g_world_lens_flare_object_descriptor[12] = { 1, 1, 0, 0, 0, 7, 0, 0, 0, 16384, 16384, 0 };
+/* Origine : 0x00498458 g_FtObservedAbsoluteData_00498458. */
+/** Largeur et hauteur de la vue de course multipliées par 500, écrites à la configuration des vues
+ *  et lues par aucun code. */
+int32_t g_race_unread_viewport_extents[2] = { 6553500, 6553500 };
 /* Origine : 0x00498460 g_FtTrackWorldFrameIntervals. */
 int32_t g_track_world_frame_intervals[7] = { 6, 20, 2, 4, 12, 9, 12 };
-// GLOBAL: FUNWIN 0x00498480
-long g_FtObservedInitializedBlock_00498480[38] = {
-    0, 1, 2, 3, 4, 0, 0, 3,
-    2, 0, 4, 1, 5, 0, 4, 3,
-    5, 1, 0, 2, 6, 5, 0, 4,
-    6, 2, 1, 3, 0, 0, 22848, 31581,
-    0, 0, 0, 0, 0, 0
-};
+/* Origine : 0x00498480 g_FtObservedInitializedBlock_00498480. */
+/** Ordre des circuits du championnat (4 niveaux × 7 circuits), lu à l'indice difficulté × 7 +
+ *  circuit. */
+int32_t g_race_track_order_by_difficulty[4][7] = { { 0, 1, 2, 3, 4, 0, 0 }, { 3, 2, 0, 4, 1, 5, 0 }, { 4, 3, 5, 1, 0, 2, 6 }, { 5, 0, 4, 6, 2, 1, 3 } };
+/* Origine : 0x004984F0 g_FtObservedInitializedBlock_00498480. */
+/** Dix mots après l'ordre des circuits, lus par aucun code. */
+int32_t g_race_unused_after_track_order[10] = { 0, 0, 22848, 31581, 0, 0, 0, 0, 0, 0 };
 /* Same layout as FtCarSoundReferencePartial in car_simulation_runtime.h. */
 typedef struct FtCarSoundTrackReference {
     float position_00;
@@ -1235,23 +1208,30 @@ FtSoftwareRenderParameters g_software_render_parameters = {
     0, 0, 0, 0, 0, 0, 319, 199
 };
 
-// GLOBAL: FUNWIN 0x00525E5C
-int32_t g_FtGameStateByOffset525E5C;
+/* Origine : 0x00525E5C g_FtGameStateByOffset525E5C. */
+/** Course en cours : la boucle de jeu avance la simulation et le rendu de la course. */
+int32_t g_game_is_race_running;
 
-// GLOBAL: FUNWIN 0x0054F9C8
-long g_FtObservedAbsoluteData_0054F9C8;
+/* Origine : 0x0054F9C8 g_FtObservedAbsoluteData_0054F9C8. */
+/** Mis à 1 au retour aux menus après une course, à 0 au lancement d'une course ; lu par aucun code. */
+long g_game_is_back_from_race;
 
-// GLOBAL: FUNWIN 0x00553290
-int32_t g_FtGameStateByOffset553290;
+/* Origine : 0x00553290 g_FtGameStateByOffset553290. */
+/** Étape du chargement de course : 1 mémoire et niveau, 2 objets du monde, 3 surface ; 0 hors
+ *  chargement. */
+int32_t g_game_race_loading_step;
 
-// GLOBAL: FUNWIN 0x00563BF4
-int32_t g_FtGameStateByOffset563BF4;
+/* Origine : 0x00563BF4 g_FtGameStateByOffset563BF4. */
+/** Fin de course : ressources de session rechargées, puis nouvelle course ou retour aux menus. */
+int32_t g_game_is_race_ending;
 
-// GLOBAL: FUNWIN 0x00563C3C
-int32_t g_FtGameStateByOffset563C3C;
+/* Origine : 0x00563C3C g_FtGameStateByOffset563C3C. */
+/** Menus en cours : la boucle de jeu avance la séquence des menus. */
+int32_t g_game_is_frontend_running;
 
-// GLOBAL: FUNWIN 0x00563DA4
-int32_t g_FtGameStateByOffset563DA4;
+/* Origine : 0x00563DA4 g_FtGameStateByOffset563DA4. */
+/** Menus terminés : les ressources des menus sont libérées avant de lancer la course ou de quitter. */
+int32_t g_game_is_frontend_done;
 
 /* Origine : 0x005A2100 g_FtLookupAlignmentAnchor. */
 unsigned char g_app_lookup_alignment_anchor[131072];
@@ -1266,11 +1246,11 @@ int ft_app_initialize_game_lifecycle(void)
 
     g_game_lifecycle_state = 2;
     zero = 0;
-    g_FtGameStateByOffset563C3C = zero;
-    g_FtGameStateByOffset563DA4 = zero;
-    g_FtGameStateByOffset553290 = zero;
-    g_FtGameStateByOffset525E5C = zero;
-    g_FtGameStateByOffset563BF4 = zero;
+    g_game_is_frontend_running = zero;
+    g_game_is_frontend_done = zero;
+    g_game_race_loading_step = zero;
+    g_game_is_race_running = zero;
+    g_game_is_race_ending = zero;
     g_FtInitializationStatusByOffset54F970 = zero;
     ft_app_initialize_game_core();
     ft_app_finalize_game_initialization();
@@ -1298,54 +1278,54 @@ long ft_app_run_game_frame(void)
         if (ft_gfx_initialize_menu_scene_resources() == 0)
             goto exit_application;
         g_game_lifecycle_state = 0;
-        g_FtGameStateByOffset563DA4 = 0;
-        g_FtGameStateByOffset563C3C = 1;
+        g_game_is_frontend_done = 0;
+        g_game_is_frontend_running = 1;
     }
-    if (g_FtGameStateByOffset563C3C == 1) {
+    if (g_game_is_frontend_running == 1) {
         frontend_result = ft_gfx_update_frontend_sequence_frame();
         if (frontend_result > 1) {
-            g_FtGameStateByOffset563DA4 = 1;
+            g_game_is_frontend_done = 1;
             g_game_lifecycle_state = 0;
-            g_FtGameStateByOffset563C3C = 0;
+            g_game_is_frontend_running = 0;
         }
     } else {
         /* Original reads this uninitialized shared buffer slot in this path. */
         frontend_result = *(long *)(void *)text;
     }
-    if (g_FtGameStateByOffset563DA4 == 1 && ft_gfx_shutdown_game_runtime_resources() != 0) {
+    if (g_game_is_frontend_done == 1 && ft_gfx_shutdown_game_runtime_resources() != 0) {
         if (frontend_result == 2) {
-            g_FtGameStateByOffset553290 = 1;
+            g_game_race_loading_step = 1;
             g_FtRaceParticipantCountByOffset552F28 = 3;
             g_game_lifecycle_state = 0;
-            g_FtGameStateByOffset563C3C = 0;
-            g_FtGameStateByOffset563DA4 = 0;
-            (g_FtObservedAbsoluteData_0054F9C8) = 0;
+            g_game_is_frontend_running = 0;
+            g_game_is_frontend_done = 0;
+            (g_game_is_back_from_race) = 0;
         } else if (frontend_result == 3) {
             goto exit_application;
         }
     }
-    if (g_FtGameStateByOffset553290 == 3) {
+    if (g_game_race_loading_step == 3) {
         g_game_mode7_output_flag = 0;
         ft_app_load_level_surface();
         (*(long *)(void *)(g_FtObservedAbsoluteData_005285C4 + 4)) = 0;
-        (*(long *)(void *)(g_FtObservedAbsoluteData_00494990 + 8)) = 1;
-        g_FtGameStateByOffset553290 = 0;
-        g_FtGameStateByOffset525E5C = 1;
-        g_FtGameStateByOffset563BF4 = 0;
+        g_game_unread_level_surface_flag = 1;
+        g_game_race_loading_step = 0;
+        g_game_is_race_running = 1;
+        g_game_is_race_ending = 0;
     }
-    if (g_FtGameStateByOffset553290 == 2) {
+    if (g_game_race_loading_step == 2) {
         ft_app_initialize_world_assets_with_progress();
-        g_FtGameStateByOffset553290 = 3;
-        g_FtGameStateByOffset525E5C = 0;
-        g_FtGameStateByOffset563BF4 = 0;
+        g_game_race_loading_step = 3;
+        g_game_is_race_running = 0;
+        g_game_is_race_ending = 0;
     }
-    if (g_FtGameStateByOffset553290 == 1) {
+    if (g_game_race_loading_step == 1) {
         ft_app_initialize_race_session_memory_and_load_level();
-        g_FtGameStateByOffset553290 = 2;
-        g_FtGameStateByOffset525E5C = 0;
-        g_FtGameStateByOffset563BF4 = 0;
+        g_game_race_loading_step = 2;
+        g_game_is_race_running = 0;
+        g_game_is_race_ending = 0;
     }
-    if (g_FtGameStateByOffset525E5C == 1) {
+    if (g_game_is_race_running == 1) {
         ft_render_restore_graphics_surfaces();
         frame_delta = ft_app_compute_frame_delta();
         ft_platform_poll_direct_input_events();
@@ -1490,8 +1470,8 @@ long ft_app_run_game_frame(void)
             }
         }
         now = (long)g_race_elapsed_seconds;
-        if (g_FtObservedAbsoluteData_00494980+5 < now && g_settings_race.is_cd_music_enabled != 0) {
-            g_FtObservedAbsoluteData_00494980 = now;
+        if (g_game_last_cd_music_check_s+5 < now && g_settings_race.is_cd_music_enabled != 0) {
+            g_game_last_cd_music_check_s = now;
             if (ft_audio_is_cd_audio_playing() == 0)
                 ft_audio_play_cd_audio_track(g_FtSelectedCdTrackNumberByOffset552E54);
         }
@@ -1561,24 +1541,24 @@ long ft_app_run_game_frame(void)
         if (g_ui_confirmation_prompt_mode == 1)
             ft_app_render_confirmation_prompt_overlay();
         if ((*(long *)(void *)g_FtObservedAbsoluteData_00563D8C) != 0) {
-            g_FtGameStateByOffset553290 = 0;
-            g_FtGameStateByOffset525E5C = 0;
-            g_FtGameStateByOffset563BF4 = 1;
+            g_game_race_loading_step = 0;
+            g_game_is_race_running = 0;
+            g_game_is_race_ending = 1;
         }
     }
-    if (g_FtGameStateByOffset563BF4 == 1) {
+    if (g_game_is_race_ending == 1) {
         ft_app_reload_session_resources();
         if (g_game_mode7_output_flag == 1) {
-            (g_FtObservedAbsoluteData_0054F9C8) = 0;
-            g_FtGameStateByOffset525E5C = 0;
-            g_FtGameStateByOffset563BF4 = 0;
-            g_FtGameStateByOffset553290 = 1;
+            (g_game_is_back_from_race) = 0;
+            g_game_is_race_running = 0;
+            g_game_is_race_ending = 0;
+            g_game_race_loading_step = 1;
             goto frame_done;
         }
-        (g_FtObservedAbsoluteData_0054F9C8) = 1;
-        g_FtGameStateByOffset553290 = 0;
-        g_FtGameStateByOffset525E5C = 0;
-        g_FtGameStateByOffset563BF4 = 0;
+        (g_game_is_back_from_race) = 1;
+        g_game_race_loading_step = 0;
+        g_game_is_race_running = 0;
+        g_game_is_race_ending = 0;
         g_game_lifecycle_state = 1;
     }
 frame_done:
@@ -1741,12 +1721,12 @@ int ft_app_initialize_game_core(void)
     /* Default render target descriptor: the 16-byte record at 0x00497B98,
        last entry of the observed block starting at 0x00497958. */
     g_FtObservedAbsoluteData_00563C58 =
-        (FtAddress32)(uintptr_t)(g_FtObservedAbsoluteData_00497958 + 576);
+        (FtAddress32)(uintptr_t)((uint8_t *)&g_race_default_render_target_descriptor[0]);
 
     ft_diag_initialize_debug_log();
     g_diag_debug_log_switches.console_output = 0;
     g_diag_debug_log_switches.file_output = 1;
-    ft_diag_debug_log("Fun Tracks version %.2f initiated\n", g_FtObservedAbsoluteData_00494958);
+    ft_diag_debug_log("Fun Tracks version %.2f initiated\n", g_game_version);
     ft_app_load_system_graphics_and_fonts();
 
     for (index = 0; index < 4; ++index) {

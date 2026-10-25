@@ -162,6 +162,6 @@ extern int32_t g_graphics_width;
 extern int32_t g_graphics_height;
 extern int32_t g_graphics_color_depth;
 extern int32_t g_FtGraphicsOptionByOffset4BA6E4;
-extern long g_FtFramePresentationModeByOffset4949A4;
+extern long g_game_frame_presentation_mode;
 extern unsigned char g_FtGraphicsSurfaceStateByOffset50E688[1248];
 #endif

@@ -226,7 +226,7 @@ extern long g_app_observed_car_switch_delay;
 extern FtDoubleLongPair g_sim_current_lap_record_time;
 
 extern long g_car_sound_reference_variant;
-extern long g_FtGameStateByOffset4949C0;
+extern long g_game_unread_cd_audio_word;
 
 extern double g_car_motion_slot_weights[30];
 extern unsigned char g_FtObservedInitializedBlock_00492348[88];
@@ -422,7 +422,7 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtInputButtonBytes ((signed char *)(void *)(g_FtObservedAbsoluteData_004BA9E8 + 32))
 
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionTableByProfile ((const long *)(const void *)((g_FtObservedAbsoluteData_00497CE8 + 108) + 324))
+#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionTableByProfile g_race_default_cd_track_by_track
 
 #define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_RACE_PARTICIPANT_STRIDE 0x4c
 
@@ -647,7 +647,7 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_D(base, off) (*(double *)(void *)((unsigned char *)(void *)(base) + (off)))
 
-#define FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_DYNAMICS_FLAG (g_FtObservedAbsoluteData_004949A0)
+#define FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_DYNAMICS_FLAG (g_game_is_player_catch_up_enabled)
 
 #define FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_CONFIG_DIVISOR (*(double *)(void *)(g_FtObservedAbsoluteData_00492978 + 96 + g_sim_opponent_configuration_index * 8))
 
@@ -1417,7 +1417,6 @@ extern FtAddress32 g_frame_buffer;
 extern unsigned long g_frame_height;
 extern unsigned long g_frame_width;
 extern unsigned char g_FtObservedAbsoluteData_004BA9E8[264];
-extern unsigned char g_FtObservedAbsoluteData_00497CE8[752];
 
 extern void ft_platform_poll_joystick_input_state(void);
 extern long ft_audio_update_cd_audio_status(void);
@@ -1456,7 +1455,7 @@ extern unsigned char g_FtObservedAbsoluteData_005531D0[176];
 extern unsigned char g_FtObservedAbsoluteData_00563D58[8];
 
 extern FtActiveSoundVoicePartial *ft_audio_resolve_sound_voice_handle(long handle);
-extern long g_FtObservedAbsoluteData_004949A0;
+extern long g_game_is_player_catch_up_enabled;
 extern double g_ghost_frame_time;
 extern unsigned char g_FtOpaqueZeroFillRegion_0054F9F0[13200];
 extern unsigned char g_FtObservedInitializedBlock_004924F8[1152];
@@ -1465,7 +1464,6 @@ extern double g_FtRaceControlTimeValueByOffset552E48;
 
 extern uint32_t g_app_active_car_particle_resource_grid[36];
 
-extern unsigned char g_FtObservedInitializedBlock_00498388[208];
 extern unsigned char g_app_flying_parts_smoke_frames[400];
 extern double fmod(double value, double divisor);
 

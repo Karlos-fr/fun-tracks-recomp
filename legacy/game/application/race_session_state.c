@@ -105,7 +105,7 @@ void ft_app_initialize_race_session_state(void)
             302400u);
         /* Preserve the 32-bit address view of the existing buffer global. */
         g_ghost_frame_buffer = (FtAddress32)allocation;
-        g_FtArenaAllocatedByteCountByOffset494960 += 302400u;
+        g_game_arena_allocated_byte_count += 302400u;
         if (g_ghost_frame_buffer == (FtAddress32)zero) {
             ft_app_fatal_out_of_memory();
         }

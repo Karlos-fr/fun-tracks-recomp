@@ -52,12 +52,6 @@ extern long *g_FtObservedAbsoluteData_00563D94;
 extern FtAddress32 g_FtObservedAbsoluteData_00553780;
 extern long g_FtObservedAbsoluteData_00563BF8;
 extern unsigned char g_FtObservedAbsoluteData_005285E0[536];
-extern unsigned char g_FtObservedAbsoluteData_004974D8[];
-extern unsigned char g_FtObservedAbsoluteData_00497718[];
-extern unsigned char g_FtObservedAbsoluteData_00497958[];
-extern unsigned char g_FtObservedAbsoluteData_00497C08[];
-extern unsigned char g_FtObservedAbsoluteData_00497C78[];
-extern unsigned char g_FtObservedAbsoluteData_00497CE8[752];
 extern FtAddress32 g_app_system_graphics_data;
 extern FtAddress32 g_app_system_graphics2_data;
 extern FtAddress32 g_app_pokal_pic_data;
@@ -69,7 +63,7 @@ extern long g_app_observed_car_index;
 extern unsigned char g_FtObservedAbsoluteData_005A20E0[4];
 extern FtAddress32 g_car_state_base;
 extern long g_application_clock_milliseconds;
-extern unsigned long g_FtArenaAllocatedByteCountByOffset494960;
+extern unsigned long g_game_arena_allocated_byte_count;
 extern long g_game_paused;
 extern long g_sim_active_car_count;
 extern long g_FtRemainingRaceParticipantCountByOffset527F24;
@@ -135,9 +129,9 @@ extern long ft_sound_start_positional_sound(
     float y);
 extern long ft_platform_release_tracked_allocation(unsigned long mode, FtAddress32 block);
 extern char g_car_asset_directory_name[32];
-extern char g_FtString00494A50[11][9];
-extern char *g_FtString00494AB4;
-extern char g_FtString00497270[32];
+extern char g_app_car_model_names[11][9];
+extern char *g_app_test_ais_file_name;
+extern char g_app_general_asset_directory_name[32];
 extern unsigned char g_FtObservedAbsoluteData_005532D0[28];
 extern long g_PerCarRecordProcessed[8]; /* 0x00553010 */
 extern unsigned char g_FtObservedAbsoluteData_0058C8A8[4];
@@ -577,6 +571,5 @@ extern int32_t g_sim_participant1_speed_range_flag;
 extern int32_t g_race_speed_range_rule_mode;
 extern long g_FtRaceParticipantCountByOffset5287F8;
 extern unsigned char g_FtObservedAbsoluteData_0058C3B0[4];
-extern unsigned char g_FtObservedInitializedBlock_00497290[32];
 
 #endif

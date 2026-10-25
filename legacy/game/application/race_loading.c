@@ -55,8 +55,8 @@ extern int ft_gfx_present_frame_impl(void);
 
 #define FT_UCHAR_PTR(address) ((unsigned char *)(uintptr_t)(address))
 #define FT_INT_AT(address) (*(int *)(uintptr_t)(address))
-extern char g_FtString00494AC0[];
-extern char g_FtString00495398[];
+extern char g_app_track_names_by_language[];
+extern char g_app_loading_text_by_language[];
 extern FtAddress32 g_FtSessionTrackedAllocationByOffset525E94;
 extern FtAddress32 g_FtColorLookupTableByOffset525E64;
 extern int g_app_shutdown_renderer_handles[];
@@ -69,8 +69,8 @@ extern FtAddress32 g_frame_buffer;
 extern FtAddress32 g_FtRendererStateByOffset568C34;
 extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
 
-#define FT_TRACK_NAME_TEXTS g_FtString00494AC0
-#define FT_LOADING_TEXTS g_FtString00495398
+#define FT_TRACK_NAME_TEXTS g_app_track_names_by_language
+#define FT_LOADING_TEXTS g_app_loading_text_by_language
 #define FT_PERCENT_FORMAT "%s"
 
 #define FT_SOURCE_PICTURE g_FtSessionTrackedAllocationByOffset525E94
@@ -255,14 +255,14 @@ typedef uint32_t FtAddress32;
 
 extern FtAddress32 g_frame_buffer;
 extern FtAddress32 g_FtSessionTrackedAllocationByOffset525E94;
-extern char g_FtString00495398[];
+extern char g_app_loading_text_by_language[];
 extern FtAddress32 g_FtRaceLargeWorkBufferByOffset563D40;
 extern FtAddress32 g_FtRendererStateByOffset568C34;
 
 #define g_FtSourcePictureBase g_FtSessionTrackedAllocationByOffset525E94
 #define g_FtFontSlot g_app_system_font_handles[1]
 #define g_FtSelectedTextRecord g_settings_race.language
-#define g_FtTextRecordTable g_FtString00495398
+#define g_FtTextRecordTable g_app_loading_text_by_language
 #define g_FtCompositeSource g_FtRaceLargeWorkBufferByOffset563D40
 #define g_FtCompositeLookup g_FtRendererStateByOffset568C34
 #define FT_LOADING_FRAME_WIDTH ((long)g_frame_width)
@@ -360,7 +360,7 @@ extern void ft_app_load_ui_picture_assets(void);
 extern void ft_app_load_selected_track_configuration(void);
 extern int ft_app_load_level_data_bundle(void);
 
-extern uint32_t g_FtArenaAllocatedByteCountByOffset494960;
+extern uint32_t g_game_arena_allocated_byte_count;
 extern int32_t g_graphics_width;
 extern int32_t g_graphics_height;
 extern int32_t g_graphics_color_depth;
@@ -381,7 +381,7 @@ extern FtAddress32 g_FtRenderDataByOffset5C43C0;
 extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
-    g_FtArenaAllocatedByteCountByOffset494960
+    g_game_arena_allocated_byte_count
 #define FT_CANNOT_USE_GRAPHICS_MODE_MESSAGE "Cannot use this graphics mode.\n"
 #define FT_LEVEL_POS_FORMAT "LEVELS\\%s%s.POS"
 #define FT_LEVEL_TAB_FORMAT "LEVELS\\%s%s.TAB"
@@ -545,7 +545,7 @@ extern long ft_audio_play_cd_audio_track(long track_number);
 extern double ft_app_compute_frame_delta(void);
 extern void ft_app_reset_race_timing_state(void);
 
-extern unsigned long g_FtArenaAllocatedByteCountByOffset494960;
+extern unsigned long g_game_arena_allocated_byte_count;
 extern int g_app_pending_multiplayer_event_code;
 extern int g_app_pending_multiplayer_participant_index;
 extern double g_FtRaceControlTimeValueByOffset552E48;
@@ -562,7 +562,7 @@ extern int g_app_host_restart_notification_age;
 extern int g_FtSessionEntryFlags5C3240[237];
 extern FtAddress32 g_world_spatial_object_pool;
 
-#define FT_ARENA_ALLOCATED_BYTES g_FtArenaAllocatedByteCountByOffset494960
+#define FT_ARENA_ALLOCATED_BYTES g_game_arena_allocated_byte_count
 #define FT_LEVEL_SURFACE_FORMAT "LEVELS\\%s%s.SRF"
 #define FT_CD_AUDIO_MEDIA_PRESENT (*(int *)&g_cd_audio_state_storage)
 #define FT_VOLATILE_CD_AUDIO_MEDIA_PRESENT \
@@ -896,16 +896,16 @@ void ft_app_load_selected_track_configuration(void)
     int remaining_participants;
     long *control_type;
 
-    file = open(g_FtObservedPointer_00494AB8, 32768);
+    file = open(g_app_settings_file_name, 32768);
     if (file < 0) {
-        ft_diag_debug_log("Error while trying to read %s\n", g_FtObservedPointer_00494AB8);
+        ft_diag_debug_log("Error while trying to read %s\n", g_app_settings_file_name);
         _exit(1);
     }
-    file_size = ft_file_get_file_size_by_path(g_FtObservedPointer_00494AB8);
+    file_size = ft_file_get_file_size_by_path(g_app_settings_file_name);
     close(file);
     /* Bizarrerie d'origine : le fichier est lu en entier, quelle que soit sa taille ; un fichier
      * de plus de 1 431 octets déborderait de g_settings_race. */
-    if (ft_file_read_exact_file_slice_at_offset(g_FtObservedPointer_00494AB8,
+    if (ft_file_read_exact_file_slice_at_offset(g_app_settings_file_name,
                                    &g_settings_race, file_size, 0) == 0) {
         ft_diag_debug_log("LOAD ERROR\n");
         _exit(1);
@@ -928,7 +928,7 @@ void ft_app_load_selected_track_configuration(void)
         value -= other_value;
         other_value = g_settings_race.track_index;
         value += other_value;
-        g_app_selected_track_index = g_FtObservedInitializedBlock_00498480[value];
+        g_app_selected_track_index = (&g_race_track_order_by_difficulty[0][0])[value];
     }
 
     ft_app_set_selected_track_asset_names();
@@ -970,7 +970,7 @@ void ft_app_load_selected_track_configuration(void)
         value = g_app_selected_track_index;
         third_value = (*(long *)((unsigned char *)&g_cd_audio_state_storage + 0x124));
         g_FtSelectedCdTrackNumberByOffset552E54 =
-            ((long *)((g_FtObservedAbsoluteData_00497CE8 + 108) + 0x144))[value];
+            g_race_default_cd_track_by_track[value];
         if (g_FtSelectedCdTrackNumberByOffset552E54 > third_value) {
             g_FtSelectedCdTrackNumberByOffset552E54 = third_value;
         }
@@ -1022,8 +1022,7 @@ void ft_app_load_selected_track_configuration(void)
             value = FT_CONFIG_WORD(
                 ((long *)&g_settings_race.participant_order[0]),
                 source_offset);
-            FT_CONFIG_WORD(g_FtObservedInitializedBlock_00497290,
-                           source_offset) = value;
+            (*(long *)(void *)((unsigned char *)(((long *)&g_race_participant_start_order[0])) + (source_offset))) = value;
             sprintf(FT_PARTICIPANT(record_offset)->display_name,
                     "%s",
                     (char *)name);
@@ -1300,15 +1299,13 @@ void ft_app_set_selected_track_asset_names(void)
 
 
 /* Defined by game_lifecycle_graphics.c (0x00494AB8). */
-extern char *g_FtObservedPointer_00494AB8;
+extern char *g_app_settings_file_name;
 
 /* Defined by game_lifecycle_graphics.c (0x00494AC0). */
-extern char g_FtString00494AC0[632];
+extern char g_app_track_names_by_language[632];
 
 /* Defined by game_lifecycle_graphics.c (0x00495398). */
-extern char g_FtString00495398[184];
+extern char g_app_loading_text_by_language[184];
 
-/* Defined by game_lifecycle_graphics.c (0x00498480). */
-extern long g_FtObservedInitializedBlock_00498480[38];
 
 /* End of moved data. */

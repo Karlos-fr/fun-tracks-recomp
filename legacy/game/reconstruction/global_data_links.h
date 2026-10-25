@@ -82,6 +82,55 @@ extern int32_t g_race_retry_or_quit_choice;
  *  la caméra fait le tour du circuit. */
 extern int32_t g_race_observed_car_index;
 
+/* --- Tables et réglages définis avec le cycle de vie du jeu (game_lifecycle_graphics.c) ---------- */
+
+/** Réglage de mise au point (0 dans l'original) : à 1, le second jeu d'effets de voiture est émis
+ *  sur toutes les cases de piste. */
+extern int32_t g_game_debug_forces_car_effects;
+/** Réglage de mise au point (0 dans l'original) : affiche les images par seconde en course. */
+extern int32_t g_game_debug_frame_rate_enabled;
+/** Mis à 1 après le chargement de la surface du niveau et lu par aucun code. */
+extern int32_t g_game_unread_level_surface_flag;
+/** Place de départ de chaque participant, recopiée du réglage participant_order au départ. */
+extern int32_t g_race_participant_start_order[8];
+/** Rectangles du tableau de bord S_PAN, N_PAN et H_PAN (configurations de rendu 0, 1 et 2) :
+ *  quadruplets lus par la préparation de l'interface de course. */
+extern int32_t g_race_panel_layout_s[144];
+extern int32_t g_race_panel_layout_n[144];
+extern int32_t g_race_panel_layout_h[144];
+/** Descripteur de la cible de rendu par défaut (quatre mots), publié à l'initialisation. */
+extern int32_t g_race_default_render_target_descriptor[4];
+/** Positions de l'interface de course (28 mots) des configurations de rendu 0, 1 et 2. */
+extern int32_t g_race_hud_configuration_s[28];
+extern int32_t g_race_hud_configuration_n[28];
+extern int32_t g_race_hud_configuration_h[28];
+/** Icône de panneau affichée pour chaque valeur 1 à 20, par niveau de difficulté ; le mode
+ *  miroir (3) échange les paires gauche et droite. */
+extern int32_t g_race_sign_icon_order_by_difficulty[4][20];
+/** Piste du CD jouée par défaut sur chaque circuit (réglage cd_track à 0). */
+extern int32_t g_race_default_cd_track_by_track[8];
+/** Couleur de fond (indice de palette) de chaque circuit dans la présentation hors course. */
+extern int32_t g_race_track_fill_colours[8];
+/** Cadres de sprite des objets de collision. */
+extern int32_t g_sim_collision_object_sprite_frames[20];
+/** Cadres de sprite des objets dynamiques du genre 7. */
+extern int32_t g_sim_type7_object_sprite_frames[44];
+/** Deux suites de cadres de sprite des particules émises par les voitures. */
+extern int32_t g_sim_car_particle_frames[2][16];
+/** Cadre de sprite lu par aucun code. */
+extern int32_t g_sim_unused_particle_frame[4];
+/** Cadre de sprite unique des particules projetées au hasard par les voitures. */
+extern int32_t g_sim_single_particle_frame[4];
+/** Descripteur des objets d'éclat de lentille (lens flare) créés avec les objets du monde. */
+extern int32_t g_world_lens_flare_object_descriptor[12];
+/** Largeur et hauteur de la vue de course multipliées par 500, lues par aucun code. */
+extern int32_t g_race_unread_viewport_extents[2];
+/** Ordre des circuits du championnat (4 niveaux × 7 circuits), lu à l'indice difficulté × 7 +
+ *  circuit. */
+extern int32_t g_race_track_order_by_difficulty[4][7];
+/** Dix mots après l'ordre des circuits, lus par aucun code. */
+extern int32_t g_race_unused_after_track_order[10];
+
 #ifdef __cplusplus
 }
 #endif

@@ -156,7 +156,7 @@ void ft_app_load_ghost_car_recording(void)
         g_ghost_object_transforms = ft_platform_allocate_from_memory_arena(
             g_FtMainMemoryArenaByOffset55307C,
             FT_GHOST_TRANSFORM_BYTES);
-        g_FtArenaAllocatedByteCountByOffset494960 += FT_GHOST_TRANSFORM_BYTES;
+        g_game_arena_allocated_byte_count += FT_GHOST_TRANSFORM_BYTES;
         if (g_ghost_object_transforms == 0) {
             ft_app_fatal_out_of_memory();
         }
@@ -615,11 +615,11 @@ void ReleaseRendererSessionResourcesByOffset420980(void)
 
 /* Car model names, indexed by the participant model number (9 bytes each). */
 /* Defined by game_lifecycle_graphics.c (0x00494A50). */
-extern char g_FtString00494A50[11][9];
+extern char g_app_car_model_names[11][9];
 
 /* Not referenced by the code; kept next to the car names. */
 /* Defined by game_lifecycle_graphics.c (0x00494AB4). */
-extern char *g_FtString00494AB4;
+extern char *g_app_test_ais_file_name;
 
 
 

@@ -6,7 +6,7 @@
 #include "reconstruction/global_data_links.h"
 
 /* Defined by game_lifecycle_graphics.c (0x00493CD0). */
-extern char g_FtObservedInitializedBlock_00493CD0[2032];
+extern char g_sim_lightning_mesh[2032];
 
 /* Origine : 0x00430300 UpdateLightningObject. */
 /*

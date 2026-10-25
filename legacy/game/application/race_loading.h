@@ -45,7 +45,7 @@ extern void _exit(int status);
 extern void ft_app_set_selected_track_asset_names(void);
 extern int sprintf(char *destination, const char *format, ...);
 
-extern char *g_FtObservedPointer_00494AB8;
+extern char *g_app_settings_file_name;
 extern long g_FtCdTrackSelectionByOffset527F6C;
 extern long g_app_selected_track_index;
 extern long g_FtSelectedCdTrackNumberByOffset552E54;
@@ -58,9 +58,6 @@ extern long g_sim_opponent_configuration_index;
 extern long g_sim_active_car_count;
 extern long g_race_cd_music_volume;
 extern FtAddress32 g_race_participant_base;
-extern long g_FtObservedInitializedBlock_00498480[];
-extern unsigned char g_FtObservedAbsoluteData_00497CE8[752];
-extern long g_FtObservedInitializedBlock_00497290[];
 
 // SIZE 0x4C
 typedef struct FtRaceParticipantRecord {

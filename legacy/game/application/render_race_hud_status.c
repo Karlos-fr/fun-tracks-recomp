@@ -357,7 +357,7 @@ void ft_app_render_race_hud_status(long car_index, void *effect_context)
                     if (16 < local_value) {
                         local_value = 16;
                     }
-                    ft_render_software_renderer_dispatch1c(FT_HUD_g_FtHudGaugeIconTable[4+((long *)(g_FtObservedAbsoluteData_00497CE8 + 108))[g_sim_opponent_configuration_index * 20 + local_value]],
+                    ft_render_software_renderer_dispatch1c(FT_HUD_g_FtHudGaugeIconTable[4+g_race_sign_icon_order_by_difficulty[g_sim_opponent_configuration_index][local_value - 1]],
                         position, 0);
                 }
             } else {

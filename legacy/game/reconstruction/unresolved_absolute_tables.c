@@ -1,4 +1,5 @@
 #include "unresolved_absolute_tables.h"
+#include "reconstruction/global_data_links.h"
 
 /* Complete storage blocks retained here until original compilation-unit
  * ownership is established. Caller headers prove use, not ownership.
@@ -11,12 +12,10 @@ extern double g_car_motion_slot_weights[30];
 extern uint8_t g_FtObservedInitializedBlock_004929F8[232];
 
 /* Defined by game_lifecycle_graphics.c (0x00497290). */
-extern uint8_t g_FtObservedInitializedBlock_00497290[32];
 
 /* Defined by game_lifecycle_graphics.c (0x00497D54). */
 
 /* Defined by game_lifecycle_graphics.c (0x00498388). */
-extern uint8_t g_FtObservedInitializedBlock_00498388[208];
 
 // GLOBAL: FUNWIN 0x004BE7D0
 uint8_t g_FtOpaqueZeroFillRegion_004BE7D0[48];
@@ -56,20 +55,14 @@ unsigned char g_FtObservedAbsoluteData_0058C4E0[960];
 long g_PerCarRecordProcessed[8];
 
 /* Defined by game_lifecycle_graphics.c (0x004974D8). */
-extern unsigned char g_FtObservedAbsoluteData_004974D8[576];
 
 /* Defined by game_lifecycle_graphics.c (0x00497718). */
-extern unsigned char g_FtObservedAbsoluteData_00497718[576];
 
 /* Defined by game_lifecycle_graphics.c (0x00497958). */
-extern unsigned char g_FtObservedAbsoluteData_00497958[592];
 
 /* Defined by game_lifecycle_graphics.c (0x00497C08). */
-extern unsigned char g_FtObservedAbsoluteData_00497C08[112];
 
 /* Defined by game_lifecycle_graphics.c (0x00497C78). */
-extern unsigned char g_FtObservedAbsoluteData_00497C78[112];
 
 /* Defined by game_lifecycle_graphics.c (0x00497CE8). */
-extern unsigned char g_FtObservedAbsoluteData_00497CE8[752];
 

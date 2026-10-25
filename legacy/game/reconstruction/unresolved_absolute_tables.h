@@ -1,6 +1,7 @@
 #ifndef FUNTRACKS_UNRESOLVED_ABSOLUTE_TABLES_H
 #define FUNTRACKS_UNRESOLVED_ABSOLUTE_TABLES_H
 #include "base_types.h"
+#include "reconstruction/global_data_links.h"
 
 /* Observed storage retained here while original object ownership remains open. */
 extern int16_t g_track_interaction_configuration[92];
@@ -15,9 +16,6 @@ extern uint8_t g_FtObservedInitializedBlock_0047E4D8[128];
 extern uint8_t g_FtObservedInitializedBlock_00492348[88];
 extern uint8_t g_FtObservedInitializedBlock_004924F8[1152];
 extern uint8_t g_FtObservedInitializedBlock_004929F8[232];
-extern uint8_t g_FtObservedInitializedBlock_00497290[32];
-extern uint8_t g_FtObservedInitializedBlock_00498388[208];
-extern uint8_t g_FtObservedInitializedBlock_00498480[152];
 extern uint8_t g_FtObservedInitializedBlock_00499928[352];
 extern uint8_t g_FtOpaqueZeroFillRegion_004BE7D0[48];
 extern uint8_t g_FtOpaqueZeroFillRegion_0051FB70[8];
@@ -38,12 +36,6 @@ extern char g_direct_play_player_name_buffer[80];
 extern unsigned char g_FtObservedDescriptorBlock_004C5110[32];
 extern unsigned char g_FtObservedResourceRecord_00525640[84];
 extern unsigned char g_FtObservedResourceRecord_005256B8[1332];
-extern unsigned char g_FtObservedAbsoluteData_004974D8[576];
-extern unsigned char g_FtObservedAbsoluteData_00497718[576];
-extern unsigned char g_FtObservedAbsoluteData_00497958[592];
-extern unsigned char g_FtObservedAbsoluteData_00497C08[112];
-extern unsigned char g_FtObservedAbsoluteData_00497C78[112];
-extern unsigned char g_FtObservedAbsoluteData_00497CE8[752];
 extern unsigned char g_app_default_configuration_word_storage[840];
 extern long g_PerCarRecordProcessed[8];
 #endif

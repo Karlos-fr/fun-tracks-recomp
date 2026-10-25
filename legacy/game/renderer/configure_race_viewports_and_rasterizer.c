@@ -4,13 +4,13 @@
  * The rasterizer, presentation and empty-stream helpers that follow have no
  * constant: they stay with it (physically contiguous, 0x0043E7C0-0x0043E82C). */
 #include "renderer/configure_race_viewports_and_rasterizer.h"
+#include "reconstruction/global_data_links.h"
 #include "renderer/software_render_parameters.h"
 
 /* Defined by game_lifecycle_graphics.c (0x004949D0). */
 extern double g_race_view_scale_pairs[8];
 
 /* Defined by game_lifecycle_graphics.c (0x00498458). */
-extern uint8_t g_FtObservedAbsoluteData_00498458[8];
 
 
 /* Origine : 0x0043E3C0 ConfigureRaceViewportsAndRasterizer. */
@@ -76,8 +76,8 @@ void __cdecl ft_gfx_configure_race_viewports_and_rasterizer(void)
         ft_diag_debug_log("Error while initializing lisaGM\n");
         exit(1);
     }
-    (*(int32_t *)g_FtObservedAbsoluteData_00498458) = g_FtWorldRenderWidthScaleByOffset552D80 * 500;
-    (*(int32_t *)(g_FtObservedAbsoluteData_00498458 + 0x4)) = (*(int32_t *)(g_track_region_name + 0x1c)) * 500;
+    g_race_unread_viewport_extents[0] = g_FtWorldRenderWidthScaleByOffset552D80 * 500;
+    g_race_unread_viewport_extents[1] = (*(int32_t *)(g_track_region_name + 0x1c)) * 500;
 }
 
 /*

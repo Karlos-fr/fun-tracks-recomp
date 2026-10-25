@@ -162,4 +162,4 @@ void ft_sim_integrate_active_car_dynamics(long command_value, long mode_flag)
 }
 
 /* Defined by game_lifecycle_graphics.c (0x004949A0). */
-extern long g_FtObservedAbsoluteData_004949A0;
+extern long g_game_is_player_catch_up_enabled;

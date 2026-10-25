@@ -27,7 +27,7 @@ uint8_t g_FtObservedAbsoluteData_0058C3B0[4];
     ((FtRaceRankingCarStatePartial *)(void *) \
         ((unsigned char *)(uintptr_t)g_car_state_base + (offset_)))
 #define FT_FALLBACK_RANK(index_) \
-    (*(long *)(void *)(g_FtObservedInitializedBlock_00497290 + ((index_) * 4)))
+    g_race_participant_start_order[index_]
 #define FT_GHOST_THRESHOLD_WORD(selector_) \
     (*(short *)(void *)((unsigned char *)(uintptr_t)g_ghost_frame_buffer + \
         ((((selector_) << 3) - (selector_)) * 2) + 12))

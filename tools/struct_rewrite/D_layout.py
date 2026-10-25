@@ -352,10 +352,90 @@ class Rewriter:
         def raw(m):
             offset = int(m.group(1))
             self.warnings.append(f"{where(m.start())}: adresse brute {block.old}+{offset:#x}")
+            found = locate(block, offset)
+            if found:
+                f, path, rest = found
+                target = member(block, path) if path else base(block)
+                return f"((uint8_t *)&{target} + {rest})" if rest else f"((uint8_t *)&{target})"
             return f"((uint8_t *)&{base(block)} + {offset:#x})" if offset else f"((uint8_t *)&{base(block)})"
         text = re.sub(B, raw, text)
         text = re.sub(r"\x03(\d+)\x04", lambda m: protected[int(m.group(1))], text)
         return text
+
+
+FORMATS = {"i1": "b", "u1": "B", "i2": "h", "u2": "H", "i4": "i", "u4": "I", "f4": "f", "f8": "d"}
+
+
+def kind_of(type_text: str) -> str | None:
+    t = norm(type_text)
+    if t.endswith("*"):
+        return "u4"
+    return KINDS.get(t)
+
+
+def initializer_bytes(body: str, old_type: str) -> bytes | None:
+    """Octets d'un initialiseur « { 1, 0x2, -3, ... } » lu dans le type d'élément old_type."""
+    import struct
+    kind = kind_of(old_type)
+    if kind is None or '"' in body or "'" in body:
+        return None
+    inner = re.sub(r"/\*.*?\*/|//[^\n]*", "", body.strip()[1:-1], flags=re.S)
+    tokens = [t.strip() for t in inner.replace("{", ",").replace("}", ",").split(",") if t.strip()]
+    out = bytearray()
+    for token in tokens:
+        token = re.sub(r"[uUlL]+$", "", token)
+        if kind.startswith("f"):
+            value = float(token.rstrip("fF"))
+            out += struct.pack("<" + FORMATS[kind], value)
+            continue
+        try:
+            value = int(token, 0)
+        except ValueError:
+            return None
+        size = int(kind[1])
+        out += (value & ((1 << (8 * size)) - 1)).to_bytes(size, "little")
+    return bytes(out)
+
+
+def typed_values(data: bytes, f: Field) -> str:
+    """Initialiseur C du champ f lu dans data (accolades imbriquées selon ses dimensions)."""
+    import struct
+    kind = kind_of(f.ctype)
+    size = f.element_size()
+    count = 1
+    for dim in f.dims:
+        count *= dim
+    values = []
+    for i in range(count):
+        start = f.offset + i * size
+        chunk = data[start:start + size]
+        if len(chunk) < size:
+            chunk = chunk + bytes(size - len(chunk))
+        value = struct.unpack("<" + FORMATS[kind], chunk)[0]
+        if kind.startswith("f"):
+            text = repr(value)
+            values.append(text + ("f" if kind == "f4" else ""))
+        else:
+            values.append(str(value) + ("u" if kind == "u4" and value > 0x7FFFFFFF else ""))
+    if not f.dims:
+        return values[0]
+
+    def nest(items, dims):
+        if len(dims) == 1:
+            if len(items) > 12:
+                rows = [", ".join(items[i:i + 12]) for i in range(0, len(items), 12)]
+                return "{\n        " + ",\n        ".join(rows) + "\n    }"
+            return "{ " + ", ".join(items) + " }"
+        step = len(items) // dims[0]
+        return "{ " + ", ".join(nest(items[i * step:(i + 1) * step], dims[1:]) for i in range(dims[0])) + " }"
+    return nest(values, f.dims)
+
+
+def array_dims(b: Block) -> str:
+    """Dimensions d'un bloc non découpé fait d'un seul champ sans nom (tableau typé)."""
+    if b.fields and len(b.fields) == 1 and not b.fields[0].name:
+        return "".join(f"[{d}]" for d in b.fields[0].dims)
+    return ""
 
 
 def new_names(blocks: list) -> list[str]:
@@ -447,14 +527,42 @@ def run(blocks: list[Block], dry_run: bool = False) -> int:
                 address = int(m.group(2), 16)
                 indent, comments = m.group(1), m.group(3) or ""
                 if not b.split:
-                    return f"{indent}/* Origine : 0x{address:08X} {b.old}. */\n{comments}{b.ctype} {b.new};\n"
+                    return f"{indent}/* Origine : 0x{address:08X} {b.old}. */\n{comments}{b.ctype} {b.new}{array_dims(b)};\n"
                 lines = []
                 for f in b.fields:
                     dims = "".join(f"[{d}]" for d in f.dims)
                     lines.append(f"{indent}/* Origine : 0x{address + f.offset:08X} {b.old}. */\n{f.ctype} {f.name}{dims};\n")
                 return comments + "".join(lines)
-            text = re.sub(r"^([ \t]*)// GLOBAL: FUNWIN (0x[0-9A-Fa-f]{8})[ \t]*\n((?:[ \t]*/\*[^\n]*\*/[ \t]*\n)*)[ \t]*(?!extern)[A-Za-z_][\w \t\*]*\b"
+            comment_lines = r"((?:[ \t]*(?:/\*[^\n]*\*/|//[^\n]*)[ \t]*\n)*)"
+            text = re.sub(r"^([ \t]*)// GLOBAL: FUNWIN (0x[0-9A-Fa-f]{8})[ \t]*\n" + comment_lines + r"[ \t]*(?!extern)[A-Za-z_][\w \t\*]*\b"
                           + re.escape(b.old) + r"[ \t]*(?:\[[^\]\n]*\])*[ \t]*;[^\n]*\n", definition, text, flags=re.M)
+            # Définition initialisée : « type ANCIEN[...] = { ... }; » (octets ou mots du decomp).
+            def initialized(m, b=b):
+                address = int(m.group(2), 16)
+                indent, comments, old_type = m.group(1), m.group(3) or "", norm(m.group(4))
+                data = initializer_bytes(m.group(5), old_type)
+                if data is None:
+                    rewriter.warnings.append(f"{rel}: initialiseur de {b.old} non converti")
+                    return m.group(0)
+                if not b.split:
+                    if b.fields is None or (len(b.fields) == 1 and not b.fields[0].name):
+                        field = b.fields[0] if b.fields else Field("", 0, b.ctype)
+                        value = typed_values(data, field)
+                        return (f"{indent}/* Origine : 0x{address:08X} {b.old}. */\n{comments}"
+                                f"{b.ctype} {b.new}{array_dims(b)} = {value};\n")
+                    parts = [typed_values(data, f) for f in b.fields]
+                    body = ",\n".join("    " + p for p in parts)
+                    return f"{indent}/* Origine : 0x{address:08X} {b.old}. */\n{comments}{b.ctype} {b.new} = {{\n{body}\n}};\n"
+                lines = []
+                for f in b.fields:
+                    dims = "".join(f"[{d}]" for d in f.dims)
+                    lines.append(f"{indent}/* Origine : 0x{address + f.offset:08X} {b.old}. */\n"
+                                 f"{f.ctype} {f.name}{dims} = {typed_values(data, f)};\n")
+                return comments + "".join(lines)
+            text = re.sub(r"^([ \t]*)// GLOBAL: FUNWIN (0x[0-9A-Fa-f]{8})[ \t]*\n" + comment_lines
+                          + r"[ \t]*(?!extern)((?:const[ \t]+)?[A-Za-z_][\w \t\*]*?)[ \t\*]*\b"
+                          + re.escape(b.old) + r"[ \t]*(?:\[[^\]\n]*\])*[ \t]*=[ \t]*(\{[^;]*\})[ \t]*;[^\n]*\n",
+                          initialized, text, flags=re.M)
         visible = visible_declarations(original, by_name, present)
         defs = rewriter.macro_definitions(text, path, by_name)
         for _ in range(4):

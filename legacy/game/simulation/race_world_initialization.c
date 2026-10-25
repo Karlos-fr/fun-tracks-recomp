@@ -60,7 +60,7 @@ void PrepareWorldObjectComponentsByOffset41B350(void)
 #undef FT_WORLD_OBJECT_COMPONENTS
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
-    g_FtArenaAllocatedByteCountByOffset494960
+    g_game_arena_allocated_byte_count
 #define FT_MAIN_MEMORY_ARENA g_FtMainMemoryArenaByOffset55307C
 #define FT_BYTE_LOOKUP_ALLOCATION \
     g_FtRendererByteLookupAllocationByOffset563CF8
@@ -204,7 +204,7 @@ void ft_sim_create_world_objects(void)
     if (g_graphics_mode_selection != 0) g_race_display_mode_code = 7;
     if (ft_scene_initialize_world_spatial_index(51200,51200,1500) == -1) ft_app_fatal_out_of_memory();
     g_sim_animated_object_transforms = ft_platform_allocate_from_memory_arena(g_FtMainMemoryArenaByOffset55307C,FT_PLACEMENT_COUNT * 32);
-    g_FtArenaAllocatedByteCountByOffset494960 = g_FtArenaAllocatedByteCountByOffset494960 + (FT_PLACEMENT_COUNT * 32);
+    g_game_arena_allocated_byte_count = g_game_arena_allocated_byte_count + (FT_PLACEMENT_COUNT * 32);
     if (g_sim_animated_object_transforms == 0) ft_app_fatal_out_of_memory();
     FT_CATEGORY_COUNT = 0;
     g_FtWorldRecordCountByOffset563CF0 = 0;
@@ -293,7 +293,7 @@ next_placement:
 
     if (FT_CATEGORY_COUNT > 0) {
         FT_CATEGORY_BASE = ft_platform_allocate_from_memory_arena(g_FtMainMemoryArenaByOffset55307C,FT_CATEGORY_COUNT*152);
-        g_FtArenaAllocatedByteCountByOffset494960 += FT_CATEGORY_COUNT*152;
+        g_game_arena_allocated_byte_count += FT_CATEGORY_COUNT*152;
         if (FT_CATEGORY_BASE == 0) ft_app_fatal_out_of_memory();
         object_index = 0;
         if (FT_PLACEMENT_COUNT > 0) {
@@ -362,7 +362,7 @@ next_placement:
     }
     if (0 < g_FtWorldRecordCountByOffset563CF0) {
         FT_SOUND_BASE = ft_platform_allocate_from_memory_arena(g_FtMainMemoryArenaByOffset55307C,g_FtWorldRecordCountByOffset563CF0*8);
-        g_FtArenaAllocatedByteCountByOffset494960 += g_FtWorldRecordCountByOffset563CF0*8;
+        g_game_arena_allocated_byte_count += g_FtWorldRecordCountByOffset563CF0*8;
         if (FT_SOUND_BASE == 0) ft_app_fatal_out_of_memory();
         zero = 0;
         object_index = 0;
@@ -391,11 +391,11 @@ next_placement:
     }
     if (g_FtWorldRecordCountByOffset563D78 > 0) {
         FT_KIND_BASE = ft_platform_allocate_from_memory_arena(g_FtMainMemoryArenaByOffset55307C,g_FtWorldRecordCountByOffset563D78*12);
-        g_FtArenaAllocatedByteCountByOffset494960 += g_FtWorldRecordCountByOffset563D78*12;
+        g_game_arena_allocated_byte_count += g_FtWorldRecordCountByOffset563D78*12;
         if (FT_KIND_BASE == 0) ft_app_fatal_out_of_memory();
         if (FT_HELPER_COUNT > 0) {
             FT_HELPER_BASE = ft_platform_allocate_from_memory_arena(g_FtMainMemoryArenaByOffset55307C,FT_HELPER_COUNT*32);
-            g_FtArenaAllocatedByteCountByOffset494960 += FT_HELPER_COUNT*32;
+            g_game_arena_allocated_byte_count += FT_HELPER_COUNT*32;
             if (FT_HELPER_BASE == 0) ft_app_fatal_out_of_memory();
         }
         kind_index = 0;
@@ -412,7 +412,7 @@ next_placement:
                 FT_LONG_AT(FT_KIND_BASE,kind_index*12) = object_index;
                 FT_LONG_AT(FT_KIND_BASE,kind_index*12+4) = FT_PLACEMENT(placement_offset,8)-350;
                 if (FT_LONG_AT(FT_KIND_BASE,kind_index*12+4) == 4 && 0 < FT_HELPER_COUNT) {
-                    if (ft_scene_allocate_world_spatial_object(FT_HELPER_BASE+helper_offset,FT_ADDRESS(g_FtObservedInitializedBlock_00498388,0xa0),3,200,0,-1,0) == -1) {
+                    if (ft_scene_allocate_world_spatial_object(FT_HELPER_BASE+helper_offset,((FtAddress32)(uintptr_t)((uint8_t *)&g_world_lens_flare_object_descriptor[0])),3,200,0,-1,0) == -1) {
                         ft_diag_debug_log("Error while creating lens flaires");
                         exit(1);
                     }
@@ -440,7 +440,7 @@ other_kind:
     }
     if (FT_SECONDARY_COUNT > 0) {
         FT_SECONDARY_BASE = ft_platform_allocate_from_memory_arena(g_FtMainMemoryArenaByOffset55307C,FT_SECONDARY_COUNT*16);
-        g_FtArenaAllocatedByteCountByOffset494960 += FT_SECONDARY_COUNT*16;
+        g_game_arena_allocated_byte_count += FT_SECONDARY_COUNT*16;
         if (FT_SECONDARY_BASE == 0) ft_app_fatal_out_of_memory();
         object_index = 0;
         zero = 0;
@@ -471,20 +471,20 @@ other_kind:
         }
     }
     g_car_world_object_base = ft_platform_allocate_from_memory_arena(g_FtMainMemoryArenaByOffset55307C,g_sim_active_car_count*32);
-    g_FtArenaAllocatedByteCountByOffset494960 += g_sim_active_car_count*32;
+    g_game_arena_allocated_byte_count += g_sim_active_car_count*32;
     if (g_car_world_object_base == 0) ft_app_fatal_out_of_memory();
     FT_NAME_TRANSFORMS = ft_platform_allocate_from_memory_arena(g_FtMainMemoryArenaByOffset55307C,(g_sim_active_car_count+2)*32);
     /* Original accounting omits the two extra arrow records. */
-    g_FtArenaAllocatedByteCountByOffset494960 = g_FtArenaAllocatedByteCountByOffset494960 + (g_sim_active_car_count*32);
+    g_game_arena_allocated_byte_count = g_game_arena_allocated_byte_count + (g_sim_active_car_count*32);
     if (FT_NAME_TRANSFORMS == 0) ft_app_fatal_out_of_memory();
     FT_WHEEL_TRANSFORMS = ft_platform_allocate_from_memory_arena(g_FtMainMemoryArenaByOffset55307C,g_sim_active_car_count*128);
-    g_FtArenaAllocatedByteCountByOffset494960 += g_sim_active_car_count*128;
+    g_game_arena_allocated_byte_count += g_sim_active_car_count*128;
     if (FT_WHEEL_TRANSFORMS == 0) ft_app_fatal_out_of_memory();
     FT_SPECIAL_TRANSFORMS = ft_platform_allocate_from_memory_arena(g_FtMainMemoryArenaByOffset55307C,g_sim_active_car_count*32);
-    g_FtArenaAllocatedByteCountByOffset494960 += g_sim_active_car_count*32;
+    g_game_arena_allocated_byte_count += g_sim_active_car_count*32;
     if (FT_SPECIAL_TRANSFORMS == 0) ft_app_fatal_out_of_memory();
     g_FtCarObjectTransformRecordBaseByOffset552F20 = ft_platform_allocate_from_memory_arena(g_FtMainMemoryArenaByOffset55307C,g_sim_active_car_count*32);
-    g_FtArenaAllocatedByteCountByOffset494960 = g_FtArenaAllocatedByteCountByOffset494960 + (g_sim_active_car_count*32);
+    g_game_arena_allocated_byte_count = g_game_arena_allocated_byte_count + (g_sim_active_car_count*32);
     if (g_FtCarObjectTransformRecordBaseByOffset552F20 == 0) ft_app_fatal_out_of_memory();
     object_index = 0;
     if (g_sim_active_car_count > 0) {

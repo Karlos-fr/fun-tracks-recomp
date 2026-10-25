@@ -85,7 +85,6 @@ extern FtAddress32 g_car_motion_base;
 extern FtAddress32 g_sim_animated_object_transforms;
 extern unsigned char g_FtObservedAbsoluteData_004CD848[64];
 extern long g_FtDynamicEffectCommand[25];
-extern unsigned char g_FtObservedAbsoluteData_00497CE8[752];
 
 
 extern long *BuildCarCollisionSpatialObject412F00(long coordinate_a,
@@ -797,7 +796,7 @@ extern uint8_t g_FtObservedAbsoluteData_005285C4[16];
     ((FtLightningRuntimeRecordPartial *)(uintptr_t) \
         (g_FtDynamicWorldOwnerSlotsByOffset54F994 + ((index_) << 5)))
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND ((int32_t *)g_FtDynamicEffectCommand)
-#define FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_MESH_00493CD0 g_FtObservedInitializedBlock_00493CD0
+#define FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_MESH_00493CD0 g_sim_lightning_mesh
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COARSE_COORDINATE(coordinate_) ((coordinate_) / 1024)
 
 /* update dynamic world object type7 views. */
@@ -1153,11 +1152,10 @@ typedef struct FtEffectSet1CarPartial {
 #pragma pack(pop)
 
 
-extern unsigned char g_FtObservedAbsoluteData_00494990[12];
 extern unsigned char g_FtObservedAbsoluteData_00553300[176];
 extern unsigned char g_FtObservedAbsoluteData_005533B0[176];
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_CARS_4333E0 ((FtEffectSet1CarPartial *)(unsigned long)g_car_state_base)
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_GLOBAL_EFFECT_GATE_4333E0 (*(long *)(void *)g_FtObservedAbsoluteData_00494990)
+#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_GLOBAL_EFFECT_GATE_4333E0 g_game_debug_forces_car_effects
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_X_TABLE_4333E0 ((long *)(void *)g_FtObservedAbsoluteData_00553300)
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_Z_TABLE_4333E0 ((long *)(void *)g_FtObservedAbsoluteData_005533B0)
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_RACE_PARTICIPANT_INDEX_TABLE_4333E0 ((long *)(unsigned long)g_race_participant_base)
@@ -1377,7 +1375,7 @@ extern long g_FtRaceSetupStateByOffset5530A8;
 /* Lightning mesh of ft_sim_update_lightning_object (0x00493CD0, global_data_links.c).
    Declared here, in place of a former unused declaration: moving this name
    elsewhere in the header shifts the codegen of 0042E5A0, 00432BB0, 004307B0. */
-extern char g_FtObservedInitializedBlock_00493CD0[2032];
+extern char g_sim_lightning_mesh[2032];
 extern int32_t g_app_quantized_curve_lookup[200];
 
 /* animated object views. */
