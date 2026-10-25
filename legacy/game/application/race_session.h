@@ -62,7 +62,7 @@ extern long g_application_clock_milliseconds;
 extern unsigned long g_game_arena_allocated_byte_count;
 extern long g_game_paused;
 extern long g_sim_active_car_count;
-extern long g_FtRemainingRaceParticipantCountByOffset527F24;
+extern long g_sim_remaining_participant_count;
 extern long g_race_game_mode;
 extern double g_ghost_frame_time;
 extern long g_app_pending_multiplayer_event_code;
@@ -359,7 +359,7 @@ typedef struct FtGhostRecordingCarPartial {
 #pragma pack(pop)
 
 
-extern int32_t g_FtRaceParticipantCountByOffset5287F8;
+extern int32_t g_sim_track_segment_count;
 
 
 extern int _ftol(void);
@@ -508,7 +508,7 @@ void ft_app_record_active_car_ghost_frame(void);
 extern int32_t g_sim_participant0_speed_range_flag;
 extern int32_t g_sim_participant1_speed_range_flag;
 extern int32_t g_race_speed_range_rule_mode;
-extern long g_FtRaceParticipantCountByOffset5287F8;
+extern long g_sim_track_segment_count;
 extern unsigned char g_race_unread_ghost_comparison[4];
 
 #endif

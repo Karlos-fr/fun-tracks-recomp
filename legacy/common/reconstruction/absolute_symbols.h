@@ -145,7 +145,7 @@ extern FtAddress32 g_car_state_base; /* 0x00563DC0, proven */
 extern FtAddress32 g_car_mesh_asset_table_anchor; /* 0x00563DD0, proven */
 extern FtAddress32 g_car_world_object_base; /* 0x00563DFC, proven */
 extern char g_graphics_error_buffer_anchor[256]; /* 0x0058C3C0, proven_role_not_named */
-extern uint32_t g_car_mesh_buffer_anchor[22000]; /* 0x0058C8B0, proven */
+extern uint32_t g_sim_car_mesh_buffers[22000]; /* 0x0058C8B0, proven */
 extern int32_t g_game_lifecycle_state; /* 0x005C2164, proven */
 extern FtAddress32 g_FtWorkAllocationByOffset5C2DE8; /* 0x005C2DE8, proven_role_not_named */
 extern FtAddress32 g_FtWorkAllocationByOffset5C2DEC; /* 0x005C2DEC, proven_role_not_named */

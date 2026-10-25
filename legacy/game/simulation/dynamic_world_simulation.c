@@ -146,16 +146,16 @@ void ft_sim_update_dynamic_world_objects(void)
         }
     }
 
-    if (FT_DYNAMIC_WORLD_OBJECT_UPDATE_WORLD_RECORD_COUNT_54F954 > 0) {
+    if (FT_DYNAMIC_WORLD_OBJECT_UPDATE_COLLISION_OBJECT_COUNT > 0) {
         ft_sim_update_collision_object();
     }
-    if (FT_DYNAMIC_WORLD_OBJECT_UPDATE_WORLD_RECORD_COUNT_563CF0 > 0) {
+    if (FT_DYNAMIC_WORLD_OBJECT_UPDATE_WORLD_OBJECT_SOUND_COUNT > 0) {
         ft_sim_update_world_object_sound_voices();
     }
-    if (FT_DYNAMIC_WORLD_OBJECT_UPDATE_WORLD_RECORD_COUNT_563D78 > 0) {
+    if (FT_DYNAMIC_WORLD_OBJECT_UPDATE_WORLD_OBJECT_KIND_COUNT > 0) {
         ft_sim_update_dynamic_object_emitters();
     }
-    if (FT_DYNAMIC_WORLD_OBJECT_UPDATE_WORLD_RECORD_COUNT_552F78 > 0) {
+    if (FT_DYNAMIC_WORLD_OBJECT_UPDATE_TRACK_EFFECT_EMITTER_COUNT > 0) {
         ft_sim_update_track_effect_emitters();
     }
 

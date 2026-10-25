@@ -18,7 +18,7 @@ void ft_sim_draw_car_debug_linked_record_markers(int32_t car_index)
     int32_t car_offset;
 
     list_index = 0;
-    if (list_index < g_FtRaceParticipantCountByOffset5287F8) {
+    if (list_index < g_sim_track_segment_count) {
         list_offset = 0;
         do {
             entries = (FtAddress32 *)(uint32_t)
@@ -52,7 +52,7 @@ void ft_sim_draw_car_debug_linked_record_markers(int32_t car_index)
             }
             list_offset += 4;
             ++list_index;
-        } while (list_index < g_FtRaceParticipantCountByOffset5287F8);
+        } while (list_index < g_sim_track_segment_count);
     }
     ft_track_draw_debug_pixel_no_op(160,100,-120);
 }

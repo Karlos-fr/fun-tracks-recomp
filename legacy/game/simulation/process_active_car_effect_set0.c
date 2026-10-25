@@ -686,7 +686,7 @@ void ft_sim_update_transparent_sprite_object(void *object_record, long object_in
         FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].width_30 = 0;
         FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].height_34 = 0;
         ft_scene_initialize_spatial_object(
-            (void *)&((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994))[object_index],
+            (void *)&((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_sim_dynamic_world_owner_slots))[object_index],
             &FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index], state->mesh_field_24, 200, 0, 20, 0);
     }
 
@@ -714,24 +714,24 @@ void ft_sim_update_transparent_sprite_object(void *object_record, long object_in
         (state->width_scale_30 / 32) *
         (FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_WORLD_RENDER_HEIGHT_SCALE / 32);
 
-    ((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994))[object_index].position_x_04 =
+    ((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_sim_dynamic_world_owner_slots))[object_index].position_x_04 =
         state->position_x_04 / 1024;
-    ((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994))[object_index].position_y_08 =
+    ((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_sim_dynamic_world_owner_slots))[object_index].position_y_08 =
         state->position_y_08 / 1024;
-    ((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994))[object_index].position_z_0c =
+    ((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_sim_dynamic_world_owner_slots))[object_index].position_z_0c =
         state->position_z_0c / 1024;
-    ((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994))[object_index].orientation_x_10 = state->orientation_x_48;
-    ((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994))[object_index].orientation_y_14 = state->orientation_y_4c;
-    ((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994))[object_index].orientation_z_18 = state->orientation_z_50;
+    ((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_sim_dynamic_world_owner_slots))[object_index].orientation_x_10 = state->orientation_x_48;
+    ((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_sim_dynamic_world_owner_slots))[object_index].orientation_y_14 = state->orientation_y_4c;
+    ((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_sim_dynamic_world_owner_slots))[object_index].orientation_z_18 = state->orientation_z_50;
 
     {
-        work_value = ((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994))[object_index].linked_1c;
+        work_value = ((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_sim_dynamic_world_owner_slots))[object_index].linked_1c;
         if (work_value != 0) {
-            if (ft_scene_move_world_object(&((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994))[object_index]) != 0) {
+            if (ft_scene_move_world_object(&((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_sim_dynamic_world_owner_slots))[object_index]) != 0) {
                 ft_diag_debug_log("FEL VID LI_MOVEOBJECT TRAN SPRITE\n");
             }
         } else {
-            ft_scene_insert_world_spatial_object(&((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994))[object_index]);
+            ft_scene_insert_world_spatial_object(&((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_sim_dynamic_world_owner_slots))[object_index]);
         }
     }
 
@@ -763,7 +763,7 @@ void ft_sim_update_transparent_sprite_object(void *object_record, long object_in
     state->width_scale_30 = velocity_y;
     ++state->age_54;
     if (state->age_54 >= work_value) {
-        ft_scene_remove_world_spatial_object(&((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994))[object_index]);
+        ft_scene_remove_world_spatial_object(&((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_sim_dynamic_world_owner_slots))[object_index]);
         state->type_00 = 0;
     }
 }

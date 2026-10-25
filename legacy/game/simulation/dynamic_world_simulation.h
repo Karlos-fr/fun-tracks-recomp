@@ -77,7 +77,7 @@ typedef struct FtCollisionContactSnapshot29A40 {
     float magnitude_30;
 } FtCollisionContactSnapshot29A40;
 #pragma pack(pop)
-extern long g_FtWorldRecordCountByOffset54F954;
+extern long g_sim_collision_object_count;
 extern long g_sim_active_car_count;
 extern FtAddress32 g_car_state_base;
 extern FtAddress32 g_car_motion_base;
@@ -86,7 +86,7 @@ extern unsigned char g_FtObservedAbsoluteData_004CD848[64];
 extern long g_FtDynamicEffectCommand[25];
 
 
-extern long *BuildCarCollisionSpatialObject412F00(long coordinate_a,
+extern long *ft_sim_probe_track_contact(long coordinate_a,
     long coordinate_b, long coordinate_c);
 extern long ft_sound_start_positional_sound(long,long,long,long,long,long,long,float,float);
 extern long ft_scene_move_world_object(void *owner);
@@ -125,7 +125,7 @@ typedef struct FtWorldObjectSoundPosition {
 
 
 extern FtAudioVoice *ft_audio_resolve_sound_voice_handle(long handle);
-extern long g_FtWorldRecordCountByOffset563CF0;
+extern long g_sim_world_object_sound_count;
 extern FtAddress32 g_sim_level_pos_entries;
 extern long g_race_is_two_players;
 extern long g_app_selected_track_index;
@@ -141,7 +141,7 @@ enum {
     FT_WORLD_OBJECT_SOUND_VOICES_ANIMATED_OBJECT_TRANSFORM_STRIDE = 32
 };
 #define FT_WORLD_OBJECT_SOUND_VOICES_DOUBLE_AT(address) (*(double *)(uintptr_t)(address))
-#define FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_COUNT g_FtWorldRecordCountByOffset563CF0
+#define FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_COUNT g_sim_world_object_sound_count
 #define FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_TABLE g_sim_world_object_sound_table
 #define FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_SEQUENCE_TABLE g_sim_level_pos_entries
 #define FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_REQUIRE_SEQUENCE g_race_has_obstacles
@@ -157,7 +157,7 @@ enum {
 #define FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_STRIDE sizeof(FtSimCar)
 
 /* update dynamic object emitters views. */
-extern long g_FtWorldRecordCountByOffset563D78;
+extern long g_sim_world_object_kind_count;
 #define g_FtDynamicObjectEmitterTable g_race_world_object_kind_table
 #define g_FtEmitterGlobalGate563BE0 g_race_has_smoke
 #define g_FtEmitterGate553084 g_race_has_obstacles
@@ -272,11 +272,11 @@ typedef struct FtTransparentSpriteBoundsPartial {
 
 
 extern unsigned char g_dynamic_world_object_bounds_storage[0x27100];
-extern FtAddress32 g_FtDynamicWorldOwnerSlotsByOffset54F994;
+extern FtAddress32 g_sim_dynamic_world_owner_slots;
 extern char g_track_region_name[128];
 extern long g_FtWorldRenderWidthScaleByOffset552D80;
 #define FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS ((FtTransparentSpriteBoundsPartial *)g_dynamic_world_object_bounds_storage)
-#define FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_DYNAMIC_WORLD_OWNER_BASE ((FtDynamicWorldOwnerSlotPartial *)g_FtDynamicWorldOwnerSlotsByOffset54F994)
+#define FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_DYNAMIC_WORLD_OWNER_BASE ((FtDynamicWorldOwnerSlotPartial *)g_sim_dynamic_world_owner_slots)
 #define FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_WORLD_RENDER_WIDTH_SCALE g_FtWorldRenderWidthScaleByOffset552D80
 #define FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_WORLD_RENDER_HEIGHT_SCALE (*(long *)(g_track_region_name + 0x1c))
 extern long ft_scene_remove_world_spatial_object(void *owner);
@@ -384,7 +384,7 @@ extern const double g_FtTransparentSpriteFixedPointOneOver1024;
 /* Native aliases preserve MSVC 4.2 reloads and address-register allocation.
  * Their existing declarations map to the same external storage. */
 #define FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_BASE \
-    ((FtTransparentSpriteObjectDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994))
+    ((FtTransparentSpriteObjectDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_sim_dynamic_world_owner_slots))
 #define FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_WORLD_RENDER_WIDTH_SCALE \
     g_FtWorldRenderWidthScaleByOffset552D80
 #define FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_WORLD_RENDER_HEIGHT_SCALE \
@@ -446,7 +446,7 @@ typedef struct FtPlotBoundsRecordPartial {
 
 #define FT_PLOT_OBJECT_UPDATE_PLOT_BOUNDS \
     ((FtPlotBoundsRecordPartial *)&g_dynamic_world_object_bounds_storage[0])
-#define FT_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_BASE g_FtDynamicWorldOwnerSlotsByOffset54F994
+#define FT_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_BASE g_sim_dynamic_world_owner_slots
 #define FT_PLOT_OBJECT_UPDATE_PLOT_MOVE_ERROR "FEL VID LI_MOVEOBJECT HANDLE PLOT\n"
 
 /* super plot object update views. */
@@ -526,7 +526,7 @@ typedef struct FtSuperPlotBoundsRecordPartial {
 
 #define FT_SUPER_PLOT_OBJECT_UPDATE_SUPER_PLOT_BOUNDS \
     ((FtSuperPlotBoundsRecordPartial *)&g_dynamic_world_object_bounds_storage[0])
-#define FT_SUPER_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_BASE g_FtDynamicWorldOwnerSlotsByOffset54F994
+#define FT_SUPER_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_BASE g_sim_dynamic_world_owner_slots
 #define FT_SUPER_PLOT_OBJECT_UPDATE_SUPER_PLOT_MOVE_ERROR "FEL VID LI_MOVEOBJECT SUPER PLOT\n"
 
 /* update dynamic world object type3 views. */
@@ -535,7 +535,7 @@ extern FtAddress32 g_race_car_object_transforms;
 extern long g_keyboard_cheat_toggle_flags[28];
 extern unsigned char g_app_flying_parts_smoke_frames[400];
 extern FtAddress32 g_sim_car_camera_base;
-extern long g_FtRaceParticipantCountByOffset5287F8;
+extern long g_sim_track_segment_count;
 extern FtAddress32 g_sim_level_placements;
 extern FtAddress32 g_level_mesh_data;
 #pragma pack(push, 4)
@@ -582,7 +582,7 @@ typedef char FtType3StateProof[(sizeof(FtType3WorldObjectPartial)==32)?1:-1];
 /* flying parts object update exact views. */
 extern uint8_t g_app_flying_parts_flame_frames[];
 #define FT_FLYING_PARTS_OBJECT_UPDATE_MESH ((FtFlyingPartsMesh *)&((uint8_t *)g_dynamic_world_object_bounds_storage)[0])
-#define FT_FLYING_PARTS_OBJECT_UPDATE_OWNER ((FtFlyingPartsOwner *)(uintptr_t)g_FtDynamicWorldOwnerSlotsByOffset54F994)
+#define FT_FLYING_PARTS_OBJECT_UPDATE_OWNER ((FtFlyingPartsOwner *)(uintptr_t)g_sim_dynamic_world_owner_slots)
 #define FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT ((int32_t *)g_FtDynamicEffectCommand)
 
 /* dynamic world object update views. */
@@ -601,7 +601,7 @@ extern void EmitCarDynamicParticleEffects(int32_t car_index);
 
 extern void ft_app_update_timed_message_slot_lifetimes(void);
 extern int32_t g_track_world_frame_intervals[7];
-extern int32_t g_FtRemainingRaceParticipantCountByOffset527F24;
+extern int32_t g_sim_remaining_participant_count;
 extern float g_dynamic_world_frame_accumulator;
 extern uint8_t g_dynamic_world_objects[20000];
 extern double g_race_start_countdown_time;
@@ -611,12 +611,12 @@ extern double g_race_start_countdown_time;
     ((FtDynamicWorldObject *)&g_dynamic_world_objects[20000])
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_TRACK_WORLD_FRAME_INTERVALS g_track_world_frame_intervals
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_REMAINING_RACE_PARTICIPANTS \
-    g_FtRemainingRaceParticipantCountByOffset527F24
-#define FT_DYNAMIC_WORLD_OBJECT_UPDATE_WORLD_RECORD_COUNT_54F954 g_FtWorldRecordCountByOffset54F954
-#define FT_DYNAMIC_WORLD_OBJECT_UPDATE_WORLD_RECORD_COUNT_563CF0 g_FtWorldRecordCountByOffset563CF0
+    g_sim_remaining_participant_count
+#define FT_DYNAMIC_WORLD_OBJECT_UPDATE_COLLISION_OBJECT_COUNT g_sim_collision_object_count
+#define FT_DYNAMIC_WORLD_OBJECT_UPDATE_WORLD_OBJECT_SOUND_COUNT g_sim_world_object_sound_count
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_FRAME_ACCUMULATOR g_dynamic_world_frame_accumulator
-#define FT_DYNAMIC_WORLD_OBJECT_UPDATE_WORLD_RECORD_COUNT_563D78 g_FtWorldRecordCountByOffset563D78
-#define FT_DYNAMIC_WORLD_OBJECT_UPDATE_WORLD_RECORD_COUNT_552F78 \
+#define FT_DYNAMIC_WORLD_OBJECT_UPDATE_WORLD_OBJECT_KIND_COUNT g_sim_world_object_kind_count
+#define FT_DYNAMIC_WORLD_OBJECT_UPDATE_TRACK_EFFECT_EMITTER_COUNT \
     (*(int32_t *)(g_track_region_name + 0x38))
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_SELECTED_TRACK_INDEX g_app_selected_track_index
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_SELECTION_MODE g_race_game_mode
@@ -657,7 +657,7 @@ extern int32_t ft_render_upload_graphics_palette(uint32_t a0);
 extern FtAddress32 g_level_color_file_buffer;
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_RUNTIME_RECORD(index_) \
     ((FtLightningRuntimeRecordPartial *)(uintptr_t) \
-        (g_FtDynamicWorldOwnerSlotsByOffset54F994 + ((index_) << 5)))
+        (g_sim_dynamic_world_owner_slots + ((index_) << 5)))
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND ((int32_t *)g_FtDynamicEffectCommand)
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_MESH_00493CD0 g_sim_lightning_mesh
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COARSE_COORDINATE(coordinate_) ((coordinate_) / 1024)
@@ -790,7 +790,7 @@ typedef struct FtDynamicMeshBoundsPartial {
 
 
 #define FT_DEFERRED_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_MESH_BOUNDS ((FtDynamicMeshBoundsPartial *)&g_dynamic_world_object_bounds_storage[0])
-#define FT_DEFERRED_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_BASE g_FtDynamicWorldOwnerSlotsByOffset54F994
+#define FT_DEFERRED_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_BASE g_sim_dynamic_world_owner_slots
 #define FT_DEFERRED_DYNAMIC_WORLD_OBJECT_UPDATE_MOVE_OBJECT_WATER_SPLASH_DIAGNOSTIC "FEL VID LI_MOVEOBJECT WATER SPLASH\n"
 
 /* update dynamic world object type10 views. */

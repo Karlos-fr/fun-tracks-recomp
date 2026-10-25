@@ -7,7 +7,7 @@
 ; DB lines keep instructions whose MASM encoding differs from the original.
 .586
 OPTION CASEMAP:NONE
-PUBLIC _FtKernelAddress_004C53D8
+PUBLIC _g_sim_collision_spatial_work
 PUBLIC _FtKernelAddress_004C53E0
 PUBLIC _FtKernelAddress_004C53E4
 PUBLIC _FtKernelAddress_004C53E8
@@ -48,7 +48,7 @@ PUBLIC _FtKernelAddress_004C547C
 PUBLIC _FtKernelAddress_004C5480
 _BSS SEGMENT DWORD PUBLIC FLAT 'BSS'
 ASSUME CS:FLAT, DS:FLAT, ES:FLAT, SS:FLAT
-_FtKernelAddress_004C53D8 LABEL BYTE
+_g_sim_collision_spatial_work LABEL BYTE
     DB 8 DUP (?)
 _FtKernelAddress_004C53E0 LABEL BYTE
     DB 4 DUP (?)

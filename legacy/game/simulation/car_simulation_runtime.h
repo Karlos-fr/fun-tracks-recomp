@@ -80,7 +80,7 @@ extern unsigned char g_FtObservedInitializedBlock_00499928[352];
 extern long g_sim_vehicle_setup_lookup_table[11];
 extern long g_sim_opponent_configuration_index;
 extern long g_FtDynamicEffectCommand[25];
-extern long g_FtObservedAbsoluteData_005A20D0;
+extern long g_sim_bump_sound_cooldown;
 extern long g_sim_active_car_count;
 
 
@@ -93,7 +93,7 @@ extern long ft_app_add_timed_message(
     long display_parameter,
     long target_index);
 
-extern FtSimTrackContact *BuildCarCollisionSpatialObject412F00(
+extern FtSimTrackContact *ft_sim_probe_track_contact(
     long coordinate_a,
     long coordinate_b,
     long coordinate_c);
@@ -128,7 +128,7 @@ extern long g_sim_car_surface_effect_frames[36];
 
 extern unsigned long g_car_mesh_asset_table_anchor;
 extern unsigned long g_car_world_object_base;
-extern unsigned long g_car_mesh_buffer_anchor[22000];
+extern unsigned long g_sim_car_mesh_buffers[22000];
 
 /* Typed relocation alias of g_car_state_base, owned by world_asset_loading.c.
  * It has no separate storage definition. */
@@ -185,9 +185,9 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_CAR_STATE_MOTION_CAR_WORLD_OBJECT_BASE g_car_world_object_base
 
-#define FT_CAR_STATE_MOTION_CAR_MESH_BUFFERS ((FtCarMeshBufferPartial *)g_car_mesh_buffer_anchor)
+#define FT_CAR_STATE_MOTION_CAR_MESH_BUFFERS ((FtCarMeshBufferPartial *)g_sim_car_mesh_buffers)
 
-#define FT_CAR_STATE_MOTION_CAR_MESH_VERTEX_DATA ((long *)&g_car_mesh_buffer_anchor[2])
+#define FT_CAR_STATE_MOTION_CAR_MESH_VERTEX_DATA ((long *)&g_sim_car_mesh_buffers[2])
 
 #define FT_CAR_STATE_MOTION_CAR_MESH_CHANGE_ERROR "Error while changing car mesh\n"
 
@@ -887,7 +887,7 @@ extern double cos(double value);
 
 extern unsigned char g_app_flying_parts_flame_frames[256]; /* 0x00498288 */
 
-extern long g_FtRaceParticipantCountByOffset5287F8;
+extern long g_sim_track_segment_count;
 
 extern long g_sim_track_probe_triangle_y[3];
 extern long g_sim_track_probe_triangle_z[10];

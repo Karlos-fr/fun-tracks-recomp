@@ -79,7 +79,7 @@ void ft_sim_update_car_mesh_state(void)
     mesh_state = car->track_segment;
     abs_mesh_state = abs(mesh_state);
 
-    if (abs_mesh_state + 2 < g_FtRaceParticipantCountByOffset5287F8) {
+    if (abs_mesh_state + 2 < g_sim_track_segment_count) {
         if (mesh_state >= 0) {
             mesh_state_record = FT_SIM_TRACK_SEGMENTS + mesh_state;
             selected_record = mesh_state_record[2].forward_placement;

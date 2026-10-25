@@ -45,7 +45,7 @@ void ft_sim_update_collision_object(void)
     double ez;
 
     object_index = 0;
-    if (g_FtWorldRecordCountByOffset54F954 > 0) {
+    if (g_sim_collision_object_count > 0) {
         object_offset = 0;
         do {
             object = FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset;
@@ -208,7 +208,7 @@ void ft_sim_update_collision_object(void)
                 object = FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset;
                 if (FT_UPDATE_COLLISION_OBJECT_D(object, 0x1c) > 51200.0) FT_UPDATE_COLLISION_OBJECT_D(object, 0x1c) = 51200.0;
                 object = object_offset + FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40;
-                probe = BuildCarCollisionSpatialObject412F00((long)FT_UPDATE_COLLISION_OBJECT_D(object, 0x0c),
+                probe = ft_sim_probe_track_contact((long)FT_UPDATE_COLLISION_OBJECT_D(object, 0x0c),
                     (long)FT_UPDATE_COLLISION_OBJECT_D(object, 0x14) + 150, (long)FT_UPDATE_COLLISION_OBJECT_D(object, 0x1c));
                 if (probe[0] != -1) {
                     object = FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset;
@@ -309,6 +309,6 @@ void ft_sim_update_collision_object(void)
             }
             object_offset += FT_UPDATE_COLLISION_OBJECT_OBJECT_STRIDE_29A40;
             object_index++;
-        } while (object_index < g_FtWorldRecordCountByOffset54F954);
+        } while (object_index < g_sim_collision_object_count);
     }
 }

@@ -406,7 +406,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
             FT_CAR->flattened_frames = 0;
             FT_CAR->unused_cleared_at_start_c = 0;
             FT_CAR->lap_quarter = (long)(((double)(FT_CAR->start_track_segment + 4) /
-                (double)g_FtRaceParticipantCountByOffset5287F8) * FT_FOUR);
+                (double)g_sim_track_segment_count) * FT_FOUR);
             FT_CAR->unused_cleared_at_start_b = 0;
             FT_CAR->nearby_border_origin_x = 0.0;
             FT_CAR->nearby_border_origin_z = 0.0;

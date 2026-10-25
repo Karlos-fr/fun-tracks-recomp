@@ -137,7 +137,7 @@ void ft_sim_draw_active_car_debug_bars(void);
 extern FtAddress32 g_sim_ignition_bitmap_font_data;
 
 extern long g_ui_debug_integer_overlay_row_y;
-extern long g_FtRaceParticipantCountByOffset5287F8;
+extern long g_sim_track_segment_count;
 extern long g_app_selected_track_index;
 extern long g_sim_active_car_count;
 extern char g_track_region_name[128];

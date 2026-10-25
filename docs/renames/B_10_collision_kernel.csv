@@ -1,0 +1,4 @@
+old,new
+FtKernelAddress_004C53D8,g_sim_collision_spatial_work
+g_FtObservedAbsoluteData_004937A0,g_sim_collision_unread_bytes
+BuildCarCollisionSpatialObject412F00,ft_sim_probe_track_contact

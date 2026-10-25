@@ -363,7 +363,7 @@ weather_motion:
         /* Original +08F8 reuses the camera-index slot for this random value. */
         camera_index_14 = (int)(ft_math_draw_random_unit() * 4.0);
         eax_value = FT_WEATHER_OBJECT_UPDATE_CAR_BASE + car_offset_28;
-        ebx_value = g_FtRaceParticipantCountByOffset5287F8;
+        ebx_value = g_sim_track_segment_count;
         eax_value = abs(FT_WEATHER_OBJECT_UPDATE_I(eax_value + 868)) + camera_index_14;
         if (eax_value < ebx_value) {
             eax_value = FT_WEATHER_OBJECT_UPDATE_I((*(FtAddress32 *)(g_track_region_name + 0x20)) + (eax_value + eax_value * 2) * 8);
