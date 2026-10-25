@@ -37,9 +37,9 @@ extern long g_sys_registered_memory_resource_active[200];
 extern FtCodePtr32 g_sys_registered_memory_resource_release_callback[200];
 extern unsigned long g_sys_registered_memory_resource_flags[200];
 extern short g_sys_registered_memory_resource_free_index_cursor;
-extern FtAddress32 g_FtLftFontCleanupName5C5460;
-extern FtCodePtr32 g_FtLftFontCleanupCallback5C5464;
-extern long g_FtLftFontCleanupContext5C5468;
+extern FtAddress32 g_render_lft_font_cleanup_name;
+extern FtCodePtr32 g_render_lft_font_cleanup_callback;
+extern long g_render_lft_font_cleanup_value;
 
 int __cdecl ft_platform_initialize_default_profile_state(void);
 long __cdecl ft_platform_create_named_memory_arena(const char *name);

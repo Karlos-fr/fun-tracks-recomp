@@ -1,15 +1,26 @@
+/**
+ * @file font_shutdown.c
+ * @brief Données de l'enregistrement de la fermeture des polices LFT.
+ *
+ * ft_render_initialize_lft_font_system (lft_font.c) remplit ces valeurs, puis les fait
+ * recopier dans une case du registre des ressources mémoire (memory_resource_management.c),
+ * qui appellera la routine de fermeture des polices à la libération.
+ */
 #include "base_types.h"
 
-/* Existing LFT storage owner; routines now live in lft_font.c. */
+/** Nom de l'entrée du registre : la chaîne « fontExit() ». */
+/* Origine : 0x005C5460 g_FtLftFontCleanupName5C5460. */
+FtAddress32 g_render_lft_font_cleanup_name;
 
-// GLOBAL: FUNWIN 0x005C5460
-FtAddress32 g_FtLftFontCleanupName5C5460;
+/** Valeur rangée avec l'entrée du registre (toujours 0). */
+/* Origine : 0x005C5468 g_FtLftFontCleanupContext5C5468. */
+int32_t g_render_lft_font_cleanup_value;
 
-// GLOBAL: FUNWIN 0x005C5468
-int32_t g_FtLftFontCleanupContext5C5468;
+/** Propriétaire des ressources des polices dans le registre, pris à l'initialisation ; la
+ *  fermeture désactive toutes les ressources de ce propriétaire. */
+/* Origine : 0x0050E680 g_FtLftFontRegistryHandle50E680. */
+int32_t g_render_lft_font_resource_owner;
 
-// GLOBAL: FUNWIN 0x0050E680
-int32_t g_FtLftFontRegistryHandle50E680;
-
-// GLOBAL: FUNWIN 0x005C5464
-FtCodePtr32 g_FtLftFontCleanupCallback5C5464;
+/** Routine appelée à la libération : ft_render_shutdown_lft_font_system. */
+/* Origine : 0x005C5464 g_FtLftFontCleanupCallback5C5464. */
+FtCodePtr32 g_render_lft_font_cleanup_callback;

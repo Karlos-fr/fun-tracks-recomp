@@ -287,7 +287,6 @@ legacy/game/simulation/update_world_object_sound_voices.h
 legacy/game/simulation/world_object_pools.c
 legacy/game/simulation/world_object_pools.h
 legacy/game/simulation/world_object_slot_pool.c
-legacy/game/ui/pause_menu_overlay.h
 legacy/game/world/deferred_dynamic_world_object_update.c
 legacy/game/world/track_geometry_loading.c
 legacy/game/world/track_geometry_loading.h
