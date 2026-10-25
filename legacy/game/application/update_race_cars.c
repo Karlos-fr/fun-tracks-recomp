@@ -131,7 +131,7 @@ void ft_app_update_race_cars(double delta)
                     if (FT_D(car, 0x120) + 30.0 < FT_D(car, 8)) {
                         FT_L(car, 0x270) = 1;
                     }
-                    ft_sim_transform_car_planar_points(FT_BODY_BASE + body_offset, FT_D(FT_CAR_BASE + car_offset, 0x5cc));
+                    ft_sim_transform_car_planar_points((FtCarPlanarTransformPartial *)(FT_BODY_BASE + body_offset), FT_D(FT_CAR_BASE + car_offset, 0x5cc));
                 }
 
                 body_offset += FT_BODY_STRIDE;

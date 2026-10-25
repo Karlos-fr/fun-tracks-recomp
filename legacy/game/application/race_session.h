@@ -413,7 +413,6 @@ extern void ft_app_emit_car_recovery_sound_and_particles(long car_index);
 
 extern void ft_sim_update_car_planar_response(long car_index);
 
-extern void ft_sim_transform_car_planar_points(void *body, double value);
 
 extern void ft_app_handle_race_elimination(void);
 
