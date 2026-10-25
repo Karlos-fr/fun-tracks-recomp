@@ -102,11 +102,11 @@ int32_t ft_gfx_initialize_software_rasterizer_for_frame(
         mov eax, width
         mov ebx, height
         mov esi, context
-        call InitializeSoftwareRasterizerRegisterKernel
+        call ft_raster_initialize_kernels
         mov edi, edi
     }
 #else
-    InitializeSoftwareRasterizerRegisterKernel(width, height, context);
+    ft_raster_initialize_kernels(width, height, context);
 #endif
     return 1;
 }

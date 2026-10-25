@@ -742,7 +742,7 @@ void ft_app_render_menu_world_object_preview(
     SubmitSoftwareRenderState40C5F0((FtAddress32 *)FT_SOFTWARE_RENDER_STATE);
 }
 
-extern int FtSoftwareRenderDispatcherEntry44F219(void);
+extern int ft_raster_dispatch_commands(void);
 
 // FUNCTION: FUNWIN 0x0040C5F0
 /* Submit a software-render state to the rasterizer dispatcher, which takes
@@ -757,7 +757,7 @@ int SubmitSoftwareRenderState40C5F0(FtAddress32 *state)
         push esi
         push edi
         mov esi, state
-        call FtSoftwareRenderDispatcherEntry44F219
+        call ft_raster_dispatch_commands
         mov result, eax
         pop edi
         pop esi

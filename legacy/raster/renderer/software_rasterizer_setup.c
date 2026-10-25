@@ -12,11 +12,11 @@
  * (g_raster_framebuffer_pitch); the height, the 600 scanline offsets and the
  * 15002 reciprocals follow it in the original .data section. */
 /* In the .data of the rasterizer assembly module (0x0049CA38). */
-extern int32_t g_FtSoftwareRasterizerHeight;
+extern int32_t g_raster_framebuffer_height;
 
 /* In the .data of the rasterizer assembly module (0x0049CA3C). */
-extern uint32_t g_FtSoftwareRasterizerScanlineOffsets[600];
+extern uint32_t g_raster_scanline_offsets[600];
 
 /* Entry i (1-based) holds floor(65536 / i) - 1; entry 0 is 65535. */
 /* In the .data of the rasterizer assembly module (0x0049D3A0). */
-extern uint32_t g_FtSoftwareRasterizerReciprocalTable[15002];
+extern uint32_t g_raster_reciprocal_table[15002];

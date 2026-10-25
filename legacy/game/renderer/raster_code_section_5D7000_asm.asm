@@ -26,9 +26,9 @@ PUBLIC _FtKernelAddress_005D7790
 PUBLIC _FtKernelAddress_005D78A0
 PUBLIC _FtKernelAddress_005D79DA
 PUBLIC _FtKernelAddress_005D7A00
-EXTERN _FtKernelAddress_0049CA04:BYTE
-EXTERN _FtKernelAddress_0049CA08:BYTE
-EXTERN _FtKernelAddress_0049CA10:BYTE
+EXTERN _g_raster_clip_min_x_copy:BYTE
+EXTERN _g_raster_clip_min_y_copy:BYTE
+EXTERN _g_raster_clip_end_y:BYTE
 EXTERN _g_raster_triangle_a_x:BYTE
 EXTERN _g_raster_triangle_a_v:BYTE
 EXTERN _g_raster_triangle_b_u:BYTE
@@ -365,7 +365,7 @@ _FtKernelAddress_005D7380:
     cmp dword ptr [_g_FtRendererClipMinimumYFixed], eax
     jl L005D739F
     mov dword ptr [ebx + 4], 0
-    mov eax, dword ptr [_FtKernelAddress_0049CA08]
+    mov eax, dword ptr [_g_raster_clip_min_y_copy]
     mov dword ptr [ebx], eax
     jmp _FtKernelAddress_005D7463
 L005D739F:
@@ -373,7 +373,7 @@ L005D739F:
     cmp dword ptr [_g_FtRendererClipMaximumYFixed], eax
     jg L005D73BD
     mov dword ptr [ebx + 4], 0
-    mov eax, dword ptr [_FtKernelAddress_0049CA10]
+    mov eax, dword ptr [_g_raster_clip_end_y]
     mov dword ptr [ebx], eax
     jmp _FtKernelAddress_005D7463
 L005D73BD:
@@ -466,7 +466,7 @@ _FtKernelAddress_005D74A0:
     shl ebp, 10h
     sar eax, 10h
     shl edi, 10h
-    mov esi, dword ptr [_FtKernelAddress_0049CA04]
+    mov esi, dword ptr [_g_raster_clip_min_x_copy]
 L005D74BC:
     cmp edx, esi
     js L005D74CD

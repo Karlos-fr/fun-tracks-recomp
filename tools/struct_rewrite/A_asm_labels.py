@@ -21,6 +21,7 @@ ALIASES = {
     "engine/renderer/software_rasterizer_lookup_span_runtime.asm": ["0046804C", "00468072", "004680C7"],
     "engine/renderer/software_rasterizer_sample_span_runtime.asm": ["00468160", "00468180", "004681F6"],
     "engine/renderer/software_renderer_blit_runtime_asm.asm": ["00465CE5"],
+    "raster/renderer/software_rasterizer_command_dispatcher_asm.asm": ["0044F1A0", "0044F219"],
 }
 
 LOCAL = {
@@ -51,6 +52,11 @@ LOCAL = {
         "L00465E71": "blit_tail_pixel", "L00465E80": "blit_last_pixel",
         "L00465E82": "blit_next_row", "L00465E9A": "blit_short_row",
         "L00465EB4": "blit_single_pixel",
+    },
+    "raster/renderer/software_rasterizer_command_dispatcher_asm.asm": {
+        "L0044F1C6": "init_reciprocal_loop", "L0044F1E4": "init_callback_loop",
+        "L0044F1F8": "init_scanline_offsets", "L0044F203": "init_scanline_offset_loop",
+        "L0044F212": "init_size_rejected", "L0044F2C6": "dispatch_list_done",
     },
 }
 

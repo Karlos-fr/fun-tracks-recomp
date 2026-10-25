@@ -764,7 +764,7 @@ void ft_app_render_race_frame(double delta)
     }
 }
 
-extern int FtSoftwareRenderDispatcherEntry44F219(void);
+extern int ft_raster_dispatch_commands(void);
 
 /* Origine : 0x004380D0 ProcessSoftwareRenderCommandStream. */
 /* Run a software-render command stream through the rasterizer dispatcher,
@@ -778,7 +778,7 @@ int ft_app_process_software_render_command_stream(void *state)
         push esi
         push edi
         mov esi, state
-        call FtSoftwareRenderDispatcherEntry44F219
+        call ft_raster_dispatch_commands
         mov result, eax
         pop edi
         pop esi

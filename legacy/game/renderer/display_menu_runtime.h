@@ -267,7 +267,7 @@ extern void ft_scene_initialize_world_spatial_index(
 extern FtAddress32 g_render_active_color_lookup_table;
 extern FtAddress32 g_FtObservedAbsoluteData_005C80A8;
 extern FtAddress32 g_menu_world_object_records;
-extern void InitializeSoftwareRasterizerRegisterKernel(unsigned long width, unsigned long height, FtAddress32 context);
+extern void ft_raster_initialize_kernels(unsigned long width, unsigned long height, FtAddress32 context);
 void ft_gfx_initialize_menu_scene_resources(void);
 int ft_gfx_initialize_software_rasterizer(unsigned long width, unsigned long height, FtAddress32 context);
 long ft_gfx_update_frontend_sequence_frame(void);

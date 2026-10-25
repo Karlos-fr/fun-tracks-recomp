@@ -13,7 +13,7 @@ PUBLIC _FtKernelAddress_00453964
 PUBLIC _FtKernelAddress_00453AE1
 PUBLIC _FtKernelAddress_00453AE7
 PUBLIC _FtKernelAddress_00453B31
-PUBLIC _FtKernelAddress_00453D63
+PUBLIC _ft_raster_initialize_triangle_scan
 PUBLIC _FtKernelAddress_00453DF8
 PUBLIC _FtKernelAddress_00453EC2
 PUBLIC _FtKernelAddress_00453ECA
@@ -292,7 +292,7 @@ L00453D59:
     jmp _FtKernelAddress_00454234
 L00453D5E:
     jmp _FtKernelAddress_00453AE7
-_FtKernelAddress_00453D63:
+_ft_raster_initialize_triangle_scan:
     fnstcw word ptr [_g_FtTriangleScanWorkspace+36]
     mov ax, word ptr [_g_FtTriangleScanWorkspace+36]
     and ax, 0FCFFh

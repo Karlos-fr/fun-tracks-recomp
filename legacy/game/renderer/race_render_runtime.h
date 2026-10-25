@@ -67,7 +67,7 @@ extern void __cdecl ft_gfx_submit_empty_software_render_command_stream(void);
 
 /* Same storage as (*(int32_t *)&g_frame_width); declaration location is part of the tested context. */
 
-extern void InitializeSoftwareRasterizerRegisterKernel(
+extern void ft_raster_initialize_kernels(
     uint32_t width,
     uint32_t height,
     FtAddress32 context);
