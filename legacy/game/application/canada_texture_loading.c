@@ -14,25 +14,25 @@ extern int32_t ft_file_read_exact_file_slice_at_offset(
     uint32_t byte_count,
     int32_t offset);
 
-extern char g_FtCanadaTextureFileNames[400];
-extern char g_FtCanadaShadowFileName[25];
-extern FtAddress32 g_FtCanadaTexturePageTableAnchor[30];
-extern FtAddress32 g_FtCanadaTextureLoadBuffer;
+extern char g_app_canada_texture_file_names[400];
+extern char g_app_canada_shadow_file_name[25];
+extern FtAddress32 g_app_canada_texture_page_table_anchor[30];
+extern FtAddress32 g_app_canada_texture_load_buffer;
 
 #define FT_CANADA_TEXTURE_FILE_NAMES \
-    ((const char *)&g_FtCanadaTextureFileNames[0])
+    ((const char *)&g_app_canada_texture_file_names[0])
 #define FT_CANADA_TEXTURE_FILE_NAMES_END \
-    ((const char *)&g_FtCanadaShadowFileName[0])
+    ((const char *)&g_app_canada_shadow_file_name[0])
 #define FT_CANADA_TEXTURE_PAGE_TABLE \
-    ((FtAddress32 *)g_FtCanadaTexturePageTableAnchor)
-#define FT_CANADA_TEXTURE_LOAD_BUFFER g_FtCanadaTextureLoadBuffer
+    ((FtAddress32 *)g_app_canada_texture_page_table_anchor)
+#define FT_CANADA_TEXTURE_LOAD_BUFFER g_app_canada_texture_load_buffer
 
 /* Defined by update_script_player_object_transforms.c (0x00492198). */
-extern char g_FtCanadaTextureFileNames[
+extern char g_app_canada_texture_file_names[
     FT_CANADA_TEXTURE_FILE_COUNT * FT_CANADA_TEXTURE_PATH_STRIDE];
 /* Defined by update_script_player_object_transforms.c (0x00492328). */
-extern char g_FtCanadaShadowFileName[25];
-// GLOBAL: FUNWIN 0x004BE660
-FtAddress32 g_FtCanadaTexturePageTableAnchor[30];
-// GLOBAL: FUNWIN 0x004BE898
-FtAddress32 g_FtCanadaTextureLoadBuffer;
+extern char g_app_canada_shadow_file_name[25];
+/* Origine : 0x004BE660 g_FtCanadaTexturePageTableAnchor. */
+FtAddress32 g_app_canada_texture_page_table_anchor[30];
+/* Origine : 0x004BE898 g_FtCanadaTextureLoadBuffer. */
+FtAddress32 g_app_canada_texture_load_buffer;

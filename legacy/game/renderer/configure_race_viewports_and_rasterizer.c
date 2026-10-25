@@ -7,7 +7,7 @@
 #include "renderer/software_render_parameters.h"
 
 /* Defined by game_lifecycle_graphics.c (0x004949D0). */
-extern double g_FtRaceViewScalePairs[8];
+extern double g_race_view_scale_pairs[8];
 
 /* Defined by game_lifecycle_graphics.c (0x00498458). */
 extern uint8_t g_FtObservedAbsoluteData_00498458[8];
@@ -20,64 +20,64 @@ void __cdecl ft_gfx_configure_race_viewports_and_rasterizer(void)
 {
     int32_t i;
     int32_t scale_index;
-    if (g_FtRaceModeByOffset55306C && (*(int32_t *)(g_FtTrackRegionName + 0x18)) != 1) {
-        (*(int32_t *)g_FtObservedAbsoluteData_005285C4) = (int32_t)((*(int32_t *)&g_FtFrameWidth) * *(double *)((uint8_t *)((double (*)[2])g_FtRaceViewScalePairs) + (scale_index = g_FtRaceRenderConfigurationGroup * 16)) * 0.5);
+    if (g_FtRaceModeByOffset55306C && (*(int32_t *)(g_track_region_name + 0x18)) != 1) {
+        (*(int32_t *)g_FtObservedAbsoluteData_005285C4) = (int32_t)((*(int32_t *)&g_frame_width) * *(double *)((uint8_t *)((double (*)[2])g_race_view_scale_pairs) + (scale_index = g_race_render_configuration_group * 16)) * 0.5);
     } else {
-        (*(int32_t *)g_FtObservedAbsoluteData_005285C4) = (int32_t)((*(int32_t *)&g_FtFrameWidth) * *(double *)((uint8_t *)((double (*)[2])g_FtRaceViewScalePairs) + (scale_index = g_FtRaceRenderConfigurationGroup * 16)));
+        (*(int32_t *)g_FtObservedAbsoluteData_005285C4) = (int32_t)((*(int32_t *)&g_frame_width) * *(double *)((uint8_t *)((double (*)[2])g_race_view_scale_pairs) + (scale_index = g_race_render_configuration_group * 16)));
     }
-    (*(int32_t *)(g_FtTrackRegionName + 0x10)) = (int32_t)((*(int32_t *)&g_FtFrameHeight) * *(double *)((uint8_t *)((double (*)[2])g_FtRaceViewScalePairs) + scale_index + 8));
-    g_FtWorldRenderWidthScaleByOffset552D80 = (int32_t)((*(int32_t *)&g_FtFrameWidth) * 204.796875);
-    (*(int32_t *)(g_FtTrackRegionName + 0x1c)) = (int32_t)((*(int32_t *)&g_FtFrameHeight) * 327.675);
+    (*(int32_t *)(g_track_region_name + 0x10)) = (int32_t)((*(int32_t *)&g_frame_height) * *(double *)((uint8_t *)((double (*)[2])g_race_view_scale_pairs) + scale_index + 8));
+    g_FtWorldRenderWidthScaleByOffset552D80 = (int32_t)((*(int32_t *)&g_frame_width) * 204.796875);
+    (*(int32_t *)(g_track_region_name + 0x1c)) = (int32_t)((*(int32_t *)&g_frame_height) * 327.675);
 
-    if (g_FtRaceModeByOffset55306C && (*(int32_t *)(g_FtTrackRegionName + 0x18)) != 1) {
-        for (i = 0; g_FtActiveCarCount > i; ++i) {
-            (*(FtViewRecord * *)&g_FtRaceParticipantBase)[i].left = ((*(int32_t *)&g_FtFrameWidth) / 4) * 3 - (*(int32_t *)g_FtObservedAbsoluteData_005285C4) / 2 + 1;
-            (*(FtViewRecord * *)&g_FtRaceParticipantBase)[i].top = (*(int32_t *)&g_FtFrameHeight) / 2 - (*(int32_t *)(g_FtTrackRegionName + 0x10)) / 2;
-            (*(FtViewRecord * *)&g_FtRaceParticipantBase)[i].right = ((*(int32_t *)&g_FtFrameWidth) / 4) * 3 + (*(int32_t *)g_FtObservedAbsoluteData_005285C4) / 2;
-            (*(FtViewRecord * *)&g_FtRaceParticipantBase)[i].bottom = (*(int32_t *)(g_FtTrackRegionName + 0x10)) / 2 + (*(int32_t *)&g_FtFrameHeight) / 2;
-            (*(FtRenderAuxRecord * *)&g_FtCarAuxiliaryStateBase)[i].field58 = (*(FtRenderAuxRecord * *)&g_FtCarAuxiliaryStateBase)[0].field58;
-            (*(FtRenderAuxRecord * *)&g_FtCarAuxiliaryStateBase)[i].field5c = (*(FtRenderAuxRecord * *)&g_FtCarAuxiliaryStateBase)[0].field5c;
-            (*(FtRenderAuxRecord * *)&g_FtCarAuxiliaryStateBase)[i].field60 = (*(FtRenderAuxRecord * *)&g_FtCarAuxiliaryStateBase)[0].field60;
+    if (g_FtRaceModeByOffset55306C && (*(int32_t *)(g_track_region_name + 0x18)) != 1) {
+        for (i = 0; g_sim_active_car_count > i; ++i) {
+            (*(FtViewRecord * *)&g_race_participant_base)[i].left = ((*(int32_t *)&g_frame_width) / 4) * 3 - (*(int32_t *)g_FtObservedAbsoluteData_005285C4) / 2 + 1;
+            (*(FtViewRecord * *)&g_race_participant_base)[i].top = (*(int32_t *)&g_frame_height) / 2 - (*(int32_t *)(g_track_region_name + 0x10)) / 2;
+            (*(FtViewRecord * *)&g_race_participant_base)[i].right = ((*(int32_t *)&g_frame_width) / 4) * 3 + (*(int32_t *)g_FtObservedAbsoluteData_005285C4) / 2;
+            (*(FtViewRecord * *)&g_race_participant_base)[i].bottom = (*(int32_t *)(g_track_region_name + 0x10)) / 2 + (*(int32_t *)&g_frame_height) / 2;
+            (*(FtRenderAuxRecord * *)&g_car_auxiliary_state_base)[i].field58 = (*(FtRenderAuxRecord * *)&g_car_auxiliary_state_base)[0].field58;
+            (*(FtRenderAuxRecord * *)&g_car_auxiliary_state_base)[i].field5c = (*(FtRenderAuxRecord * *)&g_car_auxiliary_state_base)[0].field5c;
+            (*(FtRenderAuxRecord * *)&g_car_auxiliary_state_base)[i].field60 = (*(FtRenderAuxRecord * *)&g_car_auxiliary_state_base)[0].field60;
         }
-        (*(FtViewRecord * *)&g_FtRaceParticipantBase)[1].left = (*(int32_t *)&g_FtFrameWidth) / 4 - (*(int32_t *)g_FtObservedAbsoluteData_005285C4) / 2;
-        (*(FtViewRecord * *)&g_FtRaceParticipantBase)[1].top = (*(int32_t *)&g_FtFrameHeight) / 2 - (*(int32_t *)(g_FtTrackRegionName + 0x10)) / 2;
-        (*(FtViewRecord * *)&g_FtRaceParticipantBase)[1].right = (*(int32_t *)g_FtObservedAbsoluteData_005285C4) / 2 + (*(int32_t *)&g_FtFrameWidth) / 4 - 1;
-        (*(FtViewRecord * *)&g_FtRaceParticipantBase)[1].bottom = (*(int32_t *)(g_FtTrackRegionName + 0x10)) / 2 + (*(int32_t *)&g_FtFrameHeight) / 2;
+        (*(FtViewRecord * *)&g_race_participant_base)[1].left = (*(int32_t *)&g_frame_width) / 4 - (*(int32_t *)g_FtObservedAbsoluteData_005285C4) / 2;
+        (*(FtViewRecord * *)&g_race_participant_base)[1].top = (*(int32_t *)&g_frame_height) / 2 - (*(int32_t *)(g_track_region_name + 0x10)) / 2;
+        (*(FtViewRecord * *)&g_race_participant_base)[1].right = (*(int32_t *)g_FtObservedAbsoluteData_005285C4) / 2 + (*(int32_t *)&g_frame_width) / 4 - 1;
+        (*(FtViewRecord * *)&g_race_participant_base)[1].bottom = (*(int32_t *)(g_track_region_name + 0x10)) / 2 + (*(int32_t *)&g_frame_height) / 2;
     } else {
-        for (i = 0; g_FtActiveCarCount > i; ++i) {
-            (*(FtViewRecord * *)&g_FtRaceParticipantBase)[i].left = (*(int32_t *)&g_FtFrameWidth) / 2 - (*(int32_t *)g_FtObservedAbsoluteData_005285C4) / 2;
-            (*(FtViewRecord * *)&g_FtRaceParticipantBase)[i].top = (*(int32_t *)&g_FtFrameHeight) / 2 - (*(int32_t *)(g_FtTrackRegionName + 0x10)) / 2;
-            (*(FtViewRecord * *)&g_FtRaceParticipantBase)[i].right = (*(int32_t *)g_FtObservedAbsoluteData_005285C4) / 2 + (*(int32_t *)&g_FtFrameWidth) / 2;
-            (*(FtViewRecord * *)&g_FtRaceParticipantBase)[i].bottom = (*(int32_t *)(g_FtTrackRegionName + 0x10)) / 2 + (*(int32_t *)&g_FtFrameHeight) / 2;
+        for (i = 0; g_sim_active_car_count > i; ++i) {
+            (*(FtViewRecord * *)&g_race_participant_base)[i].left = (*(int32_t *)&g_frame_width) / 2 - (*(int32_t *)g_FtObservedAbsoluteData_005285C4) / 2;
+            (*(FtViewRecord * *)&g_race_participant_base)[i].top = (*(int32_t *)&g_frame_height) / 2 - (*(int32_t *)(g_track_region_name + 0x10)) / 2;
+            (*(FtViewRecord * *)&g_race_participant_base)[i].right = (*(int32_t *)g_FtObservedAbsoluteData_005285C4) / 2 + (*(int32_t *)&g_frame_width) / 2;
+            (*(FtViewRecord * *)&g_race_participant_base)[i].bottom = (*(int32_t *)(g_track_region_name + 0x10)) / 2 + (*(int32_t *)&g_frame_height) / 2;
         }
     }
-    if (g_FtRaceModeByOffset55306C && (*(int32_t *)(g_FtTrackRegionName + 0x18)) != 1) {
-        ft_scene_configure_world_renderer_dimensions((*(int32_t *)&g_FtFrameWidth) / 2, (*(int32_t *)&g_FtFrameHeight));
+    if (g_FtRaceModeByOffset55306C && (*(int32_t *)(g_track_region_name + 0x18)) != 1) {
+        ft_scene_configure_world_renderer_dimensions((*(int32_t *)&g_frame_width) / 2, (*(int32_t *)&g_frame_height));
     } else {
-        ft_scene_configure_world_renderer_dimensions((*(int32_t *)&g_FtFrameWidth), (*(int32_t *)&g_FtFrameHeight));
+        ft_scene_configure_world_renderer_dimensions((*(int32_t *)&g_frame_width), (*(int32_t *)&g_frame_height));
     }
-    g_FtSoftwareRenderParameters.viewport_left = 0;
-    g_FtSoftwareRenderParameters.viewport_top = 0;
-    g_FtSoftwareRenderParameters.viewport_right = (*(int32_t *)&g_FtFrameWidth) - 1;
-    g_FtSoftwareRenderParameters.viewport_bottom = (*(int32_t *)&g_FtFrameHeight) - 1;
-    if (ft_gfx_initialize_software_rasterizer_for_frame((*(int32_t *)&g_FtFrameWidth), (*(int32_t *)&g_FtFrameHeight), 0) < 0) {
+    g_software_render_parameters.viewport_left = 0;
+    g_software_render_parameters.viewport_top = 0;
+    g_software_render_parameters.viewport_right = (*(int32_t *)&g_frame_width) - 1;
+    g_software_render_parameters.viewport_bottom = (*(int32_t *)&g_frame_height) - 1;
+    if (ft_gfx_initialize_software_rasterizer_for_frame((*(int32_t *)&g_frame_width), (*(int32_t *)&g_frame_height), 0) < 0) {
         ft_diag_debug_log("Error while initializing lisaGM\n");
         exit(1);
     }
-    g_FtSoftwareRenderParameters.world_record_pool_base = g_FtWorldRecordPoolBase;
-    g_FtSoftwareRenderParameters.level_shadow_data = g_FtLevelShadowData;
+    g_software_render_parameters.world_record_pool_base = g_world_record_pool_base;
+    g_software_render_parameters.level_shadow_data = g_level_shadow_data;
     {
-        uint32_t buffer = g_FtFrameBuffer;
-        g_FtSoftwareRenderParameters.workspace_a = buffer;
-        g_FtSoftwareRenderParameters.workspace_b = buffer;
+        uint32_t buffer = g_frame_buffer;
+        g_software_render_parameters.workspace_a = buffer;
+        g_software_render_parameters.workspace_b = buffer;
     }
     ft_gfx_submit_empty_software_render_command_stream();
-    if (ft_gfx_initialize_software_rasterizer_for_frame((*(int32_t *)&g_FtFrameWidth), (*(int32_t *)&g_FtFrameHeight), 0) < 0) {
+    if (ft_gfx_initialize_software_rasterizer_for_frame((*(int32_t *)&g_frame_width), (*(int32_t *)&g_frame_height), 0) < 0) {
         ft_diag_debug_log("Error while initializing lisaGM\n");
         exit(1);
     }
     (*(int32_t *)g_FtObservedAbsoluteData_00498458) = g_FtWorldRenderWidthScaleByOffset552D80 * 500;
-    (*(int32_t *)(g_FtObservedAbsoluteData_00498458 + 0x4)) = (*(int32_t *)(g_FtTrackRegionName + 0x1c)) * 500;
+    (*(int32_t *)(g_FtObservedAbsoluteData_00498458 + 0x4)) = (*(int32_t *)(g_track_region_name + 0x1c)) * 500;
 }
 
 /*
@@ -124,13 +124,13 @@ long ft_gfx_present_frame(void)
  * Parameters: none. Returns: nothing. */
 void ft_gfx_submit_empty_software_render_command_stream(void)
 {
-    *(FtAddress32 *)(uintptr_t)g_FtWorldRecordPoolBase =
-        g_FtRenderCommandWriteCursor;
-    *(FtAddress32 *)(uintptr_t)(g_FtWorldRecordPoolBase + 4) = 0;
+    *(FtAddress32 *)(uintptr_t)g_world_record_pool_base =
+        g_render_command_write_cursor;
+    *(FtAddress32 *)(uintptr_t)(g_world_record_pool_base + 4) = 0;
 
-    *(FtAddress32 *)(uintptr_t)g_FtRenderCommandWriteCursor = 0;
-    *(FtAddress32 *)(uintptr_t)(g_FtRenderCommandWriteCursor + 4) = 0;
-    *(FtAddress32 *)(uintptr_t)(g_FtRenderCommandWriteCursor + 8) = 0;
+    *(FtAddress32 *)(uintptr_t)g_render_command_write_cursor = 0;
+    *(FtAddress32 *)(uintptr_t)(g_render_command_write_cursor + 4) = 0;
+    *(FtAddress32 *)(uintptr_t)(g_render_command_write_cursor + 8) = 0;
 
-    ft_app_process_software_render_command_stream(&g_FtSoftwareRenderParameters.world_record_pool_base);
+    ft_app_process_software_render_command_stream(&g_software_render_parameters.world_record_pool_base);
 }

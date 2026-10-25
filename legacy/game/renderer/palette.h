@@ -13,7 +13,7 @@ extern FtPaletteWord g_PaletteGreenShareByIndex[256];
 extern FtPaletteWord g_PaletteRedShareByIndex[256];
 
 /* External dependency, owned by level_mesh_processing.c. */
-extern FtPaletteWord *g_FtSecondarySignedSquareLookupCenterPointer;
+extern FtPaletteWord *g_gfx_secondary_signed_square_lookup_center_pointer;
 void ft_app_initialize_secondary_signed_square_lookup_table(void);
 
 void ft_gfx_build_rgb_midpoint_palette_index_grid(

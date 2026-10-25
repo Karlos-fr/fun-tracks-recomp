@@ -26,7 +26,7 @@ typedef struct FtSoftwareRenderParameters {
     int32_t viewport_bottom;            /* 0x0049872C */
 } FtSoftwareRenderParameters;
 
-extern FtSoftwareRenderParameters g_FtSoftwareRenderParameters;
+extern FtSoftwareRenderParameters g_software_render_parameters;
 
 #ifdef __cplusplus
 }

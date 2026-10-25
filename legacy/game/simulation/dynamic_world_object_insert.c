@@ -5,12 +5,12 @@
 
 
 /* Defined by game_lifecycle_graphics.c (0x004986C0). */
-extern long g_FtDynamicWorldObjectTypePriority[20];
+extern long g_dynamic_world_object_type_priority[20];
 
 
-// GLOBAL: FUNWIN 0x0054F980
-double g_FtDynamicWorldObjectDistanceGateValue;
+/* Origine : 0x0054F980 g_FtDynamicWorldObjectDistanceGateValue. */
+double g_dynamic_world_object_distance_gate_value;
 
 
-// GLOBAL: FUNWIN 0x005532B0
-long g_FtDynamicWorldObjectDistanceGateFlag;
+/* Origine : 0x005532B0 g_FtDynamicWorldObjectDistanceGateFlag. */
+long g_dynamic_world_object_distance_gate_flag;

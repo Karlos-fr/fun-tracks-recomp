@@ -105,7 +105,7 @@ typedef struct FtResourceChunkScope {
 } FtResourceChunkScope;
 
 extern FtAddress32 g_FtResourceChunkScopeHead525BEC;
-extern FtAddress32 g_FtResourceChunkCursor;
+extern FtAddress32 g_resource_chunk_cursor;
 
 unsigned short ft_l3d_begin_next_resource_chunk(void);
 void ft_l3d_end_current_resource_chunk(void);

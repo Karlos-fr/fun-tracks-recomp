@@ -44,21 +44,21 @@ long ft_sim_collect_nearby_track_collision_geometry(double *output,
     edge_count = 0;
     if (mode == 0) {
         horizontal_threshold = 600;
-        if (g_FtSelectedTrackIndex == 5) vertical_threshold = 350;
-        else if (g_FtSelectedTrackIndex == 0) vertical_threshold = 350;
-        else if (g_FtSelectedTrackIndex == 1) vertical_threshold = 350;
-        else if (g_FtSelectedTrackIndex == 2) vertical_threshold = 200;
-        else if (g_FtSelectedTrackIndex == 4) vertical_threshold = 350;
-        else if (g_FtSelectedTrackIndex == 6) vertical_threshold = 125;
-        else if (g_FtSelectedTrackIndex == 3) vertical_threshold = 450;
+        if (g_app_selected_track_index == 5) vertical_threshold = 350;
+        else if (g_app_selected_track_index == 0) vertical_threshold = 350;
+        else if (g_app_selected_track_index == 1) vertical_threshold = 350;
+        else if (g_app_selected_track_index == 2) vertical_threshold = 200;
+        else if (g_app_selected_track_index == 4) vertical_threshold = 350;
+        else if (g_app_selected_track_index == 6) vertical_threshold = 125;
+        else if (g_app_selected_track_index == 3) vertical_threshold = 450;
     } else {
         horizontal_threshold = 700;
         vertical_threshold = 2500;
     }
     record_index = 0;
-    record_count = (long *)((unsigned char *)g_FtWorldRendererState + 0x60);
+    record_count = (long *)((unsigned char *)g_world_renderer_state + 0x60);
     if (*record_count > 0) {
-        record_cursor = (unsigned char **)g_FtWorldDwordPool1500;
+        record_cursor = (unsigned char **)g_world_dword_pool1500;
         do {
             record = *record_cursor;
             if (labs(x - FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_L(record, 0x0c)) < horizontal_threshold &&

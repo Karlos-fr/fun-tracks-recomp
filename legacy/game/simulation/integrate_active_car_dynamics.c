@@ -55,8 +55,8 @@ void ft_sim_integrate_active_car_dynamics(long command_value, long mode_flag)
         adjusted_command = command_value;
     }
     if (FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_L(car, 0x528) == 1 && FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_L(car, 0x604) == 0) {
-        if (!(((double)(g_FtActiveCarCount - FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_L(car, 0x3a0)) * 0.4 +
-                FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_D(car, 0x3a4)) >= g_FtRaceElapsedSeconds)) {
+        if (!(((double)(g_sim_active_car_count - FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_L(car, 0x3a0)) * 0.4 +
+                FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_D(car, 0x3a4)) >= g_race_elapsed_seconds)) {
             adjusted_command = 0;
         }
     }
@@ -69,7 +69,7 @@ void ft_sim_integrate_active_car_dynamics(long command_value, long mode_flag)
         converted_index = 0;
     }
     if (scratch_words[converted_index] <= 3) {
-        active_index = g_FtActiveRaceParticipantIndex;
+        active_index = g_app_active_race_participant_index;
         ++FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_L(FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_CAR_BASE + active_index * 18508, 0x520);
         car = FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_ACTIVE_CAR;
         if (FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_L(car, 0x520) >= FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_L(car, 0x51c) * 8 + 15) {
@@ -77,18 +77,18 @@ void ft_sim_integrate_active_car_dynamics(long command_value, long mode_flag)
             FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_L(FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_ACTIVE_CAR, 0x520) = 0;
         }
     } else {
-        active_index = g_FtActiveRaceParticipantIndex;
+        active_index = g_app_active_race_participant_index;
         counter = &FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_L(FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_CAR_BASE + active_index * 18508, 0x51c);
         if (*counter > 0) *counter /= 2;
     }
     if (FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_DYNAMICS_FLAG == 1) {
         if (FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_L(FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_ACTIVE_PARTICIPANT, 4) == 0 && g_FtCdTrackSelectionByOffset527F6C != 2) {
             car = FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_ACTIVE_CAR;
-            if (!(FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_D(car, 0x59c) + 182.0 >= g_FtGhostFrameTime)) {
+            if (!(FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_D(car, 0x59c) + 182.0 >= g_ghost_frame_time)) {
                 FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_D(car, 0x594) = (double)(FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_L(car, 0x39c) - 1) * 1.5;
                 car = FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_ACTIVE_CAR;
                 /* A double copy keeps the captured base through both words. */
-                FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_D(car, 0x59c) = g_FtGhostFrameTime;
+                FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_D(car, 0x59c) = g_ghost_frame_time;
             }
         } else {
             car = FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_ACTIVE_CAR;
@@ -97,9 +97,9 @@ void ft_sim_integrate_active_car_dynamics(long command_value, long mode_flag)
     }
     if (!(FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_D(FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_ACTIVE_MOTION, 0x98) <= 0.0) && FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_L(FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_ACTIVE_CAR, 0x27c) == 0) {
         work_value = -25000.0;
-        car_offset = g_FtActiveRaceParticipantIndex * 18508;
+        car_offset = g_app_active_race_participant_index * 18508;
     } else {
-        car_offset = g_FtActiveRaceParticipantIndex * 18508;
+        car_offset = g_app_active_race_participant_index * 18508;
         car = FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_CAR_BASE + car_offset;
         work_value = ((double)FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_L(car, 0x524) +
             (double)(FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_L(car, 0x51c) + scratch_words[converted_index]) + FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_D(car, 0x594)) *

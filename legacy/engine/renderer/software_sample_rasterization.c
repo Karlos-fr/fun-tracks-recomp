@@ -118,27 +118,27 @@ void InitializeRendererScratchBuffersByOffset51AA5C(void)
 #define FT_V2_B g_FtRasterSampleVertex2B
 #define FT_SAMPLE_DELTA_A g_FtRasterSampleDeltaA
 #define FT_SAMPLE_DELTA_B g_FtRasterSampleDeltaB
-#define FT_EDGE_X0 (g_FtRasterSampleEdgeX0[0])
-#define FT_EDGE_Y0 (g_FtRasterSampleEdgeX0[1])
-#define FT_EDGE_X1 (g_FtRasterSampleEdgeX0[2])
-#define FT_EDGE_Y1 (g_FtRasterSampleEdgeX0[3])
-#define FT_EDGE_A0 (g_FtRasterSampleEdgeX0[4])
-#define FT_EDGE_B0 (g_FtRasterSampleEdgeX0[5])
-#define FT_EDGE_A1 (g_FtRasterSampleEdgeX0[6])
-#define FT_EDGE_B1 (g_FtRasterSampleEdgeX0[7])
-#define FT_SAMPLE_SOURCE g_FtRasterSampleTriangleSource
-#define FT_FRAMEBUFFER_CURSOR g_FtRasterSampleFramebufferCursor
-#define FT_MIN_X g_FtRasterSampleMinimumX
-#define FT_MAX_X g_FtRasterSampleMaximumX
+#define FT_EDGE_X0 (g_render_raster_sample_edge_x0[0])
+#define FT_EDGE_Y0 (g_render_raster_sample_edge_x0[1])
+#define FT_EDGE_X1 (g_render_raster_sample_edge_x0[2])
+#define FT_EDGE_Y1 (g_render_raster_sample_edge_x0[3])
+#define FT_EDGE_A0 (g_render_raster_sample_edge_x0[4])
+#define FT_EDGE_B0 (g_render_raster_sample_edge_x0[5])
+#define FT_EDGE_A1 (g_render_raster_sample_edge_x0[6])
+#define FT_EDGE_B1 (g_render_raster_sample_edge_x0[7])
+#define FT_SAMPLE_SOURCE g_render_raster_sample_triangle_source
+#define FT_FRAMEBUFFER_CURSOR g_render_raster_sample_framebuffer_cursor
+#define FT_MIN_X g_render_raster_sample_minimum_x
+#define FT_MAX_X g_render_raster_sample_maximum_x
 #define FT_BUFFER_A g_FtRendererScratchBufferByOffset51AA5C
 #define FT_BUFFER_B g_FtRendererScratchBufferByOffset51AA60
 #define FT_BUFFER_C g_FtRendererScratchBufferByOffset51AA64
-#define FT_VIEW_TOP g_FtRendererMirrorViewportTopFixed8
-#define FT_VIEW_BOTTOM g_FtRendererMirrorViewportBottomFixed8
-#define FT_VIEW_LEFT g_FtRendererMirrorViewportLeftFixed8
-#define FT_VIEW_RIGHT g_FtRendererMirrorViewportRightFixed8
-#define FT_PITCH g_FtRendererMirrorPitch
-#define FT_FRAMEBUFFER g_FtRendererMirrorBuffer
+#define FT_VIEW_TOP g_render_mirror_viewport_top_fixed8
+#define FT_VIEW_BOTTOM g_render_mirror_viewport_bottom_fixed8
+#define FT_VIEW_LEFT g_render_mirror_viewport_left_fixed8
+#define FT_VIEW_RIGHT g_render_mirror_viewport_right_fixed8
+#define FT_PITCH g_render_mirror_pitch
+#define FT_FRAMEBUFFER g_render_mirror_buffer
 static __inline void FtRunRasterSampleEdgeKernelC00A_0045D9D0(void)
 {
 
@@ -148,7 +148,7 @@ static __inline void FtRunRasterSampleEdgeKernelC00A_0045D9D0(void)
      * des registres d'un bloc au suivant). */
     __asm {
         mov ebx, g_FtRendererScratchBufferByOffset51AA5C
-        mov esi, offset g_FtRasterSampleEdgeX0
+        mov esi, offset g_render_raster_sample_edge_x0
         call FtRuntimeRasterSampleEdgeC00Kernel
         mov edi, edi
     }
@@ -164,7 +164,7 @@ static __inline void FtRunRasterSampleEdgeKernelC40A_0045D9D0(void)
      * des registres d'un bloc au suivant). */
     __asm {
         mov ebx, g_FtRendererScratchBufferByOffset51AA5C
-        mov esi, offset g_FtRasterSampleEdgeX0
+        mov esi, offset g_render_raster_sample_edge_x0
         call FtRuntimeRasterSampleEdgeC40Kernel
         mov edi, edi
     }
@@ -179,7 +179,7 @@ static __inline void FtRunRasterSampleEdgeKernelC00B_0045D9D0(void)
      * des registres d'un bloc au suivant). */
     __asm {
         mov ebx, g_FtRendererScratchBufferByOffset51AA60
-        mov esi, offset g_FtRasterSampleEdgeX0
+        mov esi, offset g_render_raster_sample_edge_x0
         call FtRuntimeRasterSampleEdgeC00Kernel
         mov edi, edi
     }
@@ -193,7 +193,7 @@ static __inline void FtRunRasterSampleEdgeKernelC40B_0045D9D0(void)
      * des registres d'un bloc au suivant). */
     __asm {
         mov ebx, g_FtRendererScratchBufferByOffset51AA60
-        mov esi, offset g_FtRasterSampleEdgeX0
+        mov esi, offset g_render_raster_sample_edge_x0
         call FtRuntimeRasterSampleEdgeC40Kernel
         mov edi, edi
     }
@@ -207,7 +207,7 @@ static __inline void FtRunRasterSampleEdgeKernelC00C_0045D9D0(void)
      * des registres d'un bloc au suivant). */
     __asm {
         mov ebx, g_FtRendererScratchBufferByOffset51AA64
-        mov esi, offset g_FtRasterSampleEdgeX0
+        mov esi, offset g_render_raster_sample_edge_x0
         call FtRuntimeRasterSampleEdgeC00Kernel
         mov edi, edi
     }
@@ -221,7 +221,7 @@ static __inline void FtRunRasterSampleEdgeKernelC40C_0045D9D0(void)
      * des registres d'un bloc au suivant). */
     __asm {
         mov ebx, g_FtRendererScratchBufferByOffset51AA64
-        mov esi, offset g_FtRasterSampleEdgeX0
+        mov esi, offset g_render_raster_sample_edge_x0
         call FtRuntimeRasterSampleEdgeC40Kernel
         mov edi, edi
     }
@@ -525,18 +525,18 @@ void ft_render_rasterize_software_sample_triangle(
 #define FT_V2_B g_FtRasterSampleVertex2B
 #define FT_SAMPLE_DELTA_A g_FtRasterSampleDeltaA
 #define FT_SAMPLE_DELTA_B g_FtRasterSampleDeltaB
-#define FT_SAMPLE_SOURCE g_FtRasterSampleTriangleSource
-#define FT_FRAMEBUFFER_CURSOR g_FtRasterSampleFramebufferCursor
-#define FT_MIN_X g_FtRasterSampleMinimumX
-#define FT_MAX_X g_FtRasterSampleMaximumX
+#define FT_SAMPLE_SOURCE g_render_raster_sample_triangle_source
+#define FT_FRAMEBUFFER_CURSOR g_render_raster_sample_framebuffer_cursor
+#define FT_MIN_X g_render_raster_sample_minimum_x
+#define FT_MAX_X g_render_raster_sample_maximum_x
 #define FT_BUFFER_B g_FtRendererScratchBufferByOffset51AA60
 #define FT_BUFFER_C g_FtRendererScratchBufferByOffset51AA64
-#define FT_VIEW_TOP g_FtRendererMirrorViewportTopFixed8
-#define FT_VIEW_BOTTOM g_FtRendererMirrorViewportBottomFixed8
-#define FT_VIEW_LEFT g_FtRendererMirrorViewportLeftFixed8
-#define FT_VIEW_RIGHT g_FtRendererMirrorViewportRightFixed8
-#define FT_PITCH g_FtRendererMirrorPitch
-#define FT_CLIP_LEFT ((long)g_FtRendererMirrorViewportLeft)
+#define FT_VIEW_TOP g_render_mirror_viewport_top_fixed8
+#define FT_VIEW_BOTTOM g_render_mirror_viewport_bottom_fixed8
+#define FT_VIEW_LEFT g_render_mirror_viewport_left_fixed8
+#define FT_VIEW_RIGHT g_render_mirror_viewport_right_fixed8
+#define FT_PITCH g_render_mirror_pitch
+#define FT_CLIP_LEFT ((long)g_render_mirror_viewport_left)
 static __inline void FtRunRasterLookupEdgeKernel7FA0A_0045E0E0(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les

@@ -12,7 +12,7 @@
 // GLOBAL: FUNWIN 0x004BA780
 char g_FtString004BA780[] = "File 1.00.0";
 
-extern long g_FtLastDiagnosticLine;
+extern long g_diag_last_diagnostic_line;
 extern FtAddress32 ft_platform_allocate_named_memory_arena_block(long arena_index, unsigned long size);
 
 /* Origine : 0x00457550 ReadExactFileSliceAtOffset. */
@@ -49,32 +49,32 @@ FtAddress32 ft_file_load_file_into_tracked_allocation(const char *file_name)
     fpos_t position;
 
     if (ft_file_check_readable_file(file_name) != 1) {
-        g_FtLastDiagnosticLine = 2030;
+        g_diag_last_diagnostic_line = 2030;
         return 0;
     }
 
     file_size = ft_file_get_file_size_by_path(file_name);
     if (file_size == 0) {
-        g_FtLastDiagnosticLine = 2040;
+        g_diag_last_diagnostic_line = 2040;
         return 0;
     }
 
     allocation = ft_platform_allocate_named_memory_arena_block(0, file_size);
     if (allocation == 0) {
-        g_FtLastDiagnosticLine = 2050;
+        g_diag_last_diagnostic_line = 2050;
         return 0;
     }
 
     stream = fopen(file_name, "rb");
     if (stream == 0) {
-        g_FtLastDiagnosticLine = 2000;
+        g_diag_last_diagnostic_line = 2000;
         return 0;
     }
 
     position = 0;
     fsetpos(stream, &position);
     if (file_size != fread((void *)allocation, 1, file_size, stream)) {
-        g_FtLastDiagnosticLine = 2010;
+        g_diag_last_diagnostic_line = 2010;
         return 0;
     }
 

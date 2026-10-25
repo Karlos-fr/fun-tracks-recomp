@@ -15,24 +15,24 @@
 #endif
 
 extern const GUID g_FtDirectPlayApplicationGuid;
-extern const GUID *g_FtDirectPlayApplicationGuidPointer;
-extern FtAddress32 g_FtApplicationInstanceHandle;
-extern FtAddress32 g_FtMainWindowCursor;
-extern long g_FtHighResolutionTimerAvailable;
-extern long g_FtApplicationWindowActive;
-extern char g_FtApplicationWindowClassName[];
-extern LARGE_INTEGER g_FtPerformanceCounterFrequency;
-extern LARGE_INTEGER g_FtPerformanceCounterOrigin;
-extern LARGE_INTEGER g_FtPerformanceCounterSample;
-extern unsigned long g_FtActiveApplicationMilliseconds;
-extern unsigned long g_FtPreviousApplicationTimerSample;
-extern long g_FtApplicationLifecyclePhase;
-extern long g_FtApplicationClockMilliseconds;
-extern long g_FtApplicationInitializationDispatched;
-extern long g_FtApplicationShutdownCompleted;
-extern long g_FtGraphicsModeSwitchInProgress;
-extern long g_FtMainWindowClientRectangle[4];
-extern long g_FtFullscreenGraphicsModeEnabled;
+extern const GUID *g_direct_play_application_guid_pointer;
+extern FtAddress32 g_application_instance_handle;
+extern FtAddress32 g_app_main_window_cursor;
+extern long g_app_high_resolution_timer_available;
+extern long g_application_window_active;
+extern char g_application_window_class_name[];
+extern LARGE_INTEGER g_app_performance_counter_frequency;
+extern LARGE_INTEGER g_app_performance_counter_origin;
+extern LARGE_INTEGER g_app_performance_counter_sample;
+extern unsigned long g_app_active_application_milliseconds;
+extern unsigned long g_app_previous_application_timer_sample;
+extern long g_application_lifecycle_phase;
+extern long g_application_clock_milliseconds;
+extern long g_application_initialization_dispatched;
+extern long g_application_shutdown_completed;
+extern long g_graphics_mode_switch_in_progress;
+extern long g_app_main_window_client_rectangle[4];
+extern long g_app_fullscreen_graphics_mode_enabled;
 
 extern int ft_platform_prepare_application_subsystems(void);
 extern int ft_app_initialize_game_lifecycle(void);
@@ -89,5 +89,5 @@ struct FtWinMainLocals {
 };
 
 
-extern long g_FtApplicationSubsystemsInitialized;
+extern long g_application_subsystems_initialized;
 #endif

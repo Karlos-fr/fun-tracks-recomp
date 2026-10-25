@@ -14,16 +14,16 @@
 #define FT_WHEEL_X(index) (FT_LONG_PTR(g_FtObservedAbsoluteData_005533B0)[index])
 #define FT_WHEEL_Z(index) (FT_LONG_PTR(g_FtObservedAbsoluteData_00553300)[index])
 #undef FT_PLACEMENT
-#define FT_PLACEMENT(offset, field) (*FT_LONG_PTR(g_FtCarPlacementData + (offset) + (field)))
+#define FT_PLACEMENT(offset, field) (*FT_LONG_PTR(g_car_placement_data + (offset) + (field)))
 #undef FT_PLACEMENT_COUNT
-#define FT_PLACEMENT_COUNT (*FT_LONG_PTR(g_FtCarPlacementData))
-#define FT_PARTICIPANT(offset, field) (*FT_LONG_PTR(g_FtRaceParticipantBase + (offset) + (field)))
+#define FT_PLACEMENT_COUNT (*FT_LONG_PTR(g_car_placement_data))
+#define FT_PARTICIPANT(offset, field) (*FT_LONG_PTR(g_race_participant_base + (offset) + (field)))
 #define FT_DOUBLE_PTR(address) ((double *)(uintptr_t)(address))
-#define FT_CAR_LONG(offset) (*FT_LONG_PTR(g_FtCarStateBase + car_offset + (offset)))
-#define FT_CAR_DOUBLE(offset) (*FT_DOUBLE_PTR(g_FtCarStateBase + car_offset + (offset)))
-#define FT_CAR_FLOAT(offset) (*(float *)(uintptr_t)(g_FtCarStateBase + car_offset + (offset)))
-#define FT_MOTION_DOUBLE(offset) (*FT_DOUBLE_PTR(g_FtCarMotionBase + motion_offset + (offset)))
-#define FT_MOTION_LONG(offset) (*FT_LONG_PTR(g_FtCarMotionBase + motion_offset + (offset)))
+#define FT_CAR_LONG(offset) (*FT_LONG_PTR(g_car_state_base + car_offset + (offset)))
+#define FT_CAR_DOUBLE(offset) (*FT_DOUBLE_PTR(g_car_state_base + car_offset + (offset)))
+#define FT_CAR_FLOAT(offset) (*(float *)(uintptr_t)(g_car_state_base + car_offset + (offset)))
+#define FT_MOTION_DOUBLE(offset) (*FT_DOUBLE_PTR(g_car_motion_base + motion_offset + (offset)))
+#define FT_MOTION_LONG(offset) (*FT_LONG_PTR(g_car_motion_base + motion_offset + (offset)))
 #define FT_PI_OVER_TWO 1.5707963267949
 #define FT_START_DISTANCE -200.0
 #define FT_TEN 10.0
@@ -35,7 +35,7 @@
 #define FT_BOUND_SCALE 1.1
 #define FT_MOTION_BOUND_SCALE (FT_BOUND_SCALE * 0.04596)
 #define FT_START_RANK(index) (FT_LONG_PTR(g_FtObservedInitializedBlock_00497290)[index])
-#define FT_DIRECTION_HEADING (*FT_DOUBLE_PTR((*(FtAddress32 *)(g_FtTrackRegionName + 0x20)) + 4))
+#define FT_DIRECTION_HEADING (*FT_DOUBLE_PTR((*(FtAddress32 *)(g_track_region_name + 0x20)) + 4))
 
 /* Origine : 0x0041D180 InitializeRaceCarsAndWheels. */
 /*
@@ -92,35 +92,35 @@ void ft_sim_initialize_race_cars_and_wheels(void)
     double origin_y;
     double origin_z;
     double angle;
-    active_car_count = g_FtActiveCarCount;
+    active_car_count = g_sim_active_car_count;
     allocation_size = (((active_car_count << 8) + active_car_count) * 9 * 2 +
         active_car_count) * 4;
-    g_FtCarStateBase = ft_platform_allocate_from_memory_arena(
+    g_car_state_base = ft_platform_allocate_from_memory_arena(
         g_FtMainMemoryArenaByOffset55307C, (unsigned long)allocation_size);
-    active_car_count = g_FtActiveCarCount;
+    active_car_count = g_sim_active_car_count;
     g_FtArenaAllocatedByteCountByOffset494960 += (unsigned long)
         ((((active_car_count << 8) + active_car_count) * 9 * 2 + active_car_count) * 4);
-    if (g_FtCarStateBase == 0) {
+    if (g_car_state_base == 0) {
         ft_app_fatal_out_of_memory();
     }
 
     FT_WHEEL_RECORD_BASE = ft_platform_allocate_from_memory_arena(
         g_FtMainMemoryArenaByOffset55307C, 528);
     g_FtArenaAllocatedByteCountByOffset494960 +=
-        (unsigned long)g_FtActiveCarCount * 48;
+        (unsigned long)g_sim_active_car_count * 48;
     if (FT_WHEEL_RECORD_BASE == 0) {
         ft_app_fatal_out_of_memory();
     }
 
-    active_car_count = g_FtActiveCarCount;
+    active_car_count = g_sim_active_car_count;
     allocation_size = ((active_car_count << 3) - active_car_count);
     allocation_size = (active_car_count + allocation_size * 4) << 4;
-    g_FtCarMotionBase = ft_platform_allocate_from_memory_arena(
+    g_car_motion_base = ft_platform_allocate_from_memory_arena(
         g_FtMainMemoryArenaByOffset55307C, (unsigned long)allocation_size);
-    active_car_count = g_FtActiveCarCount;
+    active_car_count = g_sim_active_car_count;
     g_FtArenaAllocatedByteCountByOffset494960 += (unsigned long)
         ((active_car_count + ((active_car_count << 3) - active_car_count) * 4) << 4);
-    if (g_FtCarMotionBase == 0) {
+    if (g_car_motion_base == 0) {
         ft_app_fatal_out_of_memory();
     }
 
@@ -141,9 +141,9 @@ void ft_sim_initialize_race_cars_and_wheels(void)
             do {
                 if (FT_PLACEMENT(body_offset, 8) == model_code) {
                     found_body = 1;
-                    FT_ADDRESS_PTR(&g_FtCarMeshAssetTableAnchor)[car_index] =
-                        g_FtCarMeshData + FT_PLACEMENT(body_offset, 4) * 4;
-                    mesh_values = FT_LONG_PTR(g_FtCarMeshData + FT_PLACEMENT(body_offset, 4) * 4);
+                    FT_ADDRESS_PTR(&g_car_mesh_asset_table_anchor)[car_index] =
+                        g_car_mesh_data + FT_PLACEMENT(body_offset, 4) * 4;
+                    mesh_values = FT_LONG_PTR(g_car_mesh_data + FT_PLACEMENT(body_offset, 4) * 4);
                     mesh_count = mesh_values[0];
                     maximum_value = -1000;
                     if (mesh_count > 0) {
@@ -166,7 +166,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
                             ++scan_count;
                         } while (mesh_values[0] > scan_count);
                     }
-                    if (g_FtKeyboardCheatToggleFlags[0] == 1) {
+                    if (g_keyboard_cheat_toggle_flags[0] == 1) {
                         scan_count = 0;
                         if (mesh_values[0] > 0) {
                             mesh_cursor = mesh_values + 3;
@@ -187,9 +187,9 @@ void ft_sim_initialize_race_cars_and_wheels(void)
                         if (FT_PLACEMENT_COUNT > 0) {
                             do {
                                 if (FT_PLACEMENT(copy_index, 8) - wheel_index - model_code == 1) {
-                                    mesh_values = FT_LONG_PTR(g_FtCarMeshData + FT_PLACEMENT(copy_index, 4) * 4);
+                                    mesh_values = FT_LONG_PTR(g_car_mesh_data + FT_PLACEMENT(copy_index, 4) * 4);
                                     found_wheel = 1;
-                                    FT_ADDRESS_PTR(&g_FtGhostWheelMeshTableAnchor)[wheel_table_index + wheel_index] =
+                                    FT_ADDRESS_PTR(&g_ghost_wheel_mesh_table_anchor)[wheel_table_index + wheel_index] =
                                         (FtAddress32)(uintptr_t)mesh_values;
                                     if (3 * mesh_values[0] + 11 * mesh_values[1] + 2 > 520) {
                                         ft_diag_debug_log("TOO LITTLE WHEEL MSH MEMORY!!\n");
@@ -264,19 +264,19 @@ void ft_sim_initialize_race_cars_and_wheels(void)
         model_code += 10;
     } while (model_code < 110);
 
-    active_car_count = g_FtActiveCarCount;
+    active_car_count = g_sim_active_car_count;
     if (active_car_count > 0) {
         wheel_output = g_FtObservedAbsoluteData_005537D0;
-        participant = FT_BYTE_PTR(g_FtRaceParticipantBase);
+        participant = FT_BYTE_PTR(g_race_participant_base);
         do {
             wheel_index = 0;
             do {
                 wheel_placement_index = 0;
                 if (FT_PLACEMENT_COUNT > 0) {
-                    mesh_cursor = FT_LONG_PTR(g_FtCarPlacementData + 8);
+                    mesh_cursor = FT_LONG_PTR(g_car_placement_data + 8);
                     do {
                         if (FT_LONG_PTR(participant)[0] * 10 - mesh_cursor[0] + wheel_index == -1) {
-                            mesh_values = FT_LONG_PTR(g_FtCarMeshData + mesh_cursor[-1] * 4);
+                            mesh_values = FT_LONG_PTR(g_car_mesh_data + mesh_cursor[-1] * 4);
                             copy_index = 0;
                             if (3 * mesh_values[0] + 11 * mesh_values[1] + 2 > 0) {
                                 do {
@@ -309,17 +309,17 @@ void ft_sim_initialize_race_cars_and_wheels(void)
 
     motion_offset = 0;
     car_index = 0;
-    if (g_FtActiveCarCount > 0) {
+    if (g_sim_active_car_count > 0) {
         special_bounds = FT_LONG_PTR(g_FtObservedAbsoluteData_00527F80);
         car_offset = 0;
         participant_offset = 0;
         shadow_bounds = FT_LONG_PTR(g_FtObservedAbsoluteData_0058C4E0);
         do {
-            if (g_FtActiveCarCount != 1) {
-                start_offset = *FT_LONG_PTR((*(FtAddress32 *)(g_FtTrackRegionName + 0x20))) * 20;
-                origin_x = (double)(*FT_LONG_PTR(g_FtAnimatedObjectCountPointer + start_offset + 12) + 25600);
-                origin_y = (double)(30 - *FT_LONG_PTR(g_FtAnimatedObjectCountPointer + start_offset + 16));
-                origin_z = (double)(*FT_LONG_PTR(g_FtAnimatedObjectCountPointer + start_offset + 20) + 25600);
+            if (g_sim_active_car_count != 1) {
+                start_offset = *FT_LONG_PTR((*(FtAddress32 *)(g_track_region_name + 0x20))) * 20;
+                origin_x = (double)(*FT_LONG_PTR(g_sim_animated_object_count_pointer + start_offset + 12) + 25600);
+                origin_y = (double)(30 - *FT_LONG_PTR(g_sim_animated_object_count_pointer + start_offset + 16));
+                origin_z = (double)(*FT_LONG_PTR(g_sim_animated_object_count_pointer + start_offset + 20) + 25600);
                 angle = ft_math_wrap_radians(FT_DIRECTION_HEADING - FT_PI_OVER_TWO);
                 rank = FT_START_RANK(car_index);
                 half_rank = rank / 2;
@@ -330,10 +330,10 @@ void ft_sim_initialize_race_cars_and_wheels(void)
                 origin_z = origin_z + ((double)longitudinal * sin(FT_DIRECTION_HEADING - FT_PI_OVER_TWO) +
                     (double)lateral * cos(FT_DIRECTION_HEADING - FT_PI_OVER_TWO));
             } else {
-                start_offset = *FT_LONG_PTR((*(FtAddress32 *)(g_FtTrackRegionName + 0x20))) * 20;
-                origin_x = (double)(*FT_LONG_PTR(g_FtAnimatedObjectCountPointer + start_offset + 12) + 25600);
-                origin_y = (double)(40 - *FT_LONG_PTR(g_FtAnimatedObjectCountPointer + start_offset + 16));
-                origin_z = (double)(*FT_LONG_PTR(g_FtAnimatedObjectCountPointer + start_offset + 20) + 25600);
+                start_offset = *FT_LONG_PTR((*(FtAddress32 *)(g_track_region_name + 0x20))) * 20;
+                origin_x = (double)(*FT_LONG_PTR(g_sim_animated_object_count_pointer + start_offset + 12) + 25600);
+                origin_y = (double)(40 - *FT_LONG_PTR(g_sim_animated_object_count_pointer + start_offset + 16));
+                origin_z = (double)(*FT_LONG_PTR(g_sim_animated_object_count_pointer + start_offset + 20) + 25600);
                 angle = ft_math_wrap_radians(FT_DIRECTION_HEADING - FT_PI_OVER_TWO);
                 origin_x = origin_x + cos(FT_DIRECTION_HEADING - FT_PI_OVER_TWO) * FT_START_DISTANCE;
                 origin_z = origin_z + (sin(FT_DIRECTION_HEADING - FT_PI_OVER_TWO) * FT_START_DISTANCE);
@@ -427,7 +427,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
             FT_CAR_DOUBLE(0x61C) = 0.0;
             FT_CAR_DOUBLE(0x624) = 0.0;
             FT_CAR_DOUBLE(0x62C) = 0.0;
-            FT_MOTION_DOUBLE(0) = (double)g_FtVehicleInitialMotionValues[FT_PARTICIPANT(participant_offset, 0)];
+            FT_MOTION_DOUBLE(0) = (double)g_app_vehicle_initial_motion_values[FT_PARTICIPANT(participant_offset, 0)];
             FT_MOTION_DOUBLE(8) = 8000.0;
             FT_MOTION_DOUBLE(16) = 0.6;
             FT_MOTION_DOUBLE(24) = fabs((double)FT_WHEEL_X(FT_PARTICIPANT(participant_offset, 0) * 4) * FT_MOTION_SCALE) * FT_ONE_AND_HALF;
@@ -439,8 +439,8 @@ void ft_sim_initialize_race_cars_and_wheels(void)
             do {
                 motion_cursor += 8;
                 --scan_count;
-                *FT_DOUBLE_PTR(g_FtCarMotionBase + motion_cursor + 48) = FT_CAR_DOUBLE(0) * FT_MOTION_SCALE;
-                *FT_DOUBLE_PTR(g_FtCarMotionBase + motion_cursor + 72) = FT_CAR_DOUBLE(16) * FT_MOTION_SCALE;
+                *FT_DOUBLE_PTR(g_car_motion_base + motion_cursor + 48) = FT_CAR_DOUBLE(0) * FT_MOTION_SCALE;
+                *FT_DOUBLE_PTR(g_car_motion_base + motion_cursor + 72) = FT_CAR_DOUBLE(16) * FT_MOTION_SCALE;
             } while (scan_count != 0);
             FT_MOTION_DOUBLE(0x68) = FT_CAR_DOUBLE(0) * FT_MOTION_SCALE;
             FT_MOTION_DOUBLE(0x70) = FT_CAR_DOUBLE(16) * FT_MOTION_SCALE;
@@ -456,7 +456,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
             FT_MOTION_LONG(0xD4) = 0;
             FT_MOTION_DOUBLE(0xAC) = 0.0;
             FT_MOTION_DOUBLE(0xD8) = 0.0;
-            participant = FT_BYTE_PTR(participant_offset + g_FtRaceParticipantBase);
+            participant = FT_BYTE_PTR(participant_offset + g_race_participant_base);
             if (*FT_LONG_PTR(participant) == 7) {
                 special_bounds[0] = 4;
                 special_bounds[1] = 4;
@@ -492,18 +492,18 @@ void ft_sim_initialize_race_cars_and_wheels(void)
                 special_bounds[31] = 37888;
                 special_bounds[32] = 0;
                 special_bounds[33] = g_FtWorldRenderWidthScaleByOffset552D80 * 50;
-                special_bounds[34] = (*(long *)(g_FtTrackRegionName + 0x1c)) * 50;
+                special_bounds[34] = (*(long *)(g_track_region_name + 0x1c)) * 50;
             }
             if (car_offset == 0) {
-                FT_LONG_PTR(g_FtObservedAbsoluteData_005530BC)[0] = (long)*FT_DOUBLE_PTR(g_FtCarStateBase);
-                FT_LONG_PTR(g_FtObservedAbsoluteData_005530BC)[1] = (long)*FT_DOUBLE_PTR(g_FtCarStateBase + 8);
-                FT_LONG_PTR(g_FtObservedAbsoluteData_005530BC)[2] = (long)*FT_DOUBLE_PTR(g_FtCarStateBase + 16);
+                FT_LONG_PTR(g_FtObservedAbsoluteData_005530BC)[0] = (long)*FT_DOUBLE_PTR(g_car_state_base);
+                FT_LONG_PTR(g_FtObservedAbsoluteData_005530BC)[1] = (long)*FT_DOUBLE_PTR(g_car_state_base + 8);
+                FT_LONG_PTR(g_FtObservedAbsoluteData_005530BC)[2] = (long)*FT_DOUBLE_PTR(g_car_state_base + 16);
             }
             maximum_x = -1000;
             minimum_x = 1000;
             maximum_z = -1000;
             minimum_z = 1000;
-            mesh_values = FT_LONG_PTR(FT_ADDRESS_PTR(&g_FtCarMeshAssetTableAnchor)[*FT_LONG_PTR(participant)]);
+            mesh_values = FT_LONG_PTR(FT_ADDRESS_PTR(&g_car_mesh_asset_table_anchor)[*FT_LONG_PTR(participant)]);
             scan_count = mesh_values[0];
             if (0 < scan_count) {
                 mesh_cursor = mesh_values + 2;
@@ -568,7 +568,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
             shadow_bounds[-7] = 40;
             shadow_bounds[-6] = 0;
             ++car_index;
-        } while (g_FtActiveCarCount > car_index);
+        } while (g_sim_active_car_count > car_index);
     }
 }
 #undef FT_BYTE_PTR

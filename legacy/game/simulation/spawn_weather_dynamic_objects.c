@@ -74,8 +74,8 @@ void ft_sim_spawn_weather_dynamic_objects(void)
             world_z = sin(car->heading) * shifted_x + cos(car->heading) * car->contact_z[3] + car->z;
         }
         /* Select the count directly so MSVC keeps CMP/ADC before the guard. */
-        emit_count = ((long *)(uintptr_t)g_FtRaceParticipantBase)
-            [g_FtActiveRaceParticipantIndex * 19 + 1] == 0 ? 2 : 1;
+        emit_count = ((long *)(uintptr_t)g_race_participant_base)
+            [g_app_active_race_participant_index * 19 + 1] == 0 ? 2 : 1;
         if (emit_count > 0) {
             command_x = (long)(world_x * 1024.0);
             command_z = (long)(world_z * 1024.0);

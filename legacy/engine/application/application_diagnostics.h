@@ -10,7 +10,7 @@ int ft_diag_shutdown_debug_log(void);
 int ft_diag_debug_log(const char *format, ...);
 
 /* Storage remains in its existing owners until the original layout is proven. */
-extern char g_FtDefaultDebugLogFileName[256];
+extern char g_diag_default_debug_log_file_name[256];
 #ifndef FT_DEBUG_LOG_SWITCHES_DEFINED
 #define FT_DEBUG_LOG_SWITCHES_DEFINED
 /* Debug log switches, three bytes in a row (0x004BAC80). */
@@ -20,7 +20,7 @@ typedef struct FtDebugLogSwitches {
     unsigned char file_output;
 } FtDebugLogSwitches;
 #endif
-extern FtDebugLogSwitches g_FtDebugLogSwitches;
-extern FtAddress32 g_FtDebugLogStream;
+extern FtDebugLogSwitches g_diag_debug_log_switches;
+extern FtAddress32 g_diag_debug_log_stream;
 
 #endif

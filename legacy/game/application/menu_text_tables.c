@@ -29,8 +29,8 @@
 #include "base_types.h"
 #include "application/menu_text_tables.h"
 
-// GLOBAL: FUNWIN 0x0047DC28
-uint8_t g_FtDisplayDimensions[24] = {
+/* Origine : 0x0047DC28 g_FtDisplayDimensions. */
+uint8_t g_display_dimensions[24] = {
     64, 1, 0, 0, 200, 0, 0, 0, 128, 2, 0, 0,
     224, 1, 0, 0, 32, 3, 0, 0, 88, 2, 0, 0
 };
@@ -38,8 +38,8 @@ uint8_t g_FtDisplayDimensions[24] = {
 // GLOBAL: FUNWIN 0x0047DC40
 uint8_t g_FtObservedAbsoluteData_0047DC40[4] = { 1, 0, 0, 0 };
 
-// GLOBAL: FUNWIN 0x0047DC44
-long g_FtSoundCardWarningAcknowledged = 0;
+/* Origine : 0x0047DC44 g_FtSoundCardWarningAcknowledged. */
+long g_sound_card_warning_acknowledged = 0;
 
 // GLOBAL: FUNWIN 0x0047DC48
 FtAddress32 g_FtObservedPointer_0047DC48[6] = {
@@ -96,8 +96,8 @@ uint8_t g_FtObservedByteLookup_0047DD68[256] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 };
-// GLOBAL: FUNWIN 0x0047DE68
-uint8_t g_FtRendererDefaultAuxiliaryTable[256] = {
+/* Origine : 0x0047DE68 g_FtRendererDefaultAuxiliaryTable. */
+uint8_t g_render_default_auxiliary_table[256] = {
     1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1,
     1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1,
     1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
@@ -124,8 +124,8 @@ extern void __cdecl ft_sys_reinitialize_runtime_subsystems_for_mode_change(long 
 extern void __cdecl ft_sys_reset_input_defaults_preserving_selected_fields_on_code6(unsigned long unused, unsigned char code);
 extern void __cdecl ft_sys_delete_bundled_ghost_files_on_code6(unsigned long unused, unsigned char code);
 typedef void (__cdecl *FtMenuTransitionCallback)(long unused, unsigned char code);
-// GLOBAL: FUNWIN 0x0047DF68
-FtMenuTransitionCallback g_FtRendererDefaultTransitionCallbacks[5] = {
+/* Origine : 0x0047DF68 g_FtRendererDefaultTransitionCallbacks. */
+FtMenuTransitionCallback g_render_default_transition_callbacks[5] = {
     ft_sys_set_input_counter_and_rate_a_on_code6,
     ft_sys_set_input_counter_and_rate_b_on_code6,
     ft_sys_reinitialize_runtime_subsystems_for_mode_change,
@@ -138,8 +138,8 @@ FtMenuTransitionCallback g_FtRendererDefaultTransitionCallbacks[5] = {
 int32_t g_FtObservedAbsoluteData_0047DF7C = 0;
 
 /* Cheat codes, read by ft_app_process_keyboard_cheat_codes (0x00409ED0). */
-// GLOBAL: FUNWIN 0x0047DF80
-FtAddress32 g_FtKeyboardCheatCodeTable[7] = {
+/* Origine : 0x0047DF80 g_FtKeyboardCheatCodeTable. */
+FtAddress32 g_keyboard_cheat_code_table[7] = {
     (FtAddress32)"BANARNE",
     (FtAddress32)"SURMULE",
     (FtAddress32)"SLASKTRATT",
@@ -166,13 +166,13 @@ char *g_FtObservedDataBlock_00404A40_0047DFA0[8] = {
     "MOOSEJAW FALLS"
 };
 
-// GLOBAL: FUNWIN 0x0047DFC0
-int32_t g_FtMenuRendererOffsets[8] = {
+/* Origine : 0x0047DFC0 g_FtMenuRendererOffsets. */
+int32_t g_menu_renderer_offsets[8] = {
     11385, 22770, 34155, 68310, 45540, 0, 56925, 0
 };
 
-// GLOBAL: FUNWIN 0x0047DFE0
-FtMenuTextsByLanguage g_FtMenuTextsByLanguage = {
+/* Origine : 0x0047DFE0 g_FtMenuTextsByLanguage. */
+FtMenuTextsByLanguage g_menu_texts_by_language = {
     { /* 0x0047DFE0 */
         (FtAddress32)"KEY ALREADY ASSIGNED",
         (FtAddress32)"PRESS ANY KEY",
@@ -533,8 +533,8 @@ FtAddress32 g_FtObservedPointer_0047E558[12] = {
     0
 };
 
-// GLOBAL: FUNWIN 0x0047E588
-unsigned char g_FtDefaultConfigurationWordStorage[840] = {
+/* Origine : 0x0047E588 g_FtDefaultConfigurationWordStorage. */
+unsigned char g_app_default_configuration_word_storage[840] = {
     79, 83, 75, 0, 84, 79, 77, 0, 85, 68, 83, 0, 69, 77, 80, 0,
     68, 32, 83, 0, 0, 0, 0, 0, 0, 32, 98, 64, 0, 0, 0, 0,
     0, 0, 100, 64, 0, 0, 0, 0, 0, 160, 100, 64, 0, 0, 0, 0,
@@ -590,5 +590,5 @@ unsigned char g_FtDefaultConfigurationWordStorage[840] = {
     0, 0, 0, 0, 0, 0, 85, 64,
 };
 
-// GLOBAL: FUNWIN 0x0047E8D0
-double g_FtTimedTextSlotCountdowns[10] = { 0 };
+/* Origine : 0x0047E8D0 g_FtTimedTextSlotCountdowns. */
+double g_app_timed_text_slot_countdowns[10] = { 0 };

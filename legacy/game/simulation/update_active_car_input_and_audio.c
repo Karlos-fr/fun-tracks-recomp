@@ -181,7 +181,7 @@ actions_done:
         if (FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_L(FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_ACTIVE_CAR, 0x558) > 0) {
             steer = -steer;
         }
-        if (g_FtOpponentConfigurationIndex == 3) {
+        if (g_sim_opponent_configuration_index == 3) {
             steer = -steer;
         }
         ft_sim_update_active_car_simulation(brake, throttle, steer, FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_L(FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_ACTIVE_CAR, 0x52c));
@@ -267,9 +267,9 @@ actions_done:
             if (FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_INPUT_BUTTON_A(0) == 1) {
                 if (FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMenuChoice == 0) {
                     FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtObservedGlobal_00494970 = 0;
-                    if (g_FtRaceRenderConfigurationGroup != 0 && (long)(g_FtFrameHeight * g_FtFrameWidth) > 0) {
-                        for (active_index = 0; active_index < (long)(g_FtFrameHeight * g_FtFrameWidth); ++active_index) {
-                            ((unsigned char *)(void *)g_FtFrameBuffer)[active_index] = 0;
+                    if (g_race_render_configuration_group != 0 && (long)(g_frame_height * g_frame_width) > 0) {
+                        for (active_index = 0; active_index < (long)(g_frame_height * g_frame_width); ++active_index) {
+                            ((unsigned char *)(void *)g_frame_buffer)[active_index] = 0;
                         }
                     }
                 } else if (FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMenuChoice == 1) {

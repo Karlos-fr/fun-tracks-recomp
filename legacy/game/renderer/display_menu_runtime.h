@@ -49,10 +49,10 @@ extern unsigned char g_FtObservedAbsoluteData_004BE560[16];
 extern long g_FtCheatStateDirtyFlagByOffset4BE58C;
 extern unsigned char g_FtObservedAbsoluteData_004BE594[16];
 extern unsigned char g_FtObservedAbsoluteData_004BE5A8[12];
-extern long g_FtMenuSoundOutputLevel;
+extern long g_menu_sound_output_level;
 extern unsigned char g_FtObservedAbsoluteData_004BE5B8[36];
 extern unsigned char g_FtObservedAbsoluteData_004BE5E0[16];
-extern long g_FtMenuSoundAvailable;
+extern long g_menu_sound_available;
 extern unsigned char g_FtObservedAbsoluteData_004BE5F4[28];
 extern unsigned char g_FtObservedAbsoluteData_004BE62C[4];
 extern unsigned char g_FtObservedAbsoluteData_004BE634[4];
@@ -70,10 +70,10 @@ extern long g_FtSoundQueueEnabledByOffset4BE874;
 extern unsigned char g_FtObservedAbsoluteData_004BE878[32];
 extern unsigned char g_FtObservedAbsoluteData_004BE8B0[16];
 extern double g_FtInputRateAField4BE8C0;
-extern FtAddress32 g_FtActivePaletteBufferAddress;
-extern double g_FtFrameDeltaTime;
+extern FtAddress32 g_game_active_palette_buffer_address;
+extern double g_frame_delta_time;
 extern unsigned char g_FtObservedAbsoluteData_004BF550[24];
-extern FtAddress32 g_FtInputStateByteTableBase;
+extern FtAddress32 g_input_state_byte_table_base;
 extern int ft_render_restore_graphics_surfaces(void);
 extern double ft_gfx_update_and_read_clamped_application_time_delta(void);
 extern void ft_platform_poll_joystick_input_state(void);
@@ -113,28 +113,28 @@ extern long ft_gfx_present_software_framebuffer(void);
 #include "reconstruction/absolute_symbols.h"
 
 /* Menu scene, display, sound and shutdown state. */
-extern FtDisplayMenuRuntimeDimensions g_FtDisplayDimensions[3];
-extern long g_FtSkipDisplayModePrepassOnce;
-extern FtAddress32 g_FtMainRenderStateAddress;
-extern FtAddress32 g_FtActivePaletteBufferAddress;
+extern FtDisplayMenuRuntimeDimensions g_display_dimensions[3];
+extern long g_game_skip_display_mode_prepass_once;
+extern FtAddress32 g_game_main_render_state_address;
+extern FtAddress32 g_game_active_palette_buffer_address;
 extern unsigned long g_FtDisplayModeIndexByOffset4BE730;
 extern unsigned char g_FtGraphicsSurfaceStateByOffset50E688[1248];
 extern FtAddress32 g_FtSoftwareFramebufferByOffset4BE840;
-extern FtAddress32 g_FtActiveLevelShadowData;
-extern long g_FtSoundCardWarningAcknowledged;
-extern long g_FtMenuSoundOutputLevel;
-extern long g_FtMenuSoundAvailable;
+extern FtAddress32 g_gfx_active_level_shadow_data;
+extern long g_sound_card_warning_acknowledged;
+extern long g_menu_sound_output_level;
+extern long g_menu_sound_available;
 extern long g_FtMenuSoundInitializationField04;
 extern short g_FtMenuSoundInitializationField08;
 extern int32_t g_FtLftFontSlotLoadedByOffset5C80B0[13093];
-extern FtAddress32 g_FtByteBandLookupBase;
-extern FtSoundRequestPartial g_FtNonPositionalSoundRequest;
-extern double g_FtPreviousScaledApplicationClock;
-extern double g_FtTimedTextSlotCountdowns[10];
-extern char g_FtTimedTextSlotBuffers[2560];
-extern double g_FtFrameDeltaTime;
-extern char g_FtMenuTablePath[23];
-extern long g_FtSystemFontHandles[8];
+extern FtAddress32 g_gfx_byte_band_lookup_base;
+extern FtSoundRequestPartial g_gfx_non_positional_sound_request;
+extern double g_gfx_previous_scaled_application_clock;
+extern double g_app_timed_text_slot_countdowns[10];
+extern char g_gfx_timed_text_slot_buffers[2560];
+extern double g_frame_delta_time;
+extern char g_menu_table_path[23];
+extern long g_app_system_font_handles[8];
 
 extern unsigned char g_FtObservedAbsoluteData_004BE594[16];
 extern unsigned char g_FtObservedAbsoluteData_004BE5A8[12];
@@ -157,9 +157,9 @@ extern unsigned char g_FtObservedAbsoluteData_004BE878[32];
 extern unsigned char g_FtOpaqueZeroFillRegion_004BE7D0[48];
 extern unsigned char g_FtObservedAbsoluteData_004BE614[24];
 extern long g_FtCheatSelectionRefreshFlagByOffset4BE728;
-extern FtAddress32 g_FtSoftwareRenderSharedWorkspace;
+extern FtAddress32 g_software_render_shared_workspace;
 extern char g_FtString0047E938[23];
-extern FtAddress32 g_FtSystemGraphicsData;
+extern FtAddress32 g_app_system_graphics_data;
 extern unsigned char g_FtObservedAbsoluteData_004BEB48[4];
 extern unsigned char g_FtObservedAbsoluteData_004BE8A8[4];
 
@@ -241,12 +241,12 @@ extern void ft_app_release_renderer_resource_pair_table(void);
 extern void ft_audio_shutdown_sound_system(void);
 extern void ft_app_release_script_player_memory_arena(void);
 extern void ft_scene_shutdown_world_memory_pools(void);
-extern unsigned long g_FtRenderSequenceRecordTable;
-extern unsigned long g_FtCanadaTextureLoadBuffer;
-extern unsigned long g_FtCanadaShadowWorkspaceAllocation;
+extern unsigned long g_render_sequence_record_table;
+extern unsigned long g_app_canada_texture_load_buffer;
+extern unsigned long g_app_canada_shadow_workspace_allocation;
 extern unsigned char g_FtObservedAbsoluteData_004BE658[4];
 extern unsigned char g_FtObservedAbsoluteData_004BE86C[8];
-extern unsigned char g_FtGraphicsBackendConfigBlock[768];
+extern unsigned char g_graphics_backend_config_block[768];
 extern FtAddress32 ft_scene_initialize_world_memory_pools(void);
 extern int ft_render_configure_software_render_target(
     FtAddress32 target,
@@ -267,7 +267,7 @@ extern void ft_scene_initialize_world_spatial_index(
     long record_stride);
 extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
 extern FtAddress32 g_FtObservedAbsoluteData_005C80A8;
-extern FtAddress32 g_FtMenuWorldObjectRecords;
+extern FtAddress32 g_menu_world_object_records;
 extern void InitializeSoftwareRasterizerRegisterKernel(unsigned long width, unsigned long height, FtAddress32 context);
 void ft_gfx_initialize_menu_scene_resources(void);
 int ft_gfx_initialize_software_rasterizer(unsigned long width, unsigned long height, FtAddress32 context);
@@ -277,6 +277,6 @@ extern int abs(int value);
 
 
 /* Interior fields of the menu state blocks (evidence aliases). */
-extern uint8_t g_FtMenuResourceDescriptor[32]; /* 0x004BE738, FtMenuResourceDescriptor in global_data_links.c; byte view, a struct tag here would add a name */
+extern uint8_t g_menu_resource_descriptor[32]; /* 0x004BE738, FtMenuResourceDescriptor in global_data_links.c; byte view, a struct tag here would add a name */
 
 #endif /* FUNTRACKS_DISPLAY_MENU_RUNTIME_H */

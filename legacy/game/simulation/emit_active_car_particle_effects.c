@@ -79,7 +79,7 @@ void EmitActiveCarParticleEffects(void)
             g_FtDynamicEffectCommand[11] = 153;
             g_FtDynamicEffectCommand[12] = 204800;
             g_FtDynamicEffectCommand[13] = 2048;
-            g_FtDynamicEffectCommand[14] = (long)(void *)g_FtActiveCarParticleResourceGrid;
+            g_FtDynamicEffectCommand[14] = (long)(void *)g_app_active_car_particle_resource_grid;
             g_FtDynamicEffectCommand[10] = 0;
             g_FtDynamicEffectCommand[15] = (long)((double)ft_math_draw_random_unit() * 20.0 + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_LONG(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR,0x5b8));
             g_FtDynamicEffectCommand[16] = 0;
@@ -170,7 +170,7 @@ void EmitActiveCarParticleEffects(void)
         g_FtDynamicEffectCommand[9] = 5;
         g_FtDynamicEffectCommand[11] = 61;
         g_FtDynamicEffectCommand[12] = 102400;
-        g_FtDynamicEffectCommand[14] = (long)(void *)g_FtFlyingPartsSmokeFrames;
+        g_FtDynamicEffectCommand[14] = (long)(void *)g_app_flying_parts_smoke_frames;
         g_FtDynamicEffectCommand[15] = -25;
         g_FtDynamicEffectCommand[16] = -50;
         g_FtDynamicEffectCommand[17] = 22;
@@ -199,7 +199,7 @@ void EmitActiveCarParticleEffects(void)
         g_FtDynamicEffectCommand[9] = 5;
         g_FtDynamicEffectCommand[11] = 61;
         g_FtDynamicEffectCommand[12] = 102400;
-        g_FtDynamicEffectCommand[14] = (long)(void *)g_FtFlyingPartsSmokeFrames;
+        g_FtDynamicEffectCommand[14] = (long)(void *)g_app_flying_parts_smoke_frames;
         g_FtDynamicEffectCommand[15] = -25;
         g_FtDynamicEffectCommand[16] = -50;
         g_FtDynamicEffectCommand[17] = -22;
@@ -228,7 +228,7 @@ void EmitActiveCarParticleEffects(void)
         g_FtDynamicEffectCommand[9] = 5;
         g_FtDynamicEffectCommand[11] = 61;
         g_FtDynamicEffectCommand[12] = 102400;
-        g_FtDynamicEffectCommand[14] = (long)(void *)g_FtFlyingPartsSmokeFrames;
+        g_FtDynamicEffectCommand[14] = (long)(void *)g_app_flying_parts_smoke_frames;
         g_FtDynamicEffectCommand[15] = -25;
         g_FtDynamicEffectCommand[16] = -50;
         g_FtDynamicEffectCommand[17] = 22;
@@ -257,7 +257,7 @@ void EmitActiveCarParticleEffects(void)
         g_FtDynamicEffectCommand[9] = 5;
         g_FtDynamicEffectCommand[11] = 61;
         g_FtDynamicEffectCommand[12] = 102400;
-        g_FtDynamicEffectCommand[14] = (long)(void *)g_FtFlyingPartsSmokeFrames;
+        g_FtDynamicEffectCommand[14] = (long)(void *)g_app_flying_parts_smoke_frames;
         g_FtDynamicEffectCommand[15] = -25;
         g_FtDynamicEffectCommand[16] = -50;
         g_FtDynamicEffectCommand[17] = -22;

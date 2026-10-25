@@ -87,11 +87,11 @@ EXTERN _FtKernelAddress_004BAEE0:BYTE
 EXTERN _g_FtRasterSampleDeltaA:BYTE
 EXTERN _g_FtRasterSampleDeltaB:BYTE
 EXTERN _g_FtRasterSampleVertex0X:BYTE
-EXTERN _g_FtRendererMirrorViewportBottom:BYTE
-EXTERN _g_FtRendererMirrorViewportBottomFixed8:BYTE
-EXTERN _g_FtRendererMirrorViewportRightFixed8:BYTE
-EXTERN _g_FtRendererMirrorViewportTop:BYTE
-EXTERN _g_FtRendererMirrorViewportTopFixed8:BYTE
+EXTERN _g_render_mirror_viewport_bottom:BYTE
+EXTERN _g_render_mirror_viewport_bottom_fixed8:BYTE
+EXTERN _g_render_mirror_viewport_right_fixed8:BYTE
+EXTERN _g_render_mirror_viewport_top:BYTE
+EXTERN _g_render_mirror_viewport_top_fixed8:BYTE
 code SEGMENT PARA PUBLIC FLAT 'DATA'
 ASSUME CS:FLAT, DS:FLAT, ES:FLAT, SS:FLAT
 _FtRuntimeRasterSampleBeginKernel:
@@ -345,27 +345,27 @@ _FtKernelAddress_005D7D9C:
     xchg ebx, ebx
     push ebp
     mov eax, dword ptr [esi + 0Ch]
-    cmp dword ptr [_g_FtRendererMirrorViewportTopFixed8], eax
+    cmp dword ptr [_g_render_mirror_viewport_top_fixed8], eax
     jl L005D7DBF
     mov dword ptr [ebx + 4], 0
-    mov eax, dword ptr [_g_FtRendererMirrorViewportTop]
+    mov eax, dword ptr [_g_render_mirror_viewport_top]
     mov dword ptr [ebx], eax
     jmp _FtKernelAddress_005D7F93
 L005D7DBF:
     mov eax, dword ptr [esi + 4]
-    cmp dword ptr [_g_FtRendererMirrorViewportBottomFixed8], eax
+    cmp dword ptr [_g_render_mirror_viewport_bottom_fixed8], eax
     jg L005D7DDD
     mov dword ptr [ebx + 4], 0
-    mov eax, dword ptr [_g_FtRendererMirrorViewportBottom]
+    mov eax, dword ptr [_g_render_mirror_viewport_bottom]
     mov dword ptr [ebx], eax
     jmp _FtKernelAddress_005D7F93
 L005D7DDD:
     mov eax, dword ptr [esi + 4]
-    cmp dword ptr [_g_FtRendererMirrorViewportTopFixed8], eax
+    cmp dword ptr [_g_render_mirror_viewport_top_fixed8], eax
     jle L005D7E2B
     mov ecx, dword ptr [esi + 0Ch]
     sub ecx, eax
-    mov edx, dword ptr [_g_FtRendererMirrorViewportTopFixed8]
+    mov edx, dword ptr [_g_render_mirror_viewport_top_fixed8]
     sub edx, eax
     xor eax, eax
     div ecx
@@ -386,15 +386,15 @@ L005D7DDD:
     shl eax, 1
     imul ecx
     add dword ptr [esi], edx
-    mov edx, dword ptr [_g_FtRendererMirrorViewportTopFixed8]
+    mov edx, dword ptr [_g_render_mirror_viewport_top_fixed8]
     mov dword ptr [esi + 4], edx
 L005D7E2B:
     mov edx, dword ptr [esi + 0Ch]
-    cmp dword ptr [_g_FtRendererMirrorViewportBottomFixed8], edx
+    cmp dword ptr [_g_render_mirror_viewport_bottom_fixed8], edx
     jge L005D7E78
     mov ecx, edx
     sub ecx, dword ptr [esi + 4]
-    sub edx, dword ptr [_g_FtRendererMirrorViewportBottomFixed8]
+    sub edx, dword ptr [_g_render_mirror_viewport_bottom_fixed8]
     xor eax, eax
     div ecx
     shr eax, 1
@@ -414,7 +414,7 @@ L005D7E2B:
     shl eax, 1
     imul ecx
     sub dword ptr [esi + 8], edx
-    mov edx, dword ptr [_g_FtRendererMirrorViewportBottomFixed8]
+    mov edx, dword ptr [_g_render_mirror_viewport_bottom_fixed8]
     mov dword ptr [esi + 0Ch], edx
 L005D7E78:
     mov edx, dword ptr [esi + 4]
@@ -518,18 +518,18 @@ _FtRuntimeRasterLookupEdge7FA0Kernel:
 _FtKernelAddress_005D7FA0:
     push ebp
     mov eax, dword ptr [esi + 0Ch]
-    cmp dword ptr [_g_FtRendererMirrorViewportTopFixed8], eax
+    cmp dword ptr [_g_render_mirror_viewport_top_fixed8], eax
     jl L005D7FBF
     mov dword ptr [ebx + 4], 0
-    mov eax, dword ptr [_g_FtRendererMirrorViewportTop]
+    mov eax, dword ptr [_g_render_mirror_viewport_top]
     mov dword ptr [ebx], eax
     DB 0E9h, 0F9h, 00h, 00h, 00h ; jmp 0x5d80b8
 L005D7FBF:
     mov eax, dword ptr [esi + 4]
-    cmp dword ptr [_g_FtRendererMirrorViewportBottomFixed8], eax
+    cmp dword ptr [_g_render_mirror_viewport_bottom_fixed8], eax
     jg L005D7FDD
     mov dword ptr [ebx + 4], 0
-    mov eax, dword ptr [_g_FtRendererMirrorViewportBottom]
+    mov eax, dword ptr [_g_render_mirror_viewport_bottom]
     mov dword ptr [ebx], eax
     DB 0E9h, 0DBh, 00h, 00h, 00h ; jmp 0x5d80b8
 L005D7FDD:
@@ -604,18 +604,18 @@ _FtRuntimeRasterLookupEdge80C0Kernel:
 _FtKernelAddress_005D80C0:
     push ebp
     mov eax, dword ptr [esi + 0Ch]
-    cmp dword ptr [_g_FtRendererMirrorViewportTopFixed8], eax
+    cmp dword ptr [_g_render_mirror_viewport_top_fixed8], eax
     jl L005D80DF
     mov dword ptr [ebx + 4], 0
-    mov eax, dword ptr [_g_FtRendererMirrorViewportTop]
+    mov eax, dword ptr [_g_render_mirror_viewport_top]
     mov dword ptr [ebx], eax
     DB 0E9h, 0F9h, 00h, 00h, 00h ; jmp 0x5d81d8
 L005D80DF:
     mov eax, dword ptr [esi + 4]
-    cmp dword ptr [_g_FtRendererMirrorViewportBottomFixed8], eax
+    cmp dword ptr [_g_render_mirror_viewport_bottom_fixed8], eax
     jg L005D80FD
     mov dword ptr [ebx + 4], 0
-    mov eax, dword ptr [_g_FtRendererMirrorViewportBottom]
+    mov eax, dword ptr [_g_render_mirror_viewport_bottom]
     mov dword ptr [ebx], eax
     DB 0E9h, 0DBh, 00h, 00h, 00h ; jmp 0x5d81d8
 L005D80FD:
@@ -744,11 +744,11 @@ _FtKernelAddress_005D8220:
 _FtRuntimeRasterClipEdge8270Kernel:
 _FtKernelAddress_005D8270:
     mov eax, dword ptr [esi + 4]
-    cmp dword ptr [_g_FtRendererMirrorViewportTopFixed8], eax
+    cmp dword ptr [_g_render_mirror_viewport_top_fixed8], eax
     jle L005D82BE
     mov ecx, dword ptr [esi + 0Ch]
     sub ecx, eax
-    mov edx, dword ptr [_g_FtRendererMirrorViewportTopFixed8]
+    mov edx, dword ptr [_g_render_mirror_viewport_top_fixed8]
     sub edx, eax
     xor eax, eax
     div ecx
@@ -769,15 +769,15 @@ _FtKernelAddress_005D8270:
     shl eax, 1
     imul ecx
     add dword ptr [esi], edx
-    mov edx, dword ptr [_g_FtRendererMirrorViewportTopFixed8]
+    mov edx, dword ptr [_g_render_mirror_viewport_top_fixed8]
     mov dword ptr [esi + 4], edx
 L005D82BE:
     mov edx, dword ptr [esi + 0Ch]
-    cmp dword ptr [_g_FtRendererMirrorViewportBottomFixed8], edx
+    cmp dword ptr [_g_render_mirror_viewport_bottom_fixed8], edx
     jge L005D830B
     mov ecx, edx
     sub ecx, dword ptr [esi + 4]
-    sub edx, dword ptr [_g_FtRendererMirrorViewportBottomFixed8]
+    sub edx, dword ptr [_g_render_mirror_viewport_bottom_fixed8]
     xor eax, eax
     div ecx
     shr eax, 1
@@ -797,18 +797,18 @@ L005D82BE:
     shl eax, 1
     imul ecx
     sub dword ptr [esi + 8], edx
-    mov edx, dword ptr [_g_FtRendererMirrorViewportBottomFixed8]
+    mov edx, dword ptr [_g_render_mirror_viewport_bottom_fixed8]
     mov dword ptr [esi + 0Ch], edx
 L005D830B:
     mov dword ptr [_FtKernelAddress_004BAEC0], 0
     mov edx, dword ptr [esi]
-    cmp dword ptr [_g_FtRendererMirrorViewportRightFixed8], edx
+    cmp dword ptr [_g_render_mirror_viewport_right_fixed8], edx
     jge _FtKernelAddress_005D8404
     mov edx, dword ptr [esi + 8]
-    cmp dword ptr [_g_FtRendererMirrorViewportRightFixed8], edx
+    cmp dword ptr [_g_render_mirror_viewport_right_fixed8], edx
     jg L005D8363
     mov ecx, dword ptr [esi + 8]
-    sub ecx, dword ptr [_g_FtRendererMirrorViewportRightFixed8]
+    sub ecx, dword ptr [_g_render_mirror_viewport_right_fixed8]
     mov eax, ecx
     imul dword ptr [_g_FtRasterSampleDeltaA]
     mov ax, dx
@@ -819,7 +819,7 @@ L005D830B:
     mov ax, dx
     ror eax, 10h
     sub dword ptr [esi + 1Ch], eax
-    mov eax, dword ptr [_g_FtRendererMirrorViewportRightFixed8]
+    mov eax, dword ptr [_g_render_mirror_viewport_right_fixed8]
     mov dword ptr [esi + 8], eax
     jmp L005D83D3
 L005D8363:
@@ -833,7 +833,7 @@ L005D8363:
     mov eax, dword ptr [esi + 1Ch]
     mov dword ptr [_FtKernelAddress_004BAED0], eax
     mov ecx, dword ptr [esi]
-    mov edx, dword ptr [_g_FtRendererMirrorViewportRightFixed8]
+    mov edx, dword ptr [_g_render_mirror_viewport_right_fixed8]
     mov eax, dword ptr [esi + 8]
     sub ecx, eax
     sub edx, eax
@@ -856,11 +856,11 @@ L005D8363:
     shl eax, 1
     imul ecx
     sub dword ptr [esi + 0Ch], edx
-    mov eax, dword ptr [_g_FtRendererMirrorViewportRightFixed8]
+    mov eax, dword ptr [_g_render_mirror_viewport_right_fixed8]
     mov dword ptr [esi + 8], eax
 L005D83D3:
     mov ecx, dword ptr [esi]
-    sub ecx, dword ptr [_g_FtRendererMirrorViewportRightFixed8]
+    sub ecx, dword ptr [_g_render_mirror_viewport_right_fixed8]
     mov eax, ecx
     imul dword ptr [_g_FtRasterSampleDeltaA]
     mov ax, dx
@@ -871,11 +871,11 @@ L005D83D3:
     mov ax, dx
     ror eax, 10h
     sub dword ptr [esi + 14h], eax
-    mov eax, dword ptr [_g_FtRendererMirrorViewportRightFixed8]
+    mov eax, dword ptr [_g_render_mirror_viewport_right_fixed8]
     mov dword ptr [esi], eax
 _FtKernelAddress_005D8404:
     mov edx, dword ptr [esi + 8]
-    cmp dword ptr [_g_FtRendererMirrorViewportRightFixed8], edx
+    cmp dword ptr [_g_render_mirror_viewport_right_fixed8], edx
     jge L005D8488
     mov dword ptr [_FtKernelAddress_004BAEC0], 1
     mov eax, dword ptr [esi + 8]
@@ -888,7 +888,7 @@ _FtKernelAddress_005D8404:
     mov dword ptr [_FtKernelAddress_004BAED0], eax
     mov edx, dword ptr [esi + 8]
     mov ecx, edx
-    sub edx, dword ptr [_g_FtRendererMirrorViewportRightFixed8]
+    sub edx, dword ptr [_g_render_mirror_viewport_right_fixed8]
     sub ecx, dword ptr [esi]
     xor eax, eax
     cmp edx, ecx
@@ -915,17 +915,17 @@ L005D8455:
     shl eax, 1
     imul ecx
     sub dword ptr [esi + 0Ch], edx
-    mov eax, dword ptr [_g_FtRendererMirrorViewportRightFixed8]
+    mov eax, dword ptr [_g_render_mirror_viewport_right_fixed8]
     mov dword ptr [esi + 8], eax
 L005D8488:
     ret
 _FtRuntimeRasterClipRight8489Kernel:
 _FtKernelAddress_005D8489:
     mov eax, dword ptr [esi + 8]
-    cmp dword ptr [_g_FtRendererMirrorViewportRightFixed8], eax
+    cmp dword ptr [_g_render_mirror_viewport_right_fixed8], eax
     jge L005D84C7
     mov ecx, dword ptr [esi + 8]
-    sub ecx, dword ptr [_g_FtRendererMirrorViewportRightFixed8]
+    sub ecx, dword ptr [_g_render_mirror_viewport_right_fixed8]
     mov eax, ecx
     imul dword ptr [_g_FtRasterSampleDeltaA]
     mov ax, dx
@@ -936,7 +936,7 @@ _FtKernelAddress_005D8489:
     mov ax, dx
     ror eax, 10h
     sub dword ptr [esi + 1Ch], eax
-    mov eax, dword ptr [_g_FtRendererMirrorViewportRightFixed8]
+    mov eax, dword ptr [_g_render_mirror_viewport_right_fixed8]
     mov dword ptr [esi + 8], eax
 L005D84C7:
     ret

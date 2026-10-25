@@ -1,8 +1,8 @@
 #include "reconstruction/absolute_symbols.h"
 
-// GLOBAL: FUNWIN 0x004C5290
-double g_FtPreviousScaledRendererClock;
+/* Origine : 0x004C5290 g_FtPreviousScaledRendererClock. */
+double g_gfx_previous_scaled_renderer_clock;
 
-#define FT_PREVIOUS_SCALED_RENDERER_CLOCK g_FtPreviousScaledRendererClock
+#define FT_PREVIOUS_SCALED_RENDERER_CLOCK g_gfx_previous_scaled_renderer_clock
 
 

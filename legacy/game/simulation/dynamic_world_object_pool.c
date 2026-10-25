@@ -5,10 +5,10 @@
 #define FT_DYNAMIC_WORLD_OBJECT_COUNT 200
 
 /* Existing storage owner; initialization bodies live in race_world_initialization.c. */
-// GLOBAL: FUNWIN 0x00528800
-unsigned char g_FtDynamicWorldObjectBoundsStorage[FT_DYNAMIC_WORLD_BOUNDS_STORAGE_SIZE];
+/* Origine : 0x00528800 g_FtDynamicWorldObjectBoundsStorage. */
+unsigned char g_dynamic_world_object_bounds_storage[FT_DYNAMIC_WORLD_BOUNDS_STORAGE_SIZE];
 // GLOBAL: FUNWIN 0x0054F994
 unsigned long g_FtDynamicWorldOwnerSlotsByOffset54F994;
-// GLOBAL: FUNWIN 0x00563E10
-unsigned char g_FtDynamicWorldObjects[
+/* Origine : 0x00563E10 g_FtDynamicWorldObjects. */
+unsigned char g_dynamic_world_objects[
     FT_DYNAMIC_WORLD_OBJECT_COUNT * sizeof(FtDynamicWorldObject)];

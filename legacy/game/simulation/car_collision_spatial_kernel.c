@@ -12,18 +12,18 @@
 
 #define FT_COLLISION_DISTANCE_SENTINEL 1000000000L
 
-#define FT_WORLD_GEOMETRY_CELL_WIDTH ((long)g_FtWorldGeometryCollectionState[0x14 / 4])
-#define FT_WORLD_GEOMETRY_ROW_DEPTH ((long)g_FtWorldGeometryCollectionState[0x24 / 4])
-#define FT_WORLD_GEOMETRY_ROW_CELL_COUNT ((long)g_FtWorldGeometryCollectionState[0x28 / 4])
-#define FT_WORLD_GEOMETRY_CELL_TABLE ((FtSpatialCell *)g_FtWorldGeometryCollectionState[0x30 / 4])
-#define FT_WORLD_GEOMETRY_CANDIDATE_END ((FtSpatialCandidate *)g_FtWorldGeometryCollectionState[0x34 / 4])
-#define FT_WORLD_GEOMETRY_RESULT ((unsigned long *)&g_FtWorldGeometryCollectionState[0x3C / 4])
-#define FT_WORLD_GEOMETRY_SELECTED_CELL ((FtSpatialCell *)g_FtWorldGeometryCollectionState[0xDC / 4])
-#define FT_WORLD_GEOMETRY_BEST_CANDIDATE_SLOT (*(FtSpatialCandidate * volatile *)&g_FtWorldGeometryCollectionState[0x88 / 4])
-#define FT_WORLD_GEOMETRY_CANDIDATE_DISTANCE_SLOT (*(volatile long *)&g_FtWorldGeometryCollectionState[0xCC / 4])
-#define FT_WORLD_GEOMETRY_SCAN_CANDIDATE_SLOT (*(FtSpatialCandidate **)&g_FtWorldGeometryCollectionState[0xD8 / 4])
+#define FT_WORLD_GEOMETRY_CELL_WIDTH ((long)g_world_geometry_collection_state[0x14 / 4])
+#define FT_WORLD_GEOMETRY_ROW_DEPTH ((long)g_world_geometry_collection_state[0x24 / 4])
+#define FT_WORLD_GEOMETRY_ROW_CELL_COUNT ((long)g_world_geometry_collection_state[0x28 / 4])
+#define FT_WORLD_GEOMETRY_CELL_TABLE ((FtSpatialCell *)g_world_geometry_collection_state[0x30 / 4])
+#define FT_WORLD_GEOMETRY_CANDIDATE_END ((FtSpatialCandidate *)g_world_geometry_collection_state[0x34 / 4])
+#define FT_WORLD_GEOMETRY_RESULT ((unsigned long *)&g_world_geometry_collection_state[0x3C / 4])
+#define FT_WORLD_GEOMETRY_SELECTED_CELL ((FtSpatialCell *)g_world_geometry_collection_state[0xDC / 4])
+#define FT_WORLD_GEOMETRY_BEST_CANDIDATE_SLOT (*(FtSpatialCandidate * volatile *)&g_world_geometry_collection_state[0x88 / 4])
+#define FT_WORLD_GEOMETRY_CANDIDATE_DISTANCE_SLOT (*(volatile long *)&g_world_geometry_collection_state[0xCC / 4])
+#define FT_WORLD_GEOMETRY_SCAN_CANDIDATE_SLOT (*(FtSpatialCandidate **)&g_world_geometry_collection_state[0xD8 / 4])
 
-extern unsigned long g_FtWorldGeometryCollectionState[];
+extern unsigned long g_world_geometry_collection_state[];
 /* Eight zero bytes that no original routine reads. They follow the 4-byte
  * .data of world_geometry_pipeline (0x0049379C) at an 8-aligned address, so
  * they open the .data of this file. */
@@ -32,8 +32,8 @@ unsigned char g_FtObservedAbsoluteData_004937A0[8] = { 0 };
 /* Candidate scratch of 0x00412F00 (.bss). The program references only
  * 0x005C2F40 and 0x005C2F48 before the next referenced address 0x005C30D0,
  * so the extent is at most 0x190 bytes: 50 candidates. */
-// GLOBAL: FUNWIN 0x005C2F40
-FtSpatialCandidate g_FtCollisionSpatialScratch[50];
+/* Origine : 0x005C2F40 g_FtCollisionSpatialScratch. */
+FtSpatialCandidate g_collision_spatial_scratch[50];
 extern long ft_sim_average_indexed_triplet_value_with_bias(void *context, long fixed_position, long fixed_depth);
 extern void FtBuildSpatialObjectLowerBoundHelper466A8(void);
 extern void FtBuildSpatialObjectUpperBoundHelper46711(void);
@@ -118,7 +118,7 @@ long *BuildCarCollisionSpatialObject412F00(
         mov cx, word ptr [eax + 0Ah]
         mov ebx, dword ptr [FtKernelAddress_004C53D8 + 9Ch]
         mov edx, dword ptr [FtKernelAddress_004C53D8 + 0A0h]
-        mov edi, offset g_FtCollisionSpatialScratch
+        mov edi, offset g_collision_spatial_scratch
         call FtBuildSpatialObjectLowerBoundHelper466A8
         mov eax, dword ptr [FtKernelAddress_004C53D8 + 0A8h]
         mov esi, dword ptr [eax + 4]
@@ -136,16 +136,16 @@ long *BuildCarCollisionSpatialObject412F00(
         pop eax
     }
 
-    if (FT_WORK.candidate_end == g_FtCollisionSpatialScratch) {
+    if (FT_WORK.candidate_end == g_collision_spatial_scratch) {
         FT_WORK.result_kind = -1;
         return &FT_WORK.result_kind;
     }
 
     best_kind = 79;
-    FT_WORK.best = g_FtCollisionSpatialScratch;
-    if (FT_WORK.candidate_end > g_FtCollisionSpatialScratch + 1) {
+    FT_WORK.best = g_collision_spatial_scratch;
+    if (FT_WORK.candidate_end > g_collision_spatial_scratch + 1) {
         best_distance = FT_COLLISION_DISTANCE_SENTINEL;
-        for (FT_WORK.scan = g_FtCollisionSpatialScratch;
+        for (FT_WORK.scan = g_collision_spatial_scratch;
              FT_WORK.candidate_end > FT_WORK.scan;
              FT_WORK.scan++) {
             FT_WORK.distance = ft_sim_average_indexed_triplet_value_with_bias(

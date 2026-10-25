@@ -13,8 +13,8 @@ typedef struct FtDebugLogSwitches {
 /* Version string opening the file's data; no routine reads it. */
 // GLOBAL: FUNWIN 0x004BAB78
 char g_FtString004BAB78[] = "1.00.0";
-// GLOBAL: FUNWIN 0x004BAB80
-char g_FtDefaultDebugLogFileName[256] = "Default.fil";
+/* Origine : 0x004BAB80 g_FtDefaultDebugLogFileName. */
+char g_diag_default_debug_log_file_name[256] = "Default.fil";
 
-// GLOBAL: FUNWIN 0x004BAC80
-FtDebugLogSwitches g_FtDebugLogSwitches = { 0, 0, 0 };
+/* Origine : 0x004BAC80 g_FtDebugLogSwitches. */
+FtDebugLogSwitches g_diag_debug_log_switches = { 0, 0, 0 };

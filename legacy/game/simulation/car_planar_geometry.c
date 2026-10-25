@@ -41,16 +41,16 @@ void ft_sim_transform_car_planar_points(FtCarPlanarTransformPartial *motion, dou
 }
 
 
-// GLOBAL: FUNWIN 0x00479398
-const double g_FtZeroDoubleConstant = 0.0;
+/* Origine : 0x00479398 g_FtZeroDoubleConstant. */
+const double g_sim_zero_double_constant = 0.0;
 
 /* Origine : 0x0040FEE0 CompareDoubleToZero. */
 int32_t ft_sim_compare_double_to_zero(double value)
 {
-    if (value < g_FtZeroDoubleConstant) {
+    if (value < g_sim_zero_double_constant) {
         return -1;
     }
-    if (value > g_FtZeroDoubleConstant) {
+    if (value > g_sim_zero_double_constant) {
         return 1;
     }
     return 0;

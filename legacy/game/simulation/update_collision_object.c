@@ -50,7 +50,7 @@ void ft_sim_update_collision_object(void)
             object = FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset;
             if (FT_UPDATE_COLLISION_OBJECT_L(object, 8) == 0) {
                 car_index = 0;
-                if (g_FtActiveCarCount > 0) {
+                if (g_sim_active_car_count > 0) {
                     body_offset = 0;
                     car_offset = 0;
                     do {
@@ -159,7 +159,7 @@ void ft_sim_update_collision_object(void)
                         body_offset += FT_UPDATE_COLLISION_OBJECT_BODY_STRIDE_29A40;
                         car_offset += FT_UPDATE_COLLISION_OBJECT_CAR_STRIDE_29A40;
                         car_index++;
-                    } while (car_index < g_FtActiveCarCount);
+                    } while (car_index < g_sim_active_car_count);
                 }
             } else {
                 double ground_height;

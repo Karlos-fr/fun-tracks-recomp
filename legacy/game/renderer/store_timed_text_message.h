@@ -3,8 +3,8 @@
 
 #include "renderer/display_menu_runtime.h"
 
-extern double g_FtTimedTextSlotCountdowns[10];
-extern char g_FtTimedTextSlotBuffers[2560];
+extern double g_app_timed_text_slot_countdowns[10];
+extern char g_gfx_timed_text_slot_buffers[2560];
 
 void ft_gfx_store_timed_text_message(const char *text, double countdown);
 

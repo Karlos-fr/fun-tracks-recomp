@@ -3,10 +3,10 @@
 
 #include "renderer/display_menu_runtime.h"
 
-extern long g_FtSoundCardWarningAcknowledged;
-extern FtSoundRequestPartial g_FtNonPositionalSoundRequest;
-extern FtSoundInitializationConfigPartial g_FtMenuSoundInitializationField00;
-extern double g_FtPreviousScaledApplicationClock;
+extern long g_sound_card_warning_acknowledged;
+extern FtSoundRequestPartial g_gfx_non_positional_sound_request;
+extern FtSoundInitializationConfigPartial g_menu_sound_initialization_field00;
+extern double g_gfx_previous_scaled_application_clock;
 
 void ft_gfx_configure_current_display_mode(void);
 void ft_gfx_initialize_menu_sound_and_warn_if_unavailable(void);

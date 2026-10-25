@@ -11,13 +11,13 @@
 #include <string.h>
 
 /* Timed text overlay. */
-#define FT_TIMED_TEXT_COUNTDOWNS g_FtTimedTextSlotCountdowns
-#define FT_TIMED_TEXT_BUFFERS g_FtTimedTextSlotBuffers
+#define FT_TIMED_TEXT_COUNTDOWNS g_app_timed_text_slot_countdowns
+#define FT_TIMED_TEXT_BUFFERS g_gfx_timed_text_slot_buffers
 
 /* Owned data, in original address order. */
 
-// GLOBAL: FUNWIN 0x004BEB50
-char g_FtTimedTextSlotBuffers[2560];
+/* Origine : 0x004BEB50 g_FtTimedTextSlotBuffers. */
+char g_gfx_timed_text_slot_buffers[2560];
 
 /* Origine : 0x004042F0 StoreTimedTextMessage. */
 void ft_gfx_store_timed_text_message(const char *text, double countdown)

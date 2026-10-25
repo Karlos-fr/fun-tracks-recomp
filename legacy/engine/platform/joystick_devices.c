@@ -10,24 +10,24 @@
  * 0x0050F5A8) and two JOYINFOEX records (52 bytes each at 0x0050F740). The
  * axis limits below are JOYCAPSA fields: wXmin starts at offset 36, after
  * wMid, wPid and szPname[32]. */
-#define QUERY_RECORDS g_FtJoystickQueryRecords
-#define CAPS_QUERY_BUFFER ((void *)g_FtJoystickCapsQueryBuffer)
+#define QUERY_RECORDS g_joystick_query_records
+#define CAPS_QUERY_BUFFER ((void *)g_joystick_caps_query_buffer)
 #define STATE_BASE g_FtObservedAbsoluteData_004BA9E8
 #define AXIS_SCALE (*(const double *)(g_FtRdataConstantBlock_0047AEE0 + 0))
-#define X_MIN (*(unsigned long *)(g_FtJoystickCapsQueryBuffer + 36))
-#define X_MAX (*(unsigned long *)(g_FtJoystickCapsQueryBuffer + 40))
-#define Y_MIN (*(unsigned long *)(g_FtJoystickCapsQueryBuffer + 44))
-#define Y_MAX (*(unsigned long *)(g_FtJoystickCapsQueryBuffer + 48))
-#define Z_MIN (*(unsigned long *)(g_FtJoystickCapsQueryBuffer + 52))
-#define Z_MAX (*(unsigned long *)(g_FtJoystickCapsQueryBuffer + 56))
-#define R_MIN (*(unsigned long *)(g_FtJoystickCapsQueryBuffer + 72))
-#define R_MAX (*(unsigned long *)(g_FtJoystickCapsQueryBuffer + 76))
-#define U_MIN (*(unsigned long *)(g_FtJoystickCapsQueryBuffer + 80))
-#define U_MAX (*(unsigned long *)(g_FtJoystickCapsQueryBuffer + 84))
-#define V_MIN (*(unsigned long *)(g_FtJoystickCapsQueryBuffer + 88))
-#define V_MAX (*(unsigned long *)(g_FtJoystickCapsQueryBuffer + 92))
-#define OPTIONAL_AXES (*(unsigned long *)(g_FtJoystickCapsQueryBuffer + 96))
-#define MAX_BUTTONS (*(unsigned long *)(g_FtJoystickCapsQueryBuffer + 108))
+#define X_MIN (*(unsigned long *)(g_joystick_caps_query_buffer + 36))
+#define X_MAX (*(unsigned long *)(g_joystick_caps_query_buffer + 40))
+#define Y_MIN (*(unsigned long *)(g_joystick_caps_query_buffer + 44))
+#define Y_MAX (*(unsigned long *)(g_joystick_caps_query_buffer + 48))
+#define Z_MIN (*(unsigned long *)(g_joystick_caps_query_buffer + 52))
+#define Z_MAX (*(unsigned long *)(g_joystick_caps_query_buffer + 56))
+#define R_MIN (*(unsigned long *)(g_joystick_caps_query_buffer + 72))
+#define R_MAX (*(unsigned long *)(g_joystick_caps_query_buffer + 76))
+#define U_MIN (*(unsigned long *)(g_joystick_caps_query_buffer + 80))
+#define U_MAX (*(unsigned long *)(g_joystick_caps_query_buffer + 84))
+#define V_MIN (*(unsigned long *)(g_joystick_caps_query_buffer + 88))
+#define V_MAX (*(unsigned long *)(g_joystick_caps_query_buffer + 92))
+#define OPTIONAL_AXES (*(unsigned long *)(g_joystick_caps_query_buffer + 96))
+#define MAX_BUTTONS (*(unsigned long *)(g_joystick_caps_query_buffer + 108))
 #define FIRST_OPTIONAL_AXES (*(short *)(STATE_BASE + 30))
 #define FIRST_BUTTON_LIMIT (*(short *)((g_FtObservedAbsoluteData_004BA9E8 + 64) + 0))
 #define FIRST_PRESENT (*(long *)(STATE_BASE + 0))
@@ -42,7 +42,7 @@ extern __declspec(dllimport) unsigned int __stdcall joyGetDevCapsA(
 
 /* The poller walks the JOYINFOEX records from their dwFlags field (+4). */
 #define FT_JOYSTICK_QUERY_CURSOR \
-    ((FtWinmmJoyInfoCursorPartial *)(g_FtJoystickQueryRecords + 4))
+    ((FtWinmmJoyInfoCursorPartial *)(g_joystick_query_records + 4))
 #define FT_AXIS_CENTER_PERCENT (*(const double *)(g_FtRdataConstantBlock_0047AEE0 + 8))
 #define FT_AXIS_MINIMUM_PERCENT (-100)
 #define FT_AXIS_MAXIMUM_PERCENT 100
@@ -373,11 +373,11 @@ const unsigned char g_FtRdataConstantBlock_0047AEE0[16] = {
     0, 0, 0, 0, 0, 0, 105, 64, 0, 0, 0, 0, 0, 0, 89, 64
 };
 
-// GLOBAL: FUNWIN 0x0050F5A8
-unsigned char g_FtJoystickCapsQueryBuffer[404];
+/* Origine : 0x0050F5A8 g_FtJoystickCapsQueryBuffer. */
+unsigned char g_joystick_caps_query_buffer[404];
 
-// GLOBAL: FUNWIN 0x0050F740
-unsigned char g_FtJoystickQueryRecords[104];
+/* Origine : 0x0050F740 g_FtJoystickQueryRecords. */
+unsigned char g_joystick_query_records[104];
 
 /* Keep additional layout assertions after the routines: MSVC 4.2 typedef
  * bookkeeping before the poller changes its register allocation. */

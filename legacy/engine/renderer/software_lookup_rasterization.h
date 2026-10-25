@@ -129,17 +129,17 @@ extern int32_t g_FtRasterSampleVertex2X;
 
 extern unsigned char g_FtObservedAbsoluteData_0051A9D0[];
 
-extern uint32_t g_FtRendererMirrorViewportTopFixed8;
+extern uint32_t g_render_mirror_viewport_top_fixed8;
 
-extern uint32_t g_FtRendererMirrorViewportBottomFixed8;
+extern uint32_t g_render_mirror_viewport_bottom_fixed8;
 
-extern uint32_t g_FtRendererMirrorViewportLeftFixed8;
+extern uint32_t g_render_mirror_viewport_left_fixed8;
 
-extern uint32_t g_FtRendererMirrorViewportRightFixed8;
+extern uint32_t g_render_mirror_viewport_right_fixed8;
 
-extern uint32_t g_FtRendererMirrorPitch;
+extern uint32_t g_render_mirror_pitch;
 
-extern FtAddress32 g_FtRendererMirrorBuffer;
+extern FtAddress32 g_render_mirror_buffer;
 
 extern unsigned char g_FtObservedAbsoluteData_0051A9A0[];
 
@@ -152,7 +152,7 @@ extern void __cdecl FtRuntimeRasterLookupEdge80C0Kernel(void);
 
 extern unsigned char g_FtObservedAbsoluteData_0051AA00[];
 
-extern int32_t g_FtRendererMirrorViewportLeft;
+extern int32_t g_render_mirror_viewport_left;
 
 extern void __cdecl ft_render_draw_software_rasterizer_lookup_span(FtAddress32 destination,long pixel_count,unsigned long lookup_accumulator,unsigned long source_coordinate);
 

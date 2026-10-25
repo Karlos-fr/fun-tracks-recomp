@@ -9,7 +9,7 @@
 
 #define I32_AT(p,o) (*(int32_t *)((uint8_t *)(p) + (o)))
 #define D64_AT(p,o) (*(double *)((uint8_t *)(p) + (o)))
-#define CURRENT_CAR (((unsigned char *)(uintptr_t)g_FtCarStateBase) + car_offset)
+#define CURRENT_CAR (((unsigned char *)(uintptr_t)g_car_state_base) + car_offset)
 
 /* Origine : 0x00423AA0 EmitCarRecoverySoundAndParticles. */
 void ft_app_emit_car_recovery_sound_and_particles(int32_t car_index)
@@ -78,7 +78,7 @@ void ft_app_emit_car_recovery_sound_and_particles(int32_t car_index)
     {
         int32_t mode2;
         uint8_t *state_car;
-        state_car = ((unsigned char *)(uintptr_t)g_FtCarStateBase) + car_offset;
+        state_car = ((unsigned char *)(uintptr_t)g_car_state_base) + car_offset;
     mode2 = I32_AT(state_car, 0x170);
     if (mode2 == 101 ||
         (((mode2 >= 130 && mode2 <= 150) || (mode2 >= 30 && mode2 < 40)) &&
@@ -107,17 +107,17 @@ void ft_app_emit_car_recovery_sound_and_particles(int32_t car_index)
         (float)(int32_t)D64_AT(CURRENT_CAR, 0x10));
 
 cleanup:
-    if (I32_AT(((unsigned char *)(uintptr_t)g_FtCarStateBase), 0x528) == 1 &&
-        I32_AT(((unsigned char *)(uintptr_t)g_FtCarStateBase), 0x604) == 1) {
+    if (I32_AT(((unsigned char *)(uintptr_t)g_car_state_base), 0x528) == 1 &&
+        I32_AT(((unsigned char *)(uintptr_t)g_car_state_base), 0x604) == 1) {
         int32_t i, reset_offset;
         i = 1;
-        if (g_FtActiveCarCount > i) {
+        if (g_sim_active_car_count > i) {
             reset_offset = 0x484c;
             do {
                 reset_offset += 0x484c;
                 ++i;
-                D64_AT(((unsigned char *)(uintptr_t)g_FtCarStateBase) + reset_offset - 0x484c, 0x08) = 1800.0;
-            } while (g_FtActiveCarCount > i);
+                D64_AT(((unsigned char *)(uintptr_t)g_car_state_base) + reset_offset - 0x484c, 0x08) = 1800.0;
+            } while (g_sim_active_car_count > i);
         }
     }
 }

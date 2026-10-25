@@ -33,9 +33,9 @@ extern FtAddress32 ft_platform_allocate_named_memory_arena_block(
     int32_t arena_index,
     uint32_t size);
 
-// GLOBAL: FUNWIN 0x004C4C58
-FtAddress32 g_FtLi03RecordTable;
+/* Origine : 0x004C4C58 g_FtLi03RecordTable. */
+FtAddress32 g_app_li03_record_table;
 
-#define FT_LI03_RECORD_TABLE g_FtLi03RecordTable
+#define FT_LI03_RECORD_TABLE g_app_li03_record_table
 
 

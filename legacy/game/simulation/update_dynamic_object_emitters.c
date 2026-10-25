@@ -169,7 +169,7 @@ void ft_sim_update_dynamic_object_emitters(void)
                     g_FtDynamicEffectCommand[18] = 0;
                     g_FtDynamicEffectCommand[19] = 0;
                     g_FtDynamicEffectCommand[20] = 0;
-                    g_FtDynamicEffectCommand[14] = (long)g_FtActiveCarParticleResourceGrid;
+                    g_FtDynamicEffectCommand[14] = (long)g_app_active_car_particle_resource_grid;
                     g_FtDynamicEffectCommand[22] = 50;
                     g_FtDynamicEffectCommand[21] = 0;
                     ft_sim_insert_dynamic_world_object(command);
@@ -182,7 +182,7 @@ void ft_sim_update_dynamic_object_emitters(void)
         if (emitter_type != 2) {
             if (emitter_type == 3) {
                 if (g_FtCdTrackSelectionByOffset527F6C == 2) {
-                    if (((long *)(uintptr_t)g_FtAnimationSequenceTable)[object_index] != -1) {
+                    if (((long *)(uintptr_t)g_sim_animation_sequence_table)[object_index] != -1) {
                         goto type_8_or_9;
                     }
                 }
@@ -226,7 +226,7 @@ void ft_sim_update_dynamic_object_emitters(void)
                     g_FtDynamicEffectCommand[18] = 0;
                     g_FtDynamicEffectCommand[19] = 0;
                     g_FtDynamicEffectCommand[20] = 0;
-                    g_FtDynamicEffectCommand[14] = (long)g_FtActiveCarParticleResourceGrid;
+                    g_FtDynamicEffectCommand[14] = (long)g_app_active_car_particle_resource_grid;
                     g_FtDynamicEffectCommand[22] = 100;
                     g_FtDynamicEffectCommand[21] = 0;
                     ft_sim_insert_dynamic_world_object(command);
@@ -270,7 +270,7 @@ type_8_or_9:
                         g_FtDynamicEffectCommand[13] = (long)((double)(ft_math_draw_random_unit() +
                             2.0) *
                             1024.0);
-                        g_FtDynamicEffectCommand[14] = (long)g_FtActiveCarParticleResourceGrid;
+                        g_FtDynamicEffectCommand[14] = (long)g_app_active_car_particle_resource_grid;
                         g_FtDynamicEffectCommand[15] = 0;
                         g_FtDynamicEffectCommand[16] = 0;
                         g_FtDynamicEffectCommand[17] = 0;

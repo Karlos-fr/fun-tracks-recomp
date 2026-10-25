@@ -3,9 +3,9 @@
  * 0.0 is also at 0x00479300 and 0x00479340, in the neighbouring files. */
 #include "application/update_script_player_object_transforms.h"
 
-// GLOBAL: FUNWIN 0x00492198
+/* Origine : 0x00492198 g_FtCanadaTextureFileNames. */
 /* Eight texture paths of 50 characters. */
-char g_FtCanadaTextureFileNames[8 * 50] =
+char g_app_canada_texture_file_names[8 * 50] =
     "baltazar\\data\\TEXTURES\\CANADA.TEX"
     "\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
     "baltazar\\data\\TEXTURES\\CARS.TEX"
@@ -22,8 +22,8 @@ char g_FtCanadaTextureFileNames[8 * 50] =
     "\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
     "baltazar\\data\\TEXTURES\\EXSMOKE.TEX"
     "\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
-// GLOBAL: FUNWIN 0x00492328
-char g_FtCanadaShadowFileName[25] = "levels\\canada\\canada.SHD";
+/* Origine : 0x00492328 g_FtCanadaShadowFileName. */
+char g_app_canada_shadow_file_name[25] = "levels\\canada\\canada.SHD";
 // GLOBAL: FUNWIN 0x00492348
 uint8_t g_FtObservedInitializedBlock_00492348[88] = {
     205, 204, 204, 204, 204, 204, 244, 63, 0, 0, 0, 0, 0, 0, 240, 63,
@@ -35,8 +35,8 @@ uint8_t g_FtObservedInitializedBlock_00492348[88] = {
 };
 // GLOBAL: FUNWIN 0x004923A0
 uint8_t g_FtObservedAbsoluteData_004923A0[8] = { 205, 204, 204, 204, 204, 204, 244, 63 };
-// GLOBAL: FUNWIN 0x004923A8
-int32_t g_FtVehicleInitialMotionValues[12] = {
+/* Origine : 0x004923A8 g_FtVehicleInitialMotionValues. */
+int32_t g_app_vehicle_initial_motion_values[12] = {
     500, 570, 750, 570, 600, 1000, 1000, 500, 1000, 600, 500, 900
 };
 // GLOBAL: FUNWIN 0x004923D8
@@ -45,22 +45,22 @@ int32_t g_FtVehicleEffectMotionCoefficients[11] = {
 };
 // GLOBAL: FUNWIN 0x00492404
 long g_FtObservedAbsoluteData_00492404 = 145;
-// GLOBAL: FUNWIN 0x00492408
-double g_FtDriveResponseThresholds[11] = {
+/* Origine : 0x00492408 g_FtDriveResponseThresholds. */
+double g_app_drive_response_thresholds[11] = {
     20.0, 40.0, 40.0, 40.0, 40.0, 130.0,
     40.0, 40.0, 130.0, 40.0, 40.0
 };
-// GLOBAL: FUNWIN 0x00492460
-double g_FtDriveResponseModeOneThreshold = 40.0;
-// GLOBAL: FUNWIN 0x00492468
-double g_FtDriveResponseDivisors[11] = {
+/* Origine : 0x00492460 g_FtDriveResponseModeOneThreshold. */
+double g_app_drive_response_mode_one_threshold = 40.0;
+/* Origine : 0x00492468 g_FtDriveResponseDivisors. */
+double g_app_drive_response_divisors[11] = {
     90.0, 90.0, 90.0, 80.0, 80.0, 205.0,
     90.0, 80.0, 205.0, 80.0, 80.0
 };
-// GLOBAL: FUNWIN 0x004924C0
-double g_FtDriveResponseModeOneDivisor = 90.0;
-// GLOBAL: FUNWIN 0x004924C8
-long g_FtDriveResponseStepCounts[11] = {
+/* Origine : 0x004924C0 g_FtDriveResponseModeOneDivisor. */
+double g_app_drive_response_mode_one_divisor = 90.0;
+/* Origine : 0x004924C8 g_FtDriveResponseStepCounts. */
+long g_app_drive_response_step_counts[11] = {
     14, 6, 16, 11, 9, 7, 10, 8, 9, 5, 5
 };
 // GLOBAL: FUNWIN 0x004924F8
@@ -178,8 +178,8 @@ uint8_t g_FtObservedInitializedBlock_004929F8[232] = {
     1, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0,
     3, 0, 0, 0, 0, 0, 0, 0
 };
-// GLOBAL: FUNWIN 0x00492AE0
-char g_FtScriptPlayerArenaName[14] = "Script Player";
+/* Origine : 0x00492AE0 g_FtScriptPlayerArenaName. */
+char g_script_player_arena_name[14] = "Script Player";
 // GLOBAL: FUNWIN 0x004C4B50
 uint8_t g_FtObservedAbsoluteData_004C4B50[64];
 

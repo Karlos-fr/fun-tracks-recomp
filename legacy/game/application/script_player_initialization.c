@@ -28,30 +28,30 @@ extern int32_t ft_app_load_li03_record_table(
     const uint32_t *secondary_lookup_table);
 extern void BuildLi00RecordTable(FtLiChunkHeader *chunk);
 
-extern int32_t g_FtMaxSixfoldLi00ChunkSize;
-extern FtAddress32 g_FtLi00RecordTable;
+extern int32_t g_app_max_sixfold_li00_chunk_size;
+extern FtAddress32 g_app_li00_record_table;
 
-#define FT_SCRIPT_PLAYER_ARENA g_FtScriptPlayerMemoryArenaIndex
+#define FT_SCRIPT_PLAYER_ARENA g_script_player_memory_arena_index
 #define FT_MAX_LI01_SCRATCH_SIZE g_FtMaxDoubledChunkSizeByOffset4C4C54
-#define FT_MAX_LI00_SCRATCH_SIZE g_FtMaxSixfoldLi00ChunkSize
-#define FT_LI00_RECORD_TABLE g_FtLi00RecordTable
-#define FT_SCRIPT_PLAYER_ARENA_NAME g_FtScriptPlayerArenaName
-#define FT_LI00_QUARTER_SCRATCH g_FtLi00QuarterScratchBuffer
-#define FT_LI01_SCRATCH g_FtLi01ScratchBuffer
-#define FT_LI03_SECONDARY_LOOKUP g_FtLi03SecondaryLookupTable
-#define FT_LI00_SCRATCH g_FtLi00ScratchBuffer
+#define FT_MAX_LI00_SCRATCH_SIZE g_app_max_sixfold_li00_chunk_size
+#define FT_LI00_RECORD_TABLE g_app_li00_record_table
+#define FT_SCRIPT_PLAYER_ARENA_NAME g_script_player_arena_name
+#define FT_LI00_QUARTER_SCRATCH g_app_li00_quarter_scratch_buffer
+#define FT_LI01_SCRATCH g_app_li01_scratch_buffer
+#define FT_LI03_SECONDARY_LOOKUP g_app_li03_secondary_lookup_table
+#define FT_LI00_SCRATCH g_app_li00_scratch_buffer
 
 /* Defined by update_script_player_object_transforms.c (0x00492AE0). */
-extern char g_FtScriptPlayerArenaName[14];
-// GLOBAL: FUNWIN 0x004C4C5C
-FtAddress32 g_FtLi00QuarterScratchBuffer;
-// GLOBAL: FUNWIN 0x004C4C60
-FtAddress32 g_FtLi01ScratchBuffer;
-// GLOBAL: FUNWIN 0x004C4C68
-uint32_t g_FtLi03SecondaryLookupTable[16];
-// GLOBAL: FUNWIN 0x004C4CAC
-FtAddress32 g_FtLi00ScratchBuffer;
+extern char g_script_player_arena_name[14];
+/* Origine : 0x004C4C5C g_FtLi00QuarterScratchBuffer. */
+FtAddress32 g_app_li00_quarter_scratch_buffer;
+/* Origine : 0x004C4C60 g_FtLi01ScratchBuffer. */
+FtAddress32 g_app_li01_scratch_buffer;
+/* Origine : 0x004C4C68 g_FtLi03SecondaryLookupTable. */
+uint32_t g_app_li03_secondary_lookup_table[16];
+/* Origine : 0x004C4CAC g_FtLi00ScratchBuffer. */
+FtAddress32 g_app_li00_scratch_buffer;
 
 
-// GLOBAL: FUNWIN 0x005C30D0
-int32_t g_FtScriptPlayerMemoryArenaIndex;
+/* Origine : 0x005C30D0 g_FtScriptPlayerMemoryArenaIndex. */
+int32_t g_script_player_memory_arena_index;

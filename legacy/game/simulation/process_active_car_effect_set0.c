@@ -6,7 +6,7 @@
 #include "simulation/process_active_car_effect_set0.h"
 
 /* Defined by game_lifecycle_graphics.c (0x004973A0). */
-extern int32_t g_FtCarEffectStateConfiguration[68];
+extern int32_t g_car_effect_state_configuration[68];
 
 
 /* Origine : 0x0042BC80 ProcessActiveCarEffectSet0. */
@@ -41,7 +41,7 @@ void ft_sim_process_active_car_effect_set0(void)
     current_state = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80->field_158;
     car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
     if (current_state >= 0 && current_state < 40)
-    mapped_state = g_FtCarEffectStateConfiguration[current_state];
+    mapped_state = g_car_effect_state_configuration[current_state];
     else
     mapped_state = -1;
     if (!(((car->field_090 > 0.392699081698725 &&
@@ -144,7 +144,7 @@ first_trace:
         negative_z = (long)-lateral_z;
         angle = atan2(negative_z_copy, random_scale) + 1.5707963267949;
         vertical_delta = (long)(sin(car->field_110) * 20.0 + car->field_008) - car->field_2b0;
-        surface = (unsigned char *)g_FtRaceParticipantBase + g_FtActiveRaceParticipantIndex * 76;
+        surface = (unsigned char *)g_race_participant_base + g_app_active_race_participant_index * 76;
         /* Keep the byte offset separate until the spatial-object call:
          * the original descriptor stores address the named bounds block. */
         coordinate = g_FtWorldObjectSlotCountByOffset5532F0 * 196;
@@ -364,7 +364,7 @@ second_group:
     current_state = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80->field_150;
     car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
     if (current_state >= 0 && current_state < 40)
-    mapped_state = g_FtCarEffectStateConfiguration[current_state];
+    mapped_state = g_car_effect_state_configuration[current_state];
     else
     mapped_state = -1;
     if (!(((car->field_0a0 > 0.392699081698725 &&
@@ -466,7 +466,7 @@ second_trace:
         negative_z = (long)-lateral_z;
         angle = atan2(negative_z_copy, random_scale) + 1.5707963267949;
         vertical_delta = (long)(sin(car->field_110) * 20.0 + car->field_008) - car->field_2dc;
-        surface = (unsigned char *)g_FtRaceParticipantBase + g_FtActiveRaceParticipantIndex * 76;
+        surface = (unsigned char *)g_race_participant_base + g_app_active_race_participant_index * 76;
         coordinate = g_FtWorldObjectSlotCountByOffset5532F0 * 196;
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 0) = 8;
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 4) = 4;

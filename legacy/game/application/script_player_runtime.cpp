@@ -23,7 +23,7 @@ extern "C" {
     ((unsigned char *)FT_ADDRESS_AT(FT_SCRIPT_PLAYER_ENTRY(offset), 22))
 
 /* Defined by update_script_player_object_transforms.c (0x00492AE0). */
-extern char g_FtScriptPlayerArenaName[14];
+extern char g_script_player_arena_name[14];
 
 /* Origine : 0x0040FF20 InitializeScriptPlayerFromLiChunks. */
 int32_t ft_app_initialize_script_player_from_li_chunks(
@@ -37,17 +37,17 @@ int32_t ft_app_initialize_script_player_from_li_chunks(
     int32_t li00_count;
 
     li00_count = 0;
-    g_FtScriptPlayerMemoryArenaIndex =
-        ft_platform_create_named_memory_arena(g_FtScriptPlayerArenaName);
-    if (g_FtScriptPlayerMemoryArenaIndex == -1) {
+    g_script_player_memory_arena_index =
+        ft_platform_create_named_memory_arena(g_script_player_arena_name);
+    if (g_script_player_memory_arena_index == -1) {
         return -1;
     }
 
     source = secondary_lookup_values;
     if (*source != 0u) {
-        destination = g_FtLi03SecondaryLookupTable;
+        destination = g_app_li03_secondary_lookup_table;
         do {
-            if (destination >= g_FtLi03SecondaryLookupTable + 16) {
+            if (destination >= g_app_li03_secondary_lookup_table + 16) {
                 break;
             }
             *destination++ = *source++;
@@ -74,7 +74,7 @@ int32_t ft_app_initialize_script_player_from_li_chunks(
                 ft_app_load_li03_record_table(
                     chunk,
                     primary_lookup_table,
-                    g_FtLi03SecondaryLookupTable);
+                    g_app_li03_secondary_lookup_table);
                 break;
             default:
                 return -1;
@@ -84,28 +84,28 @@ int32_t ft_app_initialize_script_player_from_li_chunks(
         } while (chunk->tag != FT_LI_CHUNK_END);
     }
 
-    g_FtLi00QuarterScratchBuffer = ft_platform_allocate_named_memory_arena_block(
-        g_FtScriptPlayerMemoryArenaIndex,
-        (uint32_t)(g_FtMaxSixfoldLi00ChunkSize / 4));
-    if (g_FtLi00QuarterScratchBuffer == 0u) {
+    g_app_li00_quarter_scratch_buffer = ft_platform_allocate_named_memory_arena_block(
+        g_script_player_memory_arena_index,
+        (uint32_t)(g_app_max_sixfold_li00_chunk_size / 4));
+    if (g_app_li00_quarter_scratch_buffer == 0u) {
         return -1;
     }
-    g_FtLi00ScratchBuffer = ft_platform_allocate_named_memory_arena_block(
-        g_FtScriptPlayerMemoryArenaIndex,
-        (uint32_t)g_FtMaxSixfoldLi00ChunkSize);
-    if (g_FtLi00ScratchBuffer == 0u) {
+    g_app_li00_scratch_buffer = ft_platform_allocate_named_memory_arena_block(
+        g_script_player_memory_arena_index,
+        (uint32_t)g_app_max_sixfold_li00_chunk_size);
+    if (g_app_li00_scratch_buffer == 0u) {
         return -1;
     }
-    g_FtLi01ScratchBuffer = ft_platform_allocate_named_memory_arena_block(
-        g_FtScriptPlayerMemoryArenaIndex,
+    g_app_li01_scratch_buffer = ft_platform_allocate_named_memory_arena_block(
+        g_script_player_memory_arena_index,
         (uint32_t)g_FtMaxDoubledChunkSizeByOffset4C4C54);
-    if (g_FtLi01ScratchBuffer == 0u) {
+    if (g_app_li01_scratch_buffer == 0u) {
         return -1;
     }
-    g_FtLi00RecordTable = ft_platform_allocate_named_memory_arena_block(
-        g_FtScriptPlayerMemoryArenaIndex,
+    g_app_li00_record_table = ft_platform_allocate_named_memory_arena_block(
+        g_script_player_memory_arena_index,
         (uint32_t)li00_count * 12u);
-    if (g_FtLi00RecordTable == 0u) {
+    if (g_app_li00_record_table == 0u) {
         return -1;
     }
 
@@ -132,9 +132,9 @@ void BuildLi00RecordTable(FtLiChunkHeader *chunk)
     do {
         switch (current->tag) {
         case FT_LI00_CHUNK:
-            ((FtLi00Record *)g_FtLi00RecordTable)[record_count].li00_payload = (FtAddress32)current->payload;
-            ((FtLi00Record *)g_FtLi00RecordTable)[record_count].li01_payload = (FtAddress32)li01_payload;
-            ((FtLi00Record *)g_FtLi00RecordTable)[record_count].li01_word_count = li01_word_count;
+            ((FtLi00Record *)g_app_li00_record_table)[record_count].li00_payload = (FtAddress32)current->payload;
+            ((FtLi00Record *)g_app_li00_record_table)[record_count].li01_payload = (FtAddress32)li01_payload;
+            ((FtLi00Record *)g_app_li00_record_table)[record_count].li01_word_count = li01_word_count;
             ++record_count;
             break;
         case FT_LI01_CHUNK:
@@ -157,10 +157,10 @@ void ft_app_update_maximum_sixfold_li00_chunk_size(FtAddress32 chunk_address)
     int32_t required;
 
     chunk = (const FtLi00ChunkHeader *)(uintptr_t)chunk_address;
-    maximum = g_FtMaxSixfoldLi00ChunkSize;
+    maximum = g_app_max_sixfold_li00_chunk_size;
     required = chunk->size * 6;
     if (maximum < required) {
-        g_FtMaxSixfoldLi00ChunkSize = required;
+        g_app_max_sixfold_li00_chunk_size = required;
     }
 }
 
@@ -195,27 +195,27 @@ int32_t ft_app_load_li02_record_table(
 
     source = (const uint16_t *)chunk->payload;
     count = chunk->payload_size / (int32_t)sizeof(FtLi02SourceRecord);
-    g_FtLi02RecordTable = ft_platform_allocate_named_memory_arena_block(
-        g_FtScriptPlayerMemoryArenaIndex,
+    g_app_li02_record_table = ft_platform_allocate_named_memory_arena_block(
+        g_script_player_memory_arena_index,
         (uint32_t)count * sizeof(FtLi02Record));
-    if (g_FtLi02RecordTable == 0u) {
+    if (g_app_li02_record_table == 0u) {
         return -1;
     }
 
     if (count > 0) {
         output_offset = 0;
         do {
-            *(uint32_t *)(uintptr_t)(g_FtLi02RecordTable + output_offset) =
+            *(uint32_t *)(uintptr_t)(g_app_li02_record_table + output_offset) =
                 *source++;
-            *(uint32_t *)(uintptr_t)(g_FtLi02RecordTable + output_offset + 4) =
+            *(uint32_t *)(uintptr_t)(g_app_li02_record_table + output_offset + 4) =
                 *source++;
-            *(uint32_t *)(uintptr_t)(g_FtLi02RecordTable + output_offset + 8) =
+            *(uint32_t *)(uintptr_t)(g_app_li02_record_table + output_offset + 8) =
                 *source++;
-            *(uint32_t *)(uintptr_t)(g_FtLi02RecordTable + output_offset + 12) =
+            *(uint32_t *)(uintptr_t)(g_app_li02_record_table + output_offset + 12) =
                 *source++;
-            *(uint32_t *)(uintptr_t)(g_FtLi02RecordTable + output_offset + 16) =
+            *(uint32_t *)(uintptr_t)(g_app_li02_record_table + output_offset + 16) =
                 *source++;
-            *(uint32_t *)(uintptr_t)(g_FtLi02RecordTable + output_offset + 20) =
+            *(uint32_t *)(uintptr_t)(g_app_li02_record_table + output_offset + 20) =
                 *source++;
 
             lookup_index = *(const int32_t *)source;
@@ -225,7 +225,7 @@ int32_t ft_app_load_li02_record_table(
             } else if (lookup_index < 0) {
                 lookup_index = 0;
             }
-            *(uint32_t *)(uintptr_t)(g_FtLi02RecordTable + output_offset + 24) =
+            *(uint32_t *)(uintptr_t)(g_app_li02_record_table + output_offset + 24) =
                 lookup_table[lookup_index];
 
             output_offset += (int32_t)sizeof(FtLi02Record);
@@ -249,31 +249,31 @@ int32_t ft_app_load_li03_record_table(
 
     source = (const uint16_t *)chunk->payload;
     count = chunk->payload_size / (int32_t)sizeof(FtLi03SourceRecord);
-    g_FtLi03RecordTable = ft_platform_allocate_named_memory_arena_block(
-        g_FtScriptPlayerMemoryArenaIndex,
+    g_app_li03_record_table = ft_platform_allocate_named_memory_arena_block(
+        g_script_player_memory_arena_index,
         (uint32_t)count * sizeof(FtLi03Record));
-    if (g_FtLi03RecordTable == 0u) {
+    if (g_app_li03_record_table == 0u) {
         return -1;
     }
 
     if (count > 0) {
         output_offset = 0;
         do {
-            *(int32_t *)(uintptr_t)(g_FtLi03RecordTable + output_offset) =
+            *(int32_t *)(uintptr_t)(g_app_li03_record_table + output_offset) =
                 (int32_t)(int16_t)*source++ << 8;
-            *(int32_t *)(uintptr_t)(g_FtLi03RecordTable + output_offset + 4) =
+            *(int32_t *)(uintptr_t)(g_app_li03_record_table + output_offset + 4) =
                 (int32_t)(int16_t)*source++ << 8;
-            *(uint32_t *)(uintptr_t)(g_FtLi03RecordTable + output_offset + 8) =
+            *(uint32_t *)(uintptr_t)(g_app_li03_record_table + output_offset + 8) =
                 (uint32_t)*source++ << 8;
-            *(uint32_t *)(uintptr_t)(g_FtLi03RecordTable + output_offset + 12) =
+            *(uint32_t *)(uintptr_t)(g_app_li03_record_table + output_offset + 12) =
                 (uint32_t)*source++ << 8;
-            *(uint32_t *)(uintptr_t)(g_FtLi03RecordTable + output_offset + 16) =
+            *(uint32_t *)(uintptr_t)(g_app_li03_record_table + output_offset + 16) =
                 (uint32_t)*source++ << 8;
-            *(uint32_t *)(uintptr_t)(g_FtLi03RecordTable + output_offset + 20) =
+            *(uint32_t *)(uintptr_t)(g_app_li03_record_table + output_offset + 20) =
                 (uint32_t)*source++ << 8;
-            *(uint32_t *)(uintptr_t)(g_FtLi03RecordTable + output_offset + 24) =
+            *(uint32_t *)(uintptr_t)(g_app_li03_record_table + output_offset + 24) =
                 primary_lookup_table[*source++];
-            *(uint32_t *)(uintptr_t)(g_FtLi03RecordTable + output_offset + 28) =
+            *(uint32_t *)(uintptr_t)(g_app_li03_record_table + output_offset + 28) =
                 secondary_lookup_table[*source++];
 
             output_offset += (int32_t)sizeof(FtLi03Record);
@@ -302,17 +302,17 @@ unsigned long ft_app_build_software_render_command_stream_by_index(long command_
     long index;
     unsigned long value;
 
-    record = ((FtRenderCommandSourceRecord *)g_FtLi00RecordTable) + command_index;
+    record = ((FtRenderCommandSourceRecord *)g_app_li00_record_table) + command_index;
     input = record->command_bytes;
     pair_count = record->pair_count;
     pair_words = record->pair_words;
     /* Coordinate pairs, scaled by 16. */
-    pair_output = (long *)g_FtLi01ScratchBuffer;
+    pair_output = (long *)g_app_li01_scratch_buffer;
     for (count = pair_count * 2; count > 0; --count) {
         *pair_output++ = (long)*pair_words++ * 16;
     }
-    addresses = (unsigned long *)g_FtLi00QuarterScratchBuffer;
-    output = (unsigned long *)g_FtLi00ScratchBuffer;
+    addresses = (unsigned long *)g_app_li00_quarter_scratch_buffer;
+    output = (unsigned long *)g_app_li00_scratch_buffer;
     while (*input != 255) {
         opcode = *input++;
         count = *input++;
@@ -322,7 +322,7 @@ unsigned long ft_app_build_software_render_command_stream_by_index(long command_
                 do {
                     *addresses++ = (unsigned long)output;
                     output[0] = opcode;
-                    output[1] = g_FtLi03RecordTable + *(short *)input * 32;
+                    output[1] = g_app_li03_record_table + *(short *)input * 32;
                     input += 2;
                     output[2] = (unsigned long)(output + 5);
                     value = (unsigned long)*(unsigned short *)input * 256;
@@ -334,8 +334,8 @@ unsigned long ft_app_build_software_render_command_stream_by_index(long command_
                     input += 2;
                     index = *(short *)input;
                     input += 2;
-                    output[3] = ((unsigned long *)g_FtLi01ScratchBuffer)[index * 2];
-                    output[4] = ((unsigned long *)g_FtLi01ScratchBuffer)[index * 2 + 1];
+                    output[3] = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2];
+                    output[4] = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2 + 1];
                     output += 9;
                 } while (--count != 0);
             }
@@ -347,13 +347,13 @@ unsigned long ft_app_build_software_render_command_stream_by_index(long command_
                     *output++ = opcode;
                     index = *(short *)input;
                     input += 2;
-                    *output++ = ((unsigned long *)g_FtLi01ScratchBuffer)[index * 2];
-                    *output++ = ((unsigned long *)g_FtLi01ScratchBuffer)[index * 2 + 1];
+                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2];
+                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2 + 1];
                     ++output;
                     index = *(short *)input;
                     input += 2;
-                    *output++ = ((unsigned long *)g_FtLi01ScratchBuffer)[index * 2];
-                    *output++ = ((unsigned long *)g_FtLi01ScratchBuffer)[index * 2 + 1];
+                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2];
+                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2 + 1];
                     ++output;
                     *output++ = *input++;
                     *output++ = 0;
@@ -370,18 +370,18 @@ unsigned long ft_app_build_software_render_command_stream_by_index(long command_
                     *output++ = opcode;
                     index = *(short *)input;
                     input += 2;
-                    *output++ = ((unsigned long *)g_FtLi01ScratchBuffer)[index * 2];
-                    *output++ = ((unsigned long *)g_FtLi01ScratchBuffer)[index * 2 + 1];
+                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2];
+                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2 + 1];
                     ++output;
                     index = *(short *)input;
                     input += 2;
-                    *output++ = ((unsigned long *)g_FtLi01ScratchBuffer)[index * 2];
-                    *output++ = ((unsigned long *)g_FtLi01ScratchBuffer)[index * 2 + 1];
+                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2];
+                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2 + 1];
                     ++output;
                     index = *(short *)input;
                     input += 2;
-                    *output++ = ((unsigned long *)g_FtLi01ScratchBuffer)[index * 2];
-                    *output++ = ((unsigned long *)g_FtLi01ScratchBuffer)[index * 2 + 1];
+                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2];
+                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2 + 1];
                     ++output;
                     *output++ = *input++;
                     *output++ = 0;
@@ -395,20 +395,20 @@ unsigned long ft_app_build_software_render_command_stream_by_index(long command_
                     *output++ = opcode;
                     index = *(short *)input;
                     input += 2;
-                    *output++ = ((unsigned long *)g_FtLi01ScratchBuffer)[index * 2];
-                    *output++ = ((unsigned long *)g_FtLi01ScratchBuffer)[index * 2 + 1];
+                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2];
+                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2 + 1];
                     index = *(short *)input;
                     input += 2;
-                    *output++ = ((unsigned long *)g_FtLi01ScratchBuffer)[index * 2];
-                    *output++ = ((unsigned long *)g_FtLi01ScratchBuffer)[index * 2 + 1];
+                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2];
+                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2 + 1];
                     index = *(short *)input;
                     input += 2;
-                    *output++ = ((unsigned long *)g_FtLi01ScratchBuffer)[index * 2];
-                    *output++ = ((unsigned long *)g_FtLi01ScratchBuffer)[index * 2 + 1];
+                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2];
+                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2 + 1];
                     index = *(short *)input;
                     input += 2;
-                    *output++ = (unsigned long)(((FtLi02Record *)g_FtLi02RecordTable) + index);
-                    *output++ = ((FtLi02Record *)g_FtLi02RecordTable)[index].lookup_value_18;
+                    *output++ = (unsigned long)(((FtLi02Record *)g_app_li02_record_table) + index);
+                    *output++ = ((FtLi02Record *)g_app_li02_record_table)[index].lookup_value_18;
                 } while (--count != 0);
             }
             break;
@@ -419,21 +419,21 @@ unsigned long ft_app_build_software_render_command_stream_by_index(long command_
                     *output++ = opcode;
                     index = *(short *)input;
                     input += 2;
-                    *output++ = ((unsigned long *)g_FtLi01ScratchBuffer)[index * 2];
-                    *output++ = ((unsigned long *)g_FtLi01ScratchBuffer)[index * 2 + 1];
+                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2];
+                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2 + 1];
                     index = *(short *)input;
                     input += 2;
-                    *output++ = ((unsigned long *)g_FtLi01ScratchBuffer)[index * 2];
-                    *output++ = ((unsigned long *)g_FtLi01ScratchBuffer)[index * 2 + 1];
+                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2];
+                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2 + 1];
                     index = *(short *)input;
                     input += 2;
-                    *output++ = ((unsigned long *)g_FtLi01ScratchBuffer)[index * 2];
-                    *output++ = ((unsigned long *)g_FtLi01ScratchBuffer)[index * 2 + 1];
+                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2];
+                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2 + 1];
                     index = *(short *)input;
                     input += 2;
-                    *output++ = (unsigned long)(((FtLi02Record *)g_FtLi02RecordTable) + index);
-                    *output++ = ((FtLi02Record *)g_FtLi02RecordTable)[index].lookup_value_18;
-                    *output++ = g_FtLi03SecondaryLookupTable[*input++];
+                    *output++ = (unsigned long)(((FtLi02Record *)g_app_li02_record_table) + index);
+                    *output++ = ((FtLi02Record *)g_app_li02_record_table)[index].lookup_value_18;
+                    *output++ = g_app_li03_secondary_lookup_table[*input++];
                 } while (--count != 0);
             }
             break;
@@ -444,18 +444,18 @@ unsigned long ft_app_build_software_render_command_stream_by_index(long command_
                     *output++ = opcode;
                     index = *(short *)input;
                     input += 2;
-                    *output++ = ((unsigned long *)g_FtLi01ScratchBuffer)[index * 2];
-                    *output++ = ((unsigned long *)g_FtLi01ScratchBuffer)[index * 2 + 1];
+                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2];
+                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2 + 1];
                     index = *(short *)input;
                     input += 2;
-                    *output++ = ((unsigned long *)g_FtLi01ScratchBuffer)[index * 2];
-                    *output++ = ((unsigned long *)g_FtLi01ScratchBuffer)[index * 2 + 1];
+                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2];
+                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2 + 1];
                     index = *(short *)input;
                     input += 2;
-                    *output++ = ((unsigned long *)g_FtLi01ScratchBuffer)[index * 2];
-                    *output++ = ((unsigned long *)g_FtLi01ScratchBuffer)[index * 2 + 1];
+                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2];
+                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2 + 1];
                     *output++ = *input++;
-                    *output++ = g_FtLi03SecondaryLookupTable[*input++];
+                    *output++ = g_app_li03_secondary_lookup_table[*input++];
                 } while (--count != 0);
             }
             break;
@@ -464,7 +464,7 @@ unsigned long ft_app_build_software_render_command_stream_by_index(long command_
         }
     }
     *addresses = 0;
-    return g_FtLi00QuarterScratchBuffer;
+    return g_app_li00_quarter_scratch_buffer;
 }
 
 
@@ -472,7 +472,7 @@ unsigned long ft_app_build_software_render_command_stream_by_index(long command_
 /* Origine : 0x00410860 ReleaseScriptPlayerMemoryArena. */
 int32_t ft_app_release_script_player_memory_arena(void)
 {
-    return ft_platform_release_named_memory_arena(g_FtScriptPlayerMemoryArenaIndex);
+    return ft_platform_release_named_memory_arena(g_script_player_memory_arena_index);
 }
 
 
@@ -650,7 +650,7 @@ long ft_app_submit_script_player_render_placements(void)
                         placement_packet.secondary_0e = FT_ADDRESS_AT(FT_SCRIPT_PLAYER_DETAIL(entry_offset), 4);
                     } else {
                         placement_packet.secondary_0e =
-                            (FtAddress32)g_FtKeyboardScanCodeNames[
+                            (FtAddress32)g_keyboard_scan_code_names[
                                 FT_BYTE_AT(FT_ADDRESS_AT(FT_SCRIPT_PLAYER_DETAIL(entry_offset), 4), 0)];
                     }
                 } else {
@@ -672,7 +672,7 @@ long ft_app_submit_script_player_render_placements(void)
                         ((char *)(g_FtObservedAbsoluteData_004C4FC7 + 0x1))[text_length + 1] = 0;
                     } else {
                         blink_period = (long)label_period;
-                        blink_remainder = g_FtApplicationClockMilliseconds % blink_period;
+                        blink_remainder = g_application_clock_milliseconds % blink_period;
                         if (blink_remainder < (short)((long)label_period / 2)) {
                             text_length = g_FtRendererStringLengthByOffset4C513C;
                             ((char *)(g_FtObservedAbsoluteData_004C4FC7 + 0x1))[text_length] = FT_BYTE_AT(FT_SCRIPT_PLAYER_DETAIL(entry_offset), 17);
@@ -788,7 +788,7 @@ void ft_app_update_and_render_script_player(void)
         if (detail != 0 &&
             (g_FtRendererMode4C4E58 == 1 || g_FtRendererMode4C4E58 == 2) &&
             input_index < 84) {
-            translated = g_FtKeyboardScanCodeToCharacter[input_index];
+            translated = g_keyboard_scan_code_to_character[input_index];
             if (translated != 255) {
                 if ((long)FT_BYTE_AT(detail, 16) - 1 <= g_FtRendererStringLengthByOffset4C513C) {
                     g_FtRendererStringLengthByOffset4C513C =
@@ -1083,7 +1083,7 @@ uint8_t ft_app_clear_input_state_byte_if_set(int16_t state_index)
     uint8_t *state;
 
     state = (uint8_t *)(uintptr_t)(
-        g_FtInputStateByteTableBase + state_index);
+        g_input_state_byte_table_base + state_index);
     if (*state != 0) {
         *state = 0;
         return 1;
@@ -1100,9 +1100,9 @@ double ft_app_read_renderer_frame_delta(void)
     double delta;
 
     /* Same body as ft_gfx_update_and_read_clamped_application_time_delta (0x00403DC0). */
-    scaled_clock = (double)g_FtApplicationClockMilliseconds * 0.036;
-    delta = scaled_clock - g_FtPreviousScaledRendererClock;
-    g_FtPreviousScaledRendererClock = scaled_clock;
+    scaled_clock = (double)g_application_clock_milliseconds * 0.036;
+    delta = scaled_clock - g_gfx_previous_scaled_renderer_clock;
+    g_gfx_previous_scaled_renderer_clock = scaled_clock;
 
     if (delta == 0.0) {
         delta = 0.01;
@@ -1270,7 +1270,7 @@ renderer_state_changed:
     /* Default title: the empty string stored at 0x004931A8, inside the
        keyboard name storage block (offset 1720). */
     (*(FtAddress32 *)g_FtObservedAbsoluteData_004C4E54) =
-        (FtAddress32)(uintptr_t)(g_FtKeyboardKeyNameStorage + 1720);
+        (FtAddress32)(uintptr_t)(g_keyboard_key_name_storage + 1720);
     if (current_title != 0) {
         (*(FtAddress32 *)g_FtObservedAbsoluteData_004C4E54) = current_title;
     }
@@ -1525,8 +1525,8 @@ invalid_entry:
 
 /* Menu labels of the main menu object, named by the key name table. */
 
-// GLOBAL: FUNWIN 0x00492AF0
-uint8_t g_FtKeyboardKeyNameStorage[1976] = {
+/* Origine : 0x00492AF0 g_FtKeyboardKeyNameStorage. */
+uint8_t g_keyboard_key_name_storage[1976] = {
     68, 73, 75, 32, 70, 70, 0, 0, 68, 73, 75, 32, 70, 69, 0, 0,
     68, 73, 75, 32, 70, 68, 0, 0, 68, 73, 75, 32, 70, 67, 0, 0,
     68, 73, 75, 32, 70, 66, 0, 0, 68, 73, 75, 32, 70, 65, 0, 0,
@@ -1653,8 +1653,8 @@ uint8_t g_FtKeyboardKeyNameStorage[1976] = {
     0, 0, 0, 0, 0, 0, 0, 0
 };
 
-// GLOBAL: FUNWIN 0x004932A8
-uint8_t g_FtKeyboardScanCodeToCharacter[84] = {
+/* Origine : 0x004932A8 g_FtKeyboardScanCodeToCharacter. */
+uint8_t g_keyboard_scan_code_to_character[84] = {
     255, 255, 49, 50, 51, 52, 53, 54, 55, 56, 57, 48,
     45, 61, 255, 255, 65, 90, 69, 82, 84, 89, 85, 73,
     79, 80, 94, 255, 255, 255, 81, 83, 68, 70, 71, 72,
@@ -1664,10 +1664,10 @@ uint8_t g_FtKeyboardScanCodeToCharacter[84] = {
     56, 57, 45, 52, 53, 54, 43, 49, 50, 51, 48, 46
 };
 
-// GLOBAL: FUNWIN 0x00493300
-uint8_t * g_FtKeyboardScanCodeNames[256] = {
-    g_FtKeyboardKeyNameStorage + 1712,
-    g_FtKeyboardKeyNameStorage + 1704,
+/* Origine : 0x00493300 g_FtKeyboardScanCodeNames. */
+uint8_t * g_keyboard_scan_code_names[256] = {
+    g_keyboard_key_name_storage + 1712,
+    g_keyboard_key_name_storage + 1704,
     (uint8_t *)"1",
     (uint8_t *)"2",
     (uint8_t *)"3",
@@ -1678,250 +1678,250 @@ uint8_t * g_FtKeyboardScanCodeNames[256] = {
     (uint8_t *)"8",
     (uint8_t *)"9",
     (uint8_t *)"0",
-    g_FtKeyboardKeyNameStorage + 1700,
-    g_FtKeyboardKeyNameStorage + 1696,
-    g_FtKeyboardKeyNameStorage + 1688,
-    g_FtKeyboardKeyNameStorage + 1684,
-    g_FtKeyboardKeyNameStorage + 1680,
-    g_FtKeyboardKeyNameStorage + 1676,
-    g_FtKeyboardKeyNameStorage + 1672,
-    g_FtKeyboardKeyNameStorage + 1668,
-    g_FtKeyboardKeyNameStorage + 1664,
-    g_FtKeyboardKeyNameStorage + 1660,
-    g_FtKeyboardKeyNameStorage + 1656,
-    g_FtKeyboardKeyNameStorage + 1652,
-    g_FtKeyboardKeyNameStorage + 1648,
-    g_FtKeyboardKeyNameStorage + 1644,
-    g_FtKeyboardKeyNameStorage + 1640,
-    g_FtKeyboardKeyNameStorage + 1632,
-    g_FtKeyboardKeyNameStorage + 1624,
-    g_FtKeyboardKeyNameStorage + 1616,
-    g_FtKeyboardKeyNameStorage + 1612,
-    g_FtKeyboardKeyNameStorage + 1608,
-    g_FtKeyboardKeyNameStorage + 1604,
-    g_FtKeyboardKeyNameStorage + 1600,
-    g_FtKeyboardKeyNameStorage + 1596,
-    g_FtKeyboardKeyNameStorage + 1592,
-    g_FtKeyboardKeyNameStorage + 1588,
-    g_FtKeyboardKeyNameStorage + 1584,
-    g_FtKeyboardKeyNameStorage + 1580,
-    g_FtKeyboardKeyNameStorage + 1576,
-    g_FtKeyboardKeyNameStorage + 1568,
-    g_FtKeyboardKeyNameStorage + 1560,
-    g_FtKeyboardKeyNameStorage + 1552,
-    g_FtKeyboardKeyNameStorage + 1548,
-    g_FtKeyboardKeyNameStorage + 1544,
-    g_FtKeyboardKeyNameStorage + 1540,
-    g_FtKeyboardKeyNameStorage + 1536,
-    g_FtKeyboardKeyNameStorage + 1532,
-    g_FtKeyboardKeyNameStorage + 1528,
-    g_FtKeyboardKeyNameStorage + 1524,
-    g_FtKeyboardKeyNameStorage + 1520,
-    g_FtKeyboardKeyNameStorage + 1516,
-    g_FtKeyboardKeyNameStorage + 1512,
-    g_FtKeyboardKeyNameStorage + 1508,
-    g_FtKeyboardKeyNameStorage + 1500,
-    g_FtKeyboardKeyNameStorage + 1492,
-    g_FtKeyboardKeyNameStorage + 1488,
-    g_FtKeyboardKeyNameStorage + 1480,
-    g_FtKeyboardKeyNameStorage + 1468,
-    g_FtKeyboardKeyNameStorage + 1464,
-    g_FtKeyboardKeyNameStorage + 1460,
-    g_FtKeyboardKeyNameStorage + 1456,
-    g_FtKeyboardKeyNameStorage + 1452,
-    g_FtKeyboardKeyNameStorage + 1448,
-    g_FtKeyboardKeyNameStorage + 1444,
-    g_FtKeyboardKeyNameStorage + 1440,
-    g_FtKeyboardKeyNameStorage + 1436,
-    g_FtKeyboardKeyNameStorage + 1432,
-    g_FtKeyboardKeyNameStorage + 1428,
-    g_FtKeyboardKeyNameStorage + 1416,
-    g_FtKeyboardKeyNameStorage + 1408,
-    g_FtKeyboardKeyNameStorage + 1400,
-    g_FtKeyboardKeyNameStorage + 1392,
-    g_FtKeyboardKeyNameStorage + 1384,
-    g_FtKeyboardKeyNameStorage + 1376,
-    g_FtKeyboardKeyNameStorage + 1368,
-    g_FtKeyboardKeyNameStorage + 1360,
-    g_FtKeyboardKeyNameStorage + 1352,
-    g_FtKeyboardKeyNameStorage + 1344,
-    g_FtKeyboardKeyNameStorage + 1336,
-    g_FtKeyboardKeyNameStorage + 1328,
-    g_FtKeyboardKeyNameStorage + 1320,
-    g_FtKeyboardKeyNameStorage + 1312,
-    g_FtKeyboardKeyNameStorage + 1304,
-    g_FtKeyboardKeyNameStorage + 1296,
-    g_FtKeyboardKeyNameStorage + 1288,
-    g_FtKeyboardKeyNameStorage + 1284,
-    g_FtKeyboardKeyNameStorage + 1280,
-    g_FtKeyboardKeyNameStorage + 1276,
-    g_FtKeyboardKeyNameStorage + 1268,
-    g_FtKeyboardKeyNameStorage + 1260,
-    g_FtKeyboardKeyNameStorage + 1252,
-    g_FtKeyboardKeyNameStorage + 1244,
-    g_FtKeyboardKeyNameStorage + 1236,
-    g_FtKeyboardKeyNameStorage + 1228,
-    g_FtKeyboardKeyNameStorage + 1220,
-    g_FtKeyboardKeyNameStorage + 1212,
-    g_FtKeyboardKeyNameStorage + 1204,
-    g_FtKeyboardKeyNameStorage + 1196,
-    g_FtKeyboardKeyNameStorage + 1188,
-    g_FtKeyboardKeyNameStorage + 1184,
-    g_FtKeyboardKeyNameStorage + 1180,
-    g_FtKeyboardKeyNameStorage + 1176,
-    g_FtKeyboardKeyNameStorage + 1168,
-    g_FtKeyboardKeyNameStorage + 1160,
-    g_FtKeyboardKeyNameStorage + 1152,
-    g_FtKeyboardKeyNameStorage + 1144,
-    g_FtKeyboardKeyNameStorage + 1136,
-    g_FtKeyboardKeyNameStorage + 1128,
-    g_FtKeyboardKeyNameStorage + 1120,
-    g_FtKeyboardKeyNameStorage + 1112,
-    g_FtKeyboardKeyNameStorage + 1104,
-    g_FtKeyboardKeyNameStorage + 1096,
-    g_FtKeyboardKeyNameStorage + 1088,
-    g_FtKeyboardKeyNameStorage + 1080,
-    g_FtKeyboardKeyNameStorage + 1072,
-    g_FtKeyboardKeyNameStorage + 1064,
-    g_FtKeyboardKeyNameStorage + 1056,
-    g_FtKeyboardKeyNameStorage + 1048,
-    g_FtKeyboardKeyNameStorage + 1040,
-    g_FtKeyboardKeyNameStorage + 1032,
-    g_FtKeyboardKeyNameStorage + 1024,
-    g_FtKeyboardKeyNameStorage + 1016,
-    g_FtKeyboardKeyNameStorage + 1008,
-    g_FtKeyboardKeyNameStorage + 1000,
-    g_FtKeyboardKeyNameStorage + 992,
-    g_FtKeyboardKeyNameStorage + 984,
-    g_FtKeyboardKeyNameStorage + 976,
-    g_FtKeyboardKeyNameStorage + 968,
-    g_FtKeyboardKeyNameStorage + 960,
-    g_FtKeyboardKeyNameStorage + 952,
-    g_FtKeyboardKeyNameStorage + 944,
-    g_FtKeyboardKeyNameStorage + 936,
-    g_FtKeyboardKeyNameStorage + 928,
-    g_FtKeyboardKeyNameStorage + 920,
-    g_FtKeyboardKeyNameStorage + 912,
-    g_FtKeyboardKeyNameStorage + 904,
-    g_FtKeyboardKeyNameStorage + 896,
-    g_FtKeyboardKeyNameStorage + 888,
-    g_FtKeyboardKeyNameStorage + 880,
-    g_FtKeyboardKeyNameStorage + 872,
-    g_FtKeyboardKeyNameStorage + 864,
-    g_FtKeyboardKeyNameStorage + 856,
-    g_FtKeyboardKeyNameStorage + 848,
-    g_FtKeyboardKeyNameStorage + 1640,
-    g_FtKeyboardKeyNameStorage + 844,
-    g_FtKeyboardKeyNameStorage + 1512,
-    g_FtKeyboardKeyNameStorage + 840,
-    g_FtKeyboardKeyNameStorage + 832,
-    g_FtKeyboardKeyNameStorage + 828,
-    g_FtKeyboardKeyNameStorage + 820,
-    g_FtKeyboardKeyNameStorage + 812,
-    g_FtKeyboardKeyNameStorage + 804,
-    g_FtKeyboardKeyNameStorage + 796,
-    g_FtKeyboardKeyNameStorage + 788,
-    g_FtKeyboardKeyNameStorage + 780,
-    g_FtKeyboardKeyNameStorage + 772,
-    g_FtKeyboardKeyNameStorage + 764,
-    g_FtKeyboardKeyNameStorage + 756,
-    g_FtKeyboardKeyNameStorage + 748,
-    g_FtKeyboardKeyNameStorage + 740,
-    g_FtKeyboardKeyNameStorage + 732,
-    g_FtKeyboardKeyNameStorage + 724,
-    g_FtKeyboardKeyNameStorage + 716,
-    g_FtKeyboardKeyNameStorage + 708,
-    g_FtKeyboardKeyNameStorage + 700,
-    g_FtKeyboardKeyNameStorage + 692,
-    g_FtKeyboardKeyNameStorage + 684,
-    g_FtKeyboardKeyNameStorage + 676,
-    g_FtKeyboardKeyNameStorage + 668,
-    g_FtKeyboardKeyNameStorage + 660,
-    g_FtKeyboardKeyNameStorage + 652,
-    g_FtKeyboardKeyNameStorage + 644,
-    g_FtKeyboardKeyNameStorage + 636,
-    g_FtKeyboardKeyNameStorage + 628,
-    g_FtKeyboardKeyNameStorage + 620,
-    g_FtKeyboardKeyNameStorage + 612,
-    g_FtKeyboardKeyNameStorage + 604,
-    g_FtKeyboardKeyNameStorage + 596,
-    g_FtKeyboardKeyNameStorage + 588,
-    g_FtKeyboardKeyNameStorage + 580,
-    g_FtKeyboardKeyNameStorage + 572,
-    g_FtKeyboardKeyNameStorage + 564,
-    g_FtKeyboardKeyNameStorage + 552,
-    g_FtKeyboardKeyNameStorage + 544,
-    g_FtKeyboardKeyNameStorage + 536,
-    g_FtKeyboardKeyNameStorage + 528,
-    g_FtKeyboardKeyNameStorage + 520,
-    g_FtKeyboardKeyNameStorage + 512,
-    g_FtKeyboardKeyNameStorage + 504,
-    g_FtKeyboardKeyNameStorage + 496,
-    g_FtKeyboardKeyNameStorage + 488,
-    g_FtKeyboardKeyNameStorage + 480,
-    g_FtKeyboardKeyNameStorage + 472,
-    g_FtKeyboardKeyNameStorage + 464,
-    g_FtKeyboardKeyNameStorage + 456,
-    g_FtKeyboardKeyNameStorage + 448,
-    g_FtKeyboardKeyNameStorage + 440,
-    g_FtKeyboardKeyNameStorage + 432,
-    g_FtKeyboardKeyNameStorage + 424,
-    g_FtKeyboardKeyNameStorage + 416,
-    g_FtKeyboardKeyNameStorage + 408,
-    g_FtKeyboardKeyNameStorage + 400,
+    g_keyboard_key_name_storage + 1700,
+    g_keyboard_key_name_storage + 1696,
+    g_keyboard_key_name_storage + 1688,
+    g_keyboard_key_name_storage + 1684,
+    g_keyboard_key_name_storage + 1680,
+    g_keyboard_key_name_storage + 1676,
+    g_keyboard_key_name_storage + 1672,
+    g_keyboard_key_name_storage + 1668,
+    g_keyboard_key_name_storage + 1664,
+    g_keyboard_key_name_storage + 1660,
+    g_keyboard_key_name_storage + 1656,
+    g_keyboard_key_name_storage + 1652,
+    g_keyboard_key_name_storage + 1648,
+    g_keyboard_key_name_storage + 1644,
+    g_keyboard_key_name_storage + 1640,
+    g_keyboard_key_name_storage + 1632,
+    g_keyboard_key_name_storage + 1624,
+    g_keyboard_key_name_storage + 1616,
+    g_keyboard_key_name_storage + 1612,
+    g_keyboard_key_name_storage + 1608,
+    g_keyboard_key_name_storage + 1604,
+    g_keyboard_key_name_storage + 1600,
+    g_keyboard_key_name_storage + 1596,
+    g_keyboard_key_name_storage + 1592,
+    g_keyboard_key_name_storage + 1588,
+    g_keyboard_key_name_storage + 1584,
+    g_keyboard_key_name_storage + 1580,
+    g_keyboard_key_name_storage + 1576,
+    g_keyboard_key_name_storage + 1568,
+    g_keyboard_key_name_storage + 1560,
+    g_keyboard_key_name_storage + 1552,
+    g_keyboard_key_name_storage + 1548,
+    g_keyboard_key_name_storage + 1544,
+    g_keyboard_key_name_storage + 1540,
+    g_keyboard_key_name_storage + 1536,
+    g_keyboard_key_name_storage + 1532,
+    g_keyboard_key_name_storage + 1528,
+    g_keyboard_key_name_storage + 1524,
+    g_keyboard_key_name_storage + 1520,
+    g_keyboard_key_name_storage + 1516,
+    g_keyboard_key_name_storage + 1512,
+    g_keyboard_key_name_storage + 1508,
+    g_keyboard_key_name_storage + 1500,
+    g_keyboard_key_name_storage + 1492,
+    g_keyboard_key_name_storage + 1488,
+    g_keyboard_key_name_storage + 1480,
+    g_keyboard_key_name_storage + 1468,
+    g_keyboard_key_name_storage + 1464,
+    g_keyboard_key_name_storage + 1460,
+    g_keyboard_key_name_storage + 1456,
+    g_keyboard_key_name_storage + 1452,
+    g_keyboard_key_name_storage + 1448,
+    g_keyboard_key_name_storage + 1444,
+    g_keyboard_key_name_storage + 1440,
+    g_keyboard_key_name_storage + 1436,
+    g_keyboard_key_name_storage + 1432,
+    g_keyboard_key_name_storage + 1428,
+    g_keyboard_key_name_storage + 1416,
+    g_keyboard_key_name_storage + 1408,
+    g_keyboard_key_name_storage + 1400,
+    g_keyboard_key_name_storage + 1392,
+    g_keyboard_key_name_storage + 1384,
+    g_keyboard_key_name_storage + 1376,
+    g_keyboard_key_name_storage + 1368,
+    g_keyboard_key_name_storage + 1360,
+    g_keyboard_key_name_storage + 1352,
+    g_keyboard_key_name_storage + 1344,
+    g_keyboard_key_name_storage + 1336,
+    g_keyboard_key_name_storage + 1328,
+    g_keyboard_key_name_storage + 1320,
+    g_keyboard_key_name_storage + 1312,
+    g_keyboard_key_name_storage + 1304,
+    g_keyboard_key_name_storage + 1296,
+    g_keyboard_key_name_storage + 1288,
+    g_keyboard_key_name_storage + 1284,
+    g_keyboard_key_name_storage + 1280,
+    g_keyboard_key_name_storage + 1276,
+    g_keyboard_key_name_storage + 1268,
+    g_keyboard_key_name_storage + 1260,
+    g_keyboard_key_name_storage + 1252,
+    g_keyboard_key_name_storage + 1244,
+    g_keyboard_key_name_storage + 1236,
+    g_keyboard_key_name_storage + 1228,
+    g_keyboard_key_name_storage + 1220,
+    g_keyboard_key_name_storage + 1212,
+    g_keyboard_key_name_storage + 1204,
+    g_keyboard_key_name_storage + 1196,
+    g_keyboard_key_name_storage + 1188,
+    g_keyboard_key_name_storage + 1184,
+    g_keyboard_key_name_storage + 1180,
+    g_keyboard_key_name_storage + 1176,
+    g_keyboard_key_name_storage + 1168,
+    g_keyboard_key_name_storage + 1160,
+    g_keyboard_key_name_storage + 1152,
+    g_keyboard_key_name_storage + 1144,
+    g_keyboard_key_name_storage + 1136,
+    g_keyboard_key_name_storage + 1128,
+    g_keyboard_key_name_storage + 1120,
+    g_keyboard_key_name_storage + 1112,
+    g_keyboard_key_name_storage + 1104,
+    g_keyboard_key_name_storage + 1096,
+    g_keyboard_key_name_storage + 1088,
+    g_keyboard_key_name_storage + 1080,
+    g_keyboard_key_name_storage + 1072,
+    g_keyboard_key_name_storage + 1064,
+    g_keyboard_key_name_storage + 1056,
+    g_keyboard_key_name_storage + 1048,
+    g_keyboard_key_name_storage + 1040,
+    g_keyboard_key_name_storage + 1032,
+    g_keyboard_key_name_storage + 1024,
+    g_keyboard_key_name_storage + 1016,
+    g_keyboard_key_name_storage + 1008,
+    g_keyboard_key_name_storage + 1000,
+    g_keyboard_key_name_storage + 992,
+    g_keyboard_key_name_storage + 984,
+    g_keyboard_key_name_storage + 976,
+    g_keyboard_key_name_storage + 968,
+    g_keyboard_key_name_storage + 960,
+    g_keyboard_key_name_storage + 952,
+    g_keyboard_key_name_storage + 944,
+    g_keyboard_key_name_storage + 936,
+    g_keyboard_key_name_storage + 928,
+    g_keyboard_key_name_storage + 920,
+    g_keyboard_key_name_storage + 912,
+    g_keyboard_key_name_storage + 904,
+    g_keyboard_key_name_storage + 896,
+    g_keyboard_key_name_storage + 888,
+    g_keyboard_key_name_storage + 880,
+    g_keyboard_key_name_storage + 872,
+    g_keyboard_key_name_storage + 864,
+    g_keyboard_key_name_storage + 856,
+    g_keyboard_key_name_storage + 848,
+    g_keyboard_key_name_storage + 1640,
+    g_keyboard_key_name_storage + 844,
+    g_keyboard_key_name_storage + 1512,
+    g_keyboard_key_name_storage + 840,
+    g_keyboard_key_name_storage + 832,
+    g_keyboard_key_name_storage + 828,
+    g_keyboard_key_name_storage + 820,
+    g_keyboard_key_name_storage + 812,
+    g_keyboard_key_name_storage + 804,
+    g_keyboard_key_name_storage + 796,
+    g_keyboard_key_name_storage + 788,
+    g_keyboard_key_name_storage + 780,
+    g_keyboard_key_name_storage + 772,
+    g_keyboard_key_name_storage + 764,
+    g_keyboard_key_name_storage + 756,
+    g_keyboard_key_name_storage + 748,
+    g_keyboard_key_name_storage + 740,
+    g_keyboard_key_name_storage + 732,
+    g_keyboard_key_name_storage + 724,
+    g_keyboard_key_name_storage + 716,
+    g_keyboard_key_name_storage + 708,
+    g_keyboard_key_name_storage + 700,
+    g_keyboard_key_name_storage + 692,
+    g_keyboard_key_name_storage + 684,
+    g_keyboard_key_name_storage + 676,
+    g_keyboard_key_name_storage + 668,
+    g_keyboard_key_name_storage + 660,
+    g_keyboard_key_name_storage + 652,
+    g_keyboard_key_name_storage + 644,
+    g_keyboard_key_name_storage + 636,
+    g_keyboard_key_name_storage + 628,
+    g_keyboard_key_name_storage + 620,
+    g_keyboard_key_name_storage + 612,
+    g_keyboard_key_name_storage + 604,
+    g_keyboard_key_name_storage + 596,
+    g_keyboard_key_name_storage + 588,
+    g_keyboard_key_name_storage + 580,
+    g_keyboard_key_name_storage + 572,
+    g_keyboard_key_name_storage + 564,
+    g_keyboard_key_name_storage + 552,
+    g_keyboard_key_name_storage + 544,
+    g_keyboard_key_name_storage + 536,
+    g_keyboard_key_name_storage + 528,
+    g_keyboard_key_name_storage + 520,
+    g_keyboard_key_name_storage + 512,
+    g_keyboard_key_name_storage + 504,
+    g_keyboard_key_name_storage + 496,
+    g_keyboard_key_name_storage + 488,
+    g_keyboard_key_name_storage + 480,
+    g_keyboard_key_name_storage + 472,
+    g_keyboard_key_name_storage + 464,
+    g_keyboard_key_name_storage + 456,
+    g_keyboard_key_name_storage + 448,
+    g_keyboard_key_name_storage + 440,
+    g_keyboard_key_name_storage + 432,
+    g_keyboard_key_name_storage + 424,
+    g_keyboard_key_name_storage + 416,
+    g_keyboard_key_name_storage + 408,
+    g_keyboard_key_name_storage + 400,
     (uint8_t *)"GAUCHE",
-    g_FtKeyboardKeyNameStorage + 392,
+    g_keyboard_key_name_storage + 392,
     (uint8_t *)"DROITE",
-    g_FtKeyboardKeyNameStorage + 384,
-    g_FtKeyboardKeyNameStorage + 380,
-    g_FtKeyboardKeyNameStorage + 376,
-    g_FtKeyboardKeyNameStorage + 368,
-    g_FtKeyboardKeyNameStorage + 360,
-    g_FtKeyboardKeyNameStorage + 352,
-    g_FtKeyboardKeyNameStorage + 344,
-    g_FtKeyboardKeyNameStorage + 336,
-    g_FtKeyboardKeyNameStorage + 328,
-    g_FtKeyboardKeyNameStorage + 320,
-    g_FtKeyboardKeyNameStorage + 312,
-    g_FtKeyboardKeyNameStorage + 304,
-    g_FtKeyboardKeyNameStorage + 296,
-    g_FtKeyboardKeyNameStorage + 288,
-    g_FtKeyboardKeyNameStorage + 280,
-    g_FtKeyboardKeyNameStorage + 272,
-    g_FtKeyboardKeyNameStorage + 264,
-    g_FtKeyboardKeyNameStorage + 256,
-    g_FtKeyboardKeyNameStorage + 248,
-    g_FtKeyboardKeyNameStorage + 240,
-    g_FtKeyboardKeyNameStorage + 232,
-    g_FtKeyboardKeyNameStorage + 224,
-    g_FtKeyboardKeyNameStorage + 216,
-    g_FtKeyboardKeyNameStorage + 208,
-    g_FtKeyboardKeyNameStorage + 200,
-    g_FtKeyboardKeyNameStorage + 192,
-    g_FtKeyboardKeyNameStorage + 184,
-    g_FtKeyboardKeyNameStorage + 176,
-    g_FtKeyboardKeyNameStorage + 168,
-    g_FtKeyboardKeyNameStorage + 160,
-    g_FtKeyboardKeyNameStorage + 152,
-    g_FtKeyboardKeyNameStorage + 144,
-    g_FtKeyboardKeyNameStorage + 136,
-    g_FtKeyboardKeyNameStorage + 128,
-    g_FtKeyboardKeyNameStorage + 120,
-    g_FtKeyboardKeyNameStorage + 112,
-    g_FtKeyboardKeyNameStorage + 104,
-    g_FtKeyboardKeyNameStorage + 96,
-    g_FtKeyboardKeyNameStorage + 88,
-    g_FtKeyboardKeyNameStorage + 80,
-    g_FtKeyboardKeyNameStorage + 72,
-    g_FtKeyboardKeyNameStorage + 64,
-    g_FtKeyboardKeyNameStorage + 56,
-    g_FtKeyboardKeyNameStorage + 48,
-    g_FtKeyboardKeyNameStorage + 40,
-    g_FtKeyboardKeyNameStorage + 32,
-    g_FtKeyboardKeyNameStorage + 24,
-    g_FtKeyboardKeyNameStorage + 16,
-    g_FtKeyboardKeyNameStorage + 8,
-    g_FtKeyboardKeyNameStorage + 0,
+    g_keyboard_key_name_storage + 384,
+    g_keyboard_key_name_storage + 380,
+    g_keyboard_key_name_storage + 376,
+    g_keyboard_key_name_storage + 368,
+    g_keyboard_key_name_storage + 360,
+    g_keyboard_key_name_storage + 352,
+    g_keyboard_key_name_storage + 344,
+    g_keyboard_key_name_storage + 336,
+    g_keyboard_key_name_storage + 328,
+    g_keyboard_key_name_storage + 320,
+    g_keyboard_key_name_storage + 312,
+    g_keyboard_key_name_storage + 304,
+    g_keyboard_key_name_storage + 296,
+    g_keyboard_key_name_storage + 288,
+    g_keyboard_key_name_storage + 280,
+    g_keyboard_key_name_storage + 272,
+    g_keyboard_key_name_storage + 264,
+    g_keyboard_key_name_storage + 256,
+    g_keyboard_key_name_storage + 248,
+    g_keyboard_key_name_storage + 240,
+    g_keyboard_key_name_storage + 232,
+    g_keyboard_key_name_storage + 224,
+    g_keyboard_key_name_storage + 216,
+    g_keyboard_key_name_storage + 208,
+    g_keyboard_key_name_storage + 200,
+    g_keyboard_key_name_storage + 192,
+    g_keyboard_key_name_storage + 184,
+    g_keyboard_key_name_storage + 176,
+    g_keyboard_key_name_storage + 168,
+    g_keyboard_key_name_storage + 160,
+    g_keyboard_key_name_storage + 152,
+    g_keyboard_key_name_storage + 144,
+    g_keyboard_key_name_storage + 136,
+    g_keyboard_key_name_storage + 128,
+    g_keyboard_key_name_storage + 120,
+    g_keyboard_key_name_storage + 112,
+    g_keyboard_key_name_storage + 104,
+    g_keyboard_key_name_storage + 96,
+    g_keyboard_key_name_storage + 88,
+    g_keyboard_key_name_storage + 80,
+    g_keyboard_key_name_storage + 72,
+    g_keyboard_key_name_storage + 64,
+    g_keyboard_key_name_storage + 56,
+    g_keyboard_key_name_storage + 48,
+    g_keyboard_key_name_storage + 40,
+    g_keyboard_key_name_storage + 32,
+    g_keyboard_key_name_storage + 24,
+    g_keyboard_key_name_storage + 16,
+    g_keyboard_key_name_storage + 8,
+    g_keyboard_key_name_storage + 0,
 };
 
 /* End of moved data. */
@@ -1936,7 +1936,7 @@ extern uint8_t g_FtObservedAbsoluteData_004C4FC7[261];
 
 extern FtAddress32 g_FtObservedDataBlock_00404A40_004C50DC;
 
-extern FtAddress32 g_FtInputStateByteTableBase;
+extern FtAddress32 g_input_state_byte_table_base;
 
 extern uint8_t g_FtObservedDataBlock_00404A40_004C50E4[16];
 

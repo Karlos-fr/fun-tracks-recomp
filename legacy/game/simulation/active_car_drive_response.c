@@ -3,12 +3,12 @@
 #include "simulation/car_simulation_runtime.h"
 
 /* Defined by update_script_player_object_transforms.c (0x00492408). */
-extern double g_FtDriveResponseThresholds[11];
+extern double g_app_drive_response_thresholds[11];
 /* Defined by update_script_player_object_transforms.c (0x00492460). */
-extern double g_FtDriveResponseModeOneThreshold;
+extern double g_app_drive_response_mode_one_threshold;
 /* Defined by update_script_player_object_transforms.c (0x00492468). */
-extern double g_FtDriveResponseDivisors[11];
+extern double g_app_drive_response_divisors[11];
 /* Defined by update_script_player_object_transforms.c (0x004924C0). */
-extern double g_FtDriveResponseModeOneDivisor;
+extern double g_app_drive_response_mode_one_divisor;
 /* Defined by update_script_player_object_transforms.c (0x004924C8). */
-extern long g_FtDriveResponseStepCounts[11];
+extern long g_app_drive_response_step_counts[11];

@@ -9,12 +9,12 @@
 #include <stdlib.h>
 #include <string.h>
 
-// GLOBAL: FUNWIN 0x004BAF0C
-FtAddress32 g_FtNamedRecordListHead = 0;
+/* Origine : 0x004BAF0C g_FtNamedRecordListHead. */
+FtAddress32 g_l3d_named_record_list_head = 0;
 
 // GLOBAL: FUNWIN 0x004BAF10
 FtAddress32 g_FtObservedPointer_004BAF10 =
-    (FtAddress32)(uintptr_t)&g_FtNamedRecordListHead;
+    (FtAddress32)(uintptr_t)&g_l3d_named_record_list_head;
 
 // GLOBAL: FUNWIN 0x00520450
 uint8_t g_FtObservedAbsoluteData_00520450[144];
@@ -31,8 +31,8 @@ uint8_t g_FtObservedAbsoluteData_005255A0[40];
 // GLOBAL: FUNWIN 0x005255C8
 FtAddress32 g_FtObservedAbsoluteData_005255C8;
 
-// GLOBAL: FUNWIN 0x0052560C
-FtAddress32 g_FtResourceChunkCursor;
+/* Origine : 0x0052560C g_FtResourceChunkCursor. */
+FtAddress32 g_resource_chunk_cursor;
 
 // GLOBAL: FUNWIN 0x00525640
 unsigned char g_FtObservedResourceRecord_00525640[84];
@@ -52,8 +52,8 @@ extern unsigned char g_FtObservedAbsoluteData_005255A0[40];
 extern FtAddress32 g_FtObservedAbsoluteData_005255C8;
 extern FtAddress32 g_FtObservedAbsoluteData_00525694;
 extern long g_FtObservedAbsoluteData_00525BF0;
-extern FtAddress32 g_FtNamedRecordListHead;
-extern FtAddress32 g_FtResourceChunkCursor;
+extern FtAddress32 g_l3d_named_record_list_head;
+extern FtAddress32 g_resource_chunk_cursor;
 
 extern void ft_render_initialize_resource_record_by_variant(void *record, int variant);
 extern void ft_render_release_resource_record_payload_allocations(void *record);
@@ -106,7 +106,7 @@ FtAddress32 input_b)
     FT_L3D_VECTOR_LIST_B[3] = 0;
     FT_L3D_VECTOR_LIST_B[4] = 0;
 
-    g_FtResourceChunkCursor = stream_cursor;
+    g_resource_chunk_cursor = stream_cursor;
     FT_L3D_STREAM_LIMIT = stream_limit;
 
     if (input_a == 0 || input_b == 0) {
@@ -116,7 +116,7 @@ FtAddress32 input_b)
     FT_L3D_ACTIVE_NODE_LIST = 0;
     FT_L3D_ACTIVE_NODE_LIST_TAIL = (FtAddress32)(uintptr_t)FT_L3D_ACTIVE_NODE_LIST_ADDRESS;
 
-    next_record = g_FtNamedRecordListHead;
+    next_record = g_l3d_named_record_list_head;
     while (next_record != 0) {
         record = (FtL3dNamedRecord *)(uintptr_t)next_record;
         record->field_04 = 0;
@@ -167,7 +167,7 @@ void ft_l3d_release_named_record_list(void)
 {
     FtL3dNamedRecord *record;
 
-    record = (FtL3dNamedRecord *)(uintptr_t)g_FtNamedRecordListHead;
+    record = (FtL3dNamedRecord *)(uintptr_t)g_l3d_named_record_list_head;
     while (record != 0) {
         FtL3dNamedRecord *next;
 
@@ -218,7 +218,7 @@ long *array_counts);
 #define FT_LIST_SLOT_255C8 (g_FtObservedAbsoluteData_005255C8)
 #define FT_FLOAT_0047AFDC 255.0f
 /* The chunk cursor viewed as the current string. */
-#define FT_CHUNK_STRING_CURSOR (*(char **)(void *)&g_FtResourceChunkCursor)
+#define FT_CHUNK_STRING_CURSOR (*(char **)(void *)&g_resource_chunk_cursor)
 /* Origine : 0x00468430 ParseL3dResourceChunkStream. */
 /*
 * Parses the current L3D resource chunk stream and builds renderer/material
@@ -420,7 +420,7 @@ void ft_l3d_parse_l3d_resource_chunk_stream(void)
                     ft_l3d_end_current_resource_chunk();
                 }
 
-                named_node = (FtNamedRecordNode *)(uintptr_t)g_FtNamedRecordListHead;
+                named_node = (FtNamedRecordNode *)(uintptr_t)g_l3d_named_record_list_head;
                 if (named_node != 0) {
                     do {
                         if (strcmp((const char *)(uintptr_t)named_node->name_00,
@@ -518,7 +518,7 @@ void ft_l3d_parse_l3d_resource_chunk_stream(void)
                                 do {
                                     token = ft_l3d_read_next_resource_chunk_dword();
                                     if (token != 0) {
-                                        named_node = (FtNamedRecordNode *)(uintptr_t)g_FtNamedRecordListHead;
+                                        named_node = (FtNamedRecordNode *)(uintptr_t)g_l3d_named_record_list_head;
                                         if (named_node != 0) {
                                             while (named_node->key_04 != (long)token) {
                                                 named_node = (FtNamedRecordNode *)(uintptr_t)
@@ -656,7 +656,7 @@ final_consume:
  * calls them, and the chunk scope head 0x00525BEC sits against the
  * parser's .bss block. */
 #define FT_RESOURCE_CHUNK_SCOPE_HEAD g_FtResourceChunkScopeHead525BEC
-#define FT_RESOURCE_CHUNK_CURSOR g_FtResourceChunkCursor
+#define FT_RESOURCE_CHUNK_CURSOR g_resource_chunk_cursor
 
 /* Origine : 0x00468C80 BeginNextResourceChunk. */
 unsigned short ft_l3d_begin_next_resource_chunk(void)

@@ -4,10 +4,10 @@
 #include "audio/audio.h"
 #include "active_sound_voice_pool.h"
 
-extern long g_FtSoundSystemState;
-extern long g_FtSoundDisabled;
-extern FtAddress32 g_FtSoundResourceBankTableAddress;
-extern short g_FtSoundVoiceGenerations[256];
+extern long g_sound_system_state;
+extern long g_sound_disabled;
+extern FtAddress32 g_sound_resource_bank_table_address;
+extern short g_sound_voice_generations[256];
 extern unsigned long g_FtSoundBackendConfigByOffset5C5408;
 extern unsigned long g_FtSoundBackendConfigByOffset5C540C;
 extern unsigned long g_FtSoundBackendOutputByOffset5C53F0;
@@ -22,7 +22,7 @@ extern unsigned long g_FtSoundMixerConfigByOffset5C5448;
 extern unsigned long g_FtSoundMixerConfigByOffset5C544C;
 extern unsigned long g_FtSoundMixerConfigByOffset5C5450;
 extern unsigned long g_FtSoundMixerConfigByOffset5C5454;
-extern FtActiveSoundVoicePoolState g_FtActiveSoundVoicePool;
+extern FtActiveSoundVoicePoolState g_audio_active_sound_voice_pool;
 
 typedef struct FtSoundOutputRegions {
     FtAddress32 first_data;

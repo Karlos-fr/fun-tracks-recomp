@@ -35,7 +35,7 @@ void ft_sim_update_car_vertical_transition(long car_index)
             *(double *)(car + 0x08) &&
         *(long *)(car + 0x270) == 1) {
         *(long *)(car + 0x270) = 0;
-        ((FtRaceStateCarPartial *)g_FtCarStateBase)[car_index].field_278 = 1;
+        ((FtRaceStateCarPartial *)g_car_state_base)[car_index].field_278 = 1;
     }
 }
 
@@ -47,12 +47,12 @@ void ft_sim_update_car_vertical_transition(long car_index)
  */
 void __cdecl ft_sim_integrate_car_planar_position(long car_index)
 {
-    if (((FtCarStateView *)g_FtCarStateBase)[car_index].state_4848 == 0) {
-        ((FtCarMotionView *)g_FtCarMotionBase)[car_index].planar_position_68 +=
-            ((FtCarMotionView *)g_FtCarMotionBase)[car_index].planar_velocity_78 *
+    if (((FtCarStateView *)g_car_state_base)[car_index].state_4848 == 0) {
+        ((FtCarMotionView *)g_car_motion_base)[car_index].planar_position_68 +=
+            ((FtCarMotionView *)g_car_motion_base)[car_index].planar_velocity_78 *
             0.013888888888888888;
-        ((FtCarMotionView *)g_FtCarMotionBase)[car_index].planar_position_70 +=
-            ((FtCarMotionView *)g_FtCarMotionBase)[car_index].planar_velocity_80 *
+        ((FtCarMotionView *)g_car_motion_base)[car_index].planar_position_70 +=
+            ((FtCarMotionView *)g_car_motion_base)[car_index].planar_velocity_80 *
             0.013888888888888888;
     }
 }
@@ -148,6 +148,6 @@ void __cdecl ft_sim_update_car_planar_response(int car_index)
         FT_CAR_STATE_MOTION_OUTPUT((g_FtObservedAbsoluteData_00527F80 + 132), 0) =
             g_FtWorldRenderWidthScaleByOffset552D80 * 50;
         FT_CAR_STATE_MOTION_OUTPUT((g_FtObservedAbsoluteData_00527F80 + 132), 4) =
-            (*(long *)(g_FtTrackRegionName + 0x1c)) * 50;
+            (*(long *)(g_track_region_name + 0x1c)) * 50;
     }
 }

@@ -15,6 +15,6 @@ typedef struct FtMenuTextsByLanguage {
     FtAddress32 g_FtObservedPointerTable_0047E098[272]; /* 0x0047E098 */
 } FtMenuTextsByLanguage;
 
-extern FtMenuTextsByLanguage g_FtMenuTextsByLanguage;
+extern FtMenuTextsByLanguage g_menu_texts_by_language;
 
 #endif /* FUNTRACKS_APPLICATION_MENU_TEXT_TABLES_H */

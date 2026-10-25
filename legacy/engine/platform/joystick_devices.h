@@ -56,8 +56,8 @@ typedef struct FtJoystickRuntimeStatePartial {
 
 
 extern unsigned char g_FtObservedAbsoluteData_004BA9E8[264];
-extern unsigned char g_FtJoystickCapsQueryBuffer[404];
-extern unsigned char g_FtJoystickQueryRecords[104];
+extern unsigned char g_joystick_caps_query_buffer[404];
+extern unsigned char g_joystick_query_records[104];
 extern const unsigned char g_FtRdataConstantBlock_0047AEE0[];
 extern double g_FtObservedPlayerScale_0050F548[2];
 extern double g_FtObservedPlayerScale_0050F558[2];

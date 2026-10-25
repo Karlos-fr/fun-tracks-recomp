@@ -5,54 +5,54 @@
 #include "platform/graphics.h"
 #include "renderer/renderer.h"
 
-extern FtCodePtr32 g_FtSoftwareRendererPostInitialize;
-extern FtCodePtr32 g_FtSoftwareRendererSlot04ByOffset;
-extern FtCodePtr32 g_FtSoftwareRendererSlot08ByOffset;
-extern FtCodePtr32 g_FtSoftwareRendererSlot0CByOffset;
-extern FtCodePtr32 g_FtSoftwareRendererConfigureTarget;
-extern FtCodePtr32 g_FtSoftwareRendererSetViewport;
-extern FtCodePtr32 g_FtSoftwareRendererSlot18ByOffset;
-extern FtCodePtr32 g_FtSoftwareRendererSlot1CByOffset;
-extern FtCodePtr32 g_FtSoftwareRendererSlot20ByOffset;
-extern FtCodePtr32 g_FtSoftwareRendererSlot34ByOffset;
-extern FtCodePtr32 g_FtSoftwareRendererSlot38ByOffset;
-extern FtCodePtr32 g_FtSoftwareRendererSlot3CByOffset;
-extern FtCodePtr32 g_FtSoftwareRendererSlot40ByOffset;
-extern FtCodePtr32 g_FtSoftwareRendererSlot44ByOffset;
-extern FtCodePtr32 g_FtSoftwareRendererApplyConfig;
-extern FtCodePtr32 g_FtSoftwareRendererGetConfig;
+extern FtCodePtr32 g_software_renderer_post_initialize;
+extern FtCodePtr32 g_software_renderer_slot04_by_offset;
+extern FtCodePtr32 g_software_renderer_slot08_by_offset;
+extern FtCodePtr32 g_software_renderer_slot0c_by_offset;
+extern FtCodePtr32 g_software_renderer_configure_target;
+extern FtCodePtr32 g_software_renderer_set_viewport;
+extern FtCodePtr32 g_software_renderer_slot18_by_offset;
+extern FtCodePtr32 g_software_renderer_slot1c_by_offset;
+extern FtCodePtr32 g_software_renderer_slot20_by_offset;
+extern FtCodePtr32 g_software_renderer_slot34_by_offset;
+extern FtCodePtr32 g_software_renderer_slot38_by_offset;
+extern FtCodePtr32 g_software_renderer_slot3c_by_offset;
+extern FtCodePtr32 g_software_renderer_slot40_by_offset;
+extern FtCodePtr32 g_software_renderer_slot44_by_offset;
+extern FtCodePtr32 g_software_renderer_apply_config;
+extern FtCodePtr32 g_software_renderer_get_config;
 
-extern FtAddress32 g_FtSoftwareRendererBuffer;
-extern unsigned long g_FtSoftwareRendererPitch;
-extern unsigned long g_FtSoftwareRendererWidth;
-extern unsigned long g_FtSoftwareRendererHeight;
-extern unsigned long g_FtSoftwareRendererBitsPerPixel;
-extern long g_FtSoftwareRendererViewportLeft;
-extern long g_FtSoftwareRendererViewportTop;
-extern long g_FtSoftwareRendererViewportRight;
-extern long g_FtSoftwareRendererViewportBottom;
-extern unsigned long g_FtSoftwareRendererViewportLeftFixed8;
-extern unsigned long g_FtSoftwareRendererViewportTopFixed8;
-extern unsigned long g_FtSoftwareRendererViewportRightFixed8;
-extern unsigned long g_FtSoftwareRendererViewportBottomFixed8;
-extern unsigned long g_FtRendererMirrorHeight;
-extern unsigned long g_FtRendererMirrorViewportTopFixed8;
-extern long g_FtRendererMirrorViewportBottom;
-extern long g_FtRendererMirrorViewportTop;
-extern long g_FtRendererMirrorViewportRight;
-extern long g_FtRendererMirrorViewportLeft;
-extern unsigned long g_FtRendererMirrorViewportBottomFixed8;
-extern unsigned long g_FtRendererMirrorPitch;
-extern unsigned long g_FtRendererMirrorViewportLeftFixed8;
-extern unsigned long g_FtRendererMirrorViewportRightFixed8;
-extern FtAddress32 g_FtRendererMirrorBuffer;
+extern FtAddress32 g_software_renderer_buffer;
+extern unsigned long g_software_renderer_pitch;
+extern unsigned long g_software_renderer_width;
+extern unsigned long g_software_renderer_height;
+extern unsigned long g_software_renderer_bits_per_pixel;
+extern long g_software_renderer_viewport_left;
+extern long g_software_renderer_viewport_top;
+extern long g_software_renderer_viewport_right;
+extern long g_software_renderer_viewport_bottom;
+extern unsigned long g_software_renderer_viewport_left_fixed8;
+extern unsigned long g_software_renderer_viewport_top_fixed8;
+extern unsigned long g_software_renderer_viewport_right_fixed8;
+extern unsigned long g_software_renderer_viewport_bottom_fixed8;
+extern unsigned long g_render_mirror_height;
+extern unsigned long g_render_mirror_viewport_top_fixed8;
+extern long g_render_mirror_viewport_bottom;
+extern long g_render_mirror_viewport_top;
+extern long g_render_mirror_viewport_right;
+extern long g_render_mirror_viewport_left;
+extern unsigned long g_render_mirror_viewport_bottom_fixed8;
+extern unsigned long g_render_mirror_pitch;
+extern unsigned long g_render_mirror_viewport_left_fixed8;
+extern unsigned long g_render_mirror_viewport_right_fixed8;
+extern FtAddress32 g_render_mirror_buffer;
 
-extern const float g_FtSoftwareRendererFixedTransformScale;
+extern const float g_software_renderer_fixed_transform_scale;
 /* Native byte cursor: keeps staged list reads in MSVC 4.2.
  * Proof: reconstruction/historical/004573F0/summary.json. */
-extern const char *g_FtSoftwareRendererCurrentListEntry;
-extern unsigned long g_FtSoftwareRendererListEntryStrideDwords;
-extern FtRasterSampleTriangle g_FtSoftwareRendererRasterSampleTriangle;
+extern const char *g_software_renderer_current_list_entry;
+extern unsigned long g_software_renderer_list_entry_stride_dwords;
+extern FtRasterSampleTriangle g_software_renderer_raster_sample_triangle;
 extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
 
 typedef struct FtSoftwareRendererSubmissionScratch {
@@ -107,10 +107,10 @@ typedef struct FtSoftwareRendererBlitCommand {
     FtAddress32 transform_0c;
 } FtSoftwareRendererBlitCommand;
 
-extern FtSoftwareRendererSubmissionScratch g_FtSoftwareRendererSubmissionScratch;
-extern FtSoftwareRendererFixedTransform g_FtSoftwareRendererFixedTransform;
-extern FtSoftwareRendererBlitParameters g_FtSoftwareRendererBlitParameters;
-extern FtSoftwareRendererBlitCommand g_FtSoftwareRendererBlitCommand;
+extern FtSoftwareRendererSubmissionScratch g_software_renderer_submission_scratch;
+extern FtSoftwareRendererFixedTransform g_software_renderer_fixed_transform;
+extern FtSoftwareRendererBlitParameters g_software_renderer_blit_parameters;
+extern FtSoftwareRendererBlitCommand g_software_renderer_blit_command;
 
 long ft_render_register_software_renderer_callbacks(void);
 long ft_render_software_renderer_callback00(void);

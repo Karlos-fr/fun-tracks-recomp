@@ -26,9 +26,9 @@ void ft_sim_update_active_car_control_intensity_state(long intensity)
     car = FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_CAR;
     if (FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_LONG(car, 0x528) == 1 && FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_LONG(car, 0x604) == 0) {
         /* C0 also accepts an unordered comparison in the original. */
-        if (!((g_FtActiveCarCount - FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_LONG(car, 0x3a0)) *
+        if (!((g_sim_active_car_count - FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_LONG(car, 0x3a0)) *
               0.4 + FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_DOUBLE(car, 0x3a4) >=
-              g_FtRaceElapsedSeconds))
+              g_race_elapsed_seconds))
             intensity = 100;
     }
     if (intensity > 50)
@@ -120,8 +120,8 @@ void UpdateActiveCarSoundAndParticleEffects(void)
             participant = FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_PARTICIPANT;
             *field += *(const double *)(const void *)(g_FtObservedInitializedBlock_004924F8 + FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(participant,0) * 8);
         } else if (*field > 100.0) {
-            if (g_FtActiveRaceParticipantIndex == 0 ||
-                (g_FtRaceModeByOffset55306C == 1 && g_FtActiveRaceParticipantIndex == 1)) {
+            if (g_app_active_race_participant_index == 0 ||
+                (g_FtRaceModeByOffset55306C == 1 && g_app_active_race_participant_index == 1)) {
                 FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(car,0x544) = ft_sound_start_positional_sound(0,3,2,0,65536,22000,0,
                     (float)(long)FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(car,0x48),
                     (float)(long)FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(car,0x50));

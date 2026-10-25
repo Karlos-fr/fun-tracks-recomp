@@ -18,7 +18,7 @@ static __inline void FtProjectSurfaceEffectOffset(
     projection_angle = projection_car->heading_0f8 + 1.5707963267949;
     projection_distance = *(long *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_DISTANCE_TABLE_4338D0 +
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_PARTICIPANT_TABLE_4338D0[
-            g_FtActiveRaceParticipantIndex * 19] * 48 + 8);
+            g_app_active_race_participant_index * 19] * 48 + 8);
     *offset_x = cos(projection_angle) * projection_distance;
     projection_distance *= sin(projection_angle);
     *offset_z = projection_distance;
@@ -40,7 +40,7 @@ void ft_sim_process_active_car_effect_set2(void)
     double lateral_x;
     double lateral_z;
 
-    car = &FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_CARS_4338D0[g_FtActiveRaceParticipantIndex];
+    car = &FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_CARS_4338D0[g_app_active_race_participant_index];
     if (car->field_278 != 1) {
         return;
     }
@@ -55,7 +55,7 @@ void ft_sim_process_active_car_effect_set2(void)
 
     one_value = 1;
     /* Original MOV CL / CMP CL,BL compares only one byte. */
-    if (((unsigned char *)((unsigned char *)g_FtCarEffectStateConfiguration + 0x78))[state] != (unsigned char)one_value) {
+    if (((unsigned char *)((unsigned char *)g_car_effect_state_configuration + 0x78))[state] != (unsigned char)one_value) {
         return;
     }
 
@@ -94,7 +94,7 @@ void ft_sim_process_active_car_effect_set2(void)
     g_FtDynamicEffectCommand[22] = 40;
 
     ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
-    car = &FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_CARS_4338D0[g_FtActiveRaceParticipantIndex];
+    car = &FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_CARS_4338D0[g_app_active_race_participant_index];
     /* Effect 2: retain this repeated block in original order. */
     FtProjectSurfaceEffectOffset(car, &lateral_x, &lateral_z);
     g_FtDynamicEffectCommand[0] = one_value;
@@ -126,7 +126,7 @@ void ft_sim_process_active_car_effect_set2(void)
     g_FtDynamicEffectCommand[22] = 40;
     g_FtDynamicEffectCommand[21] = 0;
     ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
-    car = &FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_CARS_4338D0[g_FtActiveRaceParticipantIndex];
+    car = &FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_CARS_4338D0[g_app_active_race_participant_index];
     /* Effect 3: retain this repeated block in original order. */
     FtProjectSurfaceEffectOffset(car, &lateral_x, &lateral_z);
     g_FtDynamicEffectCommand[0] = one_value;
@@ -157,7 +157,7 @@ void ft_sim_process_active_car_effect_set2(void)
     g_FtDynamicEffectCommand[22] = 40;
     g_FtDynamicEffectCommand[21] = 0;
     ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
-    car = &FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_CARS_4338D0[g_FtActiveRaceParticipantIndex];
+    car = &FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_CARS_4338D0[g_app_active_race_participant_index];
     /* Effect 4: retain this repeated block in original order. */
     FtProjectSurfaceEffectOffset(car, &lateral_x, &lateral_z);
     g_FtDynamicEffectCommand[0] = one_value;

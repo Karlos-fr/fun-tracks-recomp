@@ -30,7 +30,7 @@ static __inline double PackedAngleSine(uint32_t angle)
 
     offset = (angle & 0xfff3ffffu) >> 18;
     return (double)*(const int32_t *)(
-        (const uint8_t *)g_FtPackedAngleSineTable + offset) / 2147483648.0;
+        (const uint8_t *)g_render_packed_angle_sine_table + offset) / 2147483648.0;
 }
 
 /* Origine : 0x0045E740 InitializeRendererStateTables. */
@@ -46,7 +46,7 @@ void __cdecl ft_render_initialize_renderer_state_tables(void)
     g_FtRendererStateByOffset51FE30 = g_51FD00;
     g_FtPointerTableFreeCursorByOffset51FC88 = g_51FD00;
     (*(FtPointerTableState *)g_FtRendererStateByOffset5203A0) = g_51FD00;
-    g_FtRendererResourceNextSlot = g_51FD00;
+    g_render_resource_next_slot = g_51FD00;
     InitializeRendererStateByOffset51FC20();
     ft_render_initialize_packed_angle_sine_table();
     ft_render_initialize_default_renderer_resource_descriptor();
@@ -69,23 +69,23 @@ void ft_render_resource_lookup_entries(
     const unsigned long *payload;
     int32_t index;
 
-    if (g_FtQuantizedPaletteInitializationPending == 1) {
-        g_FtRgbPaletteForQuantizedIndexTable = (FtAddress32)palette;
-        g_FtQuantizedRgbPaletteIndexTable = ft_render_allocate_memory_if_nonzero(0x10000u);
-        if (g_FtRendererResourceConversionPending == 1) {
+    if (g_render_quantized_palette_initialization_pending == 1) {
+        g_render_rgb_palette_for_quantized_index_table = (FtAddress32)palette;
+        g_render_quantized_rgb_palette_index_table = ft_render_allocate_memory_if_nonzero(0x10000u);
+        if (g_render_resource_conversion_pending == 1) {
             ft_render_build_quantized_rgb_palette_index_table(
-                (const uint8_t *)g_FtRgbPaletteForQuantizedIndexTable,
-                (uint8_t *)g_FtQuantizedRgbPaletteIndexTable);
+                (const uint8_t *)g_render_rgb_palette_for_quantized_index_table,
+                (uint8_t *)g_render_quantized_rgb_palette_index_table);
         }
     }
 
     ft_render_get_resource_lookup_record_by_index(&lookup, lookup_index);
     ft_render_initialize_resource_record_by_variant(&resource, lookup.resource_index);
     payload = (const unsigned long *)resource.payload_38;
-    if (g_FtQuantizedPaletteInitializationPending == 1) {
+    if (g_render_quantized_palette_initialization_pending == 1) {
         ft_render_prepare_renderer_resources_for_lookup(&lookup);
     }
-    g_FtQuantizedPaletteInitializationPending = 0;
+    g_render_quantized_palette_initialization_pending = 0;
 
     ft_render_configure_software_render_target(render_target, payload[5], payload[5], payload[6], 8u);
     ft_render_no_op_before_renderer_resource_state_reset();
@@ -153,7 +153,7 @@ void ft_render_resource_with_packed_angle_transform(
     ft_render_initialize_resource_record_by_variant(&secondary_resource, lookup.resource_index);
 
     if (primary_resource.variant_34 == 1) {
-        workspace_cursor = g_FtRendererWorkspaceCursorA;
+        workspace_cursor = g_render_workspace_cursor_a;
 
         ft_render_transform_renderer_vertices_to_workspace(
             (const FtFloatVector3Array *)primary_resource.payload_38,
@@ -329,14 +329,14 @@ void ft_render_transform_renderer_vertices_to_workspace(
         transformed_z = vertex->x_00 * matrix->values[2] + vertex->y_04 * matrix->values[5] +
                         vertex->z_08 * matrix->values[8] + tz;
 
-        *(int32_t *)g_FtRendererWorkspaceCursorA =
+        *(int32_t *)g_render_workspace_cursor_a =
             (int32_t)(transformed_x * scale_x / transformed_z) + center_x;
-        g_FtRendererWorkspaceCursorA += sizeof(int32_t);
-        *(int32_t *)g_FtRendererWorkspaceCursorA =
+        g_render_workspace_cursor_a += sizeof(int32_t);
+        *(int32_t *)g_render_workspace_cursor_a =
             (int32_t)(transformed_y * scale_y / transformed_z) + center_y;
-        g_FtRendererWorkspaceCursorA += sizeof(int32_t);
-        *(int32_t *)g_FtRendererWorkspaceCursorA = (int32_t)transformed_z;
-        g_FtRendererWorkspaceCursorA += sizeof(int32_t);
+        g_render_workspace_cursor_a += sizeof(int32_t);
+        *(int32_t *)g_render_workspace_cursor_a = (int32_t)transformed_z;
+        g_render_workspace_cursor_a += sizeof(int32_t);
 
         ++vertex;
         --remaining;
@@ -436,11 +436,11 @@ void ft_render_build_renderer_buckets_from_resource(
             if (resource_record.payload_21 != 0 &&
                 *(long *)(resource_record.payload_21 + 4) == 1) {
                 /* The copy may change the face records: read them again. */
-                table_offset = g_FtRendererResourceTableOffset;
+                table_offset = g_render_resource_table_offset;
                 face = (FtRendererFaceIndexRecordPartial *)(source->face_records_10 + face_offset);
-                (&g_FtRendererCommandSource)[table_offset + 0] = (unsigned long)(vertices + face->index0_04);
-                (&g_FtRendererCommandSource)[table_offset + 1] = (unsigned long)(vertices + face->index1_08);
-                (&g_FtRendererCommandSource)[table_offset + 2] = (unsigned long)(vertices + face->index2_0c);
+                (&g_render_command_source)[table_offset + 0] = (unsigned long)(vertices + face->index0_04);
+                (&g_render_command_source)[table_offset + 1] = (unsigned long)(vertices + face->index1_08);
+                (&g_render_command_source)[table_offset + 2] = (unsigned long)(vertices + face->index2_0c);
 
                 depth_key = ((vertices + face->index1_08)->depth_08 +
                              (vertices + face->index0_04)->depth_08 +
@@ -454,13 +454,13 @@ void ft_render_build_renderer_buckets_from_resource(
                 }
 
                 node = (FtRendererBucketNodePartial *)
-                    (g_FtObservedAbsoluteData_0051FEF0 + (g_FtRendererResourceEntryCount << 3));
-                node->next_00 = g_FtRendererSharedRecordPointerTable[depth_key];
-                ++g_FtRendererResourceEntryCount;
-                node->source_dword_offset_04 = g_FtRendererResourceTableOffset;
-                g_FtRendererResourceTableOffset += 4;
-                g_FtRendererSharedRecordPointerTable[depth_key] = (FtAddress32)node;
-                (&g_FtRendererCommandSourceField3)[table_offset] = g_FtRendererWorkspaceCursorB;
+                    (g_FtObservedAbsoluteData_0051FEF0 + (g_render_resource_entry_count << 3));
+                node->next_00 = g_render_shared_record_pointer_table[depth_key];
+                ++g_render_resource_entry_count;
+                node->source_dword_offset_04 = g_render_resource_table_offset;
+                g_render_resource_table_offset += 4;
+                g_render_shared_record_pointer_table[depth_key] = (FtAddress32)node;
+                (&g_render_command_source_field3)[table_offset] = g_render_workspace_cursor_b;
 
                 ft_render_copy_renderer_resource_descriptor_by_index(&descriptor,
                     *(long *)(resource_record.payload_21 + 8));
@@ -472,7 +472,7 @@ void ft_render_build_renderer_buckets_from_resource(
                 blue = packed & 0xFFFF0000u;
 
                 uv = (const float *)(source->float_values_14 + coordinate_offset);
-                workspace = (unsigned long *)g_FtRendererWorkspaceCursorB;
+                workspace = (unsigned long *)g_render_workspace_cursor_b;
                 workspace[0] = blue;
                 workspace[1] = 0;
                 workspace[2] = (long)(uv[0] * descriptor.scale_x_04 * 256.0f) + red;
@@ -481,7 +481,7 @@ void ft_render_build_renderer_buckets_from_resource(
                 workspace[5] = (long)(uv[3] * descriptor.scale_y_08 * 256.0f) + green;
                 workspace[6] = (long)(uv[4] * descriptor.scale_x_04 * 256.0f) + red;
                 workspace[7] = (long)(uv[5] * descriptor.scale_y_08 * 256.0f) + green;
-                g_FtRendererWorkspaceCursorB += 32;
+                g_render_workspace_cursor_b += 32;
             }
             ft_render_release_copied_resource_record_allocations(&resource_record);
         }
@@ -497,15 +497,15 @@ void ft_render_initialize_renderer_resource_workspace(void)
 {
     unsigned int index;
 
-    g_FtRendererSharedRecordField0 = 0u;
-    g_FtRendererSharedRecordField4 = 0u;
+    g_render_shared_record_field0 = 0u;
+    g_render_shared_record_field4 = 0u;
     for (index = 0; index < 1024u; ++index) {
-        g_FtRendererSharedRecordPointerTable[index] = (FtAddress32)&g_FtRendererSharedRecordField0;
+        g_render_shared_record_pointer_table[index] = (FtAddress32)&g_render_shared_record_field0;
     }
-    g_FtRendererResourceTableOffset = 0u;
-    g_FtRendererWorkspaceCursorB = (FtAddress32)&g_FtRendererWorkspaceB;
-    g_FtRendererWorkspaceCursorA = (FtAddress32)&g_FtRendererWorkspaceA;
-    g_FtRendererResourceEntryCount = 0u;
+    g_render_resource_table_offset = 0u;
+    g_render_workspace_cursor_b = (FtAddress32)&g_render_workspace_b;
+    g_render_workspace_cursor_a = (FtAddress32)&g_render_workspace_a;
+    g_render_resource_entry_count = 0u;
 }
 
 /* Origine : 0x0045F510 SubmitRendererBucketLinks. */
@@ -517,32 +517,32 @@ void ft_render_submit_renderer_bucket_links(void)
     int32_t output_offset;
 
     command.state_00 = (FtAddress32)&command.field_10;
-    command.data_04 = (FtAddress32)&g_FtRendererCommandBuffer;
+    command.data_04 = (FtAddress32)&g_render_command_buffer;
     command.field_08 = 0u;
     command.field_0c = 0u;
     command.field_10 = 0u;
 
     /* Walk the depth buckets from the farthest to the nearest. */
     output_offset = 0;
-    bucket = g_FtRendererSharedRecordPointerTableLast;
+    bucket = g_render_shared_record_pointer_table_last;
     do {
         link = (FtRendererBucketLink *)*bucket;
         while (link->next_00 != 0u) {
-            (&g_FtRendererCommandBuffer)[output_offset + 0] =
-                (&g_FtRendererCommandSource)[link->source_dword_offset_04];
-            (&g_FtRendererCommandBuffer)[output_offset + 1] =
-                (&g_FtRendererCommandSourceField1)[link->source_dword_offset_04];
-            (&g_FtRendererCommandBuffer)[output_offset + 2] =
-                (&g_FtRendererCommandSourceField2)[link->source_dword_offset_04];
-            (&g_FtRendererCommandBuffer)[output_offset + 3] =
-                (&g_FtRendererCommandSourceField3)[link->source_dword_offset_04];
+            (&g_render_command_buffer)[output_offset + 0] =
+                (&g_render_command_source)[link->source_dword_offset_04];
+            (&g_render_command_buffer)[output_offset + 1] =
+                (&g_render_command_source_field1)[link->source_dword_offset_04];
+            (&g_render_command_buffer)[output_offset + 2] =
+                (&g_render_command_source_field2)[link->source_dword_offset_04];
+            (&g_render_command_buffer)[output_offset + 3] =
+                (&g_render_command_source_field3)[link->source_dword_offset_04];
             output_offset += 4;
             link = (FtRendererBucketLink *)link->next_00;
         }
         --bucket;
-    } while (bucket >= &g_FtRendererSharedRecordPointerTable[0]);
+    } while (bucket >= &g_render_shared_record_pointer_table[0]);
 
-    (&g_FtRendererCommandBuffer)[output_offset] = 0u;
+    (&g_render_command_buffer)[output_offset] = 0u;
     ++output_offset;
     if (output_offset <= 2) {
         return;
@@ -572,8 +572,8 @@ extern void free(void *allocation);
 #define FT_RENDERER_RECORD_TABLE \
     ((FtRendererPointerTableView *)&g_FtRendererStateByOffset51FE30)
 
-// GLOBAL: FUNWIN 0x0051FBC8
-FtResourceLookupRecord g_FtDefaultResourceLookupRecord;
+/* Origine : 0x0051FBC8 g_FtDefaultResourceLookupRecord. */
+FtResourceLookupRecord g_render_default_resource_lookup_record;
 
 
 /* Origine : 0x0045F5D0 AllocateMemoryIfNonzero. */
@@ -685,15 +685,15 @@ void ft_render_release_pointer_table_allocation(FtAddress32 allocation)
 /* Origine : 0x0045F770 InitializeDefaultResourceLookupRecord. */
 void ft_render_initialize_default_resource_lookup_record(void)
 {
-    g_FtDefaultResourceLookupRecord.position.x = 0.0;
-    g_FtDefaultResourceLookupRecord.position.y = 0.0;
-    g_FtDefaultResourceLookupRecord.position.z = 0.0;
-    g_FtDefaultResourceLookupRecord.secondary.values[0] = 0;
-    g_FtDefaultResourceLookupRecord.secondary.values[1] = 0;
-    g_FtDefaultResourceLookupRecord.secondary.values[2] = 0;
-    g_FtDefaultResourceLookupRecord.resource_index = 0;
+    g_render_default_resource_lookup_record.position.x = 0.0;
+    g_render_default_resource_lookup_record.position.y = 0.0;
+    g_render_default_resource_lookup_record.position.z = 0.0;
+    g_render_default_resource_lookup_record.secondary.values[0] = 0;
+    g_render_default_resource_lookup_record.secondary.values[1] = 0;
+    g_render_default_resource_lookup_record.secondary.values[2] = 0;
+    g_render_default_resource_lookup_record.resource_index = 0;
     (&g_FtResourceLookupStateByOffset520360)->unknown_00 = 1;
-    g_FtDefaultResourceLookupRecord.field_28 = 0;
+    g_render_default_resource_lookup_record.field_28 = 0;
 }
 
 /* Origine : 0x0045F7C0 GetResourceLookupRecordByIndex. */
@@ -707,7 +707,7 @@ void ft_render_get_resource_lookup_record_by_index(
         source = (const FtStoredResourceLookupRecord *)
             g_FtResourceLookupStateByOffset520360.entries[index];
         if (source == 0) {
-            *destination = g_FtDefaultResourceLookupRecord;
+            *destination = g_render_default_resource_lookup_record;
             return;
         }
 
@@ -715,7 +715,7 @@ void ft_render_get_resource_lookup_record_by_index(
         return;
     }
 
-    *destination = g_FtDefaultResourceLookupRecord;
+    *destination = g_render_default_resource_lookup_record;
 }
 
 /* Origine : 0x0045F820 FindNextOccupiedResourceLookupSlot. */
@@ -747,7 +747,7 @@ long ft_render_find_next_occupied_renderer_resource_slot(long current_index)
 {
     return ft_render_find_next_occupied_pointer_table_slot(
         current_index,
-        (&g_FtRendererResourceNextSlot));
+        (&g_render_resource_next_slot));
 }
 
 
@@ -1793,11 +1793,11 @@ void ft_render_free_memory_if_nonzero_forwarder(FtAddress32 allocation)
 
 /* ---- Packed-angle sine table, 0x00460870..0x004608D0. */
 
-// GLOBAL: FUNWIN 0x0051bb5c
-long g_FtPackedAngleSineWriteBias;
+/* Origine : 0x0051BB5C g_FtPackedAngleSineWriteBias. */
+long g_render_packed_angle_sine_write_bias;
 
-// GLOBAL: FUNWIN 0x0051bb60
-long g_FtPackedAngleSineTable[4096];
+/* Origine : 0x0051BB60 g_FtPackedAngleSineTable. */
+long g_render_packed_angle_sine_table[4096];
 
 
 // LIBRARY: FUNWIN 0x0046963c
@@ -1816,7 +1816,7 @@ void ft_render_initialize_packed_angle_sine_table(void)
     for (index = 0; index < 4096; ++index) {
         angle = index / 4096.0;
         angle = angle * 6.283192;
-        g_FtPackedAngleSineTable[index] = (long)(sin(angle) * 2147418112.0);
+        g_render_packed_angle_sine_table[index] = (long)(sin(angle) * 2147418112.0);
     }
 }
 
@@ -1830,7 +1830,7 @@ long LookupTable51BB60ByPackedIndex(unsigned long packed_index)
     packed_index &= 0xfff3ffffu;
     packed_index >>= 18;
     return *(const long *)(
-        (const unsigned char *)g_FtPackedAngleSineTable + packed_index);
+        (const unsigned char *)g_render_packed_angle_sine_table + packed_index);
 }
 
 // FUNCTION: FUNWIN 0x004608D0
@@ -1844,7 +1844,7 @@ long LookupTable51BB60ByOffsetPackedIndex(unsigned long packed_index)
     packed_index &= 0xfff3ffffu;
     packed_index >>= 18;
     return *(const long *)(
-        (const unsigned char *)g_FtPackedAngleSineTable + packed_index);
+        (const unsigned char *)g_render_packed_angle_sine_table + packed_index);
 }
 
 /* ---- Resource names as zero-terminated chains of record indices, 0x004608F0..0x00460C20. */
@@ -2122,7 +2122,7 @@ void ft_render_release_leading_unchained_resource_references(long unused)
 
 #define FT_RECORD_STATE ((FtRendererPointerTableView *)&g_FtResourceRecordStateByOffset5203B8)
 #define FT_RECORD_ENTRIES ((unsigned long *)(*(unsigned long *)&g_FtResourceRecordStateByOffset5203B8.entries))
-#define FT_RENDERER_STATE ((FtRendererResourceTableState *)&g_FtRendererResourceNextSlot)
+#define FT_RENDERER_STATE ((FtRendererResourceTableState *)&g_render_resource_next_slot)
 
 
 /* Origine : 0x00460C80 InitializeResourceRecordRegistry. */
@@ -2132,7 +2132,7 @@ void ft_render_release_leading_unchained_resource_references(long unused)
  */
 void ft_render_initialize_resource_record_registry(void)
 {
-    FtDefaultResourceRecord *record = &g_FtDefaultResourceRecord;
+    FtDefaultResourceRecord *record = &g_render_default_resource_record;
 
     ft_render_initialize_state_record_with128_byte_buffer(&g_FtResourceNameHashTableByOffset520370);
     record->name = "default";
@@ -2243,7 +2243,7 @@ unsigned long ft_render_find_resource_record_by_name(const char *name)
  */
 void ft_render_initialize_default_resource_record(FtDefaultResourceRecord *record)
 {
-    *record = g_FtDefaultResourceRecord;
+    *record = g_render_default_resource_record;
     ft_render_duplicate_string_allocation(
         record->name,
         (char **)&record->name);
@@ -2556,14 +2556,14 @@ void ft_render_release_copied_resource_record_allocations(FtDefaultResourceRecor
  */
 void ft_render_initialize_default_renderer_resource_descriptor(void)
 {
-    g_FtDefaultRendererResourceNamePointer.name = "default";
-    g_FtDefaultRendererResourceNamePointer.row_bytes = 0;
-    g_FtDefaultRendererResourceNamePointer.row_count = 0;
-    g_FtDefaultRendererResourceNamePointer.unknown_0c = 0;
-    g_FtDefaultRendererResourceNamePointer.data = 0;
-    g_FtDefaultRendererResourceNamePointer.row_stride = 0;
-    g_FtDefaultRendererResourceNamePointer.owned_name_copy = 0;
-    (*(long *)&g_FtRendererResourceNextSlot.unknown_00) = 1;
+    g_render_default_renderer_resource_name_pointer.name = "default";
+    g_render_default_renderer_resource_name_pointer.row_bytes = 0;
+    g_render_default_renderer_resource_name_pointer.row_count = 0;
+    g_render_default_renderer_resource_name_pointer.unknown_0c = 0;
+    g_render_default_renderer_resource_name_pointer.data = 0;
+    g_render_default_renderer_resource_name_pointer.row_stride = 0;
+    g_render_default_renderer_resource_name_pointer.owned_name_copy = 0;
+    (*(long *)&g_render_resource_next_slot.unknown_00) = 1;
 }
 
 
@@ -2578,16 +2578,16 @@ void ft_render_copy_renderer_resource_descriptor_deep_by_index(
 {
     const FtCopiedRendererResourceDescriptor *source;
 
-    if (index >= 0 && index < g_FtRendererResourceNextSlot.capacity) {
-        if ((*(unsigned long * *)&g_FtRendererResourceNextSlot.entries)[index] == 0)
+    if (index >= 0 && index < g_render_resource_next_slot.capacity) {
+        if ((*(unsigned long * *)&g_render_resource_next_slot.entries)[index] == 0)
             index = 0;
         source = (const FtCopiedRendererResourceDescriptor *)
-            (*(unsigned long * *)&g_FtRendererResourceNextSlot.entries)[index];
+            (*(unsigned long * *)&g_render_resource_next_slot.entries)[index];
     } else {
         index = 0;
     }
     if (index == 0)
-        source = ((const FtCopiedRendererResourceDescriptor *)&g_FtDefaultRendererResourceNamePointer);
+        source = ((const FtCopiedRendererResourceDescriptor *)&g_render_default_renderer_resource_name_pointer);
 
     *destination = *source;
     ft_render_duplicate_string_allocation(
@@ -2638,18 +2638,18 @@ void ft_render_copy_renderer_resource_descriptor_by_index(
     const FtRendererResourceDescriptor *source;
 
     if (index == 0) {
-        *destination = (*(const FtRendererResourceDescriptor *)&g_FtDefaultRendererResourceNamePointer);
+        *destination = (*(const FtRendererResourceDescriptor *)&g_render_default_renderer_resource_name_pointer);
         return;
     }
-    if (index < 0 || index >= g_FtRendererResourceNextSlot.capacity) {
-        *destination = (*(const FtRendererResourceDescriptor *)&g_FtDefaultRendererResourceNamePointer);
+    if (index < 0 || index >= g_render_resource_next_slot.capacity) {
+        *destination = (*(const FtRendererResourceDescriptor *)&g_render_default_renderer_resource_name_pointer);
         return;
     }
 
     source = (const FtRendererResourceDescriptor *)
-        (*(unsigned long * *)&g_FtRendererResourceNextSlot.entries)[index];
+        (*(unsigned long * *)&g_render_resource_next_slot.entries)[index];
     if (source == 0) {
-        *destination = (*(const FtRendererResourceDescriptor *)&g_FtDefaultRendererResourceNamePointer);
+        *destination = (*(const FtRendererResourceDescriptor *)&g_render_default_renderer_resource_name_pointer);
         return;
     }
 
@@ -2673,20 +2673,20 @@ long ft_render_manage_renderer_resource_descriptor(
 
     for (;;) {
         if (descriptor == 0) {
-            if (index > 0 && index < g_FtRendererResourceNextSlot.capacity) {
-                if ((*(unsigned long * *)&g_FtRendererResourceNextSlot.entries)[index] != 0) {
+            if (index > 0 && index < g_render_resource_next_slot.capacity) {
+                if ((*(unsigned long * *)&g_render_resource_next_slot.entries)[index] != 0) {
                     ft_render_free_memory_if_nonzero((unsigned long)
                         ((FtRendererResourceDescriptor *)
-                            (*(unsigned long * *)&g_FtRendererResourceNextSlot.entries)[index])->fields[0]);
+                            (*(unsigned long * *)&g_render_resource_next_slot.entries)[index])->fields[0]);
                     ft_render_release_renderer_registry_allocation(
                         (FtRendererResourceDescriptor *)
-                            (*(unsigned long * *)&g_FtRendererResourceNextSlot.entries)[index]);
+                            (*(unsigned long * *)&g_render_resource_next_slot.entries)[index]);
                 }
-                if ((*(long *)&g_FtRendererResourceNextSlot.unknown_00) > index) {
-                    (*(long *)&g_FtRendererResourceNextSlot.unknown_00) = index;
+                if ((*(long *)&g_render_resource_next_slot.unknown_00) > index) {
+                    (*(long *)&g_render_resource_next_slot.unknown_00) = index;
                 }
-                ft_render_free_memory_if_nonzero((*(unsigned long * *)&g_FtRendererResourceNextSlot.entries)[index]);
-                (*(unsigned long * *)&g_FtRendererResourceNextSlot.entries)[index] = 0;
+                ft_render_free_memory_if_nonzero((*(unsigned long * *)&g_render_resource_next_slot.entries)[index]);
+                (*(unsigned long * *)&g_render_resource_next_slot.entries)[index] = 0;
             }
             return 0;
         }
@@ -2694,14 +2694,14 @@ long ft_render_manage_renderer_resource_descriptor(
          * MSVC block order and duplicates the null-descriptor exit. */
         if (index == 0) {
             next = FT_RENDERER_STATE->next_slot_00;
-            if (next >= g_FtRendererResourceNextSlot.capacity) {
+            if (next >= g_render_resource_next_slot.capacity) {
                 ft_render_grow_pointer_table_capacity(FT_RENDERER_STATE);
                 continue;
             }
-            index = (*(long *)&g_FtRendererResourceNextSlot.unknown_00);
+            index = (*(long *)&g_render_resource_next_slot.unknown_00);
             next = index + 1;
             if (next < FT_RENDERER_STATE->capacity_08) {
-                slot = (FtRendererResourceDescriptor **)((*(unsigned long * *)&g_FtRendererResourceNextSlot.entries) + next);
+                slot = (FtRendererResourceDescriptor **)((*(unsigned long * *)&g_render_resource_next_slot.entries) + next);
                 while (*slot != 0) {
                     ++slot;
                     ++next;
@@ -2710,14 +2710,14 @@ long ft_render_manage_renderer_resource_descriptor(
                     }
                 }
             }
-            (*(long *)&g_FtRendererResourceNextSlot.unknown_00) = next;
-        } else if (index < 0 || index >= g_FtRendererResourceNextSlot.capacity) {
+            (*(long *)&g_render_resource_next_slot.unknown_00) = next;
+        } else if (index < 0 || index >= g_render_resource_next_slot.capacity) {
             return 0;
         }
         break;
     }
     slot = (FtRendererResourceDescriptor **)
-        &(*(unsigned long * *)&g_FtRendererResourceNextSlot.entries)[index];
+        &(*(unsigned long * *)&g_render_resource_next_slot.entries)[index];
     if (*slot == 0) {
         *slot = (FtRendererResourceDescriptor *)
             ft_render_allocate_memory_if_nonzero(sizeof(FtRendererResourceDescriptor));
@@ -2727,11 +2727,11 @@ long ft_render_manage_renderer_resource_descriptor(
         ft_render_free_memory_if_nonzero(destination->fields[0]);
         ft_render_release_renderer_registry_allocation(
             (FtRendererResourceDescriptor *)
-                (*(unsigned long * *)&g_FtRendererResourceNextSlot.entries)[index]);
+                (*(unsigned long * *)&g_render_resource_next_slot.entries)[index]);
     }
 
     destination = (FtRendererResourceDescriptor *)
-        (*(unsigned long * *)&g_FtRendererResourceNextSlot.entries)[index];
+        (*(unsigned long * *)&g_render_resource_next_slot.entries)[index];
     /* Sixteen forward DWORD copies; duplicate the name read from that copy. */
     *destination = *descriptor;
     ft_render_duplicate_string_allocation(
@@ -3152,20 +3152,20 @@ uint8_t g_FtRendererRegistryLookupByOffset51FF58[1028];
 // GLOBAL: FUNWIN 0x00520370
 FtHashTableState g_FtResourceNameHashTableByOffset520370;
 
-// GLOBAL: FUNWIN 0x004BACE4
-FtAddress32 g_FtSignedSquareLookupCenterPointer = 0;
-// GLOBAL: FUNWIN 0x004BACE8
-int32_t g_FtQuantizedPaletteInitializationPending = 1;
-// GLOBAL: FUNWIN 0x004BACEC
-int32_t g_FtRendererResourceConversionPending = 0;
+/* Origine : 0x004BACE4 g_FtSignedSquareLookupCenterPointer. */
+FtAddress32 g_render_signed_square_lookup_center_pointer = 0;
+/* Origine : 0x004BACE8 g_FtQuantizedPaletteInitializationPending. */
+int32_t g_render_quantized_palette_initialization_pending = 1;
+/* Origine : 0x004BACEC g_FtRendererResourceConversionPending. */
+int32_t g_render_resource_conversion_pending = 0;
 
-// GLOBAL: FUNWIN 0x0051AAE0
-FtDefaultResourceRecord g_FtDefaultResourceRecord;
+/* Origine : 0x0051AAE0 g_FtDefaultResourceRecord. */
+FtDefaultResourceRecord g_render_default_resource_record;
 
 /* Default renderer descriptor (index 0); the block keeps the name of its
  * first word. */
-// GLOBAL: FUNWIN 0x0051FB88
-FtCopiedRendererResourceDescriptor g_FtDefaultRendererResourceNamePointer;
+/* Origine : 0x0051FB88 g_FtDefaultRendererResourceNamePointer. */
+FtCopiedRendererResourceDescriptor g_render_default_renderer_resource_name_pointer;
 
 /* Check all remaining record and table offsets with the historical compiler. */
 
@@ -3596,8 +3596,8 @@ float g_FtObservedAbsoluteData_0051FB80;
 // GLOBAL: FUNWIN 0x0051FBF4
 uint8_t g_FtObservedAbsoluteData_0051FBF4[8];
 
-// GLOBAL: FUNWIN 0x0051FCD4
-FtAddress32 g_Ft3dsChunkCursor;
+/* Origine : 0x0051FCD4 g_Ft3dsChunkCursor. */
+FtAddress32 g_render_ds_chunk_cursor;
 
 // GLOBAL: FUNWIN 0x0051FD28
 uint8_t g_FtOpaqueZeroFillRegion_0051FD28[256];
@@ -3620,23 +3620,23 @@ uint8_t g_FtObservedAbsoluteData_0052039C[4];
 // GLOBAL: FUNWIN 0x005203B0
 float g_FtObservedAbsoluteData_005203B0;
 
-extern uint32_t g_Ft3dsParseResultValues[219];
-extern FtAddress32 g_Ft3dsPrimaryListInsertCursor;
-extern FtAddress32 g_Ft3dsSecondaryListInsertCursor;
-extern uint32_t g_Ft3dsParserScratchValues[22];
-extern FtAddress32 g_Ft3dsChunkEnd;
+extern uint32_t g_fmt_ds_parse_result_values[219];
+extern FtAddress32 g_fmt_ds_primary_list_insert_cursor;
+extern FtAddress32 g_fmt_ds_secondary_list_insert_cursor;
+extern uint32_t g_fmt_ds_parser_scratch_values[22];
+extern FtAddress32 g_fmt_ds_chunk_end;
 
-extern FtAddress32 g_Ft3dsPrimaryListHead;
-extern FtAddress32 g_Ft3dsSecondaryListHead;
-#define FT_3DS_RESULT g_Ft3dsParseResultValues
-#define FT_3DS_PRIMARY_CURSOR g_Ft3dsPrimaryListInsertCursor
-#define FT_3DS_SECONDARY_CURSOR g_Ft3dsSecondaryListInsertCursor
-#define FT_3DS_SCRATCH g_Ft3dsParserScratchValues
-#define FT_3DS_CHUNK_CURSOR g_Ft3dsChunkCursor
-#define FT_3DS_CHUNK_END g_Ft3dsChunkEnd
-#define FT_3DS_RESOURCE_SCRATCH g_Ft3dsParserResourceScratch
-#define FT_3DS_PRIMARY_HEAD g_Ft3dsPrimaryListHead
-#define FT_3DS_SECONDARY_HEAD g_Ft3dsSecondaryListHead
+extern FtAddress32 g_fmt_ds_primary_list_head;
+extern FtAddress32 g_fmt_ds_secondary_list_head;
+#define FT_3DS_RESULT g_fmt_ds_parse_result_values
+#define FT_3DS_PRIMARY_CURSOR g_fmt_ds_primary_list_insert_cursor
+#define FT_3DS_SECONDARY_CURSOR g_fmt_ds_secondary_list_insert_cursor
+#define FT_3DS_SCRATCH g_fmt_ds_parser_scratch_values
+#define FT_3DS_CHUNK_CURSOR g_render_ds_chunk_cursor
+#define FT_3DS_CHUNK_END g_fmt_ds_chunk_end
+#define FT_3DS_RESOURCE_SCRATCH g_fmt_ds_parser_resource_scratch
+#define FT_3DS_PRIMARY_HEAD g_fmt_ds_primary_list_head
+#define FT_3DS_SECONDARY_HEAD g_fmt_ds_secondary_list_head
 
 
 
@@ -3698,20 +3698,20 @@ FtFiveAllocationRecord ft_render_parse_ds_chunk_stream(
 }
 
 
-extern FtAddress32 g_Ft3dsChunkCursor;
-extern FtAddress32 g_Ft3dsChunkEnd;
+extern FtAddress32 g_render_ds_chunk_cursor;
+extern FtAddress32 g_fmt_ds_chunk_end;
 extern long g_FtObservedAbsoluteData_0051AAD8;
 extern uint8_t g_FtObservedAbsoluteData_0051FBF4[];
 extern long g_FtObservedAbsoluteData_0051FB78;
-extern FtAddress32 g_Ft3dsPrimaryListInsertCursor;
-extern FtAddress32 g_Ft3dsSecondaryListInsertCursor;
-extern FtAddress32 g_Ft3dsPrimaryListHead;
-extern FtAddress32 g_Ft3dsSecondaryListHead;
+extern FtAddress32 g_fmt_ds_primary_list_insert_cursor;
+extern FtAddress32 g_fmt_ds_secondary_list_insert_cursor;
+extern FtAddress32 g_fmt_ds_primary_list_head;
+extern FtAddress32 g_fmt_ds_secondary_list_head;
 extern uint8_t g_FtObservedAbsoluteData_0052035C[];
 extern uint8_t g_FtObservedAbsoluteData_0052039C[];
 extern uint8_t g_FtObservedAbsoluteData_0051FEF0[];
 extern uint8_t g_FtOpaqueZeroFillRegion_0051FD28[];
-extern Ft3dsResourceScratch g_Ft3dsParserResourceScratch;
+extern Ft3dsResourceScratch g_fmt_ds_parser_resource_scratch;
 
 
 extern float g_FtObservedAbsoluteData_0051FE4C;
@@ -3724,32 +3724,32 @@ extern float g_FtObservedAbsoluteData_0051FB80;
 extern uint8_t g_FtObservedAbsoluteData_0051AA80[36];
 extern uint8_t g_FtObservedAbsoluteData_0051AAA8[48];
 
-#define FT_CURSOR (*(unsigned char * *)(void *)((unsigned char *)&g_Ft3dsChunkCursor + 0))
-#define FT_CHUNK_END (*(char * *)(void *)((unsigned char *)&g_Ft3dsChunkEnd + 0))
+#define FT_CURSOR (*(unsigned char * *)(void *)((unsigned char *)&g_render_ds_chunk_cursor + 0))
+#define FT_CHUNK_END (*(char * *)(void *)((unsigned char *)&g_fmt_ds_chunk_end + 0))
 #define FT_INDEX (g_FtObservedAbsoluteData_0051AAD8)
 #define FT_BYTE_VALUE (*(long *)(void *)((unsigned char *)&g_FtObservedAbsoluteData_0051FBF4 + 4))
 #define FT_HANDLE (g_FtObservedAbsoluteData_0051FB78)
-#define FT_PRIMARY_CURSOR (*(Ft3dsPrimaryNode ** *)(void *)((unsigned char *)&g_Ft3dsPrimaryListInsertCursor + 0))
-#define FT_SECONDARY_CURSOR (*(Ft3dsSecondaryNode ** *)(void *)((unsigned char *)&g_Ft3dsSecondaryListInsertCursor + 0))
-#define FT_PRIMARY_HEAD (*(Ft3dsPrimaryNode * *)(void *)((unsigned char *)&g_Ft3dsPrimaryListHead + 0))
-#define FT_SECONDARY_HEAD (*(Ft3dsSecondaryNode * *)(void *)((unsigned char *)&g_Ft3dsSecondaryListHead + 0))
+#define FT_PRIMARY_CURSOR (*(Ft3dsPrimaryNode ** *)(void *)((unsigned char *)&g_fmt_ds_primary_list_insert_cursor + 0))
+#define FT_SECONDARY_CURSOR (*(Ft3dsSecondaryNode ** *)(void *)((unsigned char *)&g_fmt_ds_secondary_list_insert_cursor + 0))
+#define FT_PRIMARY_HEAD (*(Ft3dsPrimaryNode * *)(void *)((unsigned char *)&g_fmt_ds_primary_list_head + 0))
+#define FT_SECONDARY_HEAD (*(Ft3dsSecondaryNode * *)(void *)((unsigned char *)&g_fmt_ds_secondary_list_head + 0))
 #define FT_PRIMARY_WALK (*(Ft3dsPrimaryNode * *)(void *)((unsigned char *)&g_FtObservedAbsoluteData_0052035C + 0))
 #define FT_SECONDARY_WALK (*(Ft3dsSecondaryNode * *)(void *)((unsigned char *)&g_FtObservedAbsoluteData_0052039C + 0))
 /* Native pointer at command-buffer +16; storage remains in its existing owner. */
-extern Ft3dsMesh *g_Ft3dsCurrentMesh;
-#define FT_MESH g_Ft3dsCurrentMesh
-#define FT_TEXCOORDS (*(unsigned long * *)(void *)((unsigned char *)&g_FtRendererCommandBuffer + 48))
-#define FT_FACTOR (*(float *)(void *)((unsigned char *)&g_FtRendererCommandBuffer + 20))
+extern Ft3dsMesh *g_gfx_ds_current_mesh;
+#define FT_MESH g_gfx_ds_current_mesh
+#define FT_TEXCOORDS (*(unsigned long * *)(void *)((unsigned char *)&g_render_command_buffer + 48))
+#define FT_FACTOR (*(float *)(void *)((unsigned char *)&g_render_command_buffer + 20))
 #define FT_MATERIAL (*(long *)(void *)((unsigned char *)&g_FtObservedAbsoluteData_0051FEF0 + 92))
 #define FT_FACE_INDEX (*(long *)(void *)((unsigned char *)&g_FtObservedAbsoluteData_0051FEF0 + 100))
 #define FT_NAME (*(Ft3dsName *)(void *)((unsigned char *)&g_FtOpaqueZeroFillRegion_0051FD28 + 0))
-#define FT_RESOURCE (*(Ft3dsResourceScratch *)(void *)((unsigned char *)&g_Ft3dsParserResourceScratch + 0))
-#define FT_RESULT (*(Ft3dsWords5 *)(void *)((unsigned char *)&g_Ft3dsParseResultValues + 0))
-#define FT_COUNTS (*(Ft3dsWords5 *)(void *)((unsigned char *)&g_Ft3dsParserScratchValues + 0))
+#define FT_RESOURCE (*(Ft3dsResourceScratch *)(void *)((unsigned char *)&g_fmt_ds_parser_resource_scratch + 0))
+#define FT_RESULT (*(Ft3dsWords5 *)(void *)((unsigned char *)&g_fmt_ds_parse_result_values + 0))
+#define FT_COUNTS (*(Ft3dsWords5 *)(void *)((unsigned char *)&g_fmt_ds_parser_scratch_values + 0))
 #define FT_MATRIX_00 (g_FtObservedAbsoluteData_0051FE4C)
 #define FT_MATRIX_01 (*(float *)(void *)((unsigned char *)&g_FtObservedAbsoluteData_0051FEF0 + 88))
 #define FT_MATRIX_02 (*(float *)(void *)((unsigned char *)&g_FtObservedAbsoluteData_0051FBF4 + 0))
-#define FT_MATRIX_10 (*(float *)(void *)((unsigned char *)&g_FtRendererCommandBuffer + 52))
+#define FT_MATRIX_10 (*(float *)(void *)((unsigned char *)&g_render_command_buffer + 52))
 #define FT_MATRIX_11 (g_FtObservedAbsoluteData_0051FEA8)
 #define FT_MATRIX_12 (g_FtObservedAbsoluteData_005203B0)
 #define FT_MATRIX_20 (g_FtObservedAbsoluteData_0051FB68)
@@ -4707,16 +4707,16 @@ void ft_render_initialize_state_record_with128_byte_buffer(FtHashTableState *sta
 
 /* ---- RGB textures, palettes and mesh geometry preparation, 0x00463C30..0x00465CA0. */
 
-#define FT_PENDING (*(long *)(void *)((unsigned char *)&g_FtRendererResourceConversionPending + 0))
-#define FT_PALETTE (*(unsigned char * *)(void *)((unsigned char *)&g_FtRgbPaletteForQuantizedIndexTable + 0))
-#define FT_QUANTIZED (*(unsigned char * *)(void *)((unsigned char *)&g_FtQuantizedRgbPaletteIndexTable + 0))
+#define FT_PENDING (*(long *)(void *)((unsigned char *)&g_render_resource_conversion_pending + 0))
+#define FT_PALETTE (*(unsigned char * *)(void *)((unsigned char *)&g_render_rgb_palette_for_quantized_index_table + 0))
+#define FT_QUANTIZED (*(unsigned char * *)(void *)((unsigned char *)&g_render_quantized_rgb_palette_index_table + 0))
 #define FT_RGB_SCRATCH ((unsigned char *)(void *)((unsigned char *)&g_FtOpaqueZeroFillRegion_0051FB70 + 0))
 #define FT_GEOMETRY ((FtMeshVertex *)(void *)((unsigned char *)&g_FtObservedAbsoluteData_0051FEB0 + 0))
 #define FT_CORNERS ((FtMeshVertex *)(void *)((unsigned char *)&g_FtObservedAbsoluteData_0051FEF0 + 8))
-extern long g_FtMeshLightLookupIndices[2];
-#define FT_SIGNED_SQUARE_CENTER_POINTER g_FtSignedSquareLookupCenterPointer
-#define FT_SIGNED_SQUARE_CENTER g_FtSignedSquareLookupTable[299]
-#define FT_SIGNED_SQUARES ((const long *)(unsigned long)g_FtSignedSquareLookupCenterPointer)
+extern long g_mesh_light_lookup_indices[2];
+#define FT_SIGNED_SQUARE_CENTER_POINTER g_render_signed_square_lookup_center_pointer
+#define FT_SIGNED_SQUARE_CENTER g_render_signed_square_lookup_table[299]
+#define FT_SIGNED_SQUARES ((const long *)(unsigned long)g_render_signed_square_lookup_center_pointer)
 
 /* Arithmetic helpers are expanded into their callers; the original ASM
  * contains these operations directly, without separate helper calls. */
@@ -4944,7 +4944,7 @@ void ft_render_prepare_renderer_resources_for_lookup(FtResourceLookupRecord *inp
     l.default_pixel_descriptor.data=(unsigned char *)&l.pixel45;
     l.default_pixel_descriptor.owned_name=0;
     l.default_descriptor=ft_render_manage_renderer_resource_descriptor(&l.default_pixel_descriptor,0);
-    light_cursor=g_FtMeshLightLookupIndices;
+    light_cursor=g_mesh_light_lookup_indices;
     /* Continue after the previous slot, as the original ESI loop does.
      * The original tests `index != -1` twice: once to skip the body and
      * once more at the bottom of the loop (do/while form). */
@@ -5101,7 +5101,7 @@ void ft_render_prepare_renderer_resources_for_lookup(FtResourceLookupRecord *inp
                         ft_render_copy_renderer_resource_descriptor_deep_by_index(&l.descriptor,l.default_descriptor);
                     ft_render_fill_rgb24_rectangle_with12(FT_RGB_SCRATCH,width,height,768);
                     if (l.light_count>0) {
-                        light_cursor=g_FtMeshLightLookupIndices;
+                        light_cursor=g_mesh_light_lookup_indices;
                         remaining=l.light_count;
                         do {
                             ft_render_get_resource_lookup_record_by_index(&l.light_lookup,*light_cursor++);
@@ -6042,16 +6042,16 @@ void ft_render_add_vec3d_in_place(
 /* Owned storage retained from the integrated routine sources.
  * This functional ownership does not establish the original object boundary. */
 
-// GLOBAL: FUNWIN 0x0051AEB4
+/* Origine : 0x0051AEB4 g_FtSignedSquareLookupTable. */
 /* Signed squares of -299..+299; ft_render_initialize_signed_square_lookup_table fills it
  * around its centre, entry 299 at 0x0051B360 (0x0051AEB4..0x0051B80F). */
-long g_FtSignedSquareLookupTable[810];
+long g_render_signed_square_lookup_table[810];
 
 // GLOBAL: FUNWIN 0x0051FB70
 uint8_t g_FtOpaqueZeroFillRegion_0051FB70[8];
 
-// GLOBAL: FUNWIN 0x0051FCD8
-long g_FtMeshLightLookupIndices[2];
+/* Origine : 0x0051FCD8 g_FtMeshLightLookupIndices. */
+long g_mesh_light_lookup_indices[2];
 
 // GLOBAL: FUNWIN 0x0051FEB0
 uint8_t g_FtObservedAbsoluteData_0051FEB0[60];

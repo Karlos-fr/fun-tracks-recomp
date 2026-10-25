@@ -2,5 +2,5 @@
  * COMMON/external layout and original object boundary remain unproven. */
 #include "base_types.h"
 
-// GLOBAL: FUNWIN 0x005C43B8
-unsigned long g_FtSpatialBucketHeadTableBase;
+/* Origine : 0x005C43B8 g_FtSpatialBucketHeadTableBase. */
+unsigned long g_gfx_spatial_bucket_head_table_base;

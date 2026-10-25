@@ -33,22 +33,22 @@ extern void ft_render_no_op_before_renderer_resource_state_reset(void);
 extern void ft_render_initialize_renderer_resource_workspace(void);
 extern void ft_render_submit_renderer_bucket_links(void);
 
-extern FtAddress32 g_FtRgbPaletteForQuantizedIndexTable;
-extern FtAddress32 g_FtQuantizedRgbPaletteIndexTable;
+extern FtAddress32 g_render_rgb_palette_for_quantized_index_table;
+extern FtAddress32 g_render_quantized_rgb_palette_index_table;
 
 #define FT_PALETTE_INITIALIZATION_PENDING \
-    g_FtQuantizedPaletteInitializationPending
+    g_render_quantized_palette_initialization_pending
 #define FT_RESOURCE_CONVERSION_PENDING \
-    g_FtRendererResourceConversionPending
+    g_render_resource_conversion_pending
 #define FT_RESOURCE_LOOKUP_CAPACITY \
     g_FtResourceLookupStateByOffset520360.capacity
 #define FT_RESOURCE_LOOKUP_ENTRIES \
     g_FtResourceLookupStateByOffset520360.entries
 
 /* Defined by resource_memory.c (0x004BACE8). */
-extern int32_t g_FtQuantizedPaletteInitializationPending;
+extern int32_t g_render_quantized_palette_initialization_pending;
 /* Defined by resource_memory.c (0x004BACEC). */
-extern int32_t g_FtRendererResourceConversionPending;
+extern int32_t g_render_resource_conversion_pending;
 
 extern void ft_render_prepare_renderer_resources_for_lookup(
     FtResourceLookupRecord *lookup);
@@ -69,8 +69,8 @@ extern void ft_render_resource_with_packed_angle_transform(
 
 /* 0x00463E00 is reconstructed in mesh_resource_preparation.c. */
 
-// GLOBAL: FUNWIN 0x0051AB34
-FtAddress32 g_FtRgbPaletteForQuantizedIndexTable;
+/* Origine : 0x0051AB34 g_FtRgbPaletteForQuantizedIndexTable. */
+FtAddress32 g_render_rgb_palette_for_quantized_index_table;
 
-// GLOBAL: FUNWIN 0x0051FE48
-FtAddress32 g_FtQuantizedRgbPaletteIndexTable;
+/* Origine : 0x0051FE48 g_FtQuantizedRgbPaletteIndexTable. */
+FtAddress32 g_render_quantized_rgb_palette_index_table;

@@ -13,11 +13,11 @@
  */
 #include "simulation/collision_object_response.h"
 
-// GLOBAL: FUNWIN 0x004CD808
-float g_FtSegmentIntersectionCoordinates[8];
+/* Origine : 0x004CD808 g_FtSegmentIntersectionCoordinates. */
+float g_sim_segment_intersection_coordinates[8];
 
-// GLOBAL: FUNWIN 0x004CD828
-float g_FtSegmentIntersectionSecondCoordinates[8];
+/* Origine : 0x004CD828 g_FtSegmentIntersectionSecondCoordinates. */
+float g_sim_segment_intersection_second_coordinates[8];
 
 // GLOBAL: FUNWIN 0x0054F90C
 float g_FtObservedAbsoluteData_0054F90C;
@@ -457,8 +457,8 @@ second_segment_loop:
     }
 
     /* The loop already carries a byte offset, as in the original stores. */
-    *(float *)((char *)g_FtSegmentIntersectionSecondCoordinates + output_byte_offset) = local_10;
-    *(float *)((char *)g_FtSegmentIntersectionCoordinates + output_byte_offset) = local_1c;
+    *(float *)((char *)g_sim_segment_intersection_second_coordinates + output_byte_offset) = local_10;
+    *(float *)((char *)g_sim_segment_intersection_coordinates + output_byte_offset) = local_1c;
     output_byte_offset += 4;
     intersection_count++;
 
@@ -485,8 +485,8 @@ after_segment_scans:
     local_1c = 0.0f;
     output_byte_offset = 0;
     while (output_byte_offset < intersection_count) {
-        local_10 += g_FtSegmentIntersectionSecondCoordinates[output_byte_offset];
-        local_1c += (g_FtSegmentIntersectionCoordinates[output_byte_offset]);
+        local_10 += g_sim_segment_intersection_second_coordinates[output_byte_offset];
+        local_1c += (g_sim_segment_intersection_coordinates[output_byte_offset]);
         output_byte_offset++;
     }
 
@@ -509,10 +509,10 @@ outer_pair_loop:
     inner_byte_offset = outer_byte_offset;
 
 inner_pair_loop:
-    delta_a = *(float *)((char *)g_FtSegmentIntersectionSecondCoordinates + outer_byte_offset) -
-              *(float *)((char *)g_FtSegmentIntersectionSecondCoordinates + inner_byte_offset);
-    delta_b = *(float *)((char *)g_FtSegmentIntersectionCoordinates + outer_byte_offset) -
-              *(float *)((char *)g_FtSegmentIntersectionCoordinates + inner_byte_offset);
+    delta_a = *(float *)((char *)g_sim_segment_intersection_second_coordinates + outer_byte_offset) -
+              *(float *)((char *)g_sim_segment_intersection_second_coordinates + inner_byte_offset);
+    delta_b = *(float *)((char *)g_sim_segment_intersection_coordinates + outer_byte_offset) -
+              *(float *)((char *)g_sim_segment_intersection_coordinates + inner_byte_offset);
     /* The segment scratch is dead here and carries the candidate distance. */
     local_14 = delta_a * delta_a + delta_b * delta_b;
     if (local_10 < local_14) {
@@ -535,10 +535,10 @@ advance_outer_pair:
     }
 
 compute_angle:
-    delta_b = g_FtSegmentIntersectionCoordinates[best_outer_index] -
-              g_FtSegmentIntersectionCoordinates[best_inner_index];
-    delta_a = g_FtSegmentIntersectionSecondCoordinates[best_outer_index] -
-              g_FtSegmentIntersectionSecondCoordinates[best_inner_index];
+    delta_b = g_sim_segment_intersection_coordinates[best_outer_index] -
+              g_sim_segment_intersection_coordinates[best_inner_index];
+    delta_a = g_sim_segment_intersection_second_coordinates[best_outer_index] -
+              g_sim_segment_intersection_second_coordinates[best_inner_index];
     g_FtObservedAbsoluteData_0054F90C = (float)atan2((double)delta_b, (double)delta_a);
     return 1;
 }

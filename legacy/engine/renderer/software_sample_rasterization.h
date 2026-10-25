@@ -129,20 +129,20 @@ extern int32_t g_FtRasterSampleDeltaA;
 extern int32_t g_FtRasterSampleDeltaB;
 
 /* These eight words are consumed by the runtime ASM kernels. */
-extern int32_t g_FtRasterSampleEdgeX0[8];
+extern int32_t g_render_raster_sample_edge_x0[8];
 extern unsigned char g_FtObservedAbsoluteData_0051AA80[36];
 
-extern FtAddress32 g_FtRasterSampleTriangleSource;
-extern FtAddress32 g_FtRasterSampleFramebufferCursor;
-extern int32_t g_FtRasterSampleMinimumX;
-extern int32_t g_FtRasterSampleMaximumX;
-extern uint32_t g_FtRendererMirrorViewportTopFixed8;
-extern uint32_t g_FtRendererMirrorViewportBottomFixed8;
-extern uint32_t g_FtRendererMirrorViewportLeftFixed8;
-extern uint32_t g_FtRendererMirrorViewportRightFixed8;
-extern int32_t g_FtRendererMirrorViewportLeft;
-extern uint32_t g_FtRendererMirrorPitch;
-extern FtAddress32 g_FtRendererMirrorBuffer;
+extern FtAddress32 g_render_raster_sample_triangle_source;
+extern FtAddress32 g_render_raster_sample_framebuffer_cursor;
+extern int32_t g_render_raster_sample_minimum_x;
+extern int32_t g_render_raster_sample_maximum_x;
+extern uint32_t g_render_mirror_viewport_top_fixed8;
+extern uint32_t g_render_mirror_viewport_bottom_fixed8;
+extern uint32_t g_render_mirror_viewport_left_fixed8;
+extern uint32_t g_render_mirror_viewport_right_fixed8;
+extern int32_t g_render_mirror_viewport_left;
+extern uint32_t g_render_mirror_pitch;
+extern FtAddress32 g_render_mirror_buffer;
 
 extern FtAddress32 ft_render_allocate_memory_if_nonzero(uint32_t size);
 extern void ft_render_free_memory_if_nonzero(FtAddress32 allocation);

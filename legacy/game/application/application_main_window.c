@@ -29,29 +29,29 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR command_line, i
     (void)command_line;
     (void)show_command;
 
-    g_FtDirectPlayApplicationGuidPointer = &g_FtDirectPlayApplicationGuid;
-    g_FtApplicationInstanceHandle = (FtAddress32)(uintptr_t)instance;
-    g_FtMainWindowCursor = (FtAddress32)(uintptr_t)LoadCursorA(0, IDC_ARROW);
+    g_direct_play_application_guid_pointer = &g_FtDirectPlayApplicationGuid;
+    g_application_instance_handle = (FtAddress32)(uintptr_t)instance;
+    g_app_main_window_cursor = (FtAddress32)(uintptr_t)LoadCursorA(0, IDC_ARROW);
 
     locals.window_class.cbClsExtra = 0;
     locals.window_class.cbWndExtra = 0;
-    locals.window_class.hInstance = (HINSTANCE)(uintptr_t)g_FtApplicationInstanceHandle;
+    locals.window_class.hInstance = (HINSTANCE)(uintptr_t)g_application_instance_handle;
     locals.window_class.style = CS_DBLCLKS;
     locals.window_class.lpfnWndProc = ft_app_main_window_proc;
     locals.window_class.hIcon = LoadIconA(0, IDI_APPLICATION);
-    locals.window_class.hCursor = (HCURSOR)(uintptr_t)g_FtMainWindowCursor;
+    locals.window_class.hCursor = (HCURSOR)(uintptr_t)g_app_main_window_cursor;
     locals.window_class.hbrBackground = (HBRUSH)GetStockObject(BLACK_BRUSH);
     locals.window_class.lpszMenuName = 0;
-    locals.window_class.lpszClassName = g_FtApplicationWindowClassName;
+    locals.window_class.lpszClassName = g_application_window_class_name;
 
     if ((((FtRegisterClassAAsIntProc)RegisterClassA)(&locals.window_class) & 0xffff) == 0) {
         return 0;
     }
 
-    g_FtHighResolutionTimerAvailable =
-        (unsigned long)QueryPerformanceFrequency(&g_FtPerformanceCounterFrequency) >= 1;
-    if (g_FtHighResolutionTimerAvailable == 1) {
-        QueryPerformanceCounter(&g_FtPerformanceCounterOrigin);
+    g_app_high_resolution_timer_available =
+        (unsigned long)QueryPerformanceFrequency(&g_app_performance_counter_frequency) >= 1;
+    if (g_app_high_resolution_timer_available == 1) {
+        QueryPerformanceCounter(&g_app_performance_counter_origin);
     } else {
         timeBeginPeriod(1);
     }
@@ -67,7 +67,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR command_line, i
     translate_proc = TranslateMessage;
 
     for (;;) {
-        if (g_FtApplicationWindowActive != 0) {
+        if (g_application_window_active != 0) {
             if (peek_proc(&locals.message, 0, 0, 0, PM_NOREMOVE)) {
                 if (!get_proc(&locals.message, 0, 0, 0)) {
                     return (int)locals.message.wParam;
@@ -95,26 +95,26 @@ long ft_app_idle_frame_dispatch(void)
     long phase;
     long shutdown_completed;
 
-    phase = g_FtApplicationLifecyclePhase;
+    phase = g_application_lifecycle_phase;
     if (phase != 0) {
         goto dispatch_active_phase;
     }
-    if (g_FtApplicationInitializationDispatched != 0) {
+    if (g_application_initialization_dispatched != 0) {
         goto dispatch_active_phase;
     }
 
-    g_FtApplicationInitializationDispatched = 1;
-    g_FtApplicationClockMilliseconds = ft_app_read_application_clock_milliseconds();
+    g_application_initialization_dispatched = 1;
+    g_application_clock_milliseconds = ft_app_read_application_clock_milliseconds();
     ft_app_initialize_game_lifecycle();
-    g_FtApplicationLifecyclePhase = 1;
+    g_application_lifecycle_phase = 1;
 
 return_active:
     return 1;
 
 dispatch_active_phase:
-    shutdown_completed = g_FtApplicationShutdownCompleted;
+    shutdown_completed = g_application_shutdown_completed;
     if (phase == 1 && shutdown_completed == 0) {
-        g_FtApplicationClockMilliseconds = ft_app_read_application_clock_milliseconds();
+        g_application_clock_milliseconds = ft_app_read_application_clock_milliseconds();
         ft_app_run_game_frame();
         return 1;
     }
@@ -123,13 +123,13 @@ dispatch_active_phase:
         goto return_active;
     }
 
-    g_FtApplicationClockMilliseconds = ft_app_read_application_clock_milliseconds();
+    g_application_clock_milliseconds = ft_app_read_application_clock_milliseconds();
     ft_app_shutdown_game_lifecycle();
     ft_platform_shutdown_memory_subsystem();
-    if (g_FtHighResolutionTimerAvailable == 0) {
+    if (g_app_high_resolution_timer_available == 0) {
         timeEndPeriod(1);
     }
-    g_FtApplicationShutdownCompleted = 1;
+    g_application_shutdown_completed = 1;
     return 0;
 }
 
@@ -138,7 +138,7 @@ LRESULT CALLBACK ft_app_main_window_proc(HWND window, UINT message, WPARAM wpara
 {
     switch (message) {
     case WM_DESTROY:
-        if (g_FtGraphicsModeSwitchInProgress == 0) {
+        if (g_graphics_mode_switch_in_progress == 0) {
             ft_app_shutdown_graphics_and_input();
             PostQuitMessage(0);
         }
@@ -146,26 +146,26 @@ LRESULT CALLBACK ft_app_main_window_proc(HWND window, UINT message, WPARAM wpara
 
     case WM_MOVE:
     case WM_SIZE:
-        if (g_FtFullscreenGraphicsModeEnabled != 0) {
-            SetRect((RECT *)g_FtMainWindowClientRectangle, 0, 0,
+        if (g_app_fullscreen_graphics_mode_enabled != 0) {
+            SetRect((RECT *)g_app_main_window_client_rectangle, 0, 0,
                     GetSystemMetrics(0), GetSystemMetrics(1));
         } else {
-            GetClientRect(window, (RECT *)g_FtMainWindowClientRectangle);
-            ClientToScreen(window, (POINT *)g_FtMainWindowClientRectangle);
-            ClientToScreen(window, (POINT *)(g_FtMainWindowClientRectangle + 2));
+            GetClientRect(window, (RECT *)g_app_main_window_client_rectangle);
+            ClientToScreen(window, (POINT *)g_app_main_window_client_rectangle);
+            ClientToScreen(window, (POINT *)(g_app_main_window_client_rectangle + 2));
         }
         break;
 
     case WM_ACTIVATEAPP:
-        g_FtApplicationWindowActive = wparam;
+        g_application_window_active = wparam;
         break;
 
     case WM_SETCURSOR:
-        if (g_FtFullscreenGraphicsModeEnabled != 0) {
+        if (g_app_fullscreen_graphics_mode_enabled != 0) {
             SetCursor(NULL);
             return 1;
         }
-        SetCursor((HCURSOR)(uintptr_t)g_FtMainWindowCursor);
+        SetCursor((HCURSOR)(uintptr_t)g_app_main_window_cursor);
         return 1;
 
     case WM_CREATE:
@@ -173,17 +173,17 @@ LRESULT CALLBACK ft_app_main_window_proc(HWND window, UINT message, WPARAM wpara
         return 0;
 
     case WM_SYSKEYUP:
-        if (wparam == 13 && g_FtApplicationSubsystemsInitialized == 1) {
-            g_FtGraphicsModeSwitchInProgress = 1;
+        if (wparam == 13 && g_application_subsystems_initialized == 1) {
+            g_graphics_mode_switch_in_progress = 1;
             ft_platform_release_direct_input();
             ft_render_shutdown_graphics_backend();
-            DestroyWindow((HWND)(uintptr_t)g_FtMainWindow);
-            g_FtFullscreenGraphicsModeEnabled =
-                g_FtFullscreenGraphicsModeEnabled == 0;
+            DestroyWindow((HWND)(uintptr_t)g_game_main_window);
+            g_app_fullscreen_graphics_mode_enabled =
+                g_app_fullscreen_graphics_mode_enabled == 0;
             ft_render_initialize_graphics_backend();
             ft_platform_initialize_direct_input(FT_DIRECTINPUT_ORIGINAL_REPEAT_DELAY_MS,
                                   FT_DIRECTINPUT_ORIGINAL_REPEAT_INTERVAL_MS);
-            g_FtGraphicsModeSwitchInProgress = 0;
+            g_graphics_mode_switch_in_progress = 0;
         }
         break;
     }
@@ -199,24 +199,24 @@ long ft_app_read_application_clock_milliseconds(void)
     if (ft_harness_is_active())
         return ft_harness_read_clock_ms();
 
-    if (g_FtHighResolutionTimerAvailable == 1) {
-        QueryPerformanceCounter(&g_FtPerformanceCounterSample);
-        sample = (unsigned long)(((g_FtPerformanceCounterSample.QuadPart -
-            g_FtPerformanceCounterOrigin.QuadPart) * 1000) /
-            g_FtPerformanceCounterFrequency.QuadPart);
+    if (g_app_high_resolution_timer_available == 1) {
+        QueryPerformanceCounter(&g_app_performance_counter_sample);
+        sample = (unsigned long)(((g_app_performance_counter_sample.QuadPart -
+            g_app_performance_counter_origin.QuadPart) * 1000) /
+            g_app_performance_counter_frequency.QuadPart);
     } else {
         sample = timeGetTime();
     }
 
-    if (g_FtPreviousApplicationTimerSample == 0) {
-        g_FtPreviousApplicationTimerSample = sample;
+    if (g_app_previous_application_timer_sample == 0) {
+        g_app_previous_application_timer_sample = sample;
     }
-    if (g_FtApplicationWindowActive != 0) {
-        g_FtActiveApplicationMilliseconds +=
-            sample - g_FtPreviousApplicationTimerSample;
+    if (g_application_window_active != 0) {
+        g_app_active_application_milliseconds +=
+            sample - g_app_previous_application_timer_sample;
     }
-    g_FtPreviousApplicationTimerSample = sample;
-    return (long)g_FtActiveApplicationMilliseconds;
+    g_app_previous_application_timer_sample = sample;
+    return (long)g_app_active_application_milliseconds;
 }
 
 /* Origine : 0x00412440 InitializeApplicationSubsystems. */
@@ -232,7 +232,7 @@ int ft_app_initialize_application_subsystems(void)
         goto initialization_failed;
     }
 
-    g_FtApplicationSubsystemsInitialized = 1;
+    g_application_subsystems_initialized = 1;
     return 1;
 
 initialization_failed:
@@ -242,7 +242,7 @@ initialization_failed:
 /* Origine : 0x00412470 RequestMainWindowClose. */
 void ft_app_request_main_window_close(void)
 {
-    PostMessageA((HWND)(uintptr_t)g_FtMainWindow, WM_CLOSE, 0, 0);
+    PostMessageA((HWND)(uintptr_t)g_game_main_window, WM_CLOSE, 0, 0);
 }
 
 /* Origine : 0x00412490 ShutdownGraphicsAndInput. */
@@ -263,52 +263,52 @@ int ft_app_shutdown_graphics_and_input(void)
  * belong to this file; their array sizes are the gaps to the next datum.
  * 0x00493704 and 0x00493710 are read by no routine.
  */
-// GLOBAL: FUNWIN 0x00493700
-long g_FtHighResolutionTimerAvailable = 0;
+/* Origine : 0x00493700 g_FtHighResolutionTimerAvailable. */
+long g_app_high_resolution_timer_available = 0;
 // GLOBAL: FUNWIN 0x00493704
 long g_FtObservedAbsoluteData_00493704 = 1;
-// GLOBAL: FUNWIN 0x00493708
-int32_t g_FtFullscreenGraphicsModeEnabled = 1;
-// GLOBAL: FUNWIN 0x0049370C
-long g_FtGraphicsModeSwitchInProgress = 0;
+/* Origine : 0x00493708 g_FtFullscreenGraphicsModeEnabled. */
+int32_t g_app_fullscreen_graphics_mode_enabled = 1;
+/* Origine : 0x0049370C g_FtGraphicsModeSwitchInProgress. */
+long g_graphics_mode_switch_in_progress = 0;
 // GLOBAL: FUNWIN 0x00493710
 long g_FtObservedAbsoluteData_00493710 = 0;
-// GLOBAL: FUNWIN 0x00493714
-long g_FtApplicationLifecyclePhase = 0;
-// GLOBAL: FUNWIN 0x00493718
-FtAddress32 g_FtSoundWindow = 0;
-// GLOBAL: FUNWIN 0x0049371C
-long g_FtApplicationClockMilliseconds = 0;
-// GLOBAL: FUNWIN 0x00493720
-char g_FtApplicationWindowClassName[56] = "Fun Tracks";
-// GLOBAL: FUNWIN 0x00493758
-char g_FtApplicationWindowTitle[52] = "Fun Tracks";
-// GLOBAL: FUNWIN 0x0049378C
-unsigned long g_FtActiveApplicationMilliseconds = 0;
-// GLOBAL: FUNWIN 0x00493790
-long g_FtApplicationInitializationDispatched = 0;
-// GLOBAL: FUNWIN 0x00493794
-long g_FtApplicationShutdownCompleted = 0;
-// GLOBAL: FUNWIN 0x00493798
-unsigned long g_FtPreviousApplicationTimerSample = 0;
+/* Origine : 0x00493714 g_FtApplicationLifecyclePhase. */
+long g_application_lifecycle_phase = 0;
+/* Origine : 0x00493718 g_FtSoundWindow. */
+FtAddress32 g_sound_window = 0;
+/* Origine : 0x0049371C g_FtApplicationClockMilliseconds. */
+long g_application_clock_milliseconds = 0;
+/* Origine : 0x00493720 g_FtApplicationWindowClassName. */
+char g_application_window_class_name[56] = "Fun Tracks";
+/* Origine : 0x00493758 g_FtApplicationWindowTitle. */
+char g_application_window_title[52] = "Fun Tracks";
+/* Origine : 0x0049378C g_FtActiveApplicationMilliseconds. */
+unsigned long g_app_active_application_milliseconds = 0;
+/* Origine : 0x00493790 g_FtApplicationInitializationDispatched. */
+long g_application_initialization_dispatched = 0;
+/* Origine : 0x00493794 g_FtApplicationShutdownCompleted. */
+long g_application_shutdown_completed = 0;
+/* Origine : 0x00493798 g_FtPreviousApplicationTimerSample. */
+unsigned long g_app_previous_application_timer_sample = 0;
 
-// GLOBAL: FUNWIN 0x004C5348
-LARGE_INTEGER g_FtPerformanceCounterFrequency;
+/* Origine : 0x004C5348 g_FtPerformanceCounterFrequency. */
+LARGE_INTEGER g_app_performance_counter_frequency;
 
-// GLOBAL: FUNWIN 0x004C5368
-LARGE_INTEGER g_FtPerformanceCounterOrigin;
+/* Origine : 0x004C5368 g_FtPerformanceCounterOrigin. */
+LARGE_INTEGER g_app_performance_counter_origin;
 
-// GLOBAL: FUNWIN 0x004C5378
-LARGE_INTEGER g_FtPerformanceCounterSample;
+/* Origine : 0x004C5378 g_FtPerformanceCounterSample. */
+LARGE_INTEGER g_app_performance_counter_sample;
 
-// GLOBAL: FUNWIN 0x004C5384
-long g_FtApplicationWindowActive;
+/* Origine : 0x004C5384 g_FtApplicationWindowActive. */
+long g_application_window_active;
 
-// GLOBAL: FUNWIN 0x004C5350
-long g_FtMainWindowClientRectangle[4];
+/* Origine : 0x004C5350 g_FtMainWindowClientRectangle. */
+long g_app_main_window_client_rectangle[4];
 
-// GLOBAL: FUNWIN 0x004C5360
-FtAddress32 g_FtMainWindowCursor;
+/* Origine : 0x004C5360 g_FtMainWindowCursor. */
+FtAddress32 g_app_main_window_cursor;
 
-// GLOBAL: FUNWIN 0x004C5390
-long g_FtApplicationSubsystemsInitialized;
+/* Origine : 0x004C5390 g_FtApplicationSubsystemsInitialized. */
+long g_application_subsystems_initialized;

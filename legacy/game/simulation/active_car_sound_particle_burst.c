@@ -3,4 +3,4 @@
 #include "simulation/car_simulation_runtime.h"
 
 /* Defined by game_lifecycle_graphics.c (0x00498068). */
-extern uint32_t g_FtActiveCarParticleResourceGrid[36];
+extern uint32_t g_app_active_car_particle_resource_grid[36];

@@ -1,33 +1,33 @@
 /* Initial car physics and race renderer resources (0x0041E730-0x0041F38D). Original file proven by its constant pool 0x00479950-0x00479987: its 0.0 (0x00479970) is a second copy after the one of the preceding file (0x004798A0). */
 #include "simulation/car_physics_initialization.h"
 
-// GLOBAL: FUNWIN 0x00553288
-double g_FtDynamicWorldReferencePosition0;
-// GLOBAL: FUNWIN 0x005532B8
-double g_FtDynamicWorldReferencePosition1;
-// GLOBAL: FUNWIN 0x005532C0
-double g_FtDynamicWorldReferencePosition2;
-// GLOBAL: FUNWIN 0x005A20C8
-double g_FtCarPhysicsAccumulator0;
-// GLOBAL: FUNWIN 0x005A20D8
-double g_FtCarPhysicsAccumulator1;
-// GLOBAL: FUNWIN 0x005A20E8
-double g_FtCarPhysicsAccumulator2;
+/* Origine : 0x00553288 g_FtDynamicWorldReferencePosition0. */
+double g_dynamic_world_reference_position0;
+/* Origine : 0x005532B8 g_FtDynamicWorldReferencePosition1. */
+double g_dynamic_world_reference_position1;
+/* Origine : 0x005532C0 g_FtDynamicWorldReferencePosition2. */
+double g_dynamic_world_reference_position2;
+/* Origine : 0x005A20C8 g_FtCarPhysicsAccumulator0. */
+double g_car_physics_accumulator0;
+/* Origine : 0x005A20D8 g_FtCarPhysicsAccumulator1. */
+double g_car_physics_accumulator1;
+/* Origine : 0x005A20E8 g_FtCarPhysicsAccumulator2. */
+double g_car_physics_accumulator2;
 
 #define FT_INITIAL_HEIGHT_OFFSET 1400.0
 #define FT_PROJECTION_SCALE -0.5
 #define FT_ARENA_ALLOCATED_BYTES g_FtArenaAllocatedByteCountByOffset494960
 #define FT_MAIN_MEMORY_ARENA g_FtMainMemoryArenaByOffset55307C
-#define FT_ACTIVE_CAR_COUNT g_FtActiveCarCount
-#define FT_CAR_AUXILIARY_BASE g_FtCarAuxiliaryStateBase
-#define FT_CAR_STATE_BASE g_FtCarStateBase
-#define FT_WORLD_REFERENCE_0 g_FtDynamicWorldReferencePosition0
-#define FT_WORLD_REFERENCE_1 g_FtDynamicWorldReferencePosition1
-#define FT_WORLD_REFERENCE_2 g_FtDynamicWorldReferencePosition2
-#define FT_PHYSICS_ACCUMULATOR_0 g_FtCarPhysicsAccumulator0
-#define FT_PHYSICS_ACCUMULATOR_1 g_FtCarPhysicsAccumulator1
-#define FT_PHYSICS_ACCUMULATOR_2 g_FtCarPhysicsAccumulator2
-#define FT_DISTANCE_GATE_FLAG g_FtDynamicWorldObjectDistanceGateFlag
+#define FT_ACTIVE_CAR_COUNT g_sim_active_car_count
+#define FT_CAR_AUXILIARY_BASE g_car_auxiliary_state_base
+#define FT_CAR_STATE_BASE g_car_state_base
+#define FT_WORLD_REFERENCE_0 g_dynamic_world_reference_position0
+#define FT_WORLD_REFERENCE_1 g_dynamic_world_reference_position1
+#define FT_WORLD_REFERENCE_2 g_dynamic_world_reference_position2
+#define FT_PHYSICS_ACCUMULATOR_0 g_car_physics_accumulator0
+#define FT_PHYSICS_ACCUMULATOR_1 g_car_physics_accumulator1
+#define FT_PHYSICS_ACCUMULATOR_2 g_car_physics_accumulator2
+#define FT_DISTANCE_GATE_FLAG g_dynamic_world_object_distance_gate_flag
 #define FT_AUXILIARY_AT(byte_offset) \
     (*(FtInitialCarAuxiliaryState *)((uint8_t *)(uintptr_t) \
         FT_CAR_AUXILIARY_BASE + (byte_offset)))
@@ -146,9 +146,9 @@ void ft_sim_initialize_race_renderer_resources(void)
     long column;
     long remaining;
     long pixel_offset;
-    if (g_FtRaceRenderConfigurationIndex == 0) {
-        primary_picture = g_FtSPanGfxPicData;
-        signs_picture = g_FtSSignsPicData;
+    if (g_race_render_configuration_index == 0) {
+        primary_picture = g_app_s_pan_gfx_pic_data;
+        signs_picture = g_app_s_signs_pic_data;
         (*(FtAddress32 *)(g_FtObservedAbsoluteData_00563BD0 + 0xc)) = primary_picture;
         (*(FtAddress32 *)(g_FtObservedAbsoluteData_00563BD0 + 0x8)) = primary_picture;
         FT_RACE_RENDERER_DESCRIPTOR_BASE = (FtAddress32)(uintptr_t)g_FtObservedAbsoluteData_00497C08;
@@ -158,9 +158,9 @@ void ft_sim_initialize_race_renderer_resources(void)
         /* This position keeps the preceding picture loads first in MSVC 4.2. */
         g_FtObservedAbsoluteData_00563D94 = (long *)g_FtObservedAbsoluteData_004974D8;
     }
-    if (g_FtRaceRenderConfigurationIndex == 1) {
-        primary_picture = g_FtNPanGfxPicData;
-        signs_picture = g_FtNSignsPicData;
+    if (g_race_render_configuration_index == 1) {
+        primary_picture = g_app_n_pan_gfx_pic_data;
+        signs_picture = g_app_n_signs_pic_data;
         (*(FtAddress32 *)(g_FtObservedAbsoluteData_00563BD0 + 0xc)) = primary_picture;
         (*(FtAddress32 *)(g_FtObservedAbsoluteData_00563BD0 + 0x8)) = primary_picture;
         FT_RACE_RENDERER_DESCRIPTOR_BASE = (FtAddress32)(uintptr_t)g_FtObservedAbsoluteData_00497C78;
@@ -169,11 +169,11 @@ void ft_sim_initialize_race_renderer_resources(void)
         (*(FtAddress32 *)(g_FtObservedAbsoluteData_00563D44 + 0xc)) = signs_picture;
         g_FtObservedAbsoluteData_00563D94 = (long *)g_FtObservedAbsoluteData_00497718;
     }
-    if (g_FtRaceRenderConfigurationIndex == 2) {
-        primary_picture = g_FtHPan1PicData;
-        signs_picture = g_FtHSignsPicData;
+    if (g_race_render_configuration_index == 2) {
+        primary_picture = g_app_h_pan1_pic_data;
+        signs_picture = g_app_h_signs_pic_data;
         (*(FtAddress32 *)(g_FtObservedAbsoluteData_00563BD0 + 0xc)) = primary_picture;
-        (*(FtAddress32 *)(g_FtObservedAbsoluteData_00563BD0 + 0x8)) = g_FtHPan2PicData;
+        (*(FtAddress32 *)(g_FtObservedAbsoluteData_00563BD0 + 0x8)) = g_app_h_pan2_pic_data;
         (*(FtAddress32 *)(g_FtObservedAbsoluteData_00563D44 + 0xc)) = signs_picture;
         (*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x8)) = 256;
         g_FtObservedAbsoluteData_00563D94 = (long *)g_FtObservedAbsoluteData_00497958;
@@ -272,7 +272,7 @@ void ft_sim_initialize_race_renderer_resources(void)
         command[6] = 0;
         command[7] = 0;
         command[4] = (descriptor[135] * row + descriptor[133]) * 227 +
-            descriptor[132] + (long)g_FtNPanGfxPicData + 846;
+            descriptor[132] + (long)g_app_n_pan_gfx_pic_data + 846;
         ++row;
         g_FtObservedAbsoluteData_005285E0[(0x00528650 - 0x005285E0) / 4 + row] =
             (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
@@ -305,7 +305,7 @@ void ft_sim_initialize_race_renderer_resources(void)
         command[5] = 256;
         command[6] = 0;
         command[7] = 0;
-        command[4] = (long)g_FtSystemGraphicsData + pixel_offset + 21553;
+        command[4] = (long)g_app_system_graphics_data + pixel_offset + 21553;
         *output =
             (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
         ++output;
@@ -322,7 +322,7 @@ void ft_sim_initialize_race_renderer_resources(void)
             command[5] = 256;
             command[6] = 0;
             command[7] = 0;
-            command[4] = (long)g_FtSystemGraphicsData + pixel_offset + 846;
+            command[4] = (long)g_app_system_graphics_data + pixel_offset + 846;
             *output =
                 (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
             ++output;
@@ -342,7 +342,7 @@ void ft_sim_initialize_race_renderer_resources(void)
             command[5] = 227;
             command[6] = 0;
             command[7] = 0;
-            command[4] = (long)g_FtNPanGfxPicData + pixel_offset + 32408;
+            command[4] = (long)g_app_n_pan_gfx_pic_data + pixel_offset + 32408;
             *output =
                 (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
             ++output;
@@ -362,7 +362,7 @@ void ft_sim_initialize_race_renderer_resources(void)
             command[5] = 227;
             command[6] = 0;
             command[7] = 0;
-            command[4] = (long)g_FtNPanGfxPicData + pixel_offset + 929;
+            command[4] = (long)g_app_n_pan_gfx_pic_data + pixel_offset + 929;
             *output =
                 (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
             ++output;
@@ -376,7 +376,7 @@ void ft_sim_initialize_race_renderer_resources(void)
     command[5] = 227;
     command[6] = 0;
     command[7] = 0;
-    command[4] = (long)g_FtNPanGfxPicData + 32399;
+    command[4] = (long)g_app_n_pan_gfx_pic_data + 32399;
     g_FtObservedAbsoluteData_005285E0[131] =
         (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
     command[1] = 7;
@@ -384,7 +384,7 @@ void ft_sim_initialize_race_renderer_resources(void)
     command[5] = 256;
     command[6] = 0;
     command[7] = 0;
-    command[4] = (long)g_FtHPan2PicData + 1071;
+    command[4] = (long)g_app_h_pan2_pic_data + 1071;
     g_FtObservedAbsoluteData_005285E0[132] =
         (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
     command[1] = 17;
@@ -392,7 +392,7 @@ void ft_sim_initialize_race_renderer_resources(void)
     command[5] = 227;
     command[6] = 0;
     command[7] = 0;
-    command[4] = (long)g_FtNPanGfxPicData + 47844;
+    command[4] = (long)g_app_n_pan_gfx_pic_data + 47844;
     g_FtObservedAbsoluteData_005285E0[133] =
         (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
     command[1] = 153;
@@ -400,7 +400,7 @@ void ft_sim_initialize_race_renderer_resources(void)
     command[5] = 256;
     command[6] = 0;
     command[7] = 0;
-    command[4] = (long)g_FtSystemGraphicsData + 49486;
+    command[4] = (long)g_app_system_graphics_data + 49486;
     g_FtObservedAbsoluteData_005285E0[109] =
         (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
     command[1] = 28;
@@ -408,7 +408,7 @@ void ft_sim_initialize_race_renderer_resources(void)
     command[5] = 256;
     command[6] = 0;
     command[7] = 0;
-    command[4] = (long)g_FtSystemGraphicsData + 1050;
+    command[4] = (long)g_app_system_graphics_data + 1050;
     g_FtObservedAbsoluteData_005285E0[130] =
         (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
     command[1] = 89;
@@ -416,7 +416,7 @@ void ft_sim_initialize_race_renderer_resources(void)
     command[5] = 242;
     command[6] = 11264;
     command[7] = 10752;
-    command[4] = (long)g_FtSystemGraphics2Data + 999;
+    command[4] = (long)g_app_system_graphics2_data + 999;
     g_FtObservedAbsoluteData_005285E0[110] =
         (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
     command[1] = 89;
@@ -424,7 +424,7 @@ void ft_sim_initialize_race_renderer_resources(void)
     command[5] = 242;
     command[6] = 11264;
     command[7] = 10752;
-    command[4] = (long)g_FtSystemGraphics2Data + 22142;
+    command[4] = (long)g_app_system_graphics2_data + 22142;
     g_FtObservedAbsoluteData_005285E0[111] =
         (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
     command[1] = 89;
@@ -432,7 +432,7 @@ void ft_sim_initialize_race_renderer_resources(void)
     command[5] = 242;
     command[6] = 11264;
     command[7] = 10752;
-    command[4] = (long)g_FtSystemGraphics2Data + 22231;
+    command[4] = (long)g_app_system_graphics2_data + 22231;
     g_FtObservedAbsoluteData_005285E0[112] =
         (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
     output = g_FtObservedAbsoluteData_005285E0 + 118;
@@ -443,7 +443,7 @@ void ft_sim_initialize_race_renderer_resources(void)
         command[5] = 207;
         command[6] = 7680;
         command[7] = 13056;
-        command[4] = (long)g_FtPokalPicData + pixel_offset + 846;
+        command[4] = (long)g_app_pokal_pic_data + pixel_offset + 846;
         *output =
             (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
         ++output;
@@ -457,7 +457,7 @@ void ft_sim_initialize_race_renderer_resources(void)
         command[5] = 207;
         command[6] = 7680;
         command[7] = 12032;
-        command[4] = (long)g_FtPokalPicData + pixel_offset + 22167;
+        command[4] = (long)g_app_pokal_pic_data + pixel_offset + 22167;
         *output =
             (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
         ++output;
@@ -474,7 +474,7 @@ void ft_sim_initialize_race_renderer_resources(void)
         command[5] = 207;
         command[6] = 8704;
         command[7] = 17408;
-        command[4] = (long)g_FtPokalPicData + pixel_offset + 41625;
+        command[4] = (long)g_app_pokal_pic_data + pixel_offset + 41625;
         *output =
             (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
         ++output;
@@ -488,7 +488,7 @@ void ft_sim_initialize_race_renderer_resources(void)
         command[5] = 207;
         command[6] = 7680;
         command[7] = 11776;
-        command[4] = (long)g_FtPokalPicData + pixel_offset + 69777;
+        command[4] = (long)g_app_pokal_pic_data + pixel_offset + 69777;
         *output =
             (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
         ++output;

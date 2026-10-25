@@ -86,9 +86,9 @@ long ft_app_exchange_direct_play_session(long *session_state, unsigned char *ses
         message_size = 1024;
         g_FtSessionCounter5C3228[0] = 0;
         ft_net_refresh_direct_play_player_list();
-        remaining_players = g_FtActiveDirectPlayPlayerCount;
+        remaining_players = g_net_active_direct_play_player_count;
         if (remaining_players > 0) {
-            player_flags = g_FtActiveDirectPlayPlayerFlags;
+            player_flags = g_net_active_direct_play_player_flags;
             do {
                 if (*player_flags == 1) {
                     active_flag_count++;
@@ -103,7 +103,7 @@ long ft_app_exchange_direct_play_session(long *session_state, unsigned char *ses
         }
         session_state[3] = active_flag_count;
         active_player_index = 0;
-        if (g_FtActiveDirectPlayPlayerCount > 0) {
+        if (g_net_active_direct_play_player_count > 0) {
             do {
                 next_player_index = active_player_index + 1;
                 *(long *)g_FtObservedAbsoluteData_004BFB50 = 1;
@@ -111,7 +111,7 @@ long ft_app_exchange_direct_play_session(long *session_state, unsigned char *ses
                 message_size = 8;
                 ft_net_send_direct_play_message(active_player_index, g_FtObservedAbsoluteData_004BFB50, 8);
                 active_player_index = next_player_index;
-            } while (active_player_index < g_FtActiveDirectPlayPlayerCount);
+            } while (active_player_index < g_net_active_direct_play_player_count);
         }
 
         roster_packet.message_type = 6;
@@ -151,14 +151,14 @@ long ft_app_exchange_direct_play_session(long *session_state, unsigned char *ses
         } while (roster_destination < roster_packet.player_fields_1c);
 
         active_player_index = 0;
-        if (g_FtActiveDirectPlayPlayerCount > 0) {
+        if (g_net_active_direct_play_player_count > 0) {
             do {
-                if (g_FtActiveDirectPlayPlayerFlags[active_player_index] == 1) {
+                if (g_net_active_direct_play_player_flags[active_player_index] == 1) {
                     message_size = 244;
                     ft_net_send_direct_play_message(active_player_index, &roster_packet, 244);
                 }
                 active_player_index++;
-            } while (active_player_index < g_FtActiveDirectPlayPlayerCount);
+            } while (active_player_index < g_net_active_direct_play_player_count);
         }
 
         message_size = 1024;
@@ -186,7 +186,7 @@ roster_return:
         ft_net_refresh_direct_play_player_list();
         g_FtSessionValue5C322C[0] = 0;
         if (g_FtSessionCounter5C3228[0] > 5) {
-            active_player_count = g_FtActiveDirectPlayPlayerCount;
+            active_player_count = g_net_active_direct_play_player_count;
             g_FtSessionCounter5C3228[0] = 0;
             if (active_player_count > 0) {
                 name_source = (char *)session_record + 108;
@@ -214,7 +214,7 @@ roster_return:
                     ft_net_send_direct_play_message(g_FtSessionSelectedEntry5C31AC,
                                           &selection_packet, 27);
                     active_player_index++;
-                } while (active_player_index < g_FtActiveDirectPlayPlayerCount);
+                } while (active_player_index < g_net_active_direct_play_player_count);
             }
         }
         return 0;
@@ -252,11 +252,11 @@ void ft_app_process_multiplayer_sync_stage2(void *state, void *session_state)
         *(long *)g_FtObservedAbsoluteData_004C0B50 = 8;
         message_size = 4;
         i = 0;
-        if (g_FtActiveDirectPlayPlayerCount > 0) {
+        if (g_net_active_direct_play_player_count > 0) {
             do {
                 ft_net_send_direct_play_message(i, packet, message_size);
                 ++i;
-            } while (i < g_FtActiveDirectPlayPlayerCount);
+            } while (i < g_net_active_direct_play_player_count);
         }
         FT_LONG_AT(state, 8) = 2;
     }
@@ -338,9 +338,9 @@ void ft_app_process_multiplayer_sync_stage3(void *state)
     if (*(long *)state == 3) {
         player = 0;
         (*(long *)g_FtObservedAbsoluteData_004C1B50) = 0;
-        if (g_FtActiveDirectPlayPlayerCount > 0) {
+        if (g_net_active_direct_play_player_count > 0) {
             do {
-                if (g_FtActiveDirectPlayPlayerFlags[player] != 0) {
+                if (g_net_active_direct_play_player_flags[player] != 0) {
                     player_index = player;
                     message_size = 1024;
                     if (ft_net_receive_direct_play_message(
@@ -364,30 +364,30 @@ void ft_app_process_multiplayer_sync_stage3(void *state)
                     }
                 }
                 ++player;
-            } while (g_FtActiveDirectPlayPlayerCount > player);
+            } while (g_net_active_direct_play_player_count > player);
         }
 
         ready_count = 0;
-        for (player = 0; player < g_FtActiveDirectPlayPlayerCount; ++player) {
+        for (player = 0; player < g_net_active_direct_play_player_count; ++player) {
             if (g_FtSessionEntryFlags5C3240[player] == 1) {
                 ++ready_count;
             }
         }
 
-        if (g_FtActiveDirectPlayPlayerCount == ready_count) {
+        if (g_net_active_direct_play_player_count == ready_count) {
             (*(long *)g_FtObservedAbsoluteData_004C1B50) = 10;
             message_size = 4;
             /* The scan index now holds the number of players scanned. */
             player_index = player;
-            for (player = 0; player < g_FtActiveDirectPlayPlayerCount; ++player) {
+            for (player = 0; player < g_net_active_direct_play_player_count; ++player) {
                 ft_net_send_direct_play_message(player, &(*(long *)g_FtObservedAbsoluteData_004C1B50), message_size);
             }
             *(long *)((unsigned char *)state + 8) = 3;
-            if (g_FtActiveDirectPlayPlayerCount > 0) {
+            if (g_net_active_direct_play_player_count > 0) {
                 long *flag = g_FtSessionEntryFlags5C3240;
                 long count;
                 /* Countdown form emits the original rep stosd. */
-                for (count = g_FtActiveDirectPlayPlayerCount; count > 0; --count) *flag++ = 0;
+                for (count = g_net_active_direct_play_player_count; count > 0; --count) *flag++ = 0;
             }
             return;
         }
@@ -441,9 +441,9 @@ void ft_app_process_multiplayer_sync_stage4(void *state)
     if (*(long *)state == 3) {
         player = 0;
         (*(long *)g_FtObservedAbsoluteData_004C2B50) = 0;
-        if (g_FtActiveDirectPlayPlayerCount > 0) {
+        if (g_net_active_direct_play_player_count > 0) {
             do {
-                if (g_FtActiveDirectPlayPlayerFlags[player] != 0) {
+                if (g_net_active_direct_play_player_flags[player] != 0) {
                     player_index = player;
                     message_size = 1024;
                     result = ft_net_receive_direct_play_message(
@@ -467,21 +467,21 @@ void ft_app_process_multiplayer_sync_stage4(void *state)
                     }
                 }
                 ++player;
-            } while (g_FtActiveDirectPlayPlayerCount > player);
+            } while (g_net_active_direct_play_player_count > player);
         }
 
         ready_count = 0;
-        for (player = 0; player < g_FtActiveDirectPlayPlayerCount; ++player) {
+        for (player = 0; player < g_net_active_direct_play_player_count; ++player) {
             if (g_FtSessionEntryFlags5C3240[player] == 1) {
                 ++ready_count;
             }
         }
 
-        if (g_FtActiveDirectPlayPlayerCount == ready_count) {
+        if (g_net_active_direct_play_player_count == ready_count) {
             (*(long *)g_FtObservedAbsoluteData_004C2B50) = 4;
             player_index = player;
             message_size = 4;
-            for (player = 0; player < g_FtActiveDirectPlayPlayerCount; ++player) {
+            for (player = 0; player < g_net_active_direct_play_player_count; ++player) {
                 ft_net_send_direct_play_message(player, &(*(long *)g_FtObservedAbsoluteData_004C2B50), message_size);
             }
             *(long *)((unsigned char *)state + 8) = 4;
@@ -556,12 +556,12 @@ void ft_app_update_multiplayer_sync_state_machine(
         FT_DWORD_AT(g_FtObservedAbsoluteData_004C3B50, 0) = 0;
         /* Preserve the original immediate zero store before the player loop. */
         player = 0;
-        if (g_FtActiveDirectPlayPlayerCount <= 0) {
+        if (g_net_active_direct_play_player_count <= 0) {
             return;
         }
 
         do {
-            if (g_FtActiveDirectPlayPlayerFlags[player] != 0) {
+            if (g_net_active_direct_play_player_flags[player] != 0) {
                 message_size = 1024;
                 player_index = player;
                 if (ft_net_receive_direct_play_message(
@@ -587,8 +587,8 @@ void ft_app_update_multiplayer_sync_state_machine(
                                 }
                                 packet_field = FT_WORD_AT(g_FtObservedAbsoluteData_005C3230, 8);
                                 if (packet_field != 0) {
-                                    g_FtPendingMultiplayerEventCode = packet_field;
-                                    g_FtPendingMultiplayerParticipantIndex =
+                                    g_app_pending_multiplayer_event_code = packet_field;
+                                    g_app_pending_multiplayer_participant_index =
                                         (short)ft_app_swap_zero_and_selected_session_entry_index(FT_WORD_AT(g_FtObservedAbsoluteData_005C3230, 10));
                                 }
                                 view = (unsigned char *)view_records + FT_VIEW_BYTE_OFFSET(entry_index);
@@ -672,7 +672,7 @@ void ft_app_update_multiplayer_sync_state_machine(
                 }
             }
             ++player;
-        } while (player < g_FtActiveDirectPlayPlayerCount);
+        } while (player < g_net_active_direct_play_player_count);
         return;
     }
 
@@ -712,8 +712,8 @@ void ft_app_update_multiplayer_sync_state_machine(
                     }
                     packet_field = FT_WORD_AT(g_FtObservedAbsoluteData_005C3230, 8);
                     if (packet_field != 0) {
-                        g_FtPendingMultiplayerEventCode = packet_field;
-                        g_FtPendingMultiplayerParticipantIndex =
+                        g_app_pending_multiplayer_event_code = packet_field;
+                        g_app_pending_multiplayer_participant_index =
                             (short)ft_app_swap_zero_and_selected_session_entry_index(FT_WORD_AT(g_FtObservedAbsoluteData_005C3230, 10));
                     }
                     view = (unsigned char *)view_records + FT_VIEW_BYTE_OFFSET(entry_index);
@@ -823,9 +823,9 @@ void ft_app_broadcast_multiplayer_session_state(
 
     if (session_state[0] == 3) {
         player_index = 0;
-        if (g_FtActiveDirectPlayPlayerCount > 0) {
+        if (g_net_active_direct_play_player_count > 0) {
             do {
-                if (g_FtActiveDirectPlayPlayerFlags[player_index] != 0) {
+                if (g_net_active_direct_play_player_flags[player_index] != 0) {
                     entry_index = 0;
                     if ((*(long *)(g_FtSessionRuntimeStatePartial5C30E0 + 0xc8)) > 0) {
                         header_source = session_table + 8;
@@ -840,10 +840,10 @@ void ft_app_broadcast_multiplayer_session_state(
                             FT_DWORD_AT(FT_PACKET, 32) = FT_DWORD_AT(header_source, 268);
                             FT_DWORD_AT(FT_PACKET, 28) = FT_DWORD_AT(header_source, 264);
                             FT_WORD_AT(FT_PACKET, 6) = (short)FT_DWORD_AT(header_source, 18492);
-                            if (g_FtPendingMultiplayerEventCode != 0) {
-                                FT_WORD_AT(FT_PACKET, 8) = (short)g_FtPendingMultiplayerEventCode;
+                            if (g_app_pending_multiplayer_event_code != 0) {
+                                FT_WORD_AT(FT_PACKET, 8) = (short)g_app_pending_multiplayer_event_code;
                                 FT_WORD_AT(FT_PACKET, 10) = (short)ft_app_swap_zero_and_selected_session_entry_index(
-                                    g_FtPendingMultiplayerParticipantIndex);
+                                    g_app_pending_multiplayer_participant_index);
                             } else {
                                 FT_WORD_AT(FT_PACKET, 8) = 0;
                             }
@@ -901,9 +901,9 @@ void ft_app_broadcast_multiplayer_session_state(
                     }
                 }
                 player_index++;
-            } while (player_index < g_FtActiveDirectPlayPlayerCount);
+            } while (player_index < g_net_active_direct_play_player_count);
         }
-        g_FtPendingMultiplayerEventCode = 0;
+        g_app_pending_multiplayer_event_code = 0;
     } else if (session_state[0] == 4) {
         FT_DWORD_AT(FT_PACKET, 0) = 5;
         FT_WORD_AT(FT_PACKET, 4) = (short)g_FtSessionValue5C322C[0];
@@ -914,10 +914,10 @@ void ft_app_broadcast_multiplayer_session_state(
         FT_DWORD_AT(FT_PACKET, 32) = FT_DWORD_AT(session_table, 276);
         FT_DWORD_AT(FT_PACKET, 28) = FT_DWORD_AT(session_table, 272);
         FT_WORD_AT(FT_PACKET, 6) = (short)FT_DWORD_AT(session_table, 18500);
-        if (g_FtPendingMultiplayerEventCode != 0) {
-            FT_WORD_AT(FT_PACKET, 8) = (short)g_FtPendingMultiplayerEventCode;
+        if (g_app_pending_multiplayer_event_code != 0) {
+            FT_WORD_AT(FT_PACKET, 8) = (short)g_app_pending_multiplayer_event_code;
             FT_WORD_AT(FT_PACKET, 10) = (short)ft_app_swap_zero_and_selected_session_entry_index(
-                g_FtPendingMultiplayerParticipantIndex);
+                g_app_pending_multiplayer_participant_index);
         } else {
             FT_WORD_AT(FT_PACKET, 8) = 0;
         }
@@ -967,7 +967,7 @@ void ft_app_broadcast_multiplayer_session_state(
         FT_BYTE_AT(FT_PACKET, 196) = FT_BYTE_AT(session_table, 1376);
         FT_BYTE_AT(FT_PACKET, 193) = FT_BYTE_AT(session_table, 1340);
         ft_net_send_direct_play_message(g_FtSessionSelectedEntry5C31AC, FT_PACKET, 198);
-        g_FtPendingMultiplayerEventCode = 0;
+        g_app_pending_multiplayer_event_code = 0;
     }
 
     entry_index = 0;

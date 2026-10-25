@@ -27,16 +27,16 @@ struct FtMemoryArenaAllocationTable {
 typedef void (__cdecl *FtRegisteredMemoryResourceReleaseCallback)(unsigned long resource_value);
 
 /* Storage stays in its established owner; these declarations create no data. */
-extern FtAddress32 g_FtMemoryArenaTable[256];
-extern long g_FtRegisteredMemoryResourcesInitialized[1];
-extern FtAddress32 g_FtRegisteredMemoryResourceName[200];
-extern unsigned long g_FtRegisteredMemoryResourceValue[200];
-extern unsigned short g_FtRegisteredMemoryResourceFreeIndices[200];
-extern unsigned long g_FtRegisteredMemoryResourceOwner[200];
-extern long g_FtRegisteredMemoryResourceActive[200];
-extern FtCodePtr32 g_FtRegisteredMemoryResourceReleaseCallback[200];
-extern unsigned long g_FtRegisteredMemoryResourceFlags[200];
-extern short g_FtRegisteredMemoryResourceFreeIndexCursor;
+extern FtAddress32 g_memory_arena_table[256];
+extern long g_diag_registered_memory_resources_initialized[1];
+extern FtAddress32 g_sys_registered_memory_resource_name[200];
+extern unsigned long g_sys_registered_memory_resource_value[200];
+extern unsigned short g_sys_registered_memory_resource_free_indices[200];
+extern unsigned long g_sys_registered_memory_resource_owner[200];
+extern long g_sys_registered_memory_resource_active[200];
+extern FtCodePtr32 g_sys_registered_memory_resource_release_callback[200];
+extern unsigned long g_sys_registered_memory_resource_flags[200];
+extern short g_sys_registered_memory_resource_free_index_cursor;
 extern FtAddress32 g_FtLftFontCleanupName5C5460;
 extern FtCodePtr32 g_FtLftFontCleanupCallback5C5464;
 extern long g_FtLftFontCleanupContext5C5468;

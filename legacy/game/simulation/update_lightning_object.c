@@ -98,7 +98,7 @@ void ft_sim_update_lightning_object(void *object_arg, int32_t index)
             FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[12] = 0x19000;
             FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[13] = 0x1000;
             FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[14] = (int32_t)(uintptr_t)
-                g_FtFlyingPartsSmokeFrames;
+                g_app_flying_parts_smoke_frames;
             FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[22] = 50;
             ft_sim_insert_dynamic_world_object(FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND);
             --fixed_count;
@@ -138,37 +138,37 @@ void ft_sim_update_lightning_object(void *object_arg, int32_t index)
     if ((*(int32_t *)(g_FtObservedAbsoluteData_0054F988 + 0x4)) == 1) {
         if (current_step == 0) {
             blend_result = ft_gfx_blend_rgb_palette_toward_color(
-                (uint8_t *)(uintptr_t)(g_FtLevelColorFileBuffer + 8), 255,
+                (uint8_t *)(uintptr_t)(g_level_color_file_buffer + 8), 255,
                 255, 255, 0.4, 0);
             ft_render_graphics_backend_dispatch30((uint32_t)(uintptr_t)blend_result);
         }
         if (current_step == 1) {
             blend_result = ft_gfx_blend_rgb_palette_toward_color(
-                (uint8_t *)(uintptr_t)(g_FtLevelColorFileBuffer + 8), 255,
+                (uint8_t *)(uintptr_t)(g_level_color_file_buffer + 8), 255,
                 255, 255, 0.8, 0);
             ft_render_graphics_backend_dispatch30((uint32_t)(uintptr_t)blend_result);
         }
         if (current_step == 2) {
             blend_result = ft_gfx_blend_rgb_palette_toward_color(
-                (uint8_t *)(uintptr_t)(g_FtLevelColorFileBuffer + 8), 255,
+                (uint8_t *)(uintptr_t)(g_level_color_file_buffer + 8), 255,
                 255, 255, 0.4, 0);
             ft_render_graphics_backend_dispatch30((uint32_t)(uintptr_t)blend_result);
         }
         if (current_step == 3) {
             blend_result = ft_gfx_blend_rgb_palette_toward_color(
-                (uint8_t *)(uintptr_t)(g_FtLevelColorFileBuffer + 8), 255,
+                (uint8_t *)(uintptr_t)(g_level_color_file_buffer + 8), 255,
                 255, 255, 0.0, 0);
             ft_render_graphics_backend_dispatch30((uint32_t)(uintptr_t)blend_result);
         }
         if (current_step == 4) {
             blend_result = ft_gfx_blend_rgb_palette_toward_color(
-                (uint8_t *)(uintptr_t)(g_FtLevelColorFileBuffer + 8), 34,
+                (uint8_t *)(uintptr_t)(g_level_color_file_buffer + 8), 34,
                 34, 49, 0.5, 0);
             ft_render_graphics_backend_dispatch30((uint32_t)(uintptr_t)blend_result);
         }
         if (current_step == 5) {
             blend_result = ft_gfx_blend_rgb_palette_toward_color(
-                (uint8_t *)(uintptr_t)(g_FtLevelColorFileBuffer + 8), 34,
+                (uint8_t *)(uintptr_t)(g_level_color_file_buffer + 8), 34,
                 34, 49, 0.5, 0);
             ft_render_graphics_backend_dispatch30((uint32_t)(uintptr_t)blend_result);
         }

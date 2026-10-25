@@ -158,24 +158,24 @@ void ft_sim_draw_debug_vector_endpoints(
     int16_t y,
     int8_t color);
 void ft_sim_draw_active_car_debug_bars(void);
-extern FtAddress32 g_FtIgnitionBitmapFontData;
+extern FtAddress32 g_sim_ignition_bitmap_font_data;
 
-extern long g_FtDebugIntegerOverlayRowY;
+extern long g_ui_debug_integer_overlay_row_y;
 extern long g_FtRaceParticipantCountByOffset5287F8;
-extern long g_FtSelectedTrackIndex;
-extern long g_FtActiveCarCount;
-extern char g_FtTrackRegionName[128];
-extern FtAddress32 g_FtRaceParticipantBase;
-extern FtAddress32 g_FtCarStateBase;
-extern FtAddress32 g_FtCarMotionBase;
+extern long g_app_selected_track_index;
+extern long g_sim_active_car_count;
+extern char g_track_region_name[128];
+extern FtAddress32 g_race_participant_base;
+extern FtAddress32 g_car_state_base;
+extern FtAddress32 g_car_motion_base;
 extern FtAddress32 g_FtWorkAllocationByOffset5C2DE8;
 extern FtAddress32 g_FtWorkAllocationByOffset5C2DF4;
 extern unsigned char g_FtObservedAbsoluteData_004C5488[120];
 extern unsigned char g_FtObservedAbsoluteData_005C2F20[12];
-extern short g_FtTrackInteractionConfiguration[92];
+extern short g_track_interaction_configuration[92];
 extern unsigned long g_FtObservedAbsoluteData_00493860[56];
-extern double g_FtCarMotionSlotWeights[30];
-extern int32_t g_FtSystemFontHandles[8];
+extern double g_car_motion_slot_weights[30];
+extern int32_t g_app_system_font_handles[8];
 
 extern void ft_track_find_next_valid_track_grid_entry(short entry_index, short side, short step);
 extern void ft_sim_update_active_car_simulation(long control_a, long control_b, long control_c, long control_d);

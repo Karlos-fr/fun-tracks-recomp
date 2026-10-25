@@ -24,13 +24,13 @@
  */
 void __cdecl ft_sim_update_car_pair_averages(long car_index)
 {
-    ((FtCarPairView *)g_FtCarStateBase)[car_index].average_640 =
-        (((FtCarPairView *)g_FtCarStateBase)[car_index].field_058 +
-         ((FtCarPairView *)g_FtCarStateBase)[car_index].field_078) *
+    ((FtCarPairView *)g_car_state_base)[car_index].average_640 =
+        (((FtCarPairView *)g_car_state_base)[car_index].field_058 +
+         ((FtCarPairView *)g_car_state_base)[car_index].field_078) *
         0.5;
-    ((FtCarPairView *)g_FtCarStateBase)[car_index].average_648 =
-        (((FtCarPairView *)g_FtCarStateBase)[car_index].field_080 +
-         ((FtCarPairView *)g_FtCarStateBase)[car_index].field_060) *
+    ((FtCarPairView *)g_car_state_base)[car_index].average_648 =
+        (((FtCarPairView *)g_car_state_base)[car_index].field_080 +
+         ((FtCarPairView *)g_car_state_base)[car_index].field_060) *
         0.5;
 }
 
@@ -143,7 +143,7 @@ FtSpatialResult412F00Partial *ft_sim_update_car_track_collision_state(long x, lo
     candidate_count = 0;
     special_found = 0;
 
-    if (FT_UPDATE_CAR_TRACK_COLLISION_STATE_L(FT_UPDATE_CAR_TRACK_COLLISION_STATE_CAR_BASE_27DC0 + g_FtActiveRaceParticipantIndex * FT_UPDATE_CAR_TRACK_COLLISION_STATE_CAR_STRIDE_27DC0, 0x274)) threshold = 900;
+    if (FT_UPDATE_CAR_TRACK_COLLISION_STATE_L(FT_UPDATE_CAR_TRACK_COLLISION_STATE_CAR_BASE_27DC0 + g_app_active_race_participant_index * FT_UPDATE_CAR_TRACK_COLLISION_STATE_CAR_STRIDE_27DC0, 0x274)) threshold = 900;
     else threshold = 600;
     /* The record counter is cleared before the count test, as in a for loop. */
     record_index = 0;
@@ -198,9 +198,9 @@ FtSpatialResult412F00Partial *ft_sim_update_car_track_collision_state(long x, lo
                                     surface_bits = (unsigned long)face[0] & 0xffff0000;
                                     if (surface_bits < 0x00280000 || 0x004f0000 < surface_bits) {
                                         if (pointer_slot > 0) {
-                                            FT_UPDATE_CAR_TRACK_COLLISION_STATE_L(FT_UPDATE_CAR_TRACK_COLLISION_STATE_CAR_BASE_27DC0 + g_FtActiveRaceParticipantIndex * FT_UPDATE_CAR_TRACK_COLLISION_STATE_CAR_STRIDE_27DC0,
+                                            FT_UPDATE_CAR_TRACK_COLLISION_STATE_L(FT_UPDATE_CAR_TRACK_COLLISION_STATE_CAR_BASE_27DC0 + g_app_active_race_participant_index * FT_UPDATE_CAR_TRACK_COLLISION_STATE_CAR_STRIDE_27DC0,
                                                  0x3dc + (candidate_count + pointer_slot * 10) * 4) = (long)record;
-                                            FT_UPDATE_CAR_TRACK_COLLISION_STATE_L(FT_UPDATE_CAR_TRACK_COLLISION_STATE_CAR_BASE_27DC0 + g_FtActiveRaceParticipantIndex * FT_UPDATE_CAR_TRACK_COLLISION_STATE_CAR_STRIDE_27DC0,
+                                            FT_UPDATE_CAR_TRACK_COLLISION_STATE_L(FT_UPDATE_CAR_TRACK_COLLISION_STATE_CAR_BASE_27DC0 + g_app_active_race_participant_index * FT_UPDATE_CAR_TRACK_COLLISION_STATE_CAR_STRIDE_27DC0,
                                                  0x47c + (candidate_count + pointer_slot * 10) * 4) = (long)face;
                                         }
                                         candidate[0] = (unsigned long)face[0] >> 16;
@@ -305,9 +305,9 @@ FtSpatialResult412F00Partial *ft_sim_update_car_track_collision_state(long x, lo
         } while (record_index < FT_UPDATE_CAR_TRACK_COLLISION_STATE_L(FT_UPDATE_CAR_TRACK_COLLISION_STATE_CONTEXT_27DC0, 0x60));
     }
     if (pointer_slot > 0) {
-        FT_UPDATE_CAR_TRACK_COLLISION_STATE_L(FT_UPDATE_CAR_TRACK_COLLISION_STATE_CAR_BASE_27DC0 + g_FtActiveRaceParticipantIndex * FT_UPDATE_CAR_TRACK_COLLISION_STATE_CAR_STRIDE_27DC0,
+        FT_UPDATE_CAR_TRACK_COLLISION_STATE_L(FT_UPDATE_CAR_TRACK_COLLISION_STATE_CAR_BASE_27DC0 + g_app_active_race_participant_index * FT_UPDATE_CAR_TRACK_COLLISION_STATE_CAR_STRIDE_27DC0,
              0x3dc + (candidate_count + pointer_slot * 10) * 4) = 0;
-        FT_UPDATE_CAR_TRACK_COLLISION_STATE_L(FT_UPDATE_CAR_TRACK_COLLISION_STATE_CAR_BASE_27DC0 + g_FtActiveRaceParticipantIndex * FT_UPDATE_CAR_TRACK_COLLISION_STATE_CAR_STRIDE_27DC0,
+        FT_UPDATE_CAR_TRACK_COLLISION_STATE_L(FT_UPDATE_CAR_TRACK_COLLISION_STATE_CAR_BASE_27DC0 + g_app_active_race_participant_index * FT_UPDATE_CAR_TRACK_COLLISION_STATE_CAR_STRIDE_27DC0,
              0x47c + (candidate_count + pointer_slot * 10) * 4) = 0;
     }
     if (candidate_count > 0 && special_found == 0) {
@@ -428,53 +428,53 @@ FtSpatialResult412F00Partial *ft_sim_find_track_surface_near_car(
     triangle_x = result + 16;
     found = 0;
     triangle_z = 26 + result;
-    cars = (FtSurfaceLookupCar *)(unsigned long)g_FtCarStateBase;
+    cars = (FtSurfaceLookupCar *)(unsigned long)g_car_state_base;
     near_enough = 0;
     /* CMP/SBB tests the unsigned value against one: every nonzero value wins. */
     distance_limit = cars[car_index].field_274 != 0 ? 900 : 600;
 
-    renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_FtWorldRendererState;
+    renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_world_renderer_state;
     renderer->field_38 = 0;
-    cars = (FtSurfaceLookupCar *)(unsigned long)g_FtCarStateBase;
-    renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_FtWorldRendererState;
+    cars = (FtSurfaceLookupCar *)(unsigned long)g_car_state_base;
+    renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_world_renderer_state;
     renderer->position_x_high = cars[car_index].position_x_high;
     renderer->position_x = cars[car_index].position_x;
-    cars = (FtSurfaceLookupCar *)(unsigned long)g_FtCarStateBase;
-    renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_FtWorldRendererState;
+    cars = (FtSurfaceLookupCar *)(unsigned long)g_car_state_base;
+    renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_world_renderer_state;
     renderer->raised_position_y = cars[car_index].position_y + 500.0;
-    cars = (FtSurfaceLookupCar *)(unsigned long)g_FtCarStateBase;
-    renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_FtWorldRendererState;
+    cars = (FtSurfaceLookupCar *)(unsigned long)g_car_state_base;
+    renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_world_renderer_state;
     renderer->position_z_high = cars[car_index].position_z_high;
     renderer->position_z = cars[car_index].position_z;
-    renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_FtWorldRendererState;
+    renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_world_renderer_state;
     *(double *)&renderer->field_18 = 850.0;
-    renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_FtWorldRendererState;
+    renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_world_renderer_state;
     *(double *)&renderer->field_20 = 0.0;
-    renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_FtWorldRendererState;
+    renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_world_renderer_state;
     *(double *)&renderer->field_28 = 0.0;
-    renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_FtWorldRendererState;
+    renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_world_renderer_state;
     renderer->field_7c = 0;
     auxiliary_cars = (FtSurfaceLookupCarAuxiliary *)(unsigned long)
-        g_FtCarAuxiliaryStateBase;
-    renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_FtWorldRendererState;
+        g_car_auxiliary_state_base;
+    renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_world_renderer_state;
     renderer->field_80 = auxiliary_cars[car_index].field_58;
     auxiliary_cars = (FtSurfaceLookupCarAuxiliary *)(unsigned long)
-        g_FtCarAuxiliaryStateBase;
-    renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_FtWorldRendererState;
+        g_car_auxiliary_state_base;
+    renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_world_renderer_state;
     renderer->field_84 = auxiliary_cars[car_index].field_5c;
     auxiliary_cars = (FtSurfaceLookupCarAuxiliary *)(unsigned long)
-        g_FtCarAuxiliaryStateBase;
+        g_car_auxiliary_state_base;
     edge_other = (long)auxiliary_cars[car_index].field_60;
-    renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_FtWorldRendererState;
+    renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_world_renderer_state;
     renderer->field_88 = edge_other;
 
     ft_scene_collect_nearby_world_spatial_objects();
-    renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_FtWorldRendererState;
+    renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_world_renderer_state;
     /* The pool pointer is read only once the loop is known to run. */
     nearby_count = &renderer->nearby_count;
     object_index = 0;
     if (object_index < *nearby_count) {
-        nearby = (FtAddress32 *)(unsigned long)g_FtWorldDwordPool1500;
+        nearby = (FtAddress32 *)(unsigned long)g_world_dword_pool1500;
         for (; object_index < *nearby_count; ++object_index) {
             object = (FtSurfaceLookupObject *)(unsigned long)nearby[object_index];
             if (object->kind < 300 || object->kind >= 350)

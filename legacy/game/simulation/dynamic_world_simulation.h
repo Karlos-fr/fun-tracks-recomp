@@ -60,8 +60,8 @@ typedef struct FtPoint2f {
 } FtPoint2f;
 
 
-extern float g_FtSegmentIntersectionCoordinates[8];
-extern float g_FtSegmentIntersectionSecondCoordinates[8];
+extern float g_sim_segment_intersection_coordinates[8];
+extern float g_sim_segment_intersection_second_coordinates[8];
 
 /* update collision object views. */
 #pragma pack(push, 4)
@@ -78,10 +78,10 @@ typedef struct FtCollisionContactSnapshot29A40 {
 #pragma pack(pop)
 extern long g_FtWorldRecordCountByOffset54F954;
 extern FtAddress32 g_FtObservedAbsoluteData_0054F904;
-extern long g_FtActiveCarCount;
-extern FtAddress32 g_FtCarStateBase;
-extern FtAddress32 g_FtCarMotionBase;
-extern FtAddress32 g_FtAnimatedObjectTransforms;
+extern long g_sim_active_car_count;
+extern FtAddress32 g_car_state_base;
+extern FtAddress32 g_car_motion_base;
+extern FtAddress32 g_sim_animated_object_transforms;
 extern unsigned char g_FtObservedAbsoluteData_004CD848[64];
 extern long g_FtDynamicEffectCommand[25];
 extern unsigned char g_FtObservedAbsoluteData_00497CE8[752];
@@ -96,9 +96,9 @@ extern long ft_diag_debug_log(const char *format, ...);
 #define FT_UPDATE_COLLISION_OBJECT_CAR_STRIDE_29A40 0x484c
 #define FT_UPDATE_COLLISION_OBJECT_BODY_STRIDE_29A40 0x1d0
 #define FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 ((unsigned char *)g_FtObservedAbsoluteData_0054F904)
-#define FT_UPDATE_COLLISION_OBJECT_CARS_29A40 ((unsigned char *)g_FtCarStateBase)
-#define FT_UPDATE_COLLISION_OBJECT_BODIES_29A40 ((unsigned char *)g_FtCarMotionBase)
-#define FT_UPDATE_COLLISION_OBJECT_SPATIAL_29A40 ((unsigned char *)g_FtAnimatedObjectTransforms)
+#define FT_UPDATE_COLLISION_OBJECT_CARS_29A40 ((unsigned char *)g_car_state_base)
+#define FT_UPDATE_COLLISION_OBJECT_BODIES_29A40 ((unsigned char *)g_car_motion_base)
+#define FT_UPDATE_COLLISION_OBJECT_SPATIAL_29A40 ((unsigned char *)g_sim_animated_object_transforms)
 #define FT_UPDATE_COLLISION_OBJECT_L(ptr, off) (*(long *)(void *)((unsigned char *)(ptr) + (off)))
 #define FT_UPDATE_COLLISION_OBJECT_F(ptr, off) (*(float *)(void *)((unsigned char *)(ptr) + (off)))
 #define FT_UPDATE_COLLISION_OBJECT_D(ptr, off) (*(double *)(void *)((unsigned char *)(ptr) + (off)))
@@ -135,15 +135,15 @@ typedef struct FtWorldObjectSoundPosition {
 extern FtActiveSoundVoicePartial *ft_audio_resolve_sound_voice_handle(long handle);
 extern long g_FtWorldRecordCountByOffset563CF0;
 extern uint8_t g_FtObservedAbsoluteData_00553070[12];
-extern FtAddress32 g_FtAnimationSequenceTable;
+extern FtAddress32 g_sim_animation_sequence_table;
 extern unsigned char g_FtObservedAbsoluteData_00553084[4];
 extern long g_FtRaceModeByOffset55306C;
-extern long g_FtSelectedTrackIndex;
-extern long g_FtCarSoundReferenceVariant;
-extern long g_FtObservedCarIndex;
+extern long g_app_selected_track_index;
+extern long g_car_sound_reference_variant;
+extern long g_app_observed_car_index;
 /* This declaration order preserves the value-first x87 comparison in
  * ft_sim_insert_dynamic_world_object with MSVC 4.2. */
-extern FtCarSoundReferencePartial g_FtCarSoundTrackReferences[];
+extern FtCarSoundReferencePartial g_car_sound_track_references[];
 
 
 enum {
@@ -153,16 +153,16 @@ enum {
 #define FT_WORLD_OBJECT_SOUND_VOICES_DOUBLE_AT(address) (*(double *)(uintptr_t)(address))
 #define FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_COUNT g_FtWorldRecordCountByOffset563CF0
 #define FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_TABLE (*(FtAddress32 *)(g_FtObservedAbsoluteData_00553070 + 0x8))
-#define FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_SEQUENCE_TABLE g_FtAnimationSequenceTable
+#define FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_SEQUENCE_TABLE g_sim_animation_sequence_table
 #define FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_REQUIRE_SEQUENCE (*(long *)g_FtObservedAbsoluteData_00553084)
 #define FT_WORLD_OBJECT_SOUND_VOICES_RACE_MODE g_FtRaceModeByOffset55306C
-#define FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_BASE g_FtCarStateBase
-#define FT_WORLD_OBJECT_SOUND_VOICES_SELECTED_TRACK_INDEX g_FtSelectedTrackIndex
-#define FT_WORLD_OBJECT_SOUND_VOICES_ROUTE_REFERENCE_VARIANT g_FtCarSoundReferenceVariant
-#define FT_WORLD_OBJECT_SOUND_VOICES_TRACK_REFERENCE_TABLE g_FtCarSoundTrackReferences
-#define FT_WORLD_OBJECT_SOUND_VOICES_OBSERVED_CAR_INDEX g_FtObservedCarIndex
-#define FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_POSITION_BASE g_FtAnimatedObjectTransforms
-#define FT_WORLD_OBJECT_SOUND_VOICES_DISTANCE_GATE_VALUE g_FtDynamicWorldObjectDistanceGateValue
+#define FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_BASE g_car_state_base
+#define FT_WORLD_OBJECT_SOUND_VOICES_SELECTED_TRACK_INDEX g_app_selected_track_index
+#define FT_WORLD_OBJECT_SOUND_VOICES_ROUTE_REFERENCE_VARIANT g_car_sound_reference_variant
+#define FT_WORLD_OBJECT_SOUND_VOICES_TRACK_REFERENCE_TABLE g_car_sound_track_references
+#define FT_WORLD_OBJECT_SOUND_VOICES_OBSERVED_CAR_INDEX g_app_observed_car_index
+#define FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_POSITION_BASE g_sim_animated_object_transforms
+#define FT_WORLD_OBJECT_SOUND_VOICES_DISTANCE_GATE_VALUE g_dynamic_world_object_distance_gate_value
 #define FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_FLAG_OFFSET offsetof(FtCarStatePartial, state_flag_528)
 #define FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_STRIDE sizeof(FtCarStatePartial)
 
@@ -175,7 +175,7 @@ extern unsigned char g_FtObservedAbsoluteData_00563BD0[20];
 #define g_FtEmitterGate553084 (*(long *)(void *)g_FtObservedAbsoluteData_00553084)
 extern long g_FtCdTrackSelectionByOffset527F6C;
 extern long g_FtActiveCarSurfaceEffectResourceAnchor[36];
-extern unsigned long g_FtActiveCarParticleResourceGrid[36];
+extern unsigned long g_app_active_car_particle_resource_grid[36];
 
 
 typedef struct FtDynamicEmitterRecord {
@@ -194,7 +194,7 @@ typedef struct FtEmitterTransform {
 } FtEmitterTransform;
 #define FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_BASE ((unsigned char *)(uintptr_t)g_FtDynamicObjectEmitterTable)
 #define FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_RECORD ((FtDynamicEmitterRecord *)(void *)(FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_BASE + table_offset))
-#define FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_TRANSFORM_BASE ((unsigned char *)(uintptr_t)g_FtAnimatedObjectTransforms)
+#define FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_TRANSFORM_BASE ((unsigned char *)(uintptr_t)g_sim_animated_object_transforms)
 #define FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_TRANSFORM_RECORD ((FtEmitterTransform *)(void *)(FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_TRANSFORM_BASE + (object_index << 5)))
 
 
@@ -202,15 +202,15 @@ typedef struct FtEmitterTransform {
 extern uint8_t g_FtObservedAbsoluteData_00525E68[44];
 #define FT_UPDATE_TRACK_EFFECT_EMITTERS_TRACK_EMITTER_STRIDE_42B5D0 0x10
 #define FT_UPDATE_TRACK_EFFECT_EMITTERS_TRACK_EMITTER_BASE_42B5D0 ((unsigned char *)(*(FtAddress32 *)(g_FtObservedAbsoluteData_00525E68 + 0x4)))
-#define FT_UPDATE_TRACK_EFFECT_EMITTERS_ANIMATED_OBJECT_BASE_42B5D0 ((unsigned char *)g_FtAnimatedObjectTransforms)
+#define FT_UPDATE_TRACK_EFFECT_EMITTERS_ANIMATED_OBJECT_BASE_42B5D0 ((unsigned char *)g_sim_animated_object_transforms)
 #define FT_UPDATE_TRACK_EFFECT_EMITTERS_L42B5(ptr_, off_) (*(long *)(void *)((ptr_) + (off_)))
 #define FT_UPDATE_TRACK_EFFECT_EMITTERS_ENTRY42B5(off_) FT_UPDATE_TRACK_EFFECT_EMITTERS_L42B5(FT_UPDATE_TRACK_EFFECT_EMITTERS_TRACK_EMITTER_BASE_42B5D0 + entry_offset, (off_))
 #define FT_UPDATE_TRACK_EFFECT_EMITTERS_ANIM42B5(off_) FT_UPDATE_TRACK_EFFECT_EMITTERS_L42B5(FT_UPDATE_TRACK_EFFECT_EMITTERS_ANIMATED_OBJECT_BASE_42B5D0 + object_offset, (off_))
 
 /* active car effects views. */
-extern int32_t g_FtActiveRaceParticipantIndex;
-#define FT_ACTIVE_CAR_EFFECTS_ACTIVE_RACE_PARTICIPANT_INDEX g_FtActiveRaceParticipantIndex
-#define FT_ACTIVE_CAR_EFFECTS_CAR_STATE_BASE g_FtCarStateBase
+extern int32_t g_app_active_race_participant_index;
+#define FT_ACTIVE_CAR_EFFECTS_ACTIVE_RACE_PARTICIPANT_INDEX g_app_active_race_participant_index
+#define FT_ACTIVE_CAR_EFFECTS_CAR_STATE_BASE g_car_state_base
 #define FT_ACTIVE_CAR_EFFECTS_CAR_STATE ((FtCarStatePartial *)(uintptr_t)FT_ACTIVE_CAR_EFFECTS_CAR_STATE_BASE)
 
 /* process active car effect set0 views. */
@@ -275,10 +275,10 @@ typedef struct FtCarEffectStatePartial {
 #pragma pack(pop)
 
 
-extern FtAddress32 g_FtRaceParticipantBase;
+extern FtAddress32 g_race_participant_base;
 extern unsigned char g_FtObservedAbsoluteData_00563DAC[4];
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_EMITTER_GATE42BC (*(long *)(g_FtObservedAbsoluteData_00563BD0 + 16))
-extern long g_FtCarEffectStateConfiguration[68];
+extern long g_car_effect_state_configuration[68];
 extern long g_FtWorldObjectSlotCountByOffset5532F0;
 extern FtAddress32 g_FtWorldObjectSlotRecordsByOffset563CEC;
 extern unsigned char g_FtWorldObjectSharedBoundsByOffset568C40[];
@@ -287,14 +287,14 @@ extern int ft_scene_initialize_spatial_object(void *owner, void *mesh, long fiel
     unsigned short object_id, unsigned short field_20, short radius_or_auto,
     unsigned short field_24);
 extern long ft_scene_insert_world_spatial_object(void *owner);
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80 (&((FtCarEffectStatePartial *)g_FtCarStateBase)[g_FtActiveRaceParticipantIndex])
+#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80 (&((FtCarEffectStatePartial *)g_car_state_base)[g_app_active_race_participant_index])
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(p, o) (*(long *)((unsigned char *)(p) + (o)))
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_D42BC(p, o) (*(double *)((unsigned char *)(p) + (o)))
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC ((unsigned char *)*(FtAddress32 *)g_FtObservedAbsoluteData_00563DAC +     ((long *)g_FtRaceParticipantBase)[g_FtActiveRaceParticipantIndex * 19] * 48)
+#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC ((unsigned char *)*(FtAddress32 *)g_FtObservedAbsoluteData_00563DAC +     ((long *)g_race_participant_base)[g_app_active_race_participant_index * 19] * 48)
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC ((unsigned char *)g_FtWorldObjectSlotRecordsByOffset563CEC +     g_FtWorldObjectSlotCountByOffset5532F0 * 32)
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_TRACE_GATE42BC (*(long *)g_FtObservedAbsoluteData_00552E58)
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SOUND_RATE42BC(t) (g_FtCarEffectStateConfiguration[38 + (t)])
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SOUND_LEVEL42BC(t) (g_FtCarEffectStateConfiguration[48 + (t)])
+#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SOUND_RATE42BC(t) (g_car_effect_state_configuration[38 + (t)])
+#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SOUND_LEVEL42BC(t) (g_car_effect_state_configuration[48 + (t)])
 
 /* update transparent sprite object views. */
 
@@ -343,14 +343,14 @@ typedef struct FtTransparentSpriteBoundsPartial {
 #pragma pack(pop)
 
 
-extern unsigned char g_FtDynamicWorldObjectBoundsStorage[0x27100];
+extern unsigned char g_dynamic_world_object_bounds_storage[0x27100];
 extern FtAddress32 g_FtDynamicWorldOwnerSlotsByOffset54F994;
-extern char g_FtTrackRegionName[128];
+extern char g_track_region_name[128];
 extern long g_FtWorldRenderWidthScaleByOffset552D80;
-#define FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS ((FtTransparentSpriteBoundsPartial *)g_FtDynamicWorldObjectBoundsStorage)
+#define FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS ((FtTransparentSpriteBoundsPartial *)g_dynamic_world_object_bounds_storage)
 #define FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_DYNAMIC_WORLD_OWNER_BASE ((FtDynamicWorldOwnerSlotPartial *)g_FtDynamicWorldOwnerSlotsByOffset54F994)
 #define FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_WORLD_RENDER_WIDTH_SCALE g_FtWorldRenderWidthScaleByOffset552D80
-#define FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_WORLD_RENDER_HEIGHT_SCALE (*(long *)(g_FtTrackRegionName + 0x1c))
+#define FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_WORLD_RENDER_HEIGHT_SCALE (*(long *)(g_track_region_name + 0x1c))
 extern long ft_scene_remove_world_spatial_object(void *owner);
 
 
@@ -452,7 +452,7 @@ typedef struct FtTransparentSpriteObjectTransparentSpriteBoundsPartial {
 
 extern const double g_FtTransparentSpriteFixedPointOneOver1024;
 #define FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_TRANSPARENT_SPRITE_BOUNDS \
-    ((FtTransparentSpriteObjectTransparentSpriteBoundsPartial *)&((uint8_t *)g_FtDynamicWorldObjectBoundsStorage)[0])
+    ((FtTransparentSpriteObjectTransparentSpriteBoundsPartial *)&((uint8_t *)g_dynamic_world_object_bounds_storage)[0])
 /* Native aliases preserve MSVC 4.2 reloads and address-register allocation.
  * Their existing declarations map to the same external storage. */
 #define FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_BASE \
@@ -460,7 +460,7 @@ extern const double g_FtTransparentSpriteFixedPointOneOver1024;
 #define FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_WORLD_RENDER_WIDTH_SCALE \
     g_FtWorldRenderWidthScaleByOffset552D80
 #define FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_WORLD_RENDER_HEIGHT_SCALE \
-    (*(long *)(g_FtTrackRegionName + 0x1c))
+    (*(long *)(g_track_region_name + 0x1c))
 #define FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_FIXED_POINT_ONE_OVER_1024 \
     g_FtTransparentSpriteFixedPointOneOver1024
 
@@ -517,7 +517,7 @@ typedef struct FtPlotBoundsRecordPartial {
 
 
 #define FT_PLOT_OBJECT_UPDATE_PLOT_BOUNDS \
-    ((FtPlotBoundsRecordPartial *)&g_FtDynamicWorldObjectBoundsStorage[0])
+    ((FtPlotBoundsRecordPartial *)&g_dynamic_world_object_bounds_storage[0])
 #define FT_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_BASE g_FtDynamicWorldOwnerSlotsByOffset54F994
 #define FT_PLOT_OBJECT_UPDATE_PLOT_MOVE_ERROR "FEL VID LI_MOVEOBJECT HANDLE PLOT\n"
 
@@ -597,19 +597,19 @@ typedef struct FtSuperPlotBoundsRecordPartial {
 
 
 #define FT_SUPER_PLOT_OBJECT_UPDATE_SUPER_PLOT_BOUNDS \
-    ((FtSuperPlotBoundsRecordPartial *)&g_FtDynamicWorldObjectBoundsStorage[0])
+    ((FtSuperPlotBoundsRecordPartial *)&g_dynamic_world_object_bounds_storage[0])
 #define FT_SUPER_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_BASE g_FtDynamicWorldOwnerSlotsByOffset54F994
 #define FT_SUPER_PLOT_OBJECT_UPDATE_SUPER_PLOT_MOVE_ERROR "FEL VID LI_MOVEOBJECT SUPER PLOT\n"
 
 /* update dynamic world object type3 views. */
-extern FtAddress32 g_FtCarWorldObjectBase;
+extern FtAddress32 g_car_world_object_base;
 extern FtAddress32 g_FtCarObjectTransformRecordBaseByOffset552F20;
-extern long g_FtKeyboardCheatToggleFlags[28];
-extern unsigned char g_FtFlyingPartsSmokeFrames[400];
-extern FtAddress32 g_FtCarAuxiliaryStateBase;
+extern long g_keyboard_cheat_toggle_flags[28];
+extern unsigned char g_app_flying_parts_smoke_frames[400];
+extern FtAddress32 g_car_auxiliary_state_base;
 extern long g_FtRaceParticipantCountByOffset5287F8;
-extern FtAddress32 g_FtAnimatedObjectCountPointer;
-extern FtAddress32 g_FtLevelMeshData;
+extern FtAddress32 g_sim_animated_object_count_pointer;
+extern FtAddress32 g_level_mesh_data;
 #pragma pack(push, 4)
 typedef union FtType3DoubleWords { double value; long words[2]; } FtType3DoubleWords;
 
@@ -653,10 +653,10 @@ typedef struct FtType3CarRecord {
     unsigned char padding_9a4[16040];
 } FtType3CarRecord;
 #pragma pack(pop)
-#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_OWNER_GROUP (*(FtAddress32 *)(void *)&(*(FtAddress32 *)(g_FtTrackRegionName + 0x7c)))
-#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_OWNER_EXTRA (*(FtAddress32 *)(void *)&(*(FtAddress32 *)(g_FtTrackRegionName + 0x30)))
-#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CHEAT_GATE g_FtKeyboardCheatToggleFlags[4]
-#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(i) ((unsigned char *)(uintptr_t)g_FtCarStateBase + (i)*18508)
+#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_OWNER_GROUP (*(FtAddress32 *)(void *)&(*(FtAddress32 *)(g_track_region_name + 0x7c)))
+#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_OWNER_EXTRA (*(FtAddress32 *)(void *)&(*(FtAddress32 *)(g_track_region_name + 0x30)))
+#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CHEAT_GATE g_keyboard_cheat_toggle_flags[4]
+#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(i) ((unsigned char *)(uintptr_t)g_car_state_base + (i)*18508)
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_L42ED(p,o) (*(long *)(void *)((unsigned char *)(p)+(o)))
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_D42ED(p,o) (*(double *)(void *)((unsigned char *)(p)+(o)))
 
@@ -710,8 +710,8 @@ typedef char FtType3Offset_sound_handle_99c[(offsetof(FtType3CarRecord,sound_han
 typedef char FtType3Offset_sound_handle_9a0[(offsetof(FtType3CarRecord,sound_handle_9a0)==0x9a0)?1:-1];
 
 /* flying parts object update exact views. */
-extern uint8_t g_FtFlyingPartsFlameFrames[];
-#define FT_FLYING_PARTS_OBJECT_UPDATE_MESH ((FtFlyingPartsMesh *)&((uint8_t *)g_FtDynamicWorldObjectBoundsStorage)[0])
+extern uint8_t g_app_flying_parts_flame_frames[];
+#define FT_FLYING_PARTS_OBJECT_UPDATE_MESH ((FtFlyingPartsMesh *)&((uint8_t *)g_dynamic_world_object_bounds_storage)[0])
 #define FT_FLYING_PARTS_OBJECT_UPDATE_OWNER ((FtFlyingPartsOwner *)(uintptr_t)g_FtDynamicWorldOwnerSlotsByOffset54F994)
 #define FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT ((int32_t *)g_FtDynamicEffectCommand)
 
@@ -741,30 +741,30 @@ extern void ft_app_apply_nested_allocation_record_frame_deltas(void);
 extern void EmitCarDynamicParticleEffects(int32_t car_index);
 
 extern void ft_app_update_timed_message_slot_lifetimes(void);
-extern int32_t g_FtTrackWorldFrameIntervals[7];
+extern int32_t g_track_world_frame_intervals[7];
 extern int32_t g_FtRemainingRaceParticipantCountByOffset527F24;
-extern float g_FtDynamicWorldFrameAccumulator;
-extern uint8_t g_FtDynamicWorldObjects[20000];
+extern float g_dynamic_world_frame_accumulator;
+extern uint8_t g_dynamic_world_objects[20000];
 extern double g_FtRaceControlTimeValueByOffset552E48;
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_OBJECTS \
-    ((FtDynamicWorldObject *)&g_FtDynamicWorldObjects[0])
+    ((FtDynamicWorldObject *)&g_dynamic_world_objects[0])
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_OBJECTS_END \
-    ((FtDynamicWorldObject *)&g_FtDynamicWorldObjects[20000])
-#define FT_DYNAMIC_WORLD_OBJECT_UPDATE_TRACK_WORLD_FRAME_INTERVALS g_FtTrackWorldFrameIntervals
+    ((FtDynamicWorldObject *)&g_dynamic_world_objects[20000])
+#define FT_DYNAMIC_WORLD_OBJECT_UPDATE_TRACK_WORLD_FRAME_INTERVALS g_track_world_frame_intervals
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_REMAINING_RACE_PARTICIPANTS \
     g_FtRemainingRaceParticipantCountByOffset527F24
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_WORLD_RECORD_COUNT_54F954 g_FtWorldRecordCountByOffset54F954
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_WORLD_RECORD_COUNT_563CF0 g_FtWorldRecordCountByOffset563CF0
-#define FT_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_FRAME_ACCUMULATOR g_FtDynamicWorldFrameAccumulator
+#define FT_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_FRAME_ACCUMULATOR g_dynamic_world_frame_accumulator
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_WORLD_RECORD_COUNT_563D78 g_FtWorldRecordCountByOffset563D78
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_WORLD_RECORD_COUNT_552F78 \
-    (*(int32_t *)(g_FtTrackRegionName + 0x38))
-#define FT_DYNAMIC_WORLD_OBJECT_UPDATE_SELECTED_TRACK_INDEX g_FtSelectedTrackIndex
+    (*(int32_t *)(g_track_region_name + 0x38))
+#define FT_DYNAMIC_WORLD_OBJECT_UPDATE_SELECTED_TRACK_INDEX g_app_selected_track_index
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_SELECTION_MODE g_FtCdTrackSelectionByOffset527F6C
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_RACE_CONTROL_TIME g_FtRaceControlTimeValueByOffset552E48
-#define FT_DYNAMIC_WORLD_OBJECT_UPDATE_ACTIVE_CAR_COUNT (*(int32_t *)&g_FtActiveCarCount)
+#define FT_DYNAMIC_WORLD_OBJECT_UPDATE_ACTIVE_CAR_COUNT (*(int32_t *)&g_sim_active_car_count)
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_CAR_STATES \
-    ((FtWorldUpdateCarPartial *)(uintptr_t)g_FtCarStateBase)
+    ((FtWorldUpdateCarPartial *)(uintptr_t)g_car_state_base)
 #pragma pack(push, 4)
 typedef struct FtLightningObjectPartial {
     int32_t field_00;
@@ -795,7 +795,7 @@ extern uint8_t *ft_gfx_blend_rgb_palette_toward_color(const uint8_t *source_arg,
     const int32_t *preserve_mask);
 
 extern int32_t ft_render_graphics_backend_dispatch30(uint32_t a0);
-extern FtAddress32 g_FtLevelColorFileBuffer;
+extern FtAddress32 g_level_color_file_buffer;
 extern uint8_t g_FtObservedAbsoluteData_005285C4[16];
 extern uint8_t g_FtObservedAbsoluteData_0054F988[8];
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_RUNTIME_RECORD(index_) \
@@ -851,10 +851,10 @@ typedef struct FtType7CarRecord {
     unsigned char padding_9a4[16040];
 } FtType7CarRecord;
 #pragma pack(pop)
-#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_GROUP (*(FtAddress32 *)(void *)&(*(FtAddress32 *)(g_FtTrackRegionName + 0x7c)))
-#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_EXTRA (*(FtAddress32 *)(void *)&(*(FtAddress32 *)(g_FtTrackRegionName + 0x30)))
-#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CHEAT_GATE g_FtKeyboardCheatToggleFlags[4]
-#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(i) ((unsigned char *)(uintptr_t)g_FtCarStateBase + (i)*18508)
+#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_GROUP (*(FtAddress32 *)(void *)&(*(FtAddress32 *)(g_track_region_name + 0x7c)))
+#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_EXTRA (*(FtAddress32 *)(void *)&(*(FtAddress32 *)(g_track_region_name + 0x30)))
+#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CHEAT_GATE g_keyboard_cheat_toggle_flags[4]
+#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(i) ((unsigned char *)(uintptr_t)g_car_state_base + (i)*18508)
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307(p,o) (*(long *)(void *)((unsigned char *)(p)+(o)))
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_D4307(p,o) (*(double *)(void *)((unsigned char *)(p)+(o)))
 
@@ -990,7 +990,7 @@ typedef struct FtDynamicMeshBoundsPartial {
 #pragma pack(pop)
 
 
-#define FT_DEFERRED_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_MESH_BOUNDS ((FtDynamicMeshBoundsPartial *)&g_FtDynamicWorldObjectBoundsStorage[0])
+#define FT_DEFERRED_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_MESH_BOUNDS ((FtDynamicMeshBoundsPartial *)&g_dynamic_world_object_bounds_storage[0])
 #define FT_DEFERRED_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_BASE g_FtDynamicWorldOwnerSlotsByOffset54F994
 #define FT_DEFERRED_DYNAMIC_WORLD_OBJECT_UPDATE_MOVE_OBJECT_WATER_SPLASH_DIAGNOSTIC "FEL VID LI_MOVEOBJECT WATER SPLASH\n"
 
@@ -1041,10 +1041,10 @@ typedef struct FtType10CarRecord {
     unsigned char padding_9a4[16040];
 } FtType10CarRecord;
 #pragma pack(pop)
-#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_OWNER_GROUP (*(FtAddress32 *)(void *)&(*(FtAddress32 *)(g_FtTrackRegionName + 0x7c)))
-#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_OWNER_EXTRA (*(FtAddress32 *)(void *)&(*(FtAddress32 *)(g_FtTrackRegionName + 0x30)))
-#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CHEAT_GATE g_FtKeyboardCheatToggleFlags[4]
-#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(i) ((unsigned char *)(uintptr_t)g_FtCarStateBase + (i)*18508)
+#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_OWNER_GROUP (*(FtAddress32 *)(void *)&(*(FtAddress32 *)(g_track_region_name + 0x7c)))
+#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_OWNER_EXTRA (*(FtAddress32 *)(void *)&(*(FtAddress32 *)(g_track_region_name + 0x30)))
+#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CHEAT_GATE g_keyboard_cheat_toggle_flags[4]
+#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(i) ((unsigned char *)(uintptr_t)g_car_state_base + (i)*18508)
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_L432040(p,o) (*(long *)(void *)((unsigned char *)(p)+(o)))
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_D432040(p,o) (*(double *)(void *)((unsigned char *)(p)+(o)))
 
@@ -1128,7 +1128,7 @@ typedef struct FtWeatherCarState432F20 {
     unsigned char unknown_5f8[18508-0x5f8];
 } FtWeatherCarState432F20;
 #pragma pack(pop)
-#define FT_SPAWN_WEATHER_DYNAMIC_OBJECTS_ACTIVE_CAR ((FtWeatherCarState432F20 *)(uintptr_t)g_FtCarStateBase + g_FtActiveRaceParticipantIndex)
+#define FT_SPAWN_WEATHER_DYNAMIC_OBJECTS_ACTIVE_CAR ((FtWeatherCarState432F20 *)(uintptr_t)g_car_state_base + g_app_active_race_participant_index)
 
 
 /* process active car effect set1 views. */
@@ -1161,11 +1161,11 @@ typedef struct FtEffectSet1CarPartial {
 extern unsigned char g_FtObservedAbsoluteData_00494990[12];
 extern unsigned char g_FtObservedAbsoluteData_00553300[176];
 extern unsigned char g_FtObservedAbsoluteData_005533B0[176];
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_CARS_4333E0 ((FtEffectSet1CarPartial *)(unsigned long)g_FtCarStateBase)
+#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_CARS_4333E0 ((FtEffectSet1CarPartial *)(unsigned long)g_car_state_base)
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_GLOBAL_EFFECT_GATE_4333E0 (*(long *)(void *)g_FtObservedAbsoluteData_00494990)
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_X_TABLE_4333E0 ((long *)(void *)g_FtObservedAbsoluteData_00553300)
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_Z_TABLE_4333E0 ((long *)(void *)g_FtObservedAbsoluteData_005533B0)
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_RACE_PARTICIPANT_INDEX_TABLE_4333E0 ((long *)(unsigned long)g_FtRaceParticipantBase)
+#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_RACE_PARTICIPANT_INDEX_TABLE_4333E0 ((long *)(unsigned long)g_race_participant_base)
 
 /* process active car effect set2 views. */
 #pragma pack(push, 4)
@@ -1191,10 +1191,10 @@ typedef struct FtEffectSet2CarPartial {
 #pragma pack(pop)
 
 
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_CARS_4338D0 ((FtEffectSet2CarPartial *)(unsigned long)g_FtCarStateBase)
+#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_CARS_4338D0 ((FtEffectSet2CarPartial *)(unsigned long)g_car_state_base)
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_DISTANCE_TABLE_4338D0 \
     ((long *)(unsigned long)(*(FtAddress32 *)(void *)g_FtObservedAbsoluteData_00563DAC))
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_PARTICIPANT_TABLE_4338D0 ((long *)(unsigned long)g_FtRaceParticipantBase)
+#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_PARTICIPANT_TABLE_4338D0 ((long *)(unsigned long)g_race_participant_base)
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_COMMAND_4338D0 g_FtDynamicEffectCommand
 
 /* active car surface effect views. */
@@ -1246,8 +1246,8 @@ typedef struct FtDynamicEffectCommand {
 #pragma pack(pop)
 
 
-#define FT_ACTIVE_CAR_SURFACE_EFFECT_ACTIVE_CAR_INDEX g_FtActiveRaceParticipantIndex
-#define FT_ACTIVE_CAR_SURFACE_EFFECT_CAR_STATES ((FtSurfaceEffectCarPartial *)(uintptr_t)g_FtCarStateBase)
+#define FT_ACTIVE_CAR_SURFACE_EFFECT_ACTIVE_CAR_INDEX g_app_active_race_participant_index
+#define FT_ACTIVE_CAR_SURFACE_EFFECT_CAR_STATES ((FtSurfaceEffectCarPartial *)(uintptr_t)g_car_state_base)
 #define FT_ACTIVE_CAR_SURFACE_EFFECT_RANDOM_RANGE 150.0
 #define FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_RESOURCE ((FtAddress32)(uintptr_t)&g_FtActiveCarSurfaceEffectResourceAnchor)
 #define FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND ((FtDynamicEffectCommand *)&((int32_t *)g_FtDynamicEffectCommand)[0])
@@ -1259,28 +1259,28 @@ enum {
     FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECT_DWORDS = 25,
     FT_DYNAMIC_WORLD_OBJECT_INSERT_CAR_STATE_STRIDE = 0x484C
 };
-extern double g_FtDynamicWorldObjectDistanceGateValue;
-extern long g_FtDynamicWorldObjectTypePriority[20];
-extern long g_FtDynamicWorldObjectDistanceGateFlag;
-#define FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECTS ((FtDynamicWorldObject *)((unsigned char *)g_FtDynamicWorldObjects))
-#define FT_DYNAMIC_WORLD_OBJECT_INSERT_CAR_STATE_BYTES ((unsigned char *)(uintptr_t)g_FtCarStateBase)
-#define FT_DYNAMIC_WORLD_OBJECT_INSERT_OBSERVED_CAR_INDEX g_FtObservedCarIndex
+extern double g_dynamic_world_object_distance_gate_value;
+extern long g_dynamic_world_object_type_priority[20];
+extern long g_dynamic_world_object_distance_gate_flag;
+#define FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECTS ((FtDynamicWorldObject *)((unsigned char *)g_dynamic_world_objects))
+#define FT_DYNAMIC_WORLD_OBJECT_INSERT_CAR_STATE_BYTES ((unsigned char *)(uintptr_t)g_car_state_base)
+#define FT_DYNAMIC_WORLD_OBJECT_INSERT_OBSERVED_CAR_INDEX g_app_observed_car_index
 #define FT_DYNAMIC_WORLD_OBJECT_INSERT_RACE_MODE g_FtRaceModeByOffset55306C
-#define FT_DYNAMIC_WORLD_OBJECT_INSERT_TYPE_PRIORITY g_FtDynamicWorldObjectTypePriority
-#define FT_DYNAMIC_WORLD_OBJECT_INSERT_DISTANCE_GATE_VALUE g_FtDynamicWorldObjectDistanceGateValue
-#define FT_DYNAMIC_WORLD_OBJECT_INSERT_DISTANCE_GATE_FLAG g_FtDynamicWorldObjectDistanceGateFlag
+#define FT_DYNAMIC_WORLD_OBJECT_INSERT_TYPE_PRIORITY g_dynamic_world_object_type_priority
+#define FT_DYNAMIC_WORLD_OBJECT_INSERT_DISTANCE_GATE_VALUE g_dynamic_world_object_distance_gate_value
+#define FT_DYNAMIC_WORLD_OBJECT_INSERT_DISTANCE_GATE_FLAG g_dynamic_world_object_distance_gate_flag
 extern int abs(int value);
 
 /* weather object update views. */
 
 extern unsigned char g_FtObservedAbsoluteData_00563D28[8];
 extern unsigned char g_FtObservedAbsoluteData_00563D38[8];
-extern FtAddress32 g_FtLevelShdAlignedAllocation;
-extern int g_FtRaceSpeedRangeRuleMode;
+extern FtAddress32 g_level_shd_aligned_allocation;
+extern int g_race_speed_range_rule_mode;
 extern uint8_t g_FtObservedAbsoluteData_00563C30[12];
 extern long g_FtObservedAbsoluteData_00563CF4;
-extern double g_FtGhostFrameTime;
-extern int g_FtParticipant0SpeedRangeFlag;
+extern double g_ghost_frame_time;
+extern int g_sim_participant0_speed_range_flag;
 extern uint8_t g_FtObservedAbsoluteData_00525E18[40];
 extern uint8_t g_FtOpaqueZeroFillRegion_00525E50[8];
 extern FtAddress32 g_FtObservedAbsoluteData_00553030;
@@ -1313,16 +1313,16 @@ extern FtAddress32 g_FtObservedAbsoluteData_00553030;
 #undef FT_WEATHER_OBJECT_UPDATE_PHASE_LIMIT
 #undef FT_WEATHER_OBJECT_UPDATE_OWNER_BASE
 #undef FT_WEATHER_OBJECT_UPDATE_EFFECT
-#define FT_WEATHER_OBJECT_UPDATE_CAR_BASE g_FtCarStateBase
-#define FT_WEATHER_OBJECT_UPDATE_TIME g_FtDynamicWorldObjectDistanceGateValue
-#define FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE g_FtRaceSpeedRangeRuleMode
+#define FT_WEATHER_OBJECT_UPDATE_CAR_BASE g_car_state_base
+#define FT_WEATHER_OBJECT_UPDATE_TIME g_dynamic_world_object_distance_gate_value
+#define FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE g_race_speed_range_rule_mode
 #define FT_WEATHER_OBJECT_UPDATE_PRIMARY (*(FtAddress32 *)(g_FtObservedAbsoluteData_00563C30 + 0x4))
 #define FT_WEATHER_OBJECT_UPDATE_SECONDARY (*(FtAddress32 *)g_FtObservedAbsoluteData_00563C30)
 #define FT_WEATHER_OBJECT_UPDATE_RACE_MODE g_FtRaceModeByOffset55306C
-#define FT_WEATHER_OBJECT_UPDATE_SOUND_BASE g_FtLevelColorFileBuffer
+#define FT_WEATHER_OBJECT_UPDATE_SOUND_BASE g_level_color_file_buffer
 #define FT_WEATHER_OBJECT_UPDATE_CAMERA_COUNT (*(int *)(&(*(int32_t *)(g_FtObservedAbsoluteData_0054F988 + 0x4))))
 #define FT_WEATHER_OBJECT_UPDATE_WEATHER_PHASE (g_FtObservedAbsoluteData_00563CF4)
-#define FT_WEATHER_OBJECT_UPDATE_PHASE_LIMIT g_FtGhostFrameTime
+#define FT_WEATHER_OBJECT_UPDATE_PHASE_LIMIT g_ghost_frame_time
 #define FT_WEATHER_OBJECT_UPDATE_OWNER_BASE g_FtObservedAbsoluteData_00553030
 #define FT_WEATHER_OBJECT_UPDATE_EFFECT ((int *)g_FtDynamicEffectCommand)
 
@@ -1353,43 +1353,43 @@ typedef struct FtWeatherSystemCarPartial {
     unsigned char pad_614[0x484C - 0x614];
 } FtWeatherSystemCarPartial;
 #pragma pack(pop)
-extern long g_FtSimulationThresholdReached;
+extern long g_app_simulation_threshold_reached;
 extern unsigned char g_FtObservedAbsoluteData_00563E08[8];
 extern long g_FtRaceParticipantProcessingCountByOffset553280;
 extern unsigned char g_FtObservedAbsoluteData_0054F9D0[4];
 extern unsigned char g_FtObservedAbsoluteData_00525E44[4];
-extern double g_FtRaceElapsedSeconds;
+extern double g_race_elapsed_seconds;
 extern unsigned char g_FtOpaqueZeroFillRegion_005A2070[80];
 extern long g_FtRaceSetupStateByOffset5530A8;
 #define FT_WEATHER_SYSTEM_UPDATE_LONG_IN(bytes) (*(long *)(void *)(bytes))
-#define FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS ((FtWeatherSystemCarPartial *)(void *)g_FtCarStateBase)
-#define FT_WEATHER_SYSTEM_UPDATE_ACTIVE_CAR_COUNT g_FtActiveCarCount
-#define FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX g_FtActiveRaceParticipantIndex
+#define FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS ((FtWeatherSystemCarPartial *)(void *)g_car_state_base)
+#define FT_WEATHER_SYSTEM_UPDATE_ACTIVE_CAR_COUNT g_sim_active_car_count
+#define FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX g_app_active_race_participant_index
 #define FT_WEATHER_SYSTEM_UPDATE_RACE_MODE g_FtRaceModeByOffset55306C
-#define FT_WEATHER_SYSTEM_UPDATE_DISTANCE_GATE_VALUE g_FtDynamicWorldObjectDistanceGateValue
-#define FT_WEATHER_SYSTEM_UPDATE_SIMULATION_THRESHOLD_REACHED g_FtSimulationThresholdReached
+#define FT_WEATHER_SYSTEM_UPDATE_DISTANCE_GATE_VALUE g_dynamic_world_object_distance_gate_value
+#define FT_WEATHER_SYSTEM_UPDATE_SIMULATION_THRESHOLD_REACHED g_app_simulation_threshold_reached
 #define FT_WEATHER_SYSTEM_UPDATE_WEATHER_STAGE_TIMER FT_WEATHER_SYSTEM_UPDATE_LONG_IN(g_FtObservedAbsoluteData_00563E08)
 #define FT_WEATHER_SYSTEM_UPDATE_SELECTION_MODE g_FtCdTrackSelectionByOffset527F6C
 #define FT_WEATHER_SYSTEM_UPDATE_PARTICIPANT_PROCESSING_COUNT g_FtRaceParticipantProcessingCountByOffset553280
 #define FT_WEATHER_SYSTEM_UPDATE_WEATHER_STAGE_INDEX FT_WEATHER_SYSTEM_UPDATE_LONG_IN(g_FtObservedAbsoluteData_0054F9D0)
 #define FT_WEATHER_SYSTEM_UPDATE_OBSERVED_FRAME_VALUE FT_WEATHER_SYSTEM_UPDATE_LONG_IN(g_FtObservedAbsoluteData_00525E44)
-#define FT_WEATHER_SYSTEM_UPDATE_RACE_ELAPSED_SECONDS g_FtRaceElapsedSeconds
+#define FT_WEATHER_SYSTEM_UPDATE_RACE_ELAPSED_SECONDS g_race_elapsed_seconds
 #define FT_WEATHER_SYSTEM_UPDATE_POST_FRAME_COUNTERS ((long *)(void *)g_FtOpaqueZeroFillRegion_005A2070)
 #define FT_WEATHER_SYSTEM_UPDATE_RACE_SETUP_STATE g_FtRaceSetupStateByOffset5530A8
-#define FT_WEATHER_SYSTEM_UPDATE_RACE_VALUE_00552F68 (*(double *)(g_FtTrackRegionName + 0x28))
+#define FT_WEATHER_SYSTEM_UPDATE_RACE_VALUE_00552F68 (*(double *)(g_track_region_name + 0x28))
 
 /* quantized curve views. */
 /* Lightning mesh of ft_sim_update_lightning_object (0x00493CD0, global_data_links.c).
    Declared here, in place of a former unused declaration: moving this name
    elsewhere in the header shifts the codegen of 0042E5A0, 00432BB0, 004307B0. */
 extern char g_FtObservedInitializedBlock_00493CD0[2032];
-extern int32_t g_FtQuantizedCurveLookup[200];
+extern int32_t g_app_quantized_curve_lookup[200];
 
 /* animated object views. */
 #define FT_ANIMATED_OBJECT_ANIMATED_OBJECT_COUNT \
-    (*(int32_t *)(uintptr_t)g_FtAnimatedObjectCountPointer)
-#define FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS g_FtAnimatedObjectTransforms
-#define FT_ANIMATED_OBJECT_ANIMATION_SEQUENCE_TABLE g_FtAnimationSequenceTable
+    (*(int32_t *)(uintptr_t)g_sim_animated_object_count_pointer)
+#define FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS g_sim_animated_object_transforms
+#define FT_ANIMATED_OBJECT_ANIMATION_SEQUENCE_TABLE g_sim_animation_sequence_table
 
 /* Canonical entry points. */
 void ft_sim_accumulate_segment_intersection2d(

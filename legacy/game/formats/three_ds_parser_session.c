@@ -3,19 +3,19 @@
  */
 #include "renderer/resource_memory.h"
 
-// GLOBAL: FUNWIN 0x0051AB48
-uint32_t g_Ft3dsParseResultValues[219];
-// GLOBAL: FUNWIN 0x0051FB7C
-FtAddress32 g_Ft3dsPrimaryListInsertCursor;
-// GLOBAL: FUNWIN 0x0051FB84
-FtAddress32 g_Ft3dsSecondaryListInsertCursor;
-// GLOBAL: FUNWIN 0x0051FC30
-uint32_t g_Ft3dsParserScratchValues[22];
-// GLOBAL: FUNWIN 0x0051FE2C
-FtAddress32 g_Ft3dsChunkEnd;
-// GLOBAL: FUNWIN 0x0051FE50
-Ft3dsResourceScratch g_Ft3dsParserResourceScratch;
-// GLOBAL: FUNWIN 0x00520394
-FtAddress32 g_Ft3dsPrimaryListHead;
-// GLOBAL: FUNWIN 0x00520398
-FtAddress32 g_Ft3dsSecondaryListHead;
+/* Origine : 0x0051AB48 g_Ft3dsParseResultValues. */
+uint32_t g_fmt_ds_parse_result_values[219];
+/* Origine : 0x0051FB7C g_Ft3dsPrimaryListInsertCursor. */
+FtAddress32 g_fmt_ds_primary_list_insert_cursor;
+/* Origine : 0x0051FB84 g_Ft3dsSecondaryListInsertCursor. */
+FtAddress32 g_fmt_ds_secondary_list_insert_cursor;
+/* Origine : 0x0051FC30 g_Ft3dsParserScratchValues. */
+uint32_t g_fmt_ds_parser_scratch_values[22];
+/* Origine : 0x0051FE2C g_Ft3dsChunkEnd. */
+FtAddress32 g_fmt_ds_chunk_end;
+/* Origine : 0x0051FE50 g_Ft3dsParserResourceScratch. */
+Ft3dsResourceScratch g_fmt_ds_parser_resource_scratch;
+/* Origine : 0x00520394 g_Ft3dsPrimaryListHead. */
+FtAddress32 g_fmt_ds_primary_list_head;
+/* Origine : 0x00520398 g_Ft3dsSecondaryListHead. */
+FtAddress32 g_fmt_ds_secondary_list_head;

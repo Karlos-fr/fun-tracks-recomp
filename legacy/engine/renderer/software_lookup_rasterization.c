@@ -140,12 +140,12 @@ void InitializeRendererScratchBuffersByOffset51A9D8(void)
 #define FT_BUFFER_A g_FtRendererScratchBufferByOffset51A9D8
 #define FT_BUFFER_B g_FtRendererScratchBufferByOffset51A9DC
 #define FT_BUFFER_C g_FtRendererScratchBufferByOffset51A9E0
-#define FT_VIEW_TOP g_FtRendererMirrorViewportTopFixed8
-#define FT_VIEW_BOTTOM g_FtRendererMirrorViewportBottomFixed8
-#define FT_VIEW_LEFT g_FtRendererMirrorViewportLeftFixed8
-#define FT_VIEW_RIGHT g_FtRendererMirrorViewportRightFixed8
-#define FT_PITCH g_FtRendererMirrorPitch
-#define FT_FRAMEBUFFER g_FtRendererMirrorBuffer
+#define FT_VIEW_TOP g_render_mirror_viewport_top_fixed8
+#define FT_VIEW_BOTTOM g_render_mirror_viewport_bottom_fixed8
+#define FT_VIEW_LEFT g_render_mirror_viewport_left_fixed8
+#define FT_VIEW_RIGHT g_render_mirror_viewport_right_fixed8
+#define FT_PITCH g_render_mirror_pitch
+#define FT_FRAMEBUFFER g_render_mirror_buffer
 #define FT_EDGE_X0 (*(long *)(g_FtObservedAbsoluteData_0051A9A0 + 0))
 #define FT_EDGE_Y0 (*(long *)(g_FtObservedAbsoluteData_0051A9A0 + 4))
 #define FT_EDGE_X1 (*(long *)(g_FtObservedAbsoluteData_0051A9A0 + 8))
@@ -577,12 +577,12 @@ void ft_render_rasterize_software_triangle_lookup(
 #define FT_BUFFER_A (*(FtAddress32 *)&g_FtRendererScratchBufferByOffset51A9D8)
 #define FT_BUFFER_B g_FtRendererScratchBufferByOffset51A9DC
 #define FT_BUFFER_C g_FtRendererScratchBufferByOffset51A9E0
-#define FT_VIEW_TOP g_FtRendererMirrorViewportTopFixed8
-#define FT_VIEW_BOTTOM g_FtRendererMirrorViewportBottomFixed8
-#define FT_VIEW_LEFT g_FtRendererMirrorViewportLeftFixed8
-#define FT_VIEW_RIGHT g_FtRendererMirrorViewportRightFixed8
-#define FT_PITCH g_FtRendererMirrorPitch
-#define FT_FRAMEBUFFER g_FtRendererMirrorBuffer
+#define FT_VIEW_TOP g_render_mirror_viewport_top_fixed8
+#define FT_VIEW_BOTTOM g_render_mirror_viewport_bottom_fixed8
+#define FT_VIEW_LEFT g_render_mirror_viewport_left_fixed8
+#define FT_VIEW_RIGHT g_render_mirror_viewport_right_fixed8
+#define FT_PITCH g_render_mirror_pitch
+#define FT_FRAMEBUFFER g_render_mirror_buffer
 #define FT_EDGE_X0 (*(long *)(g_FtObservedAbsoluteData_0051AA00 + 0))
 #define FT_EDGE_Y0 (*(long *)(g_FtObservedAbsoluteData_0051AA00 + 4))
 #define FT_EDGE_X1 (*(long *)(g_FtObservedAbsoluteData_0051AA00 + 8))
@@ -592,7 +592,7 @@ void ft_render_rasterize_software_triangle_lookup(
 #define FT_EDGE_A1 (*(long *)(g_FtObservedAbsoluteData_0051AA00 + 24))
 #define FT_EDGE_B1 (*(long *)(g_FtObservedAbsoluteData_0051AA00 + 28))
 #define FT_EDGE_ROW(buffer, byte_offset)  ((FtRasterSampleEdgeBuffer *)((buffer) + (byte_offset)))
-#define FT_CLIP_LEFT ((long)g_FtRendererMirrorViewportLeft)
+#define FT_CLIP_LEFT ((long)g_render_mirror_viewport_left)
 static __inline void FtRunRasterLookupEdgeKernel7FA0A_0045D2A0(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les

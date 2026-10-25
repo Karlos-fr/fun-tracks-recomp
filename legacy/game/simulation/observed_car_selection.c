@@ -2,7 +2,7 @@
 #include "application/race_presentation.h"
 
 /* Defined by game_lifecycle_graphics.c (0x00494984). */
-extern long g_FtObservedCarIndex;
+extern long g_app_observed_car_index;
 
 /* Defined by game_lifecycle_graphics.c (0x00494988). */
-extern long g_FtObservedCarSwitchDelay;
+extern long g_app_observed_car_switch_delay;

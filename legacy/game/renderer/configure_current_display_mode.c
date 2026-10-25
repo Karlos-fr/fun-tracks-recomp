@@ -13,38 +13,38 @@
 #include <string.h>
 
 /* Display and sound state. */
-#define FT_DISPLAY_DIMENSIONS g_FtDisplayDimensions
-#define FT_GRAPHICS_WIDTH g_FtGraphicsWidth
-#define FT_GRAPHICS_HEIGHT g_FtGraphicsHeight
-#define FT_GRAPHICS_DEPTH g_FtGraphicsColorDepth
+#define FT_DISPLAY_DIMENSIONS g_display_dimensions
+#define FT_GRAPHICS_WIDTH g_graphics_width
+#define FT_GRAPHICS_HEIGHT g_graphics_height
+#define FT_GRAPHICS_DEPTH g_graphics_color_depth
 #define FT_GRAPHICS_OPTION g_FtGraphicsOptionByOffset4BA6E4
-#define FT_SKIP_DISPLAY_MODE_PREPASS g_FtSkipDisplayModePrepassOnce
-#define FT_MAIN_RENDER_STATE_ADDRESS g_FtMainRenderStateAddress
-#define FT_ACTIVE_PALETTE_BUFFER_ADDRESS g_FtActivePaletteBufferAddress
+#define FT_SKIP_DISPLAY_MODE_PREPASS g_game_skip_display_mode_prepass_once
+#define FT_MAIN_RENDER_STATE_ADDRESS g_game_main_render_state_address
+#define FT_ACTIVE_PALETTE_BUFFER_ADDRESS g_game_active_palette_buffer_address
 #define FT_DISPLAY_MODE_INDEX g_FtDisplayModeIndexByOffset4BE730
 #define FT_SOFTWARE_FRAMEBUFFER g_FtSoftwareFramebufferByOffset4BE840
 #define FT_GRAPHICS_SURFACE_STATE_ADDRESS \
     ((FtAddress32)(unsigned long)g_FtGraphicsSurfaceStateByOffset50E688)
-#define FT_MENU_SOUND_CONFIG (&g_FtMenuSoundInitializationField00)
-#define FT_SOUND_WARNING_ACKNOWLEDGED g_FtSoundCardWarningAcknowledged
+#define FT_MENU_SOUND_CONFIG (&g_menu_sound_initialization_field00)
+#define FT_SOUND_WARNING_ACKNOWLEDGED g_sound_card_warning_acknowledged
 #define FT_MINI_FONT_ALIGNMENT \
     (*(long *)((unsigned char *)&(*(unsigned long *)((unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0 + 0x4)) + \
-        (unsigned long)g_FtSystemFontHandles[6] * FT_LFT_FONT_SLOT_STRIDE))
+        (unsigned long)g_app_system_font_handles[6] * FT_LFT_FONT_SLOT_STRIDE))
 #define FT_SOUND_QUEUE_ENABLED g_FtSoundQueueEnabledByOffset4BE874
-#define FT_NON_POSITIONAL_SOUND_REQUEST g_FtNonPositionalSoundRequest
+#define FT_NON_POSITIONAL_SOUND_REQUEST g_gfx_non_positional_sound_request
 
 /* Owned data, in original address order. */
 
-// GLOBAL: FUNWIN 0x004BE638
-FtSoundRequestPartial g_FtNonPositionalSoundRequest;
+/* Origine : 0x004BE638 g_FtNonPositionalSoundRequest. */
+FtSoundRequestPartial g_gfx_non_positional_sound_request;
 
 /* Sound configuration passed to ft_audio_initialize_sound_system by the menu; the
  * block keeps the name of its first word. */
-// GLOBAL: FUNWIN 0x004BE808
-FtSoundInitializationConfigPartial g_FtMenuSoundInitializationField00;
+/* Origine : 0x004BE808 g_FtMenuSoundInitializationField00. */
+FtSoundInitializationConfigPartial g_menu_sound_initialization_field00;
 
-// GLOBAL: FUNWIN 0x004BF568
-double g_FtPreviousScaledApplicationClock;
+/* Origine : 0x004BF568 g_FtPreviousScaledApplicationClock. */
+double g_gfx_previous_scaled_application_clock;
 
 /* Origine : 0x00403AE0 ConfigureCurrentDisplayMode. */
 void ft_gfx_configure_current_display_mode(void)
@@ -86,9 +86,9 @@ void ft_gfx_initialize_menu_sound_and_warn_if_unavailable(void)
     long initialization_result;
     long warning_acknowledged;
 
-    g_FtMenuSoundInitializationField00.field_00 = 5;
-    g_FtMenuSoundInitializationField00.field_04 = 100;
-    g_FtMenuSoundInitializationField00.field_08 = 2;
+    g_menu_sound_initialization_field00.field_00 = 5;
+    g_menu_sound_initialization_field00.field_04 = 100;
+    g_menu_sound_initialization_field00.field_08 = 2;
 
     initialization_result = ft_audio_initialize_sound_system(FT_MENU_SOUND_CONFIG);
     if (initialization_result == 2) {
@@ -101,9 +101,9 @@ void ft_gfx_initialize_menu_sound_and_warn_if_unavailable(void)
 
             FT_MINI_FONT_ALIGNMENT = 1;
             sprintf(warning_line, "CARTE SON NON TROUVgE. CONSULTEZ VOTRE MANUEL SVP.");
-            ft_render_lft_text(warning_line, g_FtSystemFontHandles[6], 160, 90);
+            ft_render_lft_text(warning_line, g_app_system_font_handles[6], 160, 90);
             sprintf(warning_line, "APPUYEZ SUR ENTRgE POUR CONTINUER.");
-            ft_render_lft_text(warning_line, g_FtSystemFontHandles[6], 160, 110);
+            ft_render_lft_text(warning_line, g_app_system_font_handles[6], 160, 110);
             FT_MINI_FONT_ALIGNMENT = 0;
 
             (void)ft_gfx_present_software_framebuffer();
@@ -121,16 +121,16 @@ void ft_gfx_initialize_menu_sound_and_warn_if_unavailable(void)
     }
 
     if (initialization_result == 0) {
-        g_FtMenuSoundAvailable = 0;
+        g_menu_sound_available = 0;
         g_FtSoundQueueEnabledByOffset4BE874 = 0;
         return;
     }
 
     if (initialization_result == 1) {
-        g_FtMenuSoundAvailable = 1;
+        g_menu_sound_available = 1;
         g_FtSoundQueueEnabledByOffset4BE874 = 1;
         (void)ft_audio_load_sound_resource_bank_directory("baltazar\\data\\sound\\", 0);
-        g_FtMenuSoundOutputLevel = 0xffff;
+        g_menu_sound_output_level = 0xffff;
         (void)ft_audio_set_sound_output_level(0xffff);
     }
 }
@@ -193,9 +193,9 @@ double ft_gfx_update_and_read_clamped_application_time_delta(void)
     double scaled_clock;
     double delta;
 
-    scaled_clock = (double)g_FtApplicationClockMilliseconds * 0.036;
-    delta = scaled_clock - g_FtPreviousScaledApplicationClock;
-    g_FtPreviousScaledApplicationClock = scaled_clock;
+    scaled_clock = (double)g_application_clock_milliseconds * 0.036;
+    delta = scaled_clock - g_gfx_previous_scaled_application_clock;
+    g_gfx_previous_scaled_application_clock = scaled_clock;
 
     if (delta == 0.0) {
         delta = 0.01;

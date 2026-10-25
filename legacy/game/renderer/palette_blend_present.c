@@ -13,9 +13,9 @@
 #define FT_FRAME_PRESENTATION_MODE g_FtFramePresentationModeByOffset4949A4
 #define FT_PRIMARY_SURFACE_RECORD ((unsigned long)(g_FtGraphicsSurfaceStateByOffset50E688 + 240))
 #define FT_SOFTWARE_SURFACE_STATE ((unsigned long)g_FtGraphicsSurfaceStateByOffset50E688)
-#define FT_FRAME_WIDTH g_FtFrameWidth
-#define FT_FRAME_HEIGHT g_FtFrameHeight
-#define FT_FRAME_BUFFER g_FtFrameBuffer
+#define FT_FRAME_WIDTH g_frame_width
+#define FT_FRAME_HEIGHT g_frame_height
+#define FT_FRAME_BUFFER g_frame_buffer
 
 /* Origine : 0x00446540 PresentFrameImpl. */
 /* Copy the frame to the primary surface in mode 1; otherwise copy to the

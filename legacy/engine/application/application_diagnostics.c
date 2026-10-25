@@ -22,15 +22,15 @@
 /* Version string opening the file's data; no routine reads it. */
 // GLOBAL: FUNWIN 0x004BAB10
 char g_FtString004BAB10[] = "1.0.0";
-// GLOBAL: FUNWIN 0x004BAB18
-char g_FtBuildCompilationLabel[] = "Compilation 0.91.0";
-// GLOBAL: FUNWIN 0x004BAB2C
-int32_t g_FtLastDiagnosticLine = 0;
-// GLOBAL: FUNWIN 0x004BAB30
-long g_FtRegisteredMemoryResourcesInitialized[1] = { 0 };
+/* Origine : 0x004BAB18 g_FtBuildCompilationLabel. */
+char g_diag_build_compilation_label[] = "Compilation 0.91.0";
+/* Origine : 0x004BAB2C g_FtLastDiagnosticLine. */
+int32_t g_diag_last_diagnostic_line = 0;
+/* Origine : 0x004BAB30 g_FtRegisteredMemoryResourcesInitialized. */
+long g_diag_registered_memory_resources_initialized[1] = { 0 };
 
-// GLOBAL: FUNWIN 0x005C5458
-FtAddress32 g_FtDebugLogStream;
+/* Origine : 0x005C5458 g_FtDebugLogStream. */
+FtAddress32 g_diag_debug_log_stream;
 
 /* Origine : 0x0045B620 PublishBuildInformation. */
 /*
@@ -40,7 +40,7 @@ FtAddress32 g_FtDebugLogStream;
  */
 int ft_diag_publish_build_information(void)
 {
-    (void)printf("\nLisa 2 Development System, %s\n", g_FtBuildCompilationLabel);
+    (void)printf("\nLisa 2 Development System, %s\n", g_diag_build_compilation_label);
     (void)printf("Copyright (c) UDS, 1995-1996\n\n");
     return 0;
 }
@@ -54,7 +54,7 @@ int ft_diag_publish_build_information(void)
  */
 void ft_diag_set_debug_log_file_name(const char *file_name)
 {
-    strcpy(g_FtDefaultDebugLogFileName, file_name);
+    strcpy(g_diag_default_debug_log_file_name, file_name);
 }
 
 /* Origine : 0x0045B680 InitializeDebugLog. */
@@ -65,11 +65,11 @@ void ft_diag_set_debug_log_file_name(const char *file_name)
  */
 int ft_diag_initialize_debug_log(void)
 {
-    g_FtDebugLogSwitches.enabled = 1;
-    g_FtDebugLogStream = 0;
-    if (g_FtDebugLogSwitches.file_output == 1) {
-        g_FtDebugLogStream = (FtAddress32)fopen(g_FtDefaultDebugLogFileName, "wb");
-        if (g_FtDebugLogStream == 0) {
+    g_diag_debug_log_switches.enabled = 1;
+    g_diag_debug_log_stream = 0;
+    if (g_diag_debug_log_switches.file_output == 1) {
+        g_diag_debug_log_stream = (FtAddress32)fopen(g_diag_default_debug_log_file_name, "wb");
+        if (g_diag_debug_log_stream == 0) {
             return 0;
         }
     }
@@ -84,8 +84,8 @@ int ft_diag_initialize_debug_log(void)
  */
 int ft_diag_shutdown_debug_log(void)
 {
-    g_FtDebugLogSwitches.enabled = 0;
-    if (g_FtDebugLogStream != 0 && fclose((FILE *)g_FtDebugLogStream) != 0) {
+    g_diag_debug_log_switches.enabled = 0;
+    if (g_diag_debug_log_stream != 0 && fclose((FILE *)g_diag_debug_log_stream) != 0) {
         return 0;
     }
     return 1;
@@ -104,29 +104,29 @@ int ft_diag_debug_log(const char *format, ...)
     char message[200];
     va_list arguments;
 
-    if (g_FtDebugLogSwitches.enabled == 0) {
+    if (g_diag_debug_log_switches.enabled == 0) {
         return 0;
     }
     va_start(arguments, format);
     (void)vsprintf(message, format, arguments);
     va_end(arguments);
 
-    if (g_FtDebugLogSwitches.console_output == 1) {
+    if (g_diag_debug_log_switches.console_output == 1) {
         (void)printf("%s", message);
         (void)fflush(stdout);
     }
 
     /* Preserve the two original flag reads around the possible fopen call. */
-    if (*(volatile unsigned char *)&g_FtDebugLogSwitches.file_output == 1 &&
-        g_FtDebugLogStream == 0) {
-        g_FtDebugLogStream = (FtAddress32)fopen(g_FtDefaultDebugLogFileName, "wb");
-        if (g_FtDebugLogStream == 0) {
+    if (*(volatile unsigned char *)&g_diag_debug_log_switches.file_output == 1 &&
+        g_diag_debug_log_stream == 0) {
+        g_diag_debug_log_stream = (FtAddress32)fopen(g_diag_default_debug_log_file_name, "wb");
+        if (g_diag_debug_log_stream == 0) {
             return 0;
         }
     }
-    if (*(volatile unsigned char *)&g_FtDebugLogSwitches.file_output == 1) {
-        (void)fprintf((FILE *)g_FtDebugLogStream, "%s", message);
-        (void)fflush((FILE *)g_FtDebugLogStream);
+    if (*(volatile unsigned char *)&g_diag_debug_log_switches.file_output == 1) {
+        (void)fprintf((FILE *)g_diag_debug_log_stream, "%s", message);
+        (void)fflush((FILE *)g_diag_debug_log_stream);
     }
     return 1;
 }

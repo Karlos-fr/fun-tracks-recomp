@@ -1,10 +1,10 @@
 #include "application/race_loading.h"
 
-// GLOBAL: FUNWIN 0x00563DC0
-FtAddress32 g_FtCarStateBase;
+/* Origine : 0x00563DC0 g_FtCarStateBase. */
+FtAddress32 g_car_state_base;
 
-// GLOBAL: FUNWIN 0x00563D54
-FtAddress32 g_FtCarMotionBase;
+/* Origine : 0x00563D54 g_FtCarMotionBase. */
+FtAddress32 g_car_motion_base;
 
-// GLOBAL: FUNWIN 0x00563DFC
-FtAddress32 g_FtCarWorldObjectBase;
+/* Origine : 0x00563DFC g_FtCarWorldObjectBase. */
+FtAddress32 g_car_world_object_base;

@@ -192,8 +192,8 @@ void ft_gfx_build_rgb_palette_search_tables(const FtPaletteByte *palette_rgb)
  * initialized data at 0x0047C67C, right after the VGA tables of the cursor
  * file and before the menu texts, so the first datum of this file (read by
  * the palette routines and by 0x00402260). */
-// GLOBAL: FUNWIN 0x0047C67C
-FtPaletteWord *g_FtSecondarySignedSquareLookupCenterPointer = 0;
+/* Origine : 0x0047C67C g_FtSecondarySignedSquareLookupCenterPointer. */
+FtPaletteWord *g_gfx_secondary_signed_square_lookup_center_pointer = 0;
 
 
 /* Origine : 0x00402690 ComputeRgbMeanIntensity. */
@@ -252,11 +252,11 @@ FtPaletteWord ft_gfx_find_nearest_rgb_palette_index_fast(const FtPaletteWord *rg
         palette_ratio = g_PaletteRedShareByIndex[palette_index];
         if (palette_ratio > lower && palette_ratio < upper) {
             entry = palette_rgb + palette_index * 3;
-            distance = g_FtSecondarySignedSquareLookupCenterPointer[red - entry[0]];
+            distance = g_gfx_secondary_signed_square_lookup_center_pointer[red - entry[0]];
             if (distance < best_distance) {
-                distance += g_FtSecondarySignedSquareLookupCenterPointer[green - entry[1]];
+                distance += g_gfx_secondary_signed_square_lookup_center_pointer[green - entry[1]];
                 if (distance < best_distance) {
-                    distance += g_FtSecondarySignedSquareLookupCenterPointer[blue - entry[2]];
+                    distance += g_gfx_secondary_signed_square_lookup_center_pointer[blue - entry[2]];
                     if (distance < best_distance) {
                         best_index = palette_index;
                         best_distance = distance;
@@ -351,11 +351,11 @@ FtPaletteWord ft_gfx_find_nearest_rgb_palette_index(
     palette_index = 0;
 
     do {
-        distance = g_FtSecondarySignedSquareLookupCenterPointer[rgb[0] - palette_rgb[palette_offset]];
+        distance = g_gfx_secondary_signed_square_lookup_center_pointer[rgb[0] - palette_rgb[palette_offset]];
         if (distance < best_distance) {
-            distance += g_FtSecondarySignedSquareLookupCenterPointer[rgb[1] - palette_rgb[palette_offset + 1]];
+            distance += g_gfx_secondary_signed_square_lookup_center_pointer[rgb[1] - palette_rgb[palette_offset + 1]];
             if (distance < best_distance) {
-                distance += g_FtSecondarySignedSquareLookupCenterPointer[rgb[2] - palette_rgb[palette_offset + 2]];
+                distance += g_gfx_secondary_signed_square_lookup_center_pointer[rgb[2] - palette_rgb[palette_offset + 2]];
                 if (distance < best_distance) {
                     best_index = palette_index;
                     best_distance = distance;

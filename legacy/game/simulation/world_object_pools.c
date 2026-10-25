@@ -4,14 +4,14 @@
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
     g_FtArenaAllocatedByteCountByOffset494960
 #define FT_DYNAMIC_WORLD_BOUNDS_BASE \
-    ((unsigned long)(uintptr_t)&g_FtDynamicWorldObjectBoundsStorage[0])
+    ((unsigned long)(uintptr_t)&g_dynamic_world_object_bounds_storage[0])
 #define FT_DYNAMIC_WORLD_OWNER_SLOTS \
     g_FtDynamicWorldOwnerSlotsByOffset54F994
 #define FT_MAIN_MEMORY_ARENA g_FtMainMemoryArenaByOffset55307C
 #define FT_DYNAMIC_WORLD_OBJECTS \
-    ((unsigned long)(uintptr_t)&g_FtDynamicWorldObjects[0])
+    ((unsigned long)(uintptr_t)&g_dynamic_world_objects[0])
 #define FT_DYNAMIC_WORLD_OBJECTS_END \
-    ((FtDynamicWorldObject *)&g_FtDynamicWorldObjects[20000])
+    ((FtDynamicWorldObject *)&g_dynamic_world_objects[20000])
 
 /* Origine : 0x0041CD60 InitializeDynamicWorldObjectPool. */
 /* Initialize the slot pool, allocate its owners and create each spatial object.
@@ -119,8 +119,8 @@ void ft_sim_initialize_world_object_slot_pool(void)
 #undef FT_MAXIMUM_OBJECTS_REACHED_MESSAGE
 
 
-#define g_FtSelectedTrackIndex g_FtSelectedTrackIndex
-#define g_FtWeatherMode g_FtRaceSpeedRangeRuleMode
+#define g_app_selected_track_index g_app_selected_track_index
+#define g_FtWeatherMode g_race_speed_range_rule_mode
 #define g_FtWeatherState (g_FtObservedAbsoluteData_00563CF4)
 #define g_FtMainMemoryArena g_FtMainMemoryArenaByOffset55307C
 #define g_FtCameraCount (*(int32_t *)(g_FtObservedAbsoluteData_0054F988 + 0x4))
@@ -128,7 +128,7 @@ void ft_sim_initialize_world_object_slot_pool(void)
 #define g_FtWeatherBoundsSecondary (*(FtAddress32 *)g_FtObservedAbsoluteData_00563C30)
 #define g_FtWeatherSpatialOwners (*(FtAddress32 *)g_FtObservedAbsoluteData_00553030)
 #define g_FtArenaAllocatedByteCount (*(int32_t *)&g_FtArenaAllocatedByteCountByOffset494960)
-#define g_FtCarStateBase g_FtCarStateBase
+#define g_car_state_base g_car_state_base
 #define g_FtWeatherError "Error while creating the weather"
 #define g_FtTooManyCamerasError "Error, does not support more than 2 cameras!!!\n"
 #define g_FtWeatherSoundHandles ((int32_t *)g_FtOpaqueZeroFillRegion_00525E50)
@@ -146,9 +146,9 @@ void ft_sim_initialize_world_weather_and_cameras(void)
 
     g_FtWeatherState = 0;
     g_FtWeatherMode = 0;
-    if (g_FtSelectedTrackIndex == 0) g_FtWeatherMode = 1;
-    if (g_FtSelectedTrackIndex == 4) g_FtWeatherMode = 2;
-    if (g_FtSelectedTrackIndex == 1) g_FtWeatherMode = 3;
+    if (g_app_selected_track_index == 0) g_FtWeatherMode = 1;
+    if (g_app_selected_track_index == 4) g_FtWeatherMode = 2;
+    if (g_app_selected_track_index == 1) g_FtWeatherMode = 3;
 
     if (g_FtWeatherMode == 1 || g_FtWeatherMode == 2) {
         g_FtWeatherBoundsPrimary = ft_platform_allocate_from_memory_arena(g_FtMainMemoryArena, 0x9C40u);
@@ -205,11 +205,11 @@ void ft_sim_initialize_world_weather_and_cameras(void)
                     }
 
                     ((FtWeatherSpatialOwner *)(uintptr_t)(g_FtWeatherSpatialOwners + owner_offset))->position_x =
-                        (int32_t)*(double *)(uintptr_t)(g_FtCarStateBase + 0);
+                        (int32_t)*(double *)(uintptr_t)(g_car_state_base + 0);
                     ((FtWeatherSpatialOwner *)(uintptr_t)(g_FtWeatherSpatialOwners + owner_offset))->position_y =
-                        (int32_t)*(double *)(uintptr_t)(g_FtCarStateBase + 8);
+                        (int32_t)*(double *)(uintptr_t)(g_car_state_base + 8);
                     ((FtWeatherSpatialOwner *)(uintptr_t)(g_FtWeatherSpatialOwners + owner_offset))->position_z =
-                        (int32_t)*(double *)(uintptr_t)(g_FtCarStateBase + 16);
+                        (int32_t)*(double *)(uintptr_t)(g_car_state_base + 16);
                     ((FtWeatherSpatialOwner *)(uintptr_t)(g_FtWeatherSpatialOwners + owner_offset))->angle_x = zero;
                     ((FtWeatherSpatialOwner *)(uintptr_t)(g_FtWeatherSpatialOwners + owner_offset))->angle_y = zero;
                     ((FtWeatherSpatialOwner *)(uintptr_t)(g_FtWeatherSpatialOwners + owner_offset))->angle_z = zero;
@@ -223,7 +223,7 @@ void ft_sim_initialize_world_weather_and_cameras(void)
 
         (*(double *)g_FtObservedAbsoluteData_00563D28)=0.0;
         (*(double *)g_FtObservedAbsoluteData_00563D38)=0.0;
-        g_FtParticipant0SpeedRangeFlag=0; g_FtParticipant1SpeedRangeFlag=0;
+        g_sim_participant0_speed_range_flag=0; g_sim_participant1_speed_range_flag=0;
         (*(int32_t *)(g_FtObservedAbsoluteData_00525E18 + 0x18))=0; (*(int32_t *)(g_FtObservedAbsoluteData_00525E18 + 0x20))=0;
         (*(int32_t *)(g_FtObservedAbsoluteData_00525E18 + 0x1c))=0; (*(int32_t *)(g_FtObservedAbsoluteData_00525E18 + 0x24))=0;
     }
@@ -245,7 +245,7 @@ void ft_sim_initialize_world_weather_and_cameras(void)
         }
     }
 }
-#undef g_FtSelectedTrackIndex
+#undef g_app_selected_track_index
 #undef g_FtWeatherMode
 #undef g_FtWeatherState
 #undef g_FtMainMemoryArena
@@ -254,7 +254,7 @@ void ft_sim_initialize_world_weather_and_cameras(void)
 #undef g_FtWeatherBoundsSecondary
 #undef g_FtWeatherSpatialOwners
 #undef g_FtArenaAllocatedByteCount
-#undef g_FtCarStateBase
+#undef g_car_state_base
 #undef g_FtWeatherError
 #undef g_FtTooManyCamerasError
 #undef g_FtWeatherSoundHandles

@@ -7,17 +7,17 @@ extern long g_FtDirectPlayStateByOffset4BAAF0;
 /* Defined by directplay.c (0x004BAAF4). */
 extern long g_FtDirectPlayStateByOffset4BAAF4;
 
-// GLOBAL: FUNWIN 0x004C5398
-FtAddress32 g_FtApplicationInstanceHandle;
+/* Origine : 0x004C5398 g_FtApplicationInstanceHandle. */
+FtAddress32 g_application_instance_handle;
 
-// GLOBAL: FUNWIN 0x0050F7A8
-long g_FtActiveDirectPlayPlayerCount;
+/* Origine : 0x0050F7A8 g_FtActiveDirectPlayPlayerCount. */
+long g_net_active_direct_play_player_count;
 
-// GLOBAL: FUNWIN 0x0050F7B0
-unsigned long g_FtActiveDirectPlayPlayerIds[23];
+/* Origine : 0x0050F7B0 g_FtActiveDirectPlayPlayerIds. */
+unsigned long g_net_active_direct_play_player_ids[23];
 
-// GLOBAL: FUNWIN 0x0050F878
-long g_FtActiveDirectPlayPlayerFlags[23];
+/* Origine : 0x0050F878 g_FtActiveDirectPlayPlayerFlags. */
+long g_net_active_direct_play_player_flags[23];
 
-// GLOBAL: FUNWIN 0x005102F0
-unsigned char g_FtActiveDirectPlayPlayerRecords[23 * 100];
+/* Origine : 0x005102F0 g_FtActiveDirectPlayPlayerRecords. */
+unsigned char g_net_active_direct_play_player_records[23 * 100];

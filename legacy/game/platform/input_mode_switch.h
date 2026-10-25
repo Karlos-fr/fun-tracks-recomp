@@ -35,18 +35,18 @@ extern long SetInputCounterByOffset4C4E5C(long value);
 extern void ft_app_initialize_input_defaults(void);
 extern long ft_file_delete_file_and_map_result(const char *file_name);
 
-extern long g_FtFullscreenGraphicsModeEnabled;
-extern long g_FtGraphicsModeSwitchInProgress;
+extern long g_app_fullscreen_graphics_mode_enabled;
+extern long g_graphics_mode_switch_in_progress;
 extern unsigned char g_FtObservedAbsoluteData_004BE5A8[12];
 extern unsigned char g_FtObservedAbsoluteData_004BE634[4];
-extern long g_FtSkipDisplayModePrepassOnce;
+extern long g_game_skip_display_mode_prepass_once;
 extern unsigned char g_FtObservedAbsoluteData_004BE710[4];
 extern unsigned char g_FtObservedAbsoluteData_004BE718[4];
-extern FtAddress32 g_FtMainWindow;
+extern FtAddress32 g_game_main_window;
 extern long g_FtNetworkModeByOffset50F9E4;
 extern double g_FtInputRateAField4BE8C0;
 extern double g_FtInputRateBField4BE8A0;
-extern FtAddress32 g_FtInputStateByteTableBase;
+extern FtAddress32 g_input_state_byte_table_base;
 
 typedef struct FtOptionRecord {
     unsigned char reserved[0x14];

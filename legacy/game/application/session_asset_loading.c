@@ -20,22 +20,22 @@ extern FtAddress32 ft_platform_allocate_named_memory_arena_block(
     unsigned long size);
 
 extern unsigned long g_FtArenaAllocatedByteCountByOffset494960;
-extern FtAddress32 g_FtAnimatedObjectCountPointer;
-extern char g_FtTrackRegionName[128];
-extern FtAddress32 g_FtCarPlacementData;
+extern FtAddress32 g_sim_animated_object_count_pointer;
+extern char g_track_region_name[128];
+extern FtAddress32 g_car_placement_data;
 extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
-extern char g_FtTrackDirectoryPrefix[64];
+extern char g_track_directory_prefix[64];
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
     g_FtArenaAllocatedByteCountByOffset494960
 #define FT_FILE_READ_ERROR_FORMAT "Error while trying to read %s\n"
 #define FT_CAR_PLACEMENT_FILE_NAME "CARS\\CARS.PLC"
 #define FT_LEVEL_PLACEMENT_PATH_FORMAT "LEVELS\\%s%s.PLC"
-#define FT_LEVEL_PLACEMENT_DATA g_FtAnimatedObjectCountPointer
-#define FT_TRACK_REGION_NAME g_FtTrackRegionName
-#define FT_CAR_PLACEMENT_DATA g_FtCarPlacementData
+#define FT_LEVEL_PLACEMENT_DATA g_sim_animated_object_count_pointer
+#define FT_TRACK_REGION_NAME g_track_region_name
+#define FT_CAR_PLACEMENT_DATA g_car_placement_data
 #define FT_MAIN_MEMORY_ARENA g_FtMainMemoryArenaByOffset55307C
-#define FT_TRACK_DIRECTORY_PREFIX g_FtTrackDirectoryPrefix
+#define FT_TRACK_DIRECTORY_PREFIX g_track_directory_prefix
 
 /* Origine : 0x00419A80 LoadPlacementData. */
 void ft_app_load_placement_data(void)
@@ -101,24 +101,24 @@ extern FtAddress32 ft_platform_allocate_named_memory_arena_block(
     unsigned long size);
 
 extern unsigned long g_FtArenaAllocatedByteCountByOffset494960;
-extern char g_FtCarAssetDirectoryName[32];
-extern FtAddress32 g_FtLevelMeshData;
-extern FtAddress32 g_FtCarMeshData;
-extern char g_FtTrackRegionName[128];
+extern char g_car_asset_directory_name[32];
+extern FtAddress32 g_level_mesh_data;
+extern FtAddress32 g_car_mesh_data;
+extern char g_track_region_name[128];
 extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
-extern char g_FtTrackDirectoryPrefix[64];
+extern char g_track_directory_prefix[64];
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
     g_FtArenaAllocatedByteCountByOffset494960
-#define FT_CAR_ASSET_DIRECTORY_NAME g_FtCarAssetDirectoryName
+#define FT_CAR_ASSET_DIRECTORY_NAME g_car_asset_directory_name
 #define FT_FILE_READ_ERROR_FORMAT "Error while trying to read %s\n"
 #define FT_CAR_MESH_PATH_FORMAT "%sCARS.MSH"
 #define FT_LEVEL_MESH_PATH_FORMAT "LEVELS\\%s%s.MSH"
-#define FT_LEVEL_MESH_DATA g_FtLevelMeshData
-#define FT_CAR_MESH_DATA g_FtCarMeshData
-#define FT_TRACK_REGION_NAME g_FtTrackRegionName
+#define FT_LEVEL_MESH_DATA g_level_mesh_data
+#define FT_CAR_MESH_DATA g_car_mesh_data
+#define FT_TRACK_REGION_NAME g_track_region_name
 #define FT_MAIN_MEMORY_ARENA g_FtMainMemoryArenaByOffset55307C
-#define FT_TRACK_DIRECTORY_PREFIX g_FtTrackDirectoryPrefix
+#define FT_TRACK_DIRECTORY_PREFIX g_track_directory_prefix
 
 /* Origine : 0x00419BC0 LoadMeshData. */
 void ft_app_load_mesh_data(void)
@@ -187,7 +187,7 @@ extern FtAddress32 ft_platform_allocate_from_memory_arena(
     unsigned long size);
 
 extern unsigned long g_FtArenaAllocatedByteCountByOffset494960;
-extern char g_FtCarAssetDirectoryName[32];
+extern char g_car_asset_directory_name[32];
 extern char g_FtString00497210[16];
 extern char g_FtString00497220[16];
 extern char g_FtString00497230[16];
@@ -195,15 +195,15 @@ extern char g_FtString00497240[16];
 extern char g_FtString00497250[16];
 extern char g_FtString00497260[16];
 extern char g_FtString00497270[32];
-extern char g_FtTrackRegionName[128];
+extern char g_track_region_name[128];
 extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
 extern unsigned char g_FtObservedAbsoluteData_005530F0[200];
-extern char g_FtTrackDirectoryPrefix[64];
+extern char g_track_directory_prefix[64];
 extern unsigned char g_FtObservedAbsoluteData_0054F974[8];
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
     g_FtArenaAllocatedByteCountByOffset494960
-#define FT_CAR_TEXTURE_DIRECTORY g_FtCarAssetDirectoryName
+#define FT_CAR_TEXTURE_DIRECTORY g_car_asset_directory_name
 #define FT_GENERAL_LIGHT_NAME g_FtString00497210
 #define FT_GENERAL_SMOKE_NAME g_FtString00497220
 #define FT_GENERAL_DARKSMOK_NAME g_FtString00497230
@@ -216,10 +216,10 @@ extern unsigned char g_FtObservedAbsoluteData_0054F974[8];
 #define FT_TEXTURE_EXTENSION ".TEX" /* literal of this unit, 0x00498BB8 */
 #define FT_CARS_TEXTURE_SEPARATED_FORMAT "%s\\CARS.TEX"
 #define FT_LEVEL_TEXTURE_FORMAT "LEVELS\\%s%s.TEX"
-#define FT_TRACK_REGION_NAME g_FtTrackRegionName
+#define FT_TRACK_REGION_NAME g_track_region_name
 #define FT_MAIN_MEMORY_ARENA g_FtMainMemoryArenaByOffset55307C
 #define FT_TEXTURE_DATA_TABLE g_FtObservedAbsoluteData_005530F0
-#define FT_TRACK_DIRECTORY_PREFIX g_FtTrackDirectoryPrefix
+#define FT_TRACK_DIRECTORY_PREFIX g_track_directory_prefix
 #define FT_LEVEL_TEXTURE_ALIGNED_SIZE_TABLE g_FtObservedAbsoluteData_0054F974
 
 #define FT_DWORD_AT(block, offset) (*(FtAddress32 *)((block) + (offset)))
@@ -501,13 +501,13 @@ extern FtAddress32 ft_platform_allocate_named_memory_arena_block(
 extern long ft_render_load_lft_font(const char *file_name, long option);
 
 extern unsigned long g_FtArenaAllocatedByteCountByOffset494960;
-extern FtAddress32 g_FtIgnitionBitmapFontData;
+extern FtAddress32 g_sim_ignition_bitmap_font_data;
 extern uint8_t g_FtObservedAbsoluteData_005285E0[536];
 extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
-extern char g_FtFontAssetDirectoryName[32];
+extern char g_font_asset_directory_name[32];
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT g_FtArenaAllocatedByteCountByOffset494960
-#define FT_FONT_DIRECTORY g_FtFontAssetDirectoryName
+#define FT_FONT_DIRECTORY g_font_asset_directory_name
 #define FT_FILE_READ_ERROR_FORMAT "Error while trying to read %s\n"
 #define FT_SPEED_H_FONT_PATH "%s\\speed_h.lft"
 #define FT_POS_H_FONT_PATH "%s\\pos_h.lft"
@@ -520,7 +520,7 @@ extern char g_FtFontAssetDirectoryName[32];
 #define FT_FONT_HANDLE_ERROR "Cannot get a font handle\n"
 #define FT_YELLOW_S_FONT_PATH "%s\\yellow_s.lft"
 #define FT_IGNITION_FONT_PATH "%s\\IGNITION.FNT"
-#define FT_IGNITION_FONT_DATA g_FtIgnitionBitmapFontData
+#define FT_IGNITION_FONT_DATA g_sim_ignition_bitmap_font_data
 #define FT_MAIN_MEMORY_ARENA g_FtMainMemoryArenaByOffset55307C
 #define FT_LFT_FONT_528624 (*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x44))
 #define FT_LFT_FONT_528628 (*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x48))
@@ -592,14 +592,14 @@ extern FtAddress32 ft_platform_allocate_named_memory_arena_block(
 
 extern unsigned long g_FtArenaAllocatedByteCountByOffset494960;
 extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
-extern FtAddress32 g_FtSPanGfxPicData;
-extern FtAddress32 g_FtNPanGfxPicData;
-extern FtAddress32 g_FtHPan1PicData;
-extern FtAddress32 g_FtHPan2PicData;
-extern FtAddress32 g_FtSSignsPicData;
-extern FtAddress32 g_FtNSignsPicData;
-extern FtAddress32 g_FtHSignsPicData;
-extern FtAddress32 g_FtPokalPicData;
+extern FtAddress32 g_app_s_pan_gfx_pic_data;
+extern FtAddress32 g_app_n_pan_gfx_pic_data;
+extern FtAddress32 g_app_h_pan1_pic_data;
+extern FtAddress32 g_app_h_pan2_pic_data;
+extern FtAddress32 g_app_s_signs_pic_data;
+extern FtAddress32 g_app_n_signs_pic_data;
+extern FtAddress32 g_app_h_signs_pic_data;
+extern FtAddress32 g_app_pokal_pic_data;
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
     g_FtArenaAllocatedByteCountByOffset494960
@@ -622,14 +622,14 @@ extern FtAddress32 g_FtPokalPicData;
 #define FT_POKAL_FILE "pokal.pic"
 #define FT_POKAL_ERROR "Error while trying to read POKAL.PIC\n"
 
-#define FT_S_PANGFX_DATA g_FtSPanGfxPicData
-#define FT_N_PANGFX_DATA g_FtNPanGfxPicData
-#define FT_H_PAN1_DATA g_FtHPan1PicData
-#define FT_H_PAN2_DATA g_FtHPan2PicData
-#define FT_S_SIGNS_DATA g_FtSSignsPicData
-#define FT_N_SIGNS_DATA g_FtNSignsPicData
-#define FT_H_SIGNS_DATA g_FtHSignsPicData
-#define FT_POKAL_DATA g_FtPokalPicData
+#define FT_S_PANGFX_DATA g_app_s_pan_gfx_pic_data
+#define FT_N_PANGFX_DATA g_app_n_pan_gfx_pic_data
+#define FT_H_PAN1_DATA g_app_h_pan1_pic_data
+#define FT_H_PAN2_DATA g_app_h_pan2_pic_data
+#define FT_S_SIGNS_DATA g_app_s_signs_pic_data
+#define FT_N_SIGNS_DATA g_app_n_signs_pic_data
+#define FT_H_SIGNS_DATA g_app_h_signs_pic_data
+#define FT_POKAL_DATA g_app_pokal_pic_data
 
 #define FT_LOAD_UI_PICTURE(file_name, error_message, destination) \
     do { \
@@ -699,40 +699,40 @@ void ft_app_load_ui_picture_assets(void)
 /* Owned storage retained from the integrated routine sources.
  * This functional ownership does not establish the original object boundary. */
 /* Defined by game_lifecycle_graphics.c (0x00494A10). */
-extern char g_FtCarAssetDirectoryName[32];
+extern char g_car_asset_directory_name[32];
 
-// GLOBAL: FUNWIN 0x00525E60
-FtAddress32 g_FtLevelMeshData;
+/* Origine : 0x00525E60 g_FtLevelMeshData. */
+FtAddress32 g_level_mesh_data;
 
-// GLOBAL: FUNWIN 0x00527F34
-FtAddress32 g_FtCarMeshData;
+/* Origine : 0x00527F34 g_FtCarMeshData. */
+FtAddress32 g_car_mesh_data;
 
-// GLOBAL: FUNWIN 0x00552FC8
-FtAddress32 g_FtCarPlacementData;
+/* Origine : 0x00552FC8 g_FtCarPlacementData. */
+FtAddress32 g_car_placement_data;
 
-// GLOBAL: FUNWIN 0x00563C08
-FtAddress32 g_FtSPanGfxPicData;
+/* Origine : 0x00563C08 g_FtSPanGfxPicData. */
+FtAddress32 g_app_s_pan_gfx_pic_data;
 
-// GLOBAL: FUNWIN 0x00563C00
-FtAddress32 g_FtNPanGfxPicData;
+/* Origine : 0x00563C00 g_FtNPanGfxPicData. */
+FtAddress32 g_app_n_pan_gfx_pic_data;
 
-// GLOBAL: FUNWIN 0x0058A430
-FtAddress32 g_FtHPan1PicData;
+/* Origine : 0x0058A430 g_FtHPan1PicData. */
+FtAddress32 g_app_h_pan1_pic_data;
 
-// GLOBAL: FUNWIN 0x0058A440
-FtAddress32 g_FtHPan2PicData;
+/* Origine : 0x0058A440 g_FtHPan2PicData. */
+FtAddress32 g_app_h_pan2_pic_data;
 
-// GLOBAL: FUNWIN 0x0054F990
-FtAddress32 g_FtSSignsPicData;
+/* Origine : 0x0054F990 g_FtSSignsPicData. */
+FtAddress32 g_app_s_signs_pic_data;
 
-// GLOBAL: FUNWIN 0x0054F910
-FtAddress32 g_FtNSignsPicData;
+/* Origine : 0x0054F910 g_FtNSignsPicData. */
+FtAddress32 g_app_n_signs_pic_data;
 
-// GLOBAL: FUNWIN 0x0054F950
-FtAddress32 g_FtHSignsPicData;
+/* Origine : 0x0054F950 g_FtHSignsPicData. */
+FtAddress32 g_app_h_signs_pic_data;
 
-// GLOBAL: FUNWIN 0x0058A43C
-FtAddress32 g_FtPokalPicData;
+/* Origine : 0x0058A43C g_FtPokalPicData. */
+FtAddress32 g_app_pokal_pic_data;
 
 /* Data of this object in original address order, moved from the
  * reconstruction scaffolding (original .data layout). */

@@ -5,10 +5,10 @@ typedef struct FtLi00ChunkHeader {
     int32_t size;
 } FtLi00ChunkHeader;
 
-extern int32_t g_FtMaxSixfoldLi00ChunkSize[1];
-#define FT_MAX_SIXFOLD_LI00_CHUNK_SIZE g_FtMaxSixfoldLi00ChunkSize[0]
+extern int32_t g_app_max_sixfold_li00_chunk_size[1];
+#define FT_MAX_SIXFOLD_LI00_CHUNK_SIZE g_app_max_sixfold_li00_chunk_size[0]
 
 
 
-// GLOBAL: FUNWIN 0x004c4ca8
-int32_t g_FtMaxSixfoldLi00ChunkSize[1];
+/* Origine : 0x004C4CA8 g_FtMaxSixfoldLi00ChunkSize. */
+int32_t g_app_max_sixfold_li00_chunk_size[1];

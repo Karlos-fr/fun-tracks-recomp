@@ -29,7 +29,7 @@ void ft_sim_update_track_effect_emitters(void)
 
     entry_index = 0;
 
-    if ((*(long *)(g_FtTrackRegionName + 0x38)) <= 0) {
+    if ((*(long *)(g_track_region_name + 0x38)) <= 0) {
         return;
     }
 
@@ -194,7 +194,7 @@ void ft_sim_update_track_effect_emitters(void)
                         3.0 +
                         3.0) *
                         1024.0);
-                    g_FtDynamicEffectCommand[14] = (long)&(*(const char *)g_FtActiveCarParticleResourceGrid);
+                    g_FtDynamicEffectCommand[14] = (long)&(*(const char *)g_app_active_car_particle_resource_grid);
                     g_FtDynamicEffectCommand[15] = 0;
                     g_FtDynamicEffectCommand[16] = 0;
                     g_FtDynamicEffectCommand[17] = 0;
@@ -215,7 +215,7 @@ void ft_sim_update_track_effect_emitters(void)
 
         entry_offset += FT_UPDATE_TRACK_EFFECT_EMITTERS_TRACK_EMITTER_STRIDE_42B5D0;
         entry_index++;
-    } while (entry_index < (*(long *)(g_FtTrackRegionName + 0x38)));
+    } while (entry_index < (*(long *)(g_track_region_name + 0x38)));
 }
 
 /* Origine : 0x0042BC20 ProcessActiveCarEffectsIfUnblocked. */

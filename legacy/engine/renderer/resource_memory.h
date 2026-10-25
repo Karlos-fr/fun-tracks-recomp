@@ -153,9 +153,9 @@ typedef struct FtSizedAllocationCopySlotPartial {
 } FtSizedAllocationCopySlotPartial;
 
 
-extern FtResourceLookupRecord g_FtDefaultResourceLookupRecord;
+extern FtResourceLookupRecord g_render_default_resource_lookup_record;
 extern FtPointerTableState g_FtPointerTableFreeCursorByOffset51FC88;
-extern FtPointerTableState g_FtRendererResourceNextSlot;
+extern FtPointerTableState g_render_resource_next_slot;
 extern FtPointerTableState g_FtRendererStateByOffset51FE30;
 /* This declaration order preserves the lookup CMP operands and exact neighbors
  * under MSVC 4.2 /O2. See historical/0045F8E0/summary.json. */
@@ -369,15 +369,15 @@ extern void ft_render_release_renderer_registry_allocation(FtRendererResourceDes
 /* Original data owner remains global_data_links.c. */
 // GLOBAL: FUNWIN 0x004BACF0
 // GLOBAL: FUNWIN 0x0051AAE0
-extern FtDefaultResourceRecord g_FtDefaultResourceRecord;
+extern FtDefaultResourceRecord g_render_default_resource_record;
 // GLOBAL: FUNWIN 0x00520370
 extern FtHashTableState g_FtResourceNameHashTableByOffset520370;
 // GLOBAL: FUNWIN 0x00520380
-extern FtPointerTableState g_FtRendererResourceNextSlot;
+extern FtPointerTableState g_render_resource_next_slot;
 /* Globals defined in resource_record.c. Their original object boundary is unproven. */
 /* Declaration order preserves the descriptor cursor comparisons in MSVC 4.2. */
 // GLOBAL: FUNWIN 0x0051FB88
-extern FtCopiedRendererResourceDescriptor g_FtDefaultRendererResourceNamePointer;
+extern FtCopiedRendererResourceDescriptor g_render_default_renderer_resource_name_pointer;
 void ft_render_initialize_resource_record_registry(void);
 void ft_render_copy_resource_record_by_base_name(
     FtDefaultResourceRecord *destination,
@@ -468,8 +468,8 @@ void ft_render_no_op_renderer_registry_arguments(unsigned long unused_first, uns
 /* ---- Packed-angle sine table. */
 
 
-extern long g_FtPackedAngleSineWriteBias;
-extern long g_FtPackedAngleSineTable[4096];
+extern long g_render_packed_angle_sine_write_bias;
+extern long g_render_packed_angle_sine_table[4096];
 
 void ft_render_initialize_packed_angle_sine_table(void);
 long LookupTable51BB60ByPackedIndex(unsigned long packed_index);
@@ -630,7 +630,7 @@ typedef union FtTextureHeaderSpan {
 
 
 /* Alias of command-buffer +16 during 3DS decoding; no separate storage. */
-extern Ft3dsMesh *g_Ft3dsCurrentMesh;
+extern Ft3dsMesh *g_gfx_ds_current_mesh;
 
 FtFiveAllocationRecord ft_render_parse_ds_chunk_stream(
     FtAddress32 chunk_cursor, FtAddress32 chunk_end,
@@ -650,15 +650,15 @@ uint32_t ft_render_load_file_with_path_prefix(
     const char *file_name, const char *path_prefix, FtAddress32 *allocation_out);
 
 /* Storage stays in the existing owners; no ownership is inferred from calls. */
-extern uint32_t g_Ft3dsParseResultValues[219];
-extern FtAddress32 g_Ft3dsPrimaryListInsertCursor;
-extern FtAddress32 g_Ft3dsSecondaryListInsertCursor;
-extern uint32_t g_Ft3dsParserScratchValues[22];
-extern FtAddress32 g_Ft3dsChunkCursor;
-extern FtAddress32 g_Ft3dsChunkEnd;
-extern Ft3dsResourceScratch g_Ft3dsParserResourceScratch;
-extern FtAddress32 g_Ft3dsPrimaryListHead;
-extern FtAddress32 g_Ft3dsSecondaryListHead;
+extern uint32_t g_fmt_ds_parse_result_values[219];
+extern FtAddress32 g_fmt_ds_primary_list_insert_cursor;
+extern FtAddress32 g_fmt_ds_secondary_list_insert_cursor;
+extern uint32_t g_fmt_ds_parser_scratch_values[22];
+extern FtAddress32 g_render_ds_chunk_cursor;
+extern FtAddress32 g_fmt_ds_chunk_end;
+extern Ft3dsResourceScratch g_fmt_ds_parser_resource_scratch;
+extern FtAddress32 g_fmt_ds_primary_list_head;
+extern FtAddress32 g_fmt_ds_secondary_list_head;
 
 
 /* ---- Five-slot allocation records and growable dword arrays. */
@@ -850,15 +850,15 @@ typedef union FtRgb24TextureFrame {
 
 /* Globals keep their existing data owners; only declarations live here. */
 // GLOBAL: FUNWIN 0x004BACE4
-extern unsigned long g_FtSignedSquareLookupCenterPointer;
+extern unsigned long g_render_signed_square_lookup_center_pointer;
 // GLOBAL: FUNWIN 0x0051B360
-extern long g_FtSignedSquareLookupTable[810];
+extern long g_render_signed_square_lookup_table[810];
 // GLOBAL: FUNWIN 0x004BACEC
-extern long g_FtRendererResourceConversionPending;
+extern long g_render_resource_conversion_pending;
 // GLOBAL: FUNWIN 0x0051AB34
-extern unsigned long g_FtRgbPaletteForQuantizedIndexTable;
+extern unsigned long g_render_rgb_palette_for_quantized_index_table;
 // GLOBAL: FUNWIN 0x0051FE48
-extern unsigned long g_FtQuantizedRgbPaletteIndexTable;
+extern unsigned long g_render_quantized_rgb_palette_index_table;
 // GLOBAL: FUNWIN 0x0051FB70
 extern unsigned char g_FtOpaqueZeroFillRegion_0051FB70[];
 // GLOBAL: FUNWIN 0x0051FEB0
@@ -1407,28 +1407,28 @@ typedef struct FtRendererDispatchCommand {
 extern FtPointerTableState g_51FD00;
 extern uint32_t g_FtRendererStateByOffset5203A0[4];
 
-extern FtAddress32 g_FtRgbPaletteForQuantizedIndexTable;
-extern FtAddress32 g_FtQuantizedRgbPaletteIndexTable;
-extern int32_t g_FtQuantizedPaletteInitializationPending;
-extern int32_t g_FtRendererResourceConversionPending;
+extern FtAddress32 g_render_rgb_palette_for_quantized_index_table;
+extern FtAddress32 g_render_quantized_rgb_palette_index_table;
+extern int32_t g_render_quantized_palette_initialization_pending;
+extern int32_t g_render_resource_conversion_pending;
 
-extern int32_t g_FtPackedAngleSineTable[0x1000];
+extern int32_t g_render_packed_angle_sine_table[0x1000];
 
-extern uint32_t g_FtRendererSharedRecordField0;
-extern uint32_t g_FtRendererSharedRecordField4;
-extern uint8_t g_FtRendererWorkspaceA;
-extern uint8_t g_FtRendererWorkspaceB;
-extern FtAddress32 g_FtRendererWorkspaceCursorA;
-extern FtAddress32 g_FtRendererWorkspaceCursorB;
-extern uint32_t g_FtRendererResourceTableOffset;
-extern uint32_t g_FtRendererResourceEntryCount;
-extern FtAddress32 g_FtRendererSharedRecordPointerTable[1024];
-extern FtAddress32 g_FtRendererSharedRecordPointerTableLast[4529];
-extern uint32_t g_FtRendererCommandBuffer;
-extern uint32_t g_FtRendererCommandSource;
-extern uint32_t g_FtRendererCommandSourceField1;
-extern uint32_t g_FtRendererCommandSourceField2;
-extern uint32_t g_FtRendererCommandSourceField3;
+extern uint32_t g_render_shared_record_field0;
+extern uint32_t g_render_shared_record_field4;
+extern uint8_t g_render_workspace_a;
+extern uint8_t g_render_workspace_b;
+extern FtAddress32 g_render_workspace_cursor_a;
+extern FtAddress32 g_render_workspace_cursor_b;
+extern uint32_t g_render_resource_table_offset;
+extern uint32_t g_render_resource_entry_count;
+extern FtAddress32 g_render_shared_record_pointer_table[1024];
+extern FtAddress32 g_render_shared_record_pointer_table_last[4529];
+extern uint32_t g_render_command_buffer;
+extern uint32_t g_render_command_source;
+extern uint32_t g_render_command_source_field1;
+extern uint32_t g_render_command_source_field2;
+extern uint32_t g_render_command_source_field3;
 extern unsigned char g_FtObservedAbsoluteData_0051FEF0[104];
 extern uint32_t g_FtRendererStateByOffset51FC20[4];
 

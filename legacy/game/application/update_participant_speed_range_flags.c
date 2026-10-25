@@ -12,13 +12,13 @@
 /* Tracking declarations are read here so the 21 existing bodies keep their context. */
 #undef FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS
 #include "application/race_session.h"
-#define FT_SPEED_RULE_MODE g_FtRaceSpeedRangeRuleMode
-#define FT_PARTICIPANT_0_RANGE_FLAG g_FtParticipant0SpeedRangeFlag
-#define FT_PARTICIPANT_1_RANGE_FLAG g_FtParticipant1SpeedRangeFlag
-#define FT_ACTIVE_PARTICIPANT g_FtActiveRaceParticipantIndex
-#define FT_SELECTED_TRACK g_FtSelectedTrackIndex
+#define FT_SPEED_RULE_MODE g_race_speed_range_rule_mode
+#define FT_PARTICIPANT_0_RANGE_FLAG g_sim_participant0_speed_range_flag
+#define FT_PARTICIPANT_1_RANGE_FLAG g_sim_participant1_speed_range_flag
+#define FT_ACTIVE_PARTICIPANT g_app_active_race_participant_index
+#define FT_SELECTED_TRACK g_app_selected_track_index
 #define FT_RACE_MODE g_FtRaceModeByOffset55306C
-#define FT_CAR_STATE_BASE g_FtCarStateBase
+#define FT_CAR_STATE_BASE g_car_state_base
 
 static __inline void SetActiveParticipantSpeedRangeFlag(int32_t value)
 {

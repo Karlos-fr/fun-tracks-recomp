@@ -23,20 +23,20 @@
 #endif
 
 
-#define g_FtDirectDrawBackendSlot00 g_FtGraphicsBackendSlot00ByOffset
-#define g_FtDirectDrawBackendInitialize g_FtGraphicsBackendInitialize
-#define g_FtDirectDrawBackendReinitialize g_FtGraphicsBackendSlot08ByOffset
-#define g_FtDirectDrawBackendShutdown g_FtGraphicsBackendSlot0CByOffset
-#define g_FtDirectDrawBackendSlot10 g_FtGraphicsBackendSlot10ByOffset
-#define g_FtDirectDrawBackendBlitFast g_FtGraphicsBackendDispatch14
-#define g_FtDirectDrawBackendCopyPixels g_FtGraphicsBackendSlot18ByOffset
-#define g_FtDirectDrawBackendClearSurface g_FtGraphicsBackendSlot1CByOffset
-#define g_FtDirectDrawBackendFlipSurface g_FtGraphicsBackendSlot20ByOffset
-#define g_FtDirectDrawBackendSlot24 g_FtGraphicsBackendSlot24ByOffset
-#define g_FtDirectDrawBackendLockSurface g_FtGraphicsBackendSlot28ByOffset
-#define g_FtDirectDrawBackendUnlockSurface g_FtGraphicsBackendSlot2CByOffset
-#define g_FtDirectDrawBackendUploadPalette g_FtGraphicsBackendPaletteOrUpload
-#define g_FtDirectDrawBackendRestoreSurfaces g_FtGraphicsBackendRestoreSurfaces
+#define g_FtDirectDrawBackendSlot00 g_graphics_backend_slot00_by_offset
+#define g_FtDirectDrawBackendInitialize g_graphics_backend_initialize
+#define g_FtDirectDrawBackendReinitialize g_graphics_backend_slot08_by_offset
+#define g_FtDirectDrawBackendShutdown g_graphics_backend_slot0c_by_offset
+#define g_FtDirectDrawBackendSlot10 g_graphics_backend_slot10_by_offset
+#define g_FtDirectDrawBackendBlitFast g_graphics_backend_dispatch14
+#define g_FtDirectDrawBackendCopyPixels g_graphics_backend_slot18_by_offset
+#define g_FtDirectDrawBackendClearSurface g_graphics_backend_slot1c_by_offset
+#define g_FtDirectDrawBackendFlipSurface g_graphics_backend_slot20_by_offset
+#define g_FtDirectDrawBackendSlot24 g_graphics_backend_slot24_by_offset
+#define g_FtDirectDrawBackendLockSurface g_graphics_backend_slot28_by_offset
+#define g_FtDirectDrawBackendUnlockSurface g_graphics_backend_slot2c_by_offset
+#define g_FtDirectDrawBackendUploadPalette g_graphics_backend_palette_or_upload
+#define g_FtDirectDrawBackendRestoreSurfaces g_graphics_backend_restore_surfaces
 
 
 /* Source: src/platform/directdraw_backend_registration_exact.c */
@@ -96,21 +96,21 @@ int32_t ft_platform_direct_draw_backend_callback00(void)
 
 /* The native COM lvalue retains the window/this loads after the flag branch.
  * A value cast hoists the interface read and changes the vtable register. */
-#define FT_DDRAW (*(LPDIRECTDRAW *)&g_FtDirectDrawInterface)
-#define FT_DDRAW_WINDOW ((HWND)(uintptr_t)g_FtMainWindow)
+#define FT_DDRAW (*(LPDIRECTDRAW *)&g_direct_draw_interface)
+#define FT_DDRAW_WINDOW ((HWND)(uintptr_t)g_game_main_window)
 #define FT_DDRAW_PRIMARY_RECORD ((FtDirectDrawDisplayRecordInit *)(void *)(g_FtGraphicsSurfaceStateByOffset50E688 + 240))
 #define FT_DDRAW_BACK_RECORDS ((FtDirectDrawDisplayRecordInit *)(void *)g_FtGraphicsSurfaceStateByOffset50E688)
 #define FT_DDRAW_PRIMARY ((LPDIRECTDRAWSURFACE)(uintptr_t)FT_DDRAW_PRIMARY_RECORD->surface)
-#define FT_DDRAW_PALETTE ((LPDIRECTDRAWPALETTE)(uintptr_t)g_FtDirectDrawPaletteInterface)
-#define FT_DDRAW_CLIPPER ((LPDIRECTDRAWCLIPPER)(uintptr_t)g_FtDirectDrawClipperInterface)
+#define FT_DDRAW_PALETTE ((LPDIRECTDRAWPALETTE)(uintptr_t)g_direct_draw_palette_interface)
+#define FT_DDRAW_CLIPPER ((LPDIRECTDRAWCLIPPER)(uintptr_t)g_direct_draw_clipper_interface)
 
 static __inline void MarkDirectDrawDisplayRecordInit(FtDirectDrawDisplayRecordInit *record)
 {
     record->active=1;
     record->restore_pending=1;
-    record->width=g_FtGraphicsWidth;
-    record->height=g_FtGraphicsHeight;
-    record->color_depth=g_FtGraphicsColorDepth;
+    record->width=g_graphics_width;
+    record->height=g_graphics_height;
+    record->color_depth=g_graphics_color_depth;
 }
 
 /* Native lvalue views retain the repeated HWND/COM reads in this initializer.
@@ -120,10 +120,10 @@ static __inline void MarkDirectDrawDisplayRecordInit(FtDirectDrawDisplayRecordIn
 #undef FT_DDRAW_PRIMARY
 #undef FT_DDRAW_PALETTE
 #undef FT_DDRAW_CLIPPER
-#define FT_DDRAW_WINDOW (*(HWND *)&g_FtMainWindow)
+#define FT_DDRAW_WINDOW (*(HWND *)&g_game_main_window)
 #define FT_DDRAW_PRIMARY (*(LPDIRECTDRAWSURFACE *)&FT_DDRAW_PRIMARY_RECORD->surface)
-#define FT_DDRAW_PALETTE (*(LPDIRECTDRAWPALETTE *)&g_FtDirectDrawPaletteInterface)
-#define FT_DDRAW_CLIPPER (*(LPDIRECTDRAWCLIPPER *)&g_FtDirectDrawClipperInterface)
+#define FT_DDRAW_PALETTE (*(LPDIRECTDRAWPALETTE *)&g_direct_draw_palette_interface)
+#define FT_DDRAW_CLIPPER (*(LPDIRECTDRAWCLIPPER *)&g_direct_draw_clipper_interface)
 
 /* Origine : 0x0045B870 InitializeDirectDrawDisplay. */
 /* Create the window and DirectDraw primary/backbuffer surfaces and palette.
@@ -146,16 +146,16 @@ int32_t __cdecl ft_platform_initialize_direct_draw_display(void)
     HRESULT cooperative_result;
 
     ft_render_initialize_direct_draw_surface_record_pools();
-    g_FtMainWindow=(FtAddress32)(uintptr_t)CreateWindowExA(
-        0x40000,g_FtApplicationWindowClassName,g_FtApplicationWindowTitle,
+    g_game_main_window=(FtAddress32)(uintptr_t)CreateWindowExA(
+        0x40000,g_application_window_class_name,g_application_window_title,
         0x80080000,0,0,GetSystemMetrics(0),GetSystemMetrics(1),
-        NULL,NULL,(HINSTANCE)(uintptr_t)g_FtApplicationInstanceHandle,NULL);
-    g_FtSoundWindow=g_FtMainWindow;
-    if(g_FtMainWindow == 0) return 0;
+        NULL,NULL,(HINSTANCE)(uintptr_t)g_application_instance_handle,NULL);
+    g_sound_window=g_game_main_window;
+    if(g_game_main_window == 0) return 0;
     UpdateWindow(FT_DDRAW_WINDOW);
     SetFocus(FT_DDRAW_WINDOW);
-    if(DirectDrawCreate(NULL,(LPDIRECTDRAW *)&g_FtDirectDrawInterface,NULL)!=0) return 0;
-    if (g_FtFullscreenGraphicsModeEnabled) {
+    if(DirectDrawCreate(NULL,(LPDIRECTDRAW *)&g_direct_draw_interface,NULL)!=0) return 0;
+    if (g_app_fullscreen_graphics_mode_enabled) {
         cooperative_result = IDirectDraw_SetCooperativeLevel(FT_DDRAW,FT_DDRAW_WINDOW,0x53);
     } else {
         cooperative_result = IDirectDraw_SetCooperativeLevel(FT_DDRAW,FT_DDRAW_WINDOW,8);
@@ -164,12 +164,12 @@ int32_t __cdecl ft_platform_initialize_direct_draw_display(void)
 
 
     // W12 PHASE: window_geometry BEGIN
-    if(g_FtFullscreenGraphicsModeEnabled) {
-        if(IDirectDraw_SetDisplayMode(FT_DDRAW,g_FtGraphicsWidth,g_FtGraphicsHeight,g_FtGraphicsColorDepth)!=0) return 0;
+    if(g_app_fullscreen_graphics_mode_enabled) {
+        if(IDirectDraw_SetDisplayMode(FT_DDRAW,g_graphics_width,g_graphics_height,g_graphics_color_depth)!=0) return 0;
     } else {
         LONG window_style;
         desktop=GetDC(NULL);
-        g_FtDesktopColorDepth=GetDeviceCaps(desktop,12)*GetDeviceCaps(desktop,14);
+        g_platform_desktop_color_depth=GetDeviceCaps(desktop,12)*GetDeviceCaps(desktop,14);
         ReleaseDC(NULL,desktop);
         /* Keep the two style operations separate, as in the original. */
         window_style=GetWindowLongA(FT_DDRAW_WINDOW,-16);
@@ -193,7 +193,7 @@ int32_t __cdecl ft_platform_initialize_direct_draw_display(void)
     memset(&description,0,sizeof(description));
     description.dwSize=108;
     // W12 PHASE: surfaces BEGIN
-    if(g_FtFullscreenGraphicsModeEnabled) {
+    if(g_app_fullscreen_graphics_mode_enabled) {
         description.dwFlags=0x21;
         description.dwBackBufferCount=g_FtGraphicsOptionByOffset4BA6E4;
         description.ddsCaps.dwCaps=0x218;
@@ -243,7 +243,7 @@ int32_t __cdecl ft_platform_initialize_direct_draw_display(void)
                 ++index;
             } while(index < g_FtGraphicsOptionByOffset4BA6E4);
         }
-        if(IDirectDraw_CreateClipper(FT_DDRAW,0,(LPDIRECTDRAWCLIPPER *)&g_FtDirectDrawClipperInterface,NULL)!=0) return 0;
+        if(IDirectDraw_CreateClipper(FT_DDRAW,0,(LPDIRECTDRAWCLIPPER *)&g_direct_draw_clipper_interface,NULL)!=0) return 0;
         if(IDirectDrawClipper_SetHWnd(FT_DDRAW_CLIPPER,0,FT_DDRAW_WINDOW)!=0) return 0;
         /* Original 0045BE39: failure returns success before Restore/ShowWindow. */
         if(IDirectDrawSurface_SetClipper(FT_DDRAW_PRIMARY,FT_DDRAW_CLIPPER)!=0) return 1;
@@ -253,22 +253,22 @@ int32_t __cdecl ft_platform_initialize_direct_draw_display(void)
     description.dwFlags=7;
     description.ddsCaps.dwCaps=0x40;
     // W12 PHASE: initial_palette BEGIN
-    if(g_FtFullscreenGraphicsModeEnabled) {
-        if(g_FtDirectDrawPaletteInterface) {
+    if(g_app_fullscreen_graphics_mode_enabled) {
+        if(g_direct_draw_palette_interface) {
             IDirectDrawPalette_Release(FT_DDRAW_PALETTE);
-            g_FtDirectDrawPaletteInterface=0;
+            g_direct_draw_palette_interface=0;
         }
-        g_FtDirectDrawInitialPalette.entries[0].peRed=0;
-        g_FtDirectDrawInitialPalette.entries[0].peGreen=0;
-        g_FtDirectDrawInitialPalette.entries[0].peBlue=0;
-        for(entry=g_FtDirectDrawInitialPalette.entries + 1;
-            entry<g_FtDirectDrawInitialPalette.entries+256;++entry) {
+        g_direct_draw_initial_palette.entries[0].peRed=0;
+        g_direct_draw_initial_palette.entries[0].peGreen=0;
+        g_direct_draw_initial_palette.entries[0].peBlue=0;
+        for(entry=g_direct_draw_initial_palette.entries + 1;
+            entry<g_direct_draw_initial_palette.entries+256;++entry) {
             entry->peRed=255;
             entry->peGreen=255;
             entry->peBlue=255;
         }
-        if(IDirectDraw_CreatePalette(FT_DDRAW,0x44,g_FtDirectDrawInitialPalette.entries,
-            (LPDIRECTDRAWPALETTE *)&g_FtDirectDrawPaletteInterface,NULL)!=0) return 0;
+        if(IDirectDraw_CreatePalette(FT_DDRAW,0x44,g_direct_draw_initial_palette.entries,
+            (LPDIRECTDRAWPALETTE *)&g_direct_draw_palette_interface,NULL)!=0) return 0;
         if(IDirectDrawSurface_SetPalette(FT_DDRAW_PRIMARY,FT_DDRAW_PALETTE)!=0) return 0;
     }
     // W12 PHASE: initial_palette END
@@ -281,10 +281,10 @@ int32_t __cdecl ft_platform_initialize_direct_draw_display(void)
 #undef FT_DDRAW_PRIMARY
 #undef FT_DDRAW_PALETTE
 #undef FT_DDRAW_CLIPPER
-#define FT_DDRAW_WINDOW ((HWND)(uintptr_t)g_FtMainWindow)
+#define FT_DDRAW_WINDOW ((HWND)(uintptr_t)g_game_main_window)
 #define FT_DDRAW_PRIMARY ((LPDIRECTDRAWSURFACE)(uintptr_t)FT_DDRAW_PRIMARY_RECORD->surface)
-#define FT_DDRAW_PALETTE ((LPDIRECTDRAWPALETTE)(uintptr_t)g_FtDirectDrawPaletteInterface)
-#define FT_DDRAW_CLIPPER ((LPDIRECTDRAWCLIPPER)(uintptr_t)g_FtDirectDrawClipperInterface)
+#define FT_DDRAW_PALETTE ((LPDIRECTDRAWPALETTE)(uintptr_t)g_direct_draw_palette_interface)
+#define FT_DDRAW_CLIPPER ((LPDIRECTDRAWCLIPPER)(uintptr_t)g_direct_draw_clipper_interface)
 
 
 /* Source: src/platform/directdraw_display_reinitialize.c */
@@ -297,13 +297,13 @@ int32_t __cdecl ft_platform_initialize_direct_draw_display(void)
 #endif
 
 
-#define FT_DDRAW ((LPDIRECTDRAW)(uintptr_t)g_FtDirectDrawInterface)
-#define FT_DDRAW_WINDOW ((HWND)(uintptr_t)g_FtMainWindow)
+#define FT_DDRAW ((LPDIRECTDRAW)(uintptr_t)g_direct_draw_interface)
+#define FT_DDRAW_WINDOW ((HWND)(uintptr_t)g_game_main_window)
 #define FT_DDRAW_PRIMARY_RECORD ((FtDirectDrawDisplayRecordReinit *)(void *)(g_FtGraphicsSurfaceStateByOffset50E688 + 240))
 #define FT_DDRAW_BACK_RECORDS ((FtDirectDrawDisplayRecordReinit *)(void *)g_FtGraphicsSurfaceStateByOffset50E688)
 #define FT_DDRAW_SECOND_RECORDS ((FtDirectDrawDisplayRecordReinit *)(void *)(g_FtGraphicsSurfaceStateByOffset50E688 + 288))
 #define FT_DDRAW_PRIMARY ((LPDIRECTDRAWSURFACE)(uintptr_t)FT_DDRAW_PRIMARY_RECORD->surface)
-#define FT_DDRAW_PALETTE ((LPDIRECTDRAWPALETTE)(uintptr_t)g_FtDirectDrawPaletteInterface)
+#define FT_DDRAW_PALETTE ((LPDIRECTDRAWPALETTE)(uintptr_t)g_direct_draw_palette_interface)
 #define FT_PRIMARY_SURFACE_FIELD (FT_DDRAW_PRIMARY_RECORD->surface)
 #define FT_SECOND_SURFACE_FIELDS ((FtAddress32 *)(void *)((g_FtGraphicsSurfaceStateByOffset50E688 + 288) + 0x2C))
 #define FT_SECOND_SURFACE_FIELDS_END ((FtAddress32 *)(void *)((g_FtGraphicsSurfaceStateByOffset50E688 + 288) + 0x3EC))
@@ -318,9 +318,9 @@ static __inline void MarkDirectDrawDisplayRecordReinit(FtDirectDrawDisplayRecord
 {
     record->active = 1;
     record->restore_pending = 1;
-    record->width = g_FtGraphicsWidth;
-    record->height = g_FtGraphicsHeight;
-    record->color_depth = g_FtGraphicsColorDepth;
+    record->width = g_graphics_width;
+    record->height = g_graphics_height;
+    record->color_depth = g_graphics_color_depth;
 }
 
 
@@ -338,7 +338,7 @@ int32_t ft_platform_reinitialize_direct_draw_display_resources(void)
 
     surface_field = &FT_PRIMARY_SURFACE_FIELD;
     do {
-        if (g_FtFullscreenGraphicsModeEnabled != 0 && *surface_field != 0u) {
+        if (g_app_fullscreen_graphics_mode_enabled != 0 && *surface_field != 0u) {
             (*(FtIUnknownReleaseFnReinit *)(uintptr_t)(*(FtAddress32 *)(uintptr_t)(*surface_field) + 0x08u))(*surface_field);
             *surface_field = 0;
             *(int32_t *)((uint8_t *)surface_field - 0x2C) = 0;
@@ -356,21 +356,21 @@ int32_t ft_platform_reinitialize_direct_draw_display_resources(void)
         surface_field = (FtAddress32 *)((uint8_t *)surface_field + 0x30);
     } while (surface_field < FT_SECOND_SURFACE_FIELDS_END);
 
-    if (g_FtFullscreenGraphicsModeEnabled != 0 &&
-        g_FtDirectDrawPaletteInterface != 0u) {
-        ReleaseComInterfaceReinit(g_FtDirectDrawPaletteInterface);
-        g_FtDirectDrawPaletteInterface = 0;
+    if (g_app_fullscreen_graphics_mode_enabled != 0 &&
+        g_direct_draw_palette_interface != 0u) {
+        ReleaseComInterfaceReinit(g_direct_draw_palette_interface);
+        g_direct_draw_palette_interface = 0;
     }
 
     ft_render_initialize_direct_draw_surface_record_pools();
 
-    if (g_FtFullscreenGraphicsModeEnabled != 0) {
+    if (g_app_fullscreen_graphics_mode_enabled != 0) {
         if ((*(FtSetDisplayModeFn *)(uintptr_t)(
-                *(FtAddress32 *)(uintptr_t)g_FtDirectDrawInterface + 0x54u))(
-                g_FtDirectDrawInterface,
-                g_FtGraphicsWidth,
-                g_FtGraphicsHeight,
-                g_FtGraphicsColorDepth) != 0) {
+                *(FtAddress32 *)(uintptr_t)g_direct_draw_interface + 0x54u))(
+                g_direct_draw_interface,
+                g_graphics_width,
+                g_graphics_height,
+                g_graphics_color_depth) != 0) {
             return 0;
         }
     }
@@ -378,15 +378,15 @@ int32_t ft_platform_reinitialize_direct_draw_display_resources(void)
     memset(&description, 0, sizeof(description));
     description.dwSize = sizeof(description);
 
-    if (g_FtFullscreenGraphicsModeEnabled != 0) {
+    if (g_app_fullscreen_graphics_mode_enabled != 0) {
         description.dwFlags = DDSD_CAPS | DDSD_BACKBUFFERCOUNT;
         description.dwBackBufferCount = g_FtGraphicsOptionByOffset4BA6E4;
         description.ddsCaps.dwCaps = DDSCAPS_PRIMARYSURFACE |
             DDSCAPS_FLIP | DDSCAPS_COMPLEX;
 
         if ((*(FtCreateSurfaceFn *)(uintptr_t)(
-                *(FtAddress32 *)(uintptr_t)g_FtDirectDrawInterface + 0x18u))(
-                g_FtDirectDrawInterface,
+                *(FtAddress32 *)(uintptr_t)g_direct_draw_interface + 0x18u))(
+                g_direct_draw_interface,
                 &description,
                 (LPDIRECTDRAWSURFACE *)&FT_DDRAW_PRIMARY_RECORD->surface,
                 NULL) != 0) {
@@ -430,9 +430,9 @@ int32_t ft_platform_reinitialize_direct_draw_display_resources(void)
                     (FtAddress32)(uintptr_t)attached_surface;
                 FT_DDRAW_BACK_RECORDS[index].active = 1;
                 FT_DDRAW_BACK_RECORDS[index].restore_pending = 1;
-                FT_DDRAW_BACK_RECORDS[index].width = g_FtGraphicsWidth;
-                FT_DDRAW_BACK_RECORDS[index].height = g_FtGraphicsHeight;
-                FT_DDRAW_BACK_RECORDS[index].color_depth = g_FtGraphicsColorDepth;
+                FT_DDRAW_BACK_RECORDS[index].width = g_graphics_width;
+                FT_DDRAW_BACK_RECORDS[index].height = g_graphics_height;
+                FT_DDRAW_BACK_RECORDS[index].color_depth = g_graphics_color_depth;
                 ++index;
             } while (g_FtGraphicsOptionByOffset4BA6E4 > index);
         }
@@ -441,31 +441,31 @@ int32_t ft_platform_reinitialize_direct_draw_display_resources(void)
     description.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH;
     description.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN;
 
-    if (g_FtFullscreenGraphicsModeEnabled != 0) {
-        if (g_FtDirectDrawPaletteInterface != 0u) {
-            ReleaseComInterfaceReinit(g_FtDirectDrawPaletteInterface);
-            g_FtDirectDrawPaletteInterface = 0;
+    if (g_app_fullscreen_graphics_mode_enabled != 0) {
+        if (g_direct_draw_palette_interface != 0u) {
+            ReleaseComInterfaceReinit(g_direct_draw_palette_interface);
+            g_direct_draw_palette_interface = 0;
         }
 
-        g_FtDirectDrawDefaultPaletteEntries[0] = 0;
-        g_FtDirectDrawDefaultPaletteEntries[1] = 0;
-        g_FtDirectDrawDefaultPaletteEntries[2] = 0;
+        g_direct_draw_default_palette_entries[0] = 0;
+        g_direct_draw_default_palette_entries[1] = 0;
+        g_direct_draw_default_palette_entries[2] = 0;
 
-        entry = (PALETTEENTRY *)(void *)(g_FtDirectDrawDefaultPaletteEntries + 4);
+        entry = (PALETTEENTRY *)(void *)(g_direct_draw_default_palette_entries + 4);
         do {
             entry->peRed = 255;
             entry->peGreen = 255;
             entry->peBlue = 255;
             ++entry;
         } while ((uint8_t *)entry <
-            g_FtDirectDrawDefaultPaletteEntries + 1024);
+            g_direct_draw_default_palette_entries + 1024);
 
         if ((*(FtCreatePaletteFn *)(uintptr_t)(
-                *(FtAddress32 *)(uintptr_t)g_FtDirectDrawInterface + 0x14u))(
-                g_FtDirectDrawInterface,
+                *(FtAddress32 *)(uintptr_t)g_direct_draw_interface + 0x14u))(
+                g_direct_draw_interface,
                 DDPCAPS_8BIT | DDPCAPS_ALLOW256,
-                (PALETTEENTRY *)g_FtDirectDrawDefaultPaletteEntries,
-                (LPDIRECTDRAWPALETTE *)&g_FtDirectDrawPaletteInterface,
+                (PALETTEENTRY *)g_direct_draw_default_palette_entries,
+                (LPDIRECTDRAWPALETTE *)&g_direct_draw_palette_interface,
                 NULL) != 0) {
             return 0;
         }
@@ -473,7 +473,7 @@ int32_t ft_platform_reinitialize_direct_draw_display_resources(void)
         if ((*(FtSetPaletteFn *)(uintptr_t)(
                 *(FtAddress32 *)(uintptr_t)FT_DDRAW_PRIMARY + 0x7Cu))(
                 (FtAddress32)(uintptr_t)FT_DDRAW_PRIMARY,
-                g_FtDirectDrawPaletteInterface) != 0) {
+                g_direct_draw_palette_interface) != 0) {
             return 0;
         }
     }
@@ -495,9 +495,9 @@ int32_t ft_platform_reinitialize_direct_draw_display_resources(void)
 #endif
 
 
-#define FT_FULLSCREEN_GRAPHICS_MODE g_FtFullscreenGraphicsModeEnabled
-#define FT_DIRECTDRAW_CLIPPER g_FtDirectDrawClipperInterface
-#define FT_DIRECTDRAW_INTERFACE g_FtDirectDrawInterface
+#define FT_FULLSCREEN_GRAPHICS_MODE g_app_fullscreen_graphics_mode_enabled
+#define FT_DIRECTDRAW_CLIPPER g_direct_draw_clipper_interface
+#define FT_DIRECTDRAW_INTERFACE g_direct_draw_interface
 #define FT_FIRST_SURFACE_FIELDS \
     ((FtAddress32 *)(void *)(g_FtGraphicsSurfaceStateByOffset50E688 + 0x2C))
 #define FT_PRIMARY_SURFACE_FIELD \
@@ -508,7 +508,7 @@ int32_t ft_platform_reinitialize_direct_draw_display_resources(void)
 #define FT_SECOND_SURFACE_FIELDS_END \
     ((FtAddress32 *)(void *)( \
         (g_FtGraphicsSurfaceStateByOffset50E688 + 288) + 0x3EC))
-#define FT_DIRECTDRAW_PALETTE g_FtDirectDrawPaletteInterface
+#define FT_DIRECTDRAW_PALETTE g_direct_draw_palette_interface
 
 static __inline void ReleaseComInterfaceShutdown(FtAddress32 interface_ptr)
 {
@@ -1020,8 +1020,8 @@ int32_t ft_platform_unlock_direct_draw_surface_record(
 #endif
 
 
-#define FT_DIRECTDRAW_PALETTE g_FtDirectDrawPaletteInterface
-#define FT_DIRECTDRAW_PALETTE_ENTRIES g_FtDirectDrawPaletteEntries
+#define FT_DIRECTDRAW_PALETTE g_direct_draw_palette_interface
+#define FT_DIRECTDRAW_PALETTE_ENTRIES g_direct_draw_palette_entries
 
 /* Origine : 0x0045C800 UploadRgbPaletteToDirectDraw. */
 int32_t ft_platform_upload_rgb_palette_to_direct_draw(const uint8_t *source_rgb)
@@ -1150,23 +1150,23 @@ int32_t ft_platform_restore_lost_direct_draw_surfaces(void)
 /* Owned DirectDraw storage: initialized words, then uninitialized blocks
  * (COMMON symbols, gathered by LINK in .bss). */
 
-// GLOBAL: FUNWIN 0x004BAC84
-FtAddress32 g_FtDirectDrawClipperInterface = 0;
-// GLOBAL: FUNWIN 0x004BAC88
-int32_t g_FtDesktopColorDepth=8;
+/* Origine : 0x004BAC84 g_FtDirectDrawClipperInterface. */
+FtAddress32 g_direct_draw_clipper_interface = 0;
+/* Origine : 0x004BAC88 g_FtDesktopColorDepth. */
+int32_t g_platform_desktop_color_depth=8;
 /* The two MessageBoxA texts follow as pooled string literals of this object:
  * 0x004BAC8C and 0x004BACAC (string_literals in the unit manifest). */
 
-// GLOBAL: FUNWIN 0x00512048
-struct FtDirectDrawInitialPalette g_FtDirectDrawInitialPalette;
+/* Origine : 0x00512048 g_FtDirectDrawInitialPalette. */
+struct FtDirectDrawInitialPalette g_direct_draw_initial_palette;
 
-// GLOBAL: FUNWIN 0x00512448
-FtAddress32 g_FtDirectDrawPaletteInterface;
+/* Origine : 0x00512448 g_FtDirectDrawPaletteInterface. */
+FtAddress32 g_direct_draw_palette_interface;
 
-// GLOBAL: FUNWIN 0x00512450
-uint8_t g_FtDirectDrawPaletteEntries[1024];
-// GLOBAL: FUNWIN 0x00512850
-uint8_t g_FtDirectDrawDefaultPaletteEntries[1024];
-// GLOBAL: FUNWIN 0x00512C50
-FtAddress32 g_FtDirectDrawInterface;
+/* Origine : 0x00512450 g_FtDirectDrawPaletteEntries. */
+uint8_t g_direct_draw_palette_entries[1024];
+/* Origine : 0x00512850 g_FtDirectDrawDefaultPaletteEntries. */
+uint8_t g_direct_draw_default_palette_entries[1024];
+/* Origine : 0x00512C50 g_FtDirectDrawInterface. */
+FtAddress32 g_direct_draw_interface;
 

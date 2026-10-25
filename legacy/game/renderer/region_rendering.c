@@ -82,9 +82,9 @@ enum {
     FT_MENU_BOTTOM_RIGHT_OFFSET = 912
 };
 
-// GLOBAL: FUNWIN 0x0047C030
+/* Origine : 0x0047C030 g_FtRegionNodeChainHead. */
 /* First region waiting to be rendered. */
-FtRegionNode *g_FtRegionNodeChainHead = NULL;
+FtRegionNode *g_gfx_region_node_chain_head = NULL;
 
 /* Uninitialized state. The first uninitialized block of the image starts
  * right after the initialized data, at 0x004BCC40, as expected for the first
@@ -92,37 +92,37 @@ FtRegionNode *g_FtRegionNodeChainHead = NULL;
  * land at 0x0047C034 and 0x0047C040; the linker keeps this copy of "rb" for
  * every object that uses the same literal. */
 
-// GLOBAL: FUNWIN 0x004BCC40
+/* Origine : 0x004BCC40 g_FtRegionRenderTargetRowStrideBytes. */
 /* Number of destination bytes between two rendered rows. */
-int g_FtRegionRenderTargetRowStrideBytes;
+int g_gfx_region_render_target_row_stride_bytes;
 
-// GLOBAL: FUNWIN 0x004BCC44
+/* Origine : 0x004BCC44 g_FtRegionRenderTarget. */
 /* First byte of the active menu rendering surface. */
-unsigned char *g_FtRegionRenderTarget;
+unsigned char *g_gfx_region_render_target;
 
-// GLOBAL: FUNWIN 0x004BCC48
+/* Origine : 0x004BCC48 g_FtMenuCharacterRemapTable. */
 /* Converts menu character and pixel indices to their display indices. */
-unsigned char g_FtMenuCharacterRemapTable[256];
+unsigned char g_menu_character_remap_table[256];
 
-// GLOBAL: FUNWIN 0x004BCD48
+/* Origine : 0x004BCD48 g_FtRegionLowerRemapMode. */
 /* Remapping mode used for the lower half of a region block. */
-int g_FtRegionLowerRemapMode;
+int g_gfx_region_lower_remap_mode;
 
-// GLOBAL: FUNWIN 0x004BCD4C
+/* Origine : 0x004BCD4C g_FtRegionNodeChainInsertionCursor. */
 /* Address of the link that will receive the next appended region. */
-FtRegionNode **g_FtRegionNodeChainInsertionCursor;
+FtRegionNode **g_gfx_region_node_chain_insertion_cursor;
 
-// GLOBAL: FUNWIN 0x004BCD50
+/* Origine : 0x004BCD50 g_FtMenuBackgroundBuffer. */
 /* Loaded bytes from MenuBkg.dat. */
-unsigned char *g_FtMenuBackgroundBuffer;
+unsigned char *g_menu_background_buffer;
 
-// GLOBAL: FUNWIN 0x004BCD54
+/* Origine : 0x004BCD54 g_FtRegionUpperRemapMode. */
 /* Remapping mode used for the upper half of a region block. */
-int g_FtRegionUpperRemapMode;
+int g_gfx_region_upper_remap_mode;
 
-// GLOBAL: FUNWIN 0x004BCD58
+/* Origine : 0x004BCD58 g_FtCurrentRegionRemapMode. */
 /* Remapping mode of the region currently being rendered. */
-int g_FtCurrentRegionRemapMode;
+int g_gfx_current_region_remap_mode;
 
 /* Origine : 0x00401000 LoadMenuBackgroundData. */
 /*
@@ -142,23 +142,23 @@ void ft_gfx_load_menu_background_data(void)
     int index;
     char source_character;
 
-    g_FtRegionNodeChainHead = NULL;
-    g_FtRegionNodeChainInsertionCursor = &g_FtRegionNodeChainHead;
+    g_gfx_region_node_chain_head = NULL;
+    g_gfx_region_node_chain_insertion_cursor = &g_gfx_region_node_chain_head;
 
     stream = fopen("MenuBkg.dat", "rb");
     if (stream != NULL) {
-        g_FtMenuBackgroundBuffer = (unsigned char *)calloc(sizeof(FtMenuBackgroundFile), 1);
-        fread(g_FtMenuBackgroundBuffer, sizeof(FtMenuBackgroundFile), 1, stream);
+        g_menu_background_buffer = (unsigned char *)calloc(sizeof(FtMenuBackgroundFile), 1);
+        fread(g_menu_background_buffer, sizeof(FtMenuBackgroundFile), 1, stream);
         fclose(stream);
     }
 
     for (index = 0; index < 256; ++index) {
-        g_FtMenuCharacterRemapTable[index] = index;
+        g_menu_character_remap_table[index] = index;
     }
 
     index = 0;
     do {
-        g_FtMenuCharacterRemapTable[(unsigned char)remap_pairs[index]] =
+        g_menu_character_remap_table[(unsigned char)remap_pairs[index]] =
             remap_pairs[index + 1];
         index += 2;
         source_character = remap_pairs[index];
@@ -174,9 +174,9 @@ void ft_gfx_load_menu_background_data(void)
  */
 void ft_gfx_reset_region_node_chain(void)
 {
-    ft_gfx_release_region_node_chain(g_FtRegionNodeChainHead);
-    g_FtRegionNodeChainHead = NULL;
-    g_FtRegionNodeChainInsertionCursor = &g_FtRegionNodeChainHead;
+    ft_gfx_release_region_node_chain(g_gfx_region_node_chain_head);
+    g_gfx_region_node_chain_head = NULL;
+    g_gfx_region_node_chain_insertion_cursor = &g_gfx_region_node_chain_head;
 }
 
 /* Origine : 0x00401120 ReleaseRegionNodeChain. */
@@ -224,9 +224,9 @@ void ft_gfx_append_region_node(
     node->remap_mode = remap_mode;
     node->next = NULL;
 
-    *g_FtRegionNodeChainInsertionCursor =
+    *g_gfx_region_node_chain_insertion_cursor =
         node;
-    g_FtRegionNodeChainInsertionCursor =
+    g_gfx_region_node_chain_insertion_cursor =
         &node->next;
 }
 
@@ -245,10 +245,10 @@ void ft_gfx_render_region_node_chain_to_buffer(
 {
     FtRegionNode *node;
 
-    g_FtRegionRenderTarget = target_base;
-    g_FtRegionRenderTargetRowStrideBytes = row_stride_bytes;
+    g_gfx_region_render_target = target_base;
+    g_gfx_region_render_target_row_stride_bytes = row_stride_bytes;
 
-    node = g_FtRegionNodeChainHead;
+    node = g_gfx_region_node_chain_head;
     while (node != NULL) {
         ft_gfx_render_region_node_with_neighbor_masks(node);
         node = node->next;
@@ -275,17 +275,17 @@ void ft_gfx_render_region_node_with_neighbor_masks(FtRegionNode *node)
     has_bottom_left = 0;
     has_top_right = 0;
     has_bottom_right = 0;
-    g_FtCurrentRegionRemapMode = node->remap_mode;
+    g_gfx_current_region_remap_mode = node->remap_mode;
 
     for (index = 0; index < FT_REGION_FILL_ROWS; ++index) {
         ft_gfx_fill_region_span_with_byte(
-            g_FtRegionRenderTarget
+            g_gfx_region_render_target
                 + (node->row * FT_REGION_ROW_HEIGHT
                     + node->vertical_offset + index + 8)
-                    * g_FtRegionRenderTargetRowStrideBytes
+                    * g_gfx_region_render_target_row_stride_bytes
                 + node->left + 13,
             node->right - node->left,
-            g_FtMenuBackgroundBuffer[FT_MENU_FILL_VALUES_OFFSET + index]);
+            g_menu_background_buffer[FT_MENU_FILL_VALUES_OFFSET + index]);
     }
 
     {
@@ -294,40 +294,40 @@ void ft_gfx_render_region_node_with_neighbor_masks(FtRegionNode *node)
         int left_delta;
         FtRegionNode *other;
 
-        other = g_FtRegionNodeChainHead;
+        other = g_gfx_region_node_chain_head;
         while (other != NULL) {
             if (other != node) {
                 left_delta = other->left - node->left;
                 right_delta = other->right - node->right;
 
                 if (node->row - other->row == 1) {
-                    g_FtRegionUpperRemapMode = other->remap_mode;
-                    g_FtRegionLowerRemapMode = g_FtCurrentRegionRemapMode;
+                    g_gfx_region_upper_remap_mode = other->remap_mode;
+                    g_gfx_region_lower_remap_mode = g_gfx_current_region_remap_mode;
 
                     if (left_delta >= -13 && left_delta <= 13 && !has_top_left) {
                         if (left_delta < 0) {
                             ft_gfx_blit_vertically_flipped_masked_region_block(
-                                g_FtMenuBackgroundBuffer + FT_MENU_LEFT_SHIFTED_OFFSET
+                                g_menu_background_buffer + FT_MENU_LEFT_SHIFTED_OFFSET
                                     - left_delta * FT_REGION_ROW_HEIGHT * 32,
                                 32, FT_REGION_ROW_HEIGHT,
-                                g_FtRegionRenderTarget
+                                g_gfx_region_render_target
                                     + (node->row * FT_REGION_ROW_HEIGHT
                                         + node->vertical_offset)
-                                        * g_FtRegionRenderTargetRowStrideBytes
+                                        * g_gfx_region_render_target_row_stride_bytes
                                     + node->left - FT_REGION_ROW_HEIGHT,
-                                g_FtRegionRenderTargetRowStrideBytes);
+                                g_gfx_region_render_target_row_stride_bytes);
                         } else {
                             ft_gfx_blit_vertically_flipped_masked_region_block(
-                                g_FtMenuBackgroundBuffer + FT_MENU_LEFT_NEAR_OFFSET
+                                g_menu_background_buffer + FT_MENU_LEFT_NEAR_OFFSET
                                     + left_delta * FT_REGION_ROW_HEIGHT * 32,
                                 32, FT_REGION_ROW_HEIGHT,
-                                g_FtRegionRenderTarget
+                                g_gfx_region_render_target
                                     + (node->row * FT_REGION_ROW_HEIGHT
                                         + node->vertical_offset)
-                                        * g_FtRegionRenderTargetRowStrideBytes
+                                        * g_gfx_region_render_target_row_stride_bytes
                                     + node->left + left_delta
                                     - FT_REGION_ROW_HEIGHT,
-                                g_FtRegionRenderTargetRowStrideBytes);
+                                g_gfx_region_render_target_row_stride_bytes);
                         }
                         has_top_left = 1;
                     }
@@ -335,53 +335,53 @@ void ft_gfx_render_region_node_with_neighbor_masks(FtRegionNode *node)
                     if (left_delta < -13
                         && node->left - other->right < -2) {
                         ft_gfx_blit_vertically_flipped_masked_region_block(
-                            g_FtMenuBackgroundBuffer + FT_MENU_LEFT_FAR_OFFSET,
+                            g_menu_background_buffer + FT_MENU_LEFT_FAR_OFFSET,
                             16, FT_REGION_ROW_HEIGHT,
-                            g_FtRegionRenderTarget
+                            g_gfx_region_render_target
                                 + (node->row * FT_REGION_ROW_HEIGHT
                                     + node->vertical_offset)
-                                    * g_FtRegionRenderTargetRowStrideBytes
+                                    * g_gfx_region_render_target_row_stride_bytes
                                 + node->left,
-                            g_FtRegionRenderTargetRowStrideBytes);
+                            g_gfx_region_render_target_row_stride_bytes);
                         has_top_left = 1;
                     }
 
                     if (left_delta > 13
                         && other->left - node->right < -2) {
                         ft_gfx_blit_vertically_flipped_masked_region_block(
-                            g_FtMenuBackgroundBuffer + FT_MENU_LEFT_OVERLAP_OFFSET,
+                            g_menu_background_buffer + FT_MENU_LEFT_OVERLAP_OFFSET,
                             16, FT_REGION_ROW_HEIGHT,
-                            g_FtRegionRenderTarget
+                            g_gfx_region_render_target
                                 + (node->row * FT_REGION_ROW_HEIGHT
                                     + node->vertical_offset)
-                                    * g_FtRegionRenderTargetRowStrideBytes
+                                    * g_gfx_region_render_target_row_stride_bytes
                                 + node->left + left_delta,
-                            g_FtRegionRenderTargetRowStrideBytes);
+                            g_gfx_region_render_target_row_stride_bytes);
                     }
 
                     if (right_delta >= -15 && right_delta <= 15 && !has_top_right) {
                         if (right_delta < 0) {
                             ft_gfx_blit_vertically_flipped_masked_region_block(
-                                g_FtMenuBackgroundBuffer + FT_MENU_RIGHT_SHIFTED_OFFSET
+                                g_menu_background_buffer + FT_MENU_RIGHT_SHIFTED_OFFSET
                                     - right_delta * FT_REGION_ROW_HEIGHT * 32,
                                 32, FT_REGION_ROW_HEIGHT,
-                                g_FtRegionRenderTarget
+                                g_gfx_region_render_target
                                     + (node->row * FT_REGION_ROW_HEIGHT
                                         + node->vertical_offset)
-                                        * g_FtRegionRenderTargetRowStrideBytes
+                                        * g_gfx_region_render_target_row_stride_bytes
                                     + node->right + right_delta + 13,
-                                g_FtRegionRenderTargetRowStrideBytes);
+                                g_gfx_region_render_target_row_stride_bytes);
                         } else {
                             ft_gfx_blit_vertically_flipped_masked_region_block(
-                                g_FtMenuBackgroundBuffer + FT_MENU_RIGHT_NEAR_OFFSET
+                                g_menu_background_buffer + FT_MENU_RIGHT_NEAR_OFFSET
                                     + right_delta * FT_REGION_ROW_HEIGHT * 32,
                                 32, FT_REGION_ROW_HEIGHT,
-                                g_FtRegionRenderTarget
+                                g_gfx_region_render_target
                                     + (node->row * FT_REGION_ROW_HEIGHT
                                         + node->vertical_offset)
-                                        * g_FtRegionRenderTargetRowStrideBytes
+                                        * g_gfx_region_render_target_row_stride_bytes
                                     + node->right + 13,
-                                g_FtRegionRenderTargetRowStrideBytes);
+                                g_gfx_region_render_target_row_stride_bytes);
                         }
                         has_top_right = 1;
                     }
@@ -389,28 +389,28 @@ void ft_gfx_render_region_node_with_neighbor_masks(FtRegionNode *node)
                     if (right_delta > 15
                         && node->right - other->left > -1) {
                         ft_gfx_blit_vertically_flipped_masked_region_block(
-                            g_FtMenuBackgroundBuffer + FT_MENU_RIGHT_FAR_OFFSET,
+                            g_menu_background_buffer + FT_MENU_RIGHT_FAR_OFFSET,
                             16, FT_REGION_ROW_HEIGHT,
-                            g_FtRegionRenderTarget
+                            g_gfx_region_render_target
                                 + (node->row * FT_REGION_ROW_HEIGHT
                                     + node->vertical_offset)
-                                    * g_FtRegionRenderTargetRowStrideBytes
+                                    * g_gfx_region_render_target_row_stride_bytes
                                 + node->right + 13,
-                            g_FtRegionRenderTargetRowStrideBytes);
+                            g_gfx_region_render_target_row_stride_bytes);
                         has_top_right = 1;
                     }
 
                     if (right_delta < -15
                         && other->right - node->left > -1) {
                         ft_gfx_blit_vertically_flipped_masked_region_block(
-                            g_FtMenuBackgroundBuffer + FT_MENU_RIGHT_OVERLAP_OFFSET,
+                            g_menu_background_buffer + FT_MENU_RIGHT_OVERLAP_OFFSET,
                             16, FT_REGION_ROW_HEIGHT,
-                            g_FtRegionRenderTarget
+                            g_gfx_region_render_target
                                 + (node->row * FT_REGION_ROW_HEIGHT
                                     + node->vertical_offset)
-                                    * g_FtRegionRenderTargetRowStrideBytes
+                                    * g_gfx_region_render_target_row_stride_bytes
                                 + node->right + right_delta + 13,
-                            g_FtRegionRenderTargetRowStrideBytes);
+                            g_gfx_region_render_target_row_stride_bytes);
                     }
                 }
 
@@ -428,55 +428,55 @@ void ft_gfx_render_region_node_with_neighbor_masks(FtRegionNode *node)
         }
     }
 
-    g_FtRegionUpperRemapMode = g_FtCurrentRegionRemapMode;
-    g_FtRegionLowerRemapMode = g_FtCurrentRegionRemapMode;
+    g_gfx_region_upper_remap_mode = g_gfx_current_region_remap_mode;
+    g_gfx_region_lower_remap_mode = g_gfx_current_region_remap_mode;
 
     if (!has_top_left) {
         ft_gfx_blit_vertically_flipped_masked_region_block(
-            g_FtMenuBackgroundBuffer,
+            g_menu_background_buffer,
             16, FT_REGION_ROW_HEIGHT,
-            g_FtRegionRenderTarget
+            g_gfx_region_render_target
                 + (node->row * FT_REGION_ROW_HEIGHT + node->vertical_offset)
-                    * g_FtRegionRenderTargetRowStrideBytes
+                    * g_gfx_region_render_target_row_stride_bytes
                 + node->left - 3,
-            g_FtRegionRenderTargetRowStrideBytes);
+            g_gfx_region_render_target_row_stride_bytes);
     }
     if (!has_bottom_left) {
         ft_gfx_blit_vertically_flipped_masked_region_block(
-            g_FtMenuBackgroundBuffer + FT_MENU_BOTTOM_LEFT_OFFSET,
+            g_menu_background_buffer + FT_MENU_BOTTOM_LEFT_OFFSET,
             16, FT_REGION_ROW_HEIGHT,
-            g_FtRegionRenderTarget
+            g_gfx_region_render_target
                 + ((node->row + 1) * FT_REGION_ROW_HEIGHT
                     + node->vertical_offset)
-                    * g_FtRegionRenderTargetRowStrideBytes
+                    * g_gfx_region_render_target_row_stride_bytes
                 + node->left - 3,
-            g_FtRegionRenderTargetRowStrideBytes);
+            g_gfx_region_render_target_row_stride_bytes);
     }
     if (!has_top_right) {
         ft_gfx_blit_vertically_flipped_masked_region_block(
-            g_FtMenuBackgroundBuffer + FT_MENU_TOP_RIGHT_OFFSET,
+            g_menu_background_buffer + FT_MENU_TOP_RIGHT_OFFSET,
             16, FT_REGION_ROW_HEIGHT,
-            g_FtRegionRenderTarget
+            g_gfx_region_render_target
                 + (node->row * FT_REGION_ROW_HEIGHT + node->vertical_offset)
-                    * g_FtRegionRenderTargetRowStrideBytes
+                    * g_gfx_region_render_target_row_stride_bytes
                 + node->right + 13,
-            g_FtRegionRenderTargetRowStrideBytes);
+            g_gfx_region_render_target_row_stride_bytes);
     }
     if (!has_bottom_right) {
         ft_gfx_blit_vertically_flipped_masked_region_block(
-            g_FtMenuBackgroundBuffer + FT_MENU_BOTTOM_RIGHT_OFFSET,
+            g_menu_background_buffer + FT_MENU_BOTTOM_RIGHT_OFFSET,
             16, FT_REGION_ROW_HEIGHT,
-            g_FtRegionRenderTarget
+            g_gfx_region_render_target
                 + ((node->row + 1) * FT_REGION_ROW_HEIGHT
                     + node->vertical_offset)
-                    * g_FtRegionRenderTargetRowStrideBytes
+                    * g_gfx_region_render_target_row_stride_bytes
                 + node->right + 13,
-            g_FtRegionRenderTargetRowStrideBytes);
+            g_gfx_region_render_target_row_stride_bytes);
     }
 }
 
 /* Pixel conventions shared by the two drawing primitives below: remap mode 1
- * sends every palette index through g_FtMenuCharacterRemapTable, index 0 is
+ * sends every palette index through g_menu_character_remap_table, index 0 is
  * transparent in a block, and a block is split into 10 upper and 9 lower rows
  * with their own remap modes. */
 enum {
@@ -500,10 +500,10 @@ void ft_gfx_fill_region_span_with_byte(
     int count,
     unsigned char value)
 {
-    if (g_FtCurrentRegionRemapMode == FT_REGION_REMAP_CHARACTERS) {
+    if (g_gfx_current_region_remap_mode == FT_REGION_REMAP_CHARACTERS) {
         if (count > 0) {
             do {
-                destination[0] = g_FtMenuCharacterRemapTable[value];
+                destination[0] = g_menu_character_remap_table[value];
                 ++destination;
                 --count;
             } while (count != 0);
@@ -541,7 +541,7 @@ void ft_gfx_blit_vertically_flipped_masked_region_block(
     unsigned char pixel;
 
     source += (source_row_count - 1) * source_row_stride;
-    if (g_FtRegionUpperRemapMode == FT_REGION_REMAP_CHARACTERS) {
+    if (g_gfx_region_upper_remap_mode == FT_REGION_REMAP_CHARACTERS) {
         for (row = 0; row < FT_REGION_UPPER_ROWS; ++row) {
             column = 0;
             while (column < source_row_stride) {
@@ -549,7 +549,7 @@ void ft_gfx_blit_vertically_flipped_masked_region_block(
                 pixel = *input;
                 if (pixel != FT_REGION_TRANSPARENT_INDEX) {
                     destination[column] =
-                        g_FtMenuCharacterRemapTable[pixel];
+                        g_menu_character_remap_table[pixel];
                 }
                 ++column;
             }
@@ -572,7 +572,7 @@ void ft_gfx_blit_vertically_flipped_masked_region_block(
         }
     }
 
-    if (g_FtRegionLowerRemapMode == FT_REGION_REMAP_CHARACTERS) {
+    if (g_gfx_region_lower_remap_mode == FT_REGION_REMAP_CHARACTERS) {
         for (; row < FT_REGION_ROW_HEIGHT; ++row) {
             column = 0;
             while (column < source_row_stride) {
@@ -580,7 +580,7 @@ void ft_gfx_blit_vertically_flipped_masked_region_block(
                 pixel = *input;
                 if (pixel != FT_REGION_TRANSPARENT_INDEX) {
                     destination[column] =
-                        g_FtMenuCharacterRemapTable[pixel];
+                        g_menu_character_remap_table[pixel];
                 }
                 ++column;
             }
@@ -613,5 +613,5 @@ void ft_gfx_blit_vertically_flipped_masked_region_block(
  */
 void ft_gfx_release_menu_background_data(void)
 {
-    free(g_FtMenuBackgroundBuffer);
+    free(g_menu_background_buffer);
 }

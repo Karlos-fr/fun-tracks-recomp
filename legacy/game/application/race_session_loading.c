@@ -15,14 +15,14 @@ FtAddress32 g_FtRaceSmallWorkBufferBByOffset563D88;
 // GLOBAL: FUNWIN 0x00563D90
 FtAddress32 g_FtRaceSmallWorkBufferAByOffset563D90;
 
-// GLOBAL: FUNWIN 0x00552FFC
-FtAddress32 g_FtRaceParticipantBase;
+/* Origine : 0x00552FFC g_FtRaceParticipantBase. */
+FtAddress32 g_race_participant_base;
 
-// GLOBAL: FUNWIN 0x0054F900
-FtAddress32 g_FtLevelColorFileBuffer;
+/* Origine : 0x0054F900 g_FtLevelColorFileBuffer. */
+FtAddress32 g_level_color_file_buffer;
 
 // GLOBAL: FUNWIN 0x005C43C0
 FtAddress32 g_FtRenderDataByOffset5C43C0;
 
-// GLOBAL: FUNWIN 0x00563BE4
-FtAddress32 g_FtLevelShadowData;
+/* Origine : 0x00563BE4 g_FtLevelShadowData. */
+FtAddress32 g_level_shadow_data;

@@ -14,10 +14,10 @@
 #include <string.h>
 
 /* Timed text overlay. */
-#define FT_TIMED_TEXT_COUNTDOWNS g_FtTimedTextSlotCountdowns
-#define FT_TIMED_TEXT_BUFFERS g_FtTimedTextSlotBuffers
-#define FT_FRAME_DELTA_TIME g_FtFrameDeltaTime
-#define FT_RED_DARK_FONT_HANDLE g_FtSystemFontHandles[0]
+#define FT_TIMED_TEXT_COUNTDOWNS g_app_timed_text_slot_countdowns
+#define FT_TIMED_TEXT_BUFFERS g_gfx_timed_text_slot_buffers
+#define FT_FRAME_DELTA_TIME g_frame_delta_time
+#define FT_RED_DARK_FONT_HANDLE g_app_system_font_handles[0]
 #define FT_TIMED_TEXT_END ((const char *)(FT_TIMED_TEXT_COUNTDOWNS + 10))
 
 /* Ripple effect dependencies, declared where the effect routine uses them.
@@ -27,8 +27,8 @@
 extern long ProcessSoundQueueIfFlag4BE874Set(void);
 extern uint32_t g_FtDisplayModeIndexByOffset4BE730;
 extern FtAddress32 g_FtSoftwareFramebufferByOffset4BE840;
-extern FtAddress32 g_FtByteBandLookupBase;
-extern FtAddress32 g_FtActiveLevelShadowData;
+extern FtAddress32 g_gfx_byte_band_lookup_base;
+extern FtAddress32 g_gfx_active_level_shadow_data;
 
 /* Origine : 0x00404360 DrawTimedTextMessages. */
 /*
@@ -77,7 +77,7 @@ void ft_gfx_apply_animated_menu_framebuffer_ripple(double radius)
 
     ProcessSoundQueueIfFlag4BE874Set();
     mode = (*(long *)&g_FtDisplayModeIndexByOffset4BE730);
-    width = ((long (*)[2])g_FtDisplayDimensions)[mode][0];
+    width = ((long (*)[2])g_display_dimensions)[mode][0];
     scale = width / 320;
     radius = ((double)scale * radius) * 4.0;
     row = (long)((double)scale * -100.0);
@@ -85,7 +85,7 @@ void ft_gfx_apply_animated_menu_framebuffer_ripple(double radius)
 
     while ((double)row < end_row) {
         mode = (*(long *)&g_FtDisplayModeIndexByOffset4BE730);
-        height = ((long (*)[2])g_FtDisplayDimensions)[mode][1];
+        height = ((long (*)[2])g_display_dimensions)[mode][1];
         half_height = (double)(height / 2);
         if ((double)row > (double)half_height - radius &&
             (double)row < (double)half_height + radius) {
@@ -94,7 +94,7 @@ void ft_gfx_apply_animated_menu_framebuffer_ripple(double radius)
                 double span_width;
                 angle = asin(((((double)row - ((double)half_height - radius)) /
                               (radius * 2.0)) - 0.5) * 2.0);
-                span_width = (double)((long (*)[2])g_FtDisplayDimensions)[mode][0];
+                span_width = (double)((long (*)[2])g_display_dimensions)[mode][0];
                 angle = cos(angle);
                 span = (long)((span_width * angle / (double)height) *
                               radius * 0.75);
@@ -104,19 +104,19 @@ void ft_gfx_apply_animated_menu_framebuffer_ripple(double radius)
         }
         if (span < 0) span = 0;
 
-        width = ((long (*)[2])g_FtDisplayDimensions)[mode][0];
+        width = ((long (*)[2])g_display_dimensions)[mode][0];
         half_width = width / 2;
         if (span <= half_width + 4 && row >= 0 && row < height) {
             height = 0;
             if (width > 0) {
                 width = span * 800;
                 do {
-                    long iter_width = ((long (*)[2])g_FtDisplayDimensions)[(*(long *)&g_FtDisplayModeIndexByOffset4BE730)][0];
+                    long iter_width = ((long (*)[2])g_display_dimensions)[(*(long *)&g_FtDisplayModeIndexByOffset4BE730)][0];
                     /* Keep this byte in a local aggregate: a scalar changes CU codegen. */
                     struct { unsigned char low; } pixel;
                     struct { unsigned char *destination; long lookup_index; } addresses;
                     addresses.destination = (*(unsigned char * *)&g_FtSoftwareFramebufferByOffset4BE840) + iter_width * row + height;
-                    addresses.lookup_index = (*(long *)&g_FtByteBandLookupBase) - iter_width / 2 + height;
+                    addresses.lookup_index = (*(long *)&g_gfx_byte_band_lookup_base) - iter_width / 2 + height;
                     pixel.low = *addresses.destination;
                     addresses.lookup_index = ((unsigned char *)(unsigned long)addresses.lookup_index)[width + 0x190];
                     ++height;
@@ -124,8 +124,8 @@ void ft_gfx_apply_animated_menu_framebuffer_ripple(double radius)
                      * with compound operations preserves the original DL/AL loads. */
                     addresses.lookup_index <<= 8;
                     addresses.lookup_index += pixel.low;
-                    *addresses.destination = (*(unsigned char * *)&g_FtActiveLevelShadowData)[addresses.lookup_index];
-                } while (height < ((long (*)[2])g_FtDisplayDimensions)[(*(long *)&g_FtDisplayModeIndexByOffset4BE730)][0]);
+                    *addresses.destination = (*(unsigned char * *)&g_gfx_active_level_shadow_data)[addresses.lookup_index];
+                } while (height < ((long (*)[2])g_display_dimensions)[(*(long *)&g_FtDisplayModeIndexByOffset4BE730)][0]);
             }
         }
         ++row;

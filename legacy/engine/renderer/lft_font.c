@@ -4,11 +4,11 @@
 
 #include "renderer/lft_font.h"
 
-// GLOBAL: FUNWIN 0x0047AEC8
-const double g_FtLftFontMetricScale = 0.35;
+/* Origine : 0x0047AEC8 g_FtLftFontMetricScale. */
+const double g_lft_font_metric_scale = 0.35;
 
-// GLOBAL: FUNWIN 0x0047AED0
-const double g_FtLftFontFixedPointToIntegerScale = 0.00390625;
+/* Origine : 0x0047AED0 g_FtLftFontFixedPointToIntegerScale. */
+const double g_lft_font_fixed_point_to_integer_scale = 0.00390625;
 
 /* Initialized data of this object, 0x004BA6B0-0x004BA6BF, then its code
  * literals "fontExit()" (0x004BA6C0) and "LFT" (0x004BA6CC). The version
@@ -37,7 +37,7 @@ int32_t g_FtLftFontSubsystemInitialized4BA6BC = 0;
 #define FT_LFT_FONT_CLEANUP_CALLBACK g_FtLftFontCleanupCallback5C5464
 #define FT_LFT_FONT_CLEANUP_CONTEXT g_FtLftFontCleanupContext5C5468
 #define FT_LFT_FONT_MAGIC "LFT"
-#define FT_LAST_DIAGNOSTIC_LINE g_FtLastDiagnosticLine
+#define FT_LAST_DIAGNOSTIC_LINE g_diag_last_diagnostic_line
 #define FT_LFT_FONT_SLOTS ((FtLftFontSlot *)&g_FtLftFontSlotLoadedByOffset5C80B0)
 #define FT_LFT_SLOT_AT_OFFSET \
     ((FtLftFontSlot *)((uint8_t *)FT_LFT_FONT_SLOTS + slot_offset))
@@ -47,8 +47,8 @@ int32_t g_FtLftFontSubsystemInitialized4BA6BC = 0;
     ((FtLftFontTextRenderingFields *)(void *)&g_FtLftFontSlotLoadedByOffset5C80B0)
 #define FT_LFT_RENDER_SLOTS \
     ((FtLftFontRenderSlot *)(void *)&g_FtLftFontSlotLoadedByOffset5C80B0)
-#define FT_LFT_METRIC_SCALE g_FtLftFontMetricScale
-#define FT_LFT_FIXED_TO_INTEGER_SCALE g_FtLftFontFixedPointToIntegerScale
+#define FT_LFT_METRIC_SCALE g_lft_font_metric_scale
+#define FT_LFT_FIXED_TO_INTEGER_SCALE g_lft_font_fixed_point_to_integer_scale
 
 /* Origine : 0x004562B0 InitializeLftFontSystem. */
 /*

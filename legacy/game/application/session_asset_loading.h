@@ -26,7 +26,7 @@ extern FtAddress32 ft_platform_allocate_named_memory_arena_block(
 extern long ft_render_load_lft_font(const char *file_name, long option);
 
 extern unsigned long g_FtArenaAllocatedByteCountByOffset494960;
-extern char g_FtCarAssetDirectoryName[];
+extern char g_car_asset_directory_name[];
 extern char g_FtString00497210[];
 extern char g_FtString00497220[];
 extern char g_FtString00497230[];
@@ -34,25 +34,25 @@ extern char g_FtString00497250[];
 extern char g_FtString00497260[];
 extern char g_FtString00497270[];
 
-extern FtAddress32 g_FtAnimatedObjectCountPointer;
-extern FtAddress32 g_FtCarPlacementData;
-extern FtAddress32 g_FtLevelMeshData;
-extern FtAddress32 g_FtCarMeshData;
-extern FtAddress32 g_FtIgnitionBitmapFontData;
+extern FtAddress32 g_sim_animated_object_count_pointer;
+extern FtAddress32 g_car_placement_data;
+extern FtAddress32 g_level_mesh_data;
+extern FtAddress32 g_car_mesh_data;
+extern FtAddress32 g_sim_ignition_bitmap_font_data;
 extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
-extern FtAddress32 g_FtSPanGfxPicData;
-extern FtAddress32 g_FtNPanGfxPicData;
-extern FtAddress32 g_FtHPan1PicData;
-extern FtAddress32 g_FtHPan2PicData;
-extern FtAddress32 g_FtSSignsPicData;
-extern FtAddress32 g_FtNSignsPicData;
-extern FtAddress32 g_FtHSignsPicData;
-extern FtAddress32 g_FtPokalPicData;
+extern FtAddress32 g_app_s_pan_gfx_pic_data;
+extern FtAddress32 g_app_n_pan_gfx_pic_data;
+extern FtAddress32 g_app_h_pan1_pic_data;
+extern FtAddress32 g_app_h_pan2_pic_data;
+extern FtAddress32 g_app_s_signs_pic_data;
+extern FtAddress32 g_app_n_signs_pic_data;
+extern FtAddress32 g_app_h_signs_pic_data;
+extern FtAddress32 g_app_pokal_pic_data;
 
 extern uint8_t g_FtObservedAbsoluteData_005285E0[536];
 
-extern char g_FtTrackRegionName[128];
-extern char g_FtTrackDirectoryPrefix[64];
+extern char g_track_region_name[128];
+extern char g_track_directory_prefix[64];
 extern unsigned char g_FtObservedAbsoluteData_005530F0[200];
 extern unsigned char g_FtObservedAbsoluteData_0054F974[8];
 

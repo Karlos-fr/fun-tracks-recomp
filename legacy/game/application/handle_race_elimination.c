@@ -9,12 +9,12 @@
 #include "settings/game_settings.h"
 
 #define FT_CAR_STRIDE_23620 0x484c
-#define FT_CARS_23620 ((FtRaceEliminationCar23620 *)(uintptr_t)g_FtCarStateBase)
+#define FT_CARS_23620 ((FtRaceEliminationCar23620 *)(uintptr_t)g_car_state_base)
 #define FT_PARTICIPANTS_23620 \
-    ((FtRaceEliminationParticipant23620 *)(uintptr_t)g_FtRaceParticipantBase)
+    ((FtRaceEliminationParticipant23620 *)(uintptr_t)g_race_participant_base)
 #define FT_CAR_DOUBLE_23620(ptr, off) (*(double *)((unsigned char *)(ptr) + (off)))
 /* Preserve the interleaved low-word, slot, high-word stores. */
-#define FT_DISTANCE_WORD_23620(i) (((long *)(void *)&g_FtDynamicWorldObjectDistanceGateValue)[i])
+#define FT_DISTANCE_WORD_23620(i) (((long *)(void *)&g_dynamic_world_object_distance_gate_value)[i])
 
 /* Origine : 0x00423620 HandleRaceElimination. */
 /*
@@ -34,7 +34,7 @@ void ft_app_handle_race_elimination(void)
     FtRaceEliminationCar23620 *car;
     char message[100];
 
-    remaining_count = g_FtActiveCarCount;
+    remaining_count = g_sim_active_car_count;
     best_progress = 0;
     eligible_count = 0;
 
@@ -53,7 +53,7 @@ void ft_app_handle_race_elimination(void)
     }
 
     index = 0;
-    while (index < g_FtActiveCarCount) {
+    while (index < g_sim_active_car_count) {
         car = (FtRaceEliminationCar23620 *)
             ((unsigned char *)(void *)FT_CARS_23620 + index * FT_CAR_STRIDE_23620);
         /* Keep both tests relative to the stop flag, as in the original. */
@@ -66,13 +66,13 @@ void ft_app_handle_race_elimination(void)
     }
 
     if (!(eligible_count == 1 && g_FtRaceModeByOffset552F10 != 4)) {
-        if (g_FtPendingMultiplayerEventCode != 3 || g_FtRaceModeByOffset552F10 != 4) {
+        if (g_app_pending_multiplayer_event_code != 3 || g_FtRaceModeByOffset552F10 != 4) {
             return;
         }
     }
 
-    if (g_FtPendingMultiplayerEventCode == 3 && g_FtRaceModeByOffset552F10 == 4) {
-        selected_index = g_FtPendingMultiplayerParticipantIndex;
+    if (g_app_pending_multiplayer_event_code == 3 && g_FtRaceModeByOffset552F10 == 4) {
+        selected_index = g_app_pending_multiplayer_participant_index;
     }
 
     car = (FtRaceEliminationCar23620 *)
@@ -111,7 +111,7 @@ void ft_app_handle_race_elimination(void)
     if ((g_FtRaceModeByOffset55306C == 0 && FT_CARS_23620[0].field_528 == 1) ||
             (g_FtRaceModeByOffset55306C == 1 && FT_CARS_23620[0].field_528 == 1 &&
              ((FtRaceEliminationCar23620 *)((unsigned char *)FT_CARS_23620 + FT_CAR_STRIDE_23620))->field_528 == 1)) {
-        if (0.0 > g_FtDynamicWorldObjectDistanceGateValue) {
+        if (0.0 > g_dynamic_world_object_distance_gate_value) {
             FT_DISTANCE_WORD_23620(0) = 0;
             ((long *)(void *)g_FtObservedAbsoluteData_00527F40)[0] = 0;
             FT_DISTANCE_WORD_23620(1) = 0;
@@ -147,7 +147,7 @@ void ft_app_handle_race_elimination(void)
          * three original loop registers in MSVC 4.2. */
         best_progress = 0;
         /* This operand order retains the original CMP/JG in MSVC 4.2. */
-        while (g_FtActiveCarCount > best_progress) {
+        while (g_sim_active_car_count > best_progress) {
             car = (FtRaceEliminationCar23620 *)
                 ((unsigned char *)(void *)FT_CARS_23620 + best_progress * FT_CAR_STRIDE_23620);
             /* Keep the tested flag's address for its following write. */
@@ -156,26 +156,26 @@ void ft_app_handle_race_elimination(void)
                 *scan = 1;
                 car = (FtRaceEliminationCar23620 *)((unsigned char *)FT_CARS_23620 + best_progress * FT_CAR_STRIDE_23620);
                 car->field_3a0 = car->field_39c;
-                if (0.0 > g_FtDynamicWorldObjectDistanceGateValue) {
+                if (0.0 > g_dynamic_world_object_distance_gate_value) {
                     FT_DISTANCE_WORD_23620(0) = 0;
                     ((long *)(void *)g_FtObservedAbsoluteData_00527F40)[best_progress] = 0;
                     FT_DISTANCE_WORD_23620(1) = 0;
                 }
-                g_FtRaceParticipantProcessingCountByOffset553280 = g_FtActiveCarCount;
+                g_FtRaceParticipantProcessingCountByOffset553280 = g_sim_active_car_count;
             }
             best_progress++;
         }
     }
 
     if (g_FtRaceModeByOffset552F10 == 3) {
-        g_FtPendingMultiplayerEventCode = 3;
-        g_FtPendingMultiplayerParticipantIndex = selected_index;
+        g_app_pending_multiplayer_event_code = 3;
+        g_app_pending_multiplayer_participant_index = selected_index;
     }
 
     if (selected_index == 0 ||
             (selected_index == 1 && g_FtRaceModeByOffset55306C == 1)) {
-        g_FtCarSoundReferenceVariant = 3;
-        g_FtObservedCarSwitchDelay = 100;
+        g_car_sound_reference_variant = 3;
+        g_app_observed_car_switch_delay = 100;
         FT_DISTANCE_WORD_23620(0) = 0;
         ((long *)(void *)g_FtObservedAbsoluteData_00527F40)[selected_index] = 0;
         FT_DISTANCE_WORD_23620(1) = 0;

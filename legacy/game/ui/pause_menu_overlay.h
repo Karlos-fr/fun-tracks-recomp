@@ -30,14 +30,14 @@ extern void ft_gfx_composite_indexed_rect_with_lookup(
     unsigned long renderer_state, long source_pitch,
     long destination_pitch);
 
-extern char g_FtLocalizedPauseMenuTexts[6][7][30];
+extern char g_app_localized_pause_menu_texts[6][7][30];
 extern unsigned long g_FtColorLookupTableByOffset525E64;
 extern long g_FtCdTrackSelectionByOffset527F6C;
 extern uint8_t g_FtObservedAbsoluteData_005285E0[536];
 extern long g_FtSelectedCdTrackNumberByOffset552E54;
 extern long g_FtRaceModeByOffset552F10;
 extern long g_FtRaceParticipantCountByOffset552F28;
-extern long g_FtSystemFontHandles[8];
+extern long g_app_system_font_handles[8];
 extern long g_FtRaceSetupStateByOffset5530A8;
 extern long g_FtPauseMenuSelectionByOffset563C04;
 extern unsigned long g_FtRaceLargeWorkBufferByOffset563D40;

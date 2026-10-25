@@ -73,7 +73,7 @@ void ft_sim_update_car_mesh_state(void)
     vertex_sum_y = 0;
     vertex_sum_z = 0;
     vertex_count = 0;
-    car_index = g_FtActiveRaceParticipantIndex;
+    car_index = g_app_active_race_participant_index;
     car_offset = car_index * FT_UPDATE_CAR_MESH_STATE_CAR_STRIDE_35910;
     car = FT_UPDATE_CAR_MESH_STATE_CAR_BASE_35910 + car_offset;
 
@@ -171,18 +171,18 @@ void ft_sim_update_car_mesh_state(void)
     renderer_y = collision_y + 500;
 
     *(long *)(void *)g_FtObservedAbsoluteData_005C53A8 = FT_UPDATE_CAR_MESH_STATE_L_35910(FT_UPDATE_CAR_MESH_STATE_TABLE_552E40_35910, selected_record * 12);
-    FT_UPDATE_CAR_MESH_STATE_L_35910((void *)(uintptr_t)g_FtWorldRendererState, 0x38) = 0;
-    FT_UPDATE_CAR_MESH_STATE_D_35910((void *)(uintptr_t)g_FtWorldRendererState, 0) = (double)avg_x;
-    FT_UPDATE_CAR_MESH_STATE_D_35910((void *)(uintptr_t)g_FtWorldRendererState, 8) = (double)renderer_y;
+    FT_UPDATE_CAR_MESH_STATE_L_35910((void *)(uintptr_t)g_world_renderer_state, 0x38) = 0;
+    FT_UPDATE_CAR_MESH_STATE_D_35910((void *)(uintptr_t)g_world_renderer_state, 0) = (double)avg_x;
+    FT_UPDATE_CAR_MESH_STATE_D_35910((void *)(uintptr_t)g_world_renderer_state, 8) = (double)renderer_y;
     car_z = (double)avg_z;
-    FT_UPDATE_CAR_MESH_STATE_D_35910((void *)(uintptr_t)g_FtWorldRendererState, 0x10) = car_z;
-    FT_UPDATE_CAR_MESH_STATE_D_35910((void *)(uintptr_t)g_FtWorldRendererState, 0x18) = 850.0;
-    FT_UPDATE_CAR_MESH_STATE_D_35910((void *)(uintptr_t)g_FtWorldRendererState, 0x20) = 0.0;
-    FT_UPDATE_CAR_MESH_STATE_D_35910((void *)(uintptr_t)g_FtWorldRendererState, 0x28) = 0.0;
-    FT_UPDATE_CAR_MESH_STATE_L_35910((void *)(uintptr_t)g_FtWorldRendererState, 0x7c) = 0;
-    FT_UPDATE_CAR_MESH_STATE_L_35910((void *)(uintptr_t)g_FtWorldRendererState, 0x80) = FT_UPDATE_CAR_MESH_STATE_L_35910(FT_UPDATE_CAR_MESH_STATE_CAR_EXTRA_35910, g_FtActiveRaceParticipantIndex * 200 + 0x58);
-    FT_UPDATE_CAR_MESH_STATE_L_35910((void *)(uintptr_t)g_FtWorldRendererState, 0x84) = FT_UPDATE_CAR_MESH_STATE_L_35910(FT_UPDATE_CAR_MESH_STATE_CAR_EXTRA_35910, g_FtActiveRaceParticipantIndex * 200 + 0x5c);
-    FT_UPDATE_CAR_MESH_STATE_L_35910((void *)(uintptr_t)g_FtWorldRendererState, 0x88) = (long)FT_UPDATE_CAR_MESH_STATE_D_35910(FT_UPDATE_CAR_MESH_STATE_CAR_EXTRA_35910, g_FtActiveRaceParticipantIndex * 200 + 0x60);
+    FT_UPDATE_CAR_MESH_STATE_D_35910((void *)(uintptr_t)g_world_renderer_state, 0x10) = car_z;
+    FT_UPDATE_CAR_MESH_STATE_D_35910((void *)(uintptr_t)g_world_renderer_state, 0x18) = 850.0;
+    FT_UPDATE_CAR_MESH_STATE_D_35910((void *)(uintptr_t)g_world_renderer_state, 0x20) = 0.0;
+    FT_UPDATE_CAR_MESH_STATE_D_35910((void *)(uintptr_t)g_world_renderer_state, 0x28) = 0.0;
+    FT_UPDATE_CAR_MESH_STATE_L_35910((void *)(uintptr_t)g_world_renderer_state, 0x7c) = 0;
+    FT_UPDATE_CAR_MESH_STATE_L_35910((void *)(uintptr_t)g_world_renderer_state, 0x80) = FT_UPDATE_CAR_MESH_STATE_L_35910(FT_UPDATE_CAR_MESH_STATE_CAR_EXTRA_35910, g_app_active_race_participant_index * 200 + 0x58);
+    FT_UPDATE_CAR_MESH_STATE_L_35910((void *)(uintptr_t)g_world_renderer_state, 0x84) = FT_UPDATE_CAR_MESH_STATE_L_35910(FT_UPDATE_CAR_MESH_STATE_CAR_EXTRA_35910, g_app_active_race_participant_index * 200 + 0x5c);
+    FT_UPDATE_CAR_MESH_STATE_L_35910((void *)(uintptr_t)g_world_renderer_state, 0x88) = (long)FT_UPDATE_CAR_MESH_STATE_D_35910(FT_UPDATE_CAR_MESH_STATE_CAR_EXTRA_35910, g_app_active_race_participant_index * 200 + 0x60);
     ft_scene_collect_nearby_world_spatial_objects();
 
     collision_record = (long *)ft_sim_update_car_track_collision_state(avg_x, collision_y, avg_z, -1, 50);
@@ -218,21 +218,21 @@ void ft_sim_update_car_mesh_state(void)
 
     if (FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->field_558 != 0) {
         FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->field_55c = 0;
-        participant = FT_UPDATE_CAR_MESH_STATE_PARTICIPANT_BASE_35910 + g_FtActiveRaceParticipantIndex * FT_UPDATE_CAR_MESH_STATE_PARTICIPANT_STRIDE_35910;
-        if (FT_UPDATE_CAR_MESH_STATE_L_35910(participant, 4) != 2 || g_FtActiveRaceParticipantIndex == 0) {
+        participant = FT_UPDATE_CAR_MESH_STATE_PARTICIPANT_BASE_35910 + g_app_active_race_participant_index * FT_UPDATE_CAR_MESH_STATE_PARTICIPANT_STRIDE_35910;
+        if (FT_UPDATE_CAR_MESH_STATE_L_35910(participant, 4) != 2 || g_app_active_race_participant_index == 0) {
             FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->field_560 = 0;
         }
         if (ft_scene_initialize_spatial_object(FT_UPDATE_CAR_MESH_STATE_WORLD_OBJECT_BASE_35910 +
-                             g_FtActiveRaceParticipantIndex * FT_UPDATE_CAR_MESH_STATE_WORLD_OBJECT_STRIDE_35910,
+                             g_app_active_race_participant_index * FT_UPDATE_CAR_MESH_STATE_WORLD_OBJECT_STRIDE_35910,
                          (void *)(uintptr_t)
                              FT_UPDATE_CAR_MESH_STATE_MESH_ASSET_TABLE_35910[FT_UPDATE_CAR_MESH_STATE_L_35910(participant, 0)],
-                         1, (unsigned short)(g_FtActiveRaceParticipantIndex + 100),
+                         1, (unsigned short)(g_app_active_race_participant_index + 100),
                          0, -1, 0) != 0) {
             ft_diag_debug_log("Error while changing car mesh\n");
         }
 
-        point_destination = (g_FtObservedAbsoluteData_005537D0 + 8) + g_FtActiveRaceParticipantIndex * 0x2080;
-        participant = FT_UPDATE_CAR_MESH_STATE_PARTICIPANT_BASE_35910 + g_FtActiveRaceParticipantIndex * FT_UPDATE_CAR_MESH_STATE_PARTICIPANT_STRIDE_35910;
+        point_destination = (g_FtObservedAbsoluteData_005537D0 + 8) + g_app_active_race_participant_index * 0x2080;
+        participant = FT_UPDATE_CAR_MESH_STATE_PARTICIPANT_BASE_35910 + g_app_active_race_participant_index * FT_UPDATE_CAR_MESH_STATE_PARTICIPANT_STRIDE_35910;
         loop_index = 0;
         while (loop_index < 4) {
             local_table_index = loop_index + FT_UPDATE_CAR_MESH_STATE_L_35910(participant, 0) * 4;
@@ -295,7 +295,7 @@ void ft_sim_update_car_mesh_state(void)
     FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->field_348 = 0;
     FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->field_34c = 0;
     FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->field_27c = 1;
-    FT_UPDATE_CAR_MESH_STATE_L_35910(FT_UPDATE_CAR_MESH_STATE_PARTICIPANT_BASE_35910 + g_FtActiveRaceParticipantIndex * FT_UPDATE_CAR_MESH_STATE_PARTICIPANT_STRIDE_35910, 0x10) = 0;
+    FT_UPDATE_CAR_MESH_STATE_L_35910(FT_UPDATE_CAR_MESH_STATE_PARTICIPANT_BASE_35910 + g_app_active_race_participant_index * FT_UPDATE_CAR_MESH_STATE_PARTICIPANT_STRIDE_35910, 0x10) = 0;
     FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->field_350 = 0;
     FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->field_298 = 0;
     FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->field_29c = 0;
@@ -321,7 +321,7 @@ void ft_sim_update_car_mesh_state(void)
     FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->field_584 = (FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->field_108 * 57.295779513082195 + FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->field_0b8) * 10.0;
     FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->field_58c = (FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->field_110 * 57.295779513082195 + FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->field_0c0) * 10.0;
 
-    FT_UPDATE_CAR_MESH_STATE_D_35910(FT_UPDATE_CAR_MESH_STATE_CAR_EXTRA_35910 + g_FtActiveRaceParticipantIndex * 200, 0xc0) = 0.0;
+    FT_UPDATE_CAR_MESH_STATE_D_35910(FT_UPDATE_CAR_MESH_STATE_CAR_EXTRA_35910 + g_app_active_race_participant_index * 200, 0xc0) = 0.0;
 
     FT_UPDATE_CAR_MESH_STATE_D_35910(FT_UPDATE_CAR_MESH_STATE_ACTIVE_BODY_35910, 0x28) = FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->heading;
     FT_UPDATE_CAR_MESH_STATE_D_35910(FT_UPDATE_CAR_MESH_STATE_ACTIVE_BODY_35910, 0x30) = 0.0;
@@ -335,7 +335,7 @@ void ft_sim_update_car_mesh_state(void)
     FT_UPDATE_CAR_MESH_STATE_D_35910(FT_UPDATE_CAR_MESH_STATE_ACTIVE_BODY_35910, 0xac) = 0.0;
     FT_UPDATE_CAR_MESH_STATE_L_35910(FT_UPDATE_CAR_MESH_STATE_ACTIVE_BODY_35910, 0xd4) = 0;
 
-    ft_sim_update_car_and_wheel_objects(g_FtActiveRaceParticipantIndex);
+    ft_sim_update_car_and_wheel_objects(g_app_active_race_participant_index);
 }
 
 

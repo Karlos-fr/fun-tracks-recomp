@@ -2,5 +2,5 @@
  * Its original object layout and external DATA_EXACT remain separate proofs. */
 #include "simulation/car_simulation_runtime.h"
 
-// GLOBAL: FUNWIN 0x00563DB8
-FtAddress32 g_FtCarAuxiliaryStateBase;
+/* Origine : 0x00563DB8 g_FtCarAuxiliaryStateBase. */
+FtAddress32 g_car_auxiliary_state_base;

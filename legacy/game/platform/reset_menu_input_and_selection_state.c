@@ -56,34 +56,34 @@ void ft_sys_reinitialize_runtime_subsystems_for_mode_change(
         return;
     }
 
-    g_FtGraphicsModeSwitchInProgress = 1;
+    g_graphics_mode_switch_in_progress = 1;
     ft_audio_suspend_sound_system();
     ft_platform_shutdown_direct_input();
     ft_render_shutdown_graphics_backend();
-    main_window = g_FtMainWindow;
+    main_window = g_game_main_window;
     DestroyWindow(main_window);
-    g_FtFullscreenGraphicsModeEnabled = g_FtFullscreenGraphicsModeEnabled == 0;
+    g_app_fullscreen_graphics_mode_enabled = g_app_fullscreen_graphics_mode_enabled == 0;
     ft_render_initialize_graphics_backend();
     ft_platform_reinitialize_direct_input();
     ft_audio_resume_sound_system();
-    g_FtGraphicsModeSwitchInProgress = 0;
+    g_graphics_mode_switch_in_progress = 0;
 
     ft_net_initialize_direct_play_state_and_open_configuration_dialog();
 
-    g_FtGraphicsModeSwitchInProgress = 1;
+    g_graphics_mode_switch_in_progress = 1;
     ft_audio_suspend_sound_system();
     ft_platform_shutdown_direct_input();
     ft_render_shutdown_graphics_backend();
-    main_window = g_FtMainWindow;
+    main_window = g_game_main_window;
     DestroyWindow(main_window);
-    g_FtFullscreenGraphicsModeEnabled = g_FtFullscreenGraphicsModeEnabled == 0;
+    g_app_fullscreen_graphics_mode_enabled = g_app_fullscreen_graphics_mode_enabled == 0;
     ft_render_initialize_graphics_backend();
     ft_platform_reinitialize_direct_input();
     ft_audio_resume_sound_system();
-    g_FtGraphicsModeSwitchInProgress = 0;
+    g_graphics_mode_switch_in_progress = 0;
 
     if (g_FtNetworkModeByOffset50F9E4 != 3 && g_FtNetworkModeByOffset50F9E4 != 4) {
-        *(unsigned char *)(uintptr_t)(g_FtInputStateByteTableBase + 1) = 1;
+        *(unsigned char *)(uintptr_t)(g_input_state_byte_table_base + 1) = 1;
     } else {
         ft_net_refresh_direct_play_player_list();
         FT_DIRECTPLAY_MODE_SELECTION = 1;
@@ -93,7 +93,7 @@ void ft_sys_reinitialize_runtime_subsystems_for_mode_change(
         FT_DIRECTPLAY_LIST_REFRESH_FLAG = 0;
     }
 
-    g_FtSkipDisplayModePrepassOnce = 1;
+    g_game_skip_display_mode_prepass_once = 1;
     ft_gfx_configure_current_display_mode();
     ft_render_graphics_backend_dispatch30(FT_MENU_GRAPHICS_DISPATCH_ARGUMENT);
     ft_app_reset_session_selection_state(FT_SESSION_SELECTION_STATE_ADDRESS);
@@ -117,7 +117,7 @@ void ft_sys_reset_input_defaults_preserving_selected_fields_on_code6(
         g_FtInputConfigPersistentField07 = saved_field_07;
         g_FtInputConfigPersistentField0B = saved_field_0b;
         g_FtInputConfigPersistentField13 = saved_field_13;
-        *(unsigned char *)(uintptr_t)(g_FtInputStateByteTableBase + 1u) = 1u;
+        *(unsigned char *)(uintptr_t)(g_input_state_byte_table_base + 1u) = 1u;
     }
 }
 
@@ -137,7 +137,7 @@ void ft_sys_delete_bundled_ghost_files_on_code6(
         ft_file_delete_file_and_map_result("GHOSTS\\YODELPEA.GST");
         ft_file_delete_file_and_map_result("GHOSTS\\TOKYOBUL.GST");
         ft_file_delete_file_and_map_result("GHOSTS\\LOSTRUIN.GST");
-        input_state = (unsigned char *)(uintptr_t)g_FtInputStateByteTableBase;
+        input_state = (unsigned char *)(uintptr_t)g_input_state_byte_table_base;
         input_state[1] = 1;
     }
 }

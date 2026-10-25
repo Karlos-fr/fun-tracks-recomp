@@ -7,8 +7,8 @@
 /* Version string opening the file's data; no routine reads it. */
 // GLOBAL: FUNWIN 0x004BAB04
 char g_FtString004BAB04[] = "1.00.0";
-// GLOBAL: FUNWIN 0x005C5470
-FtAddress32 g_FtMemoryArenaTable[256];
+/* Origine : 0x005C5470 g_FtMemoryArenaTable. */
+FtAddress32 g_memory_arena_table[256];
 
 extern void *__cdecl malloc(size_t size);
 extern int ft_diag_publish_build_information(void);
@@ -19,7 +19,7 @@ extern int ft_render_configure_graphics_backend(int backend);
 /* Origine : 0x0045AE80 InitializeDefaultProfileState. */
 int __cdecl ft_platform_initialize_default_profile_state(void)
 {
-    memset(g_FtMemoryArenaTable, 0, 256 * sizeof(FtAddress32));
+    memset(g_memory_arena_table, 0, 256 * sizeof(FtAddress32));
     ft_platform_create_named_memory_arena("DEFAULT");
     return 1;
 }
@@ -33,12 +33,12 @@ long __cdecl ft_platform_create_named_memory_arena(const char *name)
     long index;
     long length;
 
-    slot = g_FtMemoryArenaTable;
+    slot = g_memory_arena_table;
     index = 0;
     while (*slot != 0) {
         ++slot;
         ++index;
-        if (slot >= g_FtMemoryArenaTable + 256) {
+        if (slot >= g_memory_arena_table + 256) {
             break;
         }
     }
@@ -50,7 +50,7 @@ long __cdecl ft_platform_create_named_memory_arena(const char *name)
     if (arena == NULL) {
         return -1;
     }
-    g_FtMemoryArenaTable[index] = (FtAddress32)arena;
+    g_memory_arena_table[index] = (FtAddress32)arena;
 
     if (name != NULL) {
         length = 0;
@@ -83,7 +83,7 @@ FtAddress32 __cdecl ft_platform_allocate_named_memory_arena_block(long arena_ind
     unsigned long *record_size;
 
 
-    arena = (FtMemoryArena *)g_FtMemoryArenaTable[arena_index];
+    arena = (FtMemoryArena *)g_memory_arena_table[arena_index];
     table_slot = arena->allocation_tables;
     table_index = 0;
 
@@ -226,7 +226,7 @@ long __cdecl ft_platform_release_tracked_allocation(unsigned long arena_index, F
     FtMemoryArenaAllocationTable **table_slot;
     long record_index;
 
-    table_slot = ((FtMemoryArena *)g_FtMemoryArenaTable[arena_index])->allocation_tables;
+    table_slot = ((FtMemoryArena *)g_memory_arena_table[arena_index])->allocation_tables;
     do {
         /* pages is the first member; keep a null table null until its test. */
         page_slot = (FtMemoryArenaAllocationPage **)*table_slot;
@@ -267,7 +267,7 @@ long __cdecl ft_platform_release_named_memory_arena(long arena_index)
     long page_index;
     long record_index;
 
-    arena = (FtMemoryArena *)g_FtMemoryArenaTable[arena_index];
+    arena = (FtMemoryArena *)g_memory_arena_table[arena_index];
     for (table_index = 0; table_index < 64; ++table_index) {
         if (arena->allocation_tables[table_index] == 0) {
             continue;
@@ -288,7 +288,7 @@ long __cdecl ft_platform_release_named_memory_arena(long arena_index)
         free(table);
     }
     free(arena);
-    g_FtMemoryArenaTable[arena_index] = 0;
+    g_memory_arena_table[arena_index] = 0;
     return 1;
 }
 
@@ -298,7 +298,7 @@ long __cdecl ft_platform_release_all_named_memory_arenas(void)
     long index;
 
     for (index = 0; index < 256; ++index) {
-        if (g_FtMemoryArenaTable[index] != 0) {
+        if (g_memory_arena_table[index] != 0) {
             ft_platform_release_named_memory_arena(index);
         }
     }
@@ -331,15 +331,15 @@ long __cdecl ft_platform_acquire_registered_memory_resource_handle(void)
     short cursor;
     long index;
 
-    if (g_FtRegisteredMemoryResourcesInitialized[0] == 0) {
+    if (g_diag_registered_memory_resources_initialized[0] == 0) {
         return -1;
     }
 
-    cursor = g_FtRegisteredMemoryResourceFreeIndexCursor;
+    cursor = g_sys_registered_memory_resource_free_index_cursor;
     index = cursor;
     if (index + 1 < 200) {
-        g_FtRegisteredMemoryResourceFreeIndexCursor = (short)(cursor + 1);
-        return (short)g_FtRegisteredMemoryResourceFreeIndices[index];
+        g_sys_registered_memory_resource_free_index_cursor = (short)(cursor + 1);
+        return (short)g_sys_registered_memory_resource_free_indices[index];
     }
 
     return -1;
@@ -351,23 +351,23 @@ long __cdecl ft_platform_initialize_indexed_resource_state(void)
     long index;
     unsigned short free_index;
 
-    if (g_FtRegisteredMemoryResourcesInitialized[0] == 1) {
+    if (g_diag_registered_memory_resources_initialized[0] == 1) {
         return 1;
     }
 
-    g_FtRegisteredMemoryResourcesInitialized[0] = 1;
-    memset(g_FtRegisteredMemoryResourceActive, 0, 200 * sizeof(long));
+    g_diag_registered_memory_resources_initialized[0] = 1;
+    memset(g_sys_registered_memory_resource_active, 0, 200 * sizeof(long));
 
     index = 0;
     while (index < 200) {
         free_index = (unsigned short)(index + 1);
         /* Recomp (étape 3) : l'original écrit FreeIndices depuis la fin de Value (+798 octets),
          * les deux tableaux étant voisins ; ici, écriture directe dans FreeIndices. */
-        g_FtRegisteredMemoryResourceFreeIndices[index] = free_index;
+        g_sys_registered_memory_resource_free_indices[index] = free_index;
         ++index;
     }
 
-    g_FtRegisteredMemoryResourceFreeIndexCursor = 0;
+    g_sys_registered_memory_resource_free_index_cursor = 0;
     return 1;
 }
 
@@ -377,27 +377,27 @@ long __cdecl ft_platform_release_registered_memory_resources(void)
     long byte_offset;
     unsigned long category;
 
-    if (g_FtRegisteredMemoryResourcesInitialized[0] == 0) {
+    if (g_diag_registered_memory_resources_initialized[0] == 0) {
         return 1;
     }
 
     byte_offset = 0;
     category = 0x10000;
-    g_FtRegisteredMemoryResourcesInitialized[0] = 0;
+    g_diag_registered_memory_resources_initialized[0] = 0;
     do {
         if (*(long *)((unsigned char *)
-                g_FtRegisteredMemoryResourceActive + byte_offset) == 1 &&
+                g_sys_registered_memory_resource_active + byte_offset) == 1 &&
             *(unsigned long *)((unsigned char *)
-                g_FtRegisteredMemoryResourceFlags + byte_offset) ==
+                g_sys_registered_memory_resource_flags + byte_offset) ==
                     category) {
             *(long *)((unsigned char *)
-                g_FtRegisteredMemoryResourceActive + byte_offset) = 0;
+                g_sys_registered_memory_resource_active + byte_offset) = 0;
             ((FtRegisteredMemoryResourceReleaseCallback)
                 *(FtCodePtr32 *)((unsigned char *)
-                    g_FtRegisteredMemoryResourceReleaseCallback +
+                    g_sys_registered_memory_resource_release_callback +
                     byte_offset))(
                         *(unsigned long *)((unsigned char *)
-                            g_FtRegisteredMemoryResourceValue +
+                            g_sys_registered_memory_resource_value +
                             byte_offset));
         }
         byte_offset += 4;
@@ -407,18 +407,18 @@ long __cdecl ft_platform_release_registered_memory_resources(void)
     category = 0x20000;
     do {
         if (*(long *)((unsigned char *)
-                g_FtRegisteredMemoryResourceActive + byte_offset) == 1 &&
+                g_sys_registered_memory_resource_active + byte_offset) == 1 &&
             *(unsigned long *)((unsigned char *)
-                g_FtRegisteredMemoryResourceFlags + byte_offset) ==
+                g_sys_registered_memory_resource_flags + byte_offset) ==
                     category) {
             *(long *)((unsigned char *)
-                g_FtRegisteredMemoryResourceActive + byte_offset) = 0;
+                g_sys_registered_memory_resource_active + byte_offset) = 0;
             ((FtRegisteredMemoryResourceReleaseCallback)
                 *(FtCodePtr32 *)((unsigned char *)
-                    g_FtRegisteredMemoryResourceReleaseCallback +
+                    g_sys_registered_memory_resource_release_callback +
                     byte_offset))(
                         *(unsigned long *)((unsigned char *)
-                            g_FtRegisteredMemoryResourceValue +
+                            g_sys_registered_memory_resource_value +
                             byte_offset));
         }
         byte_offset += 4;
@@ -433,7 +433,7 @@ long __cdecl ft_platform_register_lft_font_cleanup_resource_flag20000(unsigned l
     long slot_index;
     long inactive;
 
-    if (g_FtRegisteredMemoryResourcesInitialized[0] == 0) {
+    if (g_diag_registered_memory_resources_initialized[0] == 0) {
         return 0;
     }
 
@@ -443,20 +443,20 @@ long __cdecl ft_platform_register_lft_font_cleanup_resource_flag20000(unsigned l
         if (slot_index == 200) {
             return -1;
         }
-        if (g_FtRegisteredMemoryResourceActive[slot_index] == inactive) {
+        if (g_sys_registered_memory_resource_active[slot_index] == inactive) {
             break;
         }
         ++slot_index;
     } while (slot_index <= 200);
 
-    g_FtRegisteredMemoryResourceActive[slot_index] = 1;
-    g_FtRegisteredMemoryResourceFlags[slot_index] = 0x20000;
-    g_FtRegisteredMemoryResourceName[slot_index] =
+    g_sys_registered_memory_resource_active[slot_index] = 1;
+    g_sys_registered_memory_resource_flags[slot_index] = 0x20000;
+    g_sys_registered_memory_resource_name[slot_index] =
         g_FtLftFontCleanupName5C5460;
-    g_FtRegisteredMemoryResourceOwner[slot_index] = owner;
-    g_FtRegisteredMemoryResourceValue[slot_index] =
+    g_sys_registered_memory_resource_owner[slot_index] = owner;
+    g_sys_registered_memory_resource_value[slot_index] =
         g_FtLftFontCleanupContext5C5468;
-    g_FtRegisteredMemoryResourceReleaseCallback[slot_index] =
+    g_sys_registered_memory_resource_release_callback[slot_index] =
         g_FtLftFontCleanupCallback5C5464;
     return slot_index;
 }
@@ -467,7 +467,7 @@ long __cdecl ft_platform_register_lft_font_cleanup_resource_flag10000(unsigned l
     long slot_index;
     long inactive;
 
-    if (g_FtRegisteredMemoryResourcesInitialized[0] == 0) {
+    if (g_diag_registered_memory_resources_initialized[0] == 0) {
         return 0;
     }
 
@@ -477,20 +477,20 @@ long __cdecl ft_platform_register_lft_font_cleanup_resource_flag10000(unsigned l
         if (slot_index == 200) {
             return -1;
         }
-        if (g_FtRegisteredMemoryResourceActive[slot_index] == inactive) {
+        if (g_sys_registered_memory_resource_active[slot_index] == inactive) {
             break;
         }
         ++slot_index;
     } while (slot_index <= 200);
 
-    g_FtRegisteredMemoryResourceActive[slot_index] = 1;
-    g_FtRegisteredMemoryResourceFlags[slot_index] = 0x10000;
-    g_FtRegisteredMemoryResourceName[slot_index] =
+    g_sys_registered_memory_resource_active[slot_index] = 1;
+    g_sys_registered_memory_resource_flags[slot_index] = 0x10000;
+    g_sys_registered_memory_resource_name[slot_index] =
         g_FtLftFontCleanupName5C5460;
-    g_FtRegisteredMemoryResourceOwner[slot_index] = owner;
-    g_FtRegisteredMemoryResourceValue[slot_index] =
+    g_sys_registered_memory_resource_owner[slot_index] = owner;
+    g_sys_registered_memory_resource_value[slot_index] =
         g_FtLftFontCleanupContext5C5468;
-    g_FtRegisteredMemoryResourceReleaseCallback[slot_index] =
+    g_sys_registered_memory_resource_release_callback[slot_index] =
         g_FtLftFontCleanupCallback5C5464;
     return slot_index;
 }
@@ -498,10 +498,10 @@ long __cdecl ft_platform_register_lft_font_cleanup_resource_flag10000(unsigned l
 /* Origine : 0x0045B510 ClearRegisteredMemoryResourceSlot. */
 long __cdecl ft_platform_clear_registered_memory_resource_slot(unsigned long slot_index)
 {
-    if (g_FtRegisteredMemoryResourcesInitialized[0] == 0) {
+    if (g_diag_registered_memory_resources_initialized[0] == 0) {
         return 0;
     }
-    g_FtRegisteredMemoryResourceActive[slot_index] = 0;
+    g_sys_registered_memory_resource_active[slot_index] = 0;
     return 1;
 }
 
@@ -511,15 +511,15 @@ long __cdecl ft_platform_deactivate_registered_memory_resources_by_owner(unsigne
 {
     long byte_offset;
 
-    if (g_FtRegisteredMemoryResourcesInitialized[0] == 0) {
+    if (g_diag_registered_memory_resources_initialized[0] == 0) {
         return 0;
     }
 
     byte_offset = 0;
     do {
-        if (*(long *)((unsigned char *)g_FtRegisteredMemoryResourceActive + byte_offset) == 1 &&
-            *(unsigned long *)((unsigned char *)g_FtRegisteredMemoryResourceOwner + byte_offset) == owner) {
-            *(long *)((unsigned char *)g_FtRegisteredMemoryResourceActive + byte_offset) = 0;
+        if (*(long *)((unsigned char *)g_sys_registered_memory_resource_active + byte_offset) == 1 &&
+            *(unsigned long *)((unsigned char *)g_sys_registered_memory_resource_owner + byte_offset) == owner) {
+            *(long *)((unsigned char *)g_sys_registered_memory_resource_active + byte_offset) = 0;
         }
         byte_offset += 4;
     } while (byte_offset < 800);
@@ -530,13 +530,13 @@ long __cdecl ft_platform_deactivate_registered_memory_resources_by_owner(unsigne
 /* Origine : 0x0045B580 ReleaseRegisteredMemoryResourceSlot. */
 long __cdecl ft_platform_release_registered_memory_resource_slot(unsigned long slot_index)
 {
-    if (g_FtRegisteredMemoryResourcesInitialized[0] == 0) {
+    if (g_diag_registered_memory_resources_initialized[0] == 0) {
         return 0;
     }
-    g_FtRegisteredMemoryResourceActive[slot_index] = 0;
+    g_sys_registered_memory_resource_active[slot_index] = 0;
     ((FtRegisteredMemoryResourceReleaseCallback)
-        g_FtRegisteredMemoryResourceReleaseCallback[slot_index])(
-            g_FtRegisteredMemoryResourceValue[slot_index]);
+        g_sys_registered_memory_resource_release_callback[slot_index])(
+            g_sys_registered_memory_resource_value[slot_index]);
     return 1;
 }
 
@@ -545,24 +545,24 @@ long __cdecl ft_platform_release_registered_memory_resources_by_owner(unsigned l
 {
     long byte_offset;
 
-    if (g_FtRegisteredMemoryResourcesInitialized[0] == 0) {
+    if (g_diag_registered_memory_resources_initialized[0] == 0) {
         return 0;
     }
 
     byte_offset = 0;
     do {
         if (*(long *)((unsigned char *)
-                g_FtRegisteredMemoryResourceActive + byte_offset) == 1 &&
+                g_sys_registered_memory_resource_active + byte_offset) == 1 &&
             *(unsigned long *)((unsigned char *)
-                g_FtRegisteredMemoryResourceOwner + byte_offset) == owner) {
+                g_sys_registered_memory_resource_owner + byte_offset) == owner) {
             *(long *)((unsigned char *)
-                g_FtRegisteredMemoryResourceActive + byte_offset) = 0;
+                g_sys_registered_memory_resource_active + byte_offset) = 0;
             ((FtRegisteredMemoryResourceReleaseCallback)
                 *(FtCodePtr32 *)((unsigned char *)
-                    g_FtRegisteredMemoryResourceReleaseCallback +
+                    g_sys_registered_memory_resource_release_callback +
                     byte_offset))(
                         *(unsigned long *)((unsigned char *)
-                            g_FtRegisteredMemoryResourceValue +
+                            g_sys_registered_memory_resource_value +
                             byte_offset));
         }
         byte_offset += 4;

@@ -85,7 +85,7 @@ typedef struct FtCdAudioCommandStorage {
 
 /* Interior global names above are exported from these owners by the existing
  * COFF alias step. Their declarations retain the measured compiler context. */
-extern FtCdAudioCommandStorage g_FtCdAudioCommandStorage;
+extern FtCdAudioCommandStorage g_cd_audio_command_storage;
 
 #pragma pack(push, 4)
 typedef struct FtCdAudioStateStorage {
@@ -109,6 +109,6 @@ typedef struct FtCdAudioStateStorage {
 } FtCdAudioStateStorage;
 #pragma pack(pop)
 
-extern FtCdAudioStateStorage g_FtCdAudioStateStorage;
+extern FtCdAudioStateStorage g_cd_audio_state_storage;
 
 #endif /* FUNTRACKS_CD_AUDIO_H */

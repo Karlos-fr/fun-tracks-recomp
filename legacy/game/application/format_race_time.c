@@ -6,10 +6,10 @@
 #include "renderer/software_render_parameters.h"
 
 /* race time format. */
-#define FT_TIME_RACE_TIME_TEXT_BUFFER g_FtRaceTimeTextBuffer
+#define FT_TIME_RACE_TIME_TEXT_BUFFER g_race_time_text_buffer
 
 
-#define FT_TIME_RACE_RESULT_TIME_TEXT_BUFFER g_FtRaceResultTimeTextBuffer
+#define FT_TIME_RACE_RESULT_TIME_TEXT_BUFFER g_race_result_time_text_buffer
 
 
 static __inline double FtScaleRaceTimeToMinutes(double elapsed_seconds)
@@ -33,25 +33,25 @@ static __inline double FtScaleRaceTimeToMinutes(double elapsed_seconds)
 #define FT_VIEW_CAR_MOTION_STRIDE 464
 
 #define FT_VIEW_RACE_PARTICIPANT(index_) \
-    ((FtRaceParticipant40960 *)(void *)(g_FtRaceParticipantBase + \
+    ((FtRaceParticipant40960 *)(void *)(g_race_participant_base + \
         (long)(index_) * FT_VIEW_PARTICIPANT_STRIDE))
 #define FT_VIEW_CAR_AUXILIARY(index_) \
-    ((FtCarAuxiliaryState40960 *)(void *)(g_FtCarAuxiliaryStateBase + \
+    ((FtCarAuxiliaryState40960 *)(void *)(g_car_auxiliary_state_base + \
         (long)(index_) * FT_VIEW_CAR_AUXILIARY_STRIDE))
 #define FT_VIEW_CAR_STATE(index_) \
-    ((FtCarState40960 *)(void *)(g_FtCarStateBase + \
+    ((FtCarState40960 *)(void *)(g_car_state_base + \
         (long)(index_) * FT_VIEW_CAR_STATE_STRIDE))
 #define FT_VIEW_CAR_MOTION(index_) \
-    ((FtCarMotion40960 *)(void *)(g_FtCarMotionBase + \
+    ((FtCarMotion40960 *)(void *)(g_car_motion_base + \
         (long)(index_) * FT_VIEW_CAR_MOTION_STRIDE))
 #define FT_VIEW_ACTIVE_RACE_RENDER_CONFIGURATION \
-    ((FtRaceRenderConfiguration40960 *)(void *)g_FtActiveRaceRenderConfiguration)
+    ((FtRaceRenderConfiguration40960 *)(void *)g_sim_active_race_render_configuration)
 #define FT_VIEW_RACE_RENDER_CONFIGURATION_553780 \
     (*(FtRaceRenderConfiguration40960 **)(void *)g_FtObservedAbsoluteData_00553780)
 #define FT_VIEW_RENDER_WORLD_STATE \
-    ((FtSoftwareRenderState40960 *)(void *)&g_FtSoftwareRenderParameters.world_record_pool_base)
+    ((FtSoftwareRenderState40960 *)(void *)&g_software_render_parameters.world_record_pool_base)
 #define FT_VIEW_RENDER_COMMAND_PAYLOAD \
-    ((FtRenderCommandPayload40960 *)(void *)g_FtRenderCommandWriteCursor)
+    ((FtRenderCommandPayload40960 *)(void *)g_render_command_write_cursor)
 #define FT_VIEW_FONT_HANDLE(index_) \
     (*((long *)&(*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x68)) + (index_)))
 
@@ -131,26 +131,26 @@ void ft_app_update_race_hud_and_car_viewport_effects(long car_index, void *unuse
     (void)unused_context;
 
     auxiliary_offset = car_index * FT_VIEW_CAR_AUXILIARY_STRIDE;
-    auxiliary = (FtCarAuxiliaryState40960 *)(g_FtCarAuxiliaryStateBase + auxiliary_offset);
-    if (auxiliary->field_38 != 0.0 && g_FtGamePaused != 1) {
+    auxiliary = (FtCarAuxiliaryState40960 *)(g_car_auxiliary_state_base + auxiliary_offset);
+    if (auxiliary->field_38 != 0.0 && g_game_paused != 1) {
         if ((double)ft_math_draw_random_unit() >= 0.5) {
             auxiliary = (FtCarAuxiliaryState40960 *)(void *)
-                (g_FtCarAuxiliaryStateBase + auxiliary_offset);
+                (g_car_auxiliary_state_base + auxiliary_offset);
             jitter = auxiliary->field_38 * 0.04;
             participant_offset = ((car_index + car_index * 8) * 2 + car_index) * 4;
             participant = (FtRaceParticipant40960 *)(void *)
-                (g_FtRaceParticipantBase + participant_offset);
+                (g_race_participant_base + participant_offset);
             participant_x = (long)((double)participant->field_34 +
                 jitter);
             participant_y = (long)((double)participant->field_38 +
                 jitter);
         } else {
             auxiliary = (FtCarAuxiliaryState40960 *)(void *)
-                (g_FtCarAuxiliaryStateBase + auxiliary_offset);
+                (g_car_auxiliary_state_base + auxiliary_offset);
             jitter = auxiliary->field_38 * (-0.04);
             participant_offset = ((car_index + car_index * 8) * 2 + car_index) * 4;
             participant = (FtRaceParticipant40960 *)(void *)
-                (g_FtRaceParticipantBase + participant_offset);
+                (g_race_participant_base + participant_offset);
             participant_x = (long)((double)participant->field_34 +
                 jitter);
             participant_y = (long)((double)participant->field_38 +
@@ -159,7 +159,7 @@ void ft_app_update_race_hud_and_car_viewport_effects(long car_index, void *unuse
     } else {
         participant_offset = ((car_index + car_index * 8) * 2 + car_index) * 4;
         participant = (FtRaceParticipant40960 *)(void *)
-            (g_FtRaceParticipantBase + participant_offset);
+            (g_race_participant_base + participant_offset);
         participant_x = participant->field_34;
         participant_y = participant->field_38;
     }
@@ -174,18 +174,18 @@ void ft_app_update_race_hud_and_car_viewport_effects(long car_index, void *unuse
 
     /* Reuse the finished auxiliary offset; materialize the car byte stride. */
     auxiliary_offset = car_index * FT_VIEW_CAR_STATE_STRIDE;
-    car_state = (FtCarState40960 *)(void *)(g_FtCarStateBase + auxiliary_offset);
+    car_state = (FtCarState40960 *)(void *)(g_car_state_base + auxiliary_offset);
     car_state->field_290 = car_state->field_290 +
         (car_state->field_288 * 2.7 - car_state->field_290) *
             0.25;
-    car_state = (FtCarState40960 *)(void *)(g_FtCarStateBase + auxiliary_offset);
+    car_state = (FtCarState40960 *)(void *)(g_car_state_base + auxiliary_offset);
     angle_value = &car_state->field_290;
     if (*angle_value > 270.0) {
         /* Original stores the exact clamped double as two immediate words. */
         ((unsigned long *)angle_value)[0] = 0;
         ((unsigned long *)angle_value)[1] = 0x4070e000UL;
     }
-    car_state = (FtCarState40960 *)(void *)(g_FtCarStateBase + auxiliary_offset);
+    car_state = (FtCarState40960 *)(void *)(g_car_state_base + auxiliary_offset);
     angle_value = &car_state->field_290;
 
     view_state = FT_VIEW_RACE_RENDER_CONFIGURATION_553780;
@@ -211,22 +211,22 @@ void ft_app_update_race_hud_and_car_viewport_effects(long car_index, void *unuse
 
     render_state = FT_VIEW_RENDER_WORLD_STATE;
     /* The offset and motion scratch are free here: keep both state inputs. */
-    auxiliary_offset = g_FtWorldRecordPoolBase;
+    auxiliary_offset = g_world_record_pool_base;
     motion_value = g_FtRendererStateByOffset568C34;
-    g_FtSoftwareRenderParameters.world_record_pool_base = auxiliary_offset;
+    g_software_render_parameters.world_record_pool_base = auxiliary_offset;
     render_state->field_0c = motion_value;
     /* One framebuffer snapshot feeds both adjacent fields in the original. */
-    render_state->field_08 = render_state->field_04 = g_FtFrameBuffer;
-    participant = (FtRaceParticipant40960 *)(void *)(g_FtRaceParticipantBase + participant_offset);
+    render_state->field_08 = render_state->field_04 = g_frame_buffer;
+    participant = (FtRaceParticipant40960 *)(void *)(g_race_participant_base + participant_offset);
     render_state->field_10 = participant->field_2c;
     render_state->field_14 = participant->field_30;
     render_state->field_18 = participant->field_34 - 1;
     /* Capture the record before the bottom-edge load; reload for word 1. */
-    motion_value = g_FtWorldRecordPoolBase;
+    motion_value = g_world_record_pool_base;
     render_state->field_1c = participant->field_38 - 1;
 
-    *(FtAddress32 *)(void *)motion_value = g_FtRenderCommandWriteCursor;
-    *(long *)(void *)(g_FtWorldRecordPoolBase + 4) = 0;
+    *(FtAddress32 *)(void *)motion_value = g_render_command_write_cursor;
+    *(long *)(void *)(g_world_record_pool_base + 4) = 0;
     FT_VIEW_RENDER_COMMAND_PAYLOAD->field_00 = 15;
     FT_VIEW_RENDER_COMMAND_PAYLOAD->field_04 = projected_a << 8;
     FT_VIEW_RENDER_COMMAND_PAYLOAD->field_08 = projected_b << 8;
@@ -254,13 +254,13 @@ void ft_app_update_race_hud_and_car_viewport_effects(long car_index, void *unuse
     motion_value = abs(motion_value);
     sprintf(text_buffer, "%.3d", motion_value);
 
-    participant = (FtRaceParticipant40960 *)(void *)(g_FtRaceParticipantBase + participant_offset);
-    view_state = (FtRaceRenderConfiguration40960 *)(void *)g_FtActiveRaceRenderConfiguration;
+    participant = (FtRaceParticipant40960 *)(void *)(g_race_participant_base + participant_offset);
+    view_state = (FtRaceRenderConfiguration40960 *)(void *)g_sim_active_race_render_configuration;
     text_view_state = view_state;
     participant_y = participant->field_38;
     ft_render_lft_text(
         text_buffer,
-        FT_VIEW_FONT_HANDLE(g_FtRaceRenderConfigurationIndex),
+        FT_VIEW_FONT_HANDLE(g_race_render_configuration_index),
         text_view_state->field_18 + participant->field_34,
         view_state->field_1c + participant_y);
 }

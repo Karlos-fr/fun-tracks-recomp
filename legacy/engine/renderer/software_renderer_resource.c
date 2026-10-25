@@ -11,13 +11,13 @@
  */
 
 #define FT_RESOURCE_FREE_SLOTS \
-    ((FtAddress32 *)&g_FtSoftwareRendererResourceFreeSlotTableAnchor)
+    ((FtAddress32 *)&g_software_renderer_resource_free_slot_table_anchor)
 #define FT_RESOURCE_DESCRIPTOR_SCRATCH \
-    g_FtSoftwareRendererResourceDescriptorScratchAnchor
+    g_software_renderer_resource_descriptor_scratch_anchor
 #define FT_RESOURCE_HANDLE_POOL \
-    ((FtSoftwareRendererResourceHandle *)&g_FtSoftwareRendererResourceHandlePoolAnchor)
+    ((FtSoftwareRendererResourceHandle *)&g_software_renderer_resource_handle_pool_anchor)
 #define FT_RESOURCE_FREE_SLOT_CURSOR \
-    g_FtSoftwareRendererResourceFreeSlotCursor
+    g_software_renderer_resource_free_slot_cursor
 
 /* Origine : 0x0045C920 InitializeSoftwareRendererResourceHandlePool. */
 long ft_render_initialize_software_renderer_resource_handle_pool(void)
@@ -170,14 +170,14 @@ long g_FtRendererScratchStateByOffset51AA50;
 /* The free-slot table ends where the descriptor scratch begins (the pool
  * initializer loops up to it), then the 2000 handle records follow: one
  * block in the original, kept in that layout at link time. */
-// GLOBAL: FUNWIN 0x00512C58
-FtAddress32 g_FtSoftwareRendererResourceFreeSlotTableAnchor[2000];
+/* Origine : 0x00512C58 g_FtSoftwareRendererResourceFreeSlotTableAnchor. */
+FtAddress32 g_software_renderer_resource_free_slot_table_anchor[2000];
 
-// GLOBAL: FUNWIN 0x00514B98
-uint32_t g_FtSoftwareRendererResourceDescriptorScratchAnchor[16];
+/* Origine : 0x00514B98 g_FtSoftwareRendererResourceDescriptorScratchAnchor. */
+uint32_t g_software_renderer_resource_descriptor_scratch_anchor[16];
 
-// GLOBAL: FUNWIN 0x00514BD8
-unsigned long g_FtSoftwareRendererResourceHandlePoolAnchor[6000];
+/* Origine : 0x00514BD8 g_FtSoftwareRendererResourceHandlePoolAnchor. */
+unsigned long g_software_renderer_resource_handle_pool_anchor[6000];
 
-// GLOBAL: FUNWIN 0x0051A998
-FtAddress32 g_FtSoftwareRendererResourceFreeSlotCursor;
+/* Origine : 0x0051A998 g_FtSoftwareRendererResourceFreeSlotCursor. */
+FtAddress32 g_software_renderer_resource_free_slot_cursor;

@@ -1,43 +1,43 @@
 #include "base_types.h"
 
 /* Zero-initialized software-renderer callback slots. */
-// GLOBAL: FUNWIN 0x0050eba0
-FtCodePtr32 g_FtSoftwareRendererPostInitialize;
-// GLOBAL: FUNWIN 0x0050eba4
-FtCodePtr32 g_FtSoftwareRendererSlot04ByOffset;
-// GLOBAL: FUNWIN 0x0050eba8
-FtCodePtr32 g_FtSoftwareRendererSlot08ByOffset;
-// GLOBAL: FUNWIN 0x0050ebac
-FtCodePtr32 g_FtSoftwareRendererSlot0CByOffset;
-// GLOBAL: FUNWIN 0x0050ebb0
-FtCodePtr32 g_FtSoftwareRendererConfigureTarget;
-// GLOBAL: FUNWIN 0x0050ebb4
-FtCodePtr32 g_FtSoftwareRendererSetViewport;
-// GLOBAL: FUNWIN 0x0050ebb8
-FtCodePtr32 g_FtSoftwareRendererSlot18ByOffset;
-// GLOBAL: FUNWIN 0x0050ebbc
-FtCodePtr32 g_FtSoftwareRendererSlot1CByOffset;
-// GLOBAL: FUNWIN 0x0050ebc0
-FtCodePtr32 g_FtSoftwareRendererSlot20ByOffset;
-// GLOBAL: FUNWIN 0x0050ebc4
-FtCodePtr32 g_FtSoftwareRendererSlot24ByOffset;
-// GLOBAL: FUNWIN 0x0050ebc8
-FtCodePtr32 g_FtSoftwareRendererSlot28ByOffset;
-// GLOBAL: FUNWIN 0x0050ebcc
-FtCodePtr32 g_FtSoftwareRendererSlot2CByOffset;
-// GLOBAL: FUNWIN 0x0050ebd0
-FtCodePtr32 g_FtSoftwareRendererSlot30ByOffset;
-// GLOBAL: FUNWIN 0x0050ebd4
-FtCodePtr32 g_FtSoftwareRendererSlot34ByOffset;
-// GLOBAL: FUNWIN 0x0050ebd8
-FtCodePtr32 g_FtSoftwareRendererSlot38ByOffset;
-// GLOBAL: FUNWIN 0x0050ebdc
-FtCodePtr32 g_FtSoftwareRendererSlot3CByOffset;
-// GLOBAL: FUNWIN 0x0050ebe0
-FtCodePtr32 g_FtSoftwareRendererSlot40ByOffset;
-// GLOBAL: FUNWIN 0x0050ebe4
-FtCodePtr32 g_FtSoftwareRendererSlot44ByOffset;
-// GLOBAL: FUNWIN 0x0050ebe8
-FtCodePtr32 g_FtSoftwareRendererApplyConfig;
-// GLOBAL: FUNWIN 0x0050ebec
-FtCodePtr32 g_FtSoftwareRendererGetConfig;
+/* Origine : 0x0050EBA0 g_FtSoftwareRendererPostInitialize. */
+FtCodePtr32 g_software_renderer_post_initialize;
+/* Origine : 0x0050EBA4 g_FtSoftwareRendererSlot04ByOffset. */
+FtCodePtr32 g_software_renderer_slot04_by_offset;
+/* Origine : 0x0050EBA8 g_FtSoftwareRendererSlot08ByOffset. */
+FtCodePtr32 g_software_renderer_slot08_by_offset;
+/* Origine : 0x0050EBAC g_FtSoftwareRendererSlot0CByOffset. */
+FtCodePtr32 g_software_renderer_slot0c_by_offset;
+/* Origine : 0x0050EBB0 g_FtSoftwareRendererConfigureTarget. */
+FtCodePtr32 g_software_renderer_configure_target;
+/* Origine : 0x0050EBB4 g_FtSoftwareRendererSetViewport. */
+FtCodePtr32 g_software_renderer_set_viewport;
+/* Origine : 0x0050EBB8 g_FtSoftwareRendererSlot18ByOffset. */
+FtCodePtr32 g_software_renderer_slot18_by_offset;
+/* Origine : 0x0050EBBC g_FtSoftwareRendererSlot1CByOffset. */
+FtCodePtr32 g_software_renderer_slot1c_by_offset;
+/* Origine : 0x0050EBC0 g_FtSoftwareRendererSlot20ByOffset. */
+FtCodePtr32 g_software_renderer_slot20_by_offset;
+/* Origine : 0x0050EBC4 g_FtSoftwareRendererSlot24ByOffset. */
+FtCodePtr32 g_software_renderer_slot24_by_offset;
+/* Origine : 0x0050EBC8 g_FtSoftwareRendererSlot28ByOffset. */
+FtCodePtr32 g_software_renderer_slot28_by_offset;
+/* Origine : 0x0050EBCC g_FtSoftwareRendererSlot2CByOffset. */
+FtCodePtr32 g_software_renderer_slot2c_by_offset;
+/* Origine : 0x0050EBD0 g_FtSoftwareRendererSlot30ByOffset. */
+FtCodePtr32 g_software_renderer_slot30_by_offset;
+/* Origine : 0x0050EBD4 g_FtSoftwareRendererSlot34ByOffset. */
+FtCodePtr32 g_software_renderer_slot34_by_offset;
+/* Origine : 0x0050EBD8 g_FtSoftwareRendererSlot38ByOffset. */
+FtCodePtr32 g_software_renderer_slot38_by_offset;
+/* Origine : 0x0050EBDC g_FtSoftwareRendererSlot3CByOffset. */
+FtCodePtr32 g_software_renderer_slot3c_by_offset;
+/* Origine : 0x0050EBE0 g_FtSoftwareRendererSlot40ByOffset. */
+FtCodePtr32 g_software_renderer_slot40_by_offset;
+/* Origine : 0x0050EBE4 g_FtSoftwareRendererSlot44ByOffset. */
+FtCodePtr32 g_software_renderer_slot44_by_offset;
+/* Origine : 0x0050EBE8 g_FtSoftwareRendererApplyConfig. */
+FtCodePtr32 g_software_renderer_apply_config;
+/* Origine : 0x0050EBEC g_FtSoftwareRendererGetConfig. */
+FtCodePtr32 g_software_renderer_get_config;

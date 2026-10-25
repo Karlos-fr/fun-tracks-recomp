@@ -34,24 +34,24 @@ long ft_audio_initialize_sound_system(
 {
     long index;
 
-    if (g_FtSoundSystemState != -1) {
+    if (g_sound_system_state != -1) {
         return 0;
     }
 
-    g_FtSoundDisabled = 0;
-    g_FtSoundResourceBankTableAddress = ft_audio_initialize_sound_resource_bank_table();
-    if (g_FtSoundResourceBankTableAddress == 0) {
+    g_sound_disabled = 0;
+    g_sound_resource_bank_table_address = ft_audio_initialize_sound_resource_bank_table();
+    if (g_sound_resource_bank_table_address == 0) {
         return 0;
     }
 
     g_FtSoundBackendConfigByOffset5C5408 = config->field_00;
     g_FtSoundBackendConfigByOffset5C540C = config->field_04;
     if (ft_audio_initialize_direct_sound() == 0) {
-        g_FtSoundDisabled = 1;
+        g_sound_disabled = 1;
         return 1;
     }
 
-    g_FtSoundSystemState = 1;
+    g_sound_system_state = 1;
     g_FtSoundMixerConfigByOffset5C5442 = (short)config->field_04;
     g_FtSoundMixerConfigByOffset5C5440 = (short)config->field_08;
     g_FtSoundMixerConfigByOffset5C5444 = g_FtSoundBackendOutputByOffset5C53F0;
@@ -65,9 +65,9 @@ long ft_audio_initialize_sound_system(
         return 0;
     }
 
-    (void)ft_audio_initialize_active_sound_voice_pool((FtAddress32)&g_FtActiveSoundVoicePool);
+    (void)ft_audio_initialize_active_sound_voice_pool((FtAddress32)&g_audio_active_sound_voice_pool);
     for (index = 0; index < 256; ++index) {
-        g_FtSoundVoiceGenerations[index] = 0;
+        g_sound_voice_generations[index] = 0;
     }
     return 1;
 }
@@ -77,16 +77,16 @@ long ft_audio_process_sound_queue(void)
 {
     FtSoundOutputRegions *regions;
 
-    if (g_FtSoundSystemState == -1) {
+    if (g_sound_system_state == -1) {
         return 0;
     }
 
-    if (g_FtSoundDisabled == 0) {
+    if (g_sound_disabled == 0) {
         regions = ft_audio_lock_sound_output_regions();
         while (regions != 0) {
             (void)ft_audio_mix_active_sounds_into_output_regions(
                 regions,
-                (FtSoundMixerStatePartial *)&g_FtActiveSoundVoicePool);
+                (FtSoundMixerStatePartial *)&g_audio_active_sound_voice_pool);
             (void)ft_audio_unlock_sound_output_buffer_and_advance_cursor();
             regions = ft_audio_lock_sound_output_regions();
         }
@@ -98,17 +98,17 @@ long ft_audio_process_sound_queue(void)
 /* Origine : 0x00457A00 ShutdownSoundSystem. */
 long ft_audio_shutdown_sound_system(void)
 {
-    if (g_FtSoundSystemState == -1) {
+    if (g_sound_system_state == -1) {
         return 0;
     }
 
-    if (g_FtSoundDisabled == 0) {
+    if (g_sound_disabled == 0) {
         (void)ft_audio_shutdown_direct_sound();
         (void)ft_audio_release_sound_mixer_allocations();
     }
 
     (void)ft_audio_release_all_sound_resource_banks();
-    g_FtSoundSystemState = -1;
+    g_sound_system_state = -1;
     return 1;
 }
 
@@ -121,9 +121,9 @@ long ft_audio_clear_direct_sound_output_buffer_forwarder(void)
 /* Origine : 0x00457A50 SuspendSoundSystem. */
 long ft_audio_suspend_sound_system(void)
 {
-    if (g_FtSoundDisabled == 0 && g_FtSoundSystemState == 1) {
+    if (g_sound_disabled == 0 && g_sound_system_state == 1) {
         (void)ft_audio_shutdown_direct_sound();
-        g_FtSoundSystemState = 0;
+        g_sound_system_state = 0;
     }
 
     return 1;
@@ -132,9 +132,9 @@ long ft_audio_suspend_sound_system(void)
 /* Origine : 0x00457A80 ResumeSoundSystem. */
 long ft_audio_resume_sound_system(void)
 {
-    if (g_FtSoundDisabled == 0 && g_FtSoundSystemState == 0) {
+    if (g_sound_disabled == 0 && g_sound_system_state == 0) {
         (void)ft_audio_initialize_direct_sound();
-        g_FtSoundSystemState = 1;
+        g_sound_system_state = 1;
     }
 
     return 1;
@@ -161,10 +161,10 @@ long ft_audio_start_sound_voice(const FtSoundRequestPartial *request)
     unsigned long voice_index;
     FtActiveSoundVoicePartial *voice;
 
-    if (g_FtSoundSystemState == -1) {
+    if (g_sound_system_state == -1) {
         return 0;
     }
-    if (g_FtSoundDisabled == 1) {
+    if (g_sound_disabled == 1) {
         return 0;
     }
 
@@ -175,13 +175,13 @@ long ft_audio_start_sound_voice(const FtSoundRequestPartial *request)
     if (resource_address == 0) {
         return 0;
     }
-    if (g_FtActiveSoundVoicePool.free_voice_count == 0) {
+    if (g_audio_active_sound_voice_pool.free_voice_count == 0) {
         return 0;
     }
 
-    --g_FtActiveSoundVoicePool.free_voice_count;
+    --g_audio_active_sound_voice_pool.free_voice_count;
     voice = (FtActiveSoundVoicePartial *)
-        g_FtActiveSoundVoicePool.free_voice_stack[g_FtActiveSoundVoicePool.free_voice_count];
+        g_audio_active_sound_voice_pool.free_voice_stack[g_audio_active_sound_voice_pool.free_voice_count];
     voice->resource_00 = resource_address;
     voice->field_04 = 0;
     voice->field_08 = 0;
@@ -198,17 +198,17 @@ long ft_audio_start_sound_voice(const FtSoundRequestPartial *request)
         voice->field_10 = 160000;
     }
 
-    voice->next_20 = g_FtActiveSoundVoicePool.active_voice_head;
-    g_FtActiveSoundVoicePool.active_voice_head = (FtAddress32)voice;
+    voice->next_20 = g_audio_active_sound_voice_pool.active_voice_head;
+    g_audio_active_sound_voice_pool.active_voice_head = (FtAddress32)voice;
     voice_index = ((unsigned long)voice -
-        (unsigned long)g_FtActiveSoundVoicePool.voices) /
+        (unsigned long)g_audio_active_sound_voice_pool.voices) /
         sizeof(FtActiveSoundVoicePartial);
-    if (++g_FtSoundVoiceGenerations[voice_index] == 0) {
-        ++g_FtSoundVoiceGenerations[voice_index];
+    if (++g_sound_voice_generations[voice_index] == 0) {
+        ++g_sound_voice_generations[voice_index];
     }
 
     return (long)((voice_index << 16) +
-        g_FtSoundVoiceGenerations[voice_index]);
+        g_sound_voice_generations[voice_index]);
 }
 
 /* Origine : 0x00457BD0 ResolveSoundVoiceHandle. */
@@ -216,16 +216,16 @@ FtActiveSoundVoicePartial *ft_audio_resolve_sound_voice_handle(long handle)
 {
     long voice_index;
 
-    if (handle == 0 || g_FtSoundDisabled == 1 || g_FtSoundSystemState == -1) {
+    if (handle == 0 || g_sound_disabled == 1 || g_sound_system_state == -1) {
         return 0;
     }
 
     voice_index = handle >> 16;
-    if (g_FtSoundVoiceGenerations[voice_index] != (short)handle) {
+    if (g_sound_voice_generations[voice_index] != (short)handle) {
         return 0;
     }
 
-    return &g_FtActiveSoundVoicePool.voices[voice_index];
+    return &g_audio_active_sound_voice_pool.voices[voice_index];
 }
 
 /* Origine : 0x00457C10 SetSoundOutputLevel. */
@@ -233,11 +233,11 @@ long ft_audio_set_sound_output_level(long level)
 {
     long result;
 
-    if (level < 0 || level > 65536 || g_FtSoundDisabled == 1) {
+    if (level < 0 || level > 65536 || g_sound_disabled == 1) {
         result = 0;
     } else {
         result = 1;
-        g_FtActiveSoundVoicePool.output_level = level;
+        g_audio_active_sound_voice_pool.output_level = level;
     }
     return result;
 }
@@ -247,15 +247,15 @@ long ft_audio_set_sound_output_level(long level)
 /* Version string opening the file's data; no routine reads it. */
 // GLOBAL: FUNWIN 0x004BA794
 char g_FtString004BA794[] = "1.00.1";
-// GLOBAL: FUNWIN 0x004BA79C
-long g_FtSoundSystemState = -1;
+/* Origine : 0x004BA79C g_FtSoundSystemState. */
+long g_sound_system_state = -1;
 
 
 // GLOBAL: FUNWIN 0x005C5408
 unsigned long g_FtSoundBackendConfigByOffset5C5408;
 
-// GLOBAL: FUNWIN 0x0050ED40
-long g_FtSoundDisabled;
+/* Origine : 0x0050ED40 g_FtSoundDisabled. */
+long g_sound_disabled;
 
 // GLOBAL: FUNWIN 0x005C5440
 short g_FtSoundMixerConfigByOffset5C5440;
@@ -281,16 +281,16 @@ unsigned long g_FtSoundMixerConfigByOffset5C5454;
 // GLOBAL: FUNWIN 0x005C540C
 unsigned long g_FtSoundBackendConfigByOffset5C540C;
 
-// GLOBAL: FUNWIN 0x0050ED44
-FtAddress32 g_FtSoundResourceBankTableAddress;
+/* Origine : 0x0050ED44 g_FtSoundResourceBankTableAddress. */
+FtAddress32 g_sound_resource_bank_table_address;
 
-// GLOBAL: FUNWIN 0x0050ED48
-short g_FtSoundVoiceGenerations[256];
+/* Origine : 0x0050ED48 g_FtSoundVoiceGenerations. */
+short g_sound_voice_generations[256];
 
 
 /* Active sound voices: list head, the 256 voices, the free voice stack,
  * its count and the output level. */
-// GLOBAL: FUNWIN 0x005C5870
-FtActiveSoundVoicePoolState g_FtActiveSoundVoicePool;
+/* Origine : 0x005C5870 g_FtActiveSoundVoicePool. */
+FtActiveSoundVoicePoolState g_audio_active_sound_voice_pool;
 
 

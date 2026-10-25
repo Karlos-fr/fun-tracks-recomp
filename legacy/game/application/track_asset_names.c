@@ -1,15 +1,15 @@
 /* Existing track-name storage; routine body belongs to race_loading.c. */
 #include "application/race_loading.h"
 
-// GLOBAL: FUNWIN 0x00552F40
-char g_FtTrackRegionName[128];
+/* Origine : 0x00552F40 g_FtTrackRegionName. */
+char g_track_region_name[128];
 /* Graphics mode chosen with the race keys (0 to 2). */
-// GLOBAL: FUNWIN 0x00552FC0
-long g_FtGraphicsModeSelection;
-// GLOBAL: FUNWIN 0x00552FC4
-int32_t g_FtSelectedTrackIndex;
-// GLOBAL: FUNWIN 0x005532A0
-char g_FtTrackLevelName[12];
-// GLOBAL: FUNWIN 0x00553790
-char g_FtTrackDirectoryPrefix[64];
+/* Origine : 0x00552FC0 g_FtGraphicsModeSelection. */
+long g_graphics_mode_selection;
+/* Origine : 0x00552FC4 g_FtSelectedTrackIndex. */
+int32_t g_app_selected_track_index;
+/* Origine : 0x005532A0 g_FtTrackLevelName. */
+char g_track_level_name[12];
+/* Origine : 0x00553790 g_FtTrackDirectoryPrefix. */
+char g_track_directory_prefix[64];
 

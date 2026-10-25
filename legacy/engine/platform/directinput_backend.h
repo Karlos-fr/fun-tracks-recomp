@@ -43,8 +43,8 @@ extern const struct FtDirectInputKeyboardFormat c_dfDIKeyboard;
 
 extern FtCodePtr32 g_FtKeyboardEventHookByOffset50DE14;
 extern FtCodePtr32 g_FtInputPollHookByOffset50E678;
-extern unsigned long g_FtDirectInputTimerEventId;
-extern FtAddress32 g_FtDirectInputInterface;
+extern unsigned long g_direct_input_timer_event_id;
+extern FtAddress32 g_direct_input_interface;
 
 int ft_platform_reset_direct_input_state(void);
 long ft_platform_initialize_direct_input(unsigned long repeat_delay, unsigned long repeat_interval);
@@ -64,6 +64,6 @@ void FT_STDCALL ft_platform_poll_direct_input_events_timer_callback(
     FtAddress32 reserved1, FtAddress32 reserved2);
 
 
-extern unsigned char g_FtDirectInputStateBytes[256];
-extern unsigned char g_FtInputRepeatStateBytes[256];
+extern unsigned char g_direct_input_state_bytes[256];
+extern unsigned char g_input_repeat_state_bytes[256];
 #endif /* FUNTRACKS_DIRECTINPUT_BACKEND_H */

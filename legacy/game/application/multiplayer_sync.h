@@ -38,8 +38,8 @@ extern long g_FtSessionSelectedEntry5C31AC;
 extern unsigned char g_FtSessionRuntimeStatePartial5C30E0[204];
 extern unsigned char g_FtObservedAbsoluteData_004BFB50[4096];
 extern uint8_t g_FtObservedAbsoluteData_004C0B50[4096];
-extern long g_FtPendingMultiplayerEventCode;
-extern long g_FtPendingMultiplayerParticipantIndex;
+extern long g_app_pending_multiplayer_event_code;
+extern long g_app_pending_multiplayer_participant_index;
 
 long ft_app_exchange_direct_play_session(long *session_state, unsigned char *session_record);
 void ft_app_process_multiplayer_sync_stage2(void *state, void *session_state);
@@ -62,8 +62,8 @@ extern long ft_net_send_direct_play_message(
     const void *message_buffer,
     unsigned long message_size);
 
-extern long g_FtActiveDirectPlayPlayerCount;
-extern long g_FtActiveDirectPlayPlayerFlags[23];
+extern long g_net_active_direct_play_player_count;
+extern long g_net_active_direct_play_player_flags[23];
 extern long g_FtSessionEntryFlags5C3240[237];
 extern uint8_t g_FtObservedAbsoluteData_004C1B50[4096];
 extern uint8_t g_FtObservedAbsoluteData_004C2B50[4096];

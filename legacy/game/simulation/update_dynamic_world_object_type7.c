@@ -60,10 +60,10 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
     ((FtType7CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index))->field_53c = 0;
 
     if (mode == 0) {
-        if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307((void *)(uintptr_t)(g_FtCarWorldObjectBase +
+        if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307((void *)(uintptr_t)(g_car_world_object_base +
                 (car_index << 5)), 0x1c) != 0 && FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CHEAT_GATE == 0) {
             ft_scene_remove_world_spatial_object((void *)(uintptr_t)
-                (g_FtCarWorldObjectBase + (car_index << 5)));
+                (g_car_world_object_base + (car_index << 5)));
         }
         if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_GROUP +
                 (car_index << 7)), 0x1c) != 0) {
@@ -90,7 +90,7 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
             ft_scene_remove_world_spatial_object((void *)(uintptr_t)
                 (g_FtCarObjectTransformRecordBaseByOffset552F20 + (car_index << 5)));
         }
-        if (((long *)(uintptr_t)g_FtRaceParticipantBase)[
+        if (((long *)(uintptr_t)g_race_participant_base)[
                 car_index + car_index * 18] == 7 &&
                 0 == FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CHEAT_GATE) {
             if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_EXTRA +
@@ -111,14 +111,14 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
             if (handle_record != 0) {
                 FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307(handle_record, 0x10) = 0;
             }
-            ((FtType7CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(g_FtActiveRaceParticipantIndex))->sound_flag_298 = 0;
+            ((FtType7CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(g_app_active_race_participant_index))->sound_flag_298 = 0;
         }
         if (((FtType7CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index))->sound_flag_29c == 1) {
             handle_record = ft_audio_resolve_sound_voice_handle(((FtType7CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index))->sound_handle_9a0);
             if (handle_record != 0) {
                 FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307(handle_record, 0x10) = 0;
             }
-            ((FtType7CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(g_FtActiveRaceParticipantIndex))->sound_flag_29c = 0;
+            ((FtType7CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(g_app_active_race_participant_index))->sound_flag_29c = 0;
         }
 
         /* Car-attached type9 block 1. */
@@ -464,17 +464,17 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
         /* The track base is reloaded in every arm in the original. */
         if (magnitude + 2 < g_FtRaceParticipantCountByOffset5287F8) {
             if (direction >= 0) {
-                heading = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_D4307(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_FtTrackRegionName + 0x20))) + direction * 24, 0x34) - 1.5707963267949;
-                geometry_id = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_FtTrackRegionName + 0x20))) + direction * 24, 0x30);
+                heading = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_D4307(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20))) + direction * 24, 0x34) - 1.5707963267949;
+                geometry_id = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20))) + direction * 24, 0x30);
                 if (0.0 > heading) heading += 6.2831853071796;
             } else {
-                reverse_slot = (long *)(void *)(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_FtTrackRegionName + 0x20))) + magnitude * 24 + 0x3c);
+                reverse_slot = (long *)(void *)(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20))) + magnitude * 24 + 0x3c);
                 geometry_id = *reverse_slot;
-                heading = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_D4307(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_FtTrackRegionName + 0x20))) + magnitude * 24, 0x40) - 1.5707963267949;
+                heading = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_D4307(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20))) + magnitude * 24, 0x40) - 1.5707963267949;
                 if (0.0 > heading) heading += 6.2831853071796;
                 if (geometry_id == 10000) {
-                    heading = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_D4307(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_FtTrackRegionName + 0x20))) + direction * 24, 0x34) - 1.5707963267949;
-                    geometry_id = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_FtTrackRegionName + 0x20))) + direction * 24, 0x30);
+                    heading = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_D4307(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20))) + direction * 24, 0x34) - 1.5707963267949;
+                    geometry_id = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20))) + direction * 24, 0x30);
                     if (heading < 0.0) heading += 6.2831853071796;
                 }
                 if (geometry_id == -2) {
@@ -484,21 +484,21 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
                         geometry_id = *reverse_slot;
                         steps++;
                     } while (geometry_id == -2);
-                    heading = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_D4307(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_FtTrackRegionName + 0x20))) + (magnitude + steps) * 24, 0x34) - 1.5707963267949;
-                    geometry_id = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_FtTrackRegionName + 0x20))) + (magnitude + steps) * 24, 0x30);
+                    heading = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_D4307(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20))) + (magnitude + steps) * 24, 0x34) - 1.5707963267949;
+                    geometry_id = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20))) + (magnitude + steps) * 24, 0x30);
                     if (heading < 0.0) heading += 6.2831853071796;
                 }
             }
         } else {
-            heading = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_D4307(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_FtTrackRegionName + 0x20))), 4) - 1.5707963267949;
-            geometry_id = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_FtTrackRegionName + 0x20))), 0);
+            heading = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_D4307(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20))), 4) - 1.5707963267949;
+            geometry_id = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20))), 0);
             if (heading < 0.0) heading += 6.2831853071796;
         }
         /* Observed stride is 20, including the Z read at offset 20. */
-        geometry = (long *)(uintptr_t)g_FtAnimatedObjectCountPointer + geometry_id * 5;
+        geometry = (long *)(uintptr_t)g_sim_animated_object_count_pointer + geometry_id * 5;
         origin_x = 25600 + geometry[3];
         origin_y = geometry[4];
-        mesh = (long *)(uintptr_t)g_FtLevelMeshData + geometry[1];
+        mesh = (long *)(uintptr_t)g_level_mesh_data + geometry[1];
         origin_z = 25600 + geometry[5];
         face = mesh + 2 + mesh[0] * 3;
         remaining = mesh[1];
@@ -552,9 +552,9 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
     ++mode;
     if (mode >= lifetime) {
         i = 0;
-        other = (unsigned char *)(uintptr_t)g_FtCarStateBase;
+        other = (unsigned char *)(uintptr_t)g_car_state_base;
         blocked = 0;
-        while (g_FtActiveCarCount > i) {
+        while (g_sim_active_car_count > i) {
             if (i != car_index) {
                 car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
                 if (fabs(((FtType7CarRecord *)(void *)other)->position_x.value - ((FtType7CarRecord *)(void *)car)->position_x.value) < 120.0 &&
@@ -574,10 +574,10 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
             ((FtType7CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index))->field_350 = 1;
             ((FtType7CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index))->field_358 = 0;
             ((FtType7CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index))->field_534.value = 100.0;
-            if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307((void *)(uintptr_t)(g_FtCarWorldObjectBase +
+            if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307((void *)(uintptr_t)(g_car_world_object_base +
                     (car_index << 5)), 0x1c) == 0 && FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CHEAT_GATE == 0) {
                 ft_scene_insert_world_spatial_object((void *)(uintptr_t)
-                    (g_FtCarWorldObjectBase + (car_index << 5)));
+                    (g_car_world_object_base + (car_index << 5)));
             }
             if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_GROUP +
                     (car_index << 7)), 0x1c) == 0) {
@@ -604,7 +604,7 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
                 ft_scene_insert_world_spatial_object((void *)(uintptr_t)
                     (g_FtCarObjectTransformRecordBaseByOffset552F20 + (car_index << 5)));
             }
-            if (((long *)(uintptr_t)g_FtRaceParticipantBase)[
+            if (((long *)(uintptr_t)g_race_participant_base)[
                     car_index + car_index * 18] == 7 &&
                     0 == FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CHEAT_GATE) {
                 if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_EXTRA +
@@ -687,35 +687,35 @@ void ft_sim_update_dynamic_world_object_spatial_state(
 
     if (age == 0) {
         bounds_offset = object_index * FT_DEFERRED_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_BOUNDS_STRIDE;
-        ((FtDynamicMeshBoundsPartial *)(g_FtDynamicWorldObjectBoundsStorage + bounds_offset))->vertex_count_00 = 4;
-        ((FtDynamicMeshBoundsPartial *)(g_FtDynamicWorldObjectBoundsStorage + bounds_offset))->polygon_count_04 = 2;
-        ((FtDynamicMeshBoundsPartial *)(g_FtDynamicWorldObjectBoundsStorage + bounds_offset))->vertex_0_x_08 = vertex_0_x;
-        ((FtDynamicMeshBoundsPartial *)(g_FtDynamicWorldObjectBoundsStorage + bounds_offset))->vertex_0_y_0c = vertex_0_y;
-        ((FtDynamicMeshBoundsPartial *)(g_FtDynamicWorldObjectBoundsStorage + bounds_offset))->vertex_0_z_10 = vertex_0_z;
-        ((FtDynamicMeshBoundsPartial *)(g_FtDynamicWorldObjectBoundsStorage + bounds_offset))->vertex_1_x_14 = vertex_1_x;
-        ((FtDynamicMeshBoundsPartial *)(g_FtDynamicWorldObjectBoundsStorage + bounds_offset))->vertex_1_y_18 = vertex_1_y;
-        ((FtDynamicMeshBoundsPartial *)(g_FtDynamicWorldObjectBoundsStorage + bounds_offset))->vertex_1_z_1c = vertex_1_z;
-        ((FtDynamicMeshBoundsPartial *)(g_FtDynamicWorldObjectBoundsStorage + bounds_offset))->vertex_2_x_20 = vertex_2_x;
-        ((FtDynamicMeshBoundsPartial *)(g_FtDynamicWorldObjectBoundsStorage + bounds_offset))->vertex_2_y_24 = vertex_2_y;
-        ((FtDynamicMeshBoundsPartial *)(g_FtDynamicWorldObjectBoundsStorage + bounds_offset))->vertex_2_z_28 = vertex_2_z;
-        ((FtDynamicMeshBoundsPartial *)(g_FtDynamicWorldObjectBoundsStorage + bounds_offset))->vertex_3_x_2c = vertex_3_x;
-        ((FtDynamicMeshBoundsPartial *)(g_FtDynamicWorldObjectBoundsStorage + bounds_offset))->vertex_3_y_30 = vertex_3_y;
-        ((FtDynamicMeshBoundsPartial *)(g_FtDynamicWorldObjectBoundsStorage + bounds_offset))->vertex_3_z_34 = vertex_3_z;
-        ((FtDynamicMeshBoundsPartial *)(g_FtDynamicWorldObjectBoundsStorage + bounds_offset))->polygon_0_type_38 = 19;
-        ((FtDynamicMeshBoundsPartial *)(g_FtDynamicWorldObjectBoundsStorage + bounds_offset))->polygon_0_index_0_3c = 0;
-        ((FtDynamicMeshBoundsPartial *)(g_FtDynamicWorldObjectBoundsStorage + bounds_offset))->polygon_0_index_1_40 = 1;
-        ((FtDynamicMeshBoundsPartial *)(g_FtDynamicWorldObjectBoundsStorage + bounds_offset))->polygon_0_index_2_44 = 2;
-        ((FtDynamicMeshBoundsPartial *)(g_FtDynamicWorldObjectBoundsStorage + bounds_offset))->polygon_0_field_60 = mesh_field;
-        ((FtDynamicMeshBoundsPartial *)(g_FtDynamicWorldObjectBoundsStorage + bounds_offset))->polygon_1_type_64 = 19;
-        ((FtDynamicMeshBoundsPartial *)(g_FtDynamicWorldObjectBoundsStorage + bounds_offset))->polygon_1_index_0_68 = 0;
-        ((FtDynamicMeshBoundsPartial *)(g_FtDynamicWorldObjectBoundsStorage + bounds_offset))->polygon_1_index_1_6c = 2;
-        ((FtDynamicMeshBoundsPartial *)(g_FtDynamicWorldObjectBoundsStorage + bounds_offset))->polygon_1_index_2_70 = 3;
-        ((FtDynamicMeshBoundsPartial *)(g_FtDynamicWorldObjectBoundsStorage + bounds_offset))->polygon_1_field_8c = mesh_field;
+        ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->vertex_count_00 = 4;
+        ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->polygon_count_04 = 2;
+        ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->vertex_0_x_08 = vertex_0_x;
+        ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->vertex_0_y_0c = vertex_0_y;
+        ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->vertex_0_z_10 = vertex_0_z;
+        ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->vertex_1_x_14 = vertex_1_x;
+        ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->vertex_1_y_18 = vertex_1_y;
+        ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->vertex_1_z_1c = vertex_1_z;
+        ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->vertex_2_x_20 = vertex_2_x;
+        ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->vertex_2_y_24 = vertex_2_y;
+        ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->vertex_2_z_28 = vertex_2_z;
+        ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->vertex_3_x_2c = vertex_3_x;
+        ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->vertex_3_y_30 = vertex_3_y;
+        ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->vertex_3_z_34 = vertex_3_z;
+        ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->polygon_0_type_38 = 19;
+        ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->polygon_0_index_0_3c = 0;
+        ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->polygon_0_index_1_40 = 1;
+        ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->polygon_0_index_2_44 = 2;
+        ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->polygon_0_field_60 = mesh_field;
+        ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->polygon_1_type_64 = 19;
+        ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->polygon_1_index_0_68 = 0;
+        ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->polygon_1_index_1_6c = 2;
+        ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->polygon_1_index_2_70 = 3;
+        ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->polygon_1_field_8c = mesh_field;
 
         ft_scene_initialize_spatial_object(
             (*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994) +
                 object_index * FT_DEFERRED_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_STRIDE,
-            g_FtDynamicWorldObjectBoundsStorage + bounds_offset, mesh_field, 200, 0, 20, 0);
+            g_dynamic_world_object_bounds_storage + bounds_offset, mesh_field, 200, 0, 20, 0);
     }
 
     owner_offset = object_index * FT_DEFERRED_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_STRIDE;
@@ -738,18 +738,18 @@ void ft_sim_update_dynamic_world_object_spatial_state(
     animation_position += animation_step;
     bounds_offset = object_index * FT_DEFERRED_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_BOUNDS_STRIDE;
     frame = animation_frames + animation_position / 1024;
-    ((FtDynamicMeshBoundsPartial *)(g_FtDynamicWorldObjectBoundsStorage + bounds_offset))->polygon_0_value_0_48 = frame->value_00 << 8;
-    ((FtDynamicMeshBoundsPartial *)(g_FtDynamicWorldObjectBoundsStorage + bounds_offset))->polygon_0_value_1_4c = frame->value_0c << 8;
-    ((FtDynamicMeshBoundsPartial *)(g_FtDynamicWorldObjectBoundsStorage + bounds_offset))->polygon_0_value_2_50 = frame->value_00 << 8;
-    ((FtDynamicMeshBoundsPartial *)(g_FtDynamicWorldObjectBoundsStorage + bounds_offset))->polygon_0_value_3_54 = frame->value_04 << 8;
-    ((FtDynamicMeshBoundsPartial *)(g_FtDynamicWorldObjectBoundsStorage + bounds_offset))->polygon_0_value_4_58 = frame->value_08 << 8;
-    ((FtDynamicMeshBoundsPartial *)(g_FtDynamicWorldObjectBoundsStorage + bounds_offset))->polygon_0_value_5_5c = frame->value_04 << 8;
-    ((FtDynamicMeshBoundsPartial *)(g_FtDynamicWorldObjectBoundsStorage + bounds_offset))->polygon_1_value_0_74 = frame->value_00 << 8;
-    ((FtDynamicMeshBoundsPartial *)(g_FtDynamicWorldObjectBoundsStorage + bounds_offset))->polygon_1_value_1_78 = frame->value_0c << 8;
-    ((FtDynamicMeshBoundsPartial *)(g_FtDynamicWorldObjectBoundsStorage + bounds_offset))->polygon_1_value_2_7c = frame->value_08 << 8;
-    ((FtDynamicMeshBoundsPartial *)(g_FtDynamicWorldObjectBoundsStorage + bounds_offset))->polygon_1_value_3_80 = frame->value_04 << 8;
-    ((FtDynamicMeshBoundsPartial *)(g_FtDynamicWorldObjectBoundsStorage + bounds_offset))->polygon_1_value_4_84 = frame->value_08 << 8;
-    ((FtDynamicMeshBoundsPartial *)(g_FtDynamicWorldObjectBoundsStorage + bounds_offset))->polygon_1_value_5_88 = frame->value_0c << 8;
+    ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->polygon_0_value_0_48 = frame->value_00 << 8;
+    ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->polygon_0_value_1_4c = frame->value_0c << 8;
+    ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->polygon_0_value_2_50 = frame->value_00 << 8;
+    ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->polygon_0_value_3_54 = frame->value_04 << 8;
+    ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->polygon_0_value_4_58 = frame->value_08 << 8;
+    ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->polygon_0_value_5_5c = frame->value_04 << 8;
+    ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->polygon_1_value_0_74 = frame->value_00 << 8;
+    ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->polygon_1_value_1_78 = frame->value_0c << 8;
+    ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->polygon_1_value_2_7c = frame->value_08 << 8;
+    ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->polygon_1_value_3_80 = frame->value_04 << 8;
+    ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->polygon_1_value_4_84 = frame->value_08 << 8;
+    ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->polygon_1_value_5_88 = frame->value_0c << 8;
 
     ++age;
     if (age >= lifetime) {

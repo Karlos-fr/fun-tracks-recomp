@@ -61,8 +61,8 @@ typedef struct FtWorldGeometryFace00412CB0 {
 } FtWorldGeometryFace00412CB0;
 
 
-extern FtAddress32 g_FtLoadedSrfBuffer;
-extern FtWorldGeometryState g_FtWorldGeometryCollectionState;
+extern FtAddress32 g_track_loaded_srf_buffer;
+extern FtWorldGeometryState g_world_geometry_collection_state;
 
 extern FtAddress32 ft_file_load_file_into_tracked_allocation(const char *file_name);
 extern int32_t ft_platform_release_tracked_allocation(uint32_t arena_index, FtAddress32 allocation);

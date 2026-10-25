@@ -22,19 +22,19 @@ void ft_gfx_submit_software_render_command11(
     int32_t y1,
     uint32_t value)
 {
-    *(FtAddress32 *)(uintptr_t)g_FtWorldRecordPoolBase =
-        g_FtRenderCommandWriteCursor;
-    *(FtAddress32 *)(uintptr_t)(g_FtWorldRecordPoolBase + 4) = 0;
+    *(FtAddress32 *)(uintptr_t)g_world_record_pool_base =
+        g_render_command_write_cursor;
+    *(FtAddress32 *)(uintptr_t)(g_world_record_pool_base + 4) = 0;
 
-    *(uint32_t *)(uintptr_t)g_FtRenderCommandWriteCursor = 11;
-    *(int32_t *)(uintptr_t)(g_FtRenderCommandWriteCursor + 4) = x0 << 8;
-    *(int32_t *)(uintptr_t)(g_FtRenderCommandWriteCursor + 8) = y0 << 8;
-    *(int32_t *)(uintptr_t)(g_FtRenderCommandWriteCursor + 16) = x1 << 8;
-    *(int32_t *)(uintptr_t)(g_FtRenderCommandWriteCursor + 20) = y1 << 8;
-    *(uint32_t *)(uintptr_t)(g_FtRenderCommandWriteCursor + 28) = value;
-    *(uint32_t *)(uintptr_t)(g_FtRenderCommandWriteCursor + 36) = 0;
+    *(uint32_t *)(uintptr_t)g_render_command_write_cursor = 11;
+    *(int32_t *)(uintptr_t)(g_render_command_write_cursor + 4) = x0 << 8;
+    *(int32_t *)(uintptr_t)(g_render_command_write_cursor + 8) = y0 << 8;
+    *(int32_t *)(uintptr_t)(g_render_command_write_cursor + 16) = x1 << 8;
+    *(int32_t *)(uintptr_t)(g_render_command_write_cursor + 20) = y1 << 8;
+    *(uint32_t *)(uintptr_t)(g_render_command_write_cursor + 28) = value;
+    *(uint32_t *)(uintptr_t)(g_render_command_write_cursor + 36) = 0;
 
-    ft_app_process_software_render_command_stream(&g_FtSoftwareRenderParameters.world_record_pool_base);
+    ft_app_process_software_render_command_stream(&g_software_render_parameters.world_record_pool_base);
 }
 
 /* Origine : 0x00445FD0 SubmitSoftwareRenderCommand1. */
@@ -46,18 +46,18 @@ void ft_gfx_submit_software_render_command1(
     int32_t y,
     uint32_t value)
 {
-    *(FtAddress32 *)(uintptr_t)g_FtWorldRecordPoolBase =
-        g_FtRenderCommandWriteCursor;
-    *(FtAddress32 *)(uintptr_t)(g_FtWorldRecordPoolBase + 4) = 0;
+    *(FtAddress32 *)(uintptr_t)g_world_record_pool_base =
+        g_render_command_write_cursor;
+    *(FtAddress32 *)(uintptr_t)(g_world_record_pool_base + 4) = 0;
 
-    *(uint32_t *)(uintptr_t)g_FtRenderCommandWriteCursor = 1;
-    *(int32_t *)(uintptr_t)(g_FtRenderCommandWriteCursor + 4) = x << 8;
-    *(int32_t *)(uintptr_t)(g_FtRenderCommandWriteCursor + 8) = y << 8;
-    *(uint32_t *)(uintptr_t)(g_FtRenderCommandWriteCursor + 12) = 0;
-    *(uint32_t *)(uintptr_t)(g_FtRenderCommandWriteCursor + 16) = value;
-    *(uint32_t *)(uintptr_t)(g_FtRenderCommandWriteCursor + 20) = 0;
+    *(uint32_t *)(uintptr_t)g_render_command_write_cursor = 1;
+    *(int32_t *)(uintptr_t)(g_render_command_write_cursor + 4) = x << 8;
+    *(int32_t *)(uintptr_t)(g_render_command_write_cursor + 8) = y << 8;
+    *(uint32_t *)(uintptr_t)(g_render_command_write_cursor + 12) = 0;
+    *(uint32_t *)(uintptr_t)(g_render_command_write_cursor + 16) = value;
+    *(uint32_t *)(uintptr_t)(g_render_command_write_cursor + 20) = 0;
 
-    ft_app_process_software_render_command_stream(&g_FtSoftwareRenderParameters.world_record_pool_base);
+    ft_app_process_software_render_command_stream(&g_software_render_parameters.world_record_pool_base);
 }
 
 /* Origine : 0x00446040 BlendRgbPaletteTowardColor. */
@@ -106,8 +106,8 @@ static __inline uint32_t FtScreenshotPixelCount(void)
 {
     uint32_t pixel_count;
 
-    pixel_count = g_FtFrameWidth;
-    pixel_count *= g_FtFrameHeight;
+    pixel_count = g_frame_width;
+    pixel_count *= g_frame_height;
     return pixel_count;
 }
 
@@ -130,7 +130,7 @@ void ft_gfx_save_indexed_framebuffer_screenshot(void)
     sprintf(
         file_name,
         "IGN%d.TGA",
-        g_FtScreenshotSequenceNumber++);
+        g_app_screenshot_sequence_number++);
 
     byte_count = FtScreenshotPixelCount() + 0x312u;
     output = (uint8_t *)(uintptr_t)ft_platform_allocate_from_memory_arena(
@@ -155,23 +155,23 @@ void ft_gfx_save_indexed_framebuffer_screenshot(void)
     output[15] = 0;
     output[16] = 8;
     output[17] = 0x20;
-    *(uint16_t *)(output + 12) = (uint16_t)g_FtFrameWidth;
-    *(uint16_t *)(output + 14) = (uint16_t)g_FtFrameHeight;
+    *(uint16_t *)(output + 12) = (uint16_t)g_frame_width;
+    *(uint16_t *)(output + 14) = (uint16_t)g_frame_height;
 
     palette_output = output + 0x14;
     /* Both cursors advance in the iteration expression, as in the original. */
     for (palette_offset = 0; palette_offset < 0x300; palette_output += 3, palette_offset += 3) {
-        palette_input = (uint8_t *)(uintptr_t)g_FtLevelColorFileBuffer;
+        palette_input = (uint8_t *)(uintptr_t)g_level_color_file_buffer;
         palette_output[0] = palette_input[palette_offset + 8];
-        palette_input = (uint8_t *)(uintptr_t)g_FtLevelColorFileBuffer;
+        palette_input = (uint8_t *)(uintptr_t)g_level_color_file_buffer;
         palette_output[-1] = palette_input[palette_offset + 9];
-        palette_input = (uint8_t *)(uintptr_t)g_FtLevelColorFileBuffer;
+        palette_input = (uint8_t *)(uintptr_t)g_level_color_file_buffer;
         palette_output[-2] = palette_input[palette_offset + 10];
     }
 
     /* For-loop increments preserve load/INC/store scheduling. */
     for (pixel_index = 0; (int32_t)FtScreenshotPixelCount() > pixel_index; ++pixel_index) {
-        output[pixel_index + 0x312] = ((uint8_t *)(uintptr_t)g_FtFrameBuffer)[pixel_index];
+        output[pixel_index + 0x312] = ((uint8_t *)(uintptr_t)g_frame_buffer)[pixel_index];
     }
 
     byte_count = FtScreenshotPixelCount() + 0x312u;

@@ -20,16 +20,16 @@ long ft_sound_start_positional_sound(
     long reference_index;
     long observed_index;
 
-    if (g_FtDynamicWorldObjectDistanceGateValue >= 120.0 &&
+    if (g_dynamic_world_object_distance_gate_value >= 120.0 &&
         ((g_FtRaceModeByOffset55306C == 0 && FT_CARS[0].state_flag_528 == 1) ||
          (g_FtRaceModeByOffset55306C == 1 && FT_CARS[0].state_flag_528 == 1 &&
           FT_CARS[1].state_flag_528 == 1))) {
         /* A byte offset preserves the original address calculation. */
-        reference_index = (g_FtSelectedTrackIndex*3 + g_FtCarSoundReferenceVariant)*20;
-        delta_x = fabs((double)position_x - *(float *)((unsigned char *)g_FtCarSoundTrackReferences + reference_index));
-        delta_z = fabs((double)position_z - *(float *)((unsigned char *)g_FtCarSoundTrackReferences + reference_index + 8));
+        reference_index = (g_app_selected_track_index*3 + g_car_sound_reference_variant)*20;
+        delta_x = fabs((double)position_x - *(float *)((unsigned char *)g_car_sound_track_references + reference_index));
+        delta_z = fabs((double)position_z - *(float *)((unsigned char *)g_car_sound_track_references + reference_index + 8));
     } else {
-        observed_index = g_FtObservedCarIndex;
+        observed_index = g_app_observed_car_index;
         car = &FT_CARS[observed_index];
         delta_x = fabs((double)position_x - car->pos_00);
         delta_z = fabs((double)position_z - car->pos_10);

@@ -3,7 +3,7 @@
 /* Shared renderer declarations live in race_render_runtime.h. */
 #include "renderer/race_render_runtime.h"
 
-extern double g_FtRaceViewScalePairs[8];
+extern double g_race_view_scale_pairs[8];
 extern uint8_t g_FtObservedAbsoluteData_00498458[8];
 
 void __cdecl ft_gfx_configure_race_viewports_and_rasterizer(void);

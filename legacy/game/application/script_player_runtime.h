@@ -171,16 +171,16 @@ typedef struct FtSoftwareResourceDescriptor {
 
 /* ---- Globals -------------------------------------------------------- */
 
-extern int32_t g_FtScriptPlayerMemoryArenaIndex;
+extern int32_t g_script_player_memory_arena_index;
 extern int32_t g_FtMaxDoubledChunkSizeByOffset4C4C54;
-extern int32_t g_FtMaxSixfoldLi00ChunkSize;
-extern FtAddress32 g_FtLi00RecordTable;
-extern FtAddress32 g_FtLi02RecordTable;
-extern FtAddress32 g_FtLi03RecordTable;
-extern FtAddress32 g_FtLi00QuarterScratchBuffer;
-extern FtAddress32 g_FtLi01ScratchBuffer;
-extern uint32_t g_FtLi03SecondaryLookupTable[16];
-extern FtAddress32 g_FtLi00ScratchBuffer;
+extern int32_t g_app_max_sixfold_li00_chunk_size;
+extern FtAddress32 g_app_li00_record_table;
+extern FtAddress32 g_app_li02_record_table;
+extern FtAddress32 g_app_li03_record_table;
+extern FtAddress32 g_app_li00_quarter_scratch_buffer;
+extern FtAddress32 g_app_li01_scratch_buffer;
+extern uint32_t g_app_li03_secondary_lookup_table[16];
+extern FtAddress32 g_app_li00_scratch_buffer;
 
 extern FtRendererResourcePair g_FtRendererResourcePairs4C4CB0[50];
 extern FtRendererResourcePair g_FtRendererResourcePairsEnd4C4E40[1];
@@ -216,24 +216,24 @@ extern int32_t g_FtRendererSavedCurrentEntryIndex4C532C;
 extern int32_t g_FtRendererSavedSelectionIndex4C5330;
 extern int16_t g_FtRendererSavedMode4C5334;
 extern uint8_t g_FtObservedAbsoluteData_004C5336[4];
-extern FtAddress32 g_FtInputStateByteTableBase;
+extern FtAddress32 g_input_state_byte_table_base;
 extern uint32_t g_FtRendererStateByOffset51FC20[4];
 
-extern double g_FtPreviousScaledRendererClock;
+extern double g_gfx_previous_scaled_renderer_clock;
 
-extern long g_FtApplicationClockMilliseconds;
-extern uint8_t *g_FtKeyboardScanCodeNames[256];
-extern unsigned char g_FtKeyboardScanCodeToCharacter[84];
-extern uint8_t g_FtKeyboardKeyNameStorage[1976]; /* 0x00492AF0; +1720 = default empty title */
+extern long g_application_clock_milliseconds;
+extern uint8_t *g_keyboard_scan_code_names[256];
+extern unsigned char g_keyboard_scan_code_to_character[84];
+extern uint8_t g_keyboard_key_name_storage[1976]; /* 0x00492AF0; +1720 = default empty title */
 
-extern int32_t g_FtFullscreenGraphicsModeEnabled;
-extern int32_t g_FtGraphicsModeSwitchInProgress;
+extern int32_t g_app_fullscreen_graphics_mode_enabled;
+extern int32_t g_graphics_mode_switch_in_progress;
 extern uint8_t g_FtObservedAbsoluteData_004BE5A8[12];
 extern uint8_t g_FtObservedAbsoluteData_004BE634[4];
-extern int32_t g_FtSkipDisplayModePrepassOnce;
+extern int32_t g_game_skip_display_mode_prepass_once;
 extern uint8_t g_FtObservedAbsoluteData_004BE710[4];
 extern uint8_t g_FtObservedAbsoluteData_004BE718[4];
-extern FtAddress32 g_FtMainWindow;
+extern FtAddress32 g_game_main_window;
 extern int32_t g_FtNetworkModeByOffset50F9E4;
 extern FtCodePtr32 g_FtImportDestroyWindow;
 

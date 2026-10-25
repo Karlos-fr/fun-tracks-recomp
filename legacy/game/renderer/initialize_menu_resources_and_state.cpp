@@ -49,12 +49,12 @@ extern "C" {
 #define FT_MENU_FIELD_004BF55C (*(long *)(g_FtObservedAbsoluteData_004BF550 + 0xc))
 #define FT_MENU_FIELD_004BF564 (*(long *)(g_FtObservedAbsoluteData_004BF550 + 0x14))
 #define FT_MENU_FIELD_004BE848 (*(long *)(g_FtObservedAbsoluteData_004BE844 + 0x4))
-#define FT_MENU_RESOURCE_WIDTH FT_LONG_IN((g_FtMenuResourceDescriptor + 4), 0)
-#define FT_MENU_RESOURCE_HEIGHT FT_LONG_IN((g_FtMenuResourceDescriptor + 4), 4)
-#define FT_MENU_RESOURCE_SOURCE FT_LONG_IN((g_FtMenuResourceDescriptor + 16), 0)
-#define FT_MENU_RESOURCE_DEPTH FT_LONG_IN((g_FtMenuResourceDescriptor + 16), 4)
-#define FT_MENU_RESOURCE_X FT_LONG_IN((g_FtMenuResourceDescriptor + 16), 8)
-#define FT_MENU_RESOURCE_Y FT_LONG_IN((g_FtMenuResourceDescriptor + 16), 12)
+#define FT_MENU_RESOURCE_WIDTH FT_LONG_IN((g_menu_resource_descriptor + 4), 0)
+#define FT_MENU_RESOURCE_HEIGHT FT_LONG_IN((g_menu_resource_descriptor + 4), 4)
+#define FT_MENU_RESOURCE_SOURCE FT_LONG_IN((g_menu_resource_descriptor + 16), 0)
+#define FT_MENU_RESOURCE_DEPTH FT_LONG_IN((g_menu_resource_descriptor + 16), 4)
+#define FT_MENU_RESOURCE_X FT_LONG_IN((g_menu_resource_descriptor + 16), 8)
+#define FT_MENU_RESOURCE_Y FT_LONG_IN((g_menu_resource_descriptor + 16), 12)
 #define FT_MENU_FIELD_004BF550 FT_LONG_IN(g_FtObservedAbsoluteData_004BF550, 0)
 #define FT_MENU_FIELD_004BF558 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BF550, 8)
 #define FT_MENU_ALLOC_H FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE8A8, 0)
@@ -104,19 +104,19 @@ long ft_gfx_initialize_menu_resources_and_state(void)
     FT_MENU_RESULT = 1;
     (*(FtLongPairPartial *)&g_FtInputRateBField4BE8A0).high = index;
 
-    g_FtActivePaletteBufferAddress =
+    g_game_active_palette_buffer_address =
         (FtAddress32)(unsigned long)operator new(768);
     FT_MENU_ALLOC_B =
         (FtAddress32)(unsigned long)operator new(768);
     FT_MENU_PALETTE_DEST =
         (FtAddress32)(unsigned long)operator new(768);
-    g_FtSoftwareRenderSharedWorkspace =
+    g_software_render_shared_workspace =
         (FtAddress32)(unsigned long)operator new(64321);
     FT_MENU_SOUND_BUFFER =
         (FtAddress32)(unsigned long)operator new(64321);
 
     for (index = 0; index < 768; ++index) {
-        ((unsigned char *)(unsigned long)g_FtActivePaletteBufferAddress)[index] = 0;
+        ((unsigned char *)(unsigned long)g_game_active_palette_buffer_address)[index] = 0;
     }
 
     for (index = 0; index < 768; ++index) {
@@ -167,7 +167,7 @@ long ft_gfx_initialize_menu_resources_and_state(void)
     g_FtCheatSelectionRefreshFlagByOffset4BE728 = index;
     FT_MENU_FLASH_COUNTER = index;
 
-    parameter_record = g_FtMenuResourceDescriptor;
+    parameter_record = g_menu_resource_descriptor;
     /* This assignment order preserves MSVC 4.2's descriptor scheduling. */
     resource_height = 58;
     FT_MENU_FIELD_004BF550 = 1;
@@ -176,7 +176,7 @@ long ft_gfx_initialize_menu_resources_and_state(void)
     FT_MENU_RESOURCE_HEIGHT = resource_height;
     FT_MENU_RESOURCE_X = index;
     FT_MENU_RESOURCE_Y = index;
-    FT_MENU_RESOURCE_SOURCE = (long)g_FtSystemGraphicsData + 34638;
+    FT_MENU_RESOURCE_SOURCE = (long)g_app_system_graphics_data + 34638;
     FT_MENU_FIELD_004BF558 = ft_render_software_renderer_dispatch20((FtAddress32)(uintptr_t)parameter_record, 0);
 
     FT_MENU_RESOURCE_WIDTH = 253;
@@ -184,7 +184,7 @@ long ft_gfx_initialize_menu_resources_and_state(void)
     FT_MENU_RESOURCE_DEPTH = 256;
     FT_MENU_RESOURCE_X = 32384;
     FT_MENU_RESOURCE_Y = 7424;
-    FT_MENU_RESOURCE_SOURCE = (long)g_FtSystemGraphicsData + 64334;
+    FT_MENU_RESOURCE_SOURCE = (long)g_app_system_graphics_data + 64334;
     FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE820, 4) = ft_render_software_renderer_dispatch20((FtAddress32)(uintptr_t)parameter_record, 0);
 
     FT_MENU_RESOURCE_WIDTH = 126;
@@ -192,7 +192,7 @@ long ft_gfx_initialize_menu_resources_and_state(void)
     FT_MENU_RESOURCE_DEPTH = 256;
     FT_MENU_RESOURCE_X = 16128;
     FT_MENU_RESOURCE_Y = 13568;
-    FT_MENU_RESOURCE_SOURCE = (long)g_FtSystemGraphicsData + 79182;
+    FT_MENU_RESOURCE_SOURCE = (long)g_app_system_graphics_data + 79182;
     FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE844, 0) = ft_render_software_renderer_dispatch20((FtAddress32)(uintptr_t)parameter_record, 0);
 
     /* Twelve handles occupy consecutive DWORD slots, independent of image rows. */
@@ -202,7 +202,7 @@ long ft_gfx_initialize_menu_resources_and_state(void)
         column_offset = row_offset;
         resource_height = 4;
         do {
-            FT_MENU_RESOURCE_SOURCE = (long)g_FtSystemGraphicsData + column_offset + 846;
+            FT_MENU_RESOURCE_SOURCE = (long)g_app_system_graphics_data + column_offset + 846;
             FT_MENU_RESOURCE_WIDTH = 51;
             FT_MENU_RESOURCE_HEIGHT = 44;
             FT_MENU_RESOURCE_DEPTH = 256;

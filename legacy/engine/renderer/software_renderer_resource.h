@@ -51,9 +51,9 @@ extern long g_FtRendererScratchInitializedByOffset4BACDC;
 extern long g_FtRendererScratchInitializedByOffset4BACE0;
 extern long g_FtRendererScratchStateByOffset51A9CC;
 extern long g_FtRendererScratchStateByOffset51AA50;
-extern FtAddress32 g_FtSoftwareRendererResourceFreeSlotTableAnchor[2000];
-extern FtAddress32 g_FtSoftwareRendererResourceFreeSlotCursor;
-extern unsigned long g_FtSoftwareRendererResourceHandlePoolAnchor[6000];
+extern FtAddress32 g_software_renderer_resource_free_slot_table_anchor[2000];
+extern FtAddress32 g_software_renderer_resource_free_slot_cursor;
+extern unsigned long g_software_renderer_resource_handle_pool_anchor[6000];
 
 extern unsigned char g_FtRasterizerLookupCarryByOffset4BAD58;
 extern unsigned long g_FtRasterizerLookupStepByOffset4BAD5C;

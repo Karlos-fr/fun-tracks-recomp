@@ -9,32 +9,32 @@
 #include <stdlib.h>
 #include <string.h>
 #define FT_RACE_CONTROL_TIME g_FtRaceControlTimeValueByOffset552E48
-#define FT_RACE_TRIGGER_FLAG (*(int32_t *)(g_FtTrackRegionName + 0x18))
+#define FT_RACE_TRIGGER_FLAG (*(int32_t *)(g_track_region_name + 0x18))
 #define FT_RACE_MODE g_FtRaceModeByOffset55306C
-#define FT_RACE_FRAME_COUNTER g_FtRaceFrameCounter
-#define FT_RACE_TIMING_STATE g_FtRaceTimingState
-#define FT_DISTANCE_GATE_VALUE g_FtDynamicWorldObjectDistanceGateValue
-#define FT_SIMULATION_THRESHOLD_REACHED g_FtSimulationThresholdReached
-#define FT_SIMULATION_FRAME_DELTA g_FtSimulationFrameDelta
+#define FT_RACE_FRAME_COUNTER g_race_frame_counter
+#define FT_RACE_TIMING_STATE g_race_timing_state
+#define FT_DISTANCE_GATE_VALUE g_dynamic_world_object_distance_gate_value
+#define FT_SIMULATION_THRESHOLD_REACHED g_app_simulation_threshold_reached
+#define FT_SIMULATION_FRAME_DELTA g_app_simulation_frame_delta
 #define FT_RACE_STATE_COUNTER g_FtRaceStateFlagByOffset563DA8
 #define FT_RACE_TIMING_CARS \
-    ((FtRaceTimingCarPartial *)(uintptr_t)g_FtCarStateBase)
+    ((FtRaceTimingCarPartial *)(uintptr_t)g_car_state_base)
 
 /* Origine : 0x00420D00 UpdateFrameAndRaceTimers. */
 void ft_app_update_frame_and_race_timers(void)
 {
     if (FT_RACE_CONTROL_TIME > (-1.0)) {
         FT_RACE_CONTROL_TIME =
-            (double)(g_FtApplicationClockMilliseconds -
-                g_FtRaceClockBaselineMilliseconds) *
+            (double)(g_application_clock_milliseconds -
+                g_race_clock_baseline_milliseconds) *
             0.036;
 
         if (FT_RACE_CONTROL_TIME >= 200.0 ||
             FT_RACE_TIMING_STATE == 1) {
             if (FT_RACE_CONTROL_TIME < 200.0) {
-                g_FtRaceClockBaselineMilliseconds = (int32_t)(
+                g_race_clock_baseline_milliseconds = (int32_t)(
                     -(5555.555555555556 -
-                        (double)g_FtApplicationClockMilliseconds));
+                        (double)g_application_clock_milliseconds));
             } else {
                 ft_app_compute_frame_delta();
                 ft_app_reset_race_timing_state();
@@ -77,9 +77,9 @@ void ft_app_update_frame_and_race_timers(void)
 #undef FT_SIMULATION_FRAME_DELTA
 #undef FT_RACE_STATE_COUNTER
 #undef FT_RACE_TIMING_CARS
-#define FT_GAME_PAUSED g_FtGamePaused
-#define FT_ACTIVE_RACE_PARTICIPANT_INDEX g_FtActiveRaceParticipantIndex
-#define FT_RACE_PARTICIPANT_BASE g_FtRaceParticipantBase
+#define FT_GAME_PAUSED g_game_paused
+#define FT_ACTIVE_RACE_PARTICIPANT_INDEX g_app_active_race_participant_index
+#define FT_RACE_PARTICIPANT_BASE g_race_participant_base
 
 /* Origine : 0x00420E50 UpdateActiveParticipantControls. */
 void ft_app_update_active_participant_controls(void)
@@ -104,11 +104,11 @@ void ft_app_update_active_participant_controls(void)
 #undef FT_ACTIVE_RACE_PARTICIPANT_INDEX
 #undef FT_RACE_PARTICIPANT_BASE
 
-// GLOBAL: FUNWIN 0x00563D80
-double g_FtSimulationFrameDelta;
+/* Origine : 0x00563D80 g_FtSimulationFrameDelta. */
+double g_app_simulation_frame_delta;
 
-// GLOBAL: FUNWIN 0x005285C0
-int32_t g_FtActiveRaceParticipantIndex;
+/* Origine : 0x005285C0 g_FtActiveRaceParticipantIndex. */
+int32_t g_app_active_race_participant_index;
 
 /* Tracking declarations are read here so the 21 existing bodies keep their context. */
 #undef FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS

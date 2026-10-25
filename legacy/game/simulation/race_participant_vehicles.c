@@ -2,18 +2,18 @@
 #include "application/race_loading.h"
 
 /* Defined by update_car_track_interaction.c (0x00493940). */
-extern double g_FtVehicleTuningTable[(FT_VEHICLE_COUNT + 1) * FT_TUNING_VALUES_PER_VEHICLE];
+extern double g_sim_vehicle_tuning_table[(FT_VEHICLE_COUNT + 1) * FT_TUNING_VALUES_PER_VEHICLE];
 /* Defined by game_lifecycle_graphics.c (0x004971E0). */
-extern char g_FtVehicleCodeTable[FT_VEHICLE_COUNT * FT_VEHICLE_CODE_SIZE];
-// GLOBAL: FUNWIN 0x004997D8
-int32_t g_FtComputerVehicleAssignmentTable[40] = {
+extern char g_app_vehicle_code_table[FT_VEHICLE_COUNT * FT_VEHICLE_CODE_SIZE];
+/* Origine : 0x004997D8 g_FtComputerVehicleAssignmentTable. */
+int32_t g_sim_computer_vehicle_assignment_table[40] = {
     1, 3, 5, 0, 2, 6, 9, 4, 7, 8,
     6, 1, 4, 8, 7, 3, 9, 0, 5, 2,
     9, 6, 1, 3, 5, 4, 7, 0, 8, 2,
     9, 6, 1, 3, 5, 4, 7, 0, 8, 2
 };
-// GLOBAL: FUNWIN 0x00499878
-int32_t g_FtVehicleSetupValueTable[44] = {
+/* Origine : 0x00499878 g_FtVehicleSetupValueTable. */
+int32_t g_sim_vehicle_setup_value_table[44] = {
     0, -8, -3, -6, -9, -6, -4, -7, -13, -7, -16,
     0, -1, 3, 1, -3, -2, 5, -3, -5, 0, -5,
     0, 6, 8, 7, 7, 6, 8, 5, 2, 7, 0,
@@ -44,9 +44,9 @@ uint8_t g_FtObservedInitializedBlock_00499928[352] = {
     205, 204, 204, 204, 204, 204, 248, 63, 205, 204, 204, 204, 204, 204, 248, 63,
     51, 51, 51, 51, 51, 51, 247, 63, 51, 51, 51, 51, 51, 51, 247, 63
 };
-// GLOBAL: FUNWIN 0x00499A88
-int32_t g_FtVehicleSetupLookupTable[FT_SETUP_VALUES_PER_CONFIGURATION] = {
+/* Origine : 0x00499A88 g_FtVehicleSetupLookupTable. */
+int32_t g_sim_vehicle_setup_lookup_table[FT_SETUP_VALUES_PER_CONFIGURATION] = {
     8, 3, 10, 5, 4, 6, 2, 7, 9, 1, 0
 };
-// GLOBAL: FUNWIN 0x00563CE8
-int32_t g_FtOpponentConfigurationIndex;
+/* Origine : 0x00563CE8 g_FtOpponentConfigurationIndex. */
+int32_t g_sim_opponent_configuration_index;

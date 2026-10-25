@@ -21,14 +21,14 @@ uint8_t g_FtObservedAbsoluteData_0058C3B0[4];
 #define FT_LONG_IN(block_) (*(long *)(void *)(block_))
 #define FT_CAR_STATE_AT(index_) \
     ((FtRaceRankingCarStatePartial *)(void *) \
-        ((unsigned char *)(uintptr_t)g_FtCarStateBase + ((index_) * FT_CAR_STATE_STRIDE)))
+        ((unsigned char *)(uintptr_t)g_car_state_base + ((index_) * FT_CAR_STATE_STRIDE)))
 #define FT_CAR_STATE_FROM_OFFSET(offset_) \
     ((FtRaceRankingCarStatePartial *)(void *) \
-        ((unsigned char *)(uintptr_t)g_FtCarStateBase + (offset_)))
+        ((unsigned char *)(uintptr_t)g_car_state_base + (offset_)))
 #define FT_FALLBACK_RANK(index_) \
     (*(long *)(void *)(g_FtObservedInitializedBlock_00497290 + ((index_) * 4)))
 #define FT_GHOST_THRESHOLD_WORD(selector_) \
-    (*(short *)(void *)((unsigned char *)(uintptr_t)g_FtGhostFrameBuffer + \
+    (*(short *)(void *)((unsigned char *)(uintptr_t)g_ghost_frame_buffer + \
         ((((selector_) << 3) - (selector_)) * 2) + 12))
 
 /* Origine : 0x00440DB0 UpdateRaceParticipantRankings. */
@@ -84,14 +84,14 @@ void ft_app_update_race_participant_rankings(void)
     FtRaceRankingCarStatePartial *participant;
     FtRaceRankingCarStatePartial *inner_participant;
 
-    participant_count = g_FtActiveCarCount;
-    g_FtRaceFrameCounter = 0;
+    participant_count = g_sim_active_car_count;
+    g_race_frame_counter = 0;
     participant_index = 0;
 
     if (participant_count > participant_index) {
         stack_index = 0;
         stack_byte_offset = 0;
-        progress_cursor = (unsigned char *)(uintptr_t)g_FtCarStateBase + 884;
+        progress_cursor = (unsigned char *)(uintptr_t)g_car_state_base + 884;
         do {
             if (((FtRaceRankingCarStatePartial *)(void *)(progress_cursor - 884))->active_flag_528 == 0) {
                 progress_value = g_FtRaceParticipantCountByOffset5287F8 + 10;
@@ -110,7 +110,7 @@ void ft_app_update_race_participant_rankings(void)
                 }
             } else {
                 if (g_FtCdTrackSelectionByOffset527F6C != 3) {
-                    active_delta = g_FtActiveCarCount - ((FtRaceRankingCarStatePartial *)(void *)(progress_cursor - 884))->second_rank_or_group_3a0;
+                    active_delta = g_sim_active_car_count - ((FtRaceRankingCarStatePartial *)(void *)(progress_cursor - 884))->second_rank_or_group_3a0;
                     computed_key = active_delta + active_delta * 4;
                     progress_value = g_FtRaceParticipantCountByOffset5287F8 + 10;
                     progress_value *= ((FtRaceRankingCarStatePartial *)(void *)(progress_cursor - 884))->progress_scale_374;
@@ -119,7 +119,7 @@ void ft_app_update_race_participant_rankings(void)
                     *(long *)((unsigned char *)local_frame.key_stack + stack_byte_offset) = computed_key;
                     /* The literal preserves FLD time / FCOMP limit and the
                      * original unordered path; the external byte view does not. */
-                    if (!(g_FtGhostFrameTime >= 250.0)) {
+                    if (!(g_ghost_frame_time >= 250.0)) {
                         computed_key -= 11;
                         *(long *)((unsigned char *)local_frame.key_stack + stack_byte_offset) = computed_key;
                     }
@@ -140,10 +140,10 @@ void ft_app_update_race_participant_rankings(void)
             stack_byte_offset += 4;
             progress_cursor += FT_CAR_STATE_STRIDE;
             participant_index++;
-        } while (g_FtActiveCarCount > participant_index);
+        } while (g_sim_active_car_count > participant_index);
     }
 
-    participant_count = g_FtActiveCarCount;
+    participant_count = g_sim_active_car_count;
     if (participant_count > 1) {
         sort_outer = participant_count - 1;
         while (sort_outer >= 0) {
@@ -169,37 +169,37 @@ void ft_app_update_race_participant_rankings(void)
     }
 
     sort_position = 0;
-    if (g_FtActiveCarCount > 0) {
+    if (g_sim_active_car_count > 0) {
         do {
             participant = FT_CAR_STATE_AT(local_frame.index_stack[sort_position]);
             participant->first_rank_39c = sort_position + 1;
             sort_position++;
-        } while (g_FtActiveCarCount > sort_position);
+        } while (g_sim_active_car_count > sort_position);
     }
 
     outer_index = 0;
-    if (g_FtActiveCarCount > 0) {
+    if (g_sim_active_car_count > 0) {
         outer_offset = 0;
         do {
             outer_participant = FT_CAR_STATE_FROM_OFFSET(outer_offset);
             if (outer_participant->active_flag_528 == 1) {
                 inner_index = outer_index + 1;
-                if (g_FtActiveCarCount > inner_index) {
+                if (g_sim_active_car_count > inner_index) {
                     inner_offset = inner_index * FT_CAR_STATE_STRIDE;
                     do {
                         /* Keep the two observed base reads distinct. The
                          * finished outer pointer then holds the copy base. */
                         inner_participant = (FtRaceRankingCarStatePartial *)
                             ((unsigned char *)(uintptr_t)
-                             *(FtAddress32 *)&g_FtCarStateBase + inner_offset);
+                             *(FtAddress32 *)&g_car_state_base + inner_offset);
                         if (inner_participant->active_flag_528 == 1) {
-                            outer_participant = (FtRaceRankingCarStatePartial *)(uintptr_t)g_FtCarStateBase;
+                            outer_participant = (FtRaceRankingCarStatePartial *)(uintptr_t)g_car_state_base;
                             if (((FtRaceRankingCarStatePartial *)
                                  ((unsigned char *)outer_participant + outer_offset))->second_rank_or_group_3a0 ==
                                     inner_participant->second_rank_or_group_3a0) {
                                 /* Three cursors retain the raw double-word copies. */
                                 table_index = 0;
-                                if (g_FtActiveCarCount > 0) {
+                                if (g_sim_active_car_count > 0) {
                                     group_cursor = local_frame.group_value_stack;
                                     index_cursor = local_frame.index_stack;
                                     progress_cursor = (unsigned char *)&outer_participant->group_sort_value_3a4;
@@ -213,10 +213,10 @@ void ft_app_update_race_participant_rankings(void)
                                         index_cursor++;
                                         group_cursor++;
                                         table_index++;
-                                    } while (g_FtActiveCarCount > table_index);
+                                    } while (g_sim_active_car_count > table_index);
                                 }
 
-                                group_sort_outer = g_FtActiveCarCount - 1;
+                                group_sort_outer = g_sim_active_car_count - 1;
                                 while (group_sort_outer >= 0) {
                                     if (group_sort_outer > 0) {
                                         index_cursor = &local_frame.index_stack[0];
@@ -247,39 +247,39 @@ void ft_app_update_race_participant_rankings(void)
                                 }
 
                                 group_write_index = 0;
-                                if (g_FtActiveCarCount > 0) {
+                                if (g_sim_active_car_count > 0) {
                                     do {
                                         participant = FT_CAR_STATE_AT(local_frame.index_stack[group_write_index]);
                                         participant->second_rank_or_group_3a0 = group_write_index + 1;
                                         group_write_index++;
-                                    } while (g_FtActiveCarCount > group_write_index);
+                                    } while (g_sim_active_car_count > group_write_index);
                                 }
                             }
                         }
 
                         inner_offset += FT_CAR_STATE_STRIDE;
                         inner_index++;
-                    } while (g_FtActiveCarCount > inner_index);
+                    } while (g_sim_active_car_count > inner_index);
                 }
             }
 
             outer_offset += FT_CAR_STATE_STRIDE;
             outer_index++;
-        } while (g_FtActiveCarCount > outer_index);
+        } while (g_sim_active_car_count > outer_index);
     }
 
-    if (!(g_FtGhostFrameTime >= 250.0)) {
+    if (!(g_ghost_frame_time >= 250.0)) {
         participant = FT_CAR_STATE_AT(0);
         fallback_offset = 0;
         if (participant->active_flag_528 == 0) {
             table_index = 0;
-            if (g_FtActiveCarCount > 0) {
+            if (g_sim_active_car_count > 0) {
                 do {
                     participant = FT_CAR_STATE_FROM_OFFSET(fallback_offset);
                     participant->first_rank_39c = FT_FALLBACK_RANK(table_index) + 1;
                     table_index++;
                     fallback_offset += FT_CAR_STATE_STRIDE;
-                } while (g_FtActiveCarCount > table_index);
+                } while (g_sim_active_car_count > table_index);
             }
         }
     }
@@ -287,7 +287,7 @@ void ft_app_update_race_participant_rankings(void)
     if (FT_LONG_IN(g_FtObservedAbsoluteData_00553068) == 1) {
         participant = FT_CAR_STATE_AT(0);
         if (participant->active_flag_528 == 0) {
-            threshold_selector = (*(long *)(g_FtTrackRegionName + 0x14));
+            threshold_selector = (*(long *)(g_track_region_name + 0x14));
             threshold_value = FT_GHOST_THRESHOLD_WORD(threshold_selector);
             first_key = local_frame.key_stack[0];
             participant = FT_CAR_STATE_AT(0);
@@ -307,9 +307,9 @@ void ft_app_update_race_participant_rankings(void)
 #undef FT_FALLBACK_RANK
 #undef FT_GHOST_THRESHOLD_WORD
 #define FT_SELECTION_MODE g_FtCdTrackSelectionByOffset527F6C
-#define FT_RACE_ELAPSED_SECONDS g_FtRaceElapsedSeconds
-#define FT_ACTIVE_CAR_COUNT g_FtActiveCarCount
-#define FT_CAR_STATE_BASE g_FtCarStateBase
+#define FT_RACE_ELAPSED_SECONDS g_race_elapsed_seconds
+#define FT_ACTIVE_CAR_COUNT g_sim_active_car_count
+#define FT_CAR_STATE_BASE g_car_state_base
 
 /* Origine : 0x004411E0 UpdateEligibleCarRaceTimes. */
 /*

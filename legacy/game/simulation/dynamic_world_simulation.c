@@ -207,7 +207,7 @@ long ft_sim_insert_dynamic_world_object(const long *record)
     if (record[0] == 1 || record[0] == 2 || record[0] == 8) {
         selection = 0;
         record_x = record[1] / 1024;
-        observed_car = (unsigned char *)g_FtCarStateBase +
+        observed_car = (unsigned char *)g_car_state_base +
             FT_DYNAMIC_WORLD_OBJECT_INSERT_OBSERVED_CAR_INDEX * FT_DYNAMIC_WORLD_OBJECT_INSERT_CAR_STATE_STRIDE;
         observed_delta = record_x - (long)*(double *)observed_car;
         if (abs(observed_delta) < 3500) {
@@ -223,9 +223,9 @@ long ft_sim_insert_dynamic_world_object(const long *record)
             selection = 1;
     observed_gate_done:
         if (FT_DYNAMIC_WORLD_OBJECT_INSERT_RACE_MODE == 1) {
-            if ((abs(record_x - (long)*(double *)((unsigned char *)g_FtCarStateBase +
+            if ((abs(record_x - (long)*(double *)((unsigned char *)g_car_state_base +
                         FT_DYNAMIC_WORLD_OBJECT_INSERT_CAR_STATE_STRIDE)) < 2500 &&
-                 abs(record[3] / 1024 - (long)*(double *)((unsigned char *)g_FtCarStateBase +
+                 abs(record[3] / 1024 - (long)*(double *)((unsigned char *)g_car_state_base +
                         FT_DYNAMIC_WORLD_OBJECT_INSERT_CAR_STATE_STRIDE + 16)) < 2500) ||
                 FT_DYNAMIC_WORLD_OBJECT_INSERT_DISTANCE_GATE_VALUE >= 120.0)
                 selection = 1;

@@ -101,9 +101,9 @@ extern int32_t g_FtLftFontSlotLoadedByOffset5C80B0;
 extern FtAddress32 g_FtLftFontCleanupName5C5460;
 extern FtCodePtr32 g_FtLftFontCleanupCallback5C5464;
 extern int32_t g_FtLftFontCleanupContext5C5468;
-extern int32_t g_FtLastDiagnosticLine;
-extern const double g_FtLftFontMetricScale;
-extern const double g_FtLftFontFixedPointToIntegerScale;
+extern int32_t g_diag_last_diagnostic_line;
+extern const double g_lft_font_metric_scale;
+extern const double g_lft_font_fixed_point_to_integer_scale;
 
 extern int32_t ft_platform_acquire_registered_memory_resource_handle(void);
 extern int32_t ft_platform_register_lft_font_cleanup_resource_flag10000(uint32_t owner);

@@ -14,14 +14,14 @@
 
 /* Lectures distinctes observees dans les branches et le calcul d etat ASM. */
 #define FT_GHOST_CAR_RELOAD \
-    ((FtGhostRecordingCarPartial *)(uintptr_t)(*(FtAddress32 *)&g_FtCarStateBase))
-#define FT_GHOST_FRAME_TIME g_FtGhostFrameTime
+    ((FtGhostRecordingCarPartial *)(uintptr_t)(*(FtAddress32 *)&g_car_state_base))
+#define FT_GHOST_FRAME_TIME g_ghost_frame_time
 #define FT_RACE_PARTICIPANT_COUNT g_FtRaceParticipantCountByOffset5287F8
-#define FT_GHOST_FRAME_CURSOR (*(long *)(g_FtTrackRegionName + 0x14))
-#define FT_GHOST_BUFFER_FULL g_FtGhostRecordingBufferFull
-#define FT_GHOST_FRAMES ((FtGhostCarFrame *)(uintptr_t)g_FtGhostFrameBuffer)
-#define FT_GHOST_CAR ((FtGhostRecordingCarPartial *)(uintptr_t)g_FtCarStateBase)
-#define FT_SIMULATION_THRESHOLD_REACHED g_FtSimulationThresholdReached
+#define FT_GHOST_FRAME_CURSOR (*(long *)(g_track_region_name + 0x14))
+#define FT_GHOST_BUFFER_FULL g_ghost_recording_buffer_full
+#define FT_GHOST_FRAMES ((FtGhostCarFrame *)(uintptr_t)g_ghost_frame_buffer)
+#define FT_GHOST_CAR ((FtGhostRecordingCarPartial *)(uintptr_t)g_car_state_base)
+#define FT_SIMULATION_THRESHOLD_REACHED g_app_simulation_threshold_reached
 
 /* Origine : 0x00445D30 RecordActiveCarGhostFrame. */
 void ft_app_record_active_car_ghost_frame(void)

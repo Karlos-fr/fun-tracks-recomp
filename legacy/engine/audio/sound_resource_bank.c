@@ -21,8 +21,8 @@
 
 
 
-// GLOBAL: FUNWIN 0x0050F528
-FtAddress32 g_FtSoundResourceBankTableAnchor[8];
+/* Origine : 0x0050F528 g_FtSoundResourceBankTableAnchor. */
+FtAddress32 g_sound_resource_bank_table_anchor[8];
 
 /* Origine : 0x00458370 ComputeUnsignedQ32Reciprocal. */
 /*
@@ -57,9 +57,9 @@ FtAddress32 ft_audio_initialize_sound_resource_bank_table(void)
     long index;
 
     for (index = 0; index < 8; ++index) {
-        g_FtSoundResourceBankTableAnchor[index] = 0;
+        g_sound_resource_bank_table_anchor[index] = 0;
     }
-    return (FtAddress32)g_FtSoundResourceBankTableAnchor;
+    return (FtAddress32)g_sound_resource_bank_table_anchor;
 }
 
 /* Origine : 0x004583B0 ReleaseAllSoundResourceBanks. */
@@ -74,7 +74,7 @@ long ft_audio_release_all_sound_resource_banks(void)
     long bank_index;
 
     for (bank_index = 0; bank_index < 8; ++bank_index) {
-        if (g_FtSoundResourceBankTableAnchor[bank_index] != 0) {
+        if (g_sound_resource_bank_table_anchor[bank_index] != 0) {
             (void)ft_audio_release_sound_resource_bank(bank_index);
         }
     }
@@ -487,7 +487,7 @@ long ft_audio_release_sound_resource_bank(long bank_index)
         return 0;
     }
 
-    bank_slot = g_FtSoundResourceBankTableAnchor + bank_index;
+    bank_slot = g_sound_resource_bank_table_anchor + bank_index;
     bank = (FtAddress32 *)*bank_slot;
     if (bank == 0) {
         return 0;
@@ -526,7 +526,7 @@ long ft_audio_release_sound_resource_block_by_index(
         return 0;
     }
 
-    bank = g_FtSoundResourceBankTableAnchor[bank_index];
+    bank = g_sound_resource_bank_table_anchor[bank_index];
     if (bank == 0) {
         return 0;
     }
@@ -565,7 +565,7 @@ long ft_audio_release_sound_resource_allocation_by_index(
         return 0;
     }
 
-    bank = g_FtSoundResourceBankTableAnchor[bank_index];
+    bank = g_sound_resource_bank_table_anchor[bank_index];
     if (bank == 0) {
         return 0;
     }
@@ -781,7 +781,7 @@ FtAddress32 ft_audio_resolve_sound_resource(
     FtAddress32 bank;
     FtAddress32 block;
 
-    bank = g_FtSoundResourceBankTableAnchor[bank_index];
+    bank = g_sound_resource_bank_table_anchor[bank_index];
     if (bank == 0) {
         return 0;
     }
@@ -828,7 +828,7 @@ long ft_audio_store_sound_resource_allocation(
 {
     FtAddress32 *slot;
 
-    slot = g_FtSoundResourceBankTableAnchor + bank_index;
+    slot = g_sound_resource_bank_table_anchor + bank_index;
     if (*slot == 0) {
         if (ft_audio_reset_sound_resource_bank(bank_index) == 0) {
             return 0;
@@ -865,7 +865,7 @@ long ft_audio_reset_sound_resource_bank(long bank_index)
     long remaining;
     FtAddress32 *block;
 
-    bank_slot = (FtAddress32 **)g_FtSoundResourceBankTableAnchor + bank_index;
+    bank_slot = (FtAddress32 **)g_sound_resource_bank_table_anchor + bank_index;
     block = *bank_slot;
     if (block == 0) {
         block = (FtAddress32 *)malloc(
@@ -906,7 +906,7 @@ long ft_audio_reset_sound_resource_block(long first_index, long second_index)
     long count;
     void **entry;
 
-    slot = (void **)&g_FtSoundResourceBankTableAnchor[first_index];
+    slot = (void **)&g_sound_resource_bank_table_anchor[first_index];
     if (*slot == 0)
         ft_audio_reset_sound_resource_bank(first_index);
 

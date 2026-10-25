@@ -12,18 +12,18 @@
 
 
 #define FT_MESSAGE_TIMED_MESSAGE_SLOTS \
-    ((FtTimedMessageSlot *)g_FtTimedMessageSlotsAddress)
+    ((FtTimedMessageSlot *)g_app_timed_message_slots_address)
 #define FT_MESSAGE_RELOADED_TIMED_MESSAGE_SLOTS FT_MESSAGE_TIMED_MESSAGE_SLOTS
 #define FT_MESSAGE_PERCENT_STRING_FORMAT "%s"
 
 /* timed message render. */
-#define FT_MESSAGE_RENDER_DISPLAY_MODE g_FtRaceDisplayModeCode
+#define FT_MESSAGE_RENDER_DISPLAY_MODE g_race_display_mode_code
 #define FT_MESSAGE_RENDER_MESSAGE_SLOTS \
-    ((FtTimedMessageRenderSlot *)(uintptr_t)g_FtTimedMessageSlotsAddress)
-#define FT_MESSAGE_RENDER_FONT_HANDLES ((int32_t *)(void *)&g_FtSystemFontHandles)
+    ((FtTimedMessageRenderSlot *)(uintptr_t)g_app_timed_message_slots_address)
+#define FT_MESSAGE_RENDER_FONT_HANDLES ((int32_t *)(void *)&g_app_system_font_handles)
 #define FT_MESSAGE_RENDER_PARTICIPANTS \
-    ((FtTimedMessageParticipantView *)(uintptr_t)g_FtRaceParticipantBase)
-#define FT_MESSAGE_RENDER_FRAME_WIDTH g_FtFrameWidth
+    ((FtTimedMessageParticipantView *)(uintptr_t)g_race_participant_base)
+#define FT_MESSAGE_RENDER_FRAME_WIDTH g_frame_width
 #define FT_MESSAGE_RENDER_FONT_ALIGNMENT_BASE \
     ((uint8_t *)(void *)&(*(unsigned long *)((unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0 + 0x4)))
 

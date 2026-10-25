@@ -30,18 +30,18 @@ void ft_sim_draw_car_debug_linked_record_markers(int32_t car_index)
                 do {
                     ft_track_draw_debug_pixel_no_op(
                         (int32_t)(((double)I32_AT(record,0x1a) -
-                            D64_AT((uint8_t *)(uint32_t)g_FtCarStateBase + car_offset,0x00)) *
+                            D64_AT((uint8_t *)(uint32_t)g_car_state_base + car_offset,0x00)) *
                             0.0625 + 160.0),
                         (int32_t)(((double)I32_AT(record,0x1e) -
-                            D64_AT((uint8_t *)(uint32_t)g_FtCarStateBase + car_offset,0x10)) *
+                            D64_AT((uint8_t *)(uint32_t)g_car_state_base + car_offset,0x10)) *
                             0.0625 + 100.0),
                         0x3f);
                     ft_track_draw_debug_pixel_no_op(
                         (int32_t)(((double)I32_AT(record,0x22) -
-                            D64_AT((uint8_t *)(uint32_t)g_FtCarStateBase + car_offset,0x00)) *
+                            D64_AT((uint8_t *)(uint32_t)g_car_state_base + car_offset,0x00)) *
                             0.0625 + 160.0),
                         (int32_t)(((double)I32_AT(record,0x26) -
-                            D64_AT((uint8_t *)(uint32_t)g_FtCarStateBase + car_offset,0x10)) *
+                            D64_AT((uint8_t *)(uint32_t)g_car_state_base + car_offset,0x10)) *
                             0.0625 + 100.0),
                         0);
                     entries = (FtAddress32 *)(uint32_t)
@@ -59,7 +59,7 @@ void ft_sim_draw_car_debug_linked_record_markers(int32_t car_index)
 #undef I32_AT
 #undef D64_AT
 
-#define FT_ACTIVE_CAR_COUNT g_FtActiveCarCount
+#define FT_ACTIVE_CAR_COUNT g_sim_active_car_count
 #define FT_ACTIVE_CAR_DEBUG_RECORDS g_FtWorkAllocationByOffset5C2DE8
 /* Origine : 0x00414CE0 DrawActiveCarDebugBars. */
 void ft_sim_draw_active_car_debug_bars(void)

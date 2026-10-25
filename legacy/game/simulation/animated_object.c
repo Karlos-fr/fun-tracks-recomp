@@ -2,15 +2,15 @@
  * dynamic_world_simulation. Original object layout is not established. */
 #include "base_types.h"
 
-// GLOBAL: FUNWIN 0x0054F908
-FtAddress32 g_FtAnimatedObjectTransforms;
+/* Origine : 0x0054F908 g_FtAnimatedObjectTransforms. */
+FtAddress32 g_sim_animated_object_transforms;
 
 
-// GLOBAL: FUNWIN 0x0054F9CC
-FtAddress32 g_FtAnimatedObjectCountPointer;
+/* Origine : 0x0054F9CC g_FtAnimatedObjectCountPointer. */
+FtAddress32 g_sim_animated_object_count_pointer;
 
 
-// GLOBAL: FUNWIN 0x00553064
-FtAddress32 g_FtAnimationSequenceTable;
+/* Origine : 0x00553064 g_FtAnimationSequenceTable. */
+FtAddress32 g_sim_animation_sequence_table;
 
 

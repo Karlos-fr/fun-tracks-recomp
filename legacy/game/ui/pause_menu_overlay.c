@@ -7,7 +7,7 @@
  * row (210 bytes) from each column name. The column names are interior
  * names of this table (resolved at link time). */
 /* Defined by game_lifecycle_graphics.c (0x00494D38). */
-extern char g_FtLocalizedPauseMenuTexts[6][7][30];
+extern char g_app_localized_pause_menu_texts[6][7][30];
 
 
 // GLOBAL: FUNWIN 0x00527F6C

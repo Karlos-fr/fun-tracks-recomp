@@ -79,23 +79,23 @@ extern __declspec(dllimport) unsigned long FT_STDCALL timeSetEvent(
     FtAddress32 user_data, unsigned long flags);
 extern __declspec(dllimport) unsigned long FT_STDCALL timeKillEvent(unsigned long event_id);
 
-extern FtAddress32 g_FtApplicationInstanceHandle;
+extern FtAddress32 g_application_instance_handle;
 
 /* Uninitialized data of this object: the block 0x0050DE10-0x0050E67F is read
  * and written only by the routines of this file (the game reads only the key
  * states 0x0050E068, at 0x0040957B). */
-// GLOBAL: FUNWIN 0x0050E26C
-FtAddress32 g_FtKeyboardDirectInputDevice;
-// GLOBAL: FUNWIN 0x0050E270
-long g_FtKeyboardDirectInputAcquired;
-// GLOBAL: FUNWIN 0x0050E168
-unsigned char g_FtKeyboardTransitionLatched[256];
-// GLOBAL: FUNWIN 0x0050E278
-long g_FtKeyboardRepeatDeadlines[256];
-// GLOBAL: FUNWIN 0x0050E268
-long g_FtDirectInputLastPollMilliseconds;
-// GLOBAL: FUNWIN 0x0050DE18
-uint8_t g_FtKeyboardTextRing[65];
+/* Origine : 0x0050E26C g_FtKeyboardDirectInputDevice. */
+FtAddress32 g_keyboard_direct_input_device;
+/* Origine : 0x0050E270 g_FtKeyboardDirectInputAcquired. */
+long g_keyboard_direct_input_acquired;
+/* Origine : 0x0050E168 g_FtKeyboardTransitionLatched. */
+unsigned char g_keyboard_transition_latched[256];
+/* Origine : 0x0050E278 g_FtKeyboardRepeatDeadlines. */
+long g_keyboard_repeat_deadlines[256];
+/* Origine : 0x0050E268 g_FtDirectInputLastPollMilliseconds. */
+long g_direct_input_last_poll_milliseconds;
+/* Origine : 0x0050DE18 g_FtKeyboardTextRing. */
+uint8_t g_keyboard_text_ring[65];
 // GLOBAL: FUNWIN 0x0050E67C
 uint32_t g_FtDirectInputTimerContextByOffset50E67C;
 // GLOBAL: FUNWIN 0x0050DF64
@@ -113,14 +113,14 @@ int ft_platform_reset_direct_input_state(void)
 
 /* Initialized data of this object, first of the engine library: the raster
  * library's data ends at 0x004BA64F and these words precede the key text. */
-// GLOBAL: FUNWIN 0x004BA650
-unsigned long g_FtDirectInputTimerEventId = 0;
-// GLOBAL: FUNWIN 0x004BA654
-int32_t g_FtDirectInputTimerModeEnabled = 0;
+/* Origine : 0x004BA650 g_FtDirectInputTimerEventId. */
+unsigned long g_direct_input_timer_event_id = 0;
+/* Origine : 0x004BA654 g_FtDirectInputTimerModeEnabled. */
+int32_t g_direct_input_timer_mode_enabled = 0;
 
 /* Text for DirectInput key codes 0x00..0x53; 0xFF marks a key without text. */
-// GLOBAL: FUNWIN 0x004BA658
-uint8_t g_FtKeyboardCodeToText[84] =
+/* Origine : 0x004BA658 g_FtKeyboardCodeToText. */
+uint8_t g_keyboard_code_to_text[84] =
     "\377\377" "1234567890-=" "\377\377" "QWERTYUIOP{}" "\377\377" "ASDFGHJKL;'"
     "\377\377" "\\ZXCVBNM,./" "\377*\377 "
     "\377\377\377\377\377\377\377\377\377\377\377\377\377" "789-456+1230.";
@@ -128,8 +128,8 @@ uint8_t g_FtKeyboardCodeToText[84] =
 // GLOBAL: FUNWIN 0x0050E678
 FtCodePtr32 g_FtInputPollHookByOffset50E678;
 
-// GLOBAL: FUNWIN 0x0050DE10
-FtAddress32 g_FtKeyboardTextRingCursor;
+/* Origine : 0x0050DE10 g_FtKeyboardTextRingCursor. */
+FtAddress32 g_keyboard_text_ring_cursor;
 
 // GLOBAL: FUNWIN 0x0050DE14
 FtCodePtr32 g_FtKeyboardEventHookByOffset50DE14;
@@ -148,41 +148,41 @@ long ft_platform_initialize_direct_input(unsigned long repeat_delay, unsigned lo
     buffer.object = 0;
     buffer.how = 0;
     buffer.capacity = 32;
-    if (DirectInput8Create(g_FtApplicationInstanceHandle, FT_DIRECTINPUT_VERSION_8,
-            s_iid_direct_input_8a, &g_FtDirectInputInterface, 0) != 0)
+    if (DirectInput8Create(g_application_instance_handle, FT_DIRECTINPUT_VERSION_8,
+            s_iid_direct_input_8a, &g_direct_input_interface, 0) != 0)
         return 0;
-    if (FT_DIRECTINPUT(g_FtDirectInputInterface)->create_device_0c(
-            g_FtDirectInputInterface, &keyboard, &g_FtKeyboardDirectInputDevice, 0) != 0)
+    if (FT_DIRECTINPUT(g_direct_input_interface)->create_device_0c(
+            g_direct_input_interface, &keyboard, &g_keyboard_direct_input_device, 0) != 0)
         return 0;
-    if (FT_DIRECTINPUT_DEVICE(g_FtKeyboardDirectInputDevice)->set_data_format_2c(
-            g_FtKeyboardDirectInputDevice, &c_dfDIKeyboard) != 0)
+    if (FT_DIRECTINPUT_DEVICE(g_keyboard_direct_input_device)->set_data_format_2c(
+            g_keyboard_direct_input_device, &c_dfDIKeyboard) != 0)
         return 0;
-    if (FT_DIRECTINPUT_DEVICE(g_FtKeyboardDirectInputDevice)->set_cooperative_level_34(
-            g_FtKeyboardDirectInputDevice, g_FtMainWindow, 6) != 0)
+    if (FT_DIRECTINPUT_DEVICE(g_keyboard_direct_input_device)->set_cooperative_level_34(
+            g_keyboard_direct_input_device, g_game_main_window, 6) != 0)
         return 0;
-    if (FT_DIRECTINPUT_DEVICE(g_FtKeyboardDirectInputDevice)->set_property_18(
-            g_FtKeyboardDirectInputDevice, 1, &buffer) != 0)
+    if (FT_DIRECTINPUT_DEVICE(g_keyboard_direct_input_device)->set_property_18(
+            g_keyboard_direct_input_device, 1, &buffer) != 0)
         return 0;
-    result = FT_DIRECTINPUT_DEVICE(g_FtKeyboardDirectInputDevice)->acquire_1c(
-        g_FtKeyboardDirectInputDevice);
-    g_FtKeyboardDirectInputAcquired = 1;
+    result = FT_DIRECTINPUT_DEVICE(g_keyboard_direct_input_device)->acquire_1c(
+        g_keyboard_direct_input_device);
+    g_keyboard_direct_input_acquired = 1;
     if (result < 0)
-        g_FtKeyboardDirectInputAcquired = 0;
-    g_FtKeyboardTextRingCursor = (FtAddress32)g_FtKeyboardTextRing;
-    memset(g_FtKeyboardTextRing, 0xff, 64);
-    g_FtKeyboardTextRing[64] = 0;
-    memset(g_FtInputRepeatStateBytes, 0, 256);
-    memset(g_FtKeyboardKeyStates, 0, 256);
+        g_keyboard_direct_input_acquired = 0;
+    g_keyboard_text_ring_cursor = (FtAddress32)g_keyboard_text_ring;
+    memset(g_keyboard_text_ring, 0xff, 64);
+    g_keyboard_text_ring[64] = 0;
+    memset(g_input_repeat_state_bytes, 0, 256);
+    memset(g_keyboard_key_states, 0, 256);
     for (index = 0; index < 256; ++index) {
-        g_FtDirectInputStateBytes[index] = 0;
-        g_FtKeyboardRepeatDeadlines[index] = 0;
-        g_FtKeyboardTransitionLatched[index] = 0;
+        g_direct_input_state_bytes[index] = 0;
+        g_keyboard_repeat_deadlines[index] = 0;
+        g_keyboard_transition_latched[index] = 0;
     }
     g_FtDirectInputValueByOffset50DF64 = repeat_delay;
     g_FtDirectInputValueByOffset50E274 = repeat_interval;
-    g_FtDirectInputLastPollMilliseconds = g_FtApplicationClockMilliseconds;
-    g_FtDirectInputTimerModeEnabled = 0;
-    g_FtDirectInputTimerEventId = 0;
+    g_direct_input_last_poll_milliseconds = g_application_clock_milliseconds;
+    g_direct_input_timer_mode_enabled = 0;
+    g_direct_input_timer_event_id = 0;
     return 1;
 }
 
@@ -201,72 +201,72 @@ long ft_platform_initialize_direct_input_with_timer(unsigned long timer_period,
     buffer.object = 0;
     buffer.how = 0;
     buffer.capacity = 32;
-    if (DirectInput8Create(g_FtApplicationInstanceHandle, FT_DIRECTINPUT_VERSION_8,
-            s_iid_direct_input_8a, &g_FtDirectInputInterface, 0) != 0)
+    if (DirectInput8Create(g_application_instance_handle, FT_DIRECTINPUT_VERSION_8,
+            s_iid_direct_input_8a, &g_direct_input_interface, 0) != 0)
         return 0;
-    if (FT_DIRECTINPUT(g_FtDirectInputInterface)->create_device_0c(
-            g_FtDirectInputInterface, &keyboard, &g_FtKeyboardDirectInputDevice, 0) != 0)
+    if (FT_DIRECTINPUT(g_direct_input_interface)->create_device_0c(
+            g_direct_input_interface, &keyboard, &g_keyboard_direct_input_device, 0) != 0)
         return 0;
-    if (FT_DIRECTINPUT_DEVICE(g_FtKeyboardDirectInputDevice)->set_data_format_2c(
-            g_FtKeyboardDirectInputDevice, &c_dfDIKeyboard) != 0)
+    if (FT_DIRECTINPUT_DEVICE(g_keyboard_direct_input_device)->set_data_format_2c(
+            g_keyboard_direct_input_device, &c_dfDIKeyboard) != 0)
         return 0;
-    if (FT_DIRECTINPUT_DEVICE(g_FtKeyboardDirectInputDevice)->set_cooperative_level_34(
-            g_FtKeyboardDirectInputDevice, g_FtMainWindow, 6) != 0)
+    if (FT_DIRECTINPUT_DEVICE(g_keyboard_direct_input_device)->set_cooperative_level_34(
+            g_keyboard_direct_input_device, g_game_main_window, 6) != 0)
         return 0;
-    if (FT_DIRECTINPUT_DEVICE(g_FtKeyboardDirectInputDevice)->set_property_18(
-            g_FtKeyboardDirectInputDevice, 1, &buffer) != 0)
+    if (FT_DIRECTINPUT_DEVICE(g_keyboard_direct_input_device)->set_property_18(
+            g_keyboard_direct_input_device, 1, &buffer) != 0)
         return 0;
-    result = FT_DIRECTINPUT_DEVICE(g_FtKeyboardDirectInputDevice)->acquire_1c(
-        g_FtKeyboardDirectInputDevice);
-    g_FtKeyboardDirectInputAcquired = 1;
+    result = FT_DIRECTINPUT_DEVICE(g_keyboard_direct_input_device)->acquire_1c(
+        g_keyboard_direct_input_device);
+    g_keyboard_direct_input_acquired = 1;
     if (result < 0)
-        g_FtKeyboardDirectInputAcquired = 0;
-    g_FtKeyboardTextRingCursor = (FtAddress32)g_FtKeyboardTextRing;
-    memset(g_FtKeyboardTextRing, 0xff, 64);
-    g_FtKeyboardTextRing[64] = 0;
-    memset(g_FtInputRepeatStateBytes, 0, 256);
-    memset(g_FtKeyboardKeyStates, 0, 256);
+        g_keyboard_direct_input_acquired = 0;
+    g_keyboard_text_ring_cursor = (FtAddress32)g_keyboard_text_ring;
+    memset(g_keyboard_text_ring, 0xff, 64);
+    g_keyboard_text_ring[64] = 0;
+    memset(g_input_repeat_state_bytes, 0, 256);
+    memset(g_keyboard_key_states, 0, 256);
     for (index = 0; index < 256; ++index) {
-        g_FtDirectInputStateBytes[index] = 0;
-        g_FtKeyboardTransitionLatched[index] = 0;
-        g_FtKeyboardRepeatDeadlines[index] = 0;
+        g_direct_input_state_bytes[index] = 0;
+        g_keyboard_transition_latched[index] = 0;
+        g_keyboard_repeat_deadlines[index] = 0;
     }
     g_FtDirectInputValueByOffset50DF64 = repeat_delay;
     g_FtDirectInputValueByOffset50E274 = repeat_interval;
     g_FtDirectInputTimerContextByOffset50E67C = timer_period;
-    g_FtDirectInputLastPollMilliseconds = g_FtApplicationClockMilliseconds;
-    g_FtDirectInputTimerModeEnabled = 1;
-    g_FtDirectInputTimerEventId = timeSetEvent(
+    g_direct_input_last_poll_milliseconds = g_application_clock_milliseconds;
+    g_direct_input_timer_mode_enabled = 1;
+    g_direct_input_timer_event_id = timeSetEvent(
         timer_period, timer_period, ft_platform_poll_direct_input_events_timer_callback, 0, 1);
-    return g_FtDirectInputTimerEventId != 0;
+    return g_direct_input_timer_event_id != 0;
 }
 
-// GLOBAL: FUNWIN 0x0050DE60
-uint8_t g_FtKeyboardKeyStates[256];
+/* Origine : 0x0050DE60 g_FtKeyboardKeyStates. */
+uint8_t g_keyboard_key_states[256];
 
-// GLOBAL: FUNWIN 0x0050DF60
-FtAddress32 g_FtDirectInputInterface;
+/* Origine : 0x0050DF60 g_FtDirectInputInterface. */
+FtAddress32 g_direct_input_interface;
 
 /* Origine : 0x00455F50 ReleaseDirectInput. */
 long ft_platform_release_direct_input(void)
 {
-    if (g_FtKeyboardDirectInputAcquired != 0) {
-        FT_DIRECTINPUT_DEVICE(g_FtKeyboardDirectInputDevice)->unacquire_20(g_FtKeyboardDirectInputDevice);
-        g_FtKeyboardDirectInputAcquired = 0;
+    if (g_keyboard_direct_input_acquired != 0) {
+        FT_DIRECTINPUT_DEVICE(g_keyboard_direct_input_device)->unacquire_20(g_keyboard_direct_input_device);
+        g_keyboard_direct_input_acquired = 0;
     }
 
-    if (g_FtKeyboardDirectInputDevice != 0u) {
-        FT_DIRECTINPUT_DEVICE(g_FtKeyboardDirectInputDevice)->release_08(g_FtKeyboardDirectInputDevice);
-        g_FtKeyboardDirectInputDevice = 0;
+    if (g_keyboard_direct_input_device != 0u) {
+        FT_DIRECTINPUT_DEVICE(g_keyboard_direct_input_device)->release_08(g_keyboard_direct_input_device);
+        g_keyboard_direct_input_device = 0;
     }
 
-    if (g_FtDirectInputInterface != 0u) {
-        FT_DIRECTINPUT(g_FtDirectInputInterface)->release_08(g_FtDirectInputInterface);
-        g_FtDirectInputInterface = 0;
+    if (g_direct_input_interface != 0u) {
+        FT_DIRECTINPUT(g_direct_input_interface)->release_08(g_direct_input_interface);
+        g_direct_input_interface = 0;
     }
 
-    if (g_FtDirectInputTimerModeEnabled != 0) {
-        timeKillEvent(g_FtDirectInputTimerEventId);
+    if (g_direct_input_timer_mode_enabled != 0) {
+        timeKillEvent(g_direct_input_timer_event_id);
     }
 
     return 1;
@@ -282,7 +282,7 @@ long ft_platform_shutdown_direct_input(void)
 /* Origine : 0x00455FE0 ReinitializeDirectInput. */
 long ft_platform_reinitialize_direct_input(void)
 {
-    if (g_FtDirectInputTimerModeEnabled != 0) {
+    if (g_direct_input_timer_mode_enabled != 0) {
         ft_platform_initialize_direct_input_with_timer(
             g_FtDirectInputTimerContextByOffset50E67C,
             g_FtDirectInputValueByOffset50DF64,
@@ -333,16 +333,16 @@ void ft_platform_poll_direct_input_events(void)
     /* Advance the repeat clock of the keys held down. */
     event_count = 32;
     index = 0;
-    for (repeat_deadline = g_FtKeyboardRepeatDeadlines;
-         repeat_deadline < g_FtKeyboardRepeatDeadlines + 256; ++repeat_deadline) {
-        if (g_FtKeyboardKeyStates[index] == 1) {
-            repeat_time = *repeat_deadline - g_FtDirectInputLastPollMilliseconds +
-                          g_FtApplicationClockMilliseconds;
+    for (repeat_deadline = g_keyboard_repeat_deadlines;
+         repeat_deadline < g_keyboard_repeat_deadlines + 256; ++repeat_deadline) {
+        if (g_keyboard_key_states[index] == 1) {
+            repeat_time = *repeat_deadline - g_direct_input_last_poll_milliseconds +
+                          g_application_clock_milliseconds;
             repeat_threshold = (long)g_FtDirectInputValueByOffset50DF64 +
                                (long)g_FtDirectInputValueByOffset50E274;
             *repeat_deadline = repeat_time;
             if (repeat_threshold <= repeat_time) {
-                g_FtInputRepeatStateBytes[index] = 1;
+                g_input_repeat_state_bytes[index] = 1;
                 *repeat_deadline = repeat_time - (long)g_FtDirectInputValueByOffset50E274;
             }
         }
@@ -352,13 +352,13 @@ void ft_platform_poll_direct_input_events(void)
     if (ft_harness_is_active())
         result = read_harness_key_events(events, &event_count);
     else
-        result = FT_DIRECTINPUT_DEVICE(g_FtKeyboardDirectInputDevice)->get_device_data_28(
-            g_FtKeyboardDirectInputDevice, sizeof(FtDirectInputDeviceData), events, &event_count, 0);
+        result = FT_DIRECTINPUT_DEVICE(g_keyboard_direct_input_device)->get_device_data_28(
+            g_keyboard_direct_input_device, sizeof(FtDirectInputDeviceData), events, &event_count, 0);
 
     if (result == FT_DIERR_INPUT_LOST) {
-        g_FtKeyboardDirectInputAcquired = 0;
-        if (FT_DIRECTINPUT_DEVICE(g_FtKeyboardDirectInputDevice)->acquire_1c(g_FtKeyboardDirectInputDevice) >= 0) {
-            g_FtKeyboardDirectInputAcquired = 1;
+        g_keyboard_direct_input_acquired = 0;
+        if (FT_DIRECTINPUT_DEVICE(g_keyboard_direct_input_device)->acquire_1c(g_keyboard_direct_input_device) >= 0) {
+            g_keyboard_direct_input_acquired = 1;
         }
         return;
     }
@@ -366,40 +366,40 @@ void ft_platform_poll_direct_input_events(void)
         for (index = 0; index < (long)event_count; ++index) {
             key_code = events[index].offset & 0xffu;
             if ((events[index].data & 0x80u) != 0) {
-                g_FtKeyboardKeyStates[key_code] = 1;
-                if (g_FtKeyboardTransitionLatched[key_code] == 0) {
-                    g_FtDirectInputStateBytes[key_code] = 1;
-                    g_FtKeyboardTransitionLatched[key_code] = 1;
+                g_keyboard_key_states[key_code] = 1;
+                if (g_keyboard_transition_latched[key_code] == 0) {
+                    g_direct_input_state_bytes[key_code] = 1;
+                    g_keyboard_transition_latched[key_code] = 1;
                 }
-                if (g_FtKeyboardRepeatDeadlines[key_code] == 0)
-                    g_FtInputRepeatStateBytes[key_code] = 1;
+                if (g_keyboard_repeat_deadlines[key_code] == 0)
+                    g_input_repeat_state_bytes[key_code] = 1;
                 ft_platform_dispatch_keyboard_event_hook(1, key_code);
                 ft_platform_append_keyboard_text_code(1, events[index].offset & 0xffu);
             } else {
-                g_FtKeyboardKeyStates[key_code] = 0;
-                g_FtDirectInputStateBytes[key_code] = 0;
-                g_FtKeyboardTransitionLatched[key_code] = 0;
-                g_FtInputRepeatStateBytes[key_code] = 0;
-                g_FtKeyboardRepeatDeadlines[key_code] = 0;
+                g_keyboard_key_states[key_code] = 0;
+                g_direct_input_state_bytes[key_code] = 0;
+                g_keyboard_transition_latched[key_code] = 0;
+                g_input_repeat_state_bytes[key_code] = 0;
+                g_keyboard_repeat_deadlines[key_code] = 0;
                 ft_platform_dispatch_keyboard_event_hook(0, key_code);
             }
         }
     }
 
-    g_FtDirectInputLastPollMilliseconds = g_FtApplicationClockMilliseconds;
+    g_direct_input_last_poll_milliseconds = g_application_clock_milliseconds;
 }
 
 /* Origine : 0x004561A0 GetKeyboardKeyState. */
 unsigned long ft_platform_get_keyboard_key_state(unsigned char key_code)
 {
-    return g_FtKeyboardKeyStates[key_code];
+    return g_keyboard_key_states[key_code];
 }
 
 /* Origine : 0x004561B0 ClearInputStateByteByIndex. */
 long ft_platform_clear_input_state_byte_by_index(unsigned char state_index)
 {
-    if (g_FtDirectInputStateBytes[state_index] != 0) {
-        g_FtDirectInputStateBytes[state_index] = 0;
+    if (g_direct_input_state_bytes[state_index] != 0) {
+        g_direct_input_state_bytes[state_index] = 0;
         return 1;
     }
     return 0;
@@ -408,8 +408,8 @@ long ft_platform_clear_input_state_byte_by_index(unsigned char state_index)
 /* Origine : 0x004561D0 ClearInputRepeatStateByteByIndex. */
 long ft_platform_clear_input_repeat_state_byte_by_index(unsigned char state_index)
 {
-    if (g_FtInputRepeatStateBytes[state_index] != 0) {
-        g_FtInputRepeatStateBytes[state_index] = 0;
+    if (g_input_repeat_state_bytes[state_index] != 0) {
+        g_input_repeat_state_bytes[state_index] = 0;
         return 1;
     }
     return 0;
@@ -434,13 +434,13 @@ void ft_platform_append_keyboard_text_code(unsigned long unused, unsigned long k
     unsigned char *cursor;
 
     if ((long)key_code <= 0x53) {
-        mapped_code = g_FtKeyboardCodeToText[key_code];
-        cursor = (unsigned char *)g_FtKeyboardTextRingCursor;
+        mapped_code = g_keyboard_code_to_text[key_code];
+        cursor = (unsigned char *)g_keyboard_text_ring_cursor;
         cursor[0] = mapped_code;
         cursor[32] = mapped_code;
-        ++g_FtKeyboardTextRingCursor;
-        if (g_FtKeyboardTextRingCursor == (FtAddress32)&g_FtKeyboardTextRing[32]) {
-            g_FtKeyboardTextRingCursor = (FtAddress32)&g_FtKeyboardTextRing[0];
+        ++g_keyboard_text_ring_cursor;
+        if (g_keyboard_text_ring_cursor == (FtAddress32)&g_keyboard_text_ring[32]) {
+            g_keyboard_text_ring_cursor = (FtAddress32)&g_keyboard_text_ring[0];
         }
     }
 }
@@ -450,9 +450,9 @@ char *ft_platform_find_and_consume_keyboard_cheat_code(char *cheat_code)
 {
     char *match;
 
-    match = strstr((const char *)g_FtKeyboardTextRing, strupr(cheat_code));
+    match = strstr((const char *)g_keyboard_text_ring, strupr(cheat_code));
     if (match != 0) {
-        memset(g_FtKeyboardTextRing, 0xff, 64);
+        memset(g_keyboard_text_ring, 0xff, 64);
     }
     return match;
 }
@@ -474,8 +474,8 @@ void FT_STDCALL ft_platform_poll_direct_input_events_timer_callback(
     }
 }
 
-// GLOBAL: FUNWIN 0x0050E068
-unsigned char g_FtDirectInputStateBytes[256];
+/* Origine : 0x0050E068 g_FtDirectInputStateBytes. */
+unsigned char g_direct_input_state_bytes[256];
 
-// GLOBAL: FUNWIN 0x0050DF68
-unsigned char g_FtInputRepeatStateBytes[256];
+/* Origine : 0x0050DF68 g_FtInputRepeatStateBytes. */
+unsigned char g_input_repeat_state_bytes[256];

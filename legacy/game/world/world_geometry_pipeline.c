@@ -30,8 +30,8 @@ int32_t ft_track_compute_signed_q16_ratio(
     return ratio;
 }
 
-// GLOBAL: FUNWIN 0x0049379c
-FtAddress32 g_FtLoadedSrfBuffer = 0;
+/* Origine : 0x0049379C g_FtLoadedSrfBuffer. */
+FtAddress32 g_track_loaded_srf_buffer = 0;
 /* Origine : 0x004125B0 LoadSrfLevelData. */
 /*
  * Loads an SRF file and turns its stored offsets back into pointers.
@@ -48,49 +48,49 @@ int32_t ft_track_load_srf_level_data(const char *file_name, int32_t pointer_bias
     long index;
 
     file_base = ft_file_load_file_into_tracked_allocation(file_name);
-    g_FtLoadedSrfBuffer = file_base;
+    g_track_loaded_srf_buffer = file_base;
 
     header = (const long *)file_base;
-    g_FtWorldGeometryCollectionState.view_width = header[0];
-    g_FtWorldGeometryCollectionState.view_height = header[1];
-    g_FtWorldGeometryCollectionState.cell_height = header[2];
-    g_FtWorldGeometryCollectionState.cell_width = header[3];
-    g_FtWorldGeometryCollectionState.column_count = header[4];
-    g_FtWorldGeometryCollectionState.row_count = header[5];
+    g_world_geometry_collection_state.view_width = header[0];
+    g_world_geometry_collection_state.view_height = header[1];
+    g_world_geometry_collection_state.cell_height = header[2];
+    g_world_geometry_collection_state.cell_width = header[3];
+    g_world_geometry_collection_state.column_count = header[4];
+    g_world_geometry_collection_state.row_count = header[5];
     record_count = header[6];
     list_a_count = header[7];
     list_b_count = header[8];
 
     /* The cell grid starts after the nine header words; the sections are
      * read back through the state on every use, as in the original. */
-    g_FtWorldGeometryCollectionState.grid_allocation = (FtAddress32)(header + 9);
-    g_FtWorldGeometryCollectionState.record_base = (FtAddress32)(
+    g_world_geometry_collection_state.grid_allocation = (FtAddress32)(header + 9);
+    g_world_geometry_collection_state.record_base = (FtAddress32)(
         (const FtWorldGeometryCellSubmission *)(header + 9) +
-        g_FtWorldGeometryCollectionState.column_count *
-            g_FtWorldGeometryCollectionState.row_count);
-    g_FtWorldGeometryCollectionState.list_a_allocation =
-        g_FtWorldGeometryCollectionState.record_base + record_count * 24;
-    g_FtWorldGeometryCollectionState.list_b_allocation =
-        g_FtWorldGeometryCollectionState.list_a_allocation + list_a_count * 4;
+        g_world_geometry_collection_state.column_count *
+            g_world_geometry_collection_state.row_count);
+    g_world_geometry_collection_state.list_a_allocation =
+        g_world_geometry_collection_state.record_base + record_count * 24;
+    g_world_geometry_collection_state.list_b_allocation =
+        g_world_geometry_collection_state.list_a_allocation + list_a_count * 4;
 
     for (index = 0;
-         index < g_FtWorldGeometryCollectionState.column_count *
-                     g_FtWorldGeometryCollectionState.row_count;
+         index < g_world_geometry_collection_state.column_count *
+                     g_world_geometry_collection_state.row_count;
          ++index) {
-        ((FtWorldGeometryCellSubmission *)g_FtWorldGeometryCollectionState.grid_allocation)
-            [index].positive_list_00 += g_FtWorldGeometryCollectionState.list_b_allocation;
-        ((FtWorldGeometryCellSubmission *)g_FtWorldGeometryCollectionState.grid_allocation)
-            [index].negative_list_04 += g_FtWorldGeometryCollectionState.list_a_allocation;
+        ((FtWorldGeometryCellSubmission *)g_world_geometry_collection_state.grid_allocation)
+            [index].positive_list_00 += g_world_geometry_collection_state.list_b_allocation;
+        ((FtWorldGeometryCellSubmission *)g_world_geometry_collection_state.grid_allocation)
+            [index].negative_list_04 += g_world_geometry_collection_state.list_a_allocation;
     }
 
     for (index = 0; index < record_count; ++index) {
-        ((FtWorldGeometryRecordPartial *)g_FtWorldGeometryCollectionState.record_base)
+        ((FtWorldGeometryRecordPartial *)g_world_geometry_collection_state.record_base)
             [index].owner_14 += (uint32_t)pointer_bias;
     }
 
     for (index = 0; index < list_a_count + list_b_count; ++index) {
-        ((FtAddress32 *)g_FtWorldGeometryCollectionState.list_a_allocation)[index] +=
-            g_FtWorldGeometryCollectionState.record_base;
+        ((FtAddress32 *)g_world_geometry_collection_state.list_a_allocation)[index] +=
+            g_world_geometry_collection_state.record_base;
     }
 
     return 1;
@@ -99,9 +99,9 @@ int32_t ft_track_load_srf_level_data(const char *file_name, int32_t pointer_bias
 /* Origine : 0x004126E0 ReleaseLoadedSrfBuffer. */
 void ft_track_release_loaded_srf_buffer(void)
 {
-    if (g_FtLoadedSrfBuffer != 0) {
-        ft_platform_release_tracked_allocation(0, g_FtLoadedSrfBuffer);
-        g_FtLoadedSrfBuffer = 0;
+    if (g_track_loaded_srf_buffer != 0) {
+        ft_platform_release_tracked_allocation(0, g_track_loaded_srf_buffer);
+        g_track_loaded_srf_buffer = 0;
     }
 }
 
@@ -133,53 +133,53 @@ long ft_track_serialize_world_geometry_to_file(
 
     block = (unsigned char *)malloc(2000000);
 
-    record_count = ((long)g_FtWorldGeometryCollectionState.record_cursor -
-                    (long)g_FtWorldGeometryCollectionState.record_base) / 24;
-    list_a_count = ((long)g_FtWorldGeometryCollectionState.list_a_cursor -
-                    (long)g_FtWorldGeometryCollectionState.list_a_allocation) >> 2;
-    list_b_count = ((long)g_FtWorldGeometryCollectionState.list_b_cursor -
-                    (long)g_FtWorldGeometryCollectionState.list_b_allocation) >> 2;
+    record_count = ((long)g_world_geometry_collection_state.record_cursor -
+                    (long)g_world_geometry_collection_state.record_base) / 24;
+    list_a_count = ((long)g_world_geometry_collection_state.list_a_cursor -
+                    (long)g_world_geometry_collection_state.list_a_allocation) >> 2;
+    list_b_count = ((long)g_world_geometry_collection_state.list_b_cursor -
+                    (long)g_world_geometry_collection_state.list_b_allocation) >> 2;
 
     header = (long *)block;
-    header[0] = g_FtWorldGeometryCollectionState.view_width;
-    header[1] = g_FtWorldGeometryCollectionState.view_height;
-    header[2] = g_FtWorldGeometryCollectionState.cell_height;
-    header[3] = g_FtWorldGeometryCollectionState.cell_width;
-    header[4] = g_FtWorldGeometryCollectionState.column_count;
-    header[5] = g_FtWorldGeometryCollectionState.row_count;
+    header[0] = g_world_geometry_collection_state.view_width;
+    header[1] = g_world_geometry_collection_state.view_height;
+    header[2] = g_world_geometry_collection_state.cell_height;
+    header[3] = g_world_geometry_collection_state.cell_width;
+    header[4] = g_world_geometry_collection_state.column_count;
+    header[5] = g_world_geometry_collection_state.row_count;
     header[6] = record_count;
     header[7] = list_a_count;
     header[8] = list_b_count;
 
     write_cursor = block + 36;
     for (index = 0;
-         index < g_FtWorldGeometryCollectionState.column_count * g_FtWorldGeometryCollectionState.row_count;
+         index < g_world_geometry_collection_state.column_count * g_world_geometry_collection_state.row_count;
          ++index) {
         *(FtWorldGeometryCellSubmission *)write_cursor =
-            ((FtWorldGeometryCellSubmission *)g_FtWorldGeometryCollectionState.grid_allocation)[index];
+            ((FtWorldGeometryCellSubmission *)g_world_geometry_collection_state.grid_allocation)[index];
         write_cursor += 12;
     }
     for (index = 0; index < record_count; ++index) {
         memcpy(write_cursor,
-               (FtWorldGeometryRecordPartial *)g_FtWorldGeometryCollectionState.record_base + index, 24);
+               (FtWorldGeometryRecordPartial *)g_world_geometry_collection_state.record_base + index, 24);
         write_cursor += 24;
     }
     for (index = 0; index < list_a_count; ++index) {
-        *(FtAddress32 *)write_cursor = ((FtAddress32 *)g_FtWorldGeometryCollectionState.list_a_allocation)[index];
+        *(FtAddress32 *)write_cursor = ((FtAddress32 *)g_world_geometry_collection_state.list_a_allocation)[index];
         write_cursor += 4;
     }
     for (index = 0; index < list_b_count; ++index) {
-        *(FtAddress32 *)write_cursor = ((FtAddress32 *)g_FtWorldGeometryCollectionState.list_b_allocation)[index];
+        *(FtAddress32 *)write_cursor = ((FtAddress32 *)g_world_geometry_collection_state.list_b_allocation)[index];
         write_cursor += 4;
     }
 
     /* Rewrite the stored pointers as offsets. */
     cell = (FtWorldGeometryCellSubmission *)(block + 36);
     for (index = 0;
-         index < g_FtWorldGeometryCollectionState.column_count * g_FtWorldGeometryCollectionState.row_count;
+         index < g_world_geometry_collection_state.column_count * g_world_geometry_collection_state.row_count;
          ++index) {
-        cell->positive_list_00 -= g_FtWorldGeometryCollectionState.list_b_allocation;
-        cell->negative_list_04 -= g_FtWorldGeometryCollectionState.list_a_allocation;
+        cell->positive_list_00 -= g_world_geometry_collection_state.list_b_allocation;
+        cell->negative_list_04 -= g_world_geometry_collection_state.list_a_allocation;
         ++cell;
     }
     record = (FtWorldGeometryRecordPartial *)cell;
@@ -188,7 +188,7 @@ long ft_track_serialize_world_geometry_to_file(
     }
     list = (FtAddress32 *)(record + record_count);
     for (index = 0; index < list_a_count + list_b_count; ++index) {
-        list[index] -= g_FtWorldGeometryCollectionState.record_base;
+        list[index] -= g_world_geometry_collection_state.record_base;
     }
 
     ft_file_write_exact_file_contents(file_name, block,
@@ -206,7 +206,7 @@ static __inline void CollectDescendingGeometryRecord(
     long clipped_delta;
     long projected_x;
 
-    if (g_FtWorldGeometryCollectionState.cell_height + scan_y < record->y_04) {
+    if (g_world_geometry_collection_state.cell_height + scan_y < record->y_04) {
         return;
     }
     start_y = record->y_04;
@@ -215,8 +215,8 @@ static __inline void CollectDescendingGeometryRecord(
         return;
     }
     clipped_delta = span;
-    if (projected_x >= g_FtWorldGeometryCollectionState.cell_height + scan_y) {
-        clipped_delta = g_FtWorldGeometryCollectionState.cell_height - start_y + scan_y;
+    if (projected_x >= g_world_geometry_collection_state.cell_height + scan_y) {
+        clipped_delta = g_world_geometry_collection_state.cell_height - start_y + scan_y;
     }
 
     if (record->slope_a_08 < 0) {
@@ -226,7 +226,7 @@ static __inline void CollectDescendingGeometryRecord(
     } else {
         projected_x = ((start_y - scan_y) * record->slope_a_08 >> 16) + record->x_00;
     }
-    if (g_FtWorldGeometryCollectionState.cell_width + min_x < projected_x) {
+    if (g_world_geometry_collection_state.cell_width + min_x < projected_x) {
         return;
     }
 
@@ -242,11 +242,11 @@ static __inline void CollectDescendingGeometryRecord(
     }
 
     if (output->positive_count_0a == 0) {
-        output->positive_list_00 = g_FtWorldGeometryCollectionState.list_b_cursor;
+        output->positive_list_00 = g_world_geometry_collection_state.list_b_cursor;
     }
     output->positive_count_0a++;
-    *(FtAddress32 *)g_FtWorldGeometryCollectionState.list_b_cursor = (FtAddress32)record;
-    g_FtWorldGeometryCollectionState.list_b_cursor += 4;
+    *(FtAddress32 *)g_world_geometry_collection_state.list_b_cursor = (FtAddress32)record;
+    g_world_geometry_collection_state.list_b_cursor += 4;
 }
 
 /* Add a record whose edge goes up to y_04 when it crosses the cell. */
@@ -261,7 +261,7 @@ static __inline void CollectAscendingGeometryRecord(
 
     start_y = record->y_04;
     projected_x = start_y + span;
-    limit_y = g_FtWorldGeometryCollectionState.cell_height + scan_y;
+    limit_y = g_world_geometry_collection_state.cell_height + scan_y;
     if (limit_y < projected_x) {
         return;
     }
@@ -278,10 +278,10 @@ static __inline void CollectAscendingGeometryRecord(
     } else if (limit_y > start_y) {
         projected_x = record->x_00;
     } else {
-        projected_x = ((g_FtWorldGeometryCollectionState.cell_height - start_y + scan_y) *
+        projected_x = ((g_world_geometry_collection_state.cell_height - start_y + scan_y) *
                        record->slope_a_08 >> 16) + record->x_00;
     }
-    if (g_FtWorldGeometryCollectionState.cell_width + min_x < projected_x) {
+    if (g_world_geometry_collection_state.cell_width + min_x < projected_x) {
         return;
     }
 
@@ -290,7 +290,7 @@ static __inline void CollectAscendingGeometryRecord(
     } else if (limit_y > start_y) {
         projected_x = record->x_00;
     } else {
-        projected_x = ((g_FtWorldGeometryCollectionState.cell_height - start_y + scan_y) *
+        projected_x = ((g_world_geometry_collection_state.cell_height - start_y + scan_y) *
                        record->slope_b_0c >> 16) + record->x_00;
     }
     if (projected_x < min_x) {
@@ -298,11 +298,11 @@ static __inline void CollectAscendingGeometryRecord(
     }
 
     if (output->negative_count_08 == 0) {
-        output->negative_list_04 = g_FtWorldGeometryCollectionState.list_a_cursor;
+        output->negative_list_04 = g_world_geometry_collection_state.list_a_cursor;
     }
     output->negative_count_08++;
-    *(FtAddress32 *)g_FtWorldGeometryCollectionState.list_a_cursor = (FtAddress32)record;
-    g_FtWorldGeometryCollectionState.list_a_cursor += 4;
+    *(FtAddress32 *)g_world_geometry_collection_state.list_a_cursor = (FtAddress32)record;
+    g_world_geometry_collection_state.list_a_cursor += 4;
 }
 
 /* Origine : 0x00412910 BuildWorldGeometrySubmissionLists. */
@@ -331,26 +331,26 @@ long ft_track_build_world_geometry_submission_lists(
     long row;
     long column;
 
-    g_FtWorldGeometryCollectionState.view_width = view_width;
-    g_FtWorldGeometryCollectionState.view_height = view_height;
-    g_FtWorldGeometryCollectionState.cell_width = cell_width;
-    g_FtWorldGeometryCollectionState.cell_height = cell_height;
+    g_world_geometry_collection_state.view_width = view_width;
+    g_world_geometry_collection_state.view_height = view_height;
+    g_world_geometry_collection_state.cell_width = cell_width;
+    g_world_geometry_collection_state.cell_height = cell_height;
 
-    g_FtWorldGeometryCollectionState.column_count = view_height * span / cell_width + 1;
-    g_FtWorldGeometryCollectionState.row_count = span * view_width / cell_height + 1;
+    g_world_geometry_collection_state.column_count = view_height * span / cell_width + 1;
+    g_world_geometry_collection_state.row_count = span * view_width / cell_height + 1;
 
-    g_FtWorldGeometryCollectionState.grid_allocation = (FtAddress32)malloc(
-        g_FtWorldGeometryCollectionState.column_count *
-        g_FtWorldGeometryCollectionState.row_count * 12);
-    if (g_FtWorldGeometryCollectionState.grid_allocation == 0) {
+    g_world_geometry_collection_state.grid_allocation = (FtAddress32)malloc(
+        g_world_geometry_collection_state.column_count *
+        g_world_geometry_collection_state.row_count * 12);
+    if (g_world_geometry_collection_state.grid_allocation == 0) {
         return 0;
     }
 
-    g_FtWorldGeometryCollectionState.record_base = (FtAddress32)malloc(2400000);
-    if (g_FtWorldGeometryCollectionState.record_base == 0) {
+    g_world_geometry_collection_state.record_base = (FtAddress32)malloc(2400000);
+    if (g_world_geometry_collection_state.record_base == 0) {
         return 0;
     }
-    g_FtWorldGeometryCollectionState.record_cursor = g_FtWorldGeometryCollectionState.record_base;
+    g_world_geometry_collection_state.record_cursor = g_world_geometry_collection_state.record_base;
 
     for (object_count = view_height * view_width; object_count > 0; --object_count) {
         if (*spatial_objects != 0) {
@@ -359,33 +359,33 @@ long ft_track_build_world_geometry_submission_lists(
         ++spatial_objects;
     }
 
-    g_FtWorldGeometryCollectionState.list_a_allocation = (FtAddress32)malloc(1200000);
-    if (g_FtWorldGeometryCollectionState.list_a_allocation == 0) {
+    g_world_geometry_collection_state.list_a_allocation = (FtAddress32)malloc(1200000);
+    if (g_world_geometry_collection_state.list_a_allocation == 0) {
         return 0;
     }
-    g_FtWorldGeometryCollectionState.list_a_cursor = g_FtWorldGeometryCollectionState.list_a_allocation;
+    g_world_geometry_collection_state.list_a_cursor = g_world_geometry_collection_state.list_a_allocation;
 
-    g_FtWorldGeometryCollectionState.list_b_allocation = (FtAddress32)malloc(1200000);
-    if (g_FtWorldGeometryCollectionState.list_b_allocation == 0) {
+    g_world_geometry_collection_state.list_b_allocation = (FtAddress32)malloc(1200000);
+    if (g_world_geometry_collection_state.list_b_allocation == 0) {
         return 0;
     }
-    g_FtWorldGeometryCollectionState.list_b_cursor = g_FtWorldGeometryCollectionState.list_b_allocation;
+    g_world_geometry_collection_state.list_b_cursor = g_world_geometry_collection_state.list_b_allocation;
 
-    for (row = 0; row < g_FtWorldGeometryCollectionState.row_count; ++row) {
-        for (column = 0; column < g_FtWorldGeometryCollectionState.column_count; ++column) {
+    for (row = 0; row < g_world_geometry_collection_state.row_count; ++row) {
+        for (column = 0; column < g_world_geometry_collection_state.column_count; ++column) {
             ft_track_collect_visible_world_geometry_records(
-                (FtWorldGeometryCellSubmission *)g_FtWorldGeometryCollectionState.grid_allocation +
-                    row * g_FtWorldGeometryCollectionState.column_count + column,
-                column * g_FtWorldGeometryCollectionState.cell_width,
-                row * g_FtWorldGeometryCollectionState.cell_height);
+                (FtWorldGeometryCellSubmission *)g_world_geometry_collection_state.grid_allocation +
+                    row * g_world_geometry_collection_state.column_count + column,
+                column * g_world_geometry_collection_state.cell_width,
+                row * g_world_geometry_collection_state.cell_height);
         }
     }
 
     return 1;
 }
 
-// GLOBAL: FUNWIN 0x004C53A4
-FtWorldGeometryState g_FtWorldGeometryCollectionState;
+/* Origine : 0x004C53A4 g_FtWorldGeometryCollectionState. */
+FtWorldGeometryState g_world_geometry_collection_state;
 /* Origine : 0x00412A90 CollectVisibleWorldGeometryRecords. */
 /* Collect the geometry edge records crossing the cell at (min_x, scan_y)
  * into its two lists; output receives both list starts and counts. */
@@ -402,8 +402,8 @@ void ft_track_collect_visible_world_geometry_records(
     output->negative_list_04 = 0;
     output->positive_count_0a = 0;
 
-    for (record = (FtWorldGeometryRecordPartial *)g_FtWorldGeometryCollectionState.record_base;
-         (FtAddress32)record < g_FtWorldGeometryCollectionState.record_cursor;
+    for (record = (FtWorldGeometryRecordPartial *)g_world_geometry_collection_state.record_base;
+         (FtAddress32)record < g_world_geometry_collection_state.record_cursor;
          ++record) {
         span = record->span_10;
         if (span > 0) {
@@ -474,7 +474,7 @@ void ft_track_collect_world_spatial_object_geometry(
         }
 
         if (middle->y != first->y) {
-            record = (FtWorldGeometryRecordPartial *)g_FtWorldGeometryCollectionState.record_cursor;
+            record = (FtWorldGeometryRecordPartial *)g_world_geometry_collection_state.record_cursor;
             record->x_00 = first->x + coord_0c;
             record->y_04 = first->y + coord_14;
             record->slope_a_08 = ft_track_compute_signed_q16_ratio(middle->x - first->x, middle->y - first->y);
@@ -487,11 +487,11 @@ void ft_track_collect_world_spatial_object_geometry(
             record->span_10 = (int16_t)(middle->y - first->y);
             record->source_index_12 = (int16_t)(((uint8_t *)face - (uint8_t *)owner) >> 2);
             record->owner_14 = (FtAddress32)object;
-            g_FtWorldGeometryCollectionState.record_cursor += sizeof(FtWorldGeometryRecordPartial);
+            g_world_geometry_collection_state.record_cursor += sizeof(FtWorldGeometryRecordPartial);
         }
 
         if (last->y != middle->y) {
-            record = (FtWorldGeometryRecordPartial *)g_FtWorldGeometryCollectionState.record_cursor;
+            record = (FtWorldGeometryRecordPartial *)g_world_geometry_collection_state.record_cursor;
             record->x_00 = last->x + coord_0c;
             record->y_04 = last->y + coord_14;
             record->slope_a_08 = ft_track_compute_signed_q16_ratio(last->x - middle->x, last->y - middle->y);
@@ -504,7 +504,7 @@ void ft_track_collect_world_spatial_object_geometry(
             record->span_10 = (int16_t)(middle->y - last->y);
             record->source_index_12 = (int16_t)(((uint8_t *)face - (uint8_t *)owner) >> 2);
             record->owner_14 = (FtAddress32)object;
-            g_FtWorldGeometryCollectionState.record_cursor += sizeof(FtWorldGeometryRecordPartial);
+            g_world_geometry_collection_state.record_cursor += sizeof(FtWorldGeometryRecordPartial);
         }
 
         face++;

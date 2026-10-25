@@ -29,24 +29,24 @@ typedef struct FtPlacementMeshRecordTable {
 } FtPlacementMeshRecordTable;
 
 
-extern long g_FtRaceRenderConfigurationPreset0[8];
-extern long g_FtRaceRenderConfigurationPreset1[8];
-extern long g_FtRaceRenderConfigurationPreset2[8];
-extern long g_FtRaceRenderConfigurationGroup;
+extern long g_race_render_configuration_preset0[8];
+extern long g_race_render_configuration_preset1[8];
+extern long g_race_render_configuration_preset2[8];
+extern long g_race_render_configuration_group;
 extern long g_FtRaceModeByOffset55306C;
-extern long g_FtRaceDisplayModeCode;
-extern long g_FtRaceRenderConfigurationIndexTable[];
-extern FtAddress32 g_FtActiveRaceRenderConfiguration;
-extern long g_FtRaceRenderConfigurationIndex;
+extern long g_race_display_mode_code;
+extern long g_race_render_configuration_index_table[];
+extern FtAddress32 g_sim_active_race_render_configuration;
+extern long g_race_render_configuration_index;
 extern void ft_app_select_race_render_configuration(void);
 extern long ft_render_software_renderer_dispatch20(void *descriptor, unsigned long current_handle);
-extern FtAddress32 g_FtSPanGfxPicData;
-extern FtAddress32 g_FtNPanGfxPicData;
-extern FtAddress32 g_FtHPan1PicData;
-extern FtAddress32 g_FtHPan2PicData;
-extern FtAddress32 g_FtSSignsPicData;
-extern FtAddress32 g_FtNSignsPicData;
-extern FtAddress32 g_FtHSignsPicData;
+extern FtAddress32 g_app_s_pan_gfx_pic_data;
+extern FtAddress32 g_app_n_pan_gfx_pic_data;
+extern FtAddress32 g_app_h_pan1_pic_data;
+extern FtAddress32 g_app_h_pan2_pic_data;
+extern FtAddress32 g_app_s_signs_pic_data;
+extern FtAddress32 g_app_n_signs_pic_data;
+extern FtAddress32 g_app_h_signs_pic_data;
 extern long *g_FtObservedAbsoluteData_00563D94;
 extern FtAddress32 g_FtObservedAbsoluteData_00553780;
 extern long g_FtObservedAbsoluteData_00563BF8;
@@ -57,39 +57,39 @@ extern unsigned char g_FtObservedAbsoluteData_00497958[];
 extern unsigned char g_FtObservedAbsoluteData_00497C08[];
 extern unsigned char g_FtObservedAbsoluteData_00497C78[];
 extern unsigned char g_FtObservedAbsoluteData_00497CE8[752];
-extern FtAddress32 g_FtSystemGraphicsData;
-extern FtAddress32 g_FtSystemGraphics2Data;
-extern FtAddress32 g_FtPokalPicData;
-extern long g_FtRaceClockBaselineMilliseconds;
-extern double g_FtCurrentLapRecordTime;
-/* Keep this order with g_FtActiveCarCount for the elimination loop CMP. */
-extern long g_FtObservedCarIndex;
+extern FtAddress32 g_app_system_graphics_data;
+extern FtAddress32 g_app_system_graphics2_data;
+extern FtAddress32 g_app_pokal_pic_data;
+extern long g_race_clock_baseline_milliseconds;
+extern double g_sim_current_lap_record_time;
+/* Keep this order with g_sim_active_car_count for the elimination loop CMP. */
+extern long g_app_observed_car_index;
 /* MSVC 4.2 uses this declaration order for the ghost-save comparison. */
 extern unsigned char g_FtObservedAbsoluteData_005A20E0[4];
-extern FtAddress32 g_FtCarStateBase;
-extern long g_FtApplicationClockMilliseconds;
+extern FtAddress32 g_car_state_base;
+extern long g_application_clock_milliseconds;
 extern unsigned long g_FtArenaAllocatedByteCountByOffset494960;
-extern long g_FtGamePaused;
-extern long g_FtActiveCarCount;
+extern long g_game_paused;
+extern long g_sim_active_car_count;
 extern long g_FtRemainingRaceParticipantCountByOffset527F24;
 extern long g_FtCdTrackSelectionByOffset527F6C;
-extern double g_FtGhostFrameTime;
-extern long g_FtPendingMultiplayerEventCode;
-extern char g_FtTrackRegionName[128];
-extern FtAddress32 g_FtRaceParticipantBase;
+extern double g_ghost_frame_time;
+extern long g_app_pending_multiplayer_event_code;
+extern char g_track_region_name[128];
+extern FtAddress32 g_race_participant_base;
 extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
 extern long g_FtRaceSetupStateByOffset5530A8;
-extern long g_FtGhostRecordingBufferFull;
-extern long g_FtRaceFrameCounter;
+extern long g_ghost_recording_buffer_full;
+extern long g_race_frame_counter;
 extern long g_FtRaceParticipantProcessingCountByOffset553280;
-extern long g_FtRaceTimingState;
+extern long g_race_timing_state;
 extern long g_FtPauseMenuSelectionByOffset563C04;
-extern long g_FtSimulationThresholdReached;
-extern FtAddress32 g_FtGhostFrameBuffer;
+extern long g_app_simulation_threshold_reached;
+extern FtAddress32 g_ghost_frame_buffer;
 extern long g_FtRaceStateFlagByOffset563DA8;
 extern long g_FtRaceStateFlagByOffset563DB4;
-extern long g_FtConfirmationPromptMode;
-extern long g_FtParticipantQuitHandled[8];
+extern long g_ui_confirmation_prompt_mode;
+extern long g_participant_quit_handled[8];
 extern unsigned char g_FtObservedAbsoluteData_004BA9E8[264];
 extern unsigned char g_FtObservedAbsoluteData_00525E18[24];
 extern unsigned char g_FtObservedAbsoluteData_00527F40[44];
@@ -108,7 +108,7 @@ extern unsigned char g_FtObservedAbsoluteData_00563C64[12];
 extern unsigned char g_FtObservedAbsoluteData_00563D00[32];
 extern unsigned char g_FtObservedAbsoluteData_00563D44[16];
 extern unsigned char g_FtObservedAbsoluteData_00563E08[8];
-extern long g_FtSelectedTrackIndex;
+extern long g_app_selected_track_index;
 extern unsigned char g_FtOpaqueZeroFillRegion_005A2070[80];
 extern FtAddress32 ft_platform_allocate_from_memory_arena(FtAddress32 arena_index, unsigned long size);
 extern void ft_app_fatal_out_of_memory(void);
@@ -116,8 +116,8 @@ extern void ft_app_release_nested_allocation_record_table(void);
 extern void ft_app_build_nested_allocation_record_from_level_mesh(
     unsigned int *mesh_record,
     int mode);
-extern unsigned long *g_FtLevelMeshData;
-extern FtAddress32 g_FtAnimatedObjectCountPointer;
+extern unsigned long *g_level_mesh_data;
+extern FtAddress32 g_sim_animated_object_count_pointer;
 extern int sprintf(char *destination, const char *format, ...);
 #include <stdlib.h>
 extern int ft_audio_initialize_sound_system(void *configuration);
@@ -136,7 +136,7 @@ extern long ft_sound_start_positional_sound(
     float x,
     float y);
 extern long ft_platform_release_tracked_allocation(unsigned long mode, FtAddress32 block);
-extern char g_FtCarAssetDirectoryName[32];
+extern char g_car_asset_directory_name[32];
 extern char g_FtString00494A50[11][9];
 extern char *g_FtString00494AB4;
 extern char g_FtString00497270[32];
@@ -148,7 +148,7 @@ extern unsigned char g_FtObservedAbsoluteData_005532D0[28];
 extern long g_PerCarRecordProcessed[8]; /* 0x00553010 */
 extern unsigned char g_FtObservedAbsoluteData_0058A434[8];
 extern unsigned char g_FtObservedAbsoluteData_0058C8A8[4];
-extern char g_FtTrackDirectoryPrefix[64];
+extern char g_track_directory_prefix[64];
 extern int sprintf(char *buffer, const char *format, ...);
 extern int ft_diag_debug_log(const char *format, ...);
 extern FtAddress32 ft_platform_create_named_memory_arena(const char *name);
@@ -167,19 +167,19 @@ extern long ft_scene_allocate_world_spatial_object(
     long radius,
     long field_24);
 extern unsigned char g_FtObservedAbsoluteData_00525E44[4];
-extern char g_FtTrackLevelName[12];
+extern char g_track_level_name[12];
 extern unsigned char g_FtObservedAbsoluteData_0058A450[16];
-extern long g_FtGhostPlaybackCarIndex;
-extern FtAddress32 g_FtGhostObjectTransforms;
-extern FtAddress32 g_FtCarMeshAssetTableAnchor;
-extern FtAddress32 g_FtGhostWheelMeshTableAnchor[44];
+extern long g_ghost_playback_car_index;
+extern FtAddress32 g_ghost_object_transforms;
+extern FtAddress32 g_car_mesh_asset_table_anchor;
+extern FtAddress32 g_ghost_wheel_mesh_table_anchor[44];
 extern unsigned char g_FtObservedAbsoluteData_00553300[176];
 extern unsigned char g_FtObservedAbsoluteData_005533B0[176];
 extern uint8_t g_FtObservedAbsoluteData_00525E68[44];
 extern unsigned char g_FtOpaqueZeroFillRegion_00525E98[8328];
-extern long g_FtGhostBodyMeshVertexCount[2000];
-extern FtAddress32 g_FtByteBandLookupBase;
-extern FtAddress32 g_FtByteBandLookupArenaIndex;
+extern long g_ghost_body_mesh_vertex_count[2000];
+extern FtAddress32 g_gfx_byte_band_lookup_base;
+extern FtAddress32 g_gfx_byte_band_lookup_arena_index;
 extern long ft_render_graphics_backend_dispatch30(unsigned long state_address);
 extern long ft_gfx_present_frame(void);
 extern long ft_audio_stop_cd_audio_playback(void);
@@ -197,10 +197,10 @@ extern long ft_file_write_exact_file_contents(
     const char *file_name,
     void *destination,
     long byte_count);
-extern unsigned char g_FtGraphicsBackendConfigBlock[768];
+extern unsigned char g_graphics_backend_config_block[768];
 extern FtAddress32 g_FtSessionTrackedAllocationByOffset525E94;
 extern long g_FtRaceModeByOffset552F10;
-extern FtAddress32 g_FtFrameBuffer;
+extern FtAddress32 g_frame_buffer;
 
 
 /* Session control, persistence and simulation views. */
@@ -219,19 +219,19 @@ extern int32_t ft_platform_shutdown_joystick_input(void);
 
 extern int32_t ft_diag_shutdown_debug_log(void);
 
-extern int32_t g_FtFrameRateSampleTotal;
+extern int32_t g_frame_rate_sample_total;
 
-extern int32_t g_FtFrameRateSampleCount;
+extern int32_t g_frame_rate_sample_count;
 
-extern uint32_t g_FtShutdownRendererHandles[4];
+extern uint32_t g_app_shutdown_renderer_handles[4];
 
-extern uint32_t g_FtAdditionalShutdownRendererHandle;
+extern uint32_t g_app_additional_shutdown_renderer_handle;
 
-extern int32_t g_FtCurrentFrameRate;
+extern int32_t g_app_current_frame_rate;
 
-extern double g_FtRaceElapsedSeconds;
+extern double g_race_elapsed_seconds;
 
-extern double g_FtPreviousScaledFrameClock;
+extern double g_app_previous_scaled_frame_clock;
 
 #pragma pack(push, 4)
 typedef struct FtRaceTimingCarPartial {
@@ -254,7 +254,7 @@ extern long ft_gfx_configure_race_graphics_mode(void);
 
 extern double g_FtRaceControlTimeValueByOffset552E48;
 
-extern double g_FtSimulationFrameDelta;
+extern double g_app_simulation_frame_delta;
 
 #pragma pack(push, 4)
 typedef struct FtRaceParticipantControlPartial {
@@ -265,7 +265,7 @@ typedef struct FtRaceParticipantControlPartial {
 #pragma pack(pop)
 
 
-extern int32_t g_FtActiveRaceParticipantIndex;
+extern int32_t g_app_active_race_participant_index;
 
 #pragma pack(push, 4)
 typedef struct FtRaceCarState20EA0 {
@@ -279,13 +279,13 @@ typedef struct FtRaceCarState20EA0 {
 
 
 
-extern double g_FtDynamicWorldObjectDistanceGateValue;
+extern double g_dynamic_world_object_distance_gate_value;
 
 
-extern long g_FtMode7OutputFlag;
+extern long g_game_mode7_output_flag;
 
 
-extern long g_FtPendingMultiplayerParticipantIndex;
+extern long g_app_pending_multiplayer_participant_index;
 
 extern long g_FtSelectedCdTrackNumberByOffset552E54;
 
@@ -293,24 +293,24 @@ extern long g_FtObservedAbsoluteData_00552F18;
 
 extern long g_FtRaceParticipantCountByOffset552F28;
 
-extern long g_FtFrameWidth;
+extern long g_frame_width;
 
-extern long g_FtHostQuitNotificationAge;
+extern long g_app_host_quit_notification_age;
 
 extern uint8_t g_FtObservedAbsoluteData_00563C14[8];
 
-extern long g_FtFrameHeight;
+extern long g_frame_height;
 
 
-extern long g_FtHostRestartNotificationAge;
+extern long g_app_host_restart_notification_age;
 
-extern long g_FtMode7ConfirmEnabled;
+extern long g_game_mode7_confirm_enabled;
 
 extern long g_FtObservedAbsoluteData_00563D8C;
 
 extern long g_FtObservedAbsoluteData_00563DBC;
 
-extern long g_FtCarSoundReferenceVariant;
+extern long g_car_sound_reference_variant;
 
 
 extern long ft_platform_get_keyboard_key_state(long key_code);
@@ -433,15 +433,15 @@ extern int _ftol(void);
 
 extern unsigned char g_FtObservedInitializedBlock_004929F8[232];
 
-extern FtAddress32 g_FtWorldObjectComponentTable;
+extern FtAddress32 g_world_object_component_table;
 
-extern FtAddress32 g_FtCarMotionBase;
+extern FtAddress32 g_car_motion_base;
 
-extern FtAddress32 g_FtCarAuxiliaryStateBase;
+extern FtAddress32 g_car_auxiliary_state_base;
 
 extern long g_FtObservedAbsoluteData_005C53A8;
 
-extern unsigned char *g_FtWorldRendererState;
+extern unsigned char *g_world_renderer_state;
 
 extern void ft_sim_change_car_mesh_for_state(long car_index, long value);
 
@@ -505,7 +505,7 @@ typedef struct FtRaceEliminationParticipant23620 {
 #pragma pack(pop)
 
 
-extern long g_FtObservedCarSwitchDelay;
+extern long g_app_observed_car_switch_delay;
 
 extern long g_FtDynamicEffectCommand[25];
 
@@ -538,7 +538,7 @@ void ft_app_update_race_cars(double delta);
 void ft_app_handle_race_elimination(void);
 void ft_app_emit_car_recovery_sound_and_particles(long car_index);
 
-extern long g_FtApplicationClockMilliseconds;
+extern long g_application_clock_milliseconds;
 extern long g_FtInitializationStatusByOffset54F970;
 #endif
 
@@ -581,9 +581,9 @@ void ft_app_update_participant_speed_range_flags(void);
 void ft_app_update_race_participant_rankings(void);
 void ft_app_update_eligible_car_race_times(void);
 void ft_app_record_active_car_ghost_frame(void);
-extern int32_t g_FtParticipant0SpeedRangeFlag;
-extern int32_t g_FtParticipant1SpeedRangeFlag;
-extern int32_t g_FtRaceSpeedRangeRuleMode;
+extern int32_t g_sim_participant0_speed_range_flag;
+extern int32_t g_sim_participant1_speed_range_flag;
+extern int32_t g_race_speed_range_rule_mode;
 extern long g_FtRaceParticipantCountByOffset5287F8;
 extern unsigned char g_FtObservedAbsoluteData_0058C3B0[4];
 extern unsigned char g_FtObservedInitializedBlock_00497290[32];

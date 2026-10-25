@@ -242,6 +242,6 @@ double ft_sim_evaluate_quantized_curve(double value)
     int32_t index;
 
     index = (int32_t)(value * 200.0);
-    return (double)g_FtQuantizedCurveLookup[index] *
+    return (double)g_app_quantized_curve_lookup[index] *
         0.005;
 }

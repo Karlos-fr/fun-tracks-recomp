@@ -35,28 +35,28 @@ typedef struct FtWorldSpatialMeshSource {
     int mode;
 } FtWorldSpatialMeshSource;
 
-#define FT_NESTED_RECORD_TABLE g_FtNestedAllocationRecordTable
-#define FT_NESTED_RECORD_COUNT g_FtNestedAllocationRecordCount
-#define FT_NESTED_RECORDS g_FtNestedAllocationRecordTable
+#define FT_NESTED_RECORD_TABLE g_app_nested_allocation_record_table
+#define FT_NESTED_RECORD_COUNT g_app_nested_allocation_record_count
+#define FT_NESTED_RECORDS g_app_nested_allocation_record_table
 #define FT_CURRENT_NESTED_RECORD FT_NESTED_RECORDS[FT_NESTED_RECORD_COUNT]
-#define FT_CURRENT_NESTED_RECORD_PLAIN g_FtNestedAllocationRecordTable[g_FtNestedAllocationRecordCount]
+#define FT_CURRENT_NESTED_RECORD_PLAIN g_app_nested_allocation_record_table[g_app_nested_allocation_record_count]
 #define FT_NESTED_RECORD_AT_OFFSET(byte_offset) \
     (*(FtNestedAllocationRecord **)((char *)FT_NESTED_RECORD_TABLE + (unsigned int)(byte_offset)))
 
 /* Defined by the world scene file (0x005C5390). */
-extern FtAddress32 g_FtWorldSpatialFreeList;
+extern FtAddress32 g_world_spatial_free_list;
 /* Defined by the palette file (its first datum, 0x0047C67C). */
-extern FtAddress32 g_FtSecondarySignedSquareLookupCenterPointer;
+extern FtAddress32 g_gfx_secondary_signed_square_lookup_center_pointer;
 
-// GLOBAL: FUNWIN 0x0047C044
-FtNestedAllocationRecord **g_FtNestedAllocationRecordTable = 0;
-// GLOBAL: FUNWIN 0x0047C048
-int g_FtNestedAllocationRecordCount = 0;
+/* Origine : 0x0047C044 g_FtNestedAllocationRecordTable. */
+FtNestedAllocationRecord **g_app_nested_allocation_record_table = 0;
+/* Origine : 0x0047C048 g_FtNestedAllocationRecordCount. */
+int g_app_nested_allocation_record_count = 0;
 
 /* Squares of -299..299. The code addresses the table from its centre
  * (index 299, 0x005C3AA0) and writes both halves from there. */
-// GLOBAL: FUNWIN 0x005C35F4
-int g_FtSecondarySignedSquareLookupCenter[599];
+/* Origine : 0x005C35F4 g_FtSecondarySignedSquareLookupCenter. */
+int g_app_secondary_signed_square_lookup_center[599];
 
 /* Origine : 0x00401850 ReleaseNestedAllocationRecordTable. */
 /*
@@ -70,29 +70,29 @@ void ft_app_release_nested_allocation_record_table(void)
     int record_index;
     int allocation_index;
 
-    if (g_FtNestedAllocationRecordCount != 0 && g_FtNestedAllocationRecordTable != 0) {
-        for (record_index = 0; record_index < g_FtNestedAllocationRecordCount; record_index++) {
+    if (g_app_nested_allocation_record_count != 0 && g_app_nested_allocation_record_table != 0) {
+        for (record_index = 0; record_index < g_app_nested_allocation_record_count; record_index++) {
             for (allocation_index = 0;
-                 allocation_index < g_FtNestedAllocationRecordTable[record_index]->allocation_count;
+                 allocation_index < g_app_nested_allocation_record_table[record_index]->allocation_count;
                  allocation_index++) {
-                if (g_FtNestedAllocationRecordTable[record_index]->object_lists[allocation_index] != NULL) {
-                    free(g_FtNestedAllocationRecordTable[record_index]->object_lists[allocation_index]);
+                if (g_app_nested_allocation_record_table[record_index]->object_lists[allocation_index] != NULL) {
+                    free(g_app_nested_allocation_record_table[record_index]->object_lists[allocation_index]);
                 }
             }
-            if (g_FtNestedAllocationRecordTable[record_index]->coordinate_pairs != 0) {
-                free((void *)(uintptr_t)g_FtNestedAllocationRecordTable[record_index]->coordinate_pairs);
+            if (g_app_nested_allocation_record_table[record_index]->coordinate_pairs != 0) {
+                free((void *)(uintptr_t)g_app_nested_allocation_record_table[record_index]->coordinate_pairs);
             }
-            if (g_FtNestedAllocationRecordTable[record_index]->frame_values != 0) {
-                free((void *)(uintptr_t)g_FtNestedAllocationRecordTable[record_index]->frame_values);
+            if (g_app_nested_allocation_record_table[record_index]->frame_values != 0) {
+                free((void *)(uintptr_t)g_app_nested_allocation_record_table[record_index]->frame_values);
             }
-            if (g_FtNestedAllocationRecordTable[record_index] != NULL) {
-                free(g_FtNestedAllocationRecordTable[record_index]);
+            if (g_app_nested_allocation_record_table[record_index] != NULL) {
+                free(g_app_nested_allocation_record_table[record_index]);
             }
         }
-        free(g_FtNestedAllocationRecordTable);
-        g_FtNestedAllocationRecordTable = NULL;
+        free(g_app_nested_allocation_record_table);
+        g_app_nested_allocation_record_table = NULL;
     }
-    g_FtNestedAllocationRecordCount = 0;
+    g_app_nested_allocation_record_count = 0;
 }
 
 
@@ -108,29 +108,29 @@ void ft_app_release_session_resource_collection(void)
     int record_index;
     int allocation_index;
 
-    if (g_FtNestedAllocationRecordCount != 0 && g_FtNestedAllocationRecordTable != 0) {
-        for (record_index = 0; record_index < g_FtNestedAllocationRecordCount; record_index++) {
+    if (g_app_nested_allocation_record_count != 0 && g_app_nested_allocation_record_table != 0) {
+        for (record_index = 0; record_index < g_app_nested_allocation_record_count; record_index++) {
             for (allocation_index = 0;
-                 allocation_index < g_FtNestedAllocationRecordTable[record_index]->allocation_count;
+                 allocation_index < g_app_nested_allocation_record_table[record_index]->allocation_count;
                  allocation_index++) {
-                if (g_FtNestedAllocationRecordTable[record_index]->object_lists[allocation_index] != NULL) {
-                    free(g_FtNestedAllocationRecordTable[record_index]->object_lists[allocation_index]);
+                if (g_app_nested_allocation_record_table[record_index]->object_lists[allocation_index] != NULL) {
+                    free(g_app_nested_allocation_record_table[record_index]->object_lists[allocation_index]);
                 }
             }
-            if (g_FtNestedAllocationRecordTable[record_index]->coordinate_pairs != 0) {
-                free((void *)(uintptr_t)g_FtNestedAllocationRecordTable[record_index]->coordinate_pairs);
+            if (g_app_nested_allocation_record_table[record_index]->coordinate_pairs != 0) {
+                free((void *)(uintptr_t)g_app_nested_allocation_record_table[record_index]->coordinate_pairs);
             }
-            if (g_FtNestedAllocationRecordTable[record_index]->frame_values != 0) {
-                free((void *)(uintptr_t)g_FtNestedAllocationRecordTable[record_index]->frame_values);
+            if (g_app_nested_allocation_record_table[record_index]->frame_values != 0) {
+                free((void *)(uintptr_t)g_app_nested_allocation_record_table[record_index]->frame_values);
             }
-            if (g_FtNestedAllocationRecordTable[record_index] != NULL) {
-                free(g_FtNestedAllocationRecordTable[record_index]);
+            if (g_app_nested_allocation_record_table[record_index] != NULL) {
+                free(g_app_nested_allocation_record_table[record_index]);
             }
         }
-        free(g_FtNestedAllocationRecordTable);
-        g_FtNestedAllocationRecordTable = NULL;
+        free(g_app_nested_allocation_record_table);
+        g_app_nested_allocation_record_table = NULL;
     }
-    g_FtNestedAllocationRecordCount = 0;
+    g_app_nested_allocation_record_count = 0;
 }
 
 
@@ -200,16 +200,16 @@ void ft_app_build_nested_allocation_record_from_level_mesh(unsigned int *mesh_re
     unsigned int accepted_count;
 
     /* Grow the record table by one slot and copy the previous pointers. */
-    old_table = g_FtNestedAllocationRecordTable;
-    g_FtNestedAllocationRecordTable = (FtNestedAllocationRecord **)malloc((unsigned int)g_FtNestedAllocationRecordCount * sizeof(FtAddress32) + sizeof(FtAddress32));
+    old_table = g_app_nested_allocation_record_table;
+    g_app_nested_allocation_record_table = (FtNestedAllocationRecord **)malloc((unsigned int)g_app_nested_allocation_record_count * sizeof(FtAddress32) + sizeof(FtAddress32));
 
-    entry_count = g_FtNestedAllocationRecordCount;
+    entry_count = g_app_nested_allocation_record_count;
     record_index = 0;
     if (entry_count > record_index) {
         do {
             ((FtAddress32 *)(uintptr_t)FT_NESTED_RECORD_TABLE)[record_index] = ((FtAddress32 *)(uintptr_t)old_table)[record_index];
             ++record_index;
-        } while (g_FtNestedAllocationRecordCount > record_index);
+        } while (g_app_nested_allocation_record_count > record_index);
     }
 
     FT_CURRENT_NESTED_RECORD = (FtNestedAllocationRecord *)malloc(sizeof(FtNestedAllocationRecord));
@@ -218,7 +218,7 @@ void ft_app_build_nested_allocation_record_from_level_mesh(unsigned int *mesh_re
     entry_count = ft_app_initialize_nested_allocation_record_and_count_mesh_entries(mesh_record);
     FT_CURRENT_NESTED_RECORD->object_lists = (void **)malloc((unsigned int)entry_count * sizeof(FtAddress32));
     FT_CURRENT_NESTED_RECORD->coordinate_pairs = (FtAddress32)(uintptr_t)malloc((unsigned int)entry_count * 2 * sizeof(int));
-    FT_NESTED_RECORDS[g_FtNestedAllocationRecordCount]->frame_values = (FtAddress32)(uintptr_t)malloc((unsigned int)entry_count * sizeof(unsigned int));
+    FT_NESTED_RECORDS[g_app_nested_allocation_record_count]->frame_values = (FtAddress32)(uintptr_t)malloc((unsigned int)entry_count * sizeof(unsigned int));
     FT_CURRENT_NESTED_RECORD->allocation_count = 0;
     source_address = (FtAddress32)(uintptr_t)FT_CURRENT_NESTED_RECORD;
     ((FtNestedAllocationRecord *)(uintptr_t)source_address)->frame_slots[0] = 1;
@@ -236,9 +236,9 @@ void ft_app_build_nested_allocation_record_from_level_mesh(unsigned int *mesh_re
             masked_value = *(int *)(entry_cursor + 16) & (int)0xFFFFC000u;
             ((int *)(uintptr_t)FT_CURRENT_NESTED_RECORD->coordinate_pairs)[entry_index * 2] = masked_value;
             masked_value = *(int *)(entry_cursor + 20) & (int)0xFFFFC000u;
-            ((int *)(uintptr_t)FT_NESTED_RECORDS[g_FtNestedAllocationRecordCount]->coordinate_pairs)[entry_index * 2 + 1] = masked_value;
+            ((int *)(uintptr_t)FT_NESTED_RECORDS[g_app_nested_allocation_record_count]->coordinate_pairs)[entry_index * 2 + 1] = masked_value;
             masked_value = *(int *)(entry_cursor + 40) & (int)0xFFFF0000u;
-            ((unsigned int *)(uintptr_t)FT_NESTED_RECORDS[g_FtNestedAllocationRecordCount]->frame_values)[entry_index] = (unsigned int)masked_value;
+            ((unsigned int *)(uintptr_t)FT_NESTED_RECORDS[g_app_nested_allocation_record_count]->frame_values)[entry_index] = (unsigned int)masked_value;
             ++FT_CURRENT_NESTED_RECORD_PLAIN->allocation_count;
             entry_cursor += sizeof(FtLevelMeshEntry);
             ++entry_index;
@@ -268,7 +268,7 @@ void ft_app_build_nested_allocation_record_from_level_mesh(unsigned int *mesh_re
             if (!duplicate) {
                 /* The spatial free list holds at most 100000 pointers and ends on -1. */
                 for (previous_index = 0; previous_index < 100000; previous_index++) {
-                    source_address = ((FtAddress32 *)(uintptr_t)g_FtWorldSpatialFreeList)[previous_index];
+                    source_address = ((FtAddress32 *)(uintptr_t)g_world_spatial_free_list)[previous_index];
                     if (source_address == (FtAddress32)-1) break;
                     if (FT_SPATIAL_SOURCE->mesh_record && FT_SPATIAL_SOURCE->mode == mode)
                         accepted_count = ft_app_advance_output_cursor_for_accepted_mesh_entries(accepted_count, (unsigned int *)(uintptr_t)FT_SPATIAL_SOURCE->mesh_record,
@@ -292,7 +292,7 @@ void ft_app_build_nested_allocation_record_from_level_mesh(unsigned int *mesh_re
             }
             if (!duplicate) {
                 for (previous_index = 0; previous_index < 100000; previous_index++) {
-                    source_address = ((FtAddress32 *)(uintptr_t)g_FtWorldSpatialFreeList)[previous_index];
+                    source_address = ((FtAddress32 *)(uintptr_t)g_world_spatial_free_list)[previous_index];
                     if (source_address == (FtAddress32)-1) break;
                     if (FT_SPATIAL_SOURCE->mesh_record && FT_SPATIAL_SOURCE->mode == mode)
                         output_cursor = ft_app_collect_accepted_mesh_entries(output_cursor, (unsigned int *)(uintptr_t)FT_SPATIAL_SOURCE->mesh_record,
@@ -304,7 +304,7 @@ void ft_app_build_nested_allocation_record_from_level_mesh(unsigned int *mesh_re
             *(FtAddress32 *)(uintptr_t)output_cursor = 0;
         }
         /* The record only counts when it holds at least one entry. */
-        ++g_FtNestedAllocationRecordCount;
+        ++g_app_nested_allocation_record_count;
     }
 #undef FT_CURRENT_RECORD
 #undef FT_CURRENT_FRAME_VALUES
@@ -334,7 +334,7 @@ int ft_app_initialize_nested_allocation_record_and_count_mesh_entries(
 
     FT_NESTED_RECORDS[FT_NESTED_RECORD_COUNT]->allocation_count = 0;
     records = FT_NESTED_RECORDS;
-    records[g_FtNestedAllocationRecordCount]->frame_slots[0] = 1;
+    records[g_app_nested_allocation_record_count]->frame_slots[0] = 1;
     FT_NESTED_RECORDS[FT_NESTED_RECORD_COUNT]->frame_slots[1] = 0;
 
     entry_index = 0;
@@ -662,22 +662,22 @@ void ft_app_initialize_secondary_signed_square_lookup_table(void)
     int index;
     int *center;
 
-    center = &g_FtSecondarySignedSquareLookupCenter[299];
-    if ((int *)(uintptr_t)g_FtSecondarySignedSquareLookupCenterPointer
+    center = &g_app_secondary_signed_square_lookup_center[299];
+    if ((int *)(uintptr_t)g_gfx_secondary_signed_square_lookup_center_pointer
             != center) {
-        g_FtSecondarySignedSquareLookupCenterPointer =
+        g_gfx_secondary_signed_square_lookup_center_pointer =
             (FtAddress32)(uintptr_t)center;
         index = 0;
         do {
             byte_offset = (unsigned int)index * sizeof(int);
             *(int *)(uintptr_t)(
-                byte_offset + g_FtSecondarySignedSquareLookupCenterPointer) =
+                byte_offset + g_gfx_secondary_signed_square_lookup_center_pointer) =
                     index * index;
             *(int *)(uintptr_t)(
-                g_FtSecondarySignedSquareLookupCenterPointer - byte_offset) =
+                g_gfx_secondary_signed_square_lookup_center_pointer - byte_offset) =
                     *(int *)(uintptr_t)(
                         byte_offset
-                        + g_FtSecondarySignedSquareLookupCenterPointer);
+                        + g_gfx_secondary_signed_square_lookup_center_pointer);
             ++index;
         } while (index < 300);
     }

@@ -1,14 +1,14 @@
 /* DirectPlay data storage; original ownership retained during code regrouping. */
 #include "application/directplay.h"
 
-// GLOBAL: FUNWIN 0x0050F8D8
-unsigned long g_FtEnumeratedDirectPlayPlayerIds[23];
+/* Origine : 0x0050F8D8 g_FtEnumeratedDirectPlayPlayerIds. */
+unsigned long g_app_enumerated_direct_play_player_ids[23];
 
-// GLOBAL: FUNWIN 0x0050F988
-long g_FtEnumeratedDirectPlayPlayerActive[23];
+/* Origine : 0x0050F988 g_FtEnumeratedDirectPlayPlayerActive. */
+long g_app_enumerated_direct_play_player_active[23];
 
-// GLOBAL: FUNWIN 0x0050F9F0
-unsigned char g_FtEnumeratedDirectPlayPlayerNames[23 * 100];
+/* Origine : 0x0050F9F0 g_FtEnumeratedDirectPlayPlayerNames. */
+unsigned char g_app_enumerated_direct_play_player_names[23 * 100];
 
-// GLOBAL: FUNWIN 0x00510BEC
-long g_FtEnumeratedDirectPlayPlayerCount;
+/* Origine : 0x00510BEC g_FtEnumeratedDirectPlayPlayerCount. */
+long g_app_enumerated_direct_play_player_count;

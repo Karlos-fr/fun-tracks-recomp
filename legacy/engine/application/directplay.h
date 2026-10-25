@@ -264,15 +264,15 @@ enum {
     FT_CB_RESETCONTENT = 331
 };
 
-extern long g_FtActiveDirectPlayPlayerFlags[23];
+extern long g_net_active_direct_play_player_flags[23];
 
-extern unsigned long g_FtDirectPlayLocalPlayerId;
+extern unsigned long g_direct_play_local_player_id;
 
-extern unsigned long g_FtActiveDirectPlayPlayerIds[23];
+extern unsigned long g_net_active_direct_play_player_ids[23];
 
-extern long g_FtLastDiagnosticLine;
+extern long g_diag_last_diagnostic_line;
 
-extern FtDirectPlayPartial *g_FtDirectPlayInterface;
+extern FtDirectPlayPartial *g_direct_play_interface;
 
 extern FT_DLLIMPORT FtAddress32 FT_STDCALL GlobalFree(FtAddress32 memory);
 
@@ -309,13 +309,13 @@ extern FtAddress32 g_FtObservedAbsoluteData_0050F9E8;
 
 extern long g_FtObservedAbsoluteData_004BAB00;
 
-extern long g_FtEnumeratedDirectPlayPlayerCount;
+extern long g_app_enumerated_direct_play_player_count;
 
-extern unsigned char g_FtEnumeratedDirectPlayPlayerNames[23 * 100];
+extern unsigned char g_app_enumerated_direct_play_player_names[23 * 100];
 
-extern long g_FtEnumeratedDirectPlayPlayerActive[23];
+extern long g_app_enumerated_direct_play_player_active[23];
 
-extern unsigned long g_FtEnumeratedDirectPlayPlayerIds[23];
+extern unsigned long g_app_enumerated_direct_play_player_ids[23];
 
 extern FT_DLLIMPORT long FT_STDCALL EndDialog(
     FtAddress32 dialog,
@@ -328,13 +328,13 @@ extern FT_DLLIMPORT long FT_STDCALL DialogBoxParamA(
     FtDialogProcedure dialog_procedure,
     FtAddress32 init_parameter);
 
-extern unsigned char g_FtActiveDirectPlayPlayerRecords[2300];
+extern unsigned char g_net_active_direct_play_player_records[2300];
 
 extern unsigned char g_FtObservedAbsoluteData_0050F860[20];
 
 extern long g_FtObservedAbsoluteData_0050F80C;
 
-extern long g_FtActiveDirectPlayPlayerCount;
+extern long g_net_active_direct_play_player_count;
 
 /* Défini dans directplay.c (absent du dxguid.lib du SDK Windows actuel). */
 extern const FtGuid IID_IDirectPlay2A;
@@ -347,18 +347,18 @@ extern FT_DLLIMPORT int FT_STDCALL GetDlgItemTextA(
     char *text,
     int text_capacity);
 
-extern const FtGuid *g_FtDirectPlayApplicationGuidPointer;
+extern const FtGuid *g_direct_play_application_guid_pointer;
 
 extern const FtGuid g_FtDirectPlayApplicationGuid;
 
-extern FtAddress32 g_FtApplicationInstanceHandle;
+extern FtAddress32 g_application_instance_handle;
 
 extern long g_FtDirectPlayStateByOffset4BAAF4;
 
 extern long g_FtDirectPlayStateByOffset4BAAF0;
 
 /* Destination of the name copy; the complete storage boundary is unproven. */
-extern char g_FtDirectPlayPlayerNameBuffer[];
+extern char g_direct_play_player_name_buffer[];
 
 long ft_net_send_direct_play_message(
     long destination_player_index,

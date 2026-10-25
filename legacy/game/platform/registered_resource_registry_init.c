@@ -2,8 +2,8 @@
 
 /* Established data owner; routine bodies are in memory_resource_management.c. */
 
-// GLOBAL: FUNWIN 0x00511230
-unsigned short g_FtRegisteredMemoryResourceFreeIndices[200];
+/* Origine : 0x00511230 g_FtRegisteredMemoryResourceFreeIndices. */
+unsigned short g_sys_registered_memory_resource_free_indices[200];
 
-// GLOBAL: FUNWIN 0x00512040
-short g_FtRegisteredMemoryResourceFreeIndexCursor;
+/* Origine : 0x00512040 g_FtRegisteredMemoryResourceFreeIndexCursor. */
+short g_sys_registered_memory_resource_free_index_cursor;

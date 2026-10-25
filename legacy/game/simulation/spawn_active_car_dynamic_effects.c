@@ -36,18 +36,18 @@ void SpawnActiveCarDynamicEffects(void)
     FtDynamicEffectCarMotionPartial *motion;
     FtDynamicEffectCarStatePartial *car;
 
-    initial_gate = (long)fmod(g_FtGhostFrameTime, 3.0);
+    initial_gate = (long)fmod(g_ghost_frame_time, 3.0);
     if (initial_gate != 0) {
         return;
     }
 
     if (!((double)ft_math_draw_random_unit() * 160.0 >
-            FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_MOTION_BASE[g_FtActiveRaceParticipantIndex].field_098 *
+            FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_MOTION_BASE[g_app_active_race_participant_index].field_098 *
             3.6)) {
         goto second_effect_path;
     }
 
-    active_index = g_FtActiveRaceParticipantIndex;
+    active_index = g_app_active_race_participant_index;
     car = &FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_STATE_BASE[active_index];
     if (car->state_5a8 != 1) {
         goto second_effect_path;
@@ -66,7 +66,7 @@ void SpawnActiveCarDynamicEffects(void)
 
     current_value = (double)ft_math_draw_random_unit() * 1024.0;
     current_value = current_value - (((512.0)));
-    active_index = g_FtActiveRaceParticipantIndex;
+    active_index = g_app_active_race_participant_index;
     car = &FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_STATE_BASE[active_index];
     command->velocity_z_18 = (long)(current_value + car->field_028 * 921.6);
     command->field_1c = scale_400;
@@ -81,7 +81,7 @@ void SpawnActiveCarDynamicEffects(void)
     command->field_3c = -25;
     /* The index is read again here, after the fixed stores: MSVC 4.2 then
      * loads it straight into the car-address register (original size). */
-    car = &FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_STATE_BASE[g_FtActiveRaceParticipantIndex];
+    car = &FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_STATE_BASE[g_app_active_race_participant_index];
     /* Fixed-command stores keep MSVC 4.2 from interleaving these writes
      * differently with the final car-address calculation. */
     FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND->field_40 = -50;
@@ -99,12 +99,12 @@ second_effect_path:
     }
 
     if (!((double)ft_math_draw_random_unit() * 160.0 >
-            FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_MOTION_BASE[g_FtActiveRaceParticipantIndex].field_098 *
+            FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_MOTION_BASE[g_app_active_race_participant_index].field_098 *
             3.6)) {
         return;
     }
 
-    active_index = g_FtActiveRaceParticipantIndex;
+    active_index = g_app_active_race_participant_index;
     car = &FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_STATE_BASE[active_index];
     if (car->state_5a8 != 1) {
         return;
@@ -122,7 +122,7 @@ second_effect_path:
     command->velocity_y_14 = scale_400;
 
     current_value = (double)ft_math_draw_random_unit() * 1024.0;
-    active_index = g_FtActiveRaceParticipantIndex;
+    active_index = g_app_active_race_participant_index;
     car = &FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_STATE_BASE[active_index];
     current_value -= (((512.0)));
     command->velocity_z_18 = (long)(current_value + car->field_028 * 921.6);
@@ -138,7 +138,7 @@ second_effect_path:
     command->field_3c = -25;
     /* The index is read again here, after the fixed stores: MSVC 4.2 then
      * loads it straight into the car-address register (original size). */
-    car = &FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_STATE_BASE[g_FtActiveRaceParticipantIndex];
+    car = &FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_STATE_BASE[g_app_active_race_participant_index];
     /* Same fixed-command stores as the first path. */
     FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND->field_40 = -50;
     FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND->field_44 = -22;

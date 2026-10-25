@@ -12,19 +12,19 @@ void ft_app_load_level_surface(void);
 int ft_app_load_level_data_bundle(void);
 
 /* Existing storage owners remain separate until their layouts are proven. */
-extern FtAddress32 g_FtCarStateBase;
-extern FtAddress32 g_FtCarMotionBase;
-extern FtAddress32 g_FtCarWorldObjectBase;
+extern FtAddress32 g_car_state_base;
+extern FtAddress32 g_car_motion_base;
+extern FtAddress32 g_car_world_object_base;
 extern FtAddress32 g_FtColorLookupTableByOffset525E64;
 extern long g_FtRaceModeByOffset55306C;
 extern FtAddress32 g_FtRaceLargeWorkBufferByOffset563D40;
 extern FtAddress32 g_FtRaceSmallWorkBufferBByOffset563D88;
 extern FtAddress32 g_FtRaceSmallWorkBufferAByOffset563D90;
 extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
-extern FtAddress32 g_FtRaceParticipantBase;
-extern FtAddress32 g_FtLevelColorFileBuffer;
+extern FtAddress32 g_race_participant_base;
+extern FtAddress32 g_level_color_file_buffer;
 extern FtAddress32 g_FtRenderDataByOffset5C43C0;
-extern FtAddress32 g_FtLevelShadowData;
+extern FtAddress32 g_level_shadow_data;
 
 #endif
 
@@ -46,28 +46,28 @@ extern int sprintf(char *destination, const char *format, ...);
 
 extern char *g_FtObservedPointer_00494AB8;
 extern long g_FtCdTrackSelectionByOffset527F6C;
-extern long g_FtSelectedTrackIndex;
+extern long g_app_selected_track_index;
 extern long g_FtSelectedCdTrackNumberByOffset552E54;
-extern char g_FtTrackRegionName[128];
-extern long g_FtRaceRenderConfigurationGroup;
+extern char g_track_region_name[128];
+extern long g_race_render_configuration_group;
 extern uint8_t g_FtObservedAbsoluteData_00563C64[12];
 extern long g_FtRaceModeByOffset55306C;
 extern long g_FtRaceModeByOffset552F10;
 extern long g_FtObservedAbsoluteData_00553068;
 extern long g_FtObservedAbsoluteData_00553084;
-extern FtAddress32 g_FtLevelShdAlignedAllocation;
+extern FtAddress32 g_level_shd_aligned_allocation;
 extern long g_FtObservedAbsoluteData_00525E68;
 extern long g_FtObservedAbsoluteData_00552E58;
 extern uint8_t g_FtObservedAbsoluteData_00563BD0[20];
-extern long g_FtOpponentConfigurationIndex;
-extern long g_FtActiveCarCount;
+extern long g_sim_opponent_configuration_index;
+extern long g_sim_active_car_count;
 extern long g_FtObservedAbsoluteData_0054F958;
 extern long g_FtObservedAbsoluteData_00527F20;
 extern long g_FtObservedAbsoluteData_00527F30;
 extern long g_FtObservedAbsoluteData_00563DBC;
 extern uint8_t g_FtObservedAbsoluteData_0058A434[8];
 extern uint8_t g_FtObservedAbsoluteData_0054F988[8];
-extern FtAddress32 g_FtRaceParticipantBase;
+extern FtAddress32 g_race_participant_base;
 extern long g_FtObservedInitializedBlock_00498480[];
 extern unsigned char g_FtObservedAbsoluteData_00497CE8[752];
 extern long g_FtObservedInitializedBlock_00497290[];
@@ -121,12 +121,12 @@ typedef struct FtVehicleSetupCarPartial {
 #pragma pack(pop)
 
 
-extern double g_FtVehicleTuningTable[(FT_VEHICLE_COUNT + 1) * FT_TUNING_VALUES_PER_VEHICLE];
-extern char g_FtVehicleCodeTable[40];
-extern int32_t g_FtComputerVehicleAssignmentTable[40];
-extern int32_t g_FtVehicleSetupValueTable[44];
-extern int32_t g_FtVehicleSetupLookupTable[11];
-extern int32_t g_FtOpponentConfigurationIndex;
+extern double g_sim_vehicle_tuning_table[(FT_VEHICLE_COUNT + 1) * FT_TUNING_VALUES_PER_VEHICLE];
+extern char g_app_vehicle_code_table[40];
+extern int32_t g_sim_computer_vehicle_assignment_table[40];
+extern int32_t g_sim_vehicle_setup_value_table[44];
+extern int32_t g_sim_vehicle_setup_lookup_table[11];
+extern int32_t g_sim_opponent_configuration_index;
 
 void ft_app_configure_race_participant_vehicles(void);
 
@@ -136,10 +136,10 @@ void ft_app_configure_race_participant_vehicles(void);
 #if !defined(FT_RACE_LOADING_IMPLEMENTATION) || defined(FT_RACE_LOADING_ASSET_NAMES)
 #ifndef FUNTRACKS_RACE_LOADING_ASSET_NAMES_H
 #define FUNTRACKS_RACE_LOADING_ASSET_NAMES_H
-extern char g_FtTrackRegionName[128];
-extern int32_t g_FtSelectedTrackIndex;
-extern char g_FtTrackLevelName[12];
-extern char g_FtTrackDirectoryPrefix[64];
+extern char g_track_region_name[128];
+extern int32_t g_app_selected_track_index;
+extern char g_track_level_name[12];
+extern char g_track_directory_prefix[64];
 
 void ft_app_set_selected_track_asset_names(void);
 

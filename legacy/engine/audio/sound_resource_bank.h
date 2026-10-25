@@ -176,7 +176,7 @@ long ft_audio_toggle_pcm_sample_sign_bits(FtSoundSampleBuffer *buffer);
 long ft_audio_build_pcm_delta_magnitude_table(FtSoundSampleBuffer *sample);
 
 /* Storage stays with the existing contiguous global_data_links owner. */
-extern FtAddress32 g_FtSoundResourceBankTableAnchor[8];
+extern FtAddress32 g_sound_resource_bank_table_anchor[8];
 
 
 #endif

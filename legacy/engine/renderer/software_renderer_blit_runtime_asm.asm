@@ -19,12 +19,12 @@ PUBLIC _FtRuntimeRasterizeSoftwareRendererBlitKernel
 EXTERN _FtKernelAddress_00468DA0:NEAR
 EXTERN _InitializeRendererScratchBuffersByOffset51A9D8:NEAR
 EXTERN _InitializeRendererScratchBuffersByOffset51AA5C:NEAR
-EXTERN _g_FtRendererMirrorBuffer:BYTE
-EXTERN _g_FtRendererMirrorPitch:BYTE
-EXTERN _g_FtRendererMirrorViewportBottom:BYTE
-EXTERN _g_FtRendererMirrorViewportLeft:BYTE
-EXTERN _g_FtRendererMirrorViewportRight:BYTE
-EXTERN _g_FtRendererMirrorViewportTop:BYTE
+EXTERN _g_render_mirror_buffer:BYTE
+EXTERN _g_render_mirror_pitch:BYTE
+EXTERN _g_render_mirror_viewport_bottom:BYTE
+EXTERN _g_render_mirror_viewport_left:BYTE
+EXTERN _g_render_mirror_viewport_right:BYTE
+EXTERN _g_render_mirror_viewport_top:BYTE
 _TEXT SEGMENT DWORD PUBLIC FLAT 'CODE'
 ASSUME CS:FLAT, DS:FLAT, ES:FLAT, SS:FLAT
 _FtKernelAddress_00465CC4:
@@ -80,43 +80,43 @@ L00465D1A:
     sub ecx, dword ptr [eax + 4]
     sar ebx, 8
     sar ecx, 8
-    cmp ecx, dword ptr [_g_FtRendererMirrorViewportTop]
+    cmp ecx, dword ptr [_g_render_mirror_viewport_top]
     jge L00465D92
     neg ecx
-    add ecx, dword ptr [_g_FtRendererMirrorViewportTop]
+    add ecx, dword ptr [_g_render_mirror_viewport_top]
     sub dword ptr [_g_FtSoftwareRendererBlitWorkspace+8], ecx
     jle _FtKernelAddress_00465E98
     shl ecx, 8
     add dword ptr [_g_FtSoftwareRendererBlitWorkspace], ecx
-    mov ecx, dword ptr [_g_FtRendererMirrorViewportTop]
+    mov ecx, dword ptr [_g_render_mirror_viewport_top]
 L00465D92:
     mov edx, ecx
     add edx, dword ptr [_g_FtSoftwareRendererBlitWorkspace+8]
-    sub edx, dword ptr [_g_FtRendererMirrorViewportBottom]
+    sub edx, dword ptr [_g_render_mirror_viewport_bottom]
     jle L00465DAE
     sub dword ptr [_g_FtSoftwareRendererBlitWorkspace+8], edx
     jle _FtKernelAddress_00465E98
 L00465DAE:
-    cmp ebx, dword ptr [_g_FtRendererMirrorViewportLeft]
+    cmp ebx, dword ptr [_g_render_mirror_viewport_left]
     jge L00465DD6
     neg ebx
-    add ebx, dword ptr [_g_FtRendererMirrorViewportLeft]
+    add ebx, dword ptr [_g_render_mirror_viewport_left]
     sub dword ptr [_g_FtSoftwareRendererBlitWorkspace+4], ebx
     jle _FtKernelAddress_00465E98
     add dword ptr [_g_FtSoftwareRendererBlitWorkspace], ebx
-    mov ebx, dword ptr [_g_FtRendererMirrorViewportLeft]
+    mov ebx, dword ptr [_g_render_mirror_viewport_left]
 L00465DD6:
     mov edx, ebx
     add edx, dword ptr [_g_FtSoftwareRendererBlitWorkspace+4]
-    sub edx, dword ptr [_g_FtRendererMirrorViewportRight]
+    sub edx, dword ptr [_g_render_mirror_viewport_right]
     jle L00465DF2
     sub dword ptr [_g_FtSoftwareRendererBlitWorkspace+4], edx
     jle _FtKernelAddress_00465E98
 L00465DF2:
-    imul ecx, dword ptr [_g_FtRendererMirrorPitch]
+    imul ecx, dword ptr [_g_render_mirror_pitch]
     mov eax, dword ptr [esi + 8]
     add ebx, ecx
-    add ebx, dword ptr [_g_FtRendererMirrorBuffer]
+    add ebx, dword ptr [_g_render_mirror_buffer]
     mov edi, ebx
     mov ebx, dword ptr [eax + 1Ch]
     mov ebp, dword ptr [_g_FtSoftwareRendererBlitWorkspace+8]
@@ -163,7 +163,7 @@ L00465E71:
 L00465E80:
     mov byte ptr [edi], ah
 L00465E82:
-    mov eax, dword ptr [_g_FtRendererMirrorPitch]
+    mov eax, dword ptr [_g_render_mirror_pitch]
     add esi, 100h
     add edi, eax
     dec ebp

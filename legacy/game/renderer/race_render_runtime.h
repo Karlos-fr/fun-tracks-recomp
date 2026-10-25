@@ -2,14 +2,14 @@
 #define FUNTRACKS_RACE_RENDER_RUNTIME_H
 #include "base_types.h"
 #include "renderer/software_render_parameters.h"
-extern FtAddress32 g_FtFrameBuffer;
-extern uint32_t g_FtFrameHeight;
-extern FtAddress32 g_FtLevelColorFileBuffer;
-extern uint32_t g_FtFrameWidth;
+extern FtAddress32 g_frame_buffer;
+extern uint32_t g_frame_height;
+extern FtAddress32 g_level_color_file_buffer;
+extern uint32_t g_frame_width;
 
-extern FtAddress32 g_FtWorldRecordPoolBase;
-extern FtAddress32 g_FtRenderCommandWriteCursor;
-extern FtAddress32 g_FtLevelShadowData;
+extern FtAddress32 g_world_record_pool_base;
+extern FtAddress32 g_render_command_write_cursor;
+extern FtAddress32 g_level_shadow_data;
 
 #pragma pack(push,4)
 typedef struct FtRenderAuxRecord {
@@ -24,15 +24,15 @@ typedef struct FtModeSettings {
 typedef struct FtLevelInfo { int32_t unknown00, palette_factor; } FtLevelInfo;
 #pragma pack(pop)
 typedef char AuxSize[(sizeof(FtRenderAuxRecord)==0xc8)?1:-1];
-extern int32_t g_FtGraphicsWidth;
-extern int32_t g_FtActiveCarCount;
-extern FtAddress32 g_FtCarAuxiliaryStateBase;
+extern int32_t g_graphics_width;
+extern int32_t g_sim_active_car_count;
+extern FtAddress32 g_car_auxiliary_state_base;
 extern int32_t g_FtInitializationStatusByOffset54F970;
-extern char g_FtGraphicsErrorBufferAnchor[256];
+extern char g_graphics_error_buffer_anchor[256];
 extern int32_t g_FtRaceModeByOffset55306C;
-extern int32_t g_FtParticipant0SpeedRangeFlag;
+extern int32_t g_sim_participant0_speed_range_flag;
 extern uint8_t g_FtObservedAbsoluteData_0054F988[8];
-extern int32_t g_FtRaceSpeedRangeRuleMode;
+extern int32_t g_race_speed_range_rule_mode;
 extern uint8_t g_FtObservedAbsoluteData_00563C30[12];
 extern int32_t __cdecl ft_render_graphics_backend_dispatch08(void);
 extern int __cdecl sprintf(char *, const char *, ...);
@@ -52,12 +52,12 @@ typedef struct FtViewRecord {
 #pragma pack(pop)
 typedef char ViewSize[(sizeof(FtViewRecord)==0x4c)?1:-1];
 
-extern int32_t g_FtRaceRenderConfigurationGroup;
-extern double g_FtRaceViewScalePairs[8];
+extern int32_t g_race_render_configuration_group;
+extern double g_race_view_scale_pairs[8];
 extern uint8_t g_FtObservedAbsoluteData_005285C4[16];
-extern char g_FtTrackRegionName[128];
+extern char g_track_region_name[128];
 extern int32_t g_FtWorldRenderWidthScaleByOffset552D80;
-extern FtAddress32 g_FtRaceParticipantBase;
+extern FtAddress32 g_race_participant_base;
 extern uint8_t g_FtObservedAbsoluteData_00498458[8];
 extern void __cdecl ft_scene_configure_world_renderer_dimensions(int32_t width, int32_t height);
 extern int32_t __cdecl ft_gfx_initialize_software_rasterizer_for_frame(uint32_t width, uint32_t height, uint32_t context);
@@ -65,7 +65,7 @@ extern void __cdecl ft_diag_debug_log(const char *message);
 #include <stdlib.h>
 extern void __cdecl ft_gfx_submit_empty_software_render_command_stream(void);
 
-/* Same storage as (*(int32_t *)&g_FtFrameWidth); declaration location is part of the tested context. */
+/* Same storage as (*(int32_t *)&g_frame_width); declaration location is part of the tested context. */
 
 extern void InitializeSoftwareRasterizerRegisterKernel(
     uint32_t width,
@@ -91,7 +91,7 @@ extern int32_t ft_platform_release_named_memory_arena(int32_t arena_index);
 extern int sprintf(char *destination, const char *format, ...);
 
 
-extern int32_t g_FtScreenshotSequenceNumber;
+extern int32_t g_app_screenshot_sequence_number;
 
 
 

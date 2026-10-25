@@ -13,12 +13,12 @@
 #define FT_BODY_STRIDE 0x1d0
 #define FT_PARTICIPANT_STRIDE 0x4c
 #define FT_SOUND_ARG_LIMIT 0x10000
-#define FT_CAR_BASE ((unsigned char *)(uintptr_t)g_FtCarStateBase)
-#define FT_BODY_BASE ((unsigned char *)(uintptr_t)g_FtCarMotionBase)
-#define FT_PARTICIPANT_BASE ((unsigned char *)(uintptr_t)g_FtRaceParticipantBase)
-#define FT_TABLE_552F60 ((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_FtTrackRegionName + 0x20)))
-#define FT_TABLE_552E40 ((unsigned char *)(uintptr_t)g_FtWorldObjectComponentTable)
-#define FT_DATA_563DB8 ((unsigned char *)(uintptr_t)g_FtCarAuxiliaryStateBase)
+#define FT_CAR_BASE ((unsigned char *)(uintptr_t)g_car_state_base)
+#define FT_BODY_BASE ((unsigned char *)(uintptr_t)g_car_motion_base)
+#define FT_PARTICIPANT_BASE ((unsigned char *)(uintptr_t)g_race_participant_base)
+#define FT_TABLE_552F60 ((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20)))
+#define FT_TABLE_552E40 ((unsigned char *)(uintptr_t)g_world_object_component_table)
+#define FT_DATA_563DB8 ((unsigned char *)(uintptr_t)g_car_auxiliary_state_base)
 #define FT_L(ptr, off) (*(long *)(void *)((ptr) + (off)))
 #define FT_D(ptr, off) (*(double *)(void *)((ptr) + (off)))
 
@@ -61,7 +61,7 @@ void ft_app_update_race_cars(double delta)
     while ((*(double *)(void *)g_FtObservedAbsoluteData_0054F948) > 0.5) {
         car_index = 0;
         /* The offsets become live only after the positive-count guard. */
-        if (g_FtActiveCarCount > 0) {
+        if (g_sim_active_car_count > 0) {
             car_offset = 0;
             participant_offset = 0;
             body_offset = 0;
@@ -138,7 +138,7 @@ void ft_app_update_race_cars(double delta)
                 participant_offset += FT_PARTICIPANT_STRIDE;
                 car_offset += FT_CAR_STRIDE;
                 car_index++;
-            } while (g_FtActiveCarCount > car_index);
+            } while (g_sim_active_car_count > car_index);
         }
 
         ft_app_update_race_participant_rankings();
@@ -148,7 +148,7 @@ void ft_app_update_race_cars(double delta)
 
         car_offset = 0;
         car_index = 0;
-        while (car_index < g_FtActiveCarCount) {
+        while (car_index < g_sim_active_car_count) {
             FT_L(FT_CAR_BASE + car_offset, 0x4848) = 0;
             car_offset += FT_CAR_STRIDE;
             car_index++;
@@ -158,11 +158,11 @@ void ft_app_update_race_cars(double delta)
         body_offset = 0;
         car_offset = 0;
         participant_offset = 0;
-        while (car_index < g_FtActiveCarCount - 1) {
+        while (car_index < g_sim_active_car_count - 1) {
             other_index = car_index + 1;
             /* Derive the three inner cursors from the accepted ordinal;
              * this keeps their spills inside the original 36-byte frame. */
-            if (g_FtActiveCarCount > other_index) {
+            if (g_sim_active_car_count > other_index) {
                 other_body_offset = other_index * FT_BODY_STRIDE;
                 other_participant_offset = other_index * FT_PARTICIPANT_STRIDE;
                 other_car_offset = other_index * FT_CAR_STRIDE;
@@ -172,7 +172,7 @@ void ft_app_update_race_cars(double delta)
                         /* Original reload after the X gate: do not retain the
                          * first base or its X separation across this read. */
                         other_car = FT_CAR_BASE + other_car_offset;
-                        car = (unsigned char *)(uintptr_t)(*(FtAddress32 *)&g_FtCarStateBase) + car_offset;
+                        car = (unsigned char *)(uintptr_t)(*(FtAddress32 *)&g_car_state_base) + car_offset;
                         collision_scale = fabs(FT_D(car, 0x10) - FT_D(other_car, 0x10));
                         if (collision_scale < 200.0 &&
                             FT_L(car, 0x354) == 0 && FT_L(car, 0x358) == 0 &&
@@ -224,7 +224,7 @@ void ft_app_update_race_cars(double delta)
                     other_participant_offset += FT_PARTICIPANT_STRIDE;
                     other_car_offset += FT_CAR_STRIDE;
                     other_index++;
-                } while (g_FtActiveCarCount > other_index);
+                } while (g_sim_active_car_count > other_index);
             }
             participant_offset += FT_PARTICIPANT_STRIDE;
             body_offset += FT_BODY_STRIDE;
@@ -237,7 +237,7 @@ void ft_app_update_race_cars(double delta)
         auxiliary_offset = 0;
         car_index = 0;
         participant_offset = 0;
-        while (car_index < g_FtActiveCarCount) {
+        while (car_index < g_sim_active_car_count) {
             car = FT_CAR_BASE + car_offset;
             if (FT_L(car, 0x57c) == 1) {
                 if (FT_L(car, 0x354) == 0 && FT_L(car, 0x358) == 0 &&
@@ -250,34 +250,34 @@ void ft_app_update_race_cars(double delta)
                     } else {
                         table_index = FT_L(FT_TABLE_552F60, (abs(table_index) * 24) + 0x0c);
                     }
-                    if (g_FtDynamicWorldObjectDistanceGateValue < 120.0) {
+                    if (g_dynamic_world_object_distance_gate_value < 120.0) {
                         g_FtObservedAbsoluteData_005C53A8 = FT_L(FT_TABLE_552E40, table_index * 12);
                     } else {
                         g_FtObservedAbsoluteData_005C53A8 = 0;
                     }
-                    renderer = g_FtWorldRendererState;
+                    renderer = g_world_renderer_state;
                     FT_L(renderer, 0x38) = 0;
                     car = FT_CAR_BASE + car_offset;
-                    renderer = g_FtWorldRendererState;
+                    renderer = g_world_renderer_state;
                     FT_L(renderer, 4) = FT_L(car, 4);
                     FT_L(renderer, 0) = FT_L(car, 0);
                     car = FT_CAR_BASE + car_offset;
-                    renderer = g_FtWorldRendererState;
+                    renderer = g_world_renderer_state;
                     FT_D(renderer, 8) = FT_D(car, 8) + 500.0;
-                    renderer = g_FtWorldRendererState;
+                    renderer = g_world_renderer_state;
                     car = FT_CAR_BASE + car_offset;
                     FT_L(renderer, 0x14) = FT_L(car, 0x14);
                     FT_L(renderer, 0x10) = FT_L(car, 0x10);
-                    renderer = g_FtWorldRendererState;
+                    renderer = g_world_renderer_state;
                     FT_D(renderer, 0x18) = 850.0;
-                    renderer = g_FtWorldRendererState;
+                    renderer = g_world_renderer_state;
                     FT_D(renderer, 0x20) = 0.0;
-                    renderer = g_FtWorldRendererState;
+                    renderer = g_world_renderer_state;
                     FT_D(renderer, 0x28) = 0.0;
-                    FT_L(g_FtWorldRendererState, 0x7c) = 0;
-                    FT_L(g_FtWorldRendererState, 0x80) = FT_L(FT_DATA_563DB8, auxiliary_offset + 0x58);
-                    FT_L(g_FtWorldRendererState, 0x84) = FT_L(FT_DATA_563DB8, auxiliary_offset + 0x5c);
-                    FT_L(g_FtWorldRendererState, 0x88) = (long)FT_D(FT_DATA_563DB8, auxiliary_offset + 0x60);
+                    FT_L(g_world_renderer_state, 0x7c) = 0;
+                    FT_L(g_world_renderer_state, 0x80) = FT_L(FT_DATA_563DB8, auxiliary_offset + 0x58);
+                    FT_L(g_world_renderer_state, 0x84) = FT_L(FT_DATA_563DB8, auxiliary_offset + 0x5c);
+                    FT_L(g_world_renderer_state, 0x88) = (long)FT_D(FT_DATA_563DB8, auxiliary_offset + 0x60);
                     ft_scene_collect_nearby_world_spatial_objects();
                     car = FT_CAR_BASE + car_offset;
                     if (fabs(FT_D(car, 0) - FT_D(car, 0x4834)) > 150.0 ||
@@ -326,7 +326,7 @@ void ft_app_update_race_cars(double delta)
         body_offset = 0;
         car_offset = 0;
         participant_offset = 0;
-        while (car_index < g_FtActiveCarCount) {
+        while (car_index < g_sim_active_car_count) {
             car = FT_CAR_BASE + car_offset;
             body = FT_BODY_BASE + body_offset;
             if (FT_L(car, 0x354) == 0 && FT_L(car, 0x358) == 0 &&
@@ -416,7 +416,7 @@ void ft_app_update_race_cars(double delta)
                 if ((*(long *)(void *)g_FtObservedAbsoluteData_005531B8) == 1 &&
                         (FT_L(FT_PARTICIPANT_BASE, participant_offset + 4) == 1 ||
                          FT_L(FT_CAR_BASE + car_offset, 0x604) == 1)) {
-                    g_FtActiveRaceParticipantIndex = car_index;
+                    g_app_active_race_participant_index = car_index;
                     if (g_FtRaceModeByOffset552F10 == 2 || g_FtRaceModeByOffset552F10 == 3) {
                         if ((FT_L(FT_PARTICIPANT_BASE, participant_offset + 0x0c) == 1 &&
                                 FT_L(FT_CAR_BASE + car_offset, 0x27c) != 0) ||
@@ -441,13 +441,13 @@ void ft_app_update_race_cars(double delta)
 
         if ((*(long *)(void *)g_FtObservedAbsoluteData_005531B8) == 0) {
             (*(long *)(void *)g_FtObservedAbsoluteData_00563D44)++;
-            if ((*(long *)(void *)g_FtObservedAbsoluteData_00563D44) >= g_FtActiveCarCount) {
+            if ((*(long *)(void *)g_FtObservedAbsoluteData_00563D44) >= g_sim_active_car_count) {
                 (*(long *)(void *)g_FtObservedAbsoluteData_00563D44) = 0;
             }
         }
         if (g_FtCdTrackSelectionByOffset527F6C == 2 &&
                 g_FtRaceControlTimeValueByOffset552E48 == (-1.0) &&
-                g_FtGhostRecordingBufferFull == 0) {
+                g_ghost_recording_buffer_full == 0) {
             ft_app_record_active_car_ghost_frame();
         }
         (*(double *)(void *)g_FtObservedAbsoluteData_0054F948) -= 0.5;

@@ -42,7 +42,7 @@
 #define FT_RACE_VALUE_00563C64 \
     FT_DWORD_IN(g_FtObservedAbsoluteData_00563C64, 0)
 #define FT_RACE_VALUE_00563CE0 \
-    FT_DWORD_IN((unsigned char *)g_FtRaceRenderConfigurationIndexTable, 96)
+    FT_DWORD_IN((unsigned char *)g_race_render_configuration_index_table, 96)
 #define FT_RACE_VALUE_00563D44 \
     FT_DWORD_IN(g_FtObservedAbsoluteData_00563D44, 0)
 #define FT_RACE_VALUE_00563D48 \
@@ -56,15 +56,15 @@
 #define FT_RACE_VALUE_005A20E0 \
     FT_DWORD_IN(g_FtObservedAbsoluteData_005A20E0, 0)
 #define FT_NETWORK_OR_GRID_FLAG_005C2263 g_settings_race.track_index
-#define FT_RACE_VALUE_00552F4C FT_DWORD_IN(g_FtTrackRegionName, 12)
-#define FT_RACE_VALUE_00552F58 FT_DWORD_IN(g_FtTrackRegionName, 24)
-#define FT_RACE_VALUE_00552F68 FT_DWORD_IN(g_FtTrackRegionName, 40)
-#define FT_RACE_VALUE_00552F6C FT_DWORD_IN(g_FtTrackRegionName, 44)
+#define FT_RACE_VALUE_00552F4C FT_DWORD_IN(g_track_region_name, 12)
+#define FT_RACE_VALUE_00552F58 FT_DWORD_IN(g_track_region_name, 24)
+#define FT_RACE_VALUE_00552F68 FT_DWORD_IN(g_track_region_name, 40)
+#define FT_RACE_VALUE_00552F6C FT_DWORD_IN(g_track_region_name, 44)
 #define FT_RACE_TABLE_00553010 ((long *)g_PerCarRecordProcessed)
 #define FT_RACE_LIMIT_TABLE_005A2098 \
     ((long *)(void *)(g_FtOpaqueZeroFillRegion_005A2070 + 40))
-#define FT_LEVEL_MESH_DATA g_FtLevelMeshData
-#define FT_PLACEMENT_MESH_RECORD_TABLE g_FtAnimatedObjectCountPointer
+#define FT_LEVEL_MESH_DATA g_level_mesh_data
+#define FT_PLACEMENT_MESH_RECORD_TABLE g_sim_animated_object_count_pointer
 #define FT_DWORD_IN(block, offset) (*(long *)(void *)((block) + (offset)))
 
 /* Origine : 0x0041FE50 InitializeRaceSessionState. */
@@ -90,16 +90,16 @@ void ft_app_initialize_race_session_state(void)
     g_FtRaceParticipantProcessingCountByOffset553280 = 0;
     FT_RACE_VALUE_00553070 = 0;
     g_FtRaceSetupStateByOffset5530A8 = 0;
-    g_FtSimulationThresholdReached = 0;
-    g_FtDynamicWorldObjectDistanceGateValue = -1.0;
+    g_app_simulation_threshold_reached = 0;
+    g_dynamic_world_object_distance_gate_value = -1.0;
 
     /* This cursor view keeps the track read after both range stores in MSVC 4.2. */
     clear_cursor = (long *)g_FtObservedAbsoluteData_00527F40;
     clear_cursor[0] = missing_value;
     clear_cursor[1] = missing_value;
 
-    g_FtGhostFrameTime = 0.0;
-    FT_RACE_VALUE_005A20E0 = g_FtSelectedTrackIndex;
+    g_ghost_frame_time = 0.0;
+    FT_RACE_VALUE_005A20E0 = g_app_selected_track_index;
     FT_RACE_VALUE_00563C38 = 0;
     FT_UNKNOWN_005285D0 = 0;
     FT_RACE_DOUBLE_LO_0054F948 = 0;
@@ -107,13 +107,13 @@ void ft_app_initialize_race_session_state(void)
     FT_RACE_DOUBLE_HI_0054F94C = 0;
     FT_RACE_DOUBLE_HI_0054F9A4 = 0;
     FT_RACE_VALUE_00563E0C = 0;
-    g_FtObservedCarIndex = 0;
-    g_FtRaceFrameCounter = 0;
-    g_FtGamePaused = 0;
+    g_app_observed_car_index = 0;
+    g_race_frame_counter = 0;
+    g_game_paused = 0;
     g_FtPauseMenuSelectionByOffset563C04 = 0;
     FT_RACE_VALUE_00552F58 = 0;
     FT_RACE_VALUE_00552F68 = 0;
-    g_FtPendingMultiplayerEventCode = 0;
+    g_app_pending_multiplayer_event_code = 0;
     FT_RACE_VALUE_00552F6C = 0;
     FT_RACE_VALUE_00563CE0 = 0;
     FT_RACE_VALUE_005531B8 = 0;
@@ -121,51 +121,51 @@ void ft_app_initialize_race_session_state(void)
     g_FtRaceStateFlagByOffset563DA8 = 0;
     g_FtRaceStateFlagByOffset563DB4 = 0;
     FT_UNKNOWN_00525E2C = 0.0f;
-    g_FtConfirmationPromptMode = 0;
+    g_ui_confirmation_prompt_mode = 0;
     FT_RACE_VALUE_005531C0 = 0;
     FT_RACE_VALUE_005531C4 = 0;
     FT_RACE_VALUE_00563BD0 = 0;
     FT_RACE_VALUE_00563D48 = 0;
     FT_RACE_VALUE_00563BD4 = 0;
     FT_RACE_VALUE_00563D4C = 0;
-    g_FtRaceTimingState = 0;
+    g_race_timing_state = 0;
     FT_RACE_VALUE_00563C64 = missing_value;
     FT_RACE_VALUE_00552F4C = 100;
     FT_RACE_FLAG_0054F978 = 1;
 
     if (g_FtCdTrackSelectionByOffset527F6C == 0 &&
         FT_NETWORK_OR_GRID_FLAG_005C2263 == 0 &&
-        g_FtActiveCarCount > 0) {
+        g_sim_active_car_count > 0) {
         clear_cursor = (long *)g_FtObservedAbsoluteData_00563D00;
         /* A word-count loop emits REP STOSD without byte-count shifts. */
-        for (active_car_count = g_FtActiveCarCount;
+        for (active_car_count = g_sim_active_car_count;
              active_car_count > 0;
              --active_car_count) {
             *clear_cursor++ = 0;
         }
     }
 
-    memset(g_FtParticipantQuitHandled, 0, 8u * sizeof(long));
+    memset(g_participant_quit_handled, 0, 8u * sizeof(long));
 
     clear_cursor = FT_RACE_TABLE_00553010;
     memset(clear_cursor, 0, 8u * sizeof(long));
 
     zero = 0;
-    active_car_count = g_FtActiveCarCount;
+    active_car_count = g_sim_active_car_count;
     race_mode = g_FtCdTrackSelectionByOffset527F6C;
     FT_RACE_VALUE_00563D44 = zero;
     g_FtRemainingRaceParticipantCountByOffset527F24 = active_car_count;
 
     if (race_mode == 2) {
-        g_FtGhostRecordingBufferFull = zero;
-        (*(long *)(g_FtTrackRegionName + 0x14)) = zero;
+        g_ghost_recording_buffer_full = zero;
+        (*(long *)(g_track_region_name + 0x14)) = zero;
         allocation = (unsigned char *)ft_platform_allocate_from_memory_arena(
             g_FtMainMemoryArenaByOffset55307C,
             302400u);
         /* Preserve the 32-bit address view of the existing buffer global. */
-        g_FtGhostFrameBuffer = (FtAddress32)allocation;
+        g_ghost_frame_buffer = (FtAddress32)allocation;
         g_FtArenaAllocatedByteCountByOffset494960 += 302400u;
-        if (g_FtGhostFrameBuffer == (FtAddress32)zero) {
+        if (g_ghost_frame_buffer == (FtAddress32)zero) {
             ft_app_fatal_out_of_memory();
         }
     }
@@ -175,7 +175,7 @@ void ft_app_initialize_race_session_state(void)
         FT_RACE_VALUE_00563E08 = 0;
     } else {
         FT_RACE_VALUE_00563E08 = 0;
-        FT_RACE_VALUE_0054F9D0 = g_FtActiveCarCount - 1;
+        FT_RACE_VALUE_0054F9D0 = g_sim_active_car_count - 1;
     }
 
     limit_cursor = (long *)(void *)g_FtOpaqueZeroFillRegion_005A2070;
@@ -187,10 +187,10 @@ void ft_app_initialize_race_session_state(void)
 
     /* Form the field addresses before converting them to pointers: MSVC 4.2
      * then reloads the participant base for the second record, as in the ASM. */
-    if (*(long *)(g_FtRaceParticipantBase + 8) == 1 ||
-        *(long *)(g_FtRaceParticipantBase + 8) == 3) {
-        if (*(long *)(g_FtRaceParticipantBase + 84) == 1 ||
-            *(long *)(g_FtRaceParticipantBase + 84) == 3) {
+    if (*(long *)(g_race_participant_base + 8) == 1 ||
+        *(long *)(g_race_participant_base + 8) == 3) {
+        if (*(long *)(g_race_participant_base + 84) == 1 ||
+            *(long *)(g_race_participant_base + 84) == 3) {
             FT_TRACK_RECORD_VALUE_004BA9EC = 1;
             FT_TRACK_RECORD_VALUE_004BAA30 = 1;
             return;
@@ -229,8 +229,8 @@ void ft_app_rebuild_special_level_mesh_records(void)
                        FT_PLACEMENT_MESH_RECORD_TABLE)->count > record_index);
     }
 }
-#define FT_BYTE_BAND_LOOKUP_BASE g_FtByteBandLookupBase
-#define FT_BYTE_BAND_LOOKUP_ARENA_INDEX g_FtByteBandLookupArenaIndex
+#define FT_BYTE_BAND_LOOKUP_BASE g_gfx_byte_band_lookup_base
+#define FT_BYTE_BAND_LOOKUP_ARENA_INDEX g_gfx_byte_band_lookup_arena_index
 
 /* Origine : 0x004200D0 Initialize800x405ByteBandLookup. */
 void ft_app_initialize_800x405_byte_band_lookup(void)
