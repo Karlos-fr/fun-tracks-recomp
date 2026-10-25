@@ -1,33 +1,35 @@
 /**
  * @file ft_render.c
- * @brief Moteur logiciel : l'image 8 bits du jeu présentée par une texture de SDL3.
+ * @brief Image 8 bits du jeu et palette, converties en couleurs vraies pour le moteur d'affichage.
  *
  * Origine : FUN_WIN.EXE 0x0045B870 (InitializeDirectDrawDisplay : surfaces et palette initiale),
  * 0x0045C300 (CopyDirectDrawSurfacePixels), 0x0045C5E0 (FlipPrimaryDirectDrawSurfaceToBackBuffer)
  * et 0x0045C800 (UploadRgbPaletteToDirectDraw). En 1997, l'écran passait en 8 bits et la carte
- * graphique appliquait la palette ; ici, chaque présentation convertit l'image en couleurs vraies.
+ * graphique appliquait la palette ; ici, chaque présentation convertit l'image en couleurs vraies,
+ * puis le moteur choisi (ft_render_engine.h) l'affiche.
  */
 #include "render/ft_render.h"
 
 #include "platform/ft_window.h"
+#include "render/ft_render_engine.h"
 #include "tests/harness/ft_harness.h"
 
 #include <SDL3/SDL.h>
 #include <stddef.h>
 #include <string.h>
 
-/** Moteur de rendu de SDL attaché à la fenêtre, ou NULL. */
-static SDL_Renderer *s_renderer;
-/** Texture en couleurs vraies de la taille de l'image du jeu. */
-static SDL_Texture *s_texture;
+/** Moteur d'affichage en service, ou NULL. */
+static const FtRenderEngine *s_engine;
 /** Image 8 bits du jeu (une couleur de palette par octet), ligne après ligne. */
 static unsigned char *s_image;
+/** Image en couleurs vraies (0xAARRGGBB), refaite à chaque présentation. */
+static uint32_t *s_color_image;
 /** Largeur de l'image en pixels. */
 static int s_width;
 /** Hauteur de l'image en pixels. */
 static int s_height;
-/** Palette en couleurs vraies (0xFFRRGGBB), prête pour la texture. */
-static Uint32 s_palette[FT_RENDER_PALETTE_COLOR_COUNT];
+/** Palette en couleurs vraies (0xFFRRGGBB). */
+static uint32_t s_palette[FT_RENDER_PALETTE_COLOR_COUNT];
 
 /** @brief Palette de départ de DirectDraw en 1997 : couleur 0 noire, toutes les autres blanches. */
 static void reset_palette(void)
@@ -40,40 +42,45 @@ static void reset_palette(void)
     }
 }
 
-/** @brief Libère l'image et sa texture. */
+/** @brief Libère les deux images. */
 static void release_image(void)
 {
-    if (s_texture != NULL) {
-        SDL_DestroyTexture(s_texture);
-        s_texture = NULL;
-    }
     SDL_free(s_image);
     s_image = NULL;
+    SDL_free(s_color_image);
+    s_color_image = NULL;
     s_width = 0;
     s_height = 0;
+}
+
+/** @brief Moteur demandé par FT_RENDER_ENGINE (webgpu), SDL sinon. */
+static const FtRenderEngine *select_engine(void)
+{
+    const char *name = SDL_getenv("FT_RENDER_ENGINE");
+
+    if (name != NULL && SDL_strcasecmp(name, g_render_engine_webgpu.name) == 0) {
+        return &g_render_engine_webgpu;
+    }
+    return &g_render_engine_sdl;
 }
 
 int ft_render_create(int width, int height)
 {
     SDL_Window *window;
+    const FtRenderEngine *engine;
 
     ft_render_destroy();
     window = ft_window_sdl_window();
     if (window == NULL) {
         return 0;
     }
-    s_renderer = SDL_CreateRenderer(window, NULL);
-    if (s_renderer == NULL) {
-        return 0;
-    }
+    engine = select_engine();
     /* La bascule de DirectDraw attendait le balayage ; le harnais, lui, ne doit pas attendre. */
-    SDL_SetRenderVSync(s_renderer, ft_harness_is_active() ? 0 : 1);
-    /* Zone d'affichage 4:3 de 640 × 480, agrandie à la fenêtre avec des bandes noires. */
-    if (!SDL_SetRenderLogicalPresentation(s_renderer, FT_RENDER_DISPLAY_WIDTH, FT_RENDER_DISPLAY_HEIGHT,
-                                          SDL_LOGICAL_PRESENTATION_LETTERBOX)) {
-        ft_render_destroy();
+    if (!engine->create(window, ft_harness_is_active() ? 0 : 1)) {
+        SDL_Log("ft_render : moteur %s indisponible", engine->name);
         return 0;
     }
+    s_engine = engine;
     if (!ft_render_set_image_size(width, height)) {
         ft_render_destroy();
         return 0;
@@ -84,30 +91,24 @@ int ft_render_create(int width, int height)
 void ft_render_destroy(void)
 {
     release_image();
-    if (s_renderer != NULL) {
-        SDL_DestroyRenderer(s_renderer);
-        s_renderer = NULL;
+    if (s_engine != NULL) {
+        s_engine->destroy();
+        s_engine = NULL;
     }
 }
 
 int ft_render_set_image_size(int width, int height)
 {
-    if (s_renderer == NULL || width <= 0 || height <= 0) {
+    if (s_engine == NULL || width <= 0 || height <= 0) {
         return 0;
     }
     release_image();
     s_image = (unsigned char *)SDL_calloc((size_t)width * (size_t)height, 1);
-    if (s_image == NULL) {
-        return 0;
-    }
-    s_texture = SDL_CreateTexture(s_renderer, SDL_PIXELFORMAT_XRGB8888, SDL_TEXTUREACCESS_STREAMING,
-                                  width, height);
-    if (s_texture == NULL) {
+    s_color_image = (uint32_t *)SDL_calloc((size_t)width * (size_t)height, sizeof(uint32_t));
+    if (s_image == NULL || s_color_image == NULL || !s_engine->set_image_size(width, height)) {
         release_image();
         return 0;
     }
-    /* Pixels francs : le mode 320 × 200 est agrandi sans flou, comme sur l'écran de 1997. */
-    SDL_SetTextureScaleMode(s_texture, SDL_SCALEMODE_NEAREST);
     s_width = width;
     s_height = height;
     reset_palette();
@@ -119,8 +120,8 @@ void ft_render_set_palette(const unsigned char *rgb)
     int index;
 
     for (index = 0; index < FT_RENDER_PALETTE_COLOR_COUNT; ++index) {
-        s_palette[index] = 0xff000000u | ((Uint32)rgb[3 * index] << 16) |
-                           ((Uint32)rgb[3 * index + 1] << 8) | (Uint32)rgb[3 * index + 2];
+        s_palette[index] = 0xff000000u | ((uint32_t)rgb[3 * index] << 16) |
+                           ((uint32_t)rgb[3 * index + 1] << 8) | (uint32_t)rgb[3 * index + 2];
     }
 }
 
@@ -164,29 +165,16 @@ void ft_render_clear_image(void)
 
 void ft_render_present(void)
 {
-    void *texture_pixels;
-    int texture_pitch;
-    int row;
-    int column;
+    size_t index;
+    size_t count;
 
-    if (s_renderer == NULL || s_texture == NULL) {
+    if (s_engine == NULL || s_image == NULL) {
         return;
     }
     /* Conversion par la palette : ce que faisait la carte graphique en mode 8 bits. */
-    if (SDL_LockTexture(s_texture, NULL, &texture_pixels, &texture_pitch)) {
-        for (row = 0; row < s_height; ++row) {
-            const unsigned char *source = s_image + (size_t)row * (size_t)s_width;
-            Uint32 *destination = (Uint32 *)((unsigned char *)texture_pixels + (size_t)row * (size_t)texture_pitch);
-
-            for (column = 0; column < s_width; ++column) {
-                destination[column] = s_palette[source[column]];
-            }
-        }
-        SDL_UnlockTexture(s_texture);
+    count = (size_t)s_width * (size_t)s_height;
+    for (index = 0; index < count; ++index) {
+        s_color_image[index] = s_palette[s_image[index]];
     }
-    SDL_SetRenderDrawColor(s_renderer, 0, 0, 0, 255);
-    SDL_RenderClear(s_renderer);
-    /* L'image remplit la zone 4:3 : le mode 320 × 200 est étiré comme sur un écran de 1997. */
-    SDL_RenderTexture(s_renderer, s_texture, NULL, NULL);
-    SDL_RenderPresent(s_renderer);
+    s_engine->present(s_color_image);
 }

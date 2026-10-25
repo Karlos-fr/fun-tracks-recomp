@@ -1,10 +1,37 @@
-# Rendu (étape 6 du plan) : bibliothèque ft_render, interface de rendu et moteur logiciel.
+# Rendu (étapes 6 et 7 du plan) : bibliothèque ft_render, image du jeu et moteurs d'affichage.
 #
 # Le rastériseur d'origine reste dans legacy/ (assembleur gardé, Windows 32 bits) : il trace
-# l'image 8 bits du jeu ; ft_render la présente dans la fenêtre par une texture de SDL3.
-add_library(ft_render STATIC ${CMAKE_CURRENT_LIST_DIR}/ft_render.c)
+# l'image 8 bits du jeu ; ft_render la présente par un moteur : SDL_Renderer ou WebGPU.
+#
+# WebGPU : wgpu-native, version figée récupérée compilée (bibliothèque statique et en-têtes),
+# vérifiée par son empreinte. Direct3D 12 sous Windows.
+include(FetchContent)
+
+set(FT_WGPU_NATIVE_VERSION "v29.0.1.1" CACHE STRING "Version de wgpu-native liée au jeu")
+if(CMAKE_SIZEOF_VOID_P EQUAL 4)
+    set(FT_WGPU_NATIVE_ARCHIVE "wgpu-windows-i686-msvc-release.zip")
+    set(FT_WGPU_NATIVE_SHA256 "ad59d4eadfcfe667999a37e096cc551ecf3f56c387b5a7fd5f61baebf105f54a")
+else()
+    message(FATAL_ERROR "wgpu-native : seule la version Windows 32 bits est décrite pour l'instant")
+endif()
+FetchContent_Declare(wgpu_native
+    URL https://github.com/gfx-rs/wgpu-native/releases/download/${FT_WGPU_NATIVE_VERSION}/${FT_WGPU_NATIVE_ARCHIVE}
+    URL_HASH SHA256=${FT_WGPU_NATIVE_SHA256})
+FetchContent_MakeAvailable(wgpu_native)
+add_library(ft_wgpu_native STATIC IMPORTED)
+set_target_properties(ft_wgpu_native PROPERTIES
+    IMPORTED_LOCATION ${wgpu_native_SOURCE_DIR}/lib/wgpu_native.lib
+    INTERFACE_INCLUDE_DIRECTORIES ${wgpu_native_SOURCE_DIR}/include)
+# Bibliothèques système dont wgpu-native (Rust) a besoin sous Windows.
+set_property(TARGET ft_wgpu_native PROPERTY INTERFACE_LINK_LIBRARIES
+    d3dcompiler ws2_32 userenv bcrypt ntdll opengl32 propsys runtimeobject ole32 oleaut32 advapi32 user32)
+
+add_library(ft_render STATIC
+    ${CMAKE_CURRENT_LIST_DIR}/ft_render.c
+    ${CMAKE_CURRENT_LIST_DIR}/ft_render_sdl.c
+    ${CMAKE_CURRENT_LIST_DIR}/ft_render_webgpu.c)
 target_include_directories(ft_render PUBLIC ${PROJECT_SOURCE_DIR})
-target_link_libraries(ft_render PUBLIC ft_platform PRIVATE ft_harness)
+target_link_libraries(ft_render PUBLIC ft_platform PRIVATE ft_harness ft_wgpu_native)
 set_property(TARGET ft_render PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
 ft_set_warnings(ft_render)
 ft_legacy_sanitize(ft_render)

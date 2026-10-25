@@ -54,13 +54,14 @@ Le jeu n'appelle plus ni Windows ni DirectX. Le moteur logiciel garde le rendu d
 ### Étape 7 en détail (décisions du 2026-10-25)
 
 - **Vraie 3D** : le moteur GPU trace la scène en 3D (circuit, voitures) à partir de la caméra et des objets visibles que le jeu lui donne, juste avant sa propre projection (`ft_scene_build_world_renderer_polygon_commands`, 0x00449FA0, `legacy/world/renderer/world_scene.c`). Il ne redessine pas les triangles déjà projetés du rastériseur d'origine et ne touche pas à l'assembleur. Le jeu calcule la course comme avant ; le moteur logiciel reste le mode d'origine (harnais exact).
-- **WebGPU** (bibliothèque wgpu-native, version Windows 32 bits disponible) : Direct3D 12 sous Windows, Vulkan sous Linux et Android, Metal sous macOS, WebGPU dans le navigateur ; un seul code de moteur et un seul langage de shaders (WGSL) pour toutes les plateformes (étape 10).
+- **WebGPU** (bibliothèque wgpu-native, version Windows 32 bits disponible) : Direct3D 12 sous Windows (Vulkan tant que le jeu est en 32 bits : wgpu-native 29 n'y crée pas de pipeline Direct3D 12), Vulkan sous Linux et Android, Metal sous macOS, WebGPU dans le navigateur ; un seul code de moteur et un seul langage de shaders (WGSL) pour toutes les plateformes (étape 10).
 - **Formats** : la recomp fait foi (le jeu lit lui-même ses fichiers MSH, PIC, SRF, POS) ; le prototype three.js (`D:\VibeCoding\FunTracks`) sert à recouper. `render/ft_render_primitives.h` décrit les commandes du rastériseur d'origine (référence des effets à reproduire).
 - La 4K et l'écran large viennent plus tard (étape 9).
+- Choix confirmé le 2026-10-25 : le même code pour Windows, Linux, macOS, Android et le Web prime ; WebGPU est la seule voie qui le donne (SDL_GPU, choisi par LEGO Island portable, demande un second moteur pour le Web).
 
 | Fait | Sous-étape | Travail | Fini quand |
 |---|---|---|---|
-| [ ] | 7.1 | wgpu-native dans le build (version figée, empreinte vérifiée) ; surface WebGPU sur la fenêtre du jeu (Direct3D 12) ; `ft_render` présente l'image 8 bits par WebGPU | le jeu s'affiche par WebGPU ; harnais exact |
+| [x] | 7.1 | wgpu-native dans le build (version figée, empreinte vérifiée) ; surface WebGPU sur la fenêtre du jeu (Direct3D 12) ; `ft_render` présente l'image 8 bits par WebGPU | fait le 2026-10-25 : `render/ft_render_webgpu.c`, choisi par `FT_RENDER_ENGINE=webgpu` (SDL_Renderer par défaut) ; course et menus affichés par WebGPU (captures), harnais exact (1 320 et 1 620 images) ; un seul exécutable (wgpu-native lié en statique) ; Vulkan en 32 bits, Direct3D 12 en 64 bits |
 | [ ] | 7.2 | Scène : à chaque image, le jeu donne à `ft_render` la caméra et les objets visibles (maillage, position, angles) ; le moteur logiciel l'ignore | harnais exact |
 | [ ] | 7.3 | Modèles et textures : au chargement d'un circuit, maillages (sommets, faces, coordonnées de texture) et pages de texture convertis pour WebGPU, d'après les routines du jeu qui les lisent | un circuit et les voitures s'affichent en 3D, sans effets |
 | [ ] | 7.4 | Interface 2D (compteurs, textes) par-dessus la 3D ; effets : éclairage et brouillard, ombres, fumée et particules, eau et surfaces animées | course complète affichée en 3D ; écart avec le moteur logiciel mesuré et expliqué |

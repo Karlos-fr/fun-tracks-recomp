@@ -1,0 +1,90 @@
+/**
+ * @file ft_render_sdl.c
+ * @brief Moteur d'affichage SDL_Renderer : l'image du jeu par une texture de SDL3.
+ *
+ * Origine : la présentation de DirectDraw, FlipPrimaryDirectDrawSurfaceToBackBuffer (0x0045C5E0).
+ * SDL choisit lui-même l'interface graphique (Direct3D 11 sous Windows).
+ */
+#include "render/ft_render_engine.h"
+#include "render/ft_render.h"
+
+#include <SDL3/SDL.h>
+
+/** Moteur de rendu de SDL attaché à la fenêtre, ou NULL. */
+static SDL_Renderer *s_renderer;
+/** Texture en couleurs vraies de la taille de l'image du jeu. */
+static SDL_Texture *s_texture;
+/** Largeur de l'image en pixels. */
+static int s_width;
+/** Hauteur de l'image en pixels. */
+static int s_height;
+
+/** @brief Libère la texture de l'image. */
+static void release_texture(void)
+{
+    if (s_texture != NULL) {
+        SDL_DestroyTexture(s_texture);
+        s_texture = NULL;
+    }
+}
+
+/** @brief Libère la texture puis le moteur de rendu. */
+static void destroy_engine(void)
+{
+    release_texture();
+    if (s_renderer != NULL) {
+        SDL_DestroyRenderer(s_renderer);
+        s_renderer = NULL;
+    }
+}
+
+/** @brief Crée le moteur de rendu de SDL et sa zone d'affichage 4:3. */
+static int create_engine(SDL_Window *window, int is_vsync_enabled)
+{
+    s_renderer = SDL_CreateRenderer(window, NULL);
+    if (s_renderer == NULL) {
+        return 0;
+    }
+    SDL_SetRenderVSync(s_renderer, is_vsync_enabled ? 1 : 0);
+    /* Zone d'affichage 4:3 de 640 × 480, agrandie à la fenêtre avec des bandes noires. */
+    if (!SDL_SetRenderLogicalPresentation(s_renderer, FT_RENDER_DISPLAY_WIDTH, FT_RENDER_DISPLAY_HEIGHT,
+                                          SDL_LOGICAL_PRESENTATION_LETTERBOX)) {
+        destroy_engine();
+        return 0;
+    }
+    return 1;
+}
+
+/** @brief Crée la texture en couleurs vraies de l'image. */
+static int set_image_size(int width, int height)
+{
+    release_texture();
+    s_texture = SDL_CreateTexture(s_renderer, SDL_PIXELFORMAT_XRGB8888, SDL_TEXTUREACCESS_STREAMING,
+                                  width, height);
+    if (s_texture == NULL) {
+        return 0;
+    }
+    /* Pixels francs : le mode 320 × 200 est agrandi sans flou, comme sur l'écran de 1997. */
+    SDL_SetTextureScaleMode(s_texture, SDL_SCALEMODE_NEAREST);
+    s_width = width;
+    s_height = height;
+    return 1;
+}
+
+/** @brief Envoie l'image à la texture et l'affiche. */
+static void present(const uint32_t *pixels)
+{
+    if (s_renderer == NULL || s_texture == NULL) {
+        return;
+    }
+    SDL_UpdateTexture(s_texture, NULL, pixels, s_width * (int)sizeof(uint32_t));
+    SDL_SetRenderDrawColor(s_renderer, 0, 0, 0, 255);
+    SDL_RenderClear(s_renderer);
+    /* L'image remplit la zone 4:3 : le mode 320 × 200 est étiré comme sur un écran de 1997. */
+    SDL_RenderTexture(s_renderer, s_texture, NULL, NULL);
+    SDL_RenderPresent(s_renderer);
+}
+
+const FtRenderEngine g_render_engine_sdl = {
+    "sdl", create_engine, destroy_engine, set_image_size, present
+};

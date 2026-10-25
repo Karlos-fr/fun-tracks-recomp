@@ -89,16 +89,19 @@ typedef struct FtRenderCommandTintPixel {
     const uint8_t *tint_table;   /**< Table de teinte (64 Ko, alignée sur 64 Ko). */
 } FtRenderCommandTintPixel;
 
+/** Sommet d'un triangle d'une couleur (type 15). */
+typedef struct FtRenderFlatVertex {
+    FtRenderScreenVertex position; /**< Sommet à l'écran. */
+    int32_t unused;                /**< Non lu par le noyau (0 dans le jeu). */
+} FtRenderFlatVertex;
+
 /**
  * Type 15 : triangle d'une couleur, shade_table[shade_row × 256 + octet 1 de shade_column].
  * Origine : `ft_raster_command_15`. Émis par la jauge de vitesse de l'interface (couleur 215).
  */
 typedef struct FtRenderCommandFlatTriangle {
     uint32_t type;                 /**< FT_RENDER_COMMAND_FLAT_TRIANGLE. */
-    struct {
-        FtRenderScreenVertex position; /**< Sommet à l'écran. */
-        int32_t unused;                /**< Non lu par le noyau (0 dans le jeu). */
-    } vertices[3];                     /**< Les trois sommets, dans n'importe quel ordre. */
+    FtRenderFlatVertex vertices[3]; /**< Les trois sommets, dans n'importe quel ordre. */
     uint32_t shade_row;            /**< Octet bas : ligne de la table d'ombrage (la couleur). */
     uint32_t shade_column;         /**< Octet 1 : colonne de la table d'ombrage (le niveau). */
 } FtRenderCommandFlatTriangle;
