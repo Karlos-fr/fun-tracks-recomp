@@ -436,6 +436,91 @@ bool ft_fs_delete(const char *game_path)
     return SDL_RemovePath(path);
 }
 
+/** Noms des fichiers d'un dossier, gardés par list_entry_callback. */
+typedef struct FtFsNameList {
+    const char *directory; /**< Chemin réel du dossier listé. */
+    char **names;          /**< Noms alloués par SDL_strdup. */
+    size_t count;          /**< Noms gardés. */
+    size_t capacity;       /**< Places de names. */
+    bool has_failed;       /**< Vrai si une allocation a échoué. */
+} FtFsNameList;
+
+/* Garde le nom d'une entrée qui est un fichier. */
+static SDL_EnumerationResult SDLCALL list_entry_callback(void *user_data, const char *directory,
+                                                         const char *entry_name)
+{
+    FtFsNameList *list = (FtFsNameList *)user_data;
+    char path[FT_FS_PATH_CAPACITY];
+    SDL_PathInfo info;
+
+    (void)directory;
+    SDL_strlcpy(path, list->directory, sizeof(path));
+    append_text(path, "/");
+    append_text(path, entry_name);
+    if (!SDL_GetPathInfo(path, &info) || info.type != SDL_PATHTYPE_FILE) {
+        return SDL_ENUM_CONTINUE;
+    }
+    if (list->count == list->capacity) {
+        size_t capacity = list->capacity != 0 ? list->capacity * 2 : 64;
+        char **names = (char **)SDL_realloc(list->names, capacity * sizeof(*names));
+
+        if (names == NULL) {
+            list->has_failed = true;
+            return SDL_ENUM_FAILURE;
+        }
+        list->names = names;
+        list->capacity = capacity;
+    }
+    list->names[list->count] = SDL_strdup(entry_name);
+    if (list->names[list->count] == NULL) {
+        list->has_failed = true;
+        return SDL_ENUM_FAILURE;
+    }
+    ++list->count;
+    return SDL_ENUM_CONTINUE;
+}
+
+/* Compare deux noms en majuscules ASCII, comme l'ordre des noms de NTFS. */
+static int SDLCALL compare_names_upper(const void *left, const void *right)
+{
+    const unsigned char *a = *(const unsigned char *const *)left;
+    const unsigned char *b = *(const unsigned char *const *)right;
+
+    while (*a != '\0' && SDL_toupper(*a) == SDL_toupper(*b)) {
+        ++a;
+        ++b;
+    }
+    return SDL_toupper(*a) - SDL_toupper(*b);
+}
+
+bool ft_fs_list_directory(const char *game_directory, FtFsListFn callback, void *context)
+{
+    char path[FT_FS_PATH_CAPACITY];
+    FtFsNameList list;
+    size_t index;
+    bool is_listed;
+    bool is_continuing = true;
+
+    resolve_path(game_directory, path);
+    if (path[0] == '\0') {
+        SDL_strlcpy(path, ".", sizeof(path));
+    }
+    SDL_zero(list);
+    list.directory = path;
+    is_listed = SDL_EnumerateDirectory(path, list_entry_callback, &list) && !list.has_failed;
+    if (is_listed) {
+        SDL_qsort(list.names, list.count, sizeof(*list.names), compare_names_upper);
+        for (index = 0; index < list.count && is_continuing; ++index) {
+            is_continuing = callback(list.names[index], context);
+        }
+    }
+    for (index = 0; index < list.count; ++index) {
+        SDL_free(list.names[index]);
+    }
+    SDL_free(list.names);
+    return is_listed;
+}
+
 bool ft_fs_rename(const char *existing_path, const char *new_path)
 {
     char old_resolved[FT_FS_PATH_CAPACITY];

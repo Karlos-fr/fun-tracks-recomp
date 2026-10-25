@@ -182,6 +182,25 @@ long ft_fs_write_file(const char *game_path, const void *source, size_t byte_cou
 bool ft_fs_delete(const char *game_path);
 
 /**
+ * Reçoit un fichier pendant ft_fs_list_directory().
+ * @param file_name Nom du fichier dans son dossier, tel qu'écrit sur le disque.
+ * @param context Contexte passé à ft_fs_list_directory().
+ * @return true pour continuer la liste.
+ */
+typedef bool (*FtFsListFn)(const char *file_name, void *context);
+
+/**
+ * @brief Liste les fichiers d'un dossier (banques de sons, rangées par fichier numéroté).
+ * @param game_directory Chemin du jeu du dossier.
+ * @param callback Appelée une fois par fichier ; les sous-dossiers ne sont pas listés.
+ * @param context Passé tel quel à callback.
+ * @return false si le dossier ne se lit pas.
+ * @note Ordre des noms comparés en majuscules, celui de _findfirst sur NTFS en 1997, le même sur
+ *       toutes les plateformes. Les fichiers cachés ou système ne sont plus écartés.
+ */
+bool ft_fs_list_directory(const char *game_directory, FtFsListFn callback, void *context);
+
+/**
  * @brief Renomme un fichier.
  * @param existing_path Chemin du jeu du fichier existant.
  * @param new_path Nouveau chemin du jeu.
