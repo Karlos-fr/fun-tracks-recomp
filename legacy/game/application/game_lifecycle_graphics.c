@@ -1069,8 +1069,10 @@ int32_t g_sim_type7_object_sprite_frames[44] = {
         192, 128, 256, 192, 0, 192, 64, 256, 64, 192, 128, 256,
         128, 192, 192, 256, 192, 192, 256, 256
     };
-// GLOBAL: FUNWIN 0x00497fd8
-long g_FtActiveCarSurfaceEffectResourceAnchor[36] = {
+/* Origine : 0x00497FD8 g_FtActiveCarSurfaceEffectResourceAnchor. */
+/** Cadres de sprite des effets de surface sous les voitures (poussière, eau), passés aux commandes
+ *  d'effet. */
+long g_sim_car_surface_effect_frames[36] = {
     0, 0, 64, 64, 64, 0,
     128, 64, 128, 0, 192, 64,
     192, 0, 256, 64, 0, 64,

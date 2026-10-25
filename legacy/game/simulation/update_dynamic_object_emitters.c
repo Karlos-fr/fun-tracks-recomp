@@ -115,7 +115,7 @@ void ft_sim_update_dynamic_object_emitters(void)
                     g_FtDynamicEffectCommand[18] = 0;
                     g_FtDynamicEffectCommand[19] = 0;
                     g_FtDynamicEffectCommand[20] = 0;
-                    g_FtDynamicEffectCommand[14] = (long)&g_FtActiveCarSurfaceEffectResourceAnchor;
+                    g_FtDynamicEffectCommand[14] = (long)&g_sim_car_surface_effect_frames;
                     g_FtDynamicEffectCommand[22] = 50;
                     g_FtDynamicEffectCommand[21] = 0;
                     ft_sim_insert_dynamic_world_object(command);
@@ -318,7 +318,7 @@ type_8_or_9:
                         g_FtDynamicEffectCommand[13] = (long)((double)(ft_math_draw_random_unit() +
                             2.0) *
                             1024.0);
-                        g_FtDynamicEffectCommand[14] = (long)&g_FtActiveCarSurfaceEffectResourceAnchor;
+                        g_FtDynamicEffectCommand[14] = (long)&g_sim_car_surface_effect_frames;
                         g_FtDynamicEffectCommand[15] = 0;
                         g_FtDynamicEffectCommand[16] = 0;
                         g_FtDynamicEffectCommand[17] = 0;

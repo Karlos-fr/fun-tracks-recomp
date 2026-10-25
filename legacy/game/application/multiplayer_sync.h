@@ -2,6 +2,7 @@
 #define FUNTRACKS_MULTIPLAYER_SYNC_H
 
 #include "base_types.h"
+#include "reconstruction/global_data_links.h"
 #include "application/directplay.h"
 
 typedef struct FtSessionRosterPacket {
@@ -35,7 +36,6 @@ typedef struct FtRosterProgress {
 extern long g_FtSessionCounter5C3228[1];
 extern long g_FtSessionValue5C322C[1];
 extern long g_FtSessionSelectedEntry5C31AC;
-extern unsigned char g_FtSessionRuntimeStatePartial5C30E0[204];
 extern unsigned char g_FtObservedAbsoluteData_004BFB50[4096];
 extern uint8_t g_net_stage2_message[4096];
 extern long g_app_pending_multiplayer_event_code;

@@ -33,8 +33,10 @@ double g_sim_player_car_power_factor = 1.3;
 int32_t g_app_vehicle_initial_motion_values[12] = {
     500, 570, 750, 570, 600, 1000, 1000, 500, 1000, 600, 500, 900
 };
-// GLOBAL: FUNWIN 0x004923D8
-int32_t g_FtVehicleEffectMotionCoefficients[11] = {
+/* Origine : 0x004923D8 g_FtVehicleEffectMotionCoefficients. */
+/** Coefficient d'effet des voitures de l'ordinateur, par modèle (les joueurs :
+ *  g_sim_player_car_effect_coefficient). */
+int32_t g_sim_computer_car_effect_coefficient_by_model[11] = {
     110, 250, 125, 280, 220, 210, 370, 200, 190, 375, 380
 };
 // GLOBAL: FUNWIN 0x00492404

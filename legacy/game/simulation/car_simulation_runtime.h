@@ -273,7 +273,7 @@ extern long ft_diag_debug_log(const char *format, ...);
 #include <stdlib.h>
 extern FtAddress32 g_ghost_wheel_mesh_table_anchor[44];
 extern unsigned char g_sim_car_wheel_meshes[66560];
-extern long g_FtActiveCarSurfaceEffectResourceAnchor[36];
+extern long g_sim_car_surface_effect_frames[36];
 
 /* Partial views used by impact effects and mesh rebuilding. */
 #pragma pack(push, 4)
@@ -1474,5 +1474,5 @@ extern FtAddress32 g_ghost_frame_buffer;
 
 
 extern long g_app_vehicle_initial_motion_values[12];
-extern long g_FtVehicleEffectMotionCoefficients[11];
+extern long g_sim_computer_car_effect_coefficient_by_model[11];
 #endif

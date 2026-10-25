@@ -89,7 +89,7 @@ void ft_sim_process_active_car_effect_set0(void)
         g_FtDynamicEffectCommand[19] = 0;
         g_FtDynamicEffectCommand[20] = 0;
         g_FtDynamicEffectCommand[21] = 0;
-        g_FtDynamicEffectCommand[14] = (long)&g_FtActiveCarSurfaceEffectResourceAnchor;
+        g_FtDynamicEffectCommand[14] = (long)&g_sim_car_surface_effect_frames;
         g_FtDynamicEffectCommand[22] = (long)(8.0 / random_scale);
         ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
         /* Particle block; reload car and surface after the preceding call. */
@@ -121,7 +121,7 @@ void ft_sim_process_active_car_effect_set0(void)
         g_FtDynamicEffectCommand[19] = 0;
         g_FtDynamicEffectCommand[20] = 0;
         g_FtDynamicEffectCommand[21] = 0;
-        g_FtDynamicEffectCommand[14] = (long)&g_FtActiveCarSurfaceEffectResourceAnchor;
+        g_FtDynamicEffectCommand[14] = (long)&g_sim_car_surface_effect_frames;
         g_FtDynamicEffectCommand[22] = (long)(8.0 / random_scale);
         ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
 first_trace:
@@ -411,7 +411,7 @@ second_group:
         g_FtDynamicEffectCommand[19] = 0;
         g_FtDynamicEffectCommand[20] = 0;
         g_FtDynamicEffectCommand[21] = 0;
-        g_FtDynamicEffectCommand[14] = (long)&g_FtActiveCarSurfaceEffectResourceAnchor;
+        g_FtDynamicEffectCommand[14] = (long)&g_sim_car_surface_effect_frames;
         g_FtDynamicEffectCommand[22] = (long)(8.0 / random_scale);
         ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
         /* Particle block; reload car and surface after the preceding call. */
@@ -443,7 +443,7 @@ second_group:
         g_FtDynamicEffectCommand[19] = 0;
         g_FtDynamicEffectCommand[20] = 0;
         g_FtDynamicEffectCommand[21] = 0;
-        g_FtDynamicEffectCommand[14] = (long)&g_FtActiveCarSurfaceEffectResourceAnchor;
+        g_FtDynamicEffectCommand[14] = (long)&g_sim_car_surface_effect_frames;
         g_FtDynamicEffectCommand[22] = (long)(8.0 / random_scale);
         ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
 second_trace:

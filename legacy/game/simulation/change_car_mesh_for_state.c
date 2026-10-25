@@ -433,7 +433,7 @@ void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
             spread = ft_math_draw_random_unit() * 3.0;
             g_FtDynamicEffectCommand[13] = (long)((spread + 3.0) * 1024.0);
             g_FtDynamicEffectCommand[15] = 0;
-            g_FtDynamicEffectCommand[14] = (long)&g_FtActiveCarSurfaceEffectResourceAnchor;
+            g_FtDynamicEffectCommand[14] = (long)&g_sim_car_surface_effect_frames;
             g_FtDynamicEffectCommand[16] = 0;
             g_FtDynamicEffectCommand[17] = 0;
             g_FtDynamicEffectCommand[18] = 0;

@@ -1515,7 +1515,7 @@ bloc21_random_effect_gate:
     g_FtDynamicEffectCommand[16] = 0;
     g_FtDynamicEffectCommand[17] = 0;
     g_FtDynamicEffectCommand[14] =
-        (long)(void *)&g_FtActiveCarSurfaceEffectResourceAnchor;
+        (long)(void *)&g_sim_car_surface_effect_frames;
     g_FtDynamicEffectCommand[18] = 0;
     g_FtDynamicEffectCommand[19] = 0;
     g_FtDynamicEffectCommand[20] = 0;

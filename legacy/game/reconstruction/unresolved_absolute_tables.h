@@ -11,7 +11,7 @@ extern int32_t g_car_effect_state_configuration[68];
 extern uint8_t g_keyboard_scan_code_to_character[84];
 extern int32_t g_menu_renderer_offsets[8];
 extern int32_t g_app_vehicle_initial_motion_values[12];
-extern int32_t g_FtVehicleEffectMotionCoefficients[11];
+extern int32_t g_sim_computer_car_effect_coefficient_by_model[11];
 extern uint8_t g_FtObservedInitializedBlock_0047E4D8[128];
 extern uint8_t g_FtObservedInitializedBlock_00499928[352];
 extern uint8_t g_FtOpaqueZeroFillRegion_004BE7D0[48];

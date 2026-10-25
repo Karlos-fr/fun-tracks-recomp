@@ -90,7 +90,7 @@ void ft_sim_process_active_car_effect_set2(void)
     g_FtDynamicEffectCommand[19] = 0;
     g_FtDynamicEffectCommand[20] = 0;
     g_FtDynamicEffectCommand[21] = 0;
-    g_FtDynamicEffectCommand[14] = (long)(void *)&g_FtActiveCarSurfaceEffectResourceAnchor;
+    g_FtDynamicEffectCommand[14] = (long)(void *)&g_sim_car_surface_effect_frames;
     g_FtDynamicEffectCommand[22] = 40;
 
     ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
@@ -122,7 +122,7 @@ void ft_sim_process_active_car_effect_set2(void)
     g_FtDynamicEffectCommand[18] = 0;
     g_FtDynamicEffectCommand[19] = 0;
     g_FtDynamicEffectCommand[20] = 0;
-    g_FtDynamicEffectCommand[14] = (long)(void *)&g_FtActiveCarSurfaceEffectResourceAnchor;
+    g_FtDynamicEffectCommand[14] = (long)(void *)&g_sim_car_surface_effect_frames;
     g_FtDynamicEffectCommand[22] = 40;
     g_FtDynamicEffectCommand[21] = 0;
     ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
@@ -153,7 +153,7 @@ void ft_sim_process_active_car_effect_set2(void)
     g_FtDynamicEffectCommand[18] = 0;
     g_FtDynamicEffectCommand[19] = 0;
     g_FtDynamicEffectCommand[20] = 0;
-    g_FtDynamicEffectCommand[14] = (long)(void *)&g_FtActiveCarSurfaceEffectResourceAnchor;
+    g_FtDynamicEffectCommand[14] = (long)(void *)&g_sim_car_surface_effect_frames;
     g_FtDynamicEffectCommand[22] = 40;
     g_FtDynamicEffectCommand[21] = 0;
     ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
@@ -184,7 +184,7 @@ void ft_sim_process_active_car_effect_set2(void)
     g_FtDynamicEffectCommand[18] = 0;
     g_FtDynamicEffectCommand[19] = 0;
     g_FtDynamicEffectCommand[20] = 0;
-    g_FtDynamicEffectCommand[14] = (long)(void *)&g_FtActiveCarSurfaceEffectResourceAnchor;
+    g_FtDynamicEffectCommand[14] = (long)(void *)&g_sim_car_surface_effect_frames;
     g_FtDynamicEffectCommand[22] = 40;
     g_FtDynamicEffectCommand[21] = 0;
     ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);

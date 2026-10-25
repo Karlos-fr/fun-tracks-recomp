@@ -97,7 +97,7 @@ void UpdateActiveCarSoundAndParticleEffects(void)
             participant = FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_PARTICIPANT;
             if (FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(participant,4) != 1)
                 FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(motion,0xd8) =
-                    g_FtVehicleEffectMotionCoefficients[FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(participant,0)] *
+                    g_sim_computer_car_effect_coefficient_by_model[FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(participant,0)] *
                     FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(car,0x534) + FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(motion,0xd8) + extra;
             else {
                 /* Original advances the captured pointer before FADD/FSTP. */
@@ -135,6 +135,6 @@ void UpdateActiveCarSoundAndParticleEffects(void)
 }
 
 /* Defined by update_script_player_object_transforms.c (0x004923D8). */
-extern int32_t g_FtVehicleEffectMotionCoefficients[11];
+extern int32_t g_sim_computer_car_effect_coefficient_by_model[11];
 
 /* Defined by update_script_player_object_transforms.c (0x00492404). */

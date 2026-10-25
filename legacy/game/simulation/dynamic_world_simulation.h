@@ -169,7 +169,7 @@ extern long g_FtWorldRecordCountByOffset563D78;
 #define g_FtEmitterGlobalGate563BE0 g_race_has_smoke
 #define g_FtEmitterGate553084 g_race_has_obstacles
 extern long g_FtCdTrackSelectionByOffset527F6C;
-extern long g_FtActiveCarSurfaceEffectResourceAnchor[36];
+extern long g_sim_car_surface_effect_frames[36];
 extern unsigned long g_app_active_car_particle_resource_grid[36];
 
 
@@ -1236,7 +1236,7 @@ typedef struct FtDynamicEffectCommand {
 #define FT_ACTIVE_CAR_SURFACE_EFFECT_ACTIVE_CAR_INDEX g_app_active_race_participant_index
 #define FT_ACTIVE_CAR_SURFACE_EFFECT_CAR_STATES ((FtSurfaceEffectCarPartial *)(uintptr_t)g_car_state_base)
 #define FT_ACTIVE_CAR_SURFACE_EFFECT_RANDOM_RANGE 150.0
-#define FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_RESOURCE ((FtAddress32)(uintptr_t)&g_FtActiveCarSurfaceEffectResourceAnchor)
+#define FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_RESOURCE ((FtAddress32)(uintptr_t)&g_sim_car_surface_effect_frames)
 #define FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND ((FtDynamicEffectCommand *)&((int32_t *)g_FtDynamicEffectCommand)[0])
 
 /* dynamic world object insert views. */
