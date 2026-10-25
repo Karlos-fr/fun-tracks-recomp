@@ -35,7 +35,7 @@ extern char g_app_explosion_smoke_sprite_name[];
 extern char g_app_misc_sprite_name[];
 extern char g_app_general_asset_directory_name[];
 
-extern FtAddress32 g_sim_animated_object_count_pointer;
+extern FtAddress32 g_sim_level_placements;
 extern FtAddress32 g_car_placement_data;
 extern FtAddress32 g_level_mesh_data;
 extern FtAddress32 g_car_mesh_data;

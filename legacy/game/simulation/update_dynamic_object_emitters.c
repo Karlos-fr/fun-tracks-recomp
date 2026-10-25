@@ -182,7 +182,7 @@ void ft_sim_update_dynamic_object_emitters(void)
         if (emitter_type != 2) {
             if (emitter_type == 3) {
                 if (g_race_game_mode == 2) {
-                    if (((long *)(uintptr_t)g_sim_animation_sequence_table)[object_index] != -1) {
+                    if (((long *)(uintptr_t)g_sim_level_pos_entries)[object_index] != -1) {
                         goto type_8_or_9;
                     }
                 }

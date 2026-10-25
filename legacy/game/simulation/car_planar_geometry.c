@@ -12,7 +12,7 @@
  *   scale: factor applied to rotated offsets for the second outline.
  * Returns: nothing.
  */
-void ft_sim_transform_car_planar_points(FtCarPlanarTransformPartial *motion, double scale)
+void ft_sim_transform_car_planar_points(FtSimCarBody *motion, double scale)
 {
     double position_x;
     double position_y;
@@ -24,19 +24,19 @@ void ft_sim_transform_car_planar_points(FtCarPlanarTransformPartial *motion, dou
     double rotated_x;
     double rotated_y;
 
-    position_x = motion->planar_position_68;
-    position_y = motion->planar_position_70;
-    cosine = cos(motion->heading_28);
-    sine = sin(motion->heading_28);
+    position_x = motion->position_x_m;
+    position_y = motion->position_z_m;
+    cosine = cos(motion->heading_rad);
+    sine = sin(motion->heading_rad);
     for (i = 0; i < 4; i++) {
-        local_x = motion->local_point_x_f0[i];
-        local_y = motion->local_point_y_110[i];
+        local_x = motion->corner_local_x_m[i];
+        local_y = motion->corner_local_z_m[i];
         rotated_x = local_x * cosine - local_y * sine;
         rotated_y = local_x * sine + local_y * cosine;
-        motion->world_point_138[i].x = position_x + rotated_x;
-        motion->world_point_138[i].y = position_y + rotated_y;
-        motion->scaled_point_178[i].x = position_x + rotated_x * scale;
-        motion->scaled_point_178[i].y = position_y + rotated_y * scale;
+        motion->corners_m[i].x = position_x + rotated_x;
+        motion->corners_m[i].z = position_y + rotated_y;
+        motion->scaled_corners_m[i].x = position_x + rotated_x * scale;
+        motion->scaled_corners_m[i].z = position_y + rotated_y * scale;
     }
 }
 

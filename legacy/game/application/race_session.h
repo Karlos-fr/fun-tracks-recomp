@@ -91,7 +91,7 @@ extern void ft_app_build_nested_allocation_record_from_level_mesh(
     unsigned int *mesh_record,
     int mode);
 extern unsigned long *g_level_mesh_data;
-extern FtAddress32 g_sim_animated_object_count_pointer;
+extern FtAddress32 g_sim_level_placements;
 extern int sprintf(char *destination, const char *format, ...);
 #include <stdlib.h>
 extern int ft_audio_initialize_sound_system(void *configuration);
@@ -264,7 +264,7 @@ extern long g_game_mode7_confirm_enabled;
 
 
 
-extern long g_car_sound_reference_variant;
+extern long g_sim_trackside_camera_index;
 
 
 extern long ft_platform_get_keyboard_key_state(long key_code);
@@ -371,7 +371,7 @@ extern FtAddress32 g_world_object_component_table;
 
 extern FtAddress32 g_car_motion_base;
 
-extern FtAddress32 g_car_auxiliary_state_base;
+extern FtAddress32 g_sim_car_camera_base;
 
 
 extern unsigned char *g_world_renderer_state;

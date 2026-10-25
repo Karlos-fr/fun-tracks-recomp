@@ -131,7 +131,7 @@ void ft_app_update_race_cars(double delta)
                     if (FT_D(car, 0x120) + 30.0 < FT_D(car, 8)) {
                         FT_L(car, 0x270) = 1;
                     }
-                    ft_sim_transform_car_planar_points((FtCarPlanarTransformPartial *)(FT_BODY_BASE + body_offset), FT_D(FT_CAR_BASE + car_offset, 0x5cc));
+                    ft_sim_transform_car_planar_points((FtSimCarBody *)(FT_BODY_BASE + body_offset), FT_D(FT_CAR_BASE + car_offset, 0x5cc));
                 }
 
                 body_offset += FT_BODY_STRIDE;
@@ -275,9 +275,9 @@ void ft_app_update_race_cars(double delta)
                     renderer = g_world_renderer_state;
                     FT_D(renderer, 0x28) = 0.0;
                     FT_L(g_world_renderer_state, 0x7c) = 0;
-                    FT_L(g_world_renderer_state, 0x80) = FT_L(((unsigned char *)(uintptr_t)g_car_auxiliary_state_base), auxiliary_offset + 0x58);
-                    FT_L(g_world_renderer_state, 0x84) = FT_L(((unsigned char *)(uintptr_t)g_car_auxiliary_state_base), auxiliary_offset + 0x5c);
-                    FT_L(g_world_renderer_state, 0x88) = (long)FT_D(((unsigned char *)(uintptr_t)g_car_auxiliary_state_base), auxiliary_offset + 0x60);
+                    FT_L(g_world_renderer_state, 0x80) = FT_L(((unsigned char *)(uintptr_t)g_sim_car_camera_base), auxiliary_offset + 0x58);
+                    FT_L(g_world_renderer_state, 0x84) = FT_L(((unsigned char *)(uintptr_t)g_sim_car_camera_base), auxiliary_offset + 0x5c);
+                    FT_L(g_world_renderer_state, 0x88) = (long)FT_D(((unsigned char *)(uintptr_t)g_sim_car_camera_base), auxiliary_offset + 0x60);
                     ft_scene_collect_nearby_world_spatial_objects();
                     car = FT_CAR_BASE + car_offset;
                     if (fabs(FT_D(car, 0) - FT_D(car, 0x4834)) > 150.0 ||

@@ -14,7 +14,7 @@ extern FtAddress32 g_level_shadow_data;
 
 #pragma pack(push,4)
 /** Vue partielle de l'état auxiliaire d'une voiture (200 octets par voiture,
- *  g_car_auxiliary_state_base) : réglages de projection de sa vue, posés selon la résolution et
+ *  g_sim_car_camera_base) : réglages de projection de sa vue, posés selon la résolution et
  *  recopiés dans l'état du rendu du monde (+0x80, +0x84, +0x88) avant de dessiner la vue. */
 typedef struct FtRenderAuxRecord {
     uint8_t other_state_a[0x58];   /**< +0x00, non lu ici. */
@@ -33,7 +33,7 @@ typedef struct FtLevelInfo { int32_t not_read_here, palette_factor; } FtLevelInf
 typedef char FtRenderAuxRecordSizeCheck[(sizeof(FtRenderAuxRecord)==0xc8)?1:-1];
 extern int32_t g_graphics_width;
 extern int32_t g_sim_active_car_count;
-extern FtAddress32 g_car_auxiliary_state_base;
+extern FtAddress32 g_sim_car_camera_base;
 extern int32_t g_game_unread_graphics_error_flag;
 extern char g_graphics_error_buffer_anchor[256];
 extern int32_t g_race_is_two_players;

@@ -3,67 +3,21 @@
 
 #include "base_types.h"
 #include "reconstruction/global_data_links.h"
+#include "simulation/car.h"
 #include "settings/game_settings.h"
 #include "math/game_math.h"
 
 #include "base_types.h"
 
 #pragma pack(push, 4)
-typedef struct FtCarMotionView {
-    unsigned char field_000[0x68];
-    double planar_position_68;
-    double planar_position_70;
-    double planar_velocity_78;
-    double planar_velocity_80;
-    unsigned char field_088[0x1D0 - 0x88];
-} FtCarMotionView;
 
-typedef struct FtCarStateView {
-    unsigned char field_000[0x4848];
-    long state_4848;
-} FtCarStateView;
 #pragma pack(pop)
 
 #pragma pack(push, 4)
-typedef struct FtPlanarResponseCar {
-    unsigned char pad_000[24];
-    double position_18;       /* 0x018 */
-    unsigned char pad_020[8];
-    double position_28;       /* 0x028 */
-    double reference_30;      /* 0x030 */
-    unsigned char pad_038[8];
-    double reference_40;      /* 0x040 */
-    unsigned char pad_048[112];
-    double response_b8;       /* 0x0B8 */
-    double response_c0;       /* 0x0C0 */
-    double damping_c8;        /* 0x0C8 */
-    double damping_d0;        /* 0x0D0 */
-    double limit_d8;          /* 0x0D8 */
-    double limit_e0;          /* 0x0E0 */
-    unsigned char pad_0e8[16];
-    double heading_f8;        /* 0x0F8 */
-    unsigned char pad_100[0x484c - 0x100];
-} FtPlanarResponseCar;
 
-typedef struct FtPlanarResponseParticipant {
-    int type_00;              /* 0x00 */
-    unsigned char pad_004[0x4c - 4];
-} FtPlanarResponseParticipant;
 #pragma pack(pop)
 
 #pragma pack(push, 4)
-typedef struct FtCarPairView {
-    unsigned char field_000[0x58];
-    double field_058;
-    double field_060;
-    unsigned char field_068[0x78 - 0x68];
-    double field_078;
-    double field_080;
-    unsigned char field_088[0x640 - 0x88];
-    double average_640;
-    double average_648;
-    unsigned char field_650[0x484C - 0x650];
-} FtCarPairView;
 #pragma pack(pop)
 
 extern unsigned long g_car_state_base;
@@ -83,138 +37,31 @@ typedef union FtDoubleLongPair {
     } dword;
 } FtDoubleLongPair;
 
-typedef struct FtRaceStateCarPartial {
-    double pos_000;                 /* +0x000 */
-    double pos_008;                 /* +0x008 */
-    double pos_010;                 /* +0x010 */
-    unsigned char pad_018[0x020 - 0x018];
-    double field_020;               /* +0x020 */
-    unsigned char pad_028[0x048 - 0x028];
-    double field_048;               /* +0x048 */
-    double field_050;               /* +0x050 */
-    unsigned char pad_058[0x0F8 - 0x058];
-    double angle_0f8;               /* +0x0F8 */
-    unsigned char pad_100[0x108 - 0x100];
-    double field_108;               /* +0x108 */
-    double field_110;               /* +0x110 */
-    double field_118;               /* +0x118 */
-    double field_120;               /* +0x120 */
-    double field_128;               /* +0x128 */
-    double field_130;               /* +0x130 */
-    unsigned char pad_138[0x148 - 0x138];
-    double field_148;               /* +0x148 */
-    long current_slot_150;          /* +0x150 */
-    long current_slot_154;          /* +0x154 */
-    long current_slot_158;          /* +0x158 */
-    long current_slot_15c;          /* +0x15C */
-    long previous_slot_160;         /* +0x160 */
-    long previous_slot_164;         /* +0x164 */
-    long previous_slot_168;         /* +0x168 */
-    long previous_slot_16c;         /* +0x16C */
-    long record_table_170[64];      /* +0x170 */
-    long field_270;                 /* +0x270 */
-    long field_274;                 /* +0x274 */
-    long field_278;                 /* +0x278 */
-    unsigned char pad_27c[0x2FC - 0x27C];
-    double field_2fc;               /* +0x2FC */
-    unsigned char pad_304[0x314 - 0x304];
-    double field_314;               /* +0x314 */
-    double field_31c;               /* +0x31C */
-    double field_324;               /* +0x324 */
-    unsigned char pad_32c[0x350 - 0x32C];
-    long field_350;                 /* +0x350 */
-    long field_354;                 /* +0x354 */
-    long field_358;                 /* +0x358 */
-    long field_35c;                 /* +0x35C */
-    unsigned char pad_360[0x364 - 0x360];
-    long field_364;                 /* +0x364 */
-    long field_368;                 /* +0x368 */
-    long field_36c;                 /* +0x36C */
-    long field_370;                 /* +0x370 */
-    long field_374;                 /* +0x374 */
-    long field_378;                 /* +0x378 */
-    unsigned char pad_37c[0x39C - 0x37C];
-    long field_39c;                 /* +0x39C */
-    long field_3a0;                 /* +0x3A0 */
-    double field_3a4;               /* +0x3A4 */
-    long field_3ac;                 /* +0x3AC */
-    long field_3b0;                 /* +0x3B0 */
-    FtDoubleLongPair field_3b4_history[4]; /* +0x3B4 */
-    FtDoubleLongPair field_3d4;     /* +0x3D4 */
-    unsigned char pad_3dc[0x528 - 0x3DC];
-    long field_528;                 /* +0x528 */
-    unsigned char pad_52c[0x554 - 0x52C];
-    long field_554;                 /* +0x554 */
-    long field_558;                 /* +0x558 */
-    long field_55c;                 /* +0x55C */
-    long field_560;                 /* +0x560 */
-    unsigned char pad_564[0x57C - 0x564];
-    long field_57c;                 /* +0x57C */
-    unsigned char pad_580[0x584 - 0x580];
-    double field_584;               /* +0x584 */
-    long field_58c;                 /* +0x58C */
-    long field_590;                 /* +0x590 */
-    unsigned char pad_594[0x5C8 - 0x594];
-    long field_5c8;                 /* +0x5C8 */
-    double field_5cc;               /* +0x5CC */
-    long field_5d4;                 /* +0x5D4 */
-    long field_5d8;                 /* +0x5D8 */
-    unsigned char pad_5dc[0x5FC - 0x5DC];
-    long field_5fc;                 /* +0x5FC */
-    long field_600;                 /* +0x600 */
-    long field_604;                 /* +0x604 */
-    long field_608;                 /* +0x608 */
-    unsigned char pad_60c[0x4844 - 0x60C];
-    long state_4844;                /* +0x4844 */
-    long state_4848;                /* +0x4848 */
-} FtRaceStateCarPartial;
 
-typedef struct FtSpatialResult412F00Partial {
-    long field_00;
-    long field_04;
-    long field_08;
-    long field_0c;
-    long field_10;
-    long field_14;
-    long field_18;
-    long field_1c;
-    long field_20;
-    long field_24;
-    long field_28;
-    long field_2c;
-    long field_30;
-    long field_34;
-    long field_38;
-} FtSpatialResult412F00Partial;
+/**
+ * Objet de piste animé ou spécial, recensé au chargement (16 octets par objet).
+ *
+ * Origine : tableau alloué par ft_sim_initialize_race_world (race_world_initialization.c), dont
+ * l'adresse est rangée à g_FtObservedAbsoluteData_00525E68 + 4 ; le nombre d'objets est rangé
+ * dans le bloc g_track_region_name (+0x38).
+ */
+typedef struct FtSimTrackObjectEntry {
+    long object_index;    /**< Index dans les transformations des objets animés. */
+    long placement_kind;  /**< Genre de l'objet dans le placement du circuit (302...). */
+    long animation_phase; /**< Phase de départ de l'animation. */
+    long trigger_state;   /**< Non nul : l'objet fait sauter une voiture sur une surface 305. */
+} FtSimTrackObjectEntry;
 
-typedef struct FtWorldCandidateEntryPartial {
-    long field_00;
-    long field_04;
-    long field_08;
-    long field_0c;
-} FtWorldCandidateEntryPartial;
 
-typedef struct FtRaceParticipantPartial {
-    long field_00;
-    long field_04;
-} FtRaceParticipantPartial;
-
-typedef struct FtCarMotionPartial {
-    unsigned char pad_000[0x0C4];
-    double field_0c4;
-    double field_0cc;
-} FtCarMotionPartial;
 
 #pragma pack(pop)
 
 #pragma pack(push,4)
 typedef struct FtCarMeshAssetPartial { long vertex_count_00; long polygon_count_04; long data_08[1]; } FtCarMeshAssetPartial;
 typedef struct FtCarMeshBufferPartial { long vertex_count_00; long polygon_count_04; long data_08[(0x1f40-8)/4]; } FtCarMeshBufferPartial;
-typedef struct FtRaceParticipantMeshPartial { long mesh_asset_index_00; unsigned char unknown_004[0x4c-4]; } FtRaceParticipantMeshPartial;
-typedef struct FtCarMeshPositionPartial { double position_00; unsigned char unknown_008[8]; double position_10; unsigned char unknown_018[0x484c-0x18]; } FtCarMeshPositionPartial;
 #pragma pack(pop)
-extern FtAddress32 g_sim_animated_object_transforms;
-extern FtAddress32 g_sim_animated_object_count_pointer;
+extern FtAddress32 g_sim_level_object_transforms;
+extern FtAddress32 g_sim_level_placements;
 extern long g_app_selected_track_index;
 extern long g_race_is_two_players;
 extern long g_race_network_mode;
@@ -225,7 +72,7 @@ extern long g_FtRaceTimeSnapshotHighByOffset553094;
 extern long g_app_observed_car_switch_delay;
 extern FtDoubleLongPair g_sim_current_lap_record_time;
 
-extern long g_car_sound_reference_variant;
+extern long g_sim_trackside_camera_index;
 extern long g_game_unread_cd_audio_word;
 
 extern double g_car_motion_slot_weights[30];
@@ -246,7 +93,7 @@ extern long ft_app_add_timed_message(
     long display_parameter,
     long target_index);
 
-extern FtSpatialResult412F00Partial *BuildCarCollisionSpatialObject412F00(
+extern FtSimTrackContact *BuildCarCollisionSpatialObject412F00(
     long coordinate_a,
     long coordinate_b,
     long coordinate_c);
@@ -277,10 +124,6 @@ extern long g_sim_car_surface_effect_frames[36];
 
 /* Partial views used by impact effects and mesh rebuilding. */
 #pragma pack(push, 4)
-typedef struct FtCarRecSound {
-    double x, y, z;
-    unsigned char tail[0x4834];
-} FtCarRecSound;
 #pragma pack(pop)
 
 extern unsigned long g_car_mesh_asset_table_anchor;
@@ -297,9 +140,9 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_CAR_STATE_MOTION_OUTPUT(base, offset) (*(long *)((base) + output_offset + (offset)))
 
-#define FT_CAR_STATE_MOTION_CAR (&((FtPlanarResponseCar *)g_car_state_base)[car_index])
+#define FT_CAR_STATE_MOTION_CAR (&((FtSimCar *)g_car_state_base)[car_index])
 
-#define FT_CAR_STATE_MOTION_PARTICIPANTS ((FtPlanarResponseParticipant *)g_race_participant_base)
+#define FT_CAR_STATE_MOTION_PARTICIPANTS ((FtSimRaceParticipant *)g_race_participant_base)
 
 #define FT_CAR_STATE_MOTION_MOTION_JOIN_(a, b) a##b
 
@@ -310,18 +153,18 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_CAR_STATE_MOTION_D64(p,o) (*(double *)((p)+(o)))
 
-#define FT_CAR_STATE_MOTION_RACE_CARS ((FtRaceStateCarPartial *)(void *)g_car_state_base)
+#define FT_CAR_STATE_MOTION_RACE_CARS ((FtSimCar *)(void *)g_car_state_base)
 
 #define FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(offset_) \
-    ((FtRaceStateCarPartial *)(void *) \
+    ((FtSimCar *)(void *) \
         ((unsigned char *)(void *)g_car_state_base + (offset_)))
 
 #define FT_CAR_STATE_MOTION_RACE_PARTICIPANT_AT_OFFSET(offset_) \
-    ((FtRaceParticipantPartial *)(void *) \
+    ((FtSimRaceParticipant *)(void *) \
         ((unsigned char *)(void *)g_race_participant_base + (offset_)))
 
 #define FT_CAR_STATE_MOTION_CAR_MOTION_AT_OFFSET(offset_) \
-    ((FtCarMotionPartial *)(void *) \
+    ((FtSimCarBody *)(void *) \
         ((unsigned char *)(void *)g_car_motion_base + (offset_)))
 
 #define FT_CAR_STATE_MOTION_TABLE_DOUBLE(table_, index_) \
@@ -348,15 +191,32 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_CAR_STATE_MOTION_CAR_MESH_CHANGE_ERROR "Error while changing car mesh\n"
 
-#define FT_CAR_STATE_MOTION_MESH_PARTICIPANTS ((FtRaceParticipantMeshPartial *)(uintptr_t)FT_CAR_STATE_MOTION_PARTICIPANT_BASE)
+#define FT_CAR_STATE_MOTION_MESH_PARTICIPANTS ((FtSimRaceParticipant *)(uintptr_t)FT_CAR_STATE_MOTION_PARTICIPANT_BASE)
 
-#define FT_CAR_STATE_MOTION_CAR_POSITIONS ((FtCarMeshPositionPartial *)(uintptr_t)FT_CAR_STATE_MOTION_CAR_STATE_BASE)
+#define FT_CAR_STATE_MOTION_CAR_POSITIONS ((FtSimCar *)(uintptr_t)FT_CAR_STATE_MOTION_CAR_STATE_BASE)
+
+/*
+ * Recherche du sol sous une sonde (update_car_track_collision_state.c). Les objets proches sont
+ * des FtSpatialObject (common/world/world.h), lus ici par décalage en attendant leurs noms de champ.
+ */
+/** Objets de piste proches, recueillis par ft_scene_collect_nearby_world_spatial_objects. */
+#define FT_SIM_NEARBY_OBJECTS ((unsigned char **)g_world_dword_pool1500)
+/** Nombre d'objets dans FT_SIM_NEARBY_OBJECTS (mot +0x60 de l'état du moteur de rendu). */
+#define FT_SIM_NEARBY_OBJECT_COUNT (*(long *)(void *)((unsigned char *)g_world_renderer_state + 0x60))
+/** Mot d'un objet de piste (FtSpatialObject) à un décalage d'octets. */
+#define FT_SIM_OBJECT_LONG(object, offset) (*(long *)(void *)((unsigned char *)(object) + (offset)))
+/** Demi-mot d'un objet de piste (FtSpatialObject) à un décalage d'octets. */
+#define FT_SIM_OBJECT_SHORT(object, offset) (*(short *)(void *)((unsigned char *)(object) + (offset)))
+/** Résultat commun des recherches de sol. */
+#define FT_SIM_TRACK_PROBE_RESULT ((FtSimTrackContact *)(void *)g_sim_track_collision_results)
+/** X des trois sommets du triangle essayé. */
+#define FT_SIM_TRACK_PROBE_TRIANGLE_X ((long *)(void *)g_sim_track_collision_positions_x)
 
 #define FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_L(ptr, off) (*(long *)(void *)((ptr) + (off)))
 
 #define FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_W(ptr, off) (*(short *)(void *)((ptr) + (off)))
 
-#define FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK g_FtObservedAbsoluteData_004C5AC8
+#define FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK g_sim_track_edge_work
 
 #define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionCursor g_settings_race.cd_track
 
@@ -474,29 +334,16 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_CHANGE_CAR_MESH_FOR_STATE_TIME_WORD_26B40(i) (((long *)(void *)&g_race_elapsed_seconds)[i])
 
-#define FT_UPDATE_CAR_TRACK_COLLISION_STATE_CAR_STRIDE_27DC0 0x484c
 
-#define FT_UPDATE_CAR_TRACK_COLLISION_STATE_CAR_BASE_27DC0 ((unsigned char *)g_car_state_base)
 
-#define FT_UPDATE_CAR_TRACK_COLLISION_STATE_CONTEXT_27DC0 ((unsigned char *)g_world_renderer_state)
 
-#define FT_UPDATE_CAR_TRACK_COLLISION_STATE_RECORD_TABLE_27DC0 ((unsigned char **)g_world_dword_pool1500)
 
-#define FT_UPDATE_CAR_TRACK_COLLISION_STATE_L(ptr, off) (*(long *)(void *)((unsigned char *)(ptr) + (off)))
 
-#define FT_UPDATE_CAR_TRACK_COLLISION_STATE_W(ptr, off) (*(short *)(void *)((unsigned char *)(ptr) + (off)))
 
-#define FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0 ((long *)&g_sim_track_collision_results[0])
 
-#define FT_UPDATE_CAR_TRACK_COLLISION_STATE_X_27DC0 ((long *)&g_sim_track_collision_positions_x[0])
 
-#define FT_UPDATE_CAR_TRACK_COLLISION_STATE_Y_27DC0 ((long *)(void *)g_FtObservedAbsoluteData_004C5500)
 
-#define FT_UPDATE_CAR_TRACK_COLLISION_STATE_Z_27DC0 ((long *)(void *)g_FtObservedAbsoluteData_004C57A8)
 
-#define FT_UPDATE_CAR_TRACK_COLLISION_STATE_CANDIDATES_27DC0 ((long *)(void *)g_FtObservedAbsoluteData_004C5528)
-/* One 16-long candidate record field, indexed as the original does. */
-#define FT_TRACK_CANDIDATE_FIELD(index, field) FT_UPDATE_CAR_TRACK_COLLISION_STATE_CANDIDATES_27DC0[(index) * 16 + (field)]
 
 #define FT_UPDATE_CAR_MESH_STATE_CAR_STRIDE_35910 0x484c
 
@@ -513,7 +360,7 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 #define FT_UPDATE_CAR_MESH_STATE_CAR_BASE_35910 ((unsigned char *)(uintptr_t)g_car_state_base)
 
 #define FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910 \
-    ((FtCarRestartState35910 *)(void *)(FT_UPDATE_CAR_MESH_STATE_CAR_BASE_35910 + g_app_active_race_participant_index * FT_UPDATE_CAR_MESH_STATE_CAR_STRIDE_35910))
+    ((FtSimCar *)(void *)(FT_UPDATE_CAR_MESH_STATE_CAR_BASE_35910 + g_app_active_race_participant_index * FT_UPDATE_CAR_MESH_STATE_CAR_STRIDE_35910))
 
 #define FT_UPDATE_CAR_MESH_STATE_BODY_BASE_35910 ((unsigned char *)(uintptr_t)g_car_motion_base)
 
@@ -522,17 +369,19 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_UPDATE_CAR_MESH_STATE_PARTICIPANT_BASE_35910 ((unsigned char *)(uintptr_t)g_race_participant_base)
 
-#define FT_UPDATE_CAR_MESH_STATE_TABLE_552F60_35910 ((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20)))
+/** Segments de la piste chargée (adresse rangée au mot +0x20 du bloc g_track_region_name). */
+#define FT_SIM_TRACK_SEGMENTS ((FtSimTrackSegment *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20)))
 
 #define FT_UPDATE_CAR_MESH_STATE_TABLE_552E40_35910 ((unsigned char *)(uintptr_t)g_world_object_component_table)
 
-#define FT_UPDATE_CAR_MESH_STATE_TRACK_RECORDS_35910 ((unsigned char *)(uintptr_t)g_sim_animated_object_count_pointer)
+/** Placements du niveau chargé. */
+#define FT_SIM_LEVEL_PLACEMENTS ((FtSimPlacementTable *)(uintptr_t)g_sim_level_placements)
 
 #define FT_UPDATE_CAR_MESH_STATE_LEVEL_MESH_35910 ((unsigned char *)(uintptr_t)g_level_mesh_data)
 
 #define FT_UPDATE_CAR_MESH_STATE_POINT_TABLE_552E60_35910 ((FtAddress32 *)(void *)&g_ghost_wheel_mesh_table_anchor)
 
-#define FT_UPDATE_CAR_MESH_STATE_CAR_EXTRA_35910 ((unsigned char *)(uintptr_t)g_car_auxiliary_state_base)
+#define FT_UPDATE_CAR_MESH_STATE_CAR_EXTRA_35910 ((unsigned char *)(uintptr_t)g_sim_car_camera_base)
 
 #define FT_UPDATE_CAR_MESH_STATE_MESH_ASSET_TABLE_35910 ((FtAddress32 *)(uintptr_t)&g_car_mesh_asset_table_anchor)
 
@@ -548,9 +397,9 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_UPDATE_CAR_PHYSICS_STATE_PHYSICS_AUXILIARY_STRIDE 200
 
-#define FT_UPDATE_CAR_PHYSICS_STATE_PHYSICS_CARS ((FtPhysicsCarSourcePartial *)(uintptr_t)g_car_state_base)
+#define FT_UPDATE_CAR_PHYSICS_STATE_PHYSICS_CARS ((FtSimCar *)(uintptr_t)g_car_state_base)
 
-#define FT_UPDATE_CAR_PHYSICS_STATE_PHYSICS_AUXILIARY_STATES ((FtPhysicsAuxiliaryStatePartial *)(uintptr_t)g_car_auxiliary_state_base)
+#define FT_UPDATE_CAR_PHYSICS_STATE_PHYSICS_AUXILIARY_STATES ((FtSimCarCamera *)(uintptr_t)g_sim_car_camera_base)
 
 #define FT_UPDATE_CAR_PHYSICS_STATE_DIRECTION_RECORD_BYTES ((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20)))
 
@@ -569,10 +418,10 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 #define FT_ACTIVE_CAR_AUXILIARY_POSITION_DISTANCE_GATE_VALUE g_dynamic_world_object_distance_gate_value
 
 #define FT_ACTIVE_CAR_AUXILIARY_POSITION_CAR_AUXILIARY_STATES \
-    ((FtCarAuxiliaryStatePartial *)(uintptr_t)g_car_auxiliary_state_base)
+    ((FtSimCarCamera *)(uintptr_t)g_sim_car_camera_base)
 
 #define FT_ACTIVE_CAR_AUXILIARY_POSITION_CAR_POSITION_SOURCES \
-    ((FtActiveCarPositionSourcePartial *)(uintptr_t)g_car_state_base)
+    ((FtSimCar *)(uintptr_t)g_car_state_base)
 
 #define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(base,off) (*(long *)(void *)((unsigned char *)(base)+(off)))
 
@@ -580,19 +429,17 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 /* Add the byte offset to the stored address before casting: MSVC 4.2 then
  * reloads the car base in EAX as in the original, without an extra EBX base. */
-#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_CAR ((FtCarWheelSourcePartial *)(g_car_state_base + car_offset))
+#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_CAR ((FtSimCar *)(g_car_state_base + car_offset))
 
-#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_BODY ((unsigned char *)(uintptr_t)g_car_world_object_base + object_offset)
+#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_BODY ((FtAnimatedObjectTransform *)((unsigned char *)(uintptr_t)g_car_world_object_base + object_offset))
 
-#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_WHEEL ((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x7c)) + wheel_offset)
+#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_WHEEL ((FtAnimatedObjectTransform *)((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x7c)) + wheel_offset))
 
-#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_SECONDARY ((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x30)) + object_offset)
+#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_SECONDARY ((FtAnimatedObjectTransform *)((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x30)) + object_offset))
 
-#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_SHADOW ((unsigned char *)(uintptr_t)g_race_car_object_transforms + object_offset)
+#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_SHADOW ((FtAnimatedObjectTransform *)((unsigned char *)(uintptr_t)g_race_car_object_transforms + object_offset))
 
-#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_NAME ((unsigned char *)(uintptr_t)g_race_car_name_objects + object_offset)
-
-#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_PARTICIPANT ((unsigned char *)(uintptr_t)g_race_participant_base + participant_offset)
+#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_NAME ((FtAnimatedObjectTransform *)((unsigned char *)(uintptr_t)g_race_car_name_objects + object_offset))
 
 #define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_POINT_COUNTS ((long *)(uintptr_t)g_sim_car_mesh_point_table)
 
@@ -605,10 +452,10 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 #define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_MOVE_DISABLED g_keyboard_cheat_toggle_flags[4]
 
 #define FT_CAR_HEADING_ALIGNMENT_TRACK_DIRECTION_RECORDS \
-    ((FtTrackDirectionRecordPartial *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20)))
+    ((FtSimTrackSegment *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20)))
 
 #define FT_CAR_HEADING_ALIGNMENT_CAR_HEADING_RECORDS \
-    ((FtCarHeadingAlignmentPartial *)(uintptr_t)g_car_state_base)
+    ((FtSimCar *)(uintptr_t)g_car_state_base)
 
 #define FT_ACTIVE_CAR_SIMULATION_CURRENT_COMMANDS \
     (*(FtActiveCarCurrentCommandPair *)(void *)g_FtObservedAbsoluteData_00563D58)
@@ -617,13 +464,13 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
     ((FtActiveCarSavedCommandSet *)(void *)g_sim_saved_car_command_sets)
 
 #define FT_ACTIVE_CAR_SIMULATION_ACTIVE_CARS \
-    ((FtActiveCarSimulationStatePartial *)(uintptr_t)g_car_state_base)
+    ((FtSimCar *)(uintptr_t)g_car_state_base)
 
 #define FT_ACTIVE_CAR_SIMULATION_ACTIVE_PARTICIPANTS \
-    ((FtActiveParticipantSimulationPartial *)(uintptr_t)g_race_participant_base)
+    ((FtSimRaceParticipant *)(uintptr_t)g_race_participant_base)
 
 #define FT_ACTIVE_CAR_SIMULATION_ACTIVE_MOTION \
-    ((FtActiveCarMotionPartial *)(uintptr_t)g_car_motion_base)
+    ((FtSimCarBody *)(uintptr_t)g_car_motion_base)
 
 #define FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_CAR_BASE ((unsigned char *)(void *)g_car_state_base)
 
@@ -651,7 +498,7 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_ACTIVE_CAR_INDEX g_app_active_race_participant_index
 
-#define FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_CARS ((FtSoundParticleCarPartial *)(uintptr_t)g_car_state_base)
+#define FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_CARS ((FtSimCar *)(uintptr_t)g_car_state_base)
 
 #define FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_PARTICIPANT_WORDS ((int32_t *)(uintptr_t)g_race_participant_base)
 
@@ -670,9 +517,9 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(base,off) (*(double *)(void *)((base)+(off)))
 
-#define FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_MOTION_BASE ((FtDynamicEffectCarMotionPartial *)(uintptr_t)g_car_motion_base)
+#define FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_MOTION_BASE ((FtSimCarBody *)(uintptr_t)g_car_motion_base)
 
-#define FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_STATE_BASE ((FtDynamicEffectCarStatePartial *)(uintptr_t)g_car_state_base)
+#define FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_STATE_BASE ((FtSimCar *)(uintptr_t)g_car_state_base)
 
 #define FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND ((FtDynamicEffectCommandPartial *)(void *)&g_FtDynamicEffectCommand[0])
 
@@ -690,13 +537,13 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_ACTIVE_CAR_DRIVE_RESPONSE_ACTIVE_PARTICIPANT_INDEX g_app_active_race_participant_index
 
-#define FT_ACTIVE_CAR_DRIVE_RESPONSE_DRIVE_CARS ((FtDriveResponseCarPartial *)(unsigned long)g_car_state_base)
+#define FT_ACTIVE_CAR_DRIVE_RESPONSE_DRIVE_CARS ((FtSimCar *)(unsigned long)g_car_state_base)
 
 #define FT_ACTIVE_CAR_DRIVE_RESPONSE_DRIVE_MOTIONS \
-    ((FtDriveResponseMotionPartial *)(unsigned long)g_car_motion_base)
+    ((FtSimCarBody *)(unsigned long)g_car_motion_base)
 
 #define FT_ACTIVE_CAR_DRIVE_RESPONSE_DRIVE_PARTICIPANTS \
-    ((FtDriveResponseParticipantPartial *)(unsigned long)g_race_participant_base)
+    ((FtSimRaceParticipant *)(unsigned long)g_race_participant_base)
 
 #define FT_CAR_DIRECTION_STATE_DIRECTION_TABLE_A (((int16_t *)(g_sim_car_direction_tables + 0x190)))
 
@@ -708,17 +555,17 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_CAR_DIRECTION_STATE_PARTICIPANT_BASE g_race_participant_base
 
-#define FT_CAR_DIRECTION_STATE_DIRECTION_MOTION ((FtCarDirectionMotionPartial *)(uintptr_t)FT_CAR_DIRECTION_STATE_CAR_MOTION_BASE)
+#define FT_CAR_DIRECTION_STATE_DIRECTION_MOTION ((FtSimCarBody *)(uintptr_t)FT_CAR_DIRECTION_STATE_CAR_MOTION_BASE)
 
-#define FT_CAR_DIRECTION_STATE_DIRECTION_STATE ((FtCarDirectionStatePartial *)(uintptr_t)FT_CAR_DIRECTION_STATE_CAR_STATE_BASE)
+#define FT_CAR_DIRECTION_STATE_DIRECTION_STATE ((FtSimCar *)(uintptr_t)FT_CAR_DIRECTION_STATE_CAR_STATE_BASE)
 
-#define FT_CAR_DIRECTION_STATE_DIRECTION_PARTICIPANT ((FtRaceParticipantDirectionPartial *)(uintptr_t)FT_CAR_DIRECTION_STATE_PARTICIPANT_BASE)
+#define FT_CAR_DIRECTION_STATE_DIRECTION_PARTICIPANT ((FtSimRaceParticipant *)(uintptr_t)FT_CAR_DIRECTION_STATE_PARTICIPANT_BASE)
 
 #define FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_ROUTE_VALUES g_car_sound_route_values
 
 #define FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_TRACK_REFERENCES g_car_sound_track_references
 
-#define FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_REFERENCE_VARIANT g_car_sound_reference_variant
+#define FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_REFERENCE_VARIANT g_sim_trackside_camera_index
 
 #define FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_ACTIVE_INDEX g_app_active_race_participant_index
 
@@ -732,23 +579,10 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_TRACK_FLAG (*(const long *)(const void *)(g_track_region_name + 0x18))
 
-#define FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_CARS ((FtCarSoundStatePartial *)(g_car_state_base))
+#define FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_CARS ((FtSimCar *)(g_car_state_base))
 
-#define FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_CARS ((unsigned char *)(void *)g_car_state_base)
-
-#define FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_ACTIVE (FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_CARS + g_app_active_race_participant_index * 18508)
-
-#define FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(base,off) (*(long *)(void *)((base)+(off)))
-
-#define FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_DOUBLE(base,off) (*(double *)(void *)((base)+(off)))
-
-#define FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_BYTE(base,off) (*(signed char *)(void *)((base)+(off)))
-
-#define FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_GHOST ((unsigned char *)(void *)g_ghost_object_transforms)
-
-#define FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_REFERENCE(off) (*(float *)(void *)((unsigned char *)g_car_sound_track_references+(off)))
-
-#define FT_GHOST_CAR_PLAYBACK_GHOST_OBJECTS ((FtAnimatedObjectTransform *)(g_ghost_object_transforms))
+/** Objets de la voiture fantôme : caisse puis quatre roues. */
+#define FT_SIM_GHOST_OBJECTS ((FtAnimatedObjectTransform *)(uintptr_t)g_ghost_object_transforms)
 
 #define FT_GHOST_CAR_PLAYBACK_GHOST_WHEEL_MESH_TABLE ((FtAddress32 *)&g_ghost_wheel_mesh_table_anchor)
 
@@ -780,26 +614,7 @@ typedef struct FtMeshSurfaceRecord26B40 {
 } FtMeshSurfaceRecord26B40;
 #pragma pack(push, 4)
 
-// SIZE 0x484C
-typedef struct FtSurfaceLookupCar {
-    long position_x;                 /* 0x00 */
-    long position_x_high;            /* 0x04 */
-    double position_y;               /* 0x08 */
-    long position_z;                 /* 0x10 */
-    long position_z_high;            /* 0x14 */
-    unsigned char pad_18[604];
-    long field_274;                  /* 0x274 */
-    unsigned char pad_278[17876];
-} FtSurfaceLookupCar;
 
-// SIZE 0xC8
-typedef struct FtSurfaceLookupCarAuxiliary {
-    unsigned char pad_00[88];
-    long field_58;                   /* 0x58 */
-    long field_5c;                   /* 0x5c */
-    double field_60;                 /* 0x60 */
-    unsigned char pad_68[96];
-} FtSurfaceLookupCarAuxiliary;
 
 // SIZE 0xA8
 typedef struct FtSurfaceLookupRenderer {
@@ -826,277 +641,60 @@ typedef struct FtSurfaceLookupRenderer {
     unsigned char pad_8c[28];
 } FtSurfaceLookupRenderer;
 
+/** Objet de piste proche (FtSpatialObject) tel que le lit la recherche de surface spéciale. */
 typedef struct FtSurfaceLookupObject {
-    long field_00;                   /* 0x00 */
-    FtAddress32 mesh;                /* 0x04 */
-    unsigned char pad_08[4];
-    long position_x;                 /* 0x0c */
-    long position_z;                 /* 0x10 */
-    long position_y;                 /* 0x14 */
-    unsigned char pad_18[6];
-    short kind;                      /* 0x1e */
-    short field_20;                  /* 0x20 */
+    long object_id;                  /**< +0x00, Premier mot de l'objet. */
+    FtAddress32 mesh;                /**< +0x04, Maillage (FtSurfaceLookupMesh). */
+    unsigned char unread_08[4];      /**< +0x08, Non lu ici. */
+    long position_x;                 /**< +0x0C */
+    long position_y;                 /**< +0x10, Hauteur. */
+    long position_z;                 /**< +0x14 */
+    unsigned char unread_18[6];      /**< +0x18, Non lu ici. */
+    short kind;                      /**< +0x1E, Genre de l'objet (300 à 349 : spécial). */
+    short track_segment;             /**< +0x20, Segment de piste de l'objet. */
 } FtSurfaceLookupObject;
 
+/** Face d'un maillage de piste (44 octets). */
 typedef struct FtSurfaceLookupFace {
-    long field_00;                   /* 0x00 */
-    long vertex_1;                   /* 0x04 */
-    long vertex_2;                   /* 0x08 */
-    long vertex_3;                   /* 0x0c */
-    unsigned char pad_10[28];
+    long surface_bits;               /**< +0x00, Mot haut : code de surface. */
+    long vertex_1;                   /**< +0x04, Index des trois sommets. */
+    long vertex_2;                   /**< +0x08 */
+    long vertex_3;                   /**< +0x0C */
+    unsigned char unread_10[28];     /**< +0x10, Non lu ici. */
 } FtSurfaceLookupFace;
 
+/** Sommet d'un maillage de piste. */
 typedef struct FtSurfaceLookupVertex {
-    long x;                          /* 0x00 */
-    long z;                          /* 0x04 */
-    long y;                          /* 0x08 */
+    long x;
+    long y;                          /**< Hauteur, comptée vers le bas. */
+    long z;
 } FtSurfaceLookupVertex;
 
+/** Maillage de piste : sommets puis faces. */
 typedef struct FtSurfaceLookupMesh {
-    long vertex_count;               /* 0x00 */
-    long face_count;                 /* 0x04 */
-    FtSurfaceLookupVertex vertices[1]; /* 0x08 */
+    long vertex_count;
+    long face_count;
+    FtSurfaceLookupVertex vertices[1]; /**< vertex_count sommets, suivis des faces. */
 } FtSurfaceLookupMesh;
 
 #pragma pack(pop)
 #pragma pack(push,4)
-/* Partial car view: only fields read or written by 00435910 are named. */
-typedef struct FtCarRestartState35910 {
-    double x;
-    double y;
-    double z;
-    double field_018;
-    double field_020;
-    double field_028;
-    double field_030;
-    double field_038;
-    double field_040;
-    double field_048;
-    double field_050;
-    double field_058;
-    double field_060;
-    double field_068;
-    double field_070;
-    double field_078;
-    double field_080;
-    double field_088;
-    double field_090;
-    double field_098;
-    double field_0a0;
-    unsigned char unknown_0a8[0x8];
-    double field_0b0;
-    double field_0b8;
-    double field_0c0;
-    unsigned char unknown_0c8[0x30];
-    double heading;
-    double field_100;
-    double field_108;
-    double field_110;
-    double speed_118;
-    double field_120;
-    double field_128;
-    unsigned char unknown_130[0x20];
-    long field_150;
-    long field_154;
-    long field_158;
-    long field_15c;
-    unsigned char unknown_160[0x10];
-    long collision_words[64];
-    long field_270;
-    long field_274;
-    long field_278;
-    long field_27c;
-    unsigned char unknown_280[0x8];
-    double field_288;
-    unsigned char unknown_290[0x8];
-    long field_298;
-    long field_29c;
-    unsigned char unknown_2a0[0x58];
-    long field_2f8;
-    unsigned char unknown_2fc[0x40];
-    long field_33c;
-    unsigned char unknown_340[0x4];
-    long field_344;
-    long field_348;
-    long field_34c;
-    long field_350;
-    unsigned char unknown_354[0x10];
-    long mesh_state_364;
-    long mesh_state_copy_368;
-    unsigned char unknown_36c[0x1ec];
-    long field_558;
-    long field_55c;
-    long field_560;
-    unsigned char unknown_564[0x20];
-    double field_584;
-    double field_58c;
-    unsigned char unknown_594[0x18];
-    long field_5ac;
-    long field_5b0;
-    unsigned char unknown_5b4[18508-0x5b4];
-} FtCarRestartState35910;
 #pragma pack(pop)
 #pragma pack(push, 4)
-typedef struct FtPhysicsCarSourcePartial {
-    double field_00; /* +0x00 */
-    double field_08; /* +0x08 */
-    double field_10; /* +0x10 */
-    unsigned char pad_018[224];
-    double field_f8; /* +0xF8 */
-    unsigned char pad_100[16];
-    double field_110; /* +0x110 */
-    double field_118; /* +0x118 */
-    unsigned char pad_120[336];
-    long field_270; /* +0x270 */
-    unsigned char pad_274[224];
-    long field_354; /* +0x354 */
-    long field_358; /* +0x358 */
-    long field_35c; /* +0x35C */
-    unsigned char pad_360[4];
-    long field_364; /* +0x364 */
-    unsigned char pad_368[4];
-    long field_36c; /* +0x36C */
-    unsigned char pad_370[440];
-    long field_528; /* +0x528 */
-    unsigned char pad_52c[40];
-    long field_554; /* +0x554 */
-    unsigned char pad_558[172];
-    long field_604; /* +0x604 */
-    unsigned char pad_608[16964];
-} FtPhysicsCarSourcePartial;
-
-typedef struct FtPhysicsAuxiliaryStatePartial {
-    double field_00; /* +0x00 */
-    double field_08; /* +0x08 */
-    unsigned char pad_010[24];
-    double field_28; /* +0x28 */
-    double field_30; /* +0x30 */
-    unsigned char pad_038[16];
-    double field_48; /* +0x48 */
-    long field_50; /* +0x50 */
-    long field_54; /* +0x54 */
-    unsigned char pad_058[16];
-    double field_68; /* +0x68 */
-    double field_70; /* +0x70 */
-    double field_78; /* +0x78 */
-    double field_80; /* +0x80 */
-    double field_88; /* +0x88 */
-    double field_90; /* +0x90 */
-    double field_98; /* +0x98 */
-    double field_a0; /* +0xA0 */
-    double field_a8; /* +0xA8 */
-    double field_b0; /* +0xB0 */
-    double field_b8; /* +0xB8 */
-    double field_c0; /* +0xC0 */
-} FtPhysicsAuxiliaryStatePartial;
-#pragma pack(pop)
-#pragma pack(push, 4)
-typedef struct FtCarAuxiliaryStatePartial {
-    uint8_t unknown_000[0x08];
-    double heading_08;
-    uint8_t unknown_010[0x54 - 0x10];
-    int32_t projection_distance_54;
-    uint8_t unknown_058[0x78 - 0x58];
-    double projected_position_78;
-    uint8_t unknown_080[0x88 - 0x80];
-    double projected_position_88;
-    uint8_t unknown_090[0xA8 - 0x90];
-    double copied_heading_a8;
-    uint8_t unknown_0b0[0xC8 - 0xB0];
-} FtCarAuxiliaryStatePartial;
-
-typedef struct FtActiveCarPositionSourcePartial {
-    double position_00;
-    double position_08;
-    double position_10;
-    uint8_t unknown_018[0xF8 - 0x18];
-    double heading_f8;
-    uint8_t unknown_100[0x484C - 0x100];
-} FtActiveCarPositionSourcePartial;
-#pragma pack(pop)
-#pragma pack(push, 4)
-typedef struct FtCarWheelSourcePartial {
-    double field_00; /* +0x0 */
-    double field_08; /* +0x8 */
-    double field_10; /* +0x10 */
-    unsigned char pad_018[152];
-    double field_b0; /* +0xB0 */
-    unsigned char pad_0b8[64];
-    double field_f8; /* +0xF8 */
-    unsigned char pad_100[8];
-    double field_108; /* +0x108 */
-    double field_110; /* +0x110 */
-    unsigned char pad_118[8];
-    double field_120; /* +0x120 */
-    unsigned char pad_128[468];
-    double field_2fc; /* +0x2FC */
-    double field_304; /* +0x304 */
-    double field_30c; /* +0x30C */
-    double field_314; /* +0x314 */
-    double field_31c; /* +0x31C */
-    double field_324; /* +0x324 */
-    double field_32c; /* +0x32C */
-    double field_334; /* +0x334 */
-    unsigned char pad_33c[540];
-    long field_558; /* +0x558 */
-    unsigned char pad_55c[40];
-    double field_584; /* +0x584 */
-    double field_58c; /* +0x58C */
-    unsigned char pad_594[17080];
-} FtCarWheelSourcePartial;
-#pragma pack(pop)
-#pragma pack(push, 4)
-typedef struct FtTrackDirectionRecordPartial {
-    uint32_t unknown_00;
-    double forward_heading_04;
-    uint32_t unknown_0c;
-    double reverse_heading_10;
-} FtTrackDirectionRecordPartial;
-
-typedef struct FtCarHeadingAlignmentPartial {
-    uint8_t unknown_000[0xF8];
-    double heading_f8;
-    uint8_t unknown_100[0x364 - 0x100];
-    int32_t direction_record_364;
-    uint8_t unknown_368[0x580 - 0x368];
-    int32_t alignment_counter_580;
-    uint8_t unknown_584[0x484C - 0x584];
-} FtCarHeadingAlignmentPartial;
 
 #pragma pack(pop)
 #pragma pack(push, 4)
-typedef struct FtActiveCarSimulationStatePartial {
-    unsigned char unknown_0000[0x48];
-    double position_x_0048;          /* +0x48 */
-    double position_z_0050;          /* +0x50 */
-    unsigned char unknown_0058[0x90 - 0x58];
-    double angle_metric_0090;        /* +0x90 */
-    unsigned char unknown_0098[0x27C - 0x98];
-    long field_027c;                /* +0x27C */
-    unsigned char unknown_0280[0x528 - 0x280];
-    long field_0528;                /* +0x528 */
-    unsigned char unknown_052c[0x534 - 0x52C];
-    double field_0534;              /* +0x534 */
-    long mode_053c;                 /* +0x53C */
-    unsigned char unknown_0540[0x544 - 0x540];
-    long sound_handle_0544;         /* +0x544 */
-    long countdown_0548;            /* +0x548 */
-    unsigned char unknown_054c[0x484C - 0x54C];
-} FtActiveCarSimulationStatePartial;
 
-typedef struct FtActiveParticipantSimulationPartial {
-    long state_00;                  /* +0x00 */
-    long suppress_sound_04;         /* +0x04 */
-    long field_08;                  /* +0x08 */
-    long control_gate_0c;           /* +0x0C */
-    unsigned char unknown_10[0x4C - 0x10];
-} FtActiveParticipantSimulationPartial;
+#pragma pack(pop)
+#pragma pack(push, 4)
+#pragma pack(pop)
+#pragma pack(push, 4)
 
-typedef struct FtActiveCarMotionPartial {
-    unsigned char unknown_0000[0x98];
-    double field_0098;              /* +0x98 */
-    unsigned char unknown_00a0[0x1D0 - 0xA0];
-} FtActiveCarMotionPartial;
+
+#pragma pack(pop)
+#pragma pack(push, 4)
+
+
 
 typedef struct FtActiveCarSavedCommandSet {
     long command_a_00;
@@ -1111,24 +709,6 @@ typedef struct FtActiveCarCurrentCommandPair {
 } FtActiveCarCurrentCommandPair;
 #pragma pack(pop)
 #pragma pack(push, 4)
-typedef struct FtSoundParticleCarPartial {
-    double position_x_000;
-    double position_y_008;
-    double position_z_010;
-    uint8_t unknown_018[0x48 - 0x18];
-    double sound_position_x_048;
-    double sound_position_z_050;
-    uint8_t unknown_058[0xF8 - 0x58];
-    double particle_axis_0f8;
-    uint8_t unknown_100[0x108 - 0x100];
-    double particle_axis_108;
-    double particle_axis_110;
-    uint8_t unknown_118[0x5B8 - 0x118];
-    int32_t particle_height_5b8;
-    uint8_t unknown_5bc[0x5C4 - 0x5BC];
-    int32_t sound_handle_5c4;
-    uint8_t unknown_5c8[0x484C - 0x5C8];
-} FtSoundParticleCarPartial;
 
 typedef struct FtSoundParticleCommandPartial {
     int32_t type_00;
@@ -1159,28 +739,7 @@ typedef struct FtSoundParticleCommandPartial {
 } FtSoundParticleCommandPartial;
 #pragma pack(pop)
 #pragma pack(push, 4)
-typedef struct FtDynamicEffectCarMotionPartial {
-    unsigned char pad_000[0x098];
-    double field_098;
-    unsigned char pad_0a0[0x1D0 - 0x0A0];
-} FtDynamicEffectCarMotionPartial;
 
-typedef struct FtDynamicEffectCarStatePartial {
-    double field_000;
-    double field_008;
-    double field_010;
-    double field_018;
-    unsigned char pad_020[0x028 - 0x020];
-    double field_028;
-    unsigned char pad_030[0x0F8 - 0x030];
-    double field_0f8;
-    unsigned char pad_100[0x108 - 0x100];
-    double field_108;
-    double field_110;
-    unsigned char pad_118[0x5A8 - 0x118];
-    long state_5a8;
-    unsigned char pad_5ac[0x484C - 0x5AC];
-} FtDynamicEffectCarStatePartial;
 
 typedef struct FtDynamicEffectCommandPartial {
     long type_00;
@@ -1211,22 +770,6 @@ typedef struct FtDynamicEffectCommandPartial {
 } FtDynamicEffectCommandPartial;
 #pragma pack(pop)
 #pragma pack(push,4)
-typedef struct FtCarPartial {
-    double position_x_000;
-    double position_y_008;
-    double position_z_010;
-    double velocity_x_018;
-    uint8_t unknown_020[0x28-0x20];
-    double velocity_z_028;
-    uint8_t unknown_030[0xF8-0x30];
-    double axis_f8;
-    uint8_t unknown_100[0x108-0x100];
-    double axis_108;
-    double axis_110;
-    uint8_t unknown_118[0x5B8-0x118];
-    int32_t particle_height_5b8;
-    uint8_t unknown_5bc[0x484C-0x5BC];
-} FtCarPartial;
 
 typedef struct FtCarParticleCommandPartial {
     int32_t type_00;
@@ -1262,29 +805,8 @@ enum {
     FT_ACTIVE_CAR_DRIVE_RESPONSE_RACE_PARTICIPANT_STRIDE = 0x4C
 };
 #pragma pack(push, 4)
-typedef struct FtDriveResponseCarPartial {
-    unsigned char unknown_000[0xA8];
-    double drive_source_0a8;
-    double filtered_input_0b0;
-    unsigned char unknown_0b8[0x118 - 0xB8];
-    double response_state_118;
-    unsigned char unknown_120[0x148 - 0x120];
-    double response_scale_148;
-    unsigned char unknown_150[FT_ACTIVE_CAR_DRIVE_RESPONSE_CAR_STATE_STRIDE - 0x150];
-} FtDriveResponseCarPartial;
 
-typedef struct FtDriveResponseMotionPartial {
-    unsigned char unknown_000[0xAC];
-    double response_0ac;
-    unsigned char unknown_0b4[FT_ACTIVE_CAR_DRIVE_RESPONSE_CAR_MOTION_STRIDE - 0xB4];
-} FtDriveResponseMotionPartial;
 
-typedef struct FtDriveResponseParticipantPartial {
-    long vehicle_parameter_index_00;
-    long control_mode_04;
-    long response_state_08;
-    unsigned char unknown_00c[FT_ACTIVE_CAR_DRIVE_RESPONSE_RACE_PARTICIPANT_STRIDE - 0x0C];
-} FtDriveResponseParticipantPartial;
 #pragma pack(pop)
 #pragma pack(push, 4)
 struct FtDriveLocals {
@@ -1294,31 +816,8 @@ struct FtDriveLocals {
 };
 #pragma pack(pop)
 #pragma pack(push, 4)
-typedef struct FtCarDirectionMotionPartial {
-    uint8_t unknown_000[0x98];
-    double direction_speed_98;
-    uint8_t unknown_0a0[0x1d0 - 0xa0];
-} FtCarDirectionMotionPartial;
 
-typedef struct FtCarDirectionStatePartial {
-    uint8_t unknown_000[0x48];
-    double sound_position_48;
-    double sound_position_50;
-    uint8_t unknown_058[0x90 - 0x58];
-    double direction_angle_90;
-    uint8_t unknown_098[0x27c - 0x98];
-    int32_t direction_state_27c;
-    uint8_t unknown_280[0x484c - 0x280];
-} FtCarDirectionStatePartial;
 
-typedef struct FtRaceParticipantDirectionPartial {
-    int32_t participant_id_00;
-    int32_t participant_type_04;
-    uint8_t unknown_008[0x10 - 0x08];
-    int32_t direction_change_counter_10;
-    int32_t direction_change_threshold_14;
-    uint8_t unknown_018[0x4c - 0x18];
-} FtRaceParticipantDirectionPartial;
 #pragma pack(pop)
 enum {
     FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_CAR_STRIDE = 0x484C,
@@ -1327,36 +826,7 @@ enum {
     FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_REFERENCE_COUNT = 21
 };
 #pragma pack(push, 4)
-typedef struct FtCarSoundStatePartial {
-    double position_00;
-    unsigned char unknown_008[0x10 - 0x08];
-    double position_10;
-    unsigned char unknown_018[0x118 - 0x18];
-    double response_118;
-    unsigned char unknown_120[0x158 - 0x120];
-    long route_selector_158;
-    unsigned char unknown_15c[0x270 - 0x15c];
-    long state_flag_270;
-    unsigned char unknown_274[0x354 - 0x274];
-    long state_flag_354;
-    long state_flag_358;
-    long state_flag_35c;
-    unsigned char unknown_360[0x528 - 0x360];
-    long state_flag_528;
-    unsigned char unknown_52c[0x604 - 0x52c];
-    long state_flag_604;
-    unsigned char unknown_608[0x978 - 0x608];
-    long sound_handles_978[FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_HANDLE_COUNT];
-    unsigned char unknown_980[FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_CAR_STRIDE - 0x980];
-} FtCarSoundStatePartial;
 
-typedef struct FtCarSoundReferencePartial {
-    float position_00;
-    float field_04;
-    float position_08;
-    float field_0c;
-    float field_10;
-} FtCarSoundReferencePartial;
 #pragma pack(pop)
 enum {
     FT_GHOST_CAR_PLAYBACK_GHOST_OBJECT_COUNT = 5,
@@ -1385,7 +855,7 @@ typedef struct FtGhostMeshHeader {
 
 extern FtAddress32 g_world_dword_pool1500;
 extern FtAddress32 g_world_renderer_state;
-extern double g_FtObservedAbsoluteData_004C5AC8[];
+extern double g_sim_track_edge_work[];
 extern long g_game_paused;
 extern long g_app_selected_menu_repeat;
 extern long g_menu_horizontal_intent;
@@ -1419,11 +889,11 @@ extern unsigned char g_app_flying_parts_flame_frames[256]; /* 0x00498288 */
 
 extern long g_FtRaceParticipantCountByOffset5287F8;
 
-extern unsigned char g_FtObservedAbsoluteData_004C5500[12];
-extern unsigned char g_FtObservedAbsoluteData_004C57A8[40];
-extern unsigned char g_FtObservedAbsoluteData_004C5528[640];
-extern FtAddress32 g_car_auxiliary_state_base;
-extern long g_FtObservedAbsoluteData_004C57D0[];
+extern long g_sim_track_probe_triangle_y[3];
+extern long g_sim_track_probe_triangle_z[10];
+extern FtSimTrackContact g_sim_track_probe_candidates[10];
+extern FtAddress32 g_sim_car_camera_base;
+extern long g_sim_track_surface_result[];
 extern long ft_scene_collect_nearby_world_spatial_objects(void);
 extern FtAddress32 g_world_object_component_table;
 extern FtAddress32 g_level_mesh_data;
@@ -1459,7 +929,7 @@ extern double g_app_drive_response_mode_one_divisor;
 extern long g_app_drive_response_step_counts[11];
 
 extern long g_car_sound_route_values[FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_ROUTE_COUNT];
-extern FtCarSoundReferencePartial
+extern FtSimTrackCamera
     g_car_sound_track_references[FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_REFERENCE_COUNT];
 extern long g_app_observed_car_index;
 extern char g_track_region_name[128];

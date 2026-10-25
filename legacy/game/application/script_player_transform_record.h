@@ -17,7 +17,7 @@
 #pragma pack(push, 4)
 /**
  * Enregistrement de mouvement d'une voiture vu par les contacts (464 octets ; mêmes positions
- * que FtCarPlanarTransformPartial de la simulation). Les zones non nommées servent ailleurs.
+ * que FtSimCarBody de la simulation). Les zones non nommées servent ailleurs.
  */
 typedef struct FtCarContactBody {
     double mass;                          /**< Masse : partage de l'impulsion ; +0x000. */
@@ -33,8 +33,8 @@ typedef struct FtCarContactBody {
     double velocity_z;                    /**< +0x080. */
     uint8_t motion_state_before_radius[0x130 - 0x88];
     double contact_radius;                /**< Rayon du disque de test rapide ; +0x130. */
-    FtPlanarPoint world_outline[4];       /**< Contour, contre les autres voitures ; +0x138. */
-    FtPlanarPoint scaled_outline[4];      /**< Contour réduit, contre le bord de piste ; +0x178. */
+    FtSimPlanarPoint world_outline[4];       /**< Contour, contre les autres voitures ; +0x138. */
+    FtSimPlanarPoint scaled_outline[4];      /**< Contour réduit, contre le bord de piste ; +0x178. */
     double contact_impulse;               /**< Intensité du dernier choc (bruit, étincelles) ; +0x1B8. */
     double contact_x;                     /**< Point de contact moyen du dernier choc ; +0x1C0. */
     double contact_z;                     /**< +0x1C8. */

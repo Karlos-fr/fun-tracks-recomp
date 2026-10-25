@@ -176,7 +176,7 @@ void ft_app_handle_race_elimination(void)
 
     if (selected_index == 0 ||
             (selected_index == 1 && g_race_is_two_players == 1)) {
-        g_car_sound_reference_variant = 3;
+        g_sim_trackside_camera_index = 3;
         g_app_observed_car_switch_delay = 100;
         FT_DISTANCE_WORD_23620(0) = 0;
         g_race_finish_banner_timers[selected_index] = 0;

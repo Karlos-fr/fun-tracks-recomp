@@ -21,7 +21,7 @@ extern FtAddress32 ft_platform_allocate_named_memory_arena_block(
     unsigned long size);
 
 extern unsigned long g_game_arena_allocated_byte_count;
-extern FtAddress32 g_sim_animated_object_count_pointer;
+extern FtAddress32 g_sim_level_placements;
 extern char g_track_region_name[128];
 extern FtAddress32 g_car_placement_data;
 extern FtAddress32 g_race_memory_arena;
@@ -32,7 +32,7 @@ extern char g_track_directory_prefix[64];
 #define FT_FILE_READ_ERROR_FORMAT "Error while trying to read %s\n"
 #define FT_CAR_PLACEMENT_FILE_NAME "CARS\\CARS.PLC"
 #define FT_LEVEL_PLACEMENT_PATH_FORMAT "LEVELS\\%s%s.PLC"
-#define FT_LEVEL_PLACEMENT_DATA g_sim_animated_object_count_pointer
+#define FT_LEVEL_PLACEMENT_DATA g_sim_level_placements
 #define FT_TRACK_REGION_NAME g_track_region_name
 #define FT_CAR_PLACEMENT_DATA g_car_placement_data
 #define FT_MAIN_MEMORY_ARENA g_race_memory_arena

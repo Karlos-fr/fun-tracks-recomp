@@ -1,0 +1,8 @@
+{"views": {
+ "FtSpatialResult412F00Partial": {"field_00": "surface_code", "field_04": "normal[0]", "field_08": "normal[1]", "field_0c": "normal[2]",
+  "field_10": "vertices[0][0]", "field_14": "vertices[0][1]", "field_18": "vertices[0][2]",
+  "field_1c": "vertices[1][0]", "field_20": "vertices[1][1]", "field_24": "vertices[1][2]",
+  "field_28": "vertices[2][0]", "field_2c": "vertices[2][1]", "field_30": "vertices[2][2]",
+  "field_34": "object_id", "field_38": "track_segment"},
+ "FtWorldCandidateEntryPartial": {"field_00": "object_index", "field_04": "placement_kind", "field_08": "animation_phase", "field_0c": "trigger_state"}
+}}

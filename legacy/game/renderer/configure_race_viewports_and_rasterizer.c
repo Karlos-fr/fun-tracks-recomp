@@ -35,9 +35,9 @@ void __cdecl ft_gfx_configure_race_viewports_and_rasterizer(void)
             (*(FtViewRecord * *)&g_race_participant_base)[i].top = (*(int32_t *)&g_frame_height) / 2 - (*(int32_t *)(g_track_region_name + 0x10)) / 2;
             (*(FtViewRecord * *)&g_race_participant_base)[i].right = ((*(int32_t *)&g_frame_width) / 4) * 3 + g_race_split_view_width / 2;
             (*(FtViewRecord * *)&g_race_participant_base)[i].bottom = (*(int32_t *)(g_track_region_name + 0x10)) / 2 + (*(int32_t *)&g_frame_height) / 2;
-            (*(FtRenderAuxRecord * *)&g_car_auxiliary_state_base)[i].projection_scale_x = (*(FtRenderAuxRecord * *)&g_car_auxiliary_state_base)[0].projection_scale_x;
-            (*(FtRenderAuxRecord * *)&g_car_auxiliary_state_base)[i].projection_scale_y = (*(FtRenderAuxRecord * *)&g_car_auxiliary_state_base)[0].projection_scale_y;
-            (*(FtRenderAuxRecord * *)&g_car_auxiliary_state_base)[i].combined_scale = (*(FtRenderAuxRecord * *)&g_car_auxiliary_state_base)[0].combined_scale;
+            (*(FtRenderAuxRecord * *)&g_sim_car_camera_base)[i].projection_scale_x = (*(FtRenderAuxRecord * *)&g_sim_car_camera_base)[0].projection_scale_x;
+            (*(FtRenderAuxRecord * *)&g_sim_car_camera_base)[i].projection_scale_y = (*(FtRenderAuxRecord * *)&g_sim_car_camera_base)[0].projection_scale_y;
+            (*(FtRenderAuxRecord * *)&g_sim_car_camera_base)[i].combined_scale = (*(FtRenderAuxRecord * *)&g_sim_car_camera_base)[0].combined_scale;
         }
         (*(FtViewRecord * *)&g_race_participant_base)[1].left = (*(int32_t *)&g_frame_width) / 4 - g_race_split_view_width / 2;
         (*(FtViewRecord * *)&g_race_participant_base)[1].top = (*(int32_t *)&g_frame_height) / 2 - (*(int32_t *)(g_track_region_name + 0x10)) / 2;

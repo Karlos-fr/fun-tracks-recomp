@@ -1,0 +1,4 @@
+old,new
+g_sim_animated_object_count_pointer,g_sim_level_placements
+g_sim_animated_object_transforms,g_sim_level_object_transforms
+g_sim_animation_sequence_table,g_sim_level_pos_entries

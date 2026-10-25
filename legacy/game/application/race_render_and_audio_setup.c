@@ -239,7 +239,7 @@ void ft_app_apply_race_renderer_resource_set(void)
     (*(double *)((uint8_t *)FT_TRACK_LAP_RECORD_ANCHOR + \
         FT_SELECTED_TRACK_INDEX * FT_TRACK_RECORD_STRIDE))
 #define FT_LEVEL_MESH_DATA g_level_mesh_data
-#define FT_PLACEMENT_MESH_RECORD_TABLE g_sim_animated_object_count_pointer
+#define FT_PLACEMENT_MESH_RECORD_TABLE g_sim_level_placements
 
 /* Origine : 0x0041F8E0 ResetRaceTimingState. */
 void ft_app_reset_race_timing_state(void)
@@ -255,7 +255,7 @@ void ft_app_reset_race_timing_state(void)
     if (car_count > car_index) {
         car_offset = 0;
         do {
-            car_offset = car_index * sizeof(FtCarStatePartial);
+            car_offset = car_index * sizeof(FtSimCar);
             selected_lap_record = FT_SELECTED_TRACK_LAP_RECORD;
             car_state = (uint8_t *)(uintptr_t)FT_CAR_STATE_BASE;
             FT_CURRENT_LAP_RECORD = selected_lap_record;

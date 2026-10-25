@@ -35,7 +35,7 @@ void ft_sim_update_car_vertical_transition(long car_index)
             *(double *)(car + 0x08) &&
         *(long *)(car + 0x270) == 1) {
         *(long *)(car + 0x270) = 0;
-        ((FtRaceStateCarPartial *)g_car_state_base)[car_index].field_278 = 1;
+        ((FtSimCar *)g_car_state_base)[car_index].landing_frames = 1;
     }
 }
 
@@ -47,12 +47,12 @@ void ft_sim_update_car_vertical_transition(long car_index)
  */
 void __cdecl ft_sim_integrate_car_planar_position(long car_index)
 {
-    if (((FtCarStateView *)g_car_state_base)[car_index].state_4848 == 0) {
-        ((FtCarMotionView *)g_car_motion_base)[car_index].planar_position_68 +=
-            ((FtCarMotionView *)g_car_motion_base)[car_index].planar_velocity_78 *
+    if (((FtSimCar *)g_car_state_base)[car_index].is_network_driven == 0) {
+        ((FtSimCarBody *)g_car_motion_base)[car_index].position_x_m +=
+            ((FtSimCarBody *)g_car_motion_base)[car_index].velocity_x_mps *
             0.013888888888888888;
-        ((FtCarMotionView *)g_car_motion_base)[car_index].planar_position_70 +=
-            ((FtCarMotionView *)g_car_motion_base)[car_index].planar_velocity_80 *
+        ((FtSimCarBody *)g_car_motion_base)[car_index].position_z_m +=
+            ((FtSimCarBody *)g_car_motion_base)[car_index].velocity_z_mps *
             0.013888888888888888;
     }
 }
@@ -71,15 +71,15 @@ void __cdecl ft_sim_update_car_planar_response(int car_index)
     /* Local order and store placement preserve the measured MSVC 4.2 allocation. */
     double difference_28;
     double heading;
-    FtPlanarResponseCar *car;
+    FtSimCar *car;
     double sine_term;
     double difference_18;
     double response_delta;
     double next_heading;
 
     car = FT_CAR_STATE_MOTION_CAR;
-    difference_18 = car->position_18 - car->reference_30;
-    difference_28 = car->position_28 - car->reference_40;
+    difference_18 = car->velocity_x - car->previous_velocity_x;
+    difference_28 = car->velocity_z - car->previous_velocity_z;
 
     if (difference_18 > 0.5) {
         difference_18 = 0.5;
@@ -94,57 +94,57 @@ void __cdecl ft_sim_update_car_planar_response(int car_index)
         difference_28 = -0.5;
     }
 
-    heading = 6.2831853071796 - car->heading_f8;
+    heading = 6.2831853071796 - car->heading_rad;
     sine_term = sin(heading) * difference_18;
     response_delta = sine_term + cos(heading) * difference_28;
-    car->response_b8 = response_delta * -3.0 + car->response_b8;
+    car->body_roll_tilt_deg = response_delta * -3.0 + car->body_roll_tilt_deg;
     /* This exact period literal keeps MSVC's second angle on the x87 stack. */
     next_heading = 6.2831853071796;
 
-    heading = next_heading - FT_CAR_STATE_MOTION_CAR->heading_f8;
-    FT_CAR_STATE_MOTION_CAR->response_c0 =
+    heading = next_heading - FT_CAR_STATE_MOTION_CAR->heading_rad;
+    FT_CAR_STATE_MOTION_CAR->body_pitch_tilt_deg =
         (sin(heading) * difference_28 - cos(heading) * difference_18) *
         3.0 +
-        FT_CAR_STATE_MOTION_CAR->response_c0;
+        FT_CAR_STATE_MOTION_CAR->body_pitch_tilt_deg;
 
-    FT_CAR_STATE_MOTION_CAR->response_c0 = FT_CAR_STATE_MOTION_CAR->damping_d0 * FT_CAR_STATE_MOTION_CAR->response_c0;
-    FT_CAR_STATE_MOTION_CAR->response_b8 = FT_CAR_STATE_MOTION_CAR->damping_c8 * FT_CAR_STATE_MOTION_CAR->response_b8;
+    FT_CAR_STATE_MOTION_CAR->body_pitch_tilt_deg = FT_CAR_STATE_MOTION_CAR->body_pitch_damping * FT_CAR_STATE_MOTION_CAR->body_pitch_tilt_deg;
+    FT_CAR_STATE_MOTION_CAR->body_roll_tilt_deg = FT_CAR_STATE_MOTION_CAR->body_roll_damping * FT_CAR_STATE_MOTION_CAR->body_roll_tilt_deg;
 
     car = FT_CAR_STATE_MOTION_CAR;
-    if (car->limit_e0 < car->response_c0) {
-        car->response_c0 = car->limit_e0;
+    if (car->body_pitch_limit_deg < car->body_pitch_tilt_deg) {
+        car->body_pitch_tilt_deg = car->body_pitch_limit_deg;
     }
     car = FT_CAR_STATE_MOTION_CAR;
-    if (-car->limit_e0 > car->response_c0) {
-        car->response_c0 = -car->limit_e0;
+    if (-car->body_pitch_limit_deg > car->body_pitch_tilt_deg) {
+        car->body_pitch_tilt_deg = -car->body_pitch_limit_deg;
     }
     car = FT_CAR_STATE_MOTION_CAR;
-    if (car->limit_d8 < car->response_b8) {
-        car->response_b8 = car->limit_d8;
+    if (car->body_roll_limit_deg < car->body_roll_tilt_deg) {
+        car->body_roll_tilt_deg = car->body_roll_limit_deg;
     }
     car = FT_CAR_STATE_MOTION_CAR;
-    if (-car->limit_d8 > car->response_b8) {
-        car->response_b8 = -car->limit_d8;
+    if (-car->body_roll_limit_deg > car->body_roll_tilt_deg) {
+        car->body_roll_tilt_deg = -car->body_roll_limit_deg;
     }
 
-    if (7 == FT_CAR_STATE_MOTION_PARTICIPANTS[car_index].type_00) {
+    if (7 == FT_CAR_STATE_MOTION_PARTICIPANTS[car_index].vehicle_model) {
         /* A distinct projection pointer keeps the index in EDX and the car
          * offset in ECX, as in the original. */
         long output_offset = car_index * 200;
-        FtPlanarResponseCar *projection_car = FT_CAR_STATE_MOTION_CAR;
+        FtSimCar *projection_car = FT_CAR_STATE_MOTION_CAR;
 
         FT_CAR_STATE_MOTION_OUTPUT((g_sim_car_special_bounds + 20), 0) =
-            (long)(projection_car->response_c0 * 0.15 + 15.0);
+            (long)(projection_car->body_pitch_tilt_deg * 0.15 + 15.0);
         FT_CAR_STATE_MOTION_OUTPUT((g_sim_car_special_bounds + 28), 0) =
-            (long)(projection_car->response_b8 * 0.15 + 10.0);
+            (long)(projection_car->body_roll_tilt_deg * 0.15 + 10.0);
         FT_CAR_STATE_MOTION_OUTPUT((g_sim_car_special_bounds + 28), 4) =
-            (long)(projection_car->response_c0 * 0.4 + 15.0);
+            (long)(projection_car->body_pitch_tilt_deg * 0.4 + 15.0);
         FT_CAR_STATE_MOTION_OUTPUT((g_sim_car_special_bounds + 40), 0) =
-            (long)(projection_car->response_b8 * 0.4 + 10.0);
+            (long)(projection_car->body_roll_tilt_deg * 0.4 + 10.0);
         FT_CAR_STATE_MOTION_OUTPUT((g_sim_car_special_bounds + 40), 4) =
-            (long)(projection_car->response_c0 + 15.0);
+            (long)(projection_car->body_pitch_tilt_deg + 15.0);
         FT_CAR_STATE_MOTION_OUTPUT((g_sim_car_special_bounds + 52), 0) =
-            (long)(projection_car->response_b8 + 10.0);
+            (long)(projection_car->body_roll_tilt_deg + 10.0);
         FT_CAR_STATE_MOTION_OUTPUT((g_sim_car_special_bounds + 132), 0) =
             g_FtWorldRenderWidthScaleByOffset552D80 * 50;
         FT_CAR_STATE_MOTION_OUTPUT((g_sim_car_special_bounds + 132), 4) =

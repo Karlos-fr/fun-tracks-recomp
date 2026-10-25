@@ -107,7 +107,7 @@ extern void ft_track_find_next_valid_track_grid_entry(short entry, short side, s
 extern long ft_file_read_exact_file_slice_at_offset(const char *name, void *buffer,
     unsigned long size, long offset);
 extern FtAddress32 g_level_mesh_data;
-extern FtAddress32 g_sim_animated_object_count_pointer;
+extern FtAddress32 g_sim_level_placements;
 extern char g_track_region_name[128];
 extern char g_track_directory_prefix[64];
 extern unsigned char g_FtObservedAbsoluteData_005C28F0[20];
@@ -247,8 +247,8 @@ long ft_track_load_track_triangle_data(void)
      * as in the original; retaining only the captured index loses that read. */
     model_index = FT_LONG_IN((*(FtAddress32 *)(g_track_region_name + 0x20)),
         (g_FtRaceParticipantCountByOffset5287F8 - 1) * 24);
-    FT_TRANSLATION = g_sim_animated_object_count_pointer + model_index * 20 + 12;
-    FT_MESH = g_level_mesh_data + FT_LONG_IN(g_sim_animated_object_count_pointer, FT_LONG_IN((*(FtAddress32 *)(g_track_region_name + 0x20)), (g_FtRaceParticipantCountByOffset5287F8 - 1) * 24) * 20 + 4) * 4;
+    FT_TRANSLATION = g_sim_level_placements + model_index * 20 + 12;
+    FT_MESH = g_level_mesh_data + FT_LONG_IN(g_sim_level_placements, FT_LONG_IN((*(FtAddress32 *)(g_track_region_name + 0x20)), (g_FtRaceParticipantCountByOffset5287F8 - 1) * 24) * 20 + 4) * 4;
     FT_VERTEX_BASE = FT_MESH + 8;
     FT_MESH_TAIL = FT_MESH + FT_LONG_IN(FT_MESH,0) * 12 + 8;
     ft_track_build_track_triangle_connectivity_index();
@@ -256,17 +256,17 @@ long ft_track_load_track_triangle_data(void)
     FT_CONTEXT_MEAN_Z = (*(long *)(g_FtObservedAbsoluteData_005C29D8 + 0x10));
     sprintf(FT_TRI_FILENAME, "LEVELS\\%s%s.TRI",
         g_track_directory_prefix, g_track_region_name);
-    g_FtObservedAbsoluteData_005C2DF8 = FT_LONG_IN(g_sim_animated_object_count_pointer,0) * 500 + 4;
+    g_FtObservedAbsoluteData_005C2DF8 = FT_LONG_IN(g_sim_level_placements,0) * 500 + 4;
     FT_TRI_BUFFER = (FtAddress32)(uintptr_t)malloc(g_FtObservedAbsoluteData_005C2DF8);
-    FT_TRI_TABLE = (FtAddress32)(uintptr_t)malloc(FT_LONG_IN(g_sim_animated_object_count_pointer,0) * 4);
+    FT_TRI_TABLE = (FtAddress32)(uintptr_t)malloc(FT_LONG_IN(g_sim_level_placements,0) * 4);
     model_index = 0;
-    if (FT_LONG_IN(g_sim_animated_object_count_pointer,0) > model_index) {
+    if (FT_LONG_IN(g_sim_level_placements,0) > model_index) {
         row_offset = 0;
         do {
             ((FtAddress32 *)(uintptr_t)FT_TRI_TABLE)[model_index] = FT_TRI_BUFFER + row_offset + 4;
             row_offset += 500;
             ++model_index;
-        } while (FT_LONG_IN(g_sim_animated_object_count_pointer,0) > model_index);
+        } while (FT_LONG_IN(g_sim_level_placements,0) > model_index);
     }
     /* Cleared before the read: its zero register also supplies the offset 0.
      * Each row offset is cleared only once the loop is known to run. */
@@ -282,8 +282,8 @@ long ft_track_load_track_triangle_data(void)
                 g_FtWorkAllocationByOffset5C2F18 + vertex_offset;
             model_index = FT_LONG_IN((*(FtAddress32 *)(g_track_region_name + 0x20)),direction_offset);
             if (model_index >= 0) {
-                FT_TRANSLATION = g_sim_animated_object_count_pointer + model_index * 20 + 12;
-                FT_MESH = g_level_mesh_data + FT_LONG_IN(g_sim_animated_object_count_pointer, FT_LONG_IN((*(FtAddress32 *)(g_track_region_name + 0x20)), direction_offset) * 20 + 4) * 4;
+                FT_TRANSLATION = g_sim_level_placements + model_index * 20 + 12;
+                FT_MESH = g_level_mesh_data + FT_LONG_IN(g_sim_level_placements, FT_LONG_IN((*(FtAddress32 *)(g_track_region_name + 0x20)), direction_offset) * 20 + 4) * 4;
                 FT_VERTEX_BASE = FT_MESH + 8;
                 FT_MESH_TAIL = FT_MESH + FT_LONG_IN(FT_MESH,0) * 12 + 8;
                 ft_track_build_track_triangle_connectivity_index();
@@ -377,8 +377,8 @@ long ft_track_load_track_triangle_data(void)
             }
             model_index = FT_LONG_IN((*(FtAddress32 *)(g_track_region_name + 0x20)),direction_offset+12);
             if (model_index >= 0) {
-                FT_TRANSLATION = g_sim_animated_object_count_pointer + model_index * 20 + 12;
-                FT_MESH = g_level_mesh_data + FT_LONG_IN(g_sim_animated_object_count_pointer, FT_LONG_IN((*(FtAddress32 *)(g_track_region_name + 0x20)), direction_offset + 12) * 20 + 4) * 4;
+                FT_TRANSLATION = g_sim_level_placements + model_index * 20 + 12;
+                FT_MESH = g_level_mesh_data + FT_LONG_IN(g_sim_level_placements, FT_LONG_IN((*(FtAddress32 *)(g_track_region_name + 0x20)), direction_offset + 12) * 20 + 4) * 4;
                 FT_VERTEX_BASE = FT_MESH + 8;
                 FT_MESH_TAIL = FT_MESH + FT_LONG_IN(FT_MESH,0) * 12 + 8;
                 ft_track_build_track_triangle_connectivity_index();
@@ -858,14 +858,14 @@ void ft_track_dump_ai_environment_lists(long environment_count)
 /* Recenter level mesh placements and order the forward/reverse track geometry.
  * Compiler profile: MSVC 4.2 /O2 /G5. Original CU boundary unproven.
  */
-extern FtAddress32 g_sim_animated_object_count_pointer;
+extern FtAddress32 g_sim_level_placements;
 extern FtAddress32 g_level_mesh_data;
 extern FtAddress32 g_race_memory_arena;
 extern long g_FtRaceParticipantCountByOffset5287F8;
 extern FtAddress32 ft_platform_allocate_from_memory_arena(FtAddress32 arena,unsigned long size);
 
 #define FT_BYTE_PTR(address) ((unsigned char *)(uintptr_t)(address))
-#define FT_PLACEMENT_BASE (*(unsigned char **)&g_sim_animated_object_count_pointer)
+#define FT_PLACEMENT_BASE (*(unsigned char **)&g_sim_level_placements)
 #define FT_PLACEMENT_COUNT (*(long *)(void *)FT_PLACEMENT_BASE)
 #define FT_PLACEMENT_LONG(offset,field) (*(long *)(void *)(FT_PLACEMENT_BASE+(offset)+(field)))
 /* Native pointer lvalue views preserve the repeated pointer reads observed in

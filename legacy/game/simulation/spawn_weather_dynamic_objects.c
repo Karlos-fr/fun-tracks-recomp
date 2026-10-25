@@ -13,7 +13,7 @@ void ft_sim_spawn_weather_dynamic_objects(void)
     /* This declaration order preserves both the x87 products and the
      * EDI count / EBP fixed-X allocation under MSVC 4.2. */
     double world_z;
-    FtWeatherCarState432F20 *car;
+    FtSimCar *car;
     double world_x;
     double heading_cos;
     double shifted_x;
@@ -29,49 +29,49 @@ void ft_sim_spawn_weather_dynamic_objects(void)
     world_x = 0.0;
     world_z = 0.0;
     car = FT_SPAWN_WEATHER_DYNAMIC_OBJECTS_ACTIVE_CAR;
-    if (car->surface_code[0] == 90 || car->surface_code[1] == 90 ||
-        car->surface_code[2] == 90 || car->surface_code[3] == 90) {
-        if (car->speed_118 > 100.0 && car->field_270 == 0) {
-            car->weather_counter = 6;
+    if (car->probe_surface_codes[0] == 90 || car->probe_surface_codes[1] == 90 ||
+        car->probe_surface_codes[2] == 90 || car->probe_surface_codes[3] == 90) {
+        if (car->speed_kmh > 100.0 && car->is_airborne == 0) {
+            car->weather_effect_frames = 6;
             car = FT_SPAWN_WEATHER_DYNAMIC_OBJECTS_ACTIVE_CAR;
-            car->saved_surface_code[0] = car->surface_code[0];
+            car->weather_saved_surface_codes[0] = car->probe_surface_codes[0];
             car = FT_SPAWN_WEATHER_DYNAMIC_OBJECTS_ACTIVE_CAR;
-            car->saved_surface_code[1] = car->surface_code[1];
+            car->weather_saved_surface_codes[1] = car->probe_surface_codes[1];
             car = FT_SPAWN_WEATHER_DYNAMIC_OBJECTS_ACTIVE_CAR;
-            car->saved_surface_code[2] = car->surface_code[2];
+            car->weather_saved_surface_codes[2] = car->probe_surface_codes[2];
             car = FT_SPAWN_WEATHER_DYNAMIC_OBJECTS_ACTIVE_CAR;
-            car->saved_surface_code[3] = car->surface_code[3];
+            car->weather_saved_surface_codes[3] = car->probe_surface_codes[3];
         }
     }
     car = FT_SPAWN_WEATHER_DYNAMIC_OBJECTS_ACTIVE_CAR;
-    if (car->weather_counter > 0) {
+    if (car->weather_effect_frames > 0) {
         selected_slot = (long)(ft_math_draw_random_unit() * 20.0);
         car = FT_SPAWN_WEATHER_DYNAMIC_OBJECTS_ACTIVE_CAR;
-        if (car->saved_surface_code[0] == 90) {
-            heading_cos = cos(car->heading);
-            shifted_x = (double)selected_slot + car->contact_x[0];
-            heading_sin = sin(car->heading);
-            world_x = heading_cos * shifted_x - heading_sin * car->contact_z[0] + car->x;
-            world_z = heading_sin * shifted_x + heading_cos * car->contact_z[0] + car->z;
+        if (car->weather_saved_surface_codes[0] == 90) {
+            heading_cos = cos(car->heading_rad);
+            shifted_x = (double)selected_slot + car->body_corner_x[0];
+            heading_sin = sin(car->heading_rad);
+            world_x = heading_cos * shifted_x - heading_sin * car->body_corner_z[0] + car->position_x;
+            world_z = heading_sin * shifted_x + heading_cos * car->body_corner_z[0] + car->position_z;
         }
-        if (car->saved_surface_code[1] == 90) {
+        if (car->weather_saved_surface_codes[1] == 90) {
             /* Direct intrinsics in slots 1/3 preserve the original shared
              * products and x87 copies; explicit trig captures remove them. */
-            shifted_x = (double)selected_slot + car->contact_x[1];
-            world_x = cos(car->heading) * shifted_x - sin(car->heading) * car->contact_z[1] + car->x;
-            world_z = sin(car->heading) * shifted_x + cos(car->heading) * car->contact_z[1] + car->z;
+            shifted_x = (double)selected_slot + car->body_corner_x[1];
+            world_x = cos(car->heading_rad) * shifted_x - sin(car->heading_rad) * car->body_corner_z[1] + car->position_x;
+            world_z = sin(car->heading_rad) * shifted_x + cos(car->heading_rad) * car->body_corner_z[1] + car->position_z;
         }
-        if (car->saved_surface_code[2] == 90) {
-            heading_cos = cos(car->heading);
-            shifted_x = car->contact_x[2] - (double)selected_slot;
-            heading_sin = sin(car->heading);
-            world_x = heading_cos * shifted_x - heading_sin * car->contact_z[2] + car->x;
-            world_z = heading_sin * shifted_x + heading_cos * car->contact_z[2] + car->z;
+        if (car->weather_saved_surface_codes[2] == 90) {
+            heading_cos = cos(car->heading_rad);
+            shifted_x = car->body_corner_x[2] - (double)selected_slot;
+            heading_sin = sin(car->heading_rad);
+            world_x = heading_cos * shifted_x - heading_sin * car->body_corner_z[2] + car->position_x;
+            world_z = heading_sin * shifted_x + heading_cos * car->body_corner_z[2] + car->position_z;
         }
-        if (car->saved_surface_code[3] == 90) {
-            shifted_x = car->contact_x[3] - (double)selected_slot;
-            world_x = cos(car->heading) * shifted_x - sin(car->heading) * car->contact_z[3] + car->x;
-            world_z = sin(car->heading) * shifted_x + cos(car->heading) * car->contact_z[3] + car->z;
+        if (car->weather_saved_surface_codes[3] == 90) {
+            shifted_x = car->body_corner_x[3] - (double)selected_slot;
+            world_x = cos(car->heading_rad) * shifted_x - sin(car->heading_rad) * car->body_corner_z[3] + car->position_x;
+            world_z = sin(car->heading_rad) * shifted_x + cos(car->heading_rad) * car->body_corner_z[3] + car->position_z;
         }
         /* Select the count directly so MSVC keeps CMP/ADC before the guard. */
         emit_count = ((long *)(uintptr_t)g_race_participant_base)
@@ -84,11 +84,11 @@ void ft_sim_spawn_weather_dynamic_objects(void)
                 random_x = ft_math_draw_random_unit() * 2.0 - 1.0;
                 random_z = ft_math_draw_random_unit() * 2.0 - 1.0;
                 car = FT_SPAWN_WEATHER_DYNAMIC_OBJECTS_ACTIVE_CAR;
-                velocity_x = cos(car->heading) * car->speed_118 * 0.1 + random_x;
-                velocity_z = sin(car->heading) * car->speed_118 * 0.1 + random_z;
+                velocity_x = cos(car->heading_rad) * car->speed_kmh * 0.1 + random_x;
+                velocity_z = sin(car->heading_rad) * car->speed_kmh * 0.1 + random_z;
                 g_FtDynamicEffectCommand[0] = 2;
                 g_FtDynamicEffectCommand[1] = command_x;
-                g_FtDynamicEffectCommand[2] = (long)(car->y * 1024.0);
+                g_FtDynamicEffectCommand[2] = (long)(car->position_y * 1024.0);
                 g_FtDynamicEffectCommand[3] = command_z;
                 g_FtDynamicEffectCommand[4] = (long)(velocity_x * 1024.0);
                 g_FtDynamicEffectCommand[5] = 1228;
@@ -107,7 +107,7 @@ void ft_sim_spawn_weather_dynamic_objects(void)
     }
     /* Fixed X is finished. Reuse its x86 address-sized slot for the fresh
      * counter address: this keeps the original LEA of the field itself. */
-    command_x = (long)&FT_SPAWN_WEATHER_DYNAMIC_OBJECTS_ACTIVE_CAR->weather_counter;
+    command_x = (long)&FT_SPAWN_WEATHER_DYNAMIC_OBJECTS_ACTIVE_CAR->weather_effect_frames;
     if (*(long *)command_x > 0) {
         --*(long *)command_x;
     }

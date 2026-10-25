@@ -38,14 +38,14 @@ void ft_sim_process_active_car_effect_set1(void)
     double scaled_x_velocity;
     double random_x;
     /* Declaration position recovers the emission allocation. */
-    FtEffectSet1CarPartial *car;
+    FtSimCar *car;
 
     car = &FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_CARS_4333E0[g_app_active_race_participant_index];
     /* AH,0x41 rejects equality, less-than and unordered. */
-    if (!(car->field_118 > 5.0)) {
+    if (!(car->speed_kmh > 5.0)) {
         return;
     }
-    if (car->blocked_270 != 0) {
+    if (car->is_airborne != 0) {
         return;
     }
 
@@ -53,95 +53,95 @@ void ft_sim_process_active_car_effect_set1(void)
 
 slot_loop:
     car = &FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_CARS_4333E0[g_app_active_race_participant_index];
-    car->effect_active_360 = 0;
+    car->is_surface_sound_playing = 0;
 
     car = &FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_CARS_4333E0[g_app_active_race_participant_index];
-    slot_state = car->slot_150;
+    slot_state = car->wheel_surface_codes[0];
     if (slot_state == 6 || slot_state == 16 || slot_state == 26 ||
             FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_GLOBAL_EFFECT_GATE_4333E0 == 1) {
         if (slot_index == 0) {
-            heading_cos = cos(car->heading_0f8);
+            heading_cos = cos(car->heading_rad);
             /* Participant stride is 19 words; table_index is a byte offset. */
             table_index = FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_RACE_PARTICIPANT_INDEX_TABLE_4333E0[
                 g_app_active_race_participant_index * 19] * 16;
             local_z = *(long *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_Z_TABLE_4333E0 + table_index + 12);
-            heading_sin = sin(car->heading_0f8);
+            heading_sin = sin(car->heading_rad);
             local_x = *(long *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_X_TABLE_4333E0 + table_index + 12);
             offset_x = heading_cos * (double)local_z -
                 heading_sin * (double)local_x;
             offset_z = heading_sin * (double)local_z +
                 heading_cos * (double)local_x;
-            car->effect_active_360 = 1;
+            car->is_surface_sound_playing = 1;
         }
     }
 
     car = &FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_CARS_4333E0[g_app_active_race_participant_index];
-    slot_state = car->slot_154;
+    slot_state = car->wheel_surface_codes[1];
     if (slot_state == 6 || slot_state == 16 || slot_state == 26 ||
             FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_GLOBAL_EFFECT_GATE_4333E0 == 1) {
         if (slot_index == 1) {
-            heading_cos = cos(car->heading_0f8);
+            heading_cos = cos(car->heading_rad);
             /* Participant stride is 19 words; table_index is a byte offset. */
             table_index = FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_RACE_PARTICIPANT_INDEX_TABLE_4333E0[
                 g_app_active_race_participant_index * 19] * 16;
             local_z = *(long *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_Z_TABLE_4333E0 + table_index + 8);
-            heading_sin = sin(car->heading_0f8);
+            heading_sin = sin(car->heading_rad);
             local_x = *(long *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_X_TABLE_4333E0 + table_index + 8);
             offset_x = heading_cos * (double)local_z -
                 heading_sin * (double)local_x;
             offset_z = heading_sin * (double)local_z +
                 heading_cos * (double)local_x;
-            car->effect_active_360 = 1;
+            car->is_surface_sound_playing = 1;
         }
     }
 
     car = &FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_CARS_4333E0[g_app_active_race_participant_index];
-    slot_state = car->slot_158;
+    slot_state = car->wheel_surface_codes[2];
     if (slot_state == 6 || slot_state == 16 || slot_state == 26 ||
             FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_GLOBAL_EFFECT_GATE_4333E0 == 1) {
         if (slot_index == 2) {
-            heading_cos = cos(car->heading_0f8);
+            heading_cos = cos(car->heading_rad);
             /* Participant stride is 19 words; table_index is a byte offset. */
             table_index = FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_RACE_PARTICIPANT_INDEX_TABLE_4333E0[
                 g_app_active_race_participant_index * 19] * 16;
             local_z = *(long *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_Z_TABLE_4333E0 + table_index + 4);
-            heading_sin = sin(car->heading_0f8);
+            heading_sin = sin(car->heading_rad);
             local_x = *(long *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_X_TABLE_4333E0 + table_index + 4);
             offset_x = heading_cos * (double)local_z -
                 heading_sin * (double)local_x;
             offset_z = heading_sin * (double)local_z +
                 heading_cos * (double)local_x;
-            car->effect_active_360 = 1;
+            car->is_surface_sound_playing = 1;
         }
     }
 
     car = &FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_CARS_4333E0[g_app_active_race_participant_index];
-    slot_state = car->slot_15c;
+    slot_state = car->wheel_surface_codes[3];
     if (slot_state == 6 || slot_state == 16 || slot_state == 26 ||
             FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_GLOBAL_EFFECT_GATE_4333E0 == 1) {
         if (slot_index == 3) {
-            heading_cos = cos(car->heading_0f8);
+            heading_cos = cos(car->heading_rad);
             /* Participant stride is 19 words; table_index is a byte offset. */
             table_index = FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_RACE_PARTICIPANT_INDEX_TABLE_4333E0[
                 g_app_active_race_participant_index * 19] * 16;
             last_z = *(long *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_Z_TABLE_4333E0 + table_index);
             last_x = *(long *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_X_TABLE_4333E0 + table_index);
-            heading_sin = sin(car->heading_0f8);
+            heading_sin = sin(car->heading_rad);
             offset_x = heading_cos * (double)last_z;
             offset_x -= heading_sin * (double)last_x;
             heading_cos *= (double)last_x;
             heading_sin *= (double)last_z;
             offset_z = heading_sin + heading_cos;
-            car->effect_active_360 = 1;
+            car->is_surface_sound_playing = 1;
         }
     }
 
     car = &FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_CARS_4333E0[g_app_active_race_participant_index];
-    if (car->effect_active_360 == 1) {
-        scaled_x_velocity = car->field_018 * 0.2857142857142857;
-        scaled_y_velocity = (*(double *)&car->field_118) * 0.06666666666666667;
+    if (car->is_surface_sound_playing == 1) {
+        scaled_x_velocity = car->velocity_x * 0.2857142857142857;
+        scaled_y_velocity = (*(double *)&car->speed_kmh) * 0.06666666666666667;
         scaled_y_velocity += 1.0;
-        scaled_z_velocity = (*(double *)&car->field_028) * 0.2857142857142857;
+        scaled_z_velocity = (*(double *)&car->velocity_z) * 0.2857142857142857;
         vertical_base = (long)(scaled_y_velocity * 1024.0);
         emit_count = 2;
 
@@ -151,13 +151,13 @@ emit_loop:
         random_z = (double)ft_math_draw_random_unit() *
             4.0 - 2.0;
         /* Capture the byte offset before publishing the command type. */
-        participant_offset = g_app_active_race_participant_index * sizeof(FtEffectSet1CarPartial);
+        participant_offset = g_app_active_race_participant_index * sizeof(FtSimCar);
         g_FtDynamicEffectCommand[0] = 8;
-        car = (FtEffectSet1CarPartial *)((unsigned char *)g_car_state_base + participant_offset);
-        g_FtDynamicEffectCommand[1] = (long)((car->position_x_000 + offset_x) *
+        car = (FtSimCar *)((unsigned char *)g_car_state_base + participant_offset);
+        g_FtDynamicEffectCommand[1] = (long)((car->position_x + offset_x) *
             1024.0);
-        g_FtDynamicEffectCommand[2] = (long)(car->position_y_008 * 1024.0);
-        g_FtDynamicEffectCommand[3] = (long)((car->position_z_010 + offset_z) *
+        g_FtDynamicEffectCommand[2] = (long)(car->position_y * 1024.0);
+        g_FtDynamicEffectCommand[3] = (long)((car->position_z + offset_z) *
             1024.0);
         g_FtDynamicEffectCommand[4] = (long)((random_x + scaled_x_velocity) *
             1024.0);

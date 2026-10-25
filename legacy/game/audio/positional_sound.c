@@ -16,23 +16,23 @@ long ft_sound_start_positional_sound(
     double delta_x;
     double delta_z;
     double attenuation;
-    FtCarStatePartial *car;
+    FtSimCar *car;
     long reference_index;
     long observed_index;
 
     if (g_dynamic_world_object_distance_gate_value >= 120.0 &&
-        ((g_race_is_two_players == 0 && FT_CARS[0].state_flag_528 == 1) ||
-         (g_race_is_two_players == 1 && FT_CARS[0].state_flag_528 == 1 &&
-          FT_CARS[1].state_flag_528 == 1))) {
+        ((g_race_is_two_players == 0 && FT_CARS[0].has_finished == 1) ||
+         (g_race_is_two_players == 1 && FT_CARS[0].has_finished == 1 &&
+          FT_CARS[1].has_finished == 1))) {
         /* Course finie : l'auditeur est la caméra de fin de course du circuit. */
-        reference_index = g_app_selected_track_index*3 + g_car_sound_reference_variant;
+        reference_index = g_app_selected_track_index*3 + g_sim_trackside_camera_index;
         delta_x = fabs((double)position_x - g_car_sound_track_references[reference_index].x);
         delta_z = fabs((double)position_z - g_car_sound_track_references[reference_index].z);
     } else {
         observed_index = g_app_observed_car_index;
         car = &FT_CARS[observed_index];
-        delta_x = fabs((double)position_x - car->pos_00);
-        delta_z = fabs((double)position_z - car->pos_10);
+        delta_x = fabs((double)position_x - car->position_x);
+        delta_z = fabs((double)position_z - car->position_z);
     }
     if (delta_x != 0.0 || delta_z != 0.0) {
         delta_x *= 0.8;
@@ -49,8 +49,8 @@ long ft_sound_start_positional_sound(
         attenuation = 0.0;
     }
     if (g_race_is_two_players == 1 && FT_SECOND_LISTENER_SELECTOR == 0) {
-        delta_x = fabs((double)position_x - FT_CARS[1].pos_00);
-        delta_z = fabs((double)position_z - FT_CARS[1].pos_10);
+        delta_x = fabs((double)position_x - FT_CARS[1].position_x);
+        delta_z = fabs((double)position_z - FT_CARS[1].position_z);
         if (delta_x != 0.0 || delta_z != 0.0) {
             delta_x *= 0.8;
             delta_z *= 0.8;

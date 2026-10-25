@@ -53,7 +53,7 @@ extern unsigned char g_FtObservedAbsoluteData_005C2F20[12];
 extern FtAddress32 g_FtObservedAbsoluteData_005C2F30;
 extern FtAddress32 g_FtObservedAbsoluteData_005C2F34;
 extern FtAddress32 g_level_mesh_data;
-extern FtAddress32 g_sim_animated_object_count_pointer;
+extern FtAddress32 g_sim_level_placements;
 extern char g_track_region_name[128];
 extern char g_track_directory_prefix[64];
 extern unsigned char g_FtObservedAbsoluteData_005C28F0[20];

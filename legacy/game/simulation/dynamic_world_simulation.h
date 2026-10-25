@@ -81,7 +81,7 @@ extern long g_FtWorldRecordCountByOffset54F954;
 extern long g_sim_active_car_count;
 extern FtAddress32 g_car_state_base;
 extern FtAddress32 g_car_motion_base;
-extern FtAddress32 g_sim_animated_object_transforms;
+extern FtAddress32 g_sim_level_object_transforms;
 extern unsigned char g_FtObservedAbsoluteData_004CD848[64];
 extern long g_FtDynamicEffectCommand[25];
 
@@ -97,7 +97,7 @@ extern long ft_diag_debug_log(const char *format, ...);
 #define FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 ((unsigned char *)(g_sim_collision_object_table))
 #define FT_UPDATE_COLLISION_OBJECT_CARS_29A40 ((unsigned char *)g_car_state_base)
 #define FT_UPDATE_COLLISION_OBJECT_BODIES_29A40 ((unsigned char *)g_car_motion_base)
-#define FT_UPDATE_COLLISION_OBJECT_SPATIAL_29A40 ((unsigned char *)g_sim_animated_object_transforms)
+#define FT_UPDATE_COLLISION_OBJECT_SPATIAL_29A40 ((unsigned char *)g_sim_level_object_transforms)
 #define FT_UPDATE_COLLISION_OBJECT_L(ptr, off) (*(long *)(void *)((unsigned char *)(ptr) + (off)))
 #define FT_UPDATE_COLLISION_OBJECT_F(ptr, off) (*(float *)(void *)((unsigned char *)(ptr) + (off)))
 #define FT_UPDATE_COLLISION_OBJECT_D(ptr, off) (*(double *)(void *)((unsigned char *)(ptr) + (off)))
@@ -114,13 +114,6 @@ typedef struct FtCollisionVectorPair {
 
 /* world object sound voices views. */
 
-typedef struct FtCarSoundReferencePartial {
-    float x_00;                   /* 0x00 */
-    float field_04;               /* 0x04 */
-    float z_08;                   /* 0x08 */
-    float field_0c;               /* 0x0C */
-    float field_10;               /* 0x10 */
-} FtCarSoundReferencePartial;
 
 
 typedef struct FtWorldObjectSoundPosition {
@@ -133,14 +126,14 @@ typedef struct FtWorldObjectSoundPosition {
 
 extern FtAudioVoice *ft_audio_resolve_sound_voice_handle(long handle);
 extern long g_FtWorldRecordCountByOffset563CF0;
-extern FtAddress32 g_sim_animation_sequence_table;
+extern FtAddress32 g_sim_level_pos_entries;
 extern long g_race_is_two_players;
 extern long g_app_selected_track_index;
-extern long g_car_sound_reference_variant;
+extern long g_sim_trackside_camera_index;
 extern long g_app_observed_car_index;
 /* This declaration order preserves the value-first x87 comparison in
  * ft_sim_insert_dynamic_world_object with MSVC 4.2. */
-extern FtCarSoundReferencePartial g_car_sound_track_references[];
+extern FtSimTrackCamera g_car_sound_track_references[];
 
 
 enum {
@@ -150,18 +143,18 @@ enum {
 #define FT_WORLD_OBJECT_SOUND_VOICES_DOUBLE_AT(address) (*(double *)(uintptr_t)(address))
 #define FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_COUNT g_FtWorldRecordCountByOffset563CF0
 #define FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_TABLE g_sim_world_object_sound_table
-#define FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_SEQUENCE_TABLE g_sim_animation_sequence_table
+#define FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_SEQUENCE_TABLE g_sim_level_pos_entries
 #define FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_REQUIRE_SEQUENCE g_race_has_obstacles
 #define FT_WORLD_OBJECT_SOUND_VOICES_RACE_MODE g_race_is_two_players
 #define FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_BASE g_car_state_base
 #define FT_WORLD_OBJECT_SOUND_VOICES_SELECTED_TRACK_INDEX g_app_selected_track_index
-#define FT_WORLD_OBJECT_SOUND_VOICES_ROUTE_REFERENCE_VARIANT g_car_sound_reference_variant
+#define FT_WORLD_OBJECT_SOUND_VOICES_ROUTE_REFERENCE_VARIANT g_sim_trackside_camera_index
 #define FT_WORLD_OBJECT_SOUND_VOICES_TRACK_REFERENCE_TABLE g_car_sound_track_references
 #define FT_WORLD_OBJECT_SOUND_VOICES_OBSERVED_CAR_INDEX g_app_observed_car_index
-#define FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_POSITION_BASE g_sim_animated_object_transforms
+#define FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_POSITION_BASE g_sim_level_object_transforms
 #define FT_WORLD_OBJECT_SOUND_VOICES_DISTANCE_GATE_VALUE g_dynamic_world_object_distance_gate_value
-#define FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_FLAG_OFFSET offsetof(FtCarStatePartial, state_flag_528)
-#define FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_STRIDE sizeof(FtCarStatePartial)
+#define FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_FLAG_OFFSET offsetof(FtSimCar, has_finished)
+#define FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_STRIDE sizeof(FtSimCar)
 
 /* update dynamic object emitters views. */
 extern long g_FtWorldRecordCountByOffset563D78;
@@ -189,14 +182,14 @@ typedef struct FtEmitterTransform {
 } FtEmitterTransform;
 #define FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_BASE ((unsigned char *)(uintptr_t)g_FtDynamicObjectEmitterTable)
 #define FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_RECORD ((FtDynamicEmitterRecord *)(void *)(FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_BASE + table_offset))
-#define FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_TRANSFORM_BASE ((unsigned char *)(uintptr_t)g_sim_animated_object_transforms)
+#define FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_TRANSFORM_BASE ((unsigned char *)(uintptr_t)g_sim_level_object_transforms)
 #define FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_TRANSFORM_RECORD ((FtEmitterTransform *)(void *)(FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_TRANSFORM_BASE + (object_index << 5)))
 
 
 /* update track effect emitters views. */
 #define FT_UPDATE_TRACK_EFFECT_EMITTERS_TRACK_EMITTER_STRIDE_42B5D0 0x10
 #define FT_UPDATE_TRACK_EFFECT_EMITTERS_TRACK_EMITTER_BASE_42B5D0 ((unsigned char *)(g_race_track_effect_emitters))
-#define FT_UPDATE_TRACK_EFFECT_EMITTERS_ANIMATED_OBJECT_BASE_42B5D0 ((unsigned char *)g_sim_animated_object_transforms)
+#define FT_UPDATE_TRACK_EFFECT_EMITTERS_ANIMATED_OBJECT_BASE_42B5D0 ((unsigned char *)g_sim_level_object_transforms)
 #define FT_UPDATE_TRACK_EFFECT_EMITTERS_L42B5(ptr_, off_) (*(long *)(void *)((ptr_) + (off_)))
 #define FT_UPDATE_TRACK_EFFECT_EMITTERS_ENTRY42B5(off_) FT_UPDATE_TRACK_EFFECT_EMITTERS_L42B5(FT_UPDATE_TRACK_EFFECT_EMITTERS_TRACK_EMITTER_BASE_42B5D0 + entry_offset, (off_))
 #define FT_UPDATE_TRACK_EFFECT_EMITTERS_ANIM42B5(off_) FT_UPDATE_TRACK_EFFECT_EMITTERS_L42B5(FT_UPDATE_TRACK_EFFECT_EMITTERS_ANIMATED_OBJECT_BASE_42B5D0 + object_offset, (off_))
@@ -205,67 +198,10 @@ typedef struct FtEmitterTransform {
 extern int32_t g_app_active_race_participant_index;
 #define FT_ACTIVE_CAR_EFFECTS_ACTIVE_RACE_PARTICIPANT_INDEX g_app_active_race_participant_index
 #define FT_ACTIVE_CAR_EFFECTS_CAR_STATE_BASE g_car_state_base
-#define FT_ACTIVE_CAR_EFFECTS_CAR_STATE ((FtCarStatePartial *)(uintptr_t)FT_ACTIVE_CAR_EFFECTS_CAR_STATE_BASE)
+#define FT_ACTIVE_CAR_EFFECTS_CAR_STATE ((FtSimCar *)(uintptr_t)FT_ACTIVE_CAR_EFFECTS_CAR_STATE_BASE)
 
 /* process active car effect set0 views. */
 #pragma pack(push, 4)
-typedef struct FtCarEffectStatePartial {
-    unsigned char pad_000[0x8];
-    double field_008;
-    unsigned char pad_010[0x38];
-    double field_048;
-    double field_050;
-    unsigned char pad_058[0x10];
-    double field_068;
-    double field_070;
-    unsigned char pad_078[0x18];
-    double field_090;
-    unsigned char pad_098[0x8];
-    double field_0a0;
-    unsigned char pad_0a8[0x50];
-    double field_0f8;
-    unsigned char pad_100[0x10];
-    double field_110;
-    double field_118;
-    unsigned char pad_120[0x30];
-    long field_150;
-    long field_154;
-    long field_158;
-    long field_15c;
-    unsigned char pad_160[0x8];
-    long field_168;
-    unsigned char pad_16c[0x104];
-    long field_270;
-    unsigned char pad_274[0x24];
-    long field_298;
-    long field_29c;
-    long field_2a0;
-    long field_2a4;
-    long field_2a8;
-    long field_2ac;
-    long field_2b0;
-    long field_2b4;
-    long field_2b8;
-    long field_2bc;
-    long field_2c0;
-    long field_2c4;
-    long field_2c8;
-    long field_2cc;
-    long field_2d0;
-    long field_2d4;
-    long field_2d8;
-    long field_2dc;
-    long field_2e0;
-    long field_2e4;
-    long field_2e8;
-    long field_2ec;
-    long field_2f0;
-    long field_2f4;
-    long field_2f8;
-    unsigned char pad_2fc[0x6a0];
-    long field_99c;
-    unsigned char pad_9a0[0x3eac];
-} FtCarEffectStatePartial;
 #pragma pack(pop)
 
 
@@ -279,7 +215,7 @@ extern int ft_scene_initialize_spatial_object(void *owner, void *mesh, long fiel
     unsigned short object_id, unsigned short field_20, short radius_or_auto,
     unsigned short field_24);
 extern long ft_scene_insert_world_spatial_object(void *owner);
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80 (&((FtCarEffectStatePartial *)g_car_state_base)[g_app_active_race_participant_index])
+#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80 (&((FtSimCar *)g_car_state_base)[g_app_active_race_participant_index])
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(p, o) (*(long *)((unsigned char *)(p) + (o)))
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_D42BC(p, o) (*(double *)((unsigned char *)(p) + (o)))
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC ((unsigned char *)g_sim_car_mesh_point_table +     ((long *)g_race_participant_base)[g_app_active_race_participant_index * 19] * 48)
@@ -598,9 +534,9 @@ extern FtAddress32 g_car_world_object_base;
 extern FtAddress32 g_race_car_object_transforms;
 extern long g_keyboard_cheat_toggle_flags[28];
 extern unsigned char g_app_flying_parts_smoke_frames[400];
-extern FtAddress32 g_car_auxiliary_state_base;
+extern FtAddress32 g_sim_car_camera_base;
 extern long g_FtRaceParticipantCountByOffset5287F8;
-extern FtAddress32 g_sim_animated_object_count_pointer;
+extern FtAddress32 g_sim_level_placements;
 extern FtAddress32 g_level_mesh_data;
 #pragma pack(push, 4)
 typedef union FtType3DoubleWords { double value; long words[2]; } FtType3DoubleWords;
@@ -609,41 +545,6 @@ typedef struct FtType3WorldObjectPartial {
     long type, x, y, z, car_index, phase, lifetime, flag;
 } FtType3WorldObjectPartial;
 
-typedef struct FtType3CarRecord {
-    FtType3DoubleWords position_x; /* +0x000 */
-    FtType3DoubleWords position_y; /* +0x008 */
-    FtType3DoubleWords position_z; /* +0x010 */
-    unsigned char padding_018[224];
-    FtType3DoubleWords heading; /* +0x0f8 */
-    unsigned char padding_100[368];
-    long field_270; /* +0x270 */
-    unsigned char padding_274[36];
-    long sound_flag_298; /* +0x298 */
-    long sound_flag_29c; /* +0x29c */
-    unsigned char padding_2a0[176];
-    long field_350; /* +0x350 */
-    long field_354; /* +0x354 */
-    long field_358; /* +0x358 */
-    long field_35c; /* +0x35c */
-    unsigned char padding_360[4];
-    long direction_index; /* +0x364 */
-    unsigned char padding_368[20];
-    FtType3DoubleWords saved_heading; /* +0x37c */
-    FtType3DoubleWords saved_x; /* +0x384 */
-    FtType3DoubleWords saved_y; /* +0x38c */
-    FtType3DoubleWords saved_z; /* +0x394 */
-    unsigned char padding_39c[396];
-    long field_528; /* +0x528 */
-    unsigned char padding_52c[8];
-    FtType3DoubleWords field_534; /* +0x534 */
-    long field_53c; /* +0x53c */
-    unsigned char padding_540[196];
-    long field_604; /* +0x604 */
-    unsigned char padding_608[916];
-    long sound_handle_99c; /* +0x99c */
-    long sound_handle_9a0; /* +0x9a0 */
-    unsigned char padding_9a4[16040];
-} FtType3CarRecord;
 #pragma pack(pop)
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_OWNER_GROUP (*(FtAddress32 *)(void *)&(*(FtAddress32 *)(g_track_region_name + 0x7c)))
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_OWNER_EXTRA (*(FtAddress32 *)(void *)&(*(FtAddress32 *)(g_track_region_name + 0x30)))
@@ -653,53 +554,30 @@ typedef struct FtType3CarRecord {
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_D42ED(p,o) (*(double *)(void *)((unsigned char *)(p)+(o)))
 
 
-typedef char FtType3CarStrideProof[(sizeof(FtType3CarRecord)==18508)?1:-1];
 
 typedef char FtType3StateProof[(sizeof(FtType3WorldObjectPartial)==32)?1:-1];
 
-typedef char FtType3Offset_position_x[(offsetof(FtType3CarRecord,position_x)==0x0)?1:-1];
 
-typedef char FtType3Offset_position_y[(offsetof(FtType3CarRecord,position_y)==0x8)?1:-1];
 
-typedef char FtType3Offset_position_z[(offsetof(FtType3CarRecord,position_z)==0x10)?1:-1];
 
-typedef char FtType3Offset_heading[(offsetof(FtType3CarRecord,heading)==0xf8)?1:-1];
 
-typedef char FtType3Offset_field_270[(offsetof(FtType3CarRecord,field_270)==0x270)?1:-1];
 
-typedef char FtType3Offset_sound_flag_298[(offsetof(FtType3CarRecord,sound_flag_298)==0x298)?1:-1];
 
-typedef char FtType3Offset_sound_flag_29c[(offsetof(FtType3CarRecord,sound_flag_29c)==0x29c)?1:-1];
 
-typedef char FtType3Offset_field_350[(offsetof(FtType3CarRecord,field_350)==0x350)?1:-1];
 
-typedef char FtType3Offset_field_354[(offsetof(FtType3CarRecord,field_354)==0x354)?1:-1];
 
-typedef char FtType3Offset_field_358[(offsetof(FtType3CarRecord,field_358)==0x358)?1:-1];
 
-typedef char FtType3Offset_field_35c[(offsetof(FtType3CarRecord,field_35c)==0x35c)?1:-1];
 
-typedef char FtType3Offset_direction_index[(offsetof(FtType3CarRecord,direction_index)==0x364)?1:-1];
 
-typedef char FtType3Offset_saved_heading[(offsetof(FtType3CarRecord,saved_heading)==0x37c)?1:-1];
 
-typedef char FtType3Offset_saved_x[(offsetof(FtType3CarRecord,saved_x)==0x384)?1:-1];
 
-typedef char FtType3Offset_saved_y[(offsetof(FtType3CarRecord,saved_y)==0x38c)?1:-1];
 
-typedef char FtType3Offset_saved_z[(offsetof(FtType3CarRecord,saved_z)==0x394)?1:-1];
 
-typedef char FtType3Offset_field_528[(offsetof(FtType3CarRecord,field_528)==0x528)?1:-1];
 
-typedef char FtType3Offset_field_534[(offsetof(FtType3CarRecord,field_534)==0x534)?1:-1];
 
-typedef char FtType3Offset_field_53c[(offsetof(FtType3CarRecord,field_53c)==0x53c)?1:-1];
 
-typedef char FtType3Offset_field_604[(offsetof(FtType3CarRecord,field_604)==0x604)?1:-1];
 
-typedef char FtType3Offset_sound_handle_99c[(offsetof(FtType3CarRecord,sound_handle_99c)==0x99c)?1:-1];
 
-typedef char FtType3Offset_sound_handle_9a0[(offsetof(FtType3CarRecord,sound_handle_9a0)==0x9a0)?1:-1];
 
 /* flying parts object update exact views. */
 extern uint8_t g_app_flying_parts_flame_frames[];
@@ -714,17 +592,6 @@ enum {
     FT_DYNAMIC_WORLD_OBJECT_UPDATE_CAR_STATE_STRIDE = 0x484C
 };
 #pragma pack(push, 4)
-typedef struct FtWorldUpdateCarPartial {
-    uint8_t unknown_0000[0x354];
-    int32_t state_0354;
-    int32_t state_0358;
-    int32_t state_035c;
-    uint8_t unknown_0360[0x39C - 0x360];
-    int32_t participant_order_039c;
-    uint8_t unknown_03a0[0x528 - 0x3A0];
-    int32_t state_0528;
-    uint8_t unknown_052c[FT_DYNAMIC_WORLD_OBJECT_UPDATE_CAR_STATE_STRIDE - 0x52C];
-} FtWorldUpdateCarPartial;
 #pragma pack(pop)
 
 
@@ -756,7 +623,7 @@ extern double g_race_start_countdown_time;
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_RACE_CONTROL_TIME g_race_start_countdown_time
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_ACTIVE_CAR_COUNT (*(int32_t *)&g_sim_active_car_count)
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_CAR_STATES \
-    ((FtWorldUpdateCarPartial *)(uintptr_t)g_car_state_base)
+    ((FtSimCar *)(uintptr_t)g_car_state_base)
 #pragma pack(push, 4)
 typedef struct FtLightningObjectPartial {
     int32_t field_00;
@@ -805,41 +672,6 @@ typedef struct FtType7WorldObjectPartial {
     long type, x, y, z, car_index, phase, lifetime;
 } FtType7WorldObjectPartial;
 
-typedef struct FtType7CarRecord {
-    FtType7DoubleWords position_x; /* +0x000 */
-    FtType7DoubleWords position_y; /* +0x008 */
-    FtType7DoubleWords position_z; /* +0x010 */
-    unsigned char padding_018[224];
-    FtType7DoubleWords heading; /* +0x0f8 */
-    unsigned char padding_100[368];
-    long field_270; /* +0x270 */
-    unsigned char padding_274[36];
-    long sound_flag_298; /* +0x298 */
-    long sound_flag_29c; /* +0x29c */
-    unsigned char padding_2a0[176];
-    long field_350; /* +0x350 */
-    long field_354; /* +0x354 */
-    long field_358; /* +0x358 */
-    long field_35c; /* +0x35c */
-    unsigned char padding_360[4];
-    long direction_index; /* +0x364 */
-    unsigned char padding_368[20];
-    FtType7DoubleWords saved_heading; /* +0x37c */
-    FtType7DoubleWords saved_x; /* +0x384 */
-    FtType7DoubleWords saved_y; /* +0x38c */
-    FtType7DoubleWords saved_z; /* +0x394 */
-    unsigned char padding_39c[396];
-    long field_528; /* +0x528 */
-    unsigned char padding_52c[8];
-    FtType7DoubleWords field_534; /* +0x534 */
-    long field_53c; /* +0x53c */
-    unsigned char padding_540[196];
-    long field_604; /* +0x604 */
-    unsigned char padding_608[916];
-    long sound_handle_99c; /* +0x99c */
-    long sound_handle_9a0; /* +0x9a0 */
-    unsigned char padding_9a4[16040];
-} FtType7CarRecord;
 #pragma pack(pop)
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_GROUP (*(FtAddress32 *)(void *)&(*(FtAddress32 *)(g_track_region_name + 0x7c)))
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_EXTRA (*(FtAddress32 *)(void *)&(*(FtAddress32 *)(g_track_region_name + 0x30)))
@@ -849,53 +681,30 @@ typedef struct FtType7CarRecord {
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_D4307(p,o) (*(double *)(void *)((unsigned char *)(p)+(o)))
 
 
-typedef char FtType7CarStrideProof[(sizeof(FtType7CarRecord)==18508)?1:-1];
 
 typedef char FtType7StateProof[(sizeof(FtType7WorldObjectPartial)==28)?1:-1];
 
-typedef char FtType7Offset_position_x[(offsetof(FtType7CarRecord,position_x)==0x0)?1:-1];
 
-typedef char FtType7Offset_position_y[(offsetof(FtType7CarRecord,position_y)==0x8)?1:-1];
 
-typedef char FtType7Offset_position_z[(offsetof(FtType7CarRecord,position_z)==0x10)?1:-1];
 
-typedef char FtType7Offset_heading[(offsetof(FtType7CarRecord,heading)==0xf8)?1:-1];
 
-typedef char FtType7Offset_field_270[(offsetof(FtType7CarRecord,field_270)==0x270)?1:-1];
 
-typedef char FtType7Offset_sound_flag_298[(offsetof(FtType7CarRecord,sound_flag_298)==0x298)?1:-1];
 
-typedef char FtType7Offset_sound_flag_29c[(offsetof(FtType7CarRecord,sound_flag_29c)==0x29c)?1:-1];
 
-typedef char FtType7Offset_field_350[(offsetof(FtType7CarRecord,field_350)==0x350)?1:-1];
 
-typedef char FtType7Offset_field_354[(offsetof(FtType7CarRecord,field_354)==0x354)?1:-1];
 
-typedef char FtType7Offset_field_358[(offsetof(FtType7CarRecord,field_358)==0x358)?1:-1];
 
-typedef char FtType7Offset_field_35c[(offsetof(FtType7CarRecord,field_35c)==0x35c)?1:-1];
 
-typedef char FtType7Offset_direction_index[(offsetof(FtType7CarRecord,direction_index)==0x364)?1:-1];
 
-typedef char FtType7Offset_saved_heading[(offsetof(FtType7CarRecord,saved_heading)==0x37c)?1:-1];
 
-typedef char FtType7Offset_saved_x[(offsetof(FtType7CarRecord,saved_x)==0x384)?1:-1];
 
-typedef char FtType7Offset_saved_y[(offsetof(FtType7CarRecord,saved_y)==0x38c)?1:-1];
 
-typedef char FtType7Offset_saved_z[(offsetof(FtType7CarRecord,saved_z)==0x394)?1:-1];
 
-typedef char FtType7Offset_field_528[(offsetof(FtType7CarRecord,field_528)==0x528)?1:-1];
 
-typedef char FtType7Offset_field_534[(offsetof(FtType7CarRecord,field_534)==0x534)?1:-1];
 
-typedef char FtType7Offset_field_53c[(offsetof(FtType7CarRecord,field_53c)==0x53c)?1:-1];
 
-typedef char FtType7Offset_field_604[(offsetof(FtType7CarRecord,field_604)==0x604)?1:-1];
 
-typedef char FtType7Offset_sound_handle_99c[(offsetof(FtType7CarRecord,sound_handle_99c)==0x99c)?1:-1];
 
-typedef char FtType7Offset_sound_handle_9a0[(offsetof(FtType7CarRecord,sound_handle_9a0)==0x9a0)?1:-1];
 
 /* deferred dynamic world object update views. */
 
@@ -992,44 +801,6 @@ typedef struct FtType10WorldObjectPartial {
     long type, x, y, z, car_index, phase, lifetime;
 } FtType10WorldObjectPartial;
 
-typedef struct FtType10CarRecord {
-    FtType10DoubleWords position_x; /* +0x000 */
-    FtType10DoubleWords position_y; /* +0x008 */
-    FtType10DoubleWords position_z; /* +0x010 */
-    unsigned char padding_018[224];
-    FtType10DoubleWords heading; /* +0x0f8 */
-    unsigned char padding_100[8];
-    FtType10DoubleWords field_108;
-    FtType10DoubleWords field_110;
-    unsigned char padding_118[344];
-    long field_270; /* +0x270 */
-    unsigned char padding_274[36];
-    long sound_flag_298; /* +0x298 */
-    long sound_flag_29c; /* +0x29c */
-    unsigned char padding_2a0[176];
-    long field_350; /* +0x350 */
-    long field_354; /* +0x354 */
-    long field_358; /* +0x358 */
-    long field_35c; /* +0x35c */
-    unsigned char padding_360[4];
-    long direction_index; /* +0x364 */
-    unsigned char padding_368[20];
-    FtType10DoubleWords saved_heading; /* +0x37c */
-    FtType10DoubleWords saved_x; /* +0x384 */
-    FtType10DoubleWords saved_y; /* +0x38c */
-    FtType10DoubleWords saved_z; /* +0x394 */
-    unsigned char padding_39c[396];
-    long field_528; /* +0x528 */
-    unsigned char padding_52c[8];
-    FtType10DoubleWords field_534; /* +0x534 */
-    long field_53c; /* +0x53c */
-    unsigned char padding_540[196];
-    long field_604; /* +0x604 */
-    unsigned char padding_608[916];
-    long sound_handle_99c; /* +0x99c */
-    long sound_handle_9a0; /* +0x9a0 */
-    unsigned char padding_9a4[16040];
-} FtType10CarRecord;
 #pragma pack(pop)
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_OWNER_GROUP (*(FtAddress32 *)(void *)&(*(FtAddress32 *)(g_track_region_name + 0x7c)))
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_OWNER_EXTRA (*(FtAddress32 *)(void *)&(*(FtAddress32 *)(g_track_region_name + 0x30)))
@@ -1039,57 +810,32 @@ typedef struct FtType10CarRecord {
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_D432040(p,o) (*(double *)(void *)((unsigned char *)(p)+(o)))
 
 
-typedef char FtType10CarStrideProof[(sizeof(FtType10CarRecord)==18508)?1:-1];
 
 typedef char FtType10StateProof[(sizeof(FtType10WorldObjectPartial)==28)?1:-1];
 
-typedef char FtType10Offset_position_x[(offsetof(FtType10CarRecord,position_x)==0x0)?1:-1];
 
-typedef char FtType10Offset_position_y[(offsetof(FtType10CarRecord,position_y)==0x8)?1:-1];
 
-typedef char FtType10Offset_position_z[(offsetof(FtType10CarRecord,position_z)==0x10)?1:-1];
 
-typedef char FtType10Offset_heading[(offsetof(FtType10CarRecord,heading)==0xf8)?1:-1];
 
-typedef char FtType10Offset_field_270[(offsetof(FtType10CarRecord,field_270)==0x270)?1:-1];
 
-typedef char FtType10Offset_sound_flag_298[(offsetof(FtType10CarRecord,sound_flag_298)==0x298)?1:-1];
 
-typedef char FtType10Offset_sound_flag_29c[(offsetof(FtType10CarRecord,sound_flag_29c)==0x29c)?1:-1];
 
-typedef char FtType10Offset_field_350[(offsetof(FtType10CarRecord,field_350)==0x350)?1:-1];
 
-typedef char FtType10Offset_field_354[(offsetof(FtType10CarRecord,field_354)==0x354)?1:-1];
 
-typedef char FtType10Offset_field_358[(offsetof(FtType10CarRecord,field_358)==0x358)?1:-1];
 
-typedef char FtType10Offset_field_35c[(offsetof(FtType10CarRecord,field_35c)==0x35c)?1:-1];
 
-typedef char FtType10Offset_direction_index[(offsetof(FtType10CarRecord,direction_index)==0x364)?1:-1];
 
-typedef char FtType10Offset_saved_heading[(offsetof(FtType10CarRecord,saved_heading)==0x37c)?1:-1];
 
-typedef char FtType10Offset_saved_x[(offsetof(FtType10CarRecord,saved_x)==0x384)?1:-1];
 
-typedef char FtType10Offset_saved_y[(offsetof(FtType10CarRecord,saved_y)==0x38c)?1:-1];
 
-typedef char FtType10Offset_saved_z[(offsetof(FtType10CarRecord,saved_z)==0x394)?1:-1];
 
-typedef char FtType10Offset_field_528[(offsetof(FtType10CarRecord,field_528)==0x528)?1:-1];
 
-typedef char FtType10Offset_field_534[(offsetof(FtType10CarRecord,field_534)==0x534)?1:-1];
 
-typedef char FtType10Offset_field_53c[(offsetof(FtType10CarRecord,field_53c)==0x53c)?1:-1];
 
-typedef char FtType10Offset_field_604[(offsetof(FtType10CarRecord,field_604)==0x604)?1:-1];
 
-typedef char FtType10Offset_sound_handle_99c[(offsetof(FtType10CarRecord,sound_handle_99c)==0x99c)?1:-1];
 
-typedef char FtType10Offset_sound_handle_9a0[(offsetof(FtType10CarRecord,sound_handle_9a0)==0x9a0)?1:-1];
 
-typedef char FtType10Offset_field108[(offsetof(FtType10CarRecord,field_108)==0x108)?1:-1];
 
-typedef char FtType10Offset_field110[(offsetof(FtType10CarRecord,field_110)==0x110)?1:-1];
 
 /* transient car spatial object views. */
 #define FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(p,o) (*(int32_t *)((uint8_t *)(p)+(o)))
@@ -1100,55 +846,16 @@ typedef struct FtPos3d { double x; double y; double z; } FtPos3d;
 
 /* spawn weather dynamic objects views. */
 #pragma pack(push,4)
-typedef struct FtWeatherCarState432F20 {
-    double x, y, z;
-    unsigned char unknown_18[0xf8-0x18];
-    double heading;
-    unsigned char unknown_100[0x118-0x100];
-    double speed_118;
-    unsigned char unknown_120[0x270-0x120];
-    long field_270;
-    unsigned char unknown_274[0x2fc-0x274];
-    double contact_x[4];
-    double contact_z[4];
-    long weather_counter;
-    unsigned char unknown_340[0x5d8-0x340];
-    long surface_code[4];
-    long saved_surface_code[4];
-    unsigned char unknown_5f8[18508-0x5f8];
-} FtWeatherCarState432F20;
 #pragma pack(pop)
-#define FT_SPAWN_WEATHER_DYNAMIC_OBJECTS_ACTIVE_CAR ((FtWeatherCarState432F20 *)(uintptr_t)g_car_state_base + g_app_active_race_participant_index)
+#define FT_SPAWN_WEATHER_DYNAMIC_OBJECTS_ACTIVE_CAR ((FtSimCar *)(uintptr_t)g_car_state_base + g_app_active_race_participant_index)
 
 
 /* process active car effect set1 views. */
 #pragma pack(push, 4)
-typedef struct FtEffectSet1CarPartial {
-    double position_x_000;          /* 0x000 */
-    double position_y_008;          /* 0x008 */
-    double position_z_010;          /* 0x010 */
-    double field_018;               /* 0x018 */
-    unsigned char pad_020[0x028 - 0x020];
-    double field_028;               /* 0x028 */
-    unsigned char pad_030[0x0F8 - 0x030];
-    double heading_0f8;             /* 0x0f8 */
-    unsigned char pad_100[0x118 - 0x100];
-    double field_118;               /* 0x118 */
-    unsigned char pad_120[0x150 - 0x120];
-    long slot_150;                  /* 0x150 */
-    long slot_154;                  /* 0x154 */
-    long slot_158;                  /* 0x158 */
-    long slot_15c;                  /* 0x15c */
-    unsigned char pad_160[0x270 - 0x160];
-    long blocked_270;               /* 0x270 */
-    unsigned char pad_274[0x360 - 0x274];
-    long effect_active_360;         /* 0x360 */
-    unsigned char pad_364[0x484C - 0x364];
-} FtEffectSet1CarPartial;
 #pragma pack(pop)
 
 
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_CARS_4333E0 ((FtEffectSet1CarPartial *)(unsigned long)g_car_state_base)
+#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_CARS_4333E0 ((FtSimCar *)(unsigned long)g_car_state_base)
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_GLOBAL_EFFECT_GATE_4333E0 g_game_debug_forces_car_effects
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_X_TABLE_4333E0 ((long *)&g_race_wheel_offsets_z[0])
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_Z_TABLE_4333E0 ((long *)&g_race_wheel_offsets_x[0])
@@ -1156,29 +863,10 @@ typedef struct FtEffectSet1CarPartial {
 
 /* process active car effect set2 views. */
 #pragma pack(push, 4)
-typedef struct FtEffectSet2CarPartial {
-    double position_x_000;          /* 0x000 */
-    double position_y_008;          /* 0x008 */
-    double position_z_010;          /* 0x010 */
-    unsigned char pad_018[0x048 - 0x018];
-    double field_048;               /* 0x048 */
-    double field_050;               /* 0x050 */
-    unsigned char pad_058[0x068 - 0x058];
-    double field_068;               /* 0x068 */
-    double field_070;               /* 0x070 */
-    unsigned char pad_078[0x0F8 - 0x078];
-    double heading_0f8;             /* 0x0f8 */
-    unsigned char pad_100[0x158 - 0x100];
-    long slot_158;                  /* 0x158 */
-    long slot_15c;                  /* 0x15c */
-    unsigned char pad_160[0x278 - 0x160];
-    long field_278;                 /* 0x278 */
-    unsigned char pad_27c[0x484C - 0x27C];
-} FtEffectSet2CarPartial;
 #pragma pack(pop)
 
 
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_CARS_4338D0 ((FtEffectSet2CarPartial *)(unsigned long)g_car_state_base)
+#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_CARS_4338D0 ((FtSimCar *)(unsigned long)g_car_state_base)
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_DISTANCE_TABLE_4338D0 \
     ((long *)(unsigned long)(g_sim_car_mesh_point_table))
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_PARTICIPANT_TABLE_4338D0 ((long *)(unsigned long)g_race_participant_base)
@@ -1186,21 +874,6 @@ typedef struct FtEffectSet2CarPartial {
 
 /* active car surface effect views. */
 #pragma pack(push, 4)
-typedef struct FtSurfaceEffectCarPartial {
-    uint8_t unknown_000[0x08];
-    double position_y_008;
-    uint8_t unknown_010[0x48 - 0x10];
-    double effect_position_x_048;
-    double effect_position_z_050;
-    uint8_t unknown_058[0x118 - 0x58];
-    double magnitude_118;
-    uint8_t unknown_120[0x158 - 0x120];
-    int32_t surface_state_158;
-    int32_t alternate_surface_state_15c;
-    uint8_t unknown_160[0x270 - 0x160];
-    int32_t effect_blocked_270;
-    uint8_t unknown_274[0x484C - 0x274];
-} FtSurfaceEffectCarPartial;
 
 
 typedef struct FtDynamicEffectCommand {
@@ -1234,7 +907,7 @@ typedef struct FtDynamicEffectCommand {
 
 
 #define FT_ACTIVE_CAR_SURFACE_EFFECT_ACTIVE_CAR_INDEX g_app_active_race_participant_index
-#define FT_ACTIVE_CAR_SURFACE_EFFECT_CAR_STATES ((FtSurfaceEffectCarPartial *)(uintptr_t)g_car_state_base)
+#define FT_ACTIVE_CAR_SURFACE_EFFECT_CAR_STATES ((FtSimCar *)(uintptr_t)g_car_state_base)
 #define FT_ACTIVE_CAR_SURFACE_EFFECT_RANDOM_RANGE 150.0
 #define FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_RESOURCE ((FtAddress32)(uintptr_t)&g_sim_car_surface_effect_frames)
 #define FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND ((FtDynamicEffectCommand *)&((int32_t *)g_FtDynamicEffectCommand)[0])
@@ -1316,24 +989,6 @@ extern void ft_render_free_memory_if_nonzero(FtAddress32 allocation);
 
 extern double __cdecl fmod(double x, double y);
 #pragma pack(push, 4)
-typedef struct FtWeatherSystemCarPartial {
-    unsigned char pad_000[0x0B8];
-    double field_0b8;
-    double field_0c0;
-    unsigned char pad_0c8[0x108 - 0x0C8];
-    double field_108;
-    double field_110;
-    unsigned char pad_118[0x528 - 0x118];
-    long state_flag_528;
-    unsigned char pad_52c[0x554 - 0x52C];
-    long weather_state_554;
-    unsigned char pad_558[0x584 - 0x558];
-    double field_584;
-    double field_58c;
-    unsigned char pad_594[0x60C - 0x594];
-    double field_60c;
-    unsigned char pad_614[0x484C - 0x614];
-} FtWeatherSystemCarPartial;
 #pragma pack(pop)
 extern long g_app_simulation_threshold_reached;
 extern long g_race_result_row_count;
@@ -1341,7 +996,7 @@ extern double g_race_elapsed_seconds;
 extern unsigned char g_race_hud_slot_timers[80];
 extern long g_race_results_screen_step;
 #define FT_WEATHER_SYSTEM_UPDATE_LONG_IN(bytes) (*(long *)(void *)(bytes))
-#define FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS ((FtWeatherSystemCarPartial *)(void *)g_car_state_base)
+#define FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS ((FtSimCar *)(void *)g_car_state_base)
 #define FT_WEATHER_SYSTEM_UPDATE_ACTIVE_CAR_COUNT g_sim_active_car_count
 #define FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX g_app_active_race_participant_index
 #define FT_WEATHER_SYSTEM_UPDATE_RACE_MODE g_race_is_two_players
@@ -1366,9 +1021,9 @@ extern int32_t g_app_quantized_curve_lookup[200];
 
 /* animated object views. */
 #define FT_ANIMATED_OBJECT_ANIMATED_OBJECT_COUNT \
-    (*(int32_t *)(uintptr_t)g_sim_animated_object_count_pointer)
-#define FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS g_sim_animated_object_transforms
-#define FT_ANIMATED_OBJECT_ANIMATION_SEQUENCE_TABLE g_sim_animation_sequence_table
+    (*(int32_t *)(uintptr_t)g_sim_level_placements)
+#define FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS g_sim_level_object_transforms
+#define FT_ANIMATED_OBJECT_ANIMATION_SEQUENCE_TABLE g_sim_level_pos_entries
 
 /* Canonical entry points. */
 void ft_sim_accumulate_segment_intersection2d(

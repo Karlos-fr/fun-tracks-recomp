@@ -2,6 +2,7 @@
 #define FUNTRACKS_RACE_WORLD_INITIALIZATION_H
 #include "base_types.h"
 #include "reconstruction/global_data_links.h"
+#include "simulation/car.h"
 #include "reconstruction/absolute_symbols.h"
 #include <stdlib.h>
 #include <string.h>
@@ -46,39 +47,7 @@ enum {
     FT_CAR_STATE_SIZE = 0x484C
 };
 
-typedef struct FtInitialCarAuxiliaryState {
-    double elevated_position_00;
-    double heading_08;
-    uint8_t unknown_010[0x38 - 0x10];
-    double value_38;
-    double limit_40;
-    double limit_48;
-    int32_t projection_distance_50;
-    int32_t projection_distance_54;
-    int32_t value_58;
-    int32_t value_5c;
-    double value_60;
-    uint8_t unknown_068[0x78 - 0x68];
-    double projected_position_78;
-    double source_position_80;
-    double projected_position_88;
-    uint8_t unknown_090[0xA8 - 0x90];
-    double copied_heading_a8;
-    double copied_direction_b0;
-    uint8_t unknown_0b8[0xC0 - 0xB8];
-    double value_c0;
-} FtInitialCarAuxiliaryState;
 
-typedef struct FtInitialCarStateSource {
-    double position_00;
-    double position_08;
-    double position_10;
-    uint8_t unknown_018[0xF8 - 0x18];
-    double heading_f8;
-    uint8_t unknown_100[0x110 - 0x100];
-    double direction_110;
-    uint8_t unknown_118[FT_CAR_STATE_SIZE - 0x118];
-} FtInitialCarStateSource;
 #pragma pack(pop)
 
 void PrepareWorldObjectComponentsByOffset41B350(void);
@@ -97,7 +66,7 @@ extern long g_sim_weather_phase;
 extern int32_t g_sim_participant0_speed_range_flag;
 extern int32_t g_sim_participant1_speed_range_flag;
 extern uint8_t g_sim_weather_sound_handles[8];
-extern FtAddress32 g_sim_animated_object_count_pointer;
+extern FtAddress32 g_sim_level_placements;
 extern FtAddress32 g_race_memory_arena;
 extern FtAddress32 ft_platform_allocate_named_memory_arena_block(
     int32_t arena_index,
@@ -115,13 +84,13 @@ extern long g_race_is_two_players;
 extern long g_race_display_mode_code;
 extern long g_race_render_configuration_index;
 extern long g_sim_opponent_configuration_index;
-extern FtAddress32 g_sim_animated_object_transforms;
+extern FtAddress32 g_sim_level_object_transforms;
 extern long g_FtWorldRecordCountByOffset54F954;
 extern long g_FtWorldRecordCountByOffset563CF0;
 extern long g_FtWorldRecordCountByOffset563D78;
 extern FtAddress32 g_level_mesh_data;
 extern long g_app_selected_track_index;
-extern FtAddress32 g_sim_animation_sequence_table;
+extern FtAddress32 g_sim_level_pos_entries;
 extern FtAddress32 g_car_state_base;
 extern FtAddress32 g_car_world_object_base;
 extern FtAddress32 g_race_participant_base;
@@ -198,7 +167,7 @@ extern double g_dynamic_world_reference_position2;
 extern double g_car_physics_accumulator0;
 extern double g_car_physics_accumulator1;
 extern double g_car_physics_accumulator2;
-extern FtAddress32 g_car_auxiliary_state_base;
+extern FtAddress32 g_sim_car_camera_base;
 extern int32_t g_dynamic_world_object_distance_gate_flag;
 extern void ft_app_select_race_render_configuration(void);
 extern long ft_render_manage_software_resource_handle(void *descriptor,

@@ -223,11 +223,11 @@ void ft_app_process_race_frame_input_and_state(void)
                            0x484c))->field_03a0 < 4)) {
                     g_race_revealed_result_rows = 0;
                     g_race_result_reveal_row = g_sim_active_car_count - 1;
-                    g_car_sound_reference_variant++;
+                    g_sim_trackside_camera_index++;
                     g_race_results_screen_step = 4;
                     g_race_result_reveal_width = 0x13f;
-                    if (g_car_sound_reference_variant > 3) {
-                        g_car_sound_reference_variant = 0;
+                    if (g_sim_trackside_camera_index > 3) {
+                        g_sim_trackside_camera_index = 0;
                     }
                     ft_app_update_race_participant_rankings();
                     /* Curseur en octets distinct : stride prouve 0x484c.
@@ -254,9 +254,9 @@ void ft_app_process_race_frame_input_and_state(void)
                 g_race_revealed_result_rows = 0;
                 g_race_results_screen_step = 2;
                 g_race_result_row_count = 6;
-                g_car_sound_reference_variant++;
-                if (g_car_sound_reference_variant > 3) {
-                    g_car_sound_reference_variant = 0;
+                g_sim_trackside_camera_index++;
+                if (g_sim_trackside_camera_index > 3) {
+                    g_sim_trackside_camera_index = 0;
                 }
         }
         }
@@ -268,9 +268,9 @@ void ft_app_process_race_frame_input_and_state(void)
         if (g_race_last_key_code != 0x0f) {
             g_race_last_key_code = 0x0f;
             if (g_app_simulation_threshold_reached == 0) {
-                g_car_sound_reference_variant++;
-                if (g_car_sound_reference_variant > 3) {
-                    g_car_sound_reference_variant = 0;
+                g_sim_trackside_camera_index++;
+                if (g_sim_trackside_camera_index > 3) {
+                    g_sim_trackside_camera_index = 0;
                 }
             }
         }

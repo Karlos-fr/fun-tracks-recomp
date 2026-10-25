@@ -33,9 +33,9 @@ typedef struct FtRosterProgress {
 
 
 /* Shared storage remains in its existing owners; complete boundaries are unproven. */
-extern long g_FtSessionCounter5C3228[1];
-extern long g_FtSessionValue5C322C[1];
-extern long g_FtSessionSelectedEntry5C31AC;
+extern long g_net_session_poll_tick_count[1];
+extern long g_net_session_assigned_player_number[1];
+extern long g_net_session_host_player_index;
 extern unsigned char g_FtObservedAbsoluteData_004BFB50[4096];
 extern uint8_t g_net_stage2_message[4096];
 extern long g_app_pending_multiplayer_event_code;
@@ -64,11 +64,11 @@ extern long ft_net_send_direct_play_message(
 
 extern long g_net_active_direct_play_player_count;
 extern long g_net_active_direct_play_player_flags[23];
-extern long g_FtSessionEntryFlags5C3240[237];
+extern long g_net_session_player_ready_flags[237];
 extern uint8_t g_net_stage3_message[4096];
 extern uint8_t g_net_stage4_message[4096];
 extern unsigned char g_net_sync_message[];
 extern unsigned char *g_net_sync_message_cursor;
-extern long g_FtSessionCounter5C3234[1];
+extern long g_net_session_ready_resend_tick_count[1];
 
 #endif

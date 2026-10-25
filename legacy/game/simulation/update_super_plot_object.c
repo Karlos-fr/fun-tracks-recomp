@@ -204,8 +204,8 @@ void ft_sim_update_dynamic_world_object_type3(void *object_record, long object_i
     command = g_FtDynamicEffectCommand;
     zero_value = 0;
 
-    ((FtType3CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->field_534.value = 100.0;
-    ((FtType3CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->field_53c = 0;
+    ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->turbo_charge = 100.0;
+    ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->turbo_mode = 0;
 
     if (mode == 0) {
         if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_L42ED((void *)(uintptr_t)(g_car_world_object_base +
@@ -248,25 +248,25 @@ void ft_sim_update_dynamic_world_object_type3(void *object_record, long object_i
             }
         }
 
-        ((FtType3CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->saved_x.value = ((FtType3CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->position_x.value;
-        ((FtType3CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->saved_y.value = ((FtType3CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->position_y.value;
-        ((FtType3CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->saved_z.value = ((FtType3CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->position_z.value;
-        ((FtType3CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->saved_heading.value = ((FtType3CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->heading.value;
-        ((FtType3CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->field_270 = 1;
+        ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->recovery_start_x = ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->position_x;
+        ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->recovery_start_y = ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->position_y;
+        ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->recovery_start_z = ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->position_z;
+        ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->recovery_start_heading_rad = ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->heading_rad;
+        ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->is_airborne = 1;
 
-        if (((FtType3CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->sound_flag_298 == 1) {
-            handle_record = ft_audio_resolve_sound_voice_handle(((FtType3CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->sound_handle_99c);
+        if (((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->is_rear_skidding == 1) {
+            handle_record = ft_audio_resolve_sound_voice_handle(((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->rear_skid_sound_handle);
             if (handle_record != 0) {
                 FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_L42ED(handle_record, 0x10) = 0;
             }
-            ((FtType3CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(g_app_active_race_participant_index))->sound_flag_298 = 0;
+            ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(g_app_active_race_participant_index))->is_rear_skidding = 0;
         }
-        if (((FtType3CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->sound_flag_29c == 1) {
-            handle_record = ft_audio_resolve_sound_voice_handle(((FtType3CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->sound_handle_9a0);
+        if (((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->is_front_skidding == 1) {
+            handle_record = ft_audio_resolve_sound_voice_handle(((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->front_skid_sound_handle);
             if (handle_record != 0) {
                 FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_L42ED(handle_record, 0x10) = 0;
             }
-            ((FtType3CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(g_app_active_race_participant_index))->sound_flag_29c = 0;
+            ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(g_app_active_race_participant_index))->is_front_skidding = 0;
         }
 
         g_FtDynamicEffectCommand[1] = x_value;
@@ -395,7 +395,7 @@ void ft_sim_update_dynamic_world_object_type3(void *object_record, long object_i
         /* The base is fetched after the random call in the original.
          * Explicit grouping keeps MSVC 4.2 from multiplying the constant first. */
         curve = ft_math_draw_random_unit();
-        FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_D42ED((unsigned char *)(uintptr_t)g_car_auxiliary_state_base + car_index * 200,
+        FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_D42ED((unsigned char *)(uintptr_t)g_sim_car_camera_base + car_index * 200,
             0x38) = (curve * (20 - mode)) * 25.0;
     }
     if (lifetime - mode == 20 && flags == 1) {
@@ -417,11 +417,11 @@ void ft_sim_update_dynamic_world_object_type3(void *object_record, long object_i
         } while (--loop_count != 0);
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index);
         ft_sound_start_positional_sound(0, 4, 3, 0, 57344, 0, 0,
-            (float)(long)((FtType3CarRecord *)(void *)car)->position_x.value, (float)(long)((FtType3CarRecord *)(void *)car)->position_z.value);
+            (float)(long)((FtSimCar *)(void *)car)->position_x, (float)(long)((FtSimCar *)(void *)car)->position_z);
     }
     if (lifetime - 40 < mode) {
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index);
-        direction = ((FtType3CarRecord *)(void *)car)->direction_index;
+        direction = ((FtSimCar *)(void *)car)->track_segment;
         magnitude = direction < 0 ? -direction : direction;
         /* The track base is reloaded in every arm in the original. */
         if (magnitude + 2 < g_FtRaceParticipantCountByOffset5287F8) {
@@ -457,7 +457,7 @@ void ft_sim_update_dynamic_world_object_type3(void *object_record, long object_i
             if (heading < 0.0) heading += 6.2831853071796;
         }
         /* Observed stride is 20, including the Z read at offset 20. */
-        geometry = (long *)(uintptr_t)g_sim_animated_object_count_pointer + geometry_id * 5;
+        geometry = (long *)(uintptr_t)g_sim_level_placements + geometry_id * 5;
         origin_x = geometry[3] + 25600;
         origin_y = geometry[4];
         origin_z = geometry[5] + 25600;
@@ -495,21 +495,21 @@ void ft_sim_update_dynamic_world_object_type3(void *object_record, long object_i
         heading = (double)(mode - lifetime + 40);
         curve_input = heading * 0.025;
         curve = ft_sim_evaluate_quantized_curve(curve_input);
-        ((FtType3CarRecord *)(void *)car)->position_x.value = ((double)sum_x - ((FtType3CarRecord *)(void *)car)->saved_x.value) * curve + ((FtType3CarRecord *)(void *)car)->saved_x.value;
+        ((FtSimCar *)(void *)car)->position_x = ((double)sum_x - ((FtSimCar *)(void *)car)->recovery_start_x) * curve + ((FtSimCar *)(void *)car)->recovery_start_x;
         other = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index);
-        ((FtType3CarRecord *)(void *)other)->position_y.value = ((double)sum_y - ((FtType3CarRecord *)(void *)other)->saved_y.value) * heading *
-            0.025 + ((FtType3CarRecord *)(void *)other)->saved_y.value;
+        ((FtSimCar *)(void *)other)->position_y = ((double)sum_y - ((FtSimCar *)(void *)other)->recovery_start_y) * heading *
+            0.025 + ((FtSimCar *)(void *)other)->recovery_start_y;
         other = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index);
         curve = ft_sim_evaluate_quantized_curve(curve_input);
         alternate_heading = selected_heading - 6.2831853071796;
-        ((FtType3CarRecord *)(void *)other)->position_z.value = ((double)sum_z - ((FtType3CarRecord *)(void *)other)->saved_z.value) * curve + ((FtType3CarRecord *)(void *)other)->saved_z.value;
+        ((FtSimCar *)(void *)other)->position_z = ((double)sum_z - ((FtSimCar *)(void *)other)->recovery_start_z) * curve + ((FtSimCar *)(void *)other)->recovery_start_z;
         other = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index);
-        if (fabs(alternate_heading - ((FtType3CarRecord *)(void *)other)->saved_heading.value) <
-                fabs(selected_heading - ((FtType3CarRecord *)(void *)other)->saved_heading.value)) selected_heading = alternate_heading;
-        ((FtType3CarRecord *)(void *)other)->heading.value = (selected_heading - ((FtType3CarRecord *)(void *)other)->saved_heading.value) * heading *
-            0.025 + ((FtType3CarRecord *)(void *)other)->saved_heading.value;
-        if (((FtType3CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->heading.value > 3.1415926535898) ((FtType3CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->heading.value -= 6.2831853071796;
-        if (((FtType3CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->heading.value < (-3.1415926535898)) ((FtType3CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->heading.value += 6.2831853071796;
+        if (fabs(alternate_heading - ((FtSimCar *)(void *)other)->recovery_start_heading_rad) <
+                fabs(selected_heading - ((FtSimCar *)(void *)other)->recovery_start_heading_rad)) selected_heading = alternate_heading;
+        ((FtSimCar *)(void *)other)->heading_rad = (selected_heading - ((FtSimCar *)(void *)other)->recovery_start_heading_rad) * heading *
+            0.025 + ((FtSimCar *)(void *)other)->recovery_start_heading_rad;
+        if (((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->heading_rad > 3.1415926535898) ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->heading_rad -= 6.2831853071796;
+        if (((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->heading_rad < (-3.1415926535898)) ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->heading_rad += 6.2831853071796;
     }
     mode++;
     if (mode >= lifetime) {
@@ -519,23 +519,23 @@ void ft_sim_update_dynamic_world_object_type3(void *object_record, long object_i
         while (i < g_sim_active_car_count) {
             if (i != car_index) {
                 car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index);
-                if (fabs(((FtType3CarRecord *)(void *)other)->position_x.value - ((FtType3CarRecord *)(void *)car)->position_x.value) < 120.0 &&
-                    fabs(((FtType3CarRecord *)(void *)other)->position_y.value - ((FtType3CarRecord *)(void *)car)->position_y.value) < 120.0 &&
-                    fabs(((FtType3CarRecord *)(void *)other)->position_z.value - ((FtType3CarRecord *)(void *)car)->position_z.value) < 120.0 &&
-                    ((FtType3CarRecord *)(void *)other)->field_354 == 0 && ((FtType3CarRecord *)(void *)other)->field_358 == 0 && ((FtType3CarRecord *)(void *)other)->field_35c == 0)
+                if (fabs(((FtSimCar *)(void *)other)->position_x - ((FtSimCar *)(void *)car)->position_x) < 120.0 &&
+                    fabs(((FtSimCar *)(void *)other)->position_y - ((FtSimCar *)(void *)car)->position_y) < 120.0 &&
+                    fabs(((FtSimCar *)(void *)other)->position_z - ((FtSimCar *)(void *)car)->position_z) < 120.0 &&
+                    ((FtSimCar *)(void *)other)->is_recovering_fall == 0 && ((FtSimCar *)(void *)other)->is_recovering_crash == 0 && ((FtSimCar *)(void *)other)->is_recovering_drowned == 0)
                     blocked = 1;
             }
             other += 18508;
             i++;
         }
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index);
-        if (blocked || (((FtType3CarRecord *)(void *)car)->field_528 != 0 && ((FtType3CarRecord *)(void *)car)->field_604 != 1)) {
+        if (blocked || (((FtSimCar *)(void *)car)->has_finished != 0 && ((FtSimCar *)(void *)car)->is_qualified != 1)) {
             mode--;
         } else {
             record->type = 0;
-            ((FtType3CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->field_350 = 1;
-            ((FtType3CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->field_354 = 0;
-            ((FtType3CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->field_534.value = 100.0;
+            ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->is_just_recovered = 1;
+            ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->is_recovering_fall = 0;
+            ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->turbo_charge = 100.0;
             if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_L42ED((void *)(uintptr_t)(g_car_world_object_base +
                     (car_index << 5)), 0x1c) == 0 && FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CHEAT_GATE == 0) {
                 ft_scene_insert_world_spatial_object((void *)(uintptr_t)

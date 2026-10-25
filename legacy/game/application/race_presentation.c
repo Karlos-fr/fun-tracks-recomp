@@ -25,7 +25,7 @@ extern long g_graphics_mode_selection;
 #define FT_FRAME_PTR(a) ((unsigned char *)(uintptr_t)(a))
 #define FT_FRAME_CARS FT_FRAME_PTR(g_car_state_base)
 #define FT_FRAME_CAR(i) (FT_FRAME_CARS+(i)*18508)
-#define FT_FRAME_AUX(i) (FT_FRAME_PTR(g_car_auxiliary_state_base)+(i)*200)
+#define FT_FRAME_AUX(i) (FT_FRAME_PTR(g_sim_car_camera_base)+(i)*200)
 #define FT_FRAME_PART(i) (((FtRaceParticipant *)(uintptr_t)g_race_participant_base)+(i))
 #define FT_FRAME_RENDERER FT_FRAME_PTR(g_world_renderer_state)
 #define FT_FRAME_PIXEL_BUFFER FT_FRAME_PTR(g_frame_buffer)
@@ -40,7 +40,7 @@ extern long g_graphics_mode_selection;
 #define FT_FRAME_VIEWED g_app_observed_car_index
 #define FT_FRAME_TRACK g_app_selected_track_index
 #define FT_FRAME_VARIANT g_race_is_two_players
-#define FT_FRAME_CYCLE g_car_sound_reference_variant
+#define FT_FRAME_CYCLE g_sim_trackside_camera_index
 #define FT_FRAME_TIMER g_dynamic_world_object_distance_gate_value
 #define FT_FRAME_CONTROL_TIME g_race_start_countdown_time
 #define FT_FRAME_EDITOR g_dynamic_world_object_distance_gate_flag
@@ -799,16 +799,16 @@ long ft_app_update_observed_car_selection(void)
 {
     long selected_index;
     long best_order;
-    FtCarStatePartial *cars;
+    FtSimCar *cars;
     long car_index;
 
     /* The original leaves selected_index untouched when no car qualifies. */
     if (g_race_game_mode != 3) {
         best_order = g_sim_active_car_count + 1;
-        cars = (FtCarStatePartial *)(uintptr_t)g_car_state_base;
+        cars = (FtSimCar *)(uintptr_t)g_car_state_base;
         for (car_index = 0; car_index < g_sim_active_car_count; car_index++) {
-            if (cars[car_index].state_flag_528 == 0 && cars[car_index].race_order_39c < best_order) {
-                best_order = cars[car_index].race_order_39c;
+            if (cars[car_index].has_finished == 0 && cars[car_index].race_position < best_order) {
+                best_order = cars[car_index].race_position;
                 selected_index = car_index;
             }
         }
@@ -823,10 +823,10 @@ long ft_app_update_observed_car_selection(void)
     }
 
     best_order = 1;
-    cars = (FtCarStatePartial *)(uintptr_t)g_car_state_base;
+    cars = (FtSimCar *)(uintptr_t)g_car_state_base;
     for (car_index = 0; car_index < g_sim_active_car_count; car_index++) {
-        if (cars[car_index].state_flag_528 == 0 && cars[car_index].race_order_39c > best_order) {
-            best_order = cars[car_index].race_order_39c;
+        if (cars[car_index].has_finished == 0 && cars[car_index].race_position > best_order) {
+            best_order = cars[car_index].race_position;
             selected_index = car_index;
         }
     }

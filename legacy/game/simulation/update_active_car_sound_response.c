@@ -17,8 +17,8 @@
 /* Origine : 0x004450C0 UpdateActiveCarSoundResponse. */
 void ft_sim_update_active_car_sound_response(void)
 {
-    FtCarSoundStatePartial *active_car;
-    FtCarSoundStatePartial *reference_car;
+    FtSimCar *active_car;
+    FtSimCar *reference_car;
     long track_offset;
     FtAudioVoice *voice;
     long component_a;
@@ -31,27 +31,27 @@ void ft_sim_update_active_car_sound_response(void)
     long sound_index;
     long route;
     long attenuation;
-    FtCarSoundStatePartial *gate_cars;
+    FtSimCar *gate_cars;
 
     active_car = &FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_CARS[FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_ACTIVE_INDEX];
-    if (active_car->state_flag_354 != 0 ||
-            active_car->state_flag_358 != 0 ||
-            active_car->state_flag_35c != 0 ||
-            active_car->state_flag_270 != 0) {
+    if (active_car->is_recovering_fall != 0 ||
+            active_car->is_recovering_crash != 0 ||
+            active_car->is_recovering_drowned != 0 ||
+            active_car->is_airborne != 0) {
         goto disabled;
     }
 
     /* Literal keeps FLD state / FCOMP threshold; its pool bytes match 0x0047AC88. */
     if (FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_DISTANCE_STATE >= 120.0) {
         if (FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_RACE_MODE == 0 &&
-                FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_CARS[0].state_flag_528 == 1) {
+                FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_CARS[0].has_finished == 1) {
             goto track_gate;
         }
         if (FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_RACE_MODE == 1) {
             gate_cars = FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_CARS;
             /* This pair shares one base load in the original. */
-            if (gate_cars[0].state_flag_528 == 1 &&
-                    gate_cars[1].state_flag_528 == 1) {
+            if (gate_cars[0].has_finished == 1 &&
+                    gate_cars[1].has_finished == 1) {
                 goto track_gate;
             }
         }
@@ -59,26 +59,26 @@ void ft_sim_update_active_car_sound_response(void)
     goto observed_distance;
 track_gate:
     if (FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_REFERENCE_VARIANT == 3 ||
-            FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_CARS[0].state_flag_604 == 1) {
+            FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_CARS[0].is_qualified == 1) {
         goto observed_distance;
     }
     {
         /* Retain the byte offset across FTOL, rather than the full pointer. */
         track_offset = (FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_SELECTED_TRACK * 3 +
-            FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_REFERENCE_VARIANT) * sizeof(FtCarSoundReferencePartial);
-        component_a = (long)fabs(active_car->position_00 -
+            FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_REFERENCE_VARIANT) * sizeof(FtSimTrackCamera);
+        component_a = (long)fabs(active_car->position_x -
             (double)*(float *)((unsigned char *)FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_TRACK_REFERENCES + track_offset));
-        component_b = (long)fabs(active_car->position_10 -
+        component_b = (long)fabs(active_car->position_z -
             (double)*(float *)((unsigned char *)FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_TRACK_REFERENCES + track_offset + 8));
         goto distance_ready;
     }
 observed_distance:
     {
         reference_car = &FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_CARS[FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_OBSERVED_INDEX];
-        component_a = (long)fabs(active_car->position_00 -
-            reference_car->position_00);
-        component_b = (long)fabs(active_car->position_10 -
-            reference_car->position_10);
+        component_a = (long)fabs(active_car->position_x -
+            reference_car->position_x);
+        component_b = (long)fabs(active_car->position_z -
+            reference_car->position_z);
     }
 
 distance_ready:
@@ -104,8 +104,8 @@ distance_ready:
     }
 
     if (FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_RACE_MODE == 1 && FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_TRACK_FLAG == 0) {
-        component_a = (long)fabs(active_car->position_00 -
-            FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_CARS[1].position_00);
+        component_a = (long)fabs(active_car->position_x -
+            FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_CARS[1].position_x);
         squared_distance = component_a * component_a * 2;
         if (squared_distance != 0) {
             alternate_response = (long)((1500.0 -
@@ -119,24 +119,24 @@ distance_ready:
         }
     }
 
-    route = (long)fmod((double)active_car->route_selector_158,
+    route = (long)fmod((double)active_car->wheel_surface_codes[2],
         10.0);
     if (route == 9) {
         route = 4;
     }
     response_value = (long)(
         (double)FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_ROUTE_VALUES[route] +
-        active_car->response_118 * 100.0);
+        active_car->speed_kmh * 100.0);
     attenuation = (long)((double)(
         distance_response * FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_ROUTE_VALUES[route]) *
-        active_car->response_118 * 0.01);
+        active_car->speed_kmh * 0.01);
     if (attenuation > 0x10000) {
         attenuation = 0x10000;
     }
 
     for (sound_index = 0; sound_index < FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_HANDLE_COUNT;
             ++sound_index) {
-        voice = ft_audio_resolve_sound_voice_handle(FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_CARS[FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_ACTIVE_INDEX].sound_handles_978[sound_index]);
+        voice = ft_audio_resolve_sound_voice_handle(FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_CARS[FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_ACTIVE_INDEX].response_sound_handles[sound_index]);
         if (voice != 0) {
             voice->playback_rate_hz = (unsigned long)response_value;
             voice->volume = (unsigned long)attenuation;
@@ -149,7 +149,7 @@ distance_ready:
 disabled:
     for (sound_index = 0; sound_index < FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_HANDLE_COUNT;
             ++sound_index) {
-        voice = ft_audio_resolve_sound_voice_handle(FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_CARS[FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_ACTIVE_INDEX].sound_handles_978[sound_index]);
+        voice = ft_audio_resolve_sound_voice_handle(FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_CARS[FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_ACTIVE_INDEX].response_sound_handles[sound_index]);
         if (voice != 0) {
             voice->playback_rate_hz = 1000;
             voice->volume = 0;

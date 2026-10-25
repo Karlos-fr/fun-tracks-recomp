@@ -7,7 +7,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
-#define FT_CAR_STATE ((FtCarStatePartial *)(uintptr_t)FT_CAR_STATE_BASE)
+#define FT_CAR_STATE ((FtSimCar *)(uintptr_t)FT_CAR_STATE_BASE)
 
 /* Tracking declarations are read here so the 21 existing bodies keep their context. */
 #undef FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS
@@ -36,13 +36,13 @@ void ft_app_update_participant_speed_range_flags(void)
 
     /* W12 PHASE: signed range rule for track zero. */
     if (FT_SPEED_RULE_MODE == 1 && FT_SELECTED_TRACK == 0) {
-        race_value = FT_CAR_STATE[FT_ACTIVE_PARTICIPANT].race_value_364;
+        race_value = FT_CAR_STATE[FT_ACTIVE_PARTICIPANT].track_segment;
         if (race_value > 45 && race_value < 120) {
             SetActiveParticipantSpeedRangeFlag(1);
         }
     }
     if (FT_SPEED_RULE_MODE == 1 && FT_SELECTED_TRACK == 0) {
-        race_value = FT_CAR_STATE[FT_ACTIVE_PARTICIPANT].race_value_364;
+        race_value = FT_CAR_STATE[FT_ACTIVE_PARTICIPANT].track_segment;
         if (race_value <= 45 || race_value >= 120) {
             SetActiveParticipantSpeedRangeFlag(0);
         }
@@ -50,13 +50,13 @@ void ft_app_update_participant_speed_range_flags(void)
 
     /* W12 PHASE: narrow absolute range rule for track one. */
     if (FT_SPEED_RULE_MODE == 3 && FT_SELECTED_TRACK == 1) {
-        race_value = abs(FT_CAR_STATE[FT_ACTIVE_PARTICIPANT].race_value_364);
+        race_value = abs(FT_CAR_STATE[FT_ACTIVE_PARTICIPANT].track_segment);
         if (race_value > 0 && race_value < 30) {
             SetActiveParticipantSpeedRangeFlag(1);
         }
     }
     if (FT_SPEED_RULE_MODE == 3 && FT_SELECTED_TRACK == 1) {
-        race_value = abs(FT_CAR_STATE[FT_ACTIVE_PARTICIPANT].race_value_364);
+        race_value = abs(FT_CAR_STATE[FT_ACTIVE_PARTICIPANT].track_segment);
         if (race_value <= 0 || race_value >= 30) {
             SetActiveParticipantSpeedRangeFlag(0);
         }
@@ -64,13 +64,13 @@ void ft_app_update_participant_speed_range_flags(void)
 
     /* W12 PHASE: broad absolute range rule for track four. */
     if (FT_SPEED_RULE_MODE == 2 && FT_SELECTED_TRACK == 4) {
-        race_value = abs(FT_CAR_STATE[FT_ACTIVE_PARTICIPANT].race_value_364);
+        race_value = abs(FT_CAR_STATE[FT_ACTIVE_PARTICIPANT].track_segment);
         if (race_value > 28 && race_value < 100) {
             SetActiveParticipantSpeedRangeFlag(1);
         }
     }
     if (FT_SPEED_RULE_MODE == 2 && FT_SELECTED_TRACK == 4) {
-        race_value = abs(FT_CAR_STATE[FT_ACTIVE_PARTICIPANT].race_value_364);
+        race_value = abs(FT_CAR_STATE[FT_ACTIVE_PARTICIPANT].track_segment);
         if (race_value <= 28 || race_value >= 100) {
             SetActiveParticipantSpeedRangeFlag(0);
         }

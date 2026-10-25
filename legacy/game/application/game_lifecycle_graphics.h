@@ -168,7 +168,7 @@ extern void ft_sim_update_car_mesh_state(void);
 extern void ft_sim_update_car_and_wheel_objects(long);
 extern long ft_scene_remove_world_spatial_object(void *);
 extern void ft_diag_debug_log(const char *,...);
-extern void ft_sim_update_car_physics_state(void);
+extern void ft_sim_update_car_camera(void);
 extern void ft_sim_process_active_car_effects_if_unblocked(void);
 extern void ft_audio_process_sound_queue(void);
 extern void ft_app_update_participant_speed_range_flags(void);

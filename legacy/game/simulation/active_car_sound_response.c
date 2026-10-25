@@ -1,12 +1,18 @@
-/* Existing storage retained after phase-1 routine grouping.
- * Its original object layout and external DATA_EXACT remain separate proofs. */
+/**
+ * @file active_car_sound_response.c
+ * @brief Choix de la caméra du bord de piste après l'arrivée (l'auditeur des sons la suit).
+ */
 #include "simulation/car_simulation_runtime.h"
 
 /* Defined by game_lifecycle_graphics.c (0x004974B0). */
 extern long g_car_sound_route_values[FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_ROUTE_COUNT];
 
 /* Defined by game_lifecycle_graphics.c (0x00498518). */
-extern FtCarSoundReferencePartial g_car_sound_track_references[FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_REFERENCE_COUNT];
+extern FtSimTrackCamera g_car_sound_track_references[FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_REFERENCE_COUNT];
 
+/**
+ * Caméra suivie après l'arrivée : 0 à 2 caméras fixes du circuit (FtSimTrackCamera, index
+ * circuit x 3 + valeur), 3 caméra de la voiture observée. Changée par le joueur.
+ */
 /* Origine : 0x00563D20 g_FtCarSoundReferenceVariant. */
-long g_car_sound_reference_variant;
+long g_sim_trackside_camera_index;

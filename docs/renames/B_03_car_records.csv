@@ -1,0 +1,4 @@
+old,new
+InitializeCarPhysicsByOffset41E730,ft_sim_initialize_car_cameras
+ft_sim_update_car_physics_state,ft_sim_update_car_camera
+g_car_auxiliary_state_base,g_sim_car_camera_base

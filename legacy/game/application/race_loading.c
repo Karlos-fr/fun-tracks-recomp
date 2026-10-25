@@ -368,7 +368,7 @@ extern int32_t g_graphics_back_buffer_count;
 extern FtAddress32 g_race_color_lookup_table;
 extern FtAddress32 g_race_source_picture_buffer;
 extern FtAddress32 g_race_memory_arena;
-extern FtAddress32 g_sim_animation_sequence_table;
+extern FtAddress32 g_sim_level_pos_entries;
 extern long g_race_is_mip_mapping_enabled;
 extern int32_t g_game_unread_graphics_error_flag;
 extern int32_t g_race_is_two_players;
@@ -398,7 +398,7 @@ extern FtAddress32 g_render_active_color_lookup_table;
 #define FT_COLOR_LOOKUP_TABLE g_race_color_lookup_table
 #define FT_SESSION_TRACKED_ALLOCATION g_race_source_picture_buffer
 #define FT_MAIN_MEMORY_ARENA g_race_memory_arena
-#define FT_ANIMATION_SEQUENCE_TABLE g_sim_animation_sequence_table
+#define FT_ANIMATION_SEQUENCE_TABLE g_sim_level_pos_entries
 #define FT_LEVEL_COLOR_FILE_BUFFER g_level_color_file_buffer
 #define FT_INITIALIZATION_STATUS g_game_unread_graphics_error_flag
 #define FT_RACE_MODE g_race_is_two_players
@@ -468,7 +468,7 @@ void ft_track_build_track_surface_geometry(void);
 void ft_app_update_loading_progress(int32_t progress);
 FtAddress32 ft_sim_initialize_renderer_byte_lookup(void);
 void ft_sim_initialize_race_cars_and_wheels(void);
-void InitializeCarPhysicsByOffset41E730(void);
+void ft_sim_initialize_car_cameras(void);
 void ft_app_initialize_game_audio_assets(void);
 void ft_sim_create_world_objects(void);
 
@@ -489,7 +489,7 @@ void ft_app_initialize_world_assets_with_progress(void)
     ft_sim_initialize_race_cars_and_wheels();
     ft_app_update_loading_progress(46);
 
-    InitializeCarPhysicsByOffset41E730();
+    ft_sim_initialize_car_cameras();
     ft_app_update_loading_progress(52);
 
     ft_app_initialize_game_audio_assets();
@@ -556,7 +556,7 @@ extern unsigned char g_sim_saved_car_command_sets[176];
 extern int g_app_host_quit_notification_age;
 extern char g_track_directory_prefix[64];
 extern int g_app_host_restart_notification_age;
-extern int g_FtSessionEntryFlags5C3240[237];
+extern int g_net_session_player_ready_flags[237];
 extern FtAddress32 g_world_spatial_object_pool;
 
 #define FT_ARENA_ALLOCATED_BYTES g_game_arena_allocated_byte_count
@@ -587,7 +587,7 @@ extern FtAddress32 g_world_spatial_object_pool;
     g_race_last_key_code
 #define FT_NETWORK_ROSTER_STATE g_race_end_request
 #define FT_HOST_RESTART_NOTIFICATION_AGE g_app_host_restart_notification_age
-#define FT_SESSION_ENTRY_FLAGS g_FtSessionEntryFlags5C3240
+#define FT_SESSION_ENTRY_FLAGS g_net_session_player_ready_flags
 #define FT_WORLD_SPATIAL_OBJECT_POOL g_world_spatial_object_pool
 
 /* Origine : 0x00418C30 LoadLevelSurface. */

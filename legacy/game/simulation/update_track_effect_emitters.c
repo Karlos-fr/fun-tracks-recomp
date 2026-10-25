@@ -221,12 +221,12 @@ void ft_sim_update_track_effect_emitters(void)
 /* Origine : 0x0042BC20 ProcessActiveCarEffectsIfUnblocked. */
 void ft_sim_process_active_car_effects_if_unblocked(void)
 {
-    FtCarStatePartial *car;
+    FtSimCar *car;
 
     car = &FT_ACTIVE_CAR_EFFECTS_CAR_STATE[FT_ACTIVE_CAR_EFFECTS_ACTIVE_RACE_PARTICIPANT_INDEX];
-    if (car->state_flag_354 != 0 ||
-            car->state_flag_358 != 0 ||
-            car->state_flag_35c != 0) {
+    if (car->is_recovering_fall != 0 ||
+            car->is_recovering_crash != 0 ||
+            car->is_recovering_drowned != 0) {
         return;
     }
 

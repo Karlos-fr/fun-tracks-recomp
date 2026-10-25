@@ -5,7 +5,7 @@
 
 /* Macros shared with the file this one was split from. */
 #define FT_LEVEL_MESH_DATA g_level_mesh_data
-#define FT_PLACEMENT_MESH_RECORD_TABLE g_sim_animated_object_count_pointer
+#define FT_PLACEMENT_MESH_RECORD_TABLE g_sim_level_placements
 #define FT_DWORD_IN(block, offset) (*(long *)(void *)((block) + (offset)))
 
 /* Origine : 0x0041FE50 InitializeRaceSessionState. */

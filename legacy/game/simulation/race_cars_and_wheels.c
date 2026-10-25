@@ -18,13 +18,11 @@
 #define FT_PLACEMENT(offset, field) (*FT_LONG_PTR(g_car_placement_data + (offset) + (field)))
 #undef FT_PLACEMENT_COUNT
 #define FT_PLACEMENT_COUNT (*FT_LONG_PTR(g_car_placement_data))
-#define FT_PARTICIPANT(offset, field) (*FT_LONG_PTR(g_race_participant_base + (offset) + (field)))
+/* Enregistrements de la voiture et du participant courants (décalages en octets). */
+#define FT_PARTICIPANT_AT(offset) ((FtSimRaceParticipant *)(uintptr_t)(g_race_participant_base + (offset)))
 #define FT_DOUBLE_PTR(address) ((double *)(uintptr_t)(address))
-#define FT_CAR_LONG(offset) (*FT_LONG_PTR(g_car_state_base + car_offset + (offset)))
-#define FT_CAR_DOUBLE(offset) (*FT_DOUBLE_PTR(g_car_state_base + car_offset + (offset)))
-#define FT_CAR_FLOAT(offset) (*(float *)(uintptr_t)(g_car_state_base + car_offset + (offset)))
-#define FT_MOTION_DOUBLE(offset) (*FT_DOUBLE_PTR(g_car_motion_base + motion_offset + (offset)))
-#define FT_MOTION_LONG(offset) (*FT_LONG_PTR(g_car_motion_base + motion_offset + (offset)))
+#define FT_CAR ((FtSimCar *)(uintptr_t)(g_car_state_base + car_offset))
+#define FT_BODY ((FtSimCarBody *)(uintptr_t)(g_car_motion_base + motion_offset))
 #define FT_PI_OVER_TWO 1.5707963267949
 #define FT_START_DISTANCE -200.0
 #define FT_TEN 10.0
@@ -52,7 +50,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
     long *fallback;
     short *curve_output;
     unsigned char *wheel_output;
-    unsigned char *participant;
+    FtSimRaceParticipant *participant;
     long *body_mesh;
     long *special_bounds;
     long *shadow_bounds;
@@ -88,7 +86,6 @@ void ft_sim_initialize_race_cars_and_wheels(void)
     long maximum_z;
     long minimum_x;
     long minimum_z;
-    long motion_cursor;
     double origin_x;
     double origin_y;
     double origin_z;
@@ -224,14 +221,14 @@ void ft_sim_initialize_race_cars_and_wheels(void)
                         *FT_LONG_PTR(FT_WHEEL_RECORD_BASE + wheel_offset + 8) =
                             abs(FT_WHEEL_Z(wheel_table_index + wheel_index));
                         if (!found_wheel) {
-                            ft_diag_debug_log("DIDN'T FOUND WHEEL %d ON CAR %d!!\n", wheel_index, FT_PARTICIPANT(participant_offset, 0));
+                            ft_diag_debug_log("DIDN'T FOUND WHEEL %d ON CAR %d!!\n", wheel_index, FT_PARTICIPANT_AT(participant_offset)->vehicle_model);
                             exit(1);
                         }
                         wheel_offset += 12;
                         wheel_index += 1;
                     } while (4 > wheel_index);
 
-                    if (FT_PARTICIPANT(participant_offset, 4) != 1) {
+                    if (FT_PARTICIPANT_AT(participant_offset)->driver_kind != 1) {
                         ft_math_sample_cubic_segments(control[-7], control[-6], control[-5], control[-4],
                             control[-3], control[-2], control[-1], control[0], curve_output);
                         ft_math_sample_cubic_segments(control[1], control[2], control[3], control[4],
@@ -253,7 +250,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
             } while (FT_PLACEMENT_COUNT > body_index);
         }
         if (!found_body) {
-            ft_diag_debug_log("DIDN'T FOUND CAR %d!!\n", FT_PARTICIPANT(participant_offset, 0));
+            ft_diag_debug_log("DIDN'T FOUND CAR %d!!\n", FT_PARTICIPANT_AT(participant_offset)->vehicle_model);
             exit(1);
         }
         control += 24;
@@ -268,7 +265,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
     active_car_count = g_sim_active_car_count;
     if (active_car_count > 0) {
         wheel_output = g_sim_car_wheel_meshes;
-        participant = FT_BYTE_PTR(g_race_participant_base);
+        participant = (FtSimRaceParticipant *)FT_BYTE_PTR(g_race_participant_base);
         do {
             wheel_index = 0;
             do {
@@ -276,7 +273,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
                 if (FT_PLACEMENT_COUNT > 0) {
                     mesh_cursor = FT_LONG_PTR(g_car_placement_data + 8);
                     do {
-                        if (FT_LONG_PTR(participant)[0] * 10 - mesh_cursor[0] + wheel_index == -1) {
+                        if (participant->vehicle_model * 10 - mesh_cursor[0] + wheel_index == -1) {
                             mesh_values = FT_LONG_PTR(g_car_mesh_data + mesh_cursor[-1] * 4);
                             copy_index = 0;
                             if (3 * mesh_values[0] + 11 * mesh_values[1] + 2 > 0) {
@@ -289,8 +286,8 @@ void ft_sim_initialize_race_cars_and_wheels(void)
                             if (0 < mesh_values[0]) {
                                 body_mesh = FT_LONG_PTR(wheel_output + 8);
                                 do {
-                                    body_mesh[0] += FT_WHEEL_X(FT_LONG_PTR(participant)[0] * 4 + wheel_index);
-                                    body_mesh[2] += FT_WHEEL_Z(FT_LONG_PTR(participant)[0] * 4 + wheel_index);
+                                    body_mesh[0] += FT_WHEEL_X(participant->vehicle_model * 4 + wheel_index);
+                                    body_mesh[2] += FT_WHEEL_Z(participant->vehicle_model * 4 + wheel_index);
                                     body_mesh += 3;
                                     ++scan_count;
                                 } while (mesh_values[0] > scan_count);
@@ -303,7 +300,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
                 wheel_output += 2080;
                 ++wheel_index;
             } while (wheel_index < 4);
-            participant += 76;
+            participant++;
             --active_car_count;
         } while (active_car_count != 0);
     }
@@ -318,9 +315,9 @@ void ft_sim_initialize_race_cars_and_wheels(void)
         do {
             if (g_sim_active_car_count != 1) {
                 start_offset = *FT_LONG_PTR((*(FtAddress32 *)(g_track_region_name + 0x20))) * 20;
-                origin_x = (double)(*FT_LONG_PTR(g_sim_animated_object_count_pointer + start_offset + 12) + 25600);
-                origin_y = (double)(30 - *FT_LONG_PTR(g_sim_animated_object_count_pointer + start_offset + 16));
-                origin_z = (double)(*FT_LONG_PTR(g_sim_animated_object_count_pointer + start_offset + 20) + 25600);
+                origin_x = (double)(*FT_LONG_PTR(g_sim_level_placements + start_offset + 12) + 25600);
+                origin_y = (double)(30 - *FT_LONG_PTR(g_sim_level_placements + start_offset + 16));
+                origin_z = (double)(*FT_LONG_PTR(g_sim_level_placements + start_offset + 20) + 25600);
                 angle = ft_math_wrap_radians(FT_DIRECTION_HEADING - FT_PI_OVER_TWO);
                 rank = FT_START_RANK(car_index);
                 half_rank = rank / 2;
@@ -332,133 +329,132 @@ void ft_sim_initialize_race_cars_and_wheels(void)
                     (double)lateral * cos(FT_DIRECTION_HEADING - FT_PI_OVER_TWO));
             } else {
                 start_offset = *FT_LONG_PTR((*(FtAddress32 *)(g_track_region_name + 0x20))) * 20;
-                origin_x = (double)(*FT_LONG_PTR(g_sim_animated_object_count_pointer + start_offset + 12) + 25600);
-                origin_y = (double)(40 - *FT_LONG_PTR(g_sim_animated_object_count_pointer + start_offset + 16));
-                origin_z = (double)(*FT_LONG_PTR(g_sim_animated_object_count_pointer + start_offset + 20) + 25600);
+                origin_x = (double)(*FT_LONG_PTR(g_sim_level_placements + start_offset + 12) + 25600);
+                origin_y = (double)(40 - *FT_LONG_PTR(g_sim_level_placements + start_offset + 16));
+                origin_z = (double)(*FT_LONG_PTR(g_sim_level_placements + start_offset + 20) + 25600);
                 angle = ft_math_wrap_radians(FT_DIRECTION_HEADING - FT_PI_OVER_TWO);
                 origin_x = origin_x + cos(FT_DIRECTION_HEADING - FT_PI_OVER_TWO) * FT_START_DISTANCE;
                 origin_z = origin_z + (sin(FT_DIRECTION_HEADING - FT_PI_OVER_TWO) * FT_START_DISTANCE);
             }
-            FT_CAR_LONG(0x568) = 0;
-            FT_CAR_DOUBLE(0) = origin_x;
-            FT_CAR_DOUBLE(8) = origin_y;
-            FT_CAR_DOUBLE(16) = origin_z;
-            FT_CAR_DOUBLE(0x108) = 0.0;
-            FT_CAR_DOUBLE(0xF8) = angle;
-            FT_CAR_DOUBLE(0x100) = 0.0;
-            FT_CAR_DOUBLE(0x110) = 0.0;
+            FT_CAR->start_track_segment = 0;
+            FT_CAR->position_x = origin_x;
+            FT_CAR->position_y = origin_y;
+            FT_CAR->position_z = origin_z;
+            FT_CAR->roll_rad = 0.0;
+            FT_CAR->heading_rad = angle;
+            FT_CAR->motion_heading_rad = 0.0;
+            FT_CAR->pitch_rad = 0.0;
             /* This first geometry uses car ordinal, not participant model ID. */
-            FT_CAR_DOUBLE(0x48) = FT_CAR_DOUBLE(0) - cos(angle) * (double)radius_x[car_index];
-            FT_CAR_DOUBLE(0x50) = FT_CAR_DOUBLE(16) - sin(angle) * (double)radius_x[car_index];
-            FT_CAR_DOUBLE(0x68) = FT_CAR_DOUBLE(0) + cos(angle) * (double)radius_z[car_index];
-            FT_CAR_DOUBLE(0x70) = FT_CAR_DOUBLE(16) + sin(angle) * (double)radius_z[car_index];
-            FT_CAR_DOUBLE(0x58) = 0.0;
-            FT_CAR_DOUBLE(0x60) = 0.0;
-            FT_CAR_DOUBLE(0x78) = 0.0;
-            FT_CAR_DOUBLE(0x80) = 0.0;
-            FT_CAR_DOUBLE(0xA8) = 10.0;
-            FT_CAR_DOUBLE(0xC8) = 0.97;
-            FT_CAR_DOUBLE(0xD0) = 0.97;
-            FT_CAR_DOUBLE(0xD8) = 35.0;
-            FT_CAR_DOUBLE(0xE0) = 20.0;
-            FT_CAR_DOUBLE(0xE8) = 50.0;
-            FT_CAR_DOUBLE(0xF0) = 80.0;
-            FT_CAR_LONG(0x150) = 0;
-            FT_CAR_LONG(0x154) = 0;
-            FT_CAR_LONG(0x158) = 0;
-            FT_CAR_LONG(0x15C) = 0;
-            FT_CAR_DOUBLE(0x120) = origin_y;
-            FT_CAR_DOUBLE(0x128) = origin_y;
-            FT_CAR_DOUBLE(0x148) = 0.4;
-            FT_CAR_LONG(0x270) = 0;
-            FT_CAR_DOUBLE(0x130) = 0.01;
-            FT_CAR_LONG(0x344) = 0;
-            FT_CAR_LONG(0x348) = 0;
-            FT_CAR_LONG(0x34C) = 0;
-            FT_CAR_LONG(0x27C) = 1;
-            FT_CAR_DOUBLE(0x290) = 0.0;
-            FT_CAR_DOUBLE(0x280) = (double)(FT_CAR_LONG(0x27C) * 5 - 5);
-            FT_CAR_LONG(0x350) = 0;
-            FT_CAR_LONG(0x364) = FT_CAR_LONG(0x568);
-            FT_CAR_LONG(0x368) = FT_CAR_LONG(0x364);
-            FT_CAR_LONG(0x36C) = 0;
-            FT_CAR_LONG(0x370) = 0;
-            FT_CAR_LONG(0x3DC) = 0;
-            FT_CAR_LONG(0x404) = 0;
-            FT_CAR_LONG(0x42C) = 0;
-            FT_CAR_LONG(0x454) = 0;
-            FT_CAR_LONG(0x47C) = 0;
-            FT_CAR_LONG(0x4A4) = 0;
-            FT_CAR_LONG(0x4CC) = 0;
-            FT_CAR_LONG(0x4F4) = 0;
-            FT_CAR_FLOAT(0x634) = 10.0f;
-            FT_CAR_FLOAT(0x638) = 4000.0f;
-            FT_CAR_LONG(0x51C) = 0;
-            FT_CAR_LONG(0x520) = 0;
-            FT_CAR_LONG(0x528) = 0;
-            FT_CAR_LONG(0x39C) = FT_START_RANK(car_index);
-            FT_CAR_LONG(0x3A0) = 0;
-            FT_CAR_DOUBLE(0x534) = 100.0;
-            FT_CAR_LONG(0x53C) = 0;
-            FT_CAR_LONG(0x540) = 0;
-            FT_CAR_LONG(0x544) = 0;
-            FT_CAR_LONG(0x548) = 0;
-            FT_CAR_LONG(0x54C) = 0;
-            FT_CAR_LONG(0x554) = 0;
-            FT_CAR_LONG(0x558) = 0;
-            FT_CAR_LONG(0x564) = 0;
-            FT_CAR_LONG(0x378) = (long)(((double)(FT_CAR_LONG(0x568) + 4) /
+            FT_CAR->rear_axle_x = FT_CAR->position_x - cos(angle) * (double)radius_x[car_index];
+            FT_CAR->rear_axle_z = FT_CAR->position_z - sin(angle) * (double)radius_x[car_index];
+            FT_CAR->front_axle_x = FT_CAR->position_x + cos(angle) * (double)radius_z[car_index];
+            FT_CAR->front_axle_z = FT_CAR->position_z + sin(angle) * (double)radius_z[car_index];
+            FT_CAR->rear_axle_velocity_x = 0.0;
+            FT_CAR->rear_axle_velocity_z = 0.0;
+            FT_CAR->front_axle_velocity_x = 0.0;
+            FT_CAR->front_axle_velocity_z = 0.0;
+            FT_CAR->steering_rate_deg = 10.0;
+            FT_CAR->body_roll_damping = 0.97;
+            FT_CAR->body_pitch_damping = 0.97;
+            FT_CAR->body_roll_limit_deg = 35.0;
+            FT_CAR->body_pitch_limit_deg = 20.0;
+            FT_CAR->unused_set_to_50 = 50.0;
+            FT_CAR->unused_set_to_80 = 80.0;
+            FT_CAR->wheel_surface_codes[0] = 0;
+            FT_CAR->wheel_surface_codes[1] = 0;
+            FT_CAR->wheel_surface_codes[2] = 0;
+            FT_CAR->wheel_surface_codes[3] = 0;
+            FT_CAR->ground_height = origin_y;
+            FT_CAR->previous_ground_height = origin_y;
+            FT_CAR->grip = 0.4;
+            FT_CAR->is_airborne = 0;
+            FT_CAR->airborne_pitch_rate_rad = 0.01;
+            FT_CAR->keyboard_steering = 0;
+            FT_CAR->unused_cleared_at_restart_a = 0;
+            FT_CAR->unused_cleared_at_restart_b = 0;
+            FT_CAR->gear = 1;
+            FT_CAR->unused_cleared_at_start_a = 0.0;
+            FT_CAR->gear_display = (double)(FT_CAR->gear * 5 - 5);
+            FT_CAR->is_just_recovered = 0;
+            FT_CAR->track_segment = FT_CAR->start_track_segment;
+            FT_CAR->previous_track_segment = FT_CAR->track_segment;
+            FT_CAR->track_segment_kind = 0;
+            FT_CAR->sampled_track_segment = 0;
+            /* Listes de contacts des sondes vidées (premier mot de chaque liste). */
+            FT_CAR->probe_contact_objects[0][0] = 0;
+            FT_CAR->probe_contact_objects[1][0] = 0;
+            FT_CAR->probe_contact_objects[2][0] = 0;
+            FT_CAR->probe_contact_objects[3][0] = 0;
+            FT_CAR->probe_contact_faces[0][0] = 0;
+            FT_CAR->probe_contact_faces[1][0] = 0;
+            FT_CAR->probe_contact_faces[2][0] = 0;
+            FT_CAR->probe_contact_faces[3][0] = 0;
+            FT_CAR->collision_mass = 10.0f;
+            FT_CAR->collision_inertia = 4000.0f;
+            FT_CAR->engine_overrev_bonus = 0;
+            FT_CAR->engine_overrev_frames = 0;
+            FT_CAR->has_finished = 0;
+            FT_CAR->race_position = FT_START_RANK(car_index);
+            FT_CAR->finish_position = 0;
+            FT_CAR->turbo_charge = 100.0;
+            FT_CAR->turbo_mode = 0;
+            FT_CAR->hud_blink_frame = 0;
+            FT_CAR->turbo_sound_handle = 0;
+            FT_CAR->turbo_sound_delay = 0;
+            FT_CAR->turbo_frames = 0;
+            FT_CAR->flip_frames = 0;
+            FT_CAR->flattened_frames = 0;
+            FT_CAR->unused_cleared_at_start_c = 0;
+            FT_CAR->lap_quarter = (long)(((double)(FT_CAR->start_track_segment + 4) /
                 (double)g_FtRaceParticipantCountByOffset5287F8) * FT_FOUR);
-            FT_CAR_LONG(0x340) = 0;
-            FT_CAR_DOUBLE(0x4834) = 0.0;
-            FT_CAR_DOUBLE(0x483C) = 0.0;
-            FT_CAR_LONG(0x580) = 0;
+            FT_CAR->unused_cleared_at_start_b = 0;
+            FT_CAR->nearby_border_origin_x = 0.0;
+            FT_CAR->nearby_border_origin_z = 0.0;
+            FT_CAR->wrong_way_frames = 0;
             /* B8 and C0 retain the allocation's previous values in the original. */
-            FT_CAR_DOUBLE(0x584) = (FT_CAR_DOUBLE(0x108) * FT_DEGREES_PER_RADIAN + FT_CAR_DOUBLE(0xB8)) * FT_TEN;
-            FT_CAR_DOUBLE(0x58C) = (FT_CAR_DOUBLE(0x110) * FT_DEGREES_PER_RADIAN + FT_CAR_DOUBLE(0xC0)) * FT_TEN;
-            FT_CAR_DOUBLE(0x594) = 1.0;
-            FT_CAR_DOUBLE(0x59C) = 0.0;
-            FT_CAR_LONG(0x5B0) = radius_x[FT_PARTICIPANT(participant_offset, 0)];
-            FT_CAR_LONG(0x5AC) = radius_z[FT_PARTICIPANT(participant_offset, 0)];
-            FT_CAR_LONG(0x5C4) = 0;
-            FT_CAR_LONG(0x604) = 0;
-            FT_CAR_LONG(0x550) = 0;
-            FT_CAR_DOUBLE(0x60C) = 0.0;
-            FT_CAR_DOUBLE(0x614) = 0.0;
-            FT_CAR_DOUBLE(0x61C) = 0.0;
-            FT_CAR_DOUBLE(0x624) = 0.0;
-            FT_CAR_DOUBLE(0x62C) = 0.0;
-            FT_MOTION_DOUBLE(0) = (double)g_app_vehicle_initial_motion_values[FT_PARTICIPANT(participant_offset, 0)];
-            FT_MOTION_DOUBLE(8) = 8000.0;
-            FT_MOTION_DOUBLE(16) = 0.6;
-            FT_MOTION_DOUBLE(24) = fabs((double)FT_WHEEL_X(FT_PARTICIPANT(participant_offset, 0) * 4) * FT_MOTION_SCALE) * FT_ONE_AND_HALF;
-            FT_MOTION_DOUBLE(32) = fabs((double)FT_WHEEL_X(FT_PARTICIPANT(participant_offset, 0) * 4 + 2) * FT_MOTION_SCALE) * FT_TWO;
-            FT_MOTION_DOUBLE(40) = FT_CAR_DOUBLE(0xF8);
+            FT_CAR->body_roll_tenth_deg = (FT_CAR->roll_rad * FT_DEGREES_PER_RADIAN + FT_CAR->body_roll_tilt_deg) * FT_TEN;
+            FT_CAR->body_pitch_tenth_deg = (FT_CAR->pitch_rad * FT_DEGREES_PER_RADIAN + FT_CAR->body_pitch_tilt_deg) * FT_TEN;
+            FT_CAR->catch_up_bonus = 1.0;
+            FT_CAR->catch_up_update_time = 0.0;
+            FT_CAR->rear_axle_distance = radius_x[FT_PARTICIPANT_AT(participant_offset)->vehicle_model];
+            FT_CAR->front_axle_distance = radius_z[FT_PARTICIPANT_AT(participant_offset)->vehicle_model];
+            FT_CAR->burst_sound_handle = 0;
+            FT_CAR->is_qualified = 0;
+            FT_CAR->turbo_burst_request = 0;
+            FT_CAR->weather_values[0] = 0.0;
+            FT_CAR->weather_values[1] = 0.0;
+            FT_CAR->weather_values[2] = 0.0;
+            FT_CAR->weather_values[3] = 0.0;
+            FT_CAR->weather_values[4] = 0.0;
+            FT_BODY->mass_kg = (double)g_app_vehicle_initial_motion_values[FT_PARTICIPANT_AT(participant_offset)->vehicle_model];
+            FT_BODY->yaw_inertia = 8000.0;
+            FT_BODY->unused_set_to_0_6 = 0.6;
+            FT_BODY->front_axle_length_m = fabs((double)FT_WHEEL_X(FT_PARTICIPANT_AT(participant_offset)->vehicle_model * 4) * FT_MOTION_SCALE) * FT_ONE_AND_HALF;
+            FT_BODY->rear_axle_length_m = fabs((double)FT_WHEEL_X(FT_PARTICIPANT_AT(participant_offset)->vehicle_model * 4 + 2) * FT_MOTION_SCALE) * FT_TWO;
+            FT_BODY->heading_rad = FT_CAR->heading_rad;
             scan_count = 3;
-            FT_MOTION_DOUBLE(48) = 0.0;
-            motion_cursor = motion_offset;
+            FT_BODY->yaw_rate_rad = 0.0;
             do {
-                motion_cursor += 8;
                 --scan_count;
-                *FT_DOUBLE_PTR(g_car_motion_base + motion_cursor + 48) = FT_CAR_DOUBLE(0) * FT_MOTION_SCALE;
-                *FT_DOUBLE_PTR(g_car_motion_base + motion_cursor + 72) = FT_CAR_DOUBLE(16) * FT_MOTION_SCALE;
+                FT_BODY->start_position_x_m[2 - scan_count] = FT_CAR->position_x * FT_MOTION_SCALE;
+                FT_BODY->start_position_z_m[2 - scan_count] = FT_CAR->position_z * FT_MOTION_SCALE;
             } while (scan_count != 0);
-            FT_MOTION_DOUBLE(0x68) = FT_CAR_DOUBLE(0) * FT_MOTION_SCALE;
-            FT_MOTION_DOUBLE(0x70) = FT_CAR_DOUBLE(16) * FT_MOTION_SCALE;
-            FT_MOTION_DOUBLE(0x78) = 0.0;
-            FT_MOTION_DOUBLE(0x80) = 0.0;
-            FT_MOTION_DOUBLE(0x88) = 0.0;
-            FT_MOTION_DOUBLE(0x90) = 0.0;
-            FT_MOTION_DOUBLE(0x98) = 0.0;
-            FT_MOTION_DOUBLE(0xB4) = 0.0;
-            FT_MOTION_DOUBLE(0xBC) = 0.0;
-            FT_MOTION_DOUBLE(0xC4) = 4.2;
-            FT_MOTION_DOUBLE(0xCC) = 4.2;
-            FT_MOTION_LONG(0xD4) = 0;
-            FT_MOTION_DOUBLE(0xAC) = 0.0;
-            FT_MOTION_DOUBLE(0xD8) = 0.0;
-            participant = FT_BYTE_PTR(participant_offset + g_race_participant_base);
-            if (*FT_LONG_PTR(participant) == 7) {
+            FT_BODY->position_x_m = FT_CAR->position_x * FT_MOTION_SCALE;
+            FT_BODY->position_z_m = FT_CAR->position_z * FT_MOTION_SCALE;
+            FT_BODY->velocity_x_mps = 0.0;
+            FT_BODY->velocity_z_mps = 0.0;
+            FT_BODY->unused_cleared_a = 0.0;
+            FT_BODY->unused_cleared_b = 0.0;
+            FT_BODY->forward_speed_mps = 0.0;
+            FT_BODY->slope_forward_rad = 0.0;
+            FT_BODY->slope_side_rad = 0.0;
+            FT_BODY->grip_coefficient = 4.2;
+            FT_BODY->friction_coefficient = 4.2;
+            FT_BODY->is_sliding = 0;
+            FT_BODY->steering_rad = 0.0;
+            FT_BODY->drive_force = 0.0;
+            participant = FT_PARTICIPANT_AT(participant_offset);
+            if (participant->vehicle_model == 7) {
                 special_bounds[0] = 4;
                 special_bounds[1] = 4;
                 special_bounds[2] = 15;
@@ -504,7 +500,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
             minimum_x = 1000;
             maximum_z = -1000;
             minimum_z = 1000;
-            mesh_values = FT_LONG_PTR(FT_ADDRESS_PTR(&g_car_mesh_asset_table_anchor)[*FT_LONG_PTR(participant)]);
+            mesh_values = FT_LONG_PTR(FT_ADDRESS_PTR(&g_car_mesh_asset_table_anchor)[participant->vehicle_model]);
             scan_count = mesh_values[0];
             if (0 < scan_count) {
                 mesh_cursor = mesh_values + 2;
@@ -517,27 +513,27 @@ void ft_sim_initialize_race_cars_and_wheels(void)
                     --scan_count;
                 } while (0 != scan_count);
             }
-            FT_CAR_DOUBLE(0x2FC) = (double)minimum_x * FT_BOUND_SCALE;
-            FT_CAR_DOUBLE(0x31C) = (double)minimum_z * FT_BOUND_SCALE;
-            FT_CAR_DOUBLE(0x304) = (double)minimum_x * FT_BOUND_SCALE;
-            FT_CAR_DOUBLE(0x324) = (double)maximum_z * FT_BOUND_SCALE;
-            FT_CAR_DOUBLE(0x30C) = (double)maximum_x * FT_BOUND_SCALE;
-            FT_CAR_DOUBLE(0x32C) = (double)maximum_z * FT_BOUND_SCALE;
-            FT_CAR_DOUBLE(0x314) = (double)maximum_x * FT_BOUND_SCALE;
-            FT_CAR_DOUBLE(0x334) = (double)minimum_z * FT_BOUND_SCALE;
-            FT_MOTION_DOUBLE(0xF0) = (double)minimum_x * FT_MOTION_BOUND_SCALE;
-            FT_MOTION_DOUBLE(0x110) = (double)minimum_z * FT_MOTION_BOUND_SCALE;
-            FT_MOTION_DOUBLE(0xF8) = (double)minimum_x * FT_MOTION_BOUND_SCALE;
-            FT_MOTION_DOUBLE(0x118) = (double)maximum_z * FT_MOTION_BOUND_SCALE;
-            FT_MOTION_DOUBLE(0x100) = (double)maximum_x * FT_MOTION_BOUND_SCALE;
-            FT_MOTION_DOUBLE(0x120) = (double)maximum_z * FT_MOTION_BOUND_SCALE;
-            FT_MOTION_DOUBLE(0x108) = (double)maximum_x * FT_MOTION_BOUND_SCALE;
-            FT_MOTION_DOUBLE(0x128) = (double)minimum_z * FT_MOTION_BOUND_SCALE;
-            FT_MOTION_DOUBLE(0x130) = 4.0;
-            FT_CAR_LONG(0x5B4) = maximum_x;
-            FT_CAR_LONG(0x5B8) = minimum_x;
-            FT_CAR_LONG(0x5BC) = maximum_z;
-            FT_CAR_LONG(0x5C0) = minimum_z;
+            FT_CAR->body_corner_x[0] = (double)minimum_x * FT_BOUND_SCALE;
+            FT_CAR->body_corner_z[0] = (double)minimum_z * FT_BOUND_SCALE;
+            FT_CAR->body_corner_x[1] = (double)minimum_x * FT_BOUND_SCALE;
+            FT_CAR->body_corner_z[1] = (double)maximum_z * FT_BOUND_SCALE;
+            FT_CAR->body_corner_x[2] = (double)maximum_x * FT_BOUND_SCALE;
+            FT_CAR->body_corner_z[2] = (double)maximum_z * FT_BOUND_SCALE;
+            FT_CAR->body_corner_x[3] = (double)maximum_x * FT_BOUND_SCALE;
+            FT_CAR->body_corner_z[3] = (double)minimum_z * FT_BOUND_SCALE;
+            FT_BODY->corner_local_x_m[0] = (double)minimum_x * FT_MOTION_BOUND_SCALE;
+            FT_BODY->corner_local_z_m[0] = (double)minimum_z * FT_MOTION_BOUND_SCALE;
+            FT_BODY->corner_local_x_m[1] = (double)minimum_x * FT_MOTION_BOUND_SCALE;
+            FT_BODY->corner_local_z_m[1] = (double)maximum_z * FT_MOTION_BOUND_SCALE;
+            FT_BODY->corner_local_x_m[2] = (double)maximum_x * FT_MOTION_BOUND_SCALE;
+            FT_BODY->corner_local_z_m[2] = (double)maximum_z * FT_MOTION_BOUND_SCALE;
+            FT_BODY->corner_local_x_m[3] = (double)maximum_x * FT_MOTION_BOUND_SCALE;
+            FT_BODY->corner_local_z_m[3] = (double)minimum_z * FT_MOTION_BOUND_SCALE;
+            FT_BODY->unused_set_to_4 = 4.0;
+            FT_CAR->body_max_x = maximum_x;
+            FT_CAR->body_min_x = minimum_x;
+            FT_CAR->body_max_z = maximum_z;
+            FT_CAR->body_min_z = minimum_z;
             shadow_bounds[0] = 4;
             shadow_bounds[1] = 2;
             shadow_bounds[2] = maximum_x;
@@ -586,13 +582,10 @@ void ft_sim_initialize_race_cars_and_wheels(void)
 #undef FT_WHEEL_Z
 #undef FT_PLACEMENT
 #undef FT_PLACEMENT_COUNT
-#undef FT_PARTICIPANT
+#undef FT_PARTICIPANT_AT
 #undef FT_DOUBLE_PTR
-#undef FT_CAR_LONG
-#undef FT_CAR_DOUBLE
-#undef FT_CAR_FLOAT
-#undef FT_MOTION_DOUBLE
-#undef FT_MOTION_LONG
+#undef FT_CAR
+#undef FT_BODY
 #undef FT_PI_OVER_TWO
 #undef FT_START_DISTANCE
 #undef FT_TEN

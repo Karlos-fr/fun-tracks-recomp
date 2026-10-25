@@ -5,7 +5,7 @@
 #include "simulation/race_world_initialization.h"
 #include "reconstruction/global_data_links.h"
 extern long g_graphics_mode_selection;
-#define FT_WORLD_OBJECT_SOURCE g_sim_animated_object_count_pointer
+#define FT_WORLD_OBJECT_SOURCE g_sim_level_placements
 #define FT_MAIN_MEMORY_ARENA g_race_memory_arena
 #define FT_WORLD_OBJECT_COMPONENTS g_world_object_component_table
 
@@ -97,8 +97,8 @@ FtAddress32 ft_sim_initialize_renderer_byte_lookup(void)
 #define FT_FLOAT_AT(base,offset) (*(float *)(void *)(FT_BYTES(base)+(offset)))
 #define FT_ADDRESS(base,offset) ((FtAddress32)(uintptr_t)(FT_BYTES(base)+(offset)))
 #define FT_TRANSFORM(base,offset) ((FtAnimatedObjectTransform *)(void *)(FT_BYTES(base)+(offset)))
-#define FT_PLACEMENT_COUNT FT_LONG_AT(g_sim_animated_object_count_pointer,0)
-#define FT_PLACEMENT(offset,field) FT_LONG_AT(g_sim_animated_object_count_pointer,(offset)+(field))
+#define FT_PLACEMENT_COUNT FT_LONG_AT(g_sim_level_placements,0)
+#define FT_PLACEMENT(offset,field) FT_LONG_AT(g_sim_level_placements,(offset)+(field))
 #define FT_PALETTE_MODE g_race_is_mip_mapping_enabled
 #define FT_CATEGORY_BASE (*(long *)&g_sim_collision_object_table)
 #define FT_CATEGORY_COUNT g_FtWorldRecordCountByOffset54F954
@@ -203,9 +203,9 @@ void ft_sim_create_world_objects(void)
     g_race_display_mode_code = 6;
     if (g_graphics_mode_selection != 0) g_race_display_mode_code = 7;
     if (ft_scene_initialize_world_spatial_index(51200,51200,1500) == -1) ft_app_fatal_out_of_memory();
-    g_sim_animated_object_transforms = ft_platform_allocate_from_memory_arena(g_race_memory_arena,FT_PLACEMENT_COUNT * 32);
+    g_sim_level_object_transforms = ft_platform_allocate_from_memory_arena(g_race_memory_arena,FT_PLACEMENT_COUNT * 32);
     g_game_arena_allocated_byte_count = g_game_arena_allocated_byte_count + (FT_PLACEMENT_COUNT * 32);
-    if (g_sim_animated_object_transforms == 0) ft_app_fatal_out_of_memory();
+    if (g_sim_level_object_transforms == 0) ft_app_fatal_out_of_memory();
     FT_CATEGORY_COUNT = 0;
     g_FtWorldRecordCountByOffset563CF0 = 0;
     g_FtWorldRecordCountByOffset563D78 = 0;
@@ -220,17 +220,17 @@ void ft_sim_create_world_objects(void)
         do {
             placement_type = FT_PLACEMENT(placement_offset,8);
             if (placement_type < 100) {
-                if (ft_scene_allocate_world_spatial_object(g_sim_animated_object_transforms+transform_offset,g_level_mesh_data+FT_PLACEMENT(placement_offset,4)*4,0,placement_type,FT_LONG_AT(FT_COMPONENT_TRANSFORMS,component_offset),-1,FT_LONG_AT(g_world_object_component_table,component_offset)) == -1) {
+                if (ft_scene_allocate_world_spatial_object(g_sim_level_object_transforms+transform_offset,g_level_mesh_data+FT_PLACEMENT(placement_offset,4)*4,0,placement_type,FT_LONG_AT(FT_COMPONENT_TRANSFORMS,component_offset),-1,FT_LONG_AT(g_world_object_component_table,component_offset)) == -1) {
                     ft_diag_debug_log("Error while creating the world");
                     exit(1);
                 }
-                FT_TRANSFORM(g_sim_animated_object_transforms,transform_offset)->position_x = FT_PLACEMENT(placement_offset,12) + 25600;
-                FT_TRANSFORM(g_sim_animated_object_transforms,transform_offset)->position_y = FT_PLACEMENT(placement_offset,16);
-                FT_TRANSFORM(g_sim_animated_object_transforms,transform_offset)->position_z = FT_PLACEMENT(placement_offset,20) + 25600;
-                FT_TRANSFORM(g_sim_animated_object_transforms,transform_offset)->angle_x = 0;
-                FT_TRANSFORM(g_sim_animated_object_transforms,transform_offset)->angle_y = 0;
-                FT_TRANSFORM(g_sim_animated_object_transforms,transform_offset)->angle_z = 0;
-                ft_scene_insert_world_spatial_object((void *)(g_sim_animated_object_transforms+transform_offset));
+                FT_TRANSFORM(g_sim_level_object_transforms,transform_offset)->position_x = FT_PLACEMENT(placement_offset,12) + 25600;
+                FT_TRANSFORM(g_sim_level_object_transforms,transform_offset)->position_y = FT_PLACEMENT(placement_offset,16);
+                FT_TRANSFORM(g_sim_level_object_transforms,transform_offset)->position_z = FT_PLACEMENT(placement_offset,20) + 25600;
+                FT_TRANSFORM(g_sim_level_object_transforms,transform_offset)->angle_x = 0;
+                FT_TRANSFORM(g_sim_level_object_transforms,transform_offset)->angle_y = 0;
+                FT_TRANSFORM(g_sim_level_object_transforms,transform_offset)->angle_z = 0;
+                ft_scene_insert_world_spatial_object((void *)(g_sim_level_object_transforms+transform_offset));
             }
             transform_offset += 32;
             component_offset += 12;
@@ -251,18 +251,18 @@ void ft_sim_create_world_objects(void)
             if (placement_type >= 300 && placement_type < 350 && FT_CATEGORY_ENABLED == 0) goto next_placement;
             if (placement_type >= 150 && placement_type <= 199 && FT_CATEGORY_ENABLED == 0) goto next_placement;
             if (placement_type == 357 && FT_CATEGORY_ENABLED == 0) goto next_placement;
-            if ((placement_type == 350 || placement_type == 351) && FT_LONG_AT(g_sim_animation_sequence_table,lookup_offset) != -1 && FT_CATEGORY_ENABLED == 0) goto next_placement;
-                if (ft_scene_allocate_world_spatial_object(g_sim_animated_object_transforms+transform_offset,g_level_mesh_data+FT_PLACEMENT(placement_offset,4)*4,0,placement_type,FT_LONG_AT(FT_COMPONENT_TRANSFORMS,component_offset),-1,FT_LONG_AT(g_world_object_component_table,component_offset)) == -1) {
+            if ((placement_type == 350 || placement_type == 351) && FT_LONG_AT(g_sim_level_pos_entries,lookup_offset) != -1 && FT_CATEGORY_ENABLED == 0) goto next_placement;
+                if (ft_scene_allocate_world_spatial_object(g_sim_level_object_transforms+transform_offset,g_level_mesh_data+FT_PLACEMENT(placement_offset,4)*4,0,placement_type,FT_LONG_AT(FT_COMPONENT_TRANSFORMS,component_offset),-1,FT_LONG_AT(g_world_object_component_table,component_offset)) == -1) {
                     ft_diag_debug_log("Error while creating the world");
                     exit(1);
                 }
-                FT_TRANSFORM(g_sim_animated_object_transforms,transform_offset)->position_x = FT_PLACEMENT(placement_offset,12) + 25600;
-                FT_TRANSFORM(g_sim_animated_object_transforms,transform_offset)->position_y = FT_PLACEMENT(placement_offset,16);
-                FT_TRANSFORM(g_sim_animated_object_transforms,transform_offset)->position_z = FT_PLACEMENT(placement_offset,20) + 25600;
-                FT_TRANSFORM(g_sim_animated_object_transforms,transform_offset)->angle_x = 0;
-                FT_TRANSFORM(g_sim_animated_object_transforms,transform_offset)->angle_y = 0;
-                FT_TRANSFORM(g_sim_animated_object_transforms,transform_offset)->angle_z = 0;
-                ft_scene_insert_world_spatial_object((void *)(g_sim_animated_object_transforms+transform_offset));
+                FT_TRANSFORM(g_sim_level_object_transforms,transform_offset)->position_x = FT_PLACEMENT(placement_offset,12) + 25600;
+                FT_TRANSFORM(g_sim_level_object_transforms,transform_offset)->position_y = FT_PLACEMENT(placement_offset,16);
+                FT_TRANSFORM(g_sim_level_object_transforms,transform_offset)->position_z = FT_PLACEMENT(placement_offset,20) + 25600;
+                FT_TRANSFORM(g_sim_level_object_transforms,transform_offset)->angle_x = 0;
+                FT_TRANSFORM(g_sim_level_object_transforms,transform_offset)->angle_y = 0;
+                FT_TRANSFORM(g_sim_level_object_transforms,transform_offset)->angle_z = 0;
+                ft_scene_insert_world_spatial_object((void *)(g_sim_level_object_transforms+transform_offset));
             /* The original rereads the record type after each counter update
              * (counters may alias the record), through one cached address. */
             if (FT_PLACEMENT(placement_offset,8) >= 150 && FT_PLACEMENT(placement_offset,8) < 200) ++FT_CATEGORY_COUNT;
@@ -408,7 +408,7 @@ next_placement:
                 placement_type = FT_PLACEMENT(placement_offset,8);
                 if (placement_type < 350 || placement_type >= 360) goto other_kind;
                 if (placement_type == 357 && FT_CATEGORY_ENABLED == 0) goto other_kind;
-                if ((placement_type == 350 || placement_type == 351) && FT_LONG_AT(g_sim_animation_sequence_table,lookup_offset) != -1 && FT_CATEGORY_ENABLED == 0) goto other_kind;
+                if ((placement_type == 350 || placement_type == 351) && FT_LONG_AT(g_sim_level_pos_entries,lookup_offset) != -1 && FT_CATEGORY_ENABLED == 0) goto other_kind;
                 FT_LONG_AT(FT_KIND_BASE,kind_index*12) = object_index;
                 FT_LONG_AT(FT_KIND_BASE,kind_index*12+4) = FT_PLACEMENT(placement_offset,8)-350;
                 if (FT_LONG_AT(FT_KIND_BASE,kind_index*12+4) == 4 && 0 < FT_HELPER_COUNT) {

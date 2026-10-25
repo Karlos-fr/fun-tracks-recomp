@@ -22,7 +22,7 @@ long ft_app_resolve_car_barrier_contact(
     FtCarContactBody *record, const FtCarBarrierSegment *frame_points, long frame_count)
 {
     const FtCarBarrierSegment *frame_source;
-    const FtPlanarPoint *record_points;
+    const FtSimPlanarPoint *record_points;
     const long *edge;
     double frame_x0;
     double frame_z0;
@@ -74,9 +74,9 @@ long ft_app_resolve_car_barrier_contact(
         /* The four outline edges are the second half of the index table. */
         for (edge = FT_CAR_OUTLINE_EDGES + 8; edge < FT_CAR_OUTLINE_EDGES + 16; edge += 2) {
             record_x0 = record_points[edge[0]].x;
-            record_z0 = record_points[edge[0]].y;
+            record_z0 = record_points[edge[0]].z;
             record_x1 = record_points[edge[1]].x;
-            record_z1 = record_points[edge[1]].y;
+            record_z1 = record_points[edge[1]].z;
 
             /* Both outline points on the same side of the frame segment? */
             point0_delta_x = frame_x0 - record_x0;
@@ -160,7 +160,7 @@ long ft_app_resolve_car_barrier_contact(
             FT_CAR_BARRIER_CONTACT_X(far_first) - FT_CAR_BARRIER_CONTACT_X(far_second));
     }
     ft_app_apply_car_barrier_contact_impulse(record, average_x, average_z, contact_angle);
-    ft_sim_transform_car_planar_points((FtCarPlanarTransformPartial *)record, 1.0);
+    ft_sim_transform_car_planar_points((FtSimCarBody *)record, 1.0);
     return 1;
 }
 

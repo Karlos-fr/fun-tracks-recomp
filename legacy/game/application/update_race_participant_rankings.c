@@ -322,20 +322,20 @@ void ft_app_update_race_participant_rankings(void)
  */
 void ft_app_update_eligible_car_race_times(void)
 {
-    FtCarStatePartial *car;
+    FtSimCar *car;
     long car_index;
 
     for (car_index = 0; car_index < FT_ACTIVE_CAR_COUNT; ++car_index) {
         if ((FT_SELECTION_MODE != 3 &&
-             ((FtCarStatePartial *)FT_CAR_STATE_BASE)[car_index].field_374 < 3) ||
+             ((FtSimCar *)FT_CAR_STATE_BASE)[car_index].laps_completed < 3) ||
             (FT_SELECTION_MODE == 3 &&
-             ((FtCarStatePartial *)FT_CAR_STATE_BASE)[car_index].state_flag_528 == 0)) {
-            car = &((FtCarStatePartial *)FT_CAR_STATE_BASE)[car_index];
-            if (car->state_flag_528 == 0) {
-                car->race_time_3a4 = FT_RACE_ELAPSED_SECONDS;
-                ((FtCarStatePartial *)FT_CAR_STATE_BASE)[car_index].elapsed_from_3d4_3ac =
+             ((FtSimCar *)FT_CAR_STATE_BASE)[car_index].has_finished == 0)) {
+            car = &((FtSimCar *)FT_CAR_STATE_BASE)[car_index];
+            if (car->has_finished == 0) {
+                car->race_time_s = FT_RACE_ELAPSED_SECONDS;
+                ((FtSimCar *)FT_CAR_STATE_BASE)[car_index].lap_time_s =
                     FT_RACE_ELAPSED_SECONDS -
-                    ((FtCarStatePartial *)FT_CAR_STATE_BASE)[car_index].field_3d4;
+                    ((FtSimCar *)FT_CAR_STATE_BASE)[car_index].lap_start_race_time_s;
             }
         }
     }

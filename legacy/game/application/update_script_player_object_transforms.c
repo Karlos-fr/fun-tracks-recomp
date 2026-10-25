@@ -142,7 +142,7 @@ long ft_app_resolve_car_pair_contact(
     FtCarContactBody *first_record,
     FtCarContactBody *second_record)
 {
-    const FtPlanarPoint *first_points;
+    const FtSimPlanarPoint *first_points;
     double current_relative_x;
     const long *outer_indices;
     const long *inner_indices;
@@ -164,7 +164,7 @@ long ft_app_resolve_car_pair_contact(
     double current_relative_z;
     long outer;
     int inner;
-    const FtPlanarPoint *second_points;
+    const FtSimPlanarPoint *second_points;
     double end_relative_x;
     double product_a;
     double product_b;
@@ -212,10 +212,10 @@ long ft_app_resolve_car_pair_contact(
 
         outer_start = outer_indices[0];
         first_x0 = first_points[outer_start].x;
-        first_z0 = first_points[outer_start].y;
+        first_z0 = first_points[outer_start].z;
         outer_end = outer_indices[1];
         first_x1 = first_points[outer_end].x;
-        first_z1 = first_points[outer_end].y;
+        first_z1 = first_points[outer_end].z;
         first_segment_x = first_x0 - first_x1;
         inner_indices = FT_CAR_OUTLINE_EDGES;
         first_segment_z = first_z0 - first_z1;
@@ -227,9 +227,9 @@ long ft_app_resolve_car_pair_contact(
             inner_start = inner_indices[0];
             inner_end = inner_indices[1];
             second_x0 = second_points[inner_start].x;
-            second_z0 = second_points[inner_start].y;
+            second_z0 = second_points[inner_start].z;
             second_x1 = second_points[inner_end].x;
-            second_z1 = second_points[inner_end].y;
+            second_z1 = second_points[inner_end].z;
 
             current_relative_x = first_x0 - second_x0;
             current_relative_z = first_z0 - second_z0;
@@ -331,8 +331,8 @@ store_contact:
         average_x,
         average_z,
         contact_angle);
-    ft_sim_transform_car_planar_points((FtCarPlanarTransformPartial *)first_record, 1.0);
-    ft_sim_transform_car_planar_points((FtCarPlanarTransformPartial *)second_record, 1.0);
+    ft_sim_transform_car_planar_points((FtSimCarBody *)first_record, 1.0);
+    ft_sim_transform_car_planar_points((FtSimCarBody *)second_record, 1.0);
     return 1;
 }
 

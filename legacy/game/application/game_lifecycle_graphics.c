@@ -1415,7 +1415,7 @@ long ft_app_run_game_frame(void)
                                 ft_diag_debug_log("FEL VID LI_HIDEOBJECT HANDLE CAR NAME\n");
                         }
                     }
-                    ft_sim_update_car_physics_state();
+                    ft_sim_update_car_camera();
                     ft_sim_process_active_car_effects_if_unblocked();
                     if (g_race_is_sound_effects_enabled == 1)
                         ft_audio_process_sound_queue();
