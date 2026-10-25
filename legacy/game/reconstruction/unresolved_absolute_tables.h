@@ -11,7 +11,7 @@ extern uint8_t g_keyboard_scan_code_to_character[84];
 extern int32_t g_menu_renderer_offsets[8];
 extern int32_t g_app_vehicle_initial_motion_values[12];
 extern int32_t g_FtVehicleEffectMotionCoefficients[11];
-extern uint8_t g_FtObservedInitializedBlock_0047E4D8[128];
+extern uint8_t g_menu_credits_phases[128];
 extern uint8_t g_FtObservedInitializedBlock_00492348[88];
 extern uint8_t g_FtObservedInitializedBlock_004924F8[1152];
 extern uint8_t g_FtObservedInitializedBlock_004929F8[232];

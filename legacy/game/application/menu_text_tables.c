@@ -35,14 +35,14 @@ uint8_t g_display_dimensions[24] = {
     224, 1, 0, 0, 32, 3, 0, 0, 88, 2, 0, 0
 };
 
-// GLOBAL: FUNWIN 0x0047DC40
-uint8_t g_FtObservedAbsoluteData_0047DC40[4] = { 1, 0, 0, 0 };
+/* Origine : 0x0047DC40 g_FtObservedAbsoluteData_0047DC40. */
+long g_menu_is_ambient_sound_pending = 1;
 
 /* Origine : 0x0047DC44 g_FtSoundCardWarningAcknowledged. */
 long g_sound_card_warning_acknowledged = 0;
 
-// GLOBAL: FUNWIN 0x0047DC48
-FtAddress32 g_FtObservedPointer_0047DC48[6] = {
+/* Origine : 0x0047DC48 g_FtObservedPointer_0047DC48. */
+FtAddress32 g_menu_intro_video_files[6] = {
     (FtAddress32)"baltazar\\data\\ign1.cdp",
     (FtAddress32)"baltazar\\data\\ign2.cdp",
     (FtAddress32)"baltazar\\data\\fun3_0.cdp",
@@ -51,15 +51,15 @@ FtAddress32 g_FtObservedPointer_0047DC48[6] = {
     (FtAddress32)"baltazar\\data\\fun3_3.cdp"
 };
 
-// GLOBAL: FUNWIN 0x0047DC60
-uint8_t g_FtObservedAbsoluteData_0047DC60[4] = { 1, 0, 0, 0 };
+/* Origine : 0x0047DC60 g_FtObservedAbsoluteData_0047DC60. */
+long g_menu_is_first_frontend_entry = 1;
 
 /* Four zero bytes referenced by no code; the object's layout holds them. */
-// GLOBAL: FUNWIN 0x0047DC64
-int32_t g_FtObservedAbsoluteData_0047DC64 = 0;
+/* Origine : 0x0047DC64 g_FtObservedAbsoluteData_0047DC64. */
+int32_t g_menu_unused_word_a = 0;
 
-// GLOBAL: FUNWIN 0x0047DC68
-uint8_t g_FtObservedByteLookup_0047DC68[256] = {
+/* Origine : 0x0047DC68 g_FtObservedByteLookup_0047DC68. */
+uint8_t g_menu_default_key_commands[256] = {
     0, 250, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 250, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -77,8 +77,8 @@ uint8_t g_FtObservedByteLookup_0047DC68[256] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 };
-// GLOBAL: FUNWIN 0x0047DD68
-uint8_t g_FtObservedByteLookup_0047DD68[256] = {
+/* Origine : 0x0047DD68 g_FtObservedByteLookup_0047DD68. */
+uint8_t g_menu_key_commands[256] = {
     0, 250, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 250, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -97,7 +97,7 @@ uint8_t g_FtObservedByteLookup_0047DD68[256] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 };
 /* Origine : 0x0047DE68 g_FtRendererDefaultAuxiliaryTable. */
-uint8_t g_render_default_auxiliary_table[256] = {
+uint8_t g_menu_default_assignable_keys[256] = {
     1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1,
     1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1,
     1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
@@ -125,7 +125,7 @@ extern void __cdecl ft_sys_reset_input_defaults_preserving_selected_fields_on_co
 extern void __cdecl ft_sys_delete_bundled_ghost_files_on_code6(unsigned long unused, unsigned char code);
 typedef void (__cdecl *FtMenuTransitionCallback)(long unused, unsigned char code);
 /* Origine : 0x0047DF68 g_FtRendererDefaultTransitionCallbacks. */
-FtMenuTransitionCallback g_render_default_transition_callbacks[5] = {
+FtMenuTransitionCallback g_menu_default_transition_callbacks[5] = {
     ft_sys_set_input_counter_and_rate_a_on_code6,
     ft_sys_set_input_counter_and_rate_b_on_code6,
     ft_sys_reinitialize_runtime_subsystems_for_mode_change,
@@ -134,8 +134,8 @@ FtMenuTransitionCallback g_render_default_transition_callbacks[5] = {
 };
 
 /* Four zero bytes referenced by no code; the object's layout holds them. */
-// GLOBAL: FUNWIN 0x0047DF7C
-int32_t g_FtObservedAbsoluteData_0047DF7C = 0;
+/* Origine : 0x0047DF7C g_FtObservedAbsoluteData_0047DF7C. */
+int32_t g_menu_unused_word_b = 0;
 
 /* Cheat codes, read by ft_app_process_keyboard_cheat_codes (0x00409ED0). */
 /* Origine : 0x0047DF80 g_FtKeyboardCheatCodeTable. */
@@ -150,12 +150,12 @@ FtAddress32 g_keyboard_cheat_code_table[7] = {
 };
 
 /* Four zero bytes referenced by no code; the object's layout holds them. */
-// GLOBAL: FUNWIN 0x0047DF9C
-int32_t g_FtObservedAbsoluteData_0047DF9C = 0;
+/* Origine : 0x0047DF9C g_FtObservedAbsoluteData_0047DF9C. */
+int32_t g_menu_unused_word_c = 0;
 
 /* Track display names. */
-// GLOBAL: FUNWIN 0x0047DFA0
-char *g_FtObservedDataBlock_00404A40_0047DFA0[8] = {
+/* Origine : 0x0047DFA0 g_FtObservedDataBlock_00404A40_0047DFA0. */
+char *g_menu_track_display_names[8] = {
     "MOOSEJAW F.",
     "GOLD RUSH",
     "SNAKE ISLAND",
@@ -505,8 +505,8 @@ FtMenuTextsByLanguage g_menu_texts_by_language = {
     }
 };
 
-// GLOBAL: FUNWIN 0x0047E4D8
-uint8_t g_FtObservedInitializedBlock_0047E4D8[128] = {
+/* Origine : 0x0047E4D8 g_FtObservedInitializedBlock_0047E4D8. */
+uint8_t g_menu_credits_phases[128] = {
     255, 255, 255, 255, 255, 255, 255, 255, 254, 255, 255, 255, 255, 255, 255, 255,
     253, 255, 255, 255, 255, 255, 255, 255, 15, 0, 16, 0, 255, 255, 255, 255,
     24, 0, 8, 0, 255, 255, 255, 255, 16, 0, 4, 0, 255, 255, 255, 255,
@@ -517,8 +517,8 @@ uint8_t g_FtObservedInitializedBlock_0047E4D8[128] = {
     22, 0, 14, 0, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255
 };
 
-// GLOBAL: FUNWIN 0x0047E558
-FtAddress32 g_FtObservedPointer_0047E558[12] = {
+/* Origine : 0x0047E558 g_FtObservedPointer_0047E558. */
+FtAddress32 g_menu_car_short_names[12] = {
     (FtAddress32)"COO",
     (FtAddress32)"BAN",
     (FtAddress32)"VAC",

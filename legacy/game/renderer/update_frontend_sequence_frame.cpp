@@ -35,8 +35,6 @@ extern "C" {
  * original FPU operand order; literal doubles emit the proven .rdata pool. */
 /* Double view of owner 0x004BE844 + 12; no separate storage is defined here.
  * A scalar declaration preserves the original FPU operand order. */
-#define FT_FRONTEND_PALETTE_PHASE FT_LONG_IN(g_FtObservedAbsoluteData_0047DC40, 0)
-#define FT_FRONTEND_CD_OVERRIDE FT_LONG_IN(g_FtObservedAbsoluteData_0047DC60, 0)
 #define FT_FRONTEND_PAD_RECORD ((unsigned char *)(void *)(g_FtObservedAbsoluteData_004BA9E8 + 16))
 
 /* Shutdown resources, released in the original fixed order. */
@@ -157,7 +155,7 @@ void ft_gfx_initialize_menu_scene_resources(void)
     ft_gfx_configure_current_display_mode();
     ft_render_graphics_backend_dispatch30(g_menu_palette);
 
-    if (*(FtAddress32 *)(uintptr_t)g_FtObservedAbsoluteData_0047DC60 != 0) {
+    if (g_menu_is_first_frontend_entry != 0) {
         FtAddress32 cursor;
 
         g_menu_language_index = 5;
@@ -462,7 +460,7 @@ decoder_finished:
                         ft_app_process_multiplayer_sync_stage2((void *)&g_menu_network_session, ((void *)&g_settings_menu));
                     }
                     ft_file_write_exact_file_contents("fun_win.btz", ((void *)&g_settings_menu), 1431);
-                    FT_FRONTEND_CD_OVERRIDE = 0;
+                    g_menu_is_first_frontend_entry = 0;
                     g_menu_is_settings_saved = 1;
                     g_menu_frontend_result = 2;
                 }
@@ -560,8 +558,8 @@ decoder_finished:
                 g_menu_blend_palette, palette_blend);
             ft_render_graphics_backend_dispatch30(g_menu_blend_palette);
         } else {
-            if (FT_FRONTEND_PALETTE_PHASE != 0) {
-                FT_FRONTEND_PALETTE_PHASE = 0;
+            if (g_menu_is_ambient_sound_pending != 0) {
+                g_menu_is_ambient_sound_pending = 0;
                 {
                     unsigned long *pixels = (unsigned long *)(uintptr_t)g_menu_back_buffer;
                     for (tick_index = 16000; tick_index != 0; --tick_index) *pixels++ = 0;
@@ -614,7 +612,7 @@ decoder_finished:
     }
 
     if (g_menu_pages[FT_MENU_PAGE_LANGUAGE] == g_menu_snapshot_page) {
-        if (FT_FRONTEND_CD_OVERRIDE == 0) {
+        if (g_menu_is_first_frontend_entry == 0) {
             ((unsigned char *)(uintptr_t)g_input_state_byte_table_base)[28] = 1;
         }
         ((unsigned char *)(uintptr_t)g_input_state_byte_table_base)[28] = 1;

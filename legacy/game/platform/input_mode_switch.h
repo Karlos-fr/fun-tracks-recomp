@@ -55,7 +55,7 @@ typedef struct FtOptionRecord {
 } FtOptionRecord;
 
 extern int32_t g_menu_available_car_indices[11];
-extern FtAddress32 g_FtObservedPointer_0047E558[12];
+extern FtAddress32 g_menu_car_short_names[12];
 
 /* Command handlers; the first argument is ignored by the byte-code handlers. */
 void ft_sys_set_input_counter_and_rate_a_on_code6(long unused, unsigned char code);

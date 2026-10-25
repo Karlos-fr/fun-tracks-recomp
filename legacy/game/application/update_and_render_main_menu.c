@@ -175,7 +175,7 @@ extern long g_menu_page_entry_frame_count;
 extern long g_menu_intro_frame_index;
 extern uint8_t g_FtObservedAbsoluteData_00563C58[8];
 /* Track abbreviation table (0x0047DFA0), referenced by address. */
-extern uint8_t g_FtObservedDataBlock_00404A40_0047DFA0[32];
+extern uint8_t g_menu_track_display_names[32];
 
 extern double g_menu_start_race_fade_time;
 extern FtAddress32 g_input_state_byte_table_base;
@@ -185,12 +185,12 @@ extern FtAddress32 g_FtColorLookupTableByOffset525E64;
 extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
 
 extern int32_t g_app_system_font_handles[8];
-extern uint8_t g_FtObservedByteLookup_0047DC68[256];
-extern uint8_t g_FtObservedByteLookup_0047DD68[256];
+extern uint8_t g_menu_default_key_commands[256];
+extern uint8_t g_menu_key_commands[256];
 extern uint32_t g_app_shutdown_renderer_handles[4];
 
 extern int32_t g_menu_renderer_offsets[8];
-extern uint8_t g_FtObservedInitializedBlock_0047E4D8[128];
+extern uint8_t g_menu_credits_phases[128];
 extern FtAddress32 g_menu_car_icons[12];
 
 #define g_menu_snapshot_player_mode (*(int16_t *)&g_menu_snapshot_player_mode)
@@ -233,10 +233,10 @@ void ft_app_update_and_render_main_menu(void)
     unsigned long ebp;
 
     eax = 0;
-    g_FtObservedByteLookup_0047DD68[14] = (unsigned char)eax;
+    g_menu_key_commands[14] = (unsigned char)eax;
     counters.local_008 = eax;
     if ((unsigned short)g_menu_snapshot_player_mode == (unsigned short)eax) {
-        g_FtObservedByteLookup_0047DD68[14] = 250;
+        g_menu_key_commands[14] = 250;
     }
 
     eax = g_settings_menu.participant_names[0][0];
@@ -256,22 +256,22 @@ void ft_app_update_and_render_main_menu(void)
     ecx = g_menu_pages[FT_MENU_PAGE_PLAYER2_CAR];
     if (ecx == eax) {
         eax = g_settings_menu.key_bindings[1][0];
-        eax += ((unsigned long)(uintptr_t)g_FtObservedByteLookup_0047DD68);
+        eax += ((unsigned long)(uintptr_t)g_menu_key_commands);
         if (FT_B(eax) == 0) {
             FT_B(eax) = 253;
         }
         eax = g_settings_menu.key_bindings[1][1];
-        eax += ((unsigned long)(uintptr_t)g_FtObservedByteLookup_0047DD68);
+        eax += ((unsigned long)(uintptr_t)g_menu_key_commands);
         if (FT_B(eax) == 0) {
             FT_B(eax) = 3;
         }
         eax = g_settings_menu.key_bindings[1][2];
-        eax += ((unsigned long)(uintptr_t)g_FtObservedByteLookup_0047DD68);
+        eax += ((unsigned long)(uintptr_t)g_menu_key_commands);
         if (FT_B(eax) == 0) {
             FT_B(eax) = 255;
         }
         eax = g_settings_menu.key_bindings[1][3];
-        eax += ((unsigned long)(uintptr_t)g_FtObservedByteLookup_0047DD68);
+        eax += ((unsigned long)(uintptr_t)g_menu_key_commands);
         if (FT_B(eax) == 0) {
             FT_B(eax) = 1;
         }
@@ -282,8 +282,8 @@ void ft_app_update_and_render_main_menu(void)
             /* This equivalent index form emits XOR before INC under /G5. */
             ecx = g_settings_menu.key_bindings[1][eax];
             ++eax;
-            edx = g_FtObservedByteLookup_0047DC68[ecx];
-            g_FtObservedByteLookup_0047DD68[ecx] = (unsigned char)edx;
+            edx = g_menu_default_key_commands[ecx];
+            g_menu_key_commands[ecx] = (unsigned char)edx;
         } while ((long)eax < 4);
     }
 
@@ -522,7 +522,7 @@ label_0040A44E:
     {
         /* Keep the cue 16-bit: a long adds a spurious zero-extension. */
         short animation_cue;
-        animation_cue = FT_US(((unsigned long)(uintptr_t)g_FtObservedInitializedBlock_0047E4D8) + eax * 8);
+        animation_cue = FT_US(((unsigned long)(uintptr_t)g_menu_credits_phases) + eax * 8);
         if (animation_cue == -2) {
             ft_app_draw_software_resource_at_pixel_position((*(unsigned long *)&g_menu_credits_first_sprite), 160, 125);
         } else if (animation_cue == -3) {
@@ -891,12 +891,12 @@ label_0040AE0E:
         ebx = counters.title_width / 2;
         ft_gfx_append_region_node(147 - ebx, 0, counters.title_width, -2, 0);
         ft_gfx_append_region_node(11, 1, edi, -2, 0);
-        ft_gfx_append_region_node(edi + 38, 1, ft_render_measure_lft_text_width((const char *)(uintptr_t)FT_U(g_FtObservedDataBlock_00404A40_0047DFA0 + g_settings_menu.track_index * 4), FT_I((uintptr_t)&g_app_system_font_handles[1])), -2, 1);
+        ft_gfx_append_region_node(edi + 38, 1, ft_render_measure_lft_text_width((const char *)(uintptr_t)FT_U(g_menu_track_display_names + g_settings_menu.track_index * 4), FT_I((uintptr_t)&g_app_system_font_handles[1])), -2, 1);
         ft_gfx_render_region_node_chain_to_buffer((*(unsigned long *)&g_menu_back_buffer), FT_I(((unsigned long)(uintptr_t)(g_display_dimensions + 0)) + FT_I((uintptr_t)&g_gfx_display_mode_index) * 8));
         ft_render_lft_text((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x1Cu + g_menu_language_index * 25 * 8), FT_I((uintptr_t)&g_app_system_font_handles[1]), 160 - ebx, 10);
         edi += 51;
         ft_render_lft_text((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x20u + g_menu_language_index * 25 * 8), g_app_system_font_handles[0], 24, 29);
-        ft_render_lft_text((const char *)(uintptr_t)FT_U(g_FtObservedDataBlock_00404A40_0047DFA0 + g_settings_menu.track_index * 4), FT_I((uintptr_t)&g_app_system_font_handles[2]), edi, 29);
+        ft_render_lft_text((const char *)(uintptr_t)FT_U(g_menu_track_display_names + g_settings_menu.track_index * 4), FT_I((uintptr_t)&g_app_system_font_handles[2]), edi, 29);
 
         scratch.participant_positions[0] = 0;
         scratch.participant_positions[1] = 0;
@@ -1170,7 +1170,7 @@ int32_t ft_app_draw_software_resource_at_pixel_position_with_transform(
 #define g_FtColorLookupTableByOffset525E64 (*(unsigned long *)&g_FtColorLookupTableByOffset525E64)
 #define g_FtActiveColorLookupTableByOffset5C80A8 (*(unsigned long *)&g_FtActiveColorLookupTableByOffset5C80A8)
 #define g_display_dimensions ((unsigned char *)&g_display_dimensions)
-#define g_FtObservedInitializedBlock_0047E4D8 ((unsigned char *)&g_FtObservedInitializedBlock_0047E4D8)
+#define g_menu_credits_phases ((unsigned char *)&g_menu_credits_phases)
 #define g_gfx_software_framebuffer ((unsigned char *)&g_gfx_software_framebuffer)
 #define g_gfx_active_level_shadow_data ((unsigned char *)&g_gfx_active_level_shadow_data)
 #define g_menu_snapshot_page ((unsigned char *)&g_menu_snapshot_page)
@@ -1181,7 +1181,7 @@ int32_t ft_app_draw_software_resource_at_pixel_position_with_transform(
 #undef g_FtColorLookupTableByOffset525E64
 #undef g_FtActiveColorLookupTableByOffset5C80A8
 #undef g_display_dimensions
-#undef g_FtObservedInitializedBlock_0047E4D8
+#undef g_menu_credits_phases
 #undef g_gfx_software_framebuffer
 #undef g_gfx_active_level_shadow_data
 #undef g_menu_snapshot_page
@@ -1196,7 +1196,7 @@ int32_t ft_app_draw_software_resource_at_pixel_position_with_transform(
  */
 #include "base_types.h"
 
-extern void (__cdecl *g_render_default_transition_callbacks[5])(long unused, unsigned char code);
+extern void (__cdecl *g_menu_default_transition_callbacks[5])(long unused, unsigned char code);
 
 #define g_display_dimensions ((unsigned long (*)[2])&g_display_dimensions)
 #define g_gfx_display_mode_index (*(unsigned long *)&g_gfx_display_mode_index)
@@ -1232,7 +1232,7 @@ extern void (__cdecl *g_render_default_transition_callbacks[5])(long unused, uns
 #undef g_display_dimensions
 #undef g_input_state_byte_table_base
 
-extern uint8_t g_FtObservedByteLookup_0047DD68[256];
+extern uint8_t g_menu_key_commands[256];
 
 
 /* Origine : 0x004BF580 g_FtObservedAbsoluteData_004BF580. */

@@ -74,7 +74,7 @@ extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
 
 extern int32_t g_app_system_font_handles[8];
 
-extern uint8_t g_FtObservedInitializedBlock_0047E4D8[128];
+extern uint8_t g_menu_credits_phases[128];
 
 #define g_menu_snapshot_player_mode (*(int16_t *)&g_menu_snapshot_player_mode)
 #define g_gfx_software_framebuffer (*(FtAddress32 *)&g_gfx_software_framebuffer)
@@ -144,7 +144,7 @@ extern void ft_app_submit_script_player_render_placements(void);    /* 0x00410A3
 #define g_FtColorLookupTableByOffset525E64 (*(unsigned long *)&g_FtColorLookupTableByOffset525E64)
 #define g_FtActiveColorLookupTableByOffset5C80A8 (*(unsigned long *)&g_FtActiveColorLookupTableByOffset5C80A8)
 #define g_display_dimensions ((unsigned char *)&g_display_dimensions)
-#define g_FtObservedInitializedBlock_0047E4D8 ((unsigned char *)&g_FtObservedInitializedBlock_0047E4D8)
+#define g_menu_credits_phases ((unsigned char *)&g_menu_credits_phases)
 #define g_gfx_software_framebuffer ((unsigned char *)&g_gfx_software_framebuffer)
 #define g_gfx_active_level_shadow_data ((unsigned char *)&g_gfx_active_level_shadow_data)
 #define g_menu_snapshot_page ((unsigned char *)&g_menu_snapshot_page)
@@ -303,7 +303,7 @@ void ft_app_render_main_menu_screen(void)
     /* The original truncates before signed integer division. */
     phase_index = (long)(g_menu_credits_time - 1080.0) / 168;
     ft_gfx_reset_region_node_chain();
-    text_id = FT_S16_AT((unsigned long)g_FtObservedInitializedBlock_0047E4D8 + phase_index * 8);
+    text_id = FT_S16_AT((unsigned long)g_menu_credits_phases + phase_index * 8);
     if (text_id >= 0) {
         base_index = g_menu_language_index;
         base_index += base_index * 4;
@@ -314,7 +314,7 @@ void ft_app_render_main_menu_screen(void)
 
     row_y = 123;
     stored_text = (unsigned long)&row_storage.saved_row_text[2];
-    table_index = phase_index * 8 + ((unsigned long)g_FtObservedInitializedBlock_0047E4D8 + 6);
+    table_index = phase_index * 8 + ((unsigned long)g_menu_credits_phases + 6);
     do {
         text_id = FT_S16_AT(table_index);
         if (text_id >= 0) {
@@ -338,14 +338,14 @@ after_object_list:
         }
     }
     if (g_menu_credits_time >= 1080.0) {
-        if (FT_S16_AT((unsigned long)g_FtObservedInitializedBlock_0047E4D8 + phase_index * 8) >= 0) {
+        if (FT_S16_AT((unsigned long)g_menu_credits_phases + phase_index * 8) >= 0) {
             ft_render_lft_text((const char *)(unsigned long)title_or_offset, FT_S32_AT((unsigned long)g_FtPromptFontSlot), 24, 74);
         }
         /* The saved-row cursor reuses object_entry and the row text reuses
          * text_pointer: this keeps the original EDI/EBX/EBP/ESI allocation. */
         row_y = 123;
         object_entry = (unsigned long)&row_storage.saved_row_text[2];
-        table_index = phase_index * 8 + ((unsigned long)g_FtObservedInitializedBlock_0047E4D8 + 6);
+        table_index = phase_index * 8 + ((unsigned long)g_menu_credits_phases + 6);
         do {
             if (FT_S16_AT(table_index) >= 0) {
                 text_pointer = *(unsigned long *)(unsigned long)object_entry;
@@ -458,7 +458,7 @@ finished:
 #undef g_FtColorLookupTableByOffset525E64
 #undef g_FtActiveColorLookupTableByOffset5C80A8
 #undef g_display_dimensions
-#undef g_FtObservedInitializedBlock_0047E4D8
+#undef g_menu_credits_phases
 #undef g_gfx_software_framebuffer
 #undef g_gfx_active_level_shadow_data
 #undef g_menu_snapshot_page
@@ -476,7 +476,7 @@ finished:
 #include "base_types.h"
 
 extern int32_t g_FtLftFontSlotLoadedByOffset5C80B0[13093];
-extern void (__cdecl *g_render_default_transition_callbacks[5])(long unused, unsigned char code);
+extern void (__cdecl *g_menu_default_transition_callbacks[5])(long unused, unsigned char code);
 
 extern long ft_render_lft_text(const char *text, long font_slot, long x, long y);
 extern char *ft_app_format_duration_for_race_results(double elapsed_seconds);

@@ -16,14 +16,6 @@ extern long ft_file_read_exact_file_slice_at_offset(
 extern long ft_app_initialize_renderer_interaction_state(void);
 
 
-#define g_FtMoosejawFallAbbreviationLabel g_FtObservedDataBlock_00404A40_0047DFA0[0]
-#define g_FtGoldRushLabel g_FtObservedDataBlock_00404A40_0047DFA0[1]
-#define g_FtSnakeIslandLabel g_FtObservedDataBlock_00404A40_0047DFA0[2]
-#define g_FtLostRuinsLabel g_FtObservedDataBlock_00404A40_0047DFA0[3]
-#define g_FtYodelPeaksLabel g_FtObservedDataBlock_00404A40_0047DFA0[4]
-#define g_FtCapeThorLabel g_FtObservedDataBlock_00404A40_0047DFA0[5]
-#define g_FtTokyoBulletLabel g_FtObservedDataBlock_00404A40_0047DFA0[6]
-#define g_FtMoosejawFallsLabel g_FtObservedDataBlock_00404A40_0047DFA0[7]
 #define g_display_dimensions ((FtDisplayDimensionPair *)g_display_dimensions)
 #define g_FtInitialMenuObjectTable ((unsigned long *)g_menu_pages)
 #define g_FtDefaultConfigurationWords ((unsigned long *)g_app_default_configuration_word_storage)
@@ -121,9 +113,9 @@ extern struct FtMenuObjectRecord *g_menu_fr_screens[128];
 #define FT_MENU_OBJECT_BANK_STORAGE3_ADDRESS FT_ADDRESS_OF(g_menu_es_screens)
 #define FT_MENU_OBJECT_BANK_STORAGE4_ADDRESS FT_ADDRESS_OF(g_menu_sv_screens)
 #define FT_MENU_OBJECT_BANK_STORAGE5_ADDRESS FT_ADDRESS_OF(g_menu_fr_screens)
-#define FT_RENDERER_DEFAULT_TRANSITION_CALLBACKS_ADDRESS FT_ADDRESS_OF(g_render_default_transition_callbacks)
+#define FT_RENDERER_DEFAULT_TRANSITION_CALLBACKS_ADDRESS FT_ADDRESS_OF(g_menu_default_transition_callbacks)
 #define FT_INPUT_STATE_BYTES_ADDRESS FT_ADDRESS_OF(g_direct_input_state_bytes)
-#define FT_RENDERER_DEFAULT_AUXILIARY_TABLE_ADDRESS FT_ADDRESS_OF(g_render_default_auxiliary_table)
+#define FT_RENDERER_DEFAULT_AUXILIARY_TABLE_ADDRESS FT_ADDRESS_OF(g_menu_default_assignable_keys)
 #define FT_RENDERER_DEFAULT_TRANSITIONS_ADDRESS FT_ADDRESS_OF(g_render_default_transitions)
 #define FT_SYSTEM_FONT_HANDLES_ADDRESS FT_ADDRESS_OF(g_app_system_font_handles)
 

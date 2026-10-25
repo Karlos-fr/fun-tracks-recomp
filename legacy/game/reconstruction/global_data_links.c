@@ -112,7 +112,7 @@ uint8_t g_palette_conversion_table_write_bias;
 
 extern void __cdecl ft_app_update_and_render_main_menu(void);
 extern int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, signed char command);
-extern uint8_t g_FtObservedByteLookup_0047DD68[256];
+extern uint8_t g_menu_key_commands[256];
 extern char g_FtNetworkGameText[13];
 extern char g_FtTrackText[6];
 

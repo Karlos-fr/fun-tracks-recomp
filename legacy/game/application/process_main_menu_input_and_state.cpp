@@ -41,7 +41,7 @@ extern FtMenuTextElement g_menu_en_track_snake_island_captions[4];
 extern FtMenuTextElement g_menu_en_track_lost_ruins_captions[4];
 extern FtMenuTextElement g_menu_en_track_yodel_peaks_captions[4];
 extern FtMenuTextElement g_menu_en_track_cape_thor_captions[4];
-extern char *g_FtObservedDataBlock_00404A40_0047DFA0[8];
+extern char *g_menu_track_display_names[8];
 extern unsigned char g_menu_fr_track_label_loaded_groups;
 extern unsigned char g_menu_en_track_label_loaded_groups;
 extern unsigned char g_menu_de_track_label_loaded_groups;
@@ -65,7 +65,7 @@ extern unsigned long g_menu_display_height;
 
 extern FtAddress32 g_input_state_byte_table_base;
 
-extern uint8_t g_FtObservedByteLookup_0047DD68[256];
+extern uint8_t g_menu_key_commands[256];
 
 #define g_menu_snapshot_player_mode (*(int16_t *)&g_menu_snapshot_player_mode)
 #define g_gfx_software_framebuffer (*(FtAddress32 *)&g_gfx_software_framebuffer)
@@ -103,7 +103,7 @@ extern uint8_t g_FtObservedByteLookup_0047DD68[256];
  */
 #include "base_types.h"
 
-extern void (__cdecl *g_render_default_transition_callbacks[5])(long unused, unsigned char code);
+extern void (__cdecl *g_menu_default_transition_callbacks[5])(long unused, unsigned char code);
 extern int16_t g_render_default_transitions[25][32];
 
 #define g_display_dimensions ((unsigned long (*)[2])&g_display_dimensions)
@@ -152,7 +152,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 1) == 0) {
         g_menu_en_track_label_loaded_groups = (unsigned char)(initialized_groups | 1);
         /* record 0 */
-        g_menu_en_track_moosejaw_falls_captions[0].text = g_FtMoosejawFallsLabel;
+        g_menu_en_track_moosejaw_falls_captions[0].text = g_menu_track_display_names[7];
         g_menu_en_track_moosejaw_falls_captions[0].x = -126;
         g_menu_en_track_moosejaw_falls_captions[0].y = -37;
         g_menu_en_track_moosejaw_falls_captions[0].font_index = 1;
@@ -163,7 +163,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_track_moosejaw_falls_captions[1].field_0A = 16;
         g_menu_en_track_moosejaw_falls_captions[1].field_0C = 128;
         /* record 1 */
-        g_menu_en_track_moosejaw_falls_captions[1].text = g_FtMoosejawFallsLabel;
+        g_menu_en_track_moosejaw_falls_captions[1].text = g_menu_track_display_names[7];
         g_menu_en_track_moosejaw_falls_captions[1].x = -126;
         g_menu_en_track_moosejaw_falls_captions[1].y = -37;
         g_menu_en_track_moosejaw_falls_captions[1].font_index = 0;
@@ -174,7 +174,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_track_moosejaw_falls_captions[2].field_0A = 16;
         g_menu_en_track_moosejaw_falls_captions[2].field_0C = 128;
         /* record 2 */
-        g_menu_en_track_moosejaw_falls_captions[2].text = g_FtMoosejawFallsLabel;
+        g_menu_en_track_moosejaw_falls_captions[2].text = g_menu_track_display_names[7];
         g_menu_en_track_moosejaw_falls_captions[2].x = -126;
         g_menu_en_track_moosejaw_falls_captions[2].y = -37;
         g_menu_en_track_moosejaw_falls_captions[2].font_index = 4;
@@ -185,7 +185,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_track_moosejaw_falls_captions[3].field_0A = 16;
         g_menu_en_track_moosejaw_falls_captions[3].field_0C = 128;
         /* record 3 */
-        g_menu_en_track_moosejaw_falls_captions[3].text = g_FtMoosejawFallsLabel;
+        g_menu_en_track_moosejaw_falls_captions[3].text = g_menu_track_display_names[7];
         g_menu_en_track_moosejaw_falls_captions[3].x = -126;
         g_menu_en_track_moosejaw_falls_captions[3].y = -37;
         g_menu_en_track_moosejaw_falls_captions[3].font_index = 4;
@@ -194,7 +194,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 2) == 0) {
         g_menu_en_track_label_loaded_groups = (unsigned char)(initialized_groups | 2);
         /* record 0 */
-        g_menu_en_track_gold_rush_captions[0].text = g_FtGoldRushLabel;
+        g_menu_en_track_gold_rush_captions[0].text = g_menu_track_display_names[1];
         g_menu_en_track_gold_rush_captions[0].x = -126;
         g_menu_en_track_gold_rush_captions[0].y = -18;
         g_menu_en_track_gold_rush_captions[0].font_index = 1;
@@ -205,7 +205,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_track_gold_rush_captions[1].field_0A = 16;
         g_menu_en_track_gold_rush_captions[1].field_0C = 128;
         /* record 1 */
-        g_menu_en_track_gold_rush_captions[1].text = g_FtGoldRushLabel;
+        g_menu_en_track_gold_rush_captions[1].text = g_menu_track_display_names[1];
         g_menu_en_track_gold_rush_captions[1].x = -126;
         g_menu_en_track_gold_rush_captions[1].y = -18;
         g_menu_en_track_gold_rush_captions[1].font_index = 0;
@@ -216,7 +216,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_track_gold_rush_captions[2].field_0A = 16;
         g_menu_en_track_gold_rush_captions[2].field_0C = 128;
         /* record 2 */
-        g_menu_en_track_gold_rush_captions[2].text = g_FtGoldRushLabel;
+        g_menu_en_track_gold_rush_captions[2].text = g_menu_track_display_names[1];
         g_menu_en_track_gold_rush_captions[2].x = -126;
         g_menu_en_track_gold_rush_captions[2].y = -18;
         g_menu_en_track_gold_rush_captions[2].font_index = 4;
@@ -227,7 +227,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_track_gold_rush_captions[3].field_0A = 16;
         g_menu_en_track_gold_rush_captions[3].field_0C = 128;
         /* record 3 */
-        g_menu_en_track_gold_rush_captions[3].text = g_FtGoldRushLabel;
+        g_menu_en_track_gold_rush_captions[3].text = g_menu_track_display_names[1];
         g_menu_en_track_gold_rush_captions[3].x = -126;
         g_menu_en_track_gold_rush_captions[3].y = -18;
         g_menu_en_track_gold_rush_captions[3].font_index = 4;
@@ -236,7 +236,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 4) == 0) {
         g_menu_en_track_label_loaded_groups = (unsigned char)(initialized_groups | 4);
         /* record 0 */
-        g_menu_en_track_snake_island_captions[0].text = g_FtSnakeIslandLabel;
+        g_menu_en_track_snake_island_captions[0].text = g_menu_track_display_names[2];
         g_menu_en_track_snake_island_captions[0].x = -126;
         g_menu_en_track_snake_island_captions[0].y = 1;
         g_menu_en_track_snake_island_captions[0].font_index = 1;
@@ -247,7 +247,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_track_snake_island_captions[1].field_0A = 16;
         g_menu_en_track_snake_island_captions[1].field_0C = 128;
         /* record 1 */
-        g_menu_en_track_snake_island_captions[1].text = g_FtSnakeIslandLabel;
+        g_menu_en_track_snake_island_captions[1].text = g_menu_track_display_names[2];
         g_menu_en_track_snake_island_captions[1].x = -126;
         g_menu_en_track_snake_island_captions[1].y = 1;
         g_menu_en_track_snake_island_captions[1].font_index = 0;
@@ -258,7 +258,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_track_snake_island_captions[2].field_0A = 16;
         g_menu_en_track_snake_island_captions[2].field_0C = 128;
         /* record 2 */
-        g_menu_en_track_snake_island_captions[2].text = g_FtSnakeIslandLabel;
+        g_menu_en_track_snake_island_captions[2].text = g_menu_track_display_names[2];
         g_menu_en_track_snake_island_captions[2].x = -126;
         g_menu_en_track_snake_island_captions[2].y = 1;
         g_menu_en_track_snake_island_captions[2].font_index = 4;
@@ -269,7 +269,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_track_snake_island_captions[3].field_0A = 16;
         g_menu_en_track_snake_island_captions[3].field_0C = 128;
         /* record 3 */
-        g_menu_en_track_snake_island_captions[3].text = g_FtSnakeIslandLabel;
+        g_menu_en_track_snake_island_captions[3].text = g_menu_track_display_names[2];
         g_menu_en_track_snake_island_captions[3].x = -126;
         g_menu_en_track_snake_island_captions[3].y = 1;
         g_menu_en_track_snake_island_captions[3].font_index = 4;
@@ -277,7 +277,7 @@ int ft_app_initialize_track_label_record_banks(void)
     initialized_groups = g_menu_en_track_label_loaded_groups;
     if ((initialized_groups & 8) == 0) {
         g_menu_en_track_label_loaded_groups = (unsigned char)(initialized_groups | 8);
-        g_menu_en_track_lost_ruins_captions[0].text = g_FtLostRuinsLabel;
+        g_menu_en_track_lost_ruins_captions[0].text = g_menu_track_display_names[3];
         g_menu_en_track_lost_ruins_captions[0].x = -126;
         g_menu_en_track_lost_ruins_captions[0].y = 20;
         g_menu_en_track_lost_ruins_captions[1].x = -126;
@@ -285,7 +285,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_track_lost_ruins_captions[1].field_08 = 16;
         g_menu_en_track_lost_ruins_captions[1].field_0C = 128;
         g_menu_en_track_lost_ruins_captions[1].field_00 = 0;
-        g_menu_en_track_lost_ruins_captions[1].text = g_FtLostRuinsLabel;
+        g_menu_en_track_lost_ruins_captions[1].text = g_menu_track_display_names[3];
         g_menu_en_track_lost_ruins_captions[0].font_index = 1;
         g_menu_en_track_lost_ruins_captions[1].field_0A = 16;
         g_menu_en_track_lost_ruins_captions[1].field_04 = -142;
@@ -297,7 +297,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_track_lost_ruins_captions[2].field_08 = 16;
         g_menu_en_track_lost_ruins_captions[2].field_0A = 16;
         g_menu_en_track_lost_ruins_captions[2].field_0C = 128;
-        g_menu_en_track_lost_ruins_captions[2].text = g_FtLostRuinsLabel;
+        g_menu_en_track_lost_ruins_captions[2].text = g_menu_track_display_names[3];
         g_menu_en_track_lost_ruins_captions[2].x = -126;
         g_menu_en_track_lost_ruins_captions[2].y = 20;
         g_menu_en_track_lost_ruins_captions[2].font_index = 4;
@@ -307,7 +307,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_track_lost_ruins_captions[3].field_08 = 16;
         g_menu_en_track_lost_ruins_captions[3].field_0A = 16;
         g_menu_en_track_lost_ruins_captions[3].field_0C = 128;
-        g_menu_en_track_lost_ruins_captions[3].text = g_FtLostRuinsLabel;
+        g_menu_en_track_lost_ruins_captions[3].text = g_menu_track_display_names[3];
         g_menu_en_track_lost_ruins_captions[3].x = -126;
         g_menu_en_track_lost_ruins_captions[3].y = 20;
         g_menu_en_track_lost_ruins_captions[3].font_index = 4;
@@ -316,7 +316,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 16) == 0) {
         g_menu_en_track_label_loaded_groups = (unsigned char)(initialized_groups | 16);
         /* record 0 */
-        g_menu_en_track_yodel_peaks_captions[0].text = g_FtYodelPeaksLabel;
+        g_menu_en_track_yodel_peaks_captions[0].text = g_menu_track_display_names[4];
         g_menu_en_track_yodel_peaks_captions[0].x = -126;
         g_menu_en_track_yodel_peaks_captions[0].y = 39;
         g_menu_en_track_yodel_peaks_captions[0].font_index = 1;
@@ -327,7 +327,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_track_yodel_peaks_captions[1].field_0A = 16;
         g_menu_en_track_yodel_peaks_captions[1].field_0C = 128;
         /* record 1 */
-        g_menu_en_track_yodel_peaks_captions[1].text = g_FtYodelPeaksLabel;
+        g_menu_en_track_yodel_peaks_captions[1].text = g_menu_track_display_names[4];
         g_menu_en_track_yodel_peaks_captions[1].x = -126;
         g_menu_en_track_yodel_peaks_captions[1].y = 39;
         g_menu_en_track_yodel_peaks_captions[1].font_index = 0;
@@ -338,7 +338,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_track_yodel_peaks_captions[2].field_0A = 16;
         g_menu_en_track_yodel_peaks_captions[2].field_0C = 128;
         /* record 2 */
-        g_menu_en_track_yodel_peaks_captions[2].text = g_FtYodelPeaksLabel;
+        g_menu_en_track_yodel_peaks_captions[2].text = g_menu_track_display_names[4];
         g_menu_en_track_yodel_peaks_captions[2].x = -126;
         g_menu_en_track_yodel_peaks_captions[2].y = 39;
         g_menu_en_track_yodel_peaks_captions[2].font_index = 4;
@@ -349,7 +349,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_track_yodel_peaks_captions[3].field_0A = 16;
         g_menu_en_track_yodel_peaks_captions[3].field_0C = 128;
         /* record 3 */
-        g_menu_en_track_yodel_peaks_captions[3].text = g_FtYodelPeaksLabel;
+        g_menu_en_track_yodel_peaks_captions[3].text = g_menu_track_display_names[4];
         g_menu_en_track_yodel_peaks_captions[3].x = -126;
         g_menu_en_track_yodel_peaks_captions[3].y = 39;
         g_menu_en_track_yodel_peaks_captions[3].font_index = 4;
@@ -358,7 +358,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 32) == 0) {
         g_menu_en_track_label_loaded_groups = (unsigned char)(initialized_groups | 32);
         /* record 0 */
-        g_menu_en_track_cape_thor_captions[0].text = g_FtCapeThorLabel;
+        g_menu_en_track_cape_thor_captions[0].text = g_menu_track_display_names[5];
         g_menu_en_track_cape_thor_captions[0].x = -126;
         g_menu_en_track_cape_thor_captions[0].y = 58;
         g_menu_en_track_cape_thor_captions[0].font_index = 1;
@@ -369,7 +369,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_track_cape_thor_captions[1].field_0A = 16;
         g_menu_en_track_cape_thor_captions[1].field_0C = 128;
         /* record 1 */
-        g_menu_en_track_cape_thor_captions[1].text = g_FtCapeThorLabel;
+        g_menu_en_track_cape_thor_captions[1].text = g_menu_track_display_names[5];
         g_menu_en_track_cape_thor_captions[1].x = -126;
         g_menu_en_track_cape_thor_captions[1].y = 58;
         g_menu_en_track_cape_thor_captions[1].font_index = 0;
@@ -380,7 +380,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_track_cape_thor_captions[2].field_0A = 16;
         g_menu_en_track_cape_thor_captions[2].field_0C = 128;
         /* record 2 */
-        g_menu_en_track_cape_thor_captions[2].text = g_FtCapeThorLabel;
+        g_menu_en_track_cape_thor_captions[2].text = g_menu_track_display_names[5];
         g_menu_en_track_cape_thor_captions[2].x = -126;
         g_menu_en_track_cape_thor_captions[2].y = 58;
         g_menu_en_track_cape_thor_captions[2].font_index = 4;
@@ -391,7 +391,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_track_cape_thor_captions[3].field_0A = 16;
         g_menu_en_track_cape_thor_captions[3].field_0C = 128;
         /* record 3 */
-        g_menu_en_track_cape_thor_captions[3].text = g_FtCapeThorLabel;
+        g_menu_en_track_cape_thor_captions[3].text = g_menu_track_display_names[5];
         g_menu_en_track_cape_thor_captions[3].x = -126;
         g_menu_en_track_cape_thor_captions[3].y = 58;
         g_menu_en_track_cape_thor_captions[3].font_index = 4;
@@ -400,7 +400,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 64) == 0) {
         g_menu_en_track_label_loaded_groups = (unsigned char)(initialized_groups | 64);
         /* record 0 */
-        g_menu_en_track_tokyo_bullet_captions[0].text = g_FtTokyoBulletLabel;
+        g_menu_en_track_tokyo_bullet_captions[0].text = g_menu_track_display_names[6];
         g_menu_en_track_tokyo_bullet_captions[0].x = -126;
         g_menu_en_track_tokyo_bullet_captions[0].y = 77;
         g_menu_en_track_tokyo_bullet_captions[0].font_index = 1;
@@ -411,7 +411,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_track_tokyo_bullet_captions[1].field_0A = 16;
         g_menu_en_track_tokyo_bullet_captions[1].field_0C = 128;
         /* record 1 */
-        g_menu_en_track_tokyo_bullet_captions[1].text = g_FtTokyoBulletLabel;
+        g_menu_en_track_tokyo_bullet_captions[1].text = g_menu_track_display_names[6];
         g_menu_en_track_tokyo_bullet_captions[1].x = -126;
         g_menu_en_track_tokyo_bullet_captions[1].y = 77;
         g_menu_en_track_tokyo_bullet_captions[1].font_index = 0;
@@ -422,7 +422,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_track_tokyo_bullet_captions[2].field_0A = 16;
         g_menu_en_track_tokyo_bullet_captions[2].field_0C = 128;
         /* record 2 */
-        g_menu_en_track_tokyo_bullet_captions[2].text = g_FtTokyoBulletLabel;
+        g_menu_en_track_tokyo_bullet_captions[2].text = g_menu_track_display_names[6];
         g_menu_en_track_tokyo_bullet_captions[2].x = -126;
         g_menu_en_track_tokyo_bullet_captions[2].y = 77;
         g_menu_en_track_tokyo_bullet_captions[2].font_index = 4;
@@ -433,7 +433,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_track_tokyo_bullet_captions[3].field_0A = 16;
         g_menu_en_track_tokyo_bullet_captions[3].field_0C = 128;
         /* record 3 */
-        g_menu_en_track_tokyo_bullet_captions[3].text = g_FtTokyoBulletLabel;
+        g_menu_en_track_tokyo_bullet_captions[3].text = g_menu_track_display_names[6];
         g_menu_en_track_tokyo_bullet_captions[3].x = -126;
         g_menu_en_track_tokyo_bullet_captions[3].y = 77;
         g_menu_en_track_tokyo_bullet_captions[3].font_index = 4;
@@ -442,7 +442,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 128) == 0) {
         g_menu_en_track_label_loaded_groups = (unsigned char)(initialized_groups | 128);
         /* record 0 */
-        g_menu_en_best_times_track_captions[2].text = g_FtMoosejawFallsLabel;
+        g_menu_en_best_times_track_captions[2].text = g_menu_track_display_names[7];
         g_menu_en_best_times_track_captions[2].x = -40;
         g_menu_en_best_times_track_captions[2].y = -67;
         g_menu_en_best_times_track_captions[2].font_index = 3;
@@ -453,7 +453,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_best_times_track_captions[3].field_0A = 16;
         g_menu_en_best_times_track_captions[3].field_0C = 128;
         /* record 1 */
-        g_menu_en_best_times_track_captions[3].text = g_FtMoosejawFallsLabel;
+        g_menu_en_best_times_track_captions[3].text = g_menu_track_display_names[7];
         g_menu_en_best_times_track_captions[3].x = -40;
         g_menu_en_best_times_track_captions[3].y = -67;
         g_menu_en_best_times_track_captions[3].font_index = 2;
@@ -464,7 +464,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_best_times_track_captions[4].field_0A = 16;
         g_menu_en_best_times_track_captions[4].field_0C = 128;
         /* record 2 */
-        g_menu_en_best_times_track_captions[4].text = g_FtGoldRushLabel;
+        g_menu_en_best_times_track_captions[4].text = g_menu_track_display_names[1];
         g_menu_en_best_times_track_captions[4].x = -40;
         g_menu_en_best_times_track_captions[4].y = -67;
         g_menu_en_best_times_track_captions[4].font_index = 3;
@@ -475,7 +475,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_best_times_track_captions[5].field_0A = 16;
         g_menu_en_best_times_track_captions[5].field_0C = 128;
         /* record 3 */
-        g_menu_en_best_times_track_captions[5].text = g_FtGoldRushLabel;
+        g_menu_en_best_times_track_captions[5].text = g_menu_track_display_names[1];
         g_menu_en_best_times_track_captions[5].x = -40;
         g_menu_en_best_times_track_captions[5].y = -67;
         g_menu_en_best_times_track_captions[5].font_index = 2;
@@ -486,7 +486,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_best_times_track_captions[6].field_0A = 16;
         g_menu_en_best_times_track_captions[6].field_0C = 128;
         /* record 4 */
-        g_menu_en_best_times_track_captions[6].text = g_FtSnakeIslandLabel;
+        g_menu_en_best_times_track_captions[6].text = g_menu_track_display_names[2];
         g_menu_en_best_times_track_captions[6].x = -40;
         g_menu_en_best_times_track_captions[6].y = -67;
         g_menu_en_best_times_track_captions[6].font_index = 3;
@@ -497,7 +497,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_best_times_track_captions[7].field_0A = 16;
         g_menu_en_best_times_track_captions[7].field_0C = 128;
         /* record 5 */
-        g_menu_en_best_times_track_captions[7].text = g_FtSnakeIslandLabel;
+        g_menu_en_best_times_track_captions[7].text = g_menu_track_display_names[2];
         g_menu_en_best_times_track_captions[7].x = -40;
         g_menu_en_best_times_track_captions[7].y = -67;
         g_menu_en_best_times_track_captions[7].font_index = 2;
@@ -508,7 +508,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_best_times_track_captions[8].field_0A = 16;
         g_menu_en_best_times_track_captions[8].field_0C = 128;
         /* record 6 */
-        g_menu_en_best_times_track_captions[8].text = g_FtLostRuinsLabel;
+        g_menu_en_best_times_track_captions[8].text = g_menu_track_display_names[3];
         g_menu_en_best_times_track_captions[8].x = -40;
         g_menu_en_best_times_track_captions[8].y = -67;
         g_menu_en_best_times_track_captions[8].font_index = 3;
@@ -519,7 +519,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_best_times_track_captions[9].field_0A = 16;
         g_menu_en_best_times_track_captions[9].field_0C = 128;
         /* record 7 */
-        g_menu_en_best_times_track_captions[9].text = g_FtLostRuinsLabel;
+        g_menu_en_best_times_track_captions[9].text = g_menu_track_display_names[3];
         g_menu_en_best_times_track_captions[9].x = -40;
         g_menu_en_best_times_track_captions[9].y = -67;
         g_menu_en_best_times_track_captions[9].font_index = 2;
@@ -530,7 +530,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_best_times_track_captions[10].field_0A = 16;
         g_menu_en_best_times_track_captions[10].field_0C = 128;
         /* record 8 */
-        g_menu_en_best_times_track_captions[10].text = g_FtYodelPeaksLabel;
+        g_menu_en_best_times_track_captions[10].text = g_menu_track_display_names[4];
         g_menu_en_best_times_track_captions[10].x = -40;
         g_menu_en_best_times_track_captions[10].y = -67;
         g_menu_en_best_times_track_captions[10].font_index = 3;
@@ -541,7 +541,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_best_times_track_captions[11].field_0A = 16;
         g_menu_en_best_times_track_captions[11].field_0C = 128;
         /* record 9 */
-        g_menu_en_best_times_track_captions[11].text = g_FtYodelPeaksLabel;
+        g_menu_en_best_times_track_captions[11].text = g_menu_track_display_names[4];
         g_menu_en_best_times_track_captions[11].x = -40;
         g_menu_en_best_times_track_captions[11].y = -67;
         g_menu_en_best_times_track_captions[11].font_index = 2;
@@ -552,7 +552,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_best_times_track_captions[12].field_0A = 16;
         g_menu_en_best_times_track_captions[12].field_0C = 128;
         /* record 10 */
-        g_menu_en_best_times_track_captions[12].text = g_FtCapeThorLabel;
+        g_menu_en_best_times_track_captions[12].text = g_menu_track_display_names[5];
         g_menu_en_best_times_track_captions[12].x = -40;
         g_menu_en_best_times_track_captions[12].y = -67;
         g_menu_en_best_times_track_captions[12].font_index = 3;
@@ -563,7 +563,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_best_times_track_captions[13].field_0A = 16;
         g_menu_en_best_times_track_captions[13].field_0C = 128;
         /* record 11 */
-        g_menu_en_best_times_track_captions[13].text = g_FtCapeThorLabel;
+        g_menu_en_best_times_track_captions[13].text = g_menu_track_display_names[5];
         g_menu_en_best_times_track_captions[13].x = -40;
         g_menu_en_best_times_track_captions[13].y = -67;
         g_menu_en_best_times_track_captions[13].font_index = 2;
@@ -574,7 +574,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_best_times_track_captions[14].field_0A = 16;
         g_menu_en_best_times_track_captions[14].field_0C = 128;
         /* record 12 */
-        g_menu_en_best_times_track_captions[14].text = g_FtTokyoBulletLabel;
+        g_menu_en_best_times_track_captions[14].text = g_menu_track_display_names[6];
         g_menu_en_best_times_track_captions[14].x = -40;
         g_menu_en_best_times_track_captions[14].y = -67;
         g_menu_en_best_times_track_captions[14].font_index = 3;
@@ -585,7 +585,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_en_best_times_track_captions[15].field_0A = 16;
         g_menu_en_best_times_track_captions[15].field_0C = 128;
         /* record 13 */
-        g_menu_en_best_times_track_captions[15].text = g_FtTokyoBulletLabel;
+        g_menu_en_best_times_track_captions[15].text = g_menu_track_display_names[6];
         g_menu_en_best_times_track_captions[15].x = -40;
         g_menu_en_best_times_track_captions[15].y = -67;
         g_menu_en_best_times_track_captions[15].font_index = 2;
@@ -596,7 +596,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 1) == 0) {
         g_menu_de_track_label_loaded_groups = (unsigned char)(initialized_groups | 1);
         /* record 0 */
-        g_menu_de_track_moosejaw_falls_captions[0].text = g_FtMoosejawFallsLabel;
+        g_menu_de_track_moosejaw_falls_captions[0].text = g_menu_track_display_names[7];
         g_menu_de_track_moosejaw_falls_captions[0].x = -126;
         g_menu_de_track_moosejaw_falls_captions[0].y = -37;
         g_menu_de_track_moosejaw_falls_captions[0].font_index = 1;
@@ -607,7 +607,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_track_moosejaw_falls_captions[1].field_0A = 16;
         g_menu_de_track_moosejaw_falls_captions[1].field_0C = 128;
         /* record 1 */
-        g_menu_de_track_moosejaw_falls_captions[1].text = g_FtMoosejawFallsLabel;
+        g_menu_de_track_moosejaw_falls_captions[1].text = g_menu_track_display_names[7];
         g_menu_de_track_moosejaw_falls_captions[1].x = -126;
         g_menu_de_track_moosejaw_falls_captions[1].y = -37;
         g_menu_de_track_moosejaw_falls_captions[1].font_index = 0;
@@ -618,7 +618,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_track_moosejaw_falls_captions[2].field_0A = 16;
         g_menu_de_track_moosejaw_falls_captions[2].field_0C = 128;
         /* record 2 */
-        g_menu_de_track_moosejaw_falls_captions[2].text = g_FtMoosejawFallsLabel;
+        g_menu_de_track_moosejaw_falls_captions[2].text = g_menu_track_display_names[7];
         g_menu_de_track_moosejaw_falls_captions[2].x = -126;
         g_menu_de_track_moosejaw_falls_captions[2].y = -37;
         g_menu_de_track_moosejaw_falls_captions[2].font_index = 4;
@@ -629,7 +629,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_track_moosejaw_falls_captions[3].field_0A = 16;
         g_menu_de_track_moosejaw_falls_captions[3].field_0C = 128;
         /* record 3 */
-        g_menu_de_track_moosejaw_falls_captions[3].text = g_FtMoosejawFallsLabel;
+        g_menu_de_track_moosejaw_falls_captions[3].text = g_menu_track_display_names[7];
         g_menu_de_track_moosejaw_falls_captions[3].x = -126;
         g_menu_de_track_moosejaw_falls_captions[3].y = -37;
         g_menu_de_track_moosejaw_falls_captions[3].font_index = 4;
@@ -638,7 +638,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 2) == 0) {
         g_menu_de_track_label_loaded_groups = (unsigned char)(initialized_groups | 2);
         /* record 0 */
-        g_menu_de_track_gold_rush_captions[0].text = g_FtGoldRushLabel;
+        g_menu_de_track_gold_rush_captions[0].text = g_menu_track_display_names[1];
         g_menu_de_track_gold_rush_captions[0].x = -126;
         g_menu_de_track_gold_rush_captions[0].y = -18;
         g_menu_de_track_gold_rush_captions[0].font_index = 1;
@@ -649,7 +649,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_track_gold_rush_captions[1].field_0A = 16;
         g_menu_de_track_gold_rush_captions[1].field_0C = 128;
         /* record 1 */
-        g_menu_de_track_gold_rush_captions[1].text = g_FtGoldRushLabel;
+        g_menu_de_track_gold_rush_captions[1].text = g_menu_track_display_names[1];
         g_menu_de_track_gold_rush_captions[1].x = -126;
         g_menu_de_track_gold_rush_captions[1].y = -18;
         g_menu_de_track_gold_rush_captions[1].font_index = 0;
@@ -660,7 +660,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_track_gold_rush_captions[2].field_0A = 16;
         g_menu_de_track_gold_rush_captions[2].field_0C = 128;
         /* record 2 */
-        g_menu_de_track_gold_rush_captions[2].text = g_FtGoldRushLabel;
+        g_menu_de_track_gold_rush_captions[2].text = g_menu_track_display_names[1];
         g_menu_de_track_gold_rush_captions[2].x = -126;
         g_menu_de_track_gold_rush_captions[2].y = -18;
         g_menu_de_track_gold_rush_captions[2].font_index = 4;
@@ -671,7 +671,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_track_gold_rush_captions[3].field_0A = 16;
         g_menu_de_track_gold_rush_captions[3].field_0C = 128;
         /* record 3 */
-        g_menu_de_track_gold_rush_captions[3].text = g_FtGoldRushLabel;
+        g_menu_de_track_gold_rush_captions[3].text = g_menu_track_display_names[1];
         g_menu_de_track_gold_rush_captions[3].x = -126;
         g_menu_de_track_gold_rush_captions[3].y = -18;
         g_menu_de_track_gold_rush_captions[3].font_index = 4;
@@ -680,7 +680,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 4) == 0) {
         g_menu_de_track_label_loaded_groups = (unsigned char)(initialized_groups | 4);
         /* record 0 */
-        g_menu_de_track_snake_island_captions[0].text = g_FtSnakeIslandLabel;
+        g_menu_de_track_snake_island_captions[0].text = g_menu_track_display_names[2];
         g_menu_de_track_snake_island_captions[0].x = -126;
         g_menu_de_track_snake_island_captions[0].y = 1;
         g_menu_de_track_snake_island_captions[0].font_index = 1;
@@ -691,7 +691,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_track_snake_island_captions[1].field_0A = 16;
         g_menu_de_track_snake_island_captions[1].field_0C = 128;
         /* record 1 */
-        g_menu_de_track_snake_island_captions[1].text = g_FtSnakeIslandLabel;
+        g_menu_de_track_snake_island_captions[1].text = g_menu_track_display_names[2];
         g_menu_de_track_snake_island_captions[1].x = -126;
         g_menu_de_track_snake_island_captions[1].y = 1;
         g_menu_de_track_snake_island_captions[1].font_index = 0;
@@ -702,7 +702,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_track_snake_island_captions[2].field_0A = 16;
         g_menu_de_track_snake_island_captions[2].field_0C = 128;
         /* record 2 */
-        g_menu_de_track_snake_island_captions[2].text = g_FtSnakeIslandLabel;
+        g_menu_de_track_snake_island_captions[2].text = g_menu_track_display_names[2];
         g_menu_de_track_snake_island_captions[2].x = -126;
         g_menu_de_track_snake_island_captions[2].y = 1;
         g_menu_de_track_snake_island_captions[2].font_index = 4;
@@ -713,7 +713,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_track_snake_island_captions[3].field_0A = 16;
         g_menu_de_track_snake_island_captions[3].field_0C = 128;
         /* record 3 */
-        g_menu_de_track_snake_island_captions[3].text = g_FtSnakeIslandLabel;
+        g_menu_de_track_snake_island_captions[3].text = g_menu_track_display_names[2];
         g_menu_de_track_snake_island_captions[3].x = -126;
         g_menu_de_track_snake_island_captions[3].y = 1;
         g_menu_de_track_snake_island_captions[3].font_index = 4;
@@ -722,7 +722,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 8) == 0) {
         g_menu_de_track_label_loaded_groups = (unsigned char)(initialized_groups | 8);
         /* record 0 */
-        g_menu_de_track_lost_ruins_captions[0].text = g_FtLostRuinsLabel;
+        g_menu_de_track_lost_ruins_captions[0].text = g_menu_track_display_names[3];
         g_menu_de_track_lost_ruins_captions[0].x = -126;
         g_menu_de_track_lost_ruins_captions[0].y = 20;
         g_menu_de_track_lost_ruins_captions[0].font_index = 1;
@@ -733,7 +733,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_track_lost_ruins_captions[1].field_0A = 16;
         g_menu_de_track_lost_ruins_captions[1].field_0C = 128;
         /* record 1 */
-        g_menu_de_track_lost_ruins_captions[1].text = g_FtLostRuinsLabel;
+        g_menu_de_track_lost_ruins_captions[1].text = g_menu_track_display_names[3];
         g_menu_de_track_lost_ruins_captions[1].x = -126;
         g_menu_de_track_lost_ruins_captions[1].y = 20;
         g_menu_de_track_lost_ruins_captions[1].font_index = 0;
@@ -744,7 +744,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_track_lost_ruins_captions[2].field_0A = 16;
         g_menu_de_track_lost_ruins_captions[2].field_0C = 128;
         /* record 2 */
-        g_menu_de_track_lost_ruins_captions[2].text = g_FtLostRuinsLabel;
+        g_menu_de_track_lost_ruins_captions[2].text = g_menu_track_display_names[3];
         g_menu_de_track_lost_ruins_captions[2].x = -126;
         g_menu_de_track_lost_ruins_captions[2].y = 20;
         g_menu_de_track_lost_ruins_captions[2].font_index = 4;
@@ -755,7 +755,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_track_lost_ruins_captions[3].field_0A = 16;
         g_menu_de_track_lost_ruins_captions[3].field_0C = 128;
         /* record 3 */
-        g_menu_de_track_lost_ruins_captions[3].text = g_FtLostRuinsLabel;
+        g_menu_de_track_lost_ruins_captions[3].text = g_menu_track_display_names[3];
         g_menu_de_track_lost_ruins_captions[3].x = -126;
         g_menu_de_track_lost_ruins_captions[3].y = 20;
         g_menu_de_track_lost_ruins_captions[3].font_index = 4;
@@ -763,7 +763,7 @@ int ft_app_initialize_track_label_record_banks(void)
     initialized_groups = g_menu_de_track_label_loaded_groups;
     if ((initialized_groups & 16) == 0) {
         g_menu_de_track_label_loaded_groups = (unsigned char)(initialized_groups | 16);
-        g_menu_de_track_yodel_peaks_captions[0].text = g_FtYodelPeaksLabel;
+        g_menu_de_track_yodel_peaks_captions[0].text = g_menu_track_display_names[4];
         g_menu_de_track_yodel_peaks_captions[0].x = -126;
         g_menu_de_track_yodel_peaks_captions[0].y = 39;
         g_menu_de_track_yodel_peaks_captions[1].field_04 = -142;
@@ -772,7 +772,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_track_yodel_peaks_captions[1].field_06 = 39;
         g_menu_de_track_yodel_peaks_captions[1].field_08 = 16;
         g_menu_de_track_yodel_peaks_captions[1].field_0A = 16;
-        g_menu_de_track_yodel_peaks_captions[1].text = g_FtYodelPeaksLabel;
+        g_menu_de_track_yodel_peaks_captions[1].text = g_menu_track_display_names[4];
         g_menu_de_track_yodel_peaks_captions[1].field_0C = 128;
         g_menu_de_track_yodel_peaks_captions[1].x = -126;
         g_menu_de_track_yodel_peaks_captions[1].y = 39;
@@ -783,7 +783,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_track_yodel_peaks_captions[2].field_08 = 16;
         g_menu_de_track_yodel_peaks_captions[2].field_0A = 16;
         g_menu_de_track_yodel_peaks_captions[2].field_04 = -142;
-        g_menu_de_track_yodel_peaks_captions[2].text = g_FtYodelPeaksLabel;
+        g_menu_de_track_yodel_peaks_captions[2].text = g_menu_track_display_names[4];
         g_menu_de_track_yodel_peaks_captions[2].x = -126;
         g_menu_de_track_yodel_peaks_captions[2].y = 39;
         g_menu_de_track_yodel_peaks_captions[2].font_index = 4;
@@ -793,7 +793,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_track_yodel_peaks_captions[3].field_08 = 16;
         g_menu_de_track_yodel_peaks_captions[3].field_0A = 16;
         g_menu_de_track_yodel_peaks_captions[3].field_0C = 128;
-        g_menu_de_track_yodel_peaks_captions[3].text = g_FtYodelPeaksLabel;
+        g_menu_de_track_yodel_peaks_captions[3].text = g_menu_track_display_names[4];
         g_menu_de_track_yodel_peaks_captions[3].x = -126;
         g_menu_de_track_yodel_peaks_captions[3].y = 39;
         g_menu_de_track_yodel_peaks_captions[3].font_index = 4;
@@ -802,7 +802,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 32) == 0) {
         g_menu_de_track_label_loaded_groups = (unsigned char)(initialized_groups | 32);
         /* record 0 */
-        g_menu_de_track_cape_thor_captions[0].text = g_FtCapeThorLabel;
+        g_menu_de_track_cape_thor_captions[0].text = g_menu_track_display_names[5];
         g_menu_de_track_cape_thor_captions[0].x = -126;
         g_menu_de_track_cape_thor_captions[0].y = 58;
         g_menu_de_track_cape_thor_captions[0].font_index = 1;
@@ -813,7 +813,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_track_cape_thor_captions[1].field_0A = 16;
         g_menu_de_track_cape_thor_captions[1].field_0C = 128;
         /* record 1 */
-        g_menu_de_track_cape_thor_captions[1].text = g_FtCapeThorLabel;
+        g_menu_de_track_cape_thor_captions[1].text = g_menu_track_display_names[5];
         g_menu_de_track_cape_thor_captions[1].x = -126;
         g_menu_de_track_cape_thor_captions[1].y = 58;
         g_menu_de_track_cape_thor_captions[1].font_index = 0;
@@ -824,7 +824,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_track_cape_thor_captions[2].field_0A = 16;
         g_menu_de_track_cape_thor_captions[2].field_0C = 128;
         /* record 2 */
-        g_menu_de_track_cape_thor_captions[2].text = g_FtCapeThorLabel;
+        g_menu_de_track_cape_thor_captions[2].text = g_menu_track_display_names[5];
         g_menu_de_track_cape_thor_captions[2].x = -126;
         g_menu_de_track_cape_thor_captions[2].y = 58;
         g_menu_de_track_cape_thor_captions[2].font_index = 4;
@@ -835,7 +835,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_track_cape_thor_captions[3].field_0A = 16;
         g_menu_de_track_cape_thor_captions[3].field_0C = 128;
         /* record 3 */
-        g_menu_de_track_cape_thor_captions[3].text = g_FtCapeThorLabel;
+        g_menu_de_track_cape_thor_captions[3].text = g_menu_track_display_names[5];
         g_menu_de_track_cape_thor_captions[3].x = -126;
         g_menu_de_track_cape_thor_captions[3].y = 58;
         g_menu_de_track_cape_thor_captions[3].font_index = 4;
@@ -844,7 +844,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 64) == 0) {
         g_menu_de_track_label_loaded_groups = (unsigned char)(initialized_groups | 64);
         /* record 0 */
-        g_menu_de_track_tokyo_bullet_captions[0].text = g_FtTokyoBulletLabel;
+        g_menu_de_track_tokyo_bullet_captions[0].text = g_menu_track_display_names[6];
         g_menu_de_track_tokyo_bullet_captions[0].x = -126;
         g_menu_de_track_tokyo_bullet_captions[0].y = 77;
         g_menu_de_track_tokyo_bullet_captions[0].font_index = 1;
@@ -855,7 +855,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_track_tokyo_bullet_captions[1].field_0A = 16;
         g_menu_de_track_tokyo_bullet_captions[1].field_0C = 128;
         /* record 1 */
-        g_menu_de_track_tokyo_bullet_captions[1].text = g_FtTokyoBulletLabel;
+        g_menu_de_track_tokyo_bullet_captions[1].text = g_menu_track_display_names[6];
         g_menu_de_track_tokyo_bullet_captions[1].x = -126;
         g_menu_de_track_tokyo_bullet_captions[1].y = 77;
         g_menu_de_track_tokyo_bullet_captions[1].font_index = 0;
@@ -866,7 +866,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_track_tokyo_bullet_captions[2].field_0A = 16;
         g_menu_de_track_tokyo_bullet_captions[2].field_0C = 128;
         /* record 2 */
-        g_menu_de_track_tokyo_bullet_captions[2].text = g_FtTokyoBulletLabel;
+        g_menu_de_track_tokyo_bullet_captions[2].text = g_menu_track_display_names[6];
         g_menu_de_track_tokyo_bullet_captions[2].x = -126;
         g_menu_de_track_tokyo_bullet_captions[2].y = 77;
         g_menu_de_track_tokyo_bullet_captions[2].font_index = 4;
@@ -877,7 +877,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_track_tokyo_bullet_captions[3].field_0A = 16;
         g_menu_de_track_tokyo_bullet_captions[3].field_0C = 128;
         /* record 3 */
-        g_menu_de_track_tokyo_bullet_captions[3].text = g_FtTokyoBulletLabel;
+        g_menu_de_track_tokyo_bullet_captions[3].text = g_menu_track_display_names[6];
         g_menu_de_track_tokyo_bullet_captions[3].x = -126;
         g_menu_de_track_tokyo_bullet_captions[3].y = 77;
         g_menu_de_track_tokyo_bullet_captions[3].font_index = 4;
@@ -886,7 +886,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 128) == 0) {
         g_menu_de_track_label_loaded_groups = (unsigned char)(initialized_groups | 128);
         /* record 0 */
-        g_menu_de_best_times_track_captions[2].text = g_FtMoosejawFallAbbreviationLabel;
+        g_menu_de_best_times_track_captions[2].text = g_menu_track_display_names[0];
         g_menu_de_best_times_track_captions[2].x = -18;
         g_menu_de_best_times_track_captions[2].y = -67;
         g_menu_de_best_times_track_captions[2].font_index = 3;
@@ -897,7 +897,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_best_times_track_captions[3].field_0A = 16;
         g_menu_de_best_times_track_captions[3].field_0C = 128;
         /* record 1 */
-        g_menu_de_best_times_track_captions[3].text = g_FtMoosejawFallAbbreviationLabel;
+        g_menu_de_best_times_track_captions[3].text = g_menu_track_display_names[0];
         g_menu_de_best_times_track_captions[3].x = -18;
         g_menu_de_best_times_track_captions[3].y = -67;
         g_menu_de_best_times_track_captions[3].font_index = 2;
@@ -908,7 +908,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_best_times_track_captions[4].field_0A = 16;
         g_menu_de_best_times_track_captions[4].field_0C = 128;
         /* record 2 */
-        g_menu_de_best_times_track_captions[4].text = g_FtGoldRushLabel;
+        g_menu_de_best_times_track_captions[4].text = g_menu_track_display_names[1];
         g_menu_de_best_times_track_captions[4].x = -18;
         g_menu_de_best_times_track_captions[4].y = -67;
         g_menu_de_best_times_track_captions[4].font_index = 3;
@@ -919,7 +919,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_best_times_track_captions[5].field_0A = 16;
         g_menu_de_best_times_track_captions[5].field_0C = 128;
         /* record 3 */
-        g_menu_de_best_times_track_captions[5].text = g_FtGoldRushLabel;
+        g_menu_de_best_times_track_captions[5].text = g_menu_track_display_names[1];
         g_menu_de_best_times_track_captions[5].x = -18;
         g_menu_de_best_times_track_captions[5].y = -67;
         g_menu_de_best_times_track_captions[5].font_index = 2;
@@ -930,7 +930,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_best_times_track_captions[6].field_0A = 16;
         g_menu_de_best_times_track_captions[6].field_0C = 128;
         /* record 4 */
-        g_menu_de_best_times_track_captions[6].text = g_FtSnakeIslandLabel;
+        g_menu_de_best_times_track_captions[6].text = g_menu_track_display_names[2];
         g_menu_de_best_times_track_captions[6].x = -18;
         g_menu_de_best_times_track_captions[6].y = -67;
         g_menu_de_best_times_track_captions[6].font_index = 3;
@@ -941,7 +941,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_best_times_track_captions[7].field_0A = 16;
         g_menu_de_best_times_track_captions[7].field_0C = 128;
         /* record 5 */
-        g_menu_de_best_times_track_captions[7].text = g_FtSnakeIslandLabel;
+        g_menu_de_best_times_track_captions[7].text = g_menu_track_display_names[2];
         g_menu_de_best_times_track_captions[7].x = -18;
         g_menu_de_best_times_track_captions[7].y = -67;
         g_menu_de_best_times_track_captions[7].font_index = 2;
@@ -952,7 +952,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_best_times_track_captions[8].field_0A = 16;
         g_menu_de_best_times_track_captions[8].field_0C = 128;
         /* record 6 */
-        g_menu_de_best_times_track_captions[8].text = g_FtLostRuinsLabel;
+        g_menu_de_best_times_track_captions[8].text = g_menu_track_display_names[3];
         g_menu_de_best_times_track_captions[8].x = -18;
         g_menu_de_best_times_track_captions[8].y = -67;
         g_menu_de_best_times_track_captions[8].font_index = 3;
@@ -963,7 +963,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_best_times_track_captions[9].field_0A = 16;
         g_menu_de_best_times_track_captions[9].field_0C = 128;
         /* record 7 */
-        g_menu_de_best_times_track_captions[9].text = g_FtLostRuinsLabel;
+        g_menu_de_best_times_track_captions[9].text = g_menu_track_display_names[3];
         g_menu_de_best_times_track_captions[9].x = -18;
         g_menu_de_best_times_track_captions[9].y = -67;
         g_menu_de_best_times_track_captions[9].font_index = 2;
@@ -974,7 +974,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_best_times_track_captions[10].field_0A = 16;
         g_menu_de_best_times_track_captions[10].field_0C = 128;
         /* record 8 */
-        g_menu_de_best_times_track_captions[10].text = g_FtYodelPeaksLabel;
+        g_menu_de_best_times_track_captions[10].text = g_menu_track_display_names[4];
         g_menu_de_best_times_track_captions[10].x = -18;
         g_menu_de_best_times_track_captions[10].y = -67;
         g_menu_de_best_times_track_captions[10].font_index = 3;
@@ -985,7 +985,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_best_times_track_captions[11].field_0A = 16;
         g_menu_de_best_times_track_captions[11].field_0C = 128;
         /* record 9 */
-        g_menu_de_best_times_track_captions[11].text = g_FtYodelPeaksLabel;
+        g_menu_de_best_times_track_captions[11].text = g_menu_track_display_names[4];
         g_menu_de_best_times_track_captions[11].x = -18;
         g_menu_de_best_times_track_captions[11].y = -67;
         g_menu_de_best_times_track_captions[11].font_index = 2;
@@ -996,7 +996,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_best_times_track_captions[12].field_0A = 16;
         g_menu_de_best_times_track_captions[12].field_0C = 128;
         /* record 10 */
-        g_menu_de_best_times_track_captions[12].text = g_FtCapeThorLabel;
+        g_menu_de_best_times_track_captions[12].text = g_menu_track_display_names[5];
         g_menu_de_best_times_track_captions[12].x = -18;
         g_menu_de_best_times_track_captions[12].y = -67;
         g_menu_de_best_times_track_captions[12].font_index = 3;
@@ -1007,7 +1007,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_best_times_track_captions[13].field_0A = 16;
         g_menu_de_best_times_track_captions[13].field_0C = 128;
         /* record 11 */
-        g_menu_de_best_times_track_captions[13].text = g_FtCapeThorLabel;
+        g_menu_de_best_times_track_captions[13].text = g_menu_track_display_names[5];
         g_menu_de_best_times_track_captions[13].x = -18;
         g_menu_de_best_times_track_captions[13].y = -67;
         g_menu_de_best_times_track_captions[13].font_index = 2;
@@ -1018,7 +1018,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_best_times_track_captions[14].field_0A = 16;
         g_menu_de_best_times_track_captions[14].field_0C = 128;
         /* record 12 */
-        g_menu_de_best_times_track_captions[14].text = g_FtTokyoBulletLabel;
+        g_menu_de_best_times_track_captions[14].text = g_menu_track_display_names[6];
         g_menu_de_best_times_track_captions[14].x = -18;
         g_menu_de_best_times_track_captions[14].y = -67;
         g_menu_de_best_times_track_captions[14].font_index = 3;
@@ -1029,7 +1029,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_de_best_times_track_captions[15].field_0A = 16;
         g_menu_de_best_times_track_captions[15].field_0C = 128;
         /* record 13 */
-        g_menu_de_best_times_track_captions[15].text = g_FtTokyoBulletLabel;
+        g_menu_de_best_times_track_captions[15].text = g_menu_track_display_names[6];
         g_menu_de_best_times_track_captions[15].x = -18;
         g_menu_de_best_times_track_captions[15].y = -67;
         g_menu_de_best_times_track_captions[15].font_index = 2;
@@ -1040,7 +1040,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 1) == 0) {
         g_menu_it_track_label_loaded_groups = (unsigned char)(initialized_groups | 1);
         /* Store order measured against the original /G5 scheduling of this group. */
-        g_menu_it_track_moosejaw_falls_captions[0].text = g_FtMoosejawFallsLabel;
+        g_menu_it_track_moosejaw_falls_captions[0].text = g_menu_track_display_names[7];
         g_menu_it_track_moosejaw_falls_captions[1].field_08 = 16;
         g_menu_it_track_moosejaw_falls_captions[0].y = -37;
         g_menu_it_track_moosejaw_falls_captions[1].field_06 = -37;
@@ -1050,7 +1050,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_track_moosejaw_falls_captions[1].field_0A = 16;
         g_menu_it_track_moosejaw_falls_captions[0].font_index = 1;
         g_menu_it_track_moosejaw_falls_captions[0].x = -126;
-        g_menu_it_track_moosejaw_falls_captions[1].text = g_FtMoosejawFallsLabel;
+        g_menu_it_track_moosejaw_falls_captions[1].text = g_menu_track_display_names[7];
         g_menu_it_track_moosejaw_falls_captions[1].x = -126;
         g_menu_it_track_moosejaw_falls_captions[1].y = -37;
         g_menu_it_track_moosejaw_falls_captions[2].field_00 = 0;
@@ -1060,7 +1060,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_track_moosejaw_falls_captions[2].field_08 = 16;
         g_menu_it_track_moosejaw_falls_captions[2].field_0A = 16;
         g_menu_it_track_moosejaw_falls_captions[1].font_index = 0;
-        g_menu_it_track_moosejaw_falls_captions[2].text = g_FtMoosejawFallsLabel;
+        g_menu_it_track_moosejaw_falls_captions[2].text = g_menu_track_display_names[7];
         g_menu_it_track_moosejaw_falls_captions[2].x = -126;
         g_menu_it_track_moosejaw_falls_captions[2].y = -37;
         g_menu_it_track_moosejaw_falls_captions[2].font_index = 4;
@@ -1070,7 +1070,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_track_moosejaw_falls_captions[3].field_08 = 16;
         g_menu_it_track_moosejaw_falls_captions[3].field_0A = 16;
         g_menu_it_track_moosejaw_falls_captions[3].field_0C = 128;
-        g_menu_it_track_moosejaw_falls_captions[3].text = g_FtMoosejawFallsLabel;
+        g_menu_it_track_moosejaw_falls_captions[3].text = g_menu_track_display_names[7];
         g_menu_it_track_moosejaw_falls_captions[3].x = -126;
         g_menu_it_track_moosejaw_falls_captions[3].font_index = 4;
         g_menu_it_track_moosejaw_falls_captions[3].y = -37;
@@ -1079,7 +1079,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 2) == 0) {
         g_menu_it_track_label_loaded_groups = (unsigned char)(initialized_groups | 2);
         /* record 0 */
-        g_menu_it_track_gold_rush_captions[0].text = g_FtGoldRushLabel;
+        g_menu_it_track_gold_rush_captions[0].text = g_menu_track_display_names[1];
         g_menu_it_track_gold_rush_captions[0].x = -126;
         g_menu_it_track_gold_rush_captions[0].y = -18;
         g_menu_it_track_gold_rush_captions[0].font_index = 1;
@@ -1090,7 +1090,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_track_gold_rush_captions[1].field_0A = 16;
         g_menu_it_track_gold_rush_captions[1].field_0C = 128;
         /* record 1 */
-        g_menu_it_track_gold_rush_captions[1].text = g_FtGoldRushLabel;
+        g_menu_it_track_gold_rush_captions[1].text = g_menu_track_display_names[1];
         g_menu_it_track_gold_rush_captions[1].x = -126;
         g_menu_it_track_gold_rush_captions[1].y = -18;
         g_menu_it_track_gold_rush_captions[1].font_index = 0;
@@ -1101,7 +1101,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_track_gold_rush_captions[2].field_0A = 16;
         g_menu_it_track_gold_rush_captions[2].field_0C = 128;
         /* record 2 */
-        g_menu_it_track_gold_rush_captions[2].text = g_FtGoldRushLabel;
+        g_menu_it_track_gold_rush_captions[2].text = g_menu_track_display_names[1];
         g_menu_it_track_gold_rush_captions[2].x = -126;
         g_menu_it_track_gold_rush_captions[2].y = -18;
         g_menu_it_track_gold_rush_captions[2].font_index = 4;
@@ -1112,7 +1112,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_track_gold_rush_captions[3].field_0A = 16;
         g_menu_it_track_gold_rush_captions[3].field_0C = 128;
         /* record 3 */
-        g_menu_it_track_gold_rush_captions[3].text = g_FtGoldRushLabel;
+        g_menu_it_track_gold_rush_captions[3].text = g_menu_track_display_names[1];
         g_menu_it_track_gold_rush_captions[3].x = -126;
         g_menu_it_track_gold_rush_captions[3].y = -18;
         g_menu_it_track_gold_rush_captions[3].font_index = 4;
@@ -1121,7 +1121,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 4) == 0) {
         g_menu_it_track_label_loaded_groups = (unsigned char)(initialized_groups | 4);
         /* record 0 */
-        g_menu_it_track_snake_island_captions[0].text = g_FtSnakeIslandLabel;
+        g_menu_it_track_snake_island_captions[0].text = g_menu_track_display_names[2];
         g_menu_it_track_snake_island_captions[0].x = -126;
         g_menu_it_track_snake_island_captions[0].y = 1;
         g_menu_it_track_snake_island_captions[0].font_index = 1;
@@ -1132,7 +1132,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_track_snake_island_captions[1].field_0A = 16;
         g_menu_it_track_snake_island_captions[1].field_0C = 128;
         /* record 1 */
-        g_menu_it_track_snake_island_captions[1].text = g_FtSnakeIslandLabel;
+        g_menu_it_track_snake_island_captions[1].text = g_menu_track_display_names[2];
         g_menu_it_track_snake_island_captions[1].x = -126;
         g_menu_it_track_snake_island_captions[1].y = 1;
         g_menu_it_track_snake_island_captions[1].font_index = 0;
@@ -1143,7 +1143,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_track_snake_island_captions[2].field_0A = 16;
         g_menu_it_track_snake_island_captions[2].field_0C = 128;
         /* record 2 */
-        g_menu_it_track_snake_island_captions[2].text = g_FtSnakeIslandLabel;
+        g_menu_it_track_snake_island_captions[2].text = g_menu_track_display_names[2];
         g_menu_it_track_snake_island_captions[2].x = -126;
         g_menu_it_track_snake_island_captions[2].y = 1;
         g_menu_it_track_snake_island_captions[2].font_index = 4;
@@ -1154,7 +1154,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_track_snake_island_captions[3].field_0A = 16;
         g_menu_it_track_snake_island_captions[3].field_0C = 128;
         /* record 3 */
-        g_menu_it_track_snake_island_captions[3].text = g_FtSnakeIslandLabel;
+        g_menu_it_track_snake_island_captions[3].text = g_menu_track_display_names[2];
         g_menu_it_track_snake_island_captions[3].x = -126;
         g_menu_it_track_snake_island_captions[3].y = 1;
         g_menu_it_track_snake_island_captions[3].font_index = 4;
@@ -1163,7 +1163,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 8) == 0) {
         g_menu_it_track_label_loaded_groups = (unsigned char)(initialized_groups | 8);
         /* record 0 */
-        g_menu_it_track_lost_ruins_captions[0].text = g_FtLostRuinsLabel;
+        g_menu_it_track_lost_ruins_captions[0].text = g_menu_track_display_names[3];
         g_menu_it_track_lost_ruins_captions[0].x = -126;
         g_menu_it_track_lost_ruins_captions[0].y = 20;
         g_menu_it_track_lost_ruins_captions[0].font_index = 1;
@@ -1174,7 +1174,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_track_lost_ruins_captions[1].field_0A = 16;
         g_menu_it_track_lost_ruins_captions[1].field_0C = 128;
         /* record 1 */
-        g_menu_it_track_lost_ruins_captions[1].text = g_FtLostRuinsLabel;
+        g_menu_it_track_lost_ruins_captions[1].text = g_menu_track_display_names[3];
         g_menu_it_track_lost_ruins_captions[1].x = -126;
         g_menu_it_track_lost_ruins_captions[1].y = 20;
         g_menu_it_track_lost_ruins_captions[1].font_index = 0;
@@ -1185,7 +1185,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_track_lost_ruins_captions[2].field_0A = 16;
         g_menu_it_track_lost_ruins_captions[2].field_0C = 128;
         /* record 2 */
-        g_menu_it_track_lost_ruins_captions[2].text = g_FtLostRuinsLabel;
+        g_menu_it_track_lost_ruins_captions[2].text = g_menu_track_display_names[3];
         g_menu_it_track_lost_ruins_captions[2].x = -126;
         g_menu_it_track_lost_ruins_captions[2].y = 20;
         g_menu_it_track_lost_ruins_captions[2].font_index = 4;
@@ -1196,7 +1196,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_track_lost_ruins_captions[3].field_0A = 16;
         g_menu_it_track_lost_ruins_captions[3].field_0C = 128;
         /* record 3 */
-        g_menu_it_track_lost_ruins_captions[3].text = g_FtLostRuinsLabel;
+        g_menu_it_track_lost_ruins_captions[3].text = g_menu_track_display_names[3];
         g_menu_it_track_lost_ruins_captions[3].x = -126;
         g_menu_it_track_lost_ruins_captions[3].y = 20;
         g_menu_it_track_lost_ruins_captions[3].font_index = 4;
@@ -1205,7 +1205,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 16) == 0) {
         g_menu_it_track_label_loaded_groups = (unsigned char)(initialized_groups | 16);
         /* record 0 */
-        g_menu_it_track_yodel_peaks_captions[0].text = g_FtYodelPeaksLabel;
+        g_menu_it_track_yodel_peaks_captions[0].text = g_menu_track_display_names[4];
         g_menu_it_track_yodel_peaks_captions[0].x = -126;
         g_menu_it_track_yodel_peaks_captions[0].y = 39;
         g_menu_it_track_yodel_peaks_captions[0].font_index = 1;
@@ -1216,7 +1216,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_track_yodel_peaks_captions[1].field_0A = 16;
         g_menu_it_track_yodel_peaks_captions[1].field_0C = 128;
         /* record 1 */
-        g_menu_it_track_yodel_peaks_captions[1].text = g_FtYodelPeaksLabel;
+        g_menu_it_track_yodel_peaks_captions[1].text = g_menu_track_display_names[4];
         g_menu_it_track_yodel_peaks_captions[1].x = -126;
         g_menu_it_track_yodel_peaks_captions[1].y = 39;
         g_menu_it_track_yodel_peaks_captions[1].font_index = 0;
@@ -1227,7 +1227,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_track_yodel_peaks_captions[2].field_0A = 16;
         g_menu_it_track_yodel_peaks_captions[2].field_0C = 128;
         /* record 2 */
-        g_menu_it_track_yodel_peaks_captions[2].text = g_FtYodelPeaksLabel;
+        g_menu_it_track_yodel_peaks_captions[2].text = g_menu_track_display_names[4];
         g_menu_it_track_yodel_peaks_captions[2].x = -126;
         g_menu_it_track_yodel_peaks_captions[2].y = 39;
         g_menu_it_track_yodel_peaks_captions[2].font_index = 4;
@@ -1238,7 +1238,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_track_yodel_peaks_captions[3].field_0A = 16;
         g_menu_it_track_yodel_peaks_captions[3].field_0C = 128;
         /* record 3 */
-        g_menu_it_track_yodel_peaks_captions[3].text = g_FtYodelPeaksLabel;
+        g_menu_it_track_yodel_peaks_captions[3].text = g_menu_track_display_names[4];
         g_menu_it_track_yodel_peaks_captions[3].x = -126;
         g_menu_it_track_yodel_peaks_captions[3].y = 39;
         g_menu_it_track_yodel_peaks_captions[3].font_index = 4;
@@ -1246,14 +1246,14 @@ int ft_app_initialize_track_label_record_banks(void)
     initialized_groups = g_menu_it_track_label_loaded_groups;
     if ((initialized_groups & 32) == 0) {
         g_menu_it_track_label_loaded_groups = (unsigned char)(initialized_groups | 32);
-        g_menu_it_track_cape_thor_captions[0].text = g_FtCapeThorLabel;
+        g_menu_it_track_cape_thor_captions[0].text = g_menu_track_display_names[5];
         g_menu_it_track_cape_thor_captions[0].x = -126;
         g_menu_it_track_cape_thor_captions[0].y = 58;
         g_menu_it_track_cape_thor_captions[1].field_06 = 58;
         g_menu_it_track_cape_thor_captions[1].field_00 = 0;
         g_menu_it_track_cape_thor_captions[1].field_0C = 128;
         g_menu_it_track_cape_thor_captions[1].field_08 = 16;
-        g_menu_it_track_cape_thor_captions[1].text = g_FtCapeThorLabel;
+        g_menu_it_track_cape_thor_captions[1].text = g_menu_track_display_names[5];
         g_menu_it_track_cape_thor_captions[1].x = -126;
         g_menu_it_track_cape_thor_captions[1].field_0A = 16;
         g_menu_it_track_cape_thor_captions[1].field_04 = -142;
@@ -1266,7 +1266,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_track_cape_thor_captions[2].field_08 = 16;
         g_menu_it_track_cape_thor_captions[1].font_index = 0;
         g_menu_it_track_cape_thor_captions[2].field_0C = 128;
-        g_menu_it_track_cape_thor_captions[2].text = g_FtCapeThorLabel;
+        g_menu_it_track_cape_thor_captions[2].text = g_menu_track_display_names[5];
         g_menu_it_track_cape_thor_captions[2].x = -126;
         g_menu_it_track_cape_thor_captions[2].y = 58;
         g_menu_it_track_cape_thor_captions[2].font_index = 4;
@@ -1276,7 +1276,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_track_cape_thor_captions[3].field_08 = 16;
         g_menu_it_track_cape_thor_captions[3].field_0A = 16;
         g_menu_it_track_cape_thor_captions[3].field_0C = 128;
-        g_menu_it_track_cape_thor_captions[3].text = g_FtCapeThorLabel;
+        g_menu_it_track_cape_thor_captions[3].text = g_menu_track_display_names[5];
         g_menu_it_track_cape_thor_captions[3].x = -126;
         g_menu_it_track_cape_thor_captions[3].y = 58;
         g_menu_it_track_cape_thor_captions[3].font_index = 4;
@@ -1285,7 +1285,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 64) == 0) {
         g_menu_it_track_label_loaded_groups = (unsigned char)(initialized_groups | 64);
         /* record 0 */
-        g_menu_it_track_tokyo_bullet_captions[0].text = g_FtTokyoBulletLabel;
+        g_menu_it_track_tokyo_bullet_captions[0].text = g_menu_track_display_names[6];
         g_menu_it_track_tokyo_bullet_captions[0].x = -126;
         g_menu_it_track_tokyo_bullet_captions[0].y = 77;
         g_menu_it_track_tokyo_bullet_captions[0].font_index = 1;
@@ -1296,7 +1296,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_track_tokyo_bullet_captions[1].field_0A = 16;
         g_menu_it_track_tokyo_bullet_captions[1].field_0C = 128;
         /* record 1 */
-        g_menu_it_track_tokyo_bullet_captions[1].text = g_FtTokyoBulletLabel;
+        g_menu_it_track_tokyo_bullet_captions[1].text = g_menu_track_display_names[6];
         g_menu_it_track_tokyo_bullet_captions[1].x = -126;
         g_menu_it_track_tokyo_bullet_captions[1].y = 77;
         g_menu_it_track_tokyo_bullet_captions[1].font_index = 0;
@@ -1307,7 +1307,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_track_tokyo_bullet_captions[2].field_0A = 16;
         g_menu_it_track_tokyo_bullet_captions[2].field_0C = 128;
         /* record 2 */
-        g_menu_it_track_tokyo_bullet_captions[2].text = g_FtTokyoBulletLabel;
+        g_menu_it_track_tokyo_bullet_captions[2].text = g_menu_track_display_names[6];
         g_menu_it_track_tokyo_bullet_captions[2].x = -126;
         g_menu_it_track_tokyo_bullet_captions[2].y = 77;
         g_menu_it_track_tokyo_bullet_captions[2].font_index = 4;
@@ -1318,7 +1318,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_track_tokyo_bullet_captions[3].field_0A = 16;
         g_menu_it_track_tokyo_bullet_captions[3].field_0C = 128;
         /* record 3 */
-        g_menu_it_track_tokyo_bullet_captions[3].text = g_FtTokyoBulletLabel;
+        g_menu_it_track_tokyo_bullet_captions[3].text = g_menu_track_display_names[6];
         g_menu_it_track_tokyo_bullet_captions[3].x = -126;
         g_menu_it_track_tokyo_bullet_captions[3].y = 77;
         g_menu_it_track_tokyo_bullet_captions[3].font_index = 4;
@@ -1327,7 +1327,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 128) == 0) {
         g_menu_it_track_label_loaded_groups = (unsigned char)(initialized_groups | 128);
         /* record 0 */
-        g_menu_it_best_times_track_captions[2].text = g_FtMoosejawFallsLabel;
+        g_menu_it_best_times_track_captions[2].text = g_menu_track_display_names[7];
         g_menu_it_best_times_track_captions[2].x = -40;
         g_menu_it_best_times_track_captions[2].y = -67;
         g_menu_it_best_times_track_captions[2].font_index = 3;
@@ -1338,7 +1338,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_best_times_track_captions[3].field_0A = 16;
         g_menu_it_best_times_track_captions[3].field_0C = 128;
         /* record 1 */
-        g_menu_it_best_times_track_captions[3].text = g_FtMoosejawFallsLabel;
+        g_menu_it_best_times_track_captions[3].text = g_menu_track_display_names[7];
         g_menu_it_best_times_track_captions[3].x = -40;
         g_menu_it_best_times_track_captions[3].y = -67;
         g_menu_it_best_times_track_captions[3].font_index = 2;
@@ -1349,7 +1349,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_best_times_track_captions[4].field_0A = 16;
         g_menu_it_best_times_track_captions[4].field_0C = 128;
         /* record 2 */
-        g_menu_it_best_times_track_captions[4].text = g_FtGoldRushLabel;
+        g_menu_it_best_times_track_captions[4].text = g_menu_track_display_names[1];
         g_menu_it_best_times_track_captions[4].x = -40;
         g_menu_it_best_times_track_captions[4].y = -67;
         g_menu_it_best_times_track_captions[4].font_index = 3;
@@ -1360,7 +1360,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_best_times_track_captions[5].field_0A = 16;
         g_menu_it_best_times_track_captions[5].field_0C = 128;
         /* record 3 */
-        g_menu_it_best_times_track_captions[5].text = g_FtGoldRushLabel;
+        g_menu_it_best_times_track_captions[5].text = g_menu_track_display_names[1];
         g_menu_it_best_times_track_captions[5].x = -40;
         g_menu_it_best_times_track_captions[5].y = -67;
         g_menu_it_best_times_track_captions[5].font_index = 2;
@@ -1371,7 +1371,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_best_times_track_captions[6].field_0A = 16;
         g_menu_it_best_times_track_captions[6].field_0C = 128;
         /* record 4 */
-        g_menu_it_best_times_track_captions[6].text = g_FtSnakeIslandLabel;
+        g_menu_it_best_times_track_captions[6].text = g_menu_track_display_names[2];
         g_menu_it_best_times_track_captions[6].x = -40;
         g_menu_it_best_times_track_captions[6].y = -67;
         g_menu_it_best_times_track_captions[6].font_index = 3;
@@ -1382,7 +1382,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_best_times_track_captions[7].field_0A = 16;
         g_menu_it_best_times_track_captions[7].field_0C = 128;
         /* record 5 */
-        g_menu_it_best_times_track_captions[7].text = g_FtSnakeIslandLabel;
+        g_menu_it_best_times_track_captions[7].text = g_menu_track_display_names[2];
         g_menu_it_best_times_track_captions[7].x = -40;
         g_menu_it_best_times_track_captions[7].y = -67;
         g_menu_it_best_times_track_captions[7].font_index = 2;
@@ -1393,7 +1393,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_best_times_track_captions[8].field_0A = 16;
         g_menu_it_best_times_track_captions[8].field_0C = 128;
         /* record 6 */
-        g_menu_it_best_times_track_captions[8].text = g_FtLostRuinsLabel;
+        g_menu_it_best_times_track_captions[8].text = g_menu_track_display_names[3];
         g_menu_it_best_times_track_captions[8].x = -40;
         g_menu_it_best_times_track_captions[8].y = -67;
         g_menu_it_best_times_track_captions[8].font_index = 3;
@@ -1404,7 +1404,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_best_times_track_captions[9].field_0A = 16;
         g_menu_it_best_times_track_captions[9].field_0C = 128;
         /* record 7 */
-        g_menu_it_best_times_track_captions[9].text = g_FtLostRuinsLabel;
+        g_menu_it_best_times_track_captions[9].text = g_menu_track_display_names[3];
         g_menu_it_best_times_track_captions[9].x = -40;
         g_menu_it_best_times_track_captions[9].y = -67;
         g_menu_it_best_times_track_captions[9].font_index = 2;
@@ -1415,7 +1415,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_best_times_track_captions[10].field_0A = 16;
         g_menu_it_best_times_track_captions[10].field_0C = 128;
         /* record 8 */
-        g_menu_it_best_times_track_captions[10].text = g_FtYodelPeaksLabel;
+        g_menu_it_best_times_track_captions[10].text = g_menu_track_display_names[4];
         g_menu_it_best_times_track_captions[10].x = -40;
         g_menu_it_best_times_track_captions[10].y = -67;
         g_menu_it_best_times_track_captions[10].font_index = 3;
@@ -1426,7 +1426,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_best_times_track_captions[11].field_0A = 16;
         g_menu_it_best_times_track_captions[11].field_0C = 128;
         /* record 9 */
-        g_menu_it_best_times_track_captions[11].text = g_FtYodelPeaksLabel;
+        g_menu_it_best_times_track_captions[11].text = g_menu_track_display_names[4];
         g_menu_it_best_times_track_captions[11].x = -40;
         g_menu_it_best_times_track_captions[11].y = -67;
         g_menu_it_best_times_track_captions[11].font_index = 2;
@@ -1437,7 +1437,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_best_times_track_captions[12].field_0A = 16;
         g_menu_it_best_times_track_captions[12].field_0C = 128;
         /* record 10 */
-        g_menu_it_best_times_track_captions[12].text = g_FtCapeThorLabel;
+        g_menu_it_best_times_track_captions[12].text = g_menu_track_display_names[5];
         g_menu_it_best_times_track_captions[12].x = -40;
         g_menu_it_best_times_track_captions[12].y = -67;
         g_menu_it_best_times_track_captions[12].font_index = 3;
@@ -1448,7 +1448,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_best_times_track_captions[13].field_0A = 16;
         g_menu_it_best_times_track_captions[13].field_0C = 128;
         /* record 11 */
-        g_menu_it_best_times_track_captions[13].text = g_FtCapeThorLabel;
+        g_menu_it_best_times_track_captions[13].text = g_menu_track_display_names[5];
         g_menu_it_best_times_track_captions[13].x = -40;
         g_menu_it_best_times_track_captions[13].y = -67;
         g_menu_it_best_times_track_captions[13].font_index = 2;
@@ -1459,7 +1459,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_best_times_track_captions[14].field_0A = 16;
         g_menu_it_best_times_track_captions[14].field_0C = 128;
         /* record 12 */
-        g_menu_it_best_times_track_captions[14].text = g_FtTokyoBulletLabel;
+        g_menu_it_best_times_track_captions[14].text = g_menu_track_display_names[6];
         g_menu_it_best_times_track_captions[14].x = -40;
         g_menu_it_best_times_track_captions[14].y = -67;
         g_menu_it_best_times_track_captions[14].font_index = 3;
@@ -1470,7 +1470,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_it_best_times_track_captions[15].field_0A = 16;
         g_menu_it_best_times_track_captions[15].field_0C = 128;
         /* record 13 */
-        g_menu_it_best_times_track_captions[15].text = g_FtTokyoBulletLabel;
+        g_menu_it_best_times_track_captions[15].text = g_menu_track_display_names[6];
         g_menu_it_best_times_track_captions[15].x = -40;
         g_menu_it_best_times_track_captions[15].y = -67;
         g_menu_it_best_times_track_captions[15].font_index = 2;
@@ -1481,7 +1481,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 1) == 0) {
         g_menu_es_track_label_loaded_groups = (unsigned char)(initialized_groups | 1);
         /* record 0 */
-        g_menu_es_track_moosejaw_falls_captions[0].text = g_FtMoosejawFallsLabel;
+        g_menu_es_track_moosejaw_falls_captions[0].text = g_menu_track_display_names[7];
         g_menu_es_track_moosejaw_falls_captions[0].x = -126;
         g_menu_es_track_moosejaw_falls_captions[0].y = -37;
         g_menu_es_track_moosejaw_falls_captions[0].font_index = 1;
@@ -1492,7 +1492,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_track_moosejaw_falls_captions[1].field_0A = 16;
         g_menu_es_track_moosejaw_falls_captions[1].field_0C = 128;
         /* record 1 */
-        g_menu_es_track_moosejaw_falls_captions[1].text = g_FtMoosejawFallsLabel;
+        g_menu_es_track_moosejaw_falls_captions[1].text = g_menu_track_display_names[7];
         g_menu_es_track_moosejaw_falls_captions[1].x = -126;
         g_menu_es_track_moosejaw_falls_captions[1].y = -37;
         g_menu_es_track_moosejaw_falls_captions[1].font_index = 0;
@@ -1503,7 +1503,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_track_moosejaw_falls_captions[2].field_0A = 16;
         g_menu_es_track_moosejaw_falls_captions[2].field_0C = 128;
         /* record 2 */
-        g_menu_es_track_moosejaw_falls_captions[2].text = g_FtMoosejawFallsLabel;
+        g_menu_es_track_moosejaw_falls_captions[2].text = g_menu_track_display_names[7];
         g_menu_es_track_moosejaw_falls_captions[2].x = -126;
         g_menu_es_track_moosejaw_falls_captions[2].y = -37;
         g_menu_es_track_moosejaw_falls_captions[2].font_index = 4;
@@ -1514,7 +1514,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_track_moosejaw_falls_captions[3].field_0A = 16;
         g_menu_es_track_moosejaw_falls_captions[3].field_0C = 128;
         /* record 3 */
-        g_menu_es_track_moosejaw_falls_captions[3].text = g_FtMoosejawFallsLabel;
+        g_menu_es_track_moosejaw_falls_captions[3].text = g_menu_track_display_names[7];
         g_menu_es_track_moosejaw_falls_captions[3].x = -126;
         g_menu_es_track_moosejaw_falls_captions[3].y = -37;
         g_menu_es_track_moosejaw_falls_captions[3].font_index = 4;
@@ -1522,7 +1522,7 @@ int ft_app_initialize_track_label_record_banks(void)
     initialized_groups = g_menu_es_track_label_loaded_groups;
     if ((initialized_groups & 2) == 0) {
         g_menu_es_track_label_loaded_groups = (unsigned char)(initialized_groups | 2);
-        g_menu_es_track_gold_rush_captions[0].text = g_FtGoldRushLabel;
+        g_menu_es_track_gold_rush_captions[0].text = g_menu_track_display_names[1];
         g_menu_es_track_gold_rush_captions[0].x = -126;
         g_menu_es_track_gold_rush_captions[0].font_index = 1;
         g_menu_es_track_gold_rush_captions[1].field_08 = 16;
@@ -1532,7 +1532,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_track_gold_rush_captions[1].field_06 = -18;
         g_menu_es_track_gold_rush_captions[1].y = -18;
         g_menu_es_track_gold_rush_captions[1].field_0C = 128;
-        g_menu_es_track_gold_rush_captions[1].text = g_FtGoldRushLabel;
+        g_menu_es_track_gold_rush_captions[1].text = g_menu_track_display_names[1];
         g_menu_es_track_gold_rush_captions[1].x = -126;
         g_menu_es_track_gold_rush_captions[1].field_0A = 16;
         g_menu_es_track_gold_rush_captions[1].font_index = 0;
@@ -1542,7 +1542,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_track_gold_rush_captions[2].y = -18;
         g_menu_es_track_gold_rush_captions[2].field_0A = 16;
         g_menu_es_track_gold_rush_captions[2].field_06 = -18;
-        g_menu_es_track_gold_rush_captions[2].text = g_FtGoldRushLabel;
+        g_menu_es_track_gold_rush_captions[2].text = g_menu_track_display_names[1];
         g_menu_es_track_gold_rush_captions[2].field_0C = 128;
         g_menu_es_track_gold_rush_captions[2].x = -126;
         g_menu_es_track_gold_rush_captions[3].y = -18;
@@ -1552,7 +1552,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_track_gold_rush_captions[3].field_0A = 16;
         g_menu_es_track_gold_rush_captions[2].font_index = 4;
         g_menu_es_track_gold_rush_captions[3].field_0C = 128;
-        g_menu_es_track_gold_rush_captions[3].text = g_FtGoldRushLabel;
+        g_menu_es_track_gold_rush_captions[3].text = g_menu_track_display_names[1];
         g_menu_es_track_gold_rush_captions[3].x = -126;
         g_menu_es_track_gold_rush_captions[3].field_08 = 16;
         g_menu_es_track_gold_rush_captions[3].font_index = 4;
@@ -1561,7 +1561,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 4) == 0) {
         g_menu_es_track_label_loaded_groups = (unsigned char)(initialized_groups | 4);
         /* record 0 */
-        g_menu_es_track_snake_island_captions[0].text = g_FtSnakeIslandLabel;
+        g_menu_es_track_snake_island_captions[0].text = g_menu_track_display_names[2];
         g_menu_es_track_snake_island_captions[0].x = -126;
         g_menu_es_track_snake_island_captions[0].y = 1;
         g_menu_es_track_snake_island_captions[0].font_index = 1;
@@ -1572,7 +1572,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_track_snake_island_captions[1].field_0A = 16;
         g_menu_es_track_snake_island_captions[1].field_0C = 128;
         /* record 1 */
-        g_menu_es_track_snake_island_captions[1].text = g_FtSnakeIslandLabel;
+        g_menu_es_track_snake_island_captions[1].text = g_menu_track_display_names[2];
         g_menu_es_track_snake_island_captions[1].x = -126;
         g_menu_es_track_snake_island_captions[1].y = 1;
         g_menu_es_track_snake_island_captions[1].font_index = 0;
@@ -1583,7 +1583,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_track_snake_island_captions[2].field_0A = 16;
         g_menu_es_track_snake_island_captions[2].field_0C = 128;
         /* record 2 */
-        g_menu_es_track_snake_island_captions[2].text = g_FtSnakeIslandLabel;
+        g_menu_es_track_snake_island_captions[2].text = g_menu_track_display_names[2];
         g_menu_es_track_snake_island_captions[2].x = -126;
         g_menu_es_track_snake_island_captions[2].y = 1;
         g_menu_es_track_snake_island_captions[2].font_index = 4;
@@ -1594,7 +1594,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_track_snake_island_captions[3].field_0A = 16;
         g_menu_es_track_snake_island_captions[3].field_0C = 128;
         /* record 3 */
-        g_menu_es_track_snake_island_captions[3].text = g_FtSnakeIslandLabel;
+        g_menu_es_track_snake_island_captions[3].text = g_menu_track_display_names[2];
         g_menu_es_track_snake_island_captions[3].x = -126;
         g_menu_es_track_snake_island_captions[3].y = 1;
         g_menu_es_track_snake_island_captions[3].font_index = 4;
@@ -1603,7 +1603,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 8) == 0) {
         g_menu_es_track_label_loaded_groups = (unsigned char)(initialized_groups | 8);
         /* record 0 */
-        g_menu_es_track_lost_ruins_captions[0].text = g_FtLostRuinsLabel;
+        g_menu_es_track_lost_ruins_captions[0].text = g_menu_track_display_names[3];
         g_menu_es_track_lost_ruins_captions[0].x = -126;
         g_menu_es_track_lost_ruins_captions[0].y = 20;
         g_menu_es_track_lost_ruins_captions[0].font_index = 1;
@@ -1614,7 +1614,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_track_lost_ruins_captions[1].field_0A = 16;
         g_menu_es_track_lost_ruins_captions[1].field_0C = 128;
         /* record 1 */
-        g_menu_es_track_lost_ruins_captions[1].text = g_FtLostRuinsLabel;
+        g_menu_es_track_lost_ruins_captions[1].text = g_menu_track_display_names[3];
         g_menu_es_track_lost_ruins_captions[1].x = -126;
         g_menu_es_track_lost_ruins_captions[1].y = 20;
         g_menu_es_track_lost_ruins_captions[1].font_index = 0;
@@ -1625,7 +1625,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_track_lost_ruins_captions[2].field_0A = 16;
         g_menu_es_track_lost_ruins_captions[2].field_0C = 128;
         /* record 2 */
-        g_menu_es_track_lost_ruins_captions[2].text = g_FtLostRuinsLabel;
+        g_menu_es_track_lost_ruins_captions[2].text = g_menu_track_display_names[3];
         g_menu_es_track_lost_ruins_captions[2].x = -126;
         g_menu_es_track_lost_ruins_captions[2].y = 20;
         g_menu_es_track_lost_ruins_captions[2].font_index = 4;
@@ -1636,7 +1636,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_track_lost_ruins_captions[3].field_0A = 16;
         g_menu_es_track_lost_ruins_captions[3].field_0C = 128;
         /* record 3 */
-        g_menu_es_track_lost_ruins_captions[3].text = g_FtLostRuinsLabel;
+        g_menu_es_track_lost_ruins_captions[3].text = g_menu_track_display_names[3];
         g_menu_es_track_lost_ruins_captions[3].x = -126;
         g_menu_es_track_lost_ruins_captions[3].y = 20;
         g_menu_es_track_lost_ruins_captions[3].font_index = 4;
@@ -1645,7 +1645,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 16) == 0) {
         g_menu_es_track_label_loaded_groups = (unsigned char)(initialized_groups | 16);
         /* record 0 */
-        g_menu_es_track_yodel_peaks_captions[0].text = g_FtYodelPeaksLabel;
+        g_menu_es_track_yodel_peaks_captions[0].text = g_menu_track_display_names[4];
         g_menu_es_track_yodel_peaks_captions[0].x = -126;
         g_menu_es_track_yodel_peaks_captions[0].y = 39;
         g_menu_es_track_yodel_peaks_captions[0].font_index = 1;
@@ -1656,7 +1656,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_track_yodel_peaks_captions[1].field_0A = 16;
         g_menu_es_track_yodel_peaks_captions[1].field_0C = 128;
         /* record 1 */
-        g_menu_es_track_yodel_peaks_captions[1].text = g_FtYodelPeaksLabel;
+        g_menu_es_track_yodel_peaks_captions[1].text = g_menu_track_display_names[4];
         g_menu_es_track_yodel_peaks_captions[1].x = -126;
         g_menu_es_track_yodel_peaks_captions[1].y = 39;
         g_menu_es_track_yodel_peaks_captions[1].font_index = 0;
@@ -1667,7 +1667,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_track_yodel_peaks_captions[2].field_0A = 16;
         g_menu_es_track_yodel_peaks_captions[2].field_0C = 128;
         /* record 2 */
-        g_menu_es_track_yodel_peaks_captions[2].text = g_FtYodelPeaksLabel;
+        g_menu_es_track_yodel_peaks_captions[2].text = g_menu_track_display_names[4];
         g_menu_es_track_yodel_peaks_captions[2].x = -126;
         g_menu_es_track_yodel_peaks_captions[2].y = 39;
         g_menu_es_track_yodel_peaks_captions[2].font_index = 4;
@@ -1678,7 +1678,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_track_yodel_peaks_captions[3].field_0A = 16;
         g_menu_es_track_yodel_peaks_captions[3].field_0C = 128;
         /* record 3 */
-        g_menu_es_track_yodel_peaks_captions[3].text = g_FtYodelPeaksLabel;
+        g_menu_es_track_yodel_peaks_captions[3].text = g_menu_track_display_names[4];
         g_menu_es_track_yodel_peaks_captions[3].x = -126;
         g_menu_es_track_yodel_peaks_captions[3].y = 39;
         g_menu_es_track_yodel_peaks_captions[3].font_index = 4;
@@ -1687,7 +1687,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 32) == 0) {
         g_menu_es_track_label_loaded_groups = (unsigned char)(initialized_groups | 32);
         /* record 0 */
-        g_menu_es_track_cape_thor_captions[0].text = g_FtCapeThorLabel;
+        g_menu_es_track_cape_thor_captions[0].text = g_menu_track_display_names[5];
         g_menu_es_track_cape_thor_captions[0].x = -126;
         g_menu_es_track_cape_thor_captions[0].y = 58;
         g_menu_es_track_cape_thor_captions[0].font_index = 1;
@@ -1698,7 +1698,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_track_cape_thor_captions[1].field_0A = 16;
         g_menu_es_track_cape_thor_captions[1].field_0C = 128;
         /* record 1 */
-        g_menu_es_track_cape_thor_captions[1].text = g_FtCapeThorLabel;
+        g_menu_es_track_cape_thor_captions[1].text = g_menu_track_display_names[5];
         g_menu_es_track_cape_thor_captions[1].x = -126;
         g_menu_es_track_cape_thor_captions[1].y = 58;
         g_menu_es_track_cape_thor_captions[1].font_index = 0;
@@ -1709,7 +1709,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_track_cape_thor_captions[2].field_0A = 16;
         g_menu_es_track_cape_thor_captions[2].field_0C = 128;
         /* record 2 */
-        g_menu_es_track_cape_thor_captions[2].text = g_FtCapeThorLabel;
+        g_menu_es_track_cape_thor_captions[2].text = g_menu_track_display_names[5];
         g_menu_es_track_cape_thor_captions[2].x = -126;
         g_menu_es_track_cape_thor_captions[2].y = 58;
         g_menu_es_track_cape_thor_captions[2].font_index = 4;
@@ -1720,7 +1720,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_track_cape_thor_captions[3].field_0A = 16;
         g_menu_es_track_cape_thor_captions[3].field_0C = 128;
         /* record 3 */
-        g_menu_es_track_cape_thor_captions[3].text = g_FtCapeThorLabel;
+        g_menu_es_track_cape_thor_captions[3].text = g_menu_track_display_names[5];
         g_menu_es_track_cape_thor_captions[3].x = -126;
         g_menu_es_track_cape_thor_captions[3].y = 58;
         g_menu_es_track_cape_thor_captions[3].font_index = 4;
@@ -1728,7 +1728,7 @@ int ft_app_initialize_track_label_record_banks(void)
     initialized_groups = g_menu_es_track_label_loaded_groups;
     if ((initialized_groups & 64) == 0) {
         g_menu_es_track_label_loaded_groups = (unsigned char)(initialized_groups | 64);
-        g_menu_es_track_tokyo_bullet_captions[0].text = g_FtTokyoBulletLabel;
+        g_menu_es_track_tokyo_bullet_captions[0].text = g_menu_track_display_names[6];
         g_menu_es_track_tokyo_bullet_captions[0].x = -126;
         g_menu_es_track_tokyo_bullet_captions[0].y = 77;
         g_menu_es_track_tokyo_bullet_captions[1].x = -126;
@@ -1736,7 +1736,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_track_tokyo_bullet_captions[1].field_08 = 16;
         g_menu_es_track_tokyo_bullet_captions[1].field_0C = 128;
         g_menu_es_track_tokyo_bullet_captions[1].field_00 = 0;
-        g_menu_es_track_tokyo_bullet_captions[1].text = g_FtTokyoBulletLabel;
+        g_menu_es_track_tokyo_bullet_captions[1].text = g_menu_track_display_names[6];
         g_menu_es_track_tokyo_bullet_captions[0].font_index = 1;
         g_menu_es_track_tokyo_bullet_captions[1].field_0A = 16;
         g_menu_es_track_tokyo_bullet_captions[1].field_04 = -142;
@@ -1748,7 +1748,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_track_tokyo_bullet_captions[2].field_08 = 16;
         g_menu_es_track_tokyo_bullet_captions[2].field_0A = 16;
         g_menu_es_track_tokyo_bullet_captions[2].field_0C = 128;
-        g_menu_es_track_tokyo_bullet_captions[2].text = g_FtTokyoBulletLabel;
+        g_menu_es_track_tokyo_bullet_captions[2].text = g_menu_track_display_names[6];
         g_menu_es_track_tokyo_bullet_captions[2].x = -126;
         g_menu_es_track_tokyo_bullet_captions[2].y = 77;
         g_menu_es_track_tokyo_bullet_captions[2].font_index = 4;
@@ -1758,7 +1758,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_track_tokyo_bullet_captions[3].field_08 = 16;
         g_menu_es_track_tokyo_bullet_captions[3].field_0A = 16;
         g_menu_es_track_tokyo_bullet_captions[3].field_0C = 128;
-        g_menu_es_track_tokyo_bullet_captions[3].text = g_FtTokyoBulletLabel;
+        g_menu_es_track_tokyo_bullet_captions[3].text = g_menu_track_display_names[6];
         g_menu_es_track_tokyo_bullet_captions[3].x = -126;
         g_menu_es_track_tokyo_bullet_captions[3].y = 77;
         g_menu_es_track_tokyo_bullet_captions[3].font_index = 4;
@@ -1767,7 +1767,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 128) == 0) {
         g_menu_es_track_label_loaded_groups = (unsigned char)(initialized_groups | 128);
         /* record 0 */
-        g_menu_es_best_times_track_captions[2].text = g_FtMoosejawFallAbbreviationLabel;
+        g_menu_es_best_times_track_captions[2].text = g_menu_track_display_names[0];
         g_menu_es_best_times_track_captions[2].x = -26;
         g_menu_es_best_times_track_captions[2].y = -67;
         g_menu_es_best_times_track_captions[2].font_index = 3;
@@ -1778,7 +1778,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_best_times_track_captions[3].field_0A = 16;
         g_menu_es_best_times_track_captions[3].field_0C = 128;
         /* record 1 */
-        g_menu_es_best_times_track_captions[3].text = g_FtMoosejawFallAbbreviationLabel;
+        g_menu_es_best_times_track_captions[3].text = g_menu_track_display_names[0];
         g_menu_es_best_times_track_captions[3].x = -26;
         g_menu_es_best_times_track_captions[3].y = -67;
         g_menu_es_best_times_track_captions[3].font_index = 2;
@@ -1789,7 +1789,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_best_times_track_captions[4].field_0A = 16;
         g_menu_es_best_times_track_captions[4].field_0C = 128;
         /* record 2 */
-        g_menu_es_best_times_track_captions[4].text = g_FtGoldRushLabel;
+        g_menu_es_best_times_track_captions[4].text = g_menu_track_display_names[1];
         g_menu_es_best_times_track_captions[4].x = -26;
         g_menu_es_best_times_track_captions[4].y = -67;
         g_menu_es_best_times_track_captions[4].font_index = 3;
@@ -1800,7 +1800,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_best_times_track_captions[5].field_0A = 16;
         g_menu_es_best_times_track_captions[5].field_0C = 128;
         /* record 3 */
-        g_menu_es_best_times_track_captions[5].text = g_FtGoldRushLabel;
+        g_menu_es_best_times_track_captions[5].text = g_menu_track_display_names[1];
         g_menu_es_best_times_track_captions[5].x = -26;
         g_menu_es_best_times_track_captions[5].y = -67;
         g_menu_es_best_times_track_captions[5].font_index = 2;
@@ -1811,7 +1811,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_best_times_track_captions[6].field_0A = 16;
         g_menu_es_best_times_track_captions[6].field_0C = 128;
         /* record 4 */
-        g_menu_es_best_times_track_captions[6].text = g_FtSnakeIslandLabel;
+        g_menu_es_best_times_track_captions[6].text = g_menu_track_display_names[2];
         g_menu_es_best_times_track_captions[6].x = -26;
         g_menu_es_best_times_track_captions[6].y = -67;
         g_menu_es_best_times_track_captions[6].font_index = 3;
@@ -1822,7 +1822,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_best_times_track_captions[7].field_0A = 16;
         g_menu_es_best_times_track_captions[7].field_0C = 128;
         /* record 5 */
-        g_menu_es_best_times_track_captions[7].text = g_FtSnakeIslandLabel;
+        g_menu_es_best_times_track_captions[7].text = g_menu_track_display_names[2];
         g_menu_es_best_times_track_captions[7].x = -26;
         g_menu_es_best_times_track_captions[7].y = -67;
         g_menu_es_best_times_track_captions[7].font_index = 2;
@@ -1833,7 +1833,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_best_times_track_captions[8].field_0A = 16;
         g_menu_es_best_times_track_captions[8].field_0C = 128;
         /* record 6 */
-        g_menu_es_best_times_track_captions[8].text = g_FtLostRuinsLabel;
+        g_menu_es_best_times_track_captions[8].text = g_menu_track_display_names[3];
         g_menu_es_best_times_track_captions[8].x = -26;
         g_menu_es_best_times_track_captions[8].y = -67;
         g_menu_es_best_times_track_captions[8].font_index = 3;
@@ -1844,7 +1844,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_best_times_track_captions[9].field_0A = 16;
         g_menu_es_best_times_track_captions[9].field_0C = 128;
         /* record 7 */
-        g_menu_es_best_times_track_captions[9].text = g_FtLostRuinsLabel;
+        g_menu_es_best_times_track_captions[9].text = g_menu_track_display_names[3];
         g_menu_es_best_times_track_captions[9].x = -26;
         g_menu_es_best_times_track_captions[9].y = -67;
         g_menu_es_best_times_track_captions[9].font_index = 2;
@@ -1855,7 +1855,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_best_times_track_captions[10].field_0A = 16;
         g_menu_es_best_times_track_captions[10].field_0C = 128;
         /* record 8 */
-        g_menu_es_best_times_track_captions[10].text = g_FtYodelPeaksLabel;
+        g_menu_es_best_times_track_captions[10].text = g_menu_track_display_names[4];
         g_menu_es_best_times_track_captions[10].x = -26;
         g_menu_es_best_times_track_captions[10].y = -67;
         g_menu_es_best_times_track_captions[10].font_index = 3;
@@ -1866,7 +1866,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_best_times_track_captions[11].field_0A = 16;
         g_menu_es_best_times_track_captions[11].field_0C = 128;
         /* record 9 */
-        g_menu_es_best_times_track_captions[11].text = g_FtYodelPeaksLabel;
+        g_menu_es_best_times_track_captions[11].text = g_menu_track_display_names[4];
         g_menu_es_best_times_track_captions[11].x = -26;
         g_menu_es_best_times_track_captions[11].y = -67;
         g_menu_es_best_times_track_captions[11].font_index = 2;
@@ -1877,7 +1877,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_best_times_track_captions[12].field_0A = 16;
         g_menu_es_best_times_track_captions[12].field_0C = 128;
         /* record 10 */
-        g_menu_es_best_times_track_captions[12].text = g_FtCapeThorLabel;
+        g_menu_es_best_times_track_captions[12].text = g_menu_track_display_names[5];
         g_menu_es_best_times_track_captions[12].x = -26;
         g_menu_es_best_times_track_captions[12].y = -67;
         g_menu_es_best_times_track_captions[12].font_index = 3;
@@ -1888,7 +1888,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_best_times_track_captions[13].field_0A = 16;
         g_menu_es_best_times_track_captions[13].field_0C = 128;
         /* record 11 */
-        g_menu_es_best_times_track_captions[13].text = g_FtCapeThorLabel;
+        g_menu_es_best_times_track_captions[13].text = g_menu_track_display_names[5];
         g_menu_es_best_times_track_captions[13].x = -26;
         g_menu_es_best_times_track_captions[13].y = -67;
         g_menu_es_best_times_track_captions[13].font_index = 2;
@@ -1899,7 +1899,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_best_times_track_captions[14].field_0A = 16;
         g_menu_es_best_times_track_captions[14].field_0C = 128;
         /* record 12 */
-        g_menu_es_best_times_track_captions[14].text = g_FtTokyoBulletLabel;
+        g_menu_es_best_times_track_captions[14].text = g_menu_track_display_names[6];
         g_menu_es_best_times_track_captions[14].x = -26;
         g_menu_es_best_times_track_captions[14].y = -67;
         g_menu_es_best_times_track_captions[14].font_index = 3;
@@ -1910,7 +1910,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_es_best_times_track_captions[15].field_0A = 16;
         g_menu_es_best_times_track_captions[15].field_0C = 128;
         /* record 13 */
-        g_menu_es_best_times_track_captions[15].text = g_FtTokyoBulletLabel;
+        g_menu_es_best_times_track_captions[15].text = g_menu_track_display_names[6];
         g_menu_es_best_times_track_captions[15].x = -26;
         g_menu_es_best_times_track_captions[15].y = -67;
         g_menu_es_best_times_track_captions[15].font_index = 2;
@@ -1921,7 +1921,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 1) == 0) {
         g_menu_sv_track_label_loaded_groups = (unsigned char)(initialized_groups | 1);
         /* record 0 */
-        g_menu_sv_track_moosejaw_falls_captions[0].text = g_FtMoosejawFallsLabel;
+        g_menu_sv_track_moosejaw_falls_captions[0].text = g_menu_track_display_names[7];
         g_menu_sv_track_moosejaw_falls_captions[0].x = -126;
         g_menu_sv_track_moosejaw_falls_captions[0].y = -37;
         g_menu_sv_track_moosejaw_falls_captions[0].font_index = 1;
@@ -1932,7 +1932,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_track_moosejaw_falls_captions[1].field_0A = 16;
         g_menu_sv_track_moosejaw_falls_captions[1].field_0C = 128;
         /* record 1 */
-        g_menu_sv_track_moosejaw_falls_captions[1].text = g_FtMoosejawFallsLabel;
+        g_menu_sv_track_moosejaw_falls_captions[1].text = g_menu_track_display_names[7];
         g_menu_sv_track_moosejaw_falls_captions[1].x = -126;
         g_menu_sv_track_moosejaw_falls_captions[1].y = -37;
         g_menu_sv_track_moosejaw_falls_captions[1].font_index = 0;
@@ -1943,7 +1943,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_track_moosejaw_falls_captions[2].field_0A = 16;
         g_menu_sv_track_moosejaw_falls_captions[2].field_0C = 128;
         /* record 2 */
-        g_menu_sv_track_moosejaw_falls_captions[2].text = g_FtMoosejawFallsLabel;
+        g_menu_sv_track_moosejaw_falls_captions[2].text = g_menu_track_display_names[7];
         g_menu_sv_track_moosejaw_falls_captions[2].x = -126;
         g_menu_sv_track_moosejaw_falls_captions[2].y = -37;
         g_menu_sv_track_moosejaw_falls_captions[2].font_index = 4;
@@ -1954,7 +1954,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_track_moosejaw_falls_captions[3].field_0A = 16;
         g_menu_sv_track_moosejaw_falls_captions[3].field_0C = 128;
         /* record 3 */
-        g_menu_sv_track_moosejaw_falls_captions[3].text = g_FtMoosejawFallsLabel;
+        g_menu_sv_track_moosejaw_falls_captions[3].text = g_menu_track_display_names[7];
         g_menu_sv_track_moosejaw_falls_captions[3].x = -126;
         g_menu_sv_track_moosejaw_falls_captions[3].y = -37;
         g_menu_sv_track_moosejaw_falls_captions[3].font_index = 4;
@@ -1963,7 +1963,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 2) == 0) {
         g_menu_sv_track_label_loaded_groups = (unsigned char)(initialized_groups | 2);
         /* record 0 */
-        g_menu_sv_track_gold_rush_captions[0].text = g_FtGoldRushLabel;
+        g_menu_sv_track_gold_rush_captions[0].text = g_menu_track_display_names[1];
         g_menu_sv_track_gold_rush_captions[0].x = -126;
         g_menu_sv_track_gold_rush_captions[0].y = -18;
         g_menu_sv_track_gold_rush_captions[0].font_index = 1;
@@ -1974,7 +1974,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_track_gold_rush_captions[1].field_0A = 16;
         g_menu_sv_track_gold_rush_captions[1].field_0C = 128;
         /* record 1 */
-        g_menu_sv_track_gold_rush_captions[1].text = g_FtGoldRushLabel;
+        g_menu_sv_track_gold_rush_captions[1].text = g_menu_track_display_names[1];
         g_menu_sv_track_gold_rush_captions[1].x = -126;
         g_menu_sv_track_gold_rush_captions[1].y = -18;
         g_menu_sv_track_gold_rush_captions[1].font_index = 0;
@@ -1985,7 +1985,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_track_gold_rush_captions[2].field_0A = 16;
         g_menu_sv_track_gold_rush_captions[2].field_0C = 128;
         /* record 2 */
-        g_menu_sv_track_gold_rush_captions[2].text = g_FtGoldRushLabel;
+        g_menu_sv_track_gold_rush_captions[2].text = g_menu_track_display_names[1];
         g_menu_sv_track_gold_rush_captions[2].x = -126;
         g_menu_sv_track_gold_rush_captions[2].y = -18;
         g_menu_sv_track_gold_rush_captions[2].font_index = 4;
@@ -1996,7 +1996,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_track_gold_rush_captions[3].field_0A = 16;
         g_menu_sv_track_gold_rush_captions[3].field_0C = 128;
         /* record 3 */
-        g_menu_sv_track_gold_rush_captions[3].text = g_FtGoldRushLabel;
+        g_menu_sv_track_gold_rush_captions[3].text = g_menu_track_display_names[1];
         g_menu_sv_track_gold_rush_captions[3].x = -126;
         g_menu_sv_track_gold_rush_captions[3].y = -18;
         g_menu_sv_track_gold_rush_captions[3].font_index = 4;
@@ -2005,7 +2005,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 4) == 0) {
         g_menu_sv_track_label_loaded_groups = (unsigned char)(initialized_groups | 4);
         /* record 0 */
-        g_menu_sv_track_snake_island_captions[0].text = g_FtSnakeIslandLabel;
+        g_menu_sv_track_snake_island_captions[0].text = g_menu_track_display_names[2];
         g_menu_sv_track_snake_island_captions[0].x = -126;
         g_menu_sv_track_snake_island_captions[0].y = 1;
         g_menu_sv_track_snake_island_captions[0].font_index = 1;
@@ -2014,7 +2014,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_track_snake_island_captions[1].field_08 = 16;
         g_menu_sv_track_snake_island_captions[1].field_04 = -142;
         g_menu_sv_track_snake_island_captions[1].field_0A = 16;
-        g_menu_sv_track_snake_island_captions[1].text = g_FtSnakeIslandLabel;
+        g_menu_sv_track_snake_island_captions[1].text = g_menu_track_display_names[2];
         g_menu_sv_track_snake_island_captions[1].field_0C = 128;
         g_menu_sv_track_snake_island_captions[1].x = -126;
         g_menu_sv_track_snake_island_captions[1].y = 1;
@@ -2026,7 +2026,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_track_snake_island_captions[2].field_0A = 16;
         g_menu_sv_track_snake_island_captions[2].field_0C = 128;
         /* record 2 */
-        g_menu_sv_track_snake_island_captions[2].text = g_FtSnakeIslandLabel;
+        g_menu_sv_track_snake_island_captions[2].text = g_menu_track_display_names[2];
         g_menu_sv_track_snake_island_captions[2].x = -126;
         g_menu_sv_track_snake_island_captions[2].y = 1;
         g_menu_sv_track_snake_island_captions[2].font_index = 4;
@@ -2037,7 +2037,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_track_snake_island_captions[3].field_0A = 16;
         g_menu_sv_track_snake_island_captions[3].field_0C = 128;
         /* record 3 */
-        g_menu_sv_track_snake_island_captions[3].text = g_FtSnakeIslandLabel;
+        g_menu_sv_track_snake_island_captions[3].text = g_menu_track_display_names[2];
         g_menu_sv_track_snake_island_captions[3].x = -126;
         g_menu_sv_track_snake_island_captions[3].y = 1;
         g_menu_sv_track_snake_island_captions[3].font_index = 4;
@@ -2046,7 +2046,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 8) == 0) {
         g_menu_sv_track_label_loaded_groups = (unsigned char)(initialized_groups | 8);
         /* record 0 */
-        g_menu_sv_track_lost_ruins_captions[0].text = g_FtLostRuinsLabel;
+        g_menu_sv_track_lost_ruins_captions[0].text = g_menu_track_display_names[3];
         g_menu_sv_track_lost_ruins_captions[0].x = -126;
         g_menu_sv_track_lost_ruins_captions[0].y = 20;
         g_menu_sv_track_lost_ruins_captions[0].font_index = 1;
@@ -2057,7 +2057,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_track_lost_ruins_captions[1].field_0A = 16;
         g_menu_sv_track_lost_ruins_captions[1].field_0C = 128;
         /* record 1 */
-        g_menu_sv_track_lost_ruins_captions[1].text = g_FtLostRuinsLabel;
+        g_menu_sv_track_lost_ruins_captions[1].text = g_menu_track_display_names[3];
         g_menu_sv_track_lost_ruins_captions[1].x = -126;
         g_menu_sv_track_lost_ruins_captions[1].y = 20;
         g_menu_sv_track_lost_ruins_captions[1].font_index = 0;
@@ -2068,7 +2068,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_track_lost_ruins_captions[2].field_0A = 16;
         g_menu_sv_track_lost_ruins_captions[2].field_0C = 128;
         /* record 2 */
-        g_menu_sv_track_lost_ruins_captions[2].text = g_FtLostRuinsLabel;
+        g_menu_sv_track_lost_ruins_captions[2].text = g_menu_track_display_names[3];
         g_menu_sv_track_lost_ruins_captions[2].x = -126;
         g_menu_sv_track_lost_ruins_captions[2].y = 20;
         g_menu_sv_track_lost_ruins_captions[2].font_index = 4;
@@ -2079,7 +2079,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_track_lost_ruins_captions[3].field_0A = 16;
         g_menu_sv_track_lost_ruins_captions[3].field_0C = 128;
         /* record 3 */
-        g_menu_sv_track_lost_ruins_captions[3].text = g_FtLostRuinsLabel;
+        g_menu_sv_track_lost_ruins_captions[3].text = g_menu_track_display_names[3];
         g_menu_sv_track_lost_ruins_captions[3].x = -126;
         g_menu_sv_track_lost_ruins_captions[3].y = 20;
         g_menu_sv_track_lost_ruins_captions[3].font_index = 4;
@@ -2088,7 +2088,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 16) == 0) {
         g_menu_sv_track_label_loaded_groups = (unsigned char)(initialized_groups | 16);
         /* record 0 */
-        g_menu_sv_track_yodel_peaks_captions[0].text = g_FtYodelPeaksLabel;
+        g_menu_sv_track_yodel_peaks_captions[0].text = g_menu_track_display_names[4];
         g_menu_sv_track_yodel_peaks_captions[0].x = -126;
         g_menu_sv_track_yodel_peaks_captions[0].y = 39;
         g_menu_sv_track_yodel_peaks_captions[0].font_index = 1;
@@ -2099,7 +2099,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_track_yodel_peaks_captions[1].field_0A = 16;
         g_menu_sv_track_yodel_peaks_captions[1].field_0C = 128;
         /* record 1 */
-        g_menu_sv_track_yodel_peaks_captions[1].text = g_FtYodelPeaksLabel;
+        g_menu_sv_track_yodel_peaks_captions[1].text = g_menu_track_display_names[4];
         g_menu_sv_track_yodel_peaks_captions[1].x = -126;
         g_menu_sv_track_yodel_peaks_captions[1].y = 39;
         g_menu_sv_track_yodel_peaks_captions[1].font_index = 0;
@@ -2110,7 +2110,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_track_yodel_peaks_captions[2].field_0A = 16;
         g_menu_sv_track_yodel_peaks_captions[2].field_0C = 128;
         /* record 2 */
-        g_menu_sv_track_yodel_peaks_captions[2].text = g_FtYodelPeaksLabel;
+        g_menu_sv_track_yodel_peaks_captions[2].text = g_menu_track_display_names[4];
         g_menu_sv_track_yodel_peaks_captions[2].x = -126;
         g_menu_sv_track_yodel_peaks_captions[2].y = 39;
         g_menu_sv_track_yodel_peaks_captions[2].font_index = 4;
@@ -2121,7 +2121,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_track_yodel_peaks_captions[3].field_0A = 16;
         g_menu_sv_track_yodel_peaks_captions[3].field_0C = 128;
         /* record 3 */
-        g_menu_sv_track_yodel_peaks_captions[3].text = g_FtYodelPeaksLabel;
+        g_menu_sv_track_yodel_peaks_captions[3].text = g_menu_track_display_names[4];
         g_menu_sv_track_yodel_peaks_captions[3].x = -126;
         g_menu_sv_track_yodel_peaks_captions[3].y = 39;
         g_menu_sv_track_yodel_peaks_captions[3].font_index = 4;
@@ -2130,7 +2130,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 32) == 0) {
         g_menu_sv_track_label_loaded_groups = (unsigned char)(initialized_groups | 32);
         /* record 0 */
-        g_menu_sv_track_cape_thor_captions[0].text = g_FtCapeThorLabel;
+        g_menu_sv_track_cape_thor_captions[0].text = g_menu_track_display_names[5];
         g_menu_sv_track_cape_thor_captions[0].x = -126;
         g_menu_sv_track_cape_thor_captions[0].y = 58;
         g_menu_sv_track_cape_thor_captions[0].font_index = 1;
@@ -2141,7 +2141,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_track_cape_thor_captions[1].field_0A = 16;
         g_menu_sv_track_cape_thor_captions[1].field_0C = 128;
         /* record 1 */
-        g_menu_sv_track_cape_thor_captions[1].text = g_FtCapeThorLabel;
+        g_menu_sv_track_cape_thor_captions[1].text = g_menu_track_display_names[5];
         g_menu_sv_track_cape_thor_captions[1].x = -126;
         g_menu_sv_track_cape_thor_captions[1].y = 58;
         g_menu_sv_track_cape_thor_captions[1].font_index = 0;
@@ -2152,7 +2152,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_track_cape_thor_captions[2].field_0A = 16;
         g_menu_sv_track_cape_thor_captions[2].field_0C = 128;
         /* record 2 */
-        g_menu_sv_track_cape_thor_captions[2].text = g_FtCapeThorLabel;
+        g_menu_sv_track_cape_thor_captions[2].text = g_menu_track_display_names[5];
         g_menu_sv_track_cape_thor_captions[2].x = -126;
         g_menu_sv_track_cape_thor_captions[2].y = 58;
         g_menu_sv_track_cape_thor_captions[2].font_index = 4;
@@ -2163,7 +2163,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_track_cape_thor_captions[3].field_0A = 16;
         g_menu_sv_track_cape_thor_captions[3].field_0C = 128;
         /* record 3 */
-        g_menu_sv_track_cape_thor_captions[3].text = g_FtCapeThorLabel;
+        g_menu_sv_track_cape_thor_captions[3].text = g_menu_track_display_names[5];
         g_menu_sv_track_cape_thor_captions[3].x = -126;
         g_menu_sv_track_cape_thor_captions[3].y = 58;
         g_menu_sv_track_cape_thor_captions[3].font_index = 4;
@@ -2172,7 +2172,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 64) == 0) {
         g_menu_sv_track_label_loaded_groups = (unsigned char)(initialized_groups | 64);
         /* record 0 */
-        g_menu_sv_track_tokyo_bullet_captions[0].text = g_FtTokyoBulletLabel;
+        g_menu_sv_track_tokyo_bullet_captions[0].text = g_menu_track_display_names[6];
         g_menu_sv_track_tokyo_bullet_captions[0].x = -126;
         g_menu_sv_track_tokyo_bullet_captions[0].y = 77;
         g_menu_sv_track_tokyo_bullet_captions[0].font_index = 1;
@@ -2183,7 +2183,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_track_tokyo_bullet_captions[1].field_0A = 16;
         g_menu_sv_track_tokyo_bullet_captions[1].field_0C = 128;
         /* record 1 */
-        g_menu_sv_track_tokyo_bullet_captions[1].text = g_FtTokyoBulletLabel;
+        g_menu_sv_track_tokyo_bullet_captions[1].text = g_menu_track_display_names[6];
         g_menu_sv_track_tokyo_bullet_captions[1].x = -126;
         g_menu_sv_track_tokyo_bullet_captions[1].y = 77;
         g_menu_sv_track_tokyo_bullet_captions[1].font_index = 0;
@@ -2194,7 +2194,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_track_tokyo_bullet_captions[2].field_0A = 16;
         g_menu_sv_track_tokyo_bullet_captions[2].field_0C = 128;
         /* record 2 */
-        g_menu_sv_track_tokyo_bullet_captions[2].text = g_FtTokyoBulletLabel;
+        g_menu_sv_track_tokyo_bullet_captions[2].text = g_menu_track_display_names[6];
         g_menu_sv_track_tokyo_bullet_captions[2].x = -126;
         g_menu_sv_track_tokyo_bullet_captions[2].y = 77;
         g_menu_sv_track_tokyo_bullet_captions[2].font_index = 4;
@@ -2205,7 +2205,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_track_tokyo_bullet_captions[3].field_0A = 16;
         g_menu_sv_track_tokyo_bullet_captions[3].field_0C = 128;
         /* record 3 */
-        g_menu_sv_track_tokyo_bullet_captions[3].text = g_FtTokyoBulletLabel;
+        g_menu_sv_track_tokyo_bullet_captions[3].text = g_menu_track_display_names[6];
         g_menu_sv_track_tokyo_bullet_captions[3].x = -126;
         g_menu_sv_track_tokyo_bullet_captions[3].y = 77;
         g_menu_sv_track_tokyo_bullet_captions[3].font_index = 4;
@@ -2214,7 +2214,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 128) == 0) {
         g_menu_sv_track_label_loaded_groups = (unsigned char)(initialized_groups | 128);
         /* record 0 */
-        g_menu_sv_best_times_track_captions[2].text = g_FtMoosejawFallsLabel;
+        g_menu_sv_best_times_track_captions[2].text = g_menu_track_display_names[7];
         g_menu_sv_best_times_track_captions[2].x = -40;
         g_menu_sv_best_times_track_captions[2].y = -67;
         g_menu_sv_best_times_track_captions[2].font_index = 3;
@@ -2225,7 +2225,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_best_times_track_captions[3].field_0A = 16;
         g_menu_sv_best_times_track_captions[3].field_0C = 128;
         /* record 1 */
-        g_menu_sv_best_times_track_captions[3].text = g_FtMoosejawFallsLabel;
+        g_menu_sv_best_times_track_captions[3].text = g_menu_track_display_names[7];
         g_menu_sv_best_times_track_captions[3].x = -40;
         g_menu_sv_best_times_track_captions[3].y = -67;
         g_menu_sv_best_times_track_captions[3].font_index = 2;
@@ -2236,7 +2236,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_best_times_track_captions[4].field_0A = 16;
         g_menu_sv_best_times_track_captions[4].field_0C = 128;
         /* record 2 */
-        g_menu_sv_best_times_track_captions[4].text = g_FtGoldRushLabel;
+        g_menu_sv_best_times_track_captions[4].text = g_menu_track_display_names[1];
         g_menu_sv_best_times_track_captions[4].x = -40;
         g_menu_sv_best_times_track_captions[4].y = -67;
         g_menu_sv_best_times_track_captions[4].font_index = 3;
@@ -2247,7 +2247,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_best_times_track_captions[5].field_0A = 16;
         g_menu_sv_best_times_track_captions[5].field_0C = 128;
         /* record 3 */
-        g_menu_sv_best_times_track_captions[5].text = g_FtGoldRushLabel;
+        g_menu_sv_best_times_track_captions[5].text = g_menu_track_display_names[1];
         g_menu_sv_best_times_track_captions[5].x = -40;
         g_menu_sv_best_times_track_captions[5].y = -67;
         g_menu_sv_best_times_track_captions[5].font_index = 2;
@@ -2258,7 +2258,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_best_times_track_captions[6].field_0A = 16;
         g_menu_sv_best_times_track_captions[6].field_0C = 128;
         /* record 4 */
-        g_menu_sv_best_times_track_captions[6].text = g_FtSnakeIslandLabel;
+        g_menu_sv_best_times_track_captions[6].text = g_menu_track_display_names[2];
         g_menu_sv_best_times_track_captions[6].x = -40;
         g_menu_sv_best_times_track_captions[6].y = -67;
         g_menu_sv_best_times_track_captions[6].font_index = 3;
@@ -2269,7 +2269,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_best_times_track_captions[7].field_0A = 16;
         g_menu_sv_best_times_track_captions[7].field_0C = 128;
         /* record 5 */
-        g_menu_sv_best_times_track_captions[7].text = g_FtSnakeIslandLabel;
+        g_menu_sv_best_times_track_captions[7].text = g_menu_track_display_names[2];
         g_menu_sv_best_times_track_captions[7].x = -40;
         g_menu_sv_best_times_track_captions[7].y = -67;
         g_menu_sv_best_times_track_captions[7].font_index = 2;
@@ -2280,7 +2280,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_best_times_track_captions[8].field_0A = 16;
         g_menu_sv_best_times_track_captions[8].field_0C = 128;
         /* record 6 */
-        g_menu_sv_best_times_track_captions[8].text = g_FtLostRuinsLabel;
+        g_menu_sv_best_times_track_captions[8].text = g_menu_track_display_names[3];
         g_menu_sv_best_times_track_captions[8].x = -40;
         g_menu_sv_best_times_track_captions[8].y = -67;
         g_menu_sv_best_times_track_captions[8].font_index = 3;
@@ -2291,7 +2291,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_best_times_track_captions[9].field_0A = 16;
         g_menu_sv_best_times_track_captions[9].field_0C = 128;
         /* record 7 */
-        g_menu_sv_best_times_track_captions[9].text = g_FtLostRuinsLabel;
+        g_menu_sv_best_times_track_captions[9].text = g_menu_track_display_names[3];
         g_menu_sv_best_times_track_captions[9].x = -40;
         g_menu_sv_best_times_track_captions[9].y = -67;
         g_menu_sv_best_times_track_captions[9].font_index = 2;
@@ -2302,7 +2302,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_best_times_track_captions[10].field_0A = 16;
         g_menu_sv_best_times_track_captions[10].field_0C = 128;
         /* record 8 */
-        g_menu_sv_best_times_track_captions[10].text = g_FtYodelPeaksLabel;
+        g_menu_sv_best_times_track_captions[10].text = g_menu_track_display_names[4];
         g_menu_sv_best_times_track_captions[10].x = -40;
         g_menu_sv_best_times_track_captions[10].y = -67;
         g_menu_sv_best_times_track_captions[10].font_index = 3;
@@ -2313,7 +2313,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_best_times_track_captions[11].field_0A = 16;
         g_menu_sv_best_times_track_captions[11].field_0C = 128;
         /* record 9 */
-        g_menu_sv_best_times_track_captions[11].text = g_FtYodelPeaksLabel;
+        g_menu_sv_best_times_track_captions[11].text = g_menu_track_display_names[4];
         g_menu_sv_best_times_track_captions[11].x = -40;
         g_menu_sv_best_times_track_captions[11].y = -67;
         g_menu_sv_best_times_track_captions[11].font_index = 2;
@@ -2324,7 +2324,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_best_times_track_captions[12].field_0A = 16;
         g_menu_sv_best_times_track_captions[12].field_0C = 128;
         /* record 10 */
-        g_menu_sv_best_times_track_captions[12].text = g_FtCapeThorLabel;
+        g_menu_sv_best_times_track_captions[12].text = g_menu_track_display_names[5];
         g_menu_sv_best_times_track_captions[12].x = -40;
         g_menu_sv_best_times_track_captions[12].y = -67;
         g_menu_sv_best_times_track_captions[12].font_index = 3;
@@ -2335,7 +2335,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_best_times_track_captions[13].field_0A = 16;
         g_menu_sv_best_times_track_captions[13].field_0C = 128;
         /* record 11 */
-        g_menu_sv_best_times_track_captions[13].text = g_FtCapeThorLabel;
+        g_menu_sv_best_times_track_captions[13].text = g_menu_track_display_names[5];
         g_menu_sv_best_times_track_captions[13].x = -40;
         g_menu_sv_best_times_track_captions[13].y = -67;
         g_menu_sv_best_times_track_captions[13].font_index = 2;
@@ -2346,7 +2346,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_best_times_track_captions[14].field_0A = 16;
         g_menu_sv_best_times_track_captions[14].field_0C = 128;
         /* record 12 */
-        g_menu_sv_best_times_track_captions[14].text = g_FtTokyoBulletLabel;
+        g_menu_sv_best_times_track_captions[14].text = g_menu_track_display_names[6];
         g_menu_sv_best_times_track_captions[14].x = -40;
         g_menu_sv_best_times_track_captions[14].y = -67;
         g_menu_sv_best_times_track_captions[14].font_index = 3;
@@ -2357,7 +2357,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_best_times_track_captions[15].field_0A = 16;
         g_menu_sv_best_times_track_captions[15].field_0C = 128;
         /* record 13 */
-        g_menu_sv_best_times_track_captions[15].text = g_FtTokyoBulletLabel;
+        g_menu_sv_best_times_track_captions[15].text = g_menu_track_display_names[6];
         g_menu_sv_best_times_track_captions[15].x = -40;
         g_menu_sv_best_times_track_captions[15].y = -67;
         g_menu_sv_best_times_track_captions[15].font_index = 2;
@@ -2368,7 +2368,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 1) == 0) {
         g_menu_fr_track_label_loaded_groups = (unsigned char)(initialized_groups | 1);
         /* record 0 */
-        g_menu_fr_track_moosejaw_falls_captions[0].text = g_FtMoosejawFallsLabel;
+        g_menu_fr_track_moosejaw_falls_captions[0].text = g_menu_track_display_names[7];
         g_menu_fr_track_moosejaw_falls_captions[0].x = -126;
         g_menu_fr_track_moosejaw_falls_captions[0].y = -37;
         g_menu_fr_track_moosejaw_falls_captions[0].font_index = 1;
@@ -2379,7 +2379,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_track_moosejaw_falls_captions[1].field_0A = 16;
         g_menu_fr_track_moosejaw_falls_captions[1].field_0C = 128;
         /* record 1 */
-        g_menu_fr_track_moosejaw_falls_captions[1].text = g_FtMoosejawFallsLabel;
+        g_menu_fr_track_moosejaw_falls_captions[1].text = g_menu_track_display_names[7];
         g_menu_fr_track_moosejaw_falls_captions[1].x = -126;
         g_menu_fr_track_moosejaw_falls_captions[1].y = -37;
         g_menu_fr_track_moosejaw_falls_captions[1].font_index = 0;
@@ -2390,7 +2390,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_track_moosejaw_falls_captions[2].field_0A = 16;
         g_menu_fr_track_moosejaw_falls_captions[2].field_0C = 128;
         /* record 2 */
-        g_menu_fr_track_moosejaw_falls_captions[2].text = g_FtMoosejawFallsLabel;
+        g_menu_fr_track_moosejaw_falls_captions[2].text = g_menu_track_display_names[7];
         g_menu_fr_track_moosejaw_falls_captions[2].x = -126;
         g_menu_fr_track_moosejaw_falls_captions[2].y = -37;
         g_menu_fr_track_moosejaw_falls_captions[2].font_index = 4;
@@ -2401,7 +2401,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_track_moosejaw_falls_captions[3].field_0A = 16;
         g_menu_fr_track_moosejaw_falls_captions[3].field_0C = 128;
         /* record 3 */
-        g_menu_fr_track_moosejaw_falls_captions[3].text = g_FtMoosejawFallsLabel;
+        g_menu_fr_track_moosejaw_falls_captions[3].text = g_menu_track_display_names[7];
         g_menu_fr_track_moosejaw_falls_captions[3].x = -126;
         g_menu_fr_track_moosejaw_falls_captions[3].y = -37;
         g_menu_fr_track_moosejaw_falls_captions[3].font_index = 4;
@@ -2410,7 +2410,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 2) == 0) {
         g_menu_fr_track_label_loaded_groups = (unsigned char)(initialized_groups | 2);
         /* record 0 */
-        g_menu_fr_track_gold_rush_captions[0].text = g_FtGoldRushLabel;
+        g_menu_fr_track_gold_rush_captions[0].text = g_menu_track_display_names[1];
         g_menu_fr_track_gold_rush_captions[0].x = -126;
         g_menu_fr_track_gold_rush_captions[0].y = -18;
         g_menu_fr_track_gold_rush_captions[0].font_index = 1;
@@ -2421,7 +2421,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_track_gold_rush_captions[1].field_0A = 16;
         g_menu_fr_track_gold_rush_captions[1].field_0C = 128;
         /* record 1 */
-        g_menu_fr_track_gold_rush_captions[1].text = g_FtGoldRushLabel;
+        g_menu_fr_track_gold_rush_captions[1].text = g_menu_track_display_names[1];
         g_menu_fr_track_gold_rush_captions[1].x = -126;
         g_menu_fr_track_gold_rush_captions[1].y = -18;
         g_menu_fr_track_gold_rush_captions[1].font_index = 0;
@@ -2432,7 +2432,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_track_gold_rush_captions[2].field_0A = 16;
         g_menu_fr_track_gold_rush_captions[2].field_0C = 128;
         /* record 2 */
-        g_menu_fr_track_gold_rush_captions[2].text = g_FtGoldRushLabel;
+        g_menu_fr_track_gold_rush_captions[2].text = g_menu_track_display_names[1];
         g_menu_fr_track_gold_rush_captions[2].x = -126;
         g_menu_fr_track_gold_rush_captions[2].y = -18;
         g_menu_fr_track_gold_rush_captions[2].font_index = 4;
@@ -2443,7 +2443,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_track_gold_rush_captions[3].field_0A = 16;
         g_menu_fr_track_gold_rush_captions[3].field_0C = 128;
         /* record 3 */
-        g_menu_fr_track_gold_rush_captions[3].text = g_FtGoldRushLabel;
+        g_menu_fr_track_gold_rush_captions[3].text = g_menu_track_display_names[1];
         g_menu_fr_track_gold_rush_captions[3].x = -126;
         g_menu_fr_track_gold_rush_captions[3].y = -18;
         g_menu_fr_track_gold_rush_captions[3].font_index = 4;
@@ -2452,7 +2452,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 4) == 0) {
         g_menu_fr_track_label_loaded_groups = (unsigned char)(initialized_groups | 4);
         /* record 0 */
-        g_menu_fr_track_snake_island_captions[0].text = g_FtSnakeIslandLabel;
+        g_menu_fr_track_snake_island_captions[0].text = g_menu_track_display_names[2];
         g_menu_fr_track_snake_island_captions[0].x = -126;
         g_menu_fr_track_snake_island_captions[0].y = 1;
         g_menu_fr_track_snake_island_captions[0].font_index = 1;
@@ -2463,7 +2463,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_track_snake_island_captions[1].field_0A = 16;
         g_menu_fr_track_snake_island_captions[1].field_0C = 128;
         /* record 1 */
-        g_menu_fr_track_snake_island_captions[1].text = g_FtSnakeIslandLabel;
+        g_menu_fr_track_snake_island_captions[1].text = g_menu_track_display_names[2];
         g_menu_fr_track_snake_island_captions[1].x = -126;
         g_menu_fr_track_snake_island_captions[1].y = 1;
         g_menu_fr_track_snake_island_captions[1].font_index = 0;
@@ -2474,7 +2474,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_track_snake_island_captions[2].field_0A = 16;
         g_menu_fr_track_snake_island_captions[2].field_0C = 128;
         /* record 2 */
-        g_menu_fr_track_snake_island_captions[2].text = g_FtSnakeIslandLabel;
+        g_menu_fr_track_snake_island_captions[2].text = g_menu_track_display_names[2];
         g_menu_fr_track_snake_island_captions[2].x = -126;
         g_menu_fr_track_snake_island_captions[2].y = 1;
         g_menu_fr_track_snake_island_captions[2].font_index = 4;
@@ -2485,7 +2485,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_track_snake_island_captions[3].field_0A = 16;
         g_menu_fr_track_snake_island_captions[3].field_0C = 128;
         /* record 3 */
-        g_menu_fr_track_snake_island_captions[3].text = g_FtSnakeIslandLabel;
+        g_menu_fr_track_snake_island_captions[3].text = g_menu_track_display_names[2];
         g_menu_fr_track_snake_island_captions[3].x = -126;
         g_menu_fr_track_snake_island_captions[3].y = 1;
         g_menu_fr_track_snake_island_captions[3].font_index = 4;
@@ -2493,7 +2493,7 @@ int ft_app_initialize_track_label_record_banks(void)
     initialized_groups = g_menu_fr_track_label_loaded_groups;
     if ((initialized_groups & 8) == 0) {
         g_menu_fr_track_label_loaded_groups = (unsigned char)(initialized_groups | 8);
-        g_menu_fr_track_lost_ruins_captions[0].text = g_FtLostRuinsLabel;
+        g_menu_fr_track_lost_ruins_captions[0].text = g_menu_track_display_names[3];
         g_menu_fr_track_lost_ruins_captions[0].x = -126;
         g_menu_fr_track_lost_ruins_captions[0].font_index = 1;
         g_menu_fr_track_lost_ruins_captions[0].y = 20;
@@ -2504,7 +2504,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_track_lost_ruins_captions[1].field_04 = -142;
         g_menu_fr_track_lost_ruins_captions[1].field_0A = 16;
         g_menu_fr_track_lost_ruins_captions[1].field_0C = 128;
-        g_menu_fr_track_lost_ruins_captions[1].text = g_FtLostRuinsLabel;
+        g_menu_fr_track_lost_ruins_captions[1].text = g_menu_track_display_names[3];
         g_menu_fr_track_lost_ruins_captions[1].x = -126;
         g_menu_fr_track_lost_ruins_captions[1].y = 20;
         g_menu_fr_track_lost_ruins_captions[2].field_08 = 16;
@@ -2513,7 +2513,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_track_lost_ruins_captions[1].font_index = 0;
         g_menu_fr_track_lost_ruins_captions[2].field_0A = 16;
         g_menu_fr_track_lost_ruins_captions[2].field_0C = 128;
-        g_menu_fr_track_lost_ruins_captions[2].text = g_FtLostRuinsLabel;
+        g_menu_fr_track_lost_ruins_captions[2].text = g_menu_track_display_names[3];
         g_menu_fr_track_lost_ruins_captions[2].x = -126;
         g_menu_fr_track_lost_ruins_captions[2].y = 20;
         g_menu_fr_track_lost_ruins_captions[3].field_08 = 16;
@@ -2523,7 +2523,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_track_lost_ruins_captions[3].field_0A = 16;
         g_menu_fr_track_lost_ruins_captions[2].font_index = 4;
         g_menu_fr_track_lost_ruins_captions[3].field_0C = 128;
-        g_menu_fr_track_lost_ruins_captions[3].text = g_FtLostRuinsLabel;
+        g_menu_fr_track_lost_ruins_captions[3].text = g_menu_track_display_names[3];
         g_menu_fr_track_lost_ruins_captions[3].x = -126;
         g_menu_fr_track_lost_ruins_captions[3].y = 20;
         g_menu_fr_track_lost_ruins_captions[3].font_index = 4;
@@ -2533,7 +2533,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 16) == 0) {
         g_menu_fr_track_label_loaded_groups = (unsigned char)(initialized_groups | 16);
         /* record 0 */
-        g_menu_fr_track_yodel_peaks_captions[0].text = g_FtYodelPeaksLabel;
+        g_menu_fr_track_yodel_peaks_captions[0].text = g_menu_track_display_names[4];
         g_menu_fr_track_yodel_peaks_captions[0].x = -126;
         g_menu_fr_track_yodel_peaks_captions[0].y = 39;
         g_menu_fr_track_yodel_peaks_captions[0].font_index = 1;
@@ -2544,7 +2544,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_track_yodel_peaks_captions[1].field_0A = 16;
         g_menu_fr_track_yodel_peaks_captions[1].field_0C = 128;
         /* record 1 */
-        g_menu_fr_track_yodel_peaks_captions[1].text = g_FtYodelPeaksLabel;
+        g_menu_fr_track_yodel_peaks_captions[1].text = g_menu_track_display_names[4];
         g_menu_fr_track_yodel_peaks_captions[1].x = -126;
         g_menu_fr_track_yodel_peaks_captions[1].y = 39;
         g_menu_fr_track_yodel_peaks_captions[1].font_index = 0;
@@ -2555,7 +2555,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_track_yodel_peaks_captions[2].field_0A = 16;
         g_menu_fr_track_yodel_peaks_captions[2].field_0C = 128;
         /* record 2 */
-        g_menu_fr_track_yodel_peaks_captions[2].text = g_FtYodelPeaksLabel;
+        g_menu_fr_track_yodel_peaks_captions[2].text = g_menu_track_display_names[4];
         g_menu_fr_track_yodel_peaks_captions[2].x = -126;
         g_menu_fr_track_yodel_peaks_captions[2].y = 39;
         g_menu_fr_track_yodel_peaks_captions[2].font_index = 4;
@@ -2566,7 +2566,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_track_yodel_peaks_captions[3].field_0A = 16;
         g_menu_fr_track_yodel_peaks_captions[3].field_0C = 128;
         /* record 3 */
-        g_menu_fr_track_yodel_peaks_captions[3].text = g_FtYodelPeaksLabel;
+        g_menu_fr_track_yodel_peaks_captions[3].text = g_menu_track_display_names[4];
         g_menu_fr_track_yodel_peaks_captions[3].x = -126;
         g_menu_fr_track_yodel_peaks_captions[3].y = 39;
         g_menu_fr_track_yodel_peaks_captions[3].font_index = 4;
@@ -2575,7 +2575,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 32) == 0) {
         g_menu_fr_track_label_loaded_groups = (unsigned char)(initialized_groups | 32);
         /* record 0 */
-        g_menu_fr_track_cape_thor_captions[0].text = g_FtCapeThorLabel;
+        g_menu_fr_track_cape_thor_captions[0].text = g_menu_track_display_names[5];
         g_menu_fr_track_cape_thor_captions[0].x = -126;
         g_menu_fr_track_cape_thor_captions[0].y = 58;
         g_menu_fr_track_cape_thor_captions[0].font_index = 1;
@@ -2586,7 +2586,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_track_cape_thor_captions[1].field_0A = 16;
         g_menu_fr_track_cape_thor_captions[1].field_0C = 128;
         /* record 1 */
-        g_menu_fr_track_cape_thor_captions[1].text = g_FtCapeThorLabel;
+        g_menu_fr_track_cape_thor_captions[1].text = g_menu_track_display_names[5];
         g_menu_fr_track_cape_thor_captions[1].x = -126;
         g_menu_fr_track_cape_thor_captions[1].y = 58;
         g_menu_fr_track_cape_thor_captions[1].font_index = 0;
@@ -2597,7 +2597,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_track_cape_thor_captions[2].field_0A = 16;
         g_menu_fr_track_cape_thor_captions[2].field_0C = 128;
         /* record 2 */
-        g_menu_fr_track_cape_thor_captions[2].text = g_FtCapeThorLabel;
+        g_menu_fr_track_cape_thor_captions[2].text = g_menu_track_display_names[5];
         g_menu_fr_track_cape_thor_captions[2].x = -126;
         g_menu_fr_track_cape_thor_captions[2].y = 58;
         g_menu_fr_track_cape_thor_captions[2].font_index = 4;
@@ -2608,7 +2608,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_track_cape_thor_captions[3].field_0A = 16;
         g_menu_fr_track_cape_thor_captions[3].field_0C = 128;
         /* record 3 */
-        g_menu_fr_track_cape_thor_captions[3].text = g_FtCapeThorLabel;
+        g_menu_fr_track_cape_thor_captions[3].text = g_menu_track_display_names[5];
         g_menu_fr_track_cape_thor_captions[3].x = -126;
         g_menu_fr_track_cape_thor_captions[3].y = 58;
         g_menu_fr_track_cape_thor_captions[3].font_index = 4;
@@ -2617,7 +2617,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 64) == 0) {
         g_menu_fr_track_label_loaded_groups = (unsigned char)(initialized_groups | 64);
         /* record 0 */
-        g_menu_fr_track_tokyo_bullet_captions[0].text = g_FtTokyoBulletLabel;
+        g_menu_fr_track_tokyo_bullet_captions[0].text = g_menu_track_display_names[6];
         g_menu_fr_track_tokyo_bullet_captions[0].x = -126;
         g_menu_fr_track_tokyo_bullet_captions[0].y = 77;
         g_menu_fr_track_tokyo_bullet_captions[0].font_index = 1;
@@ -2628,7 +2628,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_track_tokyo_bullet_captions[1].field_0A = 16;
         g_menu_fr_track_tokyo_bullet_captions[1].field_0C = 128;
         /* record 1 */
-        g_menu_fr_track_tokyo_bullet_captions[1].text = g_FtTokyoBulletLabel;
+        g_menu_fr_track_tokyo_bullet_captions[1].text = g_menu_track_display_names[6];
         g_menu_fr_track_tokyo_bullet_captions[1].x = -126;
         g_menu_fr_track_tokyo_bullet_captions[1].y = 77;
         g_menu_fr_track_tokyo_bullet_captions[1].font_index = 0;
@@ -2639,7 +2639,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_track_tokyo_bullet_captions[2].field_0A = 16;
         g_menu_fr_track_tokyo_bullet_captions[2].field_0C = 128;
         /* record 2 */
-        g_menu_fr_track_tokyo_bullet_captions[2].text = g_FtTokyoBulletLabel;
+        g_menu_fr_track_tokyo_bullet_captions[2].text = g_menu_track_display_names[6];
         g_menu_fr_track_tokyo_bullet_captions[2].x = -126;
         g_menu_fr_track_tokyo_bullet_captions[2].y = 77;
         g_menu_fr_track_tokyo_bullet_captions[2].font_index = 4;
@@ -2650,7 +2650,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_track_tokyo_bullet_captions[3].field_0A = 16;
         g_menu_fr_track_tokyo_bullet_captions[3].field_0C = 128;
         /* record 3 */
-        g_menu_fr_track_tokyo_bullet_captions[3].text = g_FtTokyoBulletLabel;
+        g_menu_fr_track_tokyo_bullet_captions[3].text = g_menu_track_display_names[6];
         g_menu_fr_track_tokyo_bullet_captions[3].x = -126;
         g_menu_fr_track_tokyo_bullet_captions[3].y = 77;
         g_menu_fr_track_tokyo_bullet_captions[3].font_index = 4;
@@ -2659,7 +2659,7 @@ int ft_app_initialize_track_label_record_banks(void)
     if ((initialized_groups & 128) == 0) {
         g_menu_fr_track_label_loaded_groups = (unsigned char)(initialized_groups | 128);
         /* record 0 */
-        g_menu_fr_best_times_track_captions[2].text = g_FtMoosejawFallAbbreviationLabel;
+        g_menu_fr_best_times_track_captions[2].text = g_menu_track_display_names[0];
         g_menu_fr_best_times_track_captions[2].x = -27;
         g_menu_fr_best_times_track_captions[2].y = -67;
         g_menu_fr_best_times_track_captions[2].font_index = 3;
@@ -2670,7 +2670,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_best_times_track_captions[3].field_0A = 16;
         g_menu_fr_best_times_track_captions[3].field_0C = 128;
         /* record 1 */
-        g_menu_fr_best_times_track_captions[3].text = g_FtMoosejawFallAbbreviationLabel;
+        g_menu_fr_best_times_track_captions[3].text = g_menu_track_display_names[0];
         g_menu_fr_best_times_track_captions[3].x = -27;
         g_menu_fr_best_times_track_captions[3].y = -67;
         g_menu_fr_best_times_track_captions[3].font_index = 2;
@@ -2681,7 +2681,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_best_times_track_captions[4].field_0A = 16;
         g_menu_fr_best_times_track_captions[4].field_0C = 128;
         /* record 2 */
-        g_menu_fr_best_times_track_captions[4].text = g_FtGoldRushLabel;
+        g_menu_fr_best_times_track_captions[4].text = g_menu_track_display_names[1];
         g_menu_fr_best_times_track_captions[4].x = -27;
         g_menu_fr_best_times_track_captions[4].y = -67;
         g_menu_fr_best_times_track_captions[4].font_index = 3;
@@ -2692,7 +2692,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_best_times_track_captions[5].field_0A = 16;
         g_menu_fr_best_times_track_captions[5].field_0C = 128;
         /* record 3 */
-        g_menu_fr_best_times_track_captions[5].text = g_FtGoldRushLabel;
+        g_menu_fr_best_times_track_captions[5].text = g_menu_track_display_names[1];
         g_menu_fr_best_times_track_captions[5].x = -27;
         g_menu_fr_best_times_track_captions[5].y = -67;
         g_menu_fr_best_times_track_captions[5].font_index = 2;
@@ -2703,7 +2703,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_best_times_track_captions[6].field_0A = 16;
         g_menu_fr_best_times_track_captions[6].field_0C = 128;
         /* record 4 */
-        g_menu_fr_best_times_track_captions[6].text = g_FtSnakeIslandLabel;
+        g_menu_fr_best_times_track_captions[6].text = g_menu_track_display_names[2];
         g_menu_fr_best_times_track_captions[6].x = -27;
         g_menu_fr_best_times_track_captions[6].y = -67;
         g_menu_fr_best_times_track_captions[6].font_index = 3;
@@ -2714,7 +2714,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_best_times_track_captions[7].field_0A = 16;
         g_menu_fr_best_times_track_captions[7].field_0C = 128;
         /* record 5 */
-        g_menu_fr_best_times_track_captions[7].text = g_FtSnakeIslandLabel;
+        g_menu_fr_best_times_track_captions[7].text = g_menu_track_display_names[2];
         g_menu_fr_best_times_track_captions[7].x = -27;
         g_menu_fr_best_times_track_captions[7].y = -67;
         g_menu_fr_best_times_track_captions[7].font_index = 2;
@@ -2725,7 +2725,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_best_times_track_captions[8].field_0A = 16;
         g_menu_fr_best_times_track_captions[8].field_0C = 128;
         /* record 6 */
-        g_menu_fr_best_times_track_captions[8].text = g_FtLostRuinsLabel;
+        g_menu_fr_best_times_track_captions[8].text = g_menu_track_display_names[3];
         g_menu_fr_best_times_track_captions[8].x = -27;
         g_menu_fr_best_times_track_captions[8].y = -67;
         g_menu_fr_best_times_track_captions[8].font_index = 3;
@@ -2736,7 +2736,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_best_times_track_captions[9].field_0A = 16;
         g_menu_fr_best_times_track_captions[9].field_0C = 128;
         /* record 7 */
-        g_menu_fr_best_times_track_captions[9].text = g_FtLostRuinsLabel;
+        g_menu_fr_best_times_track_captions[9].text = g_menu_track_display_names[3];
         g_menu_fr_best_times_track_captions[9].x = -27;
         g_menu_fr_best_times_track_captions[9].y = -67;
         g_menu_fr_best_times_track_captions[9].font_index = 2;
@@ -2747,7 +2747,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_best_times_track_captions[10].field_0A = 16;
         g_menu_fr_best_times_track_captions[10].field_0C = 128;
         /* record 8 */
-        g_menu_fr_best_times_track_captions[10].text = g_FtYodelPeaksLabel;
+        g_menu_fr_best_times_track_captions[10].text = g_menu_track_display_names[4];
         g_menu_fr_best_times_track_captions[10].x = -27;
         g_menu_fr_best_times_track_captions[10].y = -67;
         g_menu_fr_best_times_track_captions[10].font_index = 3;
@@ -2758,7 +2758,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_best_times_track_captions[11].field_0A = 16;
         g_menu_fr_best_times_track_captions[11].field_0C = 128;
         /* record 9 */
-        g_menu_fr_best_times_track_captions[11].text = g_FtYodelPeaksLabel;
+        g_menu_fr_best_times_track_captions[11].text = g_menu_track_display_names[4];
         g_menu_fr_best_times_track_captions[11].x = -27;
         g_menu_fr_best_times_track_captions[11].y = -67;
         g_menu_fr_best_times_track_captions[11].font_index = 2;
@@ -2769,7 +2769,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_best_times_track_captions[12].field_0A = 16;
         g_menu_fr_best_times_track_captions[12].field_0C = 128;
         /* record 10 */
-        g_menu_fr_best_times_track_captions[12].text = g_FtCapeThorLabel;
+        g_menu_fr_best_times_track_captions[12].text = g_menu_track_display_names[5];
         g_menu_fr_best_times_track_captions[12].x = -27;
         g_menu_fr_best_times_track_captions[12].y = -67;
         g_menu_fr_best_times_track_captions[12].font_index = 3;
@@ -2780,7 +2780,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_best_times_track_captions[13].field_0A = 16;
         g_menu_fr_best_times_track_captions[13].field_0C = 128;
         /* record 11 */
-        g_menu_fr_best_times_track_captions[13].text = g_FtCapeThorLabel;
+        g_menu_fr_best_times_track_captions[13].text = g_menu_track_display_names[5];
         g_menu_fr_best_times_track_captions[13].x = -27;
         g_menu_fr_best_times_track_captions[13].y = -67;
         g_menu_fr_best_times_track_captions[13].font_index = 2;
@@ -2791,7 +2791,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_best_times_track_captions[14].field_0A = 16;
         g_menu_fr_best_times_track_captions[14].field_0C = 128;
         /* record 12 */
-        g_menu_fr_best_times_track_captions[14].text = g_FtTokyoBulletLabel;
+        g_menu_fr_best_times_track_captions[14].text = g_menu_track_display_names[6];
         g_menu_fr_best_times_track_captions[14].x = -27;
         g_menu_fr_best_times_track_captions[14].y = -67;
         g_menu_fr_best_times_track_captions[14].font_index = 3;
@@ -2802,7 +2802,7 @@ int ft_app_initialize_track_label_record_banks(void)
         g_menu_fr_best_times_track_captions[15].field_0A = 16;
         g_menu_fr_best_times_track_captions[15].field_0C = 128;
         /* record 13 */
-        g_menu_fr_best_times_track_captions[15].text = g_FtTokyoBulletLabel;
+        g_menu_fr_best_times_track_captions[15].text = g_menu_track_display_names[6];
         g_menu_fr_best_times_track_captions[15].x = -27;
         g_menu_fr_best_times_track_captions[15].y = -67;
         g_menu_fr_best_times_track_captions[15].font_index = 2;
@@ -2913,25 +2913,6 @@ int ft_app_initialize_track_label_record_banks(void)
 }
 
 #undef U32_AT
-#undef g_FtMoosejawFallAbbreviationLabel
-#undef g_FtGoldRushLabel
-#undef g_FtGoldRushLabel
-#undef g_FtSnakeIslandLabel
-#undef g_FtLostRuinsLabel
-#undef g_FtLostRuinsLabel
-#undef g_FtLostRuinsLabel
-#undef g_FtLostRuinsLabel
-#undef g_FtLostRuinsLabel
-#undef g_FtYodelPeaksLabel
-#undef g_FtCapeThorLabel
-#undef g_FtTokyoBulletLabel
-#undef g_FtMoosejawFallsLabel
-#undef g_FtMoosejawFallsLabel
-#undef g_FtTokyoBulletLabel
-#undef g_FtTokyoBulletLabel
-#undef g_FtYodelPeaksLabel
-#undef g_FtCapeThorLabel
-#undef g_FtCapeThorLabel
 #undef g_display_dimensions
 #undef g_FtInitialMenuObjectTable
 #undef g_FtDefaultConfigurationWords
@@ -3015,7 +2996,7 @@ extern double g_menu_voice_timer;
  * routine: each new name here is balanced by a removed unused one or by a
  * parameter of FtRaceResultsCompilationContext (see the unit manifest). */
 extern FtAddress32 g_menu_language_pages[6][FT_MENU_PAGE_COUNT];
-extern FtAddress32 g_FtObservedPointer_0047DC48;
+extern FtAddress32 g_menu_intro_video_files;
 extern double g_menu_ripple_in_time;
 extern FtAddress32 g_menu_palette;
 /* This declaration order restores the menu-gate loads and the secondary-list
@@ -3043,7 +3024,7 @@ extern FtAddress32 g_menu_car_placement_file;
 extern long g_menu_cd_check_timer;
 extern long g_menu_language_index;
 
-extern uint8_t g_FtObservedAbsoluteData_0047DC60[4];
+extern long g_menu_is_first_frontend_entry;
 /* 0x004BE560 is the frontend decoder time, a double (fld/fstp qword in
  * 0x00402BB0); 0x004BE56C is its frame counter. The double store gives the
  * original scheduling of the framebuffer clear. */
@@ -3263,7 +3244,7 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
             width = *(int *)(*(unsigned char **)((*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_PLAYER2_CAR]) + 0x10) + 8);
             if (width < g_settings_menu.player_cars[1]) g_settings_menu.player_cars[1] = width;
 
-            if ((*(int *)g_FtObservedAbsoluteData_0047DC60) != 0) {
+            if (g_menu_is_first_frontend_entry != 0) {
                 /* Reset the frontend decoder time (double) and frame counter,
                  * then clear the 320x200 8-bit framebuffer (16000 DWORDs). */
                 g_menu_intro_frame_time = 0.0;
@@ -3284,11 +3265,11 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
 
                 /* Original loop uses a byte offset 0,4,...,20. */
                 for (i = 0; i < 24; i += 4) {
-                    const char *path = *(const char **)((unsigned char *)&g_FtObservedPointer_0047DC48 + i);
+                    const char *path = *(const char **)((unsigned char *)&g_menu_intro_video_files + i);
                     void *allocation;
                     file_size = ft_file_get_file_size_by_path(path);
                     allocation = operator new((unsigned int)file_size);
-                    path = *(const char **)((unsigned char *)&g_FtObservedPointer_0047DC48 + i);
+                    path = *(const char **)((unsigned char *)&g_menu_intro_video_files + i);
                     /* Les six animations CDP d'introduction, 4 octets par entrée (i avance de 4). */
                     *(void **)((unsigned char *)g_menu_intro_videos + i) = allocation;
                     ft_file_read_exact_file_slice_at_offset(path, allocation, file_size, 0);
@@ -3514,7 +3495,7 @@ void ft_app_process_keyboard_cheat_codes(void)
  * elements, item arrays, value fields, object records and pointer
  * tables), built by ft_app_initialize_track_label_record_banks (0x00404A40), the
  * only code that references them. */
-extern uint8_t g_FtObservedByteLookup_0047DD68[256];
+extern uint8_t g_menu_key_commands[256];
 extern FtMenuItem g_menu_en_quit_confirmation_items[2];
 extern FtMenuItem g_menu_en_restore_settings_confirmation_items[2];
 extern FtMenuItem g_menu_en_reset_ghost_confirmation_items[2];
@@ -4420,55 +4401,55 @@ FtMenuItem g_menu_language_items[1] = {
 };
 
 /* Origine : 0x00481628 g_FtInitialMenuObject22. */
-FtMenuObjectRecord g_menu_en_quit_confirmation = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_menu_en_quit_confirmation_items, 0 };
+FtMenuObjectRecord g_menu_en_quit_confirmation = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_en_quit_confirmation_items, 0 };
 /* Origine : 0x00481640 g_FtInitialMenuObject23. */
-FtMenuObjectRecord g_menu_en_restore_settings_confirmation = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_menu_en_restore_settings_confirmation_items, 0 };
+FtMenuObjectRecord g_menu_en_restore_settings_confirmation = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_en_restore_settings_confirmation_items, 0 };
 /* Origine : 0x00481658 g_FtInitialMenuObject24. */
-FtMenuObjectRecord g_menu_en_reset_ghost_confirmation = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_menu_en_reset_ghost_confirmation_items, 0 };
+FtMenuObjectRecord g_menu_en_reset_ghost_confirmation = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_en_reset_ghost_confirmation_items, 0 };
 /* Origine : 0x00481670 g_FtInitialMenuObject17. */
-FtMenuObjectRecord g_menu_en_player1_joystick_calibration = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_en_player1_joystick_calibration_items, 0 };
+FtMenuObjectRecord g_menu_en_player1_joystick_calibration = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_en_player1_joystick_calibration_items, 0 };
 /* Origine : 0x00481688 g_FtInitialMenuObject18. */
-FtMenuObjectRecord g_menu_en_player2_joystick_calibration = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_en_player2_joystick_calibration_items, 0 };
+FtMenuObjectRecord g_menu_en_player2_joystick_calibration = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_en_player2_joystick_calibration_items, 0 };
 /* Origine : 0x004816A0 g_FtInitialMenuObject19. */
-FtMenuObjectRecord g_menu_en_player1_pedals_calibration = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_en_player1_pedals_calibration_items, 0 };
+FtMenuObjectRecord g_menu_en_player1_pedals_calibration = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_en_player1_pedals_calibration_items, 0 };
 /* Origine : 0x004816B8 g_FtInitialMenuObject20. */
-FtMenuObjectRecord g_menu_en_player2_pedals_calibration = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_en_player2_pedals_calibration_items, 0 };
+FtMenuObjectRecord g_menu_en_player2_pedals_calibration = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_en_player2_pedals_calibration_items, 0 };
 /* Origine : 0x004816D0 g_FtInitialMenuObject13. */
-FtMenuObjectRecord g_menu_en_player1_keys = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 8, g_menu_en_player1_keys_items, 0 };
+FtMenuObjectRecord g_menu_en_player1_keys = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 8, g_menu_en_player1_keys_items, 0 };
 /* Origine : 0x004816E8 g_FtInitialMenuObject14. */
-FtMenuObjectRecord g_menu_en_player2_keys = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 8, g_menu_en_player2_keys_items, 0 };
+FtMenuObjectRecord g_menu_en_player2_keys = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 8, g_menu_en_player2_keys_items, 0 };
 /* Origine : 0x00481700 g_FtInitialMenuObject15. */
-FtMenuObjectRecord g_menu_en_race_options = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 3, g_menu_en_race_options_items, 0 };
+FtMenuObjectRecord g_menu_en_race_options = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 3, g_menu_en_race_options_items, 0 };
 /* Origine : 0x00481718 g_FtInitialMenuObject9. */
-FtMenuObjectRecord g_menu_en_display_options = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 6, g_menu_en_display_options_items, 0 };
+FtMenuObjectRecord g_menu_en_display_options = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 6, g_menu_en_display_options_items, 0 };
 /* Origine : 0x00481730 g_FtInitialMenuObject10. */
-FtMenuObjectRecord g_menu_en_sound_options = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 3, g_menu_en_sound_options_items, 1 };
+FtMenuObjectRecord g_menu_en_sound_options = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 3, g_menu_en_sound_options_items, 1 };
 /* Origine : 0x00481748 g_FtInitialMenuObject11. */
-FtMenuObjectRecord g_menu_en_player1_options = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_menu_en_player1_options_items, 0 };
+FtMenuObjectRecord g_menu_en_player1_options = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 7, g_menu_en_player1_options_items, 0 };
 /* Origine : 0x00481760 g_FtInitialMenuObject12. */
-FtMenuObjectRecord g_menu_en_player2_options = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_menu_en_player2_options_items, 0 };
+FtMenuObjectRecord g_menu_en_player2_options = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 7, g_menu_en_player2_options_items, 0 };
 /* Origine : 0x00481778 g_FtInitialMenuObject8. */
-FtMenuObjectRecord g_menu_en_network_session = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_en_network_session_items, 0 };
+FtMenuObjectRecord g_menu_en_network_session = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_en_network_session_items, 0 };
 /* Origine : 0x00481790 g_FtInitialMenuObject6. */
-FtMenuObjectRecord g_menu_en_track = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_menu_en_track_items, 0 };
+FtMenuObjectRecord g_menu_en_track = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 7, g_menu_en_track_items, 0 };
 /* Origine : 0x004817A8 g_FtInitialMenuObject5. */
-FtMenuObjectRecord g_menu_en_player2_car = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_en_player2_car_items, 0 };
+FtMenuObjectRecord g_menu_en_player2_car = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_en_player2_car_items, 0 };
 /* Origine : 0x004817C0 g_FtInitialMenuObject4. */
-FtMenuObjectRecord g_menu_en_player1_car = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_en_player1_car_items, 0 };
+FtMenuObjectRecord g_menu_en_player1_car = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_en_player1_car_items, 0 };
 /* Origine : 0x004817D8 g_FtInitialMenuObject3. */
-FtMenuObjectRecord g_menu_en_game_mode = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 4, g_menu_en_game_mode_items, 0 };
+FtMenuObjectRecord g_menu_en_game_mode = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 4, g_menu_en_game_mode_items, 0 };
 /* Origine : 0x004817F0 g_FtInitialMenuObject7. */
-FtMenuObjectRecord g_menu_en_network_role = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_menu_en_network_role_items, 0 };
+FtMenuObjectRecord g_menu_en_network_role = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_en_network_role_items, 0 };
 /* Origine : 0x00481808 g_FtInitialMenuObject2. */
-FtMenuObjectRecord g_menu_en_multiplayer = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_menu_en_multiplayer_items, 0 };
+FtMenuObjectRecord g_menu_en_multiplayer = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_en_multiplayer_items, 0 };
 /* Origine : 0x00481820 g_FtInitialMenuObject16. */
-FtMenuObjectRecord g_menu_en_best_times = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_menu_en_best_times_items, 0 };
+FtMenuObjectRecord g_menu_en_best_times = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_en_best_times_items, 0 };
 /* Origine : 0x00481838 g_FtInitialMenuObject1. */
-FtMenuObjectRecord g_menu_en_options = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_menu_en_options_items, 0 };
+FtMenuObjectRecord g_menu_en_options = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 7, g_menu_en_options_items, 0 };
 /* Origine : 0x00481850 g_FtInitialMenuObject0. */
-FtMenuObjectRecord g_menu_en_main = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 5, g_menu_en_main_items, 0 };
+FtMenuObjectRecord g_menu_en_main = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 5, g_menu_en_main_items, 0 };
 /* Origine : 0x00481868 g_FtDefaultMenuObject. */
-FtMenuObjectRecord g_menu_language_page = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_language_items, 0 };
+FtMenuObjectRecord g_menu_language_page = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_language_items, 0 };
 
 /* Bank 0 menu object pointer table, 128 entries. ft_app_move_renderer_selection
  * (0x00411580) indexes it with transition targets beyond entry 25, so the
@@ -5397,30 +5378,30 @@ FtMenuItem g_menu_de_main_items[5] = {
 
 /* Origine : 0x004845A8 g_FtMenuObjectBank1Records. */
 FtMenuObjectRecord g_menu_de_pages[24] = {
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_menu_de_quit_confirmation_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_menu_de_restore_settings_confirmation_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_menu_de_reset_ghost_confirmation_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_de_player1_joystick_calibration_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_de_player2_joystick_calibration_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_de_player1_pedals_calibration_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_de_player2_pedals_calibration_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 8, g_menu_de_player1_keys_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 8, g_menu_de_player2_keys_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 3, g_menu_de_race_options_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 6, g_menu_de_display_options_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 3, g_menu_de_sound_options_items, 1 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_menu_de_player1_options_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_menu_de_player2_options_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_de_network_session_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_menu_de_track_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_de_player2_car_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_de_player1_car_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 4, g_menu_de_game_mode_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_menu_de_network_role_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_menu_de_multiplayer_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_menu_de_best_times_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_menu_de_options_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 5, g_menu_de_main_items, 0 }
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_de_quit_confirmation_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_de_restore_settings_confirmation_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_de_reset_ghost_confirmation_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_de_player1_joystick_calibration_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_de_player2_joystick_calibration_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_de_player1_pedals_calibration_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_de_player2_pedals_calibration_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 8, g_menu_de_player1_keys_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 8, g_menu_de_player2_keys_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 3, g_menu_de_race_options_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 6, g_menu_de_display_options_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 3, g_menu_de_sound_options_items, 1 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 7, g_menu_de_player1_options_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 7, g_menu_de_player2_options_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_de_network_session_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 7, g_menu_de_track_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_de_player2_car_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_de_player1_car_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 4, g_menu_de_game_mode_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_de_network_role_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_de_multiplayer_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_de_best_times_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 7, g_menu_de_options_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 5, g_menu_de_main_items, 0 }
 };
 
 /* Bank 1 menu object pointer table, 128 entries. ft_app_move_renderer_selection
@@ -6350,30 +6331,30 @@ FtMenuItem g_menu_it_main_items[5] = {
 
 /* Origine : 0x00487510 g_FtMenuObjectBank2Records. */
 FtMenuObjectRecord g_menu_it_pages[24] = {
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_menu_it_quit_confirmation_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_menu_it_restore_settings_confirmation_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_menu_it_reset_ghost_confirmation_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_it_player1_joystick_calibration_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_it_player2_joystick_calibration_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_it_player1_pedals_calibration_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_it_player2_pedals_calibration_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 8, g_menu_it_player1_keys_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 8, g_menu_it_player2_keys_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 3, g_menu_it_race_options_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 6, g_menu_it_display_options_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 3, g_menu_it_sound_options_items, 1 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_menu_it_player1_options_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_menu_it_player2_options_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_it_network_session_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_menu_it_track_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_it_player2_car_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_it_player1_car_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 4, g_menu_it_game_mode_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_menu_it_network_role_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_menu_it_multiplayer_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_menu_it_best_times_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_menu_it_options_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 5, g_menu_it_main_items, 0 }
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_it_quit_confirmation_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_it_restore_settings_confirmation_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_it_reset_ghost_confirmation_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_it_player1_joystick_calibration_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_it_player2_joystick_calibration_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_it_player1_pedals_calibration_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_it_player2_pedals_calibration_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 8, g_menu_it_player1_keys_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 8, g_menu_it_player2_keys_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 3, g_menu_it_race_options_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 6, g_menu_it_display_options_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 3, g_menu_it_sound_options_items, 1 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 7, g_menu_it_player1_options_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 7, g_menu_it_player2_options_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_it_network_session_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 7, g_menu_it_track_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_it_player2_car_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_it_player1_car_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 4, g_menu_it_game_mode_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_it_network_role_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_it_multiplayer_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_it_best_times_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 7, g_menu_it_options_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 5, g_menu_it_main_items, 0 }
 };
 
 /* Bank 2 menu object pointer table, 128 entries. ft_app_move_renderer_selection
@@ -7303,30 +7284,30 @@ FtMenuItem g_menu_es_main_items[5] = {
 
 /* Origine : 0x0048A478 g_FtMenuObjectBank3Records. */
 FtMenuObjectRecord g_menu_es_pages[24] = {
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_menu_es_quit_confirmation_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_menu_es_restore_settings_confirmation_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_menu_es_reset_ghost_confirmation_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_es_player1_joystick_calibration_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_es_player2_joystick_calibration_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_es_player1_pedals_calibration_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_es_player2_pedals_calibration_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 8, g_menu_es_player1_keys_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 8, g_menu_es_player2_keys_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 3, g_menu_es_race_options_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 6, g_menu_es_display_options_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 3, g_menu_es_sound_options_items, 1 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_menu_es_player1_options_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_menu_es_player2_options_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_es_network_session_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_menu_es_track_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_es_player2_car_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_es_player1_car_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 4, g_menu_es_game_mode_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_menu_es_network_role_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_menu_es_multiplayer_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_menu_es_best_times_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_menu_es_options_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 5, g_menu_es_main_items, 0 }
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_es_quit_confirmation_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_es_restore_settings_confirmation_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_es_reset_ghost_confirmation_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_es_player1_joystick_calibration_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_es_player2_joystick_calibration_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_es_player1_pedals_calibration_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_es_player2_pedals_calibration_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 8, g_menu_es_player1_keys_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 8, g_menu_es_player2_keys_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 3, g_menu_es_race_options_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 6, g_menu_es_display_options_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 3, g_menu_es_sound_options_items, 1 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 7, g_menu_es_player1_options_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 7, g_menu_es_player2_options_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_es_network_session_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 7, g_menu_es_track_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_es_player2_car_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_es_player1_car_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 4, g_menu_es_game_mode_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_es_network_role_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_es_multiplayer_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_es_best_times_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 7, g_menu_es_options_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 5, g_menu_es_main_items, 0 }
 };
 
 /* Bank 3 menu object pointer table, 128 entries. ft_app_move_renderer_selection
@@ -8256,30 +8237,30 @@ FtMenuItem g_menu_sv_main_items[5] = {
 
 /* Origine : 0x0048D3E0 g_FtMenuObjectBank4Records. */
 FtMenuObjectRecord g_menu_sv_pages[24] = {
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_menu_sv_quit_confirmation_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_menu_sv_restore_settings_confirmation_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_menu_sv_reset_ghost_confirmation_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_sv_player1_joystick_calibration_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_sv_player2_joystick_calibration_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_sv_player1_pedals_calibration_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_sv_player2_pedals_calibration_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 8, g_menu_sv_player1_keys_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 8, g_menu_sv_player2_keys_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 3, g_menu_sv_race_options_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 6, g_menu_sv_display_options_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 3, g_menu_sv_sound_options_items, 1 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_menu_sv_player1_options_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_menu_sv_player2_options_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_sv_network_session_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_menu_sv_track_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_sv_player2_car_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_sv_player1_car_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 4, g_menu_sv_game_mode_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_menu_sv_network_role_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_menu_sv_multiplayer_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_menu_sv_best_times_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_menu_sv_options_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 5, g_menu_sv_main_items, 0 }
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_sv_quit_confirmation_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_sv_restore_settings_confirmation_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_sv_reset_ghost_confirmation_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_sv_player1_joystick_calibration_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_sv_player2_joystick_calibration_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_sv_player1_pedals_calibration_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_sv_player2_pedals_calibration_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 8, g_menu_sv_player1_keys_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 8, g_menu_sv_player2_keys_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 3, g_menu_sv_race_options_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 6, g_menu_sv_display_options_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 3, g_menu_sv_sound_options_items, 1 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 7, g_menu_sv_player1_options_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 7, g_menu_sv_player2_options_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_sv_network_session_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 7, g_menu_sv_track_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_sv_player2_car_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_sv_player1_car_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 4, g_menu_sv_game_mode_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_sv_network_role_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_sv_multiplayer_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_sv_best_times_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 7, g_menu_sv_options_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 5, g_menu_sv_main_items, 0 }
 };
 
 /* Bank 4 menu object pointer table, 128 entries. ft_app_move_renderer_selection
@@ -9209,30 +9190,30 @@ FtMenuItem g_menu_fr_main_items[5] = {
 
 /* Origine : 0x00490348 g_FtMenuObjectBank5Records. */
 FtMenuObjectRecord g_menu_fr_pages[24] = {
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_menu_fr_quit_confirmation_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_menu_fr_restore_settings_confirmation_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_menu_fr_reset_ghost_confirmation_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_fr_player1_joystick_calibration_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_fr_player2_joystick_calibration_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_fr_player1_pedals_calibration_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_fr_player2_pedals_calibration_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 8, g_menu_fr_player1_keys_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 8, g_menu_fr_player2_keys_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 3, g_menu_fr_race_options_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 6, g_menu_fr_display_options_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 3, g_menu_fr_sound_options_items, 1 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_menu_fr_player1_options_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_menu_fr_player2_options_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_fr_network_session_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_menu_fr_track_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_fr_player2_car_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_menu_fr_player1_car_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 4, g_menu_fr_game_mode_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_menu_fr_network_role_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_menu_fr_multiplayer_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_menu_fr_best_times_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_menu_fr_options_items, 0 },
-    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 5, g_menu_fr_main_items, 0 }
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_fr_quit_confirmation_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_fr_restore_settings_confirmation_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_fr_reset_ghost_confirmation_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_fr_player1_joystick_calibration_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_fr_player2_joystick_calibration_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_fr_player1_pedals_calibration_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_fr_player2_pedals_calibration_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 8, g_menu_fr_player1_keys_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 8, g_menu_fr_player2_keys_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 3, g_menu_fr_race_options_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 6, g_menu_fr_display_options_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 3, g_menu_fr_sound_options_items, 1 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 7, g_menu_fr_player1_options_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 7, g_menu_fr_player2_options_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_fr_network_session_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 7, g_menu_fr_track_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_fr_player2_car_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_fr_player1_car_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 4, g_menu_fr_game_mode_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_fr_network_role_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_fr_multiplayer_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_fr_best_times_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 7, g_menu_fr_options_items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 5, g_menu_fr_main_items, 0 }
 };
 
 /* Origine : 0x00490588 g_FtMenuObjectBankStorage5. */

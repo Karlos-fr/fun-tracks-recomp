@@ -3,7 +3,7 @@
 
 #include "renderer/display_menu_runtime.h"
 
-extern uint8_t g_FtObservedAbsoluteData_0047DC40[4];
+extern long g_menu_is_ambient_sound_pending;
 extern char g_menu_table_path[23];
 extern char g_menu_color_file_path[23];
 extern FtAddress32 g_menu_world_object_records;
