@@ -8,13 +8,13 @@
 .586
 .387
 OPTION CASEMAP:NONE
-PUBLIC _FtKernelAddress_005D7000
+PUBLIC _ft_raster_prepare_textured_triangle
 PUBLIC _FtKernelAddress_005D712C
-PUBLIC _FtKernelAddress_005D7200
-PUBLIC _FtKernelAddress_005D7240
-PUBLIC _FtKernelAddress_005D7270
+PUBLIC _ft_raster_walk_textured_edge
+PUBLIC _ft_raster_walk_plain_edge
+PUBLIC _ft_raster_walk_textured_edge_clipped
 PUBLIC _FtKernelAddress_005D737A
-PUBLIC _FtKernelAddress_005D7380
+PUBLIC _ft_raster_walk_plain_edge_clipped
 PUBLIC _FtKernelAddress_005D7463
 PUBLIC _FtKernelAddress_005D7470
 PUBLIC _FtKernelAddress_005D74A0
@@ -76,7 +76,7 @@ ASSUME CS:FLAT, DS:FLAT, ES:FLAT, SS:FLAT
     DB 512 DUP (0)
 STACK ENDS
 code SEGMENT PARA PUBLIC FLAT 'DATA'
-_FtKernelAddress_005D7000:
+_ft_raster_prepare_textured_triangle:
     mov ebx, offset _g_raster_triangle_a_x
     mov cl, byte ptr [_FtKernelAddress_004BA608]
     mov al, byte ptr [_g_raster_triangle_a_x]
@@ -237,7 +237,7 @@ L005D7199:
     xchg ebx, ebx
     xchg ebx, ebx
     xchg ebx, ebx
-_FtKernelAddress_005D7200:
+_ft_raster_walk_textured_edge:
     push ebp
     mov edx, dword ptr [esi + 4]
     sar edx, 8
@@ -261,7 +261,7 @@ L005D7237:
     xchg ebx, ebx
     xchg ebx, ebx
     nop
-_FtKernelAddress_005D7240:
+_ft_raster_walk_plain_edge:
     push ebp
     mov edx, dword ptr [esi + 4]
     sar edx, 8
@@ -280,7 +280,7 @@ _FtKernelAddress_005D7240:
 L005D726E:
     pop ebp
     ret
-_FtKernelAddress_005D7270:
+_ft_raster_walk_textured_edge_clipped:
     push ebp
     mov eax, dword ptr [esi + 0Ch]
     cmp dword ptr [_g_FtRendererClipMinimumYFixed], eax
@@ -359,7 +359,7 @@ _FtKernelAddress_005D737A:
     ret
     xchg ebx, ebx
     xchg ebx, ebx
-_FtKernelAddress_005D7380:
+_ft_raster_walk_plain_edge_clipped:
     push ebp
     mov eax, dword ptr [esi + 0Ch]
     cmp dword ptr [_g_FtRendererClipMinimumYFixed], eax

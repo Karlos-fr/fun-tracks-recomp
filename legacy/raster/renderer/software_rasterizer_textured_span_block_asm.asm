@@ -126,9 +126,9 @@ EXTERN _FtKernelAddress_004BA578:BYTE
 EXTERN _FtKernelAddress_004BA5AC:BYTE
 EXTERN _FtKernelAddress_004BA5B0:BYTE
 EXTERN _g_raster_triangle_texture:BYTE
-EXTERN _FtKernelAddress_005C4300:BYTE
+EXTERN _g_raster_triangle_a_index:BYTE
 EXTERN _g_raster_framebuffer_pitch:BYTE
-EXTERN _g_FtSoftwareRasterizerBranchTargetByOffset5C4310:BYTE
+EXTERN _g_raster_span_head_jump_0:BYTE
 EXTERN _g_raster_scanline_offsets:BYTE
 _TEXT SEGMENT DWORD PUBLIC FLAT 'CODE'
 ASSUME CS:FLAT, DS:FLAT, ES:FLAT, SS:FLAT
@@ -1645,7 +1645,7 @@ _ft_raster_textured_span_row:
     cmp esi, 8
     js _ft_raster_textured_span_body
     and eax, 3
-    mov eax, dword ptr [eax*4 + _g_FtSoftwareRasterizerBranchTargetByOffset5C4310]
+    mov eax, dword ptr [eax*4 + _g_raster_span_head_jump_0]
     jmp eax
 _ft_raster_textured_span_head_1:
     dec esi
@@ -1696,7 +1696,7 @@ _ft_raster_textured_span_body:
     jns _ft_raster_textured_span_body
 L00455B91:
     add ecx, ebp
-    mov eax, dword ptr [esi*4 + _FtKernelAddress_005C4300]
+    mov eax, dword ptr [esi*4 + _g_raster_triangle_a_index]
     jmp eax
 _ft_raster_textured_span_tail_1:
     mov al, byte ptr [ebx]

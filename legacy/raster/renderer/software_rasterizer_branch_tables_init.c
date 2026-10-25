@@ -32,12 +32,12 @@ void ft_raster_initialize_software_rasterizer_scratch_buffers_and_branch_tables(
         g_raster_edge_rows_allocated = 1;
     }
 
-    g_FtSoftwareRasterizerBranchTargetByOffset5C42F0 = (FtCodePtr32)ft_raster_textured_span_next_row;
-    g_FtSoftwareRasterizerBranchTargetByOffset5C42F4 = (FtCodePtr32)ft_raster_textured_span_tail_1;
-    g_FtSoftwareRasterizerBranchTargetByOffset5C42F8 = (FtCodePtr32)ft_raster_textured_span_tail_2;
-    g_FtSoftwareRasterizerBranchTargetByOffset5C42FC = (FtCodePtr32)ft_raster_textured_span_tail_3;
-    g_FtSoftwareRasterizerBranchTargetByOffset5C4310 = (FtCodePtr32)ft_raster_textured_span_body;
-    g_FtSoftwareRasterizerBranchTargetByOffset5C4314 = (FtCodePtr32)ft_raster_textured_span_head_1;
-    g_FtSoftwareRasterizerBranchTargetByOffset5C4318 = (FtCodePtr32)ft_raster_textured_span_head_2;
-    g_FtSoftwareRasterizerBranchTargetByOffset5C431C = (FtCodePtr32)ft_raster_textured_span_head_3;
+    g_raster_span_tail_jump_0 = (FtCodePtr32)ft_raster_textured_span_next_row;
+    g_raster_span_tail_jump_1 = (FtCodePtr32)ft_raster_textured_span_tail_1;
+    g_raster_span_tail_jump_2 = (FtCodePtr32)ft_raster_textured_span_tail_2;
+    g_raster_span_tail_jump_3 = (FtCodePtr32)ft_raster_textured_span_tail_3;
+    g_raster_span_head_jump_0 = (FtCodePtr32)ft_raster_textured_span_body;
+    g_raster_span_head_jump_1 = (FtCodePtr32)ft_raster_textured_span_head_1;
+    g_raster_span_head_jump_2 = (FtCodePtr32)ft_raster_textured_span_head_2;
+    g_raster_span_head_jump_3 = (FtCodePtr32)ft_raster_textured_span_head_3;
 }

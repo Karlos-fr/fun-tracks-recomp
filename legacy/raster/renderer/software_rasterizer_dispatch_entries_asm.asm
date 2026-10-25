@@ -95,18 +95,18 @@ EXTERN _g_raster_triangle_c_u:BYTE
 EXTERN _g_raster_triangle_c_v:BYTE
 EXTERN _g_raster_triangle_texture:BYTE
 EXTERN _g_raster_triangle_middle_span:BYTE
-EXTERN _FtKernelAddress_005C42B0:BYTE
-EXTERN _FtKernelAddress_005C42C0:BYTE
-EXTERN _FtKernelAddress_005C42E0:BYTE
-EXTERN _FtKernelAddress_005C42E4:BYTE
-EXTERN _FtKernelAddress_005C4300:BYTE
-EXTERN _FtKernelAddress_005C4320:BYTE
-EXTERN _FtKernelAddress_005C4324:BYTE
-EXTERN _FtKernelAddress_005D7000:NEAR
-EXTERN _FtKernelAddress_005D7200:NEAR
-EXTERN _FtKernelAddress_005D7240:NEAR
-EXTERN _FtKernelAddress_005D7270:NEAR
-EXTERN _FtKernelAddress_005D7380:NEAR
+EXTERN _g_raster_triangle_min_x:BYTE
+EXTERN _g_raster_edge_input:BYTE
+EXTERN _g_raster_span_saved_destination:BYTE
+EXTERN _g_raster_triangle_c_index:BYTE
+EXTERN _g_raster_triangle_a_index:BYTE
+EXTERN _g_raster_triangle_b_index:BYTE
+EXTERN _g_raster_triangle_max_x:BYTE
+EXTERN _ft_raster_prepare_textured_triangle:NEAR
+EXTERN _ft_raster_walk_textured_edge:NEAR
+EXTERN _ft_raster_walk_plain_edge:NEAR
+EXTERN _ft_raster_walk_textured_edge_clipped:NEAR
+EXTERN _ft_raster_walk_plain_edge_clipped:NEAR
 EXTERN _g_raster_framebuffer_pitch:BYTE
 EXTERN _g_FtRendererClipMaximumXFixed:BYTE
 EXTERN _g_FtRendererClipMaximumYFixed:BYTE
@@ -130,32 +130,32 @@ _ft_raster_draw_command_18:
     push esi
     push edi
     jle L004500B4
-    mov dword ptr [_FtKernelAddress_005C4324], eax
-    mov dword ptr [_FtKernelAddress_005C42B0], ecx
+    mov dword ptr [_g_raster_triangle_max_x], eax
+    mov dword ptr [_g_raster_triangle_min_x], ecx
     jmp L004500BF
 L004500B4:
-    mov dword ptr [_FtKernelAddress_005C4324], ecx
-    mov dword ptr [_FtKernelAddress_005C42B0], eax
+    mov dword ptr [_g_raster_triangle_max_x], ecx
+    mov dword ptr [_g_raster_triangle_min_x], eax
 L004500BF:
     mov eax, dword ptr [edx + 14h]
-    mov ecx, dword ptr [_FtKernelAddress_005C4324]
+    mov ecx, dword ptr [_g_raster_triangle_max_x]
     cmp eax, ecx
     jle L004500D3
-    mov dword ptr [_FtKernelAddress_005C4324], eax
+    mov dword ptr [_g_raster_triangle_max_x], eax
     jmp L004500E2
 L004500D3:
-    mov ecx, dword ptr [_FtKernelAddress_005C42B0]
+    mov ecx, dword ptr [_g_raster_triangle_min_x]
     cmp ecx, eax
     jle L004500E2
-    mov dword ptr [_FtKernelAddress_005C42B0], eax
+    mov dword ptr [_g_raster_triangle_min_x], eax
 L004500E2:
     mov eax, 1
     mov esi, 3
     mov ecx, 5
     mov ebx, dword ptr [edx + 8]
     mov edi, dword ptr [edx + 18h]
-    mov dword ptr [_FtKernelAddress_005C4300], eax
-    mov dword ptr [_FtKernelAddress_005C42E4], ecx
+    mov dword ptr [_g_raster_triangle_a_index], eax
+    mov dword ptr [_g_raster_triangle_c_index], ecx
     cmp edi, ebx
     jge L0045010D
     mov eax, ecx
@@ -163,7 +163,7 @@ L004500E2:
 L0045010D:
     mov edi, dword ptr [edx + 10h]
     mov ebx, dword ptr [edx + eax*4 + 4]
-    mov dword ptr [_FtKernelAddress_005C4320], esi
+    mov dword ptr [_g_raster_triangle_b_index], esi
     cmp ebx, edi
     jle L00450127
     mov esi, eax
@@ -171,7 +171,7 @@ L0045010D:
     jmp L0045013C
 L00450127:
     mov ebx, dword ptr [edx + ecx*4 + 4]
-    mov dword ptr [_FtKernelAddress_005C4320], esi
+    mov dword ptr [_g_raster_triangle_b_index], esi
     cmp ebx, edi
     jge L0045013C
     mov esi, ecx
@@ -179,15 +179,15 @@ L00450127:
 L0045013C:
     mov edi, dword ptr [edx + ecx*4 + 4]
     mov ebx, dword ptr [edx + eax*4 + 4]
-    mov dword ptr [_FtKernelAddress_005C4300], eax
-    mov dword ptr [_FtKernelAddress_005C42E4], ecx
+    mov dword ptr [_g_raster_triangle_a_index], eax
+    mov dword ptr [_g_raster_triangle_c_index], ecx
     mov dword ptr [ebp - 4], edi
     mov dword ptr [ebp - 8], ebx
     mov ebx, dword ptr [_g_FtRendererClipMaximumYFixed]
     sub ebx, edi
     mov edi, dword ptr [_g_FtRendererClipMaximumXFixed]
     mov dword ptr [ebp - 14h], edi
-    mov edi, dword ptr [_FtKernelAddress_005C4324]
+    mov edi, dword ptr [_g_raster_triangle_max_x]
     sub dword ptr [ebp - 14h], edi
     mov edi, dword ptr [ebp - 14h]
     or ebx, edi
@@ -197,9 +197,9 @@ L0045013C:
     sub dword ptr [ebp - 10h], edi
     mov edi, dword ptr [ebp - 10h]
     or ebx, edi
-    mov edi, dword ptr [_FtKernelAddress_005C42B0]
+    mov edi, dword ptr [_g_raster_triangle_min_x]
     mov dword ptr [ebp - 0Ch], edi
-    mov dword ptr [_FtKernelAddress_005C4320], esi
+    mov dword ptr [_g_raster_triangle_b_index], esi
     mov edi, dword ptr [_g_FtRendererClipMinimumXFixed]
     sub dword ptr [ebp - 0Ch], edi
     mov edi, dword ptr [ebp - 0Ch]
@@ -240,7 +240,7 @@ L0045013C:
     push ebx
     push ecx
     push edx
-    call _FtKernelAddress_005D7000
+    call _ft_raster_prepare_textured_triangle
     pop edx
     pop ecx
     pop ebx
@@ -252,7 +252,7 @@ L0045013C:
     jle _FtKernelAddress_00450341
     push edi
     push esi
-    mov esi, offset _FtKernelAddress_005C42C0
+    mov esi, offset _g_raster_edge_input
     push eax
     push ebx
     push ecx
@@ -266,8 +266,8 @@ L0045013C:
     mov dword ptr [esi + 8], eax
     mov dword ptr [esi + 0Ch], ebx
     mov ebx, dword ptr [_g_raster_plain_edge_rows]
-    call _FtKernelAddress_005D7240
-    mov esi, offset _FtKernelAddress_005C42C0
+    call _ft_raster_walk_plain_edge
+    mov esi, offset _g_raster_edge_input
     mov ebx, dword ptr [_g_raster_textured_edge_rows]
     mov eax, dword ptr [_g_raster_triangle_c_x]
     mov ecx, dword ptr [_g_raster_triangle_c_y]
@@ -281,7 +281,7 @@ L0045013C:
     mov ecx, dword ptr [_g_raster_triangle_c_v]
     mov dword ptr [esi + 18h], eax
     mov dword ptr [esi + 1Ch], ecx
-    call _FtKernelAddress_005D7200
+    call _ft_raster_walk_textured_edge
     mov ebx, dword ptr [_g_raster_plain_edge_rows]
     mov esi, dword ptr [_g_raster_textured_edge_rows]
     mov edi, dword ptr [_g_raster_framebuffer]
@@ -293,18 +293,18 @@ L0045013C:
     lea eax, [ebx + 8]
     lea esi, [esi + 8]
     call _FtKernelAddress_004559F0
-    mov dword ptr [_FtKernelAddress_005C42E0], edi
+    mov dword ptr [_g_raster_span_saved_destination], edi
     push esi
-    mov esi, offset _FtKernelAddress_005C42C0
+    mov esi, offset _g_raster_edge_input
     mov ebx, dword ptr [_g_raster_plain_edge_rows]
     mov eax, dword ptr [_g_raster_triangle_b_x]
     mov ecx, dword ptr [_g_raster_triangle_b_y]
     mov dword ptr [esi], eax
     mov dword ptr [esi + 4], ecx
-    call _FtKernelAddress_005D7240
+    call _ft_raster_walk_plain_edge
     mov ebx, dword ptr [_g_raster_plain_edge_rows]
     pop esi
-    mov edi, dword ptr [_FtKernelAddress_005C42E0]
+    mov edi, dword ptr [_g_raster_span_saved_destination]
     mov edx, dword ptr [ebx + 4]
     lea eax, [ebx + 8]
     call _FtKernelAddress_004559F0
@@ -323,7 +323,7 @@ L0045013C:
 _FtKernelAddress_00450341:
     push edi
     push esi
-    mov esi, offset _FtKernelAddress_005C42C0
+    mov esi, offset _g_raster_edge_input
     push eax
     push ebx
     push ecx
@@ -345,14 +345,14 @@ _FtKernelAddress_00450341:
     mov dword ptr [esi + 18h], eax
     mov dword ptr [esi + 1Ch], ebx
     mov ebx, dword ptr [_g_raster_textured_edge_rows]
-    call _FtKernelAddress_005D7200
-    mov esi, offset _FtKernelAddress_005C42C0
+    call _ft_raster_walk_textured_edge
+    mov esi, offset _g_raster_edge_input
     mov ebx, dword ptr [_g_raster_plain_edge_rows]
     mov eax, dword ptr [_g_raster_triangle_c_x]
     mov ecx, dword ptr [_g_raster_triangle_c_y]
     mov dword ptr [esi + 8], eax
     mov dword ptr [esi + 0Ch], ecx
-    call _FtKernelAddress_005D7240
+    call _ft_raster_walk_plain_edge
     mov ebx, dword ptr [_g_raster_plain_edge_rows]
     mov esi, dword ptr [_g_raster_textured_edge_rows]
     mov edi, dword ptr [_g_raster_framebuffer]
@@ -366,7 +366,7 @@ _FtKernelAddress_00450341:
     call _FtKernelAddress_004559F0
     push edi
     push eax
-    mov esi, offset _FtKernelAddress_005C42C0
+    mov esi, offset _g_raster_edge_input
     mov ebx, dword ptr [_g_raster_textured_edge_rows]
     mov eax, dword ptr [_g_raster_triangle_b_x]
     mov ecx, dword ptr [_g_raster_triangle_b_y]
@@ -380,7 +380,7 @@ _FtKernelAddress_00450341:
     mov ecx, dword ptr [_g_raster_triangle_c_v]
     mov dword ptr [esi + 18h], eax
     mov dword ptr [esi + 1Ch], ecx
-    call _FtKernelAddress_005D7200
+    call _ft_raster_walk_textured_edge
     mov ebx, dword ptr [_g_raster_textured_edge_rows]
     pop eax
     pop edi
@@ -401,7 +401,7 @@ _FtKernelAddress_00450341:
     ret
 _FtKernelAddress_0045044C:
     mov ebx, dword ptr [_g_FtRendererClipMaximumXFixed]
-    mov edi, dword ptr [_FtKernelAddress_005C42B0]
+    mov edi, dword ptr [_g_raster_triangle_min_x]
     sub ebx, edi
     mov edi, dword ptr [_g_FtRendererClipMaximumYFixed]
     sub edi, dword ptr [ebp - 8]
@@ -409,7 +409,7 @@ _FtKernelAddress_0045044C:
     mov edi, dword ptr [ebp - 4]
     sub edi, dword ptr [_g_FtRendererClipMinimumYFixed]
     or ebx, edi
-    mov edi, dword ptr [_FtKernelAddress_005C4324]
+    mov edi, dword ptr [_g_raster_triangle_max_x]
     sub edi, dword ptr [_g_FtRendererClipMinimumXFixed]
     or ebx, edi
     jl _FtKernelAddress_00450756
@@ -448,7 +448,7 @@ _FtKernelAddress_0045044C:
     push ebx
     push ecx
     push edx
-    call _FtKernelAddress_005D7000
+    call _ft_raster_prepare_textured_triangle
     pop edx
     pop ecx
     pop ebx
@@ -460,7 +460,7 @@ _FtKernelAddress_0045044C:
     jle _FtKernelAddress_00450631
     push edi
     push esi
-    mov esi, offset _FtKernelAddress_005C42C0
+    mov esi, offset _g_raster_edge_input
     push eax
     push ebx
     push ecx
@@ -474,8 +474,8 @@ _FtKernelAddress_0045044C:
     mov dword ptr [esi + 8], eax
     mov dword ptr [esi + 0Ch], ebx
     mov ebx, dword ptr [_g_raster_plain_edge_rows]
-    call _FtKernelAddress_005D7380
-    mov esi, offset _FtKernelAddress_005C42C0
+    call _ft_raster_walk_plain_edge_clipped
+    mov esi, offset _g_raster_edge_input
     mov ebx, dword ptr [_g_raster_textured_edge_rows]
     mov eax, dword ptr [_g_raster_triangle_a_x]
     mov ecx, dword ptr [_g_raster_triangle_a_y]
@@ -493,7 +493,7 @@ _FtKernelAddress_0045044C:
     mov ecx, dword ptr [_g_raster_triangle_c_v]
     mov dword ptr [esi + 18h], eax
     mov dword ptr [esi + 1Ch], ecx
-    call _FtKernelAddress_005D7270
+    call _ft_raster_walk_textured_edge_clipped
     mov ebx, dword ptr [_g_raster_plain_edge_rows]
     mov esi, dword ptr [_g_raster_textured_edge_rows]
     mov edi, dword ptr [_g_raster_framebuffer]
@@ -507,7 +507,7 @@ _FtKernelAddress_0045044C:
     call _FtKernelAddress_004559F0
     push edi
     push esi
-    mov esi, offset _FtKernelAddress_005C42C0
+    mov esi, offset _g_raster_edge_input
     mov ebx, dword ptr [_g_raster_plain_edge_rows]
     mov eax, dword ptr [_g_raster_triangle_b_x]
     mov ecx, dword ptr [_g_raster_triangle_b_y]
@@ -517,7 +517,7 @@ _FtKernelAddress_0045044C:
     mov ecx, dword ptr [_g_raster_triangle_c_y]
     mov dword ptr [esi + 8], eax
     mov dword ptr [esi + 0Ch], ecx
-    call _FtKernelAddress_005D7380
+    call _ft_raster_walk_plain_edge_clipped
     mov ebx, dword ptr [_g_raster_plain_edge_rows]
     pop esi
     pop edi
@@ -539,7 +539,7 @@ _FtKernelAddress_0045044C:
 _FtKernelAddress_00450631:
     push edi
     push esi
-    mov esi, offset _FtKernelAddress_005C42C0
+    mov esi, offset _g_raster_edge_input
     push eax
     push ebx
     push ecx
@@ -561,8 +561,8 @@ _FtKernelAddress_00450631:
     mov dword ptr [esi + 18h], eax
     mov dword ptr [esi + 1Ch], ebx
     mov ebx, dword ptr [_g_raster_textured_edge_rows]
-    call _FtKernelAddress_005D7270
-    mov esi, offset _FtKernelAddress_005C42C0
+    call _ft_raster_walk_textured_edge_clipped
+    mov esi, offset _g_raster_edge_input
     mov ebx, dword ptr [_g_raster_plain_edge_rows]
     mov eax, dword ptr [_g_raster_triangle_a_x]
     mov ecx, dword ptr [_g_raster_triangle_a_y]
@@ -572,7 +572,7 @@ _FtKernelAddress_00450631:
     mov ecx, dword ptr [_g_raster_triangle_c_y]
     mov dword ptr [esi + 8], eax
     mov dword ptr [esi + 0Ch], ecx
-    call _FtKernelAddress_005D7380
+    call _ft_raster_walk_plain_edge_clipped
     mov ebx, dword ptr [_g_raster_plain_edge_rows]
     mov esi, dword ptr [_g_raster_textured_edge_rows]
     mov edi, dword ptr [_g_raster_framebuffer]
@@ -586,7 +586,7 @@ _FtKernelAddress_00450631:
     call _FtKernelAddress_004559F0
     push edi
     push eax
-    mov esi, offset _FtKernelAddress_005C42C0
+    mov esi, offset _g_raster_edge_input
     mov ebx, dword ptr [_g_raster_textured_edge_rows]
     mov eax, dword ptr [_g_raster_triangle_b_x]
     mov ecx, dword ptr [_g_raster_triangle_b_y]
@@ -604,7 +604,7 @@ _FtKernelAddress_00450631:
     mov ecx, dword ptr [_g_raster_triangle_c_v]
     mov dword ptr [esi + 18h], eax
     mov dword ptr [esi + 1Ch], ecx
-    call _FtKernelAddress_005D7270
+    call _ft_raster_walk_textured_edge_clipped
     mov ebx, dword ptr [_g_raster_textured_edge_rows]
     pop eax
     pop edi
