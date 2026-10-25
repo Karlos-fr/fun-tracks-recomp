@@ -22,18 +22,18 @@ extern long g_graphics_mode_selection;
 #define FT_HUD_g_FtRaceMode g_FtRaceModeByOffset552F10
 #define FT_HUD_g_FtRaceViewSelection g_FtCdTrackSelectionByOffset527F6C
 #define FT_HUD_g_FtRaceParticipantCount g_sim_active_car_count
-#define FT_HUD_g_FtHudSequenceState FT_HUD_FT_WORDS(g_FtObservedAbsoluteData_00563C30)[2]
+#define FT_HUD_g_FtHudSequenceState g_race_hud_sequence_state
 #define FT_HUD_g_FtHudSpriteAlpha (*(float *)(void *)g_FtObservedAbsoluteData_00563D70)
 /* The sprite rotation is the float after the scale (0x563D74). */
 #define FT_HUD_g_FtHudSpriteRotation (((float *)(void *)g_FtObservedAbsoluteData_00563D70)[1])
 #define FT_HUD_g_FtCurrentLapOrPosition g_FtRemainingRaceParticipantCountByOffset527F24
-#define FT_HUD_g_FtRaceEliminationSlots FT_HUD_FT_WORDS(g_FtObservedAbsoluteData_00527F40)
+#define FT_HUD_g_FtRaceEliminationSlots ((long *)&g_race_finish_banner_timers[0])
 #define FT_HUD_g_FtHudSlotTimers FT_HUD_FT_WORDS(g_FtOpaqueZeroFillRegion_005A2070)
-#define FT_HUD_g_FtHudSlotTriggered FT_HUD_FT_WORDS(g_FtObservedAbsoluteData_005531C0)
+#define FT_HUD_g_FtHudSlotTriggered ((long *)&g_race_hud_slot_triggered[0])
 #define FT_HUD_g_FtHudSlotX FT_HUD_FT_WORDS(g_FtOpaqueZeroFillRegion_00552D90)
 #define FT_HUD_g_FtHudSlotY FT_HUD_FT_WORDS(g_FtOpaqueZeroFillRegion_00552D90+96)
 #define FT_HUD_g_FtHudPositionTableA ((long *)(uintptr_t)g_sim_active_race_render_configuration)
-#define FT_HUD_g_FtHudPositionTableB ((long *)(uintptr_t)(*FT_HUD_FT_WORDS(g_FtObservedAbsoluteData_00553780)))
+#define FT_HUD_g_FtHudPositionTableB ((long *)(uintptr_t)((*(long *)&g_race_hud_configuration)))
 #define FT_HUD_g_FtHudResourceTable FT_HUD_FT_WORDS(g_FtObservedAbsoluteData_005285E0)
 #define FT_HUD_g_FtHudIconTable (&(*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x44)))
 #define FT_HUD_g_FtHudGaugeIconTable FT_HUD_FT_WORDS((g_FtObservedAbsoluteData_005285E0 + 116))
@@ -340,7 +340,7 @@ void ft_app_render_race_hud_status(long car_index, void *effect_context)
             rect = FT_HUD_FT_RECT_BASE+participant_offset;
             local_value_b = FT_HUD_FT_L(rect, 0x2c);
             position[0] = (((FT_HUD_FT_L(rect, 0x34) - local_value_b) / 2 -
-                      FT_HUD_FT_L(((unsigned char *)(void *)(*FT_HUD_FT_WORDS(g_FtObservedAbsoluteData_00563D94))), 0x228) / 2) + local_value_b) << 8;
+                      (*(long *)(void *)((unsigned char *)(void *)((((unsigned char *)(void *)((*(long *)&g_race_panel_layout))))) + 0x228)) / 2) + local_value_b) << 8;
             position[1] = (FT_HUD_g_FtHudPositionTableB[27] + top) << 8;
             ft_render_software_renderer_dispatch1c(*FT_HUD_FT_WORDS((g_FtObservedAbsoluteData_005285E0 + 192)), position, 0);
         } else {
@@ -351,7 +351,7 @@ void ft_app_render_race_hud_status(long car_index, void *effect_context)
                     rect = FT_HUD_FT_RECT_BASE+participant_offset;
                     local_value_b = FT_HUD_FT_L(rect, 0x2c);
                     position[0] = (((FT_HUD_FT_L(rect, 0x34) - local_value_b) / 2 -
-                              FT_HUD_FT_L(((unsigned char *)(void *)(*FT_HUD_FT_WORDS(g_FtObservedAbsoluteData_00563D94))), 0x228) / 2) + local_value_b) << 8;
+                              (*(long *)(void *)((unsigned char *)(void *)((((unsigned char *)(void *)((*(long *)&g_race_panel_layout))))) + 0x228)) / 2) + local_value_b) << 8;
                     position[1] = (FT_HUD_g_FtHudPositionTableB[27] + top) << 8;
                     local_value = FT_HUD_FT_L(((unsigned char *)(void *)g_world_object_component_table), 8 + table_index * 12);
                     if (16 < local_value) {

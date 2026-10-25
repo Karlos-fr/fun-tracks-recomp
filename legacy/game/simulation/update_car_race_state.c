@@ -363,7 +363,7 @@ void ft_sim_update_car_race_state(long car_index)
                     g_dynamic_world_object_distance_gate_value = 0.0;
                     g_car_sound_reference_variant = 3;
                     g_app_observed_car_switch_delay = 100;
-                    ((long *)g_FtObservedAbsoluteData_00527F40)[car_index] = 0;
+                    ((long *)(long *)&g_race_finish_banner_timers[0])[car_index] = 0;
                 }
             }
         }
@@ -1439,11 +1439,11 @@ bloc21_lane_copy_loop:
 
 bloc21_inner_copy_loop:
         destination_words[copy_step * 3] =
-            ((long *)(void *)&g_FtObservedAbsoluteData_005533B0)[lane_index + participant->field_00 * 4] +
+            g_race_wheel_offsets_x[lane_index + participant->field_00 * 4] +
             source_words[copy_step * 3];
         destination_words[copy_step * 3 + 1] = source_words[copy_step * 3 + 1];
         destination_words[copy_step * 3 + 2] =
-            ((long *)(void *)&g_FtObservedAbsoluteData_00553300)[lane_index + participant->field_00 * 4] +
+            g_race_wheel_offsets_z[lane_index + participant->field_00 * 4] +
             source_words[copy_step * 3 + 2];
         copy_step++;
         if (FT_CAR_STATE_MOTION_WHEEL_MESH_COUNTS[(lane_index + participant->field_00 * 4) * 3] >

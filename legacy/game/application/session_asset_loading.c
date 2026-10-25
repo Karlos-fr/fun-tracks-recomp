@@ -1,6 +1,7 @@
 /* Audit 2026-10-17: reconstructed bodies 0x00419A80-0x0041B344 inclusive; 1 physical run(s).
  * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
 #include "application/session_asset_loading.h"
+#include "reconstruction/global_data_links.h"
 
 /*
  * Placement, mesh, texture, font, and UI picture asset loading.
@@ -197,9 +198,7 @@ extern char g_app_misc_sprite_name[16];
 extern char g_app_general_asset_directory_name[32];
 extern char g_track_region_name[128];
 extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
-extern unsigned char g_FtObservedAbsoluteData_005530F0[200];
 extern char g_track_directory_prefix[64];
-extern unsigned char g_FtObservedAbsoluteData_0054F974[8];
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
     g_game_arena_allocated_byte_count
@@ -218,28 +217,23 @@ extern unsigned char g_FtObservedAbsoluteData_0054F974[8];
 #define FT_LEVEL_TEXTURE_FORMAT "LEVELS\\%s%s.TEX"
 #define FT_TRACK_REGION_NAME g_track_region_name
 #define FT_MAIN_MEMORY_ARENA g_FtMainMemoryArenaByOffset55307C
-#define FT_TEXTURE_DATA_TABLE g_FtObservedAbsoluteData_005530F0
 #define FT_TRACK_DIRECTORY_PREFIX g_track_directory_prefix
-#define FT_LEVEL_TEXTURE_ALIGNED_SIZE_TABLE g_FtObservedAbsoluteData_0054F974
 
-#define FT_DWORD_AT(block, offset) (*(FtAddress32 *)((block) + (offset)))
 #define FT_ALIGNED_TEX_SIZE(size_value) \
     (((FtAddress32)(size_value) + (FT_TEXTURE_ALIGNMENT_BYTES - 1)) & \
      ~(FtAddress32)(FT_TEXTURE_ALIGNMENT_BYTES - 1))
 
-#define FT_TEXTURE_LEVEL_BASE FT_DWORD_AT(FT_TEXTURE_DATA_TABLE, 0)
-#define FT_VOLATILE_TEXTURE_LEVEL_BASE \
-    (*(FtAddress32 *)FT_TEXTURE_DATA_TABLE)
-#define FT_TEXTURE_CARS_BASE FT_DWORD_AT(FT_TEXTURE_DATA_TABLE, 4)
-#define FT_TEXTURE_DIVSPR_BASE FT_DWORD_AT(FT_TEXTURE_DATA_TABLE, 8)
-#define FT_TEXTURE_LIGHT_BASE FT_DWORD_AT(FT_TEXTURE_DATA_TABLE, 12)
-#define FT_TEXTURE_SMOKE_BASE FT_DWORD_AT(FT_TEXTURE_DATA_TABLE, 16)
-#define FT_TEXTURE_DARKSMOK_BASE FT_DWORD_AT(FT_TEXTURE_DATA_TABLE, 20)
-#define FT_TEXTURE_BOOM_BASE FT_DWORD_AT(FT_TEXTURE_DATA_TABLE, 24)
-#define FT_TEXTURE_EXSMOKE_BASE FT_DWORD_AT(FT_TEXTURE_DATA_TABLE, 28)
-#define FT_TEXTURE_END_BASE FT_DWORD_AT(FT_TEXTURE_DATA_TABLE, 32)
-#define FT_LEVEL_TEXTURE_ALIGNED_SIZE \
-    FT_DWORD_AT(FT_LEVEL_TEXTURE_ALIGNED_SIZE_TABLE, 0)
+#define FT_TEXTURE_LEVEL_BASE g_race_level_texture_addresses[0]
+#define FT_VOLATILE_TEXTURE_LEVEL_BASE g_race_level_texture_addresses[0]
+#define FT_TEXTURE_CARS_BASE g_race_level_texture_addresses[1]
+#define FT_TEXTURE_DIVSPR_BASE g_race_level_texture_addresses[2]
+#define FT_TEXTURE_LIGHT_BASE g_race_level_texture_addresses[3]
+#define FT_TEXTURE_SMOKE_BASE g_race_level_texture_addresses[4]
+#define FT_TEXTURE_DARKSMOK_BASE g_race_level_texture_addresses[5]
+#define FT_TEXTURE_BOOM_BASE g_race_level_texture_addresses[6]
+#define FT_TEXTURE_EXSMOKE_BASE g_race_level_texture_addresses[7]
+#define FT_TEXTURE_END_BASE g_race_level_texture_addresses[8]
+#define FT_LEVEL_TEXTURE_ALIGNED_SIZE (*(FtAddress32 *)&g_race_level_texture_size)
 
 /* Origine : 0x00419D00 LoadTextureData. */
 /*

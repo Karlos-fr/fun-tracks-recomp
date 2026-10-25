@@ -248,10 +248,10 @@ weather_motion:
     if (FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 1) {
         if (FT_WEATHER_OBJECT_UPDATE_I(list_18) > 0) {
             /* Both lanes are loaded before either store. */
-            eax_value = FT_WEATHER_OBJECT_UPDATE_I(g_FtObservedAbsoluteData_00563D28 + camera_index_14 * 4) + 5;
-            edx_value = FT_WEATHER_OBJECT_UPDATE_I(g_FtObservedAbsoluteData_00563D38 + camera_index_14 * 4) - 25;
-            FT_WEATHER_OBJECT_UPDATE_I(g_FtObservedAbsoluteData_00563D28 + camera_index_14 * 4) = eax_value;
-            FT_WEATHER_OBJECT_UPDATE_I(g_FtObservedAbsoluteData_00563D38 + camera_index_14 * 4) = edx_value;
+            eax_value = (*(int *)((((uint8_t *)&g_sim_precipitation_offset_x_by_camera[0]) + camera_index_14 * 4))) + 5;
+            edx_value = (*(int *)((((uint8_t *)&g_sim_precipitation_offset_y_by_camera[0]) + camera_index_14 * 4))) - 25;
+            (*(int *)((((uint8_t *)&g_sim_precipitation_offset_x_by_camera[0]) + camera_index_14 * 4))) = eax_value;
+            (*(int *)((((uint8_t *)&g_sim_precipitation_offset_y_by_camera[0]) + camera_index_14 * 4))) = edx_value;
             if ((int)(ft_math_draw_random_unit() * 100.0) == 0 &&
                     0.0 > FT_WEATHER_OBJECT_UPDATE_TIME) {
                 eax_value = owner_index_1c;
@@ -268,14 +268,14 @@ weather_motion:
         }
     } else if (FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 2) {
         if (FT_WEATHER_OBJECT_UPDATE_I(list_18) > 0) {
-            ((double *)(g_FtObservedAbsoluteData_00525E18 + 24))[camera_index_14] += 0.11781;
-            if (((double *)(g_FtObservedAbsoluteData_00525E18 + 24))[camera_index_14] > 6.2831853071796) {
-                ((double *)(g_FtObservedAbsoluteData_00525E18 + 24))[camera_index_14] -= 6.2831853071796;
+            g_sim_snow_sway_phase_by_camera[camera_index_14] += 0.11781;
+            if (g_sim_snow_sway_phase_by_camera[camera_index_14] > 6.2831853071796) {
+                g_sim_snow_sway_phase_by_camera[camera_index_14] -= 6.2831853071796;
             }
-            eax_value = (int)(sin(((double *)(g_FtObservedAbsoluteData_00525E18 + 24))[camera_index_14]) *
+            eax_value = (int)(sin(g_sim_snow_sway_phase_by_camera[camera_index_14]) *
                 20.0);
-            FT_WEATHER_OBJECT_UPDATE_I(g_FtObservedAbsoluteData_00563D28 + camera_index_14 * 4) = eax_value;
-            FT_WEATHER_OBJECT_UPDATE_I(g_FtObservedAbsoluteData_00563D38 + camera_index_14 * 4) -= 5;
+            (*(int *)((((uint8_t *)&g_sim_precipitation_offset_x_by_camera[0]) + camera_index_14 * 4))) = eax_value;
+            (*(int *)((((uint8_t *)&g_sim_precipitation_offset_y_by_camera[0]) + camera_index_14 * 4))) -= 5;
             ebp_value = FT_WEATHER_OBJECT_UPDATE_CAR_BASE;
             ebx_value = owner_index_1c;
             edi_value = owner_index_1c;
@@ -308,10 +308,10 @@ weather_motion:
         }
     }
 
-    ptr_24 = (int)(uintptr_t)(g_FtObservedAbsoluteData_00563D38 + camera_index_14 * 4);
+    ptr_24 = (int)(uintptr_t)(((uint8_t *)&g_sim_precipitation_offset_y_by_camera[0]) + camera_index_14 * 4);
     eax_value = FT_WEATHER_OBJECT_UPDATE_I(ptr_24);
     if (eax_value < -800) {
-        FT_WEATHER_OBJECT_UPDATE_I(g_FtObservedAbsoluteData_00563D28 + camera_index_14 * 4) = 0;
+        (*(int *)((((uint8_t *)&g_sim_precipitation_offset_x_by_camera[0]) + camera_index_14 * 4))) = 0;
         eax_value += 800;
         FT_WEATHER_OBJECT_UPDATE_I(ptr_24) = eax_value;
     }
@@ -333,7 +333,7 @@ weather_motion:
             eax_value = (int)(FT_WEATHER_OBJECT_UPDATE_D(ebp_value + 0) * 0.001);
             eax_value += esi_value;
             eax_value = ((eax_value + eax_value * 4 - 5) * 5) * 5;
-            edx_value = FT_WEATHER_OBJECT_UPDATE_I(g_FtObservedAbsoluteData_00563D28 + camera_index_14 * 4);
+            edx_value = (*(int *)((((uint8_t *)&g_sim_precipitation_offset_x_by_camera[0]) + camera_index_14 * 4)));
             ebp_value = ptr_24;
             eax_value = edx_value + eax_value * 8;
             FT_WEATHER_OBJECT_UPDATE_I(FT_WEATHER_OBJECT_UPDATE_OWNER_BASE + edi_value + 4) = eax_value;

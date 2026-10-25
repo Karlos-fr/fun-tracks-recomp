@@ -18,7 +18,7 @@ extern long g_graphics_mode_selection;
 /* Defined by region_rendering.c. */
 void ft_gfx_release_menu_background_data(void);
 
-#define FT_RESOURCE_DESCRIPTOR (g_FtObservedAbsoluteData_00563D94)
+#define FT_RESOURCE_DESCRIPTOR (*(long * *)&g_race_panel_layout)
 
 /* Load ghost recordings and prepare their playback meshes and transforms.
  * Reconstructed grouping; original object boundary remains unproven.
@@ -111,7 +111,7 @@ void ft_app_load_ghost_car_recording(void)
                 FT_GHOST_RECORDING_BYTES,
                 0) != 1) {
             g_race_is_ghost_car_enabled = 0;
-            FT_LONG_IN(g_FtObservedAbsoluteData_00525E44) =
+            g_race_ghost_time_cs =
                 FT_GHOST_FILE_TIME_FALLBACK;
         }
     }
@@ -125,9 +125,9 @@ void ft_app_load_ghost_car_recording(void)
 
     g_ghost_playback_car_index = (long)*(short *)(void *)recording;
     track_index = (long)*(short *)(void *)(recording + 2);
-    FT_LONG_IN(g_FtObservedAbsoluteData_00525E44) =
+    g_race_ghost_time_cs =
         (long)*(short *)(void *)(recording + 4);
-    sprintf(g_FtObservedAbsoluteData_0058A450,
+    sprintf(g_race_ghost_driver_name,
         "%s",
         recording + 6);
 
@@ -268,10 +268,8 @@ void ft_app_load_ghost_car_recording(void)
                 ghost_body_cursor = (long *)(void *)(FT_GHOST_WHEEL_MESH_STORAGE_BASE +
                     frame_offset + 40);
                 /* The original captures both wheel offsets before any vertex write. */
-                wheel_x_offset = ((long *)(void *)g_FtObservedAbsoluteData_005533B0)
-                    [track_index + g_ghost_playback_car_index * 4];
-                wheel_z_offset = ((long *)(void *)g_FtObservedAbsoluteData_00553300)
-                    [track_index + g_ghost_playback_car_index * 4];
+                wheel_x_offset = g_race_wheel_offsets_x[track_index + g_ghost_playback_car_index * 4];
+                wheel_z_offset = g_race_wheel_offsets_z[track_index + g_ghost_playback_car_index * 4];
                 do {
                     wheel_vertex_value = *ghost_body_cursor;
                     ghost_body_cursor += 3;

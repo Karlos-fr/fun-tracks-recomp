@@ -19,6 +19,7 @@
  * address order for reading and compared member by member.
  * MSVC 4.2 /O2 /G5. */
 #include <math.h>
+#include "reconstruction/global_data_links.h"
 #include "renderer/software_render_parameters.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -2068,7 +2069,6 @@ FtWorldMemoryRegionDescriptor g_world_memory_region_descriptors[500];
  * transforms (0x00448AC0-0x0044B595). */
 
 /* Data of other files used by the geometry and command routines. */
-extern uint8_t g_FtObservedAbsoluteData_005C53A8[4];
 extern long g_FtRenderDataByOffset5C43C0;
 extern FtAddress32 g_FtRenderDataByOffset5C5384;
 extern FtAddress32 g_FtRenderDataByOffset5C53C4;
@@ -2723,7 +2723,7 @@ long __cdecl ft_scene_collect_nearby_world_spatial_objects(void)
     cell_base += FT_SPATIAL_ROWS[2];
     cell_heads = (FtSpatialObject **)(uintptr_t)g_world_spatial_cell_heads + cell_base;
     ring_index = 3;
-    if ((*(long *)g_FtObservedAbsoluteData_005C53A8) == 0) {
+    if (g_render_world_object_filter == 0) {
         if (FT_SPATIAL_ROWS[ring_index] != -5000) {
             do {
                 row_count = FT_SPATIAL_ROWS[ring_index];
@@ -2768,7 +2768,7 @@ long __cdecl ft_scene_collect_nearby_world_spatial_objects(void)
                         cell_heads++;
                         if (object != 0 && object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
                             filter_value = object->field_24;
-                            if (filter_value == 0 || (long)filter_value == (*(long *)g_FtObservedAbsoluteData_005C53A8)) {
+                            if (filter_value == 0 || (long)filter_value == g_render_world_object_filter) {
                                 output[++state->nearby_count - 1] = object;
                             }
                             if (object->next_26 != 0) {
@@ -2777,7 +2777,7 @@ long __cdecl ft_scene_collect_nearby_world_spatial_objects(void)
                                     object = (FtSpatialObject *)(uintptr_t)object->next_26;
                                     if (object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
                                         filter_value = object->field_24;
-                                        if (filter_value == 0 || (long)filter_value == (*(long *)g_FtObservedAbsoluteData_005C53A8)) {
+                                        if (filter_value == 0 || (long)filter_value == g_render_world_object_filter) {
                                             *output_cursor = object;
                                             output_cursor++;
                                             state->nearby_count++;
@@ -2880,7 +2880,7 @@ long __cdecl ft_scene_build_world_renderer_view_transform(void)
         cell_index += ((long)state->position_x/256);
         cell_index -= (half_span);
         cell=(FtAddress32 *)(uintptr_t)g_world_spatial_cell_heads+cell_index;
-        filter=(*(long *)g_FtObservedAbsoluteData_005C53A8);
+        filter=g_render_world_object_filter;
         if (filter == 0) {
             if(FT_VIEW_SPAN > 0) {
                 /* The stride and row counter share one fresh span read. */
@@ -2967,7 +2967,7 @@ long __cdecl ft_scene_build_world_renderer_view_transform(void)
         cell_index += ((FT_VIEW_ROWS[2]));
         cell=(FtAddress32 *)(uintptr_t)g_world_spatial_cell_heads+cell_index;
         ring_index=3;
-        filter=(*(long *)g_FtObservedAbsoluteData_005C53A8);
+        filter=g_render_world_object_filter;
         if(filter==0) {
             if(FT_VIEW_ROWS[ring_index]!=-5000) {
                 do {
@@ -3175,7 +3175,7 @@ long __cdecl ft_scene_build_world_renderer_visible_primitive_list(void)
         cell_index-=half_span;
         output=(FtSpatialObject **)(uintptr_t)g_world_dword_pool1500;
         cell=(FtSpatialObject **)(uintptr_t)g_world_spatial_cell_heads+cell_index;
-        filter=(*(long *)g_FtObservedAbsoluteData_005C53A8);
+        filter=g_render_world_object_filter;
         if(filter==0) {
             if(span > 0) {
                 output=(FtSpatialObject **)(uintptr_t)g_world_dword_pool1500;
@@ -3263,7 +3263,7 @@ long __cdecl ft_scene_build_world_renderer_visible_primitive_list(void)
         cell_index += ((long)FT_VISIBLE_STATE->position_x/256);
         cell_index+=FT_VIEW_DIRECTION_PAIRS[direction*2];
         cell_index += (FT_VIEW_ROWS[2]);
-        filter=(*(long *)g_FtObservedAbsoluteData_005C53A8);
+        filter=g_render_world_object_filter;
         ring_index=3;
         output=(FtSpatialObject **)(uintptr_t)g_world_dword_pool1500;
         cell=(FtSpatialObject **)(uintptr_t)g_world_spatial_cell_heads+cell_index;

@@ -39,7 +39,7 @@ void ft_app_process_race_frame_input_and_state(void)
     /* Bloc 01: key 0x19 toggles pause and clears transient overlay state. */
     if (ft_platform_get_keyboard_key_state(0x19) == 1) {
         handled = 1;
-        if ((*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != 0x19) {
+        if (g_race_last_key_code != 0x19) {
             g_game_paused ^= 1;
             if (g_game_paused != 0 &(long *)&g_race_is_sound_effects_enabled == 1 && g_FtRaceModeByOffset552F10 == 2) {
                 ft_audio_clear_direct_sound_output_buffer_forwarder();
@@ -53,14 +53,14 @@ void ft_app_process_race_frame_input_and_state(void)
                 }
             }
         }
-        (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) = 0x19;
+        g_race_last_key_code = 0x19;
     }
 
     /* Bloc 02: key 0x58 saves a framebuffer screenshot. */
     if (ft_platform_get_keyboard_key_state(0x58) == 1) {
         handled = 1;
-        if ((*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != 0x58) {
-            (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) = 0x58;
+        if (g_race_last_key_code != 0x58) {
+            g_race_last_key_code = 0x58;
             ft_gfx_save_indexed_framebuffer_screenshot();
         }
     }
@@ -68,8 +68,8 @@ void ft_app_process_race_frame_input_and_state(void)
     /* Bloc 03: key 0x4E increments graphics mode. */
     if (ft_platform_get_keyboard_key_state(0x4e) == 1) {
         handled = 1;
-        if ((*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != 0x4e) {
-            (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) = 0x4e;
+        if (g_race_last_key_code != 0x4e) {
+            g_race_last_key_code = 0x4e;
             g_graphics_mode_selection++;
             if (g_graphics_mode_selection > 2) {
                 g_graphics_mode_selection = 2;
@@ -84,8 +84,8 @@ void ft_app_process_race_frame_input_and_state(void)
     /* Bloc 04: key 0x4A decrements graphics mode. */
     if (ft_platform_get_keyboard_key_state(0x4a) == 1) {
         handled = 1;
-        if ((*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != 0x4a) {
-            (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) = 0x4a;
+        if (g_race_last_key_code != 0x4a) {
+            g_race_last_key_code = 0x4a;
             g_graphics_mode_selection--;
             if (g_graphics_mode_selection < 0) {
                 g_graphics_mode_selection = 0;
@@ -100,9 +100,9 @@ void ft_app_process_race_frame_input_and_state(void)
     /* Bloc 05: key 0x0D decrements view selection under double guard. */
     if (ft_platform_get_keyboard_key_state(0x0d) == 1) {
         handled = 1;
-        if ((*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != 0x0d &&
+        if (g_race_last_key_code != 0x0d &&
                 g_dynamic_world_object_distance_gate_value == (-1.0)) {
-            (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) = 0x0d;
+            g_race_last_key_code = 0x0d;
             g_race_render_configuration_group--;
             if (g_race_render_configuration_group < 0) {
                 g_race_render_configuration_group = 0;
@@ -118,9 +118,9 @@ void ft_app_process_race_frame_input_and_state(void)
     /* Bloc 06: key 0x0C increments view selection under double guard. */
     if (ft_platform_get_keyboard_key_state(0x0c) == 1) {
         handled = 1;
-        if ((*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != 0x0c &&
+        if (g_race_last_key_code != 0x0c &&
                 g_dynamic_world_object_distance_gate_value == (-1.0)) {
-            (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) = 0x0c;
+            g_race_last_key_code = 0x0c;
             g_race_render_configuration_group++;
             if (g_race_render_configuration_group > 3) {
                 g_race_render_configuration_group = 3;
@@ -140,7 +140,7 @@ void ft_app_process_race_frame_input_and_state(void)
             if ((*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x4)) == 1) {
                 g_game_mode7_output_flag = 2;
                 g_app_simulation_threshold_reached = 1;
-            } else if ((*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != 1) {
+            } else if (g_race_last_key_code != 1) {
                 g_game_paused ^= 1;
                 g_ui_confirmation_prompt_mode = 0;
                 g_FtPauseMenuSelectionByOffset563C04 = 0;
@@ -158,14 +158,14 @@ void ft_app_process_race_frame_input_and_state(void)
             g_ui_confirmation_prompt_mode = 0;
             (*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x4)) = 0;
         }
-        (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) = 1;
+        g_race_last_key_code = 1;
     }
 
     /* Bloc 08: enter/confirm state machine. */
     if (ft_platform_get_keyboard_key_state(0x1c) == 1 || ft_platform_get_keyboard_key_state(0x9c) == 1) {
         handled = 1;
-        if ((*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != 0x1c) {
-            (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) = 0x1c;
+        if (g_race_last_key_code != 0x1c) {
+            g_race_last_key_code = 0x1c;
             if (g_game_paused == 1) {
                 if (g_FtPauseMenuSelectionByOffset563C04 == 0) {
                     g_game_paused = 0;
@@ -221,10 +221,10 @@ void ft_app_process_race_frame_input_and_state(void)
                           ((unsigned char *)*(FtAddress32 *)&g_car_state_base +
                            0x484c))->field_03a0 < 4)) {
                     (*(long *)(void *)g_FtObservedAbsoluteData_00553070) = 0;
-                    (*(long *)(void *)g_FtObservedAbsoluteData_0054F9D0) = g_sim_active_car_count - 1;
+                    g_race_result_reveal_row = g_sim_active_car_count - 1;
                     g_car_sound_reference_variant++;
                     g_FtRaceSetupStateByOffset5530A8 = 4;
-                    (*(long *)(void *)g_FtObservedAbsoluteData_00563E08) = 0x13f;
+                    g_race_result_reveal_width = 0x13f;
                     if (g_car_sound_reference_variant > 3) {
                         g_car_sound_reference_variant = 0;
                     }
@@ -264,8 +264,8 @@ void ft_app_process_race_frame_input_and_state(void)
     /* Bloc 09: key 0x0F cycles the state index. */
     if (ft_platform_get_keyboard_key_state(0x0f) == 1) {
         handled = 1;
-        if ((*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != 0x0f) {
-            (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) = 0x0f;
+        if (g_race_last_key_code != 0x0f) {
+            g_race_last_key_code = 0x0f;
             if (g_app_simulation_threshold_reached == 0) {
                 g_car_sound_reference_variant++;
                 if (g_car_sound_reference_variant > 3) {
@@ -278,9 +278,9 @@ void ft_app_process_race_frame_input_and_state(void)
     /* Bloc 10: key 0x29 toggles observed display/debug flag. */
     if (ft_platform_get_keyboard_key_state(0x29) == 1) {
         handled = 1;
-        if ((*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != 0x29) {
-            (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) = 0x29;
-            (*(long *)(g_FtObservedAbsoluteData_0054F974 + 0x4)) ^= 1;
+        if (g_race_last_key_code != 0x29) {
+            g_race_last_key_code = 0x29;
+            g_race_is_score_table_visible ^= 1;
         }
     }
 
@@ -289,8 +289,8 @@ void ft_app_process_race_frame_input_and_state(void)
         cursor_key = 0xc8;
         if (ft_platform_get_keyboard_key_state(cursor_key) == 1) {
             handled = 1;
-            if ((*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != cursor_key) {
-                (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) = cursor_key;
+            if (g_race_last_key_code != cursor_key) {
+                g_race_last_key_code = cursor_key;
                 g_FtPauseMenuSelectionByOffset563C04--;
                 if (g_FtPauseMenuSelectionByOffset563C04 < 0) {
                     g_FtPauseMenuSelectionByOffset563C04 = 3;
@@ -310,8 +310,8 @@ void ft_app_process_race_frame_input_and_state(void)
             cursor_key = 0xd0;
             if (ft_platform_get_keyboard_key_state(cursor_key) == 1) {
                 handled = 1;
-                if ((*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != cursor_key) {
-                    (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) = cursor_key;
+                if (g_race_last_key_code != cursor_key) {
+                    g_race_last_key_code = cursor_key;
                     g_FtPauseMenuSelectionByOffset563C04++;
                     if (g_FtPauseMenuSelectionByOffset563C04 > 3) {
                         g_FtPauseMenuSelectionByOffset563C04 = 0;
@@ -331,8 +331,8 @@ void ft_app_process_race_frame_input_and_state(void)
                 cursor_key = 0xcb;
                 if (ft_platform_get_keyboard_key_state(cursor_key) == 1) {
                     handled = 1;
-                    if ((*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != cursor_key) {
-                        (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) = cursor_key;
+                    if (g_race_last_key_code != cursor_key) {
+                        g_race_last_key_code = cursor_key;
                         if (g_FtPauseMenuSelectionByOffset563C04 == 3) {
                             ft_audio_update_cd_audio_status();
                             if ((*(long *)&g_cd_audio_state_storage) == 1) {
@@ -359,8 +359,8 @@ void ft_app_process_race_frame_input_and_state(void)
                     cursor_key = 0xcd;
                     if (ft_platform_get_keyboard_key_state(cursor_key) == 1) {
                         handled = 1;
-                        if ((*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != cursor_key) {
-                            (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) = cursor_key;
+                        if (g_race_last_key_code != cursor_key) {
+                            g_race_last_key_code = cursor_key;
                             if (g_FtPauseMenuSelectionByOffset563C04 == 3) {
                                 ft_audio_update_cd_audio_status();
                                 if ((*(long *)&g_cd_audio_state_storage) == 1) {
@@ -396,8 +396,8 @@ void ft_app_process_race_frame_input_and_state(void)
         cursor_key = 0xc8;
         if (ft_platform_get_keyboard_key_state(cursor_key) == 1) {
             handled = 1;
-            if ((*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != cursor_key) {
-                (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) = cursor_key;
+            if (g_race_last_key_code != cursor_key) {
+                g_race_last_key_code = cursor_key;
                 g_race_retry_or_quit_choice--;
                 if (g_race_retry_or_quit_choice < 0) {
                     g_race_retry_or_quit_choice = 1;
@@ -407,8 +407,8 @@ void ft_app_process_race_frame_input_and_state(void)
         cursor_key = 0xd0;
         if (ft_platform_get_keyboard_key_state(cursor_key) == 1) {
             handled = 1;
-            if ((*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != cursor_key) {
-                (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) = cursor_key;
+            if (g_race_last_key_code != cursor_key) {
+                g_race_last_key_code = cursor_key;
                 g_race_retry_or_quit_choice++;
                 if (g_race_retry_or_quit_choice > 1) {
                     g_race_retry_or_quit_choice = 0;
@@ -425,8 +425,8 @@ void ft_app_process_race_frame_input_and_state(void)
             (ft_platform_get_keyboard_key_state(0x1f) == 1 && g_settings_race.language == 3) ||
             (ft_platform_get_keyboard_key_state(0x24) == 1 && g_settings_race.language == 4) ||
             (ft_platform_get_keyboard_key_state(0x18) == 1 && g_settings_race.language == 5)) {
-            if (g_FtObservedAbsoluteData_00552F18 > 1 && g_FtObservedAbsoluteData_00552F18 < 4) {
-                g_FtObservedAbsoluteData_00563D8C = 1;
+            if (g_race_session_stage > 1 &(long *)&g_race_session_stage < 4) {
+                g_race_end_request = 1;
             }
             if (g_ui_confirmation_prompt_mode == 0) {
                 if (g_FtRaceModeByOffset552F10 != 3) {
@@ -448,7 +448,7 @@ void ft_app_process_race_frame_input_and_state(void)
                     g_FtRaceStateFlagByOffset563DB4 = 1;
                     g_FtRaceParticipantCountByOffset552F28--;
                 } else if (g_FtRaceModeByOffset552F10 != 3) {
-                    g_FtObservedAbsoluteData_00563D8C = 1;
+                    g_race_end_request = 1;
                 }
             } else if (g_ui_confirmation_prompt_mode == 1) {
                 g_game_mode7_output_flag = 0;
@@ -458,13 +458,13 @@ void ft_app_process_race_frame_input_and_state(void)
                     g_app_pending_multiplayer_event_code = 0x66;
                     g_app_pending_multiplayer_participant_index = 0;
                 } else {
-                    g_FtObservedAbsoluteData_00563D8C = 1;
+                    g_race_end_request = 1;
                 }
             }
         }
 
         /* Bloc 18: key 0x31 cancels/backtracks from modal state. */
-        if (ft_platform_get_keyboard_key_state(0x31) == 1 && (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != 0x31) {
+        if (ft_platform_get_keyboard_key_state(0x31) == 1 && g_race_last_key_code != 0x31) {
             if (g_ui_confirmation_prompt_mode == 0) {
                 if (g_FtRaceModeByOffset552F10 != 3) {
                     g_game_mode7_output_flag = 2;
@@ -483,7 +483,7 @@ void ft_app_process_race_frame_input_and_state(void)
 
     /* Bloc 19: no key means debounce is reset. */
     if (!handled) {
-        (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) = 0;
+        g_race_last_key_code = 0;
     }
 }
 #undef FT_FRAME_BUFFER_BYTES
@@ -637,12 +637,12 @@ void ft_app_process_active_car_keyboard_controls(void)
 #define FT_GHOST_FRAME_CURSOR (*(long *)(g_track_region_name + 0x14))
 #define FT_GHOST_BUFFER_FULL g_ghost_recording_buffer_full
 #define FT_RACE_MODE g_FtCdTrackSelectionByOffset527F6C
-#define FT_GHOST_TIME_SOURCE (*(long *)g_FtObservedAbsoluteData_00525E44)
+#define FT_GHOST_TIME_SOURCE g_race_ghost_time_cs
 #define FT_ACTIVE_CAR_COUNT_FOR_GHOST g_sim_active_car_count
-#define FT_NEXT_TRACK_RESULT (*(long *)g_FtObservedAbsoluteData_005A20E0)
+#define FT_NEXT_TRACK_RESULT g_race_next_track_index
 #define FT_SELECTED_TRACK_FOR_GHOST g_app_selected_track_index
 #define FT_PARTICIPANT_BASE_FOR_GHOST g_race_participant_base
-#define FT_TRACK_SCORE_BASE ((long *)g_FtObservedAbsoluteData_00563D00)
+#define FT_TRACK_SCORE_BASE ((long *)&g_race_track_scores[0])
 #define FT_CAMPAIGN_CODE g_settings_race.track_index
 #define FT_RESULT_POSITION_BASE ((long *)&g_settings_race.participant_order[0])
 #define FT_POINTS_BY_PLACE ((const long *)(g_FtObservedInitializedBlock_004929F8 + 28))

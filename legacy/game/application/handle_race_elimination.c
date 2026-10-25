@@ -6,6 +6,7 @@
  * so the two routines were separate files.
  */
 #include "application/handle_race_elimination.h"
+#include "reconstruction/global_data_links.h"
 #include "settings/game_settings.h"
 
 #define FT_CAR_STRIDE_23620 0x484c
@@ -113,9 +114,9 @@ void ft_app_handle_race_elimination(void)
              ((FtRaceEliminationCar23620 *)((unsigned char *)FT_CARS_23620 + FT_CAR_STRIDE_23620))->field_528 == 1)) {
         if (0.0 > g_dynamic_world_object_distance_gate_value) {
             FT_DISTANCE_WORD_23620(0) = 0;
-            ((long *)(void *)g_FtObservedAbsoluteData_00527F40)[0] = 0;
+            g_race_finish_banner_timers[0] = 0;
             FT_DISTANCE_WORD_23620(1) = 0;
-            ((long *)(void *)g_FtObservedAbsoluteData_00527F40)[1] = 0;
+            g_race_finish_banner_timers[1] = 0;
         }
     }
 
@@ -158,7 +159,7 @@ void ft_app_handle_race_elimination(void)
                 car->field_3a0 = car->field_39c;
                 if (0.0 > g_dynamic_world_object_distance_gate_value) {
                     FT_DISTANCE_WORD_23620(0) = 0;
-                    ((long *)(void *)g_FtObservedAbsoluteData_00527F40)[best_progress] = 0;
+                    g_race_finish_banner_timers[best_progress] = 0;
                     FT_DISTANCE_WORD_23620(1) = 0;
                 }
                 g_FtRaceParticipantProcessingCountByOffset553280 = g_sim_active_car_count;
@@ -177,7 +178,7 @@ void ft_app_handle_race_elimination(void)
         g_car_sound_reference_variant = 3;
         g_app_observed_car_switch_delay = 100;
         FT_DISTANCE_WORD_23620(0) = 0;
-        ((long *)(void *)g_FtObservedAbsoluteData_00527F40)[selected_index] = 0;
+        g_race_finish_banner_timers[selected_index] = 0;
         FT_DISTANCE_WORD_23620(1) = 0;
     }
 }

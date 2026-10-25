@@ -36,7 +36,7 @@ int32_t __cdecl ft_gfx_configure_race_graphics_mode(void)
         }
         ft_gfx_upload_level_palette_and_sync_render_state();
         if (g_sim_participant0_speed_range_flag == 1 && !g_race_is_two_players && g_race_player_view_count == 1 && g_race_speed_range_rule_mode == 1) {
-            int32_t value = (*(FtLevelInfo * *)(g_FtObservedAbsoluteData_00563C30 + 0x4))->palette_factor / 2;
+            int32_t value = (*(FtLevelInfo * *)&g_race_level_info)->palette_factor / 2;
             ft_render_graphics_backend_dispatch30(ft_gfx_blend_rgb_palette_toward_color((*(uint8_t * *)&g_level_color_file_buffer) + 8,34,34,49,
                 (value * 0.02) * 0.5,0));
         }
@@ -60,7 +60,7 @@ int32_t __cdecl ft_gfx_configure_race_graphics_mode(void)
         }
         ft_gfx_upload_level_palette_and_sync_render_state();
         if (g_sim_participant0_speed_range_flag == 1 && !g_race_is_two_players && g_race_player_view_count == 1 && g_race_speed_range_rule_mode == 1) {
-            int32_t value = (*(FtLevelInfo * *)(g_FtObservedAbsoluteData_00563C30 + 0x4))->palette_factor / 2;
+            int32_t value = (*(FtLevelInfo * *)&g_race_level_info)->palette_factor / 2;
             ft_render_graphics_backend_dispatch30(ft_gfx_blend_rgb_palette_toward_color((*(uint8_t * *)&g_level_color_file_buffer) + 8,34,34,49,
                 (value * 0.02) * 0.5,0));
         }
@@ -84,7 +84,7 @@ int32_t __cdecl ft_gfx_configure_race_graphics_mode(void)
         }
         ft_gfx_upload_level_palette_and_sync_render_state();
         if (g_sim_participant0_speed_range_flag == 1 && !g_race_is_two_players && g_race_player_view_count == 1 && g_race_speed_range_rule_mode == 1) {
-            int32_t value = (*(FtLevelInfo * *)(g_FtObservedAbsoluteData_00563C30 + 0x4))->palette_factor / 2;
+            int32_t value = (*(FtLevelInfo * *)&g_race_level_info)->palette_factor / 2;
             ft_render_graphics_backend_dispatch30(ft_gfx_blend_rgb_palette_toward_color((*(uint8_t * *)&g_level_color_file_buffer) + 8,34,34,49,
                 (value * 0.02) * 0.5,0));
         }

@@ -125,10 +125,10 @@ void InitializeCarPhysicsByOffset41E730(void)
 #undef FT_AUXILIARY_AT
 #undef FT_CAR_AT
 
-#define FT_RACE_RENDERER_DESCRIPTOR_BASE (*(FtAddress32 *)(void *)g_FtObservedAbsoluteData_00553780)
+#define FT_RACE_RENDERER_DESCRIPTOR_BASE g_race_hud_configuration
 #define FT_DWORD_PTR(address) ((long *)(uintptr_t)(address))
 #define FT_ADDRESS_PTR(address) ((FtAddress32 *)(uintptr_t)(address))
-#define FT_RESOURCE_DESCRIPTOR (g_FtObservedAbsoluteData_00563D94)
+#define FT_RESOURCE_DESCRIPTOR (*(long * *)&g_race_panel_layout)
 
 /* Origine : 0x0041E980 InitializeRaceRendererResources. */
 /* Builds all race renderer resources, including the repeated final command.
@@ -154,10 +154,10 @@ void ft_sim_initialize_race_renderer_resources(void)
         g_race_panel_secondary_picture = primary_picture;
         FT_RACE_RENDERER_DESCRIPTOR_BASE = (FtAddress32)(uintptr_t)((uint8_t *)&g_race_hud_configuration_s[0]);
         (*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x8)) = 123;
-        g_FtObservedAbsoluteData_00563BF8 = 56;
-        (*(FtAddress32 *)(g_FtObservedAbsoluteData_00563D44 + 0xc)) = signs_picture;
+        g_race_panel_picture_pitch = 56;
+        g_race_signs_picture = signs_picture;
         /* This position keeps the preceding picture loads first in MSVC 4.2. */
-        g_FtObservedAbsoluteData_00563D94 = (long *)&g_race_panel_layout_s[0];
+        (*(long * *)&g_race_panel_layout) = (long *)&g_race_panel_layout_s[0];
     }
     if (g_race_render_configuration_index == 1) {
         primary_picture = g_app_n_pan_gfx_pic_data;
@@ -166,20 +166,20 @@ void ft_sim_initialize_race_renderer_resources(void)
         g_race_panel_secondary_picture = primary_picture;
         FT_RACE_RENDERER_DESCRIPTOR_BASE = (FtAddress32)(uintptr_t)((uint8_t *)&g_race_hud_configuration_n[0]);
         (*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x8)) = 227;
-        g_FtObservedAbsoluteData_00563BF8 = 112;
-        (*(FtAddress32 *)(g_FtObservedAbsoluteData_00563D44 + 0xc)) = signs_picture;
-        g_FtObservedAbsoluteData_00563D94 = (long *)&g_race_panel_layout_n[0];
+        g_race_panel_picture_pitch = 112;
+        g_race_signs_picture = signs_picture;
+        (*(long * *)&g_race_panel_layout) = (long *)&g_race_panel_layout_n[0];
     }
     if (g_race_render_configuration_index == 2) {
         primary_picture = g_app_h_pan1_pic_data;
         signs_picture = g_app_h_signs_pic_data;
         g_race_panel_picture = primary_picture;
         g_race_panel_secondary_picture = g_app_h_pan2_pic_data;
-        (*(FtAddress32 *)(g_FtObservedAbsoluteData_00563D44 + 0xc)) = signs_picture;
+        g_race_signs_picture = signs_picture;
         (*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x8)) = 256;
-        g_FtObservedAbsoluteData_00563D94 = (long *)&g_race_panel_layout_h[0];
+        (*(long * *)&g_race_panel_layout) = (long *)&g_race_panel_layout_h[0];
         FT_RACE_RENDERER_DESCRIPTOR_BASE = (FtAddress32)(uintptr_t)((uint8_t *)&g_race_hud_configuration_h[0]);
-        g_FtObservedAbsoluteData_00563BF8 = 256;
+        g_race_panel_picture_pitch = 256;
     }
     ft_app_select_race_render_configuration();
     descriptor = (long *)((unsigned char *)FT_RESOURCE_DESCRIPTOR + 0);
@@ -283,15 +283,15 @@ void ft_sim_initialize_race_renderer_resources(void)
         column = 0;
         do {
             descriptor = FT_RESOURCE_DESCRIPTOR;
-            pitch = g_FtObservedAbsoluteData_00563BF8;
+            pitch = g_race_panel_picture_pitch;
             command[1] = descriptor[138];
             command[2] = descriptor[139];
             command[5] = pitch;
             command[6] = 0;
             command[7] = 0;
             command[4] = (descriptor[139] * row + descriptor[137]) *
-                g_FtObservedAbsoluteData_00563BF8 + descriptor[138] * column +
-                descriptor[136] + (long)(*(FtAddress32 *)(g_FtObservedAbsoluteData_00563D44 + 0xc)) + 846;
+                g_race_panel_picture_pitch + descriptor[138] * column +
+                descriptor[136] + (long)(g_race_signs_picture) + 846;
             g_FtObservedAbsoluteData_005285E0[(0x00528664 - 0x005285E0) / 4 + row * 4 + column] =
                 (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
             ++column;

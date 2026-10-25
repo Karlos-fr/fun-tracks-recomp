@@ -5,7 +5,7 @@
 extern long g_graphics_mode_selection;
 
 /* Macros shared with the file this one was split from. */
-#define FT_RESOURCE_DESCRIPTOR (g_FtObservedAbsoluteData_00563D94)
+#define FT_RESOURCE_DESCRIPTOR (*(long * *)&g_race_panel_layout)
 
 /* Output indices below are observed address deltas from 0x005285E0,
  * spanning several original data owners; this declares no storage extent. */
@@ -67,33 +67,33 @@ void ft_app_apply_race_renderer_resource_set(void)
         signs_picture = g_app_s_signs_pic_data;
         *(FtAddress32 *)&g_race_panel_picture = primary_picture;
         g_race_panel_secondary_picture = primary_picture;
-        *(long **)&g_FtObservedAbsoluteData_00563D94 = (long *)&g_race_panel_layout_s[0];
-        *(FtAddress32 *)&g_FtObservedAbsoluteData_00553780 = (FtAddress32)(uintptr_t)((uint8_t *)&g_race_hud_configuration_s[0]);
+        *(long **)(long * *)&g_race_panel_layout = (long *)&g_race_panel_layout_s[0];
+        *(FtAddress32 *)(FtAddress32 *)&g_race_hud_configuration = (FtAddress32)(uintptr_t)((uint8_t *)&g_race_hud_configuration_s[0]);
         *(long *)&(*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x8)) = 123;
-        *(long *)&g_FtObservedAbsoluteData_00563BF8 = 56;
-        (*(FtAddress32 *)(g_FtObservedAbsoluteData_00563D44 + 0xc)) = signs_picture;
+        *(long *)(long *)&g_race_panel_picture_pitch = 56;
+        g_race_signs_picture = signs_picture;
     }
     if (g_race_render_configuration_index == 1) {
         primary_picture = g_app_n_pan_gfx_pic_data;
         signs_picture = g_app_n_signs_pic_data;
         *(FtAddress32 *)&g_race_panel_picture = primary_picture;
         g_race_panel_secondary_picture = primary_picture;
-        *(long **)&g_FtObservedAbsoluteData_00563D94 = (long *)&g_race_panel_layout_n[0];
-        *(FtAddress32 *)&g_FtObservedAbsoluteData_00553780 = (FtAddress32)(uintptr_t)((uint8_t *)&g_race_hud_configuration_n[0]);
+        *(long **)(long * *)&g_race_panel_layout = (long *)&g_race_panel_layout_n[0];
+        *(FtAddress32 *)(FtAddress32 *)&g_race_hud_configuration = (FtAddress32)(uintptr_t)((uint8_t *)&g_race_hud_configuration_n[0]);
         *(long *)&(*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x8)) = 227;
-        *(long *)&g_FtObservedAbsoluteData_00563BF8 = 112;
-        (*(FtAddress32 *)(g_FtObservedAbsoluteData_00563D44 + 0xc)) = signs_picture;
+        *(long *)(long *)&g_race_panel_picture_pitch = 112;
+        g_race_signs_picture = signs_picture;
     }
     if (g_race_render_configuration_index == 2) {
         primary_picture = g_app_h_pan1_pic_data;
         signs_picture = g_app_h_signs_pic_data;
         g_race_panel_picture = primary_picture;
         g_race_panel_secondary_picture = g_app_h_pan2_pic_data;
-        (*(FtAddress32 *)(g_FtObservedAbsoluteData_00563D44 + 0xc)) = signs_picture;
+        g_race_signs_picture = signs_picture;
         (*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x8)) = 256;
-        g_FtObservedAbsoluteData_00563D94 = (long *)&g_race_panel_layout_h[0];
-        g_FtObservedAbsoluteData_00553780 = (FtAddress32)(uintptr_t)((uint8_t *)&g_race_hud_configuration_h[0]);
-        g_FtObservedAbsoluteData_00563BF8 = 256;
+        (*(long * *)&g_race_panel_layout) = (long *)&g_race_panel_layout_h[0];
+        g_race_hud_configuration = (FtAddress32)(uintptr_t)((uint8_t *)&g_race_hud_configuration_h[0]);
+        g_race_panel_picture_pitch = 256;
     }
     /* Keep the shared table base and original DWORD field offsets; advancing
      * this local pointer changes the emitted address calculations. */
@@ -200,7 +200,7 @@ void ft_app_apply_race_renderer_resource_set(void)
         column = 0;
         do {
             descriptor = FT_RESOURCE_DESCRIPTOR;
-            pitch = g_FtObservedAbsoluteData_00563BF8;
+            pitch = g_race_panel_picture_pitch;
             command[1] = descriptor[138];
             command[2] = descriptor[139];
             command[5] = pitch;
@@ -208,9 +208,9 @@ void ft_app_apply_race_renderer_resource_set(void)
             command[7] = 0;
             /* Finish the relative pixel offset before advancing the column. */
             source_offset = (descriptor[139] * row + descriptor[137]) *
-                g_FtObservedAbsoluteData_00563BF8 + descriptor[138] * column +
+                g_race_panel_picture_pitch + descriptor[138] * column +
                 descriptor[136];
-            command[4] = source_offset + (long)(*(FtAddress32 *)(g_FtObservedAbsoluteData_00563D44 + 0xc)) + 846;
+            command[4] = source_offset + (long)(g_race_signs_picture) + 846;
             output = FT_RACE_RENDERER_RESOURCE_HANDLES +
                 (0x00528664 - 0x005285E0) / 4 + row * 4 + column;
             *output = (FtAddress32)ft_render_software_renderer_dispatch20((void *)command,
@@ -469,7 +469,7 @@ void ft_app_initialize_game_audio_assets(void)
     }
 
     if (g_race_is_ghost_car_enabled == 1) {
-        (FT_DWORD_IN(g_FtObservedAbsoluteData_0058C8A8, 0)) = ft_sound_start_positional_sound(
+        g_race_ghost_car_sound_handle = ft_sound_start_positional_sound(
             0,
             4,
             4,

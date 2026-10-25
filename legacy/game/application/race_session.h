@@ -48,9 +48,6 @@ extern FtAddress32 g_app_h_pan2_pic_data;
 extern FtAddress32 g_app_s_signs_pic_data;
 extern FtAddress32 g_app_n_signs_pic_data;
 extern FtAddress32 g_app_h_signs_pic_data;
-extern long *g_FtObservedAbsoluteData_00563D94;
-extern FtAddress32 g_FtObservedAbsoluteData_00553780;
-extern long g_FtObservedAbsoluteData_00563BF8;
 extern unsigned char g_FtObservedAbsoluteData_005285E0[536];
 extern FtAddress32 g_app_system_graphics_data;
 extern FtAddress32 g_app_system_graphics2_data;
@@ -60,7 +57,6 @@ extern double g_sim_current_lap_record_time;
 /* Keep this order with g_sim_active_car_count for the elimination loop CMP. */
 extern long g_app_observed_car_index;
 /* MSVC 4.2 uses this declaration order for the ghost-save comparison. */
-extern unsigned char g_FtObservedAbsoluteData_005A20E0[4];
 extern FtAddress32 g_car_state_base;
 extern long g_application_clock_milliseconds;
 extern unsigned long g_game_arena_allocated_byte_count;
@@ -86,20 +82,10 @@ extern long g_FtRaceStateFlagByOffset563DB4;
 extern long g_ui_confirmation_prompt_mode;
 extern long g_participant_quit_handled[8];
 extern unsigned char g_FtObservedAbsoluteData_004BA9E8[264];
-extern unsigned char g_FtObservedAbsoluteData_00525E18[24];
-extern unsigned char g_FtObservedAbsoluteData_00527F40[44];
 extern unsigned char g_FtObservedAbsoluteData_005285C4[16];
 extern unsigned char g_FtObservedAbsoluteData_0054F948[8];
-extern unsigned char g_FtObservedAbsoluteData_0054F974[8];
-extern unsigned char g_FtObservedAbsoluteData_0054F9A0[8];
-extern unsigned char g_FtObservedAbsoluteData_0054F9D0[4];
 extern unsigned char g_FtObservedAbsoluteData_00553070[12];
 extern unsigned char g_FtObservedAbsoluteData_005531B8[4];
-extern unsigned char g_FtObservedAbsoluteData_005531C0[16];
-extern unsigned char g_FtObservedAbsoluteData_00563C30[12];
-extern unsigned char g_FtObservedAbsoluteData_00563D00[32];
-extern unsigned char g_FtObservedAbsoluteData_00563D44[16];
-extern unsigned char g_FtObservedAbsoluteData_00563E08[8];
 extern long g_app_selected_track_index;
 extern unsigned char g_FtOpaqueZeroFillRegion_005A2070[80];
 extern FtAddress32 ft_platform_allocate_from_memory_arena(FtAddress32 arena_index, unsigned long size);
@@ -134,7 +120,6 @@ extern char *g_app_test_ais_file_name;
 extern char g_app_general_asset_directory_name[32];
 extern unsigned char g_FtObservedAbsoluteData_005532D0[28];
 extern long g_PerCarRecordProcessed[8]; /* 0x00553010 */
-extern unsigned char g_FtObservedAbsoluteData_0058C8A8[4];
 extern char g_track_directory_prefix[64];
 extern int sprintf(char *buffer, const char *format, ...);
 extern int ft_diag_debug_log(const char *format, ...);
@@ -153,15 +138,11 @@ extern long ft_scene_allocate_world_spatial_object(
     long field_20,
     long radius,
     long field_24);
-extern unsigned char g_FtObservedAbsoluteData_00525E44[4];
 extern char g_track_level_name[12];
-extern unsigned char g_FtObservedAbsoluteData_0058A450[16];
 extern long g_ghost_playback_car_index;
 extern FtAddress32 g_ghost_object_transforms;
 extern FtAddress32 g_car_mesh_asset_table_anchor;
 extern FtAddress32 g_ghost_wheel_mesh_table_anchor[44];
-extern unsigned char g_FtObservedAbsoluteData_00553300[176];
-extern unsigned char g_FtObservedAbsoluteData_005533B0[176];
 extern unsigned char g_FtOpaqueZeroFillRegion_00525E98[8328];
 extern long g_ghost_body_mesh_vertex_count[2000];
 extern FtAddress32 g_gfx_byte_band_lookup_base;
@@ -275,7 +256,6 @@ extern long g_app_pending_multiplayer_participant_index;
 
 extern long g_FtSelectedCdTrackNumberByOffset552E54;
 
-extern long g_FtObservedAbsoluteData_00552F18;
 
 extern long g_FtRaceParticipantCountByOffset552F28;
 
@@ -283,7 +263,6 @@ extern long g_frame_width;
 
 extern long g_app_host_quit_notification_age;
 
-extern uint8_t g_FtObservedAbsoluteData_00563C14[8];
 
 extern long g_frame_height;
 
@@ -292,7 +271,6 @@ extern long g_app_host_restart_notification_age;
 
 extern long g_game_mode7_confirm_enabled;
 
-extern long g_FtObservedAbsoluteData_00563D8C;
 
 
 extern long g_car_sound_reference_variant;
@@ -424,7 +402,6 @@ extern FtAddress32 g_car_motion_base;
 
 extern FtAddress32 g_car_auxiliary_state_base;
 
-extern long g_FtObservedAbsoluteData_005C53A8;
 
 extern unsigned char *g_world_renderer_state;
 

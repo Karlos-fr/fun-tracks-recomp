@@ -131,6 +131,102 @@ extern int32_t g_race_track_order_by_difficulty[4][7];
 /** Dix mots après l'ordre des circuits, lus par aucun code. */
 extern int32_t g_race_unused_after_track_order[10];
 
+/* --- État de course, météo et interface (global_data_links.c) ----------------------------------- */
+
+/** Cinq mots lus par aucun code, avant g_race_presentation_pulse. */
+extern int32_t g_race_unused_before_presentation_pulse[5];
+/** Phase de clignotement de la présentation hors course, remise à 0 au départ. */
+extern float g_race_presentation_pulse;
+/** Phase du balancement de la neige, par caméra (radians, 0 à 2π). */
+extern double g_sim_snow_sway_phase_by_camera[2];
+/** Temps du fantôme lu dans son fichier GHOSTS\\<niveau>.GST, en centièmes de seconde. */
+extern int32_t g_race_ghost_time_cs;
+/** Nom du pilote du fantôme, lu dans son fichier. */
+extern char g_race_ghost_driver_name[16];
+/** Minuteur de l'animation de fin de course par vue de joueur (0 à 120, -1 au repos) ; seuls
+ *  les deux premiers mots servent, les autres voitures y écrivent 0 à leur élimination. */
+extern int32_t g_race_finish_banner_timers[11];
+/** Table des objets de collision du circuit, allouée à la création du monde. */
+extern FtAddress32 g_sim_collision_object_table;
+/** Taille des textures du niveau alignée (octets), mesurée au chargement des textures. */
+extern int32_t g_race_level_texture_size;
+/** Tableau des scores affiché pendant les étapes 1 à 5 de la fin de course (touche ², bascule). */
+extern int32_t g_race_is_score_table_visible;
+/** Avance accumulée de la simulation des voitures, en pas : une avance par unité. */
+extern double g_race_simulation_step_accumulator;
+/** Ligne du tableau des résultats en cours d'apparition. */
+extern int32_t g_race_result_reveal_row;
+/** Étape de la session de course lue par la boucle de jeu (2, 3, 4 : course en cours). */
+extern int32_t g_race_session_stage;
+/** Propriétaires spatiaux des objets de la météo, alloués à la création du monde. */
+extern FtAddress32 g_sim_weather_spatial_owners;
+/** Adresses des textures chargées : niveau, voitures, DIVSPR, LIGHT, SMOKE, DARKSMOK, BOOM,
+ *  EXSMOKE puis fin ; les mots suivants sont recopiés dans l'état du monde. */
+extern FtAddress32 g_race_level_texture_addresses[50];
+/** Emplacements de l'interface de course déjà déclenchés (un mot par emplacement). */
+extern int32_t g_race_hud_slot_triggered[4];
+/** Décalages des quatre roues de chaque voiture en Z et en X (quatre mots par modèle). */
+extern int32_t g_race_wheel_offsets_z[44];
+extern int32_t g_race_wheel_offsets_x[44];
+/** Positions de l'interface de la configuration de rendu active (g_race_hud_configuration_s,
+ *  _n ou _h). */
+extern FtAddress32 g_race_hud_configuration;
+/** Table des sections de piste (enregistrements de 12 octets), construite au chargement. */
+extern FtAddress32 g_race_track_section_table;
+/** Objets des noms de voiture (32 octets par participant). */
+extern FtAddress32 g_race_car_name_objects;
+/** Largeur en octets de l'image du tableau de bord active (56, 112 ou 256). */
+extern int32_t g_race_panel_picture_pitch;
+/** Mode éditeur de la caméra en course (réglage de mise au point). */
+extern int32_t g_race_editor_mode;
+/** Dernière touche traitée par la boucle de course, pour ne pas répéter une touche maintenue. */
+extern int32_t g_race_last_key_code;
+/** Bornes secondaires des objets de la météo. */
+extern FtAddress32 g_sim_weather_secondary_bounds;
+/** Informations du niveau chargé (FtLevelInfo). */
+extern FtAddress32 g_race_level_info;
+/** État de la séquence d'apparition de l'interface de course. */
+extern int32_t g_race_hud_sequence_state;
+/** Descripteur de la cible de rendu active (par défaut g_race_default_render_target_descriptor). */
+extern FtAddress32 g_race_render_target_descriptor;
+/** Voiture suivie par la caméra du mode éditeur. */
+extern int32_t g_race_editor_car_index;
+/** Score de chaque voiture sur le circuit, ajouté aux points de sa place. */
+extern int32_t g_race_track_scores[8];
+/** Décalage horizontal et vertical de la pluie ou de la neige, par caméra (la chute repart au
+ *  sommet sous -800). */
+extern int32_t g_sim_precipitation_offset_x_by_camera[2];
+extern int32_t g_sim_precipitation_offset_y_by_camera[2];
+/** Voiture dont l'interaction avec la piste est recalculée à cette image en réseau, à tour de rôle. */
+extern int32_t g_race_network_sync_car_index;
+/** Horloge des objets animés à la dernière image, en unités d'horloge (1/36 ms × 1 000). */
+extern double g_race_animated_object_clock;
+/** Image des panneaux (S_SIGNS, N_SIGNS ou H_SIGNS selon la configuration de rendu). */
+extern FtAddress32 g_race_signs_picture;
+/** Fin de session demandée (1, ou 2 par la présentation) : la boucle de jeu termine la course. */
+extern int32_t g_race_end_request;
+/** Rectangles du tableau de bord actifs (g_race_panel_layout_s, _n ou _h). */
+extern FtAddress32 g_race_panel_layout;
+/** Table des points de maillage des voitures (enregistrements de 12 octets par état). */
+extern FtAddress32 g_sim_car_mesh_point_table;
+/** Largeur de la bande du tableau des résultats en cours d'apparition (319 au début). */
+extern int32_t g_race_result_reveal_width;
+/** Mot remis à 0 au départ de la course et lu par aucun code. */
+extern int32_t g_race_unused_after_reveal_width;
+/** Son de la voiture fantôme (identifiant de voix). */
+extern int32_t g_race_ghost_car_sound_handle;
+/** Circuit suivant du championnat (circuit courant au départ, + 1 après les résultats). */
+extern int32_t g_race_next_track_index;
+/** Filtre des objets du monde dessinés : 0 pour tous, sinon le genre retenu. */
+extern int32_t g_render_world_object_filter;
+/** Trois mots en fin de .bss lus par aucun code. */
+extern int32_t g_game_unused_bss_tail[3];
+/** Indice de table de géométrie de chaque circuit. */
+extern int16_t g_track_geometry_table_by_track[8];
+/** Résultats et positions X des collisions avec la piste. */
+extern int32_t g_sim_track_collision_results[16];
+extern int32_t g_sim_track_collision_positions_x[10];
+
 #ifdef __cplusplus
 }
 #endif

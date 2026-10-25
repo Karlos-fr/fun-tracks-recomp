@@ -138,6 +138,7 @@ class Rewriter:
     def __init__(self, blocks: list[Block]):
         self.blocks = {b.old: b for b in blocks}
         self.warnings: list[str] = []
+        self.global_macros: dict | None = None
 
     # --- développement des macros locales d'accès par décalage -------------------------------
     MACRO_DEF = re.compile(r"^[ \t]*#[ \t]*define[ \t]+(FT_\w+)\(([^)]*)\)[ \t]*((?:[^\n]*\\\n)*[^\n]*)$", re.M)
@@ -152,6 +153,16 @@ class Rewriter:
                     defs.setdefault(m.group(1), (m.group(2), m.group(3)))
         for m in self.MACRO_DEF.finditer(text):
             defs[m.group(1)] = (m.group(2), m.group(3))
+        # Macros des en-têtes inclus indirectement : définition unique dans tout legacy/.
+        if self.global_macros is None:
+            found: dict = {}
+            for texts in cache.values():
+                for candidate in texts:
+                    for m in self.MACRO_DEF.finditer(candidate):
+                        found.setdefault(m.group(1), set()).add((m.group(2).replace(" ", ""), m.group(3).strip()))
+            self.global_macros = {k: next(iter(v)) for k, v in found.items() if len(v) == 1}
+        for name, definition in self.global_macros.items():
+            defs.setdefault(name, definition)
         return defs
 
     @staticmethod
@@ -265,8 +276,31 @@ class Rewriter:
         text = re.sub(r"\(\s*uintptr_t\s*\)\s*\(?\s*&\s*" + old + r"\b\s*\)?", lambda m: f"(uintptr_t){blk(0)}", text)
         if old_is_array:
             def element(m):
-                return f"(*({old_elem} *){blk(int(m.group(1), 0) * elem_size)})"
+                return f"(*({old_elem} *){blk(int(m.group(1).rstrip('uUlL'), 0) * elem_size)})"
             text = re.sub(r"(?<![\w.>])" + old + r"\s*\[\s*(" + NUM + r")\s*\]", element, text)
+            # Index variable : ANCIEN[expr]
+            out, pos = [], 0
+            for m in re.finditer(r"(?<![\w.>&])" + old + r"\s*\[", text):
+                if m.start() < pos:
+                    continue
+                depth, i = 1, m.end()
+                while i < len(text) and depth:
+                    depth += text[i] == "["
+                    depth -= text[i] == "]"
+                    i += 1
+                index = text[m.end():i - 1].strip()
+                first = block.all_fields()[0]
+                target = member(block, first.name) if first.name else (block.new if not block.split else first.name)
+                if first.offset == 0 and len(first.dims) == 1 and same_kind(first.ctype, old_elem):
+                    replacement = f"{target}[{index}]"
+                else:
+                    replacement = f"(({old_elem} *)&{base(block)})[{index}]"
+                    self.warnings.append(f"{rel}: index variable {block.old}[{index}] ({old_elem})")
+                out.append(text[pos:m.start()])
+                out.append(replacement)
+                pos = i
+            out.append(text[pos:])
+            text = "".join(out)
             if elem_size == 1:
                 text = re.sub(r"&\s*" + old + r"\b(?!\s*\[)", lambda m: blk(0), text)
                 text = re.sub(r"(?<![\w.>])" + old + r"\b(?!\s*\[)", lambda m: blk(0), text)
@@ -480,9 +514,20 @@ def write(path: pathlib.Path, text: str, newline: str, has_bom: bool) -> None:
 
 def visible_declarations(text: str, by_name: dict, blocks: list) -> dict:
     """Type d'élément et forme (tableau ou non) de l'ancien nom tel que ce fichier le voit."""
-    sources = [text]
-    for include in re.findall(r'^[ \t]*#[ \t]*include[ \t]*"([^"]+)"', text, re.M):
-        sources.extend(by_name.get(include.split("/")[-1], []))
+    # Le fichier puis ses en-têtes, inclusions imbriquées comprises (une même unité de
+    # compilation voit des déclarations compatibles : la première trouvée suffit).
+    sources, queue, seen = [text], [text], set()
+    for _ in range(6):
+        following = []
+        for source in queue:
+            for include in re.findall(r'^[ \t]*#[ \t]*include[ \t]*"([^"]+)"', source, re.M):
+                name = include.split("/")[-1]
+                if name in seen:
+                    continue
+                seen.add(name)
+                following.extend(by_name.get(name, []))
+        sources.extend(following)
+        queue = following
     found = {}
     for b in blocks:
         pattern = re.compile(r"^[ \t]*(?:extern[ \t]+)?((?:const[ \t]+)?[A-Za-z_][\w \t]*?[ \t\*]+)" + re.escape(b.old)

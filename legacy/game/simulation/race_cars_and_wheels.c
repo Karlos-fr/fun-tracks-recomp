@@ -11,9 +11,9 @@
 #define FT_CAR_MESH_ASSET_SLOT_SIZE 4
 #define FT_TRACK_PLACEMENT_RECORD_SIZE 20
 #define FT_CAR_MESH_RECORD_STRIDE 12
-#define FT_WHEEL_RECORD_BASE (*FT_ADDRESS_PTR(g_FtObservedAbsoluteData_00563DAC))
-#define FT_WHEEL_X(index) (FT_LONG_PTR(g_FtObservedAbsoluteData_005533B0)[index])
-#define FT_WHEEL_Z(index) (FT_LONG_PTR(g_FtObservedAbsoluteData_00553300)[index])
+#define FT_WHEEL_RECORD_BASE (*((FtAddress32 *)(uintptr_t)((uint8_t *)&g_sim_car_mesh_point_table)))
+#define FT_WHEEL_X(index) (((long *)(uintptr_t)((uint8_t *)&g_race_wheel_offsets_x[0]))[index])
+#define FT_WHEEL_Z(index) (((long *)(uintptr_t)((uint8_t *)&g_race_wheel_offsets_z[0]))[index])
 #undef FT_PLACEMENT
 #define FT_PLACEMENT(offset, field) (*FT_LONG_PTR(g_car_placement_data + (offset) + (field)))
 #undef FT_PLACEMENT_COUNT

@@ -8,6 +8,7 @@
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
 #include "application/update_and_render_main_menu.h"
+#include "reconstruction/global_data_links.h"
 #include "settings/game_settings.h"
 #include "application/process_main_menu_input_and_state.h"
 #include "application/render_main_menu_screen.h"
@@ -145,7 +146,6 @@ extern uint8_t g_FtObservedAbsoluteData_004BE720[8];
 extern uint8_t g_FtObservedAbsoluteData_004BE560[16];
 extern uint8_t g_FtObservedAbsoluteData_004BE710[4];
 extern uint8_t g_FtObservedAbsoluteData_004BE718[4];
-extern uint8_t g_FtObservedAbsoluteData_00563C58[8];
 /* Track abbreviation table (0x0047DFA0), referenced by address. */
 extern uint8_t g_FtObservedDataBlock_00404A40_0047DFA0[32];
 
@@ -1067,8 +1067,8 @@ label_0040B59C:
      * each call, as in the ASM. */
 #define FT_MODE_WIDTH FT_I(((unsigned long)(uintptr_t)(g_display_dimensions + 0)) + FT_I((uintptr_t)&g_FtDisplayModeIndexByOffset4BE730) * 8)
 #define FT_MODE_HEIGHT FT_I(((unsigned long)(uintptr_t)(g_display_dimensions + 4)) + FT_I((uintptr_t)&g_FtDisplayModeIndexByOffset4BE730) * 8)
-#define FT_SHUTDOWN_LAYOUT_FIELD_08 FT_I((*(unsigned long *)(g_FtObservedAbsoluteData_00563C58 + 0)) + 8)
-#define FT_SHUTDOWN_LAYOUT_FIELD_0C FT_I((*(unsigned long *)(g_FtObservedAbsoluteData_00563C58 + 0)) + 12)
+#define FT_SHUTDOWN_LAYOUT_FIELD_08 (*(long *)(uintptr_t)((g_race_render_target_descriptor + 8)))
+#define FT_SHUTDOWN_LAYOUT_FIELD_0C (*(long *)(uintptr_t)((g_race_render_target_descriptor + 12)))
     ft_app_draw_software_resource_at_pixel_position(g_app_shutdown_renderer_handles[1], FT_MODE_WIDTH - FT_SHUTDOWN_LAYOUT_FIELD_08, 0);
     ft_app_draw_software_resource_at_pixel_position(g_app_shutdown_renderer_handles[2], 0, FT_MODE_HEIGHT - FT_SHUTDOWN_LAYOUT_FIELD_0C);
     ft_app_draw_software_resource_at_pixel_position(g_app_shutdown_renderer_handles[3], FT_MODE_WIDTH - FT_SHUTDOWN_LAYOUT_FIELD_08,

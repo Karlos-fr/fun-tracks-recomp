@@ -4,6 +4,7 @@
  * Canonical grouping 00414D80..00416190; original object boundary unproven.
  */
 #include "world/track_geometry_loading.h"
+#include "reconstruction/global_data_links.h"
 #include "settings/game_settings.h"
 
 #include <math.h>
@@ -80,7 +81,7 @@ extern FtAddress32 g_car_state_base;
  */
 
 #define FT_BYTE_PTR(address) ((unsigned char *)(uintptr_t)(address))
-#define FT_TRACK_ORDER_TABLE ((short *)(void *)g_FtObservedAbsoluteData_004C5488)
+#define FT_TRACK_ORDER_TABLE ((short *)&g_track_geometry_table_by_track[0])
 #define FT_TRACK_SOURCE_RECORD(index) \
     ((unsigned char *)g_sim_vehicle_tuning_table + ((long)(index) << 3) * 9)
 #define FT_WORK_RECORD(offset) \
@@ -89,7 +90,6 @@ extern FtAddress32 g_car_state_base;
     (*(long *)(void *)(FT_BYTE_PTR(g_race_participant_base) + (offset)))
 
 extern double g_sim_vehicle_tuning_table[];
-extern unsigned char g_FtObservedAbsoluteData_004C5488[120];
 extern long g_sim_active_car_count;
 extern long g_FtRaceParticipantCountByOffset5287F8;
 extern FtAddress32 g_race_participant_base;
@@ -160,10 +160,10 @@ long ft_track_load_track_triangle_data(void)
 
     /* Ordered views prevent MSVC from hoisting the next two stores before
      * the saved registers. This is a measured scheduling constraint. */
-    ((short *)(void *)g_FtObservedAbsoluteData_004C5488)[5] = 0;
-    ((short *)(void *)g_FtObservedAbsoluteData_004C5488)[1] = 2;
+    g_track_geometry_table_by_track[5] = 0;
+    g_track_geometry_table_by_track[1] = 2;
     car_index = 1;
-    ((short *)(void *)g_FtObservedAbsoluteData_004C5488)[2] = 3;
+    g_track_geometry_table_by_track[2] = 3;
     FT_TRACK_ORDER_TABLE[0] = (short)car_index;
     FT_TRACK_ORDER_TABLE[4] = 4;
     FT_TRACK_ORDER_TABLE[6] = 5;
@@ -862,7 +862,6 @@ extern FtAddress32 g_sim_animated_object_count_pointer;
 extern FtAddress32 g_level_mesh_data;
 extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
 extern long g_FtRaceParticipantCountByOffset5287F8;
-extern uint8_t g_FtObservedAbsoluteData_00553780[12];
 extern uint8_t g_FtObservedAbsoluteData_00553070[12];
 extern FtAddress32 ft_platform_allocate_from_memory_arena(FtAddress32 arena,unsigned long size);
 
@@ -875,7 +874,7 @@ extern FtAddress32 ft_platform_allocate_from_memory_arena(FtAddress32 arena,unsi
 #define FT_MESH_LONG(offset) ((*(long **)&g_level_mesh_data)[offset])
 #define FT_ZERO 0.0
 #define FT_TWO_PI 6.2831853071796
-#define FT_SURFACE_INDICES ((FtSurfaceDirectionHalf *)(uintptr_t)(*(FtAddress32 *)(g_FtObservedAbsoluteData_00553780 + 0x4)))
+#define FT_SURFACE_INDICES ((FtSurfaceDirectionHalf *)(uintptr_t)(g_race_track_section_table))
 #define FT_DIRECTIONS ((FtSurfaceDirection *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20)))
 #define FT_RELEVANT_COUNT (*(long *)(void *)&(*(FtAddress32 *)(g_FtObservedAbsoluteData_00553070 + 0x4)))
 /* Origine : 0x00416190 BuildTrackSurfaceGeometry. */
@@ -965,7 +964,7 @@ long ft_track_build_track_surface_geometry(void)
             ++loop_counts.placement_index;
         } while (FT_PLACEMENT_COUNT > loop_counts.placement_index);
     }
-    (*(FtAddress32 *)(g_FtObservedAbsoluteData_00553780 + 0x4)) =
+    g_race_track_section_table =
         ft_platform_allocate_from_memory_arena(g_FtMainMemoryArenaByOffset55307C,18000);
     (*(FtAddress32 *)(g_track_region_name + 0x20)) =
         ft_platform_allocate_from_memory_arena(g_FtMainMemoryArenaByOffset55307C,36000);

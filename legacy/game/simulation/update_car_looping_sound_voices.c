@@ -164,13 +164,13 @@ void ft_sim_update_car_looping_sound_voices(void)
                 delta_x = (1500 - squared_distance) / 1500;
             if (!(delta_z >= delta_x)) delta_z = delta_x;
         }
-        voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(g_FtObservedAbsoluteData_0058C8A8,0));
+        voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(g_race_ghost_car_sound_handle);
         if (voice != 0) FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(voice,12) = (long)(delta_z * 35000.0);
     } else {
-        voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(g_FtObservedAbsoluteData_0058C8A8,0));
+        voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(g_race_ghost_car_sound_handle);
         if (voice != 0) FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(voice,12) = 0;
         /* Both independent handle lookups are present in the original. */
-        voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(g_FtObservedAbsoluteData_0058C8A8,0));
+        voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(g_race_ghost_car_sound_handle);
         if (voice != 0) FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(voice,12) = 0;
     }
 }

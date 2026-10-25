@@ -6,6 +6,7 @@
  * 0x00413310, 0x00414AA0 and 0x00414B20 stay with it (no proof either way).
  */
 #include <math.h>
+#include "reconstruction/global_data_links.h"
 #include "settings/game_settings.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -348,7 +349,7 @@ direction_selected:
     /* 00413588: the counter is cleared before the track index is read. */
     selected_direction = 0;
     track_selector = g_app_selected_track_index;
-    table_index = *(short *)(void *)(g_FtObservedAbsoluteData_004C5488 + track_selector * 2);
+    table_index = *(short *)(void *)(((uint8_t *)&g_track_geometry_table_by_track[0]) + track_selector * 2);
     /* 004135A1: the matching entry is handled inside the search loop. */
     for (; selected_direction < 4; selected_direction++) {
         if (g_track_interaction_configuration[
@@ -362,7 +363,7 @@ direction_selected:
             FT_SHORT_AT_BASE(g_FtWorkAllocationByOffset5C2DE8, work_offset + 0x66) = next_side;
             FT_DOUBLE_AT_BASE(g_FtWorkAllocationByOffset5C2DE8, work_offset + 0x6c) =
                 rand() * (1.0 / 32768.0);
-            table_index = *(short *)(void *)(g_FtObservedAbsoluteData_004C5488 + g_app_selected_track_index * 2);
+            table_index = *(short *)(void *)(((uint8_t *)&g_track_geometry_table_by_track[0]) + g_app_selected_track_index * 2);
 
             next_step = g_track_interaction_configuration[
                 (selected_direction + table_index * 4) * 3 + 9];
@@ -618,7 +619,7 @@ crossing_found:
 
     /* 00413E03: eight independent overrides, so the last matching pair wins.
      * This is an address view of the existing owner, not new table storage. */
-    table_index = *(short *)(void *)(g_FtObservedAbsoluteData_004C5488 +
+    table_index = *(short *)(void *)(((uint8_t *)&g_track_geometry_table_by_track[0]) +
         g_app_selected_track_index * 2);
     selected_direction = signed_direction & 0xFFFFFFFE;
     special_value = -1.0;

@@ -287,12 +287,20 @@ uint8_t g_car_mesh_asset_table_anchor[44];
 // GLOBAL: FUNWIN 0x0051FEF0
 uint8_t g_FtObservedAbsoluteData_0051FEF0[104];
 
-// GLOBAL: FUNWIN 0x004C5488
-uint8_t g_FtObservedAbsoluteData_004C5488[120];
+/* Origine : 0x004C5488 g_FtObservedAbsoluteData_004C5488. */
+int16_t g_track_geometry_table_by_track[8];
+/* Origine : 0x004C5498 g_FtObservedAbsoluteData_004C5488. */
+int32_t g_sim_track_collision_results[16];
+/* Origine : 0x004C54D8 g_FtObservedAbsoluteData_004C5488. */
+int32_t g_sim_track_collision_positions_x[10];
 
 
-// GLOBAL: FUNWIN 0x00525E18
-uint8_t g_FtObservedAbsoluteData_00525E18[40];
+/* Origine : 0x00525E18 g_FtObservedAbsoluteData_00525E18. */
+int32_t g_race_unused_before_presentation_pulse[5];
+/* Origine : 0x00525E2C g_FtObservedAbsoluteData_00525E18. */
+float g_race_presentation_pulse;
+/* Origine : 0x00525E30 g_FtObservedAbsoluteData_00525E18. */
+double g_sim_snow_sway_phase_by_camera[2];
 
 /* Joystick input: two 68-byte joystick records, then the 32 button bit
  * masks (1, 2, 4, ... 0x80000000) the polling loop tests one by one. */
@@ -312,8 +320,8 @@ int32_t g_race_unused_after_result_order;
 // GLOBAL: FUNWIN 0x0051AA80
 uint8_t g_FtObservedAbsoluteData_0051AA80[36];
 
-// GLOBAL: FUNWIN 0x005530F0
-uint8_t g_FtObservedAbsoluteData_005530F0[200];
+/* Origine : 0x005530F0 g_FtObservedAbsoluteData_005530F0. */
+FtAddress32 g_race_level_texture_addresses[50];
 
 // GLOBAL: FUNWIN 0x005532D0
 uint8_t g_FtObservedAbsoluteData_005532D0[28];
@@ -339,14 +347,18 @@ uint8_t g_FtObservedAbsoluteData_004BE578[20];
 // GLOBAL: FUNWIN 0x004BE8B0
 uint8_t g_FtObservedAbsoluteData_004BE8B0[16];
 
-// GLOBAL: FUNWIN 0x00553300
-uint8_t g_FtObservedAbsoluteData_00553300[176];
+/* Origine : 0x00553300 g_FtObservedAbsoluteData_00553300. */
+int32_t g_race_wheel_offsets_z[44];
 
-// GLOBAL: FUNWIN 0x005533B0
-uint8_t g_FtObservedAbsoluteData_005533B0[176];
+/* Origine : 0x005533B0 g_FtObservedAbsoluteData_005533B0. */
+int32_t g_race_wheel_offsets_x[44];
 
-// GLOBAL: FUNWIN 0x00563D44
-uint8_t g_FtObservedAbsoluteData_00563D44[16];
+/* Origine : 0x00563D44 g_FtObservedAbsoluteData_00563D44. */
+int32_t g_race_network_sync_car_index;
+/* Origine : 0x00563D48 g_FtObservedAbsoluteData_00563D44. */
+double g_race_animated_object_clock;
+/* Origine : 0x00563D50 g_FtObservedAbsoluteData_00563D44. */
+FtAddress32 g_race_signs_picture;
 
 // GLOBAL: FUNWIN 0x004BE560
 uint8_t g_FtObservedAbsoluteData_004BE560[16];
@@ -355,8 +367,12 @@ uint8_t g_FtObservedAbsoluteData_004BE560[16];
 // GLOBAL: FUNWIN 0x005531D0
 uint8_t g_FtObservedAbsoluteData_005531D0[176];
 
-// GLOBAL: FUNWIN 0x00553780
-uint8_t g_FtObservedAbsoluteData_00553780[12];
+/* Origine : 0x00553780 g_FtObservedAbsoluteData_00553780. */
+FtAddress32 g_race_hud_configuration;
+/* Origine : 0x00553784 g_FtObservedAbsoluteData_00553780. */
+FtAddress32 g_race_track_section_table;
+/* Origine : 0x00553788 g_FtObservedAbsoluteData_00553780. */
+FtAddress32 g_race_car_name_objects;
 
 /* Mode 7 output flag (0, 1 or 2), set by the race frame and the car input. */
 /* Origine : 0x00527F70 g_FtMode7OutputFlag. */
@@ -377,8 +393,12 @@ FtAddress32 g_race_world_object_kind_table;
 /* Origine : 0x00563C6C g_FtObservedAbsoluteData_00563C64. */
 int32_t g_race_view_size_index;
 
-// GLOBAL: FUNWIN 0x00563C30
-uint8_t g_FtObservedAbsoluteData_00563C30[12];
+/* Origine : 0x00563C30 g_FtObservedAbsoluteData_00563C30. */
+FtAddress32 g_sim_weather_secondary_bounds;
+/* Origine : 0x00563C34 g_FtObservedAbsoluteData_00563C30. */
+FtAddress32 g_race_level_info;
+/* Origine : 0x00563C38 g_FtObservedAbsoluteData_00563C30. */
+int32_t g_race_hud_sequence_state;
 
 
 /* Storage for 0x004BF580 is owned by main_menu_runtime.c. */
@@ -387,12 +407,12 @@ uint8_t g_FtObservedAbsoluteData_00563C30[12];
 // GLOBAL: FUNWIN 0x004BF570
 uint8_t g_FtObservedAbsoluteData_004BF570[12];
 
-// GLOBAL: FUNWIN 0x005D4D44
-uint8_t g_FtObservedAbsoluteData_005D4D44[12];
+/* Origine : 0x005D4D44 g_FtObservedAbsoluteData_005D4D44. */
+int32_t g_game_unused_bss_tail[3];
 
 
-// GLOBAL: FUNWIN 0x0058A450
-uint8_t g_FtObservedAbsoluteData_0058A450[16];
+/* Origine : 0x0058A450 g_FtObservedAbsoluteData_0058A450. */
+char g_race_ghost_driver_name[16];
 
 
 /* Origine : 0x0054F988 g_FtObservedAbsoluteData_0054F988. */
@@ -400,20 +420,28 @@ int32_t g_race_retry_or_quit_choice;
 /* Origine : 0x0054F98C g_FtObservedAbsoluteData_0054F988. */
 int32_t g_race_player_view_count;
 
-// GLOBAL: FUNWIN 0x00527F40
-uint8_t g_FtObservedAbsoluteData_00527F40[44];
+/* Origine : 0x00527F40 g_FtObservedAbsoluteData_00527F40. */
+int32_t g_race_finish_banner_timers[11];
 
-// GLOBAL: FUNWIN 0x0054F974
-uint8_t g_FtObservedAbsoluteData_0054F974[8];
+/* Origine : 0x0054F974 g_FtObservedAbsoluteData_0054F974. */
+int32_t g_race_level_texture_size;
+/* Origine : 0x0054F978 g_FtObservedAbsoluteData_0054F974. */
+int32_t g_race_is_score_table_visible;
 
-// GLOBAL: FUNWIN 0x00563C14
-uint8_t g_FtObservedAbsoluteData_00563C14[8];
+/* Origine : 0x00563C14 g_FtObservedAbsoluteData_00563C14. */
+int32_t g_race_editor_mode;
+/* Origine : 0x00563C18 g_FtObservedAbsoluteData_00563C14. */
+int32_t g_race_last_key_code;
 
-// GLOBAL: FUNWIN 0x00563C58
-uint8_t g_FtObservedAbsoluteData_00563C58[8];
+/* Origine : 0x00563C58 g_FtObservedAbsoluteData_00563C58. */
+FtAddress32 g_race_render_target_descriptor;
+/* Origine : 0x00563C5C g_FtObservedAbsoluteData_00563C58. */
+int32_t g_race_editor_car_index;
 
-// GLOBAL: FUNWIN 0x00563E08
-uint8_t g_FtObservedAbsoluteData_00563E08[8];
+/* Origine : 0x00563E08 g_FtObservedAbsoluteData_00563E08. */
+int32_t g_race_result_reveal_width;
+/* Origine : 0x00563E0C g_FtObservedAbsoluteData_00563E08. */
+int32_t g_race_unused_after_reveal_width;
 
 /* Origine : 0x0058A434 g_FtObservedAbsoluteData_0058A434. */
 int32_t g_race_observed_car_index;
@@ -450,21 +478,21 @@ FtMenuResourceDescriptor g_menu_resource_descriptor;
 long g_menu_car_placement_file_size;
 
 
-// GLOBAL: FUNWIN 0x0054F9A0
-uint8_t g_FtObservedAbsoluteData_0054F9A0[8];
+/* Origine : 0x0054F9A0 g_FtObservedAbsoluteData_0054F9A0. */
+double g_race_simulation_step_accumulator;
 
-// GLOBAL: FUNWIN 0x005531C0
-uint8_t g_FtObservedAbsoluteData_005531C0[16];
+/* Origine : 0x005531C0 g_FtObservedAbsoluteData_005531C0. */
+int32_t g_race_hud_slot_triggered[4];
 
-// GLOBAL: FUNWIN 0x00563D28
-uint8_t g_FtObservedAbsoluteData_00563D28[8];
+/* Origine : 0x00563D28 g_FtObservedAbsoluteData_00563D28. */
+int32_t g_sim_precipitation_offset_x_by_camera[2];
 
-// GLOBAL: FUNWIN 0x00563D38
-uint8_t g_FtObservedAbsoluteData_00563D38[8];
+/* Origine : 0x00563D38 g_FtObservedAbsoluteData_00563D38. */
+int32_t g_sim_precipitation_offset_y_by_camera[2];
 
 
-// GLOBAL: FUNWIN 0x00563D00
-uint8_t g_FtObservedAbsoluteData_00563D00[32];
+/* Origine : 0x00563D00 g_FtObservedAbsoluteData_00563D00. */
+int32_t g_race_track_scores[8];
 
 
 
@@ -474,23 +502,23 @@ uint8_t g_FtObservedAbsoluteData_00563D00[32];
 
 
 
-// GLOBAL: FUNWIN 0x00563DAC
-uint8_t g_FtObservedAbsoluteData_00563DAC[4];
+/* Origine : 0x00563DAC g_FtObservedAbsoluteData_00563DAC. */
+FtAddress32 g_sim_car_mesh_point_table;
 
-// GLOBAL: FUNWIN 0x005C53A8
-uint8_t g_FtObservedAbsoluteData_005C53A8[4];
+/* Origine : 0x005C53A8 g_FtObservedAbsoluteData_005C53A8. */
+int32_t g_render_world_object_filter;
 
 /* Origine : 0x00553084 g_FtObservedAbsoluteData_00553084. */
 int32_t g_race_has_obstacles;
 
-// GLOBAL: FUNWIN 0x00525E44
-uint8_t g_FtObservedAbsoluteData_00525E44[4];
+/* Origine : 0x00525E44 g_FtObservedAbsoluteData_00525E44. */
+int32_t g_race_ghost_time_cs;
 
-// GLOBAL: FUNWIN 0x0054F9D0
-uint8_t g_FtObservedAbsoluteData_0054F9D0[4];
+/* Origine : 0x0054F9D0 g_FtObservedAbsoluteData_0054F9D0. */
+int32_t g_race_result_reveal_row;
 
-// GLOBAL: FUNWIN 0x00563D8C
-uint8_t g_FtObservedAbsoluteData_00563D8C[4];
+/* Origine : 0x00563D8C g_FtObservedAbsoluteData_00563D8C. */
+int32_t g_race_end_request;
 
 
 // GLOBAL: FUNWIN 0x004BE800
@@ -499,8 +527,8 @@ uint8_t g_FtObservedAbsoluteData_004BE800[4];
 // GLOBAL: FUNWIN 0x004C5336
 uint8_t g_FtObservedAbsoluteData_004C5336[4];
 
-// GLOBAL: FUNWIN 0x00552F18
-uint8_t g_FtObservedAbsoluteData_00552F18[4];
+/* Origine : 0x00552F18 g_FtObservedAbsoluteData_00552F18. */
+int32_t g_race_session_stage;
 
 /* Zero-filled race words of 0x00552F58-0x00552FBF; file of origin not
  * proven. */
@@ -510,14 +538,14 @@ uint8_t g_FtObservedAbsoluteData_00552F18[4];
 /* Origine : 0x00563D68 g_FtMode7ConfirmEnabled. */
 long g_game_mode7_confirm_enabled;
 
-// GLOBAL: FUNWIN 0x00563D94
-uint8_t g_FtObservedAbsoluteData_00563D94[4];
+/* Origine : 0x00563D94 g_FtObservedAbsoluteData_00563D94. */
+FtAddress32 g_race_panel_layout;
 
 /* Origine : 0x00563DBC g_FtObservedAbsoluteData_00563DBC. */
 int32_t g_race_is_sound_effects_enabled;
 
-// GLOBAL: FUNWIN 0x005A20E0
-uint8_t g_FtObservedAbsoluteData_005A20E0[4];
+/* Origine : 0x005A20E0 g_FtObservedAbsoluteData_005A20E0. */
+int32_t g_race_next_track_index;
 
 // GLOBAL: FUNWIN 0x004BE6D8
 uint8_t g_FtObservedAbsoluteData_004BE6D8[4];
@@ -526,23 +554,23 @@ uint8_t g_FtObservedAbsoluteData_004BE6D8[4];
 /* Origine : 0x00527F20 g_FtObservedAbsoluteData_00527F20. */
 int32_t g_race_sound_mixer_second_word;
 
-// GLOBAL: FUNWIN 0x0054F904
-uint8_t g_FtObservedAbsoluteData_0054F904[4];
+/* Origine : 0x0054F904 g_FtObservedAbsoluteData_0054F904. */
+FtAddress32 g_sim_collision_object_table;
 
 /* Origine : 0x00552E58 g_FtObservedAbsoluteData_00552E58. */
 int32_t g_race_has_skid_marks;
 
-// GLOBAL: FUNWIN 0x00553030
-uint8_t g_FtObservedAbsoluteData_00553030[4];
+/* Origine : 0x00553030 g_FtObservedAbsoluteData_00553030. */
+FtAddress32 g_sim_weather_spatial_owners;
 
-// GLOBAL: FUNWIN 0x00563BF8
-uint8_t g_FtObservedAbsoluteData_00563BF8[4];
+/* Origine : 0x00563BF8 g_FtObservedAbsoluteData_00563BF8. */
+int32_t g_race_panel_picture_pitch;
 
 // GLOBAL: FUNWIN 0x00563CF4
 long g_FtObservedAbsoluteData_00563CF4;
 
-// GLOBAL: FUNWIN 0x0058C8A8
-uint8_t g_FtObservedAbsoluteData_0058C8A8[4];
+/* Origine : 0x0058C8A8 g_FtObservedAbsoluteData_0058C8A8. */
+int32_t g_race_ghost_car_sound_handle;
 
 
 /* Version texts after the DirectPlay enumeration flag (0x004BAB00);

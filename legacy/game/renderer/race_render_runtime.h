@@ -33,7 +33,6 @@ extern char g_graphics_error_buffer_anchor[256];
 extern int32_t g_race_is_two_players;
 extern int32_t g_sim_participant0_speed_range_flag;
 extern int32_t g_race_speed_range_rule_mode;
-extern uint8_t g_FtObservedAbsoluteData_00563C30[12];
 extern int32_t __cdecl ft_render_graphics_backend_dispatch08(void);
 extern int __cdecl sprintf(char *, const char *, ...);
 extern void __cdecl ft_gfx_upload_level_palette_and_sync_render_state(void);

@@ -100,7 +100,7 @@ FtAddress32 ft_sim_initialize_renderer_byte_lookup(void)
 #define FT_PLACEMENT_COUNT FT_LONG_AT(g_sim_animated_object_count_pointer,0)
 #define FT_PLACEMENT(offset,field) FT_LONG_AT(g_sim_animated_object_count_pointer,(offset)+(field))
 #define FT_PALETTE_MODE g_race_is_mip_mapping_enabled
-#define FT_CATEGORY_BASE FT_LONG_AT(g_FtObservedAbsoluteData_0054F904,0)
+#define FT_CATEGORY_BASE (*(long *)&g_sim_collision_object_table)
 #define FT_CATEGORY_COUNT g_FtWorldRecordCountByOffset54F954
 #define FT_SECONDARY_COUNT (*(long *)(g_track_region_name + 0x38))
 #define FT_HELPER_COUNT g_FtObservedAbsoluteData_0054F9B8
@@ -108,8 +108,8 @@ FtAddress32 ft_sim_initialize_renderer_byte_lookup(void)
 #define FT_KIND_BASE (*(long *)&g_race_world_object_kind_table)
 #define FT_HELPER_BASE g_FtObservedAbsoluteData_00553460
 #define FT_SECONDARY_BASE (*(long *)&g_race_track_effect_emitters)
-#define FT_COMPONENT_TRANSFORMS FT_LONG_AT(g_FtObservedAbsoluteData_00553780,4)
-#define FT_NAME_TRANSFORMS FT_LONG_AT(g_FtObservedAbsoluteData_00553780,8)
+#define FT_COMPONENT_TRANSFORMS (*(long *)&g_race_track_section_table)
+#define FT_NAME_TRANSFORMS (*(long *)&g_race_car_name_objects)
 #define FT_WHEEL_TRANSFORMS FT_LONG_AT(((unsigned char *)(g_track_region_name + 0x7c)),0)
 #define FT_SPECIAL_TRANSFORMS FT_LONG_AT(((unsigned char *)(g_track_region_name + 0x30)),0)
 #define FT_CATEGORY_ENABLED g_race_has_obstacles
@@ -150,7 +150,7 @@ void ft_sim_create_world_objects(void)
     }
     loop_offset = 0;
     do {
-        FT_LONG_AT(g_world_dword_pool1000,loop_offset) = FT_LONG_AT(g_FtObservedAbsoluteData_005530F0,loop_offset);
+        FT_LONG_AT(g_world_dword_pool1000,loop_offset) = (*(long *)(void *)(((uint8_t *)&g_race_level_texture_addresses[0])+(loop_offset)));
         loop_offset += 4;
     } while (loop_offset < 36);
     temporary_palette = (FtAddress32)(uintptr_t)calloc(131072,1);
@@ -163,7 +163,7 @@ void ft_sim_create_world_objects(void)
         } while (loop_offset < 36);
     } else if (FT_PALETTE_MODE == 1) {
         ft_scene_load_or_build_palette_conversion_table(FT_BYTES(aligned_palette),FT_BYTES(g_level_color_file_buffer)+8);
-        ft_scene_build_texture_mipmaps((FtAddress32 *)(void *)FT_BYTES(g_world_dword_pool1000),800,0,3,64,64,FT_LONG_AT(g_FtObservedAbsoluteData_0054F974,0)/256,FT_BYTES(aligned_palette),FT_BYTES(g_level_color_file_buffer)+8);
+        ft_scene_build_texture_mipmaps((FtAddress32 *)(void *)FT_BYTES(g_world_dword_pool1000),800,0,3,64,64,g_race_level_texture_size/256,FT_BYTES(aligned_palette),FT_BYTES(g_level_color_file_buffer)+8);
         loop_offset = 4;
         do {
             ft_scene_build_texture_mipmaps((FtAddress32 *)(void *)FT_BYTES(g_world_dword_pool1000+loop_offset),500,0,0,64,64,100,FT_BYTES(aligned_palette),FT_BYTES(g_level_color_file_buffer)+8);
@@ -627,7 +627,7 @@ other_kind:
         }
     }
     if (g_FtRaceModeByOffset552F10 != 2) {
-        ft_render_configure_software_render_target(FT_LONG_AT(g_FtObservedAbsoluteData_005530F0,32),256,256,10,8);
+        ft_render_configure_software_render_target((*(long *)&g_race_level_texture_addresses[8]),256,256,10,8);
         g_FtActiveColorLookupTableByOffset5C80A8 = g_FtColorLookupTableByOffset525E64;
         FT_LONG_AT(&(*(unsigned long *)((unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0 + 0x4)),g_app_system_font_handles[6]*1600) = 1;
         object_index = 0;

@@ -1,6 +1,7 @@
 #ifndef FUNTRACKS_CAR_TRACK_DEBUG_H
 #define FUNTRACKS_CAR_TRACK_DEBUG_H
 #include "base_types.h"
+#include "reconstruction/global_data_links.h"
 #pragma pack(push, 8)
 typedef struct FtIndexedTripletValue {
     unsigned long unknown_00;
@@ -170,7 +171,6 @@ extern FtAddress32 g_car_state_base;
 extern FtAddress32 g_car_motion_base;
 extern FtAddress32 g_FtWorkAllocationByOffset5C2DE8;
 extern FtAddress32 g_FtWorkAllocationByOffset5C2DF4;
-extern unsigned char g_FtObservedAbsoluteData_004C5488[120];
 extern unsigned char g_FtObservedAbsoluteData_005C2F20[12];
 extern short g_track_interaction_configuration[92];
 extern unsigned long g_FtObservedAbsoluteData_00493860[56];

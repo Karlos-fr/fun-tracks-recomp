@@ -68,12 +68,10 @@ extern long g_app_active_race_participant_index;
 extern uint8_t g_FtObservedAbsoluteData_005285C4[16];
 extern double g_ghost_frame_time;
 extern long g_app_pending_multiplayer_event_code;
-extern unsigned char g_FtObservedAbsoluteData_0054F9A0[8];
 extern long g_game_is_back_from_race;
 extern double g_FtRaceControlTimeValueByOffset552E48;
 extern long g_FtSelectedCdTrackNumberByOffset552E54;
 extern long g_FtRaceModeByOffset552F10;
-extern unsigned char g_FtObservedAbsoluteData_00552F18[4];
 extern long g_FtRaceParticipantCountByOffset552F28;
 extern FtAddress32 g_race_participant_base;
 extern long g_frame_width;
@@ -86,15 +84,12 @@ extern long g_game_race_loading_step;
 extern long g_app_host_quit_notification_age;
 extern long g_dynamic_world_object_distance_gate_flag;
 extern long g_race_timing_state;
-extern unsigned char g_FtObservedAbsoluteData_00553780[12];
 extern long g_game_is_race_ending;
 extern long g_frame_height;
 extern long g_game_is_frontend_running;
 extern long g_app_host_restart_notification_age;
-extern unsigned char g_FtObservedAbsoluteData_00563D44[16];
 extern FtAddress32 g_car_motion_base;
 extern double g_app_simulation_frame_delta;
-extern unsigned char g_FtObservedAbsoluteData_00563D8C[4];
 extern long g_game_is_frontend_done;
 extern long g_FtRaceStateFlagByOffset563DA8;
 extern FtAddress32 g_frame_buffer;
@@ -121,7 +116,6 @@ extern int g_graphics_height;
 extern int g_graphics_color_depth;
 extern int g_FtInitializationStatusByOffset54F970;
 extern uint8_t g_graphics_backend_config_block[768];
-extern volatile FtAddress32 g_FtObservedAbsoluteData_00563C58;
 #ifndef FT_DEBUG_LOG_SWITCHES_DEFINED
 #define FT_DEBUG_LOG_SWITCHES_DEFINED
 /* Debug log switches, three bytes in a row (0x004BAC80). */

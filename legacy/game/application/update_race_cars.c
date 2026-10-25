@@ -5,6 +5,7 @@
  * 1.0 (0x00479B18, 0x00479B28), was a file of its own.
  */
 #include "application/update_race_cars.h"
+#include "reconstruction/global_data_links.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -248,9 +249,9 @@ void ft_app_update_race_cars(double delta)
                         table_index = FT_L(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20))), (abs(table_index) * 24) + 0x0c);
                     }
                     if (g_dynamic_world_object_distance_gate_value < 120.0) {
-                        g_FtObservedAbsoluteData_005C53A8 = FT_L(((unsigned char *)(uintptr_t)g_world_object_component_table), table_index * 12);
+                        g_render_world_object_filter = FT_L(((unsigned char *)(uintptr_t)g_world_object_component_table), table_index * 12);
                     } else {
-                        g_FtObservedAbsoluteData_005C53A8 = 0;
+                        g_render_world_object_filter = 0;
                     }
                     renderer = g_world_renderer_state;
                     FT_L(renderer, 0x38) = 0;
@@ -420,7 +421,7 @@ void ft_app_update_race_cars(double delta)
                                 FT_L(FT_CAR_BASE + car_offset, 0x604) == 1) {
                             ft_sim_update_car_direction_state(car_index);
                         }
-                        if ((*(long *)(void *)g_FtObservedAbsoluteData_00563D44) != car_index ||
+                        if (g_race_network_sync_car_index != car_index ||
                                 (g_FtRaceControlTimeValueByOffset552E48 >= 0.0 &&
                                  g_FtRaceControlTimeValueByOffset552E48 <= 170.0)) {
                             ft_sim_update_active_car_simulation(0x1f02, 0, 0, 0);
@@ -437,9 +438,9 @@ void ft_app_update_race_cars(double delta)
         }
 
         if ((*(long *)(void *)g_FtObservedAbsoluteData_005531B8) == 0) {
-            (*(long *)(void *)g_FtObservedAbsoluteData_00563D44)++;
-            if ((*(long *)(void *)g_FtObservedAbsoluteData_00563D44) >= g_sim_active_car_count) {
-                (*(long *)(void *)g_FtObservedAbsoluteData_00563D44) = 0;
+            g_race_network_sync_car_index++;
+            if (g_race_network_sync_car_index >= g_sim_active_car_count) {
+                g_race_network_sync_car_index = 0;
             }
         }
         if (g_FtCdTrackSelectionByOffset527F6C == 2 &&

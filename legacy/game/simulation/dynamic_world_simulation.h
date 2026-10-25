@@ -78,7 +78,6 @@ typedef struct FtCollisionContactSnapshot29A40 {
 } FtCollisionContactSnapshot29A40;
 #pragma pack(pop)
 extern long g_FtWorldRecordCountByOffset54F954;
-extern FtAddress32 g_FtObservedAbsoluteData_0054F904;
 extern long g_sim_active_car_count;
 extern FtAddress32 g_car_state_base;
 extern FtAddress32 g_car_motion_base;
@@ -95,7 +94,7 @@ extern long ft_diag_debug_log(const char *format, ...);
 #define FT_UPDATE_COLLISION_OBJECT_OBJECT_STRIDE_29A40 0x98
 #define FT_UPDATE_COLLISION_OBJECT_CAR_STRIDE_29A40 0x484c
 #define FT_UPDATE_COLLISION_OBJECT_BODY_STRIDE_29A40 0x1d0
-#define FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 ((unsigned char *)g_FtObservedAbsoluteData_0054F904)
+#define FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 ((unsigned char *)(g_sim_collision_object_table))
 #define FT_UPDATE_COLLISION_OBJECT_CARS_29A40 ((unsigned char *)g_car_state_base)
 #define FT_UPDATE_COLLISION_OBJECT_BODIES_29A40 ((unsigned char *)g_car_motion_base)
 #define FT_UPDATE_COLLISION_OBJECT_SPATIAL_29A40 ((unsigned char *)g_sim_animated_object_transforms)
@@ -272,7 +271,6 @@ typedef struct FtCarEffectStatePartial {
 
 
 extern FtAddress32 g_race_participant_base;
-extern unsigned char g_FtObservedAbsoluteData_00563DAC[4];
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_EMITTER_GATE42BC g_race_has_smoke
 extern long g_car_effect_state_configuration[68];
 extern long g_FtWorldObjectSlotCountByOffset5532F0;
@@ -285,7 +283,7 @@ extern long ft_scene_insert_world_spatial_object(void *owner);
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80 (&((FtCarEffectStatePartial *)g_car_state_base)[g_app_active_race_participant_index])
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(p, o) (*(long *)((unsigned char *)(p) + (o)))
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_D42BC(p, o) (*(double *)((unsigned char *)(p) + (o)))
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC ((unsigned char *)*(FtAddress32 *)g_FtObservedAbsoluteData_00563DAC +     ((long *)g_race_participant_base)[g_app_active_race_participant_index * 19] * 48)
+#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC ((unsigned char *)g_sim_car_mesh_point_table +     ((long *)g_race_participant_base)[g_app_active_race_participant_index * 19] * 48)
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC ((unsigned char *)g_FtWorldObjectSlotRecordsByOffset563CEC +     g_FtWorldObjectSlotCountByOffset5532F0 * 32)
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_TRACE_GATE42BC g_race_has_skid_marks
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SOUND_RATE42BC(t) (g_car_effect_state_configuration[38 + (t)])
@@ -1152,12 +1150,10 @@ typedef struct FtEffectSet1CarPartial {
 #pragma pack(pop)
 
 
-extern unsigned char g_FtObservedAbsoluteData_00553300[176];
-extern unsigned char g_FtObservedAbsoluteData_005533B0[176];
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_CARS_4333E0 ((FtEffectSet1CarPartial *)(unsigned long)g_car_state_base)
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_GLOBAL_EFFECT_GATE_4333E0 g_game_debug_forces_car_effects
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_X_TABLE_4333E0 ((long *)(void *)g_FtObservedAbsoluteData_00553300)
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_Z_TABLE_4333E0 ((long *)(void *)g_FtObservedAbsoluteData_005533B0)
+#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_X_TABLE_4333E0 ((long *)&g_race_wheel_offsets_z[0])
+#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_Z_TABLE_4333E0 ((long *)&g_race_wheel_offsets_x[0])
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_RACE_PARTICIPANT_INDEX_TABLE_4333E0 ((long *)(unsigned long)g_race_participant_base)
 
 /* process active car effect set2 views. */
@@ -1186,7 +1182,7 @@ typedef struct FtEffectSet2CarPartial {
 
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_CARS_4338D0 ((FtEffectSet2CarPartial *)(unsigned long)g_car_state_base)
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_DISTANCE_TABLE_4338D0 \
-    ((long *)(unsigned long)(*(FtAddress32 *)(void *)g_FtObservedAbsoluteData_00563DAC))
+    ((long *)(unsigned long)(g_sim_car_mesh_point_table))
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_PARTICIPANT_TABLE_4338D0 ((long *)(unsigned long)g_race_participant_base)
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_COMMAND_4338D0 g_FtDynamicEffectCommand
 
@@ -1266,17 +1262,12 @@ extern int abs(int value);
 
 /* weather object update views. */
 
-extern unsigned char g_FtObservedAbsoluteData_00563D28[8];
-extern unsigned char g_FtObservedAbsoluteData_00563D38[8];
 extern FtAddress32 g_level_shd_aligned_allocation;
 extern int g_race_speed_range_rule_mode;
-extern uint8_t g_FtObservedAbsoluteData_00563C30[12];
 extern long g_FtObservedAbsoluteData_00563CF4;
 extern double g_ghost_frame_time;
 extern int g_sim_participant0_speed_range_flag;
-extern uint8_t g_FtObservedAbsoluteData_00525E18[40];
 extern uint8_t g_FtOpaqueZeroFillRegion_00525E50[8];
-extern FtAddress32 g_FtObservedAbsoluteData_00553030;
 #define FT_WEATHER_OBJECT_UPDATE_I(addr) (*(int *)(addr))
 #define FT_WEATHER_OBJECT_UPDATE_U(addr) (*(FtAddress32 *)(addr))
 #define FT_WEATHER_OBJECT_UPDATE_D(addr) (*(double *)(addr))
@@ -1309,14 +1300,14 @@ extern FtAddress32 g_FtObservedAbsoluteData_00553030;
 #define FT_WEATHER_OBJECT_UPDATE_CAR_BASE g_car_state_base
 #define FT_WEATHER_OBJECT_UPDATE_TIME g_dynamic_world_object_distance_gate_value
 #define FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE g_race_speed_range_rule_mode
-#define FT_WEATHER_OBJECT_UPDATE_PRIMARY (*(FtAddress32 *)(g_FtObservedAbsoluteData_00563C30 + 0x4))
-#define FT_WEATHER_OBJECT_UPDATE_SECONDARY (*(FtAddress32 *)g_FtObservedAbsoluteData_00563C30)
+#define FT_WEATHER_OBJECT_UPDATE_PRIMARY g_race_level_info
+#define FT_WEATHER_OBJECT_UPDATE_SECONDARY g_sim_weather_secondary_bounds
 #define FT_WEATHER_OBJECT_UPDATE_RACE_MODE g_race_is_two_players
 #define FT_WEATHER_OBJECT_UPDATE_SOUND_BASE g_level_color_file_buffer
 #define FT_WEATHER_OBJECT_UPDATE_CAMERA_COUNT (*(int *)(&g_race_player_view_count))
 #define FT_WEATHER_OBJECT_UPDATE_WEATHER_PHASE (g_FtObservedAbsoluteData_00563CF4)
 #define FT_WEATHER_OBJECT_UPDATE_PHASE_LIMIT g_ghost_frame_time
-#define FT_WEATHER_OBJECT_UPDATE_OWNER_BASE g_FtObservedAbsoluteData_00553030
+#define FT_WEATHER_OBJECT_UPDATE_OWNER_BASE g_sim_weather_spatial_owners
 #define FT_WEATHER_OBJECT_UPDATE_EFFECT ((int *)g_FtDynamicEffectCommand)
 
 /* weather system update views. */
@@ -1347,10 +1338,7 @@ typedef struct FtWeatherSystemCarPartial {
 } FtWeatherSystemCarPartial;
 #pragma pack(pop)
 extern long g_app_simulation_threshold_reached;
-extern unsigned char g_FtObservedAbsoluteData_00563E08[8];
 extern long g_FtRaceParticipantProcessingCountByOffset553280;
-extern unsigned char g_FtObservedAbsoluteData_0054F9D0[4];
-extern unsigned char g_FtObservedAbsoluteData_00525E44[4];
 extern double g_race_elapsed_seconds;
 extern unsigned char g_FtOpaqueZeroFillRegion_005A2070[80];
 extern long g_FtRaceSetupStateByOffset5530A8;
@@ -1361,11 +1349,11 @@ extern long g_FtRaceSetupStateByOffset5530A8;
 #define FT_WEATHER_SYSTEM_UPDATE_RACE_MODE g_race_is_two_players
 #define FT_WEATHER_SYSTEM_UPDATE_DISTANCE_GATE_VALUE g_dynamic_world_object_distance_gate_value
 #define FT_WEATHER_SYSTEM_UPDATE_SIMULATION_THRESHOLD_REACHED g_app_simulation_threshold_reached
-#define FT_WEATHER_SYSTEM_UPDATE_WEATHER_STAGE_TIMER FT_WEATHER_SYSTEM_UPDATE_LONG_IN(g_FtObservedAbsoluteData_00563E08)
+#define FT_WEATHER_SYSTEM_UPDATE_WEATHER_STAGE_TIMER g_race_result_reveal_width
 #define FT_WEATHER_SYSTEM_UPDATE_SELECTION_MODE g_FtCdTrackSelectionByOffset527F6C
 #define FT_WEATHER_SYSTEM_UPDATE_PARTICIPANT_PROCESSING_COUNT g_FtRaceParticipantProcessingCountByOffset553280
-#define FT_WEATHER_SYSTEM_UPDATE_WEATHER_STAGE_INDEX FT_WEATHER_SYSTEM_UPDATE_LONG_IN(g_FtObservedAbsoluteData_0054F9D0)
-#define FT_WEATHER_SYSTEM_UPDATE_OBSERVED_FRAME_VALUE FT_WEATHER_SYSTEM_UPDATE_LONG_IN(g_FtObservedAbsoluteData_00525E44)
+#define FT_WEATHER_SYSTEM_UPDATE_WEATHER_STAGE_INDEX g_race_result_reveal_row
+#define FT_WEATHER_SYSTEM_UPDATE_OBSERVED_FRAME_VALUE g_race_ghost_time_cs
 #define FT_WEATHER_SYSTEM_UPDATE_RACE_ELAPSED_SECONDS g_race_elapsed_seconds
 #define FT_WEATHER_SYSTEM_UPDATE_POST_FRAME_COUNTERS ((long *)(void *)g_FtOpaqueZeroFillRegion_005A2070)
 #define FT_WEATHER_SYSTEM_UPDATE_RACE_SETUP_STATE g_FtRaceSetupStateByOffset5530A8

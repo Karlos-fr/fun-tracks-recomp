@@ -35,19 +35,19 @@ void ft_app_initialize_race_session_state(void)
     g_dynamic_world_object_distance_gate_value = -1.0;
 
     /* This cursor view keeps the track read after both range stores in MSVC 4.2. */
-    clear_cursor = (long *)g_FtObservedAbsoluteData_00527F40;
+    clear_cursor = (long *)&g_race_finish_banner_timers[0];
     clear_cursor[0] = missing_value;
     clear_cursor[1] = missing_value;
 
     g_ghost_frame_time = 0.0;
-    (FT_DWORD_IN(g_FtObservedAbsoluteData_005A20E0, 0)) = g_app_selected_track_index;
-    (FT_DWORD_IN(g_FtObservedAbsoluteData_00563C30, 8)) = 0;
+    g_race_next_track_index = g_app_selected_track_index;
+    g_race_hud_sequence_state = 0;
     (FT_DWORD_IN(g_FtObservedAbsoluteData_005285C4, 12)) = 0;
     (FT_DWORD_IN(g_FtObservedAbsoluteData_0054F948, 0)) = 0;
-    (FT_DWORD_IN(g_FtObservedAbsoluteData_0054F9A0, 0)) = 0;
+    /* Les deux mots du double sont mis à zéro un par un dans l'original. */
+    g_race_simulation_step_accumulator = 0.0;
     (FT_DWORD_IN(g_FtObservedAbsoluteData_0054F948, 4)) = 0;
-    (FT_DWORD_IN(g_FtObservedAbsoluteData_0054F9A0, 4)) = 0;
-    (FT_DWORD_IN(g_FtObservedAbsoluteData_00563E08, 4)) = 0;
+    g_race_unused_after_reveal_width = 0;
     g_app_observed_car_index = 0;
     g_race_frame_counter = 0;
     g_game_paused = 0;
@@ -61,23 +61,23 @@ void ft_app_initialize_race_session_state(void)
     g_race_retry_or_quit_choice = 0;
     g_FtRaceStateFlagByOffset563DA8 = 0;
     g_FtRaceStateFlagByOffset563DB4 = 0;
-    (*(float *)(void *)(g_FtObservedAbsoluteData_00525E18 + 20)) = 0.0f;
+    g_race_presentation_pulse = 0.0f;
     g_ui_confirmation_prompt_mode = 0;
-    (FT_DWORD_IN(g_FtObservedAbsoluteData_005531C0, 0)) = 0;
-    (FT_DWORD_IN(g_FtObservedAbsoluteData_005531C0, 4)) = 0;
+    g_race_hud_slot_triggered[0] = 0;
+    g_race_hud_slot_triggered[1] = 0;
     /* Les deux mots du double sont mis à zéro un par un dans l'original. */
     g_race_animated_object_step_accumulator = 0.0;
-    (FT_DWORD_IN(g_FtObservedAbsoluteData_00563D44, 4)) = 0;
-    (FT_DWORD_IN(g_FtObservedAbsoluteData_00563D44, 8)) = 0;
+    /* Les deux mots du double sont mis à zéro un par un dans l'original. */
+    g_race_animated_object_clock = 0.0;
     g_race_timing_state = 0;
     g_race_unread_reset_value = missing_value;
     (FT_DWORD_IN(g_track_region_name, 12)) = 100;
-    (FT_DWORD_IN(g_FtObservedAbsoluteData_0054F974, 4)) = 1;
+    g_race_is_score_table_visible = 1;
 
     if (g_FtCdTrackSelectionByOffset527F6C == 0 &&
         g_settings_race.track_index == 0 &&
         g_sim_active_car_count > 0) {
-        clear_cursor = (long *)g_FtObservedAbsoluteData_00563D00;
+        clear_cursor = (long *)&g_race_track_scores[0];
         /* A word-count loop emits REP STOSD without byte-count shifts. */
         for (active_car_count = g_sim_active_car_count;
              active_car_count > 0;
@@ -94,7 +94,7 @@ void ft_app_initialize_race_session_state(void)
     zero = 0;
     active_car_count = g_sim_active_car_count;
     race_mode = g_FtCdTrackSelectionByOffset527F6C;
-    (FT_DWORD_IN(g_FtObservedAbsoluteData_00563D44, 0)) = zero;
+    g_race_network_sync_car_index = zero;
     g_FtRemainingRaceParticipantCountByOffset527F24 = active_car_count;
 
     if (race_mode == 2) {
@@ -112,11 +112,11 @@ void ft_app_initialize_race_session_state(void)
     }
 
     if (g_FtCdTrackSelectionByOffset527F6C != 3) {
-        (FT_DWORD_IN(g_FtObservedAbsoluteData_0054F9D0, 0)) = 0;
-        (FT_DWORD_IN(g_FtObservedAbsoluteData_00563E08, 0)) = 0;
+        g_race_result_reveal_row = 0;
+        g_race_result_reveal_width = 0;
     } else {
-        (FT_DWORD_IN(g_FtObservedAbsoluteData_00563E08, 0)) = 0;
-        (FT_DWORD_IN(g_FtObservedAbsoluteData_0054F9D0, 0)) = g_sim_active_car_count - 1;
+        g_race_result_reveal_width = 0;
+        g_race_result_reveal_row = g_sim_active_car_count - 1;
     }
 
     limit_cursor = (long *)(void *)g_FtOpaqueZeroFillRegion_005A2070;

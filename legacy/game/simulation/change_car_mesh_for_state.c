@@ -7,6 +7,7 @@
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
 #include "simulation/change_car_mesh_for_state.h"
+#include "reconstruction/global_data_links.h"
 #include "simulation/update_car_track_collision_state.h"
 #include <math.h>
 #include <stdlib.h>
@@ -128,7 +129,7 @@ void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
                     FT_CHANGE_CAR_MESH_FOR_STATE_DISTANCE_WORD_26B40(1) = 0;
                     g_car_sound_reference_variant = 3;
                     g_app_observed_car_switch_delay = 100;
-                    g_FtObservedAbsoluteData_00527F40[car_index] = 0;
+                    g_race_finish_banner_timers[car_index] = 0;
                 }
             }
             car = FT_CHANGE_CAR_MESH_FOR_STATE_CAR_BASE_26B40 + car_offset;
@@ -391,14 +392,14 @@ void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
                 wheel_source = (unsigned char *)g_ghost_wheel_mesh_table_anchor[row] + 8;
                 destination = (long *)(void *)wheel_destination;
                 point = 0;
-                while (point < FT_CHANGE_CAR_MESH_FOR_STATE_L((unsigned char *)(*(FtAddress32 *)g_FtObservedAbsoluteData_00563DAC), row * 12)) {
+                while (point < (*(long *)(void *)((unsigned char *)(((unsigned char *)(g_sim_car_mesh_point_table))) + (row * 12)))) {
                     model = FT_CHANGE_CAR_MESH_FOR_STATE_L(participant, 0);
                     row = model * 4 + wheel;
-                    destination[0] = FT_CHANGE_CAR_MESH_FOR_STATE_L(g_FtObservedAbsoluteData_005533B0, row * 4) + FT_CHANGE_CAR_MESH_FOR_STATE_L(wheel_source, 0);
+                    destination[0] = (*(long *)(void *)(((uint8_t *)&g_race_wheel_offsets_x[0]) + (row * 4))) + FT_CHANGE_CAR_MESH_FOR_STATE_L(wheel_source, 0);
                     destination[1] = FT_CHANGE_CAR_MESH_FOR_STATE_L(wheel_source, 4);
                     model = FT_CHANGE_CAR_MESH_FOR_STATE_L(participant, 0);
                     row = model * 4 + wheel;
-                    destination[2] = FT_CHANGE_CAR_MESH_FOR_STATE_L(g_FtObservedAbsoluteData_00553300, row * 4) + FT_CHANGE_CAR_MESH_FOR_STATE_L(wheel_source, 8);
+                    destination[2] = (*(long *)(void *)(((uint8_t *)&g_race_wheel_offsets_z[0]) + (row * 4))) + FT_CHANGE_CAR_MESH_FOR_STATE_L(wheel_source, 8);
                     wheel_source += 12;
                     destination += 3;
                     point++;

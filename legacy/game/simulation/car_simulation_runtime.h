@@ -275,9 +275,6 @@ extern int ft_scene_initialize_spatial_object(
 extern long ft_diag_debug_log(const char *format, ...);
 #include <stdlib.h>
 extern FtAddress32 g_ghost_wheel_mesh_table_anchor[44];
-extern unsigned char g_FtObservedAbsoluteData_005533B0[176];
-extern unsigned char g_FtObservedAbsoluteData_00553300[176];
-extern unsigned char g_FtObservedAbsoluteData_00563DAC[4];
 extern unsigned char g_FtObservedAbsoluteData_005537D0[66560];
 extern long g_FtActiveCarSurfaceEffectResourceAnchor[36];
 
@@ -338,7 +335,7 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
     (g_settings_race.track_records[(index_)].race.times_s[0])
 
 #define FT_CAR_STATE_MOTION_WHEEL_MESH_COUNTS \
-    ((long *)(void *)*(FtAddress32 *)(void *)g_FtObservedAbsoluteData_00563DAC)
+    ((long *)(void *)g_sim_car_mesh_point_table)
 
 #define FT_CAR_STATE_MOTION_PARTICIPANT_BASE g_race_participant_base
 
@@ -406,7 +403,7 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMenuChoice g_FtPauseMenuSelectionByOffset563C04
 
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMode7CursorX (*(long *)(void *)(g_FtObservedAbsoluteData_00563C14 + 4))
+#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMode7CursorX g_race_last_key_code
 
 #define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMode7Blocked g_app_simulation_threshold_reached
 
@@ -492,9 +489,9 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_UPDATE_CAR_TRACK_COLLISION_STATE_W(ptr, off) (*(short *)(void *)((unsigned char *)(ptr) + (off)))
 
-#define FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0 ((long *)(g_FtObservedAbsoluteData_004C5488 + 0x10))
+#define FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0 ((long *)&g_sim_track_collision_results[0])
 
-#define FT_UPDATE_CAR_TRACK_COLLISION_STATE_X_27DC0 ((long *)(g_FtObservedAbsoluteData_004C5488 + 0x50))
+#define FT_UPDATE_CAR_TRACK_COLLISION_STATE_X_27DC0 ((long *)&g_sim_track_collision_positions_x[0])
 
 #define FT_UPDATE_CAR_TRACK_COLLISION_STATE_Y_27DC0 ((long *)(void *)g_FtObservedAbsoluteData_004C5500)
 
@@ -544,7 +541,7 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_UPDATE_CAR_MESH_STATE_WORLD_OBJECT_BASE_35910 ((unsigned char *)(uintptr_t)g_car_world_object_base)
 
-#define FT_UPDATE_CAR_MESH_STATE_NEXT_STATE_TABLE_35910 ((long *)(uintptr_t)*(FtAddress32 *)(void *)(g_FtObservedAbsoluteData_00553780 + 4))
+#define FT_UPDATE_CAR_MESH_STATE_NEXT_STATE_TABLE_35910 ((long *)(uintptr_t)g_race_track_section_table)
 
 #define FT_UPDATE_CAR_MESH_STATE_L_35910(ptr, off) (*(long *)(void *)((unsigned char *)(ptr) + (off)))
 
@@ -596,17 +593,17 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_SHADOW ((unsigned char *)(uintptr_t)g_FtCarObjectTransformRecordBaseByOffset552F20 + object_offset)
 
-#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_NAME ((unsigned char *)(uintptr_t)*(FtAddress32 *)(void *)(g_FtObservedAbsoluteData_00553780+8) + object_offset)
+#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_NAME ((unsigned char *)(uintptr_t)g_race_car_name_objects + object_offset)
 
 #define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_PARTICIPANT ((unsigned char *)(uintptr_t)g_race_participant_base + participant_offset)
 
-#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_POINT_COUNTS ((long *)(uintptr_t)*(FtAddress32 *)(void *)g_FtObservedAbsoluteData_00563DAC)
+#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_POINT_COUNTS ((long *)(uintptr_t)g_sim_car_mesh_point_table)
 
 #define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_POINT_TABLE ((FtAddress32 *)&g_ghost_wheel_mesh_table_anchor)
 
-#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_TRANSLATION_X ((long *)(void *)g_FtObservedAbsoluteData_005533B0)
+#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_TRANSLATION_X ((long *)&g_race_wheel_offsets_x[0])
 
-#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_TRANSLATION_Z ((long *)(void *)g_FtObservedAbsoluteData_00553300)
+#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_TRANSLATION_Z ((long *)&g_race_wheel_offsets_z[0])
 
 #define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_MOVE_DISABLED g_keyboard_cheat_toggle_flags[4]
 
@@ -1407,7 +1404,6 @@ extern long g_FtSelectedCdTrackNumberByOffset552E54;
 extern long g_FtRaceParticipantCountByOffset552F28;
 extern long g_FtRaceSetupStateByOffset5530A8;
 extern long g_FtPauseMenuSelectionByOffset563C04;
-extern unsigned char g_FtObservedAbsoluteData_00563C14[8];
 extern long g_app_simulation_threshold_reached;
 extern long g_game_mode7_confirm_enabled;
 extern long g_FtRaceStateFlagByOffset563DA8;
@@ -1427,9 +1423,7 @@ extern double cos(double value);
 extern unsigned char g_app_flying_parts_flame_frames[256]; /* 0x00498288 */
 
 extern long g_FtRaceParticipantCountByOffset5287F8;
-extern long g_FtObservedAbsoluteData_00527F40[];
 
-extern uint8_t g_FtObservedAbsoluteData_004C5488[120];
 extern unsigned char g_FtObservedAbsoluteData_004C5500[12];
 extern unsigned char g_FtObservedAbsoluteData_004C57A8[40];
 extern unsigned char g_FtObservedAbsoluteData_004C5528[640];
@@ -1437,8 +1431,6 @@ extern FtAddress32 g_car_auxiliary_state_base;
 extern long g_FtObservedAbsoluteData_004C57D0[];
 extern long ft_scene_collect_nearby_world_spatial_objects(void);
 extern FtAddress32 g_world_object_component_table;
-extern unsigned char g_FtObservedAbsoluteData_00553780[12];
-extern unsigned char g_FtObservedAbsoluteData_005C53A8[4];
 extern FtAddress32 g_level_mesh_data;
 
 
@@ -1479,7 +1471,6 @@ extern FtCarSoundReferencePartial
 extern long g_app_observed_car_index;
 extern char g_track_region_name[128];
 extern FtAddress32 g_ghost_object_transforms;
-extern unsigned char g_FtObservedAbsoluteData_0058C8A8[4];
 extern double g_dynamic_world_object_distance_gate_value;
 
 extern uint8_t g_FtOpaqueZeroFillRegion_00525E98[8328];

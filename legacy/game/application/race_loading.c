@@ -63,7 +63,6 @@ extern int g_app_shutdown_renderer_handles[];
 extern int g_app_additional_shutdown_renderer_handle;
 extern int32_t g_app_system_font_handles[8];
 /* Declaration order preserves MSVC 4.2 width-first products. */
-extern FtAddress32 g_FtObservedAbsoluteData_00563C58;
 extern FtAddress32 g_FtRaceLargeWorkBufferByOffset563D40;
 extern FtAddress32 g_frame_buffer;
 extern FtAddress32 g_FtRendererStateByOffset568C34;
@@ -85,7 +84,7 @@ extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
 #define FT_BLUE_LIGHT_FONT_HANDLE g_app_system_font_handles[3]
 #define FT_FRAME_WIDTH ((long)g_frame_width)
 #define FT_FRAME_HEIGHT ((long)g_frame_height)
-#define FT_LEVEL_DESCRIPTOR g_FtObservedAbsoluteData_00563C58
+#define FT_LEVEL_DESCRIPTOR g_race_render_target_descriptor
 #define FT_RACE_LARGE_WORK_BUFFER g_FtRaceLargeWorkBufferByOffset563D40
 #define FT_FRAME_BUFFER g_frame_buffer
 #define FT_RENDERER_STATE g_FtRendererStateByOffset568C34
@@ -549,15 +548,12 @@ extern unsigned long g_game_arena_allocated_byte_count;
 extern int g_app_pending_multiplayer_event_code;
 extern int g_app_pending_multiplayer_participant_index;
 extern double g_FtRaceControlTimeValueByOffset552E48;
-extern int g_FtObservedAbsoluteData_00552F18;
 extern FtAddress32 g_app_timed_message_slots_address;
 extern char g_track_region_name[128];
 extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
 extern unsigned char g_FtObservedAbsoluteData_005531D0[176];
 extern int g_app_host_quit_notification_age;
 extern char g_track_directory_prefix[64];
-extern uint8_t g_FtObservedAbsoluteData_00563C14[8];
-extern int g_FtObservedAbsoluteData_00563D8C;
 extern int g_app_host_restart_notification_age;
 extern int g_FtSessionEntryFlags5C3240[237];
 extern FtAddress32 g_world_spatial_object_pool;
@@ -575,9 +571,9 @@ extern FtAddress32 g_world_spatial_object_pool;
 #define FT_RACE_MODE_STATE g_FtRaceModeByOffset552F10
 #define FT_VOLATILE_RACE_MODE_STATE \
     (*(int *)&g_FtRaceModeByOffset552F10)
-#define FT_SESSION_STAGE g_FtObservedAbsoluteData_00552F18
+#define FT_SESSION_STAGE g_race_session_stage
 #define FT_VOLATILE_SESSION_STAGE \
-    (*(int *)&g_FtObservedAbsoluteData_00552F18)
+    (*(int *)(int *)&g_race_session_stage)
 #define FT_TIMED_MESSAGE_SLOTS_ADDRESS g_app_timed_message_slots_address
 #define FT_VOLATILE_TIMED_MESSAGE_SLOTS_ADDRESS \
     (*(FtAddress32 *)&g_app_timed_message_slots_address)
@@ -587,8 +583,8 @@ extern FtAddress32 g_world_spatial_object_pool;
 #define FT_HOST_QUIT_NOTIFICATION_AGE g_app_host_quit_notification_age
 #define FT_TRACK_DIRECTORY_PREFIX g_track_directory_prefix
 #define FT_RACE_TRANSITION_STATE \
-    (*(int *)(g_FtObservedAbsoluteData_00563C14 + 0x4))
-#define FT_NETWORK_ROSTER_STATE g_FtObservedAbsoluteData_00563D8C
+    g_race_last_key_code
+#define FT_NETWORK_ROSTER_STATE g_race_end_request
 #define FT_HOST_RESTART_NOTIFICATION_AGE g_app_host_restart_notification_age
 #define FT_SESSION_ENTRY_FLAGS g_FtSessionEntryFlags5C3240
 #define FT_WORLD_SPATIAL_OBJECT_POOL g_world_spatial_object_pool

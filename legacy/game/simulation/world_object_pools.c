@@ -125,9 +125,9 @@ void ft_sim_initialize_world_object_slot_pool(void)
 #define g_FtWeatherState (g_FtObservedAbsoluteData_00563CF4)
 #define g_FtMainMemoryArena g_FtMainMemoryArenaByOffset55307C
 #define g_FtCameraCount g_race_player_view_count
-#define g_FtWeatherBoundsPrimary (*(FtAddress32 *)(g_FtObservedAbsoluteData_00563C30 + 0x4))
-#define g_FtWeatherBoundsSecondary (*(FtAddress32 *)g_FtObservedAbsoluteData_00563C30)
-#define g_FtWeatherSpatialOwners (*(FtAddress32 *)g_FtObservedAbsoluteData_00553030)
+#define g_FtWeatherBoundsPrimary g_race_level_info
+#define g_FtWeatherBoundsSecondary g_sim_weather_secondary_bounds
+#define g_FtWeatherSpatialOwners g_sim_weather_spatial_owners
 #define g_FtArenaAllocatedByteCount (*(int32_t *)&g_game_arena_allocated_byte_count)
 #define g_car_state_base g_car_state_base
 #define g_FtWeatherError "Error while creating the weather"
@@ -222,11 +222,12 @@ void ft_sim_initialize_world_weather_and_cameras(void)
             } while (g_FtCameraCount > camera_index);
         }
 
-        (*(double *)g_FtObservedAbsoluteData_00563D28)=0.0;
-        (*(double *)g_FtObservedAbsoluteData_00563D38)=0.0;
+        /* Bizarrerie d'origine : chaque paire de mots est mise à zéro par une écriture de double. */
+        g_sim_precipitation_offset_x_by_camera[0]=0; g_sim_precipitation_offset_x_by_camera[1]=0;
+        g_sim_precipitation_offset_y_by_camera[0]=0; g_sim_precipitation_offset_y_by_camera[1]=0;
         g_sim_participant0_speed_range_flag=0; g_sim_participant1_speed_range_flag=0;
-        (*(int32_t *)(g_FtObservedAbsoluteData_00525E18 + 0x18))=0; (*(int32_t *)(g_FtObservedAbsoluteData_00525E18 + 0x20))=0;
-        (*(int32_t *)(g_FtObservedAbsoluteData_00525E18 + 0x1c))=0; (*(int32_t *)(g_FtObservedAbsoluteData_00525E18 + 0x24))=0;
+        /* Les doubles sont mis à zéro mot par mot dans l'original. */
+        g_sim_snow_sway_phase_by_camera[0]=0.0; g_sim_snow_sway_phase_by_camera[1]=0.0;
     }
 
     if (g_FtWeatherMode == 1 || g_FtWeatherMode == 2 || g_FtWeatherMode == 3) {

@@ -4,6 +4,7 @@
  * process_main_menu_input_and_state.c, update_and_render_main_menu.c and
  * render_main_menu_screen.c. */
 #include "base_types.h"
+#include "reconstruction/global_data_links.h"
 #include "renderer/software_render_parameters.h"
 #include "application/record_bank_initialization.h"
 #include "application/menu_object_records.h"
@@ -183,7 +184,6 @@ extern uint8_t g_FtObservedAbsoluteData_004BE8B0[16];
 extern uint8_t g_FtObservedAbsoluteData_004BF550[24];
 extern uint8_t g_FtObservedAbsoluteData_004BF570[12];
 extern uint8_t g_FtObservedAbsoluteData_004C5336[4];
-extern uint8_t g_FtObservedAbsoluteData_00563C58[8];
 extern uint8_t g_FtObservedByteLookup_0047DC68[256];
 extern uint8_t g_FtObservedByteLookup_0047DD68[256];
 extern uint8_t g_FtObservedDataBlock_00404A40_004BE768[100];

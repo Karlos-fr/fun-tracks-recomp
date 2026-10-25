@@ -2,6 +2,7 @@
 #define FUNTRACKS_SESSION_ASSET_LOADING_H
 
 #include <fcntl.h>
+#include "reconstruction/global_data_links.h"
 #include <io.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -53,8 +54,6 @@ extern uint8_t g_FtObservedAbsoluteData_005285E0[536];
 
 extern char g_track_region_name[128];
 extern char g_track_directory_prefix[64];
-extern unsigned char g_FtObservedAbsoluteData_005530F0[200];
-extern unsigned char g_FtObservedAbsoluteData_0054F974[8];
 
 typedef struct FtTextureLoadWorkspace {
     char texture_path[52];
