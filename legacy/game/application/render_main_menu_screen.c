@@ -68,7 +68,7 @@ extern long g_menu_cd_check_timer;
 extern long g_menu_language_index;
 
 
-extern FtAddress32 g_FtColorLookupTableByOffset525E64;
+extern FtAddress32 g_race_color_lookup_table;
 
 extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
 
@@ -141,7 +141,7 @@ extern void ft_app_submit_script_player_render_placements(void);    /* 0x00410A3
 #define FtMenuTextBaseIndex() (g_menu_language_index * 25)
 
 #define g_gfx_display_mode_index (*(unsigned long *)&g_gfx_display_mode_index)
-#define g_FtColorLookupTableByOffset525E64 (*(unsigned long *)&g_FtColorLookupTableByOffset525E64)
+#define g_race_color_lookup_table (*(unsigned long *)&g_race_color_lookup_table)
 #define g_FtActiveColorLookupTableByOffset5C80A8 (*(unsigned long *)&g_FtActiveColorLookupTableByOffset5C80A8)
 #define g_display_dimensions ((unsigned char *)&g_display_dimensions)
 #define g_menu_credits_phases ((unsigned char *)&g_menu_credits_phases)
@@ -201,7 +201,7 @@ void ft_app_render_main_menu_screen(void)
     }
 
     ft_render_configure_software_render_target((*(unsigned long *)&g_menu_back_buffer), ((FtMenuDisplayDimensions *)g_display_dimensions)[g_gfx_display_mode_index].width, ((FtMenuDisplayDimensions *)g_display_dimensions)[g_gfx_display_mode_index].width, ((FtMenuDisplayDimensions *)g_display_dimensions)[g_gfx_display_mode_index].height, 8);
-    g_FtActiveColorLookupTableByOffset5C80A8 = g_FtColorLookupTableByOffset525E64;
+    g_FtActiveColorLookupTableByOffset5C80A8 = g_race_color_lookup_table;
 
     if (!(g_menu_credits_time >= 1080.0)) {
         ft_gfx_reset_region_node_chain();
@@ -455,7 +455,7 @@ finished:
 #undef FtSignedHalf
 #undef FtMenuTextBaseIndex
 #undef g_gfx_display_mode_index
-#undef g_FtColorLookupTableByOffset525E64
+#undef g_race_color_lookup_table
 #undef g_FtActiveColorLookupTableByOffset5C80A8
 #undef g_display_dimensions
 #undef g_menu_credits_phases
@@ -475,7 +475,7 @@ finished:
  */
 #include "base_types.h"
 
-extern int32_t g_FtLftFontSlotLoadedByOffset5C80B0[13093];
+extern int32_t g_render_lft_font_slots[13093];
 extern void (__cdecl *g_menu_default_transition_callbacks[5])(long unused, unsigned char code);
 
 extern long ft_render_lft_text(const char *text, long font_slot, long x, long y);
@@ -484,7 +484,7 @@ extern char *ft_app_format_duration_for_race_results(double elapsed_seconds);
 #define g_display_dimensions ((unsigned long (*)[2])&g_display_dimensions)
 #define g_gfx_display_mode_index (*(unsigned long *)&g_gfx_display_mode_index)
 #define g_gfx_software_framebuffer (*(unsigned long *)&g_gfx_software_framebuffer)
-#define g_FtColorLookupTableByOffset525E64 (*(unsigned long *)&g_FtColorLookupTableByOffset525E64)
+#define g_race_color_lookup_table (*(unsigned long *)&g_race_color_lookup_table)
 #define g_FtActiveColorLookupTableByOffset5C80A8 (*(unsigned long *)&g_FtActiveColorLookupTableByOffset5C80A8)
 #define g_gfx_active_level_shadow_data (*(unsigned long *)&g_gfx_active_level_shadow_data)
 #define g_FtBlueDarkFontHandle (*(unsigned long *)&g_app_system_font_handles[2])
@@ -521,7 +521,7 @@ void ft_app_render_race_results(void)
                                   (int)g_display_dimensions[display_mode][0],
                                   (int)g_display_dimensions[display_mode][0],
                                   g_display_dimensions[(long)display_mode][1], 8);
-    g_FtActiveColorLookupTableByOffset5C80A8 = g_FtColorLookupTableByOffset525E64;
+    g_FtActiveColorLookupTableByOffset5C80A8 = g_race_color_lookup_table;
 
     /* Seven 120-byte result sets live in the serialized configuration.
      * Each variant has five four-byte names followed by five doubles.
@@ -543,14 +543,14 @@ void ft_app_render_race_results(void)
                                       g_display_dimensions[g_gfx_display_mode_index][0]);
         for (row_index = 0; row_index < 5; ++row_index) {
             row_y = 77 + row_index * 19;
-            ((long *)&(*(unsigned long *)((unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0 + 0x4)))[g_FtBlueDarkFontHandle * 400] = 1;
+            ((long *)&(*(unsigned long *)((unsigned char *)g_render_lft_font_slots + 0x4)))[g_FtBlueDarkFontHandle * 400] = 1;
             ft_render_lft_text(rank_labels[row_index], g_FtBlueDarkFontHandle, 59, row_y);
             ft_render_lft_text(g_settings_menu.track_records[g_settings_menu.records_view_track].race.names[row_index],
                           g_FtBlueDarkFontHandle, 116, row_y);
             ft_render_lft_text(ft_app_format_duration_for_race_results(
                               g_settings_menu.track_records[g_settings_menu.records_view_track].race.times_s[row_index]),
                           g_FtBlueDarkFontHandle, 217, row_y);
-            ((long *)&(*(unsigned long *)((unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0 + 0x4)))[g_FtBlueDarkFontHandle * 400] = 0;
+            ((long *)&(*(unsigned long *)((unsigned char *)g_render_lft_font_slots + 0x4)))[g_FtBlueDarkFontHandle * 400] = 0;
         }
     } else {
         ft_gfx_reset_region_node_chain();
@@ -569,14 +569,14 @@ void ft_app_render_race_results(void)
                                       g_display_dimensions[g_gfx_display_mode_index][0]);
         for (row_index = 0; row_index < 5; ++row_index) {
             row_y = 77 + row_index * 19;
-            ((long *)&(*(unsigned long *)((unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0 + 0x4)))[g_FtBlueDarkFontHandle * 400] = 1;
+            ((long *)&(*(unsigned long *)((unsigned char *)g_render_lft_font_slots + 0x4)))[g_FtBlueDarkFontHandle * 400] = 1;
             ft_render_lft_text(rank_labels[row_index], g_FtBlueDarkFontHandle, 59, row_y);
             ft_render_lft_text(g_settings_menu.track_records[g_settings_menu.records_view_track].lap.names[row_index],
                           g_FtBlueDarkFontHandle, 116, row_y);
             ft_render_lft_text(ft_app_format_duration_for_race_results(
                               g_settings_menu.track_records[g_settings_menu.records_view_track].lap.times_s[row_index]),
                           g_FtBlueDarkFontHandle, 217, row_y);
-            ((long *)&(*(unsigned long *)((unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0 + 0x4)))[g_FtBlueDarkFontHandle * 400] = 0;
+            ((long *)&(*(unsigned long *)((unsigned char *)g_render_lft_font_slots + 0x4)))[g_FtBlueDarkFontHandle * 400] = 0;
         }
     }
 
@@ -591,7 +591,7 @@ void ft_app_render_race_results(void)
 #undef g_display_dimensions
 #undef g_gfx_display_mode_index
 #undef g_gfx_software_framebuffer
-#undef g_FtColorLookupTableByOffset525E64
+#undef g_race_color_lookup_table
 #undef g_FtActiveColorLookupTableByOffset5C80A8
 #undef g_gfx_active_level_shadow_data
 #undef g_FtBlueDarkFontHandle

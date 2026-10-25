@@ -5,6 +5,7 @@
  * it stay with it (no evidence either way).
  */
 #include "application/update_race_participant_rankings.h"
+#include "reconstruction/global_data_links.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -12,8 +13,10 @@
 /* Keep the extent check at the former array definition: it also preserves
  * the following ranking routine's MSVC declaration context. */
 
-// GLOBAL: FUNWIN 0x0058C3B0
-uint8_t g_FtObservedAbsoluteData_0058C3B0[4];
+/* Origine : 0x0058C3B0 g_FtObservedAbsoluteData_0058C3B0. */
+/** Comparaison avec le fantôme à l'arrivée (1 : le fantôme est devant, 2 : le joueur), écrite et
+ *  lue par aucun code. */
+uint8_t g_race_unread_ghost_comparison[4];
 
 /* Tracking declarations are read here so the 21 existing bodies keep their context. */
 #undef FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS
@@ -26,7 +29,7 @@ uint8_t g_FtObservedAbsoluteData_0058C3B0[4];
     ((FtRaceRankingCarStatePartial *)(void *) \
         ((unsigned char *)(uintptr_t)g_car_state_base + (offset_)))
 #define FT_FALLBACK_RANK(index_) \
-    (*(long *)(void *)(g_FtObservedInitializedBlock_00497290 + ((index_) * 4)))
+    g_race_participant_start_order[index_]
 #define FT_GHOST_THRESHOLD_WORD(selector_) \
     (*(short *)(void *)((unsigned char *)(uintptr_t)g_ghost_frame_buffer + \
         ((((selector_) << 3) - (selector_)) * 2) + 12))
@@ -284,7 +287,7 @@ void ft_app_update_race_participant_rankings(void)
         }
     }
 
-    if (FT_LONG_IN(g_FtObservedAbsoluteData_00553068) == 1) {
+    if (g_race_is_ghost_car_enabled == 1) {
         participant = FT_CAR_STATE_AT(0);
         if (participant->active_flag_528 == 0) {
             threshold_selector = (*(long *)(g_track_region_name + 0x14));
@@ -293,11 +296,11 @@ void ft_app_update_race_participant_rankings(void)
             participant = FT_CAR_STATE_AT(0);
             if (threshold_value > first_key) {
                 participant->first_rank_39c = 2;
-                FT_LONG_IN(g_FtObservedAbsoluteData_0058C3B0) = 1;
+                FT_LONG_IN(g_race_unread_ghost_comparison) = 1;
                 return;
             }
             participant->first_rank_39c = 1;
-            FT_LONG_IN(g_FtObservedAbsoluteData_0058C3B0) = 2;
+            FT_LONG_IN(g_race_unread_ghost_comparison) = 2;
         }
     }
 }

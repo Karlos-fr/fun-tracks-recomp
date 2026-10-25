@@ -75,7 +75,7 @@ void ft_sim_update_track_effect_emitters(void)
                     3.0 +
                     3.0) *
                     1024.0);
-                g_FtDynamicEffectCommand[14] = (long)&(*(const char *)&g_FtActiveCarSurfaceEffectResourceAnchor);
+                g_FtDynamicEffectCommand[14] = (long)&(*(const char *)&g_sim_car_surface_effect_frames);
                 g_FtDynamicEffectCommand[15] = 0;
                 g_FtDynamicEffectCommand[16] = 0;
                 g_FtDynamicEffectCommand[17] = 0;

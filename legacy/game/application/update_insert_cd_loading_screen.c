@@ -18,8 +18,8 @@ void ft_app_update_insert_cd_loading_screen(void)
     char text[52];
     int32_t i;
 
-    g_FtActiveColorLookupTableByOffset5C80A8 = g_FtColorLookupTableByOffset525E64;
-    ((FtTextSlot *)(void *)((unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0 - 0x50))[g_app_system_font_handles[6]].centered_54 = 1;
+    g_FtActiveColorLookupTableByOffset5C80A8 = g_race_color_lookup_table;
+    ((FtTextSlot *)(void *)((unsigned char *)g_render_lft_font_slots - 0x50))[g_app_system_font_handles[6]].centered_54 = 1;
 
     sprintf(text, g_app_insert_cd_prompt_text_by_language[5][0]);
     ft_render_lft_text(text, g_app_system_font_handles[6],
@@ -31,7 +31,7 @@ void ft_app_update_insert_cd_loading_screen(void)
         (int32_t)((double)g_frame_width * 0.5),
         (int32_t)((double)g_frame_height * 0.55));
 
-    ((FtTextSlot *)(void *)((unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0 - 0x50))[g_app_system_font_handles[6]].centered_54 = 0;
+    ((FtTextSlot *)(void *)((unsigned char *)g_render_lft_font_slots - 0x50))[g_app_system_font_handles[6]].centered_54 = 0;
     ft_gfx_present_frame_impl();
     ft_platform_poll_direct_input_events();
 
@@ -51,18 +51,18 @@ void ft_app_update_insert_cd_loading_screen(void)
             ++i;
         }
 
-        ((FtTextSlot *)(void *)((unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0 - 0x50))[g_app_system_font_handles[6]].centered_54 = 1;
+        ((FtTextSlot *)(void *)((unsigned char *)g_render_lft_font_slots - 0x50))[g_app_system_font_handles[6]].centered_54 = 1;
         sprintf(text, "LOADING");
         ft_render_lft_text(text, g_app_system_font_handles[6],
             (int32_t)((double)g_frame_width * 0.5),
             (int32_t)((double)g_frame_height * 0.5));
-        ((FtTextSlot *)(void *)((unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0 - 0x50))[g_app_system_font_handles[6]].centered_54 = 0;
+        ((FtTextSlot *)(void *)((unsigned char *)g_render_lft_font_slots - 0x50))[g_app_system_font_handles[6]].centered_54 = 0;
         ft_gfx_present_frame_impl();
     }
 }
 
 /* Storage remains in finalize_game_initialization.c. */
-extern long g_FtGameStateByOffset4949C0;
+extern long g_game_unread_cd_audio_word;
 
 /* Storage remains in finalize_game_initialization.c. */
 extern long g_game_initialization_ready;
@@ -78,7 +78,7 @@ long ft_app_finalize_game_initialization(void)
 
     byte_offset = 8;
     do {
-        g_FtGameStateByOffset4949C0 =
+        g_game_unread_cd_audio_word =
             *(long *)((char *)((long *)((unsigned char *)&g_cd_audio_state_storage + 0x380)) + byte_offset);
         byte_offset += 4;
     } while (byte_offset < 16);
@@ -103,7 +103,7 @@ int32_t ft_app_apply_selected_graphics_mode(void)
             goto done;
         }
         sprintf((g_graphics_error_buffer_anchor), "Cannot use this graphics mode.\n");
-        g_FtInitializationStatusByOffset54F970 = 1;
+        g_game_unread_graphics_error_flag = 1;
         return 0;
     }
 
@@ -116,7 +116,7 @@ int32_t ft_app_apply_selected_graphics_mode(void)
             goto done;
         }
         sprintf((g_graphics_error_buffer_anchor), "Cannot use this graphics mode.\n");
-        g_FtInitializationStatusByOffset54F970 = 1;
+        g_game_unread_graphics_error_flag = 1;
         return 0;
     }
 
@@ -129,7 +129,7 @@ int32_t ft_app_apply_selected_graphics_mode(void)
             goto done;
         }
         sprintf((g_graphics_error_buffer_anchor), "Cannot use this graphics mode.\n");
-        g_FtInitializationStatusByOffset54F970 = 1;
+        g_game_unread_graphics_error_flag = 1;
         return 0;
     }
 done:

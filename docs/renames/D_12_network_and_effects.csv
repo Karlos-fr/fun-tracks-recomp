@@ -1,0 +1,3 @@
+old,new
+g_FtActiveCarSurfaceEffectResourceAnchor,g_sim_car_surface_effect_frames
+g_FtVehicleEffectMotionCoefficients,g_sim_computer_car_effect_coefficient_by_model

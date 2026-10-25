@@ -2,6 +2,7 @@
  * ft_sim_update_weather_system repeats 120 (0x0047A448 here, 0x0047A518 there).
  */
 #include "simulation/update_weather_object.h"
+#include "reconstruction/global_data_links.h"
 
 /* Origine : 0x00434840 UpdateWeatherObject. */
 /*
@@ -247,10 +248,10 @@ weather_motion:
     if (FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 1) {
         if (FT_WEATHER_OBJECT_UPDATE_I(list_18) > 0) {
             /* Both lanes are loaded before either store. */
-            eax_value = FT_WEATHER_OBJECT_UPDATE_I(g_FtObservedAbsoluteData_00563D28 + camera_index_14 * 4) + 5;
-            edx_value = FT_WEATHER_OBJECT_UPDATE_I(g_FtObservedAbsoluteData_00563D38 + camera_index_14 * 4) - 25;
-            FT_WEATHER_OBJECT_UPDATE_I(g_FtObservedAbsoluteData_00563D28 + camera_index_14 * 4) = eax_value;
-            FT_WEATHER_OBJECT_UPDATE_I(g_FtObservedAbsoluteData_00563D38 + camera_index_14 * 4) = edx_value;
+            eax_value = (*(int *)((((uint8_t *)&g_sim_precipitation_offset_x_by_camera[0]) + camera_index_14 * 4))) + 5;
+            edx_value = (*(int *)((((uint8_t *)&g_sim_precipitation_offset_y_by_camera[0]) + camera_index_14 * 4))) - 25;
+            (*(int *)((((uint8_t *)&g_sim_precipitation_offset_x_by_camera[0]) + camera_index_14 * 4))) = eax_value;
+            (*(int *)((((uint8_t *)&g_sim_precipitation_offset_y_by_camera[0]) + camera_index_14 * 4))) = edx_value;
             if ((int)(ft_math_draw_random_unit() * 100.0) == 0 &&
                     0.0 > FT_WEATHER_OBJECT_UPDATE_TIME) {
                 eax_value = owner_index_1c;
@@ -267,14 +268,14 @@ weather_motion:
         }
     } else if (FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 2) {
         if (FT_WEATHER_OBJECT_UPDATE_I(list_18) > 0) {
-            ((double *)(g_FtObservedAbsoluteData_00525E18 + 24))[camera_index_14] += 0.11781;
-            if (((double *)(g_FtObservedAbsoluteData_00525E18 + 24))[camera_index_14] > 6.2831853071796) {
-                ((double *)(g_FtObservedAbsoluteData_00525E18 + 24))[camera_index_14] -= 6.2831853071796;
+            g_sim_snow_sway_phase_by_camera[camera_index_14] += 0.11781;
+            if (g_sim_snow_sway_phase_by_camera[camera_index_14] > 6.2831853071796) {
+                g_sim_snow_sway_phase_by_camera[camera_index_14] -= 6.2831853071796;
             }
-            eax_value = (int)(sin(((double *)(g_FtObservedAbsoluteData_00525E18 + 24))[camera_index_14]) *
+            eax_value = (int)(sin(g_sim_snow_sway_phase_by_camera[camera_index_14]) *
                 20.0);
-            FT_WEATHER_OBJECT_UPDATE_I(g_FtObservedAbsoluteData_00563D28 + camera_index_14 * 4) = eax_value;
-            FT_WEATHER_OBJECT_UPDATE_I(g_FtObservedAbsoluteData_00563D38 + camera_index_14 * 4) -= 5;
+            (*(int *)((((uint8_t *)&g_sim_precipitation_offset_x_by_camera[0]) + camera_index_14 * 4))) = eax_value;
+            (*(int *)((((uint8_t *)&g_sim_precipitation_offset_y_by_camera[0]) + camera_index_14 * 4))) -= 5;
             ebp_value = FT_WEATHER_OBJECT_UPDATE_CAR_BASE;
             ebx_value = owner_index_1c;
             edi_value = owner_index_1c;
@@ -307,10 +308,10 @@ weather_motion:
         }
     }
 
-    ptr_24 = (int)(uintptr_t)(g_FtObservedAbsoluteData_00563D38 + camera_index_14 * 4);
+    ptr_24 = (int)(uintptr_t)(((uint8_t *)&g_sim_precipitation_offset_y_by_camera[0]) + camera_index_14 * 4);
     eax_value = FT_WEATHER_OBJECT_UPDATE_I(ptr_24);
     if (eax_value < -800) {
-        FT_WEATHER_OBJECT_UPDATE_I(g_FtObservedAbsoluteData_00563D28 + camera_index_14 * 4) = 0;
+        (*(int *)((((uint8_t *)&g_sim_precipitation_offset_x_by_camera[0]) + camera_index_14 * 4))) = 0;
         eax_value += 800;
         FT_WEATHER_OBJECT_UPDATE_I(ptr_24) = eax_value;
     }
@@ -332,7 +333,7 @@ weather_motion:
             eax_value = (int)(FT_WEATHER_OBJECT_UPDATE_D(ebp_value + 0) * 0.001);
             eax_value += esi_value;
             eax_value = ((eax_value + eax_value * 4 - 5) * 5) * 5;
-            edx_value = FT_WEATHER_OBJECT_UPDATE_I(g_FtObservedAbsoluteData_00563D28 + camera_index_14 * 4);
+            edx_value = (*(int *)((((uint8_t *)&g_sim_precipitation_offset_x_by_camera[0]) + camera_index_14 * 4)));
             ebp_value = ptr_24;
             eax_value = edx_value + eax_value * 8;
             FT_WEATHER_OBJECT_UPDATE_I(FT_WEATHER_OBJECT_UPDATE_OWNER_BASE + edi_value + 4) = eax_value;
@@ -349,7 +350,7 @@ weather_motion:
         }
     }
 
-    voice = ft_audio_resolve_sound_voice_handle(((int *)g_FtOpaqueZeroFillRegion_00525E50)[camera_index_14]);
+    voice = ft_audio_resolve_sound_voice_handle(((int *)g_sim_weather_sound_handles)[camera_index_14]);
     if (voice != 0) {
         ((long *)voice)[3] =
             (int)(((double)FT_WEATHER_OBJECT_UPDATE_I(list_18) * 0.01) * 65536.0);
@@ -357,7 +358,7 @@ weather_motion:
 
     if (FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 1 &&
             ((int *)&g_sim_participant0_speed_range_flag)[camera_index_14] == 1 &&
-            *(int *)((uint8_t *)g_FtObservedAbsoluteData_00553084) == 1 &&
+            g_race_has_obstacles == 1 &&
             (int)(ft_math_draw_random_unit() * 200.0) == 0) {
         /* Original +08F8 reuses the camera-index slot for this random value. */
         camera_index_14 = (int)(ft_math_draw_random_unit() * 4.0);
@@ -411,7 +412,7 @@ finish_sound_fade:
         edi_value = 0;
         if (FT_WEATHER_OBJECT_UPDATE_CAMERA_COUNT > esi_value) {
             do {
-                voice = ft_audio_resolve_sound_voice_handle(*(int *)(g_FtOpaqueZeroFillRegion_00525E50 + esi_value));
+                voice = ft_audio_resolve_sound_voice_handle(*(int *)(g_sim_weather_sound_handles + esi_value));
                 if (voice != 0) {
                     eax_value = *(int *)((char *)&g_sim_participant0_speed_range_flag + esi_value);
                     if (eax_value == 1) {

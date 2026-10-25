@@ -6,21 +6,18 @@
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
 #include "simulation/car_simulation_runtime.h"
+#include "reconstruction/global_data_links.h"
 
 /* Defined by update_script_player_object_transforms.c (0x00492348). */
-extern uint8_t g_FtObservedInitializedBlock_00492348[88];
 
 /* Defined by update_script_player_object_transforms.c (0x004923A0). */
-extern uint8_t g_FtObservedAbsoluteData_004923A0[8];
 
 /* Defined by update_script_player_object_transforms.c (0x004923A8). */
 extern int32_t g_app_vehicle_initial_motion_values[12];
 
 /* Defined by update_script_player_object_transforms.c (0x004924F8). */
-extern uint8_t g_FtObservedInitializedBlock_004924F8[1152];
 
 /* Defined by update_script_player_object_transforms.c (0x00492978). */
-extern char g_FtObservedAbsoluteData_00492978[128];
 
 
 /* Defined by race_participant_vehicles.c (0x00499928). */

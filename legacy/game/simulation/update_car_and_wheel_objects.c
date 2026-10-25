@@ -115,7 +115,7 @@ void ft_sim_update_car_and_wheel_objects(long car_index)
         participant = FT_UPDATE_CAR_AND_WHEEL_OBJECTS_PARTICIPANT;
         point_index = 0;
         if (FT_UPDATE_CAR_AND_WHEEL_OBJECTS_POINT_COUNTS[FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(participant,0)*12+0] > 0) {
-            destination = (g_FtObservedAbsoluteData_005537D0 + 8) + car_index*8320 + 0;
+            destination = (g_sim_car_wheel_meshes + 8) + car_index*8320 + 0;
             /* Mesh vertices follow an eight-byte header; source_offset advances first. */
             source_offset = 0;
             do {
@@ -138,7 +138,7 @@ void ft_sim_update_car_and_wheel_objects(long car_index)
         }
         point_index = 0;
         if (FT_UPDATE_CAR_AND_WHEEL_OBJECTS_POINT_COUNTS[FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(participant,0)*12+3] > 0) {
-            destination = (g_FtObservedAbsoluteData_005537D0 + 8) + car_index*8320 + 2080;
+            destination = (g_sim_car_wheel_meshes + 8) + car_index*8320 + 2080;
             source_offset = 0;
             do {
                 source_offset += 12;
@@ -157,7 +157,7 @@ void ft_sim_update_car_and_wheel_objects(long car_index)
         }
     } else {
         list_index = 0;
-        destination = (g_FtObservedAbsoluteData_005537D0 + 8) + car_index*8320;
+        destination = (g_sim_car_wheel_meshes + 8) + car_index*8320;
         participant_offset = car_index * 76;
         participant = FT_UPDATE_CAR_AND_WHEEL_OBJECTS_PARTICIPANT;
         do {
@@ -226,14 +226,14 @@ void ft_sim_update_car_and_wheel_objects(long car_index)
         height = 28000.0;
     }
     /* These anchors retain their separately proven data owners. */
-    FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG((g_FtObservedAbsoluteData_0058C4E0 + 8),car_index*120+0) = (long)((car)->field_30c);
-    FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG((g_FtObservedAbsoluteData_0058C4E0 + 16),car_index*120+0) = (long)((car)->field_32c*1.2);
-    FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG((g_FtObservedAbsoluteData_0058C4E0 + 16),car_index*120+4) = (long)((car)->field_314);
-    FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG((g_FtObservedAbsoluteData_0058C4E0 + 28),car_index*120+0) = (long)((car)->field_334*1.2);
-    FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG((g_FtObservedAbsoluteData_0058C4E0 + 28),car_index*120+4) = (long)((car)->field_304);
-    FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG((g_FtObservedAbsoluteData_0058C4E0 + 40),car_index*120+0) = (long)((car)->field_324*1.2);
-    FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG((g_FtObservedAbsoluteData_0058C4E0 + 40),car_index*120+4) = (long)((car)->field_2fc);
-    FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG((g_FtObservedAbsoluteData_0058C4E0 + 52),car_index*120+0) = (long)((car)->field_31c*1.2);
+    FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG((g_sim_car_shadow_bounds + 8),car_index*120+0) = (long)((car)->field_30c);
+    FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG((g_sim_car_shadow_bounds + 16),car_index*120+0) = (long)((car)->field_32c*1.2);
+    FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG((g_sim_car_shadow_bounds + 16),car_index*120+4) = (long)((car)->field_314);
+    FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG((g_sim_car_shadow_bounds + 28),car_index*120+0) = (long)((car)->field_334*1.2);
+    FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG((g_sim_car_shadow_bounds + 28),car_index*120+4) = (long)((car)->field_304);
+    FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG((g_sim_car_shadow_bounds + 40),car_index*120+0) = (long)((car)->field_324*1.2);
+    FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG((g_sim_car_shadow_bounds + 40),car_index*120+4) = (long)((car)->field_2fc);
+    FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG((g_sim_car_shadow_bounds + 52),car_index*120+0) = (long)((car)->field_31c*1.2);
     FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(FT_UPDATE_CAR_AND_WHEEL_OBJECTS_SHADOW,4) = (long)(angle_sin);
     FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(FT_UPDATE_CAR_AND_WHEEL_OBJECTS_SHADOW,8) = (long)(angle_cos);
     FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(FT_UPDATE_CAR_AND_WHEEL_OBJECTS_SHADOW,12) = (long)(height);

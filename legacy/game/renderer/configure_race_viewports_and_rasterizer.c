@@ -4,13 +4,13 @@
  * The rasterizer, presentation and empty-stream helpers that follow have no
  * constant: they stay with it (physically contiguous, 0x0043E7C0-0x0043E82C). */
 #include "renderer/configure_race_viewports_and_rasterizer.h"
+#include "reconstruction/global_data_links.h"
 #include "renderer/software_render_parameters.h"
 
 /* Defined by game_lifecycle_graphics.c (0x004949D0). */
 extern double g_race_view_scale_pairs[8];
 
 /* Defined by game_lifecycle_graphics.c (0x00498458). */
-extern uint8_t g_FtObservedAbsoluteData_00498458[8];
 
 
 /* Origine : 0x0043E3C0 ConfigureRaceViewportsAndRasterizer. */
@@ -20,38 +20,38 @@ void __cdecl ft_gfx_configure_race_viewports_and_rasterizer(void)
 {
     int32_t i;
     int32_t scale_index;
-    if (g_FtRaceModeByOffset55306C && (*(int32_t *)(g_track_region_name + 0x18)) != 1) {
-        (*(int32_t *)g_FtObservedAbsoluteData_005285C4) = (int32_t)((*(int32_t *)&g_frame_width) * *(double *)((uint8_t *)((double (*)[2])g_race_view_scale_pairs) + (scale_index = g_race_render_configuration_group * 16)) * 0.5);
+    if (g_race_is_two_players && (*(int32_t *)(g_track_region_name + 0x18)) != 1) {
+        g_race_split_view_width = (int32_t)((*(int32_t *)&g_frame_width) * *(double *)((uint8_t *)((double (*)[2])g_race_view_scale_pairs) + (scale_index = g_race_render_configuration_group * 16)) * 0.5);
     } else {
-        (*(int32_t *)g_FtObservedAbsoluteData_005285C4) = (int32_t)((*(int32_t *)&g_frame_width) * *(double *)((uint8_t *)((double (*)[2])g_race_view_scale_pairs) + (scale_index = g_race_render_configuration_group * 16)));
+        g_race_split_view_width = (int32_t)((*(int32_t *)&g_frame_width) * *(double *)((uint8_t *)((double (*)[2])g_race_view_scale_pairs) + (scale_index = g_race_render_configuration_group * 16)));
     }
     (*(int32_t *)(g_track_region_name + 0x10)) = (int32_t)((*(int32_t *)&g_frame_height) * *(double *)((uint8_t *)((double (*)[2])g_race_view_scale_pairs) + scale_index + 8));
     g_FtWorldRenderWidthScaleByOffset552D80 = (int32_t)((*(int32_t *)&g_frame_width) * 204.796875);
     (*(int32_t *)(g_track_region_name + 0x1c)) = (int32_t)((*(int32_t *)&g_frame_height) * 327.675);
 
-    if (g_FtRaceModeByOffset55306C && (*(int32_t *)(g_track_region_name + 0x18)) != 1) {
+    if (g_race_is_two_players && (*(int32_t *)(g_track_region_name + 0x18)) != 1) {
         for (i = 0; g_sim_active_car_count > i; ++i) {
-            (*(FtViewRecord * *)&g_race_participant_base)[i].left = ((*(int32_t *)&g_frame_width) / 4) * 3 - (*(int32_t *)g_FtObservedAbsoluteData_005285C4) / 2 + 1;
+            (*(FtViewRecord * *)&g_race_participant_base)[i].left = ((*(int32_t *)&g_frame_width) / 4) * 3 - g_race_split_view_width / 2 + 1;
             (*(FtViewRecord * *)&g_race_participant_base)[i].top = (*(int32_t *)&g_frame_height) / 2 - (*(int32_t *)(g_track_region_name + 0x10)) / 2;
-            (*(FtViewRecord * *)&g_race_participant_base)[i].right = ((*(int32_t *)&g_frame_width) / 4) * 3 + (*(int32_t *)g_FtObservedAbsoluteData_005285C4) / 2;
+            (*(FtViewRecord * *)&g_race_participant_base)[i].right = ((*(int32_t *)&g_frame_width) / 4) * 3 + g_race_split_view_width / 2;
             (*(FtViewRecord * *)&g_race_participant_base)[i].bottom = (*(int32_t *)(g_track_region_name + 0x10)) / 2 + (*(int32_t *)&g_frame_height) / 2;
             (*(FtRenderAuxRecord * *)&g_car_auxiliary_state_base)[i].projection_scale_x = (*(FtRenderAuxRecord * *)&g_car_auxiliary_state_base)[0].projection_scale_x;
             (*(FtRenderAuxRecord * *)&g_car_auxiliary_state_base)[i].projection_scale_y = (*(FtRenderAuxRecord * *)&g_car_auxiliary_state_base)[0].projection_scale_y;
             (*(FtRenderAuxRecord * *)&g_car_auxiliary_state_base)[i].combined_scale = (*(FtRenderAuxRecord * *)&g_car_auxiliary_state_base)[0].combined_scale;
         }
-        (*(FtViewRecord * *)&g_race_participant_base)[1].left = (*(int32_t *)&g_frame_width) / 4 - (*(int32_t *)g_FtObservedAbsoluteData_005285C4) / 2;
+        (*(FtViewRecord * *)&g_race_participant_base)[1].left = (*(int32_t *)&g_frame_width) / 4 - g_race_split_view_width / 2;
         (*(FtViewRecord * *)&g_race_participant_base)[1].top = (*(int32_t *)&g_frame_height) / 2 - (*(int32_t *)(g_track_region_name + 0x10)) / 2;
-        (*(FtViewRecord * *)&g_race_participant_base)[1].right = (*(int32_t *)g_FtObservedAbsoluteData_005285C4) / 2 + (*(int32_t *)&g_frame_width) / 4 - 1;
+        (*(FtViewRecord * *)&g_race_participant_base)[1].right = g_race_split_view_width / 2 + (*(int32_t *)&g_frame_width) / 4 - 1;
         (*(FtViewRecord * *)&g_race_participant_base)[1].bottom = (*(int32_t *)(g_track_region_name + 0x10)) / 2 + (*(int32_t *)&g_frame_height) / 2;
     } else {
         for (i = 0; g_sim_active_car_count > i; ++i) {
-            (*(FtViewRecord * *)&g_race_participant_base)[i].left = (*(int32_t *)&g_frame_width) / 2 - (*(int32_t *)g_FtObservedAbsoluteData_005285C4) / 2;
+            (*(FtViewRecord * *)&g_race_participant_base)[i].left = (*(int32_t *)&g_frame_width) / 2 - g_race_split_view_width / 2;
             (*(FtViewRecord * *)&g_race_participant_base)[i].top = (*(int32_t *)&g_frame_height) / 2 - (*(int32_t *)(g_track_region_name + 0x10)) / 2;
-            (*(FtViewRecord * *)&g_race_participant_base)[i].right = (*(int32_t *)g_FtObservedAbsoluteData_005285C4) / 2 + (*(int32_t *)&g_frame_width) / 2;
+            (*(FtViewRecord * *)&g_race_participant_base)[i].right = g_race_split_view_width / 2 + (*(int32_t *)&g_frame_width) / 2;
             (*(FtViewRecord * *)&g_race_participant_base)[i].bottom = (*(int32_t *)(g_track_region_name + 0x10)) / 2 + (*(int32_t *)&g_frame_height) / 2;
         }
     }
-    if (g_FtRaceModeByOffset55306C && (*(int32_t *)(g_track_region_name + 0x18)) != 1) {
+    if (g_race_is_two_players && (*(int32_t *)(g_track_region_name + 0x18)) != 1) {
         ft_scene_configure_world_renderer_dimensions((*(int32_t *)&g_frame_width) / 2, (*(int32_t *)&g_frame_height));
     } else {
         ft_scene_configure_world_renderer_dimensions((*(int32_t *)&g_frame_width), (*(int32_t *)&g_frame_height));
@@ -76,8 +76,8 @@ void __cdecl ft_gfx_configure_race_viewports_and_rasterizer(void)
         ft_diag_debug_log("Error while initializing lisaGM\n");
         exit(1);
     }
-    (*(int32_t *)g_FtObservedAbsoluteData_00498458) = g_FtWorldRenderWidthScaleByOffset552D80 * 500;
-    (*(int32_t *)(g_FtObservedAbsoluteData_00498458 + 0x4)) = (*(int32_t *)(g_track_region_name + 0x1c)) * 500;
+    g_race_unread_viewport_extents[0] = g_FtWorldRenderWidthScaleByOffset552D80 * 500;
+    g_race_unread_viewport_extents[1] = (*(int32_t *)(g_track_region_name + 0x1c)) * 500;
 }
 
 /*

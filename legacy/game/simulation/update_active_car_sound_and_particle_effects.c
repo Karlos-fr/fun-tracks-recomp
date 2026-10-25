@@ -10,6 +10,7 @@
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
 #include "simulation/update_active_car_sound_and_particle_effects.h"
+#include "reconstruction/global_data_links.h"
 #include "simulation/emit_active_car_sound_and_particle_burst.h"
 #include "simulation/emit_active_car_particle_effects.h"
 #include <math.h>
@@ -36,7 +37,7 @@ void ft_sim_update_active_car_control_intensity_state(long intensity)
     else
         FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_LONG(FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_MOTION, 0xd4) = 0;
     /* The literal keeps FLD time / FCOMP threshold; extern reverses them. */
-    if (g_FtRaceControlTimeValueByOffset552E48 > -1.0)
+    if (g_race_start_countdown_time > -1.0)
         FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_LONG(FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_MOTION, 0xd4) = 1;
     if (intensity > 80 && FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_DOUBLE(FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_MOTION, 0x98) > 2.0)
         FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_LONG(FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_CAR, 0x2f8) = 10;
@@ -96,13 +97,13 @@ void UpdateActiveCarSoundAndParticleEffects(void)
             participant = FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_PARTICIPANT;
             if (FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(participant,4) != 1)
                 FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(motion,0xd8) =
-                    g_FtVehicleEffectMotionCoefficients[FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(participant,0)] *
+                    g_sim_computer_car_effect_coefficient_by_model[FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(participant,0)] *
                     FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(car,0x534) + FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(motion,0xd8) + extra;
             else {
                 /* Original advances the captured pointer before FADD/FSTP. */
                 motion += 0xd8;
                 FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(motion,0) =
-                    (g_FtObservedAbsoluteData_00492404) * FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(car,0x534) + FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(motion,0) + extra;
+                    g_sim_player_car_effect_coefficient * FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(car,0x534) + FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(motion,0) + extra;
             }
         } else if (FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(car,0x53c) == 2) {
             motion += 0xd8;
@@ -118,10 +119,10 @@ void UpdateActiveCarSoundAndParticleEffects(void)
         field = &FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(car,0x534);
         if (!(*field >= 100.0) && mode == 0) {
             participant = FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_PARTICIPANT;
-            *field += *(const double *)(const void *)(g_FtObservedInitializedBlock_004924F8 + FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(participant,0) * 8);
+            *field += *(const double *)(const void *)(((uint8_t *)&g_sim_car_effect_rate_by_model[0]) + FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(participant,0) * 8);
         } else if (*field > 100.0) {
             if (g_app_active_race_participant_index == 0 ||
-                (g_FtRaceModeByOffset55306C == 1 && g_app_active_race_participant_index == 1)) {
+                (g_race_is_two_players == 1 && g_app_active_race_participant_index == 1)) {
                 FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(car,0x544) = ft_sound_start_positional_sound(0,3,2,0,65536,22000,0,
                     (float)(long)FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(car,0x48),
                     (float)(long)FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(car,0x50));
@@ -134,7 +135,6 @@ void UpdateActiveCarSoundAndParticleEffects(void)
 }
 
 /* Defined by update_script_player_object_transforms.c (0x004923D8). */
-extern int32_t g_FtVehicleEffectMotionCoefficients[11];
+extern int32_t g_sim_computer_car_effect_coefficient_by_model[11];
 
 /* Defined by update_script_player_object_transforms.c (0x00492404). */
-extern long g_FtObservedAbsoluteData_00492404;

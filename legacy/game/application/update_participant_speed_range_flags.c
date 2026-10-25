@@ -17,7 +17,7 @@
 #define FT_PARTICIPANT_1_RANGE_FLAG g_sim_participant1_speed_range_flag
 #define FT_ACTIVE_PARTICIPANT g_app_active_race_participant_index
 #define FT_SELECTED_TRACK g_app_selected_track_index
-#define FT_RACE_MODE g_FtRaceModeByOffset55306C
+#define FT_RACE_MODE g_race_is_two_players
 #define FT_CAR_STATE_BASE g_car_state_base
 
 static __inline void SetActiveParticipantSpeedRangeFlag(int32_t value)

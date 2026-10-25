@@ -8,6 +8,7 @@
 #include "application/menu_pages.h"
 #include "application/menu_network_session.h"
 #include "renderer/cdp_types.h"
+#include "reconstruction/global_data_links.h"
 #include "renderer/software_render_parameters.h"
 #include "application/record_bank_initialization.h"
 #include "application/menu_object_records.h"
@@ -161,7 +162,7 @@ extern int32_t g_menu_available_car_count;
 extern int32_t g_menu_available_car_indices[11];
 extern int32_t g_menu_is_track_picture_refresh_requested;
 extern int32_t g_menu_needs_redraw;
-extern FtAddress32 g_FtColorLookupTableByOffset525E64;
+extern FtAddress32 g_race_color_lookup_table;
 /* Raw owner storage; FtDisplayDimensions provides the established 8-byte view. */
 extern uint8_t g_display_dimensions[24];
 extern uint32_t g_gfx_display_mode_index;
@@ -214,7 +215,6 @@ extern long g_menu_is_key_conflict_shown;
 extern double g_menu_preview_phase;
 extern long g_menu_car_mesh_file_size;
 extern long g_menu_is_page_changed;
-extern uint8_t g_FtObservedAbsoluteData_00563C58[8];
 extern uint8_t g_menu_default_key_commands[256];
 extern uint8_t g_menu_key_commands[256];
 extern uint8_t g_menu_credits_phases[128];
@@ -249,7 +249,7 @@ extern long g_menu_is_first_frontend_entry;
 extern int g_FtMenuFramebufferClearField1;
 extern FtCdpDecoder g_menu_intro_decoder;
 extern unsigned char g_keyboard_scan_code_names[];
-extern int32_t g_FtLftFontSlotLoadedByOffset5C80B0[13093];
+extern int32_t g_render_lft_font_slots[13093];
 extern void (__cdecl *g_menu_default_transition_callbacks[5])(long unused, unsigned char code);
 extern uint8_t g_menu_default_assignable_keys[256];
 extern int16_t g_render_default_transitions[25][32];

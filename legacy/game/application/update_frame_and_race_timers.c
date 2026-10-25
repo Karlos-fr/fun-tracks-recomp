@@ -5,12 +5,13 @@
  * it (no evidence either way).
  */
 #include "application/update_frame_and_race_timers.h"
+#include "application/race_participant.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
-#define FT_RACE_CONTROL_TIME g_FtRaceControlTimeValueByOffset552E48
+#define FT_RACE_CONTROL_TIME g_race_start_countdown_time
 #define FT_RACE_TRIGGER_FLAG (*(int32_t *)(g_track_region_name + 0x18))
-#define FT_RACE_MODE g_FtRaceModeByOffset55306C
+#define FT_RACE_MODE g_race_is_two_players
 #define FT_RACE_FRAME_COUNTER g_race_frame_counter
 #define FT_RACE_TIMING_STATE g_race_timing_state
 #define FT_DISTANCE_GATE_VALUE g_dynamic_world_object_distance_gate_value
@@ -84,14 +85,14 @@ void ft_app_update_frame_and_race_timers(void)
 /* Origine : 0x00420E50 UpdateActiveParticipantControls. */
 void ft_app_update_active_participant_controls(void)
 {
-    FtRaceParticipantControlPartial *participants;
+    FtRaceParticipant *participants;
     int32_t control_mode;
 
     if (FT_GAME_PAUSED == 0) {
-        participants = (FtRaceParticipantControlPartial *)(uintptr_t)
+        participants = (FtRaceParticipant *)(uintptr_t)
             FT_RACE_PARTICIPANT_BASE;
         control_mode =
-            participants[FT_ACTIVE_RACE_PARTICIPANT_INDEX].control_mode_08;
+            participants[FT_ACTIVE_RACE_PARTICIPANT_INDEX].input_device;
         if (control_mode > 0) {
             ft_sim_update_active_car_input_and_audio();
         }

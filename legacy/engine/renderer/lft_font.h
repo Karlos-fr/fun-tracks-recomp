@@ -97,7 +97,7 @@ typedef struct FtLftFontRenderSlot {
 
 extern int32_t g_FtLftFontSubsystemInitialized4BA6BC;
 extern int32_t g_render_lft_font_resource_owner;
-extern int32_t g_FtLftFontSlotLoadedByOffset5C80B0;
+extern int32_t g_render_lft_font_slots;
 extern FtAddress32 g_render_lft_font_cleanup_name;
 extern FtCodePtr32 g_render_lft_font_cleanup_callback;
 extern int32_t g_render_lft_font_cleanup_value;

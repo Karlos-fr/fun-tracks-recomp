@@ -19,7 +19,7 @@ typedef struct FtNestedAllocationRecord {
 
 typedef struct FtLevelMeshEntry {
     unsigned int type_and_flags;
-    unsigned int unknown_04[3];
+    unsigned int words_after_type[3];      /* non lus ici */
     int first_x;
     int first_y;
     int second_x;
@@ -30,7 +30,7 @@ typedef struct FtLevelMeshEntry {
 } FtLevelMeshEntry;
 
 typedef struct FtWorldSpatialMeshSource {
-    unsigned int unknown_00;
+    unsigned int first_word;               /* non écrit ici, lu par l'allocateur d'objets */
     FtAddress32 mesh_record;
     int mode;
 } FtWorldSpatialMeshSource;

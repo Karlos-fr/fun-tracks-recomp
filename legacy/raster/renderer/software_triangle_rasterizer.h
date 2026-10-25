@@ -20,7 +20,7 @@ void ft_raster_prepare_software_triangle_scan_conversion(void);
 void ft_raster_rasterize_software_triangle(const FtSoftwareTrianglePrimitive *primitive);
 
 extern const unsigned char g_FtRdataConstantBlock_0047AEC0[];
-extern unsigned char g_FtSoftwareRasterizerStatePartial5C4338[128];
+extern unsigned char g_render_triangle_rasterizer_state[128];
 extern long g_FtObservedAbsoluteData_005C4328;
 extern long g_FtObservedAbsoluteData_005C432C;
 extern long g_FtObservedAbsoluteData_005C4330;

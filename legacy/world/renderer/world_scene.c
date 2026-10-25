@@ -19,6 +19,7 @@
  * address order for reading and compared member by member.
  * MSVC 4.2 /O2 /G5. */
 #include <math.h>
+#include "reconstruction/global_data_links.h"
 #include "renderer/software_render_parameters.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -2068,11 +2069,10 @@ FtWorldMemoryRegionDescriptor g_world_memory_region_descriptors[500];
  * transforms (0x00448AC0-0x0044B595). */
 
 /* Data of other files used by the geometry and command routines. */
-extern uint8_t g_FtObservedAbsoluteData_005C53A8[4];
-extern long g_FtRenderDataByOffset5C43C0;
+extern long g_race_world_render_data;
 extern FtAddress32 g_world_transparent_overlay_table;
 extern FtAddress32 g_world_color_blend_table;
-extern unsigned char g_FtSoftwareRasterizerStatePartial5C4338[128];
+extern unsigned char g_render_triangle_rasterizer_state[128];
 
 /* View tables and renderer state pointer of the geometry routines. */
 // GLOBAL: FUNWIN 0x00499F98
@@ -2723,7 +2723,7 @@ long __cdecl ft_scene_collect_nearby_world_spatial_objects(void)
     cell_base += FT_SPATIAL_ROWS[2];
     cell_heads = (FtSpatialObject **)(uintptr_t)g_world_spatial_cell_heads + cell_base;
     ring_index = 3;
-    if ((*(long *)g_FtObservedAbsoluteData_005C53A8) == 0) {
+    if (g_render_world_object_filter == 0) {
         if (FT_SPATIAL_ROWS[ring_index] != -5000) {
             do {
                 row_count = FT_SPATIAL_ROWS[ring_index];
@@ -2768,7 +2768,7 @@ long __cdecl ft_scene_collect_nearby_world_spatial_objects(void)
                         cell_heads++;
                         if (object != 0 && object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
                             filter_value = object->visibility_group;
-                            if (filter_value == 0 || (long)filter_value == (*(long *)g_FtObservedAbsoluteData_005C53A8)) {
+                            if (filter_value == 0 || (long)filter_value == g_render_world_object_filter) {
                                 output[++state->nearby_count - 1] = object;
                             }
                             if (object->next_26 != 0) {
@@ -2777,7 +2777,7 @@ long __cdecl ft_scene_collect_nearby_world_spatial_objects(void)
                                     object = (FtSpatialObject *)(uintptr_t)object->next_26;
                                     if (object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
                                         filter_value = object->visibility_group;
-                                        if (filter_value == 0 || (long)filter_value == (*(long *)g_FtObservedAbsoluteData_005C53A8)) {
+                                        if (filter_value == 0 || (long)filter_value == g_render_world_object_filter) {
                                             *output_cursor = object;
                                             output_cursor++;
                                             state->nearby_count++;
@@ -2880,7 +2880,7 @@ long __cdecl ft_scene_build_world_renderer_view_transform(void)
         cell_index += ((long)state->position_x/256);
         cell_index -= (half_span);
         cell=(FtAddress32 *)(uintptr_t)g_world_spatial_cell_heads+cell_index;
-        filter=(*(long *)g_FtObservedAbsoluteData_005C53A8);
+        filter=g_render_world_object_filter;
         if (filter == 0) {
             if(FT_VIEW_SPAN > 0) {
                 /* The stride and row counter share one fresh span read. */
@@ -2967,7 +2967,7 @@ long __cdecl ft_scene_build_world_renderer_view_transform(void)
         cell_index += ((FT_VIEW_ROWS[2]));
         cell=(FtAddress32 *)(uintptr_t)g_world_spatial_cell_heads+cell_index;
         ring_index=3;
-        filter=(*(long *)g_FtObservedAbsoluteData_005C53A8);
+        filter=g_render_world_object_filter;
         if(filter==0) {
             if(FT_VIEW_ROWS[ring_index]!=-5000) {
                 do {
@@ -3175,7 +3175,7 @@ long __cdecl ft_scene_build_world_renderer_visible_primitive_list(void)
         cell_index-=half_span;
         output=(FtSpatialObject **)(uintptr_t)g_world_dword_pool1500;
         cell=(FtSpatialObject **)(uintptr_t)g_world_spatial_cell_heads+cell_index;
-        filter=(*(long *)g_FtObservedAbsoluteData_005C53A8);
+        filter=g_render_world_object_filter;
         if(filter==0) {
             if(span > 0) {
                 output=(FtSpatialObject **)(uintptr_t)g_world_dword_pool1500;
@@ -3263,7 +3263,7 @@ long __cdecl ft_scene_build_world_renderer_visible_primitive_list(void)
         cell_index += ((long)FT_VISIBLE_STATE->position_x/256);
         cell_index+=FT_VIEW_DIRECTION_PAIRS[direction*2];
         cell_index += (FT_VIEW_ROWS[2]);
-        filter=(*(long *)g_FtObservedAbsoluteData_005C53A8);
+        filter=g_render_world_object_filter;
         ring_index=3;
         output=(FtSpatialObject **)(uintptr_t)g_world_dword_pool1500;
         cell=(FtSpatialObject **)(uintptr_t)g_world_spatial_cell_heads+cell_index;
@@ -4185,7 +4185,7 @@ void __cdecl ft_scene_select_world_renderer_rasterizer_callbacks(void)
     renderer_state = (long *)g_world_renderer_state;
     count = renderer_state[34];
     quarter_count = (count >> 2) + 1;
-    (*(long *)(g_FtSoftwareRasterizerStatePartial5C4338 + 124)) = quarter_count;
+    (*(long *)(g_render_triangle_rasterizer_state + 124)) = quarter_count;
     (g_FtObservedAbsoluteData_005C53C8) = count - quarter_count;
 
     if (g_FtRendererModeFlag49C9AC == 0) {
@@ -5194,7 +5194,7 @@ void ProcessRenderDataByOffset5C5384(void)
 // FUNCTION: FUNWIN 0x0044CBF0
 void ProcessRenderDataByOffset5C43C0(void)
 {
-    ProcessRenderDataByOffset44CC50(g_FtRenderDataByOffset5C43C0, 0);
+    ProcessRenderDataByOffset44CC50(g_race_world_render_data, 0);
 }
 
 // FUNCTION: FUNWIN 0x0044CC10
@@ -5206,7 +5206,7 @@ void ProcessRenderDataByOffset5C5384WithOffset50(void)
 // FUNCTION: FUNWIN 0x0044CC30
 void ProcessRenderDataByOffset5C43C0WithOffset50(void)
 {
-    ProcessRenderDataByOffset44CC50(g_FtRenderDataByOffset5C43C0, 80);
+    ProcessRenderDataByOffset44CC50(g_race_world_render_data, 80);
 }
 
 // FUNCTION: FUNWIN 0x0044CC50
@@ -5416,7 +5416,7 @@ void __cdecl ft_scene_emit_triangle_renderer_bucket_payload36(void)
     payload->third_x = vertices[third];
     payload->third_y = vertices[third + 1];
     payload->command_value = ((long *)g_render_current_command_cursor)[4];
-    payload->render_data = (unsigned char *)g_FtRenderDataByOffset5C43C0;
+    payload->render_data = (unsigned char *)g_race_world_render_data;
     if (*(short *)(g_render_current_world_record + 30) >= 100) {
         bucket = (depth >> 4) - 76;
         if (bucket < 0) bucket = 0;
@@ -5481,7 +5481,7 @@ void __cdecl ft_scene_emit_opcode7_renderer_bucket_payload68(void)
         payload->second_x_24 = command->second_x_10;
         payload->second_y_28 = command->second_y_14;
 
-        payload->render_data_30 = (unsigned char *)g_FtRenderDataByOffset5C43C0;
+        payload->render_data_30 = (unsigned char *)g_race_world_render_data;
         depth = triplet_base[triplet_offset + 2];
         perspective_factor = 4.0f / (float)depth;
         payload->perspective_a_34 =
@@ -5978,7 +5978,7 @@ void __cdecl ft_scene_emit_type2_renderer_bucket_payload(void)
         payload->triplet_y = triplet_base[triplet_offset + 1];
         payload->command_value = command[2];
         payload->render_data =
-            (unsigned char *)g_FtRenderDataByOffset5C43C0;
+            (unsigned char *)g_race_world_render_data;
         bucket_index *= 3;
         if (*(short *)(g_render_current_world_record + 30) >= 100) {
             bucket_index = (bucket_index >> 4) - 92;

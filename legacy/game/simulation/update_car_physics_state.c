@@ -38,7 +38,7 @@ void ft_sim_update_car_physics_state(void)
     long table_record;
     long table_value;
 
-    if (0.0 > g_FtRaceControlTimeValueByOffset552E48) {
+    if (0.0 > g_race_start_countdown_time) {
         smoothing = 10.0;
     } else {
         smoothing = 25.0;
@@ -184,7 +184,7 @@ projection_done:
     body = FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY;
     if ((body)->field_48 > 3600.0 ||
             (body)->field_48 < -3600.0) {
-        g_FtGameStateByOffset4949C0 = 0;
+        g_game_unread_cd_audio_word = 0;
     }
     (body)->field_48 =
         (((body)->field_00 - (double)(body)->field_50 -
@@ -198,7 +198,7 @@ projection_done:
         (car)->field_528 == 1;
     }
     damping = 10.0;
-    if (!(0.0 > g_FtRaceControlTimeValueByOffset552E48)) {
+    if (!(0.0 > g_race_start_countdown_time)) {
         damping = smoothing;
     }
     state = (car)->field_364;

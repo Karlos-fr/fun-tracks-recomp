@@ -21,8 +21,8 @@ long ft_sound_start_positional_sound(
     long observed_index;
 
     if (g_dynamic_world_object_distance_gate_value >= 120.0 &&
-        ((g_FtRaceModeByOffset55306C == 0 && FT_CARS[0].state_flag_528 == 1) ||
-         (g_FtRaceModeByOffset55306C == 1 && FT_CARS[0].state_flag_528 == 1 &&
+        ((g_race_is_two_players == 0 && FT_CARS[0].state_flag_528 == 1) ||
+         (g_race_is_two_players == 1 && FT_CARS[0].state_flag_528 == 1 &&
           FT_CARS[1].state_flag_528 == 1))) {
         /* Course finie : l'auditeur est la caméra de fin de course du circuit. */
         reference_index = g_app_selected_track_index*3 + g_car_sound_reference_variant;
@@ -48,7 +48,7 @@ long ft_sound_start_positional_sound(
     if (0.0 > attenuation) {
         attenuation = 0.0;
     }
-    if (g_FtRaceModeByOffset55306C == 1 && FT_SECOND_LISTENER_SELECTOR == 0) {
+    if (g_race_is_two_players == 1 && FT_SECOND_LISTENER_SELECTOR == 0) {
         delta_x = fabs((double)position_x - FT_CARS[1].pos_00);
         delta_z = fabs((double)position_z - FT_CARS[1].pos_10);
         if (delta_x != 0.0 || delta_z != 0.0) {

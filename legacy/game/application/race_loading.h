@@ -2,6 +2,8 @@
 #define FUNTRACKS_RACE_LOADING_H
 
 #include "base_types.h"
+#include "application/race_participant.h"
+#include "reconstruction/global_data_links.h"
 #include "math/game_math.h"
 
 void ft_app_draw_track_loading_screen(void);
@@ -15,15 +17,15 @@ int ft_app_load_level_data_bundle(void);
 extern FtAddress32 g_car_state_base;
 extern FtAddress32 g_car_motion_base;
 extern FtAddress32 g_car_world_object_base;
-extern FtAddress32 g_FtColorLookupTableByOffset525E64;
-extern long g_FtRaceModeByOffset55306C;
-extern FtAddress32 g_FtRaceLargeWorkBufferByOffset563D40;
-extern FtAddress32 g_FtRaceSmallWorkBufferBByOffset563D88;
-extern FtAddress32 g_FtRaceSmallWorkBufferAByOffset563D90;
+extern FtAddress32 g_race_color_lookup_table;
+extern long g_race_is_two_players;
+extern FtAddress32 g_race_large_work_buffer;
+extern FtAddress32 g_race_small_work_buffer_b;
+extern FtAddress32 g_race_small_work_buffer_a;
 extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
 extern FtAddress32 g_race_participant_base;
 extern FtAddress32 g_level_color_file_buffer;
-extern FtAddress32 g_FtRenderDataByOffset5C43C0;
+extern FtAddress32 g_race_world_render_data;
 extern FtAddress32 g_level_shadow_data;
 
 #endif
@@ -44,47 +46,19 @@ extern void _exit(int status);
 extern void ft_app_set_selected_track_asset_names(void);
 extern int sprintf(char *destination, const char *format, ...);
 
-extern char *g_FtObservedPointer_00494AB8;
+extern char *g_app_settings_file_name;
 extern long g_race_game_mode;
 extern long g_app_selected_track_index;
 extern long g_race_cd_track_number;
 extern char g_track_region_name[128];
 extern long g_race_render_configuration_group;
-extern uint8_t g_FtObservedAbsoluteData_00563C64[12];
-extern long g_FtRaceModeByOffset55306C;
+extern long g_race_is_two_players;
 extern long g_race_network_mode;
-extern long g_FtObservedAbsoluteData_00553068;
-extern long g_FtObservedAbsoluteData_00553084;
 extern FtAddress32 g_level_shd_aligned_allocation;
-extern long g_FtObservedAbsoluteData_00525E68;
-extern long g_FtObservedAbsoluteData_00552E58;
-extern uint8_t g_FtObservedAbsoluteData_00563BD0[20];
 extern long g_sim_opponent_configuration_index;
 extern long g_sim_active_car_count;
-extern long g_FtObservedAbsoluteData_0054F958;
-extern long g_FtObservedAbsoluteData_00527F20;
-extern long g_FtObservedAbsoluteData_00527F30;
-extern long g_FtObservedAbsoluteData_00563DBC;
-extern uint8_t g_FtObservedAbsoluteData_0058A434[8];
-extern uint8_t g_FtObservedAbsoluteData_0054F988[8];
+extern long g_race_cd_music_volume;
 extern FtAddress32 g_race_participant_base;
-extern long g_FtObservedInitializedBlock_00498480[];
-extern unsigned char g_FtObservedAbsoluteData_00497CE8[752];
-extern long g_FtObservedInitializedBlock_00497290[];
-
-// SIZE 0x4C
-typedef struct FtRaceParticipantRecord {
-    long vehicle_id;                 /* 0x00 */
-    long control_type;               /* 0x04 */
-    long value_08;                   /* 0x08 */
-    long value_0c;                   /* 0x0C */
-    long value_10;                   /* 0x10 */
-    long value_14;                   /* 0x14 */
-    long value_18;                   /* 0x18 */
-    unsigned char display_code[8];  /* 0x1C */
-    unsigned char pad_24[24];       /* 0x24 */
-    char display_name[16];          /* 0x3C */
-} FtRaceParticipantRecord;
 
 
 void ft_app_load_selected_track_configuration(void);
@@ -95,7 +69,7 @@ void ft_app_load_selected_track_configuration(void);
 #if !defined(FT_RACE_LOADING_IMPLEMENTATION) || defined(FT_RACE_LOADING_VEHICLES)
 #ifndef FUNTRACKS_RACE_LOADING_VEHICLES_H
 #define FUNTRACKS_RACE_LOADING_VEHICLES_H
-enum {
+enum FtRaceVehicleSetupConstant {
     FT_PARTICIPANT_COUNT_LIMIT = 8,
     FT_PARTICIPANT_STRIDE = 0x4C,
     FT_CAR_STATE_STRIDE = 0x484C,
@@ -106,13 +80,6 @@ enum {
 };
 
 #pragma pack(push, 4)
-typedef struct FtVehicleParticipantPartial {
-    int32_t vehicle_id_00;
-    int32_t control_type_04;
-    uint8_t unknown_08[0x3C - 0x08];
-    char display_code_3c[0x10];
-} FtVehicleParticipantPartial;
-
 typedef struct FtVehicleSetupCarPartial {
     uint8_t unknown_000[0x524];
     int32_t setup_value_524;

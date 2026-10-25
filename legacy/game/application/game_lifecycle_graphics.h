@@ -1,10 +1,12 @@
 #ifndef FUNTRACKS_GAME_LIFECYCLE_GRAPHICS_H
 #define FUNTRACKS_GAME_LIFECYCLE_GRAPHICS_H
 #include "base_types.h"
+#include "application/race_participant.h"
+#include "reconstruction/global_data_links.h"
 #include <io.h>
 #include <stdio.h>
 #include <stdlib.h>
-enum {
+enum FtMultiplayerEvent {
     FT_MULTIPLAYER_EVENT_HOST_QUIT = 100,
     FT_MULTIPLAYER_EVENT_HOST_RESTART = 101,
     FT_MULTIPLAYER_EVENT_PARTICIPANT_QUIT = 102,
@@ -20,10 +22,6 @@ typedef struct FtLocalizedMultiplayerNotificationText {
 } FtLocalizedMultiplayerNotificationText;
 #pragma pack(pop)
 #pragma pack(push, 8)
-typedef struct FtMultiplayerParticipantPartial {
-    uint8_t unknown_00[0x3C];
-    char name[16];
-} FtMultiplayerParticipantPartial;
 #pragma pack(pop)
 #pragma pack(push, 8)
 typedef struct FtMultiplayerCarPartial {
@@ -57,75 +55,62 @@ extern long g_application_lifecycle_phase;
 extern long g_application_clock_milliseconds;
 extern long g_game_paused;
 extern long g_app_selected_menu_repeat;
-extern long g_FtObservedAbsoluteData_00494980;
-extern uint8_t g_FtObservedAbsoluteData_00494990[12];
+extern long g_game_last_cd_music_check_s;
 extern long g_FtNetworkModeByOffset50F9E4;
 extern long g_race_clock_baseline_milliseconds;
-extern long g_FtGameStateByOffset525E5C;
+extern long g_game_is_race_running;
 extern long g_race_game_mode;
 extern long g_game_mode7_output_flag;
 extern long g_app_active_race_participant_index;
-extern uint8_t g_FtObservedAbsoluteData_005285C4[16];
 extern double g_ghost_frame_time;
 extern long g_app_pending_multiplayer_event_code;
-extern unsigned char g_FtObservedAbsoluteData_0054F9A0[8];
-extern long g_FtObservedAbsoluteData_0054F9C8;
-extern double g_FtRaceControlTimeValueByOffset552E48;
+extern long g_game_is_back_from_race;
+extern double g_race_start_countdown_time;
 extern long g_race_cd_track_number;
 extern long g_race_network_mode;
-extern unsigned char g_FtObservedAbsoluteData_00552F18[4];
 extern long g_race_championship_retries_left;
 extern FtAddress32 g_race_participant_base;
 extern long g_frame_width;
-extern unsigned char g_FtObservedAbsoluteData_00553068[4];
-extern long g_FtRaceModeByOffset55306C;
-extern unsigned char g_FtObservedAbsoluteData_00553070[12];
+extern long g_race_is_two_players;
 extern double g_race_elapsed_seconds;
 extern long g_ghost_recording_buffer_full;
-extern long g_FtRaceParticipantProcessingCountByOffset553280;
-extern long g_FtGameStateByOffset553290;
+extern long g_race_result_row_count;
+extern long g_game_race_loading_step;
 extern long g_app_host_quit_notification_age;
 extern long g_dynamic_world_object_distance_gate_flag;
 extern long g_race_timing_state;
-extern unsigned char g_FtObservedAbsoluteData_00553780[12];
-extern unsigned char g_FtObservedAbsoluteData_00563BD0[20];
-extern long g_FtGameStateByOffset563BF4;
+extern long g_game_is_race_ending;
 extern long g_frame_height;
-extern long g_FtGameStateByOffset563C3C;
+extern long g_game_is_frontend_running;
 extern long g_app_host_restart_notification_age;
-extern unsigned char g_FtObservedAbsoluteData_00563D44[16];
 extern FtAddress32 g_car_motion_base;
 extern double g_app_simulation_frame_delta;
-extern unsigned char g_FtObservedAbsoluteData_00563D8C[4];
-extern long g_FtGameStateByOffset563DA4;
+extern long g_game_is_frontend_done;
 extern long g_race_is_results_retry_taken;
 extern FtAddress32 g_frame_buffer;
 extern long g_race_pause_restart_ticks;
-extern unsigned char g_FtObservedAbsoluteData_00563DBC[4];
 extern FtAddress32 g_car_state_base;
 extern long g_ui_confirmation_prompt_mode;
 extern long g_sim_active_car_count;
 extern long g_game_lifecycle_state;
-extern int32_t g_FtLftFontSlotLoadedByOffset5C80B0[13093];
+extern int32_t g_render_lft_font_slots[13093];
 extern char g_participant_quit_texts_by_language[900];
 extern char g_app_insert_cd_prompt_text_by_language[6][2][50];
 extern char g_font_asset_directory_name[32];
 extern int32_t g_app_pending_multiplayer_participant_index;
 extern int32_t g_participant_quit_handled[FT_MULTIPLAYER_PARTICIPANT_COUNT];
 extern char g_graphics_error_buffer_anchor[256];
-extern double g_FtObservedAbsoluteData_00494958;
+extern double g_game_version;
 extern FtAddress32 g_race_memory_arena;
-extern FtAddress32 g_FtColorLookupTableByOffset525E64;
+extern FtAddress32 g_race_color_lookup_table;
 extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
 extern FtAddress32 g_gfx_byte_band_lookup_arena_index;
 extern int g_FtGraphicsOptionByOffset4BA6E4;
 extern int g_graphics_width;
 extern int g_graphics_height;
 extern int g_graphics_color_depth;
-extern int g_FtInitializationStatusByOffset54F970;
+extern int g_game_unread_graphics_error_flag;
 extern uint8_t g_graphics_backend_config_block[768];
-extern volatile FtAddress32 g_FtObservedAbsoluteData_00563C58;
-extern unsigned char g_FtObservedAbsoluteData_00497958[592];
 #ifndef FT_DEBUG_LOG_SWITCHES_DEFINED
 #define FT_DEBUG_LOG_SWITCHES_DEFINED
 /* Debug log switches, three bytes in a row (0x004BAC80). */
@@ -157,7 +142,7 @@ extern const char g_MsgInsertCd[];
 extern const char g_MsgPressEnter[];
 extern const char g_MsgLoading[];
 extern int32_t g_game_initialization_ready;
-extern long g_FtGameStateByOffset4949C0;
+extern long g_game_unread_cd_audio_word;
 extern char g_track_region_name[128];
 
 /* Routines and data used by the lifecycle and graphics code. */

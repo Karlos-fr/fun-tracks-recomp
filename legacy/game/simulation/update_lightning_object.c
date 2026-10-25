@@ -3,9 +3,10 @@
  * (0x0047A218 here, 0x0047A278 there).
  */
 #include "simulation/update_lightning_object.h"
+#include "reconstruction/global_data_links.h"
 
 /* Defined by game_lifecycle_graphics.c (0x00493CD0). */
-extern char g_FtObservedInitializedBlock_00493CD0[2032];
+extern char g_sim_lightning_mesh[2032];
 
 /* Origine : 0x00430300 UpdateLightningObject. */
 /*
@@ -104,7 +105,7 @@ void ft_sim_update_lightning_object(void *object_arg, int32_t index)
             --fixed_count;
         } while (fixed_count != 0);
         /* The original initial-step branch skips this flag write on later steps. */
-        (*(int32_t *)(g_FtObservedAbsoluteData_005285C4 + 0xc)) = 1;
+        g_race_is_lightning_flash = 1;
     }
 
     runtime_offset = index << 5;
@@ -135,7 +136,7 @@ void ft_sim_update_lightning_object(void *object_arg, int32_t index)
         ft_scene_insert_world_spatial_object((void *)(uintptr_t)runtime_record_address);
     }
 
-    if ((*(int32_t *)(g_FtObservedAbsoluteData_0054F988 + 0x4)) == 1) {
+    if (g_race_player_view_count == 1) {
         if (current_step == 0) {
             blend_result = ft_gfx_blend_rgb_palette_toward_color(
                 (uint8_t *)(uintptr_t)(g_level_color_file_buffer + 8), 255,
@@ -182,7 +183,7 @@ void ft_sim_update_lightning_object(void *object_arg, int32_t index)
         runtime_offset += g_FtDynamicWorldOwnerSlotsByOffset54F994;
         ft_scene_remove_world_spatial_object((void *)(uintptr_t)runtime_offset);
         *(int32_t *)object_arg = 0;
-        (*(int32_t *)(g_FtObservedAbsoluteData_005285C4 + 0xc)) = 0;
+        g_race_is_lightning_flash = 0;
     }
 
     object->current_step_14 = current_step;

@@ -4,6 +4,7 @@
  * routines without constants after it stay with it (no evidence either way).
  */
 #include "simulation/process_active_car_effect_set0.h"
+#include "reconstruction/global_data_links.h"
 
 /* Defined by game_lifecycle_graphics.c (0x004973A0). */
 extern int32_t g_car_effect_state_configuration[68];
@@ -88,7 +89,7 @@ void ft_sim_process_active_car_effect_set0(void)
         g_FtDynamicEffectCommand[19] = 0;
         g_FtDynamicEffectCommand[20] = 0;
         g_FtDynamicEffectCommand[21] = 0;
-        g_FtDynamicEffectCommand[14] = (long)&g_FtActiveCarSurfaceEffectResourceAnchor;
+        g_FtDynamicEffectCommand[14] = (long)&g_sim_car_surface_effect_frames;
         g_FtDynamicEffectCommand[22] = (long)(8.0 / random_scale);
         ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
         /* Particle block; reload car and surface after the preceding call. */
@@ -120,7 +121,7 @@ void ft_sim_process_active_car_effect_set0(void)
         g_FtDynamicEffectCommand[19] = 0;
         g_FtDynamicEffectCommand[20] = 0;
         g_FtDynamicEffectCommand[21] = 0;
-        g_FtDynamicEffectCommand[14] = (long)&g_FtActiveCarSurfaceEffectResourceAnchor;
+        g_FtDynamicEffectCommand[14] = (long)&g_sim_car_surface_effect_frames;
         g_FtDynamicEffectCommand[22] = (long)(8.0 / random_scale);
         ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
 first_trace:
@@ -152,25 +153,25 @@ first_trace:
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 4) = 4;
         /* Both trig values are stored as double; the sine is taken only after the first cosine store, as in the ASM. */
         cosine_value = cos(angle);
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 8) = (long)((double)offset_x + (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC((unsigned char *)*(FtAddress32 *)g_FtObservedAbsoluteData_00563DAC + FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 0) * 48, 4) * cosine_value);
+        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 8) = (long)((double)offset_x + (double)(*(long *)((unsigned char *)(((unsigned char *)g_sim_car_mesh_point_table + FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 0) * 48)) + 4)) * cosine_value);
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 12) = 0;
         sine_value = sin(angle);
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 16) = (long)((double)offset_z + (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC((unsigned char *)*(FtAddress32 *)g_FtObservedAbsoluteData_00563DAC + FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 0) * 48, 4) * sine_value);
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 20) = (long)((double)offset_x - (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC((unsigned char *)*(FtAddress32 *)g_FtObservedAbsoluteData_00563DAC + FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 0) * 48, 4) * cosine_value);
+        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 16) = (long)((double)offset_z + (double)(*(long *)((unsigned char *)(((unsigned char *)g_sim_car_mesh_point_table + FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 0) * 48)) + 4)) * sine_value);
+        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 20) = (long)((double)offset_x - (double)(*(long *)((unsigned char *)(((unsigned char *)g_sim_car_mesh_point_table + FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 0) * 48)) + 4)) * cosine_value);
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 24) = 0;
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 28) = (long)((double)offset_z - (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC((unsigned char *)*(FtAddress32 *)g_FtObservedAbsoluteData_00563DAC + FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 0) * 48, 4) * sine_value);
+        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 28) = (long)((double)offset_z - (double)(*(long *)((unsigned char *)(((unsigned char *)g_sim_car_mesh_point_table + FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 0) * 48)) + 4)) * sine_value);
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 32) = car->field_2a0 - (long)car->field_048;
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 36) = vertical_delta;
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 40) = car->field_2b4 - (long)car->field_050;
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 44) = car->field_2a4 - (long)car->field_048;
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 48) = vertical_delta;
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 52) = car->field_2b8 - (long)car->field_050;
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 56) = (long)((double)negative_x + (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC((unsigned char *)*(FtAddress32 *)g_FtObservedAbsoluteData_00563DAC + FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 0) * 48, 4) * cosine_value);
+        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 56) = (long)((double)negative_x + (double)(*(long *)((unsigned char *)(((unsigned char *)g_sim_car_mesh_point_table + FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 0) * 48)) + 4)) * cosine_value);
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 60) = 0;
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 64) = (long)((double)negative_z + (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC((unsigned char *)*(FtAddress32 *)g_FtObservedAbsoluteData_00563DAC + FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 0) * 48, 4) * sine_value);
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 68) = (long)((double)negative_x - (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC((unsigned char *)*(FtAddress32 *)g_FtObservedAbsoluteData_00563DAC + FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 0) * 48, 4) * cosine_value);
+        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 64) = (long)((double)negative_z + (double)(*(long *)((unsigned char *)(((unsigned char *)g_sim_car_mesh_point_table + FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 0) * 48)) + 4)) * sine_value);
+        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 68) = (long)((double)negative_x - (double)(*(long *)((unsigned char *)(((unsigned char *)g_sim_car_mesh_point_table + FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 0) * 48)) + 4)) * cosine_value);
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 72) = 0;
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 76) = (long)((double)negative_z - (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC((unsigned char *)*(FtAddress32 *)g_FtObservedAbsoluteData_00563DAC + FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 0) * 48, 4) * sine_value);
+        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 76) = (long)((double)negative_z - (double)(*(long *)((unsigned char *)(((unsigned char *)g_sim_car_mesh_point_table + FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 0) * 48)) + 4)) * sine_value);
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 80) = car->field_2a8 - (long)car->field_048;
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 84) = vertical_delta;
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 88) = car->field_2bc - (long)car->field_050;
@@ -410,7 +411,7 @@ second_group:
         g_FtDynamicEffectCommand[19] = 0;
         g_FtDynamicEffectCommand[20] = 0;
         g_FtDynamicEffectCommand[21] = 0;
-        g_FtDynamicEffectCommand[14] = (long)&g_FtActiveCarSurfaceEffectResourceAnchor;
+        g_FtDynamicEffectCommand[14] = (long)&g_sim_car_surface_effect_frames;
         g_FtDynamicEffectCommand[22] = (long)(8.0 / random_scale);
         ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
         /* Particle block; reload car and surface after the preceding call. */
@@ -442,7 +443,7 @@ second_group:
         g_FtDynamicEffectCommand[19] = 0;
         g_FtDynamicEffectCommand[20] = 0;
         g_FtDynamicEffectCommand[21] = 0;
-        g_FtDynamicEffectCommand[14] = (long)&g_FtActiveCarSurfaceEffectResourceAnchor;
+        g_FtDynamicEffectCommand[14] = (long)&g_sim_car_surface_effect_frames;
         g_FtDynamicEffectCommand[22] = (long)(8.0 / random_scale);
         ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
 second_trace:
@@ -472,25 +473,25 @@ second_trace:
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 4) = 4;
         /* Both trig values are stored as double; the sine is taken only after the first cosine store, as in the ASM. */
         cosine_value = cos(angle);
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 8) = (long)((double)offset_x + (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC((unsigned char *)*(FtAddress32 *)g_FtObservedAbsoluteData_00563DAC + FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 0) * 48, 4) * cosine_value);
+        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 8) = (long)((double)offset_x + (double)(*(long *)((unsigned char *)(((unsigned char *)g_sim_car_mesh_point_table + FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 0) * 48)) + 4)) * cosine_value);
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 12) = 0;
         sine_value = sin(angle);
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 16) = (long)((double)offset_z + (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC((unsigned char *)*(FtAddress32 *)g_FtObservedAbsoluteData_00563DAC + FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 0) * 48, 4) * sine_value);
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 20) = (long)((double)offset_x - (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC((unsigned char *)*(FtAddress32 *)g_FtObservedAbsoluteData_00563DAC + FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 0) * 48, 4) * cosine_value);
+        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 16) = (long)((double)offset_z + (double)(*(long *)((unsigned char *)(((unsigned char *)g_sim_car_mesh_point_table + FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 0) * 48)) + 4)) * sine_value);
+        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 20) = (long)((double)offset_x - (double)(*(long *)((unsigned char *)(((unsigned char *)g_sim_car_mesh_point_table + FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 0) * 48)) + 4)) * cosine_value);
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 24) = 0;
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 28) = (long)((double)offset_z - (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC((unsigned char *)*(FtAddress32 *)g_FtObservedAbsoluteData_00563DAC + FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 0) * 48, 4) * sine_value);
+        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 28) = (long)((double)offset_z - (double)(*(long *)((unsigned char *)(((unsigned char *)g_sim_car_mesh_point_table + FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 0) * 48)) + 4)) * sine_value);
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 32) = car->field_2cc - (long)car->field_068;
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 36) = vertical_delta;
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 40) = car->field_2e0 - (long)car->field_070;
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 44) = car->field_2d0 - (long)car->field_068;
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 48) = vertical_delta;
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 52) = car->field_2e4 - (long)car->field_070;
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 56) = (long)((double)negative_x + (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC((unsigned char *)*(FtAddress32 *)g_FtObservedAbsoluteData_00563DAC + FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 0) * 48, 4) * cosine_value);
+        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 56) = (long)((double)negative_x + (double)(*(long *)((unsigned char *)(((unsigned char *)g_sim_car_mesh_point_table + FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 0) * 48)) + 4)) * cosine_value);
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 60) = 0;
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 64) = (long)((double)negative_z + (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC((unsigned char *)*(FtAddress32 *)g_FtObservedAbsoluteData_00563DAC + FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 0) * 48, 4) * sine_value);
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 68) = (long)((double)negative_x - (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC((unsigned char *)*(FtAddress32 *)g_FtObservedAbsoluteData_00563DAC + FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 0) * 48, 4) * cosine_value);
+        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 64) = (long)((double)negative_z + (double)(*(long *)((unsigned char *)(((unsigned char *)g_sim_car_mesh_point_table + FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 0) * 48)) + 4)) * sine_value);
+        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 68) = (long)((double)negative_x - (double)(*(long *)((unsigned char *)(((unsigned char *)g_sim_car_mesh_point_table + FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 0) * 48)) + 4)) * cosine_value);
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 72) = 0;
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 76) = (long)((double)negative_z - (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC((unsigned char *)*(FtAddress32 *)g_FtObservedAbsoluteData_00563DAC + FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 0) * 48, 4) * sine_value);
+        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 76) = (long)((double)negative_z - (double)(*(long *)((unsigned char *)(((unsigned char *)g_sim_car_mesh_point_table + FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 0) * 48)) + 4)) * sine_value);
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 80) = car->field_2d4 - (long)car->field_068;
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 84) = vertical_delta;
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 88) = car->field_2e8 - (long)car->field_070;

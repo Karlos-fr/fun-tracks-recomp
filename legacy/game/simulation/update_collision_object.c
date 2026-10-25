@@ -6,6 +6,7 @@
  * their own.
  */
 #include "simulation/update_collision_object.h"
+#include "reconstruction/global_data_links.h"
 
 // GLOBAL: FUNWIN 0x004CD848
 uint8_t g_FtObservedAbsoluteData_004CD848[64];
@@ -296,7 +297,7 @@ void ft_sim_update_collision_object(void)
                     g_FtDynamicEffectCommand[18] = 0;
                     g_FtDynamicEffectCommand[19] = 0;
                     g_FtDynamicEffectCommand[3] = sound_value;
-                    g_FtDynamicEffectCommand[14] = (long)((g_FtObservedAbsoluteData_00497CE8 + 108) + 388 + sprite_offset);
+                    g_FtDynamicEffectCommand[14] = (long)(((uint8_t *)&g_sim_collision_object_sprite_frames[0]) + sprite_offset);
                     g_FtDynamicEffectCommand[20] = 0;
                     g_FtDynamicEffectCommand[21] = 0;
                     g_FtDynamicEffectCommand[22] = 2;

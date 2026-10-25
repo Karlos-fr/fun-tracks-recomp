@@ -1,8 +1,9 @@
 /* World object pools, weather and cameras (0x0041CD60-0x0041D17F). Original file proven by its constant pool 0x00479880-0x0047988F: 0.0 and 0.0f, second copies after those of ft_sim_create_world_objects (0x00479850, 0x00479870). */
 #include "simulation/world_object_pools.h"
+#include "reconstruction/global_data_links.h"
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
-    g_FtArenaAllocatedByteCountByOffset494960
+    g_game_arena_allocated_byte_count
 #define FT_DYNAMIC_WORLD_BOUNDS_BASE \
     ((unsigned long)(uintptr_t)&g_dynamic_world_object_bounds_storage[0])
 #define FT_DYNAMIC_WORLD_OWNER_SLOTS \
@@ -70,7 +71,7 @@ void ft_sim_initialize_dynamic_world_object_pool(void)
 #undef FT_DYNAMIC_WORLD_OBJECTS_END
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
-    g_FtArenaAllocatedByteCountByOffset494960
+    g_game_arena_allocated_byte_count
 #define FT_MAIN_MEMORY_ARENA g_race_memory_arena
 #define FT_WORLD_OBJECT_SLOT_COUNT g_FtWorldObjectSlotCountByOffset5532F0
 #define FT_WORLD_OBJECT_SLOT_RECORDS \
@@ -121,17 +122,17 @@ void ft_sim_initialize_world_object_slot_pool(void)
 
 #define g_app_selected_track_index g_app_selected_track_index
 #define g_FtWeatherMode g_race_speed_range_rule_mode
-#define g_FtWeatherState (g_FtObservedAbsoluteData_00563CF4)
+#define g_FtWeatherState (g_sim_weather_phase)
 #define g_FtMainMemoryArena g_race_memory_arena
-#define g_FtCameraCount (*(int32_t *)(g_FtObservedAbsoluteData_0054F988 + 0x4))
-#define g_FtWeatherBoundsPrimary (*(FtAddress32 *)(g_FtObservedAbsoluteData_00563C30 + 0x4))
-#define g_FtWeatherBoundsSecondary (*(FtAddress32 *)g_FtObservedAbsoluteData_00563C30)
-#define g_FtWeatherSpatialOwners (*(FtAddress32 *)g_FtObservedAbsoluteData_00553030)
-#define g_FtArenaAllocatedByteCount (*(int32_t *)&g_FtArenaAllocatedByteCountByOffset494960)
+#define g_FtCameraCount g_race_player_view_count
+#define g_FtWeatherBoundsPrimary g_race_level_info
+#define g_FtWeatherBoundsSecondary g_sim_weather_secondary_bounds
+#define g_FtWeatherSpatialOwners g_sim_weather_spatial_owners
+#define g_FtArenaAllocatedByteCount (*(int32_t *)&g_game_arena_allocated_byte_count)
 #define g_car_state_base g_car_state_base
 #define g_FtWeatherError "Error while creating the weather"
 #define g_FtTooManyCamerasError "Error, does not support more than 2 cameras!!!\n"
-#define g_FtWeatherSoundHandles ((int32_t *)g_FtOpaqueZeroFillRegion_00525E50)
+#define g_FtWeatherSoundHandles ((int32_t *)g_sim_weather_sound_handles)
 
 /* Origine : 0x0041CE90 InitializeWorldWeatherAndCameras. */
 void ft_sim_initialize_world_weather_and_cameras(void)
@@ -221,11 +222,12 @@ void ft_sim_initialize_world_weather_and_cameras(void)
             } while (g_FtCameraCount > camera_index);
         }
 
-        (*(double *)g_FtObservedAbsoluteData_00563D28)=0.0;
-        (*(double *)g_FtObservedAbsoluteData_00563D38)=0.0;
+        /* Bizarrerie d'origine : chaque paire de mots est mise à zéro par une écriture de double. */
+        g_sim_precipitation_offset_x_by_camera[0]=0; g_sim_precipitation_offset_x_by_camera[1]=0;
+        g_sim_precipitation_offset_y_by_camera[0]=0; g_sim_precipitation_offset_y_by_camera[1]=0;
         g_sim_participant0_speed_range_flag=0; g_sim_participant1_speed_range_flag=0;
-        (*(int32_t *)(g_FtObservedAbsoluteData_00525E18 + 0x18))=0; (*(int32_t *)(g_FtObservedAbsoluteData_00525E18 + 0x20))=0;
-        (*(int32_t *)(g_FtObservedAbsoluteData_00525E18 + 0x1c))=0; (*(int32_t *)(g_FtObservedAbsoluteData_00525E18 + 0x24))=0;
+        /* Les doubles sont mis à zéro mot par mot dans l'original. */
+        g_sim_snow_sway_phase_by_camera[0]=0.0; g_sim_snow_sway_phase_by_camera[1]=0.0;
     }
 
     if (g_FtWeatherMode == 1 || g_FtWeatherMode == 2 || g_FtWeatherMode == 3) {

@@ -9,6 +9,7 @@
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
 #include "simulation/emit_active_car_particle_effects.h"
+#include "reconstruction/global_data_links.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -47,7 +48,7 @@ void EmitActiveCarParticleEffects(void)
         g_FtDynamicEffectCommand[13] = 1024;
         g_FtDynamicEffectCommand[9] = 2;
         g_FtDynamicEffectCommand[12] = 153600;
-        g_FtDynamicEffectCommand[14] = (long)(void *)(g_FtObservedInitializedBlock_00498388 + 144);
+        g_FtDynamicEffectCommand[14] = (long)((uint8_t *)&g_sim_single_particle_frame[0]);
         g_FtDynamicEffectCommand[15] = (long)((double)ft_math_draw_random_unit() * 10.0 + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_LONG(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR,0x5b8));
         g_FtDynamicEffectCommand[16] = 0;
         g_FtDynamicEffectCommand[17] = (long)((double)ft_math_draw_random_unit() * 30.0 - 15.0);
@@ -117,7 +118,7 @@ void EmitActiveCarParticleEffects(void)
             g_FtDynamicEffectCommand[11] = remaining;
             g_FtDynamicEffectCommand[12] = 307200;
             g_FtDynamicEffectCommand[13] = remaining;
-            g_FtDynamicEffectCommand[14] = (long)(void *)(g_FtObservedInitializedBlock_00498388 + 64 + frame_offset * 4);
+            g_FtDynamicEffectCommand[14] = (long)(void *)(((uint8_t *)&g_sim_car_particle_frames[1][0]) + frame_offset * 4);
             g_FtDynamicEffectCommand[15] = remaining;
             g_FtDynamicEffectCommand[16] = -25;
             g_FtDynamicEffectCommand[17] = 12;
@@ -139,7 +140,7 @@ void EmitActiveCarParticleEffects(void)
             g_FtDynamicEffectCommand[11] = remaining;
             g_FtDynamicEffectCommand[12] = 307200;
             g_FtDynamicEffectCommand[13] = remaining;
-            g_FtDynamicEffectCommand[14] = (long)(void *)(g_FtObservedInitializedBlock_00498388 + 0 + frame_offset * 4);
+            g_FtDynamicEffectCommand[14] = (long)(void *)(((uint8_t *)&g_sim_car_particle_frames[0][0]) + frame_offset * 4);
             g_FtDynamicEffectCommand[15] = remaining;
             g_FtDynamicEffectCommand[16] = -25;
             g_FtDynamicEffectCommand[17] = -12;

@@ -32,7 +32,7 @@ extern int32_t g_app_max_sixfold_li00_chunk_size;
 extern FtAddress32 g_app_li00_record_table;
 
 #define FT_SCRIPT_PLAYER_ARENA g_script_player_memory_arena_index
-#define FT_MAX_LI01_SCRATCH_SIZE g_FtMaxDoubledChunkSizeByOffset4C4C54
+#define FT_MAX_LI01_SCRATCH_SIZE g_app_max_doubled_chunk_size
 #define FT_MAX_LI00_SCRATCH_SIZE g_app_max_sixfold_li00_chunk_size
 #define FT_LI00_RECORD_TABLE g_app_li00_record_table
 #define FT_SCRIPT_PLAYER_ARENA_NAME g_script_player_arena_name

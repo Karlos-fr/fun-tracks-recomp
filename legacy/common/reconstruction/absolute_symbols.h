@@ -52,14 +52,11 @@ extern uint8_t g_FtRasterizerSampleCarryByOffset4BAEF4; /* 0x004BAEF4, proven_ro
 extern uint32_t g_FtRasterizerSampleStepByOffset4BAEF8; /* 0x004BAEF8, proven_role_not_named */
 extern FtAddress32 g_FtRasterizerSampleSourceByOffset4BAEFC; /* 0x004BAEFC, proven_role_not_named */
 extern FtAddress32 g_l3d_named_record_list_head; /* 0x004BAF0C, proven */
-extern long g_PaletteIndicesLuma33To159[256]; /* 0x004BD160, proven_role_not_named */
-extern long g_PaletteIndicesLuma97To223[256]; /* 0x004BD560, proven_role_not_named */
-extern long g_PaletteIndicesLumaAbove160[256]; /* 0x004BD960, proven_role_not_named */
 extern int32_t g_FtPaletteGreenChromaRatioByIndex[256]; /* 0x004BDD60, proven */
 extern int32_t g_gfx_is_sound_queue_enabled; /* 0x004BE874, proven_role_not_named */
 extern double g_menu_start_race_fade_time; /* 0x004BE8A0, proven_role_not_named */
 extern double g_menu_quit_fade_time; /* 0x004BE8C0, proven_role_not_named */
-extern int32_t g_FtMaxDoubledChunkSizeByOffset4C4C54; /* 0x004C4C54, proven_role_not_named */
+extern int32_t g_app_max_doubled_chunk_size; /* 0x004C4C54, proven_role_not_named */
 extern int32_t g_menu_input_lock_time; /* 0x004C4E5C, proven_role_not_named */
 extern FtAddress32 g_input_state_byte_table_base; /* 0x004C50E0, proven */
 extern int32_t g_menu_sound_queue_flag_address; /* 0x004C50F4, proven_role_not_named */
@@ -129,20 +126,20 @@ extern uint32_t g_FtRendererRegistryLookupByOffset51FF58; /* 0x0051FF58, proven_
 extern FtAddress32 g_sound_mixer_workspace_allocation; /* 0x005203E4, proven */
 extern FtAddress32 g_sound_mixer_auxiliary_allocation; /* 0x0052040C, proven_role_not_named */
 extern FtAddress32 g_resource_chunk_cursor; /* 0x0052560C, proven */
-extern int32_t g_FtGameStateByOffset525E5C; /* 0x00525E5C, proven_role_not_named */
+extern int32_t g_game_is_race_running; /* 0x00525E5C, proven_role_not_named */
 extern FtAddress32 g_level_color_file_buffer; /* 0x0054F900, proven */
-extern int32_t g_FtInitializationStatusByOffset54F970; /* 0x0054F970, proven_role_not_named */
-extern uint8_t g_FtOpaqueZeroFillRegion_0054F9F0[13200];
+extern int32_t g_game_unread_graphics_error_flag; /* 0x0054F970, proven_role_not_named */
+extern uint8_t g_sim_car_direction_tables[13200];
 extern char g_track_region_name[128];
 extern FtAddress32 g_race_participant_base; /* 0x00552FFC, proven */
 extern uint32_t g_frame_width; /* 0x00553000, proven */
-extern int32_t g_FtGameStateByOffset553290; /* 0x00553290, proven_role_not_named */
+extern int32_t g_game_race_loading_step; /* 0x00553290, proven_role_not_named */
 extern FtAddress32 g_level_shadow_data; /* 0x00563BE4, proven */
-extern int32_t g_FtGameStateByOffset563BF4; /* 0x00563BF4, proven_role_not_named */
+extern int32_t g_game_is_race_ending; /* 0x00563BF4, proven_role_not_named */
 extern uint32_t g_frame_height; /* 0x00563C10, proven */
-extern int32_t g_FtGameStateByOffset563C3C; /* 0x00563C3C, proven_role_not_named */
+extern int32_t g_game_is_frontend_running; /* 0x00563C3C, proven_role_not_named */
 extern FtAddress32 g_car_motion_base; /* 0x00563D54, proven */
-extern int32_t g_FtGameStateByOffset563DA4; /* 0x00563DA4, proven_role_not_named */
+extern int32_t g_game_is_frontend_done; /* 0x00563DA4, proven_role_not_named */
 extern FtAddress32 g_frame_buffer; /* 0x00563DB0, proven */
 extern FtAddress32 g_car_state_base; /* 0x00563DC0, proven */
 extern FtAddress32 g_car_mesh_asset_table_anchor; /* 0x00563DD0, proven */
@@ -167,7 +164,7 @@ extern FtCodePtr32 g_FtSoftwareRasterizerBranchTargetByOffset5C4310; /* 0x005C43
 extern FtCodePtr32 g_FtSoftwareRasterizerBranchTargetByOffset5C4314; /* 0x005C4314, proven_role_not_named */
 extern FtCodePtr32 g_FtSoftwareRasterizerBranchTargetByOffset5C4318; /* 0x005C4318, proven_role_not_named */
 extern FtCodePtr32 g_FtSoftwareRasterizerBranchTargetByOffset5C431C; /* 0x005C431C, proven_role_not_named */
-extern FtAddress32 g_FtRenderDataByOffset5C43C0; /* 0x005C43C0, proven_role_not_named */
+extern FtAddress32 g_race_world_render_data; /* 0x005C43C0, proven_role_not_named */
 extern int32_t g_world_memory_pool_descriptor_count; /* 0x005C5380, proven */
 extern FtAddress32 g_world_transparent_overlay_table; /* 0x005C5384, proven_role_not_named */
 extern FtAddress32 g_world_record_pool_base; /* 0x005C538C, proven */

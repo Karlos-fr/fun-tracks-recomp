@@ -2,6 +2,7 @@
 #define FUNTRACKS_MULTIPLAYER_SYNC_H
 
 #include "base_types.h"
+#include "reconstruction/global_data_links.h"
 #include "application/directplay.h"
 
 typedef struct FtSessionRosterPacket {
@@ -35,9 +36,8 @@ typedef struct FtRosterProgress {
 extern long g_FtSessionCounter5C3228[1];
 extern long g_FtSessionValue5C322C[1];
 extern long g_FtSessionSelectedEntry5C31AC;
-extern unsigned char g_FtSessionRuntimeStatePartial5C30E0[204];
 extern unsigned char g_FtObservedAbsoluteData_004BFB50[4096];
-extern uint8_t g_FtObservedAbsoluteData_004C0B50[4096];
+extern uint8_t g_net_stage2_message[4096];
 extern long g_app_pending_multiplayer_event_code;
 extern long g_app_pending_multiplayer_participant_index;
 
@@ -51,7 +51,7 @@ extern long ft_app_swap_zero_and_selected_session_entry_index(long player_index)
 void ft_app_reset_session_selection_state(void *unused);
 void ft_app_process_multiplayer_sync_stage3(void *state);
 void ft_app_process_multiplayer_sync_stage4(void *state);
-void ft_app_update_multiplayer_sync_state_machine(void *state, void *session_records, void *view_records, long field_a, long field_b);
+void ft_app_update_multiplayer_sync_state_machine(void *state, void *session_records, void *view_records, long frame_time_low, long frame_time_high);
 extern long ft_net_receive_direct_play_message(
     long *player_index,
     void *message_buffer,
@@ -65,10 +65,10 @@ extern long ft_net_send_direct_play_message(
 extern long g_net_active_direct_play_player_count;
 extern long g_net_active_direct_play_player_flags[23];
 extern long g_FtSessionEntryFlags5C3240[237];
-extern uint8_t g_FtObservedAbsoluteData_004C1B50[4096];
-extern uint8_t g_FtObservedAbsoluteData_004C2B50[4096];
-extern unsigned char g_FtObservedAbsoluteData_004C3B50[];
-extern unsigned char *g_FtObservedAbsoluteData_005C3230;
+extern uint8_t g_net_stage3_message[4096];
+extern uint8_t g_net_stage4_message[4096];
+extern unsigned char g_net_sync_message[];
+extern unsigned char *g_net_sync_message_cursor;
 extern long g_FtSessionCounter5C3234[1];
 
 #endif

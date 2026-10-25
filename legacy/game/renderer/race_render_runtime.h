@@ -1,6 +1,7 @@
 #ifndef FUNTRACKS_RACE_RENDER_RUNTIME_H
 #define FUNTRACKS_RACE_RENDER_RUNTIME_H
 #include "base_types.h"
+#include "reconstruction/global_data_links.h"
 #include "renderer/software_render_parameters.h"
 extern FtAddress32 g_frame_buffer;
 extern uint32_t g_frame_height;
@@ -33,13 +34,11 @@ typedef char FtRenderAuxRecordSizeCheck[(sizeof(FtRenderAuxRecord)==0xc8)?1:-1];
 extern int32_t g_graphics_width;
 extern int32_t g_sim_active_car_count;
 extern FtAddress32 g_car_auxiliary_state_base;
-extern int32_t g_FtInitializationStatusByOffset54F970;
+extern int32_t g_game_unread_graphics_error_flag;
 extern char g_graphics_error_buffer_anchor[256];
-extern int32_t g_FtRaceModeByOffset55306C;
+extern int32_t g_race_is_two_players;
 extern int32_t g_sim_participant0_speed_range_flag;
-extern uint8_t g_FtObservedAbsoluteData_0054F988[8];
 extern int32_t g_race_speed_range_rule_mode;
-extern uint8_t g_FtObservedAbsoluteData_00563C30[12];
 extern int32_t __cdecl ft_render_graphics_backend_dispatch08(void);
 extern int __cdecl sprintf(char *, const char *, ...);
 extern void __cdecl ft_gfx_upload_level_palette_and_sync_render_state(void);
@@ -62,11 +61,9 @@ typedef char FtViewRecordSizeCheck[(sizeof(FtViewRecord)==0x4c)?1:-1];
 
 extern int32_t g_race_render_configuration_group;
 extern double g_race_view_scale_pairs[8];
-extern uint8_t g_FtObservedAbsoluteData_005285C4[16];
 extern char g_track_region_name[128];
 extern int32_t g_FtWorldRenderWidthScaleByOffset552D80;
 extern FtAddress32 g_race_participant_base;
-extern uint8_t g_FtObservedAbsoluteData_00498458[8];
 extern void __cdecl ft_scene_configure_world_renderer_dimensions(int32_t width, int32_t height);
 extern int32_t __cdecl ft_gfx_initialize_software_rasterizer_for_frame(uint32_t width, uint32_t height, uint32_t context);
 extern void __cdecl ft_diag_debug_log(const char *message);
@@ -103,7 +100,7 @@ extern int32_t g_app_screenshot_sequence_number;
 
 
 
-extern long g_FtFramePresentationModeByOffset4949A4;
+extern long g_game_frame_presentation_mode;
 extern unsigned char g_FtGraphicsSurfaceStateByOffset50E688[1248];
 
 long ft_gfx_present_frame(void);

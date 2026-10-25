@@ -6,6 +6,7 @@
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
 #include "simulation/update_car_mesh_state.h"
+#include "reconstruction/global_data_links.h"
 #include "simulation/update_car_track_collision_state.h"
 #include "simulation/update_car_and_wheel_objects.h"
 #include <math.h>
@@ -170,7 +171,7 @@ void ft_sim_update_car_mesh_state(void)
     collision_y = avg_y + 250;
     renderer_y = collision_y + 500;
 
-    *(long *)(void *)g_FtObservedAbsoluteData_005C53A8 = FT_UPDATE_CAR_MESH_STATE_L_35910(FT_UPDATE_CAR_MESH_STATE_TABLE_552E40_35910, selected_record * 12);
+    g_render_world_object_filter = FT_UPDATE_CAR_MESH_STATE_L_35910(FT_UPDATE_CAR_MESH_STATE_TABLE_552E40_35910, selected_record * 12);
     FT_UPDATE_CAR_MESH_STATE_L_35910((void *)(uintptr_t)g_world_renderer_state, 0x38) = 0;
     FT_UPDATE_CAR_MESH_STATE_D_35910((void *)(uintptr_t)g_world_renderer_state, 0) = (double)avg_x;
     FT_UPDATE_CAR_MESH_STATE_D_35910((void *)(uintptr_t)g_world_renderer_state, 8) = (double)renderer_y;
@@ -231,24 +232,24 @@ void ft_sim_update_car_mesh_state(void)
             ft_diag_debug_log("Error while changing car mesh\n");
         }
 
-        point_destination = (g_FtObservedAbsoluteData_005537D0 + 8) + g_app_active_race_participant_index * 0x2080;
+        point_destination = (g_sim_car_wheel_meshes + 8) + g_app_active_race_participant_index * 0x2080;
         participant = FT_UPDATE_CAR_MESH_STATE_PARTICIPANT_BASE_35910 + g_app_active_race_participant_index * FT_UPDATE_CAR_MESH_STATE_PARTICIPANT_STRIDE_35910;
         loop_index = 0;
         while (loop_index < 4) {
             local_table_index = loop_index + FT_UPDATE_CAR_MESH_STATE_L_35910(participant, 0) * 4;
-            point_count = ((long *)(uintptr_t)*(FtAddress32 *)(void *)g_FtObservedAbsoluteData_00563DAC)[local_table_index * 3];
+            point_count = ((long *)(uintptr_t)g_sim_car_mesh_point_table)[local_table_index * 3];
             if (point_count > 0) {
                 point_source = (unsigned char *)(uintptr_t)FT_UPDATE_CAR_MESH_STATE_POINT_TABLE_552E60_35910[local_table_index] + 8;
                 inner_index = 0;
-                while (inner_index < ((long *)(uintptr_t)*(FtAddress32 *)(void *)g_FtObservedAbsoluteData_00563DAC)[(loop_index + FT_UPDATE_CAR_MESH_STATE_L_35910(participant, 0) * 4) * 3]) {
+                while (inner_index < ((long *)(uintptr_t)g_sim_car_mesh_point_table)[(loop_index + FT_UPDATE_CAR_MESH_STATE_L_35910(participant, 0) * 4) * 3]) {
                     local_table_index = loop_index + FT_UPDATE_CAR_MESH_STATE_L_35910(participant, 0) * 4;
                     FT_UPDATE_CAR_MESH_STATE_L_35910(point_destination, inner_index * 12) =
-                        ((long *)(void *)g_FtObservedAbsoluteData_005533B0)[local_table_index] +
+                        g_race_wheel_offsets_x[local_table_index] +
                         FT_UPDATE_CAR_MESH_STATE_L_35910(point_source, inner_index * 12);
                     FT_UPDATE_CAR_MESH_STATE_L_35910(point_destination, inner_index * 12 + 4) =
                         FT_UPDATE_CAR_MESH_STATE_L_35910(point_source, inner_index * 12 + 4);
                     FT_UPDATE_CAR_MESH_STATE_L_35910(point_destination, inner_index * 12 + 8) =
-                        ((long *)(void *)g_FtObservedAbsoluteData_00553300)[local_table_index] +
+                        g_race_wheel_offsets_z[local_table_index] +
                         FT_UPDATE_CAR_MESH_STATE_L_35910(point_source, inner_index * 12 + 8);
                     inner_index++;
                 }

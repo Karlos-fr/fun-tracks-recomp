@@ -5,6 +5,9 @@
  * 1.0 (0x00479B18, 0x00479B28), was a file of its own.
  */
 #include "application/update_race_cars.h"
+#include "reconstruction/global_data_links.h"
+#include "application/update_script_player_object_transforms.h"
+#include "application/update_script_player_animation.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -16,9 +19,6 @@
 #define FT_CAR_BASE ((unsigned char *)(uintptr_t)g_car_state_base)
 #define FT_BODY_BASE ((unsigned char *)(uintptr_t)g_car_motion_base)
 #define FT_PARTICIPANT_BASE ((unsigned char *)(uintptr_t)g_race_participant_base)
-#define FT_TABLE_552F60 ((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20)))
-#define FT_TABLE_552E40 ((unsigned char *)(uintptr_t)g_world_object_component_table)
-#define FT_DATA_563DB8 ((unsigned char *)(uintptr_t)g_car_auxiliary_state_base)
 #define FT_L(ptr, off) (*(long *)(void *)((ptr) + (off)))
 #define FT_D(ptr, off) (*(double *)(void *)((ptr) + (off)))
 
@@ -56,9 +56,9 @@ void ft_app_update_race_cars(double delta)
     double collision_scale;
     long auxiliary_offset;
 
-    delta += (*(double *)(void *)g_FtObservedAbsoluteData_0054F948);
-    (*(double *)(void *)g_FtObservedAbsoluteData_0054F948) = delta;
-    while ((*(double *)(void *)g_FtObservedAbsoluteData_0054F948) > 0.5) {
+    delta += g_race_car_update_accumulator;
+    g_race_car_update_accumulator = delta;
+    while (g_race_car_update_accumulator > 0.5) {
         car_index = 0;
         /* The offsets become live only after the positive-count guard. */
         if (g_sim_active_car_count > 0) {
@@ -131,7 +131,7 @@ void ft_app_update_race_cars(double delta)
                     if (FT_D(car, 0x120) + 30.0 < FT_D(car, 8)) {
                         FT_L(car, 0x270) = 1;
                     }
-                    ft_sim_transform_car_planar_points(FT_BODY_BASE + body_offset, FT_D(FT_CAR_BASE + car_offset, 0x5cc));
+                    ft_sim_transform_car_planar_points((FtCarPlanarTransformPartial *)(FT_BODY_BASE + body_offset), FT_D(FT_CAR_BASE + car_offset, 0x5cc));
                 }
 
                 body_offset += FT_BODY_STRIDE;
@@ -205,8 +205,8 @@ void ft_app_update_race_cars(double delta)
                                     ft_sim_rebuild_car_mesh(other_index);
                                 }
                             }
-                            if (ft_app_update_script_player_object_transforms(FT_BODY_BASE + body_offset,
-                                              FT_BODY_BASE + other_body_offset) == 1) {
+                            if (ft_app_resolve_car_pair_contact((FtCarContactBody *)(FT_BODY_BASE + body_offset),
+                                              (FtCarContactBody *)(FT_BODY_BASE + other_body_offset)) == 1) {
                                 if ((FT_D(FT_BODY_BASE, body_offset + 0x1b8) +
                                         FT_D(FT_BODY_BASE, other_body_offset + 0x1b8)) *
                                         0.5 > 15.0) {
@@ -246,14 +246,14 @@ void ft_app_update_race_cars(double delta)
                         (FT_L(FT_PARTICIPANT_BASE, participant_offset + 4) != 1 || g_race_network_mode != 4)) {
                     table_index = FT_L(car, 0x364);
                     if (table_index >= 0) {
-                        table_index = FT_L(FT_TABLE_552F60, table_index * 24);
+                        table_index = FT_L(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20))), table_index * 24);
                     } else {
-                        table_index = FT_L(FT_TABLE_552F60, (abs(table_index) * 24) + 0x0c);
+                        table_index = FT_L(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20))), (abs(table_index) * 24) + 0x0c);
                     }
                     if (g_dynamic_world_object_distance_gate_value < 120.0) {
-                        g_FtObservedAbsoluteData_005C53A8 = FT_L(FT_TABLE_552E40, table_index * 12);
+                        g_render_world_object_filter = FT_L(((unsigned char *)(uintptr_t)g_world_object_component_table), table_index * 12);
                     } else {
-                        g_FtObservedAbsoluteData_005C53A8 = 0;
+                        g_render_world_object_filter = 0;
                     }
                     renderer = g_world_renderer_state;
                     FT_L(renderer, 0x38) = 0;
@@ -275,9 +275,9 @@ void ft_app_update_race_cars(double delta)
                     renderer = g_world_renderer_state;
                     FT_D(renderer, 0x28) = 0.0;
                     FT_L(g_world_renderer_state, 0x7c) = 0;
-                    FT_L(g_world_renderer_state, 0x80) = FT_L(FT_DATA_563DB8, auxiliary_offset + 0x58);
-                    FT_L(g_world_renderer_state, 0x84) = FT_L(FT_DATA_563DB8, auxiliary_offset + 0x5c);
-                    FT_L(g_world_renderer_state, 0x88) = (long)FT_D(FT_DATA_563DB8, auxiliary_offset + 0x60);
+                    FT_L(g_world_renderer_state, 0x80) = FT_L(((unsigned char *)(uintptr_t)g_car_auxiliary_state_base), auxiliary_offset + 0x58);
+                    FT_L(g_world_renderer_state, 0x84) = FT_L(((unsigned char *)(uintptr_t)g_car_auxiliary_state_base), auxiliary_offset + 0x5c);
+                    FT_L(g_world_renderer_state, 0x88) = (long)FT_D(((unsigned char *)(uintptr_t)g_car_auxiliary_state_base), auxiliary_offset + 0x60);
                     ft_scene_collect_nearby_world_spatial_objects();
                     car = FT_CAR_BASE + car_offset;
                     if (fabs(FT_D(car, 0) - FT_D(car, 0x4834)) > 150.0 ||
@@ -301,7 +301,8 @@ void ft_app_update_race_cars(double delta)
                 }
                 car = FT_CAR_BASE + car_offset;
                 if (FT_L(car, 0x35c) == 0) {
-                    ft_app_update_script_player_animation(FT_BODY_BASE + body_offset, car + 0x9b0,
+                    ft_app_resolve_car_barrier_contact((FtCarContactBody *)(FT_BODY_BASE + body_offset),
+                                 (const FtCarBarrierSegment *)(car + 0x9b0),
                                  transient_value);
                 }
                 if (FT_D(FT_BODY_BASE, body_offset + 0x1b8) > 5.0) {
@@ -413,7 +414,7 @@ void ft_app_update_race_cars(double delta)
                         (FT_D(body, 0xac) + FT_D(car, 0xf8)), 6.2831853071796);
                 }
 
-                if ((*(long *)(void *)g_FtObservedAbsoluteData_005531B8) == 1 &&
+                if (g_race_is_second_half_step == 1 &&
                         (FT_L(FT_PARTICIPANT_BASE, participant_offset + 4) == 1 ||
                          FT_L(FT_CAR_BASE + car_offset, 0x604) == 1)) {
                     g_app_active_race_participant_index = car_index;
@@ -423,9 +424,9 @@ void ft_app_update_race_cars(double delta)
                                 FT_L(FT_CAR_BASE + car_offset, 0x604) == 1) {
                             ft_sim_update_car_direction_state(car_index);
                         }
-                        if ((*(long *)(void *)g_FtObservedAbsoluteData_00563D44) != car_index ||
-                                (g_FtRaceControlTimeValueByOffset552E48 >= 0.0 &&
-                                 g_FtRaceControlTimeValueByOffset552E48 <= 170.0)) {
+                        if (g_race_network_sync_car_index != car_index ||
+                                (g_race_start_countdown_time >= 0.0 &&
+                                 g_race_start_countdown_time <= 170.0)) {
                             ft_sim_update_active_car_simulation(0x1f02, 0, 0, 0);
                         } else {
                             ft_sim_update_car_track_interaction((char)car_index);
@@ -439,18 +440,18 @@ void ft_app_update_race_cars(double delta)
             car_index++;
         }
 
-        if ((*(long *)(void *)g_FtObservedAbsoluteData_005531B8) == 0) {
-            (*(long *)(void *)g_FtObservedAbsoluteData_00563D44)++;
-            if ((*(long *)(void *)g_FtObservedAbsoluteData_00563D44) >= g_sim_active_car_count) {
-                (*(long *)(void *)g_FtObservedAbsoluteData_00563D44) = 0;
+        if (g_race_is_second_half_step == 0) {
+            g_race_network_sync_car_index++;
+            if (g_race_network_sync_car_index >= g_sim_active_car_count) {
+                g_race_network_sync_car_index = 0;
             }
         }
         if (g_race_game_mode == 2 &&
-                g_FtRaceControlTimeValueByOffset552E48 == (-1.0) &&
+                g_race_start_countdown_time == (-1.0) &&
                 g_ghost_recording_buffer_full == 0) {
             ft_app_record_active_car_ghost_frame();
         }
-        (*(double *)(void *)g_FtObservedAbsoluteData_0054F948) -= 0.5;
-        (*(long *)(void *)g_FtObservedAbsoluteData_005531B8) ^= 1;
+        g_race_car_update_accumulator -= 0.5;
+        g_race_is_second_half_step ^= 1;
     }
 }

@@ -170,7 +170,7 @@ after_state_flag_paths:
     field_0534_ptr = &car->field_0534;
     if (*field_0534_ptr >= 100.0) {
         if (car->mode_053c == 0) {
-            if (0.0 > g_FtRaceControlTimeValueByOffset552E48) {
+            if (0.0 > g_race_start_countdown_time) {
                 if (car->field_0528 == 0) {
                     car->mode_053c = 1;
 

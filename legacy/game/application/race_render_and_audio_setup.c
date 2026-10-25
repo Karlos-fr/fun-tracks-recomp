@@ -1,10 +1,11 @@
 /* Race render configuration, renderer resources, race timing reset and game audio assets (0x0041F390-0x0041FE4F). Original file proven by its constant pool 0x00479988-0x00479997 (0.0, 0.0f, 5000.0f): the next file repeats 0.0 and 0.0f. */
 #include "application/race_render_and_audio_setup.h"
+#include "reconstruction/global_data_links.h"
 #include "settings/game_settings.h"
 extern long g_graphics_mode_selection;
 
 /* Macros shared with the file this one was split from. */
-#define FT_RESOURCE_DESCRIPTOR (g_FtObservedAbsoluteData_00563D94)
+#define FT_RESOURCE_DESCRIPTOR (*(long * *)&g_race_panel_layout)
 
 /* Output indices below are observed address deltas from 0x005285E0,
  * spanning several original data owners; this declares no storage extent. */
@@ -28,7 +29,7 @@ void ft_app_select_race_render_configuration(void)
     /* Keep the display-code store before the table read, as in the ASM. */
     *(long *)&g_race_display_mode_code = 6;
     configuration_index = g_race_render_configuration_index_table[
-        g_FtRaceModeByOffset55306C + table_offset * 2];
+        g_race_is_two_players + table_offset * 2];
     if (graphics_mode != 0) {
         *(long *)&g_race_display_mode_code = 7;
     }
@@ -43,7 +44,7 @@ void ft_app_select_race_render_configuration(void)
         g_sim_active_race_render_configuration = (FtAddress32)g_race_render_configuration_preset2;
     }
 }
-#define FT_RACE_RENDERER_RESOURCE_HANDLES ((FtAddress32 *)g_FtObservedAbsoluteData_005285E0)
+#define FT_RACE_RENDERER_RESOURCE_HANDLES ((FtAddress32 *)&g_race_resource_handles[0])
 /* Origine : 0x0041F400 ApplyRaceRendererResourceSet. */
 /* Applies 37 existing handles; first 14 calls discard the returned handle.
  * Parameters: none. Returns: nothing. */
@@ -64,86 +65,86 @@ void ft_app_apply_race_renderer_resource_set(void)
     if (g_race_render_configuration_index == 0) {
         primary_picture = g_app_s_pan_gfx_pic_data;
         signs_picture = g_app_s_signs_pic_data;
-        *(FtAddress32 *)&(*(FtAddress32 *)(g_FtObservedAbsoluteData_00563BD0 + 0xc)) = primary_picture;
-        (*(FtAddress32 *)(g_FtObservedAbsoluteData_00563BD0 + 0x8)) = primary_picture;
-        *(long **)&g_FtObservedAbsoluteData_00563D94 = (long *)g_FtObservedAbsoluteData_004974D8;
-        *(FtAddress32 *)&g_FtObservedAbsoluteData_00553780 = (FtAddress32)(uintptr_t)g_FtObservedAbsoluteData_00497C08;
-        *(long *)&(*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x8)) = 123;
-        *(long *)&g_FtObservedAbsoluteData_00563BF8 = 56;
-        (*(FtAddress32 *)(g_FtObservedAbsoluteData_00563D44 + 0xc)) = signs_picture;
+        *(FtAddress32 *)&g_race_panel_picture = primary_picture;
+        g_race_panel_secondary_picture = primary_picture;
+        *(long **)(long * *)&g_race_panel_layout = (long *)&g_race_panel_layout_s[0];
+        *(FtAddress32 *)(FtAddress32 *)&g_race_hud_configuration = (FtAddress32)(uintptr_t)((uint8_t *)&g_race_hud_configuration_s[0]);
+        *(long *)&g_race_panel_resource_pitch = 123;
+        *(long *)(long *)&g_race_panel_picture_pitch = 56;
+        g_race_signs_picture = signs_picture;
     }
     if (g_race_render_configuration_index == 1) {
         primary_picture = g_app_n_pan_gfx_pic_data;
         signs_picture = g_app_n_signs_pic_data;
-        *(FtAddress32 *)&(*(FtAddress32 *)(g_FtObservedAbsoluteData_00563BD0 + 0xc)) = primary_picture;
-        (*(FtAddress32 *)(g_FtObservedAbsoluteData_00563BD0 + 0x8)) = primary_picture;
-        *(long **)&g_FtObservedAbsoluteData_00563D94 = (long *)g_FtObservedAbsoluteData_00497718;
-        *(FtAddress32 *)&g_FtObservedAbsoluteData_00553780 = (FtAddress32)(uintptr_t)g_FtObservedAbsoluteData_00497C78;
-        *(long *)&(*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x8)) = 227;
-        *(long *)&g_FtObservedAbsoluteData_00563BF8 = 112;
-        (*(FtAddress32 *)(g_FtObservedAbsoluteData_00563D44 + 0xc)) = signs_picture;
+        *(FtAddress32 *)&g_race_panel_picture = primary_picture;
+        g_race_panel_secondary_picture = primary_picture;
+        *(long **)(long * *)&g_race_panel_layout = (long *)&g_race_panel_layout_n[0];
+        *(FtAddress32 *)(FtAddress32 *)&g_race_hud_configuration = (FtAddress32)(uintptr_t)((uint8_t *)&g_race_hud_configuration_n[0]);
+        *(long *)&g_race_panel_resource_pitch = 227;
+        *(long *)(long *)&g_race_panel_picture_pitch = 112;
+        g_race_signs_picture = signs_picture;
     }
     if (g_race_render_configuration_index == 2) {
         primary_picture = g_app_h_pan1_pic_data;
         signs_picture = g_app_h_signs_pic_data;
-        (*(FtAddress32 *)(g_FtObservedAbsoluteData_00563BD0 + 0xc)) = primary_picture;
-        (*(FtAddress32 *)(g_FtObservedAbsoluteData_00563BD0 + 0x8)) = g_app_h_pan2_pic_data;
-        (*(FtAddress32 *)(g_FtObservedAbsoluteData_00563D44 + 0xc)) = signs_picture;
-        (*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x8)) = 256;
-        g_FtObservedAbsoluteData_00563D94 = (long *)g_FtObservedAbsoluteData_00497958;
-        g_FtObservedAbsoluteData_00553780 = (FtAddress32)(uintptr_t)g_FtObservedAbsoluteData_00497CE8;
-        g_FtObservedAbsoluteData_00563BF8 = 256;
+        g_race_panel_picture = primary_picture;
+        g_race_panel_secondary_picture = g_app_h_pan2_pic_data;
+        g_race_signs_picture = signs_picture;
+        g_race_panel_resource_pitch = 256;
+        (*(long * *)&g_race_panel_layout) = (long *)&g_race_panel_layout_h[0];
+        g_race_hud_configuration = (FtAddress32)(uintptr_t)((uint8_t *)&g_race_hud_configuration_h[0]);
+        g_race_panel_picture_pitch = 256;
     }
     /* Keep the shared table base and original DWORD field offsets; advancing
      * this local pointer changes the emitted address calculations. */
     descriptor = FT_RESOURCE_DESCRIPTOR;
     command[1] = descriptor[2];
-    pitch = (*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x8));
+    pitch = g_race_panel_resource_pitch;
     command[2] = descriptor[3];
     command[5] = pitch;
     command[6] = 0;
     command[7] = 0;
-    command[4] = descriptor[1] * pitch + descriptor[0] + (long)(*(FtAddress32 *)(g_FtObservedAbsoluteData_00563BD0 + 0xc)) + 846;
+    command[4] = descriptor[1] * pitch + descriptor[0] + (long)(g_race_panel_picture) + 846;
     (void)ft_render_software_renderer_dispatch20((void *)command,
         (unsigned long)FT_RACE_RENDERER_RESOURCE_HANDLES[0]);
     descriptor = FT_RESOURCE_DESCRIPTOR;
     command[1] = descriptor[6];
-    pitch = (*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x8));
+    pitch = g_race_panel_resource_pitch;
     command[2] = descriptor[7];
     command[5] = pitch;
     command[6] = 0;
     command[7] = 0;
-    command[4] = descriptor[5] * pitch + descriptor[4] + (long)(*(FtAddress32 *)(g_FtObservedAbsoluteData_00563BD0 + 0xc)) + 846;
+    command[4] = descriptor[5] * pitch + descriptor[4] + (long)(g_race_panel_picture) + 846;
     (void)ft_render_software_renderer_dispatch20((void *)command,
         (unsigned long)FT_RACE_RENDERER_RESOURCE_HANDLES[1]);
     descriptor = FT_RESOURCE_DESCRIPTOR;
     command[1] = descriptor[10];
-    pitch = (*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x8));
+    pitch = g_race_panel_resource_pitch;
     command[2] = descriptor[11];
     command[5] = pitch;
     command[6] = 0;
     command[7] = 0;
-    command[4] = descriptor[9] * pitch + descriptor[8] + (long)(*(FtAddress32 *)(g_FtObservedAbsoluteData_00563BD0 + 0xc)) + 846;
+    command[4] = descriptor[9] * pitch + descriptor[8] + (long)(g_race_panel_picture) + 846;
     (void)ft_render_software_renderer_dispatch20((void *)command,
         (unsigned long)FT_RACE_RENDERER_RESOURCE_HANDLES[2]);
     descriptor = FT_RESOURCE_DESCRIPTOR;
     command[1] = descriptor[14];
-    pitch = (*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x8));
+    pitch = g_race_panel_resource_pitch;
     command[2] = descriptor[15];
     command[5] = pitch;
     command[6] = 0;
     command[7] = 0;
-    command[4] = descriptor[13] * pitch + descriptor[12] + (long)(*(FtAddress32 *)(g_FtObservedAbsoluteData_00563BD0 + 0xc)) + 846;
+    command[4] = descriptor[13] * pitch + descriptor[12] + (long)(g_race_panel_picture) + 846;
     (void)ft_render_software_renderer_dispatch20((void *)command,
         (unsigned long)FT_RACE_RENDERER_RESOURCE_HANDLES[3]);
     descriptor = FT_RESOURCE_DESCRIPTOR;
     command[1] = descriptor[106];
-    pitch = (*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x8));
+    pitch = g_race_panel_resource_pitch;
     command[2] = descriptor[107];
     command[5] = pitch;
     command[6] = 0;
     command[7] = 0;
-    command[4] = descriptor[105] * pitch + descriptor[104] + (long)(*(FtAddress32 *)(g_FtObservedAbsoluteData_00563BD0 + 0xc)) + 846;
+    command[4] = descriptor[105] * pitch + descriptor[104] + (long)(g_race_panel_picture) + 846;
     (void)ft_render_software_renderer_dispatch20((void *)command,
         (unsigned long)FT_RACE_RENDERER_RESOURCE_HANDLES[4]);
     output = FT_RACE_RENDERER_RESOURCE_HANDLES + 5;
@@ -151,12 +152,12 @@ void ft_app_apply_race_renderer_resource_set(void)
     do {
         descriptor = (long *)((unsigned char *)FT_RESOURCE_DESCRIPTOR + source_offset);
         command[1] = descriptor[18];
-        pitch = (*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x8));
+        pitch = g_race_panel_resource_pitch;
         command[2] = descriptor[19];
         command[5] = pitch;
         command[6] = 0;
         command[7] = 0;
-        command[4] = descriptor[17] * pitch + descriptor[16] + (long)(*(FtAddress32 *)(g_FtObservedAbsoluteData_00563BD0 + 0x8)) + 846;
+        command[4] = descriptor[17] * pitch + descriptor[16] + (long)(g_race_panel_secondary_picture) + 846;
         (void)ft_render_software_renderer_dispatch20((void *)command,
             (unsigned long)*output);
         ++output;
@@ -169,10 +170,10 @@ void ft_app_apply_race_renderer_resource_set(void)
     do {
         descriptor = (long *)((unsigned char *)FT_RESOURCE_DESCRIPTOR + source_offset);
         command[1] = descriptor[110];
-        pitch = (*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x8));
+        pitch = g_race_panel_resource_pitch;
         command[2] = descriptor[111];
         command[5] = pitch;
-        command[4] = descriptor[109] * pitch + descriptor[108] + (long)(*(FtAddress32 *)(g_FtObservedAbsoluteData_00563BD0 + 0xc)) + 846;
+        command[4] = descriptor[109] * pitch + descriptor[108] + (long)(g_race_panel_picture) + 846;
         *output =
             (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, (unsigned long)*output);
         ++output;
@@ -199,7 +200,7 @@ void ft_app_apply_race_renderer_resource_set(void)
         column = 0;
         do {
             descriptor = FT_RESOURCE_DESCRIPTOR;
-            pitch = g_FtObservedAbsoluteData_00563BF8;
+            pitch = g_race_panel_picture_pitch;
             command[1] = descriptor[138];
             command[2] = descriptor[139];
             command[5] = pitch;
@@ -207,9 +208,9 @@ void ft_app_apply_race_renderer_resource_set(void)
             command[7] = 0;
             /* Finish the relative pixel offset before advancing the column. */
             source_offset = (descriptor[139] * row + descriptor[137]) *
-                g_FtObservedAbsoluteData_00563BF8 + descriptor[138] * column +
+                g_race_panel_picture_pitch + descriptor[138] * column +
                 descriptor[136];
-            command[4] = source_offset + (long)(*(FtAddress32 *)(g_FtObservedAbsoluteData_00563D44 + 0xc)) + 846;
+            command[4] = source_offset + (long)(g_race_signs_picture) + 846;
             output = FT_RACE_RENDERER_RESOURCE_HANDLES +
                 (0x00528664 - 0x005285E0) / 4 + row * 4 + column;
             *output = (FtAddress32)ft_render_software_renderer_dispatch20((void *)command,
@@ -237,66 +238,6 @@ void ft_app_apply_race_renderer_resource_set(void)
 #define FT_SELECTED_TRACK_LAP_RECORD \
     (*(double *)((uint8_t *)FT_TRACK_LAP_RECORD_ANCHOR + \
         FT_SELECTED_TRACK_INDEX * FT_TRACK_RECORD_STRIDE))
-#define FT_TRACK_RECORD_VALUE_004BA9EC \
-    FT_DWORD_IN(g_FtObservedAbsoluteData_004BA9E8, 4)
-#define FT_TRACK_RECORD_VALUE_004BAA30 \
-    FT_DWORD_IN((g_FtObservedAbsoluteData_004BA9E8 + 64), 8)
-#define FT_UNKNOWN_00525E2C \
-    FT_DWORD_IN(g_FtObservedAbsoluteData_00525E18, 20)
-#define FT_UNKNOWN_005285D0 \
-    FT_DWORD_IN(g_FtObservedAbsoluteData_005285C4, 12)
-#define FT_RACE_DOUBLE_LO_0054F948 \
-    FT_DWORD_IN(g_FtObservedAbsoluteData_0054F948, 0)
-#define FT_RACE_DOUBLE_HI_0054F94C \
-    FT_DWORD_IN(g_FtObservedAbsoluteData_0054F948, 4)
-#define FT_RACE_FLAG_0054F978 \
-    FT_DWORD_IN(g_FtObservedAbsoluteData_0054F974, 4)
-#define FT_RACE_STATE_0054F988 \
-    FT_DWORD_IN(g_FtObservedAbsoluteData_0054F988, 0)
-#define FT_RACE_DOUBLE_LO_0054F9A0 \
-    FT_DWORD_IN(g_FtObservedAbsoluteData_0054F9A0, 0)
-#define FT_RACE_DOUBLE_HI_0054F9A4 \
-    FT_DWORD_IN(g_FtObservedAbsoluteData_0054F9A0, 4)
-#define FT_RACE_VALUE_0054F9D0 \
-    FT_DWORD_IN(g_FtObservedAbsoluteData_0054F9D0, 0)
-#define FT_RACE_VALUE_00553070 \
-    FT_DWORD_IN(g_FtObservedAbsoluteData_00553070, 0)
-#define FT_RACE_VALUE_005531B8 \
-    FT_DWORD_IN(g_FtObservedAbsoluteData_005531B8, 0)
-#define FT_RACE_VALUE_005531C0 \
-    FT_DWORD_IN(g_FtObservedAbsoluteData_005531C0, 0)
-#define FT_RACE_VALUE_005531C4 \
-    FT_DWORD_IN(g_FtObservedAbsoluteData_005531C0, 4)
-#define FT_RACE_VALUE_00563BD0 \
-    FT_DWORD_IN(g_FtObservedAbsoluteData_00563BD0, 0)
-#define FT_RACE_VALUE_00563BD4 \
-    FT_DWORD_IN(g_FtObservedAbsoluteData_00563BD0, 4)
-#define FT_RACE_VALUE_00563C38 \
-    FT_DWORD_IN(g_FtObservedAbsoluteData_00563C30, 8)
-#define FT_RACE_VALUE_00563C64 \
-    FT_DWORD_IN(g_FtObservedAbsoluteData_00563C64, 0)
-#define FT_RACE_VALUE_00563CE0 \
-    FT_DWORD_IN((unsigned char *)g_race_render_configuration_index_table, 96)
-#define FT_RACE_VALUE_00563D44 \
-    FT_DWORD_IN(g_FtObservedAbsoluteData_00563D44, 0)
-#define FT_RACE_VALUE_00563D48 \
-    FT_DWORD_IN(g_FtObservedAbsoluteData_00563D44, 4)
-#define FT_RACE_VALUE_00563D4C \
-    FT_DWORD_IN(g_FtObservedAbsoluteData_00563D44, 8)
-#define FT_RACE_VALUE_00563E08 \
-    FT_DWORD_IN(g_FtObservedAbsoluteData_00563E08, 0)
-#define FT_RACE_VALUE_00563E0C \
-    FT_DWORD_IN(g_FtObservedAbsoluteData_00563E08, 4)
-#define FT_RACE_VALUE_005A20E0 \
-    FT_DWORD_IN(g_FtObservedAbsoluteData_005A20E0, 0)
-#define FT_NETWORK_OR_GRID_FLAG_005C2263 g_settings_race.track_index
-#define FT_RACE_VALUE_00552F4C FT_DWORD_IN(g_track_region_name, 12)
-#define FT_RACE_VALUE_00552F58 FT_DWORD_IN(g_track_region_name, 24)
-#define FT_RACE_VALUE_00552F68 FT_DWORD_IN(g_track_region_name, 40)
-#define FT_RACE_VALUE_00552F6C FT_DWORD_IN(g_track_region_name, 44)
-#define FT_RACE_TABLE_00553010 ((long *)g_PerCarRecordProcessed)
-#define FT_RACE_LIMIT_TABLE_005A2098 \
-    ((long *)(void *)(g_FtOpaqueZeroFillRegion_005A2070 + 40))
 #define FT_LEVEL_MESH_DATA g_level_mesh_data
 #define FT_PLACEMENT_MESH_RECORD_TABLE g_sim_animated_object_count_pointer
 
@@ -355,15 +296,7 @@ void ft_app_reset_race_timing_state(void)
 #define FT_BYTE_AT(address) (*(unsigned char *)(uintptr_t)(address))
 #define FT_DWORD_AT(address) (*(long *)(uintptr_t)(address))
 #define FT_QWORD_AT(address) (*(double *)(uintptr_t)(address))
-#define FT_SOUND_CONFIG_VALUE_005530D0 FT_DWORD_IN(g_FtObservedAbsoluteData_005530D0, 0)
-#define FT_SOUND_CONFIG_VALUE_005530D4 FT_DWORD_IN(g_FtObservedAbsoluteData_005530D0, 4)
-#define FT_SOUND_CONFIG_VALUE_005530D8 FT_WORD_IN(g_FtObservedAbsoluteData_005530D0, 8)
-#define FT_UNKNOWN_VALUE_00527F20 FT_DWORD_IN(g_FtObservedAbsoluteData_00527F20, 0)
-#define FT_UNKNOWN_VALUE_0054F958 FT_DWORD_IN(g_FtObservedAbsoluteData_0054F958, 0)
-#define FT_RACE_MODE_VALUE_00553068 FT_DWORD_IN(g_FtObservedAbsoluteData_00553068, 0)
-#define FT_AUDIO_HANDLE_0058C8A8 FT_DWORD_IN(g_FtObservedAbsoluteData_0058C8A8, 0)
-#define FT_AUDIO_SCALE_0058A438 FT_DWORD_IN(g_FtObservedAbsoluteData_0058A434, 4)
-#define FT_SOUND_REQUEST_BLOCK ((void *)g_FtObservedAbsoluteData_005532D0)
+#define FT_SOUND_REQUEST_BLOCK ((void *)g_audio_sound_request)
 #define FT_PARTICIPANT_TABLE_BYTES ((unsigned char *)(uintptr_t)g_race_participant_base)
 #define FT_CAR_RECORD_STRIDE 18508
 #define FT_CAR_NAME_STRIDE 76
@@ -399,35 +332,35 @@ void ft_app_initialize_game_audio_assets(void)
     long sound_position_y;
     long audio_scale;
 
-    FT_SOUND_CONFIG_VALUE_005530D4 = FT_UNKNOWN_VALUE_00527F20;
-    FT_SOUND_CONFIG_VALUE_005530D8 = (short)FT_UNKNOWN_VALUE_0054F958;
-    FT_SOUND_CONFIG_VALUE_005530D0 = 10;
-    if (ft_audio_initialize_sound_system(g_FtObservedAbsoluteData_005530D0) == 0) {
+    g_race_sound_initialization_config.unread_setting = g_race_sound_mixer_second_word;
+    g_race_sound_initialization_config.mixed_voice_count = (short)g_race_sound_mixer_scale_row_count;
+    g_race_sound_initialization_config.output_lead_frame_count = 10;
+    if (ft_audio_initialize_sound_system(&g_race_sound_initialization_config) == 0) {
         ft_diag_debug_log("Error while initiating sound\n");
         exit(1);
     }
 
-    sprintf(sound_path, "%sSOUND\\ROLL", g_FtString00497270);
+    sprintf(sound_path, "%sSOUND\\ROLL", g_app_general_asset_directory_name);
     if (ft_audio_load_sound_resource_directory_slot(sound_path, 0, 0) == 0) {
         ft_diag_debug_log("Error while loading sound\n");
         exit(1);
     }
-    sprintf(sound_path, "%sSOUND\\SKID", g_FtString00497270);
+    sprintf(sound_path, "%sSOUND\\SKID", g_app_general_asset_directory_name);
     if (ft_audio_load_sound_resource_directory_slot(sound_path, 0, 1) == 0) {
         ft_diag_debug_log("Error while loading sound\n");
         exit(1);
     }
-    sprintf(sound_path, "%sSOUND\\COLL", g_FtString00497270);
+    sprintf(sound_path, "%sSOUND\\COLL", g_app_general_asset_directory_name);
     if (ft_audio_load_sound_resource_directory_slot(sound_path, 0, 2) == 0) {
         ft_diag_debug_log("Error while loading sound\n");
         exit(1);
     }
-    sprintf(sound_path, "%sSOUND\\BOOST", g_FtString00497270);
+    sprintf(sound_path, "%sSOUND\\BOOST", g_app_general_asset_directory_name);
     if (ft_audio_load_sound_resource_directory_slot(sound_path, 0, 3) == 0) {
         ft_diag_debug_log("Error while loading sound\n");
         exit(1);
     }
-    sprintf(sound_path, "%sSOUND\\DIV", g_FtString00497270);
+    sprintf(sound_path, "%sSOUND\\DIV", g_app_general_asset_directory_name);
     if (ft_audio_load_sound_resource_directory_slot(sound_path, 0, 4) == 0) {
         ft_diag_debug_log("Error while loading sound\n");
         exit(1);
@@ -447,7 +380,7 @@ void ft_app_initialize_game_audio_assets(void)
                 sound_path,
                 "%s%s\\SOUND",
                 g_car_asset_directory_name,
-                g_FtString00494A50[*(long *)(void *)(FT_PARTICIPANT_TABLE_BYTES + name_offset)]);
+                g_app_car_model_names[*(long *)(void *)(FT_PARTICIPANT_TABLE_BYTES + name_offset)]);
             if (ft_audio_load_sound_resource_directory_slot(sound_path, 2, active_car_index) == 0) {
                 ft_diag_debug_log("Error while loading sound\n");
                 exit(1);
@@ -457,7 +390,7 @@ void ft_app_initialize_game_audio_assets(void)
                 sound_path,
                 "%s%s\\SOUND\\ENGINE.INF",
                 g_car_asset_directory_name,
-                g_FtString00494A50[*(long *)(void *)(FT_PARTICIPANT_TABLE_BYTES + name_offset)]);
+                g_app_car_model_names[*(long *)(void *)(FT_PARTICIPANT_TABLE_BYTES + name_offset)]);
             engine_info = ft_file_load_file_into_tracked_allocation(sound_path);
             if (engine_info == 0u) {
                 ft_diag_debug_log("Error while loading %s\n", sound_path);
@@ -485,7 +418,7 @@ void ft_app_initialize_game_audio_assets(void)
     }
 
     ft_audio_initialize_default_sound_request(FT_SOUND_REQUEST_BLOCK);
-    audio_scale = FT_AUDIO_SCALE_0058A438;
+    audio_scale = g_race_sound_effects_volume;
     ft_audio_set_sound_output_level((audio_scale + ((audio_scale + (audio_scale << 6)) * 2)) * 5);
 
     active_car_index = 0;
@@ -535,8 +468,8 @@ void ft_app_initialize_game_audio_assets(void)
         }
     }
 
-    if (FT_RACE_MODE_VALUE_00553068 == 1) {
-        FT_AUDIO_HANDLE_0058C8A8 = ft_sound_start_positional_sound(
+    if (g_race_is_ghost_car_enabled == 1) {
+        g_race_ghost_car_sound_handle = ft_sound_start_positional_sound(
             0,
             4,
             4,

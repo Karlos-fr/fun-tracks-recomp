@@ -4,6 +4,8 @@
  * constant, the two stay together.
  */
 #include "application/render_debug_telemetry.h"
+#include "application/race_participant.h"
+#include "reconstruction/global_data_links.h"
 
 /* debug telemetry overlay. */
 /*
@@ -14,13 +16,13 @@
  */
 
 
-#define FT_TELEMETRY_FT_DEBUG_FRAME_RATE_ENABLED     (*(long *)(g_FtObservedAbsoluteData_00494990 + 0x4))
+#define FT_TELEMETRY_FT_DEBUG_FRAME_RATE_ENABLED     g_game_debug_frame_rate_enabled
 #define FT_TELEMETRY_FT_RECORDING_OVERLAY_ENABLED     g_app_recording_overlay_enabled
 #define FT_TELEMETRY_FT_FRAMEBUFFER ((unsigned char *)g_frame_buffer)
 #define FT_TELEMETRY_FT_FRAMEBUFFER_STRIDE (*(long *)&g_frame_width)
 #define FT_TELEMETRY_FT_DEBUG_FONT ((const void *)g_sim_ignition_bitmap_font_data)
 #define FT_TELEMETRY_FT_CAR_STATE ((FtDebugTelemetryCarState *)(uintptr_t)g_car_state_base)
-#define FT_TELEMETRY_FT_TRACK_RECORD ((FtDebugTelemetryParticipant *)(uintptr_t)g_race_participant_base)
+#define FT_TELEMETRY_FT_TRACK_RECORD ((FtRaceParticipant *)(uintptr_t)g_race_participant_base)
 
 
 #define FT_TELEMETRY_DRAW_DEBUG_TEXT_LINE(text_pointer, x_value, y_value, color_value) \
@@ -57,7 +59,7 @@ void ft_app_render_debug_telemetry(void)
     }
 
     if (g_dynamic_world_object_distance_gate_flag == 1) {
-        frame_rate_div10 = (*(long *)g_FtObservedAbsoluteData_00563BEC) / 10;
+        frame_rate_div10 = g_race_editor_camera_roll / 10;
         sprintf(text, "ROLL %.1f", (double)frame_rate_div10);
         FT_TELEMETRY_DRAW_DEBUG_TEXT_LINE(text, 5, 30, 20);
         return;
@@ -69,10 +71,10 @@ void ft_app_render_debug_telemetry(void)
     sprintf(text, "SQUASHED2 %d", FT_TELEMETRY_FT_CAR_STATE->old_road_number_4dac);
     FT_TELEMETRY_DRAW_DEBUG_TEXT_LINE(text, 5, 20, 20);
 
-    sprintf(text, "TYPE1 %d", FT_TELEMETRY_FT_TRACK_RECORD->field_04);
+    sprintf(text, "TYPE1 %d", FT_TELEMETRY_FT_TRACK_RECORD->control_type);
     FT_TELEMETRY_DRAW_DEBUG_TEXT_LINE(text, 0, 40, 20);
 
-    sprintf(text, "TYPE2 %d", FT_TELEMETRY_FT_TRACK_RECORD->field_50);
+    sprintf(text, "TYPE2 %d", FT_TELEMETRY_FT_TRACK_RECORD[1].control_type);
     FT_TELEMETRY_DRAW_DEBUG_TEXT_LINE(text, 0, 50, 20);
 
     sprintf(text, "SKILLNAD %.3f",

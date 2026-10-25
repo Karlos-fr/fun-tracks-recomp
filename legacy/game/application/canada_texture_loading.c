@@ -1,6 +1,6 @@
 #include "reconstruction/absolute_symbols.h"
 
-enum {
+enum FtCanadaTextureLimit {
     FT_CANADA_TEXTURE_FILE_COUNT = 8,
     FT_CANADA_TEXTURE_PATH_STRIDE = 0x32,
     FT_CANADA_TEXTURE_MAX_FILE_SIZE = 0x100000,

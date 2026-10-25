@@ -6,12 +6,14 @@
  * so the two routines were separate files.
  */
 #include "application/handle_race_elimination.h"
+#include "application/race_participant.h"
+#include "reconstruction/global_data_links.h"
 #include "settings/game_settings.h"
 
 #define FT_CAR_STRIDE_23620 0x484c
 #define FT_CARS_23620 ((FtRaceEliminationCar23620 *)(uintptr_t)g_car_state_base)
 #define FT_PARTICIPANTS_23620 \
-    ((FtRaceEliminationParticipant23620 *)(uintptr_t)g_race_participant_base)
+    ((FtRaceParticipant *)(uintptr_t)g_race_participant_base)
 #define FT_CAR_DOUBLE_23620(ptr, off) (*(double *)((unsigned char *)(ptr) + (off)))
 /* Preserve the interleaved low-word, slot, high-word stores. */
 #define FT_DISTANCE_WORD_23620(i) (((long *)(void *)&g_dynamic_world_object_distance_gate_value)[i])
@@ -108,39 +110,39 @@ void ft_app_handle_race_elimination(void)
     car = (FtRaceEliminationCar23620 *)((unsigned char *)FT_CARS_23620 + selected_index * FT_CAR_STRIDE_23620);
     car->field_3a0 = car->field_39c;
 
-    if ((g_FtRaceModeByOffset55306C == 0 && FT_CARS_23620[0].field_528 == 1) ||
-            (g_FtRaceModeByOffset55306C == 1 && FT_CARS_23620[0].field_528 == 1 &&
+    if ((g_race_is_two_players == 0 && FT_CARS_23620[0].field_528 == 1) ||
+            (g_race_is_two_players == 1 && FT_CARS_23620[0].field_528 == 1 &&
              ((FtRaceEliminationCar23620 *)((unsigned char *)FT_CARS_23620 + FT_CAR_STRIDE_23620))->field_528 == 1)) {
         if (0.0 > g_dynamic_world_object_distance_gate_value) {
             FT_DISTANCE_WORD_23620(0) = 0;
-            ((long *)(void *)g_FtObservedAbsoluteData_00527F40)[0] = 0;
+            g_race_finish_banner_timers[0] = 0;
             FT_DISTANCE_WORD_23620(1) = 0;
-            ((long *)(void *)g_FtObservedAbsoluteData_00527F40)[1] = 0;
+            g_race_finish_banner_timers[1] = 0;
         }
     }
 
     if (g_settings_race.language == 0) {
-        sprintf(message, "%s IS OUT", FT_PARTICIPANTS_23620[selected_index].text_3c);
+        sprintf(message, "%s IS OUT", FT_PARTICIPANTS_23620[selected_index].name);
     } else if (g_settings_race.language == 1) {
-        sprintf(message, "%s IST AUSGESCHIEDEN", FT_PARTICIPANTS_23620[selected_index].text_3c);
+        sprintf(message, "%s IST AUSGESCHIEDEN", FT_PARTICIPANTS_23620[selected_index].name);
     } else if (g_settings_race.language == 2) {
-        sprintf(message, "%s \310 FUORI", FT_PARTICIPANTS_23620[selected_index].text_3c);
+        sprintf(message, "%s \310 FUORI", FT_PARTICIPANTS_23620[selected_index].name);
     } else if (g_settings_race.language == 3) {
-        sprintf(message, "%s ESTA FUERA", FT_PARTICIPANTS_23620[selected_index].text_3c);
+        sprintf(message, "%s ESTA FUERA", FT_PARTICIPANTS_23620[selected_index].name);
     } else if (g_settings_race.language == 4) {
-        sprintf(message, "%s bR UTE", FT_PARTICIPANTS_23620[selected_index].text_3c);
+        sprintf(message, "%s bR UTE", FT_PARTICIPANTS_23620[selected_index].name);
     } else if (g_settings_race.language == 5) {
-        sprintf(message, "%s EST ELIMINE", FT_PARTICIPANTS_23620[selected_index].text_3c);
+        sprintf(message, "%s EST ELIMINE", FT_PARTICIPANTS_23620[selected_index].name);
     }
 
-    if (g_FtRaceModeByOffset55306C == 0) {
+    if (g_race_is_two_players == 0) {
         ft_app_add_timed_message(message, 0x50, 8, -1);
     } else {
         ft_app_add_timed_message(message, 0x50, 8, 0);
         ft_app_add_timed_message(message, 0x50, 8, 1);
     }
 
-    g_FtRaceParticipantProcessingCountByOffset553280++;
+    g_race_result_row_count++;
     g_FtRemainingRaceParticipantCountByOffset527F24--;
     if (g_FtRemainingRaceParticipantCountByOffset527F24 == 1) {
         /* The maximum is finished; reusing it for this index preserves the
@@ -158,10 +160,10 @@ void ft_app_handle_race_elimination(void)
                 car->field_3a0 = car->field_39c;
                 if (0.0 > g_dynamic_world_object_distance_gate_value) {
                     FT_DISTANCE_WORD_23620(0) = 0;
-                    ((long *)(void *)g_FtObservedAbsoluteData_00527F40)[best_progress] = 0;
+                    g_race_finish_banner_timers[best_progress] = 0;
                     FT_DISTANCE_WORD_23620(1) = 0;
                 }
-                g_FtRaceParticipantProcessingCountByOffset553280 = g_sim_active_car_count;
+                g_race_result_row_count = g_sim_active_car_count;
             }
             best_progress++;
         }
@@ -173,11 +175,11 @@ void ft_app_handle_race_elimination(void)
     }
 
     if (selected_index == 0 ||
-            (selected_index == 1 && g_FtRaceModeByOffset55306C == 1)) {
+            (selected_index == 1 && g_race_is_two_players == 1)) {
         g_car_sound_reference_variant = 3;
         g_app_observed_car_switch_delay = 100;
         FT_DISTANCE_WORD_23620(0) = 0;
-        ((long *)(void *)g_FtObservedAbsoluteData_00527F40)[selected_index] = 0;
+        g_race_finish_banner_timers[selected_index] = 0;
         FT_DISTANCE_WORD_23620(1) = 0;
     }
 }

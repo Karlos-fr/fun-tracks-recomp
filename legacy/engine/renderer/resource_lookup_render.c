@@ -41,9 +41,9 @@ extern FtAddress32 g_render_quantized_rgb_palette_index_table;
 #define FT_RESOURCE_CONVERSION_PENDING \
     g_render_resource_conversion_pending
 #define FT_RESOURCE_LOOKUP_CAPACITY \
-    g_FtResourceLookupStateByOffset520360.capacity
+    g_render_resource_lookup_table.capacity
 #define FT_RESOURCE_LOOKUP_ENTRIES \
-    g_FtResourceLookupStateByOffset520360.entries
+    g_render_resource_lookup_table.entries
 
 /* Defined by resource_memory.c (0x004BACE8). */
 extern int32_t g_render_quantized_palette_initialization_pending;

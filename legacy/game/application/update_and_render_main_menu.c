@@ -8,6 +8,7 @@
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
 #include "application/update_and_render_main_menu.h"
+#include "reconstruction/global_data_links.h"
 #include "settings/game_settings.h"
 #include "application/process_main_menu_input_and_state.h"
 #include "application/render_main_menu_screen.h"
@@ -174,14 +175,13 @@ extern long g_menu_selector_spin_time;
 extern double g_menu_intro_frame_time;
 extern long g_menu_page_entry_frame_count;
 extern long g_menu_intro_frame_index;
-extern uint8_t g_FtObservedAbsoluteData_00563C58[8];
 /* Track abbreviation table (0x0047DFA0), referenced by address. */
 extern uint8_t g_menu_track_display_names[32];
 
 extern double g_menu_start_race_fade_time;
 extern FtAddress32 g_input_state_byte_table_base;
 extern int32_t g_FtNetworkModeByOffset50F9E4;
-extern FtAddress32 g_FtColorLookupTableByOffset525E64;
+extern FtAddress32 g_race_color_lookup_table;
 
 extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
 
@@ -874,7 +874,7 @@ network_session_page:
         ecx = FT_I(((unsigned long)(uintptr_t)(g_display_dimensions + 0)) + eax);
         edx = FT_I(((unsigned long)(uintptr_t)(g_display_dimensions + 4)) + eax);
         ft_render_configure_software_render_target((*(unsigned long *)&g_menu_back_buffer), ecx, ecx, edx, 8);
-        ecx = FT_U((uintptr_t)&g_FtColorLookupTableByOffset525E64);
+        ecx = FT_U((uintptr_t)&g_race_color_lookup_table);
         eax = g_menu_network_session.role;
         FT_U((uintptr_t)&g_FtActiveColorLookupTableByOffset5C80A8) = ecx;
         if (eax != 2) {
@@ -1092,8 +1092,8 @@ voice_timer_check:
      * each call, as in the ASM. */
 #define FT_MODE_WIDTH FT_I(((unsigned long)(uintptr_t)(g_display_dimensions + 0)) + FT_I((uintptr_t)&g_gfx_display_mode_index) * 8)
 #define FT_MODE_HEIGHT FT_I(((unsigned long)(uintptr_t)(g_display_dimensions + 4)) + FT_I((uintptr_t)&g_gfx_display_mode_index) * 8)
-#define FT_SHUTDOWN_LAYOUT_FIELD_08 FT_I((*(unsigned long *)(g_FtObservedAbsoluteData_00563C58 + 0)) + 8)
-#define FT_SHUTDOWN_LAYOUT_FIELD_0C FT_I((*(unsigned long *)(g_FtObservedAbsoluteData_00563C58 + 0)) + 12)
+#define FT_SHUTDOWN_LAYOUT_FIELD_08 (*(long *)(uintptr_t)((g_race_render_target_descriptor + 8)))
+#define FT_SHUTDOWN_LAYOUT_FIELD_0C (*(long *)(uintptr_t)((g_race_render_target_descriptor + 12)))
     ft_app_draw_software_resource_at_pixel_position(g_app_shutdown_renderer_handles[1], FT_MODE_WIDTH - FT_SHUTDOWN_LAYOUT_FIELD_08, 0);
     ft_app_draw_software_resource_at_pixel_position(g_app_shutdown_renderer_handles[2], 0, FT_MODE_HEIGHT - FT_SHUTDOWN_LAYOUT_FIELD_0C);
     ft_app_draw_software_resource_at_pixel_position(g_app_shutdown_renderer_handles[3], FT_MODE_WIDTH - FT_SHUTDOWN_LAYOUT_FIELD_08,
@@ -1168,7 +1168,7 @@ int32_t ft_app_draw_software_resource_at_pixel_position_with_transform(
 
 
 #define g_gfx_display_mode_index (*(unsigned long *)&g_gfx_display_mode_index)
-#define g_FtColorLookupTableByOffset525E64 (*(unsigned long *)&g_FtColorLookupTableByOffset525E64)
+#define g_race_color_lookup_table (*(unsigned long *)&g_race_color_lookup_table)
 #define g_FtActiveColorLookupTableByOffset5C80A8 (*(unsigned long *)&g_FtActiveColorLookupTableByOffset5C80A8)
 #define g_display_dimensions ((unsigned char *)&g_display_dimensions)
 #define g_menu_credits_phases ((unsigned char *)&g_menu_credits_phases)
@@ -1179,7 +1179,7 @@ int32_t ft_app_draw_software_resource_at_pixel_position_with_transform(
 #define g_app_system_font_handles ((unsigned char *)&g_app_system_font_handles)
 
 #undef g_gfx_display_mode_index
-#undef g_FtColorLookupTableByOffset525E64
+#undef g_race_color_lookup_table
 #undef g_FtActiveColorLookupTableByOffset5C80A8
 #undef g_display_dimensions
 #undef g_menu_credits_phases
@@ -1202,14 +1202,14 @@ extern void (__cdecl *g_menu_default_transition_callbacks[5])(long unused, unsig
 #define g_display_dimensions ((unsigned long (*)[2])&g_display_dimensions)
 #define g_gfx_display_mode_index (*(unsigned long *)&g_gfx_display_mode_index)
 #define g_gfx_software_framebuffer (*(unsigned long *)&g_gfx_software_framebuffer)
-#define g_FtColorLookupTableByOffset525E64 (*(unsigned long *)&g_FtColorLookupTableByOffset525E64)
+#define g_race_color_lookup_table (*(unsigned long *)&g_race_color_lookup_table)
 #define g_FtActiveColorLookupTableByOffset5C80A8 (*(unsigned long *)&g_FtActiveColorLookupTableByOffset5C80A8)
 #define g_gfx_active_level_shadow_data (*(unsigned long *)&g_gfx_active_level_shadow_data)
 
 #undef g_display_dimensions
 #undef g_gfx_display_mode_index
 #undef g_gfx_software_framebuffer
-#undef g_FtColorLookupTableByOffset525E64
+#undef g_race_color_lookup_table
 #undef g_FtActiveColorLookupTableByOffset5C80A8
 #undef g_gfx_active_level_shadow_data
 

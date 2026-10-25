@@ -27,7 +27,7 @@
     ((FtAddress32)(unsigned long)g_FtGraphicsSurfaceStateByOffset50E688)
 #define FT_SOUND_WARNING_ACKNOWLEDGED g_sound_card_warning_acknowledged
 #define FT_MINI_FONT_ALIGNMENT \
-    (*(long *)((unsigned char *)&(*(unsigned long *)((unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0 + 0x4)) + \
+    (*(long *)((unsigned char *)&(*(unsigned long *)((unsigned char *)g_render_lft_font_slots + 0x4)) + \
         (unsigned long)g_app_system_font_handles[6] * FT_LFT_FONT_SLOT_STRIDE))
 #define FT_SOUND_QUEUE_ENABLED g_gfx_is_sound_queue_enabled
 #define FT_NON_POSITIONAL_SOUND_REQUEST g_gfx_non_positional_sound_request

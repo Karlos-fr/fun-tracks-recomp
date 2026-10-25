@@ -29,7 +29,7 @@ int32_t g_FtLftFontSubsystemInitialized4BA6BC = 0;
 #define FT_LFT_FONT_SUBSYSTEM_INITIALIZED \
     g_FtLftFontSubsystemInitialized4BA6BC
 #define FT_LFT_FONT_REGISTRY_HANDLE g_render_lft_font_resource_owner
-#define FT_LFT_FONT_SLOTS_BEGIN (&g_FtLftFontSlotLoadedByOffset5C80B0)
+#define FT_LFT_FONT_SLOTS_BEGIN (&g_render_lft_font_slots)
 #define FT_LFT_FONT_SLOTS_END \
     ((int32_t *)((unsigned char *)FT_LFT_FONT_SLOTS_BEGIN + \
         FT_LFT_FONT_SLOT_COUNT * FT_LFT_FONT_SLOT_SIZE))
@@ -38,15 +38,15 @@ int32_t g_FtLftFontSubsystemInitialized4BA6BC = 0;
 #define FT_LFT_FONT_CLEANUP_CONTEXT g_render_lft_font_cleanup_value
 #define FT_LFT_FONT_MAGIC "LFT"
 #define FT_LAST_DIAGNOSTIC_LINE g_diag_last_diagnostic_line
-#define FT_LFT_FONT_SLOTS ((FtLftFontSlot *)&g_FtLftFontSlotLoadedByOffset5C80B0)
+#define FT_LFT_FONT_SLOTS ((FtLftFontSlot *)&g_render_lft_font_slots)
 #define FT_LFT_SLOT_AT_OFFSET \
     ((FtLftFontSlot *)((uint8_t *)FT_LFT_FONT_SLOTS + slot_offset))
 #define FT_LFT_FONT_LOADED_BY_BYTE_OFFSET(offset) \
-    (*(int32_t *)((uint8_t *)&g_FtLftFontSlotLoadedByOffset5C80B0 + (offset)))
+    (*(int32_t *)((uint8_t *)&g_render_lft_font_slots + (offset)))
 #define FT_LFT_TEXT_MEASURE_SLOTS \
-    ((FtLftFontTextRenderingFields *)(void *)&g_FtLftFontSlotLoadedByOffset5C80B0)
+    ((FtLftFontTextRenderingFields *)(void *)&g_render_lft_font_slots)
 #define FT_LFT_RENDER_SLOTS \
-    ((FtLftFontRenderSlot *)(void *)&g_FtLftFontSlotLoadedByOffset5C80B0)
+    ((FtLftFontRenderSlot *)(void *)&g_render_lft_font_slots)
 #define FT_LFT_METRIC_SCALE g_lft_font_metric_scale
 #define FT_LFT_FIXED_TO_INTEGER_SCALE g_lft_font_fixed_point_to_integer_scale
 
@@ -265,7 +265,7 @@ int32_t ft_render_release_lft_font(int32_t font_index)
     font_byte_offset <<= 6;
     FT_LFT_FONT_LOADED_BY_BYTE_OFFSET(font_byte_offset) = glyph_index;
     while (glyph_index < FT_LFT_FONT_GLYPH_COUNT) {
-        if (((uint8_t *)((unsigned char *)&g_FtLftFontSlotLoadedByOffset5C80B0 + 0x1e))[
+        if (((uint8_t *)((unsigned char *)&g_render_lft_font_slots + 0x1e))[
                 font_byte_offset + glyph_index] == one) {
             int32_t resource_index;
 
@@ -275,7 +275,7 @@ int32_t ft_render_release_lft_font(int32_t font_index)
             resource_index += glyph_index;
             (void)ft_render_software_renderer_dispatch20(
                 0,
-                ((FtAddress32 *)((unsigned char *)&g_FtLftFontSlotLoadedByOffset5C80B0 + 0x100))[resource_index]);
+                ((FtAddress32 *)((unsigned char *)&g_render_lft_font_slots + 0x100))[resource_index]);
         }
         ++glyph_index;
     }

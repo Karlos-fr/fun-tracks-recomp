@@ -21,17 +21,17 @@ typedef struct FtCarSoundReferencePartial {
 } FtCarSoundReferencePartial;
 
 extern double g_dynamic_world_object_distance_gate_value;
-extern long g_FtRaceModeByOffset55306C;
+extern long g_race_is_two_players;
 extern long g_app_selected_track_index;
 extern long g_car_sound_reference_variant;
 extern long g_app_observed_car_index;
 extern char g_track_region_name[128];
 extern FtCarSoundReferencePartial g_car_sound_track_references[21];
-extern unsigned char g_FtObservedAbsoluteData_005532D0[28];
+extern unsigned char g_audio_sound_request[28];
 extern long ft_audio_start_sound_voice(const FtAudioSoundRequest *request);
 
 #define FT_CARS ((FtCarStatePartial *)(uintptr_t)g_car_state_base)
-#define FT_SOUND_REQUEST (*(FtAudioSoundRequest *)(void *)g_FtObservedAbsoluteData_005532D0)
+#define FT_SOUND_REQUEST (*(FtAudioSoundRequest *)(void *)g_audio_sound_request)
 /* The selector occupies bytes24..27 of the existing region-name block. */
 #define FT_SECOND_LISTENER_SELECTOR (*(long *)(void *)(g_track_region_name + 24))
 

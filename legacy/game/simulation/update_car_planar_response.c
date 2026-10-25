@@ -133,21 +133,21 @@ void __cdecl ft_sim_update_car_planar_response(int car_index)
         long output_offset = car_index * 200;
         FtPlanarResponseCar *projection_car = FT_CAR_STATE_MOTION_CAR;
 
-        FT_CAR_STATE_MOTION_OUTPUT((g_FtObservedAbsoluteData_00527F80 + 20), 0) =
+        FT_CAR_STATE_MOTION_OUTPUT((g_sim_car_special_bounds + 20), 0) =
             (long)(projection_car->response_c0 * 0.15 + 15.0);
-        FT_CAR_STATE_MOTION_OUTPUT((g_FtObservedAbsoluteData_00527F80 + 28), 0) =
+        FT_CAR_STATE_MOTION_OUTPUT((g_sim_car_special_bounds + 28), 0) =
             (long)(projection_car->response_b8 * 0.15 + 10.0);
-        FT_CAR_STATE_MOTION_OUTPUT((g_FtObservedAbsoluteData_00527F80 + 28), 4) =
+        FT_CAR_STATE_MOTION_OUTPUT((g_sim_car_special_bounds + 28), 4) =
             (long)(projection_car->response_c0 * 0.4 + 15.0);
-        FT_CAR_STATE_MOTION_OUTPUT((g_FtObservedAbsoluteData_00527F80 + 40), 0) =
+        FT_CAR_STATE_MOTION_OUTPUT((g_sim_car_special_bounds + 40), 0) =
             (long)(projection_car->response_b8 * 0.4 + 10.0);
-        FT_CAR_STATE_MOTION_OUTPUT((g_FtObservedAbsoluteData_00527F80 + 40), 4) =
+        FT_CAR_STATE_MOTION_OUTPUT((g_sim_car_special_bounds + 40), 4) =
             (long)(projection_car->response_c0 + 15.0);
-        FT_CAR_STATE_MOTION_OUTPUT((g_FtObservedAbsoluteData_00527F80 + 52), 0) =
+        FT_CAR_STATE_MOTION_OUTPUT((g_sim_car_special_bounds + 52), 0) =
             (long)(projection_car->response_b8 + 10.0);
-        FT_CAR_STATE_MOTION_OUTPUT((g_FtObservedAbsoluteData_00527F80 + 132), 0) =
+        FT_CAR_STATE_MOTION_OUTPUT((g_sim_car_special_bounds + 132), 0) =
             g_FtWorldRenderWidthScaleByOffset552D80 * 50;
-        FT_CAR_STATE_MOTION_OUTPUT((g_FtObservedAbsoluteData_00527F80 + 132), 4) =
+        FT_CAR_STATE_MOTION_OUTPUT((g_sim_car_special_bounds + 132), 4) =
             (*(long *)(g_track_region_name + 0x1c)) * 50;
     }
 }

@@ -7,6 +7,7 @@
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
 #include "simulation/change_car_mesh_for_state.h"
+#include "reconstruction/global_data_links.h"
 #include "simulation/update_car_track_collision_state.h"
 #include <math.h>
 #include <stdlib.h>
@@ -104,7 +105,7 @@ void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
                    FT_CHANGE_CAR_MESH_FOR_STATE_D(other_car, 0x2fc) * angle_sin) * FT_CHANGE_CAR_MESH_FOR_STATE_D(car, 0x5cc) + FT_CHANGE_CAR_MESH_FOR_STATE_D(car, 0x10);
         probe = BuildCarCollisionSpatialObject412F00((long)world_x,
                         (long)(FT_CHANGE_CAR_MESH_FOR_STATE_D(car, 8) + 50.0), (long)world_z);
-        if (height == heights && (*(long *)(g_FtObservedAbsoluteData_005285C4 + 0xc)) == 1) {
+        if (height == heights && g_race_is_lightning_flash == 1) {
             car = FT_CHANGE_CAR_MESH_FOR_STATE_CAR_BASE_26B40 + car_offset;
             extra_probe = ft_sim_update_car_track_collision_state((long)FT_CHANGE_CAR_MESH_FOR_STATE_D(car, 0),
                               (long)FT_CHANGE_CAR_MESH_FOR_STATE_D(car, 8), (long)FT_CHANGE_CAR_MESH_FOR_STATE_D(car, 0x10), -1, 50);
@@ -122,13 +123,13 @@ void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
                 FT_CHANGE_CAR_MESH_FOR_STATE_L(car, 0x528) = 1;
                 car = FT_CHANGE_CAR_MESH_FOR_STATE_CAR_BASE_26B40 + car_offset;
                 FT_CHANGE_CAR_MESH_FOR_STATE_L(car, 0x3a0) = FT_CHANGE_CAR_MESH_FOR_STATE_L(car, 0x39c);
-                g_FtRaceParticipantProcessingCountByOffset553280++;
-                if (car_index == 0 || (car_index == 1 && g_FtRaceModeByOffset55306C == 1)) {
+                g_race_result_row_count++;
+                if (car_index == 0 || (car_index == 1 && g_race_is_two_players == 1)) {
                     FT_CHANGE_CAR_MESH_FOR_STATE_DISTANCE_WORD_26B40(0) = 0;
                     FT_CHANGE_CAR_MESH_FOR_STATE_DISTANCE_WORD_26B40(1) = 0;
                     g_car_sound_reference_variant = 3;
                     g_app_observed_car_switch_delay = 100;
-                    g_FtObservedAbsoluteData_00527F40[car_index] = 0;
+                    g_race_finish_banner_timers[car_index] = 0;
                 }
             }
             car = FT_CHANGE_CAR_MESH_FOR_STATE_CAR_BASE_26B40 + car_offset;
@@ -225,20 +226,20 @@ void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
         if (FT_CHANGE_CAR_MESH_FOR_STATE_L(participant, 4) != 1) {
             model = FT_CHANGE_CAR_MESH_FOR_STATE_L(participant, 0);
             FT_CHANGE_CAR_MESH_FOR_STATE_D((unsigned char *)g_car_motion_base + body_offset, 0xc4) =
-                FT_CHANGE_CAR_MESH_FOR_STATE_D(FT_CHANGE_CAR_MESH_FOR_STATE_CAR_BASE_26B40 + car_offset, 0x148) * FT_CHANGE_CAR_MESH_FOR_STATE_D(g_FtObservedInitializedBlock_00492348, model * 8);
+                FT_CHANGE_CAR_MESH_FOR_STATE_D(FT_CHANGE_CAR_MESH_FOR_STATE_CAR_BASE_26B40 + car_offset, 0x148) * (*(double *)(void *)(((uint8_t *)&g_sim_computer_car_power_by_model[0]) + (model * 8)));
             model = FT_CHANGE_CAR_MESH_FOR_STATE_L((unsigned char *)g_race_participant_base + participant_offset, 0);
             FT_CHANGE_CAR_MESH_FOR_STATE_D((unsigned char *)g_car_motion_base + body_offset, 0xcc) =
-                (FT_CHANGE_CAR_MESH_FOR_STATE_D(g_FtObservedInitializedBlock_00492348, model * 8) *
+                ((*(double *)(void *)(((uint8_t *)&g_sim_computer_car_power_by_model[0]) + (model * 8))) *
                  FT_CHANGE_CAR_MESH_FOR_STATE_D(FT_CHANGE_CAR_MESH_FOR_STATE_CAR_BASE_26B40 + car_offset, 0x148)) *
-                FT_CHANGE_CAR_MESH_FOR_STATE_D(g_FtObservedInitializedBlock_004929F8, g_sim_opponent_configuration_index * 8);
+                (*(double *)(void *)(((uint8_t *)&g_sim_computer_difficulty_power[0]) + (g_sim_opponent_configuration_index * 8)));
         } else {
             FT_CHANGE_CAR_MESH_FOR_STATE_D((unsigned char *)g_car_motion_base + body_offset, 0xc4) =
-                FT_CHANGE_CAR_MESH_FOR_STATE_D(FT_CHANGE_CAR_MESH_FOR_STATE_CAR_BASE_26B40 + car_offset, 0x148) * FT_CHANGE_CAR_MESH_FOR_STATE_D(g_FtObservedAbsoluteData_004923A0, 0);
+                FT_CHANGE_CAR_MESH_FOR_STATE_D(FT_CHANGE_CAR_MESH_FOR_STATE_CAR_BASE_26B40 + car_offset, 0x148) * g_sim_player_car_power_factor;
             model = FT_CHANGE_CAR_MESH_FOR_STATE_L((unsigned char *)g_race_participant_base + participant_offset, 0);
             FT_CHANGE_CAR_MESH_FOR_STATE_D((unsigned char *)g_car_motion_base + body_offset, 0xcc) =
                 FT_CHANGE_CAR_MESH_FOR_STATE_D(g_FtObservedInitializedBlock_00499928,
                     (g_sim_vehicle_setup_lookup_table[model] + g_sim_opponent_configuration_index * 11) * 8) *
-                FT_CHANGE_CAR_MESH_FOR_STATE_D(FT_CHANGE_CAR_MESH_FOR_STATE_CAR_BASE_26B40 + car_offset, 0x148) * FT_CHANGE_CAR_MESH_FOR_STATE_D(g_FtObservedAbsoluteData_004923A0, 0);
+                FT_CHANGE_CAR_MESH_FOR_STATE_D(FT_CHANGE_CAR_MESH_FOR_STATE_CAR_BASE_26B40 + car_offset, 0x148) * g_sim_player_car_power_factor;
         }
     }
     car_offset = car_index * FT_CHANGE_CAR_MESH_FOR_STATE_CAR_STRIDE_26B40;
@@ -384,21 +385,21 @@ void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
                 ft_diag_debug_log("Error while changing car mesh\n");
             }
             participant = (unsigned char *)g_race_participant_base + participant_offset;
-            wheel_destination = (g_FtObservedAbsoluteData_005537D0 + 8) + car_index * 8320;
+            wheel_destination = (g_sim_car_wheel_meshes + 8) + car_index * 8320;
             for (wheel = 0; wheel < 4; wheel++) {
                 model = FT_CHANGE_CAR_MESH_FOR_STATE_L(participant, 0);
                 row = model * 4 + wheel;
                 wheel_source = (unsigned char *)g_ghost_wheel_mesh_table_anchor[row] + 8;
                 destination = (long *)(void *)wheel_destination;
                 point = 0;
-                while (point < FT_CHANGE_CAR_MESH_FOR_STATE_L((unsigned char *)(*(FtAddress32 *)g_FtObservedAbsoluteData_00563DAC), row * 12)) {
+                while (point < (*(long *)(void *)((unsigned char *)(((unsigned char *)(g_sim_car_mesh_point_table))) + (row * 12)))) {
                     model = FT_CHANGE_CAR_MESH_FOR_STATE_L(participant, 0);
                     row = model * 4 + wheel;
-                    destination[0] = FT_CHANGE_CAR_MESH_FOR_STATE_L(g_FtObservedAbsoluteData_005533B0, row * 4) + FT_CHANGE_CAR_MESH_FOR_STATE_L(wheel_source, 0);
+                    destination[0] = (*(long *)(void *)(((uint8_t *)&g_race_wheel_offsets_x[0]) + (row * 4))) + FT_CHANGE_CAR_MESH_FOR_STATE_L(wheel_source, 0);
                     destination[1] = FT_CHANGE_CAR_MESH_FOR_STATE_L(wheel_source, 4);
                     model = FT_CHANGE_CAR_MESH_FOR_STATE_L(participant, 0);
                     row = model * 4 + wheel;
-                    destination[2] = FT_CHANGE_CAR_MESH_FOR_STATE_L(g_FtObservedAbsoluteData_00553300, row * 4) + FT_CHANGE_CAR_MESH_FOR_STATE_L(wheel_source, 8);
+                    destination[2] = (*(long *)(void *)(((uint8_t *)&g_race_wheel_offsets_z[0]) + (row * 4))) + FT_CHANGE_CAR_MESH_FOR_STATE_L(wheel_source, 8);
                     wheel_source += 12;
                     destination += 3;
                     point++;
@@ -432,7 +433,7 @@ void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
             spread = ft_math_draw_random_unit() * 3.0;
             g_FtDynamicEffectCommand[13] = (long)((spread + 3.0) * 1024.0);
             g_FtDynamicEffectCommand[15] = 0;
-            g_FtDynamicEffectCommand[14] = (long)&g_FtActiveCarSurfaceEffectResourceAnchor;
+            g_FtDynamicEffectCommand[14] = (long)&g_sim_car_surface_effect_frames;
             g_FtDynamicEffectCommand[16] = 0;
             g_FtDynamicEffectCommand[17] = 0;
             g_FtDynamicEffectCommand[18] = 0;
