@@ -168,7 +168,7 @@ void ft_sim_draw_bitmap_font_text_to_8bit_surface(
 #define FT_ENVIRONMENT_SECONDARY_INDEX (*(short *)(void *)(g_FtObservedAbsoluteData_005C2F20 + 2))
 #define FT_ENVIRONMENT_DETAIL_TABLE (*(FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005C2F20 + 8))
 #define FT_TRACK_DIRECTIONS FT_PTR(FtTrackDirectionRecord, (*(FtAddress32 *)(g_track_region_name + 0x20)))
-#define FT_PARTICIPANTS FT_PTR(FtRaceParticipantRecord, g_race_participant_base)
+#define FT_PARTICIPANTS FT_PTR(FtSimRaceParticipant, g_race_participant_base)
 #define FT_TRACK_INTERACTION_MODE \
     g_settings_race.difficulty
 
@@ -196,7 +196,7 @@ void ft_sim_update_car_track_interaction(char car_index)
     long direction_index;
     FtTrackInteractionWorkRecord *work;
     long offset_seed;
-    FtRaceParticipantRecord *participant;
+    FtSimRaceParticipant *participant;
     short selected_side;
     long offset_scaled;
     long table_index;
@@ -682,7 +682,7 @@ crossing_found:
 
     output = (weight * 0.25 + 1.0) * bearing * 75.0;
     participant = &FT_PARTICIPANTS[input_index];
-    if (participant->field_00 == 5 || participant->field_00 == 8) {
+    if (participant->vehicle_model == 5 || participant->vehicle_model == 8) {
         output *= 1.2;
     }
     if (1 == FT_TRACK_INTERACTION_MODE) output *= 0.9;

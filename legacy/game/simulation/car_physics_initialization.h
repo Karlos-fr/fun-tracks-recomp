@@ -4,7 +4,7 @@
 
 #include "simulation/race_world_initialization.h"
 
-void InitializeCarPhysicsByOffset41E730(void);
+void ft_sim_initialize_car_cameras(void);
 void ft_sim_initialize_race_renderer_resources(void);
 
 #endif /* FT_CAR_PHYSICS_INITIALIZATION_H */

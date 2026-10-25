@@ -59,23 +59,23 @@ typedef struct FtSimCar {
     double front_slip_angle_rad;                     /**< +0x00A0, Écart entre la direction du point avant et cap + braquage. */
     double steering_rate_deg;                        /**< +0x00A8, Pas de braquage des roues avant (10 au départ). */
     double steering_angle_deg;                       /**< +0x00B0, Braquage des roues avant, en degrés. */
-    double body_pitch_tilt_deg;                      /**< +0x00B8, Inclinaison avant-arrière de la caisse due aux accélérations. */
-    double body_roll_tilt_deg;                       /**< +0x00C0, Inclinaison latérale de la caisse due aux accélérations. */
-    double body_pitch_damping;                       /**< +0x00C8, Amortissement de l'inclinaison avant-arrière (0,97). */
-    double body_roll_damping;                        /**< +0x00D0, Amortissement de l'inclinaison latérale (0,97). */
-    double body_pitch_limit_deg;                     /**< +0x00D8, Borne de l'inclinaison avant-arrière (35). */
-    double body_roll_limit_deg;                      /**< +0x00E0, Borne de l'inclinaison latérale (20). */
+    double body_roll_tilt_deg;                       /**< +0x00B8, Inclinaison latérale de la caisse due aux accélérations latérales. */
+    double body_pitch_tilt_deg;                      /**< +0x00C0, Inclinaison avant-arrière de la caisse due aux accélérations. */
+    double body_roll_damping;                        /**< +0x00C8, Amortissement de l'inclinaison latérale (0,97). */
+    double body_pitch_damping;                       /**< +0x00D0, Amortissement de l'inclinaison avant-arrière (0,97). */
+    double body_roll_limit_deg;                      /**< +0x00D8, Borne de l'inclinaison latérale (35). */
+    double body_pitch_limit_deg;                     /**< +0x00E0, Borne de l'inclinaison avant-arrière (20). */
     double unused_set_to_50;                         /**< +0x00E8, 50 au départ, jamais lu par le code connu. */
     double unused_set_to_80;                         /**< +0x00F0, 80 au départ, jamais lu par le code connu. */
     double heading_rad;                              /**< +0x00F8, Cap de la voiture. */
     double motion_heading_rad;                       /**< +0x0100, Direction de la vitesse (atan2), 0 à l'arrêt. */
-    double pitch_rad;                                /**< +0x0108, Tangage, déduit de la pente sous les quatre coins. */
-    double roll_rad;                                 /**< +0x0110, Roulis, déduit de la pente ; tourne en continu pendant un tonneau. */
+    double roll_rad;                                 /**< +0x0108, Roulis, déduit de la pente latérale sous les quatre coins. */
+    double pitch_rad;                                /**< +0x0110, Tangage, déduit de la pente avant-arrière ; tourne en continu pendant un saut périlleux. */
     double speed_kmh;                                /**< +0x0118, Vitesse en km/h (valeur absolue de la vitesse du corps physique x 3,6). */
     double ground_height;                            /**< +0x0120, Hauteur du sol sous la voiture, moyenne des quatre coins, signe opposé à position_y. */
     double previous_ground_height;                   /**< +0x0128, ground_height du pas précédent. */
-    double roll_rate_rad;                            /**< +0x0130, Pas de roulis ajouté tant que le roulis reste sous pi/4 (0,01). */
-    uint8_t unidentified_after_roll_rate_rad[16];    /**< +0x0138, Jamais lu ni écrit par le code connu. */
+    double airborne_pitch_rate_rad;                  /**< +0x0130, En l'air, pas de tangage ajouté tant qu'il reste sous pi/4 (0,01). */
+    uint8_t unidentified_after_airborne_pitch_rate_rad[16]; /**< +0x0138, Jamais lu ni écrit par le code connu. */
     double grip;                                     /**< +0x0148, Adhérence : moyenne des poids des quatre surfaces sous les coins (0,4 au départ). */
     long wheel_surface_codes[4];                     /**< +0x0150, Code de surface sous chaque coin (-1 : rien ; <30 : sol roulable). */
     long previous_wheel_surface_codes[4];            /**< +0x0160, wheel_surface_codes du pas précédent. */
@@ -143,7 +143,7 @@ typedef struct FtSimCar {
     long turbo_sound_delay;                          /**< +0x0548, Pas avant de rejouer le son du turbo. */
     long turbo_frames;                               /**< +0x054C, Pas depuis le départ du turbo (flammes). */
     long turbo_burst_request;                        /**< +0x0550, 1 : départ de turbo demandé hors commande (réseau). */
-    long rollover_frames;                            /**< +0x0554, Pas depuis le début d'un tonneau (fin à 80), 0 sinon. */
+    long flip_frames;                                /**< +0x0554, Pas depuis le début d'un saut périlleux sur une surface 301 (fin à 80), 0 sinon. */
     long flattened_frames;                           /**< +0x0558, Pas depuis l'écrasement (maillage aplati), 0 sinon. */
     long is_flattened;                               /**< +0x055C, 1 tant que le maillage aplati est en place. */
     long is_flattening_locked;                       /**< +0x0560, 1 : la voiture reste aplatie tant qu'une autre est dessus. */
@@ -152,8 +152,8 @@ typedef struct FtSimCar {
     uint8_t unidentified_after_start_track_segment[16]; /**< +0x056C, Jamais lu ni écrit par le code connu. */
     long has_wall_contact;                           /**< +0x057C, 1 après un contact avec une surface de mur (codes 80 à 141). */
     long wrong_way_frames;                           /**< +0x0580, Compteur de marche à contresens (borne 120). */
-    double body_pitch_tenth_deg;                     /**< +0x0584, Tangage affiché de la caisse, en dixièmes de degré. */
-    double body_roll_tenth_deg;                      /**< +0x058C, Roulis affiché de la caisse, en dixièmes de degré. */
+    double body_roll_tenth_deg;                      /**< +0x0584, Roulis affiché de la caisse (roulis + inclinaison), en dixièmes de degré. */
+    double body_pitch_tenth_deg;                     /**< +0x058C, Tangage affiché de la caisse (tangage + inclinaison), en dixièmes de degré. */
     double catch_up_bonus;                           /**< +0x0594, Bonus de rattrapage du joueur humain : (place - 1) x 1,5. */
     double catch_up_update_time;                     /**< +0x059C, Temps du fantôme au dernier calcul du bonus de rattrapage. */
     long is_second_button_held;                      /**< +0x05A4, Second bouton d'action tenu. */
@@ -211,9 +211,122 @@ typedef char FtSimCarNetworkCheck[(offsetof(FtSimCar, is_network_driven) == 0x48
 
 #pragma pack(push, 4)
 
+/** Un point du plan (x, z), en mètres dans FtSimCarBody. */
+typedef struct FtSimPlanarPoint {
+    double x;
+    double z;
+} FtSimPlanarPoint;
 
+/**
+ * Corps physique d'une voiture dans le plan, en mètres (unités du monde x 0,04596) : 0x1D0 octets.
+ *
+ * Origine : enregistrements pointés par g_car_motion_base (0x00563D54), un par voiture, intégrés
+ * par ft_sim_update_car_planar_motion (0x0040E5F0) à 72 pas par seconde.
+ */
+typedef struct FtSimCarBody {
+    double mass_kg;                    /**< +0x000, Masse, selon le modèle de voiture. */
+    double yaw_inertia;                /**< +0x008, Diviseur de l'adhérence pour le lacet (8000). */
+    double unused_set_to_0_6;          /**< +0x010, 0,6 au départ, jamais lu par le code connu. */
+    double front_axle_length_m;        /**< +0x018, Empattement avant (roue 0) x 1,5. */
+    double rear_axle_length_m;         /**< +0x020, Empattement arrière (roue 2) x 2. */
+    double heading_rad;                /**< +0x028, Cap du corps. */
+    double yaw_rate_rad;               /**< +0x030, Vitesse de lacet, en radians par seconde. */
+    double start_position_x_m[3];      /**< +0x038, Position de départ recopiée trois fois, jamais relue. */
+    double start_position_z_m[3];      /**< +0x050, Position de départ recopiée trois fois, jamais relue. */
+    double position_x_m;               /**< +0x068, Position. */
+    double position_z_m;               /**< +0x070, Position. */
+    double velocity_x_mps;             /**< +0x078, Vitesse. */
+    double velocity_z_mps;             /**< +0x080, Vitesse. */
+    double unused_cleared_a;           /**< +0x088, Remis à 0 au départ, jamais lu par le code connu. */
+    double unused_cleared_b;           /**< +0x090, Remis à 0 au départ, jamais lu par le code connu. */
+    double forward_speed_mps;          /**< +0x098, Vitesse dans l'axe du cap (signée). */
+    double lateral_speed_mps;          /**< +0x0A0, Vitesse perpendiculaire au cap. */
+    long is_drive_limited;             /**< +0x0A8, 1 quand la poussée dépasse l'adhérence (patinage). */
+    double steering_rad;               /**< +0x0AC, Braquage des roues avant. */
+    double slope_forward_rad;          /**< +0x0B4, Pente dans l'axe de la voiture (tangage du FtSimCar). */
+    double slope_side_rad;             /**< +0x0BC, Pente latérale (roulis du FtSimCar). */
+    double grip_coefficient;           /**< +0x0C4, Adhérence : adhérence de la voiture x poids du sol. */
+    double friction_coefficient;       /**< +0x0CC, Frottement latéral, même calcul. */
+    long is_sliding;                   /**< +0x0D4, 1 : la voiture glisse (frein à main, turbo, poussée forte). */
+    double drive_force;                /**< +0x0D8, Poussée du moteur (négative pour freiner). */
+    double grip_force;                 /**< +0x0E0, Adhérence disponible : coefficient x masse x g x pente. */
+    double friction_force;             /**< +0x0E8, Frottement disponible. */
+    double corner_local_x_m[4];        /**< +0x0F0, Coins de la caisse dans le repère du corps. */
+    double corner_local_z_m[4];        /**< +0x110, Coins de la caisse dans le repère du corps. */
+    double unused_set_to_4;            /**< +0x130, 4 au départ, jamais lu par le code connu. */
+    FtSimPlanarPoint corners_m[4];     /**< +0x138, Coins de la caisse dans le monde. */
+    FtSimPlanarPoint scaled_corners_m[4]; /**< +0x178, Coins écartés de probe_spread, pour les chocs. */
+    double impact_speed;               /**< +0x1B8, Vitesse du dernier choc entre voitures (sons, débris). */
+    double impact_x_m;                 /**< +0x1C0, Point du dernier choc. */
+    double impact_z_m;                 /**< +0x1C8, Point du dernier choc. */
+} FtSimCarBody;
+
+/**
+ * Caméra qui suit une voiture : 0xC8 octets, un enregistrement par voiture.
+ *
+ * Origine : enregistrements alloués par ft_sim_initialize_car_cameras (0x0041E730), pointés par
+ * g_sim_car_camera_base (0x00563DB8) ; suivis à chaque pas par
+ * ft_sim_update_car_camera (0x0043CA20). Les angles en dixièmes de degré suivent la
+ * convention du moteur de rendu (3600 pour un tour).
+ */
+typedef struct FtSimCarCamera {
+    double height;                     /**< +0x000, Hauteur de la caméra, au moins 200 au-dessus de la voiture. */
+    double yaw_rad;                    /**< +0x008, Cap de la caméra, rapproché du cap de la voiture. */
+    uint8_t unidentified_after_yaw_rad[24]; /**< +0x010, Jamais lu ni écrit par le code connu. */
+    double rear_yaw_rad;               /**< +0x028, Cap de la vue arrière, rapproché du cap + pi. */
+    double recovery_tilt_tenth_deg;    /**< +0x030, Inclinaison ajoutée pendant une remise en piste (vers 150). */
+    double extra_height;               /**< +0x038, Ajouté à la hauteur au rendu (0). */
+    double base_pitch_tenth_deg;       /**< +0x040, Inclinaison de base (420). */
+    double pitch_tenth_deg;            /**< +0x048, Inclinaison suivant la pente et la hauteur (450 au départ). */
+    long height_above_car;             /**< +0x050, Hauteur visée au-dessus de la voiture (400). */
+    long distance;                     /**< +0x054, Distance derrière la voiture, raccourcie dans les virages. */
+    long projection_scale_x;           /**< +0x058, Échelle de projection horizontale du rendu (200). */
+    long projection_scale_y;           /**< +0x05C, Échelle de projection verticale du rendu (164). */
+    double depth_bias;                 /**< +0x060, Décalage de profondeur du rendu (25). */
+    double yaw_tenth_deg;              /**< +0x068, yaw_rad converti pour le rendu. */
+    double rear_yaw_tenth_deg;         /**< +0x070, rear_yaw_rad converti pour le rendu. */
+    double chase_x;                    /**< +0x078, Position de la vue de poursuite (derrière la voiture). */
+    double chase_y;                    /**< +0x080, Hauteur de la voiture, recopiée. */
+    double chase_z;                    /**< +0x088, Position de la vue de poursuite. */
+    double rear_view_x;                /**< +0x090, Position de la vue arrière (devant la voiture). */
+    double rear_view_y;                /**< +0x098, Hauteur de la voiture, recopiée. */
+    double rear_view_z;                /**< +0x0A0, Position de la vue arrière. */
+    double target_yaw_rad;             /**< +0x0A8, Cap de la voiture, visé par yaw_rad. */
+    double target_pitch_rad;           /**< +0x0B0, Tangage de la voiture, ajouté à l'inclinaison. */
+    double target_rear_yaw_rad;        /**< +0x0B8, Cap de la voiture + pi, visé par rear_yaw_rad. */
+    double terrain_height_offset;      /**< +0x0C0, Décalage de hauteur selon le genre du segment de piste. */
+} FtSimCarCamera;
+
+/**
+ * Un participant de la course : joueur ou voiture de l'ordinateur, 0x4C octets.
+ *
+ * Origine : enregistrements pointés par g_race_participant_base (0x00552FFC), remplis au chargement
+ * de la course d'après les réglages (FtSettings) ; même index que la voiture.
+ */
+typedef struct FtSimRaceParticipant {
+    long vehicle_model;                /**< +0x00, Modèle de voiture, 0 à 10. */
+    long driver_kind;                  /**< +0x04, 0 joueur sur cette machine, 1 ordinateur, 2 joueur distant. */
+    long control_device;               /**< +0x08, 0 clavier, 1 et 2 manette analogique, 3 boutons. */
+    long is_automatic_gearbox;         /**< +0x0C, 1 : boîte automatique. */
+    long gear_change_frames;           /**< +0x10, Boîte automatique : pas passés dans l'état voulu. */
+    long gear_change_delay;            /**< +0x14, Boîte automatique : pas à attendre avant de changer. */
+    long has_auto_accelerate;          /**< +0x18, 1 : accélération automatique sans frein. */
+    unsigned char key_bindings[8];     /**< +0x1C, Touches du joueur, dans l'ordre des réglages. */
+    long last_key;                     /**< +0x24, Dernière touche de braquage appuyée. */
+    long previous_last_key;            /**< +0x28, Dernière touche au pas précédent. */
+    long viewport_left;                /**< +0x2C, Fenêtre d'affichage du joueur. */
+    long viewport_top;                 /**< +0x30, Fenêtre d'affichage du joueur. */
+    long viewport_right;               /**< +0x34, Fenêtre d'affichage du joueur. */
+    long viewport_bottom;              /**< +0x38, Fenêtre d'affichage du joueur. */
+    char name[16];                     /**< +0x3C, Nom affiché. */
+} FtSimRaceParticipant;
 
 #pragma pack(pop)
 
+
+typedef char FtSimCarBodySizeCheck[(sizeof(FtSimCarBody) == 0x1D0) ? 1 : -1];
+typedef char FtSimCarBodySteeringCheck[(offsetof(FtSimCarBody, steering_rad) == 0xAC) ? 1 : -1];
+typedef char FtSimCarCameraSizeCheck[(sizeof(FtSimCarCamera) == 0xC8) ? 1 : -1];
+typedef char FtSimRaceParticipantSizeCheck[(sizeof(FtSimRaceParticipant) == 0x4C) ? 1 : -1];
 
 #endif /* FUNTRACKS_CAR_H */

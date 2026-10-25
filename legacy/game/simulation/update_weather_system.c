@@ -22,19 +22,19 @@ void ft_sim_update_weather_system(void)
     if (FT_WEATHER_SYSTEM_UPDATE_ACTIVE_CAR_COUNT <= 0) goto update_weather_object;
 per_car_loop:
     car = &FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS[FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX];
-    if (car->rollover_frames == 0) {
-        car->body_pitch_tenth_deg = ((car->pitch_rad * 57.295779513082195 + car->body_pitch_tilt_deg) * 10.0 - car->body_pitch_tenth_deg) * 0.25 + car->body_pitch_tenth_deg;
-        wrapped_value = fmod((FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS[FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX].roll_rad * 57.295779513082195 + FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS[FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX].body_roll_tilt_deg) * 10.0 - FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS[FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX].body_roll_tenth_deg, 3600.0);
+    if (car->flip_frames == 0) {
+        car->body_roll_tenth_deg = ((car->roll_rad * 57.295779513082195 + car->body_roll_tilt_deg) * 10.0 - car->body_roll_tenth_deg) * 0.25 + car->body_roll_tenth_deg;
+        wrapped_value = fmod((FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS[FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX].pitch_rad * 57.295779513082195 + FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS[FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX].body_pitch_tilt_deg) * 10.0 - FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS[FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX].body_pitch_tenth_deg, 3600.0);
         car = &FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS[FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX];
         if (wrapped_value > 1800.0) {
             do { wrapped_value -= 3600.0; } while (wrapped_value > 1800.0);
         }
         while (wrapped_value < (-1800.0)) wrapped_value += 3600.0;
-        car->body_roll_tenth_deg = wrapped_value * 0.25 + car->body_roll_tenth_deg;
+        car->body_pitch_tenth_deg = wrapped_value * 0.25 + car->body_pitch_tenth_deg;
     } else {
-        car->body_pitch_tenth_deg = (car->pitch_rad * 57.295779513082195) * 10.0;
-        car = &FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS[FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX];
         car->body_roll_tenth_deg = (car->roll_rad * 57.295779513082195) * 10.0;
+        car = &FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS[FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX];
+        car->body_pitch_tenth_deg = (car->pitch_rad * 57.295779513082195) * 10.0;
     }
     ft_sim_spawn_weather_dynamic_objects();
     field_60c = &FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS[FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX].weather_values[0];

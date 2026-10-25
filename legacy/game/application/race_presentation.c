@@ -23,7 +23,7 @@ extern long g_graphics_mode_selection;
 #define FT_FRAME_PTR(a) ((unsigned char *)(uintptr_t)(a))
 #define FT_FRAME_CARS FT_FRAME_PTR(g_car_state_base)
 #define FT_FRAME_CAR(i) (FT_FRAME_CARS+(i)*18508)
-#define FT_FRAME_AUX(i) (FT_FRAME_PTR(g_car_auxiliary_state_base)+(i)*200)
+#define FT_FRAME_AUX(i) (FT_FRAME_PTR(g_sim_car_camera_base)+(i)*200)
 #define FT_FRAME_PART(i) (((FtRaceFrameParticipantPartial *)(uintptr_t)g_race_participant_base)+(i))
 #define FT_FRAME_RENDERER FT_FRAME_PTR(g_world_renderer_state)
 #define FT_FRAME_PIXEL_BUFFER FT_FRAME_PTR(g_frame_buffer)

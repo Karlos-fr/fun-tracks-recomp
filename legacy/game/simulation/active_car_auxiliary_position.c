@@ -3,4 +3,4 @@
 #include "simulation/car_simulation_runtime.h"
 
 /* Origine : 0x00563DB8 g_FtCarAuxiliaryStateBase. */
-FtAddress32 g_car_auxiliary_state_base;
+FtAddress32 g_sim_car_camera_base;

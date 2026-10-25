@@ -119,8 +119,8 @@ void ft_sim_update_car_race_state(long car_index)
     long participant_index;
     long motion_stride_index;
     int setup_index;
-    FtRaceParticipantPartial *participant;
-    FtCarMotionPartial *motion;
+    FtSimRaceParticipant *participant;
+    FtSimCarBody *motion;
     FtSimCar *scan_car;
     long effect_count;
     char message_text[100];
@@ -998,22 +998,22 @@ void ft_sim_update_car_race_state(long car_index)
             participant_offset = car_index + car_index * 8;
             participant_offset = car_index + participant_offset * 2;
             participant_offset = participant_offset * 4;
-            participant = (FtRaceParticipantPartial *)(void *)
+            participant = (FtSimRaceParticipant *)(void *)
                 ((unsigned char *)(void *)g_race_participant_base + participant_offset);
-            participant_index = participant->field_00;
-            if (participant->field_04 != 1) {
+            participant_index = participant->vehicle_model;
+            if (participant->driver_kind != 1) {
                 motion_stride_index = car_index * 8;
                 motion_stride_index = motion_stride_index - car_index;
                 motion_stride_index = car_index + motion_stride_index * 4;
                 motion_offset = motion_stride_index << 4;
-                motion = (FtCarMotionPartial *)(void *)
+                motion = (FtSimCarBody *)(void *)
                     ((unsigned char *)(void *)g_car_motion_base + motion_offset);
-                FT_CAR_STATE_MOTION_CAR_MOTION_AT_OFFSET(motion_offset)->field_0c4 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->grip *
+                FT_CAR_STATE_MOTION_CAR_MOTION_AT_OFFSET(motion_offset)->grip_coefficient = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->grip *
                     FT_CAR_STATE_MOTION_TABLE_DOUBLE(g_FtObservedInitializedBlock_00492348,
-                                    FT_CAR_STATE_MOTION_RACE_PARTICIPANT_AT_OFFSET(participant_offset)->field_00);
-                FT_CAR_STATE_MOTION_CAR_MOTION_AT_OFFSET(motion_offset)->field_0cc = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->grip *
+                                    FT_CAR_STATE_MOTION_RACE_PARTICIPANT_AT_OFFSET(participant_offset)->vehicle_model);
+                FT_CAR_STATE_MOTION_CAR_MOTION_AT_OFFSET(motion_offset)->friction_coefficient = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->grip *
                     FT_CAR_STATE_MOTION_TABLE_DOUBLE(g_FtObservedInitializedBlock_00492348,
-                                    FT_CAR_STATE_MOTION_RACE_PARTICIPANT_AT_OFFSET(participant_offset)->field_00) *
+                                    FT_CAR_STATE_MOTION_RACE_PARTICIPANT_AT_OFFSET(participant_offset)->vehicle_model) *
                     FT_CAR_STATE_MOTION_TABLE_DOUBLE(g_FtObservedInitializedBlock_004929F8,
                                     g_sim_opponent_configuration_index);
             } else {
@@ -1021,12 +1021,12 @@ void ft_sim_update_car_race_state(long car_index)
                 motion_stride_index = motion_stride_index - car_index;
                 motion_stride_index = car_index + motion_stride_index * 4;
                 motion_offset = motion_stride_index << 4;
-                motion = (FtCarMotionPartial *)(void *)
+                motion = (FtSimCarBody *)(void *)
                     ((unsigned char *)(void *)g_car_motion_base + motion_offset);
-                FT_CAR_STATE_MOTION_CAR_MOTION_AT_OFFSET(motion_offset)->field_0c4 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->grip *
+                FT_CAR_STATE_MOTION_CAR_MOTION_AT_OFFSET(motion_offset)->grip_coefficient = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->grip *
                     FT_CAR_STATE_MOTION_TABLE_DOUBLE(g_FtObservedAbsoluteData_004923A0, 0);
-                setup_index = g_sim_vehicle_setup_lookup_table[FT_CAR_STATE_MOTION_RACE_PARTICIPANT_AT_OFFSET(participant_offset)->field_00];
-                FT_CAR_STATE_MOTION_CAR_MOTION_AT_OFFSET(motion_offset)->field_0cc = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->grip *
+                setup_index = g_sim_vehicle_setup_lookup_table[FT_CAR_STATE_MOTION_RACE_PARTICIPANT_AT_OFFSET(participant_offset)->vehicle_model];
+                FT_CAR_STATE_MOTION_CAR_MOTION_AT_OFFSET(motion_offset)->friction_coefficient = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->grip *
                     FT_CAR_STATE_MOTION_TABLE_DOUBLE(g_FtObservedInitializedBlock_00499928,
                                     setup_index + g_sim_opponent_configuration_index * 11) *
                     FT_CAR_STATE_MOTION_TABLE_DOUBLE(g_FtObservedAbsoluteData_004923A0, 0);
@@ -1084,11 +1084,11 @@ void ft_sim_update_car_race_state(long car_index)
         }
 
         transition_value_c4 = asin(slope_ratio);
-        if (transition_value_c4 - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->roll_rad > 0.1) {
-            transition_value_c4 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->roll_rad + 0.1;
+        if (transition_value_c4 - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pitch_rad > 0.1) {
+            transition_value_c4 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pitch_rad + 0.1;
         }
-        if (transition_value_c4 - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->roll_rad < -0.1) {
-            transition_value_c4 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->roll_rad - 0.1;
+        if (transition_value_c4 - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pitch_rad < -0.1) {
+            transition_value_c4 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pitch_rad - 0.1;
         }
 
         motion_ratio = fabs(FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->body_corner_z[0] - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->body_corner_z[1]);
@@ -1103,15 +1103,15 @@ void ft_sim_update_car_race_state(long car_index)
         }
 
         angle_108 = asin(slope_ratio * (-0.6));
-        if (angle_108 - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pitch_rad > 0.1) {
-            angle_108 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pitch_rad + 0.1;
+        if (angle_108 - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->roll_rad > 0.1) {
+            angle_108 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->roll_rad + 0.1;
         }
-        if (angle_108 - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pitch_rad < -0.1) {
-            angle_108 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pitch_rad - 0.1;
+        if (angle_108 - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->roll_rad < -0.1) {
+            angle_108 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->roll_rad - 0.1;
         }
     } else {
-        angle_108 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pitch_rad;
-        transition_value_c4 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->roll_rad;
+        angle_108 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->roll_rad;
+        transition_value_c4 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pitch_rad;
     }
 
     /* Bloc 17 debut: appliquer les doubles courants et precedents. */
@@ -1128,30 +1128,30 @@ void ft_sim_update_car_race_state(long car_index)
     FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->previous_uses_close_probes = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->uses_close_probes;
 
     if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_airborne == 0) {
-        if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->rollover_frames == 0) {
-            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pitch_rad = angle_108;
-            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->roll_rad = transition_value_c4;
+        if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->flip_frames == 0) {
+            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->roll_rad = angle_108;
+            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pitch_rad = transition_value_c4;
             goto after_field_554_transition;
         }
     }
 
-    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->rollover_frames > 0) {
-        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->rollover_frames++;
-        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->roll_rad = fmod((double)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->rollover_frames * 0.078,
+    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->flip_frames > 0) {
+        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->flip_frames++;
+        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pitch_rad = fmod((double)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->flip_frames * 0.078,
                               6.2831853071796);
-        if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->rollover_frames > 80) {
-            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->body_pitch_tenth_deg = (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pitch_rad * 57.295779513082195) *
+        if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->flip_frames > 80) {
+            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->body_roll_tenth_deg = (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->roll_rad * 57.295779513082195) *
                 10.0;
             /* L'original écrit les deux mots du double à zéro, un par un. */
-            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->body_roll_tenth_deg = 0.0;
-            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->roll_rad = 0.0;
-            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->rollover_frames = 0;
+            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->body_pitch_tenth_deg = 0.0;
+            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pitch_rad = 0.0;
+            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->flip_frames = 0;
         }
         goto after_field_554_transition;
     }
 
-    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->roll_rad < 0.78539816339745) {
-        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->roll_rad = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->roll_rate_rad + FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->roll_rad;
+    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pitch_rad < 0.78539816339745) {
+        FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pitch_rad = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->airborne_pitch_rate_rad + FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pitch_rad;
     }
 
 after_field_554_transition:
@@ -1215,10 +1215,10 @@ after_contact_effect_command:
         goto after_surface_effect_phase_a;
     }
 
-    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_airborne != 0 || FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->rollover_frames != 0) {
+    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_airborne != 0 || FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->flip_frames != 0) {
         goto after_surface_effect_phase_a;
     }
-    FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->rollover_frames = 1;
+    FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->flip_frames = 1;
     FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->velocity_y = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->velocity_y - 8.0;
     if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->velocity_y < -10.0) {
         FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->velocity_y = -10.0;
@@ -1334,9 +1334,9 @@ bloc21_enter_mesh_state:
     participant_offset = car_index + car_index * 8;
     participant_offset = car_index + participant_offset * 2;
     participant_offset = participant_offset * 4;
-    participant = (FtRaceParticipantPartial *)(void *)
+    participant = (FtSimRaceParticipant *)(void *)
         ((unsigned char *)(void *)g_race_participant_base + participant_offset);
-    if (participant->field_04 != 2 || car_index == 0) {
+    if (participant->driver_kind != 2 || car_index == 0) {
         FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_flattening_locked = 1;
     }
     FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->flattened_frames = 1;
@@ -1399,16 +1399,16 @@ bloc21_after_scan_nearby_cars:
         participant_offset = car_index + car_index * 8;
         participant_offset = car_index + participant_offset * 2;
         participant_offset = participant_offset * 4;
-        participant = (FtRaceParticipantPartial *)(void *)
+        participant = (FtSimRaceParticipant *)(void *)
             ((unsigned char *)(void *)g_race_participant_base + participant_offset);
-        if (participant->field_04 != 2 || car_index == 0) {
+        if (participant->driver_kind != 2 || car_index == 0) {
             FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_flattening_locked = 0;
         }
 
         if (ft_scene_initialize_spatial_object(
                 (void *)(g_car_world_object_base + car_index * 32),
                 (void *)((FtAddress32 *)(void *)&g_car_mesh_asset_table_anchor)
-                    [FT_CAR_STATE_MOTION_RACE_PARTICIPANT_AT_OFFSET(participant_offset)->field_00],
+                    [FT_CAR_STATE_MOTION_RACE_PARTICIPANT_AT_OFFSET(participant_offset)->vehicle_model],
                 1,
                 (unsigned short)(car_index + 100),
                 0,
@@ -1424,7 +1424,7 @@ bloc21_after_scan_nearby_cars:
             ((g_FtObservedAbsoluteData_005537D0 + 8) + car_index * 0x2080);
 
 bloc21_lane_copy_loop:
-        table_index = lane_index + participant->field_00 * 4;
+        table_index = lane_index + participant->vehicle_model * 4;
         source_words = (long *)(void *)
             ((FtAddress32 *)(void *)&g_ghost_wheel_mesh_table_anchor)[table_index];
         table_count = FT_CAR_STATE_MOTION_WHEEL_MESH_COUNTS[table_index * 3];
@@ -1436,14 +1436,14 @@ bloc21_lane_copy_loop:
 
 bloc21_inner_copy_loop:
         destination_words[copy_step * 3] =
-            ((long *)(void *)&g_FtObservedAbsoluteData_005533B0)[lane_index + participant->field_00 * 4] +
+            ((long *)(void *)&g_FtObservedAbsoluteData_005533B0)[lane_index + participant->vehicle_model * 4] +
             source_words[copy_step * 3];
         destination_words[copy_step * 3 + 1] = source_words[copy_step * 3 + 1];
         destination_words[copy_step * 3 + 2] =
-            ((long *)(void *)&g_FtObservedAbsoluteData_00553300)[lane_index + participant->field_00 * 4] +
+            ((long *)(void *)&g_FtObservedAbsoluteData_00553300)[lane_index + participant->vehicle_model * 4] +
             source_words[copy_step * 3 + 2];
         copy_step++;
-        if (FT_CAR_STATE_MOTION_WHEEL_MESH_COUNTS[(lane_index + participant->field_00 * 4) * 3] >
+        if (FT_CAR_STATE_MOTION_WHEEL_MESH_COUNTS[(lane_index + participant->vehicle_model * 4) * 3] >
                 copy_step) {
             goto bloc21_inner_copy_loop;
         }
@@ -1548,7 +1548,7 @@ void ft_sim_rebuild_car_mesh(long car_index)
     FtAddress32 object_base;
 
     source = (FtCarMeshAssetPartial *)(uintptr_t)
-        FT_CAR_STATE_MOTION_MESH_ASSET_TABLE[FT_CAR_STATE_MOTION_MESH_PARTICIPANTS[car_index].mesh_asset_index_00];
+        FT_CAR_STATE_MOTION_MESH_ASSET_TABLE[FT_CAR_STATE_MOTION_MESH_PARTICIPANTS[car_index].vehicle_model];
 
     for (word_count = 0;
             word_count < source->vertex_count_00 * 3 +

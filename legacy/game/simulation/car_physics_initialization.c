@@ -19,7 +19,7 @@ double g_car_physics_accumulator2;
 #define FT_ARENA_ALLOCATED_BYTES g_FtArenaAllocatedByteCountByOffset494960
 #define FT_MAIN_MEMORY_ARENA g_FtMainMemoryArenaByOffset55307C
 #define FT_ACTIVE_CAR_COUNT g_sim_active_car_count
-#define FT_CAR_AUXILIARY_BASE g_car_auxiliary_state_base
+#define FT_CAR_AUXILIARY_BASE g_sim_car_camera_base
 #define FT_CAR_STATE_BASE g_car_state_base
 #define FT_WORLD_REFERENCE_0 g_dynamic_world_reference_position0
 #define FT_WORLD_REFERENCE_1 g_dynamic_world_reference_position1
@@ -29,14 +29,14 @@ double g_car_physics_accumulator2;
 #define FT_PHYSICS_ACCUMULATOR_2 g_car_physics_accumulator2
 #define FT_DISTANCE_GATE_FLAG g_dynamic_world_object_distance_gate_flag
 #define FT_AUXILIARY_AT(byte_offset) \
-    (*(FtInitialCarAuxiliaryState *)((uint8_t *)(uintptr_t) \
+    (*(FtSimCarCamera *)((uint8_t *)(uintptr_t) \
         FT_CAR_AUXILIARY_BASE + (byte_offset)))
 #define FT_CAR_AT(byte_offset) \
     (*(FtSimCar *)((uint8_t *)(uintptr_t) \
         FT_CAR_STATE_BASE + (byte_offset)))
 
-// FUNCTION: FUNWIN 0x0041E730
-void InitializeCarPhysicsByOffset41E730(void)
+/* Origine : 0x0041E730 InitializeCarPhysicsByOffset41E730. */
+void ft_sim_initialize_car_cameras(void)
 {
     int32_t auxiliary_offset;
     int32_t car_state_offset;
@@ -58,39 +58,39 @@ void InitializeCarPhysicsByOffset41E730(void)
         car_state_offset = 0;
         auxiliary_offset = 0;
         do {
-            FT_AUXILIARY_AT(auxiliary_offset).projection_distance_50 = 400;
-            FT_AUXILIARY_AT(auxiliary_offset).projection_distance_54 = 400;
-            FT_AUXILIARY_AT(auxiliary_offset).limit_40 = 420.0;
-            FT_AUXILIARY_AT(auxiliary_offset).limit_48 = 450.0;
-            FT_AUXILIARY_AT(auxiliary_offset).elevated_position_00 =
+            FT_AUXILIARY_AT(auxiliary_offset).height_above_car = 400;
+            FT_AUXILIARY_AT(auxiliary_offset).distance = 400;
+            FT_AUXILIARY_AT(auxiliary_offset).base_pitch_tenth_deg = 420.0;
+            FT_AUXILIARY_AT(auxiliary_offset).pitch_tenth_deg = 450.0;
+            FT_AUXILIARY_AT(auxiliary_offset).height =
                 FT_CAR_AT(car_state_offset).position_y +
                 FT_INITIAL_HEIGHT_OFFSET;
-            FT_AUXILIARY_AT(auxiliary_offset).heading_08 =
+            FT_AUXILIARY_AT(auxiliary_offset).yaw_rad =
                 FT_CAR_AT(car_state_offset).heading_rad;
-            FT_AUXILIARY_AT(auxiliary_offset).value_58 = 200;
-            FT_AUXILIARY_AT(auxiliary_offset).value_5c = 164;
-            FT_AUXILIARY_AT(auxiliary_offset).value_60 = 25.0;
-            FT_AUXILIARY_AT(auxiliary_offset).value_38 = 0.0;
-            FT_AUXILIARY_AT(auxiliary_offset).value_c0 = 0.0;
+            FT_AUXILIARY_AT(auxiliary_offset).projection_scale_x = 200;
+            FT_AUXILIARY_AT(auxiliary_offset).projection_scale_y = 164;
+            FT_AUXILIARY_AT(auxiliary_offset).depth_bias = 25.0;
+            FT_AUXILIARY_AT(auxiliary_offset).extra_height = 0.0;
+            FT_AUXILIARY_AT(auxiliary_offset).terrain_height_offset = 0.0;
 
-            FT_AUXILIARY_AT(auxiliary_offset).projected_position_78 =
+            FT_AUXILIARY_AT(auxiliary_offset).chase_x =
                 (double)FT_AUXILIARY_AT(auxiliary_offset)
-                    .projection_distance_54 *
-                    cos(FT_AUXILIARY_AT(auxiliary_offset).heading_08) *
+                    .distance *
+                    cos(FT_AUXILIARY_AT(auxiliary_offset).yaw_rad) *
                     FT_PROJECTION_SCALE +
                 FT_CAR_AT(car_state_offset).position_x;
-            FT_AUXILIARY_AT(auxiliary_offset).source_position_80 =
+            FT_AUXILIARY_AT(auxiliary_offset).chase_y =
                 FT_CAR_AT(car_state_offset).position_y;
-            FT_AUXILIARY_AT(auxiliary_offset).projected_position_88 =
+            FT_AUXILIARY_AT(auxiliary_offset).chase_z =
                 (double)FT_AUXILIARY_AT(auxiliary_offset)
-                    .projection_distance_54 *
-                    sin(FT_AUXILIARY_AT(auxiliary_offset).heading_08) *
+                    .distance *
+                    sin(FT_AUXILIARY_AT(auxiliary_offset).yaw_rad) *
                     FT_PROJECTION_SCALE +
                 FT_CAR_AT(car_state_offset).position_z;
-            FT_AUXILIARY_AT(auxiliary_offset).copied_heading_a8 =
+            FT_AUXILIARY_AT(auxiliary_offset).target_yaw_rad =
                 FT_CAR_AT(car_state_offset).heading_rad;
-            FT_AUXILIARY_AT(auxiliary_offset).copied_direction_b0 =
-                FT_CAR_AT(car_state_offset).roll_rad;
+            FT_AUXILIARY_AT(auxiliary_offset).target_pitch_rad =
+                FT_CAR_AT(car_state_offset).pitch_rad;
 
             car_state_offset += FT_CAR_STATE_SIZE;
             auxiliary_offset += FT_CAR_AUXILIARY_STATE_SIZE;

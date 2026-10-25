@@ -36,7 +36,7 @@ static __inline double FtScaleRaceTimeToMinutes(double elapsed_seconds)
     ((FtRaceParticipant40960 *)(void *)(g_race_participant_base + \
         (long)(index_) * FT_VIEW_PARTICIPANT_STRIDE))
 #define FT_VIEW_CAR_AUXILIARY(index_) \
-    ((FtCarAuxiliaryState40960 *)(void *)(g_car_auxiliary_state_base + \
+    ((FtCarAuxiliaryState40960 *)(void *)(g_sim_car_camera_base + \
         (long)(index_) * FT_VIEW_CAR_AUXILIARY_STRIDE))
 #define FT_VIEW_CAR_STATE(index_) \
     ((FtCarState40960 *)(void *)(g_car_state_base + \
@@ -131,11 +131,11 @@ void ft_app_update_race_hud_and_car_viewport_effects(long car_index, void *unuse
     (void)unused_context;
 
     auxiliary_offset = car_index * FT_VIEW_CAR_AUXILIARY_STRIDE;
-    auxiliary = (FtCarAuxiliaryState40960 *)(g_car_auxiliary_state_base + auxiliary_offset);
+    auxiliary = (FtCarAuxiliaryState40960 *)(g_sim_car_camera_base + auxiliary_offset);
     if (auxiliary->field_38 != 0.0 && g_game_paused != 1) {
         if ((double)ft_math_draw_random_unit() >= 0.5) {
             auxiliary = (FtCarAuxiliaryState40960 *)(void *)
-                (g_car_auxiliary_state_base + auxiliary_offset);
+                (g_sim_car_camera_base + auxiliary_offset);
             jitter = auxiliary->field_38 * 0.04;
             participant_offset = ((car_index + car_index * 8) * 2 + car_index) * 4;
             participant = (FtRaceParticipant40960 *)(void *)
@@ -146,7 +146,7 @@ void ft_app_update_race_hud_and_car_viewport_effects(long car_index, void *unuse
                 jitter);
         } else {
             auxiliary = (FtCarAuxiliaryState40960 *)(void *)
-                (g_car_auxiliary_state_base + auxiliary_offset);
+                (g_sim_car_camera_base + auxiliary_offset);
             jitter = auxiliary->field_38 * (-0.04);
             participant_offset = ((car_index + car_index * 8) * 2 + car_index) * 4;
             participant = (FtRaceParticipant40960 *)(void *)

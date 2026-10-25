@@ -26,7 +26,7 @@ typedef struct FtLevelInfo { int32_t unknown00, palette_factor; } FtLevelInfo;
 typedef char AuxSize[(sizeof(FtRenderAuxRecord)==0xc8)?1:-1];
 extern int32_t g_graphics_width;
 extern int32_t g_sim_active_car_count;
-extern FtAddress32 g_car_auxiliary_state_base;
+extern FtAddress32 g_sim_car_camera_base;
 extern int32_t g_FtInitializationStatusByOffset54F970;
 extern char g_graphics_error_buffer_anchor[256];
 extern int32_t g_FtRaceModeByOffset55306C;

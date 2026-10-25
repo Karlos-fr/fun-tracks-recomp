@@ -395,7 +395,7 @@ void ft_sim_update_dynamic_world_object_type3(void *object_record, long object_i
         /* The base is fetched after the random call in the original.
          * Explicit grouping keeps MSVC 4.2 from multiplying the constant first. */
         curve = ft_math_draw_random_unit();
-        FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_D42ED((unsigned char *)(uintptr_t)g_car_auxiliary_state_base + car_index * 200,
+        FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_D42ED((unsigned char *)(uintptr_t)g_sim_car_camera_base + car_index * 200,
             0x38) = (curve * (20 - mode)) * 25.0;
     }
     if (lifetime - mode == 20 && flags == 1) {

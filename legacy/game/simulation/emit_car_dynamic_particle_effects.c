@@ -69,9 +69,9 @@ void EmitCarDynamicParticleEffects(int32_t car_index)
         converted = (int32_t)((double)ft_math_draw_random_unit() * 30.0 - 15.0);
         ((FtCarParticleCommandPartial *)g_FtDynamicEffectCommand)->field_44 = converted;
         car = (FtSimCar *)((uint8_t *)g_car_state_base + car_offset);
-        command->field_48 = (int32_t)(car->pitch_rad * 572.957795130822);
+        command->field_48 = (int32_t)(car->roll_rad * 572.957795130822);
         command->field_4c = (int32_t)(car->heading_rad * 572.957795130822);
-        command->field_50 = (int32_t)(car->roll_rad * 572.957795130822);
+        command->field_50 = (int32_t)(car->pitch_rad * 572.957795130822);
         command->field_58 = 14;
         command->field_54 = 0;
         ft_sim_insert_dynamic_world_object((const int32_t *)command);
@@ -116,9 +116,9 @@ void EmitCarDynamicParticleEffects(int32_t car_index)
         converted = (int32_t)((double)ft_math_draw_random_unit() * 50.0 - 25.0);
         car = (FtSimCar *)((uint8_t *)g_car_state_base + car_offset);
         command->field_44 = converted;
-        command->field_48 = (int32_t)(car->pitch_rad * 572.957795130822);
+        command->field_48 = (int32_t)(car->roll_rad * 572.957795130822);
         command->field_4c = (int32_t)(car->heading_rad * 572.957795130822);
-        command->field_50 = (int32_t)(car->roll_rad * 572.957795130822);
+        command->field_50 = (int32_t)(car->pitch_rad * 572.957795130822);
         command->field_58 = 25;
         command->field_54 = 0;
         ft_sim_insert_dynamic_world_object((const int32_t *)command);
@@ -141,7 +141,7 @@ void ft_sim_update_active_car_drive_response(long control_value)
     double output;
     double ratio;
     double control;
-    FtDriveResponseParticipantPartial *participant;
+    FtSimRaceParticipant *participant;
     long parameter_index;
     int car_offset;
 
@@ -155,11 +155,11 @@ void ft_sim_update_active_car_drive_response(long control_value)
     /* This initialization point preserves the split immediate stores of 0.3. */
     ratio = 0.3;
     participant = &FT_ACTIVE_CAR_DRIVE_RESPONSE_DRIVE_PARTICIPANTS[FT_ACTIVE_CAR_DRIVE_RESPONSE_ACTIVE_PARTICIPANT_INDEX];
-    parameter_index = participant->vehicle_parameter_index_00;
+    parameter_index = participant->vehicle_model;
     divisor = (double)FT_ACTIVE_CAR_DRIVE_RESPONSE_DRIVE_STEP_COUNTS[parameter_index];
 
     /* The integer input is consumed; reuse it for the captured control mode. */
-    control_value = participant->control_mode_04;
+    control_value = participant->driver_kind;
     if (control_value != 1) {
         car_offset = FT_ACTIVE_CAR_DRIVE_RESPONSE_ACTIVE_PARTICIPANT_INDEX * FT_ACTIVE_CAR_DRIVE_RESPONSE_CAR_STATE_STRIDE;
         response_state = (double *)(g_car_state_base + car_offset + 280);
@@ -190,7 +190,7 @@ void ft_sim_update_active_car_drive_response(long control_value)
     }
 
     if (control_value != 1 &&
-        participant->response_state_08 <= 0) {
+        participant->control_device <= 0) {
         response_state = (double *)(g_car_motion_base + FT_ACTIVE_CAR_DRIVE_RESPONSE_ACTIVE_PARTICIPANT_INDEX * FT_ACTIVE_CAR_DRIVE_RESPONSE_CAR_MOTION_STRIDE + 172);
         *response_state +=
             (output - *response_state) / divisor;
@@ -206,14 +206,14 @@ void ft_sim_update_active_car_drive_response(long control_value)
 /* Origine : 0x00444F40 UpdateCarDirectionState. */
 void ft_sim_update_car_direction_state(int32_t car_index)
 {
-    FtRaceParticipantDirectionPartial *participant;
+    FtSimRaceParticipant *participant;
     int16_t threshold_b;
     int32_t table_index;
     int32_t next_state;
     int32_t counter;
     int32_t threshold;
 
-    table_index = abs((int32_t)(FT_CAR_DIRECTION_STATE_DIRECTION_MOTION[car_index].direction_speed_98 *
+    table_index = abs((int32_t)(FT_CAR_DIRECTION_STATE_DIRECTION_MOTION[car_index].forward_speed_mps *
         3.6));
     if (table_index > 199) {
         table_index = 199;
@@ -234,16 +234,16 @@ void ft_sim_update_car_direction_state(int32_t car_index)
     }
 
     if (FT_CAR_DIRECTION_STATE_DIRECTION_STATE[car_index].gear != next_state) {
-        ++FT_CAR_DIRECTION_STATE_DIRECTION_PARTICIPANT[car_index].direction_change_counter_10;
+        ++FT_CAR_DIRECTION_STATE_DIRECTION_PARTICIPANT[car_index].gear_change_frames;
     } else {
-        FT_CAR_DIRECTION_STATE_DIRECTION_PARTICIPANT[car_index].direction_change_counter_10 = 0;
+        FT_CAR_DIRECTION_STATE_DIRECTION_PARTICIPANT[car_index].gear_change_frames = 0;
     }
 
     participant = &FT_CAR_DIRECTION_STATE_DIRECTION_PARTICIPANT[car_index];
-    if (participant->direction_change_counter_10 >
-        participant->direction_change_threshold_14) {
+    if (participant->gear_change_frames >
+        participant->gear_change_delay) {
         if (FT_CAR_DIRECTION_STATE_DIRECTION_STATE[car_index].gear != next_state &&
-            participant->participant_type_04 != 1) {
+            participant->driver_kind != 1) {
             ft_sound_start_positional_sound(
                 0, 4, 2, 0, 0xD000u, 0x55F0u, 0,
                 (float)(int32_t)FT_CAR_DIRECTION_STATE_DIRECTION_STATE[car_index].rear_axle_x,

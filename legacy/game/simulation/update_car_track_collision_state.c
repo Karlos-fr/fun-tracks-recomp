@@ -35,7 +35,6 @@ void __cdecl ft_sim_update_car_pair_averages(long car_index)
 }
 
 /* Keep checks after the bodies: declaration context affects MSVC 4.2. */
-typedef char FtCarMotionStrideCheck[(sizeof(FtCarMotionView) == 0x1D0) ? 1 : -1];
 
 
 
@@ -50,15 +49,9 @@ typedef char FtCarMotionStrideCheck[(sizeof(FtCarMotionView) == 0x1D0) ? 1 : -1]
 
 
 
-FT_CAR_STATE_MOTION_MOTION_ASSERT(sizeof(FtPlanarResponseParticipant) == 0x4c, "participant stride");
-
-FT_CAR_STATE_MOTION_MOTION_ASSERT(offsetof(FtPlanarResponseParticipant, type_00) == 0, "participant type");
 
 
-FT_CAR_STATE_MOTION_MOTION_ASSERT(offsetof(FtCarMotionView, planar_position_68) == 0x68, "motion position 68");
-FT_CAR_STATE_MOTION_MOTION_ASSERT(offsetof(FtCarMotionView, planar_position_70) == 0x70, "motion position 70");
-FT_CAR_STATE_MOTION_MOTION_ASSERT(offsetof(FtCarMotionView, planar_velocity_78) == 0x78, "motion velocity 78");
-FT_CAR_STATE_MOTION_MOTION_ASSERT(offsetof(FtCarMotionView, planar_velocity_80) == 0x80, "motion velocity 80");
+
 
 /* update car track collision state */
 /* Integer track-face scan, polygon parity and shared collision result.
@@ -374,7 +367,7 @@ FtSpatialResult412F00Partial *ft_sim_find_track_surface_near_car(
 {
 
     /* Local order and 32-bit spellings preserve measured MSVC 4.2 codegen. */    /* Original stack arguments 1..3 are coordinates; argument 4 selects the car. */
-    FtSurfaceLookupCarAuxiliary *auxiliary_cars;
+    FtSimCarCamera *auxiliary_cars;
     long distance_limit;
     FtSimCar *cars;
     FtSurfaceLookupRenderer *renderer;
@@ -433,17 +426,17 @@ FtSpatialResult412F00Partial *ft_sim_find_track_surface_near_car(
     *(double *)&renderer->field_28 = 0.0;
     renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_world_renderer_state;
     renderer->field_7c = 0;
-    auxiliary_cars = (FtSurfaceLookupCarAuxiliary *)(unsigned long)
-        g_car_auxiliary_state_base;
+    auxiliary_cars = (FtSimCarCamera *)(unsigned long)
+        g_sim_car_camera_base;
     renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_world_renderer_state;
-    renderer->field_80 = auxiliary_cars[car_index].field_58;
-    auxiliary_cars = (FtSurfaceLookupCarAuxiliary *)(unsigned long)
-        g_car_auxiliary_state_base;
+    renderer->field_80 = auxiliary_cars[car_index].projection_scale_x;
+    auxiliary_cars = (FtSimCarCamera *)(unsigned long)
+        g_sim_car_camera_base;
     renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_world_renderer_state;
-    renderer->field_84 = auxiliary_cars[car_index].field_5c;
-    auxiliary_cars = (FtSurfaceLookupCarAuxiliary *)(unsigned long)
-        g_car_auxiliary_state_base;
-    edge_other = (long)auxiliary_cars[car_index].field_60;
+    renderer->field_84 = auxiliary_cars[car_index].projection_scale_y;
+    auxiliary_cars = (FtSimCarCamera *)(unsigned long)
+        g_sim_car_camera_base;
+    edge_other = (long)auxiliary_cars[car_index].depth_bias;
     renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_world_renderer_state;
     renderer->field_88 = edge_other;
 

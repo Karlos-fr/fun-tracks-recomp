@@ -57,7 +57,7 @@ extern long g_graphics_mode_selection;
 #define FT_HUD_FT_RACE_BODY_STRIDE 200
 #define FT_HUD_FT_CAR_BASE ((unsigned char *)(void *)g_car_state_base)
 #define FT_HUD_FT_RECT_BASE ((unsigned char *)(void *)g_race_participant_base)
-#define FT_HUD_FT_BODY_BASE ((unsigned char *)(void *)g_car_auxiliary_state_base)
+#define FT_HUD_FT_BODY_BASE ((unsigned char *)(void *)g_sim_car_camera_base)
 #define FT_HUD_FT_TABLE_552E40 ((unsigned char *)(void *)g_world_object_component_table)
 #define FT_HUD_FT_TABLE_552F60 ((unsigned char *)(void *)(*(FtAddress32 *)(g_track_region_name + 0x20)))
 #define FT_HUD_FT_POINTER_563D94 ((unsigned char *)(void *)(*FT_HUD_FT_WORDS(g_FtObservedAbsoluteData_00563D94)))

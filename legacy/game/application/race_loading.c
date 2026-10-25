@@ -467,7 +467,7 @@ void ft_track_build_track_surface_geometry(void);
 void ft_app_update_loading_progress(int32_t progress);
 FtAddress32 ft_sim_initialize_renderer_byte_lookup(void);
 void ft_sim_initialize_race_cars_and_wheels(void);
-void InitializeCarPhysicsByOffset41E730(void);
+void ft_sim_initialize_car_cameras(void);
 void ft_app_initialize_game_audio_assets(void);
 void ft_sim_create_world_objects(void);
 
@@ -488,7 +488,7 @@ void ft_app_initialize_world_assets_with_progress(void)
     ft_sim_initialize_race_cars_and_wheels();
     ft_app_update_loading_progress(46);
 
-    InitializeCarPhysicsByOffset41E730();
+    ft_sim_initialize_car_cameras();
     ft_app_update_loading_progress(52);
 
     ft_app_initialize_game_audio_assets();

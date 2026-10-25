@@ -83,11 +83,11 @@ void ft_sim_emit_active_car_sound_and_particle_burst(void)
 
         car = &FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_CARS[FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_ACTIVE_CAR_INDEX];
         command->field_48 =
-            (int32_t)(car->pitch_rad * 1024.0);
+            (int32_t)(car->roll_rad * 1024.0);
         command->field_4c =
             (int32_t)(car->heading_rad * 1024.0);
         command->field_50 =
-            (int32_t)(car->roll_rad * 1024.0);
+            (int32_t)(car->pitch_rad * 1024.0);
         command->field_58 = 50;
         command->field_54 = 0;
         ft_sim_insert_dynamic_world_object((const int32_t *)command);

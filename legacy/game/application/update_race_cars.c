@@ -18,7 +18,7 @@
 #define FT_PARTICIPANT_BASE ((unsigned char *)(uintptr_t)g_race_participant_base)
 #define FT_TABLE_552F60 ((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20)))
 #define FT_TABLE_552E40 ((unsigned char *)(uintptr_t)g_world_object_component_table)
-#define FT_DATA_563DB8 ((unsigned char *)(uintptr_t)g_car_auxiliary_state_base)
+#define FT_DATA_563DB8 ((unsigned char *)(uintptr_t)g_sim_car_camera_base)
 #define FT_L(ptr, off) (*(long *)(void *)((ptr) + (off)))
 #define FT_D(ptr, off) (*(double *)(void *)((ptr) + (off)))
 

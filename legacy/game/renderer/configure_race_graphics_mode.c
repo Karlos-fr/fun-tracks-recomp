@@ -29,9 +29,9 @@ int32_t __cdecl ft_gfx_configure_race_graphics_mode(void)
         g_frame_width = 320;
         (*(int32_t *)&g_frame_height) = 200;
         for (i = 0; g_sim_active_car_count > i; ++i) {
-            (*(FtRenderAuxRecord * *)&g_car_auxiliary_state_base)[i].field58 = 200;
-            (*(FtRenderAuxRecord * *)&g_car_auxiliary_state_base)[i].field5c = 164;
-            (*(FtRenderAuxRecord * *)&g_car_auxiliary_state_base)[i].field60 = 25.0;
+            (*(FtRenderAuxRecord * *)&g_sim_car_camera_base)[i].field58 = 200;
+            (*(FtRenderAuxRecord * *)&g_sim_car_camera_base)[i].field5c = 164;
+            (*(FtRenderAuxRecord * *)&g_sim_car_camera_base)[i].field60 = 25.0;
         }
         ft_gfx_upload_level_palette_and_sync_render_state();
         if (g_sim_participant0_speed_range_flag == 1 && !g_FtRaceModeByOffset55306C && (*(int32_t *)(g_FtObservedAbsoluteData_0054F988 + 0x4)) == 1 && g_race_speed_range_rule_mode == 1) {
@@ -53,9 +53,9 @@ int32_t __cdecl ft_gfx_configure_race_graphics_mode(void)
         g_frame_width = 640;
         (*(int32_t *)&g_frame_height) = 480;
         for (i = 0; g_sim_active_car_count > i; ++i) {
-            (*(FtRenderAuxRecord * *)&g_car_auxiliary_state_base)[i].field58 = 425;
-            (*(FtRenderAuxRecord * *)&g_car_auxiliary_state_base)[i].field5c = 425;
-            (*(FtRenderAuxRecord * *)&g_car_auxiliary_state_base)[i].field60 = 10.0;
+            (*(FtRenderAuxRecord * *)&g_sim_car_camera_base)[i].field58 = 425;
+            (*(FtRenderAuxRecord * *)&g_sim_car_camera_base)[i].field5c = 425;
+            (*(FtRenderAuxRecord * *)&g_sim_car_camera_base)[i].field60 = 10.0;
         }
         ft_gfx_upload_level_palette_and_sync_render_state();
         if (g_sim_participant0_speed_range_flag == 1 && !g_FtRaceModeByOffset55306C && (*(int32_t *)(g_FtObservedAbsoluteData_0054F988 + 0x4)) == 1 && g_race_speed_range_rule_mode == 1) {
@@ -77,9 +77,9 @@ int32_t __cdecl ft_gfx_configure_race_graphics_mode(void)
         g_frame_width = 800;
         (*(int32_t *)&g_frame_height) = 600;
         for (i = 0; g_sim_active_car_count > i; ++i) {
-            (*(FtRenderAuxRecord * *)&g_car_auxiliary_state_base)[i].field58 = 550;
-            (*(FtRenderAuxRecord * *)&g_car_auxiliary_state_base)[i].field5c = 550;
-            (*(FtRenderAuxRecord * *)&g_car_auxiliary_state_base)[i].field60 = 10.0;
+            (*(FtRenderAuxRecord * *)&g_sim_car_camera_base)[i].field58 = 550;
+            (*(FtRenderAuxRecord * *)&g_sim_car_camera_base)[i].field5c = 550;
+            (*(FtRenderAuxRecord * *)&g_sim_car_camera_base)[i].field60 = 10.0;
         }
         ft_gfx_upload_level_palette_and_sync_render_state();
         if (g_sim_participant0_speed_range_flag == 1 && !g_FtRaceModeByOffset55306C && (*(int32_t *)(g_FtObservedAbsoluteData_0054F988 + 0x4)) == 1 && g_race_speed_range_rule_mode == 1) {

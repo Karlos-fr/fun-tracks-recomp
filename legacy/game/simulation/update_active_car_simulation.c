@@ -46,8 +46,8 @@ void ft_sim_update_active_car_simulation(
 {
     long active_index;
     FtSimCar *car;
-    FtActiveParticipantSimulationPartial *participant;
-    FtActiveCarMotionPartial *motion;
+    FtSimRaceParticipant *participant;
+    FtSimCarBody *motion;
     FtActiveSoundVoicePartial *voice;
     double *field_0534_ptr;
     long countdown;
@@ -77,7 +77,7 @@ void ft_sim_update_active_car_simulation(
     } else {
         active_index = g_app_active_race_participant_index;
         participant = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_PARTICIPANTS[active_index];
-        if (participant->control_gate_0c == 0) {
+        if (participant->is_automatic_gearbox == 0) {
             ft_sim_integrate_active_car_dynamics(-control_a, 0);
         } else {
             ft_sim_integrate_active_car_dynamics(-control_b, 0);
@@ -88,7 +88,7 @@ void ft_sim_update_active_car_simulation(
 
     active_index = g_app_active_race_participant_index;
     participant = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_PARTICIPANTS[active_index];
-    if (participant->state_00 == 8) {
+    if (participant->vehicle_model == 8) {
         SpawnActiveCarDynamicEffects();
     }
     ft_sim_update_active_car_sound_response();
@@ -96,7 +96,7 @@ void ft_sim_update_active_car_simulation(
 
     active_index = g_app_active_race_participant_index;
     participant = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_PARTICIPANTS[active_index];
-    if (participant->control_gate_0c == 0) {
+    if (participant->is_automatic_gearbox == 0) {
         ft_sim_update_active_car_control_intensity_state(control_b);
         goto after_state_flag_paths;
     }
@@ -114,7 +114,7 @@ void ft_sim_update_active_car_simulation(
 metric_window_accepted:
         active_index = g_app_active_race_participant_index;
         motion = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_MOTION[active_index];
-        if (motion->field_0098 > 2.0) {
+        if (motion->forward_speed_mps > 2.0) {
             ft_sim_update_active_car_control_intensity_state(control_b);
             goto after_low_state_clear;
         }
@@ -126,7 +126,7 @@ metric_window_accepted:
     if (car->gear != 0) {
         active_index = g_app_active_race_participant_index;
         participant = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_PARTICIPANTS[active_index];
-        if (participant->suppress_sound_04 != 1) {
+        if (participant->driver_kind != 1) {
             ft_sound_start_positional_sound(
                 0, 4, 2, 0, 0xD000, 0x55F0, 0,
                 (float)(long)car->rear_axle_x,
@@ -148,7 +148,7 @@ after_low_state_clear:
             }
             active_index = g_app_active_race_participant_index;
             participant = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_PARTICIPANTS[active_index];
-            if (participant->suppress_sound_04 != 1) {
+            if (participant->driver_kind != 1) {
                 ft_sound_start_positional_sound(
                     0, 4, 2, 0, 0xD000, 0x55F0, 0,
                     (float)(long)car->rear_axle_x,
@@ -207,7 +207,7 @@ after_state_flag_paths:
             if (*field_0534_ptr > 20.0) {
                 active_index = g_app_active_race_participant_index;
                 participant = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_PARTICIPANTS[active_index];
-                if (participant->suppress_sound_04 != 1) {
+                if (participant->driver_kind != 1) {
                     car->turbo_sound_handle = ft_sound_start_positional_sound(
                         0, 3, 1, 0, 0x5000, 0x55F0, 0,
                         (float)(long)car->rear_axle_x,

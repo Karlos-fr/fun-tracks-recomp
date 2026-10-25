@@ -549,7 +549,7 @@ extern FtAddress32 g_car_world_object_base;
 extern FtAddress32 g_FtCarObjectTransformRecordBaseByOffset552F20;
 extern long g_keyboard_cheat_toggle_flags[28];
 extern unsigned char g_app_flying_parts_smoke_frames[400];
-extern FtAddress32 g_car_auxiliary_state_base;
+extern FtAddress32 g_sim_car_camera_base;
 extern long g_FtRaceParticipantCountByOffset5287F8;
 extern FtAddress32 g_sim_animated_object_count_pointer;
 extern FtAddress32 g_level_mesh_data;

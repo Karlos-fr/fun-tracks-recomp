@@ -437,7 +437,7 @@ extern FtAddress32 g_world_object_component_table;
 
 extern FtAddress32 g_car_motion_base;
 
-extern FtAddress32 g_car_auxiliary_state_base;
+extern FtAddress32 g_sim_car_camera_base;
 
 extern long g_FtObservedAbsoluteData_005C53A8;
 

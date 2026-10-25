@@ -253,7 +253,7 @@ extern int32_t g_app_simulation_threshold_reached;
 extern int32_t g_car_sound_reference_variant;
 extern uint8_t g_FtObservedAbsoluteData_00563D8C[4];
 extern FtAddress32 g_frame_buffer;
-extern FtAddress32 g_car_auxiliary_state_base;
+extern FtAddress32 g_sim_car_camera_base;
 extern FtAddress32 g_car_state_base;
 extern uint8_t g_FtObservedAbsoluteData_0058A434[8];
 extern int32_t g_app_observed_car_index;

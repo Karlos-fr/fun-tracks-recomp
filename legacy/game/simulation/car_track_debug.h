@@ -105,12 +105,6 @@ typedef struct FtTrackDirectionRecord {
 } FtTrackDirectionRecord;
 #pragma pack(pop)
 #pragma pack(push, 4)
-typedef struct FtRaceParticipantRecord {
-    long field_00;                /* 0x00 */
-    long field_04;                /* 0x04 */
-    long field_08;                /* 0x08 */
-    unsigned char pad_000c[FT_TRACK_INTERACTION_PARTICIPANT_STRIDE - 0x0c];
-} FtRaceParticipantRecord;
 #pragma pack(pop)
 #pragma pack(push, 8)
 typedef struct FtActiveCarDebugRecord {

@@ -1,5 +1,5 @@
 /*
- * ft_sim_update_car_physics_state (0x0043CA20): an original source file of its own.
+ * ft_sim_update_car_camera (0x0043CA20): an original source file of its own.
  * Boundary with the previous file (update_car_mesh_state): 6.2831853071796 at 0x0047A710
  * and 0x0047A550; 1.5707963267949 at 0x0047A748 and 0x0047A540.
  * Boundary with the next file (update_car_and_wheel_objects): -0.5 at 0x0047A6E0 and
@@ -25,7 +25,7 @@
  * Parameters: none.
  * Returns: nothing.
  */
-void ft_sim_update_car_physics_state(void)
+void ft_sim_update_car_camera(void)
 {
     /* MSVC reuses one stack slot for angle, vertical contribution and limit. */
     double value;
@@ -33,7 +33,7 @@ void ft_sim_update_car_physics_state(void)
     double smoothing;
     double local_drive;
     FtSimCar *car;
-    FtPhysicsAuxiliaryStatePartial *body;
+    FtSimCarCamera *body;
     long state;
     long table_record;
     long table_value;
@@ -46,107 +46,107 @@ void ft_sim_update_car_physics_state(void)
     car = FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_CAR;
 
     if ((car)->has_finished == 0) {
-        (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_78 =
+        (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->chase_x =
             (car)->position_x +
-            cos((FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_08) * (double)(FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_54 *
+            cos((FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->yaw_rad) * (double)(FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->distance *
             -0.5;
-        (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_80 = (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_CAR)->position_y;
-        (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_88 =
+        (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->chase_y = (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_CAR)->position_y;
+        (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->chase_z =
             (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_CAR)->position_z +
-            sin((FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_08) * (double)(FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_54 *
+            sin((FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->yaw_rad) * (double)(FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->distance *
             -0.5;
         /* Original copies the raw direction words high first, then low. */
-        ((FtDoubleLongPair *)&(FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_a8)->dword.high = ((FtDoubleLongPair *)&(FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_CAR)->heading_rad)->dword.high;
-        ((FtDoubleLongPair *)&(FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_a8)->dword.low = ((FtDoubleLongPair *)&(FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_CAR)->heading_rad)->dword.low;
-        if ((FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_CAR)->rollover_frames == 0) {
-            (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_b0 = (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_CAR)->roll_rad;
+        ((FtDoubleLongPair *)&(FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->target_yaw_rad)->dword.high = ((FtDoubleLongPair *)&(FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_CAR)->heading_rad)->dword.high;
+        ((FtDoubleLongPair *)&(FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->target_yaw_rad)->dword.low = ((FtDoubleLongPair *)&(FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_CAR)->heading_rad)->dword.low;
+        if ((FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_CAR)->flip_frames == 0) {
+            (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->target_pitch_rad = (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_CAR)->pitch_rad;
         }
     } else if ((car)->is_qualified == 1) {
-        (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_78 =
+        (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->chase_x =
             (car)->position_x +
-            cos((FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_08) * (double)(FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_54 *
+            cos((FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->yaw_rad) * (double)(FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->distance *
             -0.5;
-        (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_80 = (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_CAR)->position_y;
-        (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_88 =
+        (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->chase_y = (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_CAR)->position_y;
+        (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->chase_z =
             (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_CAR)->position_z +
-            sin((FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_08) * (double)(FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_54 *
+            sin((FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->yaw_rad) * (double)(FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->distance *
             -0.5;
         /* Original copies the raw direction words high first, then low. */
-        ((FtDoubleLongPair *)&(FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_a8)->dword.high = ((FtDoubleLongPair *)&(FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_CAR)->heading_rad)->dword.high;
-        ((FtDoubleLongPair *)&(FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_a8)->dword.low = ((FtDoubleLongPair *)&(FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_CAR)->heading_rad)->dword.low;
-        if ((FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_CAR)->rollover_frames == 0) {
-            (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_b0 = (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_CAR)->roll_rad;
+        ((FtDoubleLongPair *)&(FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->target_yaw_rad)->dword.high = ((FtDoubleLongPair *)&(FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_CAR)->heading_rad)->dword.high;
+        ((FtDoubleLongPair *)&(FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->target_yaw_rad)->dword.low = ((FtDoubleLongPair *)&(FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_CAR)->heading_rad)->dword.low;
+        if ((FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_CAR)->flip_frames == 0) {
+            (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->target_pitch_rad = (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_CAR)->pitch_rad;
         }
     } else {
         goto projection_done;
     }
 
-    (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_90 =
+    (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->rear_view_x =
         (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_CAR)->position_x +
-        cos((FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_08) * (double)(FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_54 *
+        cos((FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->yaw_rad) * (double)(FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->distance *
         0.5;
-    (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_98 = (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_CAR)->position_y;
-    (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_a0 =
+    (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->rear_view_y = (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_CAR)->position_y;
+    (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->rear_view_z =
         (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_CAR)->position_z +
-        sin((FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_08) * (double)(FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_54 *
+        sin((FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->yaw_rad) * (double)(FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->distance *
         0.5;
-    (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_b8 = (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_CAR)->heading_rad + 3.1415926535898;
+    (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->target_rear_yaw_rad = (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_CAR)->heading_rad + 3.1415926535898;
 
 projection_done:
     if ((FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_CAR)->is_recovering_fall == 0 && (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_CAR)->is_recovering_crash == 0 &&
             (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_CAR)->is_recovering_drowned == 0) {
-        (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_30 = (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_30 * 0.98;
+        (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->recovery_tilt_tenth_deg = (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->recovery_tilt_tenth_deg * 0.98;
     } else {
-        (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_30 = (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_30 +
-            (150.0 - (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_30) * 0.03333333333333333;
+        (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->recovery_tilt_tenth_deg = (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->recovery_tilt_tenth_deg +
+            (150.0 - (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->recovery_tilt_tenth_deg) * 0.03333333333333333;
     }
 
-    value = (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_08 - (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_a8;
+    value = (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->yaw_rad - (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->target_yaw_rad;
     if (value > 3.1415926535898) {
         value -= 6.2831853071796;
     }
     if (value < -3.1415926535898) {
         value += 6.2831853071796;
     }
-    (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_08 += value * -0.125;
-    if ((FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_08 >= 6.2831853071796) {
-        (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_08 -= 6.2831853071796;
+    (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->yaw_rad += value * -0.125;
+    if ((FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->yaw_rad >= 6.2831853071796) {
+        (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->yaw_rad -= 6.2831853071796;
     }
-    if (0.0 >= (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_08) {
-        (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_08 += 6.2831853071796;
+    if (0.0 >= (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->yaw_rad) {
+        (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->yaw_rad += 6.2831853071796;
     }
 
-    (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_68 = (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_08 * -572.957795130822 +
+    (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->yaw_tenth_deg = (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->yaw_rad * -572.957795130822 +
         900.0;
-    if (0.0 > (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_68) {
-        (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_68 += 3600.0;
+    if (0.0 > (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->yaw_tenth_deg) {
+        (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->yaw_tenth_deg += 3600.0;
     }
-    if ((FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_68 > 3599.0) {
-        (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_68 -= 3600.0;
+    if ((FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->yaw_tenth_deg > 3599.0) {
+        (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->yaw_tenth_deg -= 3600.0;
     }
 
-    value = (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_28 - (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_b8;
+    value = (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->rear_yaw_rad - (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->target_rear_yaw_rad;
     if (value > 3.1415926535898) {
         value -= 6.2831853071796;
     }
     if (value < -3.1415926535898) {
         value += 6.2831853071796;
     }
-    (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_28 += value * -0.125;
-    if ((FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_28 >= 6.2831853071796) {
-        (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_28 -= 6.2831853071796;
+    (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->rear_yaw_rad += value * -0.125;
+    if ((FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->rear_yaw_rad >= 6.2831853071796) {
+        (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->rear_yaw_rad -= 6.2831853071796;
     }
-    if (0.0 >= (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_28) {
-        (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_28 += 6.2831853071796;
+    if (0.0 >= (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->rear_yaw_rad) {
+        (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->rear_yaw_rad += 6.2831853071796;
     }
 
-    (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_70 = (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_28 * -572.957795130822 +
+    (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->rear_yaw_tenth_deg = (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->rear_yaw_rad * -572.957795130822 +
         900.0;
-    if (0.0 > (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_70) {
-        (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_70 += 3600.0;
+    if (0.0 > (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->rear_yaw_tenth_deg) {
+        (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->rear_yaw_tenth_deg += 3600.0;
     }
-    if ((FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_70 > 3599.0) {
-        (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_70 -= 3600.0;
+    if ((FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->rear_yaw_tenth_deg > 3599.0) {
+        (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->rear_yaw_tenth_deg -= 3600.0;
     }
 
     car = FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_CAR;
@@ -167,7 +167,7 @@ projection_done:
     }
 
     if ((car)->has_finished == 0) {
-        local_drive = cos(((FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_08 - value - 1.5707963267949) *
+        local_drive = cos(((FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->yaw_rad - value - 1.5707963267949) *
                           2.0 + 3.1415926535898) +
                       1.0;
         local_drive *= 50.0;
@@ -176,21 +176,21 @@ projection_done:
     }
 
     if ((car)->is_recovering_drowned == 0) {
-        value = (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_b0 * 114.59155902616439;
+        value = (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->target_pitch_rad * 114.59155902616439;
     } else {
         value = 0.0;
     }
 
     body = FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY;
-    if ((body)->field_48 > 3600.0 ||
-            (body)->field_48 < -3600.0) {
+    if ((body)->pitch_tenth_deg > 3600.0 ||
+            (body)->pitch_tenth_deg < -3600.0) {
         g_FtGameStateByOffset4949C0 = 0;
     }
-    (body)->field_48 =
-        (((body)->field_00 - (double)(body)->field_50 -
-          (body)->field_80) * 0.5 +
+    (body)->pitch_tenth_deg =
+        (((body)->height - (double)(body)->height_above_car -
+          (body)->chase_y) * 0.5 +
          local_drive * 3.0 + value -
-         (body)->field_48) / smoothing + (body)->field_48;
+         (body)->pitch_tenth_deg) / smoothing + (body)->pitch_tenth_deg;
 
     car = FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_CAR;
     /* The original keeps this unused flag comparison before the second divisor. */
@@ -219,27 +219,27 @@ projection_done:
         value = 0.0;
     }
 
-    if ((FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_c0 < value) {
-        (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_c0 += (car)->speed_kmh * 0.3333333333333333;
+    if ((FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->terrain_height_offset < value) {
+        (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->terrain_height_offset += (car)->speed_kmh * 0.3333333333333333;
     }
-    if ((FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_c0 > value) {
-        (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_c0 += (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_CAR)->speed_kmh * -0.3333333333333333;
+    if ((FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->terrain_height_offset > value) {
+        (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->terrain_height_offset += (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_CAR)->speed_kmh * -0.3333333333333333;
     }
 
     /* Smooth field_00 toward field_50: the ASM (+0xA68, FSUBP after FXCH)
      * subtracts the drive/offset sum from field_50, not the reverse. */
-    (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_00 +=
-        ((double)(FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_50 -
-         (local_drive * -2.0 - (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_80 +
-          (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_c0 + (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_00)) / damping;
+    (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->height +=
+        ((double)(FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->height_above_car -
+         (local_drive * -2.0 - (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->chase_y +
+          (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->terrain_height_offset + (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->height)) / damping;
     body = FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY;
-    value = (body)->field_80 + 200.0;
-    if (value > (body)->field_00) {
-        (body)->field_00 = value;
+    value = (body)->chase_y + 200.0;
+    if (value > (body)->height) {
+        (body)->height = value;
     }
 
-    (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_54 = (long)(
+    (FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->distance = (long)(
         ((local_drive * -2.0 + 400.0 -
-          (double)(FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_54) * 0.1) +
-        (double)(FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->field_54);
+          (double)(FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->distance) * 0.1) +
+        (double)(FT_UPDATE_CAR_PHYSICS_STATE_ACTIVE_PHYSICS_AUXILIARY)->distance);
 }

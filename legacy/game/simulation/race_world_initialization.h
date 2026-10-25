@@ -46,28 +46,6 @@ enum {
     FT_CAR_STATE_SIZE = 0x484C
 };
 
-typedef struct FtInitialCarAuxiliaryState {
-    double elevated_position_00;
-    double heading_08;
-    uint8_t unknown_010[0x38 - 0x10];
-    double value_38;
-    double limit_40;
-    double limit_48;
-    int32_t projection_distance_50;
-    int32_t projection_distance_54;
-    int32_t value_58;
-    int32_t value_5c;
-    double value_60;
-    uint8_t unknown_068[0x78 - 0x68];
-    double projected_position_78;
-    double source_position_80;
-    double projected_position_88;
-    uint8_t unknown_090[0xA8 - 0x90];
-    double copied_heading_a8;
-    double copied_direction_b0;
-    uint8_t unknown_0b8[0xC0 - 0xB8];
-    double value_c0;
-} FtInitialCarAuxiliaryState;
 
 #pragma pack(pop)
 
@@ -209,7 +187,7 @@ extern double g_dynamic_world_reference_position2;
 extern double g_car_physics_accumulator0;
 extern double g_car_physics_accumulator1;
 extern double g_car_physics_accumulator2;
-extern FtAddress32 g_car_auxiliary_state_base;
+extern FtAddress32 g_sim_car_camera_base;
 extern int32_t g_dynamic_world_object_distance_gate_flag;
 extern void ft_app_select_race_render_configuration(void);
 extern long ft_render_software_renderer_dispatch20(void *descriptor,

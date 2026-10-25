@@ -33,7 +33,7 @@ void SpawnActiveCarDynamicEffects(void)
     int active_index;
     int initial_gate;
     int scale_400;
-    FtDynamicEffectCarMotionPartial *motion;
+    FtSimCarBody *motion;
     FtSimCar *car;
 
     initial_gate = (long)fmod(g_ghost_frame_time, 3.0);
@@ -42,7 +42,7 @@ void SpawnActiveCarDynamicEffects(void)
     }
 
     if (!((double)ft_math_draw_random_unit() * 160.0 >
-            FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_MOTION_BASE[g_app_active_race_participant_index].field_098 *
+            FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_MOTION_BASE[g_app_active_race_participant_index].forward_speed_mps *
             3.6)) {
         goto second_effect_path;
     }
@@ -86,9 +86,9 @@ void SpawnActiveCarDynamicEffects(void)
      * differently with the final car-address calculation. */
     FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND->field_40 = -50;
     FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND->field_44 = 22;
-    command->field_48 = (long)(car->pitch_rad * 572.957795130822);
+    command->field_48 = (long)(car->roll_rad * 572.957795130822);
     command->field_4c = (long)(car->heading_rad * 572.957795130822);
-    command->field_50 = (long)(car->roll_rad * 572.957795130822);
+    command->field_50 = (long)(car->pitch_rad * 572.957795130822);
     command->field_54 = 0;
     command->field_58 = 50;
     ft_sim_insert_dynamic_world_object((const long *)command);
@@ -99,7 +99,7 @@ second_effect_path:
     }
 
     if (!((double)ft_math_draw_random_unit() * 160.0 >
-            FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_MOTION_BASE[g_app_active_race_participant_index].field_098 *
+            FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_MOTION_BASE[g_app_active_race_participant_index].forward_speed_mps *
             3.6)) {
         return;
     }
@@ -142,9 +142,9 @@ second_effect_path:
     /* Same fixed-command stores as the first path. */
     FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND->field_40 = -50;
     FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND->field_44 = -22;
-    command->field_48 = (long)(car->pitch_rad * 572.957795130822);
+    command->field_48 = (long)(car->roll_rad * 572.957795130822);
     command->field_4c = (long)(car->heading_rad * 572.957795130822);
-    command->field_50 = (long)(car->roll_rad * 572.957795130822);
+    command->field_50 = (long)(car->pitch_rad * 572.957795130822);
     command->field_54 = 0;
     command->field_58 = 50;
     ft_sim_insert_dynamic_world_object((const long *)command);
