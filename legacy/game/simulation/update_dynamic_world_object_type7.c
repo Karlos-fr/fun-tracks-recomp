@@ -442,9 +442,9 @@ void UpdateDynamicWorldObjectType7(void *object_record, long object_index)
             command[0] = 11;
             command[1] = car_index;
             command[2] = 0;
-            command[3] = (long)(((double)GenerateUnitRandomFloat() *
+            command[3] = (long)(((double)ft_math_draw_random_unit() *
                 359.0) * 1024.0);
-            command[4] = (long)(((double)GenerateUnitRandomFloat() *
+            command[4] = (long)(((double)ft_math_draw_random_unit() *
                 359.0) * 1024.0);
             command[5] = 0;
             command[6] = 0;

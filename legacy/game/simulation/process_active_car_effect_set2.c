@@ -67,10 +67,10 @@ void ProcessActiveCarEffectSet2(void)
     g_FtDynamicEffectCommand[1] = (long)((car->field_068 + lateral_x) * 1024.0);
     g_FtDynamicEffectCommand[2] = (long)(car->position_y_008 * 1024.0);
     g_FtDynamicEffectCommand[3] = (long)((car->field_070 + lateral_z) * 1024.0);
-    g_FtDynamicEffectCommand[4] = (long)(((double)GenerateUnitRandomFloat() * 2.0 -
+    g_FtDynamicEffectCommand[4] = (long)(((double)ft_math_draw_random_unit() * 2.0 -
         1.0) * 1024.0);
     g_FtDynamicEffectCommand[5] = -1024;
-    g_FtDynamicEffectCommand[6] = (long)(((double)GenerateUnitRandomFloat() * 2.0 -
+    g_FtDynamicEffectCommand[6] = (long)(((double)ft_math_draw_random_unit() * 2.0 -
         1.0) * 1024.0);
     /* Natural field order keeps the first zero after the random FMUL in
      * MSVC 4.2. The emitted stores retain the original 8/7/9/11/10 order. */
@@ -79,9 +79,9 @@ void ProcessActiveCarEffectSet2(void)
     g_FtDynamicEffectCommand[9] = 4;
     g_FtDynamicEffectCommand[10] = 0;
     g_FtDynamicEffectCommand[11] = 204;
-    g_FtDynamicEffectCommand[12] = (long)(((double)GenerateUnitRandomFloat() * 50.0 +
+    g_FtDynamicEffectCommand[12] = (long)(((double)ft_math_draw_random_unit() * 50.0 +
         50.0) * 1024.0);
-    g_FtDynamicEffectCommand[13] = (long)(((double)GenerateUnitRandomFloat() * 2.0 +
+    g_FtDynamicEffectCommand[13] = (long)(((double)ft_math_draw_random_unit() * 2.0 +
         2.0) * 1024.0);
     g_FtDynamicEffectCommand[15] = 0;
     g_FtDynamicEffectCommand[16] = 0;
@@ -101,10 +101,10 @@ void ProcessActiveCarEffectSet2(void)
     g_FtDynamicEffectCommand[1] = (long)((car->field_068 - lateral_x) * 1024.0);
     g_FtDynamicEffectCommand[2] = (long)(car->position_y_008 * 1024.0);
     g_FtDynamicEffectCommand[3] = (long)((car->field_070 - lateral_z) * 1024.0);
-    g_FtDynamicEffectCommand[4] = (long)(((double)GenerateUnitRandomFloat() * 2.0 -
+    g_FtDynamicEffectCommand[4] = (long)(((double)ft_math_draw_random_unit() * 2.0 -
         1.0) * 1024.0);
     g_FtDynamicEffectCommand[5] = -1024;
-    g_FtDynamicEffectCommand[6] = (long)(((double)GenerateUnitRandomFloat() * 2.0 -
+    g_FtDynamicEffectCommand[6] = (long)(((double)ft_math_draw_random_unit() * 2.0 -
         1.0) * 1024.0);
     g_FtDynamicEffectCommand[8] = 0;
     g_FtDynamicEffectCommand[10] = 0;
@@ -112,9 +112,9 @@ void ProcessActiveCarEffectSet2(void)
     g_FtDynamicEffectCommand[9] = 4;
     g_FtDynamicEffectCommand[11] = 204;
 
-    g_FtDynamicEffectCommand[12] = (long)(((double)GenerateUnitRandomFloat() * 50.0 +
+    g_FtDynamicEffectCommand[12] = (long)(((double)ft_math_draw_random_unit() * 50.0 +
         50.0) * 1024.0);
-    g_FtDynamicEffectCommand[13] = (long)(((double)GenerateUnitRandomFloat() * 2.0 +
+    g_FtDynamicEffectCommand[13] = (long)(((double)ft_math_draw_random_unit() * 2.0 +
         2.0) * 1024.0);
     g_FtDynamicEffectCommand[15] = 0;
     g_FtDynamicEffectCommand[16] = 0;
@@ -133,19 +133,19 @@ void ProcessActiveCarEffectSet2(void)
     g_FtDynamicEffectCommand[1] = (long)((car->field_048 + lateral_x) * 1024.0);
     g_FtDynamicEffectCommand[2] = (long)(car->position_y_008 * 1024.0);
     g_FtDynamicEffectCommand[3] = (long)((car->field_050 + lateral_z) * 1024.0);
-    g_FtDynamicEffectCommand[4] = (long)(((double)GenerateUnitRandomFloat() * 2.0 -
+    g_FtDynamicEffectCommand[4] = (long)(((double)ft_math_draw_random_unit() * 2.0 -
         1.0) * 1024.0);
     g_FtDynamicEffectCommand[5] = -1024;
-    g_FtDynamicEffectCommand[6] = (long)(((double)GenerateUnitRandomFloat() * 2.0 -
+    g_FtDynamicEffectCommand[6] = (long)(((double)ft_math_draw_random_unit() * 2.0 -
         1.0) * 1024.0);
     g_FtDynamicEffectCommand[8] = 0;
     g_FtDynamicEffectCommand[7] = 1024;
     g_FtDynamicEffectCommand[9] = 4;
     g_FtDynamicEffectCommand[11] = 204;
     g_FtDynamicEffectCommand[10] = 0;
-    g_FtDynamicEffectCommand[12] = (long)(((double)GenerateUnitRandomFloat() * 50.0 +
+    g_FtDynamicEffectCommand[12] = (long)(((double)ft_math_draw_random_unit() * 50.0 +
         50.0) * 1024.0);
-    g_FtDynamicEffectCommand[13] = (long)(((double)GenerateUnitRandomFloat() * 2.0 +
+    g_FtDynamicEffectCommand[13] = (long)(((double)ft_math_draw_random_unit() * 2.0 +
         2.0) * 1024.0);
     g_FtDynamicEffectCommand[15] = 0;
     g_FtDynamicEffectCommand[16] = 0;
@@ -164,19 +164,19 @@ void ProcessActiveCarEffectSet2(void)
     g_FtDynamicEffectCommand[1] = (long)((car->field_048 - lateral_x) * 1024.0);
     g_FtDynamicEffectCommand[2] = (long)(car->position_y_008 * 1024.0);
     g_FtDynamicEffectCommand[3] = (long)((car->field_050 - lateral_z) * 1024.0);
-    g_FtDynamicEffectCommand[4] = (long)(((double)GenerateUnitRandomFloat() * 2.0 -
+    g_FtDynamicEffectCommand[4] = (long)(((double)ft_math_draw_random_unit() * 2.0 -
         1.0) * 1024.0);
     g_FtDynamicEffectCommand[5] = -1024;
-    g_FtDynamicEffectCommand[6] = (long)(((double)GenerateUnitRandomFloat() * 2.0 -
+    g_FtDynamicEffectCommand[6] = (long)(((double)ft_math_draw_random_unit() * 2.0 -
         1.0) * 1024.0);
     g_FtDynamicEffectCommand[8] = 0;
     g_FtDynamicEffectCommand[7] = 1024;
     g_FtDynamicEffectCommand[9] = 4;
     g_FtDynamicEffectCommand[11] = 204;
     g_FtDynamicEffectCommand[10] = 0;
-    g_FtDynamicEffectCommand[12] = (long)(((double)GenerateUnitRandomFloat() * 50.0 +
+    g_FtDynamicEffectCommand[12] = (long)(((double)ft_math_draw_random_unit() * 50.0 +
         50.0) * 1024.0);
-    g_FtDynamicEffectCommand[13] = (long)(((double)GenerateUnitRandomFloat() * 2.0 +
+    g_FtDynamicEffectCommand[13] = (long)(((double)ft_math_draw_random_unit() * 2.0 +
         2.0) * 1024.0);
     g_FtDynamicEffectCommand[15] = 0;
     g_FtDynamicEffectCommand[16] = 0;

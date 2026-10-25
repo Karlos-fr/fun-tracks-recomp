@@ -146,9 +146,9 @@ slot_loop:
         emit_count = 2;
 
 emit_loop:
-        random_x = (double)GenerateUnitRandomFloat() *
+        random_x = (double)ft_math_draw_random_unit() *
             4.0 - 2.0;
-        random_z = (double)GenerateUnitRandomFloat() *
+        random_z = (double)ft_math_draw_random_unit() *
             4.0 - 2.0;
         /* Capture the byte offset before publishing the command type. */
         participant_offset = g_FtActiveRaceParticipantIndex * sizeof(FtEffectSet1CarPartial);
@@ -172,11 +172,11 @@ emit_loop:
         g_FtDynamicEffectCommand[9] = 125952;
         g_FtDynamicEffectCommand[10] = -32;
         g_FtDynamicEffectCommand[11] = 1;
-        g_FtDynamicEffectCommand[15] = (long)((double)GenerateUnitRandomFloat() *
+        g_FtDynamicEffectCommand[15] = (long)((double)ft_math_draw_random_unit() *
             100.0);
-        g_FtDynamicEffectCommand[16] = (long)((double)GenerateUnitRandomFloat() *
+        g_FtDynamicEffectCommand[16] = (long)((double)ft_math_draw_random_unit() *
             100.0);
-        g_FtDynamicEffectCommand[17] = (long)((double)GenerateUnitRandomFloat() *
+        g_FtDynamicEffectCommand[17] = (long)((double)ft_math_draw_random_unit() *
             100.0);
         g_FtDynamicEffectCommand[18] = 0;
         g_FtDynamicEffectCommand[19] = 60;

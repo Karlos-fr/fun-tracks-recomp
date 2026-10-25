@@ -50,18 +50,18 @@ void UpdateLightningObject(void *object_arg, int32_t index)
             FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[0] = 2;
             FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[3] = coordinate_z;
             FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[4] = (int32_t)
-                ((GenerateUnitRandomFloat() * 4.0 -
+                ((ft_math_draw_random_unit() * 4.0 -
                   4.0) * 1024.0);
             FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[5] = (int32_t)
-                ((GenerateUnitRandomFloat() * 3.0 +
+                ((ft_math_draw_random_unit() * 3.0 +
                   3.0) * 1024.0);
             FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[6] = (int32_t)
-                ((GenerateUnitRandomFloat() * 4.0 -
+                ((ft_math_draw_random_unit() * 4.0 -
                   4.0) * 1024.0);
             FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[7] = 0x3E1;
             FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[8] = -153;
             FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[9] = (int32_t)
-                ((GenerateUnitRandomFloat() * (-5.0) +
+                ((ft_math_draw_random_unit() * (-5.0) +
                   15.0) * 1024.0);
             FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[10] = -614;
             FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[11] = 1;
@@ -80,7 +80,7 @@ void UpdateLightningObject(void *object_arg, int32_t index)
             FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[4] = zero_value;
             FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[0] = 1;
             FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[5] = (int32_t)
-                ((GenerateUnitRandomFloat() * 3.0 +
+                ((ft_math_draw_random_unit() * 3.0 +
                   1.0) * 1024.0);
             FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[6] = zero_value;
             FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[8] = zero_value;
@@ -116,10 +116,10 @@ void UpdateLightningObject(void *object_arg, int32_t index)
         g_FtDynamicWorldOwnerSlotsByOffset54F994 + 12) = FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COARSE_COORDINATE(coordinate_z);
     *(int32_t *)(uintptr_t)(runtime_offset +
         g_FtDynamicWorldOwnerSlotsByOffset54F994 + 16) =
-        (int32_t)(GenerateUnitRandomFloat() * 50.0);
+        (int32_t)(ft_math_draw_random_unit() * 50.0);
     *(int32_t *)(uintptr_t)(runtime_offset +
         g_FtDynamicWorldOwnerSlotsByOffset54F994 + 20) =
-        (int32_t)(GenerateUnitRandomFloat() * 3599.0);
+        (int32_t)(ft_math_draw_random_unit() * 3599.0);
     *(int32_t *)(uintptr_t)(runtime_offset +
         g_FtDynamicWorldOwnerSlotsByOffset54F994 + 24) = 0;
 

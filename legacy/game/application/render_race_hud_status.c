@@ -125,7 +125,7 @@ void RenderRaceHUDStatus(long car_index, void *effect_context)
     /* MSVC 4.2 emits the original integer test on the double bits. */
     if ((FT_HUD_FT_D(body, 0x38) != 0.0) &&
             FT_HUD_g_FtObservedGlobal_00494970 != 1) {
-        if (GenerateUnitRandomFloat() >= 0.5) {
+        if (ft_math_draw_random_unit() >= 0.5) {
             body = FT_HUD_FT_BODY_BASE + body_offset;
             scale = FT_HUD_FT_D(body, 0x38) * 0.04;
             rect = FT_HUD_FT_RECT_BASE + participant_offset;
@@ -567,11 +567,11 @@ void RenderRaceHUDStatus(long car_index, void *effect_context)
                 rect = FT_HUD_FT_RECT_BASE+participant_offset;
                 local_value = FT_HUD_FT_L(rect, 0x2c);
                 FT_HUD_g_FtHudSlotX[slot_offset] = (long)((double)((FT_HUD_FT_L(rect, 0x34) - local_value) / 2 + local_value) +
-                                                    (GenerateUnitRandomFloat()*90.0-45.0)*(double)FT_HUD_g_FtHudSpriteAlpha);
+                                                    (ft_math_draw_random_unit()*90.0-45.0)*(double)FT_HUD_g_FtHudSpriteAlpha);
                 FT_HUD_g_FtHudSlotY[slot_offset] = (long)((double)((bottom - top) / 2) +
-                                                    (GenerateUnitRandomFloat()*90.0-45.0)*(double)FT_HUD_g_FtHudSpriteAlpha);
+                                                    (ft_math_draw_random_unit()*90.0-45.0)*(double)FT_HUD_g_FtHudSpriteAlpha);
                 if (FT_HUD_g_FtHudSlotTimers[slot_offset] >= 100) {
-                    FT_HUD_g_FtHudSlotTimers[slot_offset] = (long)(GenerateUnitRandomFloat() * 12.0);
+                    FT_HUD_g_FtHudSlotTimers[slot_offset] = (long)(ft_math_draw_random_unit() * 12.0);
                 } else {
                     FT_HUD_g_FtHudSlotTimers[slot_offset] = 0;
                 }

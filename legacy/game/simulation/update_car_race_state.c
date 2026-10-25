@@ -1235,12 +1235,12 @@ after_contact_effect_command:
         g_FtDynamicEffectCommand[3] =
             (long)(FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_010 * 1024.0);
         g_FtDynamicEffectCommand[4] =
-            (long)(((double)GenerateUnitRandomFloat() * 4.0 -
+            (long)(((double)ft_math_draw_random_unit() * 4.0 -
                     2.0) * 1024.0);
-        spread = (double)GenerateUnitRandomFloat() * 3.0;
+        spread = (double)ft_math_draw_random_unit() * 3.0;
         g_FtDynamicEffectCommand[5] = (long)((spread + 3.0) * 1024.0);
         g_FtDynamicEffectCommand[6] =
-            (long)(((double)GenerateUnitRandomFloat() * 4.0 -
+            (long)(((double)ft_math_draw_random_unit() * 4.0 -
                     2.0) * 1024.0);
         g_FtDynamicEffectCommand[9] = 0;
         g_FtDynamicEffectCommand[10] = 0;
@@ -1248,13 +1248,13 @@ after_contact_effect_command:
         g_FtDynamicEffectCommand[7] = 0x400;
         g_FtDynamicEffectCommand[8] = -460;
         g_FtDynamicEffectCommand[12] =
-            (long)(((double)GenerateUnitRandomFloat() * 100.0 -
+            (long)(((double)ft_math_draw_random_unit() * 100.0 -
                     50.0) * 1024.0);
         g_FtDynamicEffectCommand[13] =
-            (long)(((double)GenerateUnitRandomFloat() * 100.0 -
+            (long)(((double)ft_math_draw_random_unit() * 100.0 -
                     50.0) * 1024.0);
         g_FtDynamicEffectCommand[14] =
-            (long)(((double)GenerateUnitRandomFloat() * 100.0 -
+            (long)(((double)ft_math_draw_random_unit() * 100.0 -
                     50.0) * 1024.0);
         g_FtDynamicEffectCommand[15] = 0;
         g_FtDynamicEffectCommand[17] = 0;
@@ -1280,7 +1280,7 @@ after_surface_effect_phase_a:
         goto after_surface_effect_phase_b;
     }
 
-    FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_020 = (double)GenerateUnitRandomFloat() *
+    FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_020 = (double)ft_math_draw_random_unit() *
         (-3.0) + FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_020 - 4.5;
 
     motion_stride_index = car_index * 8;
@@ -1290,7 +1290,7 @@ after_surface_effect_phase_a:
     /* 0x00426385-0x0042639C : adresse conservee, valeur lue apres l appel. */
     motion_vertical_slot = (double *)(void *)((unsigned char *)(void *)g_FtCarMotionBase +
         motion_offset + 0x30);
-    *motion_vertical_slot = (double)GenerateUnitRandomFloat() * (-1.5) +
+    *motion_vertical_slot = (double)ft_math_draw_random_unit() * (-1.5) +
         *motion_vertical_slot - 2.5;
 
     FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_270 = 1;
@@ -1481,36 +1481,36 @@ bloc21_after_mesh_state:
 
 bloc21_random_effect_gate:
     /* Bloc 22: effet aleatoire final autour de la voiture. */
-    if ((long)((double)GenerateUnitRandomFloat() * 6.0) != 0) {
+    if ((long)((double)ft_math_draw_random_unit() * 6.0) != 0) {
         goto bloc22_after_random_effect;
     }
 
     g_FtDynamicEffectCommand[0] = 1;
     g_FtDynamicEffectCommand[1] =
-        (long)(((double)GenerateUnitRandomFloat() * 50.0 +
+        (long)(((double)ft_math_draw_random_unit() * 50.0 +
             FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_000 - 25.0) * 1024.0);
     g_FtDynamicEffectCommand[2] =
         (long)((FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_008 + 10.0) * 1024.0);
     g_FtDynamicEffectCommand[3] =
-        (long)(((double)GenerateUnitRandomFloat() * 50.0 +
+        (long)(((double)ft_math_draw_random_unit() * 50.0 +
             FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_010 - 25.0) * 1024.0);
     g_FtDynamicEffectCommand[4] =
-        (long)(((double)GenerateUnitRandomFloat() - 0.5) *
+        (long)(((double)ft_math_draw_random_unit() - 0.5) *
             1024.0);
     g_FtDynamicEffectCommand[5] =
-        (long)(((double)GenerateUnitRandomFloat() + 1.0) *
+        (long)(((double)ft_math_draw_random_unit() + 1.0) *
             1024.0);
     g_FtDynamicEffectCommand[6] =
-        (long)(((double)GenerateUnitRandomFloat() - 0.5) *
+        (long)(((double)ft_math_draw_random_unit() - 0.5) *
             1024.0);
     g_FtDynamicEffectCommand[8] = 0;
     g_FtDynamicEffectCommand[7] = 0x400;
     g_FtDynamicEffectCommand[9] = 5;
     g_FtDynamicEffectCommand[10] = 0xC00;
     g_FtDynamicEffectCommand[11] = 0x66;
-    spread = (double)GenerateUnitRandomFloat() * 150.0;
+    spread = (double)ft_math_draw_random_unit() * 150.0;
     g_FtDynamicEffectCommand[12] = (long)((spread + 150.0) * 1024.0);
-    spread = (double)GenerateUnitRandomFloat() * 3.0;
+    spread = (double)ft_math_draw_random_unit() * 3.0;
     g_FtDynamicEffectCommand[13] = (long)((spread + 3.0) * 1024.0);
     g_FtDynamicEffectCommand[15] = 0;
     g_FtDynamicEffectCommand[16] = 0;

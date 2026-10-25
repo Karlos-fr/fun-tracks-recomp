@@ -1,6 +1,7 @@
 #ifndef FUNTRACKS_DYNAMIC_WORLD_SIMULATION_H
 #define FUNTRACKS_DYNAMIC_WORLD_SIMULATION_H
 #include "base_types.h"
+#include "math/game_math.h"
 #include "world/world.h"
 #include "audio/audio.h"
 #include "simulation/car.h"
@@ -59,7 +60,6 @@ typedef struct FtPoint2f {
 } FtPoint2f;
 
 
-extern double ClassifyDoubleSign(double value);
 extern float g_FtSegmentIntersectionCoordinates[8];
 extern float g_FtSegmentIntersectionSecondCoordinates[8];
 
@@ -86,7 +86,6 @@ extern unsigned char g_FtObservedAbsoluteData_004CD848[64];
 extern long g_FtDynamicEffectCommand[25];
 extern unsigned char g_FtObservedAbsoluteData_00497CE8[752];
 
-extern float GenerateUnitRandomFloat(void);
 
 extern long *BuildCarCollisionSpatialObject412F00(long coordinate_a,
     long coordinate_b, long coordinate_c);

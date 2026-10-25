@@ -52,7 +52,7 @@ void UpdateDynamicObjectEmitters(void)
                 }
                 FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_RECORD->counter++;
                 if ((double)FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_RECORD->counter >
-                        (double)GenerateUnitRandomFloat() *
+                        (double)ft_math_draw_random_unit() *
                         3.0 + 2.0) {
                     /* Keep the byte offset across random calls. The unsigned
                      * address additions retain the original SIB base/index order. */
@@ -69,14 +69,14 @@ void UpdateDynamicObjectEmitters(void)
                     }
                     if (emitter_type == -46) {
                         variant = 0;
-                        position_x = (long)((double)GenerateUnitRandomFloat() *
+                        position_x = (long)((double)ft_math_draw_random_unit() *
                             100.0 + (double)position_x +
                             250.0);
-                        position_y = (long)((double)GenerateUnitRandomFloat() *
+                        position_y = (long)((double)ft_math_draw_random_unit() *
                             100.0 + (double)((FtEmitterTransform *)(void *)(
                                 FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_TRANSFORM_BASE + (unsigned long)object_index))->y -
                             150.0);
-                        position_z = (long)((double)GenerateUnitRandomFloat() *
+                        position_z = (long)((double)ft_math_draw_random_unit() *
                             100.0 + (double)((FtEmitterTransform *)(void *)(
                                 FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_TRANSFORM_BASE + (unsigned long)object_index))->z +
                             250.0);
@@ -89,13 +89,13 @@ void UpdateDynamicObjectEmitters(void)
                     g_FtDynamicEffectCommand[2] = position_y * 1024;
                     g_FtDynamicEffectCommand[0] = 1;
                     g_FtDynamicEffectCommand[3] = position_z << 10;
-                    g_FtDynamicEffectCommand[4] = (long)((double)(GenerateUnitRandomFloat() -
+                    g_FtDynamicEffectCommand[4] = (long)((double)(ft_math_draw_random_unit() -
                         0.5) *
                         1024.0);
-                    g_FtDynamicEffectCommand[5] = (long)((double)((GenerateUnitRandomFloat() *
+                    g_FtDynamicEffectCommand[5] = (long)((double)((ft_math_draw_random_unit() *
                         2.0) + 2.0) *
                         1024.0);
-                    g_FtDynamicEffectCommand[6] = (long)((double)(GenerateUnitRandomFloat() -
+                    g_FtDynamicEffectCommand[6] = (long)((double)(ft_math_draw_random_unit() -
                         0.5) *
                         1024.0);
                     g_FtDynamicEffectCommand[8] = 0;
@@ -103,10 +103,10 @@ void UpdateDynamicObjectEmitters(void)
                     g_FtDynamicEffectCommand[7] = 0x400;
                     g_FtDynamicEffectCommand[11] = 0xa3;
                     g_FtDynamicEffectCommand[9] = variant + 4;
-                    g_FtDynamicEffectCommand[12] = (long)((double)((GenerateUnitRandomFloat() *
+                    g_FtDynamicEffectCommand[12] = (long)((double)((ft_math_draw_random_unit() *
                         100.0) + 100.0) *
                         1024.0);
-                    g_FtDynamicEffectCommand[13] = (long)((double)((GenerateUnitRandomFloat() *
+                    g_FtDynamicEffectCommand[13] = (long)((double)((ft_math_draw_random_unit() *
                         2.0) + 2.0) *
                         1024.0);
                     g_FtDynamicEffectCommand[15] = 0;
@@ -129,7 +129,7 @@ void UpdateDynamicObjectEmitters(void)
             if (g_FtEmitterGlobalGate563BE0 == 1 && g_FtEmitterGate553084 == 1) {
                 FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_RECORD->counter++;
                 if ((double)FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_RECORD->counter >
-                        (double)GenerateUnitRandomFloat() *
+                        (double)ft_math_draw_random_unit() *
                         3.0 + 2.0) {
                     /* Keep the ordinary index here: MSVC then consumes EBX
                      * for the transform address, preserving the original body. */
@@ -142,14 +142,14 @@ void UpdateDynamicObjectEmitters(void)
                     g_FtDynamicEffectCommand[1] = position_x;
                     g_FtDynamicEffectCommand[2] = position_y;
                     g_FtDynamicEffectCommand[3] = position_z;
-                    g_FtDynamicEffectCommand[4] = (long)((double)(GenerateUnitRandomFloat() -
+                    g_FtDynamicEffectCommand[4] = (long)((double)(ft_math_draw_random_unit() -
                         0.5) *
                         1024.0);
-                    g_FtDynamicEffectCommand[5] = (long)((double)(GenerateUnitRandomFloat() *
+                    g_FtDynamicEffectCommand[5] = (long)((double)(ft_math_draw_random_unit() *
                         2.0 +
                         1.0) *
                         1024.0);
-                    g_FtDynamicEffectCommand[6] = (long)((double)(GenerateUnitRandomFloat() -
+                    g_FtDynamicEffectCommand[6] = (long)((double)(ft_math_draw_random_unit() -
                         0.5) *
                         1024.0);
                     g_FtDynamicEffectCommand[8] = 0;
@@ -157,10 +157,10 @@ void UpdateDynamicObjectEmitters(void)
                     g_FtDynamicEffectCommand[9] = 4;
                     g_FtDynamicEffectCommand[11] = 0xa3;
                     g_FtDynamicEffectCommand[10] = 0;
-                    g_FtDynamicEffectCommand[12] = (long)((double)((GenerateUnitRandomFloat() *
+                    g_FtDynamicEffectCommand[12] = (long)((double)((ft_math_draw_random_unit() *
                         100.0) + 100.0) *
                         1024.0);
-                    g_FtDynamicEffectCommand[13] = (long)((double)((GenerateUnitRandomFloat() *
+                    g_FtDynamicEffectCommand[13] = (long)((double)((ft_math_draw_random_unit() *
                         2.0) + 2.0) *
                         1024.0);
                     g_FtDynamicEffectCommand[15] = 0;
@@ -188,7 +188,7 @@ void UpdateDynamicObjectEmitters(void)
                 }
                 FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_RECORD->counter++;
                 if ((double)FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_RECORD->counter >
-                        (double)GenerateUnitRandomFloat() *
+                        (double)ft_math_draw_random_unit() *
                         4.0 + 3.0) {
                     animated_object = FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_TRANSFORM_RECORD;
                     /* Convert the captured coordinates before command stores. */
@@ -199,13 +199,13 @@ void UpdateDynamicObjectEmitters(void)
                     g_FtDynamicEffectCommand[1] = position_x;
                     g_FtDynamicEffectCommand[2] = position_y;
                     g_FtDynamicEffectCommand[3] = position_z;
-                    g_FtDynamicEffectCommand[4] = (long)((double)(GenerateUnitRandomFloat() *
+                    g_FtDynamicEffectCommand[4] = (long)((double)(ft_math_draw_random_unit() *
                         2.0) *
                         1024.0);
-                    g_FtDynamicEffectCommand[5] = (long)((double)(GenerateUnitRandomFloat() +
+                    g_FtDynamicEffectCommand[5] = (long)((double)(ft_math_draw_random_unit() +
                         3.0) *
                         1024.0);
-                    g_FtDynamicEffectCommand[6] = (long)((double)(GenerateUnitRandomFloat() *
+                    g_FtDynamicEffectCommand[6] = (long)((double)(ft_math_draw_random_unit() *
                         2.0 -
                         9.0) *
                         1024.0);
@@ -214,10 +214,10 @@ void UpdateDynamicObjectEmitters(void)
                     g_FtDynamicEffectCommand[9] = 4;
                     g_FtDynamicEffectCommand[10] = 0xc00;
                     g_FtDynamicEffectCommand[11] = 0x33;
-                    g_FtDynamicEffectCommand[12] = (long)((double)((GenerateUnitRandomFloat() *
+                    g_FtDynamicEffectCommand[12] = (long)((double)((ft_math_draw_random_unit() *
                         100.0) + 100.0) *
                         1024.0);
-                    g_FtDynamicEffectCommand[13] = (long)((double)((GenerateUnitRandomFloat() *
+                    g_FtDynamicEffectCommand[13] = (long)((double)((ft_math_draw_random_unit() *
                         2.0) + 2.0) *
                         1024.0);
                     g_FtDynamicEffectCommand[15] = 0;
@@ -238,24 +238,24 @@ type_8_or_9:
                 if (emitter_type == 8) {
                     FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_RECORD->counter++;
                     if ((double)FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_RECORD->counter >
-                            (double)(GenerateUnitRandomFloat() *
+                            (double)(ft_math_draw_random_unit() *
                             10.0) + 10.0) {
                         animated_object = FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_TRANSFORM_RECORD;
                         position_x = animated_object->x;
                         position_y = animated_object->y;
                         position_z = animated_object->z;
                         g_FtDynamicEffectCommand[0] = 1;
-                        g_FtDynamicEffectCommand[1] = (long)(((double)GenerateUnitRandomFloat() *
+                        g_FtDynamicEffectCommand[1] = (long)(((double)ft_math_draw_random_unit() *
                             40.0 + (double)position_x) *
                             1024.0);
-                        g_FtDynamicEffectCommand[2] = (long)(((double)GenerateUnitRandomFloat() *
+                        g_FtDynamicEffectCommand[2] = (long)(((double)ft_math_draw_random_unit() *
                             10.0 + (double)position_y) *
                             1024.0);
-                        g_FtDynamicEffectCommand[3] = (long)(((double)GenerateUnitRandomFloat() *
+                        g_FtDynamicEffectCommand[3] = (long)(((double)ft_math_draw_random_unit() *
                             40.0 + (double)position_z) *
                             1024.0);
                         g_FtDynamicEffectCommand[4] = 0;
-                        g_FtDynamicEffectCommand[5] = (long)((double)(GenerateUnitRandomFloat() +
+                        g_FtDynamicEffectCommand[5] = (long)((double)(ft_math_draw_random_unit() +
                             2.0) *
                             1024.0);
                         g_FtDynamicEffectCommand[6] = 0;
@@ -264,10 +264,10 @@ type_8_or_9:
                         g_FtDynamicEffectCommand[7] = 0x400;
                         g_FtDynamicEffectCommand[9] = 4;
                         g_FtDynamicEffectCommand[11] = 0x35;
-                        g_FtDynamicEffectCommand[12] = (long)((double)((GenerateUnitRandomFloat() *
+                        g_FtDynamicEffectCommand[12] = (long)((double)((ft_math_draw_random_unit() *
                             150.0) + 150.0) *
                             1024.0);
-                        g_FtDynamicEffectCommand[13] = (long)((double)(GenerateUnitRandomFloat() +
+                        g_FtDynamicEffectCommand[13] = (long)((double)(ft_math_draw_random_unit() +
                             2.0) *
                             1024.0);
                         g_FtDynamicEffectCommand[14] = (long)g_FtActiveCarParticleResourceGrid;
@@ -285,25 +285,25 @@ type_8_or_9:
                 } else if (emitter_type == 9) {
                     FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_RECORD->counter++;
                     if ((double)FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_RECORD->counter >
-                            (double)(GenerateUnitRandomFloat() *
+                            (double)(ft_math_draw_random_unit() *
                             15.0) + 15.0) {
                         animated_object = FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_TRANSFORM_RECORD;
                         position_x = animated_object->x;
                         position_y = animated_object->y;
                         position_z = animated_object->z;
                         g_FtDynamicEffectCommand[0] = 1;
-                        g_FtDynamicEffectCommand[1] = (long)(((double)GenerateUnitRandomFloat() *
+                        g_FtDynamicEffectCommand[1] = (long)(((double)ft_math_draw_random_unit() *
                             150.0 + (double)position_x -
                             75.0) *
                             1024.0);
-                        g_FtDynamicEffectCommand[2] = (long)(((double)GenerateUnitRandomFloat() *
+                        g_FtDynamicEffectCommand[2] = (long)(((double)ft_math_draw_random_unit() *
                             10.0 + (double)position_y) *
                             1024.0);
-                        g_FtDynamicEffectCommand[3] = (long)((((double)GenerateUnitRandomFloat() *
+                        g_FtDynamicEffectCommand[3] = (long)((((double)ft_math_draw_random_unit() *
                             150.0 + (double)position_z) -
                             75.0) * 1024.0);
                         g_FtDynamicEffectCommand[4] = 0;
-                        g_FtDynamicEffectCommand[5] = (long)((double)(GenerateUnitRandomFloat() +
+                        g_FtDynamicEffectCommand[5] = (long)((double)(ft_math_draw_random_unit() +
                             1.0) *
                             1024.0);
                         g_FtDynamicEffectCommand[6] = 0;
@@ -312,10 +312,10 @@ type_8_or_9:
                         g_FtDynamicEffectCommand[7] = 0x400;
                         g_FtDynamicEffectCommand[9] = 5;
                         g_FtDynamicEffectCommand[11] = 40;
-                        g_FtDynamicEffectCommand[12] = (long)((double)((GenerateUnitRandomFloat() *
+                        g_FtDynamicEffectCommand[12] = (long)((double)((ft_math_draw_random_unit() *
                             150.0) + 150.0) *
                             1024.0);
-                        g_FtDynamicEffectCommand[13] = (long)((double)(GenerateUnitRandomFloat() +
+                        g_FtDynamicEffectCommand[13] = (long)((double)(ft_math_draw_random_unit() +
                             2.0) *
                             1024.0);
                         g_FtDynamicEffectCommand[14] = (long)&g_FtActiveCarSurfaceEffectResourceAnchor;

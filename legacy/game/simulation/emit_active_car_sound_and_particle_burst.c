@@ -56,12 +56,12 @@ void EmitActiveCarSoundAndParticleBurst(void)
         command->position_z_0c =
             (int32_t)(car->position_z_010 * 1024.0);
         command->velocity_x_10 = (int32_t)(
-            ((double)GenerateUnitRandomFloat() * 4.0 -
+            ((double)ft_math_draw_random_unit() * 4.0 -
                 2.0) * 1024.0);
         command->velocity_y_14 = (int32_t)(
-            (double)GenerateUnitRandomFloat() * 1024.0);
+            (double)ft_math_draw_random_unit() * 1024.0);
         command->velocity_z_18 = (int32_t)(
-            ((double)GenerateUnitRandomFloat() * 4.0 -
+            ((double)ft_math_draw_random_unit() * 4.0 -
                 2.0) * 1024.0);
         command->field_20 = 0;
         command->field_1c = 0x400;
@@ -73,12 +73,12 @@ void EmitActiveCarSoundAndParticleBurst(void)
         command->field_28 = 0;
 
         /* Recharger la voiture apres cet appel, comme l ASM a +0x233..+0x256. */
-        random_height = (double)GenerateUnitRandomFloat() * 20.0;
+        random_height = (double)ft_math_draw_random_unit() * 20.0;
         car = &FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_CARS[FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_ACTIVE_CAR_INDEX];
         command->field_3c = (int32_t)(random_height + car->particle_height_5b8);
         command->field_40 = 0;
         command->field_44 = (int32_t)(
-            (double)GenerateUnitRandomFloat() * 60.0 -
+            (double)ft_math_draw_random_unit() * 60.0 -
                 30.0);
 
         car = &FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_CARS[FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_ACTIVE_CAR_INDEX];

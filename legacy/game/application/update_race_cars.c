@@ -331,7 +331,7 @@ void UpdateRaceCars(double delta)
             body = FT_BODY_BASE + body_offset;
             if (FT_L(car, 0x354) == 0 && FT_L(car, 0x358) == 0 &&
                     FT_L(car, 0x35c) == 0 && FT_L(car, 0x350) == 0) {
-                FT_D(car, 0xf8) = WrapAngleRadians(FT_D(body, 0x28));
+                FT_D(car, 0xf8) = ft_math_wrap_radians(FT_D(body, 0x28));
                 car = FT_CAR_BASE + car_offset;
                 FT_L(car, 0x34) = FT_L(car, 0x1c);
                 FT_L(car, 0x30) = FT_L(car, 0x18);
@@ -395,7 +395,7 @@ void UpdateRaceCars(double delta)
                         (g_FtRaceModeByOffset552F10 == 3 && FT_L(FT_PARTICIPANT_BASE, participant_offset + 4) == 1) ||
                         car_offset == 0) {
                     car = FT_CAR_BASE + car_offset;
-                    FT_D(car, 0x90) = WrapValueToPeriod(FT_D(car, 0x88) - FT_D(car, 0xf8),
+                    FT_D(car, 0x90) = ft_math_wrap_to_period(FT_D(car, 0x88) - FT_D(car, 0xf8),
                                                    6.2831853071796);
                 }
                 car = FT_CAR_BASE + car_offset;
@@ -409,7 +409,7 @@ void UpdateRaceCars(double delta)
                         car_offset == 0) {
                     car = FT_CAR_BASE + car_offset;
                     body = FT_BODY_BASE + body_offset;
-                    FT_D(car, 0xa0) = WrapValueToPeriod(FT_D(car, 0x98) -
+                    FT_D(car, 0xa0) = ft_math_wrap_to_period(FT_D(car, 0x98) -
                         (FT_D(body, 0xac) + FT_D(car, 0xf8)), 6.2831853071796);
                 }
 

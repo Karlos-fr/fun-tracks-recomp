@@ -6,13 +6,13 @@
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
 #include "simulation/update_car_heading_alignment_counter.h"
+#include "math/game_math.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
 /* car heading alignment */
 
-double WrapValueToPeriod(double value, double period);
 
 // FUNCTION: FUNWIN 0x0043EF10
 void UpdateCarHeadingAlignmentCounter(
@@ -30,11 +30,11 @@ void UpdateCarHeadingAlignmentCounter(
             FT_CAR_HEADING_ALIGNMENT_TRACK_DIRECTION_RECORDS[abs(direction_index)].reverse_heading_10 -
                 1.5707963267949;
     target_heading =
-        WrapValueToPeriod(
+        ft_math_wrap_to_period(
             target_heading, 6.2831853071796);
 
     target_heading = fabs(
-        target_heading - WrapValueToPeriod(
+        target_heading - ft_math_wrap_to_period(
             FT_CAR_HEADING_ALIGNMENT_CAR_HEADING_RECORDS[car_index].heading_f8,
             6.2831853071796));
 

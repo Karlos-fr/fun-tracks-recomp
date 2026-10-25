@@ -39,15 +39,15 @@ void UpdateFlyingPartsObject(FtFlyingPartsMoveState *state,int32_t object_index)
     if(age==0) {
         FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[0]=3;
         FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[1]=2;
-        FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[2]=(int32_t)(GenerateUnitRandomFloat()*5.0+8.0);
+        FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[2]=(int32_t)(ft_math_draw_random_unit()*5.0+8.0);
         FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[3]=0;
         FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[4]=0;
-        FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[5]=(int32_t)(GenerateUnitRandomFloat()*-5.0-4.0);
+        FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[5]=(int32_t)(ft_math_draw_random_unit()*-5.0-4.0);
         FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[6]=0;
-        FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[7]=(int32_t)(GenerateUnitRandomFloat()*-5.0-4.0);
-        FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[8]=(int32_t)(GenerateUnitRandomFloat()*-5.0-4.0);
+        FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[7]=(int32_t)(ft_math_draw_random_unit()*-5.0-4.0);
+        FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[8]=(int32_t)(ft_math_draw_random_unit()*-5.0-4.0);
         FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[9]=0;
-        FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[10]=(int32_t)(GenerateUnitRandomFloat()*5.0+4.0);
+        FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[10]=(int32_t)(ft_math_draw_random_unit()*5.0+4.0);
         FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[11]=15;
         FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[12]=0;
         FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[13]=1;
@@ -62,11 +62,11 @@ void UpdateFlyingPartsObject(FtFlyingPartsMoveState *state,int32_t object_index)
     }
     /* Mode 0 and 1 intentionally use different vertical effect speeds. */
     if(mode==0) {
-        if(GenerateUnitRandomFloat()>0.85) {
+        if(ft_math_draw_random_unit()>0.85) {
             FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[0]=1;
             FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[1]=x; FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[2]=y; FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[3]=z;
             FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[4]=0;
-            FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[5]=(int32_t)(GenerateUnitRandomFloat()+1.0);
+            FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[5]=(int32_t)(ft_math_draw_random_unit()+1.0);
             FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[6]=0;
             FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[7]=1024;
             FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[8]=0;
@@ -82,11 +82,11 @@ void UpdateFlyingPartsObject(FtFlyingPartsMoveState *state,int32_t object_index)
             InsertDynamicWorldObject(FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT);
         }
     } else if(mode==1) {
-        if(GenerateUnitRandomFloat()>0.85) {
+        if(ft_math_draw_random_unit()>0.85) {
             FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[0]=1;
             FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[1]=x; FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[2]=y; FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[3]=z;
             FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[4]=0;
-            FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[5]=(int32_t)((GenerateUnitRandomFloat()+1.0)*1024.0);
+            FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[5]=(int32_t)((ft_math_draw_random_unit()+1.0)*1024.0);
             FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[6]=0;
             FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[7]=1024;
             FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[8]=0;
@@ -100,7 +100,7 @@ void UpdateFlyingPartsObject(FtFlyingPartsMoveState *state,int32_t object_index)
             FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[18]=0; FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[19]=0; FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[20]=0; FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[21]=0;
             FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[22]=28;
             if(InsertDynamicWorldObject(FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT)!=-1) {
-                if(GenerateUnitRandomFloat()*24.0<2.0) {
+                if(ft_math_draw_random_unit()*24.0<2.0) {
                     StartPositionalSound(0,2,8,0,0x4000,0,0,(float)(x/1024),(float)(z/1024));
                 }
             }

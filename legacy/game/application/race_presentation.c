@@ -2132,19 +2132,19 @@ long UpdateRaceResultsPresentation(void)
                          *(long *)((unsigned char *)(unsigned long)g_FtRaceParticipantBase + 0x2c)) / 2 +
                         *(long *)((unsigned char *)(unsigned long)g_FtRaceParticipantBase + 0x2c);
                     ((long *)g_FtOpaqueZeroFillRegion_00552D90)[i] = (long)(
-                        (GenerateUnitRandomFloat() * 90.0 - 45.0) *
+                        (ft_math_draw_random_unit() * 90.0 - 45.0) *
                         (*(float *)g_FtObservedAbsoluteData_00563D70) + (double)local.car_map[0]);
 
                     local.car_map[0] =
                         (*(long *)((unsigned char *)(unsigned long)g_FtRaceParticipantBase + 0x38) -
                          *(long *)((unsigned char *)(unsigned long)g_FtRaceParticipantBase + 0x30)) / 2;
                     ((long *)(g_FtOpaqueZeroFillRegion_00552D90 + 0x60))[i] = (long)(
-                        (GenerateUnitRandomFloat() * 90.0 - 45.0) *
+                        (ft_math_draw_random_unit() * 90.0 - 45.0) *
                         (*(float *)g_FtObservedAbsoluteData_00563D70) + (double)local.car_map[0]);
 
                     if (((long *)g_FtOpaqueZeroFillRegion_005A2070)[i] >= 100)
                         ((long *)g_FtOpaqueZeroFillRegion_005A2070)[i] =
-                            (long)(GenerateUnitRandomFloat() * 12.0);
+                            (long)(ft_math_draw_random_unit() * 12.0);
                     else
                         ((long *)g_FtOpaqueZeroFillRegion_005A2070)[i] = 0;
                 }

@@ -133,7 +133,7 @@ void UpdateRaceHudAndCarViewportEffects(long car_index, void *unused_context)
     auxiliary_offset = car_index * FT_VIEW_CAR_AUXILIARY_STRIDE;
     auxiliary = (FtCarAuxiliaryState40960 *)(g_FtCarAuxiliaryStateBase + auxiliary_offset);
     if (auxiliary->field_38 != 0.0 && g_FtGamePaused != 1) {
-        if ((double)GenerateUnitRandomFloat() >= 0.5) {
+        if ((double)ft_math_draw_random_unit() >= 0.5) {
             auxiliary = (FtCarAuxiliaryState40960 *)(void *)
                 (g_FtCarAuxiliaryStateBase + auxiliary_offset);
             jitter = auxiliary->field_38 * 0.04;

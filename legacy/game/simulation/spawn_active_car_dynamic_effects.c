@@ -41,7 +41,7 @@ void SpawnActiveCarDynamicEffects(void)
         return;
     }
 
-    if (!((double)GenerateUnitRandomFloat() * 160.0 >
+    if (!((double)ft_math_draw_random_unit() * 160.0 >
             FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_MOTION_BASE[g_FtActiveRaceParticipantIndex].field_098 *
             3.6)) {
         goto second_effect_path;
@@ -59,12 +59,12 @@ void SpawnActiveCarDynamicEffects(void)
     command->position_y_08 = (long)(car->field_008 * 1024.0);
     command->position_z_0c = (long)(car->field_010 * 1024.0);
 
-    command->velocity_x_10 = (long)(((double)GenerateUnitRandomFloat() *
+    command->velocity_x_10 = (long)(((double)ft_math_draw_random_unit() *
         1024.0 - 512.0) + car->field_018 * 921.6);
     scale_400 = 0x400;
     command->velocity_y_14 = scale_400;
 
-    current_value = (double)GenerateUnitRandomFloat() * 1024.0;
+    current_value = (double)ft_math_draw_random_unit() * 1024.0;
     current_value = current_value - (((512.0)));
     active_index = g_FtActiveRaceParticipantIndex;
     car = &FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_STATE_BASE[active_index];
@@ -98,7 +98,7 @@ second_effect_path:
         return;
     }
 
-    if (!((double)GenerateUnitRandomFloat() * 160.0 >
+    if (!((double)ft_math_draw_random_unit() * 160.0 >
             FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_MOTION_BASE[g_FtActiveRaceParticipantIndex].field_098 *
             3.6)) {
         return;
@@ -116,12 +116,12 @@ second_effect_path:
     command->position_y_08 = (long)(car->field_008 * 1024.0);
     command->position_z_0c = (long)(car->field_010 * 1024.0);
 
-    command->velocity_x_10 = (long)(((double)GenerateUnitRandomFloat() *
+    command->velocity_x_10 = (long)(((double)ft_math_draw_random_unit() *
         1024.0 - 512.0) + car->field_018 * 921.6);
     scale_400 = 0x400;
     command->velocity_y_14 = scale_400;
 
-    current_value = (double)GenerateUnitRandomFloat() * 1024.0;
+    current_value = (double)ft_math_draw_random_unit() * 1024.0;
     active_index = g_FtActiveRaceParticipantIndex;
     car = &FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_STATE_BASE[active_index];
     current_value -= (((512.0)));

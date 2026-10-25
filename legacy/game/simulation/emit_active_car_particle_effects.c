@@ -37,9 +37,9 @@ void EmitActiveCarParticleEffects(void)
         g_FtDynamicEffectCommand[1] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0) * 1024.0);
         g_FtDynamicEffectCommand[2] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,8) * 1024.0);
         g_FtDynamicEffectCommand[3] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,16) * 1024.0);
-        g_FtDynamicEffectCommand[4] = (long)(((double)GenerateUnitRandomFloat() * 1024.0 - 512.0) + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,24) * 512.0);
+        g_FtDynamicEffectCommand[4] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,24) * 512.0);
         g_FtDynamicEffectCommand[5] = 1024;
-        g_FtDynamicEffectCommand[6] = (long)(((double)GenerateUnitRandomFloat() * 1024.0 - 512.0) + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR,40) * 512.0);
+        g_FtDynamicEffectCommand[6] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR,40) * 512.0);
         g_FtDynamicEffectCommand[7] = 1024;
         g_FtDynamicEffectCommand[8] = 0;
         g_FtDynamicEffectCommand[10] = 0;
@@ -48,9 +48,9 @@ void EmitActiveCarParticleEffects(void)
         g_FtDynamicEffectCommand[9] = 2;
         g_FtDynamicEffectCommand[12] = 153600;
         g_FtDynamicEffectCommand[14] = (long)(void *)(g_FtObservedInitializedBlock_00498388 + 144);
-        g_FtDynamicEffectCommand[15] = (long)((double)GenerateUnitRandomFloat() * 10.0 + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_LONG(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR,0x5b8));
+        g_FtDynamicEffectCommand[15] = (long)((double)ft_math_draw_random_unit() * 10.0 + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_LONG(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR,0x5b8));
         g_FtDynamicEffectCommand[16] = 0;
-        g_FtDynamicEffectCommand[17] = (long)((double)GenerateUnitRandomFloat() * 30.0 - 15.0);
+        g_FtDynamicEffectCommand[17] = (long)((double)ft_math_draw_random_unit() * 30.0 - 15.0);
         car = FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR;
         g_FtDynamicEffectCommand[18] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0x108) * 572.957795130822);
         g_FtDynamicEffectCommand[19] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0xf8) * 572.957795130822);
@@ -70,9 +70,9 @@ void EmitActiveCarParticleEffects(void)
             g_FtDynamicEffectCommand[1] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0) * 1024.0);
             g_FtDynamicEffectCommand[2] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,8) * 1024.0);
             g_FtDynamicEffectCommand[3] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,16) * 1024.0);
-            g_FtDynamicEffectCommand[4] = (long)(((double)GenerateUnitRandomFloat() * 4.0 - 2.0) * 1024.0);
-            g_FtDynamicEffectCommand[5] = (long)((double)GenerateUnitRandomFloat() * 1024.0);
-            g_FtDynamicEffectCommand[6] = (long)(((double)GenerateUnitRandomFloat() * 4.0 - 2.0) * 1024.0);
+            g_FtDynamicEffectCommand[4] = (long)(((double)ft_math_draw_random_unit() * 4.0 - 2.0) * 1024.0);
+            g_FtDynamicEffectCommand[5] = (long)((double)ft_math_draw_random_unit() * 1024.0);
+            g_FtDynamicEffectCommand[6] = (long)(((double)ft_math_draw_random_unit() * 4.0 - 2.0) * 1024.0);
             g_FtDynamicEffectCommand[8] = 0;
             g_FtDynamicEffectCommand[7] = 1024;
             g_FtDynamicEffectCommand[9] = 4;
@@ -81,9 +81,9 @@ void EmitActiveCarParticleEffects(void)
             g_FtDynamicEffectCommand[13] = 2048;
             g_FtDynamicEffectCommand[14] = (long)(void *)g_FtActiveCarParticleResourceGrid;
             g_FtDynamicEffectCommand[10] = 0;
-            g_FtDynamicEffectCommand[15] = (long)((double)GenerateUnitRandomFloat() * 20.0 + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_LONG(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR,0x5b8));
+            g_FtDynamicEffectCommand[15] = (long)((double)ft_math_draw_random_unit() * 20.0 + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_LONG(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR,0x5b8));
             g_FtDynamicEffectCommand[16] = 0;
-            g_FtDynamicEffectCommand[17] = (long)((double)GenerateUnitRandomFloat() * 60.0 - 30.0);
+            g_FtDynamicEffectCommand[17] = (long)((double)ft_math_draw_random_unit() * 60.0 - 30.0);
             car = FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR;
             g_FtDynamicEffectCommand[18] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0x108) * 572.957795130822);
             g_FtDynamicEffectCommand[19] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0xf8) * 572.957795130822);
@@ -154,15 +154,15 @@ void EmitActiveCarParticleEffects(void)
     if (FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_LONG(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_PARTICIPANT,0) != 8)
         return;
     /* Four independent gates; C0 in the original also accepts unordered. */
-    if (!((double)GenerateUnitRandomFloat() * 100.0 >= FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR,0x534))) {
+    if (!((double)ft_math_draw_random_unit() * 100.0 >= FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR,0x534))) {
         car = FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR;
         g_FtDynamicEffectCommand[0] = 1;
         g_FtDynamicEffectCommand[1] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0) * 1024.0);
         g_FtDynamicEffectCommand[2] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,8) * 1024.0);
         g_FtDynamicEffectCommand[3] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,16) * 1024.0);
-        g_FtDynamicEffectCommand[4] = (long)(((double)GenerateUnitRandomFloat() * 1024.0 - 512.0) + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,24) * 921.6);
+        g_FtDynamicEffectCommand[4] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,24) * 921.6);
         g_FtDynamicEffectCommand[5] = 1024;
-        g_FtDynamicEffectCommand[6] = (long)(((double)GenerateUnitRandomFloat() * 1024.0 - 512.0) + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR,40) * 921.6);
+        g_FtDynamicEffectCommand[6] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR,40) * 921.6);
         g_FtDynamicEffectCommand[7] = 1024;
         g_FtDynamicEffectCommand[8] = 0;
         g_FtDynamicEffectCommand[10] = 4096;
@@ -183,15 +183,15 @@ void EmitActiveCarParticleEffects(void)
         InsertDynamicWorldObject(g_FtDynamicEffectCommand);
     }
     /* Four independent gates; C0 in the original also accepts unordered. */
-    if (!((double)GenerateUnitRandomFloat() * 100.0 >= FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR,0x534))) {
+    if (!((double)ft_math_draw_random_unit() * 100.0 >= FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR,0x534))) {
         car = FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR;
         g_FtDynamicEffectCommand[0] = 1;
         g_FtDynamicEffectCommand[1] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0) * 1024.0);
         g_FtDynamicEffectCommand[2] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,8) * 1024.0);
         g_FtDynamicEffectCommand[3] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,16) * 1024.0);
-        g_FtDynamicEffectCommand[4] = (long)(((double)GenerateUnitRandomFloat() * 1024.0 - 512.0) + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,24) * 921.6);
+        g_FtDynamicEffectCommand[4] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,24) * 921.6);
         g_FtDynamicEffectCommand[5] = 1024;
-        g_FtDynamicEffectCommand[6] = (long)(((double)GenerateUnitRandomFloat() * 1024.0 - 512.0) + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR,40) * 921.6);
+        g_FtDynamicEffectCommand[6] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR,40) * 921.6);
         g_FtDynamicEffectCommand[7] = 1024;
         g_FtDynamicEffectCommand[8] = 0;
         g_FtDynamicEffectCommand[10] = 4096;
@@ -212,15 +212,15 @@ void EmitActiveCarParticleEffects(void)
         InsertDynamicWorldObject(g_FtDynamicEffectCommand);
     }
     /* Four independent gates; C0 in the original also accepts unordered. */
-    if (!((double)GenerateUnitRandomFloat() * 100.0 >= FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR,0x534))) {
+    if (!((double)ft_math_draw_random_unit() * 100.0 >= FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR,0x534))) {
         car = FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR;
         g_FtDynamicEffectCommand[0] = 1;
         g_FtDynamicEffectCommand[1] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0) * 1024.0);
         g_FtDynamicEffectCommand[2] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,8) * 1024.0);
         g_FtDynamicEffectCommand[3] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,16) * 1024.0);
-        g_FtDynamicEffectCommand[4] = (long)(((double)GenerateUnitRandomFloat() * 1024.0 - 512.0) + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,24) * 921.6);
+        g_FtDynamicEffectCommand[4] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,24) * 921.6);
         g_FtDynamicEffectCommand[5] = 1024;
-        g_FtDynamicEffectCommand[6] = (long)(((double)GenerateUnitRandomFloat() * 1024.0 - 512.0) + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR,40) * 921.6);
+        g_FtDynamicEffectCommand[6] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR,40) * 921.6);
         g_FtDynamicEffectCommand[7] = 1024;
         g_FtDynamicEffectCommand[8] = 0;
         g_FtDynamicEffectCommand[10] = 4096;
@@ -241,15 +241,15 @@ void EmitActiveCarParticleEffects(void)
         InsertDynamicWorldObject(g_FtDynamicEffectCommand);
     }
     /* Four independent gates; C0 in the original also accepts unordered. */
-    if (!((double)GenerateUnitRandomFloat() * 100.0 >= FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR,0x534))) {
+    if (!((double)ft_math_draw_random_unit() * 100.0 >= FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR,0x534))) {
         car = FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR;
         g_FtDynamicEffectCommand[0] = 1;
         g_FtDynamicEffectCommand[1] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0) * 1024.0);
         g_FtDynamicEffectCommand[2] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,8) * 1024.0);
         g_FtDynamicEffectCommand[3] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,16) * 1024.0);
-        g_FtDynamicEffectCommand[4] = (long)(((double)GenerateUnitRandomFloat() * 1024.0 - 512.0) + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,24) * 921.6);
+        g_FtDynamicEffectCommand[4] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,24) * 921.6);
         g_FtDynamicEffectCommand[5] = 1024;
-        g_FtDynamicEffectCommand[6] = (long)(((double)GenerateUnitRandomFloat() * 1024.0 - 512.0) + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR,40) * 921.6);
+        g_FtDynamicEffectCommand[6] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR,40) * 921.6);
         g_FtDynamicEffectCommand[7] = 1024;
         g_FtDynamicEffectCommand[8] = 0;
         g_FtDynamicEffectCommand[10] = 4096;

@@ -294,13 +294,13 @@ void UpdateDynamicWorldObjectType3(void *object_record, long object_index)
             g_FtDynamicEffectCommand[2] = y_value;
             g_FtDynamicEffectCommand[3] = z_value;
             g_FtDynamicEffectCommand[0] = 5;
-            g_FtDynamicEffectCommand[4] = (long)(((double)GenerateUnitRandomFloat() *
+            g_FtDynamicEffectCommand[4] = (long)(((double)ft_math_draw_random_unit() *
                 12.0 - 6.0) *
                 1024.0);
-            g_FtDynamicEffectCommand[5] = (long)(((double)(GenerateUnitRandomFloat() *
+            g_FtDynamicEffectCommand[5] = (long)(((double)(ft_math_draw_random_unit() *
                 5.0) + 5.0) *
                 1024.0);
-            g_FtDynamicEffectCommand[6] = (long)(((double)GenerateUnitRandomFloat() *
+            g_FtDynamicEffectCommand[6] = (long)(((double)ft_math_draw_random_unit() *
                 12.0 - 6.0) *
                 1024.0);
             g_FtDynamicEffectCommand[7] = scale_400;
@@ -308,13 +308,13 @@ void UpdateDynamicWorldObjectType3(void *object_record, long object_index)
             g_FtDynamicEffectCommand[10] = zero_value;
             g_FtDynamicEffectCommand[8] = -358;
             g_FtDynamicEffectCommand[11] = zero_value;
-            g_FtDynamicEffectCommand[12] = (long)(((double)GenerateUnitRandomFloat() *
+            g_FtDynamicEffectCommand[12] = (long)(((double)ft_math_draw_random_unit() *
                 100.0 - 50.0) *
                 1024.0);
-            g_FtDynamicEffectCommand[13] = (long)(((double)GenerateUnitRandomFloat() *
+            g_FtDynamicEffectCommand[13] = (long)(((double)ft_math_draw_random_unit() *
                 100.0 - 50.0) *
                 1024.0);
-            g_FtDynamicEffectCommand[14] = (long)(((double)GenerateUnitRandomFloat() *
+            g_FtDynamicEffectCommand[14] = (long)(((double)ft_math_draw_random_unit() *
                 100.0 - 50.0) *
                 1024.0);
             g_FtDynamicEffectCommand[15] = zero_value;
@@ -333,13 +333,13 @@ void UpdateDynamicWorldObjectType3(void *object_record, long object_index)
     if ((mode & 1) != 0 && mode <= 20) {
         g_FtDynamicEffectCommand[0] = 4;
         g_FtDynamicEffectCommand[1] = (long)((double)x_value +
-            ((double)GenerateUnitRandomFloat() * 100.0 -
+            ((double)ft_math_draw_random_unit() * 100.0 -
              50.0) * 1024.0);
         g_FtDynamicEffectCommand[2] = (long)((double)y_value +
-            ((double)GenerateUnitRandomFloat() * 20.0) *
+            ((double)ft_math_draw_random_unit() * 20.0) *
              1024.0);
         g_FtDynamicEffectCommand[3] = (long)((double)z_value +
-            ((double)GenerateUnitRandomFloat() * 100.0 -
+            ((double)ft_math_draw_random_unit() * 100.0 -
              50.0) * 1024.0);
         g_FtDynamicEffectCommand[4] = 0;
         g_FtDynamicEffectCommand[5] = 0;
@@ -349,7 +349,7 @@ void UpdateDynamicWorldObjectType3(void *object_record, long object_index)
         g_FtDynamicEffectCommand[7] = 0x400;
         g_FtDynamicEffectCommand[9] = 6;
         g_FtDynamicEffectCommand[11] = 0x266;
-        g_FtDynamicEffectCommand[12] = (long)(((double)GenerateUnitRandomFloat() *
+        g_FtDynamicEffectCommand[12] = (long)(((double)ft_math_draw_random_unit() *
             300.0 + 250.0) *
             1024.0);
         g_FtDynamicEffectCommand[13] = 0;
@@ -360,18 +360,18 @@ void UpdateDynamicWorldObjectType3(void *object_record, long object_index)
     }
 
     if ((double)mode * 0.0025 +
-            0.8 < GenerateUnitRandomFloat()) {
+            0.8 < ft_math_draw_random_unit()) {
         g_FtDynamicEffectCommand[0] = 1;
-        g_FtDynamicEffectCommand[1] = (long)((double)GenerateUnitRandomFloat() *
+        g_FtDynamicEffectCommand[1] = (long)((double)ft_math_draw_random_unit() *
             40.0 + x_value - 20.0);
         g_FtDynamicEffectCommand[2] = y_value;
-        g_FtDynamicEffectCommand[3] = (long)((double)GenerateUnitRandomFloat() *
+        g_FtDynamicEffectCommand[3] = (long)((double)ft_math_draw_random_unit() *
             40.0 + z_value - 20.0);
-        g_FtDynamicEffectCommand[4] = (long)(((double)GenerateUnitRandomFloat() *
+        g_FtDynamicEffectCommand[4] = (long)(((double)ft_math_draw_random_unit() *
             2.0 - 1.0) * 1024.0);
-        g_FtDynamicEffectCommand[5] = (long)(((double)GenerateUnitRandomFloat() *
+        g_FtDynamicEffectCommand[5] = (long)(((double)ft_math_draw_random_unit() *
             4.0 + 2.0) * 1024.0);
-        g_FtDynamicEffectCommand[6] = (long)(((double)GenerateUnitRandomFloat() *
+        g_FtDynamicEffectCommand[6] = (long)(((double)ft_math_draw_random_unit() *
             2.0 - 1.0) * 1024.0);
         g_FtDynamicEffectCommand[7] = 1024;
         g_FtDynamicEffectCommand[9] = 5;
@@ -394,7 +394,7 @@ void UpdateDynamicWorldObjectType3(void *object_record, long object_index)
     if (mode <= 20) {
         /* The base is fetched after the random call in the original.
          * Explicit grouping keeps MSVC 4.2 from multiplying the constant first. */
-        curve = GenerateUnitRandomFloat();
+        curve = ft_math_draw_random_unit();
         FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_D42ED((unsigned char *)(uintptr_t)g_FtCarAuxiliaryStateBase + car_index * 200,
             0x38) = (curve * (20 - mode)) * 25.0;
     }
@@ -404,9 +404,9 @@ void UpdateDynamicWorldObjectType3(void *object_record, long object_index)
             g_FtDynamicEffectCommand[0] = 11;
             g_FtDynamicEffectCommand[1] = car_index;
             g_FtDynamicEffectCommand[2] = 0;
-            g_FtDynamicEffectCommand[3] = (long)(((double)GenerateUnitRandomFloat() *
+            g_FtDynamicEffectCommand[3] = (long)(((double)ft_math_draw_random_unit() *
                 359.0) * 1024.0);
-            g_FtDynamicEffectCommand[4] = (long)(((double)GenerateUnitRandomFloat() *
+            g_FtDynamicEffectCommand[4] = (long)(((double)ft_math_draw_random_unit() *
                 359.0) * 1024.0);
             g_FtDynamicEffectCommand[5] = 0;
             g_FtDynamicEffectCommand[6] = 0;

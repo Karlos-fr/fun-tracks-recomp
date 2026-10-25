@@ -970,7 +970,7 @@ void LoadSelectedTrackConfiguration(void)
         }
     } else if ((*(long *)(g_FtFunWinBtzBuffer + 0xf7)) == -1) {
         g_FtSelectedCdTrackNumberByOffset552E54 =
-            (long)(GenerateUnitRandomFloat() * (*(long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x124)) +
+            (long)(ft_math_draw_random_unit() * (*(long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x124)) +
                    1.0);
     } else {
         g_FtSelectedCdTrackNumberByOffset552E54 =

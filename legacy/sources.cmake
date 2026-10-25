@@ -29,7 +29,7 @@ set(FT_LEGACY_GAME_SOURCES
     legacy/game/application/update_script_player_animation.c
     legacy/game/simulation/car_planar_geometry.c
     legacy/game/application/script_player_runtime.cpp
-    legacy/game/math/cubic_interpolation_segments.c
+    legacy/game/math/game_math.c
     legacy/game/application/application_main_window.c
     legacy/game/renderer/cdp_decoder.c
     legacy/game/world/world_geometry_pipeline.c
@@ -128,12 +128,7 @@ set(FT_LEGACY_GAME_SOURCES
     legacy/game/simulation/update_car_looping_sound_voices.c
     legacy/game/application/record_active_car_ghost_frame.c
     legacy/game/renderer/race_render_runtime.c
-    legacy/game/math/generate_unit_random_float.c
-    legacy/game/math/sign_math.c
     legacy/game/renderer/indexed_rect_composite.c
-    legacy/game/math/wrap_angle_degrees.c
-    legacy/game/math/wrap_angle_radians.c
-    legacy/game/math/wrap_value_to_period.c
     legacy/game/renderer/palette_blend_present.c
     legacy/game/application/fatal_error.c
     legacy/game/simulation/race_participant_vehicles.c

@@ -49,13 +49,13 @@ void RecordActiveCarGhostFrame(void)
     FT_GHOST_FRAMES[FT_GHOST_FRAME_CURSOR].position_04 =
         (int16_t)(FT_GHOST_CAR[0].position_10 - 25600.0);
     FT_GHOST_FRAMES[FT_GHOST_FRAME_CURSOR].angle_06 =
-        (int16_t)(WrapAngleRadians(FT_GHOST_CAR[0].angle_108) *
+        (int16_t)(ft_math_wrap_radians(FT_GHOST_CAR[0].angle_108) *
             1024.0);
     FT_GHOST_FRAMES[FT_GHOST_FRAME_CURSOR].angle_08 =
-        (int16_t)(WrapAngleRadians(FT_GHOST_CAR[0].angle_f8) *
+        (int16_t)(ft_math_wrap_radians(FT_GHOST_CAR[0].angle_f8) *
             1024.0);
     FT_GHOST_FRAMES[FT_GHOST_FRAME_CURSOR].angle_0a =
-        (int16_t)(WrapAngleRadians(FT_GHOST_CAR[0].angle_110) *
+        (int16_t)(ft_math_wrap_radians(FT_GHOST_CAR[0].angle_110) *
             1024.0);
 
     state_product = FT_GHOST_CAR[0].state_374;

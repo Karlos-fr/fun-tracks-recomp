@@ -1,8 +1,9 @@
 ﻿# Refuse les entités anonymes et les noms interdits (CONVENTIONS.md, « Aucune entité anonyme »).
 #
-# Parcourt les .c et .h de game/, render/, platform/ et tests/. Les fichiers importés du decomp,
-# pas encore renommés, sont listés dans docs/NAME_EXCEPTIONS.txt (un chemin ou motif par ligne) ;
-# cette liste doit être vide à la fin de l'étape 4 du plan.
+# Parcourt les .c, .cpp et .h de game/, render/, platform/, tests/ et legacy/. Les fichiers importés
+# du decomp pas encore renommés sont listés dans docs/NAME_EXCEPTIONS.txt (un chemin ou motif par
+# ligne) ; cette liste doit être vide à la fin de l'étape 4 du plan. Dans legacy/, la règle
+# FtAddress32 attend l'étape 8 (adresses 32 bits remplacées par de vrais pointeurs).
 # Code de sortie : 0 si rien n'est trouvé, 1 sinon.
 param([string]$Root = (Split-Path -Parent $PSScriptRoot))
 
@@ -22,16 +23,17 @@ if (Test-Path $exceptionsFile) {
 }
 
 $found = 0
-foreach ($dir in 'game', 'render', 'platform', 'tests') {
+foreach ($dir in 'game', 'render', 'platform', 'tests', 'legacy') {
     $path = Join-Path $Root $dir
     if (-not (Test-Path $path)) { continue }
-    foreach ($file in Get-ChildItem $path -Recurse -Include *.c, *.h) {
+    foreach ($file in Get-ChildItem $path -Recurse -Include *.c, *.cpp, *.h) {
         $relative = $file.FullName.Substring($Root.Length + 1).Replace('\', '/')
         if ($exceptions | Where-Object { $relative -like $_ }) { continue }
         $lineNumber = 0
         foreach ($line in Get-Content $file.FullName) {
             $lineNumber++
             foreach ($rule in $rules) {
+                if ($rule.Name -like '*FtAddress32*' -and $relative.StartsWith('legacy/')) { continue }
                 if ($line -cmatch $rule.Pattern) {
                     Write-Output ("{0}:{1}: {2}: {3}" -f $relative, $lineNumber, $rule.Name, $line.Trim())
                     $found++

@@ -4,6 +4,7 @@
 #define FUNTRACKS_RACE_PRESENTATION_H
 
 #include "base_types.h"
+#include "math/game_math.h"
 #include "renderer/software_render_parameters.h"
 #include "simulation/car.h"
 
@@ -366,7 +367,6 @@ extern void CompositeIndexedRectWithLookup(FtAddress32 source, long source_x, lo
 extern long ConfigureRaceGraphicsMode(void);
 extern long SoftwareRendererDispatch14(unsigned long left, unsigned long top, unsigned long right, unsigned long bottom);
 extern long PlayCdAudioTrack(long track_number);
-extern float GenerateUnitRandomFloat(void);
 extern double sin(double);
 extern void DrawBitmapFontTextTo8BitSurface(
     long x,

@@ -37,7 +37,7 @@ void ProcessActiveCarEffectSet3(void)
 
     scaled_magnitude = car->magnitude_118 * car->magnitude_118 *
         0.001;
-    if ((double)GenerateUnitRandomFloat() * 70.0 >=
+    if ((double)ft_math_draw_random_unit() * 70.0 >=
             scaled_magnitude) {
         return;
     }
@@ -52,7 +52,7 @@ void ProcessActiveCarEffectSet3(void)
     FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->position_z_0c =
         (int32_t)(car->effect_position_z_050 * 1024.0);
     FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->field_10 = 0;
-    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->field_14 = (int32_t)(((double)GenerateUnitRandomFloat() *
+    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->field_14 = (int32_t)(((double)ft_math_draw_random_unit() *
         0.5 - 1.0) * 1024.0);
     FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->field_18 = 0;
     FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->field_1c = 0x3F5;
@@ -60,10 +60,10 @@ void ProcessActiveCarEffectSet3(void)
     FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->field_28 = 0x800;
     FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->field_2c = 0x3D;
     FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->field_20 = 0;
-    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->field_30 = (int32_t)(((double)GenerateUnitRandomFloat() *
+    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->field_30 = (int32_t)(((double)ft_math_draw_random_unit() *
         FT_ACTIVE_CAR_SURFACE_EFFECT_RANDOM_RANGE + FT_ACTIVE_CAR_SURFACE_EFFECT_RANDOM_RANGE) * 1024.0);
     /* Literal keeps the stack value loaded before the proven 0x0047A428 constant. */
-    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->field_34 = (int32_t)(((double)GenerateUnitRandomFloat() *
+    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->field_34 = (int32_t)(((double)ft_math_draw_random_unit() *
         2.0 + scaled_magnitude *
         0.125) * 1024.0);
     FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->field_3c = 0;

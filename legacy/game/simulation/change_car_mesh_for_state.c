@@ -303,18 +303,18 @@ void ChangeCarMeshForState(long car_index, long state_value)
             g_FtDynamicEffectCommand[1] = (long)(FT_CHANGE_CAR_MESH_FOR_STATE_D(car, 0) * 1024.0);
             g_FtDynamicEffectCommand[2] = (long)(FT_CHANGE_CAR_MESH_FOR_STATE_D(car, 8) * 1024.0);
             g_FtDynamicEffectCommand[3] = (long)(FT_CHANGE_CAR_MESH_FOR_STATE_D(car, 0x10) * 1024.0);
-            g_FtDynamicEffectCommand[4] = (long)((GenerateUnitRandomFloat() * 4.0 - 2.0) * 1024.0);
-            spread = GenerateUnitRandomFloat() * 3.0;
+            g_FtDynamicEffectCommand[4] = (long)((ft_math_draw_random_unit() * 4.0 - 2.0) * 1024.0);
+            spread = ft_math_draw_random_unit() * 3.0;
             g_FtDynamicEffectCommand[5] = (long)((spread + 3.0) * 1024.0);
-            g_FtDynamicEffectCommand[6] = (long)((GenerateUnitRandomFloat() * 4.0 - 2.0) * 1024.0);
+            g_FtDynamicEffectCommand[6] = (long)((ft_math_draw_random_unit() * 4.0 - 2.0) * 1024.0);
             g_FtDynamicEffectCommand[9] = 0;
             g_FtDynamicEffectCommand[10] = 0;
             g_FtDynamicEffectCommand[11] = 0;
             g_FtDynamicEffectCommand[7] = 1024;
             g_FtDynamicEffectCommand[8] = -460;
-            g_FtDynamicEffectCommand[12] = (long)((GenerateUnitRandomFloat() * 100.0 - 50.0) * 1024.0);
-            g_FtDynamicEffectCommand[13] = (long)((GenerateUnitRandomFloat() * 100.0 - 50.0) * 1024.0);
-            g_FtDynamicEffectCommand[14] = (long)((GenerateUnitRandomFloat() * 100.0 - 50.0) * 1024.0);
+            g_FtDynamicEffectCommand[12] = (long)((ft_math_draw_random_unit() * 100.0 - 50.0) * 1024.0);
+            g_FtDynamicEffectCommand[13] = (long)((ft_math_draw_random_unit() * 100.0 - 50.0) * 1024.0);
+            g_FtDynamicEffectCommand[14] = (long)((ft_math_draw_random_unit() * 100.0 - 50.0) * 1024.0);
             g_FtDynamicEffectCommand[15] = 0;
             g_FtDynamicEffectCommand[17] = 0;
             g_FtDynamicEffectCommand[18] = 0;
@@ -412,24 +412,24 @@ void ChangeCarMeshForState(long car_index, long state_value)
             StartPositionalSound(0, 2, 7, 0, 36864, 22000, 0,
                                 (float)(long)FT_CHANGE_CAR_MESH_FOR_STATE_D(car, 0), (float)(long)FT_CHANGE_CAR_MESH_FOR_STATE_D(car, 0x10));
         }
-        if ((long)(GenerateUnitRandomFloat() * 6.0) == 0) {
+        if ((long)(ft_math_draw_random_unit() * 6.0) == 0) {
             g_FtDynamicEffectCommand[0] = 1;
-            angle_cos = GenerateUnitRandomFloat() * 50.0;
+            angle_cos = ft_math_draw_random_unit() * 50.0;
             car = FT_CHANGE_CAR_MESH_FOR_STATE_CAR_BASE_26B40 + car_offset;
             g_FtDynamicEffectCommand[1] = (long)((angle_cos + FT_CHANGE_CAR_MESH_FOR_STATE_D(car, 0) - 25.0) * 1024.0);
             g_FtDynamicEffectCommand[2] = (long)((FT_CHANGE_CAR_MESH_FOR_STATE_D(car, 8) + 10.0) * 1024.0);
-            g_FtDynamicEffectCommand[3] = (long)((GenerateUnitRandomFloat() * 50.0 + FT_CHANGE_CAR_MESH_FOR_STATE_D(car, 0x10) - 25.0) * 1024.0);
-            g_FtDynamicEffectCommand[4] = (long)((GenerateUnitRandomFloat() - 0.5) * 1024.0);
-            g_FtDynamicEffectCommand[5] = (long)((GenerateUnitRandomFloat() + 1.0) * 1024.0);
-            g_FtDynamicEffectCommand[6] = (long)((GenerateUnitRandomFloat() - 0.5) * 1024.0);
+            g_FtDynamicEffectCommand[3] = (long)((ft_math_draw_random_unit() * 50.0 + FT_CHANGE_CAR_MESH_FOR_STATE_D(car, 0x10) - 25.0) * 1024.0);
+            g_FtDynamicEffectCommand[4] = (long)((ft_math_draw_random_unit() - 0.5) * 1024.0);
+            g_FtDynamicEffectCommand[5] = (long)((ft_math_draw_random_unit() + 1.0) * 1024.0);
+            g_FtDynamicEffectCommand[6] = (long)((ft_math_draw_random_unit() - 0.5) * 1024.0);
             g_FtDynamicEffectCommand[8] = 0;
             g_FtDynamicEffectCommand[7] = 1024;
             g_FtDynamicEffectCommand[9] = 5;
             g_FtDynamicEffectCommand[10] = 3072;
             g_FtDynamicEffectCommand[11] = 102;
-            spread = GenerateUnitRandomFloat() * 150.0;
+            spread = ft_math_draw_random_unit() * 150.0;
             g_FtDynamicEffectCommand[12] = (long)((spread + 150.0) * 1024.0);
-            spread = GenerateUnitRandomFloat() * 3.0;
+            spread = ft_math_draw_random_unit() * 3.0;
             g_FtDynamicEffectCommand[13] = (long)((spread + 3.0) * 1024.0);
             g_FtDynamicEffectCommand[15] = 0;
             g_FtDynamicEffectCommand[14] = (long)&g_FtActiveCarSurfaceEffectResourceAnchor;

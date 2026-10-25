@@ -45,7 +45,7 @@ void SpawnWeatherDynamicObjects(void)
     }
     car = FT_SPAWN_WEATHER_DYNAMIC_OBJECTS_ACTIVE_CAR;
     if (car->weather_counter > 0) {
-        selected_slot = (long)(GenerateUnitRandomFloat() * 20.0);
+        selected_slot = (long)(ft_math_draw_random_unit() * 20.0);
         car = FT_SPAWN_WEATHER_DYNAMIC_OBJECTS_ACTIVE_CAR;
         if (car->saved_surface_code[0] == 90) {
             heading_cos = cos(car->heading);
@@ -81,8 +81,8 @@ void SpawnWeatherDynamicObjects(void)
             command_z = (long)(world_z * 1024.0);
             do {
                 /* These random locals reuse the dead coordinate slots in the 16-byte frame. */
-                random_x = GenerateUnitRandomFloat() * 2.0 - 1.0;
-                random_z = GenerateUnitRandomFloat() * 2.0 - 1.0;
+                random_x = ft_math_draw_random_unit() * 2.0 - 1.0;
+                random_z = ft_math_draw_random_unit() * 2.0 - 1.0;
                 car = FT_SPAWN_WEATHER_DYNAMIC_OBJECTS_ACTIVE_CAR;
                 velocity_x = cos(car->heading) * car->speed_118 * 0.1 + random_x;
                 velocity_z = sin(car->heading) * car->speed_118 * 0.1 + random_z;
@@ -95,7 +95,7 @@ void SpawnWeatherDynamicObjects(void)
                 g_FtDynamicEffectCommand[6] = (long)(velocity_z * 1024.0);
                 g_FtDynamicEffectCommand[7] = 993;
                 g_FtDynamicEffectCommand[8] = -153;
-                g_FtDynamicEffectCommand[9] = (long)((GenerateUnitRandomFloat() * (-5.0) + 15.0) * 1024.0);
+                g_FtDynamicEffectCommand[9] = (long)((ft_math_draw_random_unit() * (-5.0) + 15.0) * 1024.0);
                 g_FtDynamicEffectCommand[10] = -614;
                 g_FtDynamicEffectCommand[11] = 1;
                 g_FtDynamicEffectCommand[12] = 0;

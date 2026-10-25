@@ -1,0 +1,8 @@
+old,new
+SampleCubicInterpolationSegments,ft_math_sample_cubic_segments
+GenerateUnitRandomFloat,ft_math_draw_random_unit
+ClassifyDoubleSign,ft_math_classify_sign
+GetIntegerSign,ft_math_get_long_sign
+WrapAngleDegrees,ft_math_wrap_degrees
+WrapAngleRadians,ft_math_wrap_radians
+WrapValueToPeriod,ft_math_wrap_to_period

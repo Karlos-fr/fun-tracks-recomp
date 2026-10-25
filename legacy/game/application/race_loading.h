@@ -2,6 +2,7 @@
 #define FUNTRACKS_RACE_LOADING_H
 
 #include "base_types.h"
+#include "math/game_math.h"
 
 void DrawTrackLoadingScreen(void);
 void UpdateLoadingProgress(long progress);
@@ -40,7 +41,6 @@ extern int ReadExactFileSliceAtOffset(
     const char *path, void *destination, unsigned long count, long offset);
 extern void DebugLog(const char *format, ...);
 extern void _exit(int status);
-extern float GenerateUnitRandomFloat(void);
 extern void SetSelectedTrackAssetNames(void);
 extern int sprintf(char *destination, const char *format, ...);
 

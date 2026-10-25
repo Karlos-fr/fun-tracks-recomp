@@ -2,6 +2,7 @@
 #define FUNTRACKS_RACE_SESSION_H
 
 #include "base_types.h"
+#include "math/game_math.h"
 #include "simulation/car.h"
 
 void SelectRaceRenderConfiguration(void);
@@ -196,7 +197,6 @@ extern long WriteExactFileContents(
     const char *file_name,
     void *destination,
     long byte_count);
-extern float GenerateUnitRandomFloat(void);
 extern unsigned char g_FtGraphicsBackendConfigBlock[768];
 extern FtAddress32 g_FtSessionTrackedAllocationByOffset525E94;
 extern unsigned char g_FtFunWinBtzBuffer[1431];
@@ -427,7 +427,6 @@ typedef struct FtGhostRecordingCarPartial {
 
 extern int32_t g_FtRaceParticipantCountByOffset5287F8;
 
-extern double WrapAngleRadians(double angle);
 
 extern int _ftol(void);
 
@@ -475,7 +474,6 @@ extern long CollectNearbyTrackCollisionGeometry(long, long, long, long, long);
 
 extern void UpdateScriptPlayerAnimation(void *body, void *car_field, long value);
 
-extern double WrapValueToPeriod(double value, double period);
 
 extern void UpdateActiveCarSimulation(long control_a, long control_b,
     long control_c, long control_d);
@@ -590,6 +588,5 @@ extern int32_t g_FtRaceSpeedRangeRuleMode;
 extern long g_FtRaceParticipantCountByOffset5287F8;
 extern unsigned char g_FtObservedAbsoluteData_0058C3B0[4];
 extern unsigned char g_FtObservedInitializedBlock_00497290[32];
-extern double WrapAngleRadians(double angle);
 
 #endif

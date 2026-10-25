@@ -94,7 +94,7 @@ void UpdateDynamicWorldObjectType10(void *object_record, long object_index)
         ((FtType10CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(car_index))->position_z.value += motion_step;
         ((FtType10CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(car_index))->field_108.value += 0.2;
         ((FtType10CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(car_index))->field_110.value += 0.25;
-        if ((double)GenerateUnitRandomFloat() == 1.0) {
+        if ((double)ft_math_draw_random_unit() == 1.0) {
             car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(car_index);
             StartPositionalSound(0, 2, 1, 0, 65536, 22000, 0,
                 (float)(long)((FtType10CarRecord *)(void *)car)->position_x.value,
@@ -150,9 +150,9 @@ void UpdateDynamicWorldObjectType10(void *object_record, long object_index)
             command[0] = 11;
             command[1] = car_index;
             command[2] = 0;
-            command[3] = (long)(((double)GenerateUnitRandomFloat() *
+            command[3] = (long)(((double)ft_math_draw_random_unit() *
                 359.0) * 1024.0);
-            command[4] = (long)(((double)GenerateUnitRandomFloat() *
+            command[4] = (long)(((double)ft_math_draw_random_unit() *
                 359.0) * 1024.0);
             command[5] = 0;
             command[6] = 0;

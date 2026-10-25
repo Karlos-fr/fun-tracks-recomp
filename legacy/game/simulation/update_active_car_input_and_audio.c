@@ -234,7 +234,7 @@ actions_done:
                             FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionCommittedValue = FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionLimitCurrent;
                         }
                     } else if (FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionCursor == -1) {
-                        FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionCommittedValue = (long)(GenerateUnitRandomFloat() * (double)FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionLimitCurrent + 1.0);
+                        FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionCommittedValue = (long)(ft_math_draw_random_unit() * (double)FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionLimitCurrent + 1.0);
                     } else {
                         FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionCommittedValue = FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionCursor;
                     }
@@ -255,7 +255,7 @@ actions_done:
                             FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionCommittedValue = FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionLimitCurrent;
                         }
                     } else if (FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionCursor == -1) {
-                        FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionCommittedValue = (long)(GenerateUnitRandomFloat() * (double)FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionLimitCurrent + 1.0);
+                        FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionCommittedValue = (long)(ft_math_draw_random_unit() * (double)FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionLimitCurrent + 1.0);
                     } else {
                         FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionCommittedValue = FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionCursor;
                     }

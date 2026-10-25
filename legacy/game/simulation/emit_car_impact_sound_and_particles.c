@@ -45,12 +45,12 @@ void EmitCarImpactSoundAndParticles(long car_a, long car_b)
         g_FtDynamicEffectCommand[2] = (long)(((FT_CAR_STATE_MOTION_D64(car_b_ptr, 0x08) +
             FT_CAR_STATE_MOTION_D64(car_a_ptr, 0x08)) * 0.5) * 1024.0);
         g_FtDynamicEffectCommand[3] = (long)(FT_CAR_STATE_MOTION_D64(motion_a, 0x1c8) * 22282.24);
-        g_FtDynamicEffectCommand[4] = (long)((GenerateUnitRandomFloat() * 6.0 +
+        g_FtDynamicEffectCommand[4] = (long)((ft_math_draw_random_unit() * 6.0 +
             (FT_CAR_STATE_MOTION_D64(car_b_ptr, 0x640) + FT_CAR_STATE_MOTION_D64(car_a_ptr, 0x640)) * 0.5 -
             3.0) * 1024.0);
-        spread = GenerateUnitRandomFloat() * 3.0;
+        spread = ft_math_draw_random_unit() * 3.0;
         g_FtDynamicEffectCommand[5] = (long)((spread + 3.0) * 1024.0);
-        g_FtDynamicEffectCommand[6] = (long)((GenerateUnitRandomFloat() * 6.0 +
+        g_FtDynamicEffectCommand[6] = (long)((ft_math_draw_random_unit() * 6.0 +
             (FT_CAR_STATE_MOTION_D64(car_b_ptr, 0x648) + FT_CAR_STATE_MOTION_D64(car_a_ptr, 0x648)) * 0.5 -
             3.0) * 1024.0);
         g_FtDynamicEffectCommand[7] = 1024;
@@ -58,9 +58,9 @@ void EmitCarImpactSoundAndParticles(long car_a, long car_b)
         g_FtDynamicEffectCommand[9] = 0;
         g_FtDynamicEffectCommand[10] = 0;
         g_FtDynamicEffectCommand[11] = 0;
-        g_FtDynamicEffectCommand[12] = (long)((GenerateUnitRandomFloat() * 100.0 - 50.0) * 1024.0);
-        g_FtDynamicEffectCommand[13] = (long)((GenerateUnitRandomFloat() * 100.0 - 50.0) * 1024.0);
-        g_FtDynamicEffectCommand[14] = (long)((GenerateUnitRandomFloat() * 100.0 - 50.0) * 1024.0);
+        g_FtDynamicEffectCommand[12] = (long)((ft_math_draw_random_unit() * 100.0 - 50.0) * 1024.0);
+        g_FtDynamicEffectCommand[13] = (long)((ft_math_draw_random_unit() * 100.0 - 50.0) * 1024.0);
+        g_FtDynamicEffectCommand[14] = (long)((ft_math_draw_random_unit() * 100.0 - 50.0) * 1024.0);
         g_FtDynamicEffectCommand[15] = 0;
         g_FtDynamicEffectCommand[16] = 1;
         g_FtDynamicEffectCommand[17] = 0;

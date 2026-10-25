@@ -396,9 +396,9 @@ second_segment_loop:
     local_24 = first_current_x - local_14;
     local_20 = first_current_y - local_10;
 
-    sign_or_delta_y = (long)ClassifyDoubleSign(
+    sign_or_delta_y = (long)ft_math_classify_sign(
         (double)(local_1c * first_delta_x - local_6c * first_delta_y));
-    sign_b = (long)ClassifyDoubleSign(
+    sign_b = (long)ft_math_classify_sign(
         (double)(local_20 * first_delta_x - local_24 * first_delta_y));
     if (sign_b == sign_or_delta_y) {
         goto advance_second_segment;
@@ -413,9 +413,9 @@ second_segment_loop:
     local_24 = second_current_x - first_next_x;
     local_20 = second_current_y - first_next_y;
 
-    sign_or_delta_y = (long)ClassifyDoubleSign(
+    sign_or_delta_y = (long)ft_math_classify_sign(
         (double)(delta_b - delta_a));
-    sign_b = (long)ClassifyDoubleSign(
+    sign_b = (long)ft_math_classify_sign(
         (double)(local_20 * local_2c - local_24 * local_14));
     if (sign_b == sign_or_delta_y) {
         goto advance_second_segment;

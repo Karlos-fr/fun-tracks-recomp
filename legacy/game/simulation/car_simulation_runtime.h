@@ -2,6 +2,7 @@
 #define FUNTRACKS_CAR_SIMULATION_RUNTIME_H
 
 #include "base_types.h"
+#include "math/game_math.h"
 
 #include "base_types.h"
 
@@ -252,7 +253,6 @@ extern FtSpatialResult412F00Partial *BuildCarCollisionSpatialObject412F00(
     long coordinate_a,
     long coordinate_b,
     long coordinate_c);
-extern float GenerateUnitRandomFloat(void);
 extern long InsertDynamicWorldObject(const long *record);
 extern long StartPositionalSound(
     long lookup_key_00,

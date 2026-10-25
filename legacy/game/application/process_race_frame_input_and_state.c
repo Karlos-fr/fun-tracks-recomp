@@ -7,6 +7,7 @@
  * it stay with it (no evidence either way).
  */
 #include "application/process_race_frame_input_and_state.h"
+#include "math/game_math.h"
 extern long g_FtGraphicsModeSelection;
 #include <math.h>
 #include <stdlib.h>
@@ -343,7 +344,7 @@ void ProcessRaceFrameInputAndState(void)
                                         g_FtSelectedCdTrackNumberByOffset552E54 = (*(long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x124));
                                     }
                                 } else if ((*(long *)(g_FtFunWinBtzBuffer + 0xf7)) == -1) {
-                                    g_FtSelectedCdTrackNumberByOffset552E54 = (long)(GenerateUnitRandomFloat() *
+                                    g_FtSelectedCdTrackNumberByOffset552E54 = (long)(ft_math_draw_random_unit() *
                                         (*(long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x124)) + 1.0);
                                 } else {
                                     g_FtSelectedCdTrackNumberByOffset552E54 = (*(long *)(g_FtFunWinBtzBuffer + 0xf7));
@@ -371,7 +372,7 @@ void ProcessRaceFrameInputAndState(void)
                                             g_FtSelectedCdTrackNumberByOffset552E54 = (*(long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x124));
                                         }
                                     } else if ((*(long *)(g_FtFunWinBtzBuffer + 0xf7)) == -1) {
-                                        g_FtSelectedCdTrackNumberByOffset552E54 = (long)(GenerateUnitRandomFloat() *
+                                        g_FtSelectedCdTrackNumberByOffset552E54 = (long)(ft_math_draw_random_unit() *
                                             (*(long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x124)) + 1.0);
                                     } else {
                                         g_FtSelectedCdTrackNumberByOffset552E54 = (*(long *)(g_FtFunWinBtzBuffer + 0xf7));
@@ -508,7 +509,6 @@ void ProcessActiveCarKeyboardControls(void)
     /* The original callees consume a byte key and return the sign in ST(0).
      * Keep these declarations local: the shared header still has the wider
      * keyboard view. Unnamed parameters preserve the exact CU neighbors. */
-    double ClassifyDoubleSign(double);
     FtActiveCarControl21BC0 *car;
     long *centering_value;
     long right_value;
@@ -561,7 +561,7 @@ void ProcessActiveCarKeyboardControls(void)
                 GetKeyboardKeyState(FT_ACTIVE_PARTICIPANT21BC0->key_1d) == 0) {
             centering_value = &FT_ACTIVE_CAR21BC0->field_9a4;
             field_as_double = (double)*centering_value;
-            *centering_value = (long)(field_as_double - ClassifyDoubleSign(field_as_double));
+            *centering_value = (long)(field_as_double - ft_math_classify_sign(field_as_double));
             FT_ACTIVE_CAR21BC0->field_344 = 0;
         }
 
@@ -840,8 +840,8 @@ void SaveFunWinBtzState(void)
             do
             {
                 ++shuffle_step;
-                first_index = (int)(GenerateUnitRandomFloat() * entry_count);
-                second_index = (int)(GenerateUnitRandomFloat() * FT_ACTIVE_CAR_COUNT);
+                first_index = (int)(ft_math_draw_random_unit() * entry_count);
+                second_index = (int)(ft_math_draw_random_unit() * FT_ACTIVE_CAR_COUNT);
                 first_value = ((int *)(g_FtFunWinBtzBuffer + FT_FUN_WIN_BTZ_SHUFFLE_TABLE_OFFSET))[first_index];
                 ((int *)(g_FtFunWinBtzBuffer + FT_FUN_WIN_BTZ_SHUFFLE_TABLE_OFFSET))[first_index] =
                     ((int *)(g_FtFunWinBtzBuffer + FT_FUN_WIN_BTZ_SHUFFLE_TABLE_OFFSET))[second_index];

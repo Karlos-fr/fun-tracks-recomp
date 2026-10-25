@@ -133,7 +133,7 @@ void UpdateCollisionObject(void)
                                             FT_UPDATE_COLLISION_OBJECT_F(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x88) = object_contact.divisor_2c;
                                             FT_UPDATE_COLLISION_OBJECT_F(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x8c) = object_contact.magnitude_30;
                                             FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x24) = object_contact.response_x_10;
-                                            cosine_product = (GenerateUnitRandomFloat() * 2.0) + 2.0;
+                                            cosine_product = (ft_math_draw_random_unit() * 2.0) + 2.0;
                                             FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x2c) = cosine_product;
                                             FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x34) = object_contact.response_z_18;
                                             FT_UPDATE_COLLISION_OBJECT_L(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 8) = 1;

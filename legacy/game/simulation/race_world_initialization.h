@@ -6,7 +6,7 @@
 #include <string.h>
 #include "world/world.h"
 #include <math.h>
-#include "math/wrap_angle_radians.h"
+#include "math/game_math.h"
 
 /* Recovered record views used by this unit. */
 #pragma pack(push, 4)
@@ -207,8 +207,6 @@ extern unsigned char g_FtObservedInitializedBlock_004924F8[1152];
 extern unsigned char g_FtObservedAbsoluteData_00492978[104];
 extern unsigned char g_FtOpaqueZeroFillRegion_0054F9F0[13200];
 extern int abs(int value);
-extern void SampleCubicInterpolationSegments(long x0, long y0,
-    long x1, long y1, long x2, long y2, long x3, long y3, short *out);
 extern long g_FtRaceParticipantCountByOffset5287F8;
 extern long g_FtWorldRenderWidthScaleByOffset552D80;
 extern long g_FtVehicleInitialMotionValues[12];

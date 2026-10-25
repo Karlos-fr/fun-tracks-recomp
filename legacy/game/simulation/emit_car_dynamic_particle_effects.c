@@ -40,14 +40,14 @@ void EmitCarDynamicParticleEffects(int32_t car_index)
         command->position_y_08 = (int32_t)(car->position_y_008 * 1024.0);
         command->position_z_0c = (int32_t)(car->position_z_010 * 1024.0);
 
-        value = (double)GenerateUnitRandomFloat() * 1024.0;
+        value = (double)ft_math_draw_random_unit() * 1024.0;
         value -= 512.0;
         value += car->velocity_x_018 * 512.0;
         converted = (int32_t)value;
         command->velocity_y_14 = converted ? 0x400 : 0x400;
         command->velocity_x_10 = converted;
 
-        value = (double)GenerateUnitRandomFloat() * 1024.0;
+        value = (double)ft_math_draw_random_unit() * 1024.0;
         value -= 512.0;
         car = (FtCarPartial *)((uint8_t *)g_FtCarStateBase + car_offset);
         value += car->velocity_z_028 * 512.0;
@@ -62,11 +62,11 @@ void EmitCarDynamicParticleEffects(int32_t car_index)
         command->resource_38 = (FtAddress32)(uintptr_t)g_FtFlyingPartsFlameFrames;
         command->field_28 = 0;
 
-        value = (double)GenerateUnitRandomFloat() * 10.0;
+        value = (double)ft_math_draw_random_unit() * 10.0;
         car = (FtCarPartial *)((uint8_t *)g_FtCarStateBase + car_offset);
         command->field_3c = (int32_t)(value + car->particle_height_5b8);
         command->field_40 = 0;
-        converted = (int32_t)((double)GenerateUnitRandomFloat() * 30.0 - 15.0);
+        converted = (int32_t)((double)ft_math_draw_random_unit() * 30.0 - 15.0);
         ((FtCarParticleCommandPartial *)g_FtDynamicEffectCommand)->field_44 = converted;
         car = (FtCarPartial *)((uint8_t *)g_FtCarStateBase + car_offset);
         command->field_48 = (int32_t)(car->axis_108 * 572.957795130822);
@@ -78,7 +78,7 @@ void EmitCarDynamicParticleEffects(int32_t car_index)
         --count;
     } while (count != 0);
 
-    if ((int32_t)((double)GenerateUnitRandomFloat() * 2.0) == 0) {
+    if ((int32_t)((double)ft_math_draw_random_unit() * 2.0) == 0) {
         command = (FtCarParticleCommandPartial *)g_FtDynamicEffectCommand;
         command->type_00 = 1;
         car = (FtCarPartial *)((uint8_t *)g_FtCarStateBase + car_offset);
@@ -86,14 +86,14 @@ void EmitCarDynamicParticleEffects(int32_t car_index)
         command->position_y_08 = (int32_t)(car->position_y_008 * 1024.0);
         command->position_z_0c = (int32_t)(car->position_z_010 * 1024.0);
 
-        value = (double)GenerateUnitRandomFloat() * 1024.0;
+        value = (double)ft_math_draw_random_unit() * 1024.0;
         value -= 512.0;
         value += car->velocity_x_018 * 512.0;
         converted = (int32_t)value;
         command->velocity_x_10 = converted;
         command->velocity_y_14 = 0x400;
 
-        value = (double)GenerateUnitRandomFloat() * 1024.0;
+        value = (double)ft_math_draw_random_unit() * 1024.0;
         value -= 512.0;
         car = (FtCarPartial *)((uint8_t *)g_FtCarStateBase + car_offset);
         value += car->velocity_z_028 * 512.0;
@@ -109,11 +109,11 @@ void EmitCarDynamicParticleEffects(int32_t car_index)
         command->field_20 = 0;
         command->field_28 = 0;
 
-        value = (double)GenerateUnitRandomFloat() * 10.0;
+        value = (double)ft_math_draw_random_unit() * 10.0;
         car = (FtCarPartial *)((uint8_t *)g_FtCarStateBase + car_offset);
         command->field_3c = (int32_t)(value + car->particle_height_5b8);
         command->field_40 = 0;
-        converted = (int32_t)((double)GenerateUnitRandomFloat() * 50.0 - 25.0);
+        converted = (int32_t)((double)ft_math_draw_random_unit() * 50.0 - 25.0);
         car = (FtCarPartial *)((uint8_t *)g_FtCarStateBase + car_offset);
         command->field_44 = converted;
         command->field_48 = (int32_t)(car->axis_108 * 572.957795130822);

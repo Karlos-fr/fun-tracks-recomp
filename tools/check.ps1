@@ -3,6 +3,7 @@
 #   windows-x86  build complet 32 bits (cible prioritaire)
 #   windows-x64  build complet 64 bits
 #   core-check   cœur du jeu seul, en-têtes Windows et DirectX interdits
+#   origines     docs/ORIGIN_MAP.csv à jour (tools/gen_origin_map.py)
 #   noms         tools/check_names.ps1
 #   harnais      chaque scénario ayant une référence (tests/harness/baselines) rejoué et comparé, si le
 #                dossier du jeu est donné par -GameDir ou la variable FT_GAME_DIR
@@ -49,6 +50,10 @@ if ($GameDir -and (Test-Path $GameDir) -and (Test-Path $exe)) {
 } else {
     Write-Output '  ignoré : dossier du jeu absent (-GameDir ou FT_GAME_DIR)'
 }
+
+Write-Output '== carte des origines'
+python (Join-Path $PSScriptRoot 'gen_origin_map.py') --check
+if ($LASTEXITCODE -ne 0) { $failed += 'ORIGIN_MAP' } else { Write-Output '  à jour' }
 
 Write-Output '== noms'
 & (Join-Path $PSScriptRoot 'check_names.ps1') -Root $root

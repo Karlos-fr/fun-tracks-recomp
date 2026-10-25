@@ -231,19 +231,19 @@ void InitializeRaceCarsAndWheels(void)
                     } while (4 > wheel_index);
 
                     if (FT_PARTICIPANT(participant_offset, 4) != 1) {
-                        SampleCubicInterpolationSegments(control[-7], control[-6], control[-5], control[-4],
+                        ft_math_sample_cubic_segments(control[-7], control[-6], control[-5], control[-4],
                             control[-3], control[-2], control[-1], control[0], curve_output);
-                        SampleCubicInterpolationSegments(control[1], control[2], control[3], control[4],
+                        ft_math_sample_cubic_segments(control[1], control[2], control[3], control[4],
                             control[5], control[6], control[7], control[8], curve_output + 200);
-                        SampleCubicInterpolationSegments(control[9], control[10], control[11], control[12],
+                        ft_math_sample_cubic_segments(control[9], control[10], control[11], control[12],
                             control[13], control[14], control[15], control[16], curve_output + 400);
                     } else {
                         fallback = FT_LONG_PTR(g_FtObservedAbsoluteData_00492978);
-                        SampleCubicInterpolationSegments(fallback[0], fallback[1], fallback[2], fallback[3],
+                        ft_math_sample_cubic_segments(fallback[0], fallback[1], fallback[2], fallback[3],
                             fallback[4], fallback[5], fallback[6], fallback[7], curve_output);
-                        SampleCubicInterpolationSegments(fallback[8], fallback[9], fallback[10], fallback[11],
+                        ft_math_sample_cubic_segments(fallback[8], fallback[9], fallback[10], fallback[11],
                             fallback[12], fallback[13], fallback[14], fallback[15], curve_output + 200);
-                        SampleCubicInterpolationSegments(fallback[16], fallback[17], fallback[18], fallback[19],
+                        ft_math_sample_cubic_segments(fallback[16], fallback[17], fallback[18], fallback[19],
                             fallback[20], fallback[21], fallback[22], fallback[23], curve_output + 400);
                     }
                 }
@@ -320,7 +320,7 @@ void InitializeRaceCarsAndWheels(void)
                 origin_x = (double)(*FT_LONG_PTR(g_FtAnimatedObjectCountPointer + start_offset + 12) + 25600);
                 origin_y = (double)(30 - *FT_LONG_PTR(g_FtAnimatedObjectCountPointer + start_offset + 16));
                 origin_z = (double)(*FT_LONG_PTR(g_FtAnimatedObjectCountPointer + start_offset + 20) + 25600);
-                angle = WrapAngleRadians(FT_DIRECTION_HEADING - FT_PI_OVER_TWO);
+                angle = ft_math_wrap_radians(FT_DIRECTION_HEADING - FT_PI_OVER_TWO);
                 rank = FT_START_RANK(car_index);
                 half_rank = rank / 2;
                 lateral = (unsigned long)(half_rank * 2 - rank) < 1 ? 60 : -60;
@@ -334,7 +334,7 @@ void InitializeRaceCarsAndWheels(void)
                 origin_x = (double)(*FT_LONG_PTR(g_FtAnimatedObjectCountPointer + start_offset + 12) + 25600);
                 origin_y = (double)(40 - *FT_LONG_PTR(g_FtAnimatedObjectCountPointer + start_offset + 16));
                 origin_z = (double)(*FT_LONG_PTR(g_FtAnimatedObjectCountPointer + start_offset + 20) + 25600);
-                angle = WrapAngleRadians(FT_DIRECTION_HEADING - FT_PI_OVER_TWO);
+                angle = ft_math_wrap_radians(FT_DIRECTION_HEADING - FT_PI_OVER_TWO);
                 origin_x = origin_x + cos(FT_DIRECTION_HEADING - FT_PI_OVER_TWO) * FT_START_DISTANCE;
                 origin_z = origin_z + (sin(FT_DIRECTION_HEADING - FT_PI_OVER_TWO) * FT_START_DISTANCE);
             }

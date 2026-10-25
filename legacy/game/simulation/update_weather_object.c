@@ -112,9 +112,9 @@ camera_loop:
             ((double)temp_10 * 0.02) * 0.5, 0));
     }
 
-    ebx_value = (int)(GenerateUnitRandomFloat() * 1000.0);
-    edi_value = (int)(GenerateUnitRandomFloat() * 800.0);
-    eax_value = (int)(GenerateUnitRandomFloat() * 1000.0);
+    ebx_value = (int)(ft_math_draw_random_unit() * 1000.0);
+    edi_value = (int)(ft_math_draw_random_unit() * 800.0);
+    eax_value = (int)(ft_math_draw_random_unit() * 1000.0);
 
     if (FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 1) {
         FT_WEATHER_OBJECT_UPDATE_I(list_18) += 4;
@@ -251,7 +251,7 @@ weather_motion:
             edx_value = FT_WEATHER_OBJECT_UPDATE_I(g_FtObservedAbsoluteData_00563D38 + camera_index_14 * 4) - 25;
             FT_WEATHER_OBJECT_UPDATE_I(g_FtObservedAbsoluteData_00563D28 + camera_index_14 * 4) = eax_value;
             FT_WEATHER_OBJECT_UPDATE_I(g_FtObservedAbsoluteData_00563D38 + camera_index_14 * 4) = edx_value;
-            if ((int)(GenerateUnitRandomFloat() * 100.0) == 0 &&
+            if ((int)(ft_math_draw_random_unit() * 100.0) == 0 &&
                     0.0 > FT_WEATHER_OBJECT_UPDATE_TIME) {
                 eax_value = owner_index_1c;
                 esi_value = owner_index_1c;
@@ -358,9 +358,9 @@ weather_motion:
     if (FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 1 &&
             ((int *)&g_FtParticipant0SpeedRangeFlag)[camera_index_14] == 1 &&
             *(int *)((uint8_t *)g_FtObservedAbsoluteData_00553084) == 1 &&
-            (int)(GenerateUnitRandomFloat() * 200.0) == 0) {
+            (int)(ft_math_draw_random_unit() * 200.0) == 0) {
         /* Original +08F8 reuses the camera-index slot for this random value. */
-        camera_index_14 = (int)(GenerateUnitRandomFloat() * 4.0);
+        camera_index_14 = (int)(ft_math_draw_random_unit() * 4.0);
         eax_value = FT_WEATHER_OBJECT_UPDATE_CAR_BASE + car_offset_28;
         ebx_value = g_FtRaceParticipantCountByOffset5287F8;
         eax_value = abs(FT_WEATHER_OBJECT_UPDATE_I(eax_value + 868)) + camera_index_14;
@@ -375,10 +375,10 @@ weather_motion:
         ebp_value = FT_WEATHER_OBJECT_UPDATE_I(eax_value + 20) + 25600;
         esi_value = 6;
         FT_WEATHER_OBJECT_UPDATE_EFFECT[0] = esi_value;
-        FT_WEATHER_OBJECT_UPDATE_EFFECT[1] = (int)(((double)edi_value + GenerateUnitRandomFloat() *
+        FT_WEATHER_OBJECT_UPDATE_EFFECT[1] = (int)(((double)edi_value + ft_math_draw_random_unit() *
             200.0 - 100.0) * 1024.0);
         FT_WEATHER_OBJECT_UPDATE_EFFECT[2] = ebx_value << 10;
-        FT_WEATHER_OBJECT_UPDATE_EFFECT[3] = (int)(((double)ebp_value + GenerateUnitRandomFloat() *
+        FT_WEATHER_OBJECT_UPDATE_EFFECT[3] = (int)(((double)ebp_value + ft_math_draw_random_unit() *
             200.0 - 100.0) * 1024.0);
         FT_WEATHER_OBJECT_UPDATE_EFFECT[6] = esi_value;
         FT_WEATHER_OBJECT_UPDATE_EFFECT[5] = 0;

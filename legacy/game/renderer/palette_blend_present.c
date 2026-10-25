@@ -3,7 +3,7 @@
  * 0x00446540-0x0044668C. Not part of race_render_runtime: the files between
  * 0x004462B0 and 0x00446530 each hold their own copy of 0.0 (0x0047AD68,
  * 0x0047AD88, 0x0047AD98, 0x0047ADA8), and a file's code stays in one piece.
- * Whether this code shares the file of WrapValueToPeriod (0x004464C0) is not
+ * Whether this code shares the file of ft_math_wrap_to_period (0x004464C0) is not
  * proven (no constant here). Compiler profile: MSVC 4.2 /O2 /G5.
  */
 #include "renderer/palette_blend_present.h"
