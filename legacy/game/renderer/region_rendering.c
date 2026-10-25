@@ -65,7 +65,7 @@ void ft_gfx_blit_vertically_flipped_masked_region_block(
  * left edges start at left_edges[0], shifted left edges at left_edges[13],
  * the right edges at right_edges[0] and shifted right edges at
  * right_edges[15]. MSVC 4.2 rejects offsetof in enumerator values. */
-enum {
+enum FtRegionMenuBackgroundLayout {
     FT_REGION_ROW_HEIGHT = 19,
     FT_REGION_FILL_ROWS = 24,
     FT_MENU_FILL_VALUES_OFFSET = 37696,
@@ -479,7 +479,7 @@ void ft_gfx_render_region_node_with_neighbor_masks(FtRegionNode *node)
  * sends every palette index through g_menu_character_remap_table, index 0 is
  * transparent in a block, and a block is split into 10 upper and 9 lower rows
  * with their own remap modes. */
-enum {
+enum FtRegionPixelConvention {
     FT_REGION_REMAP_CHARACTERS = 1,
     FT_REGION_TRANSPARENT_INDEX = 0,
     FT_REGION_UPPER_ROWS = 10

@@ -16,7 +16,7 @@
 void ft_sim_update_world_object_sound_voices(void)
 {
     long sound_handle;
-    FtActiveSoundVoicePartial *voice;
+    FtAudioVoice *voice;
     long object_index;
     long object_table_offset;
     long object_id;
@@ -153,9 +153,9 @@ compute_attenuation:
         if (voice != 0) {
             /* Keep the two multiplies separate to retain their original order. */
             scaled_attenuation = attenuation * 0.75;
-            voice->field_0c = (unsigned long)(long)(scaled_attenuation * 65536.0);
+            voice->volume = (unsigned long)(long)(scaled_attenuation * 65536.0);
             if (object_table_offset < 16 && FT_WORLD_OBJECT_SOUND_VOICES_SELECTED_TRACK_INDEX == 4) {
-                voice->field_0c = (unsigned long)(long)(
+                voice->volume = (unsigned long)(long)(
                     attenuation * 65536.0);
             }
         }

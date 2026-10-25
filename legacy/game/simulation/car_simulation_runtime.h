@@ -1456,7 +1456,7 @@ extern long ft_scene_insert_world_spatial_object(void *record);
 extern unsigned char g_FtObservedAbsoluteData_005531D0[176];
 extern unsigned char g_FtObservedAbsoluteData_00563D58[8];
 
-extern FtActiveSoundVoicePartial *ft_audio_resolve_sound_voice_handle(long handle);
+extern FtAudioVoice *ft_audio_resolve_sound_voice_handle(long handle);
 extern long g_FtObservedAbsoluteData_004949A0;
 extern double g_ghost_frame_time;
 extern unsigned char g_FtOpaqueZeroFillRegion_0054F9F0[13200];

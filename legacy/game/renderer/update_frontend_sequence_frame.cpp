@@ -36,8 +36,6 @@ extern "C" {
     (*(FtAddress32 *)(void *)(g_FtObservedAbsoluteData_004BE5F4 + 24))
 #define g_FtAlias_g_FtObservedAbsoluteData_004BE5A8_004BE5B0 \
     (*(FtAddress32 *)(void *)(g_FtObservedAbsoluteData_004BE5A8 + 8))
-#define g_FtAlias_g_FtObservedAbsoluteData_004BE86C_004BE870 \
-    (*(FtAddress32 *)(void *)((unsigned char *)g_FtObservedAbsoluteData_004BE86C + 4))
 
 /* Front-end sequence state. The scalar double view of 0x004BE850 keeps the
  * original FPU operand order; literal doubles emit the proven .rdata pool. */
@@ -58,13 +56,11 @@ extern "C" {
 #define FT_FRONTEND_INPUT_STATE FT_LONG_IN(g_FtObservedAbsoluteData_004BE5F4, 8)
 #define FT_FRONTEND_RUNNING FT_LONG_IN(g_FtObservedAbsoluteData_004BE5F4, 12)
 #define FT_FRONTEND_AUDIO_WAIT FT_LONG_IN(g_FtObservedAbsoluteData_004BE5F4, 20)
-#define FT_FRONTEND_SELECTED_TRACK FT_LONG_IN(g_FtObservedAbsoluteData_004BE62C, 0)
 #define FT_FRONTEND_CHEAT_COUNT FT_LONG_IN(g_FtObservedAbsoluteData_004BE634, 0)
 #define FT_FRONTEND_FILE_STATE FT_LONG_IN(g_FtObservedAbsoluteData_004BE710, 0)
 #define FT_FRONTEND_FILE_REQUEST FT_LONG_IN(g_FtObservedAbsoluteData_004BE718, 0)
 #define FT_FRONTEND_PALETTE_DEST FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE720, 0)
 #define FT_FRONTEND_FLASH_COUNTER FT_LONG_IN(g_FtObservedAbsoluteData_004BE720, 4)
-#define FT_FRONTEND_FRAME_COUNT FT_LONG_IN(g_FtObservedAbsoluteData_004BE72C, 0)
 #define FT_FRONTEND_TARGET_C FT_ADDRESS_IN((g_FtObservedDataBlock_00404A40_004BE768 + 24), 0)
 #define FT_FRONTEND_TARGET_D FT_ADDRESS_IN((g_FtObservedDataBlock_00404A40_004BE768 + 24), 4)
 #define FT_FRONTEND_TARGET_E FT_ADDRESS_IN((g_FtObservedDataBlock_00404A40_004BE768 + 24), 8)
@@ -102,7 +98,7 @@ extern "C" {
 #define g_GraphicsResource4 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE844, 0)
 #define g_GraphicsResource5 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE800, 0)
 #define g_GraphicsResourceGroupA \
-    ((unsigned long *)(void *)(g_FtObservedAbsoluteData_004BE614 + 4))
+    (g_menu_palette_resources.sprite_handles)
 #define g_GraphicsResourceGroupB \
     ((unsigned long *)(void *)g_FtOpaqueZeroFillRegion_004BE7D0)
 #define g_OwnedAllocation00 g_game_active_palette_buffer_address
@@ -111,7 +107,7 @@ extern "C" {
 #define g_OwnedAllocation03 g_FtSoftwareFramebufferByOffset4BE840
 #define g_OwnedAllocation04 g_software_render_shared_workspace
 #define g_OwnedAllocation05 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE8B0, 8)
-#define g_OwnedAllocation06 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE614, 0)
+#define g_OwnedAllocation06 g_menu_palette_resources.palette
 #define g_OwnedAllocation07 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE5F4, 4)
 #define g_OwnedAllocation08 g_render_sequence_record_table
 #define g_OwnedAllocation09 g_app_canada_texture_load_buffer
@@ -121,10 +117,10 @@ extern "C" {
 #define g_OwnedAllocation13 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE658, 0)
 #define g_OwnedAllocation14 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE844, 8)
 #define g_OwnedAllocation15 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE820, 0)
-#define g_OwnedAllocation16 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BEB48, 0)
+#define g_OwnedAllocation16 g_menu_ign_logo_picture
 #define g_OwnedAllocation17 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BF550, 16)
-#define g_OwnedAllocation18 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE8A8, 0)
-#define g_OwnedAllocation19 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE86C, 4)
+#define g_OwnedAllocation18 g_menu_flags_picture
+#define g_OwnedAllocation19 g_menu_color_table.allocation
 
 /* Owned data, in original address order. */
 
@@ -150,13 +146,11 @@ extern uint8_t g_FtObservedAbsoluteData_004BE5A8[12];
 extern uint8_t g_FtObservedAbsoluteData_004BE5B8[36];
 
 
-extern uint8_t g_FtObservedAbsoluteData_004BE5E0[16];
 
 extern long g_menu_sound_available;
 
 extern uint8_t g_FtObservedAbsoluteData_004BE5F4[28];
 
-extern uint8_t g_FtObservedAbsoluteData_004BE62C[4];
 
 extern uint8_t g_FtObservedAbsoluteData_004BE634[4];
 
@@ -164,15 +158,12 @@ extern uint8_t g_FtObservedAbsoluteData_004BE658[4];
 
 extern long g_game_skip_display_mode_prepass_once;
 
-extern uint8_t g_FtObservedAbsoluteData_004BE72C[4];
 
 extern FtAddress32 g_game_main_render_state_address;
 
 extern uint8_t g_FtObservedAbsoluteData_004BE820[12];
 
-extern uint8_t g_FtObservedAbsoluteData_004BE830[16];
 
-extern uint8_t g_FtObservedAbsoluteData_004BE86C[8];
 
 extern int32_t g_FtSoundQueueEnabledByOffset4BE874;
 
@@ -181,13 +172,11 @@ extern uint8_t g_FtObservedAbsoluteData_004BE878[32];
 extern double g_FtInputRateBField4BE8A0;
 
 
-extern uint8_t g_FtObservedAbsoluteData_004BE8A8[4];
 
 extern FtAddress32 g_game_active_palette_buffer_address;
 
 extern double g_frame_delta_time;
 
-extern uint8_t g_FtObservedAbsoluteData_004BEB48[4];
 
 extern uint8_t g_FtObservedAbsoluteData_004BF550[24];
 
@@ -209,15 +198,15 @@ void ft_gfx_initialize_menu_scene_resources(void)
     g_FtAlias_g_FtObservedAbsoluteData_004BE5F4_004BE600 = 0;
     g_FtDisplayModeIndexByOffset4BE730 = 0;
 
-    FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE614, 0) =
+    g_menu_palette_resources.palette =
         (FtAddress32)(uintptr_t)operator new(0x300);
     ft_file_read_exact_file_slice_at_offset(
         g_FtString0047E938,
-        (void *)(uintptr_t)FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE614, 0),
+        (void *)(uintptr_t)g_menu_palette_resources.palette,
         0x300,
         8);
     g_FtAlias_g_FtObservedAbsoluteData_004BE5A8_004BE5B0 =
-        FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE614, 0);
+        g_menu_palette_resources.palette;
 
     g_FtSoftwareFramebufferByOffset4BE840 =
         (FtAddress32)(uintptr_t)operator new(0xfb41);
@@ -239,18 +228,18 @@ void ft_gfx_initialize_menu_scene_resources(void)
         } while (cursor < (FtAddress32)((unsigned char *)&(*(unsigned long *)((unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0 + 0x4)) + 16008));
     }
 
-    g_FtAlias_g_FtObservedAbsoluteData_004BE86C_004BE870 =
+    g_menu_color_table.allocation =
         (FtAddress32)(uintptr_t)operator new(0x1ffff);
-    FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE86C, 0) =
-        (g_FtAlias_g_FtObservedAbsoluteData_004BE86C_004BE870 + 0xffff) &
+    g_menu_color_table.table =
+        (g_menu_color_table.allocation + 0xffff) &
         0xffff0000;
     ft_file_read_exact_file_slice_at_offset(
         g_menu_table_path,
-        (void *)(uintptr_t)FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE86C, 0),
+        (void *)(uintptr_t)g_menu_color_table.table,
         0x10000,
         0);
-    g_gfx_active_level_shadow_data = FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE86C, 0);
-    g_FtActiveColorLookupTableByOffset5C80A8 = FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE86C, 0);
+    g_gfx_active_level_shadow_data = g_menu_color_table.table;
+    g_FtActiveColorLookupTableByOffset5C80A8 = g_menu_color_table.table;
 
     entry_offset = g_FtDisplayModeIndexByOffset4BE730 << 3;
     ft_render_configure_software_render_target(
@@ -342,7 +331,7 @@ int ft_gfx_initialize_software_rasterizer(
 long ft_gfx_update_frontend_sequence_frame(void)
 {
     unsigned char *input_record;
-    long record_offset;
+    long pad_index;
     long tick_index;
     short axis_value;
     long converted_value;
@@ -369,7 +358,7 @@ long ft_gfx_update_frontend_sequence_frame(void)
                 FT_FRONTEND_TIME_STEP = 1.0;
             }
 
-            record_offset = 0;
+            pad_index = 0;
             input_record = FT_FRONTEND_PAD_RECORD;
             do {
                 if (input_record == FT_FRONTEND_PAD_RECORD) {
@@ -384,55 +373,55 @@ long ft_gfx_update_frontend_sequence_frame(void)
                 }
 
                 if (input_record[16] != 0) {
-                    if (*(long *)(void *)(g_FtObservedAbsoluteData_004BE830 + record_offset) == 0) {
+                    if (g_menu_pad_button_latches.is_confirm_held[pad_index] == 0) {
                         ((unsigned char *)(uintptr_t)g_input_state_byte_table_base)[28] = 1;
-                        *(long *)(void *)(g_FtObservedAbsoluteData_004BE830 + record_offset) = 1;
+                        g_menu_pad_button_latches.is_confirm_held[pad_index] = 1;
                     }
                 } else {
-                    *(long *)(void *)(g_FtObservedAbsoluteData_004BE830 + record_offset) = 0;
+                    g_menu_pad_button_latches.is_confirm_held[pad_index] = 0;
                 }
                 if (input_record[17] != 0) {
-                    if (*(long *)(void *)(g_FtObservedAbsoluteData_004BE830 + record_offset + 8) == 0) {
+                    if (g_menu_pad_button_latches.is_back_held[pad_index] == 0) {
                         ((unsigned char *)(uintptr_t)g_input_state_byte_table_base)[1] = 1;
-                        *(long *)(void *)(g_FtObservedAbsoluteData_004BE830 + record_offset + 8) = 1;
+                        g_menu_pad_button_latches.is_back_held[pad_index] = 1;
                     }
                 } else {
-                    *(long *)(void *)(g_FtObservedAbsoluteData_004BE830 + record_offset + 8) = 0;
+                    g_menu_pad_button_latches.is_back_held[pad_index] = 0;
                 }
 
                 axis_value = *(short *)(void *)input_record;
                 converted_value = abs((int)axis_value);
-                if (converted_value > 25) {
-                    if (*(long *)(void *)(g_FtObservedAbsoluteData_004BE5E0 + record_offset) == 0) {
+                if (converted_value > FT_MENU_PAD_AXIS_THRESHOLD) {
+                    if (g_menu_pad_axis_latches.is_horizontal_held[pad_index] == 0) {
                         if (axis_value < 0) {
                             ((unsigned char *)(uintptr_t)g_input_state_byte_table_base)[203] = 1;
-                            *(long *)(void *)(g_FtObservedAbsoluteData_004BE5E0 + record_offset) = 1;
+                            g_menu_pad_axis_latches.is_horizontal_held[pad_index] = 1;
                         } else {
                             ((unsigned char *)(uintptr_t)g_input_state_byte_table_base)[205] = 1;
-                            *(long *)(void *)(g_FtObservedAbsoluteData_004BE5E0 + record_offset) = 1;
+                            g_menu_pad_axis_latches.is_horizontal_held[pad_index] = 1;
                         }
                     }
                 } else {
-                    *(long *)(void *)(g_FtObservedAbsoluteData_004BE5E0 + record_offset) = 0;
+                    g_menu_pad_axis_latches.is_horizontal_held[pad_index] = 0;
                 }
 
                 axis_value = *(short *)(void *)(input_record + 2);
                 converted_value = abs((int)axis_value);
-                if (converted_value > 25) {
-                    if (*(long *)(void *)(g_FtObservedAbsoluteData_004BE5E0 + record_offset + 8) == 0) {
+                if (converted_value > FT_MENU_PAD_AXIS_THRESHOLD) {
+                    if (g_menu_pad_axis_latches.is_vertical_held[pad_index] == 0) {
                         if (axis_value < 0) {
                             ((unsigned char *)(uintptr_t)g_input_state_byte_table_base)[200] = 1;
-                            *(long *)(void *)(g_FtObservedAbsoluteData_004BE5E0 + record_offset + 8) = 1;
+                            g_menu_pad_axis_latches.is_vertical_held[pad_index] = 1;
                         } else {
                             ((unsigned char *)(uintptr_t)g_input_state_byte_table_base)[208] = 1;
-                            *(long *)(void *)(g_FtObservedAbsoluteData_004BE5E0 + record_offset + 8) = 1;
+                            g_menu_pad_axis_latches.is_vertical_held[pad_index] = 1;
                         }
                     }
                 } else {
-                    *(long *)(void *)(g_FtObservedAbsoluteData_004BE5E0 + record_offset + 8) = 0;
+                    g_menu_pad_axis_latches.is_vertical_held[pad_index] = 0;
                 }
 next_input_record:
-                record_offset += 4;
+                ++pad_index;
                 input_record += 68;
             } while (input_record < FT_FRONTEND_PAD_RECORD + 136);
 
@@ -451,7 +440,7 @@ next_input_record:
                         while (FT_FRONTEND_DECODER_TIME >= 2.393103448275862) {
                             FT_FRONTEND_DECODER_TIME = FT_FRONTEND_DECODER_TIME - 2.393103448275862;
                         }
-                        ProcessSoundQueueIfFlag4BE874Set();
+                        ft_gfx_process_sound_queue_if_enabled();
                         if (ft_gfx_decode_next_cdp_frame((void *)g_FtObservedAbsoluteData_004BE5B8) == 0) {
                             FT_FRONTEND_DECODER_FRAME = FT_FRONTEND_DECODER_FRAME + 1;
                             if (FT_FRONTEND_DECODER_FRAME == 6) {
@@ -653,8 +642,8 @@ decoder_finished:
     if (FT_FRONTEND_CD_ENABLED != 0 &&
         (FT_FRONTEND_TIMER_A == 0.0 || FT_FRONTEND_TIMER_A > 1278.0) &&
         FT_FRONTEND_TARGET_F != g_FtRendererSavedCurrentObject4C5320 &&
-        FT_FRONTEND_SELECTED_TRACK != FT_FRONTEND_CD_CONFIG) {
-        FT_FRONTEND_SELECTED_TRACK = FT_FRONTEND_CD_CONFIG;
+        g_menu_applied_cd_track_setting != FT_FRONTEND_CD_CONFIG) {
+        g_menu_applied_cd_track_setting = FT_FRONTEND_CD_CONFIG;
         ft_audio_clear_direct_sound_output_buffer_forwarder();
         ft_audio_update_cd_audio_status();
         if ((*(long *)&g_cd_audio_state_storage) == 1) {
@@ -736,7 +725,7 @@ finish:
     }
     ft_gfx_draw_timed_text_messages();
     ft_gfx_present_software_framebuffer();
-    FT_FRONTEND_FRAME_COUNT = FT_FRONTEND_FRAME_COUNT + 1;
+    ++g_menu_frame_count;
     return FT_FRONTEND_RESULT;
 }
 

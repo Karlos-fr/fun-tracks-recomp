@@ -19,7 +19,7 @@ void ft_sim_emit_active_car_sound_and_particle_burst(void)
 {
     FtSoundParticleCarPartial *car;
     FtSoundParticleCommandPartial *command;
-    FtActiveSoundVoicePartial *voice;
+    FtAudioVoice *voice;
     int32_t index;
     double random_height;
 

@@ -5,7 +5,7 @@
  * Audited reconstructed range: 0x004022B0-0x0040231F (boundary retained).
  */
 
-enum {
+enum FtCursorSegmentGeometry {
     FT_CURSOR_ROW_COUNT = 240,
     FT_CURSOR_ROW_BYTES = 320,
     FT_CURSOR_PHASE_STEP = 1280

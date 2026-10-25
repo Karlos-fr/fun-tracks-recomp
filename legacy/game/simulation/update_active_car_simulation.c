@@ -48,7 +48,7 @@ void ft_sim_update_active_car_simulation(
     FtActiveCarSimulationStatePartial *car;
     FtActiveParticipantSimulationPartial *participant;
     FtActiveCarMotionPartial *motion;
-    FtActiveSoundVoicePartial *voice;
+    FtAudioVoice *voice;
     double *field_0534_ptr;
     long countdown;
     long *countdown_ptr;
@@ -186,7 +186,7 @@ after_state_flag_paths:
                     if (sound_handle != 0) {
                         voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(sound_handle);
                         if (voice != 0) {
-                            voice->field_10 = 0;
+                            voice->playback_rate_hz = 0;
                         }
                     }
 
@@ -252,7 +252,7 @@ common_countdown:
     if (sound_handle != 0) {
         voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(sound_handle);
         if (voice != 0) {
-            voice->field_10 = 0;
+            voice->playback_rate_hz = 0;
         }
     }
 

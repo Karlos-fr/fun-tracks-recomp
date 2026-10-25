@@ -176,7 +176,7 @@ void ft_app_render_main_menu_screen(void)
     long title_or_offset;
 
     phase_index = 0;
-    ProcessSoundQueueIfFlag4BE874Set();
+    ft_gfx_process_sound_queue_if_enabled();
     memset((void *)(unsigned long)(*(unsigned long *)(g_FtObservedAbsoluteData_004BE8B0 + 0x8)), 0, 64000);
 
     if ((*(double *)(g_FtObservedAbsoluteData_004BE844 + 12)) != 0.0) {
@@ -823,7 +823,7 @@ void ft_app_advance_and_submit_software_render_frame(void)
     unsigned long mode_index;
     FtAddress32 workspace;
 
-    (void)ProcessSoundQueueIfFlag4BE874Set();
+    (void)ft_gfx_process_sound_queue_if_enabled();
 
     record_index = FT_SEQUENCE_RECORD_INDEX;
     record_table = (long *)(uintptr_t)FT_SEQUENCE_RECORD_TABLE;

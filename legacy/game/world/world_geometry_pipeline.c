@@ -420,7 +420,7 @@ void ft_track_collect_world_spatial_object_geometry_recursive(FtSpatialObject *o
     if (object->next_26 != 0) {
         ft_track_collect_world_spatial_object_geometry_recursive((FtSpatialObject *)object->next_26);
     }
-    if (object->field_1e < 100) {
+    if (object->object_tag < 100) {
         ft_track_collect_world_spatial_object_geometry(
             (int32_t *)object->mesh_04,
             object->coord_0c,

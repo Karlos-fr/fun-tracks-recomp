@@ -132,7 +132,7 @@ typedef struct FtWorldObjectSoundPosition {
 } FtWorldObjectSoundPosition;
 
 
-extern FtActiveSoundVoicePartial *ft_audio_resolve_sound_voice_handle(long handle);
+extern FtAudioVoice *ft_audio_resolve_sound_voice_handle(long handle);
 extern long g_FtWorldRecordCountByOffset563CF0;
 extern uint8_t g_FtObservedAbsoluteData_00553070[12];
 extern FtAddress32 g_sim_animation_sequence_table;

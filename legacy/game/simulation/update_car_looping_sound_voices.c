@@ -39,10 +39,10 @@ static __inline long FtLoopSoundSquaredDistance(double x, double z)
 static __inline void FtUpdateCarLoopVoice(long handle, long pitch,
     long response_index, double attenuation, long volume_offset)
 {
-    FtActiveSoundVoicePartial *voice = ft_audio_resolve_sound_voice_handle(handle);
+    FtAudioVoice *voice = ft_audio_resolve_sound_voice_handle(handle);
     if (voice != 0) {
-        voice->field_10 = pitch;
-        voice->field_0c = (long)(FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_BYTE(
+        voice->playback_rate_hz = pitch;
+        voice->volume = (long)(FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_BYTE(
             FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_ACTIVE,
             volume_offset + response_index) * attenuation *
             650.0);

@@ -4,18 +4,22 @@
 #include "renderer/software_render_parameters.h"
 #include "audio/audio.h"
 #include "application/record_bank_initialization.h"
+#include "renderer/menu_frontend_state.h"
 typedef struct FtDisplayMenuRuntimeDimensions {
     long width;
     long height;
 } FtDisplayMenuRuntimeDimensions;
 
+/** Vue partielle de l'état du rendu 3D des menus (g_game_main_render_state_address) : seuls
+ *  les champs écrits par les menus sont nommés, le reste est l'état du rendu non décrit ici. */
 typedef struct FtDisplayMenuRenderStatePartial {
-    unsigned char unknown_00[0x30];
-    double projection_scale_30;
-    unsigned char unknown_38[0x64];
-    long viewport_center_x_9c;
-    long viewport_center_y_a0;
-    unsigned long unknown_a4;
+    double camera_position[3];             /**< +0x00, x, y, z (1000, 1100, 800 au menu Canada). */
+    unsigned char other_state_a[0x18];     /**< +0x18, non lu par les menus. */
+    double projection_scale_30;            /**< +0x30, 1.0 aux menus. */
+    unsigned char other_state_b[0x64];     /**< +0x38, non lu par les menus. */
+    long viewport_center_x_9c;             /**< +0x9C, demi-largeur de l'affichage. */
+    long viewport_center_y_a0;             /**< +0xA0. */
+    unsigned long other_state_c;           /**< +0xA4, non lu par les menus. */
 } FtDisplayMenuRenderStatePartial;
 
 
@@ -51,19 +55,15 @@ extern unsigned char g_FtObservedAbsoluteData_004BE594[16];
 extern unsigned char g_FtObservedAbsoluteData_004BE5A8[12];
 extern long g_menu_sound_output_level;
 extern unsigned char g_FtObservedAbsoluteData_004BE5B8[36];
-extern unsigned char g_FtObservedAbsoluteData_004BE5E0[16];
 extern long g_menu_sound_available;
 extern unsigned char g_FtObservedAbsoluteData_004BE5F4[28];
-extern unsigned char g_FtObservedAbsoluteData_004BE62C[4];
 extern unsigned char g_FtObservedAbsoluteData_004BE634[4];
 extern unsigned char g_FtObservedAbsoluteData_004BE710[4];
 extern unsigned char g_FtObservedAbsoluteData_004BE718[4];
 extern unsigned char g_FtObservedAbsoluteData_004BE720[8];
 extern long g_FtCheatSelectionRefreshFlagByOffset4BE728;
-extern unsigned char g_FtObservedAbsoluteData_004BE72C[4];
 extern unsigned char g_FtObservedDataBlock_00404A40_004BE768[100];
 extern unsigned char g_FtObservedAbsoluteData_004BE820[12];
-extern unsigned char g_FtObservedAbsoluteData_004BE830[16];
 extern FtAddress32 g_FtSoftwareFramebufferByOffset4BE840;
 extern unsigned char g_FtObservedAbsoluteData_004BE844[20];
 extern long g_FtSoundQueueEnabledByOffset4BE874;
@@ -83,7 +83,7 @@ extern void ft_gfx_apply_animated_menu_framebuffer_ripple(double position);
 extern void ft_sys_reset_menu_input_and_selection_state(void);
 extern void ft_app_initialize_menu_canada_scene_resources(void);
 extern void ft_app_process_multiplayer_sync_stage2(void *state, void *file_buffer);
-extern long ProcessSoundQueueIfFlag4BE874Set(void);
+extern long ft_gfx_process_sound_queue_if_enabled(void);
 extern int ft_gfx_decode_next_cdp_frame(void *decoder);
 extern int ft_gfx_initialize_cdp_decoder_from_file_data(void *decoder);
 extern void ft_gfx_upload_cdp_palette(void *decoder);
@@ -103,8 +103,8 @@ extern long ft_audio_set_sound_output_level(long level);
 extern long ft_gfx_start_non_positional_sound(
     unsigned long block_index,
     unsigned long resource_index,
-    unsigned long attenuated_value,
-    unsigned long field_14);
+    unsigned long volume,
+    unsigned long playback_rate_hz);
 extern long ft_app_advance_script_player_frame(void);
 extern void ft_sys_set_input_counter_and_rate_a_on_code6(long unused, unsigned char code);
 extern void ft_gfx_draw_timed_text_messages(void);
@@ -128,7 +128,7 @@ extern long g_FtMenuSoundInitializationField04;
 extern short g_FtMenuSoundInitializationField08;
 extern int32_t g_FtLftFontSlotLoadedByOffset5C80B0[13093];
 extern FtAddress32 g_gfx_byte_band_lookup_base;
-extern FtSoundRequestPartial g_gfx_non_positional_sound_request;
+extern FtAudioSoundRequest g_gfx_non_positional_sound_request;
 extern double g_gfx_previous_scaled_application_clock;
 extern double g_app_timed_text_slot_countdowns[10];
 extern char g_gfx_timed_text_slot_buffers[2560];
@@ -140,7 +140,6 @@ extern unsigned char g_FtObservedAbsoluteData_004BE594[16];
 extern unsigned char g_FtObservedAbsoluteData_004BE5A8[12];
 extern unsigned char g_FtObservedAbsoluteData_004BE5F4[28];
 extern unsigned char g_FtObservedAbsoluteData_004BE634[4];
-extern unsigned char g_FtObservedAbsoluteData_004BE72C[4];
 extern unsigned char g_FtObservedAbsoluteData_004BE820[12];
 extern unsigned char g_FtObservedAbsoluteData_004BE578[20];
 extern unsigned char g_FtObservedAbsoluteData_004BE720[8];
@@ -148,20 +147,14 @@ extern unsigned char g_FtObservedAbsoluteData_004BE8B0[16];
 extern unsigned char g_FtObservedAbsoluteData_004BF550[24];
 extern unsigned char g_FtObservedAbsoluteData_004BE844[20];
 extern unsigned char g_FtObservedAbsoluteData_004BE560[16];
-extern unsigned char g_FtObservedAbsoluteData_004BE62C[4];
-extern unsigned char g_FtObservedAbsoluteData_004BE5E0[16];
 extern unsigned char g_FtObservedAbsoluteData_004BE6D8[4];
 extern unsigned char g_FtObservedAbsoluteData_004BE800[4];
-extern unsigned char g_FtObservedAbsoluteData_004BE830[16];
 extern unsigned char g_FtObservedAbsoluteData_004BE878[32];
 extern unsigned char g_FtOpaqueZeroFillRegion_004BE7D0[48];
-extern unsigned char g_FtObservedAbsoluteData_004BE614[24];
 extern long g_FtCheatSelectionRefreshFlagByOffset4BE728;
 extern FtAddress32 g_software_render_shared_workspace;
 extern char g_FtString0047E938[23];
 extern FtAddress32 g_app_system_graphics_data;
-extern unsigned char g_FtObservedAbsoluteData_004BEB48[4];
-extern unsigned char g_FtObservedAbsoluteData_004BE8A8[4];
 
 extern long ft_render_graphics_backend_dispatch08(void);
 extern long ft_render_graphics_backend_dispatch18(
@@ -178,7 +171,7 @@ extern long ft_render_graphics_backend_dispatch1c(unsigned long surface_state);
 extern long ft_render_graphics_backend_dispatch20(unsigned long surface_state);
 extern long ft_render_graphics_backend_dispatch30(unsigned long palette_data);
 extern long ft_audio_initialize_sound_system(
-    const FtSoundInitializationConfigPartial *config);
+    const FtAudioSystemConfig *config);
 extern long ft_render_lft_text(
     const char *text,
     long font_slot,
@@ -190,7 +183,7 @@ extern long ft_audio_load_sound_resource_bank_directory(
     const char *base_path,
     long bank_index);
 extern long ft_audio_set_sound_output_level(long level);
-extern long ft_audio_start_sound_voice(const FtSoundRequestPartial *request);
+extern long ft_audio_start_sound_voice(const FtAudioSoundRequest *request);
 extern int sprintf(char *destination, const char *format, ...);
 extern int ft_file_read_exact_file_slice_at_offset(
     const char *path,
@@ -208,11 +201,11 @@ void ft_gfx_initialize_menu_sound_and_warn_if_unavailable(void);
 long ft_gfx_start_non_positional_sound(
     unsigned long block_index,
     unsigned long resource_index,
-    unsigned long attenuated_value,
-    unsigned long field_14);
+    unsigned long volume,
+    unsigned long playback_rate_hz);
 long ft_gfx_present_software_framebuffer(void);
 double ft_gfx_update_and_read_clamped_application_time_delta(void);
-long ProcessSoundQueueIfFlag4BE874Set(void);
+long ft_gfx_process_sound_queue_if_enabled(void);
 long ft_audio_process_sound_queue(void);
 long ft_gfx_initialize_menu_resources_and_state(void);
 void ft_gfx_store_timed_text_message(const char *text, double countdown);
@@ -245,7 +238,6 @@ extern unsigned long g_render_sequence_record_table;
 extern unsigned long g_app_canada_texture_load_buffer;
 extern unsigned long g_app_canada_shadow_workspace_allocation;
 extern unsigned char g_FtObservedAbsoluteData_004BE658[4];
-extern unsigned char g_FtObservedAbsoluteData_004BE86C[8];
 extern unsigned char g_graphics_backend_config_block[768];
 extern FtAddress32 ft_scene_initialize_world_memory_pools(void);
 extern int ft_render_configure_software_render_target(
@@ -266,7 +258,6 @@ extern void ft_scene_initialize_world_spatial_index(
     long record_count,
     long record_stride);
 extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
-extern FtAddress32 g_FtObservedAbsoluteData_005C80A8;
 extern FtAddress32 g_menu_world_object_records;
 extern void InitializeSoftwareRasterizerRegisterKernel(unsigned long width, unsigned long height, FtAddress32 context);
 void ft_gfx_initialize_menu_scene_resources(void);

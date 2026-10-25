@@ -2,9 +2,7 @@
 # Un chemin relatif ou un motif par ligne ; un module renommé sort de la liste, qui doit être vide à
 # la fin de l'étape 4. Elle sert donc aussi de suivi de l'avancement.
 legacy/base_types.h
-legacy/common/audio/audio.h
 legacy/common/reconstruction/absolute_symbols.h
-legacy/common/world/world.h
 legacy/engine/application/application_diagnostics.c
 legacy/engine/application/application_diagnostics.h
 legacy/engine/application/debug_logging.c
@@ -158,16 +156,13 @@ legacy/game/reconstruction/unresolved_absolute_tables.c
 legacy/game/reconstruction/unresolved_absolute_tables.h
 legacy/game/renderer/apply_animated_menu_framebuffer_ripple.c
 legacy/game/renderer/configure_current_display_mode.c
-legacy/game/renderer/configure_current_display_mode.h
 legacy/game/renderer/configure_race_graphics_mode.c
 legacy/game/renderer/configure_race_viewports_and_rasterizer.c
 legacy/game/renderer/configure_race_viewports_and_rasterizer.h
-legacy/game/renderer/cursor_segment_traversal.c
 legacy/game/renderer/display_menu_runtime.h
 legacy/game/renderer/initialize_menu_resources_and_state.cpp
 legacy/game/renderer/palette_blend_present.c
 legacy/game/renderer/race_render_runtime.h
-legacy/game/renderer/region_rendering.c
 legacy/game/renderer/update_frontend_sequence_frame.cpp
 legacy/game/renderer/update_frontend_sequence_frame.h
 legacy/game/simulation/active_car_auxiliary_position.c
