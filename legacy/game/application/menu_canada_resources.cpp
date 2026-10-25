@@ -14,7 +14,6 @@ extern "C" {
 #include "application/menu_canada_resources.h"
 #include "application/menu_text_tables.h"
 
-#define FT_MENU_PREVIEW_PHASE g_menu_preview_phase
 
 extern long g_menu_script_file_size;
 
@@ -93,7 +92,7 @@ void ft_app_initialize_menu_canada_scene_resources(void)
         g_app_canada_texture_page_table_anchor,
         g_app_canada_shadow_tables);
 
-    FT_MENU_PREVIEW_PHASE = 0.0;
+    g_menu_preview_phase = 0.0;
 
     g_menu_car_placement_file_size = ft_file_get_file_size_by_path("baltazar\\data\\menucar.plc");
     g_menu_car_placement_file = (FtAddress32)(uintptr_t)operator new(

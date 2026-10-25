@@ -33,88 +33,18 @@ extern "C" {
 
 /* Front-end sequence state. The scalar double view of 0x004BE850 keeps the
  * original FPU operand order; literal doubles emit the proven .rdata pool. */
-#define FT_FRONTEND_TIME_STEP g_menu_frame_time_step
-#define FT_FRONTEND_DECODER_TIME g_menu_intro_frame_time
-#define FT_FRONTEND_DECODER_FRAME g_menu_intro_frame_index
-#define FT_FRONTEND_PALETTE_A (*(unsigned long *)&g_menu_white_palette)
-#define FT_FRONTEND_VOICE (*(unsigned long *)&g_menu_last_voice)
-#define FT_FRONTEND_COUNTER_A g_menu_network_ready_state
-#define FT_FRONTEND_COUNTER_B g_menu_local_ready_state
-#define FT_FRONTEND_TIMER_B g_menu_credits_time
-#define FT_FRONTEND_RESULT g_menu_frontend_result
-#define FT_FRONTEND_TIMER_C g_menu_ripple_in_time
-#define FT_FRONTEND_PALETTE_B (*(unsigned long *)&g_menu_palette)
-#define FT_FRONTEND_DECODER g_menu_intro_decoder.file_data
-#define FT_FRONTEND_PALETTE_C g_menu_intro_decoder.palette
-#define FT_FRONTEND_PALETTE_MODE g_menu_intro_decoder.frame_index
-#define FT_FRONTEND_INPUT_STATE g_menu_car_carousel_direction
-#define FT_FRONTEND_RUNNING g_menu_skip_frontend_update
-#define FT_FRONTEND_AUDIO_WAIT g_menu_cd_check_timer
-#define FT_FRONTEND_CHEAT_COUNT g_menu_pending_network_role_selection
-#define FT_FRONTEND_FILE_STATE g_menu_network_session.role
-#define FT_FRONTEND_FILE_REQUEST g_menu_network_session.sync_stage
-#define FT_FRONTEND_PALETTE_DEST (*(unsigned long *)&g_menu_blend_palette)
-#define FT_FRONTEND_FLASH_COUNTER g_menu_selector_spin_time
-#define FT_FRONTEND_TARGET_C g_menu_pages[FT_MENU_PAGE_TRACK]
-#define FT_FRONTEND_TARGET_D g_menu_pages[FT_MENU_PAGE_NETWORK_ROLE]
-#define FT_FRONTEND_TARGET_E g_menu_pages[FT_MENU_PAGE_NETWORK_SESSION]
-#define FT_FRONTEND_TARGET_F g_menu_pages[FT_MENU_PAGE_LANGUAGE]
-#define FT_FRONTEND_FILE_WRITTEN g_menu_is_settings_saved
 /* Double view of owner 0x004BE844 + 12; no separate storage is defined here.
  * A scalar declaration preserves the original FPU operand order. */
-#define FT_FRONTEND_TIMER_A g_menu_voice_timer
-#define FT_FRONTEND_TIMER_F g_menu_start_race_fade_time
-#define FT_FRONTEND_TIMER_G g_menu_quit_fade_time
-#define FT_FRONTEND_INPUT_FRAME g_menu_frame_tick
-#define FT_FRONTEND_TIMER_D g_menu_car_spin_time
-#define FT_FRONTEND_RESOURCES g_menu_intro_videos
-#define FT_FRONTEND_SOUND_A (*(unsigned long *)&g_menu_voice_first_handle)
-#define FT_FRONTEND_SOUND_B (*(unsigned long *)&g_menu_voice_second_handle)
-#define FT_FRONTEND_SOUND_BUFFER (*(unsigned long *)&g_menu_back_buffer)
-#define FT_FRONTEND_CD_STATE g_menu_applied_cd_volume
-#define FT_FRONTEND_FILE_BUFFER ((void *)&g_settings_menu)
-#define FT_FRONTEND_CHEAT_LATCH g_menu_is_loaded
-#define FT_FRONTEND_CHEAT_FLASH g_menu_is_track_picture_dirty
-#define FT_FRONTEND_CHEAT_TIMEOUT g_menu_is_key_conflict_shown
-#define FT_FRONTEND_CD_CONFIG g_settings_menu.cd_track
-#define FT_FRONTEND_CD_ENABLED g_settings_menu.is_cd_music_enabled
-#define FT_FRONTEND_VOLUME g_settings_menu.sfx_volume
 #define FT_FRONTEND_PALETTE_PHASE FT_LONG_IN(g_FtObservedAbsoluteData_0047DC40, 0)
 #define FT_FRONTEND_CD_OVERRIDE FT_LONG_IN(g_FtObservedAbsoluteData_0047DC60, 0)
 #define FT_FRONTEND_PAD_RECORD ((unsigned char *)(void *)(g_FtObservedAbsoluteData_004BA9E8 + 16))
 
 /* Shutdown resources, released in the original fixed order. */
 #define g_ShutdownState g_gfx_is_sound_queue_enabled
-#define g_GraphicsResource0 (*(unsigned long *)&g_menu_car_picture_sprite)
-#define g_GraphicsResource1 (*(unsigned long *)&g_menu_track_picture_sprite)
-#define g_GraphicsResource2 (*(unsigned long *)&g_menu_title_sprite)
-#define g_GraphicsResource3 (*(unsigned long *)&g_menu_credits_first_sprite)
-#define g_GraphicsResource4 (*(unsigned long *)&g_menu_credits_second_sprite)
-#define g_GraphicsResource5 (*(unsigned long *)&g_menu_car_select_sprite)
 #define g_GraphicsResourceGroupA \
     (g_menu_palette_resources.sprite_handles)
 #define g_GraphicsResourceGroupB \
     ((unsigned long *)(void *)g_FtOpaqueZeroFillRegion_004BE7D0)
-#define g_OwnedAllocation00 g_game_active_palette_buffer_address
-#define g_OwnedAllocation01 (*(unsigned long *)&g_menu_white_palette)
-#define g_OwnedAllocation02 (*(unsigned long *)&g_menu_blend_palette)
-#define g_OwnedAllocation03 g_gfx_software_framebuffer
-#define g_OwnedAllocation04 g_software_render_shared_workspace
-#define g_OwnedAllocation05 (*(unsigned long *)&g_menu_back_buffer)
-#define g_OwnedAllocation06 g_menu_palette_resources.palette
-#define g_OwnedAllocation07 (*(unsigned long *)&g_menu_script_file)
-#define g_OwnedAllocation08 g_render_sequence_record_table
-#define g_OwnedAllocation09 g_app_canada_texture_load_buffer
-#define g_OwnedAllocation10 g_app_canada_shadow_workspace_allocation
-#define g_OwnedAllocation11 (*(unsigned long *)&g_menu_car_placement_file)
-#define g_OwnedAllocation12 (*(unsigned long *)&g_menu_car_mesh_file)
-#define g_OwnedAllocation13 (*(unsigned long *)&g_menu_car_texture_allocation)
-#define g_OwnedAllocation14 (*(unsigned long *)&g_menu_car_pictures)
-#define g_OwnedAllocation15 (*(unsigned long *)&g_menu_track_sprites)
-#define g_OwnedAllocation16 g_menu_ign_logo_picture
-#define g_OwnedAllocation17 (*(unsigned long *)&g_menu_car_select_pictures)
-#define g_OwnedAllocation18 g_menu_flags_picture
-#define g_OwnedAllocation19 g_menu_color_table.allocation
 
 /* Owned data, in original address order. */
 
@@ -354,21 +284,21 @@ long ft_gfx_update_frontend_sequence_frame(void)
     FtAddress32 *resource_cursor;
     double overlay_position;
 
-    if (FT_FRONTEND_RUNNING != 0) {
+    if (g_menu_skip_frontend_update != 0) {
         goto finish;
     }
 
     ft_render_restore_graphics_surfaces();
     g_frame_delta_time = ft_gfx_update_and_read_clamped_application_time_delta();
     ft_platform_poll_joystick_input_state();
-    FT_FRONTEND_INPUT_FRAME = 0;
+    g_menu_frame_tick = 0;
 
     if ((long)g_frame_delta_time >= 0) {
         do {
-            if ((long)g_frame_delta_time == FT_FRONTEND_INPUT_FRAME) {
-                FT_FRONTEND_TIME_STEP = g_frame_delta_time - (double)FT_FRONTEND_INPUT_FRAME;
+            if ((long)g_frame_delta_time == g_menu_frame_tick) {
+                g_menu_frame_time_step = g_frame_delta_time - (double)g_menu_frame_tick;
             } else {
-                FT_FRONTEND_TIME_STEP = 1.0;
+                g_menu_frame_time_step = 1.0;
             }
 
             pad_index = 0;
@@ -443,236 +373,236 @@ next_input_record:
 
             /* Literal doubles emit the original contiguous .rdata block at
              * 0x00479058; extern byte-array casts change FPU scheduling. */
-            if (FT_FRONTEND_TIMER_A != 0.0) {
-                FT_FRONTEND_TIMER_A = FT_FRONTEND_TIME_STEP + FT_FRONTEND_TIMER_A;
-                if (FT_FRONTEND_TIMER_A <= 28.8) goto decoder_finished;
-                if (!(FT_FRONTEND_TIMER_A < 1278.0)) goto decoder_finished;
+            if (g_menu_voice_timer != 0.0) {
+                g_menu_voice_timer = g_menu_frame_time_step + g_menu_voice_timer;
+                if (g_menu_voice_timer <= 28.8) goto decoder_finished;
+                if (!(g_menu_voice_timer < 1278.0)) goto decoder_finished;
                 {
-                    FT_FRONTEND_DECODER_TIME = FT_FRONTEND_TIME_STEP + FT_FRONTEND_DECODER_TIME;
-                    if (FT_FRONTEND_DECODER_TIME >= 2.393103448275862) {
-                        while (FT_FRONTEND_DECODER_TIME >= 2.393103448275862) {
-                            FT_FRONTEND_DECODER_TIME = FT_FRONTEND_DECODER_TIME - 2.393103448275862;
+                    g_menu_intro_frame_time = g_menu_frame_time_step + g_menu_intro_frame_time;
+                    if (g_menu_intro_frame_time >= 2.393103448275862) {
+                        while (g_menu_intro_frame_time >= 2.393103448275862) {
+                            g_menu_intro_frame_time = g_menu_intro_frame_time - 2.393103448275862;
                         }
                         ft_gfx_process_sound_queue_if_enabled();
                         if (ft_gfx_decode_next_cdp_frame(&g_menu_intro_decoder) == 0) {
-                            FT_FRONTEND_DECODER_FRAME = FT_FRONTEND_DECODER_FRAME + 1;
-                            if (FT_FRONTEND_DECODER_FRAME == 6) {
-                                FT_FRONTEND_TIMER_A = 1278.0;
+                            g_menu_intro_frame_index = g_menu_intro_frame_index + 1;
+                            if (g_menu_intro_frame_index == 6) {
+                                g_menu_voice_timer = 1278.0;
                             } else {
-                                FT_FRONTEND_DECODER = FT_FRONTEND_RESOURCES[FT_FRONTEND_DECODER_FRAME];
+                                g_menu_intro_decoder.file_data = g_menu_intro_videos[g_menu_intro_frame_index];
                                 ft_gfx_initialize_cdp_decoder_from_file_data(&g_menu_intro_decoder);
                             }
                         }
-                        if (FT_FRONTEND_PALETTE_MODE == 2) {
+                        if (g_menu_intro_decoder.frame_index == 2) {
                             ft_gfx_upload_cdp_palette(&g_menu_intro_decoder);
                         }
                     }
                 }
 decoder_finished:
-                if (FT_FRONTEND_TIMER_A > 1312.56) {
+                if (g_menu_voice_timer > 1312.56) {
                     ft_app_set_menu_input_lock_time(0);
                 }
-                if (FT_FRONTEND_TIMER_A >= 1335.6) {
-                    FT_FRONTEND_TIMER_A = 0.0;
-                    ft_render_graphics_backend_dispatch30(FT_FRONTEND_PALETTE_B);
-                    voice = ft_audio_resolve_sound_voice_handle(FT_FRONTEND_SOUND_A);
-                    FT_FRONTEND_VOICE = voice;
+                if (g_menu_voice_timer >= 1335.6) {
+                    g_menu_voice_timer = 0.0;
+                    ft_render_graphics_backend_dispatch30(g_menu_palette);
+                    voice = ft_audio_resolve_sound_voice_handle((*(unsigned long *)&g_menu_voice_first_handle));
+                    g_menu_last_voice = voice;
                     if (voice != 0) {
                         ((long *)(uintptr_t)voice)[4] = 0;
                     }
-                    voice = ft_audio_resolve_sound_voice_handle(FT_FRONTEND_SOUND_B);
-                    FT_FRONTEND_VOICE = voice;
+                    voice = ft_audio_resolve_sound_voice_handle((*(unsigned long *)&g_menu_voice_second_handle));
+                    g_menu_last_voice = voice;
                     if (voice != 0) {
                         ((long *)(uintptr_t)voice)[4] = 0;
                     }
                     ft_audio_clear_direct_sound_output_buffer_forwarder();
                     ft_audio_release_sound_resource_allocation_by_index(0, 0, 3);
-                    FT_FRONTEND_TIMER_B = 1079.9;
+                    g_menu_credits_time = 1079.9;
                 }
             }
 
-            if (FT_FRONTEND_TIMER_A == 0.0 &&
-                FT_FRONTEND_TARGET_F != g_menu_snapshot_page &&
-                FT_FRONTEND_TARGET_E != g_menu_snapshot_page) {
-                FT_FRONTEND_TIMER_B = FT_FRONTEND_TIMER_B + FT_FRONTEND_TIME_STEP;
-                if (FT_FRONTEND_TIMER_B >= 3780.0) {
-                    FT_FRONTEND_TIMER_B = 1080.0;
+            if (g_menu_voice_timer == 0.0 &&
+                g_menu_pages[FT_MENU_PAGE_LANGUAGE] != g_menu_snapshot_page &&
+                g_menu_pages[FT_MENU_PAGE_NETWORK_SESSION] != g_menu_snapshot_page) {
+                g_menu_credits_time = g_menu_credits_time + g_menu_frame_time_step;
+                if (g_menu_credits_time >= 3780.0) {
+                    g_menu_credits_time = 1080.0;
                 }
-                if (FT_FRONTEND_TIMER_B >= 1080.0) {
-                    converted_value = (long)(FT_FRONTEND_TIMER_B - 1080.0);
+                if (g_menu_credits_time >= 1080.0) {
+                    converted_value = (long)(g_menu_credits_time - 1080.0);
                     if (converted_value % 168 == 0 && converted_value / 168 < 16) {
                         g_menu_needs_redraw = 1;
                     }
                 }
             }
 
-            if (FT_FRONTEND_TIMER_C != 0.0) {
-                FT_FRONTEND_TIMER_C = FT_FRONTEND_TIMER_C + FT_FRONTEND_TIME_STEP;
-                if (FT_FRONTEND_TIMER_C >= 28.8) {
-                    FT_FRONTEND_TIMER_C = 0.0;
+            if (g_menu_ripple_in_time != 0.0) {
+                g_menu_ripple_in_time = g_menu_ripple_in_time + g_menu_frame_time_step;
+                if (g_menu_ripple_in_time >= 28.8) {
+                    g_menu_ripple_in_time = 0.0;
                 }
             }
-            if (FT_FRONTEND_TIMER_G != 0.0) {
-                FT_FRONTEND_TIMER_G = FT_FRONTEND_TIMER_G + FT_FRONTEND_TIME_STEP;
-                if (FT_FRONTEND_TIMER_G >= 28.8) {
+            if (g_menu_quit_fade_time != 0.0) {
+                g_menu_quit_fade_time = g_menu_quit_fade_time + g_menu_frame_time_step;
+                if (g_menu_quit_fade_time >= 28.8) {
                     ft_sys_reset_menu_input_and_selection_state();
-                    ft_file_write_exact_file_contents("fun_win.btz", FT_FRONTEND_FILE_BUFFER, 1431);
-                    FT_FRONTEND_FILE_WRITTEN = 1;
-                    FT_FRONTEND_RESULT = 3;
+                    ft_file_write_exact_file_contents("fun_win.btz", ((void *)&g_settings_menu), 1431);
+                    g_menu_is_settings_saved = 1;
+                    g_menu_frontend_result = 3;
                 }
             }
-            if (FT_FRONTEND_TIMER_F != 0.0) {
-                FT_FRONTEND_TIMER_F = FT_FRONTEND_TIME_STEP + FT_FRONTEND_TIMER_F;
-                if (FT_FRONTEND_TIMER_F >= 28.8) {
-                    if (FT_FRONTEND_FILE_STATE == 2) {
+            if (g_menu_start_race_fade_time != 0.0) {
+                g_menu_start_race_fade_time = g_menu_frame_time_step + g_menu_start_race_fade_time;
+                if (g_menu_start_race_fade_time >= 28.8) {
+                    if (g_menu_network_session.role == 2) {
                         ft_sys_reset_menu_input_and_selection_state();
                     }
-                    if (FT_FRONTEND_FILE_STATE != 2 && FT_FRONTEND_FILE_REQUEST < 1) {
-                        FT_FRONTEND_FILE_REQUEST = 1;
+                    if (g_menu_network_session.role != 2 && g_menu_network_session.sync_stage < 1) {
+                        g_menu_network_session.sync_stage = 1;
                     }
-                    if (FT_FRONTEND_FILE_REQUEST == 1) {
-                        ft_app_process_multiplayer_sync_stage2((void *)&g_menu_network_session, FT_FRONTEND_FILE_BUFFER);
+                    if (g_menu_network_session.sync_stage == 1) {
+                        ft_app_process_multiplayer_sync_stage2((void *)&g_menu_network_session, ((void *)&g_settings_menu));
                     }
-                    ft_file_write_exact_file_contents("fun_win.btz", FT_FRONTEND_FILE_BUFFER, 1431);
+                    ft_file_write_exact_file_contents("fun_win.btz", ((void *)&g_settings_menu), 1431);
                     FT_FRONTEND_CD_OVERRIDE = 0;
-                    FT_FRONTEND_FILE_WRITTEN = 1;
-                    FT_FRONTEND_RESULT = 2;
+                    g_menu_is_settings_saved = 1;
+                    g_menu_frontend_result = 2;
                 }
             }
 
-            if (FT_FRONTEND_TIMER_D > 0) {
-                FT_FRONTEND_TIMER_D += 27;
+            if (g_menu_car_spin_time > 0) {
+                g_menu_car_spin_time += 27;
             }
             if (g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR] == g_menu_snapshot_page ||
                 g_menu_pages[FT_MENU_PAGE_PLAYER2_CAR] == g_menu_snapshot_page) {
-                if ((double)FT_FRONTEND_TIMER_D >= 160.0 &&
-                    (double)FT_FRONTEND_TIMER_D < 187.0) {
-                    FT_FRONTEND_CHEAT_FLASH = 1;
-                } else if (FT_FRONTEND_TIMER_D >= 400) {
-                    FT_FRONTEND_TIMER_D = 0;
-                    FT_FRONTEND_INPUT_STATE = 0;
+                if ((double)g_menu_car_spin_time >= 160.0 &&
+                    (double)g_menu_car_spin_time < 187.0) {
+                    g_menu_is_track_picture_dirty = 1;
+                } else if (g_menu_car_spin_time >= 400) {
+                    g_menu_car_spin_time = 0;
+                    g_menu_car_carousel_direction = 0;
                 }
             } else {
-                FT_FRONTEND_TIMER_D = 0;
-                FT_FRONTEND_INPUT_STATE = 0;
+                g_menu_car_spin_time = 0;
+                g_menu_car_carousel_direction = 0;
             }
-            if (FT_FRONTEND_COUNTER_B > 0) FT_FRONTEND_COUNTER_B += 27;
-            if (FT_FRONTEND_COUNTER_B >= 600) FT_FRONTEND_COUNTER_B = 0;
-            if (FT_FRONTEND_COUNTER_A > 0) FT_FRONTEND_COUNTER_A += 27;
-            if (FT_FRONTEND_COUNTER_A >= 600) FT_FRONTEND_COUNTER_A = 0;
-            if (FT_FRONTEND_FLASH_COUNTER > 0) FT_FRONTEND_FLASH_COUNTER += 27;
-            if (FT_FRONTEND_TARGET_C == g_menu_snapshot_page) {
-                if ((double)FT_FRONTEND_FLASH_COUNTER >= 200.0 &&
-                    (double)FT_FRONTEND_FLASH_COUNTER < 227.0) {
+            if (g_menu_local_ready_state > 0) g_menu_local_ready_state += 27;
+            if (g_menu_local_ready_state >= 600) g_menu_local_ready_state = 0;
+            if (g_menu_network_ready_state > 0) g_menu_network_ready_state += 27;
+            if (g_menu_network_ready_state >= 600) g_menu_network_ready_state = 0;
+            if (g_menu_selector_spin_time > 0) g_menu_selector_spin_time += 27;
+            if (g_menu_pages[FT_MENU_PAGE_TRACK] == g_menu_snapshot_page) {
+                if ((double)g_menu_selector_spin_time >= 200.0 &&
+                    (double)g_menu_selector_spin_time < 227.0) {
                     g_menu_is_track_picture_refresh_requested = 1;
-                } else if (FT_FRONTEND_FLASH_COUNTER >= 400) {
-                    FT_FRONTEND_FLASH_COUNTER = 0;
+                } else if (g_menu_selector_spin_time >= 400) {
+                    g_menu_selector_spin_time = 0;
                 }
             } else {
-                FT_FRONTEND_FLASH_COUNTER = 0;
+                g_menu_selector_spin_time = 0;
             }
 
-            if (FT_FRONTEND_CD_ENABLED != 0 &&
-                (FT_FRONTEND_TIMER_A == 0.0 || FT_FRONTEND_TIMER_A >= 1278.0) &&
-                FT_FRONTEND_TARGET_F != g_menu_snapshot_page) {
-                FT_FRONTEND_AUDIO_WAIT += 27;
-                if (FT_FRONTEND_AUDIO_WAIT > 2000) {
-                    FT_FRONTEND_AUDIO_WAIT = 0;
+            if (g_settings_menu.is_cd_music_enabled != 0 &&
+                (g_menu_voice_timer == 0.0 || g_menu_voice_timer >= 1278.0) &&
+                g_menu_pages[FT_MENU_PAGE_LANGUAGE] != g_menu_snapshot_page) {
+                g_menu_cd_check_timer += 27;
+                if (g_menu_cd_check_timer > 2000) {
+                    g_menu_cd_check_timer = 0;
                     if (ft_audio_is_cd_audio_playing() == 0) {
                         ft_audio_clear_direct_sound_output_buffer_forwarder();
                         ft_audio_update_cd_audio_status();
                         if ((*(long *)&g_cd_audio_state_storage) == 1) {
                             ReadCdAudioDiscTrackInformation();
-                            if (FT_FRONTEND_CD_CONFIG == -1) {
+                            if (g_settings_menu.cd_track == -1) {
                                 random_track = rand();
                                 ft_audio_play_cd_audio_track((random_track * (*(long *)((unsigned char *)&g_cd_audio_state_storage + 0x124))) / 32768 + 1);
-                            } else if (FT_FRONTEND_CD_CONFIG == 0) {
+                            } else if (g_settings_menu.cd_track == 0) {
                                 ft_audio_play_cd_audio_track(7);
                             } else {
-                                ft_audio_play_cd_audio_track(FT_FRONTEND_CD_CONFIG);
+                                ft_audio_play_cd_audio_track(g_settings_menu.cd_track);
                             }
                         }
                     }
                 }
             }
-            if (FT_FRONTEND_CHEAT_TIMEOUT != 0) {
-                FT_FRONTEND_CHEAT_TIMEOUT += 27;
-                if ((double)FT_FRONTEND_CHEAT_TIMEOUT > 1100.0) {
+            if (g_menu_is_key_conflict_shown != 0) {
+                g_menu_is_key_conflict_shown += 27;
+                if ((double)g_menu_is_key_conflict_shown > 1100.0) {
                     g_menu_needs_redraw = 1;
-                    FT_FRONTEND_CHEAT_TIMEOUT = 0;
+                    g_menu_is_key_conflict_shown = 0;
                 }
             }
-            if (FT_FRONTEND_FILE_WRITTEN != 0) goto finish;
-            if (FT_FRONTEND_RUNNING != 0) goto finish;
+            if (g_menu_is_settings_saved != 0) goto finish;
+            if (g_menu_skip_frontend_update != 0) goto finish;
 
-            FT_FRONTEND_INPUT_FRAME = FT_FRONTEND_INPUT_FRAME + 1;
-        } while (FT_FRONTEND_INPUT_FRAME <= (long)g_frame_delta_time);
+            g_menu_frame_tick = g_menu_frame_tick + 1;
+        } while (g_menu_frame_tick <= (long)g_frame_delta_time);
     }
 
-    if (FT_FRONTEND_TIMER_A != 0.0) {
-        if (FT_FRONTEND_TIMER_A >= 28.8 && FT_FRONTEND_TIMER_A < 57.6) {
-            palette_blend = (long)((FT_FRONTEND_TIMER_A - 28.8) * 9.375);
-            ft_gfx_blend_rgb_palette_bytes(FT_FRONTEND_PALETTE_A, FT_FRONTEND_PALETTE_C,
-                FT_FRONTEND_PALETTE_DEST, palette_blend);
-            ft_render_graphics_backend_dispatch30(FT_FRONTEND_PALETTE_DEST);
-        } else if (FT_FRONTEND_TIMER_A >= 1249.2 && FT_FRONTEND_TIMER_A < 1278.0) {
-            palette_blend = (long)((FT_FRONTEND_TIMER_A - 1249.2) * 9.375);
-            ft_gfx_blend_rgb_palette_bytes(FT_FRONTEND_PALETTE_C, FT_FRONTEND_PALETTE_A,
-                FT_FRONTEND_PALETTE_DEST, palette_blend);
-            ft_render_graphics_backend_dispatch30(FT_FRONTEND_PALETTE_DEST);
+    if (g_menu_voice_timer != 0.0) {
+        if (g_menu_voice_timer >= 28.8 && g_menu_voice_timer < 57.6) {
+            palette_blend = (long)((g_menu_voice_timer - 28.8) * 9.375);
+            ft_gfx_blend_rgb_palette_bytes(g_menu_white_palette, g_menu_intro_decoder.palette,
+                g_menu_blend_palette, palette_blend);
+            ft_render_graphics_backend_dispatch30(g_menu_blend_palette);
+        } else if (g_menu_voice_timer >= 1249.2 && g_menu_voice_timer < 1278.0) {
+            palette_blend = (long)((g_menu_voice_timer - 1249.2) * 9.375);
+            ft_gfx_blend_rgb_palette_bytes(g_menu_intro_decoder.palette, g_menu_white_palette,
+                g_menu_blend_palette, palette_blend);
+            ft_render_graphics_backend_dispatch30(g_menu_blend_palette);
         }
-        if (FT_FRONTEND_TIMER_A < 28.8) {
-            palette_blend = (long)(FT_FRONTEND_TIMER_A * 9.375);
-            ft_gfx_blend_rgb_palette_bytes(g_game_active_palette_buffer_address, FT_FRONTEND_PALETTE_A,
-                FT_FRONTEND_PALETTE_DEST, palette_blend);
-            ft_render_graphics_backend_dispatch30(FT_FRONTEND_PALETTE_DEST);
-        } else if (FT_FRONTEND_TIMER_A >= 1306.8) {
-            palette_blend = (long)((FT_FRONTEND_TIMER_A - 1306.8) * 9.375);
-            ft_gfx_blend_rgb_palette_bytes(FT_FRONTEND_PALETTE_A, FT_FRONTEND_PALETTE_B,
-                FT_FRONTEND_PALETTE_DEST, palette_blend);
-            ft_render_graphics_backend_dispatch30(FT_FRONTEND_PALETTE_DEST);
+        if (g_menu_voice_timer < 28.8) {
+            palette_blend = (long)(g_menu_voice_timer * 9.375);
+            ft_gfx_blend_rgb_palette_bytes(g_game_active_palette_buffer_address, g_menu_white_palette,
+                g_menu_blend_palette, palette_blend);
+            ft_render_graphics_backend_dispatch30(g_menu_blend_palette);
+        } else if (g_menu_voice_timer >= 1306.8) {
+            palette_blend = (long)((g_menu_voice_timer - 1306.8) * 9.375);
+            ft_gfx_blend_rgb_palette_bytes(g_menu_white_palette, g_menu_palette,
+                g_menu_blend_palette, palette_blend);
+            ft_render_graphics_backend_dispatch30(g_menu_blend_palette);
         } else {
             if (FT_FRONTEND_PALETTE_PHASE != 0) {
                 FT_FRONTEND_PALETTE_PHASE = 0;
                 {
-                    unsigned long *pixels = (unsigned long *)(uintptr_t)FT_FRONTEND_SOUND_BUFFER;
+                    unsigned long *pixels = (unsigned long *)(uintptr_t)g_menu_back_buffer;
                     for (tick_index = 16000; tick_index != 0; --tick_index) *pixels++ = 0;
                 }
                 {
                     unsigned long *pixels = (unsigned long *)(uintptr_t)g_gfx_software_framebuffer;
                     for (tick_index = 16000; tick_index != 0; --tick_index) *pixels++ = 0;
                 }
-                FT_FRONTEND_SOUND_A = (FtAddress32)ft_gfx_start_non_positional_sound(0, 3, 65000, 22050);
-                FT_FRONTEND_SOUND_B = (FtAddress32)ft_gfx_start_non_positional_sound(0, 3, 65000, 22050);
+                (*(unsigned long *)&g_menu_voice_first_handle) = (FtAddress32)ft_gfx_start_non_positional_sound(0, 3, 65000, 22050);
+                (*(unsigned long *)&g_menu_voice_second_handle) = (FtAddress32)ft_gfx_start_non_positional_sound(0, 3, 65000, 22050);
             }
         }
     }
 
-    if (FT_FRONTEND_CD_STATE != FT_FRONTEND_CD_ENABLED) {
-        FT_FRONTEND_CD_STATE = FT_FRONTEND_CD_ENABLED;
-        ft_audio_set_cd_audio_output_for_level((long)((double)FT_FRONTEND_CD_STATE * 25.5));
+    if (g_menu_applied_cd_volume != g_settings_menu.is_cd_music_enabled) {
+        g_menu_applied_cd_volume = g_settings_menu.is_cd_music_enabled;
+        ft_audio_set_cd_audio_output_for_level((long)((double)g_menu_applied_cd_volume * 25.5));
     }
-    if (FT_FRONTEND_CD_ENABLED != 0 &&
-        (FT_FRONTEND_TIMER_A == 0.0 || FT_FRONTEND_TIMER_A > 1278.0) &&
-        FT_FRONTEND_TARGET_F != g_menu_snapshot_page &&
-        g_menu_applied_cd_track_setting != FT_FRONTEND_CD_CONFIG) {
-        g_menu_applied_cd_track_setting = FT_FRONTEND_CD_CONFIG;
+    if (g_settings_menu.is_cd_music_enabled != 0 &&
+        (g_menu_voice_timer == 0.0 || g_menu_voice_timer > 1278.0) &&
+        g_menu_pages[FT_MENU_PAGE_LANGUAGE] != g_menu_snapshot_page &&
+        g_menu_applied_cd_track_setting != g_settings_menu.cd_track) {
+        g_menu_applied_cd_track_setting = g_settings_menu.cd_track;
         ft_audio_clear_direct_sound_output_buffer_forwarder();
         ft_audio_update_cd_audio_status();
         if ((*(long *)&g_cd_audio_state_storage) == 1) {
             ReadCdAudioDiscTrackInformation();
-            if (FT_FRONTEND_CD_CONFIG == -1) {
+            if (g_settings_menu.cd_track == -1) {
                 random_track = rand();
                 ft_audio_play_cd_audio_track((random_track * (*(long *)((unsigned char *)&g_cd_audio_state_storage + 0x124))) / 32768 + 1);
-            } else if (FT_FRONTEND_CD_CONFIG == 0) {
+            } else if (g_settings_menu.cd_track == 0) {
                 ft_audio_play_cd_audio_track(7);
             } else {
-                ft_audio_play_cd_audio_track(FT_FRONTEND_CD_CONFIG);
+                ft_audio_play_cd_audio_track(g_settings_menu.cd_track);
             }
         }
     }
 
-    converted_value = FT_FRONTEND_VOLUME * 6553;
+    converted_value = g_settings_menu.sfx_volume * 6553;
     if (converted_value != g_menu_sound_output_level) {
         g_menu_sound_output_level = converted_value;
         if (converted_value == 0) {
@@ -685,53 +615,53 @@ decoder_finished:
         }
     }
 
-    if (FT_FRONTEND_TARGET_F == g_menu_snapshot_page) {
+    if (g_menu_pages[FT_MENU_PAGE_LANGUAGE] == g_menu_snapshot_page) {
         if (FT_FRONTEND_CD_OVERRIDE == 0) {
             ((unsigned char *)(uintptr_t)g_input_state_byte_table_base)[28] = 1;
         }
         ((unsigned char *)(uintptr_t)g_input_state_byte_table_base)[28] = 1;
     }
-    if (FT_FRONTEND_TIMER_A >= 1278.0 && FT_FRONTEND_CHEAT_LATCH != 0) {
-        FT_FRONTEND_CHEAT_LATCH = 0;
-        resource_cursor = FT_FRONTEND_RESOURCES;
+    if (g_menu_voice_timer >= 1278.0 && g_menu_is_loaded != 0) {
+        g_menu_is_loaded = 0;
+        resource_cursor = g_menu_intro_videos;
         do {
             operator delete((void *)(uintptr_t)*resource_cursor);
             ++resource_cursor;
-        } while (resource_cursor < FT_FRONTEND_RESOURCES + 6);
+        } while (resource_cursor < g_menu_intro_videos + 6);
         ft_app_initialize_menu_canada_scene_resources();
-        ft_render_graphics_backend_dispatch30(FT_FRONTEND_PALETTE_A);
+        ft_render_graphics_backend_dispatch30(g_menu_white_palette);
     }
 
     if (ft_app_advance_script_player_frame() == -1) {
         ft_sys_set_input_counter_and_rate_a_on_code6(0, 6);
 finish:
         /* Keep the shared early epilogue before the remaining frame work. */
-        return FT_FRONTEND_RESULT;
+        return g_menu_frontend_result;
     }
-    if (FT_FRONTEND_TARGET_D == g_menu_snapshot_page) {
-        if (FT_FRONTEND_CHEAT_COUNT != 0) {
-            ((long *)(uintptr_t)g_menu_snapshot_page)[5] = FT_FRONTEND_CHEAT_COUNT - 1;
+    if (g_menu_pages[FT_MENU_PAGE_NETWORK_ROLE] == g_menu_snapshot_page) {
+        if (g_menu_pending_network_role_selection != 0) {
+            ((long *)(uintptr_t)g_menu_snapshot_page)[5] = g_menu_pending_network_role_selection - 1;
             ((unsigned char *)(uintptr_t)g_input_state_byte_table_base)[28] = 1;
             ft_app_advance_script_player_frame();
-            FT_FRONTEND_CHEAT_COUNT = 0;
+            g_menu_pending_network_role_selection = 0;
         } else {
             ((unsigned char *)(uintptr_t)g_input_state_byte_table_base)[1] = 1;
         }
     }
 
-    if (FT_FRONTEND_TIMER_C != 0.0) {
-        overlay_position = FT_FRONTEND_TIMER_C * 1.7361111111111112 - 10.0;
+    if (g_menu_ripple_in_time != 0.0) {
+        overlay_position = g_menu_ripple_in_time * 1.7361111111111112 - 10.0;
         if (overlay_position < 0.0) overlay_position = 0.0;
         ft_gfx_apply_animated_menu_framebuffer_ripple(overlay_position);
     }
-    if (FT_FRONTEND_TIMER_G != 0.0) {
-        overlay_position = (28.8 - FT_FRONTEND_TIMER_G) *
+    if (g_menu_quit_fade_time != 0.0) {
+        overlay_position = (28.8 - g_menu_quit_fade_time) *
             1.7361111111111112 - 10.0;
         if (overlay_position < 0.0) overlay_position = 0.0;
         ft_gfx_apply_animated_menu_framebuffer_ripple(overlay_position);
     }
-    if (FT_FRONTEND_TIMER_F != 0.0) {
-        overlay_position = (28.8 - FT_FRONTEND_TIMER_F) *
+    if (g_menu_start_race_fade_time != 0.0) {
+        overlay_position = (28.8 - g_menu_start_race_fade_time) *
             1.7361111111111112 - 10.0;
         if (overlay_position < 0.0) overlay_position = 0.0;
         ft_gfx_apply_animated_menu_framebuffer_ripple(overlay_position);
@@ -739,7 +669,7 @@ finish:
     ft_gfx_draw_timed_text_messages();
     ft_gfx_present_software_framebuffer();
     ++g_menu_frame_count;
-    return FT_FRONTEND_RESULT;
+    return g_menu_frontend_result;
 }
 
 /* Origine : 0x004038C0 ShutdownGameRuntimeResources. */
@@ -763,12 +693,12 @@ int ft_gfx_shutdown_game_runtime_resources(void)
     ft_app_release_script_player_memory_arena();
     ft_scene_shutdown_world_memory_pools();
 
-    if (g_GraphicsResource0 != 0) ft_render_software_renderer_dispatch20(0, g_GraphicsResource0);
-    if (g_GraphicsResource1 != 0) ft_render_software_renderer_dispatch20(0, g_GraphicsResource1);
-    if (g_GraphicsResource2 != 0) ft_render_software_renderer_dispatch20(0, g_GraphicsResource2);
-    if (g_GraphicsResource3 != 0) ft_render_software_renderer_dispatch20(0, g_GraphicsResource3);
-    if (g_GraphicsResource4 != 0) ft_render_software_renderer_dispatch20(0, g_GraphicsResource4);
-    if (g_GraphicsResource5 != 0) ft_render_software_renderer_dispatch20(0, g_GraphicsResource5);
+    if ((*(unsigned long *)&g_menu_car_picture_sprite) != 0) ft_render_software_renderer_dispatch20(0, (*(unsigned long *)&g_menu_car_picture_sprite));
+    if ((*(unsigned long *)&g_menu_track_picture_sprite) != 0) ft_render_software_renderer_dispatch20(0, (*(unsigned long *)&g_menu_track_picture_sprite));
+    if (g_menu_title_sprite != 0) ft_render_software_renderer_dispatch20(0, g_menu_title_sprite);
+    if (g_menu_credits_first_sprite != 0) ft_render_software_renderer_dispatch20(0, g_menu_credits_first_sprite);
+    if (g_menu_credits_second_sprite != 0) ft_render_software_renderer_dispatch20(0, g_menu_credits_second_sprite);
+    if (g_menu_car_select_sprite != 0) ft_render_software_renderer_dispatch20(0, g_menu_car_select_sprite);
 
     resource = g_GraphicsResourceGroupA;
     do {
@@ -782,26 +712,26 @@ int ft_gfx_shutdown_game_runtime_resources(void)
         ++resource;
     } while (resource < g_GraphicsResourceGroupB + 12);
 
-    operator delete((void *)g_OwnedAllocation00);
-    operator delete((void *)g_OwnedAllocation01);
-    operator delete((void *)g_OwnedAllocation02);
-    operator delete((void *)g_OwnedAllocation03);
-    operator delete((void *)g_OwnedAllocation04);
-    operator delete((void *)g_OwnedAllocation05);
-    operator delete((void *)g_OwnedAllocation06);
-    operator delete((void *)g_OwnedAllocation07);
-    operator delete((void *)g_OwnedAllocation08);
-    operator delete((void *)g_OwnedAllocation09);
-    operator delete((void *)g_OwnedAllocation10);
-    operator delete((void *)g_OwnedAllocation11);
-    operator delete((void *)g_OwnedAllocation12);
-    operator delete((void *)g_OwnedAllocation13);
-    operator delete((void *)g_OwnedAllocation14);
-    operator delete((void *)g_OwnedAllocation15);
-    operator delete((void *)g_OwnedAllocation16);
-    operator delete((void *)g_OwnedAllocation17);
-    operator delete((void *)g_OwnedAllocation18);
-    operator delete((void *)g_OwnedAllocation19);
+    operator delete((void *)g_game_active_palette_buffer_address);
+    operator delete((void *)g_menu_white_palette);
+    operator delete((void *)g_menu_blend_palette);
+    operator delete((void *)g_gfx_software_framebuffer);
+    operator delete((void *)g_software_render_shared_workspace);
+    operator delete((void *)g_menu_back_buffer);
+    operator delete((void *)g_menu_palette_resources.palette);
+    operator delete((void *)g_menu_script_file);
+    operator delete((void *)g_render_sequence_record_table);
+    operator delete((void *)g_app_canada_texture_load_buffer);
+    operator delete((void *)g_app_canada_shadow_workspace_allocation);
+    operator delete((void *)g_menu_car_placement_file);
+    operator delete((void *)g_menu_car_mesh_file);
+    operator delete((void *)g_menu_car_texture_allocation);
+    operator delete((void *)g_menu_car_pictures);
+    operator delete((void *)g_menu_track_sprites);
+    operator delete((void *)g_menu_ign_logo_picture);
+    operator delete((void *)g_menu_car_select_pictures);
+    operator delete((void *)g_menu_flags_picture);
+    operator delete((void *)g_menu_color_table.allocation);
 
     return 1;
 }

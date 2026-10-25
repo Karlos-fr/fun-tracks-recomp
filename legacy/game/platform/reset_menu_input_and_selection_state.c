@@ -18,12 +18,10 @@
 #define g_FtInputConfigPersistentField07 g_settings_menu.unlocked_bonus_car_count
 #define g_FtInputConfigPersistentField0B g_settings_menu.is_last_bonus_car_unlocked
 #define g_FtInputConfigPersistentField13 g_settings_menu.language
-#define FT_MENU_GRAPHICS_DISPATCH_ARGUMENT g_menu_palette
 #define FT_DIRECTPLAY_MODE_SELECTION g_menu_pending_network_role_selection
 #define FT_SESSION_SELECTION_STATE_ADDRESS ((FtAddress32)(uintptr_t)&g_menu_network_session)
 #define FT_DIRECTPLAY_LIST_REFRESH_FLAG g_menu_network_session.sync_stage
 /* Double view of input rate B (low dword symbol at 0x004BE8A0). */
-#define FT_INPUT_RATE_B g_menu_start_race_fade_time
 
 /* Origine : 0x004045C0 SetInputCounterAndRateBOnCode6. */
 void ft_sys_set_input_counter_and_rate_b_on_code6(long unused, unsigned char code)
@@ -31,7 +29,7 @@ void ft_sys_set_input_counter_and_rate_b_on_code6(long unused, unsigned char cod
     (void)unused;
     if (code == 6u) {
         ft_app_set_menu_input_lock_time(0x320);
-        FT_INPUT_RATE_B = 0.01;
+        g_menu_start_race_fade_time = 0.01;
     }
 }
 
@@ -96,7 +94,7 @@ void ft_sys_reinitialize_runtime_subsystems_for_mode_change(
 
     g_game_skip_display_mode_prepass_once = 1;
     ft_gfx_configure_current_display_mode();
-    ft_render_graphics_backend_dispatch30(FT_MENU_GRAPHICS_DISPATCH_ARGUMENT);
+    ft_render_graphics_backend_dispatch30(g_menu_palette);
     ft_app_reset_session_selection_state(FT_SESSION_SELECTION_STATE_ADDRESS);
 }
 

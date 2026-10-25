@@ -3082,14 +3082,7 @@ extern void __cdecl ft_audio_release_sound_resource_allocation_by_index(int a, i
 extern void __cdecl ft_app_initialize_menu_canada_scene_resources(void);                 /* 0040C930 */
 extern void __cdecl ft_app_set_menu_input_lock_time(int value);  /* 00410CB0 */
 
-#define FT_MENU_TRANSIENT_TIMER g_menu_credits_time
-#define FT_MENU_VOICE_TIMER g_menu_voice_timer
-#define FT_MENU_VOICE_TIMER_LOW (*(long *)&g_menu_voice_timer)
-#define FT_MENU_VOICE_TIMER_HIGH ((((long *)&g_menu_voice_timer))[1])
-#define FT_MENU_GRAPHICS_DISPATCH_VALUE (*(long *)&g_menu_white_palette)
 
-#define g_FtCheatTargetRecordPointerAByOffset4BE778 (*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR])
-#define g_FtCheatTargetRecordPointerBByOffset4BE77C (*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_PLAYER2_CAR])
 #define g_menu_needs_redraw (*(int *)&g_menu_needs_redraw)
 #define g_menu_available_car_count (*(int *)&g_menu_available_car_count)
 #define g_menu_is_track_picture_refresh_requested (*(int *)&g_menu_is_track_picture_refresh_requested)
@@ -3130,21 +3123,21 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
     ft_app_process_keyboard_cheat_codes();
 
     /* Expired transient timer/state. */
-    if (FT_MENU_TRANSIENT_TIMER != 0.0) {
-        if (FT_MENU_TRANSIENT_TIMER >= 1080.0) {
-            FT_MENU_TRANSIENT_TIMER = 0.0;
+    if (g_menu_credits_time != 0.0) {
+        if (g_menu_credits_time >= 1080.0) {
+            g_menu_credits_time = 0.0;
             g_menu_needs_redraw = one;
             return 0x441;
         }
-        FT_MENU_TRANSIENT_TIMER = 0.0;
+        g_menu_credits_time = 0.0;
     }
 
     /* A second timer terminates an audio/voice sequence. */
-    if (0.0 < FT_MENU_VOICE_TIMER) {
-        if (FT_MENU_VOICE_TIMER < 1278.0) {
-            FT_MENU_VOICE_TIMER_LOW = 0;
-            FT_MENU_VOICE_TIMER_HIGH = 0x4093F800;
-            ft_render_graphics_backend_dispatch30(FT_MENU_GRAPHICS_DISPATCH_VALUE);
+    if (0.0 < g_menu_voice_timer) {
+        if (g_menu_voice_timer < 1278.0) {
+            (*(long *)&g_menu_voice_timer) = 0;
+            ((((long *)&g_menu_voice_timer))[1]) = 0x4093F800;
+            ft_render_graphics_backend_dispatch30((*(long *)&g_menu_white_palette));
 
             voice = ft_audio_resolve_sound_voice_handle(g_menu_voice_first_handle);
             (*(unsigned char **)&g_menu_last_voice) = voice;
@@ -3238,7 +3231,7 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
             g_settings_menu.language = 1;
         }
 
-        if (cmd == 6 && FT_MENU_VOICE_TIMER == 0.0) {
+        if (cmd == 6 && g_menu_voice_timer == 0.0) {
             /* Rebuild option list, excluding a small local set. */
             {
             g_settings_menu.language = 5;
@@ -3262,12 +3255,12 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
             }
             g_menu_available_car_count = candidate_count;
 
-            *(int *)(*(unsigned char **)(g_FtCheatTargetRecordPointerAByOffset4BE778 + 0x10) + 8) = g_menu_available_car_count - 1;
-            *(int *)(*(unsigned char **)(g_FtCheatTargetRecordPointerBByOffset4BE77C + 0x10) + 8) = g_menu_available_car_count - 1;
+            *(int *)(*(unsigned char **)((*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR]) + 0x10) + 8) = g_menu_available_car_count - 1;
+            *(int *)(*(unsigned char **)((*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_PLAYER2_CAR]) + 0x10) + 8) = g_menu_available_car_count - 1;
 
-            width = *(int *)(*(unsigned char **)(g_FtCheatTargetRecordPointerAByOffset4BE778 + 0x10) + 8);
+            width = *(int *)(*(unsigned char **)((*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR]) + 0x10) + 8);
             if (width < g_settings_menu.player_cars[0]) g_settings_menu.player_cars[0] = width;
-            width = *(int *)(*(unsigned char **)(g_FtCheatTargetRecordPointerBByOffset4BE77C + 0x10) + 8);
+            width = *(int *)(*(unsigned char **)((*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_PLAYER2_CAR]) + 0x10) + 8);
             if (width < g_settings_menu.player_cars[1]) g_settings_menu.player_cars[1] = width;
 
             if ((*(int *)g_FtObservedAbsoluteData_0047DC60) != 0) {
@@ -3275,7 +3268,7 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
                  * then clear the 320x200 8-bit framebuffer (16000 DWORDs). */
                 g_menu_intro_frame_time = 0.0;
                 g_menu_intro_frame_index = 0;
-                FT_MENU_VOICE_TIMER = 0.01;
+                g_menu_voice_timer = 0.01;
                 memset(g_gfx_software_framebuffer, 0, 0xFA00);
 
                 {
@@ -3407,7 +3400,7 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
 
     {
         unsigned char *current_tail = (*(unsigned char **)&g_menu_snapshot_page);
-        if ((g_FtCheatTargetRecordPointerAByOffset4BE778 == current_tail || g_FtCheatTargetRecordPointerBByOffset4BE77C == current_tail) &&
+        if (((*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR]) == current_tail || (*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_PLAYER2_CAR]) == current_tail) &&
             (abs_command == 3 || abs_command == 4)) {
             g_menu_car_spin_time = 1;
             ft_app_set_menu_input_lock_time(0x190);
@@ -3422,13 +3415,6 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
     return 0;
 }
 
-#undef FT_MENU_TRANSIENT_TIMER
-#undef FT_MENU_VOICE_TIMER
-#undef FT_MENU_VOICE_TIMER_LOW
-#undef FT_MENU_VOICE_TIMER_HIGH
-#undef FT_MENU_GRAPHICS_DISPATCH_VALUE
-#undef g_FtCheatTargetRecordPointerAByOffset4BE778
-#undef g_FtCheatTargetRecordPointerBByOffset4BE77C
 #undef g_menu_needs_redraw
 #undef g_menu_available_car_count
 #undef g_menu_is_track_picture_refresh_requested

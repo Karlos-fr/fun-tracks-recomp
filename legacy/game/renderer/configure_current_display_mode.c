@@ -25,7 +25,6 @@
 #define FT_SOFTWARE_FRAMEBUFFER g_gfx_software_framebuffer
 #define FT_GRAPHICS_SURFACE_STATE_ADDRESS \
     ((FtAddress32)(unsigned long)g_FtGraphicsSurfaceStateByOffset50E688)
-#define FT_MENU_SOUND_CONFIG (&g_menu_sound_system_config)
 #define FT_SOUND_WARNING_ACKNOWLEDGED g_sound_card_warning_acknowledged
 #define FT_MINI_FONT_ALIGNMENT \
     (*(long *)((unsigned char *)&(*(unsigned long *)((unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0 + 0x4)) + \
@@ -90,7 +89,7 @@ void ft_gfx_initialize_menu_sound_and_warn_if_unavailable(void)
     g_menu_sound_system_config.unread_setting = 100;
     g_menu_sound_system_config.mixed_voice_count = 2;
 
-    initialization_result = ft_audio_initialize_sound_system(FT_MENU_SOUND_CONFIG);
+    initialization_result = ft_audio_initialize_sound_system((&g_menu_sound_system_config));
     if (initialization_result == 2) {
         warning_acknowledged = FT_SOUND_WARNING_ACKNOWLEDGED;
         if (warning_acknowledged == 0) {
