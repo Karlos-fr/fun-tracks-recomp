@@ -42,7 +42,7 @@ long ft_track_build_track_surface_geometry(void);
 
 extern unsigned char g_FtObservedAbsoluteData_00493940[40];
 extern long g_sim_active_car_count;
-extern long g_FtRaceParticipantCountByOffset5287F8;
+extern long g_sim_track_segment_count;
 extern FtAddress32 g_race_participant_base;
 extern FtAddress32 g_FtWorkAllocationByOffset5C2DE8;
 extern FtAddress32 g_FtWorkAllocationByOffset5C2DEC;
@@ -59,7 +59,7 @@ extern long g_race_end_fade_countdown;
 extern long g_race_view_height;
 extern long g_ghost_frame_cursor;
 extern long g_race_is_single_view;
-extern long g_world_render_height_scale;
+extern long g_race_view_height_scale;
 extern FtAddress32 g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
 extern FtAddress32 g_race_car_body_transforms;

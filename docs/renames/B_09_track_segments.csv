@@ -1,0 +1,4 @@
+old,new
+g_FtRaceParticipantCountByOffset5287F8,g_sim_track_segment_count
+g_FtObservedAbsoluteData_005A20D0,g_sim_bump_sound_cooldown
+g_car_mesh_buffer_anchor,g_sim_car_mesh_buffers

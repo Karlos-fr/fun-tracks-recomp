@@ -16,7 +16,7 @@
 #define FT_GHOST_CAR_RELOAD \
     ((FtSimCar *)(uintptr_t)(*(FtAddress32 *)&g_car_state_base))
 #define FT_GHOST_FRAME_TIME g_ghost_frame_time
-#define FT_RACE_PARTICIPANT_COUNT g_FtRaceParticipantCountByOffset5287F8
+#define FT_RACE_PARTICIPANT_COUNT g_sim_track_segment_count
 #define FT_GHOST_FRAME_CURSOR g_ghost_frame_cursor
 #define FT_GHOST_BUFFER_FULL g_ghost_recording_buffer_full
 #define FT_GHOST_FRAMES ((FtGhostCarFrame *)(uintptr_t)g_ghost_frame_buffer)

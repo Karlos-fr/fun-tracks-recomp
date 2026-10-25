@@ -49,10 +49,10 @@ void ft_app_initialize_menu_canada_scene_resources(void)
     } while (fill_count != 0);
 
     text_width = ft_render_measure_lft_text_width(
-        ((const char * *)((unsigned char *)&g_menu_texts_by_language + 0xb8))[g_menu_language_index * 50],
+        (const char *)g_menu_texts_by_language.texts[g_menu_language_index][46],
         g_app_system_font_handles[7]);
     ft_render_lft_text(
-        ((const char * *)((unsigned char *)&g_menu_texts_by_language + 0xb8))[g_menu_language_index * 50],
+        (const char *)g_menu_texts_by_language.texts[g_menu_language_index][46],
         g_app_system_font_handles[7],
         160 - text_width / 2,
         94);

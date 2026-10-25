@@ -272,7 +272,7 @@ void ft_sim_update_car_track_interaction(char car_index)
     offset_scaled += offset_seed;
     offset_scaled = offset_seed + (offset_scaled + offset_scaled * 8) * 2;
     car_offset = offset_scaled << 2;
-    participant_count = g_FtRaceParticipantCountByOffset5287F8;
+    participant_count = g_sim_track_segment_count;
     direction_index = FT_LONG_AT_BASE(g_car_state_base, 0x364 + car_offset);
 
     if (participant_count <= direction_index) {
@@ -385,11 +385,11 @@ direction_selected:
     /* The lookup mutates the two owner indices; reload them after every call. */
     for (sample_index = 0; sample_index < 6; sample_index++) {
         next_entry = g_track_interaction_configuration[sample_index] + direction_index;
-        if (next_entry >= g_FtRaceParticipantCountByOffset5287F8) {
-            next_entry -= g_FtRaceParticipantCountByOffset5287F8;
+        if (next_entry >= g_sim_track_segment_count) {
+            next_entry -= g_sim_track_segment_count;
         }
-        if (g_FtRaceParticipantCountByOffset5287F8 - 3 <= next_entry) {
-            next_entry = g_FtRaceParticipantCountByOffset5287F8 - 1;
+        if (g_sim_track_segment_count - 3 <= next_entry) {
+            next_entry = g_sim_track_segment_count - 1;
         }
 
         environment = (FtTrackInteractionEnvironmentEntry *)(uintptr_t)
@@ -437,8 +437,8 @@ direction_selected:
     }
 
     next_entry = 1 + direction_index;
-    if (next_entry >= g_FtRaceParticipantCountByOffset5287F8) {
-        next_entry -= (g_FtRaceParticipantCountByOffset5287F8);
+    if (next_entry >= g_sim_track_segment_count) {
+        next_entry -= (g_sim_track_segment_count);
     }
     if (samples[0]->mode_4a == 1) {
         detail_row = FT_PTR(FtAddress32,
@@ -541,8 +541,8 @@ crossing_found:
 
     selected_delta = g_track_interaction_configuration[candidate];
     target_entry = direction_index + selected_delta;
-    if (g_FtRaceParticipantCountByOffset5287F8 <= target_entry) {
-        target_entry -= g_FtRaceParticipantCountByOffset5287F8;
+    if (g_sim_track_segment_count <= target_entry) {
+        target_entry -= g_sim_track_segment_count;
     }
     weight = (8.0 - g_car_motion_slot_weights[
         road_detail->field_01]) * 0.125;

@@ -21,8 +21,8 @@ extern long g_application_initialization_dispatched; /* 0x00493790, proven */
 extern long g_application_shutdown_completed; /* 0x00493794, proven */
 extern unsigned char g_app_flying_parts_smoke_frames[400]; /* 0x004980F8, proven_role_not_named */
 extern unsigned char g_app_flying_parts_flame_frames[256]; /* 0x00498288, proven_role_not_named */
-extern int32_t g_FtWorldState49C9A4; /* 0x0049C9A4, proven_role_not_named */
-extern int32_t g_FtWorldState49C9B4; /* 0x0049C9B4, proven_role_not_named */
+extern int32_t g_scene_texture_detail_enabled; /* 0x0049C9A4, proven_role_not_named */
+extern int32_t g_scene_memory_sample_frame; /* 0x0049C9B4, proven_role_not_named */
 extern int32_t g_raster_edge_rows_allocated; /* 0x004B3CDC, proven */
 extern int32_t g_direct_input_timer_mode_enabled; /* 0x004BA654, proven */
 extern uint8_t g_keyboard_code_to_text[84]; /* 0x004BA658, proven */
@@ -62,7 +62,6 @@ extern FtAddress32 g_input_state_byte_table_base; /* 0x004C50E0, proven */
 extern int32_t g_menu_sound_queue_flag_address; /* 0x004C50F4, proven_role_not_named */
 extern long g_application_subsystems_initialized; /* 0x004C5390, proven */
 extern FtAddress32 g_game_main_window; /* 0x004C539C, proven */
-extern int32_t g_FtRasterizerFlagByOffset50DD6C; /* 0x0050DD6C, proven_role_not_named */
 extern FtAddress32 g_keyboard_text_ring_cursor; /* 0x0050DE10, proven */
 extern FtCodePtr32 g_keyboard_event_hook; /* 0x0050DE14, proven_role_not_named */
 extern uint8_t g_keyboard_text_ring[65]; /* 0x0050DE18, proven */
@@ -135,7 +134,7 @@ extern long g_race_end_fade_countdown;
 extern long g_race_view_height;
 extern long g_ghost_frame_cursor;
 extern long g_race_is_single_view;
-extern long g_world_render_height_scale;
+extern long g_race_view_height_scale;
 extern FtAddress32 g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
 extern FtAddress32 g_race_car_body_transforms;
@@ -156,25 +155,20 @@ extern FtAddress32 g_car_state_base; /* 0x00563DC0, proven */
 extern FtAddress32 g_car_mesh_asset_table_anchor; /* 0x00563DD0, proven */
 extern FtAddress32 g_car_world_object_base; /* 0x00563DFC, proven */
 extern char g_graphics_error_buffer_anchor[256]; /* 0x0058C3C0, proven_role_not_named */
-extern uint32_t g_car_mesh_buffer_anchor[22000]; /* 0x0058C8B0, proven */
+extern uint32_t g_sim_car_mesh_buffers[22000]; /* 0x0058C8B0, proven */
 extern int32_t g_game_lifecycle_state; /* 0x005C2164, proven */
-extern FtAddress32 g_FtWorkAllocationByOffset5C2DE8; /* 0x005C2DE8, proven_role_not_named */
-extern FtAddress32 g_FtWorkAllocationByOffset5C2DEC; /* 0x005C2DEC, proven_role_not_named */
-extern FtAddress32 g_FtWorkAllocationByOffset5C2DF4; /* 0x005C2DF4, proven_role_not_named */
-extern FtAddress32 g_FtWorkAllocationByOffset5C2F14; /* 0x005C2F14, proven_role_not_named */
-extern FtAddress32 g_FtWorkAllocationByOffset5C2F18; /* 0x005C2F18, proven_role_not_named */
 extern unsigned char g_collision_spatial_scratch[400]; /* 0x005C2F40, proven_role_not_named */
 extern int32_t g_script_player_memory_arena_index; /* 0x005C30D0, proven */
 extern FtAddress32 g_raster_plain_edge_rows; /* 0x005C42E8, proven_role_not_named */
 extern FtAddress32 g_raster_textured_edge_rows; /* 0x005C42EC, proven_role_not_named */
-extern FtCodePtr32 g_FtSoftwareRasterizerBranchTargetByOffset5C42F0; /* 0x005C42F0, proven_role_not_named */
-extern FtCodePtr32 g_FtSoftwareRasterizerBranchTargetByOffset5C42F4; /* 0x005C42F4, proven_role_not_named */
-extern FtCodePtr32 g_FtSoftwareRasterizerBranchTargetByOffset5C42F8; /* 0x005C42F8, proven_role_not_named */
-extern FtCodePtr32 g_FtSoftwareRasterizerBranchTargetByOffset5C42FC; /* 0x005C42FC, proven_role_not_named */
-extern FtCodePtr32 g_FtSoftwareRasterizerBranchTargetByOffset5C4310; /* 0x005C4310, proven_role_not_named */
-extern FtCodePtr32 g_FtSoftwareRasterizerBranchTargetByOffset5C4314; /* 0x005C4314, proven_role_not_named */
-extern FtCodePtr32 g_FtSoftwareRasterizerBranchTargetByOffset5C4318; /* 0x005C4318, proven_role_not_named */
-extern FtCodePtr32 g_FtSoftwareRasterizerBranchTargetByOffset5C431C; /* 0x005C431C, proven_role_not_named */
+extern FtCodePtr32 g_raster_span_tail_jump_0; /* 0x005C42F0, proven_role_not_named */
+extern FtCodePtr32 g_raster_span_tail_jump_1; /* 0x005C42F4, proven_role_not_named */
+extern FtCodePtr32 g_raster_span_tail_jump_2; /* 0x005C42F8, proven_role_not_named */
+extern FtCodePtr32 g_raster_span_tail_jump_3; /* 0x005C42FC, proven_role_not_named */
+extern FtCodePtr32 g_raster_span_head_jump_0; /* 0x005C4310, proven_role_not_named */
+extern FtCodePtr32 g_raster_span_head_jump_1; /* 0x005C4314, proven_role_not_named */
+extern FtCodePtr32 g_raster_span_head_jump_2; /* 0x005C4318, proven_role_not_named */
+extern FtCodePtr32 g_raster_span_head_jump_3; /* 0x005C431C, proven_role_not_named */
 extern FtAddress32 g_race_world_render_data; /* 0x005C43C0, proven_role_not_named */
 extern int32_t g_world_memory_pool_descriptor_count; /* 0x005C5380, proven */
 extern FtAddress32 g_world_transparent_overlay_table; /* 0x005C5384, proven_role_not_named */

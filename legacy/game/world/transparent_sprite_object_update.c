@@ -4,9 +4,8 @@
 
 
 /* Origine : 0x00552D80 g_FtWorldRenderWidthScaleByOffset552D80. */
-/** Échelle horizontale de projection du monde : largeur de l'image x 204,796875, calculée à la
- *  configuration des vues ; sert aussi de base aux tailles des sprites et des objets transitoires. */
-int32_t g_world_render_width_scale;
+/** Échelle de largeur de la vue : largeur de l'image fois 204,796875 (65535 pour 320 pixels). */
+int32_t g_race_view_width_scale;
 
 
 

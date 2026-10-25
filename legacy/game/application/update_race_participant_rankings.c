@@ -96,14 +96,14 @@ void ft_app_update_race_participant_rankings(void)
         progress_cursor = (unsigned char *)(uintptr_t)g_car_state_base + 884;
         do {
             if (((FtSimCar *)(void *)(progress_cursor - 884))->has_finished == 0) {
-                progress_value = g_FtRaceParticipantCountByOffset5287F8 + 10;
+                progress_value = g_sim_track_segment_count + 10;
                 progress_value *= ((FtSimCar *)(void *)(progress_cursor - 884))->laps_completed;
                 absolute_value = abs(((FtSimCar *)(void *)(progress_cursor - 884))->track_segment);
                 computed_key = ((FtSimCar *)(void *)(progress_cursor - 884))->frames_on_segment +
                     ((progress_value + absolute_value) * 30);
                 *(long *)((unsigned char *)local_frame.key_stack + stack_byte_offset) = computed_key;
 
-                computed_key = g_FtRaceParticipantCountByOffset5287F8;
+                computed_key = g_sim_track_segment_count;
                 if ((computed_key / 4) <= absolute_value &&
                         ((FtSimCar *)(void *)(progress_cursor - 884))->lap_quarter == 0) {
                     progress_value += progress_value;
@@ -114,7 +114,7 @@ void ft_app_update_race_participant_rankings(void)
                 if (g_race_game_mode != 3) {
                     active_delta = g_sim_active_car_count - ((FtSimCar *)(void *)(progress_cursor - 884))->finish_position;
                     computed_key = active_delta + active_delta * 4;
-                    progress_value = g_FtRaceParticipantCountByOffset5287F8 + 10;
+                    progress_value = g_sim_track_segment_count + 10;
                     progress_value *= ((FtSimCar *)(void *)(progress_cursor - 884))->laps_completed;
                     computed_key = ((FtSimCar *)(void *)(progress_cursor - 884))->frames_on_segment +
                         ((progress_value + computed_key * 2) * 30);
@@ -126,7 +126,7 @@ void ft_app_update_race_participant_rankings(void)
                         *(long *)((unsigned char *)local_frame.key_stack + stack_byte_offset) = computed_key;
                     }
                 } else {
-                    progress_value = g_FtRaceParticipantCountByOffset5287F8 + 10;
+                    progress_value = g_sim_track_segment_count + 10;
                     progress_value *= ((FtSimCar *)(void *)(progress_cursor - 884))->laps_completed;
                     computed_key = ((FtSimCar *)(void *)(progress_cursor - 884))->finish_position;
                     computed_key = computed_key + computed_key * 4;

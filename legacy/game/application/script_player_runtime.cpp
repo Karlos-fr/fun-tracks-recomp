@@ -11,9 +11,6 @@ extern "C" {
 
 /* Field access in the renderer menu objects, whose layouts are only
  * partially known: byte offsets from a base address. */
-#define FT_DWORD_AT(base, offset) (*(long *)(void *)((unsigned char *)(base) + (offset)))
-#define FT_WORD_AT(base, offset) (*(short *)(void *)((unsigned char *)(base) + (offset)))
-#define FT_BYTE_AT(base, offset) (*(unsigned char *)((unsigned char *)(base) + (offset)))
 #define FT_ADDRESS_AT(base, offset) (*(FtAddress32 *)(void *)((unsigned char *)(base) + (offset)))
 #define FT_U32(a) (*(uint32_t *)(uint32_t)(a))
 #define FT_I32(a) (*(int32_t *)(uint32_t)(a))

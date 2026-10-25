@@ -5,7 +5,7 @@
   {"offset": 16, "name": "g_race_view_height", "type": "long", "doc": "Hauteur de la vue de course en pixels (hauteur de l'image x échelle de la taille d'écran choisie)."},
   {"offset": 20, "name": "g_ghost_frame_cursor", "type": "long", "doc": "Image courante du fantôme, à l'enregistrement comme à la lecture (0 à FT_GHOST_FRAME_COUNT - 1)."},
   {"offset": 24, "name": "g_race_is_single_view", "type": "long", "doc": "1 quand les deux joueurs d'une course à deux ont fini : l'écran partagé redevient une seule vue (et un seul auditeur des sons). 0 au départ."},
-  {"offset": 28, "name": "g_world_render_height_scale", "type": "long", "doc": "Échelle verticale de projection du monde : hauteur de l'image x 327,675 ; base de taille des sprites et des objets transitoires."},
+  {"offset": 28, "name": "g_race_view_height_scale", "type": "long", "doc": "Échelle verticale de projection du monde : hauteur de l'image x 327,675 ; base de taille des sprites et des objets transitoires."},
   {"offset": 32, "name": "g_race_track_segments", "type": "FtAddress32", "doc": "Segments de la piste (FtSimTrackSegment), un par segment, construits au chargement du circuit."},
   {"offset": 40, "name": "g_race_results_panel_angle_rad", "type": "double", "doc": "Angle de l'entrée du panneau des résultats (0 à pi/2 par pas de 0,1) ; son sinus place le panneau."},
   {"offset": 48, "name": "g_race_car_body_transforms", "type": "FtAddress32", "doc": "Transformations des caisses des voitures (32 octets par voiture)."},

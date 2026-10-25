@@ -26,16 +26,20 @@ typedef struct FtSpatialCell {
     unsigned short lower_count;       /* 0x0A */
 } FtSpatialCell;
 
+/* Enregistrement spatial d'un objet du monde vu par le noyau (même disposition que
+ * FtSpatialObject de common/world/world.h). */
 typedef struct FtSpatialOwner {
     long record_id;          /* 0x00 */
     long *vertex_records;    /* 0x04 */
-    long field_08;           /* 0x08 */
+    long resource_index;     /* 0x08, ressource de rendu (0 décor, 1 voiture, 2 objet mobile) */
     long origin_x;           /* 0x0C */
     long origin_y;           /* 0x10 */
     long origin_z;           /* 0x14 */
-    unsigned char pad_18[6]; /* 0x18 */
-    short response_z;        /* 0x1E */
-    short response_y;        /* 0x20 */
+    short angle_x;           /* 0x18, angles recopiés du propriétaire (FtSpatialObject) */
+    short angle_y;           /* 0x1A */
+    short angle_z;           /* 0x1C */
+    short response_z;        /* 0x1E, étiquette de l'objet (object_tag de FtSpatialObject) */
+    short response_y;        /* 0x20, composant du placement (placement_component) */
 } FtSpatialOwner;
 
 typedef struct FtTripletRecord {

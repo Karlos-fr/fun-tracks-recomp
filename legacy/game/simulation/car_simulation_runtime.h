@@ -4,6 +4,7 @@
 #include "base_types.h"
 #include "reconstruction/global_data_links.h"
 #include "simulation/car.h"
+#include "simulation/flying_parts.h"
 #include "settings/game_settings.h"
 #include "math/game_math.h"
 
@@ -26,15 +27,18 @@ extern unsigned long g_car_motion_base;
 extern unsigned long g_race_participant_base;
 
 extern unsigned char g_sim_car_special_bounds[1600];
-extern long g_world_render_width_scale;
+extern long g_race_view_width_scale;
 
 #pragma pack(push, 4)
+/** Double lu aussi comme deux mots de 32 bits (poids faible d'abord). */
+typedef struct FtDoubleLongWords {
+    long low;
+    long high;
+} FtDoubleLongWords;
+
 typedef union FtDoubleLongPair {
     double value;
-    struct {
-        long low;
-        long high;
-    } dword;
+    FtDoubleLongWords dword;
 } FtDoubleLongPair;
 
 
@@ -42,7 +46,7 @@ typedef union FtDoubleLongPair {
  * Objet de piste animé ou spécial, recensé au chargement (16 octets par objet).
  *
  * Origine : tableau alloué par ft_sim_initialize_race_world (race_world_initialization.c), dont
- * l'adresse est rangée à g_FtObservedAbsoluteData_00525E68 + 4 ; le nombre d'objets est rangé
+ * l'adresse est rangée dans g_race_track_effect_emitters ; le nombre d'objets est rangé
  * dans g_race_track_effect_emitter_count.
  */
 typedef struct FtSimTrackObjectEntry {
@@ -67,8 +71,6 @@ extern long g_race_is_two_players;
 extern long g_race_network_mode;
 extern long g_race_result_row_count;
 extern double g_race_elapsed_seconds;
-extern long g_FtRaceTimeSnapshotLowByOffset553090;
-extern long g_FtRaceTimeSnapshotHighByOffset553094;
 extern long g_app_observed_car_switch_delay;
 extern FtDoubleLongPair g_sim_current_lap_record_time;
 
@@ -80,7 +82,7 @@ extern unsigned char g_FtObservedInitializedBlock_00499928[352];
 extern long g_sim_vehicle_setup_lookup_table[11];
 extern long g_sim_opponent_configuration_index;
 extern long g_FtDynamicEffectCommand[25];
-extern long g_FtObservedAbsoluteData_005A20D0;
+extern long g_sim_bump_sound_cooldown;
 extern long g_sim_active_car_count;
 
 
@@ -93,29 +95,29 @@ extern long ft_app_add_timed_message(
     long display_parameter,
     long target_index);
 
-extern FtSimTrackContact *BuildCarCollisionSpatialObject412F00(
+extern FtSimTrackContact *ft_sim_probe_track_contact(
     long coordinate_a,
     long coordinate_b,
     long coordinate_c);
 extern long ft_sim_insert_dynamic_world_object(const long *record);
 extern long ft_sound_start_positional_sound(
-    long lookup_key_00,
-    long lookup_key_04,
-    long lookup_key_08,
-    long field_0c,
-    long field_10,
-    long field_14,
-    long field_18,
+    long bank_index,
+    long block_index,
+    long resource_index,
+    long loop_count,
+    long level,
+    long playback_rate_hz,
+    long priority_bias,
     float position_x,
     float position_z);
 extern int ft_scene_initialize_spatial_object(
     void *object,
     void *mesh,
-    long field_08,
+    long resource_index,
     unsigned short object_id,
-    long field_10,
+    long placement_component,
     long radius,
-    long field_18);
+    long visibility_group);
 extern long ft_diag_debug_log(const char *format, ...);
 #include <stdlib.h>
 extern FtAddress32 g_ghost_wheel_mesh_table_anchor[44];
@@ -128,7 +130,7 @@ extern long g_sim_car_surface_effect_frames[36];
 
 extern unsigned long g_car_mesh_asset_table_anchor;
 extern unsigned long g_car_world_object_base;
-extern unsigned long g_car_mesh_buffer_anchor[22000];
+extern unsigned long g_sim_car_mesh_buffers[22000];
 
 /* Typed relocation alias of g_car_state_base, owned by world_asset_loading.c.
  * It has no separate storage definition. */
@@ -185,9 +187,9 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_CAR_STATE_MOTION_CAR_WORLD_OBJECT_BASE g_car_world_object_base
 
-#define FT_CAR_STATE_MOTION_CAR_MESH_BUFFERS ((FtCarMeshBufferPartial *)g_car_mesh_buffer_anchor)
+#define FT_CAR_STATE_MOTION_CAR_MESH_BUFFERS ((FtCarMeshBufferPartial *)g_sim_car_mesh_buffers)
 
-#define FT_CAR_STATE_MOTION_CAR_MESH_VERTEX_DATA ((long *)&g_car_mesh_buffer_anchor[2])
+#define FT_CAR_STATE_MOTION_CAR_MESH_VERTEX_DATA ((long *)&g_sim_car_mesh_buffers[2])
 
 #define FT_CAR_STATE_MOTION_CAR_MESH_CHANGE_ERROR "Error while changing car mesh\n"
 
@@ -502,7 +504,7 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_PARTICIPANT_WORDS ((int32_t *)(uintptr_t)g_race_participant_base)
 
-#define FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_EFFECT_COMMAND ((FtSoundParticleCommandPartial *)&g_FtDynamicEffectCommand[0])
+#define FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_EFFECT_COMMAND ((FtSimSpriteParticle *)&g_FtDynamicEffectCommand[0])
 
 #define FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_EFFECT_TYPE_WORD g_FtDynamicEffectCommand[0]
 
@@ -521,7 +523,7 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_STATE_BASE ((FtSimCar *)(uintptr_t)g_car_state_base)
 
-#define FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND ((FtDynamicEffectCommandPartial *)(void *)&g_FtDynamicEffectCommand[0])
+#define FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND ((FtSimSpriteParticle *)(void *)&g_FtDynamicEffectCommand[0])
 
 #define FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_RESOURCE ((FtAddress32)(uintptr_t)&g_app_flying_parts_smoke_frames[0])
 
@@ -609,9 +611,6 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_GHOST_CAR_PLAYBACK_GHOST_FRAMES ((FtGhostCarFrame *)(unsigned long)g_ghost_frame_buffer)
 
-typedef struct FtMeshSurfaceRecord26B40 {
-    long words[16];
-} FtMeshSurfaceRecord26B40;
 #pragma pack(push, 4)
 
 
@@ -710,96 +709,16 @@ typedef struct FtActiveCarCurrentCommandPair {
 #pragma pack(pop)
 #pragma pack(push, 4)
 
-typedef struct FtSoundParticleCommandPartial {
-    int32_t type_00;
-    int32_t position_x_04;
-    int32_t position_y_08;
-    int32_t position_z_0c;
-    int32_t velocity_x_10;
-    int32_t velocity_y_14;
-    int32_t velocity_z_18;
-    int32_t field_1c;
-    int32_t field_20;
-    int32_t field_24;
-    int32_t field_28;
-    int32_t field_2c;
-    int32_t field_30;
-    int32_t field_34;
-    FtAddress32 resource_38;
-    int32_t field_3c;
-    int32_t field_40;
-    int32_t field_44;
-    int32_t field_48;
-    int32_t field_4c;
-    int32_t field_50;
-    int32_t field_54;
-    int32_t field_58;
-    int32_t field_5c;
-    int32_t field_60;
-} FtSoundParticleCommandPartial;
 #pragma pack(pop)
 #pragma pack(push, 4)
 
 
-typedef struct FtDynamicEffectCommandPartial {
-    long type_00;
-    long position_x_04;
-    long position_y_08;
-    long position_z_0c;
-    long velocity_x_10;
-    long velocity_y_14;
-    long velocity_z_18;
-    long field_1c;
-    long field_20;
-    long field_24;
-    long field_28;
-    long field_2c;
-    long field_30;
-    long field_34;
-    FtAddress32 resource_38;
-    long field_3c;
-    long field_40;
-    long field_44;
-    long field_48;
-    long field_4c;
-    long field_50;
-    long field_54;
-    long field_58;
-    long field_5c;
-    long field_60;
-} FtDynamicEffectCommandPartial;
 #pragma pack(pop)
 #pragma pack(push,4)
 
-typedef struct FtCarParticleCommandPartial {
-    int32_t type_00;
-    int32_t position_x_04;
-    int32_t position_y_08;
-    int32_t position_z_0c;
-    int32_t velocity_x_10;
-    int32_t velocity_y_14;
-    int32_t velocity_z_18;
-    int32_t field_1c;
-    int32_t field_20;
-    int32_t field_24;
-    int32_t field_28;
-    int32_t field_2c;
-    int32_t field_30;
-    int32_t field_34;
-    uint32_t resource_38;
-    int32_t field_3c;
-    int32_t field_40;
-    int32_t field_44;
-    int32_t field_48;
-    int32_t field_4c;
-    int32_t field_50;
-    int32_t field_54;
-    int32_t field_58;
-    int32_t field_5c;
-    int32_t field_60;
-} FtCarParticleCommandPartial;
 #pragma pack(pop)
-enum {
+/** Tailles d'enregistrement des voitures (FtSimCar, FtSimCarBody, FtSimRaceParticipant). */
+enum FtSimCarRecordStrides {
     FT_ACTIVE_CAR_DRIVE_RESPONSE_CAR_STATE_STRIDE = 0x484C,
     FT_ACTIVE_CAR_DRIVE_RESPONSE_CAR_MOTION_STRIDE = 0x1D0,
     FT_ACTIVE_CAR_DRIVE_RESPONSE_RACE_PARTICIPANT_STRIDE = 0x4C
@@ -809,17 +728,11 @@ enum {
 
 #pragma pack(pop)
 #pragma pack(push, 4)
-struct FtDriveLocals {
-    double control;
-    double divisor;
-    double ratio;
-};
-#pragma pack(pop)
-#pragma pack(push, 4)
 
 
 #pragma pack(pop)
-enum {
+/** Dimensions des tables de sons des voitures. */
+enum FtSimCarSoundCounts {
     FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_CAR_STRIDE = 0x484C,
     FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_HANDLE_COUNT = 2,
     FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_ROUTE_COUNT = 10,
@@ -828,7 +741,8 @@ enum {
 #pragma pack(push, 4)
 
 #pragma pack(pop)
-enum {
+/** Constantes de l'affichage de la voiture fantôme. */
+enum FtSimGhostCarPlaybackConstants {
     FT_GHOST_CAR_PLAYBACK_GHOST_OBJECT_COUNT = 5,
     FT_GHOST_CAR_PLAYBACK_GHOST_WHEEL_COUNT = 4,
     FT_GHOST_CAR_PLAYBACK_GHOST_WHEEL_SHADE_STRIDE = 2080,
@@ -887,7 +801,7 @@ extern double cos(double value);
 
 extern unsigned char g_app_flying_parts_flame_frames[256]; /* 0x00498288 */
 
-extern long g_FtRaceParticipantCountByOffset5287F8;
+extern long g_sim_track_segment_count;
 
 extern long g_sim_track_probe_triangle_y[3];
 extern long g_sim_track_probe_triangle_z[10];
@@ -937,7 +851,7 @@ extern long g_race_end_fade_countdown;
 extern long g_race_view_height;
 extern long g_ghost_frame_cursor;
 extern long g_race_is_single_view;
-extern long g_world_render_height_scale;
+extern long g_race_view_height_scale;
 extern FtAddress32 g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
 extern FtAddress32 g_race_car_body_transforms;

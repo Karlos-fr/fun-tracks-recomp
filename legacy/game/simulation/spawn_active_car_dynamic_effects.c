@@ -28,7 +28,7 @@
 void SpawnActiveCarDynamicEffects(void)
 {
 
-    /* Local order and 32-bit spellings preserve measured MSVC 4.2 codegen. */    FtDynamicEffectCommandPartial *command;
+    /* Local order and 32-bit spellings preserve measured MSVC 4.2 codegen. */    FtSimSpriteParticle *command;
     double current_value;
     int active_index;
     int initial_gate;
@@ -54,43 +54,43 @@ void SpawnActiveCarDynamicEffects(void)
     }
 
     command = FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND;
-    command->type_00 = 1;
-    command->position_x_04 = (long)(car->position_x * 1024.0);
-    command->position_y_08 = (long)(car->position_y * 1024.0);
-    command->position_z_0c = (long)(car->position_z * 1024.0);
+    command->type = 1;
+    command->position_x = (long)(car->position_x * 1024.0);
+    command->position_y = (long)(car->position_y * 1024.0);
+    command->position_z = (long)(car->position_z * 1024.0);
 
-    command->velocity_x_10 = (long)(((double)ft_math_draw_random_unit() *
+    command->velocity_x = (long)(((double)ft_math_draw_random_unit() *
         1024.0 - 512.0) + car->velocity_x * 921.6);
     scale_400 = 0x400;
-    command->velocity_y_14 = scale_400;
+    command->velocity_y = scale_400;
 
     current_value = (double)ft_math_draw_random_unit() * 1024.0;
     current_value = current_value - (((512.0)));
     active_index = g_app_active_race_participant_index;
     car = &FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_STATE_BASE[active_index];
-    command->velocity_z_18 = (long)(current_value + car->velocity_z * 921.6);
-    command->field_1c = scale_400;
+    command->velocity_z = (long)(current_value + car->velocity_z * 921.6);
+    command->horizontal_damping = scale_400;
 
-    command->field_20 = 0;
-    command->field_24 = 5;
-    command->field_2c = 0x3D;
-    command->field_30 = 0x19000;
-    command->resource_38 = FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_RESOURCE;
-    command->field_28 = 0x1000;
-    command->field_34 = 0x1000;
-    command->field_3c = -25;
+    command->vertical_acceleration = 0;
+    command->resource_index = 5;
+    command->animation_step = 0x3D;
+    command->size = 0x19000;
+    command->animation_frames = FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_RESOURCE;
+    command->animation_position = 0x1000;
+    command->size_step = 0x1000;
+    command->vertex_x = -25;
     /* The index is read again here, after the fixed stores: MSVC 4.2 then
      * loads it straight into the car-address register (original size). */
     car = &FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_STATE_BASE[g_app_active_race_participant_index];
     /* Fixed-command stores keep MSVC 4.2 from interleaving these writes
      * differently with the final car-address calculation. */
-    FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND->field_40 = -50;
-    FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND->field_44 = 22;
-    command->field_48 = (long)(car->roll_rad * 572.957795130822);
-    command->field_4c = (long)(car->heading_rad * 572.957795130822);
-    command->field_50 = (long)(car->pitch_rad * 572.957795130822);
-    command->field_54 = 0;
-    command->field_58 = 50;
+    FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND->vertex_y = -50;
+    FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND->vertex_z = 22;
+    command->angle_x = (long)(car->roll_rad * 572.957795130822);
+    command->angle_y = (long)(car->heading_rad * 572.957795130822);
+    command->angle_z = (long)(car->pitch_rad * 572.957795130822);
+    command->age = 0;
+    command->lifetime = 50;
     ft_sim_insert_dynamic_world_object((const long *)command);
 
 second_effect_path:
@@ -111,41 +111,41 @@ second_effect_path:
     }
 
     command = FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND;
-    command->type_00 = 1;
-    command->position_x_04 = (long)(car->position_x * 1024.0);
-    command->position_y_08 = (long)(car->position_y * 1024.0);
-    command->position_z_0c = (long)(car->position_z * 1024.0);
+    command->type = 1;
+    command->position_x = (long)(car->position_x * 1024.0);
+    command->position_y = (long)(car->position_y * 1024.0);
+    command->position_z = (long)(car->position_z * 1024.0);
 
-    command->velocity_x_10 = (long)(((double)ft_math_draw_random_unit() *
+    command->velocity_x = (long)(((double)ft_math_draw_random_unit() *
         1024.0 - 512.0) + car->velocity_x * 921.6);
     scale_400 = 0x400;
-    command->velocity_y_14 = scale_400;
+    command->velocity_y = scale_400;
 
     current_value = (double)ft_math_draw_random_unit() * 1024.0;
     active_index = g_app_active_race_participant_index;
     car = &FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_STATE_BASE[active_index];
     current_value -= (((512.0)));
-    command->velocity_z_18 = (long)(current_value + car->velocity_z * 921.6);
-    command->field_1c = scale_400;
+    command->velocity_z = (long)(current_value + car->velocity_z * 921.6);
+    command->horizontal_damping = scale_400;
 
-    command->field_20 = 0;
-    command->field_24 = 5;
-    command->field_2c = 0x3D;
-    command->field_30 = 0x19000;
-    command->resource_38 = FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_RESOURCE;
-    command->field_28 = 0x1000;
-    command->field_34 = 0x1000;
-    command->field_3c = -25;
+    command->vertical_acceleration = 0;
+    command->resource_index = 5;
+    command->animation_step = 0x3D;
+    command->size = 0x19000;
+    command->animation_frames = FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_RESOURCE;
+    command->animation_position = 0x1000;
+    command->size_step = 0x1000;
+    command->vertex_x = -25;
     /* The index is read again here, after the fixed stores: MSVC 4.2 then
      * loads it straight into the car-address register (original size). */
     car = &FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_STATE_BASE[g_app_active_race_participant_index];
     /* Same fixed-command stores as the first path. */
-    FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND->field_40 = -50;
-    FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND->field_44 = -22;
-    command->field_48 = (long)(car->roll_rad * 572.957795130822);
-    command->field_4c = (long)(car->heading_rad * 572.957795130822);
-    command->field_50 = (long)(car->pitch_rad * 572.957795130822);
-    command->field_54 = 0;
-    command->field_58 = 50;
+    FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND->vertex_y = -50;
+    FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND->vertex_z = -22;
+    command->angle_x = (long)(car->roll_rad * 572.957795130822);
+    command->angle_y = (long)(car->heading_rad * 572.957795130822);
+    command->angle_z = (long)(car->pitch_rad * 572.957795130822);
+    command->age = 0;
+    command->lifetime = 50;
     ft_sim_insert_dynamic_world_object((const long *)command);
 }

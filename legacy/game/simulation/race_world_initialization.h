@@ -85,9 +85,9 @@ extern long g_race_display_mode_code;
 extern long g_race_render_configuration_index;
 extern long g_sim_opponent_configuration_index;
 extern FtAddress32 g_sim_level_object_transforms;
-extern long g_FtWorldRecordCountByOffset54F954;
-extern long g_FtWorldRecordCountByOffset563CF0;
-extern long g_FtWorldRecordCountByOffset563D78;
+extern long g_sim_collision_object_count;
+extern long g_sim_world_object_sound_count;
+extern long g_sim_world_object_kind_count;
 extern FtAddress32 g_level_mesh_data;
 extern long g_app_selected_track_index;
 extern FtAddress32 g_sim_level_pos_entries;
@@ -117,7 +117,7 @@ extern long g_race_end_fade_countdown;
 extern long g_race_view_height;
 extern long g_ghost_frame_cursor;
 extern long g_race_is_single_view;
-extern long g_world_render_height_scale;
+extern long g_race_view_height_scale;
 extern FtAddress32 g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
 extern FtAddress32 g_race_car_body_transforms;
@@ -140,7 +140,7 @@ enum {
     FT_DYNAMIC_WORLD_BOUNDS_STORAGE_SIZE = 0x27100
 };
 extern unsigned char g_dynamic_world_object_bounds_storage[0x27100];
-extern unsigned long g_FtDynamicWorldOwnerSlotsByOffset54F994;
+extern unsigned long g_sim_dynamic_world_owner_slots;
 extern unsigned char g_dynamic_world_objects[20000];
 static __inline void EnsureDynamicWorldOwnerSlots(unsigned long allocation)
 {
@@ -168,8 +168,8 @@ extern FtAddress32 g_car_mesh_asset_table_anchor;
 extern FtAddress32 g_ghost_wheel_mesh_table_anchor[44];
 extern unsigned char g_sim_car_direction_tables[13200];
 extern int abs(int value);
-extern long g_FtRaceParticipantCountByOffset5287F8;
-extern long g_world_render_width_scale;
+extern long g_sim_track_segment_count;
+extern long g_race_view_width_scale;
 extern long g_app_vehicle_initial_motion_values[12];
 extern unsigned char g_FtObservedAbsoluteData_005530BC[12];
 extern double g_dynamic_world_reference_position0;

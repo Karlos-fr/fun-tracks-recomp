@@ -26,129 +26,247 @@
 #include <string.h>
 #include "renderer/world_scene.h"
 
-/* File statics of the original .bss block 0x004CDBA8-0x0050DE0C, in original
- * address order. A 4-byte-aligned original address rules out an array (MSVC
- * 4.2 aligns every static of 8 bytes or more on 8): those words are scalars.
- * Extents of the opaque blocks are the proven accesses; field layouts are
- * still unknown. */
-// GLOBAL: FUNWIN 0x004CDBA8
-static uint8_t g_FtObservedAbsoluteData_004CDBA8[16];
-// GLOBAL: FUNWIN 0x004CDBBC
-static long g_FtObservedAbsoluteData_004CDBBC;
-// GLOBAL: FUNWIN 0x004CDBC0
-static long g_FtObservedAbsoluteData_004CDBC0;
-// GLOBAL: FUNWIN 0x004CDBC4
-static long g_FtObservedAbsoluteData_004CDBC4;
-// GLOBAL: FUNWIN 0x004CDBC8
-static long g_FtObservedAbsoluteData_004CDBC8;
-// GLOBAL: FUNWIN 0x004CDBCC
-static long g_FtObservedAbsoluteData_004CDBCC;
-// GLOBAL: FUNWIN 0x004CDBD0
-static long g_FtObservedAbsoluteData_004CDBD0;
-// GLOBAL: FUNWIN 0x004CDBD4
-static long g_FtObservedAbsoluteData_004CDBD4;
-// GLOBAL: FUNWIN 0x004CDBD8
-static long g_FtObservedAbsoluteData_004CDBD8;
-// GLOBAL: FUNWIN 0x004CDBDC
-static long g_FtObservedAbsoluteData_004CDBDC;
-// GLOBAL: FUNWIN 0x004CDBE0
-static long g_FtObservedAbsoluteData_004CDBE0;
-// GLOBAL: FUNWIN 0x004CDBE4
-static long g_FtObservedAbsoluteData_004CDBE4;
-// GLOBAL: FUNWIN 0x004CDBE8
-static long g_FtObservedAbsoluteData_004CDBE8;
-// GLOBAL: FUNWIN 0x004CDBEC
-static long g_FtObservedAbsoluteData_004CDBEC;
-// GLOBAL: FUNWIN 0x004CDBF0
-static long g_FtObservedAbsoluteData_004CDBF0;
-// GLOBAL: FUNWIN 0x004CDBF4
-static long g_FtObservedAbsoluteData_004CDBF4;
-// GLOBAL: FUNWIN 0x004CDC1C
-static long g_FtObservedAbsoluteData_004CDC1C;
-// GLOBAL: FUNWIN 0x004CDC20
-static long g_FtObservedAbsoluteData_004CDC20;
-// GLOBAL: FUNWIN 0x004CDC24
-static long g_FtObservedAbsoluteData_004CDC24;
+/*
+ * Variables static de fichier du bloc .bss d'origine 0x004CDBA8-0x0050DE0C, dans l'ordre des
+ * adresses d'origine. Chaque émetteur de triangles de commandes garde ses intermédiaires dans
+ * ses propres variables (comme l'original) ; le préfixe nomme la routine :
+ *   s_plain17_       ft_scene_emit_triangle_command_bucket_payloads (type 17, détail fixe) ;
+ *   s_detail17_      ft_scene_emit_type17_triangle_command_buckets (type 17, détail calculé) ;
+ *   s_texel17_       ft_scene_rasterize_world_renderer_triangle_variant_dd_90 (type 17 ou 22) ;
+ *   s_depth17_       ft_scene_emit_depth_interpolated_type17_triangle_command_buckets (20 ou 17) ;
+ *   s_texel_depth17_ ft_scene_emit_resource_detail_interpolated_triangle_commands ;
+ *   s_depth21_       ft_scene_process_renderer_opcode21 (seau rapproché de 80) ;
+ *   s_texel_depth21_ ft_scene_emit_biased_resource_detail_triangle_commands (seau rapproché de 80).
+ * Le suffixe dit le rôle : vertices (copie de la table des sommets projetés), first_offset,
+ * second_offset, third_offset (indices x3 des sommets du triangle), clip_extent (extrême courant
+ * du test de découpe ; plain17, detail17 et texel17 y rangent ensuite l'aire signée),
+ * orientation (aire signée après le masque d'orientation), bucket (seau de profondeur, somme des
+ * profondeurs / 16 bornée à 0..5999), screen_area (aire écran x1,5 en 1/256), detail_slot
+ * (indice -5 à -2 de la ressource de détail, choisi par comparaison des aires écran et texture),
+ * world_kind (mot +30 de l'enregistrement du monde), average_depth et depth_factor (rapprochement
+ * des profondeurs vers leur moyenne, facteur (720 - seau) / 240), third_depth, payload (charge
+ * utile en cours), texel_column et texel_row (u >> 14 et v >> 14 du premier sommet, type 22).
+ * Les s_view_ servent à la projection et au rejet par la pyramide de vue.
+ */
+/* Origine : 0x004CDBA8 g_FtObservedAbsoluteData_004CDBA8+0x0. */
+static long s_texel_depth17_detail_slot;
+/* Origine : 0x004CDBAC g_FtObservedAbsoluteData_004CDBA8+0x4. */
+static long s_texel_depth21_orientation;
+/* Origine : 0x004CDBB0 g_FtObservedAbsoluteData_004CDBA8+0x8. */
+static long s_depth17_third_depth;
+/* Origine : 0x004CDBB4 g_FtObservedAbsoluteData_004CDBA8+0xc. */
+static long s_texel_depth17_second_offset;
+/* Origine : 0x004CDBBC g_FtObservedAbsoluteData_004CDBBC. */
+static long s_view_center_x_fixed8;
+/* Origine : 0x004CDBC0 g_FtObservedAbsoluteData_004CDBC0. */
+static long s_depth17_second_offset;
+/* Origine : 0x004CDBC4 g_FtObservedAbsoluteData_004CDBC4. */
+static long s_depth17_first_offset;
+/* Origine : 0x004CDBC8 g_FtObservedAbsoluteData_004CDBC8. */
+static long s_detail17_bucket;
+/* Origine : 0x004CDBCC g_FtObservedAbsoluteData_004CDBCC. */
+static long s_texel_depth21_vertices;
+/* Origine : 0x004CDBD0 g_FtObservedAbsoluteData_004CDBD0. */
+static long s_texel_depth17_average_depth;
+/* Origine : 0x004CDBD4 g_FtObservedAbsoluteData_004CDBD4. */
+static long s_detail17_second_offset;
+/* Origine : 0x004CDBD8 g_FtObservedAbsoluteData_004CDBD8. */
+static long s_plain17_first_offset;
+/* Origine : 0x004CDBDC g_FtObservedAbsoluteData_004CDBDC. */
+static long s_texel_depth21_texel_row;
+/* Origine : 0x004CDBE0 g_FtObservedAbsoluteData_004CDBE0. */
+static long s_plain17_third_offset;
+/* Origine : 0x004CDBE4 g_FtObservedAbsoluteData_004CDBE4. */
+static long s_depth17_vertices;
+/* Origine : 0x004CDBE8 g_FtObservedAbsoluteData_004CDBE8. */
+static long s_view_center_y_fixed8;
+/* Origine : 0x004CDBEC g_FtObservedAbsoluteData_004CDBEC. */
+static long s_texel_depth17_vertices;
+/* Origine : 0x004CDBF0 g_FtObservedAbsoluteData_004CDBF0. */
+static long s_texel_depth21_third_depth;
+/* Origine : 0x004CDBF4 g_FtObservedAbsoluteData_004CDBF4. */
+static long s_depth17_average_depth;
+/* Origine : 0x004CDC1C g_FtObservedAbsoluteData_004CDC1C. */
+static long s_plain17_vertices;
+/* Origine : 0x004CDC20 g_FtObservedAbsoluteData_004CDC20. */
+static long s_view_cache_scale_y;
+/* Origine : 0x004CDC24 g_FtObservedAbsoluteData_004CDC24. */
+static long s_view_cache_clip_max_y;
 /* Origine : 0x004CDC28 g_FtRendererCurrentResourceData. */
 static FtAddress32 g_render_current_resource_data;
-// GLOBAL: FUNWIN 0x004CDC2C
-static long g_FtObservedAbsoluteData_004CDC2C;
-// GLOBAL: FUNWIN 0x004CDC30
-static long g_FtObservedAbsoluteData_004CDC30;
-// GLOBAL: FUNWIN 0x004CDC34
-static long g_FtObservedAbsoluteData_004CDC34;
-// GLOBAL: FUNWIN 0x004CDC38
-static long g_FtObservedAbsoluteData_004CDC38;
-// GLOBAL: FUNWIN 0x004CDC3C
-static long g_FtObservedAbsoluteData_004CDC3C;
-// GLOBAL: FUNWIN 0x004CDC40
-static long g_FtObservedAbsoluteData_004CDC40;
-// GLOBAL: FUNWIN 0x004CDC44
-static long g_FtObservedAbsoluteData_004CDC44;
-// GLOBAL: FUNWIN 0x004CDC48
-static long g_FtObservedAbsoluteData_004CDC48;
-// GLOBAL: FUNWIN 0x004CDC4C
-static long g_FtObservedAbsoluteData_004CDC4C;
-// GLOBAL: FUNWIN 0x004CDC50
-static long g_FtObservedAbsoluteData_004CDC50;
-// GLOBAL: FUNWIN 0x004CDC54
-static long g_FtObservedAbsoluteData_004CDC54;
-// GLOBAL: FUNWIN 0x004CDC58
-static long g_FtObservedAbsoluteData_004CDC58;
-// GLOBAL: FUNWIN 0x004CDC5C
-static long g_FtObservedAbsoluteData_004CDC5C;
+/* Origine : 0x004CDC2C g_FtObservedAbsoluteData_004CDC2C. */
+static long s_texel17_bucket;
+/* Origine : 0x004CDC30 g_FtObservedAbsoluteData_004CDC30. */
+static long s_texel17_first_offset;
+/* Origine : 0x004CDC34 g_FtObservedAbsoluteData_004CDC34. */
+static long s_depth17_clip_extent;
+/* Origine : 0x004CDC38 g_FtObservedAbsoluteData_004CDC38. */
+static long s_texel_depth21_detail_slot;
+/* Origine : 0x004CDC3C g_FtObservedAbsoluteData_004CDC3C. */
+static long s_depth21_vertices;
+/* Origine : 0x004CDC40 g_FtObservedAbsoluteData_004CDC40. */
+static long s_texel17_second_offset;
+/* Origine : 0x004CDC44 g_FtObservedAbsoluteData_004CDC44. */
+static long s_depth21_bucket;
+/* Origine : 0x004CDC48 g_FtObservedAbsoluteData_004CDC48. */
+static long s_detail17_third_offset;
+/* Origine : 0x004CDC4C g_FtObservedAbsoluteData_004CDC4C. */
+static long s_depth21_clip_extent;
+/* Origine : 0x004CDC50 g_FtObservedAbsoluteData_004CDC50. */
+static long s_texel_depth21_first_offset;
+/* Origine : 0x004CDC54 g_FtObservedAbsoluteData_004CDC54. */
+static long s_texel_depth17_clip_extent;
+/* Origine : 0x004CDC58 g_FtObservedAbsoluteData_004CDC58. */
+static long s_texel_depth21_screen_area;
+/* Origine : 0x004CDC5C g_FtObservedAbsoluteData_004CDC5C. */
+static long s_depth17_screen_area;
 /* Fixed-point 3x3 rotation coefficients of the polygon projection. */
-// GLOBAL: FUNWIN 0x004CDC60
-static long g_FtObservedAbsoluteData_004CDC60[9];
+/* Origine : 0x004CDC60 g_FtObservedAbsoluteData_004CDC60. */
+static long s_view_fixed_matrix[9];
 /* Origine : 0x004CDC84 g_FtRendererBucketNodeAllocationCursor. */
 static FtAddress32 g_render_bucket_node_allocation_cursor;
-// GLOBAL: FUNWIN 0x004CDC88
-static uint8_t g_FtObservedAbsoluteData_004CDC88[96];
-// GLOBAL: FUNWIN 0x004CDCE8
-static uint8_t g_FtObservedAbsoluteData_004CDCE8[44];
+/* Origine : 0x004CDC88 g_FtObservedAbsoluteData_004CDC88+0x0. */
+static long s_depth21_third_offset;
+/* Origine : 0x004CDC8C g_FtObservedAbsoluteData_004CDC88+0x4. */
+static long s_detail17_first_offset;
+/* Origine : 0x004CDC90 g_FtObservedAbsoluteData_004CDC88+0x8. */
+static long s_texel_depth17_third_depth;
+/* Origine : 0x004CDC94 g_FtObservedAbsoluteData_004CDC88+0xc. */
+static long s_detail17_clip_extent;
+/* Origine : 0x004CDC98 g_FtObservedAbsoluteData_004CDC88+0x10. */
+static long s_depth21_world_kind;
+/* Origine : 0x004CDC9C g_FtObservedAbsoluteData_004CDC88+0x14. */
+static long s_texel_depth21_clip_extent;/* Normales des quatre plans latéraux de la pyramide de vue (x 262144), puis le point d'origine (cinquième vecteur), en repère caméra ; les deux derniers éléments ne servent que de borne à la boucle de rotation. Origine : 0x004CDCA0 g_FtObservedAbsoluteData_004CDC88+0x18. */
+static float s_view_plane_vectors[17];
+/* Origine : 0x004CDCDC g_FtObservedAbsoluteData_004CDC88+0x54. */
+static long s_texel_depth21_world_kind;
+/* Origine : 0x004CDCE0 g_FtObservedAbsoluteData_004CDC88+0x58. */
+static long s_texel_depth21_second_offset;/* Matrice de rotation 3x3 de la caméra en flottants (mise à l'échelle de la projection pour le tracé des polygones). Origine : 0x004CDCE8 g_FtObservedAbsoluteData_004CDCE8+0x0. */
+static float s_view_rotation[9];
+/* Origine : 0x004CDD0C g_FtObservedAbsoluteData_004CDCE8+0x24. */
+static long s_detail17_vertices;
+/* Origine : 0x004CDD10 g_FtObservedAbsoluteData_004CDCE8+0x28. */
+static long s_depth21_first_offset;
 /* Origine : 0x004CDD18 g_FtPaletteConversionTable. */
 static uint8_t g_palette_conversion_table[262144];
-// GLOBAL: FUNWIN 0x0050DD18
-static uint8_t g_FtObservedAbsoluteData_0050DD18[16];
+/* Origine : 0x0050DD18 g_FtObservedAbsoluteData_0050DD18+0x0. */
+static float s_depth17_depth_factor;
+/* Origine : 0x0050DD1C g_FtObservedAbsoluteData_0050DD18+0x4. */
+static long s_depth17_bucket;
+/* Origine : 0x0050DD20 g_FtObservedAbsoluteData_0050DD18+0x8. */
+static long s_depth21_third_depth;
+/* Origine : 0x0050DD24 g_FtObservedAbsoluteData_0050DD18+0xc. */
+static long s_depth17_world_kind;
 /* Origine : 0x0050DD28 g_FtRendererCurrentWorldRecord. */
 static FtAddress32 g_render_current_world_record;
-// GLOBAL: FUNWIN 0x0050DD2C
-static long g_FtObservedAbsoluteData_0050DD2C;
-// GLOBAL: FUNWIN 0x0050DD30
-static long g_FtObservedAbsoluteData_0050DD30;
-// GLOBAL: FUNWIN 0x0050DD34
-static long g_FtObservedAbsoluteData_0050DD34;
-// GLOBAL: FUNWIN 0x0050DD38
-static long g_FtObservedAbsoluteData_0050DD38;
-// GLOBAL: FUNWIN 0x0050DD3C
-static long g_FtObservedAbsoluteData_0050DD3C;
-// GLOBAL: FUNWIN 0x0050DD40
-static long g_FtObservedAbsoluteData_0050DD40;
-// GLOBAL: FUNWIN 0x0050DD44
-static float g_FtObservedAbsoluteData_0050DD44;
-// GLOBAL: FUNWIN 0x0050DD48
-static long g_FtObservedAbsoluteData_0050DD48;
+/* Origine : 0x0050DD2C g_FtObservedAbsoluteData_0050DD2C. */
+static long s_view_cache_clip_min_y;
+/* Origine : 0x0050DD30 g_FtObservedAbsoluteData_0050DD30. */
+static long s_detail17_detail_slot;
+/* Origine : 0x0050DD34 g_FtObservedAbsoluteData_0050DD34. */
+static long s_texel17_third_offset;
+/* Origine : 0x0050DD38 g_FtObservedAbsoluteData_0050DD38. */
+static long s_texel_depth17_texel_column;
+/* Origine : 0x0050DD3C g_FtObservedAbsoluteData_0050DD3C. */
+static long s_depth17_orientation;
+/* Origine : 0x0050DD40 g_FtObservedAbsoluteData_0050DD40. */
+static long s_texel17_clip_extent;
+/* Origine : 0x0050DD44 g_FtObservedAbsoluteData_0050DD44. */
+static float s_texel_depth17_depth_factor;
+/* Origine : 0x0050DD48 g_FtObservedAbsoluteData_0050DD48. */
+static long s_depth17_detail_slot;
 /* Origine : 0x0050DD4C g_FtRandomMemorySampleAccumulator. */
 static long g_scene_random_memory_sample_accumulator;
-// GLOBAL: FUNWIN 0x0050DD50
-static uint8_t g_FtObservedAbsoluteData_0050DD50[12];
-// GLOBAL: FUNWIN 0x0050DD60
-static uint8_t g_FtObservedAbsoluteData_0050DD60[12];
-// GLOBAL: FUNWIN 0x0050DD6C
-static int32_t g_FtRasterizerFlagByOffset50DD6C;
-// GLOBAL: FUNWIN 0x0050DD70
-static uint8_t g_FtObservedAbsoluteData_0050DD70[28];
+/* Origine : 0x0050DD50 g_FtObservedAbsoluteData_0050DD50+0x0. */
+static long s_texel_depth17_screen_area;
+/* Origine : 0x0050DD54 g_FtObservedAbsoluteData_0050DD50+0x4. */
+static long s_texel_depth21_average_depth;
+/* Origine : 0x0050DD58 g_FtObservedAbsoluteData_0050DD50+0x8. */
+static long s_texel_depth17_bucket;
+/* Origine : 0x0050DD60 g_FtObservedAbsoluteData_0050DD60+0x0. */
+static long s_texel_depth21_texel_column;
+/* Origine : 0x0050DD64 g_FtObservedAbsoluteData_0050DD60+0x4. */
+static long s_depth21_average_depth;
+/* Origine : 0x0050DD68 g_FtObservedAbsoluteData_0050DD60+0x8. */
+static long s_view_cache_clip_max_x;
+/* Origine : 0x0050DD6C g_FtRasterizerFlagByOffset50DD6C. */
+static int32_t s_command_list_remaining;
+/* Origine : 0x0050DD70 g_FtObservedAbsoluteData_0050DD70+0x0. */
+static long s_texel17_screen_area;
+/* Origine : 0x0050DD74 g_FtObservedAbsoluteData_0050DD70+0x4. */
+static long s_texel_depth17_world_kind;
+/* Origine : 0x0050DD78 g_FtObservedAbsoluteData_0050DD70+0x8. */
+static long s_plain17_payload;
+/* Origine : 0x0050DD7C g_FtObservedAbsoluteData_0050DD70+0xc. */
+static long s_texel_depth17_first_offset;
+/* Origine : 0x0050DD80 g_FtObservedAbsoluteData_0050DD70+0x10. */
+static long s_texel17_texel_column;
+/* Origine : 0x0050DD84 g_FtObservedAbsoluteData_0050DD70+0x14. */
+static long s_depth21_screen_area;
+/* Origine : 0x0050DD88 g_FtObservedAbsoluteData_0050DD70+0x18. */
+static long s_view_cache_clip_min_x;
 /* Origine : 0x0050DD8C g_FtRendererCurrentTripletTableBase. */
 static FtAddress32 g_render_current_triplet_table_base;
-// GLOBAL: FUNWIN 0x0050DD90
-static uint8_t g_FtObservedAbsoluteData_0050DD90[68];
-// GLOBAL: FUNWIN 0x0050DDD8
-static long g_FtObservedAbsoluteData_0050DDD8;
+/* Origine : 0x0050DD90 g_FtObservedAbsoluteData_0050DD90+0x0. */
+static long s_plain17_clip_extent;
+/* Origine : 0x0050DD94 g_FtObservedAbsoluteData_0050DD90+0x4. */
+static long s_plain17_second_offset;
+/* Origine : 0x0050DD98 g_FtObservedAbsoluteData_0050DD90+0x8. */
+static float s_texel_depth21_depth_factor;
+/* Origine : 0x0050DD9C g_FtObservedAbsoluteData_0050DD90+0xc. */
+static long s_depth21_second_offset;
+/* Origine : 0x0050DDA0 g_FtObservedAbsoluteData_0050DD90+0x10. */
+static long s_texel17_detail_slot;
+/* Origine : 0x0050DDA4 g_FtObservedAbsoluteData_0050DD90+0x14. */
+static long s_view_cache_scale_x;
+/* Origine : 0x0050DDA8 g_FtObservedAbsoluteData_0050DD90+0x18. */
+static long s_depth17_third_offset;
+/* Origine : 0x0050DDAC g_FtObservedAbsoluteData_0050DD90+0x1c. */
+static long s_depth21_detail_slot;
+/* Origine : 0x0050DDB0 g_FtObservedAbsoluteData_0050DD90+0x20. */
+static long s_detail17_payload;
+/* Origine : 0x0050DDB4 g_FtObservedAbsoluteData_0050DD90+0x24. */
+static long s_plain17_bucket;
+/* Origine : 0x0050DDB8 g_FtObservedAbsoluteData_0050DD90+0x28. */
+static long s_texel_depth21_bucket;
+/* Origine : 0x0050DDBC g_FtObservedAbsoluteData_0050DD90+0x2c. */
+static long s_detail17_screen_area;
+/* Origine : 0x0050DDC0 g_FtObservedAbsoluteData_0050DD90+0x30. */
+static long s_texel_depth17_payload;
+/* Origine : 0x0050DDC4 g_FtObservedAbsoluteData_0050DD90+0x34. */
+static long s_texel_depth21_third_offset;
+/* Origine : 0x0050DDC8 g_FtObservedAbsoluteData_0050DD90+0x38. */
+static long s_view_translation_x;
+/* Origine : 0x0050DDCC g_FtObservedAbsoluteData_0050DD90+0x3c. */
+static long s_depth21_orientation;
+/* Origine : 0x0050DDD0 g_FtObservedAbsoluteData_0050DD90+0x40. */
+static long s_texel17_payload;
+/* Origine : 0x0050DDD8 g_FtObservedAbsoluteData_0050DDD8. */
+static long s_texel_depth17_orientation;
 /* Origine : 0x0050DDDC g_FtRendererCurrentCommandCursor. */
 static FtAddress32 g_render_current_command_cursor;
-// GLOBAL: FUNWIN 0x0050DDE0
-static uint8_t g_FtObservedAbsoluteData_0050DDE0[44];
-
+/* Origine : 0x0050DDE0 g_FtObservedAbsoluteData_0050DDE0+0x0. */
+static long s_view_translation_y;
+/* Origine : 0x0050DDE4 g_FtObservedAbsoluteData_0050DDE0+0x4. */
+static long s_texel17_vertices;
+/* Origine : 0x0050DDE8 g_FtObservedAbsoluteData_0050DDE0+0x8. */
+static float s_depth21_depth_factor;
+/* Origine : 0x0050DDEC g_FtObservedAbsoluteData_0050DDE0+0xc. */
+static long s_texel_depth17_texel_row;
+/* Origine : 0x0050DDF0 g_FtObservedAbsoluteData_0050DDE0+0x10. */
+static long s_depth21_payload;
+/* Origine : 0x0050DDF4 g_FtObservedAbsoluteData_0050DDE0+0x14. */
+static long s_texel_depth21_payload;
+/* Origine : 0x0050DDF8 g_FtObservedAbsoluteData_0050DDE0+0x18. */
+static long s_depth17_payload;
+/* Origine : 0x0050DDFC g_FtObservedAbsoluteData_0050DDE0+0x1c. */
+static long s_view_depth_bias;
+/* Origine : 0x0050DE00 g_FtObservedAbsoluteData_0050DDE0+0x20. */
+static long s_texel_depth17_third_offset;
+/* Origine : 0x0050DE04 g_FtObservedAbsoluteData_0050DDE0+0x24. */
+static long s_view_translation_z;
+/* Origine : 0x0050DE08 g_FtObservedAbsoluteData_0050DDE0+0x28. */
+static long s_texel17_texel_row;
 
 /* World scene, memory pools and spatial grid. */
 
@@ -218,8 +336,8 @@ FtAddress32 ft_scene_render_current_world_scene(void)
 
     /* Sample random bytes of the world memory regions: 40 rounds during
      * the first frames, then 2 per frame. */
-    if (g_FtWorldState49C9B4 != 0) {
-        if (g_FtWorldState49C9B4 < 10) {
+    if (g_scene_memory_sample_frame != 0) {
+        if (g_scene_memory_sample_frame < 10) {
             region_count = g_world_memory_pool_descriptor_count / 2;
             if (region_count > 0) {
                 iteration_count = 40;
@@ -246,11 +364,11 @@ FtAddress32 ft_scene_render_current_world_scene(void)
                 } while (--iteration_count != 0);
             }
         }
-        g_FtWorldState49C9B4++;
+        g_scene_memory_sample_frame++;
     }
 
-    if (g_FtWorldState49C9B4 == 100) {
-        g_FtWorldState49C9B4 = 0;
+    if (g_scene_memory_sample_frame == 100) {
+        g_scene_memory_sample_frame = 0;
     }
 
     return g_world_record_pool_base;
@@ -404,8 +522,8 @@ void ft_scene_shutdown_world_memory_pools(void)
     g_world_owned_allocation_table = 0;
     g_world_owned_allocation_count = 0;
     g_world_memory_pool_descriptor_count = 0;
-    g_FtWorldState49C9B4 = 1;
-    g_FtWorldState49C9A4 = 0;
+    g_scene_memory_sample_frame = 1;
+    g_scene_texture_detail_enabled = 0;
 }
 
 
@@ -489,10 +607,10 @@ long ft_scene_allocate_world_spatial_object(
     FtAddress32 owner_slot,
     FtAddress32 bounds,
     FtAddress32 user,
-    unsigned long field_1e,
-    unsigned long field_20,
+    unsigned long object_tag,
+    unsigned long placement_component,
     long radius,
-    unsigned long field_24)
+    unsigned long visibility_group)
 {
     FtSpatialObject *record;
     FtWorldSpatialBoundsPartial *bounds_record;
@@ -528,13 +646,13 @@ long ft_scene_allocate_world_spatial_object(
         record->angle_y = (short)y;
         z = owner->angle_z;
         record->angle_z = (short)z;
-        record->object_tag = (short)field_1e;
+        record->object_tag = (short)object_tag;
         owner->spatial_object = record_address;
-        record->placement_component = (short)field_20;
+        record->placement_component = (short)placement_component;
         /* Keep the radius value available for the word comparison below. */
         record->radius_22 = (short)radius;
         record->next_26 = 0;
-        record->visibility_group = (short)field_24;
+        record->visibility_group = (short)visibility_group;
         owner->movement_mode = 0;
     }
 
@@ -603,9 +721,9 @@ long ft_scene_insert_world_spatial_object(FtSpatialOwnerSlot *owner_slot)
         object = (FtSpatialObject *)(unsigned long)owner_slot->object;
         coord_0c = owner_slot->coord_0c;
         coord_10 = owner_slot->coord_10;
-        object->angle_x = (short)owner_slot->field_18;
-        object->angle_y = (short)owner_slot->field_1a;
-        object->angle_z = (short)owner_slot->field_1c;
+        object->angle_x = (short)owner_slot->angle_x;
+        object->angle_y = (short)owner_slot->angle_y;
+        object->angle_z = (short)owner_slot->angle_z;
         object->coord_0c = coord_0c;
         object->coord_10 = coord_10;
         coord_10 = owner_slot->coord_14;
@@ -615,7 +733,7 @@ long ft_scene_insert_world_spatial_object(FtSpatialOwnerSlot *owner_slot)
         cell_index += coord_0c / 256;
         /* Prepend through a pointer to the cell head, as in the ASM (load the
          * head, then take its address). The remaining gap is MSVC's EAX/EDX
-         * choice for coord_10/field_18 and the head (444 -> 264). */
+         * choice for coord_10/angle_x and the head (444 -> 264). */
         heads = (FtAddress32 *)(unsigned long)g_world_spatial_cell_heads + cell_index;
         owner_slot->inserted = 1;
         object->next_26 = *heads;
@@ -729,18 +847,18 @@ invalid_position:
 /*
  * Replace the mesh and short fields of an allocated spatial record.
  * Parameters: owner holds the record; mesh supplies integer vertices;
- * field_08, object_id, field_20 and field_24 are copied to the record;
+ * user, object_id, placement_component and visibility_group are copied to the record;
  * radius_or_auto is the radius, or -1 to calculate it from the vertices.
  * Returns: zero.
  */
 int ft_scene_initialize_spatial_object(
     FtSpatialObjectOwnerPartial *owner,
     FtMeshVertexListPartial *mesh,
-    long field_08,
+    long user,
     unsigned short object_id,
-    unsigned short field_20,
+    unsigned short placement_component,
     short radius_or_auto,
-    unsigned short field_24)
+    unsigned short visibility_group)
 {
     FtSpatialObjectRecordPartial *record;
     FtSpatialMeshVertex *vertex;
@@ -749,11 +867,11 @@ int ft_scene_initialize_spatial_object(
 
     record = (FtSpatialObjectRecordPartial *)owner->spatial_record_00;
     record->mesh_04 = (FtAddress32)mesh;
-    record->field_08 = field_08;
+    record->user = user;
     record->object_id_1e = object_id;
     record->radius_22 = radius_or_auto;
-    record->field_20 = field_20;
-    record->field_24 = field_24;
+    record->placement_component = placement_component;
+    record->visibility_group = visibility_group;
 
     if (radius_or_auto == -1) {
         maximum_radius = -1000;
@@ -946,7 +1064,7 @@ long g_world_spatial_width_units;
 /* Origine : 0x005C53DC g_FtWorldSpatialHeightUnits. */
 long g_world_spatial_height_units;
 
-enum {
+enum FtScenePaletteLimits {
     FT_PALETTE_ENTRY_COUNT = 256,
     FT_PALETTE_ENTRY_SIZE = 4,
     FT_SOURCE_ROW_BYTES = 256,
@@ -1077,8 +1195,8 @@ long ft_scene_build_texture_mipmaps(
             FtAddress32 aligned_allocation;
             FtAddress32 raw_allocation;
 
-            g_FtWorldState49C9B4 = 1;
-            g_FtWorldState49C9A4 = 1;
+            g_scene_memory_sample_frame = 1;
+            g_scene_texture_detail_enabled = 1;
             raw_allocation = (FtAddress32)calloc(
                 allocation_size_with_slack, 1);
             ((FtAddress32 *)g_world_owned_allocation_table)[g_world_owned_allocation_count++] = raw_allocation;
@@ -1163,7 +1281,7 @@ long ft_scene_build_texture_mipmaps(
     }
 
     *texture_slot = (FtAddress32)mip_planes;
-    if (g_FtRendererModeFlag49C9AC == 0 && mip_level_count > 1) {
+    if (g_scene_texel_variants_disabled == 0 && mip_level_count > 1) {
         ft_scene_build_palette_interpolated_texture_blocks(
             (const unsigned char *)mip_table[0],
             palette_rgba,
@@ -2061,6 +2179,21 @@ void ft_scene_accumulate_random_world_memory_samples(long iteration_count)
 
 /* Layout checks follow the bodies: moving these typedef assertions before
  * the bodies changes MSVC 4.2 optimizer context. All fields/strides are checked. */
+/* Décalages des vues partielles de l'état de rendu et des objets spatiaux. */
+typedef char FtSceneLayoutCheckLink[offsetof(FtWorldSpatialObjectLinkPartial, next_26) == 0x26 ? 1 : -1];
+typedef char FtSceneLayoutCheckRecord[offsetof(FtSpatialObjectRecordPartial, object_id_1e) == 0x1e ? 1 : -1];
+typedef char FtSceneLayoutCheckRecordUser[offsetof(FtSpatialObjectRecordPartial, user) == 0x08 ? 1 : -1];
+typedef char FtSceneLayoutCheckOwner[offsetof(FtWorldSpatialOwnerSlotPartial, inserted_1c) == 0x1c ? 1 : -1];
+typedef char FtSceneLayoutCheckDimensions[offsetof(FtWorldRendererDimensionFields, view_cell_span) == 0xa4 ? 1 : -1];
+typedef char FtSceneLayoutCheckCollect[offsetof(FtWorldRendererSpatialCollectState, nearby_count) == 0x60 ? 1 : -1];
+typedef char FtSceneLayoutCheckView[offsetof(FtWorldRendererViewTransformState, projection_scale_x) == 0x80 ? 1 : -1];
+typedef char FtSceneLayoutCheckViewSpan[offsetof(FtWorldRendererViewTransformState, view_cell_span) == 0xa4 ? 1 : -1];
+typedef char FtSceneLayoutCheckPolygon[offsetof(FtPolygonRendererState, center_x) == 0x9c ? 1 : -1];
+typedef char FtSceneLayoutCheckBatch[offsetof(FtPolygonBatchState, center_y) == 0xa0 ? 1 : -1];
+typedef char FtSceneLayoutCheckOrientation[offsetof(FtOrientationState, target_roll) == 0x7c ? 1 : -1];
+typedef char FtSceneLayoutCheckRotation[offsetof(FtWorldRendererStatePartial, rotation_x_tenths_degrees_18) == 0x18 ? 1 : -1];
+typedef char FtSceneLayoutCheckDispatch[offsetof(FtWorldRendererDispatchState, emitted_bucket_count) == 0x68 ? 1 : -1];
+typedef char FtSceneLayoutCheckPayload56[offsetof(FtRendererTrianglePayload56, command_value) == 0x34 ? 1 : -1];
 
 /* Origine : 0x005C43E0 g_FtWorldMemoryRegionDescriptors. */
 FtWorldMemoryRegionDescriptor g_world_memory_region_descriptors[500];
@@ -2074,9 +2207,14 @@ extern FtAddress32 g_world_transparent_overlay_table;
 extern FtAddress32 g_world_color_blend_table;
 extern unsigned char g_render_triangle_rasterizer_state[128];
 
-/* View tables and renderer state pointer of the geometry routines. */
-// GLOBAL: FUNWIN 0x00499F98
-unsigned long g_FtObservedAbsoluteData_00499F98[46] = {
+/* Tables de vue et pointeur d'état des routines de géométrie. */
+/*
+ * Fenêtre de cellules de la grille spatiale parcourue autour de la caméra quand la portée de vue
+ * (view_cell_span) est nulle : [1] décalage de ligne, [2] décalage de colonne, puis des couples
+ * (nombre de cellules de la ligne, saut vers la ligne suivante) terminés par -5000.
+ * Origine : 0x00499F98 g_FtObservedAbsoluteData_00499F98.
+ */
+unsigned long g_scene_view_window_rows[46] = {
     0x0000005F, 0xFFFFFFF6, 0xFFFFFFFC, 0x00000008, 0xFFFFFFF6, 0x0000000C,
     0xFFFFFFF3, 0x0000000E, 0xFFFFFFF1, 0x00000010, 0xFFFFFFEF, 0x00000012,
     0xFFFFFFEE, 0x00000012, 0xFFFFFFED, 0x00000014, 0xFFFFFFEC, 0x00000013,
@@ -2087,8 +2225,12 @@ unsigned long g_FtObservedAbsoluteData_00499F98[46] = {
     0xFFFFEC78, 0xFFFFEC78, 0xFFFFEC78, 0x00000000
 };
 
-// GLOBAL: FUNWIN 0x0049A050
-unsigned long g_FtObservedAbsoluteData_0049A050[2594] = {
+/*
+ * Décalage de la fenêtre de vue (colonne, ligne de cellules) selon la direction de la caméra :
+ * un couple par direction, indice (angle_x / 100) * 36 + angle_y / 100.
+ * Origine : 0x0049A050 g_FtObservedAbsoluteData_0049A050.
+ */
+unsigned long g_scene_view_direction_cell_offsets[2594] = {
     0x00000000, 0x00000008, 0x00000001, 0x00000008, 0x00000002, 0x00000007,
     0x00000004, 0x00000007, 0x00000005, 0x00000006, 0x00000006, 0x00000005,
     0x00000007, 0x00000004, 0x00000007, 0x00000002, 0x00000008, 0x00000001,
@@ -2526,35 +2668,39 @@ unsigned long g_FtObservedAbsoluteData_0049A050[2594] = {
 
 /* Origine : 0x0049C8D8 g_FtRendererOpcodeDispatchTable. */
 FtRendererOpcodeCallback g_render_opcode_dispatch_table[24] = {
-    EnableRasterizerFlagByOffset50DD6C,
+    ft_scene_stop_command_list,
     ft_scene_emit_tagged_renderer_bucket_payload,
     ft_scene_emit_type2_renderer_bucket_payload,
-    EnableRasterizerFlagByOffset50DD6C,
-    EnableRasterizerFlagByOffset50DD6C,
-    EnableRasterizerFlagByOffset50DD6C,
-    EnableRasterizerFlagByOffset50DD6C,
+    ft_scene_stop_command_list,
+    ft_scene_stop_command_list,
+    ft_scene_stop_command_list,
+    ft_scene_stop_command_list,
     ft_scene_emit_opcode7_renderer_bucket_payload68,
     ft_scene_emit_renderer_opcode8_primitive,
-    EnableRasterizerFlagByOffset50DD6C,
-    EnableRasterizerFlagByOffset50DD6C,
+    ft_scene_stop_command_list,
+    ft_scene_stop_command_list,
     ft_scene_emit_paired_triplet_renderer_bucket_payload36,
     ft_scene_emit_paired_triplet_renderer_bucket_payload40_zero_tail,
     ft_scene_emit_paired_triplet_renderer_bucket_payload40,
-    EnableRasterizerFlagByOffset50DD6C,
+    ft_scene_stop_command_list,
     ft_scene_emit_triangle_renderer_bucket_payload48,
     ft_scene_emit_zero_padded_triangle_renderer_bucket_payload56,
     ft_scene_emit_triangle_command_bucket_payloads,
-    ProcessRenderDataByOffset5C5384,
-    ProcessRenderDataByOffset5C43C0,
+    ft_scene_emit_transparent_overlay_triangle,
+    ft_scene_emit_race_overlay_triangle,
     ft_scene_emit_triangle_renderer_bucket_payload36,
     ft_scene_process_renderer_opcode21,
-    ProcessRenderDataByOffset5C5384WithOffset50,
-    ProcessRenderDataByOffset5C43C0WithOffset50
+    ft_scene_emit_transparent_overlay_triangle_nearer,
+    ft_scene_emit_race_overlay_triangle_nearer
 };
-/* Two zero words, then 24 small values (0 to 11) read by no named access;
- * unknown role. */
-// GLOBAL: FUNWIN 0x0049C938
-long g_FtObservedAbsoluteData_0049C938[26] = {
+/*
+ * Taille en mots de 32 bits de chaque commande de rendu, opcodes 0 à 23 à partir de l'indice 2
+ * (0 : l'opcode arrête la liste). Lue par aucune routine.
+ * Bizarrerie d'origine : les opcodes 13 (0) et 14 (6) semblent permutés, la routine de
+ * l'opcode 13 consommant 6 mots.
+ * Origine : 0x0049C938 g_FtObservedAbsoluteData_0049C938.
+ */
+long g_scene_opcode_command_dwords[26] = {
     0x00000000, 0x00000000, 0x00000000, 0x00000003, 0x00000003, 0x00000000,
     0x00000000, 0x00000000, 0x00000000, 0x00000009, 0x00000009, 0x00000000,
     0x00000000, 0x00000004, 0x00000004, 0x00000000, 0x00000006, 0x00000005,
@@ -2563,20 +2709,23 @@ long g_FtObservedAbsoluteData_0049C938[26] = {
 };
 /* Origine : 0x0049C9A0 g_FtRendererTriangleOrientationXorMask. */
 int32_t g_render_triangle_orientation_xor_mask = 0;
-// GLOBAL: FUNWIN 0x0049C9A4
-long g_FtWorldState49C9A4 = 0;
-/* Read by no routine (0x97063011 in the original). */
-// GLOBAL: FUNWIN 0x0049C9A8
-unsigned long g_FtObservedAbsoluteData_0049C9A8 = 0x97063011UL;
-// GLOBAL: FUNWIN 0x0049C9AC
-int32_t g_FtRendererModeFlag49C9AC = 320017171;
-/* Read by no routine (0x00001248 in the original). */
-// GLOBAL: FUNWIN 0x0049C9B0
-unsigned long g_FtObservedAbsoluteData_0049C9B0 = 0x00001248UL;
-// GLOBAL: FUNWIN 0x0049C9B4
-int32_t g_FtWorldState49C9B4 = 1;
-// GLOBAL: FUNWIN 0x0049C9B8
-uint8_t g_FtObservedAbsoluteData_0049C9B8[4] = { 1, 0, 0, 0 };
+/* 1 une fois des niveaux de détail (mipmaps) construits : les émetteurs choisissent alors le
+ * niveau de détail de chaque triangle. Origine : 0x0049C9A4 g_FtWorldState49C9A4. */
+long g_scene_texture_detail_enabled = 0;
+/* Lue par aucune routine (0x97063011 dans l'original). */
+/* Origine : 0x0049C9A8 g_FtObservedAbsoluteData_0049C9A8. */
+unsigned long g_scene_unread_constant_a = 0x97063011UL;
+/* Non nul (toujours, 320017171) : ft_scene_select_world_renderer_rasterizer_callbacks ne choisit
+ * pas les émetteurs à texel (type 22). Origine : 0x0049C9AC g_FtRendererModeFlag49C9AC. */
+int32_t g_scene_texel_variants_disabled = 320017171;
+/* Lue par aucune routine (0x00001248 dans l'original). */
+/* Origine : 0x0049C9B0 g_FtObservedAbsoluteData_0049C9B0. */
+unsigned long g_scene_unread_constant_b = 0x00001248UL;
+/* Compteur d'images de l'échantillonnage aléatoire de la mémoire du monde (1 à 99, 0 : arrêté).
+ * Origine : 0x0049C9B4 g_FtWorldState49C9B4. */
+int32_t g_scene_memory_sample_frame = 1;
+/* 1 : les plans de la pyramide de vue sont à recalculer (vrai au démarrage). Origine : 0x0049C9B8 g_FtObservedAbsoluteData_0049C9B8. */
+long g_scene_view_planes_dirty = 1;
 
 /* Origine : 0x005C53C0 g_FtWorldRendererState. */
 FtAddress32 g_world_renderer_state;
@@ -2671,7 +2820,7 @@ pitch_done:
     }
 heading_done:
 
-    state->scalar_28 = (double)state->scalar_7c;
+    state->roll_tenths = (double)state->target_roll;
     return 0;
 }
 
@@ -2680,8 +2829,8 @@ heading_done:
  */
 
 #define FT_SPATIAL_ANGLE_SCALE 0.01
-#define FT_SPATIAL_ROWS ((const long *)(const void *)g_FtObservedAbsoluteData_00499F98)
-#define FT_SPATIAL_DIRECTIONS ((const long *)(const void *)g_FtObservedAbsoluteData_0049A050)
+#define FT_SPATIAL_ROWS ((const long *)(const void *)g_scene_view_window_rows)
+#define FT_SPATIAL_DIRECTIONS ((const long *)(const void *)g_scene_view_direction_cell_offsets)
 
 /* Renderer state, cell-head table and output list are separate allocations
  * (world_scene.c). This local alias setting restores the conversion setup. */
@@ -2715,11 +2864,11 @@ long __cdecl ft_scene_collect_nearby_world_spatial_objects(void)
     direction += (long)(state->angle_y * FT_SPATIAL_ANGLE_SCALE);
     /* The original indexes the pair table with a byte offset. */
     direction *= 8;
-    cell_base = *(const long *)(const void *)(g_FtObservedAbsoluteData_0049A050 + direction + 4) + (long)state->position_z / 256;
+    cell_base = *(const long *)(const void *)(g_scene_view_direction_cell_offsets + direction + 4) + (long)state->position_z / 256;
     cell_base += FT_SPATIAL_ROWS[1];
     cell_base *= g_world_spatial_grid_width;
     cell_base += (long)state->position_x / 256;
-    cell_base += *(const long *)(const void *)(g_FtObservedAbsoluteData_0049A050 + direction);
+    cell_base += *(const long *)(const void *)(g_scene_view_direction_cell_offsets + direction);
     cell_base += FT_SPATIAL_ROWS[2];
     cell_heads = (FtSpatialObject **)(uintptr_t)g_world_spatial_cell_heads + cell_base;
     ring_index = 3;
@@ -2806,8 +2955,8 @@ long __cdecl ft_scene_collect_nearby_world_spatial_objects(void)
 
 #define FT_VIEW_DIRECTION_SCALE 0.01
 #define FT_VIEW_ANGLE_SCALE 0.0017453292519943333
-#define FT_VIEW_ROWS ((const long *)(const void *)g_FtObservedAbsoluteData_00499F98)
-#define FT_VIEW_DIRECTION_PAIRS ((const long *)(const void *)g_FtObservedAbsoluteData_0049A050)
+#define FT_VIEW_ROWS ((const long *)(const void *)g_scene_view_window_rows)
+#define FT_VIEW_DIRECTION_PAIRS ((const long *)(const void *)g_scene_view_direction_cell_offsets)
 
 /* Retain the span reloads observed in the ASM; only this field uses a
  * view to prevent MSVC from reusing the initial snapshot. */
@@ -3103,24 +3252,13 @@ long __cdecl ft_scene_build_world_renderer_view_transform(void)
 
 #define FT_VIEW_DIRECTION_SCALE 0.01
 #define FT_VIEW_ANGLE_SCALE 0.0017453292519943333
-#define FT_VIEW_ROWS ((const long *)(const void *)g_FtObservedAbsoluteData_00499F98)
-#define FT_VIEW_DIRECTION_PAIRS ((const long *)(const void *)g_FtObservedAbsoluteData_0049A050)
+#define FT_VIEW_ROWS ((const long *)(const void *)g_scene_view_window_rows)
+#define FT_VIEW_DIRECTION_PAIRS ((const long *)(const void *)g_scene_view_direction_cell_offsets)
 
 #define FT_VISIBLE_STATE ((FtWorldRendererViewTransformState *)(uintptr_t)g_world_renderer_state)
-#define FT_VISIBLE_LONG(base,offset) (*(long *)(void *)((base)+(offset)))
-#define FT_VISIBLE_CACHE_MIN_X FT_VISIBLE_LONG(g_FtObservedAbsoluteData_0050DD70,24)
-#define FT_VISIBLE_CACHE_MAX_X FT_VISIBLE_LONG(g_FtObservedAbsoluteData_0050DD60,8)
-#define FT_VISIBLE_CACHE_MIN_Y g_FtObservedAbsoluteData_0050DD2C
-#define FT_VISIBLE_CACHE_MAX_Y g_FtObservedAbsoluteData_004CDC24
-#define FT_VISIBLE_CACHE_SCALE_X FT_VISIBLE_LONG(g_FtObservedAbsoluteData_0050DD90,20)
-#define FT_VISIBLE_CACHE_SCALE_Y g_FtObservedAbsoluteData_004CDC20
-#define FT_VISIBLE_DIRTY FT_VISIBLE_LONG(g_FtObservedAbsoluteData_0049C9B8,0)
 #define FT_VISIBLE_DENOMINATOR_SCALE (-256.0)
 #define FT_VISIBLE_CORNER_SCALE 1000.0
 #define FT_VISIBLE_NORMAL_SCALE 262144.0f
-#define FT_VISIBLE_NORMALS ((float *)(void *)(g_FtObservedAbsoluteData_004CDC88+24))
-#define FT_VISIBLE_POINT ((float *)(void *)(g_FtObservedAbsoluteData_004CDC88 + 72))
-#define FT_VISIBLE_ROTATION ((float *)(void *)g_FtObservedAbsoluteData_004CDCE8)
 
 
 /* Origine : 0x004495A0 BuildWorldRendererVisiblePrimitiveList. */
@@ -3149,7 +3287,7 @@ long __cdecl ft_scene_build_world_renderer_visible_primitive_list(void)
     long *plane, tx, ty, tz, remaining, radius, accumulator, plane_value;
     long corner, next_corner, vector;
     /* These two phases use the same original stack range. */
-    union {
+    union FtSceneViewPlaneScratch {
         float corners[4][3];
         /* Four plane records and the three coordinates of the fifth vector. */
         long planes[19];
@@ -3345,26 +3483,26 @@ long __cdecl ft_scene_build_world_renderer_visible_primitive_list(void)
     state=FT_VISIBLE_STATE;
     center_x=state->projection_center_x;
     left_fixed=g_FtRendererClipMinimumXFixed-(center_x<<8);
-    if(FT_VISIBLE_CACHE_MIN_X != left_fixed ||
-       FT_VISIBLE_CACHE_MAX_X!=g_FtRendererClipMaximumXFixed-(center_x<<8) ||
-       FT_VISIBLE_CACHE_MIN_Y!=g_FtRendererClipMinimumYFixed-(FT_VISIBLE_STATE->projection_center_y<<8) ||
-       FT_VISIBLE_CACHE_MAX_Y!=g_FtRendererClipMaximumYFixed-(FT_VISIBLE_STATE->projection_center_y<<8) ||
-       FT_VISIBLE_STATE->projection_scale_x != FT_VISIBLE_CACHE_SCALE_X ||
-       FT_VISIBLE_CACHE_SCALE_Y!=FT_VISIBLE_STATE->projection_scale_y ||
-       FT_VISIBLE_DIRTY==1) {
-        FT_VISIBLE_DIRTY=0;
-        FT_VISIBLE_CACHE_MIN_X=left_fixed;
-        FT_VISIBLE_CACHE_MAX_X=g_FtRendererClipMaximumXFixed-(center_x<<8);
+    if(s_view_cache_clip_min_x != left_fixed ||
+       s_view_cache_clip_max_x!=g_FtRendererClipMaximumXFixed-(center_x<<8) ||
+       s_view_cache_clip_min_y!=g_FtRendererClipMinimumYFixed-(FT_VISIBLE_STATE->projection_center_y<<8) ||
+       s_view_cache_clip_max_y!=g_FtRendererClipMaximumYFixed-(FT_VISIBLE_STATE->projection_center_y<<8) ||
+       FT_VISIBLE_STATE->projection_scale_x != s_view_cache_scale_x ||
+       s_view_cache_scale_y!=FT_VISIBLE_STATE->projection_scale_y ||
+       g_scene_view_planes_dirty==1) {
+        g_scene_view_planes_dirty=0;
+        s_view_cache_clip_min_x=left_fixed;
+        s_view_cache_clip_max_x=g_FtRendererClipMaximumXFixed-(center_x<<8);
         center_y=FT_VISIBLE_STATE->projection_center_y;
-        FT_VISIBLE_CACHE_MIN_Y=g_FtRendererClipMinimumYFixed-(center_y<<8);
-        FT_VISIBLE_CACHE_MAX_Y=g_FtRendererClipMaximumYFixed-(center_y<<8);
-        FT_VISIBLE_CACHE_SCALE_X=FT_VISIBLE_STATE->projection_scale_x;
-        FT_VISIBLE_CACHE_SCALE_Y=FT_VISIBLE_STATE->projection_scale_y;
+        s_view_cache_clip_min_y=g_FtRendererClipMinimumYFixed-(center_y<<8);
+        s_view_cache_clip_max_y=g_FtRendererClipMaximumYFixed-(center_y<<8);
+        s_view_cache_scale_x=FT_VISIBLE_STATE->projection_scale_x;
+        s_view_cache_scale_y=FT_VISIBLE_STATE->projection_scale_y;
         /* The original multiplies by the corner scale before dividing, and
          * converts each float corner once per store (float locals). */
-        denominator_x=(double)FT_VISIBLE_CACHE_SCALE_X*FT_VISIBLE_DENOMINATOR_SCALE;
+        denominator_x=(double)s_view_cache_scale_x*FT_VISIBLE_DENOMINATOR_SCALE;
         left=((double)(((-1-center_x)<<8)+g_FtRendererClipMinimumXFixed)*FT_VISIBLE_CORNER_SCALE)/denominator_x;
-        denominator_y=(double)FT_VISIBLE_CACHE_SCALE_Y*FT_VISIBLE_DENOMINATOR_SCALE;
+        denominator_y=(double)s_view_cache_scale_y*FT_VISIBLE_DENOMINATOR_SCALE;
         right=((double)(((1-center_x)<<8)+g_FtRendererClipMaximumXFixed)*FT_VISIBLE_CORNER_SCALE)/denominator_x;
         top=((double)(((-1-center_y)<<8)+g_FtRendererClipMinimumYFixed)*FT_VISIBLE_CORNER_SCALE)/denominator_y;
         bottom=((double)(((1-center_y)<<8)+g_FtRendererClipMaximumYFixed)*FT_VISIBLE_CORNER_SCALE)/denominator_y;
@@ -3382,23 +3520,23 @@ long __cdecl ft_scene_build_world_renderer_visible_primitive_list(void)
         corner=0;
         scratch.corners[3][2]=1000.0f;
         /* One shared index advances the corner and normal streams.
-         * With corner=1, FT_VISIBLE_NORMALS[corner*3-3] starts at 004CDCA0. */
+         * With corner=1, s_view_plane_vectors[corner*3-3] is the first normal (0x004CDCA0). */
         do {
             ++corner;
             next_corner=corner&3;
-            FT_VISIBLE_NORMALS[corner*3-3]=scratch.corners[next_corner][2]*scratch.corners[corner-1][1]-
+            s_view_plane_vectors[corner*3-3]=scratch.corners[next_corner][2]*scratch.corners[corner-1][1]-
                 scratch.corners[next_corner][1]*scratch.corners[corner-1][2];
-            FT_VISIBLE_NORMALS[corner*3-2]=scratch.corners[next_corner][0]*scratch.corners[corner-1][2]-
+            s_view_plane_vectors[corner*3-2]=scratch.corners[next_corner][0]*scratch.corners[corner-1][2]-
                 scratch.corners[next_corner][2]*scratch.corners[corner-1][0];
-            FT_VISIBLE_NORMALS[corner*3-1]=scratch.corners[next_corner][1]*scratch.corners[corner-1][0]-
+            s_view_plane_vectors[corner*3-1]=scratch.corners[next_corner][1]*scratch.corners[corner-1][0]-
                 scratch.corners[next_corner][0]*scratch.corners[corner-1][1];
-            length=(float)sqrt(FT_VISIBLE_NORMALS[corner*3-1]*FT_VISIBLE_NORMALS[corner*3-1]+
-                FT_VISIBLE_NORMALS[corner*3-2]*FT_VISIBLE_NORMALS[corner*3-2]+
-                FT_VISIBLE_NORMALS[corner*3-3]*FT_VISIBLE_NORMALS[corner*3-3]);
+            length=(float)sqrt(s_view_plane_vectors[corner*3-1]*s_view_plane_vectors[corner*3-1]+
+                s_view_plane_vectors[corner*3-2]*s_view_plane_vectors[corner*3-2]+
+                s_view_plane_vectors[corner*3-3]*s_view_plane_vectors[corner*3-3]);
             /* No zero-length guard appears in the original. */
-            FT_VISIBLE_NORMALS[corner*3-3]=(float)(FT_VISIBLE_NORMALS[corner*3-3]/length*FT_VISIBLE_NORMAL_SCALE);
-            FT_VISIBLE_NORMALS[corner*3-2]=(float)(FT_VISIBLE_NORMALS[corner*3-2]/length*FT_VISIBLE_NORMAL_SCALE);
-            FT_VISIBLE_NORMALS[corner*3-1]=(float)(FT_VISIBLE_NORMALS[corner*3-1]/length*FT_VISIBLE_NORMAL_SCALE);
+            s_view_plane_vectors[corner*3-3]=(float)(s_view_plane_vectors[corner*3-3]/length*FT_VISIBLE_NORMAL_SCALE);
+            s_view_plane_vectors[corner*3-2]=(float)(s_view_plane_vectors[corner*3-2]/length*FT_VISIBLE_NORMAL_SCALE);
+            s_view_plane_vectors[corner*3-1]=(float)(s_view_plane_vectors[corner*3-1]/length*FT_VISIBLE_NORMAL_SCALE);
         } while(corner < 4);
     }
 
@@ -3413,19 +3551,19 @@ long __cdecl ft_scene_build_world_renderer_visible_primitive_list(void)
     cosine_roll=(float)cos(roll);
     sine_pitch_sine_yaw=(float)(sine_pitch * sine_yaw);
     sine_roll=sin(roll);
-    FT_VISIBLE_ROTATION[0]=(float)(cosine_roll*cosine_yaw+sine_pitch_sine_yaw*sine_roll);
-    FT_VISIBLE_ROTATION[1]=(float)(cosine_roll*sine_pitch_sine_yaw-cosine_yaw*sine_roll);
-    FT_VISIBLE_ROTATION[2]=sine_pitch_sine_yaw;
-    FT_VISIBLE_ROTATION[3]=(float)(cosine_pitch * sine_roll);
-    FT_VISIBLE_ROTATION[4]=(float)(cosine_roll*cosine_pitch);
-    FT_VISIBLE_ROTATION[5]=(float)-sine_pitch;
-    FT_VISIBLE_ROTATION[6]=(float)(sine_roll*(sine_pitch*cosine_yaw)-cosine_roll*sine_yaw);
-    FT_VISIBLE_ROTATION[7]=(float)(sine_yaw*sine_roll+cosine_roll*(sine_pitch*cosine_yaw));
-    FT_VISIBLE_POINT[0]=0.0f;
-    FT_VISIBLE_ROTATION[8]=(float)(cosine_pitch*cosine_yaw);
-    FT_VISIBLE_POINT[1]=0.0f;
-    FT_VISIBLE_POINT[2]=0.0f;
-    normal=FT_VISIBLE_NORMALS;
+    s_view_rotation[0]=(float)(cosine_roll*cosine_yaw+sine_pitch_sine_yaw*sine_roll);
+    s_view_rotation[1]=(float)(cosine_roll*sine_pitch_sine_yaw-cosine_yaw*sine_roll);
+    s_view_rotation[2]=sine_pitch_sine_yaw;
+    s_view_rotation[3]=(float)(cosine_pitch * sine_roll);
+    s_view_rotation[4]=(float)(cosine_roll*cosine_pitch);
+    s_view_rotation[5]=(float)-sine_pitch;
+    s_view_rotation[6]=(float)(sine_roll*(sine_pitch*cosine_yaw)-cosine_roll*sine_yaw);
+    s_view_rotation[7]=(float)(sine_yaw*sine_roll+cosine_roll*(sine_pitch*cosine_yaw));
+    s_view_plane_vectors[12 + 0]=0.0f;
+    s_view_rotation[8]=(float)(cosine_pitch*cosine_yaw);
+    s_view_plane_vectors[12 + 1]=0.0f;
+    s_view_plane_vectors[12 + 2]=0.0f;
+    normal=s_view_plane_vectors;
     normal_z=normal + 2;
     /* Rotate four plane normals and the point (fifth vector) into the
      * indexed local plane records; the state reloads after each __ftol
@@ -3433,14 +3571,14 @@ long __cdecl ft_scene_build_world_renderer_visible_primitive_list(void)
     vector=0;
     do {
         scratch.planes[vector*4]=(long)(normal_z[0]*sine_pitch_sine_yaw+
-            normal_z[-1]*FT_VISIBLE_ROTATION[1]+normal_z[-2]*FT_VISIBLE_ROTATION[0]);
-        scratch.planes[vector*4+1]=(long)(normal_z[-2]*FT_VISIBLE_ROTATION[3]+
-            normal_z[-1]*FT_VISIBLE_ROTATION[4]+normal_z[0]*FT_VISIBLE_ROTATION[5]);
-        scratch.planes[vector*4+2]=(long)(normal_z[0]*FT_VISIBLE_ROTATION[8]+
-            normal_z[-1]*FT_VISIBLE_ROTATION[7]+normal_z[-2]*FT_VISIBLE_ROTATION[6]);
+            normal_z[-1]*s_view_rotation[1]+normal_z[-2]*s_view_rotation[0]);
+        scratch.planes[vector*4+1]=(long)(normal_z[-2]*s_view_rotation[3]+
+            normal_z[-1]*s_view_rotation[4]+normal_z[0]*s_view_rotation[5]);
+        scratch.planes[vector*4+2]=(long)(normal_z[0]*s_view_rotation[8]+
+            normal_z[-1]*s_view_rotation[7]+normal_z[-2]*s_view_rotation[6]);
         vector++;
         normal_z += 3;
-    } while(normal_z<FT_VISIBLE_NORMALS+17);
+    } while(normal_z<s_view_plane_vectors+17);
     tx=(long)(FT_VISIBLE_STATE->position_x-(double)scratch.planes[16]);
     ty=(long)(FT_VISIBLE_STATE->position_y-(double)scratch.planes[17]);
     tz=(long)(*z_pointer-(double)scratch.planes[18]);
@@ -3487,15 +3625,6 @@ long __cdecl ft_scene_build_world_renderer_visible_primitive_list(void)
 
 /* Keep the distinct state reloads present around the CRT conversions. */
 #define FT_POLYGON_STATE ((FtPolygonRendererState *)(uintptr_t)(*(const FtAddress32 *)(const void *)&g_world_renderer_state))
-#define FT_POLYGON_MATRIX ((float *)(void *)g_FtObservedAbsoluteData_004CDCE8)
-#define FT_POLYGON_FIXED g_FtObservedAbsoluteData_004CDC60
-#define FT_POLYGON_LONG(owner,offset) (*(long *)(void *)((owner)+(offset)))
-#define FT_POLYGON_CENTER_X g_FtObservedAbsoluteData_004CDBBC
-#define FT_POLYGON_CENTER_Y g_FtObservedAbsoluteData_004CDBE8
-#define FT_POLYGON_TRANSLATION_X FT_POLYGON_LONG(g_FtObservedAbsoluteData_0050DD90,56)
-#define FT_POLYGON_TRANSLATION_Y FT_POLYGON_LONG(g_FtObservedAbsoluteData_0050DDE0,0)
-#define FT_POLYGON_DEPTH_BIAS FT_POLYGON_LONG(g_FtObservedAbsoluteData_0050DDE0,28)
-#define FT_POLYGON_TRANSLATION_Z FT_POLYGON_LONG(g_FtObservedAbsoluteData_0050DDE0,36)
 
 /* Origine : 0x00449FA0 BuildWorldRendererPolygonCommands. */
 /* Parameters: none. No return value.
@@ -3533,13 +3662,13 @@ void __cdecl ft_scene_build_world_renderer_polygon_commands(void)
     }
     state=FT_POLYGON_STATE;
     state->vertex_count=0;
-    FT_POLYGON_DEPTH_BIAS=state->depth_bias<<2;
+    s_view_depth_bias=state->depth_bias<<2;
     pitch=state->angle_x*(-0.0017453292519943333);
     center_x=state->center_x;
-    FT_POLYGON_CENTER_X=center_x<<8;
+    s_view_center_x_fixed8=center_x<<8;
     cp=cos(pitch);
     center_y=state->center_y;
-    FT_POLYGON_CENTER_Y=center_y<<8;
+    s_view_center_y_fixed8=center_y<<8;
     yaw=state->angle_y*(-0.0017453292519943333);
     /* Capture roll before yaw's trig uses for the measured x87 lifetimes. */
     roll=state->angle_z*(-0.0017453292519943333);
@@ -3552,25 +3681,25 @@ void __cdecl ft_scene_build_world_renderer_polygon_commands(void)
     scale_x=(float)((double)-initial_scale_x * *projection_scale*1024.0);
     scale_y=(float)((double)-state->scale_y*1024.0);
     /* These single-precision intermediates are explicit stores in the ASM. */
-    FT_POLYGON_MATRIX[0]=(float)((cr*cy-sp_sy*sr)*scale_x);
+    s_view_rotation[0]=(float)((cr*cy-sp_sy*sr)*scale_x);
     sp_cy=(float)(sp*cy);
-    FT_POLYGON_MATRIX[1]=(float)(-(scale_x*cp*sr));
-    FT_POLYGON_MATRIX[2]=(float)((cr*sy+(sp*cy)*sr)*scale_x);
-    FT_POLYGON_MATRIX[3]=(float)((cy*sr+sp_sy*cr)*scale_y);
-    FT_POLYGON_MATRIX[4]=(float)(scale_y*cp*cr);
-    FT_POLYGON_MATRIX[6]=(float)(-(sy*cp)*262144.0);
-    FT_POLYGON_MATRIX[7]=(float)(sp*262144.0);
-    FT_POLYGON_MATRIX[5]=(float)((sr*sy-sp_cy*cr)*scale_y);
-    FT_POLYGON_MATRIX[8]=(float)(cy*cp*262144.0);
-    FT_POLYGON_FIXED[0]=(long)FT_POLYGON_MATRIX[0];
-    FT_POLYGON_FIXED[1]=(long)FT_POLYGON_MATRIX[1];
-    FT_POLYGON_FIXED[2]=(long)FT_POLYGON_MATRIX[2];
-    FT_POLYGON_FIXED[3]=(long)FT_POLYGON_MATRIX[3];
-    FT_POLYGON_FIXED[4]=(long)FT_POLYGON_MATRIX[4];
-    FT_POLYGON_FIXED[5]=(long)FT_POLYGON_MATRIX[5];
-    FT_POLYGON_FIXED[6]=(long)FT_POLYGON_MATRIX[6];
-    FT_POLYGON_FIXED[7]=(long)FT_POLYGON_MATRIX[7];
-    FT_POLYGON_FIXED[8]=(long)FT_POLYGON_MATRIX[8];
+    s_view_rotation[1]=(float)(-(scale_x*cp*sr));
+    s_view_rotation[2]=(float)((cr*sy+(sp*cy)*sr)*scale_x);
+    s_view_rotation[3]=(float)((cy*sr+sp_sy*cr)*scale_y);
+    s_view_rotation[4]=(float)(scale_y*cp*cr);
+    s_view_rotation[6]=(float)(-(sy*cp)*262144.0);
+    s_view_rotation[7]=(float)(sp*262144.0);
+    s_view_rotation[5]=(float)((sr*sy-sp_cy*cr)*scale_y);
+    s_view_rotation[8]=(float)(cy*cp*262144.0);
+    s_view_fixed_matrix[0]=(long)s_view_rotation[0];
+    s_view_fixed_matrix[1]=(long)s_view_rotation[1];
+    s_view_fixed_matrix[2]=(long)s_view_rotation[2];
+    s_view_fixed_matrix[3]=(long)s_view_rotation[3];
+    s_view_fixed_matrix[4]=(long)s_view_rotation[4];
+    s_view_fixed_matrix[5]=(long)s_view_rotation[5];
+    s_view_fixed_matrix[6]=(long)s_view_rotation[6];
+    s_view_fixed_matrix[7]=(long)s_view_rotation[7];
+    s_view_fixed_matrix[8]=(long)s_view_rotation[8];
     integer_x=(long)FT_POLYGON_STATE->position_x;
     fraction_x=(long)((FT_POLYGON_STATE->position_x-(double)integer_x)*4096.0);
     integer_y=(long)FT_POLYGON_STATE->position_y;
@@ -3578,9 +3707,9 @@ void __cdecl ft_scene_build_world_renderer_polygon_commands(void)
     integer_z=(long)FT_POLYGON_STATE->position_z;
     fraction_z=(long)((FT_POLYGON_STATE->position_z-(double)integer_z)*4096.0);
     /* /4096 is signed truncation; replacing it with >>12 changes negatives. */
-    FT_POLYGON_TRANSLATION_X=(fraction_x*FT_POLYGON_FIXED[0]+fraction_z*FT_POLYGON_FIXED[2]+fraction_y*FT_POLYGON_FIXED[1])/4096;
-    FT_POLYGON_TRANSLATION_Y=(fraction_x*FT_POLYGON_FIXED[3]+fraction_z*FT_POLYGON_FIXED[5]+fraction_y*FT_POLYGON_FIXED[4])/4096;
-    FT_POLYGON_TRANSLATION_Z=(fraction_x*FT_POLYGON_FIXED[6]+fraction_z*FT_POLYGON_FIXED[8]+fraction_y*FT_POLYGON_FIXED[7])/4096;
+    s_view_translation_x=(fraction_x*s_view_fixed_matrix[0]+fraction_z*s_view_fixed_matrix[2]+fraction_y*s_view_fixed_matrix[1])/4096;
+    s_view_translation_y=(fraction_x*s_view_fixed_matrix[3]+fraction_z*s_view_fixed_matrix[5]+fraction_y*s_view_fixed_matrix[4])/4096;
+    s_view_translation_z=(fraction_x*s_view_fixed_matrix[6]+fraction_z*s_view_fixed_matrix[8]+fraction_y*s_view_fixed_matrix[7])/4096;
     object_index=0;
     if(0 < FT_POLYGON_STATE->object_count) {
         command_offset=0;
@@ -3611,14 +3740,14 @@ void __cdecl ft_scene_build_world_renderer_polygon_commands(void)
                         vy -= (mesh[mesh_index]);
                         vz=mesh[mesh_index+1]+dz;
                         mesh_index += 2;
-                        x_numerator=vx*FT_POLYGON_FIXED[0]+vz*FT_POLYGON_FIXED[2]+vy*FT_POLYGON_FIXED[1]-FT_POLYGON_TRANSLATION_X;
-                        y_numerator=vx*FT_POLYGON_FIXED[3]+vz*FT_POLYGON_FIXED[5]+vy*FT_POLYGON_FIXED[4]-FT_POLYGON_TRANSLATION_Y;
-                        depth=FT_POLYGON_DEPTH_BIAS+((vx*FT_POLYGON_FIXED[6]+vz*FT_POLYGON_FIXED[8]+vy*FT_POLYGON_FIXED[7]-FT_POLYGON_TRANSLATION_Z)>>16);
-                        if(depth < FT_POLYGON_DEPTH_BIAS) depth=FT_POLYGON_DEPTH_BIAS;
+                        x_numerator=vx*s_view_fixed_matrix[0]+vz*s_view_fixed_matrix[2]+vy*s_view_fixed_matrix[1]-s_view_translation_x;
+                        y_numerator=vx*s_view_fixed_matrix[3]+vz*s_view_fixed_matrix[5]+vy*s_view_fixed_matrix[4]-s_view_translation_y;
+                        depth=s_view_depth_bias+((vx*s_view_fixed_matrix[6]+vz*s_view_fixed_matrix[8]+vy*s_view_fixed_matrix[7]-s_view_translation_z)>>16);
+                        if(depth < s_view_depth_bias) depth=s_view_depth_bias;
                         vertex += 3;
-                        vertex[-3]=FT_POLYGON_CENTER_X+x_numerator/depth;
+                        vertex[-3]=s_view_center_x_fixed8+x_numerator/depth;
                         vertex[-1]=depth;
-                        vertex[-2]=FT_POLYGON_CENTER_Y+y_numerator/depth;
+                        vertex[-2]=s_view_center_y_fixed8+y_numerator/depth;
                         --remaining;
                     } while(remaining!=0);
                 }
@@ -3636,15 +3765,6 @@ void __cdecl ft_scene_build_world_renderer_polygon_commands(void)
  */
 
 #define FT_BATCH_STATE ((FtPolygonBatchState *)(uintptr_t)g_world_renderer_state)
-#define FT_BATCH_MATRIX ((float *)(void *)g_FtObservedAbsoluteData_004CDCE8)
-#define FT_BATCH_FIXED g_FtObservedAbsoluteData_004CDC60
-#define FT_BATCH_LONG(owner,offset) (*(long *)(void *)((owner)+(offset)))
-#define FT_BATCH_CENTER_X g_FtObservedAbsoluteData_004CDBBC
-#define FT_BATCH_CENTER_Y g_FtObservedAbsoluteData_004CDBE8
-#define FT_BATCH_TRANSLATION_X FT_BATCH_LONG(g_FtObservedAbsoluteData_0050DD90,56)
-#define FT_BATCH_TRANSLATION_Y FT_BATCH_LONG(g_FtObservedAbsoluteData_0050DDE0,0)
-#define FT_BATCH_DEPTH_BIAS FT_BATCH_LONG(g_FtObservedAbsoluteData_0050DDE0,28)
-#define FT_BATCH_TRANSLATION_Z FT_BATCH_LONG(g_FtObservedAbsoluteData_0050DDE0,36)
 
 #define FT_BATCH_SINGLE(value) (value)
 
@@ -3673,12 +3793,12 @@ long __cdecl ft_scene_process_world_renderer_polygon_batch(void)
     state=FT_BATCH_STATE;
     depth=state->depth_bias<<2;
     state->vertex_count=0;
-    FT_BATCH_DEPTH_BIAS=depth;
+    s_view_depth_bias=depth;
     center_x=state->center_x;
     pitch=state->angle_x*(-0.0017453292519943333);
-    FT_BATCH_CENTER_X=center_x<<8;
+    s_view_center_x_fixed8=center_x<<8;
     cp=cos(pitch);
-    FT_BATCH_CENTER_Y=state->center_y<<8;
+    s_view_center_y_fixed8=state->center_y<<8;
     yaw=state->angle_y * (-0.0017453292519943333);
     cy=cos(yaw);
     roll=state->angle_z*(-0.0017453292519943333);
@@ -3691,26 +3811,26 @@ long __cdecl ft_scene_process_world_renderer_polygon_batch(void)
     scale_x=(float)((double)-state->scale_x*state->projection_scale*256.0);
     scale_y=(float)((double)-state->scale_y*256.0);
     /* These single-precision intermediates are explicit stores in the ASM. */
-    FT_BATCH_MATRIX[0]=(float)((cr*cy-sp_sy*sr)*FT_BATCH_SINGLE(scale_x));
-    FT_BATCH_MATRIX[1]=(float)(-(FT_BATCH_SINGLE(scale_x)*cp*sr));
+    s_view_rotation[0]=(float)((cr*cy-sp_sy*sr)*FT_BATCH_SINGLE(scale_x));
+    s_view_rotation[1]=(float)(-(FT_BATCH_SINGLE(scale_x)*cp*sr));
     sp_cy=(float)(sp*cy);
-    FT_BATCH_MATRIX[2]=(float)((cr*sy+sp_cy*sr)*FT_BATCH_SINGLE(scale_x));
-    FT_BATCH_MATRIX[3]=(float)((cy*sr+cr*sp_sy)*FT_BATCH_SINGLE(scale_y));
-    FT_BATCH_MATRIX[4]=(float)(FT_BATCH_SINGLE(scale_y)*cp*cr);
-    FT_BATCH_MATRIX[6]=(float)((-(cp * sy))*262144.0);
-    FT_BATCH_MATRIX[5]=(float)((sr*sy-cr*sp_cy)*FT_BATCH_SINGLE(scale_y));
+    s_view_rotation[2]=(float)((cr*sy+sp_cy*sr)*FT_BATCH_SINGLE(scale_x));
+    s_view_rotation[3]=(float)((cy*sr+cr*sp_sy)*FT_BATCH_SINGLE(scale_y));
+    s_view_rotation[4]=(float)(FT_BATCH_SINGLE(scale_y)*cp*cr);
+    s_view_rotation[6]=(float)((-(cp * sy))*262144.0);
+    s_view_rotation[5]=(float)((sr*sy-cr*sp_cy)*FT_BATCH_SINGLE(scale_y));
     /* Keep this independent row after the scaled rows for its x87 lifetime. */
-    FT_BATCH_MATRIX[7]=(float)(sp*262144.0);
-    FT_BATCH_MATRIX[8]=(float)(cp*cy*262144.0);
-    FT_BATCH_FIXED[0]=(long)FT_BATCH_MATRIX[0];
-    FT_BATCH_FIXED[1]=(long)FT_BATCH_MATRIX[1];
-    FT_BATCH_FIXED[2]=(long)FT_BATCH_MATRIX[2];
-    FT_BATCH_FIXED[3]=(long)FT_BATCH_MATRIX[3];
-    FT_BATCH_FIXED[4]=(long)FT_BATCH_MATRIX[4];
-    FT_BATCH_FIXED[5]=(long)FT_BATCH_MATRIX[5];
-    FT_BATCH_FIXED[6]=(long)FT_BATCH_MATRIX[6];
-    FT_BATCH_FIXED[7]=(long)FT_BATCH_MATRIX[7];
-    FT_BATCH_FIXED[8]=(long)FT_BATCH_MATRIX[8];
+    s_view_rotation[7]=(float)(sp*262144.0);
+    s_view_rotation[8]=(float)(cp*cy*262144.0);
+    s_view_fixed_matrix[0]=(long)s_view_rotation[0];
+    s_view_fixed_matrix[1]=(long)s_view_rotation[1];
+    s_view_fixed_matrix[2]=(long)s_view_rotation[2];
+    s_view_fixed_matrix[3]=(long)s_view_rotation[3];
+    s_view_fixed_matrix[4]=(long)s_view_rotation[4];
+    s_view_fixed_matrix[5]=(long)s_view_rotation[5];
+    s_view_fixed_matrix[6]=(long)s_view_rotation[6];
+    s_view_fixed_matrix[7]=(long)s_view_rotation[7];
+    s_view_fixed_matrix[8]=(long)s_view_rotation[8];
     integer_x=(long)FT_BATCH_STATE->position_x;
     fraction_x=(long)((FT_BATCH_STATE->position_x-(double)integer_x)*4096.0);
     integer_y=(int)FT_BATCH_STATE->position_y;
@@ -3718,9 +3838,9 @@ long __cdecl ft_scene_process_world_renderer_polygon_batch(void)
     integer_z=(long)FT_BATCH_STATE->position_z;
     fraction_z=(long)((FT_BATCH_STATE->position_z-(double)integer_z)*4096.0);
     /* /4096 is signed truncation; replacing it with >>12 changes negatives. */
-    FT_BATCH_TRANSLATION_X=(fraction_z*FT_BATCH_FIXED[2]+fraction_y*FT_BATCH_FIXED[1]+fraction_x*FT_BATCH_FIXED[0])/4096;
-    FT_BATCH_TRANSLATION_Y=(fraction_z*FT_BATCH_FIXED[5]+fraction_y*FT_BATCH_FIXED[4]+fraction_x*FT_BATCH_FIXED[3])/4096;
-    FT_BATCH_TRANSLATION_Z=(fraction_z*FT_BATCH_FIXED[8]+fraction_y*FT_BATCH_FIXED[7]+fraction_x*FT_BATCH_FIXED[6])/4096;
+    s_view_translation_x=(fraction_z*s_view_fixed_matrix[2]+fraction_y*s_view_fixed_matrix[1]+fraction_x*s_view_fixed_matrix[0])/4096;
+    s_view_translation_y=(fraction_z*s_view_fixed_matrix[5]+fraction_y*s_view_fixed_matrix[4]+fraction_x*s_view_fixed_matrix[3])/4096;
+    s_view_translation_z=(fraction_z*s_view_fixed_matrix[8]+fraction_y*s_view_fixed_matrix[7]+fraction_x*s_view_fixed_matrix[6])/4096;
     object_index=0;
     if(FT_BATCH_STATE->object_count > 0) {
         command_offset=0;
@@ -3753,19 +3873,19 @@ long __cdecl ft_scene_process_world_renderer_polygon_batch(void)
                         mesh_index++;
                         ++mesh_index;
                         vz=dz+mesh[mesh_index-1];
-                        y_numerator=vz*FT_BATCH_FIXED[5]+vy*FT_BATCH_FIXED[4]+vx*FT_BATCH_FIXED[3]-FT_BATCH_TRANSLATION_Y;
-                        x_numerator=vz*FT_BATCH_FIXED[2]+vy*FT_BATCH_FIXED[1]+vx*FT_BATCH_FIXED[0]-FT_BATCH_TRANSLATION_X;
-                        depth=FT_BATCH_DEPTH_BIAS+((vz*FT_BATCH_FIXED[8]+vy*FT_BATCH_FIXED[7]+vx*FT_BATCH_FIXED[6]-FT_BATCH_TRANSLATION_Z)>>16);
-                        if(FT_BATCH_DEPTH_BIAS > depth) depth=FT_BATCH_DEPTH_BIAS;
+                        y_numerator=vz*s_view_fixed_matrix[5]+vy*s_view_fixed_matrix[4]+vx*s_view_fixed_matrix[3]-s_view_translation_y;
+                        x_numerator=vz*s_view_fixed_matrix[2]+vy*s_view_fixed_matrix[1]+vx*s_view_fixed_matrix[0]-s_view_translation_x;
+                        depth=s_view_depth_bias+((vz*s_view_fixed_matrix[8]+vy*s_view_fixed_matrix[7]+vx*s_view_fixed_matrix[6]-s_view_translation_z)>>16);
+                        if(s_view_depth_bias > depth) depth=s_view_depth_bias;
                         /* Consume the numerators before their stores, so DEC
                          * follows the second IDIV and supplies the loop flags. */
                         x_numerator /= depth;
                         vertex += 3;
-                        vertex[-3]=FT_BATCH_CENTER_X+x_numerator*4;
+                        vertex[-3]=s_view_center_x_fixed8+x_numerator*4;
                         y_numerator /= depth;
                         --remaining;
                         vertex[-1]=depth;
-                        vertex[-2]=FT_BATCH_CENTER_Y+y_numerator*4;
+                        vertex[-2]=s_view_center_y_fixed8+y_numerator*4;
                     } while(0 != remaining);
                 }
             }
@@ -3777,15 +3897,6 @@ long __cdecl ft_scene_process_world_renderer_polygon_batch(void)
     return 0;
 }
 
-#define FT_VARIANT_FIXED g_FtObservedAbsoluteData_004CDC60
-#define FT_VARIANT_PROJECTION ((float *)(void *)g_FtObservedAbsoluteData_004CDCE8)
-#define FT_VARIANT_LONG(owner,offset) (*(long *)(void *)((owner)+(offset)))
-#define FT_VARIANT_TRANSLATION_X FT_VARIANT_LONG(g_FtObservedAbsoluteData_0050DD90,56)
-#define FT_VARIANT_TRANSLATION_Y FT_VARIANT_LONG(g_FtObservedAbsoluteData_0050DDE0,0)
-#define FT_VARIANT_TRANSLATION_Z FT_VARIANT_LONG(g_FtObservedAbsoluteData_0050DDE0,36)
-#define FT_VARIANT_DEPTH_BIAS FT_VARIANT_LONG(g_FtObservedAbsoluteData_0050DDE0,28)
-#define FT_VARIANT_CENTER_X g_FtObservedAbsoluteData_004CDBBC
-#define FT_VARIANT_CENTER_Y g_FtObservedAbsoluteData_004CDBE8
 
 
 /* Origine : 0x0044AA30 TransformWorldRendererPolygonVariantA. */
@@ -3805,7 +3916,7 @@ long __cdecl ft_scene_transform_world_renderer_polygon_variant_a(
     float cp,cy,cr,sy,sp,sr;
     /* The ASM reuses the product slot for the nine fixed coefficients.
      * The union makes these disjoint lifetimes share the same storage. */
-    union { float product; long fixed[9]; } coefficients;
+    union FtScenePolygonCoefficients { float product; long fixed[9]; } coefficients;
     /* Row1 col2 remains in sp, as in the x87 stack; the other slots are stored. */
     float rotation[9];
     /* Keep all nine fixed coefficients in their original stack slots. */
@@ -3814,9 +3925,9 @@ long __cdecl ft_scene_transform_world_renderer_polygon_variant_a(
     long *vertex;
     long vx,vy,vz,x_numerator,y_numerator;
 
-    translation_x=dz*FT_VARIANT_FIXED[2]+dy*FT_VARIANT_FIXED[1]+dx*FT_VARIANT_FIXED[0]-FT_VARIANT_TRANSLATION_X;
-    translation_y=dz*FT_VARIANT_FIXED[5]+dy*FT_VARIANT_FIXED[4]+dx*FT_VARIANT_FIXED[3]-FT_VARIANT_TRANSLATION_Y;
-    translation_z=dz*FT_VARIANT_FIXED[8]+dy*FT_VARIANT_FIXED[7]+dx*FT_VARIANT_FIXED[6]-FT_VARIANT_TRANSLATION_Z;
+    translation_x=dz*s_view_fixed_matrix[2]+dy*s_view_fixed_matrix[1]+dx*s_view_fixed_matrix[0]-s_view_translation_x;
+    translation_y=dz*s_view_fixed_matrix[5]+dy*s_view_fixed_matrix[4]+dx*s_view_fixed_matrix[3]-s_view_translation_y;
+    translation_z=dz*s_view_fixed_matrix[8]+dy*s_view_fixed_matrix[7]+dx*s_view_fixed_matrix[6]-s_view_translation_z;
     angle_x=object->angle_x;
     angle_y=object->angle_y;
     angle_z=object->angle_z;
@@ -3888,15 +3999,15 @@ long __cdecl ft_scene_transform_world_renderer_polygon_variant_a(
     rotation[8]=(float)(cp * cy);
     /* The remaining coefficient is sp itself, held by the original x87 stack.
      * Keep these nine compositions explicit, with their observed sum order. */
-    coefficients.fixed[0]=(long)((rotation[6]*FT_VARIANT_PROJECTION[2]+rotation[3]*FT_VARIANT_PROJECTION[1])+rotation[0]*FT_VARIANT_PROJECTION[0]);
-    coefficients.fixed[1]=(long)((rotation[7]*FT_VARIANT_PROJECTION[2]+rotation[4]*FT_VARIANT_PROJECTION[1])+rotation[1]*FT_VARIANT_PROJECTION[0]);
-    coefficients.fixed[2]=(long)((rotation[8]*FT_VARIANT_PROJECTION[2]+rotation[2]*FT_VARIANT_PROJECTION[0])+FT_VARIANT_PROJECTION[1]*sp);
-    coefficients.fixed[3]=(long)((rotation[6]*FT_VARIANT_PROJECTION[5]+rotation[3]*FT_VARIANT_PROJECTION[4])+rotation[0]*FT_VARIANT_PROJECTION[3]);
-    coefficients.fixed[4]=(long)((rotation[7]*FT_VARIANT_PROJECTION[5]+rotation[1]*FT_VARIANT_PROJECTION[3])+rotation[4]*FT_VARIANT_PROJECTION[4]);
-    coefficients.fixed[5]=(long)((rotation[8]*FT_VARIANT_PROJECTION[5]+rotation[2]*FT_VARIANT_PROJECTION[3])+FT_VARIANT_PROJECTION[4]*sp);
-    coefficients.fixed[6]=(long)((rotation[3]*FT_VARIANT_PROJECTION[7]+rotation[6]*FT_VARIANT_PROJECTION[8])+rotation[0]*FT_VARIANT_PROJECTION[6]);
-    coefficients.fixed[7]=(long)((rotation[1]*FT_VARIANT_PROJECTION[6]+rotation[4]*FT_VARIANT_PROJECTION[7])+rotation[7]*FT_VARIANT_PROJECTION[8]);
-    coefficients.fixed[8]=(long)((rotation[2]*FT_VARIANT_PROJECTION[6]+rotation[8]*FT_VARIANT_PROJECTION[8])+FT_VARIANT_PROJECTION[7]*sp);
+    coefficients.fixed[0]=(long)((rotation[6]*s_view_rotation[2]+rotation[3]*s_view_rotation[1])+rotation[0]*s_view_rotation[0]);
+    coefficients.fixed[1]=(long)((rotation[7]*s_view_rotation[2]+rotation[4]*s_view_rotation[1])+rotation[1]*s_view_rotation[0]);
+    coefficients.fixed[2]=(long)((rotation[8]*s_view_rotation[2]+rotation[2]*s_view_rotation[0])+s_view_rotation[1]*sp);
+    coefficients.fixed[3]=(long)((rotation[6]*s_view_rotation[5]+rotation[3]*s_view_rotation[4])+rotation[0]*s_view_rotation[3]);
+    coefficients.fixed[4]=(long)((rotation[7]*s_view_rotation[5]+rotation[1]*s_view_rotation[3])+rotation[4]*s_view_rotation[4]);
+    coefficients.fixed[5]=(long)((rotation[8]*s_view_rotation[5]+rotation[2]*s_view_rotation[3])+s_view_rotation[4]*sp);
+    coefficients.fixed[6]=(long)((rotation[3]*s_view_rotation[7]+rotation[6]*s_view_rotation[8])+rotation[0]*s_view_rotation[6]);
+    coefficients.fixed[7]=(long)((rotation[1]*s_view_rotation[6]+rotation[4]*s_view_rotation[7])+rotation[7]*s_view_rotation[8]);
+    coefficients.fixed[8]=(long)((rotation[2]*s_view_rotation[6]+rotation[8]*s_view_rotation[8])+s_view_rotation[7]*sp);
     mesh_index=2;
     remaining=mesh[0];
     if(remaining > 0) {
@@ -3917,12 +4028,12 @@ long __cdecl ft_scene_transform_world_renderer_polygon_variant_a(
             y_numerator=translation_y+(vz*coefficients.fixed[5]+vy*coefficients.fixed[4]+vx*coefficients.fixed[3]);
             /* The table offset is dead; its local now carries vertex depth.
              * A separate depth local changes MSVC 4.2's register allocation. */
-            offset_z=FT_VARIANT_DEPTH_BIAS+((vz*coefficients.fixed[8]+vy*coefficients.fixed[7]+vx*coefficients.fixed[6]+translation_z)>>16);
-            if(offset_z < FT_VARIANT_DEPTH_BIAS) offset_z=FT_VARIANT_DEPTH_BIAS;
+            offset_z=s_view_depth_bias+((vz*coefficients.fixed[8]+vy*coefficients.fixed[7]+vx*coefficients.fixed[6]+translation_z)>>16);
+            if(offset_z < s_view_depth_bias) offset_z=s_view_depth_bias;
             vertex += 3;
-            vertex[-3]=FT_VARIANT_CENTER_X+x_numerator/offset_z;
+            vertex[-3]=s_view_center_x_fixed8+x_numerator/offset_z;
             vertex[-1]=offset_z;
-            vertex[-2]=FT_VARIANT_CENTER_Y+y_numerator/offset_z;
+            vertex[-2]=s_view_center_y_fixed8+y_numerator/offset_z;
             --remaining;
         } while(remaining != 0);
     }
@@ -3947,7 +4058,7 @@ long __cdecl ft_scene_transform_world_renderer_polygon_variant_b(
     long offset_x,offset_y,offset_z;
     float cp,cy,cr,sp,sy,sr;
     /* Product and fixed coefficients have disjoint lifetimes in the ASM. */
-    union { float product; long fixed[9]; } coefficients;
+    union FtScenePolygonCoefficients { float product; long fixed[9]; } coefficients;
     /* Row1 col2 remains in sp, as in the x87 stack; the other slots are stored. */
     float rotation[9];
     /* Keep all nine fixed coefficients in their original stack slots. */
@@ -3956,9 +4067,9 @@ long __cdecl ft_scene_transform_world_renderer_polygon_variant_b(
     FtPolygonVariantState *state;
     long vx,vy,vz,x_numerator,y_numerator,depth;
 
-    translation_x=dz*FT_VARIANT_FIXED[2]+dy*FT_VARIANT_FIXED[1]+dx*FT_VARIANT_FIXED[0]-FT_VARIANT_TRANSLATION_X;
-    translation_y=dz*FT_VARIANT_FIXED[5]+dy*FT_VARIANT_FIXED[4]+dx*FT_VARIANT_FIXED[3]-FT_VARIANT_TRANSLATION_Y;
-    translation_z=dz*FT_VARIANT_FIXED[8]+dy*FT_VARIANT_FIXED[7]+dx*FT_VARIANT_FIXED[6]-FT_VARIANT_TRANSLATION_Z;
+    translation_x=dz*s_view_fixed_matrix[2]+dy*s_view_fixed_matrix[1]+dx*s_view_fixed_matrix[0]-s_view_translation_x;
+    translation_y=dz*s_view_fixed_matrix[5]+dy*s_view_fixed_matrix[4]+dx*s_view_fixed_matrix[3]-s_view_translation_y;
+    translation_z=dz*s_view_fixed_matrix[8]+dy*s_view_fixed_matrix[7]+dx*s_view_fixed_matrix[6]-s_view_translation_z;
     angle_x=object->angle_x;
     angle_y=object->angle_y;
     angle_z=object->angle_z;
@@ -4030,15 +4141,15 @@ long __cdecl ft_scene_transform_world_renderer_polygon_variant_b(
     rotation[8]=(float)(cp*cy);
     /* The remaining coefficient is sp itself, held by the original x87 stack.
      * Keep these nine compositions explicit, with their observed sum order. */
-    coefficients.fixed[0]=(long)((rotation[6]*FT_VARIANT_PROJECTION[2]+rotation[3]*FT_VARIANT_PROJECTION[1])+rotation[0]*FT_VARIANT_PROJECTION[0]);
-    coefficients.fixed[1]=(long)((rotation[7]*FT_VARIANT_PROJECTION[2]+rotation[4]*FT_VARIANT_PROJECTION[1])+rotation[1]*FT_VARIANT_PROJECTION[0]);
-    coefficients.fixed[2]=(long)((rotation[8]*FT_VARIANT_PROJECTION[2]+rotation[2]*FT_VARIANT_PROJECTION[0])+FT_VARIANT_PROJECTION[1]*sp);
-    coefficients.fixed[3]=(long)((rotation[6]*FT_VARIANT_PROJECTION[5]+rotation[3]*FT_VARIANT_PROJECTION[4])+rotation[0]*FT_VARIANT_PROJECTION[3]);
-    coefficients.fixed[4]=(long)((rotation[7]*FT_VARIANT_PROJECTION[5]+rotation[1]*FT_VARIANT_PROJECTION[3])+rotation[4]*FT_VARIANT_PROJECTION[4]);
-    coefficients.fixed[5]=(long)((rotation[8]*FT_VARIANT_PROJECTION[5]+rotation[2]*FT_VARIANT_PROJECTION[3])+FT_VARIANT_PROJECTION[4]*sp);
-    coefficients.fixed[6]=(long)((rotation[3]*FT_VARIANT_PROJECTION[7]+rotation[6]*FT_VARIANT_PROJECTION[8])+rotation[0]*FT_VARIANT_PROJECTION[6]);
-    coefficients.fixed[7]=(long)((rotation[1]*FT_VARIANT_PROJECTION[6]+rotation[7]*FT_VARIANT_PROJECTION[8])+rotation[4]*FT_VARIANT_PROJECTION[7]);
-    coefficients.fixed[8]=(long)((rotation[2]*FT_VARIANT_PROJECTION[6]+rotation[8]*FT_VARIANT_PROJECTION[8])+FT_VARIANT_PROJECTION[7]*sp);
+    coefficients.fixed[0]=(long)((rotation[6]*s_view_rotation[2]+rotation[3]*s_view_rotation[1])+rotation[0]*s_view_rotation[0]);
+    coefficients.fixed[1]=(long)((rotation[7]*s_view_rotation[2]+rotation[4]*s_view_rotation[1])+rotation[1]*s_view_rotation[0]);
+    coefficients.fixed[2]=(long)((rotation[8]*s_view_rotation[2]+rotation[2]*s_view_rotation[0])+s_view_rotation[1]*sp);
+    coefficients.fixed[3]=(long)((rotation[6]*s_view_rotation[5]+rotation[3]*s_view_rotation[4])+rotation[0]*s_view_rotation[3]);
+    coefficients.fixed[4]=(long)((rotation[7]*s_view_rotation[5]+rotation[1]*s_view_rotation[3])+rotation[4]*s_view_rotation[4]);
+    coefficients.fixed[5]=(long)((rotation[8]*s_view_rotation[5]+rotation[2]*s_view_rotation[3])+s_view_rotation[4]*sp);
+    coefficients.fixed[6]=(long)((rotation[3]*s_view_rotation[7]+rotation[6]*s_view_rotation[8])+rotation[0]*s_view_rotation[6]);
+    coefficients.fixed[7]=(long)((rotation[1]*s_view_rotation[6]+rotation[7]*s_view_rotation[8])+rotation[4]*s_view_rotation[7]);
+    coefficients.fixed[8]=(long)((rotation[2]*s_view_rotation[6]+rotation[8]*s_view_rotation[8])+s_view_rotation[7]*sp);
     mesh_index=2;
     remaining=mesh[0];
     if(remaining>0) {
@@ -4055,13 +4166,13 @@ long __cdecl ft_scene_transform_world_renderer_polygon_variant_b(
             vz=mesh[mesh_index-1];
             x_numerator=translation_x+(vy*coefficients.fixed[1]+vz*coefficients.fixed[2]+vx*coefficients.fixed[0]);
             y_numerator=translation_y+(vz*coefficients.fixed[5]+vy*coefficients.fixed[4]+vx*coefficients.fixed[3]);
-            depth=FT_VARIANT_DEPTH_BIAS+((vy*coefficients.fixed[7]+vz*coefficients.fixed[8]+vx*coefficients.fixed[6]+translation_z)>>16);
-            if(depth < FT_VARIANT_DEPTH_BIAS) depth=FT_VARIANT_DEPTH_BIAS;
+            depth=s_view_depth_bias+((vy*coefficients.fixed[7]+vz*coefficients.fixed[8]+vx*coefficients.fixed[6]+translation_z)>>16);
+            if(depth < s_view_depth_bias) depth=s_view_depth_bias;
             vertex += 3;
             /* Multiply the quotient after the signed division, as in the ASM. */
-            vertex[-3]=FT_VARIANT_CENTER_X+(x_numerator/depth)*4;
+            vertex[-3]=s_view_center_x_fixed8+(x_numerator/depth)*4;
             vertex[-1]=depth;
-            vertex[-2]=FT_VARIANT_CENTER_Y+(y_numerator/depth)*4;
+            vertex[-2]=s_view_center_y_fixed8+(y_numerator/depth)*4;
             remaining--;
         } while(remaining != 0);
     }
@@ -4151,8 +4262,11 @@ void ft_scene_build_world_renderer_fixed_rotation_matrix_3x3(
 /* Renderer opcode handlers, one per opcode 0..23 (17 and 21 are
  * switched by ft_scene_select_world_renderer_rasterizer_callbacks). */
 
-// GLOBAL: FUNWIN 0x005C53C8
-long g_FtObservedAbsoluteData_005C53C8;
+/*
+ * depth_bias de l'état de rendu moins (depth_bias / 4 + 1), le quart étant rangé dans l'état du
+ * rastériseur de triangles. Origine : 0x005C53C8 g_FtObservedAbsoluteData_005C53C8.
+ */
+long g_scene_depth_bias_minus_quarter;
 
 /* Origine : 0x0044B5A0 ReturnZeroBeforeRasterizerDispatchSelection. */
 /*
@@ -4186,10 +4300,10 @@ void __cdecl ft_scene_select_world_renderer_rasterizer_callbacks(void)
     count = renderer_state[34];
     quarter_count = (count >> 2) + 1;
     (*(long *)(g_render_triangle_rasterizer_state + 124)) = quarter_count;
-    (g_FtObservedAbsoluteData_005C53C8) = count - quarter_count;
+    g_scene_depth_bias_minus_quarter = count - quarter_count;
 
-    if (g_FtRendererModeFlag49C9AC == 0) {
-        world_state = g_FtWorldState49C9A4;
+    if (g_scene_texel_variants_disabled == 0) {
+        world_state = g_scene_texture_detail_enabled;
         if (renderer_state[22] == 0) {
             if (world_state == 0) {
                 g_render_opcode_dispatch_table[17] = ft_scene_emit_triangle_command_bucket_payloads;
@@ -4210,7 +4324,7 @@ void __cdecl ft_scene_select_world_renderer_rasterizer_callbacks(void)
         }
     } else {
         if (renderer_state[22] == 0) {
-            if (g_FtWorldState49C9A4 == 0) {
+            if (g_scene_texture_detail_enabled == 0) {
                 g_render_opcode_dispatch_table[17] = ft_scene_emit_triangle_command_bucket_payloads;
             } else {
                 g_render_opcode_dispatch_table[17] = ft_scene_emit_type17_triangle_command_buckets;
@@ -4224,10 +4338,10 @@ void __cdecl ft_scene_select_world_renderer_rasterizer_callbacks(void)
     renderer_state[27] = 0;
 }
 
-// FUNCTION: FUNWIN 0x0044b690
-void EnableRasterizerFlagByOffset50DD6C(void)
+/* Origine : 0x0044B690 EnableRasterizerFlagByOffset50DD6C. */
+void ft_scene_stop_command_list(void)
 {
-    g_FtRasterizerFlagByOffset50DD6C = 1;
+    s_command_list_remaining = 1;
 }
 
 /* Origine : 0x0044B6A0 CollectAndClearRendererBucketPayloads. */
@@ -4579,18 +4693,18 @@ void __cdecl ft_scene_emit_depth_interpolated_type17_triangle_command_buckets(vo
 
     vertices = (long *)g_render_current_triplet_table_base;
     command = (long *)g_render_current_command_cursor;
-    g_FtObservedAbsoluteData_004CDBE4 = (long)vertices;
+    s_depth17_vertices = (long)vertices;
     do {
         first = command[1];
         y = command[2];
         z = command[3];
         first *= 3;
-        g_FtObservedAbsoluteData_004CDBC0 = y * 3;
+        s_depth17_second_offset = y * 3;
         z *= 3;
         y = vertices[first + 1];
         x = vertices[first];
         extent = g_FtRendererClipMaximumXFixed;
-        (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 24)) = z;
+        s_depth17_third_offset = z;
         extent -= x;
         z = g_FtRendererClipMaximumYFixed - y;
         z |= extent;
@@ -4599,63 +4713,63 @@ void __cdecl ft_scene_emit_depth_interpolated_type17_triangle_command_buckets(vo
         if (z < 0) {
 clip_triangle:
             x = vertices[first];
-            y = vertices[g_FtObservedAbsoluteData_004CDBC0];
+            y = vertices[s_depth17_second_offset];
             extent = y;
             if (extent <= x) extent = x;
-            z = (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 24));
-            g_FtObservedAbsoluteData_004CDC34 = extent;
+            z = s_depth17_third_offset;
+            s_depth17_clip_extent = extent;
             z = vertices[z];
             if (extent <= z) extent = z;
-            g_FtObservedAbsoluteData_004CDBC4 = first;
+            s_depth17_first_offset = first;
             if (extent < g_FtRendererClipMinimumXFixed) goto rejected;
             if (y >= x) y = x;
-            g_FtObservedAbsoluteData_004CDC34 = y;
+            s_depth17_clip_extent = y;
             if (y >= z) y = z;
-            else g_FtObservedAbsoluteData_004CDC34 = y;
-            g_FtObservedAbsoluteData_004CDBC4 = first;
+            else s_depth17_clip_extent = y;
+            s_depth17_first_offset = first;
             if (g_FtRendererClipMaximumXFixed < y) goto rejected;
 
-            y = vertices[g_FtObservedAbsoluteData_004CDBC0 + 1];
+            y = vertices[s_depth17_second_offset + 1];
             x = vertices[first + 1];
             extent = y;
             if (extent <= x) extent = x;
-            z = (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 24));
-            g_FtObservedAbsoluteData_004CDC34 = extent;
+            z = s_depth17_third_offset;
+            s_depth17_clip_extent = extent;
             z = vertices[z + 1];
             if (extent <= z) extent = z;
-            g_FtObservedAbsoluteData_004CDBC4 = first;
+            s_depth17_first_offset = first;
             if (extent < g_FtRendererClipMinimumYFixed) goto rejected;
             if (y >= x) y = x;
-            g_FtObservedAbsoluteData_004CDC34 = y;
+            s_depth17_clip_extent = y;
             if (y >= z) y = z;
-            else g_FtObservedAbsoluteData_004CDC34 = y;
-            g_FtObservedAbsoluteData_004CDBC4 = first;
+            else s_depth17_clip_extent = y;
+            s_depth17_first_offset = first;
             if (g_FtRendererClipMaximumYFixed >= y) goto accepted;
 rejected:
             tag = *((unsigned char *)command + 44);
             command += 11;
             g_render_current_command_cursor = (long)command;
-            --g_FtRasterizerFlagByOffset50DD6C;
-            if (tag != 17 || g_FtRasterizerFlagByOffset50DD6C <= 0) {
-                ++g_FtRasterizerFlagByOffset50DD6C;
+            --s_command_list_remaining;
+            if (tag != 17 || s_command_list_remaining <= 0) {
+                ++s_command_list_remaining;
                 return;
             }
             first = command[1];
             y = command[2];
             z = command[3];
             first *= 3;
-            g_FtObservedAbsoluteData_004CDBC0 = y * 3;
-            (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 24)) = z * 3;
+            s_depth17_second_offset = y * 3;
+            s_depth17_third_offset = z * 3;
             goto clip_triangle;
         }
 accepted:
-        g_FtObservedAbsoluteData_004CDBC4 = first;
-        second_y = vertices[g_FtObservedAbsoluteData_004CDBC0 + 1];
-        third_x = vertices[(*(long *)(g_FtObservedAbsoluteData_0050DD90 + 24))];
+        s_depth17_first_offset = first;
+        second_y = vertices[s_depth17_second_offset + 1];
+        third_x = vertices[s_depth17_third_offset];
         a = second_y >> 4;
-        second_x = vertices[g_FtObservedAbsoluteData_004CDBC0];
+        second_x = vertices[s_depth17_second_offset];
         b = second_x >> 4;
-        third_y = vertices[(*(long *)(g_FtObservedAbsoluteData_0050DD90 + 24)) + 1];
+        third_y = vertices[s_depth17_third_offset + 1];
         c = vertices[first + 1] >> 4;
         area = a - c;
         c = (third_x >> 4) - b;
@@ -4663,20 +4777,20 @@ accepted:
         c = (third_y >> 4) - a;
         a = (vertices[first] >> 4) - b;
         area += c * a;
-        z = (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 24));
+        z = s_depth17_third_offset;
         area ^= g_render_triangle_orientation_xor_mask;
-        x = g_FtObservedAbsoluteData_004CDBC0;
-        g_FtObservedAbsoluteData_0050DD3C = area;
+        x = s_depth17_second_offset;
+        s_depth17_orientation = area;
         second_z = vertices[x + 2];
         third_z = vertices[z + 2];
         depth_sum = second_z + third_z;
         depth_sum += vertices[first + 2];
         if (depth_sum > 600 && area > 0) {
-            (*(long *)(g_FtObservedAbsoluteData_0050DD18 + 4)) = depth_sum >> 4;
+            s_depth17_bucket = depth_sum >> 4;
             payload = *(long **)g_render_bucket_node_allocation_cursor;
             /* Detail slot: compare the screen area of the triangle with the
              * area of its texture coordinates (both in 1/256 units). */
-            if (g_FtWorldState49C9A4 == 1) {
+            if (g_scene_texture_detail_enabled == 1) {
                 x1 = vertices[first] >> 8;
                 y1 = vertices[first + 1] >> 8;
                 x2 = second_x >> 8;
@@ -4684,7 +4798,7 @@ accepted:
                 x3 = third_x >> 8;
                 y3 = third_y >> 8;
                 area = (y3 + y2) * (x3 - x2) + (y2 + y1) * (x2 - x1) + (y1 + y3) * (x1 - x3);
-                g_FtObservedAbsoluteData_004CDC5C = abs((area * 3) >> 1);
+                s_depth17_screen_area = abs((area * 3) >> 1);
 
                 x1 = command[4] >> 8;
                 y1 = command[5] >> 8;
@@ -4693,38 +4807,38 @@ accepted:
                 x3 = command[8] >> 8;
                 y3 = command[9] >> 8;
                 area = abs((y3 + y1) * (x1 - x3) + (y3 + y2) * (x3 - x2) + (y2 + y1) * (x2 - x1));
-                g_FtObservedAbsoluteData_0050DD48 = area;
-                if (g_FtObservedAbsoluteData_004CDC5C > area) {
-                    g_FtObservedAbsoluteData_0050DD48 = -5;
+                s_depth17_detail_slot = area;
+                if (s_depth17_screen_area > area) {
+                    s_depth17_detail_slot = -5;
                 } else {
-                    g_FtObservedAbsoluteData_0050DD48 = (g_FtObservedAbsoluteData_004CDC5C * 4 <= area) - 4;
+                    s_depth17_detail_slot = (s_depth17_screen_area * 4 <= area) - 4;
                 }
             } else {
-                g_FtObservedAbsoluteData_0050DD48 = -5;
+                s_depth17_detail_slot = -5;
             }
             world_kind = *(short *)(g_render_current_world_record + 30);
             z = world_kind;
-            (*(long *)(g_FtObservedAbsoluteData_0050DD18 + 12)) = z;
-            if ((*(long *)(g_FtObservedAbsoluteData_0050DD18 + 4)) <= 720 &&
+            s_depth17_world_kind = z;
+            if (s_depth17_bucket <= 720 &&
                 (z < 100 || z == 200 ||
                  (z >= 300 && z <= 302))) {
-                if ((*(long *)(g_FtObservedAbsoluteData_0050DD18 + 4)) <= 480) {
+                if (s_depth17_bucket <= 480) {
                     payload[4] = vertices[first + 2];
                     payload[7] = second_z;
                     payload[10] = third_z;
                 } else {
-                    g_FtObservedAbsoluteData_004CDBF4 = depth_sum / 3;
-                    x = 720 - (*(long *)(g_FtObservedAbsoluteData_0050DD18 + 4));
-                    y = vertices[first + 2] - g_FtObservedAbsoluteData_004CDBF4;
-                    (*(float *)&g_FtObservedAbsoluteData_0050DD18) = (float)x * 0.004166666883975267f;
-                    payload[4] = (long)((float)y * (*(float *)&g_FtObservedAbsoluteData_0050DD18)) + g_FtObservedAbsoluteData_004CDBF4;
-                    payload[7] = (long)((float)(second_z - g_FtObservedAbsoluteData_004CDBF4) * (*(float *)&g_FtObservedAbsoluteData_0050DD18)) + g_FtObservedAbsoluteData_004CDBF4;
-                    (*(long *)(g_FtObservedAbsoluteData_004CDBA8 + 8)) = third_z;
-                    payload[10] = (long)((float)(third_z - g_FtObservedAbsoluteData_004CDBF4) * (*(float *)&g_FtObservedAbsoluteData_0050DD18)) + g_FtObservedAbsoluteData_004CDBF4;
+                    s_depth17_average_depth = depth_sum / 3;
+                    x = 720 - s_depth17_bucket;
+                    y = vertices[first + 2] - s_depth17_average_depth;
+                    s_depth17_depth_factor = (float)x * 0.004166666883975267f;
+                    payload[4] = (long)((float)y * s_depth17_depth_factor) + s_depth17_average_depth;
+                    payload[7] = (long)((float)(second_z - s_depth17_average_depth) * s_depth17_depth_factor) + s_depth17_average_depth;
+                    s_depth17_third_depth = third_z;
+                    payload[10] = (long)((float)(third_z - s_depth17_average_depth) * s_depth17_depth_factor) + s_depth17_average_depth;
                 }
                 x = vertices[first];
                 y = vertices[first + 1];
-                (*(long *)(g_FtObservedAbsoluteData_0050DDE0 + 24)) = (long)payload;
+                s_depth17_payload = (long)payload;
                 payload[0] = 20;
                 payload[2] = x;
                 payload[3] = y;
@@ -4738,14 +4852,14 @@ accepted:
                 payload[14] = command[7];
                 payload[15] = command[8];
                 payload[16] = command[9];
-                x = ((long *)g_render_current_resource_data)[g_FtObservedAbsoluteData_0050DD48] + command[10];
+                x = ((long *)g_render_current_resource_data)[s_depth17_detail_slot] + command[10];
                 next_node = g_render_bucket_node_allocation_cursor + 8;
                 payload += 17;
                 payload[-16] = x;
             } else {
                 x = vertices[first];
                 y = vertices[first + 1];
-                (*(long *)(g_FtObservedAbsoluteData_0050DDE0 + 24)) = (long)payload;
+                s_depth17_payload = (long)payload;
                 payload[0] = 17;
                 payload[1] = x;
                 payload[2] = y;
@@ -4754,7 +4868,7 @@ accepted:
                 payload[5] = third_x;
                 payload[6] = third_y;
                 payload[7] = (long)(command + 4);
-                x = ((long *)g_render_current_resource_data)[g_FtObservedAbsoluteData_0050DD48];
+                x = ((long *)g_render_current_resource_data)[s_depth17_detail_slot];
                 payload += 9;
                 x += command[10];
                 payload[-1] = x;
@@ -4762,13 +4876,13 @@ accepted:
             }
             *(long *)next_node = (long)payload;
             if (world_kind >= 100) {
-                if (world_kind == 210) (*(long *)(g_FtObservedAbsoluteData_0050DD18 + 4)) -= 84;
-                else (*(long *)(g_FtObservedAbsoluteData_0050DD18 + 4)) -= 92;
-                if ((*(long *)(g_FtObservedAbsoluteData_0050DD18 + 4)) < 0) (*(long *)(g_FtObservedAbsoluteData_0050DD18 + 4)) = 0;
+                if (world_kind == 210) s_depth17_bucket -= 84;
+                else s_depth17_bucket -= 92;
+                if (s_depth17_bucket < 0) s_depth17_bucket = 0;
             }
-            if ((*(long *)(g_FtObservedAbsoluteData_0050DD18 + 4)) >= 6000) (*(long *)(g_FtObservedAbsoluteData_0050DD18 + 4)) = 5999;
+            if (s_depth17_bucket >= 6000) s_depth17_bucket = 5999;
             heads = (long *)g_gfx_spatial_bucket_head_table_base;
-            x = (*(long *)(g_FtObservedAbsoluteData_0050DD18 + 4));
+            x = s_depth17_bucket;
             node = (long *)g_render_bucket_node_allocation_cursor;
             g_render_bucket_node_allocation_cursor = next_node;
             node[1] = heads[x];
@@ -4777,9 +4891,9 @@ accepted:
         tag = *((unsigned char *)command + 44);
         command += 11;
         g_render_current_command_cursor = (long)command;
-        --g_FtRasterizerFlagByOffset50DD6C;
-    } while (tag == 17 && g_FtRasterizerFlagByOffset50DD6C > 0);
-    ++g_FtRasterizerFlagByOffset50DD6C;
+        --s_command_list_remaining;
+    } while (tag == 17 && s_command_list_remaining > 0);
+    ++s_command_list_remaining;
 }
 
 /* Origine : 0x0044C320 DispatchWorldRendererCommandLists. */
@@ -4811,11 +4925,11 @@ int ft_scene_dispatch_world_renderer_command_lists(void)
             header = *(FtRendererCommandListHeader **)(g_world_dword_pool3000 + entry_offset);
             g_render_current_resource_data = ((unsigned long *)g_world_dword_pool1000)
                 [((FtRendererWorldRecordHeader *)g_render_current_world_record)->resource_index];
-            g_render_current_command_cursor = (unsigned long)((long *)header + header->command_count * 3 + 2);
+            g_render_current_command_cursor = (unsigned long)((long *)header + header->vertex_count * 3 + 2);
             g_render_current_triplet_table_base = ((FtRendererCommandListEntry *)(g_world_dword_pool3000 + entry_offset))->triplet_table;
-            for (g_FtRasterizerFlagByOffset50DD6C = header->field_04;
-                 g_FtRasterizerFlagByOffset50DD6C > 0;
-                 --g_FtRasterizerFlagByOffset50DD6C)
+            for (s_command_list_remaining = header->command_count;
+                 s_command_list_remaining > 0;
+                 --s_command_list_remaining)
             {
                 g_render_opcode_dispatch_table[*(signed char *)g_render_current_command_cursor]();
             }
@@ -4865,19 +4979,19 @@ void __cdecl ft_scene_emit_triangle_command_bucket_payloads(void)
 
     vertices = (long *)g_render_current_triplet_table_base;
     command = (long *)g_render_current_command_cursor;
-    g_FtObservedAbsoluteData_004CDC1C = (long)vertices;
+    s_plain17_vertices = (long)vertices;
     do
     {
         first = command[1];
         first *= 3;
         y = command[2];
         extent = g_FtRendererClipMaximumXFixed;
-        (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 4)) = 3 * y;
+        s_plain17_second_offset = 3 * y;
         y = vertices[first + 1];
         x = vertices[first];
         z = 3 * command[3];
         extent -= x;
-        g_FtObservedAbsoluteData_004CDBE0 = z;
+        s_plain17_third_offset = z;
         z = g_FtRendererClipMaximumYFixed - y;
         z |= extent;
         z |= y - g_FtRendererClipMinimumYFixed;
@@ -4887,40 +5001,40 @@ void __cdecl ft_scene_emit_triangle_command_bucket_payloads(void)
             /* After a rejection, check the next triangle against all four edges. */
             for (;;)
             {
-                z = g_FtObservedAbsoluteData_004CDBE0;
-                y = vertices[(*(long *)(g_FtObservedAbsoluteData_0050DD90 + 4))];
+                z = s_plain17_third_offset;
+                y = vertices[s_plain17_second_offset];
                 extent = y;
                 x = vertices[first];
                 if (extent <= x) extent = x;
-                (*(long *)g_FtObservedAbsoluteData_0050DD90) = extent;
+                s_plain17_clip_extent = extent;
                 z = vertices[z];
                 if (extent <= z) extent = z;
-                g_FtObservedAbsoluteData_004CDBD8 = first;
+                s_plain17_first_offset = first;
                 if (extent >= g_FtRendererClipMinimumXFixed)
                 {
                     if (x <= y) y = x;
-                    (*(long *)g_FtObservedAbsoluteData_0050DD90) = y;
+                    s_plain17_clip_extent = y;
                     if (z <= y) y = z;
-                    else (*(long *)g_FtObservedAbsoluteData_0050DD90) = y;
-                    g_FtObservedAbsoluteData_004CDBD8 = first;
+                    else s_plain17_clip_extent = y;
+                    s_plain17_first_offset = first;
                     if (g_FtRendererClipMaximumXFixed >= y)
                     {
-                        z = g_FtObservedAbsoluteData_004CDBE0;
-                        y = vertices[(*(long *)(g_FtObservedAbsoluteData_0050DD90 + 4)) + 1];
+                        z = s_plain17_third_offset;
+                        y = vertices[s_plain17_second_offset + 1];
                         extent = y;
                         x = vertices[first + 1];
                         if (extent <= x) extent = x;
-                        (*(long *)g_FtObservedAbsoluteData_0050DD90) = extent;
+                        s_plain17_clip_extent = extent;
                         z = vertices[z + 1];
                         if (z >= extent) extent = z;
-                        g_FtObservedAbsoluteData_004CDBD8 = first;
+                        s_plain17_first_offset = first;
                         if (g_FtRendererClipMinimumYFixed <= extent)
                         {
                             if (y >= x) y = x;
-                            (*(long *)g_FtObservedAbsoluteData_0050DD90) = y;
+                            s_plain17_clip_extent = y;
                             if (z <= y) y = z;
-                            else (*(long *)g_FtObservedAbsoluteData_0050DD90) = y;
-                            g_FtObservedAbsoluteData_004CDBD8 = first;
+                            else s_plain17_clip_extent = y;
+                            s_plain17_first_offset = first;
                             if (y <= g_FtRendererClipMaximumYFixed)
                                 break;
                         }
@@ -4928,35 +5042,35 @@ void __cdecl ft_scene_emit_triangle_command_bucket_payloads(void)
                 }
 
                 tag = *((unsigned char *)command + 44);
-                --g_FtRasterizerFlagByOffset50DD6C;
+                --s_command_list_remaining;
                 command += 11;
                 g_render_current_command_cursor = (long)command;
-                if (tag != 17 || g_FtRasterizerFlagByOffset50DD6C <= 0)
+                if (tag != 17 || s_command_list_remaining <= 0)
                 {
-                    ++g_FtRasterizerFlagByOffset50DD6C;
+                    ++s_command_list_remaining;
                     return;
                 }
                 y = command[2];
                 first = command[1];
                 first *= 3;
-                (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 4)) = 3 * y;
-                g_FtObservedAbsoluteData_004CDBE0 = command[3] * 3;
+                s_plain17_second_offset = 3 * y;
+                s_plain17_third_offset = command[3] * 3;
             }
         }
-        x = *(long *)(g_FtObservedAbsoluteData_0050DD90 + 4);
-        z = g_FtObservedAbsoluteData_004CDBE0;
-        g_FtObservedAbsoluteData_004CDBD8 = first;
+        x = s_plain17_second_offset;
+        z = s_plain17_third_offset;
+        s_plain17_first_offset = first;
         second_y = vertices[x + 1];
         third_x = vertices[z];
         a = second_y >> 4;
         second_x = vertices[x];
-        third_y = vertices[g_FtObservedAbsoluteData_004CDBE0 + 1];
+        third_y = vertices[s_plain17_third_offset + 1];
         b = second_x >> 4;
         c = vertices[first + 1] >> 4;
         orientation = (a - c) * ((third_x >> 4) - b) +
                       ((third_y >> 4) - a) * ((vertices[first] >> 4) - b);
         orientation ^= g_render_triangle_orientation_xor_mask;
-        (*(long *)g_FtObservedAbsoluteData_0050DD90) = orientation;
+        s_plain17_clip_extent = orientation;
         depth = vertices[x + 2] + vertices[z + 2] + vertices[first + 2];
         if (depth > 600 && orientation > 0)
         {
@@ -4965,7 +5079,7 @@ void __cdecl ft_scene_emit_triangle_command_bucket_payloads(void)
             payload = node->payload;
             y = vertices[first + 1];
             x = vertices[first];
-            (*(long *)(g_FtObservedAbsoluteData_0050DD70 + 8)) = (long)payload;
+            s_plain17_payload = (long)payload;
             payload[0] = 17;
             payload[1] = x;
             payload[2] = y;
@@ -4986,12 +5100,12 @@ void __cdecl ft_scene_emit_triangle_command_bucket_payloads(void)
             {
                 if (kind == 210) depth -= 84;
                 else depth -= 92;
-                (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 36)) = depth;
+                s_plain17_bucket = depth;
                 if (depth < 0) depth = 0;
             }
-            (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 36)) = depth;
+            s_plain17_bucket = depth;
             if (depth >= 6000) depth = 5999;
-            (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 36)) = depth;
+            s_plain17_bucket = depth;
             node = (FtBucketNode *)g_render_bucket_node_allocation_cursor;
             heads = (FtBucketNode **)g_gfx_spatial_bucket_head_table_base;
             g_render_bucket_node_allocation_cursor = (unsigned long)next_node;
@@ -5000,10 +5114,10 @@ void __cdecl ft_scene_emit_triangle_command_bucket_payloads(void)
         }
         tag = *((unsigned char *)command + 44);
         command += 11;
-        --g_FtRasterizerFlagByOffset50DD6C;
+        --s_command_list_remaining;
         g_render_current_command_cursor = (long)command;
-    } while (tag == 17 && g_FtRasterizerFlagByOffset50DD6C > 0);
-    ++g_FtRasterizerFlagByOffset50DD6C;
+    } while (tag == 17 && s_command_list_remaining > 0);
+    ++s_command_list_remaining;
 }
 
 /* Origine : 0x0044C740 EmitType17TriangleCommandBuckets. */
@@ -5036,14 +5150,14 @@ void ft_scene_emit_type17_triangle_command_buckets(void)
 
     vertices = (long *)g_render_current_triplet_table_base;
     command = (long *)g_render_current_command_cursor;
-    (*(long *)(g_FtObservedAbsoluteData_004CDCE8 + 36)) = (long)vertices;
+    s_detail17_vertices = (long)vertices;
     do {
         y = command[2];
         first = command[1];
         z = command[3];
         first *= 3;
-        g_FtObservedAbsoluteData_004CDBD4 = y * 3;
-        g_FtObservedAbsoluteData_004CDC48 = z * 3;
+        s_detail17_second_offset = y * 3;
+        s_detail17_third_offset = z * 3;
         x = vertices[first];
         y = vertices[first+1];
         z = g_FtRendererClipMaximumYFixed - y;
@@ -5057,70 +5171,70 @@ void ft_scene_emit_type17_triangle_command_buckets(void)
 clip_triangle:
             x = vertices[first];
             extent = x;
-            y = vertices[g_FtObservedAbsoluteData_004CDBD4];
+            y = vertices[s_detail17_second_offset];
             if (extent <= y) extent = y;
-            z = g_FtObservedAbsoluteData_004CDC48;
-            (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 12)) = extent;
+            z = s_detail17_third_offset;
+            s_detail17_clip_extent = extent;
             z = vertices[z];
             if (extent <= z) extent = z;
-            (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 4)) = first;
+            s_detail17_first_offset = first;
             if (extent < g_FtRendererClipMinimumXFixed) goto rejected;
             if (x >= y) x = y;
-            (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 12)) = x;
+            s_detail17_clip_extent = x;
             if (x >= z) x = z;
-            else (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 12)) = x;
+            else s_detail17_clip_extent = x;
             extent = x;
-            (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 4)) = first;
+            s_detail17_first_offset = first;
             if (g_FtRendererClipMaximumXFixed < extent) goto rejected;
-            x = vertices[g_FtObservedAbsoluteData_004CDBD4+1];
+            x = vertices[s_detail17_second_offset+1];
             y = vertices[first+1];
             extent = x;
             if (extent <= y) extent = y;
-            z = g_FtObservedAbsoluteData_004CDC48;
-            (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 12)) = extent;
+            z = s_detail17_third_offset;
+            s_detail17_clip_extent = extent;
             z = vertices[z+1];
             if (extent <= z) extent = z;
-            (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 4)) = first;
+            s_detail17_first_offset = first;
             if (extent < g_FtRendererClipMinimumYFixed) goto rejected;
             if (x >= y) x = y;
-            (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 12)) = x;
+            s_detail17_clip_extent = x;
             if (x >= z) x = z;
-            else (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 12)) = x;
+            else s_detail17_clip_extent = x;
             extent = x;
-            (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 4)) = first;
+            s_detail17_first_offset = first;
             if (g_FtRendererClipMaximumYFixed >= extent) goto accepted;
 rejected:
             tag = *((unsigned char *)command + 44);
             command += 11;
-            --g_FtRasterizerFlagByOffset50DD6C;
+            --s_command_list_remaining;
             g_render_current_command_cursor = (long)command;
-            if (tag != 17 || g_FtRasterizerFlagByOffset50DD6C <= 0) {
-                ++g_FtRasterizerFlagByOffset50DD6C;
+            if (tag != 17 || s_command_list_remaining <= 0) {
+                ++s_command_list_remaining;
                 return;
             }
             first = command[1];
             y = command[2];
             z = command[3];
             first *= 3;
-            g_FtObservedAbsoluteData_004CDBD4 = y * 3;
-            g_FtObservedAbsoluteData_004CDC48 = z * 3;
+            s_detail17_second_offset = y * 3;
+            s_detail17_third_offset = z * 3;
             goto clip_triangle;
         }
 accepted:
-        (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 4)) = first;
-        second_x = vertices[g_FtObservedAbsoluteData_004CDBD4];
-        second_y = vertices[g_FtObservedAbsoluteData_004CDBD4 + 1];
-        third_x = vertices[g_FtObservedAbsoluteData_004CDC48];
-        third_y = vertices[g_FtObservedAbsoluteData_004CDC48 + 1];
+        s_detail17_first_offset = first;
+        second_x = vertices[s_detail17_second_offset];
+        second_y = vertices[s_detail17_second_offset + 1];
+        third_x = vertices[s_detail17_third_offset];
+        third_y = vertices[s_detail17_third_offset + 1];
         a = second_y >> 4;
         c = second_x >> 4;
         area = (a - (vertices[first + 1] >> 4)) * ((third_x >> 4) - c) +
                ((third_y >> 4) - a) * ((vertices[first] >> 4) - c);
-        (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 12)) = area ^ g_render_triangle_orientation_xor_mask;
-        depth = vertices[g_FtObservedAbsoluteData_004CDC48 + 2] +
+        s_detail17_clip_extent = area ^ g_render_triangle_orientation_xor_mask;
+        depth = vertices[s_detail17_third_offset + 2] +
                 vertices[first + 2] +
-                vertices[g_FtObservedAbsoluteData_004CDBD4 + 2];
-        if (depth > 600 && (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 12)) > 0) {
+                vertices[s_detail17_second_offset + 2];
+        if (depth > 600 && s_detail17_clip_extent > 0) {
             depth >>= 4;
             payload = *(long **)g_render_bucket_node_allocation_cursor;
             payload[0] = 17;
@@ -5140,7 +5254,7 @@ accepted:
             x3 = third_x >> 8;
             y3 = third_y >> 8;
             area = (y2 + y3) * (x3 - x2) + (y3 + y1) * (x1 - x3) + (y2 + y1) * (x2 - x1);
-            (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 44)) = abs((area * 3) >> 1);
+            s_detail17_screen_area = abs((area * 3) >> 1);
             x1 = command[4] >> 8;
             y1 = command[5] >> 8;
             x2 = command[6] >> 8;
@@ -5148,14 +5262,14 @@ accepted:
             x3 = command[8] >> 8;
             y3 = command[9] >> 8;
             area = abs((y1 + y3) * (x1 - x3) + (y2 + y3) * (x3 - x2) + (y1 + y2) * (x2 - x1));
-            g_FtObservedAbsoluteData_0050DD30 = area;
-            if ((*(long *)(g_FtObservedAbsoluteData_0050DD90 + 44)) > area) {
+            s_detail17_detail_slot = area;
+            if (s_detail17_screen_area > area) {
                 slot = -5;
             } else {
-                slot = ((*(long *)(g_FtObservedAbsoluteData_0050DD90 + 44)) * 4 <= area) - 4;
+                slot = (s_detail17_screen_area * 4 <= area) - 4;
             }
-            (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 32)) = (long)payload;
-            g_FtObservedAbsoluteData_0050DD30 = slot;
+            s_detail17_payload = (long)payload;
+            s_detail17_detail_slot = slot;
             payload += 9;
             area = ((long *)g_render_current_resource_data)[slot] + command[10];
             payload[-1] = area;
@@ -5165,55 +5279,55 @@ accepted:
             if (kind >= 100) {
                 if (kind == 210) depth -= 84;
                 else depth -= 92;
-                g_FtObservedAbsoluteData_004CDBC8 = depth;
+                s_detail17_bucket = depth;
                 if (depth < 0) depth = 0;
             }
-            g_FtObservedAbsoluteData_004CDBC8 = depth;
+            s_detail17_bucket = depth;
             if (depth >= 6000) depth = 5999;
             heads = (long *)g_gfx_spatial_bucket_head_table_base;
             node = (long *)g_render_bucket_node_allocation_cursor;
-            g_FtObservedAbsoluteData_004CDBC8 = depth;
+            s_detail17_bucket = depth;
             g_render_bucket_node_allocation_cursor = next_node;
             node[1] = heads[depth];
             heads[depth] = (long)node;
         }
         tag = *((unsigned char *)command + 44);
-        --g_FtRasterizerFlagByOffset50DD6C;
+        --s_command_list_remaining;
         command += 11;
         g_render_current_command_cursor = (long)command;
-    } while (tag == 17 && 0 < g_FtRasterizerFlagByOffset50DD6C);
-    ++g_FtRasterizerFlagByOffset50DD6C;
+    } while (tag == 17 && 0 < s_command_list_remaining);
+    ++s_command_list_remaining;
 }
 
-// FUNCTION: FUNWIN 0x0044CBD0
-void ProcessRenderDataByOffset5C5384(void)
+/* Origine : 0x0044CBD0 ProcessRenderDataByOffset5C5384. */
+void ft_scene_emit_transparent_overlay_triangle(void)
 {
-    ProcessRenderDataByOffset44CC50(g_world_transparent_overlay_table, 0);
+    ft_scene_emit_overlay_triangle(g_world_transparent_overlay_table, 0);
 }
 
-// FUNCTION: FUNWIN 0x0044CBF0
-void ProcessRenderDataByOffset5C43C0(void)
+/* Origine : 0x0044CBF0 ProcessRenderDataByOffset5C43C0. */
+void ft_scene_emit_race_overlay_triangle(void)
 {
-    ProcessRenderDataByOffset44CC50(g_race_world_render_data, 0);
+    ft_scene_emit_overlay_triangle(g_race_world_render_data, 0);
 }
 
-// FUNCTION: FUNWIN 0x0044CC10
-void ProcessRenderDataByOffset5C5384WithOffset50(void)
+/* Origine : 0x0044CC10 ProcessRenderDataByOffset5C5384WithOffset50. */
+void ft_scene_emit_transparent_overlay_triangle_nearer(void)
 {
-    ProcessRenderDataByOffset44CC50(g_world_transparent_overlay_table, 80);
+    ft_scene_emit_overlay_triangle(g_world_transparent_overlay_table, 80);
 }
 
-// FUNCTION: FUNWIN 0x0044CC30
-void ProcessRenderDataByOffset5C43C0WithOffset50(void)
+/* Origine : 0x0044CC30 ProcessRenderDataByOffset5C43C0WithOffset50. */
+void ft_scene_emit_race_overlay_triangle_nearer(void)
 {
-    ProcessRenderDataByOffset44CC50(g_race_world_render_data, 80);
+    ft_scene_emit_overlay_triangle(g_race_world_render_data, 80);
 }
 
-// FUNCTION: FUNWIN 0x0044CC50
+/* Origine : 0x0044CC50 ProcessRenderDataByOffset44CC50. */
 /* render_data is copied into the payload; bucket_offset adjusts its list.
  * Clipped/rejected commands still advance the captured cursor by 44 bytes.
  */
-void __cdecl ProcessRenderDataByOffset44CC50(
+void __cdecl ft_scene_emit_overlay_triangle(
     unsigned long render_data, long bucket_offset)
 {
     long *vertices;
@@ -5743,18 +5857,18 @@ void __cdecl ft_scene_process_renderer_opcode21(void)
 
     vertices = (long *)g_render_current_triplet_table_base;
     command = (long *)g_render_current_command_cursor;
-    g_FtObservedAbsoluteData_004CDC3C = (long)vertices;
+    s_depth21_vertices = (long)vertices;
     do {
         first = command[1];
         y = command[2];
         z = command[3];
         first *= 3;
-        (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 12)) = y * 3;
+        s_depth21_second_offset = y * 3;
         z *= 3;
         y = vertices[first + 1];
         x = vertices[first];
         extent = g_FtRendererClipMaximumXFixed;
-        (*(long *)g_FtObservedAbsoluteData_004CDC88) = z;
+        s_depth21_third_offset = z;
         extent -= x;
         z = g_FtRendererClipMaximumYFixed - y;
         z |= extent;
@@ -5763,60 +5877,60 @@ void __cdecl ft_scene_process_renderer_opcode21(void)
         if (z < 0) {
 clip_triangle:
             x = vertices[first];
-            y = vertices[(*(long *)(g_FtObservedAbsoluteData_0050DD90 + 12))];
+            y = vertices[s_depth21_second_offset];
             extent = x;
             if (extent <= y) extent = y;
-            z = (*(long *)g_FtObservedAbsoluteData_004CDC88);
-            g_FtObservedAbsoluteData_004CDC4C = extent;
+            z = s_depth21_third_offset;
+            s_depth21_clip_extent = extent;
             z = vertices[z];
             if (extent <= z) extent = z;
-            (*(long *)(g_FtObservedAbsoluteData_004CDCE8 + 40)) = first;
+            s_depth21_first_offset = first;
             if (extent < g_FtRendererClipMinimumXFixed) goto rejected;
             if (x >= y) x = y;
-            g_FtObservedAbsoluteData_004CDC4C = x;
+            s_depth21_clip_extent = x;
             if (x >= z) x = z;
-            else g_FtObservedAbsoluteData_004CDC4C = x;
-            (*(long *)(g_FtObservedAbsoluteData_004CDCE8 + 40)) = first;
+            else s_depth21_clip_extent = x;
+            s_depth21_first_offset = first;
             if (g_FtRendererClipMaximumXFixed < x) goto rejected;
 
             x = vertices[first + 1];
-            y = vertices[(*(long *)(g_FtObservedAbsoluteData_0050DD90 + 12)) + 1];
+            y = vertices[s_depth21_second_offset + 1];
             extent = x;
             if (extent <= y) extent = y;
-            z = (*(long *)g_FtObservedAbsoluteData_004CDC88);
-            g_FtObservedAbsoluteData_004CDC4C = extent;
+            z = s_depth21_third_offset;
+            s_depth21_clip_extent = extent;
             z = vertices[z + 1];
             if (extent <= z) extent = z;
-            (*(long *)(g_FtObservedAbsoluteData_004CDCE8 + 40)) = first;
+            s_depth21_first_offset = first;
             if (extent < g_FtRendererClipMinimumYFixed) goto rejected;
             if (x >= y) x = y;
-            g_FtObservedAbsoluteData_004CDC4C = x;
+            s_depth21_clip_extent = x;
             if (x >= z) x = z;
-            else g_FtObservedAbsoluteData_004CDC4C = x;
-            (*(long *)(g_FtObservedAbsoluteData_004CDCE8 + 40)) = first;
+            else s_depth21_clip_extent = x;
+            s_depth21_first_offset = first;
             if (g_FtRendererClipMaximumYFixed >= x) goto accepted;
 rejected:
             tag = *((unsigned char *)command + 44);
             command += 11;
             g_render_current_command_cursor = (long)command;
-            if (tag != 21 || g_FtRasterizerFlagByOffset50DD6C < 3) return;
-            --g_FtRasterizerFlagByOffset50DD6C;
+            if (tag != 21 || s_command_list_remaining < 3) return;
+            --s_command_list_remaining;
             first = command[1];
             y = command[2];
             z = command[3];
             first *= 3;
-            (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 12)) = y * 3;
-            (*(long *)g_FtObservedAbsoluteData_004CDC88) = z * 3;
+            s_depth21_second_offset = y * 3;
+            s_depth21_third_offset = z * 3;
             goto clip_triangle;
         }
 accepted:
-        (*(long *)(g_FtObservedAbsoluteData_004CDCE8 + 40)) = first;
-        second_y = vertices[(*(long *)(g_FtObservedAbsoluteData_0050DD90 + 12)) + 1];
-        third_x = vertices[(*(long *)g_FtObservedAbsoluteData_004CDC88)];
+        s_depth21_first_offset = first;
+        second_y = vertices[s_depth21_second_offset + 1];
+        third_x = vertices[s_depth21_third_offset];
         a = second_y >> 4;
-        second_x = vertices[(*(long *)(g_FtObservedAbsoluteData_0050DD90 + 12))];
+        second_x = vertices[s_depth21_second_offset];
         b = second_x >> 4;
-        third_y = vertices[(*(long *)g_FtObservedAbsoluteData_004CDC88) + 1];
+        third_y = vertices[s_depth21_third_offset + 1];
         c = vertices[first + 1] >> 4;
         area = a - c;
         c = (third_x >> 4) - b;
@@ -5824,19 +5938,19 @@ accepted:
         c = (third_y >> 4) - a;
         a = (vertices[first] >> 4) - b;
         area += c * a;
-        z = (*(long *)g_FtObservedAbsoluteData_004CDC88);
+        z = s_depth21_third_offset;
         area ^= g_render_triangle_orientation_xor_mask;
-        x = (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 12));
-        (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 60)) = area;
+        x = s_depth21_second_offset;
+        s_depth21_orientation = area;
         third_z = vertices[z + 2];
         second_z = vertices[x + 2];
         depth_sum = third_z + second_z;
         depth_sum += vertices[first + 2];
-        if (depth_sum > 600 && (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 60)) > 0) {
-            g_FtObservedAbsoluteData_004CDC44 = depth_sum >> 4;
+        if (depth_sum > 600 && s_depth21_orientation > 0) {
+            s_depth21_bucket = depth_sum >> 4;
             payload = *(long **)g_render_bucket_node_allocation_cursor;
             /* Detail slot: screen area against texture-coordinate area. */
-            if (g_FtWorldState49C9A4 == 1) {
+            if (g_scene_texture_detail_enabled == 1) {
                 x1 = vertices[first] >> 8;
                 y1 = vertices[first + 1] >> 8;
                 x2 = second_x >> 8;
@@ -5844,7 +5958,7 @@ accepted:
                 x3 = third_x >> 8;
                 y3 = third_y >> 8;
                 area = (y2 + y1) * (x2 - x1) + (y1 + y3) * (x1 - x3) + (y2 + y3) * (x3 - x2);
-                (*(long *)(g_FtObservedAbsoluteData_0050DD70 + 20)) = abs((area * 3) >> 1);
+                s_depth21_screen_area = abs((area * 3) >> 1);
 
                 x1 = command[4] >> 8;
                 y1 = command[5] >> 8;
@@ -5853,37 +5967,37 @@ accepted:
                 x3 = command[8] >> 8;
                 y3 = command[9] >> 8;
                 area = abs((y3 + y1) * (x1 - x3) + (y3 + y2) * (x3 - x2) + (y2 + y1) * (x2 - x1));
-                (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 28)) = area;
-                if ((*(long *)(g_FtObservedAbsoluteData_0050DD70 + 20)) > area) {
-                    (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 28)) = -5;
+                s_depth21_detail_slot = area;
+                if (s_depth21_screen_area > area) {
+                    s_depth21_detail_slot = -5;
                 } else {
-                    (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 28)) = ((*(long *)(g_FtObservedAbsoluteData_0050DD70 + 20)) * 4 <= area) - 4;
+                    s_depth21_detail_slot = (s_depth21_screen_area * 4 <= area) - 4;
                 }
             } else {
-                (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 28)) = -5;
+                s_depth21_detail_slot = -5;
             }
             if (*(long *)(g_world_renderer_state + 88) == 0) goto simple_payload;
             z = *(short *)(g_render_current_world_record + 30);
-            (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 16)) = z;
-            if (g_FtObservedAbsoluteData_004CDC44 <= 720 &&
+            s_depth21_world_kind = z;
+            if (s_depth21_bucket <= 720 &&
                 (z < 100 || z == 200 || (z >= 300 && z <= 302))) {
-                if (g_FtObservedAbsoluteData_004CDC44 <= 480) {
+                if (s_depth21_bucket <= 480) {
                     payload[4] = vertices[first + 2];
                     payload[7] = second_z;
                     payload[10] = third_z;
                 } else {
-                    (*(long *)(g_FtObservedAbsoluteData_0050DD60 + 4)) = depth_sum / 3;
-                    x = 720 - g_FtObservedAbsoluteData_004CDC44;
-                    y = vertices[first + 2] - (*(long *)(g_FtObservedAbsoluteData_0050DD60 + 4));
-                    (*(float *)(g_FtObservedAbsoluteData_0050DDE0 + 8)) = (float)x * 0.004166666883975267f;
-                    payload[4] = (long)((float)y * (*(float *)(g_FtObservedAbsoluteData_0050DDE0 + 8))) + (*(long *)(g_FtObservedAbsoluteData_0050DD60 + 4));
-                    payload[7] = (long)((float)(second_z - (*(long *)(g_FtObservedAbsoluteData_0050DD60 + 4))) * (*(float *)(g_FtObservedAbsoluteData_0050DDE0 + 8))) + (*(long *)(g_FtObservedAbsoluteData_0050DD60 + 4));
-                    (*(long *)(g_FtObservedAbsoluteData_0050DD18 + 8)) = third_z;
-                    payload[10] = (long)((float)(third_z - (*(long *)(g_FtObservedAbsoluteData_0050DD60 + 4))) * (*(float *)(g_FtObservedAbsoluteData_0050DDE0 + 8))) + (*(long *)(g_FtObservedAbsoluteData_0050DD60 + 4));
+                    s_depth21_average_depth = depth_sum / 3;
+                    x = 720 - s_depth21_bucket;
+                    y = vertices[first + 2] - s_depth21_average_depth;
+                    s_depth21_depth_factor = (float)x * 0.004166666883975267f;
+                    payload[4] = (long)((float)y * s_depth21_depth_factor) + s_depth21_average_depth;
+                    payload[7] = (long)((float)(second_z - s_depth21_average_depth) * s_depth21_depth_factor) + s_depth21_average_depth;
+                    s_depth21_third_depth = third_z;
+                    payload[10] = (long)((float)(third_z - s_depth21_average_depth) * s_depth21_depth_factor) + s_depth21_average_depth;
                 }
                 x = vertices[first];
                 y = vertices[first + 1];
-                (*(long *)(g_FtObservedAbsoluteData_0050DDE0 + 16)) = (long)payload;
+                s_depth21_payload = (long)payload;
                 payload[0] = 20;
                 payload[2] = x;
                 payload[3] = y;
@@ -5897,7 +6011,7 @@ accepted:
                 payload[14] = command[7];
                 payload[15] = command[8];
                 payload[16] = command[9];
-                a = (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 28));
+                a = s_depth21_detail_slot;
                 payload += 17;
                 b = g_render_current_resource_data;
                 c = command[10];
@@ -5908,7 +6022,7 @@ accepted:
 simple_payload:
                 x = vertices[first];
                 y = vertices[first + 1];
-                (*(long *)(g_FtObservedAbsoluteData_0050DDE0 + 16)) = (long)payload;
+                s_depth21_payload = (long)payload;
                 payload[0] = 17;
                 payload[1] = x;
                 payload[2] = y;
@@ -5916,7 +6030,7 @@ simple_payload:
                 b = g_render_current_resource_data;
                 payload[4] = second_y;
                 payload[5] = third_x;
-                a = (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 28));
+                a = s_depth21_detail_slot;
                 payload[6] = third_y;
                 payload[7] = (long)(command + 4);
                 x = ((long *)b)[a];
@@ -5926,18 +6040,18 @@ simple_payload:
                 payload[-1] = x;
             }
             /* This callback applies -80 even for world kinds below100. */
-            x = g_FtObservedAbsoluteData_004CDC44 - 80;
+            x = s_depth21_bucket - 80;
             *(long *)next_node = (long)payload;
-            g_FtObservedAbsoluteData_004CDC44 = x;
+            s_depth21_bucket = x;
             world_kind = *(short *)(g_render_current_world_record + 30);
             if (world_kind >= 100) {
-                if (world_kind == 210) g_FtObservedAbsoluteData_004CDC44 -= 84;
-                else g_FtObservedAbsoluteData_004CDC44 -= 92;
+                if (world_kind == 210) s_depth21_bucket -= 84;
+                else s_depth21_bucket -= 92;
             }
-            if (g_FtObservedAbsoluteData_004CDC44 < 0) g_FtObservedAbsoluteData_004CDC44 = 0;
-            if (g_FtObservedAbsoluteData_004CDC44 >= 6000) g_FtObservedAbsoluteData_004CDC44 = 5999;
+            if (s_depth21_bucket < 0) s_depth21_bucket = 0;
+            if (s_depth21_bucket >= 6000) s_depth21_bucket = 5999;
             heads = (long *)g_gfx_spatial_bucket_head_table_base;
-            x = g_FtObservedAbsoluteData_004CDC44;
+            x = s_depth21_bucket;
             ((long *)g_render_bucket_node_allocation_cursor)[1] = heads[x];
             heads[x] = (long)g_render_bucket_node_allocation_cursor;
             g_render_bucket_node_allocation_cursor = next_node;
@@ -5945,8 +6059,8 @@ simple_payload:
         tag = *((unsigned char *)command + 44);
         command += 11;
         g_render_current_command_cursor = (long)command;
-        if (tag != 21 || g_FtRasterizerFlagByOffset50DD6C < 3) return;
-        --g_FtRasterizerFlagByOffset50DD6C;
+        if (tag != 21 || s_command_list_remaining < 3) return;
+        --s_command_list_remaining;
     } while (1);
 }
 
@@ -6036,15 +6150,15 @@ void __cdecl ft_scene_rasterize_world_renderer_triangle_variant_dd_90(void)
 
     vertices = (long *)g_render_current_triplet_table_base;
     command = (long *)g_render_current_command_cursor;
-    (*(long *)(g_FtObservedAbsoluteData_0050DDE0 + 4)) = (long)vertices;
+    s_texel17_vertices = (long)vertices;
     do {
         first = command[1] * 3;
-        g_FtObservedAbsoluteData_004CDC40 = command[2] * 3;
+        s_texel17_second_offset = command[2] * 3;
         z = command[3] * 3;
         y = vertices[first + 1];
         x = vertices[first];
         extent = g_FtRendererClipMaximumXFixed;
-        g_FtObservedAbsoluteData_0050DD34 = z;
+        s_texel17_third_offset = z;
         extent -= x;
         z = g_FtRendererClipMaximumYFixed - y;
         z |= extent;
@@ -6053,63 +6167,63 @@ void __cdecl ft_scene_rasterize_world_renderer_triangle_variant_dd_90(void)
         if (z < 0) {
 clip_triangle:
             x = vertices[first];
-            y = vertices[g_FtObservedAbsoluteData_004CDC40];
+            y = vertices[s_texel17_second_offset];
             extent = x;
             if (extent <= y) extent = y;
-            z = g_FtObservedAbsoluteData_0050DD34;
-            g_FtObservedAbsoluteData_0050DD40 = extent;
+            z = s_texel17_third_offset;
+            s_texel17_clip_extent = extent;
             z = vertices[z];
             if (extent <= z) extent = z;
-            g_FtObservedAbsoluteData_004CDC30 = first;
+            s_texel17_first_offset = first;
             if (extent < g_FtRendererClipMinimumXFixed) goto rejected;
             if (x >= y) x = y;
-            g_FtObservedAbsoluteData_0050DD40 = x;
+            s_texel17_clip_extent = x;
             if (x >= z) x = z;
-            else g_FtObservedAbsoluteData_0050DD40 = x;
-            g_FtObservedAbsoluteData_004CDC30 = first;
+            else s_texel17_clip_extent = x;
+            s_texel17_first_offset = first;
             if (g_FtRendererClipMaximumXFixed < x) goto rejected;
 
             x = vertices[first + 1];
-            y = vertices[g_FtObservedAbsoluteData_004CDC40 + 1];
+            y = vertices[s_texel17_second_offset + 1];
             extent = x;
             if (extent <= y) extent = y;
-            z = g_FtObservedAbsoluteData_0050DD34;
-            g_FtObservedAbsoluteData_0050DD40 = extent;
+            z = s_texel17_third_offset;
+            s_texel17_clip_extent = extent;
             z = vertices[z + 1];
             if (extent <= z) extent = z;
-            g_FtObservedAbsoluteData_004CDC30 = first;
+            s_texel17_first_offset = first;
             if (extent < g_FtRendererClipMinimumYFixed) goto rejected;
             if (x >= y) x = y;
-            g_FtObservedAbsoluteData_0050DD40 = x;
+            s_texel17_clip_extent = x;
             if (x >= z) x = z;
-            else g_FtObservedAbsoluteData_0050DD40 = x;
-            g_FtObservedAbsoluteData_004CDC30 = first;
+            else s_texel17_clip_extent = x;
+            s_texel17_first_offset = first;
             if (g_FtRendererClipMaximumYFixed >= x) goto accepted;
 rejected:
             tag = *((unsigned char *)command + 44);
             command += 11;
             g_render_current_command_cursor = (long)command;
-            --g_FtRasterizerFlagByOffset50DD6C;
-            if (tag != 17 || g_FtRasterizerFlagByOffset50DD6C <= 0) {
-                ++g_FtRasterizerFlagByOffset50DD6C;
+            --s_command_list_remaining;
+            if (tag != 17 || s_command_list_remaining <= 0) {
+                ++s_command_list_remaining;
                 return;
             }
             first = command[1];
             y = command[2];
             z = command[3];
             first *= 3;
-            g_FtObservedAbsoluteData_004CDC40 = y * 3;
-            g_FtObservedAbsoluteData_0050DD34 = z * 3;
+            s_texel17_second_offset = y * 3;
+            s_texel17_third_offset = z * 3;
             goto clip_triangle;
         }
 accepted:
-        g_FtObservedAbsoluteData_004CDC30 = first;
-        second_y = vertices[g_FtObservedAbsoluteData_004CDC40 + 1];
-        third_x = vertices[g_FtObservedAbsoluteData_0050DD34];
+        s_texel17_first_offset = first;
+        second_y = vertices[s_texel17_second_offset + 1];
+        third_x = vertices[s_texel17_third_offset];
         a = second_y >> 4;
-        second_x = vertices[g_FtObservedAbsoluteData_004CDC40];
+        second_x = vertices[s_texel17_second_offset];
         b = second_x >> 4;
-        third_y = vertices[g_FtObservedAbsoluteData_0050DD34 + 1];
+        third_y = vertices[s_texel17_third_offset + 1];
         c = vertices[first + 1] >> 4;
         area = a - c;
         c = (third_x >> 4) - b;
@@ -6118,13 +6232,13 @@ accepted:
         a = (vertices[first] >> 4) - b;
         first_z = vertices[first + 2];
         area += c * a;
-        z = g_FtObservedAbsoluteData_0050DD34;
+        z = s_texel17_third_offset;
         area ^= g_render_triangle_orientation_xor_mask;
-        x = g_FtObservedAbsoluteData_004CDC40;
-        g_FtObservedAbsoluteData_0050DD40 = area;
+        x = s_texel17_second_offset;
+        s_texel17_clip_extent = area;
         depth_sum = first_z + vertices[z + 2];
         depth_sum += vertices[x + 2];
-        if (depth_sum > 600 && g_FtObservedAbsoluteData_0050DD40 > 0) {
+        if (depth_sum > 600 && s_texel17_clip_extent > 0) {
             bucket = depth_sum >> 4;
             payload = *(long **)g_render_bucket_node_allocation_cursor;
             /* Detail slot: screen area against texture-coordinate area. */
@@ -6135,7 +6249,7 @@ accepted:
             x3 = third_x >> 8;
             y3 = third_y >> 8;
             area = (y1 + y3) * (x1 - x3) + (y3 + y2) * (x3 - x2) + (y2 + y1) * (x2 - x1);
-            (*(long *)(g_FtObservedAbsoluteData_0050DD70 + 0)) = abs((area * 3) >> 1);
+            s_texel17_screen_area = abs((area * 3) >> 1);
 
             x1 = command[4] >> 8;
             y1 = command[5] >> 8;
@@ -6144,8 +6258,8 @@ accepted:
             x3 = command[8] >> 8;
             y3 = command[9] >> 8;
             area = abs((y1 + y3) * (x1 - x3) + (y3 + y2) * (x3 - x2) + (y2 + y1) * (x2 - x1));
-            (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 16)) = area;
-            screen_area = (*(long *)(g_FtObservedAbsoluteData_0050DD70 + 0));
+            s_texel17_detail_slot = area;
+            screen_area = s_texel17_screen_area;
             if (screen_area > area) {
                 slot = -5;
             } else if ((screen_area << 2) > area) {
@@ -6161,14 +6275,14 @@ accepted:
             payload[6] = third_y;
             payload[7] = (long)(command + 4);
             resource_data = (long *)g_render_current_resource_data;
-            (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 16)) = slot;
+            s_texel17_detail_slot = slot;
             if (slot == -5 && resource_data[-5] != resource_data[0]) {
                 /* Type 22: texel address taken from the first UV pair. */
                 x = command[4] >> 14;
                 y = command[5] >> 14;
                 payload[0] = 22;
-                (*(long *)(g_FtObservedAbsoluteData_0050DD70 + 16)) = x;
-                (*(long *)(g_FtObservedAbsoluteData_0050DDE0 + 40)) = y;
+                s_texel17_texel_column = x;
+                s_texel17_texel_row = y;
                 payload[8] = ((command[10] + (y << 14)) << 2) +
                              *(long *)((unsigned char *)resource_data + (x << 4));
             } else {
@@ -6177,19 +6291,19 @@ accepted:
             }
             next_node = g_render_bucket_node_allocation_cursor + 8;
             kind = *(short *)(g_render_current_world_record + 30);
-            (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 64)) = (long)payload;
+            s_texel17_payload = (long)payload;
             payload += 9;
             *(long *)next_node = (long)payload;
             if (kind >= 100) {
                 if (kind == 210) bucket -= 84;
                 else bucket -= 92;
-                g_FtObservedAbsoluteData_004CDC2C = bucket;
+                s_texel17_bucket = bucket;
                 if (bucket < 0) bucket = 0;
             }
-            g_FtObservedAbsoluteData_004CDC2C = bucket;
+            s_texel17_bucket = bucket;
             if (bucket >= 6000) bucket = 5999;
             heads = (long *)g_gfx_spatial_bucket_head_table_base;
-            g_FtObservedAbsoluteData_004CDC2C = bucket;
+            s_texel17_bucket = bucket;
             ((long *)g_render_bucket_node_allocation_cursor)[1] = heads[bucket];
             heads[bucket] = (long)g_render_bucket_node_allocation_cursor;
             g_render_bucket_node_allocation_cursor = next_node;
@@ -6197,9 +6311,9 @@ accepted:
         tag = *((unsigned char *)command + 44);
         command += 11;
         g_render_current_command_cursor = (long)command;
-        --g_FtRasterizerFlagByOffset50DD6C;
-    } while (tag == 17 && g_FtRasterizerFlagByOffset50DD6C > 0);
-    ++g_FtRasterizerFlagByOffset50DD6C;
+        --s_command_list_remaining;
+    } while (tag == 17 && s_command_list_remaining > 0);
+    ++s_command_list_remaining;
 }
 
 /* Origine : 0x0044E2E0 EmitResourceDetailInterpolatedTriangleCommands. */
@@ -6238,18 +6352,18 @@ void __cdecl ft_scene_emit_resource_detail_interpolated_triangle_commands(void)
 
     vertices = (long *)g_render_current_triplet_table_base;
     command = (long *)g_render_current_command_cursor;
-    g_FtObservedAbsoluteData_004CDBEC = (long)vertices;
+    s_texel_depth17_vertices = (long)vertices;
     do {
         first = command[1];
         y = command[2];
         z = command[3];
         first *= 3;
-        (*(long *)(g_FtObservedAbsoluteData_004CDBA8 + 12)) = y * 3;
+        s_texel_depth17_second_offset = y * 3;
         z *= 3;
         y = vertices[first + 1];
         x = vertices[first];
         extent = g_FtRendererClipMaximumXFixed;
-        (*(long *)(g_FtObservedAbsoluteData_0050DDE0 + 32)) = z;
+        s_texel_depth17_third_offset = z;
         extent -= x;
         z = g_FtRendererClipMaximumYFixed - y;
         z |= extent;
@@ -6258,63 +6372,63 @@ void __cdecl ft_scene_emit_resource_detail_interpolated_triangle_commands(void)
         if (z < 0) {
 clip_triangle:
             x = vertices[first];
-            y = vertices[(*(long *)(g_FtObservedAbsoluteData_004CDBA8 + 12))];
+            y = vertices[s_texel_depth17_second_offset];
             extent = y;
             if (extent <= x) extent = x;
-            z = (*(long *)(g_FtObservedAbsoluteData_0050DDE0 + 32));
-            g_FtObservedAbsoluteData_004CDC54 = extent;
+            z = s_texel_depth17_third_offset;
+            s_texel_depth17_clip_extent = extent;
             z = vertices[z];
             if (extent <= z) extent = z;
-            (*(long *)(g_FtObservedAbsoluteData_0050DD70 + 12)) = first;
+            s_texel_depth17_first_offset = first;
             if (extent < g_FtRendererClipMinimumXFixed) goto rejected;
             if (y >= x) y = x;
-            g_FtObservedAbsoluteData_004CDC54 = y;
+            s_texel_depth17_clip_extent = y;
             if (y >= z) y = z;
-            else g_FtObservedAbsoluteData_004CDC54 = y;
-            (*(long *)(g_FtObservedAbsoluteData_0050DD70 + 12)) = first;
+            else s_texel_depth17_clip_extent = y;
+            s_texel_depth17_first_offset = first;
             if (g_FtRendererClipMaximumXFixed < y) goto rejected;
 
-            y = vertices[(*(long *)(g_FtObservedAbsoluteData_004CDBA8 + 12)) + 1];
+            y = vertices[s_texel_depth17_second_offset + 1];
             x = vertices[first + 1];
             extent = y;
             if (extent <= x) extent = x;
-            z = (*(long *)(g_FtObservedAbsoluteData_0050DDE0 + 32));
-            g_FtObservedAbsoluteData_004CDC54 = extent;
+            z = s_texel_depth17_third_offset;
+            s_texel_depth17_clip_extent = extent;
             z = vertices[z + 1];
             if (extent <= z) extent = z;
-            (*(long *)(g_FtObservedAbsoluteData_0050DD70 + 12)) = first;
+            s_texel_depth17_first_offset = first;
             if (extent < g_FtRendererClipMinimumYFixed) goto rejected;
             if (y >= x) y = x;
-            g_FtObservedAbsoluteData_004CDC54 = y;
+            s_texel_depth17_clip_extent = y;
             if (y >= z) y = z;
-            else g_FtObservedAbsoluteData_004CDC54 = y;
-            (*(long *)(g_FtObservedAbsoluteData_0050DD70 + 12)) = first;
+            else s_texel_depth17_clip_extent = y;
+            s_texel_depth17_first_offset = first;
             if (g_FtRendererClipMaximumYFixed >= y) goto accepted;
 rejected:
             tag = *((unsigned char *)command + 44);
             command += 11;
             g_render_current_command_cursor = (long)command;
-            --g_FtRasterizerFlagByOffset50DD6C;
-            if (tag != 17 || g_FtRasterizerFlagByOffset50DD6C <= 0) {
-                ++g_FtRasterizerFlagByOffset50DD6C;
+            --s_command_list_remaining;
+            if (tag != 17 || s_command_list_remaining <= 0) {
+                ++s_command_list_remaining;
                 return;
             }
             first = command[1];
             y = command[2];
             z = command[3];
             first *= 3;
-            (*(long *)(g_FtObservedAbsoluteData_004CDBA8 + 12)) = y * 3;
-            (*(long *)(g_FtObservedAbsoluteData_0050DDE0 + 32)) = z * 3;
+            s_texel_depth17_second_offset = y * 3;
+            s_texel_depth17_third_offset = z * 3;
             goto clip_triangle;
         }
 accepted:
-        (*(long *)(g_FtObservedAbsoluteData_0050DD70 + 12)) = first;
-        third_y = vertices[(*(long *)(g_FtObservedAbsoluteData_0050DDE0 + 32)) + 1];
-        second_y = vertices[(*(long *)(g_FtObservedAbsoluteData_004CDBA8 + 12)) + 1];
+        s_texel_depth17_first_offset = first;
+        third_y = vertices[s_texel_depth17_third_offset + 1];
+        second_y = vertices[s_texel_depth17_second_offset + 1];
         a = second_y >> 4;
-        second_x = vertices[(*(long *)(g_FtObservedAbsoluteData_004CDBA8 + 12))];
+        second_x = vertices[s_texel_depth17_second_offset];
         b = second_x >> 4;
-        third_x = vertices[(*(long *)(g_FtObservedAbsoluteData_0050DDE0 + 32))];
+        third_x = vertices[s_texel_depth17_third_offset];
         c = (vertices[first] >> 4) - b;
         area = ((third_y >> 4) - a) * c;
         c = vertices[first + 1] >> 4;
@@ -6322,18 +6436,18 @@ accepted:
         c = (third_x >> 4) - b;
         area += a * c;
         area ^= g_render_triangle_orientation_xor_mask;
-        x = (*(long *)(g_FtObservedAbsoluteData_004CDBA8 + 12));
-        z = (*(long *)(g_FtObservedAbsoluteData_0050DDE0 + 32));
+        x = s_texel_depth17_second_offset;
+        z = s_texel_depth17_third_offset;
         second_z = vertices[x + 2];
-        (g_FtObservedAbsoluteData_0050DDD8) = area;
+        (s_texel_depth17_orientation) = area;
         third_z = vertices[z + 2];
         depth_sum = second_z + vertices[first + 2];
         depth_sum += third_z;
         if (depth_sum > 600 && area > 0) {
-            (*(long *)(g_FtObservedAbsoluteData_0050DD50 + 8)) = depth_sum >> 4;
+            s_texel_depth17_bucket = depth_sum >> 4;
             payload = *(long **)g_render_bucket_node_allocation_cursor;
             /* Detail slot: screen area against texture-coordinate area. */
-            if (g_FtWorldState49C9A4 == 1) {
+            if (g_scene_texture_detail_enabled == 1) {
                 x1 = vertices[first] >> 8;
                 y1 = vertices[first + 1] >> 8;
                 x2 = second_x >> 8;
@@ -6341,7 +6455,7 @@ accepted:
                 x3 = third_x >> 8;
                 y3 = third_y >> 8;
                 area = (y1 + y3) * (x1 - x3) + (y1 + y2) * (x2 - x1) + (y2 + y3) * (x3 - x2);
-                (*(long *)(g_FtObservedAbsoluteData_0050DD50 + 0)) = abs((area * 3) >> 1);
+                s_texel_depth17_screen_area = abs((area * 3) >> 1);
 
                 x1 = command[4] >> 8;
                 y1 = command[5] >> 8;
@@ -6350,37 +6464,37 @@ accepted:
                 x3 = command[8] >> 8;
                 y3 = command[9] >> 8;
                 area = abs((y3 + y1) * (x1 - x3) + (y3 + y2) * (x3 - x2) + (y2 + y1) * (x2 - x1));
-                (*(long *)(g_FtObservedAbsoluteData_004CDBA8 + 0)) = area;
-                screen_area = (*(long *)(g_FtObservedAbsoluteData_0050DD50 + 0));
+                s_texel_depth17_detail_slot = area;
+                screen_area = s_texel_depth17_screen_area;
                 if (screen_area > area) {
-                    (*(long *)(g_FtObservedAbsoluteData_004CDBA8 + 0)) = -5;
+                    s_texel_depth17_detail_slot = -5;
                 } else if ((screen_area << 2) > area) {
-                    (*(long *)(g_FtObservedAbsoluteData_004CDBA8 + 0)) = -4;
+                    s_texel_depth17_detail_slot = -4;
                 } else {
-                    (*(long *)(g_FtObservedAbsoluteData_004CDBA8 + 0)) = ((screen_area << 4) <= area) - 3;
+                    s_texel_depth17_detail_slot = ((screen_area << 4) <= area) - 3;
                 }
             } else {
-                (*(long *)(g_FtObservedAbsoluteData_004CDBA8 + 0)) = -4;
+                s_texel_depth17_detail_slot = -4;
             }
             world_kind = *(short *)(g_render_current_world_record + 30);
             z = world_kind;
-            (*(long *)(g_FtObservedAbsoluteData_0050DD70 + 4)) = z;
-            if ((*(long *)(g_FtObservedAbsoluteData_0050DD50 + 8)) <= 720 &&
+            s_texel_depth17_world_kind = z;
+            if (s_texel_depth17_bucket <= 720 &&
                 (z < 100 || z == 200 ||
                  (z >= 300 && z <= 302))) {
-                if ((*(long *)(g_FtObservedAbsoluteData_0050DD50 + 8)) <= 480) {
+                if (s_texel_depth17_bucket <= 480) {
                     payload[4] = vertices[first + 2];
                     payload[7] = second_z;
                     payload[10] = third_z;
                 } else {
-                    g_FtObservedAbsoluteData_004CDBD0 = depth_sum / 3;
-                    x = 720 - (*(long *)(g_FtObservedAbsoluteData_0050DD50 + 8));
-                    y = vertices[first + 2] - g_FtObservedAbsoluteData_004CDBD0;
-                    g_FtObservedAbsoluteData_0050DD44 = (float)x * 0.004166666883975267f;
-                    payload[4] = (long)((float)y * g_FtObservedAbsoluteData_0050DD44) + g_FtObservedAbsoluteData_004CDBD0;
-                    payload[7] = (long)((float)(second_z - g_FtObservedAbsoluteData_004CDBD0) * g_FtObservedAbsoluteData_0050DD44) + g_FtObservedAbsoluteData_004CDBD0;
-                    (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 8)) = third_z;
-                    payload[10] = (long)((float)(third_z - g_FtObservedAbsoluteData_004CDBD0) * g_FtObservedAbsoluteData_0050DD44) + g_FtObservedAbsoluteData_004CDBD0;
+                    s_texel_depth17_average_depth = depth_sum / 3;
+                    x = 720 - s_texel_depth17_bucket;
+                    y = vertices[first + 2] - s_texel_depth17_average_depth;
+                    s_texel_depth17_depth_factor = (float)x * 0.004166666883975267f;
+                    payload[4] = (long)((float)y * s_texel_depth17_depth_factor) + s_texel_depth17_average_depth;
+                    payload[7] = (long)((float)(second_z - s_texel_depth17_average_depth) * s_texel_depth17_depth_factor) + s_texel_depth17_average_depth;
+                    s_texel_depth17_third_depth = third_z;
+                    payload[10] = (long)((float)(third_z - s_texel_depth17_average_depth) * s_texel_depth17_depth_factor) + s_texel_depth17_average_depth;
                 }
                 x = vertices[first];
                 y = vertices[first + 1];
@@ -6391,7 +6505,7 @@ accepted:
                 payload[6] = second_y;
                 payload[8] = third_x;
                 payload[9] = third_y;
-                z = (*(long *)(g_FtObservedAbsoluteData_004CDBA8 + 0));
+                z = s_texel_depth17_detail_slot;
                 if (z == -5 && ((long *)g_render_current_resource_data)[-5] != ((long *)g_render_current_resource_data)[0]) {
                     x = command[4];
                     y = command[5];
@@ -6402,8 +6516,8 @@ accepted:
                     payload[15] = (command[8] & 16383) << 2;
                     x >>= 14;
                     y >>= 14;
-                    g_FtObservedAbsoluteData_0050DD38 = x;
-                    (*(long *)(g_FtObservedAbsoluteData_0050DDE0 + 12)) = y;
+                    s_texel_depth17_texel_column = x;
+                    s_texel_depth17_texel_row = y;
                     payload[16] = (command[9] & 16383) << 2;
                     y <<= 14;
                     x <<= 4;
@@ -6417,11 +6531,11 @@ accepted:
                     payload[14] = command[7];
                     payload[15] = command[8];
                     payload[16] = command[9];
-                    x = ((long *)g_render_current_resource_data)[(*(long *)(g_FtObservedAbsoluteData_004CDBA8 + 0))] + command[10];
+                    x = ((long *)g_render_current_resource_data)[s_texel_depth17_detail_slot] + command[10];
                 }
                 next_node = g_render_bucket_node_allocation_cursor + 8;
                 payload[1] = x;
-                (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 48)) = (long)payload;
+                s_texel_depth17_payload = (long)payload;
                 payload += 17;
             } else {
                 x = vertices[first];
@@ -6433,13 +6547,13 @@ accepted:
                 payload[5] = third_x;
                 payload[6] = third_y;
                 payload[7] = (long)(command + 4);
-                z = (*(long *)(g_FtObservedAbsoluteData_004CDBA8 + 0));
+                z = s_texel_depth17_detail_slot;
                 if (z == -5 && ((long *)g_render_current_resource_data)[-5] != ((long *)g_render_current_resource_data)[0]) {
                     x = command[4] >> 14;
                     y = command[5] >> 14;
                     payload[0] = 22;
-                    g_FtObservedAbsoluteData_0050DD38 = x;
-                    (*(long *)(g_FtObservedAbsoluteData_0050DDE0 + 12)) = y;
+                    s_texel_depth17_texel_column = x;
+                    s_texel_depth17_texel_row = y;
                     payload[8] = *(long *)(g_render_current_resource_data + (x << 4)) +
                                  (command[10] + (y << 14)) * 4;
                 } else {
@@ -6447,18 +6561,18 @@ accepted:
                     payload[8] = ((long *)g_render_current_resource_data)[z] + command[10];
                 }
                 next_node = g_render_bucket_node_allocation_cursor + 8;
-                (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 48)) = (long)payload;
+                s_texel_depth17_payload = (long)payload;
                 payload += 9;
             }
             *(long *)next_node = (long)payload;
             if (world_kind >= 100) {
-                if (world_kind == 210) (*(long *)(g_FtObservedAbsoluteData_0050DD50 + 8)) -= 84;
-                else (*(long *)(g_FtObservedAbsoluteData_0050DD50 + 8)) -= 92;
-                if ((*(long *)(g_FtObservedAbsoluteData_0050DD50 + 8)) < 0) (*(long *)(g_FtObservedAbsoluteData_0050DD50 + 8)) = 0;
+                if (world_kind == 210) s_texel_depth17_bucket -= 84;
+                else s_texel_depth17_bucket -= 92;
+                if (s_texel_depth17_bucket < 0) s_texel_depth17_bucket = 0;
             }
-            if ((*(long *)(g_FtObservedAbsoluteData_0050DD50 + 8)) >= 6000) (*(long *)(g_FtObservedAbsoluteData_0050DD50 + 8)) = 5999;
+            if (s_texel_depth17_bucket >= 6000) s_texel_depth17_bucket = 5999;
             heads = (long *)g_gfx_spatial_bucket_head_table_base;
-            x = (*(long *)(g_FtObservedAbsoluteData_0050DD50 + 8));
+            x = s_texel_depth17_bucket;
             ((long *)g_render_bucket_node_allocation_cursor)[1] = heads[x];
             heads[x] = (long)g_render_bucket_node_allocation_cursor;
             g_render_bucket_node_allocation_cursor = next_node;
@@ -6466,9 +6580,9 @@ accepted:
         tag = *((unsigned char *)command + 44);
         command += 11;
         g_render_current_command_cursor = (long)command;
-        --g_FtRasterizerFlagByOffset50DD6C;
-    } while (tag == 17 && g_FtRasterizerFlagByOffset50DD6C > 0);
-    ++g_FtRasterizerFlagByOffset50DD6C;
+        --s_command_list_remaining;
+    } while (tag == 17 && s_command_list_remaining > 0);
+    ++s_command_list_remaining;
 }
 
 /* Origine : 0x0044EA30 EmitBiasedResourceDetailTriangleCommands. */
@@ -6507,18 +6621,18 @@ void __cdecl ft_scene_emit_biased_resource_detail_triangle_commands(void)
 
     vertices = (long *)g_render_current_triplet_table_base;
     command = (long *)g_render_current_command_cursor;
-    g_FtObservedAbsoluteData_004CDBCC = (long)vertices;
+    s_texel_depth21_vertices = (long)vertices;
     do {
         first = command[1];
         y = command[2];
         z = command[3];
         first *= 3;
-        (*(long *)((g_FtObservedAbsoluteData_004CDC88 + 72) + 16)) = y * 3;
+        s_texel_depth21_second_offset = y * 3;
         z *= 3;
         y = vertices[first + 1];
         x = vertices[first];
         extent = g_FtRendererClipMaximumXFixed;
-        (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 52)) = z;
+        s_texel_depth21_third_offset = z;
         extent -= x;
         z = g_FtRendererClipMaximumYFixed - y;
         z |= extent;
@@ -6527,63 +6641,63 @@ void __cdecl ft_scene_emit_biased_resource_detail_triangle_commands(void)
         if (z < 0) {
 clip_triangle:
             x = vertices[first];
-            y = vertices[(*(long *)((g_FtObservedAbsoluteData_004CDC88 + 72) + 16))];
+            y = vertices[s_texel_depth21_second_offset];
             extent = y;
             if (extent <= x) extent = x;
-            z = (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 52));
-            (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 20)) = extent;
+            z = s_texel_depth21_third_offset;
+            s_texel_depth21_clip_extent = extent;
             z = vertices[z];
             if (extent <= z) extent = z;
-            g_FtObservedAbsoluteData_004CDC50 = first;
+            s_texel_depth21_first_offset = first;
             if (extent < g_FtRendererClipMinimumXFixed) goto rejected;
             if (y >= x) y = x;
-            (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 20)) = y;
+            s_texel_depth21_clip_extent = y;
             if (y >= z) y = z;
-            else (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 20)) = y;
-            g_FtObservedAbsoluteData_004CDC50 = first;
+            else s_texel_depth21_clip_extent = y;
+            s_texel_depth21_first_offset = first;
             if (g_FtRendererClipMaximumXFixed < y) goto rejected;
 
-            y = vertices[(*(long *)((g_FtObservedAbsoluteData_004CDC88 + 72) + 16)) + 1];
+            y = vertices[s_texel_depth21_second_offset + 1];
             x = vertices[first + 1];
             extent = y;
             if (extent <= x) extent = x;
-            z = (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 52));
-            (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 20)) = extent;
+            z = s_texel_depth21_third_offset;
+            s_texel_depth21_clip_extent = extent;
             z = vertices[z + 1];
             if (extent <= z) extent = z;
-            g_FtObservedAbsoluteData_004CDC50 = first;
+            s_texel_depth21_first_offset = first;
             if (extent < g_FtRendererClipMinimumYFixed) goto rejected;
             if (y >= x) y = x;
-            (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 20)) = y;
+            s_texel_depth21_clip_extent = y;
             if (y >= z) y = z;
-            else (*(long *)(g_FtObservedAbsoluteData_004CDC88 + 20)) = y;
-            g_FtObservedAbsoluteData_004CDC50 = first;
+            else s_texel_depth21_clip_extent = y;
+            s_texel_depth21_first_offset = first;
             if (g_FtRendererClipMaximumYFixed >= y) goto accepted;
 rejected:
             tag = *((unsigned char *)command + 44);
             command += 11;
             g_render_current_command_cursor = (long)command;
-            --g_FtRasterizerFlagByOffset50DD6C;
-            if (tag != 17 || g_FtRasterizerFlagByOffset50DD6C <= 0) {
-                ++g_FtRasterizerFlagByOffset50DD6C;
+            --s_command_list_remaining;
+            if (tag != 17 || s_command_list_remaining <= 0) {
+                ++s_command_list_remaining;
                 return;
             }
             first = command[1];
             y = command[2];
             z = command[3];
             first *= 3;
-            (*(long *)((g_FtObservedAbsoluteData_004CDC88 + 72) + 16)) = y * 3;
-            (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 52)) = z * 3;
+            s_texel_depth21_second_offset = y * 3;
+            s_texel_depth21_third_offset = z * 3;
             goto clip_triangle;
         }
 accepted:
-        g_FtObservedAbsoluteData_004CDC50 = first;
-        third_y = vertices[(*(long *)(g_FtObservedAbsoluteData_0050DD90 + 52)) + 1];
-        second_y = vertices[(*(long *)((g_FtObservedAbsoluteData_004CDC88 + 72) + 16)) + 1];
+        s_texel_depth21_first_offset = first;
+        third_y = vertices[s_texel_depth21_third_offset + 1];
+        second_y = vertices[s_texel_depth21_second_offset + 1];
         a = second_y >> 4;
-        second_x = vertices[(*(long *)((g_FtObservedAbsoluteData_004CDC88 + 72) + 16))];
+        second_x = vertices[s_texel_depth21_second_offset];
         b = second_x >> 4;
-        third_x = vertices[(*(long *)(g_FtObservedAbsoluteData_0050DD90 + 52))];
+        third_x = vertices[s_texel_depth21_third_offset];
         c = (vertices[first] >> 4) - b;
         area = ((third_y >> 4) - a) * c;
         c = vertices[first + 1] >> 4;
@@ -6591,18 +6705,18 @@ accepted:
         c = (third_x >> 4) - b;
         area += a * c;
         area ^= g_render_triangle_orientation_xor_mask;
-        x = (*(long *)((g_FtObservedAbsoluteData_004CDC88 + 72) + 16));
-        z = (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 52));
+        x = s_texel_depth21_second_offset;
+        z = s_texel_depth21_third_offset;
         second_z = vertices[x + 2];
-        (*(long *)(g_FtObservedAbsoluteData_004CDBA8 + 4)) = area;
+        s_texel_depth21_orientation = area;
         third_z = vertices[z + 2];
         depth_sum = second_z + third_z;
         depth_sum += vertices[first + 2];
         if (depth_sum > 600 && area > 0) {
-            (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 40)) = depth_sum >> 4;
+            s_texel_depth21_bucket = depth_sum >> 4;
             payload = *(long **)g_render_bucket_node_allocation_cursor;
             /* Detail slot: screen area against texture-coordinate area. */
-            if (g_FtWorldState49C9A4 == 1) {
+            if (g_scene_texture_detail_enabled == 1) {
                 x1 = vertices[first] >> 8;
                 y1 = vertices[first + 1] >> 8;
                 x2 = second_x >> 8;
@@ -6610,7 +6724,7 @@ accepted:
                 x3 = third_x >> 8;
                 y3 = third_y >> 8;
                 area = (y3 + y2) * (x3 - x2) + (y2 + y1) * (x2 - x1) + (y1 + y3) * (x1 - x3);
-                g_FtObservedAbsoluteData_004CDC58 = abs((area * 3) >> 1);
+                s_texel_depth21_screen_area = abs((area * 3) >> 1);
 
                 x1 = command[4] >> 8;
                 y1 = command[5] >> 8;
@@ -6619,37 +6733,37 @@ accepted:
                 x3 = command[8] >> 8;
                 y3 = command[9] >> 8;
                 area = abs((y3 + y1) * (x1 - x3) + (y3 + y2) * (x3 - x2) + (y2 + y1) * (x2 - x1));
-                g_FtObservedAbsoluteData_004CDC38 = area;
-                screen_area = g_FtObservedAbsoluteData_004CDC58;
+                s_texel_depth21_detail_slot = area;
+                screen_area = s_texel_depth21_screen_area;
                 if (screen_area > area) {
-                    g_FtObservedAbsoluteData_004CDC38 = -5;
+                    s_texel_depth21_detail_slot = -5;
                 } else if ((screen_area << 2) > area) {
-                    g_FtObservedAbsoluteData_004CDC38 = -4;
+                    s_texel_depth21_detail_slot = -4;
                 } else {
-                    g_FtObservedAbsoluteData_004CDC38 = ((screen_area << 4) <= area) - 3;
+                    s_texel_depth21_detail_slot = ((screen_area << 4) <= area) - 3;
                 }
             } else {
-                g_FtObservedAbsoluteData_004CDC38 = -4;
+                s_texel_depth21_detail_slot = -4;
             }
             kind = *(short *)(g_render_current_world_record + 30);
             z = kind;
-            (*(long *)((g_FtObservedAbsoluteData_004CDC88 + 72) + 12)) = z;
-            if ((*(long *)(g_FtObservedAbsoluteData_0050DD90 + 40)) <= 720 &&
+            s_texel_depth21_world_kind = z;
+            if (s_texel_depth21_bucket <= 720 &&
                 (z < 100 || z == 200 ||
                  (z >= 300 && z <= 302))) {
-                if ((*(long *)(g_FtObservedAbsoluteData_0050DD90 + 40)) <= 480) {
+                if (s_texel_depth21_bucket <= 480) {
                     payload[4] = vertices[first + 2];
                     payload[7] = second_z;
                     payload[10] = third_z;
                 } else {
-                    (*(long *)(g_FtObservedAbsoluteData_0050DD50 + 4)) = depth_sum / 3;
-                    x = 720 - (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 40));
-                    y = vertices[first + 2] - (*(long *)(g_FtObservedAbsoluteData_0050DD50 + 4));
-                    (*(float *)(g_FtObservedAbsoluteData_0050DD90 + 8)) = (float)x * 0.004166666883975267f;
-                    payload[4] = (long)((float)y * (*(float *)(g_FtObservedAbsoluteData_0050DD90 + 8))) + (*(long *)(g_FtObservedAbsoluteData_0050DD50 + 4));
-                    payload[7] = (long)((float)(second_z - (*(long *)(g_FtObservedAbsoluteData_0050DD50 + 4))) * (*(float *)(g_FtObservedAbsoluteData_0050DD90 + 8))) + (*(long *)(g_FtObservedAbsoluteData_0050DD50 + 4));
-                    g_FtObservedAbsoluteData_004CDBF0 = third_z;
-                    payload[10] = (long)((float)(third_z - (*(long *)(g_FtObservedAbsoluteData_0050DD50 + 4))) * (*(float *)(g_FtObservedAbsoluteData_0050DD90 + 8))) + (*(long *)(g_FtObservedAbsoluteData_0050DD50 + 4));
+                    s_texel_depth21_average_depth = depth_sum / 3;
+                    x = 720 - s_texel_depth21_bucket;
+                    y = vertices[first + 2] - s_texel_depth21_average_depth;
+                    s_texel_depth21_depth_factor = (float)x * 0.004166666883975267f;
+                    payload[4] = (long)((float)y * s_texel_depth21_depth_factor) + s_texel_depth21_average_depth;
+                    payload[7] = (long)((float)(second_z - s_texel_depth21_average_depth) * s_texel_depth21_depth_factor) + s_texel_depth21_average_depth;
+                    s_texel_depth21_third_depth = third_z;
+                    payload[10] = (long)((float)(third_z - s_texel_depth21_average_depth) * s_texel_depth21_depth_factor) + s_texel_depth21_average_depth;
                 }
                 x = vertices[first];
                 y = vertices[first + 1];
@@ -6660,7 +6774,7 @@ accepted:
                 payload[6] = second_y;
                 payload[8] = third_x;
                 payload[9] = third_y;
-                z = g_FtObservedAbsoluteData_004CDC38;
+                z = s_texel_depth21_detail_slot;
                 if (z == -5 && ((long *)g_render_current_resource_data)[-5] != ((long *)g_render_current_resource_data)[0]) {
                     x = command[4];
                     y = command[5];
@@ -6671,8 +6785,8 @@ accepted:
                     payload[15] = (command[8] & 16383) << 2;
                     x >>= 14;
                     y >>= 14;
-                    (*(long *)(g_FtObservedAbsoluteData_0050DD60 + 0)) = x;
-                    g_FtObservedAbsoluteData_004CDBDC = y;
+                    s_texel_depth21_texel_column = x;
+                    s_texel_depth21_texel_row = y;
                     payload[16] = (command[9] & 16383) << 2;
                     y <<= 14;
                     x <<= 4;
@@ -6686,11 +6800,11 @@ accepted:
                     payload[14] = command[7];
                     payload[15] = command[8];
                     payload[16] = command[9];
-                    x = ((long *)g_render_current_resource_data)[g_FtObservedAbsoluteData_004CDC38] + command[10];
+                    x = ((long *)g_render_current_resource_data)[s_texel_depth21_detail_slot] + command[10];
                 }
                 next_node = g_render_bucket_node_allocation_cursor + 8;
                 payload[1] = x;
-                (*(long *)(g_FtObservedAbsoluteData_0050DDE0 + 20)) = (long)payload;
+                s_texel_depth21_payload = (long)payload;
                 payload += 17;
             } else {
                 x = vertices[first];
@@ -6702,13 +6816,13 @@ accepted:
                 payload[5] = third_x;
                 payload[6] = third_y;
                 payload[7] = (long)(command + 4);
-                z = g_FtObservedAbsoluteData_004CDC38;
+                z = s_texel_depth21_detail_slot;
                 if (z == -5 && ((long *)g_render_current_resource_data)[-5] != ((long *)g_render_current_resource_data)[0]) {
                     x = command[4] >> 14;
                     y = command[5] >> 14;
                     payload[0] = 22;
-                    (*(long *)(g_FtObservedAbsoluteData_0050DD60 + 0)) = x;
-                    g_FtObservedAbsoluteData_004CDBDC = y;
+                    s_texel_depth21_texel_column = x;
+                    s_texel_depth21_texel_row = y;
                     payload[8] = *(long *)(g_render_current_resource_data + (x << 4)) +
                                  (command[10] + (y << 14)) * 4;
                 } else {
@@ -6716,20 +6830,20 @@ accepted:
                     payload[8] = ((long *)g_render_current_resource_data)[z] + command[10];
                 }
                 next_node = g_render_bucket_node_allocation_cursor + 8;
-                (*(long *)(g_FtObservedAbsoluteData_0050DDE0 + 20)) = (long)payload;
+                s_texel_depth21_payload = (long)payload;
                 payload += 9;
             }
             *(long *)next_node = (long)payload;
             /* This variant biases every bucket before the world-kind bias. */
-            (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 40)) -= 80;
+            s_texel_depth21_bucket -= 80;
             if (kind >= 100) {
-                if (kind == 210) (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 40)) -= 84;
-                else (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 40)) -= 92;
+                if (kind == 210) s_texel_depth21_bucket -= 84;
+                else s_texel_depth21_bucket -= 92;
             }
-            if ((*(long *)(g_FtObservedAbsoluteData_0050DD90 + 40)) < 0) (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 40)) = 0;
-            if ((*(long *)(g_FtObservedAbsoluteData_0050DD90 + 40)) >= 6000) (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 40)) = 5999;
+            if (s_texel_depth21_bucket < 0) s_texel_depth21_bucket = 0;
+            if (s_texel_depth21_bucket >= 6000) s_texel_depth21_bucket = 5999;
             heads = (long *)g_gfx_spatial_bucket_head_table_base;
-            x = (*(long *)(g_FtObservedAbsoluteData_0050DD90 + 40));
+            x = s_texel_depth21_bucket;
             ((long *)g_render_bucket_node_allocation_cursor)[1] = heads[x];
             heads[x] = (long)g_render_bucket_node_allocation_cursor;
             g_render_bucket_node_allocation_cursor = next_node;
@@ -6737,8 +6851,8 @@ accepted:
         tag = *((unsigned char *)command + 44);
         command += 11;
         g_render_current_command_cursor = (long)command;
-        --g_FtRasterizerFlagByOffset50DD6C;
-    } while (tag == 17 && g_FtRasterizerFlagByOffset50DD6C > 0);
-    ++g_FtRasterizerFlagByOffset50DD6C;
+        --s_command_list_remaining;
+    } while (tag == 17 && s_command_list_remaining > 0);
+    ++s_command_list_remaining;
 }
 

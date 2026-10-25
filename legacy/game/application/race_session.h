@@ -51,7 +51,7 @@ extern long g_application_clock_milliseconds;
 extern unsigned long g_game_arena_allocated_byte_count;
 extern long g_game_paused;
 extern long g_sim_active_car_count;
-extern long g_FtRemainingRaceParticipantCountByOffset527F24;
+extern long g_sim_remaining_participant_count;
 extern long g_race_game_mode;
 extern double g_ghost_frame_time;
 extern long g_app_pending_multiplayer_event_code;
@@ -60,7 +60,7 @@ extern long g_race_end_fade_countdown;
 extern long g_race_view_height;
 extern long g_ghost_frame_cursor;
 extern long g_race_is_single_view;
-extern long g_world_render_height_scale;
+extern long g_race_view_height_scale;
 extern FtAddress32 g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
 extern FtAddress32 g_race_car_body_transforms;
@@ -294,7 +294,7 @@ typedef struct FtGhostCarFrame {
 
 
 
-extern int32_t g_FtRaceParticipantCountByOffset5287F8;
+extern int32_t g_sim_track_segment_count;
 
 
 extern int _ftol(void);
@@ -410,7 +410,7 @@ void ft_app_record_active_car_ghost_frame(void);
 extern int32_t g_sim_participant0_speed_range_flag;
 extern int32_t g_sim_participant1_speed_range_flag;
 extern int32_t g_race_speed_range_rule_mode;
-extern long g_FtRaceParticipantCountByOffset5287F8;
+extern long g_sim_track_segment_count;
 extern long g_race_unread_ghost_comparison;
 
 #endif

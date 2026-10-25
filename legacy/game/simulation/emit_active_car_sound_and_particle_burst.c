@@ -18,7 +18,7 @@
 void ft_sim_emit_active_car_sound_and_particle_burst(void)
 {
     FtSimCar *car;
-    FtSoundParticleCommandPartial *command;
+    FtSimSpriteParticle *command;
     FtAudioVoice *voice;
     int32_t index;
     double random_height;
@@ -49,47 +49,47 @@ void ft_sim_emit_active_car_sound_and_particle_burst(void)
         /* Acces au mot global direct: retablit le load index avant ce store. */
         FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_EFFECT_TYPE_WORD = 1;
         car = &FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_CARS[FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_ACTIVE_CAR_INDEX];
-        command->position_x_04 =
+        command->position_x =
             (int32_t)(car->position_x * 1024.0);
-        command->position_y_08 =
+        command->position_y =
             (int32_t)(car->position_y * 1024.0);
-        command->position_z_0c =
+        command->position_z =
             (int32_t)(car->position_z * 1024.0);
-        command->velocity_x_10 = (int32_t)(
+        command->velocity_x = (int32_t)(
             ((double)ft_math_draw_random_unit() * 4.0 -
                 2.0) * 1024.0);
-        command->velocity_y_14 = (int32_t)(
+        command->velocity_y = (int32_t)(
             (double)ft_math_draw_random_unit() * 1024.0);
-        command->velocity_z_18 = (int32_t)(
+        command->velocity_z = (int32_t)(
             ((double)ft_math_draw_random_unit() * 4.0 -
                 2.0) * 1024.0);
-        command->field_20 = 0;
-        command->field_1c = 0x400;
-        command->field_24 = 4;
-        command->field_2c = 0x99;
-        command->field_30 = 0x32000;
-        command->field_34 = 0x800;
-        command->resource_38 = FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_EFFECT_RESOURCE;
-        command->field_28 = 0;
+        command->vertical_acceleration = 0;
+        command->horizontal_damping = 0x400;
+        command->resource_index = 4;
+        command->animation_step = 0x99;
+        command->size = 0x32000;
+        command->size_step = 0x800;
+        command->animation_frames = FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_EFFECT_RESOURCE;
+        command->animation_position = 0;
 
         /* Recharger la voiture apres cet appel, comme l ASM a +0x233..+0x256. */
         random_height = (double)ft_math_draw_random_unit() * 20.0;
         car = &FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_CARS[FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_ACTIVE_CAR_INDEX];
-        command->field_3c = (int32_t)(random_height + car->body_min_x);
-        command->field_40 = 0;
-        command->field_44 = (int32_t)(
+        command->vertex_x = (int32_t)(random_height + car->body_min_x);
+        command->vertex_y = 0;
+        command->vertex_z = (int32_t)(
             (double)ft_math_draw_random_unit() * 60.0 -
                 30.0);
 
         car = &FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_CARS[FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_ACTIVE_CAR_INDEX];
-        command->field_48 =
+        command->angle_x =
             (int32_t)(car->roll_rad * 1024.0);
-        command->field_4c =
+        command->angle_y =
             (int32_t)(car->heading_rad * 1024.0);
-        command->field_50 =
+        command->angle_z =
             (int32_t)(car->pitch_rad * 1024.0);
-        command->field_58 = 50;
-        command->field_54 = 0;
+        command->lifetime = 50;
+        command->age = 0;
         ft_sim_insert_dynamic_world_object((const int32_t *)command);
         --index;
     } while (index != 0);

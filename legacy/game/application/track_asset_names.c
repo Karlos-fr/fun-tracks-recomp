@@ -18,7 +18,7 @@ long g_ghost_frame_cursor;
 long g_race_is_single_view;
 /** Échelle verticale de projection du monde : hauteur de l'image x 327,675 ; base de taille des sprites et des objets transitoires. */
 /* Origine : 0x00552F5C g_FtTrackRegionName+0x1c. */
-long g_world_render_height_scale;
+long g_race_view_height_scale;
 /** Segments de la piste (FtSimTrackSegment), un par segment, construits au chargement du circuit. */
 /* Origine : 0x00552F60 g_FtTrackRegionName+0x20. */
 FtAddress32 g_race_track_segments;

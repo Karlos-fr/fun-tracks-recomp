@@ -123,8 +123,8 @@ void ft_app_handle_race_elimination(void)
     }
 
     g_race_result_row_count++;
-    g_FtRemainingRaceParticipantCountByOffset527F24--;
-    if (g_FtRemainingRaceParticipantCountByOffset527F24 == 1) {
+    g_sim_remaining_participant_count--;
+    if (g_sim_remaining_participant_count == 1) {
         for (car_index = 0; car_index < g_sim_active_car_count; car_index++) {
             car = &cars[car_index];
             if (car->has_finished == 0) {

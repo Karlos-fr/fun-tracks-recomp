@@ -96,7 +96,9 @@ typedef struct FtRenderPlacementRecord {
     FtAddress32 primary_00;
     short x0_04;
     short y0_06;
-    unsigned char unknown_08[6];
+    short image_width_08;   /* Même disposition que FtMenuTextElement. */
+    short image_height_0a;
+    short image_pitch_0c;
     FtAddress32 secondary_0e;
     short x1_12;
     short y1_14;
@@ -154,7 +156,7 @@ typedef void (*FtRendererTransitionCallback)(int32_t, int32_t);
 typedef struct FtFixedScreenPositionPartial {
     int32_t x_00;
     int32_t y_04;
-    int32_t field_08;
+    int32_t reserved_08;  /* Jamais écrit par les appels du menu. */
 } FtFixedScreenPositionPartial;
 #endif
 

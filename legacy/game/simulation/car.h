@@ -54,7 +54,7 @@ typedef struct FtSimPlacementTable {
  * direction (24 octets). Un segment négatif dans FtSimCar désigne le sens inverse.
  *
  * Origine : tableau pointé par le mot +0x20 du bloc g_FtTrackRegionName, rempli au chargement
- * du circuit ; un par segment (g_FtRaceParticipantCountByOffset5287F8 segments).
+ * du circuit ; un par segment (g_sim_track_segment_count segments).
  */
 typedef struct FtSimTrackSegment {
     long forward_placement;      /**< +0x00, Objet de piste du sens normal (index de placement). */
