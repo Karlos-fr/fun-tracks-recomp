@@ -1,0 +1,43 @@
+# Socle de compilation de la recomp de Fun Tracks.
+#
+# Cibles :
+#   ft_game    bibliothèque du cœur du jeu (game/) : aucune dépendance de plateforme ni de rendu ;
+#   fun_tracks exécutable (platform/), absent quand FT_CORE_ONLY est actif.
+# Les presets de CMakePresets.json fixent les combinaisons utilisées (Windows 32 et 64 bits,
+# contrôle du cœur portable, cœur Linux).
+cmake_minimum_required(VERSION 3.28)
+project(FunTracks VERSION 0.1.0 LANGUAGES C)
+
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
+
+option(FT_CORE_ONLY "Ne construire que le cœur du jeu (sans plateforme ni rendu)" OFF)
+option(FT_FORBID_PLATFORM_HEADERS
+       "Faire échouer toute inclusion d'un en-tête Windows ou DirectX dans game/" OFF)
+
+# Avertissements traités comme erreurs dans le code nouveau.
+function(ft_set_warnings target)
+    if(MSVC)
+        target_compile_options(${target} PRIVATE /W4 /WX /utf-8)
+    else()
+        target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    endif()
+endfunction()
+
+add_library(ft_game STATIC
+    game/game_version.c)
+target_include_directories(ft_game PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_compile_definitions(ft_game PRIVATE FT_VERSION_STRING="${PROJECT_VERSION}")
+ft_set_warnings(ft_game)
+if(FT_FORBID_PLATFORM_HEADERS)
+    # Ces en-têtes piégés masquent ceux du système : le cœur reste portable.
+    target_include_directories(ft_game BEFORE PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/tools/forbidden_headers)
+endif()
+
+if(NOT FT_CORE_ONLY)
+    add_executable(fun_tracks platform/main.c)
+    target_link_libraries(fun_tracks PRIVATE ft_game)
+    ft_set_warnings(fun_tracks)
+endif()

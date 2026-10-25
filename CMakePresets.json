@@ -1,0 +1,51 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 28, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "windows-base",
+      "hidden": true,
+      "generator": "Visual Studio 17 2022",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" }
+    },
+    {
+      "name": "windows-x86",
+      "displayName": "Windows 32 bits (MSVC)",
+      "inherits": "windows-base",
+      "architecture": { "value": "Win32", "strategy": "set" }
+    },
+    {
+      "name": "windows-x64",
+      "displayName": "Windows 64 bits (MSVC)",
+      "inherits": "windows-base",
+      "architecture": { "value": "x64", "strategy": "set" }
+    },
+    {
+      "name": "core-check",
+      "displayName": "Cœur portable : en-têtes Windows et DirectX interdits (MSVC)",
+      "inherits": "windows-base",
+      "architecture": { "value": "Win32", "strategy": "set" },
+      "cacheVariables": { "FT_CORE_ONLY": "ON", "FT_FORBID_PLATFORM_HEADERS": "ON" }
+    },
+    {
+      "name": "linux-core",
+      "displayName": "Cœur Linux (gcc)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_C_COMPILER": "gcc",
+        "FT_CORE_ONLY": "ON",
+        "FT_FORBID_PLATFORM_HEADERS": "ON"
+      },
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "windows-x86", "configurePreset": "windows-x86", "configuration": "Release" },
+    { "name": "windows-x64", "configurePreset": "windows-x64", "configuration": "Release" },
+    { "name": "core-check", "configurePreset": "core-check", "configuration": "Release" },
+    { "name": "linux-core", "configurePreset": "linux-core" }
+  ]
+}

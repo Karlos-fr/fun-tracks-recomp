@@ -1,0 +1,4 @@
+[submodule "reference/decomp"]
+	path = reference/decomp
+	url = https://github.com/Karlos-fr/fun-tracks-decomp.git
+	shallow = true

@@ -1,0 +1,2 @@
+# Fichiers exemptés de tools/check_names.ps1 : code importé du decomp pas encore renommé.
+# Un chemin relatif ou un motif (game/race/*) par ligne. Doit être vide à la fin de l'étape 4.

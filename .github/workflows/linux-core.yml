@@ -1,0 +1,25 @@
+# Build Linux du cœur du jeu (game/), sans plateforme ni rendu, et contrôle des noms.
+# Les vérifications Windows sont locales : tools/check.ps1.
+name: linux-core
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+      - name: Outils
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - name: Configuration
+        run: cmake --preset linux-core
+      - name: Compilation
+        run: cmake --build --preset linux-core
+      - name: Noms
+        shell: pwsh
+        run: ./tools/check_names.ps1

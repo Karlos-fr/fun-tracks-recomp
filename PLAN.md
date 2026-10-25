@@ -8,7 +8,7 @@ Règles :
 - Identifiants en anglais, commentaires et documents en français ; aucune entité anonyme. Règles complètes : [CONVENTIONS.md](CONVENTIONS.md).
 - Code : C11 pour le jeu ; C ou C++ seulement dans une couche plateforme ou un moteur de rendu qui le demande (Direct3D, Metal).
 - Les données du jeu et les exécutables d'origine ne sont jamais versionnés : le chemin d'une installation est donné à la configuration. Dépôt privé (le code dérive d'un exécutable sous droits).
-- Priorité Windows ; le cœur du jeu (sans plateforme ni rendu) se compile aussi sous Linux en CI dès l'étape 0, pour qu'aucune dépendance Windows ne s'y glisse.
+- Priorité Windows ; le cœur du jeu (sans plateforme ni rendu) se compile aussi sous Linux (GitHub Actions) dès l'étape 0, pour qu'aucune dépendance Windows ne s'y glisse. Toutes les autres vérifications sont locales : `tools/check.ps1` avant chaque commit.
 
 ## Ce qui est repris, ce qui est réécrit
 
@@ -40,7 +40,7 @@ Le jeu n'appelle plus ni Windows ni DirectX. Le moteur de rendu reçoit des prim
 
 | Fait | # | Étape | Travail | Fini quand |
 |---|---|---|---|---|
-| [ ] | 0 | Dépôt | arborescence ci-dessus, sous-module `reference/decomp` à `dae89b2b`, CMake + presets (`windows-x86`, `windows-x64`, `linux-core`), `.gitignore` des données, `.clang-format`, vérification des noms interdits ; CI : build Windows complet, build Linux du cœur seul | la CI est verte sur les deux |
+| [x] | 0 | Dépôt | arborescence, sous-module `reference/decomp` à `dae89b2b` (allégé), CMake + presets (`windows-x86`, `windows-x64`, `core-check`, `linux-core`), `.gitignore` des données, `.clang-format`, contrôle des noms interdits (`tools/check_names.ps1`, exceptions dans `docs/NAME_EXCEPTIONS.txt`) ; vérification locale `tools/check.ps1` (Windows 32 et 64 bits, cœur avec en-têtes Windows et DirectX piégés, noms) ; GitHub Actions seulement pour le build Linux du cœur | fait : `tools/check.ps1` passe ; les deux garde-fous détectent une faute volontaire |
 | [ ] | 1 | Import | copie du C de `reference/decomp/src` (jeu, `world`, `raster`, `engine`, en-têtes communs) et des modules MASM ; build Windows **32 bits** avec un compilateur moderne (clang-cl puis MSVC), couche Windows d'origine conservée | le jeu se lance, menus et course jouables, comme l'EXE du decomp |
 | [ ] | 2 | Harnais de comparaison | mode déterministe (horloge figée dans `ComputeFrameDelta` et `UpdateAndReadClampedApplicationTimeDelta`, graine du hasard fixe), script de touches, capture de l'image 8 bits à des images données (somme de contrôle + PNG), relecture d'une course par le fantôme (`RecordActiveCarGhostFrame`) avec positions, temps et classement par image ; oracle : l'EXE du decomp, et l'original pour contrôle | une course scriptée donne les mêmes images et les mêmes positions que l'oracle (tolérance documentée pour les flottants) |
 | [ ] | 3 | Assainissement | build clang 32 bits avec ASan et UBSan ; corriger : débordements de 1996 (table `0x0051FEAC`, tampon RGB `0x0051FB70`), variables lues ensemble par un seul pointeur (cas de `g_FtCanadaShadowTables`), routines au flot différent du decomp (`0x004476F0` et les 5 autres) vérifiées une par une | zéro alerte des sanitizers sur le harnais, harnais vert |

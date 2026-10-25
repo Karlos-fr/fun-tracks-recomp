@@ -1,0 +1,22 @@
+# Builds
+/build/
+/out/
+*.obj
+*.o
+*.pdb
+*.ilk
+
+# Données et exécutables du jeu : jamais versionnés (installation donnée à la configuration)
+/data/
+*.exe
+*.dll
+*.EXE
+*.DLL
+*.TEX
+*.PIC
+*.btz
+
+# Configuration locale
+CMakeUserPresets.json
+.vs/
+.vscode/
