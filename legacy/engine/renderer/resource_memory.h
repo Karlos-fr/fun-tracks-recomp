@@ -441,9 +441,9 @@ typedef struct FtRendererRegistryBucketLink {
 
 /* Definitions remain in renderer_registry.c and global_data_links.c. */
 // GLOBAL: FUNWIN 0x0051FC00
-extern FtRendererRegistryBlock g_FtRendererRegistryStateByOffset51FC00;
+extern FtRendererRegistryBlock g_render_image_page_block_template;
 // GLOBAL: FUNWIN 0x0051FE40
-extern unsigned long g_FtRendererRegistryHeadByOffset51FE40;
+extern unsigned long g_render_image_page_list_head;
 // GLOBAL: FUNWIN 0x0051FF58
 extern unsigned char g_FtRendererRegistryLookupByOffset51FF58[1028];
 extern unsigned long ft_render_allocate_aligned_memory(unsigned long size, unsigned long alignment);
@@ -1430,7 +1430,7 @@ extern uint32_t g_render_command_source_field1;
 extern uint32_t g_render_command_source_field2;
 extern uint32_t g_render_command_source_field3;
 extern unsigned char g_FtObservedAbsoluteData_0051FEF0[104];
-extern uint32_t g_FtRendererStateByOffset51FC20[4];
+extern uint32_t g_render_unread_hash_table[4];
 
 /* ---- External routines ---------------------------------------------- */
 

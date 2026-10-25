@@ -34,7 +34,7 @@ extern long ft_app_initialize_renderer_interaction_state(void);
 #define g_FtDefaultConfigurationWords ((unsigned long *)g_app_default_configuration_word_storage)
 #define g_FtConfigurationWords ((unsigned long *)&g_settings_menu.track_records[0].race.names[0][0])
 #define g_FtRendererSharedState (*(unsigned long *)&g_FtSoundQueueEnabledByOffset4BE874)
-#define g_FtRendererDefaultObject g_FtRendererDefaultEntryByOffset4C50D8
+#define g_FtRendererDefaultObject g_menu_root_page
 #define g_FtRendererTransitionCallbacks (*(unsigned long *)&g_FtObservedDataBlock_00404A40_004C50DC)
 #define g_FtRendererAuxiliaryTable (*(unsigned long *)g_FtObservedDataBlock_00404A40_004C50E4)
 #define g_FtRendererObjectTable (*(unsigned long *)(g_FtObservedDataBlock_00404A40_004C50E4 + 4))

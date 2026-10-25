@@ -8,6 +8,7 @@
 #include "renderer/cdp_types.h"
 #include "renderer/resource_memory.h"
 #include "application/menu_object_records.h"
+#include "renderer/menu_frontend_state.h"
 
 /*
  * Partially understood zero-filled state blocks.  Their byte extents are
@@ -441,8 +442,8 @@ uint8_t g_FtObservedAbsoluteData_00563E08[8];
 // GLOBAL: FUNWIN 0x0058A434
 uint8_t g_FtObservedAbsoluteData_0058A434[8];
 
-// GLOBAL: FUNWIN 0x004BE614
-uint8_t g_FtObservedAbsoluteData_004BE614[24];
+/* Origine : 0x004BE614 g_FtObservedAbsoluteData_004BE614. */
+FtMenuPaletteResources g_menu_palette_resources;
 
 // GLOBAL: FUNWIN 0x0054F958
 uint8_t g_FtObservedAbsoluteData_0054F958[8];
@@ -621,8 +622,8 @@ FtAddress32 g_menu_palette;
 /** Décodeur de l'animation CDP d'introduction du frontend (ign*.cdp), image après image. */
 /* Origine : 0x004BE5B8 g_FtObservedAbsoluteData_004BE5B8. */
 FtCdpDecoder g_menu_intro_decoder;
-// GLOBAL: FUNWIN 0x004BE5E0
-uint8_t g_FtObservedAbsoluteData_004BE5E0[16];
+/* Origine : 0x004BE5E0 g_FtObservedAbsoluteData_004BE5E0. */
+FtMenuPadAxisLatches g_menu_pad_axis_latches;
 /* Origine : 0x004BE5F0 g_FtMenuSoundAvailable. */
 long g_menu_sound_available;
 /** Contenu de baltazar/data/menucar.msh (voitures du menu), alloué au chargement des menus. */
@@ -646,8 +647,8 @@ long g_menu_cd_check_timer;
 /** Langue des textes de menu (0 anglais à 5 français), indice des banques de textes. */
 /* Origine : 0x004BE60C g_FtObservedAbsoluteData_004BE5F4+0x18. */
 long g_menu_language_index;
-// GLOBAL: FUNWIN 0x004BE62C
-uint8_t g_FtObservedAbsoluteData_004BE62C[4];
+/* Origine : 0x004BE62C g_FtObservedAbsoluteData_004BE62C. */
+int32_t g_menu_applied_cd_track_setting;
 /** Choix à rendre à la page du rôle réseau après un changement de mode graphique en partie réseau (1 ou 2 : entrée choisie plus un ; 0 : rien). */
 /* Origine : 0x004BE634 g_FtObservedAbsoluteData_004BE634+0x0. */
 long g_menu_pending_network_role_selection;
@@ -656,8 +657,8 @@ long g_menu_pending_network_role_selection;
 FtAddress32 g_menu_car_texture_allocation;
 /* Origine : 0x004BE65C g_FtSkipDisplayModePrepassOnce. */
 long g_game_skip_display_mode_prepass_once;
-// GLOBAL: FUNWIN 0x004BE72C
-uint8_t g_FtObservedAbsoluteData_004BE72C[4];
+/* Origine : 0x004BE72C g_FtObservedAbsoluteData_004BE72C. */
+int32_t g_menu_frame_count;
 /* Origine : 0x004BE818 g_FtMainRenderStateAddress. */
 FtAddress32 g_game_main_render_state_address;
 /** Contenu de baltazar/data/trk_spr.pic : vignettes des pistes du menu. */
@@ -669,10 +670,10 @@ FtAddress32 g_menu_credits_first_sprite;
 /** Non nul une fois fun_win.btz écrit en sortie de frontend ; le frontend s'arrête alors. */
 /* Origine : 0x004BE828 g_FtObservedAbsoluteData_004BE820+0x8. */
 long g_menu_is_settings_saved;
-// GLOBAL: FUNWIN 0x004BE830
-uint8_t g_FtObservedAbsoluteData_004BE830[16];
-// GLOBAL: FUNWIN 0x004BE86C
-uint8_t g_FtObservedAbsoluteData_004BE86C[8];
+/* Origine : 0x004BE830 g_FtObservedAbsoluteData_004BE830. */
+FtMenuPadButtonLatches g_menu_pad_button_latches;
+/* Origine : 0x004BE86C g_FtObservedAbsoluteData_004BE86C. */
+FtMenuColorTable g_menu_color_table;
 // GLOBAL: FUNWIN 0x004BE874
 int32_t g_FtSoundQueueEnabledByOffset4BE874;
 /** Pas d'horloge traité dans la boucle de mise à jour du frontend (0 jusqu'au temps écoulé de l'image). */
@@ -686,14 +687,14 @@ long g_menu_car_spin_time;
 FtAddress32 g_menu_intro_videos[6];
 // GLOBAL: FUNWIN 0x004BE8A0
 double g_FtInputRateBField4BE8A0;
-// GLOBAL: FUNWIN 0x004BE8A8
-uint8_t g_FtObservedAbsoluteData_004BE8A8[4];
+/* Origine : 0x004BE8A8 g_FtObservedAbsoluteData_004BE8A8. */
+FtAddress32 g_menu_flags_picture;
 /* Origine : 0x004BEB38 g_FtActivePaletteBufferAddress. */
 FtAddress32 g_game_active_palette_buffer_address;
 /* Origine : 0x004BEB40 g_FtFrameDeltaTime. */
 double g_frame_delta_time;
-// GLOBAL: FUNWIN 0x004BEB48
-uint8_t g_FtObservedAbsoluteData_004BEB48[4];
+/* Origine : 0x004BEB48 g_FtObservedAbsoluteData_004BEB48. */
+FtAddress32 g_menu_ign_logo_picture;
 /** Mis à 1 à la fin du chargement des menus. Bizarrerie d'origine : jamais lu. */
 /* Origine : 0x004BF550 g_FtObservedAbsoluteData_004BF550+0x0. */
 long g_menu_is_loaded;

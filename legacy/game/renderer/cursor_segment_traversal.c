@@ -5,20 +5,22 @@
  * Audited reconstructed range: 0x004022B0-0x0040231F (boundary retained).
  */
 
-enum {
+enum FtCursorSegmentGeometry {
     FT_CURSOR_ROW_COUNT = 240,
     FT_CURSOR_ROW_BYTES = 320,
     FT_CURSOR_PHASE_STEP = 1280
 };
 
-/* VGA register settings {port, index, value} of five display modes, each
- * list ended by a 0 port (the word after each table is 0), kept
- * from the DOS version; nothing in the executable reads them. Their place
- * (between the level mesh data and the palette data, one after the other,
- * each on 8 bytes) and the first table,
- * the classic 320x240 "mode X" settings, give them to this file. */
-// GLOBAL: FUNWIN 0x0047C050
-long g_FtVgaRegisterTable_0047C050[76] = {
+/* Réglages des registres VGA {port, index, valeur} de cinq modes d'affichage « mode X », chaque
+ * liste terminée par un port 0 (le mot suivant chaque table vaut 0), hérités de la version DOS.
+ * Bizarrerie d'origine : rien dans l'exécutable ne les lit. Leur place (entre les données du
+ * maillage du niveau et celles de la palette, l'une après l'autre, chacune sur 8 octets) et la
+ * première table, les réglages classiques du 320×240, les rattachent à ce fichier. Les
+ * définitions sont décodées des registres : largeur par CRTC 0x01, hauteur par CRTC 0x12 et
+ * 0x07, doublement des lignes par CRTC 0x09. */
+/** Registres VGA du mode 320×240 (480 lignes doublées). */
+/* Origine : 0x0047C050 g_FtVgaRegisterTable_0047C050. */
+long g_gfx_vga_mode_320x240_registers[76] = {
     0x3C2, 0x00, 0xE3,
     0x3D4, 0x00, 0x5F,
     0x3D4, 0x01, 0x4F,
@@ -47,8 +49,9 @@ long g_FtVgaRegisterTable_0047C050[76] = {
     0
 };
 
-// GLOBAL: FUNWIN 0x0047C180
-long g_FtVgaRegisterTable_0047C180[76] = {
+/** Registres VGA du mode 320×400. */
+/* Origine : 0x0047C180 g_FtVgaRegisterTable_0047C180. */
+long g_gfx_vga_mode_320x400_registers[76] = {
     0x3C2, 0x00, 0x63,
     0x3D4, 0x00, 0x5F,
     0x3D4, 0x01, 0x4F,
@@ -77,8 +80,9 @@ long g_FtVgaRegisterTable_0047C180[76] = {
     0
 };
 
-// GLOBAL: FUNWIN 0x0047C2B0
-long g_FtVgaRegisterTable_0047C2B0[76] = {
+/** Registres VGA du mode 360×270 (540 lignes doublées). */
+/* Origine : 0x0047C2B0 g_FtVgaRegisterTable_0047C2B0. */
+long g_gfx_vga_mode_360x270_registers[76] = {
     0x3C2, 0x00, 0xE7,
     0x3D4, 0x00, 0x6B,
     0x3D4, 0x01, 0x59,
@@ -107,8 +111,9 @@ long g_FtVgaRegisterTable_0047C2B0[76] = {
     0
 };
 
-// GLOBAL: FUNWIN 0x0047C3E0
-long g_FtVgaRegisterTable_0047C3E0[76] = {
+/** Registres VGA du mode 360×360. */
+/* Origine : 0x0047C3E0 g_FtVgaRegisterTable_0047C3E0. */
+long g_gfx_vga_mode_360x360_registers[76] = {
     0x3C2, 0x00, 0x67,
     0x3D4, 0x00, 0x6B,
     0x3D4, 0x01, 0x59,
@@ -137,8 +142,9 @@ long g_FtVgaRegisterTable_0047C3E0[76] = {
     0
 };
 
-// GLOBAL: FUNWIN 0x0047C510
-long g_FtVgaRegisterTable_0047C510[91] = {
+/** Registres VGA du mode 400×300. */
+/* Origine : 0x0047C510 g_FtVgaRegisterTable_0047C510. */
+long g_gfx_vga_mode_400x300_registers[91] = {
     0x3C2, 0x00, 0xA7,
     0x3D4, 0x00, 0x71,
     0x3D4, 0x01, 0x63,

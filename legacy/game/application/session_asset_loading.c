@@ -23,7 +23,7 @@ extern unsigned long g_FtArenaAllocatedByteCountByOffset494960;
 extern FtAddress32 g_sim_animated_object_count_pointer;
 extern char g_track_region_name[128];
 extern FtAddress32 g_car_placement_data;
-extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
+extern FtAddress32 g_race_memory_arena;
 extern char g_track_directory_prefix[64];
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
@@ -34,7 +34,7 @@ extern char g_track_directory_prefix[64];
 #define FT_LEVEL_PLACEMENT_DATA g_sim_animated_object_count_pointer
 #define FT_TRACK_REGION_NAME g_track_region_name
 #define FT_CAR_PLACEMENT_DATA g_car_placement_data
-#define FT_MAIN_MEMORY_ARENA g_FtMainMemoryArenaByOffset55307C
+#define FT_MAIN_MEMORY_ARENA g_race_memory_arena
 #define FT_TRACK_DIRECTORY_PREFIX g_track_directory_prefix
 
 /* Origine : 0x00419A80 LoadPlacementData. */
@@ -105,7 +105,7 @@ extern char g_car_asset_directory_name[32];
 extern FtAddress32 g_level_mesh_data;
 extern FtAddress32 g_car_mesh_data;
 extern char g_track_region_name[128];
-extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
+extern FtAddress32 g_race_memory_arena;
 extern char g_track_directory_prefix[64];
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
@@ -117,7 +117,7 @@ extern char g_track_directory_prefix[64];
 #define FT_LEVEL_MESH_DATA g_level_mesh_data
 #define FT_CAR_MESH_DATA g_car_mesh_data
 #define FT_TRACK_REGION_NAME g_track_region_name
-#define FT_MAIN_MEMORY_ARENA g_FtMainMemoryArenaByOffset55307C
+#define FT_MAIN_MEMORY_ARENA g_race_memory_arena
 #define FT_TRACK_DIRECTORY_PREFIX g_track_directory_prefix
 
 /* Origine : 0x00419BC0 LoadMeshData. */
@@ -196,7 +196,7 @@ extern char g_FtString00497250[16];
 extern char g_FtString00497260[16];
 extern char g_FtString00497270[32];
 extern char g_track_region_name[128];
-extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
+extern FtAddress32 g_race_memory_arena;
 extern unsigned char g_FtObservedAbsoluteData_005530F0[200];
 extern char g_track_directory_prefix[64];
 extern unsigned char g_FtObservedAbsoluteData_0054F974[8];
@@ -217,7 +217,7 @@ extern unsigned char g_FtObservedAbsoluteData_0054F974[8];
 #define FT_CARS_TEXTURE_SEPARATED_FORMAT "%s\\CARS.TEX"
 #define FT_LEVEL_TEXTURE_FORMAT "LEVELS\\%s%s.TEX"
 #define FT_TRACK_REGION_NAME g_track_region_name
-#define FT_MAIN_MEMORY_ARENA g_FtMainMemoryArenaByOffset55307C
+#define FT_MAIN_MEMORY_ARENA g_race_memory_arena
 #define FT_TEXTURE_DATA_TABLE g_FtObservedAbsoluteData_005530F0
 #define FT_TRACK_DIRECTORY_PREFIX g_track_directory_prefix
 #define FT_LEVEL_TEXTURE_ALIGNED_SIZE_TABLE g_FtObservedAbsoluteData_0054F974
@@ -503,7 +503,7 @@ extern long ft_render_load_lft_font(const char *file_name, long option);
 extern unsigned long g_FtArenaAllocatedByteCountByOffset494960;
 extern FtAddress32 g_sim_ignition_bitmap_font_data;
 extern uint8_t g_FtObservedAbsoluteData_005285E0[536];
-extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
+extern FtAddress32 g_race_memory_arena;
 extern char g_font_asset_directory_name[32];
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT g_FtArenaAllocatedByteCountByOffset494960
@@ -521,7 +521,7 @@ extern char g_font_asset_directory_name[32];
 #define FT_YELLOW_S_FONT_PATH "%s\\yellow_s.lft"
 #define FT_IGNITION_FONT_PATH "%s\\IGNITION.FNT"
 #define FT_IGNITION_FONT_DATA g_sim_ignition_bitmap_font_data
-#define FT_MAIN_MEMORY_ARENA g_FtMainMemoryArenaByOffset55307C
+#define FT_MAIN_MEMORY_ARENA g_race_memory_arena
 #define FT_LFT_FONT_528624 (*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x44))
 #define FT_LFT_FONT_528628 (*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x48))
 #define FT_LFT_FONT_52862C (*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x4c))
@@ -591,7 +591,7 @@ extern FtAddress32 ft_platform_allocate_named_memory_arena_block(
     unsigned long size);
 
 extern unsigned long g_FtArenaAllocatedByteCountByOffset494960;
-extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
+extern FtAddress32 g_race_memory_arena;
 extern FtAddress32 g_app_s_pan_gfx_pic_data;
 extern FtAddress32 g_app_n_pan_gfx_pic_data;
 extern FtAddress32 g_app_h_pan1_pic_data;
@@ -603,7 +603,7 @@ extern FtAddress32 g_app_pokal_pic_data;
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
     g_FtArenaAllocatedByteCountByOffset494960
-#define FT_MAIN_MEMORY_ARENA g_FtMainMemoryArenaByOffset55307C
+#define FT_MAIN_MEMORY_ARENA g_race_memory_arena
 
 #define FT_S_PANGFX_FILE "s_pangfx.pic"
 #define FT_S_PANGFX_ERROR "Error while trying to read S_PANGFX.PIC\n"

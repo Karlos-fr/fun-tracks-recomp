@@ -1,0 +1,3 @@
+old,new
+g_menu_sound_initialization_field00,g_menu_sound_system_config
+ProcessSoundQueueIfFlag4BE874Set,ft_gfx_process_sound_queue_if_enabled

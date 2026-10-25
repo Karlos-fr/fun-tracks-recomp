@@ -212,7 +212,7 @@ void ft_app_update_race_hud_and_car_viewport_effects(long car_index, void *unuse
     render_state = FT_VIEW_RENDER_WORLD_STATE;
     /* The offset and motion scratch are free here: keep both state inputs. */
     auxiliary_offset = g_world_record_pool_base;
-    motion_value = g_FtRendererStateByOffset568C34;
+    motion_value = g_race_color_blend_table;
     g_software_render_parameters.world_record_pool_base = auxiliary_offset;
     render_state->field_0c = motion_value;
     /* One framebuffer snapshot feeds both adjacent fields in the original. */

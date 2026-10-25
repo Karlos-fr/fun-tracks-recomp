@@ -39,10 +39,10 @@ static __inline long FtLoopSoundSquaredDistance(double x, double z)
 static __inline void FtUpdateCarLoopVoice(long handle, long pitch,
     long response_index, double attenuation, long volume_offset)
 {
-    FtActiveSoundVoicePartial *voice = ft_audio_resolve_sound_voice_handle(handle);
+    FtAudioVoice *voice = ft_audio_resolve_sound_voice_handle(handle);
     if (voice != 0) {
-        voice->field_10 = pitch;
-        voice->field_0c = (long)(FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_BYTE(
+        voice->playback_rate_hz = pitch;
+        voice->volume = (long)(FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_BYTE(
             FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_ACTIVE,
             volume_offset + response_index) * attenuation *
             650.0);
@@ -126,7 +126,7 @@ void ft_sim_update_car_looping_sound_voices(void)
         voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG((FT_LOOP_SOUND_CARS + g_app_active_race_participant_index * 18508),0x654));
         if (voice != 0) FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(voice,12) = 0;
     }
-    if (FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(g_FtObservedAbsoluteData_00553068,0) != 1 || g_FtCdTrackSelectionByOffset527F6C != 2)
+    if (FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(g_FtObservedAbsoluteData_00553068,0) != 1 || g_race_game_mode != 2)
         return;
     car = (FtCarSoundStatePartial *)(FT_LOOP_SOUND_CARS + g_app_active_race_participant_index * 18508);
     if (car->state_flag_354 == 0 && car->state_flag_358 == 0 && car->state_flag_35c == 0) {

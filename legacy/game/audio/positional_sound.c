@@ -6,11 +6,11 @@
 /* Apply attenuation from the route reference or observed car, optionally using
  * the larger contribution from the second car, then start a sound voice.
  * Parameters: three resource keys, request fields, signed level, float X/Z.
- * Returns: ft_audio_start_sound_voice's handle. Request field1C is retained.
+ * Returns: ft_audio_start_sound_voice's handle. is_kept_when_finished of the shared request is left as is.
  */
 long ft_sound_start_positional_sound(
-    long lookup_key_00, long lookup_key_04, long lookup_key_08,
-    long field_0c, long level, long field_14, long field_18,
+    long bank_index, long block_index, long resource_index,
+    long loop_count, long level, long playback_rate_hz, long priority_bias,
     float position_x, float position_z)
 {
     double delta_x;
@@ -24,10 +24,10 @@ long ft_sound_start_positional_sound(
         ((g_FtRaceModeByOffset55306C == 0 && FT_CARS[0].state_flag_528 == 1) ||
          (g_FtRaceModeByOffset55306C == 1 && FT_CARS[0].state_flag_528 == 1 &&
           FT_CARS[1].state_flag_528 == 1))) {
-        /* A byte offset preserves the original address calculation. */
-        reference_index = (g_app_selected_track_index*3 + g_car_sound_reference_variant)*20;
-        delta_x = fabs((double)position_x - *(float *)((unsigned char *)g_car_sound_track_references + reference_index));
-        delta_z = fabs((double)position_z - *(float *)((unsigned char *)g_car_sound_track_references + reference_index + 8));
+        /* Course finie : l'auditeur est la caméra de fin de course du circuit. */
+        reference_index = g_app_selected_track_index*3 + g_car_sound_reference_variant;
+        delta_x = fabs((double)position_x - g_car_sound_track_references[reference_index].x);
+        delta_z = fabs((double)position_z - g_car_sound_track_references[reference_index].z);
     } else {
         observed_index = g_app_observed_car_index;
         car = &FT_CARS[observed_index];
@@ -69,12 +69,12 @@ long ft_sound_start_positional_sound(
     }
     /* Reuse this local so MSVC schedules FILD before the request stores. */
     attenuation *= (double)level;
-    FT_SOUND_REQUEST.lookup_key_00 = lookup_key_00;
-    FT_SOUND_REQUEST.lookup_key_04 = lookup_key_04;
-    FT_SOUND_REQUEST.lookup_key_08 = lookup_key_08;
-    FT_SOUND_REQUEST.field_0c = field_0c;
-    FT_SOUND_REQUEST.attenuated_field_10 = (long)attenuation;
-    FT_SOUND_REQUEST.field_14 = field_14;
-    FT_SOUND_REQUEST.field_18 = field_18;
+    FT_SOUND_REQUEST.bank_index = bank_index;
+    FT_SOUND_REQUEST.block_index = block_index;
+    FT_SOUND_REQUEST.resource_index = resource_index;
+    FT_SOUND_REQUEST.loop_count = loop_count;
+    FT_SOUND_REQUEST.volume = (long)attenuation;
+    FT_SOUND_REQUEST.playback_rate_hz = playback_rate_hz;
+    FT_SOUND_REQUEST.priority_bias = priority_bias;
     return ft_audio_start_sound_voice(&FT_SOUND_REQUEST);
 }

@@ -30,7 +30,7 @@ extern FtAddress32 ft_audio_resolve_sound_resource(
 
 /* Origine : 0x004578D0 InitializeSoundSystem. */
 long ft_audio_initialize_sound_system(
-    const FtSoundInitializationConfigPartial *config)
+    const FtAudioSystemConfig *config)
 {
     long index;
 
@@ -44,16 +44,16 @@ long ft_audio_initialize_sound_system(
         return 0;
     }
 
-    g_FtSoundBackendConfigByOffset5C5408 = config->field_00;
-    g_FtSoundBackendConfigByOffset5C540C = config->field_04;
+    g_FtSoundBackendConfigByOffset5C5408 = config->output_lead_frame_count;
+    g_FtSoundBackendConfigByOffset5C540C = config->unread_setting;
     if (ft_audio_initialize_direct_sound() == 0) {
         g_sound_disabled = 1;
         return 1;
     }
 
     g_sound_system_state = 1;
-    g_FtSoundMixerConfigByOffset5C5442 = (short)config->field_04;
-    g_FtSoundMixerConfigByOffset5C5440 = (short)config->field_08;
+    g_FtSoundMixerConfigByOffset5C5442 = (short)config->unread_setting;
+    g_FtSoundMixerConfigByOffset5C5440 = (short)config->mixed_voice_count;
     g_FtSoundMixerConfigByOffset5C5444 = g_FtSoundBackendOutputByOffset5C53F0;
     g_FtSoundMixerConfigByOffset5C5448 = g_FtSoundBackendOutputByOffset5C53F4;
     g_FtSoundMixerConfigByOffset5C544C = g_FtSoundBackendOutputByOffset5C53F8;
@@ -141,25 +141,25 @@ long ft_audio_resume_sound_system(void)
 }
 
 /* Origine : 0x00457AB0 InitializeDefaultSoundRequest. */
-long ft_audio_initialize_default_sound_request(FtSoundRequestPartial *request)
+long ft_audio_initialize_default_sound_request(FtAudioSoundRequest *request)
 {
-    request->lookup_key_00 = 0;
-    request->lookup_key_04 = 0;
-    request->lookup_key_08 = 0;
-    request->field_0c = 0;
-    request->field_14 = 0;
-    request->field_18 = 0;
-    request->attenuated_field_10 = 65536;
-    request->field_1c = 0;
+    request->bank_index = 0;
+    request->block_index = 0;
+    request->resource_index = 0;
+    request->loop_count = 0;
+    request->playback_rate_hz = 0;
+    request->priority_bias = 0;
+    request->volume = 65536;
+    request->is_kept_when_finished = 0;
     return 1;
 }
 
 /* Origine : 0x00457AE0 StartSoundVoice. */
-long ft_audio_start_sound_voice(const FtSoundRequestPartial *request)
+long ft_audio_start_sound_voice(const FtAudioSoundRequest *request)
 {
     FtAddress32 resource_address;
     unsigned long voice_index;
-    FtActiveSoundVoicePartial *voice;
+    FtAudioVoice *voice;
 
     if (g_sound_system_state == -1) {
         return 0;
@@ -169,9 +169,9 @@ long ft_audio_start_sound_voice(const FtSoundRequestPartial *request)
     }
 
     resource_address = ft_audio_resolve_sound_resource(
-        request->lookup_key_00,
-        request->lookup_key_04,
-        request->lookup_key_08);
+        request->bank_index,
+        request->block_index,
+        request->resource_index);
     if (resource_address == 0) {
         return 0;
     }
@@ -180,29 +180,29 @@ long ft_audio_start_sound_voice(const FtSoundRequestPartial *request)
     }
 
     --g_audio_active_sound_voice_pool.free_voice_count;
-    voice = (FtActiveSoundVoicePartial *)
+    voice = (FtAudioVoice *)
         g_audio_active_sound_voice_pool.free_voice_stack[g_audio_active_sound_voice_pool.free_voice_count];
-    voice->resource_00 = resource_address;
-    voice->field_04 = 0;
-    voice->field_08 = 0;
-    voice->field_0c = request->attenuated_field_10;
-    if (request->field_14 == 0) {
-        voice->field_10 = *(unsigned long *)((unsigned char *)resource_address + 84);
+    voice->resource = resource_address;
+    voice->sample_position = 0;
+    voice->sample_position_fraction = 0;
+    voice->volume = request->volume;
+    if (request->playback_rate_hz == 0) {
+        voice->playback_rate_hz = *(unsigned long *)((unsigned char *)resource_address + 84);
     } else {
-        voice->field_10 = request->field_14;
+        voice->playback_rate_hz = request->playback_rate_hz;
     }
-    voice->field_14 = request->field_0c;
-    voice->field_18 = request->field_18;
-    voice->field_1c = request->field_1c;
-    if ((long)voice->field_10 > 160000) {
-        voice->field_10 = 160000;
+    voice->loops_left = request->loop_count;
+    voice->priority_bias = request->priority_bias;
+    voice->is_kept_when_finished = request->is_kept_when_finished;
+    if ((long)voice->playback_rate_hz > 160000) {
+        voice->playback_rate_hz = 160000;
     }
 
-    voice->next_20 = g_audio_active_sound_voice_pool.active_voice_head;
+    voice->next = g_audio_active_sound_voice_pool.active_voice_head;
     g_audio_active_sound_voice_pool.active_voice_head = (FtAddress32)voice;
     voice_index = ((unsigned long)voice -
         (unsigned long)g_audio_active_sound_voice_pool.voices) /
-        sizeof(FtActiveSoundVoicePartial);
+        sizeof(FtAudioVoice);
     if (++g_sound_voice_generations[voice_index] == 0) {
         ++g_sound_voice_generations[voice_index];
     }
@@ -212,7 +212,7 @@ long ft_audio_start_sound_voice(const FtSoundRequestPartial *request)
 }
 
 /* Origine : 0x00457BD0 ResolveSoundVoiceHandle. */
-FtActiveSoundVoicePartial *ft_audio_resolve_sound_voice_handle(long handle)
+FtAudioVoice *ft_audio_resolve_sound_voice_handle(long handle)
 {
     long voice_index;
 

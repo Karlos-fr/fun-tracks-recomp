@@ -16,7 +16,7 @@
 #define FT_DISTANCE_GATE_VALUE g_dynamic_world_object_distance_gate_value
 #define FT_SIMULATION_THRESHOLD_REACHED g_app_simulation_threshold_reached
 #define FT_SIMULATION_FRAME_DELTA g_app_simulation_frame_delta
-#define FT_RACE_STATE_COUNTER g_FtRaceStateFlagByOffset563DA8
+#define FT_RACE_STATE_COUNTER g_race_is_results_retry_taken
 #define FT_RACE_TIMING_CARS \
     ((FtRaceTimingCarPartial *)(uintptr_t)g_car_state_base)
 

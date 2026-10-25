@@ -25,7 +25,7 @@
 #define FT_SOFTWARE_FRAMEBUFFER g_FtSoftwareFramebufferByOffset4BE840
 #define FT_GRAPHICS_SURFACE_STATE_ADDRESS \
     ((FtAddress32)(unsigned long)g_FtGraphicsSurfaceStateByOffset50E688)
-#define FT_MENU_SOUND_CONFIG (&g_menu_sound_initialization_field00)
+#define FT_MENU_SOUND_CONFIG (&g_menu_sound_system_config)
 #define FT_SOUND_WARNING_ACKNOWLEDGED g_sound_card_warning_acknowledged
 #define FT_MINI_FONT_ALIGNMENT \
     (*(long *)((unsigned char *)&(*(unsigned long *)((unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0 + 0x4)) + \
@@ -36,12 +36,12 @@
 /* Owned data, in original address order. */
 
 /* Origine : 0x004BE638 g_FtNonPositionalSoundRequest. */
-FtSoundRequestPartial g_gfx_non_positional_sound_request;
+FtAudioSoundRequest g_gfx_non_positional_sound_request;
 
 /* Sound configuration passed to ft_audio_initialize_sound_system by the menu; the
  * block keeps the name of its first word. */
 /* Origine : 0x004BE808 g_FtMenuSoundInitializationField00. */
-FtSoundInitializationConfigPartial g_menu_sound_initialization_field00;
+FtAudioSystemConfig g_menu_sound_system_config;
 
 /* Origine : 0x004BF568 g_FtPreviousScaledApplicationClock. */
 double g_gfx_previous_scaled_application_clock;
@@ -56,7 +56,7 @@ void ft_gfx_configure_current_display_mode(void)
     skip_prepass = FT_SKIP_DISPLAY_MODE_PREPASS;
     if (skip_prepass == 0) {
         (void)ft_render_graphics_backend_dispatch30(FT_ACTIVE_PALETTE_BUFFER_ADDRESS);
-        (void)ProcessSoundQueueIfFlag4BE874Set();
+        (void)ft_gfx_process_sound_queue_if_enabled();
         (void)ft_render_graphics_backend_dispatch1c(FT_GRAPHICS_SURFACE_STATE_ADDRESS);
         (void)ft_render_graphics_backend_dispatch20(FT_GRAPHICS_SURFACE_STATE_ADDRESS);
     }
@@ -86,9 +86,9 @@ void ft_gfx_initialize_menu_sound_and_warn_if_unavailable(void)
     long initialization_result;
     long warning_acknowledged;
 
-    g_menu_sound_initialization_field00.field_00 = 5;
-    g_menu_sound_initialization_field00.field_04 = 100;
-    g_menu_sound_initialization_field00.field_08 = 2;
+    g_menu_sound_system_config.output_lead_frame_count = 5;
+    g_menu_sound_system_config.unread_setting = 100;
+    g_menu_sound_system_config.mixed_voice_count = 2;
 
     initialization_result = ft_audio_initialize_sound_system(FT_MENU_SOUND_CONFIG);
     if (initialization_result == 2) {
@@ -139,21 +139,21 @@ void ft_gfx_initialize_menu_sound_and_warn_if_unavailable(void)
 long ft_gfx_start_non_positional_sound(
     unsigned long block_index,
     unsigned long resource_index,
-    unsigned long attenuated_value,
-    unsigned long field_14)
+    unsigned long volume,
+    unsigned long playback_rate_hz)
 {
     if (FT_SOUND_QUEUE_ENABLED == 0) {
         return -1;
     }
 
-    FT_NON_POSITIONAL_SOUND_REQUEST.lookup_key_00 = 0;
-    FT_NON_POSITIONAL_SOUND_REQUEST.lookup_key_04 = block_index;
-    FT_NON_POSITIONAL_SOUND_REQUEST.lookup_key_08 = resource_index;
-    FT_NON_POSITIONAL_SOUND_REQUEST.field_0c = 0;
-    FT_NON_POSITIONAL_SOUND_REQUEST.attenuated_field_10 = attenuated_value;
-    FT_NON_POSITIONAL_SOUND_REQUEST.field_14 = field_14;
-    FT_NON_POSITIONAL_SOUND_REQUEST.field_18 = 0;
-    FT_NON_POSITIONAL_SOUND_REQUEST.field_1c = 0;
+    FT_NON_POSITIONAL_SOUND_REQUEST.bank_index = 0;
+    FT_NON_POSITIONAL_SOUND_REQUEST.block_index = block_index;
+    FT_NON_POSITIONAL_SOUND_REQUEST.resource_index = resource_index;
+    FT_NON_POSITIONAL_SOUND_REQUEST.loop_count = 0;
+    FT_NON_POSITIONAL_SOUND_REQUEST.volume = volume;
+    FT_NON_POSITIONAL_SOUND_REQUEST.playback_rate_hz = playback_rate_hz;
+    FT_NON_POSITIONAL_SOUND_REQUEST.priority_bias = 0;
+    FT_NON_POSITIONAL_SOUND_REQUEST.is_kept_when_finished = 0;
 
     return ft_audio_start_sound_voice(&FT_NON_POSITIONAL_SOUND_REQUEST);
 }
@@ -165,7 +165,7 @@ long ft_gfx_present_software_framebuffer(void)
     unsigned long width;
     unsigned long height;
 
-    (void)ProcessSoundQueueIfFlag4BE874Set();
+    (void)ft_gfx_process_sound_queue_if_enabled();
     mode_index = FT_DISPLAY_MODE_INDEX;
     width = FT_DISPLAY_DIMENSIONS[mode_index].width;
     height = FT_DISPLAY_DIMENSIONS[mode_index].height;
@@ -205,8 +205,8 @@ double ft_gfx_update_and_read_clamped_application_time_delta(void)
     return delta;
 }
 
-// FUNCTION: FUNWIN 0x00403E40
-long ProcessSoundQueueIfFlag4BE874Set(void)
+/* Origine : 0x00403E40 ProcessSoundQueueIfFlag4BE874Set. */
+long ft_gfx_process_sound_queue_if_enabled(void)
 {
     long enabled;
 

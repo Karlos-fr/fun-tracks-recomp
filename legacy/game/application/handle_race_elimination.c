@@ -65,13 +65,13 @@ void ft_app_handle_race_elimination(void)
         index++;
     }
 
-    if (!(eligible_count == 1 && g_FtRaceModeByOffset552F10 != 4)) {
-        if (g_app_pending_multiplayer_event_code != 3 || g_FtRaceModeByOffset552F10 != 4) {
+    if (!(eligible_count == 1 && g_race_network_mode != 4)) {
+        if (g_app_pending_multiplayer_event_code != 3 || g_race_network_mode != 4) {
             return;
         }
     }
 
-    if (g_app_pending_multiplayer_event_code == 3 && g_FtRaceModeByOffset552F10 == 4) {
+    if (g_app_pending_multiplayer_event_code == 3 && g_race_network_mode == 4) {
         selected_index = g_app_pending_multiplayer_participant_index;
     }
 
@@ -167,7 +167,7 @@ void ft_app_handle_race_elimination(void)
         }
     }
 
-    if (g_FtRaceModeByOffset552F10 == 3) {
+    if (g_race_network_mode == 3) {
         g_app_pending_multiplayer_event_code = 3;
         g_app_pending_multiplayer_participant_index = selected_index;
     }

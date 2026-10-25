@@ -24,7 +24,7 @@
  * The names are the evidence aliases of the display mode, the display
  * dimension table, the framebuffer and the colour lookup (see the unit
  * manifest targets). */
-extern long ProcessSoundQueueIfFlag4BE874Set(void);
+extern long ft_gfx_process_sound_queue_if_enabled(void);
 extern uint32_t g_FtDisplayModeIndexByOffset4BE730;
 extern FtAddress32 g_FtSoftwareFramebufferByOffset4BE840;
 extern FtAddress32 g_gfx_byte_band_lookup_base;
@@ -75,7 +75,7 @@ void ft_gfx_apply_animated_menu_framebuffer_ripple(double radius)
     long scale;
     double end_row;
 
-    ProcessSoundQueueIfFlag4BE874Set();
+    ft_gfx_process_sound_queue_if_enabled();
     mode = (*(long *)&g_FtDisplayModeIndexByOffset4BE730);
     width = ((long (*)[2])g_display_dimensions)[mode][0];
     scale = width / 320;
@@ -112,19 +112,19 @@ void ft_gfx_apply_animated_menu_framebuffer_ripple(double radius)
                 width = span * 800;
                 do {
                     long iter_width = ((long (*)[2])g_display_dimensions)[(*(long *)&g_FtDisplayModeIndexByOffset4BE730)][0];
-                    /* Keep this byte in a local aggregate: a scalar changes CU codegen. */
-                    struct { unsigned char low; } pixel;
-                    struct { unsigned char *destination; long lookup_index; } addresses;
-                    addresses.destination = (*(unsigned char * *)&g_FtSoftwareFramebufferByOffset4BE840) + iter_width * row + height;
-                    addresses.lookup_index = (*(long *)&g_gfx_byte_band_lookup_base) - iter_width / 2 + height;
-                    pixel.low = *addresses.destination;
-                    addresses.lookup_index = ((unsigned char *)(unsigned long)addresses.lookup_index)[width + 0x190];
+                    unsigned char pixel;
+                    unsigned char *destination;
+                    long lookup_index;
+
+                    destination = (*(unsigned char * *)&g_FtSoftwareFramebufferByOffset4BE840) + iter_width * row + height;
+                    lookup_index = (*(long *)&g_gfx_byte_band_lookup_base) - iter_width / 2 + height;
+                    pixel = *destination;
+                    lookup_index = ((unsigned char *)(unsigned long)lookup_index)[width + 0x190];
                     ++height;
-                    /* The source address is dead after the read. Reusing its slot
-                     * with compound operations preserves the original DL/AL loads. */
-                    addresses.lookup_index <<= 8;
-                    addresses.lookup_index += pixel.low;
-                    *addresses.destination = (*(unsigned char * *)&g_gfx_active_level_shadow_data)[addresses.lookup_index];
+                    /* Indice de la table de combinaison : [bande * 256 + pixel courant]. */
+                    lookup_index <<= 8;
+                    lookup_index += pixel;
+                    *destination = (*(unsigned char * *)&g_gfx_active_level_shadow_data)[lookup_index];
                 } while (height < ((long (*)[2])g_display_dimensions)[(*(long *)&g_FtDisplayModeIndexByOffset4BE730)][0]);
             }
         }

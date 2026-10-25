@@ -554,7 +554,7 @@ void ft_render_submit_renderer_bucket_links(void)
 // FUNCTION: FUNWIN 0x0045F5C0
 void InitializeRendererStateByOffset51FC20(void)
 {
-    ft_render_initialize_state_record_with128_byte_buffer(g_FtRendererStateByOffset51FC20);
+    ft_render_initialize_state_record_with128_byte_buffer(g_render_unread_hash_table);
 }
 
 // GLOBAL: FUNWIN 0x0051FD00
@@ -2760,14 +2760,14 @@ void ft_render_release_copied_renderer_resource_descriptor_allocations(FtCopiedR
 /* Clear the six-word registry template, lookup table and list head. */
 void ft_render_initialize_renderer_registry_state(void)
 {
-    g_FtRendererRegistryStateByOffset51FC00.previous = 0;
-    g_FtRendererRegistryStateByOffset51FC00.next = 0;
-    g_FtRendererRegistryStateByOffset51FC00.entries = 0;
-    g_FtRendererRegistryStateByOffset51FC00.range_start = 0;
-    g_FtRendererRegistryStateByOffset51FC00.range_end = 0;
-    g_FtRendererRegistryStateByOffset51FC00.aligned_storage = 0;
+    g_render_image_page_block_template.previous = 0;
+    g_render_image_page_block_template.next = 0;
+    g_render_image_page_block_template.entries = 0;
+    g_render_image_page_block_template.range_start = 0;
+    g_render_image_page_block_template.range_end = 0;
+    g_render_image_page_block_template.aligned_storage = 0;
     memset(g_FtRendererRegistryLookupByOffset51FF58, 0, 257 * sizeof(unsigned long));
-    g_FtRendererRegistryHeadByOffset51FE40 = 0;
+    g_render_image_page_list_head = 0;
 }
 
 /* Origine : 0x00461640 ReturnZeroRendererRegistryArguments. */
@@ -2813,7 +2813,7 @@ void ft_render_allocate_renderer_descriptor_storage(
         if (bucket == 0) {
             ft_render_ensure_renderer_registry_row_bucket(
                 descriptor->row_count,
-                (FtRendererRegistryBlock *)g_FtRendererRegistryHeadByOffset51FE40);
+                (FtRendererRegistryBlock *)g_render_image_page_list_head);
             continue;
         }
         for (;;) {
@@ -2828,7 +2828,7 @@ void ft_render_allocate_renderer_descriptor_storage(
                 if (insertion == (FtRendererRegistryBlock *)-1) {
                     block = (FtRendererRegistryBlock *)
                         ft_render_allocate_memory_if_nonzero(sizeof(FtRendererRegistryBlock));
-                    *block = g_FtRendererRegistryStateByOffset51FC00;
+                    *block = g_render_image_page_block_template;
                     block->range_end = descriptor->row_bytes;
                     block->aligned_storage =
                         outer_block->aligned_storage + block->range_start;
@@ -2840,7 +2840,7 @@ void ft_render_allocate_renderer_descriptor_storage(
                 } else {
                     block = (FtRendererRegistryBlock *)
                         ft_render_allocate_memory_if_nonzero(sizeof(FtRendererRegistryBlock));
-                    *block = g_FtRendererRegistryStateByOffset51FC00;
+                    *block = g_render_image_page_block_template;
                     block->range_start = insertion->range_end;
                     block->range_end = insertion->range_end + descriptor->row_bytes;
                     block->aligned_storage =
@@ -2860,7 +2860,7 @@ void ft_render_allocate_renderer_descriptor_storage(
 
         ft_render_ensure_renderer_registry_row_bucket(
             descriptor->row_count,
-            (FtRendererRegistryBlock *)g_FtRendererRegistryHeadByOffset51FE40);
+            (FtRendererRegistryBlock *)g_render_image_page_list_head);
     }
 }
 
@@ -2903,7 +2903,7 @@ void ft_render_ensure_renderer_registry_row_bucket(
         if (head == 0) {
             ft_render_create_renderer_registry_block();
             head = (FtRendererRegistryBlock *)
-                g_FtRendererRegistryHeadByOffset51FE40;
+                g_render_image_page_list_head;
             continue;
         }
         /* Keep the scan test separate from the initial creation test. */
@@ -2922,7 +2922,7 @@ void ft_render_ensure_renderer_registry_row_bucket(
             if (insertion == (FtRendererRegistryBlock *)-1) {
                 block = (FtRendererRegistryBlock *)
                     ft_render_allocate_memory_if_nonzero(sizeof(FtRendererRegistryBlock));
-                *block = g_FtRendererRegistryStateByOffset51FC00;
+                *block = g_render_image_page_block_template;
                 block->range_end = row_count;
                 /* Rows are 256 bytes wide. */
                 block->aligned_storage =
@@ -2935,7 +2935,7 @@ void ft_render_ensure_renderer_registry_row_bucket(
             } else {
                 block = (FtRendererRegistryBlock *)
                     ft_render_allocate_memory_if_nonzero(sizeof(FtRendererRegistryBlock));
-                *block = g_FtRendererRegistryStateByOffset51FC00;
+                *block = g_render_image_page_block_template;
                 block->range_start = insertion->range_end;
                 block->range_end = insertion->range_end + row_count;
                 block->aligned_storage =
@@ -2949,7 +2949,7 @@ void ft_render_ensure_renderer_registry_row_bucket(
         }
 
         ft_render_create_renderer_registry_block();
-        head = (FtRendererRegistryBlock *)g_FtRendererRegistryHeadByOffset51FE40;
+        head = (FtRendererRegistryBlock *)g_render_image_page_list_head;
     }
 
 link_bucket:
@@ -2968,14 +2968,14 @@ void ft_render_create_renderer_registry_block(void)
 {
     FtRendererRegistryBlock *block = (FtRendererRegistryBlock *)
         ft_render_allocate_memory_if_nonzero(sizeof(FtRendererRegistryBlock));
-    *block = g_FtRendererRegistryStateByOffset51FC00;
-    block->next = g_FtRendererRegistryHeadByOffset51FE40;
+    *block = g_render_image_page_block_template;
+    block->next = g_render_image_page_list_head;
     block->aligned_storage = (unsigned char *)ft_render_allocate_aligned_memory(65536, 65536);
-    if (g_FtRendererRegistryHeadByOffset51FE40 != 0) {
-        ((FtRendererRegistryBlock *)g_FtRendererRegistryHeadByOffset51FE40)
+    if (g_render_image_page_list_head != 0) {
+        ((FtRendererRegistryBlock *)g_render_image_page_list_head)
             ->previous = block;
     }
-    g_FtRendererRegistryHeadByOffset51FE40 = (unsigned long)block;
+    g_render_image_page_list_head = (unsigned long)block;
 }
 
 /* Origine : 0x00461970 AllocateAlignedMemory. */
@@ -3056,7 +3056,7 @@ void ft_render_release_renderer_registry_allocation(
     }
 
     address = (long)allocation->data;
-    outer = (FtRendererRegistryNode *)g_FtRendererRegistryHeadByOffset51FE40;
+    outer = (FtRendererRegistryNode *)g_render_image_page_list_head;
     outer_key = address & 0xFFFF0000;
     middle_key = address & 0xFFFFFF00;
     if (outer == 0) {
@@ -3102,7 +3102,7 @@ void ft_render_release_renderer_registry_allocation(
                 outer->previous_10
                     ->next_14 = outer->next_14;
             } else {
-                g_FtRendererRegistryHeadByOffset51FE40 = (unsigned long)outer->next_14;
+                g_render_image_page_list_head = (unsigned long)outer->next_14;
             }
             if (outer->next_14 != 0) {
                 outer->next_14

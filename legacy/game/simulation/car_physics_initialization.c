@@ -17,7 +17,7 @@ double g_car_physics_accumulator2;
 #define FT_INITIAL_HEIGHT_OFFSET 1400.0
 #define FT_PROJECTION_SCALE -0.5
 #define FT_ARENA_ALLOCATED_BYTES g_FtArenaAllocatedByteCountByOffset494960
-#define FT_MAIN_MEMORY_ARENA g_FtMainMemoryArenaByOffset55307C
+#define FT_MAIN_MEMORY_ARENA g_race_memory_arena
 #define FT_ACTIVE_CAR_COUNT g_sim_active_car_count
 #define FT_CAR_AUXILIARY_BASE g_car_auxiliary_state_base
 #define FT_CAR_STATE_BASE g_car_state_base

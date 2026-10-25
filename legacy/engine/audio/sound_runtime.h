@@ -34,15 +34,15 @@ typedef struct FtSoundOutputRegions {
 typedef struct FtSoundMixerStatePartial FtSoundMixerStatePartial;
 
 long ft_audio_initialize_sound_system(
-    const FtSoundInitializationConfigPartial *config);
+    const FtAudioSystemConfig *config);
 long ft_audio_process_sound_queue(void);
 long ft_audio_shutdown_sound_system(void);
 long ft_audio_clear_direct_sound_output_buffer_forwarder(void);
 long ft_audio_suspend_sound_system(void);
 long ft_audio_resume_sound_system(void);
-long ft_audio_initialize_default_sound_request(FtSoundRequestPartial *request);
-long ft_audio_start_sound_voice(const FtSoundRequestPartial *request);
-FtActiveSoundVoicePartial *ft_audio_resolve_sound_voice_handle(long handle);
+long ft_audio_initialize_default_sound_request(FtAudioSoundRequest *request);
+long ft_audio_start_sound_voice(const FtAudioSoundRequest *request);
+FtAudioVoice *ft_audio_resolve_sound_voice_handle(long handle);
 long ft_audio_set_sound_output_level(long level);
 
 #endif /* FUNTRACKS_SOUND_RUNTIME_H */

@@ -34,7 +34,7 @@ extern int32_t g_FtCheatIndexCountByOffset4BE858;
  */
 #include "reconstruction/absolute_symbols.h"
 
-extern int32_t ProcessSoundQueueIfFlag4BE874Set(void);
+extern int32_t ft_gfx_process_sound_queue_if_enabled(void);
 
 extern uint32_t g_FtDisplayModeIndexByOffset4BE730;
 extern FtAddress32 g_gfx_active_level_shadow_data;
@@ -536,7 +536,7 @@ label_0040A44E:
             ft_app_render_race_results();
         }
     }
-    ProcessSoundQueueIfFlag4BE874Set();
+    ft_gfx_process_sound_queue_if_enabled();
 
     {
         /* Native timer view preserves FLD timer / FCOMP limit. */

@@ -460,7 +460,7 @@ long ft_audio_initialize_active_sound_voice_pool(
 {
     long cleared = 0;
     int voice_index;
-    FtActiveSoundVoicePartial *voice;
+    FtAudioVoice *voice;
 
     voice = pool->voices;
     voice_index = 0;
@@ -469,13 +469,13 @@ long ft_audio_initialize_active_sound_voice_pool(
     /* Indexed stack plus voice cursor preserves MSVC 4.2 register allocation. */
     do {
         pool->free_voice_stack[voice_index] = (FtAddress32)voice;
-        voice->field_04 = cleared;
-        voice->field_08 = cleared;
-        voice->field_0c = cleared;
-        voice->field_10 = cleared;
-        voice->field_14 = cleared;
-        voice->field_18 = cleared;
-        voice->field_1c = cleared;
+        voice->sample_position = cleared;
+        voice->sample_position_fraction = cleared;
+        voice->volume = cleared;
+        voice->playback_rate_hz = cleared;
+        voice->loops_left = cleared;
+        voice->priority_bias = cleared;
+        voice->is_kept_when_finished = cleared;
         ++voice;
     } while (++voice_index != 256);
 
@@ -1211,20 +1211,20 @@ long ft_audio_mix_active_sound_voices(
 long ft_audio_collect_finished_sound_voices(
     FtActiveSoundVoicePoolState *mixer)
 {
-    FtActiveSoundVoicePartial *voice;
-    FtActiveSoundVoicePartial *previous;
-    FtActiveSoundVoicePartial *next;
+    FtAudioVoice *voice;
+    FtAudioVoice *previous;
+    FtAudioVoice *next;
 
     previous = 0;
-    voice = (FtActiveSoundVoicePartial *)(uintptr_t)mixer->active_voice_head;
+    voice = (FtAudioVoice *)(uintptr_t)mixer->active_voice_head;
     if (voice != 0) {
         do {
-            if (voice->field_10 == 0 && voice->field_1c != 1) {
-                next = (FtActiveSoundVoicePartial *)(uintptr_t)voice->next_20;
+            if (voice->playback_rate_hz == 0 && voice->is_kept_when_finished != 1) {
+                next = (FtAudioVoice *)(uintptr_t)voice->next;
                 if (previous == 0) {
                     mixer->active_voice_head = (FtAddress32)(uintptr_t)next;
                 } else {
-                    previous->next_20 = (FtAddress32)(uintptr_t)next;
+                    previous->next = (FtAddress32)(uintptr_t)next;
                 }
                 mixer->free_voice_stack[mixer->free_voice_count] =
                     (FtAddress32)(uintptr_t)voice;
@@ -1232,7 +1232,7 @@ long ft_audio_collect_finished_sound_voices(
             } else {
                 previous = voice;
             }
-            voice = (FtActiveSoundVoicePartial *)(uintptr_t)voice->next_20;
+            voice = (FtAudioVoice *)(uintptr_t)voice->next;
         } while (voice != 0);
     }
 
@@ -1240,7 +1240,7 @@ long ft_audio_collect_finished_sound_voices(
 }
 
 
-#define FT_CURRENT_VOICE ((FtActiveSoundVoicePartial *)(uintptr_t)active_voices)
+#define FT_CURRENT_VOICE ((FtAudioVoice *)(uintptr_t)active_voices)
 
 /* Origine : 0x004672B0 PrepareActiveSoundVoices. */
 long ft_audio_prepare_active_sound_voices(FtAddress32 active_voices)
@@ -1255,10 +1255,10 @@ long ft_audio_prepare_active_sound_voices(FtAddress32 active_voices)
             return 1;
         }
 
-        if (FT_CURRENT_VOICE->field_10 != 0) {
+        if (FT_CURRENT_VOICE->playback_rate_hz != 0) {
             resource = (FtSoundVoicePlaybackResourcePartial *)(uintptr_t)
-                FT_CURRENT_VOICE->resource_00;
-            if (resource->sample_end_04 > (long)FT_CURRENT_VOICE->field_04) {
+                FT_CURRENT_VOICE->resource;
+            if (resource->sample_end_04 > (long)FT_CURRENT_VOICE->sample_position) {
                 ft_audio_mix_sound_voice_samples(
                     (FtAddress32)(uintptr_t)FT_CURRENT_VOICE,
                     (FtAddress32)(uintptr_t)g_sound_mixer_scratch_buffer_a,
@@ -1268,33 +1268,33 @@ long ft_audio_prepare_active_sound_voices(FtAddress32 active_voices)
             }
         }
 
-        active_voices = FT_CURRENT_VOICE->next_20;
+        active_voices = FT_CURRENT_VOICE->next;
         ++prepared_count;
     }
 
     while (FT_CURRENT_VOICE != 0) {
         unsigned long *position_high;
 
-        position_high = &FT_CURRENT_VOICE->field_04;
+        position_high = &FT_CURRENT_VOICE->sample_position;
         ft_audio_advance_sound_voice_position(
-            FT_CURRENT_VOICE->field_10,
+            FT_CURRENT_VOICE->playback_rate_hz,
             position_high,
-            &FT_CURRENT_VOICE->field_08,
+            &FT_CURRENT_VOICE->sample_position_fraction,
             (unsigned long)g_sound_mixer_position_divisor);
 
         resource = (FtSoundVoicePlaybackResourcePartial *)(uintptr_t)
-            FT_CURRENT_VOICE->resource_00;
-        while (FT_CURRENT_VOICE->field_14 != 0 &&
+            FT_CURRENT_VOICE->resource;
+        while (FT_CURRENT_VOICE->loops_left != 0 &&
                resource->loop_start_08 + resource->loop_length_0c <=
                    (long)*position_high) {
             *position_high -= (unsigned long)resource->loop_length_0c;
-            --FT_CURRENT_VOICE->field_14;
+            --FT_CURRENT_VOICE->loops_left;
         }
 
         if (resource->sample_end_04 <= (long)*position_high) {
-            FT_CURRENT_VOICE->field_10 = 0;
+            FT_CURRENT_VOICE->playback_rate_hz = 0;
         }
-        active_voices = FT_CURRENT_VOICE->next_20;
+        active_voices = FT_CURRENT_VOICE->next;
     }
 
     return 1;
@@ -1306,9 +1306,9 @@ long ft_audio_prepare_active_sound_voices(FtAddress32 active_voices)
 /* Origine : 0x00467370 SortActiveSoundVoices. */
 long ft_audio_sort_active_sound_voices(FtSoundMixerStatePartial *mixer)
 {
-    FtActiveSoundVoicePartial *temporary_voice;
+    FtAudioVoice *temporary_voice;
     long voice_count;
-    FtActiveSoundVoicePartial *voice;
+    FtAudioVoice *voice;
     unsigned char *sample_address;
     FtSoundResourceSortFields *resource;
     long score;
@@ -1317,31 +1317,31 @@ long ft_audio_sort_active_sound_voices(FtSoundMixerStatePartial *mixer)
     long loudest_index;
     long index;
     long loudest_score;
-    FtActiveSoundVoicePartial *voices[256];
+    FtAudioVoice *voices[256];
     long scores[256];
 
     voice_count = 0;
-    voice = (FtActiveSoundVoicePartial *)(uintptr_t)mixer->active_voices;
+    voice = (FtAudioVoice *)(uintptr_t)mixer->active_voices;
     if (voice == 0) {
         return 1;
     }
 
     do {
-        resource = (FtSoundResourceSortFields *)(uintptr_t)voice->resource_00;
+        resource = (FtSoundResourceSortFields *)(uintptr_t)voice->resource;
         sample_address = (unsigned char *)(uintptr_t)ft_audio_unsigned_multiply_high32(
-            voice->field_04, resource->position_scale_58);
+            voice->sample_position, resource->position_scale_58);
         voices[voice_count] = voice;
         ++voice_count;
 
         /* Recomp (étape 3) : octet de l'échantillon, rangé à +0x10 dans la ressource ; l'original
          * ajoutait l'adresse de la ressource à un pointeur. */
         score = (long)((const unsigned char *)resource)[0x10u + (uintptr_t)sample_address];
-        score *= (long)voice->field_10;
+        score *= (long)voice->playback_rate_hz;
         score >>= resource->sample_index_shift_5c;
-        score *= ((long)voice->field_0c >> 10);
+        score *= ((long)voice->volume >> 10);
         score >>= 8;
-        score *= (long)voice->field_18 + 0x80;
-        voice = (FtActiveSoundVoicePartial *)(uintptr_t)voice->next_20;
+        score *= (long)voice->priority_bias + 0x80;
+        voice = (FtAudioVoice *)(uintptr_t)voice->next;
         scores[voice_count - 1] = score;
     } while (voice != 0);
 
@@ -1384,20 +1384,20 @@ find_exchange:
                 mixer->active_voices =
                     (FtAddress32)(uintptr_t)voices[loudest_index];
             } else {
-                voices[quietest_index - 1]->next_20 =
+                voices[quietest_index - 1]->next =
                     (FtAddress32)(uintptr_t)voices[loudest_index];
             }
 
             if (loudest_index - quietest_index == 1) {
-                voices[loudest_index]->next_20 =
+                voices[loudest_index]->next =
                     (FtAddress32)(uintptr_t)voices[quietest_index];
             } else {
-                voices[loudest_index - 1]->next_20 =
+                voices[loudest_index - 1]->next =
                     (FtAddress32)(uintptr_t)voices[quietest_index];
-                voices[loudest_index]->next_20 =
+                voices[loudest_index]->next =
                     (FtAddress32)(uintptr_t)voices[quietest_index + 1];
             }
-            voices[quietest_index]->next_20 =
+            voices[quietest_index]->next =
                 (FtAddress32)(uintptr_t)voices[loudest_index + 1];
 
             scores[loudest_index] = quietest_score;

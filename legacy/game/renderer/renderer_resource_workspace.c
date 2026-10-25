@@ -1,60 +1,11 @@
+/**
+ * @file renderer_resource_workspace.c
+ * @brief Données de travail du moteur de rendu (enregistrements partagés, curseurs, commandes).
+ *
+ * Données seules, placées ici par l'ordre de l'original ; leurs routines sont dans le moteur de
+ * rendu (engine/renderer).
+ */
 #include "base_types.h"
-
-extern uint32_t g_render_shared_record_field0;
-extern uint32_t g_render_shared_record_field4;
-extern uint8_t g_render_workspace_a;
-extern FtAddress32 g_render_workspace_cursor_b;
-extern uint32_t g_render_resource_table_offset;
-extern uint8_t g_render_workspace_b;
-extern FtAddress32 g_render_shared_record_pointer_table[1024];
-extern uint32_t g_render_resource_entry_count;
-extern FtAddress32 g_render_workspace_cursor_a;
-extern uint32_t g_render_command_buffer;
-extern uint32_t g_render_command_source;
-extern uint32_t g_render_command_source_field1;
-extern uint32_t g_render_command_source_field2;
-extern uint32_t g_render_command_source_field3;
-extern FtAddress32 g_render_shared_record_pointer_table_last[4529];
-#define FT_RENDERER_SHARED_RECORD_FIELD_0 g_render_shared_record_field0
-#define FT_RENDERER_SHARED_RECORD_FIELD_4 g_render_shared_record_field4
-#define FT_RENDERER_WORKSPACE_A g_render_workspace_a
-#define FT_RENDERER_WORKSPACE_CURSOR_B g_render_workspace_cursor_b
-#define FT_RENDERER_RESOURCE_TABLE_OFFSET g_render_resource_table_offset
-#define FT_RENDERER_WORKSPACE_B g_render_workspace_b
-#define FT_RENDERER_SHARED_RECORD_POINTER_TABLE \
-    g_render_shared_record_pointer_table
-#define FT_RENDERER_RESOURCE_ENTRY_COUNT g_render_resource_entry_count
-#define FT_RENDERER_WORKSPACE_CURSOR_A g_render_workspace_cursor_a
-#define FT_RENDERER_COMMAND_BUFFER g_render_command_buffer
-#define FT_RENDERER_COMMAND_SOURCE g_render_command_source
-#define FT_RENDERER_COMMAND_SOURCE_FIELD_1 g_render_command_source_field1
-#define FT_RENDERER_COMMAND_SOURCE_FIELD_2 g_render_command_source_field2
-#define FT_RENDERER_COMMAND_SOURCE_FIELD_3 g_render_command_source_field3
-#define FT_RENDERER_SHARED_RECORD_POINTER_TABLE_LAST \
-    g_render_shared_record_pointer_table_last
-
-/* Canonical routine moved to the renderer compilation unit. */
-
-
-typedef struct FtRendererBucketLink {
-    FtAddress32 next_00;
-    uint32_t source_dword_offset_04;
-} FtRendererBucketLink;
-
-typedef struct FtRendererDispatchCommand {
-    FtAddress32 state_00;
-    FtAddress32 data_04;
-    uint32_t field_08;
-    uint32_t field_0c;
-    uint32_t field_10;
-    uint32_t unknown_14[9];
-} FtRendererDispatchCommand;
-
-
-extern int32_t ft_render_software_renderer_dispatch18(uint32_t command);
-
-/* Canonical routine moved to the renderer compilation unit. */
-
 
 /* Origine : 0x0051FB60 g_FtRendererSharedRecordField0. */
 uint32_t g_render_shared_record_field0;

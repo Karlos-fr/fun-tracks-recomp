@@ -8,21 +8,11 @@
 .586
 .387
 OPTION CASEMAP:NONE
-PUBLIC _FtKernelAddress_005D7A80
-PUBLIC _FtKernelAddress_005D7C00
-PUBLIC _FtKernelAddress_005D7C40
 PUBLIC _FtKernelAddress_005D7D9C
 PUBLIC _FtKernelAddress_005D7F93
-PUBLIC _FtKernelAddress_005D7FA0
 PUBLIC _FtKernelAddress_005D80B8
-PUBLIC _FtKernelAddress_005D80C0
 PUBLIC _FtKernelAddress_005D81D8
-PUBLIC _FtKernelAddress_005D81E0
-PUBLIC _FtKernelAddress_005D8220
-PUBLIC _FtKernelAddress_005D8270
 PUBLIC _FtKernelAddress_005D8404
-PUBLIC _FtKernelAddress_005D8489
-PUBLIC _FtKernelAddress_005D84D0
 PUBLIC _FtRuntimeRasterClipEdge8270Kernel
 PUBLIC _FtRuntimeRasterClipRight8489Kernel
 PUBLIC _FtRuntimeRasterLineStep81E0Kernel
@@ -95,7 +85,6 @@ EXTERN _g_render_mirror_viewport_top_fixed8:BYTE
 code SEGMENT PARA PUBLIC FLAT 'DATA'
 ASSUME CS:FLAT, DS:FLAT, ES:FLAT, SS:FLAT
 _FtRuntimeRasterSampleBeginKernel:
-_FtKernelAddress_005D7A80:
     mov ebx, offset _g_FtRasterSampleVertex0X
     mov eax, dword ptr [ebx + 0Ch]
     sub eax, dword ptr [ebx + 4]
@@ -201,7 +190,6 @@ L005D7B2C:
     xchg ebx, ebx
     xchg ebx, ebx
 _FtRuntimeRasterSampleEdgeC00Kernel:
-_FtKernelAddress_005D7C00:
     push ebp
     mov edx, dword ptr [esi + 4]
     sar edx, 8
@@ -226,7 +214,6 @@ L005D7C39:
     xchg ebx, ebx
     nop
 _FtRuntimeRasterSampleEdgeC40Kernel:
-_FtKernelAddress_005D7C40:
     push ebp
     mov edx, dword ptr [esi + 4]
     sar edx, 8
@@ -515,7 +502,6 @@ _FtKernelAddress_005D7F93:
     xchg ebx, ebx
     nop
 _FtRuntimeRasterLookupEdge7FA0Kernel:
-_FtKernelAddress_005D7FA0:
     push ebp
     mov eax, dword ptr [esi + 0Ch]
     cmp dword ptr [_g_render_mirror_viewport_top_fixed8], eax
@@ -601,7 +587,6 @@ _FtKernelAddress_005D80B8:
     xchg ebx, ebx
     xchg ebx, ebx
 _FtRuntimeRasterLookupEdge80C0Kernel:
-_FtKernelAddress_005D80C0:
     push ebp
     mov eax, dword ptr [esi + 0Ch]
     cmp dword ptr [_g_render_mirror_viewport_top_fixed8], eax
@@ -663,7 +648,7 @@ L005D814D:
     mov dword ptr [esi + 18h], eax
     mov eax, dword ptr [_FtKernelAddress_004BAED0]
     mov dword ptr [esi + 1Ch], eax
-    call _FtKernelAddress_005D8489
+    call _FtRuntimeRasterClipRight8489Kernel
     mov eax, dword ptr [esi + 0Ch]
     mov edx, dword ptr [esi + 4]
     sar eax, 8
@@ -673,13 +658,13 @@ L005D814D:
     test eax, eax
     je _FtKernelAddress_005D81D8
     add dword ptr [ebx + 4], eax
-    call _FtKernelAddress_005D84D0
+    call _FtRuntimeRasterPrepareEdge84D0Kernel
     mov ecx, dword ptr [_FtKernelAddress_004BAEE0]
     mov eax, dword ptr [_FtKernelAddress_004BAEA0]
     mov edx, dword ptr [_FtKernelAddress_004BAEB4]
     mov esi, dword ptr [_FtKernelAddress_004BAE9C]
     mov ebx, dword ptr [_FtKernelAddress_004BAEDC]
-    call _FtKernelAddress_005D81E0
+    call _FtRuntimeRasterLineStep81E0Kernel
 _FtKernelAddress_005D81D8:
     pop ebp
     ret
@@ -687,7 +672,6 @@ _FtKernelAddress_005D81D8:
     xchg ebx, ebx
     xchg ebx, ebx
 _FtRuntimeRasterLineStep81E0Kernel:
-_FtKernelAddress_005D81E0:
     mov ebp, esi
     sar ebp, 10h
     mov dword ptr [ebx + 4], ebp
@@ -703,7 +687,7 @@ _FtKernelAddress_005D81E0:
     add edx, ebp
     add ebx, 0Ch
     dec cx
-    jg _FtKernelAddress_005D81E0
+    jg _FtRuntimeRasterLineStep81E0Kernel
     ret
     xchg ebx, ebx
     xchg ebx, ebx
@@ -713,7 +697,6 @@ _FtKernelAddress_005D81E0:
     xchg ebx, ebx
     nop
 _FtRuntimeRasterLineStep8220Kernel:
-_FtKernelAddress_005D8220:
     mov edi, edx
     shr edi, 0Bh
     and edi, 1Ch
@@ -734,7 +717,7 @@ _FtKernelAddress_005D8220:
     add edx, ebp
     add ebx, 0Ch
     dec ecx
-    jg _FtKernelAddress_005D8220
+    jg _FtRuntimeRasterLineStep8220Kernel
     ret
     xchg ebx, ebx
     xchg ebx, ebx
@@ -742,7 +725,6 @@ _FtKernelAddress_005D8220:
     xchg ebx, ebx
     xchg ebx, ebx
 _FtRuntimeRasterClipEdge8270Kernel:
-_FtKernelAddress_005D8270:
     mov eax, dword ptr [esi + 4]
     cmp dword ptr [_g_render_mirror_viewport_top_fixed8], eax
     jle L005D82BE
@@ -920,7 +902,6 @@ L005D8455:
 L005D8488:
     ret
 _FtRuntimeRasterClipRight8489Kernel:
-_FtKernelAddress_005D8489:
     mov eax, dword ptr [esi + 8]
     cmp dword ptr [_g_render_mirror_viewport_right_fixed8], eax
     jge L005D84C7
@@ -945,7 +926,6 @@ L005D84C7:
     xchg ebx, ebx
     xchg ebx, ebx
 _FtRuntimeRasterPrepareEdge84D0Kernel:
-_FtKernelAddress_005D84D0:
     mov ecx, dword ptr [esi + 0Ch]
     sub ecx, dword ptr [esi + 4]
     cmp ecx, 40h

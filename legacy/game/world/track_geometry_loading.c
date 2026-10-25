@@ -860,7 +860,7 @@ void ft_track_dump_ai_environment_lists(long environment_count)
  */
 extern FtAddress32 g_sim_animated_object_count_pointer;
 extern FtAddress32 g_level_mesh_data;
-extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
+extern FtAddress32 g_race_memory_arena;
 extern long g_FtRaceParticipantCountByOffset5287F8;
 extern uint8_t g_FtObservedAbsoluteData_00553780[12];
 extern uint8_t g_FtObservedAbsoluteData_00553070[12];
@@ -966,9 +966,9 @@ long ft_track_build_track_surface_geometry(void)
         } while (FT_PLACEMENT_COUNT > loop_counts.placement_index);
     }
     (*(FtAddress32 *)(g_FtObservedAbsoluteData_00553780 + 0x4)) =
-        ft_platform_allocate_from_memory_arena(g_FtMainMemoryArenaByOffset55307C,18000);
+        ft_platform_allocate_from_memory_arena(g_race_memory_arena,18000);
     (*(FtAddress32 *)(g_track_region_name + 0x20)) =
-        ft_platform_allocate_from_memory_arena(g_FtMainMemoryArenaByOffset55307C,36000);
+        ft_platform_allocate_from_memory_arena(g_race_memory_arena,36000);
     placement_offset = 0;
     loop_counts.placement_index = 0;
     if (FT_PLACEMENT_COUNT > loop_counts.placement_index) {

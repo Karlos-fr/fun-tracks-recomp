@@ -27,7 +27,6 @@ extern "C" {
 /* Menu resource state. */
 #define FT_MENU_FILE_WRITTEN g_menu_is_settings_saved
 #define FT_MENU_ALLOC_I (*(unsigned long *)&g_menu_track_sprites)
-#define FT_MENU_FRAME_COUNT (*(long *)g_FtObservedAbsoluteData_004BE72C)
 #define FT_MENU_SELECTED_TRACK g_menu_pending_network_role_selection
 #define FT_MENU_FIELD_004BE608 g_menu_cd_check_timer
 #define FT_MENU_RESULT g_menu_frontend_result
@@ -35,7 +34,6 @@ extern "C" {
 #define FT_MENU_COUNTER_B (*(long *)&g_menu_credits_time)
 #define FT_MENU_COUNTER_C ((((long *)&g_menu_credits_time))[1])
 #define FT_MENU_ALLOC_B (*(unsigned long *)&g_menu_white_palette)
-#define FT_MENU_ALLOC_D FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE614, 0)
 #define FT_MENU_PALETTE_DEST (*(unsigned long *)&g_menu_blend_palette)
 #define FT_MENU_FLASH_COUNTER g_menu_selector_spin_time
 #define FT_MENU_SOUND_A (*(unsigned long *)&g_menu_voice_first_handle)
@@ -43,7 +41,6 @@ extern "C" {
 #define FT_MENU_SOUND_BUFFER (*(unsigned long *)&g_menu_back_buffer)
 #define FT_MENU_CD_STATE g_menu_applied_cd_volume
 #define FT_MENU_ALLOC_E (*(unsigned long *)&g_menu_car_pictures)
-#define FT_MENU_ALLOC_F FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BEB48, 0)
 #define FT_MENU_ALLOC_G (*(unsigned long *)&g_menu_car_select_pictures)
 #define FT_MENU_FIELD_004BF554 g_menu_is_track_picture_dirty
 #define FT_MENU_FIELD_004BF55C g_menu_track_picture_sprite
@@ -57,23 +54,12 @@ extern "C" {
 #define FT_MENU_RESOURCE_Y FT_LONG_IN((g_menu_resource_descriptor + 16), 12)
 #define FT_MENU_FIELD_004BF550 g_menu_is_loaded
 #define FT_MENU_FIELD_004BF558 (*(unsigned long *)&g_menu_title_sprite)
-#define FT_MENU_ALLOC_H FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE8A8, 0)
 #define FT_MENU_RENDER_HANDLE_004BE800 (*(unsigned long *)&g_menu_car_select_sprite)
-/* Five renderer handles at 004BE618, released by ft_gfx_shutdown_game_runtime_resources. */
-#define FT_MENU_RENDER_HANDLES ((long *)(void *)(g_FtObservedAbsoluteData_004BE614 + 4))
 #define FT_MENU_BLOCK_004BE6D8_FIELD_00 g_menu_resource_page_command_seen
 #define FT_MENU_BLOCK_004BE878_FIELD_04 g_menu_car_spin_time
 #define FT_MENU_FIELD_004BE5FC g_menu_car_carousel_direction
 #define FT_MENU_FIELD_004BE58C g_FtCheatStateDirtyFlagByOffset4BE58C
-#define FT_MENU_FIELD_004BE5E0 FT_LONG_IN(g_FtObservedAbsoluteData_004BE5E0, 0)
-#define FT_MENU_FIELD_004BE5E4 FT_LONG_IN(g_FtObservedAbsoluteData_004BE5E0, 4)
-#define FT_MENU_FIELD_004BE5E8 FT_LONG_IN(g_FtObservedAbsoluteData_004BE5E0, 8)
-#define FT_MENU_FIELD_004BE5EC FT_LONG_IN(g_FtObservedAbsoluteData_004BE5E0, 12)
 #define FT_MENU_FIELD_004BE588 g_menu_network_ready_state
-#define FT_MENU_FIELD_004BE830 FT_LONG_IN(g_FtObservedAbsoluteData_004BE830, 0)
-#define FT_MENU_FIELD_004BE834 FT_LONG_IN(g_FtObservedAbsoluteData_004BE830, 4)
-#define FT_MENU_FIELD_004BE838 FT_LONG_IN(g_FtObservedAbsoluteData_004BE830, 8)
-#define FT_MENU_FIELD_004BE83C FT_LONG_IN(g_FtObservedAbsoluteData_004BE830, 12)
 
 /* Origine : 0x00403E50 InitializeMenuResourcesAndState. */
 /*
@@ -95,7 +81,7 @@ long ft_gfx_initialize_menu_resources_and_state(void)
 
     index = 0;
     FT_MENU_FILE_WRITTEN = index;
-    FT_MENU_FRAME_COUNT = index;
+    g_menu_frame_count = index;
     FT_FRONTEND_TIMER_C = 0.0;
     (*(FtLongPairPartial *)&g_FtInputRateAField4BE8C0).low = index;
     (*(FtLongPairPartial *)&g_FtInputRateAField4BE8C0).high = index;
@@ -124,7 +110,7 @@ long ft_gfx_initialize_menu_resources_and_state(void)
     }
 
     allocation = (FtAddress32)(unsigned long)operator new(768);
-    FT_MENU_ALLOC_D = allocation;
+    g_menu_palette_resources.palette = allocation;
     ft_file_read_exact_file_slice_at_offset(g_menu_color_file_path, (void *)(unsigned long)allocation, 768, 8);
 
     allocation = (FtAddress32)(unsigned long)operator new(124806);
@@ -132,17 +118,17 @@ long ft_gfx_initialize_menu_resources_and_state(void)
     allocation = (FtAddress32)(unsigned long)operator new(79695);
     FT_MENU_ALLOC_I = allocation;
     allocation = (FtAddress32)(unsigned long)operator new(9861);
-    FT_MENU_ALLOC_F = allocation;
+    g_menu_ign_logo_picture = allocation;
     allocation = (FtAddress32)(unsigned long)operator new(18870);
     FT_MENU_ALLOC_G = allocation;
     allocation = (FtAddress32)(unsigned long)operator new(38796);
-    FT_MENU_ALLOC_H = allocation;
+    g_menu_flags_picture = allocation;
 
     ft_file_read_exact_file_slice_at_offset("baltazar\\data\\bilar.pic", (void *)(unsigned long)FT_MENU_ALLOC_E, 124806, 846);
     ft_file_read_exact_file_slice_at_offset("baltazar\\data\\trk_spr.pic", (void *)(unsigned long)FT_MENU_ALLOC_I, 79695, 846);
-    ft_file_read_exact_file_slice_at_offset("baltazar\\data\\ign_logo.pic", (void *)(unsigned long)FT_MENU_ALLOC_F, 9861, 846);
+    ft_file_read_exact_file_slice_at_offset("baltazar\\data\\ign_logo.pic", (void *)(unsigned long)g_menu_ign_logo_picture, 9861, 846);
     ft_file_read_exact_file_slice_at_offset("baltazar\\data\\car_sel.pic", (void *)(unsigned long)FT_MENU_ALLOC_G, 18870, 846);
-    ft_file_read_exact_file_slice_at_offset("baltazar\\data\\flaggor.pic", (void *)(unsigned long)FT_MENU_ALLOC_H, 38796, 846);
+    ft_file_read_exact_file_slice_at_offset("baltazar\\data\\flaggor.pic", (void *)(unsigned long)g_menu_flags_picture, 38796, 846);
 
     ft_render_restore_graphics_surfaces();
     ft_app_initialize_track_label_record_banks();
@@ -156,7 +142,7 @@ long ft_gfx_initialize_menu_resources_and_state(void)
     FT_MENU_COUNTER_C = index;
     g_menu_intro_frame_index = index;
     FT_MENU_FIELD_004BE608 = index;
-    FT_LONG_IN(g_FtObservedAbsoluteData_004BE62C, 0) = -99;
+    g_menu_applied_cd_track_setting = FT_MENU_CD_TRACK_SETTING_NONE;
     FT_MENU_CD_STATE = -99;
     FT_MENU_SOUND_A = index;
     FT_MENU_SOUND_B = index;
@@ -225,24 +211,24 @@ long ft_gfx_initialize_menu_resources_and_state(void)
     /* MSVC 4.2 unrolls this five-handle loop into one absolute store and an
        EAX-based run that the scheduler interleaves with the stores below. */
     for (index = 0; index < 5; ++index) {
-        FT_MENU_RENDER_HANDLES[index] = 0;
+        g_menu_palette_resources.sprite_handles[index] = 0;
     }
     FT_MENU_BLOCK_004BE6D8_FIELD_00 = 0;
     FT_MENU_BLOCK_004BE878_FIELD_04 = 0;
     FT_MENU_FIELD_004BE5FC = 0;
-    /* Volatile views keep 004BE58C and the 004BE5E0 pairs in source order;
-       plain stores let /G5 sink the immediate store to the end of the block. */
+    /* Le decomp passait par des vues volatiles pour garder l'ordre des écritures de MSVC 4.2 ;
+       l'ordre est sans effet sur le comportement. */
     (*(long *)&FT_MENU_FIELD_004BE58C) = 1;
-    (*(long *)&FT_MENU_FIELD_004BE5E0) = 0;
-    (*(long *)&FT_MENU_FIELD_004BE5E4) = 0;
-    (*(long *)&FT_MENU_FIELD_004BE5E8) = 0;
-    (*(long *)&FT_MENU_FIELD_004BE5EC) = 0;
+    g_menu_pad_axis_latches.is_horizontal_held[0] = 0;
+    g_menu_pad_axis_latches.is_horizontal_held[1] = 0;
+    g_menu_pad_axis_latches.is_vertical_held[0] = 0;
+    g_menu_pad_axis_latches.is_vertical_held[1] = 0;
     FT_MENU_COUNTER_A = -1;
     FT_MENU_FIELD_004BE588 = -1;
-    FT_MENU_FIELD_004BE830 = 0;
-    FT_MENU_FIELD_004BE834 = 0;
-    FT_MENU_FIELD_004BE838 = 0;
-    FT_MENU_FIELD_004BE83C = 0;
+    g_menu_pad_button_latches.is_confirm_held[0] = 0;
+    g_menu_pad_button_latches.is_confirm_held[1] = 0;
+    g_menu_pad_button_latches.is_back_held[0] = 0;
+    g_menu_pad_button_latches.is_back_held[1] = 0;
 
     ft_gfx_update_and_read_clamped_application_time_delta();
     return 1;

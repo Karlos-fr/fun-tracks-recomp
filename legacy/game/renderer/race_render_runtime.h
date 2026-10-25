@@ -12,18 +12,24 @@ extern FtAddress32 g_render_command_write_cursor;
 extern FtAddress32 g_level_shadow_data;
 
 #pragma pack(push,4)
+/** Vue partielle de l'état auxiliaire d'une voiture (200 octets par voiture,
+ *  g_car_auxiliary_state_base) : réglages de projection de sa vue, posés selon la résolution et
+ *  recopiés dans l'état du rendu du monde (+0x80, +0x84, +0x88) avant de dessiner la vue. */
 typedef struct FtRenderAuxRecord {
-    uint8_t unknown00[0x58];
-    int32_t field58, field5c;
-    double field60;
-    uint8_t unknown68[0x60];
+    uint8_t other_state_a[0x58];   /**< +0x00, non lu ici. */
+    int32_t projection_scale_x;    /**< +0x58, 200 en 320×200, 425 en 640×480, 550 en 800×600. */
+    int32_t projection_scale_y;    /**< +0x5C, 164, 425 et 550. */
+    double combined_scale;         /**< +0x60, 25 en 320×200, 10 sinon. */
+    uint8_t other_state_b[0x60];   /**< +0x68, non lu ici. */
 } FtRenderAuxRecord;
 typedef struct FtModeSettings {
     int32_t width, height, bits, flags;
 } FtModeSettings;
-typedef struct FtLevelInfo { int32_t unknown00, palette_factor; } FtLevelInfo;
+/** Vue partielle de l'enregistrement pointé par le bloc 0x00563C30 (+4) : seul le second mot
+ *  est lu, pour assombrir la palette (part = palette_factor / 2 * 0,01). */
+typedef struct FtLevelInfo { int32_t not_read_here, palette_factor; } FtLevelInfo;
 #pragma pack(pop)
-typedef char AuxSize[(sizeof(FtRenderAuxRecord)==0xc8)?1:-1];
+typedef char FtRenderAuxRecordSizeCheck[(sizeof(FtRenderAuxRecord)==0xc8)?1:-1];
 extern int32_t g_graphics_width;
 extern int32_t g_sim_active_car_count;
 extern FtAddress32 g_car_auxiliary_state_base;
@@ -44,13 +50,15 @@ extern double __cdecl ft_app_compute_frame_delta(void);
 
 
 #pragma pack(push,4)
+/** Vue partielle d'un participant de la course (76 octets, g_race_participant_base) : le
+ *  rectangle de sa vue à l'écran, en pixels. */
 typedef struct FtViewRecord {
-    uint8_t unknown00[0x2c];
-    int32_t left, top, right, bottom;
-    uint8_t unknown3c[0x10];
+    uint8_t other_state_a[0x2c];   /**< +0x00, non lu ici. */
+    int32_t left, top, right, bottom; /**< +0x2C. */
+    uint8_t other_state_b[0x10];   /**< +0x3C, non lu ici. */
 } FtViewRecord;
 #pragma pack(pop)
-typedef char ViewSize[(sizeof(FtViewRecord)==0x4c)?1:-1];
+typedef char FtViewRecordSizeCheck[(sizeof(FtViewRecord)==0x4c)?1:-1];
 
 extern int32_t g_race_render_configuration_group;
 extern double g_race_view_scale_pairs[8];
@@ -77,7 +85,7 @@ extern int ft_app_process_software_render_command_stream(FtAddress32 *renderer_s
 
 extern int32_t ft_render_graphics_backend_dispatch30(uint32_t palette_data);
 
-extern uint8_t g_FtRgbTripletWorkspace004CD8A8[768];
+extern uint8_t g_gfx_blended_palette[768];
 
 extern int32_t ft_platform_create_named_memory_arena(const char *name);
 extern FtAddress32 ft_platform_allocate_from_memory_arena(

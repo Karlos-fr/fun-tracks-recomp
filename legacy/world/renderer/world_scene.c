@@ -521,19 +521,19 @@ long ft_scene_allocate_world_spatial_object(
         record->coord_0c = x;
         record->coord_10 = y;
         x = owner->angle_x;
-        record->field_18 = (short)x;
+        record->angle_x = (short)x;
         y = owner->angle_y;
         record->coord_14 = z;
-        record->field_1a = (short)y;
+        record->angle_y = (short)y;
         z = owner->angle_z;
-        record->field_1c = (short)z;
-        record->field_1e = (short)field_1e;
+        record->angle_z = (short)z;
+        record->object_tag = (short)field_1e;
         owner->spatial_object = record_address;
-        record->field_20 = (short)field_20;
+        record->placement_component = (short)field_20;
         /* Keep the radius value available for the word comparison below. */
         record->radius_22 = (short)radius;
         record->next_26 = 0;
-        record->field_24 = (short)field_24;
+        record->visibility_group = (short)field_24;
         owner->movement_mode = 0;
     }
 
@@ -602,9 +602,9 @@ long ft_scene_insert_world_spatial_object(FtSpatialOwnerSlot *owner_slot)
         object = (FtSpatialObject *)(unsigned long)owner_slot->object;
         coord_0c = owner_slot->coord_0c;
         coord_10 = owner_slot->coord_10;
-        object->field_18 = (short)owner_slot->field_18;
-        object->field_1a = (short)owner_slot->field_1a;
-        object->field_1c = (short)owner_slot->field_1c;
+        object->angle_x = (short)owner_slot->field_18;
+        object->angle_y = (short)owner_slot->field_1a;
+        object->angle_z = (short)owner_slot->field_1c;
         object->coord_0c = coord_0c;
         object->coord_10 = coord_10;
         coord_10 = owner_slot->coord_14;
@@ -674,9 +674,9 @@ long ft_scene_move_world_object(FtAnimatedObjectTransform *transform)
     object->coord_0c = new_x;
     object->coord_10 = new_y;
     object->coord_14 = new_z;
-    object->field_18 = (short)transform->angle_x;
-    object->field_1a = (short)transform->angle_y;
-    object->field_1c = (short)transform->angle_z;
+    object->angle_x = (short)transform->angle_x;
+    object->angle_y = (short)transform->angle_y;
+    object->angle_z = (short)transform->angle_z;
 
     if (transform->movement_mode != 1) {
         goto moved;
@@ -2070,8 +2070,8 @@ FtWorldMemoryRegionDescriptor g_world_memory_region_descriptors[500];
 /* Data of other files used by the geometry and command routines. */
 extern uint8_t g_FtObservedAbsoluteData_005C53A8[4];
 extern long g_FtRenderDataByOffset5C43C0;
-extern FtAddress32 g_FtRenderDataByOffset5C5384;
-extern FtAddress32 g_FtRenderDataByOffset5C53C4;
+extern FtAddress32 g_world_transparent_overlay_table;
+extern FtAddress32 g_world_color_blend_table;
 extern unsigned char g_FtSoftwareRasterizerStatePartial5C4338[128];
 
 /* View tables and renderer state pointer of the geometry routines. */
@@ -2767,7 +2767,7 @@ long __cdecl ft_scene_collect_nearby_world_spatial_objects(void)
                         object = cell_heads[1];
                         cell_heads++;
                         if (object != 0 && object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
-                            filter_value = object->field_24;
+                            filter_value = object->visibility_group;
                             if (filter_value == 0 || (long)filter_value == (*(long *)g_FtObservedAbsoluteData_005C53A8)) {
                                 output[++state->nearby_count - 1] = object;
                             }
@@ -2776,7 +2776,7 @@ long __cdecl ft_scene_collect_nearby_world_spatial_objects(void)
                                 do {
                                     object = (FtSpatialObject *)(uintptr_t)object->next_26;
                                     if (object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
-                                        filter_value = object->field_24;
+                                        filter_value = object->visibility_group;
                                         if (filter_value == 0 || (long)filter_value == (*(long *)g_FtObservedAbsoluteData_005C53A8)) {
                                             *output_cursor = object;
                                             output_cursor++;
@@ -2928,7 +2928,7 @@ long __cdecl ft_scene_build_world_renderer_view_transform(void)
                         do {
                             object=(FtSpatialObject *)(uintptr_t)*cell;
                             if(object != 0 && object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
-                                object_filter=object->field_24;
+                                object_filter=object->visibility_group;
                                 if(object_filter==0 || (long)object_filter==filter) {
                                     output[++state->nearby_count-1]=(FtAddress32)(uintptr_t)object;
                                 }
@@ -2937,7 +2937,7 @@ long __cdecl ft_scene_build_world_renderer_view_transform(void)
                                     do {
                                         object=(FtSpatialObject *)(uintptr_t)object->next_26;
                                         if(object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
-                                            object_filter=object->field_24;
+                                            object_filter=object->visibility_group;
                                             if(object_filter==0 || (long)object_filter==filter) {
                                                 *output_cursor=(FtAddress32)(uintptr_t)object;
                                                 output_cursor++;
@@ -3016,7 +3016,7 @@ long __cdecl ft_scene_build_world_renderer_view_transform(void)
                             object=(FtSpatialObject *)(uintptr_t)cell[1];
                             cell++;
                             if(0 != object && object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
-                                object_filter=object->field_24;
+                                object_filter=object->visibility_group;
                                 if(0 == object_filter || (long)object_filter==filter) {
                                     output[++state->nearby_count-1]=(FtAddress32)(uintptr_t)object;
                                 }
@@ -3025,7 +3025,7 @@ long __cdecl ft_scene_build_world_renderer_view_transform(void)
                                     do {
                                         object=(FtSpatialObject *)(uintptr_t)object->next_26;
                                         if(object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
-                                            object_filter=object->field_24;
+                                            object_filter=object->visibility_group;
                                             if(0 == object_filter || (long)object_filter==filter) {
                                                 *output_cursor=(FtAddress32)(uintptr_t)object;
                                                 ++output_cursor;
@@ -3220,7 +3220,7 @@ long __cdecl ft_scene_build_world_renderer_visible_primitive_list(void)
                         do {
                             object=*cell;
                             if(object != 0 && object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
-                                object_filter=object->field_24;
+                                object_filter=object->visibility_group;
                                 if(0 == object_filter || (long)object_filter==filter) {
                                     output[*nearby_count]=object;
                                     (*nearby_count)++;
@@ -3230,7 +3230,7 @@ long __cdecl ft_scene_build_world_renderer_visible_primitive_list(void)
                                     do {
                                         object=(FtSpatialObject *)(uintptr_t)object->next_26;
                                         if(object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
-                                            object_filter=object->field_24;
+                                            object_filter=object->visibility_group;
                                             if(object_filter == 0 || (long)object_filter==filter) {
                                                 *output_cursor=object;
                                                 (*nearby_count)++;
@@ -3310,7 +3310,7 @@ long __cdecl ft_scene_build_world_renderer_visible_primitive_list(void)
                             object=cell[1];
                             ++cell;
                             if(object != 0 && object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
-                                object_filter=object->field_24;
+                                object_filter=object->visibility_group;
                                 if(object_filter==0 || (long)object_filter==filter) {
                                     output[*nearby_count]=object;
                                     (*nearby_count)++;
@@ -3320,7 +3320,7 @@ long __cdecl ft_scene_build_world_renderer_visible_primitive_list(void)
                                     do {
                                         object=(FtSpatialObject *)(uintptr_t)object->next_26;
                                         if(object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
-                                            object_filter=object->field_24;
+                                            object_filter=object->visibility_group;
                                             if(object_filter==0 || (long)object_filter==filter) {
                                                 *output_cursor=object;
                                                 ++output_cursor;
@@ -3597,7 +3597,7 @@ void __cdecl ft_scene_build_world_renderer_polygon_commands(void)
             dy=object->coord_10-integer_y;
             command[1]=(FtAddress32)(uintptr_t)vertex;
             dz=object->coord_14-integer_z;
-            if((short)(object->field_18|object->field_1a|object->field_1c)!=0) {
+            if((short)(object->angle_x|object->angle_y|object->angle_z)!=0) {
                 ft_scene_transform_world_renderer_polygon_variant_a(dx,dy,dz,object,mesh);
             } else {
                 mesh_index=2;
@@ -3738,7 +3738,7 @@ long __cdecl ft_scene_process_world_renderer_polygon_batch(void)
             dx=object->coord_0c-integer_x;
             dy=object->coord_10-integer_y;
             dz=object->coord_14-integer_z;
-            if((short)(object->field_18|object->field_1a|object->field_1c)!=0) {
+            if((short)(object->angle_x|object->angle_y|object->angle_z)!=0) {
                 ft_scene_transform_world_renderer_polygon_variant_b(dx,dy,dz,object,mesh);
             } else {
                 mesh_index=2;
@@ -3817,55 +3817,55 @@ long __cdecl ft_scene_transform_world_renderer_polygon_variant_a(
     translation_x=dz*FT_VARIANT_FIXED[2]+dy*FT_VARIANT_FIXED[1]+dx*FT_VARIANT_FIXED[0]-FT_VARIANT_TRANSLATION_X;
     translation_y=dz*FT_VARIANT_FIXED[5]+dy*FT_VARIANT_FIXED[4]+dx*FT_VARIANT_FIXED[3]-FT_VARIANT_TRANSLATION_Y;
     translation_z=dz*FT_VARIANT_FIXED[8]+dy*FT_VARIANT_FIXED[7]+dx*FT_VARIANT_FIXED[6]-FT_VARIANT_TRANSLATION_Z;
-    angle_x=object->field_18;
-    angle_y=object->field_1a;
-    angle_z=object->field_1c;
+    angle_x=object->angle_x;
+    angle_y=object->angle_y;
+    angle_z=object->angle_z;
     /* The sign-extended short OR is compared as unsigned in the original. */
     if((unsigned long)(long)(short)(angle_x|angle_y|angle_z)>3600) {
         if(0 > angle_x) {
             numerator=(unsigned short)(3599-angle_x);
             period=3600;
             quotient=(unsigned short)(numerator/period);
-            object->field_18=(short)(quotient*period+angle_x);
+            object->angle_x=(short)(quotient*period+angle_x);
         }
         if(0 > angle_y) {
             numerator=(unsigned short)(3599-angle_y);
             period=3600;
             quotient=(unsigned short)(numerator/period);
-            object->field_1a=(short)(quotient*period+angle_y);
+            object->angle_y=(short)(quotient*period+angle_y);
         }
         if(angle_z < 0) {
             period=3600;
             numerator=(unsigned short)(3599-angle_z);
             quotient=(unsigned short)(numerator/period);
-            object->field_1c=(short)(quotient*period+angle_z);
+            object->angle_z=(short)(quotient*period+angle_z);
         }
-        angle_x=object->field_18;
+        angle_x=object->angle_x;
         if(angle_x > 3600) {
             numerator=(unsigned short)(angle_x-1);
             period=3600;
             quotient=(unsigned short)(numerator/period);
-            object->field_18=(short)(angle_x-quotient*period);
+            object->angle_x=(short)(angle_x-quotient*period);
         }
-        angle_y=object->field_1a;
+        angle_y=object->angle_y;
         if(angle_y > 3600) {
             numerator=(unsigned short)(angle_y-1);
             period=3600;
             quotient=(unsigned short)(numerator/period);
-            object->field_1a=(short)(angle_y-quotient*period);
+            object->angle_y=(short)(angle_y-quotient*period);
         }
-        angle_z=object->field_1c;
+        angle_z=object->angle_z;
         if(3600 < angle_z) {
             numerator=(unsigned short)(angle_z-1);
             period=3600;
             quotient=(unsigned short)(numerator/period);
-            object->field_1c=(short)(angle_z-quotient*period);
+            object->angle_z=(short)(angle_z-quotient*period);
         }
     }
-    offset_x=(long)object->field_18*4;
-    offset_y=(long)object->field_1a*4;
+    offset_x=(long)object->angle_x*4;
+    offset_y=(long)object->angle_y*4;
     cosine_table=(float *)(uintptr_t)g_world_sine_table_offset900;
-    offset_z=(long)object->field_1c*4;
+    offset_z=(long)object->angle_z*4;
     sine_table=(float *)(uintptr_t)g_world_sine_table_base;
     /* Table initialization proves these reads: cp/cy/cr are cosines;
      * sp/sy are negative sines, sr is the positive sine of angle Z. */
@@ -3959,56 +3959,56 @@ long __cdecl ft_scene_transform_world_renderer_polygon_variant_b(
     translation_x=dz*FT_VARIANT_FIXED[2]+dy*FT_VARIANT_FIXED[1]+dx*FT_VARIANT_FIXED[0]-FT_VARIANT_TRANSLATION_X;
     translation_y=dz*FT_VARIANT_FIXED[5]+dy*FT_VARIANT_FIXED[4]+dx*FT_VARIANT_FIXED[3]-FT_VARIANT_TRANSLATION_Y;
     translation_z=dz*FT_VARIANT_FIXED[8]+dy*FT_VARIANT_FIXED[7]+dx*FT_VARIANT_FIXED[6]-FT_VARIANT_TRANSLATION_Z;
-    angle_x=object->field_18;
-    angle_y=object->field_1a;
-    angle_z=object->field_1c;
+    angle_x=object->angle_x;
+    angle_y=object->angle_y;
+    angle_z=object->angle_z;
     /* The sign-extended short OR is compared as unsigned in the original. */
     if((unsigned long)(long)(short)(angle_x|angle_y|angle_z)>3600) {
         if(angle_x<0) {
             period=3600;
             numerator=(unsigned short)(3599-angle_x);
             quotient=(unsigned short)(numerator/period);
-            object->field_18=(short)(quotient*period+angle_x);
+            object->angle_x=(short)(quotient*period+angle_x);
         }
         if(0 > angle_y) {
             numerator=(unsigned short)(3599-angle_y);
             period=3600;
             quotient=(unsigned short)(numerator/period);
-            object->field_1a=(short)(quotient*period+angle_y);
+            object->angle_y=(short)(quotient*period+angle_y);
         }
         if(angle_z<0) {
             period=3600;
             numerator=(unsigned short)(3599-angle_z);
             quotient=(unsigned short)(numerator/period);
-            object->field_1c=(short)(quotient*period+angle_z);
+            object->angle_z=(short)(quotient*period+angle_z);
         }
-        angle_x=object->field_18;
+        angle_x=object->angle_x;
         if(3600 < angle_x) {
             numerator=(unsigned short)(angle_x-1);
             period=3600;
             quotient=(unsigned short)(numerator/period);
-            object->field_18=(short)(angle_x-quotient*period);
+            object->angle_x=(short)(angle_x-quotient*period);
         }
-        angle_y=object->field_1a;
+        angle_y=object->angle_y;
         if(3600 < angle_y) {
             numerator=(unsigned short)(angle_y-1);
             period=3600;
             quotient=(unsigned short)(numerator/period);
-            object->field_1a=(short)(angle_y-quotient*period);
+            object->angle_y=(short)(angle_y-quotient*period);
         }
-        angle_z=object->field_1c;
+        angle_z=object->angle_z;
         if(3600 < angle_z) {
             period=3600;
             numerator=(unsigned short)(angle_z-1);
             quotient=(unsigned short)(numerator/period);
-            object->field_1c=(short)(angle_z-quotient*period);
+            object->angle_z=(short)(angle_z-quotient*period);
         }
     }
-    offset_z=(long)object->field_1c*4;
-    offset_x=(long)object->field_18*4;
+    offset_z=(long)object->angle_z*4;
+    offset_x=(long)object->angle_x*4;
     sine_table=(float *)(uintptr_t)g_world_sine_table_base;
     cosine_table=(float *)(uintptr_t)g_world_sine_table_offset900;
-    offset_y=(long)object->field_1a*4;
+    offset_y=(long)object->angle_y*4;
     /* Table initialization proves these reads: cp/cy/cr are cosines;
      * sp/sy are negative sines, sr is the positive sine of angle Z. */
     cy=*(float *)((unsigned char *)cosine_table+21600-offset_y);
@@ -5188,7 +5188,7 @@ accepted:
 // FUNCTION: FUNWIN 0x0044CBD0
 void ProcessRenderDataByOffset5C5384(void)
 {
-    ProcessRenderDataByOffset44CC50(g_FtRenderDataByOffset5C5384, 0);
+    ProcessRenderDataByOffset44CC50(g_world_transparent_overlay_table, 0);
 }
 
 // FUNCTION: FUNWIN 0x0044CBF0
@@ -5200,7 +5200,7 @@ void ProcessRenderDataByOffset5C43C0(void)
 // FUNCTION: FUNWIN 0x0044CC10
 void ProcessRenderDataByOffset5C5384WithOffset50(void)
 {
-    ProcessRenderDataByOffset44CC50(g_FtRenderDataByOffset5C5384, 80);
+    ProcessRenderDataByOffset44CC50(g_world_transparent_overlay_table, 80);
 }
 
 // FUNCTION: FUNWIN 0x0044CC30
@@ -5565,7 +5565,7 @@ void __cdecl ft_scene_emit_renderer_opcode8_primitive(void)
         payload->first_y_20 = command->first_y_0c;
         payload->second_x_24 = command->second_x_10;
         payload->second_y_28 = command->second_y_14;
-        payload->render_data_30 = (unsigned char *)g_FtRenderDataByOffset5C53C4;
+        payload->render_data_30 = (unsigned char *)g_world_color_blend_table;
 
         world_value = *(long *)(g_world_renderer_state + 132);
         numerator = (long)((0.003952569328248501f * (float)world_value) *

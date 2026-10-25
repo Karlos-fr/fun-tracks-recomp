@@ -109,7 +109,7 @@ void ft_app_update_race_participant_rankings(void)
                     *(long *)((unsigned char *)local_frame.key_stack + stack_byte_offset) = computed_key;
                 }
             } else {
-                if (g_FtCdTrackSelectionByOffset527F6C != 3) {
+                if (g_race_game_mode != 3) {
                     active_delta = g_sim_active_car_count - ((FtRaceRankingCarStatePartial *)(void *)(progress_cursor - 884))->second_rank_or_group_3a0;
                     computed_key = active_delta + active_delta * 4;
                     progress_value = g_FtRaceParticipantCountByOffset5287F8 + 10;
@@ -306,7 +306,7 @@ void ft_app_update_race_participant_rankings(void)
 #undef FT_CAR_STATE_FROM_OFFSET
 #undef FT_FALLBACK_RANK
 #undef FT_GHOST_THRESHOLD_WORD
-#define FT_SELECTION_MODE g_FtCdTrackSelectionByOffset527F6C
+#define FT_SELECTION_MODE g_race_game_mode
 #define FT_RACE_ELAPSED_SECONDS g_race_elapsed_seconds
 #define FT_ACTIVE_CAR_COUNT g_sim_active_car_count
 #define FT_CAR_STATE_BASE g_car_state_base

@@ -89,7 +89,7 @@ void ft_app_initialize_race_session_state(void)
     missing_value = -1;
     g_FtRaceParticipantProcessingCountByOffset553280 = 0;
     FT_RACE_VALUE_00553070 = 0;
-    g_FtRaceSetupStateByOffset5530A8 = 0;
+    g_race_results_screen_step = 0;
     g_app_simulation_threshold_reached = 0;
     g_dynamic_world_object_distance_gate_value = -1.0;
 
@@ -110,7 +110,7 @@ void ft_app_initialize_race_session_state(void)
     g_app_observed_car_index = 0;
     g_race_frame_counter = 0;
     g_game_paused = 0;
-    g_FtPauseMenuSelectionByOffset563C04 = 0;
+    g_race_pause_menu_selection = 0;
     FT_RACE_VALUE_00552F58 = 0;
     FT_RACE_VALUE_00552F68 = 0;
     g_app_pending_multiplayer_event_code = 0;
@@ -118,8 +118,8 @@ void ft_app_initialize_race_session_state(void)
     FT_RACE_VALUE_00563CE0 = 0;
     FT_RACE_VALUE_005531B8 = 0;
     FT_RACE_STATE_0054F988 = 0;
-    g_FtRaceStateFlagByOffset563DA8 = 0;
-    g_FtRaceStateFlagByOffset563DB4 = 0;
+    g_race_is_results_retry_taken = 0;
+    g_race_pause_restart_ticks = 0;
     FT_UNKNOWN_00525E2C = 0.0f;
     g_ui_confirmation_prompt_mode = 0;
     FT_RACE_VALUE_005531C0 = 0;
@@ -133,7 +133,7 @@ void ft_app_initialize_race_session_state(void)
     FT_RACE_VALUE_00552F4C = 100;
     FT_RACE_FLAG_0054F978 = 1;
 
-    if (g_FtCdTrackSelectionByOffset527F6C == 0 &&
+    if (g_race_game_mode == 0 &&
         FT_NETWORK_OR_GRID_FLAG_005C2263 == 0 &&
         g_sim_active_car_count > 0) {
         clear_cursor = (long *)g_FtObservedAbsoluteData_00563D00;
@@ -152,7 +152,7 @@ void ft_app_initialize_race_session_state(void)
 
     zero = 0;
     active_car_count = g_sim_active_car_count;
-    race_mode = g_FtCdTrackSelectionByOffset527F6C;
+    race_mode = g_race_game_mode;
     FT_RACE_VALUE_00563D44 = zero;
     g_FtRemainingRaceParticipantCountByOffset527F24 = active_car_count;
 
@@ -160,7 +160,7 @@ void ft_app_initialize_race_session_state(void)
         g_ghost_recording_buffer_full = zero;
         (*(long *)(g_track_region_name + 0x14)) = zero;
         allocation = (unsigned char *)ft_platform_allocate_from_memory_arena(
-            g_FtMainMemoryArenaByOffset55307C,
+            g_race_memory_arena,
             302400u);
         /* Preserve the 32-bit address view of the existing buffer global. */
         g_ghost_frame_buffer = (FtAddress32)allocation;
@@ -170,7 +170,7 @@ void ft_app_initialize_race_session_state(void)
         }
     }
 
-    if (g_FtCdTrackSelectionByOffset527F6C != 3) {
+    if (g_race_game_mode != 3) {
         FT_RACE_VALUE_0054F9D0 = 0;
         FT_RACE_VALUE_00563E08 = 0;
     } else {
