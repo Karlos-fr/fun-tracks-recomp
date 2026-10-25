@@ -322,7 +322,7 @@ void ft_app_update_loading_progress(long scale)
 
 #include "reconstruction/absolute_symbols.h"
 
-enum {
+enum FtRaceWorkBufferConstant {
     FT_RACE_SMALL_WORK_BUFFER_SIZE = 0x13880,
     FT_RACE_LARGE_WORK_BUFFER_SIZE = 0x77880,
     FT_RACE_LARGE_WORK_BUFFER_OFFSET = 0x320,
@@ -517,7 +517,7 @@ extern FtAddress32 g_car_world_object_base;
 
 #include "reconstruction/absolute_symbols.h"
 
-enum {
+enum FtRaceLoadingConstant {
     FT_TIMED_MESSAGE_SLOT_BYTES = 120,
     FT_TIMED_MESSAGE_SLOT_COUNT = 5,
     FT_RACE_MODE_SINGLE_PLAYER = 2,
@@ -1096,7 +1096,7 @@ void ft_app_configure_race_participant_vehicles(void)
     /* Keep the participant index separate from the scan counters: MSVC 4.2
      * can then load both loop counters before publishing either increment.
      * Five stack-displacement bytes still differ from the original. */
-    struct {
+    struct FtVehicleAssignmentScan {
         long participant_offset;
         long player_count;
     } scan;

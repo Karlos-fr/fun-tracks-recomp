@@ -24,7 +24,7 @@ typedef struct FtCarSoundReferencePartial {
 
 typedef struct FtHeightBox { int32_t value; } FtHeightBox;
 
-enum {
+enum FtRacePromptConstant {
     FT_PROMPT_PROMPT_RESTART = 2,
     FT_PROMPT_PROMPT_QUIT = 1,
     FT_PROMPT_PROMPT_TEXT_STRIDE = 30,
@@ -68,7 +68,7 @@ typedef struct Font { I32 loaded; I32 alignment; U8 rest[0x640-8]; } Font;
 typedef struct FtDebugTelemetryCarState {
     /* Byte storage stays opaque; only double slots +0x118/+0x120/+0x128 are read.
      * This array view keeps the original MSVC register choice for the subtraction. */
-    union {
+    union FtDebugTelemetryStorage {
         unsigned char bytes[0x130];
         double double_slots[0x130 / sizeof(double)];
     } telemetry_storage;
@@ -150,7 +150,7 @@ typedef struct FtTimedMessageSlot {
 } FtTimedMessageSlot;
 
 
-enum {
+enum FtTimedMessageRenderConstant {
     FT_MESSAGE_RENDER_TIMED_MESSAGE_COUNT = 5,
     FT_MESSAGE_RENDER_TIMED_MESSAGE_SLOT_SIZE = 0x78,
     FT_MESSAGE_RENDER_RACE_PARTICIPANT_SIZE = 0x4C,

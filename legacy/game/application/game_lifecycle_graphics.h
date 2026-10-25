@@ -6,7 +6,7 @@
 #include <io.h>
 #include <stdio.h>
 #include <stdlib.h>
-enum {
+enum FtMultiplayerEvent {
     FT_MULTIPLAYER_EVENT_HOST_QUIT = 100,
     FT_MULTIPLAYER_EVENT_HOST_RESTART = 101,
     FT_MULTIPLAYER_EVENT_PARTICIPANT_QUIT = 102,

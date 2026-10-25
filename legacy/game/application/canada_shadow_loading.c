@@ -2,7 +2,7 @@
 
 #include "reconstruction/absolute_symbols.h"
 
-enum {
+enum FtCanadaShadowSize {
     FT_CANADA_SHADOW_BLOCK_SIZE = 0x10000,
     FT_CANADA_SHADE_ROW_SIZE = 0x100
 };

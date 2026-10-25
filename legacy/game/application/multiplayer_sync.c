@@ -529,16 +529,16 @@ void ft_app_process_multiplayer_sync_stage4(void *state)
  *   state: state-machine block; its first DWORD selects branch 3 or 4.
  *   session_records: large per-participant state table updated from packets.
  *   view_records: compact per-participant view table updated from packet poses.
- *   field_a: low word of the caller's frame time, stored at record offset 1572.
- *   field_b: high word of that time, stored at record offset 1576 (004171F0).
+ *   frame_time_low: low word of the caller's frame time, stored at record offset 1572.
+ *   frame_time_high: high word of that time, stored at record offset 1576 (004171F0).
  * Returns: nothing.
  */
 void ft_app_update_multiplayer_sync_state_machine(
     void *state,
     void *session_records,
     void *view_records,
-    long field_a,
-    long field_b)
+    long frame_time_low,
+    long frame_time_high)
 {
 
     unsigned long message_size;
@@ -648,8 +648,8 @@ void ft_app_update_multiplayer_sync_state_machine(
                                 FT_DWORD_AT(record, 1376) = FT_SBYTE_AT(g_net_sync_message_cursor, 196);
                                 *(double *)(record + 1564) = *(double *)(record + 1556);
                                 *(double *)(record + 1580) = *(double *)(record + 1572);
-                                FT_DWORD_AT(record, 1576) = field_b;
-                                FT_DWORD_AT(record, 1572) = field_a;
+                                FT_DWORD_AT(record, 1576) = frame_time_high;
+                                FT_DWORD_AT(record, 1572) = frame_time_low;
                                 if (FT_SBYTE_AT(g_net_sync_message_cursor, 193) != FT_DWORD_AT(record, 1340)) {
                                     if (FT_SBYTE_AT(g_net_sync_message_cursor, 193) != 0) {
                                         FT_DWORD_AT(record, 1360) = 1;
@@ -768,7 +768,7 @@ void ft_app_update_multiplayer_sync_state_machine(
                     packet = g_net_sync_message_cursor;
                     *(double *)(record + 192) = *(double *)(packet + 184);
                     FT_DWORD_AT(record, 1376) = FT_SBYTE_AT(g_net_sync_message_cursor, 196);
-                    /* State 4 leaves the state-3 history and field_a/b untouched. */
+                    /* State 4 leaves the state-3 history and frame_time_low/high untouched. */
                     if (FT_SBYTE_AT(g_net_sync_message_cursor, 193) != FT_DWORD_AT(record, 1340)) {
                         if (FT_SBYTE_AT(g_net_sync_message_cursor, 193) != 0) {
                             FT_DWORD_AT(record, 1360) = 1;

@@ -69,7 +69,7 @@ void ft_app_load_selected_track_configuration(void);
 #if !defined(FT_RACE_LOADING_IMPLEMENTATION) || defined(FT_RACE_LOADING_VEHICLES)
 #ifndef FUNTRACKS_RACE_LOADING_VEHICLES_H
 #define FUNTRACKS_RACE_LOADING_VEHICLES_H
-enum {
+enum FtRaceVehicleSetupConstant {
     FT_PARTICIPANT_COUNT_LIMIT = 8,
     FT_PARTICIPANT_STRIDE = 0x4C,
     FT_CAR_STATE_STRIDE = 0x484C,

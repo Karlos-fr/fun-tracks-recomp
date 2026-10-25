@@ -167,7 +167,7 @@ extern FtAddress32 g_frame_buffer;
 
 
 /* Session control, persistence and simulation views. */
-enum {
+enum FtRaceSessionConstant {
     FT_TRACK_RECORD_STRIDE = 0x78,
     FT_CAR_TRACK_RECORD_OFFSET = 0x3A4,
     FT_CAR_LAP_RECORD_OFFSET = 0x3B4,
@@ -319,7 +319,7 @@ extern void ft_sim_update_active_car_simulation(long a, long b, long c, long d);
 
 extern void ft_sim_update_car_direction_state(long participant_index);
 
-enum {
+enum FtGhostRecordingConstant {
     FT_GHOST_FRAME_COUNT = 0x5460,
     FT_GHOST_FRAME_SIZE = 0x0E,
     FT_CAR_STATE_STRIDE = 0x484C
@@ -490,7 +490,7 @@ typedef struct FtRaceRankingCarStatePartial {
 /* Raw words preserve the original MOV copies, including NaN payloads. */
 typedef union FtRaceRankingDoubleWords {
     double value;
-    struct { unsigned long low; unsigned long high; } words;
+    struct FtRaceDoubleWordPair { unsigned long low; unsigned long high; } words;
 } FtRaceRankingDoubleWords;
 
 typedef struct FtRaceRankingLocalFramePartial {
