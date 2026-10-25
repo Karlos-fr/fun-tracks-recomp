@@ -18,9 +18,6 @@ extern "C" {
 #include "renderer/configure_current_display_mode.h"
 
 /* Field accessors over the observed data blocks. */
-#define FT_LONG_IN(block, offset) (*(long *)(void *)((block) + (offset)))
-#define FT_ADDRESS_IN(block, offset) (*(FtAddress32 *)(void *)((block) + (offset)))
-#define FT_DOUBLE_IN(block, offset) (*(double *)(void *)((block) + (offset)))
 
 
 /* Menu resource state. */

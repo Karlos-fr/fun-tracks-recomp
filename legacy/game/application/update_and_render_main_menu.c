@@ -690,9 +690,9 @@ page_overlays:
         ecx = FT_I(eax + 20);
         if (ecx == 0) {
             if (g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR] == g_menu_snapshot_page) {
-                edi = FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x14u + g_menu_language_index * 25 * 8);
+                edi = g_menu_texts_by_language.texts[g_menu_language_index][5];
             } else {
-                edi = FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x18u + g_menu_language_index * 25 * 8);
+                edi = g_menu_texts_by_language.texts[g_menu_language_index][6];
             }
             ft_render_lft_text((const char *)(uintptr_t)edi, FT_I((uintptr_t)&g_app_system_font_handles[6]),
                 160 - (long)ft_render_measure_lft_text_width((const char *)(uintptr_t)edi, FT_I((uintptr_t)&g_app_system_font_handles[6])) / 2, 192);
@@ -886,17 +886,17 @@ network_session_page:
             }
         }
         ft_gfx_reset_region_node_chain();
-        counters.title_width = ft_render_measure_lft_text_width((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x1Cu + g_menu_language_index * 25 * 8), FT_I((uintptr_t)&g_app_system_font_handles[1]));
-        edi = ft_render_measure_lft_text_width((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x20u + g_menu_language_index * 25 * 8), FT_I((uintptr_t)&g_app_system_font_handles[1]));
+        counters.title_width = ft_render_measure_lft_text_width((const char *)(uintptr_t)g_menu_texts_by_language.texts[g_menu_language_index][7], FT_I((uintptr_t)&g_app_system_font_handles[1]));
+        edi = ft_render_measure_lft_text_width((const char *)(uintptr_t)g_menu_texts_by_language.texts[g_menu_language_index][8], FT_I((uintptr_t)&g_app_system_font_handles[1]));
         esi = 0;
         ebx = counters.title_width / 2;
         ft_gfx_append_region_node(147 - ebx, 0, counters.title_width, -2, 0);
         ft_gfx_append_region_node(11, 1, edi, -2, 0);
         ft_gfx_append_region_node(edi + 38, 1, ft_render_measure_lft_text_width((const char *)(uintptr_t)FT_U(g_menu_track_display_names + g_settings_menu.track_index * 4), FT_I((uintptr_t)&g_app_system_font_handles[1])), -2, 1);
         ft_gfx_render_region_node_chain_to_buffer((*(unsigned long *)&g_menu_back_buffer), FT_I(((unsigned long)(uintptr_t)(g_display_dimensions + 0)) + FT_I((uintptr_t)&g_gfx_display_mode_index) * 8));
-        ft_render_lft_text((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x1Cu + g_menu_language_index * 25 * 8), FT_I((uintptr_t)&g_app_system_font_handles[1]), 160 - ebx, 10);
+        ft_render_lft_text((const char *)(uintptr_t)g_menu_texts_by_language.texts[g_menu_language_index][7], FT_I((uintptr_t)&g_app_system_font_handles[1]), 160 - ebx, 10);
         edi += 51;
-        ft_render_lft_text((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x20u + g_menu_language_index * 25 * 8), g_app_system_font_handles[0], 24, 29);
+        ft_render_lft_text((const char *)(uintptr_t)g_menu_texts_by_language.texts[g_menu_language_index][8], g_app_system_font_handles[0], 24, 29);
         ft_render_lft_text((const char *)(uintptr_t)FT_U(g_menu_track_display_names + g_settings_menu.track_index * 4), FT_I((uintptr_t)&g_app_system_font_handles[2]), edi, 29);
 
         scratch.participant_positions[0] = 0;
@@ -1023,14 +1023,14 @@ network_session_page:
         eax = g_menu_network_session.role;
         if (eax == 3) {
             if ((long)g_net_active_direct_play_player_count > 0)
-                counters.title_width = ft_render_measure_lft_text_width((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x28u + g_menu_language_index * 25 * 8), FT_I((uintptr_t)&g_app_system_font_handles[1]));
+                counters.title_width = ft_render_measure_lft_text_width((const char *)(uintptr_t)g_menu_texts_by_language.texts[g_menu_language_index][10], FT_I((uintptr_t)&g_app_system_font_handles[1]));
             else
-                counters.title_width = ft_render_measure_lft_text_width((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x30u + g_menu_language_index * 25 * 8), FT_I((uintptr_t)&g_app_system_font_handles[1]));
+                counters.title_width = ft_render_measure_lft_text_width((const char *)(uintptr_t)g_menu_texts_by_language.texts[g_menu_language_index][12], FT_I((uintptr_t)&g_app_system_font_handles[1]));
             ft_gfx_append_region_node(147 - counters.title_width / 2, 9, counters.title_width, -9, 0);
     } else {
         eax = g_menu_network_session.role;
         if (eax == 4) {
-            counters.title_width = ft_render_measure_lft_text_width((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x2Cu + g_menu_language_index * 25 * 8), FT_I((uintptr_t)&g_app_system_font_handles[1]));
+            counters.title_width = ft_render_measure_lft_text_width((const char *)(uintptr_t)g_menu_texts_by_language.texts[g_menu_language_index][11], FT_I((uintptr_t)&g_app_system_font_handles[1]));
             ft_gfx_append_region_node(147 - counters.title_width / 2, 9, counters.title_width, -9, 0);
         }
     }
@@ -1039,13 +1039,13 @@ network_session_page:
     if (ecx == 3) {
         /* Each arm keeps its own full call, as in the original. */
         if ((long)g_net_active_direct_play_player_count > 0)
-            ft_render_lft_text((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x28u + g_menu_language_index * 25 * 8), FT_I((uintptr_t)&g_app_system_font_handles[1]), 160 - counters.title_width / 2, 174);
+            ft_render_lft_text((const char *)(uintptr_t)g_menu_texts_by_language.texts[g_menu_language_index][10], FT_I((uintptr_t)&g_app_system_font_handles[1]), 160 - counters.title_width / 2, 174);
         else
-            ft_render_lft_text((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x30u + g_menu_language_index * 25 * 8), FT_I((uintptr_t)&g_app_system_font_handles[1]), 160 - counters.title_width / 2, 174);
+            ft_render_lft_text((const char *)(uintptr_t)g_menu_texts_by_language.texts[g_menu_language_index][12], FT_I((uintptr_t)&g_app_system_font_handles[1]), 160 - counters.title_width / 2, 174);
     } else {
         eax = g_menu_network_session.role;
         if (eax == 4) {
-            ft_render_lft_text((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x2Cu + g_menu_language_index * 25 * 8), FT_I((uintptr_t)&g_app_system_font_handles[1]), 160 - counters.title_width / 2, 174);
+            ft_render_lft_text((const char *)(uintptr_t)g_menu_texts_by_language.texts[g_menu_language_index][11], FT_I((uintptr_t)&g_app_system_font_handles[1]), 160 - counters.title_width / 2, 174);
         }
     }
     ft_app_exchange_direct_play_session((long *)&g_menu_network_session, (unsigned char *)&g_settings_menu);
@@ -1055,11 +1055,11 @@ network_sync_start:
         goto network_sync_wait;
     ft_gfx_reset_region_node_chain();
     if (g_menu_network_session.role == 4) {
-        ecx = ft_render_measure_lft_text_width((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x30u + g_menu_language_index * 25 * 8), FT_I((uintptr_t)&g_app_system_font_handles[1]));
+        ecx = ft_render_measure_lft_text_width((const char *)(uintptr_t)g_menu_texts_by_language.texts[g_menu_language_index][12], FT_I((uintptr_t)&g_app_system_font_handles[1]));
         esi = (long)ecx / 2;
         ft_gfx_append_region_node(147 - esi, 9, ecx, -9, 0);
         ft_gfx_render_region_node_chain_to_buffer((*(unsigned long *)&g_menu_back_buffer), FT_I(((unsigned long)(uintptr_t)(g_display_dimensions + 0)) + FT_I((uintptr_t)&g_gfx_display_mode_index) * 8));
-        ft_render_lft_text((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x30u + g_menu_language_index * 25 * 8), FT_I((uintptr_t)&g_app_system_font_handles[1]), 160 - esi, 174);
+        ft_render_lft_text((const char *)(uintptr_t)g_menu_texts_by_language.texts[g_menu_language_index][12], FT_I((uintptr_t)&g_app_system_font_handles[1]), 160 - esi, 174);
     }
     ft_app_process_multiplayer_sync_stage2(&g_menu_network_session, &g_settings_menu);
 
@@ -1161,10 +1161,8 @@ int32_t ft_app_draw_software_resource_at_pixel_position_with_transform(
 
 #include "base_types.h"
 
-/* Keep this measured order: the current caption paths emit FLD timer /
- * FCOMP limit in all four tests. See historical/0040B6F0, unit_main_menu_20261017.
- * The required order depends on earlier declarations: since 00409F90 declares
- * the 0047DFE0 text table, the limit must come first here. */
+/* Ordre de déclaration hérité du decomp, où il réglait le code produit par MSVC 4.2 ;
+ * sans effet sur le comportement. */
 
 
 #define g_gfx_display_mode_index (*(unsigned long *)&g_gfx_display_mode_index)

@@ -101,10 +101,8 @@ extern long g_menu_voice_second_handle;
 extern FtAddress32 g_menu_back_buffer;
 extern long g_menu_applied_cd_volume;
 
-/* Keep this measured order: the current caption paths emit FLD timer /
- * FCOMP limit in all four tests. See historical/0040B6F0, unit_main_menu_20261017.
- * The required order depends on earlier declarations: since 00409F90 declares
- * the 0047DFE0 text table, the limit must come first here. */
+/* Ordre de déclaration hérité du decomp, où il réglait le code produit par MSVC 4.2 ;
+ * sans effet sur le comportement. */
 extern long g_menu_local_ready_state;
 extern double g_menu_credits_time;
 extern long g_menu_frontend_result;
@@ -219,10 +217,8 @@ void ft_app_render_main_menu_screen(void)
                 if (object_entry != 0) {
                     {
                         long half_dimension, coordinate_field;
-                        /* MSVC 4.2: these field snapshots and empty switches retain
-                         * measured codegen; declaration order fixes the LEA operands.
-                         * No switch code is emitted. See the 0040B6F0 history,
-                         * caption_switch_checkpoint_20261016. */
+                        /* Copies de champs et switch vides hérités du decomp (code produit
+                         * par MSVC 4.2) ; aucun effet sur le comportement. */
                         text = (const char *)(unsigned long)FT_DWORD(object_entry, 14);
                         if (text != 0) {
                             table_index = FT_WORD(object_entry, 22);
@@ -309,7 +305,7 @@ void ft_app_render_main_menu_screen(void)
         base_index += base_index * 4;
         base_index += base_index * 4;
         value = (long)text_id + base_index * 2;
-        ft_gfx_append_region_node(11, 3, ft_render_measure_lft_text_width((const char *)(unsigned long)(title_or_offset = FT_U32_AT((unsigned long)((unsigned char *)&g_menu_texts_by_language) + value * 4)), FT_S32_AT((unsigned long)g_FtPromptFontSlot)), 5, 0);
+        ft_gfx_append_region_node(11, 3, ft_render_measure_lft_text_width((const char *)(unsigned long)(title_or_offset = ((FtAddress32 *)g_menu_texts_by_language.texts)[value]), FT_S32_AT((unsigned long)g_FtPromptFontSlot)), 5, 0);
     }
 
     row_y = 123;
@@ -318,7 +314,7 @@ void ft_app_render_main_menu_screen(void)
     do {
         text_id = FT_S16_AT(table_index);
         if (text_id >= 0) {
-            text = (const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_menu_texts_by_language + 0x4b0)) + (long)text_id * 4);
+            text = (const char *)(unsigned long)g_menu_texts_by_language.credits_names[text_id];
             *(long *)(unsigned long)stored_text = (long)(unsigned long)text;
             text_width = ft_render_measure_lft_text_width(text, FT_S32_AT((unsigned long)g_app_system_font_handles + 12));
             ft_gfx_append_region_node(283 - text_width, row_y / 19, text_width, row_y % 19 - 12, 1);
@@ -356,41 +352,41 @@ after_object_list:
             object_entry -= 4;
             table_index -= 2;
         } while (row_y != 180);
-        text_width = ft_render_measure_lft_text_width((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_menu_texts_by_language + 0x4)) + FtMenuTextBaseIndex() * 8), FT_S32_AT((unsigned long)g_FtMiniFontHandle));
-        ft_render_lft_text((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_menu_texts_by_language + 0x4)) + FtMenuTextBaseIndex() * 8), FT_S32_AT((unsigned long)g_FtMiniFontHandle), 160 - FtSignedHalf(text_width), 191);
+        text_width = ft_render_measure_lft_text_width((const char *)(unsigned long)g_menu_texts_by_language.texts[g_menu_language_index][1], FT_S32_AT((unsigned long)g_FtMiniFontHandle));
+        ft_render_lft_text((const char *)(unsigned long)g_menu_texts_by_language.texts[g_menu_language_index][1], FT_S32_AT((unsigned long)g_FtMiniFontHandle), 160 - FtSignedHalf(text_width), 191);
     }
 
 prompt_blocks:
     if (!(g_menu_credits_time >= 1080.0)) {
         if (g_menu_is_key_conflict_shown != 0) {
             ft_gfx_reset_region_node_chain();
-            text_width = ft_render_measure_lft_text_width((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)&g_menu_texts_by_language) + FtMenuTextBaseIndex() * 8), FT_S32_AT((unsigned long)g_FtPromptFontSlot));
+            text_width = ft_render_measure_lft_text_width((const char *)(unsigned long)g_menu_texts_by_language.texts[g_menu_language_index][0], FT_S32_AT((unsigned long)g_FtPromptFontSlot));
             half_width = FtSignedHalf(text_width);
             ft_gfx_append_region_node(147 - half_width, 4, text_width, 2, 0);
             ft_gfx_render_region_node_chain_to_buffer((*(unsigned long *)&g_menu_back_buffer), FT_U32_AT((unsigned long)g_display_dimensions + ((long)g_gfx_display_mode_index) * 8));
-            ft_render_lft_text((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)&g_menu_texts_by_language) + FtMenuTextBaseIndex() * 8), FT_S32_AT((unsigned long)g_FtPromptFontSlot), 160 - half_width, 90);
+            ft_render_lft_text((const char *)(unsigned long)g_menu_texts_by_language.texts[g_menu_language_index][0], FT_S32_AT((unsigned long)g_FtPromptFontSlot), 160 - half_width, 90);
         }
         if (g_menu_pages[FT_MENU_PAGE_QUIT_CONFIRMATION] == FT_U32_AT((unsigned long)g_menu_snapshot_page)) {
             ft_gfx_reset_region_node_chain();
-            text_width = ft_render_measure_lft_text_width((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_menu_texts_by_language + 0xbc)) + FtMenuTextBaseIndex() * 8), FT_S32_AT((unsigned long)g_app_system_font_handles + 12));
+            text_width = ft_render_measure_lft_text_width((const char *)(unsigned long)g_menu_texts_by_language.texts[g_menu_language_index][47], FT_S32_AT((unsigned long)g_app_system_font_handles + 12));
             half_width = FtSignedHalf(text_width);
             ft_gfx_append_region_node(147 - half_width, 3, text_width, 1, 1);
             ft_gfx_render_region_node_chain_to_buffer((*(unsigned long *)&g_menu_back_buffer), FT_U32_AT((unsigned long)g_display_dimensions + ((long)g_gfx_display_mode_index) * 8));
-            ft_render_lft_text((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_menu_texts_by_language + 0xbc)) + FtMenuTextBaseIndex() * 8), FT_S32_AT((unsigned long)g_app_system_font_handles + 12), 160 - half_width, 70);
+            ft_render_lft_text((const char *)(unsigned long)g_menu_texts_by_language.texts[g_menu_language_index][47], FT_S32_AT((unsigned long)g_app_system_font_handles + 12), 160 - half_width, 70);
         } else if (g_menu_pages[FT_MENU_PAGE_RESTORE_SETTINGS_CONFIRMATION] == FT_U32_AT((unsigned long)g_menu_snapshot_page)) {
             ft_gfx_reset_region_node_chain();
-            text_width = ft_render_measure_lft_text_width((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_menu_texts_by_language + 0xc0)) + FtMenuTextBaseIndex() * 8), FT_S32_AT((unsigned long)g_app_system_font_handles + 12));
+            text_width = ft_render_measure_lft_text_width((const char *)(unsigned long)g_menu_texts_by_language.texts[g_menu_language_index][48], FT_S32_AT((unsigned long)g_app_system_font_handles + 12));
             half_width = FtSignedHalf(text_width);
             ft_gfx_append_region_node(147 - half_width, 3, text_width, 1, 1);
             ft_gfx_render_region_node_chain_to_buffer((*(unsigned long *)&g_menu_back_buffer), FT_U32_AT((unsigned long)g_display_dimensions + ((long)g_gfx_display_mode_index) * 8));
-            ft_render_lft_text((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_menu_texts_by_language + 0xc0)) + FtMenuTextBaseIndex() * 8), FT_S32_AT((unsigned long)g_app_system_font_handles + 12), 160 - half_width, 70);
+            ft_render_lft_text((const char *)(unsigned long)g_menu_texts_by_language.texts[g_menu_language_index][48], FT_S32_AT((unsigned long)g_app_system_font_handles + 12), 160 - half_width, 70);
         } else if (g_menu_pages[FT_MENU_PAGE_RESET_GHOST_CONFIRMATION] == FT_U32_AT((unsigned long)g_menu_snapshot_page)) {
             ft_gfx_reset_region_node_chain();
-            text_width = ft_render_measure_lft_text_width((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_menu_texts_by_language + 0xc4)) + FtMenuTextBaseIndex() * 8), FT_S32_AT((unsigned long)g_app_system_font_handles + 12));
+            text_width = ft_render_measure_lft_text_width((const char *)(unsigned long)g_menu_texts_by_language.texts[g_menu_language_index][49], FT_S32_AT((unsigned long)g_app_system_font_handles + 12));
             half_width = FtSignedHalf(text_width);
             ft_gfx_append_region_node(147 - half_width, 3, text_width, 1, 1);
             ft_gfx_render_region_node_chain_to_buffer((*(unsigned long *)&g_menu_back_buffer), FT_U32_AT((unsigned long)g_display_dimensions + ((long)g_gfx_display_mode_index) * 8));
-            ft_render_lft_text((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_menu_texts_by_language + 0xc4)) + FtMenuTextBaseIndex() * 8), FT_S32_AT((unsigned long)g_app_system_font_handles + 12), 160 - half_width, 70);
+            ft_render_lft_text((const char *)(unsigned long)g_menu_texts_by_language.texts[g_menu_language_index][49], FT_S32_AT((unsigned long)g_app_system_font_handles + 12), 160 - half_width, 70);
         }
         /* The menu records are read through their data block (direct loads),
          * each ordinal is used before its increment (original INC + LEA -1)
@@ -401,7 +397,7 @@ prompt_blocks:
             ft_gfx_reset_region_node_chain();
             row_y = 70;
             do {
-                text_width = ft_render_measure_lft_text_width((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_menu_texts_by_language + 0x78)) + (ordinal + FtMenuTextBaseIndex() * 2) * 4), FT_S32_AT((unsigned long)g_app_system_font_handles + 12));
+                text_width = ft_render_measure_lft_text_width((const char *)(unsigned long)g_menu_texts_by_language.texts[g_menu_language_index][30 + ordinal], FT_S32_AT((unsigned long)g_app_system_font_handles + 12));
                 ft_gfx_append_region_node(147 - FtSignedHalf(text_width), row_y / 19, text_width, row_y % 19 - 12, 1);
                 ++ordinal;
                 row_y += 19;
@@ -410,8 +406,8 @@ prompt_blocks:
             ordinal = 0;
             row_y = 70;
             do {
-                text_width = ft_render_measure_lft_text_width((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_menu_texts_by_language + 0x78)) + (ordinal + FtMenuTextBaseIndex() * 2) * 4), FT_S32_AT((unsigned long)g_app_system_font_handles + 12));
-                ft_render_lft_text((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_menu_texts_by_language + 0x78)) + (ordinal + FtMenuTextBaseIndex() * 2) * 4), FT_S32_AT((unsigned long)g_app_system_font_handles + 12), 160 - FtSignedHalf(text_width), row_y);
+                text_width = ft_render_measure_lft_text_width((const char *)(unsigned long)g_menu_texts_by_language.texts[g_menu_language_index][30 + ordinal], FT_S32_AT((unsigned long)g_app_system_font_handles + 12));
+                ft_render_lft_text((const char *)(unsigned long)g_menu_texts_by_language.texts[g_menu_language_index][30 + ordinal], FT_S32_AT((unsigned long)g_app_system_font_handles + 12), 160 - FtSignedHalf(text_width), row_y);
                 ++ordinal;
                 row_y += 19;
             } while (row_y < 146);
@@ -422,7 +418,7 @@ prompt_blocks:
             ft_gfx_reset_region_node_chain();
             row_y = 70;
             do {
-                text_width = ft_render_measure_lft_text_width((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_menu_texts_by_language + 0xa0)) + (ordinal + FtMenuTextBaseIndex() * 2) * 4), FT_S32_AT((unsigned long)g_app_system_font_handles + 12));
+                text_width = ft_render_measure_lft_text_width((const char *)(unsigned long)g_menu_texts_by_language.texts[g_menu_language_index][40 + ordinal], FT_S32_AT((unsigned long)g_app_system_font_handles + 12));
                 ft_gfx_append_region_node(147 - FtSignedHalf(text_width), row_y / 19, text_width, row_y % 19 - 12, 1);
                 ++ordinal;
                 row_y += 19;
@@ -431,8 +427,8 @@ prompt_blocks:
             ordinal = 0;
             row_y = 70;
             do {
-                text_width = ft_render_measure_lft_text_width((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_menu_texts_by_language + 0xa0)) + (ordinal + FtMenuTextBaseIndex() * 2) * 4), FT_S32_AT((unsigned long)g_app_system_font_handles + 12));
-                ft_render_lft_text((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_menu_texts_by_language + 0xa0)) + (ordinal + FtMenuTextBaseIndex() * 2) * 4), FT_S32_AT((unsigned long)g_app_system_font_handles + 12), 160 - FtSignedHalf(text_width), row_y);
+                text_width = ft_render_measure_lft_text_width((const char *)(unsigned long)g_menu_texts_by_language.texts[g_menu_language_index][40 + ordinal], FT_S32_AT((unsigned long)g_app_system_font_handles + 12));
+                ft_render_lft_text((const char *)(unsigned long)g_menu_texts_by_language.texts[g_menu_language_index][40 + ordinal], FT_S32_AT((unsigned long)g_app_system_font_handles + 12), 160 - FtSignedHalf(text_width), row_y);
                 ++ordinal;
                 row_y += 19;
             } while (row_y < 165);

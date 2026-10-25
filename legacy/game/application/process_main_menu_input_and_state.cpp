@@ -3255,10 +3255,10 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
                 {
                     int text_width;
                     text_width = ft_render_measure_lft_text_width(
-                        *(const char **)(((unsigned char *)&g_menu_texts_by_language) + 0xB8u + g_menu_language_index * 200),
+                        (const char *)g_menu_texts_by_language.texts[g_menu_language_index][46],
                         g_app_system_font_handles[7]);
                     ft_render_lft_text(
-                        *(const char **)(((unsigned char *)&g_menu_texts_by_language) + 0xB8u + g_menu_language_index * 200),
+                        (const char *)g_menu_texts_by_language.texts[g_menu_language_index][46],
                         g_app_system_font_handles[7], 160 - (text_width / 2), 94);
                     ft_gfx_present_software_framebuffer();
                 }
