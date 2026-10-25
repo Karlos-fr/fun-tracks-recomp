@@ -16,7 +16,7 @@ extern long ft_render_configure_software_render_target(
     long bits_per_pixel);
 extern long ft_render_measure_lft_text_width(const char *text, long font);
 extern void ft_gfx_append_region_node(
-    long x, long row, long width, long unknown, long selected);
+    long x, long row, long width, long vertical_offset, long remap_mode);
 extern void ft_gfx_render_region_node_chain_to_buffer(void *buffer, long pitch);
 extern void ft_gfx_reset_region_node_chain(void);
 extern long ft_render_lft_text(

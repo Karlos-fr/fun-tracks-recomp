@@ -20,26 +20,11 @@ PUBLIC _CdpDecodeSkip5
 PUBLIC _CdpDecodeSkipByteCount
 PUBLIC _CdpDecodeSkipWordCount
 PUBLIC _DecodeCdpFrameRegisterKernel
-PUBLIC _FtKernelAddress_00499AB4
-PUBLIC _FtKernelAddress_00499AD0
-PUBLIC _FtKernelAddress_00499ADC
-PUBLIC _FtKernelAddress_00499AE5
-PUBLIC _FtKernelAddress_00499AEE
-PUBLIC _FtKernelAddress_00499AF7
-PUBLIC _FtKernelAddress_00499B00
-PUBLIC _FtKernelAddress_00499B10
-PUBLIC _FtKernelAddress_00499B23
-PUBLIC _FtKernelAddress_00499B36
-PUBLIC _FtKernelAddress_00499B4C
-PUBLIC _FtKernelAddress_00499B55
-PUBLIC _FtKernelAddress_00499B8D
-PUBLIC _FtKernelAddress_00499F8D
 PUBLIC _g_FtCdpDecodeDispatchTable
 PUBLIC _g_FtCdpDecodeKernelDecoder
 _DATA SEGMENT DWORD PUBLIC FLAT 'DATA'
 ASSUME CS:FLAT, DS:FLAT, ES:FLAT, SS:FLAT
 _DecodeCdpFrameRegisterKernel:
-_FtKernelAddress_00499AB4:
     pushad
     mov dword ptr [_g_FtCdpDecodeKernelDecoder], eax
     mov esi, dword ptr [eax + 1Eh]
@@ -50,7 +35,6 @@ _FtKernelAddress_00499AB4:
     inc esi
     jmp dword ptr [ecx + eax*4]
 _CdpDecodeEscapedLiteral:
-_FtKernelAddress_00499AD0:
     mov dl, byte ptr [esi]
     inc esi
     mov byte ptr [edi], dl
@@ -59,31 +43,26 @@ _FtKernelAddress_00499AD0:
     inc esi
     jmp dword ptr [ecx + eax*4]
 _CdpDecodeSkip2:
-_FtKernelAddress_00499ADC:
     add edi, 2
     mov al, byte ptr [esi]
     inc esi
     jmp dword ptr [ecx + eax*4]
 _CdpDecodeSkip3:
-_FtKernelAddress_00499AE5:
     add edi, 3
     mov al, byte ptr [esi]
     inc esi
     jmp dword ptr [ecx + eax*4]
 _CdpDecodeSkip4:
-_FtKernelAddress_00499AEE:
     add edi, 4
     mov al, byte ptr [esi]
     inc esi
     jmp dword ptr [ecx + eax*4]
 _CdpDecodeSkip5:
-_FtKernelAddress_00499AF7:
     add edi, 5
     mov al, byte ptr [esi]
     inc esi
     jmp dword ptr [ecx + eax*4]
 _CdpDecodeSkipByteCount:
-_FtKernelAddress_00499B00:
     mov edx, 0
     mov dl, byte ptr [esi]
     inc esi
@@ -92,7 +71,6 @@ _FtKernelAddress_00499B00:
     inc esi
     jmp dword ptr [ecx + eax*4]
 _CdpDecodeSkipWordCount:
-_FtKernelAddress_00499B10:
     mov edx, 0
     mov dx, word ptr [esi]
     add esi, 2
@@ -101,7 +79,6 @@ _FtKernelAddress_00499B10:
     inc esi
     jmp dword ptr [ecx + eax*4]
 _CdpDecodeFillRun:
-_FtKernelAddress_00499B23:
     mov dx, word ptr [esi]
     add esi, 2
 L00499B29:
@@ -113,7 +90,6 @@ L00499B29:
     inc esi
     jmp dword ptr [ecx + eax*4]
 _CdpDecodeFillLongRun:
-_FtKernelAddress_00499B36:
     mov dx, word ptr [esi]
     add esi, 2
     mov al, byte ptr [esi]
@@ -127,14 +103,12 @@ L00499B3F:
     inc esi
     jmp dword ptr [ecx + eax*4]
 _CdpDecodeLiteralPixel:
-_FtKernelAddress_00499B4C:
     mov byte ptr [edi], al
     inc edi
     mov al, byte ptr [esi]
     inc esi
     jmp dword ptr [ecx + eax*4]
 _CdpDecodeEndOfFrame:
-_FtKernelAddress_00499B55:
     mov edi, dword ptr [_g_FtCdpDecodeKernelDecoder]
     mov dword ptr [edi + 1Eh], esi
     inc word ptr [edi + 14h]
@@ -154,7 +128,6 @@ L00499B86:
     mov eax, 1
     ret
 _g_FtCdpDecodeDispatchTable LABEL BYTE
-_FtKernelAddress_00499B8D LABEL BYTE
     DD _CdpDecodeLiteralPixel
     DD _CdpDecodeLiteralPixel
     DD _CdpDecodeLiteralPixel
@@ -412,7 +385,6 @@ _FtKernelAddress_00499B8D LABEL BYTE
     DD _CdpDecodeFillLongRun
     DD _CdpDecodeEndOfFrame
 _g_FtCdpDecodeKernelDecoder LABEL BYTE
-_FtKernelAddress_00499F8D LABEL BYTE
     DB 00h, 00h, 00h, 00h
 _DATA ENDS
 END

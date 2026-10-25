@@ -111,7 +111,7 @@ long ft_gfx_initialize_menu_resources_and_state(void)
 
     allocation = (FtAddress32)(unsigned long)operator new(768);
     g_menu_palette_resources.palette = allocation;
-    ft_file_read_exact_file_slice_at_offset(g_FtString0047E938, (void *)(unsigned long)allocation, 768, 8);
+    ft_file_read_exact_file_slice_at_offset(g_menu_color_file_path, (void *)(unsigned long)allocation, 768, 8);
 
     allocation = (FtAddress32)(unsigned long)operator new(124806);
     FT_MENU_ALLOC_E = allocation;

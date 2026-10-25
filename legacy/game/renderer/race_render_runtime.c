@@ -8,8 +8,9 @@
 #include "renderer/software_render_parameters.h"
 #include <stdlib.h>
 
-// GLOBAL: FUNWIN 0x004CD8A8
-uint8_t g_FtRgbTripletWorkspace004CD8A8[768];
+/** Palette RGB (256 × 3 octets) rendue par ft_gfx_blend_rgb_palette_toward_color. */
+/* Origine : 0x004CD8A8 g_FtRgbTripletWorkspace004CD8A8. */
+uint8_t g_gfx_blended_palette[768];
 
 /* Origine : 0x00445F40 SubmitSoftwareRenderCommand11. */
 /* Submit command 11 with four coordinates shifted by eight bits.
@@ -79,10 +80,10 @@ uint8_t *ft_gfx_blend_rgb_palette_toward_color(
     uint8_t *p;
 
     for (i = 0; (int32_t)i < 768; ++i) {
-        g_FtRgbTripletWorkspace004CD8A8[i] =
+        g_gfx_blended_palette[i] =
             ((const uint8_t *)(uintptr_t)source)[i];
     }
-    p = g_FtRgbTripletWorkspace004CD8A8;
+    p = g_gfx_blended_palette;
     mask_cursor = (uintptr_t)preserve_mask;
     do {
         if (preserve_mask != 0) {
@@ -98,8 +99,8 @@ uint8_t *ft_gfx_blend_rgb_palette_toward_color(
         }
         p += 3;
         mask_cursor += 4;
-    } while (p < g_FtRgbTripletWorkspace004CD8A8 + 768);
-    return g_FtRgbTripletWorkspace004CD8A8;
+    } while (p < g_gfx_blended_palette + 768);
+    return g_gfx_blended_palette;
 }
 
 static __inline uint32_t FtScreenshotPixelCount(void)

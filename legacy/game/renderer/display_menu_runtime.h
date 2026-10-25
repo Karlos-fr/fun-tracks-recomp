@@ -153,7 +153,7 @@ extern unsigned char g_FtObservedAbsoluteData_004BE878[32];
 extern unsigned char g_FtOpaqueZeroFillRegion_004BE7D0[48];
 extern long g_FtCheatSelectionRefreshFlagByOffset4BE728;
 extern FtAddress32 g_software_render_shared_workspace;
-extern char g_FtString0047E938[23];
+extern char g_menu_color_file_path[23];
 extern FtAddress32 g_app_system_graphics_data;
 
 extern long ft_render_graphics_backend_dispatch08(void);

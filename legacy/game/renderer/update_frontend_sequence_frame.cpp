@@ -127,8 +127,9 @@ extern "C" {
 /* Origine : 0x0047E920 g_FtMenuTablePath. */
 char g_menu_table_path[23] = "baltazar\\data\\menu.tab";
 
-// GLOBAL: FUNWIN 0x0047E938
-char g_FtString0047E938[23] = "baltazar\\data\\menu.col";
+/** Chemin du fichier des couleurs des menus (palette au décalage 8). */
+/* Origine : 0x0047E938 g_FtString0047E938. */
+char g_menu_color_file_path[23] = "baltazar\\data\\menu.col";
 
 /* The 352-byte menu world-object block is allocated by the C++ dynamic
  * initializer of this global: MSVC emits $E2 (0x00402970, jmp $E1) and $E1
@@ -201,7 +202,7 @@ void ft_gfx_initialize_menu_scene_resources(void)
     g_menu_palette_resources.palette =
         (FtAddress32)(uintptr_t)operator new(0x300);
     ft_file_read_exact_file_slice_at_offset(
-        g_FtString0047E938,
+        g_menu_color_file_path,
         (void *)(uintptr_t)g_menu_palette_resources.palette,
         0x300,
         8);

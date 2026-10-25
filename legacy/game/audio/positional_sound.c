@@ -6,7 +6,7 @@
 /* Apply attenuation from the route reference or observed car, optionally using
  * the larger contribution from the second car, then start a sound voice.
  * Parameters: three resource keys, request fields, signed level, float X/Z.
- * Returns: ft_audio_start_sound_voice's handle. Request field1C is retained.
+ * Returns: ft_audio_start_sound_voice's handle. is_kept_when_finished of the shared request is left as is.
  */
 long ft_sound_start_positional_sound(
     long bank_index, long block_index, long resource_index,
