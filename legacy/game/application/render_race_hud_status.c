@@ -3,6 +3,7 @@
  * before it belongs to car_simulation_runtime (0x0043EF10).
  */
 #include "application/render_race_hud_status.h"
+#include "renderer/software_render_parameters.h"
 extern long g_FtGraphicsModeSelection;
 
 /* render race hud status. */
@@ -297,7 +298,7 @@ void RenderRaceHUDStatus(long car_index, void *effect_context)
     FT_HUD_FT_WORDS(FT_HUD_g_FtHudPrimitiveStorage)[21] = 0;
     FT_HUD_FT_WORDS(FT_HUD_g_FtHudPrimitiveStorage)[22] = 215;
     FT_HUD_FT_WORDS(FT_HUD_g_FtHudPrimitiveStorage)[23] = 0;
-    ProcessSoftwareRenderCommandStream(&g_FtRenderWorldRecordPoolBase);
+    ProcessSoftwareRenderCommandStream(&g_FtSoftwareRenderParameters.world_record_pool_base);
 
     position[0] = (FT_HUD_g_FtHudPositionTableB[13] + right) << 8;
     position[1] = (FT_HUD_g_FtHudPositionTableB[14] + bottom) << 8;

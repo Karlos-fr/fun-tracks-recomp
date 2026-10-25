@@ -4,6 +4,7 @@
  * The rasterizer, presentation and empty-stream helpers that follow have no
  * constant: they stay with it (physically contiguous, 0x0043E7C0-0x0043E82C). */
 #include "renderer/configure_race_viewports_and_rasterizer.h"
+#include "renderer/software_render_parameters.h"
 
 /* Defined by game_lifecycle_graphics.c (0x004949D0). */
 extern double g_FtRaceViewScalePairs[8];
@@ -55,20 +56,20 @@ void __cdecl ConfigureRaceViewportsAndRasterizer(void)
     } else {
         ConfigureWorldRendererDimensions((*(int32_t *)&g_FtFrameWidth), (*(int32_t *)&g_FtFrameHeight));
     }
-    g_FtSoftwareRenderViewportLeft = 0;
-    g_FtSoftwareRenderViewportTop = 0;
-    g_FtSoftwareRenderViewportRight = (*(int32_t *)&g_FtFrameWidth) - 1;
-    g_FtSoftwareRenderViewportBottom = (*(int32_t *)&g_FtFrameHeight) - 1;
+    g_FtSoftwareRenderParameters.viewport_left = 0;
+    g_FtSoftwareRenderParameters.viewport_top = 0;
+    g_FtSoftwareRenderParameters.viewport_right = (*(int32_t *)&g_FtFrameWidth) - 1;
+    g_FtSoftwareRenderParameters.viewport_bottom = (*(int32_t *)&g_FtFrameHeight) - 1;
     if (InitializeSoftwareRasterizerForFrame((*(int32_t *)&g_FtFrameWidth), (*(int32_t *)&g_FtFrameHeight), 0) < 0) {
         DebugLog("Error while initializing lisaGM\n");
         exit(1);
     }
-    g_FtRenderWorldRecordPoolBase = g_FtWorldRecordPoolBase;
-    g_FtRenderLevelShadowData = g_FtLevelShadowData;
+    g_FtSoftwareRenderParameters.world_record_pool_base = g_FtWorldRecordPoolBase;
+    g_FtSoftwareRenderParameters.level_shadow_data = g_FtLevelShadowData;
     {
         uint32_t buffer = g_FtFrameBuffer;
-        g_FtSoftwareRenderWorkspaceA = buffer;
-        g_FtSoftwareRenderWorkspaceB = buffer;
+        g_FtSoftwareRenderParameters.workspace_a = buffer;
+        g_FtSoftwareRenderParameters.workspace_b = buffer;
     }
     SubmitEmptySoftwareRenderCommandStream();
     if (InitializeSoftwareRasterizerForFrame((*(int32_t *)&g_FtFrameWidth), (*(int32_t *)&g_FtFrameHeight), 0) < 0) {
@@ -126,5 +127,5 @@ void SubmitEmptySoftwareRenderCommandStream(void)
     *(FtAddress32 *)(uintptr_t)(g_FtRenderCommandWriteCursor + 4) = 0;
     *(FtAddress32 *)(uintptr_t)(g_FtRenderCommandWriteCursor + 8) = 0;
 
-    ProcessSoftwareRenderCommandStream(&g_FtRenderWorldRecordPoolBase);
+    ProcessSoftwareRenderCommandStream(&g_FtSoftwareRenderParameters.world_record_pool_base);
 }

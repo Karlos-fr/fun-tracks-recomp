@@ -19,6 +19,7 @@
  * address order for reading and compared member by member.
  * MSVC 4.2 /O2 /G5. */
 #include <math.h>
+#include "renderer/software_render_parameters.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -171,10 +172,10 @@ FtAddress32 RenderCurrentWorldScene(void)
     signed char *region_base;
     long region_size;
 
-    g_FtRendererClipMinimumXFixed = g_FtSoftwareRenderViewportLeft << 8;
-    g_FtRendererClipMinimumYFixed = g_FtSoftwareRenderViewportTop << 8;
-    g_FtRendererClipMaximumXFixed = (g_FtSoftwareRenderViewportRight + 1) << 8;
-    g_FtRendererClipMaximumYFixed = (g_FtSoftwareRenderViewportBottom + 1) << 8;
+    g_FtRendererClipMinimumXFixed = g_FtSoftwareRenderParameters.viewport_left << 8;
+    g_FtRendererClipMinimumYFixed = g_FtSoftwareRenderParameters.viewport_top << 8;
+    g_FtRendererClipMaximumXFixed = (g_FtSoftwareRenderParameters.viewport_right + 1) << 8;
+    g_FtRendererClipMaximumYFixed = (g_FtSoftwareRenderParameters.viewport_bottom + 1) << 8;
 
     renderer_state = (long *)g_FtWorldRendererState;
     if (renderer_state[14] != 0) {

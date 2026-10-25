@@ -1,6 +1,7 @@
 #ifndef FUNTRACKS_RACE_RENDER_RUNTIME_H
 #define FUNTRACKS_RACE_RENDER_RUNTIME_H
 #include "base_types.h"
+#include "renderer/software_render_parameters.h"
 extern FtAddress32 g_FtFrameBuffer;
 extern uint32_t g_FtFrameHeight;
 extern FtAddress32 g_FtLevelColorFileBuffer;
@@ -8,8 +9,6 @@ extern uint32_t g_FtFrameWidth;
 
 extern FtAddress32 g_FtWorldRecordPoolBase;
 extern FtAddress32 g_FtRenderCommandWriteCursor;
-extern FtAddress32 g_FtRenderWorldRecordPoolBase;
-extern FtAddress32 g_FtRenderLevelShadowData;
 extern FtAddress32 g_FtLevelShadowData;
 
 #pragma pack(push,4)
@@ -60,12 +59,6 @@ extern uint8_t g_FtObservedAbsoluteData_005285C4[16];
 extern char g_FtTrackRegionName[128];
 extern int32_t g_FtWorldRenderWidthScaleByOffset552D80;
 extern FtAddress32 g_FtRaceParticipantBase;
-extern int32_t g_FtSoftwareRenderViewportTop;
-extern int32_t g_FtSoftwareRenderViewportBottom;
-extern int32_t g_FtSoftwareRenderViewportLeft;
-extern int32_t g_FtSoftwareRenderViewportRight;
-extern FtAddress32 g_FtSoftwareRenderWorkspaceA;
-extern FtAddress32 g_FtSoftwareRenderWorkspaceB;
 extern uint8_t g_FtObservedAbsoluteData_00498458[8];
 extern void __cdecl ConfigureWorldRendererDimensions(int32_t width, int32_t height);
 extern int32_t __cdecl InitializeSoftwareRasterizerForFrame(uint32_t width, uint32_t height, uint32_t context);

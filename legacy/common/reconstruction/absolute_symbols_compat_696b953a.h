@@ -6,6 +6,7 @@
 #define FUNTRACKS_ABSOLUTE_SYMBOLS_H
 
 #include "base_types.h"
+#include "renderer/software_render_parameters.h"
 
 /*
  * These are declarations for relocation-aware historical probes.
@@ -31,8 +32,6 @@ extern int32_t g_FtApplicationLifecyclePhase; /* 0x00493714, proven */
 extern int32_t g_FtApplicationClockMilliseconds; /* 0x0049371C, proven */
 extern int32_t g_FtApplicationInitializationDispatched; /* 0x00493790, proven */
 extern int32_t g_FtApplicationShutdownCompleted; /* 0x00493794, proven */
-extern FtAddress32 g_FtRenderWorldRecordPoolBase; /* 0x00498710, proven */
-extern FtAddress32 g_FtRenderLevelShadowData; /* 0x0049871C, proven */
 extern char g_FtCannotUseGraphicsModeMessage[31]; /* 0x004989D4, proven */
 extern const char g_FtOutOfMemoryMessage; /* 0x004997A8, proven */
 extern int32_t g_FtWorldState49C9A4; /* 0x0049C9A4, proven_role_not_named */

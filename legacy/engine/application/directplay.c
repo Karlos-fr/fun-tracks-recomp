@@ -12,8 +12,8 @@
  * (dxguid.lib sans DirectPlay) ; l'original le prenait dans le dxguid.lib du SDK DirectX. */
 const FtGuid IID_IDirectPlay2A = {0x9D460880u, 0xA822u, 0x11CFu, {0x96u, 0x0Cu, 0x00u, 0x80u, 0xC7u, 0x53u, 0x4Eu, 0x82u}};
 
-/* DirectPlay est chargé à la demande : dplayx.dll est un composant facultatif de Windows et le
- * SDK actuel n'a plus sa bibliothèque d'import. Sans lui, seul le multijoueur est indisponible. */
+/* DirectPlay est chargÃ© Ã  la demande : dplayx.dll est un composant facultatif de Windows et le
+ * SDK actuel n'a plus sa bibliothÃ¨que d'import. Sans lui, seul le multijoueur est indisponible. */
 typedef long (FT_STDCALL *FtDirectPlayEnumerateFn)(FtDirectPlayEnumCallback callback, void *context);
 typedef long (FT_STDCALL *FtDirectPlayCreateFn)(
     const FtGuid *provider_guid, FtAddress32 *direct_play, FtAddress32 outer_unknown);

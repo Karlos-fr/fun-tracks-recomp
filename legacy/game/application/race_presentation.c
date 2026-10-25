@@ -6,6 +6,7 @@
  * stay in race_presentation.h.
  */
 #include "application/race_presentation.h"
+#include "renderer/software_render_parameters.h"
 extern long g_FtGraphicsModeSelection;
 #include <math.h>
 #include <string.h>
@@ -661,14 +662,14 @@ void RenderRaceFrame(double delta)
         object = FT_FRAME_EXTRA_OBJECT(g_FtActiveCarCount);
         if (FT_FRAME_LONG(object, 0x1c) == 0) InsertWorldSpatialObject(object);
     }
-    g_FtRenderWorldRecordPoolBase = g_FtWorldRecordPoolBase;
-    g_FtRenderLevelShadowData = g_FtLevelShadowData;
-    g_FtSoftwareRenderWorkspaceB = g_FtFrameBuffer;
-    g_FtSoftwareRenderWorkspaceA = g_FtFrameBuffer;
-    g_FtSoftwareRenderViewportLeft = FT_FRAME_PART(FT_FRAME_VIEWED)->viewport_left_2c;
-    g_FtSoftwareRenderViewportTop = FT_FRAME_PART(FT_FRAME_VIEWED)->viewport_top_30;
-    g_FtSoftwareRenderViewportRight = FT_FRAME_PART(FT_FRAME_VIEWED)->viewport_right_34 - 1;
-    g_FtSoftwareRenderViewportBottom = FT_FRAME_PART(FT_FRAME_VIEWED)->viewport_bottom_38 - 1;
+    g_FtSoftwareRenderParameters.world_record_pool_base = g_FtWorldRecordPoolBase;
+    g_FtSoftwareRenderParameters.level_shadow_data = g_FtLevelShadowData;
+    g_FtSoftwareRenderParameters.workspace_b = g_FtFrameBuffer;
+    g_FtSoftwareRenderParameters.workspace_a = g_FtFrameBuffer;
+    g_FtSoftwareRenderParameters.viewport_left = FT_FRAME_PART(FT_FRAME_VIEWED)->viewport_left_2c;
+    g_FtSoftwareRenderParameters.viewport_top = FT_FRAME_PART(FT_FRAME_VIEWED)->viewport_top_30;
+    g_FtSoftwareRenderParameters.viewport_right = FT_FRAME_PART(FT_FRAME_VIEWED)->viewport_right_34 - 1;
+    g_FtSoftwareRenderParameters.viewport_bottom = FT_FRAME_PART(FT_FRAME_VIEWED)->viewport_bottom_38 - 1;
     state = FT_FRAME_LONG(FT_FRAME_CAR(FT_FRAME_VIEWED), 0x364);
     if (state >= 0) record = FT_FRAME_LONG(FT_FRAME_PTR((*(FtAddress32 *)(g_FtTrackRegionName + 0x20))) + state * 24, 0);
     else record = FT_FRAME_LONG(FT_FRAME_PTR((*(FtAddress32 *)(g_FtTrackRegionName + 0x20))) + abs(state) * 24, 0x0c);
@@ -676,7 +677,7 @@ void RenderRaceFrame(double delta)
         FT_FRAME_FILTER = FT_FRAME_LONG(FT_FRAME_PTR(g_FtWorldObjectComponentTable) + record * 12, 0);
     else FT_FRAME_FILTER = 0;
     RenderCurrentWorldScene();
-    ProcessSoftwareRenderCommandStream(&g_FtRenderWorldRecordPoolBase);
+    ProcessSoftwareRenderCommandStream(&g_FtSoftwareRenderParameters.world_record_pool_base);
     object = FT_FRAME_EXTRA_OBJECT(g_FtActiveCarCount);
     if (FT_FRAME_LONG(object, 0x1c) == 1) RemoveWorldSpatialObject(object);
     if ((FT_FRAME_LONG(FT_FRAME_CAR(0), 0x528) == 0 || !(FT_FRAME_TIMER > 120.0)) && FT_FRAME_EDITOR == 0)
@@ -695,14 +696,14 @@ void RenderRaceFrame(double delta)
         FT_FRAME_LONG(FT_FRAME_RENDERER, 0x84) = FT_FRAME_LONG(FT_FRAME_AUX(1), 0x5c);
         FT_FRAME_LONG(FT_FRAME_RENDERER, 0x88) = (long)FT_FRAME_DOUBLE(FT_FRAME_AUX(1), 0x60);
         FT_FRAME_LONG(FT_FRAME_RENDERER, 0x9c) = FT_FRAME_WIDTH / (FT_FRAME_VARIANT * 2 + 2);
-        g_FtRenderWorldRecordPoolBase = g_FtWorldRecordPoolBase;
-        g_FtRenderLevelShadowData = g_FtLevelShadowData;
-        g_FtSoftwareRenderWorkspaceA = g_FtFrameBuffer;
-        g_FtSoftwareRenderWorkspaceB = g_FtFrameBuffer;
-        g_FtSoftwareRenderViewportLeft = FT_FRAME_PART(1)->viewport_left_2c;
-        g_FtSoftwareRenderViewportTop = FT_FRAME_PART(1)->viewport_top_30;
-        g_FtSoftwareRenderViewportRight = FT_FRAME_PART(1)->viewport_right_34 - 1;
-        g_FtSoftwareRenderViewportBottom = FT_FRAME_PART(1)->viewport_bottom_38 - 1;
+        g_FtSoftwareRenderParameters.world_record_pool_base = g_FtWorldRecordPoolBase;
+        g_FtSoftwareRenderParameters.level_shadow_data = g_FtLevelShadowData;
+        g_FtSoftwareRenderParameters.workspace_a = g_FtFrameBuffer;
+        g_FtSoftwareRenderParameters.workspace_b = g_FtFrameBuffer;
+        g_FtSoftwareRenderParameters.viewport_left = FT_FRAME_PART(1)->viewport_left_2c;
+        g_FtSoftwareRenderParameters.viewport_top = FT_FRAME_PART(1)->viewport_top_30;
+        g_FtSoftwareRenderParameters.viewport_right = FT_FRAME_PART(1)->viewport_right_34 - 1;
+        g_FtSoftwareRenderParameters.viewport_bottom = FT_FRAME_PART(1)->viewport_bottom_38 - 1;
         if (FT_FRAME_CONTROL_TIME >= 60.0 && !(FT_FRAME_CONTROL_TIME >= 130.0) &&
             (long)(FT_FRAME_CONTROL_TIME * 0.125) % 2 == 0) {
             object = FT_FRAME_EXTRA_OBJECT(g_FtActiveCarCount + 1);
@@ -713,7 +714,7 @@ void RenderRaceFrame(double delta)
         else record = FT_FRAME_LONG(FT_FRAME_PTR((*(FtAddress32 *)(g_FtTrackRegionName + 0x20))) + abs(state) * 24, 0x0c);
         FT_FRAME_FILTER = FT_FRAME_LONG(FT_FRAME_PTR(g_FtWorldObjectComponentTable) + record * 12, 0);
         RenderCurrentWorldScene();
-        ProcessSoftwareRenderCommandStream(&g_FtRenderWorldRecordPoolBase);
+        ProcessSoftwareRenderCommandStream(&g_FtSoftwareRenderParameters.world_record_pool_base);
         object = FT_FRAME_EXTRA_OBJECT(g_FtActiveCarCount + 1);
         if (FT_FRAME_LONG(object, 0x1c) == 1) RemoveWorldSpatialObject(object);
         if (FT_FRAME_LONG(FT_FRAME_CAR(1), 0x528) == 0 || !(FT_FRAME_TIMER > 120.0))
@@ -2511,14 +2512,14 @@ long UpdateRaceResultsPresentation(void)
         RenderRaceResultsScreen();
 
     /* Restore the renderer/world context consumed by the next frame. */
-    g_FtRenderWorldRecordPoolBase = g_FtWorldRecordPoolBase;
-    g_FtRenderLevelShadowData = g_FtLevelShadowData;
-    g_FtSoftwareRenderWorkspaceA = g_FtFrameBuffer;
-    g_FtSoftwareRenderWorkspaceB = g_FtFrameBuffer;
-    g_FtSoftwareRenderViewportLeft = 0;
-    g_FtSoftwareRenderViewportRight = (*(long *)(unsigned char *)&g_FtFrameWidth) - 1;
-    g_FtSoftwareRenderViewportTop = 0;
-    g_FtSoftwareRenderViewportBottom = (*(long *)(unsigned char *)&g_FtFrameHeight) - 1;
+    g_FtSoftwareRenderParameters.world_record_pool_base = g_FtWorldRecordPoolBase;
+    g_FtSoftwareRenderParameters.level_shadow_data = g_FtLevelShadowData;
+    g_FtSoftwareRenderParameters.workspace_a = g_FtFrameBuffer;
+    g_FtSoftwareRenderParameters.workspace_b = g_FtFrameBuffer;
+    g_FtSoftwareRenderParameters.viewport_left = 0;
+    g_FtSoftwareRenderParameters.viewport_right = (*(long *)(unsigned char *)&g_FtFrameWidth) - 1;
+    g_FtSoftwareRenderParameters.viewport_top = 0;
+    g_FtSoftwareRenderParameters.viewport_bottom = (*(long *)(unsigned char *)&g_FtFrameHeight) - 1;
 
 }
 

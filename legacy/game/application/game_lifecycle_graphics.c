@@ -7,6 +7,7 @@
  * file.
  */
 #include "application/game_lifecycle_graphics.h"
+#include "renderer/software_render_parameters.h"
 #include "audio/cd_audio.h"
 
 /* Zero padding of the fixed-size text tables. */
@@ -1228,21 +1229,9 @@ long g_FtDynamicWorldObjectTypePriority[20] = {
     90, 10, 238, 171, 209, 113, 252, 236, 215, 0
 };
 // GLOBAL: FUNWIN 0x00498710
-FtAddress32 g_FtRenderWorldRecordPoolBase = 0;
-// GLOBAL: FUNWIN 0x00498714
-FtAddress32 g_FtSoftwareRenderWorkspaceA = 0;
-// GLOBAL: FUNWIN 0x00498718
-FtAddress32 g_FtSoftwareRenderWorkspaceB = 0;
-// GLOBAL: FUNWIN 0x0049871C
-FtAddress32 g_FtRenderLevelShadowData = 0;
-// GLOBAL: FUNWIN 0x00498720
-int32_t g_FtSoftwareRenderViewportLeft = 0;
-// GLOBAL: FUNWIN 0x00498724
-int32_t g_FtSoftwareRenderViewportTop = 0;
-// GLOBAL: FUNWIN 0x00498728
-int32_t g_FtSoftwareRenderViewportRight = 319;
-// GLOBAL: FUNWIN 0x0049872c
-int32_t g_FtSoftwareRenderViewportBottom = 199;
+FtSoftwareRenderParameters g_FtSoftwareRenderParameters = {
+    0, 0, 0, 0, 0, 0, 319, 199
+};
 
 // GLOBAL: FUNWIN 0x00525E5C
 int32_t g_FtGameStateByOffset525E5C;

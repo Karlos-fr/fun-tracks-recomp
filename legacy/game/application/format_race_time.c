@@ -3,6 +3,7 @@
  * repeated between the two; the file ends before race_session (0x00440DB0).
  */
 #include "application/format_race_time.h"
+#include "renderer/software_render_parameters.h"
 
 /* race time format. */
 #define FT_TIME_RACE_TIME_TEXT_BUFFER g_FtRaceTimeTextBuffer
@@ -48,7 +49,7 @@ static __inline double FtScaleRaceTimeToMinutes(double elapsed_seconds)
 #define FT_VIEW_RACE_RENDER_CONFIGURATION_553780 \
     (*(FtRaceRenderConfiguration40960 **)(void *)g_FtObservedAbsoluteData_00553780)
 #define FT_VIEW_RENDER_WORLD_STATE \
-    ((FtSoftwareRenderState40960 *)(void *)&g_FtRenderWorldRecordPoolBase)
+    ((FtSoftwareRenderState40960 *)(void *)&g_FtSoftwareRenderParameters.world_record_pool_base)
 #define FT_VIEW_RENDER_COMMAND_PAYLOAD \
     ((FtRenderCommandPayload40960 *)(void *)g_FtRenderCommandWriteCursor)
 #define FT_VIEW_FONT_HANDLE(index_) \
@@ -212,7 +213,7 @@ void UpdateRaceHudAndCarViewportEffects(long car_index, void *unused_context)
     /* The offset and motion scratch are free here: keep both state inputs. */
     auxiliary_offset = g_FtWorldRecordPoolBase;
     motion_value = g_FtRendererStateByOffset568C34;
-    g_FtRenderWorldRecordPoolBase = auxiliary_offset;
+    g_FtSoftwareRenderParameters.world_record_pool_base = auxiliary_offset;
     render_state->field_0c = motion_value;
     /* One framebuffer snapshot feeds both adjacent fields in the original. */
     render_state->field_08 = render_state->field_04 = g_FtFrameBuffer;

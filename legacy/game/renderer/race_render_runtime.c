@@ -5,6 +5,7 @@
  * inside this range is not proven. Compiler profile: MSVC 4.2 /O2 /G5.
  */
 #include "renderer/race_render_runtime.h"
+#include "renderer/software_render_parameters.h"
 #include <stdlib.h>
 
 // GLOBAL: FUNWIN 0x004CD8A8
@@ -33,7 +34,7 @@ void SubmitSoftwareRenderCommand11(
     *(uint32_t *)(uintptr_t)(g_FtRenderCommandWriteCursor + 28) = value;
     *(uint32_t *)(uintptr_t)(g_FtRenderCommandWriteCursor + 36) = 0;
 
-    ProcessSoftwareRenderCommandStream(&g_FtRenderWorldRecordPoolBase);
+    ProcessSoftwareRenderCommandStream(&g_FtSoftwareRenderParameters.world_record_pool_base);
 }
 
 // FUNCTION: FUNWIN 0x00445FD0
@@ -56,7 +57,7 @@ void SubmitSoftwareRenderCommand1(
     *(uint32_t *)(uintptr_t)(g_FtRenderCommandWriteCursor + 16) = value;
     *(uint32_t *)(uintptr_t)(g_FtRenderCommandWriteCursor + 20) = 0;
 
-    ProcessSoftwareRenderCommandStream(&g_FtRenderWorldRecordPoolBase);
+    ProcessSoftwareRenderCommandStream(&g_FtSoftwareRenderParameters.world_record_pool_base);
 }
 
 // FUNCTION: FUNWIN 0x00446040

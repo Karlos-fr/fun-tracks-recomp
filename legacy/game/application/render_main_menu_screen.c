@@ -9,6 +9,7 @@
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
 #include "application/render_main_menu_screen.h"
+#include "renderer/software_render_parameters.h"
 #include "application/process_main_menu_input_and_state.h"
 #include "application/update_and_render_main_menu.h"
 #include "application/menu_text_tables.h"
@@ -634,9 +635,7 @@ extern FtAddress32 g_FtMenuWorldObjectRecords;
 extern void RenderCurrentWorldScene(void);
 
 extern FtAddress32 g_FtWorldRecordPoolBase;
-extern FtAddress32 g_FtRenderWorldRecordPoolBase;
 
-extern FtAddress32 g_FtRenderLevelShadowData;
 
 extern long MoveWorldObject(void *object_record);
 
@@ -648,12 +647,8 @@ extern FtAddress32 g_FtWorldDwordPool1500;
     (*(FtAddress32 *)(void *)(g_FtObservedAbsoluteData_004BE5F4 + 16))
 
 #define FT_SOFTWARE_RENDER_STATE \
-    ((FtMenuPreviewRenderState *)&g_FtRenderWorldRecordPoolBase)
+    ((FtMenuPreviewRenderState *)&g_FtSoftwareRenderParameters.world_record_pool_base)
 
-#define g_FtSoftwareRenderViewportLeft (*(long *)&g_FtSoftwareRenderViewportLeft)
-#define g_FtSoftwareRenderViewportTop (*(long *)&g_FtSoftwareRenderViewportTop)
-#define g_FtSoftwareRenderViewportRight (*(long *)&g_FtSoftwareRenderViewportRight)
-#define g_FtSoftwareRenderViewportBottom (*(long *)&g_FtSoftwareRenderViewportBottom)
 #define g_FtSoftwareRasterizerCoordinateLimit (*(long *)&g_FtRendererClipMaximumXFixed)
 #define g_FtSoftwareFramebufferByOffset4BE840 (*(FtAddress32 *)&g_FtSoftwareFramebufferByOffset4BE840)
 #define g_FtDisplayModeIndexByOffset4BE730 (*(unsigned long *)&g_FtDisplayModeIndexByOffset4BE730)
@@ -704,7 +699,7 @@ void RenderMenuWorldObjectPreview(
         selected_slot = 0;
     }
 
-    g_FtRenderWorldRecordPoolBase = g_FtWorldRecordPoolBase;
+    g_FtSoftwareRenderParameters.world_record_pool_base = g_FtWorldRecordPoolBase;
     display_width =
         (long)((FtDisplayDimensions *)g_FtDisplayDimensions)[g_FtDisplayModeIndexByOffset4BE730].width;
     display_height =
@@ -716,20 +711,20 @@ void RenderMenuWorldObjectPreview(
     /* Keep the final X addition in the publications, and the viewport fields
      * in address order: MSVC 4.2 then retains the original store schedule. */
     --display_height;
-    g_FtSoftwareRenderWorkspaceA = x_offset + framebuffer_offset;
-    g_FtRenderLevelShadowData = g_FtActiveLevelShadowData;
+    g_FtSoftwareRenderParameters.workspace_a = x_offset + framebuffer_offset;
+    g_FtSoftwareRenderParameters.level_shadow_data = g_FtActiveLevelShadowData;
     --display_width;
-    g_FtSoftwareRenderWorkspaceB = x_offset + framebuffer_offset;
+    g_FtSoftwareRenderParameters.workspace_b = x_offset + framebuffer_offset;
 
     /* The literals at 00479290/00479298 let MSVC overlap the second division
      * with the first conversion; byte-block views inhibit that schedule. */
     converted_value =
         (long)(240.0 / preview_scale +
                1000.0);
-    g_FtSoftwareRenderViewportLeft = 0;
-    g_FtSoftwareRenderViewportTop = 0;
-    g_FtSoftwareRenderViewportRight = display_width;
-    g_FtSoftwareRenderViewportBottom = display_height;
+    g_FtSoftwareRenderParameters.viewport_left = 0;
+    g_FtSoftwareRenderParameters.viewport_top = 0;
+    g_FtSoftwareRenderParameters.viewport_right = display_width;
+    g_FtSoftwareRenderParameters.viewport_bottom = display_height;
     *(double *)(uintptr_t)(g_FtMainRenderStateAddress + 8) =
         (double)converted_value;
 
@@ -780,10 +775,6 @@ int SubmitSoftwareRenderState40C5F0(FtAddress32 *state)
 
 #undef g_FtAlias_g_FtObservedAbsoluteData_004BE5F4_004BE604
 #undef FT_SOFTWARE_RENDER_STATE
-#undef g_FtSoftwareRenderViewportLeft
-#undef g_FtSoftwareRenderViewportTop
-#undef g_FtSoftwareRenderViewportRight
-#undef g_FtSoftwareRenderViewportBottom
 #undef g_FtSoftwareRasterizerCoordinateLimit
 #undef g_FtSoftwareFramebufferByOffset4BE840
 #undef g_FtDisplayModeIndexByOffset4BE730
@@ -802,12 +793,6 @@ extern FtAddress32 BuildSoftwareRenderCommandStreamByIndex(
     int32_t command_index);
 
 extern uint32_t g_FtDisplayModeIndexByOffset4BE730;
-extern FtAddress32 g_FtSoftwareRenderWorkspaceA;
-extern FtAddress32 g_FtSoftwareRenderWorkspaceB;
-extern int32_t g_FtSoftwareRenderViewportLeft;
-extern int32_t g_FtSoftwareRenderViewportTop;
-extern int32_t g_FtSoftwareRenderViewportRight;
-extern int32_t g_FtSoftwareRenderViewportBottom;
 extern int32_t g_FtRendererClipMaximumXFixed;
 extern int32_t g_FtRenderSequenceRecordIndex;
 extern FtAddress32 g_FtActiveLevelShadowData;
@@ -819,9 +804,9 @@ extern FtAddress32 g_FtSoftwareRenderSharedWorkspace;
 #define FT_DISPLAY_DIMENSIONS ((FtDisplayDimensions *)g_FtDisplayDimensions)
 #define FT_DISPLAY_MODE_INDEX g_FtDisplayModeIndexByOffset4BE730
 #define FT_SOFTWARE_RENDER_STATE \
-    ((FtSoftwareRenderState *)&g_FtRenderWorldRecordPoolBase)
-#define FT_VIEWPORT_LEFT (*(volatile int32_t *)&g_FtSoftwareRenderViewportLeft)
-#define FT_VIEWPORT_TOP (*(volatile int32_t *)&g_FtSoftwareRenderViewportTop)
+    ((FtSoftwareRenderState *)&g_FtSoftwareRenderParameters.world_record_pool_base)
+#define FT_VIEWPORT_LEFT (*(volatile int32_t *)&g_FtSoftwareRenderParameters.viewport_left)
+#define FT_VIEWPORT_TOP (*(volatile int32_t *)&g_FtSoftwareRenderParameters.viewport_top)
 #define FT_RASTERIZER_COORDINATE_LIMIT \
     (*(volatile int32_t *)&g_FtRendererClipMaximumXFixed)
 #define FT_SEQUENCE_RECORD_INDEX g_FtRenderSequenceRecordIndex

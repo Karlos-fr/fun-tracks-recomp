@@ -2,6 +2,7 @@
 #define FUNTRACKS_WORLD_SCENE_H
 
 #include "world/world.h"
+#include "renderer/software_render_parameters.h"
 
 typedef struct FtRendererBucketNodeForScene {
     FtAddress32 payload; /* 0x00 */
@@ -90,10 +91,6 @@ typedef struct FtWorldRendererDimensionFields {
     unsigned char unknown_a4[4];
 } FtWorldRendererDimensionFields;
 
-extern int32_t g_FtSoftwareRenderViewportLeft;
-extern int32_t g_FtSoftwareRenderViewportTop;
-extern int32_t g_FtSoftwareRenderViewportRight;
-extern int32_t g_FtSoftwareRenderViewportBottom;
 extern long g_FtRendererClipMinimumXFixed;
 extern long g_FtRendererClipMinimumYFixed;
 extern long g_FtRendererClipMaximumXFixed;

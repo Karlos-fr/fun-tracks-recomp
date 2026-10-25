@@ -1,6 +1,7 @@
 /* Audit 2026-10-17: reconstructed bodies 0x00411FE0-0x00412499 inclusive; 1 physical run(s).
  * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
 #include "application/application_main_window.h"
+#include "tests/harness/ft_harness.h"
 
 /* The WinMain file defines the DirectX GUIDs (INITGUID): the original keeps
  * them in this object's constants, 0x004793D8-0x00479567, right after those
@@ -192,6 +193,10 @@ LRESULT CALLBACK MainWindowProc(HWND window, UINT message, WPARAM wparam, LPARAM
 long ReadApplicationClockMilliseconds(void)
 {
     unsigned long sample;
+
+    /* Harnais (étape 2) : horloge déterministe, un tick par appel. */
+    if (ft_harness_is_active())
+        return ft_harness_read_clock_ms();
 
     if (g_FtHighResolutionTimerAvailable == 1) {
         QueryPerformanceCounter(&g_FtPerformanceCounterSample);

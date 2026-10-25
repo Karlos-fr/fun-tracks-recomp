@@ -3,6 +3,7 @@
 #include <windows.h>
 #include <ddraw.h>
 #include <string.h>
+#include "tests/harness/ft_harness.h"
 
 #include "platform/directdraw_backend.h"
 
@@ -657,6 +658,11 @@ int32_t CopyDirectDrawSurfacePixels(
     unsigned char *destination_row;
     int32_t row_count;
 
+    /* Harnais (étape 2) : chaque image copiée vers l'écran entre dans la trace. */
+    if (ft_harness_is_active())
+        ft_harness_capture_frame(source + source_y * source_pitch + source_x, source_pitch,
+                                 width, height);
+
     if (surface->active == 0) {
         return 0;
     }
@@ -1023,6 +1029,10 @@ int32_t UploadRgbPaletteToDirectDraw(const uint8_t *source_rgb)
     /* Measured CU order: keep ECX source and EAX destination. */
     uint8_t *destination;
     const uint8_t *source;
+
+    /* Harnais (étape 2) : palette retenue pour la trace et les images. */
+    if (ft_harness_is_active())
+        ft_harness_record_palette(source_rgb);
 
     if (FT_DIRECTDRAW_PALETTE == 0u) {
         return 0;

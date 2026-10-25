@@ -1,0 +1,344 @@
+/**
+ * @file ft_harness.c
+ * @brief Harnais de comparaison intégré au jeu (voir ft_harness.h et tests/harness/README.md).
+ *
+ * Le format du scénario, la table des touches, la durée du tick et le format des lignes de trace
+ * sont ceux de tests/harness/harness_script.py : les deux doivent rester égaux.
+ */
+#include "tests/harness/ft_harness.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+/** Durée d'un tick : 28 ms donnent 1,008 unité d'horloge du jeu (1/36 s), une avance par image. */
+#define FT_HARNESS_TICK_MILLISECONDS 28
+#define FT_HARNESS_KEY_EVENT_COUNT_MAX 4096
+#define FT_HARNESS_IMAGE_TICK_COUNT_MAX 1024
+#define FT_HARNESS_PATH_LENGTH_MAX 1024
+#define FT_HARNESS_PALETTE_SIZE 768
+#define FT_HARNESS_FRAME_WIDTH_MAX 2048
+#define FT_HARNESS_TRACE_HEADER "# fun-tracks-harness 1"
+
+/** Touche du scénario. */
+typedef struct FtHarnessKeyEvent {
+    long tick;
+    uint8_t key_code;
+    bool is_pressed;
+} FtHarnessKeyEvent;
+
+/** Nom d'une touche du scénario et son code DirectInput (DIK_*). */
+typedef struct FtHarnessKeyName {
+    const char *name;
+    uint8_t key_code;
+} FtHarnessKeyName;
+
+static const FtHarnessKeyName s_key_names[] = {
+    {"ESCAPE", 0x01}, {"1", 0x02}, {"2", 0x03}, {"3", 0x04}, {"4", 0x05}, {"5", 0x06},
+    {"6", 0x07}, {"7", 0x08}, {"8", 0x09}, {"9", 0x0A}, {"0", 0x0B}, {"BACKSPACE", 0x0E},
+    {"TAB", 0x0F}, {"Q", 0x10}, {"W", 0x11}, {"E", 0x12}, {"R", 0x13}, {"T", 0x14},
+    {"Y", 0x15}, {"U", 0x16}, {"I", 0x17}, {"O", 0x18}, {"P", 0x19}, {"RETURN", 0x1C},
+    {"LCONTROL", 0x1D}, {"A", 0x1E}, {"S", 0x1F}, {"D", 0x20}, {"F", 0x21}, {"G", 0x22},
+    {"H", 0x23}, {"J", 0x24}, {"K", 0x25}, {"L", 0x26}, {"LSHIFT", 0x2A}, {"Z", 0x2C},
+    {"X", 0x2D}, {"C", 0x2E}, {"V", 0x2F}, {"B", 0x30}, {"N", 0x31}, {"M", 0x32},
+    {"RSHIFT", 0x36}, {"SPACE", 0x39}, {"F1", 0x3B}, {"F2", 0x3C}, {"F3", 0x3D},
+    {"F4", 0x3E}, {"F5", 0x3F}, {"F6", 0x40}, {"F7", 0x41}, {"F8", 0x42}, {"F9", 0x43},
+    {"F10", 0x44}, {"UP", 0xC8}, {"LEFT", 0xCB}, {"RIGHT", 0xCD}, {"DOWN", 0xD0},
+};
+
+static bool s_is_initialized;
+static bool s_is_active;
+static char s_output_directory[FT_HARNESS_PATH_LENGTH_MAX];
+static FtHarnessKeyEvent s_key_events[FT_HARNESS_KEY_EVENT_COUNT_MAX];
+static size_t s_key_event_count;
+static size_t s_next_key_event;
+static long s_image_ticks[FT_HARNESS_IMAGE_TICK_COUNT_MAX];
+static size_t s_image_tick_count;
+static size_t s_next_image_tick;
+static long s_end_tick;
+static long s_tick = -1;
+static long s_frame;
+static uint32_t s_key_sequence;
+static uint8_t s_palette[FT_HARNESS_PALETTE_SIZE];
+static FILE *s_trace;
+static uint32_t s_crc_table[256];
+static uint8_t s_color_row[FT_HARNESS_FRAME_WIDTH_MAX];
+
+/* Arrêt sur une erreur du harnais : le message va sur la sortie d'erreur et dans la trace. */
+static void fail(const char *message, const char *detail)
+{
+    fprintf(stderr, "harnais : %s %s\n", message, detail);
+    if (s_trace != NULL) {
+        fprintf(s_trace, "# erreur : %s %s\n", message, detail);
+        fclose(s_trace);
+    }
+    _Exit(2);
+}
+
+static void build_crc_table(void)
+{
+    for (uint32_t index = 0; index < 256; ++index) {
+        uint32_t crc = index;
+        for (int bit = 0; bit < 8; ++bit) {
+            crc = (crc & 1u) != 0 ? (crc >> 1) ^ 0xEDB88320u : crc >> 1;
+        }
+        s_crc_table[index] = crc;
+    }
+}
+
+/* CRC-32 (polynôme de zlib), comme zlib.crc32 côté Python. */
+static uint32_t update_crc(uint32_t crc, const uint8_t *bytes, size_t size)
+{
+    crc = ~crc;
+    for (size_t index = 0; index < size; ++index) {
+        crc = s_crc_table[(crc ^ bytes[index]) & 0xFFu] ^ (crc >> 8);
+    }
+    return ~crc;
+}
+
+static bool find_key_code(const char *name, uint8_t *key_code)
+{
+    for (size_t index = 0; index < sizeof(s_key_names) / sizeof(s_key_names[0]); ++index) {
+        if (strcmp(s_key_names[index].name, name) == 0) {
+            *key_code = s_key_names[index].key_code;
+            return true;
+        }
+    }
+    return false;
+}
+
+/* Insère une touche en gardant l'ordre des ticks (ordre du fichier à tick égal). */
+static void add_key_event(long tick, uint8_t key_code, bool is_pressed)
+{
+    size_t position = s_key_event_count;
+    if (s_key_event_count == FT_HARNESS_KEY_EVENT_COUNT_MAX) {
+        fail("trop de touches dans le scénario", "");
+    }
+    while (position > 0 && s_key_events[position - 1].tick > tick) {
+        s_key_events[position] = s_key_events[position - 1];
+        --position;
+    }
+    s_key_events[position] = (FtHarnessKeyEvent){tick, key_code, is_pressed};
+    ++s_key_event_count;
+}
+
+static int compare_ticks(const void *left, const void *right)
+{
+    long a = *(const long *)left;
+    long b = *(const long *)right;
+    return (a > b) - (a < b);
+}
+
+static void load_scenario(const char *path)
+{
+    FILE *file = fopen(path, "r");
+    char line[256];
+    bool has_end = false;
+
+    if (file == NULL) {
+        fail("scénario illisible :", path);
+    }
+    while (fgets(line, sizeof(line), file) != NULL) {
+        char command[32] = "";
+        char key_name[32] = "";
+        long tick;
+        int word_count;
+        char *comment = strchr(line, '#');
+
+        if (comment != NULL) {
+            *comment = '\0';
+        }
+        word_count = sscanf(line, "%ld %31s %31s", &tick, command, key_name);
+        if (word_count <= 0) {
+            continue;
+        }
+        if (word_count == 3 && (strcmp(command, "press") == 0 || strcmp(command, "release") == 0)) {
+            uint8_t key_code;
+            if (!find_key_code(key_name, &key_code)) {
+                fail("touche inconnue :", key_name);
+            }
+            add_key_event(tick, key_code, strcmp(command, "press") == 0);
+        } else if (word_count == 2 && strcmp(command, "image") == 0) {
+            if (s_image_tick_count == FT_HARNESS_IMAGE_TICK_COUNT_MAX) {
+                fail("trop d'images dans le scénario", "");
+            }
+            s_image_ticks[s_image_tick_count++] = tick;
+        } else if (word_count == 2 && strcmp(command, "end") == 0) {
+            s_end_tick = tick;
+            has_end = true;
+        } else {
+            fail("commande inconnue :", line);
+        }
+    }
+    fclose(file);
+    if (!has_end) {
+        fail("commande « end » absente :", path);
+    }
+    qsort(s_image_ticks, s_image_tick_count, sizeof(s_image_ticks[0]), compare_ticks);
+}
+
+static void build_output_path(char *path, size_t size, const char *name)
+{
+    snprintf(path, size, "%s/%s", s_output_directory, name);
+}
+
+bool ft_harness_is_active(void)
+{
+    if (!s_is_initialized) {
+        const char *script = getenv("FT_HARNESS_SCRIPT");
+        const char *output = getenv("FT_HARNESS_OUTPUT");
+        char trace_path[FT_HARNESS_PATH_LENGTH_MAX];
+
+        s_is_initialized = true;
+        if (script == NULL || script[0] == '\0') {
+            return false;
+        }
+        snprintf(s_output_directory, sizeof(s_output_directory), "%s",
+                 output != NULL && output[0] != '\0' ? output : ".");
+        build_crc_table();
+        load_scenario(script);
+        build_output_path(trace_path, sizeof(trace_path), "trace.txt");
+        s_trace = fopen(trace_path, "w");
+        if (s_trace == NULL) {
+            fail("trace impossible à écrire :", trace_path);
+        }
+        fprintf(s_trace, "%s\n", FT_HARNESS_TRACE_HEADER);
+        s_is_active = true;
+    }
+    return s_is_active;
+}
+
+long ft_harness_read_clock_ms(void)
+{
+    ++s_tick;
+    if (s_tick >= s_end_tick) {
+        fclose(s_trace);
+        printf("%ld images, %ld ticks\n", s_frame, s_tick);
+        fflush(stdout);
+        /* Arrêt immédiat, sans fermer DirectDraw ni le son : le pilote de l'oracle fait de même. */
+        _Exit(0);
+    }
+    return s_tick * FT_HARNESS_TICK_MILLISECONDS;
+}
+
+bool ft_harness_pop_key_event(uint8_t *key_code, bool *is_pressed, uint32_t *timestamp_ms,
+                              uint32_t *sequence)
+{
+    const FtHarnessKeyEvent *event;
+
+    if (s_next_key_event == s_key_event_count || s_key_events[s_next_key_event].tick > s_tick) {
+        return false;
+    }
+    event = &s_key_events[s_next_key_event++];
+    *key_code = event->key_code;
+    *is_pressed = event->is_pressed;
+    *timestamp_ms = (uint32_t)(s_tick * FT_HARNESS_TICK_MILLISECONDS);
+    *sequence = ++s_key_sequence;
+    return true;
+}
+
+void ft_harness_record_palette(const uint8_t *rgb)
+{
+    memcpy(s_palette, rgb, sizeof(s_palette));
+}
+
+/* Les 8 octets d'un double en hexadécimal, pour une comparaison exacte. */
+static void print_double_bits(FILE *file, double value)
+{
+    uint64_t bits;
+    memcpy(&bits, &value, sizeof(bits));
+    fprintf(file, " %016llx", (unsigned long long)bits);
+}
+
+static void write_le32(FILE *file, uint32_t value)
+{
+    const uint8_t bytes[4] = {(uint8_t)value, (uint8_t)(value >> 8), (uint8_t)(value >> 16),
+                              (uint8_t)(value >> 24)};
+    fwrite(bytes, 1, sizeof(bytes), file);
+}
+
+static void write_le16(FILE *file, uint16_t value)
+{
+    const uint8_t bytes[2] = {(uint8_t)value, (uint8_t)(value >> 8)};
+    fwrite(bytes, 1, sizeof(bytes), file);
+}
+
+/* Image BMP 8 bits avec palette, lignes de haut en bas (hauteur négative). */
+static void write_bmp(const uint8_t *pixels, int pitch, int width, int height)
+{
+    char name[64];
+    char path[FT_HARNESS_PATH_LENGTH_MAX];
+    const uint32_t row_size = ((uint32_t)width + 3u) & ~3u;
+    const uint32_t header_size = 14u + 40u + 1024u;
+    const uint8_t padding[3] = {0, 0, 0};
+    FILE *file;
+
+    snprintf(name, sizeof(name), "frame_%06ld.bmp", s_frame);
+    build_output_path(path, sizeof(path), name);
+    file = fopen(path, "wb");
+    if (file == NULL) {
+        fail("image impossible à écrire :", path);
+    }
+    fwrite("BM", 1, 2, file);
+    write_le32(file, header_size + row_size * (uint32_t)height);
+    write_le32(file, 0);
+    write_le32(file, header_size);
+    write_le32(file, 40);
+    write_le32(file, (uint32_t)width);
+    write_le32(file, (uint32_t)-height);
+    write_le16(file, 1);
+    write_le16(file, 8);
+    write_le32(file, 0);
+    write_le32(file, row_size * (uint32_t)height);
+    write_le32(file, 0);
+    write_le32(file, 0);
+    write_le32(file, 256);
+    write_le32(file, 0);
+    for (int index = 0; index < 256; ++index) {
+        const uint8_t entry[4] = {s_palette[index * 3 + 2], s_palette[index * 3 + 1],
+                                  s_palette[index * 3], 0};
+        fwrite(entry, 1, sizeof(entry), file);
+    }
+    for (int y = 0; y < height; ++y) {
+        fwrite(pixels + (size_t)y * (size_t)pitch, 1, (size_t)width, file);
+        fwrite(padding, 1, row_size - (uint32_t)width, file);
+    }
+    fclose(file);
+}
+
+void ft_harness_capture_frame(const uint8_t *pixels, int pitch, int width, int height)
+{
+    FtHarnessRaceState state;
+    uint32_t image_crc = 0;
+
+    /* Somme de l'image visible : plan rouge, puis vert, puis bleu (voir harness_script.py). */
+    if (width > FT_HARNESS_FRAME_WIDTH_MAX) {
+        fail("image trop large pour le harnais", "");
+    }
+    for (int channel = 0; channel < 3; ++channel) {
+        for (int y = 0; y < height; ++y) {
+            const uint8_t *row = pixels + (size_t)y * (size_t)pitch;
+            for (int x = 0; x < width; ++x) {
+                s_color_row[x] = s_palette[row[x] * 3 + channel];
+            }
+            image_crc = update_crc(image_crc, s_color_row, (size_t)width);
+        }
+    }
+    ft_harness_probe_read_race_state(&state);
+    fprintf(s_trace, "frame %ld tick %ld image %08lx palette %08lx size %dx%d race", s_frame,
+            s_tick, (unsigned long)image_crc,
+            (unsigned long)update_crc(0, s_palette, sizeof(s_palette)), width, height);
+    print_double_bits(s_trace, state.race_seconds);
+    fprintf(s_trace, " cars %d", state.car_count);
+    for (int index = 0; index < state.car_count; ++index) {
+        print_double_bits(s_trace, state.cars[index].x);
+        print_double_bits(s_trace, state.cars[index].y);
+        print_double_bits(s_trace, state.cars[index].z);
+    }
+    fputc('\n', s_trace);
+    if (s_next_image_tick < s_image_tick_count && s_tick >= s_image_ticks[s_next_image_tick]) {
+        ++s_next_image_tick;
+        write_bmp(pixels, pitch, width, height);
+    }
+    ++s_frame;
+}

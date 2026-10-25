@@ -336,7 +336,7 @@ extern long g_FtObservedAbsoluteData_0050F80C;
 
 extern long g_FtActiveDirectPlayPlayerCount;
 
-/* Défini dans directplay.c (absent du dxguid.lib du SDK Windows actuel). */
+/* DÃ©fini dans directplay.c (absent du dxguid.lib du SDK Windows actuel). */
 extern const FtGuid IID_IDirectPlay2A;
 
 extern unsigned char g_FtObservedAbsoluteData_0050F938[80];

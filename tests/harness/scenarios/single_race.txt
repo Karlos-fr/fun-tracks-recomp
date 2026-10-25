@@ -1,0 +1,32 @@
+# Course simple : menus validés par Entrée, puis accélération.
+250 press RETURN
+254 release RETURN
+340 press RETURN
+344 release RETURN
+410 press RETURN
+414 release RETURN
+480 press RETURN
+484 release RETURN
+560 press RETURN
+564 release RETURN
+630 press RETURN
+634 release RETURN
+700 press RETURN
+704 release RETURN
+770 press RETURN
+774 release RETURN
+900 press UP
+1500 release UP
+200 image
+300 image
+400 image
+500 image
+600 image
+700 image
+800 image
+900 image
+1000 image
+1200 image
+1400 image
+1590 image
+1600 end

@@ -1,0 +1,79 @@
+/**
+ * @file ft_harness.h
+ * @brief Harnais de comparaison intégré au jeu : horloge déterministe, touches scriptées, trace des
+ * images.
+ *
+ * Actif quand la variable d'environnement FT_HARNESS_SCRIPT donne un scénario (format décrit dans
+ * tests/harness/README.md) ; la trace et les images vont dans le dossier FT_HARNESS_OUTPUT (dossier
+ * courant par défaut). Les crochets sont les mêmes que ceux du pilote de l'oracle
+ * (tests/harness/oracle_driver.py), qui produit une trace au même format pour l'exécutable de 1997.
+ */
+#ifndef FT_HARNESS_H
+#define FT_HARNESS_H
+
+#include <stdbool.h>
+#include <stdint.h>
+
+/** Nombre maximal de voitures d'une course. */
+#define FT_HARNESS_CAR_COUNT_MAX 8
+
+/** Position d'une voiture dans le monde (unités du monde), telle que la simulation la garde. */
+typedef struct FtHarnessCarPosition {
+    double x; /**< Enregistrement d'origine +0x00. */
+    double y; /**< Enregistrement d'origine +0x08. */
+    double z; /**< Enregistrement d'origine +0x10. */
+} FtHarnessCarPosition;
+
+/** État de la course relevé à chaque image de la trace. */
+typedef struct FtHarnessRaceState {
+    double race_seconds; /**< Temps de course affiché, en secondes. */
+    int car_count;       /**< Voitures relevées : 0 hors course, sinon 1 à FT_HARNESS_CAR_COUNT_MAX. */
+    FtHarnessCarPosition cars[FT_HARNESS_CAR_COUNT_MAX]; /**< Positions, joueur en premier. */
+} FtHarnessRaceState;
+
+/**
+ * @brief Dit si le harnais pilote le jeu ; lit le scénario au premier appel.
+ * @return true quand FT_HARNESS_SCRIPT est défini. Un scénario illisible arrête le jeu.
+ */
+bool ft_harness_is_active(void);
+
+/**
+ * @brief Remplace l'horloge du jeu : chaque appel avance d'un tick.
+ * @return Temps en millisecondes, tick × FT_HARNESS_TICK_MILLISECONDS.
+ * @note Au tick de fin du scénario, écrit la trace et termine le processus.
+ */
+long ft_harness_read_clock_ms(void);
+
+/**
+ * @brief Donne la prochaine touche du scénario due au tick courant.
+ * @param key_code Code DirectInput (DIK_*) de la touche.
+ * @param is_pressed true pour un appui, false pour un relâchement.
+ * @param timestamp_ms Horodatage de l'événement (horloge du harnais).
+ * @param sequence Numéro d'ordre de l'événement, à partir de 1.
+ * @return false quand aucune touche n'est due.
+ */
+bool ft_harness_pop_key_event(uint8_t *key_code, bool *is_pressed, uint32_t *timestamp_ms,
+                              uint32_t *sequence);
+
+/**
+ * @brief Retient la palette envoyée à l'écran.
+ * @param rgb 256 couleurs, 3 octets (rouge, vert, bleu) chacune.
+ */
+void ft_harness_record_palette(const uint8_t *rgb);
+
+/**
+ * @brief Ajoute à la trace une image copiée vers l'écran, et l'enregistre si le scénario le demande.
+ * @param pixels Premier pixel (indices de palette).
+ * @param pitch Octets d'une ligne à la suivante.
+ * @param width Largeur en pixels.
+ * @param height Hauteur en pixels.
+ */
+void ft_harness_capture_frame(const uint8_t *pixels, int pitch, int width, int height);
+
+/**
+ * @brief Relève l'état de la course ; fourni par le jeu (legacy/game/harness_probe.c).
+ * @param state Rempli entièrement ; car_count vaut 0 hors course.
+ */
+void ft_harness_probe_read_race_state(FtHarnessRaceState *state);
+
+#endif /* FT_HARNESS_H */

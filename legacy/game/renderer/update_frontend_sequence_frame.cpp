@@ -8,6 +8,7 @@
  */
 
 #include <stdlib.h>
+#include "renderer/software_render_parameters.h"
 #include <string.h>
 
 /* Compiled as C++ for operator new and delete (0x004695E0, 0x004695F0,
@@ -285,7 +286,7 @@ void InitializeMenuSceneResources(void)
     PresentSoftwareFramebuffer();
     InitializeWorldSpatialIndex(0x7d0, 0x7d0, 0xb);
     *(FtAddress32 *)(uintptr_t)(g_FtMainRenderStateAddress + 0x3c) = 0;
-    g_FtSoftwareRenderWorkspaceA = g_FtSoftwareFramebufferByOffset4BE840;
+    g_FtSoftwareRenderParameters.workspace_a = g_FtSoftwareFramebufferByOffset4BE840;
 
     entry_offset = g_FtDisplayModeIndexByOffset4BE730 << 3;
     InitializeSoftwareRasterizer(

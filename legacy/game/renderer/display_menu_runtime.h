@@ -1,6 +1,7 @@
 #ifndef FUNTRACKS_DISPLAY_MENU_RUNTIME_H
 #define FUNTRACKS_DISPLAY_MENU_RUNTIME_H
 #include "base_types.h"
+#include "renderer/software_render_parameters.h"
 #include "audio/audio.h"
 #include "application/record_bank_initialization.h"
 typedef struct FtDisplayMenuRuntimeDimensions {
@@ -267,7 +268,6 @@ extern void InitializeWorldSpatialIndex(
     long record_stride);
 extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
 extern FtAddress32 g_FtObservedAbsoluteData_005C80A8;
-extern FtAddress32 g_FtSoftwareRenderWorkspaceA;
 extern FtAddress32 g_FtMenuWorldObjectRecords;
 extern void InitializeSoftwareRasterizerRegisterKernel(unsigned long width, unsigned long height, FtAddress32 context);
 void InitializeMenuSceneResources(void);

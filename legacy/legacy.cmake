@@ -23,6 +23,7 @@ function(ft_legacy_target target)
     # pas l'attribut d'import de la CRT en DLL.
     set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
     target_include_directories(${target} PRIVATE
+        ${PROJECT_SOURCE_DIR}
         ${PROJECT_SOURCE_DIR}/legacy
         ${PROJECT_SOURCE_DIR}/legacy/common
         ${PROJECT_SOURCE_DIR}/legacy/game
@@ -35,19 +36,28 @@ function(ft_legacy_target target)
         $<$<COMPILE_LANGUAGE:ASM_MASM>:/safeseh>)
 endfunction()
 
+add_library(ft_harness STATIC ${PROJECT_SOURCE_DIR}/tests/harness/ft_harness.c)
+target_include_directories(ft_harness PUBLIC ${PROJECT_SOURCE_DIR})
+target_compile_definitions(ft_harness PRIVATE _CRT_SECURE_NO_WARNINGS)
+set_property(TARGET ft_harness PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
+ft_set_warnings(ft_harness)
+
 foreach(part WORLD RASTER ENGINE)
     string(TOLOWER ${part} name)
     add_library(ft_legacy_${name} STATIC ${FT_LEGACY_${part}_SOURCES})
     ft_legacy_target(ft_legacy_${name})
 endforeach()
 
-add_executable(fun_tracks_legacy WIN32 ${FT_LEGACY_GAME_SOURCES})
+add_executable(fun_tracks_legacy WIN32 ${FT_LEGACY_GAME_SOURCES}
+    ${PROJECT_SOURCE_DIR}/legacy/game/harness_probe.c)
 ft_legacy_target(fun_tracks_legacy)
 if(FT_RESOURCE_FILE)
     target_sources(fun_tracks_legacy PRIVATE ${FT_RESOURCE_FILE})
 endif()
+# Le harnais de comparaison (tests/harness) est lié au jeu ; il ne s'active qu'avec FT_HARNESS_SCRIPT.
 target_link_libraries(fun_tracks_legacy PRIVATE
-    ft_legacy_world ft_legacy_raster ft_legacy_engine
+    ft_legacy_world ft_legacy_raster ft_legacy_engine ft_harness
     kernel32 user32 gdi32 winmm ddraw dsound dinput8 dxguid)
 # Base fixe et pas de DEP : le code de 1997 n'a été testé qu'ainsi (à revoir à l'étape 3).
-target_link_options(fun_tracks_legacy PRIVATE /SAFESEH:NO /DYNAMICBASE:NO /NXCOMPAT:NO)
+target_link_options(fun_tracks_legacy PRIVATE /SAFESEH:NO /DYNAMICBASE:NO /NXCOMPAT:NO
+    /MAP:$<TARGET_FILE_DIR:fun_tracks_legacy>/fun_tracks_legacy.map)

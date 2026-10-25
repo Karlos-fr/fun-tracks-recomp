@@ -4,8 +4,11 @@
 #   windows-x64  build complet 64 bits
 #   core-check   cœur du jeu seul, en-têtes Windows et DirectX interdits
 #   noms         tools/check_names.ps1
+#   harnais      scénario single_race rejoué et comparé à sa référence (tests/harness), si le
+#                dossier du jeu est donné par -GameDir ou la variable FT_GAME_DIR
 # Le build Linux du cœur tourne sur GitHub Actions (.github/workflows/linux-core.yml).
 # Code de sortie : 0 si tout passe, 1 sinon.
+param([string]$GameDir = $env:FT_GAME_DIR)
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
@@ -27,6 +30,21 @@ foreach ($preset in 'windows-x86', 'windows-x64', 'core-check') {
 $exe = Join-Path $root 'build/windows-x86/Release/fun_tracks.exe'
 if (Test-Path $exe) {
     Write-Output "== lancement : $(& $exe)"
+}
+
+Write-Output '== harnais'
+if ($GameDir -and (Test-Path $GameDir) -and (Test-Path $exe)) {
+    $env:PYTHONIOENCODING = 'utf-8'
+    [Console]::OutputEncoding = [Text.Encoding]::UTF8
+    $harness = Join-Path $root 'tests/harness'
+    $output = Join-Path $root 'build/harness/single_race'
+    python (Join-Path $harness 'run_scenario.py') (Join-Path $harness 'scenarios/single_race.txt') `
+        --game $GameDir --output $output `
+        --recomp (Join-Path $root 'build/windows-x86/Release/fun_tracks_legacy.exe') `
+        --baseline (Join-Path $harness 'baselines/single_race.txt') | Select-Object -Last 2 | ForEach-Object { "  $_" }
+    if ($LASTEXITCODE -ne 0) { $failed += 'harnais' }
+} else {
+    Write-Output '  ignoré : dossier du jeu absent (-GameDir ou FT_GAME_DIR)'
 }
 
 Write-Output '== noms'

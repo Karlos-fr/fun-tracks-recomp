@@ -8,6 +8,7 @@
 #include "base_types.h"
 #include "reconstruction/absolute_symbols.h"
 #include "platform/directinput_backend.h"
+#include "tests/harness/ft_harness.h"
 
 #include <string.h>
 
@@ -20,7 +21,7 @@ typedef struct FtDirectInputDeviceData {
     unsigned long data;
     unsigned long timestamp;
     unsigned long sequence;
-    /* DirectInput 8 : donnée d'application ajoutée (20 octets au lieu des 16 de DirectInput 5). */
+    /* DirectInput 8 : donnÃ©e d'application ajoutÃ©e (20 octets au lieu des 16 de DirectInput 5). */
     uintptr_t application_data;
 } FtDirectInputDeviceData;
 
@@ -64,8 +65,8 @@ typedef void (FT_STDCALL *FtInputTimerCallback)(
 typedef void (*FtKeyboardEventHook)(unsigned long pressed, unsigned long key_code);
 typedef void (*FtInputPollHook)(void);
 
-/* DirectInput 8 (SDK Windows actuel) à la place de DirectInputCreateA de DirectInput 5 : les méthodes
- * utilisées ont la même place dans IDirectInput8A et IDirectInputDevice8A. */
+/* DirectInput 8 (SDK Windows actuel) Ã  la place de DirectInputCreateA de DirectInput 5 : les mÃ©thodes
+ * utilisÃ©es ont la mÃªme place dans IDirectInput8A et IDirectInputDevice8A. */
 extern long FT_STDCALL DirectInput8Create(
     FtAddress32 instance, unsigned long version, const void *interface_id, FtAddress32 *output,
     FtAddress32 outer);
@@ -295,6 +296,28 @@ long ReinitializeDirectInput(void)
     return 1;
 }
 
+/* Harnais (Ã©tape 2) : remplace GetDeviceData par les touches du scÃ©nario dues Ã  ce tick. */
+static long read_harness_key_events(FtDirectInputDeviceData *events, unsigned long *event_count)
+{
+    unsigned long count = 0;
+    uint8_t key_code;
+    bool is_pressed;
+    uint32_t timestamp_ms;
+    uint32_t sequence;
+
+    while (count < *event_count &&
+           ft_harness_pop_key_event(&key_code, &is_pressed, &timestamp_ms, &sequence)) {
+        events[count].offset = key_code;
+        events[count].data = is_pressed ? 0x80u : 0u;
+        events[count].timestamp = timestamp_ms;
+        events[count].sequence = sequence;
+        events[count].application_data = 0;
+        ++count;
+    }
+    *event_count = count;
+    return 0;
+}
+
 // FUNCTION: FUNWIN 0x00456020
 void PollDirectInputEvents(void)
 {
@@ -326,8 +349,11 @@ void PollDirectInputEvents(void)
         ++index;
     }
 
-    result = FT_DIRECTINPUT_DEVICE(g_FtKeyboardDirectInputDevice)->get_device_data_28(
-        g_FtKeyboardDirectInputDevice, sizeof(FtDirectInputDeviceData), events, &event_count, 0);
+    if (ft_harness_is_active())
+        result = read_harness_key_events(events, &event_count);
+    else
+        result = FT_DIRECTINPUT_DEVICE(g_FtKeyboardDirectInputDevice)->get_device_data_28(
+            g_FtKeyboardDirectInputDevice, sizeof(FtDirectInputDeviceData), events, &event_count, 0);
 
     if (result == FT_DIERR_INPUT_LOST) {
         g_FtKeyboardDirectInputAcquired = 0;

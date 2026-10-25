@@ -4,6 +4,7 @@
 #define FUNTRACKS_RACE_PRESENTATION_H
 
 #include "base_types.h"
+#include "renderer/software_render_parameters.h"
 #include "simulation/car.h"
 
 /* Proven partial views; functional grouping does not prove an object boundary. */
@@ -218,14 +219,6 @@ extern int32_t g_FtGamePaused;
 extern long g_FtCdTrackSelectionByOffset527F6C;
 extern unsigned char g_FtObservedAbsoluteData_00497CE8[752];
 extern FtCarSoundReferencePartial g_FtCarSoundTrackReferences[21];
-extern FtAddress32 g_FtRenderWorldRecordPoolBase;
-extern FtAddress32 g_FtSoftwareRenderWorkspaceA;
-extern FtAddress32 g_FtSoftwareRenderWorkspaceB;
-extern FtAddress32 g_FtRenderLevelShadowData;
-extern int32_t g_FtSoftwareRenderViewportLeft;
-extern int32_t g_FtSoftwareRenderViewportTop;
-extern int32_t g_FtSoftwareRenderViewportRight;
-extern int32_t g_FtSoftwareRenderViewportBottom;
 extern uint8_t g_FtObservedAbsoluteData_00525E18[40];
 extern int32_t g_FtRaceRenderConfigurationGroup;
 extern uint8_t g_FtObservedAbsoluteData_00527F40[44];

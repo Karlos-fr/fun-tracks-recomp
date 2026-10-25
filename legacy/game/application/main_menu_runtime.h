@@ -4,6 +4,7 @@
  * process_main_menu_input_and_state.c, update_and_render_main_menu.c and
  * render_main_menu_screen.c. */
 #include "base_types.h"
+#include "renderer/software_render_parameters.h"
 #include "application/record_bank_initialization.h"
 #include "application/menu_object_records.h"
 int ProcessMainMenuInputAndState(unsigned char input_code, signed char command);
@@ -202,12 +203,6 @@ extern int32_t g_FtSystemFontHandles[8];
 extern char g_FtRaceResultTimeTextBuffer[32];
 extern FtAddress32 g_FtKeyboardCheatCodeTable[7];
 extern int32_t g_FtKeyboardCheatToggleFlags[10];
-extern FtAddress32 g_FtSoftwareRenderWorkspaceA;
-extern FtAddress32 g_FtSoftwareRenderWorkspaceB;
-extern int32_t g_FtSoftwareRenderViewportLeft;
-extern int32_t g_FtSoftwareRenderViewportTop;
-extern int32_t g_FtSoftwareRenderViewportRight;
-extern int32_t g_FtSoftwareRenderViewportBottom;
 extern int32_t g_FtRendererClipMaximumXFixed;
 extern int32_t g_FtRenderSequenceRecordIndex;
 extern FtAddress32 g_FtRenderSequenceRecordTable;
@@ -227,8 +222,6 @@ extern void (__cdecl *g_FtRendererDefaultTransitionCallbacks[5])(long unused, un
 extern uint8_t g_FtRendererDefaultAuxiliaryTable[256];
 extern int16_t g_FtRendererDefaultTransitions[25][32];
 extern FtAddress32 g_FtWorldRecordPoolBase;
-extern FtAddress32 g_FtRenderWorldRecordPoolBase;
-extern FtAddress32 g_FtRenderLevelShadowData;
 extern FtAddress32 g_FtMenuWorldObjectRecords;
 extern FtAddress32 g_FtMainRenderStateAddress;
 extern FtAddress32 g_FtWorldDwordPool1500;

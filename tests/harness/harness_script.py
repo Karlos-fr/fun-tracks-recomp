@@ -1,0 +1,118 @@
+"""Lecture des scénarios du harnais et format commun des traces.
+
+Un scénario est un fichier texte, une commande par ligne, repérée par son numéro de tick (un tick
+= une lecture de l'horloge du jeu, soit une image de la boucle principale) :
+
+    # commentaire
+    120 press RETURN      touche enfoncée, livrée à la prochaine lecture du clavier
+    124 release RETURN    touche relâchée
+    600 image             enregistrer l'image affichée au premier tick >= 600
+    2400 end              arrêter le jeu à ce tick
+
+Le module C (ft_harness.c) lit le même format ; les deux tables de touches doivent rester égales.
+"""
+from __future__ import annotations
+
+import dataclasses
+import pathlib
+import struct
+import zlib
+
+# Durée d'un tick en millisecondes : 28 ms donnent 1,008 unité d'horloge du jeu (1/36 s), donc
+# une avance de la simulation à chaque image.
+TICK_MILLISECONDS = 28
+
+# Codes DirectInput (DIK_*) des touches utiles au jeu.
+KEY_CODES = {
+    "ESCAPE": 0x01, "1": 0x02, "2": 0x03, "3": 0x04, "4": 0x05, "5": 0x06, "6": 0x07, "7": 0x08,
+    "8": 0x09, "9": 0x0A, "0": 0x0B, "BACKSPACE": 0x0E, "TAB": 0x0F,
+    "Q": 0x10, "W": 0x11, "E": 0x12, "R": 0x13, "T": 0x14, "Y": 0x15, "U": 0x16, "I": 0x17,
+    "O": 0x18, "P": 0x19, "RETURN": 0x1C, "LCONTROL": 0x1D, "A": 0x1E, "S": 0x1F, "D": 0x20,
+    "F": 0x21, "G": 0x22, "H": 0x23, "J": 0x24, "K": 0x25, "L": 0x26, "LSHIFT": 0x2A, "Z": 0x2C,
+    "X": 0x2D, "C": 0x2E, "V": 0x2F, "B": 0x30, "N": 0x31, "M": 0x32, "RSHIFT": 0x36,
+    "SPACE": 0x39, "F1": 0x3B, "F2": 0x3C, "F3": 0x3D, "F4": 0x3E, "F5": 0x3F, "F6": 0x40,
+    "F7": 0x41, "F8": 0x42, "F9": 0x43, "F10": 0x44, "UP": 0xC8, "LEFT": 0xCB, "RIGHT": 0xCD,
+    "DOWN": 0xD0,
+}
+
+TRACE_HEADER = "# fun-tracks-harness 1"
+
+
+@dataclasses.dataclass
+class KeyEvent:
+    tick: int
+    code: int
+    is_pressed: bool
+
+
+@dataclasses.dataclass
+class Scenario:
+    key_events: list[KeyEvent]
+    image_ticks: list[int]
+    end_tick: int
+
+
+def load_scenario(path: pathlib.Path) -> Scenario:
+    key_events: list[KeyEvent] = []
+    image_ticks: list[int] = []
+    end_tick = None
+    for number, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        words = raw.split("#", 1)[0].split()
+        if not words:
+            continue
+        tick = int(words[0])
+        command = words[1] if len(words) > 1 else ""
+        if command in ("press", "release") and len(words) == 3 and words[2] in KEY_CODES:
+            key_events.append(KeyEvent(tick, KEY_CODES[words[2]], command == "press"))
+        elif command == "image" and len(words) == 2:
+            image_ticks.append(tick)
+        elif command == "end" and len(words) == 2:
+            end_tick = tick
+        else:
+            raise ValueError(f"{path}:{number}: commande inconnue : {raw.strip()}")
+    if end_tick is None:
+        raise ValueError(f"{path}: commande « end » absente")
+    key_events.sort(key=lambda event: event.tick)
+    return Scenario(key_events, sorted(image_ticks), end_tick)
+
+
+def double_bits(value: bytes) -> str:
+    """Les 8 octets d'un double en hexadécimal (comparaison exacte des flottants)."""
+    return f"{struct.unpack('<Q', value)[0]:016x}"
+
+
+def visible_image_crc(pixels: bytes, palette: bytes) -> int:
+    """CRC-32 de l'image telle qu'elle s'affiche : plan rouge, puis vert, puis bleu.
+
+    Deux images aux indices différents mais aux mêmes couleurs ont la même somme : par exemple
+    une image de mémoire non initialisée montrée sous une palette uniforme (fondu au blanc).
+    """
+    crc = 0
+    for channel in range(3):
+        crc = zlib.crc32(pixels.translate(palette[channel::3]), crc)
+    return crc
+
+
+def format_frame_line(frame: int, tick: int, pixels: bytes, palette: bytes, width: int,
+                      height: int, race_seconds: bytes, cars: list[bytes]) -> str:
+    """Une ligne de trace ; ft_harness.c écrit exactement la même."""
+    parts = [f"frame {frame} tick {tick} image {visible_image_crc(pixels, palette):08x}",
+             f"palette {zlib.crc32(palette):08x} size {width}x{height}",
+             f"race {double_bits(race_seconds)} cars {len(cars)}"]
+    for car in cars:
+        parts.append(" ".join(double_bits(car[offset:offset + 8]) for offset in (0, 8, 16)))
+    return " ".join(parts)
+
+
+def write_bmp(path: pathlib.Path, pixels: bytes, palette: bytes, width: int, height: int) -> None:
+    """Image 8 bits avec sa palette (RGB sur 768 octets), lignes de haut en bas."""
+    row = (width + 3) & ~3
+    header_size = 14 + 40 + 1024
+    out = bytearray(b"BM" + struct.pack("<IHHI", header_size + row * height, 0, 0, header_size))
+    out += struct.pack("<IiiHHIIiiII", 40, width, -height, 1, 8, 0, row * height, 0, 0, 256, 0)
+    for index in range(256):
+        red, green, blue = palette[index * 3:index * 3 + 3]
+        out += bytes((blue, green, red, 0))
+    for y in range(height):
+        out += pixels[y * width:(y + 1) * width] + bytes(row - width)
+    path.write_bytes(bytes(out))
