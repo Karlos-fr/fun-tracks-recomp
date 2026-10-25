@@ -306,8 +306,9 @@ int32_t __cdecl ft_platform_initialize_direct_draw_display(void)
 
 static __inline void ReleaseComInterfaceReinit(FtAddress32 interface_ptr)
 {
-    (*(FtIUnknownReleaseFnReinit *)(uintptr_t)(
-        *(FtAddress32 *)(uintptr_t)interface_ptr + 0x08u))(interface_ptr);
+    IUnknown *unknown = (IUnknown *)(uintptr_t)interface_ptr;
+
+    unknown->lpVtbl->Release(unknown);
 }
 
 static __inline void MarkDirectDrawDisplayRecordReinit(FtGraphicsSurfaceRecord *record)
@@ -359,9 +360,8 @@ int32_t ft_platform_reinitialize_direct_draw_display_resources(void)
     ft_render_initialize_direct_draw_surface_record_pools();
 
     if (g_app_fullscreen_graphics_mode_enabled != 0) {
-        if ((*(FtSetDisplayModeFn *)(uintptr_t)(
-                *(FtAddress32 *)(uintptr_t)g_direct_draw_interface + 0x54u))(
-                g_direct_draw_interface,
+        if (IDirectDraw_SetDisplayMode(
+                (LPDIRECTDRAW)(uintptr_t)g_direct_draw_interface,
                 g_graphics_width,
                 g_graphics_height,
                 g_graphics_color_depth) != 0) {
@@ -378,9 +378,8 @@ int32_t ft_platform_reinitialize_direct_draw_display_resources(void)
         description.ddsCaps.dwCaps = DDSCAPS_PRIMARYSURFACE |
             DDSCAPS_FLIP | DDSCAPS_COMPLEX;
 
-        if ((*(FtCreateSurfaceFn *)(uintptr_t)(
-                *(FtAddress32 *)(uintptr_t)g_direct_draw_interface + 0x18u))(
-                g_direct_draw_interface,
+        if (IDirectDraw_CreateSurface(
+                (LPDIRECTDRAW)(uintptr_t)g_direct_draw_interface,
                 &description,
                 (LPDIRECTDRAWSURFACE *)&FT_DDRAW_PRIMARY_RECORD->surface,
                 NULL) != 0) {
@@ -454,9 +453,8 @@ int32_t ft_platform_reinitialize_direct_draw_display_resources(void)
         } while ((uint8_t *)entry <
             g_direct_draw_default_palette_entries + 1024);
 
-        if ((*(FtCreatePaletteFn *)(uintptr_t)(
-                *(FtAddress32 *)(uintptr_t)g_direct_draw_interface + 0x14u))(
-                g_direct_draw_interface,
+        if (IDirectDraw_CreatePalette(
+                (LPDIRECTDRAW)(uintptr_t)g_direct_draw_interface,
                 DDPCAPS_8BIT | DDPCAPS_ALLOW256,
                 (PALETTEENTRY *)g_direct_draw_default_palette_entries,
                 (LPDIRECTDRAWPALETTE *)&g_direct_draw_palette_interface,
@@ -464,10 +462,9 @@ int32_t ft_platform_reinitialize_direct_draw_display_resources(void)
             return 0;
         }
 
-        if ((*(FtSetPaletteFn *)(uintptr_t)(
-                *(FtAddress32 *)(uintptr_t)FT_DDRAW_PRIMARY + 0x7Cu))(
-                (FtAddress32)(uintptr_t)FT_DDRAW_PRIMARY,
-                g_direct_draw_palette_interface) != 0) {
+        if (IDirectDrawSurface_SetPalette(
+                FT_DDRAW_PRIMARY,
+                (LPDIRECTDRAWPALETTE)(uintptr_t)g_direct_draw_palette_interface) != 0) {
             return 0;
         }
     }
@@ -496,8 +493,9 @@ int32_t ft_platform_reinitialize_direct_draw_display_resources(void)
 
 static __inline void ReleaseComInterfaceShutdown(FtAddress32 interface_ptr)
 {
-    (*(FtIUnknownReleaseFnShutdown *)(uintptr_t)(
-        *(FtAddress32 *)(uintptr_t)interface_ptr + 0x08u))(interface_ptr);
+    IUnknown *unknown = (IUnknown *)(uintptr_t)interface_ptr;
+
+    unknown->lpVtbl->Release(unknown);
 }
 
 /* Origine : 0x0045C190 ShutdownDirectDrawInterfaces. */
@@ -597,14 +595,13 @@ int32_t ft_platform_blit_direct_draw_surface_record_fast(
     source_rect.bottom = source_top + source_height;
 
     destination_surface = destination->surface;
-    return (*(FtDirectDrawBltFastMethodBlt *)(uintptr_t)(
-        *(FtAddress32 *)(uintptr_t)destination_surface + 0x1Cu))(
-            destination_surface,
+    return IDirectDrawSurface_BltFast(
+            (LPDIRECTDRAWSURFACE)(uintptr_t)destination_surface,
             destination_x,
             destination_y,
-            source->surface,
-            &source_rect,
-            0x10u) == 0;
+            (LPDIRECTDRAWSURFACE)(uintptr_t)source->surface,
+            (LPRECT)&source_rect,
+            DDBLTFAST_WAIT) == 0;
 }
 
 /* Origine : 0x0045C300 CopyDirectDrawSurfacePixels. */
@@ -843,20 +840,18 @@ int32_t ft_platform_flip_primary_direct_draw_surface_to_back_buffer(
     }
 
     surface = record->surface;
-    (*(FtDirectDrawGetCapsMethodFlip *)(uintptr_t)(
-        *(FtAddress32 *)(uintptr_t)surface + 0x38u))(surface, &caps);
-    if ((caps & 0x10u) == 0) {
+    IDirectDrawSurface_GetCaps((LPDIRECTDRAWSURFACE)(uintptr_t)surface, (LPDDSCAPS)&caps);
+    if ((caps & DDSCAPS_FLIP) == 0) {
         return 0;
     }
 
     do {
         surface = record->surface;
-        result = (*(FtDirectDrawFlipMethodFlip *)(uintptr_t)(
-            *(FtAddress32 *)(uintptr_t)g_graphics_surface_records.primary.surface + 0x2Cu))(
-                g_graphics_surface_records.primary.surface,
-                surface,
+        result = IDirectDrawSurface_Flip(
+                (LPDIRECTDRAWSURFACE)(uintptr_t)g_graphics_surface_records.primary.surface,
+                (LPDIRECTDRAWSURFACE)(uintptr_t)surface,
                 0);
-    } while (result == (int32_t)0x8876021Cu);
+    } while (result == (int32_t)DDERR_WASSTILLDRAWING);
 
     return result == 0;
 }
@@ -899,44 +894,38 @@ int32_t ft_platform_lock_direct_draw_surface_record(
             return 1;
         }
         surface_address = &record->surface;
-        if ((*(FtDirectDrawSurfaceUnlockMethodLock *)(uintptr_t)(
-                *(FtAddress32 *)(uintptr_t)*surface_address + 0x80u))(
-                *surface_address, surface_address) != 0) {
+        if (IDirectDrawSurface_Unlock(
+                (LPDIRECTDRAWSURFACE)(uintptr_t)*surface_address, (LPVOID)surface_address) != 0) {
             return 0;
         }
         record->lock_mode = 0;
     }
 
     surface = record->surface;
-    result = (*(FtDirectDrawSurfaceMethodLock *)(uintptr_t)(
-        *(FtAddress32 *)(uintptr_t)surface + 0x60u))(surface);
-    if (result == (int32_t)0x887601C2u) {
+    result = IDirectDrawSurface_IsLost((LPDIRECTDRAWSURFACE)(uintptr_t)surface);
+    if (result == (int32_t)DDERR_SURFACELOST) {
         surface = record->surface;
-        (*(FtDirectDrawSurfaceMethodLock *)(uintptr_t)(
-            *(FtAddress32 *)(uintptr_t)surface + 0x6Cu))(surface);
+        IDirectDrawSurface_Restore((LPDIRECTDRAWSURFACE)(uintptr_t)surface);
         record->restore_pending = 1;
     }
 
     description.dwSize = sizeof(description);
     if (lock_mode == 1) {
         surface = record->surface;
-        result = (*(FtDirectDrawSurfaceLockMethodLock *)(uintptr_t)(
-            *(FtAddress32 *)(uintptr_t)surface + 0x64u))(
-                surface, 0, &description, 0x11u, 0);
+        result = IDirectDrawSurface_Lock((LPDIRECTDRAWSURFACE)(uintptr_t)surface,
+                NULL, &description, DDLOCK_WAIT | DDLOCK_READONLY, NULL);
         record->lock_address = (FtAddress32)(uintptr_t)description.lpSurface;
         record->pixels = 0;
     } else if (lock_mode == 2) {
         surface = record->surface;
-        result = (*(FtDirectDrawSurfaceLockMethodLock *)(uintptr_t)(
-            *(FtAddress32 *)(uintptr_t)surface + 0x64u))(
-                surface, 0, &description, 0x01u, 0);
+        result = IDirectDrawSurface_Lock((LPDIRECTDRAWSURFACE)(uintptr_t)surface,
+                NULL, &description, DDLOCK_WAIT, NULL);
         record->lock_address = (FtAddress32)(uintptr_t)description.lpSurface;
         record->pixels = (FtAddress32)(uintptr_t)description.lpSurface;
     } else if (lock_mode == 3) {
         surface = record->surface;
-        result = (*(FtDirectDrawSurfaceLockMethodLock *)(uintptr_t)(
-            *(FtAddress32 *)(uintptr_t)surface + 0x64u))(
-                surface, 0, &description, 0x21u, 0);
+        result = IDirectDrawSurface_Lock((LPDIRECTDRAWSURFACE)(uintptr_t)surface,
+                NULL, &description, DDLOCK_WAIT | DDLOCK_WRITEONLY, NULL);
         record->lock_address = 0;
         record->pixels = (FtAddress32)(uintptr_t)description.lpSurface;
     } else {
@@ -979,9 +968,8 @@ int32_t ft_platform_unlock_direct_draw_surface_record(
         return 1;
     }
 
-    if ((*(FtDirectDrawSurfaceUnlockFnUnlock *)(uintptr_t)(
-            *(FtAddress32 *)(uintptr_t)record->surface + 0x80u))(
-            record->surface, &record->surface) != 0) {
+    if (IDirectDrawSurface_Unlock(
+            (LPDIRECTDRAWSURFACE)(uintptr_t)record->surface, (LPVOID)&record->surface) != 0) {
         return 0;
     }
 
@@ -1030,13 +1018,12 @@ int32_t ft_platform_upload_rgb_palette_to_direct_draw(const uint8_t *source_rgb)
         destination[-2] = source[-1];
     } while (destination < FT_DIRECTDRAW_PALETTE_ENTRIES + 1024);
 
-    return (*(FtDirectDrawPaletteSetEntriesFnUpload *)(uintptr_t)(
-        *(FtAddress32 *)(uintptr_t)FT_DIRECTDRAW_PALETTE + 0x18u))(
-            FT_DIRECTDRAW_PALETTE,
+    return IDirectDrawPalette_SetEntries(
+            (LPDIRECTDRAWPALETTE)(uintptr_t)FT_DIRECTDRAW_PALETTE,
             0u,
             0u,
             256u,
-            FT_DIRECTDRAW_PALETTE_ENTRIES) == 0;
+            (LPPALETTEENTRY)FT_DIRECTDRAW_PALETTE_ENTRIES) == 0;
 }
 
 

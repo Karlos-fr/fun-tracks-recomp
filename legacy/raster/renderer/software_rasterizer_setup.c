@@ -1,22 +1,18 @@
 #include "reconstruction/absolute_symbols.h"
 #include "reconstruction/kernel_workspaces.h"
 
-/* Data only. The initialization kernel that fills these tables
- * (0x0044F1A0) is assembler: it has no FPO record and the command
- * dispatcher follows it at an odd address with no fill, so both are one
- * section of software_rasterizer_command_dispatcher_asm.asm. The file of
- * origin of this data is not proven: it lies inside the assembler data
- * block 0x0049C9DC..0x004BA650. */
+/*
+ * Données seules. Le noyau d'initialisation qui remplit ces tables (ft_raster_initialize_kernels,
+ * 0x0044F1A0) est en assembleur, dans le même module que le répartiteur de commandes
+ * (software_rasterizer_command_dispatcher_asm.asm). Le fichier d'origine de ces données n'est pas
+ * établi : elles sont dans le bloc de données assembleur 0x0049C9DC-0x004BA650.
+ */
 
-/* Storage filled by the kernel. The width lives in kernel_workspaces.c
- * (g_raster_framebuffer_pitch); the height, the 600 scanline offsets and the
- * 15002 reciprocals follow it in the original .data section. */
-/* In the .data of the rasterizer assembly module (0x0049CA38). */
+/** Hauteur du tampon d'image du rasteriseur, en lignes (600 au plus). Origine : 0x0049CA38. */
 extern int32_t g_raster_framebuffer_height;
 
-/* In the .data of the rasterizer assembly module (0x0049CA3C). */
+/** Décalage en octets du début de chaque ligne (ligne * pas). Origine : 0x0049CA3C. */
 extern uint32_t g_raster_scanline_offsets[600];
 
-/* Entry i (1-based) holds floor(65536 / i) - 1; entry 0 is 65535. */
-/* In the .data of the rasterizer assembly module (0x0049D3A0). */
+/** Inverses : l'entrée i (à partir de 1) vaut floor(65536 / i) - 1 ; l'entrée 0 vaut 65535. Origine : 0x0049D3A0. */
 extern uint32_t g_raster_reciprocal_table[15002];

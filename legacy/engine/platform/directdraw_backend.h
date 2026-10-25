@@ -18,68 +18,12 @@
 
 struct FtDirectDrawInitialPalette { PALETTEENTRY entries[256]; };
 
-typedef int32_t (FT_STDCALL *FtIUnknownReleaseFnReinit)(FtAddress32 interface_ptr);
-
-typedef int32_t (FT_STDCALL *FtSetDisplayModeFn)(FtAddress32,int32_t,int32_t,int32_t);
-
-typedef int32_t (FT_STDCALL *FtCreateSurfaceFn)(FtAddress32,DDSURFACEDESC *,LPDIRECTDRAWSURFACE *,void *);
-
-typedef int32_t (FT_STDCALL *FtCreatePaletteFn)(FtAddress32,uint32_t,PALETTEENTRY *,LPDIRECTDRAWPALETTE *,void *);
-
-typedef int32_t (FT_STDCALL *FtSetPaletteFn)(FtAddress32,FtAddress32);
-
-typedef int32_t (FT_STDCALL *FtIUnknownReleaseFnShutdown)(FtAddress32 interface_ptr);
-
 typedef struct FtRect32Blt {
     int32_t left;
     int32_t top;
     int32_t right;
     int32_t bottom;
 } FtRect32Blt;
-
-typedef int32_t (FT_STDCALL *FtDirectDrawBltFastMethodBlt)(
-    FtAddress32 destination_surface,
-    int32_t destination_x,
-    int32_t destination_y,
-    FtAddress32 source_surface,
-    const FtRect32Blt *source_rect,
-    uint32_t flags);
-
-typedef int32_t (FT_STDCALL *FtDirectDrawGetCapsMethodFlip)(
-    FtAddress32 surface,
-    uint32_t *caps);
-
-typedef int32_t (FT_STDCALL *FtDirectDrawFlipMethodFlip)(
-    FtAddress32 surface,
-    FtAddress32 target,
-    uint32_t flags);
-
-typedef int32_t (FT_STDCALL *FtDirectDrawSurfaceMethodLock)(
-    FtAddress32 surface);
-
-typedef int32_t (FT_STDCALL *FtDirectDrawSurfaceUnlockMethodLock)(
-    FtAddress32 surface,
-    void *unlock_argument);
-
-typedef int32_t (FT_STDCALL *FtDirectDrawSurfaceLockMethodLock)(
-    FtAddress32 surface,
-    const void *rectangle,
-    DDSURFACEDESC *description,
-    uint32_t flags,
-    FtAddress32 event_handle);
-
-typedef int32_t (FT_STDCALL *FtDirectDrawSurfaceUnlockFnUnlock)(
-    FtAddress32 surface,
-    void *unlock_argument);
-
-typedef int32_t (FT_STDCALL *FtDirectDrawPaletteSetEntriesFnUpload)(
-    FtAddress32 palette,
-    uint32_t flags,
-    uint32_t first_entry,
-    uint32_t entry_count,
-    const uint8_t *entries);
-
-typedef int32_t (FT_STDCALL *FtDirectDrawSurfaceMethodRestore)(FtAddress32 surface);
 
 extern int32_t g_app_fullscreen_graphics_mode_enabled;
 extern FtAddress32 g_sound_window;
