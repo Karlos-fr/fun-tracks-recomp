@@ -257,7 +257,7 @@ void ft_render_rasterize_current_software_renderer_resource(void)
     /* Keep the coordinate pair together: MSVC 4.2 then retains Y in EDX
      * while masking X. The pair emits no additional stack storage.
      * Proof: reconstruction/historical/004574A0/summary.json. */
-    struct {
+    struct FtSoftwareRendererPosition {
         long x;
         long y;
     } position;

@@ -346,7 +346,7 @@ long ft_render_lft_text(
 {
     /* The saved alignment x and the last space conversion share the +0x14 slot.
      * A saved member preserves its original store and reloads. */
-    union {
+    union FtLftSavedX {
         long original_x;
         long scaled_width;
     } saved;
