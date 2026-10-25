@@ -110,21 +110,21 @@ void ft_sim_update_lightning_object(void *object_arg, int32_t index)
 
     runtime_offset = index << 5;
     *(int32_t *)(uintptr_t)(runtime_offset +
-        g_FtDynamicWorldOwnerSlotsByOffset54F994 + 4) = FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COARSE_COORDINATE(coordinate_x);
+        g_sim_dynamic_world_owner_slots + 4) = FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COARSE_COORDINATE(coordinate_x);
     *(int32_t *)(uintptr_t)(runtime_offset +
-        g_FtDynamicWorldOwnerSlotsByOffset54F994 + 8) = FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COARSE_COORDINATE(coordinate_y);
+        g_sim_dynamic_world_owner_slots + 8) = FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COARSE_COORDINATE(coordinate_y);
     *(int32_t *)(uintptr_t)(runtime_offset +
-        g_FtDynamicWorldOwnerSlotsByOffset54F994 + 12) = FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COARSE_COORDINATE(coordinate_z);
+        g_sim_dynamic_world_owner_slots + 12) = FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COARSE_COORDINATE(coordinate_z);
     *(int32_t *)(uintptr_t)(runtime_offset +
-        g_FtDynamicWorldOwnerSlotsByOffset54F994 + 16) =
+        g_sim_dynamic_world_owner_slots + 16) =
         (int32_t)(ft_math_draw_random_unit() * 50.0);
     *(int32_t *)(uintptr_t)(runtime_offset +
-        g_FtDynamicWorldOwnerSlotsByOffset54F994 + 20) =
+        g_sim_dynamic_world_owner_slots + 20) =
         (int32_t)(ft_math_draw_random_unit() * 3599.0);
     *(int32_t *)(uintptr_t)(runtime_offset +
-        g_FtDynamicWorldOwnerSlotsByOffset54F994 + 24) = 0;
+        g_sim_dynamic_world_owner_slots + 24) = 0;
 
-    runtime_record_address = g_FtDynamicWorldOwnerSlotsByOffset54F994 +
+    runtime_record_address = g_sim_dynamic_world_owner_slots +
         runtime_offset;
     runtime_record = (FtLightningRuntimeRecordPartial *)(uintptr_t)
         runtime_record_address;
@@ -180,7 +180,7 @@ void ft_sim_update_lightning_object(void *object_arg, int32_t index)
      * the original CMP operand order under MSVC 4.2. */
     index = *(int32_t *)&step_limit;
     if (current_step >= index) {
-        runtime_offset += g_FtDynamicWorldOwnerSlotsByOffset54F994;
+        runtime_offset += g_sim_dynamic_world_owner_slots;
         ft_scene_remove_world_spatial_object((void *)(uintptr_t)runtime_offset);
         *(int32_t *)object_arg = 0;
         g_race_is_lightning_flash = 0;

@@ -406,7 +406,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
             FT_CAR->flattened_frames = 0;
             FT_CAR->unused_cleared_at_start_c = 0;
             FT_CAR->lap_quarter = (long)(((double)(FT_CAR->start_track_segment + 4) /
-                (double)g_FtRaceParticipantCountByOffset5287F8) * FT_FOUR);
+                (double)g_sim_track_segment_count) * FT_FOUR);
             FT_CAR->unused_cleared_at_start_b = 0;
             FT_CAR->nearby_border_origin_x = 0.0;
             FT_CAR->nearby_border_origin_z = 0.0;
@@ -488,7 +488,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
                 special_bounds[30] = 7936;
                 special_bounds[31] = 37888;
                 special_bounds[32] = 0;
-                special_bounds[33] = g_FtWorldRenderWidthScaleByOffset552D80 * 50;
+                special_bounds[33] = g_race_view_width_scale * 50;
                 special_bounds[34] = (*(long *)(g_track_region_name + 0x1c)) * 50;
             }
             if (car_offset == 0) {

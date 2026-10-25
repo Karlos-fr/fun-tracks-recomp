@@ -91,7 +91,7 @@ extern FtAddress32 g_car_state_base;
 
 extern double g_sim_vehicle_tuning_table[];
 extern long g_sim_active_car_count;
-extern long g_FtRaceParticipantCountByOffset5287F8;
+extern long g_sim_track_segment_count;
 extern FtAddress32 g_race_participant_base;
 extern FtAddress32 g_FtWorkAllocationByOffset5C2DE8;
 extern FtAddress32 g_FtWorkAllocationByOffset5C2DEC;
@@ -235,7 +235,7 @@ long ft_track_load_track_triangle_data(void)
     g_FtWorkAllocationByOffset5C2F18 =
         (FtAddress32)(uintptr_t)calloc(3000, 4);
     g_FtWorkAllocationByOffset5C2DF4 =
-        (FtAddress32)(uintptr_t)calloc((unsigned long)g_FtRaceParticipantCountByOffset5287F8, 4);
+        (FtAddress32)(uintptr_t)calloc((unsigned long)g_sim_track_segment_count, 4);
 
     /* The original clears the pointer count here, before the cursor setup. */
     pointer_count = 0;
@@ -246,9 +246,9 @@ long ft_track_load_track_triangle_data(void)
     /* The placement is read again for the mesh after writing FT_TRANSLATION,
      * as in the original; retaining only the captured index loses that read. */
     model_index = FT_LONG_IN((*(FtAddress32 *)(g_track_region_name + 0x20)),
-        (g_FtRaceParticipantCountByOffset5287F8 - 1) * 24);
+        (g_sim_track_segment_count - 1) * 24);
     FT_TRANSLATION = g_sim_level_placements + model_index * 20 + 12;
-    FT_MESH = g_level_mesh_data + FT_LONG_IN(g_sim_level_placements, FT_LONG_IN((*(FtAddress32 *)(g_track_region_name + 0x20)), (g_FtRaceParticipantCountByOffset5287F8 - 1) * 24) * 20 + 4) * 4;
+    FT_MESH = g_level_mesh_data + FT_LONG_IN(g_sim_level_placements, FT_LONG_IN((*(FtAddress32 *)(g_track_region_name + 0x20)), (g_sim_track_segment_count - 1) * 24) * 20 + 4) * 4;
     FT_VERTEX_BASE = FT_MESH + 8;
     FT_MESH_TAIL = FT_MESH + FT_LONG_IN(FT_MESH,0) * 12 + 8;
     ft_track_build_track_triangle_connectivity_index();
@@ -274,7 +274,7 @@ long ft_track_load_track_triangle_data(void)
     ft_file_read_exact_file_slice_at_offset(FT_TRI_FILENAME, FT_BYTE_PTR(FT_TRI_BUFFER),
         g_FtObservedAbsoluteData_005C2DF8, 0);
     direction_index = 0;
-    if (g_FtRaceParticipantCountByOffset5287F8 > direction_index) {
+    if (g_sim_track_segment_count > direction_index) {
         row_offset = 0;
         do {
             vertex_offset = pointer_count * 4;
@@ -420,10 +420,10 @@ next_direction:
             direction_offset += 24;
             row_offset += 4;
             ++direction_index;
-        } while (g_FtRaceParticipantCountByOffset5287F8 > direction_index);
+        } while (g_sim_track_segment_count > direction_index);
     }
     direction_index = 0;
-    if (g_FtRaceParticipantCountByOffset5287F8 > direction_index) {
+    if (g_sim_track_segment_count > direction_index) {
         do {
             current = (FtTriangleLoadedRoad *)(uintptr_t)((FtAddress32 *)(uintptr_t)FT_ROWS[direction_index])[0];
             if (current->field_00 == 0) {
@@ -502,7 +502,7 @@ next_direction:
                     sin((double)current->angle_46) * 18.0);
             }
             ++direction_index;
-        } while (g_FtRaceParticipantCountByOffset5287F8 > direction_index);
+        } while (g_sim_track_segment_count > direction_index);
     }
     free(FT_BYTE_PTR(FT_TRI_BUFFER));
     free(FT_BYTE_PTR(FT_TRI_TABLE));
@@ -714,7 +714,7 @@ void ft_track_draw_debug_pixel_no_op(
  * Compiler profile: MSVC 4.2 /O2 /G5
  */
 
-extern long g_FtRaceParticipantCountByOffset5287F8;
+extern long g_sim_track_segment_count;
 extern FtAddress32 g_FtWorkAllocationByOffset5C2DF4;
 extern long g_app_selected_track_index;
 extern unsigned char g_FtObservedAbsoluteData_005C2F20[12];
@@ -748,10 +748,10 @@ void ft_track_find_next_valid_track_grid_entry(short entry_index, short side,
     /* The previous-index wrap and sign test use the low 16 bits. */
     short previous_entry;
 
-    if (entry_index >= g_FtRaceParticipantCountByOffset5287F8) {
-        entry_index -= (short)g_FtRaceParticipantCountByOffset5287F8;
+    if (entry_index >= g_sim_track_segment_count) {
+        entry_index -= (short)g_sim_track_segment_count;
     } else if (entry_index < 0) {
-        entry_index += (short)g_FtRaceParticipantCountByOffset5287F8;
+        entry_index += (short)g_sim_track_segment_count;
     }
 
     for (;;) {
@@ -773,10 +773,10 @@ void ft_track_find_next_valid_track_grid_entry(short entry_index, short side,
             break;
         }
         entry_index += step;
-        if (entry_index >= g_FtRaceParticipantCountByOffset5287F8) {
-            entry_index -= (short)g_FtRaceParticipantCountByOffset5287F8;
+        if (entry_index >= g_sim_track_segment_count) {
+            entry_index -= (short)g_sim_track_segment_count;
         } else if (entry_index < 0) {
-            entry_index += (short)g_FtRaceParticipantCountByOffset5287F8;
+            entry_index += (short)g_sim_track_segment_count;
         }
     }
 
@@ -861,7 +861,7 @@ void ft_track_dump_ai_environment_lists(long environment_count)
 extern FtAddress32 g_sim_level_placements;
 extern FtAddress32 g_level_mesh_data;
 extern FtAddress32 g_race_memory_arena;
-extern long g_FtRaceParticipantCountByOffset5287F8;
+extern long g_sim_track_segment_count;
 extern FtAddress32 ft_platform_allocate_from_memory_arena(FtAddress32 arena,unsigned long size);
 
 #define FT_BYTE_PTR(address) ((unsigned char *)(uintptr_t)(address))
@@ -1370,7 +1370,7 @@ long ft_track_build_track_surface_geometry(void)
     FT_DIRECTIONS[direction_count].reverse.placement = -1;
     FT_DIRECTIONS[direction_count].reverse.heading = -1.0;
     FT_RELEVANT_COUNT = traversal.relevant_count;
-    g_FtRaceParticipantCountByOffset5287F8 = direction_count+1;
+    g_sim_track_segment_count = direction_count+1;
     return 0;
 }
 #undef FT_BYTE_PTR

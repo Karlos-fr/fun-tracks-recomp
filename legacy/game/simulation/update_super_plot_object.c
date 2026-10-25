@@ -78,24 +78,24 @@ void ft_sim_update_super_plot_object(
         FT_SUPER_PLOT_OBJECT_UPDATE_SUPER_PLOT_BOUNDS[object_index].polygon_3_angle_64 = angle / 1024;
 
         ft_scene_initialize_spatial_object(
-            (*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994) + object_index * FT_SUPER_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_STRIDE,
+            (*(uint8_t * *)&g_sim_dynamic_world_owner_slots) + object_index * FT_SUPER_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_STRIDE,
             &FT_SUPER_PLOT_OBJECT_UPDATE_SUPER_PLOT_BOUNDS[object_index], 0, 200, 0, 0, 0);
     }
 
     /* The native owner alias preserves the six original SIB encodings.
      * Each field reloads the same owner-base global. */
     owner_offset = object_index * FT_SUPER_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_STRIDE;
-    ((FtSuperPlotObjectDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994))[object_index].position_x_04 =
+    ((FtSuperPlotObjectDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_sim_dynamic_world_owner_slots))[object_index].position_x_04 =
         state->position_x_04 / 1024;
-    ((FtSuperPlotObjectDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994))[object_index].position_y_08 =
+    ((FtSuperPlotObjectDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_sim_dynamic_world_owner_slots))[object_index].position_y_08 =
         state->position_y_08 / 1024;
-    ((FtSuperPlotObjectDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994))[object_index].position_z_0c =
+    ((FtSuperPlotObjectDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_sim_dynamic_world_owner_slots))[object_index].position_z_0c =
         state->position_z_0c / 1024;
-    ((FtSuperPlotObjectDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994))[object_index].orientation_x_10 =
+    ((FtSuperPlotObjectDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_sim_dynamic_world_owner_slots))[object_index].orientation_x_10 =
         state->orientation_x_30 / 1024;
-    ((FtSuperPlotObjectDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994))[object_index].orientation_y_14 =
+    ((FtSuperPlotObjectDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_sim_dynamic_world_owner_slots))[object_index].orientation_y_14 =
         state->orientation_y_34 / 1024;
-    ((FtSuperPlotObjectDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994))[object_index].orientation_z_18 =
+    ((FtSuperPlotObjectDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_sim_dynamic_world_owner_slots))[object_index].orientation_z_18 =
         state->orientation_z_38 / 1024;
 
     /* Form the mesh displacement before dividing the angle: MSVC 4.2
@@ -107,7 +107,7 @@ void ft_sim_update_super_plot_object(
     ((FtSuperPlotBoundsRecordPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->polygon_2_angle_58 = scaled_angle;
     ((FtSuperPlotBoundsRecordPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->polygon_3_angle_64 = scaled_angle;
 
-    owner_slot = (FtSuperPlotObjectDynamicWorldOwnerSlotPartial *)((*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994) + owner_offset);
+    owner_slot = (FtSuperPlotObjectDynamicWorldOwnerSlotPartial *)((*(uint8_t * *)&g_sim_dynamic_world_owner_slots) + owner_offset);
     if (owner_slot->angle_1c != 0) {
         if (ft_scene_move_world_object(owner_slot) != 0) {
             ft_diag_debug_log(FT_SUPER_PLOT_OBJECT_UPDATE_SUPER_PLOT_MOVE_ERROR);
@@ -140,7 +140,7 @@ void ft_sim_update_super_plot_object(
     if (state->lifetime_4c <= state->age_48) {
         /* Reload the owner base after movement calls and consume the offset
          * in the original ADD/PUSH, rather than a separate pointer temporary. */
-        owner_offset += (long)(*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994);
+        owner_offset += (long)(*(uint8_t * *)&g_sim_dynamic_world_owner_slots);
         ft_scene_remove_world_spatial_object((void *)owner_offset);
         state->type_00 = 0;
     }
@@ -424,7 +424,7 @@ void ft_sim_update_dynamic_world_object_type3(void *object_record, long object_i
         direction = ((FtSimCar *)(void *)car)->track_segment;
         magnitude = direction < 0 ? -direction : direction;
         /* The track base is reloaded in every arm in the original. */
-        if (magnitude + 2 < g_FtRaceParticipantCountByOffset5287F8) {
+        if (magnitude + 2 < g_sim_track_segment_count) {
             if (direction >= 0) {
                 heading = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_D42ED(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20))) + direction * 24, 0x34) - 1.5707963267949;
                 geometry_id = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_L42ED(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20))) + direction * 24, 0x30);

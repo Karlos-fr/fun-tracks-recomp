@@ -28,7 +28,7 @@
 void SpawnActiveCarDynamicEffects(void)
 {
 
-    /* Local order and 32-bit spellings preserve measured MSVC 4.2 codegen. */    FtSimSpriteEffectCommand *command;
+    /* Local order and 32-bit spellings preserve measured MSVC 4.2 codegen. */    FtSimSpriteParticle *command;
     double current_value;
     int active_index;
     int initial_gate;
@@ -72,23 +72,23 @@ void SpawnActiveCarDynamicEffects(void)
     command->horizontal_damping = scale_400;
 
     command->vertical_acceleration = 0;
-    command->spatial_record_value = 5;
+    command->resource_index = 5;
     command->animation_step = 0x3D;
-    command->width_scale = 0x19000;
+    command->size = 0x19000;
     command->animation_frames = FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_RESOURCE;
     command->animation_position = 0x1000;
-    command->width_step = 0x1000;
-    command->sprite_offset_x = -25;
+    command->size_step = 0x1000;
+    command->vertex_x = -25;
     /* The index is read again here, after the fixed stores: MSVC 4.2 then
      * loads it straight into the car-address register (original size). */
     car = &FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_STATE_BASE[g_app_active_race_participant_index];
     /* Fixed-command stores keep MSVC 4.2 from interleaving these writes
      * differently with the final car-address calculation. */
-    FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND->sprite_offset_y = -50;
-    FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND->sprite_offset_z = 22;
-    command->orientation_x = (long)(car->roll_rad * 572.957795130822);
-    command->orientation_y = (long)(car->heading_rad * 572.957795130822);
-    command->orientation_z = (long)(car->pitch_rad * 572.957795130822);
+    FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND->vertex_y = -50;
+    FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND->vertex_z = 22;
+    command->angle_x = (long)(car->roll_rad * 572.957795130822);
+    command->angle_y = (long)(car->heading_rad * 572.957795130822);
+    command->angle_z = (long)(car->pitch_rad * 572.957795130822);
     command->age = 0;
     command->lifetime = 50;
     ft_sim_insert_dynamic_world_object((const long *)command);
@@ -129,22 +129,22 @@ second_effect_path:
     command->horizontal_damping = scale_400;
 
     command->vertical_acceleration = 0;
-    command->spatial_record_value = 5;
+    command->resource_index = 5;
     command->animation_step = 0x3D;
-    command->width_scale = 0x19000;
+    command->size = 0x19000;
     command->animation_frames = FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_RESOURCE;
     command->animation_position = 0x1000;
-    command->width_step = 0x1000;
-    command->sprite_offset_x = -25;
+    command->size_step = 0x1000;
+    command->vertex_x = -25;
     /* The index is read again here, after the fixed stores: MSVC 4.2 then
      * loads it straight into the car-address register (original size). */
     car = &FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_STATE_BASE[g_app_active_race_participant_index];
     /* Same fixed-command stores as the first path. */
-    FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND->sprite_offset_y = -50;
-    FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND->sprite_offset_z = -22;
-    command->orientation_x = (long)(car->roll_rad * 572.957795130822);
-    command->orientation_y = (long)(car->heading_rad * 572.957795130822);
-    command->orientation_z = (long)(car->pitch_rad * 572.957795130822);
+    FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND->vertex_y = -50;
+    FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND->vertex_z = -22;
+    command->angle_x = (long)(car->roll_rad * 572.957795130822);
+    command->angle_y = (long)(car->heading_rad * 572.957795130822);
+    command->angle_z = (long)(car->pitch_rad * 572.957795130822);
     command->age = 0;
     command->lifetime = 50;
     ft_sim_insert_dynamic_world_object((const long *)command);

@@ -40,7 +40,7 @@ typedef struct FtDebugLogSwitches {
 extern FtDebugLogSwitches g_diag_debug_log_switches;
 
 /* Defined by world_scene.c (0x0049C9AC). */
-extern int32_t g_FtRendererModeFlag49C9AC;
+extern int32_t g_scene_texel_variants_disabled;
 
 /* Palette search tables 0x004BCD60-0x004BE55F (zero, filled at run time by
  * the palette routines). Not the palette file's data: its .data is the one
@@ -173,7 +173,7 @@ extern FtMenuItem g_menu_fr_player2_joystick_calibration_items[1];
 /* Defined by world_scene.c (0x0049C9A4). */
 
 /* Defined by world_scene.c (0x0049C9B4). */
-extern int32_t g_FtWorldState49C9B4;
+extern int32_t g_scene_memory_sample_frame;
 
 /* After the keyboard table (0x004BA658, 84 bytes): four zero bytes, then
  * the font module version text; referenced by no code, owner object unknown. */
@@ -277,7 +277,7 @@ typedef void (*FtRendererOpcodeHandler)(void);
 /* 26 small values after the opcode handler table; referenced by no
  * code, owner object unknown. */
 /* Defined by world_scene.c (0x0049C938). */
-extern long g_FtObservedAbsoluteData_0049C938[26];
+extern long g_scene_opcode_command_dwords[26];
 
 /* In the .data of the span assembly module (0x004BAD64). */
 extern uint8_t g_render_lookup_span_table[4];

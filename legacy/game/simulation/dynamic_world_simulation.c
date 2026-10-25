@@ -12,7 +12,7 @@ void ft_sim_process_active_car_effect_set3(void)
     /* Named-owner stores keep the command PUSH after fields 0x48/0x4C,
      * matching the original MSVC 4.2 schedule. */
     FtSimCar *car;
-    FtDynamicEffectCommand *command;
+    FtSimSpriteParticle *command;
     int32_t surface_state;
     double scaled_magnitude;
 
@@ -43,38 +43,38 @@ void ft_sim_process_active_car_effect_set3(void)
     }
 
     car = &FT_ACTIVE_CAR_SURFACE_EFFECT_CAR_STATES[FT_ACTIVE_CAR_SURFACE_EFFECT_ACTIVE_CAR_INDEX];
-    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->type_00 = 1;
+    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->type = 1;
     command = FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND;
-    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->position_x_04 =
+    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->position_x =
         (int32_t)(car->rear_axle_x * 1024.0);
-    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->position_y_08 =
+    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->position_y =
         (int32_t)(car->position_y * 1024.0);
-    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->position_z_0c =
+    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->position_z =
         (int32_t)(car->rear_axle_z * 1024.0);
-    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->field_10 = 0;
-    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->field_14 = (int32_t)(((double)ft_math_draw_random_unit() *
+    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->velocity_x = 0;
+    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->velocity_y = (int32_t)(((double)ft_math_draw_random_unit() *
         0.5 - 1.0) * 1024.0);
-    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->field_18 = 0;
-    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->field_1c = 0x3F5;
-    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->field_24 = 4;
-    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->field_28 = 0x800;
-    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->field_2c = 0x3D;
-    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->field_20 = 0;
-    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->field_30 = (int32_t)(((double)ft_math_draw_random_unit() *
+    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->velocity_z = 0;
+    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->horizontal_damping = 0x3F5;
+    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->resource_index = 4;
+    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->animation_position = 0x800;
+    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->animation_step = 0x3D;
+    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->vertical_acceleration = 0;
+    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->size = (int32_t)(((double)ft_math_draw_random_unit() *
         FT_ACTIVE_CAR_SURFACE_EFFECT_RANDOM_RANGE + FT_ACTIVE_CAR_SURFACE_EFFECT_RANDOM_RANGE) * 1024.0);
     /* Literal keeps the stack value loaded before the proven 0x0047A428 constant. */
-    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->field_34 = (int32_t)(((double)ft_math_draw_random_unit() *
+    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->size_step = (int32_t)(((double)ft_math_draw_random_unit() *
         2.0 + scaled_magnitude *
         0.125) * 1024.0);
-    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->field_3c = 0;
-    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->field_40 = 0;
-    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->field_44 = 0;
-    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->field_48 = 0;
-    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->field_4c = 0;
-    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->field_50 = 0;
-    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->resource_38 = FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_RESOURCE;
-    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->field_58 = 100;
-    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->field_54 = 0;
+    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->vertex_x = 0;
+    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->vertex_y = 0;
+    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->vertex_z = 0;
+    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->angle_x = 0;
+    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->angle_y = 0;
+    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->angle_z = 0;
+    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->animation_frames = FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_RESOURCE;
+    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->lifetime = 100;
+    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->age = 0;
     ft_sim_insert_dynamic_world_object((const int32_t *)command);
 }
 
@@ -146,16 +146,16 @@ void ft_sim_update_dynamic_world_objects(void)
         }
     }
 
-    if (FT_DYNAMIC_WORLD_OBJECT_UPDATE_WORLD_RECORD_COUNT_54F954 > 0) {
+    if (FT_DYNAMIC_WORLD_OBJECT_UPDATE_COLLISION_OBJECT_COUNT > 0) {
         ft_sim_update_collision_object();
     }
-    if (FT_DYNAMIC_WORLD_OBJECT_UPDATE_WORLD_RECORD_COUNT_563CF0 > 0) {
+    if (FT_DYNAMIC_WORLD_OBJECT_UPDATE_WORLD_OBJECT_SOUND_COUNT > 0) {
         ft_sim_update_world_object_sound_voices();
     }
-    if (FT_DYNAMIC_WORLD_OBJECT_UPDATE_WORLD_RECORD_COUNT_563D78 > 0) {
+    if (FT_DYNAMIC_WORLD_OBJECT_UPDATE_WORLD_OBJECT_KIND_COUNT > 0) {
         ft_sim_update_dynamic_object_emitters();
     }
-    if (FT_DYNAMIC_WORLD_OBJECT_UPDATE_WORLD_RECORD_COUNT_552F78 > 0) {
+    if (FT_DYNAMIC_WORLD_OBJECT_UPDATE_TRACK_EFFECT_EMITTER_COUNT > 0) {
         ft_sim_update_track_effect_emitters();
     }
 

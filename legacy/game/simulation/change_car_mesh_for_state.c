@@ -94,7 +94,7 @@ void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
                    car->body_corner_z[probe_index] * angle_sin) * car->probe_spread + car->position_x;
         world_z = (car->body_corner_z[probe_index] * angle_cos +
                    car->body_corner_x[probe_index] * angle_sin) * car->probe_spread + car->position_z;
-        probe = BuildCarCollisionSpatialObject412F00((long)world_x,
+        probe = ft_sim_probe_track_contact((long)world_x,
                         (long)(car->position_y + 50.0), (long)world_z);
         if (height == heights && g_race_is_lightning_flash == 1) {
             car = FT_SIM_CAR(car_index);
@@ -105,7 +105,7 @@ void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
 
         car = FT_SIM_CAR(car_index);
         if (car->lap_quarter == 3 && probe->track_segment == 0 &&
-                labs(car->sampled_track_segment) - g_FtRaceParticipantCountByOffset5287F8 == -1 &&
+                labs(car->sampled_track_segment) - g_sim_track_segment_count == -1 &&
                 car->is_qualified == 0) {
             car->laps_completed++;
             FT_SIM_CAR(car_index)->lap_quarter = 0;
@@ -185,15 +185,15 @@ void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
     car = FT_SIM_CAR(car_index);
     if (car->lap_quarter == 0) {
         absolute_heading = labs(car->track_segment);
-        quarter = g_FtRaceParticipantCountByOffset5287F8 / 4;
+        quarter = g_sim_track_segment_count / 4;
         if (absolute_heading >= quarter && absolute_heading < quarter * 2) car->lap_quarter = 1;
     } else if (car->lap_quarter == 1) {
         absolute_heading = labs(car->track_segment);
-        quarter = g_FtRaceParticipantCountByOffset5287F8 / 4;
+        quarter = g_sim_track_segment_count / 4;
         if (absolute_heading >= quarter * 2 && absolute_heading < quarter * 3) car->lap_quarter = 2;
     } else if (car->lap_quarter == 2) {
         absolute_heading = labs(car->track_segment);
-        quarter = g_FtRaceParticipantCountByOffset5287F8 / 4;
+        quarter = g_sim_track_segment_count / 4;
         if (absolute_heading >= quarter * 3 && absolute_heading < quarter * 4) car->lap_quarter = 3;
     }
     FT_SIM_CAR(car_index)->uses_close_probes = 0;
@@ -303,12 +303,12 @@ void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
     }
     car = FT_SIM_CAR(car_index);
     if (state_value == 2 && car->is_airborne == 0 && car->position_y - car->ground_height < 50.0 &&
-            g_FtObservedAbsoluteData_005A20D0 == 0) {
+            g_sim_bump_sound_cooldown == 0) {
         ft_sound_start_positional_sound(1, 0, 8, 0, 65536, 22000, 0,
                             (float)(long)car->position_x, (float)(long)car->position_z);
-        g_FtObservedAbsoluteData_005A20D0 = 15;
+        g_sim_bump_sound_cooldown = 15;
     }
-    if (g_FtObservedAbsoluteData_005A20D0 > 0) g_FtObservedAbsoluteData_005A20D0--;
+    if (g_sim_bump_sound_cooldown > 0) g_sim_bump_sound_cooldown--;
 
     if ((state_value == 3 && FT_SIM_CAR(car_index)->flattened_frames == 0) ||
         (FT_SIM_CAR(car_index)->is_flattened == 0 &&
@@ -321,7 +321,7 @@ void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
         model = FT_SIM_PARTICIPANT(car_index)->vehicle_model;
         mesh = (long *)(&g_car_mesh_asset_table_anchor)[model];
         source = mesh;
-        destination = (long *)(void *)((unsigned char *)g_car_mesh_buffer_anchor + car_index * 8000);
+        destination = (long *)(void *)((unsigned char *)g_sim_car_mesh_buffers + car_index * 8000);
         word = 0;
         while (word < mesh[0] * 3 + mesh[1] * 11 + 2) {
             *destination++ = *source++;
@@ -329,7 +329,7 @@ void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
         }
         point = 0;
         source = mesh + 2;
-        destination = (long *)(void *)((unsigned char *)g_car_mesh_buffer_anchor + car_index * 8000 + 8);
+        destination = (long *)(void *)((unsigned char *)g_sim_car_mesh_buffers + car_index * 8000 + 8);
         while (point < mesh[0]) {
             destination[0] = (long)((double)source[0] * 1.2);
             destination[1] = (long)((double)source[1] * 0.2);
@@ -339,7 +339,7 @@ void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
             point++;
         }
         if (ft_scene_initialize_spatial_object((unsigned char *)g_car_world_object_base + car_index * 32,
-                                    (unsigned char *)g_car_mesh_buffer_anchor + car_index * 8000, 1,
+                                    (unsigned char *)g_sim_car_mesh_buffers + car_index * 8000, 1,
                                     (unsigned short)(car_index + 100), 0, -1, 0)) {
             ft_diag_debug_log("Error while changing car mesh\n");
         }

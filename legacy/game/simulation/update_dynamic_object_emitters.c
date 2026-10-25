@@ -28,7 +28,7 @@ void ft_sim_update_dynamic_object_emitters(void)
     long entry_index;
     long position_x;
     long table_offset;
-    initial_count = g_FtWorldRecordCountByOffset563D78;
+    initial_count = g_sim_world_object_kind_count;
 
     command = g_FtDynamicEffectCommand;
     entry_index = 0;
@@ -337,5 +337,5 @@ type_8_or_9:
 next_record:
         table_offset += sizeof(FtDynamicEmitterRecord);
         entry_index++;
-    } while (entry_index < g_FtWorldRecordCountByOffset563D78);
+    } while (entry_index < g_sim_world_object_kind_count);
 }

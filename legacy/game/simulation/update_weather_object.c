@@ -177,7 +177,7 @@ camera_loop:
                 FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 16) = 7936;
                 FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 20) = 37888;
                 FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 24) = ebp_value;
-                FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 28) = g_FtWorldRenderWidthScaleByOffset552D80 * 100;
+                FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 28) = g_race_view_width_scale * 100;
                 FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 32) = (*(long *)(g_track_region_name + 0x1c)) * 100;
             }
             ebx_value += 36;
@@ -232,7 +232,7 @@ maybe_remove_weather:
                         FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 16) = 7936;
                         FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 20) = 37888;
                         FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 24) = esi_value;
-                        FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 28) = 100 * g_FtWorldRenderWidthScaleByOffset552D80;
+                        FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 28) = 100 * g_race_view_width_scale;
                         FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 32) = (*(long *)(g_track_region_name + 0x1c)) * 100;
                     }
                     ebx_value += 36;
@@ -363,7 +363,7 @@ weather_motion:
         /* Original +08F8 reuses the camera-index slot for this random value. */
         camera_index_14 = (int)(ft_math_draw_random_unit() * 4.0);
         eax_value = FT_WEATHER_OBJECT_UPDATE_CAR_BASE + car_offset_28;
-        ebx_value = g_FtRaceParticipantCountByOffset5287F8;
+        ebx_value = g_sim_track_segment_count;
         eax_value = abs(FT_WEATHER_OBJECT_UPDATE_I(eax_value + 868)) + camera_index_14;
         if (eax_value < ebx_value) {
             eax_value = FT_WEATHER_OBJECT_UPDATE_I((*(FtAddress32 *)(g_track_region_name + 0x20)) + (eax_value + eax_value * 2) * 8);

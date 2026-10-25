@@ -25,10 +25,6 @@ extern "C" {
 #include "application/menu_text_tables.h"
 
 /* Field accessors over the observed data blocks. */
-#define FT_LONG_IN(block, offset) (*(long *)(void *)((block) + (offset)))
-#define FT_WORD_IN(block, offset) (*(short *)(void *)((block) + (offset)))
-#define FT_ADDRESS_IN(block, offset) (*(FtAddress32 *)(void *)((block) + (offset)))
-#define FT_DOUBLE_IN(block, offset) (*(double *)(void *)((block) + (offset)))
 
 
 /* Front-end sequence state. The scalar double view of 0x004BE850 keeps the
@@ -194,20 +190,10 @@ void ft_gfx_initialize_menu_scene_resources(void)
     }
 
     text_width = ft_render_measure_lft_text_width(
-        (const char *)(uintptr_t)*(FtAddress32 *)(uintptr_t)(
-            (FtAddress32)(uintptr_t)((FtAddress32 *)((unsigned char *)&g_menu_texts_by_language + 0xb8)) +
-            ((g_menu_language_index +
-              g_menu_language_index * 4) +
-             (g_menu_language_index +
-              g_menu_language_index * 4) * 4) * 8),
+        (const char *)g_menu_texts_by_language.texts[g_menu_language_index][46],
         g_app_system_font_handles[7]);
     ft_render_lft_text(
-        (const char *)(uintptr_t)*(FtAddress32 *)(uintptr_t)(
-            (FtAddress32)(uintptr_t)((FtAddress32 *)((unsigned char *)&g_menu_texts_by_language + 0xb8)) +
-            ((g_menu_language_index +
-              g_menu_language_index * 4) +
-             (g_menu_language_index +
-              g_menu_language_index * 4) * 4) * 8),
+        (const char *)g_menu_texts_by_language.texts[g_menu_language_index][46],
         g_app_system_font_handles[7],
         160 - text_width / 2,
         94);

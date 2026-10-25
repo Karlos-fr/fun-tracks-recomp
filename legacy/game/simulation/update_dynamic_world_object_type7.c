@@ -463,7 +463,7 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
         direction = ((FtSimCar *)(void *)car)->track_segment;
         magnitude = direction < 0 ? -direction : direction;
         /* The track base is reloaded in every arm in the original. */
-        if (magnitude + 2 < g_FtRaceParticipantCountByOffset5287F8) {
+        if (magnitude + 2 < g_sim_track_segment_count) {
             if (direction >= 0) {
                 heading = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_D4307(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20))) + direction * 24, 0x34) - 1.5707963267949;
                 geometry_id = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20))) + direction * 24, 0x30);
@@ -714,7 +714,7 @@ void ft_sim_update_dynamic_world_object_spatial_state(
         ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->polygon_1_field_8c = mesh_field;
 
         ft_scene_initialize_spatial_object(
-            (*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994) +
+            (*(uint8_t * *)&g_sim_dynamic_world_owner_slots) +
                 object_index * FT_DEFERRED_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_STRIDE,
             g_dynamic_world_object_bounds_storage + bounds_offset, mesh_field, 200, 0, 20, 0);
     }
@@ -722,14 +722,14 @@ void ft_sim_update_dynamic_world_object_spatial_state(
     owner_offset = object_index * FT_DEFERRED_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_STRIDE;
     /* The native pointer alias restores the original 831-byte body size.
      * Preserve the repeated base reads; spatial calls can replace this base. */
-    ((FtDynamicWorldOwnerSlotPartial *)((*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994) + owner_offset))->position_x_04 = position_x / 1024;
-    ((FtDynamicWorldOwnerSlotPartial *)((*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994) + owner_offset))->position_y_08 = position_y / 1024;
-    ((FtDynamicWorldOwnerSlotPartial *)((*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994) + owner_offset))->position_z_0c = position_z / 1024;
-    ((FtDynamicWorldOwnerSlotPartial *)((*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994) + owner_offset))->orientation_x_10 = 0;
-    ((FtDynamicWorldOwnerSlotPartial *)((*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994) + owner_offset))->orientation_y_14 = 0;
-    ((FtDynamicWorldOwnerSlotPartial *)((*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994) + owner_offset))->orientation_z_18 = 0;
+    ((FtDynamicWorldOwnerSlotPartial *)((*(uint8_t * *)&g_sim_dynamic_world_owner_slots) + owner_offset))->position_x_04 = position_x / 1024;
+    ((FtDynamicWorldOwnerSlotPartial *)((*(uint8_t * *)&g_sim_dynamic_world_owner_slots) + owner_offset))->position_y_08 = position_y / 1024;
+    ((FtDynamicWorldOwnerSlotPartial *)((*(uint8_t * *)&g_sim_dynamic_world_owner_slots) + owner_offset))->position_z_0c = position_z / 1024;
+    ((FtDynamicWorldOwnerSlotPartial *)((*(uint8_t * *)&g_sim_dynamic_world_owner_slots) + owner_offset))->orientation_x_10 = 0;
+    ((FtDynamicWorldOwnerSlotPartial *)((*(uint8_t * *)&g_sim_dynamic_world_owner_slots) + owner_offset))->orientation_y_14 = 0;
+    ((FtDynamicWorldOwnerSlotPartial *)((*(uint8_t * *)&g_sim_dynamic_world_owner_slots) + owner_offset))->orientation_z_18 = 0;
 
-    owner_slot = (FtDynamicWorldOwnerSlotPartial *)((*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994) + owner_offset);
+    owner_slot = (FtDynamicWorldOwnerSlotPartial *)((*(uint8_t * *)&g_sim_dynamic_world_owner_slots) + owner_offset);
     if (owner_slot->linked_1c == 0) {
         ft_scene_insert_world_spatial_object(owner_slot);
     } else if (ft_scene_move_world_object(owner_slot) != 0) {
@@ -755,7 +755,7 @@ void ft_sim_update_dynamic_world_object_spatial_state(
     ++age;
     if (age >= lifetime) {
         /* The spatial helpers can change the global owner base. */
-        ft_scene_remove_world_spatial_object((void *)((*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994) + owner_offset));
+        ft_scene_remove_world_spatial_object((void *)((*(uint8_t * *)&g_sim_dynamic_world_owner_slots) + owner_offset));
         state->type_00 = 0;
     }
     state->age_50 = age;

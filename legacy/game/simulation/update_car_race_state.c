@@ -190,7 +190,7 @@ void ft_sim_update_car_race_state(long car_index)
             car->probe_spread +
             car->position_z;
 
-        spatial_result = BuildCarCollisionSpatialObject412F00(
+        spatial_result = ft_sim_probe_track_contact(
             (long)world_x_bc,
             (long)(temp_c + 50.0),
             (long)world_y_9c);
@@ -343,7 +343,7 @@ void ft_sim_update_car_race_state(long car_index)
         }
         signed_abs_value = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->sampled_track_segment;
         signed_abs_value = abs(signed_abs_value);
-        if (signed_abs_value - g_FtRaceParticipantCountByOffset5287F8 != -1) {
+        if (signed_abs_value - g_sim_track_segment_count != -1) {
             goto after_second_mirrored_message;
         }
         if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_qualified != 0) {
@@ -703,22 +703,22 @@ void ft_sim_update_car_race_state(long car_index)
         if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->lap_quarter == 0) {
             signed_abs_value = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->track_segment;
             signed_abs_value = abs(signed_abs_value);
-            if (signed_abs_value >= g_FtRaceParticipantCountByOffset5287F8 / 4 &&
-                    signed_abs_value < (g_FtRaceParticipantCountByOffset5287F8 / 4) * 2) {
+            if (signed_abs_value >= g_sim_track_segment_count / 4 &&
+                    signed_abs_value < (g_sim_track_segment_count / 4) * 2) {
                 FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->lap_quarter = 1;
             }
         } else if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->lap_quarter == 1) {
             signed_abs_value = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->track_segment;
             signed_abs_value = abs(signed_abs_value);
-            if (signed_abs_value >= (g_FtRaceParticipantCountByOffset5287F8 / 4) * 2 &&
-                    signed_abs_value < (g_FtRaceParticipantCountByOffset5287F8 / 4) * 3) {
+            if (signed_abs_value >= (g_sim_track_segment_count / 4) * 2 &&
+                    signed_abs_value < (g_sim_track_segment_count / 4) * 3) {
                 FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->lap_quarter = 2;
             }
         } else if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->lap_quarter == 2) {
             signed_abs_value = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->track_segment;
             signed_abs_value = abs(signed_abs_value);
-            if (signed_abs_value >= (g_FtRaceParticipantCountByOffset5287F8 / 4) * 3 &&
-                    signed_abs_value < (g_FtRaceParticipantCountByOffset5287F8 / 4) * 4) {
+            if (signed_abs_value >= (g_sim_track_segment_count / 4) * 3 &&
+                    signed_abs_value < (g_sim_track_segment_count / 4) * 4) {
                 FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->lap_quarter = 3;
             }
         }
@@ -793,7 +793,7 @@ void ft_sim_update_car_race_state(long car_index)
             car->probe_spread * 0.5 +
             car->position_z;
 
-        second_spatial_result = BuildCarCollisionSpatialObject412F00(
+        second_spatial_result = ft_sim_probe_track_contact(
             (long)world_x_bc,
             (long)(temp_c + 50.0),
             (long)world_y_9c);
@@ -1294,7 +1294,7 @@ after_surface_effect_phase_a:
         FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->velocity_y = -10.0;
     }
 
-    if (g_FtObservedAbsoluteData_005A20D0 != 0) {
+    if (g_sim_bump_sound_cooldown != 0) {
         goto after_surface_effect_phase_b;
     }
 
@@ -1308,7 +1308,7 @@ after_surface_effect_phase_a:
         0,
         (float)(long)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_x,
         (float)(long)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_z);
-    g_FtObservedAbsoluteData_005A20D0 = 15;
+    g_sim_bump_sound_cooldown = 15;
 
 after_surface_effect_phase_b:
     ;
@@ -1340,8 +1340,8 @@ bloc21_enter_mesh_state:
     ft_sim_rebuild_car_mesh(car_index);
 
 bloc21_countdown_and_timer:
-    if (g_FtObservedAbsoluteData_005A20D0 > 0) {
-        g_FtObservedAbsoluteData_005A20D0--;
+    if (g_sim_bump_sound_cooldown > 0) {
+        g_sim_bump_sound_cooldown--;
     }
 
     if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->flattened_frames <= 0) {

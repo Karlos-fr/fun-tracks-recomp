@@ -24,7 +24,7 @@
 void EmitCarDynamicParticleEffects(int32_t car_index)
 {
     FtSimCar *car;
-    FtCarParticleCommandPartial *command;
+    FtSimSpriteParticle *command;
     int32_t car_offset;
     int32_t count;
     double value;
@@ -33,94 +33,94 @@ void EmitCarDynamicParticleEffects(int32_t car_index)
     car_offset = car_index * 0x484C;
     count = 2;
     do {
-        command = (FtCarParticleCommandPartial *)g_FtDynamicEffectCommand;
-        command->type_00 = 1;
+        command = (FtSimSpriteParticle *)g_FtDynamicEffectCommand;
+        command->type = 1;
         car = (FtSimCar *)((uint8_t *)g_car_state_base + car_offset);
-        command->position_x_04 = (int32_t)(car->position_x * 1024.0);
-        command->position_y_08 = (int32_t)(car->position_y * 1024.0);
-        command->position_z_0c = (int32_t)(car->position_z * 1024.0);
+        command->position_x = (int32_t)(car->position_x * 1024.0);
+        command->position_y = (int32_t)(car->position_y * 1024.0);
+        command->position_z = (int32_t)(car->position_z * 1024.0);
 
         value = (double)ft_math_draw_random_unit() * 1024.0;
         value -= 512.0;
         value += car->velocity_x * 512.0;
         converted = (int32_t)value;
-        command->velocity_y_14 = converted ? 0x400 : 0x400;
-        command->velocity_x_10 = converted;
+        command->velocity_y = converted ? 0x400 : 0x400;
+        command->velocity_x = converted;
 
         value = (double)ft_math_draw_random_unit() * 1024.0;
         value -= 512.0;
         car = (FtSimCar *)((uint8_t *)g_car_state_base + car_offset);
         value += car->velocity_z * 512.0;
-        command->velocity_z_18 = (int32_t)value;
+        command->velocity_z = (int32_t)value;
 
-        command->field_20 = 0;
-        command->field_1c = 0x400;
-        command->field_24 = 7;
-        command->field_2c = 0x200;
-        command->field_30 = 0x3E800;
-        command->field_34 = -0x1800;
-        command->resource_38 = (FtAddress32)(uintptr_t)g_app_flying_parts_flame_frames;
-        command->field_28 = 0;
+        command->vertical_acceleration = 0;
+        command->horizontal_damping = 0x400;
+        command->resource_index = 7;
+        command->animation_step = 0x200;
+        command->size = 0x3E800;
+        command->size_step = -0x1800;
+        command->animation_frames = (FtAddress32)(uintptr_t)g_app_flying_parts_flame_frames;
+        command->animation_position = 0;
 
         value = (double)ft_math_draw_random_unit() * 10.0;
         car = (FtSimCar *)((uint8_t *)g_car_state_base + car_offset);
-        command->field_3c = (int32_t)(value + car->body_min_x);
-        command->field_40 = 0;
+        command->vertex_x = (int32_t)(value + car->body_min_x);
+        command->vertex_y = 0;
         converted = (int32_t)((double)ft_math_draw_random_unit() * 30.0 - 15.0);
-        ((FtCarParticleCommandPartial *)g_FtDynamicEffectCommand)->field_44 = converted;
+        ((FtSimSpriteParticle *)g_FtDynamicEffectCommand)->vertex_z = converted;
         car = (FtSimCar *)((uint8_t *)g_car_state_base + car_offset);
-        command->field_48 = (int32_t)(car->roll_rad * 572.957795130822);
-        command->field_4c = (int32_t)(car->heading_rad * 572.957795130822);
-        command->field_50 = (int32_t)(car->pitch_rad * 572.957795130822);
-        command->field_58 = 14;
-        command->field_54 = 0;
+        command->angle_x = (int32_t)(car->roll_rad * 572.957795130822);
+        command->angle_y = (int32_t)(car->heading_rad * 572.957795130822);
+        command->angle_z = (int32_t)(car->pitch_rad * 572.957795130822);
+        command->lifetime = 14;
+        command->age = 0;
         ft_sim_insert_dynamic_world_object((const int32_t *)command);
         --count;
     } while (count != 0);
 
     if ((int32_t)((double)ft_math_draw_random_unit() * 2.0) == 0) {
-        command = (FtCarParticleCommandPartial *)g_FtDynamicEffectCommand;
-        command->type_00 = 1;
+        command = (FtSimSpriteParticle *)g_FtDynamicEffectCommand;
+        command->type = 1;
         car = (FtSimCar *)((uint8_t *)g_car_state_base + car_offset);
-        command->position_x_04 = (int32_t)(car->position_x * 1024.0);
-        command->position_y_08 = (int32_t)(car->position_y * 1024.0);
-        command->position_z_0c = (int32_t)(car->position_z * 1024.0);
+        command->position_x = (int32_t)(car->position_x * 1024.0);
+        command->position_y = (int32_t)(car->position_y * 1024.0);
+        command->position_z = (int32_t)(car->position_z * 1024.0);
 
         value = (double)ft_math_draw_random_unit() * 1024.0;
         value -= 512.0;
         value += car->velocity_x * 512.0;
         converted = (int32_t)value;
-        command->velocity_x_10 = converted;
-        command->velocity_y_14 = 0x400;
+        command->velocity_x = converted;
+        command->velocity_y = 0x400;
 
         value = (double)ft_math_draw_random_unit() * 1024.0;
         value -= 512.0;
         car = (FtSimCar *)((uint8_t *)g_car_state_base + car_offset);
         value += car->velocity_z * 512.0;
-        command->velocity_z_18 = (int32_t)value;
+        command->velocity_z = (int32_t)value;
 
-        command->field_1c = 0x400;
-        ((FtCarParticleCommandPartial *)g_FtDynamicEffectCommand)->field_24 = 5;
-        ((FtCarParticleCommandPartial *)g_FtDynamicEffectCommand)->field_2c = 0x133;
-        ((FtCarParticleCommandPartial *)g_FtDynamicEffectCommand)->field_30 = 0x25800;
-        ((FtCarParticleCommandPartial *)g_FtDynamicEffectCommand)->field_34 = 0x1000;
-        ((FtCarParticleCommandPartial *)g_FtDynamicEffectCommand)->resource_38 =
+        command->horizontal_damping = 0x400;
+        ((FtSimSpriteParticle *)g_FtDynamicEffectCommand)->resource_index = 5;
+        ((FtSimSpriteParticle *)g_FtDynamicEffectCommand)->animation_step = 0x133;
+        ((FtSimSpriteParticle *)g_FtDynamicEffectCommand)->size = 0x25800;
+        ((FtSimSpriteParticle *)g_FtDynamicEffectCommand)->size_step = 0x1000;
+        ((FtSimSpriteParticle *)g_FtDynamicEffectCommand)->animation_frames =
             (FtAddress32)(uintptr_t)g_app_flying_parts_smoke_frames;
-        command->field_20 = 0;
-        command->field_28 = 0;
+        command->vertical_acceleration = 0;
+        command->animation_position = 0;
 
         value = (double)ft_math_draw_random_unit() * 10.0;
         car = (FtSimCar *)((uint8_t *)g_car_state_base + car_offset);
-        command->field_3c = (int32_t)(value + car->body_min_x);
-        command->field_40 = 0;
+        command->vertex_x = (int32_t)(value + car->body_min_x);
+        command->vertex_y = 0;
         converted = (int32_t)((double)ft_math_draw_random_unit() * 50.0 - 25.0);
         car = (FtSimCar *)((uint8_t *)g_car_state_base + car_offset);
-        command->field_44 = converted;
-        command->field_48 = (int32_t)(car->roll_rad * 572.957795130822);
-        command->field_4c = (int32_t)(car->heading_rad * 572.957795130822);
-        command->field_50 = (int32_t)(car->pitch_rad * 572.957795130822);
-        command->field_58 = 25;
-        command->field_54 = 0;
+        command->vertex_z = converted;
+        command->angle_x = (int32_t)(car->roll_rad * 572.957795130822);
+        command->angle_y = (int32_t)(car->heading_rad * 572.957795130822);
+        command->angle_z = (int32_t)(car->pitch_rad * 572.957795130822);
+        command->lifetime = 25;
+        command->age = 0;
         ft_sim_insert_dynamic_world_object((const int32_t *)command);
     }
 }

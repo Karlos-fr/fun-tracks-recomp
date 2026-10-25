@@ -42,7 +42,7 @@ long ft_track_build_track_surface_geometry(void);
 
 extern unsigned char g_FtObservedAbsoluteData_00493940[40];
 extern long g_sim_active_car_count;
-extern long g_FtRaceParticipantCountByOffset5287F8;
+extern long g_sim_track_segment_count;
 extern FtAddress32 g_race_participant_base;
 extern FtAddress32 g_FtWorkAllocationByOffset5C2DE8;
 extern FtAddress32 g_FtWorkAllocationByOffset5C2DEC;

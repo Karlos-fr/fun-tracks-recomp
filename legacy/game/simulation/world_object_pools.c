@@ -7,7 +7,7 @@
 #define FT_DYNAMIC_WORLD_BOUNDS_BASE \
     ((unsigned long)(uintptr_t)&g_dynamic_world_object_bounds_storage[0])
 #define FT_DYNAMIC_WORLD_OWNER_SLOTS \
-    g_FtDynamicWorldOwnerSlotsByOffset54F994
+    g_sim_dynamic_world_owner_slots
 #define FT_MAIN_MEMORY_ARENA g_race_memory_arena
 #define FT_DYNAMIC_WORLD_OBJECTS \
     ((unsigned long)(uintptr_t)&g_dynamic_world_objects[0])

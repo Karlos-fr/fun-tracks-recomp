@@ -146,7 +146,7 @@ void ft_sim_create_world_objects(void)
     FtSimCar *cars;
     FtSimRaceParticipant *participants;
     FtSimCarNameSprite *name_sprite;
-    FtSimSpriteMesh *arrow_mesh;
+    FtSimCarLabelMesh *arrow_mesh;
     FtSimWorldViewState *view;
     const long *pos_entries;
     unsigned char *shadow_bounds_cursor, *wheel_mesh_cursor, *special_bounds_cursor;
@@ -221,9 +221,9 @@ void ft_sim_create_world_objects(void)
     g_game_arena_allocated_byte_count = g_game_arena_allocated_byte_count + (placements->count * 32);
     if (g_sim_level_object_transforms == 0) ft_app_fatal_out_of_memory();
     transforms = (FtAnimatedObjectTransform *)(uintptr_t)g_sim_level_object_transforms;
-    g_FtWorldRecordCountByOffset54F954 = 0;
-    g_FtWorldRecordCountByOffset563CF0 = 0;
-    g_FtWorldRecordCountByOffset563D78 = 0;
+    g_sim_collision_object_count = 0;
+    g_sim_world_object_sound_count = 0;
+    g_sim_world_object_kind_count = 0;
     (*(long *)(g_track_region_name + 0x38)) = 0;
     g_sim_lens_flare_count = 0;
 
@@ -258,16 +258,16 @@ void ft_sim_create_world_objects(void)
         place_transform_on_placement(&transforms[object_index], placement, 0);
         ft_scene_insert_world_spatial_object(&transforms[object_index]);
         /* Le genre est relu après chaque compteur, comme dans l'original. */
-        if (placement->kind >= 150 && placement->kind < 200) ++g_FtWorldRecordCountByOffset54F954;
+        if (placement->kind >= 150 && placement->kind < 200) ++g_sim_collision_object_count;
         if (400 <= placement->kind && placement->kind < 500) {
-            if (placement->kind != 406 || g_app_selected_track_index != 1 || g_race_has_obstacles != 0) ++g_FtWorldRecordCountByOffset563CF0;
+            if (placement->kind != 406 || g_app_selected_track_index != 1 || g_race_has_obstacles != 0) ++g_sim_world_object_sound_count;
         }
         if ((placement->kind >= 350 && placement->kind < 360) || placement->kind == 304) {
             if (placement->kind != 357 || g_race_has_obstacles != 0) {
-                ++g_FtWorldRecordCountByOffset563D78;
+                ++g_sim_world_object_kind_count;
                 if (placement->kind == 357 && auxiliary_offset == -1) {
                     /* Le premier objet 357 porte aussi un son. */
-                    ++g_FtWorldRecordCountByOffset563CF0;
+                    ++g_sim_world_object_sound_count;
                     auxiliary_offset = object_index;
                 }
             }
@@ -278,9 +278,9 @@ void ft_sim_create_world_objects(void)
         if (placement->kind == 354) ++g_sim_lens_flare_count;
     }
 
-    if (g_FtWorldRecordCountByOffset54F954 > 0) {
-        g_sim_collision_object_table = ft_platform_allocate_from_memory_arena(g_race_memory_arena,g_FtWorldRecordCountByOffset54F954*152);
-        g_game_arena_allocated_byte_count += g_FtWorldRecordCountByOffset54F954*152;
+    if (g_sim_collision_object_count > 0) {
+        g_sim_collision_object_table = ft_platform_allocate_from_memory_arena(g_race_memory_arena,g_sim_collision_object_count*152);
+        g_game_arena_allocated_byte_count += g_sim_collision_object_count*152;
         if (g_sim_collision_object_table == 0) ft_app_fatal_out_of_memory();
         collision_object = (FtSimCollisionObject *)(uintptr_t)g_sim_collision_object_table;
         for (object_index = 0; object_index < placements->count; ++object_index) {
@@ -292,7 +292,7 @@ void ft_sim_create_world_objects(void)
         }
         collision_object = (FtSimCollisionObject *)(uintptr_t)g_sim_collision_object_table;
         zero = 0;
-        for (object_index = 0; object_index < g_FtWorldRecordCountByOffset54F954; ++object_index) {
+        for (object_index = 0; object_index < g_sim_collision_object_count; ++object_index) {
             placement = &placements->records[collision_object->placement_index];
             collision_object->kind = placement->kind-150;
             collision_object->position_x = (double)(placement->x+FT_SIM_PLACEMENT_WORLD_OFFSET);
@@ -340,9 +340,9 @@ void ft_sim_create_world_objects(void)
             ++collision_object;
         }
     }
-    if (0 < g_FtWorldRecordCountByOffset563CF0) {
-        g_sim_world_object_sound_table = ft_platform_allocate_from_memory_arena(g_race_memory_arena,g_FtWorldRecordCountByOffset563CF0*8);
-        g_game_arena_allocated_byte_count += g_FtWorldRecordCountByOffset563CF0*8;
+    if (0 < g_sim_world_object_sound_count) {
+        g_sim_world_object_sound_table = ft_platform_allocate_from_memory_arena(g_race_memory_arena,g_sim_world_object_sound_count*8);
+        g_game_arena_allocated_byte_count += g_sim_world_object_sound_count*8;
         if (g_sim_world_object_sound_table == 0) ft_app_fatal_out_of_memory();
         zero = 0;
         sound = (FtSimWorldObjectSound *)(uintptr_t)g_sim_world_object_sound_table;
@@ -362,9 +362,9 @@ void ft_sim_create_world_objects(void)
             }
         }
     }
-    if (g_FtWorldRecordCountByOffset563D78 > 0) {
-        g_race_world_object_kind_table = ft_platform_allocate_from_memory_arena(g_race_memory_arena,g_FtWorldRecordCountByOffset563D78*12);
-        g_game_arena_allocated_byte_count += g_FtWorldRecordCountByOffset563D78*12;
+    if (g_sim_world_object_kind_count > 0) {
+        g_race_world_object_kind_table = ft_platform_allocate_from_memory_arena(g_race_memory_arena,g_sim_world_object_kind_count*12);
+        g_game_arena_allocated_byte_count += g_sim_world_object_kind_count*12;
         if (g_race_world_object_kind_table == 0) ft_app_fatal_out_of_memory();
         if (g_sim_lens_flare_count > 0) {
             g_sim_lens_flare_objects = ft_platform_allocate_from_memory_arena(g_race_memory_arena,g_sim_lens_flare_count*32);
@@ -534,7 +534,7 @@ void ft_sim_create_world_objects(void)
     /* Flèche au-dessus de la voiture du joueur (et du second joueur), après les noms. */
     one = 1;
     zero = 0;
-    arrow_mesh = (FtSimSpriteMesh *)(void *)(g_track_region_name + 0x40);
+    arrow_mesh = (FtSimCarLabelMesh *)(void *)(g_track_region_name + 0x40);
     arrow_mesh->vertex_count = one;
     arrow_mesh->polygon_count = one;
     arrow_mesh->vertex_x = zero;

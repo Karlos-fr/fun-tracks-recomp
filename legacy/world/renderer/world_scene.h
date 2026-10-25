@@ -15,22 +15,27 @@ typedef struct FtWorldMemoryRegionDescriptor {
     long size;
 } FtWorldMemoryRegionDescriptor;
 
+/*
+ * Maillage d'un objet du monde, tel que le lisent les routines spatiales et de rendu : nombre de
+ * sommets, nombre de commandes de rendu, sommets (x, y, z entiers), puis les commandes.
+ */
 #pragma pack(push, 4)
 typedef struct FtWorldSpatialBoundsPartial {
     long vertex_count_00;
-    long field_04;
+    long command_count;
     long vertices_08[1][3];
 } FtWorldSpatialBoundsPartial;
 #pragma pack(pop)
 
+/** Propriétaire d'un objet spatial (32 octets, même disposition que FtAnimatedObjectTransform). */
 typedef struct FtSpatialOwnerSlot {
     FtAddress32 object;
     long coord_0c;
     long coord_10;
     long coord_14;
-    long field_18;
-    long field_1a;
-    long field_1c;
+    long angle_x;
+    long angle_y;
+    long angle_z;
     long inserted;
 } FtSpatialOwnerSlot;
 
@@ -39,15 +44,21 @@ typedef struct FtSpatialObjectOwnerPartial {
     FtAddress32 spatial_record_00;
 } FtSpatialObjectOwnerPartial;
 
+/** Vue de FtSpatialObject (world.h) employée par ft_scene_initialize_spatial_object. */
 typedef struct FtSpatialObjectRecordPartial {
-    unsigned char unknown_00[4];
+    FtAddress32 link_or_self;
     FtAddress32 mesh_04;
-    long field_08;
-    unsigned char unknown_0c[18];
+    long user;
+    long coord_0c;
+    long coord_10;
+    long coord_14;
+    short angle_x;
+    short angle_y;
+    short angle_z;
     unsigned short object_id_1e;
-    unsigned short field_20;
+    unsigned short placement_component;
     short radius_22;
-    unsigned short field_24;
+    unsigned short visibility_group;
 } FtSpatialObjectRecordPartial;
 
 typedef struct FtSpatialMeshVertex {
@@ -58,44 +69,67 @@ typedef struct FtSpatialMeshVertex {
 
 typedef struct FtMeshVertexListPartial {
     long vertex_count_00;
-    long field_04;
+    long command_count;
     FtSpatialMeshVertex vertices_08[1];
 } FtMeshVertexListPartial;
 #pragma pack(pop)
 
 #pragma pack(push,1)
+/** Vue de FtSpatialObject (world.h) employée par ft_scene_remove_world_spatial_object. */
 typedef struct FtWorldSpatialObjectLinkPartial {
-    unsigned char pad_00[12];
+    FtAddress32 link_or_self;
+    FtAddress32 mesh;
+    FtAddress32 user;
     long position_x_0c;
-    unsigned char pad_10[4];
+    long position_y;
     long position_z_14;
-    unsigned char pad_18[14];
+    short angle_x;
+    short angle_y;
+    short angle_z;
+    short object_tag;
+    short placement_component;
+    short radius;
+    short visibility_group;
     struct FtWorldSpatialObjectLinkPartial *next_26;
 } FtWorldSpatialObjectLinkPartial;
 
+/** Vue de FtSpatialOwnerSlot employée par ft_scene_remove_world_spatial_object. */
 typedef struct FtWorldSpatialOwnerSlotPartial {
     FtWorldSpatialObjectLinkPartial *object_00;
-    unsigned char pad_04[24];
+    long position[3];
+    long angles[3];
     long inserted_1c;
 } FtWorldSpatialOwnerSlotPartial;
 #pragma pack(pop)
 
+/*
+ * État du rendu du monde (g_world_renderer_state, 168 octets), vu ici par plusieurs structures
+ * partielles. Disposition établie :
+ *   +0x00 position x, y, z (double) ; +0x18 angles x, y, z en dixièmes de degré (double) ;
+ *   +0x30 échelle de projection (double, +1 ou -1 : miroir) ;
+ *   +0x38, +0x3C, +0x40, +0x50, +0x54 : étapes activées (orientation, vue, polygones, commandes,
+ *   collecte des seaux) ; +0x58 : polygones en perspective (profondeurs interpolées) ;
+ *   +0x5C nombre de sommets projetés ; +0x60 nombre d'objets proches ; +0x64 sa copie ;
+ *   +0x68 nombre de seaux émis ; +0x70 cible x, y, z, +0x7C roulis voulu (entiers) ;
+ *   +0x80, +0x84 échelles de projection ; +0x88 profondeur minimale ; +0x9C, +0xA0 centre de
+ *   l'écran ; +0xA4 portée de vue en cellules (0 : fenêtre selon la direction).
+ */
 typedef struct FtWorldRendererDimensionFields {
-    unsigned char unknown_00[128];
+    unsigned char camera_and_stages[0x80]; /**< +0x00..+0x7F, voir la disposition ci-dessus. */
     long scaled_width_80;
     long scaled_height_84;
     long combined_dimension_scale_88;
-    unsigned char unknown_8c[16];
+    unsigned char unused_8c[16];           /**< +0x8C..+0x9B : aucun lecteur connu. */
     long half_width_9c;
     long half_height_a0;
-    unsigned char unknown_a4[4];
+    long view_cell_span;
 } FtWorldRendererDimensionFields;
 
 extern long g_FtRendererClipMinimumXFixed;
 extern long g_FtRendererClipMinimumYFixed;
 extern long g_FtRendererClipMaximumXFixed;
 extern long g_FtRendererClipMaximumYFixed;
-extern long g_FtWorldState49C9B4;
+extern long g_scene_memory_sample_frame;
 extern FtAddress32 g_world_renderer_state;
 extern FtAddress32 g_gfx_spatial_bucket_head_table_base;
 extern FtAddress32 g_world_record_pool_base;
@@ -113,7 +147,7 @@ extern FtWorldMemoryRegionDescriptor g_world_memory_region_descriptors[500];
 extern long g_world_memory_pool_descriptor_count;
 extern FtAddress32 g_world_twelve_byte_record_pool;
 extern long g_world_owned_allocation_count;
-extern long g_FtWorldState49C9A4;
+extern long g_scene_texture_detail_enabled;
 extern FtAddress32 g_world_spatial_cell_heads;
 extern long g_world_spatial_grid_width;
 extern FtAddress32 g_world_spatial_free_list;
@@ -133,20 +167,20 @@ long ft_scene_allocate_world_spatial_object(
     FtAddress32 owner_slot,
     FtAddress32 bounds,
     FtAddress32 user,
-    unsigned long field_1e,
-    unsigned long field_20,
+    unsigned long object_tag,
+    unsigned long placement_component,
     long radius,
-    unsigned long field_24);
+    unsigned long visibility_group);
 long ft_scene_insert_world_spatial_object(FtSpatialOwnerSlot *owner_slot);
 long ft_scene_move_world_object(FtAnimatedObjectTransform *transform);
 int ft_scene_initialize_spatial_object(
     FtSpatialObjectOwnerPartial *owner,
     FtMeshVertexListPartial *mesh,
-    long field_08,
+    long user,
     unsigned short object_id,
-    unsigned short field_20,
+    unsigned short placement_component,
     short radius_or_auto,
-    unsigned short field_24);
+    unsigned short visibility_group);
 long __cdecl ft_scene_remove_world_spatial_object(FtWorldSpatialOwnerSlotPartial *owner);
 long ft_scene_return_world_spatial_object_to_pool(FtAddress32 owner_slot_address);
 long ft_scene_configure_world_renderer_dimensions(long width, long height);
@@ -188,7 +222,7 @@ typedef struct FtPaletteRgbBytes {
     unsigned char values[768];
 } FtPaletteRgbBytes;
 
-extern long g_FtRendererModeFlag49C9AC;
+extern long g_scene_texel_variants_disabled;
 
 
 long ft_scene_build_texture_mipmaps(
@@ -226,12 +260,12 @@ typedef struct FtOrientationState {
     double position_z;             /* 0x10 */
     double pitch_tenths;           /* 0x18 */
     double heading_tenths;         /* 0x20 */
-    double scalar_28;              /* 0x28 */
-    unsigned char pad_30_6f[0x40];
+    double roll_tenths;            /* 0x28 */
+    unsigned char projection_and_stages[0x40]; /* 0x30..0x6f */
     long target_x;              /* 0x70 */
     long target_y;              /* 0x74 */
     long target_z;              /* 0x78 */
-    long scalar_7c;             /* 0x7c */
+    long target_roll;           /* 0x7c, recopié dans roll_tenths */
 } FtOrientationState;
 
 typedef struct FtWorldRendererSpatialCollectState {
@@ -240,7 +274,9 @@ typedef struct FtWorldRendererSpatialCollectState {
     double position_z;
     double angle_x;
     double angle_y;
-    unsigned char pad_28_5f[56];
+    double angle_z;
+    double projection_scale;
+    unsigned char stage_flags[0x28];  /* +0x38..+0x5F */
     long nearby_count;         /* +0x60 */
     long nearby_count_mirror;  /* +0x64 */
 } FtWorldRendererSpatialCollectState;
@@ -248,14 +284,15 @@ typedef struct FtWorldRendererSpatialCollectState {
 typedef struct FtWorldRendererViewTransformState {
     double position_x, position_y, position_z;
     double angle_x, angle_y, angle_z;
-    unsigned char pad_30_5f[48];
+    double projection_scale;
+    unsigned char stage_flags[0x28]; /* +0x38..+0x5F */
     long nearby_count;          /* +0x60 */
     long nearby_count_mirror;   /* +0x64 */
-    unsigned char pad_68_7f[24];
+    unsigned char counts_and_target[24]; /* +0x68..+0x7F */
     long projection_scale_x;    /* +0x80 */
     long projection_scale_y;    /* +0x84 */
     long depth_bias;            /* +0x88 */
-    unsigned char pad_8c_9b[16];
+    unsigned char unused_8c[16];
     long projection_center_x;   /* +0x9C */
     long projection_center_y;   /* +0xA0 */
     long view_cell_span;        /* +0xA4 */
@@ -265,12 +302,12 @@ typedef struct FtPolygonRendererState {
     double position_x, position_y, position_z;
     double angle_x, angle_y, angle_z;
     double projection_scale;                /* +0x30 */
-    unsigned char pad_38_5b[36];
+    unsigned char stage_flags[36];          /* +0x38..+0x5B */
     long vertex_count;                      /* +0x5C */
     long object_count;                      /* +0x60 */
-    unsigned char pad_64_7f[28];
+    unsigned char counts_and_target[28];    /* +0x64..+0x7F */
     long scale_x, scale_y, depth_bias;       /* +0x80..88 */
-    unsigned char pad_8c_9b[16];
+    unsigned char unused_8c[16];
     long center_x, center_y;                /* +0x9C..A0 */
 } FtPolygonRendererState;
 
@@ -278,22 +315,22 @@ typedef struct FtPolygonBatchState {
     double position_x, position_y, position_z;
     double angle_x, angle_y, angle_z;
     double projection_scale;                /* +0x30 */
-    unsigned char pad_38_5b[36];
+    unsigned char stage_flags[36];          /* +0x38..+0x5B */
     long vertex_count;                      /* +0x5C */
     long object_count;                      /* +0x60 */
-    unsigned char pad_64_7f[28];
+    unsigned char counts_and_target[28];    /* +0x64..+0x7F */
     long scale_x, scale_y, depth_bias;       /* +0x80..88 */
-    unsigned char pad_8c_9b[16];
+    unsigned char unused_8c[16];
     long center_x, center_y;                /* +0x9C..A0 */
 } FtPolygonBatchState;
 
 #pragma pack(push, 4)
 typedef struct FtWorldRendererStatePartial {
-    unsigned char unknown_00[0x18];
+    double position[3];
     double rotation_x_tenths_degrees_18;
     double rotation_y_tenths_degrees_20;
     double rotation_z_tenths_degrees_28;
-    unsigned char unknown_30[0xa8 - 0x30];
+    unsigned char projection_and_following[0xa8 - 0x30];
 } FtWorldRendererStatePartial;
 #pragma pack(pop)
 
@@ -310,7 +347,7 @@ typedef struct FtFixedRotationMatrix3x3 {
 } FtFixedRotationMatrix3x3;
 
 typedef struct FtPolygonVariantState {
-    unsigned char pad_00_5b[92];
+    unsigned char camera_and_stages[92];  /* +0x00..+0x5B */
     long vertex_count;                 /* +0x5C */
 } FtPolygonVariantState;
 
@@ -361,7 +398,7 @@ typedef struct FtRendererCommandPayload24 {
     unsigned long command_tag;
     long triplet_x;
     long triplet_y;
-    unsigned long unknown_0c;
+    unsigned long triplet_z_unwritten; /* +0x0C, laissé tel quel par l'émetteur */
     long command_value;
     unsigned long zero_14;
 } FtRendererCommandPayload24;
@@ -370,10 +407,10 @@ typedef struct FtRendererPairedTripletPayload36 {
     unsigned long command_tag;
     long first_x;
     long first_y;
-    unsigned long unknown_0c;
+    unsigned long first_z_unwritten;  /* laissé tel quel par l'émetteur */
     long second_x;
     long second_y;
-    unsigned long unknown_18;
+    unsigned long second_z_unwritten;
     long command_value;
     unsigned long zero_20;
 } FtRendererPairedTripletPayload36;
@@ -382,10 +419,10 @@ typedef struct FtRendererPairedTripletPayload40 {
     unsigned long command_tag;
     long first_x;
     long first_y;
-    unsigned long unknown_0c;
+    unsigned long first_z_unwritten;  /* laissé tel quel par l'émetteur */
     long second_x;
     long second_y;
-    unsigned long unknown_18;
+    unsigned long second_z_unwritten;
     long command_value_1c;
     long command_value_20;
     long command_value_24;
@@ -407,13 +444,13 @@ typedef struct FtRendererTrianglePayload48 {
     unsigned long command_tag;
     long first_x;
     long first_y;
-    unsigned long unknown_0c;
+    unsigned long first_z_unwritten;  /* laissé tel quel par l'émetteur */
     long second_x;
     long second_y;
-    unsigned long unknown_18;
+    unsigned long second_z_unwritten;
     long third_x;
     long third_y;
-    unsigned long unknown_24;
+    unsigned long third_z_unwritten;
     long command_value;
     unsigned long zero_2c;
 } FtRendererTrianglePayload48;
@@ -422,29 +459,30 @@ typedef struct FtRendererTrianglePayload56 {
     unsigned long command_tag;
     long first_x;
     long first_y;
-    unsigned long unknown_0c;
+    unsigned long first_z_unwritten;  /* laissé tel quel par l'émetteur */
     unsigned long zero_10;
     long second_x;
     long second_y;
-    unsigned long unknown_1c;
+    unsigned long second_z_unwritten;
     unsigned long zero_20;
     long third_x;
     long third_y;
-    unsigned long unknown_2c;
+    unsigned long third_z_unwritten;
     unsigned long zero_30;
     long command_value;
 } FtRendererTrianglePayload56;
 
 typedef struct FtWorldRendererDispatchState {
-    unsigned char pad_00[96];
-    int command_list_count;      /* 96 */
-    int field_64;                /* 100 */
+    unsigned char camera_and_stages[96]; /* +0x00..+0x5F */
+    int command_list_count;      /* 96 : nombre d'objets proches, une liste chacun */
+    int nearby_count_mirror;     /* 100 */
     int emitted_bucket_count;    /* 104 */
 } FtWorldRendererDispatchState;
 
+/** En-tête du maillage d'un objet : les commandes suivent les vertex_count sommets (x, y, z). */
 typedef struct FtRendererCommandListHeader {
-    int command_count;           /* 0 */
-    int field_04;                /* 4 */
+    int vertex_count;            /* 0 */
+    int command_count;           /* 4 */
 } FtRendererCommandListHeader;
 
 typedef struct FtRendererCommandListEntry {
@@ -452,10 +490,11 @@ typedef struct FtRendererCommandListEntry {
     unsigned long triplet_table;   /* 4 */
 } FtRendererCommandListEntry;
 
+/** Début d'un objet spatial (FtSpatialObject) : son troisième mot désigne la ressource de rendu. */
 typedef struct FtRendererWorldRecordHeader {
-    int field_00;                /* 0 */
-    int field_04;                /* 4 */
-    int resource_index;          /* 8 */
+    int link_or_self;            /* 0 */
+    int mesh;                    /* 4 */
+    int resource_index;          /* 8 : user_08 de FtSpatialObject */
 } FtRendererWorldRecordHeader;
 
 typedef struct FtRendererBucketNodeOpcode7 {
@@ -534,7 +573,7 @@ typedef struct FtRendererOpcode8Payload {
 
 int __cdecl ft_scene_return_zero_before_rasterizer_dispatch_selection(void);
 void __cdecl ft_scene_select_world_renderer_rasterizer_callbacks(void);
-void EnableRasterizerFlagByOffset50DD6C(void);
+void ft_scene_stop_command_list(void);
 long __cdecl ft_scene_collect_and_clear_renderer_bucket_payloads(void);
 void __cdecl ft_scene_emit_tagged_renderer_bucket_payload(void);
 void __cdecl ft_scene_emit_paired_triplet_renderer_bucket_payload40_zero_tail(void);
@@ -544,11 +583,11 @@ void __cdecl ft_scene_emit_depth_interpolated_type17_triangle_command_buckets(vo
 int ft_scene_dispatch_world_renderer_command_lists(void);
 void __cdecl ft_scene_emit_triangle_command_bucket_payloads(void);
 void ft_scene_emit_type17_triangle_command_buckets(void);
-void ProcessRenderDataByOffset5C5384(void);
-void ProcessRenderDataByOffset5C43C0(void);
-void ProcessRenderDataByOffset5C5384WithOffset50(void);
-void ProcessRenderDataByOffset5C43C0WithOffset50(void);
-void __cdecl ProcessRenderDataByOffset44CC50(
+void ft_scene_emit_transparent_overlay_triangle(void);
+void ft_scene_emit_race_overlay_triangle(void);
+void ft_scene_emit_transparent_overlay_triangle_nearer(void);
+void ft_scene_emit_race_overlay_triangle_nearer(void);
+void __cdecl ft_scene_emit_overlay_triangle(
     unsigned long render_data, long bucket_offset);
 void __cdecl ft_scene_emit_triangle_renderer_bucket_payload36(void);
 void __cdecl ft_scene_emit_opcode7_renderer_bucket_payload68(void);

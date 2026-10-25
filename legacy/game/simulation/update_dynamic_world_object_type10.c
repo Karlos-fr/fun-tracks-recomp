@@ -174,7 +174,7 @@ void ft_sim_update_dynamic_world_object_type10(void *object_record, long object_
         /* Les segments de piste de la région (pointeur rangé à g_track_region_name + 0x20) ; la
          * direction de la piste deux segments plus loin donne le cap des débris. */
         segments = (const FtSimTrackSegment *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20));
-        if (magnitude + 2 < g_FtRaceParticipantCountByOffset5287F8) {
+        if (magnitude + 2 < g_sim_track_segment_count) {
             if (direction >= 0) {
                 heading = segments[direction + 2].forward_heading_rad - 1.5707963267949;
                 geometry_id = segments[direction + 2].forward_placement;
@@ -372,9 +372,9 @@ void __cdecl ft_sim_update_transient_car_spatial_object(uint8_t *state, int32_t 
         FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(g_dynamic_world_object_bounds_storage + slot * 0x320, 0x24) = 0x4200;
         FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(g_dynamic_world_object_bounds_storage + slot * 0x320, 0x28) = 0x7500;
         FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(g_dynamic_world_object_bounds_storage + slot * 0x320, 0x2c) = 0;
-        FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(g_dynamic_world_object_bounds_storage + slot * 0x320, 0x30) = g_FtWorldRenderWidthScaleByOffset552D80 * 150;
+        FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(g_dynamic_world_object_bounds_storage + slot * 0x320, 0x30) = g_race_view_width_scale * 150;
         FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(g_dynamic_world_object_bounds_storage + slot * 0x320, 0x34) = (*(long *)(g_track_region_name + 0x1c)) * 150;
-        ft_scene_initialize_spatial_object((*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994) + slot * 32, g_dynamic_world_object_bounds_storage + slot * 0x320, 2, 200, 0, 20, 0);
+        ft_scene_initialize_spatial_object((*(uint8_t * *)&g_sim_dynamic_world_owner_slots) + slot * 32, g_dynamic_world_object_bounds_storage + slot * 0x320, 2, 200, 0, 20, 0);
     }
 
     FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(g_dynamic_world_object_bounds_storage + slot * 0x320, 0x08) = 250 - counter * 8;
@@ -408,18 +408,18 @@ void __cdecl ft_sim_update_transient_car_spatial_object(uint8_t *state, int32_t 
 
     slot <<= 5;
     car_index *= 0x484c;
-    FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32((*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994) + slot, 0x04) = (int32_t)((FtPos3d *)((*(uint8_t * *)&g_car_state_base) + car_index))->x;
-    FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32((*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994) + slot, 0x08) = (int32_t)((FtPos3d *)((*(uint8_t * *)&g_car_state_base) + car_index))->y;
-    FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32((*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994) + slot, 0x0c) = (int32_t)((FtPos3d *)((*(uint8_t * *)&g_car_state_base) + car_index))->z;
-    FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32((*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994) + slot, 0x10) = (component0 * 10) / 1024;
-    FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32((*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994) + slot, 0x14) = (component1 * 10) / 1024;
-    FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32((*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994) + slot, 0x18) = (component2 * 10) / 1024;
+    FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32((*(uint8_t * *)&g_sim_dynamic_world_owner_slots) + slot, 0x04) = (int32_t)((FtPos3d *)((*(uint8_t * *)&g_car_state_base) + car_index))->x;
+    FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32((*(uint8_t * *)&g_sim_dynamic_world_owner_slots) + slot, 0x08) = (int32_t)((FtPos3d *)((*(uint8_t * *)&g_car_state_base) + car_index))->y;
+    FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32((*(uint8_t * *)&g_sim_dynamic_world_owner_slots) + slot, 0x0c) = (int32_t)((FtPos3d *)((*(uint8_t * *)&g_car_state_base) + car_index))->z;
+    FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32((*(uint8_t * *)&g_sim_dynamic_world_owner_slots) + slot, 0x10) = (component0 * 10) / 1024;
+    FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32((*(uint8_t * *)&g_sim_dynamic_world_owner_slots) + slot, 0x14) = (component1 * 10) / 1024;
+    FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32((*(uint8_t * *)&g_sim_dynamic_world_owner_slots) + slot, 0x18) = (component2 * 10) / 1024;
 
-    if (FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32((*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994) + slot, 0x1c) != 0) {
-        if (ft_scene_move_world_object((*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994) + slot))
+    if (FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32((*(uint8_t * *)&g_sim_dynamic_world_owner_slots) + slot, 0x1c) != 0) {
+        if (ft_scene_move_world_object((*(uint8_t * *)&g_sim_dynamic_world_owner_slots) + slot))
             ft_diag_debug_log("FEL VID LI_MOVEOBJECT TRAN SPRITE\n");
     } else {
-        ft_scene_insert_world_spatial_object((*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994) + slot);
+        ft_scene_insert_world_spatial_object((*(uint8_t * *)&g_sim_dynamic_world_owner_slots) + slot);
     }
 
     component0 += delta0;
@@ -427,7 +427,7 @@ void __cdecl ft_sim_update_transient_car_spatial_object(uint8_t *state, int32_t 
     component2 += delta2;
     ++counter;
     if (counter >= limit) {
-        ft_scene_remove_world_spatial_object((*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994) + slot);
+        ft_scene_remove_world_spatial_object((*(uint8_t * *)&g_sim_dynamic_world_owner_slots) + slot);
         FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(state, 0) = 0;
     }
     FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(state, 0x08) = component0;

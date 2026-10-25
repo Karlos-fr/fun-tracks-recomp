@@ -95,7 +95,7 @@ void ft_app_initialize_race_session_state(void)
     active_car_count = g_sim_active_car_count;
     race_mode = g_race_game_mode;
     g_race_network_sync_car_index = zero;
-    g_FtRemainingRaceParticipantCountByOffset527F24 = active_car_count;
+    g_sim_remaining_participant_count = active_car_count;
 
     if (race_mode == 2) {
         g_ghost_recording_buffer_full = zero;

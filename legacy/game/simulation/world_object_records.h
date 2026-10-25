@@ -72,10 +72,10 @@ typedef struct FtSimTrackEffectEmitter {
 } FtSimTrackEffectEmitter;
 
 /**
- * Sprite d'un seul sommet (nom d'une voiture, flèche du joueur) : maillage remis à
+ * Sprite d'un seul sommet posé au-dessus d'une voiture (nom, flèche du joueur) : maillage remis à
  * ft_scene_allocate_world_spatial_object, 56 octets. Coordonnées de texture en 1/256 de texel.
  */
-typedef struct FtSimSpriteMesh {
+typedef struct FtSimCarLabelMesh {
     long vertex_count;          /**< +0x00, 1. */
     long polygon_count;         /**< +0x04, 1. */
     long vertex_x;              /**< +0x08, Sommet relatif à l'objet. */
@@ -87,11 +87,11 @@ typedef struct FtSimSpriteMesh {
     long texture_extra;         /**< +0x2C, 0 dans les deux sprites créés ici. */
     long width;                 /**< +0x30, Taille à l'écran (16.16). */
     long height;                /**< +0x34 */
-} FtSimSpriteMesh;
+} FtSimCarLabelMesh;
 
-/** Descripteurs des noms de voitures : un FtSimSpriteMesh tous les 60 octets. */
+/** Descripteurs des noms de voitures : un FtSimCarLabelMesh tous les 60 octets. */
 typedef struct FtSimCarNameSprite {
-    FtSimSpriteMesh mesh;
+    FtSimCarLabelMesh mesh;
     long unused_word; /**< Jamais écrit ni lu. */
 } FtSimCarNameSprite;
 
@@ -136,7 +136,7 @@ typedef struct FtSimWorldViewState {
 #pragma pack(pop)
 
 typedef char FtSimCollisionObjectSizeCheck[(sizeof(FtSimCollisionObject) == 152) ? 1 : -1];
-typedef char FtSimSpriteMeshSizeCheck[(sizeof(FtSimSpriteMesh) == 56) ? 1 : -1];
+typedef char FtSimSpriteMeshSizeCheck[(sizeof(FtSimCarLabelMesh) == 56) ? 1 : -1];
 typedef char FtSimCarNameSpriteSizeCheck[(sizeof(FtSimCarNameSprite) == 60) ? 1 : -1];
 typedef char FtSimWorldViewStateSizeCheck[(sizeof(FtSimWorldViewState) == 168) ? 1 : -1];
 
