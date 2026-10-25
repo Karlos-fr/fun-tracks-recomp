@@ -1329,12 +1329,12 @@ void ft_app_submit_render_placement_record(FtRenderPlacementRecord *record, FtAd
 
     if (record->primary_00 != 0) {
         if ((*(int32_t *)&g_menu_is_coordinate_scaling) != 0) {
-            DrawSoftwareResourceAtPixelPositionByOffset411A50(
+            ft_app_draw_page_resource_at_pixel_position(
                 context,
                 ((int32_t)record->x0_04 * (*(int32_t *)&g_menu_display_width)) / 3200 + ((*(int32_t *)&g_menu_view_scale) * (*(int32_t *)&g_menu_display_width)) / 2,
                 ((int32_t)record->y0_06 * (*(int32_t *)&g_menu_display_height)) / 2400 + ((*(int32_t *)&g_menu_display_height) * (*(int32_t *)&g_menu_view_scale)) / 2);
         } else {
-            DrawSoftwareResourceAtPixelPositionByOffset411A50(
+            ft_app_draw_page_resource_at_pixel_position(
                 context,
                 (int32_t)record->x0_04 + ((*(int32_t *)&g_menu_view_scale) * (*(int32_t *)&g_menu_display_width)) / 2,
                 (int32_t)record->y0_06 + ((*(int32_t *)&g_menu_display_height) * (*(int32_t *)&g_menu_view_scale)) / 2);
@@ -1367,8 +1367,8 @@ void ft_app_submit_render_placement_record(FtRenderPlacementRecord *record, FtAd
 
 
 
-// FUNCTION: FUNWIN 0x00411A50
-int32_t DrawSoftwareResourceAtPixelPositionByOffset411A50(
+/* Origine : 0x00411A50 DrawSoftwareResourceAtPixelPositionByOffset411A50. */
+int32_t ft_app_draw_page_resource_at_pixel_position(
     uint32_t resource,
     int32_t x,
     int32_t y)

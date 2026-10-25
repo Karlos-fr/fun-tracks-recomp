@@ -294,7 +294,7 @@ double ft_app_read_renderer_frame_delta(void);
 int32_t ft_app_process_sound_queue_if_enabled(void);
 int32_t ft_app_move_renderer_selection(int16_t direction);
 void ft_app_submit_render_placement_record(FtRenderPlacementRecord *record, FtAddress32 context);
-int32_t DrawSoftwareResourceAtPixelPositionByOffset411A50(
+int32_t ft_app_draw_page_resource_at_pixel_position(
     uint32_t resource,
     int32_t x,
     int32_t y);
