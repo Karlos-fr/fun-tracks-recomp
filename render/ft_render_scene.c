@@ -30,6 +30,7 @@ FtRenderObject *ft_render_scene_add_view(const FtRenderViewport *viewport, const
     view->viewport = *viewport;
     view->camera = *camera;
     view->object_count = 0;
+    view->is_world_drawn = 0;
     view->objects = s_objects[s_view_count];
     ++s_view_count;
     return s_objects[s_view_count - 1];
@@ -50,6 +51,15 @@ const FtRenderSceneView *ft_render_scene_get_views(int *view_count)
 {
     *view_count = s_view_count;
     return s_views;
+}
+
+void ft_render_scene_mark_world_drawn(void)
+{
+    int index;
+
+    for (index = 0; index < s_view_count; ++index) {
+        s_views[index].is_world_drawn = 1;
+    }
 }
 
 void ft_render_scene_clear(void)

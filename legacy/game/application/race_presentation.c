@@ -6,6 +6,7 @@
  * stay in race_presentation.h.
  */
 #include "application/race_presentation.h"
+#include "render/ft_render.h"
 #include "application/race_participant.h"
 #include "reconstruction/global_data_links.h"
 #include "settings/game_settings.h"
@@ -395,6 +396,17 @@ double g_race_editor_camera_offset_z;
 
 
 
+/* Recomp (étape 7) : garde l'image juste après le décor de la vue, avant l'interface ; le
+ * moteur 3D pose sur sa scène ce que le jeu dessine ensuite (calque d'interface). */
+static void mark_world_image(void)
+{
+    ft_render_mark_world_image((const unsigned char *)(uintptr_t)g_frame_buffer, (int)g_frame_width,
+                               g_software_render_parameters.viewport_left,
+                               g_software_render_parameters.viewport_top,
+                               g_software_render_parameters.viewport_right,
+                               g_software_render_parameters.viewport_bottom);
+}
+
 /* Origine : 0x00436990 RenderRaceFrame. */
 /* Each repeated render path keeps the original global reloads around callbacks. */
 void ft_app_render_race_frame(double delta)
@@ -686,6 +698,7 @@ void ft_app_render_race_frame(double delta)
     else FT_FRAME_FILTER = 0;
     ft_scene_render_current_world_scene();
     ft_app_process_software_render_command_stream(&g_software_render_parameters.world_record_pool_base);
+    mark_world_image();
     object = FT_FRAME_EXTRA_OBJECT(g_sim_active_car_count);
     if (FT_FRAME_LONG(object, 0x1c) == 1) ft_scene_remove_world_spatial_object(object);
     if ((FT_FRAME_LONG(FT_FRAME_CAR(0), 0x528) == 0 || !(FT_FRAME_TIMER > 120.0)) && FT_FRAME_EDITOR == 0)
@@ -723,6 +736,7 @@ void ft_app_render_race_frame(double delta)
         FT_FRAME_FILTER = FT_FRAME_LONG(FT_FRAME_PTR(g_world_object_component_table) + record * 12, 0);
         ft_scene_render_current_world_scene();
         ft_app_process_software_render_command_stream(&g_software_render_parameters.world_record_pool_base);
+        mark_world_image();
         object = FT_FRAME_EXTRA_OBJECT(g_sim_active_car_count + 1);
         if (FT_FRAME_LONG(object, 0x1c) == 1) ft_scene_remove_world_spatial_object(object);
         if (FT_FRAME_LONG(FT_FRAME_CAR(1), 0x528) == 0 || !(FT_FRAME_TIMER > 120.0))

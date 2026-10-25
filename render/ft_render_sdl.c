@@ -72,9 +72,10 @@ static int set_image_size(int width, int height)
 }
 
 /** @brief Envoie l'image à la texture et l'affiche. */
-static void present(const uint32_t *pixels, const uint32_t *palette)
+static void present(const uint32_t *pixels, const uint32_t *palette, const uint32_t *overlay)
 {
     (void)palette;
+    (void)overlay;
     if (s_renderer == NULL || s_texture == NULL) {
         return;
     }

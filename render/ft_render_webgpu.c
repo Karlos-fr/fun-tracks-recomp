@@ -41,10 +41,16 @@ static WGPURenderPipeline s_pipeline;
 static WGPUSampler s_sampler;
 /** Disposition du groupe de liaison (texture et échantillonneur). */
 static WGPUBindGroupLayout s_bind_group_layout;
+/** Pipeline du calque d'interface : comme s_pipeline, avec mélange par l'alpha. */
+static WGPURenderPipeline s_overlay_pipeline;
 /** Texture de l'image du jeu. */
 static WGPUTexture s_image_texture;
 /** Groupe de liaison de la texture courante. */
 static WGPUBindGroup s_bind_group;
+/** Texture du calque d'interface (alpha nul là où la scène 3D doit se voir). */
+static WGPUTexture s_overlay_texture;
+/** Groupe de liaison du calque d'interface. */
+static WGPUBindGroup s_overlay_bind_group;
 /** Largeur de l'image en pixels. */
 static int s_image_width;
 /** Hauteur de l'image en pixels. */
@@ -209,6 +215,7 @@ static int create_pipeline(void)
     WGPUFragmentState fragment = WGPU_FRAGMENT_STATE_INIT;
     WGPURenderPipelineDescriptor pipeline_descriptor = WGPU_RENDER_PIPELINE_DESCRIPTOR_INIT;
     WGPUSamplerDescriptor sampler_descriptor = WGPU_SAMPLER_DESCRIPTOR_INIT;
+    WGPUBlendState blend = WGPU_BLEND_STATE_INIT;
 
     wgsl.code = string_view(s_shader_source);
     module_descriptor.nextInChain = &wgsl.chain;
@@ -243,6 +250,15 @@ static int create_pipeline(void)
     pipeline_descriptor.primitive.topology = WGPUPrimitiveTopology_TriangleList;
     pipeline_descriptor.fragment = &fragment;
     s_pipeline = wgpuDeviceCreateRenderPipeline(s_device, &pipeline_descriptor);
+    /* Calque d'interface : couleur mélangée selon son alpha (0 : la scène 3D reste visible). */
+    blend.color.operation = WGPUBlendOperation_Add;
+    blend.color.srcFactor = WGPUBlendFactor_SrcAlpha;
+    blend.color.dstFactor = WGPUBlendFactor_OneMinusSrcAlpha;
+    blend.alpha.operation = WGPUBlendOperation_Add;
+    blend.alpha.srcFactor = WGPUBlendFactor_One;
+    blend.alpha.dstFactor = WGPUBlendFactor_OneMinusSrcAlpha;
+    target.blend = &blend;
+    s_overlay_pipeline = wgpuDeviceCreateRenderPipeline(s_device, &pipeline_descriptor);
     wgpuPipelineLayoutRelease(pipeline_layout);
     wgpuShaderModuleRelease(module);
 
@@ -250,20 +266,28 @@ static int create_pipeline(void)
     sampler_descriptor.magFilter = WGPUFilterMode_Nearest;
     sampler_descriptor.minFilter = WGPUFilterMode_Nearest;
     s_sampler = wgpuDeviceCreateSampler(s_device, &sampler_descriptor);
-    return s_pipeline != NULL && s_sampler != NULL && s_bind_group_layout != NULL;
+    return s_pipeline != NULL && s_overlay_pipeline != NULL && s_sampler != NULL &&
+           s_bind_group_layout != NULL;
 }
 
-/** @brief Libère la texture de l'image et son groupe de liaison. */
+/** @brief Libère une texture et son groupe de liaison. */
+static void release_layer(WGPUTexture *texture, WGPUBindGroup *bind_group)
+{
+    if (*bind_group != NULL) {
+        wgpuBindGroupRelease(*bind_group);
+        *bind_group = NULL;
+    }
+    if (*texture != NULL) {
+        wgpuTextureRelease(*texture);
+        *texture = NULL;
+    }
+}
+
+/** @brief Libère les textures de l'image et du calque d'interface. */
 static void release_image_texture(void)
 {
-    if (s_bind_group != NULL) {
-        wgpuBindGroupRelease(s_bind_group);
-        s_bind_group = NULL;
-    }
-    if (s_image_texture != NULL) {
-        wgpuTextureRelease(s_image_texture);
-        s_image_texture = NULL;
-    }
+    release_layer(&s_image_texture, &s_bind_group);
+    release_layer(&s_overlay_texture, &s_overlay_bind_group);
 }
 
 /** @brief Libère tous les objets WebGPU, dans l'ordre inverse de leur création. */
@@ -278,6 +302,10 @@ static void destroy_engine(void)
     if (s_pipeline != NULL) {
         wgpuRenderPipelineRelease(s_pipeline);
         s_pipeline = NULL;
+    }
+    if (s_overlay_pipeline != NULL) {
+        wgpuRenderPipelineRelease(s_overlay_pipeline);
+        s_overlay_pipeline = NULL;
     }
     if (s_bind_group_layout != NULL) {
         wgpuBindGroupLayoutRelease(s_bind_group_layout);
@@ -377,26 +405,25 @@ static int create_engine(SDL_Window *window, int is_vsync_enabled)
     return 1;
 }
 
-/** @brief Crée la texture de l'image (BGRA, comme les mots 0xAARRGGBB en mémoire). */
-static int set_image_size(int width, int height)
+/** @brief Crée une texture BGRA de la taille de l'image (mots 0xAARRGGBB en mémoire) et sa liaison. */
+static int create_layer(int width, int height, WGPUTexture *texture, WGPUBindGroup *bind_group)
 {
     WGPUTextureDescriptor descriptor = WGPU_TEXTURE_DESCRIPTOR_INIT;
     WGPUTextureView view;
     WGPUBindGroupEntry entries[2] = { WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT };
     WGPUBindGroupDescriptor group_descriptor = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
 
-    release_image_texture();
     descriptor.usage = WGPUTextureUsage_TextureBinding | WGPUTextureUsage_CopyDst;
     descriptor.dimension = WGPUTextureDimension_2D;
     descriptor.size.width = (uint32_t)width;
     descriptor.size.height = (uint32_t)height;
     descriptor.size.depthOrArrayLayers = 1;
     descriptor.format = WGPUTextureFormat_BGRA8Unorm;
-    s_image_texture = wgpuDeviceCreateTexture(s_device, &descriptor);
-    if (s_image_texture == NULL) {
+    *texture = wgpuDeviceCreateTexture(s_device, &descriptor);
+    if (*texture == NULL) {
         return 0;
     }
-    view = wgpuTextureCreateView(s_image_texture, NULL);
+    view = wgpuTextureCreateView(*texture, NULL);
     entries[0].binding = 0;
     entries[0].textureView = view;
     entries[1].binding = 1;
@@ -404,34 +431,32 @@ static int set_image_size(int width, int height)
     group_descriptor.layout = s_bind_group_layout;
     group_descriptor.entryCount = 2;
     group_descriptor.entries = entries;
-    s_bind_group = wgpuDeviceCreateBindGroup(s_device, &group_descriptor);
+    *bind_group = wgpuDeviceCreateBindGroup(s_device, &group_descriptor);
     wgpuTextureViewRelease(view);
-    s_image_width = width;
-    s_image_height = height;
-    return s_bind_group != NULL;
+    return *bind_group != NULL;
 }
 
-/** @brief Envoie l'image à la texture et la recopie dans la zone 4:3 de la fenêtre. */
-static void present(const uint32_t *pixels, const uint32_t *palette)
+/** @brief Crée les textures de l'image et du calque d'interface. */
+static int set_image_size(int width, int height)
 {
-    FtRenderDisplayArea area;
+    release_image_texture();
+    if (!create_layer(width, height, &s_image_texture, &s_bind_group) ||
+        !create_layer(width, height, &s_overlay_texture, &s_overlay_bind_group)) {
+        return 0;
+    }
+    s_image_width = width;
+    s_image_height = height;
+    return 1;
+}
+
+/** @brief Envoie une image de la taille du jeu à une texture. */
+static void write_layer(WGPUTexture texture, const uint32_t *pixels)
+{
     WGPUTexelCopyTextureInfo destination = WGPU_TEXEL_COPY_TEXTURE_INFO_INIT;
     WGPUTexelCopyBufferLayout layout = WGPU_TEXEL_COPY_BUFFER_LAYOUT_INIT;
     WGPUExtent3D size = WGPU_EXTENT_3D_INIT;
-    WGPUSurfaceTexture surface_texture = WGPU_SURFACE_TEXTURE_INIT;
-    WGPURenderPassColorAttachment attachment = WGPU_RENDER_PASS_COLOR_ATTACHMENT_INIT;
-    WGPURenderPassDescriptor pass_descriptor = WGPU_RENDER_PASS_DESCRIPTOR_INIT;
-    WGPUTextureView view;
-    WGPUCommandEncoder encoder;
-    WGPURenderPassEncoder pass;
-    WGPUCommandBuffer commands;
-    float viewport_width;
-    float viewport_height;
 
-    if (s_device == NULL || s_image_texture == NULL || !configure_surface()) {
-        return;
-    }
-    destination.texture = s_image_texture;
+    destination.texture = texture;
     layout.bytesPerRow = (uint32_t)s_image_width * 4u;
     layout.rowsPerImage = (uint32_t)s_image_height;
     size.width = (uint32_t)s_image_width;
@@ -439,6 +464,53 @@ static void present(const uint32_t *pixels, const uint32_t *palette)
     size.depthOrArrayLayers = 1;
     wgpuQueueWriteTexture(s_queue, &destination, pixels,
                           (size_t)s_image_width * (size_t)s_image_height * 4u, &layout, &size);
+}
+
+/** @brief Recopie une texture de la taille du jeu dans la zone 4:3 (passe gardant la surface). */
+static void draw_layer(WGPUCommandEncoder encoder, WGPUTextureView view, WGPURenderPipeline pipeline,
+                       WGPUBindGroup bind_group, const FtRenderDisplayArea *area)
+{
+    WGPURenderPassColorAttachment attachment = WGPU_RENDER_PASS_COLOR_ATTACHMENT_INIT;
+    WGPURenderPassDescriptor pass_descriptor = WGPU_RENDER_PASS_DESCRIPTOR_INIT;
+    WGPURenderPassEncoder pass;
+
+    attachment.view = view;
+    attachment.loadOp = WGPULoadOp_Load;
+    attachment.storeOp = WGPUStoreOp_Store;
+    pass_descriptor.colorAttachmentCount = 1;
+    pass_descriptor.colorAttachments = &attachment;
+    pass = wgpuCommandEncoderBeginRenderPass(encoder, &pass_descriptor);
+    wgpuRenderPassEncoderSetViewport(pass, area->x, area->y, area->width, area->height, 0.0f, 1.0f);
+    wgpuRenderPassEncoderSetPipeline(pass, pipeline);
+    wgpuRenderPassEncoderSetBindGroup(pass, 0, bind_group, 0, NULL);
+    wgpuRenderPassEncoderDraw(pass, 3, 1, 0, 0);
+    wgpuRenderPassEncoderEnd(pass);
+    wgpuRenderPassEncoderRelease(pass);
+}
+
+/**
+ * @brief Affiche l'image du jeu dans la zone 4:3 ; avec FT_RENDER_3D, la scène 3D par-dessus
+ * dans les vues de course, puis le calque d'interface.
+ */
+static void present(const uint32_t *pixels, const uint32_t *palette, const uint32_t *overlay)
+{
+    FtRenderDisplayArea area;
+    WGPUSurfaceTexture surface_texture = WGPU_SURFACE_TEXTURE_INIT;
+    WGPURenderPassColorAttachment attachment = WGPU_RENDER_PASS_COLOR_ATTACHMENT_INIT;
+    WGPURenderPassDescriptor pass_descriptor = WGPU_RENDER_PASS_DESCRIPTOR_INIT;
+    WGPUTextureView view;
+    WGPUCommandEncoder encoder;
+    WGPURenderPassEncoder pass;
+    WGPUCommandBuffer commands;
+    int is_scene_drawn = SDL_getenv("FT_RENDER_3D") != NULL && overlay != NULL;
+
+    if (s_device == NULL || s_image_texture == NULL || !configure_surface()) {
+        return;
+    }
+    write_layer(s_image_texture, pixels);
+    if (is_scene_drawn) {
+        write_layer(s_overlay_texture, overlay);
+    }
 
     wgpuSurfaceGetCurrentTexture(s_surface, &surface_texture);
     if (surface_texture.status != WGPUSurfaceGetCurrentTextureStatus_SuccessOptimal &&
@@ -451,40 +523,35 @@ static void present(const uint32_t *pixels, const uint32_t *palette)
         return;
     }
     view = wgpuTextureCreateView(surface_texture.texture, NULL);
+
+    /* Zone 4:3 sur toute la hauteur (ou toute la largeur), centrée : bandes noires autour. */
+    area.width = (float)s_surface_width;
+    area.height = (float)s_surface_height;
+    if (area.width * (float)FT_RENDER_DISPLAY_HEIGHT > area.height * (float)FT_RENDER_DISPLAY_WIDTH) {
+        area.width = area.height * (float)FT_RENDER_DISPLAY_WIDTH / (float)FT_RENDER_DISPLAY_HEIGHT;
+    } else {
+        area.height = area.width * (float)FT_RENDER_DISPLAY_HEIGHT / (float)FT_RENDER_DISPLAY_WIDTH;
+    }
+    area.x = ((float)s_surface_width - area.width) / 2.0f;
+    area.y = ((float)s_surface_height - area.height) / 2.0f;
+    area.image_width = s_image_width;
+    area.image_height = s_image_height;
+
+    encoder = wgpuDeviceCreateCommandEncoder(s_device, NULL);
+    /* Fond noir (bandes), puis l'image du jeu. */
     attachment.view = view;
     attachment.loadOp = WGPULoadOp_Clear;
     attachment.storeOp = WGPUStoreOp_Store;
     attachment.clearValue.a = 1.0;
     pass_descriptor.colorAttachmentCount = 1;
     pass_descriptor.colorAttachments = &attachment;
-
-    encoder = wgpuDeviceCreateCommandEncoder(s_device, NULL);
     pass = wgpuCommandEncoderBeginRenderPass(encoder, &pass_descriptor);
-    /* Zone 4:3 sur toute la hauteur (ou toute la largeur), centrée : bandes noires autour. */
-    viewport_width = (float)s_surface_width;
-    viewport_height = (float)s_surface_height;
-    if (viewport_width * (float)FT_RENDER_DISPLAY_HEIGHT > viewport_height * (float)FT_RENDER_DISPLAY_WIDTH) {
-        viewport_width = viewport_height * (float)FT_RENDER_DISPLAY_WIDTH / (float)FT_RENDER_DISPLAY_HEIGHT;
-    } else {
-        viewport_height = viewport_width * (float)FT_RENDER_DISPLAY_HEIGHT / (float)FT_RENDER_DISPLAY_WIDTH;
-    }
-    wgpuRenderPassEncoderSetViewport(pass, ((float)s_surface_width - viewport_width) / 2.0f,
-                                     ((float)s_surface_height - viewport_height) / 2.0f,
-                                     viewport_width, viewport_height, 0.0f, 1.0f);
-    wgpuRenderPassEncoderSetPipeline(pass, s_pipeline);
-    wgpuRenderPassEncoderSetBindGroup(pass, 0, s_bind_group, 0, NULL);
-    wgpuRenderPassEncoderDraw(pass, 3, 1, 0, 0);
     wgpuRenderPassEncoderEnd(pass);
     wgpuRenderPassEncoderRelease(pass);
-    /* Sous-étape 7.3 : la scène 3D par-dessus l'image du jeu, avec FT_RENDER_3D. */
-    if (SDL_getenv("FT_RENDER_3D") != NULL) {
-        area.x = ((float)s_surface_width - viewport_width) / 2.0f;
-        area.y = ((float)s_surface_height - viewport_height) / 2.0f;
-        area.width = viewport_width;
-        area.height = viewport_height;
-        area.image_width = s_image_width;
-        area.image_height = s_image_height;
+    draw_layer(encoder, view, s_pipeline, s_bind_group, &area);
+    if (is_scene_drawn) {
         ft_render_webgpu_scene_draw(encoder, view, s_surface_width, s_surface_height, &area, palette);
+        draw_layer(encoder, view, s_overlay_pipeline, s_overlay_bind_group, &area);
     }
     commands = wgpuCommandEncoderFinish(encoder, NULL);
     wgpuQueueSubmit(s_queue, 1, &commands);

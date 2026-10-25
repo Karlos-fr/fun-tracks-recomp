@@ -65,6 +65,20 @@ void ft_render_set_palette(const unsigned char *rgb);
 void ft_render_write_image(const unsigned char *source, int source_pitch, int width, int height,
                            int destination_x, int destination_y);
 
+/**
+ * @brief Garde l'image du jeu juste après le tracé du décor d'une vue, avant l'interface.
+ * @param pixels Image 8 bits du jeu (même taille que celle de ft_render).
+ * @param pitch Octets d'une ligne de pixels.
+ * @param left Colonne de gauche de la vue.
+ * @param top Ligne du haut de la vue.
+ * @param right Colonne de droite de la vue (comprise).
+ * @param bottom Ligne du bas de la vue (comprise).
+ * @note Ce que le jeu dessine ensuite dans la vue (compteurs, textes) forme le calque
+ * d'interface que le moteur 3D pose sur sa scène ; hors des vues, tout est interface.
+ */
+void ft_render_mark_world_image(const unsigned char *pixels, int pitch, int left, int top, int right,
+                                int bottom);
+
 /** @brief Remet toute l'image à la couleur 0. */
 void ft_render_clear_image(void);
 

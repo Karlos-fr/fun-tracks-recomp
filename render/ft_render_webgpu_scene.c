@@ -654,7 +654,8 @@ void ft_render_webgpu_scene_draw(WGPUCommandEncoder encoder, WGPUTextureView col
         if (top < 0.0f) top = 0.0f;
         if (right > (float)surface_width) right = (float)surface_width;
         if (bottom > (float)surface_height) bottom = (float)surface_height;
-        if (right <= left || bottom <= top) {
+        /* Seules les vues de course (décor gardé pour le calque d'interface) passent en 3D. */
+        if (!view->is_world_drawn || right <= left || bottom <= top) {
             object_total += view->object_count;
             continue;
         }

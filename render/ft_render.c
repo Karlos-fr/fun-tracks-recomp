@@ -29,6 +29,14 @@ static uint32_t *s_color_image;
 static int s_width;
 /** Hauteur de l'image en pixels. */
 static int s_height;
+/** Image du jeu gardée après le tracé du décor de chaque vue (ft_render_mark_world_image). */
+static unsigned char *s_world_image;
+/** Calque d'interface en couleurs vraies, alpha nul là où l'image est celle du décor. */
+static uint32_t *s_overlay;
+/** Rectangles des vues dont le décor est gardé, pour l'image en cours. */
+static FtRenderViewport s_world_rects[FT_RENDER_SCENE_MAX_VIEWS];
+/** Nombre de rectangles dans s_world_rects. */
+static int s_world_rect_count;
 /** Palette en couleurs vraies (0xFFRRGGBB). */
 static uint32_t s_palette[FT_RENDER_PALETTE_COLOR_COUNT];
 
@@ -50,6 +58,11 @@ static void release_image(void)
     s_image = NULL;
     SDL_free(s_color_image);
     s_color_image = NULL;
+    SDL_free(s_world_image);
+    s_world_image = NULL;
+    SDL_free(s_overlay);
+    s_overlay = NULL;
+    s_world_rect_count = 0;
     s_width = 0;
     s_height = 0;
 }
@@ -106,7 +119,10 @@ int ft_render_set_image_size(int width, int height)
     release_image();
     s_image = (unsigned char *)SDL_calloc((size_t)width * (size_t)height, 1);
     s_color_image = (uint32_t *)SDL_calloc((size_t)width * (size_t)height, sizeof(uint32_t));
-    if (s_image == NULL || s_color_image == NULL || !s_engine->set_image_size(width, height)) {
+    s_world_image = (unsigned char *)SDL_calloc((size_t)width * (size_t)height, 1);
+    s_overlay = (uint32_t *)SDL_calloc((size_t)width * (size_t)height, sizeof(uint32_t));
+    if (s_image == NULL || s_color_image == NULL || s_world_image == NULL || s_overlay == NULL ||
+        !s_engine->set_image_size(width, height)) {
         release_image();
         return 0;
     }
@@ -157,6 +173,68 @@ void ft_render_write_image(const unsigned char *source, int source_pitch, int wi
     }
 }
 
+void ft_render_mark_world_image(const unsigned char *pixels, int pitch, int left, int top, int right,
+                                int bottom)
+{
+    int row;
+    FtRenderViewport *rect;
+
+    if (s_world_image == NULL || s_world_rect_count == FT_RENDER_SCENE_MAX_VIEWS) {
+        return;
+    }
+    if (left < 0) left = 0;
+    if (top < 0) top = 0;
+    if (right >= s_width) right = s_width - 1;
+    if (bottom >= s_height) bottom = s_height - 1;
+    if (right < left || bottom < top) {
+        return;
+    }
+    for (row = top; row <= bottom; ++row) {
+        memcpy(s_world_image + (size_t)row * (size_t)s_width + (size_t)left,
+               pixels + (ptrdiff_t)row * pitch + left, (size_t)(right - left + 1));
+    }
+    rect = &s_world_rects[s_world_rect_count++];
+    rect->left = left;
+    rect->top = top;
+    rect->right = right;
+    rect->bottom = bottom;
+    ft_render_scene_mark_world_drawn();
+}
+
+/**
+ * @brief Calque d'interface : chaque pixel de l'image, sauf, dans les vues dont le décor est
+ * gardé, ceux restés égaux au décor (rendus transparents pour laisser voir la scène 3D).
+ * @return 1 si le calque est prêt (au moins une vue), 0 sinon.
+ */
+static int build_overlay(void)
+{
+    int rect_index;
+    int row;
+    int column;
+    size_t index;
+    size_t count = (size_t)s_width * (size_t)s_height;
+
+    if (s_world_rect_count == 0) {
+        return 0;
+    }
+    for (index = 0; index < count; ++index) {
+        s_overlay[index] = s_color_image[index];
+    }
+    for (rect_index = 0; rect_index < s_world_rect_count; ++rect_index) {
+        const FtRenderViewport *rect = &s_world_rects[rect_index];
+
+        for (row = rect->top; row <= rect->bottom; ++row) {
+            index = (size_t)row * (size_t)s_width;
+            for (column = rect->left; column <= rect->right; ++column) {
+                if (s_image[index + (size_t)column] == s_world_image[index + (size_t)column]) {
+                    s_overlay[index + (size_t)column] = 0;
+                }
+            }
+        }
+    }
+    return 1;
+}
+
 void ft_render_clear_image(void)
 {
     if (s_image != NULL) {
@@ -177,6 +255,7 @@ void ft_render_present(void)
     for (index = 0; index < count; ++index) {
         s_color_image[index] = s_palette[s_image[index]];
     }
-    s_engine->present(s_color_image, s_palette);
+    s_engine->present(s_color_image, s_palette, build_overlay() ? s_overlay : NULL);
+    s_world_rect_count = 0;
     ft_render_scene_clear();
 }

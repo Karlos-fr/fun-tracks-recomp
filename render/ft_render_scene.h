@@ -62,6 +62,7 @@ typedef struct FtRenderSceneView {
     FtRenderViewport viewport;  /**< Rectangle de l'écran. */
     FtRenderCamera camera;      /**< Caméra. */
     int object_count;           /**< Nombre d'objets dans objects. */
+    int is_world_drawn;         /**< Non nul quand le jeu a fini le décor de la vue (ft_render_mark_world_image). */
     const FtRenderObject *objects; /**< Objets visibles, dans l'ordre du jeu. */
 } FtRenderSceneView;
 
@@ -87,6 +88,9 @@ void ft_render_scene_set_object_count(int object_count);
  * @return Les vues, dans l'ordre où le jeu les a tracées.
  */
 const FtRenderSceneView *ft_render_scene_get_views(int *view_count);
+
+/** @brief Marque les vues ajoutées depuis le dernier appel : leur décor est tracé (usage de ft_render). */
+void ft_render_scene_mark_world_drawn(void);
 
 /** @brief Vide la scène : appelé après chaque présentation d'une image. */
 void ft_render_scene_clear(void);
