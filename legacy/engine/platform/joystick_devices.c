@@ -2,15 +2,14 @@
  * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
 /**
  * @file joystick_devices.c
- * @brief Manettes WinMM : initialisation, lecture des axes et des boutons, arrêt.
+ * @brief Manettes : initialisation, lecture des axes et des boutons, arrêt (ft_input depuis l'étape 5).
  *
  * Origine : FUN_WIN.EXE 0x004597D0-0x00459E62.
  */
 #include <string.h>
 #include "platform/joystick_devices.h"
 
-extern __declspec(dllimport) unsigned int __stdcall joyGetDevCapsA(
-    unsigned int joystick_id, void *capabilities, unsigned int size);
+#include "platform/ft_input.h"
 
 /* Bornes d'un axe converti et codes d'erreur WinMM traités. */
 #define FT_AXIS_MINIMUM_PERCENT (-100)
@@ -20,8 +19,48 @@ extern __declspec(dllimport) unsigned int __stdcall joyGetDevCapsA(
 #define FT_MMSYSERR_NODRIVER 11
 #define FT_MMSYSERR_NOMEM 6
 
-extern __declspec(dllimport) unsigned long __stdcall joyGetPosEx(
-    unsigned int joystick_id, FtWinmmJoyInfoEx *position);
+/*
+ * Recomp (étape 5) : les manettes viennent de ft_input (SDL3) au lieu de joyGetDevCapsA et
+ * joyGetPosEx de winmm. Ces deux fonctions remplissent les mêmes structures, dans les mêmes
+ * unités, pour que le jeu les convertisse comme en 1997.
+ */
+
+/** Description d'une manette au format de joyGetDevCapsA ; renvoie 0 si elle est branchée. */
+static unsigned int query_joystick_caps(unsigned int joystick_id, FtWinmmJoyCapsA *capabilities)
+{
+    FtInputJoystickCaps caps;
+
+    if (!ft_input_get_joystick_caps((int)joystick_id, &caps)) {
+        return FT_JOYERR_UNPLUGGED;
+    }
+    capabilities->x_min = capabilities->y_min = capabilities->z_min = caps.axis_min;
+    capabilities->r_min = capabilities->u_min = capabilities->v_min = caps.axis_min;
+    capabilities->x_max = capabilities->y_max = capabilities->z_max = caps.axis_max;
+    capabilities->r_max = capabilities->u_max = capabilities->v_max = caps.axis_max;
+    capabilities->caps = (unsigned long)caps.optional_axes;
+    capabilities->button_count = (unsigned long)caps.button_count;
+    capabilities->max_buttons = (unsigned long)caps.button_count;
+    return 0;
+}
+
+/** Position d'une manette au format de joyGetPosEx ; renvoie 0, ou FT_JOYERR_UNPLUGGED. */
+static unsigned long query_joystick_position(unsigned int joystick_id, FtWinmmJoyInfoEx *position)
+{
+    FtInputJoystickPosition state;
+
+    if (!ft_input_read_joystick((int)joystick_id, &state)) {
+        return FT_JOYERR_UNPLUGGED;
+    }
+    position->x_position = state.axes[0];
+    position->y_position = state.axes[1];
+    position->z_position = state.axes[2];
+    position->r_position = state.axes[3];
+    position->u_position = state.axes[4];
+    position->v_position = state.axes[5];
+    position->buttons = state.buttons;
+    position->pov = state.pov;
+    return 0;
+}
 
 /* Origine : 0x004597D0 InitializeJoystickInputDevices. */
 /* Prépare les tampons et l'état des deux manettes, puis interroge les manettes 0 et 1.
@@ -55,7 +94,7 @@ long __cdecl ft_platform_initialize_joystick_input_devices(void)
         ++state;
     } while (state < g_joystick_devices.joysticks + FT_JOYSTICK_COUNT);
 
-    if (joyGetDevCapsA(0, &g_joystick_caps_query_buffer, sizeof(FtWinmmJoyCapsA)) == 0) {
+    if (query_joystick_caps(0, &g_joystick_caps_query_buffer) == 0) {
         g_joystick_devices.joysticks[0].optional_axes = (short)g_joystick_caps_query_buffer.caps;
         g_joystick_devices.joysticks[0].max_buttons = (short)g_joystick_caps_query_buffer.max_buttons;
         g_joystick_devices.joysticks[0].is_enabled = 0;
@@ -73,7 +112,7 @@ long __cdecl ft_platform_initialize_joystick_input_devices(void)
         g_joystick_v_axis_scale[0] = g_joystick_axis_constants.span_percent /
             ((double)g_joystick_caps_query_buffer.v_max - (double)g_joystick_caps_query_buffer.v_min);
     }
-    if (joyGetDevCapsA(1, &g_joystick_caps_query_buffer, sizeof(FtWinmmJoyCapsA)) == 0) {
+    if (query_joystick_caps(1, &g_joystick_caps_query_buffer) == 0) {
         g_joystick_devices.joysticks[1].is_enabled = 0;
         g_joystick_devices.joysticks[1].optional_axes = (short)g_joystick_caps_query_buffer.caps;
         g_joystick_devices.joysticks[1].max_buttons = (short)g_joystick_caps_query_buffer.max_buttons;
@@ -148,7 +187,7 @@ long ft_platform_poll_joystick_input_state(void)
             return 2;
         }
 
-        poll_result = joyGetPosEx(joystick_id, position);
+        poll_result = query_joystick_position(joystick_id, position);
         if (poll_result != 0) {
             if (poll_result == FT_JOYERR_UNPLUGGED) {
                 return 5000;

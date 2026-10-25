@@ -23,7 +23,6 @@ extern unsigned char g_app_flying_parts_flame_frames[256]; /* 0x00498288, proven
 extern int32_t g_scene_texture_detail_enabled; /* 0x0049C9A4, proven_role_not_named */
 extern int32_t g_scene_memory_sample_frame; /* 0x0049C9B4, proven_role_not_named */
 extern int32_t g_raster_edge_rows_allocated; /* 0x004B3CDC, proven */
-extern int32_t g_direct_input_timer_mode_enabled; /* 0x004BA654, proven */
 extern uint8_t g_keyboard_code_to_text[84]; /* 0x004BA658, proven */
 extern int32_t g_graphics_width; /* 0x004BA6D8, proven */
 extern int32_t g_graphics_height; /* 0x004BA6DC, proven */
@@ -66,8 +65,6 @@ extern uint8_t g_keyboard_text_ring[65]; /* 0x0050DE18, proven */
 extern uint8_t g_keyboard_key_states[256]; /* 0x0050DE60, proven */
 extern uint32_t g_keyboard_repeat_delay_ms; /* 0x0050DF64, proven_role_not_named */
 extern uint32_t g_keyboard_repeat_interval_ms; /* 0x0050E274, proven_role_not_named */
-extern FtCodePtr32 g_direct_input_timer_poll_hook; /* 0x0050E678, proven_role_not_named */
-extern uint32_t g_direct_input_timer_period_ms; /* 0x0050E67C, proven */
 extern FtCodePtr32 g_graphics_backend_slot00_by_offset; /* 0x0050EB68, proven */
 extern FtCodePtr32 g_graphics_backend_initialize; /* 0x0050EB6C, proven */
 extern FtCodePtr32 g_graphics_backend_slot08_by_offset; /* 0x0050EB70, proven */

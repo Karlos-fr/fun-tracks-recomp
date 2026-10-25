@@ -7,11 +7,10 @@
 /* The WinMain file defines the DirectX GUIDs (INITGUID): the original keeps
  * them in this object's constants, 0x004793D8-0x00479567, right after those
  * of the preceding file (cubic_interpolation_segments, 0x004793C8), in
- * header order: ddraw.h, dinput.h, then the game's DirectPlay application
+ * header order: ddraw.h, dinput.h (removed with DirectInput at step 5), then the game's DirectPlay application
  * GUID, which WinMain uses. */
 #include <initguid.h>
 #include <ddraw.h>
-#include "platform/directinput_guids.h"
 
 /* Origine : 0x00479558 g_net_direct_play_application_guid. */
 DEFINE_GUID(g_net_direct_play_application_guid,

@@ -8,6 +8,8 @@
  */
 #include "platform/ft_window.h"
 
+#include "platform/ft_input.h"
+
 #include <SDL3/SDL.h>
 /* Le jeu garde son point d'entrée : SDL_main.h sans remplacement de main. */
 #define SDL_MAIN_HANDLED
@@ -195,7 +197,16 @@ static int translate_event(const SDL_Event *source, FtWindowEvent *event)
     case SDL_EVENT_WINDOW_RESIZED:
         event->kind = FT_WINDOW_EVENT_MOVED;
         return 1;
+    case SDL_EVENT_KEY_DOWN:
+        /* Les touches vont à ft_input ; les répétitions automatiques sont refaites par le jeu. */
+        if (!source->key.repeat) {
+            ft_input_queue_keyboard_event((int)source->key.scancode, 1,
+                                          (unsigned int)(source->key.timestamp / SDL_NS_PER_MS));
+        }
+        return 0;
     case SDL_EVENT_KEY_UP:
+        ft_input_queue_keyboard_event((int)source->key.scancode, 0,
+                                      (unsigned int)(source->key.timestamp / SDL_NS_PER_MS));
         /* Alt+Entrée (WM_SYSKEYUP de la touche Entrée en 1997). */
         if (source->key.key == SDLK_RETURN && (source->key.mod & SDL_KMOD_ALT) != 0) {
             event->kind = FT_WINDOW_EVENT_TOGGLE_FULLSCREEN;

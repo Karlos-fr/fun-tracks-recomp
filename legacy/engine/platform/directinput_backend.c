@@ -8,84 +8,15 @@
 #include "base_types.h"
 #include "reconstruction/absolute_symbols.h"
 #include "platform/directinput_backend.h"
-#include "tests/harness/ft_harness.h"
+#include "platform/ft_input.h"
 
 #include <string.h>
 
-/* DirectInput return codes used here. */
-#define FT_DI_BUFFER_OVERFLOW 1
-#define FT_DIERR_INPUT_LOST ((long)0x8007001eu)
-
-typedef struct FtDirectInputDeviceData {
-    unsigned long offset;
-    unsigned long data;
-    unsigned long timestamp;
-    unsigned long sequence;
-    /* DirectInput 8 : donnée d'application ajoutée (20 octets au lieu des 16 de DirectInput 5). */
-    uintptr_t application_data;
-} FtDirectInputDeviceData;
-
-
-/* IDirectInputA and IDirectInputDeviceA method tables (C COM layout). */
-typedef struct FtDirectInputVtbl {
-    FtCodePtr32 query_interface_00;
-    FtCodePtr32 add_ref_04;
-    long (FT_STDCALL *release_08)(FtAddress32 self);
-    long (FT_STDCALL *create_device_0c)(FtAddress32 self, const struct FtDirectInputGuid *guid,
-                                        FtAddress32 *device, FtAddress32 outer);
-} FtDirectInputVtbl;
-
-typedef struct FtDirectInputDeviceVtbl {
-    FtCodePtr32 query_interface_00;
-    FtCodePtr32 add_ref_04;
-    long (FT_STDCALL *release_08)(FtAddress32 self);
-    FtCodePtr32 get_capabilities_0c;
-    FtCodePtr32 enum_objects_10;
-    FtCodePtr32 get_property_14;
-    long (FT_STDCALL *set_property_18)(FtAddress32 self, FtAddress32 property,
-                                       const struct FtDirectInputBufferProperty *value);
-    long (FT_STDCALL *acquire_1c)(FtAddress32 self);
-    long (FT_STDCALL *unacquire_20)(FtAddress32 self);
-    FtCodePtr32 get_device_state_24;
-    long (FT_STDCALL *get_device_data_28)(FtAddress32 self, unsigned long object_data_size,
-                                          FtDirectInputDeviceData *events,
-                                          unsigned long *event_count, unsigned long flags);
-    long (FT_STDCALL *set_data_format_2c)(FtAddress32 self,
-                                          const struct FtDirectInputKeyboardFormat *format);
-    FtCodePtr32 set_event_notification_30;
-    long (FT_STDCALL *set_cooperative_level_34)(FtAddress32 self, FtAddress32 window,
-                                                unsigned long flags);
-} FtDirectInputDeviceVtbl;
-
-#define FT_DIRECTINPUT(object) (*(FtDirectInputVtbl **)(object))
-#define FT_DIRECTINPUT_DEVICE(object) (*(FtDirectInputDeviceVtbl **)(object))
-
-typedef void (FT_STDCALL *FtInputTimerCallback)(
-    unsigned long, unsigned long, FtAddress32, FtAddress32, FtAddress32);
 typedef void (*FtKeyboardEventHook)(unsigned long pressed, unsigned long key_code);
-typedef void (*FtInputPollHook)(void);
-
-/* DirectInput 8 (SDK Windows actuel) à la place de DirectInputCreateA de DirectInput 5 : les méthodes
- * utilisées ont la même place dans IDirectInput8A et IDirectInputDevice8A. */
-extern long FT_STDCALL DirectInput8Create(
-    FtAddress32 instance, unsigned long version, const void *interface_id, FtAddress32 *output,
-    FtAddress32 outer);
-/* IID_IDirectInput8A {BF798030-483A-4DA2-AA99-5D64ED369700}. */
-static const unsigned char s_iid_direct_input_8a[16] = {
-    0x30, 0x80, 0x79, 0xBF, 0x3A, 0x48, 0xA2, 0x4D, 0xAA, 0x99, 0x5D, 0x64, 0xED, 0x36, 0x97, 0x00};
-#define FT_DIRECTINPUT_VERSION_8 0x0800
-extern __declspec(dllimport) unsigned long FT_STDCALL timeSetEvent(
-    unsigned long delay, unsigned long resolution, FtInputTimerCallback callback,
-    FtAddress32 user_data, unsigned long flags);
-extern __declspec(dllimport) unsigned long FT_STDCALL timeKillEvent(unsigned long event_id);
-
-extern FtAddress32 g_application_instance_handle;
 
 /* Uninitialized data of this object: the block 0x0050DE10-0x0050E67F is read
  * and written only by the routines of this file (the game reads only the key
  * states 0x0050E068, at 0x0040957B). */
-/* Origine : 0x0050E26C g_FtKeyboardDirectInputDevice. */
-FtAddress32 g_keyboard_direct_input_device;
 /* Origine : 0x0050E270 g_FtKeyboardDirectInputAcquired. */
 long g_keyboard_direct_input_acquired;
 /* Origine : 0x0050E168 g_FtKeyboardTransitionLatched. */
@@ -96,8 +27,6 @@ long g_keyboard_repeat_deadlines[256];
 long g_direct_input_last_poll_milliseconds;
 /* Origine : 0x0050DE18 g_FtKeyboardTextRing. */
 uint8_t g_keyboard_text_ring[65];
-/* Origine : 0x0050E67C g_FtDirectInputTimerContextByOffset50E67C. */
-uint32_t g_direct_input_timer_period_ms;
 /* Origine : 0x0050DF64 g_FtDirectInputValueByOffset50DF64. */
 uint32_t g_keyboard_repeat_delay_ms;
 /* Origine : 0x0050E274 g_FtDirectInputValueByOffset50E274. */
@@ -107,16 +36,11 @@ uint32_t g_keyboard_repeat_interval_ms;
 int ft_platform_reset_direct_input_state(void)
 {
     g_keyboard_event_hook = 0;
-    g_direct_input_timer_poll_hook = 0;
     return 0;
 }
 
 /* Initialized data of this object, first of the engine library: the raster
  * library's data ends at 0x004BA64F and these words precede the key text. */
-/* Origine : 0x004BA650 g_FtDirectInputTimerEventId. */
-unsigned long g_direct_input_timer_event_id = 0;
-/* Origine : 0x004BA654 g_FtDirectInputTimerModeEnabled. */
-int32_t g_direct_input_timer_mode_enabled = 0;
 
 /* Text for DirectInput key codes 0x00..0x53; 0xFF marks a key without text. */
 /* Origine : 0x004BA658 g_FtKeyboardCodeToText. */
@@ -125,9 +49,6 @@ uint8_t g_keyboard_code_to_text[84] =
     "\377\377" "\\ZXCVBNM,./" "\377*\377 "
     "\377\377\377\377\377\377\377\377\377\377\377\377\377" "789-456+1230.";
 
-/* Origine : 0x0050E678 g_FtInputPollHookByOffset50E678. */
-FtCodePtr32 g_direct_input_timer_poll_hook;
-
 /* Origine : 0x0050DE10 g_FtKeyboardTextRingCursor. */
 FtAddress32 g_keyboard_text_ring_cursor;
 
@@ -135,39 +56,15 @@ FtAddress32 g_keyboard_text_ring_cursor;
 FtCodePtr32 g_keyboard_event_hook;
 
 /* Origine : 0x00455BF0 InitializeDirectInput. */
+/* Recomp (étape 5) : le clavier vient de ft_input (SDL3) ; l'état du jeu est remis à zéro comme
+ * en 1997. La variante à minuterie multimédia (0x00455D90), jamais appelée, est retirée. */
 long ft_platform_initialize_direct_input(unsigned long repeat_delay, unsigned long repeat_interval)
 {
-    struct FtDirectInputGuid keyboard;
-    struct FtDirectInputBufferProperty buffer;
-    long result;
     long index;
 
-    keyboard = GUID_SysKeyboard;
-    buffer.size = 20;
-    buffer.header_size = 16;
-    buffer.object = 0;
-    buffer.how = 0;
-    buffer.capacity = 32;
-    if (DirectInput8Create(g_application_instance_handle, FT_DIRECTINPUT_VERSION_8,
-            s_iid_direct_input_8a, &g_direct_input_interface, 0) != 0)
+    if (!ft_input_initialize())
         return 0;
-    if (FT_DIRECTINPUT(g_direct_input_interface)->create_device_0c(
-            g_direct_input_interface, &keyboard, &g_keyboard_direct_input_device, 0) != 0)
-        return 0;
-    if (FT_DIRECTINPUT_DEVICE(g_keyboard_direct_input_device)->set_data_format_2c(
-            g_keyboard_direct_input_device, &c_dfDIKeyboard) != 0)
-        return 0;
-    if (FT_DIRECTINPUT_DEVICE(g_keyboard_direct_input_device)->set_cooperative_level_34(
-            g_keyboard_direct_input_device, g_game_main_window, 6) != 0)
-        return 0;
-    if (FT_DIRECTINPUT_DEVICE(g_keyboard_direct_input_device)->set_property_18(
-            g_keyboard_direct_input_device, 1, &buffer) != 0)
-        return 0;
-    result = FT_DIRECTINPUT_DEVICE(g_keyboard_direct_input_device)->acquire_1c(
-        g_keyboard_direct_input_device);
     g_keyboard_direct_input_acquired = 1;
-    if (result < 0)
-        g_keyboard_direct_input_acquired = 0;
     g_keyboard_text_ring_cursor = (FtAddress32)g_keyboard_text_ring;
     memset(g_keyboard_text_ring, 0xff, 64);
     g_keyboard_text_ring[64] = 0;
@@ -181,94 +78,19 @@ long ft_platform_initialize_direct_input(unsigned long repeat_delay, unsigned lo
     g_keyboard_repeat_delay_ms = repeat_delay;
     g_keyboard_repeat_interval_ms = repeat_interval;
     g_direct_input_last_poll_milliseconds = g_application_clock_milliseconds;
-    g_direct_input_timer_mode_enabled = 0;
-    g_direct_input_timer_event_id = 0;
     return 1;
-}
-
-/* Origine : 0x00455D90 InitializeDirectInputWithTimer. */
-long ft_platform_initialize_direct_input_with_timer(unsigned long timer_period,
-                                             unsigned long repeat_delay, unsigned long repeat_interval)
-{
-    struct FtDirectInputGuid keyboard;
-    struct FtDirectInputBufferProperty buffer;
-    long result;
-    long index;
-
-    keyboard = GUID_SysKeyboard;
-    buffer.size = 20;
-    buffer.header_size = 16;
-    buffer.object = 0;
-    buffer.how = 0;
-    buffer.capacity = 32;
-    if (DirectInput8Create(g_application_instance_handle, FT_DIRECTINPUT_VERSION_8,
-            s_iid_direct_input_8a, &g_direct_input_interface, 0) != 0)
-        return 0;
-    if (FT_DIRECTINPUT(g_direct_input_interface)->create_device_0c(
-            g_direct_input_interface, &keyboard, &g_keyboard_direct_input_device, 0) != 0)
-        return 0;
-    if (FT_DIRECTINPUT_DEVICE(g_keyboard_direct_input_device)->set_data_format_2c(
-            g_keyboard_direct_input_device, &c_dfDIKeyboard) != 0)
-        return 0;
-    if (FT_DIRECTINPUT_DEVICE(g_keyboard_direct_input_device)->set_cooperative_level_34(
-            g_keyboard_direct_input_device, g_game_main_window, 6) != 0)
-        return 0;
-    if (FT_DIRECTINPUT_DEVICE(g_keyboard_direct_input_device)->set_property_18(
-            g_keyboard_direct_input_device, 1, &buffer) != 0)
-        return 0;
-    result = FT_DIRECTINPUT_DEVICE(g_keyboard_direct_input_device)->acquire_1c(
-        g_keyboard_direct_input_device);
-    g_keyboard_direct_input_acquired = 1;
-    if (result < 0)
-        g_keyboard_direct_input_acquired = 0;
-    g_keyboard_text_ring_cursor = (FtAddress32)g_keyboard_text_ring;
-    memset(g_keyboard_text_ring, 0xff, 64);
-    g_keyboard_text_ring[64] = 0;
-    memset(g_input_repeat_state_bytes, 0, 256);
-    memset(g_keyboard_key_states, 0, 256);
-    for (index = 0; index < 256; ++index) {
-        g_direct_input_state_bytes[index] = 0;
-        g_keyboard_transition_latched[index] = 0;
-        g_keyboard_repeat_deadlines[index] = 0;
-    }
-    g_keyboard_repeat_delay_ms = repeat_delay;
-    g_keyboard_repeat_interval_ms = repeat_interval;
-    g_direct_input_timer_period_ms = timer_period;
-    g_direct_input_last_poll_milliseconds = g_application_clock_milliseconds;
-    g_direct_input_timer_mode_enabled = 1;
-    g_direct_input_timer_event_id = timeSetEvent(
-        timer_period, timer_period, ft_platform_poll_direct_input_events_timer_callback, 0, 1);
-    return g_direct_input_timer_event_id != 0;
 }
 
 /* Origine : 0x0050DE60 g_FtKeyboardKeyStates. */
 uint8_t g_keyboard_key_states[256];
 
-/* Origine : 0x0050DF60 g_FtDirectInputInterface. */
-FtAddress32 g_direct_input_interface;
-
 /* Origine : 0x00455F50 ReleaseDirectInput. */
 long ft_platform_release_direct_input(void)
 {
     if (g_keyboard_direct_input_acquired != 0) {
-        FT_DIRECTINPUT_DEVICE(g_keyboard_direct_input_device)->unacquire_20(g_keyboard_direct_input_device);
+        ft_input_release_keyboard();
         g_keyboard_direct_input_acquired = 0;
     }
-
-    if (g_keyboard_direct_input_device != 0u) {
-        FT_DIRECTINPUT_DEVICE(g_keyboard_direct_input_device)->release_08(g_keyboard_direct_input_device);
-        g_keyboard_direct_input_device = 0;
-    }
-
-    if (g_direct_input_interface != 0u) {
-        FT_DIRECTINPUT(g_direct_input_interface)->release_08(g_direct_input_interface);
-        g_direct_input_interface = 0;
-    }
-
-    if (g_direct_input_timer_mode_enabled != 0) {
-        timeKillEvent(g_direct_input_timer_event_id);
-    }
-
     return 1;
 }
 
@@ -282,56 +104,24 @@ long ft_platform_shutdown_direct_input(void)
 /* Origine : 0x00455FE0 ReinitializeDirectInput. */
 long ft_platform_reinitialize_direct_input(void)
 {
-    if (g_direct_input_timer_mode_enabled != 0) {
-        ft_platform_initialize_direct_input_with_timer(
-            g_direct_input_timer_period_ms,
-            g_keyboard_repeat_delay_ms,
-            g_keyboard_repeat_interval_ms);
-        return 1;
-    }
-
     ft_platform_initialize_direct_input(
         g_keyboard_repeat_delay_ms,
         g_keyboard_repeat_interval_ms);
     return 1;
 }
 
-/* Harnais (étape 2) : remplace GetDeviceData par les touches du scénario dues à ce tick. */
-static long read_harness_key_events(FtDirectInputDeviceData *events, unsigned long *event_count)
-{
-    unsigned long count = 0;
-    int key_code;
-    bool is_pressed;
-    unsigned int timestamp_ms;
-    unsigned int sequence;
-
-    while (count < *event_count &&
-           ft_harness_pop_key_event(&key_code, &is_pressed, &timestamp_ms, &sequence)) {
-        events[count].offset = (unsigned long)key_code;
-        events[count].data = is_pressed ? 0x80u : 0u;
-        events[count].timestamp = timestamp_ms;
-        events[count].sequence = sequence;
-        events[count].application_data = 0;
-        ++count;
-    }
-    *event_count = count;
-    return 0;
-}
-
 /* Origine : 0x00456020 PollDirectInputEvents. */
 void ft_platform_poll_direct_input_events(void)
 {
-    unsigned long event_count;
-    FtDirectInputDeviceData events[32];
+    long event_count;
+    FtInputKeyEvent events[32];
     long index;
     long *repeat_deadline;
     long repeat_time;
     long repeat_threshold;
-    long result;
     unsigned long key_code;
 
-    /* Advance the repeat clock of the keys held down. */
-    event_count = 32;
+    /* Avance l'horloge de répétition des touches tenues. */
     index = 0;
     for (repeat_deadline = g_keyboard_repeat_deadlines;
          repeat_deadline < g_keyboard_repeat_deadlines + 256; ++repeat_deadline) {
@@ -349,40 +139,27 @@ void ft_platform_poll_direct_input_events(void)
         ++index;
     }
 
-    if (ft_harness_is_active())
-        result = read_harness_key_events(events, &event_count);
-    else
-        result = FT_DIRECTINPUT_DEVICE(g_keyboard_direct_input_device)->get_device_data_28(
-            g_keyboard_direct_input_device, sizeof(FtDirectInputDeviceData), events, &event_count, 0);
-
-    if (result == FT_DIERR_INPUT_LOST) {
-        g_keyboard_direct_input_acquired = 0;
-        if (FT_DIRECTINPUT_DEVICE(g_keyboard_direct_input_device)->acquire_1c(g_keyboard_direct_input_device) >= 0) {
-            g_keyboard_direct_input_acquired = 1;
-        }
-        return;
-    }
-    if (result == 0 || result == FT_DI_BUFFER_OVERFLOW) {
-        for (index = 0; index < (long)event_count; ++index) {
-            key_code = events[index].offset & 0xffu;
-            if ((events[index].data & 0x80u) != 0) {
-                g_keyboard_key_states[key_code] = 1;
-                if (g_keyboard_transition_latched[key_code] == 0) {
-                    g_direct_input_state_bytes[key_code] = 1;
-                    g_keyboard_transition_latched[key_code] = 1;
-                }
-                if (g_keyboard_repeat_deadlines[key_code] == 0)
-                    g_input_repeat_state_bytes[key_code] = 1;
-                ft_platform_dispatch_keyboard_event_hook(1, key_code);
-                ft_platform_append_keyboard_text_code(1, events[index].offset & 0xffu);
-            } else {
-                g_keyboard_key_states[key_code] = 0;
-                g_direct_input_state_bytes[key_code] = 0;
-                g_keyboard_transition_latched[key_code] = 0;
-                g_input_repeat_state_bytes[key_code] = 0;
-                g_keyboard_repeat_deadlines[key_code] = 0;
-                ft_platform_dispatch_keyboard_event_hook(0, key_code);
+    /* Recomp (étape 5) : les touches viennent de ft_input (le harnais y injecte les siennes). */
+    event_count = ft_input_read_key_events(events, 32);
+    for (index = 0; index < event_count; ++index) {
+        key_code = (unsigned long)events[index].key_code & 0xffu;
+        if (events[index].is_pressed) {
+            g_keyboard_key_states[key_code] = 1;
+            if (g_keyboard_transition_latched[key_code] == 0) {
+                g_direct_input_state_bytes[key_code] = 1;
+                g_keyboard_transition_latched[key_code] = 1;
             }
+            if (g_keyboard_repeat_deadlines[key_code] == 0)
+                g_input_repeat_state_bytes[key_code] = 1;
+            ft_platform_dispatch_keyboard_event_hook(1, key_code);
+            ft_platform_append_keyboard_text_code(1, key_code);
+        } else {
+            g_keyboard_key_states[key_code] = 0;
+            g_direct_input_state_bytes[key_code] = 0;
+            g_keyboard_transition_latched[key_code] = 0;
+            g_input_repeat_state_bytes[key_code] = 0;
+            g_keyboard_repeat_deadlines[key_code] = 0;
+            ft_platform_dispatch_keyboard_event_hook(0, key_code);
         }
     }
 
@@ -455,23 +232,6 @@ char *ft_platform_find_and_consume_keyboard_cheat_code(char *cheat_code)
         memset(g_keyboard_text_ring, 0xff, 64);
     }
     return match;
-}
-
-/* Origine : 0x00456290 PollDirectInputEventsTimerCallback. */
-void FT_STDCALL ft_platform_poll_direct_input_events_timer_callback(
-    unsigned long timer_id,
-    unsigned long message,
-    FtAddress32 user_data,
-    FtAddress32 reserved1,
-    FtAddress32 reserved2)
-{
-    FtInputPollHook hook;
-
-    ft_platform_poll_direct_input_events();
-    hook = (FtInputPollHook)g_direct_input_timer_poll_hook;
-    if (hook != 0) {
-        hook();
-    }
 }
 
 /* Origine : 0x0050E068 g_FtDirectInputStateBytes. */
