@@ -569,8 +569,27 @@ uint8_t g_FtObservedAbsoluteData_004BE5B8[36];
 uint8_t g_FtObservedAbsoluteData_004BE5E0[16];
 /* Origine : 0x004BE5F0 g_FtMenuSoundAvailable. */
 long g_menu_sound_available;
-// GLOBAL: FUNWIN 0x004BE5F4
-uint8_t g_FtObservedAbsoluteData_004BE5F4[28];
+/** Contenu de baltazar/data/menucar.msh (voitures du menu), alloué au chargement des menus. */
+/* Origine : 0x004BE5F4 g_FtObservedAbsoluteData_004BE5F4+0x0. */
+FtAddress32 g_menu_car_mesh_file;
+/** Contenu de baltazar/data/test.pfm : script d'animation du frontend (blocs LI) donné au lecteur de script. */
+/* Origine : 0x004BE5F8 g_FtObservedAbsoluteData_004BE5F4+0x4. */
+FtAddress32 g_menu_script_file;
+/** Sens du dernier changement de voiture dans le carrousel : -1 vers la gauche, 1 vers la droite. */
+/* Origine : 0x004BE5FC g_FtObservedAbsoluteData_004BE5F4+0x8. */
+long g_menu_car_carousel_direction;
+/** Non nul : la mise à jour du frontend s'arrête aussitôt. Le jeu ne fait que le remettre à 0 à l'initialisation des menus. */
+/* Origine : 0x004BE600 g_FtObservedAbsoluteData_004BE5F4+0xc. */
+long g_menu_skip_frontend_update;
+/** Contenu de baltazar/data/menucar.plc : placements des voitures du menu. */
+/* Origine : 0x004BE604 g_FtObservedAbsoluteData_004BE5F4+0x10. */
+FtAddress32 g_menu_car_placement_file;
+/** Temps cumulé (27 par image) avant de vérifier que la piste CD joue encore ; vérifiée au-delà de 2000. */
+/* Origine : 0x004BE608 g_FtObservedAbsoluteData_004BE5F4+0x14. */
+long g_menu_cd_check_timer;
+/** Langue des textes de menu (0 anglais à 5 français), indice des banques de textes. */
+/* Origine : 0x004BE60C g_FtObservedAbsoluteData_004BE5F4+0x18. */
+long g_menu_language_index;
 // GLOBAL: FUNWIN 0x004BE62C
 uint8_t g_FtObservedAbsoluteData_004BE62C[4];
 // GLOBAL: FUNWIN 0x004BE634

@@ -45,7 +45,13 @@ extern long ft_scene_allocate_world_spatial_object(
 extern void *memset(void *destination, int value, unsigned long count);
 
 extern FtAddress32 g_FtSoftwareFramebufferByOffset4BE840;
-extern uint8_t g_FtObservedAbsoluteData_004BE5F4[28];
+extern FtAddress32 g_menu_car_mesh_file;
+extern FtAddress32 g_menu_script_file;
+extern long g_menu_car_carousel_direction;
+extern long g_menu_skip_frontend_update;
+extern FtAddress32 g_menu_car_placement_file;
+extern long g_menu_cd_check_timer;
+extern long g_menu_language_index;
 extern int32_t g_app_system_font_handles[8];
 extern uint8_t g_FtObservedAbsoluteData_004BE5A8[12];
 extern FtAddress32 g_app_canada_texture_load_buffer;

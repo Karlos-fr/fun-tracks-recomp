@@ -52,10 +52,10 @@ void ft_app_initialize_menu_canada_scene_resources(void)
     } while (fill_count != 0);
 
     text_width = ft_render_measure_lft_text_width(
-        ((const char * *)((unsigned char *)&g_menu_texts_by_language + 0xb8))[(*(long *)(g_FtObservedAbsoluteData_004BE5F4 + 0x18)) * 50],
+        ((const char * *)((unsigned char *)&g_menu_texts_by_language + 0xb8))[g_menu_language_index * 50],
         g_app_system_font_handles[7]);
     ft_render_lft_text(
-        ((const char * *)((unsigned char *)&g_menu_texts_by_language + 0xb8))[(*(long *)(g_FtObservedAbsoluteData_004BE5F4 + 0x18)) * 50],
+        ((const char * *)((unsigned char *)&g_menu_texts_by_language + 0xb8))[g_menu_language_index * 50],
         g_app_system_font_handles[7],
         160 - text_width / 2,
         94);
@@ -80,38 +80,38 @@ void ft_app_initialize_menu_canada_scene_resources(void)
     g_render_sequence_frame_index = 0;
 
     (g_FtObservedAbsoluteData_004BE734) = ft_file_get_file_size_by_path("baltazar\\data\\test.pfm");
-    (*(FtAddress32 *)(g_FtObservedAbsoluteData_004BE5F4 + 0x4)) = (FtAddress32)(uintptr_t)operator new(
+    g_menu_script_file = (FtAddress32)(uintptr_t)operator new(
         (unsigned long)(((g_FtObservedAbsoluteData_004BE734) / 4) * 4 + 4));
     ft_file_read_exact_file_slice_at_offset(
         "baltazar\\data\\test.pfm",
-        (void *)(uintptr_t)(*(FtAddress32 *)(g_FtObservedAbsoluteData_004BE5F4 + 0x4)),
+        (void *)(uintptr_t)g_menu_script_file,
         (unsigned long)(g_FtObservedAbsoluteData_004BE734),
         0);
 
     ft_app_load_canada_texture_files_into_page_table();
     ft_app_load_canada_shadow_data_and_build_shade_table();
     ft_app_initialize_script_player_from_li_chunks(
-        (void *)(uintptr_t)(*(FtAddress32 *)(g_FtObservedAbsoluteData_004BE5F4 + 0x4)),
+        (void *)(uintptr_t)g_menu_script_file,
         g_app_canada_texture_page_table_anchor,
         g_app_canada_shadow_tables);
 
     FT_MENU_PREVIEW_PHASE = 0.0;
 
     g_menu_car_placement_file_size = ft_file_get_file_size_by_path("baltazar\\data\\menucar.plc");
-    (*(FtAddress32 *)(g_FtObservedAbsoluteData_004BE5F4 + 0x10)) = (FtAddress32)(uintptr_t)operator new(
+    g_menu_car_placement_file = (FtAddress32)(uintptr_t)operator new(
         (unsigned long)((g_menu_car_placement_file_size / 4) * 4 + 4));
     ft_file_read_exact_file_slice_at_offset(
         "baltazar\\data\\menucar.plc",
-        (void *)(uintptr_t)(*(FtAddress32 *)(g_FtObservedAbsoluteData_004BE5F4 + 0x10)),
+        (void *)(uintptr_t)g_menu_car_placement_file,
         (unsigned long)g_menu_car_placement_file_size,
         0);
 
     (*(long *)(g_FtObservedAbsoluteData_004BF570 + 0x8)) = ft_file_get_file_size_by_path("baltazar\\data\\menucar.msh");
-    (*(FtAddress32 *)g_FtObservedAbsoluteData_004BE5F4) = (FtAddress32)(uintptr_t)operator new(
+    g_menu_car_mesh_file = (FtAddress32)(uintptr_t)operator new(
         (unsigned long)(((*(long *)(g_FtObservedAbsoluteData_004BF570 + 0x8)) / 4) * 4 + 4));
     ft_file_read_exact_file_slice_at_offset(
         "baltazar\\data\\menucar.msh",
-        (void *)(uintptr_t)(*(FtAddress32 *)g_FtObservedAbsoluteData_004BE5F4),
+        (void *)(uintptr_t)g_menu_car_mesh_file,
         (unsigned long)(*(long *)(g_FtObservedAbsoluteData_004BF570 + 0x8)),
         0);
 
@@ -178,8 +178,8 @@ void ft_app_initialize_menu_canada_scene_resources(void)
         *(long *)(uintptr_t)(object_records + object_offset + 24) = zero_value;
         ft_scene_allocate_world_spatial_object(
             g_menu_world_object_records + object_offset,
-            (*(FtAddress32 *)g_FtObservedAbsoluteData_004BE5F4) +
-                (*(long *)(uintptr_t)((*(FtAddress32 *)(g_FtObservedAbsoluteData_004BE5F4 + 0x10)) + mesh_cursor + 4) * 4),
+            g_menu_car_mesh_file +
+                (*(long *)(uintptr_t)(g_menu_car_placement_file + mesh_cursor + 4) * 4),
             zero_value,
             zero_value,
             zero_value,

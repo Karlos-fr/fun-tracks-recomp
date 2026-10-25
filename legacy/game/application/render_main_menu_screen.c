@@ -56,7 +56,13 @@ extern FtAddress32 g_FtRendererSavedCurrentObject4C5320;
 
 extern unsigned char g_FtObservedDataBlock_00404A40_004BE768[100];
 
-extern uint8_t g_FtObservedAbsoluteData_004BE5F4[28];
+extern FtAddress32 g_menu_car_mesh_file;
+extern FtAddress32 g_menu_script_file;
+extern long g_menu_car_carousel_direction;
+extern long g_menu_skip_frontend_update;
+extern FtAddress32 g_menu_car_placement_file;
+extern long g_menu_cd_check_timer;
+extern long g_menu_language_index;
 
 
 extern FtAddress32 g_FtColorLookupTableByOffset525E64;
@@ -121,7 +127,7 @@ extern void ft_app_submit_script_player_render_placements(void);    /* 0x00410A3
 
 /* Signed /2 retains the original CDQ/SUB/SAR rounding toward zero. */
 #define FtSignedHalf(value) ((value) / 2)
-#define FtMenuTextBaseIndex() (FT_S32_AT((unsigned long)(g_FtObservedAbsoluteData_004BE5F4 + 24)) * 25)
+#define FtMenuTextBaseIndex() (g_menu_language_index * 25)
 
 #define g_FtDisplayModeIndexByOffset4BE730 (*(unsigned long *)&g_FtDisplayModeIndexByOffset4BE730)
 #define g_FtColorLookupTableByOffset525E64 (*(unsigned long *)&g_FtColorLookupTableByOffset525E64)
@@ -288,7 +294,7 @@ void ft_app_render_main_menu_screen(void)
     ft_gfx_reset_region_node_chain();
     text_id = FT_S16_AT((unsigned long)g_FtObservedInitializedBlock_0047E4D8 + phase_index * 8);
     if (text_id >= 0) {
-        base_index = FT_S32_AT((unsigned long)(g_FtObservedAbsoluteData_004BE5F4 + 24));
+        base_index = g_menu_language_index;
         base_index += base_index * 4;
         base_index += base_index * 4;
         value = (long)text_id + base_index * 2;
@@ -635,16 +641,12 @@ extern FtAddress32 g_game_main_render_state_address;
 
 extern FtAddress32 g_world_dword_pool1500;
 
-#define g_FtAlias_g_FtObservedAbsoluteData_004BE5F4_004BE604 \
-    (*(FtAddress32 *)(void *)(g_FtObservedAbsoluteData_004BE5F4 + 16))
-
 #define FT_SOFTWARE_RENDER_STATE \
     ((FtMenuPreviewRenderState *)&g_software_render_parameters.world_record_pool_base)
 
 #define g_FtSoftwareRasterizerCoordinateLimit (*(long *)&g_FtRendererClipMaximumXFixed)
 #define g_FtSoftwareFramebufferByOffset4BE840 (*(FtAddress32 *)&g_FtSoftwareFramebufferByOffset4BE840)
 #define g_FtDisplayModeIndexByOffset4BE730 (*(unsigned long *)&g_FtDisplayModeIndexByOffset4BE730)
-#define g_FtObservedAbsoluteData_004BE5F4 ((unsigned char *)&g_FtObservedAbsoluteData_004BE5F4)
 /* Origine : 0x0040C470 RenderMenuWorldObjectPreview. */
 /*
  * Selects a menu world-object slot, prepares a centered software-render
@@ -677,7 +679,7 @@ void ft_app_render_menu_world_object_preview(
     long display_height;
 
     slot_index = 0;
-    search_cursor = g_FtAlias_g_FtObservedAbsoluteData_004BE5F4_004BE604 + 8;
+    search_cursor = g_menu_car_placement_file + 8;
     do {
         if (*(long *)(uintptr_t)search_cursor == object_key) {
             selected_slot = slot_index;
@@ -765,12 +767,11 @@ int SubmitSoftwareRenderState40C5F0(FtAddress32 *state)
     return result;
 }
 
-#undef g_FtAlias_g_FtObservedAbsoluteData_004BE5F4_004BE604
+#undef g_menu_car_placement_file
 #undef FT_SOFTWARE_RENDER_STATE
 #undef g_FtSoftwareRasterizerCoordinateLimit
 #undef g_FtSoftwareFramebufferByOffset4BE840
 #undef g_FtDisplayModeIndexByOffset4BE730
-#undef g_FtObservedAbsoluteData_004BE5F4
 
 #include "reconstruction/absolute_symbols.h"
 

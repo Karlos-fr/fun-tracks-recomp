@@ -30,10 +30,6 @@ extern "C" {
 #define FT_DOUBLE_IN(block, offset) (*(double *)(void *)((block) + (offset)))
 
 /* Menu scene views used by ft_gfx_initialize_menu_scene_resources. */
-#define g_FtAlias_g_FtObservedAbsoluteData_004BE5F4_004BE600 \
-    (*(FtAddress32 *)(void *)(g_FtObservedAbsoluteData_004BE5F4 + 12))
-#define g_FtAlias_g_FtObservedAbsoluteData_004BE5F4_004BE60C \
-    (*(FtAddress32 *)(void *)(g_FtObservedAbsoluteData_004BE5F4 + 24))
 #define g_FtAlias_g_FtObservedAbsoluteData_004BE5A8_004BE5B0 \
     (*(FtAddress32 *)(void *)(g_FtObservedAbsoluteData_004BE5A8 + 8))
 #define g_FtAlias_g_FtObservedAbsoluteData_004BE86C_004BE870 \
@@ -55,9 +51,9 @@ extern "C" {
 #define FT_FRONTEND_DECODER FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE5B8, 0)
 #define FT_FRONTEND_PALETTE_C FT_ADDRESS_IN((g_FtObservedAbsoluteData_004BE5B8 + 16), 0)
 #define FT_FRONTEND_PALETTE_MODE FT_WORD_IN((g_FtObservedAbsoluteData_004BE5B8 + 16), 4)
-#define FT_FRONTEND_INPUT_STATE FT_LONG_IN(g_FtObservedAbsoluteData_004BE5F4, 8)
-#define FT_FRONTEND_RUNNING FT_LONG_IN(g_FtObservedAbsoluteData_004BE5F4, 12)
-#define FT_FRONTEND_AUDIO_WAIT FT_LONG_IN(g_FtObservedAbsoluteData_004BE5F4, 20)
+#define FT_FRONTEND_INPUT_STATE g_menu_car_carousel_direction
+#define FT_FRONTEND_RUNNING g_menu_skip_frontend_update
+#define FT_FRONTEND_AUDIO_WAIT g_menu_cd_check_timer
 #define FT_FRONTEND_SELECTED_TRACK FT_LONG_IN(g_FtObservedAbsoluteData_004BE62C, 0)
 #define FT_FRONTEND_CHEAT_COUNT FT_LONG_IN(g_FtObservedAbsoluteData_004BE634, 0)
 #define FT_FRONTEND_FILE_STATE FT_LONG_IN(g_FtObservedAbsoluteData_004BE710, 0)
@@ -112,12 +108,12 @@ extern "C" {
 #define g_OwnedAllocation04 g_software_render_shared_workspace
 #define g_OwnedAllocation05 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE8B0, 8)
 #define g_OwnedAllocation06 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE614, 0)
-#define g_OwnedAllocation07 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE5F4, 4)
+#define g_OwnedAllocation07 (*(unsigned long *)&g_menu_script_file)
 #define g_OwnedAllocation08 g_render_sequence_record_table
 #define g_OwnedAllocation09 g_app_canada_texture_load_buffer
 #define g_OwnedAllocation10 g_app_canada_shadow_workspace_allocation
-#define g_OwnedAllocation11 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE5F4, 16)
-#define g_OwnedAllocation12 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE5F4, 0)
+#define g_OwnedAllocation11 (*(unsigned long *)&g_menu_car_placement_file)
+#define g_OwnedAllocation12 (*(unsigned long *)&g_menu_car_mesh_file)
 #define g_OwnedAllocation13 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE658, 0)
 #define g_OwnedAllocation14 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE844, 8)
 #define g_OwnedAllocation15 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE820, 0)
@@ -154,7 +150,13 @@ extern uint8_t g_FtObservedAbsoluteData_004BE5E0[16];
 
 extern long g_menu_sound_available;
 
-extern uint8_t g_FtObservedAbsoluteData_004BE5F4[28];
+extern FtAddress32 g_menu_car_mesh_file;
+extern FtAddress32 g_menu_script_file;
+extern long g_menu_car_carousel_direction;
+extern long g_menu_skip_frontend_update;
+extern FtAddress32 g_menu_car_placement_file;
+extern long g_menu_cd_check_timer;
+extern long g_menu_language_index;
 
 extern uint8_t g_FtObservedAbsoluteData_004BE62C[4];
 
@@ -206,7 +208,7 @@ void ft_gfx_initialize_menu_scene_resources(void)
     long text_width;
     FtAddress32 entry_offset;
 
-    g_FtAlias_g_FtObservedAbsoluteData_004BE5F4_004BE600 = 0;
+    g_menu_skip_frontend_update = 0;
     g_FtDisplayModeIndexByOffset4BE730 = 0;
 
     FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE614, 0) =
@@ -230,7 +232,7 @@ void ft_gfx_initialize_menu_scene_resources(void)
     if (*(FtAddress32 *)(uintptr_t)g_FtObservedAbsoluteData_0047DC60 != 0) {
         FtAddress32 cursor;
 
-        g_FtAlias_g_FtObservedAbsoluteData_004BE5F4_004BE60C = 5;
+        g_menu_language_index = 5;
         cursor = (FtAddress32)((unsigned char *)&(*(unsigned long *)((unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0 + 0x4)) + 8);
         do {
             *(FtAddress32 *)(uintptr_t)cursor = 1;
@@ -268,18 +270,18 @@ void ft_gfx_initialize_menu_scene_resources(void)
     text_width = ft_render_measure_lft_text_width(
         (const char *)(uintptr_t)*(FtAddress32 *)(uintptr_t)(
             (FtAddress32)(uintptr_t)((FtAddress32 *)((unsigned char *)&g_menu_texts_by_language + 0xb8)) +
-            ((g_FtAlias_g_FtObservedAbsoluteData_004BE5F4_004BE60C +
-              g_FtAlias_g_FtObservedAbsoluteData_004BE5F4_004BE60C * 4) +
-             (g_FtAlias_g_FtObservedAbsoluteData_004BE5F4_004BE60C +
-              g_FtAlias_g_FtObservedAbsoluteData_004BE5F4_004BE60C * 4) * 4) * 8),
+            ((g_menu_language_index +
+              g_menu_language_index * 4) +
+             (g_menu_language_index +
+              g_menu_language_index * 4) * 4) * 8),
         g_app_system_font_handles[7]);
     ft_render_lft_text(
         (const char *)(uintptr_t)*(FtAddress32 *)(uintptr_t)(
             (FtAddress32)(uintptr_t)((FtAddress32 *)((unsigned char *)&g_menu_texts_by_language + 0xb8)) +
-            ((g_FtAlias_g_FtObservedAbsoluteData_004BE5F4_004BE60C +
-              g_FtAlias_g_FtObservedAbsoluteData_004BE5F4_004BE60C * 4) +
-             (g_FtAlias_g_FtObservedAbsoluteData_004BE5F4_004BE60C +
-              g_FtAlias_g_FtObservedAbsoluteData_004BE5F4_004BE60C * 4) * 4) * 8),
+            ((g_menu_language_index +
+              g_menu_language_index * 4) +
+             (g_menu_language_index +
+              g_menu_language_index * 4) * 4) * 8),
         g_app_system_font_handles[7],
         160 - text_width / 2,
         94);

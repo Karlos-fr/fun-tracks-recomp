@@ -3039,7 +3039,13 @@ extern uint8_t g_FtObservedAbsoluteData_004BE710[4];
 extern long g_net_active_direct_play_player_count;
 extern int g_FtRendererSavedCurrentEntryIndex4C532C;
 extern uint8_t g_FtObservedAbsoluteData_004BE6D8[4];
-extern uint8_t g_FtObservedAbsoluteData_004BE5F4[28];
+extern FtAddress32 g_menu_car_mesh_file;
+extern FtAddress32 g_menu_script_file;
+extern long g_menu_car_carousel_direction;
+extern long g_menu_skip_frontend_update;
+extern FtAddress32 g_menu_car_placement_file;
+extern long g_menu_cd_check_timer;
+extern long g_menu_language_index;
 
 extern uint8_t g_FtObservedAbsoluteData_0047DC60[4];
 /* 0x004BE560 is the frontend decoder time, a double (fld/fstp qword in
@@ -3230,7 +3236,7 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
             /* Rebuild option list, excluding a small local set. */
             {
             g_settings_menu.language = 5;
-            (*(int *)(g_FtObservedAbsoluteData_004BE5F4 + 0x18)) = 5;
+            g_menu_language_index = 5;
             (*(int *)(g_FtObservedDataBlock_00404A40_004C50E4 + 0x4)) = (*(int *)(g_FtObservedDataBlock_00404A40_004BEB20 + 0x14));
             candidate_output = (int *)g_FtCheatIndexOrderByOffset4BE6E0;
             /* Reload the initial object table from runtime bank 5 (byte 500). */
@@ -3269,10 +3275,10 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
                 {
                     int text_width;
                     text_width = ft_render_measure_lft_text_width(
-                        *(const char **)(((unsigned char *)&g_menu_texts_by_language) + 0xB8u + (*(int *)(g_FtObservedAbsoluteData_004BE5F4 + 0x18)) * 200),
+                        *(const char **)(((unsigned char *)&g_menu_texts_by_language) + 0xB8u + g_menu_language_index * 200),
                         g_app_system_font_handles[7]);
                     ft_render_lft_text(
-                        *(const char **)(((unsigned char *)&g_menu_texts_by_language) + 0xB8u + (*(int *)(g_FtObservedAbsoluteData_004BE5F4 + 0x18)) * 200),
+                        *(const char **)(((unsigned char *)&g_menu_texts_by_language) + 0xB8u + g_menu_language_index * 200),
                         g_app_system_font_handles[7], 160 - (text_width / 2), 94);
                     ft_gfx_present_software_framebuffer();
                 }
@@ -3400,10 +3406,10 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
             (*(int *)(g_FtObservedAbsoluteData_004BE878 + 0x4)) = 1;
             SetInputCounterByOffset4C4E5C(0x190);
             if (cmd < 0) {
-                (*(int *)(g_FtObservedAbsoluteData_004BE5F4 + 0x8)) = -1;
+                g_menu_car_carousel_direction = -1;
                 return 0;
             }
-            (*(int *)(g_FtObservedAbsoluteData_004BE5F4 + 0x8)) = 1;
+            g_menu_car_carousel_direction = 1;
         }
     }
 

@@ -139,7 +139,13 @@ extern uint8_t g_FtObservedAbsoluteData_004BE8B0[16];
 extern uint8_t g_FtObservedAbsoluteData_004BE878[32];
 extern uint8_t g_FtObservedAbsoluteData_004BE800[4];
 extern uint8_t g_FtObservedDataBlock_00404A40_004BE768[100];
-extern uint8_t g_FtObservedAbsoluteData_004BE5F4[28];
+extern FtAddress32 g_menu_car_mesh_file;
+extern FtAddress32 g_menu_script_file;
+extern long g_menu_car_carousel_direction;
+extern long g_menu_skip_frontend_update;
+extern FtAddress32 g_menu_car_placement_file;
+extern long g_menu_cd_check_timer;
+extern long g_menu_language_index;
 extern uint8_t g_FtObservedAbsoluteData_004BE720[8];
 
 extern uint8_t g_FtObservedAbsoluteData_004BE560[16];
@@ -665,9 +671,9 @@ label_0040A7A7:
         ecx = FT_I(eax + 20);
         if (ecx == 0) {
             if ((*(FtAddress32 *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x10)) == g_FtRendererSavedCurrentObject4C5320) {
-                edi = FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x14u + (*(long *)(g_FtObservedAbsoluteData_004BE5F4 + 24)) * 25 * 8);
+                edi = FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x14u + g_menu_language_index * 25 * 8);
             } else {
-                edi = FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x18u + (*(long *)(g_FtObservedAbsoluteData_004BE5F4 + 24)) * 25 * 8);
+                edi = FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x18u + g_menu_language_index * 25 * 8);
             }
             ft_render_lft_text((const char *)(uintptr_t)edi, FT_I((uintptr_t)&g_app_system_font_handles[6]),
                 160 - (long)ft_render_measure_lft_text_width((const char *)(uintptr_t)edi, FT_I((uintptr_t)&g_app_system_font_handles[6])) / 2, 192);
@@ -739,7 +745,7 @@ label_0040A9C7:
      * storage and its declaration remain unchanged. */
     ecx = (*(long *)(g_FtObservedAbsoluteData_004BE878 + 4));
     if ((long)ecx > 0) {
-        ecx = (*(long *)(g_FtObservedAbsoluteData_004BE5F4 + 8));
+        ecx = g_menu_car_carousel_direction;
         if ((long)ecx < 0) {
             /* Selection index is captured once; only the relative key advances. */
             edx = 0;
@@ -861,17 +867,17 @@ label_0040AE0E:
             }
         }
         ft_gfx_reset_region_node_chain();
-        counters.title_width = ft_render_measure_lft_text_width((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x1Cu + (*(long *)(g_FtObservedAbsoluteData_004BE5F4 + 24)) * 25 * 8), FT_I((uintptr_t)&g_app_system_font_handles[1]));
-        edi = ft_render_measure_lft_text_width((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x20u + (*(long *)(g_FtObservedAbsoluteData_004BE5F4 + 24)) * 25 * 8), FT_I((uintptr_t)&g_app_system_font_handles[1]));
+        counters.title_width = ft_render_measure_lft_text_width((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x1Cu + g_menu_language_index * 25 * 8), FT_I((uintptr_t)&g_app_system_font_handles[1]));
+        edi = ft_render_measure_lft_text_width((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x20u + g_menu_language_index * 25 * 8), FT_I((uintptr_t)&g_app_system_font_handles[1]));
         esi = 0;
         ebx = counters.title_width / 2;
         ft_gfx_append_region_node(147 - ebx, 0, counters.title_width, -2, 0);
         ft_gfx_append_region_node(11, 1, edi, -2, 0);
         ft_gfx_append_region_node(edi + 38, 1, ft_render_measure_lft_text_width((const char *)(uintptr_t)FT_U(g_FtObservedDataBlock_00404A40_0047DFA0 + g_settings_menu.track_index * 4), FT_I((uintptr_t)&g_app_system_font_handles[1])), -2, 1);
         ft_gfx_render_region_node_chain_to_buffer((*(unsigned long *)(g_FtObservedAbsoluteData_004BE8B0 + 8)), FT_I(((unsigned long)(uintptr_t)(g_display_dimensions + 0)) + FT_I((uintptr_t)&g_FtDisplayModeIndexByOffset4BE730) * 8));
-        ft_render_lft_text((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x1Cu + (*(long *)(g_FtObservedAbsoluteData_004BE5F4 + 24)) * 25 * 8), FT_I((uintptr_t)&g_app_system_font_handles[1]), 160 - ebx, 10);
+        ft_render_lft_text((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x1Cu + g_menu_language_index * 25 * 8), FT_I((uintptr_t)&g_app_system_font_handles[1]), 160 - ebx, 10);
         edi += 51;
-        ft_render_lft_text((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x20u + (*(long *)(g_FtObservedAbsoluteData_004BE5F4 + 24)) * 25 * 8), g_app_system_font_handles[0], 24, 29);
+        ft_render_lft_text((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x20u + g_menu_language_index * 25 * 8), g_app_system_font_handles[0], 24, 29);
         ft_render_lft_text((const char *)(uintptr_t)FT_U(g_FtObservedDataBlock_00404A40_0047DFA0 + g_settings_menu.track_index * 4), FT_I((uintptr_t)&g_app_system_font_handles[2]), edi, 29);
 
         scratch.participant_positions[0] = 0;
@@ -998,14 +1004,14 @@ label_0040AE0E:
         eax = (*(long *)(g_FtObservedAbsoluteData_004BE710 + 0));
         if (eax == 3) {
             if ((long)g_net_active_direct_play_player_count > 0)
-                counters.title_width = ft_render_measure_lft_text_width((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x28u + (*(long *)(g_FtObservedAbsoluteData_004BE5F4 + 24)) * 25 * 8), FT_I((uintptr_t)&g_app_system_font_handles[1]));
+                counters.title_width = ft_render_measure_lft_text_width((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x28u + g_menu_language_index * 25 * 8), FT_I((uintptr_t)&g_app_system_font_handles[1]));
             else
-                counters.title_width = ft_render_measure_lft_text_width((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x30u + (*(long *)(g_FtObservedAbsoluteData_004BE5F4 + 24)) * 25 * 8), FT_I((uintptr_t)&g_app_system_font_handles[1]));
+                counters.title_width = ft_render_measure_lft_text_width((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x30u + g_menu_language_index * 25 * 8), FT_I((uintptr_t)&g_app_system_font_handles[1]));
             ft_gfx_append_region_node(147 - counters.title_width / 2, 9, counters.title_width, -9, 0);
     } else {
         eax = (*(long *)(g_FtObservedAbsoluteData_004BE710 + 0));
         if (eax == 4) {
-            counters.title_width = ft_render_measure_lft_text_width((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x2Cu + (*(long *)(g_FtObservedAbsoluteData_004BE5F4 + 24)) * 25 * 8), FT_I((uintptr_t)&g_app_system_font_handles[1]));
+            counters.title_width = ft_render_measure_lft_text_width((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x2Cu + g_menu_language_index * 25 * 8), FT_I((uintptr_t)&g_app_system_font_handles[1]));
             ft_gfx_append_region_node(147 - counters.title_width / 2, 9, counters.title_width, -9, 0);
         }
     }
@@ -1014,13 +1020,13 @@ label_0040AE0E:
     if (ecx == 3) {
         /* Each arm keeps its own full call, as in the original. */
         if ((long)g_net_active_direct_play_player_count > 0)
-            ft_render_lft_text((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x28u + (*(long *)(g_FtObservedAbsoluteData_004BE5F4 + 24)) * 25 * 8), FT_I((uintptr_t)&g_app_system_font_handles[1]), 160 - counters.title_width / 2, 174);
+            ft_render_lft_text((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x28u + g_menu_language_index * 25 * 8), FT_I((uintptr_t)&g_app_system_font_handles[1]), 160 - counters.title_width / 2, 174);
         else
-            ft_render_lft_text((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x30u + (*(long *)(g_FtObservedAbsoluteData_004BE5F4 + 24)) * 25 * 8), FT_I((uintptr_t)&g_app_system_font_handles[1]), 160 - counters.title_width / 2, 174);
+            ft_render_lft_text((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x30u + g_menu_language_index * 25 * 8), FT_I((uintptr_t)&g_app_system_font_handles[1]), 160 - counters.title_width / 2, 174);
     } else {
         eax = (*(long *)(g_FtObservedAbsoluteData_004BE710 + 0));
         if (eax == 4) {
-            ft_render_lft_text((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x2Cu + (*(long *)(g_FtObservedAbsoluteData_004BE5F4 + 24)) * 25 * 8), FT_I((uintptr_t)&g_app_system_font_handles[1]), 160 - counters.title_width / 2, 174);
+            ft_render_lft_text((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x2Cu + g_menu_language_index * 25 * 8), FT_I((uintptr_t)&g_app_system_font_handles[1]), 160 - counters.title_width / 2, 174);
         }
     }
     ft_app_exchange_direct_play_session((int *)g_FtObservedAbsoluteData_004BE710, (unsigned char *)&g_settings_menu);
@@ -1030,11 +1036,11 @@ label_0040B46A:
         goto label_0040B52B;
     ft_gfx_reset_region_node_chain();
     if ((*(long *)(g_FtObservedAbsoluteData_004BE710 + 0)) == 4) {
-        ecx = ft_render_measure_lft_text_width((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x30u + (*(long *)(g_FtObservedAbsoluteData_004BE5F4 + 24)) * 25 * 8), FT_I((uintptr_t)&g_app_system_font_handles[1]));
+        ecx = ft_render_measure_lft_text_width((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x30u + g_menu_language_index * 25 * 8), FT_I((uintptr_t)&g_app_system_font_handles[1]));
         esi = (long)ecx / 2;
         ft_gfx_append_region_node(147 - esi, 9, ecx, -9, 0);
         ft_gfx_render_region_node_chain_to_buffer((*(unsigned long *)(g_FtObservedAbsoluteData_004BE8B0 + 8)), FT_I(((unsigned long)(uintptr_t)(g_display_dimensions + 0)) + FT_I((uintptr_t)&g_FtDisplayModeIndexByOffset4BE730) * 8));
-        ft_render_lft_text((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x30u + (*(long *)(g_FtObservedAbsoluteData_004BE5F4 + 24)) * 25 * 8), FT_I((uintptr_t)&g_app_system_font_handles[1]), 160 - esi, 174);
+        ft_render_lft_text((const char *)(uintptr_t)FT_U((uintptr_t)((unsigned char *)&g_menu_texts_by_language) + 0x30u + g_menu_language_index * 25 * 8), FT_I((uintptr_t)&g_app_system_font_handles[1]), 160 - esi, 174);
     }
     ft_app_process_multiplayer_sync_stage2(g_FtObservedAbsoluteData_004BE710, &g_settings_menu);
 
@@ -1201,11 +1207,9 @@ extern void (__cdecl *g_render_default_transition_callbacks[5])(long unused, uns
 
 #define g_FtSoftwareFramebufferByOffset4BE840 (*(FtAddress32 *)&g_FtSoftwareFramebufferByOffset4BE840)
 #define g_FtDisplayModeIndexByOffset4BE730 (*(unsigned long *)&g_FtDisplayModeIndexByOffset4BE730)
-#define g_FtObservedAbsoluteData_004BE5F4 ((unsigned char *)&g_FtObservedAbsoluteData_004BE5F4)
 
 #undef g_FtSoftwareFramebufferByOffset4BE840
 #undef g_FtDisplayModeIndexByOffset4BE730
-#undef g_FtObservedAbsoluteData_004BE5F4
 
 #include "application/record_bank_initialization.h"
 #include "application/record_bank_initialization_symbols.h"

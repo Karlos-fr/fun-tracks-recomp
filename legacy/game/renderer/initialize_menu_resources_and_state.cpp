@@ -29,7 +29,7 @@ extern "C" {
 #define FT_MENU_ALLOC_I FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE820, 0)
 #define FT_MENU_FRAME_COUNT (*(long *)g_FtObservedAbsoluteData_004BE72C)
 #define FT_MENU_SELECTED_TRACK (*(long *)g_FtObservedAbsoluteData_004BE634)
-#define FT_MENU_FIELD_004BE608 FT_LONG_IN(g_FtObservedAbsoluteData_004BE5F4, 20)
+#define FT_MENU_FIELD_004BE608 g_menu_cd_check_timer
 #define FT_MENU_RESULT (*(long *)(g_FtObservedAbsoluteData_004BE594 + 0xc))
 #define FT_MENU_COUNTER_A FT_LONG_IN(g_FtObservedAbsoluteData_004BE594, 0)
 #define FT_MENU_COUNTER_B FT_LONG_IN(g_FtObservedAbsoluteData_004BE594, 4)
@@ -63,7 +63,7 @@ extern "C" {
 #define FT_MENU_RENDER_HANDLES ((long *)(void *)(g_FtObservedAbsoluteData_004BE614 + 4))
 #define FT_MENU_BLOCK_004BE6D8_FIELD_00 FT_LONG_IN(g_FtObservedAbsoluteData_004BE6D8, 0)
 #define FT_MENU_BLOCK_004BE878_FIELD_04 FT_LONG_IN(g_FtObservedAbsoluteData_004BE878, 4)
-#define FT_MENU_FIELD_004BE5FC FT_LONG_IN(g_FtObservedAbsoluteData_004BE5F4, 8)
+#define FT_MENU_FIELD_004BE5FC g_menu_car_carousel_direction
 #define FT_MENU_FIELD_004BE58C g_FtCheatStateDirtyFlagByOffset4BE58C
 #define FT_MENU_FIELD_004BE5E0 FT_LONG_IN(g_FtObservedAbsoluteData_004BE5E0, 0)
 #define FT_MENU_FIELD_004BE5E4 FT_LONG_IN(g_FtObservedAbsoluteData_004BE5E0, 4)

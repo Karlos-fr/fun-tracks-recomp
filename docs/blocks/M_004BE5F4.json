@@ -1,0 +1,11 @@
+{"block": "g_FtObservedAbsoluteData_004BE5F4", "address": "0x004BE5F4",
+ "aliases": {"g_FtAlias_g_FtObservedAbsoluteData_004BE5F4_004BE600": 12, "g_FtAlias_g_FtObservedAbsoluteData_004BE5F4_004BE60C": 24, "g_FtAlias_g_FtObservedAbsoluteData_004BE5F4_004BE604": 16},
+ "fields": [
+  {"offset": 0, "name": "g_menu_car_mesh_file", "type": "FtAddress32", "doc": "Contenu de baltazar/data/menucar.msh (voitures du menu), alloué au chargement des menus."},
+  {"offset": 4, "name": "g_menu_script_file", "type": "FtAddress32", "doc": "Contenu de baltazar/data/test.pfm : script d'animation du frontend (blocs LI) donné au lecteur de script."},
+  {"offset": 8, "name": "g_menu_car_carousel_direction", "type": "long", "doc": "Sens du dernier changement de voiture dans le carrousel : -1 vers la gauche, 1 vers la droite."},
+  {"offset": 12, "name": "g_menu_skip_frontend_update", "type": "long", "doc": "Non nul : la mise à jour du frontend s'arrête aussitôt. Le jeu ne fait que le remettre à 0 à l'initialisation des menus."},
+  {"offset": 16, "name": "g_menu_car_placement_file", "type": "FtAddress32", "doc": "Contenu de baltazar/data/menucar.plc : placements des voitures du menu."},
+  {"offset": 20, "name": "g_menu_cd_check_timer", "type": "long", "doc": "Temps cumulé (27 par image) avant de vérifier que la piste CD joue encore ; vérifiée au-delà de 2000."},
+  {"offset": 24, "name": "g_menu_language_index", "type": "long", "doc": "Langue des textes de menu (0 anglais à 5 français), indice des banques de textes."}
+ ]}
