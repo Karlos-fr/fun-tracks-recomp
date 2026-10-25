@@ -13,7 +13,7 @@ PUBLIC _FtKernelAddress_00453964
 PUBLIC _FtKernelAddress_00453AE1
 PUBLIC _FtKernelAddress_00453AE7
 PUBLIC _FtKernelAddress_00453B31
-PUBLIC _FtKernelAddress_00453D63
+PUBLIC _ft_raster_initialize_triangle_scan
 PUBLIC _FtKernelAddress_00453DF8
 PUBLIC _FtKernelAddress_00453EC2
 PUBLIC _FtKernelAddress_00453ECA
@@ -28,8 +28,8 @@ PUBLIC _FtKernelAddress_004544E0
 PUBLIC _FtKernelAddress_0045457C
 PUBLIC _FtKernelAddress_004545A3
 PUBLIC _PrepareFpuTriangleScanRuntime45390C
-EXTERN _FtKernelAddress_0049C9E8:BYTE
-EXTERN _g_FtKernelScalar_0049CA34:BYTE
+EXTERN _g_raster_framebuffer:BYTE
+EXTERN _g_raster_framebuffer_pitch:BYTE
 EXTERN _g_FtRendererClipMaximumXFixed:BYTE
 EXTERN _g_FtRendererClipMinimumXFixed:BYTE
 EXTERN _g_FtTriangleScanWorkspace:BYTE
@@ -51,13 +51,13 @@ _FtKernelAddress_0045390C:
     mov eax, dword ptr [_g_FtTriangleScanWorkspace+76]
     add eax, dword ptr [_g_FtTriangleScanWorkspace+196]
     shr eax, 8
-    mul dword ptr [_g_FtKernelScalar_0049CA34]
-    add eax, dword ptr [_FtKernelAddress_0049C9E8]
-    sub eax, dword ptr [_g_FtKernelScalar_0049CA34]
+    mul dword ptr [_g_raster_framebuffer_pitch]
+    add eax, dword ptr [_g_raster_framebuffer]
+    sub eax, dword ptr [_g_raster_framebuffer_pitch]
     mov dword ptr [_g_FtTriangleScanWorkspace+224], eax
     jmp L0045396F
 _FtKernelAddress_00453964:
-    mov eax, dword ptr [_g_FtKernelScalar_0049CA34]
+    mov eax, dword ptr [_g_raster_framebuffer_pitch]
     add dword ptr [_g_FtTriangleScanWorkspace+224], eax
 L0045396F:
     fld dword ptr [_g_FtTriangleScanWorkspace+80]
@@ -283,7 +283,7 @@ L00453C87:
     cmp eax, dword ptr [_g_FtRendererClipMaximumXFixed]
     jg L00453D5E
     mov eax, dword ptr [_g_FtTriangleScanWorkspace+244]
-    cmp eax, dword ptr [_g_FtKernelScalar_0049CA34]
+    cmp eax, dword ptr [_g_raster_framebuffer_pitch]
     jg L00453D5E
     test dword ptr [_g_FtTriangleScanWorkspace+188], 1
     jne L00453D59
@@ -292,7 +292,7 @@ L00453D59:
     jmp _FtKernelAddress_00454234
 L00453D5E:
     jmp _FtKernelAddress_00453AE7
-_FtKernelAddress_00453D63:
+_ft_raster_initialize_triangle_scan:
     fnstcw word ptr [_g_FtTriangleScanWorkspace+36]
     mov ax, word ptr [_g_FtTriangleScanWorkspace+36]
     and ax, 0FCFFh

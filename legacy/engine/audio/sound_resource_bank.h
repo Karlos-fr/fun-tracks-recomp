@@ -21,27 +21,66 @@ typedef struct FtSoundSampleBuffer {
 } FtSoundSampleBuffer;
 
 #pragma pack(push, 1)
+/**
+ * Début d'un fichier d'instrument Gravis Ultrasound (.PAT, « GF1PATCH110 ») jusqu'à la fin de
+ * l'en-tête de son premier échantillon : en-tête de fichier (129 octets), d'instrument (63), de
+ * couche (47), puis de l'échantillon (96). Seuls les tailles, bornes de boucle, fréquence et modes
+ * sont lus.
+ */
 typedef struct FtGf1PatchSampleHeader {
     char signature[12];
-    unsigned char unknown_00c[235];
-    long data_byte_count;
+    char gravis_id[10];
+    char description[60];
+    unsigned char instrument_count;
+    unsigned char voice_count;
+    unsigned char channel_count;
+    unsigned short waveform_count;
+    unsigned short master_volume;
+    long patch_data_size;
+    unsigned char patch_reserved[36];
+    unsigned char instrument_header[63];  /**< Identifiant, nom, taille, nombre de couches. */
+    unsigned char layer_header[47];       /**< Doublon, couche, taille, nombre d'échantillons. */
+    char wave_name[7];
+    unsigned char fractions;
+    long data_byte_count;                 /**< +0xF7 */
     long loop_start_bytes;
     long loop_end_bytes;
     unsigned short sample_rate;
-    unsigned char unknown_105[33];
-    unsigned char modes;
-    unsigned char unknown_127[40];
+    long low_frequency;                   /**< +0x105 */
+    long high_frequency;
+    long root_frequency;
+    short tune;
+    unsigned char balance;
+    unsigned char envelope_rates[6];
+    unsigned char envelope_offsets[6];
+    unsigned char tremolo_sweep;
+    unsigned char tremolo_rate;
+    unsigned char tremolo_depth;
+    unsigned char vibrato_sweep;
+    unsigned char vibrato_rate;
+    unsigned char vibrato_depth;
+    unsigned char modes;                  /**< +0x126 : 16 bits, non signé, boucle... */
+    short scale_frequency;
+    short scale_factor;
+    unsigned char sample_reserved[36];
 } FtGf1PatchSampleHeader;
 #pragma pack(pop)
+typedef char FtGf1PatchSampleHeaderSizeCheck[sizeof(FtGf1PatchSampleHeader) == 335 ? 1 : -1];
 
+/** En-tête d'un échantillon d'instrument FastTracker 2 (.XI), 40 octets. */
 typedef struct FtXiSampleHeader {
     long data_byte_count;
     long loop_start_bytes;
     long loop_length_bytes;
-    unsigned char unknown_0c[2];
-    char sample_flags;
-    unsigned char unknown_0f[25];
+    unsigned char volume;
+    signed char finetune;
+    char sample_flags;                    /**< +0x0E : type de boucle, 16 bits. */
+    unsigned char panning;
+    signed char relative_note;
+    unsigned char reserved;
+    char name[22];
 } FtXiSampleHeader;
+typedef char FtXiSampleHeaderSizeCheck[sizeof(FtXiSampleHeader) == 40 ? 1 : -1];
 
 typedef struct FtWaveRiffHeader {
     unsigned long riff_id;

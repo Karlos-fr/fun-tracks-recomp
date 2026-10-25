@@ -1,11 +1,11 @@
 #include "reconstruction/absolute_symbols.h"
 
-extern void InitializeRendererStateByOffset51FE30(void);
-extern void InitializeRendererStateByOffset51FE98(void);
-extern void InitializeRendererStateByOffset51FC20(void);
+extern void ft_render_reserve_builtin_resource_record_slots(void);
+extern void ft_render_reset_resource_index_chain_cursor(void);
+extern void ft_render_initialize_spare_hash_table(void);
 extern FtAddress32 ft_render_allocate_memory_if_nonzero(uint32_t size);
-extern void InitializeRendererScratchBuffersByOffset51A9D8(void);
-extern void InitializeRendererScratchBuffersByOffset51AA5C(void);
+extern void ft_render_initialize_lookup_edge_buffers(void);
+extern void ft_render_initialize_sample_edge_buffers(void);
 extern long ft_audio_close_cd_audio_device(void);
 extern long ft_audio_stop_cd_audio_playback(void);
 extern void ft_render_initialize_default_renderer_resource_descriptor(void);

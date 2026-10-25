@@ -154,7 +154,7 @@ typedef struct FtMenuPreviewRenderState {
 #define FUNTRACKS_MAIN_MENU_GLOBAL_DECLARATIONS
 /* Shared storage remains in its owning subsystem. Observed interior views
  * resolve to the existing storage through the documented COFF aliases. */
-extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
+extern FtAddress32 g_render_active_color_lookup_table;
 extern int32_t g_net_active_direct_play_player_count;
 extern FtAddress32 g_gfx_active_level_shadow_data;
 extern int32_t g_application_clock_milliseconds;
@@ -169,8 +169,8 @@ extern uint32_t g_gfx_display_mode_index;
 extern double g_frame_delta_time;
 extern double g_menu_start_race_fade_time;
 extern FtAddress32 g_input_state_byte_table_base;
-extern int32_t g_FtNetworkModeByOffset50F9E4;
-extern uint8_t g_FtObservedAbsoluteData_004BA9E8[264];
+extern int32_t g_net_session_mode;
+#include "platform/joystick_devices.h"
 extern double g_menu_intro_frame_time;
 extern long g_menu_page_entry_frame_count;
 extern long g_menu_intro_frame_index;

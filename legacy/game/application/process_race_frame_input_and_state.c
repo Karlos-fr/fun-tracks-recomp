@@ -336,19 +336,19 @@ void ft_app_process_race_frame_input_and_state(void)
                         g_race_last_key_code = cursor_key;
                         if (g_race_pause_menu_selection == 3) {
                             ft_audio_update_cd_audio_status();
-                            if ((*(long *)&g_cd_audio_state_storage) == 1) {
-                                ReadCdAudioDiscTrackInformation();
+                            if (g_audio_cd_state.is_media_present == 1) {
+                                ft_audio_read_cd_audio_disc_track_information();
                                 if (g_settings_race.cd_track > -1) {
                                     g_settings_race.cd_track--;
                                 }
                                 if (g_settings_race.cd_track == 0) {
                                     g_race_cd_track_number = g_race_default_cd_track_by_track[g_app_selected_track_index];
-                                    if (g_race_cd_track_number > (*(long *)((unsigned char *)&g_cd_audio_state_storage + 0x124))) {
-                                        g_race_cd_track_number = (*(long *)((unsigned char *)&g_cd_audio_state_storage + 0x124));
+                                    if (g_race_cd_track_number > g_audio_cd_state.track_count) {
+                                        g_race_cd_track_number = g_audio_cd_state.track_count;
                                     }
                                 } else if (g_settings_race.cd_track == -1) {
                                     g_race_cd_track_number = (long)(ft_math_draw_random_unit() *
-                                        (*(long *)((unsigned char *)&g_cd_audio_state_storage + 0x124)) + 1.0);
+                                        g_audio_cd_state.track_count + 1.0);
                                 } else {
                                     g_race_cd_track_number = g_settings_race.cd_track;
                                 }
@@ -364,19 +364,19 @@ void ft_app_process_race_frame_input_and_state(void)
                             g_race_last_key_code = cursor_key;
                             if (g_race_pause_menu_selection == 3) {
                                 ft_audio_update_cd_audio_status();
-                                if ((*(long *)&g_cd_audio_state_storage) == 1) {
-                                    ReadCdAudioDiscTrackInformation();
-                                    if (g_settings_race.cd_track < (*(long *)((unsigned char *)&g_cd_audio_state_storage + 0x124))) {
+                                if (g_audio_cd_state.is_media_present == 1) {
+                                    ft_audio_read_cd_audio_disc_track_information();
+                                    if (g_settings_race.cd_track < g_audio_cd_state.track_count) {
                                         g_settings_race.cd_track++;
                                     }
                                     if (g_settings_race.cd_track == 0) {
                                         g_race_cd_track_number = g_race_default_cd_track_by_track[g_app_selected_track_index];
-                                        if (g_race_cd_track_number > (*(long *)((unsigned char *)&g_cd_audio_state_storage + 0x124))) {
-                                            g_race_cd_track_number = (*(long *)((unsigned char *)&g_cd_audio_state_storage + 0x124));
+                                        if (g_race_cd_track_number > g_audio_cd_state.track_count) {
+                                            g_race_cd_track_number = g_audio_cd_state.track_count;
                                         }
                                     } else if (g_settings_race.cd_track == -1) {
                                         g_race_cd_track_number = (long)(ft_math_draw_random_unit() *
-                                            (*(long *)((unsigned char *)&g_cd_audio_state_storage + 0x124)) + 1.0);
+                                            g_audio_cd_state.track_count + 1.0);
                                     } else {
                                         g_race_cd_track_number = g_settings_race.cd_track;
                                     }

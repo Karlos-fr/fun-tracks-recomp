@@ -50,35 +50,33 @@ static long call_direct_play_create(
 }
 #include <string.h>
 
-// GLOBAL: FUNWIN 0x004BAAF0
-long g_FtDirectPlayStateByOffset4BAAF0 = 0;
-// GLOBAL: FUNWIN 0x004BAAF4
-long g_FtDirectPlayStateByOffset4BAAF4 = 0;
-// GLOBAL: FUNWIN 0x004BAAF8
-long g_FtDirectPlayStateByOffset4BAAF8 = 0;
+/* Origine : 0x004BAAF0 g_FtDirectPlayStateByOffset4BAAF0. */
+long g_net_unused_state_a = 0;
+/* Origine : 0x004BAAF4 g_FtDirectPlayStateByOffset4BAAF4. */
+long g_net_unused_state_b = 0;
+/* Origine : 0x004BAAF8 g_FtDirectPlayStateByOffset4BAAF8. */
+long g_net_is_session_active = 0;
 /* Origine : 0x004BAAFC g_FtDirectPlayInterface. */
 FtDirectPlayPartial *g_direct_play_interface = 0;
-// GLOBAL: FUNWIN 0x004BAB00
-long g_FtObservedAbsoluteData_004BAB00 = 0;
-/* Defined by memory_resource_management.c (0x004BAB10). */
-extern char g_FtString004BAB10[8];
+/* Origine : 0x004BAB00 g_FtObservedAbsoluteData_004BAB00. */
+long g_net_is_enumerating_sessions = 0;
 
-// GLOBAL: FUNWIN 0x0050F80C
-long g_FtObservedAbsoluteData_0050F80C;
+/* Origine : 0x0050F80C g_FtObservedAbsoluteData_0050F80C. */
+long g_net_is_player_list_full;
 
 /* Origine : 0x0050F810 g_FtDirectPlayPlayerNameBuffer. */
 char g_direct_play_player_name_buffer[80];
 
-// GLOBAL: FUNWIN 0x0050F860
-uint8_t g_FtObservedAbsoluteData_0050F860[20];
+/* Origine : 0x0050F860 g_FtObservedAbsoluteData_0050F860. */
+FtNetConnectionCaps g_net_session_caps;
 
-// GLOBAL: FUNWIN 0x0050F938
-uint8_t g_FtObservedAbsoluteData_0050F938[80];
+/* Origine : 0x0050F938 g_FtObservedAbsoluteData_0050F938. */
+FtDirectPlaySessionDescription g_net_session_description;
 
 
 
-// GLOBAL: FUNWIN 0x0050F9E8
-FtAddress32 g_FtObservedAbsoluteData_0050F9E8;
+/* Origine : 0x0050F9E8 g_FtObservedAbsoluteData_0050F9E8. */
+FtAddress32 g_net_dialog_init_parameter;
 
 
 /* Origine : 0x00459E70 InitializeDirectPlayStateAndOpenConfigurationDialog. */
@@ -90,36 +88,39 @@ FtAddress32 g_FtObservedAbsoluteData_0050F9E8;
  */
 long ft_net_initialize_direct_play_state_and_open_configuration_dialog(void)
 {
-    long offset;
+    FtNetPlayerRecord *enumerated_players;
+    long player_index;
 
-    g_FtNetworkModeByOffset50F9E4 = 0;
-    g_FtDirectPlayStateByOffset4BAAF0 = 0;
-    g_FtDirectPlayStateByOffset4BAAF4 = 0;
+    g_net_session_mode = FT_NET_MODE_NONE;
+    g_net_unused_state_a = 0;
+    g_net_unused_state_b = 0;
     g_net_active_direct_play_player_count = 0;
     g_app_enumerated_direct_play_player_count = 0;
-    g_FtDirectPlayStateByOffset4BAAF8 = 1;
+    g_net_is_session_active = 1;
 
     memset(g_net_active_direct_play_player_flags, 0, 23 * sizeof(long));
     memset(g_net_active_direct_play_player_ids, 0, 23 * sizeof(unsigned long));
     memset(g_app_enumerated_direct_play_player_active, 0, 23 * sizeof(long));
     memset(g_app_enumerated_direct_play_player_ids, 0, 23 * sizeof(unsigned long));
 
-    offset = 0;
+    /* La liste énumérée est définie hors de ce module en octets : mêmes enregistrements de 100 octets. */
+    enumerated_players = (FtNetPlayerRecord *)(void *)g_app_enumerated_direct_play_player_names;
+    player_index = 0;
     do {
-        g_app_enumerated_direct_play_player_names[offset] = 0;
-        g_net_active_direct_play_player_records[offset] = 0;
-        *(long *)(void *)(g_app_enumerated_direct_play_player_names + offset + 80) = 0;
-        *(long *)(void *)(g_net_active_direct_play_player_records + offset + 80) = 0;
-        *(long *)(void *)(g_app_enumerated_direct_play_player_names + offset + 84) = 0;
-        *(long *)(void *)(g_net_active_direct_play_player_records + offset + 84) = 0;
-        *(long *)(void *)(g_app_enumerated_direct_play_player_names + offset + 88) = 0;
-        *(long *)(void *)(g_net_active_direct_play_player_records + offset + 88) = 0;
-        *(long *)(void *)(g_app_enumerated_direct_play_player_names + offset + 92) = 0;
-        *(long *)(void *)(g_net_active_direct_play_player_records + offset + 92) = 0;
-        *(long *)(void *)(g_app_enumerated_direct_play_player_names + offset + 96) = 0;
-        *(long *)(void *)(g_net_active_direct_play_player_records + offset + 96) = 0;
-        offset += 100;
-    } while (offset < 23 * 100);
+        enumerated_players[player_index].short_name[0] = 0;
+        g_net_active_direct_play_player_records[player_index].short_name[0] = 0;
+        enumerated_players[player_index].caps.is_host = 0;
+        g_net_active_direct_play_player_records[player_index].caps.is_host = 0;
+        enumerated_players[player_index].caps.max_buffer_size = 0;
+        g_net_active_direct_play_player_records[player_index].caps.max_buffer_size = 0;
+        enumerated_players[player_index].caps.hundred_baud = 0;
+        g_net_active_direct_play_player_records[player_index].caps.hundred_baud = 0;
+        enumerated_players[player_index].caps.latency_ms = 0;
+        g_net_active_direct_play_player_records[player_index].caps.latency_ms = 0;
+        enumerated_players[player_index].caps.timeout_ms = 0;
+        g_net_active_direct_play_player_records[player_index].caps.timeout_ms = 0;
+        ++player_index;
+    } while (player_index < FT_DIRECTPLAY_MAX_PLAYERS);
 
     (void)DialogBoxParamA(
         g_application_instance_handle,
@@ -135,7 +136,7 @@ long ft_net_initialize_direct_play_state_and_open_configuration_dialog(void)
 long ft_net_shutdown_direct_play_session(void)
 {
     if (g_direct_play_interface != 0) {
-        if (g_FtNetworkModeByOffset50F9E4 == 3 || g_FtNetworkModeByOffset50F9E4 == 4) {
+        if (g_net_session_mode == FT_NET_MODE_HOST || g_net_session_mode == FT_NET_MODE_JOINED) {
             g_direct_play_interface->vtable->destroy_player_24(
                 g_direct_play_interface,
                 g_direct_play_local_player_id);
@@ -145,8 +146,8 @@ long ft_net_shutdown_direct_play_session(void)
         }
     }
 
-    g_FtNetworkModeByOffset50F9E4 = 0;
-    g_FtDirectPlayStateByOffset4BAAF8 = 0;
+    g_net_session_mode = FT_NET_MODE_NONE;
+    g_net_is_session_active = 0;
     return 1;
 }
 
@@ -162,17 +163,19 @@ long ft_net_shutdown_direct_play_session(void)
  */
 long ft_net_refresh_direct_play_player_list(void)
 {
-    unsigned char *enumerated_name;
+    FtNetPlayerRecord *enumerated_player;
+    FtNetPlayerRecord *enumerated_players;
     unsigned long caps[10];
     long active_index;
-    unsigned char *active_record;
+    FtNetConnectionCaps *active_caps;
     unsigned long enum_context;
     unsigned long player_id;
     long result;
     long enumerated_index;
     long active_count;
 
-    enumerated_name = g_app_enumerated_direct_play_player_names;
+    enumerated_players = (FtNetPlayerRecord *)(void *)g_app_enumerated_direct_play_player_names;
+    enumerated_player = enumerated_players;
     g_app_enumerated_direct_play_player_count = 0;
     for (enumerated_index = 0; enumerated_index < 23; ++enumerated_index) {
         g_app_enumerated_direct_play_player_active[enumerated_index] = 0;
@@ -182,16 +185,16 @@ long ft_net_refresh_direct_play_player_list(void)
     }
 
     do {
-        enumerated_name[0] = 0;
-        *(long *)(void *)(enumerated_name + 80) = 0;
-        *(long *)(void *)(enumerated_name + 84) = 0;
-        *(long *)(void *)(enumerated_name + 88) = 0;
-        *(long *)(void *)(enumerated_name + 92) = 0;
-        *(long *)(void *)(enumerated_name + 96) = 0;
-        enumerated_name += 100;
-    } while (enumerated_name < g_app_enumerated_direct_play_player_names + 2300);
+        enumerated_player->short_name[0] = 0;
+        enumerated_player->caps.is_host = 0;
+        enumerated_player->caps.max_buffer_size = 0;
+        enumerated_player->caps.hundred_baud = 0;
+        enumerated_player->caps.latency_ms = 0;
+        enumerated_player->caps.timeout_ms = 0;
+        ++enumerated_player;
+    } while (enumerated_player < enumerated_players + FT_DIRECTPLAY_MAX_PLAYERS);
 
-    (g_FtObservedAbsoluteData_0050F80C) = 0;
+    (g_net_is_player_list_full) = 0;
     result = ((FtDirectPlayInterface *)g_direct_play_interface)->vtable->enum_players(
         ((FtDirectPlayInterface *)g_direct_play_interface),
         0,
@@ -212,15 +215,16 @@ long ft_net_refresh_direct_play_player_list(void)
         return 3010;
     }
 
+    /* caps : DPCAPS ; [1] dwFlags, [2] dwMaxBufferSize, [5] dwHundredBaud, [6] dwLatency, [9] dwTimeout. */
     if ((caps[1] & 2) != 0) {
-        ((long *)(void *)g_FtObservedAbsoluteData_0050F860)[0] = 1;
+        g_net_session_caps.is_host = 1;
     } else {
-        ((long *)(void *)g_FtObservedAbsoluteData_0050F860)[0] = 0;
+        g_net_session_caps.is_host = 0;
     }
-    ((long *)(void *)g_FtObservedAbsoluteData_0050F860)[1] = caps[2];
-    ((long *)(void *)g_FtObservedAbsoluteData_0050F860)[2] = caps[5];
-    ((long *)(void *)g_FtObservedAbsoluteData_0050F860)[3] = caps[6];
-    ((long *)(void *)g_FtObservedAbsoluteData_0050F860)[4] = caps[9];
+    g_net_session_caps.max_buffer_size = caps[2];
+    g_net_session_caps.hundred_baud = caps[5];
+    g_net_session_caps.latency_ms = caps[6];
+    g_net_session_caps.timeout_ms = caps[9];
 
     /* Drop the active players that are no longer enumerated. */
     for (active_index = 0; active_index < g_net_active_direct_play_player_count; ++active_index) {
@@ -239,7 +243,7 @@ long ft_net_refresh_direct_play_player_list(void)
     }
 
     if (g_net_active_direct_play_player_count == 23) {
-        (g_FtObservedAbsoluteData_0050F80C) = 1;
+        (g_net_is_player_list_full) = 1;
         return 3250;
     }
 
@@ -257,8 +261,7 @@ long ft_net_refresh_direct_play_player_list(void)
             if (active_index == active_count) {
                 g_net_active_direct_play_player_ids[active_count] = player_id;
                 g_net_active_direct_play_player_flags[active_count] = 1;
-                *(FtDirectPlayPlayerRecordCopy *)(g_net_active_direct_play_player_records + active_count * 100) =
-                    *(FtDirectPlayPlayerRecordCopy *)(g_app_enumerated_direct_play_player_names + enumerated_index * 100);
+                g_net_active_direct_play_player_records[active_count] = enumerated_players[enumerated_index];
                 ++g_net_active_direct_play_player_count;
             }
         }
@@ -266,7 +269,7 @@ long ft_net_refresh_direct_play_player_list(void)
 
     active_index = 0;
     if (g_net_active_direct_play_player_count > active_index) {
-        active_record = g_net_active_direct_play_player_records + 80;
+        active_caps = &g_net_active_direct_play_player_records[0].caps;
         do {
             for (enumerated_index = 0; enumerated_index < 10;
                  ++enumerated_index) {
@@ -283,30 +286,30 @@ long ft_net_refresh_direct_play_player_list(void)
             }
 
             if ((caps[1] & 2) != 0) {
-                ((long *)(void *)active_record)[0] = 1;
+                active_caps->is_host = 1;
             } else {
-                ((long *)(void *)active_record)[0] = 0;
+                active_caps->is_host = 0;
             }
-            ((long *)(void *)active_record)[1] = caps[2];
+            active_caps->max_buffer_size = caps[2];
             ++active_index;
-            ((long *)(void *)active_record)[2] = caps[5];
-            ((long *)(void *)active_record)[3] = caps[6];
-            ((long *)(void *)active_record)[4] = caps[9];
-            active_record += 100;
+            active_caps->hundred_baud = caps[5];
+            active_caps->latency_ms = caps[6];
+            active_caps->timeout_ms = caps[9];
+            active_caps = &g_net_active_direct_play_player_records[active_index].caps;
         } while (active_index < g_net_active_direct_play_player_count);
     }
 
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x0045a260
+/* Origine : 0x0045A260 ReturnTwoByOffset45A260. */
 /*
  * Renvoie la constante observee dans le groupe DirectPlay.
  *
  * Parameters: none.
  * Returns: 2; le contrat appelant reste inconnu.
  */
-long ReturnTwoByOffset45A260(void)
+long ft_net_return_two(void)
 {
     return 2;
 }
@@ -460,11 +463,11 @@ long ft_net_classify_direct_play_receive_result(
         return 3160;
     }
     switch (*message_type) {
-    case 49:
-        g_FtDirectPlayStateByOffset4BAAF8 = 0;
+    case FT_NET_DPSYS_SESSIONLOST:
+        g_net_is_session_active = 0;
         return 3210;
-    case 257:
-        g_FtDirectPlayStateByOffset4BAAF8 = 0;
+    case FT_NET_DPSYS_HOST:
+        g_net_is_session_active = 0;
         return 3200;
     default:
         return 1;
@@ -552,7 +555,7 @@ long FT_STDCALL ft_net_direct_play_configuration_dialog_procedure(
 
     switch (message) {
     case 2:
-        if (g_FtObservedAbsoluteData_004BAB00 != 0) {
+        if (g_net_is_enumerating_sessions != 0) {
             goto done;
         }
         ft_net_release_direct_play_dialog_combo_item_memory(dialog);
@@ -560,43 +563,43 @@ long FT_STDCALL ft_net_direct_play_configuration_dialog_procedure(
         return 0;
 
     case 272:
-        (g_FtObservedAbsoluteData_0050F9E8) = lparam;
+        (g_net_dialog_init_parameter) = lparam;
         ft_net_enumerate_direct_play_providers(dialog);
         return 0;
 
     case 273:
-        if (g_FtObservedAbsoluteData_004BAB00 != 0) {
+        if (g_net_is_enumerating_sessions != 0) {
             goto done;
         }
         command_id = (long)(wparam & 0xffffu);
         switch (command_id) {
         case 1002:
-            if (g_FtNetworkModeByOffset50F9E4 != 0) {
+            if (g_net_session_mode != 0) {
                 ft_net_shutdown_direct_play_interface_for_active_network_mode();
             }
-            g_FtNetworkModeByOffset50F9E4 = 2;
+            g_net_session_mode = FT_NET_MODE_LOCAL;
             (void)EndDialog(dialog, 1);
             return 0;
 
         case 1007:
-            if (g_FtNetworkModeByOffset50F9E4 != 1) {
+            if (g_net_session_mode != FT_NET_MODE_BROWSING) {
                 goto done;
             }
-            g_FtNetworkModeByOffset50F9E4 = 4;
+            g_net_session_mode = FT_NET_MODE_JOINED;
             ft_net_join_selected_direct_play_session(dialog);
             (void)EndDialog(dialog, 1);
             return 0;
 
         case 1008:
             ft_net_shutdown_direct_play_interface_for_active_network_mode();
-            g_FtNetworkModeByOffset50F9E4 = 1;
+            g_net_session_mode = FT_NET_MODE_BROWSING;
             ft_net_set_dialog_control_enabled(dialog, 1002, 0);
             ft_net_set_dialog_control_enabled(dialog, 1008, 0);
             ft_net_set_dialog_control_enabled(dialog, 1009, 0);
             ft_net_set_dialog_control_enabled(dialog, 1007, 0);
-            g_FtObservedAbsoluteData_004BAB00 = 1;
+            g_net_is_enumerating_sessions = 1;
             ft_net_enumerate_available_direct_play_sessions(dialog);
-            g_FtObservedAbsoluteData_004BAB00 = 0;
+            g_net_is_enumerating_sessions = 0;
             selected_count = SendDlgItemMessageA(dialog, 1004, 326, 0, 0);
             ft_net_set_dialog_control_enabled(dialog, 1002, 1);
             ft_net_set_dialog_control_enabled(dialog, 1008, 1);
@@ -610,10 +613,10 @@ long FT_STDCALL ft_net_direct_play_configuration_dialog_procedure(
             return 0;
 
         case 1009:
-            if (g_FtNetworkModeByOffset50F9E4 != 0) {
+            if (g_net_session_mode != 0) {
                 ft_net_shutdown_direct_play_interface_for_active_network_mode();
             }
-            g_FtNetworkModeByOffset50F9E4 = 3;
+            g_net_session_mode = FT_NET_MODE_HOST;
             ft_net_create_direct_play_session_and_local_player(dialog);
             (void)EndDialog(dialog, 1);
             goto done;
@@ -638,9 +641,9 @@ done:
 long ft_net_shutdown_direct_play_interface_for_active_network_mode(void)
 {
     if (g_direct_play_interface != 0) {
-        if (g_FtNetworkModeByOffset50F9E4 == 3 ||
-            g_FtNetworkModeByOffset50F9E4 == 4 ||
-            g_FtNetworkModeByOffset50F9E4 == 1) {
+        if (g_net_session_mode == FT_NET_MODE_HOST ||
+            g_net_session_mode == FT_NET_MODE_JOINED ||
+            g_net_session_mode == FT_NET_MODE_BROWSING) {
             g_direct_play_interface->vtable->destroy_player_24(
                 g_direct_play_interface,
                 g_direct_play_local_player_id);
@@ -650,7 +653,7 @@ long ft_net_shutdown_direct_play_interface_for_active_network_mode(void)
         }
     }
 
-    g_FtNetworkModeByOffset50F9E4 = 0;
+    g_net_session_mode = FT_NET_MODE_NONE;
     return 1;
 }
 
@@ -873,17 +876,17 @@ long ft_net_join_selected_direct_play_session(FtAddress32 dialog)
         (FtAddress32)selected_index,
         0);
 
-    description_words = (unsigned long *)(void *)&(*(FtDirectPlaySessionDescription *)(void *)g_FtObservedAbsoluteData_0050F938);
+    description_words = (unsigned long *)(void *)&g_net_session_description;
     for (word_index = 0; word_index < 20; ++word_index) {
         description_words[word_index] = 0;
     }
-    (*(FtDirectPlaySessionDescription *)(void *)g_FtObservedAbsoluteData_0050F938).size = sizeof(FtDirectPlaySessionDescription);
-    (*(FtDirectPlaySessionDescription *)(void *)g_FtObservedAbsoluteData_0050F938).instance_guid =
+    g_net_session_description.size = sizeof(FtDirectPlaySessionDescription);
+    g_net_session_description.instance_guid =
         *(const FtGuid *)session_guid_address;
 
     if (((FtDirectPlayJoinInterface *)(FtAddress32)g_direct_play_interface)->vtable->open_60(
             (FtAddress32)g_direct_play_interface,
-            &(*(FtDirectPlaySessionDescription *)(void *)g_FtObservedAbsoluteData_0050F938),
+            &g_net_session_description,
             1) < 0) {
         goto done;
     }
@@ -965,20 +968,20 @@ long ft_net_create_direct_play_session_and_local_player(FtAddress32 dialog)
         session_name,
         FT_DIRECTPLAY_TEXT_CAPACITY);
 
-    description_words = (unsigned long *)(void *)&(*(FtDirectPlaySessionDescription *)(void *)g_FtObservedAbsoluteData_0050F938);
+    description_words = (unsigned long *)(void *)&g_net_session_description;
     for (word_index = 0; word_index < 20; ++word_index) {
         description_words[word_index] = 0;
     }
-    (*(FtDirectPlaySessionDescription *)(void *)g_FtObservedAbsoluteData_0050F938).size = sizeof(FtDirectPlaySessionDescription);
-    (*(FtDirectPlaySessionDescription *)(void *)g_FtObservedAbsoluteData_0050F938).flags = 68;
-    (*(FtDirectPlaySessionDescription *)(void *)g_FtObservedAbsoluteData_0050F938).application_guid =
+    g_net_session_description.size = sizeof(FtDirectPlaySessionDescription);
+    g_net_session_description.flags = 68;
+    g_net_session_description.application_guid =
         *g_direct_play_application_guid_pointer;
-    (*(FtDirectPlaySessionDescription *)(void *)g_FtObservedAbsoluteData_0050F938).max_players = FT_DIRECTPLAY_MAX_PLAYERS;
-    (*(FtDirectPlaySessionDescription *)(void *)g_FtObservedAbsoluteData_0050F938).session_name_a = session_name;
+    g_net_session_description.max_players = FT_DIRECTPLAY_MAX_PLAYERS;
+    g_net_session_description.session_name_a = session_name;
 
     if (((FtDirectPlayCreateSessionInterface *)(FtAddress32)g_direct_play_interface)->vtable->open_60(
             (FtAddress32)g_direct_play_interface,
-            &(*(FtDirectPlaySessionDescription *)(void *)g_FtObservedAbsoluteData_0050F938),
+            &g_net_session_description,
             FT_DIRECTPLAY_SESSION_OPEN_CREATE) < 0) {
         goto done;
     }
@@ -1145,8 +1148,8 @@ long FT_STDCALL ft_net_enumerate_direct_play_player_callback(
 
     g_app_enumerated_direct_play_player_ids[g_app_enumerated_direct_play_player_count] = player_id;
     strcpy(
-        (char *)(g_app_enumerated_direct_play_player_names +
-            g_app_enumerated_direct_play_player_count * 100),
+        ((FtNetPlayerRecord *)(void *)g_app_enumerated_direct_play_player_names)
+            [g_app_enumerated_direct_play_player_count].short_name,
         player_name->short_name);
     g_app_enumerated_direct_play_player_active[g_app_enumerated_direct_play_player_count++] = 1;
     return 1;

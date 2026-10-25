@@ -41,7 +41,7 @@ extern long g_race_render_configuration_index_table[];
 extern FtAddress32 g_sim_active_race_render_configuration;
 extern long g_race_render_configuration_index;
 extern void ft_app_select_race_render_configuration(void);
-extern long ft_render_software_renderer_dispatch20(void *descriptor, unsigned long current_handle);
+extern long ft_render_manage_software_resource_handle(void *descriptor, unsigned long current_handle);
 extern FtAddress32 g_app_s_pan_gfx_pic_data;
 extern FtAddress32 g_app_n_pan_gfx_pic_data;
 extern FtAddress32 g_app_h_pan1_pic_data;
@@ -81,7 +81,7 @@ extern long g_race_is_results_retry_taken;
 extern long g_race_pause_restart_ticks;
 extern long g_ui_confirmation_prompt_mode;
 extern long g_participant_quit_handled[8];
-extern unsigned char g_FtObservedAbsoluteData_004BA9E8[264];
+#include "platform/joystick_devices.h"
 extern long g_app_selected_track_index;
 extern unsigned char g_race_hud_slot_timers[80];
 extern FtAddress32 ft_platform_allocate_from_memory_arena(FtAddress32 arena_index, unsigned long size);
@@ -143,7 +143,7 @@ extern unsigned char g_race_ghost_wheel_meshes[8328];
 extern long g_ghost_body_mesh_vertex_count[2000];
 extern FtAddress32 g_gfx_byte_band_lookup_base;
 extern FtAddress32 g_gfx_byte_band_lookup_arena_index;
-extern long ft_render_graphics_backend_dispatch30(unsigned long state_address);
+extern long ft_render_upload_graphics_palette(unsigned long state_address);
 extern long ft_gfx_present_frame(void);
 extern long ft_audio_stop_cd_audio_playback(void);
 extern void ft_track_release_loaded_srf_buffer(void);
@@ -281,7 +281,7 @@ extern void ft_audio_clear_direct_sound_output_buffer_forwarder(void);
 
 extern long ft_audio_update_cd_audio_status(void);
 
-extern long ReadCdAudioDiscTrackInformation(void);
+extern long ft_audio_read_cd_audio_disc_track_information(void);
 
 extern long ft_audio_play_cd_audio_track(long track_number);
 

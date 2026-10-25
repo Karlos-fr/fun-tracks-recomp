@@ -35,7 +35,7 @@ extern "C" {
  * original FPU operand order; literal doubles emit the proven .rdata pool. */
 /* Double view of owner 0x004BE844 + 12; no separate storage is defined here.
  * A scalar declaration preserves the original FPU operand order. */
-#define FT_FRONTEND_PAD_RECORD ((unsigned char *)(void *)(g_FtObservedAbsoluteData_004BA9E8 + 16))
+#define FT_FRONTEND_PAD_RECORD ((unsigned char *)&g_joystick_devices.joysticks[0].x_axis)
 
 /* Shutdown resources, released in the original fixed order. */
 #define g_ShutdownState g_gfx_is_sound_queue_enabled
@@ -153,7 +153,7 @@ void ft_gfx_initialize_menu_scene_resources(void)
     g_game_skip_display_mode_prepass_once = 1;
     g_game_main_render_state_address = render_target;
     ft_gfx_configure_current_display_mode();
-    ft_render_graphics_backend_dispatch30(g_menu_palette);
+    ft_render_upload_graphics_palette(g_menu_palette);
 
     if (g_menu_is_first_frontend_entry != 0) {
         FtAddress32 cursor;
@@ -178,7 +178,7 @@ void ft_gfx_initialize_menu_scene_resources(void)
         0x10000,
         0);
     g_gfx_active_level_shadow_data = g_menu_color_table.table;
-    g_FtActiveColorLookupTableByOffset5C80A8 = g_menu_color_table.table;
+    g_render_active_color_lookup_table = g_menu_color_table.table;
 
     entry_offset = g_gfx_display_mode_index << 3;
     ft_render_configure_software_render_target(
@@ -249,11 +249,11 @@ int ft_gfx_initialize_software_rasterizer(
         mov eax, width
         mov ebx, height
         mov esi, context
-        call InitializeSoftwareRasterizerRegisterKernel
+        call ft_raster_initialize_kernels
         mov edi, edi
     }
 #else
-    InitializeSoftwareRasterizerRegisterKernel(width, height, context);
+    ft_raster_initialize_kernels(width, height, context);
 #endif
     return 1;
 }
@@ -400,7 +400,7 @@ decoder_finished:
                 }
                 if (g_menu_voice_timer >= 1335.6) {
                     g_menu_voice_timer = 0.0;
-                    ft_render_graphics_backend_dispatch30(g_menu_palette);
+                    ft_render_upload_graphics_palette(g_menu_palette);
                     voice = ft_audio_resolve_sound_voice_handle((*(unsigned long *)&g_menu_voice_first_handle));
                     g_menu_last_voice = voice;
                     if (voice != 0) {
@@ -507,11 +507,11 @@ decoder_finished:
                     if (ft_audio_is_cd_audio_playing() == 0) {
                         ft_audio_clear_direct_sound_output_buffer_forwarder();
                         ft_audio_update_cd_audio_status();
-                        if ((*(long *)&g_cd_audio_state_storage) == 1) {
-                            ReadCdAudioDiscTrackInformation();
+                        if (g_audio_cd_state.is_media_present == 1) {
+                            ft_audio_read_cd_audio_disc_track_information();
                             if (g_settings_menu.cd_track == -1) {
                                 random_track = rand();
-                                ft_audio_play_cd_audio_track((random_track * (*(long *)((unsigned char *)&g_cd_audio_state_storage + 0x124))) / 32768 + 1);
+                                ft_audio_play_cd_audio_track((random_track * g_audio_cd_state.track_count) / 32768 + 1);
                             } else if (g_settings_menu.cd_track == 0) {
                                 ft_audio_play_cd_audio_track(7);
                             } else {
@@ -540,23 +540,23 @@ decoder_finished:
             palette_blend = (long)((g_menu_voice_timer - 28.8) * 9.375);
             ft_gfx_blend_rgb_palette_bytes(g_menu_white_palette, g_menu_intro_decoder.palette,
                 g_menu_blend_palette, palette_blend);
-            ft_render_graphics_backend_dispatch30(g_menu_blend_palette);
+            ft_render_upload_graphics_palette(g_menu_blend_palette);
         } else if (g_menu_voice_timer >= 1249.2 && g_menu_voice_timer < 1278.0) {
             palette_blend = (long)((g_menu_voice_timer - 1249.2) * 9.375);
             ft_gfx_blend_rgb_palette_bytes(g_menu_intro_decoder.palette, g_menu_white_palette,
                 g_menu_blend_palette, palette_blend);
-            ft_render_graphics_backend_dispatch30(g_menu_blend_palette);
+            ft_render_upload_graphics_palette(g_menu_blend_palette);
         }
         if (g_menu_voice_timer < 28.8) {
             palette_blend = (long)(g_menu_voice_timer * 9.375);
             ft_gfx_blend_rgb_palette_bytes(g_game_active_palette_buffer_address, g_menu_white_palette,
                 g_menu_blend_palette, palette_blend);
-            ft_render_graphics_backend_dispatch30(g_menu_blend_palette);
+            ft_render_upload_graphics_palette(g_menu_blend_palette);
         } else if (g_menu_voice_timer >= 1306.8) {
             palette_blend = (long)((g_menu_voice_timer - 1306.8) * 9.375);
             ft_gfx_blend_rgb_palette_bytes(g_menu_white_palette, g_menu_palette,
                 g_menu_blend_palette, palette_blend);
-            ft_render_graphics_backend_dispatch30(g_menu_blend_palette);
+            ft_render_upload_graphics_palette(g_menu_blend_palette);
         } else {
             if (g_menu_is_ambient_sound_pending != 0) {
                 g_menu_is_ambient_sound_pending = 0;
@@ -585,11 +585,11 @@ decoder_finished:
         g_menu_applied_cd_track_setting = g_settings_menu.cd_track;
         ft_audio_clear_direct_sound_output_buffer_forwarder();
         ft_audio_update_cd_audio_status();
-        if ((*(long *)&g_cd_audio_state_storage) == 1) {
-            ReadCdAudioDiscTrackInformation();
+        if (g_audio_cd_state.is_media_present == 1) {
+            ft_audio_read_cd_audio_disc_track_information();
             if (g_settings_menu.cd_track == -1) {
                 random_track = rand();
-                ft_audio_play_cd_audio_track((random_track * (*(long *)((unsigned char *)&g_cd_audio_state_storage + 0x124))) / 32768 + 1);
+                ft_audio_play_cd_audio_track((random_track * g_audio_cd_state.track_count) / 32768 + 1);
             } else if (g_settings_menu.cd_track == 0) {
                 ft_audio_play_cd_audio_track(7);
             } else {
@@ -625,7 +625,7 @@ decoder_finished:
             ++resource_cursor;
         } while (resource_cursor < g_menu_intro_videos + 6);
         ft_app_initialize_menu_canada_scene_resources();
-        ft_render_graphics_backend_dispatch30(g_menu_white_palette);
+        ft_render_upload_graphics_palette(g_menu_white_palette);
     }
 
     if (ft_app_advance_script_player_frame() == -1) {
@@ -682,29 +682,29 @@ int ft_gfx_shutdown_game_runtime_resources(void)
 
     ft_audio_clear_direct_sound_output_buffer_forwarder();
     ft_audio_stop_cd_audio_playback();
-    ft_render_graphics_backend_dispatch30((unsigned long)g_graphics_backend_config_block);
+    ft_render_upload_graphics_palette((unsigned long)g_graphics_backend_config_block);
     ft_app_release_renderer_resource_pair_table();
     ft_audio_shutdown_sound_system();
     g_ShutdownState = 0;
     ft_app_release_script_player_memory_arena();
     ft_scene_shutdown_world_memory_pools();
 
-    if ((*(unsigned long *)&g_menu_car_picture_sprite) != 0) ft_render_software_renderer_dispatch20(0, (*(unsigned long *)&g_menu_car_picture_sprite));
-    if ((*(unsigned long *)&g_menu_track_picture_sprite) != 0) ft_render_software_renderer_dispatch20(0, (*(unsigned long *)&g_menu_track_picture_sprite));
-    if (g_menu_title_sprite != 0) ft_render_software_renderer_dispatch20(0, g_menu_title_sprite);
-    if (g_menu_credits_first_sprite != 0) ft_render_software_renderer_dispatch20(0, g_menu_credits_first_sprite);
-    if (g_menu_credits_second_sprite != 0) ft_render_software_renderer_dispatch20(0, g_menu_credits_second_sprite);
-    if (g_menu_car_select_sprite != 0) ft_render_software_renderer_dispatch20(0, g_menu_car_select_sprite);
+    if ((*(unsigned long *)&g_menu_car_picture_sprite) != 0) ft_render_manage_software_resource_handle(0, (*(unsigned long *)&g_menu_car_picture_sprite));
+    if ((*(unsigned long *)&g_menu_track_picture_sprite) != 0) ft_render_manage_software_resource_handle(0, (*(unsigned long *)&g_menu_track_picture_sprite));
+    if (g_menu_title_sprite != 0) ft_render_manage_software_resource_handle(0, g_menu_title_sprite);
+    if (g_menu_credits_first_sprite != 0) ft_render_manage_software_resource_handle(0, g_menu_credits_first_sprite);
+    if (g_menu_credits_second_sprite != 0) ft_render_manage_software_resource_handle(0, g_menu_credits_second_sprite);
+    if (g_menu_car_select_sprite != 0) ft_render_manage_software_resource_handle(0, g_menu_car_select_sprite);
 
     resource = g_GraphicsResourceGroupA;
     do {
-        if (*resource != 0) ft_render_software_renderer_dispatch20(0, *resource);
+        if (*resource != 0) ft_render_manage_software_resource_handle(0, *resource);
         ++resource;
     } while (resource < g_GraphicsResourceGroupA + 5);
 
     resource = (unsigned long *)g_menu_car_icons;
     do {
-        if (*resource != 0) ft_render_software_renderer_dispatch20(0, *resource);
+        if (*resource != 0) ft_render_manage_software_resource_handle(0, *resource);
         ++resource;
     } while (resource < (unsigned long *)g_menu_car_icons + 12);
 

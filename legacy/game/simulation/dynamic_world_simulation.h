@@ -786,7 +786,7 @@ extern uint8_t *ft_gfx_blend_rgb_palette_toward_color(const uint8_t *source_arg,
     int32_t red, int32_t green, int32_t blue, double amount,
     const int32_t *preserve_mask);
 
-extern int32_t ft_render_graphics_backend_dispatch30(uint32_t a0);
+extern int32_t ft_render_upload_graphics_palette(uint32_t a0);
 extern FtAddress32 g_level_color_file_buffer;
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_RUNTIME_RECORD(index_) \
     ((FtLightningRuntimeRecordPartial *)(uintptr_t) \

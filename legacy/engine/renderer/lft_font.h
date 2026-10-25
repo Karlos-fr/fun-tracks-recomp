@@ -16,86 +16,52 @@
 #define FT_LFT_FONT_ALREADY_INITIALIZED 1010
 #define FT_LFT_FONT_NOT_INITIALIZED 1020
 
-typedef struct FtLftFontSlotInitialization {
-    int32_t loaded;
-    int32_t field_04;
-    int32_t field_08;
-    int32_t field_0c;
-    int32_t field_10;
-    int32_t field_14;
-    uint8_t remaining[FT_LFT_FONT_SLOT_SIZE - 0x18u];
-} FtLftFontSlotInitialization;
-
+/**
+ * Une police LFT chargée, enregistrement d'origine de 0x640 octets (30 emplacements à partir de
+ * 0x005C80B0, tableau défini côté jeu). Les glyphes couvrent les caractères 0x20 à 0xFF.
+ */
 typedef struct FtLftFontSlot {
-    int32_t loaded;
-    int32_t horizontal_alignment;
-    int32_t field_08;
-    int32_t field_0c;
-    int32_t field_10;
-    int32_t field_14;
-    uint16_t metric_06;
-    uint16_t metric_08;
-    uint16_t metric_0a;
-    uint8_t glyph_active[FT_LFT_FONT_GLYPH_COUNT];
-    uint8_t padding_0fe[2];
-    FtAddress32 glyph_resource[FT_LFT_FONT_GLYPH_COUNT];
-    uint16_t glyph_width[FT_LFT_FONT_GLYPH_COUNT];
+    int32_t is_loaded;
+    int32_t horizontal_alignment;   /**< 0 à gauche de x, 1 centré sur x, 2 à droite de x. */
+    int32_t is_drawing_disabled;    /**< Non nul : mesure et tracé renvoient 2 sans rien faire. */
+    int32_t use_variable_widths;    /**< 1 : chaque glyphe avance de sa largeur, sinon de la largeur par défaut. */
+    int32_t glyph_spacing;          /**< Espace ajouté après chaque glyphe (1 par défaut). */
+    int32_t unread_flag;            /**< Mis à 1 à l'initialisation ; aucune routine ne le lit. */
+    uint16_t header_metric;         /**< Mot +6 de l'en-tête du fichier ; jamais relu ici. */
+    int16_t default_glyph_width;    /**< Mot +8 de l'en-tête : largeur fixe et largeur de l'espace. */
+    uint16_t glyph_height;          /**< Mot +10 de l'en-tête. */
+    uint8_t glyph_active[FT_LFT_FONT_GLYPH_COUNT];      /**< +0x1E : 1 si le glyphe existe. */
+    uint8_t padding[2];
+    FtAddress32 glyph_resources[FT_LFT_FONT_GLYPH_COUNT]; /**< +0x100 : images du rendu logiciel. */
+    int16_t glyph_widths[FT_LFT_FONT_GLYPH_COUNT];      /**< +0x480 */
 } FtLftFontSlot;
 
+typedef char FtLftFontSlotSizeCheck[sizeof(FtLftFontSlot) == FT_LFT_FONT_SLOT_SIZE ? 1 : -1];
+
+/** Image d'un glyphe remise au rendu logiciel (descripteur d'image de huit mots). */
 typedef struct FtLftGlyphResourceDescriptor {
-    int32_t unknown_00;
-    int32_t width_04;
-    int32_t height_08;
-    int32_t field_0c;
-    FtAddress32 pixels_10;
-    int32_t width_14;
-    int32_t field_18;
-    int32_t field_1c;
+    int32_t ignored_word;           /**< Ignoré par le rendu ; laissé non initialisé. */
+    int32_t width;
+    int32_t height;
+    int32_t reserved_0c;            /**< 0 */
+    FtAddress32 pixels;
+    int32_t pitch;                  /**< Octets d'une ligne : la largeur du glyphe. */
+    int32_t handle_word_a;          /**< 0 ; recopié dans la poignée de ressource (mot +4). */
+    int32_t handle_word_b;          /**< 0 ; recopié dans la poignée de ressource (mot +8). */
 } FtLftGlyphResourceDescriptor;
 
-typedef struct FtLftFontReleaseSlot {
-    int32_t loaded;
-    uint8_t unknown_004[0x1A];
-    uint8_t glyph_active[FT_LFT_FONT_GLYPH_COUNT];
-    uint8_t unknown_0FE[2];
-    FtAddress32 glyph_resource[FT_LFT_FONT_GLYPH_COUNT];
-    uint16_t glyph_width[FT_LFT_FONT_GLYPH_COUNT];
-} FtLftFontReleaseSlot;
-
-typedef struct FtLftFontTextRenderingFields {
-    int32_t loaded_00;
-    int32_t horizontal_alignment_04;
-    int32_t field_08;
-    int32_t use_variable_widths_0c;
-    int32_t glyph_spacing_10;
-    int32_t field_14;
-    uint16_t metric_18;
-    int16_t default_glyph_width_1a;
-    uint16_t metric_1c;
-    uint8_t glyph_active[FT_LFT_FONT_GLYPH_COUNT];
-    uint8_t padding_fe[2];
-    FtAddress32 glyph_resources[FT_LFT_FONT_GLYPH_COUNT];
-    int16_t glyph_widths[FT_LFT_FONT_GLYPH_COUNT];
-} FtLftFontTextRenderingFields;
-
-typedef struct FtLftFontRenderSlot {
-    int32_t loaded_00;
-    int32_t horizontal_alignment_04;
-    int32_t field_08;
-    int32_t use_variable_widths_0c;
-    int32_t glyph_spacing_10;
-    int32_t field_14;
-    uint16_t metric_18;
-    int16_t default_glyph_width_1a;
-    uint16_t metric_1c;
-    uint8_t glyph_active[FT_LFT_FONT_GLYPH_COUNT];
-    uint8_t padding_fe[2];
-    FtAddress32 glyph_resources[FT_LFT_FONT_GLYPH_COUNT];
-    int16_t glyph_widths[FT_LFT_FONT_GLYPH_COUNT];
-} FtLftFontRenderSlot;
+/** En-tête d'un fichier de police LFT (« LFT », version 100). */
+#define FT_LFT_FILE_VERSION 100u
+#define FT_LFT_FILE_HEADER_METRIC_OFFSET 6
+#define FT_LFT_FILE_DEFAULT_WIDTH_OFFSET 8
+#define FT_LFT_FILE_HEIGHT_OFFSET 10
+#define FT_LFT_FILE_GLYPH_OFFSETS_OFFSET 0x0C   /**< int32 par glyphe : décalage des pixels ou -1. */
+#define FT_LFT_FILE_GLYPH_WIDTHS_OFFSET 0x68C   /**< uint16 par glyphe. */
+#define FT_LFT_FILE_PIXELS_OFFSET 0x84C
 
 
-extern int32_t g_FtLftFontSubsystemInitialized4BA6BC;
+/** 1 une fois ft_render_initialize_lft_font_system appelée. Origine : 0x004BA6BC. */
+extern int32_t g_render_font_is_initialized;
 extern int32_t g_render_lft_font_resource_owner;
 extern int32_t g_render_lft_font_slots;
 extern FtAddress32 g_render_lft_font_cleanup_name;
@@ -108,10 +74,10 @@ extern const double g_lft_font_fixed_point_to_integer_scale;
 extern int32_t ft_platform_acquire_registered_memory_resource_handle(void);
 extern int32_t ft_platform_register_lft_font_cleanup_resource_flag10000(uint32_t owner);
 extern int32_t ft_platform_deactivate_registered_memory_resources_by_owner(uint32_t owner);
-extern int32_t ft_render_software_renderer_dispatch20(uint32_t a0, uint32_t a1);
+extern int32_t ft_render_manage_software_resource_handle(uint32_t a0, uint32_t a1);
 extern FtAddress32 ft_file_load_file_into_tracked_allocation(const char *file_name);
 extern int32_t ft_platform_release_tracked_allocation(uint32_t arena_index, FtAddress32 allocation);
-extern int32_t ft_render_software_renderer_dispatch1c(uint32_t resource, int32_t *position, void *transform);
+extern int32_t ft_render_draw_software_resource(uint32_t resource, int32_t *position, void *transform);
 
 int32_t ft_render_shutdown_lft_font_system(void);
 int32_t ft_render_register_lft_font_data(FtAddress32 font_data, int32_t option);

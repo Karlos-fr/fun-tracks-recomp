@@ -141,37 +141,37 @@ void ft_sim_update_lightning_object(void *object_arg, int32_t index)
             blend_result = ft_gfx_blend_rgb_palette_toward_color(
                 (uint8_t *)(uintptr_t)(g_level_color_file_buffer + 8), 255,
                 255, 255, 0.4, 0);
-            ft_render_graphics_backend_dispatch30((uint32_t)(uintptr_t)blend_result);
+            ft_render_upload_graphics_palette((uint32_t)(uintptr_t)blend_result);
         }
         if (current_step == 1) {
             blend_result = ft_gfx_blend_rgb_palette_toward_color(
                 (uint8_t *)(uintptr_t)(g_level_color_file_buffer + 8), 255,
                 255, 255, 0.8, 0);
-            ft_render_graphics_backend_dispatch30((uint32_t)(uintptr_t)blend_result);
+            ft_render_upload_graphics_palette((uint32_t)(uintptr_t)blend_result);
         }
         if (current_step == 2) {
             blend_result = ft_gfx_blend_rgb_palette_toward_color(
                 (uint8_t *)(uintptr_t)(g_level_color_file_buffer + 8), 255,
                 255, 255, 0.4, 0);
-            ft_render_graphics_backend_dispatch30((uint32_t)(uintptr_t)blend_result);
+            ft_render_upload_graphics_palette((uint32_t)(uintptr_t)blend_result);
         }
         if (current_step == 3) {
             blend_result = ft_gfx_blend_rgb_palette_toward_color(
                 (uint8_t *)(uintptr_t)(g_level_color_file_buffer + 8), 255,
                 255, 255, 0.0, 0);
-            ft_render_graphics_backend_dispatch30((uint32_t)(uintptr_t)blend_result);
+            ft_render_upload_graphics_palette((uint32_t)(uintptr_t)blend_result);
         }
         if (current_step == 4) {
             blend_result = ft_gfx_blend_rgb_palette_toward_color(
                 (uint8_t *)(uintptr_t)(g_level_color_file_buffer + 8), 34,
                 34, 49, 0.5, 0);
-            ft_render_graphics_backend_dispatch30((uint32_t)(uintptr_t)blend_result);
+            ft_render_upload_graphics_palette((uint32_t)(uintptr_t)blend_result);
         }
         if (current_step == 5) {
             blend_result = ft_gfx_blend_rgb_palette_toward_color(
                 (uint8_t *)(uintptr_t)(g_level_color_file_buffer + 8), 34,
                 34, 49, 0.5, 0);
-            ft_render_graphics_backend_dispatch30((uint32_t)(uintptr_t)blend_result);
+            ft_render_upload_graphics_palette((uint32_t)(uintptr_t)blend_result);
         }
     }
 

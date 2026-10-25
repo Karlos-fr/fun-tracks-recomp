@@ -39,7 +39,7 @@ extern char g_graphics_error_buffer_anchor[256];
 extern int32_t g_race_is_two_players;
 extern int32_t g_sim_participant0_speed_range_flag;
 extern int32_t g_race_speed_range_rule_mode;
-extern int32_t __cdecl ft_render_graphics_backend_dispatch08(void);
+extern int32_t __cdecl ft_render_reinitialize_graphics_backend(void);
 extern int __cdecl sprintf(char *, const char *, ...);
 extern void __cdecl ft_gfx_upload_level_palette_and_sync_render_state(void);
 extern uint8_t *__cdecl ft_gfx_blend_rgb_palette_toward_color(const uint8_t *,int32_t,int32_t,int32_t,double,const int32_t *);
@@ -72,7 +72,7 @@ extern void __cdecl ft_gfx_submit_empty_software_render_command_stream(void);
 
 /* Same storage as (*(int32_t *)&g_frame_width); declaration location is part of the tested context. */
 
-extern void InitializeSoftwareRasterizerRegisterKernel(
+extern void ft_raster_initialize_kernels(
     uint32_t width,
     uint32_t height,
     FtAddress32 context);
@@ -80,7 +80,7 @@ extern void InitializeSoftwareRasterizerRegisterKernel(
 
 extern int ft_app_process_software_render_command_stream(FtAddress32 *renderer_state);
 
-extern int32_t ft_render_graphics_backend_dispatch30(uint32_t palette_data);
+extern int32_t ft_render_upload_graphics_palette(uint32_t palette_data);
 
 extern uint8_t g_gfx_blended_palette[768];
 
@@ -101,15 +101,15 @@ extern int32_t g_app_screenshot_sequence_number;
 
 
 extern long g_game_frame_presentation_mode;
-extern unsigned char g_FtGraphicsSurfaceStateByOffset50E688[1248];
+#include "platform/graphics.h"
 
 long ft_gfx_present_frame(void);
 long ft_gfx_present_frame_impl(void);
-long ft_render_graphics_backend_dispatch18(unsigned long source,
+long ft_render_copy_pixels_to_graphics_surface(unsigned long source,
     unsigned long source_pitch, unsigned long source_x, unsigned long source_y,
     unsigned long width, unsigned long height, unsigned long surface_state,
     unsigned long destination_x, unsigned long destination_y);
-long ft_render_graphics_backend_dispatch20(unsigned long surface_state);
+long ft_render_flip_graphics_surface(unsigned long surface_state);
 
 
 

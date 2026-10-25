@@ -167,7 +167,7 @@ void ft_app_update_race_hud_and_car_viewport_effects(long car_index, void *unuse
     view_state = (*(FtRaceSpeedGaugeLayout * *)&g_race_hud_configuration);
     point[0] = (view_state->dial_x + participant_x) << 8;
     point[1] = ((*(FtRaceSpeedGaugeLayout * *)&g_race_hud_configuration)->dial_y + participant_y) << 8;
-    ft_render_software_renderer_dispatch1c(
+    ft_render_draw_software_resource(
         *(long *)&g_race_resource_handles[3],
         point,
         0);
@@ -243,7 +243,7 @@ void ft_app_update_race_hud_and_car_viewport_effects(long car_index, void *unuse
     view_state = (*(FtRaceSpeedGaugeLayout * *)&g_race_hud_configuration);
     point[0] = (view_state->cap_x + participant_x) << 8;
     point[1] = (view_state->cap_y + participant_y) << 8;
-    ft_render_software_renderer_dispatch1c(
+    ft_render_draw_software_resource(
         *(long *)&g_race_resource_handles[4],
         point,
         0);

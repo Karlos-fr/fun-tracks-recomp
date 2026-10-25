@@ -56,7 +56,7 @@ void ft_sim_update_weather_object(void)
                         FT_WEATHER_OBJECT_UPDATE_I(FT_WEATHER_OBJECT_UPDATE_CAR_BASE + 19828) == 1 &&
                         FT_WEATHER_OBJECT_UPDATE_TIME >= 120.0) {
 reset_weather:
-                    ft_render_graphics_backend_dispatch30((uint32_t)(FT_WEATHER_OBJECT_UPDATE_SOUND_BASE + 8));
+                    ft_render_upload_graphics_palette((uint32_t)(FT_WEATHER_OBJECT_UPDATE_SOUND_BASE + 8));
                     FT_WEATHER_OBJECT_UPDATE_I(FT_WEATHER_OBJECT_UPDATE_PRIMARY + 4) = 0;
                     FT_WEATHER_OBJECT_UPDATE_I(FT_WEATHER_OBJECT_UPDATE_SECONDARY + 4) = 0;
                     goto finish_sound_fade;
@@ -108,7 +108,7 @@ camera_loop:
     esi_value = eax_value / 2;
     if (1 == FT_WEATHER_OBJECT_UPDATE_CAMERA_COUNT && FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 1) {
         temp_10 = esi_value;
-        ft_render_graphics_backend_dispatch30((uint32_t)ft_gfx_blend_rgb_palette_toward_color(
+        ft_render_upload_graphics_palette((uint32_t)ft_gfx_blend_rgb_palette_toward_color(
             (const uint8_t *)(8 + FT_WEATHER_OBJECT_UPDATE_SOUND_BASE), 34, 34, 49,
             ((double)temp_10 * 0.02) * 0.5, 0));
     }
@@ -202,7 +202,7 @@ maybe_remove_weather:
             esi_value = FT_WEATHER_OBJECT_UPDATE_I(list_18 + 4) / 2;
             if (1 == FT_WEATHER_OBJECT_UPDATE_CAMERA_COUNT && FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 1) {
                 temp_10 = esi_value;
-                ft_render_graphics_backend_dispatch30((uint32_t)ft_gfx_blend_rgb_palette_toward_color(
+                ft_render_upload_graphics_palette((uint32_t)ft_gfx_blend_rgb_palette_toward_color(
                     (const uint8_t *)(FT_WEATHER_OBJECT_UPDATE_SOUND_BASE + 8), 34, 34, 49,
                     ((double)temp_10 * 0.02) * 0.5, 0));
             }

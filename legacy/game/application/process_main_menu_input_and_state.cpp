@@ -3047,7 +3047,7 @@ extern FtAddress32 g_menu_car_select_pictures;
 extern long g_menu_is_key_conflict_shown;
 
 extern void __cdecl ft_app_process_keyboard_cheat_codes(void);                 /* 00409ED0 */
-extern void __cdecl ft_render_graphics_backend_dispatch30(int value);       /* 00456D70 */
+extern void __cdecl ft_render_upload_graphics_palette(int value);       /* 00456D70 */
 extern unsigned char *__cdecl ft_audio_resolve_sound_voice_handle(int handle);    /* 00457BD0 */
 extern void __cdecl ft_audio_clear_direct_sound_output_buffer_forwarder(void);    /* 00457A40 */
  /* 00403D10 */
@@ -3118,7 +3118,7 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
         if (g_menu_voice_timer < 1278.0) {
             (*(long *)&g_menu_voice_timer) = 0;
             ((((long *)&g_menu_voice_timer))[1]) = 0x4093F800;
-            ft_render_graphics_backend_dispatch30((*(long *)&g_menu_white_palette));
+            ft_render_upload_graphics_palette((*(long *)&g_menu_white_palette));
 
             voice = ft_audio_resolve_sound_voice_handle(g_menu_voice_first_handle);
             (*(unsigned char **)&g_menu_last_voice) = voice;

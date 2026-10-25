@@ -18,7 +18,7 @@ void ft_app_update_insert_cd_loading_screen(void)
     char text[52];
     int32_t i;
 
-    g_FtActiveColorLookupTableByOffset5C80A8 = g_race_color_lookup_table;
+    g_render_active_color_lookup_table = g_race_color_lookup_table;
     ((FtTextSlot *)(void *)((unsigned char *)g_render_lft_font_slots - 0x50))[g_app_system_font_handles[6]].centered_54 = 1;
 
     sprintf(text, g_app_insert_cd_prompt_text_by_language[5][0]);
@@ -72,14 +72,14 @@ long ft_app_finalize_game_initialization(void)
     long byte_offset;
 
     ft_audio_update_cd_audio_status();
-    if ((*(long *)&g_cd_audio_state_storage) == 1) {
-        ReadCdAudioDiscTrackInformation();
+    if (g_audio_cd_state.is_media_present == 1) {
+        ft_audio_read_cd_audio_disc_track_information();
     }
 
     byte_offset = 8;
     do {
         g_game_unread_cd_audio_word =
-            *(long *)((char *)((long *)((unsigned char *)&g_cd_audio_state_storage + 0x380)) + byte_offset);
+            *(long *)((char *)g_audio_cd_state.track_lengths_frames + byte_offset);
         byte_offset += 4;
     } while (byte_offset < 16);
 
@@ -98,8 +98,8 @@ int32_t ft_app_apply_selected_graphics_mode(void)
         g_graphics_width = 320;
         g_graphics_height = 200;
         g_graphics_color_depth = 8;
-        g_FtGraphicsOptionByOffset4BA6E4 = 1;
-        if (ft_render_graphics_backend_dispatch08() != 0) {
+        g_graphics_back_buffer_count = 1;
+        if (ft_render_reinitialize_graphics_backend() != 0) {
             goto done;
         }
         sprintf((g_graphics_error_buffer_anchor), "Cannot use this graphics mode.\n");
@@ -111,8 +111,8 @@ int32_t ft_app_apply_selected_graphics_mode(void)
         g_graphics_width = 640;
         g_graphics_height = 480;
         g_graphics_color_depth = 8;
-        g_FtGraphicsOptionByOffset4BA6E4 = 1;
-        if (ft_render_graphics_backend_dispatch08() != 0) {
+        g_graphics_back_buffer_count = 1;
+        if (ft_render_reinitialize_graphics_backend() != 0) {
             goto done;
         }
         sprintf((g_graphics_error_buffer_anchor), "Cannot use this graphics mode.\n");
@@ -124,8 +124,8 @@ int32_t ft_app_apply_selected_graphics_mode(void)
         g_graphics_width = 800;
         g_graphics_height = 600;
         g_graphics_color_depth = 8;
-        g_FtGraphicsOptionByOffset4BA6E4 = 1;
-        if (ft_render_graphics_backend_dispatch08() != 0) {
+        g_graphics_back_buffer_count = 1;
+        if (ft_render_reinitialize_graphics_backend() != 0) {
             goto done;
         }
         sprintf((g_graphics_error_buffer_anchor), "Cannot use this graphics mode.\n");

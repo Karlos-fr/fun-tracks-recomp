@@ -14,6 +14,6 @@ long ft_gfx_initialize_cdp_decoder_from_file_data(FtCdpDecoder *decoder);
 /* Returns -1 for an invalid descriptor, otherwise the kernel status (0 or 1). */
 long ft_gfx_decode_next_cdp_frame(FtCdpDecoder *decoder);
 
-extern long ft_render_graphics_backend_dispatch30(unsigned long palette_data);
+extern long ft_render_upload_graphics_palette(unsigned long palette_data);
 
 #endif

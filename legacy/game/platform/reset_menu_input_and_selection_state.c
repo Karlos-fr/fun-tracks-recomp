@@ -81,12 +81,12 @@ void ft_sys_reinitialize_runtime_subsystems_for_mode_change(
     ft_audio_resume_sound_system();
     g_graphics_mode_switch_in_progress = 0;
 
-    if (g_FtNetworkModeByOffset50F9E4 != 3 && g_FtNetworkModeByOffset50F9E4 != 4) {
+    if (g_net_session_mode != 3 && g_net_session_mode != 4) {
         *(unsigned char *)(uintptr_t)(g_input_state_byte_table_base + 1) = 1;
     } else {
         ft_net_refresh_direct_play_player_list();
         FT_DIRECTPLAY_MODE_SELECTION = 1;
-        if (g_FtNetworkModeByOffset50F9E4 != 3) {
+        if (g_net_session_mode != 3) {
             FT_DIRECTPLAY_MODE_SELECTION = 2;
         }
         FT_DIRECTPLAY_LIST_REFRESH_FLAG = 0;
@@ -94,7 +94,7 @@ void ft_sys_reinitialize_runtime_subsystems_for_mode_change(
 
     g_game_skip_display_mode_prepass_once = 1;
     ft_gfx_configure_current_display_mode();
-    ft_render_graphics_backend_dispatch30(g_menu_palette);
+    ft_render_upload_graphics_palette(g_menu_palette);
     ft_app_reset_session_selection_state(FT_SESSION_SELECTION_STATE_ADDRESS);
 }
 

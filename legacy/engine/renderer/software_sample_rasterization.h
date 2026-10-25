@@ -20,17 +20,25 @@ typedef struct FtRasterSampleTriangle {
     FtAddress32 source_34;
 } FtRasterSampleTriangle;
 
+/** Une ligne d'une arête : valeurs d'échantillonnage et abscisse à cette ligne (12 octets). */
 typedef struct FtRasterSampleEdgeEntry {
-    uint32_t sample_00;
-    int32_t source_coordinate_04;
-    int32_t x_08;
+    uint32_t sample;                /**< Mot bas : valeur d'échantillonnage en virgule fixe. */
+    int32_t source_coordinate;      /**< Coordonnée dans l'image source (octet bas ajouté à sample). */
+    int32_t x;                      /**< Abscisse de l'arête sur cette ligne. */
 } FtRasterSampleEdgeEntry;
 
+/** Une arête rendue ligne par ligne par les noyaux d'arête : première ligne, nombre de lignes, lignes. */
 typedef struct FtRasterSampleEdgeBuffer {
-    int32_t first_row_00;
-    int32_t count_04;
-    FtRasterSampleEdgeEntry entries_08[1];
+    int32_t first_row;
+    int32_t row_count;
+    FtRasterSampleEdgeEntry rows[1]; /**< Tableau ouvert : jusqu'à 700 lignes (0x20D8 octets alloués). */
 } FtRasterSampleEdgeBuffer;
+
+/* Ligne row d'un tampon d'arête. */
+static __inline FtRasterSampleEdgeEntry *ft_raster_edge_entry(FtAddress32 buffer, long row)
+{
+    return ((FtRasterSampleEdgeBuffer *)(uintptr_t)buffer)->rows + row;
+}
 
 // EAX=first_delta, EBX=second_delta, ECX=source; EBX is preserved by the
 // wrapper, the caller cleans the three stack arguments, and there is no return
@@ -66,7 +74,7 @@ void ft_render_draw_software_rasterizer_sample_span(
     uint32_t sampling_accumulator,
     uint32_t source_coordinate);
 
-void InitializeRendererScratchBuffersByOffset51AA5C(void);
+void ft_render_initialize_sample_edge_buffers(void);
 void ft_render_rasterize_software_sample_triangle(
     const FtRasterSampleTriangle *triangle);
 void ft_render_rasterize_clipped_software_sample_triangle(
@@ -107,11 +115,11 @@ extern void FtRuntimeRasterLookupEdge80C0Kernel(void);
 
 extern FtAddress32 malloc(uint32_t size);
 
-extern int32_t g_FtRendererScratchStateByOffset51AA50;
-extern int32_t g_FtRendererScratchInitializedByOffset4BACE0;
-extern FtAddress32 g_FtRendererScratchBufferByOffset51AA5C;
-extern FtAddress32 g_FtRendererScratchBufferByOffset51AA60;
-extern FtAddress32 g_FtRendererScratchBufferByOffset51AA64;
+extern int32_t g_render_sample_cleared_word;
+extern int32_t g_render_sample_edges_allocated;
+extern FtAddress32 g_render_sample_upper_edge;
+extern FtAddress32 g_render_sample_long_edge;
+extern FtAddress32 g_render_sample_lower_edge;
 
 extern int32_t g_FtRasterSampleVertex0X;
 extern int32_t g_FtRasterSampleVertex0Y;
@@ -147,8 +155,8 @@ extern FtAddress32 g_render_mirror_buffer;
 extern FtAddress32 ft_render_allocate_memory_if_nonzero(uint32_t size);
 extern void ft_render_free_memory_if_nonzero(FtAddress32 allocation);
 
-extern unsigned char g_FtRasterizerSampleCarryByOffset4BAEF4;
-extern unsigned long g_FtRasterizerSampleStepByOffset4BAEF8;
-extern FtAddress32 g_FtRasterizerSampleSourceByOffset4BAEFC;
+extern unsigned char g_render_sample_span_carry;
+extern unsigned long g_render_sample_span_step;
+extern FtAddress32 g_render_sample_span_source;
 
 #endif

@@ -127,7 +127,7 @@ long ft_gfx_initialize_menu_resources_and_state(void)
     g_menu_resource_descriptor.origin_x = index;
     g_menu_resource_descriptor.origin_y = index;
     g_menu_resource_descriptor.pixels = (long)g_app_system_graphics_data + 34638;
-    g_menu_title_sprite = ft_render_software_renderer_dispatch20((FtAddress32)(uintptr_t)parameter_record, 0);
+    g_menu_title_sprite = ft_render_manage_software_resource_handle((FtAddress32)(uintptr_t)parameter_record, 0);
 
     g_menu_resource_descriptor.width = 253;
     g_menu_resource_descriptor.height = 58;
@@ -135,7 +135,7 @@ long ft_gfx_initialize_menu_resources_and_state(void)
     g_menu_resource_descriptor.origin_x = 32384;
     g_menu_resource_descriptor.origin_y = 7424;
     g_menu_resource_descriptor.pixels = (long)g_app_system_graphics_data + 64334;
-    (*(unsigned long *)&g_menu_credits_first_sprite) = ft_render_software_renderer_dispatch20((FtAddress32)(uintptr_t)parameter_record, 0);
+    (*(unsigned long *)&g_menu_credits_first_sprite) = ft_render_manage_software_resource_handle((FtAddress32)(uintptr_t)parameter_record, 0);
 
     g_menu_resource_descriptor.width = 126;
     g_menu_resource_descriptor.height = 106;
@@ -143,7 +143,7 @@ long ft_gfx_initialize_menu_resources_and_state(void)
     g_menu_resource_descriptor.origin_x = 16128;
     g_menu_resource_descriptor.origin_y = 13568;
     g_menu_resource_descriptor.pixels = (long)g_app_system_graphics_data + 79182;
-    (*(unsigned long *)&g_menu_credits_second_sprite) = ft_render_software_renderer_dispatch20((FtAddress32)(uintptr_t)parameter_record, 0);
+    (*(unsigned long *)&g_menu_credits_second_sprite) = ft_render_manage_software_resource_handle((FtAddress32)(uintptr_t)parameter_record, 0);
 
     /* Twelve handles occupy consecutive DWORD slots, independent of image rows. */
     sprite_cursor = g_menu_car_icons;
@@ -158,7 +158,7 @@ long ft_gfx_initialize_menu_resources_and_state(void)
             g_menu_resource_descriptor.pitch = 256;
             g_menu_resource_descriptor.origin_x = 6400;
             g_menu_resource_descriptor.origin_y = 5632;
-            *sprite_cursor++ = ft_render_software_renderer_dispatch20((FtAddress32)(uintptr_t)parameter_record, 0);
+            *sprite_cursor++ = ft_render_manage_software_resource_handle((FtAddress32)(uintptr_t)parameter_record, 0);
             column_offset += 51;
         } while (--resource_height != 0);
         row_offset += 11264;
@@ -170,7 +170,7 @@ long ft_gfx_initialize_menu_resources_and_state(void)
     g_menu_resource_descriptor.origin_y = 0;
     g_menu_resource_descriptor.height = 74;
     g_menu_resource_descriptor.pixels = g_menu_car_select_pictures;
-    g_menu_car_select_sprite = ft_render_software_renderer_dispatch20((FtAddress32)(uintptr_t)parameter_record, 0);
+    g_menu_car_select_sprite = ft_render_manage_software_resource_handle((FtAddress32)(uintptr_t)parameter_record, 0);
 
     /* MSVC 4.2 unrolls this five-handle loop into one absolute store and an
        EAX-based run that the scheduler interleaves with the stores below. */

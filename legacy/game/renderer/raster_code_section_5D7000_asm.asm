@@ -26,18 +26,18 @@ PUBLIC _FtKernelAddress_005D7790
 PUBLIC _FtKernelAddress_005D78A0
 PUBLIC _FtKernelAddress_005D79DA
 PUBLIC _FtKernelAddress_005D7A00
-EXTERN _FtKernelAddress_0049CA04:BYTE
-EXTERN _FtKernelAddress_0049CA08:BYTE
-EXTERN _FtKernelAddress_0049CA10:BYTE
-EXTERN _FtKernelAddress_004BA57C:BYTE
-EXTERN _FtKernelAddress_004BA598:BYTE
-EXTERN _FtKernelAddress_004BA59C:BYTE
-EXTERN _FtKernelAddress_004BA5A0:BYTE
+EXTERN _g_raster_clip_min_x_copy:BYTE
+EXTERN _g_raster_clip_min_y_copy:BYTE
+EXTERN _g_raster_clip_end_y:BYTE
+EXTERN _g_raster_triangle_a_x:BYTE
+EXTERN _g_raster_triangle_a_v:BYTE
+EXTERN _g_raster_triangle_b_u:BYTE
+EXTERN _g_raster_triangle_b_v:BYTE
 EXTERN _FtKernelAddress_004BA5AC:BYTE
 EXTERN _FtKernelAddress_004BA5B0:BYTE
 EXTERN _FtKernelAddress_004BA5B8:BYTE
 EXTERN _FtKernelAddress_004BA5BC:BYTE
-EXTERN _FtKernelAddress_004BA5C8:BYTE
+EXTERN _g_raster_triangle_middle_span:BYTE
 EXTERN _FtKernelAddress_004BA5CC:BYTE
 EXTERN _FtKernelAddress_004BA5D0:BYTE
 EXTERN _FtKernelAddress_004BA5D4:BYTE
@@ -77,10 +77,10 @@ ASSUME CS:FLAT, DS:FLAT, ES:FLAT, SS:FLAT
 STACK ENDS
 code SEGMENT PARA PUBLIC FLAT 'DATA'
 _FtKernelAddress_005D7000:
-    mov ebx, offset _FtKernelAddress_004BA57C
+    mov ebx, offset _g_raster_triangle_a_x
     mov cl, byte ptr [_FtKernelAddress_004BA608]
-    mov al, byte ptr [_FtKernelAddress_004BA57C]
-    mov cl, byte ptr [_FtKernelAddress_004BA59C]
+    mov al, byte ptr [_g_raster_triangle_a_x]
+    mov cl, byte ptr [_g_raster_triangle_b_u]
     mov al, byte ptr [ebx + 40h]
     mov cl, byte ptr [ebx + 60h]
     mov al, byte ptr [ebx + 80h]
@@ -109,7 +109,7 @@ L005D7040:
     sub edx, ecx
     mov ecx, dword ptr [ebx + 1Ch]
     mov eax, dword ptr [ebx + 2Ch]
-    mov dword ptr [_FtKernelAddress_004BA5C8], edx
+    mov dword ptr [_g_raster_triangle_middle_span], edx
     sub eax, ecx
     add eax, eax
     imul esi
@@ -121,10 +121,10 @@ L005D7040:
     imul esi
     mov eax, dword ptr [ebx + 20h]
     sub edx, eax
-    mov eax, dword ptr [_FtKernelAddress_004BA5C8]
+    mov eax, dword ptr [_g_raster_triangle_middle_span]
     add edx, ecx
     sar eax, 1Fh
-    mov ecx, dword ptr [_FtKernelAddress_004BA5C8]
+    mov ecx, dword ptr [_g_raster_triangle_middle_span]
     xor eax, ecx
     cmp eax, 10000h
     jg _FtKernelAddress_005D712C
@@ -168,8 +168,8 @@ L005D70C0:
     add edx, eax
     mov dword ptr [_FtKernelAddress_004BA5E8], edx
     mov eax, dword ptr [_FtKernelAddress_004BA60C]
-    sub eax, dword ptr [_FtKernelAddress_004BA5A0]
-    add eax, dword ptr [_FtKernelAddress_004BA598]
+    sub eax, dword ptr [_g_raster_triangle_b_v]
+    add eax, dword ptr [_g_raster_triangle_a_v]
     imul ecx
     shl edx, 10h
     shr eax, 10h
@@ -199,12 +199,12 @@ _FtKernelAddress_005D712C:
     add edx, eax
     mov dword ptr [_FtKernelAddress_004BA5E8], edx
     mov eax, dword ptr [_FtKernelAddress_004BA60C]
-    sub eax, dword ptr [_FtKernelAddress_004BA5A0]
-    add eax, dword ptr [_FtKernelAddress_004BA598]
+    sub eax, dword ptr [_g_raster_triangle_b_v]
+    add eax, dword ptr [_g_raster_triangle_a_v]
     mov edx, eax
     sar edx, 10h
     shl eax, 10h
-    idiv dword ptr [_FtKernelAddress_004BA5C8]
+    idiv dword ptr [_g_raster_triangle_middle_span]
 L005D7199:
     mov dword ptr [_FtKernelAddress_004BA5BC], eax
     neg eax
@@ -365,7 +365,7 @@ _FtKernelAddress_005D7380:
     cmp dword ptr [_g_FtRendererClipMinimumYFixed], eax
     jl L005D739F
     mov dword ptr [ebx + 4], 0
-    mov eax, dword ptr [_FtKernelAddress_0049CA08]
+    mov eax, dword ptr [_g_raster_clip_min_y_copy]
     mov dword ptr [ebx], eax
     jmp _FtKernelAddress_005D7463
 L005D739F:
@@ -373,7 +373,7 @@ L005D739F:
     cmp dword ptr [_g_FtRendererClipMaximumYFixed], eax
     jg L005D73BD
     mov dword ptr [ebx + 4], 0
-    mov eax, dword ptr [_FtKernelAddress_0049CA10]
+    mov eax, dword ptr [_g_raster_clip_end_y]
     mov dword ptr [ebx], eax
     jmp _FtKernelAddress_005D7463
 L005D73BD:
@@ -466,7 +466,7 @@ _FtKernelAddress_005D74A0:
     shl ebp, 10h
     sar eax, 10h
     shl edi, 10h
-    mov esi, dword ptr [_FtKernelAddress_0049CA04]
+    mov esi, dword ptr [_g_raster_clip_min_x_copy]
 L005D74BC:
     cmp edx, esi
     js L005D74CD

@@ -11,8 +11,8 @@
 
 
 #define FT_FRAME_PRESENTATION_MODE g_game_frame_presentation_mode
-#define FT_PRIMARY_SURFACE_RECORD ((unsigned long)(g_FtGraphicsSurfaceStateByOffset50E688 + 240))
-#define FT_SOFTWARE_SURFACE_STATE ((unsigned long)g_FtGraphicsSurfaceStateByOffset50E688)
+#define FT_PRIMARY_SURFACE_RECORD ((unsigned long)&g_graphics_surface_records.primary)
+#define FT_SOFTWARE_SURFACE_STATE ((unsigned long)g_graphics_surface_records.back_buffers)
 #define FT_FRAME_WIDTH g_frame_width
 #define FT_FRAME_HEIGHT g_frame_height
 #define FT_FRAME_BUFFER g_frame_buffer
@@ -27,7 +27,7 @@ long ft_gfx_present_frame_impl(void)
 
     presentation_mode = FT_FRAME_PRESENTATION_MODE;
     if (presentation_mode == 1) {
-        return ft_render_graphics_backend_dispatch18(
+        return ft_render_copy_pixels_to_graphics_surface(
             FT_FRAME_BUFFER,
             FT_FRAME_WIDTH,
             0,
@@ -38,7 +38,7 @@ long ft_gfx_present_frame_impl(void)
             0,
             0);
     }
-    (void)ft_render_graphics_backend_dispatch18(
+    (void)ft_render_copy_pixels_to_graphics_surface(
         FT_FRAME_BUFFER,
         FT_FRAME_WIDTH,
         0,
@@ -48,7 +48,7 @@ long ft_gfx_present_frame_impl(void)
         FT_SOFTWARE_SURFACE_STATE,
         0,
         0);
-    return ft_render_graphics_backend_dispatch20(FT_SOFTWARE_SURFACE_STATE);
+    return ft_render_flip_graphics_surface(FT_SOFTWARE_SURFACE_STATE);
 }
 
 /* Origine : 0x004465B0 ClampRgbPaletteDifference. */

@@ -1277,7 +1277,7 @@ long ft_app_run_game_frame(void)
         ft_app_update_insert_cd_loading_screen();
     if (g_game_lifecycle_state == 1) {
         ft_net_shutdown_direct_play_session();
-        g_FtNetworkModeByOffset50F9E4 = 0;
+        g_net_session_mode = 0;
         if (ft_gfx_initialize_menu_scene_resources() == 0)
             goto exit_application;
         g_game_lifecycle_state = 0;
@@ -1506,8 +1506,8 @@ long ft_app_run_game_frame(void)
             ft_app_process_multiplayer_sync_stage3(&g_race_network_mode);
             if (g_race_session_stage == 3) {
                 ft_audio_update_cd_audio_status();
-                if ((*(long *)&g_cd_audio_state_storage) == 1) {
-                    ReadCdAudioDiscTrackInformation();
+                if (g_audio_cd_state.is_media_present == 1) {
+                    ft_audio_read_cd_audio_disc_track_information();
                     ft_audio_play_cd_audio_track(g_race_cd_track_number);
                 }
             }
@@ -1690,14 +1690,14 @@ int ft_app_initialize_game_core(void)
         ++column;
     } while (row_offset < 65536);
 
-    g_FtActiveColorLookupTableByOffset5C80A8 = g_race_color_lookup_table;
+    g_render_active_color_lookup_table = g_race_color_lookup_table;
     (*(int *)&g_gfx_byte_band_lookup_arena_index) = ft_platform_create_named_memory_arena(0);
 
     g_graphics_width = 640;
     g_graphics_height = 480;
     g_graphics_color_depth = 8;
-    g_FtGraphicsOptionByOffset4BA6E4 = 1;
-    if (ft_render_graphics_backend_dispatch08() == 0) {
+    g_graphics_back_buffer_count = 1;
+    if (ft_render_reinitialize_graphics_backend() == 0) {
         sprintf(g_graphics_error_buffer_anchor, "Cannot set graphics mode.\n");
         g_game_unread_graphics_error_flag = 1;
         exit(0);
@@ -1706,8 +1706,8 @@ int ft_app_initialize_game_core(void)
     g_graphics_width = 320;
     g_graphics_height = 200;
     g_graphics_color_depth = 8;
-    g_FtGraphicsOptionByOffset4BA6E4 = 1;
-    if (ft_render_graphics_backend_dispatch08() == 0) {
+    g_graphics_back_buffer_count = 1;
+    if (ft_render_reinitialize_graphics_backend() == 0) {
         sprintf(g_graphics_error_buffer_anchor, "Cannot set graphics mode.\n");
         g_game_unread_graphics_error_flag = 1;
         exit(0);
@@ -1716,7 +1716,7 @@ int ft_app_initialize_game_core(void)
     for (index = 0; index < 192; ++index) {
         ((int *)g_graphics_backend_config_block)[index] = 0;
     }
-    ft_render_graphics_backend_dispatch30((uint32_t)g_graphics_backend_config_block);
+    ft_render_upload_graphics_palette((uint32_t)g_graphics_backend_config_block);
 
     (*(int *)&g_frame_width) = 320;
     g_frame_height = 200;
@@ -1749,7 +1749,7 @@ int ft_app_initialize_game_core(void)
         source_offset += g_app_system_graphics_data;
         source_offset += 846;
         command[4] = source_offset;
-        g_app_shutdown_renderer_handles[index] = ft_render_software_renderer_dispatch20((void *)command, 0);
+        g_app_shutdown_renderer_handles[index] = ft_render_manage_software_resource_handle((void *)command, 0);
     }
 
     command[1] = 61;
@@ -1758,7 +1758,7 @@ int ft_app_initialize_game_core(void)
     command[6] = 0;
     command[7] = 0;
     command[4] = g_app_system_graphics_data + 49639;
-    g_app_additional_shutdown_renderer_handle = ft_render_software_renderer_dispatch20((void *)command, 0);
+    g_app_additional_shutdown_renderer_handle = ft_render_manage_software_resource_handle((void *)command, 0);
 
     ft_gfx_load_menu_background_data();
     ft_app_initialize_800x405_byte_band_lookup();
@@ -1771,7 +1771,7 @@ int ft_app_initialize_game_core(void)
     ft_platform_initialize_joystick_input_devices();
     ft_audio_initialize_cd_audio_device();
     ft_audio_set_cd_audio_output_for_level(255);
-    ft_render_graphics_backend_dispatch30(g_app_system_color_data + 8);
+    ft_render_upload_graphics_palette(g_app_system_color_data + 8);
 
     return 1;
 }

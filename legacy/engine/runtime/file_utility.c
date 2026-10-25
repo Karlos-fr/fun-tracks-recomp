@@ -8,9 +8,9 @@
 #include "runtime/file_utility.h"
 #include <stdio.h>
 #include <string.h>
-/* Version string opening the file's data; no routine reads it. */
-// GLOBAL: FUNWIN 0x004BA780
-char g_FtString004BA780[] = "File 1.00.0";
+/** Chaîne de version en tête des données du module d'origine ; aucune routine ne la lit. */
+/* Origine : 0x004BA780 g_FtString004BA780. */
+char g_file_version_string[] = "File 1.00.0";
 
 extern long g_diag_last_diagnostic_line;
 extern FtAddress32 ft_platform_allocate_named_memory_arena_block(long arena_index, unsigned long size);

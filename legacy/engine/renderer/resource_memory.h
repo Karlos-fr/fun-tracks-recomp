@@ -6,10 +6,13 @@
 
 /* ---- Allocation tables and resource payload variants. */
 
-/* Partial x86 views: unknown fields remain unnamed; storage owners are separate. */
+/**
+ * Table extensible de pointeurs (allocations, enregistrements de ressources, instances...) : la
+ * capacité croît de 1000 entrées ; une entrée nulle est libre.
+ */
 typedef struct FtPointerTableState {
-    unsigned long unknown_00;
-    unsigned long unknown_04;
+    unsigned long free_slot_hint;   /**< Plus petit indice peut-être libre ; certaines tables y gardent un premier indice réservé. */
+    unsigned long scan_hint;        /**< Indice de départ d'une recherche (haut de pile des allocations, prochaine place des instances). */
     long capacity;
     FtAddress32 *entries;
 } FtPointerTableState;
@@ -25,18 +28,24 @@ typedef struct FtResourceLookupRecord {
     FtVec3d position;
     FtResourceLookupSecondaryFields secondary;
     long resource_index;
-    unsigned long field_28;
+    unsigned long extra_word;
 } FtResourceLookupRecord;
 #pragma pack(pop)
 
+/** Instance en cours de lecture dans un fichier 3DS (bloc 0xB013) et un mot sans lecteur connu. */
+typedef struct Ft3dsInstanceLookup {
+    FtResourceLookupRecord record;
+    unsigned long unused_tail;
+} Ft3dsInstanceLookup;
+
 typedef struct FtStoredResourceLookupRecord {
-    unsigned char unknown_00[0x34];
+    unsigned char prefix_bytes[0x34];
     FtResourceLookupRecord lookup;
 } FtStoredResourceLookupRecord;
 
 typedef struct FtRendererPointerTableView {
     long cursor_00;
-    unsigned long unknown_04;
+    unsigned long scan_hint;
     long capacity_08;
     FtAddress32 entries_0c;
 } FtRendererPointerTableView;
@@ -56,18 +65,18 @@ typedef struct FtResourceRecordPayloadOwners {
 } FtResourceRecordPayloadOwners;
 
 typedef struct FtResourceRecordPayloadAllocationView {
-    unsigned long unknown_00[3];
+    unsigned long header_words[3];
     FtAddress32 common_allocation_0c;
     FtAddress32 common_allocation_10;
     FtAddress32 variant_allocations_14_to_28[6];
-    unsigned long unknown_2c[2];
+    unsigned long trailing_words[2];
     unsigned long variant;
     FtAddress32 payload;
 } FtResourceRecordPayloadAllocationView;
 
 typedef struct FtResourceRecordReleaseState {
     FtAddress32 common_allocation_00;
-    unsigned long unknown_04[12];
+    unsigned long fields_04_to_30[12];
     unsigned long variant;
     FtAddress32 payload;
 } FtResourceRecordReleaseState;
@@ -104,12 +113,12 @@ typedef struct FtResourceRecordVariant1SizedPayload {
 typedef struct FtResourceRecordVariant2Payload {
     float horizontal_angle_00;
     float vertical_angle_04;
-    float field_08;
-    float field_0c;
-    unsigned long unknown_10;
+    float center_y;
+    float center_x;
+    unsigned long unused_10;
     long width_14;
     long height_18;
-    unsigned long unknown_1c_to_24[3];
+    unsigned long zeroed_words[3];
     float vertical_projection_scale_28;
     float horizontal_projection_scale_2c;
     long half_width_fixed_30;
@@ -118,20 +127,20 @@ typedef struct FtResourceRecordVariant2Payload {
 } FtResourceRecordVariant2Payload;
 
 typedef struct FtResourceRecordVariant3Payload {
-    unsigned long field_00;
+    unsigned long header_word;
     unsigned long fields_04_to_0c[3];
-    unsigned long field_10;
-    unsigned long unknown_14;
-    unsigned long unknown_18;
-    float field_1c;
-    unsigned long field_20;
+    unsigned long unused_10;
+    unsigned long range_start_bits;
+    unsigned long range_end_bits;
+    float intensity;
+    unsigned long allocation_chain;
 } FtResourceRecordVariant3Payload;
 
 #pragma pack(push, 1)
 typedef struct FtResourceRecordVariant4Payload {
     unsigned long fields_00_to_20[9];
     unsigned char flag_24;
-    unsigned long field_25;
+    unsigned long word_after_flag;
     FtAddress32 allocation_chain_29;
 } FtResourceRecordVariant4Payload;
 #pragma pack(pop)
@@ -143,13 +152,13 @@ typedef struct FtNineDwordResourceRecord {
 
 typedef struct FtLinkedSizedAllocationPartial {
     long size_00;                   /* +0x00, signed copy length */
-    unsigned char unknown_04[4];
+    unsigned char reserved_04[4];
     FtAddress32 next_08;             /* +0x08, next source node */
 } FtLinkedSizedAllocationPartial;
 
 typedef struct FtSizedAllocationCopySlotPartial {
     FtAddress32 allocation_00;       /* +0x00, allocated copy */
-    unsigned char unknown_04[4];
+    unsigned char reserved_04[4];
 } FtSizedAllocationCopySlotPartial;
 
 
@@ -204,7 +213,7 @@ void ft_render_load_resource_lookup_record(
 
 void ft_render_clear_resource_lookup_slot_selected_by_flag(long select_free_slot);
 
-void InitializeRendererStateByOffset51FE30(void);
+void ft_render_reserve_builtin_resource_record_slots(void);
 
 void ft_render_initialize_resource_record_variant1(unsigned long *record);
 
@@ -313,14 +322,14 @@ unsigned long ft_render_find_or_allocate_record_storage(
 #pragma pack(push, 1)
 typedef struct FtDefaultResourceRecord {
     const char *name;
-    long field_04;
-    long field_08;
-    float field_0c;
-    float field_10;
-    float field_14;
-    float field_18;
-    long field_1c;
-    char field_20;
+    long reference_count;
+    long delete_when_unreferenced;
+    float shading_scale;
+    float shading_coefficient_a;
+    float diffuse_coefficient;
+    float shading_coefficient_c;
+    long shading_word_d;
+    char option_byte;
     long *serialized_block;
     const char *owned_name_copy;
     void *owned_blob_copy;
@@ -330,33 +339,33 @@ typedef struct FtCopiedRendererResourceDescriptor {
     const char *name;
     long row_bytes;
     long row_count;
-    unsigned long unknown_0c;
+    unsigned long reserved_0c;
     unsigned char *data;
     long row_stride;
     const char *owned_name_copy;
     unsigned char *owned_data_copy;
-    char unknown_20[32];
+    char unused_tail[32];
 } FtCopiedRendererResourceDescriptor;
 #pragma pack(pop)
 #pragma pack(push, 1)
 typedef struct FtStoredResourceRecord {
     const char *name;
-    unsigned char unknown_04[29];
+    unsigned char fields_04_to_20[29];
     unsigned char *serialized_block;
-    unsigned char unknown_25[40];
+    unsigned char trailing_bytes[40];
 } FtStoredResourceRecord;
 typedef struct FtNamedResourceRecord {
     const char *name_00;
-    unsigned char unknown_04[29];
+    unsigned char fields_04_to_20[29];
     unsigned char *serialized_block_21;
-    unsigned char unknown_25[40];
+    unsigned char trailing_bytes[40];
 } FtNamedResourceRecord;
 #pragma pack(pop)
 typedef struct FtResourceRecordNameView { unsigned long name; } FtResourceRecordNameView;
 typedef struct FtRendererResourceDescriptor { unsigned long fields[16]; } FtRendererResourceDescriptor;
 typedef struct FtRendererResourceTableState {
     long next_slot_00;
-    long unknown_04;
+    long scan_hint;
     long capacity_08;
     unsigned long entries_0c;
 } FtRendererResourceTableState;
@@ -371,7 +380,8 @@ extern void ft_render_release_renderer_registry_allocation(FtRendererResourceDes
 // GLOBAL: FUNWIN 0x0051AAE0
 extern FtDefaultResourceRecord g_render_default_resource_record;
 // GLOBAL: FUNWIN 0x00520370
-extern FtHashTableState g_FtResourceNameHashTableByOffset520370;
+/** Table de hachage des noms de ressources (hachage du nom vers indice d'enregistrement). Origine : 0x00520370. */
+extern FtHashTableState g_render_resource_name_hash_table;
 // GLOBAL: FUNWIN 0x00520380
 extern FtPointerTableState g_render_resource_next_slot;
 /* Globals defined in resource_record.c. Their original object boundary is unproven. */
@@ -425,8 +435,8 @@ typedef struct FtRendererRegistryBucketNode {
 
 /* Release searches the same layout by the stored address at offset 8. */
 typedef struct FtRendererRegistryNode {
-    long unknown_00;
-    long unknown_04;
+    long range_start;
+    long range_end;
     unsigned long key_08; /* Full 32-bit allocation address. */
     struct FtRendererRegistryNode *child_0c;
     struct FtRendererRegistryNode *previous_10;
@@ -445,7 +455,10 @@ extern FtRendererRegistryBlock g_render_image_page_block_template;
 // GLOBAL: FUNWIN 0x0051FE40
 extern unsigned long g_render_image_page_list_head;
 // GLOBAL: FUNWIN 0x0051FF58
-extern unsigned char g_FtRendererRegistryLookupByOffset51FF58[1028];
+/** Nombre de listes du registre, une par nombre de lignes (0 à 256). */
+#define FT_RENDER_REGISTRY_ROW_BUCKETS 257
+/** Listes de blocs du registre, indexées par nombre de lignes. Origine : 0x0051FF58. */
+extern FtAddress32 g_render_registry_row_buckets[FT_RENDER_REGISTRY_ROW_BUCKETS];
 extern unsigned long ft_render_allocate_aligned_memory(unsigned long size, unsigned long alignment);
 void ft_render_free_aligned_memory(unsigned long allocation);
 void ft_render_link_renderer_registry_block_between(FtRendererRegistryBlock *previous,
@@ -472,8 +485,8 @@ extern long g_render_packed_angle_sine_write_bias;
 extern long g_render_packed_angle_sine_table[4096];
 
 void ft_render_initialize_packed_angle_sine_table(void);
-long LookupTable51BB60ByPackedIndex(unsigned long packed_index);
-long LookupTable51BB60ByOffsetPackedIndex(unsigned long packed_index);
+long ft_render_lookup_packed_angle_sine(unsigned long packed_index);
+long ft_render_lookup_packed_angle_cosine(unsigned long packed_index);
 
 
 /* ---- Resource index chains. */
@@ -489,7 +502,7 @@ typedef struct FtResourceRecordReferenceHeader {
 /* Keep the cursor in its existing contiguous data owner. */
 extern FtPointerTableState g_render_resource_index_chain;
 
-void InitializeRendererStateByOffset51FE98(void);
+void ft_render_reset_resource_index_chain_cursor(void);
 void ft_render_build_resource_index_chain_name(char *destination, long chain_index);
 long ft_render_store_or_remove_resource_index_chain_by_name(char *name, long index);
 void ft_render_release_leading_unchained_resource_references(long unused);
@@ -539,7 +552,7 @@ typedef struct FtSizedPayload {
     FtAddress32 array_14;
     FtAddress32 array_18;
     FtAddress32 array_1c;
-    uint32_t field_20;
+    uint32_t allocation_chain;
 } FtSizedPayload;
 
 typedef struct FtUvPair { int32_t u; int32_t v; } FtUvPair;
@@ -567,39 +580,39 @@ typedef unsigned long Ft3dsWords5[5];
 typedef struct Ft3dsResourceScratch { unsigned long words[15]; } Ft3dsResourceScratch;
 typedef struct Ft3dsFace { long count; long vertices[3]; } Ft3dsFace;
 typedef struct Ft3dsMesh {
-    long vertex_count; float *vertices; unsigned long field_08;
+    long vertex_count; float *vertices; unsigned long transient_08;
     long face_count; Ft3dsFace *faces; unsigned long *texcoords;
-    unsigned long field_18; long *materials;
+    unsigned long transient_18; long *materials;
 } Ft3dsMesh;
-typedef struct Ft3dsPrimaryNode {
-    char *name; long handle; float matrix[9]; struct Ft3dsPrimaryNode *next;
-} Ft3dsPrimaryNode;
-typedef struct Ft3dsSecondaryNode {
-    char *name; long handle; unsigned long field_08; float factor;
-    struct Ft3dsSecondaryNode *next;
-} Ft3dsSecondaryNode;
+typedef struct Ft3dsMeshNode {
+    char *name; long handle; float matrix[9]; struct Ft3dsMeshNode *next;
+} Ft3dsMeshNode;
+typedef struct Ft3dsMaterialNode {
+    char *name; long handle; unsigned long unused_08; float factor;
+    struct Ft3dsMaterialNode *next;
+} Ft3dsMaterialNode;
 /* Allocation-only views retained for the proven session cleanup codegen. */
-typedef struct Ft3dsPrimaryAllocationNode {
+typedef struct Ft3dsMeshAllocationNode {
     FtAddress32 allocation;
-    uint8_t unknown_04[0x28];
+    uint8_t mesh_fields[0x28];
     FtAddress32 next;
-} Ft3dsPrimaryAllocationNode;
-typedef struct Ft3dsSecondaryAllocationNode {
+} Ft3dsMeshAllocationNode;
+typedef struct Ft3dsMaterialAllocationNode {
     FtAddress32 allocation;
-    uint8_t unknown_04[0x0c];
+    uint8_t material_fields[0x0c];
     FtAddress32 next;
-} Ft3dsSecondaryAllocationNode;
+} Ft3dsMaterialAllocationNode;
 
 
 #pragma pack(push, 1)
 typedef struct FtCopiedResourceRecord {
     FtAddress32 name;
     int32_t reference_count;
-    uint8_t unknown_08[0x19];
+    uint8_t fields_08_to_20[0x19];
     FtAddress32 serialized_block;
     FtAddress32 owned_name_copy;
     FtAddress32 owned_blob_copy;
-    uint8_t unknown_2d[0x20];
+    uint8_t trailing_bytes[0x20];
 } FtCopiedResourceRecord;
 
 /* Address-based descriptor view used by the existing texture loaders. */
@@ -607,19 +620,19 @@ typedef struct FtTextureRendererDescriptorView {
     FtAddress32 name;
     int32_t row_bytes;
     int32_t row_count;
-    uint32_t unknown_0c;
+    uint32_t reserved_0c;
     FtAddress32 data;
     int32_t row_stride;
     FtAddress32 owned_name_copy;
     FtAddress32 owned_data_copy;
-    uint8_t unknown_20[0x20];
+    uint8_t unused_tail[0x20];
 } FtTextureRendererDescriptorView;
 
 typedef struct FtTextureResourceReferenceBlock {
     uint32_t payload_size;
     uint32_t kind;
     int32_t renderer_resource_index;
-    uint32_t unknown_0c;
+    uint32_t reserved_0c;
 } FtTextureResourceReferenceBlock;
 
 typedef union FtTextureHeaderSpan {
@@ -684,29 +697,29 @@ typedef struct FtMeshFace { long count; long vertices[3]; } FtMeshFace;
 
 /* Vue partielle des tableaux de sommets, faces, UV et materiaux. */
 typedef struct FtPreparedMesh {
-    long vertex_count; float *vertices; unsigned long field_08;
+    long vertex_count; float *vertices; unsigned long transient_08;
     long face_count; FtMeshFace *faces; float *uv;
-    unsigned long field_18; long *materials;
+    unsigned long transient_18; long *materials;
 } FtPreparedMesh;
 
 /* Vue du descripteur image : dimensions, pixels et pas de ligne. */
 typedef struct FtRgbDescriptor {
-    unsigned long name; long width,height; unsigned long field_0c;
+    unsigned long name; long width,height; unsigned long reserved_0c;
     unsigned char *data; long stride; unsigned long owned_name,owned_data;
-    unsigned char unknown_20[32];
+    unsigned char unused_tail[32];
 } FtRgbDescriptor;
 
 #pragma pack(push,1)
 /* Vue compacte du materiau copie ; contenu serialise au decalage 33. */
 typedef struct FtCopiedMaterial {
-    unsigned long name; unsigned char unknown_04[29];
+    unsigned long name; unsigned char fields_04_to_20[29];
     unsigned long *serialized; unsigned long owned_name,owned_blob;
-    unsigned char unknown_2d[32];
+    unsigned char trailing_bytes[32];
 } FtCopiedMaterial;
 #pragma pack(pop)
 
 /* Quatre mots de reference de texture ; sens du dernier non prouve. */
-typedef struct FtTextureReference { unsigned long size,kind,index,field_0c; } FtTextureReference;
+typedef struct FtTextureReference { unsigned long size,kind,index,reserved_0c; } FtTextureReference;
 
 /* Emplacement local partage entre une valeur flottante et un entier. */
 typedef union FtScalarTemp { float real; long integer; } FtScalarTemp;
@@ -746,12 +759,12 @@ typedef struct FtMeshResourceLocals {
     FtVec3d centroid; /* ESP+0x1F0 after saves */
     FtVec3d corners[4]; /* ESP+0x208 after saves */
     FtVec3d normal; /* ESP+0x268 after saves */
-    unsigned char unknown_280[60]; /* ESP+0x280 after saves */
+    unsigned char unused_stack_280[60]; /* ESP+0x280 after saves */
     float corner_c[3]; /* ESP+0x2BC after saves */
-    unsigned char unknown_2c8[8]; /* ESP+0x2C8 after saves */
+    unsigned char unused_stack_2c8[8]; /* ESP+0x2C8 after saves */
     FtVec3d directions[3]; /* ESP+0x2D0 after saves */
     FtCopiedMaterial material; /* ESP+0x318 after saves */
-    unsigned char unknown_365[3]; /* ESP+0x365 after saves */
+    unsigned char unused_stack_365[3]; /* ESP+0x365 after saves */
     FtRgbDescriptor default_pixel_descriptor; /* ESP+0x368 after saves */
     FtResourceLookupRecord light_lookup; /* ESP+0x3A8 after saves */
     FtRendererResourceRecord light_resource; /* ESP+0x3D4 after saves */
@@ -760,54 +773,54 @@ typedef struct FtMeshResourceLocals {
 
 /* Vue partielle des dimensions et pixels de l image multiplicatrice. */
 typedef struct FtRgb24ImageDescriptor {
-    long field_00;
+    long name;
     long width_04;
     long height_08;
-    long field_0c;
+    long reserved_0c;
     unsigned char *pixels_10;
     long row_stride_14;
 } FtRgb24ImageDescriptor;
 
 /* Vue partielle des coordonnees UV de correspondance. */
 typedef struct FtRgb24MappingCorners {
-    float field_00;
-    float field_04;
-    float field_08;
-    float u0_0c;
-    float v0_10;
-    float field_14;
-    float field_18;
-    float field_1c;
-    float u1_20;
-    float v1_24;
-    float field_28;
-    float field_2c;
-    float field_30;
-    float field_34;
-    float field_38;
-    float field_3c;
-    float field_40;
-    float field_44;
-    float u2_48;
-    float v2_4c;
+    float x0;
+    float y0;
+    float z0;
+    float u0;
+    float v0;
+    float x1;
+    float y1;
+    float z1;
+    float u1;
+    float v1;
+    float x2;
+    float y2;
+    float z2;
+    float u2;
+    float v2;
+    float x3;
+    float y3;
+    float z3;
+    float u3;
+    float v3;
 } FtRgb24MappingCorners;
 
 /* Vue partielle des bases RGB et de l echelle couleur. */
 typedef struct FtRgbGeometryScalePartial {
-    long field_00;
+    long header_word;
     long red_base_04;
     long green_base_08;
     long blue_base_0c;
-    long field_10;
-    long field_14;
-    long field_18;
+    long unused_10;
+    long range_start;
+    long range_end;
     float color_scale_1c;
 } FtRgbGeometryScalePartial;
 
 /* Vue partielle du controle flottant au decalage 0x14. */
 typedef struct FtRgbGeometryControlPartial {
-    unsigned char pad_00[0x14];
-    float field_14;
+    unsigned char leading_fields[0x14];
+    float diffuse_coefficient;
 } FtRgbGeometryControlPartial;
 
 /* Copie locale des six mots d un vecteur de trois doubles. */
@@ -860,9 +873,15 @@ extern unsigned long g_render_rgb_palette_for_quantized_index_table;
 // GLOBAL: FUNWIN 0x0051FE48
 extern unsigned long g_render_quantized_rgb_palette_index_table;
 // GLOBAL: FUNWIN 0x0051FB70
-extern unsigned char g_FtOpaqueZeroFillRegion_0051FB70[];
+/**
+ * Zone de travail RGB24 (lignes de 768 octets) de ft_render_prepare_renderer_resources_for_lookup.
+ * Bizarrerie de reconstruction : déclarée sur 8 octets comme dans le decomp, alors que la routine
+ * y écrit des lignes entières ; la taille réelle reste à établir. Origine : 0x0051FB70.
+ */
+extern unsigned char g_render_rgb_scratch[];
 // GLOBAL: FUNWIN 0x0051FEB0
-extern unsigned char g_FtObservedAbsoluteData_0051FEB0[];
+/** Les trois sommets de la face préparée par ft_render_compute_face_geometry. Origine : 0x0051FEB0. */
+extern FtMeshVertex g_render_face_geometry_vertices[3];
 // GLOBAL: FUNWIN 0x0051FEF0
 extern unsigned char g_render_mesh_scratch[];
 extern long ft_render_store_renderer_resource_record(unsigned long,long);
@@ -1289,7 +1308,7 @@ typedef struct FtFloatVector3Array {
 #ifndef FT_DECLARED_FtProjectionContextPartial
 #define FT_DECLARED_FtProjectionContextPartial
 typedef struct FtProjectionContextPartial {
-    uint8_t unknown_00[0x28];
+    uint8_t leading_fields[0x28];
     float scale_y_28;
     float scale_x_2c;
     int32_t center_x_30;
@@ -1309,11 +1328,11 @@ typedef struct FtFloatMatrix3x3 {
 #define FT_DECLARED_FtCopiedResourceRecordPartial
 typedef struct FtCopiedResourceRecordPartial {
     FtAddress32 name_00;
-    unsigned char unknown_04[0x1D];
+    unsigned char fields_04_to_20[0x1D];
     FtAddress32 payload_21;
     FtAddress32 owned_name_25;
     FtAddress32 owned_payload_29;
-    unsigned char unknown_2d[0x20];
+    unsigned char trailing_bytes[0x20];
 } FtCopiedResourceRecordPartial;
 #endif
 #pragma pack(pop)
@@ -1322,11 +1341,11 @@ typedef struct FtCopiedResourceRecordPartial {
 #ifndef FT_DECLARED_FtRendererBucketSourcePartial
 #define FT_DECLARED_FtRendererBucketSourcePartial
 typedef struct FtRendererBucketSourcePartial {
-    unsigned char pad_00[0x0C];
+    unsigned char leading_fields[0x0C];
     long face_count_0c;
     FtAddress32 face_records_10;
     FtAddress32 float_values_14;
-    unsigned long field_18;
+    unsigned long transient_18;
     FtAddress32 resource_index_table_1c;
 } FtRendererBucketSourcePartial;
 #endif
@@ -1334,7 +1353,7 @@ typedef struct FtRendererBucketSourcePartial {
 #ifndef FT_DECLARED_FtRendererFaceIndexRecordPartial
 #define FT_DECLARED_FtRendererFaceIndexRecordPartial
 typedef struct FtRendererFaceIndexRecordPartial {
-    long field_00;
+    long vertex_count;
     long index0_04;
     long index1_08;
     long index2_0c;
@@ -1353,22 +1372,22 @@ typedef struct FtRendererVertexPartial {
 #ifndef FT_DECLARED_FtRendererResourceDescriptorPartial
 #define FT_DECLARED_FtRendererResourceDescriptorPartial
 typedef struct FtRendererResourceDescriptorPartial {
-    unsigned long field_00;
+    unsigned long name;
     long scale_x_04;
     long scale_y_08;
-    unsigned long field_0c;
-    unsigned long field_10;
-    unsigned long field_14;
+    unsigned long reserved_0c;
+    unsigned long pixels_or_color;
+    unsigned long pitch;
     unsigned long packed_18;
-    unsigned long field_1c;
-    unsigned long field_20;
-    unsigned long field_24;
-    unsigned long field_28;
-    unsigned long field_2c;
-    unsigned long field_30;
-    unsigned long field_34;
-    unsigned long field_38;
-    unsigned long field_3c;
+    unsigned long word_7;
+    unsigned long word_8;
+    unsigned long word_9;
+    unsigned long word_10;
+    unsigned long word_11;
+    unsigned long word_12;
+    unsigned long word_13;
+    unsigned long word_14;
+    unsigned long word_15;
 } FtRendererResourceDescriptorPartial;
 #endif
 
@@ -1394,18 +1413,19 @@ typedef struct FtRendererBucketLink {
 typedef struct FtRendererDispatchCommand {
     FtAddress32 state_00;
     FtAddress32 data_04;
-    uint32_t field_08;
-    uint32_t field_0c;
-    uint32_t field_10;
-    uint32_t unknown_14[9];
+    uint32_t parameter_a;
+    uint32_t parameter_b;
+    uint32_t state_word;
+    uint32_t unused_words[9];
 } FtRendererDispatchCommand;
 #endif
 
 
 /* ---- Globals -------------------------------------------------------- */
 
-extern FtPointerTableState g_51FD00;
-extern uint32_t g_FtRendererStateByOffset5203A0[4];
+extern FtPointerTableState g_render_empty_pointer_table;
+/** Table de pointeurs remise à vide à l'initialisation ; aucune routine ne la lit. Origine : 0x005203A0. */
+extern FtPointerTableState g_render_unused_pointer_table;
 
 extern FtAddress32 g_render_rgb_palette_for_quantized_index_table;
 extern FtAddress32 g_render_quantized_rgb_palette_index_table;
@@ -1437,9 +1457,9 @@ extern uint32_t g_render_unread_hash_table[4];
 extern void __cdecl ft_render_initialize_packed_angle_sine_table(void);
 extern void __cdecl ft_render_initialize_default_renderer_resource_descriptor(void);
 extern void __cdecl ft_render_initialize_renderer_registry_state(void);
-extern void __cdecl InitializeRendererStateByOffset51FE98(void);
+extern void __cdecl ft_render_reset_resource_index_chain_cursor(void);
 extern void __cdecl ft_render_initialize_default_resource_lookup_record(void);
-extern void __cdecl InitializeRendererStateByOffset51FE30(void);
+extern void __cdecl ft_render_reserve_builtin_resource_record_slots(void);
 extern void __cdecl ft_render_initialize_resource_record_registry(void);
 extern FtAddress32 ft_render_allocate_memory_if_nonzero(uint32_t size);
 extern void ft_render_build_quantized_rgb_palette_index_table(
@@ -1451,7 +1471,7 @@ extern int32_t ft_render_configure_software_render_target(
     uint32_t parameter4, uint32_t parameter5);
 extern void ft_render_prepare_renderer_resources_for_lookup(
     FtResourceLookupRecord *lookup);
-extern int32_t ft_render_software_renderer_dispatch18(uint32_t command);
+extern int32_t ft_render_process_software_list(uint32_t command);
 
 /* ---- Routines of this unit ------------------------------------------ */
 
@@ -1503,12 +1523,12 @@ void ft_render_no_op_before_renderer_resource_state_reset(void);
 /* Builds renderer bucket nodes for visible source faces. */
 void ft_render_build_renderer_buckets_from_resource(
     FtAddress32 source_address,
-    unsigned long unknown_arg_1,
-    unsigned long unknown_arg_2,
+    unsigned long unread_camera_payload,
+    unsigned long unread_render_target,
     FtAddress32 vertex_table_address);
 void ft_render_initialize_renderer_resource_workspace(void);
 void ft_render_submit_renderer_bucket_links(void);
-void InitializeRendererStateByOffset51FC20(void);
+void ft_render_initialize_spare_hash_table(void);
 
 
 #endif

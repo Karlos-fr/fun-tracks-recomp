@@ -56,12 +56,23 @@ typedef struct FtDirectSoundBuffer {
     FtDirectSoundBufferVtable *vtable;
 } FtDirectSoundBuffer;
 
+/** Les deux zones verrouillées du tampon de sortie, rendues au mélangeur (Lock peut couper en deux). */
 typedef struct FtSoundWriteRegions {
     void *region1;
     void *region2;
-    unsigned long frames1;
-    unsigned long frames2;
+    unsigned long frames1;          /**< Taille de region1, en trames. */
+    unsigned long frames2;          /**< Taille de region2, en trames. */
 } FtSoundWriteRegions;
+
+/**
+ * Intervalle du tampon de sortie protégé autour de la lecture, en octets : de la position de
+ * lecture plus l'avance (start_bytes) à un bloc plus loin (end_bytes), modulo la taille du tampon.
+ * L'écriture n'a lieu que si le curseur d'écriture est hors de cet intervalle.
+ */
+typedef struct FtSoundLockGuard {
+    long end_bytes;
+    long start_bytes;               /**< Reçoit d'abord le curseur d'écriture de GetCurrentPosition. */
+} FtSoundLockGuard;
 
 typedef struct FtSoundOutputRegions {
     FtAddress32 first_data;
@@ -70,26 +81,35 @@ typedef struct FtSoundOutputRegions {
     unsigned long second_sample_count;
 } FtSoundOutputRegions;
 
-typedef struct FtSoundMixerStatePartial {
+/** Vue de FtActiveSoundVoicePoolState (g_audio_active_sound_voice_pool) lue par le mélangeur. */
+typedef struct FtSoundMixerPoolView {
     FtAddress32 active_voices;
-    unsigned char unknown_0004[0x2804];
-    unsigned long state_2808;
-} FtSoundMixerStatePartial;
+    unsigned char voices_and_free_stack[0x2804];  /**< voices, free_voice_stack, free_voice_count. */
+    unsigned long output_level;                   /**< +0x2808, volume général (0 à 65536). */
+} FtSoundMixerPoolView;
 
-typedef struct FtSoundResourceSortFields {
-    unsigned char unknown_00[0x58];
-    unsigned long position_scale_58;
-    unsigned char sample_index_shift_5c;
-} FtSoundResourceSortFields;
+/** Vue de FtSoundSampleBuffer (sound_resource_bank.h) lue par le tri des voix. */
+typedef struct FtSoundSampleSortView {
+    unsigned long samples_address;
+    long sample_count;
+    long loop_start;
+    long loop_length;
+    unsigned char delta_magnitudes[64];
+    long bits_per_sample;
+    unsigned long sample_rate;
+    unsigned long position_scale_58;    /**< block_size_q32_reciprocal de FtSoundSampleBuffer. */
+    unsigned char sample_index_shift_5c; /**< Octet bas de delta_magnitude_bits. */
+} FtSoundSampleSortView;
 
 typedef struct FtU32Box { unsigned long value; } FtU32Box;
 
-typedef struct FtSoundVoicePlaybackResourcePartial {
-    unsigned long unknown_00;
+/** Vue de FtSoundSampleBuffer (sound_resource_bank.h) lue pendant la lecture d'une voix. */
+typedef struct FtSoundSamplePlaybackView {
+    unsigned long samples_address;
     long sample_end_04;
     long loop_start_08;
     long loop_length_0c;
-} FtSoundVoicePlaybackResourcePartial;
+} FtSoundSamplePlaybackView;
 
 #include "audio/active_sound_voice_pool.h"
 
@@ -122,7 +142,36 @@ typedef long (FT_STDCALL *FtDsFormatProc)(void *, const struct FtDsPcmFormat *pc
 typedef long (FT_STDCALL *FtDsBufferCapsProc)(void *, struct FtDsBufferCaps *);
 typedef long (FT_STDCALL *FtDsCapsProc)(void *, struct FtDsCaps *);
 typedef long (FT_STDCALL *FtDsPlayProc)(void *, unsigned long, unsigned long, unsigned long);
+/* Méthode slot de la vtable d'une interface DirectSound (dsound.h). */
 #define FT_DS_METHOD(object, slot, type) ((type)(*(FtCodePtr32 **)(object))[slot])
+
+/** Cases des vtables IDirectSound et IDirectSoundBuffer appelées ici (ordre de dsound.h). */
+enum FtDirectSoundMethodSlot {
+    FT_DS_SLOT_CREATE_SOUND_BUFFER = 3,
+    FT_DS_SLOT_GET_CAPS = 4,
+    FT_DS_SLOT_SET_COOPERATIVE_LEVEL = 6,
+    FT_DSB_SLOT_GET_CAPS = 3,
+    FT_DSB_SLOT_PLAY = 12,
+    FT_DSB_SLOT_SET_FORMAT = 14
+};
+
+/** Valeurs de dsound.h et mmreg.h employées par ft_audio_initialize_direct_sound. */
+enum FtDirectSoundConstant {
+    FT_DSSCL_EXCLUSIVE = 3,
+    FT_DSSCL_WRITEPRIMARY = 4,
+    FT_DSBCAPS_PRIMARYBUFFER = 0x01,
+    /** DSBCAPS_LOCSOFTWARE | DSBCAPS_CTRLFREQUENCY | DSBCAPS_CTRLPAN | DSBCAPS_CTRLVOLUME. */
+    FT_DSBCAPS_SECONDARY_BUFFER = 0xE8,
+    FT_DSBPLAY_LOOPING = 1,
+    FT_DSCAPS_EMULDRIVER = 0x20,
+    FT_WAVE_FORMAT_PCM = 1,
+    /** Taille de DSBUFFERDESC dans DirectX 3 (sans guid3DAlgorithm). */
+    FT_DSBUFFERDESC_DX3_SIZE = 20,
+    /** Taille de DSBCAPS. */
+    FT_DSBCAPS_SIZE = 20,
+    /** Taille de DSCAPS. */
+    FT_DSCAPS_SIZE = 96
+};
 
 extern FtAddress32 malloc(unsigned long size);
 extern void free(void *allocation);
@@ -132,18 +181,18 @@ extern long FT_STDCALL DirectSoundCreate(void *lpGuid, void **ppDS, void *pUnkOu
 extern long g_sound_system_state;
 extern long g_sound_disabled;
 extern short g_sound_voice_generations[256];
-extern short g_FtSoundMixerConfigByOffset5C5440;
-extern short g_FtSoundMixerConfigByOffset5C5442;
-extern unsigned long g_FtSoundMixerConfigByOffset5C5444;
-extern unsigned long g_FtSoundMixerConfigByOffset5C5448;
-extern unsigned long g_FtSoundMixerConfigByOffset5C544C;
-extern unsigned long g_FtSoundMixerConfigByOffset5C5450;
-extern unsigned long g_FtSoundMixerConfigByOffset5C5454;
-extern long g_sound_mixer_config_word02;
+extern short g_sound_mixer_request_scale_rows;
+extern short g_sound_mixer_request_unread_value;
+extern unsigned long g_sound_mixer_request_sample_rate;
+extern unsigned long g_sound_mixer_request_sample_bits;
+extern unsigned long g_sound_mixer_request_is_stereo;
+extern unsigned long g_sound_mixer_request_block_frames;
+extern unsigned long g_sound_mixer_request_is_16_bit;
+extern long g_sound_mixer_unread_config_value;
 extern long g_sound_mixer_position_divisor;
-extern unsigned char g_sound_mixer_format_flag0c;
+extern unsigned char g_sound_mixer_is_stereo;
 extern long g_sound_mixer_scale_row_count;
-extern unsigned long g_sound_mixer_config_value14;
+extern unsigned long g_sound_mixer_is_16_bit;
 extern unsigned long g_sound_mixer_sample_bits;
 /* This declaration order keeps EDX for the split count in ft_audio_initialize_sound_mixer. */
 extern long g_sound_mixer_scratch_buffer_a_initialized;
@@ -168,27 +217,27 @@ extern long g_sound_output_buffer_selector;
 extern long g_sound_output_buffer_size;
 extern unsigned long g_sound_locked_region1_size;
 extern unsigned long g_sound_locked_region2_size;
-extern unsigned long g_FtSoundBackendConfigByOffset5C5408;
-extern unsigned long g_FtSoundBackendOutputByOffset5C53FC;
-extern FtDirectSoundBuffer *g_FtDirectSoundOutputBufferByOffset5C5410;
-extern FtDirectSoundBuffer *g_FtDirectSoundOutputBufferByOffset5C5430;
+extern unsigned long g_sound_lead_block_count;
+extern unsigned long g_sound_output_block_frames;
+extern FtDirectSoundBuffer *g_sound_secondary_buffer;
+extern FtDirectSoundBuffer *g_sound_primary_buffer;
 
-extern unsigned long g_FtSoundBackendValueByOffset5C5404;
+extern unsigned long g_sound_unused_backend_value;
 extern void *g_direct_sound_interface;
 extern unsigned long g_sound_output_bytes_per_frame;
 extern FtCodePtr32 g_FtImportDirectSoundCreate;
 extern FtAddress32 g_sound_window;
-extern unsigned long g_FtSoundBackendOutputByOffset5C53F0;
-extern unsigned long g_FtSoundBackendOutputByOffset5C53F4;
-extern unsigned long g_FtSoundBackendOutputByOffset5C53F8;
-extern unsigned long g_FtSoundBackendOutputByOffset5C5400;
+extern unsigned long g_sound_output_sample_rate;
+extern unsigned long g_sound_output_sample_bits;
+extern unsigned long g_sound_output_is_stereo;
+extern unsigned long g_sound_output_is_16_bit;
 
-#define FT_MIXER_CONFIG_WORD_02 g_sound_mixer_config_word02
+#define FT_MIXER_UNREAD_CONFIG_VALUE g_sound_mixer_unread_config_value
 #define FT_MIXER_POSITION_DIVISOR g_sound_mixer_position_divisor
-#define FT_MIXER_FORMAT_FLAG_0C g_sound_mixer_format_flag0c
+#define FT_MIXER_IS_STEREO g_sound_mixer_is_stereo
 #define FT_MIXER_SCALE_ROW_COUNT g_sound_mixer_scale_row_count
-#define FT_MIXER_CONFIG_VALUE_04 g_sound_mixer_sample_scale_table[1]
-#define FT_MIXER_CONFIG_VALUE_14 g_sound_mixer_config_value14
+#define FT_MIXER_OUTPUT_SAMPLE_RATE g_sound_mixer_sample_scale_table[1]
+#define FT_MIXER_IS_16_BIT g_sound_mixer_is_16_bit
 #define FT_MIXER_SAMPLE_BITS g_sound_mixer_sample_bits
 #define FT_MIXER_SCRATCH_SAMPLE_COUNT g_sound_mixer_scratch_sample_count
 #define FT_MIXER_SCRATCH_BUFFER_A g_sound_mixer_scratch_buffer_a
@@ -202,14 +251,15 @@ extern unsigned long g_FtSoundBackendOutputByOffset5C5400;
 #define FT_MIXER_AUXILIARY_ALLOCATION g_sound_mixer_auxiliary_allocation
 /* Narrow views preserve the original separate configuration reads
  * and signed divisor reload; they do not change the external storage types. */
-#define FT_MIXER_CONFIG_00 (*(short *)&g_FtSoundMixerConfigByOffset5C5440)
-#define FT_MIXER_CONFIG_02 (*(short *)&g_FtSoundMixerConfigByOffset5C5442)
-#define FT_MIXER_CONFIG_04 (*(unsigned long *)&g_FtSoundMixerConfigByOffset5C5444)
-#define FT_MIXER_CONFIG_08 (*(unsigned long *)&g_FtSoundMixerConfigByOffset5C5448)
-#define FT_MIXER_CONFIG_0C (*(unsigned long *)&g_FtSoundMixerConfigByOffset5C544C)
-#define FT_MIXER_CONFIG_10 (*(unsigned long *)&g_FtSoundMixerConfigByOffset5C5450)
-#define FT_MIXER_CONFIG_14 (*(unsigned long *)&g_FtSoundMixerConfigByOffset5C5454)
-#define FT_SOUND_MIXER_STATE_520400 g_sound_mixer_sample_scale_table[2]
+#define FT_MIXER_REQUEST_SCALE_ROWS (*(short *)&g_sound_mixer_request_scale_rows)
+#define FT_MIXER_REQUEST_UNREAD_VALUE (*(short *)&g_sound_mixer_request_unread_value)
+#define FT_MIXER_REQUEST_SAMPLE_RATE (*(unsigned long *)&g_sound_mixer_request_sample_rate)
+#define FT_MIXER_REQUEST_SAMPLE_BITS (*(unsigned long *)&g_sound_mixer_request_sample_bits)
+#define FT_MIXER_REQUEST_IS_STEREO (*(unsigned long *)&g_sound_mixer_request_is_stereo)
+#define FT_MIXER_REQUEST_BLOCK_FRAMES (*(unsigned long *)&g_sound_mixer_request_block_frames)
+#define FT_MIXER_REQUEST_IS_16_BIT (*(unsigned long *)&g_sound_mixer_request_is_16_bit)
+/* Le bloc du noyau de mélange : [0] table d'échelle, [1] fréquence de sortie, [2] volume général. */
+#define FT_SOUND_MIXER_OUTPUT_LEVEL g_sound_mixer_sample_scale_table[2]
 #define FT_SOUND_MIXER_SCALE_ROW_COUNT g_sound_mixer_scale_row_count
 #define FT_SOUND_MIXER_SAMPLE_SCALE_TABLE g_sound_mixer_sample_scale_table[0]
 #define FT_SOUND_MIXER_AUXILIARY_ALLOCATION g_sound_mixer_auxiliary_allocation
@@ -234,13 +284,13 @@ extern unsigned long g_FtSoundBackendOutputByOffset5C5400;
 #define FT_SOUND_LOCKED_REGION_2_SIZE g_sound_locked_region2_size
 #define FT_SOUND_OUTPUT_BYTES_PER_FRAME g_sound_output_bytes_per_frame
 #define FT_SOUND_OUTPUT_BUFFER_SIZE g_sound_output_buffer_size
-#define FT_DIRECT_SOUND_OUTPUT_BUFFER_0 g_FtDirectSoundOutputBufferByOffset5C5410
-#define FT_DIRECT_SOUND_OUTPUT_BUFFER_1 g_FtDirectSoundOutputBufferByOffset5C5430
-#define FT_SOUND_OUTPUT_FRAME_COUNT g_FtSoundBackendOutputByOffset5C53FC
+#define FT_DIRECT_SOUND_OUTPUT_BUFFER_0 g_sound_secondary_buffer
+#define FT_DIRECT_SOUND_OUTPUT_BUFFER_1 g_sound_primary_buffer
+#define FT_SOUND_OUTPUT_FRAME_COUNT g_sound_output_block_frames
 
 extern void ft_audio_build_sound_mixer_sample_scale_table(long step);
 extern long ft_audio_collect_finished_sound_voices(FtActiveSoundVoicePoolState *mixer);
-extern long ft_audio_sort_active_sound_voices(FtSoundMixerStatePartial *mixer);
+extern long ft_audio_sort_active_sound_voices(FtSoundMixerPoolView *mixer);
 extern void ft_audio_reset_sound_mixer_scratch_buffers(void);
 extern long ft_audio_prepare_active_sound_voices(FtAddress32 active_voices);
 extern long ft_audio_mix_active_sound_voices(FtAddress32 output, int sample_count, unsigned long sample_offset);
@@ -363,20 +413,20 @@ long ft_audio_initialize_sound_mixer(void)
     FtAddress32 auxiliary;
     long split_count;
 
-    if (FT_MIXER_CONFIG_00 < 2 || FT_MIXER_CONFIG_00 > 256)
+    if (FT_MIXER_REQUEST_SCALE_ROWS < 2 || FT_MIXER_REQUEST_SCALE_ROWS > 256)
         return 0;
 
-    FT_MIXER_SCALE_ROW_COUNT = FT_MIXER_CONFIG_00;
-    FT_MIXER_CONFIG_WORD_02 = FT_MIXER_CONFIG_02;
-    FT_MIXER_SAMPLE_BITS = FT_MIXER_CONFIG_08;
-    FT_MIXER_FORMAT_FLAG_0C = (unsigned char)FT_MIXER_CONFIG_0C;
-    ((FtU32Box *)&FT_MIXER_CONFIG_VALUE_04)->value = FT_MIXER_CONFIG_04;
-    FT_MIXER_CONFIG_VALUE_14 = FT_MIXER_CONFIG_14;
+    FT_MIXER_SCALE_ROW_COUNT = FT_MIXER_REQUEST_SCALE_ROWS;
+    FT_MIXER_UNREAD_CONFIG_VALUE = FT_MIXER_REQUEST_UNREAD_VALUE;
+    FT_MIXER_SAMPLE_BITS = FT_MIXER_REQUEST_SAMPLE_BITS;
+    FT_MIXER_IS_STEREO = (unsigned char)FT_MIXER_REQUEST_IS_STEREO;
+    ((FtU32Box *)&FT_MIXER_OUTPUT_SAMPLE_RATE)->value = FT_MIXER_REQUEST_SAMPLE_RATE;
+    FT_MIXER_IS_16_BIT = FT_MIXER_REQUEST_IS_16_BIT;
 
-    FT_MIXER_SCRATCH_SAMPLE_COUNT = (long)FT_MIXER_CONFIG_10;
+    FT_MIXER_SCRATCH_SAMPLE_COUNT = (long)FT_MIXER_REQUEST_BLOCK_FRAMES;
     FT_MIXER_POSITION_DIVISOR =
-        ((long)((FtU32Box *)&FT_MIXER_CONFIG_VALUE_04)->value << 8) /
-        (long)FT_MIXER_CONFIG_10;
+        ((long)((FtU32Box *)&FT_MIXER_OUTPUT_SAMPLE_RATE)->value << 8) /
+        (long)FT_MIXER_REQUEST_BLOCK_FRAMES;
 
     workspace = malloc(0x10200u);
     FT_MIXER_WORKSPACE_ALLOCATION = workspace;
@@ -412,9 +462,9 @@ long ft_audio_initialize_sound_mixer(void)
 /* Origine : 0x00466050 MixActiveSoundsIntoOutputRegions. */
 long ft_audio_mix_active_sounds_into_output_regions(
     FtSoundOutputRegions *regions,
-    FtSoundMixerStatePartial *mixer)
+    FtSoundMixerPoolView *mixer)
 {
-    FT_SOUND_MIXER_STATE_520400 = mixer->state_2808;
+    FT_SOUND_MIXER_OUTPUT_LEVEL = mixer->output_level;
     (void)ft_audio_collect_finished_sound_voices(mixer);
     (void)ft_audio_sort_active_sound_voices(mixer);
     ft_audio_reset_sound_mixer_scratch_buffers();
@@ -619,7 +669,7 @@ long ft_audio_mix_active_sound_voices(
                      (unsigned long)g_sound_mixer_scratch_buffer_b_initialized) << 1) |
                    (unsigned long)g_sound_mixer_scratch_buffer_c_initialized) ^ 7;
 
-    if (g_sound_mixer_sample_bits == 16 && g_sound_mixer_format_flag0c == 1 && g_sound_mixer_config_value14 == 0) {
+    if (g_sound_mixer_sample_bits == 16 && g_sound_mixer_is_stereo == 1 && g_sound_mixer_is_16_bit == 0) {
         switch (active_mask) {
         case 0:
             for (index = 0; index < sample_count; ++index) {
@@ -697,7 +747,7 @@ long ft_audio_mix_active_sound_voices(
                 return 0;
         }
     }
-    if (g_sound_mixer_sample_bits == 16 && g_sound_mixer_format_flag0c == 1 && g_sound_mixer_config_value14 == 1) {
+    if (g_sound_mixer_sample_bits == 16 && g_sound_mixer_is_stereo == 1 && g_sound_mixer_is_16_bit == 1) {
         /* This passthrough format has its own channel pair: sharing the
          * function-wide pair changes the original spills and copies. */
         int stereo_left;
@@ -780,7 +830,7 @@ long ft_audio_mix_active_sound_voices(
                 return 0;
         }
     }
-    if (g_sound_mixer_sample_bits == 16 && g_sound_mixer_format_flag0c == 0 && g_sound_mixer_config_value14 == 0) {
+    if (g_sound_mixer_sample_bits == 16 && g_sound_mixer_is_stereo == 0 && g_sound_mixer_is_16_bit == 0) {
         switch (active_mask) {
         case 0:
             for (index = 0; index < sample_count; ++index) {
@@ -846,7 +896,7 @@ long ft_audio_mix_active_sound_voices(
                 return 0;
         }
     }
-    if (g_sound_mixer_sample_bits == 16 && g_sound_mixer_format_flag0c == 0 && g_sound_mixer_config_value14 == 1) {
+    if (g_sound_mixer_sample_bits == 16 && g_sound_mixer_is_stereo == 0 && g_sound_mixer_is_16_bit == 1) {
         switch (active_mask) {
         case 0:
             for (index = 0; index < sample_count; ++index) {
@@ -911,7 +961,7 @@ long ft_audio_mix_active_sound_voices(
             default:
                 return 0;
         }
-    } else if (g_sound_mixer_sample_bits == 8 && g_sound_mixer_format_flag0c == 1 && g_sound_mixer_config_value14 == 0) {
+    } else if (g_sound_mixer_sample_bits == 8 && g_sound_mixer_is_stereo == 1 && g_sound_mixer_is_16_bit == 0) {
         switch (active_mask) {
         case 0:
             for (index = 0; index < sample_count; ++index) {
@@ -988,7 +1038,7 @@ long ft_audio_mix_active_sound_voices(
             default:
                 return 0;
         }
-    } else if (g_sound_mixer_sample_bits == 8 && g_sound_mixer_format_flag0c == 1 && g_sound_mixer_config_value14 == 1) {
+    } else if (g_sound_mixer_sample_bits == 8 && g_sound_mixer_is_stereo == 1 && g_sound_mixer_is_16_bit == 1) {
         switch (active_mask) {
         case 0:
             for (index = 0; index < sample_count; ++index) {
@@ -1071,7 +1121,7 @@ long ft_audio_mix_active_sound_voices(
             default:
                 return 0;
         }
-    } else if (g_sound_mixer_sample_bits == 8 && g_sound_mixer_format_flag0c == 0 && g_sound_mixer_config_value14 == 0) {
+    } else if (g_sound_mixer_sample_bits == 8 && g_sound_mixer_is_stereo == 0 && g_sound_mixer_is_16_bit == 0) {
         switch (active_mask) {
         case 0:
             for (index = 0; index < sample_count; ++index) {
@@ -1136,7 +1186,7 @@ long ft_audio_mix_active_sound_voices(
             default:
                 return 0;
         }
-    } else if (g_sound_mixer_sample_bits == 8 && g_sound_mixer_format_flag0c == 0 && g_sound_mixer_config_value14 == 1) {
+    } else if (g_sound_mixer_sample_bits == 8 && g_sound_mixer_is_stereo == 0 && g_sound_mixer_is_16_bit == 1) {
         switch (active_mask) {
         case 0:
             for (index = 0; index < sample_count; ++index) {
@@ -1245,7 +1295,7 @@ long ft_audio_collect_finished_sound_voices(
 /* Origine : 0x004672B0 PrepareActiveSoundVoices. */
 long ft_audio_prepare_active_sound_voices(FtAddress32 active_voices)
 {
-    FtSoundVoicePlaybackResourcePartial *resource;
+    FtSoundSamplePlaybackView *resource;
     long prepared_count;
 
     prepared_count = 0;
@@ -1256,7 +1306,7 @@ long ft_audio_prepare_active_sound_voices(FtAddress32 active_voices)
         }
 
         if (FT_CURRENT_VOICE->playback_rate_hz != 0) {
-            resource = (FtSoundVoicePlaybackResourcePartial *)(uintptr_t)
+            resource = (FtSoundSamplePlaybackView *)(uintptr_t)
                 FT_CURRENT_VOICE->resource;
             if (resource->sample_end_04 > (long)FT_CURRENT_VOICE->sample_position) {
                 ft_audio_mix_sound_voice_samples(
@@ -1282,7 +1332,7 @@ long ft_audio_prepare_active_sound_voices(FtAddress32 active_voices)
             &FT_CURRENT_VOICE->sample_position_fraction,
             (unsigned long)g_sound_mixer_position_divisor);
 
-        resource = (FtSoundVoicePlaybackResourcePartial *)(uintptr_t)
+        resource = (FtSoundSamplePlaybackView *)(uintptr_t)
             FT_CURRENT_VOICE->resource;
         while (FT_CURRENT_VOICE->loops_left != 0 &&
                resource->loop_start_08 + resource->loop_length_0c <=
@@ -1304,13 +1354,13 @@ long ft_audio_prepare_active_sound_voices(FtAddress32 active_voices)
 
 
 /* Origine : 0x00467370 SortActiveSoundVoices. */
-long ft_audio_sort_active_sound_voices(FtSoundMixerStatePartial *mixer)
+long ft_audio_sort_active_sound_voices(FtSoundMixerPoolView *mixer)
 {
     FtAudioVoice *temporary_voice;
     long voice_count;
     FtAudioVoice *voice;
     unsigned char *sample_address;
-    FtSoundResourceSortFields *resource;
+    FtSoundSampleSortView *resource;
     long score;
     long quietest_score;
     long quietest_index;
@@ -1327,7 +1377,7 @@ long ft_audio_sort_active_sound_voices(FtSoundMixerStatePartial *mixer)
     }
 
     do {
-        resource = (FtSoundResourceSortFields *)(uintptr_t)voice->resource;
+        resource = (FtSoundSampleSortView *)(uintptr_t)voice->resource;
         sample_address = (unsigned char *)(uintptr_t)ft_audio_unsigned_multiply_high32(
             voice->sample_position, resource->position_scale_58);
         voices[voice_count] = voice;
@@ -1428,11 +1478,11 @@ int ft_audio_clear_direct_sound_output_buffer(void)
     }
 
     if (g_sound_output_buffer_selector == 1) {
-        g_FtDirectSoundOutputBufferByOffset5C5430->vtable->stop_48(
-            g_FtDirectSoundOutputBufferByOffset5C5430);
+        g_sound_primary_buffer->vtable->stop_48(
+            g_sound_primary_buffer);
         g_sound_playback_started = 0;
-        if (g_FtDirectSoundOutputBufferByOffset5C5430->vtable->lock_2c(
-                g_FtDirectSoundOutputBufferByOffset5C5430,
+        if (g_sound_primary_buffer->vtable->lock_2c(
+                g_sound_primary_buffer,
                 0,
                 (unsigned int)g_sound_output_buffer_size,
                 &g_sound_locked_region1_address,
@@ -1449,8 +1499,8 @@ int ft_audio_clear_direct_sound_output_buffer(void)
             ++index;
         }
 
-        g_FtDirectSoundOutputBufferByOffset5C5430->vtable->unlock_4c(
-            g_FtDirectSoundOutputBufferByOffset5C5430,
+        g_sound_primary_buffer->vtable->unlock_4c(
+            g_sound_primary_buffer,
             g_sound_locked_region1_address,
             g_sound_locked_region1_size,
             g_sound_locked_region2_address,
@@ -1458,11 +1508,11 @@ int ft_audio_clear_direct_sound_output_buffer(void)
         return 0;
     }
 
-    g_FtDirectSoundOutputBufferByOffset5C5410->vtable->stop_48(
-        g_FtDirectSoundOutputBufferByOffset5C5410);
+    g_sound_secondary_buffer->vtable->stop_48(
+        g_sound_secondary_buffer);
     g_sound_playback_started = 0;
-    if (g_FtDirectSoundOutputBufferByOffset5C5410->vtable->lock_2c(
-            g_FtDirectSoundOutputBufferByOffset5C5410,
+    if (g_sound_secondary_buffer->vtable->lock_2c(
+            g_sound_secondary_buffer,
             0,
             (unsigned int)g_sound_output_buffer_size,
             &g_sound_locked_region1_address,
@@ -1479,8 +1529,8 @@ int ft_audio_clear_direct_sound_output_buffer(void)
         ++index;
     }
 
-    g_FtDirectSoundOutputBufferByOffset5C5410->vtable->unlock_4c(
-        g_FtDirectSoundOutputBufferByOffset5C5410,
+    g_sound_secondary_buffer->vtable->unlock_4c(
+        g_sound_secondary_buffer,
         g_sound_locked_region1_address,
         g_sound_locked_region1_size,
         g_sound_locked_region2_address,
@@ -1510,87 +1560,87 @@ FtSoundWriteRegions *ft_audio_lock_sound_output_regions(void)
     }
     if (g_sound_output_buffer_selector == 1) {
         if (g_sound_playback_started == 0) {
-            (void)g_FtDirectSoundOutputBufferByOffset5C5430->vtable->play_30(g_FtDirectSoundOutputBufferByOffset5C5430, 0, 0, 1);
+            (void)g_sound_primary_buffer->vtable->play_30(g_sound_primary_buffer, 0, 0, FT_DSBPLAY_LOOPING);
             g_sound_playback_started = 1;
         }
-        (void)g_FtDirectSoundOutputBufferByOffset5C5430->vtable->get_position_10(
-            g_FtDirectSoundOutputBufferByOffset5C5430, &(g_FtObservedAbsoluteData_00520438), &(*(long *)(g_FtObservedAbsoluteData_0052041C + 0x4)));
-        (*(long *)(g_FtObservedAbsoluteData_0052041C + 0x4)) = (long)((unsigned long)(g_FtObservedAbsoluteData_00520438) + (unsigned long)g_sound_output_lead_bytes);
-        if ((*(long *)(g_FtObservedAbsoluteData_0052041C + 0x4)) >= g_sound_output_buffer_size) {
-            (*(long *)(g_FtObservedAbsoluteData_0052041C + 0x4)) -= g_sound_output_buffer_size;
+        (void)g_sound_primary_buffer->vtable->get_position_10(
+            g_sound_primary_buffer, &g_sound_play_cursor, &g_sound_lock_guard.start_bytes);
+        g_sound_lock_guard.start_bytes = (long)((unsigned long)(g_sound_play_cursor) + (unsigned long)g_sound_output_lead_bytes);
+        if (g_sound_lock_guard.start_bytes >= g_sound_output_buffer_size) {
+            g_sound_lock_guard.start_bytes -= g_sound_output_buffer_size;
         }
-        byte_count = g_FtSoundBackendOutputByOffset5C53FC * FT_SOUND_LOCK_BYTES_PER_FRAME;
-        (*(long *)g_FtObservedAbsoluteData_0052041C) = (long)((unsigned long)(*(long *)(g_FtObservedAbsoluteData_0052041C + 0x4)) + byte_count);
-        if ((*(long *)g_FtObservedAbsoluteData_0052041C) >= g_sound_output_buffer_size) {
-            (*(long *)g_FtObservedAbsoluteData_0052041C) -= g_sound_output_buffer_size;
-            if (g_sound_output_write_cursor < (*(long *)g_FtObservedAbsoluteData_0052041C) ||
-                g_sound_output_write_cursor >= (*(long *)(g_FtObservedAbsoluteData_0052041C + 0x4))) {
+        byte_count = g_sound_output_block_frames * FT_SOUND_LOCK_BYTES_PER_FRAME;
+        g_sound_lock_guard.end_bytes = (long)((unsigned long)g_sound_lock_guard.start_bytes + byte_count);
+        if (g_sound_lock_guard.end_bytes >= g_sound_output_buffer_size) {
+            g_sound_lock_guard.end_bytes -= g_sound_output_buffer_size;
+            if (g_sound_output_write_cursor < g_sound_lock_guard.end_bytes ||
+                g_sound_output_write_cursor >= g_sound_lock_guard.start_bytes) {
                 return 0;
             }
         } else {
-            if (g_sound_output_write_cursor < (*(long *)g_FtObservedAbsoluteData_0052041C) &&
-                g_sound_output_write_cursor >= (*(long *)(g_FtObservedAbsoluteData_0052041C + 0x4))) {
+            if (g_sound_output_write_cursor < g_sound_lock_guard.end_bytes &&
+                g_sound_output_write_cursor >= g_sound_lock_guard.start_bytes) {
                 return 0;
             }
         }
-        (g_FtObservedAbsoluteData_00520430) = g_FtDirectSoundOutputBufferByOffset5C5430->vtable->lock_2c(
-            g_FtDirectSoundOutputBufferByOffset5C5430, (unsigned long)g_sound_output_write_cursor, byte_count,
+        g_sound_lock_result = g_sound_primary_buffer->vtable->lock_2c(
+            g_sound_primary_buffer, (unsigned long)g_sound_output_write_cursor, byte_count,
             &g_sound_locked_region1_address, &g_sound_locked_region1_size, &g_sound_locked_region2_address, &g_sound_locked_region2_size, 0);
-        if ((g_FtObservedAbsoluteData_00520430) == FT_BUFFER_LOST) {
-            (void)g_FtDirectSoundOutputBufferByOffset5C5430->vtable->restore_50(g_FtDirectSoundOutputBufferByOffset5C5430);
-            (void)g_FtDirectSoundOutputBufferByOffset5C5430->vtable->play_30(g_FtDirectSoundOutputBufferByOffset5C5430, 0, 0, 1);
+        if (g_sound_lock_result == FT_BUFFER_LOST) {
+            (void)g_sound_primary_buffer->vtable->restore_50(g_sound_primary_buffer);
+            (void)g_sound_primary_buffer->vtable->play_30(g_sound_primary_buffer, 0, 0, FT_DSBPLAY_LOOPING);
             return 0;
         }
-        if ((g_FtObservedAbsoluteData_00520430) != 0) {
+        if (g_sound_lock_result != 0) {
             return 0;
         }
-        (*(FtSoundWriteRegions *)g_FtObservedAbsoluteData_005C5420).region1 = g_sound_locked_region1_address;
-        (*(FtSoundWriteRegions *)g_FtObservedAbsoluteData_005C5420).region2 = g_sound_locked_region2_address;
-        (*(FtSoundWriteRegions *)g_FtObservedAbsoluteData_005C5420).frames1 = g_sound_locked_region1_size / FT_SOUND_LOCK_BYTES_PER_FRAME;
-        (*(FtSoundWriteRegions *)g_FtObservedAbsoluteData_005C5420).frames2 = g_sound_locked_region2_size / FT_SOUND_LOCK_BYTES_PER_FRAME;
-        return &(*(FtSoundWriteRegions *)g_FtObservedAbsoluteData_005C5420);
+        g_sound_write_regions.region1 = g_sound_locked_region1_address;
+        g_sound_write_regions.region2 = g_sound_locked_region2_address;
+        g_sound_write_regions.frames1 = g_sound_locked_region1_size / FT_SOUND_LOCK_BYTES_PER_FRAME;
+        g_sound_write_regions.frames2 = g_sound_locked_region2_size / FT_SOUND_LOCK_BYTES_PER_FRAME;
+        return &g_sound_write_regions;
     }
 
     if (g_sound_playback_started == 0) {
-        (void)g_FtDirectSoundOutputBufferByOffset5C5410->vtable->play_30(g_FtDirectSoundOutputBufferByOffset5C5410, 0, 0, 1);
+        (void)g_sound_secondary_buffer->vtable->play_30(g_sound_secondary_buffer, 0, 0, FT_DSBPLAY_LOOPING);
         g_sound_playback_started = 1;
     }
-    (void)g_FtDirectSoundOutputBufferByOffset5C5410->vtable->get_position_10(
-        g_FtDirectSoundOutputBufferByOffset5C5410, &(g_FtObservedAbsoluteData_00520438), &(*(long *)(g_FtObservedAbsoluteData_0052041C + 0x4)));
-    (*(long *)(g_FtObservedAbsoluteData_0052041C + 0x4)) = (long)((unsigned long)(g_FtObservedAbsoluteData_00520438) + (unsigned long)g_sound_output_lead_bytes);
-    if ((*(long *)(g_FtObservedAbsoluteData_0052041C + 0x4)) >= g_sound_output_buffer_size) {
-        (*(long *)(g_FtObservedAbsoluteData_0052041C + 0x4)) -= g_sound_output_buffer_size;
+    (void)g_sound_secondary_buffer->vtable->get_position_10(
+        g_sound_secondary_buffer, &g_sound_play_cursor, &g_sound_lock_guard.start_bytes);
+    g_sound_lock_guard.start_bytes = (long)((unsigned long)(g_sound_play_cursor) + (unsigned long)g_sound_output_lead_bytes);
+    if (g_sound_lock_guard.start_bytes >= g_sound_output_buffer_size) {
+        g_sound_lock_guard.start_bytes -= g_sound_output_buffer_size;
     }
-    byte_count = g_FtSoundBackendOutputByOffset5C53FC * FT_SOUND_LOCK_BYTES_PER_FRAME;
-    (*(long *)g_FtObservedAbsoluteData_0052041C) = (long)((unsigned long)(*(long *)(g_FtObservedAbsoluteData_0052041C + 0x4)) + byte_count);
-    if ((*(long *)g_FtObservedAbsoluteData_0052041C) >= g_sound_output_buffer_size) {
-        (*(long *)g_FtObservedAbsoluteData_0052041C) -= g_sound_output_buffer_size;
-        if (g_sound_output_write_cursor < (*(long *)g_FtObservedAbsoluteData_0052041C) ||
-            g_sound_output_write_cursor >= (*(long *)(g_FtObservedAbsoluteData_0052041C + 0x4))) {
+    byte_count = g_sound_output_block_frames * FT_SOUND_LOCK_BYTES_PER_FRAME;
+    g_sound_lock_guard.end_bytes = (long)((unsigned long)g_sound_lock_guard.start_bytes + byte_count);
+    if (g_sound_lock_guard.end_bytes >= g_sound_output_buffer_size) {
+        g_sound_lock_guard.end_bytes -= g_sound_output_buffer_size;
+        if (g_sound_output_write_cursor < g_sound_lock_guard.end_bytes ||
+            g_sound_output_write_cursor >= g_sound_lock_guard.start_bytes) {
             return 0;
         }
     } else {
-        if (g_sound_output_write_cursor < (*(long *)g_FtObservedAbsoluteData_0052041C) &&
-            g_sound_output_write_cursor >= (*(long *)(g_FtObservedAbsoluteData_0052041C + 0x4))) {
+        if (g_sound_output_write_cursor < g_sound_lock_guard.end_bytes &&
+            g_sound_output_write_cursor >= g_sound_lock_guard.start_bytes) {
             return 0;
         }
     }
-    (g_FtObservedAbsoluteData_00520430) = g_FtDirectSoundOutputBufferByOffset5C5410->vtable->lock_2c(
-        g_FtDirectSoundOutputBufferByOffset5C5410, (unsigned long)g_sound_output_write_cursor, byte_count,
+    g_sound_lock_result = g_sound_secondary_buffer->vtable->lock_2c(
+        g_sound_secondary_buffer, (unsigned long)g_sound_output_write_cursor, byte_count,
         &g_sound_locked_region1_address, &g_sound_locked_region1_size, &g_sound_locked_region2_address, &g_sound_locked_region2_size, 0);
-    if ((g_FtObservedAbsoluteData_00520430) == FT_BUFFER_LOST) {
-        (void)g_FtDirectSoundOutputBufferByOffset5C5410->vtable->restore_50(g_FtDirectSoundOutputBufferByOffset5C5410);
-        (void)g_FtDirectSoundOutputBufferByOffset5C5410->vtable->play_30(g_FtDirectSoundOutputBufferByOffset5C5410, 0, 0, 1);
+    if (g_sound_lock_result == FT_BUFFER_LOST) {
+        (void)g_sound_secondary_buffer->vtable->restore_50(g_sound_secondary_buffer);
+        (void)g_sound_secondary_buffer->vtable->play_30(g_sound_secondary_buffer, 0, 0, FT_DSBPLAY_LOOPING);
         return 0;
     }
-    if ((g_FtObservedAbsoluteData_00520430) != 0) {
+    if (g_sound_lock_result != 0) {
         return 0;
     }
-    (*(FtSoundWriteRegions *)g_FtObservedAbsoluteData_005C5420).region1 = g_sound_locked_region1_address;
-    (*(FtSoundWriteRegions *)g_FtObservedAbsoluteData_005C5420).region2 = g_sound_locked_region2_address;
-    (*(FtSoundWriteRegions *)g_FtObservedAbsoluteData_005C5420).frames1 = g_sound_locked_region1_size / FT_SOUND_LOCK_BYTES_PER_FRAME;
-    (*(FtSoundWriteRegions *)g_FtObservedAbsoluteData_005C5420).frames2 = g_sound_locked_region2_size / FT_SOUND_LOCK_BYTES_PER_FRAME;
-    return &(*(FtSoundWriteRegions *)g_FtObservedAbsoluteData_005C5420);
+    g_sound_write_regions.region1 = g_sound_locked_region1_address;
+    g_sound_write_regions.region2 = g_sound_locked_region2_address;
+    g_sound_write_regions.frames1 = g_sound_locked_region1_size / FT_SOUND_LOCK_BYTES_PER_FRAME;
+    g_sound_write_regions.frames2 = g_sound_locked_region2_size / FT_SOUND_LOCK_BYTES_PER_FRAME;
+    return &g_sound_write_regions;
 }
 
 #undef FT_SOUND_LOCK_BYTES_PER_FRAME
@@ -1650,15 +1700,15 @@ long ft_audio_shutdown_direct_sound(void)
 
     g_sound_output_initialized = 0;
     if (g_direct_sound_interface != 0) {
-        if (g_FtDirectSoundOutputBufferByOffset5C5410 != 0) {
+        if (g_sound_secondary_buffer != 0) {
             FtReleaseComInterface(
-                g_FtDirectSoundOutputBufferByOffset5C5410);
-            g_FtDirectSoundOutputBufferByOffset5C5410 = 0;
+                g_sound_secondary_buffer);
+            g_sound_secondary_buffer = 0;
         }
-        if (g_FtDirectSoundOutputBufferByOffset5C5430 != 0) {
+        if (g_sound_primary_buffer != 0) {
             FtReleaseComInterface(
-                g_FtDirectSoundOutputBufferByOffset5C5430);
-            g_FtDirectSoundOutputBufferByOffset5C5430 = 0;
+                g_sound_primary_buffer);
+            g_sound_primary_buffer = 0;
         }
         FtReleaseComInterface(g_direct_sound_interface);
         g_direct_sound_interface = 0;
@@ -1674,10 +1724,10 @@ long ft_audio_initialize_direct_sound(void)
 {
     struct FtDsPcmFormat format;
     /* Keep the two cadence homes adjacent, with the PCM format independent. */
-    struct { unsigned long frames; unsigned short alignment; } cadence;
+    struct FtSoundCadence { unsigned long frames; unsigned short alignment; } cadence;
     struct FtDsBufferDesc desc;
     /* Keep the three format tables contiguous in the original stack order. */
-    struct { long channels[6],rates[6],bits[6]; } options={{1,2,1,1,2,2},{22050,22050,44100,22050,22050,44100},{16,16,16,8,8,8}};
+    struct FtSoundFormatOptions { long channels[6],rates[6],bits[6]; } options={{1,2,1,1,2,2},{22050,22050,44100,22050,22050,44100},{16,16,16,8,8,8}};
     struct FtDsBufferCaps buffer_caps;
     struct FtDsCaps caps;
     long i, result, maximum_lead;
@@ -1685,17 +1735,17 @@ long ft_audio_initialize_direct_sound(void)
 
     /* Device creation and cooperative level negotiation. */
     if (g_sound_output_initialized==1) goto failure;
-    g_FtSoundBackendValueByOffset5C5404=4;
-    g_FtDirectSoundOutputBufferByOffset5C5430=0;
-    g_FtDirectSoundOutputBufferByOffset5C5410=0;
+    g_sound_unused_backend_value=4;
+    g_sound_primary_buffer=0;
+    g_sound_secondary_buffer=0;
     g_sound_output_buffer_selector=0;
     g_sound_output_initialized=0;
     if (FT_DS_CREATE(0,&g_direct_sound_interface,0)!=0) goto failure;
-    if (FT_DS_METHOD(g_direct_sound_interface,6,FtDsCooperateProc)(g_direct_sound_interface,g_sound_window,4)!=0) {
-        if (FT_DS_METHOD(g_direct_sound_interface,6,FtDsCooperateProc)(g_direct_sound_interface,g_sound_window,3)!=0) goto failure;
+    if (FT_DS_METHOD(g_direct_sound_interface,FT_DS_SLOT_SET_COOPERATIVE_LEVEL,FtDsCooperateProc)(g_direct_sound_interface,g_sound_window,FT_DSSCL_WRITEPRIMARY)!=0) {
+        if (FT_DS_METHOD(g_direct_sound_interface,FT_DS_SLOT_SET_COOPERATIVE_LEVEL,FtDsCooperateProc)(g_direct_sound_interface,g_sound_window,FT_DSSCL_EXCLUSIVE)!=0) goto failure;
         memset(&desc,0,sizeof(desc));
-        desc.size=20; desc.flags=1; desc.bytes=0; desc.format=0;
-        if (FT_DS_METHOD(g_direct_sound_interface,3,FtDsCreateBufferProc)(g_direct_sound_interface,&desc,&g_FtDirectSoundOutputBufferByOffset5C5430,0)!=0) goto failure;
+        desc.size=FT_DSBUFFERDESC_DX3_SIZE; desc.flags=FT_DSBCAPS_PRIMARYBUFFER; desc.bytes=0; desc.format=0;
+        if (FT_DS_METHOD(g_direct_sound_interface,FT_DS_SLOT_CREATE_SOUND_BUFFER,FtDsCreateBufferProc)(g_direct_sound_interface,&desc,&g_sound_primary_buffer,0)!=0) goto failure;
 
         // W12 PHASE: secondary_format_negotiation BEGIN
         for (i=0;i<6;++i) {
@@ -1703,26 +1753,26 @@ long ft_audio_initialize_direct_sound(void)
             long sample_bits;
 
             memset(&format,0,sizeof(format));
-            format.tag=1; format.channels=(unsigned short)options.channels[i];
+            format.tag=FT_WAVE_FORMAT_PCM; format.channels=(unsigned short)options.channels[i];
             format.bits=(unsigned short)(sample_bits=options.bits[i]); format.sample_rate=(sample_rate=options.rates[i]);
             cadence.alignment=(unsigned short)(options.bits[i]*options.channels[i]/8);
             format.block_align=cadence.alignment;
             g_sound_output_bytes_per_frame=cadence.alignment;
             cadence.frames=(unsigned long)sample_rate/100;
             average=cadence.alignment*sample_rate; format.average_bytes=average;
-            result=FT_DS_METHOD(g_FtDirectSoundOutputBufferByOffset5C5430,14,FtDsFormatProc)(g_FtDirectSoundOutputBufferByOffset5C5430,&format);
-            g_FtSoundBackendOutputByOffset5C53F0=sample_rate;
-            g_FtSoundBackendOutputByOffset5C53F4=sample_bits;
-            g_FtSoundBackendOutputByOffset5C53F8=options.channels[i]-1;
-            g_FtSoundBackendOutputByOffset5C5400=sample_bits/8-1;
+            result=FT_DS_METHOD(g_sound_primary_buffer,FT_DSB_SLOT_SET_FORMAT,FtDsFormatProc)(g_sound_primary_buffer,&format);
+            g_sound_output_sample_rate=sample_rate;
+            g_sound_output_sample_bits=sample_bits;
+            g_sound_output_is_stereo=options.channels[i]-1;
+            g_sound_output_is_16_bit=sample_bits/8-1;
             if (result==0) {
                 memset(&format,0,sizeof(format));
                 format.channels=(unsigned short)options.channels[i]; format.block_align=cadence.alignment;
                 format.bits=(unsigned short)options.bits[i]; format.sample_rate=sample_rate; format.average_bytes=average;
                 memset(&desc,0,sizeof(desc));
                 g_sound_output_buffer_size=average;
-                desc.size=20; desc.flags=0xe8; desc.bytes=average; desc.format=&format; format.tag=1;
-                result=FT_DS_METHOD(g_direct_sound_interface,3,FtDsCreateBufferProc)(g_direct_sound_interface,&desc,&g_FtDirectSoundOutputBufferByOffset5C5410,0);
+                desc.size=FT_DSBUFFERDESC_DX3_SIZE; desc.flags=FT_DSBCAPS_SECONDARY_BUFFER; desc.bytes=average; desc.format=&format; format.tag=FT_WAVE_FORMAT_PCM;
+                result=FT_DS_METHOD(g_direct_sound_interface,FT_DS_SLOT_CREATE_SOUND_BUFFER,FtDsCreateBufferProc)(g_direct_sound_interface,&desc,&g_sound_secondary_buffer,0);
                 if (result!=0) goto failure;
                 i=6;
             }
@@ -1732,27 +1782,27 @@ long ft_audio_initialize_direct_sound(void)
         // W12 PHASE: secondary_format_negotiation END
 
         /* Secondary capacity, lead distance, and playback. */
-        g_FtSoundBackendOutputByOffset5C53FC=cadence.frames;
-        buffer_caps.size=20;
-        if (FT_DS_METHOD(g_FtDirectSoundOutputBufferByOffset5C5410,3,FtDsBufferCapsProc)(g_FtDirectSoundOutputBufferByOffset5C5410,&buffer_caps)!=0) goto failure;
+        g_sound_output_block_frames=cadence.frames;
+        buffer_caps.size=FT_DSBCAPS_SIZE;
+        if (FT_DS_METHOD(g_sound_secondary_buffer,FT_DSB_SLOT_GET_CAPS,FtDsBufferCapsProc)(g_sound_secondary_buffer,&buffer_caps)!=0) goto failure;
         g_sound_output_buffer_size=buffer_caps.bytes;
-        g_sound_output_lead_bytes=(g_FtSoundBackendConfigByOffset5C5408+27)*cadence.frames*g_sound_output_bytes_per_frame;
-        memset(&caps,0,sizeof(caps)); caps.words[0]=96;
-        if (FT_DS_METHOD(g_direct_sound_interface,4,FtDsCapsProc)(g_direct_sound_interface,&caps)==0 && !(caps.words[1]&0x20))
-            g_sound_output_lead_bytes=(g_FtSoundBackendConfigByOffset5C5408+2)*cadence.frames*g_sound_output_bytes_per_frame;
+        g_sound_output_lead_bytes=(g_sound_lead_block_count+27)*cadence.frames*g_sound_output_bytes_per_frame;
+        memset(&caps,0,sizeof(caps)); caps.words[0]=FT_DSCAPS_SIZE;
+        if (FT_DS_METHOD(g_direct_sound_interface,FT_DS_SLOT_GET_CAPS,FtDsCapsProc)(g_direct_sound_interface,&caps)==0 && !(caps.words[1]&FT_DSCAPS_EMULDRIVER))
+            g_sound_output_lead_bytes=(g_sound_lead_block_count+2)*cadence.frames*g_sound_output_bytes_per_frame;
         maximum_lead=g_sound_output_buffer_size-cadence.frames*g_sound_output_bytes_per_frame;
         if (maximum_lead<g_sound_output_lead_bytes) g_sound_output_lead_bytes=maximum_lead;
         g_sound_output_write_cursor=0;
-        FT_DS_METHOD(g_FtDirectSoundOutputBufferByOffset5C5430,12,FtDsPlayProc)(g_FtDirectSoundOutputBufferByOffset5C5430,0,0,1);
-        FT_DS_METHOD(g_FtDirectSoundOutputBufferByOffset5C5410,12,FtDsPlayProc)(g_FtDirectSoundOutputBufferByOffset5C5410,0,0,1);
+        FT_DS_METHOD(g_sound_primary_buffer,FT_DSB_SLOT_PLAY,FtDsPlayProc)(g_sound_primary_buffer,0,0,FT_DSBPLAY_LOOPING);
+        FT_DS_METHOD(g_sound_secondary_buffer,FT_DSB_SLOT_PLAY,FtDsPlayProc)(g_sound_secondary_buffer,0,0,FT_DSBPLAY_LOOPING);
         g_sound_playback_started=1; g_sound_output_initialized=1;
         return 1;
     }
 
     // W12 PHASE: primary_format_negotiation BEGIN
     g_sound_output_buffer_selector=1;
-    memset(&desc,0,sizeof(desc)); desc.size=20; desc.flags=1; desc.bytes=0; desc.format=0;
-    if (FT_DS_METHOD(g_direct_sound_interface,3,FtDsCreateBufferProc)(g_direct_sound_interface,&desc,&g_FtDirectSoundOutputBufferByOffset5C5430,0)!=0) goto failure;
+    memset(&desc,0,sizeof(desc)); desc.size=FT_DSBUFFERDESC_DX3_SIZE; desc.flags=FT_DSBCAPS_PRIMARYBUFFER; desc.bytes=0; desc.format=0;
+    if (FT_DS_METHOD(g_direct_sound_interface,FT_DS_SLOT_CREATE_SOUND_BUFFER,FtDsCreateBufferProc)(g_direct_sound_interface,&desc,&g_sound_primary_buffer,0)!=0) goto failure;
     for(i=0;i<6;++i) {
         long channel_count;
         long sample_bits;
@@ -1760,7 +1810,7 @@ long ft_audio_initialize_direct_sound(void)
          * table reload after SetFormat; an ordinary value cast is folded. */
         unsigned long sample_rate=*(unsigned long *)&options.rates[i];
         memset(&format,0,sizeof(format));
-        format.tag=1;
+        format.tag=FT_WAVE_FORMAT_PCM;
         format.channels=(unsigned short)(channel_count=options.channels[i]);
         format.sample_rate=sample_rate;
         format.bits=(unsigned short)(sample_bits=options.bits[i]);
@@ -1768,11 +1818,11 @@ long ft_audio_initialize_direct_sound(void)
         g_sound_output_bytes_per_frame=format.block_align;
         cadence.frames=format.sample_rate/100;
         format.average_bytes=format.sample_rate*format.block_align;
-        result=FT_DS_METHOD(g_FtDirectSoundOutputBufferByOffset5C5430,14,FtDsFormatProc)(g_FtDirectSoundOutputBufferByOffset5C5430,&format);
-        g_FtSoundBackendOutputByOffset5C53F0=options.rates[i];
-        g_FtSoundBackendOutputByOffset5C53F8=channel_count-1;
-        g_FtSoundBackendOutputByOffset5C53F4=sample_bits;
-        g_FtSoundBackendOutputByOffset5C5400=sample_bits/8-1;
+        result=FT_DS_METHOD(g_sound_primary_buffer,FT_DSB_SLOT_SET_FORMAT,FtDsFormatProc)(g_sound_primary_buffer,&format);
+        g_sound_output_sample_rate=options.rates[i];
+        g_sound_output_is_stereo=channel_count-1;
+        g_sound_output_sample_bits=sample_bits;
+        g_sound_output_is_16_bit=sample_bits/8-1;
         if(result==0) i=6;
     }
     if(result!=0) goto failure;
@@ -1780,18 +1830,18 @@ long ft_audio_initialize_direct_sound(void)
     // W12 PHASE: primary_format_negotiation END
 
     /* Primary capacity, lead distance, and playback. */
-    buffer_caps.size=20;
-    if(FT_DS_METHOD(g_FtDirectSoundOutputBufferByOffset5C5430,3,FtDsBufferCapsProc)(g_FtDirectSoundOutputBufferByOffset5C5430,&buffer_caps)!=0) goto failure;
-    g_FtSoundBackendOutputByOffset5C53FC=cadence.frames;
+    buffer_caps.size=FT_DSBCAPS_SIZE;
+    if(FT_DS_METHOD(g_sound_primary_buffer,FT_DSB_SLOT_GET_CAPS,FtDsBufferCapsProc)(g_sound_primary_buffer,&buffer_caps)!=0) goto failure;
+    g_sound_output_block_frames=cadence.frames;
     g_sound_output_buffer_size=buffer_caps.bytes;
-    g_sound_output_lead_bytes=g_FtSoundBackendConfigByOffset5C5408*cadence.frames*g_sound_output_bytes_per_frame;
+    g_sound_output_lead_bytes=g_sound_lead_block_count*cadence.frames*g_sound_output_bytes_per_frame;
     /* Preserve the distinct signed read used by the capacity calculation;
      * a value cast lets MSVC merge the two original frame-size products. */
     cadence.frames*=*(long *)&g_sound_output_bytes_per_frame;
     maximum_lead=g_sound_output_buffer_size-cadence.frames;
     if(maximum_lead<g_sound_output_lead_bytes) g_sound_output_lead_bytes=maximum_lead;
     g_sound_output_write_cursor=0;
-    FT_DS_METHOD(g_FtDirectSoundOutputBufferByOffset5C5430,12,FtDsPlayProc)(g_FtDirectSoundOutputBufferByOffset5C5430,0,0,1);
+    FT_DS_METHOD(g_sound_primary_buffer,FT_DSB_SLOT_PLAY,FtDsPlayProc)(g_sound_primary_buffer,0,0,FT_DSBPLAY_LOOPING);
     g_sound_playback_started=1; g_sound_output_initialized=1;
     return 1;
 failure:
@@ -1807,14 +1857,14 @@ long g_sound_playback_started = 0;
 /* Origine : 0x00520418 g_FtSoundOutputLeadBytes. */
 long g_sound_output_lead_bytes;
 
-// GLOBAL: FUNWIN 0x005C5404
-unsigned long g_FtSoundBackendValueByOffset5C5404;
+/* Origine : 0x005C5404 g_FtSoundBackendValueByOffset5C5404. */
+unsigned long g_sound_unused_backend_value;
 
 /* Origine : 0x004BAD44 g_FtSoundOutputInitialized. */
 long g_sound_output_initialized = 0;
 
-// GLOBAL: FUNWIN 0x0052041C
-uint8_t g_FtObservedAbsoluteData_0052041C[8];
+/* Origine : 0x0052041C g_FtObservedAbsoluteData_0052041C. */
+FtSoundLockGuard g_sound_lock_guard;
 
 /* Origine : 0x00520424 g_FtSoundLockedRegion1Address. */
 void *g_sound_locked_region1_address;
@@ -1825,14 +1875,14 @@ void *g_sound_locked_region2_address;
 /* Origine : 0x0052042C g_FtSoundOutputBufferSelector. */
 long g_sound_output_buffer_selector;
 
-// GLOBAL: FUNWIN 0x00520430
-long g_FtObservedAbsoluteData_00520430;
+/* Origine : 0x00520430 g_FtObservedAbsoluteData_00520430. */
+long g_sound_lock_result;
 
 /* Origine : 0x00520434 g_FtSoundOutputWriteCursor. */
 long g_sound_output_write_cursor;
 
-// GLOBAL: FUNWIN 0x00520438
-long g_FtObservedAbsoluteData_00520438;
+/* Origine : 0x00520438 g_FtObservedAbsoluteData_00520438. */
+long g_sound_play_cursor;
 
 /* Origine : 0x0052043C g_FtSoundLockedRegion1Size. */
 uint32_t g_sound_locked_region1_size;
@@ -1846,29 +1896,29 @@ unsigned long g_sound_output_bytes_per_frame;
 /* Origine : 0x00520448 g_FtSoundOutputBufferSize. */
 long g_sound_output_buffer_size;
 
-// GLOBAL: FUNWIN 0x005C5410
-FtDirectSoundBuffer *g_FtDirectSoundOutputBufferByOffset5C5410;
+/* Origine : 0x005C5410 g_FtDirectSoundOutputBufferByOffset5C5410. */
+FtDirectSoundBuffer *g_sound_secondary_buffer;
 
-// GLOBAL: FUNWIN 0x005C5420
-uint8_t g_FtObservedAbsoluteData_005C5420[16];
+/* Origine : 0x005C5420 g_FtObservedAbsoluteData_005C5420. */
+FtSoundWriteRegions g_sound_write_regions;
 
-// GLOBAL: FUNWIN 0x005C5430
-FtDirectSoundBuffer *g_FtDirectSoundOutputBufferByOffset5C5430;
+/* Origine : 0x005C5430 g_FtDirectSoundOutputBufferByOffset5C5430. */
+FtDirectSoundBuffer *g_sound_primary_buffer;
 
-// GLOBAL: FUNWIN 0x005C53F0
-unsigned long g_FtSoundBackendOutputByOffset5C53F0;
+/* Origine : 0x005C53F0 g_FtSoundBackendOutputByOffset5C53F0. */
+unsigned long g_sound_output_sample_rate;
 
-// GLOBAL: FUNWIN 0x005C53F4
-unsigned long g_FtSoundBackendOutputByOffset5C53F4;
+/* Origine : 0x005C53F4 g_FtSoundBackendOutputByOffset5C53F4. */
+unsigned long g_sound_output_sample_bits;
 
-// GLOBAL: FUNWIN 0x005C53F8
-unsigned long g_FtSoundBackendOutputByOffset5C53F8;
+/* Origine : 0x005C53F8 g_FtSoundBackendOutputByOffset5C53F8. */
+unsigned long g_sound_output_is_stereo;
 
-// GLOBAL: FUNWIN 0x005C53FC
-unsigned long g_FtSoundBackendOutputByOffset5C53FC;
+/* Origine : 0x005C53FC g_FtSoundBackendOutputByOffset5C53FC. */
+unsigned long g_sound_output_block_frames;
 
-// GLOBAL: FUNWIN 0x005C5400
-unsigned long g_FtSoundBackendOutputByOffset5C5400;
+/* Origine : 0x005C5400 g_FtSoundBackendOutputByOffset5C5400. */
+unsigned long g_sound_output_is_16_bit;
 
 /* Origine : 0x005C53E4 g_FtDirectSoundInterface. */
 void *g_direct_sound_interface;
@@ -1880,7 +1930,7 @@ long g_sound_mixer_scratch_buffer_b_initialized;
 long g_sound_mixer_scratch_sample_count;
 
 /* Origine : 0x005203D8 g_FtSoundMixerConfigWord02. */
-int32_t g_sound_mixer_config_word02;
+int32_t g_sound_mixer_unread_config_value;
 
 /* Origine : 0x005203DC g_FtSoundMixerScratchBufferA. */
 short *g_sound_mixer_scratch_buffer_a;
@@ -1898,7 +1948,7 @@ int32_t g_sound_mixer_position_divisor;
 long g_sound_mixer_scratch_buffer_c_initialized;
 
 /* Origine : 0x00520404 g_FtSoundMixerConfigValue14. */
-uint32_t g_sound_mixer_config_value14;
+uint32_t g_sound_mixer_is_16_bit;
 
 /* Origine : 0x00520408 g_FtSoundMixerSampleBits. */
 uint32_t g_sound_mixer_sample_bits;
@@ -1913,7 +1963,7 @@ long g_sound_mixer_scratch_buffer_a_initialized;
 short *g_sound_mixer_scratch_buffer_b;
 
 /* Origine : 0x005203F0 g_FtSoundMixerFormatFlag0C. */
-uint8_t g_sound_mixer_format_flag0c;
+uint8_t g_sound_mixer_is_stereo;
 
 /* Origine : 0x005203F4 g_FtSoundMixerScaleRowCount. */
 int32_t g_sound_mixer_scale_row_count;
@@ -1924,6 +1974,6 @@ int32_t g_sound_mixer_scale_row_count;
 /* Origine : 0x005203F8 g_FtSoundMixerSampleScaleTable. */
 FtAddress32 g_sound_mixer_sample_scale_table[3];
 
-/* Unread zero bytes closing the file's data. */
-// GLOBAL: FUNWIN 0x004BAD48
-unsigned char g_FtObservedAbsoluteData_004BAD48[16] = { 0 };
+/** Octets nuls jamais lus qui ferment les données du module d'origine. */
+/* Origine : 0x004BAD48 g_FtObservedAbsoluteData_004BAD48. */
+unsigned char g_sound_backend_trailing_zeros[16] = { 0 };

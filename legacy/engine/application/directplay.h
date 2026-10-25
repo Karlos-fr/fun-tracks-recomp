@@ -153,9 +153,38 @@ struct FtDirectPlayInterface {
     FtDirectPlayVtable *vtable;
 };
 
-typedef struct FtDirectPlayPlayerRecordCopy {
-    unsigned long dwords[25];
-} FtDirectPlayPlayerRecordCopy;
+/**
+ * Capacités d'une liaison DirectPlay, recopiées de DPCAPS (session par GetCaps, joueur par
+ * GetPlayerCaps) : cinq des dix mots de la structure DirectPlay.
+ */
+typedef struct FtNetConnectionCaps {
+    long is_host;                   /**< 1 si DPCAPS_ISHOST (bit 0x2 de dwFlags) est levé. */
+    unsigned long max_buffer_size;  /**< dwMaxBufferSize, en octets. */
+    unsigned long hundred_baud;     /**< dwHundredBaud : débit en centaines de bauds. */
+    unsigned long latency_ms;       /**< dwLatency, en millisecondes. */
+    unsigned long timeout_ms;       /**< dwTimeout, en millisecondes. */
+} FtNetConnectionCaps;
+
+/** Un joueur DirectPlay dans les listes de 23 places : enregistrement d'origine de 100 octets. */
+typedef struct FtNetPlayerRecord {
+    char short_name[80];            /**< Nom court du joueur (DPNAME.lpszShortNameA copié). */
+    FtNetConnectionCaps caps;       /**< +0x50 : capacités lues par GetPlayerCaps. */
+} FtNetPlayerRecord;
+
+/** Mode réseau choisi dans le dialogue de configuration DirectPlay (g_net_session_mode). */
+enum FtNetMode {
+    FT_NET_MODE_NONE = 0,           /**< Aucun choix, ou interface DirectPlay fermée. */
+    FT_NET_MODE_BROWSING = 1,       /**< Sessions énumérées (bouton 1008), avant de rejoindre. */
+    FT_NET_MODE_LOCAL = 2,          /**< Jeu sans réseau (bouton 1002). */
+    FT_NET_MODE_HOST = 3,           /**< Session créée par ce poste (bouton 1009). */
+    FT_NET_MODE_JOINED = 4          /**< Session rejointe (bouton 1007). */
+};
+
+/** Messages système DirectPlay traités par ft_net_classify_direct_play_receive_result. */
+enum FtNetSystemMessage {
+    FT_NET_DPSYS_SESSIONLOST = 0x0031,  /**< La session est perdue. */
+    FT_NET_DPSYS_HOST = 0x0101          /**< Ce poste devient l'hôte. */
+};
 
 typedef struct FtUnknownVtable {
     long (FT_STDCALL *query_interface)(
@@ -243,7 +272,8 @@ typedef struct FtDirectPlaySessionInterface {
 } FtDirectPlaySessionInterface;
 
 
-enum {
+/** Identifiants des contrôles du dialogue réseau, messages de liste déroulante et limites DirectPlay. */
+enum FtNetDialogConstant {
     FT_PROVIDER_COMBO_ID = 1003,
     FT_NETWORK_MODE_CONTROL_ID = 1002,
     FT_PROVIDER_OPTION_CONTROL_ID = 1007,
@@ -301,13 +331,20 @@ extern FT_DLLIMPORT FtAddress32 FT_STDCALL GlobalAlloc(
     unsigned long flags,
     unsigned long size);
 
-extern long g_FtNetworkModeByOffset50F9E4;
+/** Mode réseau choisi (FT_NET_MODE_*) ; remis à zéro à la fermeture de l'interface. Origine : 0x0050F9E4. */
+extern long g_net_session_mode;
 
-extern long g_FtDirectPlayStateByOffset4BAAF8;
+/**
+ * Session DirectPlay ouverte : 1 à l'initialisation, 0 à la fermeture ou à la réception de
+ * DPSYS_SESSIONLOST ou DPSYS_HOST. Aucune routine ne le lit. Origine : 0x004BAAF8.
+ */
+extern long g_net_is_session_active;
 
-extern FtAddress32 g_FtObservedAbsoluteData_0050F9E8;
+/** Paramètre lParam de WM_INITDIALOG du dialogue réseau (handle d'instance) ; jamais relu. Origine : 0x0050F9E8. */
+extern FtAddress32 g_net_dialog_init_parameter;
 
-extern long g_FtObservedAbsoluteData_004BAB00;
+/** 1 pendant l'énumération des sessions : le dialogue ignore alors WM_COMMAND et WM_DESTROY. Origine : 0x004BAB00. */
+extern long g_net_is_enumerating_sessions;
 
 extern long g_app_enumerated_direct_play_player_count;
 
@@ -328,18 +365,22 @@ extern FT_DLLIMPORT long FT_STDCALL DialogBoxParamA(
     FtDialogProcedure dialog_procedure,
     FtAddress32 init_parameter);
 
-extern unsigned char g_net_active_direct_play_player_records[2300];
+/** Noms et capacités des joueurs actifs, en face de g_net_active_direct_play_player_ids. Origine : 0x005102F0. */
+extern FtNetPlayerRecord g_net_active_direct_play_player_records[FT_DIRECTPLAY_MAX_PLAYERS];
 
-extern unsigned char g_FtObservedAbsoluteData_0050F860[20];
+/** Capacités de la session lues par ft_net_refresh_direct_play_player_list. Origine : 0x0050F860. */
+extern FtNetConnectionCaps g_net_session_caps;
 
-extern long g_FtObservedAbsoluteData_0050F80C;
+/** 1 quand la liste active a atteint ses 23 joueurs lors du dernier rafraîchissement. Origine : 0x0050F80C. */
+extern long g_net_is_player_list_full;
 
 extern long g_net_active_direct_play_player_count;
 
 /* Défini dans directplay.c (absent du dxguid.lib du SDK Windows actuel). */
 extern const FtGuid IID_IDirectPlay2A;
 
-extern unsigned char g_FtObservedAbsoluteData_0050F938[80];
+/** Description de session passée à Open, pour créer ou rejoindre une session. Origine : 0x0050F938. */
+extern FtDirectPlaySessionDescription g_net_session_description;
 
 extern FT_DLLIMPORT int FT_STDCALL GetDlgItemTextA(
     FtAddress32 dialog,
@@ -353,9 +394,11 @@ extern const FtGuid g_FtDirectPlayApplicationGuid;
 
 extern FtAddress32 g_application_instance_handle;
 
-extern long g_FtDirectPlayStateByOffset4BAAF4;
+/** Mot remis à zéro par ft_net_initialize_direct_play_state_and_open_configuration_dialog ; aucune routine ne le lit. Origine : 0x004BAAF4. */
+extern long g_net_unused_state_b;
 
-extern long g_FtDirectPlayStateByOffset4BAAF0;
+/** Mot remis à zéro par ft_net_initialize_direct_play_state_and_open_configuration_dialog ; aucune routine ne le lit. Origine : 0x004BAAF0. */
+extern long g_net_unused_state_a;
 
 /* Destination of the name copy; the complete storage boundary is unproven. */
 extern char g_direct_play_player_name_buffer[];
@@ -407,7 +450,8 @@ long FT_STDCALL ft_net_direct_play_configuration_dialog_procedure(
 
 long ft_net_refresh_direct_play_player_list(void);
 
-long ReturnTwoByOffset45A260(void);
+/** Renvoie 2. Aucun appelant connu ; rôle inconnu. Origine : 0x0045A260. */
+long ft_net_return_two(void);
 
 long ft_net_classify_direct_play_receive_result(
     const unsigned long *message_type,

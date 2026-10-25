@@ -17,14 +17,14 @@
 #define FT_GRAPHICS_WIDTH g_graphics_width
 #define FT_GRAPHICS_HEIGHT g_graphics_height
 #define FT_GRAPHICS_DEPTH g_graphics_color_depth
-#define FT_GRAPHICS_OPTION g_FtGraphicsOptionByOffset4BA6E4
+#define FT_GRAPHICS_OPTION g_graphics_back_buffer_count
 #define FT_SKIP_DISPLAY_MODE_PREPASS g_game_skip_display_mode_prepass_once
 #define FT_MAIN_RENDER_STATE_ADDRESS g_game_main_render_state_address
 #define FT_ACTIVE_PALETTE_BUFFER_ADDRESS g_game_active_palette_buffer_address
 #define FT_DISPLAY_MODE_INDEX g_gfx_display_mode_index
 #define FT_SOFTWARE_FRAMEBUFFER g_gfx_software_framebuffer
 #define FT_GRAPHICS_SURFACE_STATE_ADDRESS \
-    ((FtAddress32)(unsigned long)g_FtGraphicsSurfaceStateByOffset50E688)
+    ((FtAddress32)(unsigned long)g_graphics_surface_records.back_buffers)
 #define FT_SOUND_WARNING_ACKNOWLEDGED g_sound_card_warning_acknowledged
 #define FT_MINI_FONT_ALIGNMENT \
     (*(long *)((unsigned char *)&(*(unsigned long *)((unsigned char *)g_render_lft_font_slots + 0x4)) + \
@@ -54,10 +54,10 @@ void ft_gfx_configure_current_display_mode(void)
 
     skip_prepass = FT_SKIP_DISPLAY_MODE_PREPASS;
     if (skip_prepass == 0) {
-        (void)ft_render_graphics_backend_dispatch30(FT_ACTIVE_PALETTE_BUFFER_ADDRESS);
+        (void)ft_render_upload_graphics_palette(FT_ACTIVE_PALETTE_BUFFER_ADDRESS);
         (void)ft_gfx_process_sound_queue_if_enabled();
-        (void)ft_render_graphics_backend_dispatch1c(FT_GRAPHICS_SURFACE_STATE_ADDRESS);
-        (void)ft_render_graphics_backend_dispatch20(FT_GRAPHICS_SURFACE_STATE_ADDRESS);
+        (void)ft_render_clear_graphics_surface(FT_GRAPHICS_SURFACE_STATE_ADDRESS);
+        (void)ft_render_flip_graphics_surface(FT_GRAPHICS_SURFACE_STATE_ADDRESS);
     }
 
     FT_GRAPHICS_DEPTH = 8;
@@ -65,7 +65,7 @@ void ft_gfx_configure_current_display_mode(void)
     FT_GRAPHICS_OPTION = 1;
     FT_GRAPHICS_WIDTH = FT_DISPLAY_DIMENSIONS[mode_index].width;
     FT_GRAPHICS_HEIGHT = FT_DISPLAY_DIMENSIONS[mode_index].height;
-    (void)ft_render_graphics_backend_dispatch08();
+    (void)ft_render_reinitialize_graphics_backend();
 
     mode_index = FT_DISPLAY_MODE_INDEX;
     render_state = (FtDisplayMenuRenderStatePartial *)(unsigned long)
@@ -168,7 +168,7 @@ long ft_gfx_present_software_framebuffer(void)
     mode_index = FT_DISPLAY_MODE_INDEX;
     width = FT_DISPLAY_DIMENSIONS[mode_index].width;
     height = FT_DISPLAY_DIMENSIONS[mode_index].height;
-    (void)ft_render_graphics_backend_dispatch18(
+    (void)ft_render_copy_pixels_to_graphics_surface(
         FT_SOFTWARE_FRAMEBUFFER,
         width,
         0,
@@ -178,7 +178,7 @@ long ft_gfx_present_software_framebuffer(void)
         FT_GRAPHICS_SURFACE_STATE_ADDRESS,
         0,
         0);
-    return ft_render_graphics_backend_dispatch20(FT_GRAPHICS_SURFACE_STATE_ADDRESS);
+    return ft_render_flip_graphics_surface(FT_GRAPHICS_SURFACE_STATE_ADDRESS);
 }
 
 /* Origine : 0x00403DC0 UpdateAndReadClampedApplicationTimeDelta. */

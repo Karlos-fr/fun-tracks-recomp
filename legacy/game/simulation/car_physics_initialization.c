@@ -191,7 +191,7 @@ void ft_sim_initialize_race_renderer_resources(void)
     command[7] = 0;
     command[4] = descriptor[1] * pitch + descriptor[0] + (long)(g_race_panel_picture) + 846;
     g_race_resource_handles[0] =
-        (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
+        (FtAddress32)ft_render_manage_software_resource_handle((void *)command, 0);
     /* Later 16-byte records are indexed straight from the table, and the loops
      * below keep only the row offset in the pointer: the original folds each
      * record start into the load displacement. */
@@ -203,7 +203,7 @@ void ft_sim_initialize_race_renderer_resources(void)
     command[7] = 0;
     command[4] = FT_RESOURCE_DESCRIPTOR[5] * pitch + FT_RESOURCE_DESCRIPTOR[4] + (long)(g_race_panel_picture) + 846;
     g_race_resource_handles[1] =
-        (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
+        (FtAddress32)ft_render_manage_software_resource_handle((void *)command, 0);
     command[1] = FT_RESOURCE_DESCRIPTOR[10];
     pitch = g_race_panel_resource_pitch;
     command[2] = FT_RESOURCE_DESCRIPTOR[11];
@@ -212,7 +212,7 @@ void ft_sim_initialize_race_renderer_resources(void)
     command[7] = 0;
     command[4] = FT_RESOURCE_DESCRIPTOR[9] * pitch + FT_RESOURCE_DESCRIPTOR[8] + (long)(g_race_panel_picture) + 846;
     g_race_resource_handles[2] =
-        (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
+        (FtAddress32)ft_render_manage_software_resource_handle((void *)command, 0);
     command[1] = FT_RESOURCE_DESCRIPTOR[14];
     pitch = g_race_panel_resource_pitch;
     command[2] = FT_RESOURCE_DESCRIPTOR[15];
@@ -221,7 +221,7 @@ void ft_sim_initialize_race_renderer_resources(void)
     command[7] = 0;
     command[4] = FT_RESOURCE_DESCRIPTOR[13] * pitch + FT_RESOURCE_DESCRIPTOR[12] + (long)(g_race_panel_picture) + 846;
     g_race_resource_handles[3] =
-        (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
+        (FtAddress32)ft_render_manage_software_resource_handle((void *)command, 0);
     command[1] = FT_RESOURCE_DESCRIPTOR[106];
     pitch = g_race_panel_resource_pitch;
     command[2] = FT_RESOURCE_DESCRIPTOR[107];
@@ -230,7 +230,7 @@ void ft_sim_initialize_race_renderer_resources(void)
     command[7] = 0;
     command[4] = FT_RESOURCE_DESCRIPTOR[105] * pitch + FT_RESOURCE_DESCRIPTOR[104] + (long)(g_race_panel_picture) + 846;
     g_race_resource_handles[4] =
-        (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
+        (FtAddress32)ft_render_manage_software_resource_handle((void *)command, 0);
     output = (FtAddress32 *)&g_race_resource_handles[5];
     source_offset = 0;
     do {
@@ -243,7 +243,7 @@ void ft_sim_initialize_race_renderer_resources(void)
         command[7] = 0;
         command[4] = descriptor[17] * pitch + descriptor[16] + (long)(g_race_panel_secondary_picture) + 846;
         *output =
-            (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
+            (FtAddress32)ft_render_manage_software_resource_handle((void *)command, 0);
         ++output;
         source_offset += 16;
     } while (source_offset < 144);
@@ -259,7 +259,7 @@ void ft_sim_initialize_race_renderer_resources(void)
         command[7] = 0;
         command[4] = descriptor[109] * pitch + descriptor[108] + (long)(g_race_panel_picture) + 846;
         *output =
-            (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
+            (FtAddress32)ft_render_manage_software_resource_handle((void *)command, 0);
         ++output;
         source_offset += 16;
     } while (source_offset < 48);
@@ -276,7 +276,7 @@ void ft_sim_initialize_race_renderer_resources(void)
             descriptor[132] + (long)g_app_n_pan_gfx_pic_data + 846;
         ++row;
         g_race_resource_handles[(0x00528650 - 0x005285E0) / 4 + row] =
-            (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
+            (FtAddress32)ft_render_manage_software_resource_handle((void *)command, 0);
     } while (row < 4);
     row = 0;
     do {
@@ -293,7 +293,7 @@ void ft_sim_initialize_race_renderer_resources(void)
                 g_race_panel_picture_pitch + descriptor[138] * column +
                 descriptor[136] + (long)(g_race_signs_picture) + 846;
             g_race_resource_handles[(0x00528664 - 0x005285E0) / 4 + row * 4 + column] =
-                (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
+                (FtAddress32)ft_render_manage_software_resource_handle((void *)command, 0);
             ++column;
         } while (column < 4);
         ++row;
@@ -308,7 +308,7 @@ void ft_sim_initialize_race_renderer_resources(void)
         command[7] = 0;
         command[4] = (long)g_app_system_graphics_data + pixel_offset + 21553;
         *output =
-            (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
+            (FtAddress32)ft_render_manage_software_resource_handle((void *)command, 0);
         ++output;
         pixel_offset += 6144;
     } while (pixel_offset < 36864);
@@ -325,7 +325,7 @@ void ft_sim_initialize_race_renderer_resources(void)
             command[7] = 0;
             command[4] = (long)g_app_system_graphics_data + pixel_offset + 846;
             *output =
-                (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
+                (FtAddress32)ft_render_manage_software_resource_handle((void *)command, 0);
             ++output;
             pixel_offset += 51;
             --remaining;
@@ -345,7 +345,7 @@ void ft_sim_initialize_race_renderer_resources(void)
             command[7] = 0;
             command[4] = (long)g_app_n_pan_gfx_pic_data + pixel_offset + 32408;
             *output =
-                (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
+                (FtAddress32)ft_render_manage_software_resource_handle((void *)command, 0);
             ++output;
             pixel_offset += 3859;
             --remaining;
@@ -365,7 +365,7 @@ void ft_sim_initialize_race_renderer_resources(void)
             command[7] = 0;
             command[4] = (long)g_app_n_pan_gfx_pic_data + pixel_offset + 929;
             *output =
-                (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
+                (FtAddress32)ft_render_manage_software_resource_handle((void *)command, 0);
             ++output;
             pixel_offset += 24;
             --remaining;
@@ -379,7 +379,7 @@ void ft_sim_initialize_race_renderer_resources(void)
     command[7] = 0;
     command[4] = (long)g_app_n_pan_gfx_pic_data + 32399;
     g_race_resource_handles[131] =
-        (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
+        (FtAddress32)ft_render_manage_software_resource_handle((void *)command, 0);
     command[1] = 7;
     command[2] = 300;
     command[5] = 256;
@@ -387,7 +387,7 @@ void ft_sim_initialize_race_renderer_resources(void)
     command[7] = 0;
     command[4] = (long)g_app_h_pan2_pic_data + 1071;
     g_race_resource_handles[132] =
-        (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
+        (FtAddress32)ft_render_manage_software_resource_handle((void *)command, 0);
     command[1] = 17;
     command[2] = 12;
     command[5] = 227;
@@ -395,7 +395,7 @@ void ft_sim_initialize_race_renderer_resources(void)
     command[7] = 0;
     command[4] = (long)g_app_n_pan_gfx_pic_data + 47844;
     g_race_resource_handles[133] =
-        (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
+        (FtAddress32)ft_render_manage_software_resource_handle((void *)command, 0);
     command[1] = 153;
     command[2] = 50;
     command[5] = 256;
@@ -403,7 +403,7 @@ void ft_sim_initialize_race_renderer_resources(void)
     command[7] = 0;
     command[4] = (long)g_app_system_graphics_data + 49486;
     g_race_resource_handles[109] =
-        (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
+        (FtAddress32)ft_render_manage_software_resource_handle((void *)command, 0);
     command[1] = 28;
     command[2] = 25;
     command[5] = 256;
@@ -411,7 +411,7 @@ void ft_sim_initialize_race_renderer_resources(void)
     command[7] = 0;
     command[4] = (long)g_app_system_graphics_data + 1050;
     g_race_resource_handles[130] =
-        (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
+        (FtAddress32)ft_render_manage_software_resource_handle((void *)command, 0);
     command[1] = 89;
     command[2] = 84;
     command[5] = 242;
@@ -419,7 +419,7 @@ void ft_sim_initialize_race_renderer_resources(void)
     command[7] = 10752;
     command[4] = (long)g_app_system_graphics2_data + 999;
     g_race_resource_handles[110] =
-        (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
+        (FtAddress32)ft_render_manage_software_resource_handle((void *)command, 0);
     command[1] = 89;
     command[2] = 84;
     command[5] = 242;
@@ -427,7 +427,7 @@ void ft_sim_initialize_race_renderer_resources(void)
     command[7] = 10752;
     command[4] = (long)g_app_system_graphics2_data + 22142;
     g_race_resource_handles[111] =
-        (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
+        (FtAddress32)ft_render_manage_software_resource_handle((void *)command, 0);
     command[1] = 89;
     command[2] = 84;
     command[5] = 242;
@@ -435,7 +435,7 @@ void ft_sim_initialize_race_renderer_resources(void)
     command[7] = 10752;
     command[4] = (long)g_app_system_graphics2_data + 22231;
     g_race_resource_handles[112] =
-        (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
+        (FtAddress32)ft_render_manage_software_resource_handle((void *)command, 0);
     output = (FtAddress32 *)&g_race_resource_handles[118];
     pixel_offset = 0;
     do {
@@ -446,7 +446,7 @@ void ft_sim_initialize_race_renderer_resources(void)
         command[7] = 13056;
         command[4] = (long)g_app_pokal_pic_data + pixel_offset + 846;
         *output =
-            (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
+            (FtAddress32)ft_render_manage_software_resource_handle((void *)command, 0);
         ++output;
         pixel_offset += 61;
     } while (pixel_offset < 183);
@@ -460,13 +460,13 @@ void ft_sim_initialize_race_renderer_resources(void)
         command[7] = 12032;
         command[4] = (long)g_app_pokal_pic_data + pixel_offset + 22167;
         *output =
-            (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
+            (FtAddress32)ft_render_manage_software_resource_handle((void *)command, 0);
         ++output;
         pixel_offset += 61;
     } while (pixel_offset < 183);
     /* Original repeats the previous command before overwriting this handle. */
     g_race_resource_handles[124] =
-        (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
+        (FtAddress32)ft_render_manage_software_resource_handle((void *)command, 0);
     output = (FtAddress32 *)&g_race_resource_handles[124];
     pixel_offset = 0;
     do {
@@ -477,7 +477,7 @@ void ft_sim_initialize_race_renderer_resources(void)
         command[7] = 17408;
         command[4] = (long)g_app_pokal_pic_data + pixel_offset + 41625;
         *output =
-            (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
+            (FtAddress32)ft_render_manage_software_resource_handle((void *)command, 0);
         ++output;
         pixel_offset += 69;
     } while (pixel_offset < 207);
@@ -491,7 +491,7 @@ void ft_sim_initialize_race_renderer_resources(void)
         command[7] = 11776;
         command[4] = (long)g_app_pokal_pic_data + pixel_offset + 69777;
         *output =
-            (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, 0);
+            (FtAddress32)ft_render_manage_software_resource_handle((void *)command, 0);
         ++output;
         pixel_offset += 61;
     } while (pixel_offset < 183);

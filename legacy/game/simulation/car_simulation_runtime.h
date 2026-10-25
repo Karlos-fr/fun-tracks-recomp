@@ -372,9 +372,9 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMenuPreviousVerticalIntent g_menu_previous_vertical_intent
 
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionAvailable (*(long *)&g_cd_audio_state_storage)
+#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionAvailable g_audio_cd_state.is_media_present
 
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionLimitCurrent (*(long *)((unsigned char *)&g_cd_audio_state_storage + 0x124))
+#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionLimitCurrent g_audio_cd_state.track_count
 
 #define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtRaceViewSelection g_race_game_mode
 
@@ -412,9 +412,9 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMenuVideoState g_ui_confirmation_prompt_mode
 
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtInputAxisWords ((short *)(void *)(g_FtObservedAbsoluteData_004BA9E8 + 16))
+#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtInputAxisWords (&g_joystick_devices.joysticks[0].x_axis)
 
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtInputButtonBytes ((signed char *)(void *)(g_FtObservedAbsoluteData_004BA9E8 + 32))
+#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtInputButtonBytes ((signed char *)g_joystick_devices.joysticks[0].buttons)
 
 #define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionTableByProfile g_race_default_cd_track_by_track
 
@@ -1408,11 +1408,10 @@ extern long g_ui_confirmation_prompt_mode;
 extern FtAddress32 g_frame_buffer;
 extern unsigned long g_frame_height;
 extern unsigned long g_frame_width;
-extern unsigned char g_FtObservedAbsoluteData_004BA9E8[264];
+#include "platform/joystick_devices.h"
 
-extern void ft_platform_poll_joystick_input_state(void);
 extern long ft_audio_update_cd_audio_status(void);
-extern long ReadCdAudioDiscTrackInformation(void);
+extern long ft_audio_read_cd_audio_disc_track_information(void);
 extern long ft_audio_play_cd_audio_track(long track_number);
 extern double cos(double value);
 

@@ -53,7 +53,8 @@ extern const float g_software_renderer_fixed_transform_scale;
 extern const char *g_software_renderer_current_list_entry;
 extern unsigned long g_software_renderer_list_entry_stride_dwords;
 extern FtRasterSampleTriangle g_software_renderer_raster_sample_triangle;
-extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
+/** Table de couleurs (256 octets) appliquée par les copies d'image du rendu logiciel ; posée par le jeu avant de dessiner. Origine : 0x005C80A8. */
+extern FtAddress32 g_render_active_color_lookup_table;
 
 typedef struct FtSoftwareRendererSubmissionScratch {
     FtAddress32 position_00;
@@ -131,15 +132,15 @@ void ft_render_ignore_software_renderer_list_value(long unused);
 void ft_render_rasterize_current_software_renderer_list_triangle(void);
 void ft_render_rasterize_current_software_renderer_resource(void);
 
-void InitializeRendererScratchBuffersByOffset51AA5C(void);
-void InitializeRendererScratchBuffersByOffset51A9D8(void);
+void ft_render_initialize_sample_edge_buffers(void);
+void ft_render_initialize_lookup_edge_buffers(void);
 long ft_render_initialize_software_renderer_resource_handle_pool(void);
 void *ft_render_manage_software_renderer_resource_handle(const unsigned long *descriptor, void *handle);
 long ft_render_copy_software_renderer_resource_descriptor_deep(void *destination, long index);
 long ft_render_release_software_renderer_resource_descriptor_copy(void *descriptor);
 long ft_render_copy_software_renderer_resource_descriptor(unsigned long *destination, long index);
 long ft_render_manage_renderer_resource_descriptor(const void *descriptor, long index);
-long RendererResourceCallbackImplByOffset461BB0(unsigned long value);
+long ft_render_resource_callback_returns_zero(unsigned long value);
 void ft_render_rasterize_software_sample_triangle(const FtRasterSampleTriangle *triangle);
 void ft_render_copy_renderer_resource_descriptor_by_index(FtRendererResourceDescriptor *destination, long index);
 void FtRuntimeRasterizeSoftwareRendererBlitKernel(void);

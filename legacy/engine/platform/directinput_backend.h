@@ -41,8 +41,16 @@ extern const struct FtDirectInputKeyboardFormat c_dfDIKeyboard;
 #endif
 #endif
 
-extern FtCodePtr32 g_FtKeyboardEventHookByOffset50DE14;
-extern FtCodePtr32 g_FtInputPollHookByOffset50E678;
+/** Rappel facultatif appelé à chaque touche (pressée, code) ; remis à zéro, jamais posé par le jeu. Origine : 0x0050DE14. */
+extern FtCodePtr32 g_keyboard_event_hook;
+/** Rappel facultatif appelé après chaque lecture du clavier par la minuterie ; remis à zéro, jamais posé. Origine : 0x0050E678. */
+extern FtCodePtr32 g_direct_input_timer_poll_hook;
+/** Délai avant la première répétition d'une touche tenue (ms). Origine : 0x0050DF64. */
+extern uint32_t g_keyboard_repeat_delay_ms;
+/** Intervalle entre deux répétitions d'une touche tenue (ms). Origine : 0x0050E274. */
+extern uint32_t g_keyboard_repeat_interval_ms;
+/** Période de la minuterie multimédia qui lit le clavier (ms), gardée pour la réinitialisation. Origine : 0x0050E67C. */
+extern uint32_t g_direct_input_timer_period_ms;
 extern unsigned long g_direct_input_timer_event_id;
 extern FtAddress32 g_direct_input_interface;
 

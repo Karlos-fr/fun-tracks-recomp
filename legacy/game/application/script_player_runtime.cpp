@@ -718,10 +718,10 @@ int32_t ft_app_release_renderer_resource_pair_table(void)
     pair = g_menu_resource_pairs;
     do {
         if (pair->first != 0) {
-            (void)ft_render_software_renderer_dispatch20(0, pair->first);
+            (void)ft_render_manage_software_resource_handle(0, pair->first);
         }
         if (pair->second != 0) {
-            (void)ft_render_software_renderer_dispatch20(0, pair->second);
+            (void)ft_render_manage_software_resource_handle(0, pair->second);
         }
         ++pair;
     } while (pair < g_menu_resource_pairs + 50);
@@ -1345,8 +1345,8 @@ void ft_app_submit_render_placement_record(FtRenderPlacementRecord *record, FtAd
         return;
     }
 
-    saved_context = g_FtActiveColorLookupTableByOffset5C80A8;
-    g_FtActiveColorLookupTableByOffset5C80A8 = g_race_color_lookup_table;
+    saved_context = g_render_active_color_lookup_table;
+    g_render_active_color_lookup_table = g_race_color_lookup_table;
 
     if ((*(int32_t *)&g_menu_is_coordinate_scaling) != 0) {
         ft_render_lft_text(
@@ -1362,7 +1362,7 @@ void ft_app_submit_render_placement_record(FtRenderPlacementRecord *record, FtAd
             (int32_t)record->y1_14 + ((*(int32_t *)&g_menu_display_height) * (*(int32_t *)&g_menu_view_scale)) / 2);
     }
 
-    g_FtActiveColorLookupTableByOffset5C80A8 = saved_context;
+    g_render_active_color_lookup_table = saved_context;
 }
 
 
@@ -1377,7 +1377,7 @@ int32_t ft_app_draw_page_resource_at_pixel_position(
 
     position.x_00 = x << 8;
     position.y_04 = y << 8;
-    return ft_render_software_renderer_dispatch1c(resource, &position, NULL);
+    return ft_render_draw_software_resource(resource, &position, NULL);
 }
 
 
@@ -1442,7 +1442,7 @@ int32_t ft_app_build_renderer_entry_resource(
         variants_address = FT_U32(FT_U32(entry_table_slot_address) + entry_byte_offset + 0x0c);
         g_menu_page_sprite_descriptor.pixels = FT_U32(variants_address + record_byte_offset);
         g_menu_resource_pairs[entry_index].first =
-            (FtAddress32)ft_render_software_renderer_dispatch20(
+            (FtAddress32)ft_render_manage_software_resource_handle(
                 (uint32_t)&g_menu_page_sprite_descriptor,
                 g_menu_resource_pairs[entry_index].first);
         return 1;
@@ -1472,7 +1472,7 @@ int32_t ft_app_build_renderer_entry_resource(
         variants_address = FT_U32(FT_U32(entry_table_slot_address) + entry_byte_offset + 0x0c);
         g_menu_page_sprite_descriptor.pixels = FT_U32(variants_address + record_byte_offset + 0x30);
         g_menu_resource_pairs[entry_index].second =
-            (FtAddress32)ft_render_software_renderer_dispatch20(
+            (FtAddress32)ft_render_manage_software_resource_handle(
                 (uint32_t)&g_menu_page_sprite_descriptor,
                 g_menu_resource_pairs[entry_index].second);
         return 1;
@@ -1514,7 +1514,7 @@ int32_t ft_app_build_renderer_entry_resource(
         final_record = FT_U32(final_chain);
         g_menu_page_sprite_descriptor.pixels = FT_U32(final_record);
         g_menu_resource_pairs[entry_index].second =
-            (FtAddress32)ft_render_software_renderer_dispatch20(
+            (FtAddress32)ft_render_manage_software_resource_handle(
                 (uint32_t)&g_menu_page_sprite_descriptor,
                 g_menu_resource_pairs[entry_index].second);
     }

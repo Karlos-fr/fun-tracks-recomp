@@ -628,7 +628,7 @@ other_kind:
     }
     if (g_race_network_mode != 2) {
         ft_render_configure_software_render_target((*(long *)&g_race_level_texture_addresses[8]),256,256,10,8);
-        g_FtActiveColorLookupTableByOffset5C80A8 = g_race_color_lookup_table;
+        g_render_active_color_lookup_table = g_race_color_lookup_table;
         FT_LONG_AT(&(*(unsigned long *)((unsigned char *)g_render_lft_font_slots + 0x4)),g_app_system_font_handles[6]*1600) = 1;
         object_index = 0;
         participant_offset = 0;
@@ -642,7 +642,7 @@ other_kind:
             } while (g_sim_active_car_count > object_index);
         }
         FT_LONG_AT(&(*(unsigned long *)((unsigned char *)g_render_lft_font_slots + 0x4)),g_app_system_font_handles[6]*1600) = 0;
-        g_FtActiveColorLookupTableByOffset5C80A8 = g_race_color_blend_table;
+        g_render_active_color_lookup_table = g_race_color_blend_table;
         ft_render_configure_software_render_target(g_frame_buffer,g_frame_width,g_frame_width,g_frame_height,8);
     }
     g_FtObservedAbsoluteData_00563DA0 = 0;

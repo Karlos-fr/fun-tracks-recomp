@@ -22,7 +22,7 @@ extern long g_race_is_two_players;
 extern FtAddress32 g_race_large_work_buffer;
 extern FtAddress32 g_race_small_work_buffer_b;
 extern FtAddress32 g_race_small_work_buffer_a;
-extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
+extern FtAddress32 g_render_active_color_lookup_table;
 extern FtAddress32 g_race_participant_base;
 extern FtAddress32 g_level_color_file_buffer;
 extern FtAddress32 g_race_world_render_data;

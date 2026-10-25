@@ -89,9 +89,9 @@ extern FtAddress32 g_render_mirror_buffer;
 #define FT_FRAMEBUFFER_CURSOR g_render_raster_sample_framebuffer_cursor
 #define FT_MIN_X g_render_raster_sample_minimum_x
 #define FT_MAX_X g_render_raster_sample_maximum_x
-#define FT_BUFFER_A g_FtRendererScratchBufferByOffset51AA5C
-#define FT_BUFFER_B g_FtRendererScratchBufferByOffset51AA60
-#define FT_BUFFER_C g_FtRendererScratchBufferByOffset51AA64
+#define FT_BUFFER_A g_render_sample_upper_edge
+#define FT_BUFFER_B g_render_sample_long_edge
+#define FT_BUFFER_C g_render_sample_lower_edge
 #define FT_VIEW_TOP g_render_mirror_viewport_top_fixed8
 #define FT_VIEW_BOTTOM g_render_mirror_viewport_bottom_fixed8
 #define FT_VIEW_LEFT g_render_mirror_viewport_left_fixed8
@@ -143,7 +143,7 @@ extern FtAddress32 g_render_mirror_buffer;
  * symbolic so the linker can relocate them safely.
  */
 /* The standalone build links these routines from the original `code`
- * section, rebuilt as relocatable MASM in raster_code_section_5D7A80_asm.asm
+ * section, rebuilt as relocatable MASM in the game raster code section module
  * (same names); these byte copies keep absolute original addresses. */
 
 /* In the .data of raster_code_section_data_asm (0x004BAD6C). */
@@ -189,6 +189,6 @@ int32_t g_render_raster_sample_minimum_x;
 int32_t g_render_raster_sample_maximum_x;
 
 /* In the .data of raster_code_section_data_asm (0x004BADA4). */
-extern long g_FtObservedAbsoluteData_004BADA4;
+extern long g_render_raster_unread_word_a;
 /* In the .data of raster_code_section_data_asm (0x004BADA8). */
-extern long g_FtObservedAbsoluteData_004BADA8;
+extern long g_render_raster_unread_word_b;

@@ -6,7 +6,7 @@
 /* Origine : 0x004124A0 UploadCdpPalette. */
 long ft_gfx_upload_cdp_palette(const FtCdpDecoder *decoder)
 {
-    return ft_render_graphics_backend_dispatch30(decoder->file_data + 16);
+    return ft_render_upload_graphics_palette(decoder->file_data + 16);
 }
 
 /* Origine : 0x004124C0 InitializeCdpDecoderFromFileData. */

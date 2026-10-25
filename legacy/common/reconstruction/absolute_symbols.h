@@ -23,13 +23,13 @@ extern unsigned char g_app_flying_parts_smoke_frames[400]; /* 0x004980F8, proven
 extern unsigned char g_app_flying_parts_flame_frames[256]; /* 0x00498288, proven_role_not_named */
 extern int32_t g_FtWorldState49C9A4; /* 0x0049C9A4, proven_role_not_named */
 extern int32_t g_FtWorldState49C9B4; /* 0x0049C9B4, proven_role_not_named */
-extern int32_t g_FtSoftwareRasterizerScratchInitialized; /* 0x004B3CDC, proven */
+extern int32_t g_raster_edge_rows_allocated; /* 0x004B3CDC, proven */
 extern int32_t g_direct_input_timer_mode_enabled; /* 0x004BA654, proven */
 extern uint8_t g_keyboard_code_to_text[84]; /* 0x004BA658, proven */
 extern int32_t g_graphics_width; /* 0x004BA6D8, proven */
 extern int32_t g_graphics_height; /* 0x004BA6DC, proven */
 extern int32_t g_graphics_color_depth; /* 0x004BA6E0, proven */
-extern int32_t g_FtGraphicsOptionByOffset4BA6E4; /* 0x004BA6E4, proven */
+extern int32_t g_graphics_back_buffer_count; /* 0x004BA6E4, proven */
 extern int32_t g_sound_system_state; /* 0x004BA79C, proven */
 extern char g_diag_default_debug_log_file_name[256]; /* 0x004BAB80, proven */
 #ifndef FT_DEBUG_LOG_SWITCHES_DEFINED
@@ -42,15 +42,15 @@ typedef struct FtDebugLogSwitches {
 } FtDebugLogSwitches;
 #endif
 extern FtDebugLogSwitches g_diag_debug_log_switches;
-extern long g_FtRendererScratchInitializedByOffset4BACDC; /* 0x004BACDC, proven_role_not_named */
-extern long g_FtRendererScratchInitializedByOffset4BACE0; /* 0x004BACE0, proven_role_not_named */
-extern uint8_t g_FtRasterizerLookupCarryByOffset4BAD58; /* 0x004BAD58, proven_role_not_named */
-extern uint32_t g_FtRasterizerLookupStepByOffset4BAD5C; /* 0x004BAD5C, proven_role_not_named */
-extern FtAddress32 g_FtRasterizerLookupSourceByOffset4BAD60; /* 0x004BAD60, proven_role_not_named */
-extern FtAddress32 g_FtRasterizerLookupTableByOffset4BAD64; /* 0x004BAD64, proven_role_not_named */
-extern uint8_t g_FtRasterizerSampleCarryByOffset4BAEF4; /* 0x004BAEF4, proven_role_not_named */
-extern uint32_t g_FtRasterizerSampleStepByOffset4BAEF8; /* 0x004BAEF8, proven_role_not_named */
-extern FtAddress32 g_FtRasterizerSampleSourceByOffset4BAEFC; /* 0x004BAEFC, proven_role_not_named */
+extern long g_render_lookup_edges_allocated; /* 0x004BACDC, proven_role_not_named */
+extern long g_render_sample_edges_allocated; /* 0x004BACE0, proven_role_not_named */
+extern uint8_t g_render_lookup_span_carry; /* 0x004BAD58, proven_role_not_named */
+extern uint32_t g_render_lookup_span_step; /* 0x004BAD5C, proven_role_not_named */
+extern FtAddress32 g_render_lookup_span_source; /* 0x004BAD60, proven_role_not_named */
+extern FtAddress32 g_render_lookup_span_table; /* 0x004BAD64, proven_role_not_named */
+extern uint8_t g_render_sample_span_carry; /* 0x004BAEF4, proven_role_not_named */
+extern uint32_t g_render_sample_span_step; /* 0x004BAEF8, proven_role_not_named */
+extern FtAddress32 g_render_sample_span_source; /* 0x004BAEFC, proven_role_not_named */
 extern FtAddress32 g_l3d_named_record_list_head; /* 0x004BAF0C, proven */
 extern int32_t g_FtPaletteGreenChromaRatioByIndex[256]; /* 0x004BDD60, proven */
 extern int32_t g_gfx_is_sound_queue_enabled; /* 0x004BE874, proven_role_not_named */
@@ -64,13 +64,13 @@ extern long g_application_subsystems_initialized; /* 0x004C5390, proven */
 extern FtAddress32 g_game_main_window; /* 0x004C539C, proven */
 extern int32_t g_FtRasterizerFlagByOffset50DD6C; /* 0x0050DD6C, proven_role_not_named */
 extern FtAddress32 g_keyboard_text_ring_cursor; /* 0x0050DE10, proven */
-extern FtCodePtr32 g_FtKeyboardEventHookByOffset50DE14; /* 0x0050DE14, proven_role_not_named */
+extern FtCodePtr32 g_keyboard_event_hook; /* 0x0050DE14, proven_role_not_named */
 extern uint8_t g_keyboard_text_ring[65]; /* 0x0050DE18, proven */
 extern uint8_t g_keyboard_key_states[256]; /* 0x0050DE60, proven */
-extern uint32_t g_FtDirectInputValueByOffset50DF64; /* 0x0050DF64, proven_role_not_named */
-extern uint32_t g_FtDirectInputValueByOffset50E274; /* 0x0050E274, proven_role_not_named */
-extern FtCodePtr32 g_FtInputPollHookByOffset50E678; /* 0x0050E678, proven_role_not_named */
-extern uint32_t g_FtDirectInputTimerContextByOffset50E67C; /* 0x0050E67C, proven */
+extern uint32_t g_keyboard_repeat_delay_ms; /* 0x0050DF64, proven_role_not_named */
+extern uint32_t g_keyboard_repeat_interval_ms; /* 0x0050E274, proven_role_not_named */
+extern FtCodePtr32 g_direct_input_timer_poll_hook; /* 0x0050E678, proven_role_not_named */
+extern uint32_t g_direct_input_timer_period_ms; /* 0x0050E67C, proven */
 extern FtCodePtr32 g_graphics_backend_slot00_by_offset; /* 0x0050EB68, proven */
 extern FtCodePtr32 g_graphics_backend_initialize; /* 0x0050EB6C, proven */
 extern FtCodePtr32 g_graphics_backend_slot08_by_offset; /* 0x0050EB70, proven */
@@ -110,19 +110,19 @@ extern FtAddress32 g_software_renderer_resource_free_slot_table_anchor[2000]; /*
 extern uint32_t g_software_renderer_resource_descriptor_scratch_anchor[16]; /* 0x00514B98, proven */
 extern unsigned long g_software_renderer_resource_handle_pool_anchor[6000]; /* 0x00514BD8, proven */
 extern FtAddress32 g_software_renderer_resource_free_slot_cursor; /* 0x0051A998, proven */
-extern long g_FtRendererScratchStateByOffset51A9CC; /* 0x0051A9CC, proven_role_not_named */
-extern FtAddress32 g_FtRendererScratchBufferByOffset51A9D8; /* 0x0051A9D8, proven_role_not_named */
-extern FtAddress32 g_FtRendererScratchBufferByOffset51A9DC; /* 0x0051A9DC, proven_role_not_named */
-extern FtAddress32 g_FtRendererScratchBufferByOffset51A9E0; /* 0x0051A9E0, proven_role_not_named */
-extern long g_FtRendererScratchStateByOffset51AA50; /* 0x0051AA50, proven_role_not_named */
-extern FtAddress32 g_FtRendererScratchBufferByOffset51AA5C; /* 0x0051AA5C, proven_role_not_named */
-extern FtAddress32 g_FtRendererScratchBufferByOffset51AA60; /* 0x0051AA60, proven_role_not_named */
-extern FtAddress32 g_FtRendererScratchBufferByOffset51AA64; /* 0x0051AA64, proven_role_not_named */
+extern long g_render_lookup_cleared_word; /* 0x0051A9CC, proven_role_not_named */
+extern FtAddress32 g_render_lookup_upper_edge; /* 0x0051A9D8, proven_role_not_named */
+extern FtAddress32 g_render_lookup_long_edge; /* 0x0051A9DC, proven_role_not_named */
+extern FtAddress32 g_render_lookup_lower_edge; /* 0x0051A9E0, proven_role_not_named */
+extern long g_render_sample_cleared_word; /* 0x0051AA50, proven_role_not_named */
+extern FtAddress32 g_render_sample_upper_edge; /* 0x0051AA5C, proven_role_not_named */
+extern FtAddress32 g_render_sample_long_edge; /* 0x0051AA60, proven_role_not_named */
+extern FtAddress32 g_render_sample_lower_edge; /* 0x0051AA64, proven_role_not_named */
 extern struct FtDefaultResourceRecord g_render_default_resource_record; /* 0x0051AAE0, proven */
 extern uint32_t g_render_unread_hash_table[4]; /* 0x0051FC20, proven_role_not_named */
 extern FtAddress32 g_render_ds_chunk_cursor; /* 0x0051FCD4, proven */
 extern FtAddress32 g_render_image_page_list_head; /* 0x0051FE40, proven */
-extern uint32_t g_FtRendererRegistryLookupByOffset51FF58; /* 0x0051FF58, proven_role_not_named */
+extern uint32_t g_render_registry_row_buckets; /* 0x0051FF58, proven_role_not_named */
 extern FtAddress32 g_sound_mixer_workspace_allocation; /* 0x005203E4, proven */
 extern FtAddress32 g_sound_mixer_auxiliary_allocation; /* 0x0052040C, proven_role_not_named */
 extern FtAddress32 g_resource_chunk_cursor; /* 0x0052560C, proven */
@@ -154,8 +154,8 @@ extern FtAddress32 g_FtWorkAllocationByOffset5C2F14; /* 0x005C2F14, proven_role_
 extern FtAddress32 g_FtWorkAllocationByOffset5C2F18; /* 0x005C2F18, proven_role_not_named */
 extern unsigned char g_collision_spatial_scratch[400]; /* 0x005C2F40, proven_role_not_named */
 extern int32_t g_script_player_memory_arena_index; /* 0x005C30D0, proven */
-extern FtAddress32 g_FtSoftwareRasterizerScratchBufferByOffset5C42E8; /* 0x005C42E8, proven_role_not_named */
-extern FtAddress32 g_FtSoftwareRasterizerScratchBufferByOffset5C42EC; /* 0x005C42EC, proven_role_not_named */
+extern FtAddress32 g_raster_plain_edge_rows; /* 0x005C42E8, proven_role_not_named */
+extern FtAddress32 g_raster_textured_edge_rows; /* 0x005C42EC, proven_role_not_named */
 extern FtCodePtr32 g_FtSoftwareRasterizerBranchTargetByOffset5C42F0; /* 0x005C42F0, proven_role_not_named */
 extern FtCodePtr32 g_FtSoftwareRasterizerBranchTargetByOffset5C42F4; /* 0x005C42F4, proven_role_not_named */
 extern FtCodePtr32 g_FtSoftwareRasterizerBranchTargetByOffset5C42F8; /* 0x005C42F8, proven_role_not_named */

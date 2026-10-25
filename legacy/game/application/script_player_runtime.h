@@ -230,12 +230,12 @@ extern FtAddress32 g_menu_palette;
 extern long g_menu_pending_network_role_selection;
 extern int32_t g_game_skip_display_mode_prepass_once;
 extern FtAddress32 g_game_main_window;
-extern int32_t g_FtNetworkModeByOffset50F9E4;
+extern int32_t g_net_session_mode;
 extern FtCodePtr32 g_FtImportDestroyWindow;
 
 extern unsigned long g_menu_display_width;
 extern unsigned long g_menu_display_height;
-extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
+extern FtAddress32 g_render_active_color_lookup_table;
 extern FtAddress32 g_race_color_lookup_table;
 
 /* ---- External routines ---------------------------------------------- */
@@ -244,8 +244,8 @@ extern int32_t ft_platform_create_named_memory_arena(const char *name);
 extern FtAddress32 ft_platform_allocate_named_memory_arena_block(int32_t arena_index, uint32_t size);
 extern int32_t ft_platform_release_named_memory_arena(int32_t arena_index);
 /* Operator new / delete of the original C++ runtime (0x004695E0/0x004695F0). */
-extern int32_t ft_render_software_renderer_dispatch20(uint32_t a0, uint32_t a1);
-extern int32_t ft_render_software_renderer_dispatch1c(
+extern int32_t ft_render_manage_software_resource_handle(uint32_t a0, uint32_t a1);
+extern int32_t ft_render_draw_software_resource(
     uint32_t resource,
     FtFixedScreenPositionPartial *position,
     void *transform);
@@ -257,7 +257,7 @@ extern int32_t ft_platform_shutdown_direct_input(void);
 extern int32_t ft_platform_reinitialize_direct_input(void);
 extern int32_t ft_render_initialize_graphics_backend(void);
 extern int32_t ft_render_shutdown_graphics_backend(void);
-extern int32_t ft_render_graphics_backend_dispatch30(FtAddress32 palette_data);
+extern int32_t ft_render_upload_graphics_palette(FtAddress32 palette_data);
 extern int32_t ft_audio_suspend_sound_system(void);
 extern int32_t ft_audio_resume_sound_system(void);
 extern int32_t ft_net_initialize_direct_play_state_and_open_configuration_dialog(void);

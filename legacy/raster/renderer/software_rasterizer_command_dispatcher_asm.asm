@@ -15,24 +15,22 @@ PUBLIC _g_FtRendererClipMinimumXFixed
 PUBLIC _g_FtRendererClipMinimumYFixed
 PUBLIC _g_FtRendererClipMaximumXFixed
 PUBLIC _g_FtRendererClipMaximumYFixed
-PUBLIC _g_FtKernelScalar_0049CA34
-PUBLIC _g_FtSoftwareRasterizerHeight
-PUBLIC _g_FtSoftwareRasterizerScanlineOffsets
-PUBLIC _g_FtSoftwareRasterizerReciprocalTable
-PUBLIC _g_FtSoftwareRasterizerScratchInitialized
+PUBLIC _g_raster_framebuffer_pitch
+PUBLIC _g_raster_framebuffer_height
+PUBLIC _g_raster_scanline_offsets
+PUBLIC _g_raster_reciprocal_table
+PUBLIC _g_raster_edge_rows_allocated
 PUBLIC _g_FtTriangleScanWorkspace
-PUBLIC _FtKernelAddress_0044F1A0
-PUBLIC _FtKernelAddress_0044F219
-PUBLIC _FtKernelAddress_0044F2AD
-PUBLIC _FtKernelAddress_0044F2CA
-PUBLIC _FtKernelAddress_0044F2D1
-PUBLIC _FtKernelAddress_0044F2D8
-PUBLIC _FtKernelAddress_0044F2E5
-PUBLIC _FtKernelAddress_0044F2F2
-PUBLIC _FtKernelAddress_0044F2FF
-PUBLIC _FtKernelAddress_0044F306
-PUBLIC _FtKernelAddress_0044F314
-PUBLIC _FtKernelAddress_0044F32B
+PUBLIC _ft_raster_dispatch_next_command
+PUBLIC _ft_raster_dispatch_invalid_command
+PUBLIC _ft_raster_command_7
+PUBLIC _ft_raster_command_17
+PUBLIC _ft_raster_command_textured_triangle
+PUBLIC _ft_raster_command_18
+PUBLIC _ft_raster_command_19
+PUBLIC _ft_raster_command_software_triangle
+PUBLIC _ft_raster_initialize_width_constants
+PUBLIC _ft_raster_command_13
 PUBLIC _FtKernelAddress_0044F379
 PUBLIC _FtKernelAddress_0044F385
 PUBLIC _FtKernelAddress_0044F395
@@ -65,25 +63,25 @@ PUBLIC _FtKernelAddress_0044FEE0
 PUBLIC _FtKernelAddress_0044FF22
 PUBLIC _FtKernelAddress_0044FF74
 PUBLIC _FtKernelAddress_0044FFD6
-PUBLIC _FtKernelAddress_0049C9DC
-PUBLIC _FtKernelAddress_0049C9E0
-PUBLIC _FtKernelAddress_0049C9E4
-PUBLIC _FtKernelAddress_0049C9E8
-PUBLIC _FtKernelAddress_0049C9F0
-PUBLIC _FtKernelAddress_0049C9F4
-PUBLIC _FtKernelAddress_0049C9F8
-PUBLIC _FtKernelAddress_0049C9FC
-PUBLIC _FtKernelAddress_0049CA00
-PUBLIC _FtKernelAddress_0049CA04
-PUBLIC _FtKernelAddress_0049CA08
-PUBLIC _FtKernelAddress_0049CA0C
-PUBLIC _FtKernelAddress_0049CA10
-PUBLIC _FtKernelAddress_0049CA14
-PUBLIC _FtKernelAddress_0049CA18
-PUBLIC _FtKernelAddress_0049CA1C
-PUBLIC _FtKernelAddress_0049CA20
-PUBLIC _FtKernelAddress_004ABE08
-PUBLIC _FtKernelAddress_004ABE64
+PUBLIC _g_raster_command_state
+PUBLIC _g_raster_command_cursor
+PUBLIC _g_raster_current_command
+PUBLIC _g_raster_framebuffer
+PUBLIC _g_raster_shade_table
+PUBLIC _g_raster_clip_min_x
+PUBLIC _g_raster_clip_min_y
+PUBLIC _g_raster_clip_max_x
+PUBLIC _g_raster_clip_max_y
+PUBLIC _g_raster_clip_min_x_copy
+PUBLIC _g_raster_clip_min_y_copy
+PUBLIC _g_raster_clip_end_x
+PUBLIC _g_raster_clip_end_y
+PUBLIC _g_raster_clip_min_x_fixed8
+PUBLIC _g_raster_clip_min_y_fixed8
+PUBLIC _g_raster_clip_max_x_fixed8
+PUBLIC _g_raster_clip_max_y_fixed8
+PUBLIC _g_raster_command_handlers
+PUBLIC _g_raster_initialization_callbacks
 PUBLIC _FtKernelAddress_004ABE8C
 PUBLIC _FtKernelAddress_004ABE90
 PUBLIC _FtKernelAddress_004ABE94
@@ -221,24 +219,24 @@ PUBLIC _FtKernelAddress_004BA458
 PUBLIC _FtKernelAddress_004BA45C
 PUBLIC _FtKernelAddress_004BA460
 PUBLIC _FtKernelAddress_004BA578
-PUBLIC _FtKernelAddress_004BA57C
-PUBLIC _FtKernelAddress_004BA580
-PUBLIC _FtKernelAddress_004BA584
-PUBLIC _FtKernelAddress_004BA588
-PUBLIC _FtKernelAddress_004BA58C
-PUBLIC _FtKernelAddress_004BA590
-PUBLIC _FtKernelAddress_004BA594
-PUBLIC _FtKernelAddress_004BA598
-PUBLIC _FtKernelAddress_004BA59C
-PUBLIC _FtKernelAddress_004BA5A0
-PUBLIC _FtKernelAddress_004BA5A4
-PUBLIC _FtKernelAddress_004BA5A8
+PUBLIC _g_raster_triangle_a_x
+PUBLIC _g_raster_triangle_a_y
+PUBLIC _g_raster_triangle_b_x
+PUBLIC _g_raster_triangle_b_y
+PUBLIC _g_raster_triangle_c_x
+PUBLIC _g_raster_triangle_c_y
+PUBLIC _g_raster_triangle_a_u
+PUBLIC _g_raster_triangle_a_v
+PUBLIC _g_raster_triangle_b_u
+PUBLIC _g_raster_triangle_b_v
+PUBLIC _g_raster_triangle_c_u
+PUBLIC _g_raster_triangle_c_v
 PUBLIC _FtKernelAddress_004BA5AC
 PUBLIC _FtKernelAddress_004BA5B0
-PUBLIC _FtKernelAddress_004BA5B4
+PUBLIC _g_raster_triangle_texture
 PUBLIC _FtKernelAddress_004BA5B8
 PUBLIC _FtKernelAddress_004BA5BC
-PUBLIC _FtKernelAddress_004BA5C8
+PUBLIC _g_raster_triangle_middle_span
 PUBLIC _FtKernelAddress_004BA5CC
 PUBLIC _FtKernelAddress_004BA5D0
 PUBLIC _FtKernelAddress_004BA5D4
@@ -269,8 +267,8 @@ PUBLIC _FtKernelAddress_004BA634
 PUBLIC _FtKernelAddress_004BA638
 PUBLIC _FtKernelAddress_004BA63C
 PUBLIC _FtKernelAddress_004BA640
-PUBLIC _FtSoftwareRenderDispatcherEntry44F219
-PUBLIC _InitializeSoftwareRasterizerRegisterKernel
+PUBLIC _ft_raster_dispatch_commands
+PUBLIC _ft_raster_initialize_kernels
 ; EXTERN order: LINK 4.20 pulls library members in the order their
 ; symbols first appear among the unresolved externals (objects in
 ; command-line order, each in its EXTDEF order). The original pulled
@@ -278,12 +276,12 @@ PUBLIC _InitializeSoftwareRasterizerRegisterKernel
 ; 0x004510C0, 0x00451860, 0x00452140, 0x00452180, 0x004528A0,
 ; 0x00452930, 0x0045390C, 0x00454678: the order of these declarations.
 EXTERN _ft_raster_initialize_software_rasterizer_scratch_buffers:BYTE
-EXTERN _FtKernelAddress_00450090:NEAR
-EXTERN _FtKernelAddress_00450760:BYTE
-EXTERN _FtKernelAddress_004507B4:BYTE
-EXTERN _FtKernelAddress_004507C3:BYTE
+EXTERN _ft_raster_draw_command_18:NEAR
+EXTERN _ft_raster_command_1:BYTE
+EXTERN _ft_raster_initialize_dispatch_entries:BYTE
+EXTERN _ft_raster_command_15:BYTE
 EXTERN _ft_raster_rasterize_software_triangle:NEAR
-EXTERN _FtKernelAddress_00451877:BYTE
+EXTERN _ft_raster_command_11:BYTE
 EXTERN _FtKernelAddress_00451D58:BYTE
 EXTERN _FtKernelAddress_00451D8B:BYTE
 EXTERN _FtKernelAddress_00451DB2:BYTE
@@ -304,20 +302,20 @@ EXTERN _FtKernelAddress_00452059:BYTE
 EXTERN _FtKernelAddress_00452098:BYTE
 EXTERN _FtKernelAddress_004520C4:BYTE
 EXTERN _FtKernelAddress_0045210D:BYTE
-EXTERN _FtSoftwareTriangleRasterizerBlock451860:BYTE
-EXTERN _InitializeSoftwareRasterizerScratchBuffersByOffset452140:BYTE
-EXTERN _RasterizeTexturedTriangleByOffset452180:NEAR
+EXTERN _ft_raster_initialize_triangle_block:BYTE
+EXTERN _ft_raster_initialize_textured_triangle_edge_rows:BYTE
+EXTERN _ft_raster_rasterize_textured_triangle:NEAR
 EXTERN _ft_raster_initialize_software_rasterizer_scratch_buffers_and_branch_tables:BYTE
-EXTERN _FtKernelAddress_00452930:NEAR
-EXTERN _FtKernelAddress_00452FEC:BYTE
-EXTERN _FtKernelAddress_00452FFB:BYTE
-EXTERN _FtKernelAddress_004538C0:BYTE
-EXTERN _FtKernelAddress_00453D63:BYTE
-EXTERN _FtKernelAddress_00454734:NEAR
-EXTERN _FtKernelAddress_00455778:NEAR
-EXTERN _FtKernelAddress_00454678:BYTE
-EXTERN _FtKernelAddress_00454ABC:BYTE
-EXTERN _FtKernelAddress_00454AD3:BYTE
+EXTERN _ft_raster_draw_command_17:NEAR
+EXTERN _ft_raster_initialize_dispatch_block:BYTE
+EXTERN _ft_raster_command_16:BYTE
+EXTERN _ft_raster_command_2:BYTE
+EXTERN _ft_raster_initialize_triangle_scan:BYTE
+EXTERN _ft_raster_draw_command_19:NEAR
+EXTERN _ft_raster_draw_command_7:NEAR
+EXTERN _ft_raster_command_0:BYTE
+EXTERN _ft_raster_initialize_textured_span_block:BYTE
+EXTERN _ft_raster_command_12:BYTE
 EXTERN _FtKernelAddress_004550B4:BYTE
 EXTERN _FtKernelAddress_00455102:BYTE
 EXTERN _FtKernelAddress_00455145:BYTE
@@ -340,19 +338,18 @@ EXTERN _FtKernelAddress_004556B4:BYTE
 EXTERN _FtKernelAddress_0045570E:BYTE
 _TEXT SEGMENT DWORD PUBLIC FLAT 'CODE'
 ASSUME CS:FLAT, DS:FLAT, ES:FLAT, SS:FLAT
-_InitializeSoftwareRasterizerRegisterKernel:
-_FtKernelAddress_0044F1A0:
+_ft_raster_initialize_kernels:
     pushad
     cmp eax, 578h
-    jg L0044F212
+    jg init_size_rejected
     cmp ebx, 258h
-    jg L0044F212
-    mov dword ptr [_g_FtKernelScalar_0049CA34], eax
-    mov dword ptr [_g_FtSoftwareRasterizerHeight], ebx
+    jg init_size_rejected
+    mov dword ptr [_g_raster_framebuffer_pitch], eax
+    mov dword ptr [_g_raster_framebuffer_height], ebx
     pushad
-    mov edi, offset _g_FtSoftwareRasterizerReciprocalTable
+    mov edi, offset _g_raster_reciprocal_table
     mov ebx, 1
-L0044F1C6:
+init_reciprocal_loop:
     xor edx, edx
     mov eax, 10000h
     div ebx
@@ -361,12 +358,12 @@ L0044F1C6:
     add edi, 4
     inc ebx
     cmp ebx, 3A9Bh
-    jne L0044F1C6
+    jne init_reciprocal_loop
     popad
-    mov edi, offset _FtKernelAddress_004ABE64
-L0044F1E4:
+    mov edi, offset _g_raster_initialization_callbacks
+init_callback_loop:
     cmp dword ptr [edi], 0
-    je L0044F1F8
+    je init_scanline_offsets
     push eax
     push ebx
     push esi
@@ -377,118 +374,117 @@ L0044F1E4:
     pop ebx
     pop eax
     add edi, 4
-    jmp L0044F1E4
-L0044F1F8:
-    mov edi, offset _g_FtSoftwareRasterizerScanlineOffsets
+    jmp init_callback_loop
+init_scanline_offsets:
+    mov edi, offset _g_raster_scanline_offsets
     xor ebx, ebx
     mov cx, 258h
-L0044F203:
+init_scanline_offset_loop:
     mov dword ptr [edi], ebx
     add edi, 4
     add ebx, eax
     dec cx
-    jne L0044F203
+    jne init_scanline_offset_loop
     popad
     xor eax, eax
     ret
-L0044F212:
+init_size_rejected:
     popad
     mov eax, 0FFFFFFFFh
     ret
-_FtSoftwareRenderDispatcherEntry44F219:
-_FtKernelAddress_0044F219:
+_ft_raster_dispatch_commands:
     pushad
-    mov dword ptr [_FtKernelAddress_0049C9DC], esi
+    mov dword ptr [_g_raster_command_state], esi
     mov edi, dword ptr [esi]
-    mov dword ptr [_FtKernelAddress_0049C9E0], edi
+    mov dword ptr [_g_raster_command_cursor], edi
     mov eax, dword ptr [esi + 4]
     mov ebx, dword ptr [esi + 0Ch]
-    mov dword ptr [_FtKernelAddress_0049C9E8], eax
-    mov dword ptr [_FtKernelAddress_0049C9F0], ebx
+    mov dword ptr [_g_raster_framebuffer], eax
+    mov dword ptr [_g_raster_shade_table], ebx
     mov eax, dword ptr [esi + 10h]
     mov ebx, dword ptr [esi + 14h]
-    mov dword ptr [_FtKernelAddress_0049C9F4], eax
-    mov dword ptr [_FtKernelAddress_0049C9F8], ebx
-    mov dword ptr [_FtKernelAddress_0049CA04], eax
+    mov dword ptr [_g_raster_clip_min_x], eax
+    mov dword ptr [_g_raster_clip_min_y], ebx
+    mov dword ptr [_g_raster_clip_min_x_copy], eax
     shl eax, 8
-    mov dword ptr [_FtKernelAddress_0049CA08], ebx
+    mov dword ptr [_g_raster_clip_min_y_copy], ebx
     shl ebx, 8
-    mov dword ptr [_FtKernelAddress_0049CA14], eax
-    mov dword ptr [_FtKernelAddress_0049CA18], ebx
+    mov dword ptr [_g_raster_clip_min_x_fixed8], eax
+    mov dword ptr [_g_raster_clip_min_y_fixed8], ebx
     mov dword ptr [_g_FtRendererClipMinimumXFixed], eax
     mov dword ptr [_g_FtRendererClipMinimumYFixed], ebx
     mov eax, dword ptr [esi + 18h]
     mov ebx, dword ptr [esi + 1Ch]
-    mov dword ptr [_FtKernelAddress_0049C9FC], eax
-    mov dword ptr [_FtKernelAddress_0049CA00], ebx
+    mov dword ptr [_g_raster_clip_max_x], eax
+    mov dword ptr [_g_raster_clip_max_y], ebx
     inc eax
     inc ebx
-    mov dword ptr [_FtKernelAddress_0049CA0C], eax
+    mov dword ptr [_g_raster_clip_end_x], eax
     shl eax, 8
-    mov dword ptr [_FtKernelAddress_0049CA10], ebx
+    mov dword ptr [_g_raster_clip_end_y], ebx
     mov dword ptr [_g_FtRendererClipMaximumXFixed], eax
     dec eax
     shl ebx, 8
-    mov dword ptr [_FtKernelAddress_0049CA1C], eax
+    mov dword ptr [_g_raster_clip_max_x_fixed8], eax
     mov dword ptr [_g_FtRendererClipMaximumYFixed], ebx
     dec ebx
-    mov dword ptr [_FtKernelAddress_0049CA20], ebx
-_FtKernelAddress_0044F2AD:
+    mov dword ptr [_g_raster_clip_max_y_fixed8], ebx
+_ft_raster_dispatch_next_command:
     mov esi, dword ptr [edi]
-    mov dword ptr [_FtKernelAddress_0049C9E4], esi
+    mov dword ptr [_g_raster_current_command], esi
     add edi, 4
     cmp esi, 0
-    je L0044F2C6
+    je dispatch_list_done
     mov eax, dword ptr [esi]
-    jmp dword ptr [eax*4 + _FtKernelAddress_004ABE08]
-L0044F2C6:
+    jmp dword ptr [eax*4 + _g_raster_command_handlers]
+dispatch_list_done:
     popad
     xor eax, eax
     ret
-_FtKernelAddress_0044F2CA:
+_ft_raster_dispatch_invalid_command:
     popad
     mov eax, 0FFFFFFFFh
     ret
-_FtKernelAddress_0044F2D1:
-    call _FtKernelAddress_00455778
-    jmp _FtKernelAddress_0044F2AD
-_FtKernelAddress_0044F2D8:
+_ft_raster_command_7:
+    call _ft_raster_draw_command_7
+    jmp _ft_raster_dispatch_next_command
+_ft_raster_command_17:
     push edi
     mov eax, esi
     push esi
-    call _FtKernelAddress_00452930
+    call _ft_raster_draw_command_17
     pop eax
     pop edi
-    jmp _FtKernelAddress_0044F2AD
-_FtKernelAddress_0044F2E5:
+    jmp _ft_raster_dispatch_next_command
+_ft_raster_command_textured_triangle:
     push edi
     mov eax, esi
     push esi
-    call _RasterizeTexturedTriangleByOffset452180
+    call _ft_raster_rasterize_textured_triangle
     pop eax
     pop edi
-    jmp _FtKernelAddress_0044F2AD
-_FtKernelAddress_0044F2F2:
+    jmp _ft_raster_dispatch_next_command
+_ft_raster_command_18:
     push edi
     mov eax, esi
     push esi
-    call _FtKernelAddress_00450090
+    call _ft_raster_draw_command_18
     pop eax
     pop edi
-    jmp _FtKernelAddress_0044F2AD
-_FtKernelAddress_0044F2FF:
-    call _FtKernelAddress_00454734
-    jmp _FtKernelAddress_0044F2AD
-_FtKernelAddress_0044F306:
+    jmp _ft_raster_dispatch_next_command
+_ft_raster_command_19:
+    call _ft_raster_draw_command_19
+    jmp _ft_raster_dispatch_next_command
+_ft_raster_command_software_triangle:
     push edi
     mov eax, esi
     push esi
     call _ft_raster_rasterize_software_triangle
     pop eax
     pop edi
-    jmp _FtKernelAddress_0044F2AD
+    jmp _ft_raster_dispatch_next_command
     int 3
-_FtKernelAddress_0044F314:
+_ft_raster_initialize_width_constants:
     push ecx
     mov ecx, eax
     inc ecx
@@ -499,7 +495,7 @@ _FtKernelAddress_0044F314:
     mov dword ptr [_FtKernelAddress_004AFD7C], ecx
     pop ecx
     ret
-_FtKernelAddress_0044F32B:
+_ft_raster_command_13:
     mov eax, dword ptr [esi + 4]
     mov ecx, dword ptr [esi + 10h]
     sar eax, 8
@@ -524,30 +520,30 @@ L0044F343:
     xchg ecx, eax
     DB 87h, 0DAh ; xchg edx, ebx
 L0044F36D:
-    cmp eax, dword ptr [_FtKernelAddress_0049C9F4]
+    cmp eax, dword ptr [_g_raster_clip_min_x]
     jl _FtKernelAddress_0044F5A8
 _FtKernelAddress_0044F379:
-    cmp ecx, dword ptr [_FtKernelAddress_0049C9FC]
+    cmp ecx, dword ptr [_g_raster_clip_max_x]
     jg _FtKernelAddress_0044F508
 _FtKernelAddress_0044F385:
     cmp ebx, edx
     jg L0044F3A2
-    cmp edx, dword ptr [_FtKernelAddress_0049CA00]
+    cmp edx, dword ptr [_g_raster_clip_max_y]
     jg _FtKernelAddress_0044F7B0
 _FtKernelAddress_0044F395:
-    cmp ebx, dword ptr [_FtKernelAddress_0049C9F8]
+    cmp ebx, dword ptr [_g_raster_clip_min_y]
     jge _FtKernelAddress_0044F3BA
     jmp _FtKernelAddress_0044F850
 L0044F3A2:
-    cmp ebx, dword ptr [_FtKernelAddress_0049CA00]
+    cmp ebx, dword ptr [_g_raster_clip_max_y]
     jg _FtKernelAddress_0044F6FA
 _FtKernelAddress_0044F3AE:
-    cmp edx, dword ptr [_FtKernelAddress_0049C9F8]
+    cmp edx, dword ptr [_g_raster_clip_min_y]
     jl _FtKernelAddress_0044F65A
 _FtKernelAddress_0044F3BA:
-    mov esi, dword ptr [ebx*4 + _g_FtSoftwareRasterizerScanlineOffsets]
+    mov esi, dword ptr [ebx*4 + _g_raster_scanline_offsets]
     add esi, eax
-    add esi, dword ptr [_FtKernelAddress_0049C9E8]
+    add esi, dword ptr [_g_raster_framebuffer]
     sub ecx, eax
     sub edx, ebx
     inc ecx
@@ -632,13 +628,13 @@ L0044F4BF:
     mov edx, dword ptr [_FtKernelAddress_004ABEA0]
     jmp dword ptr [ebx*4 + _FtKernelAddress_004AE784]
 _FtKernelAddress_0044F508:
-    cmp eax, dword ptr [_FtKernelAddress_0049C9FC]
-    jg _FtKernelAddress_0044F2AD
+    cmp eax, dword ptr [_g_raster_clip_max_x]
+    jg _ft_raster_dispatch_next_command
     mov dword ptr [_FtKernelAddress_004ABE8C], eax
     mov dword ptr [_FtKernelAddress_004ABE90], ebx
     mov dword ptr [_FtKernelAddress_004ABE94], ecx
     mov dword ptr [_FtKernelAddress_004ABE98], edx
-    mov edx, dword ptr [_FtKernelAddress_0049C9FC]
+    mov edx, dword ptr [_g_raster_clip_max_x]
     sub edx, dword ptr [_FtKernelAddress_004ABE8C]
     inc edx
     mov ebx, dword ptr [_FtKernelAddress_004ABE94]
@@ -654,7 +650,7 @@ _FtKernelAddress_0044F508:
     imul dword ptr [_FtKernelAddress_004ABE9C]
     add edx, dword ptr [_FtKernelAddress_004ABE90]
     mov dword ptr [_FtKernelAddress_004ABE98], edx
-    mov eax, dword ptr [_FtKernelAddress_0049C9FC]
+    mov eax, dword ptr [_g_raster_clip_max_x]
     mov dword ptr [_FtKernelAddress_004ABE94], eax
     mov eax, dword ptr [_FtKernelAddress_004ABEA4]
     shl eax, 1
@@ -666,14 +662,14 @@ _FtKernelAddress_0044F508:
     mov edx, dword ptr [_FtKernelAddress_004ABE98]
     jmp _FtKernelAddress_0044F385
 _FtKernelAddress_0044F5A8:
-    cmp ecx, dword ptr [_FtKernelAddress_0049C9F4]
-    jl _FtKernelAddress_0044F2AD
+    cmp ecx, dword ptr [_g_raster_clip_min_x]
+    jl _ft_raster_dispatch_next_command
     mov dword ptr [_FtKernelAddress_004ABE8C], eax
     mov dword ptr [_FtKernelAddress_004ABE90], ebx
     mov dword ptr [_FtKernelAddress_004ABE94], ecx
     mov dword ptr [_FtKernelAddress_004ABE98], edx
     mov edx, dword ptr [_FtKernelAddress_004ABE94]
-    sub edx, dword ptr [_FtKernelAddress_0049C9F4]
+    sub edx, dword ptr [_g_raster_clip_min_x]
     inc edx
     mov ebx, dword ptr [_FtKernelAddress_004ABE94]
     sub ebx, dword ptr [_FtKernelAddress_004ABE8C]
@@ -689,7 +685,7 @@ _FtKernelAddress_0044F5A8:
     imul dword ptr [_FtKernelAddress_004ABE9C]
     sub ebx, edx
     add dword ptr [_FtKernelAddress_004ABE90], ebx
-    mov eax, dword ptr [_FtKernelAddress_0049C9F4]
+    mov eax, dword ptr [_g_raster_clip_min_x]
     mov dword ptr [_FtKernelAddress_004ABE8C], eax
     mov ebx, dword ptr [_FtKernelAddress_004AFD88]
     add ebx, dword ptr [_FtKernelAddress_004ABEA4]
@@ -705,14 +701,14 @@ _FtKernelAddress_0044F5A8:
     mov edx, dword ptr [_FtKernelAddress_004ABE98]
     jmp _FtKernelAddress_0044F379
 _FtKernelAddress_0044F65A:
-    cmp ebx, dword ptr [_FtKernelAddress_0049C9F8]
-    jl _FtKernelAddress_0044F2AD
+    cmp ebx, dword ptr [_g_raster_clip_min_y]
+    jl _ft_raster_dispatch_next_command
     mov dword ptr [_FtKernelAddress_004ABE8C], eax
     mov dword ptr [_FtKernelAddress_004ABE90], ebx
     mov dword ptr [_FtKernelAddress_004ABE94], ecx
     mov dword ptr [_FtKernelAddress_004ABE98], edx
     mov edx, dword ptr [_FtKernelAddress_004ABE90]
-    sub edx, dword ptr [_FtKernelAddress_0049C9F8]
+    sub edx, dword ptr [_g_raster_clip_min_y]
     inc edx
     mov ebx, dword ptr [_FtKernelAddress_004ABE90]
     sub ebx, dword ptr [_FtKernelAddress_004ABE98]
@@ -727,7 +723,7 @@ _FtKernelAddress_0044F65A:
     imul dword ptr [_FtKernelAddress_004ABE9C]
     add edx, dword ptr [_FtKernelAddress_004ABE8C]
     mov dword ptr [_FtKernelAddress_004ABE94], edx
-    mov eax, dword ptr [_FtKernelAddress_0049C9F8]
+    mov eax, dword ptr [_g_raster_clip_min_y]
     mov dword ptr [_FtKernelAddress_004ABE98], eax
     mov eax, dword ptr [_FtKernelAddress_004ABEA4]
     shl eax, 1
@@ -739,13 +735,13 @@ _FtKernelAddress_0044F65A:
     mov edx, dword ptr [_FtKernelAddress_004ABE98]
     jmp _FtKernelAddress_0044F3BA
 _FtKernelAddress_0044F6FA:
-    cmp edx, dword ptr [_FtKernelAddress_0049CA00]
-    jg _FtKernelAddress_0044F2AD
+    cmp edx, dword ptr [_g_raster_clip_max_y]
+    jg _ft_raster_dispatch_next_command
     mov dword ptr [_FtKernelAddress_004ABE8C], eax
     mov dword ptr [_FtKernelAddress_004ABE90], ebx
     mov dword ptr [_FtKernelAddress_004ABE94], ecx
     mov dword ptr [_FtKernelAddress_004ABE98], edx
-    mov edx, dword ptr [_FtKernelAddress_0049CA00]
+    mov edx, dword ptr [_g_raster_clip_max_y]
     sub edx, dword ptr [_FtKernelAddress_004ABE98]
     inc edx
     mov ebx, dword ptr [_FtKernelAddress_004ABE90]
@@ -762,7 +758,7 @@ _FtKernelAddress_0044F6FA:
     neg edx
     add edx, dword ptr [_FtKernelAddress_004ABE94]
     mov dword ptr [_FtKernelAddress_004ABE8C], edx
-    mov eax, dword ptr [_FtKernelAddress_0049CA00]
+    mov eax, dword ptr [_g_raster_clip_max_y]
     mov dword ptr [_FtKernelAddress_004ABE90], eax
     mov ebx, dword ptr [_FtKernelAddress_004AFD88]
     add ebx, dword ptr [_FtKernelAddress_004ABEA4]
@@ -778,13 +774,13 @@ _FtKernelAddress_0044F6FA:
     mov edx, dword ptr [_FtKernelAddress_004ABE98]
     jmp _FtKernelAddress_0044F3AE
 _FtKernelAddress_0044F7B0:
-    cmp ebx, dword ptr [_FtKernelAddress_0049CA00]
-    jg _FtKernelAddress_0044F2AD
+    cmp ebx, dword ptr [_g_raster_clip_max_y]
+    jg _ft_raster_dispatch_next_command
     mov dword ptr [_FtKernelAddress_004ABE8C], eax
     mov dword ptr [_FtKernelAddress_004ABE90], ebx
     mov dword ptr [_FtKernelAddress_004ABE94], ecx
     mov dword ptr [_FtKernelAddress_004ABE98], edx
-    mov edx, dword ptr [_FtKernelAddress_0049CA00]
+    mov edx, dword ptr [_g_raster_clip_max_y]
     sub edx, dword ptr [_FtKernelAddress_004ABE90]
     inc edx
     mov ebx, dword ptr [_FtKernelAddress_004ABE98]
@@ -800,7 +796,7 @@ _FtKernelAddress_0044F7B0:
     imul dword ptr [_FtKernelAddress_004ABE9C]
     add edx, dword ptr [_FtKernelAddress_004ABE8C]
     mov dword ptr [_FtKernelAddress_004ABE94], edx
-    mov eax, dword ptr [_FtKernelAddress_0049CA00]
+    mov eax, dword ptr [_g_raster_clip_max_y]
     mov dword ptr [_FtKernelAddress_004ABE98], eax
     mov eax, dword ptr [_FtKernelAddress_004ABEA4]
     shl eax, 1
@@ -812,14 +808,14 @@ _FtKernelAddress_0044F7B0:
     mov edx, dword ptr [_FtKernelAddress_004ABE98]
     jmp _FtKernelAddress_0044F395
 _FtKernelAddress_0044F850:
-    cmp edx, dword ptr [_FtKernelAddress_0049C9F8]
-    jl _FtKernelAddress_0044F2AD
+    cmp edx, dword ptr [_g_raster_clip_min_y]
+    jl _ft_raster_dispatch_next_command
     mov dword ptr [_FtKernelAddress_004ABE8C], eax
     mov dword ptr [_FtKernelAddress_004ABE90], ebx
     mov dword ptr [_FtKernelAddress_004ABE94], ecx
     mov dword ptr [_FtKernelAddress_004ABE98], edx
     mov edx, dword ptr [_FtKernelAddress_004ABE98]
-    sub edx, dword ptr [_FtKernelAddress_0049C9F8]
+    sub edx, dword ptr [_g_raster_clip_min_y]
     inc edx
     mov ebx, dword ptr [_FtKernelAddress_004ABE98]
     sub ebx, dword ptr [_FtKernelAddress_004ABE90]
@@ -835,7 +831,7 @@ _FtKernelAddress_0044F850:
     neg edx
     add edx, dword ptr [_FtKernelAddress_004ABE94]
     mov dword ptr [_FtKernelAddress_004ABE8C], edx
-    mov eax, dword ptr [_FtKernelAddress_0049C9F8]
+    mov eax, dword ptr [_g_raster_clip_min_y]
     mov dword ptr [_FtKernelAddress_004ABE90], eax
     mov ebx, dword ptr [_FtKernelAddress_004AFD88]
     add ebx, dword ptr [_FtKernelAddress_004ABEA4]
@@ -860,7 +856,7 @@ L0044F90C:
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004AFD86]
-    add esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    add esi, dword ptr [_g_raster_framebuffer_pitch]
 L0044F92A:
     mov ax, word ptr [_FtKernelAddress_004AFD84]
 L0044F930:
@@ -869,13 +865,13 @@ L0044F930:
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004AFD86]
-    add esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    add esi, dword ptr [_g_raster_framebuffer_pitch]
     dec ax
     jne L0044F930
     inc esi
     dec word ptr [_FtKernelAddress_004AFD82]
     jne L0044F90C
-    jmp _FtKernelAddress_0044F2AD
+    jmp _ft_raster_dispatch_next_command
 _FtKernelAddress_0044F958:
     mov ebx, dword ptr [_FtKernelAddress_004AFD88]
 L0044F95E:
@@ -886,7 +882,7 @@ L0044F95E:
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004AFD86]
-    add esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    add esi, dword ptr [_g_raster_framebuffer_pitch]
 L0044F97C:
     mov dh, bh
     mov dl, byte ptr [esi]
@@ -896,7 +892,7 @@ L0044F97C:
     add esi, dword ptr [_FtKernelAddress_004AFD78]
     dec word ptr [_FtKernelAddress_004AFD82]
     jne L0044F95E
-    jmp _FtKernelAddress_0044F2AD
+    jmp _ft_raster_dispatch_next_command
 _FtKernelAddress_0044F99F:
     mov ebx, dword ptr [_FtKernelAddress_004AFD88]
 L0044F9A5:
@@ -907,14 +903,14 @@ L0044F9A5:
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004AFD86]
-    add esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    add esi, dword ptr [_g_raster_framebuffer_pitch]
 L0044F9C3:
     mov dh, bh
     mov dl, byte ptr [esi]
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004AFD86]
-    add esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    add esi, dword ptr [_g_raster_framebuffer_pitch]
     mov dh, bh
     mov dl, byte ptr [esi]
     mov dl, byte ptr [edx]
@@ -923,7 +919,7 @@ L0044F9C3:
     add esi, dword ptr [_FtKernelAddress_004AFD78]
     dec word ptr [_FtKernelAddress_004AFD82]
     jne L0044F9A5
-    jmp _FtKernelAddress_0044F2AD
+    jmp _ft_raster_dispatch_next_command
 _FtKernelAddress_0044F9FB:
     mov ebx, dword ptr [_FtKernelAddress_004AFD88]
 L0044FA01:
@@ -934,20 +930,20 @@ L0044FA01:
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004AFD86]
-    add esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    add esi, dword ptr [_g_raster_framebuffer_pitch]
 L0044FA1F:
     mov dh, bh
     mov dl, byte ptr [esi]
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004AFD86]
-    add esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    add esi, dword ptr [_g_raster_framebuffer_pitch]
     mov dh, bh
     mov dl, byte ptr [esi]
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004AFD86]
-    add esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    add esi, dword ptr [_g_raster_framebuffer_pitch]
     mov dh, bh
     mov dl, byte ptr [esi]
     mov dl, byte ptr [edx]
@@ -956,7 +952,7 @@ L0044FA1F:
     add esi, dword ptr [_FtKernelAddress_004AFD78]
     dec word ptr [_FtKernelAddress_004AFD82]
     jne L0044FA01
-    jmp _FtKernelAddress_0044F2AD
+    jmp _ft_raster_dispatch_next_command
 _FtKernelAddress_0044FA6C:
     mov ebx, dword ptr [_FtKernelAddress_004AFD88]
 L0044FA72:
@@ -967,26 +963,26 @@ L0044FA72:
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004AFD86]
-    add esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    add esi, dword ptr [_g_raster_framebuffer_pitch]
 L0044FA90:
     mov dh, bh
     mov dl, byte ptr [esi]
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004AFD86]
-    add esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    add esi, dword ptr [_g_raster_framebuffer_pitch]
     mov dh, bh
     mov dl, byte ptr [esi]
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004AFD86]
-    add esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    add esi, dword ptr [_g_raster_framebuffer_pitch]
     mov dh, bh
     mov dl, byte ptr [esi]
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004AFD86]
-    add esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    add esi, dword ptr [_g_raster_framebuffer_pitch]
     mov dh, bh
     mov dl, byte ptr [esi]
     mov dl, byte ptr [edx]
@@ -995,7 +991,7 @@ L0044FA90:
     add esi, dword ptr [_FtKernelAddress_004AFD78]
     dec word ptr [_FtKernelAddress_004AFD82]
     jne L0044FA72
-    jmp _FtKernelAddress_0044F2AD
+    jmp _ft_raster_dispatch_next_command
 _FtKernelAddress_0044FAF2:
     mov ebx, dword ptr [_FtKernelAddress_004AFD88]
 L0044FAF8:
@@ -1018,10 +1014,10 @@ L0044FB17:
     inc esi
     dec ax
     jne L0044FB17
-    add esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    add esi, dword ptr [_g_raster_framebuffer_pitch]
     dec word ptr [_FtKernelAddress_004AFD82]
     jne L0044FAF8
-    jmp _FtKernelAddress_0044F2AD
+    jmp _ft_raster_dispatch_next_command
 _FtKernelAddress_0044FB3F:
     mov ebx, dword ptr [_FtKernelAddress_004AFD88]
 L0044FB45:
@@ -1042,7 +1038,7 @@ L0044FB5E:
     add esi, dword ptr [_FtKernelAddress_004AFD78]
     dec word ptr [_FtKernelAddress_004AFD82]
     jne L0044FB45
-    jmp _FtKernelAddress_0044F2AD
+    jmp _ft_raster_dispatch_next_command
 _FtKernelAddress_0044FB81:
     mov ebx, dword ptr [_FtKernelAddress_004AFD88]
 L0044FB87:
@@ -1069,7 +1065,7 @@ L0044FBA0:
     add esi, dword ptr [_FtKernelAddress_004AFD78]
     dec word ptr [_FtKernelAddress_004AFD82]
     jne L0044FB87
-    jmp _FtKernelAddress_0044F2AD
+    jmp _ft_raster_dispatch_next_command
 _FtKernelAddress_0044FBD3:
     mov ebx, dword ptr [_FtKernelAddress_004AFD88]
 L0044FBD9:
@@ -1102,7 +1098,7 @@ L0044FBF2:
     add esi, dword ptr [_FtKernelAddress_004AFD78]
     dec word ptr [_FtKernelAddress_004AFD82]
     jne L0044FBD9
-    jmp _FtKernelAddress_0044F2AD
+    jmp _ft_raster_dispatch_next_command
 _FtKernelAddress_0044FC35:
     mov ebx, dword ptr [_FtKernelAddress_004AFD88]
 L0044FC3B:
@@ -1141,7 +1137,7 @@ L0044FC54:
     add esi, dword ptr [_FtKernelAddress_004AFD78]
     dec word ptr [_FtKernelAddress_004AFD82]
     jne L0044FC3B
-    jmp _FtKernelAddress_0044F2AD
+    jmp _ft_raster_dispatch_next_command
 _FtKernelAddress_0044FCA7:
     mov ebx, dword ptr [_FtKernelAddress_004AFD88]
 L0044FCAD:
@@ -1152,7 +1148,7 @@ L0044FCAD:
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004AFD86]
-    sub esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    sub esi, dword ptr [_g_raster_framebuffer_pitch]
 L0044FCCB:
     mov ax, word ptr [_FtKernelAddress_004AFD84]
 L0044FCD1:
@@ -1161,13 +1157,13 @@ L0044FCD1:
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004AFD86]
-    sub esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    sub esi, dword ptr [_g_raster_framebuffer_pitch]
     dec ax
     jne L0044FCD1
     inc esi
     dec word ptr [_FtKernelAddress_004AFD82]
     jne L0044FCAD
-    jmp _FtKernelAddress_0044F2AD
+    jmp _ft_raster_dispatch_next_command
 _FtKernelAddress_0044FCF9:
     mov ebx, dword ptr [_FtKernelAddress_004AFD88]
 L0044FCFF:
@@ -1178,7 +1174,7 @@ L0044FCFF:
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004AFD86]
-    sub esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    sub esi, dword ptr [_g_raster_framebuffer_pitch]
 L0044FD1D:
     mov dh, bh
     mov dl, byte ptr [esi]
@@ -1188,7 +1184,7 @@ L0044FD1D:
     add esi, dword ptr [_FtKernelAddress_004AFD7C]
     dec word ptr [_FtKernelAddress_004AFD82]
     jne L0044FCFF
-    jmp _FtKernelAddress_0044F2AD
+    jmp _ft_raster_dispatch_next_command
 _FtKernelAddress_0044FD40:
     mov ebx, dword ptr [_FtKernelAddress_004AFD88]
 L0044FD46:
@@ -1199,14 +1195,14 @@ L0044FD46:
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004AFD86]
-    sub esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    sub esi, dword ptr [_g_raster_framebuffer_pitch]
 L0044FD64:
     mov dh, bh
     mov dl, byte ptr [esi]
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004AFD86]
-    sub esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    sub esi, dword ptr [_g_raster_framebuffer_pitch]
     mov dh, bh
     mov dl, byte ptr [esi]
     mov dl, byte ptr [edx]
@@ -1215,7 +1211,7 @@ L0044FD64:
     add esi, dword ptr [_FtKernelAddress_004AFD7C]
     dec word ptr [_FtKernelAddress_004AFD82]
     jne L0044FD46
-    jmp _FtKernelAddress_0044F2AD
+    jmp _ft_raster_dispatch_next_command
 _FtKernelAddress_0044FD9C:
     mov ebx, dword ptr [_FtKernelAddress_004AFD88]
 L0044FDA2:
@@ -1226,20 +1222,20 @@ L0044FDA2:
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004AFD86]
-    sub esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    sub esi, dword ptr [_g_raster_framebuffer_pitch]
 L0044FDC0:
     mov dh, bh
     mov dl, byte ptr [esi]
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004AFD86]
-    sub esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    sub esi, dword ptr [_g_raster_framebuffer_pitch]
     mov dh, bh
     mov dl, byte ptr [esi]
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004AFD86]
-    sub esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    sub esi, dword ptr [_g_raster_framebuffer_pitch]
     mov dh, bh
     mov dl, byte ptr [esi]
     mov dl, byte ptr [edx]
@@ -1248,7 +1244,7 @@ L0044FDC0:
     add esi, dword ptr [_FtKernelAddress_004AFD7C]
     dec word ptr [_FtKernelAddress_004AFD82]
     jne L0044FDA2
-    jmp _FtKernelAddress_0044F2AD
+    jmp _ft_raster_dispatch_next_command
 _FtKernelAddress_0044FE0D:
     mov ebx, dword ptr [_FtKernelAddress_004AFD88]
 L0044FE13:
@@ -1259,26 +1255,26 @@ L0044FE13:
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004AFD86]
-    sub esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    sub esi, dword ptr [_g_raster_framebuffer_pitch]
 L0044FE31:
     mov dh, bh
     mov dl, byte ptr [esi]
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004AFD86]
-    sub esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    sub esi, dword ptr [_g_raster_framebuffer_pitch]
     mov dh, bh
     mov dl, byte ptr [esi]
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004AFD86]
-    sub esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    sub esi, dword ptr [_g_raster_framebuffer_pitch]
     mov dh, bh
     mov dl, byte ptr [esi]
     mov dl, byte ptr [edx]
     mov byte ptr [esi], dl
     add bx, word ptr [_FtKernelAddress_004AFD86]
-    sub esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    sub esi, dword ptr [_g_raster_framebuffer_pitch]
     mov dh, bh
     mov dl, byte ptr [esi]
     mov dl, byte ptr [edx]
@@ -1287,7 +1283,7 @@ L0044FE31:
     add esi, dword ptr [_FtKernelAddress_004AFD7C]
     dec word ptr [_FtKernelAddress_004AFD82]
     jne L0044FE13
-    jmp _FtKernelAddress_0044F2AD
+    jmp _ft_raster_dispatch_next_command
 _FtKernelAddress_0044FE93:
     mov ebx, dword ptr [_FtKernelAddress_004AFD88]
 L0044FE99:
@@ -1310,10 +1306,10 @@ L0044FEB8:
     inc esi
     dec ax
     jne L0044FEB8
-    sub esi, dword ptr [_g_FtKernelScalar_0049CA34]
+    sub esi, dword ptr [_g_raster_framebuffer_pitch]
     dec word ptr [_FtKernelAddress_004AFD82]
     jne L0044FE99
-    jmp _FtKernelAddress_0044F2AD
+    jmp _ft_raster_dispatch_next_command
 _FtKernelAddress_0044FEE0:
     mov ebx, dword ptr [_FtKernelAddress_004AFD88]
 L0044FEE6:
@@ -1334,7 +1330,7 @@ L0044FEFF:
     add esi, dword ptr [_FtKernelAddress_004AFD7C]
     dec word ptr [_FtKernelAddress_004AFD82]
     jne L0044FEE6
-    jmp _FtKernelAddress_0044F2AD
+    jmp _ft_raster_dispatch_next_command
 _FtKernelAddress_0044FF22:
     mov ebx, dword ptr [_FtKernelAddress_004AFD88]
 L0044FF28:
@@ -1361,7 +1357,7 @@ L0044FF41:
     add esi, dword ptr [_FtKernelAddress_004AFD7C]
     dec word ptr [_FtKernelAddress_004AFD82]
     jne L0044FF28
-    jmp _FtKernelAddress_0044F2AD
+    jmp _ft_raster_dispatch_next_command
 _FtKernelAddress_0044FF74:
     mov ebx, dword ptr [_FtKernelAddress_004AFD88]
 L0044FF7A:
@@ -1394,7 +1390,7 @@ L0044FF93:
     add esi, dword ptr [_FtKernelAddress_004AFD7C]
     dec word ptr [_FtKernelAddress_004AFD82]
     jne L0044FF7A
-    jmp _FtKernelAddress_0044F2AD
+    jmp _ft_raster_dispatch_next_command
 _FtKernelAddress_0044FFD6:
     mov ebx, dword ptr [_FtKernelAddress_004AFD88]
 L0044FFDC:
@@ -1433,44 +1429,44 @@ L0044FFF5:
     add esi, dword ptr [_FtKernelAddress_004AFD7C]
     dec word ptr [_FtKernelAddress_004AFD82]
     jne L0044FFDC
-    jmp _FtKernelAddress_0044F2AD
+    jmp _ft_raster_dispatch_next_command
 _TEXT ENDS
 ; The .data contribution starts at 0x0049C9DC: DWORD-aligned, so the
 ; segments are declared here (.model flat predefines them PARA-aligned).
 _DATA SEGMENT DWORD PUBLIC FLAT 'DATA'
-_FtKernelAddress_0049C9DC LABEL BYTE
+_g_raster_command_state LABEL BYTE
     DB 00h, 00h, 00h, 00h
-_FtKernelAddress_0049C9E0 LABEL BYTE
+_g_raster_command_cursor LABEL BYTE
     DB 00h, 00h, 00h, 00h
-_FtKernelAddress_0049C9E4 LABEL BYTE
+_g_raster_current_command LABEL BYTE
     DB 00h, 00h, 00h, 00h
-_FtKernelAddress_0049C9E8 LABEL BYTE
+_g_raster_framebuffer LABEL BYTE
     DB 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h
-_FtKernelAddress_0049C9F0 LABEL BYTE
+_g_raster_shade_table LABEL BYTE
     DB 00h, 00h, 00h, 00h
-_FtKernelAddress_0049C9F4 LABEL BYTE
+_g_raster_clip_min_x LABEL BYTE
     DB 00h, 00h, 00h, 00h
-_FtKernelAddress_0049C9F8 LABEL BYTE
+_g_raster_clip_min_y LABEL BYTE
     DB 00h, 00h, 00h, 00h
-_FtKernelAddress_0049C9FC LABEL BYTE
+_g_raster_clip_max_x LABEL BYTE
     DB 00h, 00h, 00h, 00h
-_FtKernelAddress_0049CA00 LABEL BYTE
+_g_raster_clip_max_y LABEL BYTE
     DB 00h, 00h, 00h, 00h
-_FtKernelAddress_0049CA04 LABEL BYTE
+_g_raster_clip_min_x_copy LABEL BYTE
     DB 00h, 00h, 00h, 00h
-_FtKernelAddress_0049CA08 LABEL BYTE
+_g_raster_clip_min_y_copy LABEL BYTE
     DB 00h, 00h, 00h, 00h
-_FtKernelAddress_0049CA0C LABEL BYTE
+_g_raster_clip_end_x LABEL BYTE
     DB 00h, 00h, 00h, 00h
-_FtKernelAddress_0049CA10 LABEL BYTE
+_g_raster_clip_end_y LABEL BYTE
     DB 00h, 00h, 00h, 00h
-_FtKernelAddress_0049CA14 LABEL BYTE
+_g_raster_clip_min_x_fixed8 LABEL BYTE
     DB 00h, 00h, 00h, 00h
-_FtKernelAddress_0049CA18 LABEL BYTE
+_g_raster_clip_min_y_fixed8 LABEL BYTE
     DB 00h, 00h, 00h, 00h
-_FtKernelAddress_0049CA1C LABEL BYTE
+_g_raster_clip_max_x_fixed8 LABEL BYTE
     DB 00h, 00h, 00h, 00h
-_FtKernelAddress_0049CA20 LABEL BYTE
+_g_raster_clip_max_y_fixed8 LABEL BYTE
     DB 00h, 00h, 00h, 00h
 ; 0x0049CA24-0x004ABE07: data read by the C files under these names
 _g_FtRendererClipMinimumXFixed LABEL BYTE
@@ -1482,48 +1478,48 @@ _g_FtRendererClipMaximumXFixed LABEL BYTE
     DB 000h, 000h, 000h, 000h
 _g_FtRendererClipMaximumYFixed LABEL BYTE
     DB 000h, 000h, 000h, 000h
-_g_FtKernelScalar_0049CA34 LABEL BYTE
+_g_raster_framebuffer_pitch LABEL BYTE
     DB 000h, 000h, 000h, 000h
-_g_FtSoftwareRasterizerHeight LABEL BYTE
+_g_raster_framebuffer_height LABEL BYTE
     DB 000h, 000h, 000h, 000h
-_g_FtSoftwareRasterizerScanlineOffsets LABEL BYTE
+_g_raster_scanline_offsets LABEL BYTE
     DB 2404 DUP (0h)
-_g_FtSoftwareRasterizerReciprocalTable LABEL BYTE
+_g_raster_reciprocal_table LABEL BYTE
     DB 60008 DUP (0h)
-_FtKernelAddress_004ABE08 LABEL BYTE
-    DD _FtKernelAddress_00454678
-    DD _FtKernelAddress_00450760
-    DD _FtKernelAddress_004538C0
-    DD _FtKernelAddress_0044F2CA
-    DD _FtKernelAddress_0044F2CA
-    DD _FtKernelAddress_0044F2CA
-    DD _FtKernelAddress_0044F2CA
-    DD _FtKernelAddress_0044F2D1
-    DD _FtKernelAddress_0044F2CA
-    DD _FtKernelAddress_0044F2CA
-    DD _FtKernelAddress_0044F2CA
-    DD _FtKernelAddress_00451877
-    DD _FtKernelAddress_00454AD3
-    DD _FtKernelAddress_0044F32B
-    DD _FtKernelAddress_0044F2CA
-    DD _FtKernelAddress_004507C3
-    DD _FtKernelAddress_00452FFB
-    DD _FtKernelAddress_0044F2D8
-    DD _FtKernelAddress_0044F2F2
-    DD _FtKernelAddress_0044F2FF
-    DD _FtKernelAddress_0044F306
-    DD _FtKernelAddress_0044F306
-    DD _FtKernelAddress_0044F2E5
-_FtKernelAddress_004ABE64 LABEL BYTE
-    DD _FtSoftwareTriangleRasterizerBlock451860
-    DD _FtKernelAddress_00454ABC
-    DD _FtKernelAddress_004507B4
-    DD _FtKernelAddress_00452FEC
+_g_raster_command_handlers LABEL BYTE
+    DD _ft_raster_command_0
+    DD _ft_raster_command_1
+    DD _ft_raster_command_2
+    DD _ft_raster_dispatch_invalid_command
+    DD _ft_raster_dispatch_invalid_command
+    DD _ft_raster_dispatch_invalid_command
+    DD _ft_raster_dispatch_invalid_command
+    DD _ft_raster_command_7
+    DD _ft_raster_dispatch_invalid_command
+    DD _ft_raster_dispatch_invalid_command
+    DD _ft_raster_dispatch_invalid_command
+    DD _ft_raster_command_11
+    DD _ft_raster_command_12
+    DD _ft_raster_command_13
+    DD _ft_raster_dispatch_invalid_command
+    DD _ft_raster_command_15
+    DD _ft_raster_command_16
+    DD _ft_raster_command_17
+    DD _ft_raster_command_18
+    DD _ft_raster_command_19
+    DD _ft_raster_command_software_triangle
+    DD _ft_raster_command_software_triangle
+    DD _ft_raster_command_textured_triangle
+_g_raster_initialization_callbacks LABEL BYTE
+    DD _ft_raster_initialize_triangle_block
+    DD _ft_raster_initialize_textured_span_block
+    DD _ft_raster_initialize_dispatch_entries
+    DD _ft_raster_initialize_dispatch_block
     DD _ft_raster_initialize_software_rasterizer_scratch_buffers
     DD _ft_raster_initialize_software_rasterizer_scratch_buffers_and_branch_tables
-    DD _InitializeSoftwareRasterizerScratchBuffersByOffset452140
-    DD _FtKernelAddress_0044F314
-    DD _FtKernelAddress_00453D63
+    DD _ft_raster_initialize_textured_triangle_edge_rows
+    DD _ft_raster_initialize_width_constants
+    DD _ft_raster_initialize_triangle_scan
     DB 00h, 00h, 00h, 00h
 _FtKernelAddress_004ABE8C LABEL BYTE
     DB 00h, 00h, 00h, 00h
@@ -9671,8 +9667,8 @@ _FtKernelAddress_004B3CD8 LABEL BYTE
 _FtKernelAddress_004B3CDA LABEL BYTE
     DB 00h, 00h
 ; 0x004B3CDC-0x004B3CDF: data read by the C files under these names
-_g_FtSoftwareRasterizerScratchInitialized LABEL BYTE
-_g_FtSoftwareRasterizerScratchInitialized LABEL BYTE
+_g_raster_edge_rows_allocated LABEL BYTE
+_g_raster_edge_rows_allocated LABEL BYTE
     DB 000h, 000h, 000h, 000h
 _FtKernelAddress_004B3CE0 LABEL BYTE
     DB 00h, 00h, 00h, 00h
@@ -13860,41 +13856,41 @@ _FtKernelAddress_004BA460 LABEL BYTE
     DB 280 DUP (0h)
 _FtKernelAddress_004BA578 LABEL BYTE
     DB 00h, 00h, 00h, 00h
-_FtKernelAddress_004BA57C LABEL BYTE
+_g_raster_triangle_a_x LABEL BYTE
     DB 00h, 00h, 00h, 00h
-_FtKernelAddress_004BA580 LABEL BYTE
+_g_raster_triangle_a_y LABEL BYTE
     DB 00h, 00h, 00h, 00h
-_FtKernelAddress_004BA584 LABEL BYTE
+_g_raster_triangle_b_x LABEL BYTE
     DB 00h, 00h, 00h, 00h
-_FtKernelAddress_004BA588 LABEL BYTE
+_g_raster_triangle_b_y LABEL BYTE
     DB 00h, 00h, 00h, 00h
-_FtKernelAddress_004BA58C LABEL BYTE
+_g_raster_triangle_c_x LABEL BYTE
     DB 00h, 00h, 00h, 00h
-_FtKernelAddress_004BA590 LABEL BYTE
+_g_raster_triangle_c_y LABEL BYTE
     DB 00h, 00h, 00h, 00h
-_FtKernelAddress_004BA594 LABEL BYTE
+_g_raster_triangle_a_u LABEL BYTE
     DB 00h, 00h, 00h, 00h
-_FtKernelAddress_004BA598 LABEL BYTE
+_g_raster_triangle_a_v LABEL BYTE
     DB 00h, 00h, 00h, 00h
-_FtKernelAddress_004BA59C LABEL BYTE
+_g_raster_triangle_b_u LABEL BYTE
     DB 00h, 00h, 00h, 00h
-_FtKernelAddress_004BA5A0 LABEL BYTE
+_g_raster_triangle_b_v LABEL BYTE
     DB 00h, 00h, 00h, 00h
-_FtKernelAddress_004BA5A4 LABEL BYTE
+_g_raster_triangle_c_u LABEL BYTE
     DB 00h, 00h, 00h, 00h
-_FtKernelAddress_004BA5A8 LABEL BYTE
+_g_raster_triangle_c_v LABEL BYTE
     DB 00h, 00h, 00h, 00h
 _FtKernelAddress_004BA5AC LABEL BYTE
     DB 00h, 00h, 00h, 00h
 _FtKernelAddress_004BA5B0 LABEL BYTE
     DB 00h, 00h, 00h, 00h
-_FtKernelAddress_004BA5B4 LABEL BYTE
+_g_raster_triangle_texture LABEL BYTE
     DB 00h, 00h, 00h, 00h
 _FtKernelAddress_004BA5B8 LABEL BYTE
     DB 00h, 00h, 00h, 00h
 _FtKernelAddress_004BA5BC LABEL BYTE
     DB 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h
-_FtKernelAddress_004BA5C8 LABEL BYTE
+_g_raster_triangle_middle_span LABEL BYTE
     DB 00h, 00h, 00h, 00h
 _FtKernelAddress_004BA5CC LABEL BYTE
     DB 00h, 00h, 00h, 00h

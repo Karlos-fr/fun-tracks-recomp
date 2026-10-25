@@ -96,18 +96,18 @@ long g_keyboard_repeat_deadlines[256];
 long g_direct_input_last_poll_milliseconds;
 /* Origine : 0x0050DE18 g_FtKeyboardTextRing. */
 uint8_t g_keyboard_text_ring[65];
-// GLOBAL: FUNWIN 0x0050E67C
-uint32_t g_FtDirectInputTimerContextByOffset50E67C;
-// GLOBAL: FUNWIN 0x0050DF64
-uint32_t g_FtDirectInputValueByOffset50DF64;
-// GLOBAL: FUNWIN 0x0050E274
-uint32_t g_FtDirectInputValueByOffset50E274;
+/* Origine : 0x0050E67C g_FtDirectInputTimerContextByOffset50E67C. */
+uint32_t g_direct_input_timer_period_ms;
+/* Origine : 0x0050DF64 g_FtDirectInputValueByOffset50DF64. */
+uint32_t g_keyboard_repeat_delay_ms;
+/* Origine : 0x0050E274 g_FtDirectInputValueByOffset50E274. */
+uint32_t g_keyboard_repeat_interval_ms;
 
 /* Origine : 0x00455BE0 ResetDirectInputState. */
 int ft_platform_reset_direct_input_state(void)
 {
-    g_FtKeyboardEventHookByOffset50DE14 = 0;
-    g_FtInputPollHookByOffset50E678 = 0;
+    g_keyboard_event_hook = 0;
+    g_direct_input_timer_poll_hook = 0;
     return 0;
 }
 
@@ -125,14 +125,14 @@ uint8_t g_keyboard_code_to_text[84] =
     "\377\377" "\\ZXCVBNM,./" "\377*\377 "
     "\377\377\377\377\377\377\377\377\377\377\377\377\377" "789-456+1230.";
 
-// GLOBAL: FUNWIN 0x0050E678
-FtCodePtr32 g_FtInputPollHookByOffset50E678;
+/* Origine : 0x0050E678 g_FtInputPollHookByOffset50E678. */
+FtCodePtr32 g_direct_input_timer_poll_hook;
 
 /* Origine : 0x0050DE10 g_FtKeyboardTextRingCursor. */
 FtAddress32 g_keyboard_text_ring_cursor;
 
-// GLOBAL: FUNWIN 0x0050DE14
-FtCodePtr32 g_FtKeyboardEventHookByOffset50DE14;
+/* Origine : 0x0050DE14 g_FtKeyboardEventHookByOffset50DE14. */
+FtCodePtr32 g_keyboard_event_hook;
 
 /* Origine : 0x00455BF0 InitializeDirectInput. */
 long ft_platform_initialize_direct_input(unsigned long repeat_delay, unsigned long repeat_interval)
@@ -178,8 +178,8 @@ long ft_platform_initialize_direct_input(unsigned long repeat_delay, unsigned lo
         g_keyboard_repeat_deadlines[index] = 0;
         g_keyboard_transition_latched[index] = 0;
     }
-    g_FtDirectInputValueByOffset50DF64 = repeat_delay;
-    g_FtDirectInputValueByOffset50E274 = repeat_interval;
+    g_keyboard_repeat_delay_ms = repeat_delay;
+    g_keyboard_repeat_interval_ms = repeat_interval;
     g_direct_input_last_poll_milliseconds = g_application_clock_milliseconds;
     g_direct_input_timer_mode_enabled = 0;
     g_direct_input_timer_event_id = 0;
@@ -231,9 +231,9 @@ long ft_platform_initialize_direct_input_with_timer(unsigned long timer_period,
         g_keyboard_transition_latched[index] = 0;
         g_keyboard_repeat_deadlines[index] = 0;
     }
-    g_FtDirectInputValueByOffset50DF64 = repeat_delay;
-    g_FtDirectInputValueByOffset50E274 = repeat_interval;
-    g_FtDirectInputTimerContextByOffset50E67C = timer_period;
+    g_keyboard_repeat_delay_ms = repeat_delay;
+    g_keyboard_repeat_interval_ms = repeat_interval;
+    g_direct_input_timer_period_ms = timer_period;
     g_direct_input_last_poll_milliseconds = g_application_clock_milliseconds;
     g_direct_input_timer_mode_enabled = 1;
     g_direct_input_timer_event_id = timeSetEvent(
@@ -284,15 +284,15 @@ long ft_platform_reinitialize_direct_input(void)
 {
     if (g_direct_input_timer_mode_enabled != 0) {
         ft_platform_initialize_direct_input_with_timer(
-            g_FtDirectInputTimerContextByOffset50E67C,
-            g_FtDirectInputValueByOffset50DF64,
-            g_FtDirectInputValueByOffset50E274);
+            g_direct_input_timer_period_ms,
+            g_keyboard_repeat_delay_ms,
+            g_keyboard_repeat_interval_ms);
         return 1;
     }
 
     ft_platform_initialize_direct_input(
-        g_FtDirectInputValueByOffset50DF64,
-        g_FtDirectInputValueByOffset50E274);
+        g_keyboard_repeat_delay_ms,
+        g_keyboard_repeat_interval_ms);
     return 1;
 }
 
@@ -338,12 +338,12 @@ void ft_platform_poll_direct_input_events(void)
         if (g_keyboard_key_states[index] == 1) {
             repeat_time = *repeat_deadline - g_direct_input_last_poll_milliseconds +
                           g_application_clock_milliseconds;
-            repeat_threshold = (long)g_FtDirectInputValueByOffset50DF64 +
-                               (long)g_FtDirectInputValueByOffset50E274;
+            repeat_threshold = (long)g_keyboard_repeat_delay_ms +
+                               (long)g_keyboard_repeat_interval_ms;
             *repeat_deadline = repeat_time;
             if (repeat_threshold <= repeat_time) {
                 g_input_repeat_state_bytes[index] = 1;
-                *repeat_deadline = repeat_time - (long)g_FtDirectInputValueByOffset50E274;
+                *repeat_deadline = repeat_time - (long)g_keyboard_repeat_interval_ms;
             }
         }
         ++index;
@@ -420,7 +420,7 @@ void ft_platform_dispatch_keyboard_event_hook(unsigned long pressed, unsigned lo
 {
     FtKeyboardEventHook hook;
 
-    hook = (FtKeyboardEventHook)g_FtKeyboardEventHookByOffset50DE14;
+    hook = (FtKeyboardEventHook)g_keyboard_event_hook;
     if (hook != 0) {
         hook(pressed, key_code);
     }
@@ -468,7 +468,7 @@ void FT_STDCALL ft_platform_poll_direct_input_events_timer_callback(
     FtInputPollHook hook;
 
     ft_platform_poll_direct_input_events();
-    hook = (FtInputPollHook)g_FtInputPollHookByOffset50E678;
+    hook = (FtInputPollHook)g_direct_input_timer_poll_hook;
     if (hook != 0) {
         hook();
     }

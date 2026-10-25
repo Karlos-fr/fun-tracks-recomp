@@ -8,44 +8,39 @@
 .586
 .387
 OPTION CASEMAP:NONE
-PUBLIC _g_FtRasterizerSampleCarryByOffset4BAEF4
-PUBLIC _g_FtRasterizerSampleStepByOffset4BAEF8
-PUBLIC _g_FtRasterizerSampleSourceByOffset4BAEFC
+PUBLIC _g_render_sample_span_carry
+PUBLIC _g_render_sample_span_step
+PUBLIC _g_render_sample_span_source
 PUBLIC _g_FtRasterizerBlendedSpanEdgeByte
 PUBLIC _DrawSoftwareRasterizerBlendedSampleSpanRegisterKernel
 PUBLIC _DrawSoftwareRasterizerSampleSpanRegisterKernel
-PUBLIC _FtKernelAddress_00468160
-PUBLIC _FtKernelAddress_00468180
-PUBLIC _FtKernelAddress_004681F6
 PUBLIC _FtRuntimeConfigureSoftwareRasterizerSamplingKernel
 _TEXT SEGMENT DWORD PUBLIC FLAT 'CODE'
 ASSUME CS:FLAT, DS:FLAT, ES:FLAT, SS:FLAT
 _FtRuntimeConfigureSoftwareRasterizerSamplingKernel:
-_FtKernelAddress_00468160:
     neg eax
     neg ebx
     shr eax, 8
-    mov dword ptr [_g_FtRasterizerSampleSourceByOffset4BAEFC], ecx
+    mov dword ptr [_g_render_sample_span_source], ecx
     ror ebx, 10h
-    mov byte ptr [_g_FtRasterizerSampleCarryByOffset4BAEF4], bl
+    mov byte ptr [_g_render_sample_span_carry], bl
     mov bx, ax
-    mov dword ptr [_g_FtRasterizerSampleStepByOffset4BAEF8], ebx
+    mov dword ptr [_g_render_sample_span_step], ebx
     ret
 _DrawSoftwareRasterizerBlendedSampleSpanRegisterKernel:
-_FtKernelAddress_00468180:
     push ebp
     mov ebp, ebx
-    mov ebx, dword ptr [_g_FtRasterizerSampleSourceByOffset4BAEFC]
+    mov ebx, dword ptr [_g_render_sample_span_source]
     mov bl, byte ptr [eax + 4]
     mov bh, byte ptr [eax]
     mov dh, byte ptr [ebx]
     mov byte ptr [_g_FtRasterizerBlendedSpanEdgeByte], dh
     mov bx, bp
-    mov dl, byte ptr [_g_FtRasterizerSampleCarryByOffset4BAEF4]
-    mov ebp, dword ptr [_g_FtRasterizerSampleStepByOffset4BAEF8]
+    mov dl, byte ptr [_g_render_sample_span_carry]
+    mov ebp, dword ptr [_g_render_sample_span_step]
     sub esi, 4
-    js L004681D4
-L004681AA:
+    js blended_sample_tail
+blended_sample_quad_loop:
     add ecx, ebp
     mov bh, ch
     adc bl, dl
@@ -65,37 +60,36 @@ L004681AA:
     mov al, byte ptr [ebx]
     mov dword ptr [edi + esi], eax
     sub esi, 4
-    jns L004681AA
-L004681D4:
+    jns blended_sample_quad_loop
+blended_sample_tail:
     add esi, 3
-    js L004681E7
-L004681D9:
+    js blended_sample_edge_pixel
+blended_sample_pixel_loop:
     add ecx, ebp
     mov bh, ch
     adc bl, dl
     mov al, byte ptr [ebx]
     mov byte ptr [edi + esi], al
     dec esi
-    jns L004681D9
-L004681E7:
+    jns blended_sample_pixel_loop
+blended_sample_edge_pixel:
     cmp esi, -1
-    js L004681F4
+    js blended_sample_done
     mov al, byte ptr [_g_FtRasterizerBlendedSpanEdgeByte]
     mov byte ptr [edi + esi], al
-L004681F4:
+blended_sample_done:
     pop ebp
     ret
 _DrawSoftwareRasterizerSampleSpanRegisterKernel:
-_FtKernelAddress_004681F6:
     push ebp
     mov ebp, ebx
-    mov ebx, dword ptr [_g_FtRasterizerSampleSourceByOffset4BAEFC]
+    mov ebx, dword ptr [_g_render_sample_span_source]
     mov bx, bp
-    mov dl, byte ptr [_g_FtRasterizerSampleCarryByOffset4BAEF4]
-    mov ebp, dword ptr [_g_FtRasterizerSampleStepByOffset4BAEF8]
+    mov dl, byte ptr [_g_render_sample_span_carry]
+    mov ebp, dword ptr [_g_render_sample_span_step]
     sub esi, 4
-    js L0046823D
-L00468213:
+    js sample_tail
+sample_quad_loop:
     add ecx, ebp
     mov bh, ch
     adc bl, dl
@@ -115,19 +109,19 @@ L00468213:
     mov al, byte ptr [ebx]
     mov dword ptr [edi + esi], eax
     sub esi, 4
-    jns L00468213
-L0046823D:
+    jns sample_quad_loop
+sample_tail:
     add esi, 3
-    js L00468250
-L00468242:
+    js sample_done
+sample_pixel_loop:
     add ecx, ebp
     mov bh, ch
     adc bl, dl
     mov al, byte ptr [ebx]
     mov byte ptr [edi + esi], al
     dec esi
-    jns L00468242
-L00468250:
+    jns sample_pixel_loop
+sample_done:
     pop ebp
     ret
     add ecx, eax
@@ -165,12 +159,12 @@ L00468250:
 _TEXT ENDS
 ; 0x004BAEF4-0x004BAF0B: the module's .data (original bytes)
 _DATA SEGMENT DWORD PUBLIC FLAT 'DATA'
-_g_FtRasterizerSampleCarryByOffset4BAEF4 LABEL BYTE
-_g_FtRasterizerSampleCarryByOffset4BAEF4 LABEL BYTE
+_g_render_sample_span_carry LABEL BYTE
+_g_render_sample_span_carry LABEL BYTE
     DB 000h, 000h, 000h, 000h
-_g_FtRasterizerSampleStepByOffset4BAEF8 LABEL BYTE
+_g_render_sample_span_step LABEL BYTE
     DB 000h, 000h, 000h, 000h
-_g_FtRasterizerSampleSourceByOffset4BAEFC LABEL BYTE
+_g_render_sample_span_source LABEL BYTE
     DB 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h
 _g_FtRasterizerBlendedSpanEdgeByte LABEL BYTE
     DB 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h

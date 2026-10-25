@@ -3,40 +3,6 @@
 
 #include "base_types.h"
 
-/* Proven absolute dispatch slots used by the original x86 binary. */
-enum {
-    FT_GFX_SLOT_REGISTER_BASE      = 0x0050EB68u,
-    FT_GFX_SLOT_INITIALIZE         = 0x0050EB6Cu,
-    FT_GFX_SLOT_PALETTE_OR_UPLOAD = 0x0050EB98u,
-    FT_GFX_SLOT_RESTORE_SURFACES  = 0x0050EB9Cu,
-
-    /* Extended renderer dispatch region beginning immediately after DirectDraw. */
-    FT_SWRENDER_SLOT_BASE          = 0x0050EBA0u,
-    FT_SWRENDER_SLOT_POST_INIT     = 0x0050EBA0u,
-    FT_SWRENDER_SLOT_04            = 0x0050EBA4u,
-    FT_SWRENDER_SLOT_08            = 0x0050EBA8u,
-    FT_SWRENDER_SLOT_0C            = 0x0050EBACu,
-    FT_SWRENDER_SLOT_CONFIG_TARGET = 0x0050EBB0u,
-    FT_SWRENDER_SLOT_14            = 0x0050EBB4u,
-    FT_SWRENDER_SLOT_18            = 0x0050EBB8u,
-    FT_SWRENDER_SLOT_1C            = 0x0050EBBCu,
-    FT_SWRENDER_SLOT_20            = 0x0050EBC0u,
-    FT_SWRENDER_SLOT_24            = 0x0050EBC4u,
-    FT_SWRENDER_SLOT_28            = 0x0050EBC8u,
-    FT_SWRENDER_SLOT_2C            = 0x0050EBCCu,
-    FT_SWRENDER_SLOT_30            = 0x0050EBD0u,
-    FT_SWRENDER_SLOT_34            = 0x0050EBD4u,
-    FT_SWRENDER_SLOT_38            = 0x0050EBD8u,
-    FT_SWRENDER_SLOT_3C            = 0x0050EBDCu,
-    FT_SWRENDER_SLOT_40            = 0x0050EBE0u,
-    FT_SWRENDER_SLOT_44            = 0x0050EBE4u,
-    FT_SWRENDER_SLOT_48            = 0x0050EBE8u,
-    FT_SWRENDER_SLOT_4C            = 0x0050EBECu,
-
-    /* Compatibility name retained for the initial backend reconstruction. */
-    FT_GFX_SLOT_POST_INITIALIZE    = FT_SWRENDER_SLOT_POST_INIT
-};
-
 /*
  * 0x0045B7C0 writes 14 consecutive 32-bit callback addresses from
  * 0x0050EB68 through 0x0050EB9C.
@@ -87,5 +53,48 @@ typedef struct FtSoftwareRendererDispatch20 {
     FtCodePtr32 slot_4c;              /* +0x4C / EC -> 0x00457240 */
 } FtSoftwareRendererDispatch20;
 
+
+/** Réserve d'une surface DirectDraw (champ pool de FtGraphicsSurfaceRecord). */
+typedef enum FtGraphicsSurfacePool {
+    FT_GRAPHICS_SURFACE_POOL_PRIMARY = 0,       /**< La surface primaire (l'écran). */
+    FT_GRAPHICS_SURFACE_POOL_BACK_BUFFER = 1,   /**< Tampon arrière d'une chaîne de bascule. */
+    FT_GRAPHICS_SURFACE_POOL_OFFSCREEN = 2      /**< Surface hors écran. */
+} FtGraphicsSurfacePool;
+
+/** Une surface DirectDraw suivie par le moteur, enregistrement d'origine de 48 octets. */
+typedef struct FtGraphicsSurfaceRecord {
+    int32_t active;                 /**< 1 si la surface existe. */
+    int32_t restore_pending;        /**< 1 après création ou restauration (contenu à redessiner). */
+    int32_t locked;                 /**< 1 pendant un Lock. */
+    int32_t lock_mode;              /**< 0 libre, 1 lecture, 2 lecture-écriture, 3 écriture. */
+    FtAddress32 lock_address;       /**< Pixels rendus par Lock en mode 1 ou 2, sinon 0. */
+    FtAddress32 pixels;             /**< Pixels accessibles en écriture (mode 2 ou 3), sinon 0. */
+    int32_t pitch_bytes;            /**< lPitch rendu par Lock : octets d'une ligne. */
+    int32_t width;                  /**< Largeur en pixels. */
+    int32_t height;                 /**< Hauteur en pixels. */
+    int32_t color_depth;            /**< Bits par pixel. */
+    uint32_t pool;                  /**< FtGraphicsSurfacePool. */
+    FtAddress32 surface;            /**< +0x2C : IDirectDrawSurface. */
+} FtGraphicsSurfaceRecord;
+
+/** Nombre maximal de tampons arrière et de surfaces hors écran. */
+#define FT_GRAPHICS_MAX_BACK_BUFFERS 5
+#define FT_GRAPHICS_MAX_OFFSCREEN_SURFACES 20
+
+/**
+ * Toutes les surfaces du moteur, un seul bloc à l'origine : les boucles passent d'une réserve à
+ * la suivante (adresses 0x0050E688, 0x0050E778 et 0x0050E7A8).
+ */
+typedef struct FtGraphicsSurfaceRecords {
+    FtGraphicsSurfaceRecord back_buffers[FT_GRAPHICS_MAX_BACK_BUFFERS];
+    FtGraphicsSurfaceRecord primary;
+    FtGraphicsSurfaceRecord offscreen[FT_GRAPHICS_MAX_OFFSCREEN_SURFACES];
+} FtGraphicsSurfaceRecords;
+
+typedef char FtGraphicsSurfaceRecordSizeCheck[sizeof(FtGraphicsSurfaceRecord) == 48 ? 1 : -1];
+typedef char FtGraphicsSurfaceRecordsSizeCheck[sizeof(FtGraphicsSurfaceRecords) == 1248 ? 1 : -1];
+
+/** Surfaces DirectDraw du moteur. Origine : 0x0050E688. */
+extern FtGraphicsSurfaceRecords g_graphics_surface_records;
 
 #endif /* FUNTRACKS_GRAPHICS_H */

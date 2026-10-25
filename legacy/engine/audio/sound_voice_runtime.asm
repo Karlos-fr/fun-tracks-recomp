@@ -9,16 +9,14 @@
 .387
 OPTION CASEMAP:NONE
 PUBLIC _g_FtSoundVoiceKernelWorkspace
-PUBLIC _FtKernelAddress_00469018
-PUBLIC _FtKernelAddress_0046904A
-PUBLIC _FtKernelAddress_0046910E
-PUBLIC _FtKernelAddress_00469165
-PUBLIC _FtKernelAddress_00469202
+PUBLIC _ft_audio_mix_voice_segment
+PUBLIC _ft_audio_mix_voice_run
+PUBLIC _ft_audio_mix_voice_sample_pairs
+PUBLIC _ft_audio_mix_voice_last_sample
 PUBLIC _MixSoundVoiceRegisterKernel
 _TEXT SEGMENT DWORD PUBLIC FLAT 'CODE'
 ASSUME CS:FLAT, DS:FLAT, ES:FLAT, SS:FLAT
 _MixSoundVoiceRegisterKernel:
-_FtKernelAddress_00469018:
     mov dword ptr [_g_FtSoundVoiceKernelWorkspace], eax
     mov dword ptr [_g_FtSoundVoiceKernelWorkspace+4], ebx
     mov dword ptr [_g_FtSoundVoiceKernelWorkspace+8], esi
@@ -32,24 +30,24 @@ _FtKernelAddress_00469018:
     div ebx
     and eax, 0FFFFFFF0h
     mov dword ptr [_g_FtSoundVoiceKernelWorkspace+24], eax
-_FtKernelAddress_0046904A:
+_ft_audio_mix_voice_segment:
     cmp dword ptr [esi + 14h], 0
-    je L0046905D
+    je voice_not_looping
     mov ecx, dword ptr [esi]
     mov edx, dword ptr [ecx + 8]
     add edx, dword ptr [ecx + 0Ch]
     sub edx, dword ptr [esi + 4]
-    jmp L00469065
-L0046905D:
+    jmp voice_frames_known
+voice_not_looping:
     mov ecx, dword ptr [esi]
     mov edx, dword ptr [ecx + 4]
     sub edx, dword ptr [esi + 4]
-L00469065:
+voice_frames_known:
     xor eax, eax
     sub eax, dword ptr [esi + 8]
     sbb edx, 0
     cmp dword ptr [_g_FtSoundVoiceKernelWorkspace+20], 0
-    je L0046909A
+    je voice_step_fraction_only
     mov ebx, dword ptr [_g_FtSoundVoiceKernelWorkspace+24]
     mov ecx, dword ptr [_g_FtSoundVoiceKernelWorkspace+20]
     shr ebx, 4
@@ -59,30 +57,30 @@ L00469065:
     shr edx, 4
     div ebx
     cmp edx, 0
-    je L004690A6
-    jmp L004690A5
-L0046909A:
+    je voice_frames_rounded
+    jmp voice_round_up
+voice_step_fraction_only:
     div dword ptr [_g_FtSoundVoiceKernelWorkspace+24]
     cmp edx, 0
-    je L004690A6
-L004690A5:
+    je voice_frames_rounded
+voice_round_up:
     inc eax
-L004690A6:
+voice_frames_rounded:
     cmp dword ptr [_g_FtSoundVoiceKernelWorkspace], eax
-    jge L004690C2
+    jge voice_mix_whole_segment
     mov eax, dword ptr [_g_FtSoundVoiceKernelWorkspace]
     mov dword ptr [_g_FtSoundVoiceKernelWorkspace+16], eax
     mov eax, dword ptr [esi]
     mov eax, dword ptr [eax]
-    call _FtKernelAddress_0046910E
+    call _ft_audio_mix_voice_run
     ret
-L004690C2:
+voice_mix_whole_segment:
     mov dword ptr [_g_FtSoundVoiceKernelWorkspace+16], eax
     mov eax, dword ptr [esi]
     mov eax, dword ptr [eax]
-    call _FtKernelAddress_0046910E
+    call _ft_audio_mix_voice_run
     cmp dword ptr [esi + 14h], 0
-    je L00469106
+    je voice_finished
     mov eax, dword ptr [_g_FtSoundVoiceKernelWorkspace+16]
     add dword ptr [_g_FtSoundVoiceKernelWorkspace+4], eax
     add dword ptr [_g_FtSoundVoiceKernelWorkspace+4], eax
@@ -92,12 +90,12 @@ L004690C2:
     mov eax, dword ptr [eax + 0Ch]
     sub dword ptr [esi + 4], eax
     cmp dword ptr [_g_FtSoundVoiceKernelWorkspace], 0
-    jg _FtKernelAddress_0046904A
+    jg _ft_audio_mix_voice_segment
     ret
-L00469106:
+voice_finished:
     mov dword ptr [esi + 10h], 0
     ret
-_FtKernelAddress_0046910E:
+_ft_audio_mix_voice_run:
     mov dword ptr [_g_FtSoundVoiceKernelWorkspace+28], eax
     pushad
     push esi
@@ -106,9 +104,9 @@ _FtKernelAddress_0046910E:
     sar ebx, 1
     mov eax, dword ptr [esi + 0Ch]
     cmp eax, 10000h
-    jl L00469129
+    jl voice_volume_clamped
     mov eax, 0FFFFh
-L00469129:
+voice_volume_clamped:
     mov ecx, dword ptr [edi + 8]
     mul ecx
     shr eax, 10h
@@ -120,7 +118,7 @@ L00469129:
     add eax, dword ptr [esi + 4]
     mov esi, eax
     mov edi, dword ptr [_g_FtSoundVoiceKernelWorkspace+4]
-    call _FtKernelAddress_00469165
+    call _ft_audio_mix_voice_sample_pairs
     mov eax, esi
     pop edi
     pop esi
@@ -129,10 +127,10 @@ L00469129:
     mov dword ptr [esi + 8], edx
     popad
     ret
-_FtKernelAddress_00469165:
+_ft_audio_mix_voice_sample_pairs:
     mov ebp, edx
     sub ecx, 2
-    jl _FtKernelAddress_00469202
+    jl _ft_audio_mix_voice_last_sample
     mov eax, dword ptr [_g_FtSoundVoiceKernelWorkspace+24]
     mov edx, dword ptr [_g_FtSoundVoiceKernelWorkspace+20]
     add ebp, eax
@@ -146,8 +144,8 @@ _FtKernelAddress_00469165:
     mov dl, byte ptr [eax*2]
     sub ecx, 2
     mov dh, byte ptr [eax*2 + 1]
-    jl L004691E9
-L0046919F:
+    jl voice_pair_tail
+voice_pair_loop:
     shl edx, 10h
     mov eax, dword ptr [_g_FtSoundVoiceKernelWorkspace+24]
     mov dl, byte ptr [ebx*2]
@@ -166,23 +164,23 @@ L0046919F:
     mov dl, byte ptr [eax*2]
     sub ecx, 2
     mov dh, byte ptr [eax*2 + 1]
-    jge L0046919F
-L004691E9:
+    jge voice_pair_loop
+voice_pair_tail:
     shl edx, 10h
     mov eax, dword ptr [edi - 4]
     mov dl, byte ptr [ebx*2]
     mov dh, byte ptr [ebx*2 + 1]
     add edx, eax
     mov dword ptr [edi - 4], edx
-_FtKernelAddress_00469202:
+_ft_audio_mix_voice_last_sample:
     cmp ecx, -1
-    jl L00469220
+    jl voice_samples_done
     mov bl, byte ptr [esi]
     add ebp, dword ptr [_g_FtSoundVoiceKernelWorkspace+24]
     adc esi, dword ptr [_g_FtSoundVoiceKernelWorkspace+20]
     mov ax, word ptr [ebx*2]
     add word ptr [edi], ax
-L00469220:
+voice_samples_done:
     mov edx, ebp
     ret
 _TEXT ENDS

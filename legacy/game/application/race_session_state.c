@@ -132,14 +132,14 @@ void ft_app_initialize_race_session_state(void)
         *(long *)(g_race_participant_base + 8) == 3) {
         if (*(long *)(g_race_participant_base + 84) == 1 ||
             *(long *)(g_race_participant_base + 84) == 3) {
-            (FT_DWORD_IN(g_FtObservedAbsoluteData_004BA9E8, 4)) = 1;
-            (FT_DWORD_IN((g_FtObservedAbsoluteData_004BA9E8 + 64), 8)) = 1;
+            g_joystick_devices.joysticks[0].is_enabled = 1;
+            g_joystick_devices.joysticks[1].is_enabled = 1;
             return;
         }
     }
 
-    (FT_DWORD_IN(g_FtObservedAbsoluteData_004BA9E8, 4)) = 1;
-    (FT_DWORD_IN((g_FtObservedAbsoluteData_004BA9E8 + 64), 8)) = 0;
+    g_joystick_devices.joysticks[0].is_enabled = 1;
+    g_joystick_devices.joysticks[1].is_enabled = 0;
 }
 
 /* Origine : 0x00420080 RebuildSpecialLevelMeshRecords. */

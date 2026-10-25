@@ -27,12 +27,12 @@ long ft_render_register_software_renderer_callbacks(void)
     g_software_renderer_slot34_by_offset = (FtCodePtr32)ft_render_copy_software_renderer_resource_descriptor_deep;
     g_software_renderer_slot3c_by_offset = (FtCodePtr32)ft_render_release_software_renderer_resource_descriptor_copy;
     g_software_renderer_slot40_by_offset = (FtCodePtr32)ft_render_copy_software_renderer_resource_descriptor;
-    g_software_renderer_slot44_by_offset = (FtCodePtr32)RendererResourceCallbackImplByOffset461BB0;
+    g_software_renderer_slot44_by_offset = (FtCodePtr32)ft_render_resource_callback_returns_zero;
     g_software_renderer_get_config = (FtCodePtr32)ft_render_get_software_renderer_config;
     g_software_renderer_apply_config = (FtCodePtr32)ft_render_apply_software_renderer_config;
 
-    InitializeRendererScratchBuffersByOffset51AA5C();
-    InitializeRendererScratchBuffersByOffset51A9D8();
+    ft_render_initialize_sample_edge_buffers();
+    ft_render_initialize_lookup_edge_buffers();
     ft_render_initialize_software_renderer_resource_handle_pool();
     return 1;
 }
@@ -257,7 +257,7 @@ void ft_render_rasterize_current_software_renderer_resource(void)
     /* Keep the coordinate pair together: MSVC 4.2 then retains Y in EDX
      * while masking X. The pair emits no additional stack storage.
      * Proof: reconstruction/historical/004574A0/summary.json. */
-    struct {
+    struct FtSoftwareRendererPosition {
         long x;
         long y;
     } position;
@@ -295,7 +295,7 @@ void ft_render_rasterize_current_software_renderer_resource(void)
     g_software_renderer_blit_parameters.source_page_18 =
         encoded_source & 0xffff0000u;
     g_software_renderer_blit_parameters.color_lookup_1c =
-        g_FtActiveColorLookupTableByOffset5C80A8;
+        g_render_active_color_lookup_table;
 
 #if defined(_MSC_VER) && defined(_M_IX86)
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
@@ -359,18 +359,18 @@ FtAddress32 g_render_mirror_buffer;
  * 0x005C807C..0x005C80AB. The game's references to it are why LINK pulled
  * this file fourth from the engine library in the original (right after
  * graphics_dispatch, before file_utility). */
-// GLOBAL: FUNWIN 0x005C80A8
-FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
+/* Origine : 0x005C80A8 g_FtActiveColorLookupTableByOffset5C80A8. */
+FtAddress32 g_render_active_color_lookup_table;
 /* Initialized data of this object in original order, 0x004BA6FC-0x004BA78B.
  * The submission scratch and blit parameters lie between this object's
  * initialized words, so they are initialized data too. */
 /* Origine : 0x004BA6F0 g_FtSoftwareRendererBuffer. */
 FtAddress32 g_software_renderer_buffer = 0;
 /* Two words read by no routine (0 and 3 in the original). */
-// GLOBAL: FUNWIN 0x004BA6F4
-long g_FtObservedAbsoluteData_004BA6F4 = 0;
-// GLOBAL: FUNWIN 0x004BA6F8
-long g_FtObservedAbsoluteData_004BA6F8 = 3;
+/* Origine : 0x004BA6F4 g_FtObservedAbsoluteData_004BA6F4. */
+long g_software_renderer_unread_word_a = 0;
+/* Origine : 0x004BA6F8 g_FtObservedAbsoluteData_004BA6F8. */
+long g_software_renderer_unread_word_b = 3;
 /* Origine : 0x004BA6FC g_FtSoftwareRendererListEntryStrideDwords. */
 unsigned long g_software_renderer_list_entry_stride_dwords = 4;
 
@@ -380,10 +380,10 @@ FtSoftwareRendererSubmissionScratch g_software_renderer_submission_scratch = { 0
 /* Origine : 0x004BA710 g_FtSoftwareRendererRasterSampleTriangle. */
 FtRasterSampleTriangle g_software_renderer_raster_sample_triangle = {18u};
 /* Two words after the sample triangle, read by no routine (0 in the original). */
-// GLOBAL: FUNWIN 0x004BA748
-long g_FtObservedAbsoluteData_004BA748 = 0;
-// GLOBAL: FUNWIN 0x004BA74C
-long g_FtObservedAbsoluteData_004BA74C = 0;
+/* Origine : 0x004BA748 g_FtObservedAbsoluteData_004BA748. */
+long g_software_renderer_unread_word_c = 0;
+/* Origine : 0x004BA74C g_FtObservedAbsoluteData_004BA74C. */
+long g_software_renderer_unread_word_d = 0;
 
 /* Origine : 0x004BA750 g_FtSoftwareRendererBlitParameters. */
 FtSoftwareRendererBlitParameters g_software_renderer_blit_parameters = { 0 };

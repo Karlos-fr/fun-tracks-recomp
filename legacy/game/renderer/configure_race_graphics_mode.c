@@ -6,7 +6,7 @@
 /* Recomp (étape 3) : les quatre réglages du mode (0x004BA6D8-0x004BA6E7) sont écrits par leur nom,
  * et non plus à travers une structure posée sur g_graphics_width. */
 extern long g_graphics_mode_selection;
-extern int32_t g_FtGraphicsOptionByOffset4BA6E4;
+extern int32_t g_graphics_back_buffer_count;
 extern int32_t g_graphics_color_depth;
 extern int32_t g_graphics_height;
 
@@ -21,8 +21,8 @@ int32_t __cdecl ft_gfx_configure_race_graphics_mode(void)
         g_graphics_width = 320;
         g_graphics_height = 200;
         g_graphics_color_depth = 8;
-        g_FtGraphicsOptionByOffset4BA6E4 = 1;
-        if (!ft_render_graphics_backend_dispatch08()) {
+        g_graphics_back_buffer_count = 1;
+        if (!ft_render_reinitialize_graphics_backend()) {
             sprintf(((char *)g_graphics_error_buffer_anchor),"Cannot use this graphics mode.\n");
             g_game_unread_graphics_error_flag = 1;
             return 0;
@@ -37,7 +37,7 @@ int32_t __cdecl ft_gfx_configure_race_graphics_mode(void)
         ft_gfx_upload_level_palette_and_sync_render_state();
         if (g_sim_participant0_speed_range_flag == 1 && !g_race_is_two_players && g_race_player_view_count == 1 && g_race_speed_range_rule_mode == 1) {
             int32_t value = (*(FtLevelInfo * *)&g_race_level_info)->palette_factor / 2;
-            ft_render_graphics_backend_dispatch30(ft_gfx_blend_rgb_palette_toward_color((*(uint8_t * *)&g_level_color_file_buffer) + 8,34,34,49,
+            ft_render_upload_graphics_palette(ft_gfx_blend_rgb_palette_toward_color((*(uint8_t * *)&g_level_color_file_buffer) + 8,34,34,49,
                 (value * 0.02) * 0.5,0));
         }
     }
@@ -45,8 +45,8 @@ int32_t __cdecl ft_gfx_configure_race_graphics_mode(void)
         g_graphics_width = 640;
         g_graphics_height = 480;
         g_graphics_color_depth = 8;
-        g_FtGraphicsOptionByOffset4BA6E4 = 1;
-        if (!ft_render_graphics_backend_dispatch08()) {
+        g_graphics_back_buffer_count = 1;
+        if (!ft_render_reinitialize_graphics_backend()) {
             sprintf(((char *)g_graphics_error_buffer_anchor),"Cannot use this graphics mode.\n");
             g_game_unread_graphics_error_flag = 1;
             return 0;
@@ -61,7 +61,7 @@ int32_t __cdecl ft_gfx_configure_race_graphics_mode(void)
         ft_gfx_upload_level_palette_and_sync_render_state();
         if (g_sim_participant0_speed_range_flag == 1 && !g_race_is_two_players && g_race_player_view_count == 1 && g_race_speed_range_rule_mode == 1) {
             int32_t value = (*(FtLevelInfo * *)&g_race_level_info)->palette_factor / 2;
-            ft_render_graphics_backend_dispatch30(ft_gfx_blend_rgb_palette_toward_color((*(uint8_t * *)&g_level_color_file_buffer) + 8,34,34,49,
+            ft_render_upload_graphics_palette(ft_gfx_blend_rgb_palette_toward_color((*(uint8_t * *)&g_level_color_file_buffer) + 8,34,34,49,
                 (value * 0.02) * 0.5,0));
         }
     }
@@ -69,8 +69,8 @@ int32_t __cdecl ft_gfx_configure_race_graphics_mode(void)
         g_graphics_width = 800;
         g_graphics_height = 600;
         g_graphics_color_depth = 8;
-        g_FtGraphicsOptionByOffset4BA6E4 = 1;
-        if (!ft_render_graphics_backend_dispatch08()) {
+        g_graphics_back_buffer_count = 1;
+        if (!ft_render_reinitialize_graphics_backend()) {
             sprintf(((char *)g_graphics_error_buffer_anchor),"Cannot use this graphics mode.\n");
             g_game_unread_graphics_error_flag = 1;
             return 0;
@@ -85,7 +85,7 @@ int32_t __cdecl ft_gfx_configure_race_graphics_mode(void)
         ft_gfx_upload_level_palette_and_sync_render_state();
         if (g_sim_participant0_speed_range_flag == 1 && !g_race_is_two_players && g_race_player_view_count == 1 && g_race_speed_range_rule_mode == 1) {
             int32_t value = (*(FtLevelInfo * *)&g_race_level_info)->palette_factor / 2;
-            ft_render_graphics_backend_dispatch30(ft_gfx_blend_rgb_palette_toward_color((*(uint8_t * *)&g_level_color_file_buffer) + 8,34,34,49,
+            ft_render_upload_graphics_palette(ft_gfx_blend_rgb_palette_toward_color((*(uint8_t * *)&g_level_color_file_buffer) + 8,34,34,49,
                 (value * 0.02) * 0.5,0));
         }
     }

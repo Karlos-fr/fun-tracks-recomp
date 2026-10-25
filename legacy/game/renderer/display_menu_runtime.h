@@ -53,7 +53,7 @@ extern FtAddress32 g_menu_white_palette;
 extern FtAddress32 g_menu_last_voice;
 extern long g_menu_network_ready_state;
 extern FtAddress32 g_menu_snapshot_page;
-extern unsigned char g_FtObservedAbsoluteData_004BA9E8[264];
+#include "platform/joystick_devices.h"
 extern long g_menu_is_ambient_sound_pending;
 extern long g_menu_is_first_frontend_entry;
 extern double g_menu_intro_frame_time;
@@ -107,7 +107,6 @@ extern long g_menu_is_key_conflict_shown;
 extern FtAddress32 g_input_state_byte_table_base;
 extern int ft_render_restore_graphics_surfaces(void);
 extern double ft_gfx_update_and_read_clamped_application_time_delta(void);
-extern void ft_platform_poll_joystick_input_state(void);
 extern void ft_platform_poll_direct_input_events(void);
 extern void ft_gfx_no_op_after_direct_input_poll(void);
 extern void ft_gfx_apply_animated_menu_framebuffer_ripple(double position);
@@ -119,7 +118,7 @@ extern int ft_gfx_decode_next_cdp_frame(void *decoder);
 extern int ft_gfx_initialize_cdp_decoder_from_file_data(void *decoder);
 extern void ft_gfx_upload_cdp_palette(void *decoder);
 extern void ft_app_set_menu_input_lock_time(long value);
-extern long ft_render_graphics_backend_dispatch30(unsigned long palette_data);
+extern long ft_render_upload_graphics_palette(unsigned long palette_data);
 extern FtAddress32 ft_audio_resolve_sound_voice_handle(FtAddress32 handle);
 extern void ft_audio_clear_direct_sound_output_buffer_forwarder(void);
 extern void ft_audio_release_sound_resource_allocation_by_index(long group, long index, long type);
@@ -128,7 +127,7 @@ extern void ft_gfx_blend_rgb_palette_bytes(FtAddress32 source_a, FtAddress32 sou
 extern long ft_audio_set_cd_audio_output_for_level(long level);
 extern long ft_audio_is_cd_audio_playing(void);
 extern long ft_audio_update_cd_audio_status(void);
-extern long ReadCdAudioDiscTrackInformation(void);
+extern long ft_audio_read_cd_audio_disc_track_information(void);
 extern long ft_audio_play_cd_audio_track(long track_number);
 extern long ft_audio_set_sound_output_level(long level);
 extern long ft_gfx_start_non_positional_sound(
@@ -149,7 +148,7 @@ extern long g_game_skip_display_mode_prepass_once;
 extern FtAddress32 g_game_main_render_state_address;
 extern FtAddress32 g_game_active_palette_buffer_address;
 extern unsigned long g_gfx_display_mode_index;
-extern unsigned char g_FtGraphicsSurfaceStateByOffset50E688[1248];
+#include "platform/graphics.h"
 extern FtAddress32 g_gfx_software_framebuffer;
 extern FtAddress32 g_gfx_active_level_shadow_data;
 extern long g_sound_card_warning_acknowledged;
@@ -217,8 +216,8 @@ extern FtAddress32 g_software_render_shared_workspace;
 extern char g_menu_color_file_path[23];
 extern FtAddress32 g_app_system_graphics_data;
 
-extern long ft_render_graphics_backend_dispatch08(void);
-extern long ft_render_graphics_backend_dispatch18(
+extern long ft_render_reinitialize_graphics_backend(void);
+extern long ft_render_copy_pixels_to_graphics_surface(
     unsigned long source,
     unsigned long source_pitch,
     unsigned long source_x,
@@ -228,9 +227,9 @@ extern long ft_render_graphics_backend_dispatch18(
     unsigned long surface_state,
     unsigned long destination_x,
     unsigned long destination_y);
-extern long ft_render_graphics_backend_dispatch1c(unsigned long surface_state);
-extern long ft_render_graphics_backend_dispatch20(unsigned long surface_state);
-extern long ft_render_graphics_backend_dispatch30(unsigned long palette_data);
+extern long ft_render_clear_graphics_surface(unsigned long surface_state);
+extern long ft_render_flip_graphics_surface(unsigned long surface_state);
+extern long ft_render_upload_graphics_palette(unsigned long palette_data);
 extern long ft_audio_initialize_sound_system(
     const FtAudioSystemConfig *config);
 extern long ft_render_lft_text(
@@ -252,7 +251,7 @@ extern int ft_file_read_exact_file_slice_at_offset(
     unsigned long size,
     long offset);
 extern int ft_render_restore_graphics_surfaces(void);
-extern int ft_render_software_renderer_dispatch20(unsigned long command, unsigned long zero);
+extern int ft_render_manage_software_resource_handle(unsigned long command, unsigned long zero);
 extern double ft_app_compute_frame_delta(void);
 extern double asin(double value);
 extern double cos(double value);
@@ -318,9 +317,9 @@ extern void ft_scene_initialize_world_spatial_index(
     long bucket_count,
     long record_count,
     long record_stride);
-extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
+extern FtAddress32 g_render_active_color_lookup_table;
 extern FtAddress32 g_menu_world_object_records;
-extern void InitializeSoftwareRasterizerRegisterKernel(unsigned long width, unsigned long height, FtAddress32 context);
+extern void ft_raster_initialize_kernels(unsigned long width, unsigned long height, FtAddress32 context);
 void ft_gfx_initialize_menu_scene_resources(void);
 int ft_gfx_initialize_software_rasterizer(unsigned long width, unsigned long height, FtAddress32 context);
 long ft_gfx_update_frontend_sequence_frame(void);

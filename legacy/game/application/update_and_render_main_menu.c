@@ -112,7 +112,7 @@ extern int32_t ft_app_draw_software_resource_at_pixel_position_with_transform(
 extern void ft_app_render_main_menu_screen(void);
 extern void ft_app_render_race_results(void);
 extern void ft_app_advance_and_submit_software_render_frame(void);
-extern long ft_render_software_renderer_dispatch20(unsigned long descriptor, unsigned long resource);
+extern long ft_render_manage_software_resource_handle(unsigned long descriptor, unsigned long resource);
 extern void ft_app_render_menu_world_object_preview(long object_key, long angle_delta,
     double preview_scale, long x_offset, long y_offset);
 extern void ft_sys_reset_menu_input_and_selection_state(void);
@@ -138,7 +138,7 @@ extern int32_t g_application_clock_milliseconds;
 
 extern int32_t g_net_active_direct_play_player_count;
 
-extern uint8_t g_FtObservedAbsoluteData_004BA9E8[264];
+#include "platform/joystick_devices.h"
 extern long g_menu_is_page_changed;
 extern long g_menu_is_loaded;
 extern long g_menu_is_track_picture_dirty;
@@ -180,10 +180,10 @@ extern uint8_t g_menu_track_display_names[32];
 
 extern double g_menu_start_race_fade_time;
 extern FtAddress32 g_input_state_byte_table_base;
-extern int32_t g_FtNetworkModeByOffset50F9E4;
+extern int32_t g_net_session_mode;
 extern FtAddress32 g_race_color_lookup_table;
 
-extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
+extern FtAddress32 g_render_active_color_lookup_table;
 
 extern int32_t g_app_system_font_handles[8];
 extern uint8_t g_menu_default_key_commands[256];
@@ -311,8 +311,8 @@ void ft_app_update_and_render_main_menu(void)
         }
     }
 
-    if ((*(int32_t *)((unsigned char *)&g_cd_audio_state_storage + 0x124)) > 0) {
-        ecx = (*(int32_t *)((unsigned char *)&g_cd_audio_state_storage + 0x124));
+    if (g_audio_cd_state.track_count > 0) {
+        ecx = g_audio_cd_state.track_count;
         eax = g_menu_pages[FT_MENU_PAGE_SOUND_OPTIONS];
         edx = FT_U(eax + 16);
         FT_I(edx + 64) = ecx;
@@ -332,15 +332,15 @@ void ft_app_update_and_render_main_menu(void)
         }
     }
 
-    (*(long *)(g_FtObservedAbsoluteData_004BA9E8 + 4)) = 1;
+    g_joystick_devices.joysticks[0].is_enabled = 1;
     eax = g_settings_menu.player_controls[0];
     if ((long)eax <= 0) {
-        (*(long *)(g_FtObservedAbsoluteData_004BA9E8 + 4)) = 0;
+        g_joystick_devices.joysticks[0].is_enabled = 0;
     }
-    (*(long *)((g_FtObservedAbsoluteData_004BA9E8 + 64) + 8)) = 1;
+    g_joystick_devices.joysticks[1].is_enabled = 1;
     eax = g_settings_menu.player_controls[1];
     if ((long)eax <= 0) {
-        (*(long *)((g_FtObservedAbsoluteData_004BA9E8 + 64) + 8)) = 0;
+        g_joystick_devices.joysticks[1].is_enabled = 0;
     }
 
     eax = g_menu_is_page_changed;
@@ -377,7 +377,7 @@ void ft_app_update_and_render_main_menu(void)
     g_menu_resource_descriptor.pixels =
         (*(long *)&g_menu_car_pictures) + resource_index * 11346;
     g_menu_car_picture_sprite =
-        ft_render_software_renderer_dispatch20((unsigned long)(uintptr_t)&g_menu_resource_descriptor,
+        ft_render_manage_software_resource_handle((unsigned long)(uintptr_t)&g_menu_resource_descriptor,
             g_menu_car_picture_sprite);
 
 track_picture_refresh:
@@ -427,7 +427,7 @@ track_picture_refresh:
         eax = FT_I(((unsigned long)(uintptr_t)g_menu_renderer_offsets) + edx * 4);
         eax += ebx;
         g_menu_resource_descriptor.pixels = eax;
-        eax = ft_render_software_renderer_dispatch20((unsigned long)(uintptr_t)&g_menu_resource_descriptor, ecx);
+        eax = ft_render_manage_software_resource_handle((unsigned long)(uintptr_t)&g_menu_resource_descriptor, ecx);
         g_menu_track_picture_sprite = eax;
 
     }
@@ -858,7 +858,7 @@ car_page_overlay:
 network_session_page:
     if ((*(unsigned char **)&g_menu_snapshot_page) == (*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_NETWORK_SESSION])) {
         eax = g_menu_page_entry_frame_count;
-        ecx = FT_I((uintptr_t)&g_FtNetworkModeByOffset50F9E4);
+        ecx = FT_I((uintptr_t)&g_net_session_mode);
         ++eax;
         g_menu_network_session.role = ecx;
         g_menu_page_entry_frame_count = eax;
@@ -876,7 +876,7 @@ network_session_page:
         ft_render_configure_software_render_target((*(unsigned long *)&g_menu_back_buffer), ecx, ecx, edx, 8);
         ecx = FT_U((uintptr_t)&g_race_color_lookup_table);
         eax = g_menu_network_session.role;
-        FT_U((uintptr_t)&g_FtActiveColorLookupTableByOffset5C80A8) = ecx;
+        FT_U((uintptr_t)&g_render_active_color_lookup_table) = ecx;
         if (eax != 2) {
             eax = g_settings_menu.game_mode;
             if (eax == 2) {
@@ -1071,7 +1071,7 @@ network_sync_wait:
             ft_sys_set_input_counter_and_rate_b_on_code6(0, 6);
     }
     eax = g_gfx_active_level_shadow_data;
-    FT_U((uintptr_t)&g_FtActiveColorLookupTableByOffset5C80A8) = eax;
+    FT_U((uintptr_t)&g_render_active_color_lookup_table) = eax;
     eax = FT_I((uintptr_t)&g_gfx_display_mode_index) * 8;
     ecx = FT_I(((unsigned long)(uintptr_t)(g_display_dimensions + 0)) + eax);
     edx = FT_I(((unsigned long)(uintptr_t)(g_display_dimensions + 4)) + eax);
@@ -1113,7 +1113,7 @@ voice_timer_check:
 #undef g_gfx_software_framebuffer
 #undef g_display_dimensions
 
-extern int32_t ft_render_software_renderer_dispatch1c(
+extern int32_t ft_render_draw_software_resource(
     uint32_t resource,
     FtFixedScreenPositionPartial *position,
     void *transform);
@@ -1127,7 +1127,7 @@ int32_t ft_app_draw_software_resource_at_pixel_position(
 
     position.x_00 = x << 8;
     position.y_04 = y << 8;
-    return ft_render_software_renderer_dispatch1c(resource, &position, NULL);
+    return ft_render_draw_software_resource(resource, &position, NULL);
 }
 
 #include "base_types.h"
@@ -1147,7 +1147,7 @@ int32_t ft_app_draw_software_resource_at_pixel_position_with_transform(
     position.y_04 = y << 8;
     transform.scale_00 = scale;
     transform.angle_04 = angle;
-    return ft_render_software_renderer_dispatch1c(resource, &position, &transform);
+    return ft_render_draw_software_resource(resource, &position, &transform);
 }
 
 /*
@@ -1169,7 +1169,7 @@ int32_t ft_app_draw_software_resource_at_pixel_position_with_transform(
 
 #define g_gfx_display_mode_index (*(unsigned long *)&g_gfx_display_mode_index)
 #define g_race_color_lookup_table (*(unsigned long *)&g_race_color_lookup_table)
-#define g_FtActiveColorLookupTableByOffset5C80A8 (*(unsigned long *)&g_FtActiveColorLookupTableByOffset5C80A8)
+#define g_render_active_color_lookup_table (*(unsigned long *)&g_render_active_color_lookup_table)
 #define g_display_dimensions ((unsigned char *)&g_display_dimensions)
 #define g_menu_credits_phases ((unsigned char *)&g_menu_credits_phases)
 #define g_gfx_software_framebuffer ((unsigned char *)&g_gfx_software_framebuffer)
@@ -1180,7 +1180,7 @@ int32_t ft_app_draw_software_resource_at_pixel_position_with_transform(
 
 #undef g_gfx_display_mode_index
 #undef g_race_color_lookup_table
-#undef g_FtActiveColorLookupTableByOffset5C80A8
+#undef g_render_active_color_lookup_table
 #undef g_display_dimensions
 #undef g_menu_credits_phases
 #undef g_gfx_software_framebuffer
@@ -1203,14 +1203,14 @@ extern void (__cdecl *g_menu_default_transition_callbacks[5])(long unused, unsig
 #define g_gfx_display_mode_index (*(unsigned long *)&g_gfx_display_mode_index)
 #define g_gfx_software_framebuffer (*(unsigned long *)&g_gfx_software_framebuffer)
 #define g_race_color_lookup_table (*(unsigned long *)&g_race_color_lookup_table)
-#define g_FtActiveColorLookupTableByOffset5C80A8 (*(unsigned long *)&g_FtActiveColorLookupTableByOffset5C80A8)
+#define g_render_active_color_lookup_table (*(unsigned long *)&g_render_active_color_lookup_table)
 #define g_gfx_active_level_shadow_data (*(unsigned long *)&g_gfx_active_level_shadow_data)
 
 #undef g_display_dimensions
 #undef g_gfx_display_mode_index
 #undef g_gfx_software_framebuffer
 #undef g_race_color_lookup_table
-#undef g_FtActiveColorLookupTableByOffset5C80A8
+#undef g_render_active_color_lookup_table
 #undef g_gfx_active_level_shadow_data
 
 /*

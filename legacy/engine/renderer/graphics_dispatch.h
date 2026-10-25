@@ -23,10 +23,6 @@ typedef long (*FtNoArgInt32Fn)(void);
 typedef int (*FtNoArgIntFn)(void);
 typedef long (*FtConfigureTargetFn)(unsigned long, unsigned long, unsigned long, unsigned long, unsigned long);
 
-typedef struct FtDirectDrawSurfaceRecord {
-    unsigned long fields[12];
-} FtDirectDrawSurfaceRecord;
-
 
 extern int ft_platform_register_direct_draw_backend_callbacks(void);
 extern int ft_render_register_software_renderer_callbacks(void);
@@ -64,37 +60,23 @@ extern FtFn1 g_software_renderer_slot44_by_offset;
 extern FtFn1 g_software_renderer_apply_config;
 extern FtFn1 g_software_renderer_get_config;
 
-/* The three record pools are one datum owned by this unit (the loops run
- * from one pool into the next):
- * 5 first records (0x0050E688), the primary record (0x0050E778) and
- * 20 second records (0x0050E7A8..0x0050EB68). */
-#define FT_DIRECTDRAW_FIRST_RECORDS \
-    ((FtDirectDrawSurfaceRecord *)g_FtGraphicsSurfaceStateByOffset50E688)
-#define FT_DIRECTDRAW_PRIMARY_RECORD \
-    ((FtDirectDrawSurfaceRecord *)(g_FtGraphicsSurfaceStateByOffset50E688 + 240))
-#define FT_DIRECTDRAW_SECOND_RECORDS \
-    ((FtDirectDrawSurfaceRecord *)(g_FtGraphicsSurfaceStateByOffset50E688 + 288))
-#define FT_DIRECTDRAW_SECOND_RECORDS_END \
-    ((FtDirectDrawSurfaceRecord *)((g_FtGraphicsSurfaceStateByOffset50E688 + 288) + 960))
-
-extern unsigned char g_FtGraphicsSurfaceStateByOffset50E688[1248];
-
+/* Vide un enregistrement de surface et le range dans la réserve pool. */
 static __inline void InitializeDirectDrawSurfaceRecord(
-    FtDirectDrawSurfaceRecord *record,
-    unsigned long field_28)
+    FtGraphicsSurfaceRecord *record,
+    unsigned long pool)
 {
-    record->fields[0] = 0;
-    record->fields[1] = 0;
-    record->fields[2] = 0;
-    record->fields[3] = 0;
-    record->fields[4] = 0;
-    record->fields[5] = 0;
-    record->fields[6] = 0;
-    record->fields[7] = 0;
-    record->fields[8] = 0;
-    record->fields[9] = 0;
-    record->fields[10] = field_28;
-    record->fields[11] = 0;
+    record->active = 0;
+    record->restore_pending = 0;
+    record->locked = 0;
+    record->lock_mode = 0;
+    record->lock_address = 0;
+    record->pixels = 0;
+    record->pitch_bytes = 0;
+    record->width = 0;
+    record->height = 0;
+    record->color_depth = 0;
+    record->pool = pool;
+    record->surface = 0;
 }
 
 
@@ -102,7 +84,8 @@ long ft_render_initialize_direct_draw_surface_record_pools(void);
 int ft_render_configure_graphics_backend(int backend);
 long ft_render_graphics_backend_dispatch00(
     unsigned long a0, unsigned long a1, unsigned long a2, unsigned long a3);
-long ft_render_graphics_backend_dispatch14(
+/** Copie rapide d'un rectangle entre deux surfaces (case 0x14, BltFast). */
+long ft_render_blit_graphics_surface(
     unsigned long a0,
     unsigned long a1,
     unsigned long a2,
@@ -111,7 +94,8 @@ long ft_render_graphics_backend_dispatch14(
     unsigned long a5,
     unsigned long a6,
     unsigned long a7);
-long ft_render_graphics_backend_dispatch18(
+/** Copie des pixels 8 bits de la mémoire vers une surface (case 0x18). */
+long ft_render_copy_pixels_to_graphics_surface(
     unsigned long a0,
     unsigned long a1,
     unsigned long a2,
@@ -121,17 +105,23 @@ long ft_render_graphics_backend_dispatch18(
     unsigned long a6,
     unsigned long a7,
     unsigned long a8);
-long ft_render_graphics_backend_dispatch1c(unsigned long a0);
+/** Efface une surface (case 0x1C). */
+long ft_render_clear_graphics_surface(unsigned long a0);
 int ft_render_initialize_graphics_backend(void);
-long ft_render_graphics_backend_dispatch08(void);
+/** Recrée les surfaces et la palette du dorsal graphique (case 0x08 ; DirectDraw : ft_platform_reinitialize_direct_draw_display_resources). */
+long ft_render_reinitialize_graphics_backend(void);
 int ft_render_shutdown_graphics_backend(void);
-long ft_render_graphics_backend_dispatch28(unsigned long a0, unsigned long a1);
-long ft_render_graphics_backend_dispatch2c(unsigned long a0);
-long ft_render_graphics_backend_dispatch30(unsigned long a0);
+/** Verrouille une surface dans un mode (case 0x28). */
+long ft_render_lock_graphics_surface(unsigned long a0, unsigned long a1);
+/** Déverrouille une surface (case 0x2C). */
+long ft_render_unlock_graphics_surface(unsigned long a0);
+/** Envoie une palette de 256 couleurs RGB au dorsal (case 0x30). */
+long ft_render_upload_graphics_palette(unsigned long a0);
 int ft_render_restore_graphics_surfaces(void);
 long ft_render_graphics_backend_dispatch10(
     unsigned long a0, unsigned long a1, unsigned long a2, unsigned long a3, unsigned long a4);
-long ft_render_graphics_backend_dispatch20(unsigned long a0);
+/** Bascule la surface primaire vers un tampon arrière (case 0x20). */
+long ft_render_flip_graphics_surface(unsigned long a0);
 long ft_render_software_renderer_dispatch08(void);
 long ft_render_software_renderer_dispatch0c(unsigned long a0);
 long ft_render_configure_software_render_target(
@@ -140,28 +130,37 @@ long ft_render_configure_software_render_target(
     unsigned long height,
     unsigned long parameter4,
     unsigned long parameter5);
-long ft_render_software_renderer_dispatch14(
+/** Fixe la fenêtre de tracé du rendu logiciel (case 0x14). */
+long ft_render_set_software_viewport(
     unsigned long a0, unsigned long a1, unsigned long a2, unsigned long a3);
-long ft_render_software_renderer_dispatch18(unsigned long a0);
-long ft_render_software_renderer_dispatch1c(
+/** Trace une liste de commandes du rendu logiciel (case 0x18). */
+long ft_render_process_software_list(unsigned long a0);
+/** Trace une image du rendu logiciel à une position, avec une transformation facultative (case 0x1C). */
+long ft_render_draw_software_resource(
     unsigned long a0, unsigned long a1, unsigned long a2);
-long ft_render_software_renderer_dispatch20(unsigned long a0, unsigned long a1);
+/** Crée, met à jour ou libère une poignée d'image du rendu logiciel (case 0x20). */
+long ft_render_manage_software_resource_handle(unsigned long a0, unsigned long a1);
 long ft_render_software_renderer_dispatch24(unsigned long a0, unsigned long a1);
 long ft_render_software_renderer_dispatch28(unsigned long a0);
 long ft_render_software_renderer_dispatch2c(unsigned long a0, unsigned long a1);
 long ft_render_software_renderer_dispatch30(unsigned long a0);
-long ft_render_software_renderer_dispatch38(unsigned long a0, unsigned long a1);
-long ft_render_software_renderer_dispatch34(unsigned long a0, unsigned long a1);
-long ft_render_software_renderer_dispatch3c(unsigned long a0);
-long ft_render_software_renderer_dispatch40(unsigned long a0, unsigned long a1);
-long ft_render_software_renderer_dispatch44(unsigned long a0);
+/** Enregistre, remplace ou retire un descripteur de ressource (case 0x38). */
+long ft_render_manage_software_descriptor(unsigned long a0, unsigned long a1);
+/** Copie complète d'un descripteur de ressource (case 0x34). */
+long ft_render_copy_software_descriptor_deep(unsigned long a0, unsigned long a1);
+/** Libère une copie de descripteur (case 0x3C). */
+long ft_render_release_software_descriptor_copy(unsigned long a0);
+/** Copie simple d'un descripteur de ressource (case 0x40). */
+long ft_render_copy_software_descriptor(unsigned long a0, unsigned long a1);
+/** Appelle le rappel de ressource du rendu logiciel, qui renvoie 0 (case 0x44). */
+long ft_render_call_software_resource_callback(unsigned long a0);
 long ft_render_software_renderer_get_config_dispatch(unsigned long a0);
 long ft_render_software_renderer_apply_config_dispatch(unsigned long a0);
 
 extern int32_t g_graphics_width;
 extern int32_t g_graphics_height;
 extern int32_t g_graphics_color_depth;
-extern int32_t g_FtGraphicsOptionByOffset4BA6E4;
+/** Nombre de tampons arrière demandés à DirectDraw en plein écran (1 à 4). Origine : 0x004BA6E4. */
+extern int32_t g_graphics_back_buffer_count;
 extern long g_game_frame_presentation_mode;
-extern unsigned char g_FtGraphicsSurfaceStateByOffset50E688[1248];
 #endif
