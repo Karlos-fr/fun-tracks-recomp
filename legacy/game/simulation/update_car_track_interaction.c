@@ -24,8 +24,8 @@ int16_t g_track_interaction_configuration[92] = {
     45, 0, 2, 50, 0, 2, 50, 0
 };
 
-// GLOBAL: FUNWIN 0x00493860
-unsigned long g_FtObservedAbsoluteData_00493860[56] = {
+/* Origine : 0x00493860 g_FtObservedAbsoluteData_00493860. */
+unsigned long g_sim_opponent_speed_overrides[56] = {
     0x01F4FFAC, 0x01F4FF8A, 0x0000FC19, 0x0000FC19, 0x0000FC19, 0x0000FC19,
     0x0000FC19, 0x0000FC19, 0x01F40068, 0x006E008C, 0x005A008E, 0x005A0090,
     0x005A0092, 0x006E0094, 0x0000FC19, 0x0000FC19, 0x01F4004E, 0x0000FC19,
@@ -159,15 +159,15 @@ void ft_sim_draw_bitmap_font_text_to_8bit_surface(
 #define FT_HALF_PI (FT_PI / 2.0)
 #define FT_QUARTER_PI (FT_PI / 4.0)
 #define FT_TRACK_CARS FT_PTR(FtSimCar, g_car_state_base)
-#define FT_TRACK_WORK FT_PTR(FtTrackInteractionWorkRecord, g_FtWorkAllocationByOffset5C2DE8)
+#define FT_TRACK_WORK FT_PTR(FtTrackOpponentState, g_track_opponent_states)
 #define FT_BYTE_PTR(address) ((unsigned char *)(uintptr_t)(address))
 #define FT_LONG_AT_BASE(base, offset) (*(long *)(void *)(FT_BYTE_PTR(base) + (offset)))
 #define FT_SHORT_AT_BASE(base, offset) (*(short *)(void *)(FT_BYTE_PTR(base) + (offset)))
 #define FT_DOUBLE_AT_BASE(base, offset) (*(double *)(void *)(FT_BYTE_PTR(base) + (offset)))
-#define FT_ENVIRONMENT_TABLE FT_PTR(FtAddress32, g_FtWorkAllocationByOffset5C2DF4)
-#define FT_ENVIRONMENT_PRIMARY_INDEX (*(short *)(void *)(g_FtObservedAbsoluteData_005C2F20))
-#define FT_ENVIRONMENT_SECONDARY_INDEX (*(short *)(void *)(g_FtObservedAbsoluteData_005C2F20 + 2))
-#define FT_ENVIRONMENT_DETAIL_TABLE (*(FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005C2F20 + 8))
+#define FT_ENVIRONMENT_TABLE FT_PTR(FtAddress32, g_track_segment_node_lists)
+#define FT_ENVIRONMENT_PRIMARY_INDEX g_track_node_search.segment
+#define FT_ENVIRONMENT_SECONDARY_INDEX g_track_node_search.side
+#define FT_ENVIRONMENT_DETAIL_TABLE g_track_node_search.segment_node_lists
 #define FT_TRACK_DIRECTIONS FT_PTR(FtSimTrackSegment, (*(FtAddress32 *)(g_track_region_name + 0x20)))
 #define FT_PARTICIPANTS FT_PTR(FtSimRaceParticipant, g_race_participant_base)
 #define FT_TRACK_INTERACTION_MODE \
@@ -187,15 +187,15 @@ void ft_sim_update_car_track_interaction(char car_index)
     /* Existing local declarations ordered by whole-unit MSVC 4.2 comparison. */
     FtSimCar *car;
     int car_offset;
-    FtTrackInteractionEnvironmentEntry *environment;
-    FtTrackInteractionRoadDetail *road_detail;
+    FtTrackSegmentNodes *environment;
+    FtTrackRoadNode *road_detail;
     FtSimTrackSegment *direction_record;
     long work_offset;
     long selected_direction;
     int signed_direction;
     long track_selector;
     long direction_index;
-    FtTrackInteractionWorkRecord *work;
+    FtTrackOpponentState *work;
     long offset_seed;
     FtSimRaceParticipant *participant;
     short selected_side;
@@ -204,12 +204,12 @@ void ft_sim_update_car_track_interaction(char car_index)
     long participant_count;
     long input_index;
     double output;
-    FtTrackInteractionRoadDetail *samples[6];
+    FtTrackRoadNode *samples[6];
     long sample_index;
     long next_entry;
     FtAddress32 *detail_row;
-    FtTrackInteractionRoadDetail *endpoint_a;
-    FtTrackInteractionRoadDetail *endpoint_b;
+    FtTrackRoadNode *endpoint_a;
+    FtTrackRoadNode *endpoint_b;
     long current_x0;
     int current_x1;
     long current_y0;
@@ -261,7 +261,7 @@ void ft_sim_update_car_track_interaction(char car_index)
     double nearest_distance;
     double correction_divisor;
     double timer_value;
-    FtTrackInteractionWorkRecord *control_work;
+    FtTrackOpponentState *control_work;
     long reversed_side;
 
     g_ui_debug_integer_overlay_row_y = 0;
@@ -279,7 +279,7 @@ void ft_sim_update_car_track_interaction(char car_index)
         if (g_app_selected_track_index == 0) {
             long active_entry;
 
-            active_entry = FT_LONG_AT_BASE(g_FtWorkAllocationByOffset5C2DE8, (((input_index << 5) - input_index) << 2) + 0x68);
+            active_entry = FT_TRACK_WORK[input_index].last_segment;
             if (active_entry > 80) {
                 direction_index = 94;
                 if (active_entry < 94) {
@@ -287,7 +287,7 @@ void ft_sim_update_car_track_interaction(char car_index)
                 }
             }
         }
-        direction_index = FT_LONG_AT_BASE(g_FtWorkAllocationByOffset5C2DE8, (((input_index << 5) - input_index) << 2) + 0x68);
+        direction_index = FT_TRACK_WORK[input_index].last_segment;
     }
 
 direction_selected:
@@ -300,47 +300,47 @@ direction_selected:
     }
     selected_side = (short)reversed_side;
 
-    environment = (FtTrackInteractionEnvironmentEntry *)(uintptr_t)
+    environment = (FtTrackSegmentNodes *)(uintptr_t)
         FT_ENVIRONMENT_TABLE[direction_index];
-    if (environment->detail_04 != 0) {
-        road_detail = (FtTrackInteractionRoadDetail *)(uintptr_t)
-            ((FtTrackInteractionEnvironmentEntry *)
-                (uintptr_t)((FtAddress32 *)(uintptr_t)FT_ENVIRONMENT_DETAIL_TABLE)[direction_index])->detail_04;
-        if (road_detail->kind_00 == 0) {
+    if (environment->reverse_node != 0) {
+        road_detail = (FtTrackRoadNode *)(uintptr_t)
+            ((FtTrackSegmentNodes *)
+                (uintptr_t)((FtAddress32 *)(uintptr_t)FT_ENVIRONMENT_DETAIL_TABLE)[direction_index])->reverse_node;
+        if (road_detail->node_kind == 0) {
             /* 004134EC: each mode repeats the whole work-state test. */
-            if (road_detail->mode_4a == 1) {
-                work = (FtTrackInteractionWorkRecord *)(void *)(FT_BYTE_PTR(g_FtWorkAllocationByOffset5C2DE8) + (((input_index << 5) - input_index) << 2));
-                if (work->field_66 == 0) {
+            if (road_detail->split_mode == 1) {
+                work = (FtTrackOpponentState *)(void *)(FT_BYTE_PTR(g_track_opponent_states) + (((input_index << 5) - input_index) << 2));
+                if (work->is_side_forced == 0) {
                     direction_record = &FT_TRACK_DIRECTIONS[direction_index];
                     if (direction_record->forward_placement ==
                             direction_record->reverse_placement) {
-                        if (work->field_58 < 0.0) {
+                        if (work->edge_distance_ratio < 0.0) {
                             selected_side = 1;
                         } else {
                             selected_side = 0;
                         }
                     } else {
-                        selected_side = work->field_64;
+                        selected_side = work->preferred_side;
                     }
                 } else {
-                    selected_side = work->field_64;
+                    selected_side = work->preferred_side;
                 }
-            } else if (road_detail->mode_4a == 2) {
-                work = (FtTrackInteractionWorkRecord *)(void *)(FT_BYTE_PTR(g_FtWorkAllocationByOffset5C2DE8) + (((input_index << 5) - input_index) << 2));
-                if (work->field_66 == 0) {
+            } else if (road_detail->split_mode == 2) {
+                work = (FtTrackOpponentState *)(void *)(FT_BYTE_PTR(g_track_opponent_states) + (((input_index << 5) - input_index) << 2));
+                if (work->is_side_forced == 0) {
                     direction_record = &FT_TRACK_DIRECTIONS[direction_index];
                     if (direction_record->forward_placement ==
                             direction_record->reverse_placement) {
-                        if (work->field_58 > 0.0) {
+                        if (work->edge_distance_ratio > 0.0) {
                             selected_side = 1;
                         } else {
                             selected_side = 0;
                         }
                     } else {
-                        selected_side = work->field_64;
+                        selected_side = work->preferred_side;
                     }
                 } else {
-                    selected_side = work->field_64;
+                    selected_side = work->preferred_side;
                 }
             }
         }
@@ -360,22 +360,22 @@ direction_selected:
             work_offset = ((input_index << 5) - input_index) << 2;
             next_side = g_track_interaction_configuration[
                 (selected_direction + g_app_selected_track_index * 4) * 3 + 10];
-            FT_SHORT_AT_BASE(g_FtWorkAllocationByOffset5C2DE8, work_offset + 0x66) = next_side;
-            FT_DOUBLE_AT_BASE(g_FtWorkAllocationByOffset5C2DE8, work_offset + 0x6c) =
+            FT_TRACK_WORK[input_index].is_side_forced = next_side;
+            FT_TRACK_WORK[input_index].fork_random =
                 rand() * (1.0 / 32768.0);
             table_index = *(short *)(void *)(((uint8_t *)&g_track_geometry_table_by_track[0]) + g_app_selected_track_index * 2);
 
             next_step = g_track_interaction_configuration[
                 (selected_direction + table_index * 4) * 3 + 9];
             if (0 == next_step) {
-                FT_SHORT_AT_BASE(g_FtWorkAllocationByOffset5C2DE8, work_offset + 0x64) = 0;
+                FT_TRACK_WORK[input_index].preferred_side = 0;
             } else if (next_step == 100) {
-                FT_SHORT_AT_BASE(g_FtWorkAllocationByOffset5C2DE8, work_offset + 0x64) = 1;
+                FT_TRACK_WORK[input_index].preferred_side = 1;
             } else {
-                FT_TRACK_WORK[input_index].field_64 = 1;
-                if (next_step * (FT_TRACK_WORK[input_index].field_20 * 0.7 + 0.3) *
-                        FT_TRACK_WORK[input_index].randomized_6c * 0.01 <= 0.125) {
-                    FT_TRACK_WORK[input_index].field_64 = 0;
+                FT_TRACK_WORK[input_index].preferred_side = 1;
+                if (next_step * (FT_TRACK_WORK[input_index].boldness * 0.7 + 0.3) *
+                        FT_TRACK_WORK[input_index].fork_random * 0.01 <= 0.125) {
+                    FT_TRACK_WORK[input_index].preferred_side = 0;
                 }
             }
             break;
@@ -392,16 +392,15 @@ direction_selected:
             next_entry = g_sim_track_segment_count - 1;
         }
 
-        environment = (FtTrackInteractionEnvironmentEntry *)(uintptr_t)
+        environment = (FtTrackSegmentNodes *)(uintptr_t)
             FT_ENVIRONMENT_TABLE[direction_index];
-        if (environment->detail_04 == 0) {
-            ft_track_find_next_valid_track_grid_entry((short)next_entry,
-                FT_SHORT_AT_BASE(g_FtWorkAllocationByOffset5C2DE8,
-                    (((input_index << 5) - input_index) << 2) + 0x64), 1);
+        if (environment->reverse_node == 0) {
+            ft_track_find_next_road_node((short)next_entry,
+                FT_TRACK_WORK[input_index].preferred_side, 1);
         } else {
-            ft_track_find_next_valid_track_grid_entry((short)next_entry, selected_side, 1);
+            ft_track_find_next_road_node((short)next_entry, selected_side, 1);
         }
-        samples[sample_index] = (FtTrackInteractionRoadDetail *)(uintptr_t)
+        samples[sample_index] = (FtTrackRoadNode *)(uintptr_t)
             FT_PTR(FtAddress32, FT_ENVIRONMENT_TABLE[
                 FT_ENVIRONMENT_PRIMARY_INDEX])[FT_ENVIRONMENT_SECONDARY_INDEX];
     }
@@ -409,55 +408,55 @@ direction_selected:
     /* 00413722: the road endpoints depend on the two separate mode gates. */
     detail_row = FT_PTR(FtAddress32,
         FT_PTR(FtAddress32, FT_ENVIRONMENT_DETAIL_TABLE)[direction_index]);
-    road_detail = FT_PTR(FtTrackInteractionRoadDetail, detail_row[selected_side]);
-    current_y0 = road_detail->field_0a;
-    current_x0 = road_detail->field_02;
-    current_x1 = road_detail->field_0e;
-    current_y1 = road_detail->field_16;
-    next_x0 = samples[0]->field_02;
-    next_y0 = samples[0]->field_0a;
-    next_x1 = samples[0]->field_0e;
-    next_y1 = samples[0]->field_16;
+    road_detail = FT_PTR(FtTrackRoadNode, detail_row[selected_side]);
+    current_y0 = road_detail->edge_a_z;
+    current_x0 = road_detail->edge_a_x;
+    current_x1 = road_detail->edge_b_x;
+    current_y1 = road_detail->edge_b_z;
+    next_x0 = samples[0]->edge_a_x;
+    next_y0 = samples[0]->edge_a_z;
+    next_x1 = samples[0]->edge_b_x;
+    next_y1 = samples[0]->edge_b_z;
 
-    if (road_detail->mode_4a == 1) {
-        endpoint_a = FT_PTR(FtTrackInteractionRoadDetail, detail_row[1]);
-        endpoint_b = FT_PTR(FtTrackInteractionRoadDetail, detail_row[0]);
-        current_x0 = endpoint_a->field_02;
-        current_y0 = endpoint_a->field_0a;
-        current_x1 = endpoint_b->field_0e;
-        current_y1 = endpoint_b->field_16;
-    } else if (2 == road_detail->mode_4a) {
-        endpoint_a = FT_PTR(FtTrackInteractionRoadDetail, detail_row[0]);
-        endpoint_b = FT_PTR(FtTrackInteractionRoadDetail, detail_row[1]);
+    if (road_detail->split_mode == 1) {
+        endpoint_a = FT_PTR(FtTrackRoadNode, detail_row[1]);
+        endpoint_b = FT_PTR(FtTrackRoadNode, detail_row[0]);
+        current_x0 = endpoint_a->edge_a_x;
+        current_y0 = endpoint_a->edge_a_z;
+        current_x1 = endpoint_b->edge_b_x;
+        current_y1 = endpoint_b->edge_b_z;
+    } else if (2 == road_detail->split_mode) {
+        endpoint_a = FT_PTR(FtTrackRoadNode, detail_row[0]);
+        endpoint_b = FT_PTR(FtTrackRoadNode, detail_row[1]);
         /* 00413796: y0 before x0, so only the x1/y1 tail is shared. */
-        current_y0 = endpoint_a->field_0a;
-        current_x0 = endpoint_a->field_02;
-        current_x1 = endpoint_b->field_0e;
-        current_y1 = endpoint_b->field_16;
+        current_y0 = endpoint_a->edge_a_z;
+        current_x0 = endpoint_a->edge_a_x;
+        current_x1 = endpoint_b->edge_b_x;
+        current_y1 = endpoint_b->edge_b_z;
     }
 
     next_entry = 1 + direction_index;
     if (next_entry >= g_sim_track_segment_count) {
         next_entry -= (g_sim_track_segment_count);
     }
-    if (samples[0]->mode_4a == 1) {
+    if (samples[0]->split_mode == 1) {
         detail_row = FT_PTR(FtAddress32,
             FT_PTR(FtAddress32, FT_ENVIRONMENT_DETAIL_TABLE)[next_entry]);
-        endpoint_a = FT_PTR(FtTrackInteractionRoadDetail, detail_row[1]);
-        endpoint_b = FT_PTR(FtTrackInteractionRoadDetail, detail_row[0]);
-        next_x0 = endpoint_a->field_02;
-        next_y0 = endpoint_a->field_0a;
-        next_x1 = endpoint_b->field_0e;
-        next_y1 = endpoint_b->field_16;
-    } else if (samples[0]->mode_4a == 2) {
+        endpoint_a = FT_PTR(FtTrackRoadNode, detail_row[1]);
+        endpoint_b = FT_PTR(FtTrackRoadNode, detail_row[0]);
+        next_x0 = endpoint_a->edge_a_x;
+        next_y0 = endpoint_a->edge_a_z;
+        next_x1 = endpoint_b->edge_b_x;
+        next_y1 = endpoint_b->edge_b_z;
+    } else if (samples[0]->split_mode == 2) {
         detail_row = FT_PTR(FtAddress32,
             FT_PTR(FtAddress32, FT_ENVIRONMENT_DETAIL_TABLE)[next_entry]);
-        endpoint_a = FT_PTR(FtTrackInteractionRoadDetail, detail_row[0]);
-        endpoint_b = FT_PTR(FtTrackInteractionRoadDetail, detail_row[1]);
-        next_y0 = endpoint_a->field_0a;
-        next_x0 = endpoint_a->field_02;
-        next_x1 = endpoint_b->field_0e;
-        next_y1 = endpoint_b->field_16;
+        endpoint_a = FT_PTR(FtTrackRoadNode, detail_row[0]);
+        endpoint_b = FT_PTR(FtTrackRoadNode, detail_row[1]);
+        next_y0 = endpoint_a->edge_a_z;
+        next_x0 = endpoint_a->edge_a_x;
+        next_x1 = endpoint_b->edge_b_x;
+        next_y1 = endpoint_b->edge_b_z;
     }
 
     /* 0041381B: sums of corresponding endpoint distances, not segment lengths. */
@@ -478,9 +477,9 @@ direction_selected:
         ratio = -1.0 / ratio;
     }
     work_offset = ((input_index << 5) - input_index) << 2;
-    FT_DOUBLE_AT_BASE(g_FtWorkAllocationByOffset5C2DE8, work_offset + 0x58) = ratio;
+    FT_TRACK_WORK[input_index].edge_distance_ratio = ratio;
 
-    heading_delta = samples[0]->field_2e - road_detail->field_2e;
+    heading_delta = samples[0]->heading_rad - road_detail->heading_rad;
     if (heading_delta < -FT_PI) {
         heading_delta += FT_TWO_PI;
     }
@@ -503,17 +502,17 @@ direction_selected:
     crossing_sign = 0;
     for (candidate = 5; candidate > 0; candidate--) {
         endpoint_a = samples[candidate];
-        current_x0 = endpoint_a->field_02;
-        midpoint_x = (double)(current_x0 + (endpoint_a->field_0e - current_x0) / 2);
-        current_y0 = endpoint_a->field_0a;
-        midpoint_y = (double)(current_y0 + (endpoint_a->field_16 - current_y0) / 2);
+        current_x0 = endpoint_a->edge_a_x;
+        midpoint_x = (double)(current_x0 + (endpoint_a->edge_b_x - current_x0) / 2);
+        current_y0 = endpoint_a->edge_a_z;
+        midpoint_y = (double)(current_y0 + (endpoint_a->edge_b_z - current_y0) / 2);
         bearing = atan2(midpoint_y - car->position_z, midpoint_x - car->position_x);
 
         for (sample_index = 0; sample_index <= candidate; sample_index++) {
-            angle_a = atan2(midpoint_y - samples[sample_index]->field_1e,
-                midpoint_x - samples[sample_index]->field_1a) - bearing;
-            angle_b = atan2(midpoint_y - samples[sample_index]->field_26,
-                midpoint_x - samples[sample_index]->field_22) - bearing;
+            angle_a = atan2(midpoint_y - samples[sample_index]->inner_a_z,
+                midpoint_x - samples[sample_index]->inner_a_x) - bearing;
+            angle_b = atan2(midpoint_y - samples[sample_index]->inner_b_z,
+                midpoint_x - samples[sample_index]->inner_b_x) - bearing;
             if (angle_a < -FT_PI) {
                 angle_a += FT_TWO_PI;
             }
@@ -545,7 +544,7 @@ crossing_found:
         target_entry -= g_sim_track_segment_count;
     }
     weight = (8.0 - g_car_motion_slot_weights[
-        road_detail->field_01]) * 0.125;
+        road_detail->surface_code]) * 0.125;
     if (weight < 0.0) {
         weight = 0.0;
     }
@@ -556,11 +555,11 @@ crossing_found:
         segment_count = 5;
     }
     if (segment_count > 0) {
-        segment_scale = (FT_DOUBLE_AT_BASE(g_FtWorkAllocationByOffset5C2DE8, work_offset + 0x38) * 0.4 + 0.6) /
+        segment_scale = (FT_TRACK_WORK[input_index].curve_caution * 0.4 + 0.6) /
             (double)segment_count;
         for (sample_index = 0; sample_index < segment_count; sample_index++) {
-            heading_step = fabs((double)samples[sample_index]->field_2e -
-                samples[sample_index + 1]->field_2e);
+            heading_step = fabs((double)samples[sample_index]->heading_rad -
+                samples[sample_index + 1]->heading_rad);
             if (heading_step > FT_PI) {
                 heading_step = fabs(heading_step - FT_TWO_PI);
             }
@@ -570,22 +569,22 @@ crossing_found:
     curve_factor = (weight + 0.8) * curve_factor + 1.0;
 
     /* 00413C45: the divisor is evaluated before the selected height. */
-    environment = FT_PTR(FtTrackInteractionEnvironmentEntry,
+    environment = FT_PTR(FtTrackSegmentNodes,
         FT_ENVIRONMENT_TABLE[target_entry]);
     if (FT_PTR(FtAddress32, environment)[selected_side] == 0) {
-        height_factor = (double)(FT_PTR(FtTrackInteractionRoadDetail, FT_PTR(FtAddress32,
-                FT_PTR(FtAddress32, FT_ENVIRONMENT_DETAIL_TABLE)[direction_index])[selected_side])->field_06 -
-            FT_PTR(FtTrackInteractionRoadDetail, FT_PTR(FtAddress32,
-                FT_PTR(FtAddress32, FT_ENVIRONMENT_DETAIL_TABLE)[target_entry])[0])->field_06) /
+        height_factor = (double)(FT_PTR(FtTrackRoadNode, FT_PTR(FtAddress32,
+                FT_PTR(FtAddress32, FT_ENVIRONMENT_DETAIL_TABLE)[direction_index])[selected_side])->edge_a_y -
+            FT_PTR(FtTrackRoadNode, FT_PTR(FtAddress32,
+                FT_PTR(FtAddress32, FT_ENVIRONMENT_DETAIL_TABLE)[target_entry])[0])->edge_a_y) /
             ((double)selected_delta * 40.0);
     } else {
-        height_factor = (double)(FT_PTR(FtTrackInteractionRoadDetail, FT_PTR(FtAddress32,
-                FT_PTR(FtAddress32, FT_ENVIRONMENT_DETAIL_TABLE)[direction_index])[selected_side])->field_06 -
-            FT_PTR(FtTrackInteractionRoadDetail, FT_PTR(FtAddress32,
-                FT_PTR(FtAddress32, FT_ENVIRONMENT_DETAIL_TABLE)[target_entry])[selected_side])->field_06) /
+        height_factor = (double)(FT_PTR(FtTrackRoadNode, FT_PTR(FtAddress32,
+                FT_PTR(FtAddress32, FT_ENVIRONMENT_DETAIL_TABLE)[direction_index])[selected_side])->edge_a_y -
+            FT_PTR(FtTrackRoadNode, FT_PTR(FtAddress32,
+                FT_PTR(FtAddress32, FT_ENVIRONMENT_DETAIL_TABLE)[target_entry])[selected_side])->edge_a_y) /
             ((double)selected_delta * 40.0);
     }
-    height_factor = height_factor * (FT_DOUBLE_AT_BASE(g_FtWorkAllocationByOffset5C2DE8, work_offset + 0x40));
+    height_factor = height_factor * (FT_TRACK_WORK[input_index].slope_caution);
     height_factor *= 1.1;
     height_factor = 1.0 + height_factor;
     if (height_factor < 1.0) {
@@ -597,19 +596,19 @@ crossing_found:
 
     /* Original ESP+48 changes from road weight to curve_factor - 1 here. */
     weight = curve_factor - 1.0;
-    control_work = (FtTrackInteractionWorkRecord *)(void *)(FT_BYTE_PTR(g_FtWorkAllocationByOffset5C2DE8) + work_offset);
-    base_control = ((1.0 + control_work->field_00) * 0.5 + 0.3) *
+    control_work = (FtTrackOpponentState *)(void *)(FT_BYTE_PTR(g_track_opponent_states) + work_offset);
+    base_control = ((1.0 + control_work->throttle_skill) * 0.5 + 0.3) *
         height_factor;
-    base_control /= control_work->field_10 / (double)(candidate * 3 + 6) * 6.0 +
+    base_control /= control_work->visibility_caution / (double)(candidate * 3 + 6) * 6.0 +
         1.0;
     base_control /= weight * 0.4 + 1.0;
-    target_value = control_work->field_18 * 60.0 + 120.0;
+    target_value = control_work->top_speed_factor * 60.0 + 120.0;
     control_value = target_value - FT_DOUBLE_AT_BASE(car, 0x118);
     if (control_value < 0.0) {
         control_value = 0.0;
     }
     /* 00413DAF: control_value / target_value is formed before the field product. */
-    control_scale = control_work->field_18 * (control_value / target_value) * 1.5 +
+    control_scale = control_work->top_speed_factor * (control_value / target_value) * 1.5 +
         1.0;
     control_value = (base_control * control_scale + (control_scale - 1.0) *
         0.25) * 100.0;
@@ -625,7 +624,7 @@ crossing_found:
     special_value = -1.0;
     /* The row start stays in each displacement: index the table directly. */
 #define FT_SPECIAL_ENTRY(index) \
-    (((const short *)g_FtObservedAbsoluteData_00493860)[table_index * 16 + (index)])
+    (((const short *)g_sim_opponent_speed_overrides)[table_index * 16 + (index)])
     if (FT_SPECIAL_ENTRY(0) == selected_direction) special_value = FT_SPECIAL_ENTRY(1);
     if (FT_SPECIAL_ENTRY(2) == selected_direction) special_value = FT_SPECIAL_ENTRY(3);
     if (FT_SPECIAL_ENTRY(4) == selected_direction) special_value = FT_SPECIAL_ENTRY(5);
@@ -677,7 +676,7 @@ crossing_found:
     bearing = bearing - (interpolated_heading);
     if (bearing > FT_PI) bearing -= FT_TWO_PI;
     if (bearing < -FT_PI) bearing += FT_TWO_PI;
-    road_delta = (double)road_detail->field_2e - interpolated_heading;
+    road_delta = (double)road_detail->heading_rad - interpolated_heading;
     if (road_delta < -FT_PI) road_delta += FT_TWO_PI;
     if (road_delta > FT_PI) road_delta -= FT_TWO_PI;
 
@@ -719,7 +718,7 @@ crossing_found:
         while (angle_a < -FT_PI) angle_a += FT_TWO_PI;
         while (angle_a > FT_PI) angle_a -= FT_TWO_PI;
         if (angle_a > (FT_HALF_PI - 0.3) && angle_a < (FT_HALF_PI + 0.3)) {
-            avoidance_range = control_work->field_28 * 800.0;
+            avoidance_range = control_work->avoidance_reach * 800.0;
             if (avoidance_range > nearest_distance) {
                 angle_a -= FT_HALF_PI;
                 if (angle_a < -FT_PI) angle_a += FT_TWO_PI;
@@ -736,9 +735,9 @@ crossing_found:
                     avoidance_value = -100.0;
                 }
                 /* 0041449B: both tests read the nearest record through one address. */
-                if ((FT_TRACK_WORK[nearest_index].field_58 < -1.9 &&
+                if ((FT_TRACK_WORK[nearest_index].edge_distance_ratio < -1.9 &&
                         avoidance_value < 0.0) ||
-                    (FT_TRACK_WORK[nearest_index].field_58 > 1.9 &&
+                    (FT_TRACK_WORK[nearest_index].edge_distance_ratio > 1.9 &&
                         avoidance_value > 0.0)) {
                     avoidance_value = -avoidance_value;
                 }
@@ -752,20 +751,20 @@ crossing_found:
         fabs(heading_delta) < 0.3) {
         avoidance_value = weight * 50.0;
         if (avoidance_value > 50.0) avoidance_value = 50.0;
-        if (control_work->field_58 < 0.0) {
+        if (control_work->edge_distance_ratio < 0.0) {
             correction_divisor = 2.5;
         } else {
-            correction_divisor = control_work->field_58 * 2.5;
+            correction_divisor = control_work->edge_distance_ratio * 2.5;
         }
         output = (avoidance_value - output) / correction_divisor + output;
     } else if (crossing_sign == 1 && candidate > 2 && curve_factor < 2.0 &&
         fabs(heading_delta) < 0.3) {
         avoidance_value = weight * (-50.0);
         if (avoidance_value < -50.0) avoidance_value = -50.0;
-        if (control_work->field_58 > 0.0) {
+        if (control_work->edge_distance_ratio > 0.0) {
             correction_divisor = 2.5;
         } else {
-            correction_divisor = control_work->field_58 * (-2.5);
+            correction_divisor = control_work->edge_distance_ratio * (-2.5);
         }
         output = (avoidance_value - output) / correction_divisor + output;
     }
@@ -774,74 +773,74 @@ crossing_found:
             (double)FT_TRACK_INTERACTION_MODE * (-9.0) + 32.4) {
         output = -output;
     }
-    control_work->output_74 = output;
+    control_work->steering_command = output;
 
     /* 0041467C: the stuck timer advances directly from one combined test.
      * Reload the work owner at each access, as in the original. */
 #define FT_CURRENT_WORK \
-    ((FtTrackInteractionWorkRecord *)(FT_BYTE_PTR(g_FtWorkAllocationByOffset5C2DE8) + work_offset))
+    ((FtTrackOpponentState *)(FT_BYTE_PTR(g_track_opponent_states) + work_offset))
     if (fabs(road_delta) > 1.4 ||
         (FT_DOUBLE_AT_BASE(g_car_motion_base, input_index * 464 + 0x98) < (25.0 / 3.6) &&
             car->is_airborne == 0) ||
-        ((double)FT_CURRENT_WORK->field_60 > 43.199999999999996 &&
+        ((double)FT_CURRENT_WORK->stuck_timer > 43.199999999999996 &&
             ((g_app_selected_track_index == 1 && direction_index > 84 &&
-                direction_index < 95 && FT_CURRENT_WORK->field_58 < 0.0) ||
+                direction_index < 95 && FT_CURRENT_WORK->edge_distance_ratio < 0.0) ||
             (g_app_selected_track_index == 4 && signed_direction > 61 &&
                 signed_direction < 65) ||
             (g_app_selected_track_index == 5 && direction_index >= 146 &&
                 148 >= direction_index)))) {
-        FT_CURRENT_WORK->field_60 += g_sim_active_car_count;
+        FT_CURRENT_WORK->stuck_timer += g_sim_active_car_count;
     } else {
-        FT_CURRENT_WORK->field_60 = 0;
+        FT_CURRENT_WORK->stuck_timer = 0;
     }
-    if ((double)FT_CURRENT_WORK->field_60 >= 151.2) FT_CURRENT_WORK->field_60 = 0;
-    timer_value = (double)FT_CURRENT_WORK->field_60;
+    if ((double)FT_CURRENT_WORK->stuck_timer >= 151.2) FT_CURRENT_WORK->stuck_timer = 0;
+    timer_value = (double)FT_CURRENT_WORK->stuck_timer;
     if (timer_value > 43.199999999999996 && timer_value < 97.19999999999999) {
         if (timer_value < 53.99999999999999) {
-            FT_CURRENT_WORK->output_74 = 0.0;
+            FT_CURRENT_WORK->steering_command = 0.0;
         } else {
-            if (FT_CURRENT_WORK->output_74 < 0.0 && FT_CURRENT_WORK->output_74 > -70.0) {
-                FT_CURRENT_WORK->output_74 = -70.0;
-            } else if (FT_CURRENT_WORK->output_74 >= 0.0 && FT_CURRENT_WORK->output_74 < 70.0) {
-                FT_CURRENT_WORK->output_74 = 70.0;
+            if (FT_CURRENT_WORK->steering_command < 0.0 && FT_CURRENT_WORK->steering_command > -70.0) {
+                FT_CURRENT_WORK->steering_command = -70.0;
+            } else if (FT_CURRENT_WORK->steering_command >= 0.0 && FT_CURRENT_WORK->steering_command < 70.0) {
+                FT_CURRENT_WORK->steering_command = 70.0;
             }
             if (g_app_selected_track_index == 1 && direction_index > 84 &&
-                direction_index < 95 && FT_CURRENT_WORK->field_58 < 0.0) {
-                FT_CURRENT_WORK->output_74 = -100.0;
+                direction_index < 95 && FT_CURRENT_WORK->edge_distance_ratio < 0.0) {
+                FT_CURRENT_WORK->steering_command = -100.0;
             } else if (g_app_selected_track_index == 4 && signed_direction > 61 && signed_direction < 65) {
-                FT_CURRENT_WORK->output_74 = -100.0;
+                FT_CURRENT_WORK->steering_command = -100.0;
             } else if (g_app_selected_track_index == 5 && direction_index >= 146 && direction_index <= 148) {
-                FT_CURRENT_WORK->output_74 = -100.0;
+                FT_CURRENT_WORK->steering_command = -100.0;
             }
         }
         /* Every command path calls directly; MSVC merges the call tails. */
         ft_sim_update_active_car_simulation(0, (long)scaled_control,
-            (long)-FT_CURRENT_WORK->output_74, 0);
+            (long)-FT_CURRENT_WORK->steering_command, 0);
     } else {
         if (timer_value > 97.19999999999999 && timer_value < 107.99999999999999) {
-            FT_CURRENT_WORK->output_74 = 0.0;
+            FT_CURRENT_WORK->steering_command = 0.0;
         }
-        if (car->is_airborne != 0) FT_CURRENT_WORK->output_74 = 0.0;
+        if (car->is_airborne != 0) FT_CURRENT_WORK->steering_command = 0.0;
         if (car->turbo_charge == 100.0 && car->is_airborne == 0 && brake == 0 &&
-            ((FT_CURRENT_WORK->field_20 * 0.13 + 1.07 > curve_factor &&
-                selected_delta > 3 && fabs(FT_CURRENT_WORK->output_74) <
-                    FT_CURRENT_WORK->field_20 * 5.0 + 3.0) || special_gate) &&
+            ((FT_CURRENT_WORK->boldness * 0.13 + 1.07 > curve_factor &&
+                selected_delta > 3 && fabs(FT_CURRENT_WORK->steering_command) <
+                    FT_CURRENT_WORK->boldness * 5.0 + 3.0) || special_gate) &&
             !(g_app_selected_track_index == 4 && direction_index > 40 && direction_index < 54) &&
             !(g_app_selected_track_index == 0 &&
                 ((signed_direction < -156 && signed_direction > -162) ||
                 (signed_direction < 102 && 90 < signed_direction)))) {
             ft_sim_update_active_car_simulation((long)control_value, 0,
-                (long)FT_CURRENT_WORK->output_74, 1);
+                (long)FT_CURRENT_WORK->steering_command, 1);
         } else if (brake == 0) {
             ft_sim_update_active_car_simulation((long)control_value, 0,
-                (long)FT_CURRENT_WORK->output_74, 0);
+                (long)FT_CURRENT_WORK->steering_command, 0);
         } else {
-            ft_sim_update_active_car_simulation(0, brake, (long)FT_CURRENT_WORK->output_74, 0);
+            ft_sim_update_active_car_simulation(0, brake, (long)FT_CURRENT_WORK->steering_command, 0);
         }
     }
 #undef FT_CURRENT_WORK
-    FT_LONG_AT_BASE(g_FtWorkAllocationByOffset5C2DE8, work_offset + 0x54) = (long)control_value;
-    FT_LONG_AT_BASE(g_FtWorkAllocationByOffset5C2DE8, work_offset + 0x68) = direction_index;
+    FT_TRACK_WORK[input_index].throttle_command = (long)control_value;
+    FT_TRACK_WORK[input_index].last_segment = direction_index;
 }
 #undef FT_PTR
 #undef FT_PI

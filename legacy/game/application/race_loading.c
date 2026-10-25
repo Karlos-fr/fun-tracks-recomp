@@ -529,7 +529,7 @@ enum FtRaceLoadingConstant {
 extern int sprintf(char *destination, const char *format, ...);
 
 extern void ft_sim_build_cyclic_animation_translation_deltas(void);
-extern void ft_track_load_track_triangle_data(void);
+extern void ft_track_load_opponent_track_data(void);
 extern void ft_sim_initialize_dynamic_world_object_pool(void);
 extern void ft_sim_initialize_race_renderer_resources(void);
 extern void ft_app_initialize_race_session_state(void);
@@ -609,7 +609,7 @@ void ft_app_load_level_surface(void)
     FtAddress32 timed_message_slots;
 
     ft_sim_build_cyclic_animation_translation_deltas();
-    ft_track_load_track_triangle_data();
+    ft_track_load_opponent_track_data();
     ft_app_update_loading_progress(75);
 
     participant_record_cursor = FT_RACE_PARTICIPANT_RECORDS;

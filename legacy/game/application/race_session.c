@@ -388,7 +388,7 @@ void ft_app_reload_session_resources(void)
     ft_audio_stop_cd_audio_playback();
     ft_track_release_loaded_srf_buffer();
     ft_app_release_renderer_session_resources();
-    ft_track_release_five_global_work_allocations();
+    ft_track_release_opponent_track_data();
     ft_scene_shutdown_world_memory_pools();
     ft_audio_shutdown_sound_system();
     ft_app_save_fun_win_btz_state();

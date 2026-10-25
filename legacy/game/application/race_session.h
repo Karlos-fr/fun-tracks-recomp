@@ -148,7 +148,7 @@ extern long ft_gfx_present_frame(void);
 extern long ft_audio_stop_cd_audio_playback(void);
 extern void ft_track_release_loaded_srf_buffer(void);
 extern void ft_app_release_renderer_session_resources(void);
-extern long ft_track_release_five_global_work_allocations(void);
+extern long ft_track_release_opponent_track_data(void);
 extern void ft_scene_shutdown_world_memory_pools(void);
 extern long ft_audio_shutdown_sound_system(void);
 extern void ft_app_save_fun_win_btz_state(void);

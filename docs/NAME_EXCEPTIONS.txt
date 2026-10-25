@@ -31,8 +31,6 @@ legacy/game/reconstruction/kernel_workspaces.h
 legacy/game/reconstruction/unresolved_absolute_tables.c
 legacy/game/reconstruction/unresolved_absolute_tables.h
 legacy/game/simulation/car_simulation_runtime.h
-legacy/game/simulation/car_track_debug.c
-legacy/game/simulation/car_track_debug.h
 legacy/game/simulation/change_car_mesh_for_state.c
 legacy/game/simulation/dynamic_world_simulation.h
 legacy/game/simulation/process_active_car_effect_set0.c
@@ -75,8 +73,6 @@ legacy/game/simulation/update_car_race_state.c
 legacy/game/simulation/update_car_race_state.h
 legacy/game/simulation/update_car_track_collision_state.c
 legacy/game/simulation/update_car_track_collision_state.h
-legacy/game/simulation/update_car_track_interaction.c
-legacy/game/simulation/update_car_track_interaction.h
 legacy/game/simulation/update_collision_object.c
 legacy/game/simulation/update_collision_object.h
 legacy/game/simulation/update_dynamic_object_emitters.c
@@ -104,5 +100,3 @@ legacy/game/simulation/update_world_object_sound_voices.h
 legacy/game/simulation/world_object_pools.c
 legacy/game/simulation/world_object_pools.h
 legacy/game/simulation/world_object_slot_pool.c
-legacy/game/world/track_geometry_loading.c
-legacy/game/world/track_geometry_loading.h
