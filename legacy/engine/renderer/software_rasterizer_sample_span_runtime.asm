@@ -14,14 +14,10 @@ PUBLIC _g_render_sample_span_source
 PUBLIC _g_FtRasterizerBlendedSpanEdgeByte
 PUBLIC _DrawSoftwareRasterizerBlendedSampleSpanRegisterKernel
 PUBLIC _DrawSoftwareRasterizerSampleSpanRegisterKernel
-PUBLIC _FtKernelAddress_00468160
-PUBLIC _FtKernelAddress_00468180
-PUBLIC _FtKernelAddress_004681F6
 PUBLIC _FtRuntimeConfigureSoftwareRasterizerSamplingKernel
 _TEXT SEGMENT DWORD PUBLIC FLAT 'CODE'
 ASSUME CS:FLAT, DS:FLAT, ES:FLAT, SS:FLAT
 _FtRuntimeConfigureSoftwareRasterizerSamplingKernel:
-_FtKernelAddress_00468160:
     neg eax
     neg ebx
     shr eax, 8
@@ -32,7 +28,6 @@ _FtKernelAddress_00468160:
     mov dword ptr [_g_render_sample_span_step], ebx
     ret
 _DrawSoftwareRasterizerBlendedSampleSpanRegisterKernel:
-_FtKernelAddress_00468180:
     push ebp
     mov ebp, ebx
     mov ebx, dword ptr [_g_render_sample_span_source]
@@ -44,8 +39,8 @@ _FtKernelAddress_00468180:
     mov dl, byte ptr [_g_render_sample_span_carry]
     mov ebp, dword ptr [_g_render_sample_span_step]
     sub esi, 4
-    js L004681D4
-L004681AA:
+    js blended_sample_tail
+blended_sample_quad_loop:
     add ecx, ebp
     mov bh, ch
     adc bl, dl
@@ -65,28 +60,27 @@ L004681AA:
     mov al, byte ptr [ebx]
     mov dword ptr [edi + esi], eax
     sub esi, 4
-    jns L004681AA
-L004681D4:
+    jns blended_sample_quad_loop
+blended_sample_tail:
     add esi, 3
-    js L004681E7
-L004681D9:
+    js blended_sample_edge_pixel
+blended_sample_pixel_loop:
     add ecx, ebp
     mov bh, ch
     adc bl, dl
     mov al, byte ptr [ebx]
     mov byte ptr [edi + esi], al
     dec esi
-    jns L004681D9
-L004681E7:
+    jns blended_sample_pixel_loop
+blended_sample_edge_pixel:
     cmp esi, -1
-    js L004681F4
+    js blended_sample_done
     mov al, byte ptr [_g_FtRasterizerBlendedSpanEdgeByte]
     mov byte ptr [edi + esi], al
-L004681F4:
+blended_sample_done:
     pop ebp
     ret
 _DrawSoftwareRasterizerSampleSpanRegisterKernel:
-_FtKernelAddress_004681F6:
     push ebp
     mov ebp, ebx
     mov ebx, dword ptr [_g_render_sample_span_source]
@@ -94,8 +88,8 @@ _FtKernelAddress_004681F6:
     mov dl, byte ptr [_g_render_sample_span_carry]
     mov ebp, dword ptr [_g_render_sample_span_step]
     sub esi, 4
-    js L0046823D
-L00468213:
+    js sample_tail
+sample_quad_loop:
     add ecx, ebp
     mov bh, ch
     adc bl, dl
@@ -115,19 +109,19 @@ L00468213:
     mov al, byte ptr [ebx]
     mov dword ptr [edi + esi], eax
     sub esi, 4
-    jns L00468213
-L0046823D:
+    jns sample_quad_loop
+sample_tail:
     add esi, 3
-    js L00468250
-L00468242:
+    js sample_done
+sample_pixel_loop:
     add ecx, ebp
     mov bh, ch
     adc bl, dl
     mov al, byte ptr [ebx]
     mov byte ptr [edi + esi], al
     dec esi
-    jns L00468242
-L00468250:
+    jns sample_pixel_loop
+sample_done:
     pop ebp
     ret
     add ecx, eax

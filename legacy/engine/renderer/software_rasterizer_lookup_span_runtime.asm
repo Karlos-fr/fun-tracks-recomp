@@ -15,14 +15,10 @@ PUBLIC _g_render_lookup_span_table
 PUBLIC _g_FtRasterizerBlendedSpanEdgeState
 PUBLIC _DrawSoftwareRasterizerBlendedSpanRegisterKernel
 PUBLIC _DrawSoftwareRasterizerLookupSpanRegisterKernel
-PUBLIC _FtKernelAddress_0046804C
-PUBLIC _FtKernelAddress_00468072
-PUBLIC _FtKernelAddress_004680C7
 PUBLIC _FtRuntimeConfigureSoftwareRasterizerLookupSamplingKernel
 _TEXT SEGMENT DWORD PUBLIC FLAT 'CODE'
 ASSUME CS:FLAT, DS:FLAT, ES:FLAT, SS:FLAT
 _FtRuntimeConfigureSoftwareRasterizerLookupSamplingKernel:
-_FtKernelAddress_0046804C:
     mov dword ptr [_g_render_lookup_span_table], edx
     neg eax
     neg ebx
@@ -34,7 +30,6 @@ _FtKernelAddress_0046804C:
     mov dword ptr [_g_render_lookup_span_step], ebx
     ret
 _DrawSoftwareRasterizerBlendedSpanRegisterKernel:
-_FtKernelAddress_00468072:
     push ebp
     mov ebp, ebx
     mov ebx, dword ptr [_g_render_lookup_span_source]
@@ -47,8 +42,8 @@ _FtKernelAddress_00468072:
     mov ebp, dword ptr [_g_render_lookup_span_step]
     mov eax, dword ptr [_g_render_lookup_span_table]
     dec esi
-    js L004680B2
-L0046809F:
+    js blended_lookup_edge_pixel
+blended_lookup_pixel_loop:
     add ecx, ebp
     mov bh, ch
     adc bl, dl
@@ -57,19 +52,18 @@ L0046809F:
     mov dh, byte ptr [eax]
     mov byte ptr [edi + esi], dh
     dec esi
-    jns L0046809F
-L004680B2:
+    jns blended_lookup_pixel_loop
+blended_lookup_edge_pixel:
     cmp esi, -1
-    js L004680C5
+    js blended_lookup_done
     mov ah, byte ptr [_g_FtRasterizerBlendedSpanEdgeState]
     mov al, byte ptr [edi + esi]
     mov dh, byte ptr [eax]
     mov byte ptr [edi + esi], dh
-L004680C5:
+blended_lookup_done:
     pop ebp
     ret
 _DrawSoftwareRasterizerLookupSpanRegisterKernel:
-_FtKernelAddress_004680C7:
     push ebp
     mov ebp, ebx
     mov ebx, dword ptr [_g_render_lookup_span_source]
@@ -78,8 +72,8 @@ _FtKernelAddress_004680C7:
     mov ebp, dword ptr [_g_render_lookup_span_step]
     mov eax, dword ptr [_g_render_lookup_span_table]
     dec esi
-    js L004680FA
-L004680E7:
+    js lookup_done
+lookup_pixel_loop:
     add ecx, ebp
     mov bh, ch
     adc bl, dl
@@ -88,8 +82,8 @@ L004680E7:
     mov dh, byte ptr [eax]
     mov byte ptr [edi + esi], dh
     dec esi
-    jns L004680E7
-L004680FA:
+    jns lookup_pixel_loop
+lookup_done:
     pop ebp
     ret
     add ecx, ebp

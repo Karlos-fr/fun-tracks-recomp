@@ -9,11 +9,11 @@
 .387
 OPTION CASEMAP:NONE
 PUBLIC _g_FtSoftwareRendererSpanWorkspace
-PUBLIC _FtKernelAddress_00468DA0
+PUBLIC _ft_render_draw_transformed_image_kernel
 EXTERN _ft_render_rasterize_software_triangle_lookup:NEAR
 _TEXT SEGMENT DWORD PUBLIC FLAT 'CODE'
 ASSUME CS:FLAT, DS:FLAT, ES:FLAT, SS:FLAT
-_FtKernelAddress_00468DA0:
+_ft_render_draw_transformed_image_kernel:
     push edi
     mov ebp, dword ptr [esi + 4]
     mov eax, dword ptr [ebp + 0Ch]
