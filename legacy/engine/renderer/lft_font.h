@@ -105,21 +105,21 @@ extern int32_t g_FtLastDiagnosticLine;
 extern const double g_FtLftFontMetricScale;
 extern const double g_FtLftFontFixedPointToIntegerScale;
 
-extern int32_t AcquireRegisteredMemoryResourceHandle(void);
-extern int32_t RegisterLftFontCleanupResourceFlag10000(uint32_t owner);
-extern int32_t DeactivateRegisteredMemoryResourcesByOwner(uint32_t owner);
-extern int32_t SoftwareRendererDispatch20(uint32_t a0, uint32_t a1);
-extern FtAddress32 LoadFileIntoTrackedAllocation(const char *file_name);
-extern int32_t ReleaseTrackedAllocation(uint32_t arena_index, FtAddress32 allocation);
-extern int32_t SoftwareRendererDispatch1C(uint32_t resource, int32_t *position, void *transform);
+extern int32_t ft_platform_acquire_registered_memory_resource_handle(void);
+extern int32_t ft_platform_register_lft_font_cleanup_resource_flag10000(uint32_t owner);
+extern int32_t ft_platform_deactivate_registered_memory_resources_by_owner(uint32_t owner);
+extern int32_t ft_render_software_renderer_dispatch20(uint32_t a0, uint32_t a1);
+extern FtAddress32 ft_file_load_file_into_tracked_allocation(const char *file_name);
+extern int32_t ft_platform_release_tracked_allocation(uint32_t arena_index, FtAddress32 allocation);
+extern int32_t ft_render_software_renderer_dispatch1c(uint32_t resource, int32_t *position, void *transform);
 
-int32_t ShutdownLftFontSystem(void);
-int32_t RegisterLftFontData(FtAddress32 font_data, int32_t option);
-int32_t ReleaseLftFont(int32_t font_index);
-int32_t InitializeLftFontSystem(void);
-int32_t LoadLftFont(const char *file_name, int32_t option);
-long MeasureLftTextWidth(const char *text, long font_slot);
-int32_t RenderLftText(
+int32_t ft_render_shutdown_lft_font_system(void);
+int32_t ft_render_register_lft_font_data(FtAddress32 font_data, int32_t option);
+int32_t ft_render_release_lft_font(int32_t font_index);
+int32_t ft_render_initialize_lft_font_system(void);
+int32_t ft_render_load_lft_font(const char *file_name, int32_t option);
+long ft_render_measure_lft_text_width(const char *text, long font_slot);
+int32_t ft_render_lft_text(
     const char *text,
     int32_t font_slot,
     int32_t x,

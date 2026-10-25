@@ -13,22 +13,22 @@ typedef struct FtRasterSampleEdgeBuffer {
     FtRasterSampleEdgeEntry entries_08[1];
 } FtRasterSampleEdgeBuffer;
 
-extern void ConfigureSoftwareRasterizerSampling(
+extern void ft_render_configure_software_rasterizer_sampling(
     int32_t first_delta,
     int32_t second_delta,
     FtAddress32 source);
-extern void DrawSoftwareRasterizerBlendedSampleSpan(
+extern void ft_render_draw_software_rasterizer_blended_sample_span(
     FtAddress32 destination,
     int32_t pixel_count,
     uint32_t sampling_accumulator,
     uint32_t source_coordinate,
     FtAddress32 blend_edge_state);
-extern int32_t ComputeRasterSampleEdgeSlopeQ8(
+extern int32_t ft_render_compute_raster_sample_edge_slope_q8(
     int32_t x0,
     int32_t y0,
     int32_t x1,
     int32_t y1);
-extern void RasterizeClippedSoftwareSampleTriangle(
+extern void ft_render_rasterize_clipped_software_sample_triangle(
     const FtRasterSampleTriangle *triangle);
 extern int32_t g_FtRasterSampleEdgeX0[8];
 extern void FtRuntimeRasterSampleBeginKernel(void);

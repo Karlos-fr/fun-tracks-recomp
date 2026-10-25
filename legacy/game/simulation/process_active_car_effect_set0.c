@@ -1,5 +1,5 @@
-/* ProcessActiveCarEffectSet0 (0x0042BC80-0x0042E857). Original file: pool
- * 0x0047A058-0x0047A0EF; UpdatePlotObject repeats 1/1024 (0x0047A0E8 here,
+/* ft_sim_process_active_car_effect_set0 (0x0042BC80-0x0042E857). Original file: pool
+ * 0x0047A058-0x0047A0EF; ft_sim_update_plot_object repeats 1/1024 (0x0047A0E8 here,
  * 0x0047A0F0 there). Its constant pool is emitted by this source alone; the
  * routines without constants after it stay with it (no evidence either way).
  */
@@ -9,12 +9,12 @@
 extern int32_t g_FtCarEffectStateConfiguration[68];
 
 
-// FUNCTION: FUNWIN 0x0042BC80
+/* Origine : 0x0042BC80 ProcessActiveCarEffectSet0. */
 /* Parameters: none. Returns: nothing.
  * Repeated blocks and separate truncations follow the original ASM.
  * Les deux groupes sont traduits. Allocation/codegen et CU restent a prouver.
  */
-void ProcessActiveCarEffectSet0(void)
+void ft_sim_process_active_car_effect_set0(void)
 {
     FtCarEffectStatePartial *car;
     unsigned char *surface;
@@ -90,7 +90,7 @@ void ProcessActiveCarEffectSet0(void)
         g_FtDynamicEffectCommand[21] = 0;
         g_FtDynamicEffectCommand[14] = (long)&g_FtActiveCarSurfaceEffectResourceAnchor;
         g_FtDynamicEffectCommand[22] = (long)(8.0 / random_scale);
-        InsertDynamicWorldObject(g_FtDynamicEffectCommand);
+        ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
         /* Particle block; reload car and surface after the preceding call. */
         car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
         angle = car->field_0f8 - 1.5707963267949;
@@ -122,7 +122,7 @@ void ProcessActiveCarEffectSet0(void)
         g_FtDynamicEffectCommand[21] = 0;
         g_FtDynamicEffectCommand[14] = (long)&g_FtActiveCarSurfaceEffectResourceAnchor;
         g_FtDynamicEffectCommand[22] = (long)(8.0 / random_scale);
-        InsertDynamicWorldObject(g_FtDynamicEffectCommand);
+        ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
 first_trace:
         car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
         /* Inline distance retains x87 precision; stored deltas serve atan2. */
@@ -198,7 +198,7 @@ first_trace:
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 176) = 7;
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 180) = mapped_state;
         geometry = g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate;
-        InitializeSpatialObject(FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC, geometry, 0, 200, 0, 20, 0);
+        ft_scene_initialize_spatial_object(FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC, geometry, 0, 200, 0, 20, 0);
         car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC, 4) = (long)car->field_048;
         car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
@@ -210,10 +210,10 @@ first_trace:
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC, 24) = 0;
         slot = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC;
         if (FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(slot, 28) != 0) {
-            if (MoveWorldObject(slot) != 0)
-            DebugLog("FEL VID LI_MOVEOBJECT SLADD OBJ 1\n");
+            if (ft_scene_move_world_object(slot) != 0)
+            ft_diag_debug_log("FEL VID LI_MOVEOBJECT SLADD OBJ 1\n");
         } else {
-            InsertWorldSpatialObject(slot);
+            ft_scene_insert_world_spatial_object(slot);
         }
         ++g_FtWorldObjectSlotCountByOffset5532F0;
         if (g_FtWorldObjectSlotCountByOffset5532F0 >= 700)
@@ -269,15 +269,15 @@ first_audio:
         sound_type = (long)fmod((double)car->field_158, 9.0);
         /* AH40 equality includes unordered, unlike C ==. */
         if ((double)sound_type == fmod((double)car->field_168, 9.0)) {
-            voice = ResolveSoundVoiceHandle(car->field_99c);
+            voice = ft_audio_resolve_sound_voice_handle(car->field_99c);
             if (voice == 0) goto second_group;
             car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
             FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(voice, 16) = (long)((double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SOUND_RATE42BC(sound_type) + car->field_118 * 25.0);
         } else {
-            voice = ResolveSoundVoiceHandle(car->field_99c);
+            voice = ft_audio_resolve_sound_voice_handle(car->field_99c);
             if (voice != 0) FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(voice, 16) = 0;
             car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-            car->field_99c = StartPositionalSound(0, 1, sound_type, -1,
+            car->field_99c = ft_sound_start_positional_sound(0, 1, sound_type, -1,
             FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SOUND_LEVEL42BC(sound_type),
             (long)(car->field_118 * 100.0 + (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SOUND_RATE42BC(sound_type)),
             0, (float)(long)car->field_048, (float)(long)car->field_050);
@@ -347,7 +347,7 @@ first_audio:
         car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
         sound_type = (long)fmod((double)car->field_158, 10.0);
         if (sound_type == 9) sound_type = 4;
-        car->field_99c = StartPositionalSound(0, 1, sound_type, -1,
+        car->field_99c = ft_sound_start_positional_sound(0, 1, sound_type, -1,
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SOUND_LEVEL42BC(sound_type),
         (long)(car->field_118 * 100.0 + (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SOUND_RATE42BC(sound_type)),
         0, (float)(long)car->field_048, (float)(long)car->field_050);
@@ -355,7 +355,7 @@ first_audio:
     }
 first_cleanup:
     if (car->field_298 == 1) {
-        voice = ResolveSoundVoiceHandle(car->field_99c);
+        voice = ft_audio_resolve_sound_voice_handle(car->field_99c);
         if (voice != 0) FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(voice, 16) = 0;
     }
     car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
@@ -412,7 +412,7 @@ second_group:
         g_FtDynamicEffectCommand[21] = 0;
         g_FtDynamicEffectCommand[14] = (long)&g_FtActiveCarSurfaceEffectResourceAnchor;
         g_FtDynamicEffectCommand[22] = (long)(8.0 / random_scale);
-        InsertDynamicWorldObject(g_FtDynamicEffectCommand);
+        ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
         /* Particle block; reload car and surface after the preceding call. */
         car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
         angle = car->field_0f8 - 1.5707963267949;
@@ -444,7 +444,7 @@ second_group:
         g_FtDynamicEffectCommand[21] = 0;
         g_FtDynamicEffectCommand[14] = (long)&g_FtActiveCarSurfaceEffectResourceAnchor;
         g_FtDynamicEffectCommand[22] = (long)(8.0 / random_scale);
-        InsertDynamicWorldObject(g_FtDynamicEffectCommand);
+        ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
 second_trace:
         car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
         /* Inline distance retains x87 precision; stored deltas serve atan2. */
@@ -518,7 +518,7 @@ second_trace:
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 176) = 7;
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate, 180) = mapped_state;
         geometry = g_FtWorldObjectSharedBoundsByOffset568C40 + coordinate;
-        InitializeSpatialObject(FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC, geometry, 0, 200, 0, 20, 0);
+        ft_scene_initialize_spatial_object(FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC, geometry, 0, 200, 0, 20, 0);
         car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC, 4) = (long)car->field_068;
         car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
@@ -530,10 +530,10 @@ second_trace:
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC, 24) = 0;
         slot = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC;
         if (FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(slot, 28) != 0) {
-            if (MoveWorldObject(slot) != 0)
-            DebugLog("FEL VID LI_MOVEOBJECT SLADD OBJ 2\n");
+            if (ft_scene_move_world_object(slot) != 0)
+            ft_diag_debug_log("FEL VID LI_MOVEOBJECT SLADD OBJ 2\n");
         } else {
-            InsertWorldSpatialObject(slot);
+            ft_scene_insert_world_spatial_object(slot);
         }
         ++g_FtWorldObjectSlotCountByOffset5532F0;
         if (g_FtWorldObjectSlotCountByOffset5532F0 >= 700)
@@ -652,12 +652,12 @@ second_cleanup:
     car->field_29c = 0;
 }
 
-// FUNCTION: FUNWIN 0x0042E2E0
+/* Origine : 0x0042E2E0 UpdateTransparentSpriteObject. */
 /* Update the type-1 sprite record and its spatial owner. Fixed-point damping
  * uses a 32-bit integer product before signed division by 1024.
  * Parameters: object_record is a 100-byte record; object_index selects its
  * 800-byte bounds and 32-byte owner slot. Returns: nothing. */
-void UpdateTransparentSpriteObject(void *object_record, long object_index)
+void ft_sim_update_transparent_sprite_object(void *object_record, long object_index)
 {
     long next_x;
     long velocity_z;
@@ -684,7 +684,7 @@ void UpdateTransparentSpriteObject(void *object_record, long object_index)
         FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].field_2c = 0;
         FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].width_30 = 0;
         FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].height_34 = 0;
-        InitializeSpatialObject(
+        ft_scene_initialize_spatial_object(
             (void *)&((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994))[object_index],
             &FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index], state->mesh_field_24, 200, 0, 20, 0);
     }
@@ -726,11 +726,11 @@ void UpdateTransparentSpriteObject(void *object_record, long object_index)
     {
         work_value = ((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994))[object_index].linked_1c;
         if (work_value != 0) {
-            if (MoveWorldObject(&((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994))[object_index]) != 0) {
-                DebugLog("FEL VID LI_MOVEOBJECT TRAN SPRITE\n");
+            if (ft_scene_move_world_object(&((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994))[object_index]) != 0) {
+                ft_diag_debug_log("FEL VID LI_MOVEOBJECT TRAN SPRITE\n");
             }
         } else {
-            InsertWorldSpatialObject(&((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994))[object_index]);
+            ft_scene_insert_world_spatial_object(&((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994))[object_index]);
         }
     }
 
@@ -762,13 +762,13 @@ void UpdateTransparentSpriteObject(void *object_record, long object_index)
     state->width_scale_30 = velocity_y;
     ++state->age_54;
     if (state->age_54 >= work_value) {
-        RemoveWorldSpatialObject(&((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994))[object_index]);
+        ft_scene_remove_world_spatial_object(&((FtDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994))[object_index]);
         state->type_00 = 0;
     }
 }
 
-// FUNCTION: FUNWIN 0x0042E5A0
-void UpdateTransparentSpriteObjectAlt(
+/* Origine : 0x0042E5A0 UpdateTransparentSpriteObjectAlt. */
+void ft_sim_update_transparent_sprite_object_alt(
     FtTransparentSpriteMoveStateAlt *state,
     int32_t object_index)
 {
@@ -795,7 +795,7 @@ void UpdateTransparentSpriteObjectAlt(
         FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_TRANSPARENT_SPRITE_BOUNDS[object_index].width_30 = 0;
         owner_base = FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_BASE;
         FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_TRANSPARENT_SPRITE_BOUNDS[object_index].height_34 = 0;
-        InitializeSpatialObject(
+        ft_scene_initialize_spatial_object(
             (void *)&owner_base[object_index],
             bounds, state->mesh_field_24, 200, 0, 20, 0);
     }
@@ -844,11 +844,11 @@ void UpdateTransparentSpriteObjectAlt(
         owner_base = FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_BASE;
         owner_linked = owner_base[object_index].linked_1c;
         if (owner_linked != 0) {
-            if (MoveWorldObject(&owner_base[object_index]) != 0) {
-                DebugLog("FEL VID LI_MOVEOBJECT TRAN SPRITE\n");
+            if (ft_scene_move_world_object(&owner_base[object_index]) != 0) {
+                ft_diag_debug_log("FEL VID LI_MOVEOBJECT TRAN SPRITE\n");
             }
         } else {
-            InsertWorldSpatialObject(&owner_base[object_index]);
+            ft_scene_insert_world_spatial_object(&owner_base[object_index]);
         }
     }
     // W12 PHASE: synchronize_spatial_slot END
@@ -875,7 +875,7 @@ void UpdateTransparentSpriteObjectAlt(
     // W12 PHASE: advance_lifetime BEGIN
     ++state->age_3c;
     if (state->lifetime_40 <= state->age_3c) {
-        RemoveWorldSpatialObject(&FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_BASE[object_index]);
+        ft_scene_remove_world_spatial_object(&FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_BASE[object_index]);
         state->type_00 = 0;
     }
     // W12 PHASE: advance_lifetime END

@@ -1,6 +1,6 @@
 #define FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS
-/* UpdateFrameAndRaceTimers (0x00420D00-0x00420E90). Original file: pool
- * 0x004799F8-0x00479A1F; ProcessRaceFrameInputAndState repeats -1 (0x004799F8
+/* ft_app_update_frame_and_race_timers (0x00420D00-0x00420E90). Original file: pool
+ * 0x004799F8-0x00479A1F; ft_app_process_race_frame_input_and_state repeats -1 (0x004799F8
  * here, 0x00479A20 there). The routines without constants after it stay with
  * it (no evidence either way).
  */
@@ -20,8 +20,8 @@
 #define FT_RACE_TIMING_CARS \
     ((FtRaceTimingCarPartial *)(uintptr_t)g_FtCarStateBase)
 
-// FUNCTION: FUNWIN 0x00420D00
-void UpdateFrameAndRaceTimers(void)
+/* Origine : 0x00420D00 UpdateFrameAndRaceTimers. */
+void ft_app_update_frame_and_race_timers(void)
 {
     if (FT_RACE_CONTROL_TIME > (-1.0)) {
         FT_RACE_CONTROL_TIME =
@@ -36,8 +36,8 @@ void UpdateFrameAndRaceTimers(void)
                     -(5555.555555555556 -
                         (double)g_FtApplicationClockMilliseconds));
             } else {
-                ComputeFrameDelta();
-                ResetRaceTimingState();
+                ft_app_compute_frame_delta();
+                ft_app_reset_race_timing_state();
             }
 
             FT_RACE_CONTROL_TIME = -1.0;
@@ -47,7 +47,7 @@ void UpdateFrameAndRaceTimers(void)
     }
 
     ++FT_RACE_FRAME_COUNTER;
-    UpdateEligibleCarRaceTimes();
+    ft_app_update_eligible_car_race_times();
 
     if (FT_RACE_MODE == 1 &&
         FT_RACE_TIMING_CARS[0].timing_gate_0528 == 1 &&
@@ -56,7 +56,7 @@ void UpdateFrameAndRaceTimers(void)
         /* A literal preserves the original FLD value / FCOMP threshold order. */
         FT_DISTANCE_GATE_VALUE >= 120.0) {
         FT_RACE_TRIGGER_FLAG = 1;
-        ConfigureRaceGraphicsMode();
+        ft_gfx_configure_race_graphics_mode();
     }
 
     if (FT_RACE_STATE_COUNTER > 0) {
@@ -81,8 +81,8 @@ void UpdateFrameAndRaceTimers(void)
 #define FT_ACTIVE_RACE_PARTICIPANT_INDEX g_FtActiveRaceParticipantIndex
 #define FT_RACE_PARTICIPANT_BASE g_FtRaceParticipantBase
 
-// FUNCTION: FUNWIN 0x00420E50
-void UpdateActiveParticipantControls(void)
+/* Origine : 0x00420E50 UpdateActiveParticipantControls. */
+void ft_app_update_active_participant_controls(void)
 {
     FtRaceParticipantControlPartial *participants;
     int32_t control_mode;
@@ -93,11 +93,11 @@ void UpdateActiveParticipantControls(void)
         control_mode =
             participants[FT_ACTIVE_RACE_PARTICIPANT_INDEX].control_mode_08;
         if (control_mode > 0) {
-            UpdateActiveCarInputAndAudio();
+            ft_sim_update_active_car_input_and_audio();
         }
-        ProcessActiveCarKeyboardControls();
+        ft_app_process_active_car_keyboard_controls();
     } else {
-        UpdateActiveCarSimulation(0, 0, 0, 0);
+        ft_sim_update_active_car_simulation(0, 0, 0, 0);
     }
 }
 #undef FT_GAME_PAUSED

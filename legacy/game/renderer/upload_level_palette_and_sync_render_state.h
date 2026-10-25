@@ -3,6 +3,6 @@
 /* Shared renderer declarations live in race_render_runtime.h. */
 #include "renderer/race_render_runtime.h"
 
-void UploadLevelPaletteAndSyncRenderState(void);
+void ft_gfx_upload_level_palette_and_sync_render_state(void);
 
 #endif

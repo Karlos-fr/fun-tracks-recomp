@@ -17,13 +17,13 @@ enum {
 };
 
 
-extern void DebugLog(const char *message, ...);
-extern void DebugLog(const char *format, ...);
-extern void FatalOutOfMemory(void);
-extern FtAddress32 AllocateNamedMemoryArenaBlock(
+extern void ft_diag_debug_log(const char *message, ...);
+extern void ft_diag_debug_log(const char *format, ...);
+extern void ft_app_fatal_out_of_memory(void);
+extern FtAddress32 ft_platform_allocate_named_memory_arena_block(
     long arena_index,
     unsigned long size);
-extern long LoadLftFont(const char *file_name, long option);
+extern long ft_render_load_lft_font(const char *file_name, long option);
 
 extern unsigned long g_FtArenaAllocatedByteCountByOffset494960;
 extern char g_FtCarAssetDirectoryName[];
@@ -69,9 +69,9 @@ typedef struct FtTextureLoadWorkspace {
 } FtTextureLoadWorkspace;
 
 
-void LoadPlacementData(void);
-void LoadMeshData(void);
-void LoadTextureData(void);
-void LoadFonts(void);
-void LoadUiPictureAssets(void);
+void ft_app_load_placement_data(void);
+void ft_app_load_mesh_data(void);
+void ft_app_load_texture_data(void);
+void ft_app_load_fonts(void);
+void ft_app_load_ui_picture_assets(void);
 #endif /* FUNTRACKS_SESSION_ASSET_LOADING_H */

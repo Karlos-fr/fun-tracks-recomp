@@ -6,6 +6,6 @@
 extern double g_FtTimedTextSlotCountdowns[10];
 extern char g_FtTimedTextSlotBuffers[2560];
 
-void StoreTimedTextMessage(const char *text, double countdown);
+void ft_gfx_store_timed_text_message(const char *text, double countdown);
 
 #endif /* FUNTRACKS_RENDERER_STORE_TIMED_TEXT_MESSAGE_H */

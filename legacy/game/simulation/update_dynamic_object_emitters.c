@@ -1,17 +1,17 @@
-/* UpdateDynamicObjectEmitters (0x0042ACB0). Original file: pool
- * 0x00479F68-0x00479FD7; UpdateTrackEffectEmitters repeats 1.0 (0x00479FA0
+/* ft_sim_update_dynamic_object_emitters (0x0042ACB0). Original file: pool
+ * 0x00479F68-0x00479FD7; ft_sim_update_track_effect_emitters repeats 1.0 (0x00479FA0
  * here, 0x00479FD8 there).
  */
 #include "simulation/update_dynamic_object_emitters.h"
 
-// FUNCTION: FUNWIN 0x0042ACB0
+/* Origine : 0x0042ACB0 UpdateDynamicObjectEmitters. */
 /*
  * Updates timed dynamic object emitters and spawns dynamic world objects.
  *
  * Parameters: none.
  * Returns: nothing.
  */
-void UpdateDynamicObjectEmitters(void)
+void ft_sim_update_dynamic_object_emitters(void)
 {
     /* Named-array stores preserve the original command scheduling;
      * the captured pointer is passed to the insertion calls. */
@@ -118,7 +118,7 @@ void UpdateDynamicObjectEmitters(void)
                     g_FtDynamicEffectCommand[14] = (long)&g_FtActiveCarSurfaceEffectResourceAnchor;
                     g_FtDynamicEffectCommand[22] = 50;
                     g_FtDynamicEffectCommand[21] = 0;
-                    InsertDynamicWorldObject(command);
+                    ft_sim_insert_dynamic_world_object(command);
                     FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_RECORD->counter = 0;
                     goto next_record;
                 }
@@ -172,7 +172,7 @@ void UpdateDynamicObjectEmitters(void)
                     g_FtDynamicEffectCommand[14] = (long)g_FtActiveCarParticleResourceGrid;
                     g_FtDynamicEffectCommand[22] = 50;
                     g_FtDynamicEffectCommand[21] = 0;
-                    InsertDynamicWorldObject(command);
+                    ft_sim_insert_dynamic_world_object(command);
                     FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_RECORD->counter = 0;
                     goto next_record;
                 }
@@ -229,7 +229,7 @@ void UpdateDynamicObjectEmitters(void)
                     g_FtDynamicEffectCommand[14] = (long)g_FtActiveCarParticleResourceGrid;
                     g_FtDynamicEffectCommand[22] = 100;
                     g_FtDynamicEffectCommand[21] = 0;
-                    InsertDynamicWorldObject(command);
+                    ft_sim_insert_dynamic_world_object(command);
                     FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_RECORD->counter = 0;
                     goto next_record;
                 }
@@ -279,7 +279,7 @@ type_8_or_9:
                         g_FtDynamicEffectCommand[20] = 0;
                         g_FtDynamicEffectCommand[21] = 0;
                         g_FtDynamicEffectCommand[22] = 150;
-                        InsertDynamicWorldObject(command);
+                        ft_sim_insert_dynamic_world_object(command);
                         FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_RECORD->counter = 0;
                     }
                 } else if (emitter_type == 9) {
@@ -327,7 +327,7 @@ type_8_or_9:
                         g_FtDynamicEffectCommand[20] = 0;
                         g_FtDynamicEffectCommand[21] = 0;
                         g_FtDynamicEffectCommand[22] = 150;
-                        InsertDynamicWorldObject(command);
+                        ft_sim_insert_dynamic_world_object(command);
                         FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_RECORD->counter = 0;
                     }
                 }

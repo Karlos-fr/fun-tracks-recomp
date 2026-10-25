@@ -1,5 +1,5 @@
 /*
- * UpdateCarMeshState (0x00435910): an original source file of its own.
+ * ft_sim_update_car_mesh_state (0x00435910): an original source file of its own.
  * Boundary with the next file (update_car_physics_state): 1.5707963267949 at 0x0047A540
  * and 0x0047A748; 6.2831853071796 at 0x0047A550 and 0x0047A710.
  * Routines of other units come before and after it.
@@ -17,14 +17,14 @@
  * Active car mesh state rebuild.
  */
 
-// FUNCTION: FUNWIN 0x00435910
+/* Origine : 0x00435910 UpdateCarMeshState. */
 /*
  * Rebuilds the active car mesh state, placement and related render objects.
  *
  * Parameters: none.
  * Returns: nothing.
  */
-void UpdateCarMeshState(void)
+void ft_sim_update_car_mesh_state(void)
 {
 
     /* Local order and 32-bit spellings preserve measured MSVC 4.2 codegen. */    double mesh_angle;
@@ -183,14 +183,14 @@ void UpdateCarMeshState(void)
     FT_UPDATE_CAR_MESH_STATE_L_35910((void *)(uintptr_t)g_FtWorldRendererState, 0x80) = FT_UPDATE_CAR_MESH_STATE_L_35910(FT_UPDATE_CAR_MESH_STATE_CAR_EXTRA_35910, g_FtActiveRaceParticipantIndex * 200 + 0x58);
     FT_UPDATE_CAR_MESH_STATE_L_35910((void *)(uintptr_t)g_FtWorldRendererState, 0x84) = FT_UPDATE_CAR_MESH_STATE_L_35910(FT_UPDATE_CAR_MESH_STATE_CAR_EXTRA_35910, g_FtActiveRaceParticipantIndex * 200 + 0x5c);
     FT_UPDATE_CAR_MESH_STATE_L_35910((void *)(uintptr_t)g_FtWorldRendererState, 0x88) = (long)FT_UPDATE_CAR_MESH_STATE_D_35910(FT_UPDATE_CAR_MESH_STATE_CAR_EXTRA_35910, g_FtActiveRaceParticipantIndex * 200 + 0x60);
-    CollectNearbyWorldSpatialObjects();
+    ft_scene_collect_nearby_world_spatial_objects();
 
-    collision_record = (long *)UpdateCarTrackCollisionState(avg_x, collision_y, avg_z, -1, 50);
+    collision_record = (long *)ft_sim_update_car_track_collision_state(avg_x, collision_y, avg_z, -1, 50);
     if (collision_record[0] == -1) {
         avg_x -= 20;
-        collision_record = (long *)UpdateCarTrackCollisionState(avg_x, collision_y, avg_z, -1, 50);
+        collision_record = (long *)ft_sim_update_car_track_collision_state(avg_x, collision_y, avg_z, -1, 50);
         if (collision_record[0] == -1) {
-            DebugLog("N\344 nu ger jag upp! Ingen yta under bilen vid restart!");
+            ft_diag_debug_log("N\344 nu ger jag upp! Ingen yta under bilen vid restart!");
         }
     }
 
@@ -222,13 +222,13 @@ void UpdateCarMeshState(void)
         if (FT_UPDATE_CAR_MESH_STATE_L_35910(participant, 4) != 2 || g_FtActiveRaceParticipantIndex == 0) {
             FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->field_560 = 0;
         }
-        if (InitializeSpatialObject(FT_UPDATE_CAR_MESH_STATE_WORLD_OBJECT_BASE_35910 +
+        if (ft_scene_initialize_spatial_object(FT_UPDATE_CAR_MESH_STATE_WORLD_OBJECT_BASE_35910 +
                              g_FtActiveRaceParticipantIndex * FT_UPDATE_CAR_MESH_STATE_WORLD_OBJECT_STRIDE_35910,
                          (void *)(uintptr_t)
                              FT_UPDATE_CAR_MESH_STATE_MESH_ASSET_TABLE_35910[FT_UPDATE_CAR_MESH_STATE_L_35910(participant, 0)],
                          1, (unsigned short)(g_FtActiveRaceParticipantIndex + 100),
                          0, -1, 0) != 0) {
-            DebugLog("Error while changing car mesh\n");
+            ft_diag_debug_log("Error while changing car mesh\n");
         }
 
         point_destination = (g_FtObservedAbsoluteData_005537D0 + 8) + g_FtActiveRaceParticipantIndex * 0x2080;
@@ -335,7 +335,7 @@ void UpdateCarMeshState(void)
     FT_UPDATE_CAR_MESH_STATE_D_35910(FT_UPDATE_CAR_MESH_STATE_ACTIVE_BODY_35910, 0xac) = 0.0;
     FT_UPDATE_CAR_MESH_STATE_L_35910(FT_UPDATE_CAR_MESH_STATE_ACTIVE_BODY_35910, 0xd4) = 0;
 
-    UpdateCarAndWheelObjects(g_FtActiveRaceParticipantIndex);
+    ft_sim_update_car_and_wheel_objects(g_FtActiveRaceParticipantIndex);
 }
 
 

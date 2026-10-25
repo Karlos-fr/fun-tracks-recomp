@@ -1,5 +1,5 @@
 /*
- * IntegrateActiveCarDynamics (0x00442790): an original source file of its own.
+ * ft_sim_integrate_active_car_dynamics (0x00442790): an original source file of its own.
  * Boundary with the previous file (update_active_car_simulation): 1.5707963267949 at
  * 0x0047AA38 and 0x0047A9F8; 4.7123889803847 at 0x0047AA40 and 0x0047AA00; 2.0 at
  * 0x0047AA48 and 0x0047AA08.
@@ -18,12 +18,12 @@
  * Active car dynamics and response interpolation.
  */
 
-// FUNCTION: FUNWIN 0x00442790
+/* Origine : 0x00442790 IntegrateActiveCarDynamics. */
 /* Integrates the command into active-car motion and response fields.
  * Parameters: command_value: signed control; mode_flag: caller's control mode.
  * Returns: nothing.
  */
-void IntegrateActiveCarDynamics(long command_value, long mode_flag)
+void ft_sim_integrate_active_car_dynamics(long command_value, long mode_flag)
 {
     /* Local declaration order preserves measured MSVC 4.2 codegen. */
     unsigned char *car;

@@ -1,4 +1,4 @@
-/* Original file of RecordActiveCarGhostFrame; its declarations stay in
+/* Original file of ft_app_record_active_car_ghost_frame; its declarations stay in
  * application/race_session.h.
  */
 #ifndef FT_APPLICATION_RECORD_ACTIVE_CAR_GHOST_FRAME_H

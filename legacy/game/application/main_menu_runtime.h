@@ -7,17 +7,17 @@
 #include "renderer/software_render_parameters.h"
 #include "application/record_bank_initialization.h"
 #include "application/menu_object_records.h"
-int ProcessMainMenuInputAndState(unsigned char input_code, signed char command);
-void ProcessKeyboardCheatCodes(void);
-void UpdateAndRenderMainMenu(void);
-int32_t DrawSoftwareResourceAtPixelPosition(uint32_t resource, int32_t x, int32_t y);
-int32_t DrawSoftwareResourceAtPixelPositionWithTransform(uint32_t resource, int32_t x, int32_t y, float scale, float angle);
-void RenderMainMenuScreen(void);
-void RenderRaceResults(void);
-char *FormatDurationForRaceResults(double elapsed_seconds);
-void RenderMenuWorldObjectPreview(long object_key, long angle_delta, double preview_scale, long x_offset, long y_offset);
-void AdvanceAndSubmitSoftwareRenderFrame(void);
-void InitializeInputDefaults(void);
+int ft_app_process_main_menu_input_and_state(unsigned char input_code, signed char command);
+void ft_app_process_keyboard_cheat_codes(void);
+void ft_app_update_and_render_main_menu(void);
+int32_t ft_app_draw_software_resource_at_pixel_position(uint32_t resource, int32_t x, int32_t y);
+int32_t ft_app_draw_software_resource_at_pixel_position_with_transform(uint32_t resource, int32_t x, int32_t y, float scale, float angle);
+void ft_app_render_main_menu_screen(void);
+void ft_app_render_race_results(void);
+char *ft_app_format_duration_for_race_results(double elapsed_seconds);
+void ft_app_render_menu_world_object_preview(long object_key, long angle_delta, double preview_scale, long x_offset, long y_offset);
+void ft_app_advance_and_submit_software_render_frame(void);
+void ft_app_initialize_input_defaults(void);
 extern unsigned char g_FtObservedDataBlock_00404A40_004BE768[100];
 extern unsigned char g_FtObservedDataBlock_00404A40_004BE8C8[600];
 /* File reads and default initialization cover this complete serialized block.
@@ -224,5 +224,5 @@ extern FtAddress32 g_FtMenuWorldObjectRecords;
 extern FtAddress32 g_FtMainRenderStateAddress;
 extern FtAddress32 g_FtWorldDwordPool1500;
 
-int InitializeTrackLabelRecordBanks(void);
+int ft_app_initialize_track_label_record_banks(void);
 #endif

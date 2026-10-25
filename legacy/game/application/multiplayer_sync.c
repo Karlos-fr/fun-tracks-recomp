@@ -22,11 +22,11 @@
 #define FT_VIEW_BYTE_OFFSET(index) ((((((index) * 8) - (index)) * 4) + (index)) << 4)
 
 
-// FUNCTION: FUNWIN 0x0040CDD0
+/* Origine : 0x0040CDD0 ResetSessionSelectionState. */
 /* Clears session entry flags and restores the selection counters.
  * Parameters: unused, ignored by the original routine.
  * Returns: nothing. */
-void ResetSessionSelectionState(void *unused)
+void ft_app_reset_session_selection_state(void *unused)
 {
     (void)unused;
     memset(g_FtSessionEntryFlags5C3240, 0, 23 * sizeof(long));
@@ -41,7 +41,7 @@ void ResetSessionSelectionState(void *unused)
 
 
 
-// FUNCTION: FUNWIN 0x0040CE00
+/* Origine : 0x0040CE00 ExchangeDirectPlaySession. */
 /*
  * Advances the roster exchange for session state 3 or the selection exchange
  * for state 4. The session record has packed fields at the observed offsets.
@@ -51,7 +51,7 @@ void ResetSessionSelectionState(void *unused)
  *   session_record: packed session and player information.
  * Returns: changed flag for state 3, zero for state 4, incoming state otherwise.
  */
-long ExchangeDirectPlaySession(long *session_state, unsigned char *session_record)
+long ft_app_exchange_direct_play_session(long *session_state, unsigned char *session_record)
 {
     long active_player_index;
     long state_value;
@@ -85,7 +85,7 @@ long ExchangeDirectPlaySession(long *session_state, unsigned char *session_recor
 
         message_size = 1024;
         g_FtSessionCounter5C3228[0] = 0;
-        RefreshDirectPlayPlayerList();
+        ft_net_refresh_direct_play_player_list();
         remaining_players = g_FtActiveDirectPlayPlayerCount;
         if (remaining_players > 0) {
             player_flags = g_FtActiveDirectPlayPlayerFlags;
@@ -109,7 +109,7 @@ long ExchangeDirectPlaySession(long *session_state, unsigned char *session_recor
                 *(long *)g_FtObservedAbsoluteData_004BFB50 = 1;
                 *(long *)(g_FtObservedAbsoluteData_004BFB50 + 4) = next_player_index;
                 message_size = 8;
-                SendDirectPlayMessage(active_player_index, g_FtObservedAbsoluteData_004BFB50, 8);
+                ft_net_send_direct_play_message(active_player_index, g_FtObservedAbsoluteData_004BFB50, 8);
                 active_player_index = next_player_index;
             } while (active_player_index < g_FtActiveDirectPlayPlayerCount);
         }
@@ -155,14 +155,14 @@ long ExchangeDirectPlaySession(long *session_state, unsigned char *session_recor
             do {
                 if (g_FtActiveDirectPlayPlayerFlags[active_player_index] == 1) {
                     message_size = 244;
-                    SendDirectPlayMessage(active_player_index, &roster_packet, 244);
+                    ft_net_send_direct_play_message(active_player_index, &roster_packet, 244);
                 }
                 active_player_index++;
             } while (active_player_index < g_FtActiveDirectPlayPlayerCount);
         }
 
         message_size = 1024;
-        receive_result = ReceiveDirectPlayMessage(&received_player_index,
+        receive_result = ft_net_receive_direct_play_message(&received_player_index,
                                                   g_FtObservedAbsoluteData_004BFB50,
                                                   &message_size, 1);
         *roster_progress.record_end_field = 2;
@@ -183,7 +183,7 @@ roster_return:
     if (state_value == 4) {
         g_FtSessionCounter5C3228[0]++;
         active_player_index = 0;
-        RefreshDirectPlayPlayerList();
+        ft_net_refresh_direct_play_player_list();
         g_FtSessionValue5C322C[0] = 0;
         if (g_FtSessionCounter5C3228[0] > 5) {
             active_player_count = g_FtActiveDirectPlayPlayerCount;
@@ -194,7 +194,7 @@ roster_return:
                     /* Valeur par defaut de la reception: compteur EBX de l iteration. */
                     received_player_index = active_player_index;
                     message_size = 1024;
-                    receive_result = ReceiveDirectPlayMessage(&received_player_index,
+                    receive_result = ft_net_receive_direct_play_message(&received_player_index,
                                                               g_FtObservedAbsoluteData_004BFB50,
                                                               &message_size, 1);
                     if (receive_result == 1 &&
@@ -211,7 +211,7 @@ roster_return:
                     selection_packet.value_two = 2;
                     sprintf(selection_packet.player_name, "%s", name_source);
                     message_size = 27;
-                    SendDirectPlayMessage(g_FtSessionSelectedEntry5C31AC,
+                    ft_net_send_direct_play_message(g_FtSessionSelectedEntry5C31AC,
                                           &selection_packet, 27);
                     active_player_index++;
                 } while (active_player_index < g_FtActiveDirectPlayPlayerCount);
@@ -223,7 +223,7 @@ roster_return:
     return state_value;
 }
 
-// FUNCTION: FUNWIN 0x0040D140
+/* Origine : 0x0040D140 ProcessMultiplayerSyncStage2. */
 /*
  * Exchanges stage-two multiplayer setup packets and copies the received player
  * data into the supplied session state.
@@ -233,7 +233,7 @@ roster_return:
  *   session_state: destination block updated from the stage-two packet.
  * Returns: nothing.
  */
-void ProcessMultiplayerSyncStage2(void *state, void *session_state)
+void ft_app_process_multiplayer_sync_stage2(void *state, void *session_state)
 {
     unsigned long message_size;
     long player_index;
@@ -248,13 +248,13 @@ void ProcessMultiplayerSyncStage2(void *state, void *session_state)
 
     if (*(long *)state == 3) {
         message_size = 1024;
-        ReceiveDirectPlayMessage(&player_index, packet, &message_size, 1);
+        ft_net_receive_direct_play_message(&player_index, packet, &message_size, 1);
         *(long *)g_FtObservedAbsoluteData_004C0B50 = 8;
         message_size = 4;
         i = 0;
         if (g_FtActiveDirectPlayPlayerCount > 0) {
             do {
-                SendDirectPlayMessage(i, packet, message_size);
+                ft_net_send_direct_play_message(i, packet, message_size);
                 ++i;
             } while (i < g_FtActiveDirectPlayPlayerCount);
         }
@@ -262,10 +262,10 @@ void ProcessMultiplayerSyncStage2(void *state, void *session_state)
     }
 
     if (*(long *)state == 4) {
-        RefreshDirectPlayPlayerList();
+        ft_net_refresh_direct_play_player_list();
         player_index = g_FtSessionSelectedEntry5C31AC;
         message_size = 1024;
-        if (ReceiveDirectPlayMessage(&player_index, packet, &message_size, 0) == 1) {
+        if (ft_net_receive_direct_play_message(&player_index, packet, &message_size, 0) == 1) {
             if (*(long *)packet == 6) {
                 (*(long *)(g_FtSessionRuntimeStatePartial5C30E0 + 0xc8)) = FT_LONG_AT(packet, 20);
                 FT_LONG_AT(state, 12) = FT_LONG_AT(packet, 24);
@@ -276,21 +276,21 @@ void ProcessMultiplayerSyncStage2(void *state, void *session_state)
                     name_source = packet + 124;
                     destination = (unsigned char *)session_state;
                     do {
-                        if (SwapZeroAndSelectedSessionEntryIndex(i) != 0) {
-                            remapped_index = SwapZeroAndSelectedSessionEntryIndex(i);
+                        if (ft_app_swap_zero_and_selected_session_entry_index(i) != 0) {
+                            remapped_index = ft_app_swap_zero_and_selected_session_entry_index(i);
                             FT_LONG_AT(destination, remapped_index * 4 + 351) =
                                 value_source[0];
-                            remapped_index = SwapZeroAndSelectedSessionEntryIndex(i);
+                            remapped_index = ft_app_swap_zero_and_selected_session_entry_index(i);
                             FT_LONG_AT(destination, remapped_index * 4 + 28) =
                                 value_source[8];
                             sprintf(
                                 (char *)(destination +
-                                    SwapZeroAndSelectedSessionEntryIndex(i) * 15 + 108),
+                                    ft_app_swap_zero_and_selected_session_entry_index(i) * 15 + 108),
                                 "%s",
                                 name_source);
                         }
                         FT_LONG_AT(destination,
-                            SwapZeroAndSelectedSessionEntryIndex(i) * 4 + 307) =
+                            ft_app_swap_zero_and_selected_session_entry_index(i) * 4 + 307) =
                             value_source[16];
                         ++value_source;
                         name_source += 15;
@@ -318,7 +318,7 @@ void ProcessMultiplayerSyncStage2(void *state, void *session_state)
 
 
 
-// FUNCTION: FUNWIN 0x0040D310
+/* Origine : 0x0040D310 ProcessMultiplayerSyncStage3. */
 /*
  * Completes the third multiplayer synchronization stage by collecting player
  * acknowledgements and advancing the supplied state block.
@@ -328,7 +328,7 @@ void ProcessMultiplayerSyncStage2(void *state, void *session_state)
  *     the next stage.
  * Returns: nothing.
  */
-void ProcessMultiplayerSyncStage3(void *state)
+void ft_app_process_multiplayer_sync_stage3(void *state)
 {
     long player;
     long player_index;
@@ -343,7 +343,7 @@ void ProcessMultiplayerSyncStage3(void *state)
                 if (g_FtActiveDirectPlayPlayerFlags[player] != 0) {
                     player_index = player;
                     message_size = 1024;
-                    if (ReceiveDirectPlayMessage(
+                    if (ft_net_receive_direct_play_message(
                             &player_index,
                             &(*(long *)g_FtObservedAbsoluteData_004C1B50),
                             &message_size,
@@ -356,7 +356,7 @@ void ProcessMultiplayerSyncStage3(void *state)
                             (*(long *)g_FtObservedAbsoluteData_004C1B50) = 0;
                             player_index = player;
                             message_size = 1024;
-                        } while (ReceiveDirectPlayMessage(
+                        } while (ft_net_receive_direct_play_message(
                                      &player_index,
                                      &(*(long *)g_FtObservedAbsoluteData_004C1B50),
                                      &message_size,
@@ -380,7 +380,7 @@ void ProcessMultiplayerSyncStage3(void *state)
             /* The scan index now holds the number of players scanned. */
             player_index = player;
             for (player = 0; player < g_FtActiveDirectPlayPlayerCount; ++player) {
-                SendDirectPlayMessage(player, &(*(long *)g_FtObservedAbsoluteData_004C1B50), message_size);
+                ft_net_send_direct_play_message(player, &(*(long *)g_FtObservedAbsoluteData_004C1B50), message_size);
             }
             *(long *)((unsigned char *)state + 8) = 3;
             if (g_FtActiveDirectPlayPlayerCount > 0) {
@@ -397,7 +397,7 @@ void ProcessMultiplayerSyncStage3(void *state)
             g_FtSessionCounter5C3234[0] = 0;
             message_size = 4;
             (*(long *)g_FtObservedAbsoluteData_004C1B50) = 9;
-            SendDirectPlayMessage(
+            ft_net_send_direct_play_message(
                 g_FtSessionSelectedEntry5C31AC,
                 &(*(long *)g_FtObservedAbsoluteData_004C1B50),
                 4);
@@ -405,7 +405,7 @@ void ProcessMultiplayerSyncStage3(void *state)
 
         player_index = g_FtSessionSelectedEntry5C31AC;
         message_size = 1024;
-        if (ReceiveDirectPlayMessage(
+        if (ft_net_receive_direct_play_message(
                 &player_index,
                 &(*(long *)g_FtObservedAbsoluteData_004C1B50),
                 &message_size,
@@ -420,7 +420,7 @@ void ProcessMultiplayerSyncStage3(void *state)
 
 
 
-// FUNCTION: FUNWIN 0x0040D500
+/* Origine : 0x0040D500 ProcessMultiplayerSyncStage4. */
 /*
  * Completes the fourth multiplayer synchronization stage by collecting player
  * acknowledgements and advancing the supplied state block.
@@ -430,7 +430,7 @@ void ProcessMultiplayerSyncStage3(void *state)
  *     the next stage.
  * Returns: nothing.
  */
-void ProcessMultiplayerSyncStage4(void *state)
+void ft_app_process_multiplayer_sync_stage4(void *state)
 {
     long player;
     long player_index;
@@ -446,7 +446,7 @@ void ProcessMultiplayerSyncStage4(void *state)
                 if (g_FtActiveDirectPlayPlayerFlags[player] != 0) {
                     player_index = player;
                     message_size = 1024;
-                    result = ReceiveDirectPlayMessage(
+                    result = ft_net_receive_direct_play_message(
                             &player_index,
                             &(*(long *)g_FtObservedAbsoluteData_004C2B50),
                             &message_size,
@@ -459,7 +459,7 @@ void ProcessMultiplayerSyncStage4(void *state)
                         (*(long *)g_FtObservedAbsoluteData_004C2B50) = 0;
                         player_index = player;
                         message_size = 1024;
-                        result = ReceiveDirectPlayMessage(
+                        result = ft_net_receive_direct_play_message(
                                      &player_index,
                                      &(*(long *)g_FtObservedAbsoluteData_004C2B50),
                                      &message_size,
@@ -482,7 +482,7 @@ void ProcessMultiplayerSyncStage4(void *state)
             player_index = player;
             message_size = 4;
             for (player = 0; player < g_FtActiveDirectPlayPlayerCount; ++player) {
-                SendDirectPlayMessage(player, &(*(long *)g_FtObservedAbsoluteData_004C2B50), message_size);
+                ft_net_send_direct_play_message(player, &(*(long *)g_FtObservedAbsoluteData_004C2B50), message_size);
             }
             *(long *)((unsigned char *)state + 8) = 4;
             return;
@@ -493,7 +493,7 @@ void ProcessMultiplayerSyncStage4(void *state)
             g_FtSessionCounter5C3234[0] = 0;
             message_size = 4;
             (*(long *)g_FtObservedAbsoluteData_004C2B50) = 3;
-            SendDirectPlayMessage(
+            ft_net_send_direct_play_message(
                 g_FtSessionSelectedEntry5C31AC,
                 &(*(long *)g_FtObservedAbsoluteData_004C2B50),
                 4);
@@ -501,7 +501,7 @@ void ProcessMultiplayerSyncStage4(void *state)
 
         player_index = g_FtSessionSelectedEntry5C31AC;
         message_size = 1024;
-        result = ReceiveDirectPlayMessage(
+        result = ft_net_receive_direct_play_message(
                 &player_index,
                 &(*(long *)g_FtObservedAbsoluteData_004C2B50),
                 &message_size,
@@ -519,7 +519,7 @@ void ProcessMultiplayerSyncStage4(void *state)
 
 
 
-// FUNCTION: FUNWIN 0x0040D6E0
+/* Origine : 0x0040D6E0 UpdateMultiplayerSyncStateMachine. */
 /*
  * Receives multiplayer synchronization packets, updates per-session records,
  * remaps session entry indices when required, and mirrors packet pose/state data
@@ -533,7 +533,7 @@ void ProcessMultiplayerSyncStage4(void *state)
  *   field_b: high word of that time, stored at record offset 1576 (004171F0).
  * Returns: nothing.
  */
-void UpdateMultiplayerSyncStateMachine(
+void ft_app_update_multiplayer_sync_state_machine(
     void *state,
     void *session_records,
     void *view_records,
@@ -564,7 +564,7 @@ void UpdateMultiplayerSyncStateMachine(
             if (g_FtActiveDirectPlayPlayerFlags[player] != 0) {
                 message_size = 1024;
                 player_index = player;
-                if (ReceiveDirectPlayMessage(
+                if (ft_net_receive_direct_play_message(
                         &player_index,
                         g_FtObservedAbsoluteData_004C3B50,
                         &message_size,
@@ -589,7 +589,7 @@ void UpdateMultiplayerSyncStateMachine(
                                 if (packet_field != 0) {
                                     g_FtPendingMultiplayerEventCode = packet_field;
                                     g_FtPendingMultiplayerParticipantIndex =
-                                        (short)SwapZeroAndSelectedSessionEntryIndex(FT_WORD_AT(g_FtObservedAbsoluteData_005C3230, 10));
+                                        (short)ft_app_swap_zero_and_selected_session_entry_index(FT_WORD_AT(g_FtObservedAbsoluteData_005C3230, 10));
                                 }
                                 view = (unsigned char *)view_records + FT_VIEW_BYTE_OFFSET(entry_index);
                                 packet = g_FtObservedAbsoluteData_005C3230;
@@ -664,7 +664,7 @@ void UpdateMultiplayerSyncStateMachine(
 
                         player_index = player;
                         message_size = 1024;
-                    } while (ReceiveDirectPlayMessage(
+                    } while (ft_net_receive_direct_play_message(
                                  &player_index,
                                  g_FtObservedAbsoluteData_004C3B50,
                                  &message_size,
@@ -681,7 +681,7 @@ void UpdateMultiplayerSyncStateMachine(
         player_index = g_FtSessionSelectedEntry5C31AC;
         FT_DWORD_AT(g_FtObservedAbsoluteData_004C3B50, 0) = 0;
         message_size = 1024;
-        if (ReceiveDirectPlayMessage(
+        if (ft_net_receive_direct_play_message(
                 &player_index,
                 g_FtObservedAbsoluteData_004C3B50,
                 &message_size,
@@ -696,7 +696,7 @@ void UpdateMultiplayerSyncStateMachine(
 
             g_FtObservedAbsoluteData_005C3230 = g_FtObservedAbsoluteData_004C3B50;
             if (FT_DWORD_AT(g_FtObservedAbsoluteData_004C3B50, 0) == 5) {
-                entry_index = SwapZeroAndSelectedSessionEntryIndex(
+                entry_index = ft_app_swap_zero_and_selected_session_entry_index(
                     FT_WORD_AT(g_FtObservedAbsoluteData_004C3B50, 4));
                 if (entry_index > 0 && entry_index < (*(long *)(g_FtSessionRuntimeStatePartial5C30E0 + 0xc8))) {
                     record = session_base + FT_PARTICIPANT_BYTE_OFFSET(entry_index);
@@ -714,7 +714,7 @@ void UpdateMultiplayerSyncStateMachine(
                     if (packet_field != 0) {
                         g_FtPendingMultiplayerEventCode = packet_field;
                         g_FtPendingMultiplayerParticipantIndex =
-                            (short)SwapZeroAndSelectedSessionEntryIndex(FT_WORD_AT(g_FtObservedAbsoluteData_005C3230, 10));
+                            (short)ft_app_swap_zero_and_selected_session_entry_index(FT_WORD_AT(g_FtObservedAbsoluteData_005C3230, 10));
                     }
                     view = (unsigned char *)view_records + FT_VIEW_BYTE_OFFSET(entry_index);
                     packet = g_FtObservedAbsoluteData_005C3230;
@@ -783,7 +783,7 @@ void UpdateMultiplayerSyncStateMachine(
 
             player_index = g_FtSessionSelectedEntry5C31AC;
             message_size = 1024;
-        } while (ReceiveDirectPlayMessage(
+        } while (ft_net_receive_direct_play_message(
                      &player_index,
                      g_FtObservedAbsoluteData_004C3B50,
                      &message_size,
@@ -799,7 +799,7 @@ void UpdateMultiplayerSyncStateMachine(
 
 
 
-// FUNCTION: FUNWIN 0x0040DFE0
+/* Origine : 0x0040DFE0 BroadcastMultiplayerSessionState. */
 /*
  * Sends the packed runtime session packet for state 3 and state 4 sessions,
  * then clears the per-entry send marker at offset 0x4844 in the session table.
@@ -811,7 +811,7 @@ void UpdateMultiplayerSyncStateMachine(
  *   entry_table: packed per-entry gameplay state copied into the packet.
  * Returns: nothing.
  */
-void BroadcastMultiplayerSessionState(
+void ft_app_broadcast_multiplayer_session_state(
     long *session_state,
     unsigned char *session_table,
     unsigned char *entry_table)
@@ -842,7 +842,7 @@ void BroadcastMultiplayerSessionState(
                             FT_WORD_AT(FT_PACKET, 6) = (short)FT_DWORD_AT(header_source, 18492);
                             if (g_FtPendingMultiplayerEventCode != 0) {
                                 FT_WORD_AT(FT_PACKET, 8) = (short)g_FtPendingMultiplayerEventCode;
-                                FT_WORD_AT(FT_PACKET, 10) = (short)SwapZeroAndSelectedSessionEntryIndex(
+                                FT_WORD_AT(FT_PACKET, 10) = (short)ft_app_swap_zero_and_selected_session_entry_index(
                                     g_FtPendingMultiplayerParticipantIndex);
                             } else {
                                 FT_WORD_AT(FT_PACKET, 8) = 0;
@@ -893,7 +893,7 @@ void BroadcastMultiplayerSessionState(
                             FT_BYTE_AT(FT_PACKET, 196) = FT_BYTE_AT(header_source, 1368);
                             FT_BYTE_AT(FT_PACKET, 193) = FT_BYTE_AT(header_source, 1332);
                             /* MSVC hoists these local increments into the call setup. */
-                            SendDirectPlayMessage(player_index, FT_PACKET, 198);
+                            ft_net_send_direct_play_message(player_index, FT_PACKET, 198);
                             header_source += 18508;
                             entry_source += 464;
                             ++entry_index;
@@ -916,7 +916,7 @@ void BroadcastMultiplayerSessionState(
         FT_WORD_AT(FT_PACKET, 6) = (short)FT_DWORD_AT(session_table, 18500);
         if (g_FtPendingMultiplayerEventCode != 0) {
             FT_WORD_AT(FT_PACKET, 8) = (short)g_FtPendingMultiplayerEventCode;
-            FT_WORD_AT(FT_PACKET, 10) = (short)SwapZeroAndSelectedSessionEntryIndex(
+            FT_WORD_AT(FT_PACKET, 10) = (short)ft_app_swap_zero_and_selected_session_entry_index(
                 g_FtPendingMultiplayerParticipantIndex);
         } else {
             FT_WORD_AT(FT_PACKET, 8) = 0;
@@ -966,7 +966,7 @@ void BroadcastMultiplayerSessionState(
         FT_DWORD_AT(FT_PACKET, 184) = FT_DWORD_AT(session_table, 192);
         FT_BYTE_AT(FT_PACKET, 196) = FT_BYTE_AT(session_table, 1376);
         FT_BYTE_AT(FT_PACKET, 193) = FT_BYTE_AT(session_table, 1340);
-        SendDirectPlayMessage(g_FtSessionSelectedEntry5C31AC, FT_PACKET, 198);
+        ft_net_send_direct_play_message(g_FtSessionSelectedEntry5C31AC, FT_PACKET, 198);
         g_FtPendingMultiplayerEventCode = 0;
     }
 
@@ -981,11 +981,11 @@ void BroadcastMultiplayerSessionState(
     }
 }
 
-// FUNCTION: FUNWIN 0x0040E5D0
+/* Origine : 0x0040E5D0 SwapZeroAndSelectedSessionEntryIndex. */
 /* Exchanges index zero with the selected session entry.
  * Parameters: entry_index, session entry to remap.
  * Returns: remapped entry index. */
-long SwapZeroAndSelectedSessionEntryIndex(long entry_index)
+long ft_app_swap_zero_and_selected_session_entry_index(long entry_index)
 {
     if (entry_index == 0) {
         entry_index = g_FtSessionValue5C322C[0];

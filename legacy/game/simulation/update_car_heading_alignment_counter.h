@@ -3,7 +3,7 @@
 
 #include "simulation/car_simulation_runtime.h"
 
-void UpdateCarHeadingAlignmentCounter(
+void ft_sim_update_car_heading_alignment_counter(
     int32_t car_index,
     double adjustment);
 

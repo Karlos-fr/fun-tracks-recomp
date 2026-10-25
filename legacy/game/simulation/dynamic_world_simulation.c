@@ -1,13 +1,13 @@
-/* ProcessActiveCarEffectSet3, UpdateDynamicWorldObjects and
- * InsertDynamicWorldObject (0x00433F90-0x00434571). Original file: pool
+/* ft_sim_process_active_car_effect_set3, ft_sim_update_dynamic_world_objects and
+ * ft_sim_insert_dynamic_world_object (0x00433F90-0x00434571). Original file: pool
  * 0x0047A3E8-0x0047A447, no value repeated between the three. The file ends
  * before 0x00434580 (race_session). The declarations of all the former dynamic
  * world simulation files stay in dynamic_world_simulation.h.
  */
 #include "simulation/dynamic_world_simulation.h"
 
-// FUNCTION: FUNWIN 0x00433f90
-void ProcessActiveCarEffectSet3(void)
+/* Origine : 0x00433F90 ProcessActiveCarEffectSet3. */
+void ft_sim_process_active_car_effect_set3(void)
 {
     /* Named-owner stores keep the command PUSH after fields 0x48/0x4C,
      * matching the original MSVC 4.2 schedule. */
@@ -75,11 +75,11 @@ void ProcessActiveCarEffectSet3(void)
     FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->resource_38 = FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_RESOURCE;
     FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->field_58 = 100;
     FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->field_54 = 0;
-    InsertDynamicWorldObject((const int32_t *)command);
+    ft_sim_insert_dynamic_world_object((const int32_t *)command);
 }
 
-// FUNCTION: FUNWIN 0x00434190
-void UpdateDynamicWorldObjects(void)
+/* Origine : 0x00434190 UpdateDynamicWorldObjects. */
+void ft_sim_update_dynamic_world_objects(void)
 {
     FtDynamicWorldObject *object;
     FtWorldUpdateCarPartial *car;
@@ -95,37 +95,37 @@ void UpdateDynamicWorldObjects(void)
         if (object->type != 0) {
             switch (object->type) {
             case 1:
-                UpdateTransparentSpriteObject(object, object_index);
+                ft_sim_update_transparent_sprite_object(object, object_index);
                 break;
             case 2:
-                UpdatePlotObject(object, object_index);
+                ft_sim_update_plot_object(object, object_index);
                 break;
             case 3:
-                UpdateDynamicWorldObjectType3(object, object_index);
+                ft_sim_update_dynamic_world_object_type3(object, object_index);
                 break;
             case 4:
-                UpdateTransparentSpriteObjectAlt(object, object_index);
+                ft_sim_update_transparent_sprite_object_alt(object, object_index);
                 break;
             case 5:
-                UpdateFlyingPartsObject(object, object_index);
+                ft_sim_update_flying_parts_object(object, object_index);
                 break;
             case 6:
-                UpdateLightningObject(object, object_index);
+                ft_sim_update_lightning_object(object, object_index);
                 break;
             case 7:
-                UpdateDynamicWorldObjectType7(object, object_index);
+                ft_sim_update_dynamic_world_object_type7(object, object_index);
                 break;
             case 8:
-                UpdateSuperPlotObject(object, object_index);
+                ft_sim_update_super_plot_object(object, object_index);
                 break;
             case 9:
-                UpdateDynamicWorldObjectSpatialState(object, object_index);
+                ft_sim_update_dynamic_world_object_spatial_state(object, object_index);
                 break;
             case 10:
-                UpdateDynamicWorldObjectType10(object, object_index);
+                ft_sim_update_dynamic_world_object_type10(object, object_index);
                 break;
             case 11:
-                UpdateTransientCarSpatialObject(object, object_index);
+                ft_sim_update_transient_car_spatial_object(object, object_index);
                 break;
             }
         }
@@ -136,7 +136,7 @@ void UpdateDynamicWorldObjects(void)
     FT_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_FRAME_ACCUMULATOR += 1.0f;
     interval = (float)FT_DYNAMIC_WORLD_OBJECT_UPDATE_TRACK_WORLD_FRAME_INTERVALS[FT_DYNAMIC_WORLD_OBJECT_UPDATE_SELECTED_TRACK_INDEX];
     if (interval <= FT_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_FRAME_ACCUMULATOR) {
-        ApplyNestedAllocationRecordFrameDeltas();
+        ft_app_apply_nested_allocation_record_frame_deltas();
         interval =
             (float)FT_DYNAMIC_WORLD_OBJECT_UPDATE_TRACK_WORLD_FRAME_INTERVALS[FT_DYNAMIC_WORLD_OBJECT_UPDATE_SELECTED_TRACK_INDEX];
         if (interval <= FT_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_FRAME_ACCUMULATOR) {
@@ -147,16 +147,16 @@ void UpdateDynamicWorldObjects(void)
     }
 
     if (FT_DYNAMIC_WORLD_OBJECT_UPDATE_WORLD_RECORD_COUNT_54F954 > 0) {
-        UpdateCollisionObject();
+        ft_sim_update_collision_object();
     }
     if (FT_DYNAMIC_WORLD_OBJECT_UPDATE_WORLD_RECORD_COUNT_563CF0 > 0) {
-        UpdateWorldObjectSoundVoices();
+        ft_sim_update_world_object_sound_voices();
     }
     if (FT_DYNAMIC_WORLD_OBJECT_UPDATE_WORLD_RECORD_COUNT_563D78 > 0) {
-        UpdateDynamicObjectEmitters();
+        ft_sim_update_dynamic_object_emitters();
     }
     if (FT_DYNAMIC_WORLD_OBJECT_UPDATE_WORLD_RECORD_COUNT_552F78 > 0) {
-        UpdateTrackEffectEmitters();
+        ft_sim_update_track_effect_emitters();
     }
 
     if (FT_DYNAMIC_WORLD_OBJECT_UPDATE_SELECTION_MODE == 3) {
@@ -182,14 +182,14 @@ void UpdateDynamicWorldObjects(void)
         }
     }
 
-    UpdateTimedMessageSlotLifetimes();
+    ft_app_update_timed_message_slot_lifetimes();
 }
 
-// FUNCTION: FUNWIN 0x00434380
+/* Origine : 0x00434380 InsertDynamicWorldObject. */
 /* Insert a complete 100-byte record, respecting proximity and type priority.
  * Parameters: record points to 25 words. Returns: slot index, or -1.
  */
-long InsertDynamicWorldObject(const long *record)
+long ft_sim_insert_dynamic_world_object(const long *record)
 {
     long selection;
     long chosen_slot;

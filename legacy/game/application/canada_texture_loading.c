@@ -7,8 +7,8 @@ enum {
     FT_CANADA_TEXTURE_PAGE_SIZE = 0x10000
 };
 
-extern int32_t GetFileSizeByPath(const char *file_name);
-extern int32_t ReadExactFileSliceAtOffset(
+extern int32_t ft_file_get_file_size_by_path(const char *file_name);
+extern int32_t ft_file_read_exact_file_slice_at_offset(
     const char *file_name,
     void *destination,
     uint32_t byte_count,

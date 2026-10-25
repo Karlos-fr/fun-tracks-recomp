@@ -9,7 +9,7 @@ uint8_t g_FtObservedAbsoluteData_004C4BD0[64];
 // GLOBAL: FUNWIN 0x004C4C10
 uint8_t g_FtObservedAbsoluteData_004C4C10[64];
 
-// FUNCTION: FUNWIN 0x0040F8A0
+/* Origine : 0x0040F8A0 UpdateScriptPlayerAnimation. */
 /* Intersect scaled animation segments with four outline edges, average the
  * contacts, select their widest span, and update the packed transform.
  *
@@ -17,7 +17,7 @@ uint8_t g_FtObservedAbsoluteData_004C4C10[64];
  * a sequence of four-double segments, with frame_count signed entries.
  * Returns: 1 after applying a contact span; 0 for fewer than two contacts
  * or an intersection list exceeding eight entries. */
-long UpdateScriptPlayerAnimation(
+long ft_app_update_script_player_animation(
     unsigned char *record, unsigned char *frame_points, long frame_count)
 {
     unsigned char *frame_source;
@@ -82,9 +82,9 @@ long UpdateScriptPlayerAnimation(
             point0_delta_z = frame_z0 - record_z0;
             point1_delta_x = frame_x0 - record_x1;
             point1_delta_z = frame_z0 - record_z1;
-            first_gate = CompareDoubleToZero(point0_delta_z * frame_segment_x -
+            first_gate = ft_sim_compare_double_to_zero(point0_delta_z * frame_segment_x -
                 point0_delta_x * frame_segment_z);
-            second_gate = CompareDoubleToZero(point1_delta_z * frame_segment_x -
+            second_gate = ft_sim_compare_double_to_zero(point1_delta_z * frame_segment_x -
                 point1_delta_x * frame_segment_z);
             if (second_gate == first_gate)
                 continue;
@@ -96,8 +96,8 @@ long UpdateScriptPlayerAnimation(
                 (record_x0 - frame_x0) * record_segment_z;
             point1_delta_x = record_x0 - frame_x1;
             point1_delta_z = record_z0 - frame_z1;
-            first_gate = CompareDoubleToZero(denominator);
-            second_gate = CompareDoubleToZero(point1_delta_z * record_segment_x -
+            first_gate = ft_sim_compare_double_to_zero(denominator);
+            second_gate = ft_sim_compare_double_to_zero(point1_delta_z * record_segment_x -
                 point1_delta_x * record_segment_z);
             if (first_gate == second_gate)
                 continue;
@@ -158,8 +158,8 @@ long UpdateScriptPlayerAnimation(
         contact_angle = atan2(delta_z,
             FT_ANIMATION_INTERSECTION_X(far_first) - FT_ANIMATION_INTERSECTION_X(far_second));
     }
-    ApplyScriptPlayerTransformDelta(record, average_x, average_z, contact_angle);
-    TransformCarPlanarPoints(record, 1.0);
+    ft_app_apply_script_player_transform_delta(record, average_x, average_z, contact_angle);
+    ft_sim_transform_car_planar_points(record, 1.0);
     return 1;
 }
 

@@ -7,8 +7,8 @@
 
 #define I32_AT(p,o) (*(int32_t *)((uint8_t *)(p)+(o)))
 #define D64_AT(p,o) (*(double *)((uint8_t *)(p)+(o)))
-// FUNCTION: FUNWIN 0x00414BB0
-void DrawCarDebugLinkedRecordMarkers(int32_t car_index)
+/* Origine : 0x00414BB0 DrawCarDebugLinkedRecordMarkers. */
+void ft_sim_draw_car_debug_linked_record_markers(int32_t car_index)
 {
     int32_t list_offset;
     int32_t list_index;
@@ -28,7 +28,7 @@ void DrawCarDebugLinkedRecordMarkers(int32_t car_index)
                 entry_offset = 4;
                 car_offset = car_index * 0x484c;
                 do {
-                    DrawDebugPixelNoOp(
+                    ft_track_draw_debug_pixel_no_op(
                         (int32_t)(((double)I32_AT(record,0x1a) -
                             D64_AT((uint8_t *)(uint32_t)g_FtCarStateBase + car_offset,0x00)) *
                             0.0625 + 160.0),
@@ -36,7 +36,7 @@ void DrawCarDebugLinkedRecordMarkers(int32_t car_index)
                             D64_AT((uint8_t *)(uint32_t)g_FtCarStateBase + car_offset,0x10)) *
                             0.0625 + 100.0),
                         0x3f);
-                    DrawDebugPixelNoOp(
+                    ft_track_draw_debug_pixel_no_op(
                         (int32_t)(((double)I32_AT(record,0x22) -
                             D64_AT((uint8_t *)(uint32_t)g_FtCarStateBase + car_offset,0x00)) *
                             0.0625 + 160.0),
@@ -54,15 +54,15 @@ void DrawCarDebugLinkedRecordMarkers(int32_t car_index)
             ++list_index;
         } while (list_index < g_FtRaceParticipantCountByOffset5287F8);
     }
-    DrawDebugPixelNoOp(160,100,-120);
+    ft_track_draw_debug_pixel_no_op(160,100,-120);
 }
 #undef I32_AT
 #undef D64_AT
 
 #define FT_ACTIVE_CAR_COUNT g_FtActiveCarCount
 #define FT_ACTIVE_CAR_DEBUG_RECORDS g_FtWorkAllocationByOffset5C2DE8
-// FUNCTION: FUNWIN 0x00414CE0
-void DrawActiveCarDebugBars(void)
+/* Origine : 0x00414CE0 DrawActiveCarDebugBars. */
+void ft_sim_draw_active_car_debug_bars(void)
 {
     int32_t record_offset;
     int32_t row;
@@ -78,7 +78,7 @@ void DrawActiveCarDebugBars(void)
                         FT_ACTIVE_CAR_DEBUG_RECORDS + record_offset))
                            ->bar_height_source_54 /
                        2) {
-                DrawDebugPixelNoOp(car_index, 50 - row, 0x3f);
+                ft_track_draw_debug_pixel_no_op(car_index, 50 - row, 0x3f);
                 ++row;
             }
             record_offset += sizeof(FtActiveCarDebugRecord);
@@ -89,14 +89,14 @@ void DrawActiveCarDebugBars(void)
 #undef FT_ACTIVE_CAR_COUNT
 #undef FT_ACTIVE_CAR_DEBUG_RECORDS
 
-// FUNCTION: FUNWIN 0x00414D40
-void DrawDebugVectorEndpoints(
+/* Origine : 0x00414D40 DrawDebugVectorEndpoints. */
+void ft_sim_draw_debug_vector_endpoints(
     double horizontal_delta,
     int16_t y,
     int8_t color)
 {
-    DrawDebugPixelNoOp(160, 180, -120);
-    DrawDebugPixelNoOp(
+    ft_track_draw_debug_pixel_no_op(160, 180, -120);
+    ft_track_draw_debug_pixel_no_op(
         160 + (int32_t)(
             horizontal_delta * 0.5),
         y,

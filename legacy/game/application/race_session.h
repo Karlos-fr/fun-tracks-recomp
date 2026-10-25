@@ -5,15 +5,15 @@
 #include "math/game_math.h"
 #include "simulation/car.h"
 
-void SelectRaceRenderConfiguration(void);
-void ApplyRaceRendererResourceSet(void);
-void ResetRaceTimingState(void);
-void InitializeGameAudioAssets(void);
-void InitializeRaceSessionState(void);
-void RebuildSpecialLevelMeshRecords(void);
-void Initialize800x405ByteBandLookup(void);
-void LoadGhostCarRecording(void);
-void ReloadSessionResources(void);
+void ft_app_select_race_render_configuration(void);
+void ft_app_apply_race_renderer_resource_set(void);
+void ft_app_reset_race_timing_state(void);
+void ft_app_initialize_game_audio_assets(void);
+void ft_app_initialize_race_session_state(void);
+void ft_app_rebuild_special_level_mesh_records(void);
+void ft_app_initialize_800x405_byte_band_lookup(void);
+void ft_app_load_ghost_car_recording(void);
+void ft_app_reload_session_resources(void);
 void ReleaseRendererSessionResourcesByOffset420980(void);
 
 typedef struct FtPlacementMeshRecord {
@@ -38,8 +38,8 @@ extern long g_FtRaceDisplayModeCode;
 extern long g_FtRaceRenderConfigurationIndexTable[];
 extern FtAddress32 g_FtActiveRaceRenderConfiguration;
 extern long g_FtRaceRenderConfigurationIndex;
-extern void SelectRaceRenderConfiguration(void);
-extern long SoftwareRendererDispatch20(void *descriptor, unsigned long current_handle);
+extern void ft_app_select_race_render_configuration(void);
+extern long ft_render_software_renderer_dispatch20(void *descriptor, unsigned long current_handle);
 extern FtAddress32 g_FtSPanGfxPicData;
 extern FtAddress32 g_FtNPanGfxPicData;
 extern FtAddress32 g_FtHPan1PicData;
@@ -110,22 +110,22 @@ extern unsigned char g_FtObservedAbsoluteData_00563D44[16];
 extern unsigned char g_FtObservedAbsoluteData_00563E08[8];
 extern long g_FtSelectedTrackIndex;
 extern unsigned char g_FtOpaqueZeroFillRegion_005A2070[80];
-extern FtAddress32 AllocateFromMemoryArena(FtAddress32 arena_index, unsigned long size);
-extern void FatalOutOfMemory(void);
-extern void ReleaseNestedAllocationRecordTable(void);
-extern void BuildNestedAllocationRecordFromLevelMesh(
+extern FtAddress32 ft_platform_allocate_from_memory_arena(FtAddress32 arena_index, unsigned long size);
+extern void ft_app_fatal_out_of_memory(void);
+extern void ft_app_release_nested_allocation_record_table(void);
+extern void ft_app_build_nested_allocation_record_from_level_mesh(
     unsigned int *mesh_record,
     int mode);
 extern unsigned long *g_FtLevelMeshData;
 extern FtAddress32 g_FtAnimatedObjectCountPointer;
 extern int sprintf(char *destination, const char *format, ...);
 #include <stdlib.h>
-extern int InitializeSoundSystem(void *configuration);
-extern int LoadSoundResourceDirectorySlot(const char *path, int bank, int slot);
-extern FtAddress32 LoadFileIntoTrackedAllocation(const char *path);
-extern int InitializeDefaultSoundRequest(void *request);
-extern int SetSoundOutputLevel(long level);
-extern long StartPositionalSound(
+extern int ft_audio_initialize_sound_system(void *configuration);
+extern int ft_audio_load_sound_resource_directory_slot(const char *path, int bank, int slot);
+extern FtAddress32 ft_file_load_file_into_tracked_allocation(const char *path);
+extern int ft_audio_initialize_default_sound_request(void *request);
+extern int ft_audio_set_sound_output_level(long level);
+extern long ft_sound_start_positional_sound(
     long kind,
     long index,
     long flag,
@@ -135,7 +135,7 @@ extern long StartPositionalSound(
     long zero,
     float x,
     float y);
-extern long ReleaseTrackedAllocation(unsigned long mode, FtAddress32 block);
+extern long ft_platform_release_tracked_allocation(unsigned long mode, FtAddress32 block);
 extern char g_FtCarAssetDirectoryName[32];
 extern char g_FtString00494A50[11][9];
 extern char *g_FtString00494AB4;
@@ -150,15 +150,15 @@ extern unsigned char g_FtObservedAbsoluteData_0058A434[8];
 extern unsigned char g_FtObservedAbsoluteData_0058C8A8[4];
 extern char g_FtTrackDirectoryPrefix[64];
 extern int sprintf(char *buffer, const char *format, ...);
-extern int DebugLog(const char *format, ...);
-extern FtAddress32 CreateNamedMemoryArena(const char *name);
-extern int ReadExactFileSliceAtOffset(
+extern int ft_diag_debug_log(const char *format, ...);
+extern FtAddress32 ft_platform_create_named_memory_arena(const char *name);
+extern int ft_file_read_exact_file_slice_at_offset(
     const char *file_name,
     void *destination,
     unsigned long byte_count,
     long offset);
-extern long ReleaseNamedMemoryArena(long arena_index);
-extern long AllocateWorldSpatialObject(
+extern long ft_platform_release_named_memory_arena(long arena_index);
+extern long ft_scene_allocate_world_spatial_object(
     void *owner_transform,
     void *mesh_bounds,
     long user,
@@ -180,20 +180,20 @@ extern unsigned char g_FtOpaqueZeroFillRegion_00525E98[8328];
 extern long g_FtGhostBodyMeshVertexCount[2000];
 extern FtAddress32 g_FtByteBandLookupBase;
 extern FtAddress32 g_FtByteBandLookupArenaIndex;
-extern long GraphicsBackendDispatch30(unsigned long state_address);
-extern long PresentFrame(void);
-extern long StopCdAudioPlayback(void);
-extern void ReleaseLoadedSrfBuffer(void);
+extern long ft_render_graphics_backend_dispatch30(unsigned long state_address);
+extern long ft_gfx_present_frame(void);
+extern long ft_audio_stop_cd_audio_playback(void);
+extern void ft_track_release_loaded_srf_buffer(void);
 extern void ReleaseRendererSessionResourcesByOffset420980(void);
-extern long ReleaseFiveGlobalWorkAllocations(void);
-extern void ShutdownWorldMemoryPools(void);
-extern long ShutdownSoundSystem(void);
-extern void SaveFunWinBtzState(void);
-extern long ReleaseTrackedAllocation(
+extern long ft_track_release_five_global_work_allocations(void);
+extern void ft_scene_shutdown_world_memory_pools(void);
+extern long ft_audio_shutdown_sound_system(void);
+extern void ft_app_save_fun_win_btz_state(void);
+extern long ft_platform_release_tracked_allocation(
     unsigned long arena_index,
     FtAddress32 allocation);
-extern long ReleaseLftFont(long font_index);
-extern long WriteExactFileContents(
+extern long ft_render_release_lft_font(long font_index);
+extern long ft_file_write_exact_file_contents(
     const char *file_name,
     void *destination,
     long byte_count);
@@ -213,11 +213,11 @@ enum {
     FT_CAR_LAP_THREE_OFFSET = 0x3CC
 };
 
-extern long CloseCdAudioDevice(void);
+extern long ft_audio_close_cd_audio_device(void);
 
-extern int32_t ShutdownJoystickInput(void);
+extern int32_t ft_platform_shutdown_joystick_input(void);
 
-extern int32_t ShutdownDebugLog(void);
+extern int32_t ft_diag_shutdown_debug_log(void);
 
 extern int32_t g_FtFrameRateSampleTotal;
 
@@ -244,13 +244,13 @@ typedef struct FtRaceTimingCarPartial {
 #pragma pack(pop)
 
 
-extern double ComputeFrameDelta(void);
+extern double ft_app_compute_frame_delta(void);
 
-extern void ResetRaceTimingState(void);
+extern void ft_app_reset_race_timing_state(void);
 
-extern void UpdateEligibleCarRaceTimes(void);
+extern void ft_app_update_eligible_car_race_times(void);
 
-extern long ConfigureRaceGraphicsMode(void);
+extern long ft_gfx_configure_race_graphics_mode(void);
 
 extern double g_FtRaceControlTimeValueByOffset552E48;
 
@@ -313,23 +313,23 @@ extern long g_FtObservedAbsoluteData_00563DBC;
 extern long g_FtCarSoundReferenceVariant;
 
 
-extern long GetKeyboardKeyState(long key_code);
+extern long ft_platform_get_keyboard_key_state(long key_code);
 
-extern void ApplyRaceRendererResourceSet(void);
+extern void ft_app_apply_race_renderer_resource_set(void);
 
-extern void ConfigureRaceViewportsAndRasterizer(void);
+extern void ft_gfx_configure_race_viewports_and_rasterizer(void);
 
-extern void UpdateRaceParticipantRankings(void);
+extern void ft_app_update_race_participant_rankings(void);
 
-extern void SaveIndexedFramebufferScreenshot(void);
+extern void ft_gfx_save_indexed_framebuffer_screenshot(void);
 
-extern void ClearDirectSoundOutputBufferForwarder(void);
+extern void ft_audio_clear_direct_sound_output_buffer_forwarder(void);
 
-extern long UpdateCdAudioStatus(void);
+extern long ft_audio_update_cd_audio_status(void);
 
 extern long ReadCdAudioDiscTrackInformation(void);
 
-extern long PlayCdAudioTrack(long track_number);
+extern long ft_audio_play_cd_audio_track(long track_number);
 
 #pragma pack(push, 4)
 typedef struct FtActiveParticipantControl21BC0 {
@@ -380,9 +380,9 @@ typedef struct FtActiveCarControl21BC0 {
 #pragma pack(pop)
 
 
-extern void UpdateActiveCarSimulation(long a, long b, long c, long d);
+extern void ft_sim_update_active_car_simulation(long a, long b, long c, long d);
 
-extern void UpdateCarDirectionState(long participant_index);
+extern void ft_sim_update_car_direction_state(long participant_index);
 
 enum {
     FT_GHOST_FRAME_COUNT = 0x5460,
@@ -443,43 +443,43 @@ extern long g_FtObservedAbsoluteData_005C53A8;
 
 extern unsigned char *g_FtWorldRendererState;
 
-extern void ChangeCarMeshForState(long car_index, long value);
+extern void ft_sim_change_car_mesh_for_state(long car_index, long value);
 
-extern void UpdateCarRaceState(long car_index);
+extern void ft_sim_update_car_race_state(long car_index);
 
-extern void IntegrateCarPlanarPosition(long car_index);
+extern void ft_sim_integrate_car_planar_position(long car_index);
 
-extern void UpdateCarVerticalTransition(long car_index);
+extern void ft_sim_update_car_vertical_transition(long car_index);
 
-extern void UpdateCarPlanarMotion(void *body, long field_270, double scale);
+extern void ft_sim_update_car_planar_motion(void *body, long field_270, double scale);
 
-extern void EmitCarRecoverySoundAndParticles(long car_index);
+extern void ft_app_emit_car_recovery_sound_and_particles(long car_index);
 
-extern void UpdateCarPlanarResponse(long car_index);
+extern void ft_sim_update_car_planar_response(long car_index);
 
-extern void TransformCarPlanarPoints(void *body, double value);
+extern void ft_sim_transform_car_planar_points(void *body, double value);
 
-extern void HandleRaceElimination(void);
+extern void ft_app_handle_race_elimination(void);
 
-extern void RebuildCarMesh(long car_index);
+extern void ft_sim_rebuild_car_mesh(long car_index);
 
-extern long UpdateScriptPlayerObjectTransforms(void *body_a, void *body_b);
+extern long ft_app_update_script_player_object_transforms(void *body_a, void *body_b);
 
-extern void EmitCarImpactSoundAndParticles(long car_index, long other_index);
+extern void ft_sim_emit_car_impact_sound_and_particles(long car_index, long other_index);
 
-extern void CollectNearbyWorldSpatialObjects(void);
+extern void ft_scene_collect_nearby_world_spatial_objects(void);
 
-extern long CollectNearbyTrackCollisionGeometry(long, long, long, long, long);
+extern long ft_sim_collect_nearby_track_collision_geometry(long, long, long, long, long);
 
-extern void UpdateScriptPlayerAnimation(void *body, void *car_field, long value);
+extern void ft_app_update_script_player_animation(void *body, void *car_field, long value);
 
 
-extern void UpdateActiveCarSimulation(long control_a, long control_b,
+extern void ft_sim_update_active_car_simulation(long control_a, long control_b,
     long control_c, long control_d);
 
-extern void UpdateCarTrackInteraction(char car_index);
+extern void ft_sim_update_car_track_interaction(char car_index);
 
-extern void RecordActiveCarGhostFrame(void);
+extern void ft_app_record_active_car_ghost_frame(void);
 
 #pragma pack(push, 4)
 typedef struct FtRaceEliminationCar23620 {
@@ -512,31 +512,31 @@ extern long g_FtDynamicEffectCommand[25];
 
 
 
-extern long InsertDynamicWorldObject(void *payload);
+extern long ft_sim_insert_dynamic_world_object(void *payload);
 
-extern long AddTimedMessage(const char *text, long lifetime, long display_parameter, long target_index);
+extern long ft_app_add_timed_message(const char *text, long lifetime, long display_parameter, long target_index);
 
-void SelectRaceRenderConfiguration(void);
-void ApplyRaceRendererResourceSet(void);
-void ResetRaceTimingState(void);
-void InitializeGameAudioAssets(void);
-void InitializeRaceSessionState(void);
-void RebuildSpecialLevelMeshRecords(void);
-void Initialize800x405ByteBandLookup(void);
-void LoadGhostCarRecording(void);
-void ReloadSessionResources(void);
+void ft_app_select_race_render_configuration(void);
+void ft_app_apply_race_renderer_resource_set(void);
+void ft_app_reset_race_timing_state(void);
+void ft_app_initialize_game_audio_assets(void);
+void ft_app_initialize_race_session_state(void);
+void ft_app_rebuild_special_level_mesh_records(void);
+void ft_app_initialize_800x405_byte_band_lookup(void);
+void ft_app_load_ghost_car_recording(void);
+void ft_app_reload_session_resources(void);
 void ReleaseRendererSessionResourcesByOffset420980(void);
-void ShutdownGameCore(void);
-double ComputeFrameDelta(void);
-void UpdateFrameAndRaceTimers(void);
-void UpdateActiveParticipantControls(void);
-void ProcessRaceFrameInputAndState(void);
-void ProcessActiveCarKeyboardControls(void);
-void SaveGhostCarRecording(void);
-void SaveFunWinBtzState(void);
-void UpdateRaceCars(double delta);
-void HandleRaceElimination(void);
-void EmitCarRecoverySoundAndParticles(long car_index);
+void ft_app_shutdown_game_core(void);
+double ft_app_compute_frame_delta(void);
+void ft_app_update_frame_and_race_timers(void);
+void ft_app_update_active_participant_controls(void);
+void ft_app_process_race_frame_input_and_state(void);
+void ft_app_process_active_car_keyboard_controls(void);
+void ft_app_save_ghost_car_recording(void);
+void ft_app_save_fun_win_btz_state(void);
+void ft_app_update_race_cars(double delta);
+void ft_app_handle_race_elimination(void);
+void ft_app_emit_car_recovery_sound_and_particles(long car_index);
 
 extern long g_FtApplicationClockMilliseconds;
 extern long g_FtInitializationStatusByOffset54F970;
@@ -577,10 +577,10 @@ typedef struct FtRaceRankingLocalFramePartial {
 
 
 /* Phase 4: participant speed rules, ranking and ghost recording. */
-void UpdateParticipantSpeedRangeFlags(void);
-void UpdateRaceParticipantRankings(void);
-void UpdateEligibleCarRaceTimes(void);
-void RecordActiveCarGhostFrame(void);
+void ft_app_update_participant_speed_range_flags(void);
+void ft_app_update_race_participant_rankings(void);
+void ft_app_update_eligible_car_race_times(void);
+void ft_app_record_active_car_ghost_frame(void);
 extern int32_t g_FtParticipant0SpeedRangeFlag;
 extern int32_t g_FtParticipant1SpeedRangeFlag;
 extern int32_t g_FtRaceSpeedRangeRuleMode;

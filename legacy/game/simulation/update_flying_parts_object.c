@@ -1,12 +1,12 @@
-/* UpdateFlyingPartsObject (0x0042FC80). Original file: pool
- * 0x0047A1C0-0x0047A20F; UpdateLightningObject repeats 4 (0x0047A1D8 here,
+/* ft_sim_update_flying_parts_object (0x0042FC80). Original file: pool
+ * 0x0047A1C0-0x0047A20F; ft_sim_update_lightning_object repeats 4 (0x0047A1D8 here,
  * 0x0047A210 there).
  */
 #include "simulation/update_flying_parts_object.h"
 
 
-// FUNCTION: FUNWIN 0x0042FC80
-void UpdateFlyingPartsObject(FtFlyingPartsMoveState *state,int32_t object_index)
+/* Origine : 0x0042FC80 UpdateFlyingPartsObject. */
+void ft_sim_update_flying_parts_object(FtFlyingPartsMoveState *state,int32_t object_index)
 {
     int32_t x,y,z;
     int32_t vx,vy,vz;
@@ -58,7 +58,7 @@ void UpdateFlyingPartsObject(FtFlyingPartsMoveState *state,int32_t object_index)
         FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[18]=2;
         FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[19]=1;
         FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[20]=material;
-        InitializeSpatialObject(&FT_FLYING_PARTS_OBJECT_UPDATE_OWNER[object_index],&FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index],0,200,0,0,0);
+        ft_scene_initialize_spatial_object(&FT_FLYING_PARTS_OBJECT_UPDATE_OWNER[object_index],&FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index],0,200,0,0,0);
     }
     /* Mode 0 and 1 intentionally use different vertical effect speeds. */
     if(mode==0) {
@@ -79,7 +79,7 @@ void UpdateFlyingPartsObject(FtFlyingPartsMoveState *state,int32_t object_index)
             FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[15]=0; FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[16]=0; FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[17]=0;
             FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[18]=0; FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[19]=0; FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[20]=0; FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[21]=0;
             FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[22]=19;
-            InsertDynamicWorldObject(FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT);
+            ft_sim_insert_dynamic_world_object(FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT);
         }
     } else if(mode==1) {
         if(ft_math_draw_random_unit()>0.85) {
@@ -99,9 +99,9 @@ void UpdateFlyingPartsObject(FtFlyingPartsMoveState *state,int32_t object_index)
             FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[15]=0; FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[16]=0; FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[17]=0;
             FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[18]=0; FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[19]=0; FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[20]=0; FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[21]=0;
             FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT[22]=28;
-            if(InsertDynamicWorldObject(FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT)!=-1) {
+            if(ft_sim_insert_dynamic_world_object(FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT)!=-1) {
                 if(ft_math_draw_random_unit()*24.0<2.0) {
-                    StartPositionalSound(0,2,8,0,0x4000,0,0,(float)(x/1024),(float)(z/1024));
+                    ft_sound_start_positional_sound(0,2,8,0,0x4000,0,0,(float)(x/1024),(float)(z/1024));
                 }
             }
         }
@@ -124,10 +124,10 @@ void UpdateFlyingPartsObject(FtFlyingPartsMoveState *state,int32_t object_index)
     (*(int32_t *)((uint8_t *)(uintptr_t)(owner_offset+20)+g_FtDynamicWorldOwnerSlotsByOffset54F994))=ay/1024;
     (*(int32_t *)((uint8_t *)(uintptr_t)(owner_offset+24)+g_FtDynamicWorldOwnerSlotsByOffset54F994))=az/1024;
     if(((FtFlyingPartsOwner *)(void *)(uintptr_t)(owner_offset+g_FtDynamicWorldOwnerSlotsByOffset54F994))->linked_1c==0) {
-        InsertWorldSpatialObject((void *)(uintptr_t)(owner_offset+g_FtDynamicWorldOwnerSlotsByOffset54F994));
+        ft_scene_insert_world_spatial_object((void *)(uintptr_t)(owner_offset+g_FtDynamicWorldOwnerSlotsByOffset54F994));
     } else {
-        if(MoveWorldObject((void *)(uintptr_t)(owner_offset+g_FtDynamicWorldOwnerSlotsByOffset54F994))!=0) {
-            DebugLog("FEL VID LI_MOVEOBJECT FLYING PARTS\n");
+        if(ft_scene_move_world_object((void *)(uintptr_t)(owner_offset+g_FtDynamicWorldOwnerSlotsByOffset54F994))!=0) {
+            ft_diag_debug_log("FEL VID LI_MOVEOBJECT FLYING PARTS\n");
         }
     }
     /* Publish the old position above; integrate the next state only now. */
@@ -138,7 +138,7 @@ void UpdateFlyingPartsObject(FtFlyingPartsMoveState *state,int32_t object_index)
     ++age;
     if(age>=lifetime) {
         owner_offset += g_FtDynamicWorldOwnerSlotsByOffset54F994;
-        RemoveWorldSpatialObject((void *)(uintptr_t)owner_offset);
+        ft_scene_remove_world_spatial_object((void *)(uintptr_t)owner_offset);
         state->type_00=0;
     }
     }

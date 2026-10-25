@@ -11,47 +11,47 @@
 
 #include "renderer/software_renderer.h"
 
-// FUNCTION: FUNWIN 0x00456F90
-long RegisterSoftwareRendererCallbacks(void)
+/* Origine : 0x00456F90 RegisterSoftwareRendererCallbacks. */
+long ft_render_register_software_renderer_callbacks(void)
 {
-    g_FtSoftwareRendererPostInitialize = (FtCodePtr32)SoftwareRendererCallback00;
-    g_FtSoftwareRendererSlot04ByOffset = (FtCodePtr32)SoftwareRendererCallback04;
-    g_FtSoftwareRendererSlot08ByOffset = (FtCodePtr32)SoftwareRendererCallback08;
-    g_FtSoftwareRendererSlot0CByOffset = (FtCodePtr32)SoftwareRendererCallback0C;
-    g_FtSoftwareRendererConfigureTarget = (FtCodePtr32)ConfigureSoftwareRendererState;
-    g_FtSoftwareRendererSetViewport = (FtCodePtr32)SetSoftwareRendererViewport;
-    g_FtSoftwareRendererSlot18ByOffset = (FtCodePtr32)ProcessSoftwareRendererList;
-    g_FtSoftwareRendererSlot1CByOffset = (FtCodePtr32)SubmitSoftwareRendererResource;
-    g_FtSoftwareRendererSlot20ByOffset = (FtCodePtr32)ManageSoftwareRendererResourceHandle;
-    g_FtSoftwareRendererSlot38ByOffset = (FtCodePtr32)ManageRendererResourceDescriptor;
-    g_FtSoftwareRendererSlot34ByOffset = (FtCodePtr32)CopySoftwareRendererResourceDescriptorDeep;
-    g_FtSoftwareRendererSlot3CByOffset = (FtCodePtr32)ReleaseSoftwareRendererResourceDescriptorCopy;
-    g_FtSoftwareRendererSlot40ByOffset = (FtCodePtr32)CopySoftwareRendererResourceDescriptor;
+    g_FtSoftwareRendererPostInitialize = (FtCodePtr32)ft_render_software_renderer_callback00;
+    g_FtSoftwareRendererSlot04ByOffset = (FtCodePtr32)ft_render_software_renderer_callback04;
+    g_FtSoftwareRendererSlot08ByOffset = (FtCodePtr32)ft_render_software_renderer_callback08;
+    g_FtSoftwareRendererSlot0CByOffset = (FtCodePtr32)ft_render_software_renderer_callback0c;
+    g_FtSoftwareRendererConfigureTarget = (FtCodePtr32)ft_render_configure_software_renderer_state;
+    g_FtSoftwareRendererSetViewport = (FtCodePtr32)ft_render_set_software_renderer_viewport;
+    g_FtSoftwareRendererSlot18ByOffset = (FtCodePtr32)ft_render_process_software_renderer_list;
+    g_FtSoftwareRendererSlot1CByOffset = (FtCodePtr32)ft_render_submit_software_renderer_resource;
+    g_FtSoftwareRendererSlot20ByOffset = (FtCodePtr32)ft_render_manage_software_renderer_resource_handle;
+    g_FtSoftwareRendererSlot38ByOffset = (FtCodePtr32)ft_render_manage_renderer_resource_descriptor;
+    g_FtSoftwareRendererSlot34ByOffset = (FtCodePtr32)ft_render_copy_software_renderer_resource_descriptor_deep;
+    g_FtSoftwareRendererSlot3CByOffset = (FtCodePtr32)ft_render_release_software_renderer_resource_descriptor_copy;
+    g_FtSoftwareRendererSlot40ByOffset = (FtCodePtr32)ft_render_copy_software_renderer_resource_descriptor;
     g_FtSoftwareRendererSlot44ByOffset = (FtCodePtr32)RendererResourceCallbackImplByOffset461BB0;
-    g_FtSoftwareRendererGetConfig = (FtCodePtr32)GetSoftwareRendererConfig;
-    g_FtSoftwareRendererApplyConfig = (FtCodePtr32)ApplySoftwareRendererConfig;
+    g_FtSoftwareRendererGetConfig = (FtCodePtr32)ft_render_get_software_renderer_config;
+    g_FtSoftwareRendererApplyConfig = (FtCodePtr32)ft_render_apply_software_renderer_config;
 
     InitializeRendererScratchBuffersByOffset51AA5C();
     InitializeRendererScratchBuffersByOffset51A9D8();
-    InitializeSoftwareRendererResourceHandlePool();
+    ft_render_initialize_software_renderer_resource_handle_pool();
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x00457050
-long SoftwareRendererCallback00(void) { return 1; }
+/* Origine : 0x00457050 SoftwareRendererCallback00. */
+long ft_render_software_renderer_callback00(void) { return 1; }
 
-// FUNCTION: FUNWIN 0x00457060
-long SoftwareRendererCallback04(void) { return 1; }
+/* Origine : 0x00457060 SoftwareRendererCallback04. */
+long ft_render_software_renderer_callback04(void) { return 1; }
 
-// FUNCTION: FUNWIN 0x00457070
-long SoftwareRendererCallback08(void) { return 1; }
+/* Origine : 0x00457070 SoftwareRendererCallback08. */
+long ft_render_software_renderer_callback08(void) { return 1; }
 
-// FUNCTION: FUNWIN 0x00457080
-long SoftwareRendererCallback0C(void) { return 0; }
+/* Origine : 0x00457080 SoftwareRendererCallback0C. */
+long ft_render_software_renderer_callback0c(void) { return 0; }
 
 
-// FUNCTION: FUNWIN 0x00457090
-long ConfigureSoftwareRendererState(
+/* Origine : 0x00457090 ConfigureSoftwareRendererState. */
+long ft_render_configure_software_renderer_state(
     FtAddress32 buffer, unsigned long pitch, unsigned long width,
     unsigned long height, unsigned long bits_per_pixel)
 {
@@ -85,8 +85,8 @@ long ConfigureSoftwareRendererState(
 }
 
 
-// FUNCTION: FUNWIN 0x00457150
-long SetSoftwareRendererViewport(long left, long top, long right, long bottom)
+/* Origine : 0x00457150 SetSoftwareRendererViewport. */
+long ft_render_set_software_renderer_viewport(long left, long top, long right, long bottom)
 {
     /* The height identity preserves the original memory-first CMP/JG. */
     if (left < 0 || top < 0 || right <= left || bottom <= top ||
@@ -117,8 +117,8 @@ long SetSoftwareRendererViewport(long left, long top, long right, long bottom)
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x00457240
-long GetSoftwareRendererConfig(FtSoftwareRendererConfig *out)
+/* Origine : 0x00457240 GetSoftwareRendererConfig. */
+long ft_render_get_software_renderer_config(FtSoftwareRendererConfig *out)
 {
     unsigned long pitch;
 
@@ -136,20 +136,20 @@ long GetSoftwareRendererConfig(FtSoftwareRendererConfig *out)
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x004572A0
-long ApplySoftwareRendererConfig(const FtSoftwareRendererConfig *config)
+/* Origine : 0x004572A0 ApplySoftwareRendererConfig. */
+long ft_render_apply_software_renderer_config(const FtSoftwareRendererConfig *config)
 {
-    ConfigureSoftwareRendererState(
+    ft_render_configure_software_renderer_state(
         config->buffer_24, config->pitch_1c, config->width_00,
         config->height_04, config->bits_per_pixel_08);
-    SetSoftwareRendererViewport(
+    ft_render_set_software_renderer_viewport(
         config->viewport_left_0c, config->viewport_top_10,
         config->viewport_right_14, config->viewport_bottom_18);
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x004572E0
-long SubmitSoftwareRendererResource(
+/* Origine : 0x004572E0 SubmitSoftwareRendererResource. */
+long ft_render_submit_software_renderer_resource(
     FtAddress32 resource, FtAddress32 position,
     const FtSoftwareRendererTransform *transform)
 {
@@ -171,25 +171,25 @@ long SubmitSoftwareRendererResource(
         g_FtSoftwareRendererFixedTransform.cosine_0c = cosine;
     }
     g_FtSoftwareRendererCurrentListEntry = (const char *)&g_FtSoftwareRendererSubmissionScratch;
-    RasterizeCurrentSoftwareRendererResource();
+    ft_render_rasterize_current_software_renderer_resource();
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x00457380
-long ProcessSoftwareRendererList(FtAddress32 list_address)
+/* Origine : 0x00457380 ProcessSoftwareRendererList. */
+long ft_render_process_software_renderer_list(FtAddress32 list_address)
 {
     const FtAddress32 *cursor;
     FtAddress32 entry;
 
     cursor = (const FtAddress32 *)list_address;
     while (*cursor != 0) {
-        IgnoreSoftwareRendererListValue((long)*cursor++);
+        ft_render_ignore_software_renderer_list_value((long)*cursor++);
         while (*cursor != 0) {
             entry = *cursor++;
             g_FtSoftwareRendererCurrentListEntry = (const char *)entry;
             if (*(const unsigned long *)entry != 0) {
                 do {
-                    RasterizeCurrentSoftwareRendererListTriangle();
+                    ft_render_rasterize_current_software_renderer_list_triangle();
                     g_FtSoftwareRendererCurrentListEntry +=
                         g_FtSoftwareRendererListEntryStrideDwords * sizeof(unsigned long);
                 } while (*(const unsigned long *)g_FtSoftwareRendererCurrentListEntry != 0);
@@ -200,14 +200,14 @@ long ProcessSoftwareRendererList(FtAddress32 list_address)
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x004573E0
-void IgnoreSoftwareRendererListValue(long unused)
+/* Origine : 0x004573E0 IgnoreSoftwareRendererListValue. */
+void ft_render_ignore_software_renderer_list_value(long unused)
 {
     (void)unused;
 }
 
-// FUNCTION: FUNWIN 0x004573F0
-void RasterizeCurrentSoftwareRendererListTriangle(void)
+/* Origine : 0x004573F0 RasterizeCurrentSoftwareRendererListTriangle. */
+void ft_render_rasterize_current_software_renderer_list_triangle(void)
 {
     const FtAddress32 *cursor;
 
@@ -248,11 +248,11 @@ void RasterizeCurrentSoftwareRendererListTriangle(void)
     g_FtSoftwareRendererRasterSampleTriangle.source_34 =
         *(const FtAddress32 *)(uintptr_t)(*cursor + 0u);
 
-    RasterizeSoftwareSampleTriangle(&g_FtSoftwareRendererRasterSampleTriangle);
+    ft_render_rasterize_software_sample_triangle(&g_FtSoftwareRendererRasterSampleTriangle);
 }
 
-// FUNCTION: FUNWIN 0x004574A0
-void RasterizeCurrentSoftwareRendererResource(void)
+/* Origine : 0x004574A0 RasterizeCurrentSoftwareRendererResource. */
+void ft_render_rasterize_current_software_renderer_resource(void)
 {
     /* Keep the coordinate pair together: MSVC 4.2 then retains Y in EDX
      * while masking X. The pair emits no additional stack storage.
@@ -274,7 +274,7 @@ void RasterizeCurrentSoftwareRendererResource(void)
 
     resource = (FtSoftwareRendererResourceReference *)(uintptr_t)
         entry->resource_04;
-    CopyRendererResourceDescriptorByIndex(
+    ft_render_copy_renderer_resource_descriptor_by_index(
         &descriptor, resource->descriptor_index_00);
 
     position.x = resource->destination_x_04;

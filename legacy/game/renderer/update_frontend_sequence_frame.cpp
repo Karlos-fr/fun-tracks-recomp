@@ -29,7 +29,7 @@ extern "C" {
 #define FT_ADDRESS_IN(block, offset) (*(FtAddress32 *)(void *)((block) + (offset)))
 #define FT_DOUBLE_IN(block, offset) (*(double *)(void *)((block) + (offset)))
 
-/* Menu scene views used by InitializeMenuSceneResources. */
+/* Menu scene views used by ft_gfx_initialize_menu_scene_resources. */
 #define g_FtAlias_g_FtObservedAbsoluteData_004BE5F4_004BE600 \
     (*(FtAddress32 *)(void *)(g_FtObservedAbsoluteData_004BE5F4 + 12))
 #define g_FtAlias_g_FtObservedAbsoluteData_004BE5F4_004BE60C \
@@ -191,7 +191,7 @@ extern uint8_t g_FtObservedAbsoluteData_004BEB48[4];
 
 extern uint8_t g_FtObservedAbsoluteData_004BF550[24];
 
-// FUNCTION: FUNWIN 0x004029A0
+/* Origine : 0x004029A0 InitializeMenuSceneResources. */
 /*
  * Allocates menu scene buffers, loads menu color/table resources, initializes
  * the software framebuffer, draws the initial menu label, then starts menu
@@ -200,7 +200,7 @@ extern uint8_t g_FtObservedAbsoluteData_004BF550[24];
  * Parameters: none.
  * Returns: nothing.
  */
-void InitializeMenuSceneResources(void)
+void ft_gfx_initialize_menu_scene_resources(void)
 {
     FtAddress32 render_target;
     long text_width;
@@ -211,7 +211,7 @@ void InitializeMenuSceneResources(void)
 
     FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE614, 0) =
         (FtAddress32)(uintptr_t)operator new(0x300);
-    ReadExactFileSliceAtOffset(
+    ft_file_read_exact_file_slice_at_offset(
         g_FtString0047E938,
         (void *)(uintptr_t)FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE614, 0),
         0x300,
@@ -221,11 +221,11 @@ void InitializeMenuSceneResources(void)
 
     g_FtSoftwareFramebufferByOffset4BE840 =
         (FtAddress32)(uintptr_t)operator new(0xfb41);
-    render_target = InitializeWorldMemoryPools();
+    render_target = ft_scene_initialize_world_memory_pools();
     g_FtSkipDisplayModePrepassOnce = 1;
     g_FtMainRenderStateAddress = render_target;
-    ConfigureCurrentDisplayMode();
-    GraphicsBackendDispatch30(g_FtAlias_g_FtObservedAbsoluteData_004BE5A8_004BE5B0);
+    ft_gfx_configure_current_display_mode();
+    ft_render_graphics_backend_dispatch30(g_FtAlias_g_FtObservedAbsoluteData_004BE5A8_004BE5B0);
 
     if (*(FtAddress32 *)(uintptr_t)g_FtObservedAbsoluteData_0047DC60 != 0) {
         FtAddress32 cursor;
@@ -244,7 +244,7 @@ void InitializeMenuSceneResources(void)
     FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE86C, 0) =
         (g_FtAlias_g_FtObservedAbsoluteData_004BE86C_004BE870 + 0xffff) &
         0xffff0000;
-    ReadExactFileSliceAtOffset(
+    ft_file_read_exact_file_slice_at_offset(
         g_FtMenuTablePath,
         (void *)(uintptr_t)FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE86C, 0),
         0x10000,
@@ -253,7 +253,7 @@ void InitializeMenuSceneResources(void)
     g_FtActiveColorLookupTableByOffset5C80A8 = FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE86C, 0);
 
     entry_offset = g_FtDisplayModeIndexByOffset4BE730 << 3;
-    ConfigureSoftwareRenderTarget(
+    ft_render_configure_software_render_target(
         g_FtSoftwareFramebufferByOffset4BE840,
         g_FtDisplayDimensions[g_FtDisplayModeIndexByOffset4BE730].width,
         g_FtDisplayDimensions[g_FtDisplayModeIndexByOffset4BE730].width,
@@ -265,7 +265,7 @@ void InitializeMenuSceneResources(void)
         *(FtAddress32 *)(uintptr_t)(render_target + entry_offset) = 0;
     }
 
-    text_width = MeasureLftTextWidth(
+    text_width = ft_render_measure_lft_text_width(
         (const char *)(uintptr_t)*(FtAddress32 *)(uintptr_t)(
             (FtAddress32)(uintptr_t)((FtAddress32 *)((unsigned char *)&g_FtMenuTextsByLanguage + 0xb8)) +
             ((g_FtAlias_g_FtObservedAbsoluteData_004BE5F4_004BE60C +
@@ -273,7 +273,7 @@ void InitializeMenuSceneResources(void)
              (g_FtAlias_g_FtObservedAbsoluteData_004BE5F4_004BE60C +
               g_FtAlias_g_FtObservedAbsoluteData_004BE5F4_004BE60C * 4) * 4) * 8),
         g_FtSystemFontHandles[7]);
-    RenderLftText(
+    ft_render_lft_text(
         (const char *)(uintptr_t)*(FtAddress32 *)(uintptr_t)(
             (FtAddress32)(uintptr_t)((FtAddress32 *)((unsigned char *)&g_FtMenuTextsByLanguage + 0xb8)) +
             ((g_FtAlias_g_FtObservedAbsoluteData_004BE5F4_004BE60C +
@@ -284,19 +284,19 @@ void InitializeMenuSceneResources(void)
         160 - text_width / 2,
         94);
 
-    PresentSoftwareFramebuffer();
-    InitializeWorldSpatialIndex(0x7d0, 0x7d0, 0xb);
+    ft_gfx_present_software_framebuffer();
+    ft_scene_initialize_world_spatial_index(0x7d0, 0x7d0, 0xb);
     *(FtAddress32 *)(uintptr_t)(g_FtMainRenderStateAddress + 0x3c) = 0;
     g_FtSoftwareRenderParameters.workspace_a = g_FtSoftwareFramebufferByOffset4BE840;
 
     entry_offset = g_FtDisplayModeIndexByOffset4BE730 << 3;
-    InitializeSoftwareRasterizer(
+    ft_gfx_initialize_software_rasterizer(
         g_FtDisplayDimensions[g_FtDisplayModeIndexByOffset4BE730].width,
         g_FtDisplayDimensions[g_FtDisplayModeIndexByOffset4BE730].height,
         0);
-    InitializeMenuSoundAndWarnIfUnavailable();
-    PollDirectInputEvents();
-    InitializeMenuResourcesAndState();
+    ft_gfx_initialize_menu_sound_and_warn_if_unavailable();
+    ft_platform_poll_direct_input_events();
+    ft_gfx_initialize_menu_resources_and_state();
 }
 
 /*
@@ -306,8 +306,8 @@ void InitializeMenuSceneResources(void)
  *   returns 1.
  */
 // ABI BRIDGE: FUNWIN 0x00402b90
-// FUNCTION: FUNWIN 0x00402b90
-int InitializeSoftwareRasterizer(
+/* Origine : 0x00402B90 InitializeSoftwareRasterizer. */
+int ft_gfx_initialize_software_rasterizer(
     unsigned long width,
     unsigned long height,
     FtAddress32 context)
@@ -330,7 +330,7 @@ int InitializeSoftwareRasterizer(
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x00402BB0
+/* Origine : 0x00402BB0 UpdateFrontendSequenceFrame. */
 /*
  * Advances the front-end sequence one frame: polls input, advances transition
  * timers, updates media, prepares the palette and presents the frame.
@@ -339,7 +339,7 @@ int InitializeSoftwareRasterizer(
  * Returns: current front-end result code.
  * The existing shared-exit labels preserve the individually proven body.
  */
-long UpdateFrontendSequenceFrame(void)
+long ft_gfx_update_frontend_sequence_frame(void)
 {
     unsigned char *input_record;
     long record_offset;
@@ -356,9 +356,9 @@ long UpdateFrontendSequenceFrame(void)
         goto finish;
     }
 
-    RestoreGraphicsSurfaces();
-    g_FtFrameDeltaTime = UpdateAndReadClampedApplicationTimeDelta();
-    PollJoystickInputState();
+    ft_render_restore_graphics_surfaces();
+    g_FtFrameDeltaTime = ft_gfx_update_and_read_clamped_application_time_delta();
+    ft_platform_poll_joystick_input_state();
     FT_FRONTEND_INPUT_FRAME = 0;
 
     if ((long)g_FtFrameDeltaTime >= 0) {
@@ -436,8 +436,8 @@ next_input_record:
                 input_record += 68;
             } while (input_record < FT_FRONTEND_PAD_RECORD + 136);
 
-            PollDirectInputEvents();
-            NoOpAfterDirectInputPoll();
+            ft_platform_poll_direct_input_events();
+            ft_gfx_no_op_after_direct_input_poll();
 
             /* Literal doubles emit the original contiguous .rdata block at
              * 0x00479058; extern byte-array casts change FPU scheduling. */
@@ -452,17 +452,17 @@ next_input_record:
                             FT_FRONTEND_DECODER_TIME = FT_FRONTEND_DECODER_TIME - 2.393103448275862;
                         }
                         ProcessSoundQueueIfFlag4BE874Set();
-                        if (DecodeNextCdpFrame((void *)g_FtObservedAbsoluteData_004BE5B8) == 0) {
+                        if (ft_gfx_decode_next_cdp_frame((void *)g_FtObservedAbsoluteData_004BE5B8) == 0) {
                             FT_FRONTEND_DECODER_FRAME = FT_FRONTEND_DECODER_FRAME + 1;
                             if (FT_FRONTEND_DECODER_FRAME == 6) {
                                 FT_FRONTEND_TIMER_A = 1278.0;
                             } else {
                                 FT_FRONTEND_DECODER = FT_FRONTEND_RESOURCES[FT_FRONTEND_DECODER_FRAME];
-                                InitializeCdpDecoderFromFileData((void *)g_FtObservedAbsoluteData_004BE5B8);
+                                ft_gfx_initialize_cdp_decoder_from_file_data((void *)g_FtObservedAbsoluteData_004BE5B8);
                             }
                         }
                         if (FT_FRONTEND_PALETTE_MODE == 2) {
-                            UploadCdpPalette((void *)g_FtObservedAbsoluteData_004BE5B8);
+                            ft_gfx_upload_cdp_palette((void *)g_FtObservedAbsoluteData_004BE5B8);
                         }
                     }
                 }
@@ -472,19 +472,19 @@ decoder_finished:
                 }
                 if (FT_FRONTEND_TIMER_A >= 1335.6) {
                     FT_FRONTEND_TIMER_A = 0.0;
-                    GraphicsBackendDispatch30(FT_FRONTEND_PALETTE_B);
-                    voice = ResolveSoundVoiceHandle(FT_FRONTEND_SOUND_A);
+                    ft_render_graphics_backend_dispatch30(FT_FRONTEND_PALETTE_B);
+                    voice = ft_audio_resolve_sound_voice_handle(FT_FRONTEND_SOUND_A);
                     FT_FRONTEND_VOICE = voice;
                     if (voice != 0) {
                         ((long *)(uintptr_t)voice)[4] = 0;
                     }
-                    voice = ResolveSoundVoiceHandle(FT_FRONTEND_SOUND_B);
+                    voice = ft_audio_resolve_sound_voice_handle(FT_FRONTEND_SOUND_B);
                     FT_FRONTEND_VOICE = voice;
                     if (voice != 0) {
                         ((long *)(uintptr_t)voice)[4] = 0;
                     }
-                    ClearDirectSoundOutputBufferForwarder();
-                    ReleaseSoundResourceAllocationByIndex(0, 0, 3);
+                    ft_audio_clear_direct_sound_output_buffer_forwarder();
+                    ft_audio_release_sound_resource_allocation_by_index(0, 0, 3);
                     FT_FRONTEND_TIMER_B = 1079.9;
                 }
             }
@@ -513,8 +513,8 @@ decoder_finished:
             if (FT_FRONTEND_TIMER_G != 0.0) {
                 FT_FRONTEND_TIMER_G = FT_FRONTEND_TIMER_G + FT_FRONTEND_TIME_STEP;
                 if (FT_FRONTEND_TIMER_G >= 28.8) {
-                    ResetMenuInputAndSelectionState();
-                    WriteExactFileContents("fun_win.btz", FT_FRONTEND_FILE_BUFFER, 1431);
+                    ft_sys_reset_menu_input_and_selection_state();
+                    ft_file_write_exact_file_contents("fun_win.btz", FT_FRONTEND_FILE_BUFFER, 1431);
                     FT_FRONTEND_FILE_WRITTEN = 1;
                     FT_FRONTEND_RESULT = 3;
                 }
@@ -523,15 +523,15 @@ decoder_finished:
                 FT_FRONTEND_TIMER_F = FT_FRONTEND_TIME_STEP + FT_FRONTEND_TIMER_F;
                 if (FT_FRONTEND_TIMER_F >= 28.8) {
                     if (FT_FRONTEND_FILE_STATE == 2) {
-                        ResetMenuInputAndSelectionState();
+                        ft_sys_reset_menu_input_and_selection_state();
                     }
                     if (FT_FRONTEND_FILE_STATE != 2 && FT_FRONTEND_FILE_REQUEST < 1) {
                         FT_FRONTEND_FILE_REQUEST = 1;
                     }
                     if (FT_FRONTEND_FILE_REQUEST == 1) {
-                        ProcessMultiplayerSyncStage2((void *)g_FtObservedAbsoluteData_004BE710, FT_FRONTEND_FILE_BUFFER);
+                        ft_app_process_multiplayer_sync_stage2((void *)g_FtObservedAbsoluteData_004BE710, FT_FRONTEND_FILE_BUFFER);
                     }
-                    WriteExactFileContents("fun_win.btz", FT_FRONTEND_FILE_BUFFER, 1431);
+                    ft_file_write_exact_file_contents("fun_win.btz", FT_FRONTEND_FILE_BUFFER, 1431);
                     FT_FRONTEND_CD_OVERRIDE = 0;
                     FT_FRONTEND_FILE_WRITTEN = 1;
                     FT_FRONTEND_RESULT = 2;
@@ -576,18 +576,18 @@ decoder_finished:
                 FT_FRONTEND_AUDIO_WAIT += 27;
                 if (FT_FRONTEND_AUDIO_WAIT > 2000) {
                     FT_FRONTEND_AUDIO_WAIT = 0;
-                    if (IsCdAudioPlaying() == 0) {
-                        ClearDirectSoundOutputBufferForwarder();
-                        UpdateCdAudioStatus();
+                    if (ft_audio_is_cd_audio_playing() == 0) {
+                        ft_audio_clear_direct_sound_output_buffer_forwarder();
+                        ft_audio_update_cd_audio_status();
                         if ((*(long *)&g_FtCdAudioStateStorage) == 1) {
                             ReadCdAudioDiscTrackInformation();
                             if (FT_FRONTEND_CD_CONFIG == -1) {
                                 random_track = rand();
-                                PlayCdAudioTrack((random_track * (*(long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x124))) / 32768 + 1);
+                                ft_audio_play_cd_audio_track((random_track * (*(long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x124))) / 32768 + 1);
                             } else if (FT_FRONTEND_CD_CONFIG == 0) {
-                                PlayCdAudioTrack(7);
+                                ft_audio_play_cd_audio_track(7);
                             } else {
-                                PlayCdAudioTrack(FT_FRONTEND_CD_CONFIG);
+                                ft_audio_play_cd_audio_track(FT_FRONTEND_CD_CONFIG);
                             }
                         }
                     }
@@ -610,25 +610,25 @@ decoder_finished:
     if (FT_FRONTEND_TIMER_A != 0.0) {
         if (FT_FRONTEND_TIMER_A >= 28.8 && FT_FRONTEND_TIMER_A < 57.6) {
             palette_blend = (long)((FT_FRONTEND_TIMER_A - 28.8) * 9.375);
-            BlendRgbPaletteBytes(FT_FRONTEND_PALETTE_A, FT_FRONTEND_PALETTE_C,
+            ft_gfx_blend_rgb_palette_bytes(FT_FRONTEND_PALETTE_A, FT_FRONTEND_PALETTE_C,
                 FT_FRONTEND_PALETTE_DEST, palette_blend);
-            GraphicsBackendDispatch30(FT_FRONTEND_PALETTE_DEST);
+            ft_render_graphics_backend_dispatch30(FT_FRONTEND_PALETTE_DEST);
         } else if (FT_FRONTEND_TIMER_A >= 1249.2 && FT_FRONTEND_TIMER_A < 1278.0) {
             palette_blend = (long)((FT_FRONTEND_TIMER_A - 1249.2) * 9.375);
-            BlendRgbPaletteBytes(FT_FRONTEND_PALETTE_C, FT_FRONTEND_PALETTE_A,
+            ft_gfx_blend_rgb_palette_bytes(FT_FRONTEND_PALETTE_C, FT_FRONTEND_PALETTE_A,
                 FT_FRONTEND_PALETTE_DEST, palette_blend);
-            GraphicsBackendDispatch30(FT_FRONTEND_PALETTE_DEST);
+            ft_render_graphics_backend_dispatch30(FT_FRONTEND_PALETTE_DEST);
         }
         if (FT_FRONTEND_TIMER_A < 28.8) {
             palette_blend = (long)(FT_FRONTEND_TIMER_A * 9.375);
-            BlendRgbPaletteBytes(g_FtActivePaletteBufferAddress, FT_FRONTEND_PALETTE_A,
+            ft_gfx_blend_rgb_palette_bytes(g_FtActivePaletteBufferAddress, FT_FRONTEND_PALETTE_A,
                 FT_FRONTEND_PALETTE_DEST, palette_blend);
-            GraphicsBackendDispatch30(FT_FRONTEND_PALETTE_DEST);
+            ft_render_graphics_backend_dispatch30(FT_FRONTEND_PALETTE_DEST);
         } else if (FT_FRONTEND_TIMER_A >= 1306.8) {
             palette_blend = (long)((FT_FRONTEND_TIMER_A - 1306.8) * 9.375);
-            BlendRgbPaletteBytes(FT_FRONTEND_PALETTE_A, FT_FRONTEND_PALETTE_B,
+            ft_gfx_blend_rgb_palette_bytes(FT_FRONTEND_PALETTE_A, FT_FRONTEND_PALETTE_B,
                 FT_FRONTEND_PALETTE_DEST, palette_blend);
-            GraphicsBackendDispatch30(FT_FRONTEND_PALETTE_DEST);
+            ft_render_graphics_backend_dispatch30(FT_FRONTEND_PALETTE_DEST);
         } else {
             if (FT_FRONTEND_PALETTE_PHASE != 0) {
                 FT_FRONTEND_PALETTE_PHASE = 0;
@@ -640,32 +640,32 @@ decoder_finished:
                     unsigned long *pixels = (unsigned long *)(uintptr_t)g_FtSoftwareFramebufferByOffset4BE840;
                     for (tick_index = 16000; tick_index != 0; --tick_index) *pixels++ = 0;
                 }
-                FT_FRONTEND_SOUND_A = (FtAddress32)StartNonPositionalSound(0, 3, 65000, 22050);
-                FT_FRONTEND_SOUND_B = (FtAddress32)StartNonPositionalSound(0, 3, 65000, 22050);
+                FT_FRONTEND_SOUND_A = (FtAddress32)ft_gfx_start_non_positional_sound(0, 3, 65000, 22050);
+                FT_FRONTEND_SOUND_B = (FtAddress32)ft_gfx_start_non_positional_sound(0, 3, 65000, 22050);
             }
         }
     }
 
     if (FT_FRONTEND_CD_STATE != FT_FRONTEND_CD_ENABLED) {
         FT_FRONTEND_CD_STATE = FT_FRONTEND_CD_ENABLED;
-        SetCdAudioOutputForLevel((long)((double)FT_FRONTEND_CD_STATE * 25.5));
+        ft_audio_set_cd_audio_output_for_level((long)((double)FT_FRONTEND_CD_STATE * 25.5));
     }
     if (FT_FRONTEND_CD_ENABLED != 0 &&
         (FT_FRONTEND_TIMER_A == 0.0 || FT_FRONTEND_TIMER_A > 1278.0) &&
         FT_FRONTEND_TARGET_F != g_FtRendererSavedCurrentObject4C5320 &&
         FT_FRONTEND_SELECTED_TRACK != FT_FRONTEND_CD_CONFIG) {
         FT_FRONTEND_SELECTED_TRACK = FT_FRONTEND_CD_CONFIG;
-        ClearDirectSoundOutputBufferForwarder();
-        UpdateCdAudioStatus();
+        ft_audio_clear_direct_sound_output_buffer_forwarder();
+        ft_audio_update_cd_audio_status();
         if ((*(long *)&g_FtCdAudioStateStorage) == 1) {
             ReadCdAudioDiscTrackInformation();
             if (FT_FRONTEND_CD_CONFIG == -1) {
                 random_track = rand();
-                PlayCdAudioTrack((random_track * (*(long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x124))) / 32768 + 1);
+                ft_audio_play_cd_audio_track((random_track * (*(long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x124))) / 32768 + 1);
             } else if (FT_FRONTEND_CD_CONFIG == 0) {
-                PlayCdAudioTrack(7);
+                ft_audio_play_cd_audio_track(7);
             } else {
-                PlayCdAudioTrack(FT_FRONTEND_CD_CONFIG);
+                ft_audio_play_cd_audio_track(FT_FRONTEND_CD_CONFIG);
             }
         }
     }
@@ -679,7 +679,7 @@ decoder_finished:
             g_FtSoundQueueEnabledByOffset4BE874 = 1;
         }
         if (g_FtSoundQueueEnabledByOffset4BE874 != 0 && g_FtMenuSoundAvailable != 0) {
-            SetSoundOutputLevel(converted_value);
+            ft_audio_set_sound_output_level(converted_value);
         }
     }
 
@@ -696,12 +696,12 @@ decoder_finished:
             operator delete((void *)(uintptr_t)*resource_cursor);
             ++resource_cursor;
         } while (resource_cursor < FT_FRONTEND_RESOURCES + 6);
-        InitializeMenuCanadaSceneResources();
-        GraphicsBackendDispatch30(FT_FRONTEND_PALETTE_A);
+        ft_app_initialize_menu_canada_scene_resources();
+        ft_render_graphics_backend_dispatch30(FT_FRONTEND_PALETTE_A);
     }
 
-    if (AdvanceScriptPlayerFrame() == -1) {
-        SetInputCounterAndRateAOnCode6(0, 6);
+    if (ft_app_advance_script_player_frame() == -1) {
+        ft_sys_set_input_counter_and_rate_a_on_code6(0, 6);
 finish:
         /* Keep the shared early epilogue before the remaining frame work. */
         return FT_FRONTEND_RESULT;
@@ -710,7 +710,7 @@ finish:
         if (FT_FRONTEND_CHEAT_COUNT != 0) {
             ((long *)(uintptr_t)g_FtRendererSavedCurrentObject4C5320)[5] = FT_FRONTEND_CHEAT_COUNT - 1;
             ((unsigned char *)(uintptr_t)g_FtInputStateByteTableBase)[28] = 1;
-            AdvanceScriptPlayerFrame();
+            ft_app_advance_script_player_frame();
             FT_FRONTEND_CHEAT_COUNT = 0;
         } else {
             ((unsigned char *)(uintptr_t)g_FtInputStateByteTableBase)[1] = 1;
@@ -720,27 +720,27 @@ finish:
     if (FT_FRONTEND_TIMER_C != 0.0) {
         overlay_position = FT_FRONTEND_TIMER_C * 1.7361111111111112 - 10.0;
         if (overlay_position < 0.0) overlay_position = 0.0;
-        ApplyAnimatedMenuFramebufferRipple(overlay_position);
+        ft_gfx_apply_animated_menu_framebuffer_ripple(overlay_position);
     }
     if (FT_FRONTEND_TIMER_G != 0.0) {
         overlay_position = (28.8 - FT_FRONTEND_TIMER_G) *
             1.7361111111111112 - 10.0;
         if (overlay_position < 0.0) overlay_position = 0.0;
-        ApplyAnimatedMenuFramebufferRipple(overlay_position);
+        ft_gfx_apply_animated_menu_framebuffer_ripple(overlay_position);
     }
     if (FT_FRONTEND_TIMER_F != 0.0) {
         overlay_position = (28.8 - FT_FRONTEND_TIMER_F) *
             1.7361111111111112 - 10.0;
         if (overlay_position < 0.0) overlay_position = 0.0;
-        ApplyAnimatedMenuFramebufferRipple(overlay_position);
+        ft_gfx_apply_animated_menu_framebuffer_ripple(overlay_position);
     }
-    DrawTimedTextMessages();
-    PresentSoftwareFramebuffer();
+    ft_gfx_draw_timed_text_messages();
+    ft_gfx_present_software_framebuffer();
     FT_FRONTEND_FRAME_COUNT = FT_FRONTEND_FRAME_COUNT + 1;
     return FT_FRONTEND_RESULT;
 }
 
-// FUNCTION: FUNWIN 0x004038C0
+/* Origine : 0x004038C0 ShutdownGameRuntimeResources. */
 /*
  * Stops audio and renderer subsystems, releases renderer handles, then frees
  * owned shutdown allocations in the original fixed order.
@@ -748,35 +748,35 @@ finish:
  * Parameters: none.
  * Returns: 1 after all release calls have been issued.
  */
-int ShutdownGameRuntimeResources(void)
+int ft_gfx_shutdown_game_runtime_resources(void)
 {
     unsigned long *resource;
 
-    ClearDirectSoundOutputBufferForwarder();
-    StopCdAudioPlayback();
-    GraphicsBackendDispatch30((unsigned long)g_FtGraphicsBackendConfigBlock);
-    ReleaseRendererResourcePairTable();
-    ShutdownSoundSystem();
+    ft_audio_clear_direct_sound_output_buffer_forwarder();
+    ft_audio_stop_cd_audio_playback();
+    ft_render_graphics_backend_dispatch30((unsigned long)g_FtGraphicsBackendConfigBlock);
+    ft_app_release_renderer_resource_pair_table();
+    ft_audio_shutdown_sound_system();
     g_ShutdownState = 0;
-    ReleaseScriptPlayerMemoryArena();
-    ShutdownWorldMemoryPools();
+    ft_app_release_script_player_memory_arena();
+    ft_scene_shutdown_world_memory_pools();
 
-    if (g_GraphicsResource0 != 0) SoftwareRendererDispatch20(0, g_GraphicsResource0);
-    if (g_GraphicsResource1 != 0) SoftwareRendererDispatch20(0, g_GraphicsResource1);
-    if (g_GraphicsResource2 != 0) SoftwareRendererDispatch20(0, g_GraphicsResource2);
-    if (g_GraphicsResource3 != 0) SoftwareRendererDispatch20(0, g_GraphicsResource3);
-    if (g_GraphicsResource4 != 0) SoftwareRendererDispatch20(0, g_GraphicsResource4);
-    if (g_GraphicsResource5 != 0) SoftwareRendererDispatch20(0, g_GraphicsResource5);
+    if (g_GraphicsResource0 != 0) ft_render_software_renderer_dispatch20(0, g_GraphicsResource0);
+    if (g_GraphicsResource1 != 0) ft_render_software_renderer_dispatch20(0, g_GraphicsResource1);
+    if (g_GraphicsResource2 != 0) ft_render_software_renderer_dispatch20(0, g_GraphicsResource2);
+    if (g_GraphicsResource3 != 0) ft_render_software_renderer_dispatch20(0, g_GraphicsResource3);
+    if (g_GraphicsResource4 != 0) ft_render_software_renderer_dispatch20(0, g_GraphicsResource4);
+    if (g_GraphicsResource5 != 0) ft_render_software_renderer_dispatch20(0, g_GraphicsResource5);
 
     resource = g_GraphicsResourceGroupA;
     do {
-        if (*resource != 0) SoftwareRendererDispatch20(0, *resource);
+        if (*resource != 0) ft_render_software_renderer_dispatch20(0, *resource);
         ++resource;
     } while (resource < g_GraphicsResourceGroupA + 5);
 
     resource = g_GraphicsResourceGroupB;
     do {
-        if (*resource != 0) SoftwareRendererDispatch20(0, *resource);
+        if (*resource != 0) ft_render_software_renderer_dispatch20(0, *resource);
         ++resource;
     } while (resource < g_GraphicsResourceGroupB + 12);
 
@@ -804,8 +804,8 @@ int ShutdownGameRuntimeResources(void)
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x00403AD0
-void NoOpAfterDirectInputPoll(void)
+/* Origine : 0x00403AD0 NoOpAfterDirectInputPoll. */
+void ft_gfx_no_op_after_direct_input_poll(void)
 {
 }
 

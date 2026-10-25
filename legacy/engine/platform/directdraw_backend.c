@@ -42,7 +42,7 @@
 /* Source: src/platform/directdraw_backend_registration_exact.c */
 /*
  * FUN TRACK - 0x0045B7C0
- * RegisterDirectDrawBackendCallbacks
+ * ft_platform_register_direct_draw_backend_callbacks
  *
  * Verified with MSVC 4.2 (CL 10.20.6166), /O2 /G5.
  * After resolving the 28 COFF relocations to their original FUN_WIN.EXE
@@ -57,23 +57,23 @@
 
 /* Backend dispatch table at 0x0050EB68..0x0050EB9C. */
 
-// FUNCTION: FUNWIN 0x0045B7C0
-int32_t RegisterDirectDrawBackendCallbacks(void)
+/* Origine : 0x0045B7C0 RegisterDirectDrawBackendCallbacks. */
+int32_t ft_platform_register_direct_draw_backend_callbacks(void)
 {
-    g_FtDirectDrawBackendSlot00 = (FtCodePtr32)DirectDrawBackendCallback00;
-    g_FtDirectDrawBackendInitialize = (FtCodePtr32)InitializeDirectDrawDisplay;
-    g_FtDirectDrawBackendReinitialize = (FtCodePtr32)ReinitializeDirectDrawDisplayResources;
-    g_FtDirectDrawBackendShutdown = (FtCodePtr32)ShutdownDirectDrawInterfaces;
-    g_FtDirectDrawBackendSlot10 = (FtCodePtr32)DirectDrawBackendCallback10;
-    g_FtDirectDrawBackendBlitFast = (FtCodePtr32)BlitDirectDrawSurfaceRecordFast;
-    g_FtDirectDrawBackendCopyPixels = (FtCodePtr32)CopyDirectDrawSurfacePixels;
-    g_FtDirectDrawBackendClearSurface = (FtCodePtr32)ClearDirectDrawSurfaceRecord;
-    g_FtDirectDrawBackendFlipSurface = (FtCodePtr32)FlipPrimaryDirectDrawSurfaceToBackBuffer;
-    g_FtDirectDrawBackendSlot24 = (FtCodePtr32)DirectDrawBackendCallback24;
-    g_FtDirectDrawBackendLockSurface = (FtCodePtr32)LockDirectDrawSurfaceRecord;
-    g_FtDirectDrawBackendUnlockSurface = (FtCodePtr32)UnlockDirectDrawSurfaceRecord;
-    g_FtDirectDrawBackendUploadPalette = (FtCodePtr32)UploadRgbPaletteToDirectDraw;
-    g_FtDirectDrawBackendRestoreSurfaces = (FtCodePtr32)RestoreLostDirectDrawSurfaces;
+    g_FtDirectDrawBackendSlot00 = (FtCodePtr32)ft_platform_direct_draw_backend_callback00;
+    g_FtDirectDrawBackendInitialize = (FtCodePtr32)ft_platform_initialize_direct_draw_display;
+    g_FtDirectDrawBackendReinitialize = (FtCodePtr32)ft_platform_reinitialize_direct_draw_display_resources;
+    g_FtDirectDrawBackendShutdown = (FtCodePtr32)ft_platform_shutdown_direct_draw_interfaces;
+    g_FtDirectDrawBackendSlot10 = (FtCodePtr32)ft_platform_direct_draw_backend_callback10;
+    g_FtDirectDrawBackendBlitFast = (FtCodePtr32)ft_platform_blit_direct_draw_surface_record_fast;
+    g_FtDirectDrawBackendCopyPixels = (FtCodePtr32)ft_platform_copy_direct_draw_surface_pixels;
+    g_FtDirectDrawBackendClearSurface = (FtCodePtr32)ft_platform_clear_direct_draw_surface_record;
+    g_FtDirectDrawBackendFlipSurface = (FtCodePtr32)ft_platform_flip_primary_direct_draw_surface_to_back_buffer;
+    g_FtDirectDrawBackendSlot24 = (FtCodePtr32)ft_platform_direct_draw_backend_callback24;
+    g_FtDirectDrawBackendLockSurface = (FtCodePtr32)ft_platform_lock_direct_draw_surface_record;
+    g_FtDirectDrawBackendUnlockSurface = (FtCodePtr32)ft_platform_unlock_direct_draw_surface_record;
+    g_FtDirectDrawBackendUploadPalette = (FtCodePtr32)ft_platform_upload_rgb_palette_to_direct_draw;
+    g_FtDirectDrawBackendRestoreSurfaces = (FtCodePtr32)ft_platform_restore_lost_direct_draw_surfaces;
     return 1;
 }
 
@@ -81,12 +81,12 @@ int32_t RegisterDirectDrawBackendCallbacks(void)
 /* Source: src/platform/directdraw_callbacks.c */
 
 /*
- * These tiny callbacks are wired by RegisterDirectDrawBackendCallbacks
+ * These tiny callbacks are wired by ft_platform_register_direct_draw_backend_callbacks
  * (0x0045B7C0).  Their semantics are not yet named beyond their dispatch-slot
  * positions; the return values below are directly proven by the original x86.
  */
-// FUNCTION: FUNWIN 0x0045b860
-int32_t DirectDrawBackendCallback00(void)
+/* Origine : 0x0045B860 DirectDrawBackendCallback00. */
+int32_t ft_platform_direct_draw_backend_callback00(void)
 {
     return 2;
 }
@@ -125,13 +125,13 @@ static __inline void MarkDirectDrawDisplayRecordInit(FtDirectDrawDisplayRecordIn
 #define FT_DDRAW_PALETTE (*(LPDIRECTDRAWPALETTE *)&g_FtDirectDrawPaletteInterface)
 #define FT_DDRAW_CLIPPER (*(LPDIRECTDRAWCLIPPER *)&g_FtDirectDrawClipperInterface)
 
-// FUNCTION: FUNWIN 0x0045B870
+/* Origine : 0x0045B870 InitializeDirectDrawDisplay. */
 /* Create the window and DirectDraw primary/backbuffer surfaces and palette.
  * Parameters: none.
  * Returns: 0 on initialization failure, 1 on success; the observed clipper
  * failure also returns 1 before restore/show (see the branch below).
  */
-int32_t __cdecl InitializeDirectDrawDisplay(void)
+int32_t __cdecl ft_platform_initialize_direct_draw_display(void)
 {
     /* Local order and early index setup retain the measured MSVC allocation. */
     LPDIRECTDRAWSURFACE attached_surface;
@@ -145,7 +145,7 @@ int32_t __cdecl InitializeDirectDrawDisplay(void)
     /* Separate calls retain the original zero-test and literal COM flags. */
     HRESULT cooperative_result;
 
-    InitializeDirectDrawSurfaceRecordPools();
+    ft_render_initialize_direct_draw_surface_record_pools();
     g_FtMainWindow=(FtAddress32)(uintptr_t)CreateWindowExA(
         0x40000,g_FtApplicationWindowClassName,g_FtApplicationWindowTitle,
         0x80080000,0,0,GetSystemMetrics(0),GetSystemMetrics(1),
@@ -272,7 +272,7 @@ int32_t __cdecl InitializeDirectDrawDisplay(void)
         if(IDirectDrawSurface_SetPalette(FT_DDRAW_PRIMARY,FT_DDRAW_PALETTE)!=0) return 0;
     }
     // W12 PHASE: initial_palette END
-    RestoreLostDirectDrawSurfaces();
+    ft_platform_restore_lost_direct_draw_surfaces();
     ShowWindow(FT_DDRAW_WINDOW,5);
     return 1;
 }
@@ -324,8 +324,8 @@ static __inline void MarkDirectDrawDisplayRecordReinit(FtDirectDrawDisplayRecord
 }
 
 
-// FUNCTION: FUNWIN 0x0045BEA0
-int32_t ReinitializeDirectDrawDisplayResources(void)
+/* Origine : 0x0045BEA0 ReinitializeDirectDrawDisplayResources. */
+int32_t ft_platform_reinitialize_direct_draw_display_resources(void)
 {
     LPDIRECTDRAWSURFACE attached_surface;
     DDSCAPS attached_caps;
@@ -362,7 +362,7 @@ int32_t ReinitializeDirectDrawDisplayResources(void)
         g_FtDirectDrawPaletteInterface = 0;
     }
 
-    InitializeDirectDrawSurfaceRecordPools();
+    ft_render_initialize_direct_draw_surface_record_pools();
 
     if (g_FtFullscreenGraphicsModeEnabled != 0) {
         if ((*(FtSetDisplayModeFn *)(uintptr_t)(
@@ -478,7 +478,7 @@ int32_t ReinitializeDirectDrawDisplayResources(void)
         }
     }
 
-    RestoreLostDirectDrawSurfaces();
+    ft_platform_restore_lost_direct_draw_surfaces();
     ShowWindow(FT_DDRAW_WINDOW, 5);
     return 1;
 }
@@ -516,8 +516,8 @@ static __inline void ReleaseComInterfaceShutdown(FtAddress32 interface_ptr)
         *(FtAddress32 *)(uintptr_t)interface_ptr + 0x08u))(interface_ptr);
 }
 
-// FUNCTION: FUNWIN 0x0045c190
-int32_t ShutdownDirectDrawInterfaces(void)
+/* Origine : 0x0045C190 ShutdownDirectDrawInterfaces. */
+int32_t ft_platform_shutdown_direct_draw_interfaces(void)
 {
     FtAddress32 *surface_field;
     FtAddress32 interface_ptr;
@@ -583,14 +583,14 @@ int32_t ShutdownDirectDrawInterfaces(void)
 #endif
 
 
-// FUNCTION: FUNWIN 0x0045c280
-int32_t DirectDrawBackendCallback10(void)
+/* Origine : 0x0045C280 DirectDrawBackendCallback10. */
+int32_t ft_platform_direct_draw_backend_callback10(void)
 {
     return 2;
 }
 
-// FUNCTION: FUNWIN 0x0045C290
-int32_t BlitDirectDrawSurfaceRecordFast(
+/* Origine : 0x0045C290 BlitDirectDrawSurfaceRecordFast. */
+int32_t ft_platform_blit_direct_draw_surface_record_fast(
     FtDirectDrawSurfaceRecordBlt *source,
     int32_t source_left,
     int32_t source_top,
@@ -623,7 +623,7 @@ int32_t BlitDirectDrawSurfaceRecordFast(
             0x10u) == 0;
 }
 
-// FUNCTION: FUNWIN 0x0045C300
+/* Origine : 0x0045C300 CopyDirectDrawSurfacePixels. */
 /* Copy a block of 8-bit pixels from memory into a DirectDraw surface record,
  * locking it for writing and restoring its lock mode on return.
  * Parameters: source buffer and its pitch, source x/y, width/height, the
@@ -632,7 +632,7 @@ int32_t BlitDirectDrawSurfaceRecordFast(
  * and, like the original, no FPO record. Rows whose width is a multiple of
  * 160 dwords-aligned bytes are copied 160 bytes at a time after touching
  * the source lines. */
-int32_t CopyDirectDrawSurfacePixels(
+int32_t ft_platform_copy_direct_draw_surface_pixels(
     unsigned char *source,
     int32_t source_pitch,
     int32_t source_x,
@@ -668,14 +668,14 @@ int32_t CopyDirectDrawSurfacePixels(
     }
     saved_lock_mode = surface->lock_mode;
     if (saved_lock_mode == 0) {
-        if (!LockDirectDrawSurfaceRecord(surface, 3)) {
+        if (!ft_platform_lock_direct_draw_surface_record(surface, 3)) {
             return 0;
         }
     } else if (saved_lock_mode == 1) {
-        if (!UnlockDirectDrawSurfaceRecord((FtDirectDrawSurfaceRecordUnlock *)surface)) {
+        if (!ft_platform_unlock_direct_draw_surface_record((FtDirectDrawSurfaceRecordUnlock *)surface)) {
             return 0;
         }
-        if (!LockDirectDrawSurfaceRecord(surface, 3)) {
+        if (!ft_platform_lock_direct_draw_surface_record(surface, 3)) {
             return 0;
         }
     }
@@ -749,14 +749,14 @@ int32_t CopyDirectDrawSurfacePixels(
 
     if (surface->lock_mode != saved_lock_mode) {
         if (saved_lock_mode == 0) {
-            if (!UnlockDirectDrawSurfaceRecord((FtDirectDrawSurfaceRecordUnlock *)surface)) {
+            if (!ft_platform_unlock_direct_draw_surface_record((FtDirectDrawSurfaceRecordUnlock *)surface)) {
                 return 0;
             }
         } else {
-            if (!UnlockDirectDrawSurfaceRecord((FtDirectDrawSurfaceRecordUnlock *)surface)) {
+            if (!ft_platform_unlock_direct_draw_surface_record((FtDirectDrawSurfaceRecordUnlock *)surface)) {
                 return 0;
             }
-            if (!LockDirectDrawSurfaceRecord(surface, saved_lock_mode)) {
+            if (!ft_platform_lock_direct_draw_surface_record(surface, saved_lock_mode)) {
                 return 0;
             }
         }
@@ -768,8 +768,8 @@ int32_t CopyDirectDrawSurfacePixels(
 /* Source: src/platform/directdraw_surface_clear.c */
 
 
-// FUNCTION: FUNWIN 0x0045C500
-int32_t ClearDirectDrawSurfaceRecord(
+/* Origine : 0x0045C500 ClearDirectDrawSurfaceRecord. */
+int32_t ft_platform_clear_direct_draw_surface_record(
     FtDirectDrawSurfaceRecordClear *record)
 {
     int32_t original_lock_mode;
@@ -783,16 +783,16 @@ int32_t ClearDirectDrawSurfaceRecord(
 
     original_lock_mode = record->lock_mode;
     if (original_lock_mode == 0) {
-        if (LockDirectDrawSurfaceRecord(
+        if (ft_platform_lock_direct_draw_surface_record(
                     (FtDirectDrawSurfaceRecordLock *)record, 3) == 0) {
             return 0;
         }
     } else if (original_lock_mode == 1) {
-        if (UnlockDirectDrawSurfaceRecord(
+        if (ft_platform_unlock_direct_draw_surface_record(
                     (FtDirectDrawSurfaceRecordUnlock *)record) == 0) {
             return 0;
         }
-        if (LockDirectDrawSurfaceRecord(
+        if (ft_platform_lock_direct_draw_surface_record(
                     (FtDirectDrawSurfaceRecordLock *)record, 3) == 0) {
             return 0;
         }
@@ -811,16 +811,16 @@ int32_t ClearDirectDrawSurfaceRecord(
 
     if (record->lock_mode != original_lock_mode) {
         if (original_lock_mode == 0) {
-            if (UnlockDirectDrawSurfaceRecord(
+            if (ft_platform_unlock_direct_draw_surface_record(
                     (FtDirectDrawSurfaceRecordUnlock *)record) == 0) {
                 return 0;
             }
         } else {
-            if (UnlockDirectDrawSurfaceRecord(
+            if (ft_platform_unlock_direct_draw_surface_record(
                     (FtDirectDrawSurfaceRecordUnlock *)record) == 0) {
                 return 0;
             }
-            if (LockDirectDrawSurfaceRecord(
+            if (ft_platform_lock_direct_draw_surface_record(
                     (FtDirectDrawSurfaceRecordLock *)record, original_lock_mode) == 0) {
                 return 0;
             }
@@ -841,8 +841,8 @@ int32_t ClearDirectDrawSurfaceRecord(
 #endif
 
 
-// FUNCTION: FUNWIN 0x0045C5E0
-int32_t FlipPrimaryDirectDrawSurfaceToBackBuffer(
+/* Origine : 0x0045C5E0 FlipPrimaryDirectDrawSurfaceToBackBuffer. */
+int32_t ft_platform_flip_primary_direct_draw_surface_to_back_buffer(
     FtDirectDrawSurfaceRecordFlip *record)
 {
     uint32_t caps;
@@ -891,15 +891,15 @@ int32_t FlipPrimaryDirectDrawSurfaceToBackBuffer(
 #endif
 
 
-// FUNCTION: FUNWIN 0x0045c650
-int32_t DirectDrawBackendCallback24(void)
+/* Origine : 0x0045C650 DirectDrawBackendCallback24. */
+int32_t ft_platform_direct_draw_backend_callback24(void)
 {
     return 2;
 }
 
 
-// FUNCTION: FUNWIN 0x0045C660
-int32_t LockDirectDrawSurfaceRecord(
+/* Origine : 0x0045C660 LockDirectDrawSurfaceRecord. */
+int32_t ft_platform_lock_direct_draw_surface_record(
     FtDirectDrawSurfaceRecordLock *record,
     int32_t lock_mode)
 {
@@ -986,8 +986,8 @@ int32_t LockDirectDrawSurfaceRecord(
 #endif
 
 
-// FUNCTION: FUNWIN 0x0045C7B0
-int32_t UnlockDirectDrawSurfaceRecord(
+/* Origine : 0x0045C7B0 UnlockDirectDrawSurfaceRecord. */
+int32_t ft_platform_unlock_direct_draw_surface_record(
     FtDirectDrawSurfaceRecordUnlock *record)
 {
     if (record->active == 0) {
@@ -1023,8 +1023,8 @@ int32_t UnlockDirectDrawSurfaceRecord(
 #define FT_DIRECTDRAW_PALETTE g_FtDirectDrawPaletteInterface
 #define FT_DIRECTDRAW_PALETTE_ENTRIES g_FtDirectDrawPaletteEntries
 
-// FUNCTION: FUNWIN 0x0045C800
-int32_t UploadRgbPaletteToDirectDraw(const uint8_t *source_rgb)
+/* Origine : 0x0045C800 UploadRgbPaletteToDirectDraw. */
+int32_t ft_platform_upload_rgb_palette_to_direct_draw(const uint8_t *source_rgb)
 {
     /* Measured CU order: keep ECX source and EAX destination. */
     uint8_t *destination;
@@ -1069,12 +1069,12 @@ int32_t UploadRgbPaletteToDirectDraw(const uint8_t *source_rgb)
 #endif
 
 
-// FUNCTION: FUNWIN 0x0045C860
+/* Origine : 0x0045C860 RestoreLostDirectDrawSurfaces. */
 /* Restore lost surfaces in the primary record and the two surface banks.
  * Parameters: none.
  * Returns: 1 when none was lost, 0 when a restoration was attempted.
  */
-int32_t RestoreLostDirectDrawSurfaces(void)
+int32_t ft_platform_restore_lost_direct_draw_surfaces(void)
 {
     FtAddress32        *surface_field;
     LPDIRECTDRAWSURFACE  surface;

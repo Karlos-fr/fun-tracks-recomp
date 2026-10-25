@@ -13,10 +13,10 @@ extern double g_FtRaceViewScalePairs[8];
 extern uint8_t g_FtObservedAbsoluteData_00498458[8];
 
 
-// FUNCTION: FUNWIN 0x0043E3C0
+/* Origine : 0x0043E3C0 ConfigureRaceViewportsAndRasterizer. */
 /* Configure participant view rectangles and the software rasterizer.
  * Parameters: none. Returns: nothing. */
-void __cdecl ConfigureRaceViewportsAndRasterizer(void)
+void __cdecl ft_gfx_configure_race_viewports_and_rasterizer(void)
 {
     int32_t i;
     int32_t scale_index;
@@ -52,16 +52,16 @@ void __cdecl ConfigureRaceViewportsAndRasterizer(void)
         }
     }
     if (g_FtRaceModeByOffset55306C && (*(int32_t *)(g_FtTrackRegionName + 0x18)) != 1) {
-        ConfigureWorldRendererDimensions((*(int32_t *)&g_FtFrameWidth) / 2, (*(int32_t *)&g_FtFrameHeight));
+        ft_scene_configure_world_renderer_dimensions((*(int32_t *)&g_FtFrameWidth) / 2, (*(int32_t *)&g_FtFrameHeight));
     } else {
-        ConfigureWorldRendererDimensions((*(int32_t *)&g_FtFrameWidth), (*(int32_t *)&g_FtFrameHeight));
+        ft_scene_configure_world_renderer_dimensions((*(int32_t *)&g_FtFrameWidth), (*(int32_t *)&g_FtFrameHeight));
     }
     g_FtSoftwareRenderParameters.viewport_left = 0;
     g_FtSoftwareRenderParameters.viewport_top = 0;
     g_FtSoftwareRenderParameters.viewport_right = (*(int32_t *)&g_FtFrameWidth) - 1;
     g_FtSoftwareRenderParameters.viewport_bottom = (*(int32_t *)&g_FtFrameHeight) - 1;
-    if (InitializeSoftwareRasterizerForFrame((*(int32_t *)&g_FtFrameWidth), (*(int32_t *)&g_FtFrameHeight), 0) < 0) {
-        DebugLog("Error while initializing lisaGM\n");
+    if (ft_gfx_initialize_software_rasterizer_for_frame((*(int32_t *)&g_FtFrameWidth), (*(int32_t *)&g_FtFrameHeight), 0) < 0) {
+        ft_diag_debug_log("Error while initializing lisaGM\n");
         exit(1);
     }
     g_FtSoftwareRenderParameters.world_record_pool_base = g_FtWorldRecordPoolBase;
@@ -71,9 +71,9 @@ void __cdecl ConfigureRaceViewportsAndRasterizer(void)
         g_FtSoftwareRenderParameters.workspace_a = buffer;
         g_FtSoftwareRenderParameters.workspace_b = buffer;
     }
-    SubmitEmptySoftwareRenderCommandStream();
-    if (InitializeSoftwareRasterizerForFrame((*(int32_t *)&g_FtFrameWidth), (*(int32_t *)&g_FtFrameHeight), 0) < 0) {
-        DebugLog("Error while initializing lisaGM\n");
+    ft_gfx_submit_empty_software_render_command_stream();
+    if (ft_gfx_initialize_software_rasterizer_for_frame((*(int32_t *)&g_FtFrameWidth), (*(int32_t *)&g_FtFrameHeight), 0) < 0) {
+        ft_diag_debug_log("Error while initializing lisaGM\n");
         exit(1);
     }
     (*(int32_t *)g_FtObservedAbsoluteData_00498458) = g_FtWorldRenderWidthScaleByOffset552D80 * 500;
@@ -87,8 +87,8 @@ void __cdecl ConfigureRaceViewportsAndRasterizer(void)
  *   returns 1.
  */
 // ABI BRIDGE: FUNWIN 0x0043e7c0
-// FUNCTION: FUNWIN 0x0043e7c0
-int32_t InitializeSoftwareRasterizerForFrame(
+/* Origine : 0x0043E7C0 InitializeSoftwareRasterizerForFrame. */
+int32_t ft_gfx_initialize_software_rasterizer_for_frame(
     uint32_t width,
     uint32_t height,
     FtAddress32 context)
@@ -112,17 +112,17 @@ int32_t InitializeSoftwareRasterizerForFrame(
 }
 
 /* Frame presentation through the active graphics backend. */
-// FUNCTION: FUNWIN 0x0043e7e0
+/* Origine : 0x0043E7E0 PresentFrame. */
 /* Parameters: none. Returns: the backend presentation result. */
-long PresentFrame(void)
+long ft_gfx_present_frame(void)
 {
-    return PresentFrameImpl();
+    return ft_gfx_present_frame_impl();
 }
 
-// FUNCTION: FUNWIN 0x0043E7F0
+/* Origine : 0x0043E7F0 SubmitEmptySoftwareRenderCommandStream. */
 /* Submit an empty stream through the current renderer state.
  * Parameters: none. Returns: nothing. */
-void SubmitEmptySoftwareRenderCommandStream(void)
+void ft_gfx_submit_empty_software_render_command_stream(void)
 {
     *(FtAddress32 *)(uintptr_t)g_FtWorldRecordPoolBase =
         g_FtRenderCommandWriteCursor;
@@ -132,5 +132,5 @@ void SubmitEmptySoftwareRenderCommandStream(void)
     *(FtAddress32 *)(uintptr_t)(g_FtRenderCommandWriteCursor + 4) = 0;
     *(FtAddress32 *)(uintptr_t)(g_FtRenderCommandWriteCursor + 8) = 0;
 
-    ProcessSoftwareRenderCommandStream(&g_FtSoftwareRenderParameters.world_record_pool_base);
+    ft_app_process_software_render_command_stream(&g_FtSoftwareRenderParameters.world_record_pool_base);
 }

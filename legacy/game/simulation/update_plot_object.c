@@ -1,15 +1,15 @@
-/* UpdatePlotObject (0x0042E860). Original file: its only constant 1/1024
+/* ft_sim_update_plot_object (0x0042E860). Original file: its only constant 1/1024
  * (0x0047A0F0) is repeated by the routines before and after it (0x0047A0E8,
  * 0x0047A0F8).
  */
 #include "simulation/update_plot_object.h"
 
-// FUNCTION: FUNWIN 0x0042E860
+/* Origine : 0x0042E860 UpdatePlotObject. */
 /* Update a fixed-point plot object, publish its mesh angle, and retire it.
  * Parameters: state is the 56-byte movement record; object_index selects
  * the mesh record and 32-byte owner slot. Returns: none.
  */
-void UpdatePlotObject(FtPlotMoveState *state, long object_index)
+void ft_sim_update_plot_object(FtPlotMoveState *state, long object_index)
 {
     long angle;
     long angular_velocity;
@@ -42,7 +42,7 @@ void UpdatePlotObject(FtPlotMoveState *state, long object_index)
         FT_PLOT_OBJECT_UPDATE_PLOT_BOUNDS[object_index].polygon_field_18 = 0;
         FT_PLOT_OBJECT_UPDATE_PLOT_BOUNDS[object_index].polygon_field_1c = angle / 1024;
         owner_base = (*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994);
-        InitializeSpatialObject(
+        ft_scene_initialize_spatial_object(
             (void *)(owner_base +
                 object_index * FT_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_STRIDE),
             &FT_PLOT_OBJECT_UPDATE_PLOT_BOUNDS[object_index], 0, 200, 0, 0, 0);
@@ -72,11 +72,11 @@ void UpdatePlotObject(FtPlotMoveState *state, long object_index)
         (owner_base + owner_offset);
 
     if (owner_slot->angle_1c != 0) {
-        if (MoveWorldObject(owner_slot) != 0) {
-            DebugLog(FT_PLOT_OBJECT_UPDATE_PLOT_MOVE_ERROR);
+        if (ft_scene_move_world_object(owner_slot) != 0) {
+            ft_diag_debug_log(FT_PLOT_OBJECT_UPDATE_PLOT_MOVE_ERROR);
         }
     } else {
-        InsertWorldSpatialObject(owner_slot);
+        ft_scene_insert_world_spatial_object(owner_slot);
     }
 
     position_x = state->position_x_04 + state->velocity_x_10;
@@ -99,7 +99,7 @@ void UpdatePlotObject(FtPlotMoveState *state, long object_index)
     if (state->lifetime_34 <= state->age_30) {
         /* The original reloads the base after the movement calls. */
         owner_offset += (long)(*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994);
-        RemoveWorldSpatialObject((void *)owner_offset);
+        ft_scene_remove_world_spatial_object((void *)owner_offset);
         state->type_00 = 0;
     }
     state->angle_24 = angle;

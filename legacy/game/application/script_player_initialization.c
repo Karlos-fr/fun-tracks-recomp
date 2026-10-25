@@ -13,16 +13,16 @@ typedef struct FtLiChunkHeader {
 } FtLiChunkHeader;
 
 
-extern int32_t CreateNamedMemoryArena(const char *name);
-extern FtAddress32 AllocateNamedMemoryArenaBlock(
+extern int32_t ft_platform_create_named_memory_arena(const char *name);
+extern FtAddress32 ft_platform_allocate_named_memory_arena_block(
     int32_t arena_index, uint32_t size);
-extern void UpdateMaximumSixfoldLi00ChunkSize(
+extern void ft_app_update_maximum_sixfold_li00_chunk_size(
     FtAddress32 chunk_address);
-extern void UpdateMaximumDoubledChunkSize(
+extern void ft_app_update_maximum_doubled_chunk_size(
     FtAddress32 chunk_address);
-extern int32_t LoadLi02RecordTable(
+extern int32_t ft_app_load_li02_record_table(
     const FtLiChunkHeader *chunk, const uint32_t *lookup_table);
-extern int32_t LoadLi03RecordTable(
+extern int32_t ft_app_load_li03_record_table(
     const FtLiChunkHeader *chunk,
     const uint32_t *primary_lookup_table,
     const uint32_t *secondary_lookup_table);

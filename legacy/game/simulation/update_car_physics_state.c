@@ -1,5 +1,5 @@
 /*
- * UpdateCarPhysicsState (0x0043CA20): an original source file of its own.
+ * ft_sim_update_car_physics_state (0x0043CA20): an original source file of its own.
  * Boundary with the previous file (update_car_mesh_state): 6.2831853071796 at 0x0047A710
  * and 0x0047A550; 1.5707963267949 at 0x0047A748 and 0x0047A540.
  * Boundary with the next file (update_car_and_wheel_objects): -0.5 at 0x0047A6E0 and
@@ -18,14 +18,14 @@
  */
 
 
-// FUNCTION: FUNWIN 0x0043CA20
+/* Origine : 0x0043CA20 UpdateCarPhysicsState. */
 /*
  * Updates the active car body state from the active car state.
  *
  * Parameters: none.
  * Returns: nothing.
  */
-void UpdateCarPhysicsState(void)
+void ft_sim_update_car_physics_state(void)
 {
     /* MSVC reuses one stack slot for angle, vertical contribution and limit. */
     double value;

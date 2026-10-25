@@ -24,14 +24,14 @@
 // GLOBAL: FUNWIN 0x0050F528
 FtAddress32 g_FtSoundResourceBankTableAnchor[8];
 
-// FUNCTION: FUNWIN 0x00458370
+/* Origine : 0x00458370 ComputeUnsignedQ32Reciprocal. */
 /*
  * Computes the low Q32 reciprocal word with the original two DIV operations.
  *
  * Parameters: divisor: unsigned divisor; zero traps in the original, one returns zero.
  * Returns: low 32 bits of the quotient.
  */
-unsigned long ComputeUnsignedQ32Reciprocal(unsigned long divisor)
+unsigned long ft_audio_compute_unsigned_q32_reciprocal(unsigned long divisor)
 {
     /* 2^32 / divisor with two 32-bit divisions (a 64-bit C division would
      * call the CRT helper). */
@@ -45,14 +45,14 @@ unsigned long ComputeUnsignedQ32Reciprocal(unsigned long divisor)
     }
 }
 
-// FUNCTION: FUNWIN 0x00458390
+/* Origine : 0x00458390 InitializeSoundResourceBankTable. */
 /*
  * Clears the eight bank pointers.
  *
  * Parameters: none.
  * Returns: address of the bank table.
  */
-FtAddress32 InitializeSoundResourceBankTable(void)
+FtAddress32 ft_audio_initialize_sound_resource_bank_table(void)
 {
     long index;
 
@@ -62,33 +62,33 @@ FtAddress32 InitializeSoundResourceBankTable(void)
     return (FtAddress32)g_FtSoundResourceBankTableAnchor;
 }
 
-// FUNCTION: FUNWIN 0x004583B0
+/* Origine : 0x004583B0 ReleaseAllSoundResourceBanks. */
 /*
  * Releases every populated sound bank.
  *
  * Parameters: none.
  * Returns: one.
  */
-long ReleaseAllSoundResourceBanks(void)
+long ft_audio_release_all_sound_resource_banks(void)
 {
     long bank_index;
 
     for (bank_index = 0; bank_index < 8; ++bank_index) {
         if (g_FtSoundResourceBankTableAnchor[bank_index] != 0) {
-            (void)ReleaseSoundResourceBank(bank_index);
+            (void)ft_audio_release_sound_resource_bank(bank_index);
         }
     }
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x004583E0
+/* Origine : 0x004583E0 LoadGf1PatchSoundResource. */
 /*
  * Loads a GF1PATCH110 sample and publishes its loop and PCM metadata.
  *
  * Parameters: file_name: input path; bank_index, block_index, allocation_index: destination slot.
  * Returns: one on success, zero on an observed failure path.
  */
-long LoadGf1PatchSoundResource(
+long ft_audio_load_gf1_patch_sound_resource(
     const char *file_name,
     long bank_index,
     long block_index,
@@ -115,19 +115,19 @@ long LoadGf1PatchSoundResource(
         return 0;
     }
     data_byte_count = header.data_byte_count;
-    sample = AllocateSoundSampleBuffer((unsigned long)data_byte_count);
+    sample = ft_audio_allocate_sound_sample_buffer((unsigned long)data_byte_count);
     if (sample == 0) {
         (void)fclose(stream);
         return 0;
     }
 
     if (data_byte_count != (long)fread(sample->samples, 1, (unsigned long)data_byte_count, stream)) {
-        (void)FreeMemoryAndReturnSuccess((FtAddress32)sample);
+        (void)ft_audio_free_memory_and_return_success((FtAddress32)sample);
         (void)fclose(stream);
         return 0;
     }
     if (fclose(stream) != 0) {
-        (void)FreeMemoryAndReturnSuccess((FtAddress32)sample);
+        (void)ft_audio_free_memory_and_return_success((FtAddress32)sample);
         return 0;
     }
     sample->sample_count = data_byte_count;
@@ -142,28 +142,28 @@ long LoadGf1PatchSoundResource(
         sample->loop_length /= 2;
     }
     if ((header.modes & 2) != 0) {
-        (void)TogglePcmSampleSignBits(sample);
+        (void)ft_audio_toggle_pcm_sample_sign_bits(sample);
     }
-    (void)BuildPcmDeltaMagnitudeTable(sample);
+    (void)ft_audio_build_pcm_delta_magnitude_table(sample);
     if (sample->loop_length == 0) {
         sample->loop_length = sample->sample_count - sample->loop_start;
     }
-    if (StoreSoundResourceAllocation(
+    if (ft_audio_store_sound_resource_allocation(
             bank_index, block_index, allocation_index, (FtAddress32)sample) == 0) {
-        (void)FreeMemoryAndReturnSuccess((FtAddress32)sample);
+        (void)ft_audio_free_memory_and_return_success((FtAddress32)sample);
         return 0;
     }
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x00458600
+/* Origine : 0x00458600 LoadXiSoundResource. */
 /*
  * Loads and delta-decodes the first XI sample.
  *
  * Parameters: file_name: input path; bank_index, block_index, allocation_index: destination slot.
  * Returns: one on success, zero on an observed failure path.
  */
-long LoadXiSoundResource(
+long ft_audio_load_xi_sound_resource(
     const char *file_name,
     long bank_index,
     long block_index,
@@ -192,7 +192,7 @@ long LoadXiSoundResource(
     }
 
     data_byte_count = header.data_byte_count;
-    sample = AllocateSoundSampleBuffer((unsigned long)data_byte_count);
+    sample = ft_audio_allocate_sound_sample_buffer((unsigned long)data_byte_count);
     if (sample == 0) {
         (void)fclose(stream);
         return 0;
@@ -204,13 +204,13 @@ long LoadXiSoundResource(
         (unsigned long)data_byte_count,
         stream);
     if (data_byte_count != bytes_read) {
-        (void)FreeMemoryAndReturnSuccess((FtAddress32)sample);
+        (void)ft_audio_free_memory_and_return_success((FtAddress32)sample);
         (void)fclose(stream);
         return 0;
     }
 
     if (fclose(stream) != 0) {
-        (void)FreeMemoryAndReturnSuccess((FtAddress32)sample);
+        (void)ft_audio_free_memory_and_return_success((FtAddress32)sample);
         return 0;
     }
 
@@ -250,30 +250,30 @@ long LoadXiSoundResource(
         }
     }
 
-    (void)BuildPcmDeltaMagnitudeTable(sample);
+    (void)ft_audio_build_pcm_delta_magnitude_table(sample);
     if (sample->loop_length == 0) {
         sample->loop_length = sample->sample_count - sample->loop_start;
     }
 
-    if (StoreSoundResourceAllocation(
+    if (ft_audio_store_sound_resource_allocation(
             bank_index,
             block_index,
             allocation_index,
             (FtAddress32)sample) == 0) {
-        (void)FreeMemoryAndReturnSuccess((FtAddress32)sample);
+        (void)ft_audio_free_memory_and_return_success((FtAddress32)sample);
         return 0;
     }
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x004587D0
+/* Origine : 0x004587D0 LoadRaw8SoundResource. */
 /*
  * Loads raw 8-bit PCM into a sound slot at 22050 Hz.
  *
  * Parameters: file_name: input path; bank_index, block_index, allocation_index: destination slot.
  * Returns: one on success, zero on an observed failure path.
  */
-long LoadRaw8SoundResource(
+long ft_audio_load_raw8_sound_resource(
     const char *file_name,
     long bank_index,
     long block_index,
@@ -296,26 +296,26 @@ long LoadRaw8SoundResource(
         return 0;
     }
 
-    sample = AllocateSoundSampleBuffer((unsigned long)data_byte_count);
+    sample = ft_audio_allocate_sound_sample_buffer((unsigned long)data_byte_count);
     if (sample == 0) {
         return 0;
     }
 
     stream = fopen(file_name, "rb");
     if (stream == 0) {
-        (void)FreeMemoryAndReturnSuccess((FtAddress32)sample);
+        (void)ft_audio_free_memory_and_return_success((FtAddress32)sample);
         return 0;
     }
 
     bytes_read = (long)fread(sample->samples, 1, (unsigned long)data_byte_count, stream);
     if (data_byte_count != bytes_read) {
-        (void)FreeMemoryAndReturnSuccess((FtAddress32)sample);
+        (void)ft_audio_free_memory_and_return_success((FtAddress32)sample);
         (void)fclose(stream);
         return 0;
     }
 
     if (fclose(stream) != 0) {
-        (void)FreeMemoryAndReturnSuccess((FtAddress32)sample);
+        (void)ft_audio_free_memory_and_return_success((FtAddress32)sample);
         return 0;
     }
 
@@ -325,17 +325,17 @@ long LoadRaw8SoundResource(
     sample->bits_per_sample = 8;
     sample->sample_rate = 22050;
 
-    (void)BuildPcmDeltaMagnitudeTable(sample);
+    (void)ft_audio_build_pcm_delta_magnitude_table(sample);
     if (sample->loop_length == 0) {
         sample->loop_length = sample->sample_count - sample->loop_start;
     }
 
-    if (StoreSoundResourceAllocation(
+    if (ft_audio_store_sound_resource_allocation(
             bank_index,
             block_index,
             allocation_index,
             (FtAddress32)sample) == 0) {
-        (void)FreeMemoryAndReturnSuccess((FtAddress32)sample);
+        (void)ft_audio_free_memory_and_return_success((FtAddress32)sample);
         return 0;
     }
     return 1;
@@ -345,14 +345,14 @@ long LoadRaw8SoundResource(
 #define FT_WAVE_CLOSE_IF(failed) \
     do { if (failed) { fclose(stream); return 0; } } while (0)
 #define FT_WAVE_FREE_CLOSE_IF(failed) \
-    do { if (failed) { FreeMemoryAndReturnSuccess((FtAddress32)sample); fclose(stream); return 0; } } while (0)
+    do { if (failed) { ft_audio_free_memory_and_return_success((FtAddress32)sample); fclose(stream); return 0; } } while (0)
 
-// FUNCTION: FUNWIN 0x00458900
+/* Origine : 0x00458900 LoadWaveSoundResource. */
 /* Read RIFF chunks and publish mono PCM sample metadata.
  * Parameters: file_name and bank/block/allocation slot indices.
  * Returns: 1 on successful publication, 0 on the observed failure paths.
  */
-long LoadWaveSoundResource(const char *file_name,
+long ft_audio_load_wave_sound_resource(const char *file_name,
     long bank_index, long block_index, long allocation_index)
 {
     FtWaveChunkHeader chunk;
@@ -399,7 +399,7 @@ long LoadWaveSoundResource(const char *file_name,
             break;
         case FT_DATA_ID:
             data_size = chunk.size;
-            sample = AllocateSoundSampleBuffer(data_size);
+            sample = ft_audio_allocate_sound_sample_buffer(data_size);
             /* Allocation failure has no fclose in the original. */
             if (!sample) return 0;
             FT_WAVE_FREE_CLOSE_IF(fread(sample->samples, 1, data_size, stream) !=
@@ -430,15 +430,15 @@ long LoadWaveSoundResource(const char *file_name,
     if (fclose(stream)) return 0;
     if (!sample) return 0;
     if (format.header.id != FT_FMT_ID) {
-        FreeMemoryAndReturnSuccess((FtAddress32)sample);
+        ft_audio_free_memory_and_return_success((FtAddress32)sample);
         return 0;
     }
     if (format.payload.format_tag != 1) {
-        FreeMemoryAndReturnSuccess((FtAddress32)sample);
+        ft_audio_free_memory_and_return_success((FtAddress32)sample);
         return 0;
     }
     if (format.payload.channel_count != 1) {
-        FreeMemoryAndReturnSuccess((FtAddress32)sample);
+        ft_audio_free_memory_and_return_success((FtAddress32)sample);
         return 0;
     }
     sample->sample_rate = format.payload.sample_rate;
@@ -456,11 +456,11 @@ long LoadWaveSoundResource(const char *file_name,
         *loop_start = 0;
         *loop_length = sample->sample_count;
     }
-    if (sample->bits_per_sample == 8) TogglePcmSampleSignBits(sample);
-    BuildPcmDeltaMagnitudeTable(sample);
+    if (sample->bits_per_sample == 8) ft_audio_toggle_pcm_sample_sign_bits(sample);
+    ft_audio_build_pcm_delta_magnitude_table(sample);
     if (*loop_length == 0) *loop_length = sample->sample_count - *loop_start;
-    if (!StoreSoundResourceAllocation(bank_index, block_index, allocation_index, (FtAddress32)sample)) {
-        FreeMemoryAndReturnSuccess((FtAddress32)sample);
+    if (!ft_audio_store_sound_resource_allocation(bank_index, block_index, allocation_index, (FtAddress32)sample)) {
+        ft_audio_free_memory_and_return_success((FtAddress32)sample);
         return 0;
     }
     return 1;
@@ -469,14 +469,14 @@ invalid_riff:
     return 0;
 }
 
-// FUNCTION: FUNWIN 0x00458DE0
+/* Origine : 0x00458DE0 ReleaseSoundResourceBank. */
 /*
  * Releases the 128 blocks and storage of one bank.
  *
  * Parameters: bank_index: bank from 0 to 7.
  * Returns: one if a bank was released, otherwise zero.
  */
-long ReleaseSoundResourceBank(long bank_index)
+long ft_audio_release_sound_resource_bank(long bank_index)
 {
     FtAddress32 *bank_slot;
     long remaining;
@@ -497,7 +497,7 @@ long ReleaseSoundResourceBank(long bank_index)
     remaining = 128;
     do {
         if (*block != 0) {
-            (void)ReleaseSoundResourceBlock(*block);
+            (void)ft_audio_release_sound_resource_block(*block);
         }
         ++block;
     } while (--remaining != 0);
@@ -507,14 +507,14 @@ long ReleaseSoundResourceBank(long bank_index)
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x00458E50
+/* Origine : 0x00458E50 ReleaseSoundResourceBlockByIndex. */
 /*
  * Releases a populated block and clears its bank slot.
  *
  * Parameters: bank_index: 0 to 7; block_index: 0 to 127.
  * Returns: one if released, otherwise zero.
  */
-long ReleaseSoundResourceBlockByIndex(
+long ft_audio_release_sound_resource_block_by_index(
     long bank_index,
     long block_index)
 {
@@ -535,7 +535,7 @@ long ReleaseSoundResourceBlockByIndex(
     if (*block_slot == 0) {
         return 0;
     }
-    if (ReleaseSoundResourceBlock(*block_slot) == 0) {
+    if (ft_audio_release_sound_resource_block(*block_slot) == 0) {
         return 0;
     }
 
@@ -543,14 +543,14 @@ long ReleaseSoundResourceBlockByIndex(
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x00458EB0
+/* Origine : 0x00458EB0 ReleaseSoundResourceAllocationByIndex. */
 /*
  * Releases an allocation and clears its block slot.
  *
  * Parameters: bank_index: 0 to 7; block_index: 0 to 127; allocation_index: 0 to 15.
  * Returns: one if released, otherwise zero.
  */
-long ReleaseSoundResourceAllocationByIndex(
+long ft_audio_release_sound_resource_allocation_by_index(
     long bank_index,
     long block_index,
     long allocation_index)
@@ -579,7 +579,7 @@ long ReleaseSoundResourceAllocationByIndex(
     if (*allocation_slot == 0) {
         return 0;
     }
-    if (FreeMemoryAndReturnSuccess(*allocation_slot) == 0) {
+    if (ft_audio_free_memory_and_return_success(*allocation_slot) == 0) {
         return 0;
     }
 
@@ -587,13 +587,13 @@ long ReleaseSoundResourceAllocationByIndex(
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x00458F30
+/* Origine : 0x00458F30 LoadSoundResourceDirectorySlot. */
 /* Loads numbered sound files from a directory into one bank/resource slot.
  * Parameters: directory path, bank 0..7 and resource 0..127.
  * Returns: zero for invalid indices or a failed loader; otherwise one, including an
  * empty/failed directory search. Loader failure returns without closing.
  */
-long LoadSoundResourceDirectorySlot(
+long ft_audio_load_sound_resource_directory_slot(
     const char *directory_path,
     long bank_index,
     long resource_index)
@@ -617,7 +617,7 @@ long LoadSoundResourceDirectorySlot(
         resource_index < 0 || resource_index > 127)
         return 0;
 
-    (void)ReleaseSoundResourceBlockByIndex(bank, resource_index);
+    (void)ft_audio_release_sound_resource_block_by_index(bank, resource_index);
 
     strcpy(path, directory_path);
     path_length = 0;
@@ -670,19 +670,19 @@ long LoadSoundResourceDirectorySlot(
 
             /* Original fixed CMPSB counts include each extension's NUL. */
             if (memcmp(extension, ".WAV", 5) == 0) {
-                if (LoadWaveSoundResource(path, bank,
+                if (ft_audio_load_wave_sound_resource(path, bank,
                         resource_index, allocation_index) != 1)
                     return 0;
             } else if (memcmp(extension, ".PAT", 5) == 0) {
-                if (LoadGf1PatchSoundResource(path, bank,
+                if (ft_audio_load_gf1_patch_sound_resource(path, bank,
                         resource_index, allocation_index) != 1)
                     return 0;
             } else if (memcmp(extension, ".RW8", 5) == 0) {
-                if (LoadRaw8SoundResource(path, bank,
+                if (ft_audio_load_raw8_sound_resource(path, bank,
                         resource_index, allocation_index) != 1)
                     return 0;
             } else if (memcmp(extension, ".XI", 4) == 0) {
-                if (LoadXiSoundResource(path, bank,
+                if (ft_audio_load_xi_sound_resource(path, bank,
                         resource_index, allocation_index) != 1)
                     return 0;
             }
@@ -694,13 +694,13 @@ long LoadSoundResourceDirectorySlot(
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x00459270
+/* Origine : 0x00459270 LoadSoundResourceBankDirectory. */
 /* Loads sound resource subdirectories for bank 0..7.
  * Parameters: base_path and bank index.
  * Returns: zero for an invalid bank, otherwise one, including failed/empty searches.
  * Individual directory loader return values are ignored, as in the original.
  */
-long LoadSoundResourceBankDirectory(
+long ft_audio_load_sound_resource_bank_directory(
     const char *base_path,
     long bank_index)
 {
@@ -717,7 +717,7 @@ long LoadSoundResourceBankDirectory(
     if (bank_index < 0 || bank_index > 7)
         return 0;
 
-    (void)ReleaseSoundResourceBank(bank_index);
+    (void)ft_audio_release_sound_resource_bank(bank_index);
 
     strcpy(path, base_path);
     path_length = 0;
@@ -756,7 +756,7 @@ long LoadSoundResourceBankDirectory(
                 path[path_length + 1] = 0;
             }
             strcat(path, find_data.name);
-            (void)LoadSoundResourceDirectorySlot(
+            (void)ft_audio_load_sound_resource_directory_slot(
                 path, bank_index, resource_index);
         }
         find_status = _findnext(search_handle, &find_data);
@@ -766,14 +766,14 @@ long LoadSoundResourceBankDirectory(
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x00459460
+/* Origine : 0x00459460 ResolveSoundResource. */
 /*
  * Resolves a bank/block/allocation lookup without index bounds checks.
  *
  * Parameters: bank_index, block_index, resource_index: valid table indices supplied by caller.
  * Returns: allocation address, or zero for an absent parent.
  */
-FtAddress32 ResolveSoundResource(
+FtAddress32 ft_audio_resolve_sound_resource(
     unsigned long bank_index,
     unsigned long block_index,
     unsigned long resource_index)
@@ -794,14 +794,14 @@ FtAddress32 ResolveSoundResource(
     return ((FtAddress32 *)block)[resource_index];
 }
 
-// FUNCTION: FUNWIN 0x00459490
+/* Origine : 0x00459490 AllocateSoundSampleBuffer. */
 /*
  * Allocates a 96-byte sample descriptor followed by PCM storage.
  *
  * Parameters: data_size: requested PCM byte count.
  * Returns: descriptor; original immediately dereferences the allocation result.
  */
-FtSoundSampleBuffer *AllocateSoundSampleBuffer(unsigned long data_size)
+FtSoundSampleBuffer *ft_audio_allocate_sound_sample_buffer(unsigned long data_size)
 {
     FtSoundSampleBuffer *sample;
 
@@ -812,7 +812,7 @@ FtSoundSampleBuffer *AllocateSoundSampleBuffer(unsigned long data_size)
     return sample;
 }
 
-// FUNCTION: FUNWIN 0x004594B0
+/* Origine : 0x004594B0 StoreSoundResourceAllocation. */
 /*
  * Store an allocation in a bank/block slot, freeing the previous allocation.
  * Missing parent tables are created through the existing reset routines.
@@ -820,7 +820,7 @@ FtSoundSampleBuffer *AllocateSoundSampleBuffer(unsigned long data_size)
  * allocation is the new 32-bit allocation address. Returns: 1, or 0 if a
  * parent-table allocation fails.
  */
-long StoreSoundResourceAllocation(
+long ft_audio_store_sound_resource_allocation(
     long bank_index,
     long block_index,
     long allocation_index,
@@ -830,21 +830,21 @@ long StoreSoundResourceAllocation(
 
     slot = g_FtSoundResourceBankTableAnchor + bank_index;
     if (*slot == 0) {
-        if (ResetSoundResourceBank(bank_index) == 0) {
+        if (ft_audio_reset_sound_resource_bank(bank_index) == 0) {
             return 0;
         }
     }
 
     slot = (FtAddress32 *)*slot + block_index;
     if (*slot == 0) {
-        if (ResetSoundResourceBlock(bank_index, block_index) == 0) {
+        if (ft_audio_reset_sound_resource_block(bank_index, block_index) == 0) {
             return 0;
         }
     }
 
     slot = (FtAddress32 *)*slot + allocation_index;
     if (*slot != 0) {
-        (void)FreeMemoryAndReturnSuccess(
+        (void)ft_audio_free_memory_and_return_success(
             *slot);
     }
 
@@ -852,14 +852,14 @@ long StoreSoundResourceAllocation(
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x00459520
+/* Origine : 0x00459520 ResetSoundResourceBank. */
 /*
  * Creates or empties a table of 128 sound blocks.
  *
  * Parameters: bank_index: valid bank index supplied by caller.
  * Returns: one on success, zero on allocation failure.
  */
-long ResetSoundResourceBank(long bank_index)
+long ft_audio_reset_sound_resource_bank(long bank_index)
 {
     FtAddress32 **bank_slot;
     long remaining;
@@ -878,7 +878,7 @@ long ResetSoundResourceBank(long bank_index)
         remaining = FT_SOUND_RESOURCE_BLOCK_COUNT;
         do {
             if (*block != 0) {
-                (void)ReleaseSoundResourceBlock(*block);
+                (void)ft_audio_release_sound_resource_block(*block);
             }
             ++block;
         } while (--remaining != 0);
@@ -891,14 +891,14 @@ long ResetSoundResourceBank(long bank_index)
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x00459580
+/* Origine : 0x00459580 ResetSoundResourceBlock. */
 /*
  * Creates or empties a sound allocation table.
  *
  * Parameters: first_index: valid bank; second_index: valid block index.
  * Returns: one on success, zero on allocation failure.
  */
-long ResetSoundResourceBlock(long first_index, long second_index)
+long ft_audio_reset_sound_resource_block(long first_index, long second_index)
 {
     void **parent;
     void * block;
@@ -908,7 +908,7 @@ long ResetSoundResourceBlock(long first_index, long second_index)
 
     slot = (void **)&g_FtSoundResourceBankTableAnchor[first_index];
     if (*slot == 0)
-        ResetSoundResourceBank(first_index);
+        ft_audio_reset_sound_resource_bank(first_index);
 
     parent = (void **)(*slot);
     slot = &parent[second_index];
@@ -921,11 +921,11 @@ long ResetSoundResourceBlock(long first_index, long second_index)
     } else {
         entry = (void **)block;
         /* Original scans 128 entries here despite allocating only 16 slots.
-         * Preserve this observed behavior; ReleaseSoundResourceBlock scans 16. */
+         * Preserve this observed behavior; ft_audio_release_sound_resource_block scans 16. */
         count = 128;
         do {
             if (*entry != 0)
-                FreeMemoryAndReturnSuccess((FtAddress32)*entry);
+                ft_audio_free_memory_and_return_success((FtAddress32)*entry);
             ++entry;
             --count;
         } while (count != 0);
@@ -941,14 +941,14 @@ long ResetSoundResourceBlock(long first_index, long second_index)
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x00459600
+/* Origine : 0x00459600 ReleaseSoundResourceBlock. */
 /*
  * Releases 16 allocations and their block table.
  *
  * Parameters: block: address of a populated allocation table.
  * Returns: one.
  */
-long ReleaseSoundResourceBlock(FtAddress32 block)
+long ft_audio_release_sound_resource_block(FtAddress32 block)
 {
     FtAddress32 *block_start;
     long remaining;
@@ -959,7 +959,7 @@ long ReleaseSoundResourceBlock(FtAddress32 block)
     remaining = 16;
     do {
         if (*allocation != 0) {
-            (void)FreeMemoryAndReturnSuccess(*allocation);
+            (void)ft_audio_free_memory_and_return_success(*allocation);
         }
         ++allocation;
     } while (--remaining != 0);
@@ -968,27 +968,27 @@ long ReleaseSoundResourceBlock(FtAddress32 block)
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x00459640
+/* Origine : 0x00459640 FreeMemoryAndReturnSuccess. */
 /*
  * Frees the supplied allocation using the original CRT.
  *
  * Parameters: allocation: allocation address accepted by free.
  * Returns: one.
  */
-long FreeMemoryAndReturnSuccess(FtAddress32 allocation)
+long ft_audio_free_memory_and_return_success(FtAddress32 allocation)
 {
     free((void *)allocation);
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x00459660
+/* Origine : 0x00459660 TogglePcmSampleSignBits. */
 /*
  * Toggles sign bits of 8-bit or 16-bit PCM samples.
  *
  * Parameters: buffer: descriptor and writable PCM storage.
  * Returns: one for supported bit depth, otherwise zero.
  */
-long TogglePcmSampleSignBits(FtSoundSampleBuffer *buffer)
+long ft_audio_toggle_pcm_sample_sign_bits(FtSoundSampleBuffer *buffer)
 {
     switch (buffer->bits_per_sample) {
     case 8:
@@ -1031,14 +1031,14 @@ success:
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x004596B0
+/* Origine : 0x004596B0 BuildPcmDeltaMagnitudeTable. */
 /*
  * Builds 64 normalized magnitudes from adjacent signed PCM sample deltas.
  * Parameters: sample descriptor with 8-bit bytes or 16-bit words.
  * Returns: one; writes reciprocal, magnitude bit count and 64-byte table.
  * Original divides by block_size; preserve its caller constraint (nonzero).
  */
-long BuildPcmDeltaMagnitudeTable(FtSoundSampleBuffer *sample)
+long ft_audio_build_pcm_delta_magnitude_table(FtSoundSampleBuffer *sample)
 {
     long block_magnitudes[64];
     long block_size;
@@ -1051,7 +1051,7 @@ long BuildPcmDeltaMagnitudeTable(FtSoundSampleBuffer *sample)
 
     block_size = (sample->sample_count - 1) / 64;
     sample->block_size_q32_reciprocal =
-        ComputeUnsignedQ32Reciprocal((unsigned long)block_size);
+        ft_audio_compute_unsigned_q32_reciprocal((unsigned long)block_size);
 
     if (sample->bits_per_sample == 8) {
         const char *samples;

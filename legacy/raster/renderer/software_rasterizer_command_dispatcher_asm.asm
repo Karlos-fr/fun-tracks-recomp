@@ -277,12 +277,12 @@ PUBLIC _InitializeSoftwareRasterizerRegisterKernel
 ; this module's partners in the order 0x00450050, 0x00450090,
 ; 0x004510C0, 0x00451860, 0x00452140, 0x00452180, 0x004528A0,
 ; 0x00452930, 0x0045390C, 0x00454678: the order of these declarations.
-EXTERN _InitializeSoftwareRasterizerScratchBuffers:BYTE
+EXTERN _ft_raster_initialize_software_rasterizer_scratch_buffers:BYTE
 EXTERN _FtKernelAddress_00450090:NEAR
 EXTERN _FtKernelAddress_00450760:BYTE
 EXTERN _FtKernelAddress_004507B4:BYTE
 EXTERN _FtKernelAddress_004507C3:BYTE
-EXTERN _RasterizeSoftwareTriangle:NEAR
+EXTERN _ft_raster_rasterize_software_triangle:NEAR
 EXTERN _FtKernelAddress_00451877:BYTE
 EXTERN _FtKernelAddress_00451D58:BYTE
 EXTERN _FtKernelAddress_00451D8B:BYTE
@@ -307,7 +307,7 @@ EXTERN _FtKernelAddress_0045210D:BYTE
 EXTERN _FtSoftwareTriangleRasterizerBlock451860:BYTE
 EXTERN _InitializeSoftwareRasterizerScratchBuffersByOffset452140:BYTE
 EXTERN _RasterizeTexturedTriangleByOffset452180:NEAR
-EXTERN _InitializeSoftwareRasterizerScratchBuffersAndBranchTables:BYTE
+EXTERN _ft_raster_initialize_software_rasterizer_scratch_buffers_and_branch_tables:BYTE
 EXTERN _FtKernelAddress_00452930:NEAR
 EXTERN _FtKernelAddress_00452FEC:BYTE
 EXTERN _FtKernelAddress_00452FFB:BYTE
@@ -483,7 +483,7 @@ _FtKernelAddress_0044F306:
     push edi
     mov eax, esi
     push esi
-    call _RasterizeSoftwareTriangle
+    call _ft_raster_rasterize_software_triangle
     pop eax
     pop edi
     jmp _FtKernelAddress_0044F2AD
@@ -1519,8 +1519,8 @@ _FtKernelAddress_004ABE64 LABEL BYTE
     DD _FtKernelAddress_00454ABC
     DD _FtKernelAddress_004507B4
     DD _FtKernelAddress_00452FEC
-    DD _InitializeSoftwareRasterizerScratchBuffers
-    DD _InitializeSoftwareRasterizerScratchBuffersAndBranchTables
+    DD _ft_raster_initialize_software_rasterizer_scratch_buffers
+    DD _ft_raster_initialize_software_rasterizer_scratch_buffers_and_branch_tables
     DD _InitializeSoftwareRasterizerScratchBuffersByOffset452140
     DD _FtKernelAddress_0044F314
     DD _FtKernelAddress_00453D63

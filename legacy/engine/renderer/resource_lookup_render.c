@@ -19,19 +19,19 @@ typedef struct FtStoredResourceLookupRecord {
 } FtStoredResourceLookupRecord;
 
 
-extern FtAddress32 AllocateMemoryIfNonzero(uint32_t size);
-extern void BuildQuantizedRgbPaletteIndexTable(
+extern FtAddress32 ft_render_allocate_memory_if_nonzero(uint32_t size);
+extern void ft_render_build_quantized_rgb_palette_index_table(
     const uint8_t *palette, uint8_t *output);
-extern void GetResourceLookupRecordByIndex(
+extern void ft_render_get_resource_lookup_record_by_index(
     FtResourceLookupRecord *destination, int32_t index);
-extern void InitializeResourceRecordByVariant(
+extern void ft_render_initialize_resource_record_by_variant(
     FtRendererResourceRecord *record, int32_t variant);
-extern int32_t ConfigureSoftwareRenderTarget(
+extern int32_t ft_render_configure_software_render_target(
     uint32_t target, uint32_t width, uint32_t height,
     uint32_t parameter4, uint32_t parameter5);
-extern void NoOpBeforeRendererResourceStateReset(void);
-extern void InitializeRendererResourceWorkspace(void);
-extern void SubmitRendererBucketLinks(void);
+extern void ft_render_no_op_before_renderer_resource_state_reset(void);
+extern void ft_render_initialize_renderer_resource_workspace(void);
+extern void ft_render_submit_renderer_bucket_links(void);
 
 extern FtAddress32 g_FtRgbPaletteForQuantizedIndexTable;
 extern FtAddress32 g_FtQuantizedRgbPaletteIndexTable;
@@ -50,9 +50,9 @@ extern int32_t g_FtQuantizedPaletteInitializationPending;
 /* Defined by resource_memory.c (0x004BACEC). */
 extern int32_t g_FtRendererResourceConversionPending;
 
-extern void PrepareRendererResourcesForLookup(
+extern void ft_render_prepare_renderer_resources_for_lookup(
     FtResourceLookupRecord *lookup);
-extern void RenderResourceWithPackedAngleTransform(
+extern void ft_render_resource_with_packed_angle_transform(
     FtStoredResourceLookupRecord stored,
     FtResourceLookupRecord lookup,
     uint32_t render_target);

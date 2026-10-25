@@ -3,20 +3,20 @@
 
 #include "base_types.h"
 
-void ConfigureSoftwareRasterizerLookupSampling(
+void ft_render_configure_software_rasterizer_lookup_sampling(
     long first_delta,
     long second_delta,
     FtAddress32 source,
     FtAddress32 lookup_table);
 
-void DrawSoftwareRasterizerBlendedSpan(
+void ft_render_draw_software_rasterizer_blended_span(
     FtAddress32 destination,
     long pixel_count,
     unsigned long lookup_accumulator,
     unsigned long source_coordinate,
     FtAddress32 blend_edge_state);
 
-void DrawSoftwareRasterizerLookupSpan(
+void ft_render_draw_software_rasterizer_lookup_span(
     FtAddress32 destination,
     long pixel_count,
     unsigned long lookup_accumulator,
@@ -81,13 +81,13 @@ typedef struct FtRasterSampleEdgeBuffer {
     FtRasterSampleEdgeEntry entries_08[1];
 } FtRasterSampleEdgeBuffer;
 
-extern void __cdecl RasterizeClippedSoftwareTriangleLookup(const FtRasterLookupTriangle *triangle);
+extern void __cdecl ft_render_rasterize_clipped_software_triangle_lookup(const FtRasterLookupTriangle *triangle);
 
-extern long __cdecl ComputeRasterEdgeSlopeQ8(long x0,long y0,long x1,long y1);
+extern long __cdecl ft_render_compute_raster_edge_slope_q8(long x0,long y0,long x1,long y1);
 
-extern void __cdecl ConfigureSoftwareRasterizerLookupSampling(long first_delta,long second_delta,FtAddress32 source,FtAddress32 lookup_table);
+extern void __cdecl ft_render_configure_software_rasterizer_lookup_sampling(long first_delta,long second_delta,FtAddress32 source,FtAddress32 lookup_table);
 
-extern void __cdecl DrawSoftwareRasterizerBlendedSpan(FtAddress32 destination,long pixel_count,unsigned long lookup_accumulator,unsigned long source_coordinate,FtAddress32 blend_edge_state);
+extern void __cdecl ft_render_draw_software_rasterizer_blended_span(FtAddress32 destination,long pixel_count,unsigned long lookup_accumulator,unsigned long source_coordinate,FtAddress32 blend_edge_state);
 
 extern void __cdecl FtRuntimeRasterSampleBeginKernel(void);
 
@@ -143,7 +143,7 @@ extern FtAddress32 g_FtRendererMirrorBuffer;
 
 extern unsigned char g_FtObservedAbsoluteData_0051A9A0[];
 
-void RasterizeSoftwareTriangleLookup(
+void ft_render_rasterize_software_triangle_lookup(
     const FtRasterLookupTriangle *triangle);
 
 extern void __cdecl FtRuntimeRasterLookupEdge7FA0Kernel(void);
@@ -154,11 +154,11 @@ extern unsigned char g_FtObservedAbsoluteData_0051AA00[];
 
 extern int32_t g_FtRendererMirrorViewportLeft;
 
-extern void __cdecl DrawSoftwareRasterizerLookupSpan(FtAddress32 destination,long pixel_count,unsigned long lookup_accumulator,unsigned long source_coordinate);
+extern void __cdecl ft_render_draw_software_rasterizer_lookup_span(FtAddress32 destination,long pixel_count,unsigned long lookup_accumulator,unsigned long source_coordinate);
 
-void __cdecl RasterizeClippedSoftwareTriangleLookup(const FtRasterLookupTriangle *triangle);
+void __cdecl ft_render_rasterize_clipped_software_triangle_lookup(const FtRasterLookupTriangle *triangle);
 
-int32_t ComputeRasterEdgeSlopeQ8(
+int32_t ft_render_compute_raster_edge_slope_q8(
     int32_t x0,
     int32_t y0,
     int32_t x1,

@@ -19,8 +19,8 @@
 #define FT_RESOURCE_FREE_SLOT_CURSOR \
     g_FtSoftwareRendererResourceFreeSlotCursor
 
-// FUNCTION: FUNWIN 0x0045c920
-long InitializeSoftwareRendererResourceHandlePool(void)
+/* Origine : 0x0045C920 InitializeSoftwareRendererResourceHandlePool. */
+long ft_render_initialize_software_renderer_resource_handle_pool(void)
 {
     FtAddress32 *free_slot;
     FtSoftwareRendererResourceHandle *record;
@@ -37,12 +37,12 @@ long InitializeSoftwareRendererResourceHandlePool(void)
         ++record;
     } while (free_slot < FT_RESOURCE_FREE_SLOTS + 2000);
 
-    CopyRendererResourceDescriptorByIndex(FT_RESOURCE_DESCRIPTOR_SCRATCH, 0);
+    ft_render_copy_renderer_resource_descriptor_by_index(FT_RESOURCE_DESCRIPTOR_SCRATCH, 0);
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x0045C960
-FtSoftwareRendererResourceHandle *ManageSoftwareRendererResourceHandle(
+/* Origine : 0x0045C960 ManageSoftwareRendererResourceHandle. */
+FtSoftwareRendererResourceHandle *ft_render_manage_software_renderer_resource_handle(
     const unsigned long *descriptor,
     FtSoftwareRendererResourceHandle *handle)
 {
@@ -64,7 +64,7 @@ FtSoftwareRendererResourceHandle *ManageSoftwareRendererResourceHandle(
             return 0;
         }
         if (descriptor == 0) {
-            (void)ManageRendererResourceDescriptor(
+            (void)ft_render_manage_renderer_resource_descriptor(
                 0,
                 (long)handle->resource_id);
             handle->resource_id = 0;
@@ -81,7 +81,7 @@ FtSoftwareRendererResourceHandle *ManageSoftwareRendererResourceHandle(
     FT_RESOURCE_DESCRIPTOR_SCRATCH[3] = descriptor[3];
     FT_RESOURCE_DESCRIPTOR_SCRATCH[4] = descriptor[4];
     FT_RESOURCE_DESCRIPTOR_SCRATCH[5] = descriptor[5];
-    handle->resource_id = (unsigned long)ManageRendererResourceDescriptor(
+    handle->resource_id = (unsigned long)ft_render_manage_renderer_resource_descriptor(
         FT_RESOURCE_DESCRIPTOR_SCRATCH,
         (long)handle->resource_id);
     handle->field_04 = descriptor[6];
@@ -89,36 +89,36 @@ FtSoftwareRendererResourceHandle *ManageSoftwareRendererResourceHandle(
     return handle;
 }
 
-// FUNCTION: FUNWIN 0x0045ca30
-int ManageSoftwareRendererResourceDescriptor(
+/* Origine : 0x0045CA30 ManageSoftwareRendererResourceDescriptor. */
+int ft_render_manage_software_renderer_resource_descriptor(
     const void *descriptor,
     int index)
 {
-    return ManageRendererResourceDescriptor(descriptor, index);
+    return ft_render_manage_renderer_resource_descriptor(descriptor, index);
 }
 
-// FUNCTION: FUNWIN 0x0045ca50
-long CopySoftwareRendererResourceDescriptorDeep(
+/* Origine : 0x0045CA50 CopySoftwareRendererResourceDescriptorDeep. */
+long ft_render_copy_software_renderer_resource_descriptor_deep(
     void *destination,
     long index)
 {
-    CopyRendererResourceDescriptorDeepByIndex(destination, index);
+    ft_render_copy_renderer_resource_descriptor_deep_by_index(destination, index);
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x0045ca70
-long ReleaseSoftwareRendererResourceDescriptorCopy(void *descriptor)
+/* Origine : 0x0045CA70 ReleaseSoftwareRendererResourceDescriptorCopy. */
+long ft_render_release_software_renderer_resource_descriptor_copy(void *descriptor)
 {
-    ReleaseCopiedRendererResourceDescriptorAllocations(descriptor);
+    ft_render_release_copied_renderer_resource_descriptor_allocations(descriptor);
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x0045ca90
-long CopySoftwareRendererResourceDescriptor(
+/* Origine : 0x0045CA90 CopySoftwareRendererResourceDescriptor. */
+long ft_render_copy_software_renderer_resource_descriptor(
     unsigned long *destination,
     long index)
 {
-    CopyRendererResourceDescriptorByIndex(destination, index);
+    ft_render_copy_renderer_resource_descriptor_by_index(destination, index);
     return 1;
 }
 

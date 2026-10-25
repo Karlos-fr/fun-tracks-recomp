@@ -1,12 +1,12 @@
-/* UpdateDynamicWorldObjectType10 (0x00432040-0x00432F1F). Original file: pool
- * 0x0047A2C0-0x0047A337; SpawnWeatherDynamicObjects repeats 1024 (0x0047A2F8
+/* ft_sim_update_dynamic_world_object_type10 (0x00432040-0x00432F1F). Original file: pool
+ * 0x0047A2C0-0x0047A337; ft_sim_spawn_weather_dynamic_objects repeats 1024 (0x0047A2F8
  * here, 0x0047A350 there). Its constant pool is emitted by this source alone;
  * the routines without constants after it stay with it (no evidence either
  * way).
  */
 #include "simulation/update_dynamic_world_object_type10.h"
 
-// FUNCTION: FUNWIN 0x00432040
+/* Origine : 0x00432040 UpdateDynamicWorldObjectType10. */
 /*
  * Updates a type 10 dynamic world object and restores the car after its initial motion.
  *
@@ -15,7 +15,7 @@
  *   object_index: caller supplied object index, currently kept for ABI shape.
  * Returns: nothing.
  */
-void UpdateDynamicWorldObjectType10(void *object_record, long object_index)
+void ft_sim_update_dynamic_world_object_type10(void *object_record, long object_index)
 {
     FtType10WorldObjectPartial *record;
     long lifetime;
@@ -62,14 +62,14 @@ void UpdateDynamicWorldObjectType10(void *object_record, long object_index)
         ((FtType10CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(car_index))->field_270 = 1;
 
         if (((FtType10CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(car_index))->sound_flag_298 == 1) {
-            handle_record = ResolveSoundVoiceHandle(((FtType10CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(car_index))->sound_handle_99c);
+            handle_record = ft_audio_resolve_sound_voice_handle(((FtType10CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(car_index))->sound_handle_99c);
             if (handle_record != 0) {
                 FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_L432040(handle_record, 0x10) = 0;
             }
             ((FtType10CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(g_FtActiveRaceParticipantIndex))->sound_flag_298 = 0;
         }
         if (((FtType10CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(car_index))->sound_flag_29c == 1) {
-            handle_record = ResolveSoundVoiceHandle(((FtType10CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(car_index))->sound_handle_9a0);
+            handle_record = ft_audio_resolve_sound_voice_handle(((FtType10CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(car_index))->sound_handle_9a0);
             if (handle_record != 0) {
                 FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_L432040(handle_record, 0x10) = 0;
             }
@@ -96,39 +96,39 @@ void UpdateDynamicWorldObjectType10(void *object_record, long object_index)
         ((FtType10CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(car_index))->field_110.value += 0.25;
         if ((double)ft_math_draw_random_unit() == 1.0) {
             car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(car_index);
-            StartPositionalSound(0, 2, 1, 0, 65536, 22000, 0,
+            ft_sound_start_positional_sound(0, 2, 1, 0, 65536, 22000, 0,
                 (float)(long)((FtType10CarRecord *)(void *)car)->position_x.value,
                 (float)(long)((FtType10CarRecord *)(void *)car)->position_z.value);
         }
         if (30 == mode) {
             if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_L432040((void *)(uintptr_t)(g_FtCarWorldObjectBase +
                     (car_index << 5)), 0x1c) != 0 && FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CHEAT_GATE == 0) {
-                RemoveWorldSpatialObject((void *)(uintptr_t)
+                ft_scene_remove_world_spatial_object((void *)(uintptr_t)
                     (g_FtCarWorldObjectBase + (car_index << 5)));
             }
             if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_L432040((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_OWNER_GROUP +
                     (car_index << 7)), 0x1c) != 0) {
-                RemoveWorldSpatialObject((void *)(uintptr_t)
+                ft_scene_remove_world_spatial_object((void *)(uintptr_t)
                     (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_OWNER_GROUP + (car_index << 7)));
             }
             if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_L432040((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_OWNER_GROUP +
                     (car_index << 7)), 0x3c) != 0) {
-                RemoveWorldSpatialObject((void *)(uintptr_t)
+                ft_scene_remove_world_spatial_object((void *)(uintptr_t)
                     (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_OWNER_GROUP + (car_index << 7) + 0x20));
             }
             if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_L432040((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_OWNER_GROUP +
                     (car_index << 7)), 0x5c) != 0) {
-                RemoveWorldSpatialObject((void *)(uintptr_t)
+                ft_scene_remove_world_spatial_object((void *)(uintptr_t)
                     (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_OWNER_GROUP + (car_index << 7) + 0x40));
             }
             if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_L432040((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_OWNER_GROUP +
                     (car_index << 7)), 0x7c) != 0) {
-                RemoveWorldSpatialObject((void *)(uintptr_t)
+                ft_scene_remove_world_spatial_object((void *)(uintptr_t)
                     (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_OWNER_GROUP + (car_index << 7) + 0x60));
             }
             if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_L432040((void *)(uintptr_t)(g_FtCarObjectTransformRecordBaseByOffset552F20 +
                     (car_index << 5)), 0x1c) != 0 && FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CHEAT_GATE == 0) {
-                RemoveWorldSpatialObject((void *)(uintptr_t)
+                ft_scene_remove_world_spatial_object((void *)(uintptr_t)
                     (g_FtCarObjectTransformRecordBaseByOffset552F20 + (car_index << 5)));
             }
             if (((long *)(uintptr_t)g_FtRaceParticipantBase)[
@@ -136,7 +136,7 @@ void UpdateDynamicWorldObjectType10(void *object_record, long object_index)
                     FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CHEAT_GATE == 0) {
                 if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_L432040((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_OWNER_EXTRA +
                         (car_index << 5)), 0x1c) != 0) {
-                    RemoveWorldSpatialObject((void *)(uintptr_t)
+                    ft_scene_remove_world_spatial_object((void *)(uintptr_t)
                         (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_OWNER_EXTRA + (car_index << 5)));
                 }
             }
@@ -159,10 +159,10 @@ void UpdateDynamicWorldObjectType10(void *object_record, long object_index)
             command[7] = 10240;
             command[9] = 60;
             command[8] = 0;
-            InsertDynamicWorldObject(command);
+            ft_sim_insert_dynamic_world_object(command);
         } while (--loop_count != 0);
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(car_index);
-        StartPositionalSound(0, 4, 3, 0, 57344, 0, 0,
+        ft_sound_start_positional_sound(0, 4, 3, 0, 57344, 0, 0,
             (float)(long)((FtType10CarRecord *)(void *)car)->position_x.value, (float)(long)((FtType10CarRecord *)(void *)car)->position_z.value);
     }
     if (lifetime - 40 < mode) {
@@ -240,13 +240,13 @@ void UpdateDynamicWorldObjectType10(void *object_record, long object_index)
          * A separate double changes MSVC 4.2 stack-slot allocation. */
         heading = (double)(mode - lifetime + 40);
         curve_input = heading * 0.025;
-        curve = EvaluateQuantizedCurve(curve_input);
+        curve = ft_sim_evaluate_quantized_curve(curve_input);
         ((FtType10CarRecord *)(void *)car)->position_x.value = ((double)sum_x - ((FtType10CarRecord *)(void *)car)->saved_x.value) * curve + ((FtType10CarRecord *)(void *)car)->saved_x.value;
         other = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(car_index);
         ((FtType10CarRecord *)(void *)other)->position_y.value = ((double)sum_y - ((FtType10CarRecord *)(void *)other)->saved_y.value) * heading *
             0.025 + ((FtType10CarRecord *)(void *)other)->saved_y.value;
         other = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(car_index);
-        curve = EvaluateQuantizedCurve(curve_input);
+        curve = ft_sim_evaluate_quantized_curve(curve_input);
         alternate_heading = selected_heading - 6.2831853071796;
         ((FtType10CarRecord *)(void *)other)->position_z.value = ((double)sum_z - ((FtType10CarRecord *)(void *)other)->saved_z.value) * curve + ((FtType10CarRecord *)(void *)other)->saved_z.value;
         other = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(car_index);
@@ -284,32 +284,32 @@ void UpdateDynamicWorldObjectType10(void *object_record, long object_index)
             ((FtType10CarRecord *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(car_index))->field_534.value = 100.0;
             if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_L432040((void *)(uintptr_t)(g_FtCarWorldObjectBase +
                     (car_index << 5)), 0x1c) == 0 && FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CHEAT_GATE == 0) {
-                InsertWorldSpatialObject((void *)(uintptr_t)
+                ft_scene_insert_world_spatial_object((void *)(uintptr_t)
                     (g_FtCarWorldObjectBase + (car_index << 5)));
             }
             if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_L432040((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_OWNER_GROUP +
                     (car_index << 7)), 0x1c) == 0) {
-                InsertWorldSpatialObject((void *)(uintptr_t)
+                ft_scene_insert_world_spatial_object((void *)(uintptr_t)
                     (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_OWNER_GROUP + (car_index << 7)));
             }
             if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_L432040((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_OWNER_GROUP +
                     (car_index << 7)), 0x3c) == 0) {
-                InsertWorldSpatialObject((void *)(uintptr_t)
+                ft_scene_insert_world_spatial_object((void *)(uintptr_t)
                     (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_OWNER_GROUP + (car_index << 7) + 0x20));
             }
             if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_L432040((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_OWNER_GROUP +
                     (car_index << 7)), 0x5c) == 0) {
-                InsertWorldSpatialObject((void *)(uintptr_t)
+                ft_scene_insert_world_spatial_object((void *)(uintptr_t)
                     (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_OWNER_GROUP + (car_index << 7) + 0x40));
             }
             if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_L432040((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_OWNER_GROUP +
                     (car_index << 7)), 0x7c) == 0) {
-                InsertWorldSpatialObject((void *)(uintptr_t)
+                ft_scene_insert_world_spatial_object((void *)(uintptr_t)
                     (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_OWNER_GROUP + (car_index << 7) + 0x60));
             }
             if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_L432040((void *)(uintptr_t)(g_FtCarObjectTransformRecordBaseByOffset552F20 +
                     (car_index << 5)), 0x1c) == 0 && FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CHEAT_GATE == 0) {
-                InsertWorldSpatialObject((void *)(uintptr_t)
+                ft_scene_insert_world_spatial_object((void *)(uintptr_t)
                     (g_FtCarObjectTransformRecordBaseByOffset552F20 + (car_index << 5)));
             }
             if (((long *)(uintptr_t)g_FtRaceParticipantBase)[
@@ -317,12 +317,12 @@ void UpdateDynamicWorldObjectType10(void *object_record, long object_index)
                     FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CHEAT_GATE == 0) {
                 if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_L432040((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_OWNER_EXTRA +
                         (car_index << 5)), 0x1c) == 0) {
-                    InsertWorldSpatialObject((void *)(uintptr_t)
+                    ft_scene_insert_world_spatial_object((void *)(uintptr_t)
                         (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_OWNER_EXTRA + (car_index << 5)));
                 }
             }
 
-            UpdateCarAndWheelObjects(car_index);
+            ft_sim_update_car_and_wheel_objects(car_index);
         }
     }
     record->y = y_value;
@@ -331,8 +331,8 @@ void UpdateDynamicWorldObjectType10(void *object_record, long object_index)
     record->phase = mode;
 }
 
-// FUNCTION: FUNWIN 0x00432BB0
-void __cdecl UpdateTransientCarSpatialObject(uint8_t *state, int32_t slot)
+/* Origine : 0x00432BB0 UpdateTransientCarSpatialObject. */
+void __cdecl ft_sim_update_transient_car_spatial_object(uint8_t *state, int32_t slot)
 {
     int32_t car_index;
     int32_t component2;
@@ -367,7 +367,7 @@ void __cdecl UpdateTransientCarSpatialObject(uint8_t *state, int32_t slot)
         FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(g_FtDynamicWorldObjectBoundsStorage + slot * 0x320, 0x2c) = 0;
         FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(g_FtDynamicWorldObjectBoundsStorage + slot * 0x320, 0x30) = g_FtWorldRenderWidthScaleByOffset552D80 * 150;
         FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(g_FtDynamicWorldObjectBoundsStorage + slot * 0x320, 0x34) = (*(long *)(g_FtTrackRegionName + 0x1c)) * 150;
-        InitializeSpatialObject((*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994) + slot * 32, g_FtDynamicWorldObjectBoundsStorage + slot * 0x320, 2, 200, 0, 20, 0);
+        ft_scene_initialize_spatial_object((*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994) + slot * 32, g_FtDynamicWorldObjectBoundsStorage + slot * 0x320, 2, 200, 0, 20, 0);
     }
 
     FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(g_FtDynamicWorldObjectBoundsStorage + slot * 0x320, 0x08) = 250 - counter * 8;
@@ -409,10 +409,10 @@ void __cdecl UpdateTransientCarSpatialObject(uint8_t *state, int32_t slot)
     FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32((*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994) + slot, 0x18) = (component2 * 10) / 1024;
 
     if (FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32((*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994) + slot, 0x1c) != 0) {
-        if (MoveWorldObject((*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994) + slot))
-            DebugLog("FEL VID LI_MOVEOBJECT TRAN SPRITE\n");
+        if (ft_scene_move_world_object((*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994) + slot))
+            ft_diag_debug_log("FEL VID LI_MOVEOBJECT TRAN SPRITE\n");
     } else {
-        InsertWorldSpatialObject((*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994) + slot);
+        ft_scene_insert_world_spatial_object((*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994) + slot);
     }
 
     component0 += delta0;
@@ -420,7 +420,7 @@ void __cdecl UpdateTransientCarSpatialObject(uint8_t *state, int32_t slot)
     component2 += delta2;
     ++counter;
     if (counter >= limit) {
-        RemoveWorldSpatialObject((*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994) + slot);
+        ft_scene_remove_world_spatial_object((*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994) + slot);
         FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(state, 0) = 0;
     }
     FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(state, 0x08) = component0;

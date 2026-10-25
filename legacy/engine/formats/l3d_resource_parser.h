@@ -15,14 +15,14 @@ typedef struct FtL3dNamedRecord {
 #pragma pack(pop)
 
 
-unsigned long *ParseL3dResourceFile(
+unsigned long *ft_l3d_parse_l3d_resource_file(
     unsigned long *counters_out,
     FtAddress32 stream_cursor,
     FtAddress32 stream_limit,
     FtAddress32 input_a,
     FtAddress32 input_b);
-void ReleaseNamedRecordList(void);
-void ParseL3dResourceChunkStream(void);
+void ft_l3d_release_named_record_list(void);
+void ft_l3d_parse_l3d_resource_chunk_stream(void);
 
 #pragma pack(push, 4)
 typedef struct FtL3dTemporaryRecord {
@@ -107,11 +107,11 @@ typedef struct FtResourceChunkScope {
 extern FtAddress32 g_FtResourceChunkScopeHead525BEC;
 extern FtAddress32 g_FtResourceChunkCursor;
 
-unsigned short BeginNextResourceChunk(void);
-void EndCurrentResourceChunk(void);
-long CurrentResourceChunkHasRemainingData(void);
-unsigned short ReadNextResourceChunkWord(void);
-unsigned long ReadNextResourceChunkDword(void);
-float ReadNextResourceChunkFloat(void);
+unsigned short ft_l3d_begin_next_resource_chunk(void);
+void ft_l3d_end_current_resource_chunk(void);
+long ft_l3d_current_resource_chunk_has_remaining_data(void);
+unsigned short ft_l3d_read_next_resource_chunk_word(void);
+unsigned long ft_l3d_read_next_resource_chunk_dword(void);
+float ft_l3d_read_next_resource_chunk_float(void);
 
 #endif

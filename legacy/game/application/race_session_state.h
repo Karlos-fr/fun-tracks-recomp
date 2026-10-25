@@ -4,8 +4,8 @@
 
 #include "application/race_session.h"
 
-void InitializeRaceSessionState(void);
-void RebuildSpecialLevelMeshRecords(void);
-void Initialize800x405ByteBandLookup(void);
+void ft_app_initialize_race_session_state(void);
+void ft_app_rebuild_special_level_mesh_records(void);
+void ft_app_initialize_800x405_byte_band_lookup(void);
 
 #endif /* FT_RACE_SESSION_STATE_H */

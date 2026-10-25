@@ -1,5 +1,5 @@
 /*
- * UpdateActiveCarInputAndAudio (0x004414B0): an original source file of its own.
+ * ft_sim_update_active_car_input_and_audio (0x004414B0): an original source file of its own.
  * Boundary with the previous file (update_car_heading_alignment_counter):
  * 1.5707963267949 at 0x0047A9C8 and 0x0047A888.
  * Boundary with the next file (update_active_car_simulation): 1.5707963267949 at
@@ -20,14 +20,14 @@
  * Active car input and menu/audio control update.
  */
 
-// FUNCTION: FUNWIN 0x004414B0
+/* Origine : 0x004414B0 UpdateActiveCarInputAndAudio. */
 /*
  * Polls input and maps the active player controls to car simulation and menu state.
  *
  * Parameters: none.
  * Returns: nothing.
  */
-void UpdateActiveCarInputAndAudio(void)
+void ft_sim_update_active_car_input_and_audio(void)
 {
     long brake;
     long throttle;
@@ -45,7 +45,7 @@ void UpdateActiveCarInputAndAudio(void)
     brake = 0;
     throttle = 0;
     input_player = 0;
-    PollJoystickInputState();
+    ft_platform_poll_joystick_input_state();
 
     if (FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtObservedGlobal_00494970 == 0 && FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtGameStateByOffset5530A8 == 0) {
         control_mode_first = FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_L(FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_PARTICIPANT_BASE, 8);
@@ -150,7 +150,7 @@ actions_done:
                 --*selected_item;
                 if (FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtActiveCarIndex == 0 || (FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtGameStateByOffset55306C == 1 && FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtActiveCarIndex == 1)) {
                     active_car = FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_ACTIVE_CAR;
-                    StartPositionalSound(0, 4, 2, 0, 53248, 22000, 0,
+                    ft_sound_start_positional_sound(0, 4, 2, 0, 53248, 22000, 0,
                         (float)(long)FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_D(active_car, 0x48),
                         (float)(long)FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_D(active_car, 0x50));
                 }
@@ -161,7 +161,7 @@ actions_done:
                 ++*selected_item;
                 if (FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtActiveCarIndex == 0 || (FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtGameStateByOffset55306C == 1 && FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtActiveCarIndex == 1)) {
                     active_car = FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_ACTIVE_CAR;
-                    StartPositionalSound(0, 4, 2, 0, 53248, 22000, 0,
+                    ft_sound_start_positional_sound(0, 4, 2, 0, 53248, 22000, 0,
                         (float)(long)FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_D(active_car, 0x48),
                         (float)(long)FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_D(active_car, 0x50));
                 }
@@ -173,7 +173,7 @@ actions_done:
 
         if (FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_L(FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_PARTICIPANT_BASE + FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtActiveCarIndex * FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_RACE_PARTICIPANT_STRIDE, 0x0c) == 1 &&
                 FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_L(FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_ACTIVE_CAR, 0x27c) != 0) {
-            UpdateCarDirectionState(FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtActiveCarIndex);
+            ft_sim_update_car_direction_state(FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtActiveCarIndex);
         }
         if (FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_L(FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_PARTICIPANT_BASE + FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtActiveCarIndex * FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_RACE_PARTICIPANT_STRIDE, 0x18) == 1 && throttle == 0) {
             brake = 100;
@@ -184,7 +184,7 @@ actions_done:
         if (g_FtOpponentConfigurationIndex == 3) {
             steer = -steer;
         }
-        UpdateActiveCarSimulation(brake, throttle, steer, FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_L(FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_ACTIVE_CAR, 0x52c));
+        ft_sim_update_active_car_simulation(brake, throttle, steer, FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_L(FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_ACTIVE_CAR, 0x52c));
     } else {
         if (FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtObservedGlobal_00494970 == 1) {
             if (FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_INPUT_AXIS_X(0) >= 25 && FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMenuPreviousHorizontalIntent == 0) {
@@ -222,7 +222,7 @@ actions_done:
                     FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMenuChoice = 2;
                 }
             } else if (FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMenuHorizontalIntent == 1 && FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMenuPreviousHorizontalIntent == 0) {
-                UpdateCdAudioStatus();
+                ft_audio_update_cd_audio_status();
                 if (FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionAvailable == 1) {
                     ReadCdAudioDiscTrackInformation();
                     if (FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionCursor > -1) {
@@ -238,10 +238,10 @@ actions_done:
                     } else {
                         FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionCommittedValue = FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionCursor;
                     }
-                    PlayCdAudioTrack(FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionCommittedValue);
+                    ft_audio_play_cd_audio_track(FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionCommittedValue);
                 }
             } else if (FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMenuHorizontalIntent == -1 && FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMenuPreviousHorizontalIntent == 0) {
-                UpdateCdAudioStatus();
+                ft_audio_update_cd_audio_status();
                 if (FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionAvailable == 1) {
                     ReadCdAudioDiscTrackInformation();
                     option_limit = FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionLimitCurrent;
@@ -259,7 +259,7 @@ actions_done:
                     } else {
                         FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionCommittedValue = FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionCursor;
                     }
-                    PlayCdAudioTrack(FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionCommittedValue);
+                    ft_audio_play_cd_audio_track(FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionCommittedValue);
                 }
             }
             FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMenuPreviousHorizontalIntent = FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtMenuHorizontalIntent;

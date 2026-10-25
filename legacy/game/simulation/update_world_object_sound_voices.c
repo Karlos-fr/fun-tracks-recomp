@@ -1,11 +1,11 @@
-/* UpdateWorldObjectSoundVoices (0x0042AA00). Original file: pool
+/* ft_sim_update_world_object_sound_voices (0x0042AA00). Original file: pool
  * 0x00479F30-0x00479F67. Its own 0.0 (0x00479F50, between 1.0 and 0.75) is a
- * second copy of the 0.0 of UpdateCollisionObject (0x00479EB8): MSVC 4.2 keeps
+ * second copy of the 0.0 of ft_sim_update_collision_object (0x00479EB8): MSVC 4.2 keeps
  * one copy of a constant per file, so the two routines were separate files.
  */
 #include "simulation/update_world_object_sound_voices.h"
 
-// FUNCTION: FUNWIN 0x0042AA00
+/* Origine : 0x0042AA00 UpdateWorldObjectSoundVoices. */
 /*
  * Updates attenuation on world-object sound voices from their current position
  * relative to either track reference points or the observed car.
@@ -13,7 +13,7 @@
  * Parameters: none.
  * Returns: nothing.
  */
-void UpdateWorldObjectSoundVoices(void)
+void ft_sim_update_world_object_sound_voices(void)
 {
     long sound_handle;
     FtActiveSoundVoicePartial *voice;
@@ -40,7 +40,7 @@ void UpdateWorldObjectSoundVoices(void)
     do {
         sound_handle = *(long *)((unsigned char *)(uintptr_t)FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_TABLE +
             object_table_offset + 4);
-        voice = ResolveSoundVoiceHandle(sound_handle);
+        voice = ft_audio_resolve_sound_voice_handle(sound_handle);
 
         if (FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_REQUIRE_SEQUENCE == 0) {
             object_id = *(long *)((unsigned char *)(uintptr_t)FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_TABLE +

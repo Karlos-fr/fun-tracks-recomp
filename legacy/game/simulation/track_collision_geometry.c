@@ -7,12 +7,12 @@
  */
 
 
-// FUNCTION: FUNWIN 0x00428B90
+/* Origine : 0x00428B90 CollectNearbyTrackCollisionGeometry. */
 /* Collects nearby triangle edges, removes reversed pairs, and copies doubles.
  * Parameters: output buffer; x/y/z position; mode selects distance and faces.
  * Returns: number of surviving edges.
  */
-long CollectNearbyTrackCollisionGeometry(double *output,
+long ft_sim_collect_nearby_track_collision_geometry(double *output,
     long x, long y, long z, long mode)
 {
     long horizontal_threshold;

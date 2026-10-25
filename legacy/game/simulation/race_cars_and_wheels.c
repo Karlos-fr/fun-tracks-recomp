@@ -37,13 +37,13 @@
 #define FT_START_RANK(index) (FT_LONG_PTR(g_FtObservedInitializedBlock_00497290)[index])
 #define FT_DIRECTION_HEADING (*FT_DOUBLE_PTR((*(FtAddress32 *)(g_FtTrackRegionName + 0x20)) + 4))
 
-// FUNCTION: FUNWIN 0x0041D180
+/* Origine : 0x0041D180 InitializeRaceCarsAndWheels. */
 /*
  * Allocates race records, normalizes eleven vehicle models, binds their wheels
  * and builds participant wheel meshes, positions, physics records and bounds.
  * Parameters: none. Returns: nothing.
  */
-void InitializeRaceCarsAndWheels(void)
+void ft_sim_initialize_race_cars_and_wheels(void)
 {
     long *mesh_cursor;
     long *mesh_values;
@@ -95,38 +95,38 @@ void InitializeRaceCarsAndWheels(void)
     active_car_count = g_FtActiveCarCount;
     allocation_size = (((active_car_count << 8) + active_car_count) * 9 * 2 +
         active_car_count) * 4;
-    g_FtCarStateBase = AllocateFromMemoryArena(
+    g_FtCarStateBase = ft_platform_allocate_from_memory_arena(
         g_FtMainMemoryArenaByOffset55307C, (unsigned long)allocation_size);
     active_car_count = g_FtActiveCarCount;
     g_FtArenaAllocatedByteCountByOffset494960 += (unsigned long)
         ((((active_car_count << 8) + active_car_count) * 9 * 2 + active_car_count) * 4);
     if (g_FtCarStateBase == 0) {
-        FatalOutOfMemory();
+        ft_app_fatal_out_of_memory();
     }
 
-    FT_WHEEL_RECORD_BASE = AllocateFromMemoryArena(
+    FT_WHEEL_RECORD_BASE = ft_platform_allocate_from_memory_arena(
         g_FtMainMemoryArenaByOffset55307C, 528);
     g_FtArenaAllocatedByteCountByOffset494960 +=
         (unsigned long)g_FtActiveCarCount * 48;
     if (FT_WHEEL_RECORD_BASE == 0) {
-        FatalOutOfMemory();
+        ft_app_fatal_out_of_memory();
     }
 
     active_car_count = g_FtActiveCarCount;
     allocation_size = ((active_car_count << 3) - active_car_count);
     allocation_size = (active_car_count + allocation_size * 4) << 4;
-    g_FtCarMotionBase = AllocateFromMemoryArena(
+    g_FtCarMotionBase = ft_platform_allocate_from_memory_arena(
         g_FtMainMemoryArenaByOffset55307C, (unsigned long)allocation_size);
     active_car_count = g_FtActiveCarCount;
     g_FtArenaAllocatedByteCountByOffset494960 += (unsigned long)
         ((active_car_count + ((active_car_count << 3) - active_car_count) * 4) << 4);
     if (g_FtCarMotionBase == 0) {
-        FatalOutOfMemory();
+        ft_app_fatal_out_of_memory();
     }
 
     /* First control row ends at 0x00492574; its eight LONGs begin at 0x00492558. */
     control = FT_LONG_PTR(g_FtObservedInitializedBlock_004924F8 + 124);
-    ConfigureRaceParticipantVehicles();
+    ft_app_configure_race_participant_vehicles();
     curve_output = (short *)(void *)g_FtOpaqueZeroFillRegion_0054F9F0;
     participant_offset = 0;
     wheel_table_index = 0;
@@ -192,7 +192,7 @@ void InitializeRaceCarsAndWheels(void)
                                     FT_ADDRESS_PTR(&g_FtGhostWheelMeshTableAnchor)[wheel_table_index + wheel_index] =
                                         (FtAddress32)(uintptr_t)mesh_values;
                                     if (3 * mesh_values[0] + 11 * mesh_values[1] + 2 > 520) {
-                                        DebugLog("TOO LITTLE WHEEL MSH MEMORY!!\n");
+                                        ft_diag_debug_log("TOO LITTLE WHEEL MSH MEMORY!!\n");
                                         exit(1);
                                     }
                                     maximum_wheel_z = -1000;
@@ -223,7 +223,7 @@ void InitializeRaceCarsAndWheels(void)
                         *FT_LONG_PTR(FT_WHEEL_RECORD_BASE + wheel_offset + 8) =
                             abs(FT_WHEEL_Z(wheel_table_index + wheel_index));
                         if (!found_wheel) {
-                            DebugLog("DIDN'T FOUND WHEEL %d ON CAR %d!!\n", wheel_index, FT_PARTICIPANT(participant_offset, 0));
+                            ft_diag_debug_log("DIDN'T FOUND WHEEL %d ON CAR %d!!\n", wheel_index, FT_PARTICIPANT(participant_offset, 0));
                             exit(1);
                         }
                         wheel_offset += 12;
@@ -252,7 +252,7 @@ void InitializeRaceCarsAndWheels(void)
             } while (FT_PLACEMENT_COUNT > body_index);
         }
         if (!found_body) {
-            DebugLog("DIDN'T FOUND CAR %d!!\n", FT_PARTICIPANT(participant_offset, 0));
+            ft_diag_debug_log("DIDN'T FOUND CAR %d!!\n", FT_PARTICIPANT(participant_offset, 0));
             exit(1);
         }
         control += 24;

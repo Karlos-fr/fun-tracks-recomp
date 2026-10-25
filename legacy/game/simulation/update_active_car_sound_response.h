@@ -3,6 +3,6 @@
 
 #include "simulation/car_simulation_runtime.h"
 
-extern void UpdateActiveCarSoundResponse(void);
+extern void ft_sim_update_active_car_sound_response(void);
 
 #endif

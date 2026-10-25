@@ -82,12 +82,12 @@ long g_FtObservedAbsoluteData_005C4330;
 #define FT_SOFTWARE_RASTERIZER_STATE ((long *)g_FtSoftwareRasterizerStatePartial5C4338)
 #define FT_SOFTWARE_TRIANGLE_OUTPUT ((long *)(g_FtTriangleScanWorkspace.bytes + 0xc0))
 
-// FUNCTION: FUNWIN 0x004510C0
+/* Origine : 0x004510C0 PrepareSoftwareTriangleEdges. */
 /* Prepare mapping differences, perspective factors, and three edge slopes.
  * Parameters: none; consumes the sorted triangle scratch state.
  * Returns: nothing; publishes scan-conversion scratch values and side flag.
  */
-void __cdecl PrepareSoftwareTriangleEdges(void)
+void __cdecl ft_raster_prepare_software_triangle_edges(void)
 {
 
     /* Keep the two maximum expressions as values: MSVC then holds the
@@ -206,17 +206,17 @@ void __cdecl PrepareSoftwareTriangleEdges(void)
     }
 }
 
-// FUNCTION: FUNWIN 0x00451410
+/* Origine : 0x00451410 SortSoftwareTriangleVertices. */
 /*
  * Selects the minimum, middle and maximum comparison vertices, copies their
  * coordinate and mapping fields into the rasterizer scratch state, then mirrors
  * the five minimum-vertex scratch words to the software triangle output table.
  *
  * Parameters:
- *   primitive: software triangle primitive submitted by RasterizeSoftwareTriangle.
+ *   primitive: software triangle primitive submitted by ft_raster_rasterize_software_triangle.
  * Returns: nothing.
  */
-void SortSoftwareTriangleVertices(
+void ft_raster_sort_software_triangle_vertices(
     const FtSoftwareTrianglePrimitive *primitive)
 {
     const long *base;
@@ -323,7 +323,7 @@ static __inline void FtCopySecondTriangleEdge(long previous_start, long copied_w
     FT_SCAN_SECONDARY_LONG[5] = copied_word;
 }
 
-// FUNCTION: FUNWIN 0x004515A0
+/* Origine : 0x004515A0 PrepareSoftwareTriangleScanConversion. */
 /*
  * Clips the prepared triangle edge spans against the vertical raster bounds,
  * fills the scan-conversion working records, and dispatches each visible span
@@ -332,7 +332,7 @@ static __inline void FtCopySecondTriangleEdge(long previous_start, long copied_w
  * Parameters: none.
  * Returns: nothing.
  */
-void PrepareSoftwareTriangleScanConversion(void)
+void ft_raster_prepare_software_triangle_scan_conversion(void)
 {
     long minimum_clip_delta;
     long maximum_clip_delta;
@@ -452,12 +452,12 @@ void PrepareSoftwareTriangleScanConversion(void)
     PrepareFpuTriangleScanRuntime45390C();
 }
 
-// FUNCTION: FUNWIN 0x00451820
+/* Origine : 0x00451820 RasterizeSoftwareTriangle. */
 /* Publish the primitive flags, sort its vertices, prepare edges and convert spans.
  * Parameters: primitive: native x86 triangle record, at least 72 bytes.
  * Returns: nothing.
  */
-void RasterizeSoftwareTriangle(
+void ft_raster_rasterize_software_triangle(
     const FtSoftwareTrianglePrimitive *primitive)
 {
     (*(int32_t *)(g_FtTriangleScanWorkspace.bytes + 0xbc)) = 0;
@@ -466,7 +466,7 @@ void RasterizeSoftwareTriangle(
         (*(int32_t *)(g_FtTriangleScanWorkspace.bytes + 0xb8)) = primitive->field_44;
     }
     (*(int32_t *)(g_FtTriangleScanWorkspace.bytes + 0xb4)) = primitive->field_04;
-    SortSoftwareTriangleVertices(primitive);
-    PrepareSoftwareTriangleEdges();
-    PrepareSoftwareTriangleScanConversion();
+    ft_raster_sort_software_triangle_vertices(primitive);
+    ft_raster_prepare_software_triangle_edges();
+    ft_raster_prepare_software_triangle_scan_conversion();
 }

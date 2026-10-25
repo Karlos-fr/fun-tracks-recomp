@@ -1,13 +1,13 @@
 /*
- * UpdateCarPairAverages, UpdateCarTrackCollisionState, FindTrackSurfaceNearCar,
- * CollectNearbyTrackCollisionGeometry: one original source file (0x00427D70, 0x00427DC0,
+ * ft_sim_update_car_pair_averages, ft_sim_update_car_track_collision_state, ft_sim_find_track_surface_near_car,
+ * ft_sim_collect_nearby_track_collision_geometry: one original source file (0x00427D70, 0x00427DC0,
  * 0x00428730, 0x00428B90).
  * Boundary with the previous file (change_car_mesh_for_state): 0.5 at 0x00479E08 and
  * 0x00479DF0.
- * No duplicated constant between UpdateCarPairAverages (0.5) and FindTrackSurfaceNearCar
- * (500.0); UpdateCarTrackCollisionState and CollectNearbyTrackCollisionGeometry read no
+ * No duplicated constant between ft_sim_update_car_pair_averages (0.5) and ft_sim_find_track_surface_near_car
+ * (500.0); ft_sim_update_car_track_collision_state and ft_sim_collect_nearby_track_collision_geometry read no
  * constant: kept together. Their .bss follows the code order and 0x004C5AE0 is shared
- * by FindTrackSurfaceNearCar and CollectNearbyTrackCollisionGeometry.
+ * by ft_sim_find_track_surface_near_car and ft_sim_collect_nearby_track_collision_geometry.
  * Routines of other units follow (0x004290A0...).
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
@@ -16,13 +16,13 @@
 #include <stdlib.h>
 #include <string.h>
 
-// FUNCTION: FUNWIN 0x00427D70
+/* Origine : 0x00427D70 UpdateCarPairAverages. */
 /*
  * Store the two pair averages at +0x640 and +0x648 in the car state.
  * Parameters: car_index selects a 18508-byte car record.
  * Returns: nothing.
  */
-void __cdecl UpdateCarPairAverages(long car_index)
+void __cdecl ft_sim_update_car_pair_averages(long car_index)
 {
     ((FtCarPairView *)g_FtCarStateBase)[car_index].average_640 =
         (((FtCarPairView *)g_FtCarStateBase)[car_index].field_058 +
@@ -89,13 +89,13 @@ FT_CAR_STATE_MOTION_MOTION_ASSERT(offsetof(FtCarPairView, average_648) == 0x648,
 
 /* Indexing beyond the first record is observed, without proving a larger owner. */
 
-// FUNCTION: FUNWIN 0x00427DC0
+/* Origine : 0x00427DC0 UpdateCarTrackCollisionState. */
 /* Scan regular and special track faces, then return the shared 16-DWORD result.
  * Parameters: x,y,z tested integer coordinates; pointer_slot positive enables
  * car pointer lists at slot*10; height_bias enters the signed candidate metric.
  * Returns: shared result; its first word is -1 when no usable face is found.
  */
-FtSpatialResult412F00Partial *UpdateCarTrackCollisionState(long x, long y, long z,
+FtSpatialResult412F00Partial *ft_sim_update_car_track_collision_state(long x, long y, long z,
                                          long pointer_slot, long height_bias)
 {
     /* Local order and 32-bit spellings preserve measured MSVC 4.2 codegen;
@@ -223,7 +223,7 @@ FtSpatialResult412F00Partial *UpdateCarTrackCollisionState(long x, long y, long 
                                         candidate[-1] = FT_UPDATE_CAR_TRACK_COLLISION_STATE_W(record, 0x1e);
                                         candidate_count++;
                                         if ((unsigned char *)candidate > g_FtObservedAbsoluteData_004C5528 + 512)
-                                            DebugLog("N\344, nu g\345r det f\366rl\345ngt\012");
+                                            ft_diag_debug_log("N\344, nu g\345r det f\366rl\345ngt\012");
                                     }
                                 }
                             }
@@ -376,7 +376,7 @@ FtSpatialResult412F00Partial *UpdateCarTrackCollisionState(long x, long y, long 
 
 // SIZE 0x2c
 
-// FUNCTION: FUNWIN 0x00428730
+/* Origine : 0x00428730 FindTrackSurfaceNearCar. */
 /*
  * Tests nearby world-object triangles against a position and copies a covering
  * triangle from each matching object into the shared surface-result record.
@@ -389,7 +389,7 @@ FtSpatialResult412F00Partial *UpdateCarTrackCollisionState(long x, long y, long 
  * Returns: address of the shared surface-result record; its first field is -1
  *   when no triangle was found.
  */
-FtSpatialResult412F00Partial *FindTrackSurfaceNearCar(
+FtSpatialResult412F00Partial *ft_sim_find_track_surface_near_car(
     long position_x, long position_z, long position_y,
     long car_index)
 {
@@ -468,7 +468,7 @@ FtSpatialResult412F00Partial *FindTrackSurfaceNearCar(
     renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_FtWorldRendererState;
     renderer->field_88 = edge_other;
 
-    CollectNearbyWorldSpatialObjects();
+    ft_scene_collect_nearby_world_spatial_objects();
     renderer = (FtSurfaceLookupRenderer *)(unsigned long)g_FtWorldRendererState;
     /* The pool pointer is read only once the loop is known to run. */
     nearby_count = &renderer->nearby_count;

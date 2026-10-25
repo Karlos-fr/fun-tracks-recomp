@@ -145,7 +145,7 @@ extern unsigned char g_FtSoundMixerFormatFlag0C;
 extern long g_FtSoundMixerScaleRowCount;
 extern unsigned long g_FtSoundMixerConfigValue14;
 extern unsigned long g_FtSoundMixerSampleBits;
-/* This declaration order keeps EDX for the split count in InitializeSoundMixer. */
+/* This declaration order keeps EDX for the split count in ft_audio_initialize_sound_mixer. */
 extern long g_FtSoundMixerScratchBufferAInitialized;
 extern long g_FtSoundMixerScratchBufferBInitialized;
 extern long g_FtSoundMixerScratchSampleCount;
@@ -238,19 +238,19 @@ extern unsigned long g_FtSoundBackendOutputByOffset5C5400;
 #define FT_DIRECT_SOUND_OUTPUT_BUFFER_1 g_FtDirectSoundOutputBufferByOffset5C5430
 #define FT_SOUND_OUTPUT_FRAME_COUNT g_FtSoundBackendOutputByOffset5C53FC
 
-extern void BuildSoundMixerSampleScaleTable(long step);
-extern long CollectFinishedSoundVoices(FtActiveSoundVoicePoolState *mixer);
-extern long SortActiveSoundVoices(FtSoundMixerStatePartial *mixer);
-extern void ResetSoundMixerScratchBuffers(void);
-extern long PrepareActiveSoundVoices(FtAddress32 active_voices);
-extern long MixActiveSoundVoices(FtAddress32 output, int sample_count, unsigned long sample_offset);
-extern unsigned long UnsignedMultiplyHigh32(unsigned long left, unsigned long right);
-extern void MixSoundVoiceSamples(FtAddress32 voice, FtAddress32 scratch, int sample_count, FtAddress32 table_address);
-extern void AdvanceSoundVoicePosition(unsigned long sample_step, unsigned long *position_high, unsigned long *position_low, unsigned long divisor);
+extern void ft_audio_build_sound_mixer_sample_scale_table(long step);
+extern long ft_audio_collect_finished_sound_voices(FtActiveSoundVoicePoolState *mixer);
+extern long ft_audio_sort_active_sound_voices(FtSoundMixerStatePartial *mixer);
+extern void ft_audio_reset_sound_mixer_scratch_buffers(void);
+extern long ft_audio_prepare_active_sound_voices(FtAddress32 active_voices);
+extern long ft_audio_mix_active_sound_voices(FtAddress32 output, int sample_count, unsigned long sample_offset);
+extern unsigned long ft_audio_unsigned_multiply_high32(unsigned long left, unsigned long right);
+extern void ft_audio_mix_sound_voice_samples(FtAddress32 voice, FtAddress32 scratch, int sample_count, FtAddress32 table_address);
+extern void ft_audio_advance_sound_voice_position(unsigned long sample_step, unsigned long *position_high, unsigned long *position_low, unsigned long divisor);
 
 
-// FUNCTION: FUNWIN 0x00465EC0
-void AdvanceSoundVoicePosition(
+/* Origine : 0x00465EC0 AdvanceSoundVoicePosition. */
+void ft_audio_advance_sound_voice_position(
     unsigned long sample_step,
     unsigned long *position_high,
     unsigned long *position_low,
@@ -302,8 +302,8 @@ void AdvanceSoundVoicePosition(
 }
 
 
-// FUNCTION: FUNWIN 0x00465EF0
-unsigned long UnsignedMultiplyHigh32(unsigned long left, unsigned long right)
+/* Origine : 0x00465EF0 UnsignedMultiplyHigh32. */
+unsigned long ft_audio_unsigned_multiply_high32(unsigned long left, unsigned long right)
 {
     __asm {
         mov eax, left
@@ -327,8 +327,8 @@ extern void MixSoundVoiceRegisterKernel(
  *   are preserved. The register kernel has no separate C return value.
  */
 // ABI BRIDGE: FUNWIN 0x00465F00
-// FUNCTION: FUNWIN 0x00465F00
-void MixSoundVoiceSamples(
+/* Origine : 0x00465F00 MixSoundVoiceSamples. */
+void ft_audio_mix_sound_voice_samples(
     FtAddress32 voice,
     FtAddress32 mix_buffer,
     int sample_count,
@@ -351,13 +351,13 @@ void MixSoundVoiceSamples(
 #endif
 }
 
-// FUNCTION: FUNWIN 0x00465F20
+/* Origine : 0x00465F20 InitializeSoundMixer. */
 /*
  * Validate mixer configuration, allocate aligned workspace and three scratch buffers.
  * Parameters: none.
  * Returns: 1 on success, 0 for invalid row count or allocation failure.
  */
-long InitializeSoundMixer(void)
+long ft_audio_initialize_sound_mixer(void)
 {
     FtAddress32 workspace;
     FtAddress32 auxiliary;
@@ -385,7 +385,7 @@ long InitializeSoundMixer(void)
 
     *(FtAddress32 *)&FT_MIXER_WORKSPACE_ALLOCATION = workspace;
     FT_MIXER_SAMPLE_SCALE_TABLE = (workspace + 0x1ffu) & 0xfffffe00u;
-    (void)BuildSoundMixerSampleScaleTable(
+    (void)ft_audio_build_sound_mixer_sample_scale_table(
         0x20000 / FT_MIXER_SCALE_ROW_COUNT);
 
     auxiliary = malloc((unsigned long)(FT_MIXER_SCRATCH_SAMPLE_COUNT * 6));
@@ -409,18 +409,18 @@ long InitializeSoundMixer(void)
 }
 
 
-// FUNCTION: FUNWIN 0x00466050
-long MixActiveSoundsIntoOutputRegions(
+/* Origine : 0x00466050 MixActiveSoundsIntoOutputRegions. */
+long ft_audio_mix_active_sounds_into_output_regions(
     FtSoundOutputRegions *regions,
     FtSoundMixerStatePartial *mixer)
 {
     FT_SOUND_MIXER_STATE_520400 = mixer->state_2808;
-    (void)CollectFinishedSoundVoices(mixer);
-    (void)SortActiveSoundVoices(mixer);
-    ResetSoundMixerScratchBuffers();
-    (void)PrepareActiveSoundVoices(mixer->active_voices);
+    (void)ft_audio_collect_finished_sound_voices(mixer);
+    (void)ft_audio_sort_active_sound_voices(mixer);
+    ft_audio_reset_sound_mixer_scratch_buffers();
+    (void)ft_audio_prepare_active_sound_voices(mixer->active_voices);
 
-    if (!MixActiveSoundVoices(regions->first_data,
+    if (!ft_audio_mix_active_sound_voices(regions->first_data,
                               regions->first_sample_count,
                               0)) {
         return 0;
@@ -428,7 +428,7 @@ long MixActiveSoundsIntoOutputRegions(
 
     if (regions->second_data != 0 &&
         regions->second_sample_count != 0 &&
-        !MixActiveSoundVoices(regions->second_data,
+        !ft_audio_mix_active_sound_voices(regions->second_data,
                               regions->second_sample_count,
                               regions->first_sample_count)) {
         return 0;
@@ -438,8 +438,8 @@ long MixActiveSoundsIntoOutputRegions(
 }
 
 
-// FUNCTION: FUNWIN 0x004660d0
-long ReleaseSoundMixerAllocations(void)
+/* Origine : 0x004660D0 ReleaseSoundMixerAllocations. */
+long ft_audio_release_sound_mixer_allocations(void)
 {
     free((void *)(uintptr_t)FT_SOUND_MIXER_AUXILIARY_ALLOCATION);
     free((void *)(uintptr_t)FT_SOUND_MIXER_WORKSPACE_ALLOCATION);
@@ -449,13 +449,13 @@ long ReleaseSoundMixerAllocations(void)
 
 #include "audio/active_sound_voice_pool.h"
 
-// FUNCTION: FUNWIN 0x00466100
+/* Origine : 0x00466100 InitializeActiveSoundVoicePool. */
 /*
  * Initialize the free stack and seven working fields of each of 256 voices.
  * Parameters: pool, writable voice pool and free-stack storage.
  * Returns: 1.
  */
-long InitializeActiveSoundVoicePool(
+long ft_audio_initialize_active_sound_voice_pool(
     FtActiveSoundVoicePoolState *pool)
 {
     long cleared = 0;
@@ -485,8 +485,8 @@ long InitializeActiveSoundVoicePool(
 }
 
 
-// FUNCTION: FUNWIN 0x00466160
-void BuildSoundMixerSampleScaleTable(long step)
+/* Origine : 0x00466160 BuildSoundMixerSampleScaleTable. */
+void ft_audio_build_sound_mixer_sample_scale_table(long step)
 {
     long outer_count;
     short *table;
@@ -535,8 +535,8 @@ void BuildSoundMixerSampleScaleTable(long step)
 }
 
 
-// FUNCTION: FUNWIN 0x004661D0
-void ResetSoundMixerScratchBuffers(void)
+/* Origine : 0x004661D0 ResetSoundMixerScratchBuffers. */
+void ft_audio_reset_sound_mixer_scratch_buffers(void)
 {
     long index;
 
@@ -580,7 +580,7 @@ void ResetSoundMixerScratchBuffers(void)
 #define FT_MIX_OUTPUT_WORDS ((short *)(uintptr_t)output)
 #define FT_MIX_OUTPUT_BYTES ((unsigned char *)(uintptr_t)output)
 
-// FUNCTION: FUNWIN 0x00466280
+/* Origine : 0x00466280 MixActiveSoundVoices. */
 /*
  * Convert the selected scratch channels to the configured PCM format.
  * Parameters: output is the destination, sample_count the signed-tested frame
@@ -593,7 +593,7 @@ void ResetSoundMixerScratchBuffers(void)
  * Stereo writes stay between the left and right source reads, including a
  * fresh center read: the destination can overlap a scratch buffer.
  */
-long MixActiveSoundVoices(
+long ft_audio_mix_active_sound_voices(
     FtAddress32 output,
     int sample_count,
     unsigned long sample_offset)
@@ -1207,8 +1207,8 @@ long MixActiveSoundVoices(
 #undef FT_MIX_OUTPUT_WORDS
 #undef FT_MIX_OUTPUT_BYTES
 
-// FUNCTION: FUNWIN 0x00467250
-long CollectFinishedSoundVoices(
+/* Origine : 0x00467250 CollectFinishedSoundVoices. */
+long ft_audio_collect_finished_sound_voices(
     FtActiveSoundVoicePoolState *mixer)
 {
     FtActiveSoundVoicePartial *voice;
@@ -1242,8 +1242,8 @@ long CollectFinishedSoundVoices(
 
 #define FT_CURRENT_VOICE ((FtActiveSoundVoicePartial *)(uintptr_t)active_voices)
 
-// FUNCTION: FUNWIN 0x004672B0
-long PrepareActiveSoundVoices(FtAddress32 active_voices)
+/* Origine : 0x004672B0 PrepareActiveSoundVoices. */
+long ft_audio_prepare_active_sound_voices(FtAddress32 active_voices)
 {
     FtSoundVoicePlaybackResourcePartial *resource;
     long prepared_count;
@@ -1259,7 +1259,7 @@ long PrepareActiveSoundVoices(FtAddress32 active_voices)
             resource = (FtSoundVoicePlaybackResourcePartial *)(uintptr_t)
                 FT_CURRENT_VOICE->resource_00;
             if (resource->sample_end_04 > (long)FT_CURRENT_VOICE->field_04) {
-                MixSoundVoiceSamples(
+                ft_audio_mix_sound_voice_samples(
                     (FtAddress32)(uintptr_t)FT_CURRENT_VOICE,
                     (FtAddress32)(uintptr_t)g_FtSoundMixerScratchBufferA,
                     (unsigned long)g_FtSoundMixerScratchSampleCount,
@@ -1276,7 +1276,7 @@ long PrepareActiveSoundVoices(FtAddress32 active_voices)
         unsigned long *position_high;
 
         position_high = &FT_CURRENT_VOICE->field_04;
-        AdvanceSoundVoicePosition(
+        ft_audio_advance_sound_voice_position(
             FT_CURRENT_VOICE->field_10,
             position_high,
             &FT_CURRENT_VOICE->field_08,
@@ -1303,8 +1303,8 @@ long PrepareActiveSoundVoices(FtAddress32 active_voices)
 #undef FT_CURRENT_VOICE
 
 
-// FUNCTION: FUNWIN 0x00467370
-long SortActiveSoundVoices(FtSoundMixerStatePartial *mixer)
+/* Origine : 0x00467370 SortActiveSoundVoices. */
+long ft_audio_sort_active_sound_voices(FtSoundMixerStatePartial *mixer)
 {
     FtActiveSoundVoicePartial *temporary_voice;
     long voice_count;
@@ -1328,7 +1328,7 @@ long SortActiveSoundVoices(FtSoundMixerStatePartial *mixer)
 
     do {
         resource = (FtSoundResourceSortFields *)(uintptr_t)voice->resource_00;
-        sample_address = (unsigned char *)(uintptr_t)UnsignedMultiplyHigh32(
+        sample_address = (unsigned char *)(uintptr_t)ft_audio_unsigned_multiply_high32(
             voice->field_04, resource->position_scale_58);
         voices[voice_count] = voice;
         ++voice_count;
@@ -1411,7 +1411,7 @@ find_exchange:
 }
 
 
-// FUNCTION: FUNWIN 0x00467500
+/* Origine : 0x00467500 ClearDirectSoundOutputBuffer. */
 /*
  * Stops the selected DirectSound output buffer, locks its full storage,
  * clears the returned byte range and unlocks it.
@@ -1419,7 +1419,7 @@ find_exchange:
  * Parameters: none.
  * Returns: zero.
  */
-int ClearDirectSoundOutputBuffer(void)
+int ft_audio_clear_direct_sound_output_buffer(void)
 {
     int index;
 
@@ -1495,14 +1495,14 @@ int ClearDirectSoundOutputBuffer(void)
  * in its existing owner with its existing unsigned declaration. */
 #define FT_SOUND_LOCK_BYTES_PER_FRAME (*(long *)&g_FtSoundOutputBytesPerFrame)
 
-// FUNCTION: FUNWIN 0x00467640
+/* Origine : 0x00467640 LockSoundOutputRegions. */
 /*
  * Lock writable output regions outside the guarded playback interval.
  * Parameters: none.
  * Returns: shared region addresses/frame counts, or NULL on failure,
  * overlap with playback, or a restored buffer awaiting the next attempt.
  */
-FtSoundWriteRegions *LockSoundOutputRegions(void)
+FtSoundWriteRegions *ft_audio_lock_sound_output_regions(void)
 {
     unsigned long byte_count;
     if (g_FtSoundOutputInitialized != 1) {
@@ -1595,8 +1595,8 @@ FtSoundWriteRegions *LockSoundOutputRegions(void)
 
 #undef FT_SOUND_LOCK_BYTES_PER_FRAME
 
-// FUNCTION: FUNWIN 0x00467920
-long UnlockSoundOutputBufferAndAdvanceCursor(void)
+/* Origine : 0x00467920 UnlockSoundOutputBufferAndAdvanceCursor. */
+long ft_audio_unlock_sound_output_buffer_and_advance_cursor(void)
 {
     if (FT_SOUND_OUTPUT_INITIALIZED != 1) {
         return 0;
@@ -1642,8 +1642,8 @@ static __inline void FtReleaseComInterface(void *object)
 }
 
 
-// FUNCTION: FUNWIN 0x004679E0
-long ShutdownDirectSound(void)
+/* Origine : 0x004679E0 ShutdownDirectSound. */
+long ft_audio_shutdown_direct_sound(void)
 {
     if (g_FtSoundOutputInitialized != 1)
         return 0;
@@ -1667,10 +1667,10 @@ long ShutdownDirectSound(void)
 }
 
 
-// FUNCTION: FUNWIN 0x00467A50
+/* Origine : 0x00467A50 InitializeDirectSound. */
 /* Negotiate PCM output and start playback.
  * Parameters: none. Returns 1 on success, otherwise 0. */
-long InitializeDirectSound(void)
+long ft_audio_initialize_direct_sound(void)
 {
     struct FtDsPcmFormat format;
     /* Keep the two cadence homes adjacent, with the PCM format independent. */

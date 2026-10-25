@@ -102,9 +102,9 @@ extern unsigned char g_FtObservedAbsoluteData_005C2F20[12];
 extern FtAddress32 g_FtObservedAbsoluteData_005C2F30;
 extern FtAddress32 g_FtObservedAbsoluteData_005C2F34;
 
-extern void BuildTrackTriangleConnectivityIndex(void);
-extern void FindNextValidTrackGridEntry(short entry, short side, short step);
-extern long ReadExactFileSliceAtOffset(const char *name, void *buffer,
+extern void ft_track_build_track_triangle_connectivity_index(void);
+extern void ft_track_find_next_valid_track_grid_entry(short entry, short side, short step);
+extern long ft_file_read_exact_file_slice_at_offset(const char *name, void *buffer,
     unsigned long size, long offset);
 extern FtAddress32 g_FtLevelMeshData;
 extern FtAddress32 g_FtAnimatedObjectCountPointer;
@@ -132,11 +132,11 @@ extern FtAddress32 g_FtObservedAbsoluteData_005C2F10;
 #define FT_TRI_FILENAME g_FtTrackTriangleFileName
 
 #define FT_ROAD ((FtTriangleLoadedRoad *)(uintptr_t)FT_ROAD_CURSOR)
-// FUNCTION: FUNWIN 0x00414D80
+/* Origine : 0x00414D80 LoadTrackTriangleData. */
 /* Loads TRI records and constructs the two-sided track lookup geometry.
  * Parameters: none. Returns: 1; the file-reader status is ignored in the ASM.
  */
-long LoadTrackTriangleData(void)
+long ft_track_load_track_triangle_data(void)
 {
     /* The angle calls use signed integer differences directly. Keep the
      * separate signed halves in midpoint angles: odd coordinates truncate. */
@@ -251,7 +251,7 @@ long LoadTrackTriangleData(void)
     FT_MESH = g_FtLevelMeshData + FT_LONG_IN(g_FtAnimatedObjectCountPointer, FT_LONG_IN((*(FtAddress32 *)(g_FtTrackRegionName + 0x20)), (g_FtRaceParticipantCountByOffset5287F8 - 1) * 24) * 20 + 4) * 4;
     FT_VERTEX_BASE = FT_MESH + 8;
     FT_MESH_TAIL = FT_MESH + FT_LONG_IN(FT_MESH,0) * 12 + 8;
-    BuildTrackTriangleConnectivityIndex();
+    ft_track_build_track_triangle_connectivity_index();
     g_FtObservedAbsoluteData_005C2E00 = (*(long *)(g_FtObservedAbsoluteData_005C29D8 + 0x8));
     FT_CONTEXT_MEAN_Z = (*(long *)(g_FtObservedAbsoluteData_005C29D8 + 0x10));
     sprintf(FT_TRI_FILENAME, "LEVELS\\%s%s.TRI",
@@ -271,7 +271,7 @@ long LoadTrackTriangleData(void)
     /* Cleared before the read: its zero register also supplies the offset 0.
      * Each row offset is cleared only once the loop is known to run. */
     direction_offset = 0;
-    ReadExactFileSliceAtOffset(FT_TRI_FILENAME, FT_BYTE_PTR(FT_TRI_BUFFER),
+    ft_file_read_exact_file_slice_at_offset(FT_TRI_FILENAME, FT_BYTE_PTR(FT_TRI_BUFFER),
         g_FtObservedAbsoluteData_005C2DF8, 0);
     direction_index = 0;
     if (g_FtRaceParticipantCountByOffset5287F8 > direction_index) {
@@ -286,9 +286,9 @@ long LoadTrackTriangleData(void)
                 FT_MESH = g_FtLevelMeshData + FT_LONG_IN(g_FtAnimatedObjectCountPointer, FT_LONG_IN((*(FtAddress32 *)(g_FtTrackRegionName + 0x20)), direction_offset) * 20 + 4) * 4;
                 FT_VERTEX_BASE = FT_MESH + 8;
                 FT_MESH_TAIL = FT_MESH + FT_LONG_IN(FT_MESH,0) * 12 + 8;
-                BuildTrackTriangleConnectivityIndex();
+                ft_track_build_track_triangle_connectivity_index();
                 if (row_offset != 0)
-                    FindNextValidTrackGridEntry((short)(direction_index-1),0,-1);
+                    ft_track_find_next_valid_track_grid_entry((short)(direction_index-1),0,-1);
                 model_index = FT_LONG_IN((*(FtAddress32 *)(g_FtTrackRegionName + 0x20)),direction_offset);
                 record_bytes = FT_TRI_ROW(model_index);
                 vertex_a = *(short *)(void *)(record_bytes+1);
@@ -381,9 +381,9 @@ long LoadTrackTriangleData(void)
                 FT_MESH = g_FtLevelMeshData + FT_LONG_IN(g_FtAnimatedObjectCountPointer, FT_LONG_IN((*(FtAddress32 *)(g_FtTrackRegionName + 0x20)), direction_offset + 12) * 20 + 4) * 4;
                 FT_VERTEX_BASE = FT_MESH + 8;
                 FT_MESH_TAIL = FT_MESH + FT_LONG_IN(FT_MESH,0) * 12 + 8;
-                BuildTrackTriangleConnectivityIndex();
+                ft_track_build_track_triangle_connectivity_index();
                 if (row_offset != 0)
-                    FindNextValidTrackGridEntry((short)(direction_index-1),1,-1);
+                    ft_track_find_next_valid_track_grid_entry((short)(direction_index-1),1,-1);
                 model_index = FT_LONG_IN((*(FtAddress32 *)(g_FtTrackRegionName + 0x20)),direction_offset+12);
                 record_bytes = FT_TRI_ROW(model_index);
                 vertex_a = *(short *)(void *)(record_bytes+1);
@@ -427,7 +427,7 @@ next_direction:
         do {
             current = (FtTriangleLoadedRoad *)(uintptr_t)((FtAddress32 *)(uintptr_t)FT_ROWS[direction_index])[0];
             if (current->field_00 == 0) {
-                FindNextValidTrackGridEntry((short)(direction_index+1),0,1);
+                ft_track_find_next_valid_track_grid_entry((short)(direction_index+1),0,1);
                 next = (FtTriangleLoadedRoad *)(uintptr_t)((FtAddress32 *)(uintptr_t)
                     FT_ROWS[*(short *)(void *)g_FtObservedAbsoluteData_005C2F20])[
                     *(short *)(void *)(g_FtObservedAbsoluteData_005C2F20+2)];
@@ -465,7 +465,7 @@ next_direction:
             }
             current = (FtTriangleLoadedRoad *)(uintptr_t)((FtAddress32 *)(uintptr_t)FT_ROWS[direction_index])[1];
             if (current != 0 && current->field_00 == 0) {
-                FindNextValidTrackGridEntry((short)(direction_index+1),1,1);
+                ft_track_find_next_valid_track_grid_entry((short)(direction_index+1),1,1);
                 next = (FtTriangleLoadedRoad *)(uintptr_t)((FtAddress32 *)(uintptr_t)
                     FT_ROWS[*(short *)(void *)g_FtObservedAbsoluteData_005C2F20])[
                     *(short *)(void *)(g_FtObservedAbsoluteData_005C2F20+2)];
@@ -544,14 +544,14 @@ extern FtAddress32 g_FtWorkAllocationByOffset5C2F18;
 #define FT_WORK_ALLOCATION_5C2DF4 g_FtWorkAllocationByOffset5C2DF4
 
 extern void free(void *allocation);
-// FUNCTION: FUNWIN 0x00415DD0
+/* Origine : 0x00415DD0 ReleaseFiveGlobalWorkAllocations. */
 /*
  * Releases the five shared work allocations used by the application.
  *
  * Parameters: none.
  * Returns: 1 after all allocations have been released.
  */
-int32_t ReleaseFiveGlobalWorkAllocations(void)
+int32_t ft_track_release_five_global_work_allocations(void)
 {
     free((void *)(uintptr_t)FT_WORK_ALLOCATION_5C2DE8);
     free((void *)(uintptr_t)FT_WORK_ALLOCATION_5C2DEC);
@@ -588,7 +588,7 @@ extern FtAddress32 g_FtObservedAbsoluteData_005C2F34;
 #define FT_TRACK_SECOND_CURSOR g_FtObservedAbsoluteData_005C2D10
 #define FT_TRACK_FIRST_COUNT g_FtObservedAbsoluteData_005C2DF0
 #define FT_TRACK_TRIANGLE_TABLE g_FtObservedAbsoluteData_005C2F34
-// FUNCTION: FUNWIN 0x00415E20
+/* Origine : 0x00415E20 BuildTrackTriangleConnectivityIndex. */
 /*
  * Builds two temporary index lists from the active track triangle records, then
  * averages the selected coordinate sums around the retained list.
@@ -596,7 +596,7 @@ extern FtAddress32 g_FtObservedAbsoluteData_005C2F34;
  * Parameters: none.
  * Returns: nothing.
  */
-void BuildTrackTriangleConnectivityIndex(void)
+void ft_track_build_track_triangle_connectivity_index(void)
 {
     /* The byte offset later holds the reference countdown.
      * This declaration order preserves the exact reference scan in MSVC 4.2. */
@@ -694,8 +694,8 @@ void BuildTrackTriangleConnectivityIndex(void)
 
 #include "base_types.h"
 
-// FUNCTION: FUNWIN 0x00415FE0
-void DrawDebugPixelNoOp(
+/* Origine : 0x00415FE0 DrawDebugPixelNoOp. */
+void ft_track_draw_debug_pixel_no_op(
     int32_t x,
     int32_t y,
     int8_t color)
@@ -730,7 +730,7 @@ extern unsigned char g_FtObservedAbsoluteData_005C2F20[12];
     (*(short *)(void *)(g_FtObservedAbsoluteData_005C2F20 + 4))
 #define FT_TRACK_GRID_LABEL_TABLE \
     (*(FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005C2F20 + 8))
-// FUNCTION: FUNWIN 0x00415FF0
+/* Origine : 0x00415FF0 FindNextValidTrackGridEntry. */
 /*
  * Normalizes a track-grid index, probes the requested side and advances by the
  * signed step until a selectable entry is found.
@@ -741,7 +741,7 @@ extern unsigned char g_FtObservedAbsoluteData_005C2F20[12];
  *   step: signed index delta used when the entry is rejected.
  * Returns: nothing.
  */
-void FindNextValidTrackGridEntry(short entry_index, short side,
+void ft_track_find_next_valid_track_grid_entry(short entry_index, short side,
     short step)
 {
     long *entry_row;
@@ -817,12 +817,12 @@ typedef char *FtAiEnvironmentEntry;
 #define FT_AI_ENVIRONMENT_LISTS \
     ((FtAiEnvironmentEntry **)(uintptr_t)g_FtWorkAllocationByOffset5C2DF4)
 
-// FUNCTION: FUNWIN 0x00416100
+/* Origine : 0x00416100 DumpAiEnvironmentLists. */
 /*
  * Parameters: environment_count is the signed number of lists to dump.
  * Returns: nothing; an open failure leaves the lists untouched.
  */
-void DumpAiEnvironmentLists(long environment_count)
+void ft_track_dump_ai_environment_lists(long environment_count)
 {
     FILE *stream;
     FtAiEnvironmentEntry *entry_cursor;
@@ -864,7 +864,7 @@ extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
 extern long g_FtRaceParticipantCountByOffset5287F8;
 extern uint8_t g_FtObservedAbsoluteData_00553780[12];
 extern uint8_t g_FtObservedAbsoluteData_00553070[12];
-extern FtAddress32 AllocateFromMemoryArena(FtAddress32 arena,unsigned long size);
+extern FtAddress32 ft_platform_allocate_from_memory_arena(FtAddress32 arena,unsigned long size);
 
 #define FT_BYTE_PTR(address) ((unsigned char *)(uintptr_t)(address))
 #define FT_PLACEMENT_BASE (*(unsigned char **)&g_FtAnimatedObjectCountPointer)
@@ -878,9 +878,9 @@ extern FtAddress32 AllocateFromMemoryArena(FtAddress32 arena,unsigned long size)
 #define FT_SURFACE_INDICES ((FtSurfaceDirectionHalf *)(uintptr_t)(*(FtAddress32 *)(g_FtObservedAbsoluteData_00553780 + 0x4)))
 #define FT_DIRECTIONS ((FtSurfaceDirection *)(uintptr_t)(*(FtAddress32 *)(g_FtTrackRegionName + 0x20)))
 #define FT_RELEVANT_COUNT (*(long *)(void *)&(*(FtAddress32 *)(g_FtObservedAbsoluteData_00553070 + 0x4)))
-// FUNCTION: FUNWIN 0x00416190
+/* Origine : 0x00416190 BuildTrackSurfaceGeometry. */
 /* Parameters: none. The sole original return leaves EAX zero. */
-long BuildTrackSurfaceGeometry(void)
+long ft_track_build_track_surface_geometry(void)
 {
     /* Keep the work values and the staged distance sums: their lifetimes
      * control the measured MSVC 4.2 stack and x87 allocation. */
@@ -966,9 +966,9 @@ long BuildTrackSurfaceGeometry(void)
         } while (FT_PLACEMENT_COUNT > loop_counts.placement_index);
     }
     (*(FtAddress32 *)(g_FtObservedAbsoluteData_00553780 + 0x4)) =
-        AllocateFromMemoryArena(g_FtMainMemoryArenaByOffset55307C,18000);
+        ft_platform_allocate_from_memory_arena(g_FtMainMemoryArenaByOffset55307C,18000);
     (*(FtAddress32 *)(g_FtTrackRegionName + 0x20)) =
-        AllocateFromMemoryArena(g_FtMainMemoryArenaByOffset55307C,36000);
+        ft_platform_allocate_from_memory_arena(g_FtMainMemoryArenaByOffset55307C,36000);
     placement_offset = 0;
     loop_counts.placement_index = 0;
     if (FT_PLACEMENT_COUNT > loop_counts.placement_index) {

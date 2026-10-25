@@ -2,13 +2,13 @@
  * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
 #include "audio/positional_sound.h"
 
-// FUNCTION: FUNWIN 0x0043E830
+/* Origine : 0x0043E830 StartPositionalSound. */
 /* Apply attenuation from the route reference or observed car, optionally using
  * the larger contribution from the second car, then start a sound voice.
  * Parameters: three resource keys, request fields, signed level, float X/Z.
- * Returns: StartSoundVoice's handle. Request field1C is retained.
+ * Returns: ft_audio_start_sound_voice's handle. Request field1C is retained.
  */
-long StartPositionalSound(
+long ft_sound_start_positional_sound(
     long lookup_key_00, long lookup_key_04, long lookup_key_08,
     long field_0c, long level, long field_14, long field_18,
     float position_x, float position_z)
@@ -76,5 +76,5 @@ long StartPositionalSound(
     FT_SOUND_REQUEST.attenuated_field_10 = (long)attenuation;
     FT_SOUND_REQUEST.field_14 = field_14;
     FT_SOUND_REQUEST.field_18 = field_18;
-    return StartSoundVoice(&FT_SOUND_REQUEST);
+    return ft_audio_start_sound_voice(&FT_SOUND_REQUEST);
 }

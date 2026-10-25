@@ -34,7 +34,7 @@ typedef struct FtCarPlanarTransformPartial {
 
 extern const double g_FtZeroDoubleConstant;
 
-void TransformCarPlanarPoints(FtCarPlanarTransformPartial *motion, double scale);
-int32_t CompareDoubleToZero(double value);
+void ft_sim_transform_car_planar_points(FtCarPlanarTransformPartial *motion, double scale);
+int32_t ft_sim_compare_double_to_zero(double value);
 
 #endif /* FUNTRACKS_CAR_PLANAR_GEOMETRY_H */

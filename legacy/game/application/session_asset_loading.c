@@ -13,9 +13,9 @@
 /* Source: src/application/placement_data_loading.c */
 
 
-extern void DebugLog(const char *message, ...);
-extern void FatalOutOfMemory(void);
-extern FtAddress32 AllocateNamedMemoryArenaBlock(
+extern void ft_diag_debug_log(const char *message, ...);
+extern void ft_app_fatal_out_of_memory(void);
+extern FtAddress32 ft_platform_allocate_named_memory_arena_block(
     long arena_index,
     unsigned long size);
 
@@ -37,8 +37,8 @@ extern char g_FtTrackDirectoryPrefix[64];
 #define FT_MAIN_MEMORY_ARENA g_FtMainMemoryArenaByOffset55307C
 #define FT_TRACK_DIRECTORY_PREFIX g_FtTrackDirectoryPrefix
 
-// FUNCTION: FUNWIN 0x00419A80
-void LoadPlacementData(void)
+/* Origine : 0x00419A80 LoadPlacementData. */
+void ft_app_load_placement_data(void)
 {
     char file_name[52];
     long file_handle;
@@ -52,17 +52,17 @@ void LoadPlacementData(void)
         FT_TRACK_REGION_NAME);
     file_handle = open(file_name, 0x8000);
     if (file_handle < 0) {
-        DebugLog(FT_FILE_READ_ERROR_FORMAT, file_name);
+        ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, file_name);
         exit(1);
     }
     file_size = (unsigned long)filelength(file_handle);
-    allocation = AllocateNamedMemoryArenaBlock(
+    allocation = ft_platform_allocate_named_memory_arena_block(
         (long)FT_MAIN_MEMORY_ARENA,
         file_size);
     FT_LEVEL_PLACEMENT_DATA = allocation;
     FT_ARENA_ALLOCATED_BYTE_COUNT += file_size;
     if (allocation == 0u) {
-        FatalOutOfMemory();
+        ft_app_fatal_out_of_memory();
         allocation = FT_LEVEL_PLACEMENT_DATA;
     }
     *(FtAddress32 *)&FT_LEVEL_PLACEMENT_DATA = allocation;
@@ -72,17 +72,17 @@ void LoadPlacementData(void)
     sprintf(file_name, FT_CAR_PLACEMENT_FILE_NAME);
     file_handle = open(file_name, 0x8000);
     if (file_handle < 0) {
-        DebugLog(FT_FILE_READ_ERROR_FORMAT, file_name);
+        ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, file_name);
         exit(1);
     }
     file_size = (unsigned long)filelength(file_handle);
-    allocation = AllocateNamedMemoryArenaBlock(
+    allocation = ft_platform_allocate_named_memory_arena_block(
         (long)FT_MAIN_MEMORY_ARENA,
         file_size);
     FT_CAR_PLACEMENT_DATA = allocation;
     FT_ARENA_ALLOCATED_BYTE_COUNT += file_size;
     if (allocation == 0u) {
-        FatalOutOfMemory();
+        ft_app_fatal_out_of_memory();
         allocation = FT_CAR_PLACEMENT_DATA;
     }
     *(FtAddress32 *)&FT_CAR_PLACEMENT_DATA = allocation;
@@ -94,9 +94,9 @@ void LoadPlacementData(void)
 /* Source: src/application/mesh_data_loading.c */
 
 
-extern void DebugLog(const char *message, ...);
-extern void FatalOutOfMemory(void);
-extern FtAddress32 AllocateNamedMemoryArenaBlock(
+extern void ft_diag_debug_log(const char *message, ...);
+extern void ft_app_fatal_out_of_memory(void);
+extern FtAddress32 ft_platform_allocate_named_memory_arena_block(
     long arena_index,
     unsigned long size);
 
@@ -120,8 +120,8 @@ extern char g_FtTrackDirectoryPrefix[64];
 #define FT_MAIN_MEMORY_ARENA g_FtMainMemoryArenaByOffset55307C
 #define FT_TRACK_DIRECTORY_PREFIX g_FtTrackDirectoryPrefix
 
-// FUNCTION: FUNWIN 0x00419BC0
-void LoadMeshData(void)
+/* Origine : 0x00419BC0 LoadMeshData. */
+void ft_app_load_mesh_data(void)
 {
     char file_name[52];
     long file_handle;
@@ -135,17 +135,17 @@ void LoadMeshData(void)
         FT_TRACK_REGION_NAME);
     file_handle = open(file_name, 0x8000);
     if (file_handle < 0) {
-        DebugLog(FT_FILE_READ_ERROR_FORMAT, file_name);
+        ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, file_name);
         exit(1);
     }
     file_size = (unsigned long)filelength(file_handle);
-    allocation = AllocateNamedMemoryArenaBlock(
+    allocation = ft_platform_allocate_named_memory_arena_block(
         (long)FT_MAIN_MEMORY_ARENA,
         file_size);
     FT_LEVEL_MESH_DATA = allocation;
     FT_ARENA_ALLOCATED_BYTE_COUNT += file_size;
     if (allocation == 0u) {
-        FatalOutOfMemory();
+        ft_app_fatal_out_of_memory();
         allocation = FT_LEVEL_MESH_DATA;
     }
     *(FtAddress32 *)&FT_LEVEL_MESH_DATA = allocation;
@@ -155,17 +155,17 @@ void LoadMeshData(void)
     sprintf(file_name, FT_CAR_MESH_PATH_FORMAT, FT_CAR_ASSET_DIRECTORY_NAME);
     file_handle = open(file_name, 0x8000);
     if (file_handle < 0) {
-        DebugLog(FT_FILE_READ_ERROR_FORMAT, file_name);
+        ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, file_name);
         exit(1);
     }
     file_size = (unsigned long)filelength(file_handle);
-    allocation = AllocateNamedMemoryArenaBlock(
+    allocation = ft_platform_allocate_named_memory_arena_block(
         (long)FT_MAIN_MEMORY_ARENA,
         file_size);
     FT_CAR_MESH_DATA = allocation;
     FT_ARENA_ALLOCATED_BYTE_COUNT += file_size;
     if (allocation == 0u) {
-        FatalOutOfMemory();
+        ft_app_fatal_out_of_memory();
         allocation = FT_CAR_MESH_DATA;
     }
     *(FtAddress32 *)&FT_CAR_MESH_DATA = allocation;
@@ -180,9 +180,9 @@ void LoadMeshData(void)
 extern char *strcpy(char *destination, const char *source);
 extern char *strcat(char *destination, const char *source);
 
-extern void DebugLog(const char *format, ...);
-extern void FatalOutOfMemory(void);
-extern FtAddress32 AllocateFromMemoryArena(
+extern void ft_diag_debug_log(const char *format, ...);
+extern void ft_app_fatal_out_of_memory(void);
+extern FtAddress32 ft_platform_allocate_from_memory_arena(
     FtAddress32 arena,
     unsigned long size);
 
@@ -241,7 +241,7 @@ extern unsigned char g_FtObservedAbsoluteData_0054F974[8];
 #define FT_LEVEL_TEXTURE_ALIGNED_SIZE \
     FT_DWORD_AT(FT_LEVEL_TEXTURE_ALIGNED_SIZE_TABLE, 0)
 
-// FUNCTION: FUNWIN 0x00419D00
+/* Origine : 0x00419D00 LoadTextureData. */
 /*
  * Loads the active level texture pack, car textures and shared general texture
  * packs into one aligned allocation, then stores the adjusted texture pointers.
@@ -249,7 +249,7 @@ extern unsigned char g_FtObservedAbsoluteData_0054F974[8];
  * Parameters: none.
  * Returns: nothing.
  */
-void LoadTextureData(void)
+void ft_app_load_texture_data(void)
 {
     FtTextureLoadWorkspace workspace;
     int texture_file;
@@ -265,7 +265,7 @@ void LoadTextureData(void)
         FT_TRACK_REGION_NAME);
     texture_file = open(workspace.texture_path, FT_OPEN_BINARY_READ);
     if (texture_file < 0) {
-        DebugLog(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
+        ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
         exit(1);
     }
     total_texture_size = FT_ALIGNED_TEX_SIZE(filelength(texture_file));
@@ -276,7 +276,7 @@ void LoadTextureData(void)
     sprintf(workspace.texture_path, FT_CARS_TEXTURE_SEPARATED_FORMAT, FT_CAR_TEXTURE_DIRECTORY);
     texture_file = open(workspace.texture_path, FT_OPEN_BINARY_READ);
     if (texture_file < 0) {
-        DebugLog(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
+        ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
         exit(1);
     }
     FT_TEXTURE_CARS_BASE = total_texture_size;
@@ -290,7 +290,7 @@ void LoadTextureData(void)
     strcat(workspace.texture_path, FT_TEXTURE_EXTENSION);
     texture_file = open(workspace.texture_path, FT_OPEN_BINARY_READ);
     if (texture_file < 0) {
-        DebugLog(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
+        ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
         exit(1);
     }
     FT_TEXTURE_LIGHT_BASE = total_texture_size;
@@ -304,7 +304,7 @@ void LoadTextureData(void)
     strcat(workspace.texture_path, FT_TEXTURE_EXTENSION);
     texture_file = open(workspace.texture_path, FT_OPEN_BINARY_READ);
     if (texture_file < 0) {
-        DebugLog(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
+        ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
         exit(1);
     }
     FT_TEXTURE_SMOKE_BASE = total_texture_size;
@@ -318,7 +318,7 @@ void LoadTextureData(void)
     strcat(workspace.texture_path, FT_TEXTURE_EXTENSION);
     texture_file = open(workspace.texture_path, FT_OPEN_BINARY_READ);
     if (texture_file < 0) {
-        DebugLog(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
+        ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
         exit(1);
     }
     FT_TEXTURE_DARKSMOK_BASE = total_texture_size;
@@ -332,7 +332,7 @@ void LoadTextureData(void)
     strcat(workspace.texture_path, FT_TEXTURE_EXTENSION);
     texture_file = open(workspace.texture_path, FT_OPEN_BINARY_READ);
     if (texture_file < 0) {
-        DebugLog(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
+        ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
         exit(1);
     }
     FT_TEXTURE_BOOM_BASE = total_texture_size;
@@ -346,7 +346,7 @@ void LoadTextureData(void)
     strcat(workspace.texture_path, FT_TEXTURE_EXTENSION);
     texture_file = open(workspace.texture_path, FT_OPEN_BINARY_READ);
     if (texture_file < 0) {
-        DebugLog(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
+        ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
         exit(1);
     }
     FT_TEXTURE_EXSMOKE_BASE = total_texture_size;
@@ -360,7 +360,7 @@ void LoadTextureData(void)
     strcat(workspace.texture_path, FT_TEXTURE_EXTENSION);
     texture_file = open(workspace.texture_path, FT_OPEN_BINARY_READ);
     if (texture_file < 0) {
-        DebugLog(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
+        ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
         exit(1);
     }
     FT_TEXTURE_DIVSPR_BASE = total_texture_size;
@@ -370,7 +370,7 @@ void LoadTextureData(void)
 
     FT_TEXTURE_END_BASE = total_texture_size;
     total_texture_size += FT_TEXTURE_ALIGNMENT_BYTES;
-    allocation_base = AllocateFromMemoryArena(
+    allocation_base = ft_platform_allocate_from_memory_arena(
         FT_MAIN_MEMORY_ARENA,
         total_texture_size + (FT_TEXTURE_ALIGNMENT_BYTES - 1));
     FT_TEXTURE_LEVEL_BASE = allocation_base;
@@ -378,7 +378,7 @@ void LoadTextureData(void)
     FT_ARENA_ALLOCATED_BYTE_COUNT += total_texture_size +
                                      (FT_TEXTURE_ALIGNMENT_BYTES - 1);
     if (allocation_base == 0u) {
-        FatalOutOfMemory();
+        ft_app_fatal_out_of_memory();
     }
 
     aligned_allocation_base = FT_ALIGNED_TEX_SIZE(FT_TEXTURE_LEVEL_BASE);
@@ -399,7 +399,7 @@ void LoadTextureData(void)
         FT_TRACK_REGION_NAME);
     texture_file = open(workspace.texture_path, FT_OPEN_BINARY_READ);
     if (texture_file < 0) {
-        DebugLog(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
+        ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
         exit(1);
     }
     read(texture_file, (void *)FT_TEXTURE_LEVEL_BASE, workspace.level_texture_size);
@@ -408,7 +408,7 @@ void LoadTextureData(void)
     sprintf(workspace.texture_path, FT_CARS_TEXTURE_JOINED_FORMAT, FT_CAR_TEXTURE_DIRECTORY);
     texture_file = open(workspace.texture_path, FT_OPEN_BINARY_READ);
     if (texture_file < 0) {
-        DebugLog(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
+        ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
         exit(1);
     }
     read(texture_file, (void *)FT_TEXTURE_CARS_BASE, workspace.cars_texture_size);
@@ -420,7 +420,7 @@ void LoadTextureData(void)
     strcat(workspace.texture_path, FT_TEXTURE_EXTENSION);
     texture_file = open(workspace.texture_path, FT_OPEN_BINARY_READ);
     if (texture_file < 0) {
-        DebugLog(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
+        ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
         exit(1);
     }
     read(texture_file, (void *)FT_TEXTURE_LIGHT_BASE, light_texture_size);
@@ -432,7 +432,7 @@ void LoadTextureData(void)
     strcat(workspace.texture_path, FT_TEXTURE_EXTENSION);
     texture_file = open(workspace.texture_path, FT_OPEN_BINARY_READ);
     if (texture_file < 0) {
-        DebugLog(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
+        ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
         exit(1);
     }
     read(texture_file, (void *)FT_TEXTURE_SMOKE_BASE, workspace.smoke_texture_size);
@@ -444,7 +444,7 @@ void LoadTextureData(void)
     strcat(workspace.texture_path, FT_TEXTURE_EXTENSION);
     texture_file = open(workspace.texture_path, FT_OPEN_BINARY_READ);
     if (texture_file < 0) {
-        DebugLog(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
+        ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
         exit(1);
     }
     read(texture_file, (void *)FT_TEXTURE_DARKSMOK_BASE, workspace.darksmok_texture_size);
@@ -456,7 +456,7 @@ void LoadTextureData(void)
     strcat(workspace.texture_path, FT_TEXTURE_EXTENSION);
     texture_file = open(workspace.texture_path, FT_OPEN_BINARY_READ);
     if (texture_file < 0) {
-        DebugLog(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
+        ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
         exit(1);
     }
     read(texture_file, (void *)FT_TEXTURE_BOOM_BASE, workspace.boom_texture_size);
@@ -468,7 +468,7 @@ void LoadTextureData(void)
     strcat(workspace.texture_path, FT_TEXTURE_EXTENSION);
     texture_file = open(workspace.texture_path, FT_OPEN_BINARY_READ);
     if (texture_file < 0) {
-        DebugLog(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
+        ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
         exit(1);
     }
     read(texture_file, (void *)FT_TEXTURE_EXSMOKE_BASE, workspace.exsmoke_texture_size);
@@ -480,7 +480,7 @@ void LoadTextureData(void)
     strcat(workspace.texture_path, FT_TEXTURE_EXTENSION);
     texture_file = open(workspace.texture_path, FT_OPEN_BINARY_READ);
     if (texture_file < 0) {
-        DebugLog(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
+        ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
         exit(1);
     }
     read(texture_file, (void *)FT_TEXTURE_DIVSPR_BASE, workspace.divspr_texture_size);
@@ -493,12 +493,12 @@ void LoadTextureData(void)
 /* Source: src/application/font_assets_loading.c */
 
 
-extern void DebugLog(const char *message, ...);
-extern void FatalOutOfMemory(void);
-extern FtAddress32 AllocateNamedMemoryArenaBlock(
+extern void ft_diag_debug_log(const char *message, ...);
+extern void ft_app_fatal_out_of_memory(void);
+extern FtAddress32 ft_platform_allocate_named_memory_arena_block(
     long arena_index,
     unsigned long size);
-extern long LoadLftFont(const char *file_name, long option);
+extern long ft_render_load_lft_font(const char *file_name, long option);
 
 extern unsigned long g_FtArenaAllocatedByteCountByOffset494960;
 extern FtAddress32 g_FtIgnitionBitmapFontData;
@@ -535,15 +535,15 @@ extern char g_FtFontAssetDirectoryName[32];
 #define FT_LOAD_FONT(destination, path_format) \
     do { \
         sprintf(file_name, (path_format), FT_FONT_DIRECTORY); \
-        (destination) = LoadLftFont(file_name, 0); \
+        (destination) = ft_render_load_lft_font(file_name, 0); \
         if ((destination) == -1) { \
-            DebugLog(FT_FONT_HANDLE_ERROR); \
+            ft_diag_debug_log(FT_FONT_HANDLE_ERROR); \
             exit(-1); \
         } \
     } while (0)
 
-// FUNCTION: FUNWIN 0x0041AC30
-void LoadFonts(void)
+/* Origine : 0x0041AC30 LoadFonts. */
+void ft_app_load_fonts(void)
 {
     char file_name[52];
     long file_handle;
@@ -553,17 +553,17 @@ void LoadFonts(void)
     sprintf(file_name, FT_IGNITION_FONT_PATH, FT_FONT_DIRECTORY);
     file_handle = open(file_name, 0x8000);
     if (file_handle < 0) {
-        DebugLog(FT_FILE_READ_ERROR_FORMAT, file_name);
+        ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, file_name);
         exit(1);
     }
     file_size = (unsigned long)filelength(file_handle);
-    allocation = AllocateNamedMemoryArenaBlock(
+    allocation = ft_platform_allocate_named_memory_arena_block(
         (long)FT_MAIN_MEMORY_ARENA,
         file_size);
     FT_IGNITION_FONT_DATA = allocation;
     FT_ARENA_ALLOCATED_BYTE_COUNT += file_size;
     if (allocation == 0u) {
-        FatalOutOfMemory();
+        ft_app_fatal_out_of_memory();
         allocation = FT_IGNITION_FONT_DATA;
     }
     *(FtAddress32 *)&FT_IGNITION_FONT_DATA = allocation;
@@ -585,8 +585,8 @@ void LoadFonts(void)
 /* Source: src/application/ui_picture_assets_exact.c */
 
 
-extern void FatalOutOfMemory(void);
-extern FtAddress32 AllocateNamedMemoryArenaBlock(
+extern void ft_app_fatal_out_of_memory(void);
+extern FtAddress32 ft_platform_allocate_named_memory_arena_block(
     long arena_index,
     unsigned long size);
 
@@ -635,16 +635,16 @@ extern FtAddress32 g_FtPokalPicData;
     do { \
         file_handle = open((file_name), 0x8000); \
         if (file_handle < 0) { \
-            DebugLog((error_message)); \
+            ft_diag_debug_log((error_message)); \
             exit(1); \
         } \
         file_size = (unsigned long)filelength(file_handle); \
-        allocation = AllocateNamedMemoryArenaBlock( \
+        allocation = ft_platform_allocate_named_memory_arena_block( \
             (long)FT_MAIN_MEMORY_ARENA, file_size); \
         (destination) = allocation; \
         FT_ARENA_ALLOCATED_BYTE_COUNT += file_size; \
         if (allocation == 0u) { \
-            FatalOutOfMemory(); \
+            ft_app_fatal_out_of_memory(); \
             allocation = (destination); \
         } \
         *(FtAddress32 *)&(destination) = allocation; \
@@ -652,8 +652,8 @@ extern FtAddress32 g_FtPokalPicData;
         (void)close(file_handle); \
     } while (0)
 
-// FUNCTION: FUNWIN 0x0041af60
-void LoadUiPictureAssets(void)
+/* Origine : 0x0041AF60 LoadUiPictureAssets. */
+void ft_app_load_ui_picture_assets(void)
 {
     long file_handle;
     unsigned long file_size;
@@ -677,16 +677,16 @@ void LoadUiPictureAssets(void)
         FT_H_SIGNS_FILE, FT_H_SIGNS_ERROR, FT_H_SIGNS_DATA);
     pokal_file_handle = open(FT_POKAL_FILE, 0x8000);
     if (pokal_file_handle < 0) {
-        DebugLog(FT_POKAL_ERROR);
+        ft_diag_debug_log(FT_POKAL_ERROR);
         exit(1);
     }
     pokal_file_size = (unsigned long)filelength(pokal_file_handle);
-    allocation = AllocateNamedMemoryArenaBlock(
+    allocation = ft_platform_allocate_named_memory_arena_block(
         (long)FT_MAIN_MEMORY_ARENA, pokal_file_size);
     FT_POKAL_DATA = allocation;
     FT_ARENA_ALLOCATED_BYTE_COUNT += pokal_file_size;
     if (allocation == 0u) {
-        FatalOutOfMemory();
+        ft_app_fatal_out_of_memory();
         allocation = FT_POKAL_DATA;
     }
     *(FtAddress32 *)&FT_POKAL_DATA = allocation;

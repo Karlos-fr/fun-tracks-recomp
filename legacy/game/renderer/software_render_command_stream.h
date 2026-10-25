@@ -7,5 +7,5 @@ typedef struct FtRenderCommandSourceRecord {
     short *pair_words;
     long pair_count;
 } FtRenderCommandSourceRecord;
-unsigned long BuildSoftwareRenderCommandStreamByIndex(long command_index);
+unsigned long ft_app_build_software_render_command_stream_by_index(long command_index);
 #endif

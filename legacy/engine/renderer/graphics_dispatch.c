@@ -2,8 +2,8 @@
  * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
 #include "renderer/graphics_dispatch.h"
 
-// FUNCTION: FUNWIN 0x00456B70
-long InitializeDirectDrawSurfaceRecordPools(void)
+/* Origine : 0x00456B70 InitializeDirectDrawSurfaceRecordPools. */
+long ft_render_initialize_direct_draw_surface_record_pools(void)
 {
     FtDirectDrawSurfaceRecord *record;
 
@@ -28,26 +28,26 @@ long InitializeDirectDrawSurfaceRecordPools(void)
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x00456C20
-int ConfigureGraphicsBackend(int backend)
+/* Origine : 0x00456C20 ConfigureGraphicsBackend. */
+int ft_render_configure_graphics_backend(int backend)
 {
     if (backend == 0) {
-        RegisterDirectDrawBackendCallbacks();
-        RegisterSoftwareRendererCallbacks();
+        ft_platform_register_direct_draw_backend_callbacks();
+        ft_render_register_software_renderer_callbacks();
         return 1;
     }
     return 2;
 }
 
-// FUNCTION: FUNWIN 0x00456C40
-long GraphicsBackendDispatch00(
+/* Origine : 0x00456C40 GraphicsBackendDispatch00. */
+long ft_render_graphics_backend_dispatch00(
     unsigned long a0, unsigned long a1, unsigned long a2, unsigned long a3)
 {
     return g_FtGraphicsBackendSlot00ByOffset(a0, a1, a2, a3);
 }
 
-// FUNCTION: FUNWIN 0x00456C60
-long GraphicsBackendDispatch14(
+/* Origine : 0x00456C60 GraphicsBackendDispatch14. */
+long ft_render_graphics_backend_dispatch14(
     unsigned long a0,
     unsigned long a1,
     unsigned long a2,
@@ -61,8 +61,8 @@ long GraphicsBackendDispatch14(
         a0, a1, a2, a3, a4, a5, a6, a7);
 }
 
-// FUNCTION: FUNWIN 0x00456CA0
-long GraphicsBackendDispatch18(
+/* Origine : 0x00456CA0 GraphicsBackendDispatch18. */
+long ft_render_graphics_backend_dispatch18(
     unsigned long a0,
     unsigned long a1,
     unsigned long a2,
@@ -77,14 +77,14 @@ long GraphicsBackendDispatch18(
         a0, a1, a2, a3, a4, a5, a6, a7, a8);
 }
 
-// FUNCTION: FUNWIN 0x00456CE0
-long GraphicsBackendDispatch1C(unsigned long a0)
+/* Origine : 0x00456CE0 GraphicsBackendDispatch1C. */
+long ft_render_graphics_backend_dispatch1c(unsigned long a0)
 {
     return g_FtGraphicsBackendSlot1CByOffset(a0);
 }
 
-// FUNCTION: FUNWIN 0x00456CF0
-int InitializeGraphicsBackend(void)
+/* Origine : 0x00456CF0 InitializeGraphicsBackend. */
+int ft_render_initialize_graphics_backend(void)
 {
     FtNoArgIntFn initialize;
 
@@ -95,14 +95,14 @@ int InitializeGraphicsBackend(void)
     return g_FtSoftwareRendererPostInitialize();
 }
 
-// FUNCTION: FUNWIN 0x00456D10
-long GraphicsBackendDispatch08(void)
+/* Origine : 0x00456D10 GraphicsBackendDispatch08. */
+long ft_render_graphics_backend_dispatch08(void)
 {
     return g_FtGraphicsBackendSlot08ByOffset();
 }
 
-// FUNCTION: FUNWIN 0x00456D20
-int ShutdownGraphicsBackend(void)
+/* Origine : 0x00456D20 ShutdownGraphicsBackend. */
+int ft_render_shutdown_graphics_backend(void)
 {
     FtNoArgIntFn shutdown;
 
@@ -113,57 +113,57 @@ int ShutdownGraphicsBackend(void)
     return g_FtSoftwareRendererSlot04ByOffset();
 }
 
-// FUNCTION: FUNWIN 0x00456D40
-long GraphicsBackendDispatch28(unsigned long a0, unsigned long a1)
+/* Origine : 0x00456D40 GraphicsBackendDispatch28. */
+long ft_render_graphics_backend_dispatch28(unsigned long a0, unsigned long a1)
 {
     return g_FtGraphicsBackendSlot28ByOffset(a0, a1);
 }
 
-// FUNCTION: FUNWIN 0x00456D60
-long GraphicsBackendDispatch2C(unsigned long a0)
+/* Origine : 0x00456D60 GraphicsBackendDispatch2C. */
+long ft_render_graphics_backend_dispatch2c(unsigned long a0)
 {
     return g_FtGraphicsBackendSlot2CByOffset(a0);
 }
 
-// FUNCTION: FUNWIN 0x00456D70
-long GraphicsBackendDispatch30(unsigned long a0)
+/* Origine : 0x00456D70 GraphicsBackendDispatch30. */
+long ft_render_graphics_backend_dispatch30(unsigned long a0)
 {
     return g_FtGraphicsBackendPaletteOrUpload(a0);
 }
 
-// FUNCTION: FUNWIN 0x00456D80
-int RestoreGraphicsSurfaces(void)
+/* Origine : 0x00456D80 RestoreGraphicsSurfaces. */
+int ft_render_restore_graphics_surfaces(void)
 {
     return g_FtGraphicsBackendRestoreSurfaces();
 }
 
-// FUNCTION: FUNWIN 0x00456D90
-long GraphicsBackendDispatch10(
+/* Origine : 0x00456D90 GraphicsBackendDispatch10. */
+long ft_render_graphics_backend_dispatch10(
     unsigned long a0, unsigned long a1, unsigned long a2, unsigned long a3, unsigned long a4)
 {
     return g_FtGraphicsBackendSlot10ByOffset(a0, a1, a2, a3, a4);
 }
 
-// FUNCTION: FUNWIN 0x00456DC0
-long GraphicsBackendDispatch20(unsigned long a0)
+/* Origine : 0x00456DC0 GraphicsBackendDispatch20. */
+long ft_render_graphics_backend_dispatch20(unsigned long a0)
 {
     return g_FtGraphicsBackendSlot20ByOffset(a0);
 }
 
-// FUNCTION: FUNWIN 0x00456DD0
-long SoftwareRendererDispatch08(void)
+/* Origine : 0x00456DD0 SoftwareRendererDispatch08. */
+long ft_render_software_renderer_dispatch08(void)
 {
     return g_FtSoftwareRendererSlot08ByOffset();
 }
 
-// FUNCTION: FUNWIN 0x00456DE0
-long SoftwareRendererDispatch0C(unsigned long a0)
+/* Origine : 0x00456DE0 SoftwareRendererDispatch0C. */
+long ft_render_software_renderer_dispatch0c(unsigned long a0)
 {
     return g_FtSoftwareRendererSlot0CByOffset(a0);
 }
 
-// FUNCTION: FUNWIN 0x00456DF0
-long ConfigureSoftwareRenderTarget(
+/* Origine : 0x00456DF0 ConfigureSoftwareRenderTarget. */
+long ft_render_configure_software_render_target(
     unsigned long target,
     unsigned long width,
     unsigned long height,
@@ -176,94 +176,94 @@ long ConfigureSoftwareRenderTarget(
     return configure(target, width, height, parameter4, parameter5);
 }
 
-// FUNCTION: FUNWIN 0x00456E20
-long SoftwareRendererDispatch14(
+/* Origine : 0x00456E20 SoftwareRendererDispatch14. */
+long ft_render_software_renderer_dispatch14(
     unsigned long a0, unsigned long a1, unsigned long a2, unsigned long a3)
 {
     return g_FtSoftwareRendererSetViewport(a0, a1, a2, a3);
 }
 
-// FUNCTION: FUNWIN 0x00456E40
-long SoftwareRendererDispatch18(unsigned long a0)
+/* Origine : 0x00456E40 SoftwareRendererDispatch18. */
+long ft_render_software_renderer_dispatch18(unsigned long a0)
 {
     return g_FtSoftwareRendererSlot18ByOffset(a0);
 }
 
-// FUNCTION: FUNWIN 0x00456E50
-long SoftwareRendererDispatch1C(
+/* Origine : 0x00456E50 SoftwareRendererDispatch1C. */
+long ft_render_software_renderer_dispatch1c(
     unsigned long a0, unsigned long a1, unsigned long a2)
 {
     return g_FtSoftwareRendererSlot1CByOffset(a0, a1, a2);
 }
 
-// FUNCTION: FUNWIN 0x00456E70
-long SoftwareRendererDispatch20(unsigned long a0, unsigned long a1)
+/* Origine : 0x00456E70 SoftwareRendererDispatch20. */
+long ft_render_software_renderer_dispatch20(unsigned long a0, unsigned long a1)
 {
     return g_FtSoftwareRendererSlot20ByOffset(a0, a1);
 }
 
-// FUNCTION: FUNWIN 0x00456E90
-long SoftwareRendererDispatch24(unsigned long a0, unsigned long a1)
+/* Origine : 0x00456E90 SoftwareRendererDispatch24. */
+long ft_render_software_renderer_dispatch24(unsigned long a0, unsigned long a1)
 {
     return g_FtSoftwareRendererSlot24ByOffset(a0, a1);
 }
 
-// FUNCTION: FUNWIN 0x00456EB0
-long SoftwareRendererDispatch28(unsigned long a0)
+/* Origine : 0x00456EB0 SoftwareRendererDispatch28. */
+long ft_render_software_renderer_dispatch28(unsigned long a0)
 {
     return g_FtSoftwareRendererSlot28ByOffset(a0);
 }
 
-// FUNCTION: FUNWIN 0x00456EC0
-long SoftwareRendererDispatch2C(unsigned long a0, unsigned long a1)
+/* Origine : 0x00456EC0 SoftwareRendererDispatch2C. */
+long ft_render_software_renderer_dispatch2c(unsigned long a0, unsigned long a1)
 {
     return g_FtSoftwareRendererSlot2CByOffset(a0, a1);
 }
 
-// FUNCTION: FUNWIN 0x00456EE0
-long SoftwareRendererDispatch30(unsigned long a0)
+/* Origine : 0x00456EE0 SoftwareRendererDispatch30. */
+long ft_render_software_renderer_dispatch30(unsigned long a0)
 {
     return g_FtSoftwareRendererSlot30ByOffset(a0);
 }
 
-// FUNCTION: FUNWIN 0x00456EF0
-long SoftwareRendererDispatch38(unsigned long a0, unsigned long a1)
+/* Origine : 0x00456EF0 SoftwareRendererDispatch38. */
+long ft_render_software_renderer_dispatch38(unsigned long a0, unsigned long a1)
 {
     return g_FtSoftwareRendererSlot38ByOffset(a0, a1);
 }
 
-// FUNCTION: FUNWIN 0x00456F10
-long SoftwareRendererDispatch34(unsigned long a0, unsigned long a1)
+/* Origine : 0x00456F10 SoftwareRendererDispatch34. */
+long ft_render_software_renderer_dispatch34(unsigned long a0, unsigned long a1)
 {
     return g_FtSoftwareRendererSlot34ByOffset(a0, a1);
 }
 
-// FUNCTION: FUNWIN 0x00456F30
-long SoftwareRendererDispatch3C(unsigned long a0)
+/* Origine : 0x00456F30 SoftwareRendererDispatch3C. */
+long ft_render_software_renderer_dispatch3c(unsigned long a0)
 {
     return g_FtSoftwareRendererSlot3CByOffset(a0);
 }
 
-// FUNCTION: FUNWIN 0x00456F40
-long SoftwareRendererDispatch40(unsigned long a0, unsigned long a1)
+/* Origine : 0x00456F40 SoftwareRendererDispatch40. */
+long ft_render_software_renderer_dispatch40(unsigned long a0, unsigned long a1)
 {
     return g_FtSoftwareRendererSlot40ByOffset(a0, a1);
 }
 
-// FUNCTION: FUNWIN 0x00456F60
-long SoftwareRendererDispatch44(unsigned long a0)
+/* Origine : 0x00456F60 SoftwareRendererDispatch44. */
+long ft_render_software_renderer_dispatch44(unsigned long a0)
 {
     return g_FtSoftwareRendererSlot44ByOffset(a0);
 }
 
-// FUNCTION: FUNWIN 0x00456F70
-long SoftwareRendererGetConfigDispatch(unsigned long a0)
+/* Origine : 0x00456F70 SoftwareRendererGetConfigDispatch. */
+long ft_render_software_renderer_get_config_dispatch(unsigned long a0)
 {
     return g_FtSoftwareRendererGetConfig(a0);
 }
 
-// FUNCTION: FUNWIN 0x00456F80
-long SoftwareRendererApplyConfigDispatch(unsigned long a0)
+/* Origine : 0x00456F80 SoftwareRendererApplyConfigDispatch. */
+long ft_render_software_renderer_apply_config_dispatch(unsigned long a0)
 {
     return g_FtSoftwareRendererApplyConfig(a0);
 }

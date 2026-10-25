@@ -1,9 +1,9 @@
-/* UpdateWeatherObject (0x00434840). Original file: pool 0x0047A448-0x0047A4D7;
- * UpdateWeatherSystem repeats 120 (0x0047A448 here, 0x0047A518 there).
+/* ft_sim_update_weather_object (0x00434840). Original file: pool 0x0047A448-0x0047A4D7;
+ * ft_sim_update_weather_system repeats 120 (0x0047A448 here, 0x0047A518 there).
  */
 #include "simulation/update_weather_object.h"
 
-// FUNCTION: FUNWIN 0x00434840
+/* Origine : 0x00434840 UpdateWeatherObject. */
 /*
  * Updates weather mesh buffers, weather spatial owners, weather audio and
  * lightning effects.
@@ -11,7 +11,7 @@
  * Parameters: none.
  * Returns: nothing.
  */
-void UpdateWeatherObject(void)
+void ft_sim_update_weather_object(void)
 {
     /* Keep the measured order of locals and independent mesh/motion calculations. */
     int temp_10;
@@ -55,7 +55,7 @@ void UpdateWeatherObject(void)
                         FT_WEATHER_OBJECT_UPDATE_I(FT_WEATHER_OBJECT_UPDATE_CAR_BASE + 19828) == 1 &&
                         FT_WEATHER_OBJECT_UPDATE_TIME >= 120.0) {
 reset_weather:
-                    GraphicsBackendDispatch30((uint32_t)(FT_WEATHER_OBJECT_UPDATE_SOUND_BASE + 8));
+                    ft_render_graphics_backend_dispatch30((uint32_t)(FT_WEATHER_OBJECT_UPDATE_SOUND_BASE + 8));
                     FT_WEATHER_OBJECT_UPDATE_I(FT_WEATHER_OBJECT_UPDATE_PRIMARY + 4) = 0;
                     FT_WEATHER_OBJECT_UPDATE_I(FT_WEATHER_OBJECT_UPDATE_SECONDARY + 4) = 0;
                     goto finish_sound_fade;
@@ -107,7 +107,7 @@ camera_loop:
     esi_value = eax_value / 2;
     if (1 == FT_WEATHER_OBJECT_UPDATE_CAMERA_COUNT && FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 1) {
         temp_10 = esi_value;
-        GraphicsBackendDispatch30((uint32_t)BlendRgbPaletteTowardColor(
+        ft_render_graphics_backend_dispatch30((uint32_t)ft_gfx_blend_rgb_palette_toward_color(
             (const uint8_t *)(8 + FT_WEATHER_OBJECT_UPDATE_SOUND_BASE), 34, 34, 49,
             ((double)temp_10 * 0.02) * 0.5, 0));
     }
@@ -201,7 +201,7 @@ maybe_remove_weather:
             esi_value = FT_WEATHER_OBJECT_UPDATE_I(list_18 + 4) / 2;
             if (1 == FT_WEATHER_OBJECT_UPDATE_CAMERA_COUNT && FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 1) {
                 temp_10 = esi_value;
-                GraphicsBackendDispatch30((uint32_t)BlendRgbPaletteTowardColor(
+                ft_render_graphics_backend_dispatch30((uint32_t)ft_gfx_blend_rgb_palette_toward_color(
                     (const uint8_t *)(FT_WEATHER_OBJECT_UPDATE_SOUND_BASE + 8), 34, 34, 49,
                     ((double)temp_10 * 0.02) * 0.5, 0));
             }
@@ -260,7 +260,7 @@ weather_motion:
                 esi_value = eax_value + (esi_value + esi_value * 8) * 2;
                 esi_value = FT_WEATHER_OBJECT_UPDATE_CAR_BASE + esi_value * 4;
                 temp_10 = (int)FT_WEATHER_OBJECT_UPDATE_D(esi_value + 80);
-                StartPositionalSound(1, 0, 1, 0, 65536, 0, 0,
+                ft_sound_start_positional_sound(1, 0, 1, 0, 65536, 0, 0,
                     (float)(int)FT_WEATHER_OBJECT_UPDATE_D(esi_value + 72),
                     (float)temp_10);
             }
@@ -342,14 +342,14 @@ weather_motion:
             FT_WEATHER_OBJECT_UPDATE_I(FT_WEATHER_OBJECT_UPDATE_OWNER_BASE + edi_value + 16) = 0;
             FT_WEATHER_OBJECT_UPDATE_I(FT_WEATHER_OBJECT_UPDATE_OWNER_BASE + edi_value + 20) = 0;
             FT_WEATHER_OBJECT_UPDATE_I(FT_WEATHER_OBJECT_UPDATE_OWNER_BASE + edi_value + 24) = 0;
-            if (MoveWorldObject((void *)(FT_WEATHER_OBJECT_UPDATE_OWNER_BASE + edi_value)) != 0) {
-                DebugLog("FEL VID LI_MOVEOBJECT WEATHER\n");
+            if (ft_scene_move_world_object((void *)(FT_WEATHER_OBJECT_UPDATE_OWNER_BASE + edi_value)) != 0) {
+                ft_diag_debug_log("FEL VID LI_MOVEOBJECT WEATHER\n");
             }
             edi_value += 32;
         }
     }
 
-    voice = ResolveSoundVoiceHandle(((int *)g_FtOpaqueZeroFillRegion_00525E50)[camera_index_14]);
+    voice = ft_audio_resolve_sound_voice_handle(((int *)g_FtOpaqueZeroFillRegion_00525E50)[camera_index_14]);
     if (voice != 0) {
         ((long *)voice)[3] =
             (int)(((double)FT_WEATHER_OBJECT_UPDATE_I(list_18) * 0.01) * 65536.0);
@@ -383,10 +383,10 @@ weather_motion:
         FT_WEATHER_OBJECT_UPDATE_EFFECT[6] = esi_value;
         FT_WEATHER_OBJECT_UPDATE_EFFECT[5] = 0;
         FT_WEATHER_OBJECT_UPDATE_EFFECT[4] = owner_index_1c;
-        InsertDynamicWorldObject(FT_WEATHER_OBJECT_UPDATE_EFFECT);
+        ft_sim_insert_dynamic_world_object(FT_WEATHER_OBJECT_UPDATE_EFFECT);
         esi_value = FT_WEATHER_OBJECT_UPDATE_CAR_BASE + car_offset_28;
         temp_10 = (int)FT_WEATHER_OBJECT_UPDATE_D(esi_value + 80);
-        StartPositionalSound(1, 0, 2, 0, 65536, 0, 0,
+        ft_sound_start_positional_sound(1, 0, 2, 0, 65536, 0, 0,
             (float)(int)FT_WEATHER_OBJECT_UPDATE_D(esi_value + 72), (float)temp_10);
     }
 
@@ -411,7 +411,7 @@ finish_sound_fade:
         edi_value = 0;
         if (FT_WEATHER_OBJECT_UPDATE_CAMERA_COUNT > esi_value) {
             do {
-                voice = ResolveSoundVoiceHandle(*(int *)(g_FtOpaqueZeroFillRegion_00525E50 + esi_value));
+                voice = ft_audio_resolve_sound_voice_handle(*(int *)(g_FtOpaqueZeroFillRegion_00525E50 + esi_value));
                 if (voice != 0) {
                     eax_value = *(int *)((char *)&g_FtParticipant0SpeedRangeFlag + esi_value);
                     if (eax_value == 1) {

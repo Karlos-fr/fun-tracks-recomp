@@ -9,11 +9,11 @@ static __inline double ScriptDeltaSide(double x, double z, double sine, double c
     return z * cosine - x * sine;
 }
 
-// FUNCTION: FUNWIN 0x0040F630
+/* Origine : 0x0040F630 ApplyScriptPlayerTransformDelta. */
 /* Pointer plus three doubles: caller0040F8A0 pushes/releases0x1C bytes.
  * Slot+1B8 receives the absolute projection impulse. Repeated products and
  * sign calls preserve the original x87 order and rounding points. */
-long ApplyScriptPlayerTransformDelta(
+long ft_app_apply_script_player_transform_delta(
     unsigned char *record,
     double target_x,
     double target_z,
@@ -48,7 +48,7 @@ long ApplyScriptPlayerTransformDelta(
     distance = sqrt(delta_x * delta_x + delta_z * delta_z);
     blend_cos = cos(blend_angle);
     blend_sin = sin(blend_angle);
-    first_gate = CompareDoubleToZero(ScriptDeltaSide(delta_x, delta_z, blend_sin, blend_cos));
+    first_gate = ft_sim_compare_double_to_zero(ScriptDeltaSide(delta_x, delta_z, blend_sin, blend_cos));
 
     target_sin = sin(target_angle);
     projected_a = FT_DOUBLE_AT(record, 120) -
@@ -57,7 +57,7 @@ long ApplyScriptPlayerTransformDelta(
     projected_b = ((FT_DOUBLE_AT(record, 48) * distance) * target_cos +
         FT_DOUBLE_AT(record, 128)) * blend_cos;
     projected_a *= blend_sin;
-    if (first_gate != CompareDoubleToZero(projected_b - projected_a)) {
+    if (first_gate != ft_sim_compare_double_to_zero(projected_b - projected_a)) {
         return 0;
     }
 
@@ -83,9 +83,9 @@ long ApplyScriptPlayerTransformDelta(
     FT_DOUBLE_AT(record, 48) += step * correction;
     FT_DOUBLE_AT(record, 120) -= step * blend_sin;
     FT_DOUBLE_AT(record, 128) += step * blend_cos;
-    quantized_x = CompareDoubleToZero(step);
+    quantized_x = ft_sim_compare_double_to_zero(step);
     FT_DOUBLE_AT(record, 104) += ((double)quantized_x * blend_sin) * -0.25;
-    quantized_z = CompareDoubleToZero(step);
+    quantized_z = ft_sim_compare_double_to_zero(step);
     FT_DOUBLE_AT(record, 112) += ((double)quantized_z * blend_cos) * 0.25;
     return 1;
 }

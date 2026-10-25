@@ -11,22 +11,22 @@ char g_FtString004BAB04[] = "1.00.0";
 FtAddress32 g_FtMemoryArenaTable[256];
 
 extern void *__cdecl malloc(size_t size);
-extern int PublishBuildInformation(void);
-extern int ResetDirectInputState(void);
-extern int InitializeRendererStateTables(void);
-extern int ConfigureGraphicsBackend(int backend);
+extern int ft_diag_publish_build_information(void);
+extern int ft_platform_reset_direct_input_state(void);
+extern int ft_render_initialize_renderer_state_tables(void);
+extern int ft_render_configure_graphics_backend(int backend);
 
-// FUNCTION: FUNWIN 0x0045AE80
-int __cdecl InitializeDefaultProfileState(void)
+/* Origine : 0x0045AE80 InitializeDefaultProfileState. */
+int __cdecl ft_platform_initialize_default_profile_state(void)
 {
     memset(g_FtMemoryArenaTable, 0, 256 * sizeof(FtAddress32));
-    CreateNamedMemoryArena("DEFAULT");
+    ft_platform_create_named_memory_arena("DEFAULT");
     return 1;
 }
 
 
-// FUNCTION: FUNWIN 0x0045AEB0
-long __cdecl CreateNamedMemoryArena(const char *name)
+/* Origine : 0x0045AEB0 CreateNamedMemoryArena. */
+long __cdecl ft_platform_create_named_memory_arena(const char *name)
 {
     FtMemoryArena *arena;
     FtAddress32 *slot;
@@ -69,8 +69,8 @@ long __cdecl CreateNamedMemoryArena(const char *name)
     return index;
 }
 
-// FUNCTION: FUNWIN 0x0045AF40
-FtAddress32 __cdecl AllocateNamedMemoryArenaBlock(long arena_index, unsigned long size)
+/* Origine : 0x0045AF40 AllocateNamedMemoryArenaBlock. */
+FtAddress32 __cdecl ft_platform_allocate_named_memory_arena_block(long arena_index, unsigned long size)
 {
     FtMemoryArena *arena;
     FtMemoryArenaAllocationTable *table;
@@ -179,17 +179,17 @@ FtAddress32 __cdecl AllocateNamedMemoryArenaBlock(long arena_index, unsigned lon
     return (FtAddress32)allocation;
 }
 
-// FUNCTION: FUNWIN 0x0045B0E0
+/* Origine : 0x0045B0E0 AllocateFromMemoryArena. */
 /* Allocate a block from an arena and clear it.
  * Parameters: arena_index selects the arena; byte_count is the block size.
  * Returns: the block address, or 0.
  * The clear is an __asm block (REP STOSD then REP STOSB): MSVC 4.2 gives the
  * original bytes, and like the original no FPO record. */
-FtAddress32 __cdecl AllocateFromMemoryArena(long arena_index, unsigned long byte_count)
+FtAddress32 __cdecl ft_platform_allocate_from_memory_arena(long arena_index, unsigned long byte_count)
 {
     FtAddress32 allocation;
 
-    allocation = AllocateNamedMemoryArenaBlock(arena_index, byte_count);
+    allocation = ft_platform_allocate_named_memory_arena_block(arena_index, byte_count);
     if (allocation != 0) {
         __asm {
             pushf
@@ -210,13 +210,13 @@ FtAddress32 __cdecl AllocateFromMemoryArena(long arena_index, unsigned long byte
     return allocation;
 }
 
-// FUNCTION: FUNWIN 0x0045B130
+/* Origine : 0x0045B130 ReleaseTrackedAllocation. */
 /*
  * Parameters: arena_index selects an existing arena; allocation is the block
  * address to find. Returns 1 after free and size reset, or 0 when absent.
  * The address field is deliberately left unchanged, as in the original.
  */
-long __cdecl ReleaseTrackedAllocation(unsigned long arena_index, FtAddress32 allocation)
+long __cdecl ft_platform_release_tracked_allocation(unsigned long arena_index, FtAddress32 allocation)
 {
     FtMemoryArenaAllocationPage **page_slot;
     FtMemoryArenaAllocationRecord *record;
@@ -257,8 +257,8 @@ long __cdecl ReleaseTrackedAllocation(unsigned long arena_index, FtAddress32 all
     return 0;
 }
 
-// FUNCTION: FUNWIN 0x0045B1B0
-long __cdecl ReleaseNamedMemoryArena(long arena_index)
+/* Origine : 0x0045B1B0 ReleaseNamedMemoryArena. */
+long __cdecl ft_platform_release_named_memory_arena(long arena_index)
 {
     FtMemoryArena *arena;
     FtMemoryArenaAllocationTable *table;
@@ -292,41 +292,41 @@ long __cdecl ReleaseNamedMemoryArena(long arena_index)
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x0045B270
-long __cdecl ReleaseAllNamedMemoryArenas(void)
+/* Origine : 0x0045B270 ReleaseAllNamedMemoryArenas. */
+long __cdecl ft_platform_release_all_named_memory_arenas(void)
 {
     long index;
 
     for (index = 0; index < 256; ++index) {
         if (g_FtMemoryArenaTable[index] != 0) {
-            ReleaseNamedMemoryArena(index);
+            ft_platform_release_named_memory_arena(index);
         }
     }
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x0045B2A0
-int PrepareApplicationSubsystems(void)
+/* Origine : 0x0045B2A0 PrepareApplicationSubsystems. */
+int ft_platform_prepare_application_subsystems(void)
 {
-    PublishBuildInformation();
-    InitializeDefaultProfileState();
-    InitializeIndexedResourceState();
-    ResetDirectInputState();
-    InitializeRendererStateTables();
-    ConfigureGraphicsBackend(0);
+    ft_diag_publish_build_information();
+    ft_platform_initialize_default_profile_state();
+    ft_platform_initialize_indexed_resource_state();
+    ft_platform_reset_direct_input_state();
+    ft_render_initialize_renderer_state_tables();
+    ft_render_configure_graphics_backend(0);
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x0045B2D0
-long __cdecl ShutdownMemorySubsystem(void)
+/* Origine : 0x0045B2D0 ShutdownMemorySubsystem. */
+long __cdecl ft_platform_shutdown_memory_subsystem(void)
 {
-    ReleaseRegisteredMemoryResources();
-    ReleaseAllNamedMemoryArenas();
+    ft_platform_release_registered_memory_resources();
+    ft_platform_release_all_named_memory_arenas();
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x0045B2E0
-long __cdecl AcquireRegisteredMemoryResourceHandle(void)
+/* Origine : 0x0045B2E0 AcquireRegisteredMemoryResourceHandle. */
+long __cdecl ft_platform_acquire_registered_memory_resource_handle(void)
 {
     short cursor;
     long index;
@@ -345,8 +345,8 @@ long __cdecl AcquireRegisteredMemoryResourceHandle(void)
     return -1;
 }
 
-// FUNCTION: FUNWIN 0x0045B320
-long __cdecl InitializeIndexedResourceState(void)
+/* Origine : 0x0045B320 InitializeIndexedResourceState. */
+long __cdecl ft_platform_initialize_indexed_resource_state(void)
 {
     long index;
     unsigned short free_index;
@@ -371,8 +371,8 @@ long __cdecl InitializeIndexedResourceState(void)
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x0045B370
-long __cdecl ReleaseRegisteredMemoryResources(void)
+/* Origine : 0x0045B370 ReleaseRegisteredMemoryResources. */
+long __cdecl ft_platform_release_registered_memory_resources(void)
 {
     long byte_offset;
     unsigned long category;
@@ -427,8 +427,8 @@ long __cdecl ReleaseRegisteredMemoryResources(void)
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x0045B410
-long __cdecl RegisterLftFontCleanupResourceFlag20000(unsigned long owner)
+/* Origine : 0x0045B410 RegisterLftFontCleanupResourceFlag20000. */
+long __cdecl ft_platform_register_lft_font_cleanup_resource_flag20000(unsigned long owner)
 {
     long slot_index;
     long inactive;
@@ -461,8 +461,8 @@ long __cdecl RegisterLftFontCleanupResourceFlag20000(unsigned long owner)
     return slot_index;
 }
 
-// FUNCTION: FUNWIN 0x0045B490
-long __cdecl RegisterLftFontCleanupResourceFlag10000(unsigned long owner)
+/* Origine : 0x0045B490 RegisterLftFontCleanupResourceFlag10000. */
+long __cdecl ft_platform_register_lft_font_cleanup_resource_flag10000(unsigned long owner)
 {
     long slot_index;
     long inactive;
@@ -495,8 +495,8 @@ long __cdecl RegisterLftFontCleanupResourceFlag10000(unsigned long owner)
     return slot_index;
 }
 
-// FUNCTION: FUNWIN 0x0045B510
-long __cdecl ClearRegisteredMemoryResourceSlot(unsigned long slot_index)
+/* Origine : 0x0045B510 ClearRegisteredMemoryResourceSlot. */
+long __cdecl ft_platform_clear_registered_memory_resource_slot(unsigned long slot_index)
 {
     if (g_FtRegisteredMemoryResourcesInitialized[0] == 0) {
         return 0;
@@ -506,8 +506,8 @@ long __cdecl ClearRegisteredMemoryResourceSlot(unsigned long slot_index)
 }
 
 
-// FUNCTION: FUNWIN 0x0045B540
-long __cdecl DeactivateRegisteredMemoryResourcesByOwner(unsigned long owner)
+/* Origine : 0x0045B540 DeactivateRegisteredMemoryResourcesByOwner. */
+long __cdecl ft_platform_deactivate_registered_memory_resources_by_owner(unsigned long owner)
 {
     long byte_offset;
 
@@ -527,8 +527,8 @@ long __cdecl DeactivateRegisteredMemoryResourcesByOwner(unsigned long owner)
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x0045B580
-long __cdecl ReleaseRegisteredMemoryResourceSlot(unsigned long slot_index)
+/* Origine : 0x0045B580 ReleaseRegisteredMemoryResourceSlot. */
+long __cdecl ft_platform_release_registered_memory_resource_slot(unsigned long slot_index)
 {
     if (g_FtRegisteredMemoryResourcesInitialized[0] == 0) {
         return 0;
@@ -540,8 +540,8 @@ long __cdecl ReleaseRegisteredMemoryResourceSlot(unsigned long slot_index)
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x0045B5C0
-long __cdecl ReleaseRegisteredMemoryResourcesByOwner(unsigned long owner)
+/* Origine : 0x0045B5C0 ReleaseRegisteredMemoryResourcesByOwner. */
+long __cdecl ft_platform_release_registered_memory_resources_by_owner(unsigned long owner)
 {
     long byte_offset;
 

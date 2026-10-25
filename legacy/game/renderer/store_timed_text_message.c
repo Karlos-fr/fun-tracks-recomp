@@ -19,8 +19,8 @@
 // GLOBAL: FUNWIN 0x004BEB50
 char g_FtTimedTextSlotBuffers[2560];
 
-// FUNCTION: FUNWIN 0x004042F0
-void StoreTimedTextMessage(const char *text, double countdown)
+/* Origine : 0x004042F0 StoreTimedTextMessage. */
+void ft_gfx_store_timed_text_message(const char *text, double countdown)
 {
     long slot_index;
 

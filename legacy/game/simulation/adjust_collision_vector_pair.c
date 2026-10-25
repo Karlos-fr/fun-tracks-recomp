@@ -1,18 +1,18 @@
-/* AdjustCollisionVectorPair (0x0042A8D0). Original file: pool 0x00479F28
+/* ft_sim_adjust_collision_vector_pair (0x0042A8D0). Original file: pool 0x00479F28
  * (0.0, the constant of its 0.0 >= rotated_x test), a third copy of 0.0 after
- * those of UpdateCollisionObject (0x00479EB8) and UpdateWorldObjectSoundVoices
+ * those of ft_sim_update_collision_object (0x00479EB8) and ft_sim_update_world_object_sound_voices
  * (0x00479F50): one copy per file, so it was a file of its own.
  */
 #include "simulation/adjust_collision_vector_pair.h"
 
-// FUNCTION: FUNWIN 0x0042A8D0
+/* Origine : 0x0042A8D0 AdjustCollisionVectorPair. */
 /* Rotate the velocity into the normal's frame, reflect its first component
  * when nonpositive, and rotate it back. The normal is left unchanged.
  *
  * Parameters: vector_pair: 48-byte normal/velocity pair of double triplets.
  * Returns: nothing.
  */
-void AdjustCollisionVectorPair(void *vector_pair)
+void ft_sim_adjust_collision_vector_pair(void *vector_pair)
 {
     /* This local order and the reused sine/cosine preserve the original
      * x87 lifetimes under MSVC 4.2. */

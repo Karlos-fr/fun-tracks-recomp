@@ -1,5 +1,5 @@
 /*
- * ChangeCarMeshForState (0x00426B40): an original source file of its own.
+ * ft_sim_change_car_mesh_for_state (0x00426B40): an original source file of its own.
  * Boundary with the previous file (update_car_race_state): 50.0 at 0x00479D80 and
  * 0x00479C48; 20.0 at 0x00479D88 and 0x00479C70; 0.25 at 0x00479D90 and 0x00479C88.
  * Boundary with the next file (update_car_track_collision_state): 0.5 at 0x00479DF0 and
@@ -20,12 +20,12 @@
 
 /* Indexed views preserve the existing owners; their total extents are unknown. */
 
-// FUNCTION: FUNWIN 0x00426B40
+/* Origine : 0x00426B40 ChangeCarMeshForState. */
 /* Sample four car-relative points and update terrain, lap and mesh state.
  * Parameters: car_index, active car index; state_value, observed state code.
  * Returns: nothing.
  */
-void ChangeCarMeshForState(long car_index, long state_value)
+void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
 {
     double negative_height_sum;
     double last_height_sum;
@@ -106,7 +106,7 @@ void ChangeCarMeshForState(long car_index, long state_value)
                         (long)(FT_CHANGE_CAR_MESH_FOR_STATE_D(car, 8) + 50.0), (long)world_z);
         if (height == heights && (*(long *)(g_FtObservedAbsoluteData_005285C4 + 0xc)) == 1) {
             car = FT_CHANGE_CAR_MESH_FOR_STATE_CAR_BASE_26B40 + car_offset;
-            extra_probe = UpdateCarTrackCollisionState((long)FT_CHANGE_CAR_MESH_FOR_STATE_D(car, 0),
+            extra_probe = ft_sim_update_car_track_collision_state((long)FT_CHANGE_CAR_MESH_FOR_STATE_D(car, 0),
                               (long)FT_CHANGE_CAR_MESH_FOR_STATE_D(car, 8), (long)FT_CHANGE_CAR_MESH_FOR_STATE_D(car, 0x10), -1, 50);
             if (extra_probe->words[0] == 301) state_value = 1;
         }
@@ -265,7 +265,7 @@ void ChangeCarMeshForState(long car_index, long state_value)
         g_FtDynamicEffectCommand[7] = 1;
         g_FtDynamicEffectCommand[5] = 0;
         g_FtDynamicEffectCommand[6] = 80;
-        InsertDynamicWorldObject(g_FtDynamicEffectCommand);
+        ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
     /* The -2 and -3 branches each spell out the same effect command; MSVC merges
      * the identical tails into one block (jmp after the -2 header), which is the
      * original flow. A shared `else if (-2 || -3)` adds two jumps. */
@@ -279,7 +279,7 @@ void ChangeCarMeshForState(long car_index, long state_value)
         g_FtDynamicEffectCommand[5] = 0;
         g_FtDynamicEffectCommand[6] = 80;
         g_FtDynamicEffectCommand[4] = car_index;
-        InsertDynamicWorldObject(g_FtDynamicEffectCommand);
+        ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
     } else if (state_value == -3) {
         FT_CHANGE_CAR_MESH_FOR_STATE_L(FT_CHANGE_CAR_MESH_FOR_STATE_CAR_BASE_26B40 + car_offset, 0x35c) = 1;
         g_FtDynamicEffectCommand[0] = 10;
@@ -290,7 +290,7 @@ void ChangeCarMeshForState(long car_index, long state_value)
         g_FtDynamicEffectCommand[5] = 0;
         g_FtDynamicEffectCommand[6] = 80;
         g_FtDynamicEffectCommand[4] = car_index;
-        InsertDynamicWorldObject(g_FtDynamicEffectCommand);
+        ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
     }
 
     car = FT_CHANGE_CAR_MESH_FOR_STATE_CAR_BASE_26B40 + car_offset;
@@ -320,13 +320,13 @@ void ChangeCarMeshForState(long car_index, long state_value)
             g_FtDynamicEffectCommand[18] = 0;
             g_FtDynamicEffectCommand[16] = 1;
             g_FtDynamicEffectCommand[19] = 30;
-            InsertDynamicWorldObject(g_FtDynamicEffectCommand);
+            ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
         } while (--iterations);
     }
     car = FT_CHANGE_CAR_MESH_FOR_STATE_CAR_BASE_26B40 + car_offset;
     if (state_value == 2 && FT_CHANGE_CAR_MESH_FOR_STATE_L(car, 0x270) == 0 && FT_CHANGE_CAR_MESH_FOR_STATE_D(car, 8) - FT_CHANGE_CAR_MESH_FOR_STATE_D(car, 0x120) < 50.0 &&
             g_FtObservedAbsoluteData_005A20D0 == 0) {
-        StartPositionalSound(1, 0, 8, 0, 65536, 22000, 0,
+        ft_sound_start_positional_sound(1, 0, 8, 0, 65536, 22000, 0,
                             (float)(long)FT_CHANGE_CAR_MESH_FOR_STATE_D(car, 0), (float)(long)FT_CHANGE_CAR_MESH_FOR_STATE_D(car, 0x10));
         g_FtObservedAbsoluteData_005A20D0 = 15;
     }
@@ -361,13 +361,13 @@ void ChangeCarMeshForState(long car_index, long state_value)
             destination += 3;
             point++;
         }
-        if (InitializeSpatialObject((unsigned char *)g_FtCarWorldObjectBase + car_index * 32,
+        if (ft_scene_initialize_spatial_object((unsigned char *)g_FtCarWorldObjectBase + car_index * 32,
                                     (unsigned char *)g_FtCarMeshBufferAnchor + car_index * 8000, 1,
                                     (unsigned short)(car_index + 100), 0, -1, 0)) {
-            DebugLog("Error while changing car mesh\n");
+            ft_diag_debug_log("Error while changing car mesh\n");
         }
         car = FT_CHANGE_CAR_MESH_FOR_STATE_CAR_BASE_26B40 + car_offset;
-        StartPositionalSound(0, 2, 6, 0, 36864, 22000, 0,
+        ft_sound_start_positional_sound(0, 2, 6, 0, 36864, 22000, 0,
                             (float)(long)FT_CHANGE_CAR_MESH_FOR_STATE_D(car, 0), (float)(long)FT_CHANGE_CAR_MESH_FOR_STATE_D(car, 0x10));
     }
 
@@ -378,10 +378,10 @@ void ChangeCarMeshForState(long car_index, long state_value)
         if (FT_CHANGE_CAR_MESH_FOR_STATE_L(car, 0x558) >= 200 || (FT_CHANGE_CAR_MESH_FOR_STATE_L(car, 0x55c) == 1 && FT_CHANGE_CAR_MESH_FOR_STATE_L(car, 0x560) == 0)) {
             participant_offset = car_index * FT_CHANGE_CAR_MESH_FOR_STATE_PARTICIPANT_STRIDE_26B40;
             model = FT_CHANGE_CAR_MESH_FOR_STATE_L((unsigned char *)g_FtRaceParticipantBase + participant_offset, 0);
-            if (InitializeSpatialObject((unsigned char *)g_FtCarWorldObjectBase + car_index * 32,
+            if (ft_scene_initialize_spatial_object((unsigned char *)g_FtCarWorldObjectBase + car_index * 32,
                                         (void *)(&g_FtCarMeshAssetTableAnchor)[model], 1,
                                         (unsigned short)(car_index + 100), 0, -1, 0)) {
-                DebugLog("Error while changing car mesh\n");
+                ft_diag_debug_log("Error while changing car mesh\n");
             }
             participant = (unsigned char *)g_FtRaceParticipantBase + participant_offset;
             wheel_destination = (g_FtObservedAbsoluteData_005537D0 + 8) + car_index * 8320;
@@ -409,7 +409,7 @@ void ChangeCarMeshForState(long car_index, long state_value)
             }
             FT_CHANGE_CAR_MESH_FOR_STATE_L(FT_CHANGE_CAR_MESH_FOR_STATE_CAR_BASE_26B40 + car_offset, 0x558) = 0;
             car = FT_CHANGE_CAR_MESH_FOR_STATE_CAR_BASE_26B40 + car_offset;
-            StartPositionalSound(0, 2, 7, 0, 36864, 22000, 0,
+            ft_sound_start_positional_sound(0, 2, 7, 0, 36864, 22000, 0,
                                 (float)(long)FT_CHANGE_CAR_MESH_FOR_STATE_D(car, 0), (float)(long)FT_CHANGE_CAR_MESH_FOR_STATE_D(car, 0x10));
         }
         if ((long)(ft_math_draw_random_unit() * 6.0) == 0) {
@@ -440,7 +440,7 @@ void ChangeCarMeshForState(long car_index, long state_value)
             g_FtDynamicEffectCommand[20] = 0;
             g_FtDynamicEffectCommand[22] = 50;
             g_FtDynamicEffectCommand[21] = 0;
-            InsertDynamicWorldObject(g_FtDynamicEffectCommand);
+            ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
         }
     }
 }

@@ -4,7 +4,7 @@
 #include "simulation/car_simulation_runtime.h"
 
 void EmitCarDynamicParticleEffects(int32_t car_index);
-extern void UpdateActiveCarDriveResponse(long command_value);
-extern void UpdateCarDirectionState(long active_index);
+extern void ft_sim_update_active_car_drive_response(long command_value);
+extern void ft_sim_update_car_direction_state(long active_index);
 
 #endif

@@ -28,8 +28,8 @@ typedef struct FtDirectDrawSurfaceRecord {
 } FtDirectDrawSurfaceRecord;
 
 
-extern int RegisterDirectDrawBackendCallbacks(void);
-extern int RegisterSoftwareRendererCallbacks(void);
+extern int ft_platform_register_direct_draw_backend_callbacks(void);
+extern int ft_render_register_software_renderer_callbacks(void);
 extern FtFn4 g_FtGraphicsBackendSlot00ByOffset;
 extern FtNoArgInt32Fn g_FtGraphicsBackendSlot08ByOffset;
 extern FtFn5 g_FtGraphicsBackendSlot10ByOffset;
@@ -98,11 +98,11 @@ static __inline void InitializeDirectDrawSurfaceRecord(
 }
 
 
-long InitializeDirectDrawSurfaceRecordPools(void);
-int ConfigureGraphicsBackend(int backend);
-long GraphicsBackendDispatch00(
+long ft_render_initialize_direct_draw_surface_record_pools(void);
+int ft_render_configure_graphics_backend(int backend);
+long ft_render_graphics_backend_dispatch00(
     unsigned long a0, unsigned long a1, unsigned long a2, unsigned long a3);
-long GraphicsBackendDispatch14(
+long ft_render_graphics_backend_dispatch14(
     unsigned long a0,
     unsigned long a1,
     unsigned long a2,
@@ -111,7 +111,7 @@ long GraphicsBackendDispatch14(
     unsigned long a5,
     unsigned long a6,
     unsigned long a7);
-long GraphicsBackendDispatch18(
+long ft_render_graphics_backend_dispatch18(
     unsigned long a0,
     unsigned long a1,
     unsigned long a2,
@@ -121,42 +121,42 @@ long GraphicsBackendDispatch18(
     unsigned long a6,
     unsigned long a7,
     unsigned long a8);
-long GraphicsBackendDispatch1C(unsigned long a0);
-int InitializeGraphicsBackend(void);
-long GraphicsBackendDispatch08(void);
-int ShutdownGraphicsBackend(void);
-long GraphicsBackendDispatch28(unsigned long a0, unsigned long a1);
-long GraphicsBackendDispatch2C(unsigned long a0);
-long GraphicsBackendDispatch30(unsigned long a0);
-int RestoreGraphicsSurfaces(void);
-long GraphicsBackendDispatch10(
+long ft_render_graphics_backend_dispatch1c(unsigned long a0);
+int ft_render_initialize_graphics_backend(void);
+long ft_render_graphics_backend_dispatch08(void);
+int ft_render_shutdown_graphics_backend(void);
+long ft_render_graphics_backend_dispatch28(unsigned long a0, unsigned long a1);
+long ft_render_graphics_backend_dispatch2c(unsigned long a0);
+long ft_render_graphics_backend_dispatch30(unsigned long a0);
+int ft_render_restore_graphics_surfaces(void);
+long ft_render_graphics_backend_dispatch10(
     unsigned long a0, unsigned long a1, unsigned long a2, unsigned long a3, unsigned long a4);
-long GraphicsBackendDispatch20(unsigned long a0);
-long SoftwareRendererDispatch08(void);
-long SoftwareRendererDispatch0C(unsigned long a0);
-long ConfigureSoftwareRenderTarget(
+long ft_render_graphics_backend_dispatch20(unsigned long a0);
+long ft_render_software_renderer_dispatch08(void);
+long ft_render_software_renderer_dispatch0c(unsigned long a0);
+long ft_render_configure_software_render_target(
     unsigned long target,
     unsigned long width,
     unsigned long height,
     unsigned long parameter4,
     unsigned long parameter5);
-long SoftwareRendererDispatch14(
+long ft_render_software_renderer_dispatch14(
     unsigned long a0, unsigned long a1, unsigned long a2, unsigned long a3);
-long SoftwareRendererDispatch18(unsigned long a0);
-long SoftwareRendererDispatch1C(
+long ft_render_software_renderer_dispatch18(unsigned long a0);
+long ft_render_software_renderer_dispatch1c(
     unsigned long a0, unsigned long a1, unsigned long a2);
-long SoftwareRendererDispatch20(unsigned long a0, unsigned long a1);
-long SoftwareRendererDispatch24(unsigned long a0, unsigned long a1);
-long SoftwareRendererDispatch28(unsigned long a0);
-long SoftwareRendererDispatch2C(unsigned long a0, unsigned long a1);
-long SoftwareRendererDispatch30(unsigned long a0);
-long SoftwareRendererDispatch38(unsigned long a0, unsigned long a1);
-long SoftwareRendererDispatch34(unsigned long a0, unsigned long a1);
-long SoftwareRendererDispatch3C(unsigned long a0);
-long SoftwareRendererDispatch40(unsigned long a0, unsigned long a1);
-long SoftwareRendererDispatch44(unsigned long a0);
-long SoftwareRendererGetConfigDispatch(unsigned long a0);
-long SoftwareRendererApplyConfigDispatch(unsigned long a0);
+long ft_render_software_renderer_dispatch20(unsigned long a0, unsigned long a1);
+long ft_render_software_renderer_dispatch24(unsigned long a0, unsigned long a1);
+long ft_render_software_renderer_dispatch28(unsigned long a0);
+long ft_render_software_renderer_dispatch2c(unsigned long a0, unsigned long a1);
+long ft_render_software_renderer_dispatch30(unsigned long a0);
+long ft_render_software_renderer_dispatch38(unsigned long a0, unsigned long a1);
+long ft_render_software_renderer_dispatch34(unsigned long a0, unsigned long a1);
+long ft_render_software_renderer_dispatch3c(unsigned long a0);
+long ft_render_software_renderer_dispatch40(unsigned long a0, unsigned long a1);
+long ft_render_software_renderer_dispatch44(unsigned long a0);
+long ft_render_software_renderer_get_config_dispatch(unsigned long a0);
+long ft_render_software_renderer_apply_config_dispatch(unsigned long a0);
 
 extern int32_t g_FtGraphicsWidth;
 extern int32_t g_FtGraphicsHeight;

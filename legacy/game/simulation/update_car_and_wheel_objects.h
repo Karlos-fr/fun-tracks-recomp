@@ -3,7 +3,7 @@
 
 #include "simulation/car_simulation_runtime.h"
 
-void UpdateActiveCarAuxiliaryPosition(void);
-extern void UpdateCarAndWheelObjects(long car_index);
+void ft_sim_update_active_car_auxiliary_position(void);
+extern void ft_sim_update_car_and_wheel_objects(long car_index);
 
 #endif

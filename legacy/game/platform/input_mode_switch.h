@@ -19,21 +19,21 @@ typedef long (FT_STDCALL *FtDestroyWindowProc)(FtAddress32 window);
 
 extern __declspec(dllimport) long FT_STDCALL DestroyWindow(FtAddress32 window);
 
-extern long ConfigureCurrentDisplayMode(void);
-extern long ResetSessionSelectionState(FtAddress32 state);
-extern long ShutdownDirectInput(void);
-extern long ReinitializeDirectInput(void);
-extern long InitializeGraphicsBackend(void);
-extern long ShutdownGraphicsBackend(void);
-extern long GraphicsBackendDispatch30(FtAddress32 palette_data);
-extern long SuspendSoundSystem(void);
-extern long ResumeSoundSystem(void);
-extern long InitializeDirectPlayStateAndOpenConfigurationDialog(void);
-extern long ShutdownDirectPlaySession(void);
-extern long RefreshDirectPlayPlayerList(void);
+extern long ft_gfx_configure_current_display_mode(void);
+extern long ft_app_reset_session_selection_state(FtAddress32 state);
+extern long ft_platform_shutdown_direct_input(void);
+extern long ft_platform_reinitialize_direct_input(void);
+extern long ft_render_initialize_graphics_backend(void);
+extern long ft_render_shutdown_graphics_backend(void);
+extern long ft_render_graphics_backend_dispatch30(FtAddress32 palette_data);
+extern long ft_audio_suspend_sound_system(void);
+extern long ft_audio_resume_sound_system(void);
+extern long ft_net_initialize_direct_play_state_and_open_configuration_dialog(void);
+extern long ft_net_shutdown_direct_play_session(void);
+extern long ft_net_refresh_direct_play_player_list(void);
 extern long SetInputCounterByOffset4C4E5C(long value);
-extern void InitializeInputDefaults(void);
-extern long DeleteFileAndMapResult(const char *file_name);
+extern void ft_app_initialize_input_defaults(void);
+extern long ft_file_delete_file_and_map_result(const char *file_name);
 
 extern long g_FtFullscreenGraphicsModeEnabled;
 extern long g_FtGraphicsModeSwitchInProgress;
@@ -58,13 +58,13 @@ extern int32_t g_FtCheatIndexOrderByOffset4BE6E0[11];
 extern FtAddress32 g_FtObservedPointer_0047E558[12];
 
 /* Command handlers; the first argument is ignored by the byte-code handlers. */
-void SetInputCounterAndRateAOnCode6(long unused, unsigned char code);
-void SetInputCounterAndRateBOnCode6(long unused, unsigned char code);
-void ReinitializeRuntimeSubsystemsForModeChange(
+void ft_sys_set_input_counter_and_rate_a_on_code6(long unused, unsigned char code);
+void ft_sys_set_input_counter_and_rate_b_on_code6(long unused, unsigned char code);
+void ft_sys_reinitialize_runtime_subsystems_for_mode_change(
     long unused, unsigned char code);
-void ResetInputDefaultsPreservingSelectedFieldsOnCode6(
+void ft_sys_reset_input_defaults_preserving_selected_fields_on_code6(
     unsigned long unused, unsigned char code);
-void DeleteBundledGhostFilesOnCode6(unsigned long unused, unsigned char code);
-void ResetMenuInputAndSelectionState(void);
+void ft_sys_delete_bundled_ghost_files_on_code6(unsigned long unused, unsigned char code);
+void ft_sys_reset_menu_input_and_selection_state(void);
 
 #endif

@@ -1,5 +1,5 @@
 #define FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS
-/* UpdateParticipantSpeedRangeFlags (0x00434580). Separate original file: it
+/* ft_app_update_participant_speed_range_flags (0x00434580). Separate original file: it
  * lies between two dynamic world files (0x00434380 and 0x00434840, which
  * repeat 120); no constant.
  */
@@ -29,8 +29,8 @@ static __inline void SetActiveParticipantSpeedRangeFlag(int32_t value)
     }
 }
 
-// FUNCTION: FUNWIN 0x00434580
-void UpdateParticipantSpeedRangeFlags(void)
+/* Origine : 0x00434580 UpdateParticipantSpeedRangeFlags. */
+void ft_app_update_participant_speed_range_flags(void)
 {
     int32_t race_value;
 

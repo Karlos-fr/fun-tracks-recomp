@@ -11,13 +11,13 @@ extern long g_FtGraphicsModeSelection;
 
 /* Initialization moved to the canonical race-world unit. */
 
-// FUNCTION: FUNWIN 0x0041F390
+/* Origine : 0x0041F390 SelectRaceRenderConfiguration. */
 /*
  * Parameters: none.
  * Returns: nothing; publishes the display code, index and active preset address.
  * Indices outside 0..2 leave the active preset address unchanged.
  */
-void SelectRaceRenderConfiguration(void)
+void ft_app_select_race_render_configuration(void)
 {
     long graphics_mode;
     long table_offset;
@@ -44,10 +44,10 @@ void SelectRaceRenderConfiguration(void)
     }
 }
 #define FT_RACE_RENDERER_RESOURCE_HANDLES ((FtAddress32 *)g_FtObservedAbsoluteData_005285E0)
-// FUNCTION: FUNWIN 0x0041F400
+/* Origine : 0x0041F400 ApplyRaceRendererResourceSet. */
 /* Applies 37 existing handles; first 14 calls discard the returned handle.
  * Parameters: none. Returns: nothing. */
-void ApplyRaceRendererResourceSet(void)
+void ft_app_apply_race_renderer_resource_set(void)
 {
     /* Words 0 and 3 are untouched in the original 32-byte descriptor. */
     long command[8];
@@ -104,7 +104,7 @@ void ApplyRaceRendererResourceSet(void)
     command[6] = 0;
     command[7] = 0;
     command[4] = descriptor[1] * pitch + descriptor[0] + (long)(*(FtAddress32 *)(g_FtObservedAbsoluteData_00563BD0 + 0xc)) + 846;
-    (void)SoftwareRendererDispatch20((void *)command,
+    (void)ft_render_software_renderer_dispatch20((void *)command,
         (unsigned long)FT_RACE_RENDERER_RESOURCE_HANDLES[0]);
     descriptor = FT_RESOURCE_DESCRIPTOR;
     command[1] = descriptor[6];
@@ -114,7 +114,7 @@ void ApplyRaceRendererResourceSet(void)
     command[6] = 0;
     command[7] = 0;
     command[4] = descriptor[5] * pitch + descriptor[4] + (long)(*(FtAddress32 *)(g_FtObservedAbsoluteData_00563BD0 + 0xc)) + 846;
-    (void)SoftwareRendererDispatch20((void *)command,
+    (void)ft_render_software_renderer_dispatch20((void *)command,
         (unsigned long)FT_RACE_RENDERER_RESOURCE_HANDLES[1]);
     descriptor = FT_RESOURCE_DESCRIPTOR;
     command[1] = descriptor[10];
@@ -124,7 +124,7 @@ void ApplyRaceRendererResourceSet(void)
     command[6] = 0;
     command[7] = 0;
     command[4] = descriptor[9] * pitch + descriptor[8] + (long)(*(FtAddress32 *)(g_FtObservedAbsoluteData_00563BD0 + 0xc)) + 846;
-    (void)SoftwareRendererDispatch20((void *)command,
+    (void)ft_render_software_renderer_dispatch20((void *)command,
         (unsigned long)FT_RACE_RENDERER_RESOURCE_HANDLES[2]);
     descriptor = FT_RESOURCE_DESCRIPTOR;
     command[1] = descriptor[14];
@@ -134,7 +134,7 @@ void ApplyRaceRendererResourceSet(void)
     command[6] = 0;
     command[7] = 0;
     command[4] = descriptor[13] * pitch + descriptor[12] + (long)(*(FtAddress32 *)(g_FtObservedAbsoluteData_00563BD0 + 0xc)) + 846;
-    (void)SoftwareRendererDispatch20((void *)command,
+    (void)ft_render_software_renderer_dispatch20((void *)command,
         (unsigned long)FT_RACE_RENDERER_RESOURCE_HANDLES[3]);
     descriptor = FT_RESOURCE_DESCRIPTOR;
     command[1] = descriptor[106];
@@ -144,7 +144,7 @@ void ApplyRaceRendererResourceSet(void)
     command[6] = 0;
     command[7] = 0;
     command[4] = descriptor[105] * pitch + descriptor[104] + (long)(*(FtAddress32 *)(g_FtObservedAbsoluteData_00563BD0 + 0xc)) + 846;
-    (void)SoftwareRendererDispatch20((void *)command,
+    (void)ft_render_software_renderer_dispatch20((void *)command,
         (unsigned long)FT_RACE_RENDERER_RESOURCE_HANDLES[4]);
     output = FT_RACE_RENDERER_RESOURCE_HANDLES + 5;
     source_offset = 0;
@@ -157,7 +157,7 @@ void ApplyRaceRendererResourceSet(void)
         command[6] = 0;
         command[7] = 0;
         command[4] = descriptor[17] * pitch + descriptor[16] + (long)(*(FtAddress32 *)(g_FtObservedAbsoluteData_00563BD0 + 0x8)) + 846;
-        (void)SoftwareRendererDispatch20((void *)command,
+        (void)ft_render_software_renderer_dispatch20((void *)command,
             (unsigned long)*output);
         ++output;
         source_offset += 16;
@@ -174,7 +174,7 @@ void ApplyRaceRendererResourceSet(void)
         command[5] = pitch;
         command[4] = descriptor[109] * pitch + descriptor[108] + (long)(*(FtAddress32 *)(g_FtObservedAbsoluteData_00563BD0 + 0xc)) + 846;
         *output =
-            (FtAddress32)SoftwareRendererDispatch20((void *)command, (unsigned long)*output);
+            (FtAddress32)ft_render_software_renderer_dispatch20((void *)command, (unsigned long)*output);
         ++output;
         source_offset += 16;
     } while (source_offset < 48);
@@ -191,7 +191,7 @@ void ApplyRaceRendererResourceSet(void)
             descriptor[132] + (long)g_FtNPanGfxPicData + 846;
         ++row;
         FT_RACE_RENDERER_RESOURCE_HANDLES[(0x00528650 - 0x005285E0) / 4 + row] =
-            (FtAddress32)SoftwareRendererDispatch20((void *)command,
+            (FtAddress32)ft_render_software_renderer_dispatch20((void *)command,
             (unsigned long)FT_RACE_RENDERER_RESOURCE_HANDLES[(0x00528650 - 0x005285E0) / 4 + row]);
     } while (row < 4);
     row = 0;
@@ -212,7 +212,7 @@ void ApplyRaceRendererResourceSet(void)
             command[4] = source_offset + (long)(*(FtAddress32 *)(g_FtObservedAbsoluteData_00563D44 + 0xc)) + 846;
             output = FT_RACE_RENDERER_RESOURCE_HANDLES +
                 (0x00528664 - 0x005285E0) / 4 + row * 4 + column;
-            *output = (FtAddress32)SoftwareRendererDispatch20((void *)command,
+            *output = (FtAddress32)ft_render_software_renderer_dispatch20((void *)command,
                 (unsigned long)*output);
             ++column;
         } while (column < 4);
@@ -300,8 +300,8 @@ void ApplyRaceRendererResourceSet(void)
 #define FT_LEVEL_MESH_DATA g_FtLevelMeshData
 #define FT_PLACEMENT_MESH_RECORD_TABLE g_FtAnimatedObjectCountPointer
 
-// FUNCTION: FUNWIN 0x0041F8E0
-void ResetRaceTimingState(void)
+/* Origine : 0x0041F8E0 ResetRaceTimingState. */
+void ft_app_reset_race_timing_state(void)
 {
     int32_t car_offset;
     int32_t car_index;
@@ -377,7 +377,7 @@ void ResetRaceTimingState(void)
 #define FT_SOUND_HANDLE_FIELD_A 2424
 #define FT_SOUND_HANDLE_FIELD_B 2428
 
-// FUNCTION: FUNWIN 0x0041F9A0
+/* Origine : 0x0041F9A0 InitializeGameAudioAssets. */
 /*
  * Initializes the sound system, loads shared and track sound resources, then
  * prepares per-car engine samples and positional sound handles.
@@ -385,7 +385,7 @@ void ResetRaceTimingState(void)
  * Parameters: none.
  * Returns: nothing.
  */
-void InitializeGameAudioAssets(void)
+void ft_app_initialize_game_audio_assets(void)
 {
     char sound_path[100];
     long coordinate_value;
@@ -402,39 +402,39 @@ void InitializeGameAudioAssets(void)
     FT_SOUND_CONFIG_VALUE_005530D4 = FT_UNKNOWN_VALUE_00527F20;
     FT_SOUND_CONFIG_VALUE_005530D8 = (short)FT_UNKNOWN_VALUE_0054F958;
     FT_SOUND_CONFIG_VALUE_005530D0 = 10;
-    if (InitializeSoundSystem(g_FtObservedAbsoluteData_005530D0) == 0) {
-        DebugLog("Error while initiating sound\n");
+    if (ft_audio_initialize_sound_system(g_FtObservedAbsoluteData_005530D0) == 0) {
+        ft_diag_debug_log("Error while initiating sound\n");
         exit(1);
     }
 
     sprintf(sound_path, "%sSOUND\\ROLL", g_FtString00497270);
-    if (LoadSoundResourceDirectorySlot(sound_path, 0, 0) == 0) {
-        DebugLog("Error while loading sound\n");
+    if (ft_audio_load_sound_resource_directory_slot(sound_path, 0, 0) == 0) {
+        ft_diag_debug_log("Error while loading sound\n");
         exit(1);
     }
     sprintf(sound_path, "%sSOUND\\SKID", g_FtString00497270);
-    if (LoadSoundResourceDirectorySlot(sound_path, 0, 1) == 0) {
-        DebugLog("Error while loading sound\n");
+    if (ft_audio_load_sound_resource_directory_slot(sound_path, 0, 1) == 0) {
+        ft_diag_debug_log("Error while loading sound\n");
         exit(1);
     }
     sprintf(sound_path, "%sSOUND\\COLL", g_FtString00497270);
-    if (LoadSoundResourceDirectorySlot(sound_path, 0, 2) == 0) {
-        DebugLog("Error while loading sound\n");
+    if (ft_audio_load_sound_resource_directory_slot(sound_path, 0, 2) == 0) {
+        ft_diag_debug_log("Error while loading sound\n");
         exit(1);
     }
     sprintf(sound_path, "%sSOUND\\BOOST", g_FtString00497270);
-    if (LoadSoundResourceDirectorySlot(sound_path, 0, 3) == 0) {
-        DebugLog("Error while loading sound\n");
+    if (ft_audio_load_sound_resource_directory_slot(sound_path, 0, 3) == 0) {
+        ft_diag_debug_log("Error while loading sound\n");
         exit(1);
     }
     sprintf(sound_path, "%sSOUND\\DIV", g_FtString00497270);
-    if (LoadSoundResourceDirectorySlot(sound_path, 0, 4) == 0) {
-        DebugLog("Error while loading sound\n");
+    if (ft_audio_load_sound_resource_directory_slot(sound_path, 0, 4) == 0) {
+        ft_diag_debug_log("Error while loading sound\n");
         exit(1);
     }
     sprintf(sound_path, "LEVELS\\%sSOUND", g_FtTrackDirectoryPrefix);
-    if (LoadSoundResourceDirectorySlot(sound_path, 1, 0) == 0) {
-        DebugLog("Error while loading sound\n");
+    if (ft_audio_load_sound_resource_directory_slot(sound_path, 1, 0) == 0) {
+        ft_diag_debug_log("Error while loading sound\n");
         exit(1);
     }
 
@@ -448,8 +448,8 @@ void InitializeGameAudioAssets(void)
                 "%s%s\\SOUND",
                 g_FtCarAssetDirectoryName,
                 g_FtString00494A50[*(long *)(void *)(FT_PARTICIPANT_TABLE_BYTES + name_offset)]);
-            if (LoadSoundResourceDirectorySlot(sound_path, 2, active_car_index) == 0) {
-                DebugLog("Error while loading sound\n");
+            if (ft_audio_load_sound_resource_directory_slot(sound_path, 2, active_car_index) == 0) {
+                ft_diag_debug_log("Error while loading sound\n");
                 exit(1);
             }
 
@@ -458,9 +458,9 @@ void InitializeGameAudioAssets(void)
                 "%s%s\\SOUND\\ENGINE.INF",
                 g_FtCarAssetDirectoryName,
                 g_FtString00494A50[*(long *)(void *)(FT_PARTICIPANT_TABLE_BYTES + name_offset)]);
-            engine_info = LoadFileIntoTrackedAllocation(sound_path);
+            engine_info = ft_file_load_file_into_tracked_allocation(sound_path);
             if (engine_info == 0u) {
-                DebugLog("Error while loading %s\n", sound_path);
+                ft_diag_debug_log("Error while loading %s\n", sound_path);
                 exit(1);
             }
 
@@ -477,16 +477,16 @@ void InitializeGameAudioAssets(void)
                 ++sample_index;
             } while (sample_index < FT_ENGINE_SAMPLE_BYTES);
 
-            ReleaseTrackedAllocation(0, engine_info);
+            ft_platform_release_tracked_allocation(0, engine_info);
             sound_car_offset += FT_CAR_RECORD_STRIDE;
             name_offset += FT_CAR_NAME_STRIDE;
             ++active_car_index;
         } while (g_FtActiveCarCount > active_car_index);
     }
 
-    InitializeDefaultSoundRequest(FT_SOUND_REQUEST_BLOCK);
+    ft_audio_initialize_default_sound_request(FT_SOUND_REQUEST_BLOCK);
     audio_scale = FT_AUDIO_SCALE_0058A438;
-    SetSoundOutputLevel((audio_scale + ((audio_scale + (audio_scale << 6)) * 2)) * 5);
+    ft_audio_set_sound_output_level((audio_scale + ((audio_scale + (audio_scale << 6)) * 2)) * 5);
 
     active_car_index = 0;
     if (g_FtActiveCarCount > 0) {
@@ -494,7 +494,7 @@ void InitializeGameAudioAssets(void)
         /* The for increments preserve the original interleaving with call pushes. */
         for (; g_FtActiveCarCount > active_car_index; car_offset += FT_CAR_RECORD_STRIDE, ++active_car_index) {
             FT_DWORD_AT(g_FtCarStateBase + car_offset + FT_ENGINE_SOUND_HANDLE_A) =
-                StartPositionalSound(
+                ft_sound_start_positional_sound(
                     2,
                     active_car_index,
                     0,
@@ -506,7 +506,7 @@ void InitializeGameAudioAssets(void)
                     (float)(long)FT_QWORD_AT(g_FtCarStateBase + car_offset + 0x50));
 
             FT_DWORD_AT(g_FtCarStateBase + car_offset + FT_ENGINE_SOUND_HANDLE_B) =
-                StartPositionalSound(
+                ft_sound_start_positional_sound(
                     2,
                     active_car_index,
                     1,
@@ -518,11 +518,11 @@ void InitializeGameAudioAssets(void)
                     (float)(long)FT_QWORD_AT(g_FtCarStateBase + car_offset + 0x50));
 
             FT_DWORD_AT(g_FtCarStateBase + car_offset + FT_SOUND_HANDLE_FIELD_A) =
-                StartPositionalSound(0, 0, 0, -1, 0, 5000, 0, 0.0f, 0.0f);
+                ft_sound_start_positional_sound(0, 0, 0, -1, 0, 5000, 0, 0.0f, 0.0f);
             sound_position_y = 0;
             sound_position_x = 0;
             FT_DWORD_AT(g_FtCarStateBase + car_offset + FT_SOUND_HANDLE_FIELD_B) =
-                StartPositionalSound(
+                ft_sound_start_positional_sound(
                     0,
                     0,
                     1,
@@ -536,7 +536,7 @@ void InitializeGameAudioAssets(void)
     }
 
     if (FT_RACE_MODE_VALUE_00553068 == 1) {
-        FT_AUDIO_HANDLE_0058C8A8 = StartPositionalSound(
+        FT_AUDIO_HANDLE_0058C8A8 = ft_sound_start_positional_sound(
             0,
             4,
             4,

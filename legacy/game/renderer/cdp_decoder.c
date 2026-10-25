@@ -3,19 +3,19 @@
 #include "renderer/cdp_decoder.h"
 #include "renderer/cdp_frame_decoder.h"
 
-// FUNCTION: FUNWIN 0x004124A0
-long UploadCdpPalette(const FtCdpDecoder *decoder)
+/* Origine : 0x004124A0 UploadCdpPalette. */
+long ft_gfx_upload_cdp_palette(const FtCdpDecoder *decoder)
 {
-    return GraphicsBackendDispatch30(decoder->file_data + 16);
+    return ft_render_graphics_backend_dispatch30(decoder->file_data + 16);
 }
 
-// FUNCTION: FUNWIN 0x004124C0
+/* Origine : 0x004124C0 InitializeCdpDecoderFromFileData. */
 /*
  * Parameters: decoder holds the address of the loaded CDP file.
  * Returns: 1 for a CDP version 100 header, otherwise 0.
  * The file buffer must contain the header; this routine does not check its size.
  */
-long InitializeCdpDecoderFromFileData(FtCdpDecoder *decoder)
+long ft_gfx_initialize_cdp_decoder_from_file_data(FtCdpDecoder *decoder)
 {
     const FtCdpFileHeader *header;
 
@@ -47,8 +47,8 @@ long InitializeCdpDecoderFromFileData(FtCdpDecoder *decoder)
 
 /* The frame decoder kernel takes the decoder in EAX. */
 // ABI BRIDGE: FUNWIN 0x00412550
-// FUNCTION: FUNWIN 0x00412550
-long DecodeNextCdpFrame(FtCdpDecoder *decoder)
+/* Origine : 0x00412550 DecodeNextCdpFrame. */
+long ft_gfx_decode_next_cdp_frame(FtCdpDecoder *decoder)
 {
     FtCdpDecoder *kernel_decoder;
     long result;

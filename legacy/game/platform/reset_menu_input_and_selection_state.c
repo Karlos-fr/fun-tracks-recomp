@@ -24,8 +24,8 @@
 /* Double view of input rate B (low dword symbol at 0x004BE8A0). */
 #define FT_INPUT_RATE_B g_FtInputRateBField4BE8A0
 
-// FUNCTION: FUNWIN 0x004045C0
-void SetInputCounterAndRateBOnCode6(long unused, unsigned char code)
+/* Origine : 0x004045C0 SetInputCounterAndRateBOnCode6. */
+void ft_sys_set_input_counter_and_rate_b_on_code6(long unused, unsigned char code)
 {
     (void)unused;
     if (code == 6u) {
@@ -34,7 +34,7 @@ void SetInputCounterAndRateBOnCode6(long unused, unsigned char code)
     }
 }
 
-// FUNCTION: FUNWIN 0x004045F0
+/* Origine : 0x004045F0 ReinitializeRuntimeSubsystemsForModeChange. */
 /*
  * Reinitializes window, graphics, input, sound and DirectPlay state when code 6
  * asks for a runtime mode change.
@@ -44,48 +44,48 @@ void SetInputCounterAndRateBOnCode6(long unused, unsigned char code)
  *   code: command byte; only value 6 runs the reinitialization sequence.
  * Returns: nothing.
  */
-void ReinitializeRuntimeSubsystemsForModeChange(
+void ft_sys_reinitialize_runtime_subsystems_for_mode_change(
     long unused,
     unsigned char code)
 {
     FtAddress32 main_window;
 
     (void)unused;
-    ShutdownDirectPlaySession();
+    ft_net_shutdown_direct_play_session();
     if (code != 6) {
         return;
     }
 
     g_FtGraphicsModeSwitchInProgress = 1;
-    SuspendSoundSystem();
-    ShutdownDirectInput();
-    ShutdownGraphicsBackend();
+    ft_audio_suspend_sound_system();
+    ft_platform_shutdown_direct_input();
+    ft_render_shutdown_graphics_backend();
     main_window = g_FtMainWindow;
     DestroyWindow(main_window);
     g_FtFullscreenGraphicsModeEnabled = g_FtFullscreenGraphicsModeEnabled == 0;
-    InitializeGraphicsBackend();
-    ReinitializeDirectInput();
-    ResumeSoundSystem();
+    ft_render_initialize_graphics_backend();
+    ft_platform_reinitialize_direct_input();
+    ft_audio_resume_sound_system();
     g_FtGraphicsModeSwitchInProgress = 0;
 
-    InitializeDirectPlayStateAndOpenConfigurationDialog();
+    ft_net_initialize_direct_play_state_and_open_configuration_dialog();
 
     g_FtGraphicsModeSwitchInProgress = 1;
-    SuspendSoundSystem();
-    ShutdownDirectInput();
-    ShutdownGraphicsBackend();
+    ft_audio_suspend_sound_system();
+    ft_platform_shutdown_direct_input();
+    ft_render_shutdown_graphics_backend();
     main_window = g_FtMainWindow;
     DestroyWindow(main_window);
     g_FtFullscreenGraphicsModeEnabled = g_FtFullscreenGraphicsModeEnabled == 0;
-    InitializeGraphicsBackend();
-    ReinitializeDirectInput();
-    ResumeSoundSystem();
+    ft_render_initialize_graphics_backend();
+    ft_platform_reinitialize_direct_input();
+    ft_audio_resume_sound_system();
     g_FtGraphicsModeSwitchInProgress = 0;
 
     if (g_FtNetworkModeByOffset50F9E4 != 3 && g_FtNetworkModeByOffset50F9E4 != 4) {
         *(unsigned char *)(uintptr_t)(g_FtInputStateByteTableBase + 1) = 1;
     } else {
-        RefreshDirectPlayPlayerList();
+        ft_net_refresh_direct_play_player_list();
         FT_DIRECTPLAY_MODE_SELECTION = 1;
         if (g_FtNetworkModeByOffset50F9E4 != 3) {
             FT_DIRECTPLAY_MODE_SELECTION = 2;
@@ -94,13 +94,13 @@ void ReinitializeRuntimeSubsystemsForModeChange(
     }
 
     g_FtSkipDisplayModePrepassOnce = 1;
-    ConfigureCurrentDisplayMode();
-    GraphicsBackendDispatch30(FT_MENU_GRAPHICS_DISPATCH_ARGUMENT);
-    ResetSessionSelectionState(FT_SESSION_SELECTION_STATE_ADDRESS);
+    ft_gfx_configure_current_display_mode();
+    ft_render_graphics_backend_dispatch30(FT_MENU_GRAPHICS_DISPATCH_ARGUMENT);
+    ft_app_reset_session_selection_state(FT_SESSION_SELECTION_STATE_ADDRESS);
 }
 
-// FUNCTION: FUNWIN 0x00404720
-void ResetInputDefaultsPreservingSelectedFieldsOnCode6(
+/* Origine : 0x00404720 ResetInputDefaultsPreservingSelectedFieldsOnCode6. */
+void ft_sys_reset_input_defaults_preserving_selected_fields_on_code6(
     unsigned long unused,
     unsigned char code)
 {
@@ -113,7 +113,7 @@ void ResetInputDefaultsPreservingSelectedFieldsOnCode6(
         saved_field_07 = g_FtInputConfigPersistentField07;
         saved_field_0b = g_FtInputConfigPersistentField0B;
         saved_field_13 = g_FtInputConfigPersistentField13;
-        InitializeInputDefaults();
+        ft_app_initialize_input_defaults();
         g_FtInputConfigPersistentField07 = saved_field_07;
         g_FtInputConfigPersistentField0B = saved_field_0b;
         g_FtInputConfigPersistentField13 = saved_field_13;
@@ -121,8 +121,8 @@ void ResetInputDefaultsPreservingSelectedFieldsOnCode6(
     }
 }
 
-// FUNCTION: FUNWIN 0x00404770
-void DeleteBundledGhostFilesOnCode6(
+/* Origine : 0x00404770 DeleteBundledGhostFilesOnCode6. */
+void ft_sys_delete_bundled_ghost_files_on_code6(
     unsigned long unused,
     unsigned char code)
 {
@@ -130,20 +130,20 @@ void DeleteBundledGhostFilesOnCode6(
 
     (void)unused;
     if (code == 6) {
-        DeleteFileAndMapResult("GHOSTS\\CAPETHOR.GST");
-        DeleteFileAndMapResult("GHOSTS\\MOOSEJAW.GST");
-        DeleteFileAndMapResult("GHOSTS\\GOLDRUSH.GST");
-        DeleteFileAndMapResult("GHOSTS\\SNAKEISL.GST");
-        DeleteFileAndMapResult("GHOSTS\\YODELPEA.GST");
-        DeleteFileAndMapResult("GHOSTS\\TOKYOBUL.GST");
-        DeleteFileAndMapResult("GHOSTS\\LOSTRUIN.GST");
+        ft_file_delete_file_and_map_result("GHOSTS\\CAPETHOR.GST");
+        ft_file_delete_file_and_map_result("GHOSTS\\MOOSEJAW.GST");
+        ft_file_delete_file_and_map_result("GHOSTS\\GOLDRUSH.GST");
+        ft_file_delete_file_and_map_result("GHOSTS\\SNAKEISL.GST");
+        ft_file_delete_file_and_map_result("GHOSTS\\YODELPEA.GST");
+        ft_file_delete_file_and_map_result("GHOSTS\\TOKYOBUL.GST");
+        ft_file_delete_file_and_map_result("GHOSTS\\LOSTRUIN.GST");
         input_state = (unsigned char *)(uintptr_t)g_FtInputStateByteTableBase;
         input_state[1] = 1;
     }
 }
 
-// FUNCTION: FUNWIN 0x004047E0
-void ResetMenuInputAndSelectionState(void)
+/* Origine : 0x004047E0 ResetMenuInputAndSelectionState. */
+void ft_sys_reset_menu_input_and_selection_state(void)
 {
     int offset;
     int i;

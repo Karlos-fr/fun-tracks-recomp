@@ -25,8 +25,8 @@ extern "C" {
 /* Defined by update_script_player_object_transforms.c (0x00492AE0). */
 extern char g_FtScriptPlayerArenaName[14];
 
-// FUNCTION: FUNWIN 0x0040FF20
-int32_t InitializeScriptPlayerFromLiChunks(
+/* Origine : 0x0040FF20 InitializeScriptPlayerFromLiChunks. */
+int32_t ft_app_initialize_script_player_from_li_chunks(
     FtLiChunkHeader *first_chunk,
     const uint32_t *primary_lookup_table,
     const uint32_t *secondary_lookup_values)
@@ -38,7 +38,7 @@ int32_t InitializeScriptPlayerFromLiChunks(
 
     li00_count = 0;
     g_FtScriptPlayerMemoryArenaIndex =
-        CreateNamedMemoryArena(g_FtScriptPlayerArenaName);
+        ft_platform_create_named_memory_arena(g_FtScriptPlayerArenaName);
     if (g_FtScriptPlayerMemoryArenaIndex == -1) {
         return -1;
     }
@@ -61,17 +61,17 @@ int32_t InitializeScriptPlayerFromLiChunks(
             switch ((long)chunk->tag) {
             case FT_LI00_CHUNK:
                 ++li00_count;
-                UpdateMaximumSixfoldLi00ChunkSize(
+                ft_app_update_maximum_sixfold_li00_chunk_size(
                     (FtAddress32)(uintptr_t)chunk);
                 break;
             case FT_LI01_CHUNK:
-                UpdateMaximumDoubledChunkSize((FtAddress32)(uintptr_t)chunk);
+                ft_app_update_maximum_doubled_chunk_size((FtAddress32)(uintptr_t)chunk);
                 break;
             case FT_LI02_CHUNK:
-                LoadLi02RecordTable(chunk, primary_lookup_table);
+                ft_app_load_li02_record_table(chunk, primary_lookup_table);
                 break;
             case FT_LI03_CHUNK:
-                LoadLi03RecordTable(
+                ft_app_load_li03_record_table(
                     chunk,
                     primary_lookup_table,
                     g_FtLi03SecondaryLookupTable);
@@ -84,25 +84,25 @@ int32_t InitializeScriptPlayerFromLiChunks(
         } while (chunk->tag != FT_LI_CHUNK_END);
     }
 
-    g_FtLi00QuarterScratchBuffer = AllocateNamedMemoryArenaBlock(
+    g_FtLi00QuarterScratchBuffer = ft_platform_allocate_named_memory_arena_block(
         g_FtScriptPlayerMemoryArenaIndex,
         (uint32_t)(g_FtMaxSixfoldLi00ChunkSize / 4));
     if (g_FtLi00QuarterScratchBuffer == 0u) {
         return -1;
     }
-    g_FtLi00ScratchBuffer = AllocateNamedMemoryArenaBlock(
+    g_FtLi00ScratchBuffer = ft_platform_allocate_named_memory_arena_block(
         g_FtScriptPlayerMemoryArenaIndex,
         (uint32_t)g_FtMaxSixfoldLi00ChunkSize);
     if (g_FtLi00ScratchBuffer == 0u) {
         return -1;
     }
-    g_FtLi01ScratchBuffer = AllocateNamedMemoryArenaBlock(
+    g_FtLi01ScratchBuffer = ft_platform_allocate_named_memory_arena_block(
         g_FtScriptPlayerMemoryArenaIndex,
         (uint32_t)g_FtMaxDoubledChunkSizeByOffset4C4C54);
     if (g_FtLi01ScratchBuffer == 0u) {
         return -1;
     }
-    g_FtLi00RecordTable = AllocateNamedMemoryArenaBlock(
+    g_FtLi00RecordTable = ft_platform_allocate_named_memory_arena_block(
         g_FtScriptPlayerMemoryArenaIndex,
         (uint32_t)li00_count * 12u);
     if (g_FtLi00RecordTable == 0u) {
@@ -149,8 +149,8 @@ void BuildLi00RecordTable(FtLiChunkHeader *chunk)
 
 
 
-// FUNCTION: FUNWIN 0x00410130
-void UpdateMaximumSixfoldLi00ChunkSize(FtAddress32 chunk_address)
+/* Origine : 0x00410130 UpdateMaximumSixfoldLi00ChunkSize. */
+void ft_app_update_maximum_sixfold_li00_chunk_size(FtAddress32 chunk_address)
 {
     const FtLi00ChunkHeader *chunk;
     int32_t maximum;
@@ -166,8 +166,8 @@ void UpdateMaximumSixfoldLi00ChunkSize(FtAddress32 chunk_address)
 
 
 
-// FUNCTION: FUNWIN 0x00410150
-void UpdateMaximumDoubledChunkSize(FtAddress32 chunk_address)
+/* Origine : 0x00410150 UpdateMaximumDoubledChunkSize. */
+void ft_app_update_maximum_doubled_chunk_size(FtAddress32 chunk_address)
 {
     const FtChunkHeader *chunk;
     int32_t maximum;
@@ -183,8 +183,8 @@ void UpdateMaximumDoubledChunkSize(FtAddress32 chunk_address)
 
 
 
-// FUNCTION: FUNWIN 0x00410170
-int32_t LoadLi02RecordTable(
+/* Origine : 0x00410170 LoadLi02RecordTable. */
+int32_t ft_app_load_li02_record_table(
     const FtLiChunkHeader *chunk,
     const uint32_t *lookup_table)
 {
@@ -195,7 +195,7 @@ int32_t LoadLi02RecordTable(
 
     source = (const uint16_t *)chunk->payload;
     count = chunk->payload_size / (int32_t)sizeof(FtLi02SourceRecord);
-    g_FtLi02RecordTable = AllocateNamedMemoryArenaBlock(
+    g_FtLi02RecordTable = ft_platform_allocate_named_memory_arena_block(
         g_FtScriptPlayerMemoryArenaIndex,
         (uint32_t)count * sizeof(FtLi02Record));
     if (g_FtLi02RecordTable == 0u) {
@@ -237,8 +237,8 @@ int32_t LoadLi02RecordTable(
 
 
 
-// FUNCTION: FUNWIN 0x00410270
-int32_t LoadLi03RecordTable(
+/* Origine : 0x00410270 LoadLi03RecordTable. */
+int32_t ft_app_load_li03_record_table(
     const FtLiChunkHeader *chunk,
     const uint32_t *primary_lookup_table,
     const uint32_t *secondary_lookup_table)
@@ -249,7 +249,7 @@ int32_t LoadLi03RecordTable(
 
     source = (const uint16_t *)chunk->payload;
     count = chunk->payload_size / (int32_t)sizeof(FtLi03SourceRecord);
-    g_FtLi03RecordTable = AllocateNamedMemoryArenaBlock(
+    g_FtLi03RecordTable = ft_platform_allocate_named_memory_arena_block(
         g_FtScriptPlayerMemoryArenaIndex,
         (uint32_t)count * sizeof(FtLi03Record));
     if (g_FtLi03RecordTable == 0u) {
@@ -284,11 +284,11 @@ int32_t LoadLi03RecordTable(
 }
 
 
-// FUNCTION: FUNWIN 0x00410380
+/* Origine : 0x00410380 BuildSoftwareRenderCommandStreamByIndex. */
 /* Decode LI00 command bytes into an address list and expanded records.
  * The reserved output words are intentionally untouched. Source indices are
  * signed shorts; repeat counts, opcodes and selectors are unsigned bytes. */
-unsigned long BuildSoftwareRenderCommandStreamByIndex(long command_index)
+unsigned long ft_app_build_software_render_command_stream_by_index(long command_index)
 {
     FtRenderCommandSourceRecord *record;
     unsigned long *output;
@@ -469,16 +469,16 @@ unsigned long BuildSoftwareRenderCommandStreamByIndex(long command_index)
 
 
 
-// FUNCTION: FUNWIN 0x00410860
-int32_t ReleaseScriptPlayerMemoryArena(void)
+/* Origine : 0x00410860 ReleaseScriptPlayerMemoryArena. */
+int32_t ft_app_release_script_player_memory_arena(void)
 {
-    return ReleaseNamedMemoryArena(g_FtScriptPlayerMemoryArenaIndex);
+    return ft_platform_release_named_memory_arena(g_FtScriptPlayerMemoryArenaIndex);
 }
 
 
 
-// FUNCTION: FUNWIN 0x00410870
-int32_t InitializeRendererInteractionState(void)
+/* Origine : 0x00410870 InitializeRendererInteractionState. */
+int32_t ft_app_initialize_renderer_interaction_state(void)
 {
     FtRendererResourcePair *resource_pair;
     FtAddress32 default_entry;
@@ -504,16 +504,16 @@ int32_t InitializeRendererInteractionState(void)
     } while (resource_pair < g_FtRendererResourcePairs4C4CB0 + 50);
 
     g_FtInputCounterByOffset4C4E5C = 0;
-    (void)ReadRendererFrameDelta();
-    (void)MoveRendererSelection(0);
-    SnapshotRendererState();
+    (void)ft_app_read_renderer_frame_delta();
+    (void)ft_app_move_renderer_selection(0);
+    ft_app_snapshot_renderer_state();
     g_FtRendererUpdateActiveByOffset4C4E80 = 1;
     return 1;
 }
 
 
 
-// FUNCTION: FUNWIN 0x00410910
+/* Origine : 0x00410910 AdvanceScriptPlayerFrame. */
 /*
  * Advances the active script player by the integer part of the renderer frame
  * delta, updates the fractional remainder and input countdown, then snapshots
@@ -522,14 +522,14 @@ int32_t InitializeRendererInteractionState(void)
  * Parameters: none.
  * Returns: 1 when the frame completed, or -1 when the abort flag was consumed.
  */
-int AdvanceScriptPlayerFrame(void)
+int ft_app_advance_script_player_frame(void)
 {
     long frame_integer;
     void (*script_callback)(void);
 
     g_FtRendererCurrentEntryIndex4C50CC =
         *(long *)(uintptr_t)(g_FtRendererCurrentObject4C5298 + 20);
-    (*(double *)(void *)g_FtObservedAbsoluteData_004C5180) = ReadRendererFrameDelta();
+    (*(double *)(void *)g_FtObservedAbsoluteData_004C5180) = ft_app_read_renderer_frame_delta();
     if (g_FtRendererUpdateActiveByOffset4C4E80 == 0) {
         (*(long *)(void *)g_FtObservedAbsoluteData_004C5336) = 0;
     }
@@ -550,7 +550,7 @@ int AdvanceScriptPlayerFrame(void)
             if (g_FtInputCounterByOffset4C4E5C > 0) {
                 g_FtInputCounterByOffset4C4E5C += -27;
             } else {
-                UpdateAndRenderScriptPlayer();
+                ft_app_update_and_render_script_player();
             }
 
             if (g_FtInputCounterByOffset4C4E5C < 0) {
@@ -567,21 +567,21 @@ int AdvanceScriptPlayerFrame(void)
         return -1;
     }
 
-    ProcessSoundQueueIfEnabled();
+    ft_app_process_sound_queue_if_enabled();
     script_callback =
         *(void (**)(void))(uintptr_t)g_FtRendererCurrentObject4C5298;
     if (script_callback != 0) {
-        SnapshotRendererState();
+        ft_app_snapshot_renderer_state();
         script_callback();
     }
-    SnapshotRendererState();
+    ft_app_snapshot_renderer_state();
     g_FtRendererUpdateActiveByOffset4C4E80 = 0;
     return 1;
 }
 
 
 
-// FUNCTION: FUNWIN 0x00410A30
+/* Origine : 0x00410A30 SubmitScriptPlayerRenderPlacements. */
 /*
  * Walks the current renderer object's script-player entries and submits their
  * placement records, including the selected-entry label and blinking input
@@ -590,7 +590,7 @@ int AdvanceScriptPlayerFrame(void)
  * Parameters: none.
  * Returns: 1 after the placement pass completes.
  */
-long SubmitScriptPlayerRenderPlacements(void)
+long ft_app_submit_script_player_render_placements(void)
 {
     FtRenderPlacementRecord placement_packet;
     long placement_index;
@@ -621,7 +621,7 @@ long SubmitScriptPlayerRenderPlacements(void)
             }
 
             if (FT_ADDRESS_AT(FT_SCRIPT_PLAYER_ENTRY(entry_offset), 12) != 0) {
-                SubmitRenderPlacementRecord(
+                ft_app_submit_render_placement_record(
                     (FtRenderPlacementRecord *)(void *)
                         (FT_ADDRESS_AT(FT_SCRIPT_PLAYER_ENTRY(entry_offset), 12) + placement_index * 24),
                     resource_pair->primary_00);
@@ -635,7 +635,7 @@ long SubmitScriptPlayerRenderPlacements(void)
                     context = resource_pair->primary_00;
                     placement_address = (unsigned char *)
                         (FT_ADDRESS_AT(FT_SCRIPT_PLAYER_ENTRY(entry_offset), 12) + placement_index * 24) + 48;
-                    SubmitRenderPlacementRecord(
+                    ft_app_submit_render_placement_record(
                         (FtRenderPlacementRecord *)(void *)placement_address,
                         context);
                 }
@@ -659,7 +659,7 @@ long SubmitScriptPlayerRenderPlacements(void)
 
                 if (g_FtRendererCurrentEntryIndex4C50CC == entry_index) {
                     if (g_FtRendererMode4C4E58 != 0) {
-                        SubmitRenderPlacementRecord(
+                        ft_app_submit_render_placement_record(
                             (FtRenderPlacementRecord *)(void *)
                                 FT_ADDRESS_AT(FT_SCRIPT_PLAYER_DETAIL(entry_offset), 0),
                             resource_pair->secondary_04);
@@ -691,7 +691,7 @@ long SubmitScriptPlayerRenderPlacements(void)
                     placement_packet.table_index_16 = FT_WORD_AT(FT_SCRIPT_PLAYER_DETAIL(entry_offset), 14);
                 }
 
-                SubmitRenderPlacementRecord(&placement_packet, 0);
+                ft_app_submit_render_placement_record(&placement_packet, 0);
             }
 
             ++resource_pair;
@@ -704,8 +704,8 @@ long SubmitScriptPlayerRenderPlacements(void)
 
 
 
-// FUNCTION: FUNWIN 0x00410C60
-int32_t ReleaseRendererResourcePairTable(void)
+/* Origine : 0x00410C60 ReleaseRendererResourcePairTable. */
+int32_t ft_app_release_renderer_resource_pair_table(void)
 {
     FtRendererResourcePair *pair;
 
@@ -713,10 +713,10 @@ int32_t ReleaseRendererResourcePairTable(void)
     pair = g_FtRendererResourcePairs4C4CB0;
     do {
         if (pair->first != 0) {
-            (void)SoftwareRendererDispatch20(0, pair->first);
+            (void)ft_render_software_renderer_dispatch20(0, pair->first);
         }
         if (pair->second != 0) {
-            (void)SoftwareRendererDispatch20(0, pair->second);
+            (void)ft_render_software_renderer_dispatch20(0, pair->second);
         }
         ++pair;
     } while (pair < g_FtRendererResourcePairs4C4CB0 + 50);
@@ -735,7 +735,7 @@ int32_t SetInputCounterByOffset4C4E5C(int32_t value)
 
 
 
-// FUNCTION: FUNWIN 0x00410CC0
+/* Origine : 0x00410CC0 UpdateAndRenderScriptPlayer. */
 /*
  * Scans the 256 input-state slots used by the script-player menu, dispatches
  * navigation commands and edit-field commits, and refreshes renderer entry
@@ -744,7 +744,7 @@ int32_t SetInputCounterByOffset4C4E5C(int32_t value)
  * Parameters: none.
  * Returns: nothing.
  */
-void UpdateAndRenderScriptPlayer(void)
+void ft_app_update_and_render_script_player(void)
 {
     /* The original initializes a 256-byte local even though it is not read. */
     unsigned char cleared_bytes[256] = {0};
@@ -769,13 +769,13 @@ void UpdateAndRenderScriptPlayer(void)
 
     input_index = 0;
     do {
-        if (ClearInputStateByteIfSet((unsigned char)input_index) == 0) {
+        if (ft_app_clear_input_state_byte_if_set((unsigned char)input_index) == 0) {
             goto next_input_slot;
         }
 
         object_callback = *(FtMenuObjectCallback *)(void *)((unsigned char *)(uintptr_t)(*(unsigned char **)(void *)&g_FtRendererCurrentObject4C5298) + 4);
         if (object_callback != 0) {
-            SnapshotRendererState();
+            ft_app_snapshot_renderer_state();
             if (object_callback(input_index, ((unsigned char *)(uintptr_t)(*(FtAddress32 *)(void *)g_FtObservedAbsoluteData_004C4E54))[input_index]) == 1089) {
                 goto next_input_slot;
             }
@@ -835,7 +835,7 @@ dispatch_input:
         if (FT_WORD_AT(entry, 16) > 0) {
             entry_callback = ((FtMenuEntryCallback *)(uintptr_t)(*(FtAddress32 *)(void *)&g_FtObservedDataBlock_00404A40_004C50DC))[FT_WORD_AT(entry, 16) - 1];
             if (entry_callback != 0) {
-                SnapshotRendererState();
+                ft_app_snapshot_renderer_state();
                 entry_callback(FT_ADDRESS_AT(FT_SCRIPT_PLAYER_ENTRY((g_FtRendererCurrentEntryIndex4C50CC * 8 - g_FtRendererCurrentEntryIndex4C50CC) * 4), 18), (signed char)((unsigned char *)(uintptr_t)(*(FtAddress32 *)(void *)g_FtObservedAbsoluteData_004C4E54))[input_index]);
             }
         }
@@ -858,12 +858,12 @@ dispatch_input:
         switch (command) {
         case -6:
             if (g_FtRendererMode4C4E58 == 0) {
-                MoveRendererSelection(-1);
+                ft_app_move_renderer_selection(-1);
             } else if (g_FtRendererMode4C4E58 == 1) {
                 g_FtRendererMode4C4E58 = 0;
             } else if (g_FtRendererMode4C4E58 == 2) {
                 g_FtRendererMode4C4E58 = 0;
-                MoveRendererSelection(-1);
+                ft_app_move_renderer_selection(-1);
             }
             break;
         case -5:
@@ -1013,16 +1013,16 @@ dispatch_input:
                     strcpy((char *)(uintptr_t)FT_ADDRESS_AT((void *)(uintptr_t)FT_ADDRESS_AT((unsigned char *)(uintptr_t)*entries_field + selected_offset, 22), 4), (char *)((char *)(g_FtObservedAbsoluteData_004C4FC7 + 0x1)));
                     entry = FT_SCRIPT_PLAYER_ENTRY((g_FtRendererCurrentEntryIndex4C50CC * 8 - g_FtRendererCurrentEntryIndex4C50CC) * 4);
                     if (FT_WORD_AT(entry, 16) == -1) {
-                        MoveRendererSelection(-1);
+                        ft_app_move_renderer_selection(-1);
                     } else {
-                        MoveRendererSelection(1);
+                        ft_app_move_renderer_selection(1);
                     }
                 }
             } else {
                 if (FT_WORD_AT(entry, 16) == -1) {
-                    MoveRendererSelection(-1);
+                    ft_app_move_renderer_selection(-1);
                 } else {
-                    MoveRendererSelection(1);
+                    ft_app_move_renderer_selection(1);
                 }
             }
             break;
@@ -1034,16 +1034,16 @@ after_command:
         if ((*(long *)((unsigned char *)g_FtRendererResourcePairsEnd4C4E40 + 0x4)) != g_FtRendererCurrentEntryIndex4C50CC) {
             FT_DWORD_AT((void *)(uintptr_t)(*(unsigned char **)(void *)&g_FtRendererCurrentObject4C5298), 20) =
                 g_FtRendererCurrentEntryIndex4C50CC;
-            BuildRendererEntryResource((*(long *)((unsigned char *)g_FtRendererResourcePairsEnd4C4E40 + 0x4)), 0, 0);
-            BuildRendererEntryResource((*(long *)((unsigned char *)g_FtRendererResourcePairsEnd4C4E40 + 0x4)), 1, 0);
-            BuildRendererEntryResource(g_FtRendererCurrentEntryIndex4C50CC, 0, 1);
-            BuildRendererEntryResource(g_FtRendererCurrentEntryIndex4C50CC, 1, 1);
+            ft_app_build_renderer_entry_resource((*(long *)((unsigned char *)g_FtRendererResourcePairsEnd4C4E40 + 0x4)), 0, 0);
+            ft_app_build_renderer_entry_resource((*(long *)((unsigned char *)g_FtRendererResourcePairsEnd4C4E40 + 0x4)), 1, 0);
+            ft_app_build_renderer_entry_resource(g_FtRendererCurrentEntryIndex4C50CC, 0, 1);
+            ft_app_build_renderer_entry_resource(g_FtRendererCurrentEntryIndex4C50CC, 1, 1);
         }
 
         entry = FT_SCRIPT_PLAYER_ENTRY((g_FtRendererCurrentEntryIndex4C50CC * 8 - g_FtRendererCurrentEntryIndex4C50CC) * 4);
         value_pointer = (long *)(uintptr_t)FT_ADDRESS_AT(entry, 0);
         if (value_pointer != 0 && *value_pointer != previous_value) {
-            BuildRendererEntryResource(g_FtRendererCurrentEntryIndex4C50CC, 1, 1);
+            ft_app_build_renderer_entry_resource(g_FtRendererCurrentEntryIndex4C50CC, 1, 1);
         }
 
 next_input_slot:
@@ -1055,8 +1055,8 @@ next_input_slot:
 
 
 
-// FUNCTION: FUNWIN 0x00411460
-void SnapshotRendererState(void)
+/* Origine : 0x00411460 SnapshotRendererState. */
+void ft_app_snapshot_renderer_state(void)
 {
     int32_t slot;
     FtAddress32 *saved_entry = g_FtRendererSavedEntryBySlot4C52A0;
@@ -1077,8 +1077,8 @@ void SnapshotRendererState(void)
 
 
 
-// FUNCTION: FUNWIN 0x004114D0
-uint8_t ClearInputStateByteIfSet(int16_t state_index)
+/* Origine : 0x004114D0 ClearInputStateByteIfSet. */
+uint8_t ft_app_clear_input_state_byte_if_set(int16_t state_index)
 {
     uint8_t *state;
 
@@ -1093,13 +1093,13 @@ uint8_t ClearInputStateByteIfSet(int16_t state_index)
 
 
 
-// FUNCTION: FUNWIN 0x004114F0
-double ReadRendererFrameDelta(void)
+/* Origine : 0x004114F0 ReadRendererFrameDelta. */
+double ft_app_read_renderer_frame_delta(void)
 {
     double scaled_clock;
     double delta;
 
-    /* Same body as UpdateAndReadClampedApplicationTimeDelta (0x00403DC0). */
+    /* Same body as ft_gfx_update_and_read_clamped_application_time_delta (0x00403DC0). */
     scaled_clock = (double)g_FtApplicationClockMilliseconds * 0.036;
     delta = scaled_clock - g_FtPreviousScaledRendererClock;
     g_FtPreviousScaledRendererClock = scaled_clock;
@@ -1114,22 +1114,22 @@ double ReadRendererFrameDelta(void)
 
 
 
-// FUNCTION: FUNWIN 0x00411570
-int32_t ProcessSoundQueueIfEnabled(void)
+/* Origine : 0x00411570 ProcessSoundQueueIfEnabled. */
+int32_t ft_app_process_sound_queue_if_enabled(void)
 {
     int32_t enabled;
 
     enabled = g_FtSoundQueueEnabledByOffset4C50F4;
     if (enabled != 0) {
-        return ProcessSoundQueue();
+        return ft_audio_process_sound_queue();
     }
     return enabled;
 }
 
 
 
-// FUNCTION: FUNWIN 0x00411580
-int32_t MoveRendererSelection(int16_t direction)
+/* Origine : 0x00411580 MoveRendererSelection. */
+int32_t ft_app_move_renderer_selection(int16_t direction)
 {
     uint8_t *transition_record;
     int32_t compare_slot;
@@ -1202,7 +1202,7 @@ search_next_transition:
             callback = (*(FtRendererTransitionCallback **)(void *)&(*(FtAddress32 *)&g_FtObservedDataBlock_00404A40_004C50DC))
                 [-target - 1];
             if (callback != 0) {
-                SnapshotRendererState();
+                ft_app_snapshot_renderer_state();
                 if (direction < 0) {
                     callback(0, -6);
                 } else {
@@ -1298,11 +1298,11 @@ renderer_state_changed:
     if (object->entry_count_0C > 0) {
         do {
             if (entry_index == g_FtRendererCurrentEntryIndex4C50CC) {
-                BuildRendererEntryResource(entry_index, 0, 1);
-                BuildRendererEntryResource(entry_index, 1, 1);
+                ft_app_build_renderer_entry_resource(entry_index, 0, 1);
+                ft_app_build_renderer_entry_resource(entry_index, 1, 1);
             } else {
-                BuildRendererEntryResource(entry_index, 0, 0);
-                BuildRendererEntryResource(entry_index, 1, 0);
+                ft_app_build_renderer_entry_resource(entry_index, 0, 0);
+                ft_app_build_renderer_entry_resource(entry_index, 1, 0);
             }
             ++entry_index;
             object = (FtRendererObject *)(uintptr_t)g_FtRendererCurrentObject4C5298;
@@ -1313,8 +1313,8 @@ renderer_state_changed:
 }
 
 
-// FUNCTION: FUNWIN 0x004118A0
-void SubmitRenderPlacementRecord(FtRenderPlacementRecord *record, FtAddress32 context)
+/* Origine : 0x004118A0 SubmitRenderPlacementRecord. */
+void ft_app_submit_render_placement_record(FtRenderPlacementRecord *record, FtAddress32 context)
 {
     FtAddress32 saved_context;
 
@@ -1344,13 +1344,13 @@ void SubmitRenderPlacementRecord(FtRenderPlacementRecord *record, FtAddress32 co
     g_FtActiveColorLookupTableByOffset5C80A8 = g_FtColorLookupTableByOffset525E64;
 
     if ((*(int32_t *)(g_FtObservedDataBlock_00404A40_004C50F8 + 0x8)) != 0) {
-        RenderLftText(
+        ft_render_lft_text(
             record->secondary_0e,
             ((FtAddress32 *)(uint32_t)(*(FtAddress32 *)g_FtObservedDataBlock_00404A40_004C50F8))[record->table_index_16],
             ((int32_t)record->x1_12 * (*(int32_t *)g_FtObservedDataBlock_00404A40_004C50D0)) / 3200 + ((*(int32_t *)(g_FtObservedDataBlock_00404A40_004C50F8 + 0x4)) * (*(int32_t *)g_FtObservedDataBlock_00404A40_004C50D0)) / 2,
             ((int32_t)record->y1_14 * (*(int32_t *)(g_FtObservedDataBlock_00404A40_004C50D0 + 0x4))) / 2400 + ((*(int32_t *)(g_FtObservedDataBlock_00404A40_004C50D0 + 0x4)) * (*(int32_t *)(g_FtObservedDataBlock_00404A40_004C50F8 + 0x4))) / 2);
     } else {
-        RenderLftText(
+        ft_render_lft_text(
             record->secondary_0e,
             ((FtAddress32 *)(uint32_t)(*(FtAddress32 *)g_FtObservedDataBlock_00404A40_004C50F8))[record->table_index_16],
             (int32_t)record->x1_12 + ((*(int32_t *)(g_FtObservedDataBlock_00404A40_004C50F8 + 0x4)) * (*(int32_t *)g_FtObservedDataBlock_00404A40_004C50D0)) / 2,
@@ -1372,13 +1372,13 @@ int32_t DrawSoftwareResourceAtPixelPositionByOffset411A50(
 
     position.x_00 = x << 8;
     position.y_04 = y << 8;
-    return SoftwareRendererDispatch1C(resource, &position, NULL);
+    return ft_render_software_renderer_dispatch1c(resource, &position, NULL);
 }
 
 
 
-// FUNCTION: FUNWIN 0x00411A80
-int32_t BuildRendererEntryResource(
+/* Origine : 0x00411A80 BuildRendererEntryResource. */
+int32_t ft_app_build_renderer_entry_resource(
     int32_t entry_index,
     int32_t use_secondary_resource,
     int32_t is_current_entry)
@@ -1437,7 +1437,7 @@ int32_t BuildRendererEntryResource(
         variants_address = FT_U32(FT_U32(entry_table_slot_address) + entry_byte_offset + 0x0c);
         (*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110).payload_10 = FT_U32(variants_address + record_byte_offset);
         g_FtRendererResourcePairs4C4CB0[entry_index].first =
-            (FtAddress32)SoftwareRendererDispatch20(
+            (FtAddress32)ft_render_software_renderer_dispatch20(
                 (uint32_t)&(*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110),
                 g_FtRendererResourcePairs4C4CB0[entry_index].first);
         return 1;
@@ -1467,7 +1467,7 @@ int32_t BuildRendererEntryResource(
         variants_address = FT_U32(FT_U32(entry_table_slot_address) + entry_byte_offset + 0x0c);
         (*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110).payload_10 = FT_U32(variants_address + record_byte_offset + 0x30);
         g_FtRendererResourcePairs4C4CB0[entry_index].second =
-            (FtAddress32)SoftwareRendererDispatch20(
+            (FtAddress32)ft_render_software_renderer_dispatch20(
                 (uint32_t)&(*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110),
                 g_FtRendererResourcePairs4C4CB0[entry_index].second);
         return 1;
@@ -1509,7 +1509,7 @@ int32_t BuildRendererEntryResource(
         final_record = FT_U32(final_chain);
         (*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110).payload_10 = FT_U32(final_record);
         g_FtRendererResourcePairs4C4CB0[entry_index].second =
-            (FtAddress32)SoftwareRendererDispatch20(
+            (FtAddress32)ft_render_software_renderer_dispatch20(
                 (uint32_t)&(*(FtSoftwareResourceDescriptor *)g_FtObservedDescriptorBlock_004C5110),
                 g_FtRendererResourcePairs4C4CB0[entry_index].second);
     }

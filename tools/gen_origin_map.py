@@ -33,9 +33,19 @@ def entries() -> list[tuple[str, str, str, str, str]]:
             marker = MARKER.search(line)
             if not origin and not marker:
                 continue
-            for following in lines[index + 1:index + 4]:
-                if following.strip().startswith(("//", "/*", "*")) or not following.strip():
+            in_comment = False
+            for following in lines[index + 1:index + 60]:
+                stripped = following.strip()
+                if in_comment:
+                    in_comment = "*/" not in stripped
                     continue
+                if stripped.startswith("/*"):
+                    in_comment = "*/" not in stripped
+                    continue
+                if not stripped or stripped.startswith(("//", "#", "*")):
+                    continue
+                if MARKER.search(following) or ORIGIN.search(following):
+                    break
                 definition = DEFINITION.match(following)
                 if definition and not following.lstrip().startswith(("extern", "return", "#")):
                     current = definition.group(1)

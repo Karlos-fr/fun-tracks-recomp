@@ -32,38 +32,38 @@ long g_FtRegisteredMemoryResourcesInitialized[1] = { 0 };
 // GLOBAL: FUNWIN 0x005C5458
 FtAddress32 g_FtDebugLogStream;
 
-// FUNCTION: FUNWIN 0x0045B620
+/* Origine : 0x0045B620 PublishBuildInformation. */
 /*
  * Print the development-system banner and copyright notice through CRT printf.
  * Parameters: none.
  * Returns: zero.
  */
-int PublishBuildInformation(void)
+int ft_diag_publish_build_information(void)
 {
     (void)printf("\nLisa 2 Development System, %s\n", g_FtBuildCompilationLabel);
     (void)printf("Copyright (c) UDS, 1995-1996\n\n");
     return 0;
 }
 
-// FUNCTION: FUNWIN 0x0045B650
+/* Origine : 0x0045B650 SetDebugLogFileName. */
 /*
  * Copy the file name into the journal's 256-byte storage, including its terminator.
  * Parameters:
  *   file_name: terminated string that fits in the destination.
  * Returns: nothing.
  */
-void SetDebugLogFileName(const char *file_name)
+void ft_diag_set_debug_log_file_name(const char *file_name)
 {
     strcpy(g_FtDefaultDebugLogFileName, file_name);
 }
 
-// FUNCTION: FUNWIN 0x0045B680
+/* Origine : 0x0045B680 InitializeDebugLog. */
 /*
  * Enable logging and open its file in binary-write mode if file output is enabled.
  * Parameters: none.
  * Returns: one on success, zero if the requested file cannot be opened.
  */
-int InitializeDebugLog(void)
+int ft_diag_initialize_debug_log(void)
 {
     g_FtDebugLogSwitches.enabled = 1;
     g_FtDebugLogStream = 0;
@@ -76,13 +76,13 @@ int InitializeDebugLog(void)
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x0045B6C0
+/* Origine : 0x0045B6C0 ShutdownDebugLog. */
 /*
  * Disable logging and close a nonzero stream. The stored stream is not cleared.
  * Parameters: none.
  * Returns: one if no close failed, zero on a CRT close error.
  */
-int ShutdownDebugLog(void)
+int ft_diag_shutdown_debug_log(void)
 {
     g_FtDebugLogSwitches.enabled = 0;
     if (g_FtDebugLogStream != 0 && fclose((FILE *)g_FtDebugLogStream) != 0) {
@@ -91,7 +91,7 @@ int ShutdownDebugLog(void)
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x0045B6F0
+/* Origine : 0x0045B6F0 DebugLog. */
 /*
  * Format a diagnostic message and write/flush each enabled output.
  * Parameters:
@@ -99,7 +99,7 @@ int ShutdownDebugLog(void)
  *   ...: arguments matching the format.
  * Returns: zero if logging is disabled or file opening fails; otherwise one.
  */
-int DebugLog(const char *format, ...)
+int ft_diag_debug_log(const char *format, ...)
 {
     char message[200];
     va_list arguments;

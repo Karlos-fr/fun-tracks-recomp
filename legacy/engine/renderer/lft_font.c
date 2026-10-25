@@ -50,14 +50,14 @@ int32_t g_FtLftFontSubsystemInitialized4BA6BC = 0;
 #define FT_LFT_METRIC_SCALE g_FtLftFontMetricScale
 #define FT_LFT_FIXED_TO_INTEGER_SCALE g_FtLftFontFixedPointToIntegerScale
 
-// FUNCTION: FUNWIN 0x004562B0
+/* Origine : 0x004562B0 InitializeLftFontSystem. */
 /*
  * Initializes the LFT font subsystem and clears all 30 font slots.
  *
  * Parameters: none.
  * Returns: 1 on initialization, or 1010 when it was already initialized.
  */
-int32_t InitializeLftFontSystem(void)
+int32_t ft_render_initialize_lft_font_system(void)
 {
     FtLftFontSlotInitialization *slot;
     int32_t one;
@@ -70,13 +70,13 @@ int32_t InitializeLftFontSystem(void)
     one = 1;
     zero = 0;
     FT_LFT_FONT_SUBSYSTEM_INITIALIZED = one;
-    FT_LFT_FONT_REGISTRY_HANDLE = AcquireRegisteredMemoryResourceHandle();
+    FT_LFT_FONT_REGISTRY_HANDLE = ft_platform_acquire_registered_memory_resource_handle();
     FT_LFT_FONT_CLEANUP_NAME =
         (FtAddress32)(uintptr_t)"fontExit()";
     FT_LFT_FONT_CLEANUP_CALLBACK =
-        (FtCodePtr32)(uintptr_t)ShutdownLftFontSystem;
+        (FtCodePtr32)(uintptr_t)ft_render_shutdown_lft_font_system;
     FT_LFT_FONT_CLEANUP_CONTEXT = zero;
-    (void)RegisterLftFontCleanupResourceFlag10000(
+    (void)ft_platform_register_lft_font_cleanup_resource_flag10000(
         (uint32_t)FT_LFT_FONT_REGISTRY_HANDLE);
 
     slot = (FtLftFontSlotInitialization *)FT_LFT_FONT_SLOTS_BEGIN;
@@ -93,14 +93,14 @@ int32_t InitializeLftFontSystem(void)
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x00456340
+/* Origine : 0x00456340 ShutdownLftFontSystem. */
 /*
  * Releases registered LFT font resources and loaded font slots.
  *
  * Parameters: none.
  * Returns: 1 on shutdown, or 1020 when the subsystem was not initialized.
  */
-int32_t ShutdownLftFontSystem(void)
+int32_t ft_render_shutdown_lft_font_system(void)
 {
     int32_t font_index;
     int32_t *loaded;
@@ -109,14 +109,14 @@ int32_t ShutdownLftFontSystem(void)
         return FT_LFT_FONT_NOT_INITIALIZED;
     }
 
-    (void)DeactivateRegisteredMemoryResourcesByOwner(
+    (void)ft_platform_deactivate_registered_memory_resources_by_owner(
         (uint32_t)FT_LFT_FONT_REGISTRY_HANDLE);
     font_index = 0;
     loaded = FT_LFT_FONT_SLOTS_BEGIN;
     FT_LFT_FONT_SUBSYSTEM_INITIALIZED = font_index;
     do {
         if (*loaded == 1) {
-            (void)ReleaseLftFont(font_index);
+            (void)ft_render_release_lft_font(font_index);
         }
         loaded = (int32_t *)((uint8_t *)loaded + FT_LFT_FONT_SLOT_SIZE);
         ++font_index;
@@ -126,7 +126,7 @@ int32_t ShutdownLftFontSystem(void)
 }
 
 
-// FUNCTION: FUNWIN 0x004563A0
+/* Origine : 0x004563A0 RegisterLftFontData. */
 /*
  * Registers a memory-backed LFT font and creates glyph renderer resources.
  *
@@ -135,7 +135,7 @@ int32_t ShutdownLftFontSystem(void)
  *   option: unused option value preserved from the original call shape.
  * Returns: font slot index, or -1 on validation/slot failure.
  */
-int32_t RegisterLftFontData(FtAddress32 font_data, int32_t option)
+int32_t ft_render_register_lft_font_data(FtAddress32 font_data, int32_t option)
 {
     int slot_index;
     int slot_offset;
@@ -148,7 +148,7 @@ int32_t RegisterLftFontData(FtAddress32 font_data, int32_t option)
 
     (void)option;
     if (FT_LFT_FONT_SUBSYSTEM_INITIALIZED == 0) {
-        InitializeLftFontSystem();
+        ft_render_initialize_lft_font_system();
     }
 
     if (memcmp((const void *)(uintptr_t)font_data, FT_LFT_FONT_MAGIC, 4) != 0) {
@@ -207,7 +207,7 @@ int32_t RegisterLftFontData(FtAddress32 font_data, int32_t option)
             descriptor.field_18 = 0;
             descriptor.field_1c = 0;
             FT_LFT_SLOT_AT_OFFSET->glyph_resource[glyph_index] =
-                (FtAddress32)SoftwareRendererDispatch20(
+                (FtAddress32)ft_render_software_renderer_dispatch20(
                     (uint32_t)(uintptr_t)&descriptor,
                     0);
         }
@@ -218,33 +218,33 @@ int32_t RegisterLftFontData(FtAddress32 font_data, int32_t option)
     return saved_index;
 }
 
-// FUNCTION: FUNWIN 0x00456550
+/* Origine : 0x00456550 LoadLftFont. */
 /*
  * Loads an LFT font file, registers it, then releases the temporary buffer.
  *
  * Parameters:
  *   file_name: path to the LFT font file.
- *   option: option passed to RegisterLftFontData.
+ *   option: option passed to ft_render_register_lft_font_data.
  * Returns: registered font slot, or -1 when loading fails.
  */
-int32_t LoadLftFont(const char *file_name, int32_t option)
+int32_t ft_render_load_lft_font(const char *file_name, int32_t option)
 {
     FtAddress32 font_data;
     int32_t font_handle;
 
-    font_data = LoadFileIntoTrackedAllocation(file_name);
+    font_data = ft_file_load_file_into_tracked_allocation(file_name);
     if (font_data == 0u) {
         FT_LAST_DIAGNOSTIC_LINE = 1000;
         return -1;
     }
 
-    font_handle = RegisterLftFontData(font_data, option);
-    ReleaseTrackedAllocation(0u, font_data);
+    font_handle = ft_render_register_lft_font_data(font_data, option);
+    ft_platform_release_tracked_allocation(0u, font_data);
     return font_handle;
 }
 
 
-// FUNCTION: FUNWIN 0x004565A0
+/* Origine : 0x004565A0 ReleaseLftFont. */
 /*
  * Releases all active glyph renderer resources for one LFT font slot.
  *
@@ -252,7 +252,7 @@ int32_t LoadLftFont(const char *file_name, int32_t option)
  *   font_index: index of the font slot to release.
  * Returns: 1.
  */
-int32_t ReleaseLftFont(int32_t font_index)
+int32_t ft_render_release_lft_font(int32_t font_index)
 {
     int32_t glyph_index;
     int32_t font_byte_offset;
@@ -273,7 +273,7 @@ int32_t ReleaseLftFont(int32_t font_index)
             resource_index *= 5;
             resource_index <<= 4;
             resource_index += glyph_index;
-            (void)SoftwareRendererDispatch20(
+            (void)ft_render_software_renderer_dispatch20(
                 0,
                 ((FtAddress32 *)((unsigned char *)&g_FtLftFontSlotLoadedByOffset5C80B0 + 0x100))[resource_index]);
         }
@@ -283,7 +283,7 @@ int32_t ReleaseLftFont(int32_t font_index)
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x00456600
+/* Origine : 0x00456600 MeasureLftTextWidth. */
 /*
  * Measures the display width of an LFT string for one font slot.
  *
@@ -294,7 +294,7 @@ int32_t ReleaseLftFont(int32_t font_index)
  */
 
 
-long MeasureLftTextWidth(const char *text, long font_slot)
+long ft_render_measure_lft_text_width(const char *text, long font_slot)
 {
     long width;
     long character_index;
@@ -345,7 +345,7 @@ long MeasureLftTextWidth(const char *text, long font_slot)
 }
 
 
-// FUNCTION: FUNWIN 0x00456790
+/* Origine : 0x00456790 RenderLftText. */
 /*
  * Draws an LFT string through the software renderer and advances per glyph.
  *
@@ -356,7 +356,7 @@ long MeasureLftTextWidth(const char *text, long font_slot)
  *   y: screen y coordinate.
  * Returns: 1 on draw, 2 for a disabled field case, or 1040 for an invalid slot.
  */
-long RenderLftText(
+long ft_render_lft_text(
     const char *text,
     long font_slot,
     long x,
@@ -428,7 +428,7 @@ long RenderLftText(
                 }
                 position[0] = (x + glyph_offset) << 8;
                 position[1] = y << 8;
-                SoftwareRendererDispatch1C(
+                ft_render_software_renderer_dispatch1c(
                     FT_LFT_RENDER_SLOTS[font_slot].glyph_resources[glyph_index - FT_LFT_SPACE_CHARACTER],
                     position,
                     NULL);
@@ -477,7 +477,7 @@ long RenderLftText(
                 /* Recomp (étape 3) : multiplications, x et y pouvant être négatifs. */
                 position[0] = x * 256;
                 position[1] = y * 256;
-                SoftwareRendererDispatch1C(
+                ft_render_software_renderer_dispatch1c(
                     FT_LFT_RENDER_SLOTS[font_slot].glyph_resources[glyph_index - FT_LFT_SPACE_CHARACTER],
                     position,
                     NULL);

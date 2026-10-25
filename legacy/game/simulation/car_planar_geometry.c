@@ -5,14 +5,14 @@
 #include "simulation/car_planar_geometry.h"
 
 
-// FUNCTION: FUNWIN 0x0040FE20
+/* Origine : 0x0040FE20 TransformCarPlanarPoints. */
 /*
  * Parameters:
  *   motion: heading, planar position, local points and both output outlines.
  *   scale: factor applied to rotated offsets for the second outline.
  * Returns: nothing.
  */
-void TransformCarPlanarPoints(FtCarPlanarTransformPartial *motion, double scale)
+void ft_sim_transform_car_planar_points(FtCarPlanarTransformPartial *motion, double scale)
 {
     double position_x;
     double position_y;
@@ -44,8 +44,8 @@ void TransformCarPlanarPoints(FtCarPlanarTransformPartial *motion, double scale)
 // GLOBAL: FUNWIN 0x00479398
 const double g_FtZeroDoubleConstant = 0.0;
 
-// FUNCTION: FUNWIN 0x0040FEE0
-int32_t CompareDoubleToZero(double value)
+/* Origine : 0x0040FEE0 CompareDoubleToZero. */
+int32_t ft_sim_compare_double_to_zero(double value)
 {
     if (value < g_FtZeroDoubleConstant) {
         return -1;

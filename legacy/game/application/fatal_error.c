@@ -5,10 +5,10 @@
  */
 #include "application/fatal_error.h"
 
-// FUNCTION: FUNWIN 0x00446690
+/* Origine : 0x00446690 FatalOutOfMemory. */
 /* Parameters: none. Returns: nothing; requests process termination. */
-void FatalOutOfMemory(void)
+void ft_app_fatal_out_of_memory(void)
 {
-    DebugLog("Out of memory, please refer to the manual!\n");
+    ft_diag_debug_log("Out of memory, please refer to the manual!\n");
     exit(1);
 }

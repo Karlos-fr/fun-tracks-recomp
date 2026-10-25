@@ -35,7 +35,7 @@ typedef struct FtRasterSampleEdgeBuffer {
 // EAX=first_delta, EBX=second_delta, ECX=source; EBX is preserved by the
 // wrapper, the caller cleans the three stack arguments, and there is no return
 // value.
-void ConfigureSoftwareRasterizerSampling(
+void ft_render_configure_software_rasterizer_sampling(
     int32_t first_delta,
     int32_t second_delta,
     FtAddress32 source);
@@ -47,7 +47,7 @@ void ConfigureSoftwareRasterizerSampling(
  *   stack; EBX, ESI, and EDI are preserved. The register kernel has no
  *   separate C return value.
  */
-void DrawSoftwareRasterizerBlendedSampleSpan(
+void ft_render_draw_software_rasterizer_blended_sample_span(
     FtAddress32 destination,
     int32_t pixel_count,
     uint32_t sampling_accumulator,
@@ -60,18 +60,18 @@ void DrawSoftwareRasterizerBlendedSampleSpan(
  *   EBX = source_coordinate. The caller cleans the stack; EBX, ESI, and EDI
  *   are preserved. The register kernel has no separate C return value.
  */
-void DrawSoftwareRasterizerSampleSpan(
+void ft_render_draw_software_rasterizer_sample_span(
     FtAddress32 destination,
     int32_t pixel_count,
     uint32_t sampling_accumulator,
     uint32_t source_coordinate);
 
 void InitializeRendererScratchBuffersByOffset51AA5C(void);
-void RasterizeSoftwareSampleTriangle(
+void ft_render_rasterize_software_sample_triangle(
     const FtRasterSampleTriangle *triangle);
-void RasterizeClippedSoftwareSampleTriangle(
+void ft_render_rasterize_clipped_software_sample_triangle(
     const FtRasterSampleTriangle *triangle);
-int32_t ComputeRasterSampleEdgeSlopeQ8(
+int32_t ft_render_compute_raster_sample_edge_slope_q8(
     int32_t x0,
     int32_t y0,
     int32_t x1,
@@ -144,8 +144,8 @@ extern int32_t g_FtRendererMirrorViewportLeft;
 extern uint32_t g_FtRendererMirrorPitch;
 extern FtAddress32 g_FtRendererMirrorBuffer;
 
-extern FtAddress32 AllocateMemoryIfNonzero(uint32_t size);
-extern void FreeMemoryIfNonzero(FtAddress32 allocation);
+extern FtAddress32 ft_render_allocate_memory_if_nonzero(uint32_t size);
+extern void ft_render_free_memory_if_nonzero(FtAddress32 allocation);
 
 extern unsigned char g_FtRasterizerSampleCarryByOffset4BAEF4;
 extern unsigned long g_FtRasterizerSampleStepByOffset4BAEF8;

@@ -1,5 +1,5 @@
-/* ProcessActiveCarEffectSet2 (0x004338D0). Original file: pool
- * 0x0047A3C0-0x0047A3E7; ProcessActiveCarEffectSet3 repeats 1024 (0x0047A3C8
+/* ft_sim_process_active_car_effect_set2 (0x004338D0). Original file: pool
+ * 0x0047A3C0-0x0047A3E7; ft_sim_process_active_car_effect_set3 repeats 1024 (0x0047A3C8
  * here, 0x0047A400 there).
  */
 #include "simulation/process_active_car_effect_set2.h"
@@ -24,7 +24,7 @@ static __inline void FtProjectSurfaceEffectOffset(
     *offset_z = projection_distance;
 }
 
-// FUNCTION: FUNWIN 0x004338D0
+/* Origine : 0x004338D0 ProcessActiveCarEffectSet2. */
 /*
  * Emits four dynamic type-1 effects around the active car when its current
  * surface state is accepted by the classification table.
@@ -32,7 +32,7 @@ static __inline void FtProjectSurfaceEffectOffset(
  * Parameters: none.
  * Returns: nothing.
  */
-void ProcessActiveCarEffectSet2(void)
+void ft_sim_process_active_car_effect_set2(void)
 {
     FtEffectSet2CarPartial *car;
     long state;
@@ -93,7 +93,7 @@ void ProcessActiveCarEffectSet2(void)
     g_FtDynamicEffectCommand[14] = (long)(void *)&g_FtActiveCarSurfaceEffectResourceAnchor;
     g_FtDynamicEffectCommand[22] = 40;
 
-    InsertDynamicWorldObject(g_FtDynamicEffectCommand);
+    ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
     car = &FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_CARS_4338D0[g_FtActiveRaceParticipantIndex];
     /* Effect 2: retain this repeated block in original order. */
     FtProjectSurfaceEffectOffset(car, &lateral_x, &lateral_z);
@@ -125,7 +125,7 @@ void ProcessActiveCarEffectSet2(void)
     g_FtDynamicEffectCommand[14] = (long)(void *)&g_FtActiveCarSurfaceEffectResourceAnchor;
     g_FtDynamicEffectCommand[22] = 40;
     g_FtDynamicEffectCommand[21] = 0;
-    InsertDynamicWorldObject(g_FtDynamicEffectCommand);
+    ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
     car = &FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_CARS_4338D0[g_FtActiveRaceParticipantIndex];
     /* Effect 3: retain this repeated block in original order. */
     FtProjectSurfaceEffectOffset(car, &lateral_x, &lateral_z);
@@ -156,7 +156,7 @@ void ProcessActiveCarEffectSet2(void)
     g_FtDynamicEffectCommand[14] = (long)(void *)&g_FtActiveCarSurfaceEffectResourceAnchor;
     g_FtDynamicEffectCommand[22] = 40;
     g_FtDynamicEffectCommand[21] = 0;
-    InsertDynamicWorldObject(g_FtDynamicEffectCommand);
+    ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
     car = &FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_CARS_4338D0[g_FtActiveRaceParticipantIndex];
     /* Effect 4: retain this repeated block in original order. */
     FtProjectSurfaceEffectOffset(car, &lateral_x, &lateral_z);
@@ -187,5 +187,5 @@ void ProcessActiveCarEffectSet2(void)
     g_FtDynamicEffectCommand[14] = (long)(void *)&g_FtActiveCarSurfaceEffectResourceAnchor;
     g_FtDynamicEffectCommand[22] = 40;
     g_FtDynamicEffectCommand[21] = 0;
-    InsertDynamicWorldObject(g_FtDynamicEffectCommand);
+    ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
 }

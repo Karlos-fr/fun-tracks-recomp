@@ -22,7 +22,7 @@ extern long g_FtObservedAbsoluteData_004BE734;
 
 extern long g_FtObservedAbsoluteData_004BE814;
 
-// FUNCTION: FUNWIN 0x0040C930
+/* Origine : 0x0040C930 InitializeMenuCanadaSceneResources. */
 /*
  * Loads the default front-end resources, prepares Canada texture/shadow lookup
  * data and initializes the menu car object records.
@@ -30,7 +30,7 @@ extern long g_FtObservedAbsoluteData_004BE814;
  * Parameters: none.
  * Returns: nothing.
  */
-void InitializeMenuCanadaSceneResources(void)
+void ft_app_initialize_menu_canada_scene_resources(void)
 {
     unsigned long *fill;
     long fill_count;
@@ -51,27 +51,27 @@ void InitializeMenuCanadaSceneResources(void)
         --fill_count;
     } while (fill_count != 0);
 
-    text_width = MeasureLftTextWidth(
+    text_width = ft_render_measure_lft_text_width(
         ((const char * *)((unsigned char *)&g_FtMenuTextsByLanguage + 0xb8))[(*(long *)(g_FtObservedAbsoluteData_004BE5F4 + 0x18)) * 50],
         g_FtSystemFontHandles[7]);
-    RenderLftText(
+    ft_render_lft_text(
         ((const char * *)((unsigned char *)&g_FtMenuTextsByLanguage + 0xb8))[(*(long *)(g_FtObservedAbsoluteData_004BE5F4 + 0x18)) * 50],
         g_FtSystemFontHandles[7],
         160 - text_width / 2,
         94);
 
-    PresentSoftwareFramebuffer();
-    GraphicsBackendDispatch30((*(FtAddress32 *)(g_FtObservedAbsoluteData_004BE5A8 + 0x8)));
+    ft_gfx_present_software_framebuffer();
+    ft_render_graphics_backend_dispatch30((*(FtAddress32 *)(g_FtObservedAbsoluteData_004BE5A8 + 0x8)));
 
     g_FtCanadaTextureLoadBuffer =
         (FtAddress32)(uintptr_t)operator new(1966079);
     g_FtCanadaShadowWorkspaceAllocation =
         (FtAddress32)(uintptr_t)operator new(196607);
 
-    g_FtRenderSequenceRecordTableByteSize = GetFileSizeByPath("baltazar\\data\\default.psq");
+    g_FtRenderSequenceRecordTableByteSize = ft_file_get_file_size_by_path("baltazar\\data\\default.psq");
     g_FtRenderSequenceRecordTable = (FtAddress32)(uintptr_t)operator new(
         (unsigned long)((g_FtRenderSequenceRecordTableByteSize / 4) * 4));
-    ReadExactFileSliceAtOffset(
+    ft_file_read_exact_file_slice_at_offset(
         "baltazar\\data\\default.psq",
         (void *)(uintptr_t)g_FtRenderSequenceRecordTable,
         (unsigned long)g_FtRenderSequenceRecordTableByteSize,
@@ -79,56 +79,56 @@ void InitializeMenuCanadaSceneResources(void)
     g_FtRenderSequenceRecordIndex = 0;
     g_FtRenderSequenceFrameIndex = 0;
 
-    (g_FtObservedAbsoluteData_004BE734) = GetFileSizeByPath("baltazar\\data\\test.pfm");
+    (g_FtObservedAbsoluteData_004BE734) = ft_file_get_file_size_by_path("baltazar\\data\\test.pfm");
     (*(FtAddress32 *)(g_FtObservedAbsoluteData_004BE5F4 + 0x4)) = (FtAddress32)(uintptr_t)operator new(
         (unsigned long)(((g_FtObservedAbsoluteData_004BE734) / 4) * 4 + 4));
-    ReadExactFileSliceAtOffset(
+    ft_file_read_exact_file_slice_at_offset(
         "baltazar\\data\\test.pfm",
         (void *)(uintptr_t)(*(FtAddress32 *)(g_FtObservedAbsoluteData_004BE5F4 + 0x4)),
         (unsigned long)(g_FtObservedAbsoluteData_004BE734),
         0);
 
-    LoadCanadaTextureFilesIntoPageTable();
-    LoadCanadaShadowDataAndBuildShadeTable();
-    InitializeScriptPlayerFromLiChunks(
+    ft_app_load_canada_texture_files_into_page_table();
+    ft_app_load_canada_shadow_data_and_build_shade_table();
+    ft_app_initialize_script_player_from_li_chunks(
         (void *)(uintptr_t)(*(FtAddress32 *)(g_FtObservedAbsoluteData_004BE5F4 + 0x4)),
         g_FtCanadaTexturePageTableAnchor,
         g_FtCanadaShadowTables);
 
     FT_MENU_PREVIEW_PHASE = 0.0;
 
-    g_FtMenuCarPlacementFileSize = GetFileSizeByPath("baltazar\\data\\menucar.plc");
+    g_FtMenuCarPlacementFileSize = ft_file_get_file_size_by_path("baltazar\\data\\menucar.plc");
     (*(FtAddress32 *)(g_FtObservedAbsoluteData_004BE5F4 + 0x10)) = (FtAddress32)(uintptr_t)operator new(
         (unsigned long)((g_FtMenuCarPlacementFileSize / 4) * 4 + 4));
-    ReadExactFileSliceAtOffset(
+    ft_file_read_exact_file_slice_at_offset(
         "baltazar\\data\\menucar.plc",
         (void *)(uintptr_t)(*(FtAddress32 *)(g_FtObservedAbsoluteData_004BE5F4 + 0x10)),
         (unsigned long)g_FtMenuCarPlacementFileSize,
         0);
 
-    (*(long *)(g_FtObservedAbsoluteData_004BF570 + 0x8)) = GetFileSizeByPath("baltazar\\data\\menucar.msh");
+    (*(long *)(g_FtObservedAbsoluteData_004BF570 + 0x8)) = ft_file_get_file_size_by_path("baltazar\\data\\menucar.msh");
     (*(FtAddress32 *)g_FtObservedAbsoluteData_004BE5F4) = (FtAddress32)(uintptr_t)operator new(
         (unsigned long)(((*(long *)(g_FtObservedAbsoluteData_004BF570 + 0x8)) / 4) * 4 + 4));
-    ReadExactFileSliceAtOffset(
+    ft_file_read_exact_file_slice_at_offset(
         "baltazar\\data\\menucar.msh",
         (void *)(uintptr_t)(*(FtAddress32 *)g_FtObservedAbsoluteData_004BE5F4),
         (unsigned long)(*(long *)(g_FtObservedAbsoluteData_004BF570 + 0x8)),
         0);
 
-    (g_FtObservedAbsoluteData_004BE814) = GetFileSizeByPath("baltazar\\data\\menucar.tex");
+    (g_FtObservedAbsoluteData_004BE814) = ft_file_get_file_size_by_path("baltazar\\data\\menucar.tex");
     (*(FtAddress32 *)g_FtObservedAbsoluteData_004BE658) = (FtAddress32)(uintptr_t)operator new(
         (unsigned long)((g_FtObservedAbsoluteData_004BE814) + 65536));
     allocation = (*(FtAddress32 *)g_FtObservedAbsoluteData_004BE658) + 65535u;
     allocation &= 0xffff0000u;
     aligned_slot = (*(FtAddress32 * *)&g_FtWorldDwordPool1000);
     *aligned_slot = allocation;
-    ReadExactFileSliceAtOffset(
+    ft_file_read_exact_file_slice_at_offset(
         "baltazar\\data\\menucar.tex",
         (void *)(uintptr_t)*(*(FtAddress32 * *)&g_FtWorldDwordPool1000),
         (unsigned long)(g_FtObservedAbsoluteData_004BE814),
         0);
 
-    BuildTextureMipmaps(
+    ft_scene_build_texture_mipmaps(
         (FtAddress32)(uintptr_t)(*(FtAddress32 * *)&g_FtWorldDwordPool1000),
         500,
         0,
@@ -176,7 +176,7 @@ void InitializeMenuCanadaSceneResources(void)
         *(long *)(uintptr_t)(object_records + object_offset + 20) = zero_value;
         object_records = g_FtMenuWorldObjectRecords;
         *(long *)(uintptr_t)(object_records + object_offset + 24) = zero_value;
-        AllocateWorldSpatialObject(
+        ft_scene_allocate_world_spatial_object(
             g_FtMenuWorldObjectRecords + object_offset,
             (*(FtAddress32 *)g_FtObservedAbsoluteData_004BE5F4) +
                 (*(long *)(uintptr_t)((*(FtAddress32 *)(g_FtObservedAbsoluteData_004BE5F4 + 0x10)) + mesh_cursor + 4) * 4),
@@ -189,8 +189,8 @@ void InitializeMenuCanadaSceneResources(void)
 }
 
 #if !defined(FT_MENU_CANADA_SCENE_BODY_ONLY)
-// FUNCTION: FUNWIN 0x0040CCA0
-long LoadCanadaTextureFilesIntoPageTable(void)
+/* Origine : 0x0040CCA0 LoadCanadaTextureFilesIntoPageTable. */
+long ft_app_load_canada_texture_files_into_page_table(void)
 {
     const char *file_name;
     long file_size;
@@ -206,7 +206,7 @@ long LoadCanadaTextureFilesIntoPageTable(void)
     file_name = g_FtCanadaTextureFileNames;
 
     do {
-        file_size = GetFileSizeByPath(file_name);
+        file_size = ft_file_get_file_size_by_path(file_name);
         if (file_size <= 0) {
             return -1;
         }
@@ -214,7 +214,7 @@ long LoadCanadaTextureFilesIntoPageTable(void)
             file_size = FT_CANADA_TEXTURE_MAX_FILE_SIZE;
         }
 
-        ReadExactFileSliceAtOffset(
+        ft_file_read_exact_file_slice_at_offset(
             file_name,
             (void *)(uintptr_t)destination,
             (unsigned long)file_size,
@@ -239,8 +239,8 @@ long LoadCanadaTextureFilesIntoPageTable(void)
     return 0;
 }
 
-// FUNCTION: FUNWIN 0x0040CD40
-long LoadCanadaShadowDataAndBuildShadeTable(void)
+/* Origine : 0x0040CD40 LoadCanadaShadowDataAndBuildShadeTable. */
+long ft_app_load_canada_shadow_data_and_build_shade_table(void)
 {
     unsigned char *cursor;
     long shade;
@@ -250,7 +250,7 @@ long LoadCanadaShadowDataAndBuildShadeTable(void)
          FT_CANADA_SHADOW_BLOCK_SIZE - 1u) &
         ~(FT_CANADA_SHADOW_BLOCK_SIZE - 1u));
     g_FtCanadaShadowTables[0] = (FtAddress32)(uintptr_t)cursor;
-    ReadExactFileSliceAtOffset(
+    ft_file_read_exact_file_slice_at_offset(
         g_FtCanadaShadowFileName,
         cursor,
         FT_CANADA_SHADOW_BLOCK_SIZE,

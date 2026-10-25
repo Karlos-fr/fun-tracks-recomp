@@ -1,7 +1,7 @@
 #define FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS
-/* HandleRaceElimination (0x00423620). Original file: pool
+/* ft_app_handle_race_elimination (0x00423620). Original file: pool
  * 0x00479B18-0x00479B2F (0.0, 1024, 1.0). Its 0.0 and 1.0 (unreferenced: the
- * field_60c test and store) are second copies of those of UpdateRaceCars
+ * field_60c test and store) are second copies of those of ft_app_update_race_cars
  * (0x00479AD0, 0x00479A60): MSVC 4.2 keeps one copy of a constant per file,
  * so the two routines were separate files.
  */
@@ -16,14 +16,14 @@
 /* Preserve the interleaved low-word, slot, high-word stores. */
 #define FT_DISTANCE_WORD_23620(i) (((long *)(void *)&g_FtDynamicWorldObjectDistanceGateValue)[i])
 
-// FUNCTION: FUNWIN 0x00423620
+/* Origine : 0x00423620 HandleRaceElimination. */
 /*
  * Handles race elimination state and messages.
  *
  * Parameters: none.
  * Returns: nothing.
  */
-void HandleRaceElimination(void)
+void ft_app_handle_race_elimination(void)
 {
     long best_progress;
     long remaining_count;
@@ -81,7 +81,7 @@ void HandleRaceElimination(void)
         return;
     }
 
-    DebugLog("BIL %d RACEEND %d BLOW %.3f", selected_index, car->field_528,
+    ft_diag_debug_log("BIL %d RACEEND %d BLOW %.3f", selected_index, car->field_528,
              FT_CAR_DOUBLE_23620(car, 0x60c));
 
     car = (FtRaceEliminationCar23620 *)((unsigned char *)FT_CARS_23620 + selected_index * FT_CAR_STRIDE_23620);
@@ -95,12 +95,12 @@ void HandleRaceElimination(void)
     g_FtDynamicEffectCommand[5] = 0;
     g_FtDynamicEffectCommand[6] = 0x50;
     g_FtDynamicEffectCommand[7] = 1;
-    InsertDynamicWorldObject(g_FtDynamicEffectCommand);
+    ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
 
     car = (FtRaceEliminationCar23620 *)((unsigned char *)FT_CARS_23620 + selected_index * FT_CAR_STRIDE_23620);
     car->field_60c = 1.0;
     /* The original uses car zero, with direct double-to-float conversion. */
-    StartPositionalSound(0, 2, 4, 0, 0xc000, 0x55f0, 0,
+    ft_sound_start_positional_sound(0, 2, 4, 0, 0xc000, 0x55f0, 0,
         (float)FT_CAR_DOUBLE_23620(FT_CARS_23620, 0),
         (float)FT_CAR_DOUBLE_23620(FT_CARS_23620, 0x10));
     car = (FtRaceEliminationCar23620 *)((unsigned char *)FT_CARS_23620 + selected_index * FT_CAR_STRIDE_23620);
@@ -134,10 +134,10 @@ void HandleRaceElimination(void)
     }
 
     if (g_FtRaceModeByOffset55306C == 0) {
-        AddTimedMessage(message, 0x50, 8, -1);
+        ft_app_add_timed_message(message, 0x50, 8, -1);
     } else {
-        AddTimedMessage(message, 0x50, 8, 0);
-        AddTimedMessage(message, 0x50, 8, 1);
+        ft_app_add_timed_message(message, 0x50, 8, 0);
+        ft_app_add_timed_message(message, 0x50, 8, 1);
     }
 
     g_FtRaceParticipantProcessingCountByOffset553280++;

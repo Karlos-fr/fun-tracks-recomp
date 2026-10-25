@@ -8,15 +8,15 @@ extern FtSoundRequestPartial g_FtNonPositionalSoundRequest;
 extern FtSoundInitializationConfigPartial g_FtMenuSoundInitializationField00;
 extern double g_FtPreviousScaledApplicationClock;
 
-void ConfigureCurrentDisplayMode(void);
-void InitializeMenuSoundAndWarnIfUnavailable(void);
-long StartNonPositionalSound(
+void ft_gfx_configure_current_display_mode(void);
+void ft_gfx_initialize_menu_sound_and_warn_if_unavailable(void);
+long ft_gfx_start_non_positional_sound(
     unsigned long block_index,
     unsigned long resource_index,
     unsigned long attenuated_value,
     unsigned long field_14);
-long PresentSoftwareFramebuffer(void);
-double UpdateAndReadClampedApplicationTimeDelta(void);
+long ft_gfx_present_software_framebuffer(void);
+double ft_gfx_update_and_read_clamped_application_time_delta(void);
 long ProcessSoundQueueIfFlag4BE874Set(void);
 
 #endif /* FUNTRACKS_RENDERER_CONFIGURE_CURRENT_DISPLAY_MODE_H */

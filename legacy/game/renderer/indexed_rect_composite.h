@@ -1,7 +1,7 @@
 #ifndef FUNTRACKS_INDEXED_RECT_COMPOSITE_H
 #define FUNTRACKS_INDEXED_RECT_COMPOSITE_H
 #include "base_types.h"
-void CompositeIndexedRectWithLookup(
+void ft_gfx_composite_indexed_rect_with_lookup(
     FtAddress32 source,
     int source_x,
     int source_y,

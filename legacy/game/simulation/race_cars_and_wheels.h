@@ -4,6 +4,6 @@
 
 #include "simulation/race_world_initialization.h"
 
-void InitializeRaceCarsAndWheels(void);
+void ft_sim_initialize_race_cars_and_wheels(void);
 
 #endif /* FT_RACE_CARS_AND_WHEELS_H */

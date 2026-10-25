@@ -14,10 +14,10 @@ typedef struct FtSoftwareTrianglePrimitive {
 } FtSoftwareTrianglePrimitive;
 
 
-void PrepareSoftwareTriangleEdges(void);
-void SortSoftwareTriangleVertices(const FtSoftwareTrianglePrimitive *primitive);
-void PrepareSoftwareTriangleScanConversion(void);
-void RasterizeSoftwareTriangle(const FtSoftwareTrianglePrimitive *primitive);
+void ft_raster_prepare_software_triangle_edges(void);
+void ft_raster_sort_software_triangle_vertices(const FtSoftwareTrianglePrimitive *primitive);
+void ft_raster_prepare_software_triangle_scan_conversion(void);
+void ft_raster_rasterize_software_triangle(const FtSoftwareTrianglePrimitive *primitive);
 
 extern const unsigned char g_FtRdataConstantBlock_0047AEC0[];
 extern unsigned char g_FtSoftwareRasterizerStatePartial5C4338[128];
@@ -29,6 +29,6 @@ extern long g_FtObservedAbsoluteData_005C4330;
 extern long g_FtRendererClipMinimumYFixed;
 extern long g_FtRendererClipMaximumYFixed;
 void PrepareFpuTriangleScanRuntime45390C(void);
-int ResetDirectInputState(void);
+int ft_platform_reset_direct_input_state(void);
 
 #endif

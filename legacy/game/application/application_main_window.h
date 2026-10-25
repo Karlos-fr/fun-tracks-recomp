@@ -34,30 +34,30 @@ extern long g_FtGraphicsModeSwitchInProgress;
 extern long g_FtMainWindowClientRectangle[4];
 extern long g_FtFullscreenGraphicsModeEnabled;
 
-extern int PrepareApplicationSubsystems(void);
-extern int InitializeGameLifecycle(void);
-extern int RunGameFrame(void);
-extern int ShutdownGameLifecycle(void);
-extern int ShutdownMemorySubsystem(void);
-extern int ConfigureGraphicsBackend(int backend);
-/* Recomp (étape 3) : InitializeDirectInput (0x00455BF0) prend le délai et la cadence de répétition
+extern int ft_platform_prepare_application_subsystems(void);
+extern int ft_app_initialize_game_lifecycle(void);
+extern int ft_app_run_game_frame(void);
+extern int ft_app_shutdown_game_lifecycle(void);
+extern int ft_platform_shutdown_memory_subsystem(void);
+extern int ft_render_configure_graphics_backend(int backend);
+/* Recomp (étape 3) : ft_platform_initialize_direct_input (0x00455BF0) prend le délai et la cadence de répétition
  * des touches. Bizarrerie d'origine : le jeu l'appelle sans argument et la routine lit ce qui est
  * sur la pile ; mesuré sur l'original (harnais, 2026-10-25) : 0x004120BA et 0x0019FF74, soit plus
  * de 28 minutes : aucune répétition automatique. Ces valeurs sont passées explicitement. */
 #define FT_DIRECTINPUT_ORIGINAL_REPEAT_DELAY_MS 0x004120BAu
 #define FT_DIRECTINPUT_ORIGINAL_REPEAT_INTERVAL_MS 0x0019FF74u
-extern long InitializeDirectInput(unsigned long repeat_delay, unsigned long repeat_interval);
-extern int ReleaseDirectInput(void);
-extern int InitializeGraphicsBackend(void);
-extern int ShutdownGraphicsBackend(void);
+extern long ft_platform_initialize_direct_input(unsigned long repeat_delay, unsigned long repeat_interval);
+extern int ft_platform_release_direct_input(void);
+extern int ft_render_initialize_graphics_backend(void);
+extern int ft_render_shutdown_graphics_backend(void);
 
 int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR command_line, int show_command);
-long IdleFrameDispatch(void);
-LRESULT CALLBACK MainWindowProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-long ReadApplicationClockMilliseconds(void);
-int InitializeApplicationSubsystems(void);
-void RequestMainWindowClose(void);
-int ShutdownGraphicsAndInput(void);
+long ft_app_idle_frame_dispatch(void);
+LRESULT CALLBACK ft_app_main_window_proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+long ft_app_read_application_clock_milliseconds(void);
+int ft_app_initialize_application_subsystems(void);
+void ft_app_request_main_window_close(void);
+int ft_app_shutdown_graphics_and_input(void);
 
 extern __declspec(dllimport) int FT_STDCALL QueryPerformanceFrequency(LARGE_INTEGER *frequency);
 extern __declspec(dllimport) int FT_STDCALL QueryPerformanceCounter(LARGE_INTEGER *sample);

@@ -1,5 +1,5 @@
-/* Original file of UpdateRaceParticipantRankings and
- * UpdateEligibleCarRaceTimes; its declarations stay in
+/* Original file of ft_app_update_race_participant_rankings and
+ * ft_app_update_eligible_car_race_times; its declarations stay in
  * application/race_session.h.
  */
 #ifndef FT_APPLICATION_UPDATE_RACE_PARTICIPANT_RANKINGS_H

@@ -4,7 +4,7 @@
  * Audited reconstructed range: 0x00402320-0x0040296C (boundary retained). */
 #include "renderer/palette.h"
 
-// FUNCTION: FUNWIN 0x00402320
+/* Origine : 0x00402320 BuildRgbMidpointPaletteIndexGrid. */
 /*
  * Builds a transposed grid of nearest palette indices for RGB midpoints.
  *
@@ -18,7 +18,7 @@
  *   unused_context: forwarded to the nearest-color routine.
  * Returns: nothing.
  */
-void BuildRgbMidpointPaletteIndexGrid(
+void ft_gfx_build_rgb_midpoint_palette_index_grid(
     const FtPaletteByte *column_rgb,
     FtPaletteWord column_count,
     const FtPaletteByte *row_rgb,
@@ -32,17 +32,17 @@ void BuildRgbMidpointPaletteIndexGrid(
     long column;
     FtPaletteByte nearest;
 
-    InitializeSecondarySignedSquareLookupTable();
+    ft_app_initialize_secondary_signed_square_lookup_table();
     for (row = 0; row < row_count; row++) {
         for (column = 0; column < column_count; column++) {
-            ComputeClampedRgbMidpoint(column_rgb + column * 3, row_rgb + row * 3, midpoint_rgb);
-            nearest = (FtPaletteByte)FindNearestRgbPaletteIndex(midpoint_rgb, palette_rgb, unused_context);
+            ft_gfx_compute_clamped_rgb_midpoint(column_rgb + column * 3, row_rgb + row * 3, midpoint_rgb);
+            nearest = (FtPaletteByte)ft_gfx_find_nearest_rgb_palette_index(midpoint_rgb, palette_rgb, unused_context);
             output_indices[row + column * row_count] = nearest;
         }
     }
 }
 
-// FUNCTION: FUNWIN 0x004023B0
+/* Origine : 0x004023B0 BuildRgbMidpointFastPaletteIndexGrid. */
 /*
  * Builds the midpoint grid after preparing the fast palette search tables.
  *
@@ -56,7 +56,7 @@ void BuildRgbMidpointPaletteIndexGrid(
  *   search_context: forwarded to the fallback nearest-color routine.
  * Returns: nothing.
  */
-void BuildRgbMidpointFastPaletteIndexGrid(
+void ft_gfx_build_rgb_midpoint_fast_palette_index_grid(
     const FtPaletteByte *column_rgb,
     FtPaletteWord column_count,
     const FtPaletteByte *row_rgb,
@@ -70,25 +70,25 @@ void BuildRgbMidpointFastPaletteIndexGrid(
     long column;
     FtPaletteByte nearest;
 
-    BuildRgbPaletteSearchTables(palette_rgb);
-    InitializeSecondarySignedSquareLookupTable();
+    ft_gfx_build_rgb_palette_search_tables(palette_rgb);
+    ft_app_initialize_secondary_signed_square_lookup_table();
     for (row = 0; row < row_count; row++) {
         for (column = 0; column < column_count; column++) {
-            ComputeClampedRgbMidpoint(column_rgb + column * 3, row_rgb + row * 3, midpoint_rgb);
-            nearest = (FtPaletteByte)FindNearestRgbPaletteIndexFast(midpoint_rgb, palette_rgb, search_context);
+            ft_gfx_compute_clamped_rgb_midpoint(column_rgb + column * 3, row_rgb + row * 3, midpoint_rgb);
+            nearest = (FtPaletteByte)ft_gfx_find_nearest_rgb_palette_index_fast(midpoint_rgb, palette_rgb, search_context);
             output_indices[row + column * row_count] = nearest;
         }
     }
 }
 
-// FUNCTION: FUNWIN 0x00402450
+/* Origine : 0x00402450 BuildRgbBlendPaletteIndexGrid. */
 /* Build a 256x256 lookup table.
  * Entry [second_color * 256 + first_color] is the nearest palette index
  * to the RGB blend of those two palette colors at blend_weight_256.
  * palette_rgb: 256 RGB entries; palette_blend_index_table: 65536 output
  * indices; blend_weight_256: weight of the second RGB input (0..256).
  * Returns nothing. */
-void BuildRgbBlendPaletteIndexGrid(
+void ft_gfx_build_rgb_blend_palette_index_grid(
     const unsigned char *palette_rgb,
     unsigned char *palette_blend_index_table,
     long blend_weight_256)
@@ -100,9 +100,9 @@ void BuildRgbBlendPaletteIndexGrid(
     const unsigned char *second_color_rgb;
     unsigned char *blend_table_cursor;
 
-    BuildRgbPaletteSearchTables(palette_rgb);
+    ft_gfx_build_rgb_palette_search_tables(palette_rgb);
     first_color_rgb = palette_rgb;
-    InitializeSecondarySignedSquareLookupTable();
+    ft_app_initialize_secondary_signed_square_lookup_table();
 
     first_color_rgb_index = 0;
     do {
@@ -110,8 +110,8 @@ void BuildRgbBlendPaletteIndexGrid(
         second_color_rgb = palette_rgb;
         remaining_second_color_rgbs = 256;
         do {
-            BlendRgbBytesToDwords(second_color_rgb, first_color_rgb, blended_rgb, blend_weight_256);
-            blend_table_cursor[0] = (unsigned char)FindNearestRgbPaletteIndex(
+            ft_gfx_blend_rgb_bytes_to_dwords(second_color_rgb, first_color_rgb, blended_rgb, blend_weight_256);
+            blend_table_cursor[0] = (unsigned char)ft_gfx_find_nearest_rgb_palette_index(
                 blended_rgb, palette_rgb, palette_rgb);
             blend_table_cursor += 256;
             second_color_rgb += 3;
@@ -123,11 +123,11 @@ void BuildRgbBlendPaletteIndexGrid(
     } while (first_color_rgb_index < 256);
 }
 
-// FUNCTION: FUNWIN 0x004024E0
+/* Origine : 0x004024E0 BuildRgbPaletteSearchTables. */
 /* Prepare four contiguous luma candidate lists and red/green share tables.
  * palette_rgb: 256 three-byte RGB entries. Returns nothing.
  * Each candidate list ends with -1. */
-void BuildRgbPaletteSearchTables(const FtPaletteByte *palette_rgb)
+void ft_gfx_build_rgb_palette_search_tables(const FtPaletteByte *palette_rgb)
 {
     FtPaletteWord band_entry_count;
     FtPaletteWord palette_index;
@@ -135,7 +135,7 @@ void BuildRgbPaletteSearchTables(const FtPaletteByte *palette_rgb)
 
     band_entry_count = 0;
     for (palette_index = 0; palette_index < 256; palette_index++) {
-        mean_rgb_intensity = ComputeRgbMeanIntensity(palette_rgb + palette_index * 3);
+        mean_rgb_intensity = ft_gfx_compute_rgb_mean_intensity(palette_rgb + palette_index * 3);
         if (mean_rgb_intensity < 96) {
             g_PaletteIndicesLumaBelow96[band_entry_count++] = palette_index;
         }
@@ -144,7 +144,7 @@ void BuildRgbPaletteSearchTables(const FtPaletteByte *palette_rgb)
 
     band_entry_count = 0;
     for (palette_index = 0; palette_index < 256; palette_index++) {
-        mean_rgb_intensity = ComputeRgbMeanIntensity(palette_rgb + palette_index * 3);
+        mean_rgb_intensity = ft_gfx_compute_rgb_mean_intensity(palette_rgb + palette_index * 3);
         if ((mean_rgb_intensity < 160) & (mean_rgb_intensity > 32)) {
             g_PaletteIndicesLuma33To159[band_entry_count++] = palette_index;
         }
@@ -153,7 +153,7 @@ void BuildRgbPaletteSearchTables(const FtPaletteByte *palette_rgb)
 
     band_entry_count = 0;
     for (palette_index = 0; palette_index < 256; palette_index++) {
-        mean_rgb_intensity = ComputeRgbMeanIntensity(palette_rgb + palette_index * 3);
+        mean_rgb_intensity = ft_gfx_compute_rgb_mean_intensity(palette_rgb + palette_index * 3);
         if ((mean_rgb_intensity < 224) & (mean_rgb_intensity > 96)) {
             g_PaletteIndicesLuma97To223[band_entry_count++] = palette_index;
         }
@@ -162,7 +162,7 @@ void BuildRgbPaletteSearchTables(const FtPaletteByte *palette_rgb)
 
     band_entry_count = 0;
     for (palette_index = 0; palette_index < 256; palette_index++) {
-        mean_rgb_intensity = ComputeRgbMeanIntensity(palette_rgb + palette_index * 3);
+        mean_rgb_intensity = ft_gfx_compute_rgb_mean_intensity(palette_rgb + palette_index * 3);
         if (mean_rgb_intensity > 160) {
             g_PaletteIndicesLumaAbove160[band_entry_count++] = palette_index;
         }
@@ -196,7 +196,7 @@ void BuildRgbPaletteSearchTables(const FtPaletteByte *palette_rgb)
 FtPaletteWord *g_FtSecondarySignedSquareLookupCenterPointer = 0;
 
 
-// FUNCTION: FUNWIN 0x00402690
+/* Origine : 0x00402690 ComputeRgbMeanIntensity. */
 /*
  * Returns the integer mean of one RGB palette entry.
  *
@@ -204,17 +204,17 @@ FtPaletteWord *g_FtSecondarySignedSquareLookupCenterPointer = 0;
  *   rgb: three-byte RGB entry.
  * Returns: arithmetic mean of the three color channels.
  */
-FtPaletteWord ComputeRgbMeanIntensity(const FtPaletteByte *rgb)
+FtPaletteWord ft_gfx_compute_rgb_mean_intensity(const FtPaletteByte *rgb)
 {
     return (rgb[0] + rgb[1] + rgb[2]) / 3;
 }
 
-// FUNCTION: FUNWIN 0x004026C0
+/* Origine : 0x004026C0 FindNearestRgbPaletteIndexFast. */
 /* Search prepared luma/chroma candidates, with a full-scan fallback.
  * rgb: three long channel values; palette_rgb: 256 RGB entries;
  * context: forwarded to the fallback without being read here.
  * Returns the nearest palette index. */
-FtPaletteWord FindNearestRgbPaletteIndexFast(const FtPaletteWord *rgb,const FtPaletteByte *palette_rgb,const void *context)
+FtPaletteWord ft_gfx_find_nearest_rgb_palette_index_fast(const FtPaletteWord *rgb,const FtPaletteByte *palette_rgb,const void *context)
 {
     FtPaletteWord red;
     FtPaletteWord green;
@@ -266,11 +266,11 @@ FtPaletteWord FindNearestRgbPaletteIndexFast(const FtPaletteWord *rgb,const FtPa
         }
         ++candidates;
     }
-    if (best_distance > 0x800) best_index = FindNearestRgbPaletteIndex(rgb, palette_rgb, context);
+    if (best_distance > 0x800) best_index = ft_gfx_find_nearest_rgb_palette_index(rgb, palette_rgb, context);
     return best_index;
 }
 
-// FUNCTION: FUNWIN 0x00402810
+/* Origine : 0x00402810 ComputeClampedRgbMidpoint. */
 /*
  * Computes a clamped midpoint between two RGB entries.
  *
@@ -280,7 +280,7 @@ FtPaletteWord FindNearestRgbPaletteIndexFast(const FtPaletteWord *rgb,const FtPa
  *   midpoint_rgb: three long output channel values.
  * Returns: nothing.
  */
-void ComputeClampedRgbMidpoint(
+void ft_gfx_compute_clamped_rgb_midpoint(
     const FtPaletteByte *first_rgb,
     const FtPaletteByte *second_rgb,
     FtPaletteWord *midpoint_rgb)
@@ -299,7 +299,7 @@ void ComputeClampedRgbMidpoint(
     } while (channel < 3);
 }
 
-// FUNCTION: FUNWIN 0x00402850
+/* Origine : 0x00402850 BlendRgbBytesToDwords. */
 /*
  * Blends two RGB entries into three long channel values.
  *
@@ -310,7 +310,7 @@ void ComputeClampedRgbMidpoint(
  *   weight: 0..256 blend weight applied to right_rgb.
  * Returns: nothing.
  */
-void BlendRgbBytesToDwords(
+void ft_gfx_blend_rgb_bytes_to_dwords(
     const FtPaletteByte *left_rgb,
     const FtPaletteByte *right_rgb,
     FtPaletteWord *result_rgb,
@@ -325,7 +325,7 @@ void BlendRgbBytesToDwords(
     }
 }
 
-// FUNCTION: FUNWIN 0x004028A0
+/* Origine : 0x004028A0 FindNearestRgbPaletteIndex. */
 /*
  * Searches all 256 palette colors for the closest squared RGB distance.
  *
@@ -335,7 +335,7 @@ void BlendRgbBytesToDwords(
  *   unused_context: accepted for caller ABI compatibility; not read.
  * Returns: nearest palette index.
  */
-FtPaletteWord FindNearestRgbPaletteIndex(
+FtPaletteWord ft_gfx_find_nearest_rgb_palette_index(
     const FtPaletteWord *rgb,
     const FtPaletteByte *palette_rgb,
     const void *unused_context)
@@ -369,11 +369,11 @@ FtPaletteWord FindNearestRgbPaletteIndex(
     return best_index;
 }
 
-// FUNCTION: FUNWIN 0x00402940
+/* Origine : 0x00402940 InitializeByteSelectionLookupTable. */
 /* Initializes 65536 bytes: entry[row * 256 + column] selects row when
  * nonzero, otherwise column. The table is passed as an address and the
  * final cursor is returned, as its caller expects. */
-unsigned long InitializeByteSelectionLookupTable(unsigned long table)
+unsigned long ft_gfx_initialize_byte_selection_lookup_table(unsigned long table)
 {
     unsigned char *entry;
     long row;

@@ -20,7 +20,7 @@
 
 #include "base_types.h"
 
-/* Layout of MenuBkg.dat, loaded whole by LoadMenuBackgroundData: four corner
+/* Layout of MenuBkg.dat, loaded whole by ft_gfx_load_menu_background_data: four corner
  * blocks of 16x19 pixels, 27 left and 31 right edge blocks of 32x19 pixels
  * (one per horizontal offset to a neighbouring region), four far/overlap
  * blocks of 16x19 pixels and the 24 fill values of a region body. */
@@ -48,13 +48,13 @@ typedef struct FtRegionNode {
 } FtRegionNode;
 
 /* Routines of this file called before their definition. */
-void ReleaseRegionNodeChain(FtRegionNode *node);
-void RenderRegionNodeWithNeighborMasks(FtRegionNode *node);
-void FillRegionSpanWithByte(
+void ft_gfx_release_region_node_chain(FtRegionNode *node);
+void ft_gfx_render_region_node_with_neighbor_masks(FtRegionNode *node);
+void ft_gfx_fill_region_span_with_byte(
     unsigned char *destination,
     int count,
     unsigned char value);
-void BlitVerticallyFlippedMaskedRegionBlock(
+void ft_gfx_blit_vertically_flipped_masked_region_block(
     const unsigned char *source,
     int source_row_stride,
     int source_row_count,
@@ -88,7 +88,7 @@ FtRegionNode *g_FtRegionNodeChainHead = NULL;
 
 /* Uninitialized state. The first uninitialized block of the image starts
  * right after the initialized data, at 0x004BCC40, as expected for the first
- * object linked. The literals "MenuBkg.dat" and "rb" of LoadMenuBackgroundData
+ * object linked. The literals "MenuBkg.dat" and "rb" of ft_gfx_load_menu_background_data
  * land at 0x0047C034 and 0x0047C040; the linker keeps this copy of "rb" for
  * every object that uses the same literal. */
 
@@ -124,14 +124,14 @@ int g_FtRegionUpperRemapMode;
 /* Remapping mode of the region currently being rendered. */
 int g_FtCurrentRegionRemapMode;
 
-// FUNCTION: FUNWIN 0x00401000
+/* Origine : 0x00401000 LoadMenuBackgroundData. */
 /*
  * Loads MenuBkg.dat and initializes the menu character remapping table.
  *
  * Parameters: none.
  * Returns: nothing.
  */
-void LoadMenuBackgroundData(void)
+void ft_gfx_load_menu_background_data(void)
 {
     char remap_pairs[17] = {
         '\301', '\365', '\303', '\275', '\304', '\276',
@@ -165,21 +165,21 @@ void LoadMenuBackgroundData(void)
     } while (source_character != '\0');
 }
 
-// FUNCTION: FUNWIN 0x004010F0
+/* Origine : 0x004010F0 ResetRegionNodeChain. */
 /*
  * Releases every registered region and resets the insertion cursor.
  *
  * Parameters: none.
  * Returns: nothing.
  */
-void ResetRegionNodeChain(void)
+void ft_gfx_reset_region_node_chain(void)
 {
-    ReleaseRegionNodeChain(g_FtRegionNodeChainHead);
+    ft_gfx_release_region_node_chain(g_FtRegionNodeChainHead);
     g_FtRegionNodeChainHead = NULL;
     g_FtRegionNodeChainInsertionCursor = &g_FtRegionNodeChainHead;
 }
 
-// FUNCTION: FUNWIN 0x00401120
+/* Origine : 0x00401120 ReleaseRegionNodeChain. */
 /*
  * Recursively releases a region and every region linked after it.
  *
@@ -187,15 +187,15 @@ void ResetRegionNodeChain(void)
  *   node: first region to release; NULL is accepted.
  * Returns: nothing.
  */
-void ReleaseRegionNodeChain(FtRegionNode *node)
+void ft_gfx_release_region_node_chain(FtRegionNode *node)
 {
     if (node != NULL) {
-        ReleaseRegionNodeChain(node->next);
+        ft_gfx_release_region_node_chain(node->next);
         free(node);
     }
 }
 
-// FUNCTION: FUNWIN 0x00401140
+/* Origine : 0x00401140 AppendRegionNode. */
 /*
  * Adds one rectangular menu region to the rendering chain.
  *
@@ -207,7 +207,7 @@ void ReleaseRegionNodeChain(FtRegionNode *node)
  *   remap_mode: nonzero when palette indices must be remapped.
  * Returns: nothing.
  */
-void AppendRegionNode(
+void ft_gfx_append_region_node(
     int x,
     int logical_row,
     int width,
@@ -230,7 +230,7 @@ void AppendRegionNode(
         &node->next;
 }
 
-// FUNCTION: FUNWIN 0x00401190
+/* Origine : 0x00401190 RenderRegionNodeChainToBuffer. */
 /*
  * Renders every registered menu region into a destination surface.
  *
@@ -239,7 +239,7 @@ void AppendRegionNode(
  *   row_stride_bytes: number of bytes between destination rows.
  * Returns: nothing.
  */
-void RenderRegionNodeChainToBuffer(
+void ft_gfx_render_region_node_chain_to_buffer(
     unsigned char *target_base,
     int row_stride_bytes)
 {
@@ -250,12 +250,12 @@ void RenderRegionNodeChainToBuffer(
 
     node = g_FtRegionNodeChainHead;
     while (node != NULL) {
-        RenderRegionNodeWithNeighborMasks(node);
+        ft_gfx_render_region_node_with_neighbor_masks(node);
         node = node->next;
     }
 }
 
-// FUNCTION: FUNWIN 0x004011C0
+/* Origine : 0x004011C0 RenderRegionNodeWithNeighborMasks. */
 /*
  * Draws one region and selects edge masks from its neighbouring regions.
  *
@@ -263,7 +263,7 @@ void RenderRegionNodeChainToBuffer(
  *   node: region to draw; it must belong to the active region chain.
  * Returns: nothing.
  */
-void RenderRegionNodeWithNeighborMasks(FtRegionNode *node)
+void ft_gfx_render_region_node_with_neighbor_masks(FtRegionNode *node)
 {
     int has_top_right;
     int has_top_left;
@@ -278,7 +278,7 @@ void RenderRegionNodeWithNeighborMasks(FtRegionNode *node)
     g_FtCurrentRegionRemapMode = node->remap_mode;
 
     for (index = 0; index < FT_REGION_FILL_ROWS; ++index) {
-        FillRegionSpanWithByte(
+        ft_gfx_fill_region_span_with_byte(
             g_FtRegionRenderTarget
                 + (node->row * FT_REGION_ROW_HEIGHT
                     + node->vertical_offset + index + 8)
@@ -306,7 +306,7 @@ void RenderRegionNodeWithNeighborMasks(FtRegionNode *node)
 
                     if (left_delta >= -13 && left_delta <= 13 && !has_top_left) {
                         if (left_delta < 0) {
-                            BlitVerticallyFlippedMaskedRegionBlock(
+                            ft_gfx_blit_vertically_flipped_masked_region_block(
                                 g_FtMenuBackgroundBuffer + FT_MENU_LEFT_SHIFTED_OFFSET
                                     - left_delta * FT_REGION_ROW_HEIGHT * 32,
                                 32, FT_REGION_ROW_HEIGHT,
@@ -317,7 +317,7 @@ void RenderRegionNodeWithNeighborMasks(FtRegionNode *node)
                                     + node->left - FT_REGION_ROW_HEIGHT,
                                 g_FtRegionRenderTargetRowStrideBytes);
                         } else {
-                            BlitVerticallyFlippedMaskedRegionBlock(
+                            ft_gfx_blit_vertically_flipped_masked_region_block(
                                 g_FtMenuBackgroundBuffer + FT_MENU_LEFT_NEAR_OFFSET
                                     + left_delta * FT_REGION_ROW_HEIGHT * 32,
                                 32, FT_REGION_ROW_HEIGHT,
@@ -334,7 +334,7 @@ void RenderRegionNodeWithNeighborMasks(FtRegionNode *node)
 
                     if (left_delta < -13
                         && node->left - other->right < -2) {
-                        BlitVerticallyFlippedMaskedRegionBlock(
+                        ft_gfx_blit_vertically_flipped_masked_region_block(
                             g_FtMenuBackgroundBuffer + FT_MENU_LEFT_FAR_OFFSET,
                             16, FT_REGION_ROW_HEIGHT,
                             g_FtRegionRenderTarget
@@ -348,7 +348,7 @@ void RenderRegionNodeWithNeighborMasks(FtRegionNode *node)
 
                     if (left_delta > 13
                         && other->left - node->right < -2) {
-                        BlitVerticallyFlippedMaskedRegionBlock(
+                        ft_gfx_blit_vertically_flipped_masked_region_block(
                             g_FtMenuBackgroundBuffer + FT_MENU_LEFT_OVERLAP_OFFSET,
                             16, FT_REGION_ROW_HEIGHT,
                             g_FtRegionRenderTarget
@@ -361,7 +361,7 @@ void RenderRegionNodeWithNeighborMasks(FtRegionNode *node)
 
                     if (right_delta >= -15 && right_delta <= 15 && !has_top_right) {
                         if (right_delta < 0) {
-                            BlitVerticallyFlippedMaskedRegionBlock(
+                            ft_gfx_blit_vertically_flipped_masked_region_block(
                                 g_FtMenuBackgroundBuffer + FT_MENU_RIGHT_SHIFTED_OFFSET
                                     - right_delta * FT_REGION_ROW_HEIGHT * 32,
                                 32, FT_REGION_ROW_HEIGHT,
@@ -372,7 +372,7 @@ void RenderRegionNodeWithNeighborMasks(FtRegionNode *node)
                                     + node->right + right_delta + 13,
                                 g_FtRegionRenderTargetRowStrideBytes);
                         } else {
-                            BlitVerticallyFlippedMaskedRegionBlock(
+                            ft_gfx_blit_vertically_flipped_masked_region_block(
                                 g_FtMenuBackgroundBuffer + FT_MENU_RIGHT_NEAR_OFFSET
                                     + right_delta * FT_REGION_ROW_HEIGHT * 32,
                                 32, FT_REGION_ROW_HEIGHT,
@@ -388,7 +388,7 @@ void RenderRegionNodeWithNeighborMasks(FtRegionNode *node)
 
                     if (right_delta > 15
                         && node->right - other->left > -1) {
-                        BlitVerticallyFlippedMaskedRegionBlock(
+                        ft_gfx_blit_vertically_flipped_masked_region_block(
                             g_FtMenuBackgroundBuffer + FT_MENU_RIGHT_FAR_OFFSET,
                             16, FT_REGION_ROW_HEIGHT,
                             g_FtRegionRenderTarget
@@ -402,7 +402,7 @@ void RenderRegionNodeWithNeighborMasks(FtRegionNode *node)
 
                     if (right_delta < -15
                         && other->right - node->left > -1) {
-                        BlitVerticallyFlippedMaskedRegionBlock(
+                        ft_gfx_blit_vertically_flipped_masked_region_block(
                             g_FtMenuBackgroundBuffer + FT_MENU_RIGHT_OVERLAP_OFFSET,
                             16, FT_REGION_ROW_HEIGHT,
                             g_FtRegionRenderTarget
@@ -432,7 +432,7 @@ void RenderRegionNodeWithNeighborMasks(FtRegionNode *node)
     g_FtRegionLowerRemapMode = g_FtCurrentRegionRemapMode;
 
     if (!has_top_left) {
-        BlitVerticallyFlippedMaskedRegionBlock(
+        ft_gfx_blit_vertically_flipped_masked_region_block(
             g_FtMenuBackgroundBuffer,
             16, FT_REGION_ROW_HEIGHT,
             g_FtRegionRenderTarget
@@ -442,7 +442,7 @@ void RenderRegionNodeWithNeighborMasks(FtRegionNode *node)
             g_FtRegionRenderTargetRowStrideBytes);
     }
     if (!has_bottom_left) {
-        BlitVerticallyFlippedMaskedRegionBlock(
+        ft_gfx_blit_vertically_flipped_masked_region_block(
             g_FtMenuBackgroundBuffer + FT_MENU_BOTTOM_LEFT_OFFSET,
             16, FT_REGION_ROW_HEIGHT,
             g_FtRegionRenderTarget
@@ -453,7 +453,7 @@ void RenderRegionNodeWithNeighborMasks(FtRegionNode *node)
             g_FtRegionRenderTargetRowStrideBytes);
     }
     if (!has_top_right) {
-        BlitVerticallyFlippedMaskedRegionBlock(
+        ft_gfx_blit_vertically_flipped_masked_region_block(
             g_FtMenuBackgroundBuffer + FT_MENU_TOP_RIGHT_OFFSET,
             16, FT_REGION_ROW_HEIGHT,
             g_FtRegionRenderTarget
@@ -463,7 +463,7 @@ void RenderRegionNodeWithNeighborMasks(FtRegionNode *node)
             g_FtRegionRenderTargetRowStrideBytes);
     }
     if (!has_bottom_right) {
-        BlitVerticallyFlippedMaskedRegionBlock(
+        ft_gfx_blit_vertically_flipped_masked_region_block(
             g_FtMenuBackgroundBuffer + FT_MENU_BOTTOM_RIGHT_OFFSET,
             16, FT_REGION_ROW_HEIGHT,
             g_FtRegionRenderTarget
@@ -485,7 +485,7 @@ enum {
     FT_REGION_UPPER_ROWS = 10
 };
 
-// FUNCTION: FUNWIN 0x004016D0
+/* Origine : 0x004016D0 FillRegionSpanWithByte. */
 /*
  * Fills a horizontal span with one palette index.
  *
@@ -495,7 +495,7 @@ enum {
  *   value: palette index written before optional remapping.
  * Returns: nothing.
  */
-void FillRegionSpanWithByte(
+void ft_gfx_fill_region_span_with_byte(
     unsigned char *destination,
     int count,
     unsigned char value)
@@ -516,7 +516,7 @@ void FillRegionSpanWithByte(
     }
 }
 
-// FUNCTION: FUNWIN 0x00401730
+/* Origine : 0x00401730 BlitVerticallyFlippedMaskedRegionBlock. */
 /*
  * Copies a masked image block from bottom to top into the render target.
  *
@@ -528,7 +528,7 @@ void FillRegionSpanWithByte(
  *   destination_row_stride: number of bytes between destination rows.
  * Returns: nothing.
  */
-void BlitVerticallyFlippedMaskedRegionBlock(
+void ft_gfx_blit_vertically_flipped_masked_region_block(
     const unsigned char *source,
     int source_row_stride,
     int source_row_count,
@@ -604,14 +604,14 @@ void BlitVerticallyFlippedMaskedRegionBlock(
     }
 }
 
-// FUNCTION: FUNWIN 0x00401840
+/* Origine : 0x00401840 ReleaseMenuBackgroundData. */
 /*
  * Releases the loaded menu background data.
  *
  * Parameters: none.
  * Returns: nothing.
  */
-void ReleaseMenuBackgroundData(void)
+void ft_gfx_release_menu_background_data(void)
 {
     free(g_FtMenuBackgroundBuffer);
 }

@@ -10,7 +10,7 @@
 OPTION CASEMAP:NONE
 PUBLIC _g_FtSoftwareRendererSpanWorkspace
 PUBLIC _FtKernelAddress_00468DA0
-EXTERN _RasterizeSoftwareTriangleLookup:NEAR
+EXTERN _ft_render_rasterize_software_triangle_lookup:NEAR
 _TEXT SEGMENT DWORD PUBLIC FLAT 'CODE'
 ASSUME CS:FLAT, DS:FLAT, ES:FLAT, SS:FLAT
 _FtKernelAddress_00468DA0:
@@ -150,7 +150,7 @@ _FtKernelAddress_00468DA0:
     mov dword ptr [esi + 38h], eax
     mov eax, esi
     push eax
-    call _RasterizeSoftwareTriangleLookup
+    call _ft_render_rasterize_software_triangle_lookup
     pop eax
     mov esi, offset _g_FtSoftwareRendererSpanWorkspace+56
     mov eax, dword ptr [_g_FtSoftwareRendererSpanWorkspace+8]
@@ -181,7 +181,7 @@ _FtKernelAddress_00468DA0:
     mov dword ptr [esi + 38h], eax
     mov eax, esi
     push eax
-    call _RasterizeSoftwareTriangleLookup
+    call _ft_render_rasterize_software_triangle_lookup
     pop eax
     pop edi
     ret

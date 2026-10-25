@@ -647,8 +647,8 @@ extern uint8_t g_FtObservedDataBlock_00404A40_004BEB20[24];
 extern uint8_t g_FtObservedDataBlock_00404A40_004BFB18[21];
 extern int32_t g_FtKeyboardCheatToggleFlags[10];
 
-int InitializeTrackLabelRecordBanks(void);
-int __cdecl ProcessMainMenuInputAndState(unsigned char input_code, signed char command);
-void ProcessKeyboardCheatCodes(void);
+int ft_app_initialize_track_label_record_banks(void);
+int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, signed char command);
+void ft_app_process_keyboard_cheat_codes(void);
 
 #endif /* FUNTRACKS_APPLICATION_PROCESS_MAIN_MENU_INPUT_AND_STATE_H */

@@ -162,87 +162,87 @@ extern FtPointerTableState g_FtRendererStateByOffset51FE30;
 extern FtPointerTableState g_FtResourceLookupStateByOffset520360;
 extern FtPointerTableState g_FtResourceRecordStateByOffset5203B8;
 
-FtAddress32 AllocateMemoryIfNonzero(unsigned long size);
+FtAddress32 ft_render_allocate_memory_if_nonzero(unsigned long size);
 
-FtAddress32 AllocatePointerTableMemory(unsigned long size);
+FtAddress32 ft_render_allocate_pointer_table_memory(unsigned long size);
 
-void GrowPointerTableCapacity(FtPointerTableState *table);
+void ft_render_grow_pointer_table_capacity(FtPointerTableState *table);
 
-void ReleasePointerTableAllocation(FtAddress32 allocation);
+void ft_render_release_pointer_table_allocation(FtAddress32 allocation);
 
-void InitializeDefaultResourceLookupRecord(void);
+void ft_render_initialize_default_resource_lookup_record(void);
 
-void GetResourceLookupRecordByIndex(
+void ft_render_get_resource_lookup_record_by_index(
     FtResourceLookupRecord *destination,
     long index);
 
-long FindNextOccupiedResourceLookupSlot(long current_index);
+long ft_render_find_next_occupied_resource_lookup_slot(long current_index);
 
-long FindNextOccupiedRendererStateSlot(long current_index);
+long ft_render_find_next_occupied_renderer_state_slot(long current_index);
 
-long FindNextOccupiedResourceRecordSlot(long current_index);
+long ft_render_find_next_occupied_resource_record_slot(long current_index);
 
-long FindNextOccupiedRendererResourceSlot(long current_index);
+long ft_render_find_next_occupied_renderer_resource_slot(long current_index);
 
-long FindNextOccupiedPointerTableSlot(
+long ft_render_find_next_occupied_pointer_table_slot(
     long current_index,
     const FtPointerTableState *table);
 
-long UpdateResourceLookupRecordSlot(
+long ft_render_update_resource_lookup_record_slot(
     const FtResourceLookupRecord *record,
     long index);
 
-void FreeMemoryIfNonzero(FtAddress32 allocation);
+void ft_render_free_memory_if_nonzero(FtAddress32 allocation);
 
-void StoreResourceLookupRecord(
+void ft_render_store_resource_lookup_record(
     FtStoredResourceLookupRecord *destination,
     const FtResourceLookupRecord *source);
 
-void LoadResourceLookupRecord(
+void ft_render_load_resource_lookup_record(
     FtResourceLookupRecord *destination,
     const FtStoredResourceLookupRecord *source);
 
-void ClearResourceLookupSlotSelectedByFlag(long select_free_slot);
+void ft_render_clear_resource_lookup_slot_selected_by_flag(long select_free_slot);
 
 void InitializeRendererStateByOffset51FE30(void);
 
-void InitializeResourceRecordVariant1(unsigned long *record);
+void ft_render_initialize_resource_record_variant1(unsigned long *record);
 
-void InitializeResourceRecordVariant2(unsigned long *record);
+void ft_render_initialize_resource_record_variant2(unsigned long *record);
 
-void InitializeResourceRecordVariant3(unsigned long *record);
+void ft_render_initialize_resource_record_variant3(unsigned long *record);
 
-void InitializeResourceRecordVariant4(unsigned long *record);
+void ft_render_initialize_resource_record_variant4(unsigned long *record);
 
-void InitializeResourceRecordVariant5(unsigned long *record);
+void ft_render_initialize_resource_record_variant5(unsigned long *record);
 
-void InitializeSizedResourceRecordVariant1(
+void ft_render_initialize_sized_resource_record_variant1(
     unsigned long * volatile record,
     long count);
 
-void InitializeResourceRecordByVariant(
+void ft_render_initialize_resource_record_by_variant(
     FtResourceRecordPayloadOwners *record,
     long variant);
 
-void ReleaseResourceRecordPayloadAllocations(
+void ft_render_release_resource_record_payload_allocations(
     FtResourceRecordPayloadAllocationView *record);
 
-void ReleaseResourceRecordAllocationsByVariant(
+void ft_render_release_resource_record_allocations_by_variant(
     FtResourceRecordReleaseState *record);
 
-long StoreRendererResourceRecord(
+long ft_render_store_renderer_resource_record(
     FtAddress32 source_address,
     long slot);
 
-void CopyResourceRecordVariant2PayloadDeep(
+void ft_render_copy_resource_record_variant2_payload_deep(
     const FtResourceRecordVariant2Payload *source,
     FtAddress32 *copy_out);
 
-void CopyNineDwordResourceRecordDeep(
+void ft_render_copy_nine_dword_resource_record_deep(
     const FtNineDwordResourceRecord *source,
     FtNineDwordResourceRecord **copy_out);
 
-void CopyResourceRecordVariant4PayloadDeep(
+void ft_render_copy_resource_record_variant4_payload_deep(
     const FtResourceRecordVariant4Payload *source,
     FtResourceRecordVariant4Payload **copy_out);
 
@@ -251,11 +251,11 @@ void CopyResourceRecordVariant4PayloadDeep(
  * a newly allocated copy, including its terminator, or NULL for null input.
  * Returns: nothing. Allocation failure is not checked in the original.
  */
-void DuplicateStringAllocation(
+void ft_render_duplicate_string_allocation(
     const char *source,
     char **copy_out);
 
-void CopySizedResourceRecordVariant1PayloadDeep(
+void ft_render_copy_sized_resource_record_variant1_payload_deep(
     const FtResourceRecordVariant1SizedPayload *source,
     FtResourceRecordVariant1SizedPayload **copy_out);
 
@@ -266,9 +266,9 @@ void CopySizedResourceRecordVariant1PayloadDeep(
  *   copy_out: writable eight-byte slots, including a final null-address slot.
  * Returns: nothing. The second word of every output slot is left untouched.
  */
-void CopyLinkedSizedAllocations(FtAddress32 source, FtAddress32 *copy_out);
+void ft_render_copy_linked_sized_allocations(FtAddress32 source, FtAddress32 *copy_out);
 
-void FreeMemoryIfNonzeroForwarder(FtAddress32 allocation);
+void ft_render_free_memory_if_nonzero_forwarder(FtAddress32 allocation);
 
 
 /* ---- Hash tables and keyed record storage. */
@@ -287,24 +287,24 @@ typedef struct FtHashTableState {
 } FtHashTableState;
 
 
-unsigned long FindHashTableValue(
+unsigned long ft_render_find_hash_table_value(
     unsigned long hash,
     const void *table_data,
     long *slot_out);
-void RemoveHashTableValueAndCompactCluster(
+void ft_render_remove_hash_table_value_and_compact_cluster(
     unsigned long hash,
     unsigned long value,
     FtHashTableState *table);
-void InsertHashTableEntry(
+void ft_render_insert_hash_table_entry(
     unsigned long hash,
     unsigned long value,
     FtHashTableState *table);
-void GrowHashTableAndReinsertEntries(FtHashTableState *table);
-void ShrinkHashTableAndReinsertEntries(FtHashTableState *table);
-void InitializeStateRecordWith128ByteBuffer(FtHashTableState *state);
-unsigned long ComputeStringHash(const char *text);
-unsigned long FindRecordPayloadByKey(unsigned long records, unsigned long key);
-unsigned long FindOrAllocateRecordStorage(
+void ft_render_grow_hash_table_and_reinsert_entries(FtHashTableState *table);
+void ft_render_shrink_hash_table_and_reinsert_entries(FtHashTableState *table);
+void ft_render_initialize_state_record_with128_byte_buffer(FtHashTableState *state);
+unsigned long ft_render_compute_string_hash(const char *text);
+unsigned long ft_render_find_record_payload_by_key(unsigned long records, unsigned long key);
+unsigned long ft_render_find_or_allocate_record_storage(
     unsigned long key, unsigned long *records, unsigned long payload_size, unsigned long unused);
 
 
@@ -361,11 +361,11 @@ typedef struct FtRendererResourceTableState {
     unsigned long entries_0c;
 } FtRendererResourceTableState;
 /* Allocation and descriptor helpers retain their proven x86 address ABI. */
-extern unsigned long AllocateMemoryIfNonzero(unsigned long size);
-extern void FreeMemoryIfNonzero(unsigned long allocation);
-extern void DuplicateStringAllocation(const char *source, char **copy_out);
-extern void AllocateRendererDescriptorStorage(FtRendererResourceDescriptor *descriptor);
-extern void ReleaseRendererRegistryAllocation(FtRendererResourceDescriptor *descriptor);
+extern unsigned long ft_render_allocate_memory_if_nonzero(unsigned long size);
+extern void ft_render_free_memory_if_nonzero(unsigned long allocation);
+extern void ft_render_duplicate_string_allocation(const char *source, char **copy_out);
+extern void ft_render_allocate_renderer_descriptor_storage(FtRendererResourceDescriptor *descriptor);
+extern void ft_render_release_renderer_registry_allocation(FtRendererResourceDescriptor *descriptor);
 /* Original data owner remains global_data_links.c. */
 // GLOBAL: FUNWIN 0x004BACF0
 // GLOBAL: FUNWIN 0x0051AAE0
@@ -378,35 +378,35 @@ extern FtPointerTableState g_FtRendererResourceNextSlot;
 /* Declaration order preserves the descriptor cursor comparisons in MSVC 4.2. */
 // GLOBAL: FUNWIN 0x0051FB88
 extern FtCopiedRendererResourceDescriptor g_FtDefaultRendererResourceNamePointer;
-void InitializeResourceRecordRegistry(void);
-void CopyResourceRecordByBaseName(
+void ft_render_initialize_resource_record_registry(void);
+void ft_render_copy_resource_record_by_base_name(
     FtDefaultResourceRecord *destination,
     const char *name);
-unsigned long FindResourceRecordByName(const char *name);
-void InitializeDefaultResourceRecord(FtDefaultResourceRecord *record);
-void CopyResourceRecordDeepByIndex(
+unsigned long ft_render_find_resource_record_by_name(const char *name);
+void ft_render_initialize_default_resource_record(FtDefaultResourceRecord *record);
+void ft_render_copy_resource_record_deep_by_index(
     FtDefaultResourceRecord *destination,
     long index);
-long DuplicateSerializedResourceBlock(const unsigned char *source, unsigned char **out_copy);
-long StoreOrRemoveResourceRecordByIndex(
+long ft_render_duplicate_serialized_resource_block(const unsigned char *source, unsigned char **out_copy);
+long ft_render_store_or_remove_resource_record_by_index(
     const FtStoredResourceRecord *source,
     long index);
-long StoreResourceRecordByNameOrIndex(
+long ft_render_store_resource_record_by_name_or_index(
     const FtNamedResourceRecord *source,
     long index);
-void ReleaseCopiedResourceRecordAllocations(FtDefaultResourceRecord *record);
-void InitializeDefaultRendererResourceDescriptor(void);
-void CopyRendererResourceDescriptorDeepByIndex(
+void ft_render_release_copied_resource_record_allocations(FtDefaultResourceRecord *record);
+void ft_render_initialize_default_renderer_resource_descriptor(void);
+void ft_render_copy_renderer_resource_descriptor_deep_by_index(
     FtCopiedRendererResourceDescriptor *destination,
     long index);
-void CopyRendererResourceDescriptorData(const FtCopiedRendererResourceDescriptor *source, FtCopiedRendererResourceDescriptor *destination);
-void CopyRendererResourceDescriptorByIndex(
+void ft_render_copy_renderer_resource_descriptor_data(const FtCopiedRendererResourceDescriptor *source, FtCopiedRendererResourceDescriptor *destination);
+void ft_render_copy_renderer_resource_descriptor_by_index(
     FtRendererResourceDescriptor *destination,
     long index);
-long ManageRendererResourceDescriptor(
+long ft_render_manage_renderer_resource_descriptor(
     const FtRendererResourceDescriptor *descriptor,
     long index);
-void ReleaseCopiedRendererResourceDescriptorAllocations(FtCopiedRendererResourceDescriptor *descriptor);
+void ft_render_release_copied_renderer_resource_descriptor_allocations(FtCopiedRendererResourceDescriptor *descriptor);
 
 /* Registry node layout follows the six-word template at 0x0051FC00. */
 typedef struct FtRendererRegistryBlock {
@@ -446,13 +446,13 @@ extern FtRendererRegistryBlock g_FtRendererRegistryStateByOffset51FC00;
 extern unsigned long g_FtRendererRegistryHeadByOffset51FE40;
 // GLOBAL: FUNWIN 0x0051FF58
 extern unsigned char g_FtRendererRegistryLookupByOffset51FF58[1028];
-extern unsigned long AllocateAlignedMemory(unsigned long size, unsigned long alignment);
-void FreeAlignedMemory(unsigned long allocation);
-void LinkRendererRegistryBlockBetween(FtRendererRegistryBlock *previous,
+extern unsigned long ft_render_allocate_aligned_memory(unsigned long size, unsigned long alignment);
+void ft_render_free_aligned_memory(unsigned long allocation);
+void ft_render_link_renderer_registry_block_between(FtRendererRegistryBlock *previous,
     FtRendererRegistryBlock *block, FtRendererRegistryBlock *next);
-void EnsureRendererRegistryRowBucket(long row_count, FtRendererRegistryBlock *head);
-void CreateRendererRegistryBlock(void);
-FtRendererRegistryBlock *FindRendererRegistryRangeInsertion(long width,
+void ft_render_ensure_renderer_registry_row_bucket(long row_count, FtRendererRegistryBlock *head);
+void ft_render_create_renderer_registry_block(void);
+FtRendererRegistryBlock *ft_render_find_renderer_registry_range_insertion(long width,
     FtRendererRegistryBlock *block);
 
 // GLOBAL: FUNWIN 0x0051FC04
@@ -460,9 +460,9 @@ FtRendererRegistryBlock *FindRendererRegistryRangeInsertion(long width,
 // GLOBAL: FUNWIN 0x0051FC0C
 // GLOBAL: FUNWIN 0x0051FC10
 // GLOBAL: FUNWIN 0x0051FC14
-void InitializeRendererRegistryState(void);
-long ReturnZeroRendererRegistryArguments(unsigned long unused_first, unsigned long unused_second);
-void NoOpRendererRegistryArguments(unsigned long unused_first, unsigned long unused_second);
+void ft_render_initialize_renderer_registry_state(void);
+long ft_render_return_zero_renderer_registry_arguments(unsigned long unused_first, unsigned long unused_second);
+void ft_render_no_op_renderer_registry_arguments(unsigned long unused_first, unsigned long unused_second);
 
 
 /* ---- Packed-angle sine table. */
@@ -471,7 +471,7 @@ void NoOpRendererRegistryArguments(unsigned long unused_first, unsigned long unu
 extern long g_FtPackedAngleSineWriteBias;
 extern long g_FtPackedAngleSineTable[4096];
 
-void InitializePackedAngleSineTable(void);
+void ft_render_initialize_packed_angle_sine_table(void);
 long LookupTable51BB60ByPackedIndex(unsigned long packed_index);
 long LookupTable51BB60ByOffsetPackedIndex(unsigned long packed_index);
 
@@ -490,9 +490,9 @@ typedef struct FtResourceRecordReferenceHeader {
 extern FtPointerTableState g_FtRendererStateByOffset51FE98;
 
 void InitializeRendererStateByOffset51FE98(void);
-void BuildResourceIndexChainName(char *destination, long chain_index);
-long StoreOrRemoveResourceIndexChainByName(char *name, long index);
-void ReleaseLeadingUnchainedResourceReferences(long unused);
+void ft_render_build_resource_index_chain_name(char *destination, long chain_index);
+long ft_render_store_or_remove_resource_index_chain_by_name(char *name, long index);
+void ft_render_release_leading_unchained_resource_references(long unused);
 
 
 /* ---- Resource file selection and parsers. */
@@ -544,21 +544,21 @@ typedef struct FtSizedPayload {
 
 typedef struct FtUvPair { int32_t u; int32_t v; } FtUvPair;
 
-FtFiveAllocationRecord *LoadRendererResourceFileByExtension(FtFiveAllocationRecord *, const char *, unsigned long, unsigned long, unsigned long);
-FtFiveAllocationRecord *ParseRendererResourceByFormat(FtFiveAllocationRecord *, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long);
-void TransformResourceLookupIndexLists(FtResourceIndexArraySet *array_set, FtResourceIndexCountSet *count_set, const FtDoubleVector3 *double_offset, const FtIntVector3 *integer_offset);
-FtFiveAllocationRecord ParseRendererResourceTextBlock(char *, unsigned long, unsigned long);
-char *FindNextTextLine(char *);
-FtFiveAllocationRecord DeserializeIndexedMeshResources(void *, unsigned long, unsigned long, unsigned long);
+FtFiveAllocationRecord *ft_render_load_renderer_resource_file_by_extension(FtFiveAllocationRecord *, const char *, unsigned long, unsigned long, unsigned long);
+FtFiveAllocationRecord *ft_render_parse_renderer_resource_by_format(FtFiveAllocationRecord *, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long);
+void ft_render_transform_resource_lookup_index_lists(FtResourceIndexArraySet *array_set, FtResourceIndexCountSet *count_set, const FtDoubleVector3 *double_offset, const FtIntVector3 *integer_offset);
+FtFiveAllocationRecord ft_render_parse_renderer_resource_text_block(char *, unsigned long, unsigned long);
+char *ft_render_find_next_text_line(char *);
+FtFiveAllocationRecord ft_render_deserialize_indexed_mesh_resources(void *, unsigned long, unsigned long, unsigned long);
 
-extern unsigned long LoadFileWithPathPrefix(const char *, const char *, FtAddress32 *);
-extern void FreeMemoryIfNonzero(FtAddress32);
-extern FtFiveAllocationRecord ParseL3dResourceFile(unsigned long, unsigned long, unsigned long, unsigned long);
-extern void GetResourceLookupRecordByIndex(FtResourceLookupRecord *, long);
-extern long UpdateResourceLookupRecordSlot(const FtResourceLookupRecord *, long);
-extern void AppendDwordToGrowableArray(FtAddress32 *, long *, unsigned long);
-extern long StoreRendererResourceRecord(FtAddress32, long);
-extern FtAddress32 AllocateMemoryIfNonzero(unsigned long);
+extern unsigned long ft_render_load_file_with_path_prefix(const char *, const char *, FtAddress32 *);
+extern void ft_render_free_memory_if_nonzero(FtAddress32);
+extern FtFiveAllocationRecord ft_l3d_parse_l3d_resource_file(unsigned long, unsigned long, unsigned long, unsigned long);
+extern void ft_render_get_resource_lookup_record_by_index(FtResourceLookupRecord *, long);
+extern long ft_render_update_resource_lookup_record_slot(const FtResourceLookupRecord *, long);
+extern void ft_render_append_dword_to_growable_array(FtAddress32 *, long *, unsigned long);
+extern long ft_render_store_renderer_resource_record(FtAddress32, long);
+extern FtAddress32 ft_render_allocate_memory_if_nonzero(unsigned long);
 
 /* ---- 3DS stream parsing and texture file loading. */
 
@@ -632,21 +632,21 @@ typedef union FtTextureHeaderSpan {
 /* Alias of command-buffer +16 during 3DS decoding; no separate storage. */
 extern Ft3dsMesh *g_Ft3dsCurrentMesh;
 
-FtFiveAllocationRecord Parse3dsChunkStream(
+FtFiveAllocationRecord ft_render_parse_ds_chunk_stream(
     FtAddress32 chunk_cursor, FtAddress32 chunk_end,
     uint32_t unused_08, uint32_t unused_0c);
-void Parse3dsChunks(void);
-unsigned char ReadNext3dsByte(void);
-unsigned short ReadNext3dsWord(void);
-unsigned long ReadNext3dsDword(void);
-float ReadNext3dsFloat(void);
-int32_t LoadAndRegisterTextureResource(
+void ft_render_parse_ds_chunks(void);
+unsigned char ft_render_read_next_ds_byte(void);
+unsigned short ft_render_read_next_ds_word(void);
+unsigned long ft_render_read_next_ds_dword(void);
+float ft_render_read_next_ds_float(void);
+int32_t ft_render_load_and_register_texture_resource(
     const char *file_name, const char *path_prefix,
     FtAddress32 *array_allocations, int32_t *array_counts);
-int32_t LoadAndRegisterIndexedTextureResource(
+int32_t ft_render_load_and_register_indexed_texture_resource(
     const char *file_name, const char *path_prefix,
     FtAddress32 *array_allocations, int32_t *array_counts);
-uint32_t LoadFileWithPathPrefix(
+uint32_t ft_render_load_file_with_path_prefix(
     const char *file_name, const char *path_prefix, FtAddress32 *allocation_out);
 
 /* Storage stays in the existing owners; no ownership is inferred from calls. */
@@ -664,15 +664,15 @@ extern FtAddress32 g_Ft3dsSecondaryListHead;
 /* ---- Five-slot allocation records and growable dword arrays. */
 
 
-void InitializeFiveAllocationRecords(
+void ft_render_initialize_five_allocation_records(
     FtFiveAllocationRecord *first, FtFiveAllocationRecord *second);
-void ReleaseFiveAllocationRecord(FtFiveAllocationRecord *record);
-void AppendDwordToGrowableArray(
+void ft_render_release_five_allocation_record(FtFiveAllocationRecord *record);
+void ft_render_append_dword_to_growable_array(
     FtAddress32 *allocation, long *count, unsigned long value);
 
 /* ---- Empty two-argument routine (role unknown). */
 
-void NoOpRecordStorageArguments(unsigned long unused_first, unsigned long unused_second);
+void ft_render_no_op_record_storage_arguments(unsigned long unused_first, unsigned long unused_second);
 
 /* ---- RGB textures, palettes and mesh geometry preparation. */
 
@@ -865,10 +865,10 @@ extern unsigned char g_FtOpaqueZeroFillRegion_0051FB70[];
 extern unsigned char g_FtObservedAbsoluteData_0051FEB0[];
 // GLOBAL: FUNWIN 0x0051FEF0
 extern unsigned char g_FtObservedAbsoluteData_0051FEF0[];
-extern long StoreRendererResourceRecord(unsigned long,long);
-extern long FindNextOccupiedResourceLookupSlot(long);
-extern void GetResourceLookupRecordByIndex(FtResourceLookupRecord *,long);
-extern long UpdateResourceLookupRecordSlot(const FtResourceLookupRecord *,long);
+extern long ft_render_store_renderer_resource_record(unsigned long,long);
+extern long ft_render_find_next_occupied_resource_lookup_slot(long);
+extern void ft_render_get_resource_lookup_record_by_index(FtResourceLookupRecord *,long);
+extern long ft_render_update_resource_lookup_record_slot(const FtResourceLookupRecord *,long);
 
 /* Public routines, in original address order. */
 // FUNCTION: FUNWIN 0x00463C30
@@ -880,7 +880,7 @@ extern long UpdateResourceLookupRecordSlot(const FtResourceLookupRecord *,long);
  *   output: table de sortie de 32768 indices.
  * Returns: nothing.
  */
-void BuildQuantizedRgbPaletteIndexTable(
+void ft_render_build_quantized_rgb_palette_index_table(
     const unsigned char *palette,
     unsigned char *output);
 
@@ -891,7 +891,7 @@ void BuildQuantizedRgbPaletteIndexTable(
  * Parameters: none.
  * Returns: nothing.
  */
-void InitializeSignedSquareLookupTable(void);
+void ft_render_initialize_signed_square_lookup_table(void);
 
 // FUNCTION: FUNWIN 0x00463CF0
 /*
@@ -903,7 +903,7 @@ void InitializeSignedSquareLookupTable(void);
  *   unused_output_cursor: parametre non utilise.
  * Returns: indice de palette entre 0 et 255.
  */
-long FindNearestPaletteIndex(
+long ft_render_find_nearest_palette_index(
     const long *rgb,
     const unsigned char *palette,
     unsigned char *unused_output_cursor);
@@ -922,7 +922,7 @@ long FindNearestPaletteIndex(
  *   unused_table: parametre non utilise.
  * Returns: nothing.
  */
-void ConvertRgb24RowsToRgb565(
+void ft_render_convert_rgb24_rows_to_rgb565(
     const unsigned char *source,
     long width,
     long height,
@@ -939,7 +939,7 @@ void ConvertRgb24RowsToRgb565(
  *   input: record de recherche fournissant position et indice de ressource.
  * Returns: nothing.
  */
-void PrepareRendererResourcesForLookup(FtResourceLookupRecord *input);
+void ft_render_prepare_renderer_resources_for_lookup(FtResourceLookupRecord *input);
 
 // FUNCTION: FUNWIN 0x00464CB0
 /*
@@ -955,7 +955,7 @@ void PrepareRendererResourcesForLookup(FtResourceLookupRecord *input);
  *   quantized_palette_indices: table de 32768 indices RGB quantifies.
  * Returns: nothing.
  */
-void ConvertRgb24RowsToPaletteIndices(
+void ft_render_convert_rgb24_rows_to_palette_indices(
     const unsigned char *source,
     long width,
     long height,
@@ -989,7 +989,7 @@ void ConvertRgb24RowsToPaletteIndices(
  *   mapped_image: image utilisee comme multiplicateur.
  * Returns: nothing.
  */
-void MultiplyWrappedRgb24Rectangle(
+void ft_render_multiply_wrapped_rgb24_rectangle(
     long unused_01,
     long unused_02,
     long unused_03,
@@ -1020,7 +1020,7 @@ void MultiplyWrappedRgb24Rectangle(
  *   row_stride: pas de ligne, en octets.
  * Returns: nothing.
  */
-void FillRgb24RectangleWith12(
+void ft_render_fill_rgb24_rectangle_with12(
     unsigned char *destination,
     long width,
     long height,
@@ -1040,7 +1040,7 @@ void FillRgb24RectangleWith12(
  *   palette: palette de 256 triplets RGB.
  * Returns: nothing.
  */
-void ConvertPaletteIndexRowsToRgb24(
+void ft_render_convert_palette_index_rows_to_rgb24(
     const unsigned char *source,
     long width,
     long height,
@@ -1059,7 +1059,7 @@ void ConvertPaletteIndexRowsToRgb24(
  *   face_index: indice de la face dans le maillage.
  * Returns: nothing.
  */
-void ComputeTriangleGeometryBasis(const FtResourceLookupRecord *lookup,
+void ft_render_compute_triangle_geometry_basis(const FtResourceLookupRecord *lookup,
     const FtPreparedMesh *mesh, long face_index);
 
 // FUNCTION: FUNWIN 0x00465720
@@ -1080,7 +1080,7 @@ void ComputeTriangleGeometryBasis(const FtResourceLookupRecord *lookup,
  *   control_scale: echelle flottante supplementaire.
  * Returns: nothing.
  */
-void GenerateRgb24TextureFromGeometry(
+void ft_render_generate_rgb24_texture_from_geometry(
     long inner_count,
     long outer_count,
     unsigned char *output_rgb,
@@ -1103,7 +1103,7 @@ void GenerateRgb24TextureFromGeometry(
  *   subtrahend: vecteur soustrait.
  * Returns: produit scalaire.
  */
-double DotVec3dWithNormalizedDifference(
+double ft_render_dot_vec3d_with_normalized_difference(
     const FtVec3d *reference,
     const FtVec3d *minuend,
     const FtVec3d *subtrahend);
@@ -1117,7 +1117,7 @@ double DotVec3dWithNormalizedDifference(
  *   right: second vecteur.
  * Returns: produit scalaire.
  */
-double DotVec3d(
+double ft_render_dot_vec3d(
     const FtVec3d *left,
     const FtVec3d *right);
 
@@ -1132,7 +1132,7 @@ double DotVec3d(
  *   result: vecteur de sortie.
  * Returns: nothing.
  */
-void ComputeNormalizedDifferenceCrossProduct(
+void ft_render_compute_normalized_difference_cross_product(
     const FtVec3d *first,
     const FtVec3d *origin,
     const FtVec3d *second,
@@ -1148,7 +1148,7 @@ void ComputeNormalizedDifferenceCrossProduct(
  *   result: vecteur de sortie.
  * Returns: nothing.
  */
-void CrossVec3d(
+void ft_render_cross_vec3d(
     const FtVec3d *left,
     const FtVec3d *right,
     FtVec3d *result);
@@ -1162,7 +1162,7 @@ void CrossVec3d(
  *   right: second vecteur.
  * Returns: distance euclidienne.
  */
-double DistanceVec3d(
+double ft_render_distance_vec3d(
     const FtVec3d *left,
     const FtVec3d *right);
 
@@ -1175,7 +1175,7 @@ double DistanceVec3d(
  *   right: second vecteur.
  * Returns: distance au carre.
  */
-double SquaredDistanceVec3d(
+double ft_render_squared_distance_vec3d(
     const FtVec3d *left,
     const FtVec3d *right);
 
@@ -1187,7 +1187,7 @@ double SquaredDistanceVec3d(
  *   vector: vecteur a mesurer.
  * Returns: longueur du vecteur.
  */
-double LengthVec3d(const FtVec3d *vector);
+double ft_render_length_vec3d(const FtVec3d *vector);
 
 // FUNCTION: FUNWIN 0x00465BF0
 /*
@@ -1197,7 +1197,7 @@ double LengthVec3d(const FtVec3d *vector);
  *   vector: vecteur modifie en place.
  * Returns: nothing.
  */
-void NormalizeVec3dInPlace(FtVec3d *vector);
+void ft_render_normalize_vec3d_in_place(FtVec3d *vector);
 
 // FUNCTION: FUNWIN 0x00465C30
 /*
@@ -1208,7 +1208,7 @@ void NormalizeVec3dInPlace(FtVec3d *vector);
  *   divisor: diviseur scalaire.
  * Returns: nothing.
  */
-void DivideVec3dByFloat(FtVec3d *vector, float divisor);
+void ft_render_divide_vec3d_by_float(FtVec3d *vector, float divisor);
 
 // FUNCTION: FUNWIN 0x00465C50
 /*
@@ -1219,7 +1219,7 @@ void DivideVec3dByFloat(FtVec3d *vector, float divisor);
  *   scale: multiplicateur scalaire.
  * Returns: nothing.
  */
-void ScaleVec3dByFloat(FtVec3d *vector, float scale);
+void ft_render_scale_vec3d_by_float(FtVec3d *vector, float scale);
 
 // FUNCTION: FUNWIN 0x00465C70
 /*
@@ -1230,7 +1230,7 @@ void ScaleVec3dByFloat(FtVec3d *vector, float scale);
  *   subtrahend: vecteur soustrait.
  * Returns: nothing.
  */
-void SubtractVec3dInPlace(
+void ft_render_subtract_vec3d_in_place(
     FtVec3d *destination,
     const FtVec3d *subtrahend);
 
@@ -1243,7 +1243,7 @@ void SubtractVec3dInPlace(
  *   addend: vecteur ajoute.
  * Returns: nothing.
  */
-void AddVec3dInPlace(
+void ft_render_add_vec3d_in_place(
     FtVec3d *destination,
     const FtVec3d *addend);
 
@@ -1434,29 +1434,29 @@ extern uint32_t g_FtRendererStateByOffset51FC20[4];
 
 /* ---- External routines ---------------------------------------------- */
 
-extern void __cdecl InitializePackedAngleSineTable(void);
-extern void __cdecl InitializeDefaultRendererResourceDescriptor(void);
-extern void __cdecl InitializeRendererRegistryState(void);
+extern void __cdecl ft_render_initialize_packed_angle_sine_table(void);
+extern void __cdecl ft_render_initialize_default_renderer_resource_descriptor(void);
+extern void __cdecl ft_render_initialize_renderer_registry_state(void);
 extern void __cdecl InitializeRendererStateByOffset51FE98(void);
-extern void __cdecl InitializeDefaultResourceLookupRecord(void);
+extern void __cdecl ft_render_initialize_default_resource_lookup_record(void);
 extern void __cdecl InitializeRendererStateByOffset51FE30(void);
-extern void __cdecl InitializeResourceRecordRegistry(void);
-extern FtAddress32 AllocateMemoryIfNonzero(uint32_t size);
-extern void BuildQuantizedRgbPaletteIndexTable(
+extern void __cdecl ft_render_initialize_resource_record_registry(void);
+extern FtAddress32 ft_render_allocate_memory_if_nonzero(uint32_t size);
+extern void ft_render_build_quantized_rgb_palette_index_table(
     const uint8_t *palette, uint8_t *output);
-extern void GetResourceLookupRecordByIndex(
+extern void ft_render_get_resource_lookup_record_by_index(
     FtResourceLookupRecord *destination, int32_t index);
-extern int32_t ConfigureSoftwareRenderTarget(
+extern int32_t ft_render_configure_software_render_target(
     uint32_t target, uint32_t width, uint32_t height,
     uint32_t parameter4, uint32_t parameter5);
-extern void PrepareRendererResourcesForLookup(
+extern void ft_render_prepare_renderer_resources_for_lookup(
     FtResourceLookupRecord *lookup);
-extern int32_t SoftwareRendererDispatch18(uint32_t command);
+extern int32_t ft_render_software_renderer_dispatch18(uint32_t command);
 
 /* ---- Routines of this unit ------------------------------------------ */
 
-void __cdecl InitializeRendererStateTables(void);
-void RenderResourceLookupEntries(
+void __cdecl ft_render_initialize_renderer_state_tables(void);
+void ft_render_resource_lookup_entries(
     int32_t lookup_index,
     uint32_t render_target,
     const uint8_t *palette);
@@ -1465,16 +1465,16 @@ void RenderResourceLookupEntries(
  * vertices into the renderer workspace, optionally emits buckets, then releases
  * the two temporary resource records.
  */
-void RenderResourceWithPackedAngleTransform(
+void ft_render_resource_with_packed_angle_transform(
     FtStoredResourceLookupRecord stored,
     FtResourceLookupRecord lookup,
     unsigned long render_target);
 /* Build the 3x3 rotation matrix from three packed angles (Q31 sine table). */
-void BuildPackedAngleRotationMatrix3x3(
+void ft_render_build_packed_angle_rotation_matrix_3x3(
     FtPackedAngleRotationMatrixConvention *matrix,
     FtPackedAngleVector3 angles);
 /* Compose two packed-angle rotations into one 3x3 float matrix. */
-void BuildCompositePackedAngleRotationMatrix3x3(
+void ft_render_build_composite_packed_angle_rotation_matrix_3x3(
     FtPackedAngleRotationMatrixConvention *matrix,
     uint32_t angle_0,
     uint32_t angle_1,
@@ -1484,7 +1484,7 @@ void BuildCompositePackedAngleRotationMatrix3x3(
     uint32_t angle_5);
 /* Project vertices through a 3x3 matrix and translation into the workspace;
  * advances the workspace cursor by three DWORDs per vertex. */
-void TransformRendererVerticesToWorkspace(
+void ft_render_transform_renderer_vertices_to_workspace(
     const FtFloatVector3Array *vertices,
     const FtProjectionContextPartial *projection,
     const FtFloatMatrix3x3 *matrix,
@@ -1494,20 +1494,20 @@ void TransformRendererVerticesToWorkspace(
     float tz);
 /* Transform a double point by a float matrix and translation, then project
  * X/Y about the fixed screen center. No zero-depth check. */
-void TransformAndProjectRendererPoint(
+void ft_render_transform_and_project_renderer_point(
     const double point[3],
     const float matrix[9],
     double projected[3],
     const double translation[3]);
-void NoOpBeforeRendererResourceStateReset(void);
+void ft_render_no_op_before_renderer_resource_state_reset(void);
 /* Builds renderer bucket nodes for visible source faces. */
-void BuildRendererBucketsFromResource(
+void ft_render_build_renderer_buckets_from_resource(
     FtAddress32 source_address,
     unsigned long unknown_arg_1,
     unsigned long unknown_arg_2,
     FtAddress32 vertex_table_address);
-void InitializeRendererResourceWorkspace(void);
-void SubmitRendererBucketLinks(void);
+void ft_render_initialize_renderer_resource_workspace(void);
+void ft_render_submit_renderer_bucket_links(void);
 void InitializeRendererStateByOffset51FC20(void);
 
 

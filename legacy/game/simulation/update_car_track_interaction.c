@@ -54,11 +54,11 @@ double g_FtVehicleTuningTable[(10 + 1) * 9] = {
 // GLOBAL: FUNWIN 0x00525E58
 FtAddress32 g_FtIgnitionBitmapFontData;
 
-// FUNCTION: FUNWIN 0x004132C0
+/* Origine : 0x004132C0 AverageIndexedTripletValueWithBias. */
 /* Parameters: context selects the owner and three indices; the other
  * two ABI arguments are unused. Returns their signed sum divided by -3,
  * then increased by the owner bias. */
-long AverageIndexedTripletValueWithBias(
+long ft_sim_average_indexed_triplet_value_with_bias(
     const FtIndexedTripletContext *context,
     unsigned long unused_1,
     unsigned long unused_2)
@@ -88,14 +88,14 @@ long AverageIndexedTripletValueWithBias(
     return first / -3 + owner->bias_10;
 }
 
-// FUNCTION: FUNWIN 0x00413310
+/* Origine : 0x00413310 DrawBitmapFontTextTo8BitSurface. */
 /* Draw nonzero glyph pixels, adding the palette bias modulo 256.
  * Parameters: x/y are the destination origin, text is NUL-terminated,
  * surface has stride bytes per row, font_data is the packed font atlas,
  * and color_bias is the palette offset. No clipping is performed.
  * Returns: nothing.
  */
-void DrawBitmapFontTextTo8BitSurface(
+void ft_sim_draw_bitmap_font_text_to_8bit_surface(
     long x,
     long y,
     const char *text,
@@ -172,7 +172,7 @@ void DrawBitmapFontTextTo8BitSurface(
 #define FT_TRACK_INTERACTION_MODE \
     g_settings_race.difficulty
 
-// FUNCTION: FUNWIN 0x00413420
+/* Origine : 0x00413420 UpdateCarTrackInteraction. */
 /*
  * Updates the per-car track interaction state, road-side direction and active
  * control values used by the car simulation step.
@@ -181,7 +181,7 @@ void DrawBitmapFontTextTo8BitSurface(
  *   car_index: signed car slot index; original reads the low byte.
  * Returns: nothing.
  */
-void UpdateCarTrackInteraction(char car_index)
+void ft_sim_update_car_track_interaction(char car_index)
 {
     /* Existing local declarations ordered by whole-unit MSVC 4.2 comparison. */
     FtTrackInteractionCarState *car;
@@ -394,11 +394,11 @@ direction_selected:
         environment = (FtTrackInteractionEnvironmentEntry *)(uintptr_t)
             FT_ENVIRONMENT_TABLE[direction_index];
         if (environment->detail_04 == 0) {
-            FindNextValidTrackGridEntry((short)next_entry,
+            ft_track_find_next_valid_track_grid_entry((short)next_entry,
                 FT_SHORT_AT_BASE(g_FtWorkAllocationByOffset5C2DE8,
                     (((input_index << 5) - input_index) << 2) + 0x64), 1);
         } else {
-            FindNextValidTrackGridEntry((short)next_entry, selected_side, 1);
+            ft_track_find_next_valid_track_grid_entry((short)next_entry, selected_side, 1);
         }
         samples[sample_index] = (FtTrackInteractionRoadDetail *)(uintptr_t)
             FT_PTR(FtAddress32, FT_ENVIRONMENT_TABLE[
@@ -814,7 +814,7 @@ crossing_found:
             }
         }
         /* Every command path calls directly; MSVC merges the call tails. */
-        UpdateActiveCarSimulation(0, (long)scaled_control,
+        ft_sim_update_active_car_simulation(0, (long)scaled_control,
             (long)-FT_CURRENT_WORK->output_74, 0);
     } else {
         if (timer_value > 97.19999999999999 && timer_value < 107.99999999999999) {
@@ -829,13 +829,13 @@ crossing_found:
             !(g_FtSelectedTrackIndex == 0 &&
                 ((signed_direction < -156 && signed_direction > -162) ||
                 (signed_direction < 102 && 90 < signed_direction)))) {
-            UpdateActiveCarSimulation((long)control_value, 0,
+            ft_sim_update_active_car_simulation((long)control_value, 0,
                 (long)FT_CURRENT_WORK->output_74, 1);
         } else if (brake == 0) {
-            UpdateActiveCarSimulation((long)control_value, 0,
+            ft_sim_update_active_car_simulation((long)control_value, 0,
                 (long)FT_CURRENT_WORK->output_74, 0);
         } else {
-            UpdateActiveCarSimulation(0, brake, (long)FT_CURRENT_WORK->output_74, 0);
+            ft_sim_update_active_car_simulation(0, brake, (long)FT_CURRENT_WORK->output_74, 0);
         }
     }
 #undef FT_CURRENT_WORK
@@ -863,20 +863,20 @@ crossing_found:
 
 #define FT_DEBUG_INTEGER_OVERLAY_ROW_Y g_FtDebugIntegerOverlayRowY
 #define FT_MINI_FONT_HANDLE g_FtSystemFontHandles[6]
-// FUNCTION: FUNWIN 0x00414AA0
-void DrawDebugIntegerLabelAndAdvanceRow(
+/* Origine : 0x00414AA0 DrawDebugIntegerLabelAndAdvanceRow. */
+void ft_sim_draw_debug_integer_label_and_advance_row(
     const char *label,
     int32_t value)
 {
     char formatted_value[52];
 
     sprintf(formatted_value, "%d", value);
-    RenderLftText(
+    ft_render_lft_text(
         label,
         FT_MINI_FONT_HANDLE,
         220,
         FT_DEBUG_INTEGER_OVERLAY_ROW_Y);
-    RenderLftText(
+    ft_render_lft_text(
         formatted_value,
         FT_MINI_FONT_HANDLE,
         260,
@@ -887,20 +887,20 @@ void DrawDebugIntegerLabelAndAdvanceRow(
         FT_DEBUG_INTEGER_OVERLAY_ROW_Y = 0;
     }
 }
-// FUNCTION: FUNWIN 0x00414B20
-void DrawDebugFloatLabelAndAdvanceRow(
+/* Origine : 0x00414B20 DrawDebugFloatLabelAndAdvanceRow. */
+void ft_sim_draw_debug_float_label_and_advance_row(
     const char *label,
     double value)
 {
     char formatted_value[52];
 
     sprintf(formatted_value, "%f", value);
-    RenderLftText(
+    ft_render_lft_text(
         label,
         FT_MINI_FONT_HANDLE,
         220,
         FT_DEBUG_INTEGER_OVERLAY_ROW_Y);
-    RenderLftText(
+    ft_render_lft_text(
         formatted_value,
         FT_MINI_FONT_HANDLE,
         260,

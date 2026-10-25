@@ -5,9 +5,9 @@
  */
 #include "world/world_geometry_pipeline.h"
 
-// FUNCTION: FUNWIN 0x00412580
+/* Origine : 0x00412580 ComputeSignedQ16Ratio. */
 /* Returns (numerator << 16) / denominator with a 64-bit dividend. */
-int32_t ComputeSignedQ16Ratio(
+int32_t ft_track_compute_signed_q16_ratio(
     int32_t numerator,
     int32_t denominator)
 {
@@ -32,13 +32,13 @@ int32_t ComputeSignedQ16Ratio(
 
 // GLOBAL: FUNWIN 0x0049379c
 FtAddress32 g_FtLoadedSrfBuffer = 0;
-// FUNCTION: FUNWIN 0x004125B0
+/* Origine : 0x004125B0 LoadSrfLevelData. */
 /*
  * Loads an SRF file and turns its stored offsets back into pointers.
  * Parameters: file_name selects the SRF file; pointer_bias relocates the
  * owner of each 24-byte record. Returns 1 after relocation.
  */
-int32_t LoadSrfLevelData(const char *file_name, int32_t pointer_bias)
+int32_t ft_track_load_srf_level_data(const char *file_name, int32_t pointer_bias)
 {
     FtAddress32 file_base;
     const long *header;
@@ -47,7 +47,7 @@ int32_t LoadSrfLevelData(const char *file_name, int32_t pointer_bias)
     long list_b_count;
     long index;
 
-    file_base = LoadFileIntoTrackedAllocation(file_name);
+    file_base = ft_file_load_file_into_tracked_allocation(file_name);
     g_FtLoadedSrfBuffer = file_base;
 
     header = (const long *)file_base;
@@ -96,16 +96,16 @@ int32_t LoadSrfLevelData(const char *file_name, int32_t pointer_bias)
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x004126E0
-void ReleaseLoadedSrfBuffer(void)
+/* Origine : 0x004126E0 ReleaseLoadedSrfBuffer. */
+void ft_track_release_loaded_srf_buffer(void)
 {
     if (g_FtLoadedSrfBuffer != 0) {
-        ReleaseTrackedAllocation(0, g_FtLoadedSrfBuffer);
+        ft_platform_release_tracked_allocation(0, g_FtLoadedSrfBuffer);
         g_FtLoadedSrfBuffer = 0;
     }
 }
 
-// FUNCTION: FUNWIN 0x00412700
+/* Origine : 0x00412700 SerializeWorldGeometryToFile. */
 /*
  * Serializes the transient world geometry collection buffers into a packed
  * file block: a 9-DWORD header, the cell submissions, the geometry records
@@ -116,7 +116,7 @@ void ReleaseLoadedSrfBuffer(void)
  *   owner_base: base address subtracted from serialized owner pointers.
  * Returns: 1 after the temporary block is written and freed.
  */
-long SerializeWorldGeometryToFile(
+long ft_track_serialize_world_geometry_to_file(
     const char *file_name,
     FtAddress32 owner_base)
 {
@@ -191,7 +191,7 @@ long SerializeWorldGeometryToFile(
         list[index] -= g_FtWorldGeometryCollectionState.record_base;
     }
 
-    WriteExactFileContents(file_name, block,
+    ft_file_write_exact_file_contents(file_name, block,
                            (unsigned long)((unsigned char *)(list + index) - block));
     free(block);
     return 1;
@@ -305,7 +305,7 @@ static __inline void CollectAscendingGeometryRecord(
     g_FtWorldGeometryCollectionState.list_a_cursor += 4;
 }
 
-// FUNCTION: FUNWIN 0x00412910
+/* Origine : 0x00412910 BuildWorldGeometrySubmissionLists. */
 /*
  * Allocates and fills the transient geometry submission lists used by the world
  * renderer for a rectangular view divided into cells.
@@ -319,7 +319,7 @@ static __inline void CollectAscendingGeometryRecord(
  *   cell_height: height step passed to each cell collection.
  * Returns: 1 on successful allocation and collection, 0 on allocation failure.
  */
-long BuildWorldGeometrySubmissionLists(
+long ft_track_build_world_geometry_submission_lists(
     FtAddress32 *spatial_objects,
     long view_height,
     long view_width,
@@ -354,7 +354,7 @@ long BuildWorldGeometrySubmissionLists(
 
     for (object_count = view_height * view_width; object_count > 0; --object_count) {
         if (*spatial_objects != 0) {
-            CollectWorldSpatialObjectGeometryRecursive((FtSpatialObject *)*spatial_objects);
+            ft_track_collect_world_spatial_object_geometry_recursive((FtSpatialObject *)*spatial_objects);
         }
         ++spatial_objects;
     }
@@ -373,7 +373,7 @@ long BuildWorldGeometrySubmissionLists(
 
     for (row = 0; row < g_FtWorldGeometryCollectionState.row_count; ++row) {
         for (column = 0; column < g_FtWorldGeometryCollectionState.column_count; ++column) {
-            CollectVisibleWorldGeometryRecords(
+            ft_track_collect_visible_world_geometry_records(
                 (FtWorldGeometryCellSubmission *)g_FtWorldGeometryCollectionState.grid_allocation +
                     row * g_FtWorldGeometryCollectionState.column_count + column,
                 column * g_FtWorldGeometryCollectionState.cell_width,
@@ -386,10 +386,10 @@ long BuildWorldGeometrySubmissionLists(
 
 // GLOBAL: FUNWIN 0x004C53A4
 FtWorldGeometryState g_FtWorldGeometryCollectionState;
-// FUNCTION: FUNWIN 0x00412A90
+/* Origine : 0x00412A90 CollectVisibleWorldGeometryRecords. */
 /* Collect the geometry edge records crossing the cell at (min_x, scan_y)
  * into its two lists; output receives both list starts and counts. */
-void CollectVisibleWorldGeometryRecords(
+void ft_track_collect_visible_world_geometry_records(
     FtWorldGeometryCellSubmission *output,
     int32_t min_x,
     int32_t scan_y)
@@ -414,14 +414,14 @@ void CollectVisibleWorldGeometryRecords(
     }
 }
 
-// FUNCTION: FUNWIN 0x00412C70
-void CollectWorldSpatialObjectGeometryRecursive(FtSpatialObject *object)
+/* Origine : 0x00412C70 CollectWorldSpatialObjectGeometryRecursive. */
+void ft_track_collect_world_spatial_object_geometry_recursive(FtSpatialObject *object)
 {
     if (object->next_26 != 0) {
-        CollectWorldSpatialObjectGeometryRecursive((FtSpatialObject *)object->next_26);
+        ft_track_collect_world_spatial_object_geometry_recursive((FtSpatialObject *)object->next_26);
     }
     if (object->field_1e < 100) {
-        CollectWorldSpatialObjectGeometry(
+        ft_track_collect_world_spatial_object_geometry(
             (int32_t *)object->mesh_04,
             object->coord_0c,
             object->coord_10,
@@ -430,10 +430,10 @@ void CollectWorldSpatialObjectGeometryRecursive(FtSpatialObject *object)
     }
 }
 
-// FUNCTION: FUNWIN 0x00412CB0
+/* Origine : 0x00412CB0 CollectWorldSpatialObjectGeometry. */
 /* Turn each face of a mesh into one or two edge records (vertices sorted by
  * Y), appended at the geometry record cursor. */
-void CollectWorldSpatialObjectGeometry(
+void ft_track_collect_world_spatial_object_geometry(
     int32_t *owner,
     int32_t coord_0c,
     int32_t coord_10,
@@ -477,8 +477,8 @@ void CollectWorldSpatialObjectGeometry(
             record = (FtWorldGeometryRecordPartial *)g_FtWorldGeometryCollectionState.record_cursor;
             record->x_00 = first->x + coord_0c;
             record->y_04 = first->y + coord_14;
-            record->slope_a_08 = ComputeSignedQ16Ratio(middle->x - first->x, middle->y - first->y);
-            record->slope_b_0c = ComputeSignedQ16Ratio(last->x - first->x, last->y - first->y);
+            record->slope_a_08 = ft_track_compute_signed_q16_ratio(middle->x - first->x, middle->y - first->y);
+            record->slope_b_0c = ft_track_compute_signed_q16_ratio(last->x - first->x, last->y - first->y);
             slope = record->slope_a_08;
             if (slope > record->slope_b_0c) {
                 record->slope_a_08 = record->slope_b_0c;
@@ -494,8 +494,8 @@ void CollectWorldSpatialObjectGeometry(
             record = (FtWorldGeometryRecordPartial *)g_FtWorldGeometryCollectionState.record_cursor;
             record->x_00 = last->x + coord_0c;
             record->y_04 = last->y + coord_14;
-            record->slope_a_08 = ComputeSignedQ16Ratio(last->x - middle->x, last->y - middle->y);
-            record->slope_b_0c = ComputeSignedQ16Ratio(last->x - first->x, last->y - first->y);
+            record->slope_a_08 = ft_track_compute_signed_q16_ratio(last->x - middle->x, last->y - middle->y);
+            record->slope_b_0c = ft_track_compute_signed_q16_ratio(last->x - first->x, last->y - first->y);
             slope = record->slope_a_08;
             if (record->slope_b_0c > slope) {
                 record->slope_a_08 = record->slope_b_0c;

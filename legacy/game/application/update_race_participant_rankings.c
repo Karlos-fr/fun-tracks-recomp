@@ -1,5 +1,5 @@
 #define FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS
-/* UpdateRaceParticipantRankings and UpdateEligibleCarRaceTimes
+/* ft_app_update_race_participant_rankings and ft_app_update_eligible_car_race_times
  * (0x00440DB0-0x00441285). Separate original file: format_race_time lies
  * before it and timed_messages after it. The routines without constants after
  * it stay with it (no evidence either way).
@@ -31,14 +31,14 @@ uint8_t g_FtObservedAbsoluteData_0058C3B0[4];
     (*(short *)(void *)((unsigned char *)(uintptr_t)g_FtGhostFrameBuffer + \
         ((((selector_) << 3) - (selector_)) * 2) + 12))
 
-// FUNCTION: FUNWIN 0x00440DB0
+/* Origine : 0x00440DB0 UpdateRaceParticipantRankings. */
 /*
  * Recomputes the two rank/order fields for the current car state table.
  *
  * Parameters: none.
  * Returns: nothing.
  */
-void UpdateRaceParticipantRankings(void)
+void ft_app_update_race_participant_rankings(void)
 {
     /* Local order preserves the closer MSVC 4.2 allocation in this unit. */
     /* Array capacities/overlays follow the original148-byte local frame. */
@@ -311,13 +311,13 @@ void UpdateRaceParticipantRankings(void)
 #define FT_ACTIVE_CAR_COUNT g_FtActiveCarCount
 #define FT_CAR_STATE_BASE g_FtCarStateBase
 
-// FUNCTION: FUNWIN 0x004411E0
+/* Origine : 0x004411E0 UpdateEligibleCarRaceTimes. */
 /*
  * Update race time and time since field_3d4 for eligible active cars.
  * Parameters: none. Returns: nothing.
  * Keep both mode tests and repeated base reads in original source order.
  */
-void UpdateEligibleCarRaceTimes(void)
+void ft_app_update_eligible_car_race_times(void)
 {
     FtCarStatePartial *car;
     long car_index;

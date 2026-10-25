@@ -38,7 +38,7 @@
 // GLOBAL: FUNWIN 0x004BE638
 FtSoundRequestPartial g_FtNonPositionalSoundRequest;
 
-/* Sound configuration passed to InitializeSoundSystem by the menu; the
+/* Sound configuration passed to ft_audio_initialize_sound_system by the menu; the
  * block keeps the name of its first word. */
 // GLOBAL: FUNWIN 0x004BE808
 FtSoundInitializationConfigPartial g_FtMenuSoundInitializationField00;
@@ -46,8 +46,8 @@ FtSoundInitializationConfigPartial g_FtMenuSoundInitializationField00;
 // GLOBAL: FUNWIN 0x004BF568
 double g_FtPreviousScaledApplicationClock;
 
-// FUNCTION: FUNWIN 0x00403AE0
-void ConfigureCurrentDisplayMode(void)
+/* Origine : 0x00403AE0 ConfigureCurrentDisplayMode. */
+void ft_gfx_configure_current_display_mode(void)
 {
     unsigned long mode_index;
     long skip_prepass;
@@ -55,10 +55,10 @@ void ConfigureCurrentDisplayMode(void)
 
     skip_prepass = FT_SKIP_DISPLAY_MODE_PREPASS;
     if (skip_prepass == 0) {
-        (void)GraphicsBackendDispatch30(FT_ACTIVE_PALETTE_BUFFER_ADDRESS);
+        (void)ft_render_graphics_backend_dispatch30(FT_ACTIVE_PALETTE_BUFFER_ADDRESS);
         (void)ProcessSoundQueueIfFlag4BE874Set();
-        (void)GraphicsBackendDispatch1C(FT_GRAPHICS_SURFACE_STATE_ADDRESS);
-        (void)GraphicsBackendDispatch20(FT_GRAPHICS_SURFACE_STATE_ADDRESS);
+        (void)ft_render_graphics_backend_dispatch1c(FT_GRAPHICS_SURFACE_STATE_ADDRESS);
+        (void)ft_render_graphics_backend_dispatch20(FT_GRAPHICS_SURFACE_STATE_ADDRESS);
     }
 
     FT_GRAPHICS_DEPTH = 8;
@@ -66,7 +66,7 @@ void ConfigureCurrentDisplayMode(void)
     FT_GRAPHICS_OPTION = 1;
     FT_GRAPHICS_WIDTH = FT_DISPLAY_DIMENSIONS[mode_index].width;
     FT_GRAPHICS_HEIGHT = FT_DISPLAY_DIMENSIONS[mode_index].height;
-    (void)GraphicsBackendDispatch08();
+    (void)ft_render_graphics_backend_dispatch08();
 
     mode_index = FT_DISPLAY_MODE_INDEX;
     render_state = (FtDisplayMenuRenderStatePartial *)(unsigned long)
@@ -79,8 +79,8 @@ void ConfigureCurrentDisplayMode(void)
     FT_SKIP_DISPLAY_MODE_PREPASS = 0;
 }
 
-// FUNCTION: FUNWIN 0x00403B90
-void InitializeMenuSoundAndWarnIfUnavailable(void)
+/* Origine : 0x00403B90 InitializeMenuSoundAndWarnIfUnavailable. */
+void ft_gfx_initialize_menu_sound_and_warn_if_unavailable(void)
 {
     char warning_line[100];
     long initialization_result;
@@ -90,7 +90,7 @@ void InitializeMenuSoundAndWarnIfUnavailable(void)
     g_FtMenuSoundInitializationField00.field_04 = 100;
     g_FtMenuSoundInitializationField00.field_08 = 2;
 
-    initialization_result = InitializeSoundSystem(FT_MENU_SOUND_CONFIG);
+    initialization_result = ft_audio_initialize_sound_system(FT_MENU_SOUND_CONFIG);
     if (initialization_result == 2) {
         warning_acknowledged = FT_SOUND_WARNING_ACKNOWLEDGED;
         if (warning_acknowledged == 0) {
@@ -101,19 +101,19 @@ void InitializeMenuSoundAndWarnIfUnavailable(void)
 
             FT_MINI_FONT_ALIGNMENT = 1;
             sprintf(warning_line, "CARTE SON NON TROUVgE. CONSULTEZ VOTRE MANUEL SVP.");
-            RenderLftText(warning_line, g_FtSystemFontHandles[6], 160, 90);
+            ft_render_lft_text(warning_line, g_FtSystemFontHandles[6], 160, 90);
             sprintf(warning_line, "APPUYEZ SUR ENTRgE POUR CONTINUER.");
-            RenderLftText(warning_line, g_FtSystemFontHandles[6], 160, 110);
+            ft_render_lft_text(warning_line, g_FtSystemFontHandles[6], 160, 110);
             FT_MINI_FONT_ALIGNMENT = 0;
 
-            (void)PresentSoftwareFramebuffer();
-            PollDirectInputEvents();
-            PollDirectInputEvents();
-            PollDirectInputEvents();
-            if (GetKeyboardKeyState(FT_ENTER_KEY_CODE) != 1) {
+            (void)ft_gfx_present_software_framebuffer();
+            ft_platform_poll_direct_input_events();
+            ft_platform_poll_direct_input_events();
+            ft_platform_poll_direct_input_events();
+            if (ft_platform_get_keyboard_key_state(FT_ENTER_KEY_CODE) != 1) {
                 do {
-                    PollDirectInputEvents();
-                } while (GetKeyboardKeyState(FT_ENTER_KEY_CODE) != 1);
+                    ft_platform_poll_direct_input_events();
+                } while (ft_platform_get_keyboard_key_state(FT_ENTER_KEY_CODE) != 1);
             }
             FT_SOUND_WARNING_ACKNOWLEDGED = 1;
             return;
@@ -129,14 +129,14 @@ void InitializeMenuSoundAndWarnIfUnavailable(void)
     if (initialization_result == 1) {
         g_FtMenuSoundAvailable = 1;
         g_FtSoundQueueEnabledByOffset4BE874 = 1;
-        (void)LoadSoundResourceBankDirectory("baltazar\\data\\sound\\", 0);
+        (void)ft_audio_load_sound_resource_bank_directory("baltazar\\data\\sound\\", 0);
         g_FtMenuSoundOutputLevel = 0xffff;
-        (void)SetSoundOutputLevel(0xffff);
+        (void)ft_audio_set_sound_output_level(0xffff);
     }
 }
 
-// FUNCTION: FUNWIN 0x00403D10
-long StartNonPositionalSound(
+/* Origine : 0x00403D10 StartNonPositionalSound. */
+long ft_gfx_start_non_positional_sound(
     unsigned long block_index,
     unsigned long resource_index,
     unsigned long attenuated_value,
@@ -155,11 +155,11 @@ long StartNonPositionalSound(
     FT_NON_POSITIONAL_SOUND_REQUEST.field_18 = 0;
     FT_NON_POSITIONAL_SOUND_REQUEST.field_1c = 0;
 
-    return StartSoundVoice(&FT_NON_POSITIONAL_SOUND_REQUEST);
+    return ft_audio_start_sound_voice(&FT_NON_POSITIONAL_SOUND_REQUEST);
 }
 
-// FUNCTION: FUNWIN 0x00403D70
-long PresentSoftwareFramebuffer(void)
+/* Origine : 0x00403D70 PresentSoftwareFramebuffer. */
+long ft_gfx_present_software_framebuffer(void)
 {
     unsigned long mode_index;
     unsigned long width;
@@ -169,7 +169,7 @@ long PresentSoftwareFramebuffer(void)
     mode_index = FT_DISPLAY_MODE_INDEX;
     width = FT_DISPLAY_DIMENSIONS[mode_index].width;
     height = FT_DISPLAY_DIMENSIONS[mode_index].height;
-    (void)GraphicsBackendDispatch18(
+    (void)ft_render_graphics_backend_dispatch18(
         FT_SOFTWARE_FRAMEBUFFER,
         width,
         0,
@@ -179,16 +179,16 @@ long PresentSoftwareFramebuffer(void)
         FT_GRAPHICS_SURFACE_STATE_ADDRESS,
         0,
         0);
-    return GraphicsBackendDispatch20(FT_GRAPHICS_SURFACE_STATE_ADDRESS);
+    return ft_render_graphics_backend_dispatch20(FT_GRAPHICS_SURFACE_STATE_ADDRESS);
 }
 
-// FUNCTION: FUNWIN 0x00403DC0
+/* Origine : 0x00403DC0 UpdateAndReadClampedApplicationTimeDelta. */
 /*
  * Parameters: none.
  * Returns: elapsed scaled clock units, with zero replaced by 0.01 and
  * values above the original maximum limited to that maximum.
  */
-double UpdateAndReadClampedApplicationTimeDelta(void)
+double ft_gfx_update_and_read_clamped_application_time_delta(void)
 {
     double scaled_clock;
     double delta;
@@ -212,7 +212,7 @@ long ProcessSoundQueueIfFlag4BE874Set(void)
 
     enabled = FT_SOUND_QUEUE_ENABLED;
     if (enabled != 0) {
-        return ProcessSoundQueue();
+        return ft_audio_process_sound_queue();
     }
     return enabled;
 }

@@ -50,7 +50,7 @@ extern double sin(double value);
 
 extern double sqrt(double value);
 
-extern long GetFloatSign(float value);
+extern long ft_sim_get_float_sign(float value);
 
 /* compute collision object orientation response views. */
 
@@ -89,9 +89,9 @@ extern unsigned char g_FtObservedAbsoluteData_00497CE8[752];
 
 extern long *BuildCarCollisionSpatialObject412F00(long coordinate_a,
     long coordinate_b, long coordinate_c);
-extern long StartPositionalSound(long,long,long,long,long,long,long,float,float);
-extern long MoveWorldObject(void *owner);
-extern long DebugLog(const char *format, ...);
+extern long ft_sound_start_positional_sound(long,long,long,long,long,long,long,float,float);
+extern long ft_scene_move_world_object(void *owner);
+extern long ft_diag_debug_log(const char *format, ...);
 #define FT_UPDATE_COLLISION_OBJECT_OBJECT_STRIDE_29A40 0x98
 #define FT_UPDATE_COLLISION_OBJECT_CAR_STRIDE_29A40 0x484c
 #define FT_UPDATE_COLLISION_OBJECT_BODY_STRIDE_29A40 0x1d0
@@ -132,7 +132,7 @@ typedef struct FtWorldObjectSoundPosition {
 } FtWorldObjectSoundPosition;
 
 
-extern FtActiveSoundVoicePartial *ResolveSoundVoiceHandle(long handle);
+extern FtActiveSoundVoicePartial *ft_audio_resolve_sound_voice_handle(long handle);
 extern long g_FtWorldRecordCountByOffset563CF0;
 extern uint8_t g_FtObservedAbsoluteData_00553070[12];
 extern FtAddress32 g_FtAnimationSequenceTable;
@@ -142,7 +142,7 @@ extern long g_FtSelectedTrackIndex;
 extern long g_FtCarSoundReferenceVariant;
 extern long g_FtObservedCarIndex;
 /* This declaration order preserves the value-first x87 comparison in
- * InsertDynamicWorldObject with MSVC 4.2. */
+ * ft_sim_insert_dynamic_world_object with MSVC 4.2. */
 extern FtCarSoundReferencePartial g_FtCarSoundTrackReferences[];
 
 
@@ -283,10 +283,10 @@ extern long g_FtWorldObjectSlotCountByOffset5532F0;
 extern FtAddress32 g_FtWorldObjectSlotRecordsByOffset563CEC;
 extern unsigned char g_FtWorldObjectSharedBoundsByOffset568C40[];
 extern unsigned char g_FtObservedAbsoluteData_00552E58[4];
-extern int InitializeSpatialObject(void *owner, void *mesh, long field_08,
+extern int ft_scene_initialize_spatial_object(void *owner, void *mesh, long field_08,
     unsigned short object_id, unsigned short field_20, short radius_or_auto,
     unsigned short field_24);
-extern long InsertWorldSpatialObject(void *owner);
+extern long ft_scene_insert_world_spatial_object(void *owner);
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80 (&((FtCarEffectStatePartial *)g_FtCarStateBase)[g_FtActiveRaceParticipantIndex])
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(p, o) (*(long *)((unsigned char *)(p) + (o)))
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_D42BC(p, o) (*(double *)((unsigned char *)(p) + (o)))
@@ -351,7 +351,7 @@ extern long g_FtWorldRenderWidthScaleByOffset552D80;
 #define FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_DYNAMIC_WORLD_OWNER_BASE ((FtDynamicWorldOwnerSlotPartial *)g_FtDynamicWorldOwnerSlotsByOffset54F994)
 #define FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_WORLD_RENDER_WIDTH_SCALE g_FtWorldRenderWidthScaleByOffset552D80
 #define FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_WORLD_RENDER_HEIGHT_SCALE (*(long *)(g_FtTrackRegionName + 0x1c))
-extern long RemoveWorldSpatialObject(void *owner);
+extern long ft_scene_remove_world_spatial_object(void *owner);
 
 
 typedef struct FtTransparentSpriteMoveState {
@@ -736,11 +736,11 @@ typedef struct FtWorldUpdateCarPartial {
 #pragma pack(pop)
 
 
-extern void ApplyNestedAllocationRecordFrameDeltas(void);
+extern void ft_app_apply_nested_allocation_record_frame_deltas(void);
 
 extern void EmitCarDynamicParticleEffects(int32_t car_index);
 
-extern void UpdateTimedMessageSlotLifetimes(void);
+extern void ft_app_update_timed_message_slot_lifetimes(void);
 extern int32_t g_FtTrackWorldFrameIntervals[7];
 extern int32_t g_FtRemainingRaceParticipantCountByOffset527F24;
 extern float g_FtDynamicWorldFrameAccumulator;
@@ -790,11 +790,11 @@ typedef struct FtLightningRuntimeRecordPartial {
 #pragma pack(pop)
 
 
-extern uint8_t *BlendRgbPaletteTowardColor(const uint8_t *source_arg,
+extern uint8_t *ft_gfx_blend_rgb_palette_toward_color(const uint8_t *source_arg,
     int32_t red, int32_t green, int32_t blue, double amount,
     const int32_t *preserve_mask);
 
-extern int32_t GraphicsBackendDispatch30(uint32_t a0);
+extern int32_t ft_render_graphics_backend_dispatch30(uint32_t a0);
 extern FtAddress32 g_FtLevelColorFileBuffer;
 extern uint8_t g_FtObservedAbsoluteData_005285C4[16];
 extern uint8_t g_FtObservedAbsoluteData_0054F988[8];
@@ -807,7 +807,7 @@ extern uint8_t g_FtObservedAbsoluteData_0054F988[8];
 
 /* update dynamic world object type7 views. */
 
-extern void UpdateCarAndWheelObjects(long car_index);
+extern void ft_sim_update_car_and_wheel_objects(long car_index);
 #pragma pack(push, 4)
 typedef union FtType7DoubleWords { double value; long words[2]; } FtType7DoubleWords;
 
@@ -1328,9 +1328,9 @@ extern FtAddress32 g_FtObservedAbsoluteData_00553030;
 
 /* weather system update views. */
 
-extern FtAddress32 AllocateMemoryIfNonzero(uint32_t size);
+extern FtAddress32 ft_render_allocate_memory_if_nonzero(uint32_t size);
 
-extern void FreeMemoryIfNonzero(FtAddress32 allocation);
+extern void ft_render_free_memory_if_nonzero(FtAddress32 allocation);
 
 extern double __cdecl fmod(double x, double y);
 #pragma pack(push, 4)
@@ -1379,7 +1379,7 @@ extern long g_FtRaceSetupStateByOffset5530A8;
 #define FT_WEATHER_SYSTEM_UPDATE_RACE_VALUE_00552F68 (*(double *)(g_FtTrackRegionName + 0x28))
 
 /* quantized curve views. */
-/* Lightning mesh of UpdateLightningObject (0x00493CD0, global_data_links.c).
+/* Lightning mesh of ft_sim_update_lightning_object (0x00493CD0, global_data_links.c).
    Declared here, in place of a former unused declaration: moving this name
    elsewhere in the header shifts the codegen of 0042E5A0, 00432BB0, 004307B0. */
 extern char g_FtObservedInitializedBlock_00493CD0[2032];
@@ -1392,7 +1392,7 @@ extern int32_t g_FtQuantizedCurveLookup[200];
 #define FT_ANIMATED_OBJECT_ANIMATION_SEQUENCE_TABLE g_FtAnimationSequenceTable
 
 /* Canonical entry points. */
-void AccumulateSegmentIntersection2D(
+void ft_sim_accumulate_segment_intersection2d(
     double first_x1,
     double first_y1,
     double first_x2,
@@ -1402,49 +1402,49 @@ void AccumulateSegmentIntersection2D(
     double second_x2,
     double second_y2,
     FtSegmentIntersectionAccumulator *result);
-double ComputeWrappedClockwiseAngle(double first, double second);
-long ComputeCollisionObjectContactResponse(
+double ft_sim_compute_wrapped_clockwise_angle(double first, double second);
+long ft_sim_compute_collision_object_contact_response(
     FtCollisionObjectContactPartial *object_a,
     FtCollisionObjectContactPartial *object_b);
-int ComputeCollisionObjectOrientationResponse(
+int ft_sim_compute_collision_object_orientation_response(
     FtPoint2f *first_points,
     int first_count,
     FtPoint2f *second_points,
     int second_count);
-void UpdateCollisionObject(void);
-void AdjustCollisionVectorPair(void *vector_pair);
-void UpdateWorldObjectSoundVoices(void);
-void UpdateDynamicObjectEmitters(void);
-void UpdateTrackEffectEmitters(void);
-void ProcessActiveCarEffectsIfUnblocked(void);
-void ProcessActiveCarEffectSet0(void);
-void UpdateTransparentSpriteObject(void *object_record, long object_index);
-void UpdateTransparentSpriteObjectAlt(
+void ft_sim_update_collision_object(void);
+void ft_sim_adjust_collision_vector_pair(void *vector_pair);
+void ft_sim_update_world_object_sound_voices(void);
+void ft_sim_update_dynamic_object_emitters(void);
+void ft_sim_update_track_effect_emitters(void);
+void ft_sim_process_active_car_effects_if_unblocked(void);
+void ft_sim_process_active_car_effect_set0(void);
+void ft_sim_update_transparent_sprite_object(void *object_record, long object_index);
+void ft_sim_update_transparent_sprite_object_alt(
     FtTransparentSpriteMoveStateAlt *state,
     int32_t object_index);
-void UpdatePlotObject(FtPlotMoveState *state, long object_index);
-void UpdateSuperPlotObject(
+void ft_sim_update_plot_object(FtPlotMoveState *state, long object_index);
+void ft_sim_update_super_plot_object(
     FtSuperPlotMoveState *state,
     long object_index);
-void UpdateDynamicWorldObjectType3(void *object_record, long object_index);
-void UpdateFlyingPartsObject(FtFlyingPartsMoveState *state,int32_t object_index);
-void UpdateLightningObject(void *object_arg, int32_t index);
-void UpdateDynamicWorldObjects(void);
-void UpdateDynamicWorldObjectType7(void *object_record, long object_index);
-void UpdateDynamicWorldObjectSpatialState(
+void ft_sim_update_dynamic_world_object_type3(void *object_record, long object_index);
+void ft_sim_update_flying_parts_object(FtFlyingPartsMoveState *state,int32_t object_index);
+void ft_sim_update_lightning_object(void *object_arg, int32_t index);
+void ft_sim_update_dynamic_world_objects(void);
+void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_index);
+void ft_sim_update_dynamic_world_object_spatial_state(
     FtDynamicMeshMoveState *state,
     long object_index);
-void UpdateDynamicWorldObjectType10(void *object_record, long object_index);
-void __cdecl UpdateTransientCarSpatialObject(uint8_t *state, int32_t slot);
-void SpawnWeatherDynamicObjects(void);
-void ProcessActiveCarEffectSet1(void);
-void ProcessActiveCarEffectSet2(void);
-void ProcessActiveCarEffectSet3(void);
-long InsertDynamicWorldObject(const long *record);
-void UpdateWeatherObject(void);
-void UpdateWeatherSystem(void);
-double EvaluateQuantizedCurve(double value);
-void BuildCyclicAnimationTranslationDeltas(void);
-void UpdateAnimatedObject(void);
+void ft_sim_update_dynamic_world_object_type10(void *object_record, long object_index);
+void __cdecl ft_sim_update_transient_car_spatial_object(uint8_t *state, int32_t slot);
+void ft_sim_spawn_weather_dynamic_objects(void);
+void ft_sim_process_active_car_effect_set1(void);
+void ft_sim_process_active_car_effect_set2(void);
+void ft_sim_process_active_car_effect_set3(void);
+long ft_sim_insert_dynamic_world_object(const long *record);
+void ft_sim_update_weather_object(void);
+void ft_sim_update_weather_system(void);
+double ft_sim_evaluate_quantized_curve(double value);
+void ft_sim_build_cyclic_animation_translation_deltas(void);
+void ft_sim_update_animated_object(void);
 
 #endif

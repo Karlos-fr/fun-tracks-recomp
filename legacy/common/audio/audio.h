@@ -3,7 +3,7 @@
 
 #include "base_types.h"
 
-/* Configuration consumed by InitializeSoundSystem (0x004578D0). */
+/* Configuration consumed by ft_audio_initialize_sound_system (0x004578D0). */
 typedef struct FtSoundInitializationConfigPartial {
     uint32_t field_00;
     uint32_t field_04;
@@ -12,11 +12,11 @@ typedef struct FtSoundInitializationConfigPartial {
 } FtSoundInitializationConfigPartial;
 
 /*
- * Request block consumed by StartSoundVoice (0x00457AE0).
+ * Request block consumed by ft_audio_start_sound_voice (0x00457AE0).
  *
- * StartPositionalSound (0x0043E830) fills offsets 0x00..0x18 in the global
+ * ft_sound_start_positional_sound (0x0043E830) fills offsets 0x00..0x18 in the global
  * request block at 0x005532D0 after applying distance attenuation to field_10.
- * Offset 0x1C is consumed by StartSoundVoice but is not written by that helper,
+ * Offset 0x1C is consumed by ft_audio_start_sound_voice but is not written by that helper,
  * so it intentionally remains semantically unknown.
  */
 typedef struct FtSoundRequestPartial {
@@ -31,7 +31,7 @@ typedef struct FtSoundRequestPartial {
 } FtSoundRequestPartial;
 
 /*
- * Active voice record allocated by StartSoundVoice from the free-list at
+ * Active voice record allocated by ft_audio_start_sound_voice from the free-list at
  * 0x005C7C74.  The function links records through +0x20 and uses a record size
  * of 0x24 when deriving the returned index/generation handle.
  */

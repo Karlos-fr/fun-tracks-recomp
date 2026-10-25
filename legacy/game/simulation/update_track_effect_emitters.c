@@ -1,19 +1,19 @@
-/* UpdateTrackEffectEmitters (0x0042B5D0-0x0042BC70). Original file: pool
- * 0x00479FD8-0x0047A057; ProcessActiveCarEffectSet0 repeats 1024 (0x00479FF8
+/* ft_sim_update_track_effect_emitters (0x0042B5D0-0x0042BC70). Original file: pool
+ * 0x00479FD8-0x0047A057; ft_sim_process_active_car_effect_set0 repeats 1024 (0x00479FF8
  * here, 0x0047A098 there). Its constant pool is emitted by this source alone;
  * the routines without constants after it stay with it (no evidence either
  * way).
  */
 #include "simulation/update_track_effect_emitters.h"
 
-// FUNCTION: FUNWIN 0x0042B5D0
+/* Origine : 0x0042B5D0 UpdateTrackEffectEmitters. */
 /*
  * Updates track effect emitters and spawns dynamic world objects.
  *
  * Parameters: none.
  * Returns: nothing.
  */
-void UpdateTrackEffectEmitters(void)
+void ft_sim_update_track_effect_emitters(void)
 {
     long entry_offset;
     /* This local order preserves the original final CMP operand order. */
@@ -84,7 +84,7 @@ void UpdateTrackEffectEmitters(void)
                 g_FtDynamicEffectCommand[20] = 0;
                 g_FtDynamicEffectCommand[21] = 0;
                 g_FtDynamicEffectCommand[22] = 30;
-                InsertDynamicWorldObject(g_FtDynamicEffectCommand);
+                ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
                 FT_UPDATE_TRACK_EFFECT_EMITTERS_ENTRY42B5(8) = 0;
             }
 
@@ -141,7 +141,7 @@ void UpdateTrackEffectEmitters(void)
                 g_FtDynamicEffectCommand[17] = 0;
                 g_FtDynamicEffectCommand[18] = 0;
                 g_FtDynamicEffectCommand[19] = 60;
-                InsertDynamicWorldObject(g_FtDynamicEffectCommand);
+                ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
             }
         }
 
@@ -203,7 +203,7 @@ void UpdateTrackEffectEmitters(void)
                     g_FtDynamicEffectCommand[20] = 0;
                     g_FtDynamicEffectCommand[21] = 0;
                     g_FtDynamicEffectCommand[22] = 20;
-                    InsertDynamicWorldObject(g_FtDynamicEffectCommand);
+                    ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
                 }
                 FT_UPDATE_TRACK_EFFECT_EMITTERS_ENTRY42B5(0x0c)++;
                 if (FT_UPDATE_TRACK_EFFECT_EMITTERS_ENTRY42B5(0x0c) > 15) {
@@ -218,8 +218,8 @@ void UpdateTrackEffectEmitters(void)
     } while (entry_index < (*(long *)(g_FtTrackRegionName + 0x38)));
 }
 
-// FUNCTION: FUNWIN 0x0042BC20
-void ProcessActiveCarEffectsIfUnblocked(void)
+/* Origine : 0x0042BC20 ProcessActiveCarEffectsIfUnblocked. */
+void ft_sim_process_active_car_effects_if_unblocked(void)
 {
     FtCarStatePartial *car;
 
@@ -230,8 +230,8 @@ void ProcessActiveCarEffectsIfUnblocked(void)
         return;
     }
 
-    ProcessActiveCarEffectSet0();
-    ProcessActiveCarEffectSet1();
-    ProcessActiveCarEffectSet2();
-    ProcessActiveCarEffectSet3();
+    ft_sim_process_active_car_effect_set0();
+    ft_sim_process_active_car_effect_set1();
+    ft_sim_process_active_car_effect_set2();
+    ft_sim_process_active_car_effect_set3();
 }

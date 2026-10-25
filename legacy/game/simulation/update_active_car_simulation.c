@@ -1,5 +1,5 @@
 /*
- * UpdateActiveCarSimulation (0x00442150): an original source file of its own.
+ * ft_sim_update_active_car_simulation (0x00442150): an original source file of its own.
  * Boundary with the previous file (update_active_car_input_and_audio): 1.5707963267949
  * at 0x0047A9F8 and 0x0047A9C8; 100.0 at 0x0047AA10 and 0x0047A9D8.
  * Boundary with the next file (integrate_active_car_dynamics): 1.5707963267949 at
@@ -25,7 +25,7 @@
  */
 
 
-// FUNCTION: FUNWIN 0x00442150
+/* Origine : 0x00442150 UpdateActiveCarSimulation. */
 /*
  * Met a jour la simulation de la voiture active depuis quatre valeurs de
  * controle. Les commandes sont parfois restaurees depuis une table de secours
@@ -34,11 +34,11 @@
  * Parameters:
  *   control_a: premiere commande, stockee globalement et testee contre 0x1F02.
  *   control_b: deuxieme commande, utilisee pour l'intensite et des seuils.
- *   control_c: troisieme commande, transmise a UpdateActiveCarDriveResponse.
+ *   control_c: troisieme commande, transmise a ft_sim_update_active_car_drive_response.
  *   control_d: mode de transition final, compare a 1 puis 2.
  * Returns: nothing.
  */
-void UpdateActiveCarSimulation(
+void ft_sim_update_active_car_simulation(
     long control_a,
     long control_b,
     long control_c,
@@ -73,14 +73,14 @@ void UpdateActiveCarSimulation(
     active_index = g_FtActiveRaceParticipantIndex;
     car = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_CARS[active_index];
     if (car->field_027c > 0) {
-        IntegrateActiveCarDynamics(control_a, 1);
+        ft_sim_integrate_active_car_dynamics(control_a, 1);
     } else {
         active_index = g_FtActiveRaceParticipantIndex;
         participant = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_PARTICIPANTS[active_index];
         if (participant->control_gate_0c == 0) {
-            IntegrateActiveCarDynamics(-control_a, 0);
+            ft_sim_integrate_active_car_dynamics(-control_a, 0);
         } else {
-            IntegrateActiveCarDynamics(-control_b, 0);
+            ft_sim_integrate_active_car_dynamics(-control_b, 0);
         }
     }
 
@@ -91,17 +91,17 @@ void UpdateActiveCarSimulation(
     if (participant->state_00 == 8) {
         SpawnActiveCarDynamicEffects();
     }
-    UpdateActiveCarSoundResponse();
-    UpdateCarLoopingSoundVoices();
+    ft_sim_update_active_car_sound_response();
+    ft_sim_update_car_looping_sound_voices();
 
     active_index = g_FtActiveRaceParticipantIndex;
     participant = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_PARTICIPANTS[active_index];
     if (participant->control_gate_0c == 0) {
-        UpdateActiveCarControlIntensityState(control_b);
+        ft_sim_update_active_car_control_intensity_state(control_b);
         goto after_state_flag_paths;
     }
 
-    UpdateActiveCarControlIntensityState(0);
+    ft_sim_update_active_car_control_intensity_state(0);
 
     active_index = g_FtActiveRaceParticipantIndex;
     car = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_CARS[active_index];
@@ -115,7 +115,7 @@ metric_window_accepted:
         active_index = g_FtActiveRaceParticipantIndex;
         motion = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_MOTION[active_index];
         if (motion->field_0098 > 2.0) {
-            UpdateActiveCarControlIntensityState(control_b);
+            ft_sim_update_active_car_control_intensity_state(control_b);
             goto after_low_state_clear;
         }
     }
@@ -127,7 +127,7 @@ metric_window_accepted:
         active_index = g_FtActiveRaceParticipantIndex;
         participant = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_PARTICIPANTS[active_index];
         if (participant->suppress_sound_04 != 1) {
-            StartPositionalSound(
+            ft_sound_start_positional_sound(
                 0, 4, 2, 0, 0xD000, 0x55F0, 0,
                 (float)(long)car->position_x_0048,
                 (float)(long)car->position_z_0050);
@@ -149,7 +149,7 @@ after_low_state_clear:
             active_index = g_FtActiveRaceParticipantIndex;
             participant = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_PARTICIPANTS[active_index];
             if (participant->suppress_sound_04 != 1) {
-                StartPositionalSound(
+                ft_sound_start_positional_sound(
                     0, 4, 2, 0, 0xD000, 0x55F0, 0,
                     (float)(long)car->position_x_0048,
                     (float)(long)car->position_z_0050);
@@ -162,7 +162,7 @@ set_state_flag_one:
     }
 
 after_state_flag_paths:
-    UpdateActiveCarDriveResponse(control_c);
+    ft_sim_update_active_car_drive_response(control_c);
 
     if (control_d == 1) {
         active_index = g_FtActiveRaceParticipantIndex;
@@ -178,13 +178,13 @@ after_state_flag_paths:
                     car = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_CARS[active_index];
                     car->countdown_0548 = 0;
 
-                    EmitActiveCarSoundAndParticleBurst();
+                    ft_sim_emit_active_car_sound_and_particle_burst();
 
                     active_index = g_FtActiveRaceParticipantIndex;
                     car = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_CARS[active_index];
                     sound_handle = car->sound_handle_0544;
                     if (sound_handle != 0) {
-                        voice = (unsigned char *)ResolveSoundVoiceHandle(sound_handle);
+                        voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(sound_handle);
                         if (voice != 0) {
                             voice->field_10 = 0;
                         }
@@ -192,7 +192,7 @@ after_state_flag_paths:
 
                     active_index = g_FtActiveRaceParticipantIndex;
                     car = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_CARS[active_index];
-                    car->sound_handle_0544 = StartPositionalSound(
+                    car->sound_handle_0544 = ft_sound_start_positional_sound(
                         0, 3, 0, 0, 0xA000, 0x55F0, 0,
                         (float)(long)car->position_x_0048,
                         (float)(long)car->position_z_0050);
@@ -208,7 +208,7 @@ after_state_flag_paths:
                 active_index = g_FtActiveRaceParticipantIndex;
                 participant = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_PARTICIPANTS[active_index];
                 if (participant->suppress_sound_04 != 1) {
-                    car->sound_handle_0544 = StartPositionalSound(
+                    car->sound_handle_0544 = ft_sound_start_positional_sound(
                         0, 3, 1, 0, 0x5000, 0x55F0, 0,
                         (float)(long)car->position_x_0048,
                         (float)(long)car->position_z_0050);
@@ -244,13 +244,13 @@ common_countdown:
     car = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_CARS[active_index];
     car->countdown_0548 = 0;
 
-    EmitActiveCarSoundAndParticleBurst();
+    ft_sim_emit_active_car_sound_and_particle_burst();
 
     active_index = g_FtActiveRaceParticipantIndex;
     car = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_CARS[active_index];
     sound_handle = car->sound_handle_0544;
     if (sound_handle != 0) {
-        voice = (unsigned char *)ResolveSoundVoiceHandle(sound_handle);
+        voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(sound_handle);
         if (voice != 0) {
             voice->field_10 = 0;
         }
@@ -258,7 +258,7 @@ common_countdown:
 
     active_index = g_FtActiveRaceParticipantIndex;
     car = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_CARS[active_index];
-    car->sound_handle_0544 = StartPositionalSound(
+    car->sound_handle_0544 = ft_sound_start_positional_sound(
         0, 3, 15, 0, 0x10000, 0x55F0, 0,
         (float)(long)car->position_x_0048,
         (float)(long)car->position_z_0050);

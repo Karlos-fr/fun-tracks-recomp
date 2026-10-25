@@ -124,8 +124,8 @@ extern int16_t g_FtRendererDefaultTransitions[25][32];
  * The final record in each group keeps its preinitialized trailing fields.
  */
 #define U32_AT(address) (*(volatile unsigned long *)(unsigned long)(address))
-// FUNCTION: FUNWIN 0x00404A40
-int InitializeTrackLabelRecordBanks(void)
+/* Origine : 0x00404A40 InitializeTrackLabelRecordBanks. */
+int ft_app_initialize_track_label_record_banks(void)
 {
     long configuration_version = 0;
     long bank_byte_offset;
@@ -2826,7 +2826,7 @@ int InitializeTrackLabelRecordBanks(void)
     g_FtInitialMenuObjectTable[22] = FT_INITIAL_MENU_OBJECT22_ADDRESS;
     g_FtInitialMenuObjectTable[23] = FT_INITIAL_MENU_OBJECT23_ADDRESS;
     g_FtInitialMenuObjectTable[24] = FT_INITIAL_MENU_OBJECT24_ADDRESS;
-    InitializeInputDefaults();
+    ft_app_initialize_input_defaults();
 
     bank_byte_offset = 0;
     do {
@@ -2838,10 +2838,10 @@ int InitializeTrackLabelRecordBanks(void)
     for (configuration_word_index = 0; configuration_word_index < 210; ++configuration_word_index) {
         g_FtConfigurationWords[configuration_word_index] = g_FtDefaultConfigurationWords[configuration_word_index];
     }
-    if (CheckReadableFile("fun_win.btz") != 0) {
-        ReadExactFileSliceAtOffset("fun_win.btz", &configuration_version, 4, 0);
+    if (ft_file_check_readable_file("fun_win.btz") != 0) {
+        ft_file_read_exact_file_slice_at_offset("fun_win.btz", &configuration_version, 4, 0);
         if (configuration_version == 31) {
-            ReadExactFileSliceAtOffset("fun_win.btz", (void *)FT_SERIALIZED_INPUT_CONFIGURATION_ADDRESS, 1431, 0);
+            ft_file_read_exact_file_slice_at_offset("fun_win.btz", (void *)FT_SERIALIZED_INPUT_CONFIGURATION_ADDRESS, 1431, 0);
         }
     }
 
@@ -2900,7 +2900,7 @@ int InitializeTrackLabelRecordBanks(void)
     g_FtRendererScaleCoordinates = 0;
     g_FtRendererPreserveEntrySelection = 1;
 
-    InitializeRendererInteractionState();
+    ft_app_initialize_renderer_interaction_state();
     return FT_DEFAULT_MENU_OBJECT_ADDRESS;
 }
 
@@ -3053,21 +3053,21 @@ extern uint8_t g_FtObservedAbsoluteData_004BE720[8];
 
 extern uint8_t g_FtObservedAbsoluteData_004BF550[24];
 
-extern void __cdecl ProcessKeyboardCheatCodes(void);                 /* 00409ED0 */
-extern void __cdecl GraphicsBackendDispatch30(int value);       /* 00456D70 */
-extern unsigned char *__cdecl ResolveSoundVoiceHandle(int handle);    /* 00457BD0 */
-extern void __cdecl ClearDirectSoundOutputBufferForwarder(void);    /* 00457A40 */
+extern void __cdecl ft_app_process_keyboard_cheat_codes(void);                 /* 00409ED0 */
+extern void __cdecl ft_render_graphics_backend_dispatch30(int value);       /* 00456D70 */
+extern unsigned char *__cdecl ft_audio_resolve_sound_voice_handle(int handle);    /* 00457BD0 */
+extern void __cdecl ft_audio_clear_direct_sound_output_buffer_forwarder(void);    /* 00457A40 */
  /* 00403D10 */
-extern int __cdecl MeasureLftTextWidth(const char *text, int font); /* 00456600 */
-extern long __cdecl RenderLftText(const char *text, long font, long x, long y); /* 00456790 */
-extern void __cdecl PresentSoftwareFramebuffer(void);               /* 00403D70 */
-extern int __cdecl GetFileSizeByPath(const char *path);         /* 00457760 */
-extern long __cdecl ReadExactFileSliceAtOffset(const char *path, void *dst, unsigned long size, long offset); /* 00457550 */
-extern long __cdecl StartNonPositionalSound(unsigned long block_index, unsigned long resource_index,
+extern int __cdecl ft_render_measure_lft_text_width(const char *text, int font); /* 00456600 */
+extern long __cdecl ft_render_lft_text(const char *text, long font, long x, long y); /* 00456790 */
+extern void __cdecl ft_gfx_present_software_framebuffer(void);               /* 00403D70 */
+extern int __cdecl ft_file_get_file_size_by_path(const char *path);         /* 00457760 */
+extern long __cdecl ft_file_read_exact_file_slice_at_offset(const char *path, void *dst, unsigned long size, long offset); /* 00457550 */
+extern long __cdecl ft_gfx_start_non_positional_sound(unsigned long block_index, unsigned long resource_index,
     unsigned long attenuated_value, unsigned long field_14); /* 00403D10 */
-extern void __cdecl InitializeCdpDecoderFromFileData(void *state);  /* 004124C0 */
-extern void __cdecl ReleaseSoundResourceAllocationByIndex(int a, int b, int c); /* 00458EB0 */
-extern void __cdecl InitializeMenuCanadaSceneResources(void);                 /* 0040C930 */
+extern void __cdecl ft_gfx_initialize_cdp_decoder_from_file_data(void *state);  /* 004124C0 */
+extern void __cdecl ft_audio_release_sound_resource_allocation_by_index(int a, int b, int c); /* 00458EB0 */
+extern void __cdecl ft_app_initialize_menu_canada_scene_resources(void);                 /* 0040C930 */
 extern void __cdecl SetInputCounterByOffset4C4E5C(int value);  /* 00410CB0 */
 
 #define FT_MENU_TRANSIENT_TIMER (*(double *)(g_FtObservedAbsoluteData_004BE594 + 4))
@@ -3081,7 +3081,7 @@ extern void __cdecl SetInputCounterByOffset4C4E5C(int value);  /* 00410CB0 */
 #define g_FtCheatStateDirtyFlagByOffset4BE58C (*(int *)&g_FtCheatStateDirtyFlagByOffset4BE58C)
 #define g_FtCheatIndexCountByOffset4BE858 (*(int *)&g_FtCheatIndexCountByOffset4BE858)
 #define g_FtCheatSelectionRefreshFlagByOffset4BE728 (*(int *)&g_FtCheatSelectionRefreshFlagByOffset4BE728)
-// FUNCTION: FUNWIN 0x004095F0
+/* Origine : 0x004095F0 ProcessMainMenuInputAndState. */
 /*
  *
  * Two byte-sized inputs are observed in the original ABI. `input_code` is used
@@ -3095,7 +3095,7 @@ extern void __cdecl SetInputCounterByOffset4C4E5C(int value);  /* 00410CB0 */
  *   command: signed navigation or action command byte.
  * Returns: 0x441 when input was consumed by the menu state, otherwise 0.
  */
-int __cdecl ProcessMainMenuInputAndState(unsigned char input_code, signed char command)
+int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, signed char command)
 {
     int j;
     int abs_command;
@@ -3115,7 +3115,7 @@ int __cdecl ProcessMainMenuInputAndState(unsigned char input_code, signed char c
     exclusion.indices[2] = 6;
     exclusion.indices[3] = (signed char)one;
 
-    ProcessKeyboardCheatCodes();
+    ft_app_process_keyboard_cheat_codes();
 
     /* Expired transient timer/state. */
     if (FT_MENU_TRANSIENT_TIMER != 0.0) {
@@ -3132,20 +3132,20 @@ int __cdecl ProcessMainMenuInputAndState(unsigned char input_code, signed char c
         if (FT_MENU_VOICE_TIMER < 1278.0) {
             FT_MENU_VOICE_TIMER_LOW = 0;
             FT_MENU_VOICE_TIMER_HIGH = 0x4093F800;
-            GraphicsBackendDispatch30(FT_MENU_GRAPHICS_DISPATCH_VALUE);
+            ft_render_graphics_backend_dispatch30(FT_MENU_GRAPHICS_DISPATCH_VALUE);
 
-            voice = ResolveSoundVoiceHandle((*(int *)g_FtObservedAbsoluteData_004BE8B0));
+            voice = ft_audio_resolve_sound_voice_handle((*(int *)g_FtObservedAbsoluteData_004BE8B0));
             (*(unsigned char * *)(g_FtObservedAbsoluteData_004BE578 + 0xc)) = voice;
             if (voice != NULL) {
                 *(int *)(voice + 0x10) = 0;
             }
 
-            voice = ResolveSoundVoiceHandle((*(int *)(g_FtObservedAbsoluteData_004BE8B0 + 0x4)));
+            voice = ft_audio_resolve_sound_voice_handle((*(int *)(g_FtObservedAbsoluteData_004BE8B0 + 0x4)));
             (*(unsigned char * *)(g_FtObservedAbsoluteData_004BE578 + 0xc)) = voice;
             if (voice != NULL) {
                 *(int *)(voice + 0x10) = 0;
             }
-            ClearDirectSoundOutputBufferForwarder();
+            ft_audio_clear_direct_sound_output_buffer_forwarder();
             return 0x441;
         }
     }
@@ -3178,7 +3178,7 @@ int __cdecl ProcessMainMenuInputAndState(unsigned char input_code, signed char c
         if (g_FtRendererSavedCurrentEntryIndex4C532C == 0) {
             if (*(int *)(*(unsigned char **)((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x3c)) + 0x10) + 8) == 0) {
                 if (abs_command == 3) {
-                    StartNonPositionalSound(0, 2, 0xFDE8, 0x55F0);
+                    ft_gfx_start_non_positional_sound(0, 2, 0xFDE8, 0x55F0);
                     return 0x441;
                 }
             }
@@ -3187,12 +3187,12 @@ int __cdecl ProcessMainMenuInputAndState(unsigned char input_code, signed char c
 
     if ((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x54)) != (*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320)) {
         switch (abs_command) {
-        case 1: StartNonPositionalSound(0, 1, 0xC350, 0x55F0); break;
-        case 2: StartNonPositionalSound(0, 1, 0xC350, 0x55F0); break;
-        case 3: StartNonPositionalSound(0, 1, 0xC350, 0x55F0); break;
-        case 4: StartNonPositionalSound(0, 1, 0xC350, 0x55F0); break;
-        case 5: StartNonPositionalSound(0, 1, 0xC350, 0x55F0); break;
-        case 6: StartNonPositionalSound(0, 0, 0xC350, 0x55F0); break;
+        case 1: ft_gfx_start_non_positional_sound(0, 1, 0xC350, 0x55F0); break;
+        case 2: ft_gfx_start_non_positional_sound(0, 1, 0xC350, 0x55F0); break;
+        case 3: ft_gfx_start_non_positional_sound(0, 1, 0xC350, 0x55F0); break;
+        case 4: ft_gfx_start_non_positional_sound(0, 1, 0xC350, 0x55F0); break;
+        case 5: ft_gfx_start_non_positional_sound(0, 1, 0xC350, 0x55F0); break;
+        case 6: ft_gfx_start_non_positional_sound(0, 0, 0xC350, 0x55F0); break;
         }
     }
 
@@ -3268,36 +3268,36 @@ int __cdecl ProcessMainMenuInputAndState(unsigned char input_code, signed char c
 
                 {
                     int text_width;
-                    text_width = MeasureLftTextWidth(
+                    text_width = ft_render_measure_lft_text_width(
                         *(const char **)(((unsigned char *)&g_FtMenuTextsByLanguage) + 0xB8u + (*(int *)(g_FtObservedAbsoluteData_004BE5F4 + 0x18)) * 200),
                         g_FtSystemFontHandles[7]);
-                    RenderLftText(
+                    ft_render_lft_text(
                         *(const char **)(((unsigned char *)&g_FtMenuTextsByLanguage) + 0xB8u + (*(int *)(g_FtObservedAbsoluteData_004BE5F4 + 0x18)) * 200),
                         g_FtSystemFontHandles[7], 160 - (text_width / 2), 94);
-                    PresentSoftwareFramebuffer();
+                    ft_gfx_present_software_framebuffer();
                 }
 
                 /* Original loop uses a byte offset 0,4,...,20. */
                 for (i = 0; i < 24; i += 4) {
                     const char *path = *(const char **)((unsigned char *)&g_FtObservedPointer_0047DC48 + i);
                     void *allocation;
-                    file_size = GetFileSizeByPath(path);
+                    file_size = ft_file_get_file_size_by_path(path);
                     allocation = operator new((unsigned int)file_size);
                     path = *(const char **)((unsigned char *)&g_FtObservedPointer_0047DC48 + i);
                     /* Six CDP resource pointers at 0x004BE880 ((*(int *)(g_FtObservedAbsoluteData_004BE878 + 0x8))). */
                     *(void **)((unsigned char *)&(*(int *)(g_FtObservedAbsoluteData_004BE878 + 0x8)) + i) = allocation;
-                    ReadExactFileSliceAtOffset(path, allocation, file_size, 0);
+                    ft_file_read_exact_file_slice_at_offset(path, allocation, file_size, 0);
                 }
 
                 memset(g_FtSoftwareFramebufferByOffset4BE840, 0, 0xFA00);
-                PresentSoftwareFramebuffer();
+                ft_gfx_present_software_framebuffer();
                 (*(int *)g_FtObservedAbsoluteData_004BE5B8) = (*(int *)(g_FtObservedAbsoluteData_004BE878 + 0x8));
                 (*(int *)(g_FtObservedAbsoluteData_004BE5B8 + 0x4)) = (int)g_FtSoftwareFramebufferByOffset4BE840;
-                InitializeCdpDecoderFromFileData(&(*(int *)g_FtObservedAbsoluteData_004BE5B8));
+                ft_gfx_initialize_cdp_decoder_from_file_data(&(*(int *)g_FtObservedAbsoluteData_004BE5B8));
             } else {
                 (*(double *)g_FtObservedAbsoluteData_004BE5A8) = 0.01;
-                ReleaseSoundResourceAllocationByIndex(0, 0, 3);
-                InitializeMenuCanadaSceneResources();
+                ft_audio_release_sound_resource_allocation_by_index(0, 0, 3);
+                ft_app_initialize_menu_canada_scene_resources();
             }
         }
     }
@@ -3352,7 +3352,7 @@ int __cdecl ProcessMainMenuInputAndState(unsigned char input_code, signed char c
                         if (**(unsigned char **)(list_record + 4) == input_code) {
                             (*(int *)(g_FtObservedAbsoluteData_004BF550 + 0x14)) = 1;
                             SetInputCounterByOffset4C4E5C(0x44C);
-                            StartNonPositionalSound(0, 2, 0xFDE8, 0x55F0);
+                            ft_gfx_start_non_positional_sound(0, 2, 0xFDE8, 0x55F0);
                             return 0x441;
                         }
                     }
@@ -3360,7 +3360,7 @@ int __cdecl ProcessMainMenuInputAndState(unsigned char input_code, signed char c
                 if (**(unsigned char **)(*(unsigned char **)(*(unsigned char **)((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x38)) + 0x10) + i * 28 + 0x16) + 4) == input_code) {
                     (*(int *)(g_FtObservedAbsoluteData_004BF550 + 0x14)) = 1;
                     SetInputCounterByOffset4C4E5C(0x44C);
-                    StartNonPositionalSound(0, 2, 0xFDE8, 0x55F0);
+                    ft_gfx_start_non_positional_sound(0, 2, 0xFDE8, 0x55F0);
                     return 0x441;
                 }
                 ++i;
@@ -3379,13 +3379,13 @@ int __cdecl ProcessMainMenuInputAndState(unsigned char input_code, signed char c
                 if (selected_index != i && **(unsigned char **)(*(unsigned char **)(*(unsigned char **)((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x38)) + 0x10) + i * 28 + 0x16) + 4) == input_code) {
                     (*(int *)(g_FtObservedAbsoluteData_004BF550 + 0x14)) = 1;
                     SetInputCounterByOffset4C4E5C(0x44C);
-                    StartNonPositionalSound(0, 2, 0xFDE8, 0x55F0);
+                    ft_gfx_start_non_positional_sound(0, 2, 0xFDE8, 0x55F0);
                     return 0x441;
                 }
                 if (**(unsigned char **)(*(unsigned char **)(*(unsigned char **)((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x34)) + 0x10) + i * 28 + 0x16) + 4) == input_code) {
                     (*(int *)(g_FtObservedAbsoluteData_004BF550 + 0x14)) = 1;
                     SetInputCounterByOffset4C4E5C(0x44C);
-                    StartNonPositionalSound(0, 2, 0xFDE8, 0x55F0);
+                    ft_gfx_start_non_positional_sound(0, 2, 0xFDE8, 0x55F0);
                     return 0x441;
                 }
                 ++i;
@@ -3442,8 +3442,8 @@ extern int32_t g_FtCheatIndexCountByOffset4BE858;
     (*(FtAddress32 *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x3c))
 #define FT_CHEAT_INDEX_COUNT g_FtCheatIndexCountByOffset4BE858
 
-char *FindAndConsumeKeyboardCheatCode(char *cheat_code);
-int32_t StartNonPositionalSound(
+char *ft_platform_find_and_consume_keyboard_cheat_code(char *cheat_code);
+int32_t ft_gfx_start_non_positional_sound(
     uint32_t block_index,
     uint32_t resource_index,
     uint32_t attenuated_value,
@@ -3457,8 +3457,8 @@ static __inline FtCheatTargetState *FtCheatTargetStateFromRecord(
     return (FtCheatTargetState *)(uintptr_t)target_record->target_state_10;
 }
 
-// FUNCTION: FUNWIN 0x00409ED0
-void ProcessKeyboardCheatCodes(void)
+/* Origine : 0x00409ED0 ProcessKeyboardCheatCodes. */
+void ft_app_process_keyboard_cheat_codes(void)
 {
     int32_t byte_offset;
     int32_t index;
@@ -3466,7 +3466,7 @@ void ProcessKeyboardCheatCodes(void)
 
     byte_offset = 0;
     do {
-        if (FindAndConsumeKeyboardCheatCode(
+        if (ft_platform_find_and_consume_keyboard_cheat_code(
                 (char *)(uintptr_t)*(FtAddress32 *)(
                     (uint8_t *)FT_CHEAT_CODE_TABLE + byte_offset)) != 0) {
             toggle = *(int32_t *)(
@@ -3474,7 +3474,7 @@ void ProcessKeyboardCheatCodes(void)
             toggle ^= 1;
             *(int32_t *)((uint8_t *)FT_CHEAT_TOGGLE_FLAGS + byte_offset) =
                 toggle;
-            StartNonPositionalSound(0, 0, 0x0000FDE8u, 0x000055F0u);
+            ft_gfx_start_non_positional_sound(0, 0, 0x0000FDE8u, 0x000055F0u);
         }
         byte_offset += 4;
     } while (byte_offset < 28);
@@ -3514,7 +3514,7 @@ void ProcessKeyboardCheatCodes(void)
 
 /* Menu objects of the language banks 0x00480BD0-0x0048D968 (caption
  * elements, item arrays, value fields, object records and pointer
- * tables), built by InitializeTrackLabelRecordBanks (0x00404A40), the
+ * tables), built by ft_app_initialize_track_label_record_banks (0x00404A40), the
  * only code that references them. */
 extern uint8_t g_FtObservedByteLookup_0047DD68[256];
 extern FtMenuItem g_FtInitialMenuObject22Items[2];
@@ -3538,7 +3538,7 @@ extern FtMenuItem g_FtInitialMenuObject8Items[1];
  * between the code literals of reset_menu_input_and_selection_state
  * (0x0047EA54-0x0047EADF) and update_and_render_main_menu's (0x004920F0),
  * the objects linked before and after this one, and only this object's
- * code (InitializeTrackLabelRecordBanks, 0x00404A40) references it. */
+ * code (ft_app_initialize_track_label_record_banks, 0x00404A40) references it. */
 // GLOBAL: FUNWIN 0x0047EAE0
 FtMenuTextElement g_FtMenuTextElements_0047EAE0[2] = {
     { 0, -36, 15, 16, 16, 128, "YES", -20, 15, 1 },
@@ -4422,57 +4422,57 @@ FtMenuItem g_FtDefaultMenuObjectItems[1] = {
 };
 
 // GLOBAL: FUNWIN 0x00481628
-FtMenuObjectRecord g_FtInitialMenuObject22 = { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 2, g_FtInitialMenuObject22Items, 0 };
+FtMenuObjectRecord g_FtInitialMenuObject22 = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_FtInitialMenuObject22Items, 0 };
 // GLOBAL: FUNWIN 0x00481640
-FtMenuObjectRecord g_FtInitialMenuObject23 = { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 2, g_FtInitialMenuObject23Items, 0 };
+FtMenuObjectRecord g_FtInitialMenuObject23 = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_FtInitialMenuObject23Items, 0 };
 // GLOBAL: FUNWIN 0x00481658
-FtMenuObjectRecord g_FtInitialMenuObject24 = { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 2, g_FtInitialMenuObject24Items, 0 };
+FtMenuObjectRecord g_FtInitialMenuObject24 = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_FtInitialMenuObject24Items, 0 };
 // GLOBAL: FUNWIN 0x00481670
-FtMenuObjectRecord g_FtInitialMenuObject17 = { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtInitialMenuObject17Items, 0 };
+FtMenuObjectRecord g_FtInitialMenuObject17 = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtInitialMenuObject17Items, 0 };
 // GLOBAL: FUNWIN 0x00481688
-FtMenuObjectRecord g_FtInitialMenuObject18 = { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtInitialMenuObject18Items, 0 };
+FtMenuObjectRecord g_FtInitialMenuObject18 = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtInitialMenuObject18Items, 0 };
 // GLOBAL: FUNWIN 0x004816A0
-FtMenuObjectRecord g_FtInitialMenuObject19 = { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtInitialMenuObject19Items, 0 };
+FtMenuObjectRecord g_FtInitialMenuObject19 = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtInitialMenuObject19Items, 0 };
 // GLOBAL: FUNWIN 0x004816B8
-FtMenuObjectRecord g_FtInitialMenuObject20 = { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtInitialMenuObject20Items, 0 };
+FtMenuObjectRecord g_FtInitialMenuObject20 = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtInitialMenuObject20Items, 0 };
 // GLOBAL: FUNWIN 0x004816D0
-FtMenuObjectRecord g_FtInitialMenuObject13 = { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 8, g_FtInitialMenuObject13Items, 0 };
+FtMenuObjectRecord g_FtInitialMenuObject13 = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 8, g_FtInitialMenuObject13Items, 0 };
 // GLOBAL: FUNWIN 0x004816E8
-FtMenuObjectRecord g_FtInitialMenuObject14 = { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 8, g_FtInitialMenuObject14Items, 0 };
+FtMenuObjectRecord g_FtInitialMenuObject14 = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 8, g_FtInitialMenuObject14Items, 0 };
 // GLOBAL: FUNWIN 0x00481700
-FtMenuObjectRecord g_FtInitialMenuObject15 = { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 3, g_FtInitialMenuObject15Items, 0 };
+FtMenuObjectRecord g_FtInitialMenuObject15 = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 3, g_FtInitialMenuObject15Items, 0 };
 // GLOBAL: FUNWIN 0x00481718
-FtMenuObjectRecord g_FtInitialMenuObject9 = { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 6, g_FtInitialMenuObject9Items, 0 };
+FtMenuObjectRecord g_FtInitialMenuObject9 = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 6, g_FtInitialMenuObject9Items, 0 };
 // GLOBAL: FUNWIN 0x00481730
-FtMenuObjectRecord g_FtInitialMenuObject10 = { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 3, g_FtInitialMenuObject10Items, 1 };
+FtMenuObjectRecord g_FtInitialMenuObject10 = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 3, g_FtInitialMenuObject10Items, 1 };
 // GLOBAL: FUNWIN 0x00481748
-FtMenuObjectRecord g_FtInitialMenuObject11 = { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 7, g_FtInitialMenuObject11Items, 0 };
+FtMenuObjectRecord g_FtInitialMenuObject11 = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_FtInitialMenuObject11Items, 0 };
 // GLOBAL: FUNWIN 0x00481760
-FtMenuObjectRecord g_FtInitialMenuObject12 = { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 7, g_FtInitialMenuObject12Items, 0 };
+FtMenuObjectRecord g_FtInitialMenuObject12 = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_FtInitialMenuObject12Items, 0 };
 // GLOBAL: FUNWIN 0x00481778
-FtMenuObjectRecord g_FtInitialMenuObject8 = { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtInitialMenuObject8Items, 0 };
+FtMenuObjectRecord g_FtInitialMenuObject8 = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtInitialMenuObject8Items, 0 };
 // GLOBAL: FUNWIN 0x00481790
-FtMenuObjectRecord g_FtInitialMenuObject6 = { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 7, g_FtInitialMenuObject6Items, 0 };
+FtMenuObjectRecord g_FtInitialMenuObject6 = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_FtInitialMenuObject6Items, 0 };
 // GLOBAL: FUNWIN 0x004817A8
-FtMenuObjectRecord g_FtInitialMenuObject5 = { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtInitialMenuObject5Items, 0 };
+FtMenuObjectRecord g_FtInitialMenuObject5 = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtInitialMenuObject5Items, 0 };
 // GLOBAL: FUNWIN 0x004817C0
-FtMenuObjectRecord g_FtInitialMenuObject4 = { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtInitialMenuObject4Items, 0 };
+FtMenuObjectRecord g_FtInitialMenuObject4 = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtInitialMenuObject4Items, 0 };
 // GLOBAL: FUNWIN 0x004817D8
-FtMenuObjectRecord g_FtInitialMenuObject3 = { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 4, g_FtInitialMenuObject3Items, 0 };
+FtMenuObjectRecord g_FtInitialMenuObject3 = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 4, g_FtInitialMenuObject3Items, 0 };
 // GLOBAL: FUNWIN 0x004817F0
-FtMenuObjectRecord g_FtInitialMenuObject7 = { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 2, g_FtInitialMenuObject7Items, 0 };
+FtMenuObjectRecord g_FtInitialMenuObject7 = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_FtInitialMenuObject7Items, 0 };
 // GLOBAL: FUNWIN 0x00481808
-FtMenuObjectRecord g_FtInitialMenuObject2 = { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 2, g_FtInitialMenuObject2Items, 0 };
+FtMenuObjectRecord g_FtInitialMenuObject2 = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_FtInitialMenuObject2Items, 0 };
 // GLOBAL: FUNWIN 0x00481820
-FtMenuObjectRecord g_FtInitialMenuObject16 = { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 2, g_FtInitialMenuObject16Items, 0 };
+FtMenuObjectRecord g_FtInitialMenuObject16 = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_FtInitialMenuObject16Items, 0 };
 // GLOBAL: FUNWIN 0x00481838
-FtMenuObjectRecord g_FtInitialMenuObject1 = { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 7, g_FtInitialMenuObject1Items, 0 };
+FtMenuObjectRecord g_FtInitialMenuObject1 = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_FtInitialMenuObject1Items, 0 };
 // GLOBAL: FUNWIN 0x00481850
-FtMenuObjectRecord g_FtInitialMenuObject0 = { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 5, g_FtInitialMenuObject0Items, 0 };
+FtMenuObjectRecord g_FtInitialMenuObject0 = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 5, g_FtInitialMenuObject0Items, 0 };
 // GLOBAL: FUNWIN 0x00481868
-FtMenuObjectRecord g_FtDefaultMenuObject = { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtDefaultMenuObjectItems, 0 };
+FtMenuObjectRecord g_FtDefaultMenuObject = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtDefaultMenuObjectItems, 0 };
 
-/* Bank 0 menu object pointer table, 128 entries. MoveRendererSelection
+/* Bank 0 menu object pointer table, 128 entries. ft_app_move_renderer_selection
  * (0x00411580) indexes it with transition targets beyond entry 25, so the
  * whole table is one object (separate tails were padded apart by MSVC). */
 // GLOBAL: FUNWIN 0x00481880
@@ -5399,33 +5399,33 @@ FtMenuItem g_FtMenuObjectBank1Record23Items[5] = {
 
 // GLOBAL: FUNWIN 0x004845A8
 FtMenuObjectRecord g_FtMenuObjectBank1Records[24] = {
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank1Record0Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank1Record1Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank1Record2Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank1Record3Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank1Record4Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank1Record5Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank1Record6Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 8, g_FtMenuObjectBank1Record7Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 8, g_FtMenuObjectBank1Record8Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 3, g_FtMenuObjectBank1Record9Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 6, g_FtMenuObjectBank1Record10Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 3, g_FtMenuObjectBank1Record11Items, 1 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank1Record12Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank1Record13Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank1Record14Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank1Record15Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank1Record16Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank1Record17Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 4, g_FtMenuObjectBank1Record18Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank1Record19Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank1Record20Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank1Record21Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank1Record22Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 5, g_FtMenuObjectBank1Record23Items, 0 }
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank1Record0Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank1Record1Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank1Record2Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank1Record3Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank1Record4Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank1Record5Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank1Record6Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 8, g_FtMenuObjectBank1Record7Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 8, g_FtMenuObjectBank1Record8Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 3, g_FtMenuObjectBank1Record9Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 6, g_FtMenuObjectBank1Record10Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 3, g_FtMenuObjectBank1Record11Items, 1 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank1Record12Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank1Record13Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank1Record14Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank1Record15Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank1Record16Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank1Record17Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 4, g_FtMenuObjectBank1Record18Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank1Record19Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank1Record20Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank1Record21Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank1Record22Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 5, g_FtMenuObjectBank1Record23Items, 0 }
 };
 
-/* Bank 1 menu object pointer table, 128 entries. MoveRendererSelection
+/* Bank 1 menu object pointer table, 128 entries. ft_app_move_renderer_selection
  * (0x00411580) indexes it with transition targets beyond entry 25, so the
  * whole table is one object (separate tails were padded apart by MSVC). */
 // GLOBAL: FUNWIN 0x004847E8
@@ -6352,33 +6352,33 @@ FtMenuItem g_FtMenuObjectBank2Record23Items[5] = {
 
 // GLOBAL: FUNWIN 0x00487510
 FtMenuObjectRecord g_FtMenuObjectBank2Records[24] = {
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank2Record0Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank2Record1Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank2Record2Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank2Record3Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank2Record4Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank2Record5Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank2Record6Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 8, g_FtMenuObjectBank2Record7Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 8, g_FtMenuObjectBank2Record8Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 3, g_FtMenuObjectBank2Record9Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 6, g_FtMenuObjectBank2Record10Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 3, g_FtMenuObjectBank2Record11Items, 1 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank2Record12Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank2Record13Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank2Record14Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank2Record15Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank2Record16Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank2Record17Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 4, g_FtMenuObjectBank2Record18Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank2Record19Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank2Record20Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank2Record21Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank2Record22Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 5, g_FtMenuObjectBank2Record23Items, 0 }
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank2Record0Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank2Record1Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank2Record2Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank2Record3Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank2Record4Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank2Record5Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank2Record6Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 8, g_FtMenuObjectBank2Record7Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 8, g_FtMenuObjectBank2Record8Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 3, g_FtMenuObjectBank2Record9Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 6, g_FtMenuObjectBank2Record10Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 3, g_FtMenuObjectBank2Record11Items, 1 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank2Record12Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank2Record13Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank2Record14Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank2Record15Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank2Record16Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank2Record17Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 4, g_FtMenuObjectBank2Record18Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank2Record19Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank2Record20Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank2Record21Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank2Record22Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 5, g_FtMenuObjectBank2Record23Items, 0 }
 };
 
-/* Bank 2 menu object pointer table, 128 entries. MoveRendererSelection
+/* Bank 2 menu object pointer table, 128 entries. ft_app_move_renderer_selection
  * (0x00411580) indexes it with transition targets beyond entry 25, so the
  * whole table is one object (separate tails were padded apart by MSVC). */
 // GLOBAL: FUNWIN 0x00487750
@@ -7305,33 +7305,33 @@ FtMenuItem g_FtMenuObjectBank3Record23Items[5] = {
 
 // GLOBAL: FUNWIN 0x0048A478
 FtMenuObjectRecord g_FtMenuObjectBank3Records[24] = {
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank3Record0Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank3Record1Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank3Record2Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank3Record3Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank3Record4Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank3Record5Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank3Record6Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 8, g_FtMenuObjectBank3Record7Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 8, g_FtMenuObjectBank3Record8Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 3, g_FtMenuObjectBank3Record9Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 6, g_FtMenuObjectBank3Record10Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 3, g_FtMenuObjectBank3Record11Items, 1 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank3Record12Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank3Record13Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank3Record14Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank3Record15Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank3Record16Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank3Record17Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 4, g_FtMenuObjectBank3Record18Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank3Record19Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank3Record20Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank3Record21Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank3Record22Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 5, g_FtMenuObjectBank3Record23Items, 0 }
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank3Record0Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank3Record1Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank3Record2Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank3Record3Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank3Record4Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank3Record5Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank3Record6Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 8, g_FtMenuObjectBank3Record7Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 8, g_FtMenuObjectBank3Record8Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 3, g_FtMenuObjectBank3Record9Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 6, g_FtMenuObjectBank3Record10Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 3, g_FtMenuObjectBank3Record11Items, 1 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank3Record12Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank3Record13Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank3Record14Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank3Record15Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank3Record16Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank3Record17Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 4, g_FtMenuObjectBank3Record18Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank3Record19Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank3Record20Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank3Record21Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank3Record22Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 5, g_FtMenuObjectBank3Record23Items, 0 }
 };
 
-/* Bank 3 menu object pointer table, 128 entries. MoveRendererSelection
+/* Bank 3 menu object pointer table, 128 entries. ft_app_move_renderer_selection
  * (0x00411580) indexes it with transition targets beyond entry 25, so the
  * whole table is one object (separate tails were padded apart by MSVC). */
 // GLOBAL: FUNWIN 0x0048A6B8
@@ -8258,33 +8258,33 @@ FtMenuItem g_FtMenuObjectBank4Record23Items[5] = {
 
 // GLOBAL: FUNWIN 0x0048D3E0
 FtMenuObjectRecord g_FtMenuObjectBank4Records[24] = {
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank4Record0Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank4Record1Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank4Record2Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank4Record3Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank4Record4Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank4Record5Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank4Record6Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 8, g_FtMenuObjectBank4Record7Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 8, g_FtMenuObjectBank4Record8Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 3, g_FtMenuObjectBank4Record9Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 6, g_FtMenuObjectBank4Record10Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 3, g_FtMenuObjectBank4Record11Items, 1 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank4Record12Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank4Record13Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank4Record14Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank4Record15Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank4Record16Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank4Record17Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 4, g_FtMenuObjectBank4Record18Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank4Record19Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank4Record20Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank4Record21Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank4Record22Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 5, g_FtMenuObjectBank4Record23Items, 0 }
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank4Record0Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank4Record1Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank4Record2Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank4Record3Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank4Record4Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank4Record5Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank4Record6Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 8, g_FtMenuObjectBank4Record7Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 8, g_FtMenuObjectBank4Record8Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 3, g_FtMenuObjectBank4Record9Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 6, g_FtMenuObjectBank4Record10Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 3, g_FtMenuObjectBank4Record11Items, 1 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank4Record12Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank4Record13Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank4Record14Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank4Record15Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank4Record16Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank4Record17Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 4, g_FtMenuObjectBank4Record18Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank4Record19Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank4Record20Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank4Record21Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank4Record22Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 5, g_FtMenuObjectBank4Record23Items, 0 }
 };
 
-/* Bank 4 menu object pointer table, 128 entries. MoveRendererSelection
+/* Bank 4 menu object pointer table, 128 entries. ft_app_move_renderer_selection
  * (0x00411580) indexes it with transition targets beyond entry 25, so the
  * whole table is one object (separate tails were padded apart by MSVC). */
 // GLOBAL: FUNWIN 0x0048D620
@@ -9211,30 +9211,30 @@ FtMenuItem g_FtMenuObjectBank5Record23Items[5] = {
 
 // GLOBAL: FUNWIN 0x00490348
 FtMenuObjectRecord g_FtMenuObjectBank5Records[24] = {
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank5Record0Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank5Record1Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank5Record2Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank5Record3Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank5Record4Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank5Record5Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank5Record6Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 8, g_FtMenuObjectBank5Record7Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 8, g_FtMenuObjectBank5Record8Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 3, g_FtMenuObjectBank5Record9Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 6, g_FtMenuObjectBank5Record10Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 3, g_FtMenuObjectBank5Record11Items, 1 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank5Record12Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank5Record13Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank5Record14Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank5Record15Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank5Record16Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank5Record17Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 4, g_FtMenuObjectBank5Record18Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank5Record19Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank5Record20Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank5Record21Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank5Record22Items, 0 },
-    { UpdateAndRenderMainMenu, ProcessMainMenuInputAndState, g_FtObservedByteLookup_0047DD68, 5, g_FtMenuObjectBank5Record23Items, 0 }
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank5Record0Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank5Record1Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank5Record2Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank5Record3Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank5Record4Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank5Record5Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank5Record6Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 8, g_FtMenuObjectBank5Record7Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 8, g_FtMenuObjectBank5Record8Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 3, g_FtMenuObjectBank5Record9Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 6, g_FtMenuObjectBank5Record10Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 3, g_FtMenuObjectBank5Record11Items, 1 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank5Record12Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank5Record13Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank5Record14Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank5Record15Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank5Record16Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 1, g_FtMenuObjectBank5Record17Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 4, g_FtMenuObjectBank5Record18Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank5Record19Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank5Record20Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 2, g_FtMenuObjectBank5Record21Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 7, g_FtMenuObjectBank5Record22Items, 0 },
+    { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_FtObservedByteLookup_0047DD68, 5, g_FtMenuObjectBank5Record23Items, 0 }
 };
 
 // GLOBAL: FUNWIN 0x00490588

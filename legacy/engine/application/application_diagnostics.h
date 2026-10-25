@@ -3,11 +3,11 @@
 
 #include "base_types.h"
 
-int PublishBuildInformation(void);
-void SetDebugLogFileName(const char *file_name);
-int InitializeDebugLog(void);
-int ShutdownDebugLog(void);
-int DebugLog(const char *format, ...);
+int ft_diag_publish_build_information(void);
+void ft_diag_set_debug_log_file_name(const char *file_name);
+int ft_diag_initialize_debug_log(void);
+int ft_diag_shutdown_debug_log(void);
+int ft_diag_debug_log(const char *format, ...);
 
 /* Storage remains in its existing owners until the original layout is proven. */
 extern char g_FtDefaultDebugLogFileName[256];

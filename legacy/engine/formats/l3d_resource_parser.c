@@ -55,13 +55,13 @@ extern long g_FtObservedAbsoluteData_00525BF0;
 extern FtAddress32 g_FtNamedRecordListHead;
 extern FtAddress32 g_FtResourceChunkCursor;
 
-extern void InitializeResourceRecordByVariant(void *record, int variant);
-extern void ReleaseResourceRecordPayloadAllocations(void *record);
-extern void AppendDwordToGrowableArray(
+extern void ft_render_initialize_resource_record_by_variant(void *record, int variant);
+extern void ft_render_release_resource_record_payload_allocations(void *record);
+extern void ft_render_append_dword_to_growable_array(
 FtAddress32 *array_address,
 long *count,
 unsigned long value);
-void ParseL3dResourceChunkStream(void);
+void ft_l3d_parse_l3d_resource_chunk_stream(void);
 
 #define FT_L3D_VECTOR_LIST_A ((FtAddress32 *)(void *)g_FtObservedAbsoluteData_005204E0)
 #define FT_L3D_VECTOR_LIST_B ((FtAddress32 *)(void *)g_FtObservedAbsoluteData_005255A0)
@@ -71,7 +71,7 @@ void ParseL3dResourceChunkStream(void);
 #define FT_L3D_STREAM_LIMIT (g_FtObservedAbsoluteData_00525694)
 #define FT_L3D_MISSING_INPUT_FLAG (g_FtObservedAbsoluteData_00525BF0)
 
-// FUNCTION: FUNWIN 0x004682A0
+/* Origine : 0x004682A0 ParseL3dResourceFile. */
 /*
 * Initializes the L3D parser state, parses the resource chunk stream, releases
 * temporary records, then copies five parser counters to the caller buffer.
@@ -84,7 +84,7 @@ void ParseL3dResourceChunkStream(void);
 *   input_b: required input pointer or handle; zero marks missing input.
 * Returns: counters_out after copying the five counters.
 */
-unsigned long *ParseL3dResourceFile(
+unsigned long *ft_l3d_parse_l3d_resource_file(
 unsigned long *counters_out,
 FtAddress32 stream_cursor,
 FtAddress32 stream_limit,
@@ -123,27 +123,27 @@ FtAddress32 input_b)
         next_record = record->next_20;
     }
 
-    InitializeResourceRecordByVariant(&g_FtObservedResourceRecord_005256B8[0], 7);
-    InitializeResourceRecordByVariant(&g_FtObservedResourceRecord_00525640[0], 2);
+    ft_render_initialize_resource_record_by_variant(&g_FtObservedResourceRecord_005256B8[0], 7);
+    ft_render_initialize_resource_record_by_variant(&g_FtObservedResourceRecord_00525640[0], 2);
 
-    ParseL3dResourceChunkStream();
+    ft_l3d_parse_l3d_resource_chunk_stream();
 
-    ReleaseResourceRecordPayloadAllocations(&g_FtObservedResourceRecord_00525640[0]);
-    ReleaseResourceRecordPayloadAllocations(&g_FtObservedResourceRecord_005256B8[0]);
+    ft_render_release_resource_record_payload_allocations(&g_FtObservedResourceRecord_00525640[0]);
+    ft_render_release_resource_record_payload_allocations(&g_FtObservedResourceRecord_005256B8[0]);
 
-    AppendDwordToGrowableArray(
+    ft_render_append_dword_to_growable_array(
     &FT_L3D_VECTOR_LIST_A[1],
     (long *)&FT_L3D_VECTOR_LIST_B[1],
     0);
-    AppendDwordToGrowableArray(
+    ft_render_append_dword_to_growable_array(
     &FT_L3D_VECTOR_LIST_A[4],
     (long *)&FT_L3D_VECTOR_LIST_B[4],
     0);
-    AppendDwordToGrowableArray(
+    ft_render_append_dword_to_growable_array(
     &FT_L3D_VECTOR_LIST_A[3],
     (long *)&FT_L3D_VECTOR_LIST_B[3],
     0);
-    AppendDwordToGrowableArray(
+    ft_render_append_dword_to_growable_array(
     &FT_L3D_VECTOR_LIST_A[2],
     (long *)&FT_L3D_VECTOR_LIST_B[2],
     0);
@@ -162,8 +162,8 @@ FtAddress32 input_b)
 
 
 
-// FUNCTION: FUNWIN 0x00468400
-void ReleaseNamedRecordList(void)
+/* Origine : 0x00468400 ReleaseNamedRecordList. */
+void ft_l3d_release_named_record_list(void)
 {
     FtL3dNamedRecord *record;
 
@@ -183,23 +183,23 @@ void ReleaseNamedRecordList(void)
 extern unsigned char g_FtObservedAbsoluteData_00520450[144];
 extern FtAddress32 g_FtObservedPointer_004BAF10;
 
-extern unsigned short BeginNextResourceChunk(void);
-extern void EndCurrentResourceChunk(void);
-extern long CurrentResourceChunkHasRemainingData(void);
-extern unsigned long ReadNextResourceChunkDword(void);
-extern float ReadNextResourceChunkFloat(void);
-extern void GetResourceLookupRecordByIndex(
+extern unsigned short ft_l3d_begin_next_resource_chunk(void);
+extern void ft_l3d_end_current_resource_chunk(void);
+extern long ft_l3d_current_resource_chunk_has_remaining_data(void);
+extern unsigned long ft_l3d_read_next_resource_chunk_dword(void);
+extern float ft_l3d_read_next_resource_chunk_float(void);
+extern void ft_render_get_resource_lookup_record_by_index(
 FtL3dTemporaryRecord *destination,
 long index);
-extern long UpdateResourceLookupRecordSlot(
+extern long ft_render_update_resource_lookup_record_slot(
 FtL3dTemporaryRecord *record,
 long index);
-extern FtAddress32 StoreRendererResourceRecord(
+extern FtAddress32 ft_render_store_renderer_resource_record(
 FtAddress32 source_address,
 long slot);
-extern void CopyResourceRecordDeepByIndex(void *destination, long index);
-extern long StoreOrRemoveResourceRecordByIndex(void *source, long index);
-extern long LoadAndRegisterIndexedTextureResource(
+extern void ft_render_copy_resource_record_deep_by_index(void *destination, long index);
+extern long ft_render_store_or_remove_resource_record_by_index(void *source, long index);
+extern long ft_render_load_and_register_indexed_texture_resource(
 const char *file_name,
 const char *path_prefix,
 FtAddress32 *array_allocations,
@@ -219,7 +219,7 @@ long *array_counts);
 #define FT_FLOAT_0047AFDC 255.0f
 /* The chunk cursor viewed as the current string. */
 #define FT_CHUNK_STRING_CURSOR (*(char **)(void *)&g_FtResourceChunkCursor)
-// FUNCTION: FUNWIN 0x00468430
+/* Origine : 0x00468430 ParseL3dResourceChunkStream. */
 /*
 * Parses the current L3D resource chunk stream and builds renderer/material
 * records from sections 0x3000, 0x4000 and 0x5000.
@@ -227,7 +227,7 @@ long *array_counts);
 * Parameters: none.
 * Returns: nothing.
 */
-void ParseL3dResourceChunkStream(void)
+void ft_l3d_parse_l3d_resource_chunk_stream(void)
 {
     FtL3dGroupRecord4100 *record4100;
     FtAddress32 resolved;
@@ -251,16 +251,16 @@ void ParseL3dResourceChunkStream(void)
     long local_frame_00[20];
     FtL3dMaterialRecord *material;
 
-    token = (unsigned short)BeginNextResourceChunk();
+    token = (unsigned short)ft_l3d_begin_next_resource_chunk();
     if (token != 0x1000) {
         goto final_consume;
     }
-    if (CurrentResourceChunkHasRemainingData() == 0) {
+    if (ft_l3d_current_resource_chunk_has_remaining_data() == 0) {
         goto final_consume;
     }
 
     do {
-        token = (unsigned short)BeginNextResourceChunk();
+        token = (unsigned short)ft_l3d_begin_next_resource_chunk();
         switch(token) {
         default:
             if (token != 0x5000)
@@ -268,16 +268,16 @@ void ParseL3dResourceChunkStream(void)
             if (FT_MISSING_INPUT_FLAG == 1) {
                 break;
             }
-            if (CurrentResourceChunkHasRemainingData() == 0) {
+            if (ft_l3d_current_resource_chunk_has_remaining_data() == 0) {
                 break;
             }
 
             do {
-                if (BeginNextResourceChunk() != 0x5100) {
+                if (ft_l3d_begin_next_resource_chunk() != 0x5100) {
                     goto end_5000_record;
                 }
 
-                GetResourceLookupRecordByIndex(FT_TEMP_RECORD, 0);
+                ft_render_get_resource_lookup_record_by_index(FT_TEMP_RECORD, 0);
                 /* Clear the three doubles and three longs of the record. */
                 FT_TEMP_RECORD->field_24 = 0;
                 FT_TEMP_RECORD->field_00 = 0.0;
@@ -287,11 +287,11 @@ void ParseL3dResourceChunkStream(void)
                 FT_TEMP_RECORD->field_1c = 0;
                 FT_TEMP_RECORD->field_20 = 0;
 
-                while (CurrentResourceChunkHasRemainingData()) {
-                    switch ((unsigned short)BeginNextResourceChunk()) {
+                while (ft_l3d_current_resource_chunk_has_remaining_data()) {
+                    switch ((unsigned short)ft_l3d_begin_next_resource_chunk()) {
                     case 0x5110:
 
-                        token = ReadNextResourceChunkDword();
+                        token = ft_l3d_read_next_resource_chunk_dword();
                         lookup_node = (long)FT_ACTIVE_NODE_LIST;
                         if (lookup_node != 0) {
                             while (((FtL3dLookupNode *)(uintptr_t)lookup_node)->field_00 != (long)token) {
@@ -305,41 +305,41 @@ void ParseL3dResourceChunkStream(void)
                         break;
                     case 0x5120:
 
-                        FT_TEMP_RECORD->field_00 = (double)ReadNextResourceChunkFloat();
-                        FT_TEMP_RECORD->field_08 = (double)ReadNextResourceChunkFloat();
-                        FT_TEMP_RECORD->field_10 = (double)ReadNextResourceChunkFloat();
+                        FT_TEMP_RECORD->field_00 = (double)ft_l3d_read_next_resource_chunk_float();
+                        FT_TEMP_RECORD->field_08 = (double)ft_l3d_read_next_resource_chunk_float();
+                        FT_TEMP_RECORD->field_10 = (double)ft_l3d_read_next_resource_chunk_float();
                         break;
                     case 0x5130:
 
-                        FT_TEMP_RECORD->field_18 = (long)ReadNextResourceChunkFloat();
-                        FT_TEMP_RECORD->field_1c = (long)ReadNextResourceChunkFloat();
-                        FT_TEMP_RECORD->field_20 = (long)ReadNextResourceChunkFloat();
+                        FT_TEMP_RECORD->field_18 = (long)ft_l3d_read_next_resource_chunk_float();
+                        FT_TEMP_RECORD->field_1c = (long)ft_l3d_read_next_resource_chunk_float();
+                        FT_TEMP_RECORD->field_20 = (long)ft_l3d_read_next_resource_chunk_float();
 
 
                         break;
                     }
                 consume_5100_field:
-                    EndCurrentResourceChunk();
+                    ft_l3d_end_current_resource_chunk();
                 }
 
-                token = (unsigned long)UpdateResourceLookupRecordSlot(FT_TEMP_RECORD, 0);
+                token = (unsigned long)ft_render_update_resource_lookup_record_slot(FT_TEMP_RECORD, 0);
                 if (token != 0) {
-                    AppendDwordToGrowableArray(
+                    ft_render_append_dword_to_growable_array(
                     (FtAddress32 *)(void *)&g_FtObservedAbsoluteData_005204E0[8],
                     (long *)(void *)&g_FtObservedAbsoluteData_005255A0[8],
                     token);
                 }
             end_5000_record:
-                EndCurrentResourceChunk();
-            } while (CurrentResourceChunkHasRemainingData());
+                ft_l3d_end_current_resource_chunk();
+            } while (ft_l3d_current_resource_chunk_has_remaining_data());
             break;
         case 0x3000:
 
-            if (CurrentResourceChunkHasRemainingData() == 0) {
+            if (ft_l3d_current_resource_chunk_has_remaining_data() == 0) {
                 break;
             }
             do {
-                if (BeginNextResourceChunk() != 0x3100) {
+                if (ft_l3d_begin_next_resource_chunk() != 0x3100) {
                     goto end_3000_record;
                 }
 
@@ -355,10 +355,10 @@ void ParseL3dResourceChunkStream(void)
                 material->field_1c = 0.0f;
                 material_file_name = 0;
 
-                while (CurrentResourceChunkHasRemainingData()) {
-                    switch ((unsigned short)BeginNextResourceChunk()) {
+                while (ft_l3d_current_resource_chunk_has_remaining_data()) {
+                    switch ((unsigned short)ft_l3d_begin_next_resource_chunk()) {
                     case 0x3110:
-                        material->field_04 = (long)ReadNextResourceChunkDword();
+                        material->field_04 = (long)ft_l3d_read_next_resource_chunk_dword();
                         break;
                     case 0x3130:
 
@@ -387,13 +387,13 @@ void ParseL3dResourceChunkStream(void)
 
 
                     case 0x3140:
-                        material->field_0c = ReadNextResourceChunkFloat();
+                        material->field_0c = ft_l3d_read_next_resource_chunk_float();
                         break;
                     case 0x3150:
-                        material->field_10 = ReadNextResourceChunkFloat();
-                        material->field_14 = ReadNextResourceChunkFloat();
-                        material->field_18 = ReadNextResourceChunkFloat();
-                        material->field_1c = ReadNextResourceChunkFloat();
+                        material->field_10 = ft_l3d_read_next_resource_chunk_float();
+                        material->field_14 = ft_l3d_read_next_resource_chunk_float();
+                        material->field_18 = ft_l3d_read_next_resource_chunk_float();
+                        material->field_1c = ft_l3d_read_next_resource_chunk_float();
                         break;
                     case 0x8001:
 
@@ -417,7 +417,7 @@ void ParseL3dResourceChunkStream(void)
 
                         break;
                     }
-                    EndCurrentResourceChunk();
+                    ft_l3d_end_current_resource_chunk();
                 }
 
                 named_node = (FtNamedRecordNode *)(uintptr_t)g_FtNamedRecordListHead;
@@ -432,19 +432,19 @@ void ParseL3dResourceChunkStream(void)
                     } while (named_node != 0);
                 }
                 if (named_node == 0 && material_file_name != 0) {
-                    material->field_08 = LoadAndRegisterIndexedTextureResource(
+                    material->field_08 = ft_render_load_and_register_indexed_texture_resource(
                     material_file_name,
                     (const char *)(uintptr_t)FT_STREAM_LIMIT,
                     (FtAddress32 *)(void *)g_FtObservedAbsoluteData_005204E0,
                     (long *)(void *)g_FtObservedAbsoluteData_005255A0);
                     if (material->field_08 != 0) {
-                        CopyResourceRecordDeepByIndex(local_frame_00, material->field_08);
+                        ft_render_copy_resource_record_deep_by_index(local_frame_00, material->field_08);
                         local_frame_00[3] = *(long *)(void *)&material->field_0c;
                         local_frame_00[4] = *(long *)(void *)&material->field_10;
                         local_frame_00[5] = *(long *)(void *)&material->field_14;
                         local_frame_00[6] = *(long *)(void *)&material->field_18;
                         local_frame_00[7] = *(long *)(void *)&material->field_1c;
-                        StoreOrRemoveResourceRecordByIndex(local_frame_00, material->field_08);
+                        ft_render_store_or_remove_resource_record_by_index(local_frame_00, material->field_08);
                     }
                 }
                 if (material->field_08 != 0) {
@@ -457,17 +457,17 @@ void ParseL3dResourceChunkStream(void)
                     free(material);
                 }
             end_3000_record:
-                EndCurrentResourceChunk();
-            } while (CurrentResourceChunkHasRemainingData());
+                ft_l3d_end_current_resource_chunk();
+            } while (ft_l3d_current_resource_chunk_has_remaining_data());
             break;
         case 0x4000:
 
-            if (CurrentResourceChunkHasRemainingData() == 0) {
+            if (ft_l3d_current_resource_chunk_has_remaining_data() == 0) {
                 break;
             }
 
             do {
-                switch ((unsigned short)BeginNextResourceChunk()) {
+                switch ((unsigned short)ft_l3d_begin_next_resource_chunk()) {
                 case 0x4100:
 
                     record4100 = (FtL3dGroupRecord4100 *)calloc(0x0cu, 1u);
@@ -482,33 +482,33 @@ void ParseL3dResourceChunkStream(void)
                     *entry_count = 0;
                     target4100->field_00 = 0;
 
-                    while (CurrentResourceChunkHasRemainingData()) {
-                        switch ((unsigned short)BeginNextResourceChunk()) {
+                    while (ft_l3d_current_resource_chunk_has_remaining_data()) {
+                        switch ((unsigned short)ft_l3d_begin_next_resource_chunk()) {
                         case 0x4110:
-                            token = ReadNextResourceChunkDword();
+                            token = ft_l3d_read_next_resource_chunk_dword();
                             record4100->field_00 = token;
                             break;
 
                         case 0x4120:
                             index = 0;
-                            target4100->field_00 = (long)ReadNextResourceChunkDword();
+                            target4100->field_00 = (long)ft_l3d_read_next_resource_chunk_dword();
                             if (target4100->field_00 > 0) {
                                 byte_offset = 0;
                                 do {
                                     byte_offset += 12;
                                     *(float *)(void *)((unsigned char *)(uintptr_t)target4100->points_04 + byte_offset - 12) =
-                                    ReadNextResourceChunkFloat();
+                                    ft_l3d_read_next_resource_chunk_float();
                                     *(float *)(void *)((unsigned char *)(uintptr_t)target4100->points_04 + byte_offset - 8) =
-                                    ReadNextResourceChunkFloat();
+                                    ft_l3d_read_next_resource_chunk_float();
                                     *(float *)(void *)((unsigned char *)(uintptr_t)target4100->points_04 + byte_offset - 4) =
-                                    ReadNextResourceChunkFloat();
+                                    ft_l3d_read_next_resource_chunk_float();
                                     ++index;
                                 } while (target4100->field_00 > index);
                             }
                             break;
 
                         case 0x4140:
-                            *entry_count = (long)ReadNextResourceChunkDword();
+                            *entry_count = (long)ft_l3d_read_next_resource_chunk_dword();
                             /* An unresolved key retains the previous resolved value. */
                             resolved = 0;
                             resolved_count = 0;
@@ -516,7 +516,7 @@ void ParseL3dResourceChunkStream(void)
                                 table_index = 0;
                                 byte_offset = 0;
                                 do {
-                                    token = ReadNextResourceChunkDword();
+                                    token = ft_l3d_read_next_resource_chunk_dword();
                                     if (token != 0) {
                                         named_node = (FtNamedRecordNode *)(uintptr_t)g_FtNamedRecordListHead;
                                         if (named_node != 0) {
@@ -535,11 +535,11 @@ void ParseL3dResourceChunkStream(void)
                                     resolved;
                                     *(long *)(void *)((unsigned char *)(uintptr_t)target4100->entries_10 + table_index) = 3;
                                     *(long *)(void *)((unsigned char *)(uintptr_t)target4100->entries_10 + table_index + 4) =
-                                    (long)ReadNextResourceChunkDword();
+                                    (long)ft_l3d_read_next_resource_chunk_dword();
                                     *(long *)(void *)((unsigned char *)(uintptr_t)target4100->entries_10 + table_index + 8) =
-                                    (long)ReadNextResourceChunkDword();
+                                    (long)ft_l3d_read_next_resource_chunk_dword();
                                     *(long *)(void *)((unsigned char *)(uintptr_t)target4100->entries_10 + table_index + 12) =
-                                    (long)ReadNextResourceChunkDword();
+                                    (long)ft_l3d_read_next_resource_chunk_dword();
                                             table_index += 16;
                                     byte_offset += 4;
                                     ++resolved_count;
@@ -554,31 +554,31 @@ void ParseL3dResourceChunkStream(void)
                                 do {
                                     table_index += 24;
                                     *(float *)(void *)((unsigned char *)(uintptr_t)target4100->faces_14 + table_index - 24) =
-                                    ReadNextResourceChunkFloat();
+                                    ft_l3d_read_next_resource_chunk_float();
                                     *(float *)(void *)((unsigned char *)(uintptr_t)target4100->faces_14 + table_index - 20) =
-                                    ReadNextResourceChunkFloat();
+                                    ft_l3d_read_next_resource_chunk_float();
                                     *(float *)(void *)((unsigned char *)(uintptr_t)target4100->faces_14 + table_index - 16) =
-                                    ReadNextResourceChunkFloat();
+                                    ft_l3d_read_next_resource_chunk_float();
                                     *(float *)(void *)((unsigned char *)(uintptr_t)target4100->faces_14 + table_index - 12) =
-                                    ReadNextResourceChunkFloat();
+                                    ft_l3d_read_next_resource_chunk_float();
                                     *(float *)(void *)((unsigned char *)(uintptr_t)target4100->faces_14 + table_index - 8) =
-                                    ReadNextResourceChunkFloat();
+                                    ft_l3d_read_next_resource_chunk_float();
                                     *(float *)(void *)((unsigned char *)(uintptr_t)target4100->faces_14 + table_index - 4) =
-                                    ReadNextResourceChunkFloat();
+                                    ft_l3d_read_next_resource_chunk_float();
                                     ++byte_offset;
                                 } while (*entry_count > byte_offset);
                             }
                             break;
                         }
 
-                        EndCurrentResourceChunk();
+                        ft_l3d_end_current_resource_chunk();
                     }
 
-                    created_record = StoreRendererResourceRecord(
+                    created_record = ft_render_store_renderer_resource_record(
                     (FtAddress32)(uintptr_t)&g_FtObservedResourceRecord_005256B8[0], 0);
                     record4100->field_04 = created_record;
                     if (record4100->field_04 != 0) {
-                        AppendDwordToGrowableArray(
+                        ft_render_append_dword_to_growable_array(
                         (FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005204E0 + 12),
                         (long *)(void *)&g_FtObservedAbsoluteData_005255A0[12],
                         record4100->field_04);
@@ -601,31 +601,31 @@ void ParseL3dResourceChunkStream(void)
                     *minimum = 3.40282347e+38f;
                     target4200->field_18 = 3.40282347e+38f;
 
-                    while (CurrentResourceChunkHasRemainingData()) {
-                        switch ((unsigned short)BeginNextResourceChunk()) {
+                    while (ft_l3d_current_resource_chunk_has_remaining_data()) {
+                        switch ((unsigned short)ft_l3d_begin_next_resource_chunk()) {
                         case 0x4210:
-                            record4200->field_00 = (long)ReadNextResourceChunkDword();
+                            record4200->field_00 = (long)ft_l3d_read_next_resource_chunk_dword();
                             break;
                         case 0x4220:
-                            target4200->field_1c = ReadNextResourceChunkFloat();
+                            target4200->field_1c = ft_l3d_read_next_resource_chunk_float();
                             break;
                         case 0x4230:
-                            *minimum = ReadNextResourceChunkFloat();
-                            target4200->field_18 = ReadNextResourceChunkFloat();
+                            *minimum = ft_l3d_read_next_resource_chunk_float();
+                            target4200->field_18 = ft_l3d_read_next_resource_chunk_float();
                             break;
                         case 0x8002:
-                            target4200->field_04 = (long)(ReadNextResourceChunkFloat() * FT_FLOAT_0047AFDC);
-                            target4200->field_08 = (long)(ReadNextResourceChunkFloat() * FT_FLOAT_0047AFDC);
-                            target4200->field_0c = (long)(ReadNextResourceChunkFloat() * FT_FLOAT_0047AFDC);
+                            target4200->field_04 = (long)(ft_l3d_read_next_resource_chunk_float() * FT_FLOAT_0047AFDC);
+                            target4200->field_08 = (long)(ft_l3d_read_next_resource_chunk_float() * FT_FLOAT_0047AFDC);
+                            target4200->field_0c = (long)(ft_l3d_read_next_resource_chunk_float() * FT_FLOAT_0047AFDC);
                             break;
                         }
-                        EndCurrentResourceChunk();
+                        ft_l3d_end_current_resource_chunk();
                     }
 
-                    record4200->field_04 = StoreRendererResourceRecord(
+                    record4200->field_04 = ft_render_store_renderer_resource_record(
                     (FtAddress32)(uintptr_t)&g_FtObservedResourceRecord_00525640[0], 0);
                     if (record4200->field_04 != 0) {
-                        AppendDwordToGrowableArray(
+                        ft_render_append_dword_to_growable_array(
                         (FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005204E0 + 12),
                         (long *)(void *)&g_FtObservedAbsoluteData_005255A0[12],
                         record4200->field_04);
@@ -639,14 +639,14 @@ void ParseL3dResourceChunkStream(void)
                     break;
                 }
             consume_4000_record:
-                EndCurrentResourceChunk();
-            } while (CurrentResourceChunkHasRemainingData());
+                ft_l3d_end_current_resource_chunk();
+            } while (ft_l3d_current_resource_chunk_has_remaining_data());
             break;
         }
-        EndCurrentResourceChunk();
-    } while(CurrentResourceChunkHasRemainingData());
+        ft_l3d_end_current_resource_chunk();
+    } while(ft_l3d_current_resource_chunk_has_remaining_data());
 final_consume:
-    EndCurrentResourceChunk();
+    ft_l3d_end_current_resource_chunk();
 }
 
 /* Resource chunk scope stack and stream cursor readers (0x00468C80..
@@ -658,8 +658,8 @@ final_consume:
 #define FT_RESOURCE_CHUNK_SCOPE_HEAD g_FtResourceChunkScopeHead525BEC
 #define FT_RESOURCE_CHUNK_CURSOR g_FtResourceChunkCursor
 
-// FUNCTION: FUNWIN 0x00468C80
-unsigned short BeginNextResourceChunk(void)
+/* Origine : 0x00468C80 BeginNextResourceChunk. */
+unsigned short ft_l3d_begin_next_resource_chunk(void)
 {
     FtAddress32 *slot;
     FtResourceChunkScope *scope;
@@ -679,15 +679,15 @@ unsigned short BeginNextResourceChunk(void)
     scope->start = FT_RESOURCE_CHUNK_CURSOR;
     scope = (FtResourceChunkScope *)(uintptr_t)*slot;
     scope->next = 0;
-    chunk_id = ReadNextResourceChunkWord();
-    chunk_size = ReadNextResourceChunkDword();
+    chunk_id = ft_l3d_read_next_resource_chunk_word();
+    chunk_size = ft_l3d_read_next_resource_chunk_dword();
     scope = (FtResourceChunkScope *)(uintptr_t)*slot;
     scope->size = chunk_size;
     return chunk_id;
 }
 
-// FUNCTION: FUNWIN 0x00468CE0
-void EndCurrentResourceChunk(void)
+/* Origine : 0x00468CE0 EndCurrentResourceChunk. */
+void ft_l3d_end_current_resource_chunk(void)
 {
     FtAddress32 *slot;
     FtResourceChunkScope *scope;
@@ -710,8 +710,8 @@ void EndCurrentResourceChunk(void)
     }
 }
 
-// FUNCTION: FUNWIN 0x00468D30
-long CurrentResourceChunkHasRemainingData(void)
+/* Origine : 0x00468D30 CurrentResourceChunkHasRemainingData. */
+long ft_l3d_current_resource_chunk_has_remaining_data(void)
 {
     FtAddress32 *slot;
     FtResourceChunkScope *scope;
@@ -731,8 +731,8 @@ long CurrentResourceChunkHasRemainingData(void)
         (unsigned char *)(uintptr_t)FT_RESOURCE_CHUNK_CURSOR;
 }
 
-// FUNCTION: FUNWIN 0x00468D70
-unsigned short ReadNextResourceChunkWord(void)
+/* Origine : 0x00468D70 ReadNextResourceChunkWord. */
+unsigned short ft_l3d_read_next_resource_chunk_word(void)
 {
     unsigned short value;
 
@@ -741,8 +741,8 @@ unsigned short ReadNextResourceChunkWord(void)
     return value;
 }
 
-// FUNCTION: FUNWIN 0x00468D80
-unsigned long ReadNextResourceChunkDword(void)
+/* Origine : 0x00468D80 ReadNextResourceChunkDword. */
+unsigned long ft_l3d_read_next_resource_chunk_dword(void)
 {
     unsigned long value;
 
@@ -751,8 +751,8 @@ unsigned long ReadNextResourceChunkDword(void)
     return value;
 }
 
-// FUNCTION: FUNWIN 0x00468D90
-float ReadNextResourceChunkFloat(void)
+/* Origine : 0x00468D90 ReadNextResourceChunkFloat. */
+float ft_l3d_read_next_resource_chunk_float(void)
 {
     float value;
 

@@ -81,17 +81,17 @@ typedef struct FtInitialCarStateSource {
 #pragma pack(pop)
 
 void PrepareWorldObjectComponentsByOffset41B350(void);
-FtAddress32 InitializeRendererByteLookup(void);
-void CreateWorldObjects(void);
+FtAddress32 ft_sim_initialize_renderer_byte_lookup(void);
+void ft_sim_create_world_objects(void);
 extern FtAddress32 g_FtWorldObjectComponentTable;
 
-extern FtAddress32 AllocateFromMemoryArena(FtAddress32 arena, uint32_t size);
-extern void FatalOutOfMemory(void);
-extern long AllocateWorldSpatialObject(FtAddress32 owner_slot, FtAddress32 bounds, FtAddress32 user, unsigned long field_1e, unsigned long field_20, long radius, unsigned long field_24);
+extern FtAddress32 ft_platform_allocate_from_memory_arena(FtAddress32 arena, uint32_t size);
+extern void ft_app_fatal_out_of_memory(void);
+extern long ft_scene_allocate_world_spatial_object(FtAddress32 owner_slot, FtAddress32 bounds, FtAddress32 user, unsigned long field_1e, unsigned long field_20, long radius, unsigned long field_24);
 extern uint8_t g_FtObservedAbsoluteData_0054F988[8];
-extern long InsertWorldSpatialObject(void *owner_slot);
-extern void DebugLog(const char *format, ...);
-extern long StartPositionalSound(long a0, long a1, long a2, long a3, long a4, long a5, long a6, float a7, float a8);
+extern long ft_scene_insert_world_spatial_object(void *owner_slot);
+extern void ft_diag_debug_log(const char *format, ...);
+extern long ft_sound_start_positional_sound(long a0, long a1, long a2, long a3, long a4, long a5, long a6, float a7, float a8);
 extern int32_t g_FtRaceSpeedRangeRuleMode;
 extern long g_FtObservedAbsoluteData_00563CF4;
 extern uint8_t g_FtObservedAbsoluteData_00563C30[12];
@@ -104,10 +104,10 @@ extern uint8_t g_FtObservedAbsoluteData_00525E18[40];
 extern uint8_t g_FtOpaqueZeroFillRegion_00525E50[8];
 extern FtAddress32 g_FtAnimatedObjectCountPointer;
 extern FtAddress32 g_FtMainMemoryArenaByOffset55307C;
-extern FtAddress32 AllocateNamedMemoryArenaBlock(
+extern FtAddress32 ft_platform_allocate_named_memory_arena_block(
     int32_t arena_index,
     uint32_t size);
-extern FtAddress32 InitializeByteSelectionLookupTable(FtAddress32 table);
+extern FtAddress32 ft_gfx_initialize_byte_selection_lookup_table(FtAddress32 table);
 extern uint32_t g_FtArenaAllocatedByteCountByOffset494960;
 extern FtAddress32 g_FtRendererByteLookupAllocationByOffset563CF8;
 extern FtAddress32 g_FtRendererStateByOffset568C34;
@@ -159,13 +159,13 @@ extern long g_FtRaceRenderConfigurationIndexTable[];
 extern unsigned char g_FtObservedInitializedBlock_00498388[208];
 extern char g_FtTrackRegionName[128];
 extern char g_FtTrackDirectoryPrefix[];
-extern void *InitializeWorldMemoryPools(void);
-extern long InitializeWorldSpatialIndex(long, long, long);
-extern long BuildTextureMipmaps(FtAddress32 *, long, long, long, long, long, long, const void *, const unsigned char *);
-extern void LoadOrBuildPaletteConversionTable(void *, const unsigned char *);
+extern void *ft_scene_initialize_world_memory_pools(void);
+extern long ft_scene_initialize_world_spatial_index(long, long, long);
+extern long ft_scene_build_texture_mipmaps(FtAddress32 *, long, long, long, long, long, long, const void *, const unsigned char *);
+extern void ft_scene_load_or_build_palette_conversion_table(void *, const unsigned char *);
 extern int sprintf(char *, const char *, ...);
-extern long ConfigureSoftwareRenderTarget(unsigned long, unsigned long, unsigned long, unsigned long, unsigned long);
-extern long RenderLftText(const char *, long, long, long);
+extern long ft_render_configure_software_render_target(unsigned long, unsigned long, unsigned long, unsigned long, unsigned long);
+extern long ft_render_lft_text(const char *, long, long, long);
 enum {
     FT_DYNAMIC_WORLD_OBJECT_COUNT = 200,
     FT_DYNAMIC_WORLD_OWNER_SLOT_SIZE = 0x20,
@@ -179,7 +179,7 @@ extern unsigned char g_FtDynamicWorldObjects[20000];
 static __inline void EnsureDynamicWorldOwnerSlots(unsigned long allocation)
 {
     if (allocation == 0u) {
-        FatalOutOfMemory();
+        ft_app_fatal_out_of_memory();
     }
 }
 enum {
@@ -194,7 +194,7 @@ enum {
 extern int32_t g_FtWorldObjectSlotCountByOffset5532F0;
 extern FtAddress32 g_FtWorldObjectSlotRecordsByOffset563CEC;
 extern uint8_t g_FtWorldObjectSharedBoundsByOffset568C40[];
-extern void ConfigureRaceParticipantVehicles(void);
+extern void ft_app_configure_race_participant_vehicles(void);
 extern FtAddress32 g_FtCarPlacementData;
 extern FtAddress32 g_FtCarMeshData;
 extern FtAddress32 g_FtCarMotionBase;
@@ -220,8 +220,8 @@ extern double g_FtCarPhysicsAccumulator1;
 extern double g_FtCarPhysicsAccumulator2;
 extern FtAddress32 g_FtCarAuxiliaryStateBase;
 extern int32_t g_FtDynamicWorldObjectDistanceGateFlag;
-extern void SelectRaceRenderConfiguration(void);
-extern long SoftwareRendererDispatch20(void *descriptor,
+extern void ft_app_select_race_render_configuration(void);
+extern long ft_render_software_renderer_dispatch20(void *descriptor,
     unsigned long current_handle);
 extern FtAddress32 g_FtSPanGfxPicData;
 extern FtAddress32 g_FtNPanGfxPicData;

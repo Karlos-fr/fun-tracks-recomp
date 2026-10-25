@@ -33,6 +33,6 @@ typedef struct FtPlanarMotionState {
 } FtPlanarMotionState;
 #pragma pack(pop)
 
-void UpdateCarPlanarMotion(FtPlanarMotionState *motion, long bypass_forces, double gravity_scale);
+void ft_sim_update_car_planar_motion(FtPlanarMotionState *motion, long bypass_forces, double gravity_scale);
 
 #endif

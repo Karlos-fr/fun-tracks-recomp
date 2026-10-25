@@ -9,8 +9,8 @@
  * 128-entry object pointer table (25 entries named by the existing bank
  * storage, then the rest of the table), as in the original .data.
  * The structures below follow the original base relocations (pointer
- * positions) and the readers 0x0040B6F0 (RenderMainMenuScreen),
- * 0x004095F0 (ProcessMainMenuInputAndState) and 0x00409F90:
+ * positions) and the readers 0x0040B6F0 (ft_app_render_main_menu_screen),
+ * 0x004095F0 (ft_app_process_main_menu_input_and_state) and 0x00409F90:
  * - text element (24 bytes): text at +0x0E, x/y at +0x12/+0x14 and the
  *   system font index at +0x16; the item caption and option captions use it;
  * - value field (24 bytes): pointer at +0x04 into the serialized input

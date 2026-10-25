@@ -1,4 +1,4 @@
-/* Original storage owner retained after moving ResetRaceTimingState.
+/* Original storage owner retained after moving ft_app_reset_race_timing_state.
  * Data layout and original compilation-unit boundary remain unproven. */
 #include "simulation/race_timing_reset.h"
 

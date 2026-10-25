@@ -133,11 +133,11 @@ typedef struct FtActiveCarDebugRecord {
 } FtActiveCarDebugRecord;
 #pragma pack(pop)
 
-long AverageIndexedTripletValueWithBias(
+long ft_sim_average_indexed_triplet_value_with_bias(
     const FtIndexedTripletContext *context,
     unsigned long unused_1,
     unsigned long unused_2);
-void DrawBitmapFontTextTo8BitSurface(
+void ft_sim_draw_bitmap_font_text_to_8bit_surface(
     long x,
     long y,
     const char *text,
@@ -145,19 +145,19 @@ void DrawBitmapFontTextTo8BitSurface(
     long stride,
     const void *font_data,
     int color_bias);
-void UpdateCarTrackInteraction(char car_index);
-void DrawDebugIntegerLabelAndAdvanceRow(
+void ft_sim_update_car_track_interaction(char car_index);
+void ft_sim_draw_debug_integer_label_and_advance_row(
     const char *label,
     int32_t value);
-void DrawDebugFloatLabelAndAdvanceRow(
+void ft_sim_draw_debug_float_label_and_advance_row(
     const char *label,
     double value);
-void DrawCarDebugLinkedRecordMarkers(int32_t car_index);
-void DrawDebugVectorEndpoints(
+void ft_sim_draw_car_debug_linked_record_markers(int32_t car_index);
+void ft_sim_draw_debug_vector_endpoints(
     double horizontal_delta,
     int16_t y,
     int8_t color);
-void DrawActiveCarDebugBars(void);
+void ft_sim_draw_active_car_debug_bars(void);
 extern FtAddress32 g_FtIgnitionBitmapFontData;
 
 extern long g_FtDebugIntegerOverlayRowY;
@@ -177,14 +177,14 @@ extern unsigned long g_FtObservedAbsoluteData_00493860[56];
 extern double g_FtCarMotionSlotWeights[30];
 extern int32_t g_FtSystemFontHandles[8];
 
-extern void FindNextValidTrackGridEntry(short entry_index, short side, short step);
-extern void UpdateActiveCarSimulation(long control_a, long control_b, long control_c, long control_d);
-extern int32_t RenderLftText(
+extern void ft_track_find_next_valid_track_grid_entry(short entry_index, short side, short step);
+extern void ft_sim_update_active_car_simulation(long control_a, long control_b, long control_c, long control_d);
+extern int32_t ft_render_lft_text(
     const char *text,
     int32_t font_slot,
     int32_t x,
     int32_t y);
-void DrawDebugPixelNoOp(
+void ft_track_draw_debug_pixel_no_op(
     int32_t x,
     int32_t y,
     int8_t color);

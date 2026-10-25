@@ -1,7 +1,7 @@
 /* Race-session setup, resources and frame clock (0x0041F390-0x00420CF6).
- * Original file of LoadGhostCarRecording and ComputeFrameDelta: no value
+ * Original file of ft_app_load_ghost_car_recording and ft_app_compute_frame_delta: no value
  * repeated between their pools (0x004799B0-0x004799F7);
- * UpdateFrameAndRaceTimers repeats 0.036 (0x004799B8 here, 0x00479A00 there).
+ * ft_app_update_frame_and_race_timers repeats 0.036 (0x004799B8 here, 0x00479A00 there).
  * The declarations of all the former race session files stay in
  * race_session.h.
  */
@@ -15,7 +15,7 @@ extern long g_FtGraphicsModeSelection;
 #include <string.h>
 
 /* Defined by region_rendering.c. */
-void ReleaseMenuBackgroundData(void);
+void ft_gfx_release_menu_background_data(void);
 
 #define FT_RESOURCE_DESCRIPTOR (g_FtObservedAbsoluteData_00563D94)
 
@@ -55,7 +55,7 @@ static __inline void CopyGhostMeshValues(long *mesh, long *destination)
     }
 }
 
-// FUNCTION: FUNWIN 0x00420230
+/* Origine : 0x00420230 LoadGhostCarRecording. */
 /*
  * Loads a ghost recording when race playback is enabled, copies the saved frame
  * stream into the ghost frame buffer, then prepares the body and four wheel
@@ -64,7 +64,7 @@ static __inline void CopyGhostMeshValues(long *mesh, long *destination)
  * Parameters: none.
  * Returns: nothing.
  */
-void LoadGhostCarRecording(void)
+void ft_app_load_ghost_car_recording(void)
 {
     /* MSVC 4.2: keep this declaration order. Moving track_index below the
      * polygon locals restores CMP EDI,ECX; the cursor order restores the
@@ -93,8 +93,8 @@ void LoadGhostCarRecording(void)
     long polygon_position;
     long body_source_offset;
 
-    recording_arena = CreateNamedMemoryArena(0);
-    recording = (unsigned char *)(uintptr_t)AllocateFromMemoryArena(
+    recording_arena = ft_platform_create_named_memory_arena(0);
+    recording = (unsigned char *)(uintptr_t)ft_platform_allocate_from_memory_arena(
         recording_arena,
         FT_GHOST_RECORDING_BYTES);
 
@@ -104,7 +104,7 @@ void LoadGhostCarRecording(void)
 
     if (FT_LONG_IN(g_FtObservedAbsoluteData_00553068) == 1) {
         sprintf(local_frame, "GHOSTS\\%s.GST", g_FtTrackLevelName);
-        if (ReadExactFileSliceAtOffset(
+        if (ft_file_read_exact_file_slice_at_offset(
                 local_frame,
                 recording,
                 FT_GHOST_RECORDING_BYTES,
@@ -152,12 +152,12 @@ void LoadGhostCarRecording(void)
             frame_offset += FT_GHOST_FRAME_STRIDE;
         }
 
-        g_FtGhostObjectTransforms = AllocateFromMemoryArena(
+        g_FtGhostObjectTransforms = ft_platform_allocate_from_memory_arena(
             g_FtMainMemoryArenaByOffset55307C,
             FT_GHOST_TRANSFORM_BYTES);
         g_FtArenaAllocatedByteCountByOffset494960 += FT_GHOST_TRANSFORM_BYTES;
         if (g_FtGhostObjectTransforms == 0) {
-            FatalOutOfMemory();
+            ft_app_fatal_out_of_memory();
         }
 
         *(long *)(void *)((unsigned char *)(uintptr_t)g_FtGhostObjectTransforms + 4) =
@@ -181,7 +181,7 @@ void LoadGhostCarRecording(void)
         body_mesh_value_count =
             *(long *)(void *)body_mesh * 3 + *(long *)(void *)(body_mesh + 4) * 11 + 2;
         if (body_mesh_value_count > FT_GHOST_BODY_RESOURCE_LIMIT) {
-            DebugLog("TO LITTLE CAR MSH MEMORY!!\n");
+            ft_diag_debug_log("TO LITTLE CAR MSH MEMORY!!\n");
             exit(1);
         }
 
@@ -232,7 +232,7 @@ void LoadGhostCarRecording(void)
             } while (polygon_index < *(long *)(void *)(body_mesh + 4));
         }
 
-        if (AllocateWorldSpatialObject(
+        if (ft_scene_allocate_world_spatial_object(
                 (void *)(uintptr_t)g_FtGhostObjectTransforms,
                 (void *)&g_FtGhostBodyMeshVertexCount,
                 0,
@@ -240,7 +240,7 @@ void LoadGhostCarRecording(void)
                 0,
                 -1,
                 0) != 0) {
-            DebugLog("Error while creating ghostcar\n");
+            ft_diag_debug_log("Error while creating ghostcar\n");
             exit(1);
         }
 
@@ -255,7 +255,7 @@ void LoadGhostCarRecording(void)
                 *(long *)(void *)body_mesh * 3 +
                 *(long *)(void *)(body_mesh + 4) * 11 + 2;
             if (body_mesh_value_count > 520) {
-                DebugLog("TO LITTLE WHEEL MSH MEMORY!!\n");
+                ft_diag_debug_log("TO LITTLE WHEEL MSH MEMORY!!\n");
                 exit(1);
             }
 
@@ -338,7 +338,7 @@ void LoadGhostCarRecording(void)
                 (long)(FT_DOUBLE_IN((unsigned char *)(uintptr_t)g_FtCarStateBase + 272) *
                     572.957795130822);
 
-            if (AllocateWorldSpatialObject(
+            if (ft_scene_allocate_world_spatial_object(
                     (void *)((unsigned char *)(uintptr_t)g_FtGhostObjectTransforms +
                         transform_offset + 32),
                     (void *)(FT_GHOST_WHEEL_MESH_BOUNDS_BASE + frame_offset),
@@ -347,7 +347,7 @@ void LoadGhostCarRecording(void)
                     0,
                     -1,
                     0) != 0) {
-                DebugLog("Error while creating ghost wheel\n");
+                ft_diag_debug_log("Error while creating ghost wheel\n");
                 exit(1);
             }
 
@@ -361,7 +361,7 @@ void LoadGhostCarRecording(void)
     }
 
 cleanup:
-    ReleaseNamedMemoryArena((FtAddress32)recording_arena);
+    ft_platform_release_named_memory_arena((FtAddress32)recording_arena);
 }
 #define FT_FRAME_BUFFER_BYTE_COUNT 0x75300
 #define FT_FUN_WIN_BTZ_SIZE 1431
@@ -383,39 +383,39 @@ cleanup:
 #define FT_FUN_WIN_BTZ_FILE_NAME "fun_win.btz"
 #define FT_MAIN_MEMORY_ARENA g_FtMainMemoryArenaByOffset55307C
 
-// FUNCTION: FUNWIN 0x00420860
-void ReloadSessionResources(void)
+/* Origine : 0x00420860 ReloadSessionResources. */
+void ft_app_reload_session_resources(void)
 {
     int32_t byte_index;
 
-    GraphicsBackendDispatch30(FT_GRAPHICS_BACKEND_CONFIG_ADDRESS);
+    ft_render_graphics_backend_dispatch30(FT_GRAPHICS_BACKEND_CONFIG_ADDRESS);
     for (byte_index = 0;
          byte_index < FT_FRAME_BUFFER_BYTE_COUNT;
          ++byte_index) {
         ((char *)(uintptr_t)g_FtFrameBuffer)[byte_index] = 0;
     }
-    PresentFrame();
-    StopCdAudioPlayback();
-    ReleaseLoadedSrfBuffer();
+    ft_gfx_present_frame();
+    ft_audio_stop_cd_audio_playback();
+    ft_track_release_loaded_srf_buffer();
     ReleaseRendererSessionResourcesByOffset420980();
-    ReleaseFiveGlobalWorkAllocations();
-    ShutdownWorldMemoryPools();
-    ShutdownSoundSystem();
-    SaveFunWinBtzState();
+    ft_track_release_five_global_work_allocations();
+    ft_scene_shutdown_world_memory_pools();
+    ft_audio_shutdown_sound_system();
+    ft_app_save_fun_win_btz_state();
 
-    ReleaseTrackedAllocation(0, FT_SESSION_TRACKED_ALLOCATION);
-    ReleaseLftFont(FT_LFT_FONT_528624);
-    ReleaseLftFont(FT_LFT_FONT_52863C);
-    ReleaseLftFont(FT_LFT_FONT_528648);
-    ReleaseLftFont(FT_LFT_FONT_528628);
-    ReleaseLftFont(FT_LFT_FONT_528640);
-    ReleaseLftFont(FT_LFT_FONT_52864C);
-    ReleaseLftFont(FT_LFT_FONT_52862C);
-    ReleaseLftFont(FT_LFT_FONT_528644);
-    ReleaseLftFont(FT_LFT_FONT_528650);
+    ft_platform_release_tracked_allocation(0, FT_SESSION_TRACKED_ALLOCATION);
+    ft_render_release_lft_font(FT_LFT_FONT_528624);
+    ft_render_release_lft_font(FT_LFT_FONT_52863C);
+    ft_render_release_lft_font(FT_LFT_FONT_528648);
+    ft_render_release_lft_font(FT_LFT_FONT_528628);
+    ft_render_release_lft_font(FT_LFT_FONT_528640);
+    ft_render_release_lft_font(FT_LFT_FONT_52864C);
+    ft_render_release_lft_font(FT_LFT_FONT_52862C);
+    ft_render_release_lft_font(FT_LFT_FONT_528644);
+    ft_render_release_lft_font(FT_LFT_FONT_528650);
 
-    ReleaseSessionResourceCollection();
-    WriteExactFileContents(
+    ft_app_release_session_resource_collection();
+    ft_file_write_exact_file_contents(
         FT_FUN_WIN_BTZ_FILE_NAME,
         FT_FUN_WIN_BTZ_BUFFER,
         FT_FUN_WIN_BTZ_SIZE);
@@ -424,8 +424,8 @@ void ReloadSessionResources(void)
          ++byte_index) {
         ((char *)(uintptr_t)g_FtFrameBuffer)[byte_index] = 0;
     }
-    PresentFrame();
-    ReleaseNamedMemoryArena(FT_MAIN_MEMORY_ARENA);
+    ft_gfx_present_frame();
+    ft_platform_release_named_memory_arena(FT_MAIN_MEMORY_ARENA);
 }
 
 // FUNCTION: FUNWIN 0x00420980
@@ -443,78 +443,78 @@ void ReleaseRendererSessionResourcesByOffset420980(void)
     /* Keep the matrix cursor separate: MSVC 4.2 assigns EBX here. */
     FtAddress32 *matrix_cursor;
 
-    SoftwareRendererDispatch20(0, FT_SESSION_DWORD(g_FtObservedAbsoluteData_005285E0, 0));
-    SoftwareRendererDispatch20(0, FT_SESSION_DWORD(g_FtObservedAbsoluteData_005285E0, 1));
-    SoftwareRendererDispatch20(0, FT_SESSION_DWORD(g_FtObservedAbsoluteData_005285E0, 2));
-    SoftwareRendererDispatch20(0, FT_SESSION_DWORD(g_FtObservedAbsoluteData_005285E0, 3));
+    ft_render_software_renderer_dispatch20(0, FT_SESSION_DWORD(g_FtObservedAbsoluteData_005285E0, 0));
+    ft_render_software_renderer_dispatch20(0, FT_SESSION_DWORD(g_FtObservedAbsoluteData_005285E0, 1));
+    ft_render_software_renderer_dispatch20(0, FT_SESSION_DWORD(g_FtObservedAbsoluteData_005285E0, 2));
+    ft_render_software_renderer_dispatch20(0, FT_SESSION_DWORD(g_FtObservedAbsoluteData_005285E0, 3));
 
-    SoftwareRendererDispatch20(0, FT_SESSION_DWORD(g_FtObservedAbsoluteData_005285E0, 4));
+    ft_render_software_renderer_dispatch20(0, FT_SESSION_DWORD(g_FtObservedAbsoluteData_005285E0, 4));
     cursor = ((FtAddress32 *)(void *)&g_FtObservedAbsoluteData_005285E0[20]);
     do {
-        SoftwareRendererDispatch20(0, *cursor);
+        ft_render_software_renderer_dispatch20(0, *cursor);
         ++cursor;
     } while (cursor < ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 56)));
 
     cursor = ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 56));
     do {
-        SoftwareRendererDispatch20(0, *cursor);
+        ft_render_software_renderer_dispatch20(0, *cursor);
         ++cursor;
     } while (cursor < ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 68)));
 
     cursor = ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 116));
     do {
-        SoftwareRendererDispatch20(0, *cursor);
+        ft_render_software_renderer_dispatch20(0, *cursor);
         ++cursor;
     } while (cursor < ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 132)));
 
     cursor = ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 132));
     do {
-        SoftwareRendererDispatch20(0, *cursor);
+        ft_render_software_renderer_dispatch20(0, *cursor);
         ++cursor;
     } while (cursor < ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 196)));
 
     cursor = ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 276));
     do {
-        SoftwareRendererDispatch20(0, *cursor);
+        ft_render_software_renderer_dispatch20(0, *cursor);
         ++cursor;
     } while (cursor < ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 300)));
 
     cursor = ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 300));
     do {
-        SoftwareRendererDispatch20(0, *cursor);
+        ft_render_software_renderer_dispatch20(0, *cursor);
         ++cursor;
     } while (cursor < ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 348)));
 
     cursor = ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 348));
     do {
-        SoftwareRendererDispatch20(0, *cursor);
+        ft_render_software_renderer_dispatch20(0, *cursor);
         ++cursor;
     } while (cursor < ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 388)));
 
     cursor = ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 388));
     do {
-        SoftwareRendererDispatch20(0, *cursor);
+        ft_render_software_renderer_dispatch20(0, *cursor);
         ++cursor;
     } while (cursor < ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 436)));
 
-    SoftwareRendererDispatch20(0, FT_SESSION_DWORD((g_FtObservedAbsoluteData_005285E0 + 524), 0));
-    SoftwareRendererDispatch20(0, FT_SESSION_DWORD((g_FtObservedAbsoluteData_005285E0 + 524), 1));
-    SoftwareRendererDispatch20(0, FT_SESSION_DWORD((g_FtObservedAbsoluteData_005285E0 + 524), 2));
+    ft_render_software_renderer_dispatch20(0, FT_SESSION_DWORD((g_FtObservedAbsoluteData_005285E0 + 524), 0));
+    ft_render_software_renderer_dispatch20(0, FT_SESSION_DWORD((g_FtObservedAbsoluteData_005285E0 + 524), 1));
+    ft_render_software_renderer_dispatch20(0, FT_SESSION_DWORD((g_FtObservedAbsoluteData_005285E0 + 524), 2));
 
-    SoftwareRendererDispatch20(0, *((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 436)));
+    ft_render_software_renderer_dispatch20(0, *((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 436)));
     cursor = ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 440));
     do {
-        SoftwareRendererDispatch20(0, *cursor);
+        ft_render_software_renderer_dispatch20(0, *cursor);
         ++cursor;
     } while (cursor < ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 452)));
 
-    SoftwareRendererDispatch20(0, (*(FtAddress32 *)(g_FtObservedAbsoluteData_005285E0 + 0x208)));
+    ft_render_software_renderer_dispatch20(0, (*(FtAddress32 *)(g_FtObservedAbsoluteData_005285E0 + 0x208)));
     matrix_cursor = ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005285E0 + 472));
     outer_count = 4;
     do {
         inner_count = 3;
         do {
-            SoftwareRendererDispatch20(0, *matrix_cursor);
+            ft_render_software_renderer_dispatch20(0, *matrix_cursor);
             ++matrix_cursor;
             --inner_count;
         } while (inner_count != 0);
@@ -644,23 +644,23 @@ extern char *g_FtString00494AB4;
 /* A literal retains MSVC 4.2's 4-byte string alignment; a named array emits8. */
 #define FT_NORMAL_SHUTDOWN_FORMAT "Funtracks has been shutdown normaly. Average framerate:%d\n"
 
-// FUNCTION: FUNWIN 0x00420B60
-void ShutdownGameCore(void)
+/* Origine : 0x00420B60 ShutdownGameCore. */
+void ft_app_shutdown_game_core(void)
 {
     uint32_t *handle;
     int32_t sample_count;
 
-    (void)StopCdAudioPlayback();
-    (void)CloseCdAudioDevice();
-    (void)ShutdownJoystickInput();
-    ReleaseMenuBackgroundData();
+    (void)ft_audio_stop_cd_audio_playback();
+    (void)ft_audio_close_cd_audio_device();
+    (void)ft_platform_shutdown_joystick_input();
+    ft_gfx_release_menu_background_data();
 
     handle = FT_SHUTDOWN_RENDERER_HANDLES;
     do {
-        (void)SoftwareRendererDispatch20(0, *handle);
+        (void)ft_render_software_renderer_dispatch20(0, *handle);
         ++handle;
     } while (handle < FT_SHUTDOWN_RENDERER_HANDLES + 4);
-    (void)SoftwareRendererDispatch20(
+    (void)ft_render_software_renderer_dispatch20(
         0,
         FT_ADDITIONAL_SHUTDOWN_RENDERER_HANDLE);
 
@@ -668,11 +668,11 @@ void ShutdownGameCore(void)
     if (sample_count == 0)
         sample_count = 1;
     FT_FRAME_RATE_SAMPLE_COUNT = sample_count;
-    (void)DebugLog(
+    (void)ft_diag_debug_log(
         FT_NORMAL_SHUTDOWN_FORMAT,
         FT_FRAME_RATE_SAMPLE_TOTAL / sample_count);
-    (void)ShutdownDebugLog();
-    (void)ReleaseNamedMemoryArena((int32_t)g_FtByteBandLookupArenaIndex);
+    (void)ft_diag_shutdown_debug_log();
+    (void)ft_platform_release_named_memory_arena((int32_t)g_FtByteBandLookupArenaIndex);
 }
 #undef FT_FRAME_RATE_SAMPLE_TOTAL
 #undef FT_FRAME_RATE_SAMPLE_COUNT
@@ -688,8 +688,8 @@ void ShutdownGameCore(void)
 #define FT_RACE_ELAPSED_SECONDS g_FtRaceElapsedSeconds
 #define FT_PREVIOUS_SCALED_FRAME_CLOCK g_FtPreviousScaledFrameClock
 
-// FUNCTION: FUNWIN 0x00420BF0
-double ComputeFrameDelta(void)
+/* Origine : 0x00420BF0 ComputeFrameDelta. */
+double ft_app_compute_frame_delta(void)
 {
     int32_t current_clock;
     double scaled_clock;

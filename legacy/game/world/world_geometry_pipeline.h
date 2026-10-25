@@ -64,28 +64,28 @@ typedef struct FtWorldGeometryFace00412CB0 {
 extern FtAddress32 g_FtLoadedSrfBuffer;
 extern FtWorldGeometryState g_FtWorldGeometryCollectionState;
 
-extern FtAddress32 LoadFileIntoTrackedAllocation(const char *file_name);
-extern int32_t ReleaseTrackedAllocation(uint32_t arena_index, FtAddress32 allocation);
-extern long WriteExactFileContents(const char *file_name, const void *source,
+extern FtAddress32 ft_file_load_file_into_tracked_allocation(const char *file_name);
+extern int32_t ft_platform_release_tracked_allocation(uint32_t arena_index, FtAddress32 allocation);
+extern long ft_file_write_exact_file_contents(const char *file_name, const void *source,
                                            unsigned long byte_count);
 
-int32_t ComputeSignedQ16Ratio(int32_t numerator, int32_t denominator);
-int32_t LoadSrfLevelData(const char *file_name, int32_t pointer_bias);
-void ReleaseLoadedSrfBuffer(void);
-long BuildWorldGeometrySubmissionLists(
+int32_t ft_track_compute_signed_q16_ratio(int32_t numerator, int32_t denominator);
+int32_t ft_track_load_srf_level_data(const char *file_name, int32_t pointer_bias);
+void ft_track_release_loaded_srf_buffer(void);
+long ft_track_build_world_geometry_submission_lists(
     FtAddress32 *spatial_objects,
     long view_height,
     long view_width,
     long span,
     long cell_width,
     long cell_height);
-long SerializeWorldGeometryToFile(const char *file_name, FtAddress32 owner_base);
-void CollectVisibleWorldGeometryRecords(
+long ft_track_serialize_world_geometry_to_file(const char *file_name, FtAddress32 owner_base);
+void ft_track_collect_visible_world_geometry_records(
     FtWorldGeometryCellSubmission *output,
     int32_t min_x,
     int32_t scan_y);
-void CollectWorldSpatialObjectGeometryRecursive(FtSpatialObject *object);
-void CollectWorldSpatialObjectGeometry(
+void ft_track_collect_world_spatial_object_geometry_recursive(FtSpatialObject *object);
+void ft_track_collect_world_spatial_object_geometry(
     int32_t *owner,
     int32_t coord_0c,
     int32_t coord_10,

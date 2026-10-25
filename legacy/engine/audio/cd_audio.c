@@ -14,8 +14,8 @@
 #define FT_MCI_RESPONSE_SIZE 256
 
 
-// FUNCTION: FUNWIN 0x00457C40
-long IsCdAudioPlaying(void)
+/* Origine : 0x00457C40 IsCdAudioPlaying. */
+long ft_audio_is_cd_audio_playing(void)
 {
     if (mciSendStringA(
             &((const char *)((unsigned char *)&g_FtCdAudioCommandStorage + 0xa8))[0],
@@ -34,8 +34,8 @@ __declspec(dllimport) unsigned long FT_STDCALL mciSendStringA(
     const char *, char *, unsigned long, FtAddress32);
 
 
-// FUNCTION: FUNWIN 0x00457C80
-long UpdateCdAudioStatus(void)
+/* Origine : 0x00457C80 UpdateCdAudioStatus. */
+long ft_audio_update_cd_audio_status(void)
 {
     long value;
     long packed_position;
@@ -62,8 +62,8 @@ long UpdateCdAudioStatus(void)
         return 0;
     }
 
-    (*(long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x8)) = ParseCdAudioFramePosition((&((char *)((unsigned char *)&g_FtCdAudioStateStorage + 0x24))[0]));
-    packed_position = ParseCdAudioMsfPosition((&((char *)((unsigned char *)&g_FtCdAudioStateStorage + 0x24))[0]));
+    (*(long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x8)) = ft_audio_parse_cd_audio_frame_position((&((char *)((unsigned char *)&g_FtCdAudioStateStorage + 0x24))[0]));
+    packed_position = ft_audio_parse_cd_audio_msf_position((&((char *)((unsigned char *)&g_FtCdAudioStateStorage + 0x24))[0]));
     (*(unsigned char *)((unsigned char *)&g_FtCdAudioStateStorage + 0x1c)) = (unsigned char)(packed_position >> 8);
     (*(unsigned char *)((unsigned char *)&g_FtCdAudioStateStorage + 0x1b)) = (unsigned char)(packed_position >> 16);
     (*(unsigned char *)((unsigned char *)&g_FtCdAudioStateStorage + 0x1d)) = (unsigned char)packed_position;
@@ -73,7 +73,7 @@ long UpdateCdAudioStatus(void)
     }
 
     (*(long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x10)) = atoi((&((char *)((unsigned char *)&g_FtCdAudioStateStorage + 0x24))[0]));
-    (*(long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x14)) = IsCdAudioPlaying();
+    (*(long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x14)) = ft_audio_is_cd_audio_playing();
     itoa((*(long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x10)), (((char *)((unsigned char *)&g_FtCdAudioCommandStorage + 0x8)) + 30), 10);
 
     if (mciSendStringA(((char *)((unsigned char *)&g_FtCdAudioCommandStorage + 0x8)), (&((char *)((unsigned char *)&g_FtCdAudioStateStorage + 0x24))[0]), 0x100u, 0) != 0) {
@@ -81,7 +81,7 @@ long UpdateCdAudioStatus(void)
     }
 
     value = (*(long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x8)) -
-        ParseCdAudioFramePosition((&((char *)((unsigned char *)&g_FtCdAudioStateStorage + 0x24))[0]));
+        ft_audio_parse_cd_audio_frame_position((&((char *)((unsigned char *)&g_FtCdAudioStateStorage + 0x24))[0]));
     (*(long *)((unsigned char *)&g_FtCdAudioStateStorage + 0xc)) = value;
     packed_position = (*(long *)((unsigned char *)&g_FtCdAudioStateStorage + 0xc)) / 4500;
     (*(unsigned char *)((unsigned char *)&g_FtCdAudioStateStorage + 0x18)) = (unsigned char)packed_position;
@@ -92,8 +92,8 @@ long UpdateCdAudioStatus(void)
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x00457E20
-long SetCdAudioOutputForLevel(long level)
+/* Origine : 0x00457E20 SetCdAudioOutputForLevel. */
+long ft_audio_set_cd_audio_output_for_level(long level)
 {
     unsigned long result;
 
@@ -118,8 +118,8 @@ long SetCdAudioOutputForLevel(long level)
     return result == 0;
 }
 
-// FUNCTION: FUNWIN 0x00457E60
-long SeekCdAudioToTrack(long track_number)
+/* Origine : 0x00457E60 SeekCdAudioToTrack. */
+long ft_audio_seek_cd_audio_to_track(long track_number)
 {
     if (track_number < 1) {
         goto invalid_track;
@@ -127,17 +127,17 @@ long SeekCdAudioToTrack(long track_number)
     if ((*(long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x124)) < track_number) {
         goto invalid_track;
     }
-    SeekCdAudioToFramePosition(((long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x128))[track_number]);
+    ft_audio_seek_cd_audio_to_frame_position(((long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x128))[track_number]);
     return 1;
 
 invalid_track:
     return 0;
 }
 
-// FUNCTION: FUNWIN 0x00457E90
-long SeekCdAudioToFramePosition(long frame_position)
+/* Origine : 0x00457E90 SeekCdAudioToFramePosition. */
+long ft_audio_seek_cd_audio_to_frame_position(long frame_position)
 {
-    FormatCdAudioFramePosition(
+    ft_audio_format_cd_audio_frame_position(
         frame_position,
         ((char *)((unsigned char *)&g_FtCdAudioCommandStorage + 0x30)) + 16);
     return mciSendStringA(
@@ -192,7 +192,7 @@ long ReadCdAudioDiscTrackInformation(void)
     }
 
     ((long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x380))[0] =
-        ParseCdAudioFramePosition(&((char *)((unsigned char *)&g_FtCdAudioStateStorage + 0x24))[0]);
+        ft_audio_parse_cd_audio_frame_position(&((char *)((unsigned char *)&g_FtCdAudioStateStorage + 0x24))[0]);
     track_number = 1;
     if ((*(long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x124)) >= track_number) {
         do {
@@ -208,7 +208,7 @@ long ReadCdAudioDiscTrackInformation(void)
                 return 0;
             }
             (&(*(long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x124)))[track_number++ + 1] =
-                ParseCdAudioFramePosition(&((char *)((unsigned char *)&g_FtCdAudioStateStorage + 0x24))[0]);
+                ft_audio_parse_cd_audio_frame_position(&((char *)((unsigned char *)&g_FtCdAudioStateStorage + 0x24))[0]);
         } while ((*(long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x124)) >= track_number);
     }
 
@@ -224,34 +224,34 @@ long ReadCdAudioDiscTrackInformation(void)
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x00457FE0
-long PlayEntireCdAudioDisc(void)
+/* Origine : 0x00457FE0 PlayEntireCdAudioDisc. */
+long ft_audio_play_entire_cd_audio_disc(void)
 {
-    PlayCdAudioRange(
+    ft_audio_play_cd_audio_range(
         ((long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x128))[0],
         ((long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x380))[0]);
     return 1;
 }
 
 
-// FUNCTION: FUNWIN 0x00458000
-long PlayCdAudioTrack(long track_number)
+/* Origine : 0x00458000 PlayCdAudioTrack. */
+long ft_audio_play_cd_audio_track(long track_number)
 {
     if (track_number > (*(long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x124)) || track_number < 1) {
         return 0;
     }
-    PlayCdAudioRange(((long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x128))[track_number],
+    ft_audio_play_cd_audio_range(((long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x128))[track_number],
         ((long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x380))[track_number]);
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x00458040
+/* Origine : 0x00458040 PlayCdAudioTrackRange. */
 /*
  * Play the inclusive track range using its first position and final length.
  * Parameters: first_track and last_track are one-based track indices.
  * Returns: 0 for a rejected range, 1 after issuing the playback request.
  */
-long PlayCdAudioTrackRange(long first_track, long last_track)
+long ft_audio_play_cd_audio_track_range(long first_track, long last_track)
 {
     long start_position;
     long length;
@@ -262,20 +262,20 @@ long PlayCdAudioTrackRange(long first_track, long last_track)
         start_position = ((long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x128))[first_track];
         length = ((long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x128))[last_track] +
             ((long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x380))[last_track] - start_position;
-        PlayCdAudioRange(start_position, length);
+        ft_audio_play_cd_audio_range(start_position, length);
         return 1;
     }
     return 0;
 }
 
-// FUNCTION: FUNWIN 0x00458090
-long PlayCdAudioRange(long start_position, long length)
+/* Origine : 0x00458090 PlayCdAudioRange. */
+long ft_audio_play_cd_audio_range(long start_position, long length)
 {
     (*(long *)&g_FtCdAudioCommandStorage) = start_position + length - 1;
-    FormatCdAudioFramePosition(
+    ft_audio_format_cd_audio_frame_position(
         start_position,
         ((char *)((unsigned char *)&g_FtCdAudioCommandStorage + 0x78)) + 18);
-    FormatCdAudioFramePosition(
+    ft_audio_format_cd_audio_frame_position(
         (*(long *)&g_FtCdAudioCommandStorage),
         ((char *)((unsigned char *)&g_FtCdAudioCommandStorage + 0x78)) + 30);
     return mciSendStringA(
@@ -285,8 +285,8 @@ long PlayCdAudioRange(long start_position, long length)
                0) == 0;
 }
 
-// FUNCTION: FUNWIN 0x004580F0
-long StopCdAudioPlayback(void)
+/* Origine : 0x004580F0 StopCdAudioPlayback. */
+long ft_audio_stop_cd_audio_playback(void)
 {
     return mciSendStringA(
         &((const char *)((unsigned char *)&g_FtCdAudioCommandStorage + 0x184))[0],
@@ -295,15 +295,15 @@ long StopCdAudioPlayback(void)
         0) == 0;
 }
 
-// FUNCTION: FUNWIN 0x00458110
-long PlayCdAudioToStoredEndFrame(void)
+/* Origine : 0x00458110 PlayCdAudioToStoredEndFrame. */
+long ft_audio_play_cd_audio_to_stored_end_frame(void)
 {
     char command[25];
 
     memcpy(command,
            ((const char *)((unsigned char *)&g_FtCdAudioCommandStorage + 0x194)),
            sizeof(command));
-    FormatCdAudioFramePosition(
+    ft_audio_format_cd_audio_frame_position(
         (*(long *)&g_FtCdAudioCommandStorage),
         command + 16);
     return mciSendStringA(
@@ -324,8 +324,8 @@ long ReturnSuccessByOffset458160(void)
 #define FT_MCI_AUDIO_ALL_ON_COMMAND (&((const char *)((unsigned char *)&g_FtCdAudioCommandStorage + 0x12c))[0])
 #define FT_MCI_TIME_FORMAT_MSF_COMMAND (&((const char *)((unsigned char *)&g_FtCdAudioCommandStorage + 0x1b0))[0])
 /* Use the DLL import directly so MSVC caches it after the first two PUSHes. */
-// FUNCTION: FUNWIN 0x00458170
-long InitializeCdAudioDevice(void)
+/* Origine : 0x00458170 InitializeCdAudioDevice. */
+long ft_audio_initialize_cd_audio_device(void)
 {
     if (mciSendStringA(
             FT_MCI_OPEN_COMMAND,
@@ -348,8 +348,8 @@ long InitializeCdAudioDevice(void)
                0) == 0;
 }
 
-// FUNCTION: FUNWIN 0x004581D0
-long CloseCdAudioDevice(void)
+/* Origine : 0x004581D0 CloseCdAudioDevice. */
+long ft_audio_close_cd_audio_device(void)
 {
     return mciSendStringA(
         &((const char *)((unsigned char *)&g_FtCdAudioCommandStorage + 0x1dc))[0],
@@ -358,8 +358,8 @@ long CloseCdAudioDevice(void)
         0) == 0;
 }
 
-// FUNCTION: FUNWIN 0x004581F0
-long OpenCdAudioDoor(void)
+/* Origine : 0x004581F0 OpenCdAudioDoor. */
+long ft_audio_open_cd_audio_door(void)
 {
     return mciSendStringA(
         &((const char *)((unsigned char *)&g_FtCdAudioCommandStorage + 0x1ec))[0],
@@ -368,8 +368,8 @@ long OpenCdAudioDoor(void)
         0) == 0;
 }
 
-// FUNCTION: FUNWIN 0x00458210
-long ParseCdAudioFramePosition(const char *text)
+/* Origine : 0x00458210 ParseCdAudioFramePosition. */
+long ft_audio_parse_cd_audio_frame_position(const char *text)
 {
     const char *cursor;
     long packed_position;
@@ -396,8 +396,8 @@ long ParseCdAudioFramePosition(const char *text)
     return (minutes * 60 + seconds) * 75 + frames;
 }
 
-// FUNCTION: FUNWIN 0x00458290
-long ParseCdAudioMsfPosition(const char *text)
+/* Origine : 0x00458290 ParseCdAudioMsfPosition. */
+long ft_audio_parse_cd_audio_msf_position(const char *text)
 {
     const char *cursor;
     long packed_position;
@@ -417,8 +417,8 @@ long ParseCdAudioMsfPosition(const char *text)
     return packed_position;
 }
 
-// FUNCTION: FUNWIN 0x004582E0
-long FormatCdAudioFramePosition(long frame_position, char *text)
+/* Origine : 0x004582E0 FormatCdAudioFramePosition. */
+long ft_audio_format_cd_audio_frame_position(long frame_position, char *text)
 {
     long minutes;
     long seconds;

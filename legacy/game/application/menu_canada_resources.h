@@ -10,21 +10,21 @@
 #define FT_CANADA_SHADOW_BLOCK_SIZE 65536
 #define FT_CANADA_SHADE_ROW_SIZE 256
 
-extern long MeasureLftTextWidth(const char *text, long font_slot);
-extern long RenderLftText(const char *text, long font_slot, long x, long y);
-extern void PresentSoftwareFramebuffer(void);
-extern void GraphicsBackendDispatch30(FtAddress32 value);
-extern long GetFileSizeByPath(const char *file_name);
-extern long ReadExactFileSliceAtOffset(
+extern long ft_render_measure_lft_text_width(const char *text, long font_slot);
+extern long ft_render_lft_text(const char *text, long font_slot, long x, long y);
+extern void ft_gfx_present_software_framebuffer(void);
+extern void ft_render_graphics_backend_dispatch30(FtAddress32 value);
+extern long ft_file_get_file_size_by_path(const char *file_name);
+extern long ft_file_read_exact_file_slice_at_offset(
     const char *file_name,
     void *destination,
     unsigned long byte_count,
     long offset);
-extern long InitializeScriptPlayerFromLiChunks(
+extern long ft_app_initialize_script_player_from_li_chunks(
     void *first_chunk,
     const unsigned long *primary_lookup_table,
     const unsigned long *secondary_lookup_values);
-extern long BuildTextureMipmaps(
+extern long ft_scene_build_texture_mipmaps(
     FtAddress32 state,
     long width,
     long height,
@@ -34,7 +34,7 @@ extern long BuildTextureMipmaps(
     FtAddress32 table_a,
     FtAddress32 table_b,
     FtAddress32 palette);
-extern long AllocateWorldSpatialObject(
+extern long ft_scene_allocate_world_spatial_object(
     FtAddress32 owner_slot,
     FtAddress32 bounds,
     FtAddress32 user,
@@ -71,9 +71,9 @@ extern FtAddress32 g_FtMenuWorldObjectRecords;
 extern char g_FtCanadaTextureFileNames[];
 extern char g_FtCanadaShadowFileName[];
 
-void InitializeMenuCanadaSceneResources(void);
+void ft_app_initialize_menu_canada_scene_resources(void);
 void LoadMenuCarSceneResources(void);
-long LoadCanadaTextureFilesIntoPageTable(void);
-long LoadCanadaShadowDataAndBuildShadeTable(void);
+long ft_app_load_canada_texture_files_into_page_table(void);
+long ft_app_load_canada_shadow_data_and_build_shade_table(void);
 
 #endif

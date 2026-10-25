@@ -10,26 +10,26 @@
 
 #include "audio/sound_runtime.h"
 
-extern long ReleaseAllSoundResourceBanks(void);
-extern long ReleaseSoundMixerAllocations(void);
-extern long ShutdownDirectSound(void);
-extern long InitializeDirectSound(void);
-extern long ClearDirectSoundOutputBuffer(void);
-extern FtAddress32 InitializeSoundResourceBankTable(void);
-extern long InitializeSoundMixer(void);
-extern long InitializeActiveSoundVoicePool(FtAddress32 state);
-extern FtSoundOutputRegions *LockSoundOutputRegions(void);
-extern long MixActiveSoundsIntoOutputRegions(
+extern long ft_audio_release_all_sound_resource_banks(void);
+extern long ft_audio_release_sound_mixer_allocations(void);
+extern long ft_audio_shutdown_direct_sound(void);
+extern long ft_audio_initialize_direct_sound(void);
+extern long ft_audio_clear_direct_sound_output_buffer(void);
+extern FtAddress32 ft_audio_initialize_sound_resource_bank_table(void);
+extern long ft_audio_initialize_sound_mixer(void);
+extern long ft_audio_initialize_active_sound_voice_pool(FtAddress32 state);
+extern FtSoundOutputRegions *ft_audio_lock_sound_output_regions(void);
+extern long ft_audio_mix_active_sounds_into_output_regions(
     FtSoundOutputRegions *regions,
     FtSoundMixerStatePartial *mixer);
-extern long UnlockSoundOutputBufferAndAdvanceCursor(void);
-extern FtAddress32 ResolveSoundResource(
+extern long ft_audio_unlock_sound_output_buffer_and_advance_cursor(void);
+extern FtAddress32 ft_audio_resolve_sound_resource(
     unsigned long bank_index,
     unsigned long block_index,
     unsigned long resource_index);
 
-// FUNCTION: FUNWIN 0x004578D0
-long InitializeSoundSystem(
+/* Origine : 0x004578D0 InitializeSoundSystem. */
+long ft_audio_initialize_sound_system(
     const FtSoundInitializationConfigPartial *config)
 {
     long index;
@@ -39,14 +39,14 @@ long InitializeSoundSystem(
     }
 
     g_FtSoundDisabled = 0;
-    g_FtSoundResourceBankTableAddress = InitializeSoundResourceBankTable();
+    g_FtSoundResourceBankTableAddress = ft_audio_initialize_sound_resource_bank_table();
     if (g_FtSoundResourceBankTableAddress == 0) {
         return 0;
     }
 
     g_FtSoundBackendConfigByOffset5C5408 = config->field_00;
     g_FtSoundBackendConfigByOffset5C540C = config->field_04;
-    if (InitializeDirectSound() == 0) {
+    if (ft_audio_initialize_direct_sound() == 0) {
         g_FtSoundDisabled = 1;
         return 1;
     }
@@ -59,21 +59,21 @@ long InitializeSoundSystem(
     g_FtSoundMixerConfigByOffset5C544C = g_FtSoundBackendOutputByOffset5C53F8;
     g_FtSoundMixerConfigByOffset5C5450 = g_FtSoundBackendOutputByOffset5C53FC;
     g_FtSoundMixerConfigByOffset5C5454 = g_FtSoundBackendOutputByOffset5C5400;
-    if (InitializeSoundMixer() == 0) {
-        (void)ReleaseAllSoundResourceBanks();
-        (void)ShutdownDirectSound();
+    if (ft_audio_initialize_sound_mixer() == 0) {
+        (void)ft_audio_release_all_sound_resource_banks();
+        (void)ft_audio_shutdown_direct_sound();
         return 0;
     }
 
-    (void)InitializeActiveSoundVoicePool((FtAddress32)&g_FtActiveSoundVoicePool);
+    (void)ft_audio_initialize_active_sound_voice_pool((FtAddress32)&g_FtActiveSoundVoicePool);
     for (index = 0; index < 256; ++index) {
         g_FtSoundVoiceGenerations[index] = 0;
     }
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x004579C0
-long ProcessSoundQueue(void)
+/* Origine : 0x004579C0 ProcessSoundQueue. */
+long ft_audio_process_sound_queue(void)
 {
     FtSoundOutputRegions *regions;
 
@@ -82,66 +82,66 @@ long ProcessSoundQueue(void)
     }
 
     if (g_FtSoundDisabled == 0) {
-        regions = LockSoundOutputRegions();
+        regions = ft_audio_lock_sound_output_regions();
         while (regions != 0) {
-            (void)MixActiveSoundsIntoOutputRegions(
+            (void)ft_audio_mix_active_sounds_into_output_regions(
                 regions,
                 (FtSoundMixerStatePartial *)&g_FtActiveSoundVoicePool);
-            (void)UnlockSoundOutputBufferAndAdvanceCursor();
-            regions = LockSoundOutputRegions();
+            (void)ft_audio_unlock_sound_output_buffer_and_advance_cursor();
+            regions = ft_audio_lock_sound_output_regions();
         }
     }
 
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x00457A00
-long ShutdownSoundSystem(void)
+/* Origine : 0x00457A00 ShutdownSoundSystem. */
+long ft_audio_shutdown_sound_system(void)
 {
     if (g_FtSoundSystemState == -1) {
         return 0;
     }
 
     if (g_FtSoundDisabled == 0) {
-        (void)ShutdownDirectSound();
-        (void)ReleaseSoundMixerAllocations();
+        (void)ft_audio_shutdown_direct_sound();
+        (void)ft_audio_release_sound_mixer_allocations();
     }
 
-    (void)ReleaseAllSoundResourceBanks();
+    (void)ft_audio_release_all_sound_resource_banks();
     g_FtSoundSystemState = -1;
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x00457A40
-long ClearDirectSoundOutputBufferForwarder(void)
+/* Origine : 0x00457A40 ClearDirectSoundOutputBufferForwarder. */
+long ft_audio_clear_direct_sound_output_buffer_forwarder(void)
 {
-    return ClearDirectSoundOutputBuffer();
+    return ft_audio_clear_direct_sound_output_buffer();
 }
 
-// FUNCTION: FUNWIN 0x00457A50
-long SuspendSoundSystem(void)
+/* Origine : 0x00457A50 SuspendSoundSystem. */
+long ft_audio_suspend_sound_system(void)
 {
     if (g_FtSoundDisabled == 0 && g_FtSoundSystemState == 1) {
-        (void)ShutdownDirectSound();
+        (void)ft_audio_shutdown_direct_sound();
         g_FtSoundSystemState = 0;
     }
 
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x00457A80
-long ResumeSoundSystem(void)
+/* Origine : 0x00457A80 ResumeSoundSystem. */
+long ft_audio_resume_sound_system(void)
 {
     if (g_FtSoundDisabled == 0 && g_FtSoundSystemState == 0) {
-        (void)InitializeDirectSound();
+        (void)ft_audio_initialize_direct_sound();
         g_FtSoundSystemState = 1;
     }
 
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x00457AB0
-long InitializeDefaultSoundRequest(FtSoundRequestPartial *request)
+/* Origine : 0x00457AB0 InitializeDefaultSoundRequest. */
+long ft_audio_initialize_default_sound_request(FtSoundRequestPartial *request)
 {
     request->lookup_key_00 = 0;
     request->lookup_key_04 = 0;
@@ -154,8 +154,8 @@ long InitializeDefaultSoundRequest(FtSoundRequestPartial *request)
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x00457AE0
-long StartSoundVoice(const FtSoundRequestPartial *request)
+/* Origine : 0x00457AE0 StartSoundVoice. */
+long ft_audio_start_sound_voice(const FtSoundRequestPartial *request)
 {
     FtAddress32 resource_address;
     unsigned long voice_index;
@@ -168,7 +168,7 @@ long StartSoundVoice(const FtSoundRequestPartial *request)
         return 0;
     }
 
-    resource_address = ResolveSoundResource(
+    resource_address = ft_audio_resolve_sound_resource(
         request->lookup_key_00,
         request->lookup_key_04,
         request->lookup_key_08);
@@ -211,8 +211,8 @@ long StartSoundVoice(const FtSoundRequestPartial *request)
         g_FtSoundVoiceGenerations[voice_index]);
 }
 
-// FUNCTION: FUNWIN 0x00457BD0
-FtActiveSoundVoicePartial *ResolveSoundVoiceHandle(long handle)
+/* Origine : 0x00457BD0 ResolveSoundVoiceHandle. */
+FtActiveSoundVoicePartial *ft_audio_resolve_sound_voice_handle(long handle)
 {
     long voice_index;
 
@@ -228,8 +228,8 @@ FtActiveSoundVoicePartial *ResolveSoundVoiceHandle(long handle)
     return &g_FtActiveSoundVoicePool.voices[voice_index];
 }
 
-// FUNCTION: FUNWIN 0x00457C10
-long SetSoundOutputLevel(long level)
+/* Origine : 0x00457C10 SetSoundOutputLevel. */
+long ft_audio_set_sound_output_level(long level)
 {
     long result;
 

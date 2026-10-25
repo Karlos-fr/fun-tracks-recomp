@@ -46,20 +46,20 @@ extern FtCodePtr32 g_FtInputPollHookByOffset50E678;
 extern unsigned long g_FtDirectInputTimerEventId;
 extern FtAddress32 g_FtDirectInputInterface;
 
-int ResetDirectInputState(void);
-long InitializeDirectInput(unsigned long repeat_delay, unsigned long repeat_interval);
-long InitializeDirectInputWithTimer(unsigned long timer_period, unsigned long repeat_delay, unsigned long repeat_interval);
-long ReleaseDirectInput(void);
-long ShutdownDirectInput(void);
-long ReinitializeDirectInput(void);
-void PollDirectInputEvents(void);
-unsigned long GetKeyboardKeyState(unsigned char key_code);
-long ClearInputStateByteByIndex(unsigned char state_index);
-long ClearInputRepeatStateByteByIndex(unsigned char state_index);
-void DispatchKeyboardEventHook(unsigned long pressed, unsigned long key_code);
-void AppendKeyboardTextCode(unsigned long unused, unsigned long key_code);
-char *FindAndConsumeKeyboardCheatCode(char *cheat_code);
-void FT_STDCALL PollDirectInputEventsTimerCallback(
+int ft_platform_reset_direct_input_state(void);
+long ft_platform_initialize_direct_input(unsigned long repeat_delay, unsigned long repeat_interval);
+long ft_platform_initialize_direct_input_with_timer(unsigned long timer_period, unsigned long repeat_delay, unsigned long repeat_interval);
+long ft_platform_release_direct_input(void);
+long ft_platform_shutdown_direct_input(void);
+long ft_platform_reinitialize_direct_input(void);
+void ft_platform_poll_direct_input_events(void);
+unsigned long ft_platform_get_keyboard_key_state(unsigned char key_code);
+long ft_platform_clear_input_state_byte_by_index(unsigned char state_index);
+long ft_platform_clear_input_repeat_state_byte_by_index(unsigned char state_index);
+void ft_platform_dispatch_keyboard_event_hook(unsigned long pressed, unsigned long key_code);
+void ft_platform_append_keyboard_text_code(unsigned long unused, unsigned long key_code);
+char *ft_platform_find_and_consume_keyboard_cheat_code(char *cheat_code);
+void FT_STDCALL ft_platform_poll_direct_input_events_timer_callback(
     unsigned long timer_id, unsigned long message, FtAddress32 user_data,
     FtAddress32 reserved1, FtAddress32 reserved2);
 

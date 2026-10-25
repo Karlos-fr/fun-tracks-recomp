@@ -34,7 +34,7 @@ unsigned char g_FtObservedAbsoluteData_004937A0[8] = { 0 };
  * so the extent is at most 0x190 bytes: 50 candidates. */
 // GLOBAL: FUNWIN 0x005C2F40
 FtSpatialCandidate g_FtCollisionSpatialScratch[50];
-extern long AverageIndexedTripletValueWithBias(void *context, long fixed_position, long fixed_depth);
+extern long ft_sim_average_indexed_triplet_value_with_bias(void *context, long fixed_position, long fixed_depth);
 extern void FtBuildSpatialObjectLowerBoundHelper466A8(void);
 extern void FtBuildSpatialObjectUpperBoundHelper46711(void);
 
@@ -148,7 +148,7 @@ long *BuildCarCollisionSpatialObject412F00(
         for (FT_WORK.scan = g_FtCollisionSpatialScratch;
              FT_WORK.candidate_end > FT_WORK.scan;
              FT_WORK.scan++) {
-            FT_WORK.distance = AverageIndexedTripletValueWithBias(
+            FT_WORK.distance = ft_sim_average_indexed_triplet_value_with_bias(
                 FT_WORK.scan, fixed_position, fixed_depth);
             FT_WORK.distance -= fixed_height;
             if (FT_WORK.distance < 0) {

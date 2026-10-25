@@ -13,8 +13,8 @@
 /* Double view of input rate A (low dword symbol at 0x004BE8C0). */
 #define FT_INPUT_RATE_A g_FtInputRateAField4BE8C0
 
-// FUNCTION: FUNWIN 0x00404590
-void SetInputCounterAndRateAOnCode6(long unused, unsigned char code)
+/* Origine : 0x00404590 SetInputCounterAndRateAOnCode6. */
+void ft_sys_set_input_counter_and_rate_a_on_code6(long unused, unsigned char code)
 {
     (void)unused;
     if (code == 6u) {

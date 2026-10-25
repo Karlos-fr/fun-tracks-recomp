@@ -55,13 +55,13 @@ extern __declspec(dllimport) unsigned long __stdcall joyGetPosEx(
 
 /* Polling precedes initialization to retain MSVC 4.2 SIB operand selection
  * in the button store; the original source order is not proven. */
-// FUNCTION: FUNWIN 0x004597D0
+/* Origine : 0x004597D0 InitializeJoystickInputDevices. */
 /* Initialize query headers and runtime records; query IDs0 and1 independently.
  * Parameters: none.
  * Returns: 1, including when a capability query fails.
  * The first runtime record is enabled on exit regardless of query success.
  */
-long __cdecl InitializeJoystickInputDevices(void)
+long __cdecl ft_platform_initialize_joystick_input_devices(void)
 {
     unsigned char *query;
     long state_offset;
@@ -118,7 +118,7 @@ long __cdecl InitializeJoystickInputDevices(void)
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x00459B50
+/* Origine : 0x00459B50 PollJoystickInputState. */
 /*
  * Polls both joystick slots through WinMM. For each enabled slot, it stores
  * normalized axes in the runtime input state and converts the button bit mask
@@ -130,7 +130,7 @@ long __cdecl InitializeJoystickInputDevices(void)
  */
 #define FT_JOYSTICK_STATE_BASE g_FtObservedAbsoluteData_004BA9E8
 
-long PollJoystickInputState(void)
+long ft_platform_poll_joystick_input_state(void)
 {
     long state_offset;
     FtWinmmJoyInfoCursorPartial *position_cursor;
@@ -287,9 +287,9 @@ long PollJoystickInputState(void)
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x00459E60
+/* Origine : 0x00459E60 ShutdownJoystickInput. */
 /* No teardown is performed. Parameters: none. Returns: 0. */
-long ShutdownJoystickInput(void)
+long ft_platform_shutdown_joystick_input(void)
 {
     return 0;
 }

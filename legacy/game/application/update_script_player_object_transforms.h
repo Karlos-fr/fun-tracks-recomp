@@ -9,5 +9,5 @@ extern unsigned char g_FtObservedAbsoluteData_004C4B90[64];
 #define FT_INTERSECTION_X(index) FT_DOUBLE_AT(g_FtObservedAbsoluteData_004C4B90, (index) * 8)
 #define FT_INTERSECTION_Z(index) FT_DOUBLE_AT(g_FtObservedAbsoluteData_004C4B50, (index) * 8)
 
-long UpdateScriptPlayerObjectTransforms(unsigned char *first_record, unsigned char *second_record);
+long ft_app_update_script_player_object_transforms(unsigned char *first_record, unsigned char *second_record);
 #endif

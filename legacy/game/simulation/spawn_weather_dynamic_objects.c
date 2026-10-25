@@ -1,14 +1,14 @@
-/* SpawnWeatherDynamicObjects (0x00432F20). Original file: pool
- * 0x0047A338-0x0047A37F; ProcessActiveCarEffectSet1 repeats 1 (0x0047A360
+/* ft_sim_spawn_weather_dynamic_objects (0x00432F20). Original file: pool
+ * 0x0047A338-0x0047A37F; ft_sim_process_active_car_effect_set1 repeats 1 (0x0047A360
  * here, 0x0047A398 there).
  */
 #include "simulation/spawn_weather_dynamic_objects.h"
 
 /* spawn weather dynamic objects */
-// FUNCTION: FUNWIN 0x00432F20
+/* Origine : 0x00432F20 SpawnWeatherDynamicObjects. */
 /* Emit weather particles at the last eligible saved contact of the active car.
  * Parameters: none. Returns: nothing. */
-void SpawnWeatherDynamicObjects(void)
+void ft_sim_spawn_weather_dynamic_objects(void)
 {
     /* This declaration order preserves both the x87 products and the
      * EDI count / EBP fixed-X allocation under MSVC 4.2. */
@@ -100,7 +100,7 @@ void SpawnWeatherDynamicObjects(void)
                 g_FtDynamicEffectCommand[11] = 1;
                 g_FtDynamicEffectCommand[12] = 0;
                 g_FtDynamicEffectCommand[13] = 15;
-                InsertDynamicWorldObject(g_FtDynamicEffectCommand);
+                ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
                 emit_count--;
             } while (emit_count != 0);
         }

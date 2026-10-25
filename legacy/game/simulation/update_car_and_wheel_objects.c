@@ -1,10 +1,10 @@
 /*
- * UpdateActiveCarAuxiliaryPosition, UpdateCarAndWheelObjects: one original source file
+ * ft_sim_update_active_car_auxiliary_position, ft_sim_update_car_and_wheel_objects: one original source file
  * (0x0043D520, 0x0043D650).
  * Boundary with the previous file (update_car_physics_state): -0.5 at 0x0047A7C0 and
  * 0x0047A6E0.
- * No duplicated constant between UpdateActiveCarAuxiliaryPosition and
- * UpdateCarAndWheelObjects: kept together. Routines of other units follow.
+ * No duplicated constant between ft_sim_update_active_car_auxiliary_position and
+ * ft_sim_update_car_and_wheel_objects: kept together. Routines of other units follow.
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
 #include "simulation/update_car_and_wheel_objects.h"
@@ -14,8 +14,8 @@
 
 /* active car auxiliary position */
 
-// FUNCTION: FUNWIN 0x0043D520
-void UpdateActiveCarAuxiliaryPosition(void)
+/* Origine : 0x0043D520 UpdateActiveCarAuxiliaryPosition. */
+void ft_sim_update_active_car_auxiliary_position(void)
 {
     int32_t source_index;
     int32_t auxiliary_index;
@@ -62,11 +62,11 @@ void UpdateActiveCarAuxiliaryPosition(void)
  */
 
 
-// FUNCTION: FUNWIN 0x0043D650
+/* Origine : 0x0043D650 UpdateCarAndWheelObjects. */
 /* Update the car, four wheels, shadow and name records.
  * Parameters: car_index, car and participant slot. Returns: nothing.
  */
-void UpdateCarAndWheelObjects(long car_index)
+void ft_sim_update_car_and_wheel_objects(long car_index)
 {
 
     /* Local order and 32-bit spellings preserve measured MSVC 4.2 codegen. */
@@ -102,8 +102,8 @@ void UpdateCarAndWheelObjects(long car_index)
     FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(FT_UPDATE_CAR_AND_WHEEL_OBJECTS_BODY,20) = (long)(10.0*((FT_UPDATE_CAR_AND_WHEEL_OBJECTS_CAR)->field_f8*57.295779513082195));
     FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(FT_UPDATE_CAR_AND_WHEEL_OBJECTS_BODY,24) = (long)((FT_UPDATE_CAR_AND_WHEEL_OBJECTS_CAR)->field_58c);
     if (FT_UPDATE_CAR_AND_WHEEL_OBJECTS_MOVE_DISABLED == 0) {
-        if (MoveWorldObject((FtAnimatedObjectTransform *)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_BODY) != 0) {
-            DebugLog("FEL VID LI_MOVEOBJECT HANDLE CAR\n");
+        if (ft_scene_move_world_object((FtAnimatedObjectTransform *)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_BODY) != 0) {
+            ft_diag_debug_log("FEL VID LI_MOVEOBJECT HANDLE CAR\n");
         }
     }
 
@@ -192,8 +192,8 @@ void UpdateCarAndWheelObjects(long car_index)
         FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(FT_UPDATE_CAR_AND_WHEEL_OBJECTS_WHEEL,16) = (long)((FT_UPDATE_CAR_AND_WHEEL_OBJECTS_CAR)->field_108*572.957795130822);
         FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(FT_UPDATE_CAR_AND_WHEEL_OBJECTS_WHEEL,20) = (long)((FT_UPDATE_CAR_AND_WHEEL_OBJECTS_CAR)->field_f8*572.957795130822);
         FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(FT_UPDATE_CAR_AND_WHEEL_OBJECTS_WHEEL,24) = (long)((FT_UPDATE_CAR_AND_WHEEL_OBJECTS_CAR)->field_110*572.957795130822);
-        if (MoveWorldObject((FtAnimatedObjectTransform *)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_WHEEL) != 0) {
-            DebugLog("FEL VID LI_MOVEOBJECT HANDLE WHEEL\n");
+        if (ft_scene_move_world_object((FtAnimatedObjectTransform *)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_WHEEL) != 0) {
+            ft_diag_debug_log("FEL VID LI_MOVEOBJECT HANDLE WHEEL\n");
         }
         wheel_offset += 32;
         wheels_remaining--;
@@ -206,8 +206,8 @@ void UpdateCarAndWheelObjects(long car_index)
         FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(FT_UPDATE_CAR_AND_WHEEL_OBJECTS_SECONDARY,20) = (long)(10.0*((FT_UPDATE_CAR_AND_WHEEL_OBJECTS_CAR)->field_f8*57.295779513082195));
         FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(FT_UPDATE_CAR_AND_WHEEL_OBJECTS_SECONDARY,24) = (long)((FT_UPDATE_CAR_AND_WHEEL_OBJECTS_CAR)->field_58c);
         if (FT_UPDATE_CAR_AND_WHEEL_OBJECTS_MOVE_DISABLED == 0) {
-            if (MoveWorldObject((FtAnimatedObjectTransform *)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_SECONDARY) != 0) {
-                DebugLog("FEL VID LI_MOVEOBJECT HANDLE CAR\n");
+            if (ft_scene_move_world_object((FtAnimatedObjectTransform *)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_SECONDARY) != 0) {
+                ft_diag_debug_log("FEL VID LI_MOVEOBJECT HANDLE CAR\n");
             }
         }
     }
@@ -241,8 +241,8 @@ void UpdateCarAndWheelObjects(long car_index)
     FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(FT_UPDATE_CAR_AND_WHEEL_OBJECTS_SHADOW,20) = (long)((FT_UPDATE_CAR_AND_WHEEL_OBJECTS_CAR)->field_f8*572.957795130822);
     FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(FT_UPDATE_CAR_AND_WHEEL_OBJECTS_SHADOW,24) = (long)((FT_UPDATE_CAR_AND_WHEEL_OBJECTS_CAR)->field_110*572.957795130822);
     if (FT_UPDATE_CAR_AND_WHEEL_OBJECTS_MOVE_DISABLED == 0) {
-        if (MoveWorldObject((FtAnimatedObjectTransform *)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_SHADOW) != 0) {
-            DebugLog("FEL VID LI_MOVEOBJECT HANDLE SHADOW\n");
+        if (ft_scene_move_world_object((FtAnimatedObjectTransform *)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_SHADOW) != 0) {
+            ft_diag_debug_log("FEL VID LI_MOVEOBJECT HANDLE SHADOW\n");
         }
     }
     if (FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(FT_UPDATE_CAR_AND_WHEEL_OBJECTS_PARTICIPANT,4) == 2 && car_index != 0) {
@@ -254,13 +254,13 @@ void UpdateCarAndWheelObjects(long car_index)
         FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(FT_UPDATE_CAR_AND_WHEEL_OBJECTS_NAME,24) = 0;
         destination = FT_UPDATE_CAR_AND_WHEEL_OBJECTS_NAME;
         if (FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(destination,28) == 1) {
-            if (MoveWorldObject((FtAnimatedObjectTransform *)destination) != 0) {
-                DebugLog("FEL VID LI_MOVEOBJECT HANDLE CAR NAME\n");
+            if (ft_scene_move_world_object((FtAnimatedObjectTransform *)destination) != 0) {
+                ft_diag_debug_log("FEL VID LI_MOVEOBJECT HANDLE CAR NAME\n");
                 return;
             }
         } else {
-            if (InsertWorldSpatialObject(destination) != 0) {
-                DebugLog("FEL VID LI_PLACEOBJECT HANDLE CAR NAME\n");
+            if (ft_scene_insert_world_spatial_object(destination) != 0) {
+                ft_diag_debug_log("FEL VID LI_PLACEOBJECT HANDLE CAR NAME\n");
             }
         }
     }

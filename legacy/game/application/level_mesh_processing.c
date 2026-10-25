@@ -58,14 +58,14 @@ int g_FtNestedAllocationRecordCount = 0;
 // GLOBAL: FUNWIN 0x005C35F4
 int g_FtSecondarySignedSquareLookupCenter[599];
 
-// FUNCTION: FUNWIN 0x00401850
+/* Origine : 0x00401850 ReleaseNestedAllocationRecordTable. */
 /*
  * Releases every nested allocation record and its owned allocations.
  *
  * Parameters: none.
  * Returns: nothing.
  */
-void ReleaseNestedAllocationRecordTable(void)
+void ft_app_release_nested_allocation_record_table(void)
 {
     int record_index;
     int allocation_index;
@@ -96,14 +96,14 @@ void ReleaseNestedAllocationRecordTable(void)
 }
 
 
-// FUNCTION: FUNWIN 0x00401950
+/* Origine : 0x00401950 ReleaseSessionResourceCollection. */
 /*
  * Performs the second observed release pass over the session record table.
  *
  * Parameters: none.
  * Returns: nothing.
  */
-void ReleaseSessionResourceCollection(void)
+void ft_app_release_session_resource_collection(void)
 {
     int record_index;
     int allocation_index;
@@ -135,9 +135,9 @@ void ReleaseSessionResourceCollection(void)
 
 
 /* Helpers defined after the routines that call them. */
-int InitializeNestedAllocationRecordAndCountMeshEntries(
+int ft_app_initialize_nested_allocation_record_and_count_mesh_entries(
     unsigned int *mesh_record);
-FtAddress32 CollectAcceptedMeshEntries(
+FtAddress32 ft_app_collect_accepted_mesh_entries(
     FtAddress32 output_cursor,
     unsigned int *mesh_record,
     unsigned int required_tag,
@@ -145,7 +145,7 @@ FtAddress32 CollectAcceptedMeshEntries(
     unsigned int minimum_y,
     unsigned int maximum_x,
     unsigned int maximum_y);
-FtAddress32 AdvanceOutputCursorForAcceptedMeshEntries(
+FtAddress32 ft_app_advance_output_cursor_for_accepted_mesh_entries(
     FtAddress32 output_cursor,
     unsigned int *mesh_record,
     unsigned int required_tag,
@@ -153,10 +153,10 @@ FtAddress32 AdvanceOutputCursorForAcceptedMeshEntries(
     unsigned int minimum_y,
     unsigned int maximum_x,
     unsigned int maximum_y);
-int IsMeshEntryAcceptedByBounds(
+int ft_app_is_mesh_entry_accepted_by_bounds(
     unsigned int *mesh_entry, int required_tag,
     int minimum_x, int minimum_y, int maximum_x, int maximum_y);
-int IsTaggedPointWithinBounds(
+int ft_app_is_tagged_point_within_bounds(
     int tag,
     int x,
     int y,
@@ -166,7 +166,7 @@ int IsTaggedPointWithinBounds(
     int maximum_x,
     int maximum_y);
 
-// FUNCTION: FUNWIN 0x00401A50
+/* Origine : 0x00401A50 BuildNestedAllocationRecordFromLevelMesh. */
 /*
  * Builds one nested allocation record and its spatial-object lists.
  *
@@ -183,7 +183,7 @@ int IsTaggedPointWithinBounds(
  * list reload registers. Remaining known difference: ECX/EDX swapped for the
  * count/table pair in the first collection call and the list reload.
  */
-void BuildNestedAllocationRecordFromLevelMesh(unsigned int *mesh_record,int mode)
+void ft_app_build_nested_allocation_record_from_level_mesh(unsigned int *mesh_record,int mode)
 {
     long record_index;
     int entry_index;
@@ -215,7 +215,7 @@ void BuildNestedAllocationRecordFromLevelMesh(unsigned int *mesh_record,int mode
     FT_CURRENT_NESTED_RECORD = (FtNestedAllocationRecord *)malloc(sizeof(FtNestedAllocationRecord));
     if (old_table != NULL) free(old_table);
 
-    entry_count = InitializeNestedAllocationRecordAndCountMeshEntries(mesh_record);
+    entry_count = ft_app_initialize_nested_allocation_record_and_count_mesh_entries(mesh_record);
     FT_CURRENT_NESTED_RECORD->object_lists = (void **)malloc((unsigned int)entry_count * sizeof(FtAddress32));
     FT_CURRENT_NESTED_RECORD->coordinate_pairs = (FtAddress32)(uintptr_t)malloc((unsigned int)entry_count * 2 * sizeof(int));
     FT_NESTED_RECORDS[g_FtNestedAllocationRecordCount]->frame_values = (FtAddress32)(uintptr_t)malloc((unsigned int)entry_count * sizeof(unsigned int));
@@ -271,7 +271,7 @@ void BuildNestedAllocationRecordFromLevelMesh(unsigned int *mesh_record,int mode
                     source_address = ((FtAddress32 *)(uintptr_t)g_FtWorldSpatialFreeList)[previous_index];
                     if (source_address == (FtAddress32)-1) break;
                     if (FT_SPATIAL_SOURCE->mesh_record && FT_SPATIAL_SOURCE->mode == mode)
-                        accepted_count = AdvanceOutputCursorForAcceptedMeshEntries(accepted_count, (unsigned int *)(uintptr_t)FT_SPATIAL_SOURCE->mesh_record,
+                        accepted_count = ft_app_advance_output_cursor_for_accepted_mesh_entries(accepted_count, (unsigned int *)(uintptr_t)FT_SPATIAL_SOURCE->mesh_record,
                             FT_CURRENT_FRAME_VALUES[entry_index],
                             FT_CURRENT_COORDINATES[entry_index * 2], FT_CURRENT_COORDINATES[entry_index * 2 + 1],
                             FT_CURRENT_COORDINATES[entry_index * 2] + 0x4000, FT_CURRENT_COORDINATES[entry_index * 2 + 1] + 0x4000);
@@ -295,7 +295,7 @@ void BuildNestedAllocationRecordFromLevelMesh(unsigned int *mesh_record,int mode
                     source_address = ((FtAddress32 *)(uintptr_t)g_FtWorldSpatialFreeList)[previous_index];
                     if (source_address == (FtAddress32)-1) break;
                     if (FT_SPATIAL_SOURCE->mesh_record && FT_SPATIAL_SOURCE->mode == mode)
-                        output_cursor = CollectAcceptedMeshEntries(output_cursor, (unsigned int *)(uintptr_t)FT_SPATIAL_SOURCE->mesh_record,
+                        output_cursor = ft_app_collect_accepted_mesh_entries(output_cursor, (unsigned int *)(uintptr_t)FT_SPATIAL_SOURCE->mesh_record,
                             FT_CURRENT_FRAME_VALUES[entry_index],
                             FT_CURRENT_COORDINATES[entry_index * 2], FT_CURRENT_COORDINATES[entry_index * 2 + 1],
                             FT_CURRENT_COORDINATES[entry_index * 2] + 0x4000, FT_CURRENT_COORDINATES[entry_index * 2 + 1] + 0x4000);
@@ -314,7 +314,7 @@ void BuildNestedAllocationRecordFromLevelMesh(unsigned int *mesh_record,int mode
 }
 
 
-// FUNCTION: FUNWIN 0x00401E90
+/* Origine : 0x00401E90 InitializeNestedAllocationRecordAndCountMeshEntries. */
 /*
  * Initializes the current record and counts its eligible mesh entries.
  *
@@ -322,7 +322,7 @@ void BuildNestedAllocationRecordFromLevelMesh(unsigned int *mesh_record,int mode
  *   mesh_record: packed mesh record containing its count and entry offset.
  * Returns: number of entries visited before a terminating entry type.
  */
-int InitializeNestedAllocationRecordAndCountMeshEntries(
+int ft_app_initialize_nested_allocation_record_and_count_mesh_entries(
     unsigned int *mesh_record)
 {
     int entry_index;
@@ -356,14 +356,14 @@ int InitializeNestedAllocationRecordAndCountMeshEntries(
 }
 
 
-// FUNCTION: FUNWIN 0x00401F00
+/* Origine : 0x00401F00 ApplyNestedAllocationRecordFrameDeltas. */
 /*
  * Applies the difference between two recorded frames to every linked object.
  *
  * Parameters: none.
  * Returns: nothing.
  */
-void ApplyNestedAllocationRecordFrameDeltas(void)
+void ft_app_apply_nested_allocation_record_frame_deltas(void)
 {
     int record_index;
     unsigned int record_offset;
@@ -444,7 +444,7 @@ void ApplyNestedAllocationRecordFrameDeltas(void)
     }
 }
 
-// FUNCTION: FUNWIN 0x00402050
+/* Origine : 0x00402050 CollectAcceptedMeshEntries. */
 /*
  * Collects mesh entries whose three tagged points lie inside the bounds.
  *
@@ -458,7 +458,7 @@ void ApplyNestedAllocationRecordFrameDeltas(void)
  *   maximum_y: inclusive upper vertical bound.
  * Returns: address immediately after the last pointer written.
  */
-FtAddress32 CollectAcceptedMeshEntries(
+FtAddress32 ft_app_collect_accepted_mesh_entries(
     FtAddress32 output_cursor,
     unsigned int *mesh_record,
     unsigned int required_tag,
@@ -483,7 +483,7 @@ FtAddress32 CollectAcceptedMeshEntries(
             if (entry_type < 17 || entry_type == 20) {
                 break;
             }
-            if (IsMeshEntryAcceptedByBounds(
+            if (ft_app_is_mesh_entry_accepted_by_bounds(
                     (unsigned int *)mesh_entry,
                     required_tag, minimum_x, minimum_y,
                     maximum_x, maximum_y)) {
@@ -500,7 +500,7 @@ FtAddress32 CollectAcceptedMeshEntries(
 }
 
 
-// FUNCTION: FUNWIN 0x004020E0
+/* Origine : 0x004020E0 AdvanceOutputCursorForAcceptedMeshEntries. */
 /*
  * Advances an output cursor once for each accepted mesh entry.
  *
@@ -514,7 +514,7 @@ FtAddress32 CollectAcceptedMeshEntries(
  *   maximum_y: inclusive upper vertical bound.
  * Returns: address immediately after the accepted entries.
  */
-FtAddress32 AdvanceOutputCursorForAcceptedMeshEntries(
+FtAddress32 ft_app_advance_output_cursor_for_accepted_mesh_entries(
     FtAddress32 output_cursor,
     unsigned int *mesh_record,
     unsigned int required_tag,
@@ -539,7 +539,7 @@ FtAddress32 AdvanceOutputCursorForAcceptedMeshEntries(
             if (entry_type < 17 || entry_type == 20) {
                 break;
             }
-            if (IsMeshEntryAcceptedByBounds(
+            if (ft_app_is_mesh_entry_accepted_by_bounds(
                     (unsigned int *)mesh_entry,
                     required_tag, minimum_x, minimum_y,
                     maximum_x, maximum_y)) {
@@ -553,7 +553,7 @@ FtAddress32 AdvanceOutputCursorForAcceptedMeshEntries(
     return output_cursor;
 }
 
-// FUNCTION: FUNWIN 0x00402170
+/* Origine : 0x00402170 IsMeshEntryAcceptedByBounds. */
 /*
  * Verifies that all three tagged points of a mesh entry lie in the bounds.
  *
@@ -566,7 +566,7 @@ FtAddress32 AdvanceOutputCursorForAcceptedMeshEntries(
  *   maximum_y: inclusive upper vertical bound.
  * Returns: 1 when all three points are accepted, otherwise 0.
  */
-int IsMeshEntryAcceptedByBounds(
+int ft_app_is_mesh_entry_accepted_by_bounds(
     unsigned int *mesh_entry,
     int required_tag,
     int minimum_x,
@@ -574,17 +574,17 @@ int IsMeshEntryAcceptedByBounds(
     int maximum_x,
     int maximum_y)
 {
-    if (!IsTaggedPointWithinBounds(
+    if (!ft_app_is_tagged_point_within_bounds(
             (int)mesh_entry[10], (int)mesh_entry[4], (int)mesh_entry[5],
             required_tag, minimum_x, minimum_y, maximum_x, maximum_y)) {
         goto rejected;
     }
-    if (!IsTaggedPointWithinBounds(
+    if (!ft_app_is_tagged_point_within_bounds(
             (int)mesh_entry[10], (int)mesh_entry[6], (int)mesh_entry[7],
             required_tag, minimum_x, minimum_y, maximum_x, maximum_y)) {
         goto rejected;
     }
-    if (!IsTaggedPointWithinBounds(
+    if (!ft_app_is_tagged_point_within_bounds(
             (int)mesh_entry[10], (int)mesh_entry[8], (int)mesh_entry[9],
             required_tag, minimum_x, minimum_y, maximum_x, maximum_y)) {
         goto rejected;
@@ -596,7 +596,7 @@ rejected:
 }
 
 
-// FUNCTION: FUNWIN 0x00402210
+/* Origine : 0x00402210 IsTaggedPointWithinBounds. */
 /*
  * Tests one tagged point against an inclusive rectangle.
  *
@@ -611,7 +611,7 @@ rejected:
  *   maximum_y: inclusive upper vertical bound.
  * Returns: 1 when the tag and coordinates are accepted, otherwise 0.
  */
-int IsTaggedPointWithinBounds(
+int ft_app_is_tagged_point_within_bounds(
     int tag,
     int x,
     int y,
@@ -635,7 +635,7 @@ int IsTaggedPointWithinBounds(
 }
 
 
-// FUNCTION: FUNWIN 0x00402250
+/* Origine : 0x00402250 NoOpOneArgument. */
 /*
  * Accepts one value and intentionally performs no operation.
  *
@@ -643,20 +643,20 @@ int IsTaggedPointWithinBounds(
  *   unused: ignored value retained by the original call contract.
  * Returns: nothing.
  */
-void NoOpOneArgument(int unused)
+void ft_app_no_op_one_argument(int unused)
 {
     (void)unused;
 }
 
 
-// FUNCTION: FUNWIN 0x00402260
+/* Origine : 0x00402260 InitializeSecondarySignedSquareLookupTable. */
 /*
  * Lazily fills the secondary lookup table with squares for -299 through 299.
  *
  * Parameters: none.
  * Returns: nothing.
  */
-void InitializeSecondarySignedSquareLookupTable(void)
+void ft_app_initialize_secondary_signed_square_lookup_table(void)
 {
     int byte_offset;
     int index;

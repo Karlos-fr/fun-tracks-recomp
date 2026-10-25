@@ -186,7 +186,7 @@ uint8_t g_FtObservedAbsoluteData_004C4B50[64];
 // GLOBAL: FUNWIN 0x004C4B90
 uint8_t g_FtObservedAbsoluteData_004C4B90[64];
 
-// FUNCTION: FUNWIN 0x0040EF90
+/* Origine : 0x0040EF90 UpdateScriptPlayerObjectTransforms. */
 /*
  * Finds crossing points between the planar command outlines of two packed
  * script-player transform records, stores the averaged contact span into both
@@ -197,7 +197,7 @@ uint8_t g_FtObservedAbsoluteData_004C4B90[64];
  *   second_record: second packed transform record updated in place.
  * Returns: 1 when at least one valid contact span was applied; otherwise 0.
  */
-long UpdateScriptPlayerObjectTransforms(
+long ft_app_update_script_player_object_transforms(
     unsigned char *first_record,
     unsigned char *second_record)
 {
@@ -300,10 +300,10 @@ long UpdateScriptPlayerObjectTransforms(
             current_relative_z = first_z0 - second_z0;
             end_relative_x = first_x0 - second_x1;
             end_relative_z = first_z0 - second_z1;
-            first_gate = CompareDoubleToZero(
+            first_gate = ft_sim_compare_double_to_zero(
                 current_relative_z * first_segment_x -
                 current_relative_x * first_segment_z);
-            second_gate = CompareDoubleToZero(
+            second_gate = ft_sim_compare_double_to_zero(
                 end_relative_z * first_segment_x -
                 end_relative_x * first_segment_z);
             if (second_gate == first_gate) goto advance_second_pair;
@@ -314,8 +314,8 @@ long UpdateScriptPlayerObjectTransforms(
                 (second_x0 - first_x0) * second_segment_z;
             end_relative_z = second_z0 - first_z1;
             end_relative_x = second_x0 - first_x1;
-            first_gate = CompareDoubleToZero(denominator);
-            second_gate = CompareDoubleToZero(
+            first_gate = ft_sim_compare_double_to_zero(denominator);
+            second_gate = ft_sim_compare_double_to_zero(
                 end_relative_z * second_segment_x -
                 end_relative_x * second_segment_z);
             if (second_gate == first_gate) goto advance_second_pair;
@@ -390,14 +390,14 @@ store_contact:
     FT_DOUBLE_AT(second_record, 448) = average_x;
     FT_DOUBLE_AT(second_record, 456) = average_z;
 
-    ApplyScriptPlayerTransformBlend(
+    ft_app_apply_script_player_transform_blend(
         first_record,
         second_record,
         average_x,
         average_z,
         contact_angle);
-    TransformCarPlanarPoints(first_record, 1.0);
-    TransformCarPlanarPoints(second_record, 1.0);
+    ft_sim_transform_car_planar_points(first_record, 1.0);
+    ft_sim_transform_car_planar_points(second_record, 1.0);
     return 1;
 }
 

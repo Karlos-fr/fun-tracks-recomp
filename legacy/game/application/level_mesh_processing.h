@@ -5,9 +5,9 @@
  * Routines of level_mesh_processing.c called by the race session.
  */
 
-void ReleaseNestedAllocationRecordTable(void);
-void ReleaseSessionResourceCollection(void);
-void BuildNestedAllocationRecordFromLevelMesh(
+void ft_app_release_nested_allocation_record_table(void);
+void ft_app_release_session_resource_collection(void);
+void ft_app_build_nested_allocation_record_from_level_mesh(
     unsigned int *mesh_record,
     int mode);
 

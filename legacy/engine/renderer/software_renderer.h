@@ -112,36 +112,36 @@ extern FtSoftwareRendererFixedTransform g_FtSoftwareRendererFixedTransform;
 extern FtSoftwareRendererBlitParameters g_FtSoftwareRendererBlitParameters;
 extern FtSoftwareRendererBlitCommand g_FtSoftwareRendererBlitCommand;
 
-long RegisterSoftwareRendererCallbacks(void);
-long SoftwareRendererCallback00(void);
-long SoftwareRendererCallback04(void);
-long SoftwareRendererCallback08(void);
-long SoftwareRendererCallback0C(void);
-long ConfigureSoftwareRendererState(
+long ft_render_register_software_renderer_callbacks(void);
+long ft_render_software_renderer_callback00(void);
+long ft_render_software_renderer_callback04(void);
+long ft_render_software_renderer_callback08(void);
+long ft_render_software_renderer_callback0c(void);
+long ft_render_configure_software_renderer_state(
     FtAddress32 buffer, unsigned long pitch, unsigned long width,
     unsigned long height, unsigned long bits_per_pixel);
-long SetSoftwareRendererViewport(long left, long top, long right, long bottom);
-long GetSoftwareRendererConfig(FtSoftwareRendererConfig *out);
-long ApplySoftwareRendererConfig(const FtSoftwareRendererConfig *config);
-long SubmitSoftwareRendererResource(
+long ft_render_set_software_renderer_viewport(long left, long top, long right, long bottom);
+long ft_render_get_software_renderer_config(FtSoftwareRendererConfig *out);
+long ft_render_apply_software_renderer_config(const FtSoftwareRendererConfig *config);
+long ft_render_submit_software_renderer_resource(
     FtAddress32 resource, FtAddress32 position,
     const FtSoftwareRendererTransform *transform);
-long ProcessSoftwareRendererList(FtAddress32 list_address);
-void IgnoreSoftwareRendererListValue(long unused);
-void RasterizeCurrentSoftwareRendererListTriangle(void);
-void RasterizeCurrentSoftwareRendererResource(void);
+long ft_render_process_software_renderer_list(FtAddress32 list_address);
+void ft_render_ignore_software_renderer_list_value(long unused);
+void ft_render_rasterize_current_software_renderer_list_triangle(void);
+void ft_render_rasterize_current_software_renderer_resource(void);
 
 void InitializeRendererScratchBuffersByOffset51AA5C(void);
 void InitializeRendererScratchBuffersByOffset51A9D8(void);
-long InitializeSoftwareRendererResourceHandlePool(void);
-void *ManageSoftwareRendererResourceHandle(const unsigned long *descriptor, void *handle);
-long CopySoftwareRendererResourceDescriptorDeep(void *destination, long index);
-long ReleaseSoftwareRendererResourceDescriptorCopy(void *descriptor);
-long CopySoftwareRendererResourceDescriptor(unsigned long *destination, long index);
-long ManageRendererResourceDescriptor(const void *descriptor, long index);
+long ft_render_initialize_software_renderer_resource_handle_pool(void);
+void *ft_render_manage_software_renderer_resource_handle(const unsigned long *descriptor, void *handle);
+long ft_render_copy_software_renderer_resource_descriptor_deep(void *destination, long index);
+long ft_render_release_software_renderer_resource_descriptor_copy(void *descriptor);
+long ft_render_copy_software_renderer_resource_descriptor(unsigned long *destination, long index);
+long ft_render_manage_renderer_resource_descriptor(const void *descriptor, long index);
 long RendererResourceCallbackImplByOffset461BB0(unsigned long value);
-void RasterizeSoftwareSampleTriangle(const FtRasterSampleTriangle *triangle);
-void CopyRendererResourceDescriptorByIndex(FtRendererResourceDescriptor *destination, long index);
+void ft_render_rasterize_software_sample_triangle(const FtRasterSampleTriangle *triangle);
+void ft_render_copy_renderer_resource_descriptor_by_index(FtRendererResourceDescriptor *destination, long index);
 void FtRuntimeRasterizeSoftwareRendererBlitKernel(void);
 
 #endif

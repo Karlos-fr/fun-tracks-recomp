@@ -29,7 +29,7 @@ typedef struct FtLi03Record {
 } FtLi03Record;
 
 
-extern FtAddress32 AllocateNamedMemoryArenaBlock(
+extern FtAddress32 ft_platform_allocate_named_memory_arena_block(
     int32_t arena_index,
     uint32_t size);
 

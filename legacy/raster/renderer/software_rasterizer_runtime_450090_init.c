@@ -9,12 +9,12 @@
 #include "renderer/software_rasterizer_runtime_450090_init.h"
 #include <stdlib.h>
 
-// FUNCTION: FUNWIN 0x00450050
+/* Origine : 0x00450050 InitializeSoftwareRasterizerScratchBuffers. */
 /* Allocate the two shared scratch buffers once.
  * Parameters: none.
  * Returns: nothing.
  */
-void InitializeSoftwareRasterizerScratchBuffers(void)
+void ft_raster_initialize_software_rasterizer_scratch_buffers(void)
 {
     if (g_FtSoftwareRasterizerScratchInitialized == 0) {
         g_FtSoftwareRasterizerScratchBufferByOffset5C42EC = (FtAddress32)malloc(7208);

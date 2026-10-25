@@ -1,14 +1,14 @@
-/* UpdateWeatherSystem, animated objects and quantized curve
+/* ft_sim_update_weather_system, animated objects and quantized curve
  * (0x00435350-0x0043590A). Original file: pool 0x0047A4D8-0x0047A53F, no value
- * repeated between UpdateWeatherSystem and EvaluateQuantizedCurve; the file
+ * repeated between ft_sim_update_weather_system and ft_sim_evaluate_quantized_curve; the file
  * ends before car_simulation_runtime (0x00435910). Its constant pool is
  * emitted by this source alone; the routines without constants after it stay
  * with it (no evidence either way).
  */
 #include "simulation/update_weather_system.h"
 
-// FUNCTION: FUNWIN 0x00435350
-void UpdateWeatherSystem(void)
+/* Origine : 0x00435350 UpdateWeatherSystem. */
+void ft_sim_update_weather_system(void)
 {
     FtWeatherSystemCarPartial *car;
     double *field_60c;
@@ -36,7 +36,7 @@ per_car_loop:
         car = &FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS[FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX];
         car->field_58c = (car->field_110 * 57.295779513082195) * 10.0;
     }
-    SpawnWeatherDynamicObjects();
+    ft_sim_spawn_weather_dynamic_objects();
     field_60c = &FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS[FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX].field_60c;
     if (0.0 < *field_60c) {
         if (*field_60c < 10.0) *field_60c += 0.3;
@@ -45,7 +45,7 @@ per_car_loop:
     active_car_count = *(long *)&FT_WEATHER_SYSTEM_UPDATE_ACTIVE_CAR_COUNT;
     if (active_car_count > FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX) goto per_car_loop;
 update_weather_object:
-    UpdateWeatherObject();
+    ft_sim_update_weather_object();
     if (FT_WEATHER_SYSTEM_UPDATE_RACE_MODE != 0) goto check_two_player_weather_gate;
     if (FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS[0].state_flag_528 == 1) goto weather_gate_open;
 check_two_player_weather_gate:
@@ -91,12 +91,12 @@ increment_frame_counters:
     FT_WEATHER_SYSTEM_UPDATE_RACE_VALUE_00552F68 = FT_WEATHER_SYSTEM_UPDATE_RACE_VALUE_00552F68 + 0.1;
 }
 
-// FUNCTION: FUNWIN 0x004356D0
+/* Origine : 0x004356D0 BuildCyclicAnimationTranslationDeltas. */
 /* Convert each sequence's translations to cyclic differences.
  * Parameters: none. Returns: nothing.
  * The final frame is compared with the saved initial translation.
  */
-void BuildCyclicAnimationTranslationDeltas(void)
+void ft_sim_build_cyclic_animation_translation_deltas(void)
 {
     long *next_frame;
     long *frames;
@@ -148,8 +148,8 @@ void BuildCyclicAnimationTranslationDeltas(void)
     } while (FT_ANIMATED_OBJECT_ANIMATED_OBJECT_COUNT > object_index);
 }
 
-// FUNCTION: FUNWIN 0x004357A0
-void UpdateAnimatedObject(void)
+/* Origine : 0x004357A0 UpdateAnimatedObject. */
+void ft_sim_update_animated_object(void)
 {
     FtAnimationSequencePartial *sequence;
     int32_t *field;
@@ -222,11 +222,11 @@ void UpdateAnimatedObject(void)
                     0x18 + transform_offset) = frame_address - 3600;
             }
 
-            frame_address = MoveWorldObject(
+            frame_address = ft_scene_move_world_object(
                 (FtAnimatedObjectTransform *)(uintptr_t)
                     (FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS + transform_offset));
             if (frame_address != 0) {
-                DebugLog("FEL VID LI_MOVEOBJECT ANIM OBJ\n");
+                ft_diag_debug_log("FEL VID LI_MOVEOBJECT ANIM OBJ\n");
             }
             sequence->current_frame = sequence->current_frame + 1;
         }
@@ -236,8 +236,8 @@ void UpdateAnimatedObject(void)
     } while (FT_ANIMATED_OBJECT_ANIMATED_OBJECT_COUNT > (object_index = object_index + 1));
 }
 
-// FUNCTION: FUNWIN 0x004358E0
-double EvaluateQuantizedCurve(double value)
+/* Origine : 0x004358E0 EvaluateQuantizedCurve. */
+double ft_sim_evaluate_quantized_curve(double value)
 {
     int32_t index;
 

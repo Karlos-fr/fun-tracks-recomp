@@ -80,7 +80,7 @@ float ft_math_draw_random_unit(void)
 
     result = (float)((rand() & FT_MATH_RANDOM_BITS_MASK) * FT_MATH_RANDOM_SCALE);
     if (result < 0.0f || result > 1.0) {
-        DebugLog("FLUM SLUMP!!\n");
+        ft_diag_debug_log("FLUM SLUMP!!\n");
     }
     return result;
 }

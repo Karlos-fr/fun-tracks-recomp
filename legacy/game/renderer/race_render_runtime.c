@@ -11,11 +11,11 @@
 // GLOBAL: FUNWIN 0x004CD8A8
 uint8_t g_FtRgbTripletWorkspace004CD8A8[768];
 
-// FUNCTION: FUNWIN 0x00445F40
+/* Origine : 0x00445F40 SubmitSoftwareRenderCommand11. */
 /* Submit command 11 with four coordinates shifted by eight bits.
  * Parameters: x0/y0/x1/y1 are coordinates; value is the command payload.
  * Returns: nothing. */
-void SubmitSoftwareRenderCommand11(
+void ft_gfx_submit_software_render_command11(
     int32_t x0,
     int32_t y0,
     int32_t x1,
@@ -34,14 +34,14 @@ void SubmitSoftwareRenderCommand11(
     *(uint32_t *)(uintptr_t)(g_FtRenderCommandWriteCursor + 28) = value;
     *(uint32_t *)(uintptr_t)(g_FtRenderCommandWriteCursor + 36) = 0;
 
-    ProcessSoftwareRenderCommandStream(&g_FtSoftwareRenderParameters.world_record_pool_base);
+    ft_app_process_software_render_command_stream(&g_FtSoftwareRenderParameters.world_record_pool_base);
 }
 
-// FUNCTION: FUNWIN 0x00445FD0
+/* Origine : 0x00445FD0 SubmitSoftwareRenderCommand1. */
 /* Submit command 1 with two coordinates shifted by eight bits.
  * Parameters: x/y are coordinates; value is the command payload.
  * Returns: nothing. */
-void SubmitSoftwareRenderCommand1(
+void ft_gfx_submit_software_render_command1(
     int32_t x,
     int32_t y,
     uint32_t value)
@@ -57,15 +57,15 @@ void SubmitSoftwareRenderCommand1(
     *(uint32_t *)(uintptr_t)(g_FtRenderCommandWriteCursor + 16) = value;
     *(uint32_t *)(uintptr_t)(g_FtRenderCommandWriteCursor + 20) = 0;
 
-    ProcessSoftwareRenderCommandStream(&g_FtSoftwareRenderParameters.world_record_pool_base);
+    ft_app_process_software_render_command_stream(&g_FtSoftwareRenderParameters.world_record_pool_base);
 }
 
-// FUNCTION: FUNWIN 0x00446040
+/* Origine : 0x00446040 BlendRgbPaletteTowardColor. */
 /* Blend RGB palette bytes toward a color, except masked entries.
  * Parameters: source_arg contains 768 bytes; red/green/blue are target channels;
  * amount is the interpolation factor; preserve_mask may be null.
  * Returns: the existing palette workspace. */
-uint8_t *BlendRgbPaletteTowardColor(
+uint8_t *ft_gfx_blend_rgb_palette_toward_color(
     const uint8_t *source_arg,
     int32_t red,
     int32_t green,
@@ -111,10 +111,10 @@ static __inline uint32_t FtScreenshotPixelCount(void)
     return pixel_count;
 }
 
-// FUNCTION: FUNWIN 0x00446160
+/* Origine : 0x00446160 SaveIndexedFramebufferScreenshot. */
 /* Write the indexed frame and level palette to the next IGN%d.TGA file.
  * Parameters: none. Returns: nothing. */
-void SaveIndexedFramebufferScreenshot(void)
+void ft_gfx_save_indexed_framebuffer_screenshot(void)
 {
     char file_name[16];
     int32_t arena_index;
@@ -126,14 +126,14 @@ void SaveIndexedFramebufferScreenshot(void)
     int32_t palette_offset;
     int32_t pixel_index;
 
-    arena_index = CreateNamedMemoryArena(NULL);
+    arena_index = ft_platform_create_named_memory_arena(NULL);
     sprintf(
         file_name,
         "IGN%d.TGA",
         g_FtScreenshotSequenceNumber++);
 
     byte_count = FtScreenshotPixelCount() + 0x312u;
-    output = (uint8_t *)(uintptr_t)AllocateFromMemoryArena(
+    output = (uint8_t *)(uintptr_t)ft_platform_allocate_from_memory_arena(
         (FtAddress32)arena_index,
         byte_count);
 
@@ -175,6 +175,6 @@ void SaveIndexedFramebufferScreenshot(void)
     }
 
     byte_count = FtScreenshotPixelCount() + 0x312u;
-    WriteExactFileContents(file_name, output, (int32_t)byte_count);
-    ReleaseNamedMemoryArena(arena_index);
+    ft_file_write_exact_file_contents(file_name, output, (int32_t)byte_count);
+    ft_platform_release_named_memory_arena(arena_index);
 }

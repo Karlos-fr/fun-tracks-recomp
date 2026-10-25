@@ -1,5 +1,5 @@
 /*
- * UpdateActiveCarSoundResponse (0x004450C0): an original source file of its own.
+ * ft_sim_update_active_car_sound_response (0x004450C0): an original source file of its own.
  * Boundary with the previous file (emit_car_dynamic_particle_effects): 10.0 at
  * 0x0047ACA8 and 0x0047ABF8; 0.01 at 0x0047ACB8 and 0x0047AC30.
  * Boundary with the next file (update_car_looping_sound_voices): 120.0 at 0x0047AC88 and
@@ -14,8 +14,8 @@
 /* active car sound response */
 
 
-// FUNCTION: FUNWIN 0x004450C0
-void UpdateActiveCarSoundResponse(void)
+/* Origine : 0x004450C0 UpdateActiveCarSoundResponse. */
+void ft_sim_update_active_car_sound_response(void)
 {
     FtCarSoundStatePartial *active_car;
     FtCarSoundStatePartial *reference_car;
@@ -136,7 +136,7 @@ distance_ready:
 
     for (sound_index = 0; sound_index < FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_HANDLE_COUNT;
             ++sound_index) {
-        voice = ResolveSoundVoiceHandle(FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_CARS[FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_ACTIVE_INDEX].sound_handles_978[sound_index]);
+        voice = ft_audio_resolve_sound_voice_handle(FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_CARS[FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_ACTIVE_INDEX].sound_handles_978[sound_index]);
         if (voice != 0) {
             voice->field_10 = (unsigned long)response_value;
             voice->field_0c = (unsigned long)attenuation;
@@ -149,7 +149,7 @@ distance_ready:
 disabled:
     for (sound_index = 0; sound_index < FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_HANDLE_COUNT;
             ++sound_index) {
-        voice = ResolveSoundVoiceHandle(FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_CARS[FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_ACTIVE_INDEX].sound_handles_978[sound_index]);
+        voice = ft_audio_resolve_sound_voice_handle(FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_CARS[FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_ACTIVE_INDEX].sound_handles_978[sound_index]);
         if (voice != 0) {
             voice->field_10 = 1000;
             voice->field_0c = 0;

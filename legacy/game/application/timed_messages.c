@@ -27,13 +27,13 @@
 #define FT_MESSAGE_RENDER_FONT_ALIGNMENT_BASE \
     ((uint8_t *)(void *)&(*(unsigned long *)((unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0 + 0x4)))
 
-// FUNCTION: FUNWIN 0x00441290
+/* Origine : 0x00441290 AddTimedMessage. */
 /*
  * Fill the first free entry among the five timed message slots.
  * Parameters: text, lifetime, blink half-period, and target region index.
  * Returns: slot index, or -1 when all five slots are occupied.
  */
-long AddTimedMessage(
+long ft_app_add_timed_message(
     const char *text,
     long lifetime,
     long display_parameter,
@@ -64,8 +64,8 @@ long AddTimedMessage(
     return index;
 }
 
-// FUNCTION: FUNWIN 0x00441330
-void UpdateTimedMessageSlotLifetimes(void)
+/* Origine : 0x00441330 UpdateTimedMessageSlotLifetimes. */
+void ft_app_update_timed_message_slot_lifetimes(void)
 {
     long byte_offset;
     FtTimedMessageSlot *slot;
@@ -86,8 +86,8 @@ void UpdateTimedMessageSlotLifetimes(void)
     } while (byte_offset < 5 * (long)sizeof(FtTimedMessageSlot));
 }
 
-// FUNCTION: FUNWIN 0x00441370
-void RenderTimedMessages(void)
+/* Origine : 0x00441370 RenderTimedMessages. */
+void ft_app_render_timed_messages(void)
 {
     int32_t byte_offset;
     int32_t message_index;
@@ -119,7 +119,7 @@ void RenderTimedMessages(void)
                          font_handle * FT_MESSAGE_RENDER_LFT_FONT_SLOT_SIZE) = 1;
             y = FT_MESSAGE_RENDER_PARTICIPANTS[0].top_38 +
                 (5 - FT_MESSAGE_RENDER_DISPLAY_MODE) * (message_index + 1) * 8;
-            RenderLftText(slot->text_04, font_handle, x, y);
+            ft_render_lft_text(slot->text_04, font_handle, x, y);
 
             font_handle = FT_MESSAGE_RENDER_FONT_HANDLES[FT_MESSAGE_RENDER_DISPLAY_MODE];
             *(int32_t *)(FT_MESSAGE_RENDER_FONT_ALIGNMENT_BASE +

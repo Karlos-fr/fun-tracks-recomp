@@ -41,23 +41,23 @@ extern uint8_t g_FtObservedAbsoluteData_004C0B50[4096];
 extern long g_FtPendingMultiplayerEventCode;
 extern long g_FtPendingMultiplayerParticipantIndex;
 
-long ExchangeDirectPlaySession(long *session_state, unsigned char *session_record);
-void ProcessMultiplayerSyncStage2(void *state, void *session_state);
-void BroadcastMultiplayerSessionState(
+long ft_app_exchange_direct_play_session(long *session_state, unsigned char *session_record);
+void ft_app_process_multiplayer_sync_stage2(void *state, void *session_state);
+void ft_app_broadcast_multiplayer_session_state(
     long *session_state, unsigned char *session_table, unsigned char *entry_table);
 
-extern long SwapZeroAndSelectedSessionEntryIndex(long player_index);
+extern long ft_app_swap_zero_and_selected_session_entry_index(long player_index);
 
-void ResetSessionSelectionState(void *unused);
-void ProcessMultiplayerSyncStage3(void *state);
-void ProcessMultiplayerSyncStage4(void *state);
-void UpdateMultiplayerSyncStateMachine(void *state, void *session_records, void *view_records, long field_a, long field_b);
-extern long ReceiveDirectPlayMessage(
+void ft_app_reset_session_selection_state(void *unused);
+void ft_app_process_multiplayer_sync_stage3(void *state);
+void ft_app_process_multiplayer_sync_stage4(void *state);
+void ft_app_update_multiplayer_sync_state_machine(void *state, void *session_records, void *view_records, long field_a, long field_b);
+extern long ft_net_receive_direct_play_message(
     long *player_index,
     void *message_buffer,
     unsigned long *message_size,
     long receive_mode);
-extern long SendDirectPlayMessage(
+extern long ft_net_send_direct_play_message(
     long destination_player_index,
     const void *message_buffer,
     unsigned long message_size);

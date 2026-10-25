@@ -13,10 +13,10 @@
 char g_FtString004BA780[] = "File 1.00.0";
 
 extern long g_FtLastDiagnosticLine;
-extern FtAddress32 AllocateNamedMemoryArenaBlock(long arena_index, unsigned long size);
+extern FtAddress32 ft_platform_allocate_named_memory_arena_block(long arena_index, unsigned long size);
 
-// FUNCTION: FUNWIN 0x00457550
-long ReadExactFileSliceAtOffset(
+/* Origine : 0x00457550 ReadExactFileSliceAtOffset. */
+long ft_file_read_exact_file_slice_at_offset(
     const char *file_name,
     void *destination,
     unsigned long byte_count,
@@ -40,26 +40,26 @@ long ReadExactFileSliceAtOffset(
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x004575D0
-FtAddress32 LoadFileIntoTrackedAllocation(const char *file_name)
+/* Origine : 0x004575D0 LoadFileIntoTrackedAllocation. */
+FtAddress32 ft_file_load_file_into_tracked_allocation(const char *file_name)
 {
     FILE *stream;
     unsigned long file_size;
     FtAddress32 allocation;
     fpos_t position;
 
-    if (CheckReadableFile(file_name) != 1) {
+    if (ft_file_check_readable_file(file_name) != 1) {
         g_FtLastDiagnosticLine = 2030;
         return 0;
     }
 
-    file_size = GetFileSizeByPath(file_name);
+    file_size = ft_file_get_file_size_by_path(file_name);
     if (file_size == 0) {
         g_FtLastDiagnosticLine = 2040;
         return 0;
     }
 
-    allocation = AllocateNamedMemoryArenaBlock(0, file_size);
+    allocation = ft_platform_allocate_named_memory_arena_block(0, file_size);
     if (allocation == 0) {
         g_FtLastDiagnosticLine = 2050;
         return 0;
@@ -82,8 +82,8 @@ FtAddress32 LoadFileIntoTrackedAllocation(const char *file_name)
     return allocation;
 }
 
-// FUNCTION: FUNWIN 0x004576C0
-long WriteExactFileContents(
+/* Origine : 0x004576C0 WriteExactFileContents. */
+long ft_file_write_exact_file_contents(
     const char *file_name,
     const void *source,
     unsigned long byte_count)
@@ -103,8 +103,8 @@ long WriteExactFileContents(
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x00457720
-long MeasureStreamLengthPreservingPosition(FILE *stream)
+/* Origine : 0x00457720 MeasureStreamLengthPreservingPosition. */
+long ft_file_measure_stream_length_preserving_position(FILE *stream)
 {
     long original_position;
     long stream_length;
@@ -116,34 +116,34 @@ long MeasureStreamLengthPreservingPosition(FILE *stream)
     return stream_length;
 }
 
-// FUNCTION: FUNWIN 0x00457760
-long GetFileSizeByPath(const char *file_name)
+/* Origine : 0x00457760 GetFileSizeByPath. */
+long ft_file_get_file_size_by_path(const char *file_name)
 {
     FILE *stream;
     long size;
 
     stream = fopen(file_name, "r");
-    size = MeasureStreamLengthPreservingPosition(stream);
+    size = ft_file_measure_stream_length_preserving_position(stream);
     fclose(stream);
     return size;
 }
 
-// FUNCTION: FUNWIN 0x00457790
-long DeleteFileAndMapResult(const char *file_name)
+/* Origine : 0x00457790 DeleteFileAndMapResult. */
+long ft_file_delete_file_and_map_result(const char *file_name)
 {
     return remove(file_name) != 0 ? 2060 : 1;
 }
 
-// FUNCTION: FUNWIN 0x004577B0
-long MoveFileAndMapResult(
+/* Origine : 0x004577B0 MoveFileAndMapResult. */
+long ft_file_move_file_and_map_result(
     const char *existing_name,
     const char *new_name)
 {
     return rename(existing_name, new_name) != 0 ? 2070 : 1;
 }
 
-// FUNCTION: FUNWIN 0x004577E0
-long CheckReadableFile(const char *file_name)
+/* Origine : 0x004577E0 CheckReadableFile. */
+long ft_file_check_readable_file(const char *file_name)
 {
     FILE *stream;
 
@@ -156,10 +156,10 @@ long CheckReadableFile(const char *file_name)
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x00457810
+/* Origine : 0x00457810 OpenFirstCandidatePathWithSuffix. */
 /* Open "<prefix><suffix>" for the first prefix of the empty-string-terminated
  * list. The original checks the suffix alone for readability. */
-FILE *OpenFirstCandidatePathWithSuffix(
+FILE *ft_file_open_first_candidate_path_with_suffix(
     const char *suffix,
     const char *const *path_prefixes)
 {
@@ -168,7 +168,7 @@ FILE *OpenFirstCandidatePathWithSuffix(
     while ((*path_prefixes)[0] != '\0') {
         strcpy(file_name, *path_prefixes);
         strcat(file_name, suffix);
-        if (CheckReadableFile(suffix) != 0) {
+        if (ft_file_check_readable_file(suffix) != 0) {
             return fopen(file_name, "rb+");
         }
         ++path_prefixes;

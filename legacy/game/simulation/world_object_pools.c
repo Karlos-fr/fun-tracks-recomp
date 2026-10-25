@@ -1,4 +1,4 @@
-/* World object pools, weather and cameras (0x0041CD60-0x0041D17F). Original file proven by its constant pool 0x00479880-0x0047988F: 0.0 and 0.0f, second copies after those of CreateWorldObjects (0x00479850, 0x00479870). */
+/* World object pools, weather and cameras (0x0041CD60-0x0041D17F). Original file proven by its constant pool 0x00479880-0x0047988F: 0.0 and 0.0f, second copies after those of ft_sim_create_world_objects (0x00479850, 0x00479870). */
 #include "simulation/world_object_pools.h"
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
@@ -13,27 +13,27 @@
 #define FT_DYNAMIC_WORLD_OBJECTS_END \
     ((FtDynamicWorldObject *)&g_FtDynamicWorldObjects[20000])
 
-// FUNCTION: FUNWIN 0x0041CD60
+/* Origine : 0x0041CD60 InitializeDynamicWorldObjectPool. */
 /* Initialize the slot pool, allocate its owners and create each spatial object.
  * Parameters: none.
  * Returns: nothing; allocation/creation failures invoke the original handlers.
  */
-void InitializeDynamicWorldObjectPool(void)
+void ft_sim_initialize_dynamic_world_object_pool(void)
 {
     FtDynamicWorldObject *object;
     unsigned long bounds;
     long owner_offset;
     unsigned long allocation;
 
-    InitializeWorldObjectSlotPool();
+    ft_sim_initialize_world_object_slot_pool();
 
-    allocation = AllocateFromMemoryArena(
+    allocation = ft_platform_allocate_from_memory_arena(
         FT_MAIN_MEMORY_ARENA,
         FT_DYNAMIC_WORLD_OWNER_STORAGE_SIZE);
     FT_DYNAMIC_WORLD_OWNER_SLOTS = allocation;
     FT_ARENA_ALLOCATED_BYTE_COUNT += FT_DYNAMIC_WORLD_OWNER_STORAGE_SIZE;
     if (allocation == 0u) {
-        FatalOutOfMemory();
+        ft_app_fatal_out_of_memory();
     }
 
     owner_offset = 0;
@@ -41,7 +41,7 @@ void InitializeDynamicWorldObjectPool(void)
     object = (FtDynamicWorldObject *)FT_DYNAMIC_WORLD_OBJECTS;
     do {
         memset(object, 0, sizeof(long));
-        if (AllocateWorldSpatialObject(
+        if (ft_scene_allocate_world_spatial_object(
                 FT_DYNAMIC_WORLD_OWNER_SLOTS + owner_offset,
                 bounds,
                 1,
@@ -49,7 +49,7 @@ void InitializeDynamicWorldObjectPool(void)
                 0,
                 -1,
                 0) == -1) {
-            DebugLog("Error while creating the world");
+            ft_diag_debug_log("Error while creating the world");
             exit(1);
         }
         EnsureDynamicWorldOwnerSlots(FT_DYNAMIC_WORLD_OWNER_SLOTS);
@@ -59,7 +59,7 @@ void InitializeDynamicWorldObjectPool(void)
         ++object;
     } while (object < FT_DYNAMIC_WORLD_OBJECTS_END);
 
-    InitializeWorldWeatherAndCameras();
+    ft_sim_initialize_world_weather_and_cameras();
 }
 #undef FT_ARENA_ALLOCATED_BYTE_COUNT
 #undef FT_WORLD_CREATION_ERROR_MESSAGE
@@ -78,24 +78,24 @@ void InitializeDynamicWorldObjectPool(void)
 #define FT_WORLD_OBJECT_SHARED_BOUNDS \
     ((FtAddress32)(uintptr_t)&g_FtWorldObjectSharedBoundsByOffset568C40)
 
-// FUNCTION: FUNWIN 0x0041CE10
-void InitializeWorldObjectSlotPool(void)
+/* Origine : 0x0041CE10 InitializeWorldObjectSlotPool. */
+void ft_sim_initialize_world_object_slot_pool(void)
 {
     int32_t offset;
     FtAddress32 allocation;
 
-    allocation = AllocateFromMemoryArena(
+    allocation = ft_platform_allocate_from_memory_arena(
         FT_MAIN_MEMORY_ARENA,
         FT_WORLD_OBJECT_SLOT_STORAGE_SIZE);
     FT_WORLD_OBJECT_SLOT_RECORDS = allocation;
     FT_ARENA_ALLOCATED_BYTE_COUNT += FT_WORLD_OBJECT_SLOT_STORAGE_SIZE;
     if (allocation == 0u) {
-        FatalOutOfMemory();
+        ft_app_fatal_out_of_memory();
     }
 
     offset = 0;
     do {
-        if (AllocateWorldSpatialObject(
+        if (ft_scene_allocate_world_spatial_object(
                 FT_WORLD_OBJECT_SLOT_RECORDS + offset,
                 FT_WORLD_OBJECT_SHARED_BOUNDS,
                 0,
@@ -103,7 +103,7 @@ void InitializeWorldObjectSlotPool(void)
                 0,
                 -1,
                 0) == -1) {
-            DebugLog("Maximum of objects reached!\n");
+            ft_diag_debug_log("Maximum of objects reached!\n");
             exit(1);
         }
         offset += FT_WORLD_OBJECT_SLOT_SIZE;
@@ -133,8 +133,8 @@ void InitializeWorldObjectSlotPool(void)
 #define g_FtTooManyCamerasError "Error, does not support more than 2 cameras!!!\n"
 #define g_FtWeatherSoundHandles ((int32_t *)g_FtOpaqueZeroFillRegion_00525E50)
 
-// FUNCTION: FUNWIN 0x0041CE90
-void InitializeWorldWeatherAndCameras(void)
+/* Origine : 0x0041CE90 InitializeWorldWeatherAndCameras. */
+void ft_sim_initialize_world_weather_and_cameras(void)
 {
     FtAddress32 bounds;
     int32_t remaining;
@@ -151,8 +151,8 @@ void InitializeWorldWeatherAndCameras(void)
     if (g_FtSelectedTrackIndex == 1) g_FtWeatherMode = 3;
 
     if (g_FtWeatherMode == 1 || g_FtWeatherMode == 2) {
-        g_FtWeatherBoundsPrimary = AllocateFromMemoryArena(g_FtMainMemoryArena, 0x9C40u);
-        g_FtWeatherBoundsSecondary = AllocateFromMemoryArena(g_FtMainMemoryArena, 0x9C40u);
+        g_FtWeatherBoundsPrimary = ft_platform_allocate_from_memory_arena(g_FtMainMemoryArena, 0x9C40u);
+        g_FtWeatherBoundsSecondary = ft_platform_allocate_from_memory_arena(g_FtMainMemoryArena, 0x9C40u);
 
         bounds_camera_index = 0;
         if (g_FtCameraCount > bounds_camera_index) {
@@ -169,12 +169,12 @@ void InitializeWorldWeatherAndCameras(void)
             } while (g_FtCameraCount > bounds_camera_index);
         }
 
-        g_FtWeatherSpatialOwners = AllocateFromMemoryArena(
+        g_FtWeatherSpatialOwners = ft_platform_allocate_from_memory_arena(
             g_FtMainMemoryArena,
             g_FtCameraCount * 9 * 32);
         g_FtArenaAllocatedByteCount += g_FtCameraCount * 9 * 32;
         if (g_FtWeatherSpatialOwners == 0)
-            FatalOutOfMemory();
+            ft_app_fatal_out_of_memory();
 
         camera_index = 0;
         if (g_FtCameraCount > camera_index) {
@@ -184,23 +184,23 @@ void InitializeWorldWeatherAndCameras(void)
                 zero = 0;
                 do {
                     if (camera_index == 0) {
-                        if (AllocateWorldSpatialObject(
+                        if (ft_scene_allocate_world_spatial_object(
                                 g_FtWeatherSpatialOwners + owner_offset,
                                 g_FtWeatherBoundsPrimary,
                                 2, 200, zero, 1000, zero) == -1) {
-                            DebugLog(g_FtWeatherError);
+                            ft_diag_debug_log(g_FtWeatherError);
                             exit(1);
                         }
                     } else if (camera_index == 1) {
-                        if (AllocateWorldSpatialObject(
+                        if (ft_scene_allocate_world_spatial_object(
                                 g_FtWeatherSpatialOwners + owner_offset,
                                 g_FtWeatherBoundsSecondary,
                                 2, 200, zero, 1000, zero) == -1) {
-                            DebugLog(g_FtWeatherError);
+                            ft_diag_debug_log(g_FtWeatherError);
                             exit(1);
                         }
                     } else {
-                        DebugLog(g_FtTooManyCamerasError);
+                        ft_diag_debug_log(g_FtTooManyCamerasError);
                         exit(1);
                     }
 
@@ -213,7 +213,7 @@ void InitializeWorldWeatherAndCameras(void)
                     ((FtWeatherSpatialOwner *)(uintptr_t)(g_FtWeatherSpatialOwners + owner_offset))->angle_x = zero;
                     ((FtWeatherSpatialOwner *)(uintptr_t)(g_FtWeatherSpatialOwners + owner_offset))->angle_y = zero;
                     ((FtWeatherSpatialOwner *)(uintptr_t)(g_FtWeatherSpatialOwners + owner_offset))->angle_z = zero;
-                    InsertWorldSpatialObject((FtWeatherSpatialOwner *)(uintptr_t)(g_FtWeatherSpatialOwners + owner_offset));
+                    ft_scene_insert_world_spatial_object((FtWeatherSpatialOwner *)(uintptr_t)(g_FtWeatherSpatialOwners + owner_offset));
                     owner_offset += 0x20;
                     --remaining;
                 } while (remaining != 0);
@@ -234,11 +234,11 @@ void InitializeWorldWeatherAndCameras(void)
             do {
                 if (g_FtWeatherMode == 1) {
                     g_FtWeatherSoundHandles[camera_index] =
-                        StartPositionalSound(1,0,0,-1,0,0,0,0,0);
+                        ft_sound_start_positional_sound(1,0,0,-1,0,0,0,0,0);
                 }
                 if (g_FtWeatherMode == 3) {
                     g_FtWeatherSoundHandles[camera_index] =
-                        StartPositionalSound(1,0,2,-1,0,0,0,0,0);
+                        ft_sound_start_positional_sound(1,0,2,-1,0,0,0,0,0);
                 }
                 ++camera_index;
             } while (g_FtCameraCount > camera_index);

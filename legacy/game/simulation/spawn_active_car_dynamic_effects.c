@@ -91,7 +91,7 @@ void SpawnActiveCarDynamicEffects(void)
     command->field_50 = (long)(car->field_110 * 572.957795130822);
     command->field_54 = 0;
     command->field_58 = 50;
-    InsertDynamicWorldObject((const long *)command);
+    ft_sim_insert_dynamic_world_object((const long *)command);
 
 second_effect_path:
     if (initial_gate != 0) {
@@ -147,5 +147,5 @@ second_effect_path:
     command->field_50 = (long)(car->field_110 * 572.957795130822);
     command->field_54 = 0;
     command->field_58 = 50;
-    InsertDynamicWorldObject((const long *)command);
+    ft_sim_insert_dynamic_world_object((const long *)command);
 }

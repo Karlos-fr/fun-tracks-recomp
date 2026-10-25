@@ -2,5 +2,5 @@
 #define FUNTRACKS_APPLY_SCRIPT_PLAYER_TRANSFORM_DELTA_H
 #include "application/script_player_transform_record.h"
 
-long ApplyScriptPlayerTransformDelta(unsigned char *record, double target_x, double target_z, double blend_angle);
+long ft_app_apply_script_player_transform_delta(unsigned char *record, double target_x, double target_z, double blend_angle);
 #endif

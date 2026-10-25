@@ -1,5 +1,5 @@
 /*
- * UpdateCarHeadingAlignmentCounter (0x0043EF10): an original source file of its own.
+ * ft_sim_update_car_heading_alignment_counter (0x0043EF10): an original source file of its own.
  * Boundary with the next file (update_active_car_input_and_audio): 1.5707963267949 at
  * 0x0047A888 and 0x0047A9C8.
  * Routines of other units come before and after it.
@@ -14,8 +14,8 @@
 /* car heading alignment */
 
 
-// FUNCTION: FUNWIN 0x0043EF10
-void UpdateCarHeadingAlignmentCounter(
+/* Origine : 0x0043EF10 UpdateCarHeadingAlignmentCounter. */
+void ft_sim_update_car_heading_alignment_counter(
     int32_t car_index,
     double adjustment)
 {

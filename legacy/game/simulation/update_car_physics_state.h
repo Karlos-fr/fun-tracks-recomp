@@ -3,6 +3,6 @@
 
 #include "simulation/car_simulation_runtime.h"
 
-void UpdateCarPhysicsState(void);
+void ft_sim_update_car_physics_state(void);
 
 #endif

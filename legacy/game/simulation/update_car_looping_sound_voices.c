@@ -1,10 +1,10 @@
 /*
- * UpdateCarLoopingSoundVoices, UpdateGhostCarObjects: one original source file
+ * ft_sim_update_car_looping_sound_voices, ft_sim_update_ghost_car_objects: one original source file
  * (0x004453E0, 0x00445A60).
  * Boundary with the previous file (update_active_car_sound_response): 120.0 at
  * 0x0047ACC0 and 0x0047AC88; 0.8 at 0x0047ACD0 and 0x0047AC90; 1500.0 at 0x0047ACD8 and
  * 0x0047AC98.
- * No duplicated constant between UpdateCarLoopingSoundVoices and UpdateGhostCarObjects:
+ * No duplicated constant between ft_sim_update_car_looping_sound_voices and ft_sim_update_ghost_car_objects:
  * kept together. Routines of other units follow (0x00445D30...).
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
@@ -34,12 +34,12 @@ static __inline long FtLoopSoundSquaredDistance(double x, double z)
 }
 
 /* Each lookup has its own voice lifetime; the active car base and index
- * are read again after ResolveSoundVoiceHandle, as in the original.
+ * are read again after ft_audio_resolve_sound_voice_handle, as in the original.
  * Inlined at both call sites; no additional COFF body is emitted. */
 static __inline void FtUpdateCarLoopVoice(long handle, long pitch,
     long response_index, double attenuation, long volume_offset)
 {
-    FtActiveSoundVoicePartial *voice = ResolveSoundVoiceHandle(handle);
+    FtActiveSoundVoicePartial *voice = ft_audio_resolve_sound_voice_handle(handle);
     if (voice != 0) {
         voice->field_10 = pitch;
         voice->field_0c = (long)(FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_BYTE(
@@ -49,11 +49,11 @@ static __inline void FtUpdateCarLoopVoice(long handle, long pitch,
     }
 }
 
-// FUNCTION: FUNWIN 0x004453E0
+/* Origine : 0x004453E0 UpdateCarLoopingSoundVoices. */
 /* Updates two car voices and an optional ghost voice.
  * Parameters: none. Returns: nothing.
  */
-void UpdateCarLoopingSoundVoices(void)
+void ft_sim_update_car_looping_sound_voices(void)
 {
     FtCarSoundStatePartial *car;
     unsigned char *reference;
@@ -121,9 +121,9 @@ void UpdateCarLoopingSoundVoices(void)
             FT_LOOP_SOUND_CARS+car_offset,0x654), pitch,
             response_index, delta_z, 0x8af);
     } else {
-        voice = (unsigned char *)ResolveSoundVoiceHandle(FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG((unsigned char *)car,0x650));
+        voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG((unsigned char *)car,0x650));
         if (voice != 0) FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(voice,12) = 0;
-        voice = (unsigned char *)ResolveSoundVoiceHandle(FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG((FT_LOOP_SOUND_CARS + g_FtActiveRaceParticipantIndex * 18508),0x654));
+        voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG((FT_LOOP_SOUND_CARS + g_FtActiveRaceParticipantIndex * 18508),0x654));
         if (voice != 0) FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(voice,12) = 0;
     }
     if (FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(g_FtObservedAbsoluteData_00553068,0) != 1 || g_FtCdTrackSelectionByOffset527F6C != 2)
@@ -163,13 +163,13 @@ void UpdateCarLoopingSoundVoices(void)
                 delta_x = (1500 - squared_distance) / 1500;
             if (!(delta_z >= delta_x)) delta_z = delta_x;
         }
-        voice = (unsigned char *)ResolveSoundVoiceHandle(FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(g_FtObservedAbsoluteData_0058C8A8,0));
+        voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(g_FtObservedAbsoluteData_0058C8A8,0));
         if (voice != 0) FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(voice,12) = (long)(delta_z * 35000.0);
     } else {
-        voice = (unsigned char *)ResolveSoundVoiceHandle(FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(g_FtObservedAbsoluteData_0058C8A8,0));
+        voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(g_FtObservedAbsoluteData_0058C8A8,0));
         if (voice != 0) FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(voice,12) = 0;
         /* Both independent handle lookups are present in the original. */
-        voice = (unsigned char *)ResolveSoundVoiceHandle(FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(g_FtObservedAbsoluteData_0058C8A8,0));
+        voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(g_FtObservedAbsoluteData_0058C8A8,0));
         if (voice != 0) FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(voice,12) = 0;
     }
 }
@@ -194,12 +194,12 @@ static __inline void FtShadeGhostWheelMesh(FtAddress32 *slot, long shade, long w
     }
 }
 
-// FUNCTION: FUNWIN 0x00445A60
+/* Origine : 0x00445A60 UpdateGhostCarObjects. */
 /* Apply a captured ghost frame to body and four wheel spatial objects.
  * Parameters: none. Returns: nothing.
  * Preserve transformed values across calls and reload the shared object base
  * before each store. Mesh count/base loads remain inside the shade loops. */
-void UpdateGhostCarObjects(void)
+void ft_sim_update_ghost_car_objects(void)
 {
     FtAnimatedObjectTransform *objects;
     FtGhostCarFrame *frame;
@@ -284,11 +284,11 @@ void UpdateGhostCarObjects(void)
 
     objects = FT_GHOST_CAR_PLAYBACK_GHOST_OBJECTS;
     if (objects->movement_mode == 0) {
-        InsertWorldSpatialObject(objects);
+        ft_scene_insert_world_spatial_object(objects);
     } else {
         objects = FT_GHOST_CAR_PLAYBACK_GHOST_OBJECTS;
-        if (MoveWorldObject(objects) != 0) {
-            DebugLog(FT_GHOST_CAR_PLAYBACK_GHOST_BODY_ERROR);
+        if (ft_scene_move_world_object(objects) != 0) {
+            ft_diag_debug_log(FT_GHOST_CAR_PLAYBACK_GHOST_BODY_ERROR);
         }
     }
 
@@ -303,9 +303,9 @@ void UpdateGhostCarObjects(void)
         FT_GHOST_CAR_PLAYBACK_GHOST_OBJECTS[wheel_index].angle_z = angle_z_integer;
         objects = &FT_GHOST_CAR_PLAYBACK_GHOST_OBJECTS[wheel_index];
         if (objects->movement_mode == 0) {
-            InsertWorldSpatialObject(objects);
-        } else if (MoveWorldObject(objects) != 0) {
-            DebugLog(FT_GHOST_CAR_PLAYBACK_GHOST_WHEEL_ERROR);
+            ft_scene_insert_world_spatial_object(objects);
+        } else if (ft_scene_move_world_object(objects) != 0) {
+            ft_diag_debug_log(FT_GHOST_CAR_PLAYBACK_GHOST_WHEEL_ERROR);
         }
         ++wheel_index;
     } while (wheel_index < FT_GHOST_CAR_PLAYBACK_GHOST_OBJECT_COUNT);

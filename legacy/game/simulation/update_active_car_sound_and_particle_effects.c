@@ -1,11 +1,11 @@
 /*
- * UpdateActiveCarControlIntensityState, UpdateActiveCarSoundAndParticleEffects: one
+ * ft_sim_update_active_car_control_intensity_state, UpdateActiveCarSoundAndParticleEffects: one
  * original source file (0x00442E90, 0x00442FE0).
  * Boundary with the previous file (integrate_active_car_dynamics): 0.4 at 0x0047AAB8 and
  * 0x0047AA30; -1.0 at 0x0047AAC0 and 0x0047AA90; 2.0 at 0x0047AAC8 and 0x0047AA48.
  * Boundary with the next file (emit_active_car_sound_and_particle_burst): 2.0 at
  * 0x0047AAC8 and 0x0047AB20; 20.0 at 0x0047AAE0 and 0x0047AB28.
- * No duplicated constant between UpdateActiveCarControlIntensityState and
+ * No duplicated constant between ft_sim_update_active_car_control_intensity_state and
  * UpdateActiveCarSoundAndParticleEffects: kept together.
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
@@ -18,9 +18,9 @@
 
 /* update active car control intensity */
 
-// FUNCTION: FUNWIN 0x00442E90
+/* Origine : 0x00442E90 UpdateActiveCarControlIntensityState. */
 /* Applies the caller's intensity to the active car's control flags. */
-void UpdateActiveCarControlIntensityState(long intensity)
+void ft_sim_update_active_car_control_intensity_state(long intensity)
 {
     unsigned char *car;
     car = FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_CAR;
@@ -63,15 +63,15 @@ void UpdateActiveCarSoundAndParticleEffects(void)
     float extra;
 
     if (FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_CAR,0x550) == 1) {
-        EmitActiveCarSoundAndParticleBurst();
+        ft_sim_emit_active_car_sound_and_particle_burst();
         handle = FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_CAR,0x544);
         if (handle != 0) {
-            voice = (unsigned char *)ResolveSoundVoiceHandle(handle);
+            voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(handle);
             if (voice != 0)
                 FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(voice,0x10) = 0;
         }
         car = FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_CAR;
-        FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(car,0x544) = StartPositionalSound(0,3,0,0,40960,22000,0,
+        FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(car,0x544) = ft_sound_start_positional_sound(0,3,0,0,40960,22000,0,
             (float)(long)FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(car,0x48),
             (float)(long)FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(car,0x50));
         FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_CAR,0x550) = 0;
@@ -122,7 +122,7 @@ void UpdateActiveCarSoundAndParticleEffects(void)
         } else if (*field > 100.0) {
             if (g_FtActiveRaceParticipantIndex == 0 ||
                 (g_FtRaceModeByOffset55306C == 1 && g_FtActiveRaceParticipantIndex == 1)) {
-                FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(car,0x544) = StartPositionalSound(0,3,2,0,65536,22000,0,
+                FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(car,0x544) = ft_sound_start_positional_sound(0,3,2,0,65536,22000,0,
                     (float)(long)FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(car,0x48),
                     (float)(long)FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(car,0x50));
             }

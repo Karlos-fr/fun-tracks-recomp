@@ -4,6 +4,6 @@
 #include "base_types.h"
 #include "renderer/software_rasterizer_buffers.h"
 
-void InitializeSoftwareRasterizerScratchBuffers(void);
+void ft_raster_initialize_software_rasterizer_scratch_buffers(void);
 
 #endif

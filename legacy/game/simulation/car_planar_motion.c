@@ -10,8 +10,8 @@
 #include <math.h>
 #include "simulation/car_planar_motion.h"
 
-// FUNCTION: FUNWIN 0x0040E5F0
-void __cdecl UpdateCarPlanarMotion(FtPlanarMotionState *p, long bypass_forces, double gravity_scale)
+/* Origine : 0x0040E5F0 UpdateCarPlanarMotion. */
+void __cdecl ft_sim_update_car_planar_motion(FtPlanarMotionState *p, long bypass_forces, double gravity_scale)
 {
     /* Reused as sin(heading + 1.570798) after the yaw-rate update.
      * This reuse reproduces the original S+0x14 lifetime, not a type pun. */

@@ -26,7 +26,7 @@ extern long g_FtObservedCarIndex;
 extern char g_FtTrackRegionName[128];
 extern FtCarSoundReferencePartial g_FtCarSoundTrackReferences[21];
 extern unsigned char g_FtObservedAbsoluteData_005532D0[28];
-extern long StartSoundVoice(const FtSoundRequestPartial *request);
+extern long ft_audio_start_sound_voice(const FtSoundRequestPartial *request);
 
 #define FT_CARS ((FtCarStatePartial *)(uintptr_t)g_FtCarStateBase)
 #define FT_SOUND_REQUEST (*(FtSoundRequestPartial *)(void *)g_FtObservedAbsoluteData_005532D0)
@@ -34,7 +34,7 @@ extern long StartSoundVoice(const FtSoundRequestPartial *request);
 #define FT_SECOND_LISTENER_SELECTOR (*(long *)(void *)(g_FtTrackRegionName + 24))
 
 
-long StartPositionalSound(
+long ft_sound_start_positional_sound(
     long lookup_key_00, long lookup_key_04, long lookup_key_08,
     long field_0c, long level, long field_14, long field_18,
     float position_x, float position_z);

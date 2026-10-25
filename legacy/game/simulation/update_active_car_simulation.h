@@ -3,6 +3,6 @@
 
 #include "simulation/car_simulation_runtime.h"
 
-extern void UpdateActiveCarSimulation(long brake, long throttle, long steer, long action);
+extern void ft_sim_update_active_car_simulation(long brake, long throttle, long steer, long action);
 
 #endif

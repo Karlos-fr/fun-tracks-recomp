@@ -243,7 +243,7 @@ extern uint8_t g_FtObservedAbsoluteData_00525E68[44];
 
 extern int abs(int value);
 extern int sprintf(char *destination, const char *format, ...);
-extern long AddTimedMessage(
+extern long ft_app_add_timed_message(
     const char *text,
     long lifetime,
     long display_parameter,
@@ -253,8 +253,8 @@ extern FtSpatialResult412F00Partial *BuildCarCollisionSpatialObject412F00(
     long coordinate_a,
     long coordinate_b,
     long coordinate_c);
-extern long InsertDynamicWorldObject(const long *record);
-extern long StartPositionalSound(
+extern long ft_sim_insert_dynamic_world_object(const long *record);
+extern long ft_sound_start_positional_sound(
     long lookup_key_00,
     long lookup_key_04,
     long lookup_key_08,
@@ -264,7 +264,7 @@ extern long StartPositionalSound(
     long field_18,
     float position_x,
     float position_z);
-extern int InitializeSpatialObject(
+extern int ft_scene_initialize_spatial_object(
     void *object,
     void *mesh,
     long field_08,
@@ -272,7 +272,7 @@ extern int InitializeSpatialObject(
     long field_10,
     long radius,
     long field_18);
-extern long DebugLog(const char *format, ...);
+extern long ft_diag_debug_log(const char *format, ...);
 #include <stdlib.h>
 extern FtAddress32 g_FtGhostWheelMeshTableAnchor[44];
 extern unsigned char g_FtObservedAbsoluteData_005533B0[176];
@@ -1420,10 +1420,10 @@ extern unsigned long g_FtFrameWidth;
 extern unsigned char g_FtObservedAbsoluteData_004BA9E8[264];
 extern unsigned char g_FtObservedAbsoluteData_00497CE8[752];
 
-extern void PollJoystickInputState(void);
-extern long UpdateCdAudioStatus(void);
+extern void ft_platform_poll_joystick_input_state(void);
+extern long ft_audio_update_cd_audio_status(void);
 extern long ReadCdAudioDiscTrackInformation(void);
-extern long PlayCdAudioTrack(long track_number);
+extern long ft_audio_play_cd_audio_track(long track_number);
 extern double cos(double value);
 
 extern unsigned char g_FtFlyingPartsFlameFrames[256]; /* 0x00498288 */
@@ -1437,7 +1437,7 @@ extern unsigned char g_FtObservedAbsoluteData_004C57A8[40];
 extern unsigned char g_FtObservedAbsoluteData_004C5528[640];
 extern FtAddress32 g_FtCarAuxiliaryStateBase;
 extern long g_FtObservedAbsoluteData_004C57D0[];
-extern long CollectNearbyWorldSpatialObjects(void);
+extern long ft_scene_collect_nearby_world_spatial_objects(void);
 extern FtAddress32 g_FtWorldObjectComponentTable;
 extern unsigned char g_FtObservedAbsoluteData_00553780[12];
 extern unsigned char g_FtObservedAbsoluteData_005C53A8[4];
@@ -1450,13 +1450,13 @@ extern FtAddress32 g_FtCarObjectTransformRecordBaseByOffset552F20;
 extern long g_FtKeyboardCheatToggleFlags[10];
 extern unsigned char g_FtObservedAbsoluteData_0058C4E0[960];
 
-extern long MoveWorldObject(FtAnimatedObjectTransform *record);
-extern long InsertWorldSpatialObject(void *record);
+extern long ft_scene_move_world_object(FtAnimatedObjectTransform *record);
+extern long ft_scene_insert_world_spatial_object(void *record);
 
 extern unsigned char g_FtObservedAbsoluteData_005531D0[176];
 extern unsigned char g_FtObservedAbsoluteData_00563D58[8];
 
-extern FtActiveSoundVoicePartial *ResolveSoundVoiceHandle(long handle);
+extern FtActiveSoundVoicePartial *ft_audio_resolve_sound_voice_handle(long handle);
 extern long g_FtObservedAbsoluteData_004949A0;
 extern double g_FtGhostFrameTime;
 extern unsigned char g_FtOpaqueZeroFillRegion_0054F9F0[13200];

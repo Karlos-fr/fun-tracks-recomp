@@ -59,7 +59,7 @@ extern "C" {
 #define FT_MENU_FIELD_004BF558 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BF550, 8)
 #define FT_MENU_ALLOC_H FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE8A8, 0)
 #define FT_MENU_RENDER_HANDLE_004BE800 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE800, 0)
-/* Five renderer handles at 004BE618, released by ShutdownGameRuntimeResources. */
+/* Five renderer handles at 004BE618, released by ft_gfx_shutdown_game_runtime_resources. */
 #define FT_MENU_RENDER_HANDLES ((long *)(void *)(g_FtObservedAbsoluteData_004BE614 + 4))
 #define FT_MENU_BLOCK_004BE6D8_FIELD_00 FT_LONG_IN(g_FtObservedAbsoluteData_004BE6D8, 0)
 #define FT_MENU_BLOCK_004BE878_FIELD_04 FT_LONG_IN(g_FtObservedAbsoluteData_004BE878, 4)
@@ -75,7 +75,7 @@ extern "C" {
 #define FT_MENU_FIELD_004BE838 FT_LONG_IN(g_FtObservedAbsoluteData_004BE830, 8)
 #define FT_MENU_FIELD_004BE83C FT_LONG_IN(g_FtObservedAbsoluteData_004BE830, 12)
 
-// FUNCTION: FUNWIN 0x00403E50
+/* Origine : 0x00403E50 InitializeMenuResourcesAndState. */
 /*
  * Allocates and loads front-end menu resources, seeds the global menu state
  * block and creates the renderer resources used by the opening menu screens.
@@ -83,7 +83,7 @@ extern "C" {
  * Parameters: none.
  * Returns: 1 after initialization completes.
  */
-long InitializeMenuResourcesAndState(void)
+long ft_gfx_initialize_menu_resources_and_state(void)
 {
     long index;
     long row_offset;
@@ -125,7 +125,7 @@ long InitializeMenuResourcesAndState(void)
 
     allocation = (FtAddress32)(unsigned long)operator new(768);
     FT_MENU_ALLOC_D = allocation;
-    ReadExactFileSliceAtOffset(g_FtString0047E938, (void *)(unsigned long)allocation, 768, 8);
+    ft_file_read_exact_file_slice_at_offset(g_FtString0047E938, (void *)(unsigned long)allocation, 768, 8);
 
     allocation = (FtAddress32)(unsigned long)operator new(124806);
     FT_MENU_ALLOC_E = allocation;
@@ -138,14 +138,14 @@ long InitializeMenuResourcesAndState(void)
     allocation = (FtAddress32)(unsigned long)operator new(38796);
     FT_MENU_ALLOC_H = allocation;
 
-    ReadExactFileSliceAtOffset("baltazar\\data\\bilar.pic", (void *)(unsigned long)FT_MENU_ALLOC_E, 124806, 846);
-    ReadExactFileSliceAtOffset("baltazar\\data\\trk_spr.pic", (void *)(unsigned long)FT_MENU_ALLOC_I, 79695, 846);
-    ReadExactFileSliceAtOffset("baltazar\\data\\ign_logo.pic", (void *)(unsigned long)FT_MENU_ALLOC_F, 9861, 846);
-    ReadExactFileSliceAtOffset("baltazar\\data\\car_sel.pic", (void *)(unsigned long)FT_MENU_ALLOC_G, 18870, 846);
-    ReadExactFileSliceAtOffset("baltazar\\data\\flaggor.pic", (void *)(unsigned long)FT_MENU_ALLOC_H, 38796, 846);
+    ft_file_read_exact_file_slice_at_offset("baltazar\\data\\bilar.pic", (void *)(unsigned long)FT_MENU_ALLOC_E, 124806, 846);
+    ft_file_read_exact_file_slice_at_offset("baltazar\\data\\trk_spr.pic", (void *)(unsigned long)FT_MENU_ALLOC_I, 79695, 846);
+    ft_file_read_exact_file_slice_at_offset("baltazar\\data\\ign_logo.pic", (void *)(unsigned long)FT_MENU_ALLOC_F, 9861, 846);
+    ft_file_read_exact_file_slice_at_offset("baltazar\\data\\car_sel.pic", (void *)(unsigned long)FT_MENU_ALLOC_G, 18870, 846);
+    ft_file_read_exact_file_slice_at_offset("baltazar\\data\\flaggor.pic", (void *)(unsigned long)FT_MENU_ALLOC_H, 38796, 846);
 
-    RestoreGraphicsSurfaces();
-    InitializeTrackLabelRecordBanks();
+    ft_render_restore_graphics_surfaces();
+    ft_app_initialize_track_label_record_banks();
 
     index = 0;
     FT_LONG_IN(g_FtObservedAbsoluteData_004BE844, 12) = index;
@@ -177,7 +177,7 @@ long InitializeMenuResourcesAndState(void)
     FT_MENU_RESOURCE_X = index;
     FT_MENU_RESOURCE_Y = index;
     FT_MENU_RESOURCE_SOURCE = (long)g_FtSystemGraphicsData + 34638;
-    FT_MENU_FIELD_004BF558 = SoftwareRendererDispatch20((FtAddress32)(uintptr_t)parameter_record, 0);
+    FT_MENU_FIELD_004BF558 = ft_render_software_renderer_dispatch20((FtAddress32)(uintptr_t)parameter_record, 0);
 
     FT_MENU_RESOURCE_WIDTH = 253;
     FT_MENU_RESOURCE_HEIGHT = 58;
@@ -185,7 +185,7 @@ long InitializeMenuResourcesAndState(void)
     FT_MENU_RESOURCE_X = 32384;
     FT_MENU_RESOURCE_Y = 7424;
     FT_MENU_RESOURCE_SOURCE = (long)g_FtSystemGraphicsData + 64334;
-    FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE820, 4) = SoftwareRendererDispatch20((FtAddress32)(uintptr_t)parameter_record, 0);
+    FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE820, 4) = ft_render_software_renderer_dispatch20((FtAddress32)(uintptr_t)parameter_record, 0);
 
     FT_MENU_RESOURCE_WIDTH = 126;
     FT_MENU_RESOURCE_HEIGHT = 106;
@@ -193,7 +193,7 @@ long InitializeMenuResourcesAndState(void)
     FT_MENU_RESOURCE_X = 16128;
     FT_MENU_RESOURCE_Y = 13568;
     FT_MENU_RESOURCE_SOURCE = (long)g_FtSystemGraphicsData + 79182;
-    FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE844, 0) = SoftwareRendererDispatch20((FtAddress32)(uintptr_t)parameter_record, 0);
+    FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE844, 0) = ft_render_software_renderer_dispatch20((FtAddress32)(uintptr_t)parameter_record, 0);
 
     /* Twelve handles occupy consecutive DWORD slots, independent of image rows. */
     sprite_cursor = (FtAddress32 *)(void *)g_FtOpaqueZeroFillRegion_004BE7D0;
@@ -208,7 +208,7 @@ long InitializeMenuResourcesAndState(void)
             FT_MENU_RESOURCE_DEPTH = 256;
             FT_MENU_RESOURCE_X = 6400;
             FT_MENU_RESOURCE_Y = 5632;
-            *sprite_cursor++ = SoftwareRendererDispatch20((FtAddress32)(uintptr_t)parameter_record, 0);
+            *sprite_cursor++ = ft_render_software_renderer_dispatch20((FtAddress32)(uintptr_t)parameter_record, 0);
             column_offset += 51;
         } while (--resource_height != 0);
         row_offset += 11264;
@@ -220,7 +220,7 @@ long InitializeMenuResourcesAndState(void)
     FT_MENU_RESOURCE_Y = 0;
     FT_MENU_RESOURCE_HEIGHT = 74;
     FT_MENU_RESOURCE_SOURCE = FT_MENU_ALLOC_G;
-    FT_MENU_RENDER_HANDLE_004BE800 = SoftwareRendererDispatch20((FtAddress32)(uintptr_t)parameter_record, 0);
+    FT_MENU_RENDER_HANDLE_004BE800 = ft_render_software_renderer_dispatch20((FtAddress32)(uintptr_t)parameter_record, 0);
 
     /* MSVC 4.2 unrolls this five-handle loop into one absolute store and an
        EAX-based run that the scheduler interleaves with the stores below. */
@@ -244,7 +244,7 @@ long InitializeMenuResourcesAndState(void)
     FT_MENU_FIELD_004BE838 = 0;
     FT_MENU_FIELD_004BE83C = 0;
 
-    UpdateAndReadClampedApplicationTimeDelta();
+    ft_gfx_update_and_read_clamped_application_time_delta();
     return 1;
 }
 

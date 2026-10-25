@@ -1,8 +1,8 @@
 #define FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS
 /* Race frame input, keyboard controls and saves (0x00420EA0-0x0042267B).
- * Original file of ProcessRaceFrameInputAndState,
- * ProcessActiveCarKeyboardControls and SaveGhostCarRecording: no value
- * repeated between their pools (0x00479A20-0x00479A4F); UpdateRaceCars repeats
+ * Original file of ft_app_process_race_frame_input_and_state,
+ * ft_app_process_active_car_keyboard_controls and ft_app_save_ghost_car_recording: no value
+ * repeated between their pools (0x00479A20-0x00479A4F); ft_app_update_race_cars repeats
  * 1 (0x00479A28 here, 0x00479A60 there). The routines without constants after
  * it stay with it (no evidence either way).
  */
@@ -16,14 +16,14 @@ extern long g_FtGraphicsModeSelection;
 #include "audio/cd_audio.h"
 #define FT_FRAME_BUFFER_BYTES ((unsigned char *)(uintptr_t)g_FtFrameBuffer)
 
-// FUNCTION: FUNWIN 0x00420EA0
+/* Origine : 0x00420EA0 ProcessRaceFrameInputAndState. */
 /*
  * Processes one race/menu input frame.
  *
  * Parameters: none.
  * Returns: nothing.
  */
-void ProcessRaceFrameInputAndState(void)
+void ft_app_process_race_frame_input_and_state(void)
 {
     long handled;
     long participant_offset;
@@ -36,14 +36,14 @@ void ProcessRaceFrameInputAndState(void)
     handled = 0;
 
     /* Bloc 01: key 0x19 toggles pause and clears transient overlay state. */
-    if (GetKeyboardKeyState(0x19) == 1) {
+    if (ft_platform_get_keyboard_key_state(0x19) == 1) {
         handled = 1;
         if ((*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != 0x19) {
             g_FtGamePaused ^= 1;
             if (g_FtGamePaused != 0 && g_FtObservedAbsoluteData_00563DBC == 1 && g_FtRaceModeByOffset552F10 == 2) {
-                ClearDirectSoundOutputBufferForwarder();
+                ft_audio_clear_direct_sound_output_buffer_forwarder();
             }
-            ComputeFrameDelta();
+            ft_app_compute_frame_delta();
             g_FtPauseMenuSelectionByOffset563C04 = 0;
             g_FtConfirmationPromptMode = 0;
             if (g_FtGamePaused == 0 && g_FtRaceRenderConfigurationGroup != 0) {
@@ -56,16 +56,16 @@ void ProcessRaceFrameInputAndState(void)
     }
 
     /* Bloc 02: key 0x58 saves a framebuffer screenshot. */
-    if (GetKeyboardKeyState(0x58) == 1) {
+    if (ft_platform_get_keyboard_key_state(0x58) == 1) {
         handled = 1;
         if ((*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != 0x58) {
             (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) = 0x58;
-            SaveIndexedFramebufferScreenshot();
+            ft_gfx_save_indexed_framebuffer_screenshot();
         }
     }
 
     /* Bloc 03: key 0x4E increments graphics mode. */
-    if (GetKeyboardKeyState(0x4e) == 1) {
+    if (ft_platform_get_keyboard_key_state(0x4e) == 1) {
         handled = 1;
         if ((*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != 0x4e) {
             (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) = 0x4e;
@@ -73,15 +73,15 @@ void ProcessRaceFrameInputAndState(void)
             if (g_FtGraphicsModeSelection > 2) {
                 g_FtGraphicsModeSelection = 2;
             } else {
-                ConfigureRaceGraphicsMode();
-                SelectRaceRenderConfiguration();
-                ApplyRaceRendererResourceSet();
+                ft_gfx_configure_race_graphics_mode();
+                ft_app_select_race_render_configuration();
+                ft_app_apply_race_renderer_resource_set();
             }
         }
     }
 
     /* Bloc 04: key 0x4A decrements graphics mode. */
-    if (GetKeyboardKeyState(0x4a) == 1) {
+    if (ft_platform_get_keyboard_key_state(0x4a) == 1) {
         handled = 1;
         if ((*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != 0x4a) {
             (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) = 0x4a;
@@ -89,15 +89,15 @@ void ProcessRaceFrameInputAndState(void)
             if (g_FtGraphicsModeSelection < 0) {
                 g_FtGraphicsModeSelection = 0;
             } else {
-                ConfigureRaceGraphicsMode();
-                SelectRaceRenderConfiguration();
-                ApplyRaceRendererResourceSet();
+                ft_gfx_configure_race_graphics_mode();
+                ft_app_select_race_render_configuration();
+                ft_app_apply_race_renderer_resource_set();
             }
         }
     }
 
     /* Bloc 05: key 0x0D decrements view selection under double guard. */
-    if (GetKeyboardKeyState(0x0d) == 1) {
+    if (ft_platform_get_keyboard_key_state(0x0d) == 1) {
         handled = 1;
         if ((*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != 0x0d &&
                 g_FtDynamicWorldObjectDistanceGateValue == (-1.0)) {
@@ -106,16 +106,16 @@ void ProcessRaceFrameInputAndState(void)
             if (g_FtRaceRenderConfigurationGroup < 0) {
                 g_FtRaceRenderConfigurationGroup = 0;
             } else {
-                ConfigureRaceViewportsAndRasterizer();
-                SelectRaceRenderConfiguration();
-                ApplyRaceRendererResourceSet();
+                ft_gfx_configure_race_viewports_and_rasterizer();
+                ft_app_select_race_render_configuration();
+                ft_app_apply_race_renderer_resource_set();
             }
             (*(long *)(g_FtObservedAbsoluteData_00563C64 + 0x8)) = g_FtRaceRenderConfigurationGroup;
         }
     }
 
     /* Bloc 06: key 0x0C increments view selection under double guard. */
-    if (GetKeyboardKeyState(0x0c) == 1) {
+    if (ft_platform_get_keyboard_key_state(0x0c) == 1) {
         handled = 1;
         if ((*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != 0x0c &&
                 g_FtDynamicWorldObjectDistanceGateValue == (-1.0)) {
@@ -124,16 +124,16 @@ void ProcessRaceFrameInputAndState(void)
             if (g_FtRaceRenderConfigurationGroup > 3) {
                 g_FtRaceRenderConfigurationGroup = 3;
             } else {
-                ConfigureRaceViewportsAndRasterizer();
-                SelectRaceRenderConfiguration();
-                ApplyRaceRendererResourceSet();
+                ft_gfx_configure_race_viewports_and_rasterizer();
+                ft_app_select_race_render_configuration();
+                ft_app_apply_race_renderer_resource_set();
             }
             (*(long *)(g_FtObservedAbsoluteData_00563C64 + 0x8)) = g_FtRaceRenderConfigurationGroup;
         }
     }
 
     /* Bloc 07: key 1 toggles pause or accepts a modal prompt. */
-    if (GetKeyboardKeyState(1) == 1) {
+    if (ft_platform_get_keyboard_key_state(1) == 1) {
         handled = 1;
         if (g_FtConfirmationPromptMode == 0) {
             if ((*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x4)) == 1) {
@@ -144,9 +144,9 @@ void ProcessRaceFrameInputAndState(void)
                 g_FtConfirmationPromptMode = 0;
                 g_FtPauseMenuSelectionByOffset563C04 = 0;
                 if (g_FtGamePaused != 0 && g_FtObservedAbsoluteData_00563DBC == 1 && g_FtRaceModeByOffset552F10 == 2) {
-                    ClearDirectSoundOutputBufferForwarder();
+                    ft_audio_clear_direct_sound_output_buffer_forwarder();
                 }
-                ComputeFrameDelta();
+                ft_app_compute_frame_delta();
                 if (g_FtGamePaused == 0 && g_FtRaceRenderConfigurationGroup != 0) {
                     for (byte_index = 0; byte_index < g_FtFrameWidth * g_FtFrameHeight; ++byte_index) {
                         FT_FRAME_BUFFER_BYTES[byte_index] = 0;
@@ -161,7 +161,7 @@ void ProcessRaceFrameInputAndState(void)
     }
 
     /* Bloc 08: enter/confirm state machine. */
-    if (GetKeyboardKeyState(0x1c) == 1 || GetKeyboardKeyState(0x9c) == 1) {
+    if (ft_platform_get_keyboard_key_state(0x1c) == 1 || ft_platform_get_keyboard_key_state(0x9c) == 1) {
         handled = 1;
         if ((*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != 0x1c) {
             (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) = 0x1c;
@@ -227,7 +227,7 @@ void ProcessRaceFrameInputAndState(void)
                     if (g_FtCarSoundReferenceVariant > 3) {
                         g_FtCarSoundReferenceVariant = 0;
                     }
-                    UpdateRaceParticipantRankings();
+                    ft_app_update_race_participant_rankings();
                     /* Curseur en octets distinct : stride prouve 0x484c.
                      * Le pointeur de champ conserve le LEA du code original. */
                     participant_offset = 0;
@@ -261,7 +261,7 @@ void ProcessRaceFrameInputAndState(void)
     }
 
     /* Bloc 09: key 0x0F cycles the state index. */
-    if (GetKeyboardKeyState(0x0f) == 1) {
+    if (ft_platform_get_keyboard_key_state(0x0f) == 1) {
         handled = 1;
         if ((*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != 0x0f) {
             (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) = 0x0f;
@@ -275,7 +275,7 @@ void ProcessRaceFrameInputAndState(void)
     }
 
     /* Bloc 10: key 0x29 toggles observed display/debug flag. */
-    if (GetKeyboardKeyState(0x29) == 1) {
+    if (ft_platform_get_keyboard_key_state(0x29) == 1) {
         handled = 1;
         if ((*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != 0x29) {
             (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) = 0x29;
@@ -286,7 +286,7 @@ void ProcessRaceFrameInputAndState(void)
     /* Blocs 11-14: paused overlay cursor and CD track keys. */
     if (g_FtGamePaused == 1 && g_FtConfirmationPromptMode == 0) {
         cursor_key = 0xc8;
-        if (GetKeyboardKeyState(cursor_key) == 1) {
+        if (ft_platform_get_keyboard_key_state(cursor_key) == 1) {
             handled = 1;
             if ((*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != cursor_key) {
                 (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) = cursor_key;
@@ -307,7 +307,7 @@ void ProcessRaceFrameInputAndState(void)
             }
         } else {
             cursor_key = 0xd0;
-            if (GetKeyboardKeyState(cursor_key) == 1) {
+            if (ft_platform_get_keyboard_key_state(cursor_key) == 1) {
                 handled = 1;
                 if ((*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != cursor_key) {
                     (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) = cursor_key;
@@ -328,12 +328,12 @@ void ProcessRaceFrameInputAndState(void)
                 }
             } else {
                 cursor_key = 0xcb;
-                if (GetKeyboardKeyState(cursor_key) == 1) {
+                if (ft_platform_get_keyboard_key_state(cursor_key) == 1) {
                     handled = 1;
                     if ((*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != cursor_key) {
                         (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) = cursor_key;
                         if (g_FtPauseMenuSelectionByOffset563C04 == 3) {
-                            UpdateCdAudioStatus();
+                            ft_audio_update_cd_audio_status();
                             if ((*(long *)&g_FtCdAudioStateStorage) == 1) {
                                 ReadCdAudioDiscTrackInformation();
                                 if (g_settings_race.cd_track > -1) {
@@ -350,18 +350,18 @@ void ProcessRaceFrameInputAndState(void)
                                 } else {
                                     g_FtSelectedCdTrackNumberByOffset552E54 = g_settings_race.cd_track;
                                 }
-                                PlayCdAudioTrack(g_FtSelectedCdTrackNumberByOffset552E54);
+                                ft_audio_play_cd_audio_track(g_FtSelectedCdTrackNumberByOffset552E54);
                             }
                         }
                     }
                 } else {
                     cursor_key = 0xcd;
-                    if (GetKeyboardKeyState(cursor_key) == 1) {
+                    if (ft_platform_get_keyboard_key_state(cursor_key) == 1) {
                         handled = 1;
                         if ((*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != cursor_key) {
                             (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) = cursor_key;
                             if (g_FtPauseMenuSelectionByOffset563C04 == 3) {
-                                UpdateCdAudioStatus();
+                                ft_audio_update_cd_audio_status();
                                 if ((*(long *)&g_FtCdAudioStateStorage) == 1) {
                                     ReadCdAudioDiscTrackInformation();
                                     if (g_settings_race.cd_track < (*(long *)((unsigned char *)&g_FtCdAudioStateStorage + 0x124))) {
@@ -378,7 +378,7 @@ void ProcessRaceFrameInputAndState(void)
                                     } else {
                                         g_FtSelectedCdTrackNumberByOffset552E54 = g_settings_race.cd_track;
                                     }
-                                    PlayCdAudioTrack(g_FtSelectedCdTrackNumberByOffset552E54);
+                                    ft_audio_play_cd_audio_track(g_FtSelectedCdTrackNumberByOffset552E54);
                                 }
                             }
                         }
@@ -393,7 +393,7 @@ void ProcessRaceFrameInputAndState(void)
             g_FtGamePaused == 0 && g_FtSimulationThresholdReached == 0 &&
             g_FtCdTrackSelectionByOffset527F6C == 0) {
         cursor_key = 0xc8;
-        if (GetKeyboardKeyState(cursor_key) == 1) {
+        if (ft_platform_get_keyboard_key_state(cursor_key) == 1) {
             handled = 1;
             if ((*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != cursor_key) {
                 (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) = cursor_key;
@@ -404,7 +404,7 @@ void ProcessRaceFrameInputAndState(void)
             }
         }
         cursor_key = 0xd0;
-        if (GetKeyboardKeyState(cursor_key) == 1) {
+        if (ft_platform_get_keyboard_key_state(cursor_key) == 1) {
             handled = 1;
             if ((*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != cursor_key) {
                 (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) = cursor_key;
@@ -418,12 +418,12 @@ void ProcessRaceFrameInputAndState(void)
 
     /* Blocs 16-17: modal key mapping and accept action. */
     if ((*(long *)(g_FtObservedAbsoluteData_005285C4 + 0x4)) == 1) {
-        if ((GetKeyboardKeyState(0x15) == 1 && g_settings_race.language == 0) ||
-            (GetKeyboardKeyState(0x24) == 1 && g_settings_race.language == 1) ||
-            (GetKeyboardKeyState(0x1f) == 1 && g_settings_race.language == 2) ||
-            (GetKeyboardKeyState(0x1f) == 1 && g_settings_race.language == 3) ||
-            (GetKeyboardKeyState(0x24) == 1 && g_settings_race.language == 4) ||
-            (GetKeyboardKeyState(0x18) == 1 && g_settings_race.language == 5)) {
+        if ((ft_platform_get_keyboard_key_state(0x15) == 1 && g_settings_race.language == 0) ||
+            (ft_platform_get_keyboard_key_state(0x24) == 1 && g_settings_race.language == 1) ||
+            (ft_platform_get_keyboard_key_state(0x1f) == 1 && g_settings_race.language == 2) ||
+            (ft_platform_get_keyboard_key_state(0x1f) == 1 && g_settings_race.language == 3) ||
+            (ft_platform_get_keyboard_key_state(0x24) == 1 && g_settings_race.language == 4) ||
+            (ft_platform_get_keyboard_key_state(0x18) == 1 && g_settings_race.language == 5)) {
             if (g_FtObservedAbsoluteData_00552F18 > 1 && g_FtObservedAbsoluteData_00552F18 < 4) {
                 g_FtObservedAbsoluteData_00563D8C = 1;
             }
@@ -463,7 +463,7 @@ void ProcessRaceFrameInputAndState(void)
         }
 
         /* Bloc 18: key 0x31 cancels/backtracks from modal state. */
-        if (GetKeyboardKeyState(0x31) == 1 && (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != 0x31) {
+        if (ft_platform_get_keyboard_key_state(0x31) == 1 && (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != 0x31) {
             if (g_FtConfirmationPromptMode == 0) {
                 if (g_FtRaceModeByOffset552F10 != 3) {
                     g_FtMode7OutputFlag = 2;
@@ -498,14 +498,14 @@ void ProcessRaceFrameInputAndState(void)
 #define FT_TABLE_DOUBLE21BC0(index_, offset_) \
     (*(double *)(void *)(FT_HEADING_TABLE21BC0 + ((index_) * 24) + (offset_)))
 
-// FUNCTION: FUNWIN 0x00421BC0
+/* Origine : 0x00421BC0 ProcessActiveCarKeyboardControls. */
 /*
  * Processes active car keyboard controls.
  *
  * Parameters: none.
  * Returns: nothing.
  */
-void ProcessActiveCarKeyboardControls(void)
+void ft_app_process_active_car_keyboard_controls(void)
 {
     /* The original callees consume a byte key and return the sign in ST(0).
      * Keep these declarations local: the shared header still has the wider
@@ -522,15 +522,15 @@ void ProcessActiveCarKeyboardControls(void)
     left_value = 0;
 
     if (FT_ACTIVE_PARTICIPANT21BC0->control_mode_08 == 0) {
-        if (GetKeyboardKeyState(FT_ACTIVE_PARTICIPANT21BC0->key_1e) == 1) {
+        if (ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_1e) == 1) {
             left_value = 100;
         }
 
-        if (GetKeyboardKeyState(FT_ACTIVE_PARTICIPANT21BC0->key_1f) == 1) {
+        if (ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_1f) == 1) {
             right_value = 100;
         }
 
-        if (GetKeyboardKeyState(FT_ACTIVE_PARTICIPANT21BC0->key_1c) == 1) {
+        if (ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_1c) == 1) {
             FT_ACTIVE_PARTICIPANT21BC0->last_key_24 = FT_ACTIVE_PARTICIPANT21BC0->key_1c;
             car = FT_ACTIVE_CAR21BC0;
             heading_index = car->field_364;
@@ -545,7 +545,7 @@ void ProcessActiveCarKeyboardControls(void)
             FT_ACTIVE_CAR21BC0->field_344 = -100;
         }
 
-        if (GetKeyboardKeyState(FT_ACTIVE_PARTICIPANT21BC0->key_1d) == 1) {
+        if (ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_1d) == 1) {
             FT_ACTIVE_PARTICIPANT21BC0->last_key_24 = FT_ACTIVE_PARTICIPANT21BC0->key_1d;
             car = FT_ACTIVE_CAR21BC0;
             heading_index = car->field_364;
@@ -558,8 +558,8 @@ void ProcessActiveCarKeyboardControls(void)
             FT_ACTIVE_CAR21BC0->field_344 = 100;
         }
 
-        if (GetKeyboardKeyState(FT_ACTIVE_PARTICIPANT21BC0->key_1c) == 0 &&
-                GetKeyboardKeyState(FT_ACTIVE_PARTICIPANT21BC0->key_1d) == 0) {
+        if (ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_1c) == 0 &&
+                ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_1d) == 0) {
             centering_value = &FT_ACTIVE_CAR21BC0->field_9a4;
             field_as_double = (double)*centering_value;
             *centering_value = (long)(field_as_double - ft_math_classify_sign(field_as_double));
@@ -574,7 +574,7 @@ void ProcessActiveCarKeyboardControls(void)
             FT_ACTIVE_CAR21BC0->field_344 = -FT_ACTIVE_CAR21BC0->field_344;
         }
 
-        if (GetKeyboardKeyState(FT_ACTIVE_PARTICIPANT21BC0->key_22) == 1 &&
+        if (ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_22) == 1 &&
                 FT_ACTIVE_CAR21BC0->field_354 == 0 && FT_ACTIVE_CAR21BC0->field_35c == 0 && FT_ACTIVE_CAR21BC0->field_358 == 0) {
             FT_ACTIVE_CAR21BC0->field_52c = 1;
         } else {
@@ -589,18 +589,18 @@ void ProcessActiveCarKeyboardControls(void)
         }
 
         if (FT_ACTIVE_CAR21BC0->field_5a4 == 0 &&
-                GetKeyboardKeyState(FT_ACTIVE_PARTICIPANT21BC0->key_23) == 1) {
+                ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_23) == 1) {
             FT_ACTIVE_CAR21BC0->field_5a4 = 1;
         } else if (FT_ACTIVE_CAR21BC0->field_5a4 == 1 &&
-                GetKeyboardKeyState(FT_ACTIVE_PARTICIPANT21BC0->key_23) == 0) {
+                ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_23) == 0) {
             FT_ACTIVE_CAR21BC0->field_5a4 = 0;
         }
 
-        UpdateActiveCarSimulation(left_value, right_value,
+        ft_sim_update_active_car_simulation(left_value, right_value,
                                        FT_ACTIVE_CAR21BC0->field_344, FT_ACTIVE_CAR21BC0->field_52c);
     }
 
-    if (GetKeyboardKeyState(FT_ACTIVE_PARTICIPANT21BC0->key_20) == 1) {
+    if (ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_20) == 1) {
         if (FT_ACTIVE_PARTICIPANT21BC0->last_key_28 != FT_ACTIVE_PARTICIPANT21BC0->key_20 && FT_ACTIVE_PARTICIPANT21BC0->field_0c == 0) {
             FT_ACTIVE_PARTICIPANT21BC0->last_key_28 = FT_ACTIVE_PARTICIPANT21BC0->key_20;
             if (FT_ACTIVE_CAR21BC0->field_27c < 2) {
@@ -609,7 +609,7 @@ void ProcessActiveCarKeyboardControls(void)
         }
     }
 
-    if (GetKeyboardKeyState(FT_ACTIVE_PARTICIPANT21BC0->key_21) == 1) {
+    if (ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_21) == 1) {
         if (FT_ACTIVE_PARTICIPANT21BC0->last_key_28 != FT_ACTIVE_PARTICIPANT21BC0->key_21 && FT_ACTIVE_PARTICIPANT21BC0->field_0c == 0) {
             FT_ACTIVE_PARTICIPANT21BC0->last_key_28 = FT_ACTIVE_PARTICIPANT21BC0->key_21;
             if (FT_ACTIVE_CAR21BC0->field_27c > 0) {
@@ -618,13 +618,13 @@ void ProcessActiveCarKeyboardControls(void)
         }
     }
 
-    if (GetKeyboardKeyState(FT_ACTIVE_PARTICIPANT21BC0->key_21) == 0 &&
-            GetKeyboardKeyState(FT_ACTIVE_PARTICIPANT21BC0->key_20) == 0) {
+    if (ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_21) == 0 &&
+            ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_20) == 0) {
         FT_ACTIVE_PARTICIPANT21BC0->last_key_28 = 0;
     }
 
     if (FT_ACTIVE_PARTICIPANT21BC0->field_0c == 1 && FT_ACTIVE_CAR21BC0->field_27c != 0) {
-        UpdateCarDirectionState(g_FtActiveRaceParticipantIndex);
+        ft_sim_update_car_direction_state(g_FtActiveRaceParticipantIndex);
     }
 
     FT_ACTIVE_CAR21BC0->field_530 = FT_ACTIVE_CAR21BC0->field_52c;
@@ -650,7 +650,7 @@ void ProcessActiveCarKeyboardControls(void)
 #define FT_SAVE_FRAME_BYTES ((unsigned char *)(*(FtAddress32 *)&g_FtGhostFrameBuffer))
 #define FT_SAVE_FRAME_INDEX (*(long *)&(*(long *)(g_FtTrackRegionName + 0x14)))
 
-// FUNCTION: FUNWIN 0x004222B0
+/* Origine : 0x004222B0 SaveGhostCarRecording. */
 /*
  * Saves the active ghost recording buffer to a GST file when the race state is
  * eligible, then updates campaign score helper arrays before saving fun_win.btz.
@@ -658,7 +658,7 @@ void ProcessActiveCarKeyboardControls(void)
  * Parameters: none.
  * Returns: nothing.
  */
-void SaveGhostCarRecording(void)
+void ft_app_save_ghost_car_recording(void)
 {
     /* Captures before local advances preserve the measured copy scheduling. */
     char file_name[52];
@@ -701,8 +701,8 @@ void SaveGhostCarRecording(void)
                 } while (frame_offset < 302400);
             }
 
-            arena = CreateNamedMemoryArena(0);
-            recording = (unsigned char *)(uintptr_t)AllocateFromMemoryArena(
+            arena = ft_platform_create_named_memory_arena(0);
+            recording = (unsigned char *)(uintptr_t)ft_platform_allocate_from_memory_arena(
                 arena, 0x49D4C);
             *(short *)(void *)(recording + 0) =
                 (short)*(long *)(uintptr_t)FT_PARTICIPANT_BASE_FOR_GHOST;
@@ -736,11 +736,11 @@ void SaveGhostCarRecording(void)
             } while (frame_offset < 302400);
 
             sprintf(file_name, "GHOSTS\\%s.GST", g_FtTrackLevelName);
-            if (WriteExactFileContents(file_name, recording, 0x49D4C) == 0) {
-                DebugLog("Error while saving ghostcar!\n");
+            if (ft_file_write_exact_file_contents(file_name, recording, 0x49D4C) == 0) {
+                ft_diag_debug_log("Error while saving ghostcar!\n");
                 exit(1);
             }
-            ReleaseNamedMemoryArena(arena);
+            ft_platform_release_named_memory_arena(arena);
         }
     }
 
@@ -785,7 +785,7 @@ void SaveGhostCarRecording(void)
         }
     }
 
-    SaveFunWinBtzState();
+    ft_app_save_fun_win_btz_state();
 }
 #undef FT_RACE_MODE
 #undef FT_GHOST_TIME_SOURCE
@@ -811,7 +811,7 @@ void SaveGhostCarRecording(void)
     (*(long *)(void *)(g_FtObservedAbsoluteData_00563C64 + 8))
 #define FT_GRAPHICS_MODE_SELECTION g_FtGraphicsModeSelection
 
-// FUNCTION: FUNWIN 0x004225D0
+/* Origine : 0x004225D0 SaveFunWinBtzState. */
 /*
  * Shuffles the saved fun_win.btz participant table when the current race state
  * requires it, records the current persisted state fields, then writes the
@@ -820,7 +820,7 @@ void SaveGhostCarRecording(void)
  * Parameters: none.
  * Returns: nothing.
  */
-void SaveFunWinBtzState(void)
+void ft_app_save_fun_win_btz_state(void)
 {
     int first_value;
     int entry_count;
@@ -849,7 +849,7 @@ void SaveFunWinBtzState(void)
     /* La taille de vue et la résolution changées pendant la course sont gardées. */
     g_settings_race.view_size_index = FT_SESSION_SAVE_SOURCE_STATE;
     g_settings_race.resolution = FT_GRAPHICS_MODE_SELECTION;
-    WriteExactFileContents(FT_FUN_WIN_BTZ_FILE_NAME, &g_settings_race, sizeof(g_settings_race));
+    ft_file_write_exact_file_contents(FT_FUN_WIN_BTZ_FILE_NAME, &g_settings_race, sizeof(g_settings_race));
 }
 #undef FT_FUN_WIN_BTZ_ORDER
 #undef FT_FUN_WIN_BTZ_FILE_NAME

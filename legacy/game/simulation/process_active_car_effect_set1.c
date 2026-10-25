@@ -1,17 +1,17 @@
-/* ProcessActiveCarEffectSet1 (0x004333E0). Original file: pool
- * 0x0047A380-0x0047A3BF; ProcessActiveCarEffectSet2 repeats 1024 (0x0047A3A0
+/* ft_sim_process_active_car_effect_set1 (0x004333E0). Original file: pool
+ * 0x0047A380-0x0047A3BF; ft_sim_process_active_car_effect_set2 repeats 1024 (0x0047A3A0
  * here, 0x0047A3C8 there).
  */
 #include "simulation/process_active_car_effect_set1.h"
 
-// FUNCTION: FUNWIN 0x004333E0
+/* Origine : 0x004333E0 ProcessActiveCarEffectSet1. */
 /*
  * Emits two dynamic type-8 effects from one of four active-car effect slots.
  *
  * Parameters: none.
  * Returns: nothing.
  */
-void ProcessActiveCarEffectSet1(void)
+void ft_sim_process_active_car_effect_set1(void)
 {
     /* Keep the participant byte offset separate from the table offset.
      * Together with direct command access, this preserves the EBP address
@@ -180,7 +180,7 @@ emit_loop:
             100.0);
         g_FtDynamicEffectCommand[18] = 0;
         g_FtDynamicEffectCommand[19] = 60;
-        InsertDynamicWorldObject(g_FtDynamicEffectCommand);
+        ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
         --emit_count;
         if (emit_count != 0) {
             goto emit_loop;

@@ -1,8 +1,8 @@
-/* UpdateCollisionObject (0x00429A40). Original file: pool
- * 0x00479E70-0x00479F27; UpdateDynamicObjectEmitters repeats 2.0 (0x00479E88
+/* ft_sim_update_collision_object (0x00429A40). Original file: pool
+ * 0x00479E70-0x00479F27; ft_sim_update_dynamic_object_emitters repeats 2.0 (0x00479E88
  * here, 0x00479F70 there), and the unreferenced 0.0 of this pool (0x00479EB8)
- * is repeated by AdjustCollisionVectorPair (0x00479F28) and
- * UpdateWorldObjectSoundVoices (0x00479F50), which were therefore files of
+ * is repeated by ft_sim_adjust_collision_vector_pair (0x00479F28) and
+ * ft_sim_update_world_object_sound_voices (0x00479F50), which were therefore files of
  * their own.
  */
 #include "simulation/update_collision_object.h"
@@ -10,11 +10,11 @@
 // GLOBAL: FUNWIN 0x004CD848
 uint8_t g_FtObservedAbsoluteData_004CD848[64];
 
-// FUNCTION: FUNWIN 0x00429A40
+/* Origine : 0x00429A40 UpdateCollisionObject. */
 /* Update car contacts and moving collision objects, synchronize their spatial
  * records and advance effects for type 4. Parameters: none. Returns: nothing.
  */
-void UpdateCollisionObject(void)
+void ft_sim_update_collision_object(void)
 {
     /* This local and independent calculation order improves the measured
      * MSVC 4.2 allocation; keep the arithmetic and captured reads intact. */
@@ -97,7 +97,7 @@ void UpdateCollisionObject(void)
                                     FT_UPDATE_COLLISION_OBJECT_POLYGON_29A40[13] = (float)(FT_UPDATE_COLLISION_OBJECT_D(object, 0x1c) + 30.0);
                                     FT_UPDATE_COLLISION_OBJECT_POLYGON_29A40[14] = (float)(FT_UPDATE_COLLISION_OBJECT_D(object, 0x0c) - 30.0);
                                     FT_UPDATE_COLLISION_OBJECT_POLYGON_29A40[15] = (float)(FT_UPDATE_COLLISION_OBJECT_D(object, 0x1c) + 30.0);
-                                    if (ComputeCollisionObjectOrientationResponse(FT_UPDATE_COLLISION_OBJECT_POLYGON_29A40, 4,
+                                    if (ft_sim_compute_collision_object_orientation_response(FT_UPDATE_COLLISION_OBJECT_POLYGON_29A40, 4,
                                             FT_UPDATE_COLLISION_OBJECT_POLYGON_29A40 + 8, 4) != 0) {
                                         car = FT_UPDATE_COLLISION_OBJECT_CARS_29A40 + car_offset;
                                         car_contact.coordinate_x_00 = FT_UPDATE_COLLISION_OBJECT_D(car, 0x0);
@@ -117,7 +117,7 @@ void UpdateCollisionObject(void)
                                         object_contact.scale_28 = FT_UPDATE_COLLISION_OBJECT_F(object, 0x84);
                                         object_contact.divisor_2c = FT_UPDATE_COLLISION_OBJECT_F(object, 0x88);
                                         object_contact.magnitude_30 = FT_UPDATE_COLLISION_OBJECT_F(object, 0x8c);
-                                        if (ComputeCollisionObjectContactResponse(&car_contact, &object_contact) != 0) {
+                                        if (ft_sim_compute_collision_object_contact_response(&car_contact, &object_contact) != 0) {
                                             FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_CARS_29A40 + car_offset, 0x0) = car_contact.coordinate_x_00;
                                             FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_CARS_29A40 + car_offset, 0x10) = car_contact.coordinate_z_08;
                                             FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_BODIES_29A40 + body_offset, 0x30) = car_contact.response_20;
@@ -148,7 +148,7 @@ void UpdateCollisionObject(void)
                                                     10.0) * 3000.0);
                                                 if (sound_value > 65536) sound_value = 65536;
                                                 car = FT_UPDATE_COLLISION_OBJECT_CARS_29A40 + car_offset;
-                                                StartPositionalSound(0, 2, 1, 0, sound_value, 22000, 0,
+                                                ft_sound_start_positional_sound(0, 2, 1, 0, sound_value, 22000, 0,
                                                     (float)(long)FT_UPDATE_COLLISION_OBJECT_D(car, 0), (float)(long)FT_UPDATE_COLLISION_OBJECT_D(car, 0x10));
                                             }
                                         }
@@ -235,7 +235,7 @@ void UpdateCollisionObject(void)
                             vector_pair[3] = FT_UPDATE_COLLISION_OBJECT_D(object, 0x24);
                             vector_pair[4] = FT_UPDATE_COLLISION_OBJECT_D(object, 0x2c);
                             vector_pair[5] = FT_UPDATE_COLLISION_OBJECT_D(object, 0x34);
-                            AdjustCollisionVectorPair(vector_pair);
+                            ft_sim_adjust_collision_vector_pair(vector_pair);
                             FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x24) = vector_pair[3] * 0.9;
                             FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x2c) = vector_pair[4] * 0.6;
                             FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x34) = vector_pair[5] * 0.9;
@@ -265,8 +265,8 @@ void UpdateCollisionObject(void)
                 FT_UPDATE_COLLISION_OBJECT_L(FT_UPDATE_COLLISION_OBJECT_SPATIAL_29A40 + spatial_offset, 16) = (long)FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x3c);
                 FT_UPDATE_COLLISION_OBJECT_L(FT_UPDATE_COLLISION_OBJECT_SPATIAL_29A40 + spatial_offset, 20) = (long)FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x44);
                 FT_UPDATE_COLLISION_OBJECT_L(FT_UPDATE_COLLISION_OBJECT_SPATIAL_29A40 + spatial_offset, 24) = (long)FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x4c);
-                if (MoveWorldObject(FT_UPDATE_COLLISION_OBJECT_SPATIAL_29A40 + spatial_offset) != 0)
-                    DebugLog("FEL VID LI_MOVEOBJECT COLLISION OBJECT\n");
+                if (ft_scene_move_world_object(FT_UPDATE_COLLISION_OBJECT_SPATIAL_29A40 + spatial_offset) != 0)
+                    ft_diag_debug_log("FEL VID LI_MOVEOBJECT COLLISION OBJECT\n");
             }
             object = FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset;
             frame = (long)FT_UPDATE_COLLISION_OBJECT_F(object, 0x90);
@@ -300,7 +300,7 @@ void UpdateCollisionObject(void)
                     g_FtDynamicEffectCommand[20] = 0;
                     g_FtDynamicEffectCommand[21] = 0;
                     g_FtDynamicEffectCommand[22] = 2;
-                    InsertDynamicWorldObject(g_FtDynamicEffectCommand);
+                    ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
                 }
                 FT_UPDATE_COLLISION_OBJECT_F(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x90) += 1.0f;
                 object = FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset;

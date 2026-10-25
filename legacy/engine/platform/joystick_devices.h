@@ -67,8 +67,8 @@ extern double g_FtObservedPlayerScale_0050F588[2];
 extern double g_FtObservedPlayerScale_0050F598[2];
 
 
-long InitializeJoystickInputDevices(void);
-long PollJoystickInputState(void);
-long ShutdownJoystickInput(void);
+long ft_platform_initialize_joystick_input_devices(void);
+long ft_platform_poll_joystick_input_state(void);
+long ft_platform_shutdown_joystick_input(void);
 
 #endif

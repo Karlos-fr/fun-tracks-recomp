@@ -103,8 +103,8 @@ uint32_t g_FtDirectInputValueByOffset50DF64;
 // GLOBAL: FUNWIN 0x0050E274
 uint32_t g_FtDirectInputValueByOffset50E274;
 
-// FUNCTION: FUNWIN 0x00455be0
-int ResetDirectInputState(void)
+/* Origine : 0x00455BE0 ResetDirectInputState. */
+int ft_platform_reset_direct_input_state(void)
 {
     g_FtKeyboardEventHookByOffset50DE14 = 0;
     g_FtInputPollHookByOffset50E678 = 0;
@@ -134,8 +134,8 @@ FtAddress32 g_FtKeyboardTextRingCursor;
 // GLOBAL: FUNWIN 0x0050DE14
 FtCodePtr32 g_FtKeyboardEventHookByOffset50DE14;
 
-// FUNCTION: FUNWIN 0x00455BF0
-long InitializeDirectInput(unsigned long repeat_delay, unsigned long repeat_interval)
+/* Origine : 0x00455BF0 InitializeDirectInput. */
+long ft_platform_initialize_direct_input(unsigned long repeat_delay, unsigned long repeat_interval)
 {
     struct FtDirectInputGuid keyboard;
     struct FtDirectInputBufferProperty buffer;
@@ -186,8 +186,8 @@ long InitializeDirectInput(unsigned long repeat_delay, unsigned long repeat_inte
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x00455D90
-long InitializeDirectInputWithTimer(unsigned long timer_period,
+/* Origine : 0x00455D90 InitializeDirectInputWithTimer. */
+long ft_platform_initialize_direct_input_with_timer(unsigned long timer_period,
                                              unsigned long repeat_delay, unsigned long repeat_interval)
 {
     struct FtDirectInputGuid keyboard;
@@ -237,7 +237,7 @@ long InitializeDirectInputWithTimer(unsigned long timer_period,
     g_FtDirectInputLastPollMilliseconds = g_FtApplicationClockMilliseconds;
     g_FtDirectInputTimerModeEnabled = 1;
     g_FtDirectInputTimerEventId = timeSetEvent(
-        timer_period, timer_period, PollDirectInputEventsTimerCallback, 0, 1);
+        timer_period, timer_period, ft_platform_poll_direct_input_events_timer_callback, 0, 1);
     return g_FtDirectInputTimerEventId != 0;
 }
 
@@ -247,8 +247,8 @@ uint8_t g_FtKeyboardKeyStates[256];
 // GLOBAL: FUNWIN 0x0050DF60
 FtAddress32 g_FtDirectInputInterface;
 
-// FUNCTION: FUNWIN 0x00455F50
-long ReleaseDirectInput(void)
+/* Origine : 0x00455F50 ReleaseDirectInput. */
+long ft_platform_release_direct_input(void)
 {
     if (g_FtKeyboardDirectInputAcquired != 0) {
         FT_DIRECTINPUT_DEVICE(g_FtKeyboardDirectInputDevice)->unacquire_20(g_FtKeyboardDirectInputDevice);
@@ -272,25 +272,25 @@ long ReleaseDirectInput(void)
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x00455fd0
-long ShutdownDirectInput(void)
+/* Origine : 0x00455FD0 ShutdownDirectInput. */
+long ft_platform_shutdown_direct_input(void)
 {
-    ReleaseDirectInput();
+    ft_platform_release_direct_input();
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x00455fe0
-long ReinitializeDirectInput(void)
+/* Origine : 0x00455FE0 ReinitializeDirectInput. */
+long ft_platform_reinitialize_direct_input(void)
 {
     if (g_FtDirectInputTimerModeEnabled != 0) {
-        InitializeDirectInputWithTimer(
+        ft_platform_initialize_direct_input_with_timer(
             g_FtDirectInputTimerContextByOffset50E67C,
             g_FtDirectInputValueByOffset50DF64,
             g_FtDirectInputValueByOffset50E274);
         return 1;
     }
 
-    InitializeDirectInput(
+    ft_platform_initialize_direct_input(
         g_FtDirectInputValueByOffset50DF64,
         g_FtDirectInputValueByOffset50E274);
     return 1;
@@ -318,8 +318,8 @@ static long read_harness_key_events(FtDirectInputDeviceData *events, unsigned lo
     return 0;
 }
 
-// FUNCTION: FUNWIN 0x00456020
-void PollDirectInputEvents(void)
+/* Origine : 0x00456020 PollDirectInputEvents. */
+void ft_platform_poll_direct_input_events(void)
 {
     unsigned long event_count;
     FtDirectInputDeviceData events[32];
@@ -373,15 +373,15 @@ void PollDirectInputEvents(void)
                 }
                 if (g_FtKeyboardRepeatDeadlines[key_code] == 0)
                     g_FtInputRepeatStateBytes[key_code] = 1;
-                DispatchKeyboardEventHook(1, key_code);
-                AppendKeyboardTextCode(1, events[index].offset & 0xffu);
+                ft_platform_dispatch_keyboard_event_hook(1, key_code);
+                ft_platform_append_keyboard_text_code(1, events[index].offset & 0xffu);
             } else {
                 g_FtKeyboardKeyStates[key_code] = 0;
                 g_FtDirectInputStateBytes[key_code] = 0;
                 g_FtKeyboardTransitionLatched[key_code] = 0;
                 g_FtInputRepeatStateBytes[key_code] = 0;
                 g_FtKeyboardRepeatDeadlines[key_code] = 0;
-                DispatchKeyboardEventHook(0, key_code);
+                ft_platform_dispatch_keyboard_event_hook(0, key_code);
             }
         }
     }
@@ -389,14 +389,14 @@ void PollDirectInputEvents(void)
     g_FtDirectInputLastPollMilliseconds = g_FtApplicationClockMilliseconds;
 }
 
-// FUNCTION: FUNWIN 0x004561A0
-unsigned long GetKeyboardKeyState(unsigned char key_code)
+/* Origine : 0x004561A0 GetKeyboardKeyState. */
+unsigned long ft_platform_get_keyboard_key_state(unsigned char key_code)
 {
     return g_FtKeyboardKeyStates[key_code];
 }
 
-// FUNCTION: FUNWIN 0x004561B0
-long ClearInputStateByteByIndex(unsigned char state_index)
+/* Origine : 0x004561B0 ClearInputStateByteByIndex. */
+long ft_platform_clear_input_state_byte_by_index(unsigned char state_index)
 {
     if (g_FtDirectInputStateBytes[state_index] != 0) {
         g_FtDirectInputStateBytes[state_index] = 0;
@@ -405,8 +405,8 @@ long ClearInputStateByteByIndex(unsigned char state_index)
     return 0;
 }
 
-// FUNCTION: FUNWIN 0x004561D0
-long ClearInputRepeatStateByteByIndex(unsigned char state_index)
+/* Origine : 0x004561D0 ClearInputRepeatStateByteByIndex. */
+long ft_platform_clear_input_repeat_state_byte_by_index(unsigned char state_index)
 {
     if (g_FtInputRepeatStateBytes[state_index] != 0) {
         g_FtInputRepeatStateBytes[state_index] = 0;
@@ -415,8 +415,8 @@ long ClearInputRepeatStateByteByIndex(unsigned char state_index)
     return 0;
 }
 
-// FUNCTION: FUNWIN 0x004561F0
-void DispatchKeyboardEventHook(unsigned long pressed, unsigned long key_code)
+/* Origine : 0x004561F0 DispatchKeyboardEventHook. */
+void ft_platform_dispatch_keyboard_event_hook(unsigned long pressed, unsigned long key_code)
 {
     FtKeyboardEventHook hook;
 
@@ -426,9 +426,9 @@ void DispatchKeyboardEventHook(unsigned long pressed, unsigned long key_code)
     }
 }
 
-// FUNCTION: FUNWIN 0x00456210
+/* Origine : 0x00456210 AppendKeyboardTextCode. */
 /* Append the text code of a key to the 32-byte ring (mirrored 32 bytes on). */
-void AppendKeyboardTextCode(unsigned long unused, unsigned long key_code)
+void ft_platform_append_keyboard_text_code(unsigned long unused, unsigned long key_code)
 {
     unsigned char mapped_code;
     unsigned char *cursor;
@@ -445,8 +445,8 @@ void AppendKeyboardTextCode(unsigned long unused, unsigned long key_code)
     }
 }
 
-// FUNCTION: FUNWIN 0x00456250
-char *FindAndConsumeKeyboardCheatCode(char *cheat_code)
+/* Origine : 0x00456250 FindAndConsumeKeyboardCheatCode. */
+char *ft_platform_find_and_consume_keyboard_cheat_code(char *cheat_code)
 {
     char *match;
 
@@ -457,8 +457,8 @@ char *FindAndConsumeKeyboardCheatCode(char *cheat_code)
     return match;
 }
 
-// FUNCTION: FUNWIN 0x00456290
-void FT_STDCALL PollDirectInputEventsTimerCallback(
+/* Origine : 0x00456290 PollDirectInputEventsTimerCallback. */
+void FT_STDCALL ft_platform_poll_direct_input_events_timer_callback(
     unsigned long timer_id,
     unsigned long message,
     FtAddress32 user_data,
@@ -467,7 +467,7 @@ void FT_STDCALL PollDirectInputEventsTimerCallback(
 {
     FtInputPollHook hook;
 
-    PollDirectInputEvents();
+    ft_platform_poll_direct_input_events();
     hook = (FtInputPollHook)g_FtInputPollHookByOffset50E678;
     if (hook != 0) {
         hook();

@@ -105,75 +105,75 @@ typedef struct FtWaveSamplerChunk {
 } FtWaveSamplerChunk;
 
 
-unsigned long ComputeUnsignedQ32Reciprocal(unsigned long divisor);
+unsigned long ft_audio_compute_unsigned_q32_reciprocal(unsigned long divisor);
 
-FtAddress32 InitializeSoundResourceBankTable(void);
+FtAddress32 ft_audio_initialize_sound_resource_bank_table(void);
 
-long ReleaseAllSoundResourceBanks(void);
+long ft_audio_release_all_sound_resource_banks(void);
 
-long LoadGf1PatchSoundResource(
+long ft_audio_load_gf1_patch_sound_resource(
     const char *file_name, long bank_index,
     long block_index, long allocation_index);
 
-long LoadXiSoundResource(
+long ft_audio_load_xi_sound_resource(
     const char *file_name,
     long bank_index,
     long block_index,
     long allocation_index);
 
-long LoadRaw8SoundResource(
+long ft_audio_load_raw8_sound_resource(
     const char *file_name,
     long bank_index,
     long block_index,
     long allocation_index);
 
-long LoadWaveSoundResource(const char *file_name,
+long ft_audio_load_wave_sound_resource(const char *file_name,
     long bank_index, long block_index, long allocation_index);
 
-long ReleaseSoundResourceBank(long bank_index);
+long ft_audio_release_sound_resource_bank(long bank_index);
 
-long ReleaseSoundResourceBlockByIndex(
+long ft_audio_release_sound_resource_block_by_index(
     long bank_index,
     long block_index);
 
-long ReleaseSoundResourceAllocationByIndex(
+long ft_audio_release_sound_resource_allocation_by_index(
     long bank_index,
     long block_index,
     long allocation_index);
 
-long LoadSoundResourceDirectorySlot(
+long ft_audio_load_sound_resource_directory_slot(
     const char *directory_path,
     long bank_index,
     long resource_index);
 
-long LoadSoundResourceBankDirectory(
+long ft_audio_load_sound_resource_bank_directory(
     const char *base_path,
     long bank_index);
 
-FtAddress32 ResolveSoundResource(
+FtAddress32 ft_audio_resolve_sound_resource(
     unsigned long bank_index,
     unsigned long block_index,
     unsigned long resource_index);
 
-FtSoundSampleBuffer *AllocateSoundSampleBuffer(unsigned long data_size);
+FtSoundSampleBuffer *ft_audio_allocate_sound_sample_buffer(unsigned long data_size);
 
-long StoreSoundResourceAllocation(
+long ft_audio_store_sound_resource_allocation(
     long bank_index,
     long block_index,
     long allocation_index,
     FtAddress32 allocation);
 
-long ResetSoundResourceBank(long bank_index);
+long ft_audio_reset_sound_resource_bank(long bank_index);
 
-long ResetSoundResourceBlock(long first_index, long second_index);
+long ft_audio_reset_sound_resource_block(long first_index, long second_index);
 
-long ReleaseSoundResourceBlock(FtAddress32 block);
+long ft_audio_release_sound_resource_block(FtAddress32 block);
 
-long FreeMemoryAndReturnSuccess(FtAddress32 allocation);
+long ft_audio_free_memory_and_return_success(FtAddress32 allocation);
 
-long TogglePcmSampleSignBits(FtSoundSampleBuffer *buffer);
+long ft_audio_toggle_pcm_sample_sign_bits(FtSoundSampleBuffer *buffer);
 
-long BuildPcmDeltaMagnitudeTable(FtSoundSampleBuffer *sample);
+long ft_audio_build_pcm_delta_magnitude_table(FtSoundSampleBuffer *sample);
 
 /* Storage stays with the existing contiguous global_data_links owner. */
 extern FtAddress32 g_FtSoundResourceBankTableAnchor[8];

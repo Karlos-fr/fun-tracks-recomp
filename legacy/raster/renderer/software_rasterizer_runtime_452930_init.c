@@ -9,13 +9,13 @@
 #include "renderer/software_rasterizer_runtime_452930_init.h"
 #include <stdlib.h>
 
-// FUNCTION: FUNWIN 0x004528A0
+/* Origine : 0x004528A0 InitializeSoftwareRasterizerScratchBuffersAndBranchTables. */
 /* Initialize scratch buffers and eight runtime branch targets.
  * Parameters: none.
  * Returns: nothing.
  * The targets are entries of the assembler block 0x00454678
  * (software_rasterizer_runtime_454678_asm.asm), public labels there. */
-void InitializeSoftwareRasterizerScratchBuffersAndBranchTables(void)
+void ft_raster_initialize_software_rasterizer_scratch_buffers_and_branch_tables(void)
 {
     extern char FtKernelAddress_00455B32[];
     extern char FtKernelAddress_00455B41[];

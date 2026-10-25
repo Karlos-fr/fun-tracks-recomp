@@ -4,25 +4,25 @@
 #include "base_types.h"
 
 
-long IsCdAudioPlaying(void);
-long UpdateCdAudioStatus(void);
-long SetCdAudioOutputForLevel(long level);
-long SeekCdAudioToTrack(long track_number);
-long SeekCdAudioToFramePosition(long frame_position);
+long ft_audio_is_cd_audio_playing(void);
+long ft_audio_update_cd_audio_status(void);
+long ft_audio_set_cd_audio_output_for_level(long level);
+long ft_audio_seek_cd_audio_to_track(long track_number);
+long ft_audio_seek_cd_audio_to_frame_position(long frame_position);
 long ReadCdAudioDiscTrackInformation(void);
-long PlayEntireCdAudioDisc(void);
-long PlayCdAudioTrack(long track_number);
-long PlayCdAudioTrackRange(long first_track, long last_track);
-long PlayCdAudioRange(long start_position, long length);
-long StopCdAudioPlayback(void);
-long PlayCdAudioToStoredEndFrame(void);
+long ft_audio_play_entire_cd_audio_disc(void);
+long ft_audio_play_cd_audio_track(long track_number);
+long ft_audio_play_cd_audio_track_range(long first_track, long last_track);
+long ft_audio_play_cd_audio_range(long start_position, long length);
+long ft_audio_stop_cd_audio_playback(void);
+long ft_audio_play_cd_audio_to_stored_end_frame(void);
 long ReturnSuccessByOffset458160(void);
-long InitializeCdAudioDevice(void);
-long CloseCdAudioDevice(void);
-long OpenCdAudioDoor(void);
-long ParseCdAudioFramePosition(const char *text);
-long ParseCdAudioMsfPosition(const char *text);
-long FormatCdAudioFramePosition(long frame_position, char *text);
+long ft_audio_initialize_cd_audio_device(void);
+long ft_audio_close_cd_audio_device(void);
+long ft_audio_open_cd_audio_door(void);
+long ft_audio_parse_cd_audio_frame_position(const char *text);
+long ft_audio_parse_cd_audio_msf_position(const char *text);
+long ft_audio_format_cd_audio_frame_position(long frame_position, char *text);
 
 #if defined(_MSC_VER)
 #define FT_STDCALL __stdcall

@@ -5,7 +5,7 @@
 
 /*
  * Car records are iterated with a proven stride of 0x484C bytes by
- * UpdateRaceCars (0x00422680).  The structure below intentionally exposes
+ * ft_app_update_race_cars (0x00422680).  The structure below intentionally exposes
  * only offsets observed repeatedly in the binary/decompiler output.
  *
  * The observed double at +0x5CC proves that this layout uses 4-byte member

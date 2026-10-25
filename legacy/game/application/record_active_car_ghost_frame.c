@@ -1,5 +1,5 @@
 #define FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS
-/* RecordActiveCarGhostFrame (0x00445D30). Separate original file between
+/* ft_app_record_active_car_ghost_frame (0x00445D30). Separate original file between
  * car_simulation_runtime (0x004414B0-0x00445D2F) and race_render_runtime
  * (0x00445F40); pool 0x0047AD38-0x0047AD4F.
  */
@@ -23,8 +23,8 @@
 #define FT_GHOST_CAR ((FtGhostRecordingCarPartial *)(uintptr_t)g_FtCarStateBase)
 #define FT_SIMULATION_THRESHOLD_REACHED g_FtSimulationThresholdReached
 
-// FUNCTION: FUNWIN 0x00445d30
-void RecordActiveCarGhostFrame(void)
+/* Origine : 0x00445D30 RecordActiveCarGhostFrame. */
+void ft_app_record_active_car_ghost_frame(void)
 {
     int32_t absolute_state;
     int32_t participant_quarter;

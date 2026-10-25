@@ -11,5 +11,5 @@ extern unsigned char g_FtObservedAbsoluteData_004C4C10[64];
 #define FT_ANIMATION_INTERSECTION_Z(index) \
     FT_DOUBLE_AT(g_FtObservedAbsoluteData_004C4BD0, (index) * 8)
 
-long UpdateScriptPlayerAnimation(unsigned char *record, unsigned char *frame_points, long frame_count);
+long ft_app_update_script_player_animation(unsigned char *record, unsigned char *frame_points, long frame_count);
 #endif

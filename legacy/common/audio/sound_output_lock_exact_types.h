@@ -56,5 +56,5 @@ extern FtLockDSBuffer *g_FtLockBuffer0;
 extern FtSoundWriteRegions g_FtLockOutput;
 extern FtLockDSBuffer *g_FtLockBuffer1;
 #define FT_BUFFER_LOST ((FtI32)0x88780096UL)
-extern FtSoundWriteRegions *LockSoundOutputRegions(void);
+extern FtSoundWriteRegions *ft_audio_lock_sound_output_regions(void);
 #endif

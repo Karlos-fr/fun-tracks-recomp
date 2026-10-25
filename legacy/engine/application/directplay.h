@@ -360,79 +360,79 @@ extern long g_FtDirectPlayStateByOffset4BAAF0;
 /* Destination of the name copy; the complete storage boundary is unproven. */
 extern char g_FtDirectPlayPlayerNameBuffer[];
 
-long SendDirectPlayMessage(
+long ft_net_send_direct_play_message(
     long destination_player_index,
     const void *message_buffer,
     unsigned long message_size);
 
-long ReceiveDirectPlayMessage(
+long ft_net_receive_direct_play_message(
     long *player_index,
     void *message_buffer,
     unsigned long *message_size,
     long receive_mode);
 
-long EnumerateDirectPlayProviders(FtAddress32 dialog);
+long ft_net_enumerate_direct_play_providers(FtAddress32 dialog);
 
-void ReleaseDirectPlayDialogComboItemMemory(FtAddress32 dialog);
+void ft_net_release_direct_play_dialog_combo_item_memory(FtAddress32 dialog);
 
-long SetDialogControlEnabled(
+long ft_net_set_dialog_control_enabled(
     FtAddress32 dialog,
     long control_id,
     long enabled);
 
-long FT_STDCALL EnumerateDirectPlayProviderCallback(
+long FT_STDCALL ft_net_enumerate_direct_play_provider_callback(
     const FtGuid *provider_guid,
     const char *provider_name,
     unsigned long major_version,
     unsigned long minor_version,
     void *context);
 
-long FT_STDCALL EnumerateDirectPlaySessionCallback(
+long FT_STDCALL ft_net_enumerate_direct_play_session_callback(
     const FtDirectPlaySessionDescription *session,
     FtAddress32 timeout,
     unsigned long flags,
     FtAddress32 dialog);
 
-long ShutdownDirectPlaySession(void);
+long ft_net_shutdown_direct_play_session(void);
 
-long ShutdownDirectPlayInterfaceForActiveNetworkMode(void);
+long ft_net_shutdown_direct_play_interface_for_active_network_mode(void);
 
-long InitializeDirectPlayStateAndOpenConfigurationDialog(void);
+long ft_net_initialize_direct_play_state_and_open_configuration_dialog(void);
 
-long FT_STDCALL DirectPlayConfigurationDialogProcedure(
+long FT_STDCALL ft_net_direct_play_configuration_dialog_procedure(
     FtAddress32 dialog,
     unsigned long message,
     FtAddress32 wparam,
     FtAddress32 lparam);
 
-long RefreshDirectPlayPlayerList(void);
+long ft_net_refresh_direct_play_player_list(void);
 
 long ReturnTwoByOffset45A260(void);
 
-long ClassifyDirectPlayReceiveResult(
+long ft_net_classify_direct_play_receive_result(
     const unsigned long *message_type,
     unsigned long unused_message_size,
     long receive_result);
 
-long ClassifyDirectPlayReceivePlayerResult(
+long ft_net_classify_direct_play_receive_player_result(
     long *player_index_out,
     const void *message_buffer,
     unsigned long message_size,
     long receive_result,
     unsigned long player_id);
 
-long CreateDirectPlay2AInterface(
+long ft_net_create_direct_play2a_interface(
     const FtGuid *provider_guid,
     FtAddress32 *direct_play_2a);
 
-long JoinSelectedDirectPlaySession(FtAddress32 dialog);
+long ft_net_join_selected_direct_play_session(FtAddress32 dialog);
 
-long CreateDirectPlaySessionAndLocalPlayer(FtAddress32 dialog);
+long ft_net_create_direct_play_session_and_local_player(FtAddress32 dialog);
 
-long EnumerateAvailableDirectPlaySessions(
+long ft_net_enumerate_available_direct_play_sessions(
     FtAddress32 dialog);
 
-long FT_STDCALL EnumerateDirectPlayPlayerCallback(
+long FT_STDCALL ft_net_enumerate_direct_play_player_callback(
     unsigned long player_id,
     unsigned long player_type,
     const FtDirectPlayName *player_name,

@@ -13,7 +13,7 @@
  * (0x004CD8A8+768) and directinput_backend's (0x0050DE10). The constant pool
  * 0x0047ADC0-0x0047AEBF holds each value once, in first-use order of these
  * routines. The sampler 0x00448A40, referenced by nothing, is placed by LINK
- * with its object after FindNearestPaletteColorIndex.
+ * with its object after ft_scene_find_nearest_palette_color_index.
  * MSVC 4.2 orders a file's .bss statics by name, not by declaration (measured
  * on this toolchain), so the static block below is declared in original
  * address order for reading and compared member by member.
@@ -151,7 +151,7 @@ static uint8_t g_FtObservedAbsoluteData_0050DDE0[44];
 
 /* World scene, memory pools and spatial grid. */
 
-// FUNCTION: FUNWIN 0x00446800
+/* Origine : 0x00446800 RenderCurrentWorldScene. */
 /*
  * Updates fixed clipping limits, runs the enabled world-renderer stages, flushes
  * spatial bucket payloads, and advances the random memory sampler counter.
@@ -159,7 +159,7 @@ static uint8_t g_FtObservedAbsoluteData_0050DDE0[44];
  * Parameters: none.
  * Returns: current world record output pool base.
  */
-FtAddress32 RenderCurrentWorldScene(void)
+FtAddress32 ft_scene_render_current_world_scene(void)
 {
     long *renderer_state;
     long bucket_index;
@@ -179,19 +179,19 @@ FtAddress32 RenderCurrentWorldScene(void)
 
     renderer_state = (long *)g_FtWorldRendererState;
     if (renderer_state[14] != 0) {
-        UpdateOrientationAngles();
+        ft_scene_update_orientation_angles();
         renderer_state = (long *)g_FtWorldRendererState;
     }
     if (renderer_state[15] != 0) {
-        BuildWorldRendererViewTransform();
+        ft_scene_build_world_renderer_view_transform();
         renderer_state = (long *)g_FtWorldRendererState;
     }
     if (renderer_state[16] != 0) {
-        BuildWorldRendererPolygonCommands();
+        ft_scene_build_world_renderer_polygon_commands();
         renderer_state = (long *)g_FtWorldRendererState;
     }
     if (renderer_state[20] != 0) {
-        DispatchWorldRendererCommandLists();
+        ft_scene_dispatch_world_renderer_command_lists();
         renderer_state = (long *)g_FtWorldRendererState;
     }
 
@@ -256,10 +256,10 @@ FtAddress32 RenderCurrentWorldScene(void)
 }
 
 
-// FUNCTION: FUNWIN 0x00446A00
+/* Origine : 0x00446A00 InitializeWorldMemoryPools. */
 /* Allocate the shared pools, register owned allocations, set defaults and build
  * 8100 sine samples. No parameters; return the renderer state, or zero. */
-void *__cdecl InitializeWorldMemoryPools(void)
+void *__cdecl ft_scene_initialize_world_memory_pools(void)
 {
     FtAddress32 *owned;
     FtAddress32 *regions;
@@ -368,10 +368,10 @@ void *__cdecl InitializeWorldMemoryPools(void)
 }
 
 
-// FUNCTION: FUNWIN 0x00446D60
+/* Origine : 0x00446D60 ShutdownWorldMemoryPools. */
 /* Release registered allocations and their table, then reset pool counters and
  * world flags. No parameters or return value. */
-void ShutdownWorldMemoryPools(void)
+void ft_scene_shutdown_world_memory_pools(void)
 {
     long table;
     long index, count;
@@ -408,10 +408,10 @@ void ShutdownWorldMemoryPools(void)
 }
 
 
-// FUNCTION: FUNWIN 0x00446DD0
+/* Origine : 0x00446DD0 InitializeWorldSpatialIndex. */
 /* Build cell heads and a free list of 42-byte records. Width/height are world
  * units; capacity counts records. Return zero, or -1 on allocation failure. */
-long InitializeWorldSpatialIndex(
+long ft_scene_initialize_world_spatial_index(
     long world_width,
     long world_height,
     long object_capacity)
@@ -481,10 +481,10 @@ long InitializeWorldSpatialIndex(
 }
 
 
-// FUNCTION: FUNWIN 0x00446EC0
+/* Origine : 0x00446EC0 AllocateWorldSpatialObject. */
 /* Take one free spatial record and initialize it from the owner and bounds.
  * The last four cdecl slots supply short fields. Return zero, or -1 if full. */
-long AllocateWorldSpatialObject(
+long ft_scene_allocate_world_spatial_object(
     FtAddress32 owner_slot,
     FtAddress32 bounds,
     FtAddress32 user,
@@ -580,14 +580,14 @@ long AllocateWorldSpatialObject(
 }
 
 
-// FUNCTION: FUNWIN 0x00446FE0
+/* Origine : 0x00446FE0 InsertWorldSpatialObject. */
 /*
  * Copy the owner coordinates and three short fields into its spatial object,
  * then prepend the object to the cell selected by signed X/Z division by 256.
  * Parameters: owner_slot, a 32-byte owner record; inserted == 1 skips insertion.
  * Returns: always 0.
  */
-long InsertWorldSpatialObject(FtSpatialOwnerSlot *owner_slot)
+long ft_scene_insert_world_spatial_object(FtSpatialOwnerSlot *owner_slot)
 {
     /* Keep the row multiply before X division, as in the original. */
     long coord_10;
@@ -624,10 +624,10 @@ long InsertWorldSpatialObject(FtSpatialOwnerSlot *owner_slot)
 }
 
 
-// FUNCTION: FUNWIN 0x00447060
+/* Origine : 0x00447060 MoveWorldObject. */
 /* Move the owner record, checking world extents and relinking its grid cell
  * when needed. Return zero for a valid position, otherwise -1. */
-long MoveWorldObject(FtAnimatedObjectTransform *transform)
+long ft_scene_move_world_object(FtAnimatedObjectTransform *transform)
 {
     /* Keep the previous X coordinate separate from its cell column. Together
      * with the row-value reuse below, this preserves MSVC 4.2's registers. */
@@ -724,7 +724,7 @@ invalid_position:
 }
 
 
-// FUNCTION: FUNWIN 0x004471A0
+/* Origine : 0x004471A0 InitializeSpatialObject. */
 /*
  * Replace the mesh and short fields of an allocated spatial record.
  * Parameters: owner holds the record; mesh supplies integer vertices;
@@ -732,7 +732,7 @@ invalid_position:
  * radius_or_auto is the radius, or -1 to calculate it from the vertices.
  * Returns: zero.
  */
-int InitializeSpatialObject(
+int ft_scene_initialize_spatial_object(
     FtSpatialObjectOwnerPartial *owner,
     FtMeshVertexListPartial *mesh,
     long field_08,
@@ -793,7 +793,7 @@ int InitializeSpatialObject(
 }
 
 
-// FUNCTION: FUNWIN 0x00447280
+/* Origine : 0x00447280 RemoveWorldSpatialObject. */
 /*
  * Removes an inserted spatial object from its grid-cell linked list.
  *
@@ -801,7 +801,7 @@ int InitializeSpatialObject(
  *   owner: owner slot whose +0x1c flag says whether object_00 is linked.
  * Returns: always 0.
  */
-long __cdecl RemoveWorldSpatialObject(FtWorldSpatialOwnerSlotPartial *owner)
+long __cdecl ft_scene_remove_world_spatial_object(FtWorldSpatialOwnerSlotPartial *owner)
 {
     FtWorldSpatialObjectLinkPartial *object;
     FtWorldSpatialObjectLinkPartial *current;
@@ -840,9 +840,9 @@ long __cdecl RemoveWorldSpatialObject(FtWorldSpatialOwnerSlotPartial *owner)
 }
 
 
-// FUNCTION: FUNWIN 0x004472F0
+/* Origine : 0x004472F0 ReturnWorldSpatialObjectToPool. */
 /* Push the owner's spatial record back onto the pool free stack; return zero. */
-long ReturnWorldSpatialObjectToPool(FtAddress32 owner_slot_address)
+long ft_scene_return_world_spatial_object_to_pool(FtAddress32 owner_slot_address)
 {
     FtAddress32 cursor_address;
     FtAddress32 *free_slot;
@@ -860,14 +860,14 @@ long ReturnWorldSpatialObjectToPool(FtAddress32 owner_slot_address)
 }
 
 
-// FUNCTION: FUNWIN 0x00447310
+/* Origine : 0x00447310 ConfigureWorldRendererDimensions. */
 /*
  * Set normalized dimensions, combined scale and half dimensions in the state.
  * Parameters: width and height in pixels. Returns: zero.
  * Float temporaries and explicit product association preserve the FPU order.
  * The two 0.5f literals share the original four-byte compiler constant pool.
  */
-long ConfigureWorldRendererDimensions(long width, long height)
+long ft_scene_configure_world_renderer_dimensions(long width, long height)
 {
     FtWorldRendererDimensionFields *state;
     float width_value;
@@ -973,7 +973,7 @@ enum {
 #define FT_WORLD_OWNED_ALLOCATIONS ((FtAddress32 *)g_FtWorldOwnedAllocationTable)
 #define FT_WORLD_OWNED_ALLOCATION_COUNT g_FtWorldOwnedAllocationCount
 
-// FUNCTION: FUNWIN 0x004473B0
+/* Origine : 0x004473B0 BuildTextureMipmaps. */
 /*
  * Allocates a mipmap descriptor block, builds up to four reduced indexed-image
  * levels, and optionally expands the original texture into four interpolated
@@ -991,7 +991,7 @@ enum {
  *   palette_rgb: 256 RGB triplets copied into a local RGBA table.
  * Returns: zero.
  */
-long BuildTextureMipmaps(
+long ft_scene_build_texture_mipmaps(
     FtAddress32 *texture_slot,
     long scale_seed,
     long unused_parameter,
@@ -1120,7 +1120,7 @@ long BuildTextureMipmaps(
                         destination_row = (unsigned char *)current_destination;
                         do {
                             if (mip_index == 0) {
-                                ConvertIndexedImageWithPaletteDither(
+                                ft_scene_convert_indexed_image_with_palette_dither(
                                     source_row,
                                     destination_row,
                                     source_width,
@@ -1129,7 +1129,7 @@ long BuildTextureMipmaps(
                                     palette_rgba,
                                     unused_context);
                             } else {
-                                ConvertIndexedImageWithRadiusPaletteDither(
+                                ft_scene_convert_indexed_image_with_radius_palette_dither(
                                     source_row,
                                     destination_row,
                                     source_width,
@@ -1163,7 +1163,7 @@ long BuildTextureMipmaps(
 
     *texture_slot = (FtAddress32)mip_planes;
     if (g_FtRendererModeFlag49C9AC == 0 && mip_level_count > 1) {
-        BuildPaletteInterpolatedTextureBlocks(
+        ft_scene_build_palette_interpolated_texture_blocks(
             (const unsigned char *)mip_table[0],
             palette_rgba,
             (long)unused_context,
@@ -1174,8 +1174,8 @@ long BuildTextureMipmaps(
     return 0;
 }
 
-// FUNCTION: FUNWIN 0x004476F0
-void BuildPaletteInterpolatedTextureBlocks(
+/* Origine : 0x004476F0 BuildPaletteInterpolatedTextureBlocks. */
+void ft_scene_build_palette_interpolated_texture_blocks(
     const unsigned char *source_indices,
     const unsigned char *palette_rgba,
     int unused_width,
@@ -1237,7 +1237,7 @@ void BuildPaletteInterpolatedTextureBlocks(
         output_base = (unsigned char *)(((unsigned long)raw_output + 65535) &
             0xffff0000UL);
         output_allocation_size = FT_OUTPUT_BYTES_PER_SOURCE_ROW * source_height;
-        /* Same pair shape as BuildTextureMipmaps: direct global stores let
+        /* Same pair shape as ft_scene_build_texture_mipmaps: direct global stores let
          * MSVC keep both INCs and publish the count before the two DWORDs. */
         descriptor_slot = FT_WORLD_MEMORY_REGION_COUNT;
         ++descriptor_slot;
@@ -1515,8 +1515,8 @@ void BuildPaletteInterpolatedTextureBlocks(
     free(cache);
 }
 
-// FUNCTION: FUNWIN 0x00448040
-void CopyRgbPaletteToFourByteEntries(
+/* Origine : 0x00448040 CopyRgbPaletteToFourByteEntries. */
+void ft_scene_copy_rgb_palette_to_four_byte_entries(
     const unsigned char *source_rgb,
     unsigned char *destination_entries)
 {
@@ -1537,8 +1537,8 @@ void CopyRgbPaletteToFourByteEntries(
     } while (--remaining != 0);
 }
 
-// FUNCTION: FUNWIN 0x00448070
-void ConvertIndexedImageWithOptionalRadiusDither(
+/* Origine : 0x00448070 ConvertIndexedImageWithOptionalRadiusDither. */
+void ft_scene_convert_indexed_image_with_optional_radius_dither(
     const unsigned char *source,
     unsigned char *destination,
     long width,
@@ -1549,7 +1549,7 @@ void ConvertIndexedImageWithOptionalRadiusDither(
     long radius)
 {
     if (radius == 0) {
-        ConvertIndexedImageWithPaletteDither(
+        ft_scene_convert_indexed_image_with_palette_dither(
             source,
             destination,
             width,
@@ -1560,7 +1560,7 @@ void ConvertIndexedImageWithOptionalRadiusDither(
         return;
     }
 
-    ConvertIndexedImageWithRadiusPaletteDither(
+    ft_scene_convert_indexed_image_with_radius_palette_dither(
         source,
         destination,
         width,
@@ -1571,12 +1571,12 @@ void ConvertIndexedImageWithOptionalRadiusDither(
         radius);
 }
 
-// FUNCTION: FUNWIN 0x004480E0
+/* Origine : 0x004480E0 ConvertIndexedImageWithPaletteDither. */
 /* Convert an indexed image using four neighboring palette samples and carry
  * half the quantization error to the next pixel. Error resets at each row.
  * Parameters: source/destination byte images, signed width/height and row stride,
  * four-byte palette entries and one unused context DWORD. Returns: nothing. */
-void ConvertIndexedImageWithPaletteDither(
+void ft_scene_convert_indexed_image_with_palette_dither(
     const unsigned char *source,
     unsigned char *destination,
     long width,
@@ -1694,12 +1694,12 @@ void ConvertIndexedImageWithPaletteDither(
     }
 }
 
-// FUNCTION: FUNWIN 0x00448320
+/* Origine : 0x00448320 ConvertIndexedImageWithRadiusPaletteDither. */
 /* The original clamps x-radius and y-radius with strict >0 tests.
  * Source stays fixed: the eight row pointers/offsets advance by row_stride.
  * unused_context is not read; radius supplies the corner displacement.
  */
-void ConvertIndexedImageWithRadiusPaletteDither(
+void ft_scene_convert_indexed_image_with_radius_palette_dither(
     const unsigned char *source,
     unsigned char *destination,
     long width,
@@ -1909,8 +1909,8 @@ static __inline unsigned long ComputePaletteChecksum(const FtPaletteRgbBytes *pa
     return checksum & 0xffff;
 }
 
-// FUNCTION: FUNWIN 0x00448750
-void LoadOrBuildPaletteConversionTable(void *unused_workspace, const unsigned char *palette)
+/* Origine : 0x00448750 LoadOrBuildPaletteConversionTable. */
+void ft_scene_load_or_build_palette_conversion_table(void *unused_workspace, const unsigned char *palette)
 {
     long table_index;
     long red;
@@ -1992,8 +1992,8 @@ void LoadOrBuildPaletteConversionTable(void *unused_workspace, const unsigned ch
     }
 }
 
-// FUNCTION: FUNWIN 0x00448990
-long FindNearestPaletteColorIndex(
+/* Origine : 0x00448990 FindNearestPaletteColorIndex. */
+long ft_scene_find_nearest_palette_color_index(
     const FtRgbInt32 *target,
     const FtRgb8 *palette)
 {
@@ -2032,11 +2032,11 @@ long FindNearestPaletteColorIndex(
     return best_index;
 }
 
-// FUNCTION: FUNWIN 0x00448A40
+/* Origine : 0x00448A40 AccumulateRandomWorldMemorySamples. */
 /* Add three signed byte samples from a random world memory region per iteration.
  * Parameters: iteration_count, number of regions to sample; nonpositive skips.
  * Returns: nothing. */
-void AccumulateRandomWorldMemorySamples(long iteration_count)
+void ft_scene_accumulate_random_world_memory_samples(long iteration_count)
 {
     signed char *region_base;
     long region_size;
@@ -2527,27 +2527,27 @@ unsigned long g_FtObservedAbsoluteData_0049A050[2594] = {
 // GLOBAL: FUNWIN 0x0049C8D8
 FtRendererOpcodeCallback g_FtRendererOpcodeDispatchTable[24] = {
     EnableRasterizerFlagByOffset50DD6C,
-    EmitTaggedRendererBucketPayload,
-    EmitType2RendererBucketPayload,
+    ft_scene_emit_tagged_renderer_bucket_payload,
+    ft_scene_emit_type2_renderer_bucket_payload,
     EnableRasterizerFlagByOffset50DD6C,
     EnableRasterizerFlagByOffset50DD6C,
     EnableRasterizerFlagByOffset50DD6C,
     EnableRasterizerFlagByOffset50DD6C,
-    EmitOpcode7RendererBucketPayload68,
-    EmitRendererOpcode8Primitive,
+    ft_scene_emit_opcode7_renderer_bucket_payload68,
+    ft_scene_emit_renderer_opcode8_primitive,
     EnableRasterizerFlagByOffset50DD6C,
     EnableRasterizerFlagByOffset50DD6C,
-    EmitPairedTripletRendererBucketPayload36,
-    EmitPairedTripletRendererBucketPayload40ZeroTail,
-    EmitPairedTripletRendererBucketPayload40,
+    ft_scene_emit_paired_triplet_renderer_bucket_payload36,
+    ft_scene_emit_paired_triplet_renderer_bucket_payload40_zero_tail,
+    ft_scene_emit_paired_triplet_renderer_bucket_payload40,
     EnableRasterizerFlagByOffset50DD6C,
-    EmitTriangleRendererBucketPayload48,
-    EmitZeroPaddedTriangleRendererBucketPayload56,
-    EmitTriangleCommandBucketPayloads,
+    ft_scene_emit_triangle_renderer_bucket_payload48,
+    ft_scene_emit_zero_padded_triangle_renderer_bucket_payload56,
+    ft_scene_emit_triangle_command_bucket_payloads,
     ProcessRenderDataByOffset5C5384,
     ProcessRenderDataByOffset5C43C0,
-    EmitTriangleRendererBucketPayload36,
-    ProcessRendererOpcode21,
+    ft_scene_emit_triangle_renderer_bucket_payload36,
+    ft_scene_process_renderer_opcode21,
     ProcessRenderDataByOffset5C5384WithOffset50,
     ProcessRenderDataByOffset5C43C0WithOffset50
 };
@@ -2581,8 +2581,8 @@ uint8_t g_FtObservedAbsoluteData_0049C9B8[4] = { 1, 0, 0, 0 };
 // GLOBAL: FUNWIN 0x005C53C0
 FtAddress32 g_FtWorldRendererState;
 
-// FUNCTION: FUNWIN 0x00448AC0
-long UpdateOrientationAngles(void)
+/* Origine : 0x00448AC0 UpdateOrientationAngles. */
+long ft_scene_update_orientation_angles(void)
 {
     FtOrientationState *state;
     double delta_x;
@@ -2685,12 +2685,12 @@ heading_done:
 
 /* Renderer state, cell-head table and output list are separate allocations
  * (world_scene.c). This local alias setting restores the conversion setup. */
-// FUNCTION: FUNWIN 0x00448D60
+/* Origine : 0x00448D60 CollectNearbyWorldSpatialObjects. */
 /* Parameters: none. Returns zero.
  * A non-self-linked cell head rejects the whole chain. Later non-self-linked
  * nodes are skipped individually. The two filter paths retain the ASM order.
  */
-long __cdecl CollectNearbyWorldSpatialObjects(void)
+long __cdecl ft_scene_collect_nearby_world_spatial_objects(void)
 {
     /* Declaration order preserves the conversion and list registers.
      * After the direction lookup, direction is reused as the column index. */
@@ -2817,13 +2817,13 @@ long __cdecl CollectNearbyWorldSpatialObjects(void)
  * (world_scene.c). This local alias setting restores the measured x87 setup
  * and collection registers under MSVC 4.2; later code still differs. */
 
-// FUNCTION: FUNWIN 0x00448FA0
+/* Origine : 0x00448FA0 BuildWorldRendererViewTransform. */
 /* Parameters: none. Returns zero.
  * nearby_count_mirror receives the candidate count before projection filtering.
  * A non-self-linked cell head rejects its whole chain; later nodes are skipped
  * individually. Keep the four collection paths in the original order.
  */
-long __cdecl BuildWorldRendererViewTransform(void)
+long __cdecl ft_scene_build_world_renderer_view_transform(void)
 {
     FtAddress32 *cell;
     FtWorldRendererViewTransformState *state;
@@ -3056,7 +3056,7 @@ long __cdecl BuildWorldRendererViewTransform(void)
     clip_max_x=g_FtRendererClipMaximumXFixed>>8;
     clip_min_y=g_FtRendererClipMinimumYFixed>>8;
     clip_max_y=g_FtRendererClipMaximumYFixed>>8;
-    BuildWorldRendererFixedRotationMatrix3x3((FtFixedRotationMatrix3x3 *)matrix);
+    ft_scene_build_world_renderer_fixed_rotation_matrix_3x3((FtFixedRotationMatrix3x3 *)matrix);
     state=(FtWorldRendererViewTransformState *)(uintptr_t)g_FtWorldRendererState;
     /* Reuse the finished ring scalar for the tested count. The projection
      * decrement starts only under the positive guard, as in the original. */
@@ -3123,12 +3123,12 @@ long __cdecl BuildWorldRendererViewTransform(void)
 #define FT_VISIBLE_ROTATION ((float *)(void *)g_FtObservedAbsoluteData_004CDCE8)
 
 
-// FUNCTION: FUNWIN 0x004495A0
+/* Origine : 0x004495A0 BuildWorldRendererVisiblePrimitiveList. */
 /* Parameters: none. Returns zero.
  * Captures span/count/yaw/z references, collects candidates, rebuilds cached
  * view planes when needed, rotates them and compacts the candidate list.
  */
-long __cdecl BuildWorldRendererVisiblePrimitiveList(void)
+long __cdecl ft_scene_build_world_renderer_visible_primitive_list(void)
 {
     long *nearby_count;
     FtWorldRendererViewTransformState *state;
@@ -3497,12 +3497,12 @@ long __cdecl BuildWorldRendererVisiblePrimitiveList(void)
 #define FT_POLYGON_DEPTH_BIAS FT_POLYGON_LONG(g_FtObservedAbsoluteData_0050DDE0,28)
 #define FT_POLYGON_TRANSLATION_Z FT_POLYGON_LONG(g_FtObservedAbsoluteData_0050DDE0,36)
 
-// FUNCTION: FUNWIN 0x00449FA0
+/* Origine : 0x00449FA0 BuildWorldRendererPolygonCommands. */
 /* Parameters: none. No return value.
  * Commands contain a mesh pointer and its projected vertex pointer, stride8.
  * A nonzero object short at +18/+1A/+1C uses the original variant callee.
  */
-void __cdecl BuildWorldRendererPolygonCommands(void)
+void __cdecl ft_scene_build_world_renderer_polygon_commands(void)
 {
     /* Keep the measured local and independent update order for
      * MSVC 4.2 allocation in this compilation unit. */
@@ -3528,7 +3528,7 @@ void __cdecl BuildWorldRendererPolygonCommands(void)
     state=FT_POLYGON_STATE;
     initial_scale_x=state->scale_x;
     if(300 < initial_scale_x) {
-        ProcessWorldRendererPolygonBatch();
+        ft_scene_process_world_renderer_polygon_batch();
         return;
     }
     state=FT_POLYGON_STATE;
@@ -3598,7 +3598,7 @@ void __cdecl BuildWorldRendererPolygonCommands(void)
             command[1]=(FtAddress32)(uintptr_t)vertex;
             dz=object->coord_14-integer_z;
             if((short)(object->field_18|object->field_1a|object->field_1c)!=0) {
-                TransformWorldRendererPolygonVariantA(dx,dy,dz,object,mesh);
+                ft_scene_transform_world_renderer_polygon_variant_a(dx,dy,dz,object,mesh);
             } else {
                 mesh_index=2;
                 remaining=mesh[0];
@@ -3648,12 +3648,12 @@ void __cdecl BuildWorldRendererPolygonCommands(void)
 
 #define FT_BATCH_SINGLE(value) (value)
 
-// FUNCTION: FUNWIN 0x0044A500
+/* Origine : 0x0044A500 ProcessWorldRendererPolygonBatch. */
 /* Parameters: none. Returns zero.
  * Commands contain a mesh pointer and its projected vertex pointer, stride8.
  * A nonzero object short at +18/+1A/+1C uses the original variant callee.
  */
-long __cdecl ProcessWorldRendererPolygonBatch(void)
+long __cdecl ft_scene_process_world_renderer_polygon_batch(void)
 {
     /* Keep the measured local and independent update order for
      * MSVC 4.2 allocation in this compilation unit. */
@@ -3739,7 +3739,7 @@ long __cdecl ProcessWorldRendererPolygonBatch(void)
             dy=object->coord_10-integer_y;
             dz=object->coord_14-integer_z;
             if((short)(object->field_18|object->field_1a|object->field_1c)!=0) {
-                TransformWorldRendererPolygonVariantB(dx,dy,dz,object,mesh);
+                ft_scene_transform_world_renderer_polygon_variant_b(dx,dy,dz,object,mesh);
             } else {
                 mesh_index=2;
                 remaining=mesh[0];
@@ -3788,12 +3788,12 @@ long __cdecl ProcessWorldRendererPolygonBatch(void)
 #define FT_VARIANT_CENTER_Y g_FtObservedAbsoluteData_004CDBE8
 
 
-// FUNCTION: FUNWIN 0x0044AA30
+/* Origine : 0x0044AA30 TransformWorldRendererPolygonVariantA. */
 /* Parameters: integer displacement dx/dy/dz, spatial object, mesh DWORD stream.
  * Returns zero. Normalizes the object's three angle shorts in place, including
  * the original inclusive 3600 endpoint. Mesh vertices begin at DWORD2.
  */
-long __cdecl TransformWorldRendererPolygonVariantA(
+long __cdecl ft_scene_transform_world_renderer_polygon_variant_a(
     long dx,long dy,long dz,FtSpatialObject *object,long *mesh)
 {
     long translation_x,translation_y,translation_z;
@@ -3930,12 +3930,12 @@ long __cdecl TransformWorldRendererPolygonVariantA(
 }
 
 
-// FUNCTION: FUNWIN 0x0044AF50
+/* Origine : 0x0044AF50 TransformWorldRendererPolygonVariantB. */
 /* Parameters: integer displacement dx/dy/dz, spatial object, mesh DWORD stream.
  * Returns zero. Normalizes the object's three angle shorts in place, including
  * the original inclusive 3600 endpoint. Mesh vertices begin at DWORD2.
  */
-long __cdecl TransformWorldRendererPolygonVariantB(
+long __cdecl ft_scene_transform_world_renderer_polygon_variant_b(
     long dx,long dy,long dz,FtSpatialObject *object,long *mesh)
 {
     /* Keep the measured local and independent update order for
@@ -4068,8 +4068,8 @@ long __cdecl TransformWorldRendererPolygonVariantB(
     return 0;
 }
 
-// FUNCTION: FUNWIN 0x0044B460
-long ReturnZeroBeforeRendererRotationMatrixBuild(void)
+/* Origine : 0x0044B460 ReturnZeroBeforeRendererRotationMatrixBuild. */
+long ft_scene_return_zero_before_renderer_rotation_matrix_build(void)
 {
     return 0;
 }
@@ -4082,14 +4082,14 @@ long ReturnZeroBeforeRendererRotationMatrixBuild(void)
  * MSVC 4.2 x87 allocation; it is not an original routine declaration. */
 
 
-// FUNCTION: FUNWIN 0x0044B470
+/* Origine : 0x0044B470 BuildWorldRendererFixedRotationMatrix3x3. */
 /*
  * Build the fixed-point rotation matrix from the renderer angles.
  *
  * Parameters: matrix receives the nine coefficients, scaled by 16384.
  * Returns: nothing.
  */
-void BuildWorldRendererFixedRotationMatrix3x3(
+void ft_scene_build_world_renderer_fixed_rotation_matrix_3x3(
     FtFixedRotationMatrix3x3 *matrix)
 {
     FtWorldRendererStatePartial *state;
@@ -4149,24 +4149,24 @@ void BuildWorldRendererFixedRotationMatrix3x3(
  * (0x0044B5A0-0x0044F19D). */
 
 /* Renderer opcode handlers, one per opcode 0..23 (17 and 21 are
- * switched by SelectWorldRendererRasterizerCallbacks). */
+ * switched by ft_scene_select_world_renderer_rasterizer_callbacks). */
 
 // GLOBAL: FUNWIN 0x005C53C8
 long g_FtObservedAbsoluteData_005C53C8;
 
-// FUNCTION: FUNWIN 0x0044B5A0
+/* Origine : 0x0044B5A0 ReturnZeroBeforeRasterizerDispatchSelection. */
 /*
  * Returns zero; its original role is not established.
  *
  * Parameters: none.
  * Returns: zero.
  */
-int __cdecl ReturnZeroBeforeRasterizerDispatchSelection(void)
+int __cdecl ft_scene_return_zero_before_rasterizer_dispatch_selection(void)
 {
     return 0;
 }
 
-// FUNCTION: FUNWIN 0x0044B5B0
+/* Origine : 0x0044B5B0 SelectWorldRendererRasterizerCallbacks. */
 /*
  * Choisit deux callbacks de rasterisation selon l'etat courant du renderer et
  * remet deux champs de dispatch a zero.
@@ -4174,7 +4174,7 @@ int __cdecl ReturnZeroBeforeRasterizerDispatchSelection(void)
  * Parameters: none.
  * Returns: nothing.
  */
-void __cdecl SelectWorldRendererRasterizerCallbacks(void)
+void __cdecl ft_scene_select_world_renderer_rasterizer_callbacks(void)
 {
     /* Word offsets 34/22/26/27 are the original fields 88/58/68/6C. */
     long *renderer_state;
@@ -4192,33 +4192,33 @@ void __cdecl SelectWorldRendererRasterizerCallbacks(void)
         world_state = g_FtWorldState49C9A4;
         if (renderer_state[22] == 0) {
             if (world_state == 0) {
-                g_FtRendererOpcodeDispatchTable[17] = EmitTriangleCommandBucketPayloads;
+                g_FtRendererOpcodeDispatchTable[17] = ft_scene_emit_triangle_command_bucket_payloads;
             } else {
-                g_FtRendererOpcodeDispatchTable[17] = RasterizeWorldRendererTriangleVariantDD90;
+                g_FtRendererOpcodeDispatchTable[17] = ft_scene_rasterize_world_renderer_triangle_variant_dd_90;
             }
         } else {
             if (world_state == 0) {
-                g_FtRendererOpcodeDispatchTable[17] = EmitDepthInterpolatedType17TriangleCommandBuckets;
+                g_FtRendererOpcodeDispatchTable[17] = ft_scene_emit_depth_interpolated_type17_triangle_command_buckets;
             } else {
-                g_FtRendererOpcodeDispatchTable[17] = EmitResourceDetailInterpolatedTriangleCommands;
+                g_FtRendererOpcodeDispatchTable[17] = ft_scene_emit_resource_detail_interpolated_triangle_commands;
             }
         }
         if (world_state == 0) {
-            g_FtRendererOpcodeDispatchTable[21] = ProcessRendererOpcode21;
+            g_FtRendererOpcodeDispatchTable[21] = ft_scene_process_renderer_opcode21;
         } else {
-            g_FtRendererOpcodeDispatchTable[21] = EmitBiasedResourceDetailTriangleCommands;
+            g_FtRendererOpcodeDispatchTable[21] = ft_scene_emit_biased_resource_detail_triangle_commands;
         }
     } else {
         if (renderer_state[22] == 0) {
             if (g_FtWorldState49C9A4 == 0) {
-                g_FtRendererOpcodeDispatchTable[17] = EmitTriangleCommandBucketPayloads;
+                g_FtRendererOpcodeDispatchTable[17] = ft_scene_emit_triangle_command_bucket_payloads;
             } else {
-                g_FtRendererOpcodeDispatchTable[17] = EmitType17TriangleCommandBuckets;
+                g_FtRendererOpcodeDispatchTable[17] = ft_scene_emit_type17_triangle_command_buckets;
             }
         } else {
-            g_FtRendererOpcodeDispatchTable[17] = EmitDepthInterpolatedType17TriangleCommandBuckets;
+            g_FtRendererOpcodeDispatchTable[17] = ft_scene_emit_depth_interpolated_type17_triangle_command_buckets;
         }
-        g_FtRendererOpcodeDispatchTable[21] = ProcessRendererOpcode21;
+        g_FtRendererOpcodeDispatchTable[21] = ft_scene_process_renderer_opcode21;
     }
     renderer_state[26] = 0;
     renderer_state[27] = 0;
@@ -4230,11 +4230,11 @@ void EnableRasterizerFlagByOffset50DD6C(void)
     g_FtRasterizerFlagByOffset50DD6C = 1;
 }
 
-// FUNCTION: FUNWIN 0x0044B6A0
+/* Origine : 0x0044B6A0 CollectAndClearRendererBucketPayloads. */
 /* Parameters: none. Returns zero after terminating the output with a null entry.
  * Bucket nodes and the output array occupy separate buffers (/Oa).
  */
-long __cdecl CollectAndClearRendererBucketPayloads(void)
+long __cdecl ft_scene_collect_and_clear_renderer_bucket_payloads(void)
 {
     FtValueNode **head;
     unsigned long *output;
@@ -4264,8 +4264,8 @@ long __cdecl CollectAndClearRendererBucketPayloads(void)
     return 0;
 }
 
-// FUNCTION: FUNWIN 0x0044B710
-void __cdecl EmitTaggedRendererBucketPayload(void)
+/* Origine : 0x0044B710 EmitTaggedRendererBucketPayload. */
+void __cdecl ft_scene_emit_tagged_renderer_bucket_payload(void)
 {
     long *command;
     long *triplets;
@@ -4306,11 +4306,11 @@ void __cdecl EmitTaggedRendererBucketPayload(void)
     g_FtRendererCurrentCommandCursor = (unsigned long)(command + 3);
 }
 
-// FUNCTION: FUNWIN 0x0044B7C0
+/* Origine : 0x0044B7C0 EmitPairedTripletRendererBucketPayload40ZeroTail. */
 /* Emit paired-triplet payload40 with two zero tail words when depth sum>400.
  * Parameters: none. Returns: nothing. Always advance command by 16 bytes.
  */
-void __cdecl EmitPairedTripletRendererBucketPayload40ZeroTail(void)
+void __cdecl ft_scene_emit_paired_triplet_renderer_bucket_payload40_zero_tail(void)
 {
     long *command;
     long first_index;
@@ -4361,12 +4361,12 @@ void __cdecl EmitPairedTripletRendererBucketPayload40ZeroTail(void)
 }
 
 
-// FUNCTION: FUNWIN 0x0044B8A0
+/* Origine : 0x0044B8A0 EmitTriangleRendererBucketPayload48. */
 /* Emit a 48-byte triangle payload after four clip tests and orientation/depth
  * rejection. Parameters: none. Returns: nothing. Advance command by 20 bytes.
  * Payload gaps +12/+24/+36 remain untouched, as in the original.
  */
-void __cdecl EmitTriangleRendererBucketPayload48(void)
+void __cdecl ft_scene_emit_triangle_renderer_bucket_payload48(void)
 {
     long *command;
     long *triplet_base;
@@ -4451,12 +4451,12 @@ clip_rejected:
     g_FtRendererCurrentCommandCursor += 20;
 }
 
-// FUNCTION: FUNWIN 0x0044BAB0
+/* Origine : 0x0044BAB0 EmitZeroPaddedTriangleRendererBucketPayload56. */
 /* Emit a 56-byte triangle payload after four clip tests and orientation/depth
  * rejection. Parameters: none. Returns: nothing. Advance command by 20 bytes.
  * Payload gaps +12/+28/+44 remain untouched, as in the original.
  */
-void __cdecl EmitZeroPaddedTriangleRendererBucketPayload56(void)
+void __cdecl ft_scene_emit_zero_padded_triangle_renderer_bucket_payload56(void)
 {
     long *command;
     long *triplet_base;
@@ -4543,13 +4543,13 @@ clip_rejected:
     g_FtRendererCurrentCommandCursor += 20;
 }
 
-// FUNCTION: FUNWIN 0x0044BCC0
+/* Origine : 0x0044BCC0 EmitDepthInterpolatedType17TriangleCommandBuckets. */
 /* Consume consecutive 44-byte commands tagged17 and emit accepted triangles.
  * Parameters: none; command, triplet, world, resource and buckets are global.
  * Returns: nothing. Remaining count includes the first unconsumed command.
  * Full clipping remains active after a clipped rejection, as in the ASM.
  */
-void __cdecl EmitDepthInterpolatedType17TriangleCommandBuckets(void)
+void __cdecl ft_scene_emit_depth_interpolated_type17_triangle_command_buckets(void)
 {
     long *vertices;
     long *command;
@@ -4782,7 +4782,7 @@ accepted:
     ++g_FtRasterizerFlagByOffset50DD6C;
 }
 
-// FUNCTION: FUNWIN 0x0044C320
+/* Origine : 0x0044C320 DispatchWorldRendererCommandLists. */
 /*
  * Publishes each world renderer command list, dispatches every opcode callback,
  * and stores the number of emitted eight-byte bucket records.
@@ -4790,14 +4790,14 @@ accepted:
  * Parameters: none.
  * Returns: zero.
  */
-int DispatchWorldRendererCommandLists(void)
+int ft_scene_dispatch_world_renderer_command_lists(void)
 {
     FtRendererCommandListHeader *header;
     int record_offset;
     int entry_offset;
     int list_index;
 
-    SelectWorldRendererRasterizerCallbacks();
+    ft_scene_select_world_renderer_rasterizer_callbacks();
     g_FtRendererBucketNodeAllocationCursor = g_FtWorldEightByteRecordPool;
     *(unsigned long *)g_FtRendererBucketNodeAllocationCursor = g_FtRenderCommandWriteCursor;
     list_index = 0;
@@ -4832,13 +4832,13 @@ int DispatchWorldRendererCommandLists(void)
 }
 
 
-// FUNCTION: FUNWIN 0x0044C410
+/* Origine : 0x0044C410 EmitTriangleCommandBucketPayloads. */
 /* Consume consecutive 44-byte commands tagged17 and emit accepted triangles.
  * Parameters: none; command, triplets, world, resource and buckets are global.
  * Returns: nothing. Remaining count includes the first unconsumed command.
  * After a clipped rejection, subsequent commands reenter full clipping.
  */
-void __cdecl EmitTriangleCommandBucketPayloads(void)
+void __cdecl ft_scene_emit_triangle_command_bucket_payloads(void)
 {
     long *command;
     long *payload;
@@ -5006,12 +5006,12 @@ void __cdecl EmitTriangleCommandBucketPayloads(void)
     ++g_FtRasterizerFlagByOffset50DD6C;
 }
 
-// FUNCTION: FUNWIN 0x0044C740
+/* Origine : 0x0044C740 EmitType17TriangleCommandBuckets. */
 /* Consume consecutive 44-byte commands tagged 17 and emit accepted triangles.
  * Parameters: none; command, triplet, resource and bucket state are global.
  * Returns: nothing. Remaining count includes the first unconsumed command.
  */
-void EmitType17TriangleCommandBuckets(void)
+void ft_scene_emit_type17_triangle_command_buckets(void)
 {
     long *command;
     long *vertices;
@@ -5349,11 +5349,11 @@ clipped:
 }
 
 
-// FUNCTION: FUNWIN 0x0044D030
+/* Origine : 0x0044D030 EmitTriangleRendererBucketPayload36. */
 /* No parameters or return value. Consume one command even when clipped.
  * Orientation uses the unshifted coordinates, unlike the adjacent family.
  */
-void __cdecl EmitTriangleRendererBucketPayload36(void)
+void __cdecl ft_scene_emit_triangle_renderer_bucket_payload36(void)
 {
     long second;
     int first_x;
@@ -5438,11 +5438,11 @@ clipped:
     g_FtRendererCurrentCommandCursor += 20;
 }
 
-// FUNCTION: FUNWIN 0x0044D220
+/* Origine : 0x0044D220 EmitOpcode7RendererBucketPayload68. */
 /* Emit a 68-byte opcode-7 payload and link it by depth when depth exceeds 200.
  * Parameters: none. Returns: nothing. Consume one 36-byte command.
  */
-void __cdecl EmitOpcode7RendererBucketPayload68(void)
+void __cdecl ft_scene_emit_opcode7_renderer_bucket_payload68(void)
 {
     FtRendererOpcode7Command *command;
     long triplet_offset;
@@ -5516,7 +5516,7 @@ void __cdecl EmitOpcode7RendererBucketPayload68(void)
     g_FtRendererCurrentCommandCursor = (unsigned long)command;
 }
 
-// FUNCTION: FUNWIN 0x0044D360
+/* Origine : 0x0044D360 EmitRendererOpcode8Primitive. */
 /*
  * Emits one opcode 8 renderer primitive into the depth bucket list when the
  * selected triplet depth is greater than 200.
@@ -5524,7 +5524,7 @@ void __cdecl EmitOpcode7RendererBucketPayload68(void)
  * Parameters: none.
  * Returns: nothing.
  */
-void __cdecl EmitRendererOpcode8Primitive(void)
+void __cdecl ft_scene_emit_renderer_opcode8_primitive(void)
 {
     FtRendererOpcode8Command *command;
     long triplet_offset;
@@ -5605,11 +5605,11 @@ void __cdecl EmitRendererOpcode8Primitive(void)
 }
 
 
-// FUNCTION: FUNWIN 0x0044D4D0
+/* Origine : 0x0044D4D0 EmitPairedTripletRendererBucketPayload36. */
 /* Emit a paired-triplet payload if the sum of depths exceeds 400.
  * Parameters: none. Returns: nothing. Always advance the command by 16 bytes.
  */
-void __cdecl EmitPairedTripletRendererBucketPayload36(void)
+void __cdecl ft_scene_emit_paired_triplet_renderer_bucket_payload36(void)
 {
     long *command;
     long second_index;
@@ -5659,11 +5659,11 @@ void __cdecl EmitPairedTripletRendererBucketPayload36(void)
 }
 
 
-// FUNCTION: FUNWIN 0x0044D5A0
+/* Origine : 0x0044D5A0 EmitPairedTripletRendererBucketPayload40. */
 /* Emit a 40-byte paired-triplet payload when the depth sum exceeds 400.
  * Parameters: none. Returns: nothing. Always advance the command by 24 bytes.
  */
-void __cdecl EmitPairedTripletRendererBucketPayload40(void)
+void __cdecl ft_scene_emit_paired_triplet_renderer_bucket_payload40(void)
 {
     long *command;
     FtRendererPairedTripletPayload40 *payload;
@@ -5708,13 +5708,13 @@ void __cdecl EmitPairedTripletRendererBucketPayload40(void)
 }
 
 
-// FUNCTION: FUNWIN 0x0044D680
+/* Origine : 0x0044D680 ProcessRendererOpcode21. */
 /* Consume consecutive 44-byte commands tagged21 and emit accepted triangles.
  * Parameters: none; command, triplet, world, resource and buckets are global.
  * Returns: nothing. Remaining count is decremented only when another type-21 command follows and count >=3.
  * Full clipping remains active after a clipped rejection, as in the ASM.
  */
-void __cdecl ProcessRendererOpcode21(void)
+void __cdecl ft_scene_process_renderer_opcode21(void)
 {
     long *command;
     long *vertices;
@@ -5950,12 +5950,12 @@ simple_payload:
     } while (1);
 }
 
-// FUNCTION: FUNWIN 0x0044DCE0
+/* Origine : 0x0044DCE0 EmitType2RendererBucketPayload. */
 /*
  * Emit a type-2 payload and link it into the clamped depth bucket when depth>200.
  * Parameters: none. Returns: nothing. Always advance the command by 12 bytes.
  */
-void __cdecl EmitType2RendererBucketPayload(void)
+void __cdecl ft_scene_emit_type2_renderer_bucket_payload(void)
 {
     long triplet_offset;
     long *command;
@@ -5998,13 +5998,13 @@ void __cdecl EmitType2RendererBucketPayload(void)
 }
 
 
-// FUNCTION: FUNWIN 0x0044DD90
+/* Origine : 0x0044DD90 RasterizeWorldRendererTriangleVariantDD90. */
 /* Consume consecutive 44-byte commands tagged17 and emit accepted triangles.
  * Parameters: none; command, triplet, world, resource and buckets are global.
  * Returns: nothing. Remaining count includes the first unconsumed command.
  * Full clipping remains active after a clipped rejection, as in the ASM.
  */
-void __cdecl RasterizeWorldRendererTriangleVariantDD90(void)
+void __cdecl ft_scene_rasterize_world_renderer_triangle_variant_dd_90(void)
 {
     long *command;
     long *vertices;
@@ -6202,13 +6202,13 @@ accepted:
     ++g_FtRasterizerFlagByOffset50DD6C;
 }
 
-// FUNCTION: FUNWIN 0x0044E2E0
+/* Origine : 0x0044E2E0 EmitResourceDetailInterpolatedTriangleCommands. */
 /* Consume consecutive 44-byte commands tagged17 and emit accepted triangles.
  * Parameters: none; command, triplet, world, resource and buckets are global.
  * Returns: nothing. Remaining count includes the first unconsumed command.
  * Full clipping remains active after a clipped rejection, as in the ASM.
  */
-void __cdecl EmitResourceDetailInterpolatedTriangleCommands(void)
+void __cdecl ft_scene_emit_resource_detail_interpolated_triangle_commands(void)
 {
     long *vertices;
     long *command;
@@ -6471,13 +6471,13 @@ accepted:
     ++g_FtRasterizerFlagByOffset50DD6C;
 }
 
-// FUNCTION: FUNWIN 0x0044EA30
+/* Origine : 0x0044EA30 EmitBiasedResourceDetailTriangleCommands. */
 /* Consume consecutive 44-byte commands tagged17 and emit accepted triangles.
  * Parameters: none; command, triplet, world, resource and buckets are global.
  * Returns: nothing. Remaining count includes the first unconsumed command.
  * Full clipping remains active after a clipped rejection, as in the ASM.
  */
-void __cdecl EmitBiasedResourceDetailTriangleCommands(void)
+void __cdecl ft_scene_emit_biased_resource_detail_triangle_commands(void)
 {
     long *vertices;
     long *command;

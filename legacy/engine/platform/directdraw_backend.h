@@ -199,21 +199,21 @@ extern FtCodePtr32 g_FtGraphicsBackendPaletteOrUpload;
 extern FtCodePtr32 g_FtGraphicsBackendRestoreSurfaces;
 extern struct FtDirectDrawInitialPalette g_FtDirectDrawInitialPalette;
 
-int32_t RegisterDirectDrawBackendCallbacks(void);
+int32_t ft_platform_register_direct_draw_backend_callbacks(void);
 
-int32_t DirectDrawBackendCallback00(void);
+int32_t ft_platform_direct_draw_backend_callback00(void);
 
-int32_t DirectDrawBackendCallback10(void);
+int32_t ft_platform_direct_draw_backend_callback10(void);
 
-int32_t DirectDrawBackendCallback24(void);
+int32_t ft_platform_direct_draw_backend_callback24(void);
 
-int32_t InitializeDirectDrawDisplay(void);
+int32_t ft_platform_initialize_direct_draw_display(void);
 
-int32_t ReinitializeDirectDrawDisplayResources(void);
+int32_t ft_platform_reinitialize_direct_draw_display_resources(void);
 
-int32_t ShutdownDirectDrawInterfaces(void);
+int32_t ft_platform_shutdown_direct_draw_interfaces(void);
 
-int32_t BlitDirectDrawSurfaceRecordFast(
+int32_t ft_platform_blit_direct_draw_surface_record_fast(
     FtDirectDrawSurfaceRecordBlt *source,
     int32_t source_left,
     int32_t source_top,
@@ -223,25 +223,25 @@ int32_t BlitDirectDrawSurfaceRecordFast(
     int32_t destination_x,
     int32_t destination_y);
 
-int32_t ClearDirectDrawSurfaceRecord(
+int32_t ft_platform_clear_direct_draw_surface_record(
     FtDirectDrawSurfaceRecordClear *record);
 
-int32_t FlipPrimaryDirectDrawSurfaceToBackBuffer(
+int32_t ft_platform_flip_primary_direct_draw_surface_to_back_buffer(
     FtDirectDrawSurfaceRecordFlip *record);
 
-int32_t LockDirectDrawSurfaceRecord(
+int32_t ft_platform_lock_direct_draw_surface_record(
     FtDirectDrawSurfaceRecordLock *record,
     int32_t lock_mode);
 
-int32_t UnlockDirectDrawSurfaceRecord(
+int32_t ft_platform_unlock_direct_draw_surface_record(
     FtDirectDrawSurfaceRecordUnlock *record);
 
-int32_t UploadRgbPaletteToDirectDraw(const uint8_t *source_rgb);
+int32_t ft_platform_upload_rgb_palette_to_direct_draw(const uint8_t *source_rgb);
 
-int32_t RestoreLostDirectDrawSurfaces(void);
+int32_t ft_platform_restore_lost_direct_draw_surfaces(void);
 
-extern int32_t InitializeDirectDrawSurfaceRecordPools(void);
-int32_t CopyDirectDrawSurfacePixels(
+extern int32_t ft_render_initialize_direct_draw_surface_record_pools(void);
+int32_t ft_platform_copy_direct_draw_surface_pixels(
     unsigned char *source,
     int32_t source_pitch,
     int32_t source_x,

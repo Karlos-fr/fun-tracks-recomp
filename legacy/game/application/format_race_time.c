@@ -1,4 +1,4 @@
-/* FormatRaceTime and UpdateRaceHudAndCarViewportEffects
+/* ft_app_format_race_time and ft_app_update_race_hud_and_car_viewport_effects
  * (0x004408E0-0x00440DAD). Original file: pool 0x0047A950-0x0047A9B7, no value
  * repeated between the two; the file ends before race_session (0x00440DB0).
  */
@@ -56,8 +56,8 @@ static __inline double FtScaleRaceTimeToMinutes(double elapsed_seconds)
     (*((long *)&(*(long *)(g_FtObservedAbsoluteData_005285E0 + 0x68)) + (index_)))
 
 
-// FUNCTION: FUNWIN 0x004408E0
-char *FormatRaceTime(double elapsed_seconds)
+/* Origine : 0x004408E0 FormatRaceTime. */
+char *ft_app_format_race_time(double elapsed_seconds)
 {
     int32_t minutes;
     int32_t whole_seconds;
@@ -84,7 +84,7 @@ char *FormatRaceTime(double elapsed_seconds)
     return FT_TIME_RACE_TIME_TEXT_BUFFER;
 }
 
-// FUNCTION: FUNWIN 0x00440960
+/* Origine : 0x00440960 UpdateRaceHudAndCarViewportEffects. */
 /*
  * Updates one car indexed HUD/viewport effect and submits the related renderer commands.
  *
@@ -93,7 +93,7 @@ char *FormatRaceTime(double elapsed_seconds)
  *   unused_context: second slot is not read by the original routine.
  * Returns: nothing.
  */
-void UpdateRaceHudAndCarViewportEffects(long car_index, void *unused_context)
+void ft_app_update_race_hud_and_car_viewport_effects(long car_index, void *unused_context)
 {
     long auxiliary_offset;
     /* Byte offset into participant storage, recaptured after callbacks. */
@@ -167,7 +167,7 @@ void UpdateRaceHudAndCarViewportEffects(long car_index, void *unused_context)
     view_state = FT_VIEW_RACE_RENDER_CONFIGURATION_553780;
     point[0] = (view_state->field_14 + participant_x) << 8;
     point[1] = (FT_VIEW_RACE_RENDER_CONFIGURATION_553780->field_18 + participant_y) << 8;
-    SoftwareRendererDispatch1C(
+    ft_render_software_renderer_dispatch1c(
         *(long *)(void *)&g_FtObservedAbsoluteData_005285E0[12],
         point,
         0);
@@ -239,12 +239,12 @@ void UpdateRaceHudAndCarViewportEffects(long car_index, void *unused_context)
     FT_VIEW_RENDER_COMMAND_PAYLOAD->field_24 = 0;
     FT_VIEW_RENDER_COMMAND_PAYLOAD->field_28 = 196;
     FT_VIEW_RENDER_COMMAND_PAYLOAD->field_2c = 0;
-    ProcessSoftwareRenderCommandStream(render_state);
+    ft_app_process_software_render_command_stream(render_state);
 
     view_state = FT_VIEW_RACE_RENDER_CONFIGURATION_553780;
     point[0] = (view_state->field_1c + participant_x) << 8;
     point[1] = (view_state->field_20 + participant_y) << 8;
-    SoftwareRendererDispatch1C(
+    ft_render_software_renderer_dispatch1c(
         *(long *)(void *)&g_FtObservedAbsoluteData_005285E0[16],
         point,
         0);
@@ -258,7 +258,7 @@ void UpdateRaceHudAndCarViewportEffects(long car_index, void *unused_context)
     view_state = (FtRaceRenderConfiguration40960 *)(void *)g_FtActiveRaceRenderConfiguration;
     text_view_state = view_state;
     participant_y = participant->field_38;
-    RenderLftText(
+    ft_render_lft_text(
         text_buffer,
         FT_VIEW_FONT_HANDLE(g_FtRaceRenderConfigurationIndex),
         text_view_state->field_18 + participant->field_34,

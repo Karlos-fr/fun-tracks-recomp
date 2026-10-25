@@ -1,5 +1,5 @@
 /*
- * EmitCarDynamicParticleEffects, UpdateActiveCarDriveResponse, UpdateCarDirectionState:
+ * EmitCarDynamicParticleEffects, ft_sim_update_active_car_drive_response, ft_sim_update_car_direction_state:
  * one original source file (0x004449B0, 0x00444D40, 0x00444F40).
  * Boundary with the previous file (spawn_active_car_dynamic_effects): 1024.0 at
  * 0x0047ABE8 and 0x0047ABC8; 512.0 at 0x0047ABF0 and 0x0047ABD0; 572.957795130822 at
@@ -7,9 +7,9 @@
  * Boundary with the next file (update_active_car_sound_response): 10.0 at 0x0047ABF8 and
  * 0x0047ACA8; 0.01 at 0x0047AC30 and 0x0047ACB8.
  * No duplicated constant between EmitCarDynamicParticleEffects,
- * UpdateActiveCarDriveResponse and UpdateCarDirectionState: kept together. 0.01 is
- * stored for UpdateActiveCarDriveResponse (0x0047AC30) and UpdateActiveCarSoundResponse
- * (0x0047ACB8), so a boundary lies between them; whether UpdateCarDirectionState
+ * ft_sim_update_active_car_drive_response and ft_sim_update_car_direction_state: kept together. 0.01 is
+ * stored for ft_sim_update_active_car_drive_response (0x0047AC30) and ft_sim_update_active_car_sound_response
+ * (0x0047ACB8), so a boundary lies between them; whether ft_sim_update_car_direction_state
  * belongs before or after it is not decided by the constants (kept here).
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
@@ -74,7 +74,7 @@ void EmitCarDynamicParticleEffects(int32_t car_index)
         command->field_50 = (int32_t)(car->axis_110 * 572.957795130822);
         command->field_58 = 14;
         command->field_54 = 0;
-        InsertDynamicWorldObject((const int32_t *)command);
+        ft_sim_insert_dynamic_world_object((const int32_t *)command);
         --count;
     } while (count != 0);
 
@@ -121,18 +121,18 @@ void EmitCarDynamicParticleEffects(int32_t car_index)
         command->field_50 = (int32_t)(car->axis_110 * 572.957795130822);
         command->field_58 = 25;
         command->field_54 = 0;
-        InsertDynamicWorldObject((const int32_t *)command);
+        ft_sim_insert_dynamic_world_object((const int32_t *)command);
     }
 }
 
 /* active car drive response */
 
 
-// FUNCTION: FUNWIN 0x00444D40
+/* Origine : 0x00444D40 UpdateActiveCarDriveResponse. */
 /* Update filtered input and the active car motion response.
  * Parameter: signed control input. Returns: nothing.
  * Preserve separate index/base reads and the original floating operation order. */
-void UpdateActiveCarDriveResponse(long control_value)
+void ft_sim_update_active_car_drive_response(long control_value)
 {
     /* Separate input/output lifetimes allow the original three double slots. */
     double divisor;
@@ -203,8 +203,8 @@ void UpdateActiveCarDriveResponse(long control_value)
 /* car direction state */
 
 
-// FUNCTION: FUNWIN 0x00444F40
-void UpdateCarDirectionState(int32_t car_index)
+/* Origine : 0x00444F40 UpdateCarDirectionState. */
+void ft_sim_update_car_direction_state(int32_t car_index)
 {
     FtRaceParticipantDirectionPartial *participant;
     int16_t threshold_b;
@@ -244,7 +244,7 @@ void UpdateCarDirectionState(int32_t car_index)
         participant->direction_change_threshold_14) {
         if (FT_CAR_DIRECTION_STATE_DIRECTION_STATE[car_index].direction_state_27c != next_state &&
             participant->participant_type_04 != 1) {
-            StartPositionalSound(
+            ft_sound_start_positional_sound(
                 0, 4, 2, 0, 0xD000u, 0x55F0u, 0,
                 (float)(int32_t)FT_CAR_DIRECTION_STATE_DIRECTION_STATE[car_index].sound_position_48,
                 (float)(int32_t)FT_CAR_DIRECTION_STATE_DIRECTION_STATE[car_index].sound_position_50);

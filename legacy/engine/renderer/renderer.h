@@ -6,8 +6,8 @@
 /*
  * Snapshot written by 0x00457240 and consumed by 0x004572A0.
  *
- * ConfigureSoftwareRendererState (0x00457090) establishes the backing globals
- * from (buffer, pitch, width, height, bpp). SetSoftwareRendererViewport
+ * ft_render_configure_software_renderer_state (0x00457090) establishes the backing globals
+ * from (buffer, pitch, width, height, bpp). ft_render_set_software_renderer_viewport
  * (0x00457150) establishes the four viewport fields.
  */
 typedef struct FtSoftwareRendererConfig {

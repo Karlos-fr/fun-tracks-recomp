@@ -3,7 +3,7 @@
 
 #include "simulation/car_simulation_runtime.h"
 
-extern void UpdateCarLoopingSoundVoices(void);
-void UpdateGhostCarObjects(void);
+extern void ft_sim_update_car_looping_sound_voices(void);
+void ft_sim_update_ghost_car_objects(void);
 
 #endif

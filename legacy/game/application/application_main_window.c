@@ -37,7 +37,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR command_line, i
     locals.window_class.cbWndExtra = 0;
     locals.window_class.hInstance = (HINSTANCE)(uintptr_t)g_FtApplicationInstanceHandle;
     locals.window_class.style = CS_DBLCLKS;
-    locals.window_class.lpfnWndProc = MainWindowProc;
+    locals.window_class.lpfnWndProc = ft_app_main_window_proc;
     locals.window_class.hIcon = LoadIconA(0, IDI_APPLICATION);
     locals.window_class.hCursor = (HCURSOR)(uintptr_t)g_FtMainWindowCursor;
     locals.window_class.hbrBackground = (HBRUSH)GetStockObject(BLACK_BRUSH);
@@ -56,8 +56,8 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR command_line, i
         timeBeginPeriod(1);
     }
 
-    PrepareApplicationSubsystems();
-    if (!InitializeApplicationSubsystems()) {
+    ft_platform_prepare_application_subsystems();
+    if (!ft_app_initialize_application_subsystems()) {
         return 0;
     }
 
@@ -76,8 +76,8 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR command_line, i
                 dispatch_proc(&locals.message);
                 continue;
             }
-            if (!IdleFrameDispatch()) {
-                RequestMainWindowClose();
+            if (!ft_app_idle_frame_dispatch()) {
+                ft_app_request_main_window_close();
             }
             continue;
         }
@@ -89,8 +89,8 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR command_line, i
     }
 }
 
-// FUNCTION: FUNWIN 0x00412170
-long IdleFrameDispatch(void)
+/* Origine : 0x00412170 IdleFrameDispatch. */
+long ft_app_idle_frame_dispatch(void)
 {
     long phase;
     long shutdown_completed;
@@ -104,8 +104,8 @@ long IdleFrameDispatch(void)
     }
 
     g_FtApplicationInitializationDispatched = 1;
-    g_FtApplicationClockMilliseconds = ReadApplicationClockMilliseconds();
-    InitializeGameLifecycle();
+    g_FtApplicationClockMilliseconds = ft_app_read_application_clock_milliseconds();
+    ft_app_initialize_game_lifecycle();
     g_FtApplicationLifecyclePhase = 1;
 
 return_active:
@@ -114,8 +114,8 @@ return_active:
 dispatch_active_phase:
     shutdown_completed = g_FtApplicationShutdownCompleted;
     if (phase == 1 && shutdown_completed == 0) {
-        g_FtApplicationClockMilliseconds = ReadApplicationClockMilliseconds();
-        RunGameFrame();
+        g_FtApplicationClockMilliseconds = ft_app_read_application_clock_milliseconds();
+        ft_app_run_game_frame();
         return 1;
     }
 
@@ -123,9 +123,9 @@ dispatch_active_phase:
         goto return_active;
     }
 
-    g_FtApplicationClockMilliseconds = ReadApplicationClockMilliseconds();
-    ShutdownGameLifecycle();
-    ShutdownMemorySubsystem();
+    g_FtApplicationClockMilliseconds = ft_app_read_application_clock_milliseconds();
+    ft_app_shutdown_game_lifecycle();
+    ft_platform_shutdown_memory_subsystem();
     if (g_FtHighResolutionTimerAvailable == 0) {
         timeEndPeriod(1);
     }
@@ -133,13 +133,13 @@ dispatch_active_phase:
     return 0;
 }
 
-// FUNCTION: FUNWIN 0x00412210
-LRESULT CALLBACK MainWindowProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
+/* Origine : 0x00412210 MainWindowProc. */
+LRESULT CALLBACK ft_app_main_window_proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
     switch (message) {
     case WM_DESTROY:
         if (g_FtGraphicsModeSwitchInProgress == 0) {
-            ShutdownGraphicsAndInput();
+            ft_app_shutdown_graphics_and_input();
             PostQuitMessage(0);
         }
         return 0;
@@ -175,13 +175,13 @@ LRESULT CALLBACK MainWindowProc(HWND window, UINT message, WPARAM wparam, LPARAM
     case WM_SYSKEYUP:
         if (wparam == 13 && g_FtApplicationSubsystemsInitialized == 1) {
             g_FtGraphicsModeSwitchInProgress = 1;
-            ReleaseDirectInput();
-            ShutdownGraphicsBackend();
+            ft_platform_release_direct_input();
+            ft_render_shutdown_graphics_backend();
             DestroyWindow((HWND)(uintptr_t)g_FtMainWindow);
             g_FtFullscreenGraphicsModeEnabled =
                 g_FtFullscreenGraphicsModeEnabled == 0;
-            InitializeGraphicsBackend();
-            InitializeDirectInput(FT_DIRECTINPUT_ORIGINAL_REPEAT_DELAY_MS,
+            ft_render_initialize_graphics_backend();
+            ft_platform_initialize_direct_input(FT_DIRECTINPUT_ORIGINAL_REPEAT_DELAY_MS,
                                   FT_DIRECTINPUT_ORIGINAL_REPEAT_INTERVAL_MS);
             g_FtGraphicsModeSwitchInProgress = 0;
         }
@@ -190,8 +190,8 @@ LRESULT CALLBACK MainWindowProc(HWND window, UINT message, WPARAM wparam, LPARAM
     return DefWindowProcA(window, message, wparam, lparam);
 }
 
-// FUNCTION: FUNWIN 0x004123A0
-long ReadApplicationClockMilliseconds(void)
+/* Origine : 0x004123A0 ReadApplicationClockMilliseconds. */
+long ft_app_read_application_clock_milliseconds(void)
 {
     unsigned long sample;
 
@@ -219,15 +219,15 @@ long ReadApplicationClockMilliseconds(void)
     return (long)g_FtActiveApplicationMilliseconds;
 }
 
-// FUNCTION: FUNWIN 0x00412440
-int InitializeApplicationSubsystems(void)
+/* Origine : 0x00412440 InitializeApplicationSubsystems. */
+int ft_app_initialize_application_subsystems(void)
 {
-    ConfigureGraphicsBackend(0);
+    ft_render_configure_graphics_backend(0);
 
-    if (!InitializeGraphicsBackend()) {
+    if (!ft_render_initialize_graphics_backend()) {
         goto initialization_failed;
     }
-    if (!InitializeDirectInput(FT_DIRECTINPUT_ORIGINAL_REPEAT_DELAY_MS,
+    if (!ft_platform_initialize_direct_input(FT_DIRECTINPUT_ORIGINAL_REPEAT_DELAY_MS,
                                FT_DIRECTINPUT_ORIGINAL_REPEAT_INTERVAL_MS)) {
         goto initialization_failed;
     }
@@ -239,17 +239,17 @@ initialization_failed:
     return 0;
 }
 
-// FUNCTION: FUNWIN 0x00412470
-void RequestMainWindowClose(void)
+/* Origine : 0x00412470 RequestMainWindowClose. */
+void ft_app_request_main_window_close(void)
 {
     PostMessageA((HWND)(uintptr_t)g_FtMainWindow, WM_CLOSE, 0, 0);
 }
 
-// FUNCTION: FUNWIN 0x00412490
-int ShutdownGraphicsAndInput(void)
+/* Origine : 0x00412490 ShutdownGraphicsAndInput. */
+int ft_app_shutdown_graphics_and_input(void)
 {
-    ShutdownGraphicsBackend();
-    return ReleaseDirectInput();
+    ft_render_shutdown_graphics_backend();
+    return ft_platform_release_direct_input();
 }
 
 

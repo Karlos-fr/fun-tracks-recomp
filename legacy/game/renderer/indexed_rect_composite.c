@@ -2,12 +2,12 @@
  * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
 #include "renderer/indexed_rect_composite.h"
 
-// FUNCTION: FUNWIN 0x00446370
+/* Origine : 0x00446370 CompositeIndexedRectWithLookup. */
 /* Composites source pixels into destination pixels through a 65536-byte table.
  * Rectangle bounds and strides are in pixels; lookup index is source*256+destination.
  * Returns: nothing.
  */
-void CompositeIndexedRectWithLookup(
+void ft_gfx_composite_indexed_rect_with_lookup(
     FtAddress32 source,
     int source_x,
     int source_y,

@@ -27,17 +27,17 @@ typedef struct FtSurfaceDirection {
 } FtSurfaceDirection;
 #pragma pack(pop)
 
-long LoadTrackTriangleData(void);
-int32_t ReleaseFiveGlobalWorkAllocations(void);
-void BuildTrackTriangleConnectivityIndex(void);
-void DrawDebugPixelNoOp(
+long ft_track_load_track_triangle_data(void);
+int32_t ft_track_release_five_global_work_allocations(void);
+void ft_track_build_track_triangle_connectivity_index(void);
+void ft_track_draw_debug_pixel_no_op(
     int32_t x,
     int32_t y,
     int8_t color);
-void FindNextValidTrackGridEntry(short entry_index, short side,
+void ft_track_find_next_valid_track_grid_entry(short entry_index, short side,
     short step);
-void DumpAiEnvironmentLists(long environment_count);
-long BuildTrackSurfaceGeometry(void);
+void ft_track_dump_ai_environment_lists(long environment_count);
+long ft_track_build_track_surface_geometry(void);
 
 extern unsigned char g_FtObservedAbsoluteData_00493940[40];
 extern unsigned char g_FtObservedAbsoluteData_004C5488[120];

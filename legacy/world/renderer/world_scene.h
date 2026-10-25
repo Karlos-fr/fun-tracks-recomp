@@ -100,7 +100,7 @@ extern FtAddress32 g_FtWorldRendererState;
 extern FtAddress32 g_FtSpatialBucketHeadTableBase;
 extern FtAddress32 g_FtWorldRecordPoolBase;
 /* Keep the measured order of these existing pool declarations: MSVC 4.2
- * uses it for allocation captures in InitializeWorldMemoryPools. */
+ * uses it for allocation captures in ft_scene_initialize_world_memory_pools. */
 extern FtAddress32 g_FtRenderCommandWriteCursor;
 extern FtAddress32 g_FtWorldSineTableBase;
 extern FtAddress32 g_FtWorldSineTableOffset900;
@@ -122,14 +122,14 @@ extern FtAddress32 g_FtWorldSpatialFreeCursor;
 extern long g_FtWorldSpatialWidthUnits;
 extern long g_FtWorldSpatialHeightUnits;
 
-FtAddress32 RenderCurrentWorldScene(void);
-void *__cdecl InitializeWorldMemoryPools(void);
-void ShutdownWorldMemoryPools(void);
-long InitializeWorldSpatialIndex(
+FtAddress32 ft_scene_render_current_world_scene(void);
+void *__cdecl ft_scene_initialize_world_memory_pools(void);
+void ft_scene_shutdown_world_memory_pools(void);
+long ft_scene_initialize_world_spatial_index(
     long world_width,
     long world_height,
     long object_capacity);
-long AllocateWorldSpatialObject(
+long ft_scene_allocate_world_spatial_object(
     FtAddress32 owner_slot,
     FtAddress32 bounds,
     FtAddress32 user,
@@ -137,9 +137,9 @@ long AllocateWorldSpatialObject(
     unsigned long field_20,
     long radius,
     unsigned long field_24);
-long InsertWorldSpatialObject(FtSpatialOwnerSlot *owner_slot);
-long MoveWorldObject(FtAnimatedObjectTransform *transform);
-int InitializeSpatialObject(
+long ft_scene_insert_world_spatial_object(FtSpatialOwnerSlot *owner_slot);
+long ft_scene_move_world_object(FtAnimatedObjectTransform *transform);
+int ft_scene_initialize_spatial_object(
     FtSpatialObjectOwnerPartial *owner,
     FtMeshVertexListPartial *mesh,
     long field_08,
@@ -147,11 +147,11 @@ int InitializeSpatialObject(
     unsigned short field_20,
     short radius_or_auto,
     unsigned short field_24);
-long __cdecl RemoveWorldSpatialObject(FtWorldSpatialOwnerSlotPartial *owner);
-long ReturnWorldSpatialObjectToPool(FtAddress32 owner_slot_address);
-long ConfigureWorldRendererDimensions(long width, long height);
+long __cdecl ft_scene_remove_world_spatial_object(FtWorldSpatialOwnerSlotPartial *owner);
+long ft_scene_return_world_spatial_object_to_pool(FtAddress32 owner_slot_address);
+long ft_scene_configure_world_renderer_dimensions(long width, long height);
 
-void AccumulateRandomWorldMemorySamples(long);
+void ft_scene_accumulate_random_world_memory_samples(long);
 
 /* Indexed texture preparation (same original file). */
 /* Four interpolated rows follow the packed key of four source indices. */
@@ -191,31 +191,31 @@ typedef struct FtPaletteRgbBytes {
 extern long g_FtRendererModeFlag49C9AC;
 
 
-long BuildTextureMipmaps(
+long ft_scene_build_texture_mipmaps(
     FtAddress32 *texture_slot, long scale_seed, long unused_parameter,
     long mip_level_count, long source_width, long source_height,
     long plane_height, const void *unused_context,
     const unsigned char *palette_rgb);
-void BuildPaletteInterpolatedTextureBlocks(
+void ft_scene_build_palette_interpolated_texture_blocks(
     const unsigned char *source_indices, const unsigned char *palette_rgba,
     int unused_width, int source_height, FtAddress32 *output_block_planes);
-void CopyRgbPaletteToFourByteEntries(
+void ft_scene_copy_rgb_palette_to_four_byte_entries(
     const unsigned char *source_rgb, unsigned char *destination_entries);
-void ConvertIndexedImageWithOptionalRadiusDither(
+void ft_scene_convert_indexed_image_with_optional_radius_dither(
     const unsigned char *source, unsigned char *destination,
     long width, long height, long row_stride,
     const unsigned char *palette_entries, const void *unused_context, long radius);
-void ConvertIndexedImageWithPaletteDither(
+void ft_scene_convert_indexed_image_with_palette_dither(
     const unsigned char *source, unsigned char *destination,
     long width, long height, long row_stride,
     const unsigned char *palette_entries, const void *unused_context);
-void ConvertIndexedImageWithRadiusPaletteDither(
+void ft_scene_convert_indexed_image_with_radius_palette_dither(
     const unsigned char *source, unsigned char *destination,
     long width, long height, long row_stride,
     const unsigned char *palette_entries, const void *unused_context, long radius);
-void LoadOrBuildPaletteConversionTable(
+void ft_scene_load_or_build_palette_conversion_table(
     void *unused_workspace, const unsigned char *palette);
-long FindNearestPaletteColorIndex(
+long ft_scene_find_nearest_palette_color_index(
     const FtRgbInt32 *target, const FtRgb8 *palette);
 
 
@@ -315,18 +315,18 @@ typedef struct FtPolygonVariantState {
 } FtPolygonVariantState;
 
 
-long UpdateOrientationAngles(void);
-long __cdecl CollectNearbyWorldSpatialObjects(void);
-long __cdecl BuildWorldRendererViewTransform(void);
-long __cdecl BuildWorldRendererVisiblePrimitiveList(void);
-void __cdecl BuildWorldRendererPolygonCommands(void);
-long __cdecl ProcessWorldRendererPolygonBatch(void);
-long __cdecl TransformWorldRendererPolygonVariantA(
+long ft_scene_update_orientation_angles(void);
+long __cdecl ft_scene_collect_nearby_world_spatial_objects(void);
+long __cdecl ft_scene_build_world_renderer_view_transform(void);
+long __cdecl ft_scene_build_world_renderer_visible_primitive_list(void);
+void __cdecl ft_scene_build_world_renderer_polygon_commands(void);
+long __cdecl ft_scene_process_world_renderer_polygon_batch(void);
+long __cdecl ft_scene_transform_world_renderer_polygon_variant_a(
     long dx,long dy,long dz,FtSpatialObject *object,long *mesh);
-long __cdecl TransformWorldRendererPolygonVariantB(
+long __cdecl ft_scene_transform_world_renderer_polygon_variant_b(
     long dx,long dy,long dz,FtSpatialObject *object,long *mesh);
-long ReturnZeroBeforeRendererRotationMatrixBuild(void);
-void BuildWorldRendererFixedRotationMatrix3x3(
+long ft_scene_return_zero_before_renderer_rotation_matrix_build(void);
+void ft_scene_build_world_renderer_fixed_rotation_matrix_3x3(
     FtFixedRotationMatrix3x3 *matrix);
 
 /* World renderer commands (same original file). */
@@ -532,33 +532,33 @@ typedef struct FtRendererOpcode8Payload {
     long converted_b_40;     /* 64 */
 } FtRendererOpcode8Payload;
 
-int __cdecl ReturnZeroBeforeRasterizerDispatchSelection(void);
-void __cdecl SelectWorldRendererRasterizerCallbacks(void);
+int __cdecl ft_scene_return_zero_before_rasterizer_dispatch_selection(void);
+void __cdecl ft_scene_select_world_renderer_rasterizer_callbacks(void);
 void EnableRasterizerFlagByOffset50DD6C(void);
-long __cdecl CollectAndClearRendererBucketPayloads(void);
-void __cdecl EmitTaggedRendererBucketPayload(void);
-void __cdecl EmitPairedTripletRendererBucketPayload40ZeroTail(void);
-void __cdecl EmitTriangleRendererBucketPayload48(void);
-void __cdecl EmitZeroPaddedTriangleRendererBucketPayload56(void);
-void __cdecl EmitDepthInterpolatedType17TriangleCommandBuckets(void);
-int DispatchWorldRendererCommandLists(void);
-void __cdecl EmitTriangleCommandBucketPayloads(void);
-void EmitType17TriangleCommandBuckets(void);
+long __cdecl ft_scene_collect_and_clear_renderer_bucket_payloads(void);
+void __cdecl ft_scene_emit_tagged_renderer_bucket_payload(void);
+void __cdecl ft_scene_emit_paired_triplet_renderer_bucket_payload40_zero_tail(void);
+void __cdecl ft_scene_emit_triangle_renderer_bucket_payload48(void);
+void __cdecl ft_scene_emit_zero_padded_triangle_renderer_bucket_payload56(void);
+void __cdecl ft_scene_emit_depth_interpolated_type17_triangle_command_buckets(void);
+int ft_scene_dispatch_world_renderer_command_lists(void);
+void __cdecl ft_scene_emit_triangle_command_bucket_payloads(void);
+void ft_scene_emit_type17_triangle_command_buckets(void);
 void ProcessRenderDataByOffset5C5384(void);
 void ProcessRenderDataByOffset5C43C0(void);
 void ProcessRenderDataByOffset5C5384WithOffset50(void);
 void ProcessRenderDataByOffset5C43C0WithOffset50(void);
 void __cdecl ProcessRenderDataByOffset44CC50(
     unsigned long render_data, long bucket_offset);
-void __cdecl EmitTriangleRendererBucketPayload36(void);
-void __cdecl EmitOpcode7RendererBucketPayload68(void);
-void __cdecl EmitRendererOpcode8Primitive(void);
-void __cdecl EmitPairedTripletRendererBucketPayload36(void);
-void __cdecl EmitPairedTripletRendererBucketPayload40(void);
-void __cdecl ProcessRendererOpcode21(void);
-void __cdecl EmitType2RendererBucketPayload(void);
-void __cdecl RasterizeWorldRendererTriangleVariantDD90(void);
-void __cdecl EmitResourceDetailInterpolatedTriangleCommands(void);
-void __cdecl EmitBiasedResourceDetailTriangleCommands(void);
+void __cdecl ft_scene_emit_triangle_renderer_bucket_payload36(void);
+void __cdecl ft_scene_emit_opcode7_renderer_bucket_payload68(void);
+void __cdecl ft_scene_emit_renderer_opcode8_primitive(void);
+void __cdecl ft_scene_emit_paired_triplet_renderer_bucket_payload36(void);
+void __cdecl ft_scene_emit_paired_triplet_renderer_bucket_payload40(void);
+void __cdecl ft_scene_process_renderer_opcode21(void);
+void __cdecl ft_scene_emit_type2_renderer_bucket_payload(void);
+void __cdecl ft_scene_rasterize_world_renderer_triangle_variant_dd_90(void);
+void __cdecl ft_scene_emit_resource_detail_interpolated_triangle_commands(void);
+void __cdecl ft_scene_emit_biased_resource_detail_triangle_commands(void);
 
 #endif

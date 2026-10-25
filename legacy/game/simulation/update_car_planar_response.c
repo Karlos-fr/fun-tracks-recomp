@@ -1,10 +1,10 @@
 /*
- * UpdateCarVerticalTransition, IntegrateCarPlanarPosition, UpdateCarPlanarResponse: one
+ * ft_sim_update_car_vertical_transition, ft_sim_integrate_car_planar_position, ft_sim_update_car_planar_response: one
  * original source file (0x00423EA0, 0x00423F00, 0x00423F70).
  * Boundary with the next file (emit_car_impact_sound_and_particles): 0.5 at 0x00479BB8
  * and 0x00479C00; 3.0 at 0x00479BD8 and 0x00479C28.
- * No duplicated constant between UpdateCarVerticalTransition (5.0),
- * IntegrateCarPlanarPosition (1/72) and UpdateCarPlanarResponse: no proven
+ * No duplicated constant between ft_sim_update_car_vertical_transition (5.0),
+ * ft_sim_integrate_car_planar_position (1/72) and ft_sim_update_car_planar_response: no proven
  * boundary, kept together; the three pools follow each other (0x00479BA8-0x00479C00).
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
@@ -18,13 +18,13 @@
  * Car motion, race/contact state, impact effects and mesh rebuilding.
  */
 
-// FUNCTION: FUNWIN 0x00423EA0
+/* Origine : 0x00423EA0 UpdateCarVerticalTransition. */
 /*
  * Release state_270 when the car crosses its vertical transition margin.
  * Parameters: car_index selects a 18508-byte car record.
  * Returns: nothing.
  */
-void UpdateCarVerticalTransition(long car_index)
+void ft_sim_update_car_vertical_transition(long car_index)
 {
     long car_offset;
     unsigned char *car;
@@ -39,13 +39,13 @@ void UpdateCarVerticalTransition(long car_index)
     }
 }
 
-// FUNCTION: FUNWIN 0x00423F00
+/* Origine : 0x00423F00 IntegrateCarPlanarPosition. */
 /*
  * Integrate the two planar coordinates while state_4848 is zero.
  * Parameters: car_index selects the 18508-byte state and 464-byte motion records.
  * Returns: nothing.
  */
-void __cdecl IntegrateCarPlanarPosition(long car_index)
+void __cdecl ft_sim_integrate_car_planar_position(long car_index)
 {
     if (((FtCarStateView *)g_FtCarStateBase)[car_index].state_4848 == 0) {
         ((FtCarMotionView *)g_FtCarMotionBase)[car_index].planar_position_68 +=
@@ -57,7 +57,7 @@ void __cdecl IntegrateCarPlanarPosition(long car_index)
     }
 }
 
-// FUNCTION: FUNWIN 0x00423F70
+/* Origine : 0x00423F70 UpdateCarPlanarResponse. */
 /*
  * Bound the difference from a car's reference point, rotate it into two
  * response components, and update projected values for type 7 participants.
@@ -66,7 +66,7 @@ void __cdecl IntegrateCarPlanarPosition(long car_index)
  *   car_index: zero-based index in the car and participant arrays.
  * Returns: nothing.
  */
-void __cdecl UpdateCarPlanarResponse(int car_index)
+void __cdecl ft_sim_update_car_planar_response(int car_index)
 {
     /* Local order and store placement preserve the measured MSVC 4.2 allocation. */
     double difference_28;

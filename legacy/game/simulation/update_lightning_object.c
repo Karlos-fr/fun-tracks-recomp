@@ -1,5 +1,5 @@
-/* UpdateLightningObject (0x00430300). Original file: pool
- * 0x0047A210-0x0047A277; UpdateDynamicWorldObjectType7 repeats 1024
+/* ft_sim_update_lightning_object (0x00430300). Original file: pool
+ * 0x0047A210-0x0047A277; ft_sim_update_dynamic_world_object_type7 repeats 1024
  * (0x0047A218 here, 0x0047A278 there).
  */
 #include "simulation/update_lightning_object.h"
@@ -7,7 +7,7 @@
 /* Defined by game_lifecycle_graphics.c (0x00493CD0). */
 extern char g_FtObservedInitializedBlock_00493CD0[2032];
 
-// FUNCTION: FUNWIN 0x00430300
+/* Origine : 0x00430300 UpdateLightningObject. */
 /*
  * Updates one lightning dynamic world object.
  *
@@ -16,7 +16,7 @@ extern char g_FtObservedInitializedBlock_00493CD0[2032];
  *   index: runtime object slot, stride 0x20 in the owner table.
  * Returns: nothing.
  */
-void UpdateLightningObject(void *object_arg, int32_t index)
+void ft_sim_update_lightning_object(void *object_arg, int32_t index)
 {
     FtLightningObjectPartial *object;
     FtLightningRuntimeRecordPartial *runtime_record;
@@ -40,7 +40,7 @@ void UpdateLightningObject(void *object_arg, int32_t index)
     step_limit = object->step_limit_18;
 
     if (current_step == 0) {
-        InitializeSpatialObject(FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_RUNTIME_RECORD(index),
+        ft_scene_initialize_spatial_object(FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_RUNTIME_RECORD(index),
             FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_MESH_00493CD0, 0, 0x12D, 0, 100, 0);
 
         burst_count = 8;
@@ -67,7 +67,7 @@ void UpdateLightningObject(void *object_arg, int32_t index)
             FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[11] = 1;
             FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[12] = 0;
             FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[13] = 15;
-            InsertDynamicWorldObject(FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND);
+            ft_sim_insert_dynamic_world_object(FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND);
             --burst_count;
         } while (burst_count != 0);
 
@@ -100,7 +100,7 @@ void UpdateLightningObject(void *object_arg, int32_t index)
             FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[14] = (int32_t)(uintptr_t)
                 g_FtFlyingPartsSmokeFrames;
             FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[22] = 50;
-            InsertDynamicWorldObject(FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND);
+            ft_sim_insert_dynamic_world_object(FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND);
             --fixed_count;
         } while (fixed_count != 0);
         /* The original initial-step branch skips this flag write on later steps. */
@@ -128,49 +128,49 @@ void UpdateLightningObject(void *object_arg, int32_t index)
     runtime_record = (FtLightningRuntimeRecordPartial *)(uintptr_t)
         runtime_record_address;
     if (runtime_record->spatial_owner_1c != 0) {
-        if (MoveWorldObject((void *)(uintptr_t)runtime_record_address) != 0) {
-            DebugLog("FEL VID LI_MOVEOBJECT LIGHTENING\n");
+        if (ft_scene_move_world_object((void *)(uintptr_t)runtime_record_address) != 0) {
+            ft_diag_debug_log("FEL VID LI_MOVEOBJECT LIGHTENING\n");
         }
     } else {
-        InsertWorldSpatialObject((void *)(uintptr_t)runtime_record_address);
+        ft_scene_insert_world_spatial_object((void *)(uintptr_t)runtime_record_address);
     }
 
     if ((*(int32_t *)(g_FtObservedAbsoluteData_0054F988 + 0x4)) == 1) {
         if (current_step == 0) {
-            blend_result = BlendRgbPaletteTowardColor(
+            blend_result = ft_gfx_blend_rgb_palette_toward_color(
                 (uint8_t *)(uintptr_t)(g_FtLevelColorFileBuffer + 8), 255,
                 255, 255, 0.4, 0);
-            GraphicsBackendDispatch30((uint32_t)(uintptr_t)blend_result);
+            ft_render_graphics_backend_dispatch30((uint32_t)(uintptr_t)blend_result);
         }
         if (current_step == 1) {
-            blend_result = BlendRgbPaletteTowardColor(
+            blend_result = ft_gfx_blend_rgb_palette_toward_color(
                 (uint8_t *)(uintptr_t)(g_FtLevelColorFileBuffer + 8), 255,
                 255, 255, 0.8, 0);
-            GraphicsBackendDispatch30((uint32_t)(uintptr_t)blend_result);
+            ft_render_graphics_backend_dispatch30((uint32_t)(uintptr_t)blend_result);
         }
         if (current_step == 2) {
-            blend_result = BlendRgbPaletteTowardColor(
+            blend_result = ft_gfx_blend_rgb_palette_toward_color(
                 (uint8_t *)(uintptr_t)(g_FtLevelColorFileBuffer + 8), 255,
                 255, 255, 0.4, 0);
-            GraphicsBackendDispatch30((uint32_t)(uintptr_t)blend_result);
+            ft_render_graphics_backend_dispatch30((uint32_t)(uintptr_t)blend_result);
         }
         if (current_step == 3) {
-            blend_result = BlendRgbPaletteTowardColor(
+            blend_result = ft_gfx_blend_rgb_palette_toward_color(
                 (uint8_t *)(uintptr_t)(g_FtLevelColorFileBuffer + 8), 255,
                 255, 255, 0.0, 0);
-            GraphicsBackendDispatch30((uint32_t)(uintptr_t)blend_result);
+            ft_render_graphics_backend_dispatch30((uint32_t)(uintptr_t)blend_result);
         }
         if (current_step == 4) {
-            blend_result = BlendRgbPaletteTowardColor(
+            blend_result = ft_gfx_blend_rgb_palette_toward_color(
                 (uint8_t *)(uintptr_t)(g_FtLevelColorFileBuffer + 8), 34,
                 34, 49, 0.5, 0);
-            GraphicsBackendDispatch30((uint32_t)(uintptr_t)blend_result);
+            ft_render_graphics_backend_dispatch30((uint32_t)(uintptr_t)blend_result);
         }
         if (current_step == 5) {
-            blend_result = BlendRgbPaletteTowardColor(
+            blend_result = ft_gfx_blend_rgb_palette_toward_color(
                 (uint8_t *)(uintptr_t)(g_FtLevelColorFileBuffer + 8), 34,
                 34, 49, 0.5, 0);
-            GraphicsBackendDispatch30((uint32_t)(uintptr_t)blend_result);
+            ft_render_graphics_backend_dispatch30((uint32_t)(uintptr_t)blend_result);
         }
     }
 
@@ -180,7 +180,7 @@ void UpdateLightningObject(void *object_arg, int32_t index)
     index = *(int32_t *)&step_limit;
     if (current_step >= index) {
         runtime_offset += g_FtDynamicWorldOwnerSlotsByOffset54F994;
-        RemoveWorldSpatialObject((void *)(uintptr_t)runtime_offset);
+        ft_scene_remove_world_spatial_object((void *)(uintptr_t)runtime_offset);
         *(int32_t *)object_arg = 0;
         (*(int32_t *)(g_FtObservedAbsoluteData_005285C4 + 0xc)) = 0;
     }

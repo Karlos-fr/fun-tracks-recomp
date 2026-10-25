@@ -3,6 +3,6 @@
 
 #include "simulation/car_simulation_runtime.h"
 
-extern void IntegrateActiveCarDynamics(long command_value, long mode_flag);
+extern void ft_sim_integrate_active_car_dynamics(long command_value, long mode_flag);
 
 #endif

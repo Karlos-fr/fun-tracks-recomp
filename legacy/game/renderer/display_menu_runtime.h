@@ -74,41 +74,41 @@ extern FtAddress32 g_FtActivePaletteBufferAddress;
 extern double g_FtFrameDeltaTime;
 extern unsigned char g_FtObservedAbsoluteData_004BF550[24];
 extern FtAddress32 g_FtInputStateByteTableBase;
-extern int RestoreGraphicsSurfaces(void);
-extern double UpdateAndReadClampedApplicationTimeDelta(void);
-extern void PollJoystickInputState(void);
-extern void PollDirectInputEvents(void);
-extern void NoOpAfterDirectInputPoll(void);
-extern void ApplyAnimatedMenuFramebufferRipple(double position);
-extern void ResetMenuInputAndSelectionState(void);
-extern void InitializeMenuCanadaSceneResources(void);
-extern void ProcessMultiplayerSyncStage2(void *state, void *file_buffer);
+extern int ft_render_restore_graphics_surfaces(void);
+extern double ft_gfx_update_and_read_clamped_application_time_delta(void);
+extern void ft_platform_poll_joystick_input_state(void);
+extern void ft_platform_poll_direct_input_events(void);
+extern void ft_gfx_no_op_after_direct_input_poll(void);
+extern void ft_gfx_apply_animated_menu_framebuffer_ripple(double position);
+extern void ft_sys_reset_menu_input_and_selection_state(void);
+extern void ft_app_initialize_menu_canada_scene_resources(void);
+extern void ft_app_process_multiplayer_sync_stage2(void *state, void *file_buffer);
 extern long ProcessSoundQueueIfFlag4BE874Set(void);
-extern int DecodeNextCdpFrame(void *decoder);
-extern int InitializeCdpDecoderFromFileData(void *decoder);
-extern void UploadCdpPalette(void *decoder);
+extern int ft_gfx_decode_next_cdp_frame(void *decoder);
+extern int ft_gfx_initialize_cdp_decoder_from_file_data(void *decoder);
+extern void ft_gfx_upload_cdp_palette(void *decoder);
 extern void SetInputCounterByOffset4C4E5C(long value);
-extern long GraphicsBackendDispatch30(unsigned long palette_data);
-extern FtAddress32 ResolveSoundVoiceHandle(FtAddress32 handle);
-extern void ClearDirectSoundOutputBufferForwarder(void);
-extern void ReleaseSoundResourceAllocationByIndex(long group, long index, long type);
-extern void WriteExactFileContents(const char *name, const void *bytes, unsigned long length);
-extern void BlendRgbPaletteBytes(FtAddress32 source_a, FtAddress32 source_b, FtAddress32 destination, long blend);
-extern long SetCdAudioOutputForLevel(long level);
-extern long IsCdAudioPlaying(void);
-extern long UpdateCdAudioStatus(void);
+extern long ft_render_graphics_backend_dispatch30(unsigned long palette_data);
+extern FtAddress32 ft_audio_resolve_sound_voice_handle(FtAddress32 handle);
+extern void ft_audio_clear_direct_sound_output_buffer_forwarder(void);
+extern void ft_audio_release_sound_resource_allocation_by_index(long group, long index, long type);
+extern void ft_file_write_exact_file_contents(const char *name, const void *bytes, unsigned long length);
+extern void ft_gfx_blend_rgb_palette_bytes(FtAddress32 source_a, FtAddress32 source_b, FtAddress32 destination, long blend);
+extern long ft_audio_set_cd_audio_output_for_level(long level);
+extern long ft_audio_is_cd_audio_playing(void);
+extern long ft_audio_update_cd_audio_status(void);
 extern long ReadCdAudioDiscTrackInformation(void);
-extern long PlayCdAudioTrack(long track_number);
-extern long SetSoundOutputLevel(long level);
-extern long StartNonPositionalSound(
+extern long ft_audio_play_cd_audio_track(long track_number);
+extern long ft_audio_set_sound_output_level(long level);
+extern long ft_gfx_start_non_positional_sound(
     unsigned long block_index,
     unsigned long resource_index,
     unsigned long attenuated_value,
     unsigned long field_14);
-extern long AdvanceScriptPlayerFrame(void);
-extern void SetInputCounterAndRateAOnCode6(long unused, unsigned char code);
-extern void DrawTimedTextMessages(void);
-extern long PresentSoftwareFramebuffer(void);
+extern long ft_app_advance_script_player_frame(void);
+extern void ft_sys_set_input_counter_and_rate_a_on_code6(long unused, unsigned char code);
+extern void ft_gfx_draw_timed_text_messages(void);
+extern long ft_gfx_present_software_framebuffer(void);
 
 #include "reconstruction/absolute_symbols.h"
 
@@ -163,8 +163,8 @@ extern FtAddress32 g_FtSystemGraphicsData;
 extern unsigned char g_FtObservedAbsoluteData_004BEB48[4];
 extern unsigned char g_FtObservedAbsoluteData_004BE8A8[4];
 
-extern long GraphicsBackendDispatch08(void);
-extern long GraphicsBackendDispatch18(
+extern long ft_render_graphics_backend_dispatch08(void);
+extern long ft_render_graphics_backend_dispatch18(
     unsigned long source,
     unsigned long source_pitch,
     unsigned long source_x,
@@ -174,94 +174,94 @@ extern long GraphicsBackendDispatch18(
     unsigned long surface_state,
     unsigned long destination_x,
     unsigned long destination_y);
-extern long GraphicsBackendDispatch1C(unsigned long surface_state);
-extern long GraphicsBackendDispatch20(unsigned long surface_state);
-extern long GraphicsBackendDispatch30(unsigned long palette_data);
-extern long InitializeSoundSystem(
+extern long ft_render_graphics_backend_dispatch1c(unsigned long surface_state);
+extern long ft_render_graphics_backend_dispatch20(unsigned long surface_state);
+extern long ft_render_graphics_backend_dispatch30(unsigned long palette_data);
+extern long ft_audio_initialize_sound_system(
     const FtSoundInitializationConfigPartial *config);
-extern long RenderLftText(
+extern long ft_render_lft_text(
     const char *text,
     long font_slot,
     long x,
     long y);
-extern void PollDirectInputEvents(void);
-extern unsigned long GetKeyboardKeyState(unsigned char key_code);
-extern long LoadSoundResourceBankDirectory(
+extern void ft_platform_poll_direct_input_events(void);
+extern unsigned long ft_platform_get_keyboard_key_state(unsigned char key_code);
+extern long ft_audio_load_sound_resource_bank_directory(
     const char *base_path,
     long bank_index);
-extern long SetSoundOutputLevel(long level);
-extern long StartSoundVoice(const FtSoundRequestPartial *request);
+extern long ft_audio_set_sound_output_level(long level);
+extern long ft_audio_start_sound_voice(const FtSoundRequestPartial *request);
 extern int sprintf(char *destination, const char *format, ...);
-extern int ReadExactFileSliceAtOffset(
+extern int ft_file_read_exact_file_slice_at_offset(
     const char *path,
     void *buffer,
     unsigned long size,
     long offset);
-extern int RestoreGraphicsSurfaces(void);
-extern int SoftwareRendererDispatch20(unsigned long command, unsigned long zero);
-extern double ComputeFrameDelta(void);
+extern int ft_render_restore_graphics_surfaces(void);
+extern int ft_render_software_renderer_dispatch20(unsigned long command, unsigned long zero);
+extern double ft_app_compute_frame_delta(void);
 extern double asin(double value);
 extern double cos(double value);
 
-void ConfigureCurrentDisplayMode(void);
-void InitializeMenuSoundAndWarnIfUnavailable(void);
-long StartNonPositionalSound(
+void ft_gfx_configure_current_display_mode(void);
+void ft_gfx_initialize_menu_sound_and_warn_if_unavailable(void);
+long ft_gfx_start_non_positional_sound(
     unsigned long block_index,
     unsigned long resource_index,
     unsigned long attenuated_value,
     unsigned long field_14);
-long PresentSoftwareFramebuffer(void);
-double UpdateAndReadClampedApplicationTimeDelta(void);
+long ft_gfx_present_software_framebuffer(void);
+double ft_gfx_update_and_read_clamped_application_time_delta(void);
 long ProcessSoundQueueIfFlag4BE874Set(void);
-long ProcessSoundQueue(void);
-long InitializeMenuResourcesAndState(void);
-void StoreTimedTextMessage(const char *text, double countdown);
-void DrawTimedTextMessages(void);
-void ApplyAnimatedMenuFramebufferRipple(double radius);
+long ft_audio_process_sound_queue(void);
+long ft_gfx_initialize_menu_resources_and_state(void);
+void ft_gfx_store_timed_text_message(const char *text, double countdown);
+void ft_gfx_draw_timed_text_messages(void);
+void ft_gfx_apply_animated_menu_framebuffer_ripple(double radius);
 
 /* Front-end dependencies re-declared with their parameter names, as the
  * proven build declares them. */
-extern void ApplyAnimatedMenuFramebufferRipple(double position);
-extern void ProcessMultiplayerSyncStage2(void *state, void *file_buffer);
-extern int DecodeNextCdpFrame(void *decoder);
-extern int InitializeCdpDecoderFromFileData(void *decoder);
-extern void UploadCdpPalette(void *decoder);
+extern void ft_gfx_apply_animated_menu_framebuffer_ripple(double position);
+extern void ft_app_process_multiplayer_sync_stage2(void *state, void *file_buffer);
+extern int ft_gfx_decode_next_cdp_frame(void *decoder);
+extern int ft_gfx_initialize_cdp_decoder_from_file_data(void *decoder);
+extern void ft_gfx_upload_cdp_palette(void *decoder);
 extern void SetInputCounterByOffset4C4E5C(long value);
-extern FtAddress32 ResolveSoundVoiceHandle(FtAddress32 handle);
-extern void ReleaseSoundResourceAllocationByIndex(long group, long index, long type);
-extern void WriteExactFileContents(const char *name, const void *bytes, unsigned long length);
-extern void BlendRgbPaletteBytes(FtAddress32 source_a, FtAddress32 source_b, FtAddress32 destination, long blend);
-extern long SetCdAudioOutputForLevel(long level);
-extern long PlayCdAudioTrack(long track_number);
-extern void SetInputCounterAndRateAOnCode6(long unused, unsigned char code);
+extern FtAddress32 ft_audio_resolve_sound_voice_handle(FtAddress32 handle);
+extern void ft_audio_release_sound_resource_allocation_by_index(long group, long index, long type);
+extern void ft_file_write_exact_file_contents(const char *name, const void *bytes, unsigned long length);
+extern void ft_gfx_blend_rgb_palette_bytes(FtAddress32 source_a, FtAddress32 source_b, FtAddress32 destination, long blend);
+extern long ft_audio_set_cd_audio_output_for_level(long level);
+extern long ft_audio_play_cd_audio_track(long track_number);
+extern void ft_sys_set_input_counter_and_rate_a_on_code6(long unused, unsigned char code);
 
 /* Shutdown and scene initialization dependencies. */
-extern long StopCdAudioPlayback(void);
-extern void ReleaseRendererResourcePairTable(void);
-extern void ShutdownSoundSystem(void);
-extern void ReleaseScriptPlayerMemoryArena(void);
-extern void ShutdownWorldMemoryPools(void);
+extern long ft_audio_stop_cd_audio_playback(void);
+extern void ft_app_release_renderer_resource_pair_table(void);
+extern void ft_audio_shutdown_sound_system(void);
+extern void ft_app_release_script_player_memory_arena(void);
+extern void ft_scene_shutdown_world_memory_pools(void);
 extern unsigned long g_FtRenderSequenceRecordTable;
 extern unsigned long g_FtCanadaTextureLoadBuffer;
 extern unsigned long g_FtCanadaShadowWorkspaceAllocation;
 extern unsigned char g_FtObservedAbsoluteData_004BE658[4];
 extern unsigned char g_FtObservedAbsoluteData_004BE86C[8];
 extern unsigned char g_FtGraphicsBackendConfigBlock[768];
-extern FtAddress32 InitializeWorldMemoryPools(void);
-extern int ConfigureSoftwareRenderTarget(
+extern FtAddress32 ft_scene_initialize_world_memory_pools(void);
+extern int ft_render_configure_software_render_target(
     FtAddress32 target,
     unsigned long width,
     unsigned long height,
     unsigned long parameter4,
     unsigned long parameter5);
-extern int InitializeSoftwareRasterizer(
+extern int ft_gfx_initialize_software_rasterizer(
     unsigned long width,
     unsigned long height,
     FtAddress32 context);
-extern int MeasureLftTextWidth(
+extern int ft_render_measure_lft_text_width(
     const char *text,
     long font_slot);
-extern void InitializeWorldSpatialIndex(
+extern void ft_scene_initialize_world_spatial_index(
     long bucket_count,
     long record_count,
     long record_stride);
@@ -269,10 +269,10 @@ extern FtAddress32 g_FtActiveColorLookupTableByOffset5C80A8;
 extern FtAddress32 g_FtObservedAbsoluteData_005C80A8;
 extern FtAddress32 g_FtMenuWorldObjectRecords;
 extern void InitializeSoftwareRasterizerRegisterKernel(unsigned long width, unsigned long height, FtAddress32 context);
-void InitializeMenuSceneResources(void);
-int InitializeSoftwareRasterizer(unsigned long width, unsigned long height, FtAddress32 context);
-long UpdateFrontendSequenceFrame(void);
-int ShutdownGameRuntimeResources(void);
+void ft_gfx_initialize_menu_scene_resources(void);
+int ft_gfx_initialize_software_rasterizer(unsigned long width, unsigned long height, FtAddress32 context);
+long ft_gfx_update_frontend_sequence_frame(void);
+int ft_gfx_shutdown_game_runtime_resources(void);
 extern int abs(int value);
 
 

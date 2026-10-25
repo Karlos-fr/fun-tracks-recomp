@@ -1,11 +1,11 @@
 /*
- * UpdateCarRaceState, RebuildCarMesh: one original source file (0x00424570, 0x004269A0).
+ * ft_sim_update_car_race_state, ft_sim_rebuild_car_mesh: one original source file (0x00424570, 0x004269A0).
  * Boundary with the previous file (emit_car_impact_sound_and_particles): 50.0 at
  * 0x00479C48 and 0x00479C38; 30.0 at 0x00479C58 and 0x00479C08; 0.5 at 0x00479C78 and
  * 0x00479C00.
  * Boundary with the next file (change_car_mesh_for_state): 50.0 at 0x00479C48 and
  * 0x00479D80; 20.0 at 0x00479C70 and 0x00479D88; 0.5 at 0x00479C78 and 0x00479DF0.
- * No duplicated constant between UpdateCarRaceState and RebuildCarMesh: kept together.
+ * No duplicated constant between ft_sim_update_car_race_state and ft_sim_rebuild_car_mesh: kept together.
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
 #include "simulation/update_car_race_state.h"
@@ -18,7 +18,7 @@
 /* Parenthesized products keep two separate multiplications (57.29... then
  * 10.0): MSVC 4.2 would otherwise fold x * a * b into one constant. */
 
-// FUNCTION: FUNWIN 0x00424570
+/* Origine : 0x00424570 UpdateCarRaceState. */
 /*
  * Met a jour l'etat de course d'une voiture et lance une longue chaine de
  * classification contact/collision/effets.
@@ -27,7 +27,7 @@
  *   car_index: index de voiture, utilise pour le stride 0x484C.
  * Returns: nothing.
  */
-void UpdateCarRaceState(long car_index)
+void ft_sim_update_car_race_state(long car_index)
 {
     /* random * c + c: computed in two steps, otherwise MSVC factors the
      * shared named constant into (random + 1.0) * c. */
@@ -202,7 +202,7 @@ void UpdateCarRaceState(long car_index)
         lookup_enabled_68 = 0;
 
         if ((*(long *)(g_FtObservedAbsoluteData_005285C4 + 0xc)) == 1) {
-            track_result = (FtSpatialResult412F00Partial *)UpdateCarTrackCollisionState(
+            track_result = (FtSpatialResult412F00Partial *)ft_sim_update_car_track_collision_state(
                 (long)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_000,
                 (long)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_008,
                 (long)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_010,
@@ -267,9 +267,9 @@ void UpdateCarRaceState(long car_index)
 
         goto after_candidate_scan;
 
-        /* Bloc 04 fallback: chemin FindTrackSurfaceNearCar. */
+        /* Bloc 04 fallback: chemin ft_sim_find_track_surface_near_car. */
     fallback_renderer_lookup:
-        track_result = (FtSpatialResult412F00Partial *)FindTrackSurfaceNearCar(
+        track_result = (FtSpatialResult412F00Partial *)ft_sim_find_track_surface_near_car(
             (long)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_000,
             (long)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_008,
             (long)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pos_010,
@@ -413,13 +413,13 @@ void UpdateCarRaceState(long car_index)
             }
             if (car_index == 0 && g_FtRaceModeByOffset55306C == 0) {
                 display_target = -1;
-                AddTimedMessage(message_text, 80, 8, display_target);
+                ft_app_add_timed_message(message_text, 80, 8, display_target);
             } else if (car_index == 0 && g_FtRaceModeByOffset55306C == 1) {
                 display_target = 0;
-                AddTimedMessage(message_text, 80, 8, display_target);
+                ft_app_add_timed_message(message_text, 80, 8, display_target);
             } else if (car_index == 1 && g_FtRaceModeByOffset55306C == 1) {
                 display_target = 1;
-                AddTimedMessage(message_text, 80, 8, display_target);
+                ft_app_add_timed_message(message_text, 80, 8, display_target);
             }
         }
 
@@ -457,13 +457,13 @@ void UpdateCarRaceState(long car_index)
 
         if (car_index == 0 && g_FtRaceModeByOffset55306C == 0) {
             display_target = -1;
-            AddTimedMessage(message_text, 80, 8, display_target);
+            ft_app_add_timed_message(message_text, 80, 8, display_target);
         } else if (car_index == 0 && g_FtRaceModeByOffset55306C == 1) {
             display_target = 0;
-            AddTimedMessage(message_text, 80, 8, display_target);
+            ft_app_add_timed_message(message_text, 80, 8, display_target);
         } else if (car_index == 1 && g_FtRaceModeByOffset55306C == 1) {
             display_target = 1;
-            AddTimedMessage(message_text, 80, 8, display_target);
+            ft_app_add_timed_message(message_text, 80, 8, display_target);
         }
 
     after_second_mirrored_message:
@@ -1177,7 +1177,7 @@ after_field_554_transition:
         g_FtDynamicEffectCommand[7] = 1;
         g_FtDynamicEffectCommand[5] = 0;
         g_FtDynamicEffectCommand[6] = 80;
-        InsertDynamicWorldObject(g_FtDynamicEffectCommand);
+        ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
         goto after_contact_effect_command;
     }
 
@@ -1204,7 +1204,7 @@ build_contact_effect_common:
     g_FtDynamicEffectCommand[5] = 0;
     g_FtDynamicEffectCommand[6] = 80;
     g_FtDynamicEffectCommand[4] = car_index;
-    InsertDynamicWorldObject(g_FtDynamicEffectCommand);
+    ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
 
 after_contact_effect_command:
     ;
@@ -1262,7 +1262,7 @@ after_contact_effect_command:
         g_FtDynamicEffectCommand[18] = 0;
         g_FtDynamicEffectCommand[16] = 1;
         g_FtDynamicEffectCommand[19] = 30;
-        InsertDynamicWorldObject(g_FtDynamicEffectCommand);
+        ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
     } while (--effect_count != 0);
 
 after_surface_effect_phase_a:
@@ -1303,7 +1303,7 @@ after_surface_effect_phase_a:
         goto after_surface_effect_phase_b;
     }
 
-    StartPositionalSound(
+    ft_sound_start_positional_sound(
         1,
         0,
         8,
@@ -1342,7 +1342,7 @@ bloc21_enter_mesh_state:
         FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_560 = 1;
     }
     FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_558 = 1;
-    RebuildCarMesh(car_index);
+    ft_sim_rebuild_car_mesh(car_index);
 
 bloc21_countdown_and_timer:
     if (g_FtObservedAbsoluteData_005A20D0 > 0) {
@@ -1407,7 +1407,7 @@ bloc21_after_scan_nearby_cars:
             FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_560 = 0;
         }
 
-        if (InitializeSpatialObject(
+        if (ft_scene_initialize_spatial_object(
                 (void *)(g_FtCarWorldObjectBase + car_index * 32),
                 (void *)((FtAddress32 *)(void *)&g_FtCarMeshAssetTableAnchor)
                     [FT_CAR_STATE_MOTION_RACE_PARTICIPANT_AT_OFFSET(participant_offset)->field_00],
@@ -1416,7 +1416,7 @@ bloc21_after_scan_nearby_cars:
                 0,
                 -1,
                 0) != 0) {
-            DebugLog("Error while changing car mesh\n");
+            ft_diag_debug_log("Error while changing car mesh\n");
             exit(1);
         }
 
@@ -1462,7 +1462,7 @@ bloc21_next_lane_copy:
         if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_270 == 0) {
             FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_020 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->field_020 - 6.0;
         }
-        StartPositionalSound(
+        ft_sound_start_positional_sound(
             0,
             2,
             7,
@@ -1525,7 +1525,7 @@ bloc21_random_effect_gate:
     g_FtDynamicEffectCommand[22] = 50;
 
     /* Bloc 23: insertion finale puis etat final. */
-    InsertDynamicWorldObject(g_FtDynamicEffectCommand);
+    ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
 
 bloc22_after_random_effect:
     if (g_FtRaceModeByOffset552F10 != 2) {
@@ -1537,10 +1537,10 @@ bloc22_after_random_effect:
     }
 }
 
-// FUNCTION: FUNWIN 0x004269A0
+/* Origine : 0x004269A0 RebuildCarMesh. */
 /* Copy and scale the selected car mesh, rebuild its spatial object and play
  * its positional sound. Parameter: car_index selects the car. Returns: nothing. */
-void RebuildCarMesh(long car_index)
+void ft_sim_rebuild_car_mesh(long car_index)
 {
     FtCarMeshAssetPartial *source;
     long word_count;
@@ -1579,14 +1579,14 @@ void RebuildCarMesh(long car_index)
     }
 
     object_base = FT_CAR_STATE_MOTION_CAR_WORLD_OBJECT_BASE;
-    if (InitializeSpatialObject(
+    if (ft_scene_initialize_spatial_object(
             (void *)(uintptr_t)(object_base + car_index * 0x20),
             &FT_CAR_STATE_MOTION_CAR_MESH_BUFFERS[car_index], 1,
             (unsigned short)(car_index + 100), 0, -1, 0) != 0) {
-        DebugLog(FT_CAR_STATE_MOTION_CAR_MESH_CHANGE_ERROR);
+        ft_diag_debug_log(FT_CAR_STATE_MOTION_CAR_MESH_CHANGE_ERROR);
     }
 
-    StartPositionalSound(
+    ft_sound_start_positional_sound(
         0, 2, 6, 0, 0x10000u, 0x55F0u, 0,
         (float)(long)FT_CAR_STATE_MOTION_CAR_POSITIONS[car_index].position_00,
         (float)(long)FT_CAR_STATE_MOTION_CAR_POSITIONS[car_index].position_10);

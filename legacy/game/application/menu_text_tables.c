@@ -118,26 +118,26 @@ uint8_t g_FtRendererDefaultAuxiliaryTable[256] = {
 
 /* Callbacks of src/platform/input_mode_switch.c; the last two take an
  * unsigned first parameter. */
-extern void __cdecl SetInputCounterAndRateAOnCode6(long unused, unsigned char code);
-extern void __cdecl SetInputCounterAndRateBOnCode6(long unused, unsigned char code);
-extern void __cdecl ReinitializeRuntimeSubsystemsForModeChange(long unused, unsigned char code);
-extern void __cdecl ResetInputDefaultsPreservingSelectedFieldsOnCode6(unsigned long unused, unsigned char code);
-extern void __cdecl DeleteBundledGhostFilesOnCode6(unsigned long unused, unsigned char code);
+extern void __cdecl ft_sys_set_input_counter_and_rate_a_on_code6(long unused, unsigned char code);
+extern void __cdecl ft_sys_set_input_counter_and_rate_b_on_code6(long unused, unsigned char code);
+extern void __cdecl ft_sys_reinitialize_runtime_subsystems_for_mode_change(long unused, unsigned char code);
+extern void __cdecl ft_sys_reset_input_defaults_preserving_selected_fields_on_code6(unsigned long unused, unsigned char code);
+extern void __cdecl ft_sys_delete_bundled_ghost_files_on_code6(unsigned long unused, unsigned char code);
 typedef void (__cdecl *FtMenuTransitionCallback)(long unused, unsigned char code);
 // GLOBAL: FUNWIN 0x0047DF68
 FtMenuTransitionCallback g_FtRendererDefaultTransitionCallbacks[5] = {
-    SetInputCounterAndRateAOnCode6,
-    SetInputCounterAndRateBOnCode6,
-    ReinitializeRuntimeSubsystemsForModeChange,
-    (FtMenuTransitionCallback)ResetInputDefaultsPreservingSelectedFieldsOnCode6,
-    (FtMenuTransitionCallback)DeleteBundledGhostFilesOnCode6
+    ft_sys_set_input_counter_and_rate_a_on_code6,
+    ft_sys_set_input_counter_and_rate_b_on_code6,
+    ft_sys_reinitialize_runtime_subsystems_for_mode_change,
+    (FtMenuTransitionCallback)ft_sys_reset_input_defaults_preserving_selected_fields_on_code6,
+    (FtMenuTransitionCallback)ft_sys_delete_bundled_ghost_files_on_code6
 };
 
 /* Four zero bytes referenced by no code; the object's layout holds them. */
 // GLOBAL: FUNWIN 0x0047DF7C
 int32_t g_FtObservedAbsoluteData_0047DF7C = 0;
 
-/* Cheat codes, read by ProcessKeyboardCheatCodes (0x00409ED0). */
+/* Cheat codes, read by ft_app_process_keyboard_cheat_codes (0x00409ED0). */
 // GLOBAL: FUNWIN 0x0047DF80
 FtAddress32 g_FtKeyboardCheatCodeTable[7] = {
     (FtAddress32)"BANARNE",

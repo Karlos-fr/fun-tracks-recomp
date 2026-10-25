@@ -3,8 +3,8 @@
 
 #include "simulation/car_simulation_runtime.h"
 
-void UpdateCarVerticalTransition(long car_index);
-void IntegrateCarPlanarPosition(long car_index);
-void UpdateCarPlanarResponse(int car_index);
+void ft_sim_update_car_vertical_transition(long car_index);
+void ft_sim_integrate_car_planar_position(long car_index);
+void ft_sim_update_car_planar_response(int car_index);
 
 #endif

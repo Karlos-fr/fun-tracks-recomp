@@ -5,12 +5,12 @@ typedef struct FtRendererResourcePair {
     FtAddress32 second;
 } FtRendererResourcePair;
 
-extern double ReadRendererFrameDelta(void);
-extern int32_t UpdateAndRenderScriptPlayer(void);
-extern int32_t MoveRendererSelection(int32_t direction);
-extern void SnapshotRendererState(void);
-extern int32_t ProcessSoundQueueIfEnabled(void);
-extern void InitializeStateRecordWith128ByteBuffer(void *state);
+extern double ft_app_read_renderer_frame_delta(void);
+extern int32_t ft_app_update_and_render_script_player(void);
+extern int32_t ft_app_move_renderer_selection(int32_t direction);
+extern void ft_app_snapshot_renderer_state(void);
+extern int32_t ft_app_process_sound_queue_if_enabled(void);
+extern void ft_render_initialize_state_record_with128_byte_buffer(void *state);
 
 extern FtRendererResourcePair g_FtRendererResourcePairs4C4CB0[50];
 extern FtRendererResourcePair g_FtRendererResourcePairsEnd4C4E40[1];

@@ -1,5 +1,5 @@
 /*
- * EmitActiveCarSoundAndParticleBurst (0x00443440): an original source file of its own.
+ * ft_sim_emit_active_car_sound_and_particle_burst (0x00443440): an original source file of its own.
  * Boundary with the previous file (update_active_car_sound_and_particle_effects): 2.0 at
  * 0x0047AB20 and 0x0047AAC8; 20.0 at 0x0047AB28 and 0x0047AAE0.
  * Boundary with the next file (emit_active_car_particle_effects): 1024.0 at 0x0047AB10
@@ -14,8 +14,8 @@
 /* active car sound particle burst */
 
 
-// FUNCTION: FUNWIN 0x00443440
-void EmitActiveCarSoundAndParticleBurst(void)
+/* Origine : 0x00443440 EmitActiveCarSoundAndParticleBurst. */
+void ft_sim_emit_active_car_sound_and_particle_burst(void)
 {
     FtSoundParticleCarPartial *car;
     FtSoundParticleCommandPartial *command;
@@ -25,7 +25,7 @@ void EmitActiveCarSoundAndParticleBurst(void)
 
     index = FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_ACTIVE_CAR_INDEX;
     car = &FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_CARS[index];
-    StartPositionalSound(
+    ft_sound_start_positional_sound(
         0, 3, FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_PARTICIPANT_WORDS[FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_ACTIVE_CAR_INDEX * 19] + 4,
         0, 0x10000u, 0x55F0u, 0,
         (float)(int32_t)car->sound_position_x_048,
@@ -33,11 +33,11 @@ void EmitActiveCarSoundAndParticleBurst(void)
 
     index = FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_ACTIVE_CAR_INDEX;
     car = &FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_CARS[index];
-    voice = ResolveSoundVoiceHandle(car->sound_handle_5c4);
+    voice = ft_audio_resolve_sound_voice_handle(car->sound_handle_5c4);
     if (FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_PARTICIPANT_WORDS[FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_ACTIVE_CAR_INDEX * 19] == 3 &&
             voice == 0) {
         car = &FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_CARS[FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_ACTIVE_CAR_INDEX];
-        car->sound_handle_5c4 = StartPositionalSound(
+        car->sound_handle_5c4 = ft_sound_start_positional_sound(
             0, 3, 3, 1, 0xE000u, 0, 0,
             (float)(int32_t)car->position_x_000,
             (float)(int32_t)car->position_z_010);
@@ -90,7 +90,7 @@ void EmitActiveCarSoundAndParticleBurst(void)
             (int32_t)(car->particle_axis_110 * 1024.0);
         command->field_58 = 50;
         command->field_54 = 0;
-        InsertDynamicWorldObject((const int32_t *)command);
+        ft_sim_insert_dynamic_world_object((const int32_t *)command);
         --index;
     } while (index != 0);
 }

@@ -1,11 +1,11 @@
 /* Collision object responses (0x004290A0-0x00429A31). Original file of
- * ComputeCollisionObjectContactResponse and its neighbours: no constant value
+ * ft_sim_compute_collision_object_contact_response and its neighbours: no constant value
  * repeats between them (pool 0x00479E38-0x00479E6F). Its constant pool is
  * emitted by this source alone.
- * GetFloatSign (0x00429A10, no referenced constant) joined this file on
+ * ft_sim_get_float_sign (0x00429A10, no referenced constant) joined this file on
  * 2026-10-22: it cannot share an object with the sign_math run 0x004462B0
  * (proven different files lie between). Its only caller is
- * ComputeCollisionObjectContactResponse. With the 0.0f literal written below,
+ * ft_sim_compute_collision_object_contact_response. With the 0.0f literal written below,
  * it could not open the next file (its unreferenced 0.0f would come first
  * there, the original has 50.0 at 0x00479E70). A file of its own (0.0f at
  * 0x00479E6C) stays possible: the placement is the closest one consistent
@@ -28,8 +28,8 @@ float g_FtObservedAbsoluteData_00563C0C;
 // GLOBAL: FUNWIN 0x0058A460
 float g_FtObservedAbsoluteData_0058A460;
 
-// FUNCTION: FUNWIN 0x004290A0
-void AccumulateSegmentIntersection2D(
+/* Origine : 0x004290A0 AccumulateSegmentIntersection2D. */
+void ft_sim_accumulate_segment_intersection2d(
     double first_x1,
     double first_y1,
     double first_x2,
@@ -107,8 +107,8 @@ void AccumulateSegmentIntersection2D(
     }
 }
 
-// FUNCTION: FUNWIN 0x00429280
-double ComputeWrappedClockwiseAngle(double first, double second)
+/* Origine : 0x00429280 ComputeWrappedClockwiseAngle. */
+double ft_sim_compute_wrapped_clockwise_angle(double first, double second)
 {
     double angle;
 
@@ -120,7 +120,7 @@ double ComputeWrappedClockwiseAngle(double first, double second)
     return 6.2831853071796 - angle;
 }
 
-// FUNCTION: FUNWIN 0x004292C0
+/* Origine : 0x004292C0 ComputeCollisionObjectContactResponse. */
 /*
  * Computes a collision/contact response between two object records.
  *
@@ -129,7 +129,7 @@ double ComputeWrappedClockwiseAngle(double first, double second)
  *   object_b: second collision/contact object.
  * Returns: 1 when a response is applied, 0 when the sign tests reject it.
  */
-long ComputeCollisionObjectContactResponse(
+long ft_sim_compute_collision_object_contact_response(
     FtCollisionObjectContactPartial *object_a,
     FtCollisionObjectContactPartial *object_b)
 {
@@ -180,7 +180,7 @@ long ComputeCollisionObjectContactResponse(
     sign_input_a = (float)(scratch_0c -
         (sin((double)g_FtObservedAbsoluteData_0054F90C) * delta_a));
     sign_call_value = sign_input_a;
-    sign_a = GetFloatSign(sign_call_value);
+    sign_a = ft_sim_get_float_sign(sign_call_value);
 
     /* Bloc 02: second object angle and radius preparation. */
     delta_a = (double)g_FtObservedAbsoluteData_00563C0C - object_b->coordinate_a_00;
@@ -219,7 +219,7 @@ long ComputeCollisionObjectContactResponse(
          temp_b) -
         (sin((double)g_FtObservedAbsoluteData_0054F90C) * temp_c));
     sign_call_value = sign_input_b;
-    sign_b = GetFloatSign(sign_call_value);
+    sign_b = ft_sim_get_float_sign(sign_call_value);
 
     /* Bloc 06: signs must match. */
     if (sign_a != sign_b) {
@@ -288,7 +288,7 @@ long ComputeCollisionObjectContactResponse(
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x004295E0
+/* Origine : 0x004295E0 ComputeCollisionObjectOrientationResponse. */
 /*
  * Tests segment pairs from two cyclic point lists, records accepted coordinates,
  * stores their average and writes the orientation of the farthest accepted pair.
@@ -300,7 +300,7 @@ long ComputeCollisionObjectContactResponse(
  *   second_count: number of points in second_points.
  * Returns: 1 when an orientation response is produced, otherwise 0.
  */
-int ComputeCollisionObjectOrientationResponse(
+int ft_sim_compute_collision_object_orientation_response(
     FtPoint2f *first_points,
     int first_count,
     FtPoint2f *second_points,
@@ -543,12 +543,12 @@ compute_angle:
     return 1;
 }
 
-/* Only caller: ComputeCollisionObjectContactResponse above. The comparisons
+/* Only caller: ft_sim_compute_collision_object_contact_response above. The comparisons
  * with 0.0f compile to integer tests on the float bits; the 0.0f constant the
  * compiler still emits is pooled with the one of
- * ComputeCollisionObjectOrientationResponse (0x00479E68). */
-// FUNCTION: FUNWIN 0x00429A10
-long GetFloatSign(float value)
+ * ft_sim_compute_collision_object_orientation_response (0x00479E68). */
+/* Origine : 0x00429A10 GetFloatSign. */
+long ft_sim_get_float_sign(float value)
 {
     if (value < 0.0f) {
         return -1;

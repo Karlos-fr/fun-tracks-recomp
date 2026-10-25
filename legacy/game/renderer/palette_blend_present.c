@@ -17,17 +17,17 @@
 #define FT_FRAME_HEIGHT g_FtFrameHeight
 #define FT_FRAME_BUFFER g_FtFrameBuffer
 
-// FUNCTION: FUNWIN 0x00446540
+/* Origine : 0x00446540 PresentFrameImpl. */
 /* Copy the frame to the primary surface in mode 1; otherwise copy to the
  * software surface and present it. Parameters: none. Returns: backend result.
  */
-long PresentFrameImpl(void)
+long ft_gfx_present_frame_impl(void)
 {
     long presentation_mode;
 
     presentation_mode = FT_FRAME_PRESENTATION_MODE;
     if (presentation_mode == 1) {
-        return GraphicsBackendDispatch18(
+        return ft_render_graphics_backend_dispatch18(
             FT_FRAME_BUFFER,
             FT_FRAME_WIDTH,
             0,
@@ -38,7 +38,7 @@ long PresentFrameImpl(void)
             0,
             0);
     }
-    (void)GraphicsBackendDispatch18(
+    (void)ft_render_graphics_backend_dispatch18(
         FT_FRAME_BUFFER,
         FT_FRAME_WIDTH,
         0,
@@ -48,15 +48,15 @@ long PresentFrameImpl(void)
         FT_SOFTWARE_SURFACE_STATE,
         0,
         0);
-    return GraphicsBackendDispatch20(FT_SOFTWARE_SURFACE_STATE);
+    return ft_render_graphics_backend_dispatch20(FT_SOFTWARE_SURFACE_STATE);
 }
 
-// FUNCTION: FUNWIN 0x004465B0
+/* Origine : 0x004465B0 ClampRgbPaletteDifference. */
 /* Limit each of 768 RGB bytes to threshold steps from source_a toward source_b.
  * Parameters: source palettes and destination contain 768 bytes; threshold is
  * the signed maximum difference tested by the original. Returns: nothing.
  */
-void __cdecl ClampRgbPaletteDifference(
+void __cdecl ft_gfx_clamp_rgb_palette_difference(
     const unsigned char *source_a, const unsigned char *source_b,
     unsigned char *destination, long threshold)
 {
@@ -81,12 +81,12 @@ void __cdecl ClampRgbPaletteDifference(
     } while (i < 768);
 }
 
-// FUNCTION: FUNWIN 0x00446620
+/* Origine : 0x00446620 BlendRgbPaletteBytes. */
 /* Interpolate 768 RGB bytes; factor >= 256 copies source_b.
  * Parameters: both sources and destination contain 768 bytes; factor uses
  * a scale of 256. Returns: nothing.
  */
-void __cdecl BlendRgbPaletteBytes(
+void __cdecl ft_gfx_blend_rgb_palette_bytes(
     const unsigned char *source_a, const unsigned char *source_b,
     unsigned char *destination, long factor)
 {

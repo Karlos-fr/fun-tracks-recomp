@@ -8,11 +8,11 @@
 
 typedef struct FtDisplayDimensionPair { unsigned long width; unsigned long height; } FtDisplayDimensionPair;
 /* Call addresses and stack arguments checked against the original ASM. */
-extern void InitializeInputDefaults(void);
-extern long CheckReadableFile(const char *file_name);
-extern long ReadExactFileSliceAtOffset(
+extern void ft_app_initialize_input_defaults(void);
+extern long ft_file_check_readable_file(const char *file_name);
+extern long ft_file_read_exact_file_slice_at_offset(
     const char *file_name, void *destination, unsigned long byte_count, long offset);
-extern long InitializeRendererInteractionState(void);
+extern long ft_app_initialize_renderer_interaction_state(void);
 
 
 #define g_FtTrackLabelBank5InitializedGroups g_FtObservedDataBlock_00404A40_004BFB18[0]

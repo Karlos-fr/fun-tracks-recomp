@@ -3,6 +3,6 @@
 
 #include "simulation/car_simulation_runtime.h"
 
-void UpdateActiveCarInputAndAudio(void);
+void ft_sim_update_active_car_input_and_audio(void);
 
 #endif

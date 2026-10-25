@@ -29,27 +29,27 @@ extern unsigned char * g_FtSoftwareFramebufferByOffset4BE840;
 extern unsigned short g_FtRendererSavedMode4C5334;
 
  /* 00403D10 */
-extern int __cdecl MeasureLftTextWidth(const char *text, int font); /* 00456600 */
-extern long __cdecl RenderLftText(const char *text, long font, long x, long y); /* 00456790 */
+extern int __cdecl ft_render_measure_lft_text_width(const char *text, int font); /* 00456600 */
+extern long __cdecl ft_render_lft_text(const char *text, long font, long x, long y); /* 00456790 */
 
 #include <math.h>
 #include <stdio.h>
 #include "base_types.h"
 
-extern long ConfigureSoftwareRenderTarget(unsigned long target,
+extern long ft_render_configure_software_render_target(unsigned long target,
     unsigned long width, unsigned long height, unsigned long parameter4,
     unsigned long parameter5);
 
-extern void RenderMainMenuScreen(void);
-extern void RenderRaceResults(void);
-extern void AdvanceAndSubmitSoftwareRenderFrame(void);
-extern void RenderMenuWorldObjectPreview(long object_key, long angle_delta,
+extern void ft_app_render_main_menu_screen(void);
+extern void ft_app_render_race_results(void);
+extern void ft_app_advance_and_submit_software_render_frame(void);
+extern void ft_app_render_menu_world_object_preview(long object_key, long angle_delta,
     double preview_scale, long x_offset, long y_offset);
 
-extern void ResetRegionNodeChain(void);
-extern void AppendRegionNode(int x, int logical_row, int width,
+extern void ft_gfx_reset_region_node_chain(void);
+extern void ft_gfx_append_region_node(int x, int logical_row, int width,
     int vertical_offset, int remap_mode);
-extern void RenderRegionNodeChainToBuffer(unsigned char *target_base,
+extern void ft_gfx_render_region_node_chain_to_buffer(unsigned char *target_base,
     int row_stride_bytes);
 
 extern FtAddress32 g_FtRendererSavedCurrentObject4C5320;
@@ -106,7 +106,7 @@ extern uint8_t g_FtObservedAbsoluteData_004BF550[24];
        /* 0x004010F0 */
  /* 0x00401140 */
    /* 0x00401190 */
-extern void SubmitScriptPlayerRenderPlacements(void);    /* 0x00410A30 */
+extern void ft_app_submit_script_player_render_placements(void);    /* 0x00410A30 */
 
             /* 0x00456600 */
      /* 0x00456790 */
@@ -135,7 +135,7 @@ extern void SubmitScriptPlayerRenderPlacements(void);    /* 0x00410A30 */
 #define g_FtPromptFontSlot (g_FtSystemFontHandles + 4)
 #define g_FtSystemFontHandles ((unsigned char *)&g_FtSystemFontHandles)
 #define g_FtMiniFontHandle (g_FtSystemFontHandles + 24)
-// FUNCTION: FUNWIN 0x0040B6F0
+/* Origine : 0x0040B6F0 RenderMainMenuScreen. */
 /*
  * Renders the main menu screen into the software framebuffer, including the
  * object-entry captions, animated prompt rows and option-specific text blocks.
@@ -143,7 +143,7 @@ extern void SubmitScriptPlayerRenderPlacements(void);    /* 0x00410A30 */
  * Parameters: none.
  * Returns: nothing.
  */
-void RenderMainMenuScreen(void)
+void ft_app_render_main_menu_screen(void)
 {
     /* Original ESP+18 holds the object count, then the first saved text. */
     union {
@@ -183,11 +183,11 @@ void RenderMainMenuScreen(void)
         goto finished;
     }
 
-    ConfigureSoftwareRenderTarget((*(unsigned long *)(g_FtObservedAbsoluteData_004BE8B0 + 0x8)), ((FtMenuDisplayDimensions *)g_FtDisplayDimensions)[g_FtDisplayModeIndexByOffset4BE730].width, ((FtMenuDisplayDimensions *)g_FtDisplayDimensions)[g_FtDisplayModeIndexByOffset4BE730].width, ((FtMenuDisplayDimensions *)g_FtDisplayDimensions)[g_FtDisplayModeIndexByOffset4BE730].height, 8);
+    ft_render_configure_software_render_target((*(unsigned long *)(g_FtObservedAbsoluteData_004BE8B0 + 0x8)), ((FtMenuDisplayDimensions *)g_FtDisplayDimensions)[g_FtDisplayModeIndexByOffset4BE730].width, ((FtMenuDisplayDimensions *)g_FtDisplayDimensions)[g_FtDisplayModeIndexByOffset4BE730].width, ((FtMenuDisplayDimensions *)g_FtDisplayDimensions)[g_FtDisplayModeIndexByOffset4BE730].height, 8);
     g_FtActiveColorLookupTableByOffset5C80A8 = g_FtColorLookupTableByOffset525E64;
 
     if (!((*(double *)(g_FtObservedAbsoluteData_004BE594 + 0x4)) >= 1080.0)) {
-        ResetRegionNodeChain();
+        ft_gfx_reset_region_node_chain();
         /* MSVC 4.2: order this initial store before the current-object read.
          * Later count uses stay ordinary: the original reuses incremented ECX. */
         *(long *)&row_storage.object_count = 0;
@@ -223,7 +223,7 @@ void RenderMainMenuScreen(void)
                             switch(coordinate_field){default: ;}
                             y_divisor = 19;
                             
-                            AppendRegionNode(x, (long)object_entry / y_divisor, MeasureLftTextWidth(text, FT_S32_AT((unsigned long)g_FtSystemFontHandles + table_index * 4)), (long)object_entry % y_divisor - 12, 0);
+                            ft_gfx_append_region_node(x, (long)object_entry / y_divisor, ft_render_measure_lft_text_width(text, FT_S32_AT((unsigned long)g_FtSystemFontHandles + table_index * 4)), (long)object_entry % y_divisor - 12, 0);
                         }
                     }
 
@@ -244,7 +244,7 @@ void RenderMainMenuScreen(void)
                         switch(row_y){default: ;}
                         selected_row_height = 19;
                         
-                        AppendRegionNode(object_offset, text_width / selected_row_height, MeasureLftTextWidth((const char *)(unsigned long)FT_DWORD(selected_caption, 62), FT_S32_AT((unsigned long)g_FtSystemFontHandles + table_index * 4)), text_width % selected_row_height - 12, 1);
+                        ft_gfx_append_region_node(object_offset, text_width / selected_row_height, ft_render_measure_lft_text_width((const char *)(unsigned long)FT_DWORD(selected_caption, 62), FT_S32_AT((unsigned long)g_FtSystemFontHandles + table_index * 4)), text_width % selected_row_height - 12, 1);
                     } else {
                         object_entry = FT_DWORD(object_entry, 22);
                         if (object_entry != 0) {
@@ -267,11 +267,11 @@ void RenderMainMenuScreen(void)
                             if (FT_S16_AT((unsigned long)g_FtRendererSavedMode4C5334) == 1) {
                                 long alternate_row_height;
                                 alternate_row_height = 19;
-                                AppendRegionNode(object_offset, (long)object_entry / alternate_row_height, MeasureLftTextWidth("WWW|",FT_S32_AT((unsigned long)g_FtSystemFontHandles + value * 4)), (long)object_entry % alternate_row_height - 12, 1);
+                                ft_gfx_append_region_node(object_offset, (long)object_entry / alternate_row_height, ft_render_measure_lft_text_width("WWW|",FT_S32_AT((unsigned long)g_FtSystemFontHandles + value * 4)), (long)object_entry % alternate_row_height - 12, 1);
                             } else {
                                 long regular_row_height;
                                 regular_row_height = 19;
-                                AppendRegionNode(object_offset, (long)object_entry / regular_row_height, MeasureLftTextWidth(text, FT_S32_AT((unsigned long)g_FtSystemFontHandles + value * 4)), (long)object_entry % regular_row_height - 12, 1);
+                                ft_gfx_append_region_node(object_offset, (long)object_entry / regular_row_height, ft_render_measure_lft_text_width(text, FT_S32_AT((unsigned long)g_FtSystemFontHandles + value * 4)), (long)object_entry % regular_row_height - 12, 1);
                             }
                         }
                     }
@@ -285,14 +285,14 @@ void RenderMainMenuScreen(void)
 
     /* The original truncates before signed integer division. */
     phase_index = (long)((*(double *)(g_FtObservedAbsoluteData_004BE594 + 0x4)) - 1080.0) / 168;
-    ResetRegionNodeChain();
+    ft_gfx_reset_region_node_chain();
     text_id = FT_S16_AT((unsigned long)g_FtObservedInitializedBlock_0047E4D8 + phase_index * 8);
     if (text_id >= 0) {
         base_index = FT_S32_AT((unsigned long)(g_FtObservedAbsoluteData_004BE5F4 + 24));
         base_index += base_index * 4;
         base_index += base_index * 4;
         value = (long)text_id + base_index * 2;
-        AppendRegionNode(11, 3, MeasureLftTextWidth((const char *)(unsigned long)(title_or_offset = FT_U32_AT((unsigned long)((unsigned char *)&g_FtMenuTextsByLanguage) + value * 4)), FT_S32_AT((unsigned long)g_FtPromptFontSlot)), 5, 0);
+        ft_gfx_append_region_node(11, 3, ft_render_measure_lft_text_width((const char *)(unsigned long)(title_or_offset = FT_U32_AT((unsigned long)((unsigned char *)&g_FtMenuTextsByLanguage) + value * 4)), FT_S32_AT((unsigned long)g_FtPromptFontSlot)), 5, 0);
     }
 
     row_y = 123;
@@ -303,26 +303,26 @@ void RenderMainMenuScreen(void)
         if (text_id >= 0) {
             text = (const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_FtMenuTextsByLanguage + 0x4b0)) + (long)text_id * 4);
             *(long *)(unsigned long)stored_text = (long)(unsigned long)text;
-            text_width = MeasureLftTextWidth(text, FT_S32_AT((unsigned long)g_FtSystemFontHandles + 12));
-            AppendRegionNode(283 - text_width, row_y / 19, text_width, row_y % 19 - 12, 1);
+            text_width = ft_render_measure_lft_text_width(text, FT_S32_AT((unsigned long)g_FtSystemFontHandles + 12));
+            ft_gfx_append_region_node(283 - text_width, row_y / 19, text_width, row_y % 19 - 12, 1);
         }
         row_y += 19;
         stored_text -= 4;
         table_index -= 2;
     } while (row_y != 180);
-    RenderRegionNodeChainToBuffer((*(unsigned long *)(g_FtObservedAbsoluteData_004BE8B0 + 0x8)), FT_U32_AT((unsigned long)g_FtDisplayDimensions + ((long)g_FtDisplayModeIndexByOffset4BE730) * 8));
+    ft_gfx_render_region_node_chain_to_buffer((*(unsigned long *)(g_FtObservedAbsoluteData_004BE8B0 + 0x8)), FT_U32_AT((unsigned long)g_FtDisplayDimensions + ((long)g_FtDisplayModeIndexByOffset4BE730) * 8));
 
 after_object_list:
     if (FT_S32_AT((unsigned long)(g_FtObservedAbsoluteData_004BF550 + 20)) == 0) {
         if (!((*(double *)(g_FtObservedAbsoluteData_004BE594 + 0x4)) >= 1080.0)) {
-            RenderRegionNodeChainToBuffer((*(unsigned long *)(g_FtObservedAbsoluteData_004BE8B0 + 0x8)), FT_U32_AT((unsigned long)g_FtDisplayDimensions + ((long)g_FtDisplayModeIndexByOffset4BE730) * 8));
-            SubmitScriptPlayerRenderPlacements();
+            ft_gfx_render_region_node_chain_to_buffer((*(unsigned long *)(g_FtObservedAbsoluteData_004BE8B0 + 0x8)), FT_U32_AT((unsigned long)g_FtDisplayDimensions + ((long)g_FtDisplayModeIndexByOffset4BE730) * 8));
+            ft_app_submit_script_player_render_placements();
             goto prompt_blocks;
         }
     }
     if ((*(double *)(g_FtObservedAbsoluteData_004BE594 + 0x4)) >= 1080.0) {
         if (FT_S16_AT((unsigned long)g_FtObservedInitializedBlock_0047E4D8 + phase_index * 8) >= 0) {
-            RenderLftText((const char *)(unsigned long)title_or_offset, FT_S32_AT((unsigned long)g_FtPromptFontSlot), 24, 74);
+            ft_render_lft_text((const char *)(unsigned long)title_or_offset, FT_S32_AT((unsigned long)g_FtPromptFontSlot), 24, 74);
         }
         /* The saved-row cursor reuses object_entry and the row text reuses
          * text_pointer: this keeps the original EDI/EBX/EBP/ESI allocation. */
@@ -332,48 +332,48 @@ after_object_list:
         do {
             if (FT_S16_AT(table_index) >= 0) {
                 text_pointer = *(unsigned long *)(unsigned long)object_entry;
-                text_width = MeasureLftTextWidth((const char *)text_pointer, FT_S32_AT((unsigned long)g_FtSystemFontHandles + 12));
-                RenderLftText((const char *)text_pointer, FT_S32_AT((unsigned long)g_FtSystemFontHandles + 12), 296 - text_width, row_y);
+                text_width = ft_render_measure_lft_text_width((const char *)text_pointer, FT_S32_AT((unsigned long)g_FtSystemFontHandles + 12));
+                ft_render_lft_text((const char *)text_pointer, FT_S32_AT((unsigned long)g_FtSystemFontHandles + 12), 296 - text_width, row_y);
             }
             row_y += 19;
             object_entry -= 4;
             table_index -= 2;
         } while (row_y != 180);
-        text_width = MeasureLftTextWidth((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_FtMenuTextsByLanguage + 0x4)) + FtMenuTextBaseIndex() * 8), FT_S32_AT((unsigned long)g_FtMiniFontHandle));
-        RenderLftText((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_FtMenuTextsByLanguage + 0x4)) + FtMenuTextBaseIndex() * 8), FT_S32_AT((unsigned long)g_FtMiniFontHandle), 160 - FtSignedHalf(text_width), 191);
+        text_width = ft_render_measure_lft_text_width((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_FtMenuTextsByLanguage + 0x4)) + FtMenuTextBaseIndex() * 8), FT_S32_AT((unsigned long)g_FtMiniFontHandle));
+        ft_render_lft_text((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_FtMenuTextsByLanguage + 0x4)) + FtMenuTextBaseIndex() * 8), FT_S32_AT((unsigned long)g_FtMiniFontHandle), 160 - FtSignedHalf(text_width), 191);
     }
 
 prompt_blocks:
     if (!((*(double *)(g_FtObservedAbsoluteData_004BE594 + 0x4)) >= 1080.0)) {
         if (FT_S32_AT((unsigned long)(g_FtObservedAbsoluteData_004BF550 + 20)) != 0) {
-            ResetRegionNodeChain();
-            text_width = MeasureLftTextWidth((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)&g_FtMenuTextsByLanguage) + FtMenuTextBaseIndex() * 8), FT_S32_AT((unsigned long)g_FtPromptFontSlot));
+            ft_gfx_reset_region_node_chain();
+            text_width = ft_render_measure_lft_text_width((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)&g_FtMenuTextsByLanguage) + FtMenuTextBaseIndex() * 8), FT_S32_AT((unsigned long)g_FtPromptFontSlot));
             half_width = FtSignedHalf(text_width);
-            AppendRegionNode(147 - half_width, 4, text_width, 2, 0);
-            RenderRegionNodeChainToBuffer((*(unsigned long *)(g_FtObservedAbsoluteData_004BE8B0 + 0x8)), FT_U32_AT((unsigned long)g_FtDisplayDimensions + ((long)g_FtDisplayModeIndexByOffset4BE730) * 8));
-            RenderLftText((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)&g_FtMenuTextsByLanguage) + FtMenuTextBaseIndex() * 8), FT_S32_AT((unsigned long)g_FtPromptFontSlot), 160 - half_width, 90);
+            ft_gfx_append_region_node(147 - half_width, 4, text_width, 2, 0);
+            ft_gfx_render_region_node_chain_to_buffer((*(unsigned long *)(g_FtObservedAbsoluteData_004BE8B0 + 0x8)), FT_U32_AT((unsigned long)g_FtDisplayDimensions + ((long)g_FtDisplayModeIndexByOffset4BE730) * 8));
+            ft_render_lft_text((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)&g_FtMenuTextsByLanguage) + FtMenuTextBaseIndex() * 8), FT_S32_AT((unsigned long)g_FtPromptFontSlot), 160 - half_width, 90);
         }
         if (FT_U32_AT((g_FtObservedDataBlock_00404A40_004BE768 + 64) + 24) == FT_U32_AT((unsigned long)g_FtRendererSavedCurrentObject4C5320)) {
-            ResetRegionNodeChain();
-            text_width = MeasureLftTextWidth((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_FtMenuTextsByLanguage + 0xbc)) + FtMenuTextBaseIndex() * 8), FT_S32_AT((unsigned long)g_FtSystemFontHandles + 12));
+            ft_gfx_reset_region_node_chain();
+            text_width = ft_render_measure_lft_text_width((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_FtMenuTextsByLanguage + 0xbc)) + FtMenuTextBaseIndex() * 8), FT_S32_AT((unsigned long)g_FtSystemFontHandles + 12));
             half_width = FtSignedHalf(text_width);
-            AppendRegionNode(147 - half_width, 3, text_width, 1, 1);
-            RenderRegionNodeChainToBuffer((*(unsigned long *)(g_FtObservedAbsoluteData_004BE8B0 + 0x8)), FT_U32_AT((unsigned long)g_FtDisplayDimensions + ((long)g_FtDisplayModeIndexByOffset4BE730) * 8));
-            RenderLftText((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_FtMenuTextsByLanguage + 0xbc)) + FtMenuTextBaseIndex() * 8), FT_S32_AT((unsigned long)g_FtSystemFontHandles + 12), 160 - half_width, 70);
+            ft_gfx_append_region_node(147 - half_width, 3, text_width, 1, 1);
+            ft_gfx_render_region_node_chain_to_buffer((*(unsigned long *)(g_FtObservedAbsoluteData_004BE8B0 + 0x8)), FT_U32_AT((unsigned long)g_FtDisplayDimensions + ((long)g_FtDisplayModeIndexByOffset4BE730) * 8));
+            ft_render_lft_text((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_FtMenuTextsByLanguage + 0xbc)) + FtMenuTextBaseIndex() * 8), FT_S32_AT((unsigned long)g_FtSystemFontHandles + 12), 160 - half_width, 70);
         } else if (FT_U32_AT((g_FtObservedDataBlock_00404A40_004BE768 + 64) + 28) == FT_U32_AT((unsigned long)g_FtRendererSavedCurrentObject4C5320)) {
-            ResetRegionNodeChain();
-            text_width = MeasureLftTextWidth((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_FtMenuTextsByLanguage + 0xc0)) + FtMenuTextBaseIndex() * 8), FT_S32_AT((unsigned long)g_FtSystemFontHandles + 12));
+            ft_gfx_reset_region_node_chain();
+            text_width = ft_render_measure_lft_text_width((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_FtMenuTextsByLanguage + 0xc0)) + FtMenuTextBaseIndex() * 8), FT_S32_AT((unsigned long)g_FtSystemFontHandles + 12));
             half_width = FtSignedHalf(text_width);
-            AppendRegionNode(147 - half_width, 3, text_width, 1, 1);
-            RenderRegionNodeChainToBuffer((*(unsigned long *)(g_FtObservedAbsoluteData_004BE8B0 + 0x8)), FT_U32_AT((unsigned long)g_FtDisplayDimensions + ((long)g_FtDisplayModeIndexByOffset4BE730) * 8));
-            RenderLftText((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_FtMenuTextsByLanguage + 0xc0)) + FtMenuTextBaseIndex() * 8), FT_S32_AT((unsigned long)g_FtSystemFontHandles + 12), 160 - half_width, 70);
+            ft_gfx_append_region_node(147 - half_width, 3, text_width, 1, 1);
+            ft_gfx_render_region_node_chain_to_buffer((*(unsigned long *)(g_FtObservedAbsoluteData_004BE8B0 + 0x8)), FT_U32_AT((unsigned long)g_FtDisplayDimensions + ((long)g_FtDisplayModeIndexByOffset4BE730) * 8));
+            ft_render_lft_text((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_FtMenuTextsByLanguage + 0xc0)) + FtMenuTextBaseIndex() * 8), FT_S32_AT((unsigned long)g_FtSystemFontHandles + 12), 160 - half_width, 70);
         } else if (FT_U32_AT((g_FtObservedDataBlock_00404A40_004BE768 + 64) + 32) == FT_U32_AT((unsigned long)g_FtRendererSavedCurrentObject4C5320)) {
-            ResetRegionNodeChain();
-            text_width = MeasureLftTextWidth((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_FtMenuTextsByLanguage + 0xc4)) + FtMenuTextBaseIndex() * 8), FT_S32_AT((unsigned long)g_FtSystemFontHandles + 12));
+            ft_gfx_reset_region_node_chain();
+            text_width = ft_render_measure_lft_text_width((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_FtMenuTextsByLanguage + 0xc4)) + FtMenuTextBaseIndex() * 8), FT_S32_AT((unsigned long)g_FtSystemFontHandles + 12));
             half_width = FtSignedHalf(text_width);
-            AppendRegionNode(147 - half_width, 3, text_width, 1, 1);
-            RenderRegionNodeChainToBuffer((*(unsigned long *)(g_FtObservedAbsoluteData_004BE8B0 + 0x8)), FT_U32_AT((unsigned long)g_FtDisplayDimensions + ((long)g_FtDisplayModeIndexByOffset4BE730) * 8));
-            RenderLftText((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_FtMenuTextsByLanguage + 0xc4)) + FtMenuTextBaseIndex() * 8), FT_S32_AT((unsigned long)g_FtSystemFontHandles + 12), 160 - half_width, 70);
+            ft_gfx_append_region_node(147 - half_width, 3, text_width, 1, 1);
+            ft_gfx_render_region_node_chain_to_buffer((*(unsigned long *)(g_FtObservedAbsoluteData_004BE8B0 + 0x8)), FT_U32_AT((unsigned long)g_FtDisplayDimensions + ((long)g_FtDisplayModeIndexByOffset4BE730) * 8));
+            ft_render_lft_text((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_FtMenuTextsByLanguage + 0xc4)) + FtMenuTextBaseIndex() * 8), FT_S32_AT((unsigned long)g_FtSystemFontHandles + 12), 160 - half_width, 70);
         }
         /* The menu records are read through their data block (direct loads),
          * each ordinal is used before its increment (original INC + LEA -1)
@@ -381,20 +381,20 @@ prompt_blocks:
         if (FT_U32_AT((g_FtObservedDataBlock_00404A40_004BE768 + 64) + 4) ==FT_U32_AT((unsigned long)g_FtRendererSavedCurrentObject4C5320) ||
             FT_U32_AT((g_FtObservedDataBlock_00404A40_004BE768 + 64) + 8) == FT_U32_AT((unsigned long)g_FtRendererSavedCurrentObject4C5320)) {
             ordinal = 0;
-            ResetRegionNodeChain();
+            ft_gfx_reset_region_node_chain();
             row_y = 70;
             do {
-                text_width = MeasureLftTextWidth((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_FtMenuTextsByLanguage + 0x78)) + (ordinal + FtMenuTextBaseIndex() * 2) * 4), FT_S32_AT((unsigned long)g_FtSystemFontHandles + 12));
-                AppendRegionNode(147 - FtSignedHalf(text_width), row_y / 19, text_width, row_y % 19 - 12, 1);
+                text_width = ft_render_measure_lft_text_width((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_FtMenuTextsByLanguage + 0x78)) + (ordinal + FtMenuTextBaseIndex() * 2) * 4), FT_S32_AT((unsigned long)g_FtSystemFontHandles + 12));
+                ft_gfx_append_region_node(147 - FtSignedHalf(text_width), row_y / 19, text_width, row_y % 19 - 12, 1);
                 ++ordinal;
                 row_y += 19;
             } while (row_y < 146);
-            RenderRegionNodeChainToBuffer((*(unsigned long *)(g_FtObservedAbsoluteData_004BE8B0 + 0x8)), FT_U32_AT((unsigned long)g_FtDisplayDimensions + ((long)g_FtDisplayModeIndexByOffset4BE730) * 8));
+            ft_gfx_render_region_node_chain_to_buffer((*(unsigned long *)(g_FtObservedAbsoluteData_004BE8B0 + 0x8)), FT_U32_AT((unsigned long)g_FtDisplayDimensions + ((long)g_FtDisplayModeIndexByOffset4BE730) * 8));
             ordinal = 0;
             row_y = 70;
             do {
-                text_width = MeasureLftTextWidth((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_FtMenuTextsByLanguage + 0x78)) + (ordinal + FtMenuTextBaseIndex() * 2) * 4), FT_S32_AT((unsigned long)g_FtSystemFontHandles + 12));
-                RenderLftText((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_FtMenuTextsByLanguage + 0x78)) + (ordinal + FtMenuTextBaseIndex() * 2) * 4), FT_S32_AT((unsigned long)g_FtSystemFontHandles + 12), 160 - FtSignedHalf(text_width), row_y);
+                text_width = ft_render_measure_lft_text_width((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_FtMenuTextsByLanguage + 0x78)) + (ordinal + FtMenuTextBaseIndex() * 2) * 4), FT_S32_AT((unsigned long)g_FtSystemFontHandles + 12));
+                ft_render_lft_text((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_FtMenuTextsByLanguage + 0x78)) + (ordinal + FtMenuTextBaseIndex() * 2) * 4), FT_S32_AT((unsigned long)g_FtSystemFontHandles + 12), 160 - FtSignedHalf(text_width), row_y);
                 ++ordinal;
                 row_y += 19;
             } while (row_y < 146);
@@ -402,20 +402,20 @@ prompt_blocks:
         if (FT_U32_AT((g_FtObservedDataBlock_00404A40_004BE768 + 64) + 12) == FT_U32_AT((unsigned long)g_FtRendererSavedCurrentObject4C5320) ||
             FT_U32_AT((g_FtObservedDataBlock_00404A40_004BE768 + 64) + 16) == FT_U32_AT((unsigned long)g_FtRendererSavedCurrentObject4C5320)) {
             ordinal = 0;
-            ResetRegionNodeChain();
+            ft_gfx_reset_region_node_chain();
             row_y = 70;
             do {
-                text_width = MeasureLftTextWidth((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_FtMenuTextsByLanguage + 0xa0)) + (ordinal + FtMenuTextBaseIndex() * 2) * 4), FT_S32_AT((unsigned long)g_FtSystemFontHandles + 12));
-                AppendRegionNode(147 - FtSignedHalf(text_width), row_y / 19, text_width, row_y % 19 - 12, 1);
+                text_width = ft_render_measure_lft_text_width((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_FtMenuTextsByLanguage + 0xa0)) + (ordinal + FtMenuTextBaseIndex() * 2) * 4), FT_S32_AT((unsigned long)g_FtSystemFontHandles + 12));
+                ft_gfx_append_region_node(147 - FtSignedHalf(text_width), row_y / 19, text_width, row_y % 19 - 12, 1);
                 ++ordinal;
                 row_y += 19;
             } while (row_y < 165);
-            RenderRegionNodeChainToBuffer((*(unsigned long *)(g_FtObservedAbsoluteData_004BE8B0 + 0x8)), FT_U32_AT((unsigned long)g_FtDisplayDimensions + ((long)g_FtDisplayModeIndexByOffset4BE730) * 8));
+            ft_gfx_render_region_node_chain_to_buffer((*(unsigned long *)(g_FtObservedAbsoluteData_004BE8B0 + 0x8)), FT_U32_AT((unsigned long)g_FtDisplayDimensions + ((long)g_FtDisplayModeIndexByOffset4BE730) * 8));
             ordinal = 0;
             row_y = 70;
             do {
-                text_width = MeasureLftTextWidth((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_FtMenuTextsByLanguage + 0xa0)) + (ordinal + FtMenuTextBaseIndex() * 2) * 4), FT_S32_AT((unsigned long)g_FtSystemFontHandles + 12));
-                RenderLftText((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_FtMenuTextsByLanguage + 0xa0)) + (ordinal + FtMenuTextBaseIndex() * 2) * 4), FT_S32_AT((unsigned long)g_FtSystemFontHandles + 12), 160 - FtSignedHalf(text_width), row_y);
+                text_width = ft_render_measure_lft_text_width((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_FtMenuTextsByLanguage + 0xa0)) + (ordinal + FtMenuTextBaseIndex() * 2) * 4), FT_S32_AT((unsigned long)g_FtSystemFontHandles + 12));
+                ft_render_lft_text((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)((unsigned char *)&g_FtMenuTextsByLanguage + 0xa0)) + (ordinal + FtMenuTextBaseIndex() * 2) * 4), FT_S32_AT((unsigned long)g_FtSystemFontHandles + 12), 160 - FtSignedHalf(text_width), row_y);
                 ++ordinal;
                 row_y += 19;
             } while (row_y < 165);
@@ -424,7 +424,7 @@ prompt_blocks:
 
 restore_target:
     g_FtActiveColorLookupTableByOffset5C80A8 = FT_U32_AT((unsigned long)g_FtActiveLevelShadowData);
-    ConfigureSoftwareRenderTarget(FT_U32_AT((unsigned long)g_FtSoftwareFramebufferByOffset4BE840), ((FtMenuDisplayDimensions *)g_FtDisplayDimensions)[g_FtDisplayModeIndexByOffset4BE730].width, ((FtMenuDisplayDimensions *)g_FtDisplayDimensions)[g_FtDisplayModeIndexByOffset4BE730].width, ((FtMenuDisplayDimensions *)g_FtDisplayDimensions)[g_FtDisplayModeIndexByOffset4BE730].height, 8);
+    ft_render_configure_software_render_target(FT_U32_AT((unsigned long)g_FtSoftwareFramebufferByOffset4BE840), ((FtMenuDisplayDimensions *)g_FtDisplayDimensions)[g_FtDisplayModeIndexByOffset4BE730].width, ((FtMenuDisplayDimensions *)g_FtDisplayDimensions)[g_FtDisplayModeIndexByOffset4BE730].width, ((FtMenuDisplayDimensions *)g_FtDisplayDimensions)[g_FtDisplayModeIndexByOffset4BE730].height, 8);
 finished:
     return;
 }
@@ -461,8 +461,8 @@ finished:
 extern int32_t g_FtLftFontSlotLoadedByOffset5C80B0[13093];
 extern void (__cdecl *g_FtRendererDefaultTransitionCallbacks[5])(long unused, unsigned char code);
 
-extern long RenderLftText(const char *text, long font_slot, long x, long y);
-extern char *FormatDurationForRaceResults(double elapsed_seconds);
+extern long ft_render_lft_text(const char *text, long font_slot, long x, long y);
+extern char *ft_app_format_duration_for_race_results(double elapsed_seconds);
 
 #define g_FtDisplayDimensions ((unsigned long (*)[2])&g_FtDisplayDimensions)
 #define g_FtDisplayModeIndexByOffset4BE730 (*(unsigned long *)&g_FtDisplayModeIndexByOffset4BE730)
@@ -471,7 +471,7 @@ extern char *FormatDurationForRaceResults(double elapsed_seconds);
 #define g_FtActiveColorLookupTableByOffset5C80A8 (*(unsigned long *)&g_FtActiveColorLookupTableByOffset5C80A8)
 #define g_FtActiveLevelShadowData (*(unsigned long *)&g_FtActiveLevelShadowData)
 #define g_FtBlueDarkFontHandle (*(unsigned long *)&g_FtSystemFontHandles[2])
-// FUNCTION: FUNWIN 0x0040C0B0
+/* Origine : 0x0040C0B0 RenderRaceResults. */
 /*
  * Draws the five race result ranks, names and elapsed times using the
  * selected result record set.
@@ -479,7 +479,7 @@ extern char *FormatDurationForRaceResults(double elapsed_seconds);
  * Parameters: none.
  * Returns: nothing.
  */
-void RenderRaceResults(void)
+void ft_app_render_race_results(void)
 {
     const char *rank_labels[5] = {
         "1",
@@ -500,7 +500,7 @@ void RenderRaceResults(void)
      * reads in the arguments preserves MSVC 4.2's buffer load and the
      * second text-loop preheader; separate width/height locals reorder it. */
     display_mode = g_FtDisplayModeIndexByOffset4BE730;
-    ConfigureSoftwareRenderTarget((*(unsigned long *)(g_FtObservedAbsoluteData_004BE8B0 + 0x8)),
+    ft_render_configure_software_render_target((*(unsigned long *)(g_FtObservedAbsoluteData_004BE8B0 + 0x8)),
                                   (int)g_FtDisplayDimensions[display_mode][0],
                                   (int)g_FtDisplayDimensions[display_mode][0],
                                   g_FtDisplayDimensions[(long)display_mode][1], 8);
@@ -510,53 +510,53 @@ void RenderRaceResults(void)
      * Each variant has five four-byte names followed by five doubles.
      * Keep a fresh selector and font read for each text call. */
     if ((*(uint32_t *)&g_settings_menu.records_view_kind) == 0) {
-        ResetRegionNodeChain();
+        ft_gfx_reset_region_node_chain();
         row_y = 77;
         do {
             row_height = row_y % 19 - 12;
             next_row_y = row_y + 19;
             row_number = row_y / 19;
-            AppendRegionNode(39, row_number, 15, row_height, 1);
-            AppendRegionNode(81, row_number, 45, row_height, 1);
-            AppendRegionNode(153, row_number, 102, row_height, 1);
+            ft_gfx_append_region_node(39, row_number, 15, row_height, 1);
+            ft_gfx_append_region_node(81, row_number, 45, row_height, 1);
+            ft_gfx_append_region_node(153, row_number, 102, row_height, 1);
             row_y = next_row_y;
         } while (row_y < 172);
 
-        RenderRegionNodeChainToBuffer((unsigned char *)((*(unsigned long *)(g_FtObservedAbsoluteData_004BE8B0 + 0x8))),
+        ft_gfx_render_region_node_chain_to_buffer((unsigned char *)((*(unsigned long *)(g_FtObservedAbsoluteData_004BE8B0 + 0x8))),
                                       g_FtDisplayDimensions[g_FtDisplayModeIndexByOffset4BE730][0]);
         for (row_index = 0; row_index < 5; ++row_index) {
             row_y = 77 + row_index * 19;
             ((long *)&(*(unsigned long *)((unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0 + 0x4)))[g_FtBlueDarkFontHandle * 400] = 1;
-            RenderLftText(rank_labels[row_index], g_FtBlueDarkFontHandle, 59, row_y);
-            RenderLftText(g_settings_menu.track_records[g_settings_menu.records_view_track].race.names[row_index],
+            ft_render_lft_text(rank_labels[row_index], g_FtBlueDarkFontHandle, 59, row_y);
+            ft_render_lft_text(g_settings_menu.track_records[g_settings_menu.records_view_track].race.names[row_index],
                           g_FtBlueDarkFontHandle, 116, row_y);
-            RenderLftText(FormatDurationForRaceResults(
+            ft_render_lft_text(ft_app_format_duration_for_race_results(
                               g_settings_menu.track_records[g_settings_menu.records_view_track].race.times_s[row_index]),
                           g_FtBlueDarkFontHandle, 217, row_y);
             ((long *)&(*(unsigned long *)((unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0 + 0x4)))[g_FtBlueDarkFontHandle * 400] = 0;
         }
     } else {
-        ResetRegionNodeChain();
+        ft_gfx_reset_region_node_chain();
         row_y = 77;
         do {
             row_height = row_y % 19 - 12;
             next_row_y = row_y + 19;
             row_number = row_y / 19;
-            AppendRegionNode(39, row_number, 15, row_height, 1);
-            AppendRegionNode(81, row_number, 45, row_height, 1);
-            AppendRegionNode(153, row_number, 102, row_height, 1);
+            ft_gfx_append_region_node(39, row_number, 15, row_height, 1);
+            ft_gfx_append_region_node(81, row_number, 45, row_height, 1);
+            ft_gfx_append_region_node(153, row_number, 102, row_height, 1);
             row_y = next_row_y;
         } while (row_y < 172);
 
-        RenderRegionNodeChainToBuffer((unsigned char *)((*(unsigned long *)(g_FtObservedAbsoluteData_004BE8B0 + 0x8))),
+        ft_gfx_render_region_node_chain_to_buffer((unsigned char *)((*(unsigned long *)(g_FtObservedAbsoluteData_004BE8B0 + 0x8))),
                                       g_FtDisplayDimensions[g_FtDisplayModeIndexByOffset4BE730][0]);
         for (row_index = 0; row_index < 5; ++row_index) {
             row_y = 77 + row_index * 19;
             ((long *)&(*(unsigned long *)((unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0 + 0x4)))[g_FtBlueDarkFontHandle * 400] = 1;
-            RenderLftText(rank_labels[row_index], g_FtBlueDarkFontHandle, 59, row_y);
-            RenderLftText(g_settings_menu.track_records[g_settings_menu.records_view_track].lap.names[row_index],
+            ft_render_lft_text(rank_labels[row_index], g_FtBlueDarkFontHandle, 59, row_y);
+            ft_render_lft_text(g_settings_menu.track_records[g_settings_menu.records_view_track].lap.names[row_index],
                           g_FtBlueDarkFontHandle, 116, row_y);
-            RenderLftText(FormatDurationForRaceResults(
+            ft_render_lft_text(ft_app_format_duration_for_race_results(
                               g_settings_menu.track_records[g_settings_menu.records_view_track].lap.times_s[row_index]),
                           g_FtBlueDarkFontHandle, 217, row_y);
             ((long *)&(*(unsigned long *)((unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0 + 0x4)))[g_FtBlueDarkFontHandle * 400] = 0;
@@ -565,7 +565,7 @@ void RenderRaceResults(void)
 
     g_FtActiveColorLookupTableByOffset5C80A8 = g_FtActiveLevelShadowData;
     display_mode = g_FtDisplayModeIndexByOffset4BE730;
-    ConfigureSoftwareRenderTarget(g_FtSoftwareFramebufferByOffset4BE840,
+    ft_render_configure_software_render_target(g_FtSoftwareFramebufferByOffset4BE840,
                                   g_FtDisplayDimensions[display_mode][0],
                                   g_FtDisplayDimensions[display_mode][0],
                                   g_FtDisplayDimensions[(long)display_mode][1], 8);
@@ -583,8 +583,8 @@ extern int sprintf(char *destination, const char *format, ...);
 
 extern char g_FtRaceResultTimeTextBuffer[32];
 #define FT_RACE_RESULT_TIME_TEXT_BUFFER g_FtRaceResultTimeTextBuffer
-// FUNCTION: FUNWIN 0x0040C3F0
-char *FormatDurationForRaceResults(double elapsed_seconds)
+/* Origine : 0x0040C3F0 FormatDurationForRaceResults. */
+char *ft_app_format_duration_for_race_results(double elapsed_seconds)
 {
     int32_t minutes;
     int32_t whole_seconds;
@@ -624,12 +624,12 @@ char *FormatDurationForRaceResults(double elapsed_seconds)
 
 /* This existing declaration order preserves the preview's final SIB byte. */
 extern FtAddress32 g_FtMenuWorldObjectRecords;
-extern void RenderCurrentWorldScene(void);
+extern void ft_scene_render_current_world_scene(void);
 
 extern FtAddress32 g_FtWorldRecordPoolBase;
 
 
-extern long MoveWorldObject(void *object_record);
+extern long ft_scene_move_world_object(void *object_record);
 
 extern FtAddress32 g_FtMainRenderStateAddress;
 
@@ -645,7 +645,7 @@ extern FtAddress32 g_FtWorldDwordPool1500;
 #define g_FtSoftwareFramebufferByOffset4BE840 (*(FtAddress32 *)&g_FtSoftwareFramebufferByOffset4BE840)
 #define g_FtDisplayModeIndexByOffset4BE730 (*(unsigned long *)&g_FtDisplayModeIndexByOffset4BE730)
 #define g_FtObservedAbsoluteData_004BE5F4 ((unsigned char *)&g_FtObservedAbsoluteData_004BE5F4)
-// FUNCTION: FUNWIN 0x0040C470
+/* Origine : 0x0040C470 RenderMenuWorldObjectPreview. */
 /*
  * Selects a menu world-object slot, prepares a centered software-render
  * viewport, updates the preview object transform and submits one render pass.
@@ -658,7 +658,7 @@ extern FtAddress32 g_FtWorldDwordPool1500;
  *   y_offset: framebuffer row multiplier before centering.
  * Returns: nothing.
  */
-void RenderMenuWorldObjectPreview(
+void ft_app_render_menu_world_object_preview(
     long object_key,
     long angle_delta,
     double preview_scale,
@@ -733,12 +733,12 @@ void RenderMenuWorldObjectPreview(
         *(long *)(uintptr_t)(object_records + object_offset + 20) -= 3600;
     }
 
-    MoveWorldObject((void *)(uintptr_t)(g_FtMenuWorldObjectRecords + object_offset));
+    ft_scene_move_world_object((void *)(uintptr_t)(g_FtMenuWorldObjectRecords + object_offset));
     *(FtAddress32 *)(uintptr_t)g_FtWorldDwordPool1500 =
         *(FtAddress32 *)(uintptr_t)(g_FtMenuWorldObjectRecords + object_offset);
     *(long *)(uintptr_t)(g_FtMainRenderStateAddress + 96) = 1;
     g_FtSoftwareRasterizerCoordinateLimit = 76800;
-    RenderCurrentWorldScene();
+    ft_scene_render_current_world_scene();
     SubmitSoftwareRenderState40C5F0((FtAddress32 *)FT_SOFTWARE_RENDER_STATE);
 }
 
@@ -780,7 +780,7 @@ int SubmitSoftwareRenderState40C5F0(FtAddress32 *state)
  */
 #include "reconstruction/absolute_symbols.h"
 
-extern FtAddress32 BuildSoftwareRenderCommandStreamByIndex(
+extern FtAddress32 ft_app_build_software_render_command_stream_by_index(
     int32_t command_index);
 
 extern uint32_t g_FtDisplayModeIndexByOffset4BE730;
@@ -808,11 +808,11 @@ extern FtAddress32 g_FtSoftwareRenderSharedWorkspace;
     g_FtRenderSequenceRecordTableByteSize
 #define FT_RENDER_SHARED_WORKSPACE \
     (*(FtAddress32 *)&g_FtSoftwareRenderSharedWorkspace)
-// FUNCTION: FUNWIN 0x0040C610
+/* Origine : 0x0040C610 AdvanceAndSubmitSoftwareRenderFrame. */
 /* Advance one frame, wrap the sequence, then submit the viewport and buffers.
  * Parameters: none. Returns: nothing.
  */
-void AdvanceAndSubmitSoftwareRenderFrame(void)
+void ft_app_advance_and_submit_software_render_frame(void)
 {
     long *record_table;
     long *record;
@@ -843,7 +843,7 @@ void AdvanceAndSubmitSoftwareRenderFrame(void)
     }
 
     FT_SOFTWARE_RENDER_STATE->command_stream =
-        BuildSoftwareRenderCommandStreamByIndex(command_index);
+        ft_app_build_software_render_command_stream_by_index(command_index);
     /* Preserve the workspace read after the command/shadow stores. */
     workspace = *(FtAddress32 *)&FT_RENDER_SHARED_WORKSPACE;
     FT_SOFTWARE_RENDER_STATE->workspace_a = workspace;
@@ -880,7 +880,7 @@ void AdvanceAndSubmitSoftwareRenderFrame(void)
 #undef g_FtDisplayDimensions
 
 
-// FUNCTION: FUNWIN 0x0040C6E0
+/* Origine : 0x0040C6E0 InitializeInputDefaults. */
 /*
  * Remet les réglages des menus (g_settings_menu) à leurs valeurs par défaut : options, voitures,
  * noms PL1 et PL2, touches des deux joueurs, langue française.
@@ -888,7 +888,7 @@ void AdvanceAndSubmitSoftwareRenderFrame(void)
  * Parameters: none.
  * Returns: nothing.
  */
-void InitializeInputDefaults(void)
+void ft_app_initialize_input_defaults(void)
 {
     long index;
     g_settings_menu.version = 31;

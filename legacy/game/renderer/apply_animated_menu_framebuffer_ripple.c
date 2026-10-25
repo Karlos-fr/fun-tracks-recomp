@@ -30,12 +30,12 @@ extern FtAddress32 g_FtSoftwareFramebufferByOffset4BE840;
 extern FtAddress32 g_FtByteBandLookupBase;
 extern FtAddress32 g_FtActiveLevelShadowData;
 
-// FUNCTION: FUNWIN 0x00404360
+/* Origine : 0x00404360 DrawTimedTextMessages. */
 /*
  * Decrement active message countdowns and draw their text on 16-pixel rows.
  * Parameters: none. Returns: nothing.
  */
-void DrawTimedTextMessages(void)
+void ft_gfx_draw_timed_text_messages(void)
 {
     /* This declaration order preserves MSVC 4.2's ESI/EDI/EBX allocation. */
     double *countdown;
@@ -51,7 +51,7 @@ void DrawTimedTextMessages(void)
             if (*countdown < 0.0) {
                 *countdown = 0.0;
             }
-            RenderLftText(text, FT_RED_DARK_FONT_HANDLE, 0, y);
+            ft_render_lft_text(text, FT_RED_DARK_FONT_HANDLE, 0, y);
         }
         text += 256;
         y += 16;
@@ -59,10 +59,10 @@ void DrawTimedTextMessages(void)
     } while ((const char *)countdown < FT_TIMED_TEXT_END);
 }
 
-// FUNCTION: FUNWIN 0x004043D0
+/* Origine : 0x004043D0 ApplyAnimatedMenuFramebufferRipple. */
 /* Remap framebuffer pixels through an animated elliptical lookup band.
  * radius: effect radius before display-width scaling. Returns nothing. */
-void ApplyAnimatedMenuFramebufferRipple(double radius)
+void ft_gfx_apply_animated_menu_framebuffer_ripple(double radius)
 {
     long row;
     long height;

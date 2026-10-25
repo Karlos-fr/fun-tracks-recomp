@@ -4,12 +4,12 @@
 #include "base_types.h"
 #include "math/game_math.h"
 
-void DrawTrackLoadingScreen(void);
-void UpdateLoadingProgress(long progress);
-void InitializeRaceSessionMemoryAndLoadLevel(void);
-void InitializeWorldAssetsWithProgress(void);
-void LoadLevelSurface(void);
-int LoadLevelDataBundle(void);
+void ft_app_draw_track_loading_screen(void);
+void ft_app_update_loading_progress(long progress);
+void ft_app_initialize_race_session_memory_and_load_level(void);
+void ft_app_initialize_world_assets_with_progress(void);
+void ft_app_load_level_surface(void);
+int ft_app_load_level_data_bundle(void);
 
 /* Existing storage owners remain separate until their layouts are proven. */
 extern FtAddress32 g_FtCarStateBase;
@@ -36,12 +36,12 @@ extern FtAddress32 g_FtLevelShadowData;
 #define FUNTRACKS_RACE_LOADING_CONFIGURATION_H
 extern int open(const char *path, int flags);
 extern int close(int handle);
-extern long GetFileSizeByPath(const char *path);
-extern int ReadExactFileSliceAtOffset(
+extern long ft_file_get_file_size_by_path(const char *path);
+extern int ft_file_read_exact_file_slice_at_offset(
     const char *path, void *destination, unsigned long count, long offset);
-extern void DebugLog(const char *format, ...);
+extern void ft_diag_debug_log(const char *format, ...);
 extern void _exit(int status);
-extern void SetSelectedTrackAssetNames(void);
+extern void ft_app_set_selected_track_asset_names(void);
 extern int sprintf(char *destination, const char *format, ...);
 
 extern char *g_FtObservedPointer_00494AB8;
@@ -87,7 +87,7 @@ typedef struct FtRaceParticipantRecord {
 } FtRaceParticipantRecord;
 
 
-void LoadSelectedTrackConfiguration(void);
+void ft_app_load_selected_track_configuration(void);
 
 #endif
 #endif
@@ -128,7 +128,7 @@ extern int32_t g_FtVehicleSetupValueTable[44];
 extern int32_t g_FtVehicleSetupLookupTable[11];
 extern int32_t g_FtOpponentConfigurationIndex;
 
-void ConfigureRaceParticipantVehicles(void);
+void ft_app_configure_race_participant_vehicles(void);
 
 #endif
 #endif
@@ -141,7 +141,7 @@ extern int32_t g_FtSelectedTrackIndex;
 extern char g_FtTrackLevelName[12];
 extern char g_FtTrackDirectoryPrefix[64];
 
-void SetSelectedTrackAssetNames(void);
+void ft_app_set_selected_track_asset_names(void);
 
 #endif
 #endif

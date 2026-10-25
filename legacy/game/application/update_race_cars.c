@@ -1,7 +1,7 @@
 #define FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS
-/* UpdateRaceCars (0x00422680). Original file: pool 0x00479A50-0x00479B17;
- * EmitCarRecoverySoundAndParticles repeats 5 (0x00479AE0 here, 0x00479B58
- * there), and HandleRaceElimination, which repeats its unreferenced 0.0 and
+/* ft_app_update_race_cars (0x00422680). Original file: pool 0x00479A50-0x00479B17;
+ * ft_app_emit_car_recovery_sound_and_particles repeats 5 (0x00479AE0 here, 0x00479B58
+ * there), and ft_app_handle_race_elimination, which repeats its unreferenced 0.0 and
  * 1.0 (0x00479B18, 0x00479B28), was a file of its own.
  */
 #include "application/update_race_cars.h"
@@ -22,7 +22,7 @@
 #define FT_L(ptr, off) (*(long *)(void *)((ptr) + (off)))
 #define FT_D(ptr, off) (*(double *)(void *)((ptr) + (off)))
 
-// FUNCTION: FUNWIN 0x00422680
+/* Origine : 0x00422680 UpdateRaceCars. */
 /*
  * Updates all race cars while the fixed-step accumulator is above threshold.
  *
@@ -30,7 +30,7 @@
  *   delta: frame delta to accumulate.
  * Returns: nothing.
  */
-void UpdateRaceCars(double delta)
+void ft_app_update_race_cars(double delta)
 {
     /* Local order and adjacent read-only captures retain closer MSVC scheduling. */
     unsigned char *car;
@@ -76,9 +76,9 @@ void UpdateRaceCars(double delta)
                     participant_type = FT_L(FT_PARTICIPANT_BASE, participant_offset + 4);
                     if ((participant_type == 2 && car_offset != 0) ||
                             (participant_type == 1 && g_FtRaceModeByOffset552F10 == 4)) {
-                        ChangeCarMeshForState(car_index, FT_L(car, 0x4844));
+                        ft_sim_change_car_mesh_for_state(car_index, FT_L(car, 0x4844));
                     } else {
-                        UpdateCarRaceState(car_index);
+                        ft_sim_update_car_race_state(car_index);
                     }
 
                     car = FT_CAR_BASE + car_offset;
@@ -86,7 +86,7 @@ void UpdateRaceCars(double delta)
                         if (FT_L(car, 0x278) == 1) {
                             sound_value = (long)(fabs(FT_D(car, 0x20) * 8192.0) + 4096.0);
                             if (sound_value > FT_SOUND_ARG_LIMIT) sound_value = FT_SOUND_ARG_LIMIT;
-                            StartPositionalSound(0, 2, 9, 0, sound_value, 0x55f0, 0, (float)(long)FT_D(car, 0), (float)(long)FT_D(car, 0x10));
+                            ft_sound_start_positional_sound(0, 2, 9, 0, sound_value, 0x55f0, 0, (float)(long)FT_D(car, 0), (float)(long)FT_D(car, 0x10));
                         }
                         car = FT_CAR_BASE + car_offset;
                         FT_L(car, 0x278)++;
@@ -116,14 +116,14 @@ void UpdateRaceCars(double delta)
                     if ((participant_type == 2 && car_offset != 0) ||
                             (participant_type == 1 && g_FtRaceModeByOffset552F10 == 4)) {
                         if (FT_L(car, 0x528) == 0) {
-                            IntegrateCarPlanarPosition(car_index);
-                            UpdateCarVerticalTransition(car_index);
+                            ft_sim_integrate_car_planar_position(car_index);
+                            ft_sim_update_car_vertical_transition(car_index);
                         }
                     } else {
-                        UpdateCarPlanarMotion(body, FT_L(car, 0x270), collision_scale);
-                        EmitCarRecoverySoundAndParticles(car_index);
+                        ft_sim_update_car_planar_motion(body, FT_L(car, 0x270), collision_scale);
+                        ft_app_emit_car_recovery_sound_and_particles(car_index);
                         if (g_FtRaceModeByOffset552F10 != 2) {
-                            UpdateCarPlanarResponse(car_index);
+                            ft_sim_update_car_planar_response(car_index);
                         }
                     }
 
@@ -131,7 +131,7 @@ void UpdateRaceCars(double delta)
                     if (FT_D(car, 0x120) + 30.0 < FT_D(car, 8)) {
                         FT_L(car, 0x270) = 1;
                     }
-                    TransformCarPlanarPoints(FT_BODY_BASE + body_offset, FT_D(FT_CAR_BASE + car_offset, 0x5cc));
+                    ft_sim_transform_car_planar_points(FT_BODY_BASE + body_offset, FT_D(FT_CAR_BASE + car_offset, 0x5cc));
                 }
 
                 body_offset += FT_BODY_STRIDE;
@@ -141,9 +141,9 @@ void UpdateRaceCars(double delta)
             } while (g_FtActiveCarCount > car_index);
         }
 
-        UpdateRaceParticipantRankings();
+        ft_app_update_race_participant_rankings();
         if (g_FtCdTrackSelectionByOffset527F6C == 3) {
-            HandleRaceElimination();
+            ft_app_handle_race_elimination();
         }
 
         car_offset = 0;
@@ -192,7 +192,7 @@ void UpdateRaceCars(double delta)
                                         car = FT_CAR_BASE + car_offset;
                                         FT_L(car, 0x560) = 1;
                                     }
-                                    RebuildCarMesh(car_index);
+                                    ft_sim_rebuild_car_mesh(car_index);
                                 } else {
                                     FT_L(other_car, 0x558) = 1;
                                     other_car = FT_CAR_BASE + other_car_offset;
@@ -202,21 +202,21 @@ void UpdateRaceCars(double delta)
                                         other_car = FT_CAR_BASE + other_car_offset;
                                         FT_L(other_car, 0x560) = 1;
                                     }
-                                    RebuildCarMesh(other_index);
+                                    ft_sim_rebuild_car_mesh(other_index);
                                 }
                             }
-                            if (UpdateScriptPlayerObjectTransforms(FT_BODY_BASE + body_offset,
+                            if (ft_app_update_script_player_object_transforms(FT_BODY_BASE + body_offset,
                                               FT_BODY_BASE + other_body_offset) == 1) {
                                 if ((FT_D(FT_BODY_BASE, body_offset + 0x1b8) +
                                         FT_D(FT_BODY_BASE, other_body_offset + 0x1b8)) *
                                         0.5 > 15.0) {
-                                    EmitCarImpactSoundAndParticles(car_index, other_index);
+                                    ft_sim_emit_car_impact_sound_and_particles(car_index, other_index);
                                 }
                                 sound_value = (long)fabs((FT_D(FT_BODY_BASE, body_offset + 0x1b8) +
                                      FT_D(FT_BODY_BASE, other_body_offset + 0x1b8)) * 400.0);
                                 if (sound_value > FT_SOUND_ARG_LIMIT) sound_value = FT_SOUND_ARG_LIMIT;
                                 car = FT_CAR_BASE + car_offset;
-                                StartPositionalSound(0, 2, 3, 0, sound_value, 0x55f0, 0, (float)(long)FT_D(car, 0), (float)(long)FT_D(car, 0x10));
+                                ft_sound_start_positional_sound(0, 2, 3, 0, sound_value, 0x55f0, 0, (float)(long)FT_D(car, 0), (float)(long)FT_D(car, 0x10));
                             }
                         }
                     }
@@ -278,11 +278,11 @@ void UpdateRaceCars(double delta)
                     FT_L(g_FtWorldRendererState, 0x80) = FT_L(FT_DATA_563DB8, auxiliary_offset + 0x58);
                     FT_L(g_FtWorldRendererState, 0x84) = FT_L(FT_DATA_563DB8, auxiliary_offset + 0x5c);
                     FT_L(g_FtWorldRendererState, 0x88) = (long)FT_D(FT_DATA_563DB8, auxiliary_offset + 0x60);
-                    CollectNearbyWorldSpatialObjects();
+                    ft_scene_collect_nearby_world_spatial_objects();
                     car = FT_CAR_BASE + car_offset;
                     if (fabs(FT_D(car, 0) - FT_D(car, 0x4834)) > 150.0 ||
                             fabs(FT_D(car, 0x10) - FT_D(car, 0x483c)) > 150.0) {
-                        transient_value = CollectNearbyTrackCollisionGeometry((long)(car + 0x9b0),
+                        transient_value = ft_sim_collect_nearby_track_collision_geometry((long)(car + 0x9b0),
                                                         (long)FT_D(car, 0),
                                                         (long)FT_D(car, 8),
                                                         (long)FT_D(car, 0x10),
@@ -301,14 +301,14 @@ void UpdateRaceCars(double delta)
                 }
                 car = FT_CAR_BASE + car_offset;
                 if (FT_L(car, 0x35c) == 0) {
-                    UpdateScriptPlayerAnimation(FT_BODY_BASE + body_offset, car + 0x9b0,
+                    ft_app_update_script_player_animation(FT_BODY_BASE + body_offset, car + 0x9b0,
                                  transient_value);
                 }
                 if (FT_D(FT_BODY_BASE, body_offset + 0x1b8) > 5.0) {
                     sound_value = (long)((FT_D(FT_BODY_BASE, body_offset + 0x1b8) - 5.0) * 2500.0);
                     if (sound_value > FT_SOUND_ARG_LIMIT) sound_value = FT_SOUND_ARG_LIMIT;
                     car = FT_CAR_BASE + car_offset;
-                    StartPositionalSound(0, 2, 3, 0, sound_value, 0x55f0, 0, (float)(long)FT_D(car, 0), (float)(long)FT_D(car, 0x10));
+                    ft_sound_start_positional_sound(0, 2, 3, 0, sound_value, 0x55f0, 0, (float)(long)FT_D(car, 0), (float)(long)FT_D(car, 0x10));
                 }
                 body = FT_BODY_BASE + body_offset;
                 FT_L(body, 0x1b8) = 0;
@@ -421,14 +421,14 @@ void UpdateRaceCars(double delta)
                         if ((FT_L(FT_PARTICIPANT_BASE, participant_offset + 0x0c) == 1 &&
                                 FT_L(FT_CAR_BASE + car_offset, 0x27c) != 0) ||
                                 FT_L(FT_CAR_BASE + car_offset, 0x604) == 1) {
-                            UpdateCarDirectionState(car_index);
+                            ft_sim_update_car_direction_state(car_index);
                         }
                         if ((*(long *)(void *)g_FtObservedAbsoluteData_00563D44) != car_index ||
                                 (g_FtRaceControlTimeValueByOffset552E48 >= 0.0 &&
                                  g_FtRaceControlTimeValueByOffset552E48 <= 170.0)) {
-                            UpdateActiveCarSimulation(0x1f02, 0, 0, 0);
+                            ft_sim_update_active_car_simulation(0x1f02, 0, 0, 0);
                         } else {
-                            UpdateCarTrackInteraction((char)car_index);
+                            ft_sim_update_car_track_interaction((char)car_index);
                         }
                     }
                 }
@@ -448,7 +448,7 @@ void UpdateRaceCars(double delta)
         if (g_FtCdTrackSelectionByOffset527F6C == 2 &&
                 g_FtRaceControlTimeValueByOffset552E48 == (-1.0) &&
                 g_FtGhostRecordingBufferFull == 0) {
-            RecordActiveCarGhostFrame();
+            ft_app_record_active_car_ghost_frame();
         }
         (*(double *)(void *)g_FtObservedAbsoluteData_0054F948) -= 0.5;
         (*(long *)(void *)g_FtObservedAbsoluteData_005531B8) ^= 1;

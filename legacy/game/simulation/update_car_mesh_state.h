@@ -3,6 +3,6 @@
 
 #include "simulation/car_simulation_runtime.h"
 
-void UpdateCarMeshState(void);
+void ft_sim_update_car_mesh_state(void);
 
 #endif

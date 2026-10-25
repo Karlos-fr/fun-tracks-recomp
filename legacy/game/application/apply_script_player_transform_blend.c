@@ -9,11 +9,11 @@
  * Probable original compilation unit: 0x0040EB60-0x0040F8A0
  */
 
-// FUNCTION: FUNWIN 0x0040EB60
+/* Origine : 0x0040EB60 ApplyScriptPlayerTransformBlend. */
 /* Two packed records and three doubles, as passed by 0040EF90. The field
  * meanings remain partial; every double offset and expression follows ASM.
  * Keep the two sign calls for each step and the original product grouping. */
-long ApplyScriptPlayerTransformBlend(
+long ft_app_apply_script_player_transform_blend(
     unsigned char *first_record,
     unsigned char *second_record,
     double target_x,
@@ -56,7 +56,7 @@ long ApplyScriptPlayerTransformBlend(
     first_distance = sqrt(delta_x * delta_x + delta_z * delta_z);
     blend_cos = cos(blend_angle);
     blend_sin = sin(blend_angle);
-    first_gate = CompareDoubleToZero(delta_z * blend_cos - delta_x * blend_sin);
+    first_gate = ft_sim_compare_double_to_zero(delta_z * blend_cos - delta_x * blend_sin);
 
     delta_x = target_x - FT_DOUBLE_AT(second_record, 104);
     delta_z = target_z - FT_DOUBLE_AT(second_record, 112);
@@ -79,7 +79,7 @@ long ApplyScriptPlayerTransformBlend(
     projected_second_z = second_cos * FT_DOUBLE_AT(second_record, 48) * second_distance +
         FT_DOUBLE_AT(second_record, 128);
     impulse = (projected_first_x - projected_second_x) * blend_sin;
-    if (CompareDoubleToZero((projected_first_z - projected_second_z) * blend_cos - impulse) != first_gate) {
+    if (ft_sim_compare_double_to_zero((projected_first_z - projected_second_z) * blend_cos - impulse) != first_gate) {
         return 0;
     }
 
@@ -108,16 +108,16 @@ long ApplyScriptPlayerTransformBlend(
     FT_DOUBLE_AT(first_record, 48) += first_step * first_correction;
     FT_DOUBLE_AT(first_record, 120) -= first_step * blend_sin;
     FT_DOUBLE_AT(first_record, 128) += first_step * blend_cos;
-    quantized = CompareDoubleToZero(first_step);
+    quantized = ft_sim_compare_double_to_zero(first_step);
     FT_DOUBLE_AT(first_record, 104) += ((double)quantized * blend_sin) * -0.25;
-    quantized = CompareDoubleToZero(first_step);
+    quantized = ft_sim_compare_double_to_zero(first_step);
     FT_DOUBLE_AT(first_record, 112) += ((double)quantized * blend_cos) * 0.25;
     FT_DOUBLE_AT(second_record, 48) -= delta_z * second_correction;
     FT_DOUBLE_AT(second_record, 120) += blend_sin * delta_z;
     FT_DOUBLE_AT(second_record, 128) -= delta_z * blend_cos;
-    quantized = CompareDoubleToZero(delta_z);
+    quantized = ft_sim_compare_double_to_zero(delta_z);
     FT_DOUBLE_AT(second_record, 104) += ((double)quantized * blend_sin) * 0.25;
-    quantized = CompareDoubleToZero(delta_z);
+    quantized = ft_sim_compare_double_to_zero(delta_z);
     FT_DOUBLE_AT(second_record, 112) += ((double)quantized * blend_cos) * -0.25;
     return 1;
 }

@@ -32,13 +32,13 @@ extern double g_FtFrameDeltaTime;
 extern uint8_t g_FtObservedAbsoluteData_004BEB48[4];
 extern uint8_t g_FtObservedAbsoluteData_004BF550[24];
 
-void InitializeMenuSceneResources(void);
-int InitializeSoftwareRasterizer(
+void ft_gfx_initialize_menu_scene_resources(void);
+int ft_gfx_initialize_software_rasterizer(
     unsigned long width,
     unsigned long height,
     FtAddress32 context);
-long UpdateFrontendSequenceFrame(void);
-int ShutdownGameRuntimeResources(void);
-void NoOpAfterDirectInputPoll(void);
+long ft_gfx_update_frontend_sequence_frame(void);
+int ft_gfx_shutdown_game_runtime_resources(void);
+void ft_gfx_no_op_after_direct_input_poll(void);
 
 #endif /* FUNTRACKS_RENDERER_UPDATE_FRONTEND_SEQUENCE_FRAME_H */

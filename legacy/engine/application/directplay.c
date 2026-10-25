@@ -81,14 +81,14 @@ uint8_t g_FtObservedAbsoluteData_0050F938[80];
 FtAddress32 g_FtObservedAbsoluteData_0050F9E8;
 
 
-// FUNCTION: FUNWIN 0x00459E70
+/* Origine : 0x00459E70 InitializeDirectPlayStateAndOpenConfigurationDialog. */
 /*
  * Initialise les listes de joueurs et ouvre le dialogue de configuration.
  *
  * Parameters: none.
  * Returns: 1.
  */
-long InitializeDirectPlayStateAndOpenConfigurationDialog(void)
+long ft_net_initialize_direct_play_state_and_open_configuration_dialog(void)
 {
     long offset;
 
@@ -125,14 +125,14 @@ long InitializeDirectPlayStateAndOpenConfigurationDialog(void)
         g_FtApplicationInstanceHandle,
         (const char *)102,
         0,
-        DirectPlayConfigurationDialogProcedure,
+        ft_net_direct_play_configuration_dialog_procedure,
         g_FtApplicationInstanceHandle);
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x00459F40
+/* Origine : 0x00459F40 ShutdownDirectPlaySession. */
 /* Close modes 3/4 and clear session state. Parameters: none. Returns: 1. */
-long ShutdownDirectPlaySession(void)
+long ft_net_shutdown_direct_play_session(void)
 {
     if (g_FtDirectPlayInterface != 0) {
         if (g_FtNetworkModeByOffset50F9E4 == 3 || g_FtNetworkModeByOffset50F9E4 == 4) {
@@ -151,7 +151,7 @@ long ShutdownDirectPlaySession(void)
 }
 
 
-// FUNCTION: FUNWIN 0x00459FB0
+/* Origine : 0x00459FB0 RefreshDirectPlayPlayerList. */
 /*
  * Re-enumerates DirectPlay players, merges new enumerated players into the
  * active list, then refreshes capability fields for each active player.
@@ -160,7 +160,7 @@ long ShutdownDirectPlaySession(void)
  * Returns: one on success, or a DirectPlay-style error code from the observed
  *          failure branches.
  */
-long RefreshDirectPlayPlayerList(void)
+long ft_net_refresh_direct_play_player_list(void)
 {
     unsigned char *enumerated_name;
     unsigned long caps[10];
@@ -195,7 +195,7 @@ long RefreshDirectPlayPlayerList(void)
     result = ((FtDirectPlayInterface *)g_FtDirectPlayInterface)->vtable->enum_players(
         ((FtDirectPlayInterface *)g_FtDirectPlayInterface),
         0,
-        (void *)EnumerateDirectPlayPlayerCallback,
+        (void *)ft_net_enumerate_direct_play_player_callback,
         (void *)&enum_context,
         16);
     if (result != 0) {
@@ -312,7 +312,7 @@ long ReturnTwoByOffset45A260(void)
 }
 
 
-// FUNCTION: FUNWIN 0x0045A270
+/* Origine : 0x0045A270 SendDirectPlayMessage. */
 /*
  * Envoie un message au joueur selectionne ou a tous les joueurs.
  *
@@ -321,7 +321,7 @@ long ReturnTwoByOffset45A260(void)
  *   message_size: taille du message en octets.
  * Returns: 1 en cas de succes, ou code resultat traduit.
  */
-long SendDirectPlayMessage(
+long ft_net_send_direct_play_message(
     long destination_player_index,
     const void *message_buffer,
     unsigned long message_size)
@@ -369,14 +369,14 @@ long SendDirectPlayMessage(
 }
 
 
-// FUNCTION: FUNWIN 0x0045A320
+/* Origine : 0x0045A320 ReceiveDirectPlayMessage. */
 /* Receive a DirectPlay message, retrying classified system messages.
  * Parameters: player_index selects a sender in filtered mode and receives
  * its index; message_buffer/message_size are forwarded to DirectPlay;
  * receive_mode == 1 accepts any sender.
  * Returns: the classifier result, or 3031 for an invalid selected player.
  */
-long ReceiveDirectPlayMessage(
+long ft_net_receive_direct_play_message(
     long *player_index,
     void *message_buffer,
     unsigned long *message_size,
@@ -411,7 +411,7 @@ long ReceiveDirectPlayMessage(
             message_buffer,
             message_size);
         if (source_player_id == 0) {
-            classification = ClassifyDirectPlayReceiveResult(
+            classification = ft_net_classify_direct_play_receive_result(
                 (const unsigned long *)message_buffer,
                 (unsigned long)message_size,
                 receive_result);
@@ -422,7 +422,7 @@ long ReceiveDirectPlayMessage(
             return classification;
         }
 
-        classification = ClassifyDirectPlayReceivePlayerResult(
+        classification = ft_net_classify_direct_play_receive_player_result(
             player_index,
             message_buffer,
             (unsigned long)message_size,
@@ -434,7 +434,7 @@ long ReceiveDirectPlayMessage(
 }
 
 
-// FUNCTION: FUNWIN 0x0045A3E0
+/* Origine : 0x0045A3E0 ClassifyDirectPlayReceiveResult. */
 /*
  * Classe le resultat de reception des messages systeme DirectPlay.
  *
@@ -443,7 +443,7 @@ long ReceiveDirectPlayMessage(
  *   receive_result: resultat de la methode Receive.
  * Returns: 1 pour reprendre la reception, ou code resultat traduit.
  */
-long ClassifyDirectPlayReceiveResult(
+long ft_net_classify_direct_play_receive_result(
     const unsigned long *message_type,
     unsigned long unused_message_size,
     long receive_result)
@@ -472,7 +472,7 @@ long ClassifyDirectPlayReceiveResult(
 }
 
 
-// FUNCTION: FUNWIN 0x0045A440
+/* Origine : 0x0045A440 ClassifyDirectPlayReceivePlayerResult. */
 /*
  * Classe une reception joueur et retrouve son index dans la liste active.
  *
@@ -482,7 +482,7 @@ long ClassifyDirectPlayReceiveResult(
  *   player_id: identifiant DirectPlay de l emetteur.
  * Returns: 1 en cas de succes, ou code resultat traduit.
  */
-long ClassifyDirectPlayReceivePlayerResult(
+long ft_net_classify_direct_play_receive_player_result(
     long *player_index_out,
     const void *message_buffer,
     unsigned long message_size,
@@ -529,7 +529,7 @@ long ClassifyDirectPlayReceivePlayerResult(
     return 3121;
 }
 
-// FUNCTION: FUNWIN 0x0045A4F0
+/* Origine : 0x0045A4F0 DirectPlayConfigurationDialogProcedure. */
 /*
  * Procedure du dialogue de configuration DirectPlay. Elle initialise les listes,
  * gere les commandes radio/session et ferme le dialogue apres creation ou jonction.
@@ -541,7 +541,7 @@ long ClassifyDirectPlayReceivePlayerResult(
  *   lparam: parametre d'initialisation pour WM_INITDIALOG.
  * Returns: zero, comme dans le callback original.
  */
-long FT_STDCALL DirectPlayConfigurationDialogProcedure(
+long FT_STDCALL ft_net_direct_play_configuration_dialog_procedure(
     FtAddress32 dialog,
     unsigned long message,
     FtAddress32 wparam,
@@ -555,13 +555,13 @@ long FT_STDCALL DirectPlayConfigurationDialogProcedure(
         if (g_FtObservedAbsoluteData_004BAB00 != 0) {
             goto done;
         }
-        ReleaseDirectPlayDialogComboItemMemory(dialog);
+        ft_net_release_direct_play_dialog_combo_item_memory(dialog);
         (void)EndDialog(dialog, 0);
         return 0;
 
     case 272:
         (g_FtObservedAbsoluteData_0050F9E8) = lparam;
-        EnumerateDirectPlayProviders(dialog);
+        ft_net_enumerate_direct_play_providers(dialog);
         return 0;
 
     case 273:
@@ -572,7 +572,7 @@ long FT_STDCALL DirectPlayConfigurationDialogProcedure(
         switch (command_id) {
         case 1002:
             if (g_FtNetworkModeByOffset50F9E4 != 0) {
-                ShutdownDirectPlayInterfaceForActiveNetworkMode();
+                ft_net_shutdown_direct_play_interface_for_active_network_mode();
             }
             g_FtNetworkModeByOffset50F9E4 = 2;
             (void)EndDialog(dialog, 1);
@@ -583,38 +583,38 @@ long FT_STDCALL DirectPlayConfigurationDialogProcedure(
                 goto done;
             }
             g_FtNetworkModeByOffset50F9E4 = 4;
-            JoinSelectedDirectPlaySession(dialog);
+            ft_net_join_selected_direct_play_session(dialog);
             (void)EndDialog(dialog, 1);
             return 0;
 
         case 1008:
-            ShutdownDirectPlayInterfaceForActiveNetworkMode();
+            ft_net_shutdown_direct_play_interface_for_active_network_mode();
             g_FtNetworkModeByOffset50F9E4 = 1;
-            SetDialogControlEnabled(dialog, 1002, 0);
-            SetDialogControlEnabled(dialog, 1008, 0);
-            SetDialogControlEnabled(dialog, 1009, 0);
-            SetDialogControlEnabled(dialog, 1007, 0);
+            ft_net_set_dialog_control_enabled(dialog, 1002, 0);
+            ft_net_set_dialog_control_enabled(dialog, 1008, 0);
+            ft_net_set_dialog_control_enabled(dialog, 1009, 0);
+            ft_net_set_dialog_control_enabled(dialog, 1007, 0);
             g_FtObservedAbsoluteData_004BAB00 = 1;
-            EnumerateAvailableDirectPlaySessions(dialog);
+            ft_net_enumerate_available_direct_play_sessions(dialog);
             g_FtObservedAbsoluteData_004BAB00 = 0;
             selected_count = SendDlgItemMessageA(dialog, 1004, 326, 0, 0);
-            SetDialogControlEnabled(dialog, 1002, 1);
-            SetDialogControlEnabled(dialog, 1008, 1);
-            SetDialogControlEnabled(dialog, 1009, 1);
+            ft_net_set_dialog_control_enabled(dialog, 1002, 1);
+            ft_net_set_dialog_control_enabled(dialog, 1008, 1);
+            ft_net_set_dialog_control_enabled(dialog, 1009, 1);
             if (selected_count == -1 || selected_count == 0) {
-                SetDialogControlEnabled(dialog, 1007, 0);
+                ft_net_set_dialog_control_enabled(dialog, 1007, 0);
             } else {
-                SetDialogControlEnabled(dialog, 1007, 1);
+                ft_net_set_dialog_control_enabled(dialog, 1007, 1);
             }
             (void)SendDlgItemMessageA(dialog, 1004, 334, 0, 0);
             return 0;
 
         case 1009:
             if (g_FtNetworkModeByOffset50F9E4 != 0) {
-                ShutdownDirectPlayInterfaceForActiveNetworkMode();
+                ft_net_shutdown_direct_play_interface_for_active_network_mode();
             }
             g_FtNetworkModeByOffset50F9E4 = 3;
-            CreateDirectPlaySessionAndLocalPlayer(dialog);
+            ft_net_create_direct_play_session_and_local_player(dialog);
             (void)EndDialog(dialog, 1);
             goto done;
 
@@ -630,12 +630,12 @@ done:
 }
 
 
-// FUNCTION: FUNWIN 0x0045A740
+/* Origine : 0x0045A740 ShutdownDirectPlayInterfaceForActiveNetworkMode. */
 /*
  * Destroy the local player, close and release the interface in modes 3/4/1.
  * Always clear the network mode. Parameters: none. Returns: 1.
  */
-long ShutdownDirectPlayInterfaceForActiveNetworkMode(void)
+long ft_net_shutdown_direct_play_interface_for_active_network_mode(void)
 {
     if (g_FtDirectPlayInterface != 0) {
         if (g_FtNetworkModeByOffset50F9E4 == 3 ||
@@ -654,20 +654,20 @@ long ShutdownDirectPlayInterfaceForActiveNetworkMode(void)
     return 1;
 }
 
-// FUNCTION: FUNWIN 0x0045a7b0
+/* Origine : 0x0045A7B0 EnumerateDirectPlayProviders. */
 /*
  * Enumere les fournisseurs et initialise les controles du dialogue.
  *
  * Parameters: dialog: handle du dialogue reseau.
  * Returns: 0.
  */
-long EnumerateDirectPlayProviders(FtAddress32 dialog)
+long ft_net_enumerate_direct_play_providers(FtAddress32 dialog)
 {
     FtAddress32 callback_context[2];
 
     callback_context[0] = dialog;
     (void)call_direct_play_enumerate(
-        EnumerateDirectPlayProviderCallback,
+        ft_net_enumerate_direct_play_provider_callback,
         callback_context);
     (void)SendDlgItemMessageA(
         dialog,
@@ -675,14 +675,14 @@ long EnumerateDirectPlayProviders(FtAddress32 dialog)
         FT_CB_SETCURSEL,
         0,
         0);
-    (void)SetDialogControlEnabled(dialog, FT_PROVIDER_OPTION_CONTROL_ID, 0);
-    (void)SetDialogControlEnabled(dialog, FT_SESSION_OPTION_CONTROL_ID, 1);
-    (void)SetDialogControlEnabled(dialog, FT_NETWORK_MODE_CONTROL_ID, 1);
+    (void)ft_net_set_dialog_control_enabled(dialog, FT_PROVIDER_OPTION_CONTROL_ID, 0);
+    (void)ft_net_set_dialog_control_enabled(dialog, FT_SESSION_OPTION_CONTROL_ID, 1);
+    (void)ft_net_set_dialog_control_enabled(dialog, FT_NETWORK_MODE_CONTROL_ID, 1);
     return 0;
 }
 
 
-// FUNCTION: FUNWIN 0x0045a820
+/* Origine : 0x0045A820 SetDialogControlEnabled. */
 /*
  * Active ou desactive le controle enfant demande.
  *
@@ -691,7 +691,7 @@ long EnumerateDirectPlayProviders(FtAddress32 dialog)
  *   enabled: etat transmis a EnableWindow.
  * Returns: resultat de EnableWindow.
  */
-long SetDialogControlEnabled(
+long ft_net_set_dialog_control_enabled(
     FtAddress32 dialog,
     long control_id,
     long enabled)
@@ -700,11 +700,11 @@ long SetDialogControlEnabled(
 }
 
 
-// FUNCTION: FUNWIN 0x0045A840
+/* Origine : 0x0045A840 ReleaseDirectPlayDialogComboItemMemory. */
 /* Releases the item-data memory of controls 1002 and 1003.
  * Parameters: dialog: handle du dialogue reseau. Returns: nothing.
  */
-void ReleaseDirectPlayDialogComboItemMemory(FtAddress32 dialog)
+void ft_net_release_direct_play_dialog_combo_item_memory(FtAddress32 dialog)
 {
     long network_mode_index;
     long network_mode_result;
@@ -754,12 +754,12 @@ void ReleaseDirectPlayDialogComboItemMemory(FtAddress32 dialog)
 }
 
 
-// FUNCTION: FUNWIN 0x0045A8D0
+/* Origine : 0x0045A8D0 EnumerateDirectPlayProviderCallback. */
 /* Adds matching providers to control 1003 and stores their GUID in a zeroed record.
  * Parameters: provider GUID/name, unused versions, context containing the dialog.
  * Returns: one to continue provider enumeration.
  */
-long FT_STDCALL EnumerateDirectPlayProviderCallback(
+long FT_STDCALL ft_net_enumerate_direct_play_provider_callback(
     const FtGuid *provider_guid,
     const char *provider_name,
     unsigned long major_version,
@@ -801,7 +801,7 @@ long FT_STDCALL EnumerateDirectPlayProviderCallback(
 }
 
 
-// FUNCTION: FUNWIN 0x0045A960
+/* Origine : 0x0045A960 CreateDirectPlay2AInterface. */
 /*
  * Cree une interface DirectPlay et demande son interface IDirectPlay2A.
  *
@@ -809,7 +809,7 @@ long FT_STDCALL EnumerateDirectPlayProviderCallback(
  *   direct_play_2a: adresse de sortie de l interface demandee.
  * Returns: HRESULT de creation ou de QueryInterface.
  */
-long CreateDirectPlay2AInterface(
+long ft_net_create_direct_play2a_interface(
     const FtGuid *provider_guid,
     FtAddress32 *direct_play_2a)
 {
@@ -837,7 +837,7 @@ long CreateDirectPlay2AInterface(
 }
 
 
-// FUNCTION: FUNWIN 0x0045A9D0
+/* Origine : 0x0045A9D0 JoinSelectedDirectPlaySession. */
 /*
  * Opens the selected session from the session combo box and creates the local
  * DirectPlay player from the name typed in the player-name edit control.
@@ -846,7 +846,7 @@ long CreateDirectPlay2AInterface(
  *   dialog: dialog window handle used for the session combo and name edit.
  * Returns: zero.
  */
-long JoinSelectedDirectPlaySession(FtAddress32 dialog)
+long ft_net_join_selected_direct_play_session(FtAddress32 dialog)
 {
     FtDirectPlayName player_name;
     unsigned long local_player_id;
@@ -915,7 +915,7 @@ done:
 }
 
 
-// FUNCTION: FUNWIN 0x0045AB00
+/* Origine : 0x0045AB00 CreateDirectPlaySessionAndLocalPlayer. */
 /*
  * Cree une session DirectPlay avec le nom saisi, puis cree le joueur local
  * avec le nom joueur du dialogue.
@@ -924,7 +924,7 @@ done:
  *   dialog: handle du dialogue reseau contenant les champs provider, session et joueur.
  * Returns: zero.
  */
-long CreateDirectPlaySessionAndLocalPlayer(FtAddress32 dialog)
+long ft_net_create_direct_play_session_and_local_player(FtAddress32 dialog)
 {
     FtGuid provider_guid;
     char session_name[FT_DIRECTPLAY_TEXT_CAPACITY];
@@ -957,7 +957,7 @@ long CreateDirectPlaySessionAndLocalPlayer(FtAddress32 dialog)
     }
 
     provider_guid = *(const FtGuid *)provider_guid_address;
-    (void)CreateDirectPlay2AInterface(&provider_guid, (FtAddress32 *)&g_FtDirectPlayInterface);
+    (void)ft_net_create_direct_play2a_interface(&provider_guid, (FtAddress32 *)&g_FtDirectPlayInterface);
 
     GetDlgItemTextA(
         dialog,
@@ -1009,14 +1009,14 @@ done:
 }
 
 
-// FUNCTION: FUNWIN 0x0045AC80
+/* Origine : 0x0045AC80 EnumerateAvailableDirectPlaySessions. */
 /*
  * Enumere les sessions disponibles pour le fournisseur selectionne.
  *
  * Parameters: dialog: handle du dialogue contenant les listes fournisseur et session.
  * Returns: 0.
  */
-long EnumerateAvailableDirectPlaySessions(
+long ft_net_enumerate_available_direct_play_sessions(
     FtAddress32 dialog)
 {
     FtDirectPlaySessionDescription description;
@@ -1047,7 +1047,7 @@ long EnumerateAvailableDirectPlaySessions(
     }
 
     provider_guid = *(const FtGuid *)provider_guid_address;
-    (void)CreateDirectPlay2AInterface(
+    (void)ft_net_create_direct_play2a_interface(
         &provider_guid,
         (FtAddress32 *)&g_FtDirectPlayInterface);
 
@@ -1069,7 +1069,7 @@ long EnumerateAvailableDirectPlaySessions(
         (FtAddress32)g_FtDirectPlayInterface,
         &description,
         0,
-        EnumerateDirectPlaySessionCallback,
+        ft_net_enumerate_direct_play_session_callback,
         dialog,
         1);
 
@@ -1078,12 +1078,12 @@ done:
 }
 
 
-// FUNCTION: FUNWIN 0x0045AD70
+/* Origine : 0x0045AD70 EnumerateDirectPlaySessionCallback. */
 /* Adds a session name and its instance GUID to control 1004.
  * Parameters: session description, unused timeout, enumeration flags, dialog.
  * Returns: zero when flag bit 0 is set, otherwise one to continue enumeration.
  */
-long FT_STDCALL EnumerateDirectPlaySessionCallback(
+long FT_STDCALL ft_net_enumerate_direct_play_session_callback(
     const FtDirectPlaySessionDescription *session,
     FtAddress32 timeout,
     unsigned long flags,
@@ -1119,7 +1119,7 @@ long FT_STDCALL EnumerateDirectPlaySessionCallback(
 }
 
 
-// FUNCTION: FUNWIN 0x0045AE00
+/* Origine : 0x0045AE00 EnumerateDirectPlayPlayerCallback. */
 /*
  * Ajoute l identifiant et le nom du joueur a la liste enumeree.
  *
@@ -1128,7 +1128,7 @@ long FT_STDCALL EnumerateDirectPlaySessionCallback(
  *   player_name: nom dont short_name est copie dans le record de 100 octets.
  * Returns: 1 pour poursuivre l enumeration, y compris si les 23 places sont prises.
  */
-long FT_STDCALL EnumerateDirectPlayPlayerCallback(
+long FT_STDCALL ft_net_enumerate_direct_play_player_callback(
     unsigned long player_id,
     unsigned long player_type,
     const FtDirectPlayName *player_name,

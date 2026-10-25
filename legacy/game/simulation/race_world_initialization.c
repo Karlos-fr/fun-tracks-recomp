@@ -38,7 +38,7 @@ void PrepareWorldObjectComponentsByOffset41B350(void)
     long index;
     unsigned long packed;
 
-    FT_WORLD_OBJECT_COMPONENTS = AllocateFromMemoryArena(
+    FT_WORLD_OBJECT_COMPONENTS = ft_platform_allocate_from_memory_arena(
         FT_MAIN_MEMORY_ARENA,
         ((FtWorldObjectSourceTable *)FT_WORLD_OBJECT_SOURCE)->count *
             sizeof(FtWorldObjectComponents));
@@ -66,20 +66,20 @@ void PrepareWorldObjectComponentsByOffset41B350(void)
 #define FT_RENDERER_STATE_568C34 g_FtRendererStateByOffset568C34
 #define FT_RENDER_DATA_5C53C4 g_FtRenderDataByOffset5C53C4
 
-// FUNCTION: FUNWIN 0x0041b3f0
-FtAddress32 InitializeRendererByteLookup(void)
+/* Origine : 0x0041B3F0 InitializeRendererByteLookup. */
+FtAddress32 ft_sim_initialize_renderer_byte_lookup(void)
 {
     FtAddress32 result;
 
     FT_BYTE_LOOKUP_ALLOCATION =
-        AllocateFromMemoryArena(FT_MAIN_MEMORY_ARENA, 0x20000u);
+        ft_platform_allocate_from_memory_arena(FT_MAIN_MEMORY_ARENA, 0x20000u);
     FT_ARENA_ALLOCATED_BYTE_COUNT += 0x20000u;
     if (FT_BYTE_LOOKUP_ALLOCATION == 0u) {
-        FatalOutOfMemory();
+        ft_app_fatal_out_of_memory();
     }
     FT_BYTE_LOOKUP_ALLOCATION =
         (FT_BYTE_LOOKUP_ALLOCATION + 0xFFFFu) & 0xFFFF0000u;
-    result = InitializeByteSelectionLookupTable(FT_BYTE_LOOKUP_ALLOCATION);
+    result = ft_gfx_initialize_byte_selection_lookup_table(FT_BYTE_LOOKUP_ALLOCATION);
     g_FtRenderDataByOffset5C5384 = FT_BYTE_LOOKUP_ALLOCATION;
     FT_RENDER_DATA_5C53C4 = FT_RENDERER_STATE_568C34;
     return result;
@@ -115,10 +115,10 @@ FtAddress32 InitializeRendererByteLookup(void)
 #define FT_ANGLE_SCALE 572.957795130822
 
 
-// FUNCTION: FUNWIN 0x0041B460
+/* Origine : 0x0041B460 CreateWorldObjects. */
 /* Creates placement objects, category/sound records and car scene helpers.
  * Parameters: none. Returns: nothing; caller00418BD0 ignores EAX. */
-void CreateWorldObjects(void)
+void ft_sim_create_world_objects(void)
 {
     int phase;
     long zero, one, two;
@@ -138,7 +138,7 @@ void CreateWorldObjects(void)
 
     auxiliary_offset = -1;
     phase = 0;
-    InitializeWorldMemoryPools();
+    ft_scene_initialize_world_memory_pools();
     FT_LONG_AT(g_FtWorldRendererState,0x58) = FT_LONG_AT(g_FtObservedAbsoluteData_00525E68,0);
     /* Capture once: the original keeps this base across both word stores. */
     renderer_words = (long *)(void *)FT_BYTES(g_FtWorldRendererState);
@@ -157,15 +157,15 @@ void CreateWorldObjects(void)
     if (FT_PALETTE_MODE == 0) {
         loop_offset = 0;
         do {
-            BuildTextureMipmaps((FtAddress32 *)(void *)FT_BYTES(loop_offset + g_FtWorldDwordPool1000),500,0,0,64,64,100,FT_BYTES(aligned_palette),FT_BYTES(g_FtLevelColorFileBuffer)+8);
+            ft_scene_build_texture_mipmaps((FtAddress32 *)(void *)FT_BYTES(loop_offset + g_FtWorldDwordPool1000),500,0,0,64,64,100,FT_BYTES(aligned_palette),FT_BYTES(g_FtLevelColorFileBuffer)+8);
             loop_offset += 4;
         } while (loop_offset < 36);
     } else if (FT_PALETTE_MODE == 1) {
-        LoadOrBuildPaletteConversionTable(FT_BYTES(aligned_palette),FT_BYTES(g_FtLevelColorFileBuffer)+8);
-        BuildTextureMipmaps((FtAddress32 *)(void *)FT_BYTES(g_FtWorldDwordPool1000),800,0,3,64,64,FT_LONG_AT(g_FtObservedAbsoluteData_0054F974,0)/256,FT_BYTES(aligned_palette),FT_BYTES(g_FtLevelColorFileBuffer)+8);
+        ft_scene_load_or_build_palette_conversion_table(FT_BYTES(aligned_palette),FT_BYTES(g_FtLevelColorFileBuffer)+8);
+        ft_scene_build_texture_mipmaps((FtAddress32 *)(void *)FT_BYTES(g_FtWorldDwordPool1000),800,0,3,64,64,FT_LONG_AT(g_FtObservedAbsoluteData_0054F974,0)/256,FT_BYTES(aligned_palette),FT_BYTES(g_FtLevelColorFileBuffer)+8);
         loop_offset = 4;
         do {
-            BuildTextureMipmaps((FtAddress32 *)(void *)FT_BYTES(g_FtWorldDwordPool1000+loop_offset),500,0,0,64,64,100,FT_BYTES(aligned_palette),FT_BYTES(g_FtLevelColorFileBuffer)+8);
+            ft_scene_build_texture_mipmaps((FtAddress32 *)(void *)FT_BYTES(g_FtWorldDwordPool1000+loop_offset),500,0,0,64,64,100,FT_BYTES(aligned_palette),FT_BYTES(g_FtLevelColorFileBuffer)+8);
             loop_offset += 4;
         } while (loop_offset < 36);
     }
@@ -201,10 +201,10 @@ void CreateWorldObjects(void)
     g_FtRaceRenderConfigurationIndex = g_FtRaceRenderConfigurationIndexTable[g_FtRaceModeByOffset55306C + (g_FtRaceRenderConfigurationGroup + g_FtGraphicsModeSelection * 4) * 2];
     g_FtRaceDisplayModeCode = 6;
     if (g_FtGraphicsModeSelection != 0) g_FtRaceDisplayModeCode = 7;
-    if (InitializeWorldSpatialIndex(51200,51200,1500) == -1) FatalOutOfMemory();
-    g_FtAnimatedObjectTransforms = AllocateFromMemoryArena(g_FtMainMemoryArenaByOffset55307C,FT_PLACEMENT_COUNT * 32);
+    if (ft_scene_initialize_world_spatial_index(51200,51200,1500) == -1) ft_app_fatal_out_of_memory();
+    g_FtAnimatedObjectTransforms = ft_platform_allocate_from_memory_arena(g_FtMainMemoryArenaByOffset55307C,FT_PLACEMENT_COUNT * 32);
     g_FtArenaAllocatedByteCountByOffset494960 = g_FtArenaAllocatedByteCountByOffset494960 + (FT_PLACEMENT_COUNT * 32);
-    if (g_FtAnimatedObjectTransforms == 0) FatalOutOfMemory();
+    if (g_FtAnimatedObjectTransforms == 0) ft_app_fatal_out_of_memory();
     FT_CATEGORY_COUNT = 0;
     g_FtWorldRecordCountByOffset563CF0 = 0;
     g_FtWorldRecordCountByOffset563D78 = 0;
@@ -219,8 +219,8 @@ void CreateWorldObjects(void)
         do {
             placement_type = FT_PLACEMENT(placement_offset,8);
             if (placement_type < 100) {
-                if (AllocateWorldSpatialObject(g_FtAnimatedObjectTransforms+transform_offset,g_FtLevelMeshData+FT_PLACEMENT(placement_offset,4)*4,0,placement_type,FT_LONG_AT(FT_COMPONENT_TRANSFORMS,component_offset),-1,FT_LONG_AT(g_FtWorldObjectComponentTable,component_offset)) == -1) {
-                    DebugLog("Error while creating the world");
+                if (ft_scene_allocate_world_spatial_object(g_FtAnimatedObjectTransforms+transform_offset,g_FtLevelMeshData+FT_PLACEMENT(placement_offset,4)*4,0,placement_type,FT_LONG_AT(FT_COMPONENT_TRANSFORMS,component_offset),-1,FT_LONG_AT(g_FtWorldObjectComponentTable,component_offset)) == -1) {
+                    ft_diag_debug_log("Error while creating the world");
                     exit(1);
                 }
                 FT_TRANSFORM(g_FtAnimatedObjectTransforms,transform_offset)->position_x = FT_PLACEMENT(placement_offset,12) + 25600;
@@ -229,7 +229,7 @@ void CreateWorldObjects(void)
                 FT_TRANSFORM(g_FtAnimatedObjectTransforms,transform_offset)->angle_x = 0;
                 FT_TRANSFORM(g_FtAnimatedObjectTransforms,transform_offset)->angle_y = 0;
                 FT_TRANSFORM(g_FtAnimatedObjectTransforms,transform_offset)->angle_z = 0;
-                InsertWorldSpatialObject((void *)(g_FtAnimatedObjectTransforms+transform_offset));
+                ft_scene_insert_world_spatial_object((void *)(g_FtAnimatedObjectTransforms+transform_offset));
             }
             transform_offset += 32;
             component_offset += 12;
@@ -251,8 +251,8 @@ void CreateWorldObjects(void)
             if (placement_type >= 150 && placement_type <= 199 && FT_CATEGORY_ENABLED == 0) goto next_placement;
             if (placement_type == 357 && FT_CATEGORY_ENABLED == 0) goto next_placement;
             if ((placement_type == 350 || placement_type == 351) && FT_LONG_AT(g_FtAnimationSequenceTable,lookup_offset) != -1 && FT_CATEGORY_ENABLED == 0) goto next_placement;
-                if (AllocateWorldSpatialObject(g_FtAnimatedObjectTransforms+transform_offset,g_FtLevelMeshData+FT_PLACEMENT(placement_offset,4)*4,0,placement_type,FT_LONG_AT(FT_COMPONENT_TRANSFORMS,component_offset),-1,FT_LONG_AT(g_FtWorldObjectComponentTable,component_offset)) == -1) {
-                    DebugLog("Error while creating the world");
+                if (ft_scene_allocate_world_spatial_object(g_FtAnimatedObjectTransforms+transform_offset,g_FtLevelMeshData+FT_PLACEMENT(placement_offset,4)*4,0,placement_type,FT_LONG_AT(FT_COMPONENT_TRANSFORMS,component_offset),-1,FT_LONG_AT(g_FtWorldObjectComponentTable,component_offset)) == -1) {
+                    ft_diag_debug_log("Error while creating the world");
                     exit(1);
                 }
                 FT_TRANSFORM(g_FtAnimatedObjectTransforms,transform_offset)->position_x = FT_PLACEMENT(placement_offset,12) + 25600;
@@ -261,7 +261,7 @@ void CreateWorldObjects(void)
                 FT_TRANSFORM(g_FtAnimatedObjectTransforms,transform_offset)->angle_x = 0;
                 FT_TRANSFORM(g_FtAnimatedObjectTransforms,transform_offset)->angle_y = 0;
                 FT_TRANSFORM(g_FtAnimatedObjectTransforms,transform_offset)->angle_z = 0;
-                InsertWorldSpatialObject((void *)(g_FtAnimatedObjectTransforms+transform_offset));
+                ft_scene_insert_world_spatial_object((void *)(g_FtAnimatedObjectTransforms+transform_offset));
             /* The original rereads the record type after each counter update
              * (counters may alias the record), through one cached address. */
             if (FT_PLACEMENT(placement_offset,8) >= 150 && FT_PLACEMENT(placement_offset,8) < 200) ++FT_CATEGORY_COUNT;
@@ -291,9 +291,9 @@ next_placement:
     }
 
     if (FT_CATEGORY_COUNT > 0) {
-        FT_CATEGORY_BASE = AllocateFromMemoryArena(g_FtMainMemoryArenaByOffset55307C,FT_CATEGORY_COUNT*152);
+        FT_CATEGORY_BASE = ft_platform_allocate_from_memory_arena(g_FtMainMemoryArenaByOffset55307C,FT_CATEGORY_COUNT*152);
         g_FtArenaAllocatedByteCountByOffset494960 += FT_CATEGORY_COUNT*152;
-        if (FT_CATEGORY_BASE == 0) FatalOutOfMemory();
+        if (FT_CATEGORY_BASE == 0) ft_app_fatal_out_of_memory();
         object_index = 0;
         if (FT_PLACEMENT_COUNT > 0) {
             category_offset = 0;
@@ -353,16 +353,16 @@ next_placement:
                 FT_LONG_AT(FT_CATEGORY_BASE,category_offset+0x94) = 30;
                 if (FT_LONG_AT(FT_CATEGORY_BASE,category_offset+0x94) <= phase) phase = 0;
             } else {
-                DebugLog("Ingen info om kollisions objektet!!\n");
+                ft_diag_debug_log("Ingen info om kollisions objektet!!\n");
                 exit(zero);
             }
             category_offset += 152;
         }
     }
     if (0 < g_FtWorldRecordCountByOffset563CF0) {
-        FT_SOUND_BASE = AllocateFromMemoryArena(g_FtMainMemoryArenaByOffset55307C,g_FtWorldRecordCountByOffset563CF0*8);
+        FT_SOUND_BASE = ft_platform_allocate_from_memory_arena(g_FtMainMemoryArenaByOffset55307C,g_FtWorldRecordCountByOffset563CF0*8);
         g_FtArenaAllocatedByteCountByOffset494960 += g_FtWorldRecordCountByOffset563CF0*8;
-        if (FT_SOUND_BASE == 0) FatalOutOfMemory();
+        if (FT_SOUND_BASE == 0) ft_app_fatal_out_of_memory();
         zero = 0;
         object_index = 0;
         if (FT_PLACEMENT_COUNT > object_index) {
@@ -376,9 +376,9 @@ next_placement:
                         /* Two calls: MSVC shares their argument pushes and the
                          * kind argument is pushed inside each arm. */
                         if (object_index != auxiliary_offset) {
-                            FT_LONG_AT(FT_SOUND_BASE,sound_offset+4) = StartPositionalSound(1,0,FT_PLACEMENT(placement_offset,8)-400,-1,0,11000,0,0.0f,0.0f);
+                            FT_LONG_AT(FT_SOUND_BASE,sound_offset+4) = ft_sound_start_positional_sound(1,0,FT_PLACEMENT(placement_offset,8)-400,-1,0,11000,0,0.0f,0.0f);
                         } else {
-                            FT_LONG_AT(FT_SOUND_BASE,sound_offset+4) = StartPositionalSound(1,0,0,-1,0,11000,0,0.0f,0.0f);
+                            FT_LONG_AT(FT_SOUND_BASE,sound_offset+4) = ft_sound_start_positional_sound(1,0,0,-1,0,11000,0,0.0f,0.0f);
                         }
                         sound_offset += 8;
                     }
@@ -389,13 +389,13 @@ next_placement:
         }
     }
     if (g_FtWorldRecordCountByOffset563D78 > 0) {
-        FT_KIND_BASE = AllocateFromMemoryArena(g_FtMainMemoryArenaByOffset55307C,g_FtWorldRecordCountByOffset563D78*12);
+        FT_KIND_BASE = ft_platform_allocate_from_memory_arena(g_FtMainMemoryArenaByOffset55307C,g_FtWorldRecordCountByOffset563D78*12);
         g_FtArenaAllocatedByteCountByOffset494960 += g_FtWorldRecordCountByOffset563D78*12;
-        if (FT_KIND_BASE == 0) FatalOutOfMemory();
+        if (FT_KIND_BASE == 0) ft_app_fatal_out_of_memory();
         if (FT_HELPER_COUNT > 0) {
-            FT_HELPER_BASE = AllocateFromMemoryArena(g_FtMainMemoryArenaByOffset55307C,FT_HELPER_COUNT*32);
+            FT_HELPER_BASE = ft_platform_allocate_from_memory_arena(g_FtMainMemoryArenaByOffset55307C,FT_HELPER_COUNT*32);
             g_FtArenaAllocatedByteCountByOffset494960 += FT_HELPER_COUNT*32;
-            if (FT_HELPER_BASE == 0) FatalOutOfMemory();
+            if (FT_HELPER_BASE == 0) ft_app_fatal_out_of_memory();
         }
         kind_index = 0;
         object_index = 0;
@@ -411,8 +411,8 @@ next_placement:
                 FT_LONG_AT(FT_KIND_BASE,kind_index*12) = object_index;
                 FT_LONG_AT(FT_KIND_BASE,kind_index*12+4) = FT_PLACEMENT(placement_offset,8)-350;
                 if (FT_LONG_AT(FT_KIND_BASE,kind_index*12+4) == 4 && 0 < FT_HELPER_COUNT) {
-                    if (AllocateWorldSpatialObject(FT_HELPER_BASE+helper_offset,FT_ADDRESS(g_FtObservedInitializedBlock_00498388,0xa0),3,200,0,-1,0) == -1) {
-                        DebugLog("Error while creating lens flaires");
+                    if (ft_scene_allocate_world_spatial_object(FT_HELPER_BASE+helper_offset,FT_ADDRESS(g_FtObservedInitializedBlock_00498388,0xa0),3,200,0,-1,0) == -1) {
+                        ft_diag_debug_log("Error while creating lens flaires");
                         exit(1);
                     }
                     FT_TRANSFORM(FT_HELPER_BASE,helper_offset)->position_x = FT_PLACEMENT(placement_offset,12) + 25600;
@@ -421,7 +421,7 @@ next_placement:
                     FT_TRANSFORM(FT_HELPER_BASE,helper_offset)->angle_x = 0;
                     FT_TRANSFORM(FT_HELPER_BASE,helper_offset)->angle_y = 0;
                     FT_TRANSFORM(FT_HELPER_BASE,helper_offset)->angle_z = 0;
-                    InsertWorldSpatialObject((void *)(FT_HELPER_BASE+helper_offset));
+                    ft_scene_insert_world_spatial_object((void *)(FT_HELPER_BASE+helper_offset));
                     helper_offset += 32;
                 }
                 ++kind_index;
@@ -438,9 +438,9 @@ other_kind:
         }
     }
     if (FT_SECONDARY_COUNT > 0) {
-        FT_SECONDARY_BASE = AllocateFromMemoryArena(g_FtMainMemoryArenaByOffset55307C,FT_SECONDARY_COUNT*16);
+        FT_SECONDARY_BASE = ft_platform_allocate_from_memory_arena(g_FtMainMemoryArenaByOffset55307C,FT_SECONDARY_COUNT*16);
         g_FtArenaAllocatedByteCountByOffset494960 += FT_SECONDARY_COUNT*16;
-        if (FT_SECONDARY_BASE == 0) FatalOutOfMemory();
+        if (FT_SECONDARY_BASE == 0) ft_app_fatal_out_of_memory();
         object_index = 0;
         zero = 0;
         phase = 0;
@@ -469,22 +469,22 @@ other_kind:
             } while (FT_PLACEMENT_COUNT > object_index);
         }
     }
-    g_FtCarWorldObjectBase = AllocateFromMemoryArena(g_FtMainMemoryArenaByOffset55307C,g_FtActiveCarCount*32);
+    g_FtCarWorldObjectBase = ft_platform_allocate_from_memory_arena(g_FtMainMemoryArenaByOffset55307C,g_FtActiveCarCount*32);
     g_FtArenaAllocatedByteCountByOffset494960 += g_FtActiveCarCount*32;
-    if (g_FtCarWorldObjectBase == 0) FatalOutOfMemory();
-    FT_NAME_TRANSFORMS = AllocateFromMemoryArena(g_FtMainMemoryArenaByOffset55307C,(g_FtActiveCarCount+2)*32);
+    if (g_FtCarWorldObjectBase == 0) ft_app_fatal_out_of_memory();
+    FT_NAME_TRANSFORMS = ft_platform_allocate_from_memory_arena(g_FtMainMemoryArenaByOffset55307C,(g_FtActiveCarCount+2)*32);
     /* Original accounting omits the two extra arrow records. */
     g_FtArenaAllocatedByteCountByOffset494960 = g_FtArenaAllocatedByteCountByOffset494960 + (g_FtActiveCarCount*32);
-    if (FT_NAME_TRANSFORMS == 0) FatalOutOfMemory();
-    FT_WHEEL_TRANSFORMS = AllocateFromMemoryArena(g_FtMainMemoryArenaByOffset55307C,g_FtActiveCarCount*128);
+    if (FT_NAME_TRANSFORMS == 0) ft_app_fatal_out_of_memory();
+    FT_WHEEL_TRANSFORMS = ft_platform_allocate_from_memory_arena(g_FtMainMemoryArenaByOffset55307C,g_FtActiveCarCount*128);
     g_FtArenaAllocatedByteCountByOffset494960 += g_FtActiveCarCount*128;
-    if (FT_WHEEL_TRANSFORMS == 0) FatalOutOfMemory();
-    FT_SPECIAL_TRANSFORMS = AllocateFromMemoryArena(g_FtMainMemoryArenaByOffset55307C,g_FtActiveCarCount*32);
+    if (FT_WHEEL_TRANSFORMS == 0) ft_app_fatal_out_of_memory();
+    FT_SPECIAL_TRANSFORMS = ft_platform_allocate_from_memory_arena(g_FtMainMemoryArenaByOffset55307C,g_FtActiveCarCount*32);
     g_FtArenaAllocatedByteCountByOffset494960 += g_FtActiveCarCount*32;
-    if (FT_SPECIAL_TRANSFORMS == 0) FatalOutOfMemory();
-    g_FtCarObjectTransformRecordBaseByOffset552F20 = AllocateFromMemoryArena(g_FtMainMemoryArenaByOffset55307C,g_FtActiveCarCount*32);
+    if (FT_SPECIAL_TRANSFORMS == 0) ft_app_fatal_out_of_memory();
+    g_FtCarObjectTransformRecordBaseByOffset552F20 = ft_platform_allocate_from_memory_arena(g_FtMainMemoryArenaByOffset55307C,g_FtActiveCarCount*32);
     g_FtArenaAllocatedByteCountByOffset494960 = g_FtArenaAllocatedByteCountByOffset494960 + (g_FtActiveCarCount*32);
-    if (g_FtCarObjectTransformRecordBaseByOffset552F20 == 0) FatalOutOfMemory();
+    if (g_FtCarObjectTransformRecordBaseByOffset552F20 == 0) ft_app_fatal_out_of_memory();
     object_index = 0;
     if (g_FtActiveCarCount > 0) {
         descriptor = g_FtObservedAbsoluteData_005C2710;
@@ -503,11 +503,11 @@ other_kind:
             FT_TRANSFORM(g_FtCarWorldObjectBase,transform_offset)->angle_x = (long)(FT_DOUBLE_AT(g_FtCarStateBase,car_offset+0x108)*FT_ANGLE_SCALE);
             FT_TRANSFORM(g_FtCarWorldObjectBase,transform_offset)->angle_y = (long)(FT_DOUBLE_AT(g_FtCarStateBase,car_offset+0xf8)*FT_ANGLE_SCALE);
             FT_TRANSFORM(g_FtCarWorldObjectBase,transform_offset)->angle_z = (long)(FT_DOUBLE_AT(g_FtCarStateBase,car_offset+0x110)*FT_ANGLE_SCALE);
-            if (AllocateWorldSpatialObject(g_FtCarWorldObjectBase+transform_offset,((FtAddress32 *)&g_FtCarMeshAssetTableAnchor)[FT_LONG_AT(g_FtRaceParticipantBase,participant_offset)],1,(short)(object_index+100),0,-1,0) != 0) {
-                DebugLog("Error while creating car\n");
+            if (ft_scene_allocate_world_spatial_object(g_FtCarWorldObjectBase+transform_offset,((FtAddress32 *)&g_FtCarMeshAssetTableAnchor)[FT_LONG_AT(g_FtRaceParticipantBase,participant_offset)],1,(short)(object_index+100),0,-1,0) != 0) {
+                ft_diag_debug_log("Error while creating car\n");
                 exit(1);
             }
-            if (g_FtKeyboardCheatToggleFlags[4] == 0) InsertWorldSpatialObject((void *)(g_FtCarWorldObjectBase+transform_offset));
+            if (g_FtKeyboardCheatToggleFlags[4] == 0) ft_scene_insert_world_spatial_object((void *)(g_FtCarWorldObjectBase+transform_offset));
             remaining = 4;
             do {
                 FT_TRANSFORM(FT_WHEEL_TRANSFORMS,wheel_offset)->position_x = (long)FT_DOUBLE_AT(g_FtCarStateBase,car_offset+0x0);
@@ -516,11 +516,11 @@ other_kind:
                 FT_TRANSFORM(FT_WHEEL_TRANSFORMS,wheel_offset)->angle_x = (long)(FT_DOUBLE_AT(g_FtCarStateBase,car_offset+0x108)*FT_ANGLE_SCALE);
                 FT_TRANSFORM(FT_WHEEL_TRANSFORMS,wheel_offset)->angle_y = (long)(FT_DOUBLE_AT(g_FtCarStateBase,car_offset+0xf8)*FT_ANGLE_SCALE);
                 FT_TRANSFORM(FT_WHEEL_TRANSFORMS,wheel_offset)->angle_z = (long)(FT_DOUBLE_AT(g_FtCarStateBase,car_offset+0x110)*FT_ANGLE_SCALE);
-                if (AllocateWorldSpatialObject(FT_WHEEL_TRANSFORMS+wheel_offset,(FtAddress32)(uintptr_t)wheel_bounds_cursor,1,210,0,-1,0) != 0) {
-                    DebugLog("Error while creating wheel\n");
+                if (ft_scene_allocate_world_spatial_object(FT_WHEEL_TRANSFORMS+wheel_offset,(FtAddress32)(uintptr_t)wheel_bounds_cursor,1,210,0,-1,0) != 0) {
+                    ft_diag_debug_log("Error while creating wheel\n");
                     exit(1);
                 }
-                InsertWorldSpatialObject((void *)(FT_WHEEL_TRANSFORMS+wheel_offset));
+                ft_scene_insert_world_spatial_object((void *)(FT_WHEEL_TRANSFORMS+wheel_offset));
                 wheel_offset += 32;
                 wheel_bounds_cursor += 2080;
                 remaining -= 1;
@@ -532,11 +532,11 @@ other_kind:
                 FT_TRANSFORM(FT_SPECIAL_TRANSFORMS,transform_offset)->angle_x = (long)(FT_DOUBLE_AT(g_FtCarStateBase,car_offset+0x108)*FT_ANGLE_SCALE);
                 FT_TRANSFORM(FT_SPECIAL_TRANSFORMS,transform_offset)->angle_y = (long)(FT_DOUBLE_AT(g_FtCarStateBase,car_offset+0xf8)*FT_ANGLE_SCALE);
                 FT_TRANSFORM(FT_SPECIAL_TRANSFORMS,transform_offset)->angle_z = (long)(FT_DOUBLE_AT(g_FtCarStateBase,car_offset+0x110)*FT_ANGLE_SCALE);
-                if (AllocateWorldSpatialObject(FT_SPECIAL_TRANSFORMS+transform_offset,(FtAddress32)(uintptr_t)special_bounds_cursor,2,200,0,-1,0) != 0) {
-                    DebugLog("Error while creating car\n");
+                if (ft_scene_allocate_world_spatial_object(FT_SPECIAL_TRANSFORMS+transform_offset,(FtAddress32)(uintptr_t)special_bounds_cursor,2,200,0,-1,0) != 0) {
+                    ft_diag_debug_log("Error while creating car\n");
                     exit(1);
                 }
-                InsertWorldSpatialObject((void *)(FT_SPECIAL_TRANSFORMS+transform_offset));
+                ft_scene_insert_world_spatial_object((void *)(FT_SPECIAL_TRANSFORMS+transform_offset));
             }
             FT_TRANSFORM(g_FtCarObjectTransformRecordBaseByOffset552F20,transform_offset)->position_x = (long)FT_DOUBLE_AT(g_FtCarStateBase,car_offset+0x0);
             FT_TRANSFORM(g_FtCarObjectTransformRecordBaseByOffset552F20,transform_offset)->position_y = (long)FT_DOUBLE_AT(g_FtCarStateBase,car_offset+0x8);
@@ -544,11 +544,11 @@ other_kind:
             FT_TRANSFORM(g_FtCarObjectTransformRecordBaseByOffset552F20,transform_offset)->angle_x = (long)(FT_DOUBLE_AT(g_FtCarStateBase,0x108 + car_offset)*FT_ANGLE_SCALE);
             FT_TRANSFORM(g_FtCarObjectTransformRecordBaseByOffset552F20,transform_offset)->angle_y = (long)(FT_DOUBLE_AT(g_FtCarStateBase,car_offset+0xf8)*FT_ANGLE_SCALE);
             FT_TRANSFORM(g_FtCarObjectTransformRecordBaseByOffset552F20,transform_offset)->angle_z = (long)(FT_DOUBLE_AT(g_FtCarStateBase,car_offset+0x110)*FT_ANGLE_SCALE);
-            if (AllocateWorldSpatialObject(g_FtCarObjectTransformRecordBaseByOffset552F20+transform_offset,(FtAddress32)(uintptr_t)bounds_cursor,0,200,0,-1,0) != 0) {
-                DebugLog("Error while creating shadow\n");
+            if (ft_scene_allocate_world_spatial_object(g_FtCarObjectTransformRecordBaseByOffset552F20+transform_offset,(FtAddress32)(uintptr_t)bounds_cursor,0,200,0,-1,0) != 0) {
+                ft_diag_debug_log("Error while creating shadow\n");
                 exit(1);
             }
-            if (g_FtKeyboardCheatToggleFlags[4] == 0) InsertWorldSpatialObject((void *)(g_FtCarObjectTransformRecordBaseByOffset552F20+transform_offset));
+            if (g_FtKeyboardCheatToggleFlags[4] == 0) ft_scene_insert_world_spatial_object((void *)(g_FtCarObjectTransformRecordBaseByOffset552F20+transform_offset));
             if (FT_LONG_AT(g_FtRaceParticipantBase,4 + participant_offset) == 2 && 0 != transform_offset) {
                 FT_TRANSFORM(FT_NAME_TRANSFORMS,transform_offset)->position_x = (long)FT_DOUBLE_AT(g_FtCarStateBase,car_offset+0x0);
                 FT_TRANSFORM(FT_NAME_TRANSFORMS,transform_offset)->position_y = (long)FT_DOUBLE_AT(g_FtCarStateBase,car_offset+0x8);
@@ -570,11 +570,11 @@ other_kind:
                 FT_LONG_AT(descriptor,0x2c) = 0;
                 FT_LONG_AT(descriptor,0x30) = 98304;
                 FT_LONG_AT(descriptor,0x34) = 91750;
-                if (AllocateWorldSpatialObject(FT_NAME_TRANSFORMS+transform_offset,(FtAddress32)(uintptr_t)descriptor,8,200,0,100,0) != 0) {
-                    DebugLog("Error while creating car name obj\n");
+                if (ft_scene_allocate_world_spatial_object(FT_NAME_TRANSFORMS+transform_offset,(FtAddress32)(uintptr_t)descriptor,8,200,0,100,0) != 0) {
+                    ft_diag_debug_log("Error while creating car name obj\n");
                     exit(1);
                 }
-                InsertWorldSpatialObject((void *)(FT_NAME_TRANSFORMS+transform_offset));
+                ft_scene_insert_world_spatial_object((void *)(FT_NAME_TRANSFORMS+transform_offset));
             }
             descriptor += 60;
             auxiliary_offset += 6144;
@@ -609,8 +609,8 @@ other_kind:
     FT_TRANSFORM(FT_NAME_TRANSFORMS,g_FtActiveCarCount*32)->angle_x = 0;
     FT_TRANSFORM(FT_NAME_TRANSFORMS,g_FtActiveCarCount*32)->angle_y = 0;
     FT_TRANSFORM(FT_NAME_TRANSFORMS,g_FtActiveCarCount*32)->angle_z = 0;
-    if (AllocateWorldSpatialObject(FT_NAME_TRANSFORMS+g_FtActiveCarCount*32,(FtAddress32)(uintptr_t)((long *)(g_FtTrackRegionName + 0x40)),2,200,0,100,0) != 0) {
-        DebugLog("Error while creating car arrow obj\n");
+    if (ft_scene_allocate_world_spatial_object(FT_NAME_TRANSFORMS+g_FtActiveCarCount*32,(FtAddress32)(uintptr_t)((long *)(g_FtTrackRegionName + 0x40)),2,200,0,100,0) != 0) {
+        ft_diag_debug_log("Error while creating car arrow obj\n");
         exit(1);
     }
     if (g_FtRaceModeByOffset55306C == 1) {
@@ -620,13 +620,13 @@ other_kind:
         FT_TRANSFORM(FT_NAME_TRANSFORMS,(g_FtActiveCarCount+1)*32)->angle_x = 0;
         FT_TRANSFORM(FT_NAME_TRANSFORMS,(g_FtActiveCarCount+1)*32)->angle_y = 0;
         FT_TRANSFORM(FT_NAME_TRANSFORMS,(g_FtActiveCarCount+1)*32)->angle_z = 0;
-        if (AllocateWorldSpatialObject((FtAddress32)(uintptr_t)FT_TRANSFORM(FT_NAME_TRANSFORMS,(g_FtActiveCarCount+1)*32),(FtAddress32)(uintptr_t)((long *)(g_FtTrackRegionName + 0x40)),2,200,0,100,0) != 0) {
-            DebugLog("Error while creating car arrow obj\n");
+        if (ft_scene_allocate_world_spatial_object((FtAddress32)(uintptr_t)FT_TRANSFORM(FT_NAME_TRANSFORMS,(g_FtActiveCarCount+1)*32),(FtAddress32)(uintptr_t)((long *)(g_FtTrackRegionName + 0x40)),2,200,0,100,0) != 0) {
+            ft_diag_debug_log("Error while creating car arrow obj\n");
             exit(1);
         }
     }
     if (g_FtRaceModeByOffset552F10 != 2) {
-        ConfigureSoftwareRenderTarget(FT_LONG_AT(g_FtObservedAbsoluteData_005530F0,32),256,256,10,8);
+        ft_render_configure_software_render_target(FT_LONG_AT(g_FtObservedAbsoluteData_005530F0,32),256,256,10,8);
         g_FtActiveColorLookupTableByOffset5C80A8 = g_FtColorLookupTableByOffset525E64;
         FT_LONG_AT(&(*(unsigned long *)((unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0 + 0x4)),g_FtSystemFontHandles[6]*1600) = 1;
         object_index = 0;
@@ -634,7 +634,7 @@ other_kind:
         if (g_FtActiveCarCount > object_index) {
             text_y = 12;
             do {
-                RenderLftText((const char *)(void *)(FT_BYTES(g_FtRaceParticipantBase)+participant_offset+60),g_FtSystemFontHandles[6],text_y,0);
+                ft_render_lft_text((const char *)(void *)(FT_BYTES(g_FtRaceParticipantBase)+participant_offset+60),g_FtSystemFontHandles[6],text_y,0);
                 participant_offset += 76;
                 object_index++;
                 text_y += 24;
@@ -642,7 +642,7 @@ other_kind:
         }
         FT_LONG_AT(&(*(unsigned long *)((unsigned char *)g_FtLftFontSlotLoadedByOffset5C80B0 + 0x4)),g_FtSystemFontHandles[6]*1600) = 0;
         g_FtActiveColorLookupTableByOffset5C80A8 = g_FtRendererStateByOffset568C34;
-        ConfigureSoftwareRenderTarget(g_FtFrameBuffer,g_FtFrameWidth,g_FtFrameWidth,g_FtFrameHeight,8);
+        ft_render_configure_software_render_target(g_FtFrameBuffer,g_FtFrameWidth,g_FtFrameWidth,g_FtFrameHeight,8);
     }
     g_FtObservedAbsoluteData_00563DA0 = 0;
     if (g_FtSelectedTrackIndex == 2) FT_LONG_AT(g_FtWorldRendererState,0xa4) = 25;

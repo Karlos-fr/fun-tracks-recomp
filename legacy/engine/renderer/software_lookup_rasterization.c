@@ -31,8 +31,8 @@ uint8_t g_FtObservedAbsoluteData_0051AA00[40];
 #define FT_RENDERER_SCRATCH_BUFFER_B g_FtRendererScratchBufferByOffset51A9DC
 #define FT_RENDERER_SCRATCH_BUFFER_C g_FtRendererScratchBufferByOffset51A9E0
 
-// FUNCTION: FUNWIN 0x0045CAC0
-void ConfigureSoftwareRasterizerLookupSampling(
+/* Origine : 0x0045CAC0 ConfigureSoftwareRasterizerLookupSampling. */
+void ft_render_configure_software_rasterizer_lookup_sampling(
     long first_delta,
     long second_delta,
     FtAddress32 source,
@@ -55,8 +55,8 @@ void ConfigureSoftwareRasterizerLookupSampling(
 #endif
 }
 
-// FUNCTION: FUNWIN 0x0045cae0
-void DrawSoftwareRasterizerBlendedSpan(
+/* Origine : 0x0045CAE0 DrawSoftwareRasterizerBlendedSpan. */
+void ft_render_draw_software_rasterizer_blended_span(
     FtAddress32 destination,
     long pixel_count,
     unsigned long lookup_accumulator,
@@ -82,8 +82,8 @@ void DrawSoftwareRasterizerBlendedSpan(
 #endif
 }
 
-// FUNCTION: FUNWIN 0x0045cb00
-void DrawSoftwareRasterizerLookupSpan(
+/* Origine : 0x0045CB00 DrawSoftwareRasterizerLookupSpan. */
+void ft_render_draw_software_rasterizer_lookup_span(
     FtAddress32 destination,
     long pixel_count,
     unsigned long lookup_accumulator,
@@ -251,7 +251,7 @@ static __inline void FtBeginRasterSampleTriangle_0045CB80(void)
         mov edi, edi
     }
 }
-// FUNCTION: FUNWIN 0x0045CB80
+/* Origine : 0x0045CB80 RasterizeSoftwareTriangleLookup. */
 /*
  * Sort the shared triangle vertices, delegate viewport crossings, then prepare
  * lookup edges and draw the two span segments.
@@ -262,7 +262,7 @@ static __inline void FtBeginRasterSampleTriangle_0045CB80(void)
  * original. This view is local to the unclipped rasterizer phase. */
 #undef FT_BUFFER_A
 #define FT_BUFFER_A (*(FtAddress32 *)&g_FtRendererScratchBufferByOffset51A9D8)
-void RasterizeSoftwareTriangleLookup(
+void ft_render_rasterize_software_triangle_lookup(
     const FtRasterLookupTriangle *triangle)
 {
     /* Local order preserves the closer MSVC 4.2 allocation in this unit. */
@@ -357,28 +357,28 @@ void RasterizeSoftwareTriangleLookup(
     }
 
     if ((long)FT_VIEW_TOP > FT_V0_Y) {
-        RasterizeClippedSoftwareTriangleLookup(triangle);
+        ft_render_rasterize_clipped_software_triangle_lookup(triangle);
         return;
     }
     if ((long)FT_VIEW_BOTTOM < FT_V2_Y) {
-        RasterizeClippedSoftwareTriangleLookup(triangle);
+        ft_render_rasterize_clipped_software_triangle_lookup(triangle);
         return;
     }
     if ((long)FT_VIEW_RIGHT < FT_MAX_X) {
-        RasterizeClippedSoftwareTriangleLookup(triangle);
+        ft_render_rasterize_clipped_software_triangle_lookup(triangle);
         return;
     }
     if (FT_MIN_X < (long)FT_VIEW_LEFT) {
-        RasterizeClippedSoftwareTriangleLookup(triangle);
+        ft_render_rasterize_clipped_software_triangle_lookup(triangle);
         return;
     }
 
     FtBeginRasterSampleTriangle_0045CB80();
-    ConfigureSoftwareRasterizerLookupSampling(
+    ft_render_configure_software_rasterizer_lookup_sampling(
         FT_SAMPLE_DELTA_B, FT_SAMPLE_DELTA_A, FT_SAMPLE_SOURCE, triangle->lookup_38);
-    long_slope = ComputeRasterEdgeSlopeQ8(
+    long_slope = ft_render_compute_raster_edge_slope_q8(
         FT_V0_X, FT_V0_Y, FT_V2_X, FT_V2_Y);
-    short_slope = ComputeRasterEdgeSlopeQ8(
+    short_slope = ft_render_compute_raster_edge_slope_q8(
         FT_V0_X, FT_V0_Y, FT_V1_X, FT_V1_Y);
 
     /* Duplicated ordinary first-edge stores let MSVC hoist the common state
@@ -420,7 +420,7 @@ void RasterizeSoftwareTriangleLookup(
             coordinate = sample->entries_08[0].source_coordinate_04;
             rows += 1;
             x = blend->x_08;
-            DrawSoftwareRasterizerBlendedSpan(
+            ft_render_draw_software_rasterizer_blended_span(
                 FT_FRAMEBUFFER_CURSOR + x + 1,
                 sample->entries_08[0].x_08 - x - 1,
                 (sample->entries_08[0].sample_00 & 0xFFFFu) + ((unsigned long)coordinate << 24),
@@ -441,7 +441,7 @@ void RasterizeSoftwareTriangleLookup(
                 x = blend->x_08;
                 coordinate = sample->entries_08[0].source_coordinate_04;
                 offset += 12;
-                DrawSoftwareRasterizerBlendedSpan(
+                ft_render_draw_software_rasterizer_blended_span(
                     FT_FRAMEBUFFER_CURSOR + x + 1,
                     sample->entries_08[0].x_08 - x - 1,
                     (sample->entries_08[0].sample_00 & 0xFFFFu) + ((unsigned long)coordinate << 24),
@@ -488,7 +488,7 @@ void RasterizeSoftwareTriangleLookup(
             coordinate = sample->entries_08[0].source_coordinate_04;
             rows += 1;
             x = blend->x_08;
-            DrawSoftwareRasterizerBlendedSpan(
+            ft_render_draw_software_rasterizer_blended_span(
                 FT_FRAMEBUFFER_CURSOR + x + 1,
                 sample->entries_08[0].x_08 - x - 1,
                 (sample->entries_08[0].sample_00 & 0xFFFFu) + ((unsigned long)coordinate << 24),
@@ -509,7 +509,7 @@ void RasterizeSoftwareTriangleLookup(
                 ++second_rows;
                 coordinate = sample->entries_08[0].source_coordinate_04;
                 x = blend->x_08;
-                DrawSoftwareRasterizerBlendedSpan(
+                ft_render_draw_software_rasterizer_blended_span(
                     FT_FRAMEBUFFER_CURSOR + x + 1,
                     sample->entries_08[0].x_08 - x - 1,
                     (sample->entries_08[0].sample_00 & 0xFFFFu) + ((unsigned long)coordinate << 24),
@@ -691,7 +691,7 @@ static __inline void FtBeginRasterSampleTriangle_0045D2A0(void)
     }
 }
 
-// FUNCTION: FUNWIN 0x0045D2A0
+/* Origine : 0x0045D2A0 RasterizeClippedSoftwareTriangleLookup. */
 /*
  * Rasterizes a lookup triangle that crosses the mirror viewport.
  *
@@ -700,7 +700,7 @@ static __inline void FtBeginRasterSampleTriangle_0045D2A0(void)
  *             sorted by 0x0045CB80.
  * Returns: nothing.
  */
-void __cdecl RasterizeClippedSoftwareTriangleLookup(const FtRasterLookupTriangle *triangle)
+void __cdecl ft_render_rasterize_clipped_software_triangle_lookup(const FtRasterLookupTriangle *triangle)
 {
     long long_slope;
     long short_slope;
@@ -718,11 +718,11 @@ void __cdecl RasterizeClippedSoftwareTriangleLookup(const FtRasterLookupTriangle
     if (FT_MAX_X < (long)FT_VIEW_LEFT) return;
 
     FtBeginRasterSampleTriangle_0045D2A0();
-    ConfigureSoftwareRasterizerLookupSampling(
+    ft_render_configure_software_rasterizer_lookup_sampling(
         FT_SAMPLE_DELTA_B, FT_SAMPLE_DELTA_A, FT_SAMPLE_SOURCE, triangle->lookup_38);
-    long_slope = ComputeRasterEdgeSlopeQ8(
+    long_slope = ft_render_compute_raster_edge_slope_q8(
         FT_V1_X, FT_V1_Y, FT_V2_X, FT_V2_Y);
-    short_slope = ComputeRasterEdgeSlopeQ8(
+    short_slope = ft_render_compute_raster_edge_slope_q8(
         FT_V0_X, FT_V0_Y, FT_V1_X, FT_V1_Y);
 
     /* Both branches start with the same V0-V1 edge; MSVC hoists these stores
@@ -763,14 +763,14 @@ void __cdecl RasterizeClippedSoftwareTriangleLookup(const FtRasterLookupTriangle
             /* Each branch rereads the sample buffer pointer, as in the original. */
             if (FT_CLIP_LEFT > x) {
                 sample = FT_EDGE_ROW(FT_BUFFER_B, rows * 12);
-                DrawSoftwareRasterizerLookupSpan(
+                ft_render_draw_software_rasterizer_lookup_span(
                     FT_FRAMEBUFFER_CURSOR + FT_CLIP_LEFT,
                     sample->entries_08[0].x_08 - FT_CLIP_LEFT,
                     (sample->entries_08[0].sample_00 & 0xFFFFu) + ((unsigned long)sample->entries_08[0].source_coordinate_04 << 24),
                     (unsigned long)(sample->entries_08[0].source_coordinate_04 >> 8));
             } else {
                 sample = FT_EDGE_ROW(FT_BUFFER_B, rows * 12);
-                DrawSoftwareRasterizerBlendedSpan(
+                ft_render_draw_software_rasterizer_blended_span(
                     FT_FRAMEBUFFER_CURSOR + x + 1,
                     sample->entries_08[0].x_08 - x - 1,
                     (sample->entries_08[0].sample_00 & 0xFFFFu) + ((unsigned long)sample->entries_08[0].source_coordinate_04 << 24),
@@ -785,14 +785,14 @@ void __cdecl RasterizeClippedSoftwareTriangleLookup(const FtRasterLookupTriangle
             x = blend->entries_08[0].x_08;
             if (FT_CLIP_LEFT > x) {
                 sample = FT_EDGE_ROW(FT_BUFFER_B, rows * 12);
-                DrawSoftwareRasterizerLookupSpan(
+                ft_render_draw_software_rasterizer_lookup_span(
                     FT_FRAMEBUFFER_CURSOR + FT_CLIP_LEFT,
                     sample->entries_08[0].x_08 - FT_CLIP_LEFT,
                     (sample->entries_08[0].sample_00 & 0xFFFFu) + ((unsigned long)sample->entries_08[0].source_coordinate_04 << 24),
                     (unsigned long)(sample->entries_08[0].source_coordinate_04 >> 8));
             } else {
                 sample = FT_EDGE_ROW(FT_BUFFER_B, rows * 12);
-                DrawSoftwareRasterizerBlendedSpan(
+                ft_render_draw_software_rasterizer_blended_span(
                     FT_FRAMEBUFFER_CURSOR + x + 1,
                     sample->entries_08[0].x_08 - x - 1,
                     (sample->entries_08[0].sample_00 & 0xFFFFu) + ((unsigned long)sample->entries_08[0].source_coordinate_04 << 24),
@@ -839,14 +839,14 @@ void __cdecl RasterizeClippedSoftwareTriangleLookup(const FtRasterLookupTriangle
             x = blend->entries_08[0].x_08;
             if (FT_CLIP_LEFT > x) {
                 sample = FT_EDGE_ROW(FT_BUFFER_A, offset);
-                DrawSoftwareRasterizerLookupSpan(
+                ft_render_draw_software_rasterizer_lookup_span(
                     FT_FRAMEBUFFER_CURSOR + FT_CLIP_LEFT,
                     sample->entries_08[0].x_08 - FT_CLIP_LEFT,
                     (sample->entries_08[0].sample_00 & 0xFFFFu) + ((unsigned long)sample->entries_08[0].source_coordinate_04 << 24),
                     (unsigned long)(sample->entries_08[0].source_coordinate_04 >> 8));
             } else {
                 sample = FT_EDGE_ROW(FT_BUFFER_A, offset);
-                DrawSoftwareRasterizerBlendedSpan(
+                ft_render_draw_software_rasterizer_blended_span(
                     FT_FRAMEBUFFER_CURSOR + x + 1,
                     sample->entries_08[0].x_08 - x - 1,
                     (sample->entries_08[0].sample_00 & 0xFFFFu) + ((unsigned long)sample->entries_08[0].source_coordinate_04 << 24),
@@ -864,14 +864,14 @@ void __cdecl RasterizeClippedSoftwareTriangleLookup(const FtRasterLookupTriangle
             x = blend->entries_08[0].x_08;
             if (FT_CLIP_LEFT > x) {
                 sample = FT_EDGE_ROW(FT_BUFFER_C, offset);
-                DrawSoftwareRasterizerLookupSpan(
+                ft_render_draw_software_rasterizer_lookup_span(
                     FT_FRAMEBUFFER_CURSOR + FT_CLIP_LEFT,
                     sample->entries_08[0].x_08 - FT_CLIP_LEFT,
                     (sample->entries_08[0].sample_00 & 0xFFFFu) + ((unsigned long)sample->entries_08[0].source_coordinate_04 << 24),
                     (unsigned long)(sample->entries_08[0].source_coordinate_04 >> 8));
             } else {
                 sample = FT_EDGE_ROW(FT_BUFFER_C, offset);
-                DrawSoftwareRasterizerBlendedSpan(
+                ft_render_draw_software_rasterizer_blended_span(
                     FT_FRAMEBUFFER_CURSOR + x + 1,
                     sample->entries_08[0].x_08 - x - 1,
                     (sample->entries_08[0].sample_00 & 0xFFFFu) + ((unsigned long)sample->entries_08[0].source_coordinate_04 << 24),
@@ -924,8 +924,8 @@ void __cdecl RasterizeClippedSoftwareTriangleLookup(const FtRasterLookupTriangle
 #undef FT_EDGE_ROW
 
 
-// FUNCTION: FUNWIN 0x0045D8D0
-int32_t ComputeRasterEdgeSlopeQ8(
+/* Origine : 0x0045D8D0 ComputeRasterEdgeSlopeQ8. */
+int32_t ft_render_compute_raster_edge_slope_q8(
     int32_t x0,
     int32_t y0,
     int32_t x1,

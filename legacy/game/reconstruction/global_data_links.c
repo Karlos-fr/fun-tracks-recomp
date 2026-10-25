@@ -67,7 +67,7 @@ double g_FtRaceControlTimeValueByOffset552E48;
 
 
 
-/* Mesh passed by UpdateLightningObject (0x00430300) to 0x004471A0.
+/* Mesh passed by ft_sim_update_lightning_object (0x00430300) to 0x004471A0.
  * Header: 17 vertices, 22 faces; then 17 x/y/z triples and 22 five-word
  * faces (0x00493D9C-0x00493F5B). 163 words = 652 bytes; the words after
  * 0x00493F5C have no proven link to this mesh. */
@@ -94,8 +94,8 @@ uint8_t g_FtPaletteConversionTableWriteBias;
 
 /* BEGIN BATCH-PORTED GLOBAL STATE */
 
-extern void __cdecl UpdateAndRenderMainMenu(void);
-extern int __cdecl ProcessMainMenuInputAndState(unsigned char input_code, signed char command);
+extern void __cdecl ft_app_update_and_render_main_menu(void);
+extern int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, signed char command);
 extern uint8_t g_FtObservedByteLookup_0047DD68[256];
 extern char g_FtNetworkGameText[13];
 extern char g_FtTrackText[6];
@@ -140,7 +140,7 @@ extern FtMenuItem g_FtMenuObjectBank5Record4Items[1];
 /* Menu texts 0x00491020-0x00491F93 are defined by main_menu_runtime.c. */
 
 
-/* Bank 5 menu object pointer table, 128 entries. MoveRendererSelection
+/* Bank 5 menu object pointer table, 128 entries. ft_app_move_renderer_selection
  * (0x00411580) indexes it with transition targets beyond entry 25, so the
  * whole table is one object (separate tails were padded apart by MSVC). */
 
@@ -232,7 +232,7 @@ int32_t g_FtLftFontSlotLoadedByOffset5C80B0[13093];
 /* BEGIN PORTED RDATA CONSTANT BLOCKS */
 
 /* 0x00479E10 (500.0) and 0x00479E18 (850.0) are compiler constants of
- * car_simulation_runtime (FindTrackSurfaceNearCar). The three doubles that
+ * car_simulation_runtime (ft_sim_find_track_surface_near_car). The three doubles that
  * follow (0.0, 0.0, 1.0) are referenced by no code; owner unknown. */
 /* 0x0047AEB0..0x0047AEBF are the two opcode 8 scale constants emitted by
  * world_renderer_commands.c; only the float 1.0 that follows stays here. */
@@ -349,7 +349,7 @@ uint8_t g_FtObservedAbsoluteData_00553780[12];
 // GLOBAL: FUNWIN 0x00527F70
 long g_FtMode7OutputFlag;
 
-/* SHD level buffer, aligned on 64 KB by LoadLevelDataBundle. */
+/* SHD level buffer, aligned on 64 KB by ft_app_load_level_data_bundle. */
 // GLOBAL: FUNWIN 0x00527F74
 FtAddress32 g_FtLevelShdAlignedAllocation;
 
@@ -405,7 +405,7 @@ uint8_t g_FtObservedAbsoluteData_004BE614[24];
 // GLOBAL: FUNWIN 0x0054F958
 uint8_t g_FtObservedAbsoluteData_0054F958[8];
 
-/* Menu resource descriptor passed to SoftwareRendererDispatch20 by
+/* Menu resource descriptor passed to ft_render_software_renderer_dispatch20 by
  * 0x00409F90 (original BSS, zero at load). Field names follow the views of
  * display_menu_runtime.c (FT_MENU_RESOURCE_*). The code reaches the size
  * (+4) and the source fields (+0x10) through this one datum. */

@@ -4,7 +4,7 @@
 
 #include "simulation/update_car_track_collision_state.h"
 
-long CollectNearbyTrackCollisionGeometry(double *output,
+long ft_sim_collect_nearby_track_collision_geometry(double *output,
     long x, long y, long z, long mode);
 
 #endif /* FT_TRACK_COLLISION_GEOMETRY_H */

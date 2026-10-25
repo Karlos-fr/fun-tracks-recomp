@@ -172,12 +172,12 @@ long g_FtVgaRegisterTable_0047C510[91] = {
     0
 };
 
-// FUNCTION: FUNWIN 0x004022B0
+/* Origine : 0x004022B0 Traverse320x240CursorSegments. */
 /*
  * Parameters: unused is ignored; cursor advances in 320-byte rows;
  * divisor sets the integer phase segments. Returns: nothing.
  */
-void Traverse320x240CursorSegments(
+void ft_gfx_traverse_320x240_cursor_segments(
     long unused,
     long cursor,
     long divisor)

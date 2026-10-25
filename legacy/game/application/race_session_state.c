@@ -1,4 +1,4 @@
-/* Race session state reset, special level meshes and the 800x405 band lookup (0x0041FE50-0x0042022F). Original file proven by its constant pool 0x00479998-0x004799AF: -1.0, then 0.0 and 0.0f, second copies after those of ResetRaceTimingState and InitializeGameAudioAssets (0x00479988, 0x00479990). */
+/* Race session state reset, special level meshes and the 800x405 band lookup (0x0041FE50-0x0042022F). Original file proven by its constant pool 0x00479998-0x004799AF: -1.0, then 0.0 and 0.0f, second copies after those of ft_app_reset_race_timing_state and ft_app_initialize_game_audio_assets (0x00479988, 0x00479990). */
 #include "application/race_session_state.h"
 #include "settings/game_settings.h"
 
@@ -67,7 +67,7 @@
 #define FT_PLACEMENT_MESH_RECORD_TABLE g_FtAnimatedObjectCountPointer
 #define FT_DWORD_IN(block, offset) (*(long *)(void *)((block) + (offset)))
 
-// FUNCTION: FUNWIN 0x0041FE50
+/* Origine : 0x0041FE50 InitializeRaceSessionState. */
 /*
  * Clears race-session state, allocates the ghost frame buffer for ghost mode,
  * initializes per-participant counters, and publishes two result flags derived
@@ -76,7 +76,7 @@
  * Parameters: none.
  * Returns: nothing.
  */
-void InitializeRaceSessionState(void)
+void ft_app_initialize_race_session_state(void)
 {
     long zero;
     long missing_value;
@@ -159,14 +159,14 @@ void InitializeRaceSessionState(void)
     if (race_mode == 2) {
         g_FtGhostRecordingBufferFull = zero;
         (*(long *)(g_FtTrackRegionName + 0x14)) = zero;
-        allocation = (unsigned char *)AllocateFromMemoryArena(
+        allocation = (unsigned char *)ft_platform_allocate_from_memory_arena(
             g_FtMainMemoryArenaByOffset55307C,
             302400u);
         /* Preserve the 32-bit address view of the existing buffer global. */
         g_FtGhostFrameBuffer = (FtAddress32)allocation;
         g_FtArenaAllocatedByteCountByOffset494960 += 302400u;
         if (g_FtGhostFrameBuffer == (FtAddress32)zero) {
-            FatalOutOfMemory();
+            ft_app_fatal_out_of_memory();
         }
     }
 
@@ -201,15 +201,15 @@ void InitializeRaceSessionState(void)
     FT_TRACK_RECORD_VALUE_004BAA30 = 0;
 }
 
-// FUNCTION: FUNWIN 0x00420080
-void RebuildSpecialLevelMeshRecords(void)
+/* Origine : 0x00420080 RebuildSpecialLevelMeshRecords. */
+void ft_app_rebuild_special_level_mesh_records(void)
 {
     uint32_t record_offset;
     int32_t record_index;
     FtPlacementMeshRecord *record;
     uint32_t *level_mesh_data;
 
-    ReleaseNestedAllocationRecordTable();
+    ft_app_release_nested_allocation_record_table();
     record_index = 0;
     if (((FtPlacementMeshRecordTable *)(uintptr_t)
              FT_PLACEMENT_MESH_RECORD_TABLE)->count > 0) {
@@ -219,7 +219,7 @@ void RebuildSpecialLevelMeshRecords(void)
                 FT_PLACEMENT_MESH_RECORD_TABLE + record_offset);
             if (record->type == 250) {
                 level_mesh_data = FT_LEVEL_MESH_DATA;
-                BuildNestedAllocationRecordFromLevelMesh(
+                ft_app_build_nested_allocation_record_from_level_mesh(
                     &level_mesh_data[record->mesh_index],
                     0);
             }
@@ -232,8 +232,8 @@ void RebuildSpecialLevelMeshRecords(void)
 #define FT_BYTE_BAND_LOOKUP_BASE g_FtByteBandLookupBase
 #define FT_BYTE_BAND_LOOKUP_ARENA_INDEX g_FtByteBandLookupArenaIndex
 
-// FUNCTION: FUNWIN 0x004200D0
-void Initialize800x405ByteBandLookup(void)
+/* Origine : 0x004200D0 Initialize800x405ByteBandLookup. */
+void ft_app_initialize_800x405_byte_band_lookup(void)
 {
     int32_t row_offset;
     int32_t row;
@@ -242,7 +242,7 @@ void Initialize800x405ByteBandLookup(void)
     int32_t index;
     uint8_t *lookup;
 
-    FT_BYTE_BAND_LOOKUP_BASE = (FtAddress32)AllocateFromMemoryArena(
+    FT_BYTE_BAND_LOOKUP_BASE = (FtAddress32)ft_platform_allocate_from_memory_arena(
         FT_BYTE_BAND_LOOKUP_ARENA_INDEX,
         0x4F1A0u);
 

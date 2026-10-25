@@ -1,5 +1,5 @@
 #define FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS
-/* EmitCarRecoverySoundAndParticles (0x00423AA0). Original file: pool
+/* ft_app_emit_car_recovery_sound_and_particles (0x00423AA0). Original file: pool
  * 0x00479B30-0x00479B9F; car_simulation_runtime follows (0x00423EA0).
  */
 #include "application/emit_car_recovery_sound_and_particles.h"
@@ -11,8 +11,8 @@
 #define D64_AT(p,o) (*(double *)((uint8_t *)(p) + (o)))
 #define CURRENT_CAR (((unsigned char *)(uintptr_t)g_FtCarStateBase) + car_offset)
 
-// FUNCTION: FUNWIN 0x00423AA0
-void EmitCarRecoverySoundAndParticles(int32_t car_index)
+/* Origine : 0x00423AA0 EmitCarRecoverySoundAndParticles. */
+void ft_app_emit_car_recovery_sound_and_particles(int32_t car_index)
 {
     int32_t car_offset;
     int32_t mode;
@@ -71,7 +71,7 @@ void EmitCarRecoverySoundAndParticles(int32_t car_index)
         g_FtDynamicEffectCommand[7] = 1;
         g_FtDynamicEffectCommand[5] = 0;
         g_FtDynamicEffectCommand[6] = 0x50;
-        InsertDynamicWorldObject(g_FtDynamicEffectCommand);
+        ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
         I32_AT(CURRENT_CAR, 0x4844) = -1;
     }
 
@@ -91,7 +91,7 @@ void EmitCarRecoverySoundAndParticles(int32_t car_index)
         g_FtDynamicEffectCommand[4] = car_index;
         g_FtDynamicEffectCommand[5] = 0;
         g_FtDynamicEffectCommand[6] = 0x50;
-        InsertDynamicWorldObject(g_FtDynamicEffectCommand);
+        ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
         I32_AT(CURRENT_CAR, 0x4844) = -2;
     }
     }
@@ -101,7 +101,7 @@ void EmitCarRecoverySoundAndParticles(int32_t car_index)
         intensity = 0x10000;
     }
 
-    StartPositionalSound(
+    ft_sound_start_positional_sound(
         0, 2, 3, 0, intensity, 0x55f0, 0,
         (float)(int32_t)D64_AT(CURRENT_CAR, 0x00),
         (float)(int32_t)D64_AT(CURRENT_CAR, 0x10));

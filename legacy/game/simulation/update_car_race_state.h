@@ -3,7 +3,7 @@
 
 #include "simulation/car_simulation_runtime.h"
 
-void UpdateCarRaceState(long car_index);
-extern void RebuildCarMesh(long car_index);
+void ft_sim_update_car_race_state(long car_index);
+extern void ft_sim_rebuild_car_mesh(long car_index);
 
 #endif

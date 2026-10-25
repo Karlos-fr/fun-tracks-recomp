@@ -9,32 +9,32 @@ typedef struct FtSoftwareRendererResourceHandle {
     unsigned long field_08;
 } FtSoftwareRendererResourceHandle;
 
-long InitializeSoftwareRendererResourceHandlePool(void);
-FtSoftwareRendererResourceHandle *ManageSoftwareRendererResourceHandle(
+long ft_render_initialize_software_renderer_resource_handle_pool(void);
+FtSoftwareRendererResourceHandle *ft_render_manage_software_renderer_resource_handle(
     const unsigned long *descriptor,
     FtSoftwareRendererResourceHandle *handle);
-int ManageSoftwareRendererResourceDescriptor(
+int ft_render_manage_software_renderer_resource_descriptor(
     const void *descriptor,
     int index);
-long CopySoftwareRendererResourceDescriptorDeep(
+long ft_render_copy_software_renderer_resource_descriptor_deep(
     void *destination,
     long index);
-long ReleaseSoftwareRendererResourceDescriptorCopy(void *descriptor);
-long CopySoftwareRendererResourceDescriptor(
+long ft_render_release_software_renderer_resource_descriptor_copy(void *descriptor);
+long ft_render_copy_software_renderer_resource_descriptor(
     unsigned long *destination,
     long index);
 int RendererResourceCallbackByOffset45CAB0(unsigned int value);
 
 /* External renderer and rasterizer dependencies. */
-extern void CopyRendererResourceDescriptorByIndex(
+extern void ft_render_copy_renderer_resource_descriptor_by_index(
     unsigned long *destination,
     long index);
-extern void ReleaseCopiedRendererResourceDescriptorAllocations(
+extern void ft_render_release_copied_renderer_resource_descriptor_allocations(
     void *descriptor);
-extern long ManageRendererResourceDescriptor(
+extern long ft_render_manage_renderer_resource_descriptor(
     const void *descriptor,
     long index);
-extern void CopyRendererResourceDescriptorDeepByIndex(
+extern void ft_render_copy_renderer_resource_descriptor_deep_by_index(
     void *destination,
     long index);
 long RendererResourceCallbackImplByOffset461BB0(

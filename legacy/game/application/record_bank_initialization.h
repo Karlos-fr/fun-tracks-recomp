@@ -26,6 +26,6 @@ typedef char FtInitRecord_size_must_be_24[(sizeof(FtInitRecord) == 24) ? 1 : -1]
  * No parameters. Returns the address of the default menu object in the original ABI.
  * FUNCTION: FUNWIN 0x00404A40
  */
-extern int InitializeTrackLabelRecordBanks(void);
+extern int ft_app_initialize_track_label_record_banks(void);
 
 #endif /* FUNTRACKS_RECORD_BANK_INITIALIZATION_H */

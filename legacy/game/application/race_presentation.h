@@ -346,28 +346,28 @@ extern char g_FtRaceTimeTextBuffer[32];
 extern FtAddress32 g_FtCarMotionBase;
 extern int32_t g_FtCarCoordinateDebugOverlayEnabled;
 
-extern void RenderCurrentWorldScene(void);
-int ProcessSoftwareRenderCommandStream(void *state);
-extern long InsertWorldSpatialObject(void *object);
-extern long RemoveWorldSpatialObject(void *object);
-extern long SoftwareRendererDispatch1C(unsigned long resource, long *position, void *extra);
-extern void SaveGhostCarRecording(void);
+extern void ft_scene_render_current_world_scene(void);
+int ft_app_process_software_render_command_stream(void *state);
+extern long ft_scene_insert_world_spatial_object(void *object);
+extern long ft_scene_remove_world_spatial_object(void *object);
+extern long ft_render_software_renderer_dispatch1c(unsigned long resource, long *position, void *extra);
+extern void ft_app_save_ghost_car_recording(void);
 extern double asin(double value);
 extern double cos(double value);
 extern int sprintf(char *destination, const char *format, ...);
-extern long ConfigureSoftwareRenderTarget(unsigned long, unsigned long, unsigned long, unsigned long, unsigned long);
-extern long MeasureLftTextWidth(const char *text, long font);
-extern void AppendRegionNode(
+extern long ft_render_configure_software_render_target(unsigned long, unsigned long, unsigned long, unsigned long, unsigned long);
+extern long ft_render_measure_lft_text_width(const char *text, long font);
+extern void ft_gfx_append_region_node(
     long x, long row, long width, long unknown, long selected);
-extern void RenderRegionNodeChainToBuffer(FtAddress32 target, long stride);
-extern void ResetRegionNodeChain(void);
-extern long RenderLftText(const char *text, long font, long x, long y);
-extern void CompositeIndexedRectWithLookup(FtAddress32 source, long source_x, long source_y, long width, long height, FtAddress32 destination, long destination_x, long destination_y, FtAddress32 lookup, long source_stride, long destination_stride);
-extern long ConfigureRaceGraphicsMode(void);
-extern long SoftwareRendererDispatch14(unsigned long left, unsigned long top, unsigned long right, unsigned long bottom);
-extern long PlayCdAudioTrack(long track_number);
+extern void ft_gfx_render_region_node_chain_to_buffer(FtAddress32 target, long stride);
+extern void ft_gfx_reset_region_node_chain(void);
+extern long ft_render_lft_text(const char *text, long font, long x, long y);
+extern void ft_gfx_composite_indexed_rect_with_lookup(FtAddress32 source, long source_x, long source_y, long width, long height, FtAddress32 destination, long destination_x, long destination_y, FtAddress32 lookup, long source_stride, long destination_stride);
+extern long ft_gfx_configure_race_graphics_mode(void);
+extern long ft_render_software_renderer_dispatch14(unsigned long left, unsigned long top, unsigned long right, unsigned long bottom);
+extern long ft_audio_play_cd_audio_track(long track_number);
 extern double sin(double);
-extern void DrawBitmapFontTextTo8BitSurface(
+extern void ft_sim_draw_bitmap_font_text_to_8bit_surface(
     long x,
     long y,
     const char *text,
@@ -375,33 +375,33 @@ extern void DrawBitmapFontTextTo8BitSurface(
     long stride,
     const void *font_data,
     int color_bias);
-extern long StartPositionalSound(long,long,long,long,long,long,long,float,float);
+extern long ft_sound_start_positional_sound(long,long,long,long,long,long,long,float,float);
 
-void RenderRaceFrame(double delta);
-long UpdateObservedCarSelection(void);
-void MirrorRaceParticipantFramebufferRegion(long participant_index);
-void ApplyFramebufferWarpBlend(int32_t amount);
-void RenderPauseMenuOverlay(void);
-void RenderConfirmationPromptOverlay(void);
-long UpdateRaceResultsPresentation(void);
-void __cdecl RenderRaceResultsScreen(void);
-void RenderDebugTelemetry(void);
-void DrawCarCoordinateDebugOverlay(void);
-void RenderRaceHUDStatus(long car_index, void *effect_context);
-char *FormatRaceTime(double elapsed_seconds);
-void UpdateRaceHudAndCarViewportEffects(long car_index, void *unused_context);
-long AddTimedMessage(
+void ft_app_render_race_frame(double delta);
+long ft_app_update_observed_car_selection(void);
+void ft_app_mirror_race_participant_framebuffer_region(long participant_index);
+void ft_app_apply_framebuffer_warp_blend(int32_t amount);
+void ft_app_render_pause_menu_overlay(void);
+void ft_app_render_confirmation_prompt_overlay(void);
+long ft_app_update_race_results_presentation(void);
+void __cdecl ft_app_render_race_results_screen(void);
+void ft_app_render_debug_telemetry(void);
+void ft_app_draw_car_coordinate_debug_overlay(void);
+void ft_app_render_race_hud_status(long car_index, void *effect_context);
+char *ft_app_format_race_time(double elapsed_seconds);
+void ft_app_update_race_hud_and_car_viewport_effects(long car_index, void *unused_context);
+long ft_app_add_timed_message(
     const char *text,
     long lifetime,
     long display_parameter,
     long target_index);
-void UpdateTimedMessageSlotLifetimes(void);
-void RenderTimedMessages(void);
+void ft_app_update_timed_message_slot_lifetimes(void);
+void ft_app_render_timed_messages(void);
 
 #endif
 
 /* Championship threshold table at 0x005A2070, [tier][slot]; the two tiers
  * are also visible above as g_ChampionshipThresholdA/B.  Declared last on
  * purpose: moving this name earlier changes the register allocation of
- * FormatRaceTime (0x004408E0) and makes it non-exact. */
+ * ft_app_format_race_time (0x004408E0) and makes it non-exact. */
 

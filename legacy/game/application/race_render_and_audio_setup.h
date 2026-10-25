@@ -4,9 +4,9 @@
 
 #include "application/race_session.h"
 
-void SelectRaceRenderConfiguration(void);
-void ApplyRaceRendererResourceSet(void);
-void ResetRaceTimingState(void);
-void InitializeGameAudioAssets(void);
+void ft_app_select_race_render_configuration(void);
+void ft_app_apply_race_renderer_resource_set(void);
+void ft_app_reset_race_timing_state(void);
+void ft_app_initialize_game_audio_assets(void);
 
 #endif /* FT_RACE_RENDER_AND_AUDIO_SETUP_H */

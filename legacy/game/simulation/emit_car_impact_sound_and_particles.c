@@ -1,5 +1,5 @@
 /*
- * EmitCarImpactSoundAndParticles (0x004242B0): an original source file of its own.
+ * ft_sim_emit_car_impact_sound_and_particles (0x004242B0): an original source file of its own.
  * Boundary with the previous file (update_car_planar_response): 0.5 at 0x00479C00 and
  * 0x00479BB8; 3.0 at 0x00479C28 and 0x00479BD8.
  * Boundary with the next file (update_car_race_state): 0.5 at 0x00479C00 and 0x00479C78;
@@ -11,11 +11,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-// FUNCTION: FUNWIN 0x004242B0
+/* Origine : 0x004242B0 EmitCarImpactSoundAndParticles. */
 /* Emit one positional impact sound and six dynamic particle records.
  * Parameters: car_a and car_b select 18508-byte car and 464-byte motion records.
  * Returns: nothing. */
-void EmitCarImpactSoundAndParticles(long car_a, long car_b)
+void ft_sim_emit_car_impact_sound_and_particles(long car_a, long car_b)
 {
     long volume;
     long count;
@@ -32,7 +32,7 @@ void EmitCarImpactSoundAndParticles(long car_a, long car_b)
         volume = 65536;
 
     sound_car = (FtCarRecSound *)((unsigned char *)(*(FtCarRecSound * *)&g_FtCarStateBase) + car_a * 18508);
-    StartPositionalSound(0, 2, 0, 0, volume, 22000, 0, (float)sound_car->x, (float)sound_car->z);
+    ft_sound_start_positional_sound(0, 2, 0, 0, volume, 22000, 0, (float)sound_car->x, (float)sound_car->z);
 
     count = 6;
     do {
@@ -66,6 +66,6 @@ void EmitCarImpactSoundAndParticles(long car_a, long car_b)
         g_FtDynamicEffectCommand[17] = 0;
         g_FtDynamicEffectCommand[18] = 0;
         g_FtDynamicEffectCommand[19] = 15;
-        InsertDynamicWorldObject(g_FtDynamicEffectCommand);
+        ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
     } while (--count != 0);
 }

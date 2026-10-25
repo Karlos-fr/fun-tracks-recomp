@@ -1,4 +1,4 @@
-/* RenderDebugTelemetry and DrawCarCoordinateDebugOverlay
+/* ft_app_render_debug_telemetry and ft_app_draw_car_coordinate_debug_overlay
  * (0x0043EAE0-0x0043EF05). Separate original file: other units lie on both
  * sides (positional_sound 0x0043E830, car_simulation_runtime 0x0043EF10); no
  * constant, the two stay together.
@@ -24,7 +24,7 @@
 
 
 #define FT_TELEMETRY_DRAW_DEBUG_TEXT_LINE(text_pointer, x_value, y_value, color_value) \
-    DrawBitmapFontTextTo8BitSurface( \
+    ft_sim_draw_bitmap_font_text_to_8bit_surface( \
         (x_value), \
         (y_value), \
         (text_pointer), \
@@ -33,14 +33,14 @@
         FT_TELEMETRY_FT_DEBUG_FONT, \
         (unsigned char)(color_value))
 
-// FUNCTION: FUNWIN 0x0043EAE0
+/* Origine : 0x0043EAE0 RenderDebugTelemetry. */
 /*
  * Dessine les lignes de telemetrie activees par les flags de debug runtime.
  *
  * Parameters: none.
  * Returns: nothing.
  */
-void RenderDebugTelemetry(void)
+void ft_app_render_debug_telemetry(void)
 {
     /* 32 text bytes plus the compiler integer-to-double scratch give frame 0x24. */
     char text[32];
@@ -86,8 +86,8 @@ void RenderDebugTelemetry(void)
 }
 
 /* car coordinate debug overlay. */
-// FUNCTION: FUNWIN 0x0043ED90
-void DrawCarCoordinateDebugOverlay(void)
+/* Origine : 0x0043ED90 DrawCarCoordinateDebugOverlay. */
+void ft_app_draw_car_coordinate_debug_overlay(void)
 {
     char buffer[32];
 
@@ -96,7 +96,7 @@ void DrawCarCoordinateDebugOverlay(void)
     }
 
     sprintf(buffer, "X %.0f", g_FtDynamicWorldReferencePosition2);
-    DrawBitmapFontTextTo8BitSurface(
+    ft_sim_draw_bitmap_font_text_to_8bit_surface(
         0, 0, buffer,
         (uint8_t *)(uint32_t)g_FtFrameBuffer,
         (*(long *)&g_FtFrameWidth),
@@ -104,7 +104,7 @@ void DrawCarCoordinateDebugOverlay(void)
         20);
 
     sprintf(buffer, "Y %.0f", g_FtDynamicWorldReferencePosition1);
-    DrawBitmapFontTextTo8BitSurface(
+    ft_sim_draw_bitmap_font_text_to_8bit_surface(
         0, 10, buffer,
         (uint8_t *)(uint32_t)g_FtFrameBuffer,
         (*(long *)&g_FtFrameWidth),
@@ -112,7 +112,7 @@ void DrawCarCoordinateDebugOverlay(void)
         20);
 
     sprintf(buffer, "Z %.0f", g_FtDynamicWorldReferencePosition0);
-    DrawBitmapFontTextTo8BitSurface(
+    ft_sim_draw_bitmap_font_text_to_8bit_surface(
         0, 20, buffer,
         (uint8_t *)(uint32_t)g_FtFrameBuffer,
         (*(long *)&g_FtFrameWidth),
@@ -120,7 +120,7 @@ void DrawCarCoordinateDebugOverlay(void)
         20);
 
     sprintf(buffer, "X VIN %.2f", g_FtCarPhysicsAccumulator0);
-    DrawBitmapFontTextTo8BitSurface(
+    ft_sim_draw_bitmap_font_text_to_8bit_surface(
         0, 30, buffer,
         (uint8_t *)(uint32_t)g_FtFrameBuffer,
         (*(long *)&g_FtFrameWidth),
@@ -128,7 +128,7 @@ void DrawCarCoordinateDebugOverlay(void)
         20);
 
     sprintf(buffer, "Y VIN %.2f", g_FtCarPhysicsAccumulator2);
-    DrawBitmapFontTextTo8BitSurface(
+    ft_sim_draw_bitmap_font_text_to_8bit_surface(
         0, 40, buffer,
         (uint8_t *)(uint32_t)g_FtFrameBuffer,
         (*(long *)&g_FtFrameWidth),

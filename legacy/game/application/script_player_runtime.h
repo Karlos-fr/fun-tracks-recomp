@@ -243,65 +243,65 @@ extern FtAddress32 g_FtColorLookupTableByOffset525E64;
 
 /* ---- External routines ---------------------------------------------- */
 
-extern int32_t CreateNamedMemoryArena(const char *name);
-extern FtAddress32 AllocateNamedMemoryArenaBlock(int32_t arena_index, uint32_t size);
-extern int32_t ReleaseNamedMemoryArena(int32_t arena_index);
+extern int32_t ft_platform_create_named_memory_arena(const char *name);
+extern FtAddress32 ft_platform_allocate_named_memory_arena_block(int32_t arena_index, uint32_t size);
+extern int32_t ft_platform_release_named_memory_arena(int32_t arena_index);
 /* Operator new / delete of the original C++ runtime (0x004695E0/0x004695F0). */
-extern int32_t SoftwareRendererDispatch20(uint32_t a0, uint32_t a1);
-extern int32_t SoftwareRendererDispatch1C(
+extern int32_t ft_render_software_renderer_dispatch20(uint32_t a0, uint32_t a1);
+extern int32_t ft_render_software_renderer_dispatch1c(
     uint32_t resource,
     FtFixedScreenPositionPartial *position,
     void *transform);
-extern void InitializeStateRecordWith128ByteBuffer(void *state);
-extern int32_t ProcessSoundQueue(void);
-extern int32_t ConfigureCurrentDisplayMode(void);
-extern int32_t ResetSessionSelectionState(FtAddress32 state);
-extern int32_t ShutdownDirectInput(void);
-extern int32_t ReinitializeDirectInput(void);
-extern int32_t InitializeGraphicsBackend(void);
-extern int32_t ShutdownGraphicsBackend(void);
-extern int32_t GraphicsBackendDispatch30(FtAddress32 palette_data);
-extern int32_t SuspendSoundSystem(void);
-extern int32_t ResumeSoundSystem(void);
-extern int32_t InitializeDirectPlayStateAndOpenConfigurationDialog(void);
-extern int32_t ShutdownDirectPlaySession(void);
-extern void RenderLftText(FtAddress32 object, FtAddress32 table_value, int32_t x, int32_t y);
+extern void ft_render_initialize_state_record_with128_byte_buffer(void *state);
+extern int32_t ft_audio_process_sound_queue(void);
+extern int32_t ft_gfx_configure_current_display_mode(void);
+extern int32_t ft_app_reset_session_selection_state(FtAddress32 state);
+extern int32_t ft_platform_shutdown_direct_input(void);
+extern int32_t ft_platform_reinitialize_direct_input(void);
+extern int32_t ft_render_initialize_graphics_backend(void);
+extern int32_t ft_render_shutdown_graphics_backend(void);
+extern int32_t ft_render_graphics_backend_dispatch30(FtAddress32 palette_data);
+extern int32_t ft_audio_suspend_sound_system(void);
+extern int32_t ft_audio_resume_sound_system(void);
+extern int32_t ft_net_initialize_direct_play_state_and_open_configuration_dialog(void);
+extern int32_t ft_net_shutdown_direct_play_session(void);
+extern void ft_render_lft_text(FtAddress32 object, FtAddress32 table_value, int32_t x, int32_t y);
 
 /* ---- Routines of this unit ------------------------------------------ */
 
-int32_t InitializeScriptPlayerFromLiChunks(
+int32_t ft_app_initialize_script_player_from_li_chunks(
     FtLiChunkHeader *first_chunk,
     const uint32_t *primary_lookup_table,
     const uint32_t *secondary_lookup_values);
 void BuildLi00RecordTable(FtLiChunkHeader *chunk);
-void UpdateMaximumSixfoldLi00ChunkSize(FtAddress32 chunk_address);
-void UpdateMaximumDoubledChunkSize(FtAddress32 chunk_address);
-int32_t LoadLi02RecordTable(
+void ft_app_update_maximum_sixfold_li00_chunk_size(FtAddress32 chunk_address);
+void ft_app_update_maximum_doubled_chunk_size(FtAddress32 chunk_address);
+int32_t ft_app_load_li02_record_table(
     const FtLiChunkHeader *chunk,
     const uint32_t *lookup_table);
-int32_t LoadLi03RecordTable(
+int32_t ft_app_load_li03_record_table(
     const FtLiChunkHeader *chunk,
     const uint32_t *primary_lookup_table,
     const uint32_t *secondary_lookup_table);
-unsigned long BuildSoftwareRenderCommandStreamByIndex(long command_index);
-int32_t ReleaseScriptPlayerMemoryArena(void);
-int32_t InitializeRendererInteractionState(void);
-int AdvanceScriptPlayerFrame(void);
-long SubmitScriptPlayerRenderPlacements(void);
-int32_t ReleaseRendererResourcePairTable(void);
+unsigned long ft_app_build_software_render_command_stream_by_index(long command_index);
+int32_t ft_app_release_script_player_memory_arena(void);
+int32_t ft_app_initialize_renderer_interaction_state(void);
+int ft_app_advance_script_player_frame(void);
+long ft_app_submit_script_player_render_placements(void);
+int32_t ft_app_release_renderer_resource_pair_table(void);
 int32_t SetInputCounterByOffset4C4E5C(int32_t value);
-void UpdateAndRenderScriptPlayer(void);
-void SnapshotRendererState(void);
-uint8_t ClearInputStateByteIfSet(int16_t state_index);
-double ReadRendererFrameDelta(void);
-int32_t ProcessSoundQueueIfEnabled(void);
-int32_t MoveRendererSelection(int16_t direction);
-void SubmitRenderPlacementRecord(FtRenderPlacementRecord *record, FtAddress32 context);
+void ft_app_update_and_render_script_player(void);
+void ft_app_snapshot_renderer_state(void);
+uint8_t ft_app_clear_input_state_byte_if_set(int16_t state_index);
+double ft_app_read_renderer_frame_delta(void);
+int32_t ft_app_process_sound_queue_if_enabled(void);
+int32_t ft_app_move_renderer_selection(int16_t direction);
+void ft_app_submit_render_placement_record(FtRenderPlacementRecord *record, FtAddress32 context);
 int32_t DrawSoftwareResourceAtPixelPositionByOffset411A50(
     uint32_t resource,
     int32_t x,
     int32_t y);
-int32_t BuildRendererEntryResource(
+int32_t ft_app_build_renderer_entry_resource(
     int32_t entry_index,
     int32_t use_secondary_resource,
     int32_t is_current_entry);

@@ -1,4 +1,4 @@
-/* Original file of UpdateFrameAndRaceTimers; its declarations stay in
+/* Original file of ft_app_update_frame_and_race_timers; its declarations stay in
  * application/race_session.h.
  */
 #ifndef FT_APPLICATION_UPDATE_FRAME_AND_RACE_TIMERS_H
