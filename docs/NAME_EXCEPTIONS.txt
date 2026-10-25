@@ -13,8 +13,6 @@ legacy/common/simulation/planar_motion.h
 legacy/common/world/world.h
 legacy/engine/audio/sound_backend.c
 legacy/engine/audio/sound_runtime.c
-legacy/engine/formats/l3d_resource_parser.c
-legacy/engine/formats/l3d_resource_parser.h
 legacy/engine/renderer/lft_font.c
 legacy/engine/renderer/lft_font.h
 legacy/engine/renderer/renderer.h
