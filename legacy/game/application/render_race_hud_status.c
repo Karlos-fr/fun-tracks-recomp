@@ -336,9 +336,9 @@ void ft_app_render_race_hud_status(long car_index, void *effect_context)
     if (FT_HUD_FT_L(car, 0x528) == 0 && g_race_start_countdown_time == (-1.0)) {
         local_value = FT_HUD_FT_L(car, 0x364);
         if (local_value >= 0) {
-            table_index = FT_HUD_FT_L(((unsigned char *)(void *)(*(FtAddress32 *)(g_track_region_name + 0x20))), local_value * 0x18);
+            table_index = FT_HUD_FT_L(((unsigned char *)(void *)g_race_track_segments), local_value * 0x18);
         } else {
-            table_index = FT_HUD_FT_L(((unsigned char *)(void *)(*(FtAddress32 *)(g_track_region_name + 0x20))), 0x0c + abs(local_value) * 0x18);
+            table_index = FT_HUD_FT_L(((unsigned char *)(void *)g_race_track_segments), 0x0c + abs(local_value) * 0x18);
         }
         if (FT_HUD_FT_L(car, 0x580) > 25 && FT_HUD_FT_L(car, 0x368) > local_value) {
             rect = FT_HUD_FT_RECT_BASE+participant_offset;

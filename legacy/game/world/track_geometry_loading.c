@@ -108,7 +108,18 @@ extern long ft_file_read_exact_file_slice_at_offset(const char *name, void *buff
     unsigned long size, long offset);
 extern FtAddress32 g_level_mesh_data;
 extern FtAddress32 g_sim_level_placements;
-extern char g_track_region_name[128];
+extern char g_track_region_name[12];
+extern long g_race_end_fade_countdown;
+extern long g_race_view_height;
+extern long g_ghost_frame_cursor;
+extern long g_race_is_single_view;
+extern long g_world_render_height_scale;
+extern FtAddress32 g_race_track_segments;
+extern double g_race_results_panel_angle_rad;
+extern FtAddress32 g_race_car_body_transforms;
+extern long g_race_track_effect_emitter_count;
+extern long g_race_car_arrow_bounds[14];
+extern FtAddress32 g_race_car_wheel_transforms;
 extern char g_track_directory_prefix[64];
 extern unsigned char g_FtObservedAbsoluteData_005C28F0[20];
 extern unsigned char g_FtObservedAbsoluteData_005C29D8[20];
@@ -245,10 +256,10 @@ long ft_track_load_track_triangle_data(void)
         g_FtWorkAllocationByOffset5C2DF4;
     /* The placement is read again for the mesh after writing FT_TRANSLATION,
      * as in the original; retaining only the captured index loses that read. */
-    model_index = FT_LONG_IN((*(FtAddress32 *)(g_track_region_name + 0x20)),
+    model_index = FT_LONG_IN(g_race_track_segments,
         (g_FtRaceParticipantCountByOffset5287F8 - 1) * 24);
     FT_TRANSLATION = g_sim_level_placements + model_index * 20 + 12;
-    FT_MESH = g_level_mesh_data + FT_LONG_IN(g_sim_level_placements, FT_LONG_IN((*(FtAddress32 *)(g_track_region_name + 0x20)), (g_FtRaceParticipantCountByOffset5287F8 - 1) * 24) * 20 + 4) * 4;
+    FT_MESH = g_level_mesh_data + FT_LONG_IN(g_sim_level_placements, FT_LONG_IN(g_race_track_segments, (g_FtRaceParticipantCountByOffset5287F8 - 1) * 24) * 20 + 4) * 4;
     FT_VERTEX_BASE = FT_MESH + 8;
     FT_MESH_TAIL = FT_MESH + FT_LONG_IN(FT_MESH,0) * 12 + 8;
     ft_track_build_track_triangle_connectivity_index();
@@ -280,16 +291,16 @@ long ft_track_load_track_triangle_data(void)
             vertex_offset = pointer_count * 4;
             *(FtAddress32 *)(void *)(FT_BYTE_PTR(g_FtWorkAllocationByOffset5C2DF4)+row_offset) =
                 g_FtWorkAllocationByOffset5C2F18 + vertex_offset;
-            model_index = FT_LONG_IN((*(FtAddress32 *)(g_track_region_name + 0x20)),direction_offset);
+            model_index = FT_LONG_IN(g_race_track_segments,direction_offset);
             if (model_index >= 0) {
                 FT_TRANSLATION = g_sim_level_placements + model_index * 20 + 12;
-                FT_MESH = g_level_mesh_data + FT_LONG_IN(g_sim_level_placements, FT_LONG_IN((*(FtAddress32 *)(g_track_region_name + 0x20)), direction_offset) * 20 + 4) * 4;
+                FT_MESH = g_level_mesh_data + FT_LONG_IN(g_sim_level_placements, FT_LONG_IN(g_race_track_segments, direction_offset) * 20 + 4) * 4;
                 FT_VERTEX_BASE = FT_MESH + 8;
                 FT_MESH_TAIL = FT_MESH + FT_LONG_IN(FT_MESH,0) * 12 + 8;
                 ft_track_build_track_triangle_connectivity_index();
                 if (row_offset != 0)
                     ft_track_find_next_valid_track_grid_entry((short)(direction_index-1),0,-1);
-                model_index = FT_LONG_IN((*(FtAddress32 *)(g_track_region_name + 0x20)),direction_offset);
+                model_index = FT_LONG_IN(g_race_track_segments,direction_offset);
                 record_bytes = FT_TRI_ROW(model_index);
                 vertex_a = *(short *)(void *)(record_bytes+1);
                 vertex_b = *(short *)(void *)(record_bytes+23);
@@ -375,16 +386,16 @@ long ft_track_load_track_triangle_data(void)
                 ++pointer_count;
                 ++FT_MARKER_CURSOR;
             }
-            model_index = FT_LONG_IN((*(FtAddress32 *)(g_track_region_name + 0x20)),direction_offset+12);
+            model_index = FT_LONG_IN(g_race_track_segments,direction_offset+12);
             if (model_index >= 0) {
                 FT_TRANSLATION = g_sim_level_placements + model_index * 20 + 12;
-                FT_MESH = g_level_mesh_data + FT_LONG_IN(g_sim_level_placements, FT_LONG_IN((*(FtAddress32 *)(g_track_region_name + 0x20)), direction_offset + 12) * 20 + 4) * 4;
+                FT_MESH = g_level_mesh_data + FT_LONG_IN(g_sim_level_placements, FT_LONG_IN(g_race_track_segments, direction_offset + 12) * 20 + 4) * 4;
                 FT_VERTEX_BASE = FT_MESH + 8;
                 FT_MESH_TAIL = FT_MESH + FT_LONG_IN(FT_MESH,0) * 12 + 8;
                 ft_track_build_track_triangle_connectivity_index();
                 if (row_offset != 0)
                     ft_track_find_next_valid_track_grid_entry((short)(direction_index-1),1,-1);
-                model_index = FT_LONG_IN((*(FtAddress32 *)(g_track_region_name + 0x20)),direction_offset+12);
+                model_index = FT_LONG_IN(g_race_track_segments,direction_offset+12);
                 record_bytes = FT_TRI_ROW(model_index);
                 vertex_a = *(short *)(void *)(record_bytes+1);
                 vertex_b = *(short *)(void *)(record_bytes+23);
@@ -783,9 +794,9 @@ void ft_track_find_next_valid_track_grid_entry(short entry_index, short side,
     FT_SELECTED_GRID_ENTRY = entry_index;
     FT_SELECTED_GRID_SIDE = side;
     if (side == 0) {
-        FT_SELECTED_TRACK_ID = (short)FT_INT_AT((*(FtAddress32 *)(g_track_region_name + 0x20)) + entry_index * 24);
+        FT_SELECTED_TRACK_ID = (short)FT_INT_AT(g_race_track_segments + entry_index * 24);
     } else {
-        FT_SELECTED_TRACK_ID = (short)FT_INT_AT((*(FtAddress32 *)(g_track_region_name + 0x20)) + entry_index * 24 + 12);
+        FT_SELECTED_TRACK_ID = (short)FT_INT_AT(g_race_track_segments + entry_index * 24 + 12);
     }
 }
 #undef FT_INT_AT
@@ -874,7 +885,7 @@ extern FtAddress32 ft_platform_allocate_from_memory_arena(FtAddress32 arena,unsi
 #define FT_ZERO 0.0
 #define FT_TWO_PI 6.2831853071796
 #define FT_SURFACE_INDICES ((FtSurfaceDirectionHalf *)(uintptr_t)(g_race_track_section_table))
-#define FT_DIRECTIONS ((FtSurfaceDirection *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20)))
+#define FT_DIRECTIONS ((FtSurfaceDirection *)(uintptr_t)g_race_track_segments)
 #define FT_RELEVANT_COUNT (*(long *)(void *)&(*(FtAddress32 *)&g_track_relevant_section_count))
 /* Origine : 0x00416190 BuildTrackSurfaceGeometry. */
 /* Parameters: none. The sole original return leaves EAX zero. */
@@ -965,7 +976,7 @@ long ft_track_build_track_surface_geometry(void)
     }
     g_race_track_section_table =
         ft_platform_allocate_from_memory_arena(g_race_memory_arena,18000);
-    (*(FtAddress32 *)(g_track_region_name + 0x20)) =
+    g_race_track_segments =
         ft_platform_allocate_from_memory_arena(g_race_memory_arena,36000);
     placement_offset = 0;
     loop_counts.placement_index = 0;

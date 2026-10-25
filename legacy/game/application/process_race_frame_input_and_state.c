@@ -496,7 +496,7 @@ void ft_app_process_race_frame_input_and_state(void)
         ((unsigned char *)(uintptr_t)g_car_state_base + \
          g_app_active_race_participant_index * 0x484c))
 #define FT_HEADING_TABLE21BC0 \
-    ((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20)))
+    ((unsigned char *)(uintptr_t)g_race_track_segments)
 #define FT_TABLE_DOUBLE21BC0(index_, offset_) \
     (*(double *)(void *)(FT_HEADING_TABLE21BC0 + ((index_) * 24) + (offset_)))
 
@@ -635,7 +635,7 @@ void ft_app_process_active_car_keyboard_controls(void)
 #undef FT_ACTIVE_CAR21BC0
 #undef FT_HEADING_TABLE21BC0
 #undef FT_TABLE_DOUBLE21BC0
-#define FT_GHOST_FRAME_CURSOR (*(long *)(g_track_region_name + 0x14))
+#define FT_GHOST_FRAME_CURSOR g_ghost_frame_cursor
 #define FT_GHOST_BUFFER_FULL g_ghost_recording_buffer_full
 #define FT_RACE_MODE g_race_game_mode
 #define FT_GHOST_TIME_SOURCE g_race_ghost_time_cs
@@ -649,7 +649,7 @@ void ft_app_process_active_car_keyboard_controls(void)
 #define FT_PRIMARY_CAR_STATE ((FtSimCar *)g_car_state_base)
 /* Every word copy reloads these globals in the original. */
 #define FT_SAVE_FRAME_BYTES ((unsigned char *)(*(FtAddress32 *)&g_ghost_frame_buffer))
-#define FT_SAVE_FRAME_INDEX (*(long *)&(*(long *)(g_track_region_name + 0x14)))
+#define FT_SAVE_FRAME_INDEX (*(long *)&g_ghost_frame_cursor)
 
 /* Origine : 0x004222B0 SaveGhostCarRecording. */
 /*

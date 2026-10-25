@@ -31,8 +31,6 @@ legacy/game/application/update_and_render_main_menu.c
 legacy/game/application/update_race_participant_rankings.c
 legacy/game/audio/positional_sound.c
 legacy/game/audio/positional_sound.h
-legacy/game/reconstruction/global_data_links.c
-legacy/game/reconstruction/unresolved_absolute_tables.h
 legacy/game/renderer/configure_current_display_mode.c
 legacy/game/renderer/configure_race_graphics_mode.c
 legacy/game/renderer/configure_race_viewports_and_rasterizer.c

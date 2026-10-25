@@ -25,7 +25,18 @@ extern long g_race_is_two_players;
 extern long g_app_selected_track_index;
 extern long g_sim_trackside_camera_index;
 extern long g_app_observed_car_index;
-extern char g_track_region_name[128];
+extern char g_track_region_name[12];
+extern long g_race_end_fade_countdown;
+extern long g_race_view_height;
+extern long g_ghost_frame_cursor;
+extern long g_race_is_single_view;
+extern long g_world_render_height_scale;
+extern FtAddress32 g_race_track_segments;
+extern double g_race_results_panel_angle_rad;
+extern FtAddress32 g_race_car_body_transforms;
+extern long g_race_track_effect_emitter_count;
+extern long g_race_car_arrow_bounds[14];
+extern FtAddress32 g_race_car_wheel_transforms;
 extern FtCarSoundReferencePartial g_car_sound_track_references[21];
 extern unsigned char g_audio_sound_request[28];
 extern long ft_audio_start_sound_voice(const FtAudioSoundRequest *request);
@@ -33,7 +44,7 @@ extern long ft_audio_start_sound_voice(const FtAudioSoundRequest *request);
 #define FT_CARS ((FtSimCar *)(uintptr_t)g_car_state_base)
 #define FT_SOUND_REQUEST (*(FtAudioSoundRequest *)(void *)g_audio_sound_request)
 /* The selector occupies bytes24..27 of the existing region-name block. */
-#define FT_SECOND_LISTENER_SELECTOR (*(long *)(void *)(g_track_region_name + 24))
+#define FT_SECOND_LISTENER_SELECTOR g_race_is_single_view
 
 
 long ft_sound_start_positional_sound(

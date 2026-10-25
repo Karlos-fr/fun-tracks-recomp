@@ -102,7 +102,7 @@ FtAddress32 ft_sim_initialize_renderer_byte_lookup(void)
 #define FT_PALETTE_MODE g_race_is_mip_mapping_enabled
 #define FT_CATEGORY_BASE (*(long *)&g_sim_collision_object_table)
 #define FT_CATEGORY_COUNT g_FtWorldRecordCountByOffset54F954
-#define FT_SECONDARY_COUNT (*(long *)(g_track_region_name + 0x38))
+#define FT_SECONDARY_COUNT g_race_track_effect_emitter_count
 #define FT_HELPER_COUNT g_FtObservedAbsoluteData_0054F9B8
 #define FT_SOUND_BASE (*(long *)&g_sim_world_object_sound_table)
 #define FT_KIND_BASE (*(long *)&g_race_world_object_kind_table)
@@ -110,8 +110,8 @@ FtAddress32 ft_sim_initialize_renderer_byte_lookup(void)
 #define FT_SECONDARY_BASE (*(long *)&g_race_track_effect_emitters)
 #define FT_COMPONENT_TRANSFORMS (*(long *)&g_race_track_section_table)
 #define FT_NAME_TRANSFORMS (*(long *)&g_race_car_name_objects)
-#define FT_WHEEL_TRANSFORMS FT_LONG_AT(((unsigned char *)(g_track_region_name + 0x7c)),0)
-#define FT_SPECIAL_TRANSFORMS FT_LONG_AT(((unsigned char *)(g_track_region_name + 0x30)),0)
+#define FT_WHEEL_TRANSFORMS FT_LONG_AT(((unsigned char *)&g_race_car_wheel_transforms),0)
+#define FT_SPECIAL_TRANSFORMS FT_LONG_AT(((unsigned char *)&g_race_car_body_transforms),0)
 #define FT_CATEGORY_ENABLED g_race_has_obstacles
 #define FT_ANGLE_SCALE 572.957795130822
 
@@ -589,28 +589,28 @@ other_kind:
     }
     one = 1;
     zero = 0;
-    ((long *)(g_track_region_name + 0x40))[0] = one;
-    ((long *)(g_track_region_name + 0x40))[1] = one;
-    ((long *)(g_track_region_name + 0x40))[2] = zero;
-    ((long *)(g_track_region_name + 0x40))[4] = zero;
-    ((long *)(g_track_region_name + 0x40))[3] = -100;
-    ((long *)(g_track_region_name + 0x40))[5] = 8;
-    ((long *)(g_track_region_name + 0x40))[7] = 7936;
-    ((long *)(g_track_region_name + 0x40))[8] = 29952;
-    ((long *)(g_track_region_name + 0x40))[9] = 18944;
-    ((long *)(g_track_region_name + 0x40))[10] = 39168;
+    g_race_car_arrow_bounds[0] = one;
+    g_race_car_arrow_bounds[1] = one;
+    g_race_car_arrow_bounds[2] = zero;
+    g_race_car_arrow_bounds[4] = zero;
+    g_race_car_arrow_bounds[3] = -100;
+    g_race_car_arrow_bounds[5] = 8;
+    g_race_car_arrow_bounds[7] = 7936;
+    g_race_car_arrow_bounds[8] = 29952;
+    g_race_car_arrow_bounds[9] = 18944;
+    g_race_car_arrow_bounds[10] = 39168;
     /* Written after 0x28: this order gives the original store schedule. */
-    ((long *)(g_track_region_name + 0x40))[6] = zero;
-    ((long *)(g_track_region_name + 0x40))[11] = zero;
-    ((long *)(g_track_region_name + 0x40))[12] = 49152;
-    ((long *)(g_track_region_name + 0x40))[13] = 45875;
+    g_race_car_arrow_bounds[6] = zero;
+    g_race_car_arrow_bounds[11] = zero;
+    g_race_car_arrow_bounds[12] = 49152;
+    g_race_car_arrow_bounds[13] = 45875;
     FT_TRANSFORM(FT_NAME_TRANSFORMS,g_sim_active_car_count*32)->position_x = (long)FT_DOUBLE_AT(g_car_state_base,0+0x0);
     FT_TRANSFORM(FT_NAME_TRANSFORMS,g_sim_active_car_count*32)->position_y = (long)FT_DOUBLE_AT(g_car_state_base,0+0x8);
     FT_TRANSFORM(FT_NAME_TRANSFORMS,g_sim_active_car_count*32)->position_z = (long)FT_DOUBLE_AT(g_car_state_base,0+0x10);
     FT_TRANSFORM(FT_NAME_TRANSFORMS,g_sim_active_car_count*32)->angle_x = 0;
     FT_TRANSFORM(FT_NAME_TRANSFORMS,g_sim_active_car_count*32)->angle_y = 0;
     FT_TRANSFORM(FT_NAME_TRANSFORMS,g_sim_active_car_count*32)->angle_z = 0;
-    if (ft_scene_allocate_world_spatial_object(FT_NAME_TRANSFORMS+g_sim_active_car_count*32,(FtAddress32)(uintptr_t)((long *)(g_track_region_name + 0x40)),2,200,0,100,0) != 0) {
+    if (ft_scene_allocate_world_spatial_object(FT_NAME_TRANSFORMS+g_sim_active_car_count*32,(FtAddress32)(uintptr_t)((long *)&g_race_car_arrow_bounds[0]),2,200,0,100,0) != 0) {
         ft_diag_debug_log("Error while creating car arrow obj\n");
         exit(1);
     }
@@ -621,7 +621,7 @@ other_kind:
         FT_TRANSFORM(FT_NAME_TRANSFORMS,(g_sim_active_car_count+1)*32)->angle_x = 0;
         FT_TRANSFORM(FT_NAME_TRANSFORMS,(g_sim_active_car_count+1)*32)->angle_y = 0;
         FT_TRANSFORM(FT_NAME_TRANSFORMS,(g_sim_active_car_count+1)*32)->angle_z = 0;
-        if (ft_scene_allocate_world_spatial_object((FtAddress32)(uintptr_t)FT_TRANSFORM(FT_NAME_TRANSFORMS,(g_sim_active_car_count+1)*32),(FtAddress32)(uintptr_t)((long *)(g_track_region_name + 0x40)),2,200,0,100,0) != 0) {
+        if (ft_scene_allocate_world_spatial_object((FtAddress32)(uintptr_t)FT_TRANSFORM(FT_NAME_TRANSFORMS,(g_sim_active_car_count+1)*32),(FtAddress32)(uintptr_t)((long *)&g_race_car_arrow_bounds[0]),2,200,0,100,0) != 0) {
             ft_diag_debug_log("Error while creating car arrow obj\n");
             exit(1);
         }

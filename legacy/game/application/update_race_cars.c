@@ -246,9 +246,9 @@ void ft_app_update_race_cars(double delta)
                         (FT_L(FT_PARTICIPANT_BASE, participant_offset + 4) != 1 || g_race_network_mode != 4)) {
                     table_index = FT_L(car, 0x364);
                     if (table_index >= 0) {
-                        table_index = FT_L(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20))), table_index * 24);
+                        table_index = FT_L(((unsigned char *)(uintptr_t)g_race_track_segments), table_index * 24);
                     } else {
-                        table_index = FT_L(((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20))), (abs(table_index) * 24) + 0x0c);
+                        table_index = FT_L(((unsigned char *)(uintptr_t)g_race_track_segments), (abs(table_index) * 24) + 0x0c);
                     }
                     if (g_dynamic_world_object_distance_gate_value < 120.0) {
                         g_render_world_object_filter = FT_L(((unsigned char *)(uintptr_t)g_world_object_component_table), table_index * 12);

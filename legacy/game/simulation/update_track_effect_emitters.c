@@ -29,7 +29,7 @@ void ft_sim_update_track_effect_emitters(void)
 
     entry_index = 0;
 
-    if ((*(long *)(g_track_region_name + 0x38)) <= 0) {
+    if (g_race_track_effect_emitter_count <= 0) {
         return;
     }
 
@@ -215,7 +215,7 @@ void ft_sim_update_track_effect_emitters(void)
 
         entry_offset += FT_UPDATE_TRACK_EFFECT_EMITTERS_TRACK_EMITTER_STRIDE_42B5D0;
         entry_index++;
-    } while (entry_index < (*(long *)(g_track_region_name + 0x38)));
+    } while (entry_index < g_race_track_effect_emitter_count);
 }
 
 /* Origine : 0x0042BC20 ProcessActiveCarEffectsIfUnblocked. */

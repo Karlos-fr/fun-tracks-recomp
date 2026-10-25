@@ -130,7 +130,18 @@ extern int32_t g_game_is_race_running; /* 0x00525E5C, proven_role_not_named */
 extern FtAddress32 g_level_color_file_buffer; /* 0x0054F900, proven */
 extern int32_t g_game_unread_graphics_error_flag; /* 0x0054F970, proven_role_not_named */
 extern uint8_t g_sim_car_direction_tables[13200];
-extern char g_track_region_name[128];
+extern char g_track_region_name[12];
+extern long g_race_end_fade_countdown;
+extern long g_race_view_height;
+extern long g_ghost_frame_cursor;
+extern long g_race_is_single_view;
+extern long g_world_render_height_scale;
+extern FtAddress32 g_race_track_segments;
+extern double g_race_results_panel_angle_rad;
+extern FtAddress32 g_race_car_body_transforms;
+extern long g_race_track_effect_emitter_count;
+extern long g_race_car_arrow_bounds[14];
+extern FtAddress32 g_race_car_wheel_transforms;
 extern FtAddress32 g_race_participant_base; /* 0x00552FFC, proven */
 extern uint32_t g_frame_width; /* 0x00553000, proven */
 extern int32_t g_game_race_loading_step; /* 0x00553290, proven_role_not_named */

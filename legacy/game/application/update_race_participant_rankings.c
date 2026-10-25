@@ -289,7 +289,7 @@ void ft_app_update_race_participant_rankings(void)
     if (g_race_is_ghost_car_enabled == 1) {
         participant = FT_CAR_STATE_AT(0);
         if (participant->has_finished == 0) {
-            threshold_selector = (*(long *)(g_track_region_name + 0x14));
+            threshold_selector = g_ghost_frame_cursor;
             threshold_value = FT_GHOST_THRESHOLD_WORD(threshold_selector);
             first_key = local_frame.key_stack[0];
             participant = FT_CAR_STATE_AT(0);

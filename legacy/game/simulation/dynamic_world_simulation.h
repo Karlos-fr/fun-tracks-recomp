@@ -273,12 +273,23 @@ typedef struct FtTransparentSpriteBoundsPartial {
 
 extern unsigned char g_dynamic_world_object_bounds_storage[0x27100];
 extern FtAddress32 g_FtDynamicWorldOwnerSlotsByOffset54F994;
-extern char g_track_region_name[128];
+extern char g_track_region_name[12];
+extern long g_race_end_fade_countdown;
+extern long g_race_view_height;
+extern long g_ghost_frame_cursor;
+extern long g_race_is_single_view;
+extern long g_world_render_height_scale;
+extern FtAddress32 g_race_track_segments;
+extern double g_race_results_panel_angle_rad;
+extern FtAddress32 g_race_car_body_transforms;
+extern long g_race_track_effect_emitter_count;
+extern long g_race_car_arrow_bounds[14];
+extern FtAddress32 g_race_car_wheel_transforms;
 extern long g_world_render_width_scale;
 #define FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS ((FtTransparentSpriteBoundsPartial *)g_dynamic_world_object_bounds_storage)
 #define FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_DYNAMIC_WORLD_OWNER_BASE ((FtDynamicWorldOwnerSlotPartial *)g_FtDynamicWorldOwnerSlotsByOffset54F994)
 #define FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_WORLD_RENDER_WIDTH_SCALE g_world_render_width_scale
-#define FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_WORLD_RENDER_HEIGHT_SCALE (*(long *)(g_track_region_name + 0x1c))
+#define FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_WORLD_RENDER_HEIGHT_SCALE g_world_render_height_scale
 extern long ft_scene_remove_world_spatial_object(void *owner);
 
 
@@ -388,7 +399,7 @@ extern const double g_FtTransparentSpriteFixedPointOneOver1024;
 #define FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_WORLD_RENDER_WIDTH_SCALE \
     g_world_render_width_scale
 #define FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_WORLD_RENDER_HEIGHT_SCALE \
-    (*(long *)(g_track_region_name + 0x1c))
+    g_world_render_height_scale
 #define FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_FIXED_POINT_ONE_OVER_1024 \
     g_FtTransparentSpriteFixedPointOneOver1024
 
@@ -546,8 +557,8 @@ typedef struct FtType3WorldObjectPartial {
 } FtType3WorldObjectPartial;
 
 #pragma pack(pop)
-#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_OWNER_GROUP (*(FtAddress32 *)(void *)&(*(FtAddress32 *)(g_track_region_name + 0x7c)))
-#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_OWNER_EXTRA (*(FtAddress32 *)(void *)&(*(FtAddress32 *)(g_track_region_name + 0x30)))
+#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_OWNER_GROUP (*(FtAddress32 *)(void *)&g_race_car_wheel_transforms)
+#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_OWNER_EXTRA (*(FtAddress32 *)(void *)&g_race_car_body_transforms)
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CHEAT_GATE g_keyboard_cheat_toggle_flags[4]
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(i) ((unsigned char *)(uintptr_t)g_car_state_base + (i)*18508)
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_L42ED(p,o) (*(long *)(void *)((unsigned char *)(p)+(o)))
@@ -617,7 +628,7 @@ extern double g_race_start_countdown_time;
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_FRAME_ACCUMULATOR g_dynamic_world_frame_accumulator
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_WORLD_RECORD_COUNT_563D78 g_FtWorldRecordCountByOffset563D78
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_WORLD_RECORD_COUNT_552F78 \
-    (*(int32_t *)(g_track_region_name + 0x38))
+    g_race_track_effect_emitter_count
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_SELECTED_TRACK_INDEX g_app_selected_track_index
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_SELECTION_MODE g_race_game_mode
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_RACE_CONTROL_TIME g_race_start_countdown_time
@@ -673,8 +684,8 @@ typedef struct FtType7WorldObjectPartial {
 } FtType7WorldObjectPartial;
 
 #pragma pack(pop)
-#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_GROUP (*(FtAddress32 *)(void *)&(*(FtAddress32 *)(g_track_region_name + 0x7c)))
-#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_EXTRA (*(FtAddress32 *)(void *)&(*(FtAddress32 *)(g_track_region_name + 0x30)))
+#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_GROUP (*(FtAddress32 *)(void *)&g_race_car_wheel_transforms)
+#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_EXTRA (*(FtAddress32 *)(void *)&g_race_car_body_transforms)
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CHEAT_GATE g_keyboard_cheat_toggle_flags[4]
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(i) ((unsigned char *)(uintptr_t)g_car_state_base + (i)*18508)
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307(p,o) (*(long *)(void *)((unsigned char *)(p)+(o)))
@@ -802,8 +813,8 @@ typedef struct FtType10WorldObjectPartial {
 } FtType10WorldObjectPartial;
 
 #pragma pack(pop)
-#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_OWNER_GROUP (*(FtAddress32 *)(void *)&(*(FtAddress32 *)(g_track_region_name + 0x7c)))
-#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_OWNER_EXTRA (*(FtAddress32 *)(void *)&(*(FtAddress32 *)(g_track_region_name + 0x30)))
+#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_OWNER_GROUP (*(FtAddress32 *)(void *)&g_race_car_wheel_transforms)
+#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_OWNER_EXTRA (*(FtAddress32 *)(void *)&g_race_car_body_transforms)
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CHEAT_GATE g_keyboard_cheat_toggle_flags[4]
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(i) ((unsigned char *)(uintptr_t)g_car_state_base + (i)*18508)
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_L432040(p,o) (*(long *)(void *)((unsigned char *)(p)+(o)))
@@ -1010,7 +1021,7 @@ extern long g_race_results_screen_step;
 #define FT_WEATHER_SYSTEM_UPDATE_RACE_ELAPSED_SECONDS g_race_elapsed_seconds
 #define FT_WEATHER_SYSTEM_UPDATE_POST_FRAME_COUNTERS ((long *)(void *)g_race_hud_slot_timers)
 #define FT_WEATHER_SYSTEM_UPDATE_RACE_SETUP_STATE g_race_results_screen_step
-#define FT_WEATHER_SYSTEM_UPDATE_RACE_VALUE_00552F68 (*(double *)(g_track_region_name + 0x28))
+#define FT_WEATHER_SYSTEM_UPDATE_RACE_VALUE_00552F68 g_race_results_panel_angle_rad
 
 /* quantized curve views. */
 /* Lightning mesh of ft_sim_update_lightning_object (0x00493CD0, global_data_links.c).

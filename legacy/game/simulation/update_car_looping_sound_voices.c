@@ -90,7 +90,7 @@ void ft_sim_update_car_looping_sound_voices(void)
             delta_z = 1.0;
         if (0.0 > delta_z)
             delta_z = 0.0;
-        if (g_race_is_two_players == 1 && (*(long *)(g_track_region_name + 0x18)) == 0) {
+        if (g_race_is_two_players == 1 && g_race_is_single_view == 0) {
             squared_distance = FtLoopSoundSquaredDistance(
                 car->position_x - FT_SIM_CAR(1)->position_x,
                 car->position_z - FT_SIM_CAR(1)->position_z);

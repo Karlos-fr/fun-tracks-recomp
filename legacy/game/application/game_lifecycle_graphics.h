@@ -146,7 +146,18 @@ extern const char g_MsgPressEnter[];
 extern const char g_MsgLoading[];
 extern int32_t g_game_initialization_ready;
 extern long g_game_unread_cd_audio_word;
-extern char g_track_region_name[128];
+extern char g_track_region_name[12];
+extern long g_race_end_fade_countdown;
+extern long g_race_view_height;
+extern long g_ghost_frame_cursor;
+extern long g_race_is_single_view;
+extern long g_world_render_height_scale;
+extern FtAddress32 g_race_track_segments;
+extern double g_race_results_panel_angle_rad;
+extern FtAddress32 g_race_car_body_transforms;
+extern long g_race_track_effect_emitter_count;
+extern long g_race_car_arrow_bounds[14];
+extern FtAddress32 g_race_car_wheel_transforms;
 
 /* Routines and data used by the lifecycle and graphics code. */
 extern int32_t ft_app_add_timed_message(const char *text, int32_t lifetime,

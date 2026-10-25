@@ -274,11 +274,6 @@ int32_t g_render_lft_font_slots[13093];
 
 typedef void (*FtRendererOpcodeHandler)(void);
 
-/* 26 small values after the opcode handler table; referenced by no
- * code, owner object unknown. */
-/* Defined by world_scene.c (0x0049C938). */
-extern long g_FtObservedAbsoluteData_0049C938[26];
-
 /* In the .data of the span assembly module (0x004BAD64). */
 extern uint8_t g_render_lookup_span_table[4];
 

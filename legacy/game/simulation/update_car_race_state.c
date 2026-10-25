@@ -215,7 +215,7 @@ void ft_sim_update_car_race_state(long car_index)
         }
 
         candidate_counter_30 = 0;
-        candidate_count = (*(long *)(g_track_region_name + 0x38));
+        candidate_count = g_race_track_effect_emitter_count;
         if (candidate_count <= 0) {
             goto after_candidate_scan;
         }
@@ -264,7 +264,7 @@ void ft_sim_update_car_race_state(long car_index)
             candidate_cursor++;
             candidate_counter_30++;
         } while (candidate_counter_30 <
-                 (*(long *)(g_track_region_name + 0x38)));
+                 g_race_track_effect_emitter_count);
 
         goto after_candidate_scan;
 
@@ -293,7 +293,7 @@ void ft_sim_update_car_race_state(long car_index)
                 surface_flag_28 = 1;
             }
             if (result_id_10 == 305) {
-                scan_index = (*(long *)(g_track_region_name + 0x38));
+                scan_index = g_race_track_effect_emitter_count;
                 if (scan_index > 0) {
                     candidate_cursor = (FtSimTrackObjectEntry *)(void *)
                         g_race_track_effect_emitters;

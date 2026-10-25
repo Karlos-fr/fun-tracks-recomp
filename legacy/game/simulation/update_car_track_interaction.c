@@ -168,7 +168,7 @@ void ft_sim_draw_bitmap_font_text_to_8bit_surface(
 #define FT_ENVIRONMENT_PRIMARY_INDEX (*(short *)(void *)(g_FtObservedAbsoluteData_005C2F20))
 #define FT_ENVIRONMENT_SECONDARY_INDEX (*(short *)(void *)(g_FtObservedAbsoluteData_005C2F20 + 2))
 #define FT_ENVIRONMENT_DETAIL_TABLE (*(FtAddress32 *)(void *)(g_FtObservedAbsoluteData_005C2F20 + 8))
-#define FT_TRACK_DIRECTIONS FT_PTR(FtSimTrackSegment, (*(FtAddress32 *)(g_track_region_name + 0x20)))
+#define FT_TRACK_DIRECTIONS FT_PTR(FtSimTrackSegment, g_race_track_segments)
 #define FT_PARTICIPANTS FT_PTR(FtSimRaceParticipant, g_race_participant_base)
 #define FT_TRACK_INTERACTION_MODE \
     g_settings_race.difficulty

@@ -31,8 +31,8 @@ extern long g_graphics_mode_selection;
 #define FT_FRAME_PIXEL_BUFFER FT_FRAME_PTR(g_frame_buffer)
 #define FT_FRAME_WIDTH ((long)g_frame_width)
 #define FT_FRAME_HEIGHT ((long)g_frame_height)
-#define FT_FRAME_SINGLE FT_FRAME_LONG(g_track_region_name,24)
-#define FT_FRAME_COUNTDOWN FT_FRAME_LONG(g_track_region_name,12)
+#define FT_FRAME_SINGLE g_race_is_single_view
+#define FT_FRAME_COUNTDOWN g_race_end_fade_countdown
 #define FT_FRAME_PULSE g_race_presentation_pulse
 #define FT_FRAME_CHEAT_PULSE FT_FRAME_LONG(g_keyboard_cheat_toggle_flags,12)
 #define FT_FRAME_CHEAT_OVERHEAD FT_FRAME_LONG(g_keyboard_cheat_toggle_flags,20)
@@ -679,8 +679,8 @@ void ft_app_render_race_frame(double delta)
     g_software_render_parameters.viewport_right = FT_FRAME_PART(FT_FRAME_VIEWED)->view_right - 1;
     g_software_render_parameters.viewport_bottom = FT_FRAME_PART(FT_FRAME_VIEWED)->view_bottom - 1;
     state = FT_FRAME_LONG(FT_FRAME_CAR(FT_FRAME_VIEWED), 0x364);
-    if (state >= 0) record = FT_FRAME_LONG(FT_FRAME_PTR((*(FtAddress32 *)(g_track_region_name + 0x20))) + state * 24, 0);
-    else record = FT_FRAME_LONG(FT_FRAME_PTR((*(FtAddress32 *)(g_track_region_name + 0x20))) + abs(state) * 24, 0x0c);
+    if (state >= 0) record = FT_FRAME_LONG(FT_FRAME_PTR(g_race_track_segments) + state * 24, 0);
+    else record = FT_FRAME_LONG(FT_FRAME_PTR(g_race_track_segments) + abs(state) * 24, 0x0c);
     if (!(FT_FRAME_TIMER >= 120.0))
         FT_FRAME_FILTER = FT_FRAME_LONG(FT_FRAME_PTR(g_world_object_component_table) + record * 12, 0);
     else FT_FRAME_FILTER = 0;
@@ -718,8 +718,8 @@ void ft_app_render_race_frame(double delta)
             if (FT_FRAME_LONG(object, 0x1c) == 0) ft_scene_insert_world_spatial_object(object);
         }
         state = FT_FRAME_LONG(FT_FRAME_CAR(1), 0x364);
-        if (state >= 0) record = FT_FRAME_LONG(FT_FRAME_PTR((*(FtAddress32 *)(g_track_region_name + 0x20))) + state * 24, 0);
-        else record = FT_FRAME_LONG(FT_FRAME_PTR((*(FtAddress32 *)(g_track_region_name + 0x20))) + abs(state) * 24, 0x0c);
+        if (state >= 0) record = FT_FRAME_LONG(FT_FRAME_PTR(g_race_track_segments) + state * 24, 0);
+        else record = FT_FRAME_LONG(FT_FRAME_PTR(g_race_track_segments) + abs(state) * 24, 0x0c);
         FT_FRAME_FILTER = FT_FRAME_LONG(FT_FRAME_PTR(g_world_object_component_table) + record * 12, 0);
         ft_scene_render_current_world_scene();
         ft_app_process_software_render_command_stream(&g_software_render_parameters.world_record_pool_base);
@@ -1940,7 +1940,7 @@ long ft_app_update_race_results_presentation(void)
                 g_app_simulation_threshold_reached == 0 && g_race_is_results_retry_taken == 0) {
                 local.position_x = ((*(long *)(unsigned char *)&g_frame_width) / 2 - 76) << 8;
                 local.position_y = (long)(
-                    (sin((*(double *)(g_track_region_name + 0x28))) * (double)(*(long *)(unsigned char *)&g_frame_height) * 0.6 - 51.0) *
+                    (sin(g_race_results_panel_angle_rad) * (double)(*(long *)(unsigned char *)&g_frame_height) * 0.6 - 51.0) *
                     256.0);
                 ft_render_draw_software_resource(
                     g_race_resource_handles[109], &local.position_x, 0);

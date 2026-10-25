@@ -34,7 +34,7 @@
 #define FT_BOUND_SCALE 1.1
 #define FT_MOTION_BOUND_SCALE (FT_BOUND_SCALE * 0.04596)
 #define FT_START_RANK(index) g_race_participant_start_order[index]
-#define FT_DIRECTION_HEADING (*FT_DOUBLE_PTR((*(FtAddress32 *)(g_track_region_name + 0x20)) + 4))
+#define FT_DIRECTION_HEADING (*FT_DOUBLE_PTR(g_race_track_segments + 4))
 
 /* Origine : 0x0041D180 InitializeRaceCarsAndWheels. */
 /*
@@ -314,7 +314,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
         shadow_bounds = FT_LONG_PTR(g_sim_car_shadow_bounds);
         do {
             if (g_sim_active_car_count != 1) {
-                start_offset = *FT_LONG_PTR((*(FtAddress32 *)(g_track_region_name + 0x20))) * 20;
+                start_offset = *FT_LONG_PTR(g_race_track_segments) * 20;
                 origin_x = (double)(*FT_LONG_PTR(g_sim_level_placements + start_offset + 12) + 25600);
                 origin_y = (double)(30 - *FT_LONG_PTR(g_sim_level_placements + start_offset + 16));
                 origin_z = (double)(*FT_LONG_PTR(g_sim_level_placements + start_offset + 20) + 25600);
@@ -328,7 +328,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
                 origin_z = origin_z + ((double)longitudinal * sin(FT_DIRECTION_HEADING - FT_PI_OVER_TWO) +
                     (double)lateral * cos(FT_DIRECTION_HEADING - FT_PI_OVER_TWO));
             } else {
-                start_offset = *FT_LONG_PTR((*(FtAddress32 *)(g_track_region_name + 0x20))) * 20;
+                start_offset = *FT_LONG_PTR(g_race_track_segments) * 20;
                 origin_x = (double)(*FT_LONG_PTR(g_sim_level_placements + start_offset + 12) + 25600);
                 origin_y = (double)(40 - *FT_LONG_PTR(g_sim_level_placements + start_offset + 16));
                 origin_z = (double)(*FT_LONG_PTR(g_sim_level_placements + start_offset + 20) + 25600);
@@ -489,7 +489,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
                 special_bounds[31] = 37888;
                 special_bounds[32] = 0;
                 special_bounds[33] = g_world_render_width_scale * 50;
-                special_bounds[34] = (*(long *)(g_track_region_name + 0x1c)) * 50;
+                special_bounds[34] = g_world_render_height_scale * 50;
             }
             if (car_offset == 0) {
                 FT_LONG_PTR(g_FtObservedAbsoluteData_005530BC)[0] = (long)*FT_DOUBLE_PTR(g_car_state_base);

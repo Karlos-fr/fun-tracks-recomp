@@ -414,7 +414,18 @@ extern FtAddress32 g_render_active_color_lookup_table;
 
 #define FT_LEVEL_SHD_ALIGNED_ALLOCATION g_level_shd_aligned_allocation
 
-extern char g_track_region_name[128];
+extern char g_track_region_name[12];
+extern long g_race_end_fade_countdown;
+extern long g_race_view_height;
+extern long g_ghost_frame_cursor;
+extern long g_race_is_single_view;
+extern long g_world_render_height_scale;
+extern FtAddress32 g_race_track_segments;
+extern double g_race_results_panel_angle_rad;
+extern FtAddress32 g_race_car_body_transforms;
+extern long g_race_track_effect_emitter_count;
+extern long g_race_car_arrow_bounds[14];
+extern FtAddress32 g_race_car_wheel_transforms;
 extern long g_graphics_mode_selection;
 extern char g_track_directory_prefix[64];
 #define FT_TRACK_REGION_NAME g_track_region_name
@@ -550,7 +561,18 @@ extern int g_app_pending_multiplayer_event_code;
 extern int g_app_pending_multiplayer_participant_index;
 extern double g_race_start_countdown_time;
 extern FtAddress32 g_app_timed_message_slots_address;
-extern char g_track_region_name[128];
+extern char g_track_region_name[12];
+extern long g_race_end_fade_countdown;
+extern long g_race_view_height;
+extern long g_ghost_frame_cursor;
+extern long g_race_is_single_view;
+extern long g_world_render_height_scale;
+extern FtAddress32 g_race_track_segments;
+extern double g_race_results_panel_angle_rad;
+extern FtAddress32 g_race_car_body_transforms;
+extern long g_race_track_effect_emitter_count;
+extern long g_race_car_arrow_bounds[14];
+extern FtAddress32 g_race_car_wheel_transforms;
 extern FtAddress32 g_race_memory_arena;
 extern unsigned char g_sim_saved_car_command_sets[176];
 extern int g_app_host_quit_notification_age;

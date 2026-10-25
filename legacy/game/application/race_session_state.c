@@ -6,7 +6,6 @@
 /* Macros shared with the file this one was split from. */
 #define FT_LEVEL_MESH_DATA g_level_mesh_data
 #define FT_PLACEMENT_MESH_RECORD_TABLE g_sim_level_placements
-#define FT_DWORD_IN(block, offset) (*(long *)(void *)((block) + (offset)))
 
 /* Origine : 0x0041FE50 InitializeRaceSessionState. */
 /*
@@ -52,11 +51,11 @@ void ft_app_initialize_race_session_state(void)
     g_race_frame_counter = 0;
     g_game_paused = 0;
     g_race_pause_menu_selection = 0;
-    (FT_DWORD_IN(g_track_region_name, 24)) = 0;
-    (FT_DWORD_IN(g_track_region_name, 40)) = 0;
+    g_race_is_single_view = 0;
+    /* Les deux mots du double sont mis à zéro un par un dans l'original. */
+    g_race_results_panel_angle_rad = 0.0;
     g_app_pending_multiplayer_event_code = 0;
-    (FT_DWORD_IN(g_track_region_name, 44)) = 0;
-    (FT_DWORD_IN((unsigned char *)g_race_render_configuration_index_table, 96)) = 0;
+    g_race_render_configuration_index_table[24] = 0;
     g_race_is_second_half_step = 0;
     g_race_retry_or_quit_choice = 0;
     g_race_is_results_retry_taken = 0;
@@ -71,7 +70,7 @@ void ft_app_initialize_race_session_state(void)
     g_race_animated_object_clock = 0.0;
     g_race_timing_state = 0;
     g_race_unread_reset_value = missing_value;
-    (FT_DWORD_IN(g_track_region_name, 12)) = 100;
+    g_race_end_fade_countdown = 100;
     g_race_is_score_table_visible = 1;
 
     if (g_race_game_mode == 0 &&
@@ -99,7 +98,7 @@ void ft_app_initialize_race_session_state(void)
 
     if (race_mode == 2) {
         g_ghost_recording_buffer_full = zero;
-        (*(long *)(g_track_region_name + 0x14)) = zero;
+        g_ghost_frame_cursor = zero;
         allocation = (unsigned char *)ft_platform_allocate_from_memory_arena(
             g_race_memory_arena,
             302400u);

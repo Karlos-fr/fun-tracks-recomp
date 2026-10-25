@@ -43,7 +43,7 @@ typedef union FtDoubleLongPair {
  *
  * Origine : tableau alloué par ft_sim_initialize_race_world (race_world_initialization.c), dont
  * l'adresse est rangée à g_FtObservedAbsoluteData_00525E68 + 4 ; le nombre d'objets est rangé
- * dans le bloc g_track_region_name (+0x38).
+ * dans g_race_track_effect_emitter_count.
  */
 typedef struct FtSimTrackObjectEntry {
     long object_index;    /**< Index dans les transformations des objets animés. */
@@ -369,8 +369,8 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_UPDATE_CAR_MESH_STATE_PARTICIPANT_BASE_35910 ((unsigned char *)(uintptr_t)g_race_participant_base)
 
-/** Segments de la piste chargée (adresse rangée au mot +0x20 du bloc g_track_region_name). */
-#define FT_SIM_TRACK_SEGMENTS ((FtSimTrackSegment *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20)))
+/** Segments de la piste chargée (g_race_track_segments). */
+#define FT_SIM_TRACK_SEGMENTS ((FtSimTrackSegment *)(uintptr_t)g_race_track_segments)
 
 #define FT_UPDATE_CAR_MESH_STATE_TABLE_552E40_35910 ((unsigned char *)(uintptr_t)g_world_object_component_table)
 
@@ -401,7 +401,7 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_UPDATE_CAR_PHYSICS_STATE_PHYSICS_AUXILIARY_STATES ((FtSimCarCamera *)(uintptr_t)g_sim_car_camera_base)
 
-#define FT_UPDATE_CAR_PHYSICS_STATE_DIRECTION_RECORD_BYTES ((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20)))
+#define FT_UPDATE_CAR_PHYSICS_STATE_DIRECTION_RECORD_BYTES ((unsigned char *)(uintptr_t)g_race_track_segments)
 
 #define FT_UPDATE_CAR_PHYSICS_STATE_COMPONENT_RECORD_BYTES ((unsigned char *)(uintptr_t)g_world_object_component_table)
 
@@ -433,9 +433,9 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_BODY ((FtAnimatedObjectTransform *)((unsigned char *)(uintptr_t)g_car_world_object_base + object_offset))
 
-#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_WHEEL ((FtAnimatedObjectTransform *)((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x7c)) + wheel_offset))
+#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_WHEEL ((FtAnimatedObjectTransform *)((unsigned char *)(uintptr_t)g_race_car_wheel_transforms + wheel_offset))
 
-#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_SECONDARY ((FtAnimatedObjectTransform *)((unsigned char *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x30)) + object_offset))
+#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_SECONDARY ((FtAnimatedObjectTransform *)((unsigned char *)(uintptr_t)g_race_car_body_transforms + object_offset))
 
 #define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_SHADOW ((FtAnimatedObjectTransform *)((unsigned char *)(uintptr_t)g_race_car_object_transforms + object_offset))
 
@@ -452,7 +452,7 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 #define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_MOVE_DISABLED g_keyboard_cheat_toggle_flags[4]
 
 #define FT_CAR_HEADING_ALIGNMENT_TRACK_DIRECTION_RECORDS \
-    ((FtSimTrackSegment *)(uintptr_t)(*(FtAddress32 *)(g_track_region_name + 0x20)))
+    ((FtSimTrackSegment *)(uintptr_t)g_race_track_segments)
 
 #define FT_CAR_HEADING_ALIGNMENT_CAR_HEADING_RECORDS \
     ((FtSimCar *)(uintptr_t)g_car_state_base)
@@ -577,7 +577,7 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_DISTANCE_STATE g_dynamic_world_object_distance_gate_value
 
-#define FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_TRACK_FLAG (*(const long *)(const void *)(g_track_region_name + 0x18))
+#define FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_TRACK_FLAG g_race_is_single_view
 
 #define FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_CARS ((FtSimCar *)(g_car_state_base))
 
@@ -602,7 +602,7 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_GHOST_CAR_PLAYBACK_GHOST_TIME g_ghost_frame_time
 
-#define FT_GHOST_CAR_PLAYBACK_GHOST_FRAME_CURSOR (*(long *)(g_track_region_name + 0x14))
+#define FT_GHOST_CAR_PLAYBACK_GHOST_FRAME_CURSOR g_ghost_frame_cursor
 
 #define FT_GHOST_CAR_PLAYBACK_SIMULATION_THRESHOLD_REACHED \
     (g_app_simulation_threshold_reached)
@@ -932,7 +932,18 @@ extern long g_car_sound_route_values[FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_ROUT
 extern FtSimTrackCamera
     g_car_sound_track_references[FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_REFERENCE_COUNT];
 extern long g_app_observed_car_index;
-extern char g_track_region_name[128];
+extern char g_track_region_name[12];
+extern long g_race_end_fade_countdown;
+extern long g_race_view_height;
+extern long g_ghost_frame_cursor;
+extern long g_race_is_single_view;
+extern long g_world_render_height_scale;
+extern FtAddress32 g_race_track_segments;
+extern double g_race_results_panel_angle_rad;
+extern FtAddress32 g_race_car_body_transforms;
+extern long g_race_track_effect_emitter_count;
+extern long g_race_car_arrow_bounds[14];
+extern FtAddress32 g_race_car_wheel_transforms;
 extern FtAddress32 g_ghost_object_transforms;
 extern double g_dynamic_world_object_distance_gate_value;
 

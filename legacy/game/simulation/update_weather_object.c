@@ -178,7 +178,7 @@ camera_loop:
                 FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 20) = 37888;
                 FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 24) = ebp_value;
                 FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 28) = g_world_render_width_scale * 100;
-                FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 32) = (*(long *)(g_track_region_name + 0x1c)) * 100;
+                FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 32) = g_world_render_height_scale * 100;
             }
             ebx_value += 36;
             esi_value += 24;
@@ -233,7 +233,7 @@ maybe_remove_weather:
                         FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 20) = 37888;
                         FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 24) = esi_value;
                         FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 28) = 100 * g_world_render_width_scale;
-                        FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 32) = (*(long *)(g_track_region_name + 0x1c)) * 100;
+                        FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 32) = g_world_render_height_scale * 100;
                     }
                     ebx_value += 36;
                     ebp_value += 24;
@@ -366,9 +366,9 @@ weather_motion:
         ebx_value = g_FtRaceParticipantCountByOffset5287F8;
         eax_value = abs(FT_WEATHER_OBJECT_UPDATE_I(eax_value + 868)) + camera_index_14;
         if (eax_value < ebx_value) {
-            eax_value = FT_WEATHER_OBJECT_UPDATE_I((*(FtAddress32 *)(g_track_region_name + 0x20)) + (eax_value + eax_value * 2) * 8);
+            eax_value = FT_WEATHER_OBJECT_UPDATE_I(g_race_track_segments + (eax_value + eax_value * 2) * 8);
         } else {
-            eax_value = FT_WEATHER_OBJECT_UPDATE_I((*(FtAddress32 *)(g_track_region_name + 0x20)) + (camera_index_14 + camera_index_14 * 2) * 8);
+            eax_value = FT_WEATHER_OBJECT_UPDATE_I(g_race_track_segments + (camera_index_14 + camera_index_14 * 2) * 8);
         }
         eax_value = g_sim_level_placements + eax_value * 20;
         edi_value = FT_WEATHER_OBJECT_UPDATE_I(eax_value + 12) + 25600;

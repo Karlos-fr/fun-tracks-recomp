@@ -10,7 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 #define FT_RACE_CONTROL_TIME g_race_start_countdown_time
-#define FT_RACE_TRIGGER_FLAG (*(int32_t *)(g_track_region_name + 0x18))
+#define FT_RACE_TRIGGER_FLAG g_race_is_single_view
 #define FT_RACE_MODE g_race_is_two_players
 #define FT_RACE_FRAME_COUNTER g_race_frame_counter
 #define FT_RACE_TIMING_STATE g_race_timing_state

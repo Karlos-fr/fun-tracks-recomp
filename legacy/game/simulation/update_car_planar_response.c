@@ -148,6 +148,6 @@ void __cdecl ft_sim_update_car_planar_response(int car_index)
         FT_CAR_STATE_MOTION_OUTPUT((g_sim_car_special_bounds + 132), 0) =
             g_world_render_width_scale * 50;
         FT_CAR_STATE_MOTION_OUTPUT((g_sim_car_special_bounds + 132), 4) =
-            (*(long *)(g_track_region_name + 0x1c)) * 50;
+            g_world_render_height_scale * 50;
     }
 }
