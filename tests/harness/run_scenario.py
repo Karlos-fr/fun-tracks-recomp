@@ -28,12 +28,22 @@ DEFAULT_RECOMP = HERE.parents[1] / "build" / "windows-x86" / "Release" / "fun_tr
 def run_recomp(exe: pathlib.Path, scenario: pathlib.Path, game: pathlib.Path,
                output: pathlib.Path) -> None:
     output.mkdir(parents=True, exist_ok=True)
+    # Une trace d'un lancement précédent ne doit jamais passer pour celle de ce lancement.
+    trace = output / "trace.txt"
+    trace.unlink(missing_ok=True)
     environment = dict(os.environ, __COMPAT_LAYER="DWM8And16BitMitigation",
                        FT_HARNESS_SCRIPT=str(scenario), FT_HARNESS_OUTPUT=str(output))
     with hs.game_lock(), hs.fresh_saves(game):
         result = subprocess.run([str(exe)], cwd=game, env=environment, timeout=3600)
     if result.returncode != 0:
         raise SystemExit(f"recomp : code de sortie {result.returncode}")
+    end_tick = next(int(line.split()[0]) for line in scenario.read_text(encoding="utf-8").splitlines()
+                    if line.split()[1:2] == ["end"])
+    frames = [line.split() for line in trace.read_text(encoding="utf-8").splitlines()
+              if line.startswith("frame ")] if trace.is_file() else []
+    if not frames or int(frames[-1][3]) < end_tick - 100:
+        raise SystemExit("recomp : la partie s'est arrêtée avant la fin du scénario "
+                         "(trace absente ou trop courte)")
 
 
 def compare(trace_a: pathlib.Path, trace_b: pathlib.Path, title: str) -> bool:

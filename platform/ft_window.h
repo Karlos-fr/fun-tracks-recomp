@@ -4,8 +4,7 @@
  *
  * Remplace RegisterClassA, CreateWindowExA, la boucle PeekMessage/GetMessage et la procédure de
  * fenêtre de 1997 (WinMain 0x00411FE0, MainWindowProc 0x00412210, création de la fenêtre dans
- * InitializeDirectDrawDisplay 0x0045B870). Jusqu'à l'étape 6 du plan, DirectDraw dessine encore
- * dans cette fenêtre par son handle natif.
+ * InitializeDirectDrawDisplay 0x0045B870). ft_render y présente l'image du jeu.
  */
 #ifndef FT_WINDOW_H
 #define FT_WINDOW_H
@@ -41,8 +40,8 @@ void ft_window_shutdown(void);
 /**
  * @brief Crée la fenêtre du jeu, encore cachée (ft_window_show() la montre).
  * @param title Titre de la fenêtre.
- * @param is_fullscreen Non nul : fenêtre sans bord couvrant l'écran (DirectDraw y passe en plein
- *        écran exclusif) ; nul : fenêtre décorée dont la zone cliente fait client_width × client_height,
+ * @param is_fullscreen Non nul : fenêtre sans bord couvrant l'écran, qui garde sa résolution
+ *        (ft_render agrandit l'image) ; nul : fenêtre décorée dont la zone cliente fait client_width × client_height,
  *        placée en haut à gauche de la zone de travail, comme en 1997.
  * @param client_width Largeur de la zone cliente en mode fenêtré (640 dans le jeu).
  * @param client_height Hauteur de la zone cliente en mode fenêtré (480 dans le jeu).
@@ -57,10 +56,10 @@ void ft_window_show(void);
 void ft_window_destroy(void);
 
 /**
- * @brief Handle natif de la fenêtre (HWND sous Windows), pour DirectDraw jusqu'à l'étape 6.
- * @return Le handle, ou NULL sans fenêtre.
+ * @brief Fenêtre de SDL, pour les moteurs de rendu bâtis sur SDL (ft_render).
+ * @return La fenêtre, ou NULL s'il n'y en a pas.
  */
-void *ft_window_native_handle(void);
+struct SDL_Window *ft_window_sdl_window(void);
 
 /**
  * @brief Zone cliente en coordonnées d'écran : gauche, haut, droite, bas.

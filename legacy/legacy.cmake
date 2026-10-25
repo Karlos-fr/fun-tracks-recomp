@@ -1,11 +1,12 @@
 # Build du jeu importé du decomp (legacy/), Windows 32 bits, avec le compilateur moderne.
 #
-# Le code garde sa couche Windows de 1997 (DirectDraw, DirectSound, DirectInput, DirectPlay,
-# winmm) jusqu'à l'étape 5 du plan. Les trois bibliothèques statiques de 1996 (world, raster,
-# engine) restent des bibliothèques, comme dans l'original.
+# La couche Windows de 1997 est remplacée : platform/ (étape 5 : fenêtre, clavier, manettes, son,
+# musique, fichiers, réseau) et render/ (étape 6 : image et palette, à la place de DirectDraw).
+# Les trois bibliothèques statiques de 1996 (world, raster, engine) restent des bibliothèques,
+# comme dans l'original.
 #
-# DirectX : uniquement le SDK Windows actuel (DirectDraw, DirectSound, DirectInput 8, dxguid) ;
-# DirectPlay est retiré : directplay.c passe par le bouchon réseau platform/ft_net (aucune session).
+# DirectX n'est plus lié ; DirectPlay est retiré : directplay.c passe par le bouchon réseau
+# platform/ft_net (aucune session).
 #
 # Chemin propre au poste (local/settings.cmake, non versionné) :
 #   FT_RESOURCE_FILE  facultatif : ressources compilées (.res) du jeu d'origine ; sans elles, le jeu
@@ -74,6 +75,7 @@ target_compile_definitions(ft_harness PRIVATE _CRT_SECURE_NO_WARNINGS)
 set_property(TARGET ft_harness PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
 ft_set_warnings(ft_harness)
 ft_legacy_sanitize(ft_harness)
+include(${PROJECT_SOURCE_DIR}/render/render.cmake)
 
 foreach(part WORLD RASTER ENGINE)
     string(TOLOWER ${part} name)
@@ -94,8 +96,8 @@ if(FT_RESOURCE_FILE)
 endif()
 # Le harnais de comparaison (tests/harness) est lié au jeu ; il ne s'active qu'avec FT_HARNESS_SCRIPT.
 target_link_libraries(fun_tracks_legacy PRIVATE
-    ft_legacy_world ft_legacy_raster ft_legacy_engine ft_harness ft_platform
-    kernel32 user32 gdi32 ddraw dxguid)
+    ft_legacy_world ft_legacy_raster ft_legacy_engine ft_harness ft_render ft_platform
+    kernel32 user32 gdi32)
 # Base fixe et pas de DEP : le code de 1997 n'a été testé qu'ainsi (à revoir à l'étape 3).
 target_link_options(fun_tracks_legacy PRIVATE /SAFESEH:NO /DYNAMICBASE:NO /NXCOMPAT:NO
     /MAP:$<TARGET_FILE_DIR:fun_tracks_legacy>/fun_tracks_legacy.map)

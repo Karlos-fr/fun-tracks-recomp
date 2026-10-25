@@ -32,33 +32,11 @@ long ft_render_initialize_direct_draw_surface_record_pools(void)
 int ft_render_configure_graphics_backend(int backend)
 {
     if (backend == 0) {
-        ft_platform_register_direct_draw_backend_callbacks();
+        ft_platform_register_graphics_backend_callbacks();
         ft_render_register_software_renderer_callbacks();
         return 1;
     }
     return 2;
-}
-
-/* Origine : 0x00456C40 GraphicsBackendDispatch00. */
-long ft_render_graphics_backend_dispatch00(
-    unsigned long a0, unsigned long a1, unsigned long a2, unsigned long a3)
-{
-    return g_graphics_backend_slot00_by_offset(a0, a1, a2, a3);
-}
-
-/* Origine : 0x00456C60 GraphicsBackendDispatch14. */
-long ft_render_blit_graphics_surface(
-    unsigned long a0,
-    unsigned long a1,
-    unsigned long a2,
-    unsigned long a3,
-    unsigned long a4,
-    unsigned long a5,
-    unsigned long a6,
-    unsigned long a7)
-{
-    return g_graphics_backend_dispatch14(
-        a0, a1, a2, a3, a4, a5, a6, a7);
 }
 
 /* Origine : 0x00456CA0 GraphicsBackendDispatch18. */
@@ -113,18 +91,6 @@ int ft_render_shutdown_graphics_backend(void)
     return g_software_renderer_slot04_by_offset();
 }
 
-/* Origine : 0x00456D40 GraphicsBackendDispatch28. */
-long ft_render_lock_graphics_surface(unsigned long a0, unsigned long a1)
-{
-    return g_graphics_backend_slot28_by_offset(a0, a1);
-}
-
-/* Origine : 0x00456D60 GraphicsBackendDispatch2C. */
-long ft_render_unlock_graphics_surface(unsigned long a0)
-{
-    return g_graphics_backend_slot2c_by_offset(a0);
-}
-
 /* Origine : 0x00456D70 GraphicsBackendDispatch30. */
 long ft_render_upload_graphics_palette(unsigned long a0)
 {
@@ -135,13 +101,6 @@ long ft_render_upload_graphics_palette(unsigned long a0)
 int ft_render_restore_graphics_surfaces(void)
 {
     return g_graphics_backend_restore_surfaces();
-}
-
-/* Origine : 0x00456D90 GraphicsBackendDispatch10. */
-long ft_render_graphics_backend_dispatch10(
-    unsigned long a0, unsigned long a1, unsigned long a2, unsigned long a3, unsigned long a4)
-{
-    return g_graphics_backend_slot10_by_offset(a0, a1, a2, a3, a4);
 }
 
 /* Origine : 0x00456DC0 GraphicsBackendDispatch20. */
@@ -272,8 +231,8 @@ long ft_render_software_renderer_apply_config_dispatch(unsigned long a0)
 /* Display mode (0x004BA6D8-0x004BA6E7). The engine library's data follows
  * the order in which LINK pulled its members: this block sits between the
  * data of the LFT font object (pulled second) and the software renderer's
- * (pulled fourth), so it belongs to this object, pulled third. In
- * directdraw_backend.c it made LINK pull that object at the first game
+ * (pulled fourth), so it belongs to this object, pulled third. In the
+ * DirectDraw backend object it made LINK pull that object at the first game
  * reference, ten members too early. */
 /** Chaîne de version en tête des données du module d'origine ; aucune routine ne la lit. */
 /* Origine : 0x004BA6D0 g_FtString004BA6D0. */

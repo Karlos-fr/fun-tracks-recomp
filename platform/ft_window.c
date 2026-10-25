@@ -79,7 +79,8 @@ int ft_window_create(const char *title, int is_fullscreen, int client_width, int
     display = SDL_GetPrimaryDisplay();
     s_is_fullscreen = is_fullscreen;
     if (is_fullscreen) {
-        /* Fenêtre sans bord sur tout l'écran (WS_POPUP en 1997) ; DirectDraw la passe en exclusif. */
+        /* Fenêtre sans bord sur tout l'écran (WS_POPUP en 1997) ; l'écran garde sa résolution,
+         * ft_render agrandit l'image du jeu (DirectDraw changeait le mode de l'écran). */
         if (!SDL_GetDisplayBounds(display, &bounds)) {
             return 0;
         }
@@ -99,8 +100,10 @@ int ft_window_create(const char *title, int is_fullscreen, int client_width, int
         }
     }
 #ifdef _WIN32
-    s_sdl_window_proc = (WNDPROC)SetWindowLongPtrW((HWND)ft_window_native_handle(), GWLP_WNDPROC,
-                                                   (LONG_PTR)activation_window_proc);
+    s_sdl_window_proc = (WNDPROC)SetWindowLongPtrW(
+        (HWND)SDL_GetPointerProperty(SDL_GetWindowProperties(s_window), SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL),
+        GWLP_WNDPROC,
+        (LONG_PTR)activation_window_proc);
 #endif
     return 1;
 }
@@ -121,12 +124,9 @@ void ft_window_destroy(void)
     }
 }
 
-void *ft_window_native_handle(void)
+struct SDL_Window *ft_window_sdl_window(void)
 {
-    if (s_window == NULL) {
-        return NULL;
-    }
-    return SDL_GetPointerProperty(SDL_GetWindowProperties(s_window), SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL);
+    return s_window;
 }
 
 void ft_window_get_client_rect(long rectangle[4])

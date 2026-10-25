@@ -14,13 +14,14 @@ set(SDL_TEST_LIBRARY OFF CACHE BOOL "" FORCE)
 set(SDL_TESTS OFF CACHE BOOL "" FORCE)
 set(SDL_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(SDL_INSTALL OFF CACHE BOOL "" FORCE)
-# Sous-systèmes inutiles au jeu : moins de code compilé et lié.
+# Sous-systèmes inutiles au jeu : moins de code compilé et lié. SDL_RENDER reste : ft_render
+# présente l'image du jeu par une texture.
 set(SDL_CAMERA OFF CACHE BOOL "" FORCE)
 set(SDL_GPU OFF CACHE BOOL "" FORCE)
-set(SDL_RENDER OFF CACHE BOOL "" FORCE)
 set(SDL_DIALOG OFF CACHE BOOL "" FORCE)
 set(SDL_SENSOR OFF CACHE BOOL "" FORCE)
 set(SDL_POWER OFF CACHE BOOL "" FORCE)
+set(SDL_RENDER ON CACHE BOOL "" FORCE)
 
 # CRT statique pour SDL, comme pour le jeu importé (legacy/legacy.cmake).
 set(FT_SAVED_MSVC_RUNTIME "${CMAKE_MSVC_RUNTIME_LIBRARY}")

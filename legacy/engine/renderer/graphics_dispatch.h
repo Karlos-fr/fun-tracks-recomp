@@ -24,17 +24,12 @@ typedef int (*FtNoArgIntFn)(void);
 typedef long (*FtConfigureTargetFn)(unsigned long, unsigned long, unsigned long, unsigned long, unsigned long);
 
 
-extern int ft_platform_register_direct_draw_backend_callbacks(void);
+extern int ft_platform_register_graphics_backend_callbacks(void);
 extern int ft_render_register_software_renderer_callbacks(void);
-extern FtFn4 g_graphics_backend_slot00_by_offset;
 extern FtNoArgInt32Fn g_graphics_backend_slot08_by_offset;
-extern FtFn5 g_graphics_backend_slot10_by_offset;
-extern FtFn8 g_graphics_backend_dispatch14;
 extern FtFn9 g_graphics_backend_slot18_by_offset;
 extern FtFn1 g_graphics_backend_slot1c_by_offset;
 extern FtFn1 g_graphics_backend_slot20_by_offset;
-extern FtFn2 g_graphics_backend_slot28_by_offset;
-extern FtFn1 g_graphics_backend_slot2c_by_offset;
 extern FtFn1 g_graphics_backend_palette_or_upload;
 extern FtNoArgIntFn g_graphics_backend_initialize;
 extern FtNoArgIntFn g_graphics_backend_slot0c_by_offset;
@@ -82,18 +77,6 @@ static __inline void initialize_direct_draw_surface_record(
 
 long ft_render_initialize_direct_draw_surface_record_pools(void);
 int ft_render_configure_graphics_backend(int backend);
-long ft_render_graphics_backend_dispatch00(
-    unsigned long a0, unsigned long a1, unsigned long a2, unsigned long a3);
-/** Copie rapide d'un rectangle entre deux surfaces (case 0x14, BltFast). */
-long ft_render_blit_graphics_surface(
-    unsigned long a0,
-    unsigned long a1,
-    unsigned long a2,
-    unsigned long a3,
-    unsigned long a4,
-    unsigned long a5,
-    unsigned long a6,
-    unsigned long a7);
 /** Copie des pixels 8 bits de la mémoire vers une surface (case 0x18). */
 long ft_render_copy_pixels_to_graphics_surface(
     unsigned long a0,
@@ -108,19 +91,13 @@ long ft_render_copy_pixels_to_graphics_surface(
 /** Efface une surface (case 0x1C). */
 long ft_render_clear_graphics_surface(unsigned long a0);
 int ft_render_initialize_graphics_backend(void);
-/** Recrée les surfaces et la palette du dorsal graphique (case 0x08 ; DirectDraw : ft_platform_reinitialize_direct_draw_display_resources). */
+/** Recrée les surfaces et la palette du dorsal graphique (case 0x08 : ft_platform_reinitialize_graphics_display). */
 long ft_render_reinitialize_graphics_backend(void);
 int ft_render_shutdown_graphics_backend(void);
-/** Verrouille une surface dans un mode (case 0x28). */
-long ft_render_lock_graphics_surface(unsigned long a0, unsigned long a1);
-/** Déverrouille une surface (case 0x2C). */
-long ft_render_unlock_graphics_surface(unsigned long a0);
 /** Envoie une palette de 256 couleurs RGB au dorsal (case 0x30). */
 long ft_render_upload_graphics_palette(unsigned long a0);
 int ft_render_restore_graphics_surfaces(void);
-long ft_render_graphics_backend_dispatch10(
-    unsigned long a0, unsigned long a1, unsigned long a2, unsigned long a3, unsigned long a4);
-/** Bascule la surface primaire vers un tampon arrière (case 0x20). */
+/** Affiche un tampon arrière (case 0x20). */
 long ft_render_flip_graphics_surface(unsigned long a0);
 long ft_render_software_renderer_dispatch08(void);
 long ft_render_software_renderer_dispatch0c(unsigned long a0);

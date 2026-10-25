@@ -215,7 +215,7 @@ set(FT_LEGACY_ENGINE_SOURCES
     legacy/engine/platform/memory_resource_management.c
     legacy/engine/application/application_diagnostics.c
     legacy/engine/application/debug_logging.c
-    legacy/engine/platform/directdraw_backend.c
+    legacy/engine/platform/graphics_backend.c
     legacy/engine/renderer/software_renderer_resource.c
     legacy/engine/renderer/software_lookup_rasterization.c
     legacy/engine/renderer/software_sample_rasterization.c

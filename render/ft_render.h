@@ -1,0 +1,82 @@
+/**
+ * @file ft_render.h
+ * @brief Interface de rendu : image 8 bits et palette du jeu, présentées dans la fenêtre.
+ *
+ * Remplace les surfaces et la palette de DirectDraw (InitializeDirectDrawDisplay 0x0045B870,
+ * CopyDirectDrawSurfacePixels 0x0045C300, FlipPrimaryDirectDrawSurfaceToBackBuffer 0x0045C5E0,
+ * UploadRgbPaletteToDirectDraw 0x0045C800). Le jeu trace toujours lui-même ses images dans ses
+ * tampons 8 bits avec le rastériseur d'origine (moteur logiciel) ; ft_render reçoit l'image finie
+ * et sa palette de 256 couleurs, la convertit en couleurs vraies et l'affiche par une texture, en
+ * 4:3 sur toute la hauteur de la fenêtre (bandes noires sur les côtés si besoin).
+ */
+#ifndef FT_RENDER_H
+#define FT_RENDER_H
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/** Nombre de couleurs de la palette. */
+#define FT_RENDER_PALETTE_COLOR_COUNT 256
+
+/** Largeur de la zone d'affichage en 4:3 sur laquelle l'image est étirée. */
+#define FT_RENDER_DISPLAY_WIDTH 640
+/** Hauteur de la zone d'affichage en 4:3 sur laquelle l'image est étirée. */
+#define FT_RENDER_DISPLAY_HEIGHT 480
+
+/**
+ * @brief Prépare le rendu dans la fenêtre du jeu (ft_window_create doit précéder).
+ * @param width Largeur de l'image du jeu en pixels (640 ou 320).
+ * @param height Hauteur de l'image du jeu en pixels (480 ou 200).
+ * @return 1 en cas de succès, 0 sinon.
+ * @note L'image commence noire, la palette noire pour la couleur 0 et blanche pour les autres,
+ * comme la palette créée par DirectDraw en 1997.
+ */
+int ft_render_create(int width, int height);
+
+/** @brief Libère le rendu (avant ft_window_destroy ; sans effet s'il n'existe pas). */
+void ft_render_destroy(void);
+
+/**
+ * @brief Change la taille de l'image du jeu (changement de mode graphique).
+ * @param width Nouvelle largeur en pixels.
+ * @param height Nouvelle hauteur en pixels.
+ * @return 1 en cas de succès, 0 sinon.
+ * @note L'image redevient noire et la palette revient à celle de ft_render_create().
+ */
+int ft_render_set_image_size(int width, int height);
+
+/**
+ * @brief Remplace la palette.
+ * @param rgb 256 couleurs de trois octets (rouge, vert, bleu, de 0 à 255).
+ */
+void ft_render_set_palette(const unsigned char *rgb);
+
+/**
+ * @brief Copie un rectangle de pixels 8 bits dans l'image du jeu.
+ * @param source Premier pixel du rectangle.
+ * @param source_pitch Octets d'une ligne de source.
+ * @param width Largeur du rectangle.
+ * @param height Hauteur du rectangle.
+ * @param destination_x Colonne de l'image où va le coin haut gauche.
+ * @param destination_y Ligne de l'image où va le coin haut gauche.
+ * @note Le rectangle est rogné aux bords de l'image.
+ */
+void ft_render_write_image(const unsigned char *source, int source_pitch, int width, int height,
+                           int destination_x, int destination_y);
+
+/** @brief Remet toute l'image à la couleur 0. */
+void ft_render_clear_image(void);
+
+/**
+ * @brief Affiche l'image du jeu avec la palette courante.
+ * @note Attend le retour de balayage de l'écran, comme la bascule de DirectDraw, sauf sous le
+ * harnais de comparaison, qui avance à son propre rythme.
+ */
+void ft_render_present(void);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* FT_RENDER_H */

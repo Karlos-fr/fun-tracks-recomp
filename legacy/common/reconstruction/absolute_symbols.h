@@ -65,17 +65,12 @@ extern uint8_t g_keyboard_text_ring[65]; /* 0x0050DE18, proven */
 extern uint8_t g_keyboard_key_states[256]; /* 0x0050DE60, proven */
 extern uint32_t g_keyboard_repeat_delay_ms; /* 0x0050DF64, proven_role_not_named */
 extern uint32_t g_keyboard_repeat_interval_ms; /* 0x0050E274, proven_role_not_named */
-extern FtCodePtr32 g_graphics_backend_slot00_by_offset; /* 0x0050EB68, proven */
 extern FtCodePtr32 g_graphics_backend_initialize; /* 0x0050EB6C, proven */
 extern FtCodePtr32 g_graphics_backend_slot08_by_offset; /* 0x0050EB70, proven */
 extern FtCodePtr32 g_graphics_backend_slot0c_by_offset; /* 0x0050EB74, proven */
-extern FtCodePtr32 g_graphics_backend_slot10_by_offset; /* 0x0050EB78, proven */
 extern FtCodePtr32 g_graphics_backend_slot18_by_offset; /* 0x0050EB80, proven */
 extern FtCodePtr32 g_graphics_backend_slot1c_by_offset; /* 0x0050EB84, proven */
 extern FtCodePtr32 g_graphics_backend_slot20_by_offset; /* 0x0050EB88, proven */
-extern FtCodePtr32 g_graphics_backend_slot24_by_offset; /* 0x0050EB8C, proven */
-extern FtCodePtr32 g_graphics_backend_slot28_by_offset; /* 0x0050EB90, proven */
-extern FtCodePtr32 g_graphics_backend_slot2c_by_offset; /* 0x0050EB94, proven */
 extern FtCodePtr32 g_graphics_backend_palette_or_upload; /* 0x0050EB98, proven */
 extern FtCodePtr32 g_graphics_backend_restore_surfaces; /* 0x0050EB9C, proven */
 extern FtCodePtr32 g_software_renderer_post_initialize; /* 0x0050EBA0, proven */
