@@ -30,7 +30,7 @@ def run_recomp(exe: pathlib.Path, scenario: pathlib.Path, game: pathlib.Path,
     output.mkdir(parents=True, exist_ok=True)
     environment = dict(os.environ, __COMPAT_LAYER="DWM8And16BitMitigation",
                        FT_HARNESS_SCRIPT=str(scenario), FT_HARNESS_OUTPUT=str(output))
-    with hs.fresh_saves(game):
+    with hs.game_lock(), hs.fresh_saves(game):
         result = subprocess.run([str(exe)], cwd=game, env=environment, timeout=3600)
     if result.returncode != 0:
         raise SystemExit(f"recomp : code de sortie {result.returncode}")
