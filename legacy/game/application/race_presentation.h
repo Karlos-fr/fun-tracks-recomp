@@ -250,7 +250,7 @@ extern uint8_t g_FtObservedAbsoluteData_00563C48[8];
 extern uint8_t g_FtObservedAbsoluteData_00563C50[8];
 extern uint8_t g_FtObservedAbsoluteData_00563C58[8];
 extern int32_t g_app_simulation_threshold_reached;
-extern int32_t g_car_sound_reference_variant;
+extern int32_t g_sim_trackside_camera_index;
 extern uint8_t g_FtObservedAbsoluteData_00563D8C[4];
 extern FtAddress32 g_frame_buffer;
 extern FtAddress32 g_sim_car_camera_base;

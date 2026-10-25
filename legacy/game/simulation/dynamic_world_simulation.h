@@ -115,13 +115,6 @@ typedef struct FtCollisionVectorPair {
 
 /* world object sound voices views. */
 
-typedef struct FtCarSoundReferencePartial {
-    float x_00;                   /* 0x00 */
-    float field_04;               /* 0x04 */
-    float z_08;                   /* 0x08 */
-    float field_0c;               /* 0x0C */
-    float field_10;               /* 0x10 */
-} FtCarSoundReferencePartial;
 
 
 typedef struct FtWorldObjectSoundPosition {
@@ -139,11 +132,11 @@ extern FtAddress32 g_sim_level_pos_entries;
 extern unsigned char g_FtObservedAbsoluteData_00553084[4];
 extern long g_FtRaceModeByOffset55306C;
 extern long g_app_selected_track_index;
-extern long g_car_sound_reference_variant;
+extern long g_sim_trackside_camera_index;
 extern long g_app_observed_car_index;
 /* This declaration order preserves the value-first x87 comparison in
  * ft_sim_insert_dynamic_world_object with MSVC 4.2. */
-extern FtCarSoundReferencePartial g_car_sound_track_references[];
+extern FtSimTrackCamera g_car_sound_track_references[];
 
 
 enum {
@@ -158,7 +151,7 @@ enum {
 #define FT_WORLD_OBJECT_SOUND_VOICES_RACE_MODE g_FtRaceModeByOffset55306C
 #define FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_BASE g_car_state_base
 #define FT_WORLD_OBJECT_SOUND_VOICES_SELECTED_TRACK_INDEX g_app_selected_track_index
-#define FT_WORLD_OBJECT_SOUND_VOICES_ROUTE_REFERENCE_VARIANT g_car_sound_reference_variant
+#define FT_WORLD_OBJECT_SOUND_VOICES_ROUTE_REFERENCE_VARIANT g_sim_trackside_camera_index
 #define FT_WORLD_OBJECT_SOUND_VOICES_TRACK_REFERENCE_TABLE g_car_sound_track_references
 #define FT_WORLD_OBJECT_SOUND_VOICES_OBSERVED_CAR_INDEX g_app_observed_car_index
 #define FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_POSITION_BASE g_sim_level_object_transforms

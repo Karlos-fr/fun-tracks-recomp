@@ -25,7 +25,7 @@ long ft_sound_start_positional_sound(
          (g_FtRaceModeByOffset55306C == 1 && FT_CARS[0].has_finished == 1 &&
           FT_CARS[1].has_finished == 1))) {
         /* A byte offset preserves the original address calculation. */
-        reference_index = (g_app_selected_track_index*3 + g_car_sound_reference_variant)*20;
+        reference_index = (g_app_selected_track_index*3 + g_sim_trackside_camera_index)*20;
         delta_x = fabs((double)position_x - *(float *)((unsigned char *)g_car_sound_track_references + reference_index));
         delta_z = fabs((double)position_z - *(float *)((unsigned char *)g_car_sound_track_references + reference_index + 8));
     } else {

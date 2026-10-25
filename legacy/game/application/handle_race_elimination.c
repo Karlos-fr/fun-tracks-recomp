@@ -174,7 +174,7 @@ void ft_app_handle_race_elimination(void)
 
     if (selected_index == 0 ||
             (selected_index == 1 && g_FtRaceModeByOffset55306C == 1)) {
-        g_car_sound_reference_variant = 3;
+        g_sim_trackside_camera_index = 3;
         g_app_observed_car_switch_delay = 100;
         FT_DISTANCE_WORD_23620(0) = 0;
         ((long *)(void *)g_FtObservedAbsoluteData_00527F40)[selected_index] = 0;

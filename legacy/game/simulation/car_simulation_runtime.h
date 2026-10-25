@@ -71,7 +71,7 @@ extern long g_FtRaceTimeSnapshotHighByOffset553094;
 extern long g_app_observed_car_switch_delay;
 extern FtDoubleLongPair g_sim_current_lap_record_time;
 
-extern long g_car_sound_reference_variant;
+extern long g_sim_trackside_camera_index;
 extern long g_FtGameStateByOffset4949C0;
 
 extern double g_car_motion_slot_weights[30];
@@ -567,7 +567,7 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_TRACK_REFERENCES g_car_sound_track_references
 
-#define FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_REFERENCE_VARIANT g_car_sound_reference_variant
+#define FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_REFERENCE_VARIANT g_sim_trackside_camera_index
 
 #define FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_ACTIVE_INDEX g_app_active_race_participant_index
 
@@ -583,21 +583,8 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_CARS ((FtSimCar *)(g_car_state_base))
 
-#define FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_CARS ((unsigned char *)(void *)g_car_state_base)
-
-#define FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_ACTIVE (FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_CARS + g_app_active_race_participant_index * 18508)
-
-#define FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(base,off) (*(long *)(void *)((base)+(off)))
-
-#define FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_DOUBLE(base,off) (*(double *)(void *)((base)+(off)))
-
-#define FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_BYTE(base,off) (*(signed char *)(void *)((base)+(off)))
-
-#define FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_GHOST ((unsigned char *)(void *)g_ghost_object_transforms)
-
-#define FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_REFERENCE(off) (*(float *)(void *)((unsigned char *)g_car_sound_track_references+(off)))
-
-#define FT_GHOST_CAR_PLAYBACK_GHOST_OBJECTS ((FtAnimatedObjectTransform *)(g_ghost_object_transforms))
+/** Objets de la voiture fantôme : caisse puis quatre roues. */
+#define FT_SIM_GHOST_OBJECTS ((FtAnimatedObjectTransform *)(uintptr_t)g_ghost_object_transforms)
 
 #define FT_GHOST_CAR_PLAYBACK_GHOST_WHEEL_MESH_TABLE ((FtAddress32 *)&g_ghost_wheel_mesh_table_anchor)
 
@@ -838,13 +825,6 @@ enum {
 };
 #pragma pack(push, 4)
 
-typedef struct FtCarSoundReferencePartial {
-    float position_00;
-    float field_04;
-    float position_08;
-    float field_0c;
-    float field_10;
-} FtCarSoundReferencePartial;
 #pragma pack(pop)
 enum {
     FT_GHOST_CAR_PLAYBACK_GHOST_OBJECT_COUNT = 5,
@@ -959,7 +939,7 @@ extern double g_app_drive_response_mode_one_divisor;
 extern long g_app_drive_response_step_counts[11];
 
 extern long g_car_sound_route_values[FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_ROUTE_COUNT];
-extern FtCarSoundReferencePartial
+extern FtSimTrackCamera
     g_car_sound_track_references[FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_REFERENCE_COUNT];
 extern long g_app_observed_car_index;
 extern char g_track_region_name[128];

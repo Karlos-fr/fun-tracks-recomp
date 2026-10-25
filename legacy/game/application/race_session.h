@@ -310,7 +310,7 @@ extern long g_FtObservedAbsoluteData_00563D8C;
 
 extern long g_FtObservedAbsoluteData_00563DBC;
 
-extern long g_car_sound_reference_variant;
+extern long g_sim_trackside_camera_index;
 
 
 extern long ft_platform_get_keyboard_key_state(long key_code);

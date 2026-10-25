@@ -38,7 +38,7 @@ extern long g_graphics_mode_selection;
 #define FT_FRAME_VIEWED g_app_observed_car_index
 #define FT_FRAME_TRACK g_app_selected_track_index
 #define FT_FRAME_VARIANT g_FtRaceModeByOffset55306C
-#define FT_FRAME_CYCLE g_car_sound_reference_variant
+#define FT_FRAME_CYCLE g_sim_trackside_camera_index
 #define FT_FRAME_TIMER g_dynamic_world_object_distance_gate_value
 #define FT_FRAME_CONTROL_TIME g_FtRaceControlTimeValueByOffset552E48
 #define FT_FRAME_EDITOR g_dynamic_world_object_distance_gate_flag

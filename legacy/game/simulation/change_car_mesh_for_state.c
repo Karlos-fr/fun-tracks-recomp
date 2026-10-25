@@ -117,7 +117,7 @@ void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
                 if (car_index == 0 || (car_index == 1 && g_FtRaceModeByOffset55306C == 1)) {
                     /* L'original écrit les deux mots du double à zéro. */
                     g_dynamic_world_object_distance_gate_value = 0.0;
-                    g_car_sound_reference_variant = 3;
+                    g_sim_trackside_camera_index = 3;
                     g_app_observed_car_switch_delay = 100;
                     g_FtObservedAbsoluteData_00527F40[car_index] = 0;
                 }

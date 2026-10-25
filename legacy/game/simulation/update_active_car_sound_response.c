@@ -65,7 +65,7 @@ track_gate:
     {
         /* Retain the byte offset across FTOL, rather than the full pointer. */
         track_offset = (FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_SELECTED_TRACK * 3 +
-            FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_REFERENCE_VARIANT) * sizeof(FtCarSoundReferencePartial);
+            FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_REFERENCE_VARIANT) * sizeof(FtSimTrackCamera);
         component_a = (long)fabs(active_car->position_x -
             (double)*(float *)((unsigned char *)FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_TRACK_REFERENCES + track_offset));
         component_b = (long)fabs(active_car->position_z -

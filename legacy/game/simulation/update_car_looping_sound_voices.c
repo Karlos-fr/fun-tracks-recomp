@@ -17,11 +17,6 @@
 /* Distance attenuation and response tables for looping car sounds.
  */
 
-/* Native views of the existing pointer storage; neither creates storage.
- * The pointer lvalue for the ghost preserves the original FILD/FSUB order.
- * The car alias is the existing relocation alias of g_car_state_base. */
-#define FT_LOOP_SOUND_GHOST (*(unsigned char **)&g_ghost_object_transforms)
-#define FT_LOOP_SOUND_CARS ((unsigned char *)(*(FtSimCar * *)&g_car_state_base))
 
 /* The shared secondary-distance calculation keeps both magnitudes on x87.
  * The result is truncated to long before the caller takes its square root.
@@ -33,19 +28,19 @@ static __inline long FtLoopSoundSquaredDistance(double x, double z)
     return (long)(x * x + z * z);
 }
 
-/* Each lookup has its own voice lifetime; the active car base and index
- * are read again after ft_audio_resolve_sound_voice_handle, as in the original.
- * Inlined at both call sites; no additional COFF body is emitted. */
-static __inline void FtUpdateCarLoopVoice(long handle, long pitch,
-    long response_index, double attenuation, long volume_offset)
+/*
+ * Règle la hauteur et le volume d'un son de moteur en boucle. Le volume vient de la table de la
+ * voiture, atténuée par la distance à l'auditeur.
+ * Bizarrerie d'origine : le volume est lu une case avant la hauteur (index response_index - 1,
+ * table à +0x71F et +0x8AF au lieu de +0x720 et +0x8B0).
+ */
+static __inline void update_engine_voice(long handle, long pitch, long response_index,
+                                         double attenuation, const signed char *volume_table)
 {
     FtActiveSoundVoicePartial *voice = ft_audio_resolve_sound_voice_handle(handle);
     if (voice != 0) {
         voice->field_10 = pitch;
-        voice->field_0c = (long)(FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_BYTE(
-            FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_ACTIVE,
-            volume_offset + response_index) * attenuation *
-            650.0);
+        voice->field_0c = (long)(volume_table[response_index - 1] * attenuation * 650.0);
     }
 }
 
@@ -56,10 +51,9 @@ static __inline void FtUpdateCarLoopVoice(long handle, long pitch,
 void ft_sim_update_car_looping_sound_voices(void)
 {
     FtSimCar *car;
-    unsigned char *reference;
+    FtSimCar *reference;
     unsigned char *voice;
-    long car_offset;
-    long reference_offset;
+    long camera_index;
     long squared_distance;
     long response_index;
     long pitch;
@@ -68,20 +62,19 @@ void ft_sim_update_car_looping_sound_voices(void)
 
     /* Each mode path reloads the car base; the two cars in mode 1 share
      * that snapshot, while the final 0x604 test reads a fresh base. */
-    car_offset = g_app_active_race_participant_index * 18508;
-    car = (FtSimCar *)(FT_LOOP_SOUND_CARS + car_offset);
+    car = FT_SIM_ACTIVE_CAR;
     if (car->is_recovering_fall == 0 && car->is_recovering_crash == 0 && car->is_recovering_drowned == 0) {
         if (g_dynamic_world_object_distance_gate_value >= 120.0 &&
-            ((g_FtRaceModeByOffset55306C == 0 && FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG((reference = (unsigned char *)(*(FtSimCar * *)&g_car_state_base)),0x528) == 1) ||
-             (g_FtRaceModeByOffset55306C == 1 && FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG((reference = (unsigned char *)(*(FtSimCar * *)&g_car_state_base)),0x528) == 1 && FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(reference,18508+0x528) == 1)) &&
-            g_car_sound_reference_variant != 3 && FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(((unsigned char *)(*(FtSimCar * *)&g_car_state_base)),0x604) != 1) {
-            reference_offset = (g_app_selected_track_index * 3 + g_car_sound_reference_variant) * 20;
-            delta_x = fabs(car->position_x - FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_REFERENCE(reference_offset));
-            delta_z = fabs(car->position_z - FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_REFERENCE(reference_offset+8));
+            ((g_FtRaceModeByOffset55306C == 0 && (reference = FT_SIM_CAR(0))->has_finished == 1) ||
+             (g_FtRaceModeByOffset55306C == 1 && (reference = FT_SIM_CAR(0))->has_finished == 1 && reference[1].has_finished == 1)) &&
+            g_sim_trackside_camera_index != 3 && FT_SIM_CAR(0)->is_qualified != 1) {
+            camera_index = g_app_selected_track_index * 3 + g_sim_trackside_camera_index;
+            delta_x = fabs(car->position_x - g_car_sound_track_references[camera_index].x);
+            delta_z = fabs(car->position_z - g_car_sound_track_references[camera_index].z);
         } else {
-            reference = FT_LOOP_SOUND_CARS + g_app_observed_car_index * 18508;
-            delta_x = fabs(car->position_x - FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_DOUBLE(reference,0));
-            delta_z = fabs(car->position_z - FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_DOUBLE(reference,16));
+            reference = FT_SIM_CAR(g_app_observed_car_index);
+            delta_x = fabs(car->position_x - reference->position_x);
+            delta_z = fabs(car->position_z - reference->position_z);
         }
         if (delta_x != 0.0 || delta_z != 0.0) {
             delta_x *= 0.8;
@@ -96,12 +89,10 @@ void ft_sim_update_car_looping_sound_voices(void)
             delta_z = 1.0;
         if (0.0 > delta_z)
             delta_z = 0.0;
-        if (g_FtRaceModeByOffset55306C == 1 && FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG((unsigned char *)g_track_region_name,24) == 0) {
+        if (g_FtRaceModeByOffset55306C == 1 && (*(long *)(g_track_region_name + 0x18)) == 0) {
             squared_distance = FtLoopSoundSquaredDistance(
-                car->position_x - FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_DOUBLE(
-                    FT_LOOP_SOUND_CARS,18508),
-                car->position_z - FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_DOUBLE(
-                    FT_LOOP_SOUND_CARS,18508+16));
+                car->position_x - FT_SIM_CAR(1)->position_x,
+                car->position_z - FT_SIM_CAR(1)->position_z);
             if (squared_distance != 0)
                 delta_x = (1500.0 - sqrt((double)squared_distance)) * 0.0006666666666666666;
             else
@@ -109,37 +100,35 @@ void ft_sim_update_car_looping_sound_voices(void)
             if (!(delta_z >= delta_x))
                 delta_z = delta_x;
         }
-        response_index = (long)FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_DOUBLE((unsigned char *)car,0x288) * 2;
+        response_index = (long)car->engine_rpm_percent * 2;
         if (response_index > 199) response_index = 199;
         if (response_index < 1) response_index = 1;
-        pitch = FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_BYTE(FT_LOOP_SOUND_CARS+car_offset,0x658+response_index) * 600 + 20000;
-        FtUpdateCarLoopVoice(FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(
-            (unsigned char *)car,0x650), pitch, response_index, delta_z, 0x71f);
-        car_offset = g_app_active_race_participant_index * 18508;
-        pitch = FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_BYTE(FT_LOOP_SOUND_CARS+car_offset,0x7e8+response_index) * 600 + 20000;
-        FtUpdateCarLoopVoice(FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(
-            FT_LOOP_SOUND_CARS+car_offset,0x654), pitch,
-            response_index, delta_z, 0x8af);
+        pitch = FT_SIM_ACTIVE_CAR->engine_pitch_table_a[response_index] * 600 + 20000;
+        update_engine_voice(car->engine_voice_handles[0], pitch, response_index, delta_z,
+            FT_SIM_ACTIVE_CAR->engine_volume_table_a);
+            pitch = FT_SIM_ACTIVE_CAR->engine_pitch_table_b[response_index] * 600 + 20000;
+        update_engine_voice(FT_SIM_ACTIVE_CAR->engine_voice_handles[1], pitch,
+            response_index, delta_z, FT_SIM_ACTIVE_CAR->engine_volume_table_b);
     } else {
-        voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG((unsigned char *)car,0x650));
-        if (voice != 0) FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(voice,12) = 0;
-        voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG((FT_LOOP_SOUND_CARS + g_app_active_race_participant_index * 18508),0x654));
-        if (voice != 0) FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(voice,12) = 0;
+        voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(car->engine_voice_handles[0]);
+        if (voice != 0) *(long *)(voice + 12) = 0;
+        voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(FT_SIM_ACTIVE_CAR->engine_voice_handles[1]);
+        if (voice != 0) *(long *)(voice + 12) = 0;
     }
-    if (FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(g_FtObservedAbsoluteData_00553068,0) != 1 || g_FtCdTrackSelectionByOffset527F6C != 2)
+    if (*(long *)g_FtObservedAbsoluteData_00553068 != 1 || g_FtCdTrackSelectionByOffset527F6C != 2)
         return;
-    car = (FtSimCar *)(FT_LOOP_SOUND_CARS + g_app_active_race_participant_index * 18508);
+    car = FT_SIM_ACTIVE_CAR;
     if (car->is_recovering_fall == 0 && car->is_recovering_crash == 0 && car->is_recovering_drowned == 0) {
         if (g_dynamic_world_object_distance_gate_value >= 120.0 &&
-            ((g_FtRaceModeByOffset55306C == 0 && FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG((reference = (unsigned char *)(*(FtSimCar * *)&g_car_state_base)),0x528) == 1) ||
-             (g_FtRaceModeByOffset55306C == 1 && FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG((reference = (unsigned char *)(*(FtSimCar * *)&g_car_state_base)),0x528) == 1 && FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(reference,18508+0x528) == 1))) {
-            reference_offset = (g_app_selected_track_index * 3 + g_car_sound_reference_variant) * 20;
-            delta_x = fabs((double)FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(FT_LOOP_SOUND_GHOST,4) - FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_REFERENCE(reference_offset));
-            delta_z = fabs((double)FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(FT_LOOP_SOUND_GHOST,12) - FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_REFERENCE(reference_offset+8));
+            ((g_FtRaceModeByOffset55306C == 0 && (reference = FT_SIM_CAR(0))->has_finished == 1) ||
+             (g_FtRaceModeByOffset55306C == 1 && (reference = FT_SIM_CAR(0))->has_finished == 1 && reference[1].has_finished == 1))) {
+            camera_index = g_app_selected_track_index * 3 + g_sim_trackside_camera_index;
+            delta_x = fabs((double)FT_SIM_GHOST_OBJECTS[0].position_x - g_car_sound_track_references[camera_index].x);
+            delta_z = fabs((double)FT_SIM_GHOST_OBJECTS[0].position_z - g_car_sound_track_references[camera_index].z);
         } else {
-            reference = FT_LOOP_SOUND_CARS + g_app_observed_car_index * 18508;
-            delta_x = fabs((double)FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(FT_LOOP_SOUND_GHOST,4) - FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_DOUBLE(reference,0));
-            delta_z = fabs((double)FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(FT_LOOP_SOUND_GHOST,12) - FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_DOUBLE(reference,16));
+            reference = FT_SIM_CAR(g_app_observed_car_index);
+            delta_x = fabs((double)FT_SIM_GHOST_OBJECTS[0].position_x - reference->position_x);
+            delta_z = fabs((double)FT_SIM_GHOST_OBJECTS[0].position_z - reference->position_z);
         }
         squared_distance = (long)(delta_x * delta_x + delta_z * delta_z);
         if (squared_distance != 0)
@@ -149,28 +138,24 @@ void ft_sim_update_car_looping_sound_voices(void)
         if (0.0 > delta_z) delta_z = 0.0;
         if (g_FtRaceModeByOffset55306C == 1) {
             squared_distance = FtLoopSoundSquaredDistance(
-                (double)FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(
-                    FT_LOOP_SOUND_GHOST,4) -
-                    FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_DOUBLE(
-                        FT_LOOP_SOUND_CARS,18508),
-                (double)FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(
-                    FT_LOOP_SOUND_GHOST,12) -
-                    FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_DOUBLE(
-                        FT_LOOP_SOUND_CARS,18508+16));
+                (double)FT_SIM_GHOST_OBJECTS[0].position_x -
+                    FT_SIM_CAR(1)->position_x,
+                (double)FT_SIM_GHOST_OBJECTS[0].position_z -
+                    FT_SIM_CAR(1)->position_z);
             if (squared_distance != 0)
                 delta_x = (1500.0 - sqrt((double)squared_distance)) * 0.0006666666666666666;
             else
                 delta_x = (1500 - squared_distance) / 1500;
             if (!(delta_z >= delta_x)) delta_z = delta_x;
         }
-        voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(g_FtObservedAbsoluteData_0058C8A8,0));
-        if (voice != 0) FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(voice,12) = (long)(delta_z * 35000.0);
+        voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(*(long *)g_FtObservedAbsoluteData_0058C8A8);
+        if (voice != 0) *(long *)(voice + 12) = (long)(delta_z * 35000.0);
     } else {
-        voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(g_FtObservedAbsoluteData_0058C8A8,0));
-        if (voice != 0) FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(voice,12) = 0;
+        voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(*(long *)g_FtObservedAbsoluteData_0058C8A8);
+        if (voice != 0) *(long *)(voice + 12) = 0;
         /* Both independent handle lookups are present in the original. */
-        voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(g_FtObservedAbsoluteData_0058C8A8,0));
-        if (voice != 0) FT_UPDATE_CAR_LOOPING_SOUND_VOICES_LOOP_LONG(voice,12) = 0;
+        voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(*(long *)g_FtObservedAbsoluteData_0058C8A8);
+        if (voice != 0) *(long *)(voice + 12) = 0;
     }
 }
 
@@ -264,29 +249,29 @@ void ft_sim_update_ghost_car_objects(void)
     } while (wheel_index < FT_GHOST_CAR_PLAYBACK_GHOST_WHEEL_COUNT);
 
     position_x_integer = (long)position_x;
-    FT_GHOST_CAR_PLAYBACK_GHOST_OBJECTS[0].position_x = position_x_integer;
+    FT_SIM_GHOST_OBJECTS[0].position_x = position_x_integer;
     position_y_integer = (long)position_y;
-    FT_GHOST_CAR_PLAYBACK_GHOST_OBJECTS[0].position_y = position_y_integer;
+    FT_SIM_GHOST_OBJECTS[0].position_y = position_y_integer;
     position_z_integer = (long)position_z;
-    FT_GHOST_CAR_PLAYBACK_GHOST_OBJECTS[0].position_z = position_z_integer;
+    FT_SIM_GHOST_OBJECTS[0].position_z = position_z_integer;
     angle_conversion = angle_x * 57.295779513082195;
     angle_conversion = angle_conversion * 10.0;
     angle_x_integer = (long)angle_conversion;
-    FT_GHOST_CAR_PLAYBACK_GHOST_OBJECTS[0].angle_x = angle_x_integer;
+    FT_SIM_GHOST_OBJECTS[0].angle_x = angle_x_integer;
     angle_conversion = angle_y * 57.295779513082195;
     angle_conversion = angle_conversion * 10.0;
     angle_y_integer = (long)angle_conversion;
-    FT_GHOST_CAR_PLAYBACK_GHOST_OBJECTS[0].angle_y = angle_y_integer;
+    FT_SIM_GHOST_OBJECTS[0].angle_y = angle_y_integer;
     angle_conversion = angle_z * 57.295779513082195;
     angle_conversion = angle_conversion * 10.0;
     angle_z_integer = (long)angle_conversion;
-    FT_GHOST_CAR_PLAYBACK_GHOST_OBJECTS[0].angle_z = angle_z_integer;
+    FT_SIM_GHOST_OBJECTS[0].angle_z = angle_z_integer;
 
-    objects = FT_GHOST_CAR_PLAYBACK_GHOST_OBJECTS;
+    objects = FT_SIM_GHOST_OBJECTS;
     if (objects->movement_mode == 0) {
         ft_scene_insert_world_spatial_object(objects);
     } else {
-        objects = FT_GHOST_CAR_PLAYBACK_GHOST_OBJECTS;
+        objects = FT_SIM_GHOST_OBJECTS;
         if (ft_scene_move_world_object(objects) != 0) {
             ft_diag_debug_log(FT_GHOST_CAR_PLAYBACK_GHOST_BODY_ERROR);
         }
@@ -295,13 +280,13 @@ void ft_sim_update_ghost_car_objects(void)
     /* Copy captured converted values, rather than body fields after calls. */
     wheel_index = 1;
     do {
-        FT_GHOST_CAR_PLAYBACK_GHOST_OBJECTS[wheel_index].position_x = position_x_integer;
-        FT_GHOST_CAR_PLAYBACK_GHOST_OBJECTS[wheel_index].position_y = position_y_integer;
-        FT_GHOST_CAR_PLAYBACK_GHOST_OBJECTS[wheel_index].position_z = position_z_integer;
-        FT_GHOST_CAR_PLAYBACK_GHOST_OBJECTS[wheel_index].angle_x = angle_x_integer;
-        FT_GHOST_CAR_PLAYBACK_GHOST_OBJECTS[wheel_index].angle_y = angle_y_integer;
-        FT_GHOST_CAR_PLAYBACK_GHOST_OBJECTS[wheel_index].angle_z = angle_z_integer;
-        objects = &FT_GHOST_CAR_PLAYBACK_GHOST_OBJECTS[wheel_index];
+        FT_SIM_GHOST_OBJECTS[wheel_index].position_x = position_x_integer;
+        FT_SIM_GHOST_OBJECTS[wheel_index].position_y = position_y_integer;
+        FT_SIM_GHOST_OBJECTS[wheel_index].position_z = position_z_integer;
+        FT_SIM_GHOST_OBJECTS[wheel_index].angle_x = angle_x_integer;
+        FT_SIM_GHOST_OBJECTS[wheel_index].angle_y = angle_y_integer;
+        FT_SIM_GHOST_OBJECTS[wheel_index].angle_z = angle_z_integer;
+        objects = &FT_SIM_GHOST_OBJECTS[wheel_index];
         if (objects->movement_mode == 0) {
             ft_scene_insert_world_spatial_object(objects);
         } else if (ft_scene_move_world_object(objects) != 0) {

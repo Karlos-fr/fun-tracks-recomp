@@ -63,6 +63,21 @@ typedef struct FtSimTrackSegment {
     double reverse_heading_rad;  /**< +0x10, Direction de la route dans le sens inverse (+ pi/2). */
 } FtSimTrackSegment;
 
+/**
+ * Caméra fixe au bord de la piste, utilisée après l'arrivée (trois par circuit) ; l'auditeur des
+ * sons la suit. 20 octets.
+ *
+ * Origine : table g_car_sound_track_references (game_lifecycle_graphics.c, 0x00498518),
+ * indexée par circuit x 3 + g_sim_trackside_camera_index (3 : caméra de la voiture).
+ */
+typedef struct FtSimTrackCamera {
+    float x;         /**< Position dans le monde. */
+    float y;         /**< Hauteur. */
+    float z;         /**< Position dans le monde. */
+    float pitch_rad; /**< Inclinaison. */
+    float yaw_rad;   /**< Cap. */
+} FtSimTrackCamera;
+
 /** Une voiture de la course : enregistrement d'origine de 0x484C octets. */
 typedef struct FtSimCar {
     double position_x;                               /**< +0x0000, Position dans le monde (unités du monde, +25600 au centre de la carte). */

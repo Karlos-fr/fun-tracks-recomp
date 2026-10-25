@@ -221,11 +221,11 @@ void ft_app_process_race_frame_input_and_state(void)
                            0x484c))->field_03a0 < 4)) {
                     (*(long *)(void *)g_FtObservedAbsoluteData_00553070) = 0;
                     (*(long *)(void *)g_FtObservedAbsoluteData_0054F9D0) = g_sim_active_car_count - 1;
-                    g_car_sound_reference_variant++;
+                    g_sim_trackside_camera_index++;
                     g_FtRaceSetupStateByOffset5530A8 = 4;
                     (*(long *)(void *)g_FtObservedAbsoluteData_00563E08) = 0x13f;
-                    if (g_car_sound_reference_variant > 3) {
-                        g_car_sound_reference_variant = 0;
+                    if (g_sim_trackside_camera_index > 3) {
+                        g_sim_trackside_camera_index = 0;
                     }
                     ft_app_update_race_participant_rankings();
                     /* Curseur en octets distinct : stride prouve 0x484c.
@@ -252,9 +252,9 @@ void ft_app_process_race_frame_input_and_state(void)
                 (*(long *)(void *)g_FtObservedAbsoluteData_00553070) = 0;
                 g_FtRaceSetupStateByOffset5530A8 = 2;
                 g_FtRaceParticipantProcessingCountByOffset553280 = 6;
-                g_car_sound_reference_variant++;
-                if (g_car_sound_reference_variant > 3) {
-                    g_car_sound_reference_variant = 0;
+                g_sim_trackside_camera_index++;
+                if (g_sim_trackside_camera_index > 3) {
+                    g_sim_trackside_camera_index = 0;
                 }
         }
         }
@@ -266,9 +266,9 @@ void ft_app_process_race_frame_input_and_state(void)
         if ((*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) != 0x0f) {
             (*(long *)(g_FtObservedAbsoluteData_00563C14 + 0x4)) = 0x0f;
             if (g_app_simulation_threshold_reached == 0) {
-                g_car_sound_reference_variant++;
-                if (g_car_sound_reference_variant > 3) {
-                    g_car_sound_reference_variant = 0;
+                g_sim_trackside_camera_index++;
+                if (g_sim_trackside_camera_index > 3) {
+                    g_sim_trackside_camera_index = 0;
                 }
             }
         }
