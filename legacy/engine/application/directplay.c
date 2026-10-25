@@ -1,53 +1,16 @@
 /* Audit 2026-10-17: reconstructed bodies 0x00459E70-0x0045AE7C inclusive; 1 physical run(s).
  * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
 /*
- * DirectPlay configuration, session lifecycle and player message transport.
+ * Session du jeu en réseau : listes de joueurs, envoi et réception de messages, et traduction des
+ * résultats en codes du jeu (3000 à 3250, notés dans g_diag_last_diagnostic_line).
  *
- * Probable original compilation unit: 0x00459E70-0x0045AE7D
- * Compiler profile: MSVC 4.2 /O2
- * The original object boundary and external data layout remain unproven.
+ * Origine : FUN_WIN.EXE 0x00459E70-0x0045AE7C. DirectPlay est retiré (étape 5) : ses appels
+ * passent par platform/ft_net.h, qui décrit ce que faisaient le dialogue de configuration et les
+ * routines retirées d'ici (0x0045A4F0 à 0x0045AD70 : dialogue, fournisseurs, sessions, création
+ * de l'interface, rejoindre, créer). Le bouchon ne trouve aucune session : le jeu reste en solo.
  */
 #include "application/directplay.h"
-/* IID_IDirectPlay2A {9D460880-A822-11CF-960C-0080C7534E82} : le SDK Windows actuel ne le fournit plus
- * (dxguid.lib sans DirectPlay) ; l'original le prenait dans le dxguid.lib du SDK DirectX. */
-const FtGuid IID_IDirectPlay2A = {0x9D460880u, 0xA822u, 0x11CFu, {0x96u, 0x0Cu, 0x00u, 0x80u, 0xC7u, 0x53u, 0x4Eu, 0x82u}};
 
-/* DirectPlay est chargé à la demande : dplayx.dll est un composant facultatif de Windows et le
- * SDK actuel n'a plus sa bibliothèque d'import. Sans lui, seul le multijoueur est indisponible. */
-typedef long (FT_STDCALL *FtDirectPlayEnumerateFn)(FtDirectPlayEnumCallback callback, void *context);
-typedef long (FT_STDCALL *FtDirectPlayCreateFn)(
-    const FtGuid *provider_guid, FtAddress32 *direct_play, FtAddress32 outer_unknown);
-extern FT_DLLIMPORT FtAddress32 FT_STDCALL LoadLibraryA(const char *file_name);
-extern FT_DLLIMPORT void *FT_STDCALL GetProcAddress(FtAddress32 module, const char *name);
-
-#define FT_DIRECTPLAY_ERROR_UNAVAILABLE (-1L)
-
-static void *load_direct_play_function(const char *name)
-{
-    static FtAddress32 s_dplayx_module;
-
-    if (s_dplayx_module == 0)
-        s_dplayx_module = LoadLibraryA("dplayx.dll");
-    return s_dplayx_module != 0 ? GetProcAddress(s_dplayx_module, name) : 0;
-}
-
-static long call_direct_play_enumerate(FtDirectPlayEnumCallback callback, void *context)
-{
-    FtDirectPlayEnumerateFn function =
-        (FtDirectPlayEnumerateFn)load_direct_play_function("DirectPlayEnumerateA");
-
-    return function != 0 ? function(callback, context) : FT_DIRECTPLAY_ERROR_UNAVAILABLE;
-}
-
-static long call_direct_play_create(
-    const FtGuid *provider_guid, FtAddress32 *direct_play, FtAddress32 outer_unknown)
-{
-    FtDirectPlayCreateFn function =
-        (FtDirectPlayCreateFn)load_direct_play_function("DirectPlayCreate");
-
-    return function != 0 ? function(provider_guid, direct_play, outer_unknown)
-                         : FT_DIRECTPLAY_ERROR_UNAVAILABLE;
-}
 #include <string.h>
 
 /* Origine : 0x004BAAF0 g_FtDirectPlayStateByOffset4BAAF0. */
@@ -56,40 +19,60 @@ long g_net_unused_state_a = 0;
 long g_net_unused_state_b = 0;
 /* Origine : 0x004BAAF8 g_FtDirectPlayStateByOffset4BAAF8. */
 long g_net_is_session_active = 0;
-/* Origine : 0x004BAAFC g_FtDirectPlayInterface. */
-FtDirectPlayPartial *g_direct_play_interface = 0;
-/* Origine : 0x004BAB00 g_FtObservedAbsoluteData_004BAB00. */
-long g_net_is_enumerating_sessions = 0;
 
 /* Origine : 0x0050F80C g_FtObservedAbsoluteData_0050F80C. */
 long g_net_is_player_list_full;
 
 /* Origine : 0x0050F810 g_FtDirectPlayPlayerNameBuffer. */
+/* Écrit en 1997 en rejoignant une session (0x0045A9D0) ; aucune routine du jeu ne le lit. */
 char g_direct_play_player_name_buffer[80];
 
 /* Origine : 0x0050F860 g_FtObservedAbsoluteData_0050F860. */
 FtNetConnectionCaps g_net_session_caps;
 
-/* Origine : 0x0050F938 g_FtObservedAbsoluteData_0050F938. */
-FtDirectPlaySessionDescription g_net_session_description;
+/* Recopie des capacités de ft_net dans l'enregistrement du jeu. */
+static void store_connection_caps(FtNetConnectionCaps *destination, const FtNetCaps *source)
+{
+    destination->is_host = source->is_host ? 1 : 0;
+    destination->max_buffer_size = source->max_buffer_size;
+    destination->hundred_baud = source->hundred_baud;
+    destination->latency_ms = source->latency_ms;
+    destination->timeout_ms = source->timeout_ms;
+}
 
+/* Origine : 0x0045AE00 EnumerateDirectPlayPlayerCallback. */
+/*
+ * Ajoute l'identifiant et le nom d'un joueur à la liste énumérée ; continue toujours, même quand
+ * les 23 places sont prises (le joueur est alors ignoré).
+ */
+static bool add_enumerated_player(FtNetPlayerId player_id, const char *short_name, void *context)
+{
+    (void)context;
 
+    if (g_app_enumerated_direct_play_player_count == FT_NET_MAX_PLAYERS) {
+        return true;
+    }
 
-/* Origine : 0x0050F9E8 g_FtObservedAbsoluteData_0050F9E8. */
-FtAddress32 g_net_dialog_init_parameter;
-
+    g_app_enumerated_direct_play_player_ids[g_app_enumerated_direct_play_player_count] = player_id;
+    /* Bizarrerie d'origine : le nom est copié sans borne dans ses 80 octets. */
+    strcpy(
+        ((FtNetPlayerRecord *)(void *)g_app_enumerated_direct_play_player_names)
+            [g_app_enumerated_direct_play_player_count].short_name,
+        short_name);
+    g_app_enumerated_direct_play_player_active[g_app_enumerated_direct_play_player_count++] = 1;
+    return true;
+}
 
 /* Origine : 0x00459E70 InitializeDirectPlayStateAndOpenConfigurationDialog. */
 /*
- * Initialise les listes de joueurs et ouvre le dialogue de configuration.
- *
- * Parameters: none.
- * Returns: 1.
+ * Vide les listes de joueurs, puis laisse le joueur choisir une session (en 1997, dialogue 102
+ * par DialogBoxParamA, dont la procédure fixait g_net_session_mode). Renvoie 1.
  */
 long ft_net_initialize_direct_play_state_and_open_configuration_dialog(void)
 {
     FtNetPlayerRecord *enumerated_players;
     long player_index;
+    FtNetPlayerId local_player_id;
 
     g_net_session_mode = FT_NET_MODE_NONE;
     g_net_unused_state_a = 0;
@@ -98,10 +81,10 @@ long ft_net_initialize_direct_play_state_and_open_configuration_dialog(void)
     g_app_enumerated_direct_play_player_count = 0;
     g_net_is_session_active = 1;
 
-    memset(g_net_active_direct_play_player_flags, 0, 23 * sizeof(long));
-    memset(g_net_active_direct_play_player_ids, 0, 23 * sizeof(unsigned long));
-    memset(g_app_enumerated_direct_play_player_active, 0, 23 * sizeof(long));
-    memset(g_app_enumerated_direct_play_player_ids, 0, 23 * sizeof(unsigned long));
+    memset(g_net_active_direct_play_player_flags, 0, FT_NET_MAX_PLAYERS * sizeof(long));
+    memset(g_net_active_direct_play_player_ids, 0, FT_NET_MAX_PLAYERS * sizeof(unsigned long));
+    memset(g_app_enumerated_direct_play_player_active, 0, FT_NET_MAX_PLAYERS * sizeof(long));
+    memset(g_app_enumerated_direct_play_player_ids, 0, FT_NET_MAX_PLAYERS * sizeof(unsigned long));
 
     /* La liste énumérée est définie hors de ce module en octets : mêmes enregistrements de 100 octets. */
     enumerated_players = (FtNetPlayerRecord *)(void *)g_app_enumerated_direct_play_player_names;
@@ -120,30 +103,36 @@ long ft_net_initialize_direct_play_state_and_open_configuration_dialog(void)
         enumerated_players[player_index].caps.timeout_ms = 0;
         g_net_active_direct_play_player_records[player_index].caps.timeout_ms = 0;
         ++player_index;
-    } while (player_index < FT_DIRECTPLAY_MAX_PLAYERS);
+    } while (player_index < FT_NET_MAX_PLAYERS);
 
-    (void)DialogBoxParamA(
-        g_application_instance_handle,
-        (const char *)102,
-        0,
-        ft_net_direct_play_configuration_dialog_procedure,
-        g_application_instance_handle);
+    local_player_id = (FtNetPlayerId)g_direct_play_local_player_id;
+    switch (ft_net_choose_session(
+        (const FtNetApplicationId *)(const void *)g_direct_play_application_guid_pointer,
+        &local_player_id)) {
+    case FT_NET_CHOICE_LOCAL:
+        g_net_session_mode = FT_NET_MODE_LOCAL;
+        break;
+    case FT_NET_CHOICE_HOST:
+        g_net_session_mode = FT_NET_MODE_HOST;
+        g_direct_play_local_player_id = local_player_id;
+        break;
+    case FT_NET_CHOICE_JOIN:
+        g_net_session_mode = FT_NET_MODE_JOINED;
+        g_direct_play_local_player_id = local_player_id;
+        break;
+    case FT_NET_CHOICE_NONE:
+    default:
+        break;
+    }
     return 1;
 }
 
 /* Origine : 0x00459F40 ShutdownDirectPlaySession. */
-/* Close modes 3/4 and clear session state. Parameters: none. Returns: 1. */
+/* Quitte une session créée ou rejointe, puis remet le mode à zéro. Renvoie 1. */
 long ft_net_shutdown_direct_play_session(void)
 {
-    if (g_direct_play_interface != 0) {
-        if (g_net_session_mode == FT_NET_MODE_HOST || g_net_session_mode == FT_NET_MODE_JOINED) {
-            g_direct_play_interface->vtable->destroy_player_24(
-                g_direct_play_interface,
-                g_direct_play_local_player_id);
-            g_direct_play_interface->vtable->close_10(g_direct_play_interface);
-            g_direct_play_interface->vtable->release_08(g_direct_play_interface);
-            g_direct_play_interface = 0;
-        }
+    if (g_net_session_mode == FT_NET_MODE_HOST || g_net_session_mode == FT_NET_MODE_JOINED) {
+        ft_net_close_session((FtNetPlayerId)g_direct_play_local_player_id);
     }
 
     g_net_session_mode = FT_NET_MODE_NONE;
@@ -154,33 +143,28 @@ long ft_net_shutdown_direct_play_session(void)
 
 /* Origine : 0x00459FB0 RefreshDirectPlayPlayerList. */
 /*
- * Re-enumerates DirectPlay players, merges new enumerated players into the
- * active list, then refreshes capability fields for each active player.
- *
- * Parameters: none.
- * Returns: one on success, or a DirectPlay-style error code from the observed
- *          failure branches.
+ * Énumère de nouveau les joueurs, retire de la liste active ceux qui ont disparu, ajoute les
+ * nouveaux, puis relit les capacités de la session et de chaque joueur actif.
+ * Renvoie 1, ou 3000 (énumération), 3010 (capacités de la session), 3020 (capacités d'un joueur),
+ * 3250 (liste active pleine).
  */
 long ft_net_refresh_direct_play_player_list(void)
 {
     FtNetPlayerRecord *enumerated_player;
     FtNetPlayerRecord *enumerated_players;
-    unsigned long caps[10];
+    FtNetCaps caps;
     long active_index;
-    FtNetConnectionCaps *active_caps;
-    unsigned long enum_context;
     unsigned long player_id;
-    long result;
     long enumerated_index;
     long active_count;
 
     enumerated_players = (FtNetPlayerRecord *)(void *)g_app_enumerated_direct_play_player_names;
     enumerated_player = enumerated_players;
     g_app_enumerated_direct_play_player_count = 0;
-    for (enumerated_index = 0; enumerated_index < 23; ++enumerated_index) {
+    for (enumerated_index = 0; enumerated_index < FT_NET_MAX_PLAYERS; ++enumerated_index) {
         g_app_enumerated_direct_play_player_active[enumerated_index] = 0;
     }
-    for (enumerated_index = 0; enumerated_index < 23; ++enumerated_index) {
+    for (enumerated_index = 0; enumerated_index < FT_NET_MAX_PLAYERS; ++enumerated_index) {
         g_app_enumerated_direct_play_player_ids[enumerated_index] = 0;
     }
 
@@ -192,41 +176,19 @@ long ft_net_refresh_direct_play_player_list(void)
         enumerated_player->caps.latency_ms = 0;
         enumerated_player->caps.timeout_ms = 0;
         ++enumerated_player;
-    } while (enumerated_player < enumerated_players + FT_DIRECTPLAY_MAX_PLAYERS);
+    } while (enumerated_player < enumerated_players + FT_NET_MAX_PLAYERS);
 
     (g_net_is_player_list_full) = 0;
-    result = ((FtDirectPlayInterface *)g_direct_play_interface)->vtable->enum_players(
-        ((FtDirectPlayInterface *)g_direct_play_interface),
-        0,
-        (void *)ft_net_enumerate_direct_play_player_callback,
-        (void *)&enum_context,
-        16);
-    if (result != 0) {
+    if (ft_net_enumerate_players(add_enumerated_player, NULL) != FT_NET_OK) {
         return 3000;
     }
 
-    for (enumerated_index = 0; enumerated_index < 10; ++enumerated_index) {
-        caps[enumerated_index] = 0;
-    }
-    caps[0] = 40;
-    result = ((FtDirectPlayInterface *)g_direct_play_interface)->vtable->get_caps(
-        ((FtDirectPlayInterface *)g_direct_play_interface), caps, 0);
-    if (result != 0) {
+    if (ft_net_get_session_caps(&caps) != FT_NET_OK) {
         return 3010;
     }
+    store_connection_caps(&g_net_session_caps, &caps);
 
-    /* caps : DPCAPS ; [1] dwFlags, [2] dwMaxBufferSize, [5] dwHundredBaud, [6] dwLatency, [9] dwTimeout. */
-    if ((caps[1] & 2) != 0) {
-        g_net_session_caps.is_host = 1;
-    } else {
-        g_net_session_caps.is_host = 0;
-    }
-    g_net_session_caps.max_buffer_size = caps[2];
-    g_net_session_caps.hundred_baud = caps[5];
-    g_net_session_caps.latency_ms = caps[6];
-    g_net_session_caps.timeout_ms = caps[9];
-
-    /* Drop the active players that are no longer enumerated. */
+    /* Retire de la liste active les joueurs qui ne sont plus énumérés. */
     for (active_index = 0; active_index < g_net_active_direct_play_player_count; ++active_index) {
         if (g_net_active_direct_play_player_flags[active_index] == 1) {
             player_id = g_net_active_direct_play_player_ids[active_index];
@@ -242,12 +204,12 @@ long ft_net_refresh_direct_play_player_list(void)
         }
     }
 
-    if (g_net_active_direct_play_player_count == 23) {
+    if (g_net_active_direct_play_player_count == FT_NET_MAX_PLAYERS) {
         (g_net_is_player_list_full) = 1;
         return 3250;
     }
 
-    /* Append the newly enumerated players to the active list. */
+    /* Ajoute à la liste active les joueurs nouvellement énumérés. */
     for (enumerated_index = 0; enumerated_index < g_app_enumerated_direct_play_player_count;
          ++enumerated_index) {
         if (g_app_enumerated_direct_play_player_active[enumerated_index] == 1) {
@@ -267,48 +229,19 @@ long ft_net_refresh_direct_play_player_list(void)
         }
     }
 
-    active_index = 0;
-    if (g_net_active_direct_play_player_count > active_index) {
-        active_caps = &g_net_active_direct_play_player_records[0].caps;
-        do {
-            for (enumerated_index = 0; enumerated_index < 10;
-                 ++enumerated_index) {
-                caps[enumerated_index] = 0;
-            }
-            caps[0] = 40;
-            result = ((FtDirectPlayInterface *)g_direct_play_interface)->vtable->get_player_caps(
-                ((FtDirectPlayInterface *)g_direct_play_interface),
-                g_net_active_direct_play_player_ids[active_index],
-                caps,
-                0);
-            if (result != 0) {
-                return 3020;
-            }
-
-            if ((caps[1] & 2) != 0) {
-                active_caps->is_host = 1;
-            } else {
-                active_caps->is_host = 0;
-            }
-            active_caps->max_buffer_size = caps[2];
-            ++active_index;
-            active_caps->hundred_baud = caps[5];
-            active_caps->latency_ms = caps[6];
-            active_caps->timeout_ms = caps[9];
-            active_caps = &g_net_active_direct_play_player_records[active_index].caps;
-        } while (active_index < g_net_active_direct_play_player_count);
+    for (active_index = 0; active_index < g_net_active_direct_play_player_count; ++active_index) {
+        if (ft_net_get_player_caps((FtNetPlayerId)g_net_active_direct_play_player_ids[active_index],
+                                   &caps) != FT_NET_OK) {
+            return 3020;
+        }
+        store_connection_caps(&g_net_active_direct_play_player_records[active_index].caps, &caps);
     }
 
     return 1;
 }
 
 /* Origine : 0x0045A260 ReturnTwoByOffset45A260. */
-/*
- * Renvoie la constante observee dans le groupe DirectPlay.
- *
- * Parameters: none.
- * Returns: 2; le contrat appelant reste inconnu.
- */
+/* Renvoie 2 ; aucun appelant connu. */
 long ft_net_return_two(void)
 {
     return 2;
@@ -317,12 +250,8 @@ long ft_net_return_two(void)
 
 /* Origine : 0x0045A270 SendDirectPlayMessage. */
 /*
- * Envoie un message au joueur selectionne ou a tous les joueurs.
- *
- * Parameters: destination_player_index: index actif, ou masque 0x01000000 pour diffusion.
- *   message_buffer: message transmis sans copie.
- *   message_size: taille du message en octets.
- * Returns: 1 en cas de succes, ou code resultat traduit.
+ * Envoie un message au joueur actif d'indice destination_player_index, ou à tous avec
+ * FT_NET_BROADCAST_PLAYER_INDEX. Renvoie 1, 3030 (joueur inactif) ou le code du résultat.
  */
 long ft_net_send_direct_play_message(
     long destination_player_index,
@@ -330,13 +259,12 @@ long ft_net_send_direct_play_message(
     unsigned long message_size)
 {
     unsigned long destination_player_id;
-    long send_result;
 
-    if ((unsigned long)destination_player_index == 0x01000000u) {
-        destination_player_id = 0;
+    if (destination_player_index == FT_NET_BROADCAST_PLAYER_INDEX) {
+        destination_player_id = FT_NET_ALL_PLAYERS;
     } else {
         if (destination_player_index < 0 ||
-            destination_player_index >= 23 ||
+            destination_player_index >= FT_NET_MAX_PLAYERS ||
             g_net_active_direct_play_player_flags[destination_player_index] != 1) {
             return 3030;
         }
@@ -344,40 +272,31 @@ long ft_net_send_direct_play_message(
             g_net_active_direct_play_player_ids[destination_player_index];
     }
 
-    send_result =
-        ((FtDirectPlayReceiveInterface *)g_direct_play_interface)->vtable->send_68(
-                (FtDirectPlayReceiveInterface *)g_direct_play_interface,
-                g_direct_play_local_player_id,
-                destination_player_id,
-                8,
-                message_buffer,
-                message_size);
-
-    if ((unsigned long)send_result == 0x8877010Eu) {
+    switch (ft_net_send((FtNetPlayerId)g_direct_play_local_player_id, (FtNetPlayerId)destination_player_id,
+                        message_buffer, message_size)) {
+    case FT_NET_OK:
+        return 1;
+    case FT_NET_ERROR_BUSY:
         return 3040;
-    }
-    if ((unsigned long)send_result == 0x887700E6u) {
+    case FT_NET_ERROR_SEND_TOO_BIG:
         return 3050;
-    }
-    if ((unsigned long)send_result == 0x88770082u) {
+    case FT_NET_ERROR_INVALID_OBJECT:
         return 3051;
-    }
-    if ((unsigned long)send_result == 0x80070057u) {
+    case FT_NET_ERROR_INVALID_PARAMS:
         return 3052;
-    }
-    if ((unsigned long)send_result == 0x88770096u) {
+    case FT_NET_ERROR_INVALID_PLAYER:
         return 3053;
+    default:
+        return 3060;
     }
-    return send_result == 0 ? 1 : 3060;
 }
 
 
 /* Origine : 0x0045A320 ReceiveDirectPlayMessage. */
-/* Receive a DirectPlay message, retrying classified system messages.
- * Parameters: player_index selects a sender in filtered mode and receives
- * its index; message_buffer/message_size are forwarded to DirectPlay;
- * receive_mode == 1 accepts any sender.
- * Returns: the classifier result, or 3031 for an invalid selected player.
+/*
+ * Reçoit un message ; les messages système sont classés, puis la réception reprend tant que le
+ * classement rend 1. receive_mode 1 : tout message ; sinon, messages adressés au joueur local,
+ * *player_index désignant un joueur actif. Renvoie le classement, ou 3031 (joueur inactif).
  */
 long ft_net_receive_direct_play_message(
     long *player_index,
@@ -385,38 +304,37 @@ long ft_net_receive_direct_play_message(
     unsigned long *message_size,
     long receive_mode)
 {
-    unsigned long source_player_id;
-    unsigned long receive_flags;
-    long receive_result;
+    FtNetPlayerId source_player_id;
+    FtNetPlayerId local_player_id;
+    size_t received_size;
+    FtNetResult receive_result;
     long classification;
     long selected_player_index;
 
     if (receive_mode == 1) {
-        receive_flags = 1;
+        /* DirectPlay ignorait l'émetteur en entrée : 0 ici plutôt qu'une valeur indéterminée. */
+        source_player_id = 0;
     } else {
-        receive_flags = 2;
         selected_player_index = *player_index;
         if (selected_player_index < 0 ||
-            selected_player_index >= 23 ||
+            selected_player_index >= FT_NET_MAX_PLAYERS ||
             g_net_active_direct_play_player_flags[selected_player_index] != 1) {
             return 3031;
         }
-        source_player_id = g_net_active_direct_play_player_ids[selected_player_index];
+        source_player_id = (FtNetPlayerId)g_net_active_direct_play_player_ids[selected_player_index];
     }
 
     for (;;) {
-        receive_result =
-            ((FtDirectPlayReceiveInterface *)g_direct_play_interface)->vtable->receive_64(
-            (FtDirectPlayReceiveInterface *)g_direct_play_interface,
-            &source_player_id,
-            &g_direct_play_local_player_id,
-            receive_flags,
-            message_buffer,
-            message_size);
+        local_player_id = (FtNetPlayerId)g_direct_play_local_player_id;
+        received_size = *message_size;
+        receive_result = ft_net_receive(&source_player_id, &local_player_id, receive_mode == 1,
+                                        message_buffer, &received_size);
+        g_direct_play_local_player_id = local_player_id;
+        *message_size = (unsigned long)received_size;
         if (source_player_id == 0) {
             classification = ft_net_classify_direct_play_receive_result(
                 (const unsigned long *)message_buffer,
-                (unsigned long)message_size,
+                (unsigned long)(uintptr_t)message_size,
                 receive_result);
             g_diag_last_diagnostic_line = classification;
             if (classification == 1) {
@@ -428,7 +346,7 @@ long ft_net_receive_direct_play_message(
         classification = ft_net_classify_direct_play_receive_player_result(
             player_index,
             message_buffer,
-            (unsigned long)message_size,
+            (unsigned long)(uintptr_t)message_size,
             receive_result,
             source_player_id);
         g_diag_last_diagnostic_line = classification;
@@ -439,27 +357,24 @@ long ft_net_receive_direct_play_message(
 
 /* Origine : 0x0045A3E0 ClassifyDirectPlayReceiveResult. */
 /*
- * Classe le resultat de reception des messages systeme DirectPlay.
- *
- * Parameters: message_type: premier mot du message systeme.
- *   unused_message_size: valeur transmise mais non lue.
- *   receive_result: resultat de la methode Receive.
- * Returns: 1 pour reprendre la reception, ou code resultat traduit.
+ * Classe une réception de message système (émetteur 0). Renvoie 1 pour reprendre la réception,
+ * 3140, 3150 ou 3160 pour un échec, 3210 (session perdue) ou 3200 (ce poste devient l'hôte).
+ * Bizarrerie d'origine : unused_message_size reçoit l'adresse de la taille, jamais lue.
  */
 long ft_net_classify_direct_play_receive_result(
     const unsigned long *message_type,
     unsigned long unused_message_size,
-    long receive_result)
+    FtNetResult receive_result)
 {
     (void)unused_message_size;
 
-    if ((unsigned long)receive_result == 0x8877001eu) {
+    if (receive_result == FT_NET_ERROR_BUFFER_TOO_SMALL) {
         return 3140;
     }
-    if ((unsigned long)receive_result == 0x80070057u) {
+    if (receive_result == FT_NET_ERROR_INVALID_PARAMS) {
         return 3150;
     }
-    if (receive_result != 0) {
+    if (receive_result != FT_NET_OK) {
         return 3160;
     }
     switch (*message_type) {
@@ -477,19 +392,14 @@ long ft_net_classify_direct_play_receive_result(
 
 /* Origine : 0x0045A440 ClassifyDirectPlayReceivePlayerResult. */
 /*
- * Classe une reception joueur et retrouve son index dans la liste active.
- *
- * Parameters: player_index_out: index recevant le joueur trouve.
- *   message_buffer, message_size: valeurs transmises mais non lues.
- *   receive_result: resultat de Receive.
- *   player_id: identifiant DirectPlay de l emetteur.
- * Returns: 1 en cas de succes, ou code resultat traduit.
+ * Classe la réception d'un message de joueur et rend dans *player_index_out l'indice actif de
+ * l'émetteur. Renvoie 1, ou 3080 à 3121 pour un échec ou un émetteur inconnu.
  */
 long ft_net_classify_direct_play_receive_player_result(
     long *player_index_out,
     const void *message_buffer,
     unsigned long message_size,
-    long receive_result,
+    FtNetResult receive_result,
     unsigned long player_id)
 {
     long player_index;
@@ -497,19 +407,19 @@ long ft_net_classify_direct_play_receive_player_result(
     (void)message_buffer;
     (void)message_size;
 
-    if (receive_result == (long)0x8877001Eu) {
+    if (receive_result == FT_NET_ERROR_BUFFER_TOO_SMALL) {
         return 3080;
     }
-    if (receive_result == (long)0x80070057u) {
+    if (receive_result == FT_NET_ERROR_INVALID_PARAMS) {
         return 3090;
     }
-    if (receive_result == (long)0x88770096u) {
+    if (receive_result == FT_NET_ERROR_INVALID_PLAYER) {
         return 3100;
     }
-    if (receive_result == (long)0x887700BEu) {
+    if (receive_result == FT_NET_ERROR_NO_MESSAGES) {
         return 3110;
     }
-    if (receive_result != 0) {
+    if (receive_result != FT_NET_OK) {
         return 3120;
     }
 
@@ -522,6 +432,7 @@ long ft_net_classify_direct_play_receive_player_result(
         ++player_index;
     }
 
+    /* Bizarrerie d'origine : drapeau lu à l'indice qui suit la liste quand l'émetteur est absent. */
     if (g_net_active_direct_play_player_flags[player_index] == 0) {
         return 3100;
     }
@@ -531,628 +442,3 @@ long ft_net_classify_direct_play_receive_player_result(
     }
     return 3121;
 }
-
-/* Origine : 0x0045A4F0 DirectPlayConfigurationDialogProcedure. */
-/*
- * Procedure du dialogue de configuration DirectPlay. Elle initialise les listes,
- * gere les commandes radio/session et ferme le dialogue apres creation ou jonction.
- *
- * Parameters:
- *   dialog: handle du dialogue reseau.
- *   message: message Win32 recu par la procedure.
- *   wparam: identifiant de commande et notification pour WM_COMMAND.
- *   lparam: parametre d'initialisation pour WM_INITDIALOG.
- * Returns: zero, comme dans le callback original.
- */
-long FT_STDCALL ft_net_direct_play_configuration_dialog_procedure(
-    FtAddress32 dialog,
-    unsigned long message,
-    FtAddress32 wparam,
-    FtAddress32 lparam)
-{
-    long command_id;
-    long selected_count;
-
-    switch (message) {
-    case 2:
-        if (g_net_is_enumerating_sessions != 0) {
-            goto done;
-        }
-        ft_net_release_direct_play_dialog_combo_item_memory(dialog);
-        (void)EndDialog(dialog, 0);
-        return 0;
-
-    case 272:
-        (g_net_dialog_init_parameter) = lparam;
-        ft_net_enumerate_direct_play_providers(dialog);
-        return 0;
-
-    case 273:
-        if (g_net_is_enumerating_sessions != 0) {
-            goto done;
-        }
-        command_id = (long)(wparam & 0xffffu);
-        switch (command_id) {
-        case 1002:
-            if (g_net_session_mode != 0) {
-                ft_net_shutdown_direct_play_interface_for_active_network_mode();
-            }
-            g_net_session_mode = FT_NET_MODE_LOCAL;
-            (void)EndDialog(dialog, 1);
-            return 0;
-
-        case 1007:
-            if (g_net_session_mode != FT_NET_MODE_BROWSING) {
-                goto done;
-            }
-            g_net_session_mode = FT_NET_MODE_JOINED;
-            ft_net_join_selected_direct_play_session(dialog);
-            (void)EndDialog(dialog, 1);
-            return 0;
-
-        case 1008:
-            ft_net_shutdown_direct_play_interface_for_active_network_mode();
-            g_net_session_mode = FT_NET_MODE_BROWSING;
-            ft_net_set_dialog_control_enabled(dialog, 1002, 0);
-            ft_net_set_dialog_control_enabled(dialog, 1008, 0);
-            ft_net_set_dialog_control_enabled(dialog, 1009, 0);
-            ft_net_set_dialog_control_enabled(dialog, 1007, 0);
-            g_net_is_enumerating_sessions = 1;
-            ft_net_enumerate_available_direct_play_sessions(dialog);
-            g_net_is_enumerating_sessions = 0;
-            selected_count = SendDlgItemMessageA(dialog, 1004, 326, 0, 0);
-            ft_net_set_dialog_control_enabled(dialog, 1002, 1);
-            ft_net_set_dialog_control_enabled(dialog, 1008, 1);
-            ft_net_set_dialog_control_enabled(dialog, 1009, 1);
-            if (selected_count == -1 || selected_count == 0) {
-                ft_net_set_dialog_control_enabled(dialog, 1007, 0);
-            } else {
-                ft_net_set_dialog_control_enabled(dialog, 1007, 1);
-            }
-            (void)SendDlgItemMessageA(dialog, 1004, 334, 0, 0);
-            return 0;
-
-        case 1009:
-            if (g_net_session_mode != 0) {
-                ft_net_shutdown_direct_play_interface_for_active_network_mode();
-            }
-            g_net_session_mode = FT_NET_MODE_HOST;
-            ft_net_create_direct_play_session_and_local_player(dialog);
-            (void)EndDialog(dialog, 1);
-            goto done;
-
-        default:
-            goto done;
-        }
-
-    default:
-        goto done;
-    }
-done:
-    return 0;
-}
-
-
-/* Origine : 0x0045A740 ShutdownDirectPlayInterfaceForActiveNetworkMode. */
-/*
- * Destroy the local player, close and release the interface in modes 3/4/1.
- * Always clear the network mode. Parameters: none. Returns: 1.
- */
-long ft_net_shutdown_direct_play_interface_for_active_network_mode(void)
-{
-    if (g_direct_play_interface != 0) {
-        if (g_net_session_mode == FT_NET_MODE_HOST ||
-            g_net_session_mode == FT_NET_MODE_JOINED ||
-            g_net_session_mode == FT_NET_MODE_BROWSING) {
-            g_direct_play_interface->vtable->destroy_player_24(
-                g_direct_play_interface,
-                g_direct_play_local_player_id);
-            g_direct_play_interface->vtable->close_10(g_direct_play_interface);
-            g_direct_play_interface->vtable->release_08(g_direct_play_interface);
-            g_direct_play_interface = 0;
-        }
-    }
-
-    g_net_session_mode = FT_NET_MODE_NONE;
-    return 1;
-}
-
-/* Origine : 0x0045A7B0 EnumerateDirectPlayProviders. */
-/*
- * Enumere les fournisseurs et initialise les controles du dialogue.
- *
- * Parameters: dialog: handle du dialogue reseau.
- * Returns: 0.
- */
-long ft_net_enumerate_direct_play_providers(FtAddress32 dialog)
-{
-    FtAddress32 callback_context[2];
-
-    callback_context[0] = dialog;
-    (void)call_direct_play_enumerate(
-        ft_net_enumerate_direct_play_provider_callback,
-        callback_context);
-    (void)SendDlgItemMessageA(
-        dialog,
-        FT_PROVIDER_COMBO_ID,
-        FT_CB_SETCURSEL,
-        0,
-        0);
-    (void)ft_net_set_dialog_control_enabled(dialog, FT_PROVIDER_OPTION_CONTROL_ID, 0);
-    (void)ft_net_set_dialog_control_enabled(dialog, FT_SESSION_OPTION_CONTROL_ID, 1);
-    (void)ft_net_set_dialog_control_enabled(dialog, FT_NETWORK_MODE_CONTROL_ID, 1);
-    return 0;
-}
-
-
-/* Origine : 0x0045A820 SetDialogControlEnabled. */
-/*
- * Active ou desactive le controle enfant demande.
- *
- * Parameters: dialog: handle du dialogue.
- *   control_id: identifiant du controle enfant.
- *   enabled: etat transmis a EnableWindow.
- * Returns: resultat de EnableWindow.
- */
-long ft_net_set_dialog_control_enabled(
-    FtAddress32 dialog,
-    long control_id,
-    long enabled)
-{
-    return EnableWindow(GetDlgItem(dialog, control_id), enabled);
-}
-
-
-/* Origine : 0x0045A840 ReleaseDirectPlayDialogComboItemMemory. */
-/* Releases the item-data memory of controls 1002 and 1003.
- * Parameters: dialog: handle du dialogue reseau. Returns: nothing.
- */
-void ft_net_release_direct_play_dialog_combo_item_memory(FtAddress32 dialog)
-{
-    long network_mode_index;
-    long network_mode_result;
-    FtAddress32 network_mode_memory;
-    long provider_index;
-    long provider_memory;
-    FtAddress32 memory_handle;
-
-    network_mode_index = 0;
-    for (;;) {
-        network_mode_result = SendDlgItemMessageA(
-            dialog,
-            FT_NETWORK_MODE_CONTROL_ID,
-            336,
-            (FtAddress32)network_mode_index,
-            0);
-        if (network_mode_result == -1 || network_mode_result == 0) {
-            break;
-        }
-
-        network_mode_memory = (FtAddress32)network_mode_result;
-        ++network_mode_index;
-        memory_handle = GlobalHandle(network_mode_memory);
-        (void)GlobalUnlock(memory_handle);
-        memory_handle = GlobalHandle(network_mode_memory);
-        (void)GlobalFree(memory_handle);
-    }
-
-    provider_index = 0;
-    for (;;) {
-        provider_memory = SendDlgItemMessageA(
-            dialog,
-            FT_PROVIDER_COMBO_ID,
-            336,
-            (FtAddress32)provider_index,
-            0);
-        if (provider_memory == -1 || provider_memory == 0) {
-            break;
-        }
-
-        memory_handle = GlobalHandle(provider_memory);
-        ++provider_index;
-        (void)GlobalUnlock(memory_handle);
-        memory_handle = GlobalHandle(provider_memory);
-        (void)GlobalFree(memory_handle);
-    }
-}
-
-
-/* Origine : 0x0045A8D0 EnumerateDirectPlayProviderCallback. */
-/* Adds matching providers to control 1003 and stores their GUID in a zeroed record.
- * Parameters: provider GUID/name, unused versions, context containing the dialog.
- * Returns: one to continue provider enumeration.
- */
-long FT_STDCALL ft_net_enumerate_direct_play_provider_callback(
-    const FtGuid *provider_guid,
-    const char *provider_name,
-    unsigned long major_version,
-    unsigned long minor_version,
-    void *context)
-{
-    FtDirectPlayProviderItemData *item_data;
-    unsigned long *item_words;
-    FtAddress32 dialog;
-    long item_index;
-    long word_index;
-
-    dialog = *(const FtAddress32 *)context;
-    if (provider_guid->data1 == 0x685BC400u) {
-        item_index = SendDlgItemMessageA(
-            dialog,
-            FT_PROVIDER_COMBO_ID,
-            FT_CB_ADDSTRING,
-            0,
-            (FtAddress32)provider_name);
-        if (item_index != -1) {
-            item_data = (FtDirectPlayProviderItemData *)GlobalLock(
-                GlobalAlloc(FT_GLOBAL_ALLOC_FLAGS, sizeof(FtDirectPlayProviderItemData)));
-            if (item_data != 0) {
-                item_words = (unsigned long *)(void *)item_data;
-                for (word_index = 0; word_index < 8; ++word_index)
-                    item_words[word_index] = 0;
-                item_data->provider_guid = *provider_guid;
-                (void)SendDlgItemMessageA(
-                    dialog,
-                    FT_PROVIDER_COMBO_ID,
-                    FT_CB_SETITEMDATA,
-                    (FtAddress32)item_index,
-                    (FtAddress32)item_data);
-            }
-        }
-    }
-    return 1;
-}
-
-
-/* Origine : 0x0045A960 CreateDirectPlay2AInterface. */
-/*
- * Cree une interface DirectPlay et demande son interface IDirectPlay2A.
- *
- * Parameters: provider_guid: GUID du fournisseur choisi.
- *   direct_play_2a: adresse de sortie de l interface demandee.
- * Returns: HRESULT de creation ou de QueryInterface.
- */
-long ft_net_create_direct_play2a_interface(
-    const FtGuid *provider_guid,
-    FtAddress32 *direct_play_2a)
-{
-    FtAddress32 direct_play;
-    FtAddress32 queried_interface;
-    long result;
-
-    direct_play = 0;
-    queried_interface = 0;
-    result = call_direct_play_create(provider_guid, &direct_play, 0);
-    if (result >= 0) {
-        result = (*(FtUnknownVtable **)direct_play)->query_interface(
-            direct_play,
-            &IID_IDirectPlay2A,
-            &queried_interface);
-        if (result >= 0) {
-            *direct_play_2a = queried_interface;
-        }
-    }
-    if (direct_play != 0) {
-        (void)(*(FtUnknownVtable **)direct_play)->release(
-            direct_play);
-    }
-    return result;
-}
-
-
-/* Origine : 0x0045A9D0 JoinSelectedDirectPlaySession. */
-/*
- * Opens the selected session from the session combo box and creates the local
- * DirectPlay player from the name typed in the player-name edit control.
- *
- * Parameters:
- *   dialog: dialog window handle used for the session combo and name edit.
- * Returns: zero.
- */
-long ft_net_join_selected_direct_play_session(FtAddress32 dialog)
-{
-    FtDirectPlayName player_name;
-    unsigned long local_player_id;
-    char local_name[FT_JOIN_PLAYER_NAME_CAPACITY];
-    long selected_index;
-    FtAddress32 session_guid_address;
-    unsigned long *description_words;
-    int word_index;
-
-    selected_index = SendDlgItemMessageA(
-        dialog,
-        FT_SESSION_COMBO_ID,
-        FT_CB_GETCURSEL,
-        0,
-        0);
-    if (selected_index == -1) {
-        goto done;
-    }
-
-    session_guid_address = (FtAddress32)SendDlgItemMessageA(
-        dialog,
-        FT_SESSION_COMBO_ID,
-        FT_CB_GETITEMDATA,
-        (FtAddress32)selected_index,
-        0);
-
-    description_words = (unsigned long *)(void *)&g_net_session_description;
-    for (word_index = 0; word_index < 20; ++word_index) {
-        description_words[word_index] = 0;
-    }
-    g_net_session_description.size = sizeof(FtDirectPlaySessionDescription);
-    g_net_session_description.instance_guid =
-        *(const FtGuid *)session_guid_address;
-
-    if (((FtDirectPlayJoinInterface *)(FtAddress32)g_direct_play_interface)->vtable->open_60(
-            (FtAddress32)g_direct_play_interface,
-            &g_net_session_description,
-            1) < 0) {
-        goto done;
-    }
-
-    GetDlgItemTextA(
-        dialog,
-        FT_PLAYER_NAME_EDIT_ID,
-        local_name,
-        FT_JOIN_PLAYER_NAME_CAPACITY);
-    strcpy(g_direct_play_player_name_buffer, local_name);
-
-    memset(&player_name, 0, sizeof(player_name));
-    player_name.size = sizeof(FtDirectPlayName);
-    player_name.short_name = local_name;
-
-    if (((FtDirectPlayJoinInterface *)(FtAddress32)g_direct_play_interface)->vtable->create_player_18(
-            (FtAddress32)g_direct_play_interface,
-            &local_player_id,
-            &player_name,
-            0,
-            0,
-            0,
-            0) >= 0) {
-        g_direct_play_local_player_id = local_player_id;
-    }
-
-done:
-    return 0;
-}
-
-
-/* Origine : 0x0045AB00 CreateDirectPlaySessionAndLocalPlayer. */
-/*
- * Cree une session DirectPlay avec le nom saisi, puis cree le joueur local
- * avec le nom joueur du dialogue.
- *
- * Parameters:
- *   dialog: handle du dialogue reseau contenant les champs provider, session et joueur.
- * Returns: zero.
- */
-long ft_net_create_direct_play_session_and_local_player(FtAddress32 dialog)
-{
-    FtGuid provider_guid;
-    char session_name[FT_DIRECTPLAY_TEXT_CAPACITY];
-    char player_name_text[FT_DIRECTPLAY_TEXT_CAPACITY];
-    unsigned long local_player_id;
-    FtDirectPlayName player_name;
-    long provider_index;
-    FtAddress32 provider_guid_address;
-    unsigned long *description_words;
-    int word_index;
-
-    provider_index = SendDlgItemMessageA(
-        dialog,
-        FT_PROVIDER_COMBO_ID,
-        FT_CB_GETCURSEL,
-        0,
-        0);
-    if (provider_index == -1) {
-        goto done;
-    }
-
-    provider_guid_address = (FtAddress32)SendDlgItemMessageA(
-        dialog,
-        FT_PROVIDER_COMBO_ID,
-        FT_CB_GETITEMDATA,
-        (FtAddress32)provider_index,
-        0);
-    if (provider_guid_address == (FtAddress32)-1 || provider_guid_address == 0) {
-        goto done;
-    }
-
-    provider_guid = *(const FtGuid *)provider_guid_address;
-    (void)ft_net_create_direct_play2a_interface(&provider_guid, (FtAddress32 *)&g_direct_play_interface);
-
-    GetDlgItemTextA(
-        dialog,
-        FT_SESSION_NAME_EDIT_ID,
-        session_name,
-        FT_DIRECTPLAY_TEXT_CAPACITY);
-
-    description_words = (unsigned long *)(void *)&g_net_session_description;
-    for (word_index = 0; word_index < 20; ++word_index) {
-        description_words[word_index] = 0;
-    }
-    g_net_session_description.size = sizeof(FtDirectPlaySessionDescription);
-    g_net_session_description.flags = 68;
-    g_net_session_description.application_guid =
-        *g_direct_play_application_guid_pointer;
-    g_net_session_description.max_players = FT_DIRECTPLAY_MAX_PLAYERS;
-    g_net_session_description.session_name_a = session_name;
-
-    if (((FtDirectPlayCreateSessionInterface *)(FtAddress32)g_direct_play_interface)->vtable->open_60(
-            (FtAddress32)g_direct_play_interface,
-            &g_net_session_description,
-            FT_DIRECTPLAY_SESSION_OPEN_CREATE) < 0) {
-        goto done;
-    }
-
-    GetDlgItemTextA(
-        dialog,
-        FT_PLAYER_NAME_EDIT_ID,
-        player_name_text,
-        FT_DIRECTPLAY_TEXT_CAPACITY);
-
-    memset(&player_name, 0, sizeof(player_name));
-    player_name.size = sizeof(FtDirectPlayName);
-    player_name.short_name = player_name_text;
-
-    if (((FtDirectPlayCreateSessionInterface *)(FtAddress32)g_direct_play_interface)->vtable->create_player_18(
-            (FtAddress32)g_direct_play_interface,
-            &local_player_id,
-            &player_name,
-            0,
-            0,
-            0,
-            0) >= 0) {
-        g_direct_play_local_player_id = local_player_id;
-    }
-
-done:
-    return 0;
-}
-
-
-/* Origine : 0x0045AC80 EnumerateAvailableDirectPlaySessions. */
-/*
- * Enumere les sessions disponibles pour le fournisseur selectionne.
- *
- * Parameters: dialog: handle du dialogue contenant les listes fournisseur et session.
- * Returns: 0.
- */
-long ft_net_enumerate_available_direct_play_sessions(
-    FtAddress32 dialog)
-{
-    FtDirectPlaySessionDescription description;
-    FtGuid provider_guid;
-    long provider_index;
-    FtAddress32 provider_guid_address;
-    FtDirectPlaySessionInterface *direct_play;
-
-    provider_index = SendDlgItemMessageA(
-        dialog,
-        FT_PROVIDER_COMBO_ID,
-        FT_CB_GETCURSEL,
-        0,
-        0);
-    if (provider_index == -1) {
-        goto done;
-    }
-
-    provider_guid_address = (FtAddress32)SendDlgItemMessageA(
-        dialog,
-        FT_PROVIDER_COMBO_ID,
-        FT_CB_GETITEMDATA,
-        (FtAddress32)provider_index,
-        0);
-    if (provider_guid_address == (FtAddress32)-1 ||
-        provider_guid_address == 0) {
-        goto done;
-    }
-
-    provider_guid = *(const FtGuid *)provider_guid_address;
-    (void)ft_net_create_direct_play2a_interface(
-        &provider_guid,
-        (FtAddress32 *)&g_direct_play_interface);
-
-    memset(&description, 0, sizeof(description));
-    description.size = sizeof(description);
-    description.application_guid =
-        *g_direct_play_application_guid_pointer;
-
-    (void)SendDlgItemMessageA(
-        dialog,
-        FT_SESSION_COMBO_ID,
-        FT_CB_RESETCONTENT,
-        0,
-        0);
-
-    direct_play = (FtDirectPlaySessionInterface *)
-        (FtAddress32)g_direct_play_interface;
-    (void)direct_play->vtable->enum_sessions_34(
-        (FtAddress32)g_direct_play_interface,
-        &description,
-        0,
-        ft_net_enumerate_direct_play_session_callback,
-        dialog,
-        1);
-
-done:
-    return 0;
-}
-
-
-/* Origine : 0x0045AD70 EnumerateDirectPlaySessionCallback. */
-/* Adds a session name and its instance GUID to control 1004.
- * Parameters: session description, unused timeout, enumeration flags, dialog.
- * Returns: zero when flag bit 0 is set, otherwise one to continue enumeration.
- */
-long FT_STDCALL ft_net_enumerate_direct_play_session_callback(
-    const FtDirectPlaySessionDescription *session,
-    FtAddress32 timeout,
-    unsigned long flags,
-    FtAddress32 dialog)
-{
-    long item_index;
-    FtGuid *instance_guid;
-
-    (void)timeout;
-    if ((flags & 1) != 0)
-        return 0;
-
-    item_index = SendDlgItemMessageA(
-        dialog,
-        FT_SESSION_COMBO_ID,
-        FT_CB_ADDSTRING,
-        0,
-        (FtAddress32)session->session_name_a);
-    if (item_index != -1) {
-        instance_guid = (FtGuid *)GlobalLock(
-            GlobalAlloc(FT_GLOBAL_ALLOC_FLAGS, sizeof(FtGuid)));
-        if (instance_guid != 0) {
-            *instance_guid = session->instance_guid;
-            (void)SendDlgItemMessageA(
-                dialog,
-                FT_SESSION_COMBO_ID,
-                FT_CB_SETITEMDATA,
-                (FtAddress32)item_index,
-                (FtAddress32)instance_guid);
-        }
-    }
-    return 1;
-}
-
-
-/* Origine : 0x0045AE00 EnumerateDirectPlayPlayerCallback. */
-/*
- * Ajoute l identifiant et le nom du joueur a la liste enumeree.
- *
- * Parameters: player_id: identifiant DirectPlay du joueur.
- *   player_type, flags, context: arguments du callback non utilises.
- *   player_name: nom dont short_name est copie dans le record de 100 octets.
- * Returns: 1 pour poursuivre l enumeration, y compris si les 23 places sont prises.
- */
-long FT_STDCALL ft_net_enumerate_direct_play_player_callback(
-    unsigned long player_id,
-    unsigned long player_type,
-    const FtDirectPlayName *player_name,
-    unsigned long flags,
-    void *context)
-{
-    (void)player_type;
-    (void)flags;
-    (void)context;
-
-    if (g_app_enumerated_direct_play_player_count == 23) {
-        return 1;
-    }
-
-    g_app_enumerated_direct_play_player_ids[g_app_enumerated_direct_play_player_count] = player_id;
-    strcpy(
-        ((FtNetPlayerRecord *)(void *)g_app_enumerated_direct_play_player_names)
-            [g_app_enumerated_direct_play_player_count].short_name,
-        player_name->short_name);
-    g_app_enumerated_direct_play_player_active[g_app_enumerated_direct_play_player_count++] = 1;
-    return 1;
-}
-
-

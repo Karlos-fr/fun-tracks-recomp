@@ -1,9 +1,8 @@
 #ifndef FUNTRACKS_SESSION_ASSET_LOADING_H
 #define FUNTRACKS_SESSION_ASSET_LOADING_H
 
-#include <fcntl.h>
 #include "reconstruction/global_data_links.h"
-#include <io.h>
+#include "platform/ft_fs.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

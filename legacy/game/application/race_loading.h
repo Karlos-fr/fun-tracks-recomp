@@ -37,8 +37,6 @@ extern FtAddress32 g_level_shadow_data;
 #if !defined(FT_RACE_LOADING_IMPLEMENTATION) || defined(FT_RACE_LOADING_CONFIGURATION)
 #ifndef FUNTRACKS_RACE_LOADING_CONFIGURATION_H
 #define FUNTRACKS_RACE_LOADING_CONFIGURATION_H
-extern int open(const char *path, int flags);
-extern int close(int handle);
 extern long ft_file_get_file_size_by_path(const char *path);
 extern int ft_file_read_exact_file_slice_at_offset(
     const char *path, void *destination, unsigned long count, long offset);

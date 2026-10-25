@@ -5,11 +5,11 @@
 # engine) restent des bibliothèques, comme dans l'original.
 #
 # DirectX : uniquement le SDK Windows actuel (DirectDraw, DirectSound, DirectInput 8, dxguid) ;
-# DirectPlay, absent du SDK, est chargé à la demande par directplay.c (dplayx.dll).
+# DirectPlay est retiré : directplay.c passe par le bouchon réseau platform/ft_net (aucune session).
 #
 # Chemin propre au poste (local/settings.cmake, non versionné) :
 #   FT_RESOURCE_FILE  facultatif : ressources compilées (.res) du jeu d'origine ; sans elles, le jeu
-#                     n'a pas d'icône et le dialogue du multijoueur manque.
+#                     n'a pas d'icône.
 include(${CMAKE_CURRENT_LIST_DIR}/sources.cmake)
 include(${PROJECT_SOURCE_DIR}/platform/platform.cmake)
 

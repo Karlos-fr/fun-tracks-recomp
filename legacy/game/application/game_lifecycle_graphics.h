@@ -5,7 +5,7 @@
 #include "simulation/car.h"
 #include "application/menu_network_session.h"
 #include "reconstruction/global_data_links.h"
-#include <io.h>
+#include "platform/ft_fs.h"
 #include <stdio.h>
 #include <stdlib.h>
 enum FtMultiplayerEvent {

@@ -1,0 +1,448 @@
+/**
+ * @file ft_fs.c
+ * @brief Accès aux fichiers du jeu sur les flux et le système de fichiers de SDL.
+ *
+ * Origine : FUN_WIN.EXE 0x00457550-0x004578C2 (file_utility du decomp, enveloppes de la CRT de
+ * fichiers) et les accès directs des chargeurs (open, filelength, read, close de la CRT).
+ *
+ * Un chemin du jeu est d'abord essayé tel quel (après « \ » → « / ») : sous Windows, dont le
+ * système de fichiers ignore la casse, il suffit toujours. Sinon, chaque élément est cherché dans
+ * son dossier sans tenir compte de la casse.
+ */
+#include "platform/ft_fs.h"
+
+#include <stdarg.h>
+
+#include <SDL3/SDL_filesystem.h>
+#include <SDL3/SDL_iostream.h>
+#include <SDL3/SDL_stdinc.h>
+
+/** Taille des chemins construits ici, terminateur compris. */
+#define FT_FS_PATH_CAPACITY 1024
+/** Taille du texte produit par ft_fs_print(), terminateur compris. */
+#define FT_FS_PRINT_CAPACITY 1024
+
+struct FtFsFile {
+    SDL_IOStream *stream; /**< Flux SDL du fichier. */
+};
+
+/** Dossier racine des données, en « / », sans « / » final ; vide : le dossier courant. */
+static char s_root[FT_FS_PATH_CAPACITY];
+
+/** Recherche d'un nom sans la casse dans un dossier (find_entry_callback). */
+typedef struct FtFsEntrySearch {
+    const char *wanted_name;          /**< Nom cherché. */
+    char found_name[FT_FS_PATH_CAPACITY]; /**< Vrai nom trouvé ; vide si aucun. */
+} FtFsEntrySearch;
+
+/* Ajoute text à destination (capacité FT_FS_PATH_CAPACITY), tronqué si besoin. */
+static void append_text(char *destination, const char *text)
+{
+    SDL_strlcat(destination, text, FT_FS_PATH_CAPACITY);
+}
+
+/* Vrai pour un chemin absolu : « /… » ou lettre de lecteur « X:… ». */
+static bool is_absolute_path(const char *path)
+{
+    if (path[0] == '/') {
+        return true;
+    }
+    return ((path[0] >= 'A' && path[0] <= 'Z') || (path[0] >= 'a' && path[0] <= 'z')) &&
+           path[1] == ':';
+}
+
+/* Recopie un chemin du jeu en « / », sans éléments vides ni « . ». */
+static void normalize_path(const char *game_path, char *normalized)
+{
+    size_t length = 0;
+    size_t read_index = 0;
+
+    if (game_path[0] == '\\' || game_path[0] == '/') {
+        normalized[length++] = '/';
+    }
+    while (game_path[read_index] != '\0') {
+        size_t start;
+        size_t element_length;
+
+        while (game_path[read_index] == '\\' || game_path[read_index] == '/') {
+            ++read_index;
+        }
+        start = read_index;
+        while (game_path[read_index] != '\0' && game_path[read_index] != '\\' &&
+               game_path[read_index] != '/') {
+            ++read_index;
+        }
+        element_length = read_index - start;
+        if (element_length == 0 || (element_length == 1 && game_path[start] == '.')) {
+            continue;
+        }
+        if (length + element_length + 2 >= FT_FS_PATH_CAPACITY) {
+            break;
+        }
+        if (length > 0 && normalized[length - 1] != '/') {
+            normalized[length++] = '/';
+        }
+        SDL_memcpy(normalized + length, game_path + start, element_length);
+        length += element_length;
+    }
+    normalized[length] = '\0';
+}
+
+/* Garde le nom de l'entrée s'il égale le nom cherché sans tenir compte de la casse. */
+static SDL_EnumerationResult SDLCALL find_entry_callback(void *user_data, const char *directory,
+                                                         const char *entry_name)
+{
+    FtFsEntrySearch *search = (FtFsEntrySearch *)user_data;
+
+    (void)directory;
+    if (SDL_strcasecmp(entry_name, search->wanted_name) == 0) {
+        SDL_strlcpy(search->found_name, entry_name, sizeof(search->found_name));
+        return SDL_ENUM_SUCCESS;
+    }
+    return SDL_ENUM_CONTINUE;
+}
+
+/* Vrai nom de element dans directory (préfixe déjà construit, avec « / » final ou vide). */
+static bool find_entry_ignoring_case(const char *directory, const char *element, char *found)
+{
+    char listed_directory[FT_FS_PATH_CAPACITY];
+    FtFsEntrySearch search;
+    size_t length;
+
+    SDL_strlcpy(listed_directory, directory[0] != '\0' ? directory : ".",
+                sizeof(listed_directory));
+    length = SDL_strlen(listed_directory);
+    /* Sans le « / » final, sauf pour la racine (« / » ou « X:/ »). */
+    if (length > 1 && listed_directory[length - 1] == '/' && listed_directory[length - 2] != ':') {
+        listed_directory[length - 1] = '\0';
+    }
+    search.wanted_name = element;
+    search.found_name[0] = '\0';
+    if (!SDL_EnumerateDirectory(listed_directory, find_entry_callback, &search) ||
+        search.found_name[0] == '\0') {
+        return false;
+    }
+    SDL_strlcpy(found, search.found_name, FT_FS_PATH_CAPACITY);
+    return true;
+}
+
+/*
+ * Chemin réel d'un chemin du jeu. Un élément introuvable, même sans la casse, est gardé tel
+ * qu'écrit, ainsi que la suite : l'ouverture échoue alors, ou crée le fichier sous ce nom.
+ */
+static void resolve_path(const char *game_path, char *resolved)
+{
+    char normalized[FT_FS_PATH_CAPACITY];
+    char element[FT_FS_PATH_CAPACITY];
+    char found[FT_FS_PATH_CAPACITY];
+    const char *cursor;
+    bool is_searching = true;
+
+    normalize_path(game_path, normalized);
+    resolved[0] = '\0';
+    cursor = normalized;
+    if (is_absolute_path(normalized)) {
+        /* La racine du disque (« / » ou « X:/ ») est gardée telle quelle. */
+        size_t root_length = normalized[0] == '/' ? 1 : 2;
+
+        SDL_memcpy(resolved, normalized, root_length);
+        resolved[root_length] = '\0';
+        cursor = normalized + root_length;
+        if (*cursor == '/') {
+            ++cursor;
+        }
+        if (root_length == 2) {
+            append_text(resolved, "/");
+        }
+    } else if (s_root[0] != '\0') {
+        append_text(resolved, s_root);
+        append_text(resolved, "/");
+    }
+
+    /* Chemin direct : le cas courant, et toujours le bon sous Windows. */
+    {
+        char direct[FT_FS_PATH_CAPACITY];
+
+        SDL_strlcpy(direct, resolved, sizeof(direct));
+        append_text(direct, cursor);
+        if (SDL_GetPathInfo(direct, NULL)) {
+            SDL_strlcpy(resolved, direct, FT_FS_PATH_CAPACITY);
+            return;
+        }
+    }
+
+    while (*cursor != '\0') {
+        const char *separator = SDL_strchr(cursor, '/');
+        size_t element_length =
+            separator != NULL ? (size_t)(separator - cursor) : SDL_strlen(cursor);
+
+        SDL_memcpy(element, cursor, element_length);
+        element[element_length] = '\0';
+        if (is_searching && find_entry_ignoring_case(resolved, element, found)) {
+            append_text(resolved, found);
+        } else {
+            is_searching = false;
+            append_text(resolved, element);
+        }
+        cursor += element_length;
+        if (*cursor == '/') {
+            append_text(resolved, "/");
+            ++cursor;
+        }
+    }
+}
+
+/* Ouvre un chemin du jeu avec un mode de SDL_IOFromFile. */
+static FtFsFile *open_file(const char *game_path, const char *mode)
+{
+    char path[FT_FS_PATH_CAPACITY];
+    SDL_IOStream *stream;
+    FtFsFile *file;
+
+    resolve_path(game_path, path);
+    stream = SDL_IOFromFile(path, mode);
+    if (stream == NULL) {
+        return NULL;
+    }
+    file = (FtFsFile *)SDL_malloc(sizeof(*file));
+    if (file == NULL) {
+        SDL_CloseIO(stream);
+        return NULL;
+    }
+    file->stream = stream;
+    return file;
+}
+
+/* Informations sur un chemin du jeu ; false s'il n'existe pas. */
+static bool get_path_info(const char *game_path, SDL_PathInfo *info)
+{
+    char path[FT_FS_PATH_CAPACITY];
+
+    resolve_path(game_path, path);
+    return SDL_GetPathInfo(path, info);
+}
+
+bool ft_fs_mount(FtFsSourceKind kind, const char *path)
+{
+    char normalized[FT_FS_PATH_CAPACITY];
+    SDL_PathInfo info;
+    size_t length;
+
+    if (kind != FT_FS_SOURCE_DIRECTORY) {
+        /* Paquet : pas encore lu ; la provenance actuelle reste. */
+        return false;
+    }
+    if (path == NULL || path[0] == '\0') {
+        s_root[0] = '\0';
+        return true;
+    }
+    SDL_strlcpy(normalized, path, sizeof(normalized));
+    for (length = 0; normalized[length] != '\0'; ++length) {
+        if (normalized[length] == '\\') {
+            normalized[length] = '/';
+        }
+    }
+    while (length > 1 && normalized[length - 1] == '/' && normalized[length - 2] != ':') {
+        normalized[--length] = '\0';
+    }
+    if (!SDL_GetPathInfo(normalized, &info) || info.type != SDL_PATHTYPE_DIRECTORY) {
+        return false;
+    }
+    SDL_strlcpy(s_root, normalized, sizeof(s_root));
+    return true;
+}
+
+FtFsFile *ft_fs_open_read(const char *game_path)
+{
+    return open_file(game_path, "rb");
+}
+
+FtFsFile *ft_fs_open_write(const char *game_path)
+{
+    return open_file(game_path, "wb");
+}
+
+FtFsFile *ft_fs_open_update(const char *game_path)
+{
+    return open_file(game_path, "r+b");
+}
+
+long ft_fs_get_size(FtFsFile *file)
+{
+    Sint64 size;
+
+    if (file == NULL) {
+        return -1;
+    }
+    size = SDL_GetIOSize(file->stream);
+    return size < 0 ? -1 : (long)size;
+}
+
+bool ft_fs_seek(FtFsFile *file, long offset)
+{
+    if (file == NULL) {
+        return false;
+    }
+    return SDL_SeekIO(file->stream, (Sint64)offset, SDL_IO_SEEK_SET) >= 0;
+}
+
+size_t ft_fs_read(FtFsFile *file, void *destination, size_t byte_count)
+{
+    if (file == NULL || byte_count == 0) {
+        return 0;
+    }
+    return SDL_ReadIO(file->stream, destination, byte_count);
+}
+
+size_t ft_fs_write(FtFsFile *file, const void *source, size_t byte_count)
+{
+    if (file == NULL || byte_count == 0) {
+        return 0;
+    }
+    return SDL_WriteIO(file->stream, source, byte_count);
+}
+
+size_t ft_fs_print(FtFsFile *file, const char *format, ...)
+{
+    char text[FT_FS_PRINT_CAPACITY];
+    va_list arguments;
+    int length;
+
+    if (file == NULL) {
+        return 0;
+    }
+    va_start(arguments, format);
+    length = SDL_vsnprintf(text, sizeof(text), format, arguments);
+    va_end(arguments);
+    if (length <= 0) {
+        return 0;
+    }
+    return ft_fs_write(file, text, SDL_strlen(text));
+}
+
+bool ft_fs_flush(FtFsFile *file)
+{
+    return file != NULL && SDL_FlushIO(file->stream);
+}
+
+bool ft_fs_close(FtFsFile *file)
+{
+    bool is_closed;
+
+    if (file == NULL) {
+        return true;
+    }
+    is_closed = SDL_CloseIO(file->stream);
+    SDL_free(file);
+    return is_closed;
+}
+
+bool ft_fs_exists(const char *game_path)
+{
+    SDL_PathInfo info;
+
+    return get_path_info(game_path, &info) && info.type == SDL_PATHTYPE_FILE;
+}
+
+long ft_fs_get_file_size(const char *game_path)
+{
+    SDL_PathInfo info;
+
+    if (!get_path_info(game_path, &info) || info.type != SDL_PATHTYPE_FILE) {
+        return -1;
+    }
+    return (long)info.size;
+}
+
+long ft_fs_read_slice(const char *game_path, long offset, void *destination, size_t byte_count)
+{
+    FtFsFile *file;
+    size_t transferred = 0;
+
+    file = ft_fs_open_read(game_path);
+    if (file == NULL) {
+        return -1;
+    }
+    if (ft_fs_seek(file, offset)) {
+        transferred = ft_fs_read(file, destination, byte_count);
+    }
+    ft_fs_close(file);
+    return (long)transferred;
+}
+
+void *ft_fs_load_file(const char *game_path, size_t *size_out)
+{
+    FtFsFile *file;
+    void *contents;
+    long size;
+
+    if (size_out != NULL) {
+        *size_out = 0;
+    }
+    file = ft_fs_open_read(game_path);
+    size = ft_fs_get_size(file);
+    if (size <= 0) {
+        ft_fs_close(file);
+        return NULL;
+    }
+    contents = SDL_malloc((size_t)size);
+    if (contents == NULL || ft_fs_read(file, contents, (size_t)size) != (size_t)size) {
+        SDL_free(contents);
+        ft_fs_close(file);
+        return NULL;
+    }
+    ft_fs_close(file);
+    if (size_out != NULL) {
+        *size_out = (size_t)size;
+    }
+    return contents;
+}
+
+void ft_fs_free_file_contents(void *contents)
+{
+    SDL_free(contents);
+}
+
+long ft_fs_write_file(const char *game_path, const void *source, size_t byte_count)
+{
+    FtFsFile *file;
+    size_t transferred;
+
+    file = ft_fs_open_write(game_path);
+    if (file == NULL) {
+        return -1;
+    }
+    transferred = ft_fs_write(file, source, byte_count);
+    if (!ft_fs_close(file)) {
+        transferred = 0;
+    }
+    return (long)transferred;
+}
+
+bool ft_fs_delete(const char *game_path)
+{
+    char path[FT_FS_PATH_CAPACITY];
+    SDL_PathInfo info;
+
+    resolve_path(game_path, path);
+    /* SDL_RemovePath réussit sur un chemin absent et supprime les dossiers vides : remove() de
+     * 1997 échouait dans les deux cas. */
+    if (!SDL_GetPathInfo(path, &info) || info.type != SDL_PATHTYPE_FILE) {
+        return false;
+    }
+    return SDL_RemovePath(path);
+}
+
+bool ft_fs_rename(const char *existing_path, const char *new_path)
+{
+    char old_resolved[FT_FS_PATH_CAPACITY];
+    char new_resolved[FT_FS_PATH_CAPACITY];
+
+    resolve_path(existing_path, old_resolved);
+    resolve_path(new_path, new_resolved);
+    /* SDL_RenamePath remplace une destination existante : rename() de 1997 échouait. */
+    if (!SDL_GetPathInfo(old_resolved, NULL) || SDL_GetPathInfo(new_resolved, NULL)) {
+        return false;
+    }
+    return SDL_RenamePath(old_resolved, new_resolved);
+}

@@ -16,8 +16,7 @@
 #include "renderer/resource_memory.h"
 #include <math.h>
 #include <string.h>
-#include <fcntl.h>
-#include <io.h>
+#include "platform/ft_fs.h"
 #include <stdlib.h>
 #include <stdio.h>
 
@@ -4226,22 +4225,22 @@ uint32_t ft_render_load_file_with_path_prefix(
     FtAddress32 *allocation_out)
 {
     char path[256];
-    int32_t file_handle;
+    FtFsFile *file_handle;
     uint32_t file_size;
     FtAddress32 allocation;
 
     strcpy(path, path_prefix);
     strncat(path, file_name, 0x40u);
-    file_handle = open(path, _O_BINARY);
-    if (file_handle <= 0) {
+    file_handle = ft_fs_open_read(path);
+    if (file_handle == NULL) {
         return 0u;
     }
 
-    file_size = (uint32_t)filelength(file_handle);
+    file_size = (uint32_t)ft_fs_get_size(file_handle);
     allocation = ft_render_allocate_memory_if_nonzero(file_size);
     *allocation_out = allocation;
-    (void)read(file_handle, (void *)allocation, file_size);
-    (void)close(file_handle);
+    (void)ft_fs_read(file_handle, (void *)allocation, file_size);
+    (void)ft_fs_close(file_handle);
     return file_size;
 }
 

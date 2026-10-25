@@ -7,6 +7,7 @@
  * Compiler profile: MSVC 4.2 /O2 /G5
  */
 #include "application/race_loading.h"
+#include "platform/ft_fs.h"
 #include "application/race_participant.h"
 #include "reconstruction/global_data_links.h"
 #include "settings/game_settings.h"
@@ -330,10 +331,6 @@ enum FtRaceWorkBufferConstant {
 };
 
 extern int sprintf(char *destination, const char *format, ...);
-extern int open(const char *path, int flags);
-extern int read(int handle, void *buffer, unsigned int count);
-extern int close(int handle);
-extern long filelength(int handle);
 #include <stdlib.h>
 
 extern int32_t ft_platform_create_named_memory_arena(const char *name);
@@ -723,7 +720,7 @@ int ft_app_load_level_data_bundle(void)
     /* Original PIC buffer starts 60 bytes above the common path buffer. */
     char picture_path[52];
     char path[60];
-    int file_handle;
+    FtFsFile *file_handle;
     unsigned long file_size;
 
     sprintf(
@@ -731,32 +728,32 @@ int ft_app_load_level_data_bundle(void)
         FT_LEVEL_COL_FORMAT,
         FT_TRACK_DIRECTORY_PREFIX,
         FT_TRACK_REGION_NAME);
-    file_handle = open(path, FT_OPEN_BINARY_READ);
-    if (file_handle < 0) {
+    file_handle = ft_fs_open_read(path);
+    if (file_handle == NULL) {
         ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, path);
         exit(1);
     }
-    file_size = filelength(file_handle);
+    file_size = ft_fs_get_size(file_handle);
     FT_LEVEL_COLOR_FILE_BUFFER =
         ft_platform_allocate_named_memory_arena_block(FT_MAIN_MEMORY_ARENA, file_size);
     FT_ARENA_ALLOCATED_BYTE_COUNT += file_size;
     if (FT_LEVEL_COLOR_FILE_BUFFER == 0) {
         ft_app_fatal_out_of_memory();
     }
-    read(file_handle, (void *)FT_LEVEL_COLOR_FILE_BUFFER, file_size);
-    close(file_handle);
+    ft_fs_read(file_handle, (void *)FT_LEVEL_COLOR_FILE_BUFFER, file_size);
+    ft_fs_close(file_handle);
 
     sprintf(
         path,
         FT_LEVEL_PAN_FORMAT,
         FT_TRACK_DIRECTORY_PREFIX,
         FT_TRACK_REGION_NAME);
-    file_handle = open(path, FT_OPEN_BINARY_READ);
-    if (file_handle < 0) {
+    file_handle = ft_fs_open_read(path);
+    if (file_handle == NULL) {
         ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, path);
         exit(1);
     }
-    file_size = filelength(file_handle);
+    file_size = ft_fs_get_size(file_handle);
     FT_RENDERER_STATE = ft_platform_allocate_named_memory_arena_block(
         FT_MAIN_MEMORY_ARENA,
         file_size + FT_PANORAMA_ALIGNMENT_BYTES);
@@ -768,8 +765,8 @@ int ft_app_load_level_data_bundle(void)
     }
     FT_RENDERER_STATE =
         (FT_RENDERER_STATE + FT_PANORAMA_ALIGNMENT_BYTES - 1) & 0xffff0000u;
-    read(file_handle, (void *)FT_RENDERER_STATE, file_size);
-    close(file_handle);
+    ft_fs_read(file_handle, (void *)FT_RENDERER_STATE, file_size);
+    ft_fs_close(file_handle);
 
     sprintf(
         picture_path,
@@ -800,12 +797,12 @@ int ft_app_load_level_data_bundle(void)
         FT_LEVEL_SHD_FORMAT,
         FT_TRACK_DIRECTORY_PREFIX,
         FT_TRACK_REGION_NAME);
-    file_handle = open(path, FT_OPEN_BINARY_READ);
-    if (file_handle < 0) {
+    file_handle = ft_fs_open_read(path);
+    if (file_handle == NULL) {
         ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, path);
         exit(1);
     }
-    file_size = filelength(file_handle);
+    file_size = ft_fs_get_size(file_handle);
     FT_LEVEL_SHD_ALIGNED_ALLOCATION = ft_platform_allocate_named_memory_arena_block(
         FT_MAIN_MEMORY_ARENA,
         file_size + FT_PANORAMA_ALIGNMENT_BYTES);
@@ -818,8 +815,8 @@ int ft_app_load_level_data_bundle(void)
     FT_LEVEL_SHD_ALIGNED_ALLOCATION =
         (FT_LEVEL_SHD_ALIGNED_ALLOCATION + FT_PANORAMA_ALIGNMENT_BYTES - 1) &
         0xffff0000u;
-    read(file_handle, (void *)FT_LEVEL_SHD_ALIGNED_ALLOCATION, file_size);
-    close(file_handle);
+    ft_fs_read(file_handle, (void *)FT_LEVEL_SHD_ALIGNED_ALLOCATION, file_size);
+    ft_fs_close(file_handle);
     FT_RENDER_DATA = FT_LEVEL_SHD_ALIGNED_ALLOCATION;
 
     sprintf(
@@ -827,12 +824,12 @@ int ft_app_load_level_data_bundle(void)
         FT_LEVEL_TAB_FORMAT,
         FT_TRACK_DIRECTORY_PREFIX,
         FT_TRACK_REGION_NAME);
-    file_handle = open(path, FT_OPEN_BINARY_READ);
-    if (file_handle < 0) {
+    file_handle = ft_fs_open_read(path);
+    if (file_handle == NULL) {
         ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, path);
         exit(1);
     }
-    file_size = filelength(file_handle);
+    file_size = ft_fs_get_size(file_handle);
     FT_LEVEL_SHADOW_DATA = ft_platform_allocate_named_memory_arena_block(
         FT_MAIN_MEMORY_ARENA,
         file_size + FT_SHADOW_ALIGNMENT_BYTES);
@@ -844,8 +841,8 @@ int ft_app_load_level_data_bundle(void)
     }
     FT_LEVEL_SHADOW_DATA =
         (FT_LEVEL_SHADOW_DATA + FT_SHADOW_ALIGNMENT_BYTES - 1) & 0xffffff00u;
-    read(file_handle, (void *)FT_LEVEL_SHADOW_DATA, file_size);
-    close(file_handle);
+    ft_fs_read(file_handle, (void *)FT_LEVEL_SHADOW_DATA, file_size);
+    ft_fs_close(file_handle);
 
     ft_app_update_loading_progress(5);
     ft_app_load_placement_data();
@@ -860,20 +857,20 @@ int ft_app_load_level_data_bundle(void)
         FT_LEVEL_POS_FORMAT,
         FT_TRACK_DIRECTORY_PREFIX,
         FT_TRACK_REGION_NAME);
-    file_handle = open(path, FT_OPEN_BINARY_READ);
-    if (file_handle < 0) {
+    file_handle = ft_fs_open_read(path);
+    if (file_handle == NULL) {
         ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, path);
         exit(1);
     }
-    file_size = filelength(file_handle);
+    file_size = ft_fs_get_size(file_handle);
     FT_ANIMATION_SEQUENCE_TABLE =
         ft_platform_allocate_named_memory_arena_block(FT_MAIN_MEMORY_ARENA, file_size);
     FT_ARENA_ALLOCATED_BYTE_COUNT += file_size;
     if (FT_ANIMATION_SEQUENCE_TABLE == 0) {
         ft_app_fatal_out_of_memory();
     }
-    read(file_handle, (void *)FT_ANIMATION_SEQUENCE_TABLE, file_size);
-    close(file_handle);
+    ft_fs_read(file_handle, (void *)FT_ANIMATION_SEQUENCE_TABLE, file_size);
+    ft_fs_close(file_handle);
 
     ft_app_load_fonts();
     ft_app_load_ui_picture_assets();
@@ -892,7 +889,7 @@ int ft_app_load_level_data_bundle(void)
 void ft_app_load_selected_track_configuration(void)
 {
     int non_computer_count;
-    int file;
+    FtFsFile *file;
     long file_size;
     long value;
     long other_value;
@@ -906,13 +903,13 @@ void ft_app_load_selected_track_configuration(void)
     int remaining_participants;
     long *control_type;
 
-    file = open(g_app_settings_file_name, 32768);
-    if (file < 0) {
+    file = ft_fs_open_read(g_app_settings_file_name);
+    if (file == NULL) {
         ft_diag_debug_log("Error while trying to read %s\n", g_app_settings_file_name);
         _exit(1);
     }
     file_size = ft_file_get_file_size_by_path(g_app_settings_file_name);
-    close(file);
+    ft_fs_close(file);
     /* Bizarrerie d'origine : le fichier est lu en entier, quelle que soit sa taille ; un fichier
      * de plus de 1 431 octets déborderait de g_settings_race. */
     if (ft_file_read_exact_file_slice_at_offset(g_app_settings_file_name,

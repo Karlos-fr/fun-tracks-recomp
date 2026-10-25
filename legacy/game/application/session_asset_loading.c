@@ -53,7 +53,7 @@ extern char g_track_directory_prefix[64];
 void ft_app_load_placement_data(void)
 {
     char file_name[52];
-    long file_handle;
+    FtFsFile *file_handle;
     unsigned long file_size;
     FtAddress32 allocation;
 
@@ -62,12 +62,12 @@ void ft_app_load_placement_data(void)
         FT_LEVEL_PLACEMENT_PATH_FORMAT,
         FT_TRACK_DIRECTORY_PREFIX,
         FT_TRACK_REGION_NAME);
-    file_handle = open(file_name, 0x8000);
-    if (file_handle < 0) {
+    file_handle = ft_fs_open_read(file_name);
+    if (file_handle == NULL) {
         ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, file_name);
         exit(1);
     }
-    file_size = (unsigned long)filelength(file_handle);
+    file_size = (unsigned long)ft_fs_get_size(file_handle);
     allocation = ft_platform_allocate_named_memory_arena_block(
         (long)FT_MAIN_MEMORY_ARENA,
         file_size);
@@ -78,16 +78,16 @@ void ft_app_load_placement_data(void)
         allocation = FT_LEVEL_PLACEMENT_DATA;
     }
     *(FtAddress32 *)&FT_LEVEL_PLACEMENT_DATA = allocation;
-    (void)read(file_handle, (void *)allocation, file_size);
-    (void)close(file_handle);
+    (void)ft_fs_read(file_handle, (void *)allocation, file_size);
+    (void)ft_fs_close(file_handle);
 
     sprintf(file_name, FT_CAR_PLACEMENT_FILE_NAME);
-    file_handle = open(file_name, 0x8000);
-    if (file_handle < 0) {
+    file_handle = ft_fs_open_read(file_name);
+    if (file_handle == NULL) {
         ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, file_name);
         exit(1);
     }
-    file_size = (unsigned long)filelength(file_handle);
+    file_size = (unsigned long)ft_fs_get_size(file_handle);
     allocation = ft_platform_allocate_named_memory_arena_block(
         (long)FT_MAIN_MEMORY_ARENA,
         file_size);
@@ -98,8 +98,8 @@ void ft_app_load_placement_data(void)
         allocation = FT_CAR_PLACEMENT_DATA;
     }
     *(FtAddress32 *)&FT_CAR_PLACEMENT_DATA = allocation;
-    (void)read(file_handle, (void *)allocation, file_size);
-    (void)close(file_handle);
+    (void)ft_fs_read(file_handle, (void *)allocation, file_size);
+    (void)ft_fs_close(file_handle);
 }
 
 
@@ -147,7 +147,7 @@ extern char g_track_directory_prefix[64];
 void ft_app_load_mesh_data(void)
 {
     char file_name[52];
-    long file_handle;
+    FtFsFile *file_handle;
     unsigned long file_size;
     FtAddress32 allocation;
 
@@ -156,12 +156,12 @@ void ft_app_load_mesh_data(void)
         FT_LEVEL_MESH_PATH_FORMAT,
         FT_TRACK_DIRECTORY_PREFIX,
         FT_TRACK_REGION_NAME);
-    file_handle = open(file_name, 0x8000);
-    if (file_handle < 0) {
+    file_handle = ft_fs_open_read(file_name);
+    if (file_handle == NULL) {
         ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, file_name);
         exit(1);
     }
-    file_size = (unsigned long)filelength(file_handle);
+    file_size = (unsigned long)ft_fs_get_size(file_handle);
     allocation = ft_platform_allocate_named_memory_arena_block(
         (long)FT_MAIN_MEMORY_ARENA,
         file_size);
@@ -172,16 +172,16 @@ void ft_app_load_mesh_data(void)
         allocation = FT_LEVEL_MESH_DATA;
     }
     *(FtAddress32 *)&FT_LEVEL_MESH_DATA = allocation;
-    (void)read(file_handle, (void *)allocation, file_size);
-    (void)close(file_handle);
+    (void)ft_fs_read(file_handle, (void *)allocation, file_size);
+    (void)ft_fs_close(file_handle);
 
     sprintf(file_name, FT_CAR_MESH_PATH_FORMAT, FT_CAR_ASSET_DIRECTORY_NAME);
-    file_handle = open(file_name, 0x8000);
-    if (file_handle < 0) {
+    file_handle = ft_fs_open_read(file_name);
+    if (file_handle == NULL) {
         ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, file_name);
         exit(1);
     }
-    file_size = (unsigned long)filelength(file_handle);
+    file_size = (unsigned long)ft_fs_get_size(file_handle);
     allocation = ft_platform_allocate_named_memory_arena_block(
         (long)FT_MAIN_MEMORY_ARENA,
         file_size);
@@ -192,8 +192,8 @@ void ft_app_load_mesh_data(void)
         allocation = FT_CAR_MESH_DATA;
     }
     *(FtAddress32 *)&FT_CAR_MESH_DATA = allocation;
-    (void)read(file_handle, (void *)allocation, file_size);
-    (void)close(file_handle);
+    (void)ft_fs_read(file_handle, (void *)allocation, file_size);
+    (void)ft_fs_close(file_handle);
 }
 
 
@@ -279,7 +279,7 @@ extern char g_track_directory_prefix[64];
 void ft_app_load_texture_data(void)
 {
     FtTextureLoadWorkspace workspace;
-    int texture_file;
+    FtFsFile *texture_file;
     unsigned long light_texture_size;
     unsigned long total_texture_size;
     FtAddress32 allocation_base;
@@ -290,110 +290,110 @@ void ft_app_load_texture_data(void)
         FT_LEVEL_TEXTURE_FORMAT,
         FT_TRACK_DIRECTORY_PREFIX,
         FT_TRACK_REGION_NAME);
-    texture_file = open(workspace.texture_path, FT_OPEN_BINARY_READ);
-    if (texture_file < 0) {
+    texture_file = ft_fs_open_read(workspace.texture_path);
+    if (texture_file == NULL) {
         ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
         exit(1);
     }
-    total_texture_size = FT_ALIGNED_TEX_SIZE(filelength(texture_file));
+    total_texture_size = FT_ALIGNED_TEX_SIZE(ft_fs_get_size(texture_file));
     workspace.level_texture_size = total_texture_size;
     FT_LEVEL_TEXTURE_ALIGNED_SIZE = total_texture_size;
-    close(texture_file);
+    ft_fs_close(texture_file);
 
     sprintf(workspace.texture_path, FT_CARS_TEXTURE_SEPARATED_FORMAT, FT_CAR_TEXTURE_DIRECTORY);
-    texture_file = open(workspace.texture_path, FT_OPEN_BINARY_READ);
-    if (texture_file < 0) {
+    texture_file = ft_fs_open_read(workspace.texture_path);
+    if (texture_file == NULL) {
         ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
         exit(1);
     }
     FT_TEXTURE_CARS_BASE = total_texture_size;
-    total_texture_size += FT_ALIGNED_TEX_SIZE(filelength(texture_file));
-    workspace.cars_texture_size = filelength(texture_file);
-    close(texture_file);
+    total_texture_size += FT_ALIGNED_TEX_SIZE(ft_fs_get_size(texture_file));
+    workspace.cars_texture_size = ft_fs_get_size(texture_file);
+    ft_fs_close(texture_file);
 
     strcpy(workspace.texture_path, FT_GENERAL_TEXTURE_DIRECTORY);
     strcpy(workspace.texture_name, FT_GENERAL_LIGHT_NAME);
     strcat(workspace.texture_path, workspace.texture_name);
     strcat(workspace.texture_path, FT_TEXTURE_EXTENSION);
-    texture_file = open(workspace.texture_path, FT_OPEN_BINARY_READ);
-    if (texture_file < 0) {
+    texture_file = ft_fs_open_read(workspace.texture_path);
+    if (texture_file == NULL) {
         ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
         exit(1);
     }
     FT_TEXTURE_LIGHT_BASE = total_texture_size;
-    total_texture_size += FT_ALIGNED_TEX_SIZE(filelength(texture_file));
-    light_texture_size = filelength(texture_file);
-    close(texture_file);
+    total_texture_size += FT_ALIGNED_TEX_SIZE(ft_fs_get_size(texture_file));
+    light_texture_size = ft_fs_get_size(texture_file);
+    ft_fs_close(texture_file);
 
     strcpy(workspace.texture_path, FT_GENERAL_TEXTURE_DIRECTORY);
     strcpy(workspace.texture_name, FT_GENERAL_SMOKE_NAME);
     strcat(workspace.texture_path, workspace.texture_name);
     strcat(workspace.texture_path, FT_TEXTURE_EXTENSION);
-    texture_file = open(workspace.texture_path, FT_OPEN_BINARY_READ);
-    if (texture_file < 0) {
+    texture_file = ft_fs_open_read(workspace.texture_path);
+    if (texture_file == NULL) {
         ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
         exit(1);
     }
     FT_TEXTURE_SMOKE_BASE = total_texture_size;
-    total_texture_size += FT_ALIGNED_TEX_SIZE(filelength(texture_file));
-    workspace.smoke_texture_size = filelength(texture_file);
-    close(texture_file);
+    total_texture_size += FT_ALIGNED_TEX_SIZE(ft_fs_get_size(texture_file));
+    workspace.smoke_texture_size = ft_fs_get_size(texture_file);
+    ft_fs_close(texture_file);
 
     strcpy(workspace.texture_path, FT_GENERAL_TEXTURE_DIRECTORY);
     strcpy(workspace.texture_name, FT_GENERAL_DARKSMOK_NAME);
     strcat(workspace.texture_path, workspace.texture_name);
     strcat(workspace.texture_path, FT_TEXTURE_EXTENSION);
-    texture_file = open(workspace.texture_path, FT_OPEN_BINARY_READ);
-    if (texture_file < 0) {
+    texture_file = ft_fs_open_read(workspace.texture_path);
+    if (texture_file == NULL) {
         ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
         exit(1);
     }
     FT_TEXTURE_DARKSMOK_BASE = total_texture_size;
-    total_texture_size += FT_ALIGNED_TEX_SIZE(filelength(texture_file));
-    workspace.darksmok_texture_size = filelength(texture_file);
-    close(texture_file);
+    total_texture_size += FT_ALIGNED_TEX_SIZE(ft_fs_get_size(texture_file));
+    workspace.darksmok_texture_size = ft_fs_get_size(texture_file);
+    ft_fs_close(texture_file);
 
     strcpy(workspace.texture_path, FT_GENERAL_TEXTURE_DIRECTORY);
     strcpy(workspace.texture_name, FT_GENERAL_BOOM_NAME);
     strcat(workspace.texture_path, workspace.texture_name);
     strcat(workspace.texture_path, FT_TEXTURE_EXTENSION);
-    texture_file = open(workspace.texture_path, FT_OPEN_BINARY_READ);
-    if (texture_file < 0) {
+    texture_file = ft_fs_open_read(workspace.texture_path);
+    if (texture_file == NULL) {
         ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
         exit(1);
     }
     FT_TEXTURE_BOOM_BASE = total_texture_size;
-    total_texture_size += FT_ALIGNED_TEX_SIZE(filelength(texture_file));
-    workspace.boom_texture_size = filelength(texture_file);
-    close(texture_file);
+    total_texture_size += FT_ALIGNED_TEX_SIZE(ft_fs_get_size(texture_file));
+    workspace.boom_texture_size = ft_fs_get_size(texture_file);
+    ft_fs_close(texture_file);
 
     strcpy(workspace.texture_path, FT_GENERAL_TEXTURE_DIRECTORY);
     strcpy(workspace.texture_name, FT_GENERAL_EXSMOKE_NAME);
     strcat(workspace.texture_path, workspace.texture_name);
     strcat(workspace.texture_path, FT_TEXTURE_EXTENSION);
-    texture_file = open(workspace.texture_path, FT_OPEN_BINARY_READ);
-    if (texture_file < 0) {
+    texture_file = ft_fs_open_read(workspace.texture_path);
+    if (texture_file == NULL) {
         ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
         exit(1);
     }
     FT_TEXTURE_EXSMOKE_BASE = total_texture_size;
-    total_texture_size += FT_ALIGNED_TEX_SIZE(filelength(texture_file));
-    workspace.exsmoke_texture_size = filelength(texture_file);
-    close(texture_file);
+    total_texture_size += FT_ALIGNED_TEX_SIZE(ft_fs_get_size(texture_file));
+    workspace.exsmoke_texture_size = ft_fs_get_size(texture_file);
+    ft_fs_close(texture_file);
 
     strcpy(workspace.texture_path, FT_GENERAL_TEXTURE_DIRECTORY);
     strcpy(workspace.texture_name, FT_GENERAL_DIVSPR_NAME);
     strcat(workspace.texture_path, workspace.texture_name);
     strcat(workspace.texture_path, FT_TEXTURE_EXTENSION);
-    texture_file = open(workspace.texture_path, FT_OPEN_BINARY_READ);
-    if (texture_file < 0) {
+    texture_file = ft_fs_open_read(workspace.texture_path);
+    if (texture_file == NULL) {
         ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
         exit(1);
     }
     FT_TEXTURE_DIVSPR_BASE = total_texture_size;
-    total_texture_size += FT_ALIGNED_TEX_SIZE(filelength(texture_file));
-    workspace.divspr_texture_size = filelength(texture_file);
-    close(texture_file);
+    total_texture_size += FT_ALIGNED_TEX_SIZE(ft_fs_get_size(texture_file));
+    workspace.divspr_texture_size = ft_fs_get_size(texture_file);
+    ft_fs_close(texture_file);
 
     FT_TEXTURE_END_BASE = total_texture_size;
     total_texture_size += FT_TEXTURE_ALIGNMENT_BYTES;
@@ -424,94 +424,94 @@ void ft_app_load_texture_data(void)
         FT_LEVEL_TEXTURE_FORMAT,
         FT_TRACK_DIRECTORY_PREFIX,
         FT_TRACK_REGION_NAME);
-    texture_file = open(workspace.texture_path, FT_OPEN_BINARY_READ);
-    if (texture_file < 0) {
+    texture_file = ft_fs_open_read(workspace.texture_path);
+    if (texture_file == NULL) {
         ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
         exit(1);
     }
-    read(texture_file, (void *)FT_TEXTURE_LEVEL_BASE, workspace.level_texture_size);
-    close(texture_file);
+    ft_fs_read(texture_file, (void *)FT_TEXTURE_LEVEL_BASE, workspace.level_texture_size);
+    ft_fs_close(texture_file);
 
     sprintf(workspace.texture_path, FT_CARS_TEXTURE_JOINED_FORMAT, FT_CAR_TEXTURE_DIRECTORY);
-    texture_file = open(workspace.texture_path, FT_OPEN_BINARY_READ);
-    if (texture_file < 0) {
+    texture_file = ft_fs_open_read(workspace.texture_path);
+    if (texture_file == NULL) {
         ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
         exit(1);
     }
-    read(texture_file, (void *)FT_TEXTURE_CARS_BASE, workspace.cars_texture_size);
-    close(texture_file);
+    ft_fs_read(texture_file, (void *)FT_TEXTURE_CARS_BASE, workspace.cars_texture_size);
+    ft_fs_close(texture_file);
 
     strcpy(workspace.texture_path, FT_GENERAL_TEXTURE_DIRECTORY);
     strcpy(workspace.texture_name, FT_GENERAL_LIGHT_NAME);
     strcat(workspace.texture_path, workspace.texture_name);
     strcat(workspace.texture_path, FT_TEXTURE_EXTENSION);
-    texture_file = open(workspace.texture_path, FT_OPEN_BINARY_READ);
-    if (texture_file < 0) {
+    texture_file = ft_fs_open_read(workspace.texture_path);
+    if (texture_file == NULL) {
         ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
         exit(1);
     }
-    read(texture_file, (void *)FT_TEXTURE_LIGHT_BASE, light_texture_size);
-    close(texture_file);
+    ft_fs_read(texture_file, (void *)FT_TEXTURE_LIGHT_BASE, light_texture_size);
+    ft_fs_close(texture_file);
 
     strcpy(workspace.texture_path, FT_GENERAL_TEXTURE_DIRECTORY);
     strcpy(workspace.texture_name, FT_GENERAL_SMOKE_NAME);
     strcat(workspace.texture_path, workspace.texture_name);
     strcat(workspace.texture_path, FT_TEXTURE_EXTENSION);
-    texture_file = open(workspace.texture_path, FT_OPEN_BINARY_READ);
-    if (texture_file < 0) {
+    texture_file = ft_fs_open_read(workspace.texture_path);
+    if (texture_file == NULL) {
         ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
         exit(1);
     }
-    read(texture_file, (void *)FT_TEXTURE_SMOKE_BASE, workspace.smoke_texture_size);
-    close(texture_file);
+    ft_fs_read(texture_file, (void *)FT_TEXTURE_SMOKE_BASE, workspace.smoke_texture_size);
+    ft_fs_close(texture_file);
 
     strcpy(workspace.texture_path, FT_GENERAL_TEXTURE_DIRECTORY);
     strcpy(workspace.texture_name, FT_GENERAL_DARKSMOK_NAME);
     strcat(workspace.texture_path, workspace.texture_name);
     strcat(workspace.texture_path, FT_TEXTURE_EXTENSION);
-    texture_file = open(workspace.texture_path, FT_OPEN_BINARY_READ);
-    if (texture_file < 0) {
+    texture_file = ft_fs_open_read(workspace.texture_path);
+    if (texture_file == NULL) {
         ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
         exit(1);
     }
-    read(texture_file, (void *)FT_TEXTURE_DARKSMOK_BASE, workspace.darksmok_texture_size);
-    close(texture_file);
+    ft_fs_read(texture_file, (void *)FT_TEXTURE_DARKSMOK_BASE, workspace.darksmok_texture_size);
+    ft_fs_close(texture_file);
 
     strcpy(workspace.texture_path, FT_GENERAL_TEXTURE_DIRECTORY);
     strcpy(workspace.texture_name, FT_GENERAL_BOOM_NAME);
     strcat(workspace.texture_path, workspace.texture_name);
     strcat(workspace.texture_path, FT_TEXTURE_EXTENSION);
-    texture_file = open(workspace.texture_path, FT_OPEN_BINARY_READ);
-    if (texture_file < 0) {
+    texture_file = ft_fs_open_read(workspace.texture_path);
+    if (texture_file == NULL) {
         ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
         exit(1);
     }
-    read(texture_file, (void *)FT_TEXTURE_BOOM_BASE, workspace.boom_texture_size);
-    close(texture_file);
+    ft_fs_read(texture_file, (void *)FT_TEXTURE_BOOM_BASE, workspace.boom_texture_size);
+    ft_fs_close(texture_file);
 
     strcpy(workspace.texture_path, FT_GENERAL_TEXTURE_DIRECTORY);
     strcpy(workspace.texture_name, FT_GENERAL_EXSMOKE_NAME);
     strcat(workspace.texture_path, workspace.texture_name);
     strcat(workspace.texture_path, FT_TEXTURE_EXTENSION);
-    texture_file = open(workspace.texture_path, FT_OPEN_BINARY_READ);
-    if (texture_file < 0) {
+    texture_file = ft_fs_open_read(workspace.texture_path);
+    if (texture_file == NULL) {
         ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
         exit(1);
     }
-    read(texture_file, (void *)FT_TEXTURE_EXSMOKE_BASE, workspace.exsmoke_texture_size);
-    close(texture_file);
+    ft_fs_read(texture_file, (void *)FT_TEXTURE_EXSMOKE_BASE, workspace.exsmoke_texture_size);
+    ft_fs_close(texture_file);
 
     strcpy(workspace.texture_path, FT_GENERAL_TEXTURE_DIRECTORY);
     strcpy(workspace.texture_name, FT_GENERAL_DIVSPR_NAME);
     strcat(workspace.texture_path, workspace.texture_name);
     strcat(workspace.texture_path, FT_TEXTURE_EXTENSION);
-    texture_file = open(workspace.texture_path, FT_OPEN_BINARY_READ);
-    if (texture_file < 0) {
+    texture_file = ft_fs_open_read(workspace.texture_path);
+    if (texture_file == NULL) {
         ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, workspace.texture_path);
         exit(1);
     }
-    read(texture_file, (void *)FT_TEXTURE_DIVSPR_BASE, workspace.divspr_texture_size);
-    close(texture_file);
+    ft_fs_read(texture_file, (void *)FT_TEXTURE_DIVSPR_BASE, workspace.divspr_texture_size);
+    ft_fs_close(texture_file);
 }
 
 
@@ -563,17 +563,17 @@ extern char g_font_asset_directory_name[32];
 void ft_app_load_fonts(void)
 {
     char file_name[52];
-    long file_handle;
+    FtFsFile *file_handle;
     unsigned long file_size;
     FtAddress32 allocation;
 
     sprintf(file_name, FT_IGNITION_FONT_PATH, FT_FONT_DIRECTORY);
-    file_handle = open(file_name, 0x8000);
-    if (file_handle < 0) {
+    file_handle = ft_fs_open_read(file_name);
+    if (file_handle == NULL) {
         ft_diag_debug_log(FT_FILE_READ_ERROR_FORMAT, file_name);
         exit(1);
     }
-    file_size = (unsigned long)filelength(file_handle);
+    file_size = (unsigned long)ft_fs_get_size(file_handle);
     allocation = ft_platform_allocate_named_memory_arena_block(
         (long)FT_MAIN_MEMORY_ARENA,
         file_size);
@@ -584,8 +584,8 @@ void ft_app_load_fonts(void)
         allocation = FT_IGNITION_FONT_DATA;
     }
     *(FtAddress32 *)&FT_IGNITION_FONT_DATA = allocation;
-    (void)read(file_handle, (void *)allocation, file_size);
-    (void)close(file_handle);
+    (void)ft_fs_read(file_handle, (void *)allocation, file_size);
+    (void)ft_fs_close(file_handle);
 
     FT_LOAD_FONT((*(long *)&g_race_resource_handles[17]), FT_YELLOW_S_FONT_PATH);
     FT_LOAD_FONT((*(long *)&g_race_resource_handles[23]), FT_POS_S_FONT_PATH);
@@ -650,12 +650,12 @@ extern FtAddress32 g_app_pokal_pic_data;
 
 #define FT_LOAD_UI_PICTURE(file_name, error_message, destination) \
     do { \
-        file_handle = open((file_name), 0x8000); \
-        if (file_handle < 0) { \
+        file_handle = ft_fs_open_read((file_name)); \
+        if (file_handle == NULL) { \
             ft_diag_debug_log((error_message)); \
             exit(1); \
         } \
-        file_size = (unsigned long)filelength(file_handle); \
+        file_size = (unsigned long)ft_fs_get_size(file_handle); \
         allocation = ft_platform_allocate_named_memory_arena_block( \
             (long)FT_MAIN_MEMORY_ARENA, file_size); \
         (destination) = allocation; \
@@ -665,18 +665,18 @@ extern FtAddress32 g_app_pokal_pic_data;
             allocation = (destination); \
         } \
         *(FtAddress32 *)&(destination) = allocation; \
-        (void)read(file_handle, (void *)allocation, file_size); \
-        (void)close(file_handle); \
+        (void)ft_fs_read(file_handle, (void *)allocation, file_size); \
+        (void)ft_fs_close(file_handle); \
     } while (0)
 
 /* Origine : 0x0041AF60 LoadUiPictureAssets. */
 void ft_app_load_ui_picture_assets(void)
 {
-    long file_handle;
+    FtFsFile *file_handle;
     unsigned long file_size;
     FtAddress32 allocation;
     unsigned long pokal_file_size;
-    long pokal_file_handle;
+    FtFsFile *pokal_file_handle;
 
     FT_LOAD_UI_PICTURE(
         FT_S_PANGFX_FILE, FT_S_PANGFX_ERROR, FT_S_PANGFX_DATA);
@@ -692,12 +692,12 @@ void ft_app_load_ui_picture_assets(void)
         FT_N_SIGNS_FILE, FT_N_SIGNS_ERROR, FT_N_SIGNS_DATA);
     FT_LOAD_UI_PICTURE(
         FT_H_SIGNS_FILE, FT_H_SIGNS_ERROR, FT_H_SIGNS_DATA);
-    pokal_file_handle = open(FT_POKAL_FILE, 0x8000);
-    if (pokal_file_handle < 0) {
+    pokal_file_handle = ft_fs_open_read(FT_POKAL_FILE);
+    if (pokal_file_handle == NULL) {
         ft_diag_debug_log(FT_POKAL_ERROR);
         exit(1);
     }
-    pokal_file_size = (unsigned long)filelength(pokal_file_handle);
+    pokal_file_size = (unsigned long)ft_fs_get_size(pokal_file_handle);
     allocation = ft_platform_allocate_named_memory_arena_block(
         (long)FT_MAIN_MEMORY_ARENA, pokal_file_size);
     FT_POKAL_DATA = allocation;
@@ -707,9 +707,8 @@ void ft_app_load_ui_picture_assets(void)
         allocation = FT_POKAL_DATA;
     }
     *(FtAddress32 *)&FT_POKAL_DATA = allocation;
-    (void)read(
-        pokal_file_handle, allocation, pokal_file_size);
-    (void)close(pokal_file_handle);
+    (void)ft_fs_read(pokal_file_handle, (void *)allocation, pokal_file_size);
+    (void)ft_fs_close(pokal_file_handle);
 }
 
 
