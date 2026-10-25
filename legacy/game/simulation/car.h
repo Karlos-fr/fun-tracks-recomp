@@ -236,10 +236,10 @@ typedef struct FtSimCar {
     long front_skid_sound_handle;                    /**< +0x09A0, Son du dérapage avant. */
     long keyboard_steering_hold;                     /**< +0x09A4, Maintien du braquage clavier : ±50, ramené vers 0 touche relâchée. */
     double keyboard_steering_target_rad;             /**< +0x09A8, Direction de la piste à l'appui de la touche de braquage. */
-    double nearby_track_geometry[2000];              /**< +0x09B0, Triangles de piste proches, recueillis quand la voiture s'est éloignée. */
-    long nearby_track_geometry_count;                /**< +0x4830, Nombre de triangles dans nearby_track_geometry. */
-    double nearby_track_geometry_x;                  /**< +0x4834, Position au dernier recueil des triangles proches. */
-    double nearby_track_geometry_z;                  /**< +0x483C, Position au dernier recueil des triangles proches. */
+    double nearby_border_edges[2000];                /**< +0x09B0, Bords de piste proches : arêtes (x0, z0, x1, z1) non partagées par deux triangles, recueillies quand la voiture s'est éloignée de 150. */
+    long nearby_border_edge_count;                   /**< +0x4830, Nombre d'arêtes dans nearby_border_edges. */
+    double nearby_border_origin_x;                   /**< +0x4834, Position au dernier recueil des bords proches. */
+    double nearby_border_origin_z;                   /**< +0x483C, Position au dernier recueil des bords proches. */
     long network_event;                              /**< +0x4844, Événement à transmettre aux autres joueurs (sortie, choc, surface), 0 après envoi. */
     long is_network_driven;                          /**< +0x4848, Remis à 0 à chaque pas ; non nul, la position n'est pas intégrée. */
 } FtSimCar;

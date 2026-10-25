@@ -1,0 +1,5 @@
+old,new
+FtSimCar.nearby_track_geometry,FtSimCar.nearby_border_edges
+FtSimCar.nearby_track_geometry_count,FtSimCar.nearby_border_edge_count
+FtSimCar.nearby_track_geometry_x,FtSimCar.nearby_border_origin_x
+FtSimCar.nearby_track_geometry_z,FtSimCar.nearby_border_origin_z

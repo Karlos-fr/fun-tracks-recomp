@@ -76,7 +76,7 @@ FtSimTrackContact *ft_sim_update_car_track_collision_state(long x, long y, long 
     int cb_x;
     int *face;
     long *mesh;
-    long *candidate;
+    FtSimTrackContact *candidate;
     long record_index;
     long vertex_a;
     long candidate_count;
@@ -115,19 +115,19 @@ FtSimTrackContact *ft_sim_update_car_track_collision_state(long x, long y, long 
     candidate_count = 0;
     special_found = 0;
 
-    if (FT_UPDATE_CAR_TRACK_COLLISION_STATE_L(FT_UPDATE_CAR_TRACK_COLLISION_STATE_CAR_BASE_27DC0 + g_app_active_race_participant_index * FT_UPDATE_CAR_TRACK_COLLISION_STATE_CAR_STRIDE_27DC0, 0x274)) threshold = 900;
+    if (FT_SIM_ACTIVE_CAR->is_on_upper_level) threshold = 900;
     else threshold = 600;
     /* The record counter is cleared before the count test, as in a for loop. */
     record_index = 0;
-    if (FT_UPDATE_CAR_TRACK_COLLISION_STATE_L(FT_UPDATE_CAR_TRACK_COLLISION_STATE_CONTEXT_27DC0, 0x60) > 0) {
+    if (FT_SIM_NEARBY_OBJECT_COUNT > 0) {
         do {
 
-            record = FT_UPDATE_CAR_TRACK_COLLISION_STATE_RECORD_TABLE_27DC0[record_index];
-            center_x = FT_UPDATE_CAR_TRACK_COLLISION_STATE_L(record, 0x0c);
-            center_y = FT_UPDATE_CAR_TRACK_COLLISION_STATE_L(record, 0x10);
-            center_z = FT_UPDATE_CAR_TRACK_COLLISION_STATE_L(record, 0x14);
-            mesh = (long *)FT_UPDATE_CAR_TRACK_COLLISION_STATE_L(record, 4);
-            if (FT_UPDATE_CAR_TRACK_COLLISION_STATE_W(record, 0x1e) < 100) {
+            record = FT_SIM_NEARBY_OBJECTS[record_index];
+            center_x = FT_SIM_OBJECT_LONG(record, 0x0c);
+            center_y = FT_SIM_OBJECT_LONG(record, 0x10);
+            center_z = FT_SIM_OBJECT_LONG(record, 0x14);
+            mesh = (long *)FT_SIM_OBJECT_LONG(record, 4);
+            if (FT_SIM_OBJECT_SHORT(record, 0x1e) < 100) {
                 face = mesh + 2 + mesh[0] * 3;
                 x = x - (center_x);
                 y -= center_y;
@@ -135,32 +135,32 @@ FtSimTrackContact *ft_sim_update_car_track_collision_state(long x, long y, long 
                 if (labs(x) < threshold && labs(z) < threshold) {
                     face_index = 0;
                     if (mesh[1] > 0) {
-                        candidate = FT_UPDATE_CAR_TRACK_COLLISION_STATE_CANDIDATES_27DC0 + candidate_count * 16;
+                        candidate = &g_sim_track_probe_candidates[candidate_count];
                         do {
                             vertex_a = face[1] * 3;
                             vertex_b = face[2] * 3;
                             vertex_c = 3 * face[3];
-                            FT_UPDATE_CAR_TRACK_COLLISION_STATE_X_27DC0[0] = mesh[2 + vertex_a];
-                            FT_UPDATE_CAR_TRACK_COLLISION_STATE_X_27DC0[1] = mesh[2 + vertex_b];
-                            FT_UPDATE_CAR_TRACK_COLLISION_STATE_X_27DC0[2] = mesh[2 + vertex_c];
-                            FT_UPDATE_CAR_TRACK_COLLISION_STATE_Z_27DC0[0] = mesh[4 + vertex_a];
-                            FT_UPDATE_CAR_TRACK_COLLISION_STATE_Z_27DC0[1] = mesh[4 + vertex_b];
-                            FT_UPDATE_CAR_TRACK_COLLISION_STATE_Z_27DC0[2] = mesh[4 + vertex_c];
-                            if (labs((FT_UPDATE_CAR_TRACK_COLLISION_STATE_X_27DC0[1] + FT_UPDATE_CAR_TRACK_COLLISION_STATE_X_27DC0[2] + FT_UPDATE_CAR_TRACK_COLLISION_STATE_X_27DC0[0]) / 3 - x) < 200 &&
-                                labs((FT_UPDATE_CAR_TRACK_COLLISION_STATE_Z_27DC0[1] + FT_UPDATE_CAR_TRACK_COLLISION_STATE_Z_27DC0[2] + FT_UPDATE_CAR_TRACK_COLLISION_STATE_Z_27DC0[0]) / 3 - z) < 200) {
-                                FT_UPDATE_CAR_TRACK_COLLISION_STATE_Y_27DC0[0] = mesh[3 + vertex_a];
-                                FT_UPDATE_CAR_TRACK_COLLISION_STATE_Y_27DC0[1] = mesh[3 + vertex_b];
-                                FT_UPDATE_CAR_TRACK_COLLISION_STATE_Y_27DC0[2] = mesh[3 + vertex_c];
+                            FT_SIM_TRACK_PROBE_TRIANGLE_X[0] = mesh[2 + vertex_a];
+                            FT_SIM_TRACK_PROBE_TRIANGLE_X[1] = mesh[2 + vertex_b];
+                            FT_SIM_TRACK_PROBE_TRIANGLE_X[2] = mesh[2 + vertex_c];
+                            g_sim_track_probe_triangle_z[0] = mesh[4 + vertex_a];
+                            g_sim_track_probe_triangle_z[1] = mesh[4 + vertex_b];
+                            g_sim_track_probe_triangle_z[2] = mesh[4 + vertex_c];
+                            if (labs((FT_SIM_TRACK_PROBE_TRIANGLE_X[1] + FT_SIM_TRACK_PROBE_TRIANGLE_X[2] + FT_SIM_TRACK_PROBE_TRIANGLE_X[0]) / 3 - x) < 200 &&
+                                labs((g_sim_track_probe_triangle_z[1] + g_sim_track_probe_triangle_z[2] + g_sim_track_probe_triangle_z[0]) / 3 - z) < 200) {
+                                g_sim_track_probe_triangle_y[0] = mesh[3 + vertex_a];
+                                g_sim_track_probe_triangle_y[1] = mesh[3 + vertex_b];
+                                g_sim_track_probe_triangle_y[2] = mesh[3 + vertex_c];
                                 inside = 0;
                                 point = 0;
                                 previous = 2;
                                 do {
-                                    z_current = FT_UPDATE_CAR_TRACK_COLLISION_STATE_Z_27DC0[point];
-                                    if ((z_current <= z && z < FT_UPDATE_CAR_TRACK_COLLISION_STATE_Z_27DC0[previous]) ||
-                                        (FT_UPDATE_CAR_TRACK_COLLISION_STATE_Z_27DC0[previous] <= z && z_current > z)) {
-                                        intersection = (FT_UPDATE_CAR_TRACK_COLLISION_STATE_X_27DC0[previous] - FT_UPDATE_CAR_TRACK_COLLISION_STATE_X_27DC0[point]) *
+                                    z_current = g_sim_track_probe_triangle_z[point];
+                                    if ((z_current <= z && z < g_sim_track_probe_triangle_z[previous]) ||
+                                        (g_sim_track_probe_triangle_z[previous] <= z && z_current > z)) {
+                                        intersection = (FT_SIM_TRACK_PROBE_TRIANGLE_X[previous] - FT_SIM_TRACK_PROBE_TRIANGLE_X[point]) *
                                                        (z - z_current) /
-                                                       (FT_UPDATE_CAR_TRACK_COLLISION_STATE_Z_27DC0[previous] - z_current) + FT_UPDATE_CAR_TRACK_COLLISION_STATE_X_27DC0[point];
+                                                       (g_sim_track_probe_triangle_z[previous] - z_current) + FT_SIM_TRACK_PROBE_TRIANGLE_X[point];
                                         if (x < intersection) inside = !inside;
                                     }
                                     previous = point;
@@ -170,31 +170,31 @@ FtSimTrackContact *ft_sim_update_car_track_collision_state(long x, long y, long 
                                     surface_bits = (unsigned long)face[0] & 0xffff0000;
                                     if (surface_bits < 0x00280000 || 0x004f0000 < surface_bits) {
                                         if (pointer_slot > 0) {
-                                            FT_UPDATE_CAR_TRACK_COLLISION_STATE_L(FT_UPDATE_CAR_TRACK_COLLISION_STATE_CAR_BASE_27DC0 + g_app_active_race_participant_index * FT_UPDATE_CAR_TRACK_COLLISION_STATE_CAR_STRIDE_27DC0,
-                                                 0x3dc + (candidate_count + pointer_slot * 10) * 4) = (long)record;
-                                            FT_UPDATE_CAR_TRACK_COLLISION_STATE_L(FT_UPDATE_CAR_TRACK_COLLISION_STATE_CAR_BASE_27DC0 + g_app_active_race_participant_index * FT_UPDATE_CAR_TRACK_COLLISION_STATE_CAR_STRIDE_27DC0,
-                                                 0x47c + (candidate_count + pointer_slot * 10) * 4) = (long)face;
+                                            ((FtAddress32 *)FT_SIM_ACTIVE_CAR->probe_contact_objects)[candidate_count + pointer_slot * 10] =
+                                                (FtAddress32)(uintptr_t)record;
+                                            ((FtAddress32 *)FT_SIM_ACTIVE_CAR->probe_contact_faces)[candidate_count + pointer_slot * 10] =
+                                                (FtAddress32)(uintptr_t)face;
                                         }
-                                        candidate[0] = (unsigned long)face[0] >> 16;
-                                        candidate[1] = center_x;
-                                        candidate[2] = center_y;
-                                        candidate[3] = center_z;
-                                        candidate[4] = FT_UPDATE_CAR_TRACK_COLLISION_STATE_X_27DC0[0];
-                                        candidate[5] = FT_UPDATE_CAR_TRACK_COLLISION_STATE_Y_27DC0[0];
-                                        candidate[6] = FT_UPDATE_CAR_TRACK_COLLISION_STATE_Z_27DC0[0];
-                                        candidate[7] = FT_UPDATE_CAR_TRACK_COLLISION_STATE_X_27DC0[1];
-                                        candidate[8] = FT_UPDATE_CAR_TRACK_COLLISION_STATE_Y_27DC0[1];
-                                        candidate[9] = FT_UPDATE_CAR_TRACK_COLLISION_STATE_Z_27DC0[1];
-                                        candidate[10] = FT_UPDATE_CAR_TRACK_COLLISION_STATE_X_27DC0[2];
-                                        candidate[11] = FT_UPDATE_CAR_TRACK_COLLISION_STATE_Y_27DC0[2];
-                                        candidate[12] = FT_UPDATE_CAR_TRACK_COLLISION_STATE_Z_27DC0[2];
-                                        candidate[13] = FT_UPDATE_CAR_TRACK_COLLISION_STATE_L(record, 0);
-                                        candidate[14] = FT_UPDATE_CAR_TRACK_COLLISION_STATE_W(record, 0x20);
+                                        candidate->surface_code = (unsigned long)face[0] >> 16;
+                                        candidate->normal[0] = center_x;
+                                        candidate->normal[1] = center_y;
+                                        candidate->normal[2] = center_z;
+                                        candidate->vertices[0][0] = FT_SIM_TRACK_PROBE_TRIANGLE_X[0];
+                                        candidate->vertices[0][1] = g_sim_track_probe_triangle_y[0];
+                                        candidate->vertices[0][2] = g_sim_track_probe_triangle_z[0];
+                                        candidate->vertices[1][0] = FT_SIM_TRACK_PROBE_TRIANGLE_X[1];
+                                        candidate->vertices[1][1] = g_sim_track_probe_triangle_y[1];
+                                        candidate->vertices[1][2] = g_sim_track_probe_triangle_z[1];
+                                        candidate->vertices[2][0] = FT_SIM_TRACK_PROBE_TRIANGLE_X[2];
+                                        candidate->vertices[2][1] = g_sim_track_probe_triangle_y[2];
+                                        candidate->vertices[2][2] = g_sim_track_probe_triangle_z[2];
+                                        candidate->object_id = FT_SIM_OBJECT_LONG(record, 0);
+                                        candidate->track_segment = FT_SIM_OBJECT_SHORT(record, 0x20);
                                         /* The cursor advances before the last field, then the count. */
-                                        candidate += 16;
-                                        candidate[-1] = FT_UPDATE_CAR_TRACK_COLLISION_STATE_W(record, 0x1e);
+                                        candidate++;
+                                        candidate[-1].object_kind = FT_SIM_OBJECT_SHORT(record, 0x1e);
                                         candidate_count++;
-                                        if ((unsigned char *)candidate > g_FtObservedAbsoluteData_004C5528 + 512)
+                                        if ((unsigned char *)candidate > (unsigned char *)g_sim_track_probe_candidates + 512)
                                             ft_diag_debug_log("N\344, nu g\345r det f\366rl\345ngt\012");
                                     }
                                 }
@@ -207,8 +207,8 @@ FtSimTrackContact *ft_sim_update_car_track_collision_state(long x, long y, long 
                 x += center_x;
                 y += center_y;
                 z = z + (center_z);
-            } else if (FT_UPDATE_CAR_TRACK_COLLISION_STATE_W(record, 0x1e) >= 300 && FT_UPDATE_CAR_TRACK_COLLISION_STATE_W(record, 0x1e) < 350 &&
-                       FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[0] < 350 && FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[0] >= 0) {
+            } else if (FT_SIM_OBJECT_SHORT(record, 0x1e) >= 300 && FT_SIM_OBJECT_SHORT(record, 0x1e) < 350 &&
+                       FT_SIM_TRACK_PROBE_RESULT->surface_code < 350 && FT_SIM_TRACK_PROBE_RESULT->surface_code >= 0) {
                 face = mesh + 2 + mesh[0] * 3;
                 x -= (center_x);
                 y = y - (center_y);
@@ -220,25 +220,25 @@ FtSimTrackContact *ft_sim_update_car_track_collision_state(long x, long y, long 
                             vertex_a = face[1] * 3;
                             vertex_b = face[2] * 3;
                             vertex_c = face[3] * 3;
-                            FT_UPDATE_CAR_TRACK_COLLISION_STATE_X_27DC0[0] = mesh[2 + vertex_a];
-                            FT_UPDATE_CAR_TRACK_COLLISION_STATE_X_27DC0[1] = mesh[2 + vertex_b];
-                            FT_UPDATE_CAR_TRACK_COLLISION_STATE_X_27DC0[2] = mesh[2 + vertex_c];
-                            FT_UPDATE_CAR_TRACK_COLLISION_STATE_Z_27DC0[0] = mesh[4 + vertex_a];
-                            FT_UPDATE_CAR_TRACK_COLLISION_STATE_Z_27DC0[1] = mesh[4 + vertex_b];
-                            FT_UPDATE_CAR_TRACK_COLLISION_STATE_Z_27DC0[2] = mesh[4 + vertex_c];
-                            FT_UPDATE_CAR_TRACK_COLLISION_STATE_Y_27DC0[0] = mesh[3 + vertex_a];
-                            FT_UPDATE_CAR_TRACK_COLLISION_STATE_Y_27DC0[1] = mesh[3 + vertex_b];
-                            FT_UPDATE_CAR_TRACK_COLLISION_STATE_Y_27DC0[2] = mesh[3 + vertex_c];
+                            FT_SIM_TRACK_PROBE_TRIANGLE_X[0] = mesh[2 + vertex_a];
+                            FT_SIM_TRACK_PROBE_TRIANGLE_X[1] = mesh[2 + vertex_b];
+                            FT_SIM_TRACK_PROBE_TRIANGLE_X[2] = mesh[2 + vertex_c];
+                            g_sim_track_probe_triangle_z[0] = mesh[4 + vertex_a];
+                            g_sim_track_probe_triangle_z[1] = mesh[4 + vertex_b];
+                            g_sim_track_probe_triangle_z[2] = mesh[4 + vertex_c];
+                            g_sim_track_probe_triangle_y[0] = mesh[3 + vertex_a];
+                            g_sim_track_probe_triangle_y[1] = mesh[3 + vertex_b];
+                            g_sim_track_probe_triangle_y[2] = mesh[3 + vertex_c];
                             inside = 0;
                             point = 0;
                             previous = 2;
                             do {
-                                z_current = FT_UPDATE_CAR_TRACK_COLLISION_STATE_Z_27DC0[point];
-                                if ((z_current <= z && FT_UPDATE_CAR_TRACK_COLLISION_STATE_Z_27DC0[previous] > z) ||
-                                    (FT_UPDATE_CAR_TRACK_COLLISION_STATE_Z_27DC0[previous] <= z && z_current > z)) {
-                                    intersection = (FT_UPDATE_CAR_TRACK_COLLISION_STATE_X_27DC0[previous] - FT_UPDATE_CAR_TRACK_COLLISION_STATE_X_27DC0[point]) *
+                                z_current = g_sim_track_probe_triangle_z[point];
+                                if ((z_current <= z && g_sim_track_probe_triangle_z[previous] > z) ||
+                                    (g_sim_track_probe_triangle_z[previous] <= z && z_current > z)) {
+                                    intersection = (FT_SIM_TRACK_PROBE_TRIANGLE_X[previous] - FT_SIM_TRACK_PROBE_TRIANGLE_X[point]) *
                                                    (z - z_current) /
-                                                   (FT_UPDATE_CAR_TRACK_COLLISION_STATE_Z_27DC0[previous] - z_current) + FT_UPDATE_CAR_TRACK_COLLISION_STATE_X_27DC0[point];
+                                                   (g_sim_track_probe_triangle_z[previous] - z_current) + FT_SIM_TRACK_PROBE_TRIANGLE_X[point];
                                     if (intersection > x) inside = !inside;
                                 }
                                 previous = point;
@@ -246,22 +246,22 @@ FtSimTrackContact *ft_sim_update_car_track_collision_state(long x, long y, long 
                             } while (point < 3);
                             if (inside) {
                                 special_found = 1;
-                                FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[0] = FT_UPDATE_CAR_TRACK_COLLISION_STATE_W(record, 0x1e);
-                                FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[1] = center_x;
-                                FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[2] = center_y;
-                                FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[3] = center_z;
-                                FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[4] = FT_UPDATE_CAR_TRACK_COLLISION_STATE_X_27DC0[0];
-                                FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[5] = FT_UPDATE_CAR_TRACK_COLLISION_STATE_Y_27DC0[0];
-                                FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[6] = FT_UPDATE_CAR_TRACK_COLLISION_STATE_Z_27DC0[0];
-                                FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[7] = FT_UPDATE_CAR_TRACK_COLLISION_STATE_X_27DC0[1];
-                                FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[8] = FT_UPDATE_CAR_TRACK_COLLISION_STATE_Y_27DC0[1];
-                                FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[9] = FT_UPDATE_CAR_TRACK_COLLISION_STATE_Z_27DC0[1];
-                                FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[10] = FT_UPDATE_CAR_TRACK_COLLISION_STATE_X_27DC0[2];
-                                FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[11] = FT_UPDATE_CAR_TRACK_COLLISION_STATE_Y_27DC0[2];
-                                FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[12] = FT_UPDATE_CAR_TRACK_COLLISION_STATE_Z_27DC0[2];
-                                FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[13] = FT_UPDATE_CAR_TRACK_COLLISION_STATE_L(record, 0);
-                                FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[14] = FT_UPDATE_CAR_TRACK_COLLISION_STATE_W(record, 0x20);
-                                FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[15] = FT_UPDATE_CAR_TRACK_COLLISION_STATE_W(record, 0x1e);
+                                FT_SIM_TRACK_PROBE_RESULT->surface_code = FT_SIM_OBJECT_SHORT(record, 0x1e);
+                                FT_SIM_TRACK_PROBE_RESULT->normal[0] = center_x;
+                                FT_SIM_TRACK_PROBE_RESULT->normal[1] = center_y;
+                                FT_SIM_TRACK_PROBE_RESULT->normal[2] = center_z;
+                                FT_SIM_TRACK_PROBE_RESULT->vertices[0][0] = FT_SIM_TRACK_PROBE_TRIANGLE_X[0];
+                                FT_SIM_TRACK_PROBE_RESULT->vertices[0][1] = g_sim_track_probe_triangle_y[0];
+                                FT_SIM_TRACK_PROBE_RESULT->vertices[0][2] = g_sim_track_probe_triangle_z[0];
+                                FT_SIM_TRACK_PROBE_RESULT->vertices[1][0] = FT_SIM_TRACK_PROBE_TRIANGLE_X[1];
+                                FT_SIM_TRACK_PROBE_RESULT->vertices[1][1] = g_sim_track_probe_triangle_y[1];
+                                FT_SIM_TRACK_PROBE_RESULT->vertices[1][2] = g_sim_track_probe_triangle_z[1];
+                                FT_SIM_TRACK_PROBE_RESULT->vertices[2][0] = FT_SIM_TRACK_PROBE_TRIANGLE_X[2];
+                                FT_SIM_TRACK_PROBE_RESULT->vertices[2][1] = g_sim_track_probe_triangle_y[2];
+                                FT_SIM_TRACK_PROBE_RESULT->vertices[2][2] = g_sim_track_probe_triangle_z[2];
+                                FT_SIM_TRACK_PROBE_RESULT->object_id = FT_SIM_OBJECT_LONG(record, 0);
+                                FT_SIM_TRACK_PROBE_RESULT->track_segment = FT_SIM_OBJECT_SHORT(record, 0x20);
+                                FT_SIM_TRACK_PROBE_RESULT->object_kind = FT_SIM_OBJECT_SHORT(record, 0x1e);
                                 break;
                             }
                             face += 11;
@@ -274,69 +274,67 @@ FtSimTrackContact *ft_sim_update_car_track_collision_state(long x, long y, long 
                 z += center_z;
             }
             record_index++;
-        } while (record_index < FT_UPDATE_CAR_TRACK_COLLISION_STATE_L(FT_UPDATE_CAR_TRACK_COLLISION_STATE_CONTEXT_27DC0, 0x60));
+        } while (record_index < FT_SIM_NEARBY_OBJECT_COUNT);
     }
     if (pointer_slot > 0) {
-        FT_UPDATE_CAR_TRACK_COLLISION_STATE_L(FT_UPDATE_CAR_TRACK_COLLISION_STATE_CAR_BASE_27DC0 + g_app_active_race_participant_index * FT_UPDATE_CAR_TRACK_COLLISION_STATE_CAR_STRIDE_27DC0,
-             0x3dc + (candidate_count + pointer_slot * 10) * 4) = 0;
-        FT_UPDATE_CAR_TRACK_COLLISION_STATE_L(FT_UPDATE_CAR_TRACK_COLLISION_STATE_CAR_BASE_27DC0 + g_app_active_race_participant_index * FT_UPDATE_CAR_TRACK_COLLISION_STATE_CAR_STRIDE_27DC0,
-             0x47c + (candidate_count + pointer_slot * 10) * 4) = 0;
+        ((FtAddress32 *)FT_SIM_ACTIVE_CAR->probe_contact_objects)[candidate_count + pointer_slot * 10] = 0;
+        ((FtAddress32 *)FT_SIM_ACTIVE_CAR->probe_contact_faces)[candidate_count + pointer_slot * 10] = 0;
     }
     if (candidate_count > 0 && special_found == 0) {
         selected_index = 0;
         record_index = 0;
         best_metric = 1000000;
         for (record_index = 0; record_index < candidate_count; record_index++) {
-            ab_x = FT_TRACK_CANDIDATE_FIELD(record_index, 4) - FT_TRACK_CANDIDATE_FIELD(record_index, 7);
-            ab_z = FT_TRACK_CANDIDATE_FIELD(record_index, 6) - FT_TRACK_CANDIDATE_FIELD(record_index, 9);
-            cb_x = FT_TRACK_CANDIDATE_FIELD(record_index, 10) - FT_TRACK_CANDIDATE_FIELD(record_index, 7);
-            cb_z = FT_TRACK_CANDIDATE_FIELD(record_index, 12) - FT_TRACK_CANDIDATE_FIELD(record_index, 9);
+            ab_x = g_sim_track_probe_candidates[record_index].vertices[0][0] - g_sim_track_probe_candidates[record_index].vertices[1][0];
+            ab_z = g_sim_track_probe_candidates[record_index].vertices[0][2] - g_sim_track_probe_candidates[record_index].vertices[1][2];
+            cb_x = g_sim_track_probe_candidates[record_index].vertices[2][0] - g_sim_track_probe_candidates[record_index].vertices[1][0];
+            cb_z = g_sim_track_probe_candidates[record_index].vertices[2][2] - g_sim_track_probe_candidates[record_index].vertices[1][2];
             /* Keep integer differences and division in observed order. */
-            metric = (FT_TRACK_CANDIDATE_FIELD(record_index, 8) - FT_TRACK_CANDIDATE_FIELD(record_index, 2) * 3 + FT_TRACK_CANDIDATE_FIELD(record_index, 5) + FT_TRACK_CANDIDATE_FIELD(record_index, 11)) / 3 + height_bias + y;
+            metric = (g_sim_track_probe_candidates[record_index].vertices[1][1] - g_sim_track_probe_candidates[record_index].normal[1] * 3 + g_sim_track_probe_candidates[record_index].vertices[0][1] + g_sim_track_probe_candidates[record_index].vertices[2][1]) / 3 + height_bias + y;
             if (metric < best_metric && metric >= 0 && cb_z * ab_x != ab_z * cb_x) {
                 best_metric = metric;
                 selected_index = record_index;
             }
         }
         /* The original indexes the candidate table directly by selection. */
-        ax = FT_TRACK_CANDIDATE_FIELD(selected_index, 4);
-        bx = FT_TRACK_CANDIDATE_FIELD(selected_index, 7);
-        by = FT_TRACK_CANDIDATE_FIELD(selected_index, 8);
+        ax = g_sim_track_probe_candidates[selected_index].vertices[0][0];
+        bx = g_sim_track_probe_candidates[selected_index].vertices[1][0];
+        by = g_sim_track_probe_candidates[selected_index].vertices[1][1];
         ab_x = ax - bx;
-        ay = FT_TRACK_CANDIDATE_FIELD(selected_index, 5);
+        ay = g_sim_track_probe_candidates[selected_index].vertices[0][1];
         ab_y = ay - by;
-        bz = FT_TRACK_CANDIDATE_FIELD(selected_index, 9);
-        az = FT_TRACK_CANDIDATE_FIELD(selected_index, 6);
+        bz = g_sim_track_probe_candidates[selected_index].vertices[1][2];
+        az = g_sim_track_probe_candidates[selected_index].vertices[0][2];
         ab_z = az - bz;
-        cx = FT_TRACK_CANDIDATE_FIELD(selected_index, 10);
+        cx = g_sim_track_probe_candidates[selected_index].vertices[2][0];
         cb_x = cx - bx;
-        cy = FT_TRACK_CANDIDATE_FIELD(selected_index, 11);
+        cy = g_sim_track_probe_candidates[selected_index].vertices[2][1];
         cb_y = cy - by;
-        cz = FT_TRACK_CANDIDATE_FIELD(selected_index, 12);
+        cz = g_sim_track_probe_candidates[selected_index].vertices[2][2];
         cb_z = cz - bz;
         if (cb_z * ab_x != ab_z * cb_x && best_metric < 1000000) {
-            FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[2] = ab_z * cb_x - cb_z * ab_x;
-            FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[0] = FT_TRACK_CANDIDATE_FIELD(selected_index, 0);
-            FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[1] = cb_z * ab_y - cb_y * ab_z;
-            FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[3] = cb_y * ab_x - ab_y * cb_x;
-            center_x = FT_TRACK_CANDIDATE_FIELD(selected_index, 1);
-            center_y = FT_TRACK_CANDIDATE_FIELD(selected_index, 2);
-            center_z = FT_TRACK_CANDIDATE_FIELD(selected_index, 3);
-            FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[4] = ax + center_x;
-            FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[5] = ay - center_y;
-            FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[6] = az + center_z;
-            FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[7] = bx + center_x;
-            FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[8] = by - center_y;
-            FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[9] = bz + center_z;
-            FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[10] = cx + center_x;
-            FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[11] = cy - center_y;
-            FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[12] = cz + center_z;
-            FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[13] = FT_TRACK_CANDIDATE_FIELD(selected_index, 13);
-            FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[14] = FT_TRACK_CANDIDATE_FIELD(selected_index, 14);
-            FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[15] = FT_TRACK_CANDIDATE_FIELD(selected_index, 15);
-        } else FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[0] = -1;
-    } else if (special_found == 0) FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0[0] = -1;
-    return (FtSimTrackContact *)FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0;
+            FT_SIM_TRACK_PROBE_RESULT->normal[1] = ab_z * cb_x - cb_z * ab_x;
+            FT_SIM_TRACK_PROBE_RESULT->surface_code = g_sim_track_probe_candidates[selected_index].surface_code;
+            FT_SIM_TRACK_PROBE_RESULT->normal[0] = cb_z * ab_y - cb_y * ab_z;
+            FT_SIM_TRACK_PROBE_RESULT->normal[2] = cb_y * ab_x - ab_y * cb_x;
+            center_x = g_sim_track_probe_candidates[selected_index].normal[0];
+            center_y = g_sim_track_probe_candidates[selected_index].normal[1];
+            center_z = g_sim_track_probe_candidates[selected_index].normal[2];
+            FT_SIM_TRACK_PROBE_RESULT->vertices[0][0] = ax + center_x;
+            FT_SIM_TRACK_PROBE_RESULT->vertices[0][1] = ay - center_y;
+            FT_SIM_TRACK_PROBE_RESULT->vertices[0][2] = az + center_z;
+            FT_SIM_TRACK_PROBE_RESULT->vertices[1][0] = bx + center_x;
+            FT_SIM_TRACK_PROBE_RESULT->vertices[1][1] = by - center_y;
+            FT_SIM_TRACK_PROBE_RESULT->vertices[1][2] = bz + center_z;
+            FT_SIM_TRACK_PROBE_RESULT->vertices[2][0] = cx + center_x;
+            FT_SIM_TRACK_PROBE_RESULT->vertices[2][1] = cy - center_y;
+            FT_SIM_TRACK_PROBE_RESULT->vertices[2][2] = cz + center_z;
+            FT_SIM_TRACK_PROBE_RESULT->object_id = g_sim_track_probe_candidates[selected_index].object_id;
+            FT_SIM_TRACK_PROBE_RESULT->track_segment = g_sim_track_probe_candidates[selected_index].track_segment;
+            FT_SIM_TRACK_PROBE_RESULT->object_kind = g_sim_track_probe_candidates[selected_index].object_kind;
+        } else FT_SIM_TRACK_PROBE_RESULT->surface_code = -1;
+    } else if (special_found == 0) FT_SIM_TRACK_PROBE_RESULT->surface_code = -1;
+    return FT_SIM_TRACK_PROBE_RESULT;
 }
 
 /* world surface lookup */
@@ -355,14 +353,14 @@ FtSimTrackContact *ft_sim_update_car_track_collision_state(long x, long y, long 
  *
  * Parameters:
  *   position_x: first coordinate, passed from car field 0x00.
- *   position_z: second coordinate, passed from car field 0x08.
- *   position_y: third coordinate, passed from car field 0x10.
+ *   position_y: second coordinate, passed from car field 0x08.
+ *   position_z: third coordinate, passed from car field 0x10.
  *   car_index: selects the car and auxiliary state for the spatial query.
  * Returns: address of the shared surface-result record; its first field is -1
  *   when no triangle was found.
  */
 FtSimTrackContact *ft_sim_find_track_surface_near_car(
-    long position_x, long position_z, long position_y,
+    long position_x, long position_y, long position_z,
     long car_index)
 {
 
@@ -373,12 +371,12 @@ FtSimTrackContact *ft_sim_find_track_surface_near_car(
     FtSurfaceLookupRenderer *renderer;
     FtSurfaceLookupObject *object;
     FtAddress32 *nearby;
-    int object_z;
+    int object_y;
     FtSurfaceLookupMesh * mesh;
     long edge_other;
     FtSurfaceLookupFace *face;
     long *triangle_x;
-    long *triangle_z;
+    long *triangle_y;
     long vertex_1;
     long object_index;
     long edge_index;
@@ -388,18 +386,18 @@ FtSimTrackContact *ft_sim_find_track_surface_near_car(
     long inside;
     long near_enough;
     long object_x;
-    long object_y;
-    long *triangle_y;
+    long object_z;
+    long *triangle_z;
     long *nearby_count;
     int face_index;
     long vertex_2;
     long vertex_3;
 
-    result = g_FtObservedAbsoluteData_004C57D0;
-    triangle_y = (long *)&g_FtObservedAbsoluteData_004C5AC8[3];
+    result = g_sim_track_surface_result;
+    triangle_z = (long *)&g_sim_track_edge_work[3];
     triangle_x = result + 16;
     found = 0;
-    triangle_z = 26 + result;
+    triangle_y = 26 + result;
     cars = (FtSimCar *)(unsigned long)g_car_state_base;
     near_enough = 0;
     /* CMP/SBB tests the unsigned value against one: every nonzero value wins. */
@@ -452,21 +450,21 @@ FtSimTrackContact *ft_sim_find_track_surface_near_car(
             if (object->kind < 300 || object->kind >= 350)
                 continue;
 
-            object_y = object->position_y;
-            object_x = object->position_x;
             object_z = object->position_z;
+            object_x = object->position_x;
+            object_y = object->position_y;
             mesh = (FtSurfaceLookupMesh *)(unsigned long)object->mesh;
             face = (FtSurfaceLookupFace *)&mesh->vertices[mesh->vertex_count];
             /* The original moves the coordinate arguments into object space in
              * place and restores them after every tested object. */
-            position_y -= object_y;
             position_z -= object_z;
+            position_y -= object_y;
             position_x -= object_x;
-            if ((position_z < 0 ? -position_z : position_z) < 190)
+            if ((position_y < 0 ? -position_y : position_y) < 190)
                 near_enough = 1;
             /* Nested tests keep the original jumps to the restore block. */
             if ((position_x < 0 ? -position_x : position_x) < distance_limit)
-            if ((position_y < 0 ? -position_y : position_y) < distance_limit)
+            if ((position_z < 0 ? -position_z : position_z) < distance_limit)
             if (near_enough == 1) {
                 for (face_index = 0; face_index < mesh->face_count; ++face_index, ++face) {
                     vertex_1 = face->vertex_1;
@@ -475,24 +473,24 @@ FtSimTrackContact *ft_sim_find_track_surface_near_car(
                     triangle_x[0] = mesh->vertices[vertex_1].x;
                     triangle_x[1] = mesh->vertices[vertex_2].x;
                     triangle_x[2] = mesh->vertices[vertex_3].x;
-                    triangle_y[0] = mesh->vertices[vertex_1].y;
-                    triangle_y[1] = mesh->vertices[vertex_2].y;
                     triangle_z[0] = mesh->vertices[vertex_1].z;
-                    triangle_y[2] = mesh->vertices[vertex_3].y;
                     triangle_z[1] = mesh->vertices[vertex_2].z;
+                    triangle_y[0] = mesh->vertices[vertex_1].y;
                     triangle_z[2] = mesh->vertices[vertex_3].z;
+                    triangle_y[1] = mesh->vertices[vertex_2].y;
+                    triangle_y[2] = mesh->vertices[vertex_3].y;
                     inside = 0;
                     /* The previous corner trails the current one, starting at 2. */
                     edge_other = 2;
                     for (edge_index = 0; edge_index < 3; edge_other = edge_index, ++edge_index) {
                         /* The edge crosses the horizontal line through the position. */
-                        if ((triangle_y[edge_index] <= position_y &&
-                             triangle_y[edge_other] > position_y) ||
-                            (triangle_y[edge_other] <= position_y &&
-                             triangle_y[edge_index] > position_y)) {
+                        if ((triangle_z[edge_index] <= position_z &&
+                             triangle_z[edge_other] > position_z) ||
+                            (triangle_z[edge_other] <= position_z &&
+                             triangle_z[edge_index] > position_z)) {
                             crossing_x = triangle_x[edge_other] - triangle_x[edge_index];
-                            crossing_x *= position_y - triangle_y[edge_index];
-                            crossing_x /= triangle_y[edge_other] - triangle_y[edge_index];
+                            crossing_x *= position_z - triangle_z[edge_index];
+                            crossing_x /= triangle_z[edge_other] - triangle_z[edge_index];
                             crossing_x += triangle_x[edge_index];
                             /* Each crossing toggles parity; a second crossing clears it. */
                             if (crossing_x > position_x)
@@ -503,27 +501,27 @@ FtSimTrackContact *ft_sim_find_track_surface_near_car(
                         result[0] = object->kind;
                         found = 1;
                         result[1] = object_x;
-                        result[2] = object_z;
-                        result[3] = object_y;
+                        result[2] = object_y;
+                        result[3] = object_z;
                         result[4] = triangle_x[0];
-                        result[5] = triangle_z[0];
-                        result[6] = triangle_y[0];
+                        result[5] = triangle_y[0];
+                        result[6] = triangle_z[0];
                         result[7] = triangle_x[1];
-                        result[8] = triangle_z[1];
-                        result[9] = triangle_y[1];
+                        result[8] = triangle_y[1];
+                        result[9] = triangle_z[1];
                         result[10] = triangle_x[2];
-                        result[11] = triangle_z[2];
-                        result[12] = triangle_y[2];
-                        result[13] = object->field_00;
-                        result[14] = object->field_20;
+                        result[11] = triangle_y[2];
+                        result[12] = triangle_z[2];
+                        result[13] = object->object_id;
+                        result[14] = object->track_segment;
                         result[15] = object->kind;
                         break;
                     }
                 }
             }
             position_x += object_x;
-            position_z += object_z;
             position_y += object_y;
+            position_z += object_z;
         }
     }
 
@@ -533,20 +531,32 @@ FtSimTrackContact *ft_sim_find_track_surface_near_car(
 }
 
 
-// GLOBAL: FUNWIN 0x004C5500
-uint8_t g_FtObservedAbsoluteData_004C5500[12];
+/** Y des trois sommets du triangle essayé par ft_sim_update_car_track_collision_state. */
+/* Origine : 0x004C5500 g_FtObservedAbsoluteData_004C5500. */
+long g_sim_track_probe_triangle_y[3];
 
-// GLOBAL: FUNWIN 0x004C5528
-uint8_t g_FtObservedAbsoluteData_004C5528[640];
+/**
+ * Triangles retenus par ft_sim_update_car_track_collision_state avant le choix du plus proche ;
+ * normal[] y porte la position de l'objet, pas encore la normale. Au plus 9 (message au-delà).
+ */
+/* Origine : 0x004C5528 g_FtObservedAbsoluteData_004C5528. */
+FtSimTrackContact g_sim_track_probe_candidates[10];
 
-// GLOBAL: FUNWIN 0x004C57A8
-uint8_t g_FtObservedAbsoluteData_004C57A8[40];
+/** Z des trois sommets du triangle essayé ; 40 octets réservés, 3 mots servent. */
+/* Origine : 0x004C57A8 g_FtObservedAbsoluteData_004C57A8. */
+long g_sim_track_probe_triangle_z[10];
 
-// GLOBAL: FUNWIN 0x004C57D0
-long g_FtObservedAbsoluteData_004C57D0[190];
+/**
+ * Résultat de ft_sim_find_track_surface_near_car : un FtSimTrackContact (16 mots), puis les
+ * X (mot 16) et Z (mot 26) des sommets du triangle essayé.
+ */
+/* Origine : 0x004C57D0 g_FtObservedAbsoluteData_004C57D0. */
+long g_sim_track_surface_result[190];
 
-
-// GLOBAL: FUNWIN 0x004C5AC8
-double g_FtObservedAbsoluteData_004C5AC8[4008];
-
-
+/**
+ * Travail de ft_sim_collect_nearby_track_collision_geometry : arêtes de cinq doubles (marque de
+ * doublon, x0, z0, x1, z1) à partir du double 8. Les mots 6 à 8 servent aussi de Y du triangle
+ * essayé par ft_sim_find_track_surface_near_car.
+ */
+/* Origine : 0x004C5AC8 g_FtObservedAbsoluteData_004C5AC8. */
+double g_sim_track_edge_work[4008];

@@ -407,8 +407,8 @@ void ft_sim_initialize_race_cars_and_wheels(void)
             FT_CAR->lap_quarter = (long)(((double)(FT_CAR->start_track_segment + 4) /
                 (double)g_FtRaceParticipantCountByOffset5287F8) * FT_FOUR);
             FT_CAR->unused_cleared_at_start_b = 0;
-            FT_CAR->nearby_track_geometry_x = 0.0;
-            FT_CAR->nearby_track_geometry_z = 0.0;
+            FT_CAR->nearby_border_origin_x = 0.0;
+            FT_CAR->nearby_border_origin_z = 0.0;
             FT_CAR->wrong_way_frames = 0;
             /* B8 and C0 retain the allocation's previous values in the original. */
             FT_CAR->body_roll_tenth_deg = (FT_CAR->roll_rad * FT_DEGREES_PER_RADIAN + FT_CAR->body_roll_tilt_deg) * FT_TEN;

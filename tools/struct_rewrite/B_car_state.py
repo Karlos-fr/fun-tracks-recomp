@@ -3,6 +3,9 @@
 usage :
     python tools/struct_rewrite/B_car_state.py header            # texte C de la structure
     python tools/struct_rewrite/B_car_state.py table <layouts>   # table JSON pour B_rewrite_fields.py
+    python tools/struct_rewrite/B_car_state.py update            # récrit FtSimCar dans car.h
+    python tools/struct_rewrite/B_car_state.py rename ancien=nouveau...  # renomme des champs partout
+                                          (environnement vcvars32, via B_rewrite_fields.py)
 
 <layouts> : vidage JSON des dispositions clang (-fdump-record-layouts) des vues partielles. Chaque
 champ d'une vue de 0x484C octets est rapproché du champ de FtCarState au même décalage ; un champ
@@ -172,10 +175,10 @@ FIELDS = [
     (0x9A0, "long", "front_skid_sound_handle", [], 4, "Son du dérapage avant."),
     (0x9A4, "long", "keyboard_steering_hold", [], 4, "Maintien du braquage clavier : ±50, ramené vers 0 touche relâchée."),
     (0x9A8, "double", "keyboard_steering_target_rad", [], 8, "Direction de la piste à l'appui de la touche de braquage."),
-    (0x9B0, "double", "nearby_track_geometry", [2000], 8, "Triangles de piste proches, recueillis quand la voiture s'est éloignée."),
-    (0x4830, "long", "nearby_track_geometry_count", [], 4, "Nombre de triangles dans nearby_track_geometry."),
-    (0x4834, "double", "nearby_track_geometry_x", [], 8, "Position au dernier recueil des triangles proches."),
-    (0x483C, "double", "nearby_track_geometry_z", [], 8, "Position au dernier recueil des triangles proches."),
+    (0x9B0, "double", "nearby_border_edges", [2000], 8, "Bords de piste proches : arêtes (x0, z0, x1, z1) non partagées par deux triangles, recueillies quand la voiture s'est éloignée de 150."),
+    (0x4830, "long", "nearby_border_edge_count", [], 4, "Nombre d'arêtes dans nearby_border_edges."),
+    (0x4834, "double", "nearby_border_origin_x", [], 8, "Position au dernier recueil des bords proches."),
+    (0x483C, "double", "nearby_border_origin_z", [], 8, "Position au dernier recueil des bords proches."),
     (0x4844, "long", "network_event", [], 4, "Événement à transmettre aux autres joueurs (sortie, choc, surface), 0 après envoi."),
     (0x4848, "long", "is_network_driven", [], 4, "Remis à 0 à chaque pas ; non nul, la position n'est pas intégrée."),
 ]
@@ -261,8 +264,46 @@ def table(layouts_path: str) -> str:
     return json.dumps({"views": views}, indent=1, ensure_ascii=False)
 
 
+def update_header() -> None:
+    """Remplace le corps de FtSimCar dans car.h par la disposition de FIELDS."""
+    import pathlib
+    path = pathlib.Path(__file__).resolve().parents[2] / "legacy/game/simulation/car.h"
+    text = path.read_text(encoding="utf-8")
+    opening = "typedef struct FtSimCar {\n"
+    start = text.index(opening) + len(opening)
+    end = text.index("\n} FtSimCar;")
+    path.write_text(text[:start] + header() + text[end:], encoding="utf-8")
+
+
+def rename(pairs: list[str]) -> None:
+    """Renomme des champs de FtSimCar dans tout legacy/, dans FIELDS et dans car.h."""
+    import pathlib
+    import subprocess
+    import tempfile
+    renames = dict(pair.split("=", 1) for pair in pairs)
+    mapping = {name: renames.get(name, name) for _, _, name, _, _, _ in FIELDS}
+    mapping.update({name: name for _, _, name, _, _, _ in layout() if name not in mapping})
+    table_path = pathlib.Path(tempfile.gettempdir()) / "b_car_state_rename.json"
+    table_path.write_text(json.dumps({"views": {"FtSimCar": mapping}}), encoding="utf-8")
+    here = pathlib.Path(__file__).resolve()
+    subprocess.run([sys.executable, str(here.parent / "B_rewrite_fields.py"), str(table_path)],
+                   check=True)
+    source = here.read_text(encoding="utf-8")
+    for old, new in renames.items():
+        source = source.replace(f'"{old}"', f'"{new}"')
+    here.write_text(source, encoding="utf-8")
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "header":
         print(header())
+    elif sys.argv[1] == "update":
+        update_header()
+    elif sys.argv[1] == "rename":
+        rename(sys.argv[2:])
+        import importlib
+        import B_car_state as reloaded  # noqa: E402 - FIELDS relus après la mise à jour
+        importlib.reload(reloaded)
+        reloaded.update_header()
     else:
         print(table(sys.argv[2]))

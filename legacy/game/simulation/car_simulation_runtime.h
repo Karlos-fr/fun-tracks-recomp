@@ -201,11 +201,28 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_CAR_STATE_MOTION_CAR_POSITIONS ((FtSimCar *)(uintptr_t)FT_CAR_STATE_MOTION_CAR_STATE_BASE)
 
+/*
+ * Recherche du sol sous une sonde (update_car_track_collision_state.c). Les objets proches sont
+ * des FtSpatialObject (common/world/world.h), lus ici par décalage en attendant leurs noms de champ.
+ */
+/** Objets de piste proches, recueillis par ft_scene_collect_nearby_world_spatial_objects. */
+#define FT_SIM_NEARBY_OBJECTS ((unsigned char **)g_world_dword_pool1500)
+/** Nombre d'objets dans FT_SIM_NEARBY_OBJECTS (mot +0x60 de l'état du moteur de rendu). */
+#define FT_SIM_NEARBY_OBJECT_COUNT (*(long *)(void *)((unsigned char *)g_world_renderer_state + 0x60))
+/** Mot d'un objet de piste (FtSpatialObject) à un décalage d'octets. */
+#define FT_SIM_OBJECT_LONG(object, offset) (*(long *)(void *)((unsigned char *)(object) + (offset)))
+/** Demi-mot d'un objet de piste (FtSpatialObject) à un décalage d'octets. */
+#define FT_SIM_OBJECT_SHORT(object, offset) (*(short *)(void *)((unsigned char *)(object) + (offset)))
+/** Résultat commun des recherches de sol (dans le bloc g_FtObservedAbsoluteData_004C5488). */
+#define FT_SIM_TRACK_PROBE_RESULT ((FtSimTrackContact *)(void *)(g_FtObservedAbsoluteData_004C5488 + 0x10))
+/** X des trois sommets du triangle essayé (dans le bloc g_FtObservedAbsoluteData_004C5488). */
+#define FT_SIM_TRACK_PROBE_TRIANGLE_X ((long *)(void *)(g_FtObservedAbsoluteData_004C5488 + 0x50))
+
 #define FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_L(ptr, off) (*(long *)(void *)((ptr) + (off)))
 
 #define FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_W(ptr, off) (*(short *)(void *)((ptr) + (off)))
 
-#define FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK g_FtObservedAbsoluteData_004C5AC8
+#define FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK g_sim_track_edge_work
 
 #define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_g_FtOptionCursor g_settings_race.cd_track
 
@@ -323,29 +340,16 @@ extern unsigned long g_car_mesh_buffer_anchor[22000];
 
 #define FT_CHANGE_CAR_MESH_FOR_STATE_TIME_WORD_26B40(i) (((long *)(void *)&g_race_elapsed_seconds)[i])
 
-#define FT_UPDATE_CAR_TRACK_COLLISION_STATE_CAR_STRIDE_27DC0 0x484c
 
-#define FT_UPDATE_CAR_TRACK_COLLISION_STATE_CAR_BASE_27DC0 ((unsigned char *)g_car_state_base)
 
-#define FT_UPDATE_CAR_TRACK_COLLISION_STATE_CONTEXT_27DC0 ((unsigned char *)g_world_renderer_state)
 
-#define FT_UPDATE_CAR_TRACK_COLLISION_STATE_RECORD_TABLE_27DC0 ((unsigned char **)g_world_dword_pool1500)
 
-#define FT_UPDATE_CAR_TRACK_COLLISION_STATE_L(ptr, off) (*(long *)(void *)((unsigned char *)(ptr) + (off)))
 
-#define FT_UPDATE_CAR_TRACK_COLLISION_STATE_W(ptr, off) (*(short *)(void *)((unsigned char *)(ptr) + (off)))
 
-#define FT_UPDATE_CAR_TRACK_COLLISION_STATE_RESULT_27DC0 ((long *)(g_FtObservedAbsoluteData_004C5488 + 0x10))
 
-#define FT_UPDATE_CAR_TRACK_COLLISION_STATE_X_27DC0 ((long *)(g_FtObservedAbsoluteData_004C5488 + 0x50))
 
-#define FT_UPDATE_CAR_TRACK_COLLISION_STATE_Y_27DC0 ((long *)(void *)g_FtObservedAbsoluteData_004C5500)
 
-#define FT_UPDATE_CAR_TRACK_COLLISION_STATE_Z_27DC0 ((long *)(void *)g_FtObservedAbsoluteData_004C57A8)
 
-#define FT_UPDATE_CAR_TRACK_COLLISION_STATE_CANDIDATES_27DC0 ((long *)(void *)g_FtObservedAbsoluteData_004C5528)
-/* One 16-long candidate record field, indexed as the original does. */
-#define FT_TRACK_CANDIDATE_FIELD(index, field) FT_UPDATE_CAR_TRACK_COLLISION_STATE_CANDIDATES_27DC0[(index) * 16 + (field)]
 
 #define FT_UPDATE_CAR_MESH_STATE_CAR_STRIDE_35910 0x484c
 
@@ -643,36 +647,40 @@ typedef struct FtSurfaceLookupRenderer {
     unsigned char pad_8c[28];
 } FtSurfaceLookupRenderer;
 
+/** Objet de piste proche (FtSpatialObject) tel que le lit la recherche de surface spéciale. */
 typedef struct FtSurfaceLookupObject {
-    long field_00;                   /* 0x00 */
-    FtAddress32 mesh;                /* 0x04 */
-    unsigned char pad_08[4];
-    long position_x;                 /* 0x0c */
-    long position_z;                 /* 0x10 */
-    long position_y;                 /* 0x14 */
-    unsigned char pad_18[6];
-    short kind;                      /* 0x1e */
-    short field_20;                  /* 0x20 */
+    long object_id;                  /**< +0x00, Premier mot de l'objet. */
+    FtAddress32 mesh;                /**< +0x04, Maillage (FtSurfaceLookupMesh). */
+    unsigned char unread_08[4];      /**< +0x08, Non lu ici. */
+    long position_x;                 /**< +0x0C */
+    long position_y;                 /**< +0x10, Hauteur. */
+    long position_z;                 /**< +0x14 */
+    unsigned char unread_18[6];      /**< +0x18, Non lu ici. */
+    short kind;                      /**< +0x1E, Genre de l'objet (300 à 349 : spécial). */
+    short track_segment;             /**< +0x20, Segment de piste de l'objet. */
 } FtSurfaceLookupObject;
 
+/** Face d'un maillage de piste (44 octets). */
 typedef struct FtSurfaceLookupFace {
-    long field_00;                   /* 0x00 */
-    long vertex_1;                   /* 0x04 */
-    long vertex_2;                   /* 0x08 */
-    long vertex_3;                   /* 0x0c */
-    unsigned char pad_10[28];
+    long surface_bits;               /**< +0x00, Mot haut : code de surface. */
+    long vertex_1;                   /**< +0x04, Index des trois sommets. */
+    long vertex_2;                   /**< +0x08 */
+    long vertex_3;                   /**< +0x0C */
+    unsigned char unread_10[28];     /**< +0x10, Non lu ici. */
 } FtSurfaceLookupFace;
 
+/** Sommet d'un maillage de piste. */
 typedef struct FtSurfaceLookupVertex {
-    long x;                          /* 0x00 */
-    long z;                          /* 0x04 */
-    long y;                          /* 0x08 */
+    long x;
+    long y;                          /**< Hauteur, comptée vers le bas. */
+    long z;
 } FtSurfaceLookupVertex;
 
+/** Maillage de piste : sommets puis faces. */
 typedef struct FtSurfaceLookupMesh {
-    long vertex_count;               /* 0x00 */
-    long face_count;                 /* 0x04 */
-    FtSurfaceLookupVertex vertices[1]; /* 0x08 */
+    long vertex_count;
+    long face_count;
+    FtSurfaceLookupVertex vertices[1]; /**< vertex_count sommets, suivis des faces. */
 } FtSurfaceLookupMesh;
 
 #pragma pack(pop)
@@ -853,7 +861,7 @@ typedef struct FtGhostMeshHeader {
 
 extern FtAddress32 g_world_dword_pool1500;
 extern FtAddress32 g_world_renderer_state;
-extern double g_FtObservedAbsoluteData_004C5AC8[];
+extern double g_sim_track_edge_work[];
 extern long g_game_paused;
 extern long g_app_selected_menu_repeat;
 extern long g_menu_horizontal_intent;
@@ -894,11 +902,11 @@ extern long g_FtRaceParticipantCountByOffset5287F8;
 extern long g_FtObservedAbsoluteData_00527F40[];
 
 extern uint8_t g_FtObservedAbsoluteData_004C5488[120];
-extern unsigned char g_FtObservedAbsoluteData_004C5500[12];
-extern unsigned char g_FtObservedAbsoluteData_004C57A8[40];
-extern unsigned char g_FtObservedAbsoluteData_004C5528[640];
+extern long g_sim_track_probe_triangle_y[3];
+extern long g_sim_track_probe_triangle_z[10];
+extern FtSimTrackContact g_sim_track_probe_candidates[10];
 extern FtAddress32 g_sim_car_camera_base;
-extern long g_FtObservedAbsoluteData_004C57D0[];
+extern long g_sim_track_surface_result[];
 extern long ft_scene_collect_nearby_world_spatial_objects(void);
 extern FtAddress32 g_world_object_component_table;
 extern unsigned char g_FtObservedAbsoluteData_00553780[12];
