@@ -405,8 +405,12 @@ uint8_t g_FtObservedAbsoluteData_00563C30[12];
 /* Storage for 0x004BF580 is owned by main_menu_runtime.c. */
 
 
-// GLOBAL: FUNWIN 0x004BF570
-uint8_t g_FtObservedAbsoluteData_004BF570[12];
+/** Phase de l'oscillation de l'aperçu 3D du menu, ramenée dans une période de 2,1176. */
+/* Origine : 0x004BF570 g_FtObservedAbsoluteData_004BF570+0x0. */
+double g_menu_preview_phase;
+/** Taille de baltazar/data/menucar.msh. */
+/* Origine : 0x004BF578 g_FtObservedAbsoluteData_004BF570+0x8. */
+long g_menu_car_mesh_file_size;
 
 // GLOBAL: FUNWIN 0x005D4D44
 uint8_t g_FtObservedAbsoluteData_005D4D44[12];
@@ -671,8 +675,15 @@ uint8_t g_FtObservedAbsoluteData_004BE830[16];
 uint8_t g_FtObservedAbsoluteData_004BE86C[8];
 // GLOBAL: FUNWIN 0x004BE874
 int32_t g_FtSoundQueueEnabledByOffset4BE874;
-// GLOBAL: FUNWIN 0x004BE878
-uint8_t g_FtObservedAbsoluteData_004BE878[32];
+/** Pas d'horloge traité dans la boucle de mise à jour du frontend (0 jusqu'au temps écoulé de l'image). */
+/* Origine : 0x004BE878 g_FtObservedAbsoluteData_004BE878+0x0. */
+long g_menu_frame_tick;
+/** Avance de l'animation de rotation de l'image de voiture (0 : immobile) ; l'échelle vaut 1 - 0,00625 fois ce temps. */
+/* Origine : 0x004BE87C g_FtObservedAbsoluteData_004BE878+0x4. */
+long g_menu_car_spin_time;
+/** Contenu des six animations CDP d'introduction, joués l'un après l'autre. */
+/* Origine : 0x004BE880 g_FtObservedAbsoluteData_004BE878+0x8. */
+FtAddress32 g_menu_intro_videos[6];
 // GLOBAL: FUNWIN 0x004BE8A0
 double g_FtInputRateBField4BE8A0;
 // GLOBAL: FUNWIN 0x004BE8A8
@@ -683,8 +694,24 @@ FtAddress32 g_game_active_palette_buffer_address;
 double g_frame_delta_time;
 // GLOBAL: FUNWIN 0x004BEB48
 uint8_t g_FtObservedAbsoluteData_004BEB48[4];
-// GLOBAL: FUNWIN 0x004BF550
-uint8_t g_FtObservedAbsoluteData_004BF550[24];
+/** Mis à 1 à la fin du chargement des menus. Bizarrerie d'origine : jamais lu. */
+/* Origine : 0x004BF550 g_FtObservedAbsoluteData_004BF550+0x0. */
+long g_menu_is_loaded;
+/** Non nul : la vignette de piste est à refaire à la prochaine image des pages de piste. */
+/* Origine : 0x004BF554 g_FtObservedAbsoluteData_004BF550+0x4. */
+long g_menu_is_track_picture_dirty;
+/** Image du titre tirée des graphismes système, affichée en (54, 2). */
+/* Origine : 0x004BF558 g_FtObservedAbsoluteData_004BF550+0x8. */
+FtAddress32 g_menu_title_sprite;
+/** Vignette de la piste choisie (tirée de g_menu_track_sprites), affichée en (251, 136). */
+/* Origine : 0x004BF55C g_FtObservedAbsoluteData_004BF550+0xc. */
+long g_menu_track_picture_sprite;
+/** Contenu de baltazar/data/car_sel.pic. */
+/* Origine : 0x004BF560 g_FtObservedAbsoluteData_004BF550+0x10. */
+FtAddress32 g_menu_car_select_pictures;
+/** Non nul quand la touche saisie est déjà prise par une autre commande : le menu affiche son avertissement. */
+/* Origine : 0x004BF564 g_FtObservedAbsoluteData_004BF550+0x14. */
+long g_menu_is_key_conflict_shown;
 /* src/game/application/script_player_runtime.cpp */
 // GLOBAL: FUNWIN 0x004C4E48
 uint8_t g_FtObservedAbsoluteData_004C4E48[8];

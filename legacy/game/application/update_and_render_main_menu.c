@@ -138,19 +138,27 @@ extern int32_t g_net_active_direct_play_player_count;
 
 extern uint8_t g_FtObservedAbsoluteData_004BA9E8[264];
 extern uint8_t g_FtObservedAbsoluteData_004C5336[4];
-extern uint8_t g_FtObservedAbsoluteData_004BF550[24];
+extern long g_menu_is_loaded;
+extern long g_menu_is_track_picture_dirty;
+extern FtAddress32 g_menu_title_sprite;
+extern long g_menu_track_picture_sprite;
+extern FtAddress32 g_menu_car_select_pictures;
+extern long g_menu_is_key_conflict_shown;
 extern uint8_t g_menu_resource_descriptor[32];
 
 extern FtAddress32 g_menu_track_sprites;
 extern FtAddress32 g_menu_credits_first_sprite;
 extern long g_menu_is_settings_saved;
 
-extern uint8_t g_FtObservedAbsoluteData_004BF570[12];
+extern double g_menu_preview_phase;
+extern long g_menu_car_mesh_file_size;
 extern long g_menu_voice_first_handle;
 extern long g_menu_voice_second_handle;
 extern FtAddress32 g_menu_back_buffer;
 extern long g_menu_applied_cd_volume;
-extern uint8_t g_FtObservedAbsoluteData_004BE878[32];
+extern long g_menu_frame_tick;
+extern long g_menu_car_spin_time;
+extern FtAddress32 g_menu_intro_videos[6];
 extern FtAddress32 g_menu_car_select_sprite;
 extern uint8_t g_FtObservedDataBlock_00404A40_004BE768[100];
 extern FtAddress32 g_menu_car_mesh_file;
@@ -337,7 +345,7 @@ void ft_app_update_and_render_main_menu(void)
 
     eax = (*(long *)(g_FtObservedAbsoluteData_004C5336 + 0));
     if (eax == 0) {
-        eax = (*(long *)(g_FtObservedAbsoluteData_004BF550 + 4));
+        eax = g_menu_is_track_picture_dirty;
         if (eax == 0) {
             goto label_0040A1EA;
         }
@@ -351,7 +359,7 @@ void ft_app_update_and_render_main_menu(void)
             goto label_0040A1EA;
         }
     }
-    (*(long *)(g_FtObservedAbsoluteData_004BF550 + 4)) = 0;
+    g_menu_is_track_picture_dirty = 0;
     eax = 186;
     edx = g_FtRendererSavedCurrentObject4C5320;
     (*(long *)(g_menu_resource_descriptor + 4)) = eax;
@@ -415,12 +423,12 @@ label_0040A1EA:
         (*(long *)(g_menu_resource_descriptor + 24)) = eax;
         (*(long *)(g_menu_resource_descriptor + 28)) = eax;
         edx = FT_I(ecx + 20);
-        ecx = (*(long *)(g_FtObservedAbsoluteData_004BF550 + 12));
+        ecx = g_menu_track_picture_sprite;
         eax = FT_I(((unsigned long)(uintptr_t)g_menu_renderer_offsets) + edx * 4);
         eax += ebx;
         (*(long *)(g_menu_resource_descriptor + 16)) = eax;
         eax = ft_render_software_renderer_dispatch20((unsigned long)(uintptr_t)g_menu_resource_descriptor, ecx);
-        (*(long *)(g_FtObservedAbsoluteData_004BF550 + 12)) = eax;
+        g_menu_track_picture_sprite = eax;
 
     }
 label_0040A2DD:
@@ -455,11 +463,11 @@ label_0040A2DD:
     }
 
     /* The fresh captured operand preserves FLD period / FADD frame delta. */
-    preview_sine = (*(double *)(g_FtObservedAbsoluteData_004BF570 + 0));
-    (*(double *)(g_FtObservedAbsoluteData_004BF570 + 0)) = preview_sine + g_frame_delta_time;
-    if ((*(double *)(g_FtObservedAbsoluteData_004BF570 + 0)) >= 2.1176470588235294) {
-        while ((*(double *)(g_FtObservedAbsoluteData_004BF570 + 0)) >= 2.1176470588235294) {
-            (*(double *)(g_FtObservedAbsoluteData_004BF570 + 0)) = (*(double *)(g_FtObservedAbsoluteData_004BF570 + 0)) - 2.1176470588235294;
+    preview_sine = g_menu_preview_phase;
+    g_menu_preview_phase = preview_sine + g_frame_delta_time;
+    if (g_menu_preview_phase >= 2.1176470588235294) {
+        while (g_menu_preview_phase >= 2.1176470588235294) {
+            g_menu_preview_phase = g_menu_preview_phase - 2.1176470588235294;
         }
         ft_app_advance_and_submit_software_render_frame();
     }
@@ -507,7 +515,7 @@ label_0040A3DE:
         }
     }
 
-    ft_app_draw_software_resource_at_pixel_position((*(unsigned long *)(g_FtObservedAbsoluteData_004BF550 + 8)), 54, 2);
+    ft_app_draw_software_resource_at_pixel_position((*(unsigned long *)&g_menu_title_sprite), 54, 2);
 label_0040A44E:
     eax = (unsigned long)((long)(g_menu_credits_time - 1080.0));
     ecx = 168;
@@ -660,14 +668,14 @@ label_0040A7A7:
             goto label_0040A8EB;
         }
     }
-    scratch.scale = (double)(*(long *)(g_FtObservedAbsoluteData_004BE878 + 4)) * -0.00625 + 1.0;
+    scratch.scale = (double)g_menu_car_spin_time * -0.00625 + 1.0;
     if ((double)scratch.scale < 0.0) {
         scratch.scale = -scratch.scale;
     }
     if (1.0 < (double)scratch.scale) {
         scratch.scale = 1;
     }
-    eax = (*(long *)(g_FtObservedAbsoluteData_004BE878 + 4));
+    eax = g_menu_car_spin_time;
     if (eax == 0) {
         ft_app_draw_software_resource_at_pixel_position(g_menu_car_picture_sprite, 160, 90);
     } else {
@@ -704,9 +712,9 @@ label_0040A8EB:
         }
         eax = g_menu_selector_spin_time;
         if (eax == 0) {
-            ft_app_draw_software_resource_at_pixel_position((*(long *)(g_FtObservedAbsoluteData_004BF550 + 12)), 251, 136);
+            ft_app_draw_software_resource_at_pixel_position(g_menu_track_picture_sprite, 251, 136);
         } else {
-            ft_app_draw_software_resource_at_pixel_position_with_transform((*(long *)(g_FtObservedAbsoluteData_004BF550 + 12)), 251, 136,
+            ft_app_draw_software_resource_at_pixel_position_with_transform(g_menu_track_picture_sprite, 251, 136,
                 (float)(double)scratch.scale, 0.0f);
         }
         eax = (*(long *)(g_FtObservedAbsoluteData_004C5336 + 0));
@@ -749,12 +757,12 @@ label_0040A9C7:
      * X position is computed inside its call, as in the ASM (the Y push comes
      * first). preview_x and preview_scale stay declared: removing them
      * changes the 0040B6F0 allocation (measured 2026-10-19). */
-#define FT_PREVIEW_PHASE_SINE sin((double)(*(long *)(g_FtObservedAbsoluteData_004BE878 + 4)) * 0.00392699081698725)
+#define FT_PREVIEW_PHASE_SINE sin((double)g_menu_car_spin_time * 0.00392699081698725)
 #define FT_PREVIEW_TURN(factor) ((long)((g_frame_delta_time * 27.777777777777775) * (factor)))
     /* The original reads the count separately for wrap-add and upper bound.
      * Narrow views keep those reads in their branch/order; the global
      * storage and its declaration remain unchanged. */
-    ecx = (*(long *)(g_FtObservedAbsoluteData_004BE878 + 4));
+    ecx = g_menu_car_spin_time;
     if ((long)ecx > 0) {
         ecx = g_menu_car_carousel_direction;
         if ((long)ecx < 0) {

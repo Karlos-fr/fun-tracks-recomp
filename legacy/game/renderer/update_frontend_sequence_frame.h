@@ -5,7 +5,7 @@
 
 extern uint8_t g_FtObservedAbsoluteData_0047DC40[4];
 extern char g_menu_table_path[23];
-extern char g_menu_palette_file[23];
+extern char g_menu_color_file_path[23];
 extern FtAddress32 g_menu_world_object_records;
 extern long g_menu_sound_output_level;
 extern long g_menu_local_ready_state;
@@ -35,13 +35,20 @@ extern long g_menu_is_settings_saved;
 extern uint8_t g_FtObservedAbsoluteData_004BE830[16];
 extern uint8_t g_FtObservedAbsoluteData_004BE86C[8];
 extern int32_t g_FtSoundQueueEnabledByOffset4BE874;
-extern uint8_t g_FtObservedAbsoluteData_004BE878[32];
+extern long g_menu_frame_tick;
+extern long g_menu_car_spin_time;
+extern FtAddress32 g_menu_intro_videos[6];
 extern double g_FtInputRateBField4BE8A0;
 extern uint8_t g_FtObservedAbsoluteData_004BE8A8[4];
 extern FtAddress32 g_game_active_palette_buffer_address;
 extern double g_frame_delta_time;
 extern uint8_t g_FtObservedAbsoluteData_004BEB48[4];
-extern uint8_t g_FtObservedAbsoluteData_004BF550[24];
+extern long g_menu_is_loaded;
+extern long g_menu_is_track_picture_dirty;
+extern FtAddress32 g_menu_title_sprite;
+extern long g_menu_track_picture_sprite;
+extern FtAddress32 g_menu_car_select_pictures;
+extern long g_menu_is_key_conflict_shown;
 
 void ft_gfx_initialize_menu_scene_resources(void);
 int ft_gfx_initialize_software_rasterizer(

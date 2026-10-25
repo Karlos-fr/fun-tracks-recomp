@@ -44,10 +44,10 @@ extern "C" {
 #define FT_MENU_CD_STATE g_menu_applied_cd_volume
 #define FT_MENU_ALLOC_E (*(unsigned long *)&g_menu_car_pictures)
 #define FT_MENU_ALLOC_F FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BEB48, 0)
-#define FT_MENU_ALLOC_G FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BF550, 16)
-#define FT_MENU_FIELD_004BF554 (*(long *)(g_FtObservedAbsoluteData_004BF550 + 0x4))
-#define FT_MENU_FIELD_004BF55C (*(long *)(g_FtObservedAbsoluteData_004BF550 + 0xc))
-#define FT_MENU_FIELD_004BF564 (*(long *)(g_FtObservedAbsoluteData_004BF550 + 0x14))
+#define FT_MENU_ALLOC_G (*(unsigned long *)&g_menu_car_select_pictures)
+#define FT_MENU_FIELD_004BF554 g_menu_is_track_picture_dirty
+#define FT_MENU_FIELD_004BF55C g_menu_track_picture_sprite
+#define FT_MENU_FIELD_004BF564 g_menu_is_key_conflict_shown
 #define FT_MENU_FIELD_004BE848 g_menu_car_picture_sprite
 #define FT_MENU_RESOURCE_WIDTH FT_LONG_IN((g_menu_resource_descriptor + 4), 0)
 #define FT_MENU_RESOURCE_HEIGHT FT_LONG_IN((g_menu_resource_descriptor + 4), 4)
@@ -55,14 +55,14 @@ extern "C" {
 #define FT_MENU_RESOURCE_DEPTH FT_LONG_IN((g_menu_resource_descriptor + 16), 4)
 #define FT_MENU_RESOURCE_X FT_LONG_IN((g_menu_resource_descriptor + 16), 8)
 #define FT_MENU_RESOURCE_Y FT_LONG_IN((g_menu_resource_descriptor + 16), 12)
-#define FT_MENU_FIELD_004BF550 FT_LONG_IN(g_FtObservedAbsoluteData_004BF550, 0)
-#define FT_MENU_FIELD_004BF558 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BF550, 8)
+#define FT_MENU_FIELD_004BF550 g_menu_is_loaded
+#define FT_MENU_FIELD_004BF558 (*(unsigned long *)&g_menu_title_sprite)
 #define FT_MENU_ALLOC_H FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE8A8, 0)
 #define FT_MENU_RENDER_HANDLE_004BE800 (*(unsigned long *)&g_menu_car_select_sprite)
 /* Five renderer handles at 004BE618, released by ft_gfx_shutdown_game_runtime_resources. */
 #define FT_MENU_RENDER_HANDLES ((long *)(void *)(g_FtObservedAbsoluteData_004BE614 + 4))
 #define FT_MENU_BLOCK_004BE6D8_FIELD_00 g_menu_resource_page_command_seen
-#define FT_MENU_BLOCK_004BE878_FIELD_04 FT_LONG_IN(g_FtObservedAbsoluteData_004BE878, 4)
+#define FT_MENU_BLOCK_004BE878_FIELD_04 g_menu_car_spin_time
 #define FT_MENU_FIELD_004BE5FC g_menu_car_carousel_direction
 #define FT_MENU_FIELD_004BE58C g_FtCheatStateDirtyFlagByOffset4BE58C
 #define FT_MENU_FIELD_004BE5E0 FT_LONG_IN(g_FtObservedAbsoluteData_004BE5E0, 0)
@@ -125,7 +125,7 @@ long ft_gfx_initialize_menu_resources_and_state(void)
 
     allocation = (FtAddress32)(unsigned long)operator new(768);
     FT_MENU_ALLOC_D = allocation;
-    ft_file_read_exact_file_slice_at_offset(g_menu_palette_file, (void *)(unsigned long)allocation, 768, 8);
+    ft_file_read_exact_file_slice_at_offset(g_menu_color_file_path, (void *)(unsigned long)allocation, 768, 8);
 
     allocation = (FtAddress32)(unsigned long)operator new(124806);
     FT_MENU_ALLOC_E = allocation;

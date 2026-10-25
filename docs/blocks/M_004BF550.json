@@ -1,0 +1,9 @@
+{"block": "g_FtObservedAbsoluteData_004BF550", "address": "0x004BF550",
+ "fields": [
+  {"offset": 0, "name": "g_menu_is_loaded", "type": "long", "doc": "Mis à 1 à la fin du chargement des menus. Bizarrerie d'origine : jamais lu."},
+  {"offset": 4, "name": "g_menu_is_track_picture_dirty", "type": "long", "doc": "Non nul : la vignette de piste est à refaire à la prochaine image des pages de piste."},
+  {"offset": 8, "name": "g_menu_title_sprite", "type": "FtAddress32", "doc": "Image du titre tirée des graphismes système, affichée en (54, 2)."},
+  {"offset": 12, "name": "g_menu_track_picture_sprite", "type": "long", "doc": "Vignette de la piste choisie (tirée de g_menu_track_sprites), affichée en (251, 136)."},
+  {"offset": 16, "name": "g_menu_car_select_pictures", "type": "FtAddress32", "doc": "Contenu de baltazar/data/car_sel.pic."},
+  {"offset": 20, "name": "g_menu_is_key_conflict_shown", "type": "long", "doc": "Non nul quand la touche saisie est déjà prise par une autre commande : le menu affiche son avertissement."}
+ ]}

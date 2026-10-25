@@ -14,9 +14,7 @@ extern "C" {
 #include "application/menu_canada_resources.h"
 #include "application/menu_text_tables.h"
 
-/* Double view of the menu preview phase at 0x004BF570 (low dword symbol
- * (*(long *)g_FtObservedAbsoluteData_004BF570), high dword g_FtMenuPlacementStateB). */
-#define FT_MENU_PREVIEW_PHASE (*(double *)(void *)&(*(long *)g_FtObservedAbsoluteData_004BF570))
+#define FT_MENU_PREVIEW_PHASE g_menu_preview_phase
 
 extern long g_menu_script_file_size;
 
@@ -106,13 +104,13 @@ void ft_app_initialize_menu_canada_scene_resources(void)
         (unsigned long)g_menu_car_placement_file_size,
         0);
 
-    (*(long *)(g_FtObservedAbsoluteData_004BF570 + 0x8)) = ft_file_get_file_size_by_path("baltazar\\data\\menucar.msh");
+    g_menu_car_mesh_file_size = ft_file_get_file_size_by_path("baltazar\\data\\menucar.msh");
     g_menu_car_mesh_file = (FtAddress32)(uintptr_t)operator new(
-        (unsigned long)(((*(long *)(g_FtObservedAbsoluteData_004BF570 + 0x8)) / 4) * 4 + 4));
+        (unsigned long)((g_menu_car_mesh_file_size / 4) * 4 + 4));
     ft_file_read_exact_file_slice_at_offset(
         "baltazar\\data\\menucar.msh",
         (void *)(uintptr_t)g_menu_car_mesh_file,
-        (unsigned long)(*(long *)(g_FtObservedAbsoluteData_004BF570 + 0x8)),
+        (unsigned long)g_menu_car_mesh_file_size,
         0);
 
     (g_menu_car_texture_size) = ft_file_get_file_size_by_path("baltazar\\data\\menucar.tex");

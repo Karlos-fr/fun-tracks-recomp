@@ -1,0 +1,5 @@
+{"block": "g_FtObservedAbsoluteData_004BF570", "address": "0x004BF570",
+ "fields": [
+  {"offset": 0, "name": "g_menu_preview_phase", "type": "double", "doc": "Phase de l'oscillation de l'aperçu 3D du menu, ramenée dans une période de 2,1176."},
+  {"offset": 8, "name": "g_menu_car_mesh_file_size", "type": "long", "doc": "Taille de baltazar/data/menucar.msh."}
+ ]}

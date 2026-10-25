@@ -69,17 +69,17 @@ extern "C" {
 #define FT_FRONTEND_TIMER_A g_menu_voice_timer
 #define FT_FRONTEND_TIMER_F g_FtInputRateBField4BE8A0
 #define FT_FRONTEND_TIMER_G g_FtInputRateAField4BE8C0
-#define FT_FRONTEND_INPUT_FRAME FT_LONG_IN(g_FtObservedAbsoluteData_004BE878, 0)
-#define FT_FRONTEND_TIMER_D FT_LONG_IN(g_FtObservedAbsoluteData_004BE878, 4)
-#define FT_FRONTEND_RESOURCES ((FtAddress32 *)(void *)(g_FtObservedAbsoluteData_004BE878 + 8))
+#define FT_FRONTEND_INPUT_FRAME g_menu_frame_tick
+#define FT_FRONTEND_TIMER_D g_menu_car_spin_time
+#define FT_FRONTEND_RESOURCES g_menu_intro_videos
 #define FT_FRONTEND_SOUND_A (*(unsigned long *)&g_menu_voice_first_handle)
 #define FT_FRONTEND_SOUND_B (*(unsigned long *)&g_menu_voice_second_handle)
 #define FT_FRONTEND_SOUND_BUFFER (*(unsigned long *)&g_menu_back_buffer)
 #define FT_FRONTEND_CD_STATE g_menu_applied_cd_volume
 #define FT_FRONTEND_FILE_BUFFER ((void *)&g_settings_menu)
-#define FT_FRONTEND_CHEAT_LATCH FT_LONG_IN(g_FtObservedAbsoluteData_004BF550, 0)
-#define FT_FRONTEND_CHEAT_FLASH FT_LONG_IN(g_FtObservedAbsoluteData_004BF550, 4)
-#define FT_FRONTEND_CHEAT_TIMEOUT FT_LONG_IN(g_FtObservedAbsoluteData_004BF550, 20)
+#define FT_FRONTEND_CHEAT_LATCH g_menu_is_loaded
+#define FT_FRONTEND_CHEAT_FLASH g_menu_is_track_picture_dirty
+#define FT_FRONTEND_CHEAT_TIMEOUT g_menu_is_key_conflict_shown
 #define FT_FRONTEND_CD_CONFIG g_settings_menu.cd_track
 #define FT_FRONTEND_CD_ENABLED g_settings_menu.is_cd_music_enabled
 #define FT_FRONTEND_VOLUME g_settings_menu.sfx_volume
@@ -90,8 +90,8 @@ extern "C" {
 /* Shutdown resources, released in the original fixed order. */
 #define g_ShutdownState g_FtSoundQueueEnabledByOffset4BE874
 #define g_GraphicsResource0 (*(unsigned long *)&g_menu_car_picture_sprite)
-#define g_GraphicsResource1 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BF550, 12)
-#define g_GraphicsResource2 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BF550, 8)
+#define g_GraphicsResource1 (*(unsigned long *)&g_menu_track_picture_sprite)
+#define g_GraphicsResource2 (*(unsigned long *)&g_menu_title_sprite)
 #define g_GraphicsResource3 (*(unsigned long *)&g_menu_credits_first_sprite)
 #define g_GraphicsResource4 (*(unsigned long *)&g_menu_credits_second_sprite)
 #define g_GraphicsResource5 (*(unsigned long *)&g_menu_car_select_sprite)
@@ -116,7 +116,7 @@ extern "C" {
 #define g_OwnedAllocation14 (*(unsigned long *)&g_menu_car_pictures)
 #define g_OwnedAllocation15 (*(unsigned long *)&g_menu_track_sprites)
 #define g_OwnedAllocation16 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BEB48, 0)
-#define g_OwnedAllocation17 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BF550, 16)
+#define g_OwnedAllocation17 (*(unsigned long *)&g_menu_car_select_pictures)
 #define g_OwnedAllocation18 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE8A8, 0)
 #define g_OwnedAllocation19 FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE86C, 4)
 
@@ -126,7 +126,7 @@ extern "C" {
 char g_menu_table_path[23] = "baltazar\\data\\menu.tab";
 
 /* Origine : 0x0047E938 g_FtString0047E938. */
-char g_menu_palette_file[23] = "baltazar\\data\\menu.col";
+char g_menu_color_file_path[23] = "baltazar\\data\\menu.col";
 
 /* The 352-byte menu world-object block is allocated by the C++ dynamic
  * initializer of this global: MSVC emits $E2 (0x00402970, jmp $E1) and $E1
@@ -181,7 +181,9 @@ extern uint8_t g_FtObservedAbsoluteData_004BE86C[8];
 
 extern int32_t g_FtSoundQueueEnabledByOffset4BE874;
 
-extern uint8_t g_FtObservedAbsoluteData_004BE878[32];
+extern long g_menu_frame_tick;
+extern long g_menu_car_spin_time;
+extern FtAddress32 g_menu_intro_videos[6];
 
 extern double g_FtInputRateBField4BE8A0;
 
@@ -194,7 +196,12 @@ extern double g_frame_delta_time;
 
 extern uint8_t g_FtObservedAbsoluteData_004BEB48[4];
 
-extern uint8_t g_FtObservedAbsoluteData_004BF550[24];
+extern long g_menu_is_loaded;
+extern long g_menu_is_track_picture_dirty;
+extern FtAddress32 g_menu_title_sprite;
+extern long g_menu_track_picture_sprite;
+extern FtAddress32 g_menu_car_select_pictures;
+extern long g_menu_is_key_conflict_shown;
 
 /* Origine : 0x004029A0 InitializeMenuSceneResources. */
 /*
@@ -217,7 +224,7 @@ void ft_gfx_initialize_menu_scene_resources(void)
     FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE614, 0) =
         (FtAddress32)(uintptr_t)operator new(0x300);
     ft_file_read_exact_file_slice_at_offset(
-        g_menu_palette_file,
+        g_menu_color_file_path,
         (void *)(uintptr_t)FT_ADDRESS_IN(g_FtObservedAbsoluteData_004BE614, 0),
         0x300,
         8);

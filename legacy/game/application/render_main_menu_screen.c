@@ -112,7 +112,12 @@ extern long g_menu_frontend_result;
 
 extern unsigned char g_keyboard_scan_code_names[];
 
-extern uint8_t g_FtObservedAbsoluteData_004BF550[24];
+extern long g_menu_is_loaded;
+extern long g_menu_is_track_picture_dirty;
+extern FtAddress32 g_menu_title_sprite;
+extern long g_menu_track_picture_sprite;
+extern FtAddress32 g_menu_car_select_pictures;
+extern long g_menu_is_key_conflict_shown;
 
  /* 0x00403E40 */
        /* 0x004010F0 */
@@ -325,7 +330,7 @@ void ft_app_render_main_menu_screen(void)
     ft_gfx_render_region_node_chain_to_buffer((*(unsigned long *)&g_menu_back_buffer), FT_U32_AT((unsigned long)g_display_dimensions + ((long)g_FtDisplayModeIndexByOffset4BE730) * 8));
 
 after_object_list:
-    if (FT_S32_AT((unsigned long)(g_FtObservedAbsoluteData_004BF550 + 20)) == 0) {
+    if (g_menu_is_key_conflict_shown == 0) {
         if (!(g_menu_credits_time >= 1080.0)) {
             ft_gfx_render_region_node_chain_to_buffer((*(unsigned long *)&g_menu_back_buffer), FT_U32_AT((unsigned long)g_display_dimensions + ((long)g_FtDisplayModeIndexByOffset4BE730) * 8));
             ft_app_submit_script_player_render_placements();
@@ -357,7 +362,7 @@ after_object_list:
 
 prompt_blocks:
     if (!(g_menu_credits_time >= 1080.0)) {
-        if (FT_S32_AT((unsigned long)(g_FtObservedAbsoluteData_004BF550 + 20)) != 0) {
+        if (g_menu_is_key_conflict_shown != 0) {
             ft_gfx_reset_region_node_chain();
             text_width = ft_render_measure_lft_text_width((const char *)(unsigned long)FT_U32_AT((unsigned long)((unsigned char *)&g_menu_texts_by_language) + FtMenuTextBaseIndex() * 8), FT_S32_AT((unsigned long)g_FtPromptFontSlot));
             half_width = FtSignedHalf(text_width);

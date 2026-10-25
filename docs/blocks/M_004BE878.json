@@ -1,0 +1,6 @@
+{"block": "g_FtObservedAbsoluteData_004BE878", "address": "0x004BE878",
+ "fields": [
+  {"offset": 0, "name": "g_menu_frame_tick", "type": "long", "doc": "Pas d'horloge traité dans la boucle de mise à jour du frontend (0 jusqu'au temps écoulé de l'image)."},
+  {"offset": 4, "name": "g_menu_car_spin_time", "type": "long", "doc": "Avance de l'animation de rotation de l'image de voiture (0 : immobile) ; l'échelle vaut 1 - 0,00625 fois ce temps."},
+  {"offset": 8, "name": "g_menu_intro_videos", "type": "FtAddress32", "count": 6, "doc": "Contenu des six animations CDP d'introduction, joués l'un après l'autre."}
+ ]}

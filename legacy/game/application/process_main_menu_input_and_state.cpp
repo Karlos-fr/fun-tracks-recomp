@@ -3063,11 +3063,18 @@ extern long g_menu_page_entry_frame_count;
 extern long g_menu_intro_frame_index;
 extern int32_t g_app_system_font_handles[8];
 extern FtCdpDecoder g_menu_intro_decoder;
-extern uint8_t g_FtObservedAbsoluteData_004BE878[32];
+extern long g_menu_frame_tick;
+extern long g_menu_car_spin_time;
+extern FtAddress32 g_menu_intro_videos[6];
 extern FtAddress32 g_menu_blend_palette;
 extern long g_menu_selector_spin_time;
 
-extern uint8_t g_FtObservedAbsoluteData_004BF550[24];
+extern long g_menu_is_loaded;
+extern long g_menu_is_track_picture_dirty;
+extern FtAddress32 g_menu_title_sprite;
+extern long g_menu_track_picture_sprite;
+extern FtAddress32 g_menu_car_select_pictures;
+extern long g_menu_is_key_conflict_shown;
 
 extern void __cdecl ft_app_process_keyboard_cheat_codes(void);                 /* 00409ED0 */
 extern void __cdecl ft_render_graphics_backend_dispatch30(int value);       /* 00456D70 */
@@ -3300,14 +3307,14 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
                     file_size = ft_file_get_file_size_by_path(path);
                     allocation = operator new((unsigned int)file_size);
                     path = *(const char **)((unsigned char *)&g_FtObservedPointer_0047DC48 + i);
-                    /* Six CDP resource pointers at 0x004BE880 ((*(int *)(g_FtObservedAbsoluteData_004BE878 + 0x8))). */
-                    *(void **)((unsigned char *)&(*(int *)(g_FtObservedAbsoluteData_004BE878 + 0x8)) + i) = allocation;
+                    /* Les six animations CDP d'introduction, 4 octets par entrée (i avance de 4). */
+                    *(void **)((unsigned char *)g_menu_intro_videos + i) = allocation;
                     ft_file_read_exact_file_slice_at_offset(path, allocation, file_size, 0);
                 }
 
                 memset(g_FtSoftwareFramebufferByOffset4BE840, 0, 0xFA00);
                 ft_gfx_present_software_framebuffer();
-                g_menu_intro_decoder.file_data = (*(int *)(g_FtObservedAbsoluteData_004BE878 + 0x8));
+                g_menu_intro_decoder.file_data = g_menu_intro_videos[0];
                 g_menu_intro_decoder.output_pixels = (int)g_FtSoftwareFramebufferByOffset4BE840;
                 ft_gfx_initialize_cdp_decoder_from_file_data(&g_menu_intro_decoder);
             } else {
@@ -3366,7 +3373,7 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
                         *(unsigned char **)((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x34)) + 0x10) + i * 28 + 0x16))) {
                     default:
                         if (**(unsigned char **)(list_record + 4) == input_code) {
-                            (*(int *)(g_FtObservedAbsoluteData_004BF550 + 0x14)) = 1;
+                            g_menu_is_key_conflict_shown = 1;
                             SetInputCounterByOffset4C4E5C(0x44C);
                             ft_gfx_start_non_positional_sound(0, 2, 0xFDE8, 0x55F0);
                             return 0x441;
@@ -3374,7 +3381,7 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
                     }
                 }
                 if (**(unsigned char **)(*(unsigned char **)(*(unsigned char **)((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x38)) + 0x10) + i * 28 + 0x16) + 4) == input_code) {
-                    (*(int *)(g_FtObservedAbsoluteData_004BF550 + 0x14)) = 1;
+                    g_menu_is_key_conflict_shown = 1;
                     SetInputCounterByOffset4C4E5C(0x44C);
                     ft_gfx_start_non_positional_sound(0, 2, 0xFDE8, 0x55F0);
                     return 0x441;
@@ -3393,13 +3400,13 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
             selected_index = *(int *)((*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320) + 0x14);
             do {
                 if (selected_index != i && **(unsigned char **)(*(unsigned char **)(*(unsigned char **)((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x38)) + 0x10) + i * 28 + 0x16) + 4) == input_code) {
-                    (*(int *)(g_FtObservedAbsoluteData_004BF550 + 0x14)) = 1;
+                    g_menu_is_key_conflict_shown = 1;
                     SetInputCounterByOffset4C4E5C(0x44C);
                     ft_gfx_start_non_positional_sound(0, 2, 0xFDE8, 0x55F0);
                     return 0x441;
                 }
                 if (**(unsigned char **)(*(unsigned char **)(*(unsigned char **)((*(unsigned char * *)(g_FtObservedDataBlock_00404A40_004BE768 + 0x34)) + 0x10) + i * 28 + 0x16) + 4) == input_code) {
-                    (*(int *)(g_FtObservedAbsoluteData_004BF550 + 0x14)) = 1;
+                    g_menu_is_key_conflict_shown = 1;
                     SetInputCounterByOffset4C4E5C(0x44C);
                     ft_gfx_start_non_positional_sound(0, 2, 0xFDE8, 0x55F0);
                     return 0x441;
@@ -3413,7 +3420,7 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
         unsigned char *current_tail = (*(unsigned char **)&g_FtRendererSavedCurrentObject4C5320);
         if ((g_FtCheatTargetRecordPointerAByOffset4BE778 == current_tail || g_FtCheatTargetRecordPointerBByOffset4BE77C == current_tail) &&
             (abs_command == 3 || abs_command == 4)) {
-            (*(int *)(g_FtObservedAbsoluteData_004BE878 + 0x4)) = 1;
+            g_menu_car_spin_time = 1;
             SetInputCounterByOffset4C4E5C(0x190);
             if (cmd < 0) {
                 g_menu_car_carousel_direction = -1;
