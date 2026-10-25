@@ -3,6 +3,7 @@
 #include "base_types.h"
 #include "application/race_participant.h"
 #include "simulation/car.h"
+#include "application/menu_network_session.h"
 #include "reconstruction/global_data_links.h"
 #include <io.h>
 #include <stdio.h>
@@ -63,6 +64,13 @@ extern long g_game_is_back_from_race;
 extern double g_race_start_countdown_time;
 extern long g_race_cd_track_number;
 extern long g_race_network_mode;
+/* Synchronisation réseau (application/multiplayer_sync.h, qui ne peut être inclus ici). */
+extern void ft_app_broadcast_multiplayer_session_state(FtMenuNetworkSession *session,
+    FtSimCar *cars, FtSimCarBody *bodies);
+extern void ft_app_update_multiplayer_sync_state_machine(FtMenuNetworkSession *session,
+    FtSimCar *cars, FtSimCarBody *bodies, long frame_time_low, long frame_time_high);
+extern void ft_app_process_multiplayer_sync_stage3(FtMenuNetworkSession *session);
+extern void ft_app_process_multiplayer_sync_stage4(FtMenuNetworkSession *session);
 extern long g_race_championship_retries_left;
 extern FtAddress32 g_race_participant_base;
 extern long g_frame_width;
@@ -155,8 +163,6 @@ extern void ft_render_restore_graphics_surfaces(void);
 extern double ft_app_compute_frame_delta(void);
 extern void ft_platform_poll_direct_input_events(void);
 extern void ft_app_update_frame_and_race_timers(void);
-extern void ft_app_broadcast_multiplayer_session_state(long *,unsigned char *,unsigned char *);
-extern void ft_app_update_multiplayer_sync_state_machine(void *,void *,void *,long,long);
 extern void ft_sim_update_car_pair_averages(long);
 extern void ft_app_update_race_cars(double);
 extern void ft_sim_update_car_mesh_state(void);
@@ -182,10 +188,8 @@ extern void ft_sim_update_active_car_input_and_audio(void);
 extern long ft_audio_is_cd_audio_playing(void);
 extern long ft_audio_play_cd_audio_track(long track_number);
 extern long ft_render_lft_text(const char *,long,long,long);
-extern void ft_app_process_multiplayer_sync_stage3(void *);
 extern long ft_audio_update_cd_audio_status(void);
 extern long ft_audio_read_cd_audio_disc_track_information(void);
-extern void ft_app_process_multiplayer_sync_stage4(void *);
 extern void ft_app_reset_race_timing_state(void);
 extern void ft_app_render_pause_menu_overlay(void);
 extern void ft_app_render_confirmation_prompt_overlay(void);

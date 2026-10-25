@@ -158,7 +158,7 @@ extern FtAddress32 g_ghost_wheel_mesh_table_anchor[44];
 extern unsigned char g_sim_car_direction_tables[13200];
 extern int abs(int value);
 extern long g_FtRaceParticipantCountByOffset5287F8;
-extern long g_FtWorldRenderWidthScaleByOffset552D80;
+extern long g_world_render_width_scale;
 extern long g_app_vehicle_initial_motion_values[12];
 extern unsigned char g_FtObservedAbsoluteData_005530BC[12];
 extern double g_dynamic_world_reference_position0;

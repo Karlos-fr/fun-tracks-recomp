@@ -709,7 +709,7 @@ void ft_sim_update_transparent_sprite_object(void *object_record, long object_in
     /* Existing aliases name the same original DWORDs. The native owner pointer
      * and width alias preserve the quotient order and slot address encoding. */
     FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].width_30 =
-        (state->width_scale_30 / 32) * (g_FtWorldRenderWidthScaleByOffset552D80 / 32);
+        (state->width_scale_30 / 32) * (g_world_render_width_scale / 32);
     FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].height_34 =
         (state->width_scale_30 / 32) *
         (FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_WORLD_RENDER_HEIGHT_SCALE / 32);

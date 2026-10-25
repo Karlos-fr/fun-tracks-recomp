@@ -305,9 +305,7 @@ extern double g_app_car_barrier_contact_x[8];
 
 /* --- Réseau (définis avec multiplayer_sync.c) --------------------------------------------------- */
 
-/** Paquet de synchronisation d'une voiture (type 5, 198 octets envoyés) : position, vitesses et
- *  états de la voiture et de son enregistrement de mouvement, plus l'événement réseau en cours. */
-extern uint8_t g_net_car_sync_packet[200];
+/* Le paquet de synchronisation des voitures est déclaré dans application/multiplayer_sync.h. */
 /** Nombre de participants de la session réseau (réglage participant_count de l'hôte). */
 extern int32_t g_net_session_participant_count;
 

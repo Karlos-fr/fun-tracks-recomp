@@ -26,7 +26,7 @@ void __cdecl ft_gfx_configure_race_viewports_and_rasterizer(void)
         g_race_split_view_width = (int32_t)((*(int32_t *)&g_frame_width) * *(double *)((uint8_t *)((double (*)[2])g_race_view_scale_pairs) + (scale_index = g_race_render_configuration_group * 16)));
     }
     (*(int32_t *)(g_track_region_name + 0x10)) = (int32_t)((*(int32_t *)&g_frame_height) * *(double *)((uint8_t *)((double (*)[2])g_race_view_scale_pairs) + scale_index + 8));
-    g_FtWorldRenderWidthScaleByOffset552D80 = (int32_t)((*(int32_t *)&g_frame_width) * 204.796875);
+    g_world_render_width_scale = (int32_t)((*(int32_t *)&g_frame_width) * 204.796875);
     (*(int32_t *)(g_track_region_name + 0x1c)) = (int32_t)((*(int32_t *)&g_frame_height) * 327.675);
 
     if (g_race_is_two_players && (*(int32_t *)(g_track_region_name + 0x18)) != 1) {
@@ -76,7 +76,7 @@ void __cdecl ft_gfx_configure_race_viewports_and_rasterizer(void)
         ft_diag_debug_log("Error while initializing lisaGM\n");
         exit(1);
     }
-    g_race_unread_viewport_extents[0] = g_FtWorldRenderWidthScaleByOffset552D80 * 500;
+    g_race_unread_viewport_extents[0] = g_world_render_width_scale * 500;
     g_race_unread_viewport_extents[1] = (*(int32_t *)(g_track_region_name + 0x1c)) * 500;
 }
 

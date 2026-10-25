@@ -62,7 +62,7 @@ typedef char FtViewRecordSizeCheck[(sizeof(FtViewRecord)==0x4c)?1:-1];
 extern int32_t g_race_render_configuration_group;
 extern double g_race_view_scale_pairs[8];
 extern char g_track_region_name[128];
-extern int32_t g_FtWorldRenderWidthScaleByOffset552D80;
+extern int32_t g_world_render_width_scale;
 extern FtAddress32 g_race_participant_base;
 extern void __cdecl ft_scene_configure_world_renderer_dimensions(int32_t width, int32_t height);
 extern int32_t __cdecl ft_gfx_initialize_software_rasterizer_for_frame(uint32_t width, uint32_t height, uint32_t context);

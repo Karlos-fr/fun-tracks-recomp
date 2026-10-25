@@ -1253,10 +1253,28 @@ int ft_app_initialize_game_lifecycle(void)
     return 1;
 }
 
+/*
+ * État de session réseau remis aux routines de synchronisation pendant la course.
+ * Bizarrerie d'origine : la course passait l'adresse de g_race_network_mode comme celle d'un bloc
+ * FtMenuNetworkSession ; le mot +8 était g_race_session_stage (0x00552F18), voisin en mémoire.
+ * Les globales étant séparées ici, le bloc est reconstruit et l'étape recopiée au retour.
+ */
+static FtMenuNetworkSession race_network_session_view(void)
+{
+    FtMenuNetworkSession session;
+
+    session.role = g_race_network_mode;
+    session.unused_slot = 0;
+    session.sync_stage = g_race_session_stage;
+    session.active_player_count = 0;
+    return session;
+}
+
 /* Origine : 0x004171F0 RunGameFrame. */
 /* No parameters; all three original returns leave EAX zero. */
 long ft_app_run_game_frame(void)
 {
+    FtMenuNetworkSession race_session;
     long participant_offset;
     long frontend_result, placement_index, offset, index;
     long remaining, now;
@@ -1362,8 +1380,9 @@ long ft_app_run_game_frame(void)
                         } while (g_sim_active_car_count > placement_index);
                     }
                 }
-                ft_app_broadcast_multiplayer_session_state(&g_race_network_mode,FT_BYTE_PTR(g_car_state_base),FT_BYTE_PTR(g_car_motion_base));
-                ft_app_update_multiplayer_sync_state_machine(&g_race_network_mode,FT_BYTE_PTR(g_car_state_base),FT_BYTE_PTR(g_car_motion_base),
+                race_session = race_network_session_view();
+                ft_app_broadcast_multiplayer_session_state(&race_session,(FtSimCar *)(uintptr_t)g_car_state_base,(FtSimCarBody *)(uintptr_t)g_car_motion_base);
+                ft_app_update_multiplayer_sync_state_machine(&race_session,(FtSimCar *)(uintptr_t)g_car_state_base,(FtSimCarBody *)(uintptr_t)g_car_motion_base,
                     ((long *)(void *)&g_ghost_frame_time)[0],((long *)(void *)&g_ghost_frame_time)[1]);
                 if (g_app_pending_multiplayer_event_code != 0)
                     ft_app_process_pending_multiplayer_notification();
@@ -1496,7 +1515,9 @@ long ft_app_run_game_frame(void)
             FT_FONT_ALIGNMENT(g_app_system_font_handles[7]) = 0;
             if (g_game_paused == 0)
                 ft_gfx_present_frame();
-            ft_app_process_multiplayer_sync_stage3(&g_race_network_mode);
+            race_session = race_network_session_view();
+            ft_app_process_multiplayer_sync_stage3(&race_session);
+            g_race_session_stage = race_session.sync_stage;
             if (g_race_session_stage == 3) {
                 ft_audio_update_cd_audio_status();
                 if (g_audio_cd_state.is_media_present == 1) {
@@ -1506,7 +1527,9 @@ long ft_app_run_game_frame(void)
             }
         }
         if (g_race_session_stage == 3) {
-            ft_app_process_multiplayer_sync_stage4(&g_race_network_mode);
+            race_session = race_network_session_view();
+            ft_app_process_multiplayer_sync_stage4(&race_session);
+            g_race_session_stage = race_session.sync_stage;
             if (g_race_session_stage == 4) {
                 ft_app_compute_frame_delta();
                 ft_app_reset_race_timing_state();

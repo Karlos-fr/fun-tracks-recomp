@@ -365,7 +365,7 @@ void __cdecl ft_sim_update_transient_car_spatial_object(uint8_t *state, int32_t 
         FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(g_dynamic_world_object_bounds_storage + slot * 0x320, 0x24) = 0x4200;
         FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(g_dynamic_world_object_bounds_storage + slot * 0x320, 0x28) = 0x7500;
         FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(g_dynamic_world_object_bounds_storage + slot * 0x320, 0x2c) = 0;
-        FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(g_dynamic_world_object_bounds_storage + slot * 0x320, 0x30) = g_FtWorldRenderWidthScaleByOffset552D80 * 150;
+        FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(g_dynamic_world_object_bounds_storage + slot * 0x320, 0x30) = g_world_render_width_scale * 150;
         FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(g_dynamic_world_object_bounds_storage + slot * 0x320, 0x34) = (*(long *)(g_track_region_name + 0x1c)) * 150;
         ft_scene_initialize_spatial_object((*(uint8_t * *)&g_FtDynamicWorldOwnerSlotsByOffset54F994) + slot * 32, g_dynamic_world_object_bounds_storage + slot * 0x320, 2, 200, 0, 20, 0);
     }

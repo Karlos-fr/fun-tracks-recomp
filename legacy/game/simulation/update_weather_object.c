@@ -177,7 +177,7 @@ camera_loop:
                 FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 16) = 7936;
                 FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 20) = 37888;
                 FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 24) = ebp_value;
-                FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 28) = g_FtWorldRenderWidthScaleByOffset552D80 * 100;
+                FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 28) = g_world_render_width_scale * 100;
                 FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 32) = (*(long *)(g_track_region_name + 0x1c)) * 100;
             }
             ebx_value += 36;
@@ -232,7 +232,7 @@ maybe_remove_weather:
                         FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 16) = 7936;
                         FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 20) = 37888;
                         FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 24) = esi_value;
-                        FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 28) = 100 * g_FtWorldRenderWidthScaleByOffset552D80;
+                        FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 28) = 100 * g_world_render_width_scale;
                         FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 32) = (*(long *)(g_track_region_name + 0x1c)) * 100;
                     }
                     ebx_value += 36;

@@ -1,32 +1,24 @@
-/* Audit 2026-10-17: reconstructed bodies 0x0040CDD0-0x0040E5EA inclusive; 1 physical run(s).
- * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
-/* Multiplayer session setup and runtime synchronization.
- * Probable original group: 0x0040CE00-0x0040DFE0; object boundary unproven.
- * Session reset, four setup stages and runtime synchronization. MSVC 4.2 /O2 /G5.
+/**
+ * @file multiplayer_sync.c
+ * @brief Partie en réseau par DirectPlay : échange des réglages avant la course (hôte et
+ *        invités), trois étapes d'attente avant le départ, puis état des voitures à chaque image.
+ *
+ * L'hôte (rôle 3) envoie les réglages de sa course (message 6) ; chaque invité (rôle 4) répond
+ * avec sa voiture et son nom (message 7). Pendant la course, chaque poste envoie l'état de ses
+ * voitures (message 5) et recopie celui des voitures des autres postes. L'index 0 désigne
+ * toujours la voiture locale : ft_app_swap_zero_and_selected_session_entry_index échange
+ * l'index 0 et le numéro de joueur attribué par l'hôte.
+ *
+ * Origine : FUN_WIN.EXE 0x0040CDD0-0x0040E5EA (multiplayer_sync.c du decomp).
  */
 #include "application/multiplayer_sync.h"
 #include "reconstruction/global_data_links.h"
 #include <stdio.h>
 #include <string.h>
 
-/* Body order stage 2, broadcast, stage 1 preserves both exact routines under MSVC 4.2.
- * Comparison: reconstruction/historical/0040DFE0/summary.json. */
-
-/* Packed session views: word/byte offsets follow the observed network layout. */
-#define FT_LONG_AT(base, offset) (*(long *)((unsigned char *)(base) + (offset)))
-#define FT_DWORD_AT(base, offset) FT_LONG_AT(base, offset)
-#define FT_WORD_AT(base, offset) (*(short *)((unsigned char *)(base) + (offset)))
-#define FT_BYTE_AT(base, offset) (*((unsigned char *)(base) + (offset)))
-#define FT_PACKET ((uint8_t *)&g_net_car_sync_packet[0])
-#define FT_SBYTE_AT(base, offset) (*(signed char *)((unsigned char *)(base) + (offset)))
-#define FT_PARTICIPANT_BYTE_OFFSET(index) (((index) + (((((index) << 8) + (index)) * 9) * 2)) * 4)
-#define FT_VIEW_BYTE_OFFSET(index) ((((((index) * 8) - (index)) * 4) + (index)) << 4)
-
-
 /* Origine : 0x0040CDD0 ResetSessionSelectionState. */
-/* Clears session entry flags and restores the selection counters.
- * Parameters: unused, ignored by the original routine.
- * Returns: nothing. */
+/* Remet à zéro les marques « prêt » des joueurs et les compteurs de l'échange.
+ * Le paramètre est ignoré par la routine d'origine. */
 void ft_app_reset_session_selection_state(void *unused)
 {
     (void)unused;
@@ -37,955 +29,548 @@ void ft_app_reset_session_selection_state(void *unused)
     g_net_session_assigned_player_number[0] = 0;
 }
 
-
-
-
-
-
 /* Origine : 0x0040CE00 ExchangeDirectPlaySession. */
 /*
- * Advances the roster exchange for session state 3 or the selection exchange
- * for state 4. The session record has packed fields at the observed offsets.
- *
- * Parameters:
- *   session_state: state, selection flag and active player count slots.
- *   session_record: packed session and player information.
- * Returns: changed flag for state 3, zero for state 4, incoming state otherwise.
+ * Échange des réglages, toutes les six images. Hôte : compte les joueurs actifs, leur envoie
+ * leur numéro (message 1) puis les réglages de la course (message 6), et recopie la voiture et
+ * le nom reçus d'un invité (message 7). Invité : attend son numéro, puis envoie sa voiture et son
+ * nom à l'hôte.
+ * Retour : hôte, 1 si le nombre de joueurs actifs a changé ; invité, 0 ; sinon le rôle reçu.
  */
-long ft_app_exchange_direct_play_session(long *session_state, unsigned char *session_record)
+long ft_app_exchange_direct_play_session(FtMenuNetworkSession *session, FtSettings *settings)
 {
-    long active_player_index;
-    long state_value;
-    unsigned long message_size;
+    long role;
+    long player_index;
     long received_player_index;
-    FtRosterProgress roster_progress;
+    long active_flag_count;
+    long has_changed;
+    long receive_result;
+    long participant;
+    unsigned long message_size;
     FtSessionSelectionPacket selection_packet;
     FtSessionRosterPacket roster_packet;
-    long remaining_players;
-    long next_player_index;
-    long receive_result;
-    long *player_flags;
-    long next_refresh_count;
-    long active_player_count;
-    long active_flag_count;
-    long *roster_destination;
-    long *roster_source;
-    char *name_source;
-    char *name_destination;
 
-    state_value = session_state[0];
-    if (state_value == 3) {
-        next_refresh_count = g_net_session_poll_tick_count[0];
-        active_flag_count = 0;
-        next_refresh_count++;
-        roster_progress.changed = active_flag_count;
-        g_net_session_poll_tick_count[0] = next_refresh_count;
-        if (next_refresh_count <= 5) {
-            goto roster_return;
+    role = session->role;
+    if (role == FT_NET_ROLE_HOST) {
+        has_changed = 0;
+        g_net_session_poll_tick_count[0]++;
+        if (g_net_session_poll_tick_count[0] <= 5) {
+            return has_changed;
         }
 
-        message_size = 1024;
         g_net_session_poll_tick_count[0] = 0;
         ft_net_refresh_direct_play_player_list();
-        remaining_players = g_net_active_direct_play_player_count;
-        if (remaining_players > 0) {
-            player_flags = g_net_active_direct_play_player_flags;
-            do {
-                if (*player_flags == 1) {
-                    active_flag_count++;
-                }
-                player_flags++;
-                remaining_players--;
-            } while (remaining_players != 0);
+        active_flag_count = 0;
+        for (player_index = 0; player_index < g_net_active_direct_play_player_count; player_index++) {
+            if (g_net_active_direct_play_player_flags[player_index] == 1) {
+                active_flag_count++;
+            }
         }
 
-        if (session_state[3] != active_flag_count) {
-            roster_progress.changed = 1;
+        if (session->active_player_count != active_flag_count) {
+            has_changed = 1;
         }
-        session_state[3] = active_flag_count;
-        active_player_index = 0;
-        if (g_net_active_direct_play_player_count > 0) {
-            do {
-                next_player_index = active_player_index + 1;
-                *(long *)g_FtObservedAbsoluteData_004BFB50 = 1;
-                *(long *)(g_FtObservedAbsoluteData_004BFB50 + 4) = next_player_index;
-                message_size = 8;
-                ft_net_send_direct_play_message(active_player_index, g_FtObservedAbsoluteData_004BFB50, 8);
-                active_player_index = next_player_index;
-            } while (active_player_index < g_net_active_direct_play_player_count);
+        session->active_player_count = active_flag_count;
+        /* Chaque joueur reçoit son numéro : son rang + 1. */
+        for (player_index = 0; player_index < g_net_active_direct_play_player_count; player_index++) {
+            g_net_session_message.player_number.message_type = FT_NET_MESSAGE_PLAYER_NUMBER;
+            g_net_session_message.player_number.player_number = player_index + 1;
+            ft_net_send_direct_play_message(player_index, &g_net_session_message,
+                FT_NET_PLAYER_NUMBER_MESSAGE_SIZE);
         }
 
-        roster_packet.message_type = 6;
-        roster_packet.session_field_153 = *(long *)(session_record + 339);
-        g_net_session_participant_count = roster_packet.session_field_153;
-        /* This header/cursor order keeps one record base and the four
-         * original cursor registers with MSVC 4.2. */
-        roster_packet.session_field_14 = *(long *)(session_record + 20);
-        roster_packet.session_field_f3 = *(long *)(session_record + 243);
-        roster_packet.session_field_0c = *(long *)(session_record + 12);
-        roster_packet.active_player_count = session_state[3];
-
-        name_source = (char *)session_record + 108;
-        name_destination = roster_packet.player_names[0];
-        roster_progress.record_end_field = (long *)(session_record + 351);
-        /* The last header word is record+8, relative to the saved table base. */
-        roster_packet.session_field_08 =
-            *(long *)((char *)roster_progress.record_end_field - 343);
-        roster_source = roster_progress.record_end_field;
-        roster_destination = roster_packet.player_fields_15f;
-        do {
-            /* Read the three source words before writing the packet, as in
-             * the original; the consumed scalar locals carry these snapshots. */
-            active_player_count = roster_source[0];
-            remaining_players = *(long *)((unsigned char *)roster_source - 323);
-            receive_result = *(long *)((unsigned char *)roster_source - 44);
-            /* Reverse stores to the disjoint tables retain the original input
-             * load order; the remaining store scheduling is not exact. */
-            roster_destination[16] = receive_result;
-            roster_destination[8] = remaining_players;
-            roster_destination[0] = active_player_count;
-            sprintf(name_destination, "%s", name_source);
-            name_source += 15;
-            name_destination += 15;
-            roster_source++;
-            roster_destination++;
-        } while (roster_destination < roster_packet.player_fields_1c);
-
-        active_player_index = 0;
-        if (g_net_active_direct_play_player_count > 0) {
-            do {
-                if (g_net_active_direct_play_player_flags[active_player_index] == 1) {
-                    message_size = 244;
-                    ft_net_send_direct_play_message(active_player_index, &roster_packet, 244);
-                }
-                active_player_index++;
-            } while (active_player_index < g_net_active_direct_play_player_count);
+        roster_packet.message_type = FT_NET_MESSAGE_ROSTER;
+        roster_packet.participant_count = settings->participant_count;
+        g_net_session_participant_count = roster_packet.participant_count;
+        roster_packet.has_obstacles = settings->has_obstacles;
+        roster_packet.track_index = settings->track_index;
+        roster_packet.difficulty = settings->difficulty;
+        roster_packet.active_player_count = session->active_player_count;
+        roster_packet.game_mode = settings->game_mode;
+        for (participant = 0; participant < 8; participant++) {
+            roster_packet.participant_order[participant] = settings->participant_order[participant];
+            roster_packet.participant_cars[participant] = settings->participant_cars[participant];
+            roster_packet.participant_controls[participant] =
+                settings->participant_controls[participant];
+            sprintf(roster_packet.participant_names[participant], "%s",
+                settings->participant_names[participant]);
         }
 
-        message_size = 1024;
+        for (player_index = 0; player_index < g_net_active_direct_play_player_count; player_index++) {
+            if (g_net_active_direct_play_player_flags[player_index] == 1) {
+                ft_net_send_direct_play_message(player_index, &roster_packet,
+                    sizeof(FtSessionRosterPacket));
+            }
+        }
+
+        message_size = FT_NET_MESSAGE_READ_SIZE;
         receive_result = ft_net_receive_direct_play_message(&received_player_index,
-                                                  g_FtObservedAbsoluteData_004BFB50,
-                                                  &message_size, 1);
-        *roster_progress.record_end_field = 2;
+            &g_net_session_message, &message_size, 1);
+        /* L'hôte est le joueur 0 : son poste est commandé à distance pour les autres (2). */
+        settings->participant_controls[0] = 2;
         if (receive_result == 1 &&
-            *(long *)g_FtObservedAbsoluteData_004BFB50 == 7) {
-            *(long *)(session_record + received_player_index * 4 + 32) =
-                *(long *)(g_FtObservedAbsoluteData_004BFB50 + 4);
-            *(long *)(session_record + received_player_index * 4 + 355) =
-                *(long *)(g_FtObservedAbsoluteData_004BFB50 + 8);
-            sprintf((char *)session_record + received_player_index * 15 + 123,
-                    "%s",
-                    g_FtObservedAbsoluteData_004BFB50 + 12);
+            g_net_session_message.message_type == FT_NET_MESSAGE_SELECTION) {
+            /* Bizarrerie d'origine : le joueur DirectPlay n devient le participant n + 1. */
+            settings->participant_cars[received_player_index + 1] =
+                g_net_session_message.selection.participant_car;
+            settings->participant_controls[received_player_index + 1] =
+                g_net_session_message.selection.participant_control;
+            sprintf(settings->participant_names[received_player_index + 1], "%s",
+                g_net_session_message.selection.player_name);
         }
-roster_return:
-        return roster_progress.changed;
+        return has_changed;
     }
 
-    if (state_value == 4) {
+    if (role == FT_NET_ROLE_GUEST) {
         g_net_session_poll_tick_count[0]++;
-        active_player_index = 0;
         ft_net_refresh_direct_play_player_list();
         g_net_session_assigned_player_number[0] = 0;
         if (g_net_session_poll_tick_count[0] > 5) {
-            active_player_count = g_net_active_direct_play_player_count;
             g_net_session_poll_tick_count[0] = 0;
-            if (active_player_count > 0) {
-                name_source = (char *)session_record + 108;
-                do {
-                    /* Valeur par defaut de la reception: compteur EBX de l iteration. */
-                    received_player_index = active_player_index;
-                    message_size = 1024;
-                    receive_result = ft_net_receive_direct_play_message(&received_player_index,
-                                                              g_FtObservedAbsoluteData_004BFB50,
-                                                              &message_size, 1);
-                    if (receive_result == 1 &&
-                        *(long *)g_FtObservedAbsoluteData_004BFB50 == 1 &&
-                        g_net_session_host_player_index == -1) {
-                        g_net_session_host_player_index = received_player_index;
-                        g_net_session_assigned_player_number[0] =
-                            *(long *)(g_FtObservedAbsoluteData_004BFB50 + 4);
-                        session_state[2] = 1;
-                    }
+            for (player_index = 0; player_index < g_net_active_direct_play_player_count;
+                 player_index++) {
+                /* Joueur lu par défaut : le rang courant. */
+                received_player_index = player_index;
+                message_size = FT_NET_MESSAGE_READ_SIZE;
+                receive_result = ft_net_receive_direct_play_message(&received_player_index,
+                    &g_net_session_message, &message_size, 1);
+                if (receive_result == 1 &&
+                    g_net_session_message.message_type == FT_NET_MESSAGE_PLAYER_NUMBER &&
+                    g_net_session_host_player_index == -1) {
+                    g_net_session_host_player_index = received_player_index;
+                    g_net_session_assigned_player_number[0] =
+                        g_net_session_message.player_number.player_number;
+                    session->sync_stage = 1;
+                }
 
-                    selection_packet.session_field_1c = *(long *)(session_record + 28);
-                    selection_packet.message_type = 7;
-                    selection_packet.value_two = 2;
-                    sprintf(selection_packet.player_name, "%s", name_source);
-                    message_size = 27;
-                    ft_net_send_direct_play_message(g_net_session_host_player_index,
-                                          &selection_packet, 27);
-                    active_player_index++;
-                } while (active_player_index < g_net_active_direct_play_player_count);
+                selection_packet.participant_car = settings->participant_cars[0];
+                selection_packet.message_type = FT_NET_MESSAGE_SELECTION;
+                selection_packet.participant_control = 2;
+                sprintf(selection_packet.player_name, "%s", settings->participant_names[0]);
+                ft_net_send_direct_play_message(g_net_session_host_player_index,
+                    &selection_packet, FT_NET_SELECTION_PACKET_SIZE);
             }
         }
         return 0;
     }
-    /* L ASM garde EAX quand l etat entrant ne vaut ni 3 ni 4. */
-    return state_value;
+    return role;
 }
 
 /* Origine : 0x0040D140 ProcessMultiplayerSyncStage2. */
 /*
- * Exchanges stage-two multiplayer setup packets and copies the received player
- * data into the supplied session state.
- *
- * Parameters:
- *   state: stage controller whose first DWORD selects the receive/send branch.
- *   session_state: destination block updated from the stage-two packet.
- * Returns: nothing.
+ * Étape 2. Hôte : vide un message reçu, envoie la fin de l'échange (message 8) à tous et passe à
+ * l'étape 2. Invité : recopie dans ses réglages ceux de l'hôte (message 6), avec les index des
+ * participants échangés ; passe à l'étape 2 au message 8.
  */
-void ft_app_process_multiplayer_sync_stage2(void *state, void *session_state)
+void ft_app_process_multiplayer_sync_stage2(FtMenuNetworkSession *session, FtSettings *settings)
 {
     unsigned long message_size;
     long player_index;
     long i;
-    unsigned char *packet;
-    unsigned char *destination;
-    unsigned char *name_source;
-    long remapped_index;
-    long *value_source;
+    long entry;
+    FtSessionRosterPacket *roster;
 
-    packet = g_net_stage2_message;
-
-    if (*(long *)state == 3) {
-        message_size = 1024;
-        ft_net_receive_direct_play_message(&player_index, packet, &message_size, 1);
-        *(long *)g_net_stage2_message = 8;
-        message_size = 4;
-        i = 0;
-        if (g_net_active_direct_play_player_count > 0) {
-            do {
-                ft_net_send_direct_play_message(i, packet, message_size);
-                ++i;
-            } while (i < g_net_active_direct_play_player_count);
+    if (session->role == FT_NET_ROLE_HOST) {
+        message_size = FT_NET_MESSAGE_READ_SIZE;
+        ft_net_receive_direct_play_message(&player_index, &g_net_stage2_message, &message_size, 1);
+        g_net_stage2_message.message_type = FT_NET_MESSAGE_ROSTER_DONE;
+        for (i = 0; i < g_net_active_direct_play_player_count; ++i) {
+            ft_net_send_direct_play_message(i, &g_net_stage2_message,
+                FT_NET_TYPE_ONLY_MESSAGE_SIZE);
         }
-        FT_LONG_AT(state, 8) = 2;
+        session->sync_stage = 2;
     }
 
-    if (*(long *)state == 4) {
+    if (session->role == FT_NET_ROLE_GUEST) {
         ft_net_refresh_direct_play_player_list();
         player_index = g_net_session_host_player_index;
-        message_size = 1024;
-        if (ft_net_receive_direct_play_message(&player_index, packet, &message_size, 0) == 1) {
-            if (*(long *)packet == 6) {
-                g_net_session_participant_count = FT_LONG_AT(packet, 20);
-                FT_LONG_AT(state, 12) = FT_LONG_AT(packet, 24);
-                i = 0;
-                if (g_net_session_participant_count > 0) {
-                    /* The three word tables start at packet offsets 28, 60 and 92. */
-                    value_source = (long *)(packet + 28);
-                    name_source = packet + 124;
-                    destination = (unsigned char *)session_state;
-                    do {
-                        if (ft_app_swap_zero_and_selected_session_entry_index(i) != 0) {
-                            remapped_index = ft_app_swap_zero_and_selected_session_entry_index(i);
-                            FT_LONG_AT(destination, remapped_index * 4 + 351) =
-                                value_source[0];
-                            remapped_index = ft_app_swap_zero_and_selected_session_entry_index(i);
-                            FT_LONG_AT(destination, remapped_index * 4 + 28) =
-                                value_source[8];
-                            sprintf(
-                                (char *)(destination +
-                                    ft_app_swap_zero_and_selected_session_entry_index(i) * 15 + 108),
-                                "%s",
-                                name_source);
-                        }
-                        FT_LONG_AT(destination,
-                            ft_app_swap_zero_and_selected_session_entry_index(i) * 4 + 307) =
-                            value_source[16];
-                        ++value_source;
-                        name_source += 15;
-                        ++i;
-
-                    } while (i < g_net_session_participant_count);
-                } else {
-                    destination = (unsigned char *)session_state;
+        message_size = FT_NET_MESSAGE_READ_SIZE;
+        if (ft_net_receive_direct_play_message(&player_index, &g_net_stage2_message,
+                &message_size, 0) == 1) {
+            if (g_net_stage2_message.message_type == FT_NET_MESSAGE_ROSTER) {
+                roster = &g_net_stage2_message.roster;
+                g_net_session_participant_count = roster->participant_count;
+                session->active_player_count = roster->active_player_count;
+                for (i = 0; i < g_net_session_participant_count; ++i) {
+                    entry = ft_app_swap_zero_and_selected_session_entry_index(i);
+                    /* La voiture locale (index 0) garde son pilote, sa voiture et son nom. */
+                    if (entry != 0) {
+                        settings->participant_controls[entry] = roster->participant_controls[i];
+                        settings->participant_cars[entry] = roster->participant_cars[i];
+                        sprintf(settings->participant_names[entry], "%s",
+                            roster->participant_names[i]);
+                    }
+                    settings->participant_order[entry] = roster->participant_order[i];
                 }
 
-                FT_LONG_AT(destination, 339) = g_net_session_participant_count;
-                FT_LONG_AT(destination, 8) = FT_LONG_AT(packet, 16);
-                FT_LONG_AT(destination, 243) = FT_LONG_AT(packet, 4);
-                FT_LONG_AT(destination, 12) = FT_LONG_AT(packet, 8);
-                FT_LONG_AT(destination, 20) = FT_LONG_AT(packet, 12);
+                settings->participant_count = g_net_session_participant_count;
+                settings->game_mode = roster->game_mode;
+                settings->track_index = roster->track_index;
+                settings->difficulty = roster->difficulty;
+                settings->has_obstacles = roster->has_obstacles;
             }
 
-            if (*(long *)packet == 8) {
-                FT_LONG_AT(state, 8) = 2;
+            if (g_net_stage2_message.message_type == FT_NET_MESSAGE_ROSTER_DONE) {
+                session->sync_stage = 2;
             }
         }
     }
 }
 
+/* Lit tous les messages en attente d'un joueur dans un tampon d'étape et marque ce joueur prêt
+ * à chaque message du type attendu. */
+static void collect_ready_messages(FtNetMessage *message, long player, long ready_type)
+{
+    long player_index;
+    unsigned long message_size;
 
+    player_index = player;
+    message_size = FT_NET_MESSAGE_READ_SIZE;
+    while (ft_net_receive_direct_play_message(&player_index, message, &message_size, 0) == 1) {
+        if (message->message_type == ready_type) {
+            g_net_session_player_ready_flags[player_index] = 1;
+        }
+        message->message_type = 0;
+        player_index = player;
+        message_size = FT_NET_MESSAGE_READ_SIZE;
+    }
+}
 
+/* Nombre de joueurs DirectPlay marqués prêts. */
+static long count_ready_players(void)
+{
+    long player;
+    long ready_count;
+
+    ready_count = 0;
+    for (player = 0; player < g_net_active_direct_play_player_count; ++player) {
+        if (g_net_session_player_ready_flags[player] == 1) {
+            ++ready_count;
+        }
+    }
+    return ready_count;
+}
+
+/* Invité : renvoie son message de type ready_type à l'hôte toutes les resend_ticks + 1 images,
+ * et passe à next_stage quand l'hôte répond par go_type. */
+static void wait_for_host(FtMenuNetworkSession *session, FtNetMessage *message, long ready_type,
+    long resend_ticks, long go_type, long next_stage)
+{
+    long player_index;
+    unsigned long message_size;
+
+    ++g_net_session_ready_resend_tick_count[0];
+    if (g_net_session_ready_resend_tick_count[0] > resend_ticks) {
+        g_net_session_ready_resend_tick_count[0] = 0;
+        message->message_type = ready_type;
+        ft_net_send_direct_play_message(g_net_session_host_player_index, message,
+            FT_NET_TYPE_ONLY_MESSAGE_SIZE);
+    }
+
+    player_index = g_net_session_host_player_index;
+    message_size = FT_NET_MESSAGE_READ_SIZE;
+    if (ft_net_receive_direct_play_message(&player_index, message, &message_size, 0) == 1) {
+        if (message->message_type == go_type && player_index == g_net_session_host_player_index) {
+            session->sync_stage = next_stage;
+        }
+    }
+}
 
 /* Origine : 0x0040D310 ProcessMultiplayerSyncStage3. */
 /*
- * Completes the third multiplayer synchronization stage by collecting player
- * acknowledgements and advancing the supplied state block.
- *
- * Parameters:
- *   state: stage controller whose first DWORD selects the branch and +8 stores
- *     the next stage.
- * Returns: nothing.
+ * Étape 3, attente des chargements. Hôte : quand tous les joueurs ont envoyé le message 9, leur
+ * envoie le message 10, passe à l'étape 3 et efface les marques « prêt ». Invité : envoie le
+ * message 9 toutes les six images et passe à l'étape 3 au message 10 de l'hôte.
  */
-void ft_app_process_multiplayer_sync_stage3(void *state)
+void ft_app_process_multiplayer_sync_stage3(FtMenuNetworkSession *session)
 {
     long player;
-    long player_index;
-    unsigned long message_size;
-    long ready_count;
 
-    if (*(long *)state == 3) {
-        player = 0;
-        (*(long *)g_net_stage3_message) = 0;
-        if (g_net_active_direct_play_player_count > 0) {
-            do {
-                if (g_net_active_direct_play_player_flags[player] != 0) {
-                    player_index = player;
-                    message_size = 1024;
-                    if (ft_net_receive_direct_play_message(
-                            &player_index,
-                            &(*(long *)g_net_stage3_message),
-                            &message_size,
-                            0) == 1) {
-                        do {
-                            if ((*(long *)g_net_stage3_message) == 9) {
-                                g_net_session_player_ready_flags[player_index] = 1;
-                            }
-
-                            (*(long *)g_net_stage3_message) = 0;
-                            player_index = player;
-                            message_size = 1024;
-                        } while (ft_net_receive_direct_play_message(
-                                     &player_index,
-                                     &(*(long *)g_net_stage3_message),
-                                     &message_size,
-                                     0) == 1);
-                    }
-                }
-                ++player;
-            } while (g_net_active_direct_play_player_count > player);
-        }
-
-        ready_count = 0;
+    if (session->role == FT_NET_ROLE_HOST) {
+        g_net_stage3_message.message_type = 0;
         for (player = 0; player < g_net_active_direct_play_player_count; ++player) {
-            if (g_net_session_player_ready_flags[player] == 1) {
-                ++ready_count;
+            if (g_net_active_direct_play_player_flags[player] != 0) {
+                collect_ready_messages(&g_net_stage3_message, player, FT_NET_MESSAGE_READY);
             }
         }
 
-        if (g_net_active_direct_play_player_count == ready_count) {
-            (*(long *)g_net_stage3_message) = 10;
-            message_size = 4;
-            /* The scan index now holds the number of players scanned. */
-            player_index = player;
+        if (g_net_active_direct_play_player_count == count_ready_players()) {
+            g_net_stage3_message.message_type = FT_NET_MESSAGE_ALL_READY;
             for (player = 0; player < g_net_active_direct_play_player_count; ++player) {
-                ft_net_send_direct_play_message(player, &(*(long *)g_net_stage3_message), message_size);
+                ft_net_send_direct_play_message(player, &g_net_stage3_message,
+                    FT_NET_TYPE_ONLY_MESSAGE_SIZE);
             }
-            *(long *)((unsigned char *)state + 8) = 3;
-            if (g_net_active_direct_play_player_count > 0) {
-                long *flag = g_net_session_player_ready_flags;
-                long count;
-                /* Countdown form emits the original rep stosd. */
-                for (count = g_net_active_direct_play_player_count; count > 0; --count) *flag++ = 0;
-            }
-            return;
-        }
-    } else if (*(long *)state == 4) {
-        ++g_net_session_ready_resend_tick_count[0];
-        if (g_net_session_ready_resend_tick_count[0] > 5) {
-            g_net_session_ready_resend_tick_count[0] = 0;
-            message_size = 4;
-            (*(long *)g_net_stage3_message) = 9;
-            ft_net_send_direct_play_message(
-                g_net_session_host_player_index,
-                &(*(long *)g_net_stage3_message),
-                4);
-        }
-
-        player_index = g_net_session_host_player_index;
-        message_size = 1024;
-        if (ft_net_receive_direct_play_message(
-                &player_index,
-                &(*(long *)g_net_stage3_message),
-                &message_size,
-                0) == 1) {
-            if ((*(long *)g_net_stage3_message) == 10 &&
-                player_index == g_net_session_host_player_index) {
-                *(long *)((unsigned char *)state + 8) = 3;
+            session->sync_stage = 3;
+            for (player = 0; player < g_net_active_direct_play_player_count; ++player) {
+                g_net_session_player_ready_flags[player] = 0;
             }
         }
+    } else if (session->role == FT_NET_ROLE_GUEST) {
+        wait_for_host(session, &g_net_stage3_message, FT_NET_MESSAGE_READY, 5,
+            FT_NET_MESSAGE_ALL_READY, 3);
     }
 }
-
-
 
 /* Origine : 0x0040D500 ProcessMultiplayerSyncStage4. */
 /*
- * Completes the fourth multiplayer synchronization stage by collecting player
- * acknowledgements and advancing the supplied state block.
- *
- * Parameters:
- *   state: stage controller whose first DWORD selects the branch and +8 stores
- *     the next stage.
- * Returns: nothing.
+ * Étape 4, départ. Hôte : quand tous les joueurs ont envoyé le message 3, leur envoie le message
+ * 4 et passe à l'étape 4. Invité : envoie le message 3 toutes les onze images et passe à l'étape 4
+ * au message 4 de l'hôte.
+ * Bizarrerie d'origine : contrairement à l'étape 3, les marques « prêt » ne sont pas effacées.
  */
-void ft_app_process_multiplayer_sync_stage4(void *state)
+void ft_app_process_multiplayer_sync_stage4(FtMenuNetworkSession *session)
 {
     long player;
-    long player_index;
-    unsigned long message_size;
-    long ready_count;
-    long result;
 
-    if (*(long *)state == 3) {
-        player = 0;
-        (*(long *)g_net_stage4_message) = 0;
-        if (g_net_active_direct_play_player_count > 0) {
-            do {
-                if (g_net_active_direct_play_player_flags[player] != 0) {
-                    player_index = player;
-                    message_size = 1024;
-                    result = ft_net_receive_direct_play_message(
-                            &player_index,
-                            &(*(long *)g_net_stage4_message),
-                            &message_size,
-                            0);
-                    while (result == 1) {
-                        if ((*(long *)g_net_stage4_message) == 3) {
-                            g_net_session_player_ready_flags[player_index] = 1;
-                        }
-
-                        (*(long *)g_net_stage4_message) = 0;
-                        player_index = player;
-                        message_size = 1024;
-                        result = ft_net_receive_direct_play_message(
-                                     &player_index,
-                                     &(*(long *)g_net_stage4_message),
-                                     &message_size,
-                                     0);
-                    }
-                }
-                ++player;
-            } while (g_net_active_direct_play_player_count > player);
-        }
-
-        ready_count = 0;
+    if (session->role == FT_NET_ROLE_HOST) {
+        g_net_stage4_message.message_type = 0;
         for (player = 0; player < g_net_active_direct_play_player_count; ++player) {
-            if (g_net_session_player_ready_flags[player] == 1) {
-                ++ready_count;
+            if (g_net_active_direct_play_player_flags[player] != 0) {
+                collect_ready_messages(&g_net_stage4_message, player, FT_NET_MESSAGE_START_ACK);
             }
         }
 
-        if (g_net_active_direct_play_player_count == ready_count) {
-            (*(long *)g_net_stage4_message) = 4;
-            player_index = player;
-            message_size = 4;
+        if (g_net_active_direct_play_player_count == count_ready_players()) {
+            g_net_stage4_message.message_type = FT_NET_MESSAGE_START;
             for (player = 0; player < g_net_active_direct_play_player_count; ++player) {
-                ft_net_send_direct_play_message(player, &(*(long *)g_net_stage4_message), message_size);
+                ft_net_send_direct_play_message(player, &g_net_stage4_message,
+                    FT_NET_TYPE_ONLY_MESSAGE_SIZE);
             }
-            *(long *)((unsigned char *)state + 8) = 4;
-            return;
+            session->sync_stage = 4;
         }
-    } else if (*(long *)state == 4) {
-        ++g_net_session_ready_resend_tick_count[0];
-        if (g_net_session_ready_resend_tick_count[0] > 10) {
-            g_net_session_ready_resend_tick_count[0] = 0;
-            message_size = 4;
-            (*(long *)g_net_stage4_message) = 3;
-            ft_net_send_direct_play_message(
-                g_net_session_host_player_index,
-                &(*(long *)g_net_stage4_message),
-                4);
-        }
-
-        player_index = g_net_session_host_player_index;
-        message_size = 1024;
-        result = ft_net_receive_direct_play_message(
-                &player_index,
-                &(*(long *)g_net_stage4_message),
-                &message_size,
-                0);
-        if (result == 1) {
-            if ((*(long *)g_net_stage4_message) == 4 &&
-                player_index == g_net_session_host_player_index) {
-                *(long *)((unsigned char *)state + 8) = 4;
-            }
-        }
+    } else if (session->role == FT_NET_ROLE_GUEST) {
+        wait_for_host(session, &g_net_stage4_message, FT_NET_MESSAGE_START_ACK, 10,
+            FT_NET_MESSAGE_START, 4);
     }
 }
 
+/* Recopie un paquet de type 5 dans la voiture et le corps physique d'une voiture distante. */
+static void apply_car_sync_packet(FtSimCar *car, FtSimCarBody *body,
+    const FtNetCarSyncPacket *packet)
+{
+    car->position_y = packet->position_y;
+    car->roll_rad = packet->roll_rad;
+    car->pitch_rad = packet->pitch_rad;
+    /* Un événement nul laisse l'événement de la voiture en place. */
+    if (packet->network_event != 0) {
+        car->network_event = packet->network_event;
+    }
+    if (packet->pending_event_code != 0) {
+        g_app_pending_multiplayer_event_code = packet->pending_event_code;
+        g_app_pending_multiplayer_participant_index =
+            (short)ft_app_swap_zero_and_selected_session_entry_index(
+                packet->pending_event_participant);
+    }
+    body->heading_rad = packet->body_heading_rad;
+    body->yaw_rate_rad = packet->body_yaw_rate_rad;
+    /* Les deux dernières positions reçues sont gardées dans start_position_*_m[0] et [1]. */
+    body->start_position_x_m[1] = body->start_position_x_m[0];
+    body->start_position_z_m[1] = body->start_position_z_m[0];
+    body->start_position_x_m[0] = packet->body_position_x_m;
+    body->start_position_z_m[0] = packet->body_position_z_m;
+    body->position_x_m = packet->body_position_x_m;
+    body->position_z_m = packet->body_position_z_m;
+    body->velocity_x_mps = packet->body_velocity_x_mps;
+    body->velocity_z_mps = packet->body_velocity_z_mps;
+    body->forward_speed_mps = packet->body_forward_speed_mps;
+    body->lateral_speed_mps = packet->body_lateral_speed_mps;
+    body->is_drive_limited = packet->body_is_drive_limited;
+    body->steering_rad = packet->body_steering_rad;
+    body->grip_coefficient = packet->body_grip_coefficient;
+    body->is_sliding = packet->body_is_sliding;
+    body->drive_force = packet->body_drive_force;
+    body->impact_speed = packet->body_impact_speed;
+    body->impact_x_m = packet->body_impact_x_m;
+    body->impact_z_m = packet->body_impact_z_m;
+    car->front_slip_angle_rad = packet->front_slip_angle_rad;
+    car->rear_slip_angle_rad = packet->rear_slip_angle_rad;
+    car->race_time_s = packet->race_time_s;
+    car->finish_position = packet->finish_position;
+    car->has_finished = packet->has_finished;
+    car->is_full_throttle = packet->is_full_throttle;
+    car->body_roll_tilt_deg = packet->body_roll_tilt_deg;
+    car->body_pitch_tilt_deg = packet->body_pitch_tilt_deg;
+    car->is_flattening_locked = packet->is_flattening_locked;
+}
 
-
-
+/* Fin de la recopie d'un paquet : un changement de turbo_mode vers une valeur non nulle demande
+ * un départ de turbo ; la voiture est marquée commandée par le réseau. */
+static void apply_car_sync_turbo(FtSimCar *car, const FtNetCarSyncPacket *packet)
+{
+    if (packet->turbo_mode != car->turbo_mode) {
+        if (packet->turbo_mode != 0) {
+            car->turbo_burst_request = 1;
+        }
+        car->turbo_mode = packet->turbo_mode;
+    } else {
+        car->turbo_burst_request = 0;
+    }
+    car->is_network_driven = 1;
+}
 
 /* Origine : 0x0040D6E0 UpdateMultiplayerSyncStateMachine. */
 /*
- * Receives multiplayer synchronization packets, updates per-session records,
- * remaps session entry indices when required, and mirrors packet pose/state data
- * into the caller-provided view table.
- *
- * Parameters:
- *   state: state-machine block; its first DWORD selects branch 3 or 4.
- *   session_records: large per-participant state table updated from packets.
- *   view_records: compact per-participant view table updated from packet poses.
- *   frame_time_low: low word of the caller's frame time, stored at record offset 1572.
- *   frame_time_high: high word of that time, stored at record offset 1576 (004171F0).
- * Returns: nothing.
+ * Lit les paquets de type 5 reçus et les recopie dans les voitures distantes. Hôte : lit tous les
+ * joueurs actifs ; l'index du paquet est celui de la voiture. Invité : lit l'hôte seul ; l'index
+ * est échangé avec 0 et la voiture locale (0) n'est jamais écrasée.
+ * frame_time_low et frame_time_high : les deux mots du temps de course (g_ghost_frame_time).
  */
-void ft_app_update_multiplayer_sync_state_machine(
-    void *state,
-    void *session_records,
-    void *view_records,
-    long frame_time_low,
-    long frame_time_high)
+void ft_app_update_multiplayer_sync_state_machine(FtMenuNetworkSession *session, FtSimCar *cars,
+    FtSimCarBody *bodies, long frame_time_low, long frame_time_high)
 {
-
     unsigned long message_size;
     long player;
-    int player_index;
+    long player_index;
     long entry_index;
-    unsigned char *session_base;
-    unsigned char *packet;
-    short packet_field;
-    unsigned char *view;
-    unsigned char *record;
+    FtSimCar *car;
+    const FtNetCarSyncPacket *packet;
 
-    if (*(long *)state == 3) {
-        session_base = (unsigned char *)session_records;
-        FT_DWORD_AT(g_net_sync_message, 0) = 0;
-        /* Preserve the original immediate zero store before the player loop. */
-        player = 0;
-        if (g_net_active_direct_play_player_count <= 0) {
-            return;
-        }
-
-        do {
-            if (g_net_active_direct_play_player_flags[player] != 0) {
-                message_size = 1024;
-                player_index = player;
-                if (ft_net_receive_direct_play_message(
-                        &player_index,
-                        g_net_sync_message,
-                        &message_size,
-                        0) == 1) {
-                    do {
-                        g_net_sync_message_cursor = g_net_sync_message;
-                        if (FT_DWORD_AT(g_net_sync_message, 0) == 5) {
-                            entry_index = FT_WORD_AT(g_net_sync_message, 4);
-                            if (entry_index >= 0 && g_net_session_participant_count > entry_index) {
-                                record = session_base + FT_PARTICIPANT_BYTE_OFFSET(entry_index);
-                                *(double *)(record + 8) = *(double *)(g_net_sync_message + 12);
-                                packet = g_net_sync_message_cursor;
-                                *(double *)(record + 264) = *(double *)(packet + 20);
-                                packet = g_net_sync_message_cursor;
-                                *(double *)(record + 272) = *(double *)(packet + 28);
-                                packet_field = FT_WORD_AT(g_net_sync_message_cursor, 6);
-                                /* Keep both signed paths: the original emits JL then JLE. */
-                                if (packet_field < 0 || packet_field > 0) {
-                                    FT_DWORD_AT(record, 18500) = packet_field;
-                                }
-                                packet_field = FT_WORD_AT(g_net_sync_message_cursor, 8);
-                                if (packet_field != 0) {
-                                    g_app_pending_multiplayer_event_code = packet_field;
-                                    g_app_pending_multiplayer_participant_index =
-                                        (short)ft_app_swap_zero_and_selected_session_entry_index(FT_WORD_AT(g_net_sync_message_cursor, 10));
-                                }
-                                view = (unsigned char *)view_records + FT_VIEW_BYTE_OFFSET(entry_index);
-                                packet = g_net_sync_message_cursor;
-                                *(double *)(view + 40) = *(double *)(packet + 36);
-                                packet = g_net_sync_message_cursor;
-                                *(double *)(view + 48) = *(double *)(packet + 44);
-                                *(double *)(view + 64) = *(double *)(view + 56);
-                                *(double *)(view + 88) = *(double *)(view + 80);
-                                packet = g_net_sync_message_cursor;
-                                *(double *)(view + 56) = *(double *)(packet + 52);
-                                packet = g_net_sync_message_cursor;
-                                *(double *)(view + 80) = *(double *)(packet + 60);
-                                packet = g_net_sync_message_cursor;
-                                /* Native double transfers still emit high-word-first integer MOVs.
-                                 * Reload the shared packet pointer between destination fields. */
-                                *(double *)(view + 104) = *(double *)(packet + 52);
-                                packet = g_net_sync_message_cursor;
-                                /* This split keeps the measured MSVC copy allocation. */
-                                FT_DWORD_AT(view, 116) = FT_DWORD_AT(packet, 64);
-                                FT_DWORD_AT(view, 112) = FT_DWORD_AT(packet, 60);
-                                packet = g_net_sync_message_cursor;
-                                *(double *)(view + 120) = *(double *)(packet + 68);
-                                packet = g_net_sync_message_cursor;
-                                *(double *)(view + 128) = *(double *)(packet + 76);
-                                packet = g_net_sync_message_cursor;
-                                *(double *)(view + 152) = *(double *)(packet + 84);
-                                packet = g_net_sync_message_cursor;
-                                *(double *)(view + 160) = *(double *)(packet + 92);
-                                FT_DWORD_AT(view, 168) = FT_SBYTE_AT(g_net_sync_message_cursor, 197);
-                                packet = g_net_sync_message_cursor;
-                                *(double *)(view + 172) = *(double *)(packet + 100);
-                                packet = g_net_sync_message_cursor;
-                                *(double *)(view + 196) = *(double *)(packet + 108);
-                                FT_DWORD_AT(view, 212) = FT_SBYTE_AT(g_net_sync_message_cursor, 192);
-                                packet = g_net_sync_message_cursor;
-                                *(double *)(view + 216) = *(double *)(packet + 116);
-                                packet = g_net_sync_message_cursor;
-                                *(double *)(view + 440) = *(double *)(packet + 124);
-                                packet = g_net_sync_message_cursor;
-                                *(double *)(view + 448) = *(double *)(packet + 132);
-                                packet = g_net_sync_message_cursor;
-                                *(double *)(view + 456) = *(double *)(packet + 140);
-                                packet = g_net_sync_message_cursor;
-                                *(double *)(record + 160) = *(double *)(packet + 156);
-                                packet = g_net_sync_message_cursor;
-                                *(double *)(record + 144) = *(double *)(packet + 148);
-                                packet = g_net_sync_message_cursor;
-                                *(double *)(record + 932) = *(double *)(packet + 164);
-                                FT_DWORD_AT(record, 928) = FT_SBYTE_AT(g_net_sync_message_cursor, 194);
-                                FT_DWORD_AT(record, 1320) = FT_SBYTE_AT(g_net_sync_message_cursor, 195);
-                                FT_DWORD_AT(record, 1448) = FT_DWORD_AT(g_net_sync_message_cursor, 172);
-                                packet = g_net_sync_message_cursor;
-                                *(double *)(record + 184) = *(double *)(packet + 176);
-                                packet = g_net_sync_message_cursor;
-                                *(double *)(record + 192) = *(double *)(packet + 184);
-                                FT_DWORD_AT(record, 1376) = FT_SBYTE_AT(g_net_sync_message_cursor, 196);
-                                *(double *)(record + 1564) = *(double *)(record + 1556);
-                                *(double *)(record + 1580) = *(double *)(record + 1572);
-                                FT_DWORD_AT(record, 1576) = frame_time_high;
-                                FT_DWORD_AT(record, 1572) = frame_time_low;
-                                if (FT_SBYTE_AT(g_net_sync_message_cursor, 193) != FT_DWORD_AT(record, 1340)) {
-                                    if (FT_SBYTE_AT(g_net_sync_message_cursor, 193) != 0) {
-                                        FT_DWORD_AT(record, 1360) = 1;
-                                    }
-                                    FT_DWORD_AT(record, 1340) = FT_SBYTE_AT(g_net_sync_message_cursor, 193);
-                                } else {
-                                    FT_DWORD_AT(record, 1360) = 0;
-                                }
-                                FT_DWORD_AT(record, 18504) = 1;
-                            }
-                        }
-
-                        player_index = player;
-                        message_size = 1024;
-                    } while (ft_net_receive_direct_play_message(
-                                 &player_index,
-                                 g_net_sync_message,
-                                 &message_size,
-                                 0) == 1);
-                }
+    if (session->role == FT_NET_ROLE_HOST) {
+        g_net_sync_message.message_type = 0;
+        for (player = 0; player < g_net_active_direct_play_player_count; ++player) {
+            if (g_net_active_direct_play_player_flags[player] == 0) {
+                continue;
             }
-            ++player;
-        } while (player < g_net_active_direct_play_player_count);
+            message_size = FT_NET_MESSAGE_READ_SIZE;
+            player_index = player;
+            while (ft_net_receive_direct_play_message(&player_index, &g_net_sync_message,
+                       &message_size, 0) == 1) {
+                g_net_sync_message_cursor = &g_net_sync_message;
+                packet = &g_net_sync_message_cursor->car_sync;
+                if (g_net_sync_message.message_type == FT_NET_MESSAGE_CAR_SYNC) {
+                    entry_index = packet->entry_index;
+                    if (entry_index >= 0 && g_net_session_participant_count > entry_index) {
+                        car = &cars[entry_index];
+                        apply_car_sync_packet(car, &bodies[entry_index], packet);
+                        /* weather_values[1..4] : temps des deux derniers paquets ; [3] reçoit
+                         * le temps de course local, mot par mot. */
+                        car->weather_values[2] = car->weather_values[1];
+                        car->weather_values[4] = car->weather_values[3];
+                        ((long *)(void *)&car->weather_values[3])[1] = frame_time_high;
+                        ((long *)(void *)&car->weather_values[3])[0] = frame_time_low;
+                        apply_car_sync_turbo(car, packet);
+                    }
+                }
+                player_index = player;
+                message_size = FT_NET_MESSAGE_READ_SIZE;
+            }
+        }
         return;
     }
 
-    if (*(long *)state == 4) {
-        session_base = (unsigned char *)session_records;
+    if (session->role == FT_NET_ROLE_GUEST) {
         player_index = g_net_session_host_player_index;
-        FT_DWORD_AT(g_net_sync_message, 0) = 0;
-        message_size = 1024;
-        if (ft_net_receive_direct_play_message(
-                &player_index,
-                g_net_sync_message,
-                &message_size,
-                0) != 1) {
-            return;
-        }
-
-        do {
+        g_net_sync_message.message_type = 0;
+        message_size = FT_NET_MESSAGE_READ_SIZE;
+        while (ft_net_receive_direct_play_message(&player_index, &g_net_sync_message,
+                   &message_size, 0) == 1) {
             if (g_net_session_host_player_index != player_index) {
                 return;
             }
-
-            g_net_sync_message_cursor = g_net_sync_message;
-            if (FT_DWORD_AT(g_net_sync_message, 0) == 5) {
+            g_net_sync_message_cursor = &g_net_sync_message;
+            packet = &g_net_sync_message_cursor->car_sync;
+            if (g_net_sync_message.message_type == FT_NET_MESSAGE_CAR_SYNC) {
                 entry_index = ft_app_swap_zero_and_selected_session_entry_index(
-                    FT_WORD_AT(g_net_sync_message, 4));
+                    packet->entry_index);
                 if (entry_index > 0 && entry_index < g_net_session_participant_count) {
-                    record = session_base + FT_PARTICIPANT_BYTE_OFFSET(entry_index);
-                    *(double *)(record + 8) = *(double *)(g_net_sync_message_cursor + 12);
-                    packet = g_net_sync_message_cursor;
-                    *(double *)(record + 264) = *(double *)(packet + 20);
-                    packet = g_net_sync_message_cursor;
-                    *(double *)(record + 272) = *(double *)(packet + 28);
-                    packet_field = FT_WORD_AT(g_net_sync_message_cursor, 6);
-                    /* Same signed paths as state 3; zero leaves this field untouched. */
-                    if (packet_field < 0 || packet_field > 0) {
-                        FT_DWORD_AT(record, 18500) = packet_field;
-                    }
-                    packet_field = FT_WORD_AT(g_net_sync_message_cursor, 8);
-                    if (packet_field != 0) {
-                        g_app_pending_multiplayer_event_code = packet_field;
-                        g_app_pending_multiplayer_participant_index =
-                            (short)ft_app_swap_zero_and_selected_session_entry_index(FT_WORD_AT(g_net_sync_message_cursor, 10));
-                    }
-                    view = (unsigned char *)view_records + FT_VIEW_BYTE_OFFSET(entry_index);
-                    packet = g_net_sync_message_cursor;
-                    *(double *)(view + 40) = *(double *)(packet + 36);
-                    packet = g_net_sync_message_cursor;
-                    *(double *)(view + 48) = *(double *)(packet + 44);
-                    *(double *)(view + 64) = *(double *)(view + 56);
-                    *(double *)(view + 88) = *(double *)(view + 80);
-                    packet = g_net_sync_message_cursor;
-                    *(double *)(view + 56) = *(double *)(packet + 52);
-                    packet = g_net_sync_message_cursor;
-                    *(double *)(view + 80) = *(double *)(packet + 60);
-                    packet = g_net_sync_message_cursor;
-                    /* The motion fields and their packet representations are doubles. */
-                    *(double *)(view + 104) = *(double *)(packet + 52);
-                    packet = g_net_sync_message_cursor;
-                    *(double *)(view + 112) = *(double *)(packet + 60);
-                    packet = g_net_sync_message_cursor;
-                    *(double *)(view + 120) = *(double *)(packet + 68);
-                    packet = g_net_sync_message_cursor;
-                    *(double *)(view + 128) = *(double *)(packet + 76);
-                    packet = g_net_sync_message_cursor;
-                    *(double *)(view + 152) = *(double *)(packet + 84);
-                    packet = g_net_sync_message_cursor;
-                    *(double *)(view + 160) = *(double *)(packet + 92);
-                    FT_DWORD_AT(view, 168) = FT_SBYTE_AT(g_net_sync_message_cursor, 197);
-                    packet = g_net_sync_message_cursor;
-                    *(double *)(view + 172) = *(double *)(packet + 100);
-                    packet = g_net_sync_message_cursor;
-                    *(double *)(view + 196) = *(double *)(packet + 108);
-                    FT_DWORD_AT(view, 212) = FT_SBYTE_AT(g_net_sync_message_cursor, 192);
-                    packet = g_net_sync_message_cursor;
-                    *(double *)(view + 216) = *(double *)(packet + 116);
-                    packet = g_net_sync_message_cursor;
-                    *(double *)(view + 440) = *(double *)(packet + 124);
-                    packet = g_net_sync_message_cursor;
-                    *(double *)(view + 448) = *(double *)(packet + 132);
-                    packet = g_net_sync_message_cursor;
-                    *(double *)(view + 456) = *(double *)(packet + 140);
-                    packet = g_net_sync_message_cursor;
-                    *(double *)(record + 160) = *(double *)(packet + 156);
-                    packet = g_net_sync_message_cursor;
-                    *(double *)(record + 144) = *(double *)(packet + 148);
-                    packet = g_net_sync_message_cursor;
-                    *(double *)(record + 932) = *(double *)(packet + 164);
-                    FT_DWORD_AT(record, 928) = FT_SBYTE_AT(g_net_sync_message_cursor, 194);
-                    FT_DWORD_AT(record, 1320) = FT_SBYTE_AT(g_net_sync_message_cursor, 195);
-                    FT_DWORD_AT(record, 1448) = FT_DWORD_AT(g_net_sync_message_cursor, 172);
-                    packet = g_net_sync_message_cursor;
-                    *(double *)(record + 184) = *(double *)(packet + 176);
-                    packet = g_net_sync_message_cursor;
-                    *(double *)(record + 192) = *(double *)(packet + 184);
-                    FT_DWORD_AT(record, 1376) = FT_SBYTE_AT(g_net_sync_message_cursor, 196);
-                    /* State 4 leaves the state-3 history and frame_time_low/high untouched. */
-                    if (FT_SBYTE_AT(g_net_sync_message_cursor, 193) != FT_DWORD_AT(record, 1340)) {
-                        if (FT_SBYTE_AT(g_net_sync_message_cursor, 193) != 0) {
-                            FT_DWORD_AT(record, 1360) = 1;
-                        }
-                        FT_DWORD_AT(record, 1340) = FT_SBYTE_AT(g_net_sync_message_cursor, 193);
-                    } else {
-                        FT_DWORD_AT(record, 1360) = 0;
-                    }
-                    FT_DWORD_AT(record, 18504) = 1;
+                    car = &cars[entry_index];
+                    /* Bizarrerie d'origine : l'invité ne garde pas l'historique des temps. */
+                    apply_car_sync_packet(car, &bodies[entry_index], packet);
+                    apply_car_sync_turbo(car, packet);
                 }
             }
-
             player_index = g_net_session_host_player_index;
-            message_size = 1024;
-        } while (ft_net_receive_direct_play_message(
-                     &player_index,
-                     g_net_sync_message,
-                     &message_size,
-                     0) == 1);
+            message_size = FT_NET_MESSAGE_READ_SIZE;
+        }
     }
 }
 
-
-
-
-
-
-
-
+/* Remplit le paquet de type 5 avec l'état d'une voiture et de son corps physique. */
+static void fill_car_sync_packet(FtNetCarSyncPacket *packet, short entry_index,
+    const FtSimCar *car, const FtSimCarBody *body)
+{
+    packet->message_type = FT_NET_MESSAGE_CAR_SYNC;
+    packet->entry_index = entry_index;
+    packet->position_y = car->position_y;
+    packet->roll_rad = car->roll_rad;
+    packet->pitch_rad = car->pitch_rad;
+    packet->network_event = (short)car->network_event;
+    if (g_app_pending_multiplayer_event_code != 0) {
+        packet->pending_event_code = (short)g_app_pending_multiplayer_event_code;
+        packet->pending_event_participant = (short)ft_app_swap_zero_and_selected_session_entry_index(
+            g_app_pending_multiplayer_participant_index);
+    } else {
+        packet->pending_event_code = 0;
+    }
+    packet->body_heading_rad = body->heading_rad;
+    packet->body_yaw_rate_rad = body->yaw_rate_rad;
+    packet->body_position_x_m = body->position_x_m;
+    packet->body_position_z_m = body->position_z_m;
+    packet->body_velocity_x_mps = body->velocity_x_mps;
+    packet->body_velocity_z_mps = body->velocity_z_mps;
+    packet->body_forward_speed_mps = body->forward_speed_mps;
+    packet->body_lateral_speed_mps = body->lateral_speed_mps;
+    packet->body_is_drive_limited = (signed char)body->is_drive_limited;
+    packet->body_steering_rad = body->steering_rad;
+    packet->body_grip_coefficient = body->grip_coefficient;
+    packet->body_is_sliding = (signed char)body->is_sliding;
+    packet->body_drive_force = body->drive_force;
+    packet->body_impact_speed = body->impact_speed;
+    packet->body_impact_x_m = body->impact_x_m;
+    packet->body_impact_z_m = body->impact_z_m;
+    packet->front_slip_angle_rad = car->front_slip_angle_rad;
+    packet->rear_slip_angle_rad = car->rear_slip_angle_rad;
+    packet->race_time_s = car->race_time_s;
+    packet->finish_position = (signed char)car->finish_position;
+    packet->has_finished = (signed char)car->has_finished;
+    packet->is_full_throttle = car->is_full_throttle;
+    packet->body_roll_tilt_deg = car->body_roll_tilt_deg;
+    packet->body_pitch_tilt_deg = car->body_pitch_tilt_deg;
+    packet->is_flattening_locked = (signed char)car->is_flattening_locked;
+    packet->turbo_mode = (signed char)car->turbo_mode;
+}
 
 /* Origine : 0x0040DFE0 BroadcastMultiplayerSessionState. */
 /*
- * Sends the packed runtime session packet for state 3 and state 4 sessions,
- * then clears the per-entry send marker at offset 0x4844 in the session table.
- *
- * Parameters:
- *   session_state: state word at offset 0 selects the broadcast variant.
- *   session_table: packed source table that owns per-entry flags and state 4
- *     fields.
- *   entry_table: packed per-entry gameplay state copied into the packet.
- * Returns: nothing.
+ * Envoie l'état des voitures (paquet de type 5). Hôte : toutes les voitures de la session à
+ * chaque joueur actif. Invité : sa voiture (0), à l'hôte, avec son numéro de joueur. Puis
+ * efface l'événement réseau de chaque voiture.
  */
 void ft_app_broadcast_multiplayer_session_state(
-    long *session_state,
-    unsigned char *session_table,
-    unsigned char *entry_table)
+    FtMenuNetworkSession *session, FtSimCar *cars, FtSimCarBody *bodies)
 {
-    unsigned char *entry_source;
-    unsigned char *header_source;
     long entry_index;
     long player_index;
 
-    if (session_state[0] == 3) {
-        player_index = 0;
-        if (g_net_active_direct_play_player_count > 0) {
-            do {
-                if (g_net_active_direct_play_player_flags[player_index] != 0) {
-                    entry_index = 0;
-                    if (g_net_session_participant_count > 0) {
-                        header_source = session_table + 8;
-                        entry_source = entry_table + 40;
-                        do {
-                            FT_DWORD_AT(FT_PACKET, 0) = 5;
-                            FT_WORD_AT(FT_PACKET, 4) = (short)entry_index;
-                            FT_DWORD_AT(FT_PACKET, 16) = FT_DWORD_AT(header_source, 4);
-                            FT_DWORD_AT(FT_PACKET, 12) = FT_DWORD_AT(header_source, 0);
-                            FT_DWORD_AT(FT_PACKET, 24) = FT_DWORD_AT(header_source, 260);
-                            FT_DWORD_AT(FT_PACKET, 20) = FT_DWORD_AT(header_source, 256);
-                            FT_DWORD_AT(FT_PACKET, 32) = FT_DWORD_AT(header_source, 268);
-                            FT_DWORD_AT(FT_PACKET, 28) = FT_DWORD_AT(header_source, 264);
-                            FT_WORD_AT(FT_PACKET, 6) = (short)FT_DWORD_AT(header_source, 18492);
-                            if (g_app_pending_multiplayer_event_code != 0) {
-                                FT_WORD_AT(FT_PACKET, 8) = (short)g_app_pending_multiplayer_event_code;
-                                FT_WORD_AT(FT_PACKET, 10) = (short)ft_app_swap_zero_and_selected_session_entry_index(
-                                    g_app_pending_multiplayer_participant_index);
-                            } else {
-                                FT_WORD_AT(FT_PACKET, 8) = 0;
-                            }
-                            FT_DWORD_AT(FT_PACKET, 40) = FT_DWORD_AT(entry_source, 4);
-                            FT_DWORD_AT(FT_PACKET, 36) = FT_DWORD_AT(entry_source, 0);
-                            FT_DWORD_AT(FT_PACKET, 48) = FT_DWORD_AT(entry_source, 12);
-                            FT_DWORD_AT(FT_PACKET, 44) = FT_DWORD_AT(entry_source, 8);
-                            FT_DWORD_AT(FT_PACKET, 56) = FT_DWORD_AT(entry_source, 68);
-                            FT_DWORD_AT(FT_PACKET, 52) = FT_DWORD_AT(entry_source, 64);
-                            FT_DWORD_AT(FT_PACKET, 64) = FT_DWORD_AT(entry_source, 76);
-                            FT_DWORD_AT(FT_PACKET, 60) = FT_DWORD_AT(entry_source, 72);
-                            FT_DWORD_AT(FT_PACKET, 72) = FT_DWORD_AT(entry_source, 84);
-                            FT_DWORD_AT(FT_PACKET, 68) = FT_DWORD_AT(entry_source, 80);
-                            FT_DWORD_AT(FT_PACKET, 80) = FT_DWORD_AT(entry_source, 92);
-                            FT_DWORD_AT(FT_PACKET, 76) = FT_DWORD_AT(entry_source, 88);
-                            FT_DWORD_AT(FT_PACKET, 88) = FT_DWORD_AT(entry_source, 116);
-                            FT_DWORD_AT(FT_PACKET, 84) = FT_DWORD_AT(entry_source, 112);
-                            FT_DWORD_AT(FT_PACKET, 96) = FT_DWORD_AT(entry_source, 124);
-                            FT_DWORD_AT(FT_PACKET, 92) = FT_DWORD_AT(entry_source, 120);
-                            FT_BYTE_AT(FT_PACKET, 197) = FT_BYTE_AT(entry_source, 128);
-                            FT_DWORD_AT(FT_PACKET, 104) = FT_DWORD_AT(entry_source, 136);
-                            FT_DWORD_AT(FT_PACKET, 100) = FT_DWORD_AT(entry_source, 132);
-                            FT_DWORD_AT(FT_PACKET, 112) = FT_DWORD_AT(entry_source, 160);
-                            FT_DWORD_AT(FT_PACKET, 108) = FT_DWORD_AT(entry_source, 156);
-                            FT_BYTE_AT(FT_PACKET, 192) = FT_BYTE_AT(entry_source, 172);
-                            FT_DWORD_AT(FT_PACKET, 120) = FT_DWORD_AT(entry_source, 180);
-                            FT_DWORD_AT(FT_PACKET, 116) = FT_DWORD_AT(entry_source, 176);
-                            FT_DWORD_AT(FT_PACKET, 128) = FT_DWORD_AT(entry_source, 404);
-                            FT_DWORD_AT(FT_PACKET, 124) = FT_DWORD_AT(entry_source, 400);
-                            FT_DWORD_AT(FT_PACKET, 136) = FT_DWORD_AT(entry_source, 412);
-                            FT_DWORD_AT(FT_PACKET, 132) = FT_DWORD_AT(entry_source, 408);
-                            FT_DWORD_AT(FT_PACKET, 144) = FT_DWORD_AT(entry_source, 420);
-                            FT_DWORD_AT(FT_PACKET, 140) = FT_DWORD_AT(entry_source, 416);
-                            FT_DWORD_AT(FT_PACKET, 160) = FT_DWORD_AT(header_source, 156);
-                            FT_DWORD_AT(FT_PACKET, 156) = FT_DWORD_AT(header_source, 152);
-                            FT_DWORD_AT(FT_PACKET, 152) = FT_DWORD_AT(header_source, 140);
-                            FT_DWORD_AT(FT_PACKET, 148) = FT_DWORD_AT(header_source, 136);
-                            FT_DWORD_AT(FT_PACKET, 168) = FT_DWORD_AT(header_source, 928);
-                            FT_DWORD_AT(FT_PACKET, 164) = FT_DWORD_AT(header_source, 924);
-                            FT_BYTE_AT(FT_PACKET, 194) = FT_BYTE_AT(header_source, 920);
-                            FT_BYTE_AT(FT_PACKET, 195) = FT_BYTE_AT(header_source, 1312);
-                            FT_DWORD_AT(FT_PACKET, 172) = FT_DWORD_AT(header_source, 1440);
-                            FT_DWORD_AT(FT_PACKET, 180) = FT_DWORD_AT(header_source, 180);
-                            FT_DWORD_AT(FT_PACKET, 176) = FT_DWORD_AT(header_source, 176);
-                            FT_DWORD_AT(FT_PACKET, 188) = FT_DWORD_AT(header_source, 188);
-                            FT_DWORD_AT(FT_PACKET, 184) = FT_DWORD_AT(header_source, 184);
-                            FT_BYTE_AT(FT_PACKET, 196) = FT_BYTE_AT(header_source, 1368);
-                            FT_BYTE_AT(FT_PACKET, 193) = FT_BYTE_AT(header_source, 1332);
-                            /* MSVC hoists these local increments into the call setup. */
-                            ft_net_send_direct_play_message(player_index, FT_PACKET, 198);
-                            header_source += 18508;
-                            entry_source += 464;
-                            ++entry_index;
-                        } while (entry_index < g_net_session_participant_count);
-                    }
-                }
-                player_index++;
-            } while (player_index < g_net_active_direct_play_player_count);
+    if (session->role == FT_NET_ROLE_HOST) {
+        for (player_index = 0; player_index < g_net_active_direct_play_player_count;
+             player_index++) {
+            if (g_net_active_direct_play_player_flags[player_index] == 0) {
+                continue;
+            }
+            for (entry_index = 0; entry_index < g_net_session_participant_count; ++entry_index) {
+                fill_car_sync_packet(&g_net_car_sync_packet, (short)entry_index,
+                    &cars[entry_index], &bodies[entry_index]);
+                ft_net_send_direct_play_message(player_index, &g_net_car_sync_packet,
+                    FT_NET_CAR_SYNC_PACKET_SIZE);
+            }
         }
         g_app_pending_multiplayer_event_code = 0;
-    } else if (session_state[0] == 4) {
-        FT_DWORD_AT(FT_PACKET, 0) = 5;
-        FT_WORD_AT(FT_PACKET, 4) = (short)g_net_session_assigned_player_number[0];
-        FT_DWORD_AT(FT_PACKET, 16) = FT_DWORD_AT(session_table, 12);
-        FT_DWORD_AT(FT_PACKET, 12) = FT_DWORD_AT(session_table, 8);
-        FT_DWORD_AT(FT_PACKET, 24) = FT_DWORD_AT(session_table, 268);
-        FT_DWORD_AT(FT_PACKET, 20) = FT_DWORD_AT(session_table, 264);
-        FT_DWORD_AT(FT_PACKET, 32) = FT_DWORD_AT(session_table, 276);
-        FT_DWORD_AT(FT_PACKET, 28) = FT_DWORD_AT(session_table, 272);
-        FT_WORD_AT(FT_PACKET, 6) = (short)FT_DWORD_AT(session_table, 18500);
-        if (g_app_pending_multiplayer_event_code != 0) {
-            FT_WORD_AT(FT_PACKET, 8) = (short)g_app_pending_multiplayer_event_code;
-            FT_WORD_AT(FT_PACKET, 10) = (short)ft_app_swap_zero_and_selected_session_entry_index(
-                g_app_pending_multiplayer_participant_index);
-        } else {
-            FT_WORD_AT(FT_PACKET, 8) = 0;
-        }
-        FT_DWORD_AT(FT_PACKET, 40) = FT_DWORD_AT(entry_table, 44);
-        FT_DWORD_AT(FT_PACKET, 36) = FT_DWORD_AT(entry_table, 40);
-        FT_DWORD_AT(FT_PACKET, 48) = FT_DWORD_AT(entry_table, 52);
-        FT_DWORD_AT(FT_PACKET, 44) = FT_DWORD_AT(entry_table, 48);
-        FT_DWORD_AT(FT_PACKET, 56) = FT_DWORD_AT(entry_table, 108);
-        FT_DWORD_AT(FT_PACKET, 52) = FT_DWORD_AT(entry_table, 104);
-        FT_DWORD_AT(FT_PACKET, 64) = FT_DWORD_AT(entry_table, 116);
-        FT_DWORD_AT(FT_PACKET, 60) = FT_DWORD_AT(entry_table, 112);
-        FT_DWORD_AT(FT_PACKET, 72) = FT_DWORD_AT(entry_table, 124);
-        FT_DWORD_AT(FT_PACKET, 68) = FT_DWORD_AT(entry_table, 120);
-        FT_DWORD_AT(FT_PACKET, 80) = FT_DWORD_AT(entry_table, 132);
-        FT_DWORD_AT(FT_PACKET, 76) = FT_DWORD_AT(entry_table, 128);
-        FT_DWORD_AT(FT_PACKET, 88) = FT_DWORD_AT(entry_table, 156);
-        FT_DWORD_AT(FT_PACKET, 84) = FT_DWORD_AT(entry_table, 152);
-        FT_DWORD_AT(FT_PACKET, 96) = FT_DWORD_AT(entry_table, 164);
-        FT_DWORD_AT(FT_PACKET, 92) = FT_DWORD_AT(entry_table, 160);
-        FT_BYTE_AT(FT_PACKET, 197) = FT_BYTE_AT(entry_table, 168);
-        FT_DWORD_AT(FT_PACKET, 104) = FT_DWORD_AT(entry_table, 176);
-        FT_DWORD_AT(FT_PACKET, 100) = FT_DWORD_AT(entry_table, 172);
-        FT_DWORD_AT(FT_PACKET, 112) = FT_DWORD_AT(entry_table, 200);
-        FT_DWORD_AT(FT_PACKET, 108) = FT_DWORD_AT(entry_table, 196);
-        FT_BYTE_AT(FT_PACKET, 192) = FT_BYTE_AT(entry_table, 212);
-        FT_DWORD_AT(FT_PACKET, 120) = FT_DWORD_AT(entry_table, 220);
-        FT_DWORD_AT(FT_PACKET, 116) = FT_DWORD_AT(entry_table, 216);
-        FT_DWORD_AT(FT_PACKET, 128) = FT_DWORD_AT(entry_table, 444);
-        FT_DWORD_AT(FT_PACKET, 124) = FT_DWORD_AT(entry_table, 440);
-        FT_DWORD_AT(FT_PACKET, 136) = FT_DWORD_AT(entry_table, 452);
-        FT_DWORD_AT(FT_PACKET, 132) = FT_DWORD_AT(entry_table, 448);
-        FT_DWORD_AT(FT_PACKET, 144) = FT_DWORD_AT(entry_table, 460);
-        FT_DWORD_AT(FT_PACKET, 140) = FT_DWORD_AT(entry_table, 456);
-        FT_DWORD_AT(FT_PACKET, 160) = FT_DWORD_AT(session_table, 164);
-        FT_DWORD_AT(FT_PACKET, 156) = FT_DWORD_AT(session_table, 160);
-        FT_DWORD_AT(FT_PACKET, 152) = FT_DWORD_AT(session_table, 148);
-        FT_DWORD_AT(FT_PACKET, 148) = FT_DWORD_AT(session_table, 144);
-        FT_DWORD_AT(FT_PACKET, 168) = FT_DWORD_AT(session_table, 936);
-        FT_DWORD_AT(FT_PACKET, 164) = FT_DWORD_AT(session_table, 932);
-        FT_BYTE_AT(FT_PACKET, 194) = FT_BYTE_AT(session_table, 928);
-        FT_BYTE_AT(FT_PACKET, 195) = FT_BYTE_AT(session_table, 1320);
-        FT_DWORD_AT(FT_PACKET, 172) = FT_DWORD_AT(session_table, 1448);
-        FT_DWORD_AT(FT_PACKET, 180) = FT_DWORD_AT(session_table, 188);
-        FT_DWORD_AT(FT_PACKET, 176) = FT_DWORD_AT(session_table, 184);
-        FT_DWORD_AT(FT_PACKET, 188) = FT_DWORD_AT(session_table, 196);
-        FT_DWORD_AT(FT_PACKET, 184) = FT_DWORD_AT(session_table, 192);
-        FT_BYTE_AT(FT_PACKET, 196) = FT_BYTE_AT(session_table, 1376);
-        FT_BYTE_AT(FT_PACKET, 193) = FT_BYTE_AT(session_table, 1340);
-        ft_net_send_direct_play_message(g_net_session_host_player_index, FT_PACKET, 198);
+    } else if (session->role == FT_NET_ROLE_GUEST) {
+        fill_car_sync_packet(&g_net_car_sync_packet,
+            (short)g_net_session_assigned_player_number[0], &cars[0], &bodies[0]);
+        ft_net_send_direct_play_message(g_net_session_host_player_index, &g_net_car_sync_packet,
+            FT_NET_CAR_SYNC_PACKET_SIZE);
         g_app_pending_multiplayer_event_code = 0;
     }
 
-    entry_index = 0;
-    if (g_net_session_participant_count > 0) {
-        header_source = session_table + 18500;
-        do {
-            FT_DWORD_AT(header_source, 0) = 0;
-            header_source += 18508;
-            entry_index++;
-        } while (entry_index < g_net_session_participant_count);
+    for (entry_index = 0; entry_index < g_net_session_participant_count; entry_index++) {
+        cars[entry_index].network_event = 0;
     }
 }
 
 /* Origine : 0x0040E5D0 SwapZeroAndSelectedSessionEntryIndex. */
-/* Exchanges index zero with the selected session entry.
- * Parameters: entry_index, session entry to remap.
- * Returns: remapped entry index. */
+/* Échange l'index 0 (la voiture locale) et le numéro de joueur attribué par l'hôte. */
 long ft_app_swap_zero_and_selected_session_entry_index(long entry_index)
 {
     if (entry_index == 0) {
@@ -996,32 +581,32 @@ long ft_app_swap_zero_and_selected_session_entry_index(long entry_index)
     return entry_index;
 }
 
-// GLOBAL: FUNWIN 0x004BFB50
-uint8_t g_FtObservedAbsoluteData_004BFB50[4096];
+/* Origine : 0x004BFB50 g_FtObservedAbsoluteData_004BFB50. */
+/** Message de l'échange des réglages : numéro de joueur (type 1) et choix d'un invité (type 7). */
+FtNetMessage g_net_session_message;
 
 /* Origine : 0x004C0B50 g_FtObservedAbsoluteData_004C0B50. */
 /** Message DirectPlay de l'étape 2 de la synchronisation (reçu, puis réponse de type 8). */
-uint8_t g_net_stage2_message[4096];
+FtNetMessage g_net_stage2_message;
 
 /* Origine : 0x004C1B50 g_FtObservedAbsoluteData_004C1B50. */
 /** Message DirectPlay de l'étape 3 de la synchronisation (types 9 et 10). */
-uint8_t g_net_stage3_message[4096];
+FtNetMessage g_net_stage3_message;
 
 /* Origine : 0x004C2B50 g_FtObservedAbsoluteData_004C2B50. */
 /** Message DirectPlay de l'étape 4 de la synchronisation (types 3 et 4). */
-uint8_t g_net_stage4_message[4096];
+FtNetMessage g_net_stage4_message;
 
 /* Origine : 0x004C3B50 g_FtObservedAbsoluteData_004C3B50. */
 /** Message DirectPlay reçu pendant la course (état des voitures, type 5). */
-uint8_t g_net_sync_message[4096];
-
+FtNetMessage g_net_sync_message;
 
 /* Origine : 0x005C30E0 g_FtSessionRuntimeStatePartial5C30E0. */
-/** Paquet de synchronisation d'une voiture (type 5), voir global_data_links.h. */
-uint8_t g_net_car_sync_packet[200];
+/** Paquet de synchronisation d'une voiture envoyé (type 5). */
+FtNetCarSyncPacket g_net_car_sync_packet;
 /* Origine : 0x005C31A8 g_FtSessionRuntimeStatePartial5C30E0. */
 int32_t g_net_session_participant_count;
 
 /* Origine : 0x005C3230 g_FtObservedAbsoluteData_005C3230. */
-/** Message reçu en cours de lecture (pointe dans g_net_sync_message). */
-unsigned char *g_net_sync_message_cursor;
+/** Message reçu en cours de lecture (pointe sur g_net_sync_message). */
+FtNetMessage *g_net_sync_message_cursor;
