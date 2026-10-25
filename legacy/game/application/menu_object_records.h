@@ -22,13 +22,16 @@
  * is 2. Item arrays with an odd item count are followed in the original
  * by 4 zero bytes (8-byte alignment of the next object). */
 #pragma pack(push, 2)
+/* Libellé d'une entrée : une image facultative (pixels nuls : aucune) puis un texte. Une entrée a
+ * plusieurs libellés : [0] entrée choisie, [1] entrée non choisie, puis les mêmes paires pour
+ * l'entrée désactivée et pour chaque valeur (ft_app_build_renderer_entry_resource). */
 typedef struct FtMenuTextElement {
-    int32_t field_00;                                   /* +0x00 */
-    int16_t field_04;                                   /* +0x04 */
-    int16_t field_06;                                   /* +0x06 */
-    int16_t field_08;                                   /* +0x08 */
-    int16_t field_0A;                                   /* +0x0A */
-    int16_t field_0C;                                   /* +0x0C */
+    int32_t image_pixels;                               /* +0x00 premier pixel de l'image source */
+    int16_t image_x;                                    /* +0x04 */
+    int16_t image_y;                                    /* +0x06 */
+    int16_t image_width;                                /* +0x08 négatif : largeur de l'écran */
+    int16_t image_height;                               /* +0x0A négatif : hauteur de l'écran */
+    int16_t image_pitch;                                /* +0x0C octets d'une ligne de l'image source */
     const char *text;                                   /* +0x0E */
     int16_t x;                                          /* +0x12 */
     int16_t y;                                          /* +0x14 */
@@ -53,10 +56,12 @@ typedef struct FtMenuItem {
     int32_t minimum;                                    /* +0x04 */
     int32_t maximum;                                    /* +0x08 */
     FtMenuTextElement *captions;                        /* +0x0C */
-    int32_t field_10;                                   /* +0x10 */
-    int16_t field_14;                                   /* +0x14 */
+    /* +0x10 action à la validation : n > 0 appelle g_menu_transition_callbacks[n - 1] avec
+     * action_argument ; -1 déplace le choix vers l'entrée précédente au lieu de la suivante. */
+    int16_t action;
+    int32_t action_argument;                            /* +0x12 (0 dans toutes les pages) */
     FtMenuValueField *value_field;                      /* +0x16 */
-    uint16_t field_1A;                                  /* +0x1A written by the menu toggles */
+    uint16_t is_enabled;                                /* +0x1A 0 : entrée désactivée (libellés grisés), écrit par les bascules du menu */
 } FtMenuItem;
 #pragma pack(pop)
 
