@@ -23,7 +23,7 @@
  */
 void EmitActiveCarParticleEffects(void)
 {
-    unsigned char *car;
+    FtSimCar *car;
     long remaining;
     long burst_remaining;
     long frame_offset;
@@ -32,14 +32,14 @@ void EmitActiveCarParticleEffects(void)
     /* Count upward: MSVC reverses this loop and restores the original registers. */
     remaining = 0;
     do {
-        car = FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR;
+        car = FT_SIM_ACTIVE_CAR;
         g_FtDynamicEffectCommand[0] = 1;
-        g_FtDynamicEffectCommand[1] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0) * 1024.0);
-        g_FtDynamicEffectCommand[2] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,8) * 1024.0);
-        g_FtDynamicEffectCommand[3] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,16) * 1024.0);
-        g_FtDynamicEffectCommand[4] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,24) * 512.0);
+        g_FtDynamicEffectCommand[1] = (long)(car->position_x * 1024.0);
+        g_FtDynamicEffectCommand[2] = (long)(car->position_y * 1024.0);
+        g_FtDynamicEffectCommand[3] = (long)(car->position_z * 1024.0);
+        g_FtDynamicEffectCommand[4] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + car->velocity_x * 512.0);
         g_FtDynamicEffectCommand[5] = 1024;
-        g_FtDynamicEffectCommand[6] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR,40) * 512.0);
+        g_FtDynamicEffectCommand[6] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + FT_SIM_ACTIVE_CAR->velocity_z * 512.0);
         g_FtDynamicEffectCommand[7] = 1024;
         g_FtDynamicEffectCommand[8] = 0;
         g_FtDynamicEffectCommand[10] = 0;
@@ -48,28 +48,28 @@ void EmitActiveCarParticleEffects(void)
         g_FtDynamicEffectCommand[9] = 2;
         g_FtDynamicEffectCommand[12] = 153600;
         g_FtDynamicEffectCommand[14] = (long)(void *)(g_FtObservedInitializedBlock_00498388 + 144);
-        g_FtDynamicEffectCommand[15] = (long)((double)ft_math_draw_random_unit() * 10.0 + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_LONG(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR,0x5b8));
+        g_FtDynamicEffectCommand[15] = (long)((double)ft_math_draw_random_unit() * 10.0 + FT_SIM_ACTIVE_CAR->body_min_x);
         g_FtDynamicEffectCommand[16] = 0;
         g_FtDynamicEffectCommand[17] = (long)((double)ft_math_draw_random_unit() * 30.0 - 15.0);
-        car = FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR;
-        g_FtDynamicEffectCommand[18] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0x108) * 572.957795130822);
-        g_FtDynamicEffectCommand[19] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0xf8) * 572.957795130822);
-        g_FtDynamicEffectCommand[20] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0x110) * 572.957795130822);
+        car = FT_SIM_ACTIVE_CAR;
+        g_FtDynamicEffectCommand[18] = (long)(car->roll_rad * 572.957795130822);
+        g_FtDynamicEffectCommand[19] = (long)(car->heading_rad * 572.957795130822);
+        g_FtDynamicEffectCommand[20] = (long)(car->pitch_rad * 572.957795130822);
         g_FtDynamicEffectCommand[22] = 26;
         g_FtDynamicEffectCommand[21] = 0;
         ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
         ++remaining;
     } while (remaining < 2);
-    ++FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_LONG(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR,0x54c);
-    car = FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR;
-    if (FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_LONG(car,0x53c) == 2 && (FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_LONG(car,0x54c) & 10) == 10) {
+    ++FT_SIM_ACTIVE_CAR->turbo_frames;
+    car = FT_SIM_ACTIVE_CAR;
+    if (car->turbo_mode == 2 && (car->turbo_frames & 10) == 10) {
         burst_remaining = 10;
         do {
-            car = FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR;
+            car = FT_SIM_ACTIVE_CAR;
             g_FtDynamicEffectCommand[0] = 1;
-            g_FtDynamicEffectCommand[1] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0) * 1024.0);
-            g_FtDynamicEffectCommand[2] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,8) * 1024.0);
-            g_FtDynamicEffectCommand[3] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,16) * 1024.0);
+            g_FtDynamicEffectCommand[1] = (long)(car->position_x * 1024.0);
+            g_FtDynamicEffectCommand[2] = (long)(car->position_y * 1024.0);
+            g_FtDynamicEffectCommand[3] = (long)(car->position_z * 1024.0);
             g_FtDynamicEffectCommand[4] = (long)(((double)ft_math_draw_random_unit() * 4.0 - 2.0) * 1024.0);
             g_FtDynamicEffectCommand[5] = (long)((double)ft_math_draw_random_unit() * 1024.0);
             g_FtDynamicEffectCommand[6] = (long)(((double)ft_math_draw_random_unit() * 4.0 - 2.0) * 1024.0);
@@ -81,29 +81,29 @@ void EmitActiveCarParticleEffects(void)
             g_FtDynamicEffectCommand[13] = 2048;
             g_FtDynamicEffectCommand[14] = (long)(void *)g_app_active_car_particle_resource_grid;
             g_FtDynamicEffectCommand[10] = 0;
-            g_FtDynamicEffectCommand[15] = (long)((double)ft_math_draw_random_unit() * 20.0 + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_LONG(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR,0x5b8));
+            g_FtDynamicEffectCommand[15] = (long)((double)ft_math_draw_random_unit() * 20.0 + FT_SIM_ACTIVE_CAR->body_min_x);
             g_FtDynamicEffectCommand[16] = 0;
             g_FtDynamicEffectCommand[17] = (long)((double)ft_math_draw_random_unit() * 60.0 - 30.0);
-            car = FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR;
-            g_FtDynamicEffectCommand[18] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0x108) * 572.957795130822);
-            g_FtDynamicEffectCommand[19] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0xf8) * 572.957795130822);
-            g_FtDynamicEffectCommand[20] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0x110) * 572.957795130822);
+            car = FT_SIM_ACTIVE_CAR;
+            g_FtDynamicEffectCommand[18] = (long)(car->roll_rad * 572.957795130822);
+            g_FtDynamicEffectCommand[19] = (long)(car->heading_rad * 572.957795130822);
+            g_FtDynamicEffectCommand[20] = (long)(car->pitch_rad * 572.957795130822);
             g_FtDynamicEffectCommand[22] = 50;
             g_FtDynamicEffectCommand[21] = 0;
             ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
             --burst_remaining;
         } while (burst_remaining != 0);
     }
-    if (FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_LONG(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_PARTICIPANT,0) == 3) {
-        car = FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR;
-        counter = FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_LONG(car,0x54c);
+    if (FT_SIM_ACTIVE_PARTICIPANT->vehicle_model == 3) {
+        car = FT_SIM_ACTIVE_CAR;
+        counter = car->turbo_frames;
         frame_offset = (long)(fmod((double)counter,8.0) * 0.5) * 4;
         /* Only the low byte selects the side; counter then carries style 2. */
         if ((unsigned char)counter & 8) {
             g_FtDynamicEffectCommand[0] = 1;
-            g_FtDynamicEffectCommand[1] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0) * 1024.0);
-            g_FtDynamicEffectCommand[2] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,8) * 1024.0);
-            g_FtDynamicEffectCommand[3] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,16) * 1024.0);
+            g_FtDynamicEffectCommand[1] = (long)(car->position_x * 1024.0);
+            g_FtDynamicEffectCommand[2] = (long)(car->position_y * 1024.0);
+            g_FtDynamicEffectCommand[3] = (long)(car->position_z * 1024.0);
             /* Reuse the finished loop counter for zero through the angle conversions. */
             remaining = 0;
             g_FtDynamicEffectCommand[4] = remaining;
@@ -123,9 +123,9 @@ void EmitActiveCarParticleEffects(void)
             g_FtDynamicEffectCommand[17] = 12;
         } else {
             g_FtDynamicEffectCommand[0] = 1;
-            g_FtDynamicEffectCommand[1] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0) * 1024.0);
-            g_FtDynamicEffectCommand[2] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,8) * 1024.0);
-            g_FtDynamicEffectCommand[3] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,16) * 1024.0);
+            g_FtDynamicEffectCommand[1] = (long)(car->position_x * 1024.0);
+            g_FtDynamicEffectCommand[2] = (long)(car->position_y * 1024.0);
+            g_FtDynamicEffectCommand[3] = (long)(car->position_z * 1024.0);
             /* Reuse the finished loop counter for zero through the angle conversions. */
             remaining = 0;
             g_FtDynamicEffectCommand[4] = remaining;
@@ -144,25 +144,25 @@ void EmitActiveCarParticleEffects(void)
             g_FtDynamicEffectCommand[16] = -25;
             g_FtDynamicEffectCommand[17] = -12;
         }
-        g_FtDynamicEffectCommand[18] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0x108) * 572.957795130822);
-        g_FtDynamicEffectCommand[19] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0xf8) * 572.957795130822);
-        g_FtDynamicEffectCommand[20] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0x110) * 572.957795130822);
+        g_FtDynamicEffectCommand[18] = (long)(car->roll_rad * 572.957795130822);
+        g_FtDynamicEffectCommand[19] = (long)(car->heading_rad * 572.957795130822);
+        g_FtDynamicEffectCommand[20] = (long)(car->pitch_rad * 572.957795130822);
         g_FtDynamicEffectCommand[21] = remaining;
         g_FtDynamicEffectCommand[22] = counter;
         ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
     }
-    if (FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_LONG(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_PARTICIPANT,0) != 8)
+    if (FT_SIM_ACTIVE_PARTICIPANT->vehicle_model != 8)
         return;
     /* Four independent gates; C0 in the original also accepts unordered. */
-    if (!((double)ft_math_draw_random_unit() * 100.0 >= FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR,0x534))) {
-        car = FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR;
+    if (!((double)ft_math_draw_random_unit() * 100.0 >= FT_SIM_ACTIVE_CAR->turbo_charge)) {
+        car = FT_SIM_ACTIVE_CAR;
         g_FtDynamicEffectCommand[0] = 1;
-        g_FtDynamicEffectCommand[1] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0) * 1024.0);
-        g_FtDynamicEffectCommand[2] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,8) * 1024.0);
-        g_FtDynamicEffectCommand[3] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,16) * 1024.0);
-        g_FtDynamicEffectCommand[4] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,24) * 921.6);
+        g_FtDynamicEffectCommand[1] = (long)(car->position_x * 1024.0);
+        g_FtDynamicEffectCommand[2] = (long)(car->position_y * 1024.0);
+        g_FtDynamicEffectCommand[3] = (long)(car->position_z * 1024.0);
+        g_FtDynamicEffectCommand[4] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + car->velocity_x * 921.6);
         g_FtDynamicEffectCommand[5] = 1024;
-        g_FtDynamicEffectCommand[6] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR,40) * 921.6);
+        g_FtDynamicEffectCommand[6] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + FT_SIM_ACTIVE_CAR->velocity_z * 921.6);
         g_FtDynamicEffectCommand[7] = 1024;
         g_FtDynamicEffectCommand[8] = 0;
         g_FtDynamicEffectCommand[10] = 4096;
@@ -174,24 +174,24 @@ void EmitActiveCarParticleEffects(void)
         g_FtDynamicEffectCommand[15] = -25;
         g_FtDynamicEffectCommand[16] = -50;
         g_FtDynamicEffectCommand[17] = 22;
-        car = FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR;
-        g_FtDynamicEffectCommand[18] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0x108) * 572.957795130822);
-        g_FtDynamicEffectCommand[19] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0xf8) * 572.957795130822);
-        g_FtDynamicEffectCommand[20] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0x110) * 572.957795130822);
+        car = FT_SIM_ACTIVE_CAR;
+        g_FtDynamicEffectCommand[18] = (long)(car->roll_rad * 572.957795130822);
+        g_FtDynamicEffectCommand[19] = (long)(car->heading_rad * 572.957795130822);
+        g_FtDynamicEffectCommand[20] = (long)(car->pitch_rad * 572.957795130822);
         g_FtDynamicEffectCommand[22] = 50;
         g_FtDynamicEffectCommand[21] = 0;
         ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
     }
     /* Four independent gates; C0 in the original also accepts unordered. */
-    if (!((double)ft_math_draw_random_unit() * 100.0 >= FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR,0x534))) {
-        car = FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR;
+    if (!((double)ft_math_draw_random_unit() * 100.0 >= FT_SIM_ACTIVE_CAR->turbo_charge)) {
+        car = FT_SIM_ACTIVE_CAR;
         g_FtDynamicEffectCommand[0] = 1;
-        g_FtDynamicEffectCommand[1] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0) * 1024.0);
-        g_FtDynamicEffectCommand[2] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,8) * 1024.0);
-        g_FtDynamicEffectCommand[3] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,16) * 1024.0);
-        g_FtDynamicEffectCommand[4] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,24) * 921.6);
+        g_FtDynamicEffectCommand[1] = (long)(car->position_x * 1024.0);
+        g_FtDynamicEffectCommand[2] = (long)(car->position_y * 1024.0);
+        g_FtDynamicEffectCommand[3] = (long)(car->position_z * 1024.0);
+        g_FtDynamicEffectCommand[4] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + car->velocity_x * 921.6);
         g_FtDynamicEffectCommand[5] = 1024;
-        g_FtDynamicEffectCommand[6] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR,40) * 921.6);
+        g_FtDynamicEffectCommand[6] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + FT_SIM_ACTIVE_CAR->velocity_z * 921.6);
         g_FtDynamicEffectCommand[7] = 1024;
         g_FtDynamicEffectCommand[8] = 0;
         g_FtDynamicEffectCommand[10] = 4096;
@@ -203,24 +203,24 @@ void EmitActiveCarParticleEffects(void)
         g_FtDynamicEffectCommand[15] = -25;
         g_FtDynamicEffectCommand[16] = -50;
         g_FtDynamicEffectCommand[17] = -22;
-        car = FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR;
-        g_FtDynamicEffectCommand[18] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0x108) * 572.957795130822);
-        g_FtDynamicEffectCommand[19] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0xf8) * 572.957795130822);
-        g_FtDynamicEffectCommand[20] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0x110) * 572.957795130822);
+        car = FT_SIM_ACTIVE_CAR;
+        g_FtDynamicEffectCommand[18] = (long)(car->roll_rad * 572.957795130822);
+        g_FtDynamicEffectCommand[19] = (long)(car->heading_rad * 572.957795130822);
+        g_FtDynamicEffectCommand[20] = (long)(car->pitch_rad * 572.957795130822);
         g_FtDynamicEffectCommand[22] = 50;
         g_FtDynamicEffectCommand[21] = 0;
         ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
     }
     /* Four independent gates; C0 in the original also accepts unordered. */
-    if (!((double)ft_math_draw_random_unit() * 100.0 >= FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR,0x534))) {
-        car = FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR;
+    if (!((double)ft_math_draw_random_unit() * 100.0 >= FT_SIM_ACTIVE_CAR->turbo_charge)) {
+        car = FT_SIM_ACTIVE_CAR;
         g_FtDynamicEffectCommand[0] = 1;
-        g_FtDynamicEffectCommand[1] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0) * 1024.0);
-        g_FtDynamicEffectCommand[2] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,8) * 1024.0);
-        g_FtDynamicEffectCommand[3] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,16) * 1024.0);
-        g_FtDynamicEffectCommand[4] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,24) * 921.6);
+        g_FtDynamicEffectCommand[1] = (long)(car->position_x * 1024.0);
+        g_FtDynamicEffectCommand[2] = (long)(car->position_y * 1024.0);
+        g_FtDynamicEffectCommand[3] = (long)(car->position_z * 1024.0);
+        g_FtDynamicEffectCommand[4] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + car->velocity_x * 921.6);
         g_FtDynamicEffectCommand[5] = 1024;
-        g_FtDynamicEffectCommand[6] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR,40) * 921.6);
+        g_FtDynamicEffectCommand[6] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + FT_SIM_ACTIVE_CAR->velocity_z * 921.6);
         g_FtDynamicEffectCommand[7] = 1024;
         g_FtDynamicEffectCommand[8] = 0;
         g_FtDynamicEffectCommand[10] = 4096;
@@ -232,24 +232,24 @@ void EmitActiveCarParticleEffects(void)
         g_FtDynamicEffectCommand[15] = -25;
         g_FtDynamicEffectCommand[16] = -50;
         g_FtDynamicEffectCommand[17] = 22;
-        car = FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR;
-        g_FtDynamicEffectCommand[18] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0x108) * 572.957795130822);
-        g_FtDynamicEffectCommand[19] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0xf8) * 572.957795130822);
-        g_FtDynamicEffectCommand[20] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0x110) * 572.957795130822);
+        car = FT_SIM_ACTIVE_CAR;
+        g_FtDynamicEffectCommand[18] = (long)(car->roll_rad * 572.957795130822);
+        g_FtDynamicEffectCommand[19] = (long)(car->heading_rad * 572.957795130822);
+        g_FtDynamicEffectCommand[20] = (long)(car->pitch_rad * 572.957795130822);
         g_FtDynamicEffectCommand[22] = 50;
         g_FtDynamicEffectCommand[21] = 0;
         ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);
     }
     /* Four independent gates; C0 in the original also accepts unordered. */
-    if (!((double)ft_math_draw_random_unit() * 100.0 >= FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR,0x534))) {
-        car = FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR;
+    if (!((double)ft_math_draw_random_unit() * 100.0 >= FT_SIM_ACTIVE_CAR->turbo_charge)) {
+        car = FT_SIM_ACTIVE_CAR;
         g_FtDynamicEffectCommand[0] = 1;
-        g_FtDynamicEffectCommand[1] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0) * 1024.0);
-        g_FtDynamicEffectCommand[2] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,8) * 1024.0);
-        g_FtDynamicEffectCommand[3] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,16) * 1024.0);
-        g_FtDynamicEffectCommand[4] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,24) * 921.6);
+        g_FtDynamicEffectCommand[1] = (long)(car->position_x * 1024.0);
+        g_FtDynamicEffectCommand[2] = (long)(car->position_y * 1024.0);
+        g_FtDynamicEffectCommand[3] = (long)(car->position_z * 1024.0);
+        g_FtDynamicEffectCommand[4] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + car->velocity_x * 921.6);
         g_FtDynamicEffectCommand[5] = 1024;
-        g_FtDynamicEffectCommand[6] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR,40) * 921.6);
+        g_FtDynamicEffectCommand[6] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + FT_SIM_ACTIVE_CAR->velocity_z * 921.6);
         g_FtDynamicEffectCommand[7] = 1024;
         g_FtDynamicEffectCommand[8] = 0;
         g_FtDynamicEffectCommand[10] = 4096;
@@ -261,10 +261,10 @@ void EmitActiveCarParticleEffects(void)
         g_FtDynamicEffectCommand[15] = -25;
         g_FtDynamicEffectCommand[16] = -50;
         g_FtDynamicEffectCommand[17] = -22;
-        car = FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR;
-        g_FtDynamicEffectCommand[18] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0x108) * 572.957795130822);
-        g_FtDynamicEffectCommand[19] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0xf8) * 572.957795130822);
-        g_FtDynamicEffectCommand[20] = (long)(FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_DOUBLE(car,0x110) * 572.957795130822);
+        car = FT_SIM_ACTIVE_CAR;
+        g_FtDynamicEffectCommand[18] = (long)(car->roll_rad * 572.957795130822);
+        g_FtDynamicEffectCommand[19] = (long)(car->heading_rad * 572.957795130822);
+        g_FtDynamicEffectCommand[20] = (long)(car->pitch_rad * 572.957795130822);
         g_FtDynamicEffectCommand[22] = 50;
         g_FtDynamicEffectCommand[21] = 0;
         ft_sim_insert_dynamic_world_object(g_FtDynamicEffectCommand);

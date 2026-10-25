@@ -22,24 +22,24 @@
 /* Applies the caller's intensity to the active car's control flags. */
 void ft_sim_update_active_car_control_intensity_state(long intensity)
 {
-    unsigned char *car;
-    car = FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_CAR;
-    if (FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_LONG(car, 0x528) == 1 && FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_LONG(car, 0x604) == 0) {
+    FtSimCar *car;
+    car = FT_SIM_ACTIVE_CAR;
+    if (car->has_finished == 1 && car->is_qualified == 0) {
         /* C0 also accepts an unordered comparison in the original. */
-        if (!((g_sim_active_car_count - FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_LONG(car, 0x3a0)) *
-              0.4 + FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_DOUBLE(car, 0x3a4) >=
+        if (!((g_sim_active_car_count - car->finish_position) *
+              0.4 + car->race_time_s >=
               g_race_elapsed_seconds))
             intensity = 100;
     }
     if (intensity > 50)
-        FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_LONG(FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_MOTION, 0xd4) = 1;
+        FT_SIM_ACTIVE_CAR_BODY->is_sliding = 1;
     else
-        FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_LONG(FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_MOTION, 0xd4) = 0;
+        FT_SIM_ACTIVE_CAR_BODY->is_sliding = 0;
     /* The literal keeps FLD time / FCOMP threshold; extern reverses them. */
     if (g_FtRaceControlTimeValueByOffset552E48 > -1.0)
-        FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_LONG(FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_MOTION, 0xd4) = 1;
-    if (intensity > 80 && FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_DOUBLE(FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_MOTION, 0x98) > 2.0)
-        FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_LONG(FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_CAR, 0x2f8) = 10;
+        FT_SIM_ACTIVE_CAR_BODY->is_sliding = 1;
+    if (intensity > 80 && FT_SIM_ACTIVE_CAR_BODY->forward_speed_mps > 2.0)
+        FT_SIM_ACTIVE_CAR->forced_skid_frames = 10;
 }
 
 /* active car sound and particles */
@@ -53,83 +53,80 @@ void ft_sim_update_active_car_control_intensity_state(long intensity)
  */
 void UpdateActiveCarSoundAndParticleEffects(void)
 {
-    unsigned char *car;
-    unsigned char *motion;
-    unsigned char *participant;
+    FtSimCar *car;
+    FtSimCarBody *motion;
+    FtSimRaceParticipant *participant;
     unsigned char *voice;
     double *field;
     long handle;
     long mode;
     float extra;
 
-    if (FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_CAR,0x550) == 1) {
+    if (FT_SIM_ACTIVE_CAR->turbo_burst_request == 1) {
         ft_sim_emit_active_car_sound_and_particle_burst();
-        handle = FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_CAR,0x544);
+        handle = FT_SIM_ACTIVE_CAR->turbo_sound_handle;
         if (handle != 0) {
             voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(handle);
             if (voice != 0)
                 FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(voice,0x10) = 0;
         }
-        car = FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_CAR;
-        FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(car,0x544) = ft_sound_start_positional_sound(0,3,0,0,40960,22000,0,
-            (float)(long)FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(car,0x48),
-            (float)(long)FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(car,0x50));
-        FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_CAR,0x550) = 0;
+        car = FT_SIM_ACTIVE_CAR;
+        car->turbo_sound_handle = ft_sound_start_positional_sound(0,3,0,0,40960,22000,0,
+            (float)(long)car->rear_axle_x,
+            (float)(long)car->rear_axle_z);
+        FT_SIM_ACTIVE_CAR->turbo_burst_request = 0;
     }
-    car = FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_CAR;
-    mode = FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(car,0x53c);
+    car = FT_SIM_ACTIVE_CAR;
+    mode = car->turbo_mode;
     if (mode != 0) {
-        FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(car,0x534) -= 2.5;
-        field = &FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_CAR,0x534);
+        car->turbo_charge -= 2.5;
+        field = &FT_SIM_ACTIVE_CAR->turbo_charge;
         /* Original compares zero with the field; unordered skips clearing. */
         if (0.0 >= *field) {
             *field = 0.0;
-            FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_CAR,0x53c) = 0;
-            FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_CAR,0x54c) = 0;
+            FT_SIM_ACTIVE_CAR->turbo_mode = 0;
+            FT_SIM_ACTIVE_CAR->turbo_frames = 0;
         }
-        motion = FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_MOTION;
-        extra = (float)((20.0 - FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(motion,0x98)) * 10000.0);
+        motion = FT_SIM_ACTIVE_CAR_BODY;
+        extra = (float)((20.0 - motion->forward_speed_mps) * 10000.0);
         if (!(extra >= 0.0f))
             extra = 0.0f;
-        car = FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_CAR;
-        if (FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(car,0x53c) == 1) {
-            participant = FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_PARTICIPANT;
-            if (FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(participant,4) != 1)
-                FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(motion,0xd8) =
-                    g_FtVehicleEffectMotionCoefficients[FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(participant,0)] *
-                    FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(car,0x534) + FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(motion,0xd8) + extra;
+        car = FT_SIM_ACTIVE_CAR;
+        if (car->turbo_mode == 1) {
+            participant = FT_SIM_ACTIVE_PARTICIPANT;
+            if (participant->driver_kind != 1)
+                motion->drive_force =
+                    g_FtVehicleEffectMotionCoefficients[participant->vehicle_model] *
+                    car->turbo_charge + motion->drive_force + extra;
             else {
-                /* Original advances the captured pointer before FADD/FSTP. */
-                motion += 0xd8;
-                FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(motion,0) =
-                    (g_FtObservedAbsoluteData_00492404) * FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(car,0x534) + FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(motion,0) + extra;
+                motion->drive_force =
+                    (g_FtObservedAbsoluteData_00492404) * car->turbo_charge + motion->drive_force + extra;
             }
-        } else if (FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(car,0x53c) == 2) {
-            motion += 0xd8;
-            FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(motion,0) = FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(car,0x534) * 20000.0 + FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(motion,0) + extra;
-            field = &FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_MOTION,0x78);
-            car = FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_CAR;
-            *field += cos(FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(car,0xf8)) * FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(car,0x534) * 0.01;
-            field = &FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_MOTION,0x80);
-            car = FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_CAR;
-            *field += sin(FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(car,0xf8)) * FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(car,0x534) * 0.01;
+        } else if (car->turbo_mode == 2) {
+            motion->drive_force = car->turbo_charge * 20000.0 + motion->drive_force + extra;
+            field = &FT_SIM_ACTIVE_CAR_BODY->velocity_x_mps;
+            car = FT_SIM_ACTIVE_CAR;
+            *field += cos(car->heading_rad) * car->turbo_charge * 0.01;
+            field = &FT_SIM_ACTIVE_CAR_BODY->velocity_z_mps;
+            car = FT_SIM_ACTIVE_CAR;
+            *field += sin(car->heading_rad) * car->turbo_charge * 0.01;
         }
     } else {
-        field = &FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(car,0x534);
+        field = &car->turbo_charge;
         if (!(*field >= 100.0) && mode == 0) {
-            participant = FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_PARTICIPANT;
-            *field += *(const double *)(const void *)(g_FtObservedInitializedBlock_004924F8 + FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(participant,0) * 8);
+            participant = FT_SIM_ACTIVE_PARTICIPANT;
+            *field += *(const double *)(const void *)(g_FtObservedInitializedBlock_004924F8 + participant->vehicle_model * 8);
         } else if (*field > 100.0) {
             if (g_app_active_race_participant_index == 0 ||
                 (g_FtRaceModeByOffset55306C == 1 && g_app_active_race_participant_index == 1)) {
-                FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(car,0x544) = ft_sound_start_positional_sound(0,3,2,0,65536,22000,0,
-                    (float)(long)FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(car,0x48),
-                    (float)(long)FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(car,0x50));
+                car->turbo_sound_handle = ft_sound_start_positional_sound(0,3,2,0,65536,22000,0,
+                    (float)(long)car->rear_axle_x,
+                    (float)(long)car->rear_axle_z);
             }
-            FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_DOUBLE(FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_CAR,0x534) = 100.0;
+            FT_SIM_ACTIVE_CAR->turbo_charge = 100.0;
         }
     }
-    if (FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_CAR,0x53c) > 0)
+    if (FT_SIM_ACTIVE_CAR->turbo_mode > 0)
         EmitActiveCarParticleEffects();
 }
 

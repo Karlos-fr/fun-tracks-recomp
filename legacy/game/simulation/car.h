@@ -329,4 +329,27 @@ typedef char FtSimCarBodySteeringCheck[(offsetof(FtSimCarBody, steering_rad) == 
 typedef char FtSimCarCameraSizeCheck[(sizeof(FtSimCarCamera) == 0xC8) ? 1 : -1];
 typedef char FtSimRaceParticipantSizeCheck[(sizeof(FtSimRaceParticipant) == 0x4C) ? 1 : -1];
 
+/*
+ * Accès aux enregistrements par index. Les tableaux sont rangés dans des adresses 32 bits
+ * (FtAddress32, jusqu'à l'étape 8) : ces macros en font des pointeurs typés. Elles lisent la
+ * déclaration de g_car_state_base, g_car_motion_base, g_sim_car_camera_base,
+ * g_race_participant_base et g_app_active_race_participant_index visible au point d'emploi.
+ */
+/** Voiture d'index donné. */
+#define FT_SIM_CAR(index) ((FtSimCar *)(uintptr_t)g_car_state_base + (index))
+/** Corps physique de la voiture d'index donné. */
+#define FT_SIM_CAR_BODY(index) ((FtSimCarBody *)(uintptr_t)g_car_motion_base + (index))
+/** Caméra de la voiture d'index donné. */
+#define FT_SIM_CAR_CAMERA(index) ((FtSimCarCamera *)(uintptr_t)g_sim_car_camera_base + (index))
+/** Participant d'index donné. */
+#define FT_SIM_PARTICIPANT(index)     ((FtSimRaceParticipant *)(uintptr_t)g_race_participant_base + (index))
+/** Voiture traitée par la simulation (g_app_active_race_participant_index). */
+#define FT_SIM_ACTIVE_CAR FT_SIM_CAR(g_app_active_race_participant_index)
+/** Corps physique de la voiture traitée. */
+#define FT_SIM_ACTIVE_CAR_BODY FT_SIM_CAR_BODY(g_app_active_race_participant_index)
+/** Caméra de la voiture traitée. */
+#define FT_SIM_ACTIVE_CAR_CAMERA FT_SIM_CAR_CAMERA(g_app_active_race_participant_index)
+/** Participant de la voiture traitée. */
+#define FT_SIM_ACTIVE_PARTICIPANT FT_SIM_PARTICIPANT(g_app_active_race_participant_index)
+
 #endif /* FUNTRACKS_CAR_H */
