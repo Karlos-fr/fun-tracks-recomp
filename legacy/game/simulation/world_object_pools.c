@@ -26,7 +26,7 @@ void ft_sim_initialize_dynamic_world_object_pool(void)
     long owner_offset;
     unsigned long allocation;
 
-    ft_sim_initialize_world_object_slot_pool();
+    ft_sim_initialize_skid_mark_pool();
 
     allocation = ft_platform_allocate_from_memory_arena(
         FT_MAIN_MEMORY_ARENA,
@@ -70,35 +70,30 @@ void ft_sim_initialize_dynamic_world_object_pool(void)
 #undef FT_DYNAMIC_WORLD_OBJECTS
 #undef FT_DYNAMIC_WORLD_OBJECTS_END
 
-#define FT_ARENA_ALLOCATED_BYTE_COUNT \
-    g_game_arena_allocated_byte_count
-#define FT_MAIN_MEMORY_ARENA g_race_memory_arena
-#define FT_WORLD_OBJECT_SLOT_COUNT g_FtWorldObjectSlotCountByOffset5532F0
-#define FT_WORLD_OBJECT_SLOT_RECORDS \
-    g_FtWorldObjectSlotRecordsByOffset563CEC
-#define FT_WORLD_OBJECT_SHARED_BOUNDS \
-    ((FtAddress32)(uintptr_t)&g_FtWorldObjectSharedBoundsByOffset568C40)
-
 /* Origine : 0x0041CE10 InitializeWorldObjectSlotPool. */
-void ft_sim_initialize_world_object_slot_pool(void)
+/* Alloue les objets spatiaux de l'anneau des traces de pneus, chacun rattaché à la zone des
+ * géométries, puis remet l'anneau à son premier emplacement. */
+void ft_sim_initialize_skid_mark_pool(void)
 {
     int32_t offset;
     FtAddress32 allocation;
 
     allocation = ft_platform_allocate_from_memory_arena(
-        FT_MAIN_MEMORY_ARENA,
-        FT_WORLD_OBJECT_SLOT_STORAGE_SIZE);
-    FT_WORLD_OBJECT_SLOT_RECORDS = allocation;
-    FT_ARENA_ALLOCATED_BYTE_COUNT += FT_WORLD_OBJECT_SLOT_STORAGE_SIZE;
+        g_race_memory_arena,
+        FT_SIM_SKID_MARK_SPATIAL_SLOTS_SIZE);
+    g_sim_skid_mark_spatial_slots = allocation;
+    g_game_arena_allocated_byte_count += FT_SIM_SKID_MARK_SPATIAL_SLOTS_SIZE;
     if (allocation == 0u) {
         ft_app_fatal_out_of_memory();
     }
 
     offset = 0;
     do {
+        /* Chaque objet vise d'abord la première géométrie ; la trace posée plus tard
+         * (process_active_car_effect_set0.c) le rattache à la sienne. */
         if (ft_scene_allocate_world_spatial_object(
-                FT_WORLD_OBJECT_SLOT_RECORDS + offset,
-                FT_WORLD_OBJECT_SHARED_BOUNDS,
+                g_sim_skid_mark_spatial_slots + offset,
+                (FtAddress32)(uintptr_t)&g_sim_skid_mark_geometry,
                 0,
                 0,
                 0,
@@ -107,17 +102,11 @@ void ft_sim_initialize_world_object_slot_pool(void)
             ft_diag_debug_log("Maximum of objects reached!\n");
             exit(1);
         }
-        offset += FT_WORLD_OBJECT_SLOT_SIZE;
-    } while (offset < FT_WORLD_OBJECT_SLOT_STORAGE_SIZE);
+        offset += FT_SIM_SKID_MARK_SPATIAL_SLOT_SIZE;
+    } while (offset < FT_SIM_SKID_MARK_SPATIAL_SLOTS_SIZE);
 
-    FT_WORLD_OBJECT_SLOT_COUNT = 0;
+    g_sim_skid_mark_next_index = 0;
 }
-#undef FT_ARENA_ALLOCATED_BYTE_COUNT
-#undef FT_MAIN_MEMORY_ARENA
-#undef FT_WORLD_OBJECT_SLOT_COUNT
-#undef FT_WORLD_OBJECT_SLOT_RECORDS
-#undef FT_WORLD_OBJECT_SHARED_BOUNDS
-#undef FT_MAXIMUM_OBJECTS_REACHED_MESSAGE
 
 
 #define g_app_selected_track_index g_app_selected_track_index

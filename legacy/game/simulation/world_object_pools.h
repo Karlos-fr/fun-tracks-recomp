@@ -5,7 +5,7 @@
 #include "simulation/race_world_initialization.h"
 
 void ft_sim_initialize_dynamic_world_object_pool(void);
-void ft_sim_initialize_world_object_slot_pool(void);
+void ft_sim_initialize_skid_mark_pool(void);
 void ft_sim_initialize_world_weather_and_cameras(void);
 
 #endif /* FT_WORLD_OBJECT_POOLS_H */

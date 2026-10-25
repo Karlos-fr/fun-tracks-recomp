@@ -137,18 +137,17 @@ static __inline void EnsureDynamicWorldOwnerSlots(unsigned long allocation)
         ft_app_fatal_out_of_memory();
     }
 }
-enum {
-    FT_WORLD_OBJECT_SLOT_SIZE = 0x20,
-    FT_WORLD_OBJECT_SLOT_STORAGE_SIZE = 0x5780,
-    FT_WORLD_OBJECT_SHARED_BOUNDS_RECORD_SIZE = 0x34,
-    FT_WORLD_OBJECT_SHARED_BOUNDS_RECORD_COUNT = 700,
-    FT_WORLD_OBJECT_SHARED_BOUNDS_STORAGE_SIZE =
-        FT_WORLD_OBJECT_SHARED_BOUNDS_RECORD_SIZE *
-        FT_WORLD_OBJECT_SHARED_BOUNDS_RECORD_COUNT
+/** Disposition de l'anneau des traces de pneus (world_object_slot_pool.c). */
+enum FtSimSkidMarkPoolLayout {
+    FT_SIM_SKID_MARK_COUNT = 700,
+    FT_SIM_SKID_MARK_SPATIAL_SLOT_SIZE = 0x20,
+    FT_SIM_SKID_MARK_SPATIAL_SLOTS_SIZE = FT_SIM_SKID_MARK_COUNT * FT_SIM_SKID_MARK_SPATIAL_SLOT_SIZE,
+    FT_SIM_SKID_MARK_GEOMETRY_SIZE = 196,
+    FT_SIM_SKID_MARK_GEOMETRY_STORAGE_SIZE = FT_SIM_SKID_MARK_COUNT * FT_SIM_SKID_MARK_GEOMETRY_SIZE
 };
-extern int32_t g_FtWorldObjectSlotCountByOffset5532F0;
-extern FtAddress32 g_FtWorldObjectSlotRecordsByOffset563CEC;
-extern uint8_t g_FtWorldObjectSharedBoundsByOffset568C40[];
+extern int32_t g_sim_skid_mark_next_index;
+extern FtAddress32 g_sim_skid_mark_spatial_slots;
+extern uint8_t g_sim_skid_mark_geometry[];
 extern void ft_app_configure_race_participant_vehicles(void);
 extern FtAddress32 g_car_placement_data;
 extern FtAddress32 g_car_mesh_data;

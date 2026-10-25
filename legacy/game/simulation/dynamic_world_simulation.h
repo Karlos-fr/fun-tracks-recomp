@@ -208,9 +208,9 @@ extern int32_t g_app_active_race_participant_index;
 extern FtAddress32 g_race_participant_base;
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_EMITTER_GATE42BC g_race_has_smoke
 extern long g_car_effect_state_configuration[68];
-extern long g_FtWorldObjectSlotCountByOffset5532F0;
-extern FtAddress32 g_FtWorldObjectSlotRecordsByOffset563CEC;
-extern unsigned char g_FtWorldObjectSharedBoundsByOffset568C40[];
+extern long g_sim_skid_mark_next_index;
+extern FtAddress32 g_sim_skid_mark_spatial_slots;
+extern unsigned char g_sim_skid_mark_geometry[];
 extern int ft_scene_initialize_spatial_object(void *owner, void *mesh, long field_08,
     unsigned short object_id, unsigned short field_20, short radius_or_auto,
     unsigned short field_24);
@@ -219,7 +219,7 @@ extern long ft_scene_insert_world_spatial_object(void *owner);
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(p, o) (*(long *)((unsigned char *)(p) + (o)))
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_D42BC(p, o) (*(double *)((unsigned char *)(p) + (o)))
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC ((unsigned char *)g_sim_car_mesh_point_table +     ((long *)g_race_participant_base)[g_app_active_race_participant_index * 19] * 48)
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC ((unsigned char *)g_FtWorldObjectSlotRecordsByOffset563CEC +     g_FtWorldObjectSlotCountByOffset5532F0 * 32)
+#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC ((unsigned char *)g_sim_skid_mark_spatial_slots +     g_sim_skid_mark_next_index * 32)
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_TRACE_GATE42BC g_race_has_skid_marks
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SOUND_RATE42BC(t) (g_car_effect_state_configuration[38 + (t)])
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SOUND_LEVEL42BC(t) (g_car_effect_state_configuration[48 + (t)])
