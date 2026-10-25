@@ -12,7 +12,6 @@
 /* Shared declarations for the session asset loading compilation unit. */
 
 enum FtSessionAssetConstant {
-    FT_OPEN_BINARY_READ = 0x8000,
     FT_TEXTURE_ALIGNMENT_BYTES = 0x10000
 };
 
