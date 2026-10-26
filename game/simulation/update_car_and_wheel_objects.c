@@ -23,6 +23,10 @@
  */
 
 
+/* Maillage de la roue wheel de la voiture car_index (4 par voiture, 2080 octets chacun). */
+#define CAR_WHEEL_MESH(car_index, wheel) ((FtWorldMesh *)(void *)(g_sim_car_wheel_meshes + (car_index) * 8320 + (wheel) * 2080))
+#define FT_SIM_WHEEL_RECORDS ((FtSimWheelRecord *)(void *)g_sim_car_mesh_point_table)
+
 /* Origine : 0x0043D650 UpdateCarAndWheelObjects. */
 void ft_sim_update_car_and_wheel_objects(int32_t car_index)
 {
@@ -31,15 +35,17 @@ void ft_sim_update_car_and_wheel_objects(int32_t car_index)
     FtSimCar *car;
     int point_index;
     int wheel_offset;
-    unsigned char *source;
+    const FtWorldMesh *source;
     double local_x;
     double angle_sin;
     double angle_cos;
     int wheels_remaining;
     double height;
     int object_offset;
-    int source_offset;
-    unsigned char *destination;
+    int32_t model;
+    int32_t wheel_index;
+    FtWorldMesh *destination;
+    FtWorldMesh *shadow;
     FtAnimatedObjectTransform *name_object;
     int32_t list_index;
     double local_z;
@@ -67,68 +73,41 @@ void ft_sim_update_car_and_wheel_objects(int32_t car_index)
     car = FT_UPDATE_CAR_AND_WHEEL_OBJECTS_CAR;
     angle_cos = ft_cos(car->steering_angle_deg*0.017453292519943334);
     angle_sin = ft_sin(car->steering_angle_deg*0.017453292519943334);
+    model = FT_SIM_PARTICIPANT(car_index)->vehicle_model;
     if (car->flattened_frames == 0) {
-        point_index = 0;
-        if (FT_UPDATE_CAR_AND_WHEEL_OBJECTS_POINT_COUNTS[FT_SIM_PARTICIPANT(car_index)->vehicle_model*12+0] > 0) {
-            destination = (g_sim_car_wheel_meshes + 8) + car_index*8320 + 0;
-            /* Mesh vertices follow an eight-byte header; source_offset advances first. */
-            source_offset = 0;
-            do {
-                destination = destination + (12);
-                source = (unsigned char *)(uintptr_t)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_POINT_TABLE[FT_SIM_PARTICIPANT(car_index)->vehicle_model*4+0];
-                source_offset = source_offset + ((12));
-                point_index++;
-                rotated_z = (double)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(source,source_offset+4)*angle_cos +
-                    (double)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(source,source_offset-4)*angle_sin;
-                FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(destination,-12) = (int32_t)(
-                    -((double)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(source,source_offset+4)*angle_sin -
-                      (double)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(source,source_offset-4)*angle_cos) +
-                    (double)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_TRANSLATION_X[FT_SIM_PARTICIPANT(car_index)->vehicle_model*4+0]);
-                FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(destination,-4) = (int32_t)(rotated_z+
-                    (double)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_TRANSLATION_Z[FT_SIM_PARTICIPANT(car_index)->vehicle_model*4+0]);
-            } while (point_index < FT_UPDATE_CAR_AND_WHEEL_OBJECTS_POINT_COUNTS[FT_SIM_PARTICIPANT(car_index)->vehicle_model*12+0]);
-        }
-        point_index = 0;
-        if (FT_UPDATE_CAR_AND_WHEEL_OBJECTS_POINT_COUNTS[FT_SIM_PARTICIPANT(car_index)->vehicle_model*12+3] > 0) {
-            destination = (g_sim_car_wheel_meshes + 8) + car_index*8320 + 2080;
-            source_offset = 0;
-            do {
-                source_offset += 12;
-                destination += 12;
-                point_index++;
-                source = (unsigned char *)(uintptr_t)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_POINT_TABLE[FT_SIM_PARTICIPANT(car_index)->vehicle_model*4+1];
-                rotated_z = (double)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(source,source_offset+4)*angle_cos +
-                    (double)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(source,source_offset-4)*angle_sin;
-                FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(destination,-12) = (int32_t)(
-                    -((double)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(source,source_offset+4)*angle_sin -
-                      (double)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(source,source_offset-4)*angle_cos) +
-                    (double)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_TRANSLATION_X[FT_SIM_PARTICIPANT(car_index)->vehicle_model*4+1]);
-                FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(destination,-4) = (int32_t)(rotated_z+
-                    (double)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_TRANSLATION_Z[FT_SIM_PARTICIPANT(car_index)->vehicle_model*4+1]);
-            } while (point_index < FT_UPDATE_CAR_AND_WHEEL_OBJECTS_POINT_COUNTS[FT_SIM_PARTICIPANT(car_index)->vehicle_model*12+3]);
+        /* Roues avant (0 et 1) : sommets tournés de l'angle de braquage autour de la verticale. */
+        for (list_index = 0; list_index < 2; ++list_index) {
+            wheel_index = model * 4 + list_index;
+            source = FT_UPDATE_CAR_AND_WHEEL_OBJECTS_POINT_TABLE[wheel_index];
+            destination = CAR_WHEEL_MESH(car_index, list_index);
+            for (point_index = 0; point_index < FT_SIM_WHEEL_RECORDS[wheel_index].vertex_count; ++point_index) {
+                rotated_z = (double)source->vertices[point_index][2]*angle_cos +
+                    (double)source->vertices[point_index][0]*angle_sin;
+                destination->vertices[point_index][0] = (int32_t)(
+                    -((double)source->vertices[point_index][2]*angle_sin -
+                      (double)source->vertices[point_index][0]*angle_cos) +
+                    (double)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_TRANSLATION_X[wheel_index]);
+                destination->vertices[point_index][2] = (int32_t)(rotated_z+
+                    (double)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_TRANSLATION_Z[wheel_index]);
+            }
         }
     } else {
-        list_index = 0;
-        destination = (g_sim_car_wheel_meshes + 8) + car_index*8320;
-        do {
-            point_index = 0;
-            source_offset = 0;
-            while (FT_UPDATE_CAR_AND_WHEEL_OBJECTS_POINT_COUNTS[(list_index+FT_SIM_PARTICIPANT(car_index)->vehicle_model*4)*3] > point_index) {
-                source = (unsigned char *)(uintptr_t)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_POINT_TABLE[list_index+FT_SIM_PARTICIPANT(car_index)->vehicle_model*4];
-                source_offset = source_offset + (12);
-                local_z = (double)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(source,source_offset+4);
-                rotated_z = (double)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(source,source_offset);
-                local_x = (double)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(source,source_offset-4);
-                FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(destination,point_index*12) = (int32_t)(local_x+
-                    (double)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_TRANSLATION_X[list_index+FT_SIM_PARTICIPANT(car_index)->vehicle_model*4]);
-                FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(destination,point_index*12+4) = (int32_t)local_z;
-                FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(destination,point_index*12+8) = (int32_t)(rotated_z+
-                    (double)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_TRANSLATION_Z[list_index+FT_SIM_PARTICIPANT(car_index)->vehicle_model*4]*1.5);
-                point_index++;
+        /* Voiture écrasée : les quatre roues sont couchées (z devient la hauteur). */
+        for (list_index = 0; list_index < 4; ++list_index) {
+            wheel_index = model * 4 + list_index;
+            source = FT_UPDATE_CAR_AND_WHEEL_OBJECTS_POINT_TABLE[wheel_index];
+            destination = CAR_WHEEL_MESH(car_index, list_index);
+            for (point_index = 0; point_index < FT_SIM_WHEEL_RECORDS[wheel_index].vertex_count; ++point_index) {
+                local_z = (double)source->vertices[point_index][2];
+                rotated_z = (double)source->vertices[point_index][1];
+                local_x = (double)source->vertices[point_index][0];
+                destination->vertices[point_index][0] = (int32_t)(local_x+
+                    (double)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_TRANSLATION_X[wheel_index]);
+                destination->vertices[point_index][1] = (int32_t)local_z;
+                destination->vertices[point_index][2] = (int32_t)(rotated_z+
+                    (double)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_TRANSLATION_Z[wheel_index]*1.5);
             }
-            destination += 2080;
-            list_index++;
-        } while (list_index < 4);
+        }
     }
 
     wheel_offset = car_index * 4 * (int32_t)sizeof(FtAnimatedObjectTransform);
@@ -173,15 +152,16 @@ void ft_sim_update_car_and_wheel_objects(int32_t car_index)
     if (0.0 > height || height > 50000.0) {
         height = 28000.0;
     }
-    /* These anchors retain their separately proven data owners. */
-    FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG((g_sim_car_shadow_bounds + 8),car_index*120+0) = (int32_t)(car->body_corner_x[2]);
-    FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG((g_sim_car_shadow_bounds + 16),car_index*120+0) = (int32_t)(car->body_corner_z[2]*1.2);
-    FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG((g_sim_car_shadow_bounds + 16),car_index*120+4) = (int32_t)(car->body_corner_x[3]);
-    FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG((g_sim_car_shadow_bounds + 28),car_index*120+0) = (int32_t)(car->body_corner_z[3]*1.2);
-    FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG((g_sim_car_shadow_bounds + 28),car_index*120+4) = (int32_t)(car->body_corner_x[1]);
-    FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG((g_sim_car_shadow_bounds + 40),car_index*120+0) = (int32_t)(car->body_corner_z[1]*1.2);
-    FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG((g_sim_car_shadow_bounds + 40),car_index*120+4) = (int32_t)(car->body_corner_x[0]);
-    FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG((g_sim_car_shadow_bounds + 52),car_index*120+0) = (int32_t)(car->body_corner_z[0]*1.2);
+    /* Ombre : les quatre coins de la carrosserie, allongés de 20 % vers l'avant et l'arrière. */
+    shadow = (FtWorldMesh *)(void *)(g_sim_car_shadow_bounds + car_index * 120);
+    shadow->vertices[0][0] = (int32_t)(car->body_corner_x[2]);
+    shadow->vertices[0][2] = (int32_t)(car->body_corner_z[2]*1.2);
+    shadow->vertices[1][0] = (int32_t)(car->body_corner_x[3]);
+    shadow->vertices[1][2] = (int32_t)(car->body_corner_z[3]*1.2);
+    shadow->vertices[2][0] = (int32_t)(car->body_corner_x[1]);
+    shadow->vertices[2][2] = (int32_t)(car->body_corner_z[1]*1.2);
+    shadow->vertices[3][0] = (int32_t)(car->body_corner_x[0]);
+    shadow->vertices[3][2] = (int32_t)(car->body_corner_z[0]*1.2);
     FT_UPDATE_CAR_AND_WHEEL_OBJECTS_SHADOW->position_x = (int32_t)(angle_sin);
     FT_UPDATE_CAR_AND_WHEEL_OBJECTS_SHADOW->position_y = (int32_t)(angle_cos);
     FT_UPDATE_CAR_AND_WHEEL_OBJECTS_SHADOW->position_z = (int32_t)(height);

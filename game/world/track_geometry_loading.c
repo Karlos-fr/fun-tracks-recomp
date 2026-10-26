@@ -582,7 +582,9 @@ void ft_track_find_next_road_node(short entry_index, short side,
 #define FT_BYTE_PTR(address) ((unsigned char *)(uintptr_t)(address))
 #define FT_PLACEMENT_BASE ((uint8_t *)g_sim_level_placements)
 #define FT_PLACEMENT_COUNT (*(int32_t *)(void *)FT_PLACEMENT_BASE)
-#define FT_PLACEMENT_LONG(offset,field) (*(int32_t *)(void *)(FT_PLACEMENT_BASE+(offset)+(field)))
+/* Placements du niveau ; PLACEMENT_AT prend le décalage d'octets d'un placement (pas de 20). */
+#define PLACEMENTS (((FtSimPlacementTable *)(void *)FT_PLACEMENT_BASE)->records)
+#define PLACEMENT_AT(offset) ((FtSimPlacement *)(void *)((uint8_t *)PLACEMENTS + (offset)))
 #define FT_MESH_LONG(offset) ((*(int32_t **)&g_level_mesh_data)[offset])
 #define FT_ZERO 0.0
 #define FT_TWO_PI 6.2831853071796
@@ -600,7 +602,7 @@ int32_t ft_track_build_track_surface_geometry(void)
     int32_t branch_cursor;
     int32_t current, nearest, scan, start_placement;
     int direction_count;
-    int32_t *scan_record;
+    FtSimPlacement *scan_record;
     int32_t classification, kind;
     int32_t facet_offset;
     int32_t *facet, *coordinates, *model;
@@ -620,23 +622,23 @@ int32_t ft_track_build_track_surface_geometry(void)
     loop_counts.placement_index = 0;
     if (FT_PLACEMENT_COUNT > loop_counts.placement_index) {
         do {
-            if (FT_PLACEMENT_LONG(placement_offset,8) == 300) {
-                mesh_work.mesh_index = FT_PLACEMENT_LONG(placement_offset,4);
+            if (PLACEMENT_AT(placement_offset)->kind == 300) {
+                mesh_work.mesh_index = PLACEMENT_AT(placement_offset)->mesh_index;
                 vertex_index = 0;
                 if (FT_MESH_LONG(mesh_work.mesh_index) > vertex_index) {
                     vertex_offset = 0;
                     do {
-                        FT_MESH_LONG(FT_PLACEMENT_LONG(placement_offset,4)+vertex_offset+2) += FT_PLACEMENT_LONG(placement_offset,12);
-                        FT_MESH_LONG(FT_PLACEMENT_LONG(placement_offset,4)+vertex_offset+3) -= FT_PLACEMENT_LONG(placement_offset,16);
-                        FT_MESH_LONG(FT_PLACEMENT_LONG(placement_offset,4)+vertex_offset+4) += FT_PLACEMENT_LONG(placement_offset,20);
+                        FT_MESH_LONG(PLACEMENT_AT(placement_offset)->mesh_index+vertex_offset+2) += PLACEMENT_AT(placement_offset)->x;
+                        FT_MESH_LONG(PLACEMENT_AT(placement_offset)->mesh_index+vertex_offset+3) -= PLACEMENT_AT(placement_offset)->y;
+                        FT_MESH_LONG(PLACEMENT_AT(placement_offset)->mesh_index+vertex_offset+4) += PLACEMENT_AT(placement_offset)->z;
                         ++vertex_index;
                         vertex_offset += 3;
-                    } while (FT_MESH_LONG(FT_PLACEMENT_LONG(placement_offset,4)) > vertex_index);
+                    } while (FT_MESH_LONG(PLACEMENT_AT(placement_offset)->mesh_index) > vertex_index);
                 }
                 sum_x = 0;
                 sum_y = 0;
                 sum_z = 0;
-                mesh_work.mesh_index = FT_PLACEMENT_LONG(placement_offset,4);
+                mesh_work.mesh_index = PLACEMENT_AT(placement_offset)->mesh_index;
                 {
                     int32_t *vertex_coordinates;
                     model = &FT_MESH_LONG(mesh_work.mesh_index);
@@ -654,17 +656,17 @@ int32_t ft_track_build_track_surface_geometry(void)
                     }
                 }
                 /* These transient sums have no durable store in the original. */
-                mesh_work.mesh_index = FT_PLACEMENT_LONG(placement_offset,4);
+                mesh_work.mesh_index = PLACEMENT_AT(placement_offset)->mesh_index;
                 vertex_index = 0;
                 if (FT_MESH_LONG(mesh_work.mesh_index) > vertex_index) {
                     vertex_offset = 0;
                     do {
-                        FT_MESH_LONG(FT_PLACEMENT_LONG(placement_offset,4)+vertex_offset+2) -= FT_PLACEMENT_LONG(placement_offset,12);
-                        FT_MESH_LONG(FT_PLACEMENT_LONG(placement_offset,4)+vertex_offset+3) += FT_PLACEMENT_LONG(placement_offset,16);
-                        FT_MESH_LONG(FT_PLACEMENT_LONG(placement_offset,4)+vertex_offset+4) -= FT_PLACEMENT_LONG(placement_offset,20);
+                        FT_MESH_LONG(PLACEMENT_AT(placement_offset)->mesh_index+vertex_offset+2) -= PLACEMENT_AT(placement_offset)->x;
+                        FT_MESH_LONG(PLACEMENT_AT(placement_offset)->mesh_index+vertex_offset+3) += PLACEMENT_AT(placement_offset)->y;
+                        FT_MESH_LONG(PLACEMENT_AT(placement_offset)->mesh_index+vertex_offset+4) -= PLACEMENT_AT(placement_offset)->z;
                         ++vertex_index;
                         vertex_offset += 3;
-                    } while (FT_MESH_LONG(FT_PLACEMENT_LONG(placement_offset,4)) > vertex_index);
+                    } while (FT_MESH_LONG(PLACEMENT_AT(placement_offset)->mesh_index) > vertex_index);
                 }
             }
             placement_offset += 20;
@@ -679,20 +681,20 @@ int32_t ft_track_build_track_surface_geometry(void)
     loop_counts.placement_index = 0;
     if (FT_PLACEMENT_COUNT > loop_counts.placement_index) {
         do {
-            if (FT_PLACEMENT_LONG(placement_offset,8) <= 50) {
-                mesh_work.mesh_index = FT_PLACEMENT_LONG(placement_offset,4);
+            if (PLACEMENT_AT(placement_offset)->kind <= 50) {
+                mesh_work.mesh_index = PLACEMENT_AT(placement_offset)->mesh_index;
                 vertex_index = 0;
                 if (FT_MESH_LONG(mesh_work.mesh_index) > vertex_index) {
                     vertex_offset = 0;
                     do {
-                        FT_MESH_LONG(FT_PLACEMENT_LONG(placement_offset,4)+vertex_offset+2) += FT_PLACEMENT_LONG(placement_offset,12);
-                        FT_MESH_LONG(FT_PLACEMENT_LONG(placement_offset,4)+vertex_offset+3) -= FT_PLACEMENT_LONG(placement_offset,16);
-                        FT_MESH_LONG(FT_PLACEMENT_LONG(placement_offset,4)+vertex_offset+4) += FT_PLACEMENT_LONG(placement_offset,20);
+                        FT_MESH_LONG(PLACEMENT_AT(placement_offset)->mesh_index+vertex_offset+2) += PLACEMENT_AT(placement_offset)->x;
+                        FT_MESH_LONG(PLACEMENT_AT(placement_offset)->mesh_index+vertex_offset+3) -= PLACEMENT_AT(placement_offset)->y;
+                        FT_MESH_LONG(PLACEMENT_AT(placement_offset)->mesh_index+vertex_offset+4) += PLACEMENT_AT(placement_offset)->z;
                         ++vertex_index;
                         vertex_offset += 3;
-                    } while (FT_MESH_LONG(FT_PLACEMENT_LONG(placement_offset,4)) > vertex_index);
+                    } while (FT_MESH_LONG(PLACEMENT_AT(placement_offset)->mesh_index) > vertex_index);
                 }
-                mesh_work.mesh_index = FT_PLACEMENT_LONG(placement_offset,4);
+                mesh_work.mesh_index = PLACEMENT_AT(placement_offset)->mesh_index;
                 model = &FT_MESH_LONG(mesh_work.mesh_index);
                 facet_offset = mesh_work.mesh_index + model[0]*3 + 2;
                 sum_x = 0;
@@ -759,9 +761,9 @@ int32_t ft_track_build_track_surface_geometry(void)
                     }
                 }
                 if (loop_counts.sample_count != 0) {
-                    FT_PLACEMENT_LONG(placement_offset,12) = sum_x/loop_counts.sample_count;
-                    FT_PLACEMENT_LONG(placement_offset,16) = sum_y/loop_counts.sample_count;
-                    FT_PLACEMENT_LONG(placement_offset,20) = sum_z/loop_counts.sample_count;
+                    PLACEMENT_AT(placement_offset)->x = sum_x/loop_counts.sample_count;
+                    PLACEMENT_AT(placement_offset)->y = sum_y/loop_counts.sample_count;
+                    PLACEMENT_AT(placement_offset)->z = sum_z/loop_counts.sample_count;
                 } else {
                     sum_x = 0;
                     sum_y = 0;
@@ -791,24 +793,24 @@ int32_t ft_track_build_track_surface_geometry(void)
                         } while (--vertex_index);
                     }
                     /* Pas de garde contre une division par zéro (comme l'original). */
-                    FT_PLACEMENT_LONG(placement_offset,12) = sum_x/loop_counts.sample_count;
-                    FT_PLACEMENT_LONG(placement_offset,16) = sum_y/loop_counts.sample_count;
-                    FT_PLACEMENT_LONG(placement_offset,20) = sum_z/loop_counts.sample_count;
+                    PLACEMENT_AT(placement_offset)->x = sum_x/loop_counts.sample_count;
+                    PLACEMENT_AT(placement_offset)->y = sum_y/loop_counts.sample_count;
+                    PLACEMENT_AT(placement_offset)->z = sum_z/loop_counts.sample_count;
                 }
                 /* Recentre les sommets sur les moyennes qui viennent d'être rangées. */
-                mesh_work.mesh_index = FT_PLACEMENT_LONG(placement_offset,4);
+                mesh_work.mesh_index = PLACEMENT_AT(placement_offset)->mesh_index;
                 vertex_index = 0;
                 vertex_offset = 0;
                 if (FT_MESH_LONG(mesh_work.mesh_index) > vertex_index) {
                     do {
-                        FT_MESH_LONG(FT_PLACEMENT_LONG(placement_offset,4)+vertex_offset+2) -= FT_PLACEMENT_LONG(placement_offset,12);
-                        FT_MESH_LONG(FT_PLACEMENT_LONG(placement_offset,4)+vertex_offset+3) += FT_PLACEMENT_LONG(placement_offset,16);
+                        FT_MESH_LONG(PLACEMENT_AT(placement_offset)->mesh_index+vertex_offset+2) -= PLACEMENT_AT(placement_offset)->x;
+                        FT_MESH_LONG(PLACEMENT_AT(placement_offset)->mesh_index+vertex_offset+3) += PLACEMENT_AT(placement_offset)->y;
                         vertex_index++;
-                        FT_MESH_LONG(FT_PLACEMENT_LONG(placement_offset,4)+vertex_offset+4) -= FT_PLACEMENT_LONG(placement_offset,20);
+                        FT_MESH_LONG(PLACEMENT_AT(placement_offset)->mesh_index+vertex_offset+4) -= PLACEMENT_AT(placement_offset)->z;
                         vertex_offset += 3;
-                    } while (FT_MESH_LONG(FT_PLACEMENT_LONG(placement_offset,4)) > vertex_index);
+                    } while (FT_MESH_LONG(PLACEMENT_AT(placement_offset)->mesh_index) > vertex_index);
                 }
-                kind = FT_PLACEMENT_LONG(placement_offset,8);
+                kind = PLACEMENT_AT(placement_offset)->kind;
                 if (kind < 50 && kind != 8)
                     ++traversal.relevant_count;
             }
@@ -825,12 +827,12 @@ int32_t ft_track_build_track_surface_geometry(void)
     /* Cherche le placement de départ (genre 0) et le premier placement de genre 1. */
     start_placement = 0;
     current = 0;
-    while (FT_PLACEMENT_LONG(start_placement*20,8) != 0)
+    while (PLACEMENTS[start_placement].kind != 0)
         ++start_placement;
-    while (FT_PLACEMENT_LONG(current*20,8) != 1)
+    while (PLACEMENTS[current].kind != 1)
         ++current;
-    dx = FT_PLACEMENT_LONG(start_placement*20,12)-FT_PLACEMENT_LONG(current*20,12);
-    dz = FT_PLACEMENT_LONG(start_placement*20,20)-FT_PLACEMENT_LONG(current*20,20);
+    dx = PLACEMENTS[start_placement].x-PLACEMENTS[current].x;
+    dz = PLACEMENTS[start_placement].z-PLACEMENTS[current].z;
     /* The observed FPU operand order is -atan2(X difference,Z difference). */
     heading = -ft_atan2((double)dx,(double)dz);
     if (heading < FT_ZERO)
@@ -853,15 +855,15 @@ int32_t ft_track_build_track_surface_geometry(void)
             best_distance = 99999999.0;
             loop_counts.sample_count = FT_PLACEMENT_COUNT;
             if (loop_counts.sample_count > scan) {
-                scan_record = (int32_t *)(FT_PLACEMENT_BASE+8);
+                scan_record = PLACEMENTS;
                 do {
                     if (scan != current && visited[scan] == 0) {
-                        kind = scan_record[0];
+                        kind = scan_record->kind;
                         if (kind == 2 || kind == 3 || kind == 7 || kind == 9) {
-                            dx = FT_PLACEMENT_LONG(current*20,12)-scan_record[1];
-                            dy = FT_PLACEMENT_LONG(current*20,16)-scan_record[2];
+                            dx = PLACEMENTS[current].x-scan_record->x;
+                            dy = PLACEMENTS[current].y-scan_record->y;
                             dy += dy;
-                            dz = FT_PLACEMENT_LONG(current*20,20)-scan_record[3];
+                            dz = PLACEMENTS[current].z-scan_record->z;
                             /* x et y d'abord, puis z, dans l'ordre de l'original. */
                             distance = (double)dx*dx + (double)dy*dy;
                             distance = sqrt(distance + (double)dz*dz);
@@ -871,12 +873,12 @@ int32_t ft_track_build_track_surface_geometry(void)
                             }
                         }
                     }
-                    scan_record = (int32_t *)((unsigned char *)scan_record+20);
+                    ++scan_record;
                     ++scan;
                 } while (loop_counts.sample_count > scan);
             }
-            dx = FT_PLACEMENT_LONG(current*20,12)-FT_PLACEMENT_LONG(nearest*20,12);
-            dz = FT_PLACEMENT_LONG(current*20,20)-FT_PLACEMENT_LONG(nearest*20,20);
+            dx = PLACEMENTS[current].x-PLACEMENTS[nearest].x;
+            dz = PLACEMENTS[current].z-PLACEMENTS[nearest].z;
             /* The observed FPU operand order is -atan2(X difference,Z difference). */
             heading = -ft_atan2((double)dx,(double)dz);
             if (heading < FT_ZERO)
@@ -892,7 +894,7 @@ int32_t ft_track_build_track_surface_geometry(void)
             FT_DIRECTIONS[direction_count].reverse.heading = -1.0;
             ++direction_count;
             current = nearest;
-            if (FT_PLACEMENT_LONG(current*20,8) == 3) {
+            if (PLACEMENTS[current].kind == 3) {
                 /* Embranchement : mesh_work garde le placement et le nombre de directions. */
                 mesh_work.facet_count = current;
                 traversal.branch_byte_origin = direction_count*24;
@@ -903,15 +905,15 @@ int32_t ft_track_build_track_surface_geometry(void)
                     best_distance = 99999999.0;
                     loop_counts.sample_count = FT_PLACEMENT_COUNT;
                     if (loop_counts.sample_count > scan) {
-                        scan_record = (int32_t *)(FT_PLACEMENT_BASE+8);
+                        scan_record = PLACEMENTS;
                         do {
                             if (scan != current) {
-                                kind = scan_record[0];
+                                kind = scan_record->kind;
                                 if ((kind == 4 || kind == 6) && visited[scan] == 0) {
-                                    dx = FT_PLACEMENT_LONG(current*20,12)-scan_record[1];
-                                    dy = FT_PLACEMENT_LONG(current*20,16)-scan_record[2];
+                                    dx = PLACEMENTS[current].x-scan_record->x;
+                                    dy = PLACEMENTS[current].y-scan_record->y;
                                     dy += dy;
-                                    dz = FT_PLACEMENT_LONG(current*20,20)-scan_record[3];
+                                    dz = PLACEMENTS[current].z-scan_record->z;
                                     distance = (double)dx*dx + (double)dy*dy;
                                     distance = sqrt(distance + (double)dz*dz);
                                     if (distance < best_distance) {
@@ -920,12 +922,12 @@ int32_t ft_track_build_track_surface_geometry(void)
                                     }
                                 }
                             }
-                            scan_record = (int32_t *)((unsigned char *)scan_record+20);
+                            ++scan_record;
                             ++scan;
                         } while (loop_counts.sample_count > scan);
                     }
-                    dx = FT_PLACEMENT_LONG(current*20,12)-FT_PLACEMENT_LONG(nearest*20,12);
-                    dz = FT_PLACEMENT_LONG(current*20,20)-FT_PLACEMENT_LONG(nearest*20,20);
+                    dx = PLACEMENTS[current].x-PLACEMENTS[nearest].x;
+                    dz = PLACEMENTS[current].z-PLACEMENTS[nearest].z;
                     /* The observed FPU operand order is -atan2(X difference,Z difference). */
                     heading = -ft_atan2((double)dx,(double)dz);
                     if (heading < FT_ZERO)
@@ -942,7 +944,7 @@ int32_t ft_track_build_track_surface_geometry(void)
                     branch_cursor += 24;
                     current = nearest;
                     ++direction_count;
-                    if (FT_PLACEMENT_LONG(current*20,8) == 6)
+                    if (PLACEMENTS[current].kind == 6)
                         break;
                     ++loop_counts.placement_index;
                 } while (1);
@@ -956,15 +958,15 @@ int32_t ft_track_build_track_surface_geometry(void)
                     best_distance = 99999999.0;
                     loop_counts.sample_count = FT_PLACEMENT_COUNT;
                     if (loop_counts.sample_count > scan) {
-                        scan_record = (int32_t *)(FT_PLACEMENT_BASE+8);
+                        scan_record = PLACEMENTS;
                         do {
                             if (scan != current) {
-                                kind = scan_record[0];
+                                kind = scan_record->kind;
                                 if ((kind == 5 || kind == 6) && visited[scan] == 0) {
-                                    dx = FT_PLACEMENT_LONG(current*20,12)-scan_record[1];
-                                    dy = FT_PLACEMENT_LONG(current*20,16)-scan_record[2];
+                                    dx = PLACEMENTS[current].x-scan_record->x;
+                                    dy = PLACEMENTS[current].y-scan_record->y;
                                     dy += dy;
-                                    dz = FT_PLACEMENT_LONG(current*20,20)-scan_record[3];
+                                    dz = PLACEMENTS[current].z-scan_record->z;
                                     distance = (double)dx*dx + (double)dy*dy;
                                     distance = sqrt(distance + (double)dz*dz);
                                     if (distance < best_distance) {
@@ -973,12 +975,12 @@ int32_t ft_track_build_track_surface_geometry(void)
                                     }
                                 }
                             }
-                            scan_record = (int32_t *)((unsigned char *)scan_record+20);
+                            ++scan_record;
                             ++scan;
                         } while (loop_counts.sample_count > scan);
                     }
-                    dx = FT_PLACEMENT_LONG(current*20,12)-FT_PLACEMENT_LONG(nearest*20,12);
-                    dz = FT_PLACEMENT_LONG(current*20,20)-FT_PLACEMENT_LONG(nearest*20,20);
+                    dx = PLACEMENTS[current].x-PLACEMENTS[nearest].x;
+                    dz = PLACEMENTS[current].z-PLACEMENTS[nearest].z;
                     /* The observed FPU operand order is -atan2(X difference,Z difference). */
                     heading = -ft_atan2((double)dx,(double)dz);
                     if (heading < FT_ZERO)
@@ -993,26 +995,26 @@ int32_t ft_track_build_track_surface_geometry(void)
                     ((FtSurfaceDirection *)((unsigned char *)FT_DIRECTIONS+mesh_work.facet_count-24))->reverse.heading = heading;
                     ++direction_count;
                     current = nearest;
-                    if (FT_PLACEMENT_LONG(current*20,8) == 6)
+                    if (PLACEMENTS[current].kind == 6)
                         break;
                     ++loop_counts.placement_index;
                 } while (1);
                 direction_count = branch_cursor;
             }
-            if (FT_PLACEMENT_LONG(current*20,8) == 7) {
+            if (PLACEMENTS[current].kind == 7) {
                 best_distance = 99999999.0;
                 scan = 0;
                 loop_counts.sample_count = FT_PLACEMENT_COUNT;
                 if (loop_counts.sample_count > scan) {
-                    scan_record = (int32_t *)(FT_PLACEMENT_BASE+8);
+                    scan_record = PLACEMENTS;
                     do {
                         if (scan != current) {
-                            kind = scan_record[0];
+                            kind = scan_record->kind;
                             if ((kind == 7) && visited[scan] == 0) {
-                                dx = FT_PLACEMENT_LONG(current*20,12)-scan_record[1];
-                                dy = FT_PLACEMENT_LONG(current*20,16)-scan_record[2];
+                                dx = PLACEMENTS[current].x-scan_record->x;
+                                dy = PLACEMENTS[current].y-scan_record->y;
                                 dy += dy;
-                                dz = FT_PLACEMENT_LONG(current*20,20)-scan_record[3];
+                                dz = PLACEMENTS[current].z-scan_record->z;
                                 distance = (double)dx*dx + (double)dy*dy;
                                 distance = sqrt(distance + (double)dz*dz);
                                 if (distance < best_distance) {
@@ -1021,12 +1023,12 @@ int32_t ft_track_build_track_surface_geometry(void)
                                 }
                             }
                         }
-                        scan_record = (int32_t *)((unsigned char *)scan_record+20);
+                        ++scan_record;
                         ++scan;
                     } while (loop_counts.sample_count > scan);
                 }
-                dx = FT_PLACEMENT_LONG(current*20,12)-FT_PLACEMENT_LONG(20 * nearest,12);
-                dz = FT_PLACEMENT_LONG(current*20,20)-FT_PLACEMENT_LONG(nearest*20,20);
+                dx = PLACEMENTS[current].x-PLACEMENT_AT(20 * nearest)->x;
+                dz = PLACEMENTS[current].z-PLACEMENTS[nearest].z;
                 /* The observed FPU operand order is -atan2(X difference,Z difference). */
                 heading = -ft_atan2((double)dx,(double)dz);
                 if (heading < FT_ZERO)
@@ -1049,15 +1051,15 @@ int32_t ft_track_build_track_surface_geometry(void)
     scan = 0;
     if (FT_PLACEMENT_COUNT > scan) {
         do {
-            if (FT_PLACEMENT_LONG(scan*20,8) == 0) {
+            if (PLACEMENTS[scan].kind == 0) {
                 nearest = scan;
                 break;
             }
             ++scan;
         } while (FT_PLACEMENT_COUNT > scan);
     }
-    dx = FT_PLACEMENT_LONG(current*20,12)-FT_PLACEMENT_LONG(nearest*20,12);
-    dz = FT_PLACEMENT_LONG(current*20,20)-FT_PLACEMENT_LONG(nearest*20,20);
+    dx = PLACEMENTS[current].x-PLACEMENTS[nearest].x;
+    dz = PLACEMENTS[current].z-PLACEMENTS[nearest].z;
     /* The observed FPU operand order is -atan2(X difference,Z difference). */
     heading = -ft_atan2((double)dx,(double)dz);
     if (heading < FT_ZERO)
@@ -1077,8 +1079,9 @@ int32_t ft_track_build_track_surface_geometry(void)
 }
 #undef FT_BYTE_PTR
 #undef FT_PLACEMENT_BASE
+#undef PLACEMENTS
+#undef PLACEMENT_AT
 #undef FT_PLACEMENT_COUNT
-#undef FT_PLACEMENT_LONG
 #undef FT_MESH_LONG
 #undef FT_ZERO
 #undef FT_TWO_PI

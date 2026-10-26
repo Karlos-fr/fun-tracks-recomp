@@ -184,8 +184,6 @@ extern uint32_t g_sim_car_mesh_buffers[22000];
 
 #define FT_UPDATE_CAR_PHYSICS_STATE_RECORD_LONG(ptr, off) (*(int32_t *)(void *)((unsigned char *)(ptr) + (off)))
 
-#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(base,off) (*(int32_t *)(void *)((unsigned char *)(base)+(off)))
-
 #define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_CAR ((FtSimCar *)(((uint8_t *)g_car_state_base) + car_offset))
 
 #define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_BODY ((FtAnimatedObjectTransform *)((unsigned char *)(uintptr_t)g_car_world_object_base + object_offset))
@@ -197,8 +195,6 @@ extern uint32_t g_sim_car_mesh_buffers[22000];
 #define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_SHADOW ((FtAnimatedObjectTransform *)((unsigned char *)(uintptr_t)g_race_car_object_transforms + object_offset))
 
 #define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_NAME ((FtAnimatedObjectTransform *)((unsigned char *)(uintptr_t)g_race_car_name_objects + object_offset))
-
-#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_POINT_COUNTS ((int32_t *)(uintptr_t)g_sim_car_mesh_point_table)
 
 #define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_POINT_TABLE (g_ghost_wheel_mesh_table_anchor)
 
