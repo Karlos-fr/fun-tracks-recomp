@@ -51,7 +51,6 @@ set(FT_LEGACY_GAME_SOURCES
     game/application/race_session_state.c
     game/application/race_session.c
     game/simulation/observed_car_selection.c
-    game/ui/car_coordinate_debug_overlay.c
     game/application/update_frame_and_race_timers.c
     game/application/process_race_frame_input_and_state.c
     game/application/update_race_cars.c
@@ -159,11 +158,11 @@ set(FT_LEGACY_GAME_SOURCES
     game/renderer/renderer_bucket_flush.c
     game/renderer/empty_render_submission.c
     game/application/directplay_player_enumeration.c
-    game/input/registered_resource_registry_init.c
+    platform/engine/registered_resource_registry_init.c
     game/renderer/byte_band_lookup.c
     game/simulation/eligible_car_race_times.c
     game/renderer/renderer_registry.c
-    game/input/registered_resource_slots.c
+    platform/engine/registered_resource_slots.c
     game/renderer/font_shutdown.c
     game/data/global_data_links.c
     game/data/unresolved_absolute_tables.c

@@ -9,10 +9,6 @@
 #include "game/ui/pause_menu_overlay.h"
 
 
-/* Pause menu texts: per language, CONTINUE, RESTART, QUIT, CD TRACK,
- * RETRY, DEFAULT and RANDOM in 30-byte cells; the code indexes the language
- * row (210 bytes) from each column name. The column names are interior
- * names of this table (resolved at link time). */
 
 
 /** Mode de jeu de la course, copié de g_settings_race.game_mode au chargement : 0 championnat,

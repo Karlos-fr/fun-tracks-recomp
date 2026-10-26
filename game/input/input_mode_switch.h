@@ -1,3 +1,7 @@
+/**
+ * @file input_mode_switch.h
+ * @brief Déclarations communes des actions des entrées de menu (dossier game/input).
+ */
 #ifndef FUNTRACKS_INPUT_MODE_SWITCH_H
 #define FUNTRACKS_INPUT_MODE_SWITCH_H
 
@@ -18,9 +22,9 @@
 #include "game/application/menu_network_session.h"
 #include "game/data/absolute_symbols.h"
 
-/* Shared declarations of set_input_counter_and_rate_a_on_code6.c and
- * reset_menu_input_and_selection_state.c (0x00404590-0x00404A3E): ABI
- * declarations and external storage; no globals are defined here. */
+/* Déclarations communes de set_input_counter_and_rate_a_on_code6.c et de
+ * reset_menu_input_and_selection_state.c (0x00404590-0x00404A3E) ; aucune donnée n'est
+ * définie ici. */
 #if defined(_MSC_VER)
 #define FT_STDCALL __stdcall
 #elif defined(__i386__)
@@ -33,12 +37,12 @@
 
 
 
+/** Vue d'une page de menu réduite à son entrée choisie (mot +0x14). */
 typedef struct FtOptionRecord {
     unsigned char reserved[0x14];
     int value;
 } FtOptionRecord;
 
 
-/* Command handlers; the first argument is ignored by the byte-code handlers. */
 
 #endif

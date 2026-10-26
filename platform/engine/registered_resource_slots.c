@@ -1,7 +1,11 @@
 #include "platform/engine/memory_resource_management.h"
-#include "game/input/registered_resource_slots.h"
+#include "platform/engine/registered_resource_slots.h"
 
-/* Established data owner; routine bodies are in memory_resource_management.c. */
+/**
+ * @file registered_resource_slots.c
+ * @brief Emplacements du registre des ressources mémoire ; les routines sont dans
+ * memory_resource_management.c.
+ */
 
 /* Origine : 0x00510BF0 g_FtRegisteredMemoryResourceName. */
 const char *g_sys_registered_memory_resource_name[200];

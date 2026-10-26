@@ -7,8 +7,8 @@
 #include "platform/engine/application_diagnostics.h"
 #include "render/software/graphics_dispatch.h"
 #include "platform/engine/directinput_backend.h"
-#include "game/input/registered_resource_registry_init.h"
-#include "game/input/registered_resource_slots.h"
+#include "platform/engine/registered_resource_registry_init.h"
+#include "platform/engine/registered_resource_slots.h"
 #include "game/renderer/font_shutdown.h"
 
 /* Origine : 0x005C5470 g_FtMemoryArenaTable. */

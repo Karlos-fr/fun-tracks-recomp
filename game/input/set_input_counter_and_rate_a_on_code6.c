@@ -1,16 +1,15 @@
-/*
- * Input counter and rate A reset on code 6 (0x00404590-0x004045BA).
+/**
+ * @file set_input_counter_and_rate_a_on_code6.c
+ * @brief Action « Quitter » du menu principal (0x00404590-0x004045BA).
  *
- * Original file proven by its constant pool, 0x00479178 (0.01): the next file
- * keeps its own copy of 0.01 at 0x00479180.
- * Compiler profile: MSVC 4.2 /O2 /G5.
+ * Fichier d'origine établi par sa réserve de constantes, 0x00479178 (0,01) : le fichier
+ * suivant garde sa propre copie de 0,01 en 0x00479180. Profil du compilateur : MSVC 4.2
+ * /O2 /G5.
  */
 
 #include "game/application/record_bank_storage.h"
 #include "game/data/absolute_symbols.h"
 #include "game/input/set_input_counter_and_rate_a_on_code6.h"
-
-/* Double view of input rate A (low dword symbol at 0x004BE8C0). */
 
 /* Origine : 0x00404590 SetInputCounterAndRateAOnCode6. */
 void ft_sys_set_input_counter_and_rate_a_on_code6(int32_t unused, unsigned char code)

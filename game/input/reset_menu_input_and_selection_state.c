@@ -1,10 +1,11 @@
-/*
- * Input mode switch handlers and menu input reset (0x004045C0-0x00404A3E).
+/**
+ * @file reset_menu_input_and_selection_state.c
+ * @brief Actions des entrées de menu et report des choix des menus dans les réglages
+ * (0x004045C0-0x00404A3E).
  *
- * Original file proven by its constant pool, 0x00479180 (0.01), a value the
- * preceding file keeps in its own copy. 004045F0-004047E0 use no constant and
- * stay with 004045C0.
- * Compiler profile: MSVC 4.2 /O2 /G5.
+ * Fichier d'origine établi par sa réserve de constantes, 0x00479180 (0,01), valeur dont le
+ * fichier précédent garde sa propre copie. 004045F0 à 004047E0 n'emploient aucune constante
+ * et restent avec 004045C0. Profil du compilateur : MSVC 4.2 /O2 /G5.
  */
 
 #include "game/application/record_bank_storage.h"
@@ -16,12 +17,10 @@
 #include "game/application/menu_text_tables.h"
 #include "platform/engine/directplay_session_shutdown.h"
 
-/* Persistent input configuration fields (unaligned DWORDs in the bank). */
+/* Champs de la session réseau des menus. */
 #define FT_DIRECTPLAY_MODE_SELECTION g_menu_pending_network_role_selection
 #define FT_SESSION_SELECTION_STATE_ADDRESS ((uint8_t *)&g_menu_network_session)
 #define FT_DIRECTPLAY_LIST_REFRESH_FLAG g_menu_network_session.sync_stage
-/* Double view of input rate B (low dword symbol at 0x004BE8A0). */
-
 /* Origine : 0x004045C0 SetInputCounterAndRateBOnCode6. */
 void ft_sys_set_input_counter_and_rate_b_on_code6(int32_t unused, unsigned char code)
 {
@@ -37,10 +36,7 @@ void ft_sys_set_input_counter_and_rate_b_on_code6(int32_t unused, unsigned char 
  * Code 6 (entrée « Jeu en réseau ») : ferme la session réseau, laisse le joueur en choisir une,
  * puis prépare la page du réseau ou revient au menu.
  *
- * Parameters:
- *   unused: ignored first caller argument.
- *   code: command byte; only value 6 runs the reinitialization sequence.
- * Returns: nothing.
+ * Paramètres : unused est ignoré ; seul le code 6 lance la séquence.
  */
 void ft_sys_reinitialize_runtime_subsystems_for_mode_change(
     int32_t unused,

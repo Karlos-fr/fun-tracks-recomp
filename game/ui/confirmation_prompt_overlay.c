@@ -1,4 +1,8 @@
-/* Storage retained at its existing owner; routines are in race_presentation.c. */
+/**
+ * @file confirmation_prompt_overlay.c
+ * @brief Question oui/non affichée par-dessus la course ; les routines sont dans
+ * race_presentation.c.
+ */
 #include "game/application/race_presentation.h"
 #include "game/ui/confirmation_prompt_overlay.h"
 
