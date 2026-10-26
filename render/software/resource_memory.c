@@ -7,6 +7,7 @@
  * Ses routines partagent des constantes que seul un fichier peut tenir (0x0047AEF8, 0x0047AF04...).
  */
 #include "render/software/resource_memory.h"
+#include "platform/ft_math.h"
 #include <math.h>
 #include <string.h>
 #include <stdlib.h>
@@ -165,7 +166,7 @@ void ft_render_initialize_packed_angle_sine_table(void)
     for (index = 0; index < 4096; ++index) {
         angle = index / 4096.0;
         angle = angle * 6.283192;
-        g_render_packed_angle_sine_table[index] = (int32_t)(sin(angle) * 2147418112.0);
+        g_render_packed_angle_sine_table[index] = (int32_t)(ft_sin(angle) * 2147418112.0);
     }
 }
 

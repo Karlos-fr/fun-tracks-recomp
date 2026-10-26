@@ -38,7 +38,7 @@ typedef struct FtLftFontSlot {
     int16_t glyph_widths[FT_LFT_FONT_GLYPH_COUNT];      /**< +0x480 */
 } FtLftFontSlot;
 
-typedef char FtLftFontSlotSizeCheck[sizeof(FtLftFontSlot) == FT_LFT_FONT_SLOT_SIZE ? 1 : -1];
+FT_LAYOUT32_CHECK(FtLftFontSlotSizeCheck, sizeof(FtLftFontSlot) == FT_LFT_FONT_SLOT_SIZE);
 
 
 

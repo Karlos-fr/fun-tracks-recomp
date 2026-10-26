@@ -168,10 +168,8 @@ uint8_t *g_frame_buffer;
 char g_graphics_error_buffer_anchor[256];
 
 /* Origine : 0x005C80B0 g_FtLftFontSlotLoadedByOffset5C80B0. */
-/* Thirty 1600-byte font slots form one contiguous arena. */
-/** Arène des polices LFT : trente emplacements de 1 600 octets, lus par lft_font.c au travers de
- *  ses vues. */
-int32_t g_render_lft_font_slots[13093];
+/** Les trente emplacements des polices LFT (1 600 octets chacun en 32 bits). */
+FtLftFontSlot g_render_lft_font_slots[FT_LFT_FONT_SLOT_COUNT];
 
 
 

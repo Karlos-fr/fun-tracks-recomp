@@ -6,6 +6,7 @@
  * Limite : -0,5 répété avec update_car_physics_state (avant).
  */
 #include "game/simulation/update_car_and_wheel_objects.h"
+#include "platform/ft_math.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -45,9 +46,9 @@ void ft_sim_update_car_and_wheel_objects(int32_t car_index)
     double rotated_z;
     int car_offset;
 
-    car_offset = 18508 * car_index;
+    car_offset = (int32_t)sizeof(FtSimCar) * car_index;
     car = FT_UPDATE_CAR_AND_WHEEL_OBJECTS_CAR;
-    object_offset = car_index * 32;
+    object_offset = car_index * (int32_t)sizeof(FtAnimatedObjectTransform);
     height = car->position_y - car->ground_height;
     FT_UPDATE_CAR_AND_WHEEL_OBJECTS_BODY->position_x = (int32_t)(FT_UPDATE_CAR_AND_WHEEL_OBJECTS_CAR->position_x);
     FT_UPDATE_CAR_AND_WHEEL_OBJECTS_BODY->position_y = (int32_t)(FT_UPDATE_CAR_AND_WHEEL_OBJECTS_CAR->position_y);
@@ -64,8 +65,8 @@ void ft_sim_update_car_and_wheel_objects(int32_t car_index)
     }
 
     car = FT_UPDATE_CAR_AND_WHEEL_OBJECTS_CAR;
-    angle_cos = cos(car->steering_angle_deg*0.017453292519943334);
-    angle_sin = sin(car->steering_angle_deg*0.017453292519943334);
+    angle_cos = ft_cos(car->steering_angle_deg*0.017453292519943334);
+    angle_sin = ft_sin(car->steering_angle_deg*0.017453292519943334);
     if (car->flattened_frames == 0) {
         point_index = 0;
         if (FT_UPDATE_CAR_AND_WHEEL_OBJECTS_POINT_COUNTS[FT_SIM_PARTICIPANT(car_index)->vehicle_model*12+0] > 0) {
@@ -130,7 +131,7 @@ void ft_sim_update_car_and_wheel_objects(int32_t car_index)
         } while (list_index < 4);
     }
 
-    wheel_offset = car_index*128;
+    wheel_offset = car_index * 4 * (int32_t)sizeof(FtAnimatedObjectTransform);
     wheels_remaining = 4;
     do {
         FT_UPDATE_CAR_AND_WHEEL_OBJECTS_WHEEL->position_x = (int32_t)(FT_UPDATE_CAR_AND_WHEEL_OBJECTS_CAR->position_x);
@@ -142,7 +143,7 @@ void ft_sim_update_car_and_wheel_objects(int32_t car_index)
         if (ft_scene_move_world_object(FT_UPDATE_CAR_AND_WHEEL_OBJECTS_WHEEL) != 0) {
             ft_diag_debug_log("FEL VID LI_MOVEOBJECT HANDLE WHEEL\n");
         }
-        wheel_offset += 32;
+        wheel_offset += (int32_t)sizeof(FtAnimatedObjectTransform);
         wheels_remaining--;
     } while (wheels_remaining != 0);
     if (FT_SIM_PARTICIPANT(car_index)->vehicle_model == 7 && FT_UPDATE_CAR_AND_WHEEL_OBJECTS_MOVE_DISABLED == 0) {

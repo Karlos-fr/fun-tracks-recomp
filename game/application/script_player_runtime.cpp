@@ -16,6 +16,7 @@ extern "C" {
 #include "game/application/li03_record_table.h"
 #include "game/application/race_session_loading.h"
 #include "game/application/script_player_initialization.h"
+#include "render/ft_render_primitives.h"
 #include "game/application/script_player_memory.h"
 #include "game/application/script_player_runtime.h"
 #include "game/application/update_script_player_object_transforms.h"
@@ -103,15 +104,17 @@ int32_t ft_app_initialize_script_player_from_li_chunks(
         } while (ft_li_chunk_tag(chunk) != FT_LI_CHUNK_END);
     }
 
+    /* Recomp (étape 8.6) : adresses et commandes portent des pointeurs, deux fois plus longs en
+     * 64 bits ; les tailles d'origine sont multipliées d'autant. */
     g_app_li00_quarter_scratch_buffer = (void **)ft_platform_allocate_named_memory_arena_block(
         g_script_player_memory_arena_index,
-        (uint32_t)(g_app_max_sixfold_li00_chunk_size / 4));
+        (uint32_t)(g_app_max_sixfold_li00_chunk_size / 4 * (sizeof(void *) / 4)));
     if (g_app_li00_quarter_scratch_buffer == 0) {
         return -1;
     }
     g_app_li00_scratch_buffer = (uint32_t *)ft_platform_allocate_named_memory_arena_block(
         g_script_player_memory_arena_index,
-        (uint32_t)g_app_max_sixfold_li00_chunk_size);
+        (uint32_t)(g_app_max_sixfold_li00_chunk_size * (sizeof(void *) / 4)));
     if (g_app_li00_scratch_buffer == 0) {
         return -1;
     }
@@ -291,6 +294,27 @@ int32_t ft_app_load_li03_record_table(
 }
 
 
+/** Sprite d'une page de menu : commande de type 7 suivie de sa matrice (échelle a, 0, 0, b). */
+struct FtMenuSpriteCommand {
+    FtRenderCommandSpriteQuad command;
+    int32_t matrix[4];
+};
+
+/** Prochaine commande, alignée pour ses pointeurs (sans effet en 32 bits). */
+static uint32_t *align_command(uint32_t *output)
+{
+    uintptr_t misalignment = (uintptr_t)output % sizeof(void *);
+
+    return misalignment == 0 ? output : (uint32_t *)(void *)((uint8_t *)output + (sizeof(void *) - misalignment));
+}
+
+/** Point de la page, déjà multiplié par 16 (g_app_li01_scratch_buffer). */
+static void set_point(FtRenderScreenVertex *vertex, int32_t index)
+{
+    vertex->x_fixed8 = g_app_li01_scratch_buffer[index * 2];
+    vertex->y_fixed8 = g_app_li01_scratch_buffer[index * 2 + 1];
+}
+
 /* Origine : 0x00410380 BuildSoftwareRenderCommandStreamByIndex. */
 /** Décode les octets de commande LI00 numéro
  *  command_index en liste de commandes de rendu
@@ -328,23 +352,27 @@ void **ft_app_build_software_render_command_stream_by_index(int32_t command_inde
         case 7:
             if (count > 0) {
                 do {
-                    *addresses++ = output;
-                    output[0] = opcode;
-                    output[1] = FT_RASTER_WORD(&g_app_li03_record_table[ft_li_i16_at(input)]);
+                    FtMenuSpriteCommand *sprite = (FtMenuSpriteCommand *)(void *)align_command(output);
+
+                    *addresses++ = sprite;
+                    sprite->command.type = (uint32_t)opcode;
+                    /* FtLi03Record a la disposition de FtRenderSpriteQuadSource. */
+                    sprite->command.source =
+                        (const FtRenderSpriteQuadSource *)(const void *)&g_app_li03_record_table[ft_li_i16_at(input)];
                     input += 2;
-                    output[2] = FT_RASTER_WORD(output + 5);
+                    sprite->command.matrix = sprite->matrix;
                     value = (uint32_t)ft_le_u16_at(input, 0) * 256;
-                    output[5] = value;
+                    sprite->matrix[0] = (int32_t)value;
                     input += 2;
-                    output[6] = 0;
-                    output[7] = 0;
-                    output[8] = (uint32_t)ft_le_u16_at(input, 0) * 256;
+                    sprite->matrix[1] = 0;
+                    sprite->matrix[2] = 0;
+                    sprite->matrix[3] = (int32_t)((uint32_t)ft_le_u16_at(input, 0) * 256);
                     input += 2;
                     index = ft_li_i16_at(input);
                     input += 2;
-                    output[3] = (uint32_t)g_app_li01_scratch_buffer[index * 2];
-                    output[4] = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
-                    output += 9;
+                    sprite->command.center_x_fixed8 = g_app_li01_scratch_buffer[index * 2];
+                    sprite->command.center_y_fixed8 = g_app_li01_scratch_buffer[index * 2 + 1];
+                    output = (uint32_t *)(void *)(sprite + 1);
                 } while (--count != 0);
             }
             break;
@@ -399,71 +427,68 @@ void **ft_app_build_software_render_command_stream_by_index(int32_t command_inde
         case 17:
             if (count > 0) {
                 do {
-                    *addresses++ = output;
-                    *output++ = opcode;
+                    FtRenderCommandTexturedTriangle *triangle =
+                        (FtRenderCommandTexturedTriangle *)(void *)align_command(output);
+
+                    *addresses++ = triangle;
+                    triangle->type = (uint32_t)opcode;
+                    set_point(&triangle->vertices[0], ft_li_i16_at(input));
+                    input += 2;
+                    set_point(&triangle->vertices[1], ft_li_i16_at(input));
+                    input += 2;
+                    set_point(&triangle->vertices[2], ft_li_i16_at(input));
+                    input += 2;
                     index = ft_li_i16_at(input);
                     input += 2;
-                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
-                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
-                    index = ft_li_i16_at(input);
-                    input += 2;
-                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
-                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
-                    index = ft_li_i16_at(input);
-                    input += 2;
-                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
-                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
-                    index = ft_li_i16_at(input);
-                    input += 2;
-                    *output++ = FT_RASTER_WORD(&g_app_li02_record_table[index]);
-                    *output++ = FT_RASTER_WORD(g_app_li02_record_table[index].lookup_value_18);
+                    /* FtLi02Record commence par les six coordonnées de texture. */
+                    triangle->texture_coordinates =
+                        (const FtRenderTextureCoordinates *)(const void *)&g_app_li02_record_table[index];
+                    triangle->texture_page = g_app_li02_record_table[index].lookup_value_18;
+                    output = (uint32_t *)(void *)(triangle + 1);
                 } while (--count != 0);
             }
             break;
         case 18:
             if (count > 0) {
                 do {
-                    *addresses++ = output;
-                    *output++ = opcode;
+                    FtRenderCommandBlendedTriangle *triangle =
+                        (FtRenderCommandBlendedTriangle *)(void *)align_command(output);
+
+                    *addresses++ = triangle;
+                    triangle->type = (uint32_t)opcode;
+                    set_point(&triangle->vertices[0], ft_li_i16_at(input));
+                    input += 2;
+                    set_point(&triangle->vertices[1], ft_li_i16_at(input));
+                    input += 2;
+                    set_point(&triangle->vertices[2], ft_li_i16_at(input));
+                    input += 2;
                     index = ft_li_i16_at(input);
                     input += 2;
-                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
-                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
-                    index = ft_li_i16_at(input);
-                    input += 2;
-                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
-                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
-                    index = ft_li_i16_at(input);
-                    input += 2;
-                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
-                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
-                    index = ft_li_i16_at(input);
-                    input += 2;
-                    *output++ = FT_RASTER_WORD(&g_app_li02_record_table[index]);
-                    *output++ = FT_RASTER_WORD(g_app_li02_record_table[index].lookup_value_18);
-                    *output++ = FT_RASTER_WORD(g_app_li03_secondary_lookup_table[*input++]);
+                    triangle->texture_coordinates =
+                        (const FtRenderTextureCoordinates *)(const void *)&g_app_li02_record_table[index];
+                    triangle->texture_page = g_app_li02_record_table[index].lookup_value_18;
+                    triangle->blend_table = g_app_li03_secondary_lookup_table[*input++];
+                    output = (uint32_t *)(void *)(triangle + 1);
                 } while (--count != 0);
             }
             break;
         case 19:
             if (count > 0) {
                 do {
-                    *addresses++ = output;
-                    *output++ = opcode;
-                    index = ft_li_i16_at(input);
+                    FtRenderCommandTintTriangle *triangle =
+                        (FtRenderCommandTintTriangle *)(void *)align_command(output);
+
+                    *addresses++ = triangle;
+                    triangle->type = (uint32_t)opcode;
+                    set_point(&triangle->vertices[0], ft_li_i16_at(input));
                     input += 2;
-                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
-                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
-                    index = ft_li_i16_at(input);
+                    set_point(&triangle->vertices[1], ft_li_i16_at(input));
                     input += 2;
-                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
-                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
-                    index = ft_li_i16_at(input);
+                    set_point(&triangle->vertices[2], ft_li_i16_at(input));
                     input += 2;
-                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
-                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
-                    *output++ = *input++;
-                    *output++ = FT_RASTER_WORD(g_app_li03_secondary_lookup_table[*input++]);
+                    triangle->tint_row = *input++;
+                    triangle->tint_table = g_app_li03_secondary_lookup_table[*input++];
+                    output = (uint32_t *)(void *)(triangle + 1);
                 } while (--count != 0);
             }
             break;

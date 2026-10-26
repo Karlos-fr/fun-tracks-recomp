@@ -7,8 +7,9 @@
 #   noms         tools/check_names.ps1
 #   documentation tools/check_docs.ps1 (game/, render/, platform/)
 #   fichiers     lecture des fichiers du jeu identique en 32 et en 64 bits (check_asset_reading.ps1)
-#   harnais      chaque scénario ayant une référence (tests/harness/baselines) rejoué et comparé, si le
-#                dossier du jeu est donné par -GameDir ou la variable FT_GAME_DIR
+#   harnais      chaque scénario ayant une référence (tests/harness/baselines) rejoué par le jeu 32 bits
+#                puis par le jeu 64 bits et comparé (les deux calculent au bit près la même chose), si
+#                le dossier du jeu est donné par -GameDir ou la variable FT_GAME_DIR
 # Le build Linux du cœur tourne sur GitHub Actions (.github/workflows/linux-core.yml).
 # Code de sortie : 0 si tout passe, 1 sinon.
 param([string]$GameDir = $env:FT_GAME_DIR)
@@ -50,14 +51,22 @@ if ($GameDir -and (Test-Path $GameDir) -and (Test-Path $exe)) {
     $env:PYTHONIOENCODING = 'utf-8'
     [Console]::OutputEncoding = [Text.Encoding]::UTF8
     $harness = Join-Path $root 'tests/harness'
-    foreach ($baseline in Get-ChildItem (Join-Path $harness 'baselines') -Filter *.txt) {
-        $name = $baseline.BaseName
-        Write-Output "  $name"
-        python (Join-Path $harness 'run_scenario.py') (Join-Path $harness "scenarios/$name.txt") `
-            --game $GameDir --output (Join-Path $root "build/harness/$name") `
-            --recomp (Join-Path $root 'build/windows-x86/Release/fun_tracks_legacy.exe') `
-            --baseline $baseline.FullName | Select-Object -Last 1 | ForEach-Object { "    $_" }
-        if ($LASTEXITCODE -ne 0) { $failed += "harnais $name" }
+    foreach ($build in 'windows-x86', 'windows-x64') {
+        $legacy = Join-Path $root "build/$build/Release/fun_tracks_legacy.exe"
+        if (-not (Test-Path $legacy)) {
+            Write-Output "  $build : jeu absent"
+            $failed += "harnais $build"
+            continue
+        }
+        foreach ($baseline in Get-ChildItem (Join-Path $harness 'baselines') -Filter *.txt) {
+            $name = $baseline.BaseName
+            Write-Output "  $build $name"
+            python (Join-Path $harness 'run_scenario.py') (Join-Path $harness "scenarios/$name.txt") `
+                --game $GameDir --output (Join-Path $root "build/harness-$build/$name") `
+                --recomp $legacy `
+                --baseline $baseline.FullName | Select-Object -Last 1 | ForEach-Object { "    $_" }
+            if ($LASTEXITCODE -ne 0) { $failed += "harnais $build $name" }
+        }
     }
 } else {
     Write-Output '  ignoré : dossier du jeu absent (-GameDir ou FT_GAME_DIR)'

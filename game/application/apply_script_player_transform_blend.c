@@ -7,6 +7,7 @@
  * son 0,0 se répète dans le fichier suivant, en 0x00479328.
  */
 #include "game/application/apply_script_player_transform_blend.h"
+#include "platform/ft_math.h"
 
 /*
  * Impulsion de choc entre deux voitures au point de contact (vitesses et rotation).
@@ -56,11 +57,11 @@ int32_t ft_app_apply_car_pair_contact_impulse(
     if (delta_z == 0.0 && delta_x == 0.0) {
         first_angle = 0.0;
     } else {
-        first_angle = atan2(delta_z, delta_x);
+        first_angle = ft_atan2(delta_z, delta_x);
     }
     first_distance = sqrt(delta_x * delta_x + delta_z * delta_z);
-    blend_cos = cos(blend_angle);
-    blend_sin = sin(blend_angle);
+    blend_cos = ft_cos(blend_angle);
+    blend_sin = ft_sin(blend_angle);
     first_gate = ft_sim_compare_double_to_zero(delta_z * blend_cos - delta_x * blend_sin);
 
     delta_x = target_x - second_record->position_x;
@@ -68,19 +69,19 @@ int32_t ft_app_apply_car_pair_contact_impulse(
     if (delta_z == 0.0 && delta_x == 0.0) {
         second_angle = 0.0;
     } else {
-        second_angle = atan2(delta_z, delta_x);
+        second_angle = ft_atan2(delta_z, delta_x);
     }
     second_distance = sqrt(delta_x * delta_x + delta_z * delta_z);
-    first_sin = sin(first_angle);
+    first_sin = ft_sin(first_angle);
     projected_first_x = first_record->velocity_x -
         first_record->angular_velocity * first_distance * first_sin;
-    first_cos = cos(first_angle);
+    first_cos = ft_cos(first_angle);
     projected_first_z = (first_record->angular_velocity * first_distance) * first_cos +
         first_record->velocity_z;
-    delta_z = sin(second_angle);
+    delta_z = ft_sin(second_angle);
     projected_second_x = second_record->velocity_x -
         delta_z * second_record->angular_velocity * second_distance;
-    second_cos = cos(second_angle);
+    second_cos = ft_cos(second_angle);
     projected_second_z = second_cos * second_record->angular_velocity * second_distance +
         second_record->velocity_z;
     impulse = (projected_first_x - projected_second_x) * blend_sin;
@@ -92,11 +93,11 @@ int32_t ft_app_apply_car_pair_contact_impulse(
         (blend_sin * projected_first_x - blend_cos * projected_first_z);
     first_record->contact_impulse = fabs(impulse);
     second_record->contact_impulse = first_record->contact_impulse;
-    first_correction = cos(blend_angle - first_angle) / first_record->inertia *
+    first_correction = ft_cos(blend_angle - first_angle) / first_record->inertia *
         first_record->mass;
     first_correction *= first_distance;
     first_correction *= 2.0;
-    second_correction = cos(blend_angle - second_angle) / second_record->inertia *
+    second_correction = ft_cos(blend_angle - second_angle) / second_record->inertia *
         second_record->mass;
     second_correction *= second_distance;
     second_correction *= 2.0;

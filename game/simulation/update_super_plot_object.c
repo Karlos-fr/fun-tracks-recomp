@@ -491,7 +491,7 @@ void ft_sim_update_dynamic_world_object_type3(FtType3WorldObjectPartial *object_
                     ((FtSimCar *)(void *)other)->is_recovering_fall == 0 && ((FtSimCar *)(void *)other)->is_recovering_crash == 0 && ((FtSimCar *)(void *)other)->is_recovering_drowned == 0)
                     blocked = 1;
             }
-            other += 18508;
+            other += (int32_t)sizeof(FtSimCar);
             i++;
         }
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index);

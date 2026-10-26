@@ -8,6 +8,7 @@
  * son 0,0 (0x00479970) est une seconde copie après celle du fichier précédent (0x004798A0).
  */
 #include "game/simulation/car_physics_initialization.h"
+#include "platform/ft_math.h"
 #include "game/renderer/race_panel_sprites.h"
 #include "game/data/global_data_links.h"
 #include "game/application/game_lifecycle_graphics.h"
@@ -95,7 +96,7 @@ void ft_sim_initialize_car_cameras(void)
             FT_AUXILIARY_AT(auxiliary_offset).chase_x =
                 (double)FT_AUXILIARY_AT(auxiliary_offset)
                     .distance *
-                    cos(FT_AUXILIARY_AT(auxiliary_offset).yaw_rad) *
+                    ft_cos(FT_AUXILIARY_AT(auxiliary_offset).yaw_rad) *
                     FT_PROJECTION_SCALE +
                 FT_CAR_AT(car_state_offset).position_x;
             FT_AUXILIARY_AT(auxiliary_offset).chase_y =
@@ -103,7 +104,7 @@ void ft_sim_initialize_car_cameras(void)
             FT_AUXILIARY_AT(auxiliary_offset).chase_z =
                 (double)FT_AUXILIARY_AT(auxiliary_offset)
                     .distance *
-                    sin(FT_AUXILIARY_AT(auxiliary_offset).yaw_rad) *
+                    ft_sin(FT_AUXILIARY_AT(auxiliary_offset).yaw_rad) *
                     FT_PROJECTION_SCALE +
                 FT_CAR_AT(car_state_offset).position_z;
             FT_AUXILIARY_AT(auxiliary_offset).target_yaw_rad =

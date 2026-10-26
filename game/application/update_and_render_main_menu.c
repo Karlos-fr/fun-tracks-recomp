@@ -3,6 +3,7 @@
  * @brief Image du menu principal et dessin des ressources de rendu (0x00409F90-0x0040B6E2).
  */
 #include "game/application/update_and_render_main_menu.h"
+#include "platform/ft_math.h"
 #include "game/renderer/display_menu_runtime.h"
 #include "game/application/menu_object_records.h"
 #include "game/application/multiplayer_sync.h"
@@ -174,7 +175,7 @@ static void draw_car_carousel(int32_t player)
         return;
     }
 
-    phase_sine = sin((double)g_menu_car_spin_time * 0.00392699081698725);
+    phase_sine = ft_sin((double)g_menu_car_spin_time * 0.00392699081698725);
     if (g_menu_car_carousel_direction < 0) {
         for (index = 0; index < 4; ++index) {
             cars[index] = carousel_car(selected, index - 1);
@@ -233,7 +234,7 @@ static void update_network_session_page(void)
     const char *const *texts = g_menu_texts_by_language.texts[g_menu_language_index];
     const char *track_name = g_menu_track_display_names[g_settings_menu.track_index];
     const FtDisplayDimensions *display = &g_display_dimensions[g_gfx_display_mode_index];
-    FtAppLftFontSlotView *name_font = &((FtAppLftFontSlotView *)(void *)g_render_lft_font_slots)[g_app_system_font_handles[7]];
+    FtLftFontSlot *name_font = &g_render_lft_font_slots[g_app_system_font_handles[7]];
     char formatted_name[52];
     int32_t title_width;
     int32_t label_width;

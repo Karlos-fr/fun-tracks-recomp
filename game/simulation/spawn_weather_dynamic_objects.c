@@ -5,6 +5,7 @@
  * Fichier d'origine : réserve 0x0047A338-0x0047A37F ; ft_sim_process_active_car_effect_set1 répète 1.
  */
 #include "game/simulation/spawn_weather_dynamic_objects.h"
+#include "platform/ft_math.h"
 #include "game/application/race_session_loading.h"
 #include "game/application/update_frame_and_race_timers.h"
 #include "game/application/world_asset_loading.h"
@@ -51,28 +52,28 @@ void ft_sim_spawn_weather_dynamic_objects(void)
         selected_slot = (int32_t)(ft_math_draw_random_unit() * 20.0);
         car = FT_SPAWN_WEATHER_DYNAMIC_OBJECTS_ACTIVE_CAR;
         if (car->weather_saved_surface_codes[0] == 90) {
-            heading_cos = cos(car->heading_rad);
+            heading_cos = ft_cos(car->heading_rad);
             shifted_x = (double)selected_slot + car->body_corner_x[0];
-            heading_sin = sin(car->heading_rad);
+            heading_sin = ft_sin(car->heading_rad);
             world_x = heading_cos * shifted_x - heading_sin * car->body_corner_z[0] + car->position_x;
             world_z = heading_sin * shifted_x + heading_cos * car->body_corner_z[0] + car->position_z;
         }
         if (car->weather_saved_surface_codes[1] == 90) {
             shifted_x = (double)selected_slot + car->body_corner_x[1];
-            world_x = cos(car->heading_rad) * shifted_x - sin(car->heading_rad) * car->body_corner_z[1] + car->position_x;
-            world_z = sin(car->heading_rad) * shifted_x + cos(car->heading_rad) * car->body_corner_z[1] + car->position_z;
+            world_x = ft_cos(car->heading_rad) * shifted_x - ft_sin(car->heading_rad) * car->body_corner_z[1] + car->position_x;
+            world_z = ft_sin(car->heading_rad) * shifted_x + ft_cos(car->heading_rad) * car->body_corner_z[1] + car->position_z;
         }
         if (car->weather_saved_surface_codes[2] == 90) {
-            heading_cos = cos(car->heading_rad);
+            heading_cos = ft_cos(car->heading_rad);
             shifted_x = car->body_corner_x[2] - (double)selected_slot;
-            heading_sin = sin(car->heading_rad);
+            heading_sin = ft_sin(car->heading_rad);
             world_x = heading_cos * shifted_x - heading_sin * car->body_corner_z[2] + car->position_x;
             world_z = heading_sin * shifted_x + heading_cos * car->body_corner_z[2] + car->position_z;
         }
         if (car->weather_saved_surface_codes[3] == 90) {
             shifted_x = car->body_corner_x[3] - (double)selected_slot;
-            world_x = cos(car->heading_rad) * shifted_x - sin(car->heading_rad) * car->body_corner_z[3] + car->position_x;
-            world_z = sin(car->heading_rad) * shifted_x + cos(car->heading_rad) * car->body_corner_z[3] + car->position_z;
+            world_x = ft_cos(car->heading_rad) * shifted_x - ft_sin(car->heading_rad) * car->body_corner_z[3] + car->position_x;
+            world_z = ft_sin(car->heading_rad) * shifted_x + ft_cos(car->heading_rad) * car->body_corner_z[3] + car->position_z;
         }
         emit_count = ((int32_t *)(uintptr_t)g_race_participant_base)
             [g_app_active_race_participant_index * 19 + 1] == 0 ? 2 : 1;
@@ -84,8 +85,8 @@ void ft_sim_spawn_weather_dynamic_objects(void)
                 random_x = ft_math_draw_random_unit() * 2.0 - 1.0;
                 random_z = ft_math_draw_random_unit() * 2.0 - 1.0;
                 car = FT_SPAWN_WEATHER_DYNAMIC_OBJECTS_ACTIVE_CAR;
-                velocity_x = cos(car->heading_rad) * car->speed_kmh * 0.1 + random_x;
-                velocity_z = sin(car->heading_rad) * car->speed_kmh * 0.1 + random_z;
+                velocity_x = ft_cos(car->heading_rad) * car->speed_kmh * 0.1 + random_x;
+                velocity_z = ft_sin(car->heading_rad) * car->speed_kmh * 0.1 + random_z;
                 g_sim_dynamic_effect_request.words[0] = 2;
                 g_sim_dynamic_effect_request.words[1] = command_x;
                 g_sim_dynamic_effect_request.words[2] = (int32_t)(car->position_y * 1024.0);

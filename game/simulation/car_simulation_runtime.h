@@ -156,7 +156,7 @@ extern uint32_t g_sim_car_mesh_buffers[22000];
 
 #define FT_CHANGE_CAR_MESH_FOR_STATE_L(ptr, off) (*(int32_t *)(void *)((unsigned char *)(ptr) + (off)))
 
-#define FT_UPDATE_CAR_MESH_STATE_CAR_STRIDE_35910 0x484c
+#define FT_UPDATE_CAR_MESH_STATE_CAR_STRIDE_35910 (int32_t)sizeof(FtSimCar)
 
 #define FT_UPDATE_CAR_MESH_STATE_PARTICIPANT_STRIDE_35910 0x4c
 
@@ -392,13 +392,13 @@ extern FtActiveCarCurrentCommandPair g_sim_active_car_last_commands;
 #pragma pack(pop)
 /** Tailles d'enregistrement des voitures (FtSimCar, FtSimCarBody, FtSimRaceParticipant). */
 enum FtSimCarRecordStrides {
-    FT_ACTIVE_CAR_DRIVE_RESPONSE_CAR_STATE_STRIDE = 0x484C,
+    FT_ACTIVE_CAR_DRIVE_RESPONSE_CAR_STATE_STRIDE = (int32_t)sizeof(FtSimCar),
     FT_ACTIVE_CAR_DRIVE_RESPONSE_CAR_MOTION_STRIDE = 0x1D0,
     FT_ACTIVE_CAR_DRIVE_RESPONSE_RACE_PARTICIPANT_STRIDE = 0x4C
 };
 /** Dimensions des tables de sons des voitures. */
 enum FtSimCarSoundCounts {
-    FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_CAR_STRIDE = 0x484C,
+    FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_CAR_STRIDE = (int32_t)sizeof(FtSimCar),
     FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_HANDLE_COUNT = 2,
     FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_ROUTE_COUNT = 10,
     FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_REFERENCE_COUNT = 21

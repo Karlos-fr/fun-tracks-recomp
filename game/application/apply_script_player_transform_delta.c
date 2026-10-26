@@ -7,6 +7,7 @@
  * -0,1, 1,0, -0,25, 0,25) ; 0,0 et 2,0 répètent les réserves voisines.
  */
 #include "game/application/apply_script_player_transform_delta.h"
+#include "platform/ft_math.h"
 
 /* Side of a point relative to a direction (sine, cosine). */
 static __inline double compute_delta_side(double x, double z, double sine, double cosine)
@@ -48,17 +49,17 @@ int32_t ft_app_apply_car_barrier_contact_impulse(
     if (delta_z == 0.0 && delta_x == 0.0) {
         target_angle = 0.0;
     } else {
-        target_angle = atan2(delta_z, delta_x);
+        target_angle = ft_atan2(delta_z, delta_x);
     }
     distance = sqrt(delta_x * delta_x + delta_z * delta_z);
-    blend_cos = cos(blend_angle);
-    blend_sin = sin(blend_angle);
+    blend_cos = ft_cos(blend_angle);
+    blend_sin = ft_sin(blend_angle);
     first_gate = ft_sim_compare_double_to_zero(compute_delta_side(delta_x, delta_z, blend_sin, blend_cos));
 
-    target_sin = sin(target_angle);
+    target_sin = ft_sin(target_angle);
     projected_a = record->velocity_x -
         (record->angular_velocity * distance) * target_sin;
-    target_cos = cos(target_angle);
+    target_cos = ft_cos(target_angle);
     projected_b = ((record->angular_velocity * distance) * target_cos +
         record->velocity_z) * blend_cos;
     projected_a *= blend_sin;
@@ -67,7 +68,7 @@ int32_t ft_app_apply_car_barrier_contact_impulse(
     }
 
     impulse = -(projected_a - projected_b);
-    correction = cos(blend_angle - target_angle) / record->inertia *
+    correction = ft_cos(blend_angle - target_angle) / record->inertia *
         record->mass;
     correction *= distance;
     record->contact_impulse = fabs(impulse);

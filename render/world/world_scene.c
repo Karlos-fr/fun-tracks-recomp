@@ -8,12 +8,14 @@
  * 0x0047ADC0-0x0047AEBF garde chaque valeur une fois, dans l'ordre de premier emploi.
  */
 #include <math.h>
+#include "platform/ft_math.h"
 #include "game/data/global_data_links.h"
 #include "render/software/software_render_parameters.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "render/world/world_scene.h"
+#include "render/ft_render_primitives.h"
 #include "render/ft_render_scene.h"
 #include "platform/ft_fs.h"
 #include "game/application/game_lifecycle_graphics.h"
@@ -61,7 +63,7 @@ static int32_t s_depth17_first_offset;
 /* Origine : 0x004CDBC8 g_FtObservedAbsoluteData_004CDBC8. */
 static int32_t s_detail17_bucket;
 /* Origine : 0x004CDBCC g_FtObservedAbsoluteData_004CDBCC. */
-static int32_t s_texel_depth21_vertices;
+static const int32_t *s_texel_depth21_vertices;
 /* Origine : 0x004CDBD0 g_FtObservedAbsoluteData_004CDBD0. */
 static int32_t s_texel_depth17_average_depth;
 /* Origine : 0x004CDBD4 g_FtObservedAbsoluteData_004CDBD4. */
@@ -73,17 +75,17 @@ static int32_t s_texel_depth21_texel_row;
 /* Origine : 0x004CDBE0 g_FtObservedAbsoluteData_004CDBE0. */
 static int32_t s_plain17_third_offset;
 /* Origine : 0x004CDBE4 g_FtObservedAbsoluteData_004CDBE4. */
-static int32_t s_depth17_vertices;
+static const int32_t *s_depth17_vertices;
 /* Origine : 0x004CDBE8 g_FtObservedAbsoluteData_004CDBE8. */
 static int32_t s_view_center_y_fixed8;
 /* Origine : 0x004CDBEC g_FtObservedAbsoluteData_004CDBEC. */
-static int32_t s_texel_depth17_vertices;
+static const int32_t *s_texel_depth17_vertices;
 /* Origine : 0x004CDBF0 g_FtObservedAbsoluteData_004CDBF0. */
 static int32_t s_texel_depth21_third_depth;
 /* Origine : 0x004CDBF4 g_FtObservedAbsoluteData_004CDBF4. */
 static int32_t s_depth17_average_depth;
 /* Origine : 0x004CDC1C g_FtObservedAbsoluteData_004CDC1C. */
-static int32_t s_plain17_vertices;
+static const int32_t *s_plain17_vertices;
 /* Origine : 0x004CDC20 g_FtObservedAbsoluteData_004CDC20. */
 static int32_t s_view_cache_scale_y;
 /* Origine : 0x004CDC24 g_FtObservedAbsoluteData_004CDC24. */
@@ -92,6 +94,16 @@ static int32_t s_view_cache_clip_max_y;
 /* Plans de texture de l'objet courant (table de ft_scene_build_texture_mipmaps) : indices -5 à -1,
  * niveaux de détail ; 0 à 15, blocs interpolés. */
 static uint8_t *const *g_render_current_resource_data;
+
+/* Commandes du rastériseur écrites dans la réserve des seaux (render/ft_render_primitives.h) ; en
+ * 32 bits, leurs octets sont ceux des mots écrits par l'original. */
+#define PERSPECTIVE_PAYLOAD(payload) ((FtRenderCommandPerspectiveTriangle *)(void *)(payload))
+#define BLENDED_PERSPECTIVE_PAYLOAD(payload) ((FtRenderCommandBlendedPerspectiveTriangle *)(void *)(payload))
+#define TEXTURED_PAYLOAD(payload) ((FtRenderCommandTexturedTriangle *)(void *)(payload))
+#define BLENDED_PAYLOAD(payload) ((FtRenderCommandBlendedTriangle *)(void *)(payload))
+/* Coordonnées de texture d'une face du maillage : mots 4 à 9 de sa commande. */
+#define FACE_TEXTURE_COORDINATES(command) ((const FtRenderTextureCoordinates *)(const void *)((command) + 4))
+
 /* Origine : 0x004CDC2C g_FtObservedAbsoluteData_004CDC2C. */
 static int32_t s_texel17_bucket;
 /* Origine : 0x004CDC30 g_FtObservedAbsoluteData_004CDC30. */
@@ -101,7 +113,7 @@ static int32_t s_depth17_clip_extent;
 /* Origine : 0x004CDC38 g_FtObservedAbsoluteData_004CDC38. */
 static int32_t s_texel_depth21_detail_slot;
 /* Origine : 0x004CDC3C g_FtObservedAbsoluteData_004CDC3C. */
-static int32_t s_depth21_vertices;
+static const int32_t *s_depth21_vertices;
 /* Origine : 0x004CDC40 g_FtObservedAbsoluteData_004CDC40. */
 static int32_t s_texel17_second_offset;
 /* Origine : 0x004CDC44 g_FtObservedAbsoluteData_004CDC44. */
@@ -142,7 +154,7 @@ static int32_t s_texel_depth21_world_kind;
 static int32_t s_texel_depth21_second_offset;/* Matrice de rotation 3x3 de la caméra en flottants (mise à l'échelle de la projection pour le tracé des polygones). Origine : 0x004CDCE8 g_FtObservedAbsoluteData_004CDCE8+0x0. */
 static float s_view_rotation[9];
 /* Origine : 0x004CDD0C g_FtObservedAbsoluteData_004CDCE8+0x24. */
-static int32_t s_detail17_vertices;
+static const int32_t *s_detail17_vertices;
 /* Origine : 0x004CDD10 g_FtObservedAbsoluteData_004CDCE8+0x28. */
 static int32_t s_depth21_first_offset;
 /* Origine : 0x004CDD18 g_FtPaletteConversionTable. */
@@ -201,7 +213,7 @@ static int32_t s_texel17_screen_area;
 /* Origine : 0x0050DD74 g_FtObservedAbsoluteData_0050DD70+0x4. */
 static int32_t s_texel_depth17_world_kind;
 /* Origine : 0x0050DD78 g_FtObservedAbsoluteData_0050DD70+0x8. */
-static int32_t s_plain17_payload;
+static void *s_plain17_payload;
 /* Origine : 0x0050DD7C g_FtObservedAbsoluteData_0050DD70+0xc. */
 static int32_t s_texel_depth17_first_offset;
 /* Origine : 0x0050DD80 g_FtObservedAbsoluteData_0050DD70+0x10. */
@@ -229,7 +241,7 @@ static int32_t s_depth17_third_offset;
 /* Origine : 0x0050DDAC g_FtObservedAbsoluteData_0050DD90+0x1c. */
 static int32_t s_depth21_detail_slot;
 /* Origine : 0x0050DDB0 g_FtObservedAbsoluteData_0050DD90+0x20. */
-static int32_t s_detail17_payload;
+static void *s_detail17_payload;
 /* Origine : 0x0050DDB4 g_FtObservedAbsoluteData_0050DD90+0x24. */
 static int32_t s_plain17_bucket;
 /* Origine : 0x0050DDB8 g_FtObservedAbsoluteData_0050DD90+0x28. */
@@ -237,7 +249,7 @@ static int32_t s_texel_depth21_bucket;
 /* Origine : 0x0050DDBC g_FtObservedAbsoluteData_0050DD90+0x2c. */
 static int32_t s_detail17_screen_area;
 /* Origine : 0x0050DDC0 g_FtObservedAbsoluteData_0050DD90+0x30. */
-static int32_t s_texel_depth17_payload;
+static void *s_texel_depth17_payload;
 /* Origine : 0x0050DDC4 g_FtObservedAbsoluteData_0050DD90+0x34. */
 static int32_t s_texel_depth21_third_offset;
 /* Origine : 0x0050DDC8 g_FtObservedAbsoluteData_0050DD90+0x38. */
@@ -245,7 +257,7 @@ static int32_t s_view_translation_x;
 /* Origine : 0x0050DDCC g_FtObservedAbsoluteData_0050DD90+0x3c. */
 static int32_t s_depth21_orientation;
 /* Origine : 0x0050DDD0 g_FtObservedAbsoluteData_0050DD90+0x40. */
-static int32_t s_texel17_payload;
+static void *s_texel17_payload;
 /* Origine : 0x0050DDD8 g_FtObservedAbsoluteData_0050DDD8. */
 static int32_t s_texel_depth17_orientation;
 /* Origine : 0x0050DDDC g_FtRendererCurrentCommandCursor. */
@@ -253,17 +265,17 @@ static int32_t *g_render_current_command_cursor;
 /* Origine : 0x0050DDE0 g_FtObservedAbsoluteData_0050DDE0+0x0. */
 static int32_t s_view_translation_y;
 /* Origine : 0x0050DDE4 g_FtObservedAbsoluteData_0050DDE0+0x4. */
-static int32_t s_texel17_vertices;
+static const int32_t *s_texel17_vertices;
 /* Origine : 0x0050DDE8 g_FtObservedAbsoluteData_0050DDE0+0x8. */
 static float s_depth21_depth_factor;
 /* Origine : 0x0050DDEC g_FtObservedAbsoluteData_0050DDE0+0xc. */
 static int32_t s_texel_depth17_texel_row;
 /* Origine : 0x0050DDF0 g_FtObservedAbsoluteData_0050DDE0+0x10. */
-static int32_t s_depth21_payload;
+static void *s_depth21_payload;
 /* Origine : 0x0050DDF4 g_FtObservedAbsoluteData_0050DDE0+0x14. */
-static int32_t s_texel_depth21_payload;
+static void *s_texel_depth21_payload;
 /* Origine : 0x0050DDF8 g_FtObservedAbsoluteData_0050DDE0+0x18. */
-static int32_t s_depth17_payload;
+static void *s_depth17_payload;
 /* Origine : 0x0050DDFC g_FtObservedAbsoluteData_0050DDE0+0x1c. */
 static int32_t s_view_depth_bias;
 /* Origine : 0x0050DE00 g_FtObservedAbsoluteData_0050DDE0+0x20. */
@@ -382,7 +394,9 @@ FtWorldRendererState *__cdecl ft_scene_initialize_world_memory_pools(void)
     add_memory_region(g_world_dword_pool1000, 4000);
     /* Le même bloc sert ensuite de liste de commandes du rastériseur. */
     g_world_record_pool_base = (void **)g_world_projected_vertices;
-    g_render_command_write_cursor = (uint8_t *)calloc(150000, 4);
+    /* 600 000 octets en 32 bits ; les commandes du rastériseur portent des adresses, deux fois plus
+     * longues en 64 bits. */
+    g_render_command_write_cursor = (uint8_t *)calloc(150000, sizeof(void *));
     g_world_sine_table_base = (float *)calloc(8100, sizeof(float));
     add_memory_region(g_world_sine_table_base, 10800);
     add_owned_allocation(g_world_dword_pool1500);
@@ -426,7 +440,7 @@ FtWorldRendererState *__cdecl ft_scene_initialize_world_memory_pools(void)
     sines = g_world_sine_table_base;
     for (angle = -1800; angle < 6300; angle++) {
         /* Parenthèses nécessaires : 0,1 puis radians, dans cet ordre. */
-        sines[angle + 1800] = (float)sin(0.017453292519943334 * ((double)angle * 0.1));
+        sines[angle + 1800] = (float)ft_sin(0.017453292519943334 * ((double)angle * 0.1));
     }
     g_world_sine_table_offset900 = sines + 900;
     return state;
@@ -1359,7 +1373,7 @@ void ft_scene_convert_indexed_image_with_palette_dither(
                     }
                     ++cursor;
                     ++component;
-                } while ((uint32_t)cursor < (uint32_t)(component_totals + 3));
+                } while (cursor < component_totals + 3);
 
                 component = 0;
                 do {
@@ -1552,7 +1566,7 @@ void ft_scene_convert_indexed_image_with_radius_palette_dither(
                                 + (uint32_t)component];
                         ++cursor;
                         ++component;
-                    } while ((uint32_t)cursor < (uint32_t)(component_totals + 3));
+                    } while (cursor < component_totals + 3);
 
                     component = 0;
                     do {
@@ -1703,19 +1717,19 @@ void ft_scene_load_or_build_palette_conversion_table(void *unused_workspace, con
 
 /* Décalages des vues partielles de l'état de rendu et des objets spatiaux. */
 #if UINTPTR_MAX == 0xFFFFFFFFu
-typedef char FtSceneLayoutCheckLink[offsetof(FtSpatialObject, next_26) == 0x26 ? 1 : -1];
-typedef char FtSceneLayoutCheckRecord[offsetof(FtSpatialObject, object_tag) == 0x1e ? 1 : -1];
-typedef char FtSceneLayoutCheckOwner[offsetof(FtAnimatedObjectTransform, movement_mode) == 0x1c ? 1 : -1];
+FT_LAYOUT32_CHECK(FtSceneLayoutCheckLink, offsetof(FtSpatialObject, next_26) == 0x26);
+FT_LAYOUT32_CHECK(FtSceneLayoutCheckRecord, offsetof(FtSpatialObject, object_tag) == 0x1e);
+FT_LAYOUT32_CHECK(FtSceneLayoutCheckOwner, offsetof(FtAnimatedObjectTransform, movement_mode) == 0x1c);
 #endif
-typedef char FtSceneLayoutCheckDimensions[offsetof(FtWorldRendererState, view_cell_span) == 0xa4 ? 1 : -1];
-typedef char FtSceneLayoutCheckCollect[offsetof(FtWorldRendererSpatialCollectState, nearby_count) == 0x60 ? 1 : -1];
-typedef char FtSceneLayoutCheckView[offsetof(FtWorldRendererViewTransformState, projection_scale_x) == 0x80 ? 1 : -1];
-typedef char FtSceneLayoutCheckViewSpan[offsetof(FtWorldRendererViewTransformState, view_cell_span) == 0xa4 ? 1 : -1];
-typedef char FtSceneLayoutCheckPolygon[offsetof(FtPolygonRendererState, center_x) == 0x9c ? 1 : -1];
-typedef char FtSceneLayoutCheckBatch[offsetof(FtPolygonBatchState, center_y) == 0xa0 ? 1 : -1];
-typedef char FtSceneLayoutCheckOrientation[offsetof(FtOrientationState, target_roll) == 0x7c ? 1 : -1];
-typedef char FtSceneLayoutCheckRotation[offsetof(FtWorldRendererStatePartial, rotation_x_tenths_degrees_18) == 0x18 ? 1 : -1];
-typedef char FtSceneLayoutCheckPayload56[offsetof(FtRendererTrianglePayload56, command_value) == 0x34 ? 1 : -1];
+FT_LAYOUT32_CHECK(FtSceneLayoutCheckDimensions, offsetof(FtWorldRendererState, view_cell_span) == 0xa4);
+FT_LAYOUT32_CHECK(FtSceneLayoutCheckCollect, offsetof(FtWorldRendererSpatialCollectState, nearby_count) == 0x60);
+FT_LAYOUT32_CHECK(FtSceneLayoutCheckView, offsetof(FtWorldRendererViewTransformState, projection_scale_x) == 0x80);
+FT_LAYOUT32_CHECK(FtSceneLayoutCheckViewSpan, offsetof(FtWorldRendererViewTransformState, view_cell_span) == 0xa4);
+FT_LAYOUT32_CHECK(FtSceneLayoutCheckPolygon, offsetof(FtPolygonRendererState, center_x) == 0x9c);
+FT_LAYOUT32_CHECK(FtSceneLayoutCheckBatch, offsetof(FtPolygonBatchState, center_y) == 0xa0);
+FT_LAYOUT32_CHECK(FtSceneLayoutCheckOrientation, offsetof(FtOrientationState, target_roll) == 0x7c);
+FT_LAYOUT32_CHECK(FtSceneLayoutCheckRotation, offsetof(FtWorldRendererStatePartial, rotation_x_tenths_degrees_18) == 0x18);
+FT_LAYOUT32_CHECK(FtSceneLayoutCheckPayload56, offsetof(FtRendererTrianglePayload56, command_value) == 0x34);
 
 /* Origine : 0x005C43E0 g_FtWorldMemoryRegionDescriptors. */
 FtWorldMemoryRegionDescriptor g_world_memory_region_descriptors[500];
@@ -2248,13 +2262,13 @@ int32_t ft_scene_update_orientation_angles(void)
 
     if (dy > 0 && horizontal > 0.0f) {
         state->pitch_tenths = (double)(int32_t)(
-            atan((double)dy / (double)horizontal) *
+            ft_atan((double)dy / (double)horizontal) *
             572.957795130822);
         goto pitch_done;
     }
     if (dy < 0 && horizontal > 0.0f) {
         state->pitch_tenths = (double)(int32_t)(
-            atan((double)horizontal / (double)(-dy)) *
+            ft_atan((double)horizontal / (double)(-dy)) *
             572.957795130822 + 2700.0);
         goto pitch_done;
     }
@@ -2277,25 +2291,25 @@ pitch_done:
 
     if (dx > 0 && dz > 0) {
         state->heading_tenths = (double)(int32_t)(
-            atan((double)dx / (double)dz) *
+            ft_atan((double)dx / (double)dz) *
             572.957795130822);
         goto heading_done;
     }
     if (dz < 0 && dx > 0) {
         state->heading_tenths = (double)(int32_t)(
-            atan((double)(-dz) / (double)dx) *
+            ft_atan((double)(-dz) / (double)dx) *
             572.957795130822 + 900.0);
         goto heading_done;
     }
     if (dx < 0 && dz < 0) {
         state->heading_tenths = (double)(int32_t)(
-            atan((double)dx / (double)dz) *
+            ft_atan((double)dx / (double)dz) *
             572.957795130822 + 1800.0);
         goto heading_done;
     }
     if (dz > 0 && dx < 0) {
         state->heading_tenths = (double)(int32_t)(
-            atan((double)dz / (double)(-dx)) *
+            ft_atan((double)dz / (double)(-dx)) *
             572.957795130822 + 2700.0);
         goto heading_done;
     }
@@ -2498,11 +2512,11 @@ int32_t __cdecl ft_scene_build_world_renderer_view_transform(void)
         span_third=initial_span/3;
         span_factor=(double)span_third;
         half_span=FT_VIEW_SPAN/2;
-        cell_index=(int32_t)(cos(angle)*span_factor);
+        cell_index=(int32_t)(ft_cos(angle)*span_factor);
         cell_index += (((int32_t)state->position_z/256));
         cell_index-=half_span;
         cell_index *= (g_world_spatial_grid_width);
-        cell_index += ((int32_t)(sin(angle)*span_factor));
+        cell_index += ((int32_t)(ft_sin(angle)*span_factor));
         cell_index += ((int32_t)state->position_x/256);
         cell_index -= (half_span);
         cell=g_world_spatial_cell_heads+cell_index;
@@ -2835,17 +2849,17 @@ void __cdecl ft_scene_build_world_renderer_polygon_commands(void)
     pitch=state->angle_x*(-0.0017453292519943333);
     center_x=state->center_x;
     s_view_center_x_fixed8=center_x<<8;
-    cp=cos(pitch);
+    cp=ft_cos(pitch);
     center_y=state->center_y;
     s_view_center_y_fixed8=center_y<<8;
     yaw=state->angle_y*(-0.0017453292519943333);
     /* Capture roll before yaw's trig uses for the measured x87 lifetimes. */
     roll=state->angle_z*(-0.0017453292519943333);
-    cy=cos(yaw);
-    sp=sin(pitch);
-    sy=sin(yaw);
-    cr=(float)cos(roll);
-    sr=sin(roll);
+    cy=ft_cos(yaw);
+    sp=ft_sin(pitch);
+    sy=ft_sin(yaw);
+    cr=(float)ft_cos(roll);
+    sr=ft_sin(roll);
     sp_sy=(float)(sp*sy);
     scale_x=(float)((double)-initial_scale_x * *projection_scale*1024.0);
     scale_y=(float)((double)-state->scale_y*1024.0);
@@ -2957,15 +2971,15 @@ int32_t __cdecl ft_scene_process_world_renderer_polygon_batch(void)
     center_x=state->center_x;
     pitch=state->angle_x*(-0.0017453292519943333);
     s_view_center_x_fixed8=center_x<<8;
-    cp=cos(pitch);
+    cp=ft_cos(pitch);
     s_view_center_y_fixed8=state->center_y<<8;
     yaw=state->angle_y * (-0.0017453292519943333);
-    cy=cos(yaw);
+    cy=ft_cos(yaw);
     roll=state->angle_z*(-0.0017453292519943333);
-    sp=sin(pitch);
-    sy=sin(yaw);
-    cr=(float)cos(roll);
-    sr=sin(roll);
+    sp=ft_sin(pitch);
+    sy=ft_sin(yaw);
+    cr=(float)ft_cos(roll);
+    sr=ft_sin(roll);
     sp_sy=(float)(sp * sy);
     scale_x=(float)((double)-state->scale_x*state->projection_scale*256.0);
     scale_y=(float)((double)-state->scale_y*256.0);
@@ -3342,16 +3356,16 @@ void ft_scene_build_world_renderer_fixed_rotation_matrix_3x3(
     state = FT_WORLD_RENDERER_STATE;
     angle_x = state->rotation_x_tenths_degrees_18 *
         FT_WORLD_RENDERER_ANGLE_SCALE;
-    cosine_x = cos(angle_x);
+    cosine_x = ft_cos(angle_x);
     angle_y = state->rotation_y_tenths_degrees_20 *
         FT_WORLD_RENDERER_ANGLE_SCALE;
-    cosine_y = cos(angle_y);
+    cosine_y = ft_cos(angle_y);
     angle_z = state->rotation_z_tenths_degrees_28 *
         FT_WORLD_RENDERER_ANGLE_SCALE;
-    cosine_z = cos(angle_z);
-    sine_x = sin(angle_x);
-    sine_y = sin(angle_y);
-    sine_z = sin(angle_z);
+    cosine_z = ft_cos(angle_z);
+    sine_x = ft_sin(angle_x);
+    sine_y = ft_sin(angle_y);
+    sine_z = ft_sin(angle_z);
 
     matrix->m00 = (int32_t)((cosine_z * cosine_y -
                              (sine_x_sine_y = sine_x * sine_y) * sine_z) *
@@ -3758,7 +3772,7 @@ void __cdecl ft_scene_emit_depth_interpolated_type17_triangle_command_buckets(vo
 
     vertices = g_render_current_triplet_table_base;
     command = g_render_current_command_cursor;
-    s_depth17_vertices = (int32_t)vertices;
+    s_depth17_vertices = vertices;
     do {
         first = command[1];
         y = command[2];
@@ -3887,55 +3901,47 @@ accepted:
                 (z < 100 || z == 200 ||
                  (z >= 300 && z <= 302))) {
                 if (s_depth17_bucket <= 480) {
-                    payload[4] = vertices[first + 2];
-                    payload[7] = second_z;
-                    payload[10] = third_z;
+                    PERSPECTIVE_PAYLOAD(payload)->vertices[0].depth = vertices[first + 2];
+                    PERSPECTIVE_PAYLOAD(payload)->vertices[1].depth = second_z;
+                    PERSPECTIVE_PAYLOAD(payload)->vertices[2].depth = third_z;
                 } else {
                     s_depth17_average_depth = depth_sum / 3;
                     x = 720 - s_depth17_bucket;
                     y = vertices[first + 2] - s_depth17_average_depth;
                     s_depth17_depth_factor = (float)x * 0.004166666883975267f;
-                    payload[4] = (int32_t)((float)y * s_depth17_depth_factor) + s_depth17_average_depth;
-                    payload[7] = (int32_t)((float)(second_z - s_depth17_average_depth) * s_depth17_depth_factor) + s_depth17_average_depth;
+                    PERSPECTIVE_PAYLOAD(payload)->vertices[0].depth = (int32_t)((float)y * s_depth17_depth_factor) + s_depth17_average_depth;
+                    PERSPECTIVE_PAYLOAD(payload)->vertices[1].depth = (int32_t)((float)(second_z - s_depth17_average_depth) * s_depth17_depth_factor) + s_depth17_average_depth;
                     s_depth17_third_depth = third_z;
-                    payload[10] = (int32_t)((float)(third_z - s_depth17_average_depth) * s_depth17_depth_factor) + s_depth17_average_depth;
+                    PERSPECTIVE_PAYLOAD(payload)->vertices[2].depth = (int32_t)((float)(third_z - s_depth17_average_depth) * s_depth17_depth_factor) + s_depth17_average_depth;
                 }
                 x = vertices[first];
                 y = vertices[first + 1];
-                s_depth17_payload = (int32_t)payload;
-                payload[0] = 20;
-                payload[2] = x;
-                payload[3] = y;
-                payload[5] = second_x;
-                payload[6] = second_y;
-                payload[8] = third_x;
-                payload[9] = third_y;
-                payload[11] = command[4];
-                payload[12] = command[5];
-                payload[13] = command[6];
-                payload[14] = command[7];
-                payload[15] = command[8];
-                payload[16] = command[9];
-                x = (int32_t)FT_RASTER_WORD(g_render_current_resource_data[s_depth17_detail_slot] + command[10]);
+                s_depth17_payload = payload;
+                PERSPECTIVE_PAYLOAD(payload)->type = FT_RENDER_COMMAND_PERSPECTIVE_TRIANGLE;
+                PERSPECTIVE_PAYLOAD(payload)->vertices[0].x_fixed8 = x;
+                PERSPECTIVE_PAYLOAD(payload)->vertices[0].y_fixed8 = y;
+                PERSPECTIVE_PAYLOAD(payload)->vertices[1].x_fixed8 = second_x;
+                PERSPECTIVE_PAYLOAD(payload)->vertices[1].y_fixed8 = second_y;
+                PERSPECTIVE_PAYLOAD(payload)->vertices[2].x_fixed8 = third_x;
+                PERSPECTIVE_PAYLOAD(payload)->vertices[2].y_fixed8 = third_y;
+                PERSPECTIVE_PAYLOAD(payload)->texture_coordinates = *FACE_TEXTURE_COORDINATES(command);
+                PERSPECTIVE_PAYLOAD(payload)->texture_page = g_render_current_resource_data[s_depth17_detail_slot] + command[10];
                 next_node = g_render_bucket_node_allocation_cursor + 1;
-                payload += 17;
-                payload[-16] = x;
+                payload = (int32_t *)(void *)(PERSPECTIVE_PAYLOAD(payload) + 1);
             } else {
                 x = vertices[first];
                 y = vertices[first + 1];
-                s_depth17_payload = (int32_t)payload;
-                payload[0] = 17;
-                payload[1] = x;
-                payload[2] = y;
-                payload[3] = second_x;
-                payload[4] = second_y;
-                payload[5] = third_x;
-                payload[6] = third_y;
-                payload[7] = (int32_t)FT_RASTER_WORD(command + 4);
-                x = (int32_t)FT_RASTER_WORD(g_render_current_resource_data[s_depth17_detail_slot]);
-                payload += 9;
-                x += command[10];
-                payload[-1] = x;
+                s_depth17_payload = payload;
+                TEXTURED_PAYLOAD(payload)->type = FT_RENDER_COMMAND_TEXTURED_TRIANGLE;
+                TEXTURED_PAYLOAD(payload)->vertices[0].x_fixed8 = x;
+                TEXTURED_PAYLOAD(payload)->vertices[0].y_fixed8 = y;
+                TEXTURED_PAYLOAD(payload)->vertices[1].x_fixed8 = second_x;
+                TEXTURED_PAYLOAD(payload)->vertices[1].y_fixed8 = second_y;
+                TEXTURED_PAYLOAD(payload)->vertices[2].x_fixed8 = third_x;
+                TEXTURED_PAYLOAD(payload)->vertices[2].y_fixed8 = third_y;
+                TEXTURED_PAYLOAD(payload)->texture_coordinates = FACE_TEXTURE_COORDINATES(command);
+                TEXTURED_PAYLOAD(payload)->texture_page = g_render_current_resource_data[s_depth17_detail_slot] + command[10];
+                payload = (int32_t *)(void *)(TEXTURED_PAYLOAD(payload) + 1);
                 next_node = g_render_bucket_node_allocation_cursor + 1;
             }
             next_node->payload = payload;
@@ -4022,7 +4028,7 @@ void __cdecl ft_scene_emit_triangle_command_bucket_payloads(void)
 
     vertices = g_render_current_triplet_table_base;
     command = g_render_current_command_cursor;
-    s_plain17_vertices = (int32_t)vertices;
+    s_plain17_vertices = vertices;
     do
     {
         first = command[1];
@@ -4122,22 +4128,19 @@ void __cdecl ft_scene_emit_triangle_command_bucket_payloads(void)
             payload = node->payload;
             y = vertices[first + 1];
             x = vertices[first];
-            s_plain17_payload = (int32_t)payload;
-            payload[0] = 17;
-            payload[1] = x;
-            payload[2] = y;
-            payload[3] = second_x;
-            payload[4] = second_y;
-            payload[5] = third_x;
-            payload[6] = third_y;
-            payload[7] = (int32_t)FT_RASTER_WORD(command + 4);
-            x = (int32_t)FT_RASTER_WORD(g_render_current_resource_data[-5]);
-            y = command[10];
+            s_plain17_payload = payload;
+            TEXTURED_PAYLOAD(payload)->type = FT_RENDER_COMMAND_TEXTURED_TRIANGLE;
+            TEXTURED_PAYLOAD(payload)->vertices[0].x_fixed8 = x;
+            TEXTURED_PAYLOAD(payload)->vertices[0].y_fixed8 = y;
+            TEXTURED_PAYLOAD(payload)->vertices[1].x_fixed8 = second_x;
+            TEXTURED_PAYLOAD(payload)->vertices[1].y_fixed8 = second_y;
+            TEXTURED_PAYLOAD(payload)->vertices[2].x_fixed8 = third_x;
+            TEXTURED_PAYLOAD(payload)->vertices[2].y_fixed8 = third_y;
+            TEXTURED_PAYLOAD(payload)->texture_coordinates = FACE_TEXTURE_COORDINATES(command);
+            TEXTURED_PAYLOAD(payload)->texture_page = g_render_current_resource_data[-5] + command[10];
             next_node = g_render_bucket_node_allocation_cursor + 1;
-            payload += 9;
-            x += y;
+            payload = (int32_t *)(void *)(TEXTURED_PAYLOAD(payload) + 1);
             next_node->payload = payload;
-            payload[-1] = x;
             kind = g_render_current_world_record->object_tag;
             if (kind >= 100)
             {
@@ -4190,7 +4193,7 @@ void ft_scene_emit_type17_triangle_command_buckets(void)
 
     vertices = g_render_current_triplet_table_base;
     command = g_render_current_command_cursor;
-    s_detail17_vertices = (int32_t)vertices;
+    s_detail17_vertices = vertices;
     do {
         y = command[2];
         first = command[1];
@@ -4277,14 +4280,14 @@ accepted:
         if (depth > 600 && s_detail17_clip_extent > 0) {
             depth >>= 4;
             payload = (int32_t *)g_render_bucket_node_allocation_cursor->payload;
-            payload[0] = 17;
-            payload[1] = vertices[first];
-            payload[2] = vertices[first + 1];
-            payload[3] = second_x;
-            payload[4] = second_y;
-            payload[5] = third_x;
-            payload[6] = third_y;
-            payload[7] = (int32_t)FT_RASTER_WORD(command + 4);
+            TEXTURED_PAYLOAD(payload)->type = FT_RENDER_COMMAND_TEXTURED_TRIANGLE;
+            TEXTURED_PAYLOAD(payload)->vertices[0].x_fixed8 = vertices[first];
+            TEXTURED_PAYLOAD(payload)->vertices[0].y_fixed8 = vertices[first + 1];
+            TEXTURED_PAYLOAD(payload)->vertices[1].x_fixed8 = second_x;
+            TEXTURED_PAYLOAD(payload)->vertices[1].y_fixed8 = second_y;
+            TEXTURED_PAYLOAD(payload)->vertices[2].x_fixed8 = third_x;
+            TEXTURED_PAYLOAD(payload)->vertices[2].y_fixed8 = third_y;
+            TEXTURED_PAYLOAD(payload)->texture_coordinates = FACE_TEXTURE_COORDINATES(command);
 
             /* Detail slot: screen area against texture-coordinate area. */
             x1 = vertices[first] >> 8;
@@ -4308,11 +4311,10 @@ accepted:
             } else {
                 slot = (s_detail17_screen_area * 4 <= area) - 4;
             }
-            s_detail17_payload = (int32_t)payload;
+            s_detail17_payload = payload;
             s_detail17_detail_slot = slot;
-            payload += 9;
-            area = (int32_t)FT_RASTER_WORD(g_render_current_resource_data[slot] + command[10]);
-            payload[-1] = area;
+            TEXTURED_PAYLOAD(payload)->texture_page = g_render_current_resource_data[slot] + command[10];
+            payload = (int32_t *)(void *)(TEXTURED_PAYLOAD(payload) + 1);
             next_node = g_render_bucket_node_allocation_cursor + 1;
             kind = g_render_current_world_record->object_tag;
             next_node->payload = payload;
@@ -4445,47 +4447,42 @@ void __cdecl ft_scene_emit_overlay_triangle(
         g_world_renderer_state->stage_enabled[FT_WORLD_STAGE_PERSPECTIVE] != 0 &&
         ((uint32_t)command[0] & 0xffff0000UL) != 0x004d0000UL) {
         if (bucket <= 480) {
-            payload[4] = first_z;
-            payload[7] = vertices[second + 2];
-            payload[10] = third_z;
+            PERSPECTIVE_PAYLOAD(payload)->vertices[0].depth = first_z;
+            PERSPECTIVE_PAYLOAD(payload)->vertices[1].depth = vertices[second + 2];
+            PERSPECTIVE_PAYLOAD(payload)->vertices[2].depth = third_z;
         } else {
             /* Interpolate the three depths toward their average. */
             average = depth / 3;
             factor = (float)(720 - bucket) * 0.004166666883975267f;
-            payload[4] = (int32_t)(factor * (first_z - average)) + average;
-            payload[7] = (int32_t)(factor * (vertices[second + 2] - average)) + average;
-            payload[10] = (int32_t)(factor * (third_z - average)) + average;
+            PERSPECTIVE_PAYLOAD(payload)->vertices[0].depth = (int32_t)(factor * (first_z - average)) + average;
+            PERSPECTIVE_PAYLOAD(payload)->vertices[1].depth = (int32_t)(factor * (vertices[second + 2] - average)) + average;
+            PERSPECTIVE_PAYLOAD(payload)->vertices[2].depth = (int32_t)(factor * (third_z - average)) + average;
         }
-        payload[0] = 21;
-        payload[2] = first_x;
-        payload[3] = first_y;
-        payload[5] = vertices[second];
-        payload[6] = vertices[second + 1];
-        payload[8] = third_x;
-        payload[9] = third_y;
-        payload[11] = command[4];
-        payload[12] = command[5];
-        payload[13] = command[6];
-        payload[14] = command[7];
-        payload[15] = command[8];
-        payload[16] = command[9];
-        payload[17] = (int32_t)FT_RASTER_WORD(render_data);
+        PERSPECTIVE_PAYLOAD(payload)->type = FT_RENDER_COMMAND_BLENDED_PERSPECTIVE_TRIANGLE;
+        PERSPECTIVE_PAYLOAD(payload)->vertices[0].x_fixed8 = first_x;
+        PERSPECTIVE_PAYLOAD(payload)->vertices[0].y_fixed8 = first_y;
+        PERSPECTIVE_PAYLOAD(payload)->vertices[1].x_fixed8 = vertices[second];
+        PERSPECTIVE_PAYLOAD(payload)->vertices[1].y_fixed8 = vertices[second + 1];
+        PERSPECTIVE_PAYLOAD(payload)->vertices[2].x_fixed8 = third_x;
+        PERSPECTIVE_PAYLOAD(payload)->vertices[2].y_fixed8 = third_y;
+        PERSPECTIVE_PAYLOAD(payload)->texture_coordinates = *FACE_TEXTURE_COORDINATES(command);
+        BLENDED_PERSPECTIVE_PAYLOAD(payload)->blend_table = (const uint8_t *)render_data;
         next_node = g_render_bucket_node_allocation_cursor + 1;
-        payload[1] = (int32_t)FT_RASTER_WORD(g_render_current_resource_data[-5] + command[10]);
-        payload += 18;
+        PERSPECTIVE_PAYLOAD(payload)->texture_page = g_render_current_resource_data[-5] + command[10];
+        payload = (int32_t *)(void *)(BLENDED_PERSPECTIVE_PAYLOAD(payload) + 1);
     } else {
-        payload[0] = 18;
-        payload[1] = first_x;
-        payload[2] = first_y;
-        payload[3] = vertices[second];
-        payload[4] = vertices[second + 1];
-        payload[5] = third_x;
-        payload[6] = third_y;
-        payload[7] = (int32_t)FT_RASTER_WORD(command + 4);
-        payload[9] = (int32_t)FT_RASTER_WORD(render_data);
-        payload[8] = (int32_t)FT_RASTER_WORD(g_render_current_resource_data[-5] + command[10]);
+        BLENDED_PAYLOAD(payload)->type = FT_RENDER_COMMAND_BLENDED_TRIANGLE;
+        BLENDED_PAYLOAD(payload)->vertices[0].x_fixed8 = first_x;
+        BLENDED_PAYLOAD(payload)->vertices[0].y_fixed8 = first_y;
+        BLENDED_PAYLOAD(payload)->vertices[1].x_fixed8 = vertices[second];
+        BLENDED_PAYLOAD(payload)->vertices[1].y_fixed8 = vertices[second + 1];
+        BLENDED_PAYLOAD(payload)->vertices[2].x_fixed8 = third_x;
+        BLENDED_PAYLOAD(payload)->vertices[2].y_fixed8 = third_y;
+        BLENDED_PAYLOAD(payload)->texture_coordinates = FACE_TEXTURE_COORDINATES(command);
+        BLENDED_PAYLOAD(payload)->blend_table = (const uint8_t *)render_data;
+        BLENDED_PAYLOAD(payload)->texture_page = g_render_current_resource_data[-5] + command[10];
         next_node = g_render_bucket_node_allocation_cursor + 1;
-        payload += 10;
+        payload = (int32_t *)(void *)(BLENDED_PAYLOAD(payload) + 1);
     }
     next_node->payload = payload;
     bucket -= bucket_offset;
@@ -4646,8 +4643,7 @@ void __cdecl ft_scene_emit_opcode7_renderer_bucket_payload68(void)
 
         bucket_index =
             ((int32_t)(depth * 2.8)) >> 4;
-        payload->resource_offset_2c =
-            (int32_t)FT_RASTER_WORD(g_render_current_resource_data[-5] + command->resource_offset_18);
+        payload->texture_page_2c = g_render_current_resource_data[-5] + command->resource_offset_18;
         if (g_render_current_world_record->object_tag >= 100) {
             bucket_index -= 92;
             if (bucket_index < 0)
@@ -4723,8 +4719,7 @@ void __cdecl ft_scene_emit_renderer_opcode8_primitive(void)
 
         bucket_index = ((int32_t)((double)triplet_base[triplet_offset + 2] *
                               2.8)) >> 4;
-        payload->resource_offset_2c =
-            (int32_t)FT_RASTER_WORD(g_render_current_resource_data[-5] + command->resource_offset_18);
+        payload->texture_page_2c = g_render_current_resource_data[-5] + command->resource_offset_18;
         if (g_render_current_world_record->object_tag >= 100) {
             bucket_index -= 92;
             if (bucket_index < 0) {
@@ -4880,7 +4875,7 @@ void __cdecl ft_scene_process_renderer_opcode21(void)
 
     vertices = g_render_current_triplet_table_base;
     command = g_render_current_command_cursor;
-    s_depth21_vertices = (int32_t)vertices;
+    s_depth21_vertices = vertices;
     do {
         first = command[1];
         y = command[2];
@@ -5005,60 +5000,52 @@ accepted:
             if (s_depth21_bucket <= 720 &&
                 (z < 100 || z == 200 || (z >= 300 && z <= 302))) {
                 if (s_depth21_bucket <= 480) {
-                    payload[4] = vertices[first + 2];
-                    payload[7] = second_z;
-                    payload[10] = third_z;
+                    PERSPECTIVE_PAYLOAD(payload)->vertices[0].depth = vertices[first + 2];
+                    PERSPECTIVE_PAYLOAD(payload)->vertices[1].depth = second_z;
+                    PERSPECTIVE_PAYLOAD(payload)->vertices[2].depth = third_z;
                 } else {
                     s_depth21_average_depth = depth_sum / 3;
                     x = 720 - s_depth21_bucket;
                     y = vertices[first + 2] - s_depth21_average_depth;
                     s_depth21_depth_factor = (float)x * 0.004166666883975267f;
-                    payload[4] = (int32_t)((float)y * s_depth21_depth_factor) + s_depth21_average_depth;
-                    payload[7] = (int32_t)((float)(second_z - s_depth21_average_depth) * s_depth21_depth_factor) + s_depth21_average_depth;
+                    PERSPECTIVE_PAYLOAD(payload)->vertices[0].depth = (int32_t)((float)y * s_depth21_depth_factor) + s_depth21_average_depth;
+                    PERSPECTIVE_PAYLOAD(payload)->vertices[1].depth = (int32_t)((float)(second_z - s_depth21_average_depth) * s_depth21_depth_factor) + s_depth21_average_depth;
                     s_depth21_third_depth = third_z;
-                    payload[10] = (int32_t)((float)(third_z - s_depth21_average_depth) * s_depth21_depth_factor) + s_depth21_average_depth;
+                    PERSPECTIVE_PAYLOAD(payload)->vertices[2].depth = (int32_t)((float)(third_z - s_depth21_average_depth) * s_depth21_depth_factor) + s_depth21_average_depth;
                 }
                 x = vertices[first];
                 y = vertices[first + 1];
-                s_depth21_payload = (int32_t)payload;
-                payload[0] = 20;
-                payload[2] = x;
-                payload[3] = y;
-                payload[5] = second_x;
-                payload[6] = second_y;
-                payload[8] = third_x;
-                payload[9] = third_y;
-                payload[11] = command[4];
-                payload[12] = command[5];
-                payload[13] = command[6];
-                payload[14] = command[7];
-                payload[15] = command[8];
-                payload[16] = command[9];
+                s_depth21_payload = payload;
+                PERSPECTIVE_PAYLOAD(payload)->type = FT_RENDER_COMMAND_PERSPECTIVE_TRIANGLE;
+                PERSPECTIVE_PAYLOAD(payload)->vertices[0].x_fixed8 = x;
+                PERSPECTIVE_PAYLOAD(payload)->vertices[0].y_fixed8 = y;
+                PERSPECTIVE_PAYLOAD(payload)->vertices[1].x_fixed8 = second_x;
+                PERSPECTIVE_PAYLOAD(payload)->vertices[1].y_fixed8 = second_y;
+                PERSPECTIVE_PAYLOAD(payload)->vertices[2].x_fixed8 = third_x;
+                PERSPECTIVE_PAYLOAD(payload)->vertices[2].y_fixed8 = third_y;
+                PERSPECTIVE_PAYLOAD(payload)->texture_coordinates = *FACE_TEXTURE_COORDINATES(command);
                 a = s_depth21_detail_slot;
-                payload += 17;
                 c = command[10];
-                x = (int32_t)FT_RASTER_WORD(g_render_current_resource_data[a]) + c;
+                PERSPECTIVE_PAYLOAD(payload)->texture_page = g_render_current_resource_data[a] + c;
+                payload = (int32_t *)(void *)(PERSPECTIVE_PAYLOAD(payload) + 1);
                 next_node = g_render_bucket_node_allocation_cursor + 1;
-                payload[-16] = x;
             } else {
 simple_payload:
                 x = vertices[first];
                 y = vertices[first + 1];
-                s_depth21_payload = (int32_t)payload;
-                payload[0] = 17;
-                payload[1] = x;
-                payload[2] = y;
-                payload[3] = second_x;
-                payload[4] = second_y;
-                payload[5] = third_x;
+                s_depth21_payload = payload;
+                TEXTURED_PAYLOAD(payload)->type = FT_RENDER_COMMAND_TEXTURED_TRIANGLE;
+                TEXTURED_PAYLOAD(payload)->vertices[0].x_fixed8 = x;
+                TEXTURED_PAYLOAD(payload)->vertices[0].y_fixed8 = y;
+                TEXTURED_PAYLOAD(payload)->vertices[1].x_fixed8 = second_x;
+                TEXTURED_PAYLOAD(payload)->vertices[1].y_fixed8 = second_y;
+                TEXTURED_PAYLOAD(payload)->vertices[2].x_fixed8 = third_x;
                 a = s_depth21_detail_slot;
-                payload[6] = third_y;
-                payload[7] = (int32_t)FT_RASTER_WORD(command + 4);
-                x = (int32_t)FT_RASTER_WORD(g_render_current_resource_data[a]);
-                payload += 9;
-                x += command[10];
+                TEXTURED_PAYLOAD(payload)->vertices[2].y_fixed8 = third_y;
+                TEXTURED_PAYLOAD(payload)->texture_coordinates = FACE_TEXTURE_COORDINATES(command);
+                TEXTURED_PAYLOAD(payload)->texture_page = g_render_current_resource_data[a] + command[10];
+                payload = (int32_t *)(void *)(TEXTURED_PAYLOAD(payload) + 1);
                 next_node = g_render_bucket_node_allocation_cursor + 1;
-                payload[-1] = x;
             }
             /* This callback applies -80 even for world kinds below100. */
             x = s_depth21_bucket - 80;
@@ -5164,7 +5151,7 @@ void __cdecl ft_scene_rasterize_world_renderer_triangle_variant_dd_90(void)
 
     vertices = g_render_current_triplet_table_base;
     command = g_render_current_command_cursor;
-    s_texel17_vertices = (int32_t)vertices;
+    s_texel17_vertices = vertices;
     do {
         first = command[1] * 3;
         s_texel17_second_offset = command[2] * 3;
@@ -5281,32 +5268,31 @@ accepted:
             } else {
                 slot = ((screen_area << 4) <= area) - 3;
             }
-            payload[1] = vertices[first];
-            payload[2] = vertices[first + 1];
-            payload[3] = second_x;
-            payload[4] = second_y;
-            payload[5] = third_x;
-            payload[6] = third_y;
-            payload[7] = (int32_t)FT_RASTER_WORD(command + 4);
+            TEXTURED_PAYLOAD(payload)->vertices[0].x_fixed8 = vertices[first];
+            TEXTURED_PAYLOAD(payload)->vertices[0].y_fixed8 = vertices[first + 1];
+            TEXTURED_PAYLOAD(payload)->vertices[1].x_fixed8 = second_x;
+            TEXTURED_PAYLOAD(payload)->vertices[1].y_fixed8 = second_y;
+            TEXTURED_PAYLOAD(payload)->vertices[2].x_fixed8 = third_x;
+            TEXTURED_PAYLOAD(payload)->vertices[2].y_fixed8 = third_y;
+            TEXTURED_PAYLOAD(payload)->texture_coordinates = FACE_TEXTURE_COORDINATES(command);
             resource_data = g_render_current_resource_data;
             s_texel17_detail_slot = slot;
             if (slot == -5 && resource_data[-5] != resource_data[0]) {
                 /* Type 22: texel address taken from the first UV pair. */
                 x = command[4] >> 14;
                 y = command[5] >> 14;
-                payload[0] = 22;
+                TEXTURED_PAYLOAD(payload)->type = FT_RENDER_COMMAND_MASKED_TEXTURED_TRIANGLE;
                 s_texel17_texel_column = x;
                 s_texel17_texel_row = y;
-                payload[8] = ((command[10] + (y << 14)) << 2) +
-                             (int32_t)FT_RASTER_WORD(resource_data[x * 4]);
+                TEXTURED_PAYLOAD(payload)->texture_page = resource_data[x * 4] + ((command[10] + (y << 14)) << 2);
             } else {
-                payload[0] = 17;
-                payload[8] = (int32_t)FT_RASTER_WORD(resource_data[slot] + command[10]);
+                TEXTURED_PAYLOAD(payload)->type = FT_RENDER_COMMAND_TEXTURED_TRIANGLE;
+                TEXTURED_PAYLOAD(payload)->texture_page = resource_data[slot] + command[10];
             }
             next_node = g_render_bucket_node_allocation_cursor + 1;
             kind = g_render_current_world_record->object_tag;
-            s_texel17_payload = (int32_t)payload;
-            payload += 9;
+            s_texel17_payload = payload;
+            payload = (int32_t *)(void *)(TEXTURED_PAYLOAD(payload) + 1);
             next_node->payload = payload;
             if (kind >= 100) {
                 if (kind == 210) bucket -= 84;
@@ -5363,7 +5349,7 @@ void __cdecl ft_scene_emit_resource_detail_interpolated_triangle_commands(void)
 
     vertices = g_render_current_triplet_table_base;
     command = g_render_current_command_cursor;
-    s_texel_depth17_vertices = (int32_t)vertices;
+    s_texel_depth17_vertices = vertices;
     do {
         first = command[1];
         y = command[2];
@@ -5494,86 +5480,78 @@ accepted:
                 (z < 100 || z == 200 ||
                  (z >= 300 && z <= 302))) {
                 if (s_texel_depth17_bucket <= 480) {
-                    payload[4] = vertices[first + 2];
-                    payload[7] = second_z;
-                    payload[10] = third_z;
+                    PERSPECTIVE_PAYLOAD(payload)->vertices[0].depth = vertices[first + 2];
+                    PERSPECTIVE_PAYLOAD(payload)->vertices[1].depth = second_z;
+                    PERSPECTIVE_PAYLOAD(payload)->vertices[2].depth = third_z;
                 } else {
                     s_texel_depth17_average_depth = depth_sum / 3;
                     x = 720 - s_texel_depth17_bucket;
                     y = vertices[first + 2] - s_texel_depth17_average_depth;
                     s_texel_depth17_depth_factor = (float)x * 0.004166666883975267f;
-                    payload[4] = (int32_t)((float)y * s_texel_depth17_depth_factor) + s_texel_depth17_average_depth;
-                    payload[7] = (int32_t)((float)(second_z - s_texel_depth17_average_depth) * s_texel_depth17_depth_factor) + s_texel_depth17_average_depth;
+                    PERSPECTIVE_PAYLOAD(payload)->vertices[0].depth = (int32_t)((float)y * s_texel_depth17_depth_factor) + s_texel_depth17_average_depth;
+                    PERSPECTIVE_PAYLOAD(payload)->vertices[1].depth = (int32_t)((float)(second_z - s_texel_depth17_average_depth) * s_texel_depth17_depth_factor) + s_texel_depth17_average_depth;
                     s_texel_depth17_third_depth = third_z;
-                    payload[10] = (int32_t)((float)(third_z - s_texel_depth17_average_depth) * s_texel_depth17_depth_factor) + s_texel_depth17_average_depth;
+                    PERSPECTIVE_PAYLOAD(payload)->vertices[2].depth = (int32_t)((float)(third_z - s_texel_depth17_average_depth) * s_texel_depth17_depth_factor) + s_texel_depth17_average_depth;
                 }
                 x = vertices[first];
                 y = vertices[first + 1];
-                payload[0] = 20;
-                payload[2] = x;
-                payload[3] = y;
-                payload[5] = second_x;
-                payload[6] = second_y;
-                payload[8] = third_x;
-                payload[9] = third_y;
+                PERSPECTIVE_PAYLOAD(payload)->type = FT_RENDER_COMMAND_PERSPECTIVE_TRIANGLE;
+                PERSPECTIVE_PAYLOAD(payload)->vertices[0].x_fixed8 = x;
+                PERSPECTIVE_PAYLOAD(payload)->vertices[0].y_fixed8 = y;
+                PERSPECTIVE_PAYLOAD(payload)->vertices[1].x_fixed8 = second_x;
+                PERSPECTIVE_PAYLOAD(payload)->vertices[1].y_fixed8 = second_y;
+                PERSPECTIVE_PAYLOAD(payload)->vertices[2].x_fixed8 = third_x;
+                PERSPECTIVE_PAYLOAD(payload)->vertices[2].y_fixed8 = third_y;
                 z = s_texel_depth17_detail_slot;
                 if (z == -5 && g_render_current_resource_data[-5] != g_render_current_resource_data[0]) {
                     x = command[4];
                     y = command[5];
-                    payload[11] = (x & 16383) << 2;
-                    payload[12] = (y & 16383) << 2;
-                    payload[13] = (command[6] & 16383) << 2;
-                    payload[14] = (command[7] & 16383) << 2;
-                    payload[15] = (command[8] & 16383) << 2;
+                    PERSPECTIVE_PAYLOAD(payload)->texture_coordinates.u0 = (x & 16383) << 2;
+                    PERSPECTIVE_PAYLOAD(payload)->texture_coordinates.v0 = (y & 16383) << 2;
+                    PERSPECTIVE_PAYLOAD(payload)->texture_coordinates.u1 = (command[6] & 16383) << 2;
+                    PERSPECTIVE_PAYLOAD(payload)->texture_coordinates.v1 = (command[7] & 16383) << 2;
+                    PERSPECTIVE_PAYLOAD(payload)->texture_coordinates.u2 = (command[8] & 16383) << 2;
                     x >>= 14;
                     y >>= 14;
                     s_texel_depth17_texel_column = x;
                     s_texel_depth17_texel_row = y;
-                    payload[16] = (command[9] & 16383) << 2;
+                    PERSPECTIVE_PAYLOAD(payload)->texture_coordinates.v2 = (command[9] & 16383) << 2;
                     y <<= 14;
                     x <<= 4;
                     y += command[10];
-                    z = (int32_t)FT_RASTER_WORD(g_render_current_resource_data[x / 4]);
-                    x = z + y * 4;
+                    PERSPECTIVE_PAYLOAD(payload)->texture_page = g_render_current_resource_data[x / 4] + y * 4;
                 } else {
-                    payload[11] = command[4];
-                    payload[12] = command[5];
-                    payload[13] = command[6];
-                    payload[14] = command[7];
-                    payload[15] = command[8];
-                    payload[16] = command[9];
-                    x = (int32_t)FT_RASTER_WORD(g_render_current_resource_data[s_texel_depth17_detail_slot] + command[10]);
+                    PERSPECTIVE_PAYLOAD(payload)->texture_coordinates = *FACE_TEXTURE_COORDINATES(command);
+                    PERSPECTIVE_PAYLOAD(payload)->texture_page = g_render_current_resource_data[s_texel_depth17_detail_slot] + command[10];
                 }
                 next_node = g_render_bucket_node_allocation_cursor + 1;
-                payload[1] = x;
-                s_texel_depth17_payload = (int32_t)payload;
-                payload += 17;
+                s_texel_depth17_payload = payload;
+                payload = (int32_t *)(void *)(PERSPECTIVE_PAYLOAD(payload) + 1);
             } else {
                 x = vertices[first];
                 y = vertices[first + 1];
-                payload[1] = x;
-                payload[2] = y;
-                payload[3] = second_x;
-                payload[4] = second_y;
-                payload[5] = third_x;
-                payload[6] = third_y;
-                payload[7] = (int32_t)FT_RASTER_WORD(command + 4);
+                TEXTURED_PAYLOAD(payload)->vertices[0].x_fixed8 = x;
+                TEXTURED_PAYLOAD(payload)->vertices[0].y_fixed8 = y;
+                TEXTURED_PAYLOAD(payload)->vertices[1].x_fixed8 = second_x;
+                TEXTURED_PAYLOAD(payload)->vertices[1].y_fixed8 = second_y;
+                TEXTURED_PAYLOAD(payload)->vertices[2].x_fixed8 = third_x;
+                TEXTURED_PAYLOAD(payload)->vertices[2].y_fixed8 = third_y;
+                TEXTURED_PAYLOAD(payload)->texture_coordinates = FACE_TEXTURE_COORDINATES(command);
                 z = s_texel_depth17_detail_slot;
                 if (z == -5 && g_render_current_resource_data[-5] != g_render_current_resource_data[0]) {
                     x = command[4] >> 14;
                     y = command[5] >> 14;
-                    payload[0] = 22;
+                    TEXTURED_PAYLOAD(payload)->type = FT_RENDER_COMMAND_MASKED_TEXTURED_TRIANGLE;
                     s_texel_depth17_texel_column = x;
                     s_texel_depth17_texel_row = y;
-                    payload[8] = (int32_t)FT_RASTER_WORD(g_render_current_resource_data[x * 4]) +
-                                 (command[10] + (y << 14)) * 4;
+                    TEXTURED_PAYLOAD(payload)->texture_page = g_render_current_resource_data[x * 4] + (command[10] + (y << 14)) * 4;
                 } else {
-                    payload[0] = 17;
-                    payload[8] = (int32_t)FT_RASTER_WORD(g_render_current_resource_data[z] + command[10]);
+                    TEXTURED_PAYLOAD(payload)->type = FT_RENDER_COMMAND_TEXTURED_TRIANGLE;
+                    TEXTURED_PAYLOAD(payload)->texture_page = g_render_current_resource_data[z] + command[10];
                 }
                 next_node = g_render_bucket_node_allocation_cursor + 1;
-                s_texel_depth17_payload = (int32_t)payload;
-                payload += 9;
+                s_texel_depth17_payload = payload;
+                payload = (int32_t *)(void *)(TEXTURED_PAYLOAD(payload) + 1);
             }
             next_node->payload = payload;
             if (world_kind >= 100) {
@@ -5628,7 +5606,7 @@ void __cdecl ft_scene_emit_biased_resource_detail_triangle_commands(void)
 
     vertices = g_render_current_triplet_table_base;
     command = g_render_current_command_cursor;
-    s_texel_depth21_vertices = (int32_t)vertices;
+    s_texel_depth21_vertices = vertices;
     do {
         first = command[1];
         y = command[2];
@@ -5759,86 +5737,78 @@ accepted:
                 (z < 100 || z == 200 ||
                  (z >= 300 && z <= 302))) {
                 if (s_texel_depth21_bucket <= 480) {
-                    payload[4] = vertices[first + 2];
-                    payload[7] = second_z;
-                    payload[10] = third_z;
+                    PERSPECTIVE_PAYLOAD(payload)->vertices[0].depth = vertices[first + 2];
+                    PERSPECTIVE_PAYLOAD(payload)->vertices[1].depth = second_z;
+                    PERSPECTIVE_PAYLOAD(payload)->vertices[2].depth = third_z;
                 } else {
                     s_texel_depth21_average_depth = depth_sum / 3;
                     x = 720 - s_texel_depth21_bucket;
                     y = vertices[first + 2] - s_texel_depth21_average_depth;
                     s_texel_depth21_depth_factor = (float)x * 0.004166666883975267f;
-                    payload[4] = (int32_t)((float)y * s_texel_depth21_depth_factor) + s_texel_depth21_average_depth;
-                    payload[7] = (int32_t)((float)(second_z - s_texel_depth21_average_depth) * s_texel_depth21_depth_factor) + s_texel_depth21_average_depth;
+                    PERSPECTIVE_PAYLOAD(payload)->vertices[0].depth = (int32_t)((float)y * s_texel_depth21_depth_factor) + s_texel_depth21_average_depth;
+                    PERSPECTIVE_PAYLOAD(payload)->vertices[1].depth = (int32_t)((float)(second_z - s_texel_depth21_average_depth) * s_texel_depth21_depth_factor) + s_texel_depth21_average_depth;
                     s_texel_depth21_third_depth = third_z;
-                    payload[10] = (int32_t)((float)(third_z - s_texel_depth21_average_depth) * s_texel_depth21_depth_factor) + s_texel_depth21_average_depth;
+                    PERSPECTIVE_PAYLOAD(payload)->vertices[2].depth = (int32_t)((float)(third_z - s_texel_depth21_average_depth) * s_texel_depth21_depth_factor) + s_texel_depth21_average_depth;
                 }
                 x = vertices[first];
                 y = vertices[first + 1];
-                payload[0] = 20;
-                payload[2] = x;
-                payload[3] = y;
-                payload[5] = second_x;
-                payload[6] = second_y;
-                payload[8] = third_x;
-                payload[9] = third_y;
+                PERSPECTIVE_PAYLOAD(payload)->type = FT_RENDER_COMMAND_PERSPECTIVE_TRIANGLE;
+                PERSPECTIVE_PAYLOAD(payload)->vertices[0].x_fixed8 = x;
+                PERSPECTIVE_PAYLOAD(payload)->vertices[0].y_fixed8 = y;
+                PERSPECTIVE_PAYLOAD(payload)->vertices[1].x_fixed8 = second_x;
+                PERSPECTIVE_PAYLOAD(payload)->vertices[1].y_fixed8 = second_y;
+                PERSPECTIVE_PAYLOAD(payload)->vertices[2].x_fixed8 = third_x;
+                PERSPECTIVE_PAYLOAD(payload)->vertices[2].y_fixed8 = third_y;
                 z = s_texel_depth21_detail_slot;
                 if (z == -5 && g_render_current_resource_data[-5] != g_render_current_resource_data[0]) {
                     x = command[4];
                     y = command[5];
-                    payload[11] = (x & 16383) << 2;
-                    payload[12] = (y & 16383) << 2;
-                    payload[13] = (command[6] & 16383) << 2;
-                    payload[14] = (command[7] & 16383) << 2;
-                    payload[15] = (command[8] & 16383) << 2;
+                    PERSPECTIVE_PAYLOAD(payload)->texture_coordinates.u0 = (x & 16383) << 2;
+                    PERSPECTIVE_PAYLOAD(payload)->texture_coordinates.v0 = (y & 16383) << 2;
+                    PERSPECTIVE_PAYLOAD(payload)->texture_coordinates.u1 = (command[6] & 16383) << 2;
+                    PERSPECTIVE_PAYLOAD(payload)->texture_coordinates.v1 = (command[7] & 16383) << 2;
+                    PERSPECTIVE_PAYLOAD(payload)->texture_coordinates.u2 = (command[8] & 16383) << 2;
                     x >>= 14;
                     y >>= 14;
                     s_texel_depth21_texel_column = x;
                     s_texel_depth21_texel_row = y;
-                    payload[16] = (command[9] & 16383) << 2;
+                    PERSPECTIVE_PAYLOAD(payload)->texture_coordinates.v2 = (command[9] & 16383) << 2;
                     y <<= 14;
                     x <<= 4;
                     y += command[10];
-                    z = (int32_t)FT_RASTER_WORD(g_render_current_resource_data[x / 4]);
-                    x = z + y * 4;
+                    PERSPECTIVE_PAYLOAD(payload)->texture_page = g_render_current_resource_data[x / 4] + y * 4;
                 } else {
-                    payload[11] = command[4];
-                    payload[12] = command[5];
-                    payload[13] = command[6];
-                    payload[14] = command[7];
-                    payload[15] = command[8];
-                    payload[16] = command[9];
-                    x = (int32_t)FT_RASTER_WORD(g_render_current_resource_data[s_texel_depth21_detail_slot] + command[10]);
+                    PERSPECTIVE_PAYLOAD(payload)->texture_coordinates = *FACE_TEXTURE_COORDINATES(command);
+                    PERSPECTIVE_PAYLOAD(payload)->texture_page = g_render_current_resource_data[s_texel_depth21_detail_slot] + command[10];
                 }
                 next_node = g_render_bucket_node_allocation_cursor + 1;
-                payload[1] = x;
-                s_texel_depth21_payload = (int32_t)payload;
-                payload += 17;
+                s_texel_depth21_payload = payload;
+                payload = (int32_t *)(void *)(PERSPECTIVE_PAYLOAD(payload) + 1);
             } else {
                 x = vertices[first];
                 y = vertices[first + 1];
-                payload[1] = x;
-                payload[2] = y;
-                payload[3] = second_x;
-                payload[4] = second_y;
-                payload[5] = third_x;
-                payload[6] = third_y;
-                payload[7] = (int32_t)FT_RASTER_WORD(command + 4);
+                TEXTURED_PAYLOAD(payload)->vertices[0].x_fixed8 = x;
+                TEXTURED_PAYLOAD(payload)->vertices[0].y_fixed8 = y;
+                TEXTURED_PAYLOAD(payload)->vertices[1].x_fixed8 = second_x;
+                TEXTURED_PAYLOAD(payload)->vertices[1].y_fixed8 = second_y;
+                TEXTURED_PAYLOAD(payload)->vertices[2].x_fixed8 = third_x;
+                TEXTURED_PAYLOAD(payload)->vertices[2].y_fixed8 = third_y;
+                TEXTURED_PAYLOAD(payload)->texture_coordinates = FACE_TEXTURE_COORDINATES(command);
                 z = s_texel_depth21_detail_slot;
                 if (z == -5 && g_render_current_resource_data[-5] != g_render_current_resource_data[0]) {
                     x = command[4] >> 14;
                     y = command[5] >> 14;
-                    payload[0] = 22;
+                    TEXTURED_PAYLOAD(payload)->type = FT_RENDER_COMMAND_MASKED_TEXTURED_TRIANGLE;
                     s_texel_depth21_texel_column = x;
                     s_texel_depth21_texel_row = y;
-                    payload[8] = (int32_t)FT_RASTER_WORD(g_render_current_resource_data[x * 4]) +
-                                 (command[10] + (y << 14)) * 4;
+                    TEXTURED_PAYLOAD(payload)->texture_page = g_render_current_resource_data[x * 4] + (command[10] + (y << 14)) * 4;
                 } else {
-                    payload[0] = 17;
-                    payload[8] = (int32_t)FT_RASTER_WORD(g_render_current_resource_data[z] + command[10]);
+                    TEXTURED_PAYLOAD(payload)->type = FT_RENDER_COMMAND_TEXTURED_TRIANGLE;
+                    TEXTURED_PAYLOAD(payload)->texture_page = g_render_current_resource_data[z] + command[10];
                 }
                 next_node = g_render_bucket_node_allocation_cursor + 1;
-                s_texel_depth21_payload = (int32_t)payload;
-                payload += 9;
+                s_texel_depth21_payload = payload;
+                payload = (int32_t *)(void *)(TEXTURED_PAYLOAD(payload) + 1);
             }
             next_node->payload = payload;
             /* Cette variante décale chaque seau avant le décalage du genre de monde. */

@@ -62,17 +62,6 @@ typedef struct FtLocalizedMultiplayerNotificationText {
 #pragma pack(pop)
 #pragma pack(push, 8)
 #pragma pack(pop)
-/**
- * Vue côté jeu d'un emplacement de police LFT (FtLftFontSlot, engine/renderer/lft_font.h, 0x640
- * octets) : ce module déclare g_render_lft_font_slots comme un tableau et ne peut donc pas
- * inclure lft_font.h. Seuls les deux premiers mots servent ici.
- */
-typedef struct FtAppLftFontSlotView {
-    int32_t is_loaded;
-    int32_t horizontal_alignment; /**< 0 à gauche de x, 1 centré sur x, 2 à droite de x. */
-    uint8_t glyph_data[0x640 - 8];
-} FtAppLftFontSlotView;
-
 /** Démarre le jeu : état 2 (écran « insérez le CD »), menus non lancés, puis initialise le cœur
  *  du jeu et termine l'initialisation. */
 int ft_app_initialize_game_lifecycle(void);

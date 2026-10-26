@@ -64,7 +64,7 @@ typedef struct FtWorldRendererState {
     int32_t view_cell_span;            /* +0xA4 */
 } FtWorldRendererState;
 
-typedef char FtWorldRendererState_size_must_be_168[(sizeof(FtWorldRendererState) == 168) ? 1 : -1];
+FT_LAYOUT32_CHECK(FtWorldRendererState_size_must_be_168, (sizeof(FtWorldRendererState) == 168));
 
 /** Bord gauche de la découpe (16.16). */
 extern int32_t g_raster_clip_min_x_fixed;
@@ -469,7 +469,7 @@ typedef struct FtRendererOpcode7Payload {
     int32_t first_y_20;
     int32_t second_x_24;
     int32_t second_y_28;
-    int32_t resource_offset_2c;
+    const uint8_t *texture_page_2c;  /* page de texture du sprite */
     unsigned char *render_data_30;
     int32_t perspective_a_34;
     int32_t zero_38;
@@ -501,7 +501,7 @@ typedef struct FtRendererOpcode8Payload {
     int32_t first_y_20;         /* 32 */
     int32_t second_x_24;        /* 36 */
     int32_t second_y_28;        /* 40 */
-    int32_t resource_offset_2c; /* 44 */
+    const uint8_t *texture_page_2c; /* 44 : page de texture du sprite */
     unsigned char *render_data_30; /* 48 */
     int32_t converted_a_34;     /* 52 */
     int32_t zero_38;            /* 56 */

@@ -6,6 +6,7 @@
 /* Functional grouping; original object boundary remains unproven.
  * Compiler profile: MSVC 4.2 /O2 /G5. */
 #include "game/simulation/car_planar_geometry.h"
+#include "platform/ft_math.h"
 
 
 /* Origine : 0x0040FE20 TransformCarPlanarPoints. */
@@ -26,8 +27,8 @@ void ft_sim_transform_car_planar_points(FtSimCarBody *motion, double scale)
 
     position_x = motion->position_x_m;
     position_y = motion->position_z_m;
-    cosine = cos(motion->heading_rad);
-    sine = sin(motion->heading_rad);
+    cosine = ft_cos(motion->heading_rad);
+    sine = ft_sin(motion->heading_rad);
     for (i = 0; i < 4; i++) {
         local_x = motion->corner_local_x_m[i];
         local_y = motion->corner_local_z_m[i];

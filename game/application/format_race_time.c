@@ -6,6 +6,7 @@
  * le fichier finit avant race_session (0x00440DB0).
  */
 #include "game/application/format_race_time.h"
+#include "platform/ft_math.h"
 #include "game/application/race_participant.h"
 #include "game/data/global_data_links.h"
 #include "render/software/software_render_parameters.h"
@@ -39,7 +40,6 @@ static __inline double scale_race_time_to_minutes(double elapsed_seconds)
 
 
 #define FT_VIEW_CAR_AUXILIARY_STRIDE 200
-#define FT_VIEW_CAR_STATE_STRIDE 0x484c
 #define FT_VIEW_CAR_MOTION_STRIDE 464
 
 #define FT_VIEW_CAR_MOTION(index_) \
@@ -94,7 +94,7 @@ void ft_app_update_race_hud_and_car_viewport_effects(int32_t car_index, void *un
     FtRaceSpeedTextLayout *text_view_state;
     const FtRaceSpeedGaugeLayout *view_state;
     FtRaceParticipant *participant;
-    FtRaceCarGaugeView *car_state;
+    FtSimCar *car_state;
     FtRaceCarSpeedView *car_motion;
     FtSoftwareRenderParameters *render_state;
     int32_t participant_x;
@@ -164,20 +164,16 @@ void ft_app_update_race_hud_and_car_viewport_effects(int32_t car_index, void *un
         point,
         0);
 
-    /* Reuse the finished auxiliary offset; materialize the car byte stride. */
-    auxiliary_offset = car_index * FT_VIEW_CAR_STATE_STRIDE;
-    car_state = (FtRaceCarGaugeView *)(void *)(((uint8_t *)g_car_state_base) + auxiliary_offset);
-    car_state->needle_angle_deg = car_state->needle_angle_deg +
-        (car_state->gauge_target * 2.7 - car_state->needle_angle_deg) *
+    /* L'aiguille rejoint le quart de l'écart au régime affiché (× 2,7 degrés) à chaque image. */
+    car_state = &g_car_state_base[car_index];
+    car_state->gauge_needle_angle_deg = car_state->gauge_needle_angle_deg +
+        (car_state->engine_rpm_percent * 2.7 - car_state->gauge_needle_angle_deg) *
             0.25;
-    car_state = (FtRaceCarGaugeView *)(void *)(((uint8_t *)g_car_state_base) + auxiliary_offset);
-    angle_value = &car_state->needle_angle_deg;
+    angle_value = &car_state->gauge_needle_angle_deg;
     if (*angle_value > 270.0) {
         /* L'original écrit 270.0 en deux mots immédiats. */
         *angle_value = 270.0;
     }
-    car_state = (FtRaceCarGaugeView *)(void *)(((uint8_t *)g_car_state_base) + auxiliary_offset);
-    angle_value = &car_state->needle_angle_deg;
 
     view_state = ((const FtRaceSpeedGaugeLayout *)g_race_hud_configuration);
     scaled_angle = (*angle_value + 180.0) *
@@ -185,20 +181,20 @@ void ft_app_update_race_hud_and_car_viewport_effects(int32_t car_index, void *un
     radius_a = (double)view_state->needle_length;
     /* Keep the centers unrounded for all three coordinate pairs. */
     center_x = (double)(view_state->needle_center_x + participant_x);
-    projected_a = (int32_t)(cos(scaled_angle) * radius_a + center_x);
+    projected_a = (int32_t)(ft_cos(scaled_angle) * radius_a + center_x);
     center_y = (double)(((const FtRaceSpeedGaugeLayout *)g_race_hud_configuration)->needle_center_y + participant_y);
-    projected_b = (int32_t)(sin(scaled_angle) * radius_a + center_y);
+    projected_b = (int32_t)(ft_sin(scaled_angle) * radius_a + center_y);
 
     angle_a = (*angle_value + 90.0) *
         0.017453292519943334;
     radius_b = (double)(((const FtRaceSpeedGaugeLayout *)g_race_hud_configuration))->needle_half_width;
-    projected_c = (int32_t)(cos(angle_a) * radius_b + center_x);
-    projected_d = (int32_t)(sin(angle_a) * radius_b + center_y);
+    projected_c = (int32_t)(ft_cos(angle_a) * radius_b + center_x);
+    projected_d = (int32_t)(ft_sin(angle_a) * radius_b + center_y);
 
     /* The final pair uses radius A again, not the second pair's radius B. */
     angle_b = *angle_value * 0.017453292519943334;
-    projected_e = (int32_t)(cos(angle_b) * radius_a + center_x);
-    text_x = (int32_t)(sin(angle_b) * radius_a + center_y);
+    projected_e = (int32_t)(ft_cos(angle_b) * radius_a + center_x);
+    text_x = (int32_t)(ft_sin(angle_b) * radius_a + center_y);
 
     render_state = FT_VIEW_RENDER_WORLD_STATE;
     g_software_render_parameters.command_list = g_world_record_pool_base;

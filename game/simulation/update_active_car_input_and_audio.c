@@ -8,6 +8,7 @@
  * update_active_car_simulation (après).
  */
 #include "game/simulation/update_active_car_input_and_audio.h"
+#include "platform/ft_math.h"
 #include "game/simulation/update_active_car_simulation.h"
 #include "game/simulation/emit_car_dynamic_particle_effects.h"
 #include <math.h>
@@ -60,10 +61,10 @@ void ft_sim_update_active_car_input_and_audio(void)
         axis_x = FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_INPUT_AXIS_X(input_player);
         /* Parenthesized: MSVC 4.2 would fold * 0.01 * 1.57... into one constant. */
         if (axis_x >= 0) {
-            steer = (int32_t)(cos(((double)axis_x * 0.01) * 1.5707963267949) *
+            steer = (int32_t)(ft_cos(((double)axis_x * 0.01) * 1.5707963267949) *
                            -100.0 + 100.0);
         } else {
-            steer = (int32_t)(cos(((double)axis_x * 0.01) * 1.5707963267949) *
+            steer = (int32_t)(ft_cos(((double)axis_x * 0.01) * 1.5707963267949) *
                            100.0 - 100.0);
         }
 

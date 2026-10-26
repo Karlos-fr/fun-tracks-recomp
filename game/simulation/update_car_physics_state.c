@@ -6,6 +6,7 @@
  * update_car_mesh_state (avant) ; -0,5 avec update_car_and_wheel_objects (après).
  */
 #include "game/simulation/update_car_physics_state.h"
+#include "platform/ft_math.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -43,12 +44,12 @@ void ft_sim_update_car_camera(void)
     if (car->has_finished == 0) {
         FT_SIM_ACTIVE_CAR_CAMERA->chase_x =
             car->position_x +
-            cos(FT_SIM_ACTIVE_CAR_CAMERA->yaw_rad) * (double)FT_SIM_ACTIVE_CAR_CAMERA->distance *
+            ft_cos(FT_SIM_ACTIVE_CAR_CAMERA->yaw_rad) * (double)FT_SIM_ACTIVE_CAR_CAMERA->distance *
             -0.5;
         FT_SIM_ACTIVE_CAR_CAMERA->chase_y = FT_SIM_ACTIVE_CAR->position_y;
         FT_SIM_ACTIVE_CAR_CAMERA->chase_z =
             FT_SIM_ACTIVE_CAR->position_z +
-            sin(FT_SIM_ACTIVE_CAR_CAMERA->yaw_rad) * (double)FT_SIM_ACTIVE_CAR_CAMERA->distance *
+            ft_sin(FT_SIM_ACTIVE_CAR_CAMERA->yaw_rad) * (double)FT_SIM_ACTIVE_CAR_CAMERA->distance *
             -0.5;
         /* L'original copie les deux mots du cap, le haut puis le bas. */
         FT_SIM_ACTIVE_CAR_CAMERA->target_yaw_rad = FT_SIM_ACTIVE_CAR->heading_rad;
@@ -58,12 +59,12 @@ void ft_sim_update_car_camera(void)
     } else if (car->is_qualified == 1) {
         FT_SIM_ACTIVE_CAR_CAMERA->chase_x =
             car->position_x +
-            cos(FT_SIM_ACTIVE_CAR_CAMERA->yaw_rad) * (double)FT_SIM_ACTIVE_CAR_CAMERA->distance *
+            ft_cos(FT_SIM_ACTIVE_CAR_CAMERA->yaw_rad) * (double)FT_SIM_ACTIVE_CAR_CAMERA->distance *
             -0.5;
         FT_SIM_ACTIVE_CAR_CAMERA->chase_y = FT_SIM_ACTIVE_CAR->position_y;
         FT_SIM_ACTIVE_CAR_CAMERA->chase_z =
             FT_SIM_ACTIVE_CAR->position_z +
-            sin(FT_SIM_ACTIVE_CAR_CAMERA->yaw_rad) * (double)FT_SIM_ACTIVE_CAR_CAMERA->distance *
+            ft_sin(FT_SIM_ACTIVE_CAR_CAMERA->yaw_rad) * (double)FT_SIM_ACTIVE_CAR_CAMERA->distance *
             -0.5;
         /* L'original copie les deux mots du cap, le haut puis le bas. */
         FT_SIM_ACTIVE_CAR_CAMERA->target_yaw_rad = FT_SIM_ACTIVE_CAR->heading_rad;
@@ -76,12 +77,12 @@ void ft_sim_update_car_camera(void)
 
     FT_SIM_ACTIVE_CAR_CAMERA->rear_view_x =
         FT_SIM_ACTIVE_CAR->position_x +
-        cos(FT_SIM_ACTIVE_CAR_CAMERA->yaw_rad) * (double)FT_SIM_ACTIVE_CAR_CAMERA->distance *
+        ft_cos(FT_SIM_ACTIVE_CAR_CAMERA->yaw_rad) * (double)FT_SIM_ACTIVE_CAR_CAMERA->distance *
         0.5;
     FT_SIM_ACTIVE_CAR_CAMERA->rear_view_y = FT_SIM_ACTIVE_CAR->position_y;
     FT_SIM_ACTIVE_CAR_CAMERA->rear_view_z =
         FT_SIM_ACTIVE_CAR->position_z +
-        sin(FT_SIM_ACTIVE_CAR_CAMERA->yaw_rad) * (double)FT_SIM_ACTIVE_CAR_CAMERA->distance *
+        ft_sin(FT_SIM_ACTIVE_CAR_CAMERA->yaw_rad) * (double)FT_SIM_ACTIVE_CAR_CAMERA->distance *
         0.5;
     FT_SIM_ACTIVE_CAR_CAMERA->target_rear_yaw_rad = FT_SIM_ACTIVE_CAR->heading_rad + 3.1415926535898;
 
@@ -160,7 +161,7 @@ projection_done:
     }
 
     if (car->has_finished == 0) {
-        local_drive = cos((FT_SIM_ACTIVE_CAR_CAMERA->yaw_rad - value - 1.5707963267949) *
+        local_drive = ft_cos((FT_SIM_ACTIVE_CAR_CAMERA->yaw_rad - value - 1.5707963267949) *
                           2.0 + 3.1415926535898) +
                       1.0;
         local_drive *= 50.0;

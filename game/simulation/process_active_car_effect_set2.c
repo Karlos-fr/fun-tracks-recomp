@@ -5,6 +5,7 @@
  * Fichier d'origine : réserve 0x0047A3C0-0x0047A3E7 ; ft_sim_process_active_car_effect_set3 répète 1024.
  */
 #include "game/simulation/process_active_car_effect_set2.h"
+#include "platform/ft_math.h"
 #include "game/application/game_lifecycle_graphics.h"
 #include "game/application/race_session_loading.h"
 #include "game/application/update_frame_and_race_timers.h"
@@ -24,7 +25,7 @@ static __inline void project_surface_effect_offset(
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_PARTICIPANT_TABLE[
             g_app_active_race_participant_index * 19] * 48 + 8);
     *offset_x = cos(projection_angle) * projection_distance;
-    projection_distance *= sin(projection_angle);
+    projection_distance *= ft_sin(projection_angle);
     *offset_z = projection_distance;
 }
 

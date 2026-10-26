@@ -22,6 +22,7 @@
 #include "game/renderer/menu_frontend_state.h"
 #include "render/software/resource_memory.h"
 #include "render/world/world_scene.h"
+#include "render/software/lft_font.h"
 
 /** Rectangle d'une image dans les graphismes du système (pixels). */
 typedef struct FtImageRect {
@@ -471,9 +472,8 @@ extern double g_race_start_countdown_time;
 /** Table des blocs alloués par ft_render_allocate_pointer_table_memory (un pointeur par
  *  emplacement). */
 extern FtPointerTableState g_render_allocation_table;
-/** Arène des polices LFT : trente emplacements de 1 600 octets, lus par lft_font.c au travers de
- *  ses vues. */
-extern int32_t g_render_lft_font_slots[13093];
+/** Les trente emplacements des polices LFT (1 600 octets chacun en 32 bits). */
+extern FtLftFontSlot g_render_lft_font_slots[FT_LFT_FONT_SLOT_COUNT];
 /** Chaîne d'indices des ressources du moteur de rendu. */
 extern FtPointerTableState g_render_resource_index_chain;
 /** Table de recherche des ressources du moteur de rendu. */

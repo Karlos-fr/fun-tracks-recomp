@@ -24,7 +24,7 @@ void ft_app_update_insert_cd_loading_screen(void)
     int32_t i;
 
     g_render_active_color_lookup_table = g_race_color_lookup_table;
-    ((FtAppLftFontSlotView *)(void *)g_render_lft_font_slots)[g_app_system_font_handles[6]].horizontal_alignment = 1;
+    g_render_lft_font_slots[g_app_system_font_handles[6]].horizontal_alignment = 1;
 
     sprintf(text, g_app_insert_cd_prompt_text_by_language[5][0]);
     ft_render_lft_text(text, g_app_system_font_handles[6],
@@ -36,7 +36,7 @@ void ft_app_update_insert_cd_loading_screen(void)
         (int32_t)((double)((int32_t)g_frame_width) * 0.5),
         (int32_t)((double)((int32_t)g_frame_height) * 0.55));
 
-    ((FtAppLftFontSlotView *)(void *)g_render_lft_font_slots)[g_app_system_font_handles[6]].horizontal_alignment = 0;
+    g_render_lft_font_slots[g_app_system_font_handles[6]].horizontal_alignment = 0;
     ft_gfx_present_frame_impl();
     ft_platform_poll_direct_input_events();
 
@@ -56,12 +56,12 @@ void ft_app_update_insert_cd_loading_screen(void)
             ++i;
         }
 
-        ((FtAppLftFontSlotView *)(void *)g_render_lft_font_slots)[g_app_system_font_handles[6]].horizontal_alignment = 1;
+        g_render_lft_font_slots[g_app_system_font_handles[6]].horizontal_alignment = 1;
         sprintf(text, "LOADING");
         ft_render_lft_text(text, g_app_system_font_handles[6],
             (int32_t)((double)((int32_t)g_frame_width) * 0.5),
             (int32_t)((double)((int32_t)g_frame_height) * 0.5));
-        ((FtAppLftFontSlotView *)(void *)g_render_lft_font_slots)[g_app_system_font_handles[6]].horizontal_alignment = 0;
+        g_render_lft_font_slots[g_app_system_font_handles[6]].horizontal_alignment = 0;
         ft_gfx_present_frame_impl();
     }
 }

@@ -7,7 +7,7 @@
 
 #include "game/base_types.h"
 #include <stdlib.h>
-#include "render/software/software_sample_rasterization.h"
+#include "tests/units/reference/software_sample_rasterization.h"
 
 /**
  * Entrée des noyaux d'arête (lue par ESI) : extrémités d'une arête et valeurs d'échantillonnage
@@ -182,5 +182,14 @@ extern FtRasterClippedEdgeInput g_render_lookup_clipped_edge_input;
 
 
 
+
+/** Zones des arêtes haute, longue et basse (définies par le banc d'essai). */
+extern uint8_t *g_render_lookup_upper_edge;
+/** Zone de l'arête longue. */
+extern uint8_t *g_render_lookup_long_edge;
+/** Zone de l'arête basse. */
+extern uint8_t *g_render_lookup_lower_edge;
+/** Remis à zéro à la préparation des zones ; aucune routine ne le lit. */
+extern int32_t g_render_lookup_cleared_word;
 
 #endif /* FUNTRACKS_SOFTWARE_LOOKUP_RASTERIZATION_H */

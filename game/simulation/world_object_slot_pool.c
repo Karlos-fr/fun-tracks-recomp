@@ -3,7 +3,7 @@
  * @brief Stockage de l'anneau des traces de pneus : objets spatiaux et géométries.
  *
  * Les traces de pneus (écrites par process_active_car_effect_set0.c) occupent un anneau de
- * FT_SIM_SKID_MARK_COUNT emplacements : chacun a un objet spatial de 32 octets
+ * FT_SIM_SKID_MARK_COUNT emplacements : chacun a un objet spatial (FtAnimatedObjectTransform, 32 octets en 32 bits)
  * (g_sim_skid_mark_spatial_slots, alloué dans l'arène par ft_sim_initialize_skid_mark_pool) et une
  * géométrie de 196 octets (g_sim_skid_mark_geometry). g_sim_skid_mark_next_index désigne
  * l'emplacement réécrit par la prochaine trace.

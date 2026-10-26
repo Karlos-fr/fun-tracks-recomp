@@ -69,6 +69,10 @@ Le critère des étapes suivantes est donc la **référence de la recomp** (`bas
 
 Une référence dépend de la version des données du jeu : après un changement voulu de comportement, la régénérer avec `run_scenario.py` et le dire dans le commit.
 
+## Même calcul en 32 et en 64 bits (2026-10-26, étape 8.6)
+
+Le 32 bits compile en SSE2 comme le 64 bits (et non plus en x87), et sin, cos, atan, atan2, asin passent par `platform/ft_math` au lieu de la bibliothèque C, dont le dernier bit diffère entre 32 et 64 bits. Les deux exécutables donnent alors des traces identiques au bit près sur les trois scénarios ; `tools/check.ps1` rejoue chaque référence avec l'un puis l'autre. Les références ont été régénérées à ce moment : par rapport aux précédentes, rien ne change dans les menus ; la course de démonstration de `menus_tour` (14 images) et la course de `single_race` (784 images à partir de l'image 821) dérivent comme les écarts flottants décrits plus haut.
+
 ## Précision du x87 (2026-10-26, étape 8.3)
 
 Cause de l'écart « au dernier bit » : le tracé des triangles en perspective du rastériseur (0x0045390C) réinitialise le x87 (`fninit`) et le laisse en précision étendue (64 bits de mantisse). En 1997, toute la suite du jeu, physique comprise, calculait donc ainsi dès le premier triangle tracé ; le dernier bit des résultats dépend alors du code machine (une valeur gardée dans un registre de 80 bits ou relue depuis un double en mémoire), donc du compilateur et de ses options. Depuis l'étape 8.3, la précision double est rétablie après chaque liste de commandes (`software_rasterizer_command_list.c`) : les calculs ne dépendent plus du code généré, ni du mode d'affichage (en mode 3D, ce tracé ne passe plus), et sont ceux du 64 bits (SSE). Les deux références ont été régénérées à ce moment, avec le code de la fin de l'étape 8.2 ; le code de l'étape 8.3 les reproduit exactement.

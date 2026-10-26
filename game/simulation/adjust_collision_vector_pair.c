@@ -6,6 +6,7 @@
  * ft_sim_update_collision_object et ft_sim_update_world_object_sound_voices : une copie par fichier.
  */
 #include "game/simulation/adjust_collision_vector_pair.h"
+#include "platform/ft_math.h"
 
 /* Origine : 0x0042A8D0 AdjustCollisionVectorPair. */
 /* Tourne la vitesse dans le repère de la normale, renverse sa première composante si elle n'est
@@ -34,27 +35,27 @@ void ft_sim_adjust_collision_vector_pair(void *vector_pair)
     x = pair->velocity.x;
     y = pair->velocity.y;
     z = pair->velocity.z;
-    yaw = atan2(pair->normal.z, pair->normal.x);
-    cosine = cos(-yaw);
-    sine = sin(-yaw);
-    pitch = atan2(pair->normal.y,
+    yaw = ft_atan2(pair->normal.z, pair->normal.x);
+    cosine = ft_cos(-yaw);
+    sine = ft_sin(-yaw);
+    pitch = ft_atan2(pair->normal.y,
                   pair->normal.x * cosine - pair->normal.z * sine);
     first_x = x * cosine - z * sine;
     first_z = z * cosine + x * sine;
-    cosine = cos(-pitch);
-    sine = sin(-pitch);
+    cosine = ft_cos(-pitch);
+    sine = ft_sin(-pitch);
     rotated_x = first_x * cosine - y * sine;
     rotated_y = y * cosine + first_x * sine;
 
     /* An unordered component skips reflection. */
     if (0.0 >= rotated_x) {
         rotated_x = -rotated_x;
-        cosine = cos(pitch);
-        sine = sin(pitch);
+        cosine = ft_cos(pitch);
+        sine = ft_sin(pitch);
         inverse_x = rotated_x * cosine - rotated_y * sine;
         inverse_y = rotated_y * cosine + rotated_x * sine;
-        inverse_cosine = cos(yaw);
-        inverse_sine = sin(yaw);
+        inverse_cosine = ft_cos(yaw);
+        inverse_sine = ft_sin(yaw);
         rotated_x = inverse_x * inverse_cosine - first_z * inverse_sine;
         first_z = first_z * inverse_cosine + inverse_x * inverse_sine;
 

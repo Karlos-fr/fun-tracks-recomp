@@ -45,8 +45,8 @@ typedef struct FtGraphicsSurfaceRecords {
     FtGraphicsSurfaceRecord offscreen[FT_GRAPHICS_MAX_OFFSCREEN_SURFACES];
 } FtGraphicsSurfaceRecords;
 
-typedef char FtGraphicsSurfaceRecordSizeCheck[sizeof(FtGraphicsSurfaceRecord) == 48 ? 1 : -1];
-typedef char FtGraphicsSurfaceRecordsSizeCheck[sizeof(FtGraphicsSurfaceRecords) == 1248 ? 1 : -1];
+FT_LAYOUT32_CHECK(FtGraphicsSurfaceRecordSizeCheck, sizeof(FtGraphicsSurfaceRecord) == 48);
+FT_LAYOUT32_CHECK(FtGraphicsSurfaceRecordsSizeCheck, sizeof(FtGraphicsSurfaceRecords) == 1248);
 
 
 #endif /* FUNTRACKS_GRAPHICS_H */

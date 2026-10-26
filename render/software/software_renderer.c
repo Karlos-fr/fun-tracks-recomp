@@ -9,6 +9,7 @@
  * Compiler profile: MSVC 4.2 /O2
  */
 #include <math.h>
+#include "platform/ft_math.h"
 #include <stddef.h>
 
 #include "render/software/software_renderer.h"
@@ -19,8 +20,6 @@
  * appelle les routines directement) ; restent les préparations. */
 int32_t ft_render_register_software_renderer_callbacks(void)
 {
-    ft_render_initialize_sample_edge_buffers();
-    ft_render_initialize_lookup_edge_buffers();
     ft_render_initialize_software_renderer_resource_handle_pool();
     return 1;
 }
@@ -120,9 +119,9 @@ int32_t ft_render_submit_software_renderer_resource(
     if (transform != 0) {
         fixed_scale = (int32_t)(transform->scale_00 * g_software_renderer_fixed_transform_scale);
         angle = transform->angle_04;
-        cosine = (int32_t)(cos(angle) * fixed_scale);
+        cosine = (int32_t)(ft_cos(angle) * fixed_scale);
         g_software_renderer_fixed_transform.cosine_00 = cosine;
-        g_software_renderer_fixed_transform.sine_04 = (int32_t)(sin(angle) * fixed_scale);
+        g_software_renderer_fixed_transform.sine_04 = (int32_t)(ft_sin(angle) * fixed_scale);
         g_software_renderer_fixed_transform.sine_08 = g_software_renderer_fixed_transform.sine_04;
         g_software_renderer_submission_scratch.transform = &g_software_renderer_fixed_transform;
         g_software_renderer_fixed_transform.cosine_0c = cosine;

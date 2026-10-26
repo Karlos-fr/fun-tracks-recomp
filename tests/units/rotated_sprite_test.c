@@ -29,9 +29,9 @@ uint32_t g_render_mirror_viewport_left_fixed8;
 uint32_t g_render_mirror_viewport_top_fixed8;
 uint32_t g_render_mirror_viewport_right_fixed8;
 uint32_t g_render_mirror_viewport_bottom_fixed8;
-uint32_t g_render_lookup_upper_edge;
-uint32_t g_render_lookup_long_edge;
-uint32_t g_render_lookup_lower_edge;
+uint8_t *g_render_lookup_upper_edge;
+uint8_t *g_render_lookup_long_edge;
+uint8_t *g_render_lookup_lower_edge;
 int32_t g_render_lookup_cleared_word;
 
 /* Entrée des arêtes du tracé découpé : écrite seulement quand un triangle déborde. */
@@ -105,9 +105,9 @@ int ft_unit_test_rotated_sprite(void)
     }
     /* Tampons d'arête de l'original, mis à zéro comme ceux du C. */
     ft_render_initialize_lookup_edge_buffers();
-    memset((void *)(uintptr_t)g_render_lookup_upper_edge, 0, 0x20D8);
-    memset((void *)(uintptr_t)g_render_lookup_long_edge, 0, 0x20D8);
-    memset((void *)(uintptr_t)g_render_lookup_lower_edge, 0, 0x20D8);
+    memset((void *)g_render_lookup_upper_edge, 0, 0x20D8);
+    memset((void *)g_render_lookup_long_edge, 0, 0x20D8);
+    memset((void *)g_render_lookup_lower_edge, 0, 0x20D8);
 
     for (trial = 0; trial < TRIAL_COUNT && failures < 5; ++trial) {
         FtRenderSpriteTarget target;

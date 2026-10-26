@@ -6,6 +6,7 @@
  * répétés ; avec le suivant (update_car_track_collision_state) : 0,5 répété.
  */
 #include "game/simulation/car_collision_spatial_kernel.h"
+#include "platform/ft_math.h"
 #include "game/simulation/change_car_mesh_for_state.h"
 #include "game/data/global_data_links.h"
 #include "game/simulation/update_car_track_collision_state.h"
@@ -92,8 +93,8 @@ void ft_sim_change_car_mesh_for_state(int32_t car_index, int32_t state_value)
     height = heights;
     do {
         car = FT_SIM_CAR(car_index);
-        angle_cos = cos(car->heading_rad);
-        angle_sin = sin(car->heading_rad);
+        angle_cos = ft_cos(car->heading_rad);
+        angle_sin = ft_sin(car->heading_rad);
         world_x = (car->body_corner_x[probe_index] * angle_cos -
                    car->body_corner_z[probe_index] * angle_sin) * car->probe_spread + car->position_x;
         world_z = (car->body_corner_z[probe_index] * angle_cos +

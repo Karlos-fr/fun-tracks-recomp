@@ -6,6 +6,7 @@
  * ses 0,0 et 1,0 répètent ceux des fichiers précédents.
  */
 #include "game/simulation/race_cars_and_wheels.h"
+#include "platform/ft_math.h"
 #include "game/data/global_data_links.h"
 #include "game/application/game_lifecycle_graphics.h"
 #include "game/application/process_main_menu_input_and_state.h"
@@ -25,7 +26,7 @@
 #define FT_BYTE_PTR(address) ((unsigned char *)(uintptr_t)(address))
 #define FT_LONG_PTR(address) ((int32_t *)(uintptr_t)(address))
 #define FT_PARTICIPANT_RECORD_SIZE 76
-#define FT_CAR_STATE_STRIDE 18508
+#define FT_CAR_STATE_STRIDE (int32_t)sizeof(FtSimCar)
 #define FT_CAR_MOTION_STRIDE 464
 #define FT_CAR_MESH_ASSET_SLOT_SIZE 4
 #define FT_TRACK_PLACEMENT_RECORD_SIZE 20
@@ -108,13 +109,11 @@ void ft_sim_initialize_race_cars_and_wheels(void)
     double origin_z;
     double angle;
     active_car_count = g_sim_active_car_count;
-    allocation_size = (((active_car_count << 8) + active_car_count) * 9 * 2 +
-        active_car_count) * 4;
+    allocation_size = active_car_count * (int32_t)sizeof(FtSimCar);
     g_car_state_base = ft_platform_allocate_from_memory_arena(
         g_race_memory_arena, (uint32_t)allocation_size);
     active_car_count = g_sim_active_car_count;
-    g_game_arena_allocated_byte_count += (uint32_t)
-        ((((active_car_count << 8) + active_car_count) * 9 * 2 + active_car_count) * 4);
+    g_game_arena_allocated_byte_count += (uint32_t)(active_car_count * (int32_t)sizeof(FtSimCar));
     if (g_car_state_base == 0) {
         ft_app_fatal_out_of_memory();
     }
@@ -128,8 +127,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
     }
 
     active_car_count = g_sim_active_car_count;
-    allocation_size = ((active_car_count << 3) - active_car_count);
-    allocation_size = (active_car_count + allocation_size * 4) << 4;
+    allocation_size = active_car_count * (int32_t)sizeof(FtSimCarBody);
     g_car_motion_base = ft_platform_allocate_from_memory_arena(
         g_race_memory_arena, (uint32_t)allocation_size);
     active_car_count = g_sim_active_car_count;
@@ -340,18 +338,18 @@ void ft_sim_initialize_race_cars_and_wheels(void)
                 half_rank = rank / 2;
                 lateral = (uint32_t)(half_rank * 2 - rank) < 1 ? 60 : -60;
                 longitudinal = -half_rank * 180 - 200;
-                origin_x = origin_x + ((double)longitudinal * cos(FT_DIRECTION_HEADING - FT_PI_OVER_TWO) -
-                    (double)lateral * sin(FT_DIRECTION_HEADING - FT_PI_OVER_TWO));
-                origin_z = origin_z + ((double)longitudinal * sin(FT_DIRECTION_HEADING - FT_PI_OVER_TWO) +
-                    (double)lateral * cos(FT_DIRECTION_HEADING - FT_PI_OVER_TWO));
+                origin_x = origin_x + ((double)longitudinal * ft_cos(FT_DIRECTION_HEADING - FT_PI_OVER_TWO) -
+                    (double)lateral * ft_sin(FT_DIRECTION_HEADING - FT_PI_OVER_TWO));
+                origin_z = origin_z + ((double)longitudinal * ft_sin(FT_DIRECTION_HEADING - FT_PI_OVER_TWO) +
+                    (double)lateral * ft_cos(FT_DIRECTION_HEADING - FT_PI_OVER_TWO));
             } else {
                 start_offset = *FT_LONG_PTR(g_race_track_segments) * 20;
                 origin_x = (double)(*FT_LONG_PTR(((uint8_t *)g_sim_level_placements) + start_offset + 12) + 25600);
                 origin_y = (double)(40 - *FT_LONG_PTR(((uint8_t *)g_sim_level_placements) + start_offset + 16));
                 origin_z = (double)(*FT_LONG_PTR(((uint8_t *)g_sim_level_placements) + start_offset + 20) + 25600);
                 angle = ft_math_wrap_radians(FT_DIRECTION_HEADING - FT_PI_OVER_TWO);
-                origin_x = origin_x + cos(FT_DIRECTION_HEADING - FT_PI_OVER_TWO) * FT_START_DISTANCE;
-                origin_z = origin_z + (sin(FT_DIRECTION_HEADING - FT_PI_OVER_TWO) * FT_START_DISTANCE);
+                origin_x = origin_x + ft_cos(FT_DIRECTION_HEADING - FT_PI_OVER_TWO) * FT_START_DISTANCE;
+                origin_z = origin_z + (ft_sin(FT_DIRECTION_HEADING - FT_PI_OVER_TWO) * FT_START_DISTANCE);
             }
             FT_CAR->start_track_segment = 0;
             FT_CAR->position_x = origin_x;
@@ -362,10 +360,10 @@ void ft_sim_initialize_race_cars_and_wheels(void)
             FT_CAR->motion_heading_rad = 0.0;
             FT_CAR->pitch_rad = 0.0;
             /* This first geometry uses car ordinal, not participant model ID. */
-            FT_CAR->rear_axle_x = FT_CAR->position_x - cos(angle) * (double)radius_x[car_index];
-            FT_CAR->rear_axle_z = FT_CAR->position_z - sin(angle) * (double)radius_x[car_index];
-            FT_CAR->front_axle_x = FT_CAR->position_x + cos(angle) * (double)radius_z[car_index];
-            FT_CAR->front_axle_z = FT_CAR->position_z + sin(angle) * (double)radius_z[car_index];
+            FT_CAR->rear_axle_x = FT_CAR->position_x - ft_cos(angle) * (double)radius_x[car_index];
+            FT_CAR->rear_axle_z = FT_CAR->position_z - ft_sin(angle) * (double)radius_x[car_index];
+            FT_CAR->front_axle_x = FT_CAR->position_x + ft_cos(angle) * (double)radius_z[car_index];
+            FT_CAR->front_axle_z = FT_CAR->position_z + ft_sin(angle) * (double)radius_z[car_index];
             FT_CAR->rear_axle_velocity_x = 0.0;
             FT_CAR->rear_axle_velocity_z = 0.0;
             FT_CAR->front_axle_velocity_x = 0.0;
@@ -390,7 +388,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
             FT_CAR->unused_cleared_at_restart_a = 0;
             FT_CAR->unused_cleared_at_restart_b = 0;
             FT_CAR->gear = 1;
-            FT_CAR->unused_cleared_at_start_a = 0.0;
+            FT_CAR->gauge_needle_angle_deg = 0.0;
             FT_CAR->gear_display = (double)(FT_CAR->gear * 5 - 5);
             FT_CAR->is_just_recovered = 0;
             FT_CAR->track_segment = FT_CAR->start_track_segment;
@@ -577,7 +575,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
             shadow_bounds[-10] = 0;
             participant_offset += 76;
             shadow_bounds[-9] = 3;
-            car_offset += 18508;
+            car_offset += (int32_t)sizeof(FtSimCar);
             shadow_bounds[-8] = 2;
             shadow_bounds[-7] = 40;
             shadow_bounds[-6] = 0;

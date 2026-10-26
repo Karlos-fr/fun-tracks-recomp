@@ -5,6 +5,7 @@
  * Fichier d'origine : réserve 0x0047A448-0x0047A4D7 ; ft_sim_update_weather_system répète 120.
  */
 #include "game/simulation/update_weather_object.h"
+#include "platform/ft_math.h"
 #include "game/data/global_data_links.h"
 #include "game/application/game_lifecycle_graphics.h"
 #include "game/application/race_session_loading.h"
@@ -212,12 +213,12 @@ void ft_sim_update_weather_object(void)
                     g_sim_snow_sway_phase_by_camera[camera_index] -= 6.2831853071796;
                 }
                 g_sim_precipitation_offset_x_by_camera[camera_index] =
-                    (int32_t)(sin(g_sim_snow_sway_phase_by_camera[camera_index]) * 20.0);
+                    (int32_t)(ft_sin(g_sim_snow_sway_phase_by_camera[camera_index]) * 20.0);
                 g_sim_precipitation_offset_y_by_camera[camera_index] -= 5;
                 /* Les flocons dérivent à l'opposé de la vitesse de la voiture. */
                 scale = car->speed_kmh * 0.3333333333333333 + 3.0;
-                drift_x = (int32_t)(-(cos(car->motion_heading_rad) * scale));
-                drift_z = (int32_t)(-(sin(car->motion_heading_rad) * scale));
+                drift_x = (int32_t)(-(ft_cos(car->motion_heading_rad) * scale));
+                drift_z = (int32_t)(-(ft_sin(car->motion_heading_rad) * scale));
                 drop_count = mesh[1] / 2;
                 /* Bizarrerie d'origine : chaque flocon recopie son premier sommet décalé dans son
                  * second et dans le second du suivant ; après le dernier, cela écrit dans les mots 3

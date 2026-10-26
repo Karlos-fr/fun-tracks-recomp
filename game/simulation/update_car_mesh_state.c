@@ -6,6 +6,7 @@
  * update_car_physics_state (après).
  */
 #include "game/simulation/update_car_mesh_state.h"
+#include "platform/ft_math.h"
 #include "game/data/global_data_links.h"
 #include "game/simulation/update_car_track_collision_state.h"
 #include "game/simulation/update_car_and_wheel_objects.h"
@@ -69,7 +70,7 @@ void ft_sim_update_car_mesh_state(void)
     int inner_index;
     int32_t point_count;
     int32_t local_table_index;
-    int32_t *collision_record;
+    const FtSimTrackContact *collision_record;
     unsigned char *point_source;
 
     vertex_sum_x = 0;
@@ -187,36 +188,32 @@ void ft_sim_update_car_mesh_state(void)
     FT_UPDATE_CAR_MESH_STATE_L_35910((void *)(uintptr_t)g_world_renderer_state, 0x88) = (int32_t)FT_SIM_ACTIVE_CAR_CAMERA->depth_bias;
     ft_scene_collect_nearby_world_spatial_objects();
 
-    collision_record = (int32_t *)ft_sim_update_car_track_collision_state(avg_x, collision_y, avg_z, -1, 50);
-    if (collision_record[0] == -1) {
+    collision_record = ft_sim_update_car_track_collision_state(avg_x, collision_y, avg_z, -1, 50);
+    if (collision_record->surface_code == -1) {
         avg_x -= 20;
-        collision_record = (int32_t *)ft_sim_update_car_track_collision_state(avg_x, collision_y, avg_z, -1, 50);
-        if (collision_record[0] == -1) {
+        collision_record = ft_sim_update_car_track_collision_state(avg_x, collision_y, avg_z, -1, 50);
+        if (collision_record->surface_code == -1) {
             ft_diag_debug_log("N\344 nu ger jag upp! Ingen yta under bilen vid restart!");
         }
     }
 
+    /* Les quatre coins reçoivent le même contact. */
     loop_index = 0;
-    while (loop_index < 0x40) {
-        inner_index = 0;
-        while (inner_index < 0x10) {
-            ((int32_t *)FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->wheel_contacts)[loop_index + inner_index] =
-                collision_record[inner_index];
-            inner_index++;
-        }
-        loop_index += 0x10;
+    while (loop_index < 4) {
+        FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->wheel_contacts[loop_index] = *collision_record;
+        loop_index++;
     }
 
-    derived_height = (double)collision_record[5] +
-        (((double)collision_record[1] *
-            ((double)(collision_record[7] - collision_record[4]) -
-             (double)(avg_x - collision_record[4])) +
-          (double)collision_record[3] *
-            ((double)(collision_record[9] - collision_record[6]) -
-             (double)(avg_z - collision_record[6]))) +
-         (double)(collision_record[8] - collision_record[5]) *
-             (double)collision_record[2]) /
-        (double)collision_record[2];
+    derived_height = (double)collision_record->vertices[0][1] +
+        (((double)collision_record->normal[0] *
+            ((double)(collision_record->vertices[1][0] - collision_record->vertices[0][0]) -
+             (double)(avg_x - collision_record->vertices[0][0])) +
+          (double)collision_record->normal[2] *
+            ((double)(collision_record->vertices[1][2] - collision_record->vertices[0][2]) -
+             (double)(avg_z - collision_record->vertices[0][2]))) +
+         (double)(collision_record->vertices[1][1] - collision_record->vertices[0][1]) *
+             (double)collision_record->normal[1]) /
+        (double)collision_record->normal[1];
 
     if (FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->flattened_frames != 0) {
         FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->is_flattened = 0;
@@ -273,10 +270,10 @@ void ft_sim_update_car_mesh_state(void)
     FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->motion_heading_rad = 0.0;
     FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->pitch_rad = 0.0;
 
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->rear_axle_x = FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->position_x - (double)FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->rear_axle_distance * cos(FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->heading_rad);
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->rear_axle_z = FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->position_z - (double)FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->rear_axle_distance * sin(FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->heading_rad);
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->front_axle_x = (double)FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->front_axle_distance * cos(FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->heading_rad) + FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->position_x;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->front_axle_z = (double)FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->front_axle_distance * sin(FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->heading_rad) + FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->position_z;
+    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->rear_axle_x = FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->position_x - (double)FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->rear_axle_distance * ft_cos(FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->heading_rad);
+    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->rear_axle_z = FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->position_z - (double)FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->rear_axle_distance * ft_sin(FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->heading_rad);
+    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->front_axle_x = (double)FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->front_axle_distance * ft_cos(FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->heading_rad) + FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->position_x;
+    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->front_axle_z = (double)FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->front_axle_distance * ft_sin(FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->heading_rad) + FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->position_z;
 
     FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->rear_axle_velocity_x = 0.0;
     FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->rear_axle_velocity_z = 0.0;

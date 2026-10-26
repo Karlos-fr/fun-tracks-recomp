@@ -254,11 +254,9 @@ void ft_app_update_loading_progress(int32_t scale)
     do {
         x = 104;
         do {
-            unsigned char *pixel_base;
             index = row * FT_LOADING_FRAME_WIDTH + x;
-            pixel_base = (unsigned char *)(index + 0x34e);
-            ((unsigned char *)g_frame_buffer)[index] =
-                pixel_base[(uint32_t)g_race_source_picture_buffer];
+            /* Pixel de même place dans l'image de fond, décalée de 0x34E octets. */
+            ((unsigned char *)g_frame_buffer)[index] = g_race_source_picture_buffer[index + 0x34e];
             ++x;
         } while (x < 295);
         ++row;
@@ -1045,7 +1043,7 @@ void ft_app_configure_race_participant_vehicles(void)
             } else {
                 ((FtSimCar *)(void *)((unsigned char *)FT_CARS+car_offset))->engine_torque_bonus = zero;
             }
-            car_offset += 18508;
+            car_offset += (int32_t)sizeof(FtSimCar);
             scan.participant_offset += 76;
             ++participant_index;
         } while (FT_ACTIVE_CAR_COUNT > participant_index);

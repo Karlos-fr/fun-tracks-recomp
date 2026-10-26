@@ -7,6 +7,7 @@
  * 0,0 répète la réserve précédente.
  */
 #include "game/application/update_script_player_animation.h"
+#include "platform/ft_math.h"
 #include "game/data/global_data_links.h"
 #include "game/application/update_script_player_object_transforms.h"
 
@@ -162,7 +163,7 @@ int32_t ft_app_resolve_car_barrier_contact(
         FT_CAR_BARRIER_CONTACT_X(far_first) - FT_CAR_BARRIER_CONTACT_X(far_second) == 0.0) {
         contact_angle = 0.0;
     } else {
-        contact_angle = atan2(delta_z,
+        contact_angle = ft_atan2(delta_z,
             FT_CAR_BARRIER_CONTACT_X(far_first) - FT_CAR_BARRIER_CONTACT_X(far_second));
     }
     ft_app_apply_car_barrier_contact_impulse(record, average_x, average_z, contact_angle);

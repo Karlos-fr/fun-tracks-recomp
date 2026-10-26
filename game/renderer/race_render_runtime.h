@@ -37,7 +37,7 @@ typedef struct FtRenderAuxRecord {
  *  est lu, pour assombrir la palette (part = palette_factor / 2 * 0,01). */
 typedef struct FtLevelInfo { int32_t not_read_here, palette_factor; } FtLevelInfo;
 #pragma pack(pop)
-typedef char FtRenderAuxRecordSizeCheck[(sizeof(FtRenderAuxRecord)==0xc8)?1:-1];
+FT_LAYOUT32_CHECK(FtRenderAuxRecordSizeCheck, (sizeof(FtRenderAuxRecord)==0xc8));
 extern int __cdecl sprintf(char *, const char *, ...);
 /** Mélange une palette (768 octets) vers une couleur, sauf les entrées
  *  masquées ; rend la palette de travail. */
@@ -53,7 +53,7 @@ typedef struct FtViewRecord {
     uint8_t other_state_b[0x10];   /**< +0x3C, non lu ici. */
 } FtViewRecord;
 #pragma pack(pop)
-typedef char FtViewRecordSizeCheck[(sizeof(FtViewRecord)==0x4c)?1:-1];
+FT_LAYOUT32_CHECK(FtViewRecordSizeCheck, (sizeof(FtViewRecord)==0x4c));
 
 #include <stdlib.h>
 

@@ -43,7 +43,9 @@ typedef enum FtRenderCommandType {
     FT_RENDER_COMMAND_TEXTURED_TRIANGLE = 17,   /**< Triangle texturé opaque, sans perspective. */
     FT_RENDER_COMMAND_BLENDED_TRIANGLE = 18,    /**< Triangle texturé translucide, sans perspective. */
     FT_RENDER_COMMAND_TINT_TRIANGLE = 19,       /**< Triangle qui teinte l'écran (ombre). */
-    FT_RENDER_COMMAND_PERSPECTIVE_TRIANGLE = 20 /**< Triangle texturé avec perspective. */
+    FT_RENDER_COMMAND_PERSPECTIVE_TRIANGLE = 20, /**< Triangle texturé avec perspective. */
+    FT_RENDER_COMMAND_BLENDED_PERSPECTIVE_TRIANGLE = 21, /**< Le même, translucide. */
+    FT_RENDER_COMMAND_MASKED_TEXTURED_TRIANGLE = 22 /**< Type 17, coordonnées de texture sur 14 bits. */
 } FtRenderCommandType;
 
 /** Sommet à l'écran, en virgule fixe 8 bits (pixel = valeur >> 8). */
@@ -186,6 +188,15 @@ typedef struct FtRenderCommandPerspectiveTriangle {
     FtRenderPerspectiveVertex vertices[3];   /**< Les trois sommets. */
     FtRenderTextureCoordinates texture_coordinates; /**< Coordonnées des sommets dans la page. */
 } FtRenderCommandPerspectiveTriangle;
+
+/**
+ * Type 21 : comme le type 20, mais l'écran prend blend_table[texel × 256 + couleur à l'écran].
+ * Origine : 0x00451820 (mot de mode 1), lignes 0x00454234.
+ */
+typedef struct FtRenderCommandBlendedPerspectiveTriangle {
+    FtRenderCommandPerspectiveTriangle triangle; /**< Type, page, sommets et coordonnées. */
+    const uint8_t *blend_table;                  /**< Table de mélange (64 Ko). */
+} FtRenderCommandBlendedPerspectiveTriangle;
 
 /**
  * Liste de commandes passée au distributeur (registre ESI) : commandes à tracer dans l'ordre,

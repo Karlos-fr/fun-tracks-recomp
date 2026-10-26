@@ -9,6 +9,7 @@
 #include "game/data/kernel_workspaces.h"
 #include "game/data/global_data_links.h"
 #include "render/world/world_scene.h"
+#include "render/software/raster/software_perspective_scan.h"
 
 /* Origine : 0x0047AEC0 g_FtRdataConstantBlock_0047AEC0. */
 const FtRasterUnitConstant g_raster_unit_constant = { 1.0f, 0.0f };
@@ -74,6 +75,10 @@ int32_t g_raster_scan_delta_y_23;
 #define FT_SCAN_SECONDARY_LONG ((int32_t *)(g_raster_triangle_scan_workspace.bytes + 0x80))
 #define FT_SOFTWARE_RASTERIZER_STATE ((int32_t *)g_render_triangle_rasterizer_state)
 #define FT_SOFTWARE_TRIANGLE_OUTPUT ((int32_t *)(g_raster_triangle_scan_workspace.bytes + 0xc0))
+
+/* Recomp (étape 8.6) : noyau des lignes du triangle en cours, en C (ft_raster_scan_perspective_rows)
+ * ou, en 32 bits, l'assembleur d'origine 0x0045390C (distributeur d'origine, vérification). */
+static void (*s_scan_rows_kernel)(void) = ft_raster_scan_perspective_rows;
 
 /* Origine : 0x004510C0 PrepareSoftwareTriangleEdges. */
 /** Prépare les écarts de texture, la perspective et les pentes des
@@ -192,8 +197,7 @@ void __cdecl ft_raster_prepare_software_triangle_edges(void)
 /* Origine : 0x00451410 SortSoftwareTriangleVertices. */
 /** Trie les sommets du triangle et recopie leurs coordonnées dans l'état
  *  du rastériseur. */
-void ft_raster_sort_software_triangle_vertices(
-    const FtSoftwareTrianglePrimitive *primitive)
+void ft_raster_sort_software_triangle_vertices(const int32_t *vertex_words)
 {
     const int32_t *base;
     int32_t compared_coordinate;
@@ -212,7 +216,7 @@ void ft_raster_sort_software_triangle_vertices(
     int32_t *state;
     int32_t *output;
 
-    base = (const int32_t *)((const unsigned char *)primitive + 8);
+    base = vertex_words;
     maximum_index = 1;
     current_index = 2;
     minimum_index = maximum_index;
@@ -361,7 +365,7 @@ void ft_raster_prepare_software_triangle_scan_conversion(void)
             FT_SCAN_PRIMARY_COPY[0] = previous_end;
         }
 
-        ft_raster_prepare_fpu_triangle_scan();
+        s_scan_rows_kernel();
 
         /* Relit les mots de la ligne après l'appel, le second nombre d'abord car le test suivant l'emploie. */
         previous_start = DY23;
@@ -413,11 +417,12 @@ void ft_raster_prepare_software_triangle_scan_conversion(void)
     copy_second_triangle_edge(previous_start, second_start);
     DY12 = previous_start;
     FT_SCAN_PRIMARY_COPY[0] = previous_start;
-    ft_raster_prepare_fpu_triangle_scan();
+    s_scan_rows_kernel();
 }
 
+#if defined(_M_IX86)
 /* Origine : 0x00451820 RasterizeSoftwareTriangle. */
-/** Trace un triangle : tri des sommets, bords puis lignes. */
+/** Trace un triangle par le noyau assembleur d'origine (appelé par le distributeur d'origine). */
 void ft_raster_rasterize_software_triangle(
     const FtSoftwareTrianglePrimitive *primitive)
 {
@@ -427,7 +432,29 @@ void ft_raster_rasterize_software_triangle(
         (*(int32_t *)(g_raster_triangle_scan_workspace.bytes + 0xb8)) = primitive->workspace_word_b8;
     }
     (*(int32_t *)(g_raster_triangle_scan_workspace.bytes + 0xb4)) = primitive->workspace_word_b4;
-    ft_raster_sort_software_triangle_vertices(primitive);
+    s_scan_rows_kernel = ft_raster_prepare_fpu_triangle_scan;
+    ft_raster_sort_software_triangle_vertices((const int32_t *)((const unsigned char *)primitive + 8));
+    ft_raster_prepare_software_triangle_edges();
+    ft_raster_prepare_software_triangle_scan_conversion();
+    s_scan_rows_kernel = ft_raster_scan_perspective_rows;
+}
+#endif
+
+/**
+ * Trace un triangle texturé avec perspective (commandes de type 20 et 21) en C : tri des sommets,
+ * bords, découpe en lignes (0x00451820), puis lignes par ft_raster_scan_perspective_rows.
+ * vertex_words : x, y, z des trois sommets puis u, v des trois sommets ; blend_table : NULL pour
+ * un triangle opaque (type 20).
+ */
+void ft_raster_draw_perspective_triangle(const FtRenderFlatTarget *target, const int32_t *vertex_words,
+                                         const uint8_t *texture_page, const uint8_t *blend_table)
+{
+    g_raster_perspective_target.image = *target;
+    g_raster_perspective_target.texture_page = texture_page;
+    g_raster_perspective_target.blend_table = blend_table;
+    (*(int32_t *)(g_raster_triangle_scan_workspace.bytes + 0xbc)) = blend_table != NULL;
+    s_scan_rows_kernel = ft_raster_scan_perspective_rows;
+    ft_raster_sort_software_triangle_vertices(vertex_words);
     ft_raster_prepare_software_triangle_edges();
     ft_raster_prepare_software_triangle_scan_conversion();
 }

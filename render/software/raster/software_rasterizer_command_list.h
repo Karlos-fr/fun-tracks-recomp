@@ -26,4 +26,7 @@ int ft_raster_draw_command_list(const void *list, int skip_scene_commands);
  *  en 32 bits, il prend ses arguments dans EAX, EBX et ESI). */
 void ft_raster_initialize_kernels(uint32_t width, uint32_t height, uint8_t *context);
 
+/** 64 bits : pose la découpe d'une liste de commandes (software_rasterizer_state64.c). */
+void ft_raster_set_list_clip(int32_t min_x, int32_t min_y, int32_t max_x, int32_t max_y);
+
 #endif

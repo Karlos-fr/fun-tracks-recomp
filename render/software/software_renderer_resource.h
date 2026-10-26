@@ -27,23 +27,6 @@ FtSoftwareRendererResourceHandle *ft_render_manage_software_renderer_resource_ha
     const FtSpriteDescriptor *descriptor,
     FtSoftwareRendererResourceHandle *handle);
 
-
-/** Tampons d'arête (haut, longue, bas) du rasteriseur « lookup », voir software_lookup_rasterization.h. */
-extern uint8_t *g_render_lookup_upper_edge;
-/** Zone de l'arête longue du rastériseur « lookup ». */
-extern uint8_t *g_render_lookup_long_edge;
-/** Zone de l'arête basse du rastériseur « lookup ». */
-extern uint8_t *g_render_lookup_lower_edge;
-/** Tampons d'arête (haut, longue, bas) du rasteriseur « sample ». Origine : 0x0051AA5C, 0x0051AA60, 0x0051AA64. */
-extern uint8_t *g_render_sample_upper_edge;
-/** Zone de l'arête longue du rastériseur échantillonné. */
-extern uint8_t *g_render_sample_long_edge;
-/** Zone de l'arête basse du rastériseur échantillonné. */
-extern uint8_t *g_render_sample_lower_edge;
-/** Remis à zéro par ft_render_initialize_lookup_edge_buffers ; aucune routine ne le lit. Origine : 0x0051A9CC. */
-extern int32_t g_render_lookup_cleared_word;
-/** Remis à zéro par ft_render_initialize_sample_edge_buffers ; aucune routine ne le lit. Origine : 0x0051AA50. */
-extern int32_t g_render_sample_cleared_word;
 /** Pile des poignées libres (les g_software_renderer_resource_free_handle_count premières). */
 extern FtSoftwareRendererResourceHandle *g_software_renderer_resource_free_handles[FT_SOFTWARE_RENDERER_HANDLE_COUNT];
 /** Nombre de poignées libres. */

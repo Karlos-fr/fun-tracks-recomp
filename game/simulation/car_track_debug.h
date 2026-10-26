@@ -15,7 +15,7 @@
 #include "game/world/track_geometry_loading.h"
 /** Tailles des enregistrements lus par la conduite des adversaires. */
 enum FtSimTrackInteractionStrides {
-    FT_TRACK_INTERACTION_CAR_STRIDE = 0x484C,
+    FT_TRACK_INTERACTION_CAR_STRIDE = (int32_t)sizeof(FtSimCar),
     FT_TRACK_INTERACTION_WORK_STRIDE = 0x7C,
     FT_TRACK_INTERACTION_PARTICIPANT_STRIDE = 0x4C,
     FT_TRACK_DIRECTION_STRIDE = 24

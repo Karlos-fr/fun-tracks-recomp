@@ -28,6 +28,7 @@
  * palette) pour que c + (1 - a) × écran approche la table, puis le mélange est fait ainsi.
  */
 #include "render/ft_render_webgpu_scene.h"
+#include "platform/ft_math.h"
 
 #include "render/ft_render_scene.h"
 
@@ -911,9 +912,9 @@ static void build_view(const FtRenderSceneView *view, int image_width, int image
     double pitch = camera->angles_tenth_degree[0] * (-0.0017453292519943333);
     double yaw = camera->angles_tenth_degree[1] * (-0.0017453292519943333);
     double roll = camera->angles_tenth_degree[2] * (-0.0017453292519943333);
-    double cp = cos(pitch), sp = sin(pitch);
-    double cy = cos(yaw), sy = sin(yaw);
-    double cr = cos(roll), sr = sin(roll);
+    double cp = ft_cos(pitch), sp = ft_sin(pitch);
+    double cy = ft_cos(yaw), sy = ft_sin(yaw);
+    double cr = ft_cos(roll), sr = ft_sin(roll);
 
     SDL_zerop(out);
     out->rows[0][0] = (float)(cr * cy - sp * sy * sr);
@@ -943,9 +944,9 @@ static void build_object(const FtRenderObject *object, const FtRenderCamera *cam
                          GpuObject *out)
 {
     double degree_tenth = 0.0017453292519943333;
-    double cp = cos(object->angles[0] * degree_tenth), sp = -sin(object->angles[0] * degree_tenth);
-    double cy = cos(object->angles[1] * degree_tenth), sy = -sin(object->angles[1] * degree_tenth);
-    double cr = cos(object->angles[2] * degree_tenth), sr = sin(object->angles[2] * degree_tenth);
+    double cp = ft_cos(object->angles[0] * degree_tenth), sp = -ft_sin(object->angles[0] * degree_tenth);
+    double cy = ft_cos(object->angles[1] * degree_tenth), sy = -ft_sin(object->angles[1] * degree_tenth);
+    double cr = ft_cos(object->angles[2] * degree_tenth), sr = ft_sin(object->angles[2] * degree_tenth);
 
     out->offset[0] = (float)(object->position[0] - camera->position[0]);
     out->offset[1] = (float)(object->position[1] - camera->position[1]);

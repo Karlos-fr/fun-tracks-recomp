@@ -7,6 +7,7 @@
  * et 0,5 se répètent dans le fichier suivant.
  */
 #include <math.h>
+#include "platform/ft_math.h"
 #include "game/data/global_data_links.h"
 #include "game/settings/game_settings.h"
 #include <stdio.h>
@@ -186,10 +187,8 @@ void ft_sim_update_car_track_interaction(char car_index)
     int32_t track_selector;
     int32_t direction_index;
     FtTrackOpponentState *work;
-    int32_t offset_seed;
     FtSimRaceParticipant *participant;
     short selected_side;
-    int32_t offset_scaled;
     int32_t table_index;
     int32_t participant_count;
     int32_t input_index;
@@ -258,13 +257,9 @@ void ft_sim_update_car_track_interaction(char car_index)
     g_ui_debug_integer_overlay_row_y = 0;
 
     input_index = (int32_t)car_index;
-    offset_seed = input_index;
-    offset_scaled = offset_seed << 8;
-    offset_scaled += offset_seed;
-    offset_scaled = offset_seed + (offset_scaled + offset_scaled * 8) * 2;
-    car_offset = offset_scaled << 2;
+    car_offset = input_index * (int32_t)sizeof(FtSimCar);
     participant_count = g_sim_track_segment_count;
-    direction_index = FT_LONG_AT_BASE(((uint8_t *)g_car_state_base), 0x364 + car_offset);
+    direction_index = FT_LONG_AT_BASE(((uint8_t *)g_car_state_base), offsetof(FtSimCar, track_segment) + car_offset);
 
     if (participant_count <= direction_index) {
         if (g_app_selected_track_index == 0) {
@@ -490,12 +485,12 @@ direction_selected:
         midpoint_x = (double)(current_x0 + (endpoint_a->edge_b_x - current_x0) / 2);
         current_y0 = endpoint_a->edge_a_z;
         midpoint_y = (double)(current_y0 + (endpoint_a->edge_b_z - current_y0) / 2);
-        bearing = atan2(midpoint_y - car->position_z, midpoint_x - car->position_x);
+        bearing = ft_atan2(midpoint_y - car->position_z, midpoint_x - car->position_x);
 
         for (sample_index = 0; sample_index <= candidate; sample_index++) {
-            angle_a = atan2(midpoint_y - samples[sample_index]->inner_a_z,
+            angle_a = ft_atan2(midpoint_y - samples[sample_index]->inner_a_z,
                 midpoint_x - samples[sample_index]->inner_a_x) - bearing;
-            angle_b = atan2(midpoint_y - samples[sample_index]->inner_b_z,
+            angle_b = ft_atan2(midpoint_y - samples[sample_index]->inner_b_z,
                 midpoint_x - samples[sample_index]->inner_b_x) - bearing;
             if (angle_a < -FT_PI) {
                 angle_a += FT_TWO_PI;
@@ -588,7 +583,7 @@ crossing_found:
         1.0;
     base_control /= weight * 0.4 + 1.0;
     target_value = control_work->top_speed_factor * 60.0 + 120.0;
-    control_value = target_value - FT_DOUBLE_AT_BASE(car, 0x118);
+    control_value = target_value - car->speed_kmh;
     if (control_value < 0.0) {
         control_value = 0.0;
     }
@@ -619,7 +614,7 @@ crossing_found:
     if (special_value != -1.0 && special_value != 500.0) {
         if (special_value * (1.0 / 3.6) <
                 FT_DOUBLE_AT_BASE(((uint8_t *)g_car_motion_base), input_index * 464 + 0x98)) {
-            brake = (int32_t)((FT_DOUBLE_AT_BASE(car, 0x118) -
+            brake = (int32_t)((car->speed_kmh -
                 special_value) * 0.5);
         }
         if (50 < brake) brake = 50;
@@ -638,20 +633,20 @@ crossing_found:
     }
 
     /* 00414014: keep the two different angle-normalization orders. */
-    bearing = atan2(midpoint_y - car->position_z, midpoint_x - car->position_x);
-    angle_a = FT_DOUBLE_AT_BASE(car, 0x100) -
-        FT_DOUBLE_AT_BASE(car, 0xF8);
+    bearing = ft_atan2(midpoint_y - car->position_z, midpoint_x - car->position_x);
+    angle_a = car->motion_heading_rad -
+        car->heading_rad;
     if (angle_a < -FT_PI) angle_a += FT_TWO_PI;
     if (angle_a > FT_PI) angle_a -= FT_TWO_PI;
     interpolated_heading = angle_a * 0.15 +
-        FT_DOUBLE_AT_BASE(car, 0xF8);
+        car->heading_rad;
     if (interpolated_heading < -FT_PI) interpolated_heading += FT_TWO_PI;
     if (interpolated_heading > FT_PI) interpolated_heading -= FT_TWO_PI;
-    angle_a = fabs(FT_DOUBLE_AT_BASE(car, 0xF8) -
-        FT_DOUBLE_AT_BASE(car, 0x100));
+    angle_a = fabs(car->heading_rad -
+        car->motion_heading_rad);
     if (angle_a > FT_PI) angle_a = -(angle_a - FT_TWO_PI);
     if (angle_a > FT_QUARTER_PI) {
-        interpolated_heading = FT_DOUBLE_AT_BASE(car, 0xF8);
+        interpolated_heading = car->heading_rad;
     }
     bearing = bearing - (interpolated_heading);
     if (bearing > FT_PI) bearing -= FT_TWO_PI;
@@ -689,11 +684,11 @@ crossing_found:
         }
     }
     if (nearest_index != -1) {
-        angle_a = atan2(
+        angle_a = ft_atan2(
             FT_DOUBLE_AT_BASE(((uint8_t *)g_car_state_base), nearest_index * FT_TRACK_INTERACTION_CAR_STRIDE + 0x50) -
-                FT_DOUBLE_AT_BASE(car, 0x70),
+                car->front_axle_z,
             FT_DOUBLE_AT_BASE(((uint8_t *)g_car_state_base), nearest_index * FT_TRACK_INTERACTION_CAR_STRIDE + 0x48) -
-                FT_DOUBLE_AT_BASE(car, 0x68));
+                car->front_axle_x);
         angle_a = angle_a - interpolated_heading + FT_HALF_PI;
         while (angle_a < -FT_PI) angle_a += FT_TWO_PI;
         while (angle_a > FT_PI) angle_a -= FT_TWO_PI;
@@ -748,8 +743,8 @@ crossing_found:
         }
         output = (avoidance_value - output) / correction_divisor + output;
     }
-    if (FT_LONG_AT_BASE(((uint8_t *)g_car_state_base), car_offset + 0x558) != 0 &&
-        (double)FT_LONG_AT_BASE(((uint8_t *)g_car_state_base), car_offset + 0x558) <
+    if (FT_LONG_AT_BASE(((uint8_t *)g_car_state_base), car_offset + offsetof(FtSimCar, flattened_frames)) != 0 &&
+        (double)FT_LONG_AT_BASE(((uint8_t *)g_car_state_base), car_offset + offsetof(FtSimCar, flattened_frames)) <
             (double)FT_TRACK_INTERACTION_MODE * (-9.0) + 32.4) {
         output = -output;
     }

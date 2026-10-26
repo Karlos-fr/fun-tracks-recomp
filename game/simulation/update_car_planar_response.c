@@ -7,6 +7,7 @@
  * se suivent (0x00479BA8-0x00479C00).
  */
 #include "game/simulation/update_car_planar_response.h"
+#include "platform/ft_math.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -26,7 +27,7 @@ void ft_sim_update_car_vertical_transition(int32_t car_index)
     int32_t car_offset;
     unsigned char *car;
 
-    car_offset = car_index * 18508;
+    car_offset = car_index * (int32_t)sizeof(FtSimCar);
     car = FT_CAR_STATE_MOTION_CAR_STATE_BYTES + car_offset;
     if (*(double *)(car + 0x120) + 5.0 >
             *(double *)(car + 0x08) &&
@@ -84,14 +85,14 @@ void __cdecl ft_sim_update_car_planar_response(int car_index)
     }
 
     heading = 6.2831853071796 - car->heading_rad;
-    sine_term = sin(heading) * difference_18;
-    response_delta = sine_term + cos(heading) * difference_28;
+    sine_term = ft_sin(heading) * difference_18;
+    response_delta = sine_term + ft_cos(heading) * difference_28;
     car->body_roll_tilt_deg = response_delta * -3.0 + car->body_roll_tilt_deg;
     next_heading = 6.2831853071796;
 
     heading = next_heading - FT_CAR_STATE_MOTION_CAR->heading_rad;
     FT_CAR_STATE_MOTION_CAR->body_pitch_tilt_deg =
-        (sin(heading) * difference_28 - cos(heading) * difference_18) *
+        (ft_sin(heading) * difference_28 - ft_cos(heading) * difference_18) *
         3.0 +
         FT_CAR_STATE_MOTION_CAR->body_pitch_tilt_deg;
 

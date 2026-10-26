@@ -36,8 +36,8 @@ int32_t ft_sim_collect_nearby_track_collision_geometry(double *output,
     int32_t vertex_b;
     int32_t vertex_c;
     int32_t face_code;
-    unsigned char **record_cursor;
-    unsigned char *record;
+    FtSpatialObject **record_cursor;
+    const FtSpatialObject *record;
     unsigned char *mesh;
     unsigned char *face;
     int32_t *record_count;
@@ -61,16 +61,16 @@ int32_t ft_sim_collect_nearby_track_collision_geometry(double *output,
     record_index = 0;
     record_count = &g_world_renderer_state->near_object_count;
     if (*record_count > 0) {
-        record_cursor = (unsigned char **)g_world_dword_pool1500;
+        record_cursor = g_world_dword_pool1500;
         do {
             record = *record_cursor;
-            if (labs(x - FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_L(record, 0x0c)) < horizontal_threshold &&
-                labs(FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_L(record, 0x10) + y) < vertical_threshold) {
-                if (labs(z - FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_L(record, 0x14)) < horizontal_threshold &&
-                    FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_W(record, 0x1e) < 100) {
-                    mesh = (unsigned char *)FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_L(record, 4);
-                    origin_x = FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_L(record, 0x0c);
-                    origin_z = FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_L(record, 0x14);
+            if (labs(x - record->coord_0c) < horizontal_threshold &&
+                labs(record->coord_10 + y) < vertical_threshold) {
+                if (labs(z - record->coord_14) < horizontal_threshold &&
+                    record->object_tag < 100) {
+                    mesh = (unsigned char *)record->mesh_04;
+                    origin_x = record->coord_0c;
+                    origin_z = record->coord_14;
                     face_index = 0;
                     face = mesh + FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_L(mesh, 0) * 12 + 8;
                     if (FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_L(mesh, 4) > 0) {

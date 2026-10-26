@@ -8,6 +8,7 @@
  * 0,0 se trouve aussi en 0x00479300 et 0x00479340, dans les fichiers voisins.
  */
 #include "game/application/update_script_player_object_transforms.h"
+#include "platform/ft_math.h"
 #include "game/data/global_data_links.h"
 
 /* Origine : 0x00492198 g_FtCanadaTextureFileNames. */
@@ -312,7 +313,7 @@ advance_second_pair:
             goto store_contact;
         }
     }
-    contact_angle = atan2(dz,
+    contact_angle = ft_atan2(dz,
         FT_CAR_PAIR_CONTACT_X(far_a) - FT_CAR_PAIR_CONTACT_X(far_b));
 store_contact:
 

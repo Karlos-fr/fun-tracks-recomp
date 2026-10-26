@@ -78,32 +78,6 @@ FtSoftwareRendererResourceHandle *ft_render_manage_software_renderer_resource_ha
     return handle;
 }
 
-/* Origine : 0x0051A9D8 g_FtRendererScratchBufferByOffset51A9D8. */
-uint8_t *g_render_lookup_upper_edge;
-
-/* Origine : 0x0051A9DC g_FtRendererScratchBufferByOffset51A9DC. */
-uint8_t *g_render_lookup_long_edge;
-
-/* Origine : 0x0051A9E0 g_FtRendererScratchBufferByOffset51A9E0. */
-uint8_t *g_render_lookup_lower_edge;
-
-/* Origine : 0x0051AA5C g_FtRendererScratchBufferByOffset51AA5C. */
-uint8_t *g_render_sample_upper_edge;
-
-/* Origine : 0x0051AA60 g_FtRendererScratchBufferByOffset51AA60. */
-uint8_t *g_render_sample_long_edge;
-
-/* Origine : 0x0051AA64 g_FtRendererScratchBufferByOffset51AA64. */
-uint8_t *g_render_sample_lower_edge;
-
-
-
-/* Origine : 0x0051A9CC g_FtRendererScratchStateByOffset51A9CC. */
-int32_t g_render_lookup_cleared_word;
-
-/* Origine : 0x0051AA50 g_FtRendererScratchStateByOffset51AA50. */
-int32_t g_render_sample_cleared_word;
-
 /* Recomp (étape 8.3) : l'original gardait les poignées libres dans une pile d'adresses suivie du
  * descripteur de travail, puis des 2000 poignées (un seul bloc) ; ici trois données typées et un
  * compte de poignées libres à la place du curseur dans la pile. */

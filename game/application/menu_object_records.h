@@ -66,9 +66,9 @@ typedef struct FtMenuItem {
 #pragma pack(pop)
 
 #if UINTPTR_MAX == 0xFFFFFFFFu
-typedef char FtMenuTextElement_size_must_be_24[(sizeof(FtMenuTextElement) == 24) ? 1 : -1];
-typedef char FtMenuValueField_size_must_be_24[(sizeof(FtMenuValueField) == 24) ? 1 : -1];
-typedef char FtMenuItem_size_must_be_28[(sizeof(FtMenuItem) == 28) ? 1 : -1];
+FT_LAYOUT32_CHECK(FtMenuTextElement_size_must_be_24, (sizeof(FtMenuTextElement) == 24));
+FT_LAYOUT32_CHECK(FtMenuValueField_size_must_be_24, (sizeof(FtMenuValueField) == 24));
+FT_LAYOUT32_CHECK(FtMenuItem_size_must_be_28, (sizeof(FtMenuItem) == 28));
 #endif
 
 /* 24-byte menu object record: update routine (0x00409F90), input routine

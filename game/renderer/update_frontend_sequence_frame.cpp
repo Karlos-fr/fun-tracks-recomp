@@ -122,8 +122,8 @@ int32_t ft_gfx_initialize_menu_scene_resources(void)
         g_menu_language_index = 5;
         /* Les dix premières polices : largeurs variables, sans espace entre les glyphes. */
         for (slot = 0; slot < 10; ++slot) {
-            ((FtLftFontSlot *)(void *)g_render_lft_font_slots)[slot].use_variable_widths = 1;
-            ((FtLftFontSlot *)(void *)g_render_lft_font_slots)[slot].glyph_spacing = 0;
+            g_render_lft_font_slots[slot].use_variable_widths = 1;
+            g_render_lft_font_slots[slot].glyph_spacing = 0;
         }
     }
 

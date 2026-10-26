@@ -30,7 +30,7 @@ void ft_sim_emit_car_dynamic_particle_effects(int32_t car_index)
     double value;
     int32_t converted;
 
-    car_offset = car_index * 0x484C;
+    car_offset = car_index * (int32_t)sizeof(FtSimCar);
     count = 2;
     do {
         command = &g_sim_dynamic_effect_request.sprite;

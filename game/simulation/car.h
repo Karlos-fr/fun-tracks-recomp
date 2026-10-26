@@ -88,9 +88,6 @@ typedef struct FtGhostCarFrame {
 } FtGhostCarFrame;
 #pragma pack(pop)
 
-/** Taille d'un enregistrement de voiture (FtSimCar) dans l'original. */
-enum FtSimCarLayout { FT_CAR_STATE_STRIDE = 0x484C };
-
 /** Une voiture de la course : enregistrement d'origine de 0x484C octets. */
 typedef struct FtSimCar {
     double position_x;                               /**< +0x0000, Position dans le monde (unités du monde, +25600 au centre de la carte). */
@@ -143,7 +140,7 @@ typedef struct FtSimCar {
     int32_t gear;                                       /**< +0x027C, Rapport engagé : 0 marche arrière, 1 et 2 marche avant. */
     double gear_display;                             /**< +0x0280, Position de l'aiguille du rapport au tableau de bord (5 x rapport - 5, lissée). */
     double engine_rpm_percent;                       /**< +0x0288, Régime moteur affiché et entendu, 0 à 100. */
-    double unused_cleared_at_start_a;                /**< +0x0290, 0 au départ, jamais lu par le code connu. */
+    double gauge_needle_angle_deg;                   /**< +0x0290, Angle lissé de l'aiguille du compteur (régime × 2,7, borné à 270°), 0 au départ. */
     int32_t is_rear_skidding;                           /**< +0x0298, 1 tant que l'arrière dérape (trace et son de dérapage). */
     int32_t is_front_skidding;                          /**< +0x029C, 1 tant que l'avant dérape. */
     int32_t rear_skid_end_x[4];                         /**< +0x02A0, Bord de la dernière trace arrière : X des quatre coins. */
@@ -257,16 +254,19 @@ typedef struct FtSimCar {
     int32_t is_network_driven;                          /**< +0x4848, Remis à 0 à chaque pas ; non nul, la position n'est pas intégrée. */
 } FtSimCar;
 
+/** Pas d'une voiture dans le tableau des voitures (0x484C octets en 32 bits). */
+#define FT_CAR_STATE_STRIDE ((int32_t)sizeof(FtSimCar))
+
 
 #pragma pack(pop)
 
-typedef char FtSimTrackContactSizeCheck[(sizeof(FtSimTrackContact) == 64) ? 1 : -1];
-typedef char FtSimPlacementSizeCheck[(sizeof(FtSimPlacement) == 20) ? 1 : -1];
-typedef char FtSimTrackSegmentSizeCheck[(sizeof(FtSimTrackSegment) == 24) ? 1 : -1];
-typedef char FtSimCarSizeCheck[(sizeof(FtSimCar) == 0x484C) ? 1 : -1];
-typedef char FtSimCarTurboCheck[(offsetof(FtSimCar, turbo_charge) == 0x534) ? 1 : -1];
-typedef char FtSimCarProbeSpreadCheck[(offsetof(FtSimCar, probe_spread) == 0x5CC) ? 1 : -1];
-typedef char FtSimCarNetworkCheck[(offsetof(FtSimCar, is_network_driven) == 0x4848) ? 1 : -1];
+FT_LAYOUT32_CHECK(FtSimTrackContactSizeCheck, (sizeof(FtSimTrackContact) == 64));
+FT_LAYOUT32_CHECK(FtSimPlacementSizeCheck, (sizeof(FtSimPlacement) == 20));
+FT_LAYOUT32_CHECK(FtSimTrackSegmentSizeCheck, (sizeof(FtSimTrackSegment) == 24));
+FT_LAYOUT32_CHECK(FtSimCarSizeCheck, (sizeof(FtSimCar) == 0x484C));
+FT_LAYOUT32_CHECK(FtSimCarTurboCheck, (offsetof(FtSimCar, turbo_charge) == 0x534));
+FT_LAYOUT32_CHECK(FtSimCarProbeSpreadCheck, (offsetof(FtSimCar, probe_spread) == 0x5CC));
+FT_LAYOUT32_CHECK(FtSimCarNetworkCheck, (offsetof(FtSimCar, is_network_driven) == 0x4848));
 
 #pragma pack(push, 4)
 
@@ -383,10 +383,10 @@ typedef struct FtSimRaceParticipant {
 #pragma pack(pop)
 
 
-typedef char FtSimCarBodySizeCheck[(sizeof(FtSimCarBody) == 0x1D0) ? 1 : -1];
-typedef char FtSimCarBodySteeringCheck[(offsetof(FtSimCarBody, steering_rad) == 0xAC) ? 1 : -1];
-typedef char FtSimCarCameraSizeCheck[(sizeof(FtSimCarCamera) == 0xC8) ? 1 : -1];
-typedef char FtSimRaceParticipantSizeCheck[(sizeof(FtSimRaceParticipant) == 0x4C) ? 1 : -1];
+FT_LAYOUT32_CHECK(FtSimCarBodySizeCheck, (sizeof(FtSimCarBody) == 0x1D0));
+FT_LAYOUT32_CHECK(FtSimCarBodySteeringCheck, (offsetof(FtSimCarBody, steering_rad) == 0xAC));
+FT_LAYOUT32_CHECK(FtSimCarCameraSizeCheck, (sizeof(FtSimCarCamera) == 0xC8));
+FT_LAYOUT32_CHECK(FtSimRaceParticipantSizeCheck, (sizeof(FtSimRaceParticipant) == 0x4C));
 
 /*
  * Accès aux enregistrements par index. Elles lisent la

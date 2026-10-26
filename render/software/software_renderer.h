@@ -7,8 +7,6 @@
 
 #include "game/base_types.h"
 #include "render/software/software_renderer_resource.h"
-#include "render/software/software_sample_rasterization.h"
-#include "render/software/software_lookup_rasterization.h"
 #include "render/software/resource_memory.h"
 #include "platform/engine/graphics.h"
 #include "render/software/renderer.h"

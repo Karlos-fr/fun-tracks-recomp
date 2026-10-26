@@ -173,6 +173,7 @@ set(FT_LEGACY_RASTER_SOURCES
     render/software/raster/software_rasterizer_scratch_init.c
     render/software/raster/software_rasterizer_dispatch_entries_asm.asm
     render/software/raster/software_triangle_rasterizer.c
+    render/software/raster/software_perspective_scan.c
     render/software/raster/software_triangle_rasterizer_block_asm.asm
     render/software/raster/software_textured_triangle.c
     render/software/raster/software_rasterizer_branch_tables_init.c
@@ -180,7 +181,17 @@ set(FT_LEGACY_RASTER_SOURCES
     render/software/raster/software_triangle_scan_runtime_asm.asm
     render/software/raster/software_rasterizer_textured_span_block_asm.asm
     game/renderer/raster_code_section_5D7000_asm.asm
-    game/renderer/raster_code_section_5D7A80_asm.asm
+)
+
+# 64 bits (étape 8.6) : le rastériseur sans son assembleur.
+set(FT_LEGACY_RASTER_SOURCES_64
+    render/software/raster/software_rasterizer_command_list.c
+    render/software/raster/software_rasterizer_setup.c
+    render/software/raster/software_rasterizer_buffers.c
+    render/software/raster/software_rasterizer_scratch_init.c
+    render/software/raster/software_rasterizer_state64.c
+    render/software/raster/software_triangle_rasterizer.c
+    render/software/raster/software_perspective_scan.c
 )
 
 set(FT_LEGACY_ENGINE_SOURCES
@@ -201,15 +212,7 @@ set(FT_LEGACY_ENGINE_SOURCES
     platform/engine/debug_logging.c
     platform/engine/graphics_backend.c
     render/software/software_renderer_resource.c
-    render/software/software_lookup_rasterization.c
-    render/software/software_sample_rasterization.c
     render/software/resource_memory.c
-    render/software/software_renderer_blit_runtime_asm.asm
     game/audio/sound_backend.c
-    render/software/software_rasterizer_sample_triangle.c
-    render/software/raster_code_section_data_asm.asm
-    render/software/software_rasterizer_lookup_span_runtime.asm
-    render/software/software_rasterizer_sample_span_runtime.asm
-    render/software/software_renderer_span_runtime.asm
 )
 

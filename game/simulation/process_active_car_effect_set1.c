@@ -5,6 +5,7 @@
  * Fichier d'origine : réserve 0x0047A380-0x0047A3BF ; ft_sim_process_active_car_effect_set2 répète 1024.
  */
 #include "game/simulation/process_active_car_effect_set1.h"
+#include "platform/ft_math.h"
 #include "game/application/game_lifecycle_graphics.h"
 #include "game/application/race_session_loading.h"
 #include "game/application/update_frame_and_race_timers.h"
@@ -60,12 +61,12 @@ slot_loop:
     if (slot_state == 6 || slot_state == 16 || slot_state == 26 ||
             FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_GLOBAL_EFFECT_GATE == 1) {
         if (slot_index == 0) {
-            heading_cos = cos(car->heading_rad);
+            heading_cos = ft_cos(car->heading_rad);
             /* Participant stride is 19 words; table_index is a byte offset. */
             table_index = FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_RACE_PARTICIPANT_INDEX_TABLE[
                 g_app_active_race_participant_index * 19] * 16;
             local_z = *(int32_t *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_Z_TABLE + table_index + 12);
-            heading_sin = sin(car->heading_rad);
+            heading_sin = ft_sin(car->heading_rad);
             local_x = *(int32_t *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_X_TABLE + table_index + 12);
             offset_x = heading_cos * (double)local_z -
                 heading_sin * (double)local_x;
@@ -80,12 +81,12 @@ slot_loop:
     if (slot_state == 6 || slot_state == 16 || slot_state == 26 ||
             FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_GLOBAL_EFFECT_GATE == 1) {
         if (slot_index == 1) {
-            heading_cos = cos(car->heading_rad);
+            heading_cos = ft_cos(car->heading_rad);
             /* Participant stride is 19 words; table_index is a byte offset. */
             table_index = FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_RACE_PARTICIPANT_INDEX_TABLE[
                 g_app_active_race_participant_index * 19] * 16;
             local_z = *(int32_t *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_Z_TABLE + table_index + 8);
-            heading_sin = sin(car->heading_rad);
+            heading_sin = ft_sin(car->heading_rad);
             local_x = *(int32_t *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_X_TABLE + table_index + 8);
             offset_x = heading_cos * (double)local_z -
                 heading_sin * (double)local_x;
@@ -100,12 +101,12 @@ slot_loop:
     if (slot_state == 6 || slot_state == 16 || slot_state == 26 ||
             FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_GLOBAL_EFFECT_GATE == 1) {
         if (slot_index == 2) {
-            heading_cos = cos(car->heading_rad);
+            heading_cos = ft_cos(car->heading_rad);
             /* Participant stride is 19 words; table_index is a byte offset. */
             table_index = FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_RACE_PARTICIPANT_INDEX_TABLE[
                 g_app_active_race_participant_index * 19] * 16;
             local_z = *(int32_t *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_Z_TABLE + table_index + 4);
-            heading_sin = sin(car->heading_rad);
+            heading_sin = ft_sin(car->heading_rad);
             local_x = *(int32_t *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_X_TABLE + table_index + 4);
             offset_x = heading_cos * (double)local_z -
                 heading_sin * (double)local_x;
@@ -120,13 +121,13 @@ slot_loop:
     if (slot_state == 6 || slot_state == 16 || slot_state == 26 ||
             FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_GLOBAL_EFFECT_GATE == 1) {
         if (slot_index == 3) {
-            heading_cos = cos(car->heading_rad);
+            heading_cos = ft_cos(car->heading_rad);
             /* Participant stride is 19 words; table_index is a byte offset. */
             table_index = FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_RACE_PARTICIPANT_INDEX_TABLE[
                 g_app_active_race_participant_index * 19] * 16;
             last_z = *(int32_t *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_Z_TABLE + table_index);
             last_x = *(int32_t *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_X_TABLE + table_index);
-            heading_sin = sin(car->heading_rad);
+            heading_sin = ft_sin(car->heading_rad);
             offset_x = heading_cos * (double)last_z;
             offset_x -= heading_sin * (double)last_x;
             heading_cos *= (double)last_x;

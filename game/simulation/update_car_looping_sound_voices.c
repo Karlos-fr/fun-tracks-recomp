@@ -6,6 +6,7 @@
  * Limite : 120,0, 0,8 et 1500,0 répétés avec update_active_car_sound_response (avant).
  */
 #include "game/simulation/update_car_looping_sound_voices.h"
+#include "platform/ft_math.h"
 #include "game/data/global_data_links.h"
 #include <math.h>
 #include <stdlib.h>
@@ -219,7 +220,7 @@ void ft_sim_update_ghost_car_objects(void)
     angle_y = (double)frame->angle_y * 0.0009765625;
 
     pulse = FT_GHOST_CAR_PLAYBACK_GHOST_TIME * 0.3333333333333333;
-    pulse = sin(pulse);
+    pulse = ft_sin(pulse);
     pulse = pulse * 3.0;
     body_shade = (int32_t)pulse + FT_GHOST_CAR_PLAYBACK_GHOST_SHADE_BASE;
     /* L'en-tête du maillage de la caisse (nombres de sommets et de faces) précède ses teintes. */
@@ -232,7 +233,7 @@ void ft_sim_update_ghost_car_objects(void)
 
     pulse = FT_GHOST_CAR_PLAYBACK_GHOST_TIME + 9.0;
     pulse = pulse * 0.3333333333333333;
-    pulse = sin(pulse);
+    pulse = ft_sin(pulse);
     pulse = pulse * 3.0;
     wheel_shade = (int32_t)pulse + FT_GHOST_CAR_PLAYBACK_GHOST_SHADE_BASE;
     wheel_index = 0;

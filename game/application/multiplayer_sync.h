@@ -109,8 +109,8 @@ typedef struct FtNetCarSyncPacket {
 
 #pragma pack(pop)
 
-typedef char FtSessionRosterPacketSizeCheck[(sizeof(FtSessionRosterPacket) == 244) ? 1 : -1];
-typedef char FtNetCarSyncPacketSizeCheck[(sizeof(FtNetCarSyncPacket) == 200) ? 1 : -1];
+FT_LAYOUT32_CHECK(FtSessionRosterPacketSizeCheck, (sizeof(FtSessionRosterPacket) == 244));
+FT_LAYOUT32_CHECK(FtNetCarSyncPacketSizeCheck, (sizeof(FtNetCarSyncPacket) == 200));
 
 /** Tampon d'un message DirectPlay (4 096 octets, 1 024 lus au plus), vu selon son type. */
 typedef union FtNetMessage {
