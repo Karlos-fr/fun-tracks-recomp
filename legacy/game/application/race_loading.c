@@ -6,6 +6,7 @@
  * Reconstructed scope: 0x004185E0-0x00419A7F; original object boundary unproven
  * Compiler profile: MSVC 4.2 /O2 /G5
  */
+#include "game/io/le_reader.h"
 #include "application/race_loading.h"
 #include "simulation/car.h"
 #include "world/world.h"
@@ -807,6 +808,7 @@ void ft_app_load_level_data_bundle(void)
         ft_app_fatal_out_of_memory();
     }
     ft_fs_read(file_handle, (void *)FT_ANIMATION_SEQUENCE_TABLE, file_size);
+    ft_le_decode_words(FT_ANIMATION_SEQUENCE_TABLE, file_size);
     ft_fs_close(file_handle);
 
     ft_app_load_fonts();

@@ -1,5 +1,6 @@
 /* Audit 2026-10-17: reconstructed bodies 0x00419A80-0x0041B344 inclusive; 1 physical run(s).
  * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
+#include "game/io/le_reader.h"
 #include "application/session_asset_loading.h"
 #include "simulation/car.h"
 #include "world/world.h"
@@ -80,6 +81,7 @@ void ft_app_load_placement_data(void)
     }
     FT_LEVEL_PLACEMENT_DATA = allocation;
     (void)ft_fs_read(file_handle, (void *)allocation, file_size);
+    ft_le_decode_words(allocation, file_size);
     (void)ft_fs_close(file_handle);
 
     sprintf(file_name, FT_CAR_PLACEMENT_FILE_NAME);
@@ -100,6 +102,7 @@ void ft_app_load_placement_data(void)
     }
     FT_CAR_PLACEMENT_DATA = allocation;
     (void)ft_fs_read(file_handle, (void *)allocation, file_size);
+    ft_le_decode_words(allocation, file_size);
     (void)ft_fs_close(file_handle);
 }
 
@@ -169,6 +172,7 @@ void ft_app_load_mesh_data(void)
     }
     FT_LEVEL_MESH_DATA = allocation;
     (void)ft_fs_read(file_handle, (void *)allocation, file_size);
+    ft_le_decode_words(allocation, file_size);
     (void)ft_fs_close(file_handle);
 
     sprintf(file_name, FT_CAR_MESH_PATH_FORMAT, FT_CAR_ASSET_DIRECTORY_NAME);
@@ -189,6 +193,7 @@ void ft_app_load_mesh_data(void)
     }
     FT_CAR_MESH_DATA = allocation;
     (void)ft_fs_read(file_handle, (void *)allocation, file_size);
+    ft_le_decode_words(allocation, file_size);
     (void)ft_fs_close(file_handle);
 }
 

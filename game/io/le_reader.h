@@ -14,6 +14,12 @@
 #include <stddef.h>
 #include <stdint.h>
 
+/* Le code du jeu lit encore l'octet bas de certains mots décodés (genre d'une face de maillage) :
+ * il suppose une machine petit-boutiste, comme toutes les cibles (x86, x64, ARM, WebAssembly). */
+#if defined(__BYTE_ORDER__) && defined(__ORDER_LITTLE_ENDIAN__) && __BYTE_ORDER__ != __ORDER_LITTLE_ENDIAN__
+#error "Fun Tracks suppose une machine petit-boutiste"
+#endif
+
 #ifdef __cplusplus
 extern "C" {
 #endif
