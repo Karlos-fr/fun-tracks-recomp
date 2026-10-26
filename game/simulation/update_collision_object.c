@@ -22,6 +22,10 @@
  * Origine : 0x004CD848 g_FtObservedAbsoluteData_004CD848. */
 FtPoint2f g_sim_collision_overlap_quads[8];
 
+/* Objet de collision et corps de voiture à un décalage d'octets de leur table (pas 0x98 et 0x1D0). */
+#define COLLISION_OBJECT(offset) ((FtSimCollisionObject *)(void *)(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + (offset)))
+#define CAR_BODY(offset) ((FtSimCarBody *)(void *)(FT_UPDATE_COLLISION_OBJECT_BODIES_29A40 + (offset)))
+
 /* Origine : 0x00429A40 UpdateCollisionObject. */
 /** Avance les objets de collision : contacts avec les voitures, mouvement, mise à
  *  jour de leurs objets spatiaux et effets du genre 4. */
@@ -33,8 +37,8 @@ void ft_sim_update_collision_object(void)
     int32_t car_offset;
     int32_t object_offset;
     int32_t body_offset;
-    unsigned char *object;
-    unsigned char *car;
+    FtSimCollisionObject *object;
+    FtSimCar *car;
     int32_t sound_value;
     int32_t sprite_offset;
     int32_t frame;
@@ -56,105 +60,105 @@ void ft_sim_update_collision_object(void)
     if (g_sim_collision_object_count > 0) {
         object_offset = 0;
         do {
-            object = FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset;
-            if (FT_UPDATE_COLLISION_OBJECT_L(object, 8) == 0) {
+            object = COLLISION_OBJECT(object_offset);
+            if (object->is_moving == 0) {
                 car_index = 0;
                 if (g_sim_active_car_count > 0) {
                     body_offset = 0;
                     car_offset = 0;
                     do {
                         if (fabs(((FtSimCar *)(FT_UPDATE_COLLISION_OBJECT_CARS_29A40 + car_offset))->position_y -
-                                 FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x14)) < 50.0) {
-                            car = FT_UPDATE_COLLISION_OBJECT_CARS_29A40 + car_offset;
-                            if (((FtSimCar *)(car))->is_recovering_fall == 0 && ((FtSimCar *)(car))->is_recovering_crash == 0 && ((FtSimCar *)(car))->is_recovering_drowned == 0) {
-                                object = FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset;
-                                if (fabs(((FtSimCar *)(car))->position_x - FT_UPDATE_COLLISION_OBJECT_D(object, 0x0c)) < 150.0 &&
-                                    fabs(((FtSimCar *)(car))->position_z - FT_UPDATE_COLLISION_OBJECT_D(object, 0x1c)) < 150.0) {
-                                    cosine_product = ft_cos(((FtSimCar *)(car))->heading_rad) * ((FtSimCar *)(car))->body_corner_x[0];
+                                 COLLISION_OBJECT(object_offset)->position_y) < 50.0) {
+                            car = (FtSimCar *)(void *)(FT_UPDATE_COLLISION_OBJECT_CARS_29A40 + car_offset);
+                            if (car->is_recovering_fall == 0 && car->is_recovering_crash == 0 && car->is_recovering_drowned == 0) {
+                                object = COLLISION_OBJECT(object_offset);
+                                if (fabs(car->position_x - object->position_x) < 150.0 &&
+                                    fabs(car->position_z - object->position_z) < 150.0) {
+                                    cosine_product = ft_cos(car->heading_rad) * car->body_corner_x[0];
                                     g_sim_collision_overlap_quads[0].x = (float)(cosine_product -
-                                        ft_sin(((FtSimCar *)(car))->heading_rad) * ((FtSimCar *)(car))->body_corner_z[0] + ((FtSimCar *)(car))->position_x);
-                                    cosine_product = ft_cos(((FtSimCar *)(car))->heading_rad) * ((FtSimCar *)(car))->body_corner_z[0];
-                                    g_sim_collision_overlap_quads[0].y = (float)(ft_sin(((FtSimCar *)(car))->heading_rad) *
-                                        ((FtSimCar *)(car))->body_corner_x[0] + cosine_product + ((FtSimCar *)(car))->position_z);
-                                    cosine_product = ft_cos(((FtSimCar *)(car))->heading_rad) * ((FtSimCar *)(car))->body_corner_x[1];
+                                        ft_sin(car->heading_rad) * car->body_corner_z[0] + car->position_x);
+                                    cosine_product = ft_cos(car->heading_rad) * car->body_corner_z[0];
+                                    g_sim_collision_overlap_quads[0].y = (float)(ft_sin(car->heading_rad) *
+                                        car->body_corner_x[0] + cosine_product + car->position_z);
+                                    cosine_product = ft_cos(car->heading_rad) * car->body_corner_x[1];
                                     g_sim_collision_overlap_quads[1].x = (float)(cosine_product -
-                                        ft_sin(((FtSimCar *)(car))->heading_rad) * ((FtSimCar *)(car))->body_corner_z[1] + ((FtSimCar *)(car))->position_x);
-                                    cosine_product = ft_cos(((FtSimCar *)(car))->heading_rad) * ((FtSimCar *)(car))->body_corner_z[1];
-                                    g_sim_collision_overlap_quads[1].y = (float)(ft_sin(((FtSimCar *)(car))->heading_rad) *
-                                        ((FtSimCar *)(car))->body_corner_x[1] + cosine_product + ((FtSimCar *)(car))->position_z);
-                                    cosine_product = ft_cos(((FtSimCar *)(car))->heading_rad) * ((FtSimCar *)(car))->body_corner_x[2];
+                                        ft_sin(car->heading_rad) * car->body_corner_z[1] + car->position_x);
+                                    cosine_product = ft_cos(car->heading_rad) * car->body_corner_z[1];
+                                    g_sim_collision_overlap_quads[1].y = (float)(ft_sin(car->heading_rad) *
+                                        car->body_corner_x[1] + cosine_product + car->position_z);
+                                    cosine_product = ft_cos(car->heading_rad) * car->body_corner_x[2];
                                     g_sim_collision_overlap_quads[2].x = (float)(cosine_product -
-                                        ft_sin(((FtSimCar *)(car))->heading_rad) * ((FtSimCar *)(car))->body_corner_z[2] + ((FtSimCar *)(car))->position_x);
-                                    cosine_product = ft_cos(((FtSimCar *)(car))->heading_rad) * ((FtSimCar *)(car))->body_corner_z[2];
-                                    g_sim_collision_overlap_quads[2].y = (float)(ft_sin(((FtSimCar *)(car))->heading_rad) *
-                                        ((FtSimCar *)(car))->body_corner_x[2] + cosine_product + ((FtSimCar *)(car))->position_z);
-                                    cosine_product = ft_cos(((FtSimCar *)(car))->heading_rad) * ((FtSimCar *)(car))->body_corner_x[3];
+                                        ft_sin(car->heading_rad) * car->body_corner_z[2] + car->position_x);
+                                    cosine_product = ft_cos(car->heading_rad) * car->body_corner_z[2];
+                                    g_sim_collision_overlap_quads[2].y = (float)(ft_sin(car->heading_rad) *
+                                        car->body_corner_x[2] + cosine_product + car->position_z);
+                                    cosine_product = ft_cos(car->heading_rad) * car->body_corner_x[3];
                                     g_sim_collision_overlap_quads[3].x = (float)(cosine_product -
-                                        ft_sin(((FtSimCar *)(car))->heading_rad) * ((FtSimCar *)(car))->body_corner_z[3] + ((FtSimCar *)(car))->position_x);
-                                    cosine_product = ft_cos(((FtSimCar *)(car))->heading_rad) * ((FtSimCar *)(car))->body_corner_z[3];
-                                    g_sim_collision_overlap_quads[3].y = (float)(ft_sin(((FtSimCar *)(car))->heading_rad) *
-                                        ((FtSimCar *)(car))->body_corner_x[3] + cosine_product + ((FtSimCar *)(car))->position_z);
-                                    g_sim_collision_overlap_quads[4].x = (float)(FT_UPDATE_COLLISION_OBJECT_D(object, 0x0c) - 30.0);
-                                    g_sim_collision_overlap_quads[4].y = (float)(FT_UPDATE_COLLISION_OBJECT_D(object, 0x1c) - 30.0);
-                                    g_sim_collision_overlap_quads[5].x = (float)(FT_UPDATE_COLLISION_OBJECT_D(object, 0x0c) + 30.0);
-                                    g_sim_collision_overlap_quads[5].y = (float)(FT_UPDATE_COLLISION_OBJECT_D(object, 0x1c) - 30.0);
-                                    g_sim_collision_overlap_quads[6].x = (float)(FT_UPDATE_COLLISION_OBJECT_D(object, 0x0c) + 30.0);
-                                    g_sim_collision_overlap_quads[6].y = (float)(FT_UPDATE_COLLISION_OBJECT_D(object, 0x1c) + 30.0);
-                                    g_sim_collision_overlap_quads[7].x = (float)(FT_UPDATE_COLLISION_OBJECT_D(object, 0x0c) - 30.0);
-                                    g_sim_collision_overlap_quads[7].y = (float)(FT_UPDATE_COLLISION_OBJECT_D(object, 0x1c) + 30.0);
+                                        ft_sin(car->heading_rad) * car->body_corner_z[3] + car->position_x);
+                                    cosine_product = ft_cos(car->heading_rad) * car->body_corner_z[3];
+                                    g_sim_collision_overlap_quads[3].y = (float)(ft_sin(car->heading_rad) *
+                                        car->body_corner_x[3] + cosine_product + car->position_z);
+                                    g_sim_collision_overlap_quads[4].x = (float)(object->position_x - 30.0);
+                                    g_sim_collision_overlap_quads[4].y = (float)(object->position_z - 30.0);
+                                    g_sim_collision_overlap_quads[5].x = (float)(object->position_x + 30.0);
+                                    g_sim_collision_overlap_quads[5].y = (float)(object->position_z - 30.0);
+                                    g_sim_collision_overlap_quads[6].x = (float)(object->position_x + 30.0);
+                                    g_sim_collision_overlap_quads[6].y = (float)(object->position_z + 30.0);
+                                    g_sim_collision_overlap_quads[7].x = (float)(object->position_x - 30.0);
+                                    g_sim_collision_overlap_quads[7].y = (float)(object->position_z + 30.0);
                                     if (ft_sim_compute_collision_object_orientation_response(g_sim_collision_overlap_quads, 4,
                                             g_sim_collision_overlap_quads + 4, 4) != 0) {
-                                        car = FT_UPDATE_COLLISION_OBJECT_CARS_29A40 + car_offset;
-                                        car_contact.coordinate_x_00 = ((FtSimCar *)(car))->position_x;
-                                        car_contact.coordinate_z_08 = ((FtSimCar *)(car))->position_z;
-                                        car_contact.response_x_10 = ((FtSimCar *)(car))->mean_axle_velocity_x;
-                                        car_contact.response_z_18 = ((FtSimCar *)(car))->mean_axle_velocity_z;
-                                        car_contact.response_20 = FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_BODIES_29A40 + body_offset, 0x30);
-                                        car_contact.scale_28 = ((FtSimCar *)(car))->collision_mass;
-                                        car_contact.divisor_2c = ((FtSimCar *)(car))->collision_inertia;
-                                        car_contact.magnitude_30 = ((FtSimCar *)(car))->collision_impulse;
-                                        object = FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset;
-                                        object_contact.coordinate_x_00 = FT_UPDATE_COLLISION_OBJECT_D(object, 0xc);
-                                        object_contact.coordinate_z_08 = FT_UPDATE_COLLISION_OBJECT_D(object, 0x1c);
-                                        object_contact.response_x_10 = FT_UPDATE_COLLISION_OBJECT_D(object, 0x6c);
-                                        object_contact.response_z_18 = FT_UPDATE_COLLISION_OBJECT_D(object, 0x74);
-                                        object_contact.response_20 = FT_UPDATE_COLLISION_OBJECT_D(object, 0x7c);
-                                        object_contact.scale_28 = FT_UPDATE_COLLISION_OBJECT_F(object, 0x84);
-                                        object_contact.divisor_2c = FT_UPDATE_COLLISION_OBJECT_F(object, 0x88);
-                                        object_contact.magnitude_30 = FT_UPDATE_COLLISION_OBJECT_F(object, 0x8c);
+                                        car = (FtSimCar *)(void *)(FT_UPDATE_COLLISION_OBJECT_CARS_29A40 + car_offset);
+                                        car_contact.coordinate_x_00 = car->position_x;
+                                        car_contact.coordinate_z_08 = car->position_z;
+                                        car_contact.response_x_10 = car->mean_axle_velocity_x;
+                                        car_contact.response_z_18 = car->mean_axle_velocity_z;
+                                        car_contact.response_20 = CAR_BODY(body_offset)->yaw_rate_rad;
+                                        car_contact.scale_28 = car->collision_mass;
+                                        car_contact.divisor_2c = car->collision_inertia;
+                                        car_contact.magnitude_30 = car->collision_impulse;
+                                        object = COLLISION_OBJECT(object_offset);
+                                        object_contact.coordinate_x_00 = object->position_x;
+                                        object_contact.coordinate_z_08 = object->position_z;
+                                        object_contact.response_x_10 = object->contact_response_x;
+                                        object_contact.response_z_18 = object->contact_response_z;
+                                        object_contact.response_20 = object->contact_response;
+                                        object_contact.scale_28 = object->contact_scale;
+                                        object_contact.divisor_2c = object->contact_divisor;
+                                        object_contact.magnitude_30 = object->contact_magnitude;
                                         if (ft_sim_compute_collision_object_contact_response(&car_contact, &object_contact) != 0) {
                                             ((FtSimCar *)(FT_UPDATE_COLLISION_OBJECT_CARS_29A40 + car_offset))->position_x = car_contact.coordinate_x_00;
                                             ((FtSimCar *)(FT_UPDATE_COLLISION_OBJECT_CARS_29A40 + car_offset))->position_z = car_contact.coordinate_z_08;
-                                            FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_BODIES_29A40 + body_offset, 0x30) = car_contact.response_20;
+                                            CAR_BODY(body_offset)->yaw_rate_rad = car_contact.response_20;
                                             ((FtSimCar *)(FT_UPDATE_COLLISION_OBJECT_CARS_29A40 + car_offset))->collision_mass = car_contact.scale_28;
                                             ((FtSimCar *)(FT_UPDATE_COLLISION_OBJECT_CARS_29A40 + car_offset))->collision_inertia = car_contact.divisor_2c;
                                             ((FtSimCar *)(FT_UPDATE_COLLISION_OBJECT_CARS_29A40 + car_offset))->collision_impulse = car_contact.magnitude_30;
-                                            FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0xc) = object_contact.coordinate_x_00;
-                                            FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x1c) = object_contact.coordinate_z_08;
-                                            FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x6c) = object_contact.response_x_10;
-                                            FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x74) = object_contact.response_z_18;
-                                            FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x7c) = object_contact.response_20;
-                                            FT_UPDATE_COLLISION_OBJECT_F(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x84) = object_contact.scale_28;
-                                            FT_UPDATE_COLLISION_OBJECT_F(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x88) = object_contact.divisor_2c;
-                                            FT_UPDATE_COLLISION_OBJECT_F(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x8c) = object_contact.magnitude_30;
-                                            FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x24) = object_contact.response_x_10;
+                                            COLLISION_OBJECT(object_offset)->position_x = object_contact.coordinate_x_00;
+                                            COLLISION_OBJECT(object_offset)->position_z = object_contact.coordinate_z_08;
+                                            COLLISION_OBJECT(object_offset)->contact_response_x = object_contact.response_x_10;
+                                            COLLISION_OBJECT(object_offset)->contact_response_z = object_contact.response_z_18;
+                                            COLLISION_OBJECT(object_offset)->contact_response = object_contact.response_20;
+                                            COLLISION_OBJECT(object_offset)->contact_scale = object_contact.scale_28;
+                                            COLLISION_OBJECT(object_offset)->contact_divisor = object_contact.divisor_2c;
+                                            COLLISION_OBJECT(object_offset)->contact_magnitude = object_contact.magnitude_30;
+                                            COLLISION_OBJECT(object_offset)->velocity_x = object_contact.response_x_10;
                                             cosine_product = (ft_math_draw_random_unit() * 2.0) + 2.0;
-                                            FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x2c) = cosine_product;
-                                            FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x34) = object_contact.response_z_18;
-                                            FT_UPDATE_COLLISION_OBJECT_L(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 8) = 1;
-                                            object = FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset;
-                                            FT_UPDATE_COLLISION_OBJECT_D(object, 0x54) = FT_UPDATE_COLLISION_OBJECT_F(object, 0x8c) * 5.0f;
-                                            object = FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset;
-                                            FT_UPDATE_COLLISION_OBJECT_D(object, 0x5c) = FT_UPDATE_COLLISION_OBJECT_F(object, 0x8c) * 5.0f;
-                                            object = FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset;
-                                            FT_UPDATE_COLLISION_OBJECT_D(object, 0x64) = FT_UPDATE_COLLISION_OBJECT_F(object, 0x8c) * 5.0f;
+                                            COLLISION_OBJECT(object_offset)->velocity_y = cosine_product;
+                                            COLLISION_OBJECT(object_offset)->velocity_z = object_contact.response_z_18;
+                                            COLLISION_OBJECT(object_offset)->is_moving = 1;
+                                            object = COLLISION_OBJECT(object_offset);
+                                            object->angular_velocity_x = object->contact_magnitude * 5.0f;
+                                            object = COLLISION_OBJECT(object_offset);
+                                            object->angular_velocity_y = object->contact_magnitude * 5.0f;
+                                            object = COLLISION_OBJECT(object_offset);
+                                            object->angular_velocity_z = object->contact_magnitude * 5.0f;
                                             if (car_contact.magnitude_30 > 10.0f) {
                                                 sound_value = (int32_t)((fabs(car_contact.magnitude_30) -
                                                     10.0) * 3000.0);
                                                 if (sound_value > 65536) sound_value = 65536;
-                                                car = FT_UPDATE_COLLISION_OBJECT_CARS_29A40 + car_offset;
+                                                car = (FtSimCar *)(void *)(FT_UPDATE_COLLISION_OBJECT_CARS_29A40 + car_offset);
                                                 ft_sound_start_positional_sound(0, 2, 1, 0, sound_value, 22000, 0,
-                                                    (float)(int32_t)((FtSimCar *)(car))->position_x, (float)(int32_t)((FtSimCar *)(car))->position_z);
+                                                    (float)(int32_t)car->position_x, (float)(int32_t)car->position_z);
                                             }
                                         }
                                     }
@@ -169,63 +173,63 @@ void ft_sim_update_collision_object(void)
             } else {
                 double ground_height;
                 double speed;
-                FT_UPDATE_COLLISION_OBJECT_D(object, 0x24) *= 0.99;
-                FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x2c) -= 0.4;
-                FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x34) *= 0.99;
-                object = FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset;
-                FT_UPDATE_COLLISION_OBJECT_D(object, 0x3c) = FT_UPDATE_COLLISION_OBJECT_D(object, 0x54) + FT_UPDATE_COLLISION_OBJECT_D(object, 0x3c);
-                object = FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset;
-                FT_UPDATE_COLLISION_OBJECT_D(object, 0x44) = FT_UPDATE_COLLISION_OBJECT_D(object, 0x5c) + FT_UPDATE_COLLISION_OBJECT_D(object, 0x44);
-                object = FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset;
-                FT_UPDATE_COLLISION_OBJECT_D(object, 0x4c) = FT_UPDATE_COLLISION_OBJECT_D(object, 0x64) + FT_UPDATE_COLLISION_OBJECT_D(object, 0x4c);
-                object = FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset;
-                if (0.0 > FT_UPDATE_COLLISION_OBJECT_D(object, 0x3c)) FT_UPDATE_COLLISION_OBJECT_D(object, 0x3c) += 3600.0;
-                object = FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset;
-                if (FT_UPDATE_COLLISION_OBJECT_D(object, 0x3c) > 3599.0) FT_UPDATE_COLLISION_OBJECT_D(object, 0x3c) -= 3600.0;
-                object = FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset;
-                if (0.0 > FT_UPDATE_COLLISION_OBJECT_D(object, 0x44)) FT_UPDATE_COLLISION_OBJECT_D(object, 0x44) += 3600.0;
-                object = FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset;
-                if (FT_UPDATE_COLLISION_OBJECT_D(object, 0x44) > 3599.0) FT_UPDATE_COLLISION_OBJECT_D(object, 0x44) -= 3600.0;
-                object = FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset;
-                if (0.0 > FT_UPDATE_COLLISION_OBJECT_D(object, 0x4c)) FT_UPDATE_COLLISION_OBJECT_D(object, 0x4c) += 3600.0;
-                object = FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset;
-                if (FT_UPDATE_COLLISION_OBJECT_D(object, 0x4c) > 3599.0) FT_UPDATE_COLLISION_OBJECT_D(object, 0x4c) -= 3600.0;
-                FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x54) *= 0.98;
-                FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x5c) *= 0.98;
-                FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x64) *= 0.98;
-                object = FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset;
-                FT_UPDATE_COLLISION_OBJECT_D(object, 0xc) = FT_UPDATE_COLLISION_OBJECT_D(object, 0x24) + FT_UPDATE_COLLISION_OBJECT_D(object, 0xc);
-                object = FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset;
-                FT_UPDATE_COLLISION_OBJECT_D(object, 0x14) = FT_UPDATE_COLLISION_OBJECT_D(object, 0x2c) + FT_UPDATE_COLLISION_OBJECT_D(object, 0x14);
-                object = FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset;
-                FT_UPDATE_COLLISION_OBJECT_D(object, 0x1c) = FT_UPDATE_COLLISION_OBJECT_D(object, 0x34) + FT_UPDATE_COLLISION_OBJECT_D(object, 0x1c);
-                object = FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset;
-                if (0.0 > FT_UPDATE_COLLISION_OBJECT_D(object, 0xc)) FT_UPDATE_COLLISION_OBJECT_D(object, 0xc) = 0.0;
-                object = FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset;
-                if (FT_UPDATE_COLLISION_OBJECT_D(object, 0xc) > 51200.0) FT_UPDATE_COLLISION_OBJECT_D(object, 0xc) = 51200.0;
-                object = FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset;
-                if (FT_UPDATE_COLLISION_OBJECT_D(object, 0x14) < (-10000.0)) FT_UPDATE_COLLISION_OBJECT_D(object, 0x14) = -10000.0;
-                object = FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset;
-                if (FT_UPDATE_COLLISION_OBJECT_D(object, 0x14) > 10000.0) FT_UPDATE_COLLISION_OBJECT_D(object, 0x14) = 10000.0;
-                object = FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset;
-                if (0.0 > FT_UPDATE_COLLISION_OBJECT_D(object, 0x1c)) FT_UPDATE_COLLISION_OBJECT_D(object, 0x1c) = 0.0;
-                object = FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset;
-                if (FT_UPDATE_COLLISION_OBJECT_D(object, 0x1c) > 51200.0) FT_UPDATE_COLLISION_OBJECT_D(object, 0x1c) = 51200.0;
-                object = object_offset + FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40;
-                probe = ft_sim_probe_track_contact((int32_t)FT_UPDATE_COLLISION_OBJECT_D(object, 0x0c),
-                    (int32_t)FT_UPDATE_COLLISION_OBJECT_D(object, 0x14) + 150, (int32_t)FT_UPDATE_COLLISION_OBJECT_D(object, 0x1c));
+                object->velocity_x *= 0.99;
+                COLLISION_OBJECT(object_offset)->velocity_y -= 0.4;
+                COLLISION_OBJECT(object_offset)->velocity_z *= 0.99;
+                object = COLLISION_OBJECT(object_offset);
+                object->angle_x = object->angular_velocity_x + object->angle_x;
+                object = COLLISION_OBJECT(object_offset);
+                object->angle_y = object->angular_velocity_y + object->angle_y;
+                object = COLLISION_OBJECT(object_offset);
+                object->angle_z = object->angular_velocity_z + object->angle_z;
+                object = COLLISION_OBJECT(object_offset);
+                if (0.0 > object->angle_x) object->angle_x += 3600.0;
+                object = COLLISION_OBJECT(object_offset);
+                if (object->angle_x > 3599.0) object->angle_x -= 3600.0;
+                object = COLLISION_OBJECT(object_offset);
+                if (0.0 > object->angle_y) object->angle_y += 3600.0;
+                object = COLLISION_OBJECT(object_offset);
+                if (object->angle_y > 3599.0) object->angle_y -= 3600.0;
+                object = COLLISION_OBJECT(object_offset);
+                if (0.0 > object->angle_z) object->angle_z += 3600.0;
+                object = COLLISION_OBJECT(object_offset);
+                if (object->angle_z > 3599.0) object->angle_z -= 3600.0;
+                COLLISION_OBJECT(object_offset)->angular_velocity_x *= 0.98;
+                COLLISION_OBJECT(object_offset)->angular_velocity_y *= 0.98;
+                COLLISION_OBJECT(object_offset)->angular_velocity_z *= 0.98;
+                object = COLLISION_OBJECT(object_offset);
+                object->position_x = object->velocity_x + object->position_x;
+                object = COLLISION_OBJECT(object_offset);
+                object->position_y = object->velocity_y + object->position_y;
+                object = COLLISION_OBJECT(object_offset);
+                object->position_z = object->velocity_z + object->position_z;
+                object = COLLISION_OBJECT(object_offset);
+                if (0.0 > object->position_x) object->position_x = 0.0;
+                object = COLLISION_OBJECT(object_offset);
+                if (object->position_x > 51200.0) object->position_x = 51200.0;
+                object = COLLISION_OBJECT(object_offset);
+                if (object->position_y < (-10000.0)) object->position_y = -10000.0;
+                object = COLLISION_OBJECT(object_offset);
+                if (object->position_y > 10000.0) object->position_y = 10000.0;
+                object = COLLISION_OBJECT(object_offset);
+                if (0.0 > object->position_z) object->position_z = 0.0;
+                object = COLLISION_OBJECT(object_offset);
+                if (object->position_z > 51200.0) object->position_z = 51200.0;
+                object = COLLISION_OBJECT(object_offset);
+                probe = ft_sim_probe_track_contact((int32_t)object->position_x,
+                    (int32_t)object->position_y + 150, (int32_t)object->position_z);
                 if (probe->surface_code != -1) {
-                    object = FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset;
+                    object = COLLISION_OBJECT(object_offset);
                     ground_height = -((((double)(probe->vertices[1][0] - probe->vertices[0][0]) -
-                        (FT_UPDATE_COLLISION_OBJECT_D(object, 0x0c) - (double)probe->vertices[0][0])) * (double)probe->normal[0] +
+                        (object->position_x - (double)probe->vertices[0][0])) * (double)probe->normal[0] +
                         ((double)(probe->vertices[1][2] - probe->vertices[0][2]) -
-                        (FT_UPDATE_COLLISION_OBJECT_D(object, 0x1c) - (double)probe->vertices[0][2])) * (double)probe->normal[2] +
+                        (object->position_z - (double)probe->vertices[0][2])) * (double)probe->normal[2] +
                         (double)(probe->vertices[1][1] - probe->vertices[0][1]) * (double)probe->normal[1]) / (double)probe->normal[1] +
                         (double)probe->vertices[0][1]);
                     ground_height += 15.0;
-                    if (ground_height > FT_UPDATE_COLLISION_OBJECT_D(object, 0x14)) {
-                        speed = sqrt(FT_UPDATE_COLLISION_OBJECT_D(object, 0x24) * FT_UPDATE_COLLISION_OBJECT_D(object, 0x24) +
-                            FT_UPDATE_COLLISION_OBJECT_D(object, 0x2c) * FT_UPDATE_COLLISION_OBJECT_D(object, 0x2c) + FT_UPDATE_COLLISION_OBJECT_D(object, 0x34) * FT_UPDATE_COLLISION_OBJECT_D(object, 0x34));
+                    if (ground_height > object->position_y) {
+                        speed = sqrt(object->velocity_x * object->velocity_x +
+                            object->velocity_y * object->velocity_y + object->velocity_z * object->velocity_z);
                         if (speed > 2.0) {
                             dx = (double)(probe->vertices[0][0] - probe->vertices[1][0]);
                             dz = (double)(probe->vertices[0][2] - probe->vertices[1][2]);
@@ -236,54 +240,54 @@ void ft_sim_update_collision_object(void)
                             vector_pair[0] = ez * dy - dz * ey;
                             vector_pair[1] = -(dz * ex - ez * dx);
                             vector_pair[2] = dx * ey - dy * ex;
-                            vector_pair[3] = FT_UPDATE_COLLISION_OBJECT_D(object, 0x24);
-                            vector_pair[4] = FT_UPDATE_COLLISION_OBJECT_D(object, 0x2c);
-                            vector_pair[5] = FT_UPDATE_COLLISION_OBJECT_D(object, 0x34);
+                            vector_pair[3] = object->velocity_x;
+                            vector_pair[4] = object->velocity_y;
+                            vector_pair[5] = object->velocity_z;
                             ft_sim_adjust_collision_vector_pair(vector_pair);
-                            FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x24) = vector_pair[3] * 0.9;
-                            FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x2c) = vector_pair[4] * 0.6;
-                            FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x34) = vector_pair[5] * 0.9;
-                            object = FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset;
-                            if (FT_UPDATE_COLLISION_OBJECT_D(object, 0x2c) > 20.0) FT_UPDATE_COLLISION_OBJECT_D(object, 0x2c) = 20.0;
+                            COLLISION_OBJECT(object_offset)->velocity_x = vector_pair[3] * 0.9;
+                            COLLISION_OBJECT(object_offset)->velocity_y = vector_pair[4] * 0.6;
+                            COLLISION_OBJECT(object_offset)->velocity_z = vector_pair[5] * 0.9;
+                            object = COLLISION_OBJECT(object_offset);
+                            if (object->velocity_y > 20.0) object->velocity_y = 20.0;
                             angular_rate = speed * 5.0;
-                            FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x14) = ground_height;
-                            FT_UPDATE_COLLISION_OBJECT_D(object_offset + FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40, 0x54) = angular_rate;
-                            FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x5c) = angular_rate;
-                            FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x64) = angular_rate;
+                            COLLISION_OBJECT(object_offset)->position_y = ground_height;
+                            COLLISION_OBJECT(object_offset)->angular_velocity_x = angular_rate;
+                            COLLISION_OBJECT(object_offset)->angular_velocity_y = angular_rate;
+                            COLLISION_OBJECT(object_offset)->angular_velocity_z = angular_rate;
                         } else {
-                            FT_UPDATE_COLLISION_OBJECT_D(object, 0x24) = 0.0;
-                            FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x2c) = 0.0;
-                            FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x34) = 0.0;
-                            FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x54) = 0.0;
-                            FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x5c) = 0.0;
-                            FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x64) = 0.0;
-                            FT_UPDATE_COLLISION_OBJECT_L(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 8) = 0;
+                            object->velocity_x = 0.0;
+                            COLLISION_OBJECT(object_offset)->velocity_y = 0.0;
+                            COLLISION_OBJECT(object_offset)->velocity_z = 0.0;
+                            COLLISION_OBJECT(object_offset)->angular_velocity_x = 0.0;
+                            COLLISION_OBJECT(object_offset)->angular_velocity_y = 0.0;
+                            COLLISION_OBJECT(object_offset)->angular_velocity_z = 0.0;
+                            COLLISION_OBJECT(object_offset)->is_moving = 0;
                         }
                     }
                 }
-                object = FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset;
-                transform = &g_sim_level_object_transforms[FT_UPDATE_COLLISION_OBJECT_L(object, 4)];
-                transform->position_x = (int32_t)FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0xc);
-                transform->position_y = (int32_t)FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x14);
-                transform->position_z = (int32_t)FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x1c);
-                transform->angle_x = (int32_t)FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x3c);
-                transform->angle_y = (int32_t)FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x44);
-                transform->angle_z = (int32_t)FT_UPDATE_COLLISION_OBJECT_D(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x4c);
+                object = COLLISION_OBJECT(object_offset);
+                transform = &g_sim_level_object_transforms[object->placement_index];
+                transform->position_x = (int32_t)COLLISION_OBJECT(object_offset)->position_x;
+                transform->position_y = (int32_t)COLLISION_OBJECT(object_offset)->position_y;
+                transform->position_z = (int32_t)COLLISION_OBJECT(object_offset)->position_z;
+                transform->angle_x = (int32_t)COLLISION_OBJECT(object_offset)->angle_x;
+                transform->angle_y = (int32_t)COLLISION_OBJECT(object_offset)->angle_y;
+                transform->angle_z = (int32_t)COLLISION_OBJECT(object_offset)->angle_z;
                 if (ft_scene_move_world_object(transform) != 0)
                     ft_diag_debug_log("FEL VID LI_MOVEOBJECT COLLISION OBJECT\n");
             }
-            object = FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset;
-            frame = (int32_t)FT_UPDATE_COLLISION_OBJECT_F(object, 0x90);
-            if (FT_UPDATE_COLLISION_OBJECT_L(object, 0) == 4) {
-                effect_frames = FT_UPDATE_COLLISION_OBJECT_L(object, 0x94) / 5;
+            object = COLLISION_OBJECT(object_offset);
+            frame = (int32_t)object->smoke_frame;
+            if (object->kind == 4) {
+                effect_frames = object->smoke_period_frames / 5;
                 if (effect_frames > frame) {
                     sprite_offset = 32;
                     if (frame == 0) sprite_offset = 0;
                     if (effect_frames - frame == 1) sprite_offset = 64;
                     g_sim_dynamic_effect_request.sprite.type = 1;
-                    g_sim_dynamic_effect_request.sprite.position_x = (int32_t)(FT_UPDATE_COLLISION_OBJECT_D(object, 0x0c) * 1024.0);
-                    g_sim_dynamic_effect_request.sprite.position_y = (int32_t)((FT_UPDATE_COLLISION_OBJECT_D(object, 0x14) + 20.0) * 1024.0);
-                    sound_value = (int32_t)(FT_UPDATE_COLLISION_OBJECT_D(object, 0x1c) * 1024.0);
+                    g_sim_dynamic_effect_request.sprite.position_x = (int32_t)(object->position_x * 1024.0);
+                    g_sim_dynamic_effect_request.sprite.position_y = (int32_t)((object->position_y + 20.0) * 1024.0);
+                    sound_value = (int32_t)(object->position_z * 1024.0);
                     g_sim_dynamic_effect_request.sprite.velocity_x = 0;
                     g_sim_dynamic_effect_request.sprite.velocity_y = 0;
                     g_sim_dynamic_effect_request.sprite.velocity_z = 0;
@@ -306,9 +310,9 @@ void ft_sim_update_collision_object(void)
                     g_sim_dynamic_effect_request.sprite.lifetime = 2;
                     ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
                 }
-                FT_UPDATE_COLLISION_OBJECT_F(FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset, 0x90) += 1.0f;
-                object = FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset;
-                if (FT_UPDATE_COLLISION_OBJECT_L(object, 0x94) <= FT_UPDATE_COLLISION_OBJECT_F(object, 0x90)) FT_UPDATE_COLLISION_OBJECT_F(object, 0x90) = 0.0f;
+                COLLISION_OBJECT(object_offset)->smoke_frame += 1.0f;
+                object = COLLISION_OBJECT(object_offset);
+                if (object->smoke_period_frames <= object->smoke_frame) object->smoke_frame = 0.0f;
             }
             object_offset += FT_UPDATE_COLLISION_OBJECT_OBJECT_STRIDE_29A40;
             object_index++;

@@ -425,7 +425,8 @@ void ft_app_render_race_frame(double delta)
     int32_t x, y, state, record, right, bottom;
     /* Renderer position has a third word, left untouched by this caller. */
     int32_t position[3];
-    unsigned char *car, *auxiliary;
+    unsigned char *car;
+    FtSimCarCamera *auxiliary;
     FtAnimatedObjectTransform *object;
 
     if (FT_FRAME_CHEAT_PULSE == 1) {
@@ -433,7 +434,7 @@ void ft_app_render_race_frame(double delta)
         pulse = FT_FRAME_PULSE;
         pulse += 0.1;
         FT_FRAME_PULSE = (float)pulse;
-        FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 0x30) = ft_sin(pulse);
+        g_world_renderer_state->projection_scale = ft_sin(pulse);
     }
     if (g_game_paused == 1) {
         x = 0;
@@ -444,15 +445,15 @@ void ft_app_render_race_frame(double delta)
     }
     if (FT_FRAME_TRACK == 5) {
         state = ((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_VIEWED)))->track_segment;
-        FT_FRAME_LONG(FT_FRAME_RENDERER, 0xa4) = state > 27 && state < 70 ? 30 : 0;
+        g_world_renderer_state->view_cell_span = state > 27 && state < 70 ? 30 : 0;
     } else if (FT_FRAME_TRACK == 3) {
         state = ((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_VIEWED)))->track_segment;
         if (state > 0 && state < 30)
-            FT_FRAME_LONG(FT_FRAME_RENDERER, 0xa4) = 25;
+            g_world_renderer_state->view_cell_span = 25;
         else if (state > 187 && state < 197)
-            FT_FRAME_LONG(FT_FRAME_RENDERER, 0xa4) = 30;
+            g_world_renderer_state->view_cell_span = 30;
         else
-            FT_FRAME_LONG(FT_FRAME_RENDERER, 0xa4) = 0;
+            g_world_renderer_state->view_cell_span = 0;
     } else if (FT_FRAME_TRACK == 2) {
         y = FT_FRAME_PART(FT_FRAME_VIEWED)->view_top;
         while (y < FT_FRAME_PART(FT_FRAME_VIEWED)->view_top + (FT_FRAME_HEIGHT / 200) * 25) {
@@ -477,18 +478,18 @@ void ft_app_render_race_frame(double delta)
         /* Track2 leaves rendererA4 as it was. */
     } else if (FT_FRAME_TRACK == 1) {
         state = ((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_VIEWED)))->track_segment;
-        FT_FRAME_LONG(FT_FRAME_RENDERER, 0xa4) = state > -124 && state < -113 ? 30 : 0;
+        g_world_renderer_state->view_cell_span = state > -124 && state < -113 ? 30 : 0;
     } else if (FT_FRAME_TRACK == 0) {
         state = ((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_VIEWED)))->track_segment;
         if (state > 36 && state < 46)
-            FT_FRAME_LONG(FT_FRAME_RENDERER, 0xa4) = 30;
+            g_world_renderer_state->view_cell_span = 30;
         else if (state > 124 && state < 140)
-            FT_FRAME_LONG(FT_FRAME_RENDERER, 0xa4) = 35;
+            g_world_renderer_state->view_cell_span = 35;
         else
-            FT_FRAME_LONG(FT_FRAME_RENDERER, 0xa4) = 0;
+            g_world_renderer_state->view_cell_span = 0;
     } else if (FT_FRAME_TRACK == 4) {
         state = ((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_VIEWED)))->track_segment;
-        FT_FRAME_LONG(FT_FRAME_RENDERER, 0xa4) = state > 6 && state < 14 ? 35 : 0;
+        g_world_renderer_state->view_cell_span = state > 6 && state < 14 ? 35 : 0;
     }
     if (FT_FRAME_CHEAT_OVERHEAD == 1) {
         y = FT_FRAME_PART(FT_FRAME_VIEWED)->view_top;
@@ -514,19 +515,19 @@ void ft_app_render_race_frame(double delta)
     }
 
     car = FT_FRAME_CAR(FT_FRAME_VIEWED);
-    auxiliary = FT_FRAME_AUX(FT_FRAME_VIEWED);
+    auxiliary = FT_SIM_CAR_CAMERA(FT_FRAME_VIEWED);
     if (((FtSimCar *)(car))->is_second_button_held == 0) {
-        camera_x = FT_FRAME_DOUBLE(auxiliary, 0x78);
-        camera_y = FT_FRAME_DOUBLE(auxiliary, 0x38) + FT_FRAME_DOUBLE(auxiliary, 0);
-        camera_z = FT_FRAME_DOUBLE(auxiliary, 0x88);
-        camera_pitch = FT_FRAME_DOUBLE(auxiliary, 0x48) + FT_FRAME_DOUBLE(auxiliary, 0x40) + FT_FRAME_DOUBLE(auxiliary, 0x30);
-        camera_yaw = FT_FRAME_DOUBLE(auxiliary, 0x68);
+        camera_x = auxiliary->chase_x;
+        camera_y = auxiliary->extra_height + auxiliary->height;
+        camera_z = auxiliary->chase_z;
+        camera_pitch = auxiliary->pitch_tenth_deg + auxiliary->base_pitch_tenth_deg + auxiliary->recovery_tilt_tenth_deg;
+        camera_yaw = auxiliary->yaw_tenth_deg;
     } else {
-        camera_x = FT_FRAME_DOUBLE(auxiliary, 0x90);
-        camera_y = FT_FRAME_DOUBLE(auxiliary, 0x38) + FT_FRAME_DOUBLE(auxiliary, 0);
-        camera_z = FT_FRAME_DOUBLE(auxiliary, 0xa0);
-        camera_pitch = FT_FRAME_DOUBLE(auxiliary, 0x48) + FT_FRAME_DOUBLE(auxiliary, 0x40) + FT_FRAME_DOUBLE(auxiliary, 0x30);
-        camera_yaw = FT_FRAME_DOUBLE(auxiliary, 0x70);
+        camera_x = auxiliary->rear_view_x;
+        camera_y = auxiliary->extra_height + auxiliary->height;
+        camera_z = auxiliary->rear_view_z;
+        camera_pitch = auxiliary->pitch_tenth_deg + auxiliary->base_pitch_tenth_deg + auxiliary->recovery_tilt_tenth_deg;
+        camera_yaw = auxiliary->rear_yaw_tenth_deg;
     }
     if (FT_FRAME_CHEAT_OVERHEAD == 1) {
         camera_x = ft_cos(((FtSimCar *)(car))->heading_rad) * (-150.0) + ((FtSimCar *)(car))->position_x;
@@ -538,19 +539,19 @@ void ft_app_render_race_frame(double delta)
         while (camera_yaw > 3599.0) camera_yaw -= 3600.0;
     }
     if (FT_FRAME_VARIANT == 1 && FT_FRAME_SINGLE == 0) {
-        auxiliary = FT_FRAME_AUX(1);
+        auxiliary = FT_SIM_CAR_CAMERA(1);
         if (((FtSimCar *)(FT_FRAME_CAR(1)))->is_second_button_held == 0) {
-            secondary_y = FT_FRAME_DOUBLE(auxiliary, 0) + FT_FRAME_DOUBLE(auxiliary, 0x38);
-            secondary_x = FT_FRAME_DOUBLE(auxiliary, 0x78);
-            secondary_z = FT_FRAME_DOUBLE(auxiliary, 0x88);
-            secondary_pitch = FT_FRAME_DOUBLE(auxiliary, 0x48) + FT_FRAME_DOUBLE(auxiliary, 0x30) + FT_FRAME_DOUBLE(auxiliary, 0x40);
-            secondary_yaw = FT_FRAME_DOUBLE(auxiliary, 0x68);
+            secondary_y = auxiliary->height + auxiliary->extra_height;
+            secondary_x = auxiliary->chase_x;
+            secondary_z = auxiliary->chase_z;
+            secondary_pitch = auxiliary->pitch_tenth_deg + auxiliary->recovery_tilt_tenth_deg + auxiliary->base_pitch_tenth_deg;
+            secondary_yaw = auxiliary->yaw_tenth_deg;
         } else {
-            secondary_y = FT_FRAME_DOUBLE(auxiliary, 0) + FT_FRAME_DOUBLE(auxiliary, 0x38);
-            secondary_x = FT_FRAME_DOUBLE(auxiliary, 0x90);
-            secondary_z = FT_FRAME_DOUBLE(auxiliary, 0xa0);
-            secondary_pitch = FT_FRAME_DOUBLE(auxiliary, 0x48) + FT_FRAME_DOUBLE(auxiliary, 0x30) + FT_FRAME_DOUBLE(auxiliary, 0x40);
-            secondary_yaw = FT_FRAME_DOUBLE(auxiliary, 0x70);
+            secondary_y = auxiliary->height + auxiliary->extra_height;
+            secondary_x = auxiliary->rear_view_x;
+            secondary_z = auxiliary->rear_view_z;
+            secondary_pitch = auxiliary->pitch_tenth_deg + auxiliary->recovery_tilt_tenth_deg + auxiliary->base_pitch_tenth_deg;
+            secondary_yaw = auxiliary->rear_yaw_tenth_deg;
         }
         if (FT_FRAME_CHEAT_OVERHEAD == 1) {
             secondary_x = ft_cos(((FtSimCar *)(FT_FRAME_CAR(1)))->heading_rad) * (-150.0) + ((FtSimCar *)(FT_FRAME_CAR(1)))->position_x;
@@ -613,12 +614,12 @@ void ft_app_render_race_frame(double delta)
                     secondary_pitch = scratch_pitch; secondary_yaw = scratch_yaw;
                 }
             } else {
-                auxiliary = FT_FRAME_AUX(FT_FRAME_VIEWED);
-                camera_y = FT_FRAME_DOUBLE(auxiliary, 0x38) + FT_FRAME_DOUBLE(auxiliary, 0);
-                camera_x = FT_FRAME_DOUBLE(auxiliary, 0x90);
-                camera_z = FT_FRAME_DOUBLE(auxiliary, 0xa0);
-                camera_pitch = FT_FRAME_DOUBLE(auxiliary, 0x48) + FT_FRAME_DOUBLE(auxiliary, 0x40) + FT_FRAME_DOUBLE(auxiliary, 0x30);
-                camera_yaw = FT_FRAME_DOUBLE(auxiliary, 0x70);
+                auxiliary = FT_SIM_CAR_CAMERA(FT_FRAME_VIEWED);
+                camera_y = auxiliary->extra_height + auxiliary->height;
+                camera_x = auxiliary->rear_view_x;
+                camera_z = auxiliary->rear_view_z;
+                camera_pitch = auxiliary->pitch_tenth_deg + auxiliary->base_pitch_tenth_deg + auxiliary->recovery_tilt_tenth_deg;
+                camera_yaw = auxiliary->rear_yaw_tenth_deg;
             }
         }
     }
@@ -629,59 +630,59 @@ void ft_app_render_race_frame(double delta)
         camera_pitch = g_car_physics_accumulator0 * 572.957795130822;
         camera_yaw = g_car_physics_accumulator2 * 572.957795130822;
     }
-    FT_FRAME_LONG(FT_FRAME_RENDERER, 0x38) = 0;
-    FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 0) = camera_x;
-    FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 8) = camera_y;
-    FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 0x10) = camera_z;
-    FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 0x18) = camera_pitch;
-    FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 0x20) = camera_yaw;
-    FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 0x28) = 0.0;
-    FT_FRAME_LONG(FT_FRAME_RENDERER, 0x7c) = 0;
-    FT_FRAME_LONG(FT_FRAME_RENDERER, 0x80) = FT_FRAME_LONG(FT_FRAME_AUX(FT_FRAME_VIEWED), 0x58);
-    FT_FRAME_LONG(FT_FRAME_RENDERER, 0x84) = FT_FRAME_LONG(FT_FRAME_AUX(FT_FRAME_VIEWED), 0x5c);
-    FT_FRAME_LONG(FT_FRAME_RENDERER, 0x88) = (int32_t)FT_FRAME_DOUBLE(FT_FRAME_AUX(FT_FRAME_VIEWED), 0x60);
+    g_world_renderer_state->stage_enabled[0] = 0;
+    g_world_renderer_state->position[0] = camera_x;
+    g_world_renderer_state->position[1] = camera_y;
+    g_world_renderer_state->position[2] = camera_z;
+    g_world_renderer_state->angles[0] = camera_pitch;
+    g_world_renderer_state->angles[1] = camera_yaw;
+    g_world_renderer_state->angles[2] = 0.0;
+    g_world_renderer_state->roll = 0;
+    g_world_renderer_state->scaled_width = FT_SIM_CAR_CAMERA(FT_FRAME_VIEWED)->projection_scale_x;
+    g_world_renderer_state->scaled_height = FT_SIM_CAR_CAMERA(FT_FRAME_VIEWED)->projection_scale_y;
+    g_world_renderer_state->combined_dimension_scale = (int32_t)FT_SIM_CAR_CAMERA(FT_FRAME_VIEWED)->depth_bias;
     if (FT_FRAME_VARIANT == 0)
-        FT_FRAME_LONG(FT_FRAME_RENDERER, 0x9c) = FT_FRAME_WIDTH / (FT_FRAME_VARIANT * 2 + 2);
+        g_world_renderer_state->half_width = FT_FRAME_WIDTH / (FT_FRAME_VARIANT * 2 + 2);
     else if (FT_FRAME_VARIANT == 1)
-        FT_FRAME_LONG(FT_FRAME_RENDERER, 0x9c) = (FT_FRAME_WIDTH / 4) * 3;
-    if (FT_FRAME_SINGLE == 1) FT_FRAME_LONG(FT_FRAME_RENDERER, 0x9c) = FT_FRAME_WIDTH / 2;
+        g_world_renderer_state->half_width = (FT_FRAME_WIDTH / 4) * 3;
+    if (FT_FRAME_SINGLE == 1) g_world_renderer_state->half_width = FT_FRAME_WIDTH / 2;
     if (FT_FRAME_EDITOR == 1) {
-        FT_FRAME_LONG(FT_FRAME_RENDERER, 0x7c) = g_race_editor_camera_roll;
+        g_world_renderer_state->roll = g_race_editor_camera_roll;
         if (FT_FRAME_EDITOR_MODE == 1) {
-            FT_FRAME_LONG(FT_FRAME_RENDERER, 0x38) = 1;
-            FT_FRAME_LONG(FT_FRAME_RENDERER, 0x70) = (int32_t)((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR)))->position_x;
-            FT_FRAME_LONG(FT_FRAME_RENDERER, 0x74) = (int32_t)((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR)))->position_y;
-            FT_FRAME_LONG(FT_FRAME_RENDERER, 0x78) = (int32_t)((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR)))->position_z;
+            g_world_renderer_state->stage_enabled[0] = 1;
+            g_world_renderer_state->target[0] = (int32_t)((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR)))->position_x;
+            g_world_renderer_state->target[1] = (int32_t)((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR)))->position_y;
+            g_world_renderer_state->target[2] = (int32_t)((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR)))->position_z;
         }
         if (FT_FRAME_EDITOR_MODE == 2) {
             car = FT_FRAME_CAR(FT_FRAME_EDITOR_CAR);
             if (((FtSimCar *)(car))->is_recovering_fall == 0 && ((FtSimCar *)(car))->is_recovering_crash == 0 && ((FtSimCar *)(car))->is_recovering_drowned == 0) {
-                FT_FRAME_LONG(FT_FRAME_RENDERER, 0x38) = 1;
-                FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 0) = ((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR)))->position_x + g_race_editor_camera_offset_x;
-                g_dynamic_world_reference_position2 = FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 0);
-                FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 8) = ((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR)))->position_y + g_race_editor_camera_offset_y;
-                g_dynamic_world_reference_position1 = FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 8);
-                FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 0x10) = ((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR)))->position_z + g_race_editor_camera_offset_z;
-                g_dynamic_world_reference_position0 = FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 0x10);
-                FT_FRAME_LONG(FT_FRAME_RENDERER, 0x70) = (int32_t)((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR)))->position_x;
-                FT_FRAME_LONG(FT_FRAME_RENDERER, 0x74) = (int32_t)((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR)))->position_y;
-                FT_FRAME_LONG(FT_FRAME_RENDERER, 0x78) = (int32_t)((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR)))->position_z;
-                g_race_editor_saved_camera_position[0] = (int32_t)FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 0);
-                g_race_editor_saved_camera_position[1] = (int32_t)FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 8);
-                g_race_editor_saved_camera_position[2] = (int32_t)FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 0x10);
+                g_world_renderer_state->stage_enabled[0] = 1;
+                g_world_renderer_state->position[0] = ((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR)))->position_x + g_race_editor_camera_offset_x;
+                g_dynamic_world_reference_position2 = g_world_renderer_state->position[0];
+                g_world_renderer_state->position[1] = ((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR)))->position_y + g_race_editor_camera_offset_y;
+                g_dynamic_world_reference_position1 = g_world_renderer_state->position[1];
+                g_world_renderer_state->position[2] = ((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR)))->position_z + g_race_editor_camera_offset_z;
+                g_dynamic_world_reference_position0 = g_world_renderer_state->position[2];
+                g_world_renderer_state->target[0] = (int32_t)((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR)))->position_x;
+                g_world_renderer_state->target[1] = (int32_t)((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR)))->position_y;
+                g_world_renderer_state->target[2] = (int32_t)((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR)))->position_z;
+                g_race_editor_saved_camera_position[0] = (int32_t)g_world_renderer_state->position[0];
+                g_race_editor_saved_camera_position[1] = (int32_t)g_world_renderer_state->position[1];
+                g_race_editor_saved_camera_position[2] = (int32_t)g_world_renderer_state->position[2];
                 /* The original stores renderer70 in all three cached words. */
-                g_race_editor_saved_camera_angles[0] = FT_FRAME_LONG(FT_FRAME_RENDERER, 0x70);
-                g_race_editor_saved_camera_angles[2] = FT_FRAME_LONG(FT_FRAME_RENDERER, 0x70);
-                g_race_editor_saved_camera_angles[1] = FT_FRAME_LONG(FT_FRAME_RENDERER, 0x70);
+                g_race_editor_saved_camera_angles[0] = g_world_renderer_state->target[0];
+                g_race_editor_saved_camera_angles[2] = g_world_renderer_state->target[0];
+                g_race_editor_saved_camera_angles[1] = g_world_renderer_state->target[0];
             } else {
-                FT_FRAME_LONG(FT_FRAME_RENDERER, 0x38) = 1;
+                g_world_renderer_state->stage_enabled[0] = 1;
                 /* All three doubles use cached X in the original fallback. */
-                FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 0) = (double)(g_race_editor_saved_camera_position[0]);
-                FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 8) = (double)(g_race_editor_saved_camera_position[0]);
-                FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 0x10) = (double)(g_race_editor_saved_camera_position[0]);
-                FT_FRAME_LONG(FT_FRAME_RENDERER, 0x70) = g_race_editor_saved_camera_angles[0];
-                FT_FRAME_LONG(FT_FRAME_RENDERER, 0x74) = g_race_editor_saved_camera_angles[2];
-                FT_FRAME_LONG(FT_FRAME_RENDERER, 0x78) = g_race_editor_saved_camera_angles[1];
+                g_world_renderer_state->position[0] = (double)(g_race_editor_saved_camera_position[0]);
+                g_world_renderer_state->position[1] = (double)(g_race_editor_saved_camera_position[0]);
+                g_world_renderer_state->position[2] = (double)(g_race_editor_saved_camera_position[0]);
+                g_world_renderer_state->target[0] = g_race_editor_saved_camera_angles[0];
+                g_world_renderer_state->target[1] = g_race_editor_saved_camera_angles[2];
+                g_world_renderer_state->target[2] = g_race_editor_saved_camera_angles[1];
             }
         }
     }
@@ -700,10 +701,10 @@ void ft_app_render_race_frame(double delta)
     g_software_render_parameters.viewport_right = FT_FRAME_PART(FT_FRAME_VIEWED)->view_right - 1;
     g_software_render_parameters.viewport_bottom = FT_FRAME_PART(FT_FRAME_VIEWED)->view_bottom - 1;
     state = ((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_VIEWED)))->track_segment;
-    if (state >= 0) record = FT_FRAME_LONG(FT_FRAME_PTR(((uint8_t *)g_race_track_segments)) + state * 24, 0);
-    else record = FT_FRAME_LONG(FT_FRAME_PTR(((uint8_t *)g_race_track_segments)) + abs(state) * 24, 0x0c);
+    if (state >= 0) record = g_race_track_segments[state].forward_placement;
+    else record = g_race_track_segments[abs(state)].reverse_placement;
     if (!(FT_FRAME_TIMER >= 120.0))
-        FT_FRAME_FILTER = FT_FRAME_LONG(FT_FRAME_PTR(((uint8_t *)g_world_object_component_table)) + record * 12, 0);
+        FT_FRAME_FILTER = (int32_t)g_world_object_component_table[record].component_12_15;
     else FT_FRAME_FILTER = 0;
     ft_scene_render_current_world_scene();
     draw_world_commands();
@@ -714,18 +715,18 @@ void ft_app_render_race_frame(double delta)
         ft_app_render_race_hud_status(FT_FRAME_VIEWED, 0);
 
     if (FT_FRAME_VARIANT == 1 && FT_FRAME_SINGLE == 0) {
-        FT_FRAME_LONG(FT_FRAME_RENDERER, 0x38) = 0;
-        FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 0) = secondary_x;
-        FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 8) = secondary_y;
-        FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 0x10) = secondary_z;
-        FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 0x18) = secondary_pitch;
-        FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 0x20) = secondary_yaw;
-        FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 0x28) = 0.0;
-        FT_FRAME_LONG(FT_FRAME_RENDERER, 0x7c) = 0;
-        FT_FRAME_LONG(FT_FRAME_RENDERER, 0x80) = FT_FRAME_LONG(FT_FRAME_AUX(1), 0x58);
-        FT_FRAME_LONG(FT_FRAME_RENDERER, 0x84) = FT_FRAME_LONG(FT_FRAME_AUX(1), 0x5c);
-        FT_FRAME_LONG(FT_FRAME_RENDERER, 0x88) = (int32_t)FT_FRAME_DOUBLE(FT_FRAME_AUX(1), 0x60);
-        FT_FRAME_LONG(FT_FRAME_RENDERER, 0x9c) = FT_FRAME_WIDTH / (FT_FRAME_VARIANT * 2 + 2);
+        g_world_renderer_state->stage_enabled[0] = 0;
+        g_world_renderer_state->position[0] = secondary_x;
+        g_world_renderer_state->position[1] = secondary_y;
+        g_world_renderer_state->position[2] = secondary_z;
+        g_world_renderer_state->angles[0] = secondary_pitch;
+        g_world_renderer_state->angles[1] = secondary_yaw;
+        g_world_renderer_state->angles[2] = 0.0;
+        g_world_renderer_state->roll = 0;
+        g_world_renderer_state->scaled_width = FT_SIM_CAR_CAMERA(1)->projection_scale_x;
+        g_world_renderer_state->scaled_height = FT_SIM_CAR_CAMERA(1)->projection_scale_y;
+        g_world_renderer_state->combined_dimension_scale = (int32_t)FT_SIM_CAR_CAMERA(1)->depth_bias;
+        g_world_renderer_state->half_width = FT_FRAME_WIDTH / (FT_FRAME_VARIANT * 2 + 2);
         g_software_render_parameters.command_list = g_world_record_pool_base;
         g_software_render_parameters.level_shadow_data = g_level_shadow_data;
         g_software_render_parameters.workspace_a = g_frame_buffer;
@@ -740,9 +741,9 @@ void ft_app_render_race_frame(double delta)
             if (object->movement_mode == 0) ft_scene_insert_world_spatial_object(object);
         }
         state = ((FtSimCar *)(FT_FRAME_CAR(1)))->track_segment;
-        if (state >= 0) record = FT_FRAME_LONG(FT_FRAME_PTR(((uint8_t *)g_race_track_segments)) + state * 24, 0);
-        else record = FT_FRAME_LONG(FT_FRAME_PTR(((uint8_t *)g_race_track_segments)) + abs(state) * 24, 0x0c);
-        FT_FRAME_FILTER = FT_FRAME_LONG(FT_FRAME_PTR(((uint8_t *)g_world_object_component_table)) + record * 12, 0);
+        if (state >= 0) record = g_race_track_segments[state].forward_placement;
+        else record = g_race_track_segments[abs(state)].reverse_placement;
+        FT_FRAME_FILTER = (int32_t)g_world_object_component_table[record].component_12_15;
         ft_scene_render_current_world_scene();
         draw_world_commands();
         mark_world_image();
