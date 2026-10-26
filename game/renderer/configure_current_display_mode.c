@@ -9,6 +9,7 @@
 
 #include <stdlib.h>
 #include "game/renderer/configure_current_display_mode.h"
+#include "platform/ft_input.h"
 #include "render/software/graphics_dispatch.h"
 #include "game/audio/sound_runtime.h"
 #include "game/renderer/update_frontend_sequence_frame.h"
@@ -114,10 +115,10 @@ void ft_gfx_initialize_menu_sound_and_warn_if_unavailable(void)
             ft_platform_poll_direct_input_events();
             ft_platform_poll_direct_input_events();
             ft_platform_poll_direct_input_events();
-            if (ft_platform_get_keyboard_key_state(FT_ENTER_KEY_CODE) != 1) {
+            if (ft_platform_get_keyboard_key_state(FT_KEY_RETURN) != 1) {
                 do {
                     ft_platform_poll_direct_input_events();
-                } while (ft_platform_get_keyboard_key_state(FT_ENTER_KEY_CODE) != 1);
+                } while (ft_platform_get_keyboard_key_state(FT_KEY_RETURN) != 1);
             }
             FT_SOUND_WARNING_ACKNOWLEDGED = 1;
             return;

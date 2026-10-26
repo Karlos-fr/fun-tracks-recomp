@@ -7,6 +7,7 @@
  * ft_app_run_game_frame, les deux routines étaient donc dans deux fichiers.
  */
 #include "game/application/update_insert_cd_loading_screen.h"
+#include "platform/ft_input.h"
 #include "render/software/graphics_dispatch.h"
 #include "game/audio/cd_audio.h"
 #include "game/application/application_main_window.h"
@@ -40,10 +41,10 @@ void ft_app_update_insert_cd_loading_screen(void)
     ft_gfx_present_frame_impl();
     ft_platform_poll_direct_input_events();
 
-    if (ft_platform_get_keyboard_key_state(0x1c) == 1) {
+    if (ft_platform_get_keyboard_key_state(FT_KEY_RETURN) == 1) {
         ft_app_finalize_game_initialization();
     }
-    if (ft_platform_get_keyboard_key_state(1) == 1) {
+    if (ft_platform_get_keyboard_key_state(FT_KEY_ESCAPE) == 1) {
         g_application_lifecycle_phase = 2;
         g_game_initialization_ready = 0;
         g_game_lifecycle_state = 0;

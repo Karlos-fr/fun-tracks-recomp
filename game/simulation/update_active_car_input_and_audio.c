@@ -8,6 +8,7 @@
  * update_active_car_simulation (après).
  */
 #include "game/simulation/update_active_car_input_and_audio.h"
+#include "platform/ft_input.h"
 #include "platform/ft_math.h"
 #include "game/simulation/update_active_car_simulation.h"
 #include "game/simulation/emit_car_dynamic_particle_effects.h"
@@ -301,15 +302,15 @@ actions_done:
             if (FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_INPUT_AXIS_Y(0) >= -25 && FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_INPUT_AXIS_Y(0) <= 25 && g_menu_previous_vertical_intent != 0) {
                 g_menu_vertical_intent = 0;
             }
-            if (g_menu_vertical_intent == 1 && g_menu_previous_vertical_intent == 0 && g_race_last_key_code != 200) {
-                g_race_last_key_code = 200;
+            if (g_menu_vertical_intent == 1 && g_menu_previous_vertical_intent == 0 && g_race_last_key_code != FT_KEY_UP) {
+                g_race_last_key_code = FT_KEY_UP;
                 g_race_retry_or_quit_choice--;
                 if (g_race_retry_or_quit_choice < 0) {
                     g_race_retry_or_quit_choice = 1;
                 }
             }
-            if (g_menu_vertical_intent == -1 && g_menu_previous_vertical_intent == 0 && g_race_last_key_code != 208) {
-                g_race_last_key_code = 208;
+            if (g_menu_vertical_intent == -1 && g_menu_previous_vertical_intent == 0 && g_race_last_key_code != FT_KEY_DOWN) {
+                g_race_last_key_code = FT_KEY_DOWN;
                 g_race_retry_or_quit_choice++;
                 if (g_race_retry_or_quit_choice > 1) {
                     g_race_retry_or_quit_choice = 0;

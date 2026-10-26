@@ -58,7 +58,6 @@ typedef struct FtLongPairPartial {
 } FtLongPairPartial;
 
 #define FT_MENU_FRAMEBUFFER_BYTE_COUNT 64000u
-#define FT_ENTER_KEY_CODE 0x1cu
 
 
 /* Champs intérieurs des blocs d'état des menus, adressés par décalage dans leurs blocs. */

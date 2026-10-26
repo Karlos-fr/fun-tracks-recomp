@@ -8,6 +8,7 @@
  */
 #include <stdio.h>
 #include "game/race/ghost_file.h"
+#include "platform/ft_input.h"
 #include "game/application/process_race_frame_input_and_state.h"
 #include "game/application/race_participant.h"
 #include "game/data/global_data_links.h"
@@ -48,10 +49,10 @@ void ft_app_process_race_frame_input_and_state(void)
 
     handled = 0;
 
-    /* Bloc 01: key 0x19 toggles pause and clears transient overlay state. */
-    if (ft_platform_get_keyboard_key_state(0x19) == 1) {
+    /* Bloc 01: key FT_KEY_P toggles pause and clears transient overlay state. */
+    if (ft_platform_get_keyboard_key_state(FT_KEY_P) == 1) {
         handled = 1;
-        if (g_race_last_key_code != 0x19) {
+        if (g_race_last_key_code != FT_KEY_P) {
             g_game_paused ^= 1;
             if (g_game_paused != 0 && g_race_is_sound_effects_enabled == 1 && g_race_network_mode == 2) {
                 ft_audio_clear_sound_output_buffer_forwarder();
@@ -65,23 +66,23 @@ void ft_app_process_race_frame_input_and_state(void)
                 }
             }
         }
-        g_race_last_key_code = 0x19;
+        g_race_last_key_code = FT_KEY_P;
     }
 
-    /* Bloc 02: key 0x58 saves a framebuffer screenshot. */
-    if (ft_platform_get_keyboard_key_state(0x58) == 1) {
+    /* Bloc 02: key FT_KEY_F12 saves a framebuffer screenshot. */
+    if (ft_platform_get_keyboard_key_state(FT_KEY_F12) == 1) {
         handled = 1;
-        if (g_race_last_key_code != 0x58) {
-            g_race_last_key_code = 0x58;
+        if (g_race_last_key_code != FT_KEY_F12) {
+            g_race_last_key_code = FT_KEY_F12;
             ft_gfx_save_indexed_framebuffer_screenshot();
         }
     }
 
-    /* Bloc 03: key 0x4E increments graphics mode. */
-    if (ft_platform_get_keyboard_key_state(0x4e) == 1) {
+    /* Bloc 03: key FT_KEY_KP_PLUS increments graphics mode. */
+    if (ft_platform_get_keyboard_key_state(FT_KEY_KP_PLUS) == 1) {
         handled = 1;
-        if (g_race_last_key_code != 0x4e) {
-            g_race_last_key_code = 0x4e;
+        if (g_race_last_key_code != FT_KEY_KP_PLUS) {
+            g_race_last_key_code = FT_KEY_KP_PLUS;
             g_graphics_mode_selection++;
             if (g_graphics_mode_selection > 2) {
                 g_graphics_mode_selection = 2;
@@ -93,11 +94,11 @@ void ft_app_process_race_frame_input_and_state(void)
         }
     }
 
-    /* Bloc 04: key 0x4A decrements graphics mode. */
-    if (ft_platform_get_keyboard_key_state(0x4a) == 1) {
+    /* Bloc 04: key FT_KEY_KP_MINUS decrements graphics mode. */
+    if (ft_platform_get_keyboard_key_state(FT_KEY_KP_MINUS) == 1) {
         handled = 1;
-        if (g_race_last_key_code != 0x4a) {
-            g_race_last_key_code = 0x4a;
+        if (g_race_last_key_code != FT_KEY_KP_MINUS) {
+            g_race_last_key_code = FT_KEY_KP_MINUS;
             g_graphics_mode_selection--;
             if (g_graphics_mode_selection < 0) {
                 g_graphics_mode_selection = 0;
@@ -109,12 +110,12 @@ void ft_app_process_race_frame_input_and_state(void)
         }
     }
 
-    /* Bloc 05: key 0x0D decrements view selection under double guard. */
-    if (ft_platform_get_keyboard_key_state(0x0d) == 1) {
+    /* Bloc 05: key FT_KEY_EQUALS decrements view selection under double guard. */
+    if (ft_platform_get_keyboard_key_state(FT_KEY_EQUALS) == 1) {
         handled = 1;
-        if (g_race_last_key_code != 0x0d &&
+        if (g_race_last_key_code != FT_KEY_EQUALS &&
                 g_dynamic_world_object_distance_gate_value == (-1.0)) {
-            g_race_last_key_code = 0x0d;
+            g_race_last_key_code = FT_KEY_EQUALS;
             g_race_render_configuration_group--;
             if (g_race_render_configuration_group < 0) {
                 g_race_render_configuration_group = 0;
@@ -127,12 +128,12 @@ void ft_app_process_race_frame_input_and_state(void)
         }
     }
 
-    /* Bloc 06: key 0x0C increments view selection under double guard. */
-    if (ft_platform_get_keyboard_key_state(0x0c) == 1) {
+    /* Bloc 06: key FT_KEY_MINUS increments view selection under double guard. */
+    if (ft_platform_get_keyboard_key_state(FT_KEY_MINUS) == 1) {
         handled = 1;
-        if (g_race_last_key_code != 0x0c &&
+        if (g_race_last_key_code != FT_KEY_MINUS &&
                 g_dynamic_world_object_distance_gate_value == (-1.0)) {
-            g_race_last_key_code = 0x0c;
+            g_race_last_key_code = FT_KEY_MINUS;
             g_race_render_configuration_group++;
             if (g_race_render_configuration_group > 3) {
                 g_race_render_configuration_group = 3;
@@ -146,13 +147,13 @@ void ft_app_process_race_frame_input_and_state(void)
     }
 
     /* Bloc 07: key 1 toggles pause or accepts a modal prompt. */
-    if (ft_platform_get_keyboard_key_state(1) == 1) {
+    if (ft_platform_get_keyboard_key_state(FT_KEY_ESCAPE) == 1) {
         handled = 1;
         if (g_ui_confirmation_prompt_mode == 0) {
             if (g_race_is_prompt_active == 1) {
                 g_game_mode7_output_flag = 2;
                 g_app_simulation_threshold_reached = 1;
-            } else if (g_race_last_key_code != 1) {
+            } else if (g_race_last_key_code != FT_KEY_ESCAPE) {
                 g_game_paused ^= 1;
                 g_ui_confirmation_prompt_mode = 0;
                 g_race_pause_menu_selection = 0;
@@ -170,14 +171,14 @@ void ft_app_process_race_frame_input_and_state(void)
             g_ui_confirmation_prompt_mode = 0;
             g_race_is_prompt_active = 0;
         }
-        g_race_last_key_code = 1;
+        g_race_last_key_code = FT_KEY_ESCAPE;
     }
 
     /* Bloc 08: enter/confirm state machine. */
-    if (ft_platform_get_keyboard_key_state(0x1c) == 1 || ft_platform_get_keyboard_key_state(0x9c) == 1) {
+    if (ft_platform_get_keyboard_key_state(FT_KEY_RETURN) == 1 || ft_platform_get_keyboard_key_state(FT_KEY_KP_ENTER) == 1) {
         handled = 1;
-        if (g_race_last_key_code != 0x1c) {
-            g_race_last_key_code = 0x1c;
+        if (g_race_last_key_code != FT_KEY_RETURN) {
+            g_race_last_key_code = FT_KEY_RETURN;
             if (g_game_paused == 1) {
                 if (g_race_pause_menu_selection == 0) {
                     g_game_paused = 0;
@@ -272,11 +273,11 @@ void ft_app_process_race_frame_input_and_state(void)
         }
     }
 
-    /* Bloc 09: key 0x0F cycles the state index. */
-    if (ft_platform_get_keyboard_key_state(0x0f) == 1) {
+    /* Bloc 09: key FT_KEY_TAB cycles the state index. */
+    if (ft_platform_get_keyboard_key_state(FT_KEY_TAB) == 1) {
         handled = 1;
-        if (g_race_last_key_code != 0x0f) {
-            g_race_last_key_code = 0x0f;
+        if (g_race_last_key_code != FT_KEY_TAB) {
+            g_race_last_key_code = FT_KEY_TAB;
             if (g_app_simulation_threshold_reached == 0) {
                 g_sim_trackside_camera_index++;
                 if (g_sim_trackside_camera_index > 3) {
@@ -286,18 +287,18 @@ void ft_app_process_race_frame_input_and_state(void)
         }
     }
 
-    /* Bloc 10: key 0x29 toggles observed display/debug flag. */
-    if (ft_platform_get_keyboard_key_state(0x29) == 1) {
+    /* Bloc 10: key FT_KEY_GRAVE toggles observed display/debug flag. */
+    if (ft_platform_get_keyboard_key_state(FT_KEY_GRAVE) == 1) {
         handled = 1;
-        if (g_race_last_key_code != 0x29) {
-            g_race_last_key_code = 0x29;
+        if (g_race_last_key_code != FT_KEY_GRAVE) {
+            g_race_last_key_code = FT_KEY_GRAVE;
             g_race_is_score_table_visible ^= 1;
         }
     }
 
     /* Blocs 11-14: paused overlay cursor and CD track keys. */
     if (g_game_paused == 1 && g_ui_confirmation_prompt_mode == 0) {
-        cursor_key = 0xc8;
+        cursor_key = FT_KEY_UP;
         if (ft_platform_get_keyboard_key_state(cursor_key) == 1) {
             handled = 1;
             if (g_race_last_key_code != cursor_key) {
@@ -318,7 +319,7 @@ void ft_app_process_race_frame_input_and_state(void)
                 }
             }
         } else {
-            cursor_key = 0xd0;
+            cursor_key = FT_KEY_DOWN;
             if (ft_platform_get_keyboard_key_state(cursor_key) == 1) {
                 handled = 1;
                 if (g_race_last_key_code != cursor_key) {
@@ -339,7 +340,7 @@ void ft_app_process_race_frame_input_and_state(void)
                     }
                 }
             } else {
-                cursor_key = 0xcb;
+                cursor_key = FT_KEY_LEFT;
                 if (ft_platform_get_keyboard_key_state(cursor_key) == 1) {
                     handled = 1;
                     if (g_race_last_key_code != cursor_key) {
@@ -367,7 +368,7 @@ void ft_app_process_race_frame_input_and_state(void)
                         }
                     }
                 } else {
-                    cursor_key = 0xcd;
+                    cursor_key = FT_KEY_RIGHT;
                     if (ft_platform_get_keyboard_key_state(cursor_key) == 1) {
                         handled = 1;
                         if (g_race_last_key_code != cursor_key) {
@@ -404,7 +405,7 @@ void ft_app_process_race_frame_input_and_state(void)
     if (g_race_results_screen_step == 7 && g_ui_confirmation_prompt_mode == 0 &&
             g_game_paused == 0 && g_app_simulation_threshold_reached == 0 &&
             g_race_game_mode == 0) {
-        cursor_key = 0xc8;
+        cursor_key = FT_KEY_UP;
         if (ft_platform_get_keyboard_key_state(cursor_key) == 1) {
             handled = 1;
             if (g_race_last_key_code != cursor_key) {
@@ -415,7 +416,7 @@ void ft_app_process_race_frame_input_and_state(void)
                 }
             }
         }
-        cursor_key = 0xd0;
+        cursor_key = FT_KEY_DOWN;
         if (ft_platform_get_keyboard_key_state(cursor_key) == 1) {
             handled = 1;
             if (g_race_last_key_code != cursor_key) {
@@ -430,12 +431,12 @@ void ft_app_process_race_frame_input_and_state(void)
 
     /* Blocs 16-17: modal key mapping and accept action. */
     if (g_race_is_prompt_active == 1) {
-        if ((ft_platform_get_keyboard_key_state(0x15) == 1 && g_settings_race.language == 0) ||
-            (ft_platform_get_keyboard_key_state(0x24) == 1 && g_settings_race.language == 1) ||
-            (ft_platform_get_keyboard_key_state(0x1f) == 1 && g_settings_race.language == 2) ||
-            (ft_platform_get_keyboard_key_state(0x1f) == 1 && g_settings_race.language == 3) ||
-            (ft_platform_get_keyboard_key_state(0x24) == 1 && g_settings_race.language == 4) ||
-            (ft_platform_get_keyboard_key_state(0x18) == 1 && g_settings_race.language == 5)) {
+        if ((ft_platform_get_keyboard_key_state(FT_KEY_Y) == 1 && g_settings_race.language == 0) ||
+            (ft_platform_get_keyboard_key_state(FT_KEY_J) == 1 && g_settings_race.language == 1) ||
+            (ft_platform_get_keyboard_key_state(FT_KEY_S) == 1 && g_settings_race.language == 2) ||
+            (ft_platform_get_keyboard_key_state(FT_KEY_S) == 1 && g_settings_race.language == 3) ||
+            (ft_platform_get_keyboard_key_state(FT_KEY_J) == 1 && g_settings_race.language == 4) ||
+            (ft_platform_get_keyboard_key_state(FT_KEY_O) == 1 && g_settings_race.language == 5)) {
             if (g_race_session_stage > 1 && g_race_session_stage < 4) {
                 g_race_end_request = 1;
             }
@@ -472,8 +473,8 @@ void ft_app_process_race_frame_input_and_state(void)
             }
         }
 
-        /* Bloc 18: key 0x31 cancels/backtracks from modal state. */
-        if (ft_platform_get_keyboard_key_state(0x31) == 1 && g_race_last_key_code != 0x31) {
+        /* Bloc 18: key FT_KEY_N cancels/backtracks from modal state. */
+        if (ft_platform_get_keyboard_key_state(FT_KEY_N) == 1 && g_race_last_key_code != FT_KEY_N) {
             if (g_ui_confirmation_prompt_mode == 0) {
                 if (g_race_network_mode != 3) {
                     g_game_mode7_output_flag = 2;

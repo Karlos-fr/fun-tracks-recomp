@@ -4,6 +4,7 @@
  * (0x0040B6F0-0x0040C926).
  */
 #include "game/application/render_main_menu_screen.h"
+#include "platform/ft_input.h"
 #include "game/renderer/display_menu_runtime.h"
 #include "game/application/menu_canada_resources.h"
 #include "render/software/sprite_descriptor.h"
@@ -708,22 +709,22 @@ void ft_app_initialize_input_defaults(void)
     for (index = 1; index < FT_SETTINGS_PARTICIPANT_COUNT_MAX; ++index) {
         g_settings_menu.participant_controls[index] = 1;
     }
-    g_settings_menu.key_bindings[0][0] = 0xcb; /* joueur 1, gauche : flèche gauche */
-    g_settings_menu.key_bindings[0][1] = 0xcd; /* joueur 1, droite : flèche droite */
-    g_settings_menu.key_bindings[0][2] = 0xc8; /* joueur 1, accélérer : flèche haut */
-    g_settings_menu.key_bindings[0][3] = 0xd0; /* joueur 1, freiner : flèche bas */
-    g_settings_menu.key_bindings[0][4] = 0x35; /* joueur 1, rapport + : / */
-    g_settings_menu.key_bindings[0][5] = 0x34; /* joueur 1, rapport - : . */
-    g_settings_menu.key_bindings[0][6] = 0x36; /* joueur 1, turbo : Maj droite */
-    g_settings_menu.key_bindings[0][7] = 0x28; /* joueur 1, rétroviseur : ' */
-    g_settings_menu.key_bindings[1][0] = 0x2e; /* joueur 2, gauche : C */
-    g_settings_menu.key_bindings[1][1] = 0x30; /* joueur 2, droite : B */
-    g_settings_menu.key_bindings[1][2] = 0x21; /* joueur 2, accélérer : F */
-    g_settings_menu.key_bindings[1][3] = 0x2f; /* joueur 2, freiner : V */
-    g_settings_menu.key_bindings[1][4] = 0x2a; /* joueur 2, rapport + : Maj gauche */
-    g_settings_menu.key_bindings[1][5] = 0x1d; /* joueur 2, rapport - : Ctrl gauche */
-    g_settings_menu.key_bindings[1][6] = 0x2c; /* joueur 2, turbo : Z */
-    g_settings_menu.key_bindings[1][7] = 0x1f; /* joueur 2, rétroviseur : S */
+    g_settings_menu.key_bindings[0][0] = FT_KEY_LEFT; /* joueur 1, gauche : flèche gauche */
+    g_settings_menu.key_bindings[0][1] = FT_KEY_RIGHT; /* joueur 1, droite : flèche droite */
+    g_settings_menu.key_bindings[0][2] = FT_KEY_UP; /* joueur 1, accélérer : flèche haut */
+    g_settings_menu.key_bindings[0][3] = FT_KEY_DOWN; /* joueur 1, freiner : flèche bas */
+    g_settings_menu.key_bindings[0][4] = FT_KEY_SLASH; /* joueur 1, rapport + : / */
+    g_settings_menu.key_bindings[0][5] = FT_KEY_PERIOD; /* joueur 1, rapport - : . */
+    g_settings_menu.key_bindings[0][6] = FT_KEY_RSHIFT; /* joueur 1, turbo : Maj droite */
+    g_settings_menu.key_bindings[0][7] = FT_KEY_APOSTROPHE; /* joueur 1, rétroviseur : ' */
+    g_settings_menu.key_bindings[1][0] = FT_KEY_C; /* joueur 2, gauche : C */
+    g_settings_menu.key_bindings[1][1] = FT_KEY_B; /* joueur 2, droite : B */
+    g_settings_menu.key_bindings[1][2] = FT_KEY_F; /* joueur 2, accélérer : F */
+    g_settings_menu.key_bindings[1][3] = FT_KEY_V; /* joueur 2, freiner : V */
+    g_settings_menu.key_bindings[1][4] = FT_KEY_LSHIFT; /* joueur 2, rapport + : Maj gauche */
+    g_settings_menu.key_bindings[1][5] = FT_KEY_LCTRL; /* joueur 2, rapport - : Ctrl gauche */
+    g_settings_menu.key_bindings[1][6] = FT_KEY_Z; /* joueur 2, turbo : Z */
+    g_settings_menu.key_bindings[1][7] = FT_KEY_S; /* joueur 2, rétroviseur : S */
     g_settings_menu.unused_after_key_bindings[0] = 0;
     g_settings_menu.unused_after_key_bindings[1] = 0;
     g_settings_menu.unused_texts[0][0] = 'G';

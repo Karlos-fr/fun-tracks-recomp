@@ -3,6 +3,7 @@
  * @brief Image du menu principal et dessin des ressources de rendu (0x00409F90-0x0040B6E2).
  */
 #include "game/application/update_and_render_main_menu.h"
+#include "platform/ft_input.h"
 #include "platform/ft_math.h"
 #include "game/renderer/display_menu_runtime.h"
 #include "game/application/menu_object_records.h"
@@ -395,7 +396,7 @@ void ft_app_update_and_render_main_menu(void)
             cd_track_item->maximum = 25;
         }
         if (cd_track_item->maximum < g_settings_menu.cd_track) {
-            g_input_state_byte_table_base[205] = 1;
+            g_input_state_byte_table_base[FT_KEY_RIGHT] = 1;
         }
     }
 

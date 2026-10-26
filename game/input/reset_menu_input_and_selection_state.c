@@ -9,6 +9,7 @@
  */
 
 #include "game/application/record_bank_storage.h"
+#include "platform/ft_input.h"
 #include "game/application/menu_pages.h"
 #include "game/settings/game_settings.h"
 #include "game/data/absolute_symbols.h"
@@ -59,7 +60,7 @@ void ft_sys_reinitialize_runtime_subsystems_for_mode_change(
     ft_net_initialize_direct_play_state_and_open_configuration_dialog();
 
     if (g_net_session_mode != 3 && g_net_session_mode != 4) {
-        g_input_state_byte_table_base[1] = 1;
+        g_input_state_byte_table_base[FT_KEY_ESCAPE] = 1;
     } else {
         ft_net_refresh_direct_play_player_list();
         FT_DIRECTPLAY_MODE_SELECTION = 1;
@@ -95,7 +96,7 @@ void ft_sys_reset_input_defaults_preserving_selected_fields_on_code6(
         g_settings_menu.unlocked_bonus_car_count = saved_field_07;
         g_settings_menu.is_last_bonus_car_unlocked = saved_field_0b;
         g_settings_menu.language = saved_field_13;
-        g_input_state_byte_table_base[1] = 1u;
+        g_input_state_byte_table_base[FT_KEY_ESCAPE] = 1u;
     }
 }
 

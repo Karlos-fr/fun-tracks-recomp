@@ -15,6 +15,7 @@
 extern "C" {
 
 #include "game/application/menu_canada_resources.h"
+#include "platform/ft_input.h"
 #include "render/software/sprite_descriptor.h"
 #include "game/settings/game_settings.h"
 #include "render/software/software_render_parameters.h"
@@ -247,7 +248,7 @@ int32_t ft_gfx_update_frontend_sequence_frame(void)
 
                 if (pad->buttons[0] != 0) {
                     if (g_menu_pad_button_latches.is_confirm_held[pad_index] == 0) {
-                        g_input_state_byte_table_base[28] = 1;
+                        g_input_state_byte_table_base[FT_KEY_RETURN] = 1;
                         g_menu_pad_button_latches.is_confirm_held[pad_index] = 1;
                     }
                 } else {
@@ -255,7 +256,7 @@ int32_t ft_gfx_update_frontend_sequence_frame(void)
                 }
                 if (pad->buttons[1] != 0) {
                     if (g_menu_pad_button_latches.is_back_held[pad_index] == 0) {
-                        g_input_state_byte_table_base[1] = 1;
+                        g_input_state_byte_table_base[FT_KEY_ESCAPE] = 1;
                         g_menu_pad_button_latches.is_back_held[pad_index] = 1;
                     }
                 } else {
@@ -267,10 +268,10 @@ int32_t ft_gfx_update_frontend_sequence_frame(void)
                 if (converted_value > FT_MENU_PAD_AXIS_THRESHOLD) {
                     if (g_menu_pad_axis_latches.is_horizontal_held[pad_index] == 0) {
                         if (axis_value < 0) {
-                            g_input_state_byte_table_base[203] = 1;
+                            g_input_state_byte_table_base[FT_KEY_LEFT] = 1;
                             g_menu_pad_axis_latches.is_horizontal_held[pad_index] = 1;
                         } else {
-                            g_input_state_byte_table_base[205] = 1;
+                            g_input_state_byte_table_base[FT_KEY_RIGHT] = 1;
                             g_menu_pad_axis_latches.is_horizontal_held[pad_index] = 1;
                         }
                     }
@@ -283,10 +284,10 @@ int32_t ft_gfx_update_frontend_sequence_frame(void)
                 if (converted_value > FT_MENU_PAD_AXIS_THRESHOLD) {
                     if (g_menu_pad_axis_latches.is_vertical_held[pad_index] == 0) {
                         if (axis_value < 0) {
-                            g_input_state_byte_table_base[200] = 1;
+                            g_input_state_byte_table_base[FT_KEY_UP] = 1;
                             g_menu_pad_axis_latches.is_vertical_held[pad_index] = 1;
                         } else {
-                            g_input_state_byte_table_base[208] = 1;
+                            g_input_state_byte_table_base[FT_KEY_DOWN] = 1;
                             g_menu_pad_axis_latches.is_vertical_held[pad_index] = 1;
                         }
                     }
@@ -547,9 +548,9 @@ decoder_finished:
 
     if (g_menu_pages[FT_MENU_PAGE_LANGUAGE] == g_menu_snapshot_page) {
         if (g_menu_is_first_frontend_entry == 0) {
-            g_input_state_byte_table_base[28] = 1;
+            g_input_state_byte_table_base[FT_KEY_RETURN] = 1;
         }
-        g_input_state_byte_table_base[28] = 1;
+        g_input_state_byte_table_base[FT_KEY_RETURN] = 1;
     }
     if (g_menu_voice_timer >= 1278.0 && g_menu_is_loaded != 0) {
         g_menu_is_loaded = 0;
@@ -570,11 +571,11 @@ finish:
     if (g_menu_pages[FT_MENU_PAGE_NETWORK_ROLE] == g_menu_snapshot_page) {
         if (g_menu_pending_network_role_selection != 0) {
             ((int32_t *)(uintptr_t)g_menu_snapshot_page)[5] = g_menu_pending_network_role_selection - 1;
-            g_input_state_byte_table_base[28] = 1;
+            g_input_state_byte_table_base[FT_KEY_RETURN] = 1;
             ft_app_advance_script_player_frame();
             g_menu_pending_network_role_selection = 0;
         } else {
-            g_input_state_byte_table_base[1] = 1;
+            g_input_state_byte_table_base[FT_KEY_ESCAPE] = 1;
         }
     }
 
