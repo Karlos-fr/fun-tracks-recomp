@@ -37,7 +37,7 @@ int32_t ft_gfx_initialize_menu_resources_and_state(void)
     int32_t resource_height;
     int32_t column_offset;
     FtSoftwareRendererResourceHandle **sprite_cursor;
-    FtAddress32 allocation;
+    uint8_t *allocation;
 
     index = 0;
     g_menu_is_settings_saved = index;
@@ -51,44 +51,44 @@ int32_t ft_gfx_initialize_menu_resources_and_state(void)
     (*(FtLongPairPartial *)&g_menu_start_race_fade_time).high = index;
 
     g_game_active_palette_buffer_address =
-        (FtAddress32)(uint32_t)operator new(768);
+        (uint8_t *)operator new(768);
     g_menu_white_palette =
-        (FtAddress32)(uint32_t)operator new(768);
+        (uint8_t *)operator new(768);
     g_menu_blend_palette =
-        (FtAddress32)(uint32_t)operator new(768);
+        (uint8_t *)operator new(768);
     g_software_render_shared_workspace =
-        (FtAddress32)(uint32_t)operator new(64321);
+        (uint8_t *)operator new(64321);
     g_menu_back_buffer =
-        (FtAddress32)(uint32_t)operator new(64321);
+        (uint8_t *)operator new(64321);
 
     for (index = 0; index < 768; ++index) {
-        ((unsigned char *)(uint32_t)g_game_active_palette_buffer_address)[index] = 0;
+        ((unsigned char *)g_game_active_palette_buffer_address)[index] = 0;
     }
 
     for (index = 0; index < 768; ++index) {
-        ((unsigned char *)(uint32_t)g_menu_white_palette)[index] = 255;
+        ((unsigned char *)g_menu_white_palette)[index] = 255;
     }
 
-    allocation = (FtAddress32)(uint32_t)operator new(768);
+    allocation = (uint8_t *)operator new(768);
     g_menu_palette_resources.palette = allocation;
-    ft_file_read_exact_file_slice_at_offset(g_menu_color_file_path, (void *)(uint32_t)allocation, 768, 8);
+    ft_file_read_exact_file_slice_at_offset(g_menu_color_file_path, (void *)allocation, 768, 8);
 
-    allocation = (FtAddress32)(uint32_t)operator new(124806);
+    allocation = (uint8_t *)operator new(124806);
     g_menu_car_pictures = allocation;
-    allocation = (FtAddress32)(uint32_t)operator new(79695);
+    allocation = (uint8_t *)operator new(79695);
     g_menu_track_sprites = allocation;
-    allocation = (FtAddress32)(uint32_t)operator new(9861);
+    allocation = (uint8_t *)operator new(9861);
     g_menu_ign_logo_picture = allocation;
-    allocation = (FtAddress32)(uint32_t)operator new(18870);
+    allocation = (uint8_t *)operator new(18870);
     g_menu_car_select_pictures = allocation;
-    allocation = (FtAddress32)(uint32_t)operator new(38796);
+    allocation = (uint8_t *)operator new(38796);
     g_menu_flags_picture = allocation;
 
-    ft_file_read_exact_file_slice_at_offset("baltazar\\data\\bilar.pic", (void *)(uint32_t)g_menu_car_pictures, 124806, 846);
-    ft_file_read_exact_file_slice_at_offset("baltazar\\data\\trk_spr.pic", (void *)(uint32_t)g_menu_track_sprites, 79695, 846);
-    ft_file_read_exact_file_slice_at_offset("baltazar\\data\\ign_logo.pic", (void *)(uint32_t)g_menu_ign_logo_picture, 9861, 846);
-    ft_file_read_exact_file_slice_at_offset("baltazar\\data\\car_sel.pic", (void *)(uint32_t)g_menu_car_select_pictures, 18870, 846);
-    ft_file_read_exact_file_slice_at_offset("baltazar\\data\\flaggor.pic", (void *)(uint32_t)g_menu_flags_picture, 38796, 846);
+    ft_file_read_exact_file_slice_at_offset("baltazar\\data\\bilar.pic", (void *)g_menu_car_pictures, 124806, 846);
+    ft_file_read_exact_file_slice_at_offset("baltazar\\data\\trk_spr.pic", (void *)g_menu_track_sprites, 79695, 846);
+    ft_file_read_exact_file_slice_at_offset("baltazar\\data\\ign_logo.pic", (void *)g_menu_ign_logo_picture, 9861, 846);
+    ft_file_read_exact_file_slice_at_offset("baltazar\\data\\car_sel.pic", (void *)g_menu_car_select_pictures, 18870, 846);
+    ft_file_read_exact_file_slice_at_offset("baltazar\\data\\flaggor.pic", (void *)g_menu_flags_picture, 38796, 846);
 
     ft_render_restore_graphics_surfaces();
     ft_app_initialize_track_label_record_banks();

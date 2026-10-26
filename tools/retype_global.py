@@ -51,6 +51,10 @@ def add_include(text, include):
     line = f'#include "{include}"'
     if line in text:
         return text
+    # En C++, l'en-tête C va dans le bloc extern "C" du fichier.
+    block = re.search(r'^extern "C" \{\n', text, re.MULTILINE)
+    if block:
+        return text[:block.end()] + line + "\n" + text[block.end():]
     match = re.search(r"^#include[^\n]*\n", text, re.MULTILINE)
     if match:
         return text[:match.end()] + line + "\n" + text[match.end():]

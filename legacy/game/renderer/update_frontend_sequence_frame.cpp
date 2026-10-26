@@ -135,17 +135,17 @@ int32_t ft_gfx_initialize_menu_scene_resources(void)
     g_gfx_display_mode_index = 0;
 
     g_menu_palette_resources.palette =
-        (FtAddress32)(uintptr_t)operator new(0x300);
+        (uint8_t *)operator new(0x300);
     ft_file_read_exact_file_slice_at_offset(
         g_menu_color_file_path,
-        (void *)(uintptr_t)g_menu_palette_resources.palette,
+        (void *)g_menu_palette_resources.palette,
         0x300,
         8);
     g_menu_palette =
         g_menu_palette_resources.palette;
 
     g_gfx_software_framebuffer =
-        (FtAddress32)(uintptr_t)operator new(0xfb41);
+        (uint8_t *)operator new(0xfb41);
     g_game_main_render_state_address = ft_scene_initialize_world_memory_pools();
     g_game_skip_display_mode_prepass_once = 1;
     ft_gfx_configure_current_display_mode();
@@ -163,11 +163,11 @@ int32_t ft_gfx_initialize_menu_scene_resources(void)
     }
 
     g_menu_color_table.allocation =
-        (FtAddress32)(uintptr_t)operator new(0x1ffff);
+        (uint8_t *)operator new(0x1ffff);
     g_menu_color_table.table = ft_align_address(g_menu_color_table.allocation, 0x10000u);
     ft_file_read_exact_file_slice_at_offset(
         g_menu_table_path,
-        (void *)(uintptr_t)g_menu_color_table.table,
+        (void *)g_menu_color_table.table,
         0x10000,
         0);
     g_gfx_active_level_shadow_data = g_menu_color_table.table;
@@ -220,7 +220,7 @@ int32_t ft_gfx_initialize_menu_scene_resources(void)
 int ft_gfx_initialize_software_rasterizer(
     uint32_t width,
     uint32_t height,
-    FtAddress32 context)
+    uint8_t *context)
 {
 #if defined(_MSC_VER) && defined(_M_IX86)
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
@@ -258,8 +258,8 @@ int32_t ft_gfx_update_frontend_sequence_frame(void)
     int32_t converted_value;
     int32_t palette_blend;
     int32_t random_track;
-    FtAddress32 voice;
-    FtAddress32 *resource_cursor;
+    FtAudioVoice *voice;
+    uint8_t **resource_cursor;
     double overlay_position;
 
     if (g_menu_skip_frontend_update != 0) {
@@ -383,15 +383,15 @@ decoder_finished:
                 if (g_menu_voice_timer >= 1335.6) {
                     g_menu_voice_timer = 0.0;
                     ft_render_upload_graphics_palette(g_menu_palette);
-                    voice = (FtAddress32)ft_audio_resolve_sound_voice_handle(g_menu_voice_first_handle);
+                    voice = ft_audio_resolve_sound_voice_handle(g_menu_voice_first_handle);
                     g_menu_last_voice = voice;
                     if (voice != 0) {
-                        ((int32_t *)(uintptr_t)voice)[4] = 0;
+                        voice->playback_rate_hz = 0;
                     }
-                    voice = (FtAddress32)ft_audio_resolve_sound_voice_handle(g_menu_voice_second_handle);
+                    voice = ft_audio_resolve_sound_voice_handle(g_menu_voice_second_handle);
                     g_menu_last_voice = voice;
                     if (voice != 0) {
-                        ((int32_t *)(uintptr_t)voice)[4] = 0;
+                        voice->playback_rate_hz = 0;
                     }
                     ft_audio_clear_sound_output_buffer_forwarder();
                     ft_audio_release_sound_resource_allocation_by_index(0, 0, 3);
@@ -603,7 +603,7 @@ decoder_finished:
         g_menu_is_loaded = 0;
         resource_cursor = g_menu_intro_videos;
         do {
-            operator delete((void *)(uintptr_t)*resource_cursor);
+            operator delete(*resource_cursor);
             ++resource_cursor;
         } while (resource_cursor < g_menu_intro_videos + 6);
         ft_app_initialize_menu_canada_scene_resources();
@@ -696,9 +696,9 @@ int ft_gfx_shutdown_game_runtime_resources(void)
     operator delete((void *)g_gfx_software_framebuffer);
     operator delete((void *)g_software_render_shared_workspace);
     operator delete((void *)g_menu_back_buffer);
-    operator delete((void *)g_menu_palette_resources.palette);
+    operator delete(g_menu_palette_resources.palette);
     operator delete((void *)g_menu_script_file);
-    operator delete((void *)g_render_sequence_record_table);
+    operator delete(g_render_sequence_record_table);
     operator delete((void *)g_app_canada_texture_load_buffer);
     operator delete((void *)g_app_canada_shadow_workspace_allocation);
     operator delete((void *)g_menu_car_placement_file);

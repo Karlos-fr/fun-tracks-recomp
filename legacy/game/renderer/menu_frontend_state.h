@@ -33,15 +33,15 @@ typedef struct FtMenuPadButtonLatches {
 
 /** Palette des menus et cinq ressources du rendu libérées à la fermeture. */
 typedef struct FtMenuPaletteResources {
-    FtAddress32 palette;            /**< +0x00, 768 octets lus de menu.col (décalage 8). */
+    uint8_t *palette;               /**< +0x00, 768 octets lus de menu.col (décalage 8). */
     FtSoftwareRendererResourceHandle *sprite_handles[5]; /**< +0x04, mis à 0 à l'initialisation, libérés à la
                                          fermeture. Bizarrerie d'origine : rien ne les remplit. */
 } FtMenuPaletteResources;
 
 /** Table de couleurs 256×256 des menus (menu.tab), dans une allocation de 128 Kio. */
 typedef struct FtMenuColorTable {
-    FtAddress32 table;              /**< +0x00, début de la table, aligné sur 64 Kio. */
-    FtAddress32 allocation;         /**< +0x04, allocation d'origine, libérée à la fermeture. */
+    uint8_t *table;                 /**< +0x00, début de la table, aligné sur 64 Kio. */
+    uint8_t *allocation;            /**< +0x04, allocation d'origine, libérée à la fermeture. */
 } FtMenuColorTable;
 
 /** Axes des manettes déjà traduits en touche fléchée. Origine : 0x004BE5E0. */

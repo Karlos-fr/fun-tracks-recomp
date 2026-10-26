@@ -47,7 +47,7 @@ int32_t ft_gfx_initialize_menu_scene_resources(void);
 int ft_gfx_initialize_software_rasterizer(
     uint32_t width,
     uint32_t height,
-    FtAddress32 context);
+    uint8_t *context);
 int32_t ft_gfx_update_frontend_sequence_frame(void);
 int ft_gfx_shutdown_game_runtime_resources(void);
 void ft_gfx_no_op_after_direct_input_poll(void);

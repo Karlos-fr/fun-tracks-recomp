@@ -9,6 +9,7 @@
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
 #include "application/render_main_menu_screen.h"
+#include "renderer/display_menu_runtime.h"
 #include "application/menu_canada_resources.h"
 #include "renderer/sprite_descriptor.h"
 #include "application/menu_object_records.h"
@@ -494,7 +495,6 @@ char *ft_app_format_duration_for_race_results(double elapsed_seconds)
 
 #define FT_SOFTWARE_RENDER_STATE (&g_software_render_parameters)
 
-#define g_gfx_software_framebuffer (*(FtAddress32 *)&g_gfx_software_framebuffer)
 #define g_gfx_display_mode_index (*(uint32_t *)&g_gfx_display_mode_index)
 /* Origine : 0x0040C470 RenderMenuWorldObjectPreview. */
 /*
@@ -522,15 +522,15 @@ void ft_app_render_menu_world_object_preview(
     FtAnimatedObjectTransform *object;
     int32_t converted_value;
     int selected_slot;
-    FtAddress32 search_cursor;
+    const uint8_t *search_cursor;
     int32_t framebuffer_offset;
-    FtAddress32 framebuffer_origin;
+    uint8_t *framebuffer_origin;
     int32_t display_height;
 
     slot_index = 0;
     search_cursor = g_menu_car_placement_file + 8;
     do {
-        if (*(int32_t *)(uintptr_t)search_cursor == object_key) {
+        if (*(const int32_t *)search_cursor == object_key) {
             selected_slot = slot_index;
             break;
         }
@@ -630,7 +630,6 @@ extern uint32_t g_gfx_display_mode_index;
 extern int32_t g_raster_clip_max_x_fixed;
 extern int32_t g_render_sequence_record_index;
 extern uint8_t *g_gfx_active_level_shadow_data;
-extern FtAddress32 g_render_sequence_record_table;
 extern int32_t g_render_sequence_frame_index;
 extern int32_t g_render_sequence_record_table_byte_size;
 extern uint8_t *g_software_render_shared_workspace;

@@ -23,7 +23,7 @@ int32_t g_render_sequence_record_index;
 /* Origine : 0x004BE610 g_FtActiveLevelShadowData. */
 uint8_t *g_gfx_active_level_shadow_data;
 /* Origine : 0x004BE630 g_FtRenderSequenceRecordTable. */
-FtAddress32 g_render_sequence_record_table;
+int32_t *g_render_sequence_record_table;
 /* Origine : 0x004BE75C g_FtRenderSequenceFrameIndex. */
 int32_t g_render_sequence_frame_index;
 /* Origine : 0x004BE760 g_FtRenderSequenceRecordTableByteSize. */

@@ -359,7 +359,7 @@ double g_menu_frame_time_step;
 uint8_t *g_menu_white_palette;
 /** Dernière voix sonore résolue par le menu (structure de voix du mixeur). */
 /* Origine : 0x004BE584 g_FtObservedAbsoluteData_004BE578+0xc. */
-FtAddress32 g_menu_last_voice;
+FtAudioVoice *g_menu_last_voice;
 /** Mis à 1 en partie réseau quand le second joueur n'est pas prêt, -1 à l'initialisation. Bizarrerie d'origine : jamais lu. */
 /* Origine : 0x004BE588 g_FtObservedAbsoluteData_004BE578+0x10. */
 int32_t g_menu_network_ready_state;

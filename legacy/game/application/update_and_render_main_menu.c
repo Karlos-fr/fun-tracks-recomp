@@ -8,6 +8,7 @@
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
 #include "application/update_and_render_main_menu.h"
+#include "renderer/display_menu_runtime.h"
 #include "application/menu_object_records.h"
 #include "application/multiplayer_sync.h"
 #include "renderer/configure_current_display_mode.h"
@@ -76,7 +77,6 @@ extern int16_t g_menu_snapshot_player_mode;
 
 extern double g_menu_frame_time_step;
 extern uint8_t *g_menu_white_palette;
-extern FtAddress32 g_menu_last_voice;
 extern int32_t g_menu_network_ready_state;
 
 
@@ -760,7 +760,6 @@ extern void (__cdecl *g_menu_default_transition_callbacks[5])(int32_t unused, un
  */
 #include "base_types.h"
 
-#define g_gfx_software_framebuffer (*(FtAddress32 *)&g_gfx_software_framebuffer)
 #define g_gfx_display_mode_index (*(uint32_t *)&g_gfx_display_mode_index)
 
 #undef g_gfx_software_framebuffer

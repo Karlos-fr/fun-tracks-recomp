@@ -2,6 +2,7 @@
 #define FUNTRACKS_MENU_CANADA_RESOURCES_H
 
 #include "renderer/display_modes.h"
+#include "renderer/display_menu_runtime.h"
 #include "base_types.h"
 #include "application/script_player_runtime.h"
 #include "renderer/world_scene.h"
@@ -33,7 +34,6 @@ extern uint8_t *g_menu_palette;
 extern uint8_t *g_app_canada_texture_load_buffer;
 extern uint8_t *g_app_canada_shadow_workspace_allocation;
 extern int32_t g_render_sequence_record_table_byte_size;
-extern FtAddress32 g_render_sequence_record_table;
 extern int32_t g_render_sequence_record_index;
 extern int32_t g_render_sequence_frame_index;
 extern int32_t g_menu_script_file_size;

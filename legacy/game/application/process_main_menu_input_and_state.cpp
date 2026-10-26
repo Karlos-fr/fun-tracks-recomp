@@ -17,6 +17,7 @@
 /* Compiled as C++ for operator new and delete (0x004695E0, 0x004695F0,
  * called by the original routines); every name keeps C linkage. */
 extern "C" {
+#include "renderer/display_menu_runtime.h"
 #include "platform/directinput_backend.h"
 #include "renderer/cdp_decoder.h"
 #include "application/menu_canada_resources.h"
@@ -72,7 +73,6 @@ extern uint32_t g_menu_display_height;
 extern uint8_t g_menu_key_commands[256];
 
 #define g_menu_snapshot_player_mode (*(int16_t *)&g_menu_snapshot_player_mode)
-#define g_gfx_software_framebuffer (*(FtAddress32 *)&g_gfx_software_framebuffer)
 #define g_display_dimensions ((uint8_t *)&g_display_dimensions)
 /* Language text records: 200 bytes per language, base 0x0047DFE0. */
 
@@ -123,7 +123,6 @@ extern FtMenuTransitionCallback g_menu_default_transition_callbacks[5];
  */
 #include "base_types.h"
 
-#define g_gfx_software_framebuffer (*(FtAddress32 *)&g_gfx_software_framebuffer)
 
 #undef g_gfx_software_framebuffer
 
@@ -2975,7 +2974,6 @@ extern int16_t g_menu_snapshot_player_mode;
 
 extern double g_menu_frame_time_step;
 extern uint8_t *g_menu_white_palette;
-extern FtAddress32 g_menu_last_voice;
 extern int32_t g_menu_network_ready_state;
 extern int32_t g_menu_voice_first_handle;
 extern int32_t g_menu_voice_second_handle;
@@ -3045,7 +3043,7 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
     int width;
     int *candidate_output;
     signed char cmd;
-    unsigned char *voice;
+    FtAudioVoice *voice;
     /* Local order preserves the closer MSVC 4.2 allocation in the list scans. */
     int i;
 
@@ -3072,16 +3070,16 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
             g_menu_voice_timer = 1278.0;
             ft_render_upload_graphics_palette(g_menu_white_palette);
 
-            voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(g_menu_voice_first_handle);
-            (*(unsigned char **)&g_menu_last_voice) = voice;
+            voice = ft_audio_resolve_sound_voice_handle(g_menu_voice_first_handle);
+            g_menu_last_voice = voice;
             if (voice != NULL) {
-                *(int *)(voice + 0x10) = 0;
+                voice->playback_rate_hz = 0;
             }
 
-            voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(g_menu_voice_second_handle);
-            (*(unsigned char **)&g_menu_last_voice) = voice;
+            voice = ft_audio_resolve_sound_voice_handle(g_menu_voice_second_handle);
+            g_menu_last_voice = voice;
             if (voice != NULL) {
-                *(int *)(voice + 0x10) = 0;
+                voice->playback_rate_hz = 0;
             }
             ft_audio_clear_sound_output_buffer_forwarder();
             return 0x441;

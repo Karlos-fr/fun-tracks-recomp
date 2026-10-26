@@ -4,6 +4,7 @@
  * process_main_menu_input_and_state.c, update_and_render_main_menu.c and
  * render_main_menu_screen.c. */
 #include "renderer/display_modes.h"
+#include "renderer/display_menu_runtime.h"
 #include "application/menu_canada_resources.h"
 #include "renderer/world_scene.h"
 #include "base_types.h"
@@ -93,7 +94,6 @@ extern int32_t g_menu_page_entry_frame_count;
 extern int32_t g_menu_intro_frame_index;
 extern double g_menu_frame_time_step;
 extern uint8_t *g_menu_white_palette;
-extern FtAddress32 g_menu_last_voice;
 extern int32_t g_menu_network_ready_state;
 extern int32_t g_menu_local_ready_state;
 extern double g_menu_credits_time;
@@ -149,7 +149,6 @@ extern const char *g_keyboard_cheat_code_table[7];
 extern int32_t g_keyboard_cheat_toggle_flags[10];
 extern int32_t g_raster_clip_max_x_fixed;
 extern int32_t g_render_sequence_record_index;
-extern FtAddress32 g_render_sequence_record_table;
 extern int32_t g_render_sequence_frame_index;
 extern int32_t g_render_sequence_record_table_byte_size;
 extern double g_menu_ripple_in_time;

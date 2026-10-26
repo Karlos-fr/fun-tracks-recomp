@@ -68,7 +68,7 @@ typedef struct FtLongPairPartial {
 extern double g_menu_start_race_fade_time;
 extern double g_menu_frame_time_step;
 extern uint8_t *g_menu_white_palette;
-extern FtAddress32 g_menu_last_voice;
+extern FtAudioVoice *g_menu_last_voice;
 extern int32_t g_menu_network_ready_state;
 #include "platform/joystick_devices.h"
 extern int32_t g_menu_is_ambient_sound_pending;
@@ -162,7 +162,7 @@ extern FtSoftwareRendererResourceHandle *g_menu_credits_first_sprite;
 extern int32_t g_menu_is_settings_saved;
 extern double g_menu_frame_time_step;
 extern uint8_t *g_menu_white_palette;
-extern FtAddress32 g_menu_last_voice;
+extern FtAudioVoice *g_menu_last_voice;
 extern int32_t g_menu_network_ready_state;
 extern uint8_t *g_menu_blend_palette;
 extern int32_t g_menu_selector_spin_time;
@@ -203,13 +203,13 @@ extern double cos(double value);
  * proven build declares them. */
 
 /* Shutdown and scene initialization dependencies. */
-extern FtAddress32 g_render_sequence_record_table;
+extern int32_t *g_render_sequence_record_table;
 extern uint8_t *g_app_canada_texture_load_buffer;
 extern uint8_t *g_app_canada_shadow_workspace_allocation;
 extern uint8_t *g_menu_car_texture_allocation;
 extern unsigned char g_graphics_backend_config_block[768];
 extern uint8_t *g_render_active_color_lookup_table;
-extern void ft_raster_initialize_kernels(uint32_t width, uint32_t height, FtAddress32 context);
+extern void ft_raster_initialize_kernels(uint32_t width, uint32_t height, uint8_t *context);
 extern int abs(int value);
 
 
