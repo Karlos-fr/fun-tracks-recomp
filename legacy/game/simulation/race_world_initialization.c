@@ -463,7 +463,7 @@ void ft_sim_create_world_objects(void)
 
         /* Caisse de la voiture : maillage de son modèle. */
         place_transform_on_car(body, &cars[object_index]);
-        if (ft_scene_allocate_world_spatial_object((FtAddress32)(uintptr_t)body,((FtAddress32 *)&g_car_mesh_asset_table_anchor)[participants[object_index].vehicle_model],1,(short)(object_index+100),0,-1,0) != 0) {
+        if (ft_scene_allocate_world_spatial_object((FtAddress32)(uintptr_t)body,g_car_mesh_table[participants[object_index].vehicle_model],1,(short)(object_index+100),0,-1,0) != 0) {
             ft_diag_debug_log("Error while creating car\n");
             exit(1);
         }

@@ -178,7 +178,7 @@ void ft_app_load_ghost_car_recording(void)
                 572.957795130822);
 
         body_mesh = (unsigned char *)(uintptr_t)
-            ((FtAddress32 *)(void *)&g_car_mesh_asset_table_anchor)[g_ghost_playback_car_index];
+            g_car_mesh_table[g_ghost_playback_car_index];
         body_mesh_value_count =
             *(long *)(void *)body_mesh * 3 + *(long *)(void *)(body_mesh + 4) * 11 + 2;
         if (body_mesh_value_count > FT_GHOST_BODY_RESOURCE_LIMIT) {

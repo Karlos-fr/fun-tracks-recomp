@@ -3,4 +3,4 @@
 #include "base_types.h"
 
 /* Origine : 0x005C43B8 g_FtSpatialBucketHeadTableBase. */
-unsigned long g_gfx_spatial_bucket_head_table_base;
+FtAddress32 g_gfx_spatial_bucket_head_table_base;

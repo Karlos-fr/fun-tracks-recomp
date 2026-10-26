@@ -22,10 +22,10 @@
 #pragma pack(push, 4)
 #pragma pack(pop)
 
-extern unsigned long g_car_state_base;
-extern unsigned long g_car_motion_base;
+extern FtAddress32 g_car_state_base;
+extern FtAddress32 g_car_motion_base;
 
-extern unsigned long g_race_participant_base;
+extern FtAddress32 g_race_participant_base;
 
 extern unsigned char g_sim_car_special_bounds[1600];
 extern long g_race_view_width_scale;
@@ -124,8 +124,8 @@ extern long g_sim_car_surface_effect_frames[36];
 #pragma pack(push, 4)
 #pragma pack(pop)
 
-extern unsigned long g_car_mesh_asset_table_anchor;
-extern unsigned long g_car_world_object_base;
+extern FtAddress32 g_car_mesh_table[11];
+extern FtAddress32 g_car_world_object_base;
 extern uint32_t g_sim_car_mesh_buffers[22000];
 
 /* Typed relocation alias of g_car_state_base, owned by world_asset_loading.c.
@@ -179,7 +179,7 @@ extern uint32_t g_sim_car_mesh_buffers[22000];
 
 #define FT_CAR_STATE_MOTION_CAR_STATE_BASE g_car_state_base
 
-#define FT_CAR_STATE_MOTION_MESH_ASSET_TABLE (&g_car_mesh_asset_table_anchor)
+#define FT_CAR_STATE_MOTION_MESH_ASSET_TABLE g_car_mesh_table
 
 #define FT_CAR_STATE_MOTION_CAR_WORLD_OBJECT_BASE g_car_world_object_base
 
@@ -306,7 +306,7 @@ extern uint32_t g_sim_car_mesh_buffers[22000];
 
 #define FT_UPDATE_CAR_MESH_STATE_CAR_EXTRA_35910 ((unsigned char *)(uintptr_t)g_sim_car_camera_base)
 
-#define FT_UPDATE_CAR_MESH_STATE_MESH_ASSET_TABLE_35910 ((FtAddress32 *)(uintptr_t)&g_car_mesh_asset_table_anchor)
+#define FT_UPDATE_CAR_MESH_STATE_MESH_ASSET_TABLE_35910 g_car_mesh_table
 
 #define FT_UPDATE_CAR_MESH_STATE_WORLD_OBJECT_BASE_35910 ((unsigned char *)(uintptr_t)g_car_world_object_base)
 

@@ -296,8 +296,8 @@ FtPointerTableState g_render_resource_next_slot;
 FtPointerTableState g_render_resource_record_table;
 
 
-/* Origine : 0x00563DD0 g_FtCarMeshAssetTableAnchor. */
-uint8_t g_car_mesh_asset_table_anchor[44];
+/* Origine : 0x00563DD0 g_FtCarMeshAssetTableAnchor : maillage de chaque modèle de voiture. */
+FtAddress32 g_car_mesh_table[11];
 
 
 /* END AUTO-PORTED TABLE DATA */

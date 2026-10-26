@@ -111,7 +111,7 @@ extern struct FtDefaultResourceRecord g_render_default_resource_record; /* 0x005
 extern uint32_t g_render_unread_hash_table[4]; /* 0x0051FC20, proven_role_not_named */
 extern FtAddress32 g_render_ds_chunk_cursor; /* 0x0051FCD4, proven */
 extern FtAddress32 g_render_image_page_list_head; /* 0x0051FE40, proven */
-extern uint32_t g_render_registry_row_buckets; /* 0x0051FF58, proven_role_not_named */
+extern FtAddress32 g_render_registry_row_buckets[]; /* 0x0051FF58, proven_role_not_named */
 extern FtAddress32 g_sound_mixer_workspace_allocation; /* 0x005203E4, proven */
 extern FtAddress32 g_sound_mixer_auxiliary_allocation; /* 0x0052040C, proven_role_not_named */
 extern FtAddress32 g_resource_chunk_cursor; /* 0x0052560C, proven */
@@ -142,7 +142,7 @@ extern FtAddress32 g_car_motion_base; /* 0x00563D54, proven */
 extern int32_t g_game_is_frontend_done; /* 0x00563DA4, proven_role_not_named */
 extern FtAddress32 g_frame_buffer; /* 0x00563DB0, proven */
 extern FtAddress32 g_car_state_base; /* 0x00563DC0, proven */
-extern FtAddress32 g_car_mesh_asset_table_anchor; /* 0x00563DD0, proven */
+extern FtAddress32 g_car_mesh_table[11]; /* 0x00563DD0, proven */
 extern FtAddress32 g_car_world_object_base; /* 0x00563DFC, proven */
 extern char g_graphics_error_buffer_anchor[256]; /* 0x0058C3C0, proven_role_not_named */
 extern uint32_t g_sim_car_mesh_buffers[22000]; /* 0x0058C8B0, proven */

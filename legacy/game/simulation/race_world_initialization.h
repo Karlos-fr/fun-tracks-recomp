@@ -133,7 +133,7 @@ enum FtSimDynamicWorldPoolLayout {
     FT_DYNAMIC_WORLD_BOUNDS_STORAGE_SIZE = 0x27100
 };
 extern unsigned char g_dynamic_world_object_bounds_storage[0x27100];
-extern unsigned long g_sim_dynamic_world_owner_slots;
+extern FtAddress32 g_sim_dynamic_world_owner_slots;
 extern unsigned char g_dynamic_world_objects[20000];
 static __inline void ensure_dynamic_world_owner_slots(unsigned long allocation)
 {
@@ -156,7 +156,7 @@ extern void ft_app_configure_race_participant_vehicles(void);
 extern FtAddress32 g_car_placement_data;
 extern FtAddress32 g_car_mesh_data;
 extern FtAddress32 g_car_motion_base;
-extern FtAddress32 g_car_mesh_asset_table_anchor;
+extern FtAddress32 g_car_mesh_table[11];
 extern FtAddress32 g_ghost_wheel_mesh_table_anchor[44];
 extern unsigned char g_sim_car_direction_tables[13200];
 extern int abs(int value);

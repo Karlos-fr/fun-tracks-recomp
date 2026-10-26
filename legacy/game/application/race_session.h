@@ -90,7 +90,7 @@ extern void ft_app_release_nested_allocation_record_table(void);
 extern void ft_app_build_nested_allocation_record_from_level_mesh(
     unsigned int *mesh_record,
     int mode);
-extern unsigned long *g_level_mesh_data;
+extern FtAddress32 g_level_mesh_data;
 extern FtAddress32 g_sim_level_placements;
 extern int sprintf(char *destination, const char *format, ...);
 #include <stdlib.h>
@@ -137,7 +137,7 @@ extern long ft_scene_allocate_world_spatial_object(
 extern char g_track_level_name[12];
 extern long g_ghost_playback_car_index;
 extern FtAddress32 g_ghost_object_transforms;
-extern FtAddress32 g_car_mesh_asset_table_anchor;
+extern FtAddress32 g_car_mesh_table[11];
 extern FtAddress32 g_ghost_wheel_mesh_table_anchor[44];
 extern unsigned char g_race_ghost_wheel_meshes[8328];
 extern long g_ghost_body_mesh_vertex_count[2000];

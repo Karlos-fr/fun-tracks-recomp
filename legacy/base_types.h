@@ -10,7 +10,7 @@
  * FUN_WIN.EXE is a 32-bit x86 program. Keep on-disk / in-memory addresses
  * explicit instead of using host-sized pointers in evidence structures.
  */
-typedef uint32_t FtAddress32;
+typedef uint8_t *FtAddress32;
 typedef uint32_t FtCodePtr32;
 
 typedef struct FtVec3d {

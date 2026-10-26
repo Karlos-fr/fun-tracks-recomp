@@ -319,7 +319,7 @@ void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
         }
         FT_SIM_CAR(car_index)->flattened_frames = 1;
         model = FT_SIM_PARTICIPANT(car_index)->vehicle_model;
-        mesh = (long *)(&g_car_mesh_asset_table_anchor)[model];
+        mesh = (long *)g_car_mesh_table[model];
         source = mesh;
         destination = (long *)(void *)((unsigned char *)g_sim_car_mesh_buffers + car_index * 8000);
         word = 0;
@@ -355,7 +355,7 @@ void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
         if (car->flattened_frames >= 200 || (car->is_flattened == 1 && car->is_flattening_locked == 0)) {
                 model = FT_SIM_PARTICIPANT(car_index)->vehicle_model;
             if (ft_scene_initialize_spatial_object((unsigned char *)g_car_world_object_base + car_index * 32,
-                                        (void *)(&g_car_mesh_asset_table_anchor)[model], 1,
+                                        (void *)g_car_mesh_table[model], 1,
                                         (unsigned short)(car_index + 100), 0, -1, 0)) {
                 ft_diag_debug_log("Error while changing car mesh\n");
             }

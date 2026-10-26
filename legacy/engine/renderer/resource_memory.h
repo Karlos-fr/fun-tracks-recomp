@@ -446,7 +446,7 @@ typedef struct FtRendererRegistryBucketLink {
 
 /* Definitions remain in renderer_registry.c and global_data_links.c. */
 extern FtRendererRegistryBlock g_render_image_page_block_template;
-extern uint32_t g_render_image_page_list_head;
+extern FtAddress32 g_render_image_page_list_head;
 /** Nombre de listes du registre, une par nombre de lignes (0 à 256). */
 #define FT_RENDER_REGISTRY_ROW_BUCKETS 257
 /** Listes de blocs du registre, indexées par nombre de lignes. Origine : 0x0051FF58. */
@@ -849,11 +849,11 @@ typedef union FtRgb24TextureFrame {
 
 
 /* Globals keep their existing data owners; only declarations live here. */
-extern uint32_t g_render_signed_square_lookup_center_pointer;
+extern FtAddress32 g_render_signed_square_lookup_center_pointer;
 extern long g_render_signed_square_lookup_table[810];
 extern int32_t g_render_resource_conversion_pending;
-extern uint32_t g_render_rgb_palette_for_quantized_index_table;
-extern uint32_t g_render_quantized_rgb_palette_index_table;
+extern FtAddress32 g_render_rgb_palette_for_quantized_index_table;
+extern FtAddress32 g_render_quantized_rgb_palette_index_table;
 /**
  * Zone de travail RGB24 (lignes de 768 octets) de ft_render_prepare_renderer_resources_for_lookup.
  * Bizarrerie de reconstruction : déclarée sur 8 octets comme dans le decomp, alors que la routine

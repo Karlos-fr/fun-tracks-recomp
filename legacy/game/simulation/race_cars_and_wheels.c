@@ -139,7 +139,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
             do {
                 if (FT_PLACEMENT(body_offset, 8) == model_code) {
                     found_body = 1;
-                    FT_ADDRESS_PTR(&g_car_mesh_asset_table_anchor)[car_index] =
+                    g_car_mesh_table[car_index] =
                         g_car_mesh_data + FT_PLACEMENT(body_offset, 4) * 4;
                     mesh_values = FT_LONG_PTR(g_car_mesh_data + FT_PLACEMENT(body_offset, 4) * 4);
                     mesh_count = mesh_values[0];
@@ -500,7 +500,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
             minimum_x = 1000;
             maximum_z = -1000;
             minimum_z = 1000;
-            mesh_values = FT_LONG_PTR(FT_ADDRESS_PTR(&g_car_mesh_asset_table_anchor)[participant->vehicle_model]);
+            mesh_values = FT_LONG_PTR(g_car_mesh_table[participant->vehicle_model]);
             scan_count = mesh_values[0];
             if (0 < scan_count) {
                 mesh_cursor = mesh_values + 2;
