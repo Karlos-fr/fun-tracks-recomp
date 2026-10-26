@@ -43,20 +43,6 @@ typedef struct FtSoftwareRenderTransform {
 #endif
 
 
-#ifndef FUNTRACKS_FT_SOFTWARE_RENDER_STATE_DEFINED
-#define FUNTRACKS_FT_SOFTWARE_RENDER_STATE_DEFINED
-typedef struct FtSoftwareRenderState {
-    FtAddress32 command_stream;
-    FtAddress32 workspace_a;
-    FtAddress32 workspace_b;
-    FtAddress32 level_shadow_data;
-    int32_t viewport_left;
-    int32_t viewport_top;
-    int32_t viewport_right;
-    int32_t viewport_bottom;
-} FtSoftwareRenderState;
-
-#endif
 
 /* Phase-local typed views refer to the same existing storage. They introduce
  * neither definitions nor new owners; their byte widths come from the old C. */
@@ -95,16 +81,6 @@ typedef int (*FtDrawTextFn)(const char *, int32_t, int32_t, int32_t);
 
 #ifndef FUNTRACKS_FT_MENU_PREVIEW_RENDER_STATE_DEFINED
 #define FUNTRACKS_FT_MENU_PREVIEW_RENDER_STATE_DEFINED
-typedef struct FtMenuPreviewRenderState {
-    FtAddress32 world_record_pool; /* 0x00 */
-    FtAddress32 workspace_a;       /* 0x04 */
-    FtAddress32 workspace_b;       /* 0x08 */
-    FtAddress32 level_shadow_data; /* 0x0c */
-    int32_t viewport_left;            /* 0x10 */
-    int32_t viewport_top;             /* 0x14 */
-    int32_t viewport_right;           /* 0x18 */
-    int32_t viewport_bottom;          /* 0x1c */
-} FtMenuPreviewRenderState;
 
 #endif
 

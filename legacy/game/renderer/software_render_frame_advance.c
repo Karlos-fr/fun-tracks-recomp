@@ -4,7 +4,7 @@
 
 /* Software render context 0x00498710-0x0049872F. The rasterizer setup reads
  * it as one structure through its base address (SubmitSoftwareRenderState
- * receives &g_software_render_parameters.world_record_pool_base), and the original keeps it in the
+ * receives &g_software_render_parameters), and the original keeps it in the
  * initialized .data because of the 319/199 viewport defaults. Every field is
  * therefore an initialized definition here, in address order, so the eight
  * fields stay contiguous in one object instead of being split between .data

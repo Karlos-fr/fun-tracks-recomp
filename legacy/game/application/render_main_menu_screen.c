@@ -492,8 +492,7 @@ char *ft_app_format_duration_for_race_results(double elapsed_seconds)
 
 
 
-#define FT_SOFTWARE_RENDER_STATE \
-    ((FtMenuPreviewRenderState *)&g_software_render_parameters.world_record_pool_base)
+#define FT_SOFTWARE_RENDER_STATE (&g_software_render_parameters)
 
 #define g_gfx_software_framebuffer (*(FtAddress32 *)&g_gfx_software_framebuffer)
 #define g_gfx_display_mode_index (*(uint32_t *)&g_gfx_display_mode_index)
@@ -543,7 +542,7 @@ void ft_app_render_menu_world_object_preview(
         selected_slot = 0;
     }
 
-    g_software_render_parameters.world_record_pool_base = g_world_record_pool_base;
+    g_software_render_parameters.command_list = g_world_record_pool_base;
     display_width =
         (int32_t)((FtDisplayDimensions *)g_display_dimensions)[g_gfx_display_mode_index].width;
     display_height =
@@ -602,13 +601,13 @@ void ft_app_render_menu_world_object_preview(
                                    (int)left, (int)top, (int)(left + display_width), (int)(top + display_height));
         return;
     }
-    ft_app_submit_menu_software_render_state((FtAddress32 *)FT_SOFTWARE_RENDER_STATE);
+    ft_app_submit_menu_software_render_state(FT_SOFTWARE_RENDER_STATE);
 }
 
 /* Origine : 0x0040C5F0 SubmitSoftwareRenderState40C5F0. */
 /* Submit a software-render state to the rasterizer dispatcher.
  * Recomp (étape 8.2) : distributeur en C (raster/renderer/software_rasterizer_command_list.c). */
-int ft_app_submit_menu_software_render_state(FtAddress32 *state)
+int ft_app_submit_menu_software_render_state(const FtSoftwareRenderParameters *state)
 {
     return ft_raster_draw_command_list(state, 0);
 }
@@ -638,8 +637,7 @@ extern uint8_t *g_software_render_shared_workspace;
 
 #define FT_DISPLAY_DIMENSIONS ((FtDisplayDimensions *)g_display_dimensions)
 #define FT_DISPLAY_MODE_INDEX g_gfx_display_mode_index
-#define FT_SOFTWARE_RENDER_STATE \
-    ((FtSoftwareRenderState *)&g_software_render_parameters.world_record_pool_base)
+#define FT_SOFTWARE_RENDER_STATE (&g_software_render_parameters)
 #define FT_VIEWPORT_LEFT (*(volatile int32_t *)&g_software_render_parameters.viewport_left)
 #define FT_VIEWPORT_TOP (*(volatile int32_t *)&g_software_render_parameters.viewport_top)
 #define FT_RASTERIZER_COORDINATE_LIMIT \
@@ -665,12 +663,12 @@ void ft_app_advance_and_submit_software_render_frame(void)
     int32_t frame_index;
     int32_t command_index;
     uint32_t mode_index;
-    FtAddress32 workspace;
+    uint8_t *workspace;
 
     (void)ft_gfx_process_sound_queue_if_enabled();
 
     record_index = FT_SEQUENCE_RECORD_INDEX;
-    record_table = (int32_t *)(uintptr_t)FT_SEQUENCE_RECORD_TABLE;
+    record_table = (int32_t *)FT_SEQUENCE_RECORD_TABLE;
     frame_index = FT_SEQUENCE_FRAME_INDEX;
     record_offset = record_index * 3;
     record = &record_table[record_offset];
@@ -686,10 +684,10 @@ void ft_app_advance_and_submit_software_render_frame(void)
         }
     }
 
-    FT_SOFTWARE_RENDER_STATE->command_stream =
+    FT_SOFTWARE_RENDER_STATE->command_list =
         ft_app_build_software_render_command_stream_by_index(command_index);
     /* Preserve the workspace read after the command/shadow stores. */
-    workspace = *(FtAddress32 *)&FT_RENDER_SHARED_WORKSPACE;
+    workspace = FT_RENDER_SHARED_WORKSPACE;
     FT_SOFTWARE_RENDER_STATE->workspace_a = workspace;
     FT_SOFTWARE_RENDER_STATE->workspace_b = workspace;
     FT_SOFTWARE_RENDER_STATE->level_shadow_data = FT_ACTIVE_LEVEL_SHADOW_DATA;
@@ -702,7 +700,7 @@ void ft_app_advance_and_submit_software_render_frame(void)
         (int32_t)FT_DISPLAY_DIMENSIONS[mode_index].height - 1;
     /* This source position preserves MSVC 4.2 scheduling of the final push. */
     FT_RASTERIZER_COORDINATE_LIMIT = 81664;
-    ft_app_submit_menu_software_render_state((FtAddress32 *)FT_SOFTWARE_RENDER_STATE);
+    ft_app_submit_menu_software_render_state(FT_SOFTWARE_RENDER_STATE);
 }
 
 #undef FT_DISPLAY_DIMENSIONS

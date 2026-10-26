@@ -38,11 +38,8 @@ typedef struct FtLiChunkHeader {
     uint8_t payload[1];
 } FtLiChunkHeader;
 
-typedef struct FtLi00Record {
-    FtAddress32 li00_payload;
-    FtAddress32 li01_payload;
-    int32_t li01_word_count;
-} FtLi00Record;
+/* Enregistrement li00 : FtRenderCommandSourceRecord (renderer/software_render_command_stream.h). */
+typedef FtRenderCommandSourceRecord FtLi00Record;
 
 typedef struct FtLi00ChunkHeader {
     uint32_t tag;
@@ -71,7 +68,7 @@ typedef struct FtLi02Record {
     uint32_t value_0c;
     uint32_t value_10;
     uint32_t value_14;
-    FtAddress32 lookup_value_18; /**< Page de texture (table des pages). */
+    uint8_t *lookup_value_18;    /**< Page de texture (table des pages). */
 } FtLi02Record;
 
 typedef struct FtLi03SourceRecord {
@@ -92,12 +89,11 @@ typedef struct FtLi03Record {
     uint32_t value_0c;
     uint32_t value_10;
     uint32_t value_14;
-    FtAddress32 primary_lookup_value_18;   /**< Page de texture. */
-    FtAddress32 secondary_lookup_value_1c; /**< Table d'ombrage. */
+    uint8_t *primary_lookup_value_18;      /**< Page de texture. */
+    uint8_t *secondary_lookup_value_1c;    /**< Table d'ombrage. */
 } FtLi03Record;
 
 typedef void (*FtInputPollHook)(void);
-typedef int32_t (FT_STDCALL *FtDestroyWindowProc)(FtAddress32 window);
 
 #ifndef FUNTRACKS_FT_FIXED_SCREEN_POSITION_PARTIAL_DEFINED
 #define FUNTRACKS_FT_FIXED_SCREEN_POSITION_PARTIAL_DEFINED
@@ -115,13 +111,13 @@ typedef struct FtFixedScreenPositionPartial {
 extern int32_t g_script_player_memory_arena_index;
 extern int32_t g_app_max_doubled_chunk_size;
 extern int32_t g_app_max_sixfold_li00_chunk_size;
-extern FtAddress32 g_app_li00_record_table;
-extern FtAddress32 g_app_li02_record_table;
-extern FtAddress32 g_app_li03_record_table;
-extern FtAddress32 g_app_li00_quarter_scratch_buffer;
-extern FtAddress32 g_app_li01_scratch_buffer;
-extern FtAddress32 g_app_li03_secondary_lookup_table[16];
-extern FtAddress32 g_app_li00_scratch_buffer;
+extern FtLi00Record *g_app_li00_record_table;
+extern FtLi02Record *g_app_li02_record_table;
+extern FtLi03Record *g_app_li03_record_table;
+extern void **g_app_li00_quarter_scratch_buffer;    /* liste des commandes construites */
+extern int32_t *g_app_li01_scratch_buffer;          /* couples de coordonnées (x 16) */
+extern uint8_t *g_app_li03_secondary_lookup_table[16];
+extern uint32_t *g_app_li00_scratch_buffer;         /* mots des commandes construites */
 
 extern double g_menu_script_step_fraction;
 extern int16_t g_menu_player_mode;
@@ -178,19 +174,19 @@ extern uint8_t *g_race_color_lookup_table;
 
 int32_t ft_app_initialize_script_player_from_li_chunks(
     FtLiChunkHeader *first_chunk,
-    const FtAddress32 *primary_lookup_table,
-    const FtAddress32 *secondary_lookup_values);
+    uint8_t *const *primary_lookup_table,
+    uint8_t *const *secondary_lookup_values);
 void ft_app_build_li00_record_table(FtLiChunkHeader *chunk);
-void ft_app_update_maximum_sixfold_li00_chunk_size(FtAddress32 chunk_address);
-void ft_app_update_maximum_doubled_chunk_size(FtAddress32 chunk_address);
+void ft_app_update_maximum_sixfold_li00_chunk_size(const FtLiChunkHeader *chunk);
+void ft_app_update_maximum_doubled_chunk_size(const FtLiChunkHeader *chunk);
 int32_t ft_app_load_li02_record_table(
     const FtLiChunkHeader *chunk,
-    const FtAddress32 *lookup_table);
+    uint8_t *const *lookup_table);
 int32_t ft_app_load_li03_record_table(
     const FtLiChunkHeader *chunk,
-    const FtAddress32 *primary_lookup_table,
-    const FtAddress32 *secondary_lookup_table);
-FtAddress32 ft_app_build_software_render_command_stream_by_index(int32_t command_index);
+    uint8_t *const *primary_lookup_table,
+    uint8_t *const *secondary_lookup_table);
+void **ft_app_build_software_render_command_stream_by_index(int32_t command_index);
 int32_t ft_app_release_script_player_memory_arena(void);
 int32_t ft_app_initialize_renderer_interaction_state(void);
 int ft_app_advance_script_player_frame(void);

@@ -48,8 +48,7 @@ static __inline double scale_race_time_to_minutes(double elapsed_seconds)
         (int32_t)(index_) * FT_VIEW_CAR_MOTION_STRIDE))
 #define FT_VIEW_ACTIVE_RACE_RENDER_CONFIGURATION \
     ((FtRaceSpeedGaugeLayout *)(void *)g_sim_active_race_render_configuration)
-#define FT_VIEW_RENDER_WORLD_STATE \
-    ((FtSoftwareRenderParameters *)(void *)&g_software_render_parameters.world_record_pool_base)
+#define FT_VIEW_RENDER_WORLD_STATE (&g_software_render_parameters)
 #define FT_VIEW_RENDER_COMMAND_PAYLOAD \
     ((FtRaceNeedleCommand *)(void *)g_render_command_write_cursor)
 #define FT_VIEW_FONT_HANDLE(index_) \
@@ -209,22 +208,18 @@ void ft_app_update_race_hud_and_car_viewport_effects(int32_t car_index, void *un
     text_x = (int32_t)(sin(angle_b) * radius_a + center_y);
 
     render_state = FT_VIEW_RENDER_WORLD_STATE;
-    /* The offset and motion scratch are free here: keep both state inputs. */
-    auxiliary_offset = g_world_record_pool_base;
-    motion_value = g_race_color_blend_table;
-    g_software_render_parameters.world_record_pool_base = auxiliary_offset;
-    render_state->level_shadow_data = motion_value;
+    g_software_render_parameters.command_list = g_world_record_pool_base;
+    render_state->level_shadow_data = g_race_color_blend_table;
     /* One framebuffer snapshot feeds both adjacent fields in the original. */
     render_state->workspace_b = render_state->workspace_a = g_frame_buffer;
     participant = (FtRaceParticipant *)(void *)(((uint8_t *)g_race_participant_base) + participant_offset);
     render_state->viewport_left = participant->view_left;
     render_state->viewport_top = participant->view_top;
     render_state->viewport_right = participant->view_right - 1;
-    /* Capture the record before the bottom-edge load; reload for word 1. */
-    motion_value = g_world_record_pool_base;
     render_state->viewport_bottom = participant->view_bottom - 1;
 
-    *(FtAddress32 *)(void *)motion_value = g_render_command_write_cursor;
+    /* Une seule commande : l'aiguille. */
+    g_world_record_pool_base[0] = g_render_command_write_cursor;
     g_world_record_pool_base[1] = 0;
     FT_VIEW_RENDER_COMMAND_PAYLOAD->opcode = 15;
     FT_VIEW_RENDER_COMMAND_PAYLOAD->tip_x = projected_a << 8;

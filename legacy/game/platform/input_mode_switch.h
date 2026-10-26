@@ -29,9 +29,7 @@
 #define FT_STDCALL
 #endif
 
-typedef int32_t (FT_STDCALL *FtDestroyWindowProc)(FtAddress32 window);
 
-extern __declspec(dllimport) int32_t FT_STDCALL DestroyWindow(FtAddress32 window);
 
 
 extern int32_t g_app_fullscreen_graphics_mode_enabled;

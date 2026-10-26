@@ -64,7 +64,7 @@ void __cdecl ft_gfx_configure_race_viewports_and_rasterizer(void)
         ft_diag_debug_log("Error while initializing lisaGM\n");
         exit(1);
     }
-    g_software_render_parameters.world_record_pool_base = g_world_record_pool_base;
+    g_software_render_parameters.command_list = g_world_record_pool_base;
     g_software_render_parameters.level_shadow_data = g_level_shadow_data;
     {
         uint32_t buffer = g_frame_buffer;
@@ -131,5 +131,5 @@ void ft_gfx_submit_empty_software_render_command_stream(void)
     *(FtAddress32 *)(uintptr_t)(g_render_command_write_cursor + 4) = 0;
     *(FtAddress32 *)(uintptr_t)(g_render_command_write_cursor + 8) = 0;
 
-    ft_app_process_software_render_command_stream(&g_software_render_parameters.world_record_pool_base);
+    ft_app_process_software_render_command_stream(&g_software_render_parameters);
 }

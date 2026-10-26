@@ -412,10 +412,10 @@ static void draw_world_commands(void)
                        g_software_render_parameters.viewport_left,
                    0, (size_t)(g_software_render_parameters.viewport_right - g_software_render_parameters.viewport_left + 1));
         }
-        ft_raster_draw_command_list(&g_software_render_parameters.world_record_pool_base, 1);
+        ft_raster_draw_command_list(&g_software_render_parameters, 1);
         return;
     }
-    ft_raster_draw_command_list(&g_software_render_parameters.world_record_pool_base, 0);
+    ft_raster_draw_command_list(&g_software_render_parameters, 0);
 }
 
 /* Recomp (étape 7) : garde l'image juste après le décor de la vue, avant l'interface ; le
@@ -704,7 +704,7 @@ void ft_app_render_race_frame(double delta)
         object = FT_FRAME_EXTRA_OBJECT(g_sim_active_car_count);
         if (FT_FRAME_LONG(object, 0x1c) == 0) ft_scene_insert_world_spatial_object(object);
     }
-    g_software_render_parameters.world_record_pool_base = g_world_record_pool_base;
+    g_software_render_parameters.command_list = g_world_record_pool_base;
     g_software_render_parameters.level_shadow_data = g_level_shadow_data;
     g_software_render_parameters.workspace_b = g_frame_buffer;
     g_software_render_parameters.workspace_a = g_frame_buffer;
@@ -739,7 +739,7 @@ void ft_app_render_race_frame(double delta)
         FT_FRAME_LONG(FT_FRAME_RENDERER, 0x84) = FT_FRAME_LONG(FT_FRAME_AUX(1), 0x5c);
         FT_FRAME_LONG(FT_FRAME_RENDERER, 0x88) = (int32_t)FT_FRAME_DOUBLE(FT_FRAME_AUX(1), 0x60);
         FT_FRAME_LONG(FT_FRAME_RENDERER, 0x9c) = FT_FRAME_WIDTH / (FT_FRAME_VARIANT * 2 + 2);
-        g_software_render_parameters.world_record_pool_base = g_world_record_pool_base;
+        g_software_render_parameters.command_list = g_world_record_pool_base;
         g_software_render_parameters.level_shadow_data = g_level_shadow_data;
         g_software_render_parameters.workspace_a = g_frame_buffer;
         g_software_render_parameters.workspace_b = g_frame_buffer;
@@ -2539,7 +2539,7 @@ int32_t ft_app_update_race_results_presentation(void)
         ft_app_render_race_results_screen();
 
     /* Restore the renderer/world context consumed by the next frame. */
-    g_software_render_parameters.world_record_pool_base = g_world_record_pool_base;
+    g_software_render_parameters.command_list = g_world_record_pool_base;
     g_software_render_parameters.level_shadow_data = g_level_shadow_data;
     g_software_render_parameters.workspace_a = g_frame_buffer;
     g_software_render_parameters.workspace_b = g_frame_buffer;

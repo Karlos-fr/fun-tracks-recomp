@@ -35,7 +35,7 @@ void ft_gfx_submit_software_render_command11(
     *(uint32_t *)(uintptr_t)(g_render_command_write_cursor + 28) = value;
     *(uint32_t *)(uintptr_t)(g_render_command_write_cursor + 36) = 0;
 
-    ft_app_process_software_render_command_stream(&g_software_render_parameters.world_record_pool_base);
+    ft_app_process_software_render_command_stream(&g_software_render_parameters);
 }
 
 /* Origine : 0x00445FD0 SubmitSoftwareRenderCommand1. */
@@ -58,7 +58,7 @@ void ft_gfx_submit_software_render_command1(
     *(uint32_t *)(uintptr_t)(g_render_command_write_cursor + 16) = value;
     *(uint32_t *)(uintptr_t)(g_render_command_write_cursor + 20) = 0;
 
-    ft_app_process_software_render_command_stream(&g_software_render_parameters.world_record_pool_base);
+    ft_app_process_software_render_command_stream(&g_software_render_parameters);
 }
 
 /* Origine : 0x00446040 BlendRgbPaletteTowardColor. */

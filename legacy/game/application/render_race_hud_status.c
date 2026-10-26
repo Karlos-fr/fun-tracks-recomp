@@ -267,9 +267,9 @@ void ft_app_render_race_hud_status(int32_t car_index, void *effect_context)
         values[0] = 1.0;
     }
 
-    ((FtAddress32 *)(uintptr_t)g_world_record_pool_base)[0] = g_render_command_write_cursor;
-    ((FtAddress32 *)(uintptr_t)g_world_record_pool_base)[1] = g_render_command_write_cursor+48;
-    ((FtAddress32 *)(uintptr_t)g_world_record_pool_base)[2] = 0;
+    g_world_record_pool_base[0] = g_render_command_write_cursor;
+    g_world_record_pool_base[1] = g_render_command_write_cursor+48;
+    g_world_record_pool_base[2] = 0;
     FT_HUD_FT_WORDS(FT_HUD_g_FtHudPrimitiveStorage)[0] = 15;
     FT_HUD_FT_WORDS(FT_HUD_g_FtHudPrimitiveStorage)[1] = (FT_HUD_g_FtHudPositionTableB[17] + right) << 8;
     FT_HUD_FT_WORDS(FT_HUD_g_FtHudPrimitiveStorage)[2] = (FT_HUD_g_FtHudPositionTableB[18] + bottom) << 8;
@@ -294,7 +294,7 @@ void ft_app_render_race_hud_status(int32_t car_index, void *effect_context)
     FT_HUD_FT_WORDS(FT_HUD_g_FtHudPrimitiveStorage)[21] = 0;
     FT_HUD_FT_WORDS(FT_HUD_g_FtHudPrimitiveStorage)[22] = 215;
     FT_HUD_FT_WORDS(FT_HUD_g_FtHudPrimitiveStorage)[23] = 0;
-    ft_app_process_software_render_command_stream(&g_software_render_parameters.world_record_pool_base);
+    ft_app_process_software_render_command_stream(&g_software_render_parameters);
 
     position[0] = (FT_HUD_g_FtHudPositionTableB[13] + right) << 8;
     position[1] = (FT_HUD_g_FtHudPositionTableB[14] + bottom) << 8;
