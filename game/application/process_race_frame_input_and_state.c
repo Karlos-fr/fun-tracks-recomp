@@ -34,12 +34,6 @@
 #define FT_FRAME_BUFFER_BYTES ((unsigned char *)(uintptr_t)g_frame_buffer)
 
 /* Origine : 0x00420EA0 ProcessRaceFrameInputAndState. */
-/*
- * Processes one race/menu input frame.
- *
- * Parameters: none.
- * Returns: nothing.
- */
 void ft_app_process_race_frame_input_and_state(void)
 {
     int32_t handled;
@@ -513,12 +507,6 @@ void ft_app_process_race_frame_input_and_state(void)
     (*(double *)(void *)(FT_HEADING_TABLE21BC0 + ((index_) * 24) + (offset_)))
 
 /* Origine : 0x00421BC0 ProcessActiveCarKeyboardControls. */
-/*
- * Processes active car keyboard controls.
- *
- * Parameters: none.
- * Returns: nothing.
- */
 void ft_app_process_active_car_keyboard_controls(void)
 {
     FtSimCar *car;

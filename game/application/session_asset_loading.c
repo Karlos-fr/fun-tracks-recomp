@@ -665,4 +665,3 @@ uint8_t *g_app_pokal_pic_data;
 
 
 
-/* End of moved data. */

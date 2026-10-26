@@ -34,7 +34,6 @@ extern "C" {
 #include "game/renderer/renderer_state_snapshot.h"
 #include "game/renderer/software_render_frame_advance.h"
 
-/* Field accessors over the observed data blocks. */
 
 
 /* Front-end sequence state. The scalar double view of 0x004BE850 keeps the
@@ -43,9 +42,7 @@ extern "C" {
  * A scalar declaration preserves the original FPU operand order. */
 #define FT_FRONTEND_PAD_RECORD ((unsigned char *)&g_joystick_devices.joysticks[0].x_axis)
 
-/* Shutdown resources, released in the original fixed order. */
 
-/* Owned data, in original address order. */
 
 /* Origine : 0x0047E920 g_FtMenuTablePath. */
 char g_menu_table_path[23] = "baltazar\\data\\menu.tab";
@@ -89,15 +86,6 @@ FtAnimatedObjectTransform *g_menu_world_object_records =
 
 
 /* Origine : 0x004029A0 InitializeMenuSceneResources. */
-/*
- * Allocates menu scene buffers, loads menu color/table resources, initializes
- * the software framebuffer, draws the initial menu label, then starts menu
- * input/sound/resource state.
- *
- * Parameters: none.
- * Returns: le résultat de ft_gfx_initialize_menu_resources_and_state (1) : l'appelant
- * (RunGameLifecycle) teste EAX, laissé par ce dernier appel dans l'original.
- */
 int32_t ft_gfx_initialize_menu_scene_resources(void)
 {
     uint8_t *render_target;

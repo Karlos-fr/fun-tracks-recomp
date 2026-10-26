@@ -284,7 +284,6 @@ static int32_t s_view_translation_z;
 /* Origine : 0x0050DE08 g_FtObservedAbsoluteData_0050DDE0+0x28. */
 static int32_t s_texel17_texel_row;
 
-/* World scene, memory pools and spatial grid. */
 
 /* Origine : 0x00446800 RenderCurrentWorldScene. */
 /*
@@ -3496,13 +3495,6 @@ void ft_scene_build_world_renderer_fixed_rotation_matrix_3x3(
 int32_t g_scene_depth_bias_minus_quarter;
 
 /* Origine : 0x0044B5B0 SelectWorldRendererRasterizerCallbacks. */
-/*
- * Choisit deux callbacks de rasterisation selon l'etat courant du renderer et
- * remet deux champs de dispatch a zero.
- *
- * Parameters: none.
- * Returns: nothing.
- */
 void __cdecl ft_scene_select_world_renderer_rasterizer_callbacks(void)
 {
     /* Word offsets 34/22/26/27 are the original fields 88/58/68/6C. */

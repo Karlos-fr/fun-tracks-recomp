@@ -1,11 +1,10 @@
-/*
- * ft_sim_spawn_active_car_dynamic_effects (0x00444570): an original source file of its own.
- * Boundary with the previous file (emit_active_car_particle_effects): 1024.0 at
- * 0x0047ABC8 and 0x0047AB40; 512.0 at 0x0047ABD0 and 0x0047AB48; 921.6 at 0x0047ABD8 and
- * 0x0047ABA8.
- * Boundary with the next file (emit_car_dynamic_particle_effects): 3.6 at 0x0047ABC0 and
- * 0x0047AC68; 1024.0 at 0x0047ABC8 and 0x0047ABE8; 512.0 at 0x0047ABD0 and 0x0047ABF0.
- * Compiler profile: MSVC 4.2 /O2 /G5.
+/**
+ * @file spawn_active_car_dynamic_effects.c
+ * @brief Effets visuels autour de la voiture active (0x00444570).
+ *
+ * Fichier d'origine à part. Limites : 1024,0, 512,0 et 921,6 répétés avec
+ * emit_active_car_particle_effects (avant) ; 3,6, 1024,0 et 512,0 avec
+ * emit_car_dynamic_particle_effects (après).
  */
 #include "game/simulation/spawn_active_car_dynamic_effects.h"
 #include <math.h>
@@ -17,19 +16,9 @@
 #include "game/simulation/active_car_ghost_recording.h"
 #include "game/simulation/active_car_surface_effect.h"
 
-/* active car dynamic effects */
-/*
- * Active car dynamic effect spawning.
- */
 
 
 /* Origine : 0x00444570 SpawnActiveCarDynamicEffects. */
-/*
- * Spawns up to two dynamic visual effects around the active car.
- *
- * Parameters: none.
- * Returns: nothing.
- */
 void ft_sim_spawn_active_car_dynamic_effects(void)
 {
 
@@ -83,11 +72,7 @@ void ft_sim_spawn_active_car_dynamic_effects(void)
     command->animation_position = 0x1000;
     command->size_step = 0x1000;
     command->vertex_x = -25;
-    /* The index is read again here, after the fixed stores: MSVC 4.2 then
-     * loads it straight into the car-address register (original size). */
     car = &FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_STATE_BASE[g_app_active_race_participant_index];
-    /* Fixed-command stores keep MSVC 4.2 from interleaving these writes
-     * differently with the final car-address calculation. */
     FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND->vertex_y = -50;
     FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND->vertex_z = 22;
     command->angle_x = (int32_t)(car->roll_rad * 572.957795130822);
@@ -140,8 +125,6 @@ second_effect_path:
     command->animation_position = 0x1000;
     command->size_step = 0x1000;
     command->vertex_x = -25;
-    /* The index is read again here, after the fixed stores: MSVC 4.2 then
-     * loads it straight into the car-address register (original size). */
     car = &FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_STATE_BASE[g_app_active_race_participant_index];
     /* Same fixed-command stores as the first path. */
     FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND->vertex_y = -50;

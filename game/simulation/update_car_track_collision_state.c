@@ -56,7 +56,6 @@ void __cdecl ft_sim_update_car_pair_averages(int32_t car_index)
 
 
 
-/* update car track collision state */
 /* Integer track-face scan, polygon parity and shared collision result.
  */
 
@@ -340,7 +339,6 @@ FtSimTrackContact *ft_sim_update_car_track_collision_state(int32_t x, int32_t y,
     return FT_SIM_TRACK_PROBE_RESULT;
 }
 
-/* world surface lookup */
 /*
  * Locates a world surface beneath a position and prepares its triangle data.
  */

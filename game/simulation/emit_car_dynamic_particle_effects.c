@@ -18,7 +18,6 @@
 #include "game/data/unresolved_absolute_tables.h"
 #include "game/simulation/active_car_surface_effect.h"
 
-/* car dynamic particle effects */
 
 /* Origine : 0x004449B0 EmitCarDynamicParticleEffects. */
 void ft_sim_emit_car_dynamic_particle_effects(int32_t car_index)
@@ -125,7 +124,6 @@ void ft_sim_emit_car_dynamic_particle_effects(int32_t car_index)
     }
 }
 
-/* active car drive response */
 
 
 /* Origine : 0x00444D40 UpdateActiveCarDriveResponse. */
@@ -194,7 +192,6 @@ void ft_sim_update_active_car_drive_response(int32_t control_value)
     }
 }
 
-/* car direction state */
 
 
 /* Origine : 0x00444F40 UpdateCarDirectionState. */

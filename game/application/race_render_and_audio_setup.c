@@ -19,7 +19,6 @@
 
 /* Les indices de sortie ci-dessous sont des écarts d'adresse depuis 0x005285E0. */
 
-/* Initialization moved to the canonical race-world unit. */
 
 /* Origine : 0x0041F390 SelectRaceRenderConfiguration. */
 void ft_app_select_race_render_configuration(void)

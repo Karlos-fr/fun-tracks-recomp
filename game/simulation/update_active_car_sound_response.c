@@ -1,10 +1,10 @@
-/*
- * ft_sim_update_active_car_sound_response (0x004450C0): an original source file of its own.
- * Boundary with the previous file (emit_car_dynamic_particle_effects): 10.0 at
- * 0x0047ACA8 and 0x0047ABF8; 0.01 at 0x0047ACB8 and 0x0047AC30.
- * Boundary with the next file (update_car_looping_sound_voices): 120.0 at 0x0047AC88 and
- * 0x0047ACC0; 0.8 at 0x0047AC90 and 0x0047ACD0; 1500.0 at 0x0047AC98 and 0x0047ACD8.
- * Compiler profile: MSVC 4.2 /O2 /G5.
+/**
+ * @file update_active_car_sound_response.c
+ * @brief Son de roulement de la voiture active (0x004450C0).
+ *
+ * Fichier d'origine à part. Limites : 10,0 et 0,01 répétés avec
+ * emit_car_dynamic_particle_effects (avant) ; 120,0, 0,8 et 1500,0 avec
+ * update_car_looping_sound_voices (après).
  */
 #include "game/simulation/update_active_car_sound_response.h"
 #include <math.h>
@@ -18,7 +18,6 @@
 #include "game/simulation/active_car_sound_response.h"
 #include "game/simulation/dynamic_world_object_insert.h"
 
-/* active car sound response */
 
 
 /* Origine : 0x004450C0 UpdateActiveCarSoundResponse. */
@@ -34,7 +33,6 @@ void ft_sim_update_active_car_sound_response(void)
     int32_t distance_response;
     int32_t alternate_response;
     int32_t response_value;
-    /* Local order preserves EBX route and the original CMP operand order. */
     int32_t sound_index;
     int32_t route;
     int32_t route_value;
@@ -57,7 +55,6 @@ void ft_sim_update_active_car_sound_response(void)
         }
         if (FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_RACE_MODE == 1) {
             gate_cars = FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_CARS;
-            /* This pair shares one base load in the original. */
             if (gate_cars[0].has_finished == 1 &&
                     gate_cars[1].has_finished == 1) {
                 goto track_gate;

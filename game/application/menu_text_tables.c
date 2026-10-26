@@ -123,7 +123,6 @@ const char *g_keyboard_cheat_code_table[7] = {
     "STRINGS"
 };
 
-/* Track display names. */
 /* Origine : 0x0047DFA0 g_FtObservedDataBlock_00404A40_0047DFA0. */
 char *g_menu_track_display_names[8] = {
     "MOOSEJAW F.",

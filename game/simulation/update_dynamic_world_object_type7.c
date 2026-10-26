@@ -20,14 +20,6 @@
 #include "game/simulation/race_timing_reset.h"
 
 /* Origine : 0x004307B0 UpdateDynamicWorldObjectType7. */
-/*
- * Updates a type 7 dynamic world object and restores the car after emitting attached effects.
- *
- * Parameters:
- *   object_record: dynamic object update record.
- *   object_index: caller supplied object index, currently kept for ABI shape.
- * Returns: nothing.
- */
 void ft_sim_update_dynamic_world_object_type7(FtType7WorldObjectPartial *object_record, int32_t object_index)
 {
     double heading, selected_heading, alternate_heading, curve_input, curve;
@@ -607,10 +599,6 @@ void ft_sim_update_dynamic_world_object_type7(FtType7WorldObjectPartial *object_
 }
 
 /* Origine : 0x00431D00 UpdateDynamicWorldObjectSpatialState. */
-/* Water splash mesh: snapshot inputs, initialize on first update, move the
- * spatial owner, update both polygon frames and remove at captured lifetime.
- * Parameters: state is the 88-byte record; object_index selects owner and mesh.
- * Returns: nothing. Global owner base is reloaded across spatial calls. */
 void ft_sim_update_dynamic_world_object_spatial_state(
     FtDynamicMeshMoveState *state,
     int32_t object_index)

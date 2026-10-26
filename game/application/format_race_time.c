@@ -28,7 +28,6 @@ static __inline double scale_race_time_to_minutes(double elapsed_seconds)
     return elapsed_seconds * 0.016666666666666666;
 }
 
-/* update race hud and car viewport effects. */
 /*
  * Race HUD and car viewport effect update.
  *

@@ -75,7 +75,6 @@ extern void ft_raster_walk_blend_edge_kernel(void);
 
 
 
-/* Canonical routine moved to the renderer compilation unit. */
 /*
  * Sorts the three vertices, prepares the three sample edges and draws spans.
  * Parameters: triangle, three screen vertices and their sampling values.
@@ -83,7 +82,6 @@ extern void ft_raster_walk_blend_edge_kernel(void);
  */
 
 
-/* Triangle bodies are owned by software_sample_rasterization.c. */
 
 /*
  * Runtime kernels generated into the original renderer code arena. Public

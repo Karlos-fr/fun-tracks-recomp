@@ -22,10 +22,6 @@
 #include "game/simulation/race_timing_reset.h"
 #include "game/ui/pause_menu_overlay.h"
 
-/* integrate active car dynamics */
-/*
- * Active car dynamics and response interpolation.
- */
 
 /* Origine : 0x00442790 IntegrateActiveCarDynamics. */
 void ft_sim_integrate_active_car_dynamics(int32_t command_value, int32_t mode_flag)

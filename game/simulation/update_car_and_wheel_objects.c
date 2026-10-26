@@ -1,11 +1,9 @@
-/*
- * ft_sim_update_active_car_auxiliary_position, ft_sim_update_car_and_wheel_objects: one original source file
- * (0x0043D520, 0x0043D650).
- * Boundary with the previous file (update_car_physics_state): -0.5 at 0x0047A7C0 and
- * 0x0047A6E0.
- * No duplicated constant between ft_sim_update_active_car_auxiliary_position and
- * ft_sim_update_car_and_wheel_objects: kept together. Routines of other units follow.
- * Compiler profile: MSVC 4.2 /O2 /G5.
+/**
+ * @file update_car_and_wheel_objects.c
+ * @brief Position de la caméra de la voiture active et objets de la voiture et de ses roues
+ * (0x0043D520, 0x0043D650), un seul fichier d'origine.
+ *
+ * Limite : -0,5 répété avec update_car_physics_state (avant).
  */
 #include "game/simulation/update_car_and_wheel_objects.h"
 #include <math.h>
@@ -18,18 +16,13 @@
 #include "game/data/unresolved_absolute_tables.h"
 #include "game/simulation/ghost_car_playback.h"
 
-/* active car auxiliary position */
 
-/* update car and wheel objects */
 /*
  * Car body, wheel mesh, shadow and optional name object updates.
  */
 
 
 /* Origine : 0x0043D650 UpdateCarAndWheelObjects. */
-/* Update the car, four wheels, shadow and name records.
- * Parameters: car_index, car and participant slot. Returns: nothing.
- */
 void ft_sim_update_car_and_wheel_objects(int32_t car_index)
 {
 
@@ -84,9 +77,6 @@ void ft_sim_update_car_and_wheel_objects(int32_t car_index)
                 source = (unsigned char *)(uintptr_t)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_POINT_TABLE[FT_SIM_PARTICIPANT(car_index)->vehicle_model*4+0];
                 source_offset = source_offset + ((12));
                 point_index++;
-                /* Source words are read inside each expression, not cached.
-                 * X is spelled -(z*sin - x*cos): the same value as x*cos - z*sin,
-                 * but MSVC 4.2 then keeps the original subtraction order. */
                 rotated_z = (double)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(source,source_offset+4)*angle_cos +
                     (double)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(source,source_offset-4)*angle_sin;
                 FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(destination,-12) = (int32_t)(
@@ -130,8 +120,6 @@ void ft_sim_update_car_and_wheel_objects(int32_t car_index)
                 local_x = (double)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(source,source_offset-4);
                 FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(destination,point_index*12) = (int32_t)(local_x+
                     (double)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_TRANSLATION_X[list_index+FT_SIM_PARTICIPANT(car_index)->vehicle_model*4]);
-                /* The ASM (+0x397 FXCH) stores the +4 source word in the middle
-                 * slot and offsets the middle source word for the last slot. */
                 FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(destination,point_index*12+4) = (int32_t)local_z;
                 FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(destination,point_index*12+8) = (int32_t)(rotated_z+
                     (double)FT_UPDATE_CAR_AND_WHEEL_OBJECTS_TRANSLATION_Z[list_index+FT_SIM_PARTICIPANT(car_index)->vehicle_model*4]*1.5);
@@ -171,7 +159,7 @@ void ft_sim_update_car_and_wheel_objects(int32_t car_index)
         }
     }
     car = FT_UPDATE_CAR_AND_WHEEL_OBJECTS_CAR;
-    /* The original reuses the trigonometric locals for shadow X and ground. */
+    /* L'original réemploie les variables trigonométriques pour l'ombre et le sol. */
     angle_sin = car->position_x + height;
     height = car->position_z + height;
     angle_cos = car->ground_height;

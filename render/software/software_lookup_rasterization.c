@@ -692,14 +692,6 @@ static __inline void begin_clipped_lookup_triangle(void)
 }
 
 /* Origine : 0x0045D2A0 RasterizeClippedSoftwareTriangleLookup. */
-/*
- * Rasterizes a lookup triangle that crosses the mirror viewport.
- *
- * Parameters:
- *   triangle: only lookup_38 is read; vertices come from the shared state
- *             sorted by 0x0045CB80.
- * Returns: nothing.
- */
 void __cdecl ft_render_rasterize_clipped_software_triangle_lookup(const FtRasterLookupTriangle *triangle)
 {
     int32_t long_slope;

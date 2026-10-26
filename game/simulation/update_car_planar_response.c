@@ -18,7 +18,6 @@
 #include "game/data/unresolved_absolute_tables.h"
 #include "game/world/transparent_sprite_object_update.h"
 
-/* car state motion */
 /*
  * Car motion, race/contact state, impact effects and mesh rebuilding.
  */

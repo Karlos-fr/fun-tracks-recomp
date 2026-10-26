@@ -1,3 +1,7 @@
+/**
+ * @file update_active_car_simulation.h
+ * @brief Simulation de la voiture active à partir de ses commandes.
+ */
 #ifndef FUNTRACKS_UPDATE_ACTIVE_CAR_SIMULATION_H
 #define FUNTRACKS_UPDATE_ACTIVE_CAR_SIMULATION_H
 

@@ -1,9 +1,9 @@
-/*
- * ft_sim_update_car_mesh_state (0x00435910): an original source file of its own.
- * Boundary with the next file (update_car_physics_state): 1.5707963267949 at 0x0047A540
- * and 0x0047A748; 6.2831853071796 at 0x0047A550 and 0x0047A710.
- * Routines of other units come before and after it.
- * Compiler profile: MSVC 4.2 /O2 /G5.
+/**
+ * @file update_car_mesh_state.c
+ * @brief Maillage, placement et objets de rendu de la voiture active (0x00435910).
+ *
+ * Fichier d'origine à part. Limite : 1,5707963267949 et 6,2831853071796 répétés avec
+ * update_car_physics_state (après).
  */
 #include "game/simulation/update_car_mesh_state.h"
 #include "game/data/global_data_links.h"
@@ -24,18 +24,8 @@
 #include "game/simulation/ghost_car_playback.h"
 #include "game/simulation/race_world_initialization.h"
 
-/* update car mesh state */
-/*
- * Active car mesh state rebuild.
- */
 
 /* Origine : 0x00435910 UpdateCarMeshState. */
-/*
- * Rebuilds the active car mesh state, placement and related render objects.
- *
- * Parameters: none.
- * Returns: nothing.
- */
 void ft_sim_update_car_mesh_state(void)
 {
 
@@ -215,7 +205,6 @@ void ft_sim_update_car_mesh_state(void)
         loop_index += 0x10;
     }
 
-    /* Preserve the original grouping of the three extended x87 products. */
     derived_height = (double)collision_record[5] +
         (((double)collision_record[1] *
             ((double)(collision_record[7] - collision_record[4]) -

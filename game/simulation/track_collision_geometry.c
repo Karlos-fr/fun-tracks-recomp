@@ -1,18 +1,17 @@
-/* Nearby track collision geometry collection (0x00428B90). Original file proven by its constant pool 0x00479E28-0x00479E37: its 0.0 repeats the one of the preceding file (0x00479E20). */
+/**
+ * @file track_collision_geometry.c
+ * @brief Bords de piste proches d'un point, pour les chocs (0x00428B90).
+ *
+ * Fichier d'origine établi par sa réserve 0x00479E28-0x00479E37 : son 0,0 répète celui du
+ * fichier précédent (0x00479E20).
+ */
 #include "game/simulation/track_collision_geometry.h"
 #include "game/application/track_asset_names.h"
 
 
-/* collect nearby track collision geometry */
-/* Nearby track collision geometry collection.
- */
 
 
 /* Origine : 0x00428B90 CollectNearbyTrackCollisionGeometry. */
-/* Collects nearby triangle edges, removes reversed pairs, and copies doubles.
- * Parameters: output buffer; x/y/z position; mode selects distance and faces.
- * Returns: number of surviving edges.
- */
 int32_t ft_sim_collect_nearby_track_collision_geometry(double *output,
     int32_t x, int32_t y, int32_t z, int32_t mode)
 {
@@ -79,7 +78,6 @@ int32_t ft_sim_collect_nearby_track_collision_geometry(double *output,
                                 vertex_a = FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_L(face, 4) * 3;
                                 vertex_b = FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_L(face, 8) * 3;
                                 vertex_c = FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_L(face, 12) * 3;
-                                /* Preserve the original index advances and five-double records. */
                                 work_index++; work_index++; work_index++; work_index++;
                                 work_index++; work_index++; work_index++; work_index++;
                                 FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK[work_index] = 0.0;
@@ -118,7 +116,6 @@ int32_t ft_sim_collect_nearby_track_collision_geometry(double *output,
     record_index = 0;
     if (edge_count > 0) {
         do {
-            /* Derive the stride from the counter; a separate cursor changes codegen. */
             edge_index = record_index * 5;
             if (FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK[edge_index + 8] == 0.0) {
                 other_edge = record_index + 1;

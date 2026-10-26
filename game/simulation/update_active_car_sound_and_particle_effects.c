@@ -1,13 +1,10 @@
-/*
- * ft_sim_update_active_car_control_intensity_state, ft_sim_update_active_car_sound_and_particle_effects: one
- * original source file (0x00442E90, 0x00442FE0).
- * Boundary with the previous file (integrate_active_car_dynamics): 0.4 at 0x0047AAB8 and
- * 0x0047AA30; -1.0 at 0x0047AAC0 and 0x0047AA90; 2.0 at 0x0047AAC8 and 0x0047AA48.
- * Boundary with the next file (emit_active_car_sound_and_particle_burst): 2.0 at
- * 0x0047AAC8 and 0x0047AB20; 20.0 at 0x0047AAE0 and 0x0047AB28.
- * No duplicated constant between ft_sim_update_active_car_control_intensity_state and
- * ft_sim_update_active_car_sound_and_particle_effects: kept together.
- * Compiler profile: MSVC 4.2 /O2 /G5.
+/**
+ * @file update_active_car_sound_and_particle_effects.c
+ * @brief Intensité des commandes, sons et particules de la voiture active
+ * (0x00442E90, 0x00442FE0), un seul fichier d'origine.
+ *
+ * Limites : 0,4, -1,0 et 2,0 répétés avec integrate_active_car_dynamics (avant) ; 2,0 et 20,0 avec
+ * emit_active_car_sound_and_particle_burst (après).
  */
 #include "game/simulation/update_active_car_sound_and_particle_effects.h"
 #include "game/data/global_data_links.h"
@@ -23,10 +20,8 @@
 #include "game/simulation/eligible_car_race_times.h"
 #include "game/simulation/race_timing_reset.h"
 
-/* update active car control intensity */
 
 /* Origine : 0x00442E90 UpdateActiveCarControlIntensityState. */
-/* Applies the caller's intensity to the active car's control flags. */
 void ft_sim_update_active_car_control_intensity_state(int32_t intensity)
 {
     FtSimCar *car;
@@ -49,15 +44,8 @@ void ft_sim_update_active_car_control_intensity_state(int32_t intensity)
         FT_SIM_ACTIVE_CAR->forced_skid_frames = 10;
 }
 
-/* active car sound and particles */
-/* Active-car sound requests and temporary motion effects.
- */
 
 /* Origine : 0x00442FE0 UpdateActiveCarSoundAndParticleEffects. */
-/* Updates sound handles, temporary motion values and particle emission.
- * Literal constants retain the original operands; the merged pool is compared memberwise.
- * Parameters: none. Returns: nothing.
- */
 void ft_sim_update_active_car_sound_and_particle_effects(void)
 {
     FtSimCar *car;
@@ -88,7 +76,7 @@ void ft_sim_update_active_car_sound_and_particle_effects(void)
     if (mode != 0) {
         car->turbo_charge -= 2.5;
         field = &FT_SIM_ACTIVE_CAR->turbo_charge;
-        /* Original compares zero with the field; unordered skips clearing. */
+        /* L'original compare zéro au champ ; un résultat non ordonné saute l'effacement. */
         if (0.0 >= *field) {
             *field = 0.0;
             FT_SIM_ACTIVE_CAR->turbo_mode = 0;

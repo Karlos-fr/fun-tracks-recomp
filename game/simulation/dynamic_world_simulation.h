@@ -55,7 +55,6 @@ typedef struct FtCollisionContact {
 /** Signe d'un float : -1, 0 ou 1. */
 extern int32_t ft_sim_get_float_sign(float value);
 
-/* compute collision object orientation response views. */
 
 typedef struct FtPoint2f {
     float x; /* 0x00 */
@@ -77,7 +76,6 @@ typedef struct FtPoint2f {
 #define FT_UPDATE_COLLISION_OBJECT_D(ptr, off) (*(double *)(void *)((unsigned char *)(ptr) + (off)))
 
 
-/* collision vector pair views. */
 
 typedef struct FtCollisionVectorPair {
     FtVec3d normal;
@@ -85,7 +83,6 @@ typedef struct FtCollisionVectorPair {
 } FtCollisionVectorPair;
 
 
-/* world object sound voices views. */
 
 
 
@@ -164,7 +161,6 @@ typedef struct FtEmitterTransform {
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SOUND_RATE42BC(t) (g_car_effect_state_configuration[38 + (t)])
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SOUND_LEVEL42BC(t) (g_car_effect_state_configuration[48 + (t)])
 
-/* update transparent sprite object views. */
 
 /** Tailles des emplacements spatial (32 octets) et de maillage (800 octets) d'un objet dynamique. */
 enum FtSimSpriteSlotStrides {
@@ -207,7 +203,6 @@ typedef struct FtSimSpriteMesh {
 
 
 
-/* transparent sprite object update views. */
 
 /** Mêmes tailles, vues par la variante 0x0042E5A0. */
 enum FtSimSpriteAltSlotStrides {
@@ -235,7 +230,6 @@ enum FtSimSpriteAltSlotStrides {
 #define FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_WORLD_RENDER_HEIGHT_SCALE \
     g_race_view_height_scale
 
-/* plot object update views. */
 
 enum FtPlotObjectLayout {
     FT_PLOT_OBJECT_UPDATE_PLOT_OBJECT_COUNT = 200,
@@ -262,7 +256,6 @@ typedef struct FtPlotBoundsRecordPartial {
     ((FtPlotBoundsRecordPartial *)&g_dynamic_world_object_bounds_storage[0])
 #define FT_PLOT_OBJECT_UPDATE_PLOT_MOVE_ERROR "FEL VID LI_MOVEOBJECT HANDLE PLOT\n"
 
-/* super plot object update views. */
 
 enum FtSuperPlotObjectLayout {
     FT_SUPER_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_BOUNDS_STRIDE = 0x320
@@ -339,7 +332,6 @@ typedef struct FtSuperPlotBoundsRecordPartial {
 #define FT_FLYING_PARTS_OBJECT_UPDATE_MESH ((FtFlyingPartsMesh *)&((uint8_t *)g_dynamic_world_object_bounds_storage)[0])
 #define FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT (&g_sim_dynamic_effect_request)
 
-/* dynamic world object update views. */
 
 /** Capacité de la table des objets dynamiques et pas des voitures, vus par la mise à jour. */
 enum FtSimDynamicWorldUpdateConstants {
@@ -408,7 +400,6 @@ extern void ft_app_apply_nested_allocation_record_frame_deltas(void);
 
 
 
-/* deferred dynamic world object update views. */
 
 enum FtDeferredDynamicWorldObjectLayout {
     FT_DEFERRED_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_STRIDE = 0x20,
@@ -497,7 +488,6 @@ typedef struct FtDynamicMeshBoundsPartial {
 
 /* transient car spatial object views. */
 #define FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(p,o) (*(int32_t *)((uint8_t *)(p)+(o)))
-/* This declaration order preserves the measured transient-object addressing. */
 
 typedef struct FtPos3d { double x; double y; double z; } FtPos3d;
 
@@ -522,7 +512,6 @@ typedef struct FtPos3d { double x; double y; double z; } FtPos3d;
     ((int32_t *)(uintptr_t)(g_sim_car_mesh_point_table))
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_PARTICIPANT_TABLE ((int32_t *)g_race_participant_base)
 
-/* active car surface effect views. */
 
 
 #define FT_ACTIVE_CAR_SURFACE_EFFECT_ACTIVE_CAR_INDEX g_app_active_race_participant_index
@@ -531,7 +520,6 @@ typedef struct FtPos3d { double x; double y; double z; } FtPos3d;
 #define FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_RESOURCE ((const FtTransparentSpriteAnimationFrame *)g_sim_car_surface_effect_frames)
 #define FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND (&g_sim_dynamic_effect_request.sprite)
 
-/* dynamic world object insert views. */
 
 /** Capacité de la table des objets dynamiques, taille d'un objet en mots, pas des voitures. */
 enum FtSimDynamicWorldInsertConstants {
@@ -546,7 +534,6 @@ enum FtSimDynamicWorldInsertConstants {
 #define FT_DYNAMIC_WORLD_OBJECT_INSERT_DISTANCE_GATE_VALUE g_dynamic_world_object_distance_gate_value
 #define FT_DYNAMIC_WORLD_OBJECT_INSERT_DISTANCE_GATE_FLAG g_dynamic_world_object_distance_gate_flag
 
-/* weather object update views. */
 
 #define FT_WEATHER_OBJECT_UPDATE_CAR_BASE g_car_state_base
 #define FT_WEATHER_OBJECT_UPDATE_TIME g_dynamic_world_object_distance_gate_value
@@ -561,7 +548,6 @@ enum FtSimDynamicWorldInsertConstants {
 #define FT_WEATHER_OBJECT_UPDATE_OWNER_BASE g_sim_weather_spatial_owners
 #define FT_WEATHER_OBJECT_UPDATE_EFFECT (&g_sim_dynamic_effect_request)
 
-/* weather system update views. */
 
 
 
@@ -584,7 +570,6 @@ extern double __cdecl fmod(double x, double y);
  * descendre un panneau de l'écran des résultats (race_presentation.c). */
 #define FT_WEATHER_SYSTEM_UPDATE_RESULTS_DROP_ANGLE_RAD g_race_results_panel_angle_rad
 
-/* quantized curve views. */
 
 /* animated object views. */
 #define FT_ANIMATED_OBJECT_ANIMATED_OBJECT_COUNT \

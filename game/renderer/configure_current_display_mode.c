@@ -37,7 +37,6 @@
 #define FT_SOUND_QUEUE_ENABLED g_gfx_is_sound_queue_enabled
 #define FT_NON_POSITIONAL_SOUND_REQUEST g_gfx_non_positional_sound_request
 
-/* Owned data, in original address order. */
 
 /* Origine : 0x004BE638 g_FtNonPositionalSoundRequest. */
 FtAudioSoundRequest g_gfx_non_positional_sound_request;

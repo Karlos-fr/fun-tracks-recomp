@@ -17,9 +17,6 @@
 #include "game/application/world_asset_loading.h"
 #include "game/simulation/active_car_surface_effect.h"
 
-/* emit active car particle effects */
-/* Shared dynamic-object commands for active-car particle effects.
- */
 
 /* Origine : 0x00443760 EmitActiveCarParticleEffects. */
 void ft_sim_emit_active_car_particle_effects(void)

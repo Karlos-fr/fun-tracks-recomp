@@ -47,16 +47,13 @@ typedef struct FtDebugLogSwitches {
 
 
 
-/* BEGIN PORTED SCALAR CONSTANTS */
 
-/* END PORTED SCALAR CONSTANTS */
 
 /* Origine : 0x00552E48 g_FtRaceControlTimeValueByOffset552E48. */
 /** Horloge du compte à rebours de départ, en unités d'horloge (1/36 ms × 1 000) : de 0 à 200, puis
  *  -1 une fois la course lancée. */
 double g_race_start_countdown_time;
 
-/* BEGIN AUTO-PORTED STRING DATA */
 
 
 
@@ -67,9 +64,7 @@ double g_race_start_countdown_time;
  * aucun lien établi avec ce maillage. */
 
 
-/* END AUTO-PORTED STRING DATA */
 
-/* BEGIN FPO-DEPENDENCY DATA */
 
 /** Largeur de l'écran pour le lecteur de pages. */
 /* Origine : 0x004C50D0 g_FtObservedDataBlock_00404A40_004C50D0+0x0. */
@@ -95,9 +90,7 @@ uint32_t g_menu_is_entry_selection_kept;
 
 
 
-/* END FPO-DEPENDENCY DATA */
 
-/* BEGIN BATCH-PORTED GLOBAL STATE */
 
 
 
@@ -180,16 +173,10 @@ char g_graphics_error_buffer_anchor[256];
  *  ses vues. */
 int32_t g_render_lft_font_slots[13093];
 
-/* END BATCH-PORTED GLOBAL STATE */
 
-/* BEGIN PORTED STRING DATA FROM UNREGISTERED FALLBACK SOURCES */
-/* END PORTED STRING DATA FROM UNREGISTERED FALLBACK SOURCES */
 
-/* BEGIN PORTED CRT CONSTANT DATA */
 
-/* END PORTED CRT CONSTANT DATA */
 
-/* BEGIN PORTED RDATA CONSTANT BLOCKS */
 
 /* 0x00479E10 (500.0) et 0x00479E18 (850.0) sont des constantes du compilateur dans
  * car_simulation_runtime (ft_sim_find_track_surface_near_car). Les trois doubles qui suivent
@@ -199,9 +186,7 @@ int32_t g_render_lft_font_slots[13093];
 
 /* 0x0047AEF0..0x0047AFC7 est la réserve de constantes de renderer/resource_memory.c. Les mots
  * qui suivent appartiennent à des fichiers suivants, pas encore réécrits en C. */
-/* END PORTED RDATA CONSTANT BLOCKS */
 
-/* BEGIN AUTO-PORTED TABLE DATA */
 
 
 /* Storage for 0x004BE768 is owned by main_menu_runtime.c. */
@@ -229,14 +214,10 @@ FtPointerTableState g_render_resource_record_table;
 FtWorldMesh *g_car_mesh_table[11];
 
 
-/* END AUTO-PORTED TABLE DATA */
-
-/* BEGIN RESOLVED ABSOLUTE STRINGS */
 
 
-/* END RESOLVED ABSOLUTE STRINGS */
 
-/* BEGIN RESOLVED ABSOLUTE DATA RANGES */
+
 
 /* Origine : 0x004C5488 g_FtObservedAbsoluteData_004C5488. */
 int16_t g_track_geometry_table_by_track[8];
@@ -473,9 +454,7 @@ int32_t g_race_track_scores[8];
 
 
 
-/* END RESOLVED ABSOLUTE DATA RANGES */
 
-/* BEGIN RESOLVED ABSOLUTE SCALARS */
 
 
 
@@ -559,25 +538,18 @@ int32_t g_race_ghost_car_sound_handle;
 
 
 
-/* END RESOLVED ABSOLUTE SCALARS */
 
-/* BEGIN RESOLVED ABSOLUTE POINTER DATA */
 
 extern void _fptrap(void);
 
-/* END RESOLVED ABSOLUTE POINTER DATA */
 
-/* BEGIN RESOLVED ABSOLUTE REVIEWED RANGES */
-/* END RESOLVED ABSOLUTE REVIEWED RANGES */
 
 /* Données mises à zéro employées par les fichiers des menus compilés en C++ (qui les auraient
  * placées dans leur propre .bss) ; fichier d'origine non établi. */
-/* src/game/application/menu_canada_resources.cpp */
 /* Origine : 0x004BE734 g_FtObservedAbsoluteData_004BE734. */
 int32_t g_menu_script_file_size;
 /* Origine : 0x004BE814 g_FtObservedAbsoluteData_004BE814. */
 int32_t g_menu_car_texture_size;
-/* src/game/renderer/update_frontend_sequence_frame.cpp */
 /* Origine : 0x004BE590 g_FtMenuSoundOutputLevel. */
 int32_t g_menu_sound_output_level;
 /** Mis à 1 sur la page des voitures quand les deux joueurs sont prêts. Bizarrerie d'origine : jamais lu. */
@@ -689,7 +661,6 @@ uint8_t *g_menu_car_select_pictures;
 /** Non nul quand la touche saisie est déjà prise par une autre commande : le menu affiche son avertissement. */
 /* Origine : 0x004BF564 g_FtObservedAbsoluteData_004BF550+0x14. */
 int32_t g_menu_is_key_conflict_shown;
-/* src/game/application/script_player_runtime.cpp */
 /** Part du pas courant à jouer : 1 pour un pas entier, la fraction restante pour le dernier. */
 /* Origine : 0x004C4E48 g_FtObservedAbsoluteData_004C4E48+0x0. */
 double g_menu_script_step_fraction;
@@ -730,7 +701,6 @@ int32_t g_menu_script_step_index;
 /** Temps écoulé de l'image pour le lecteur de script des menus ; il joue un pas par unité entière. */
 /* Origine : 0x004C5180 g_FtObservedAbsoluteData_004C5180+0x0. */
 double g_menu_script_frame_delta;
-/* src/game/application/process_main_menu_input_and_state.cpp */
 /** Table des écrans de chaque langue (0 anglais à 5 français). */
 /* Origine : 0x004BEB20 g_FtObservedDataBlock_00404A40_004BEB20+0x0. */
 FtMenuObjectRecord **g_menu_screens_by_language[6];

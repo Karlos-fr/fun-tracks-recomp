@@ -11,7 +11,6 @@
 #define FT_DYNAMIC_WORLD_BOUNDS_STORAGE_SIZE 0x27100
 #define FT_DYNAMIC_WORLD_OBJECT_COUNT 200
 
-/* Existing storage owner; initialization bodies live in race_world_initialization.c. */
 /* Origine : 0x00528800 g_FtDynamicWorldObjectBoundsStorage. */
 unsigned char g_dynamic_world_object_bounds_storage[FT_DYNAMIC_WORLD_BOUNDS_STORAGE_SIZE];
 /* Origine : 0x0054F994 g_FtDynamicWorldOwnerSlotsByOffset54F994. */

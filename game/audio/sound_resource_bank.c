@@ -22,12 +22,6 @@
 FtSoundResourceBank *g_sound_resource_bank_table_anchor[FT_SOUND_BANK_COUNT];
 
 /* Origine : 0x00458370 ComputeUnsignedQ32Reciprocal. */
-/*
- * Computes the low Q32 reciprocal word with the original two DIV operations.
- *
- * Parameters: divisor: unsigned divisor; zero traps in the original, one returns zero.
- * Returns: low 32 bits of the quotient.
- */
 uint32_t ft_audio_compute_unsigned_q32_reciprocal(uint32_t divisor)
 {
     /* Recomp (étape 8.1) : calcul en C (game/math/fixed_point.c). */

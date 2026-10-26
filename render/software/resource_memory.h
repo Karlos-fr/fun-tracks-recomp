@@ -5,7 +5,6 @@
 #include "game/base_types.h"
 #include "render/software/graphics_dispatch.h"
 
-/* ---- Allocation tables and resource payload variants. */
 
 /**
  * Table extensible de pointeurs (allocations, enregistrements de ressources, instances...) : la
@@ -54,7 +53,6 @@ void ft_render_duplicate_string_allocation(
     const char *source,
     char **copy_out);
 
-/* ---- Hash tables and keyed record storage. */
 
 typedef struct FtHashTableEntry {
     uint32_t hash;       /* +0x00 */
@@ -71,7 +69,6 @@ typedef struct FtHashTableState {
 
 void ft_render_initialize_state_record_with128_byte_buffer(FtHashTableState *state);
 
-/* ---- Resource records, renderer descriptors and their registry. */
 
 #pragma pack(push, 1)
 typedef struct FtDefaultResourceRecord {
@@ -197,7 +194,6 @@ void ft_render_add_vec3d_in_place(
     FtVec3d *destination,
     const FtVec3d *addend);
 
-/* ---- Renderer state tables. */
 
 /** ---- Globals -------------------------------------------------------- */
 
@@ -210,7 +206,6 @@ extern int32_t g_render_resource_conversion_pending;
 
 
 
-/* ---- Routines of this unit ------------------------------------------ */
 
 void __cdecl ft_render_initialize_renderer_state_tables(void);
 void ft_render_initialize_spare_hash_table(void);

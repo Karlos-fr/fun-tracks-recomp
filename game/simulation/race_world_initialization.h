@@ -1,3 +1,7 @@
+/**
+ * @file race_world_initialization.h
+ * @brief Préparation du monde de la course : objets spatiaux, météo et objets du monde.
+ */
 #ifndef FUNTRACKS_RACE_WORLD_INITIALIZATION_H
 #define FUNTRACKS_RACE_WORLD_INITIALIZATION_H
 #include <stdio.h>
@@ -83,6 +87,8 @@ enum FtSimSkidMarkPoolLayout {
     FT_SIM_SKID_MARK_GEOMETRY_SIZE = 196,
     FT_SIM_SKID_MARK_GEOMETRY_STORAGE_SIZE = FT_SIM_SKID_MARK_COUNT * FT_SIM_SKID_MARK_GEOMETRY_SIZE
 };
+/** Position de départ de la première voiture (x, y, z arrondis) ; aucun
+ *  lecteur dans l'original. */
 extern int32_t g_sim_first_car_start_position[3];
 
 /** Composantes du genre de chaque objet de placement. */

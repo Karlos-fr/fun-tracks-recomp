@@ -1,11 +1,11 @@
-/*
- * ft_sim_update_active_car_input_and_audio (0x004414B0): an original source file of its own.
- * Boundary with the previous file (update_car_heading_alignment_counter):
- * 1.5707963267949 at 0x0047A9C8 and 0x0047A888.
- * Boundary with the next file (update_active_car_simulation): 1.5707963267949 at
- * 0x0047A9C8 and 0x0047A9F8; 100.0 at 0x0047A9D8 and 0x0047AA10.
- * Routines of other units come before it.
- * Compiler profile: MSVC 4.2 /O2 /G5.
+/**
+ * @file update_active_car_input_and_audio.c
+ * @brief Entrées du joueur appliquées à sa voiture et aux menus de course
+ * (0x004414B0).
+ *
+ * Fichier d'origine à part. Limites : 1,5707963267949 répété avec
+ * update_car_heading_alignment_counter (avant) ; 1,5707963267949 et 100,0 avec
+ * update_active_car_simulation (après).
  */
 #include "game/simulation/update_active_car_input_and_audio.h"
 #include "game/simulation/update_active_car_simulation.h"
@@ -24,18 +24,8 @@
 #include "game/ui/confirmation_prompt_overlay.h"
 #include "game/ui/pause_menu_overlay.h"
 
-/* update active car input and audio */
-/*
- * Active car input and menu/audio control update.
- */
 
 /* Origine : 0x004414B0 UpdateActiveCarInputAndAudio. */
-/*
- * Polls input and maps the active player controls to car simulation and menu state.
- *
- * Parameters: none.
- * Returns: nothing.
- */
 void ft_sim_update_active_car_input_and_audio(void)
 {
     int32_t throttle;

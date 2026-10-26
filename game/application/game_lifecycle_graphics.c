@@ -1280,7 +1280,6 @@ static FtMenuNetworkSession race_network_session_view(void)
 }
 
 /* Origine : 0x004171F0 RunGameFrame. */
-/* No parameters; all three original returns leave EAX zero. */
 int32_t ft_app_run_game_frame(void)
 {
     FtMenuNetworkSession race_session;

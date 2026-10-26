@@ -19,10 +19,6 @@
 #include "game/simulation/race_timing_reset.h"
 
 /* Origine : 0x0042EA60 UpdateSuperPlotObject. */
-/* Update the four-polygon plot mesh and fixed-point movement/orientation.
- * Parameters: state is the 80-byte movement record; object_index selects
- * a mesh record and a 32-byte owner slot. Returns: none.
- */
 void ft_sim_update_super_plot_object(
     FtSuperPlotMoveState *state,
     int32_t object_index)
@@ -143,14 +139,6 @@ void ft_sim_update_super_plot_object(
 }
 
 /* Origine : 0x0042ED60 UpdateDynamicWorldObjectType3. */
-/*
- * Updates a type 3 dynamic world object and emits its impact effects.
- *
- * Parameters:
- *   object_record: dynamic object update record.
- *   object_index: caller supplied object index, currently kept for ABI shape.
- * Returns: nothing.
- */
 void ft_sim_update_dynamic_world_object_type3(FtType3WorldObjectPartial *object_record, int32_t object_index)
 {
     /* Named-array stores preserve the original command scheduling;

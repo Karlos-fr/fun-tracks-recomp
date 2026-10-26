@@ -13,7 +13,6 @@
 #include "game/application/timed_message_slots.h"
 #include "game/simulation/race_render_configuration.h"
 
-/* timed message slots. */
 /*
  * Timed message slot allocation and lifetime updates.
  * Compiler profile: MSVC 4.2 /O2 /G5.

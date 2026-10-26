@@ -931,8 +931,6 @@ void ft_app_load_selected_track_configuration(void)
 
 
 /* Origine : 0x00419690 ConfigureRaceParticipantVehicles. */
-/* Assign unused vehicle IDs to computer participants, publish their labels,
- * then initialize their setup and tuning. Parameters: none. Returns: nothing. */
 void ft_app_configure_race_participant_vehicles(void)
 {
     struct FtVehicleAssignmentScan {
@@ -1133,4 +1131,3 @@ void ft_app_set_selected_track_asset_names(void)
 
 
 
-/* End of moved data. */

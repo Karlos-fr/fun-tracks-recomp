@@ -1,12 +1,9 @@
-/*
- * ft_sim_update_car_looping_sound_voices, ft_sim_update_ghost_car_objects: one original source file
- * (0x004453E0, 0x00445A60).
- * Boundary with the previous file (update_active_car_sound_response): 120.0 at
- * 0x0047ACC0 and 0x0047AC88; 0.8 at 0x0047ACD0 and 0x0047AC90; 1500.0 at 0x0047ACD8 and
- * 0x0047AC98.
- * No duplicated constant between ft_sim_update_car_looping_sound_voices and ft_sim_update_ghost_car_objects:
- * kept together. Routines of other units follow (0x00445D30...).
- * Compiler profile: MSVC 4.2 /O2 /G5.
+/**
+ * @file update_car_looping_sound_voices.c
+ * @brief Sons en boucle des voitures et objets de la voiture fantôme
+ * (0x004453E0, 0x00445A60), un seul fichier d'origine.
+ *
+ * Limite : 120,0, 0,8 et 1500,0 répétés avec update_active_car_sound_response (avant).
  */
 #include "game/simulation/update_car_looping_sound_voices.h"
 #include "game/data/global_data_links.h"
@@ -25,14 +22,12 @@
 #include "game/simulation/ghost_car_playback.h"
 #include "game/ui/pause_menu_overlay.h"
 
-/* update car looping sound voices */
 /* Distance attenuation and response tables for looping car sounds.
  */
 
 
-/* The shared secondary-distance calculation keeps both magnitudes on x87.
- * The result is truncated to long before the caller takes its square root.
- * This is a reconstruction helper, not an identified original routine. */
+/* Distance au carré entre deux points, tronquée en entier ; l'appelant en
+ * prend la racine. */
 static __inline int32_t loop_sound_squared_distance(double x, double z)
 {
     x = fabs(x);
@@ -57,9 +52,6 @@ static __inline void update_engine_voice(int32_t handle, int32_t pitch, int32_t 
 }
 
 /* Origine : 0x004453E0 UpdateCarLoopingSoundVoices. */
-/* Updates two car voices and an optional ghost voice.
- * Parameters: none. Returns: nothing.
- */
 void ft_sim_update_car_looping_sound_voices(void)
 {
     FtSimCar *car;
@@ -72,8 +64,6 @@ void ft_sim_update_car_looping_sound_voices(void)
     double delta_x;
     double delta_z;
 
-    /* Each mode path reloads the car base; the two cars in mode 1 share
-     * that snapshot, while the final 0x604 test reads a fresh base. */
     car = FT_SIM_ACTIVE_CAR;
     if (car->is_recovering_fall == 0 && car->is_recovering_crash == 0 && car->is_recovering_drowned == 0) {
         if (g_dynamic_world_object_distance_gate_value >= 120.0 &&
@@ -92,8 +82,6 @@ void ft_sim_update_car_looping_sound_voices(void)
             delta_x *= 0.8;
             delta_z *= 0.8;
         }
-        /* Once the squared distance is consumed, delta_z retains the gain.
-         * Reusing this finished magnitude preserves the two-slot x87 frame. */
         squared_distance = (int32_t)(delta_x * delta_x + delta_z * delta_z);
         if (squared_distance != 0)
             delta_z = (1500.0 - sqrt((double)squared_distance)) * 0.0006666666666666666;
@@ -165,17 +153,15 @@ void ft_sim_update_car_looping_sound_voices(void)
     } else {
         voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(g_race_ghost_car_sound_handle);
         if (voice != 0) *(int32_t *)(voice + 12) = 0;
-        /* Both independent handle lookups are present in the original. */
+        /* L'original fait bien les deux recherches de poignée. */
         voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(g_race_ghost_car_sound_handle);
         if (voice != 0) *(int32_t *)(voice + 12) = 0;
     }
 }
 
-/* ghost car playback */
 
 
-/* Shade each polygon field of one wheel mesh. The destination offset is
- * measured in longs; the historical wheel shade stride is 2080 bytes. */
+/* Teinte chaque face d'un maillage de roue (pas de 2 080 octets entre les roues). */
 static __inline void shade_ghost_wheel_mesh(FtWorldMesh **slot, int32_t shade, int32_t word_offset)
 {
     int32_t shade_offset;
@@ -192,10 +178,6 @@ static __inline void shade_ghost_wheel_mesh(FtWorldMesh **slot, int32_t shade, i
 }
 
 /* Origine : 0x00445A60 UpdateGhostCarObjects. */
-/* Apply a captured ghost frame to body and four wheel spatial objects.
- * Parameters: none. Returns: nothing.
- * Preserve transformed values across calls and reload the shared object base
- * before each store. Mesh count/base loads remain inside the shade loops. */
 void ft_sim_update_ghost_car_objects(void)
 {
     FtAnimatedObjectTransform *objects;
@@ -238,8 +220,7 @@ void ft_sim_update_ghost_car_objects(void)
     pulse = sin(pulse);
     pulse = pulse * 3.0;
     body_shade = (int32_t)pulse + FT_GHOST_CAR_PLAYBACK_GHOST_SHADE_BASE;
-    /* The body mesh header (vertex and polygon counts) precedes its shade
-     * fields; both counts are read again after each store into the mesh. */
+    /* L'en-tête du maillage de la caisse (nombres de sommets et de faces) précède ses teintes. */
     body_mesh = (FtGhostMeshHeader *)&FT_GHOST_CAR_PLAYBACK_BODY_VERTEX_COUNT;
     shade_offset = 0;
     while (shade_offset < body_mesh->polygon_count * FT_GHOST_CAR_PLAYBACK_GHOST_SHADE_FIELD_STRIDE) {
@@ -252,8 +233,6 @@ void ft_sim_update_ghost_car_objects(void)
     pulse = sin(pulse);
     pulse = pulse * 3.0;
     wheel_shade = (int32_t)pulse + FT_GHOST_CAR_PLAYBACK_GHOST_SHADE_BASE;
-    /* Index the mesh table directly: MSVC strength-reduces it into the
-     * original table cursor (EDX) beside the shade offset (EDI). */
     wheel_index = 0;
     do {
         shade_ghost_wheel_mesh(&FT_GHOST_CAR_PLAYBACK_GHOST_WHEEL_MESH_TABLE[FT_GHOST_CAR_PLAYBACK_PLAYBACK_CAR_INDEX * 4 + wheel_index], wheel_shade, wheel_index * 520);

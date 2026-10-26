@@ -10,12 +10,6 @@
 #include "game/ui/pause_menu_overlay.h"
 
 /* Origine : 0x0042ACB0 UpdateDynamicObjectEmitters. */
-/*
- * Updates timed dynamic object emitters and spawns dynamic world objects.
- *
- * Parameters: none.
- * Returns: nothing.
- */
 void ft_sim_update_dynamic_object_emitters(void)
 {
     /* Named-array stores preserve the original command scheduling;

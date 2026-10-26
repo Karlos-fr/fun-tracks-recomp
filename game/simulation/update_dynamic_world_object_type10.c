@@ -19,14 +19,6 @@
 #include "game/world/transparent_sprite_object_update.h"
 
 /* Origine : 0x00432040 UpdateDynamicWorldObjectType10. */
-/*
- * Updates a type 10 dynamic world object and restores the car after its initial motion.
- *
- * Parameters:
- *   object_record: dynamic object update record.
- *   object_index: caller supplied object index, currently kept for ABI shape.
- * Returns: nothing.
- */
 void ft_sim_update_dynamic_world_object_type10(FtType10WorldObjectPartial *object_record, int32_t object_index)
 {
     FtType10WorldObjectPartial *record;

@@ -1,11 +1,10 @@
-/*
- * ft_sim_update_active_car_simulation (0x00442150): an original source file of its own.
- * Boundary with the previous file (update_active_car_input_and_audio): 1.5707963267949
- * at 0x0047A9F8 and 0x0047A9C8; 100.0 at 0x0047AA10 and 0x0047A9D8.
- * Boundary with the next file (integrate_active_car_dynamics): 1.5707963267949 at
- * 0x0047A9F8 and 0x0047AA38; 4.7123889803847 at 0x0047AA00 and 0x0047AA40; 2.0 at
- * 0x0047AA08 and 0x0047AA48.
- * Compiler profile: MSVC 4.2 /O2 /G5.
+/**
+ * @file update_active_car_simulation.c
+ * @brief Simulation de la voiture active à partir de ses commandes (0x00442150).
+ *
+ * Fichier d'origine à part. Limites : 1,5707963267949 et 100,0 répétés avec
+ * update_active_car_input_and_audio (avant) ; 1,5707963267949,
+ * 4,7123889803847 et 2,0 avec integrate_active_car_dynamics (après).
  */
 #include "game/simulation/update_active_car_simulation.h"
 #include "game/simulation/integrate_active_car_dynamics.h"
@@ -22,7 +21,6 @@
 #include "game/application/update_frame_and_race_timers.h"
 #include "game/application/world_asset_loading.h"
 
-/* active car simulation */
 /*
  * Simulation de la voiture active depuis les commandes du participant actif.
  */

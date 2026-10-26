@@ -18,10 +18,6 @@
 #include "game/simulation/active_car_auxiliary_position.h"
 #include "game/simulation/race_world_initialization.h"
 
-/* update car physics state */
-/*
- * Active car physics/camera state update.
- */
 
 
 /* Origine : 0x0043CA20 UpdateCarPhysicsState. */

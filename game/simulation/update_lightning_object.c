@@ -11,14 +11,6 @@
 
 
 /* Origine : 0x00430300 UpdateLightningObject. */
-/*
- * Updates one lightning dynamic world object.
- *
- * Parameters:
- *   object_arg: lightning object record with position and current step fields.
- *   index: runtime object slot, stride 0x20 in the owner table.
- * Returns: nothing.
- */
 void ft_sim_update_lightning_object(FtLightningObjectPartial *object_arg, int32_t index)
 {
     FtLightningObjectPartial *object;

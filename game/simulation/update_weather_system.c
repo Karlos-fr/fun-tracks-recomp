@@ -104,10 +104,6 @@ increment_frame_counters:
 }
 
 /* Origine : 0x004356D0 BuildCyclicAnimationTranslationDeltas. */
-/* Convert each sequence's translations to cyclic differences.
- * Parameters: none. Returns: nothing.
- * The final frame is compared with the saved initial translation.
- */
 void ft_sim_build_cyclic_animation_translation_deltas(void)
 {
     int32_t *next_frame;

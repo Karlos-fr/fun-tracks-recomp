@@ -5,7 +5,6 @@
 #include "render/software/graphics_dispatch.h"
 #include "game/renderer/cdp_types.h"
 
-/* This unit owns no global data. */
 
 
 /* Upload the 256 RGB colors stored immediately after the file header. */

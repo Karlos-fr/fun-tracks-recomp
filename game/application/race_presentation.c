@@ -44,7 +44,6 @@
 #include "game/ui/confirmation_prompt_overlay.h"
 #include "game/ui/pause_menu_overlay.h"
 
-/* render race frame. */
 /* Race frame; MSVC4.2 /O2, original 0x00436990. */
 
 
@@ -85,7 +84,6 @@
 #undef HVAL
 #undef g_frame_width
 
-/* pause menu overlay. */
 /*
  * Dessin du menu pause dans une cible logicielle temporaire, puis composition
  * au centre du framebuffer et restauration de la cible de rendu principale.

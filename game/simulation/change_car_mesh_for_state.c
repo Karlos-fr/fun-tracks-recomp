@@ -26,9 +26,6 @@
 #include "game/simulation/race_participant_vehicles.h"
 #include "game/ui/pause_menu_overlay.h"
 
-/* change car mesh for state */
-/* Four-point terrain sampling and car mesh/state effects.
- */
 
 /* L'appelant recopie les 64 premiers octets de chaque résultat de recherche spatiale. */
 

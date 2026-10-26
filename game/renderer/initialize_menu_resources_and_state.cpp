@@ -20,10 +20,8 @@ extern "C" {
 #include "game/data/unresolved_absolute_tables.h"
 #include "game/renderer/software_render_frame_advance.h"
 
-/* Field accessors over the observed data blocks. */
 
 
-/* Menu resource state. */
 
 /* Origine : 0x00403E50 InitializeMenuResourcesAndState. */
 /*

@@ -21,9 +21,6 @@
 FtPoint2f g_sim_collision_overlap_quads[8];
 
 /* Origine : 0x00429A40 UpdateCollisionObject. */
-/* Update car contacts and moving collision objects, synchronize their spatial
- * records and advance effects for type 4. Parameters: none. Returns: nothing.
- */
 void ft_sim_update_collision_object(void)
 {
     /* This local and independent calculation order improves the measured

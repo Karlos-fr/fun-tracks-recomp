@@ -78,12 +78,6 @@ static void release_nested_allocation_records(void)
 }
 
 /* Origine : 0x00401850 ReleaseNestedAllocationRecordTable. */
-/*
- * Releases every nested allocation record and its owned allocations.
- *
- * Parameters: none.
- * Returns: nothing.
- */
 void ft_app_release_nested_allocation_record_table(void)
 {
     release_nested_allocation_records();
@@ -146,14 +140,6 @@ static int is_duplicate_position(const FtNestedAllocationRecord *record, int ent
 }
 
 /* Origine : 0x00401A50 BuildNestedAllocationRecordFromLevelMesh. */
-/*
- * Builds one nested allocation record and its spatial-object lists.
- *
- * Parameters:
- *   mesh_record: packed level-mesh record to convert.
- *   mode: spatial-source mode required while collecting matching meshes.
- * Returns: nothing.
- */
 void ft_app_build_nested_allocation_record_from_level_mesh(unsigned int *mesh_record,int mode)
 {
     int32_t record_index;
@@ -277,12 +263,6 @@ int ft_app_initialize_nested_allocation_record_and_count_mesh_entries(
 
 
 /* Origine : 0x00401F00 ApplyNestedAllocationRecordFrameDeltas. */
-/*
- * Applies the difference between two recorded frames to every linked object.
- *
- * Parameters: none.
- * Returns: nothing.
- */
 void ft_app_apply_nested_allocation_record_frame_deltas(void)
 {
     int record_index;

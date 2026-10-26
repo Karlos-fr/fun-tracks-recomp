@@ -16,7 +16,6 @@
 #include "game/application/world_asset_loading.h"
 #include "game/simulation/active_car_surface_effect.h"
 
-/* active car sound particle burst */
 
 
 /* Origine : 0x00443440 EmitActiveCarSoundAndParticleBurst. */

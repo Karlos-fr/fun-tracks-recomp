@@ -1,6 +1,8 @@
-/* ft_sim_spawn_weather_dynamic_objects (0x00432F20). Original file: pool
- * 0x0047A338-0x0047A37F; ft_sim_process_active_car_effect_set1 repeats 1 (0x0047A360
- * here, 0x0047A398 there).
+/**
+ * @file spawn_weather_dynamic_objects.c
+ * @brief Particules de météo de la voiture active (0x00432F20).
+ *
+ * Fichier d'origine : réserve 0x0047A338-0x0047A37F ; ft_sim_process_active_car_effect_set1 répète 1.
  */
 #include "game/simulation/spawn_weather_dynamic_objects.h"
 #include "game/application/race_session_loading.h"
@@ -8,14 +10,9 @@
 #include "game/application/world_asset_loading.h"
 #include "game/simulation/active_car_surface_effect.h"
 
-/* spawn weather dynamic objects */
 /* Origine : 0x00432F20 SpawnWeatherDynamicObjects. */
-/* Emit weather particles at the last eligible saved contact of the active car.
- * Parameters: none. Returns: nothing. */
 void ft_sim_spawn_weather_dynamic_objects(void)
 {
-    /* This declaration order preserves both the x87 products and the
-     * EDI count / EBP fixed-X allocation under MSVC 4.2. */
     double world_z;
     FtSimCar *car;
     double world_x;
@@ -59,8 +56,6 @@ void ft_sim_spawn_weather_dynamic_objects(void)
             world_z = heading_sin * shifted_x + heading_cos * car->body_corner_z[0] + car->position_z;
         }
         if (car->weather_saved_surface_codes[1] == 90) {
-            /* Direct intrinsics in slots 1/3 preserve the original shared
-             * products and x87 copies; explicit trig captures remove them. */
             shifted_x = (double)selected_slot + car->body_corner_x[1];
             world_x = cos(car->heading_rad) * shifted_x - sin(car->heading_rad) * car->body_corner_z[1] + car->position_x;
             world_z = sin(car->heading_rad) * shifted_x + cos(car->heading_rad) * car->body_corner_z[1] + car->position_z;
@@ -77,7 +72,6 @@ void ft_sim_spawn_weather_dynamic_objects(void)
             world_x = cos(car->heading_rad) * shifted_x - sin(car->heading_rad) * car->body_corner_z[3] + car->position_x;
             world_z = sin(car->heading_rad) * shifted_x + cos(car->heading_rad) * car->body_corner_z[3] + car->position_z;
         }
-        /* Select the count directly so MSVC keeps CMP/ADC before the guard. */
         emit_count = ((int32_t *)(uintptr_t)g_race_participant_base)
             [g_app_active_race_participant_index * 19 + 1] == 0 ? 2 : 1;
         if (emit_count > 0) {

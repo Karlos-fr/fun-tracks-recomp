@@ -1,9 +1,9 @@
-/*
- * ft_sim_update_car_heading_alignment_counter (0x0043EF10): an original source file of its own.
- * Boundary with the next file (update_active_car_input_and_audio): 1.5707963267949 at
- * 0x0047A888 and 0x0047A9C8.
- * Routines of other units come before and after it.
- * Compiler profile: MSVC 4.2 /O2 /G5.
+/**
+ * @file update_car_heading_alignment_counter.c
+ * @brief Compteur d'alignement du cap d'une voiture (0x0043EF10).
+ *
+ * Fichier d'origine à part. Limite : 1,5707963267949 répété avec
+ * update_active_car_input_and_audio (après).
  */
 #include "game/simulation/update_car_heading_alignment_counter.h"
 #include "game/math/game_math.h"
@@ -13,7 +13,6 @@
 #include "game/application/track_asset_names.h"
 #include "game/application/world_asset_loading.h"
 
-/* car heading alignment */
 
 
 /* Origine : 0x0043EF10 UpdateCarHeadingAlignmentCounter. */

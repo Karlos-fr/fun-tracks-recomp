@@ -14,13 +14,6 @@
 #include "game/simulation/dynamic_world_object_update.h"
 
 /* Origine : 0x0042AA00 UpdateWorldObjectSoundVoices. */
-/*
- * Updates attenuation on world-object sound voices from their current position
- * relative to either track reference points or the observed car.
- *
- * Parameters: none.
- * Returns: nothing.
- */
 void ft_sim_update_world_object_sound_voices(void)
 {
     int32_t sound_handle;

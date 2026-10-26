@@ -6,7 +6,6 @@
 #include "game/application/fatal_error.h"
 
 /* Origine : 0x00446690 FatalOutOfMemory. */
-/* Parameters: none. Returns: nothing; requests process termination. */
 void ft_app_fatal_out_of_memory(void)
 {
     ft_diag_debug_log("Out of memory, please refer to the manual!\n");

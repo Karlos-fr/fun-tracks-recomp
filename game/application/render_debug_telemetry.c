@@ -12,7 +12,6 @@
 #include "game/simulation/car_physics_initialization.h"
 
 
-/* car coordinate debug overlay. */
 /* Origine : 0x0043ED90 DrawCarCoordinateDebugOverlay. */
 void ft_app_draw_car_coordinate_debug_overlay(void)
 {

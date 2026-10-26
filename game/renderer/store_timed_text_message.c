@@ -14,7 +14,6 @@
 #define FT_TIMED_TEXT_COUNTDOWNS g_app_timed_text_slot_countdowns
 #define FT_TIMED_TEXT_BUFFERS g_gfx_timed_text_slot_buffers
 
-/* Owned data, in original address order. */
 
 /* Origine : 0x004BEB50 g_FtTimedTextSlotBuffers. */
 char g_gfx_timed_text_slot_buffers[2560];

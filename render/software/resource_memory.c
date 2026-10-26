@@ -180,9 +180,6 @@ void ft_render_initialize_packed_angle_sine_table(void)
 /* ---- Resource names as zero-terminated chains of record indices, 0x004608F0..0x00460C20. */
 
 /* Origine : 0x004608F0 InitializeRendererStateByOffset51FE98. */
-/* Start automatic chain slot selection at index one.
- * Parameters: none. Returns: nothing.
- */
 void ft_render_reset_resource_index_chain_cursor(void)
 {
     g_render_resource_index_chain.free_slot_hint = 1;
@@ -741,14 +738,6 @@ void ft_render_initialize_state_record_with128_byte_buffer(FtHashTableState *sta
 }
 
 /* Origine : 0x00465CA0 AddVec3dInPlace. */
-/*
- * Ajoute un vecteur 3D au vecteur destination.
- *
- * Parameters:
- *   destination: vecteur modifie en place.
- *   addend: vecteur ajoute.
- * Returns: nothing.
- */
 void ft_render_add_vec3d_in_place(
     FtVec3d *destination,
     const FtVec3d *addend)

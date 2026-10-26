@@ -13,12 +13,6 @@
 #include "game/simulation/animated_object.h"
 
 /* Origine : 0x0042B5D0 UpdateTrackEffectEmitters. */
-/*
- * Updates track effect emitters and spawns dynamic world objects.
- *
- * Parameters: none.
- * Returns: nothing.
- */
 void ft_sim_update_track_effect_emitters(void)
 {
     int32_t entry_offset;

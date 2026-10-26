@@ -6,10 +6,6 @@
 #include "game/simulation/dynamic_world_object_pool.h"
 
 /* Origine : 0x0042E860 UpdatePlotObject. */
-/* Update a fixed-point plot object, publish its mesh angle, and retire it.
- * Parameters: state is the 56-byte movement record; object_index selects
- * the mesh record and 32-byte owner slot. Returns: none.
- */
 void ft_sim_update_plot_object(FtPlotMoveState *state, int32_t object_index)
 {
     int32_t angle;

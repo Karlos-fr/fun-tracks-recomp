@@ -1,5 +1,7 @@
-/* Original storage owner retained after moving ft_app_reset_race_timing_state.
- * Data layout and original compilation-unit boundary remain unproven. */
+/**
+ * @file race_timing_reset.c
+ * @brief Horloge de départ, record du tour et nombre de voitures de la course.
+ */
 #include "game/simulation/race_timing_reset.h"
 
 /* Origine : 0x00525E48 g_FtRaceClockBaselineMilliseconds. */
