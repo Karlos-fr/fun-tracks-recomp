@@ -28,6 +28,7 @@
 #define FT_SIM_WHEEL_RECORDS ((FtSimWheelRecord *)(void *)g_sim_car_mesh_point_table)
 
 /* Origine : 0x0043D650 UpdateCarAndWheelObjects. */
+/** Place la caisse, les roues, l'ombre et le nom d'une voiture dans le monde. */
 void ft_sim_update_car_and_wheel_objects(int32_t car_index)
 {
 
