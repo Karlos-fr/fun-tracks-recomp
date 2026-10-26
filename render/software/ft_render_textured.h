@@ -1,7 +1,7 @@
 /**
  * @file ft_render_textured.h
- * @brief Triangles texturés sans perspective dans une image 8 bits : opaque (commande de type 17)
- * et translucide (type 18).
+ * @brief Triangles texturés sans perspective dans une image 8 bits : opaque (commande de type 17),
+ * translucide (type 18) et sprite tourné (type 7, deux triangles de type 18).
  *
  * Origine : FUN_WIN.EXE, `ft_raster_draw_command_17` (0x00452930) et ses noyaux : préparation des
  * gradients de texture (0x005D7000), parcours des bords avec et sans découpe (0x005D7210 à
@@ -43,6 +43,23 @@ void ft_render_draw_textured_triangle(const FtRenderFlatTarget *target, const in
  */
 void ft_render_draw_blended_triangle(const FtRenderFlatTarget *target, const int32_t xy[6], const int32_t uv[6],
                                      const uint8_t *texture_page, const uint8_t *blend_table);
+
+/**
+ * @brief Trace un sprite tourné et mis à l'échelle (commande de type 7) : deux triangles de type 18.
+ * @param target Image et rectangle de découpe.
+ * @param half_delta Demi-largeur et demi-hauteur du sprite, avant la matrice.
+ * @param texture_rectangle Bords du sprite dans la page : gauche, haut, droite, bas (256e de texel).
+ * @param matrix Matrice 2 × 2 en virgule fixe 16 bits (m0, m1, m2, m3).
+ * @param center_x_fixed8 Centre à l'écran, abscisse en 256e de pixel.
+ * @param center_y_fixed8 Centre à l'écran, ordonnée en 256e de pixel.
+ * @param texture_page Page de texture.
+ * @param blend_table Table de mélange.
+ * @note Origine : 0x00455778. Coin haut gauche : centre − demi-tailles × matrice ; les autres coins
+ * ajoutent la largeur (u) et la hauteur (v) de la texture passées par la matrice.
+ */
+void ft_render_draw_sprite_quad(const FtRenderFlatTarget *target, const int32_t half_delta[2],
+                                const int32_t texture_rectangle[4], const int32_t matrix[4], int32_t center_x_fixed8,
+                                int32_t center_y_fixed8, const uint8_t *texture_page, const uint8_t *blend_table);
 
 #ifdef __cplusplus
 }

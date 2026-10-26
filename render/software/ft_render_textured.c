@@ -2,7 +2,8 @@
  * @file ft_render_textured.c
  * @brief Triangles texturés sans perspective en C, à l'identique des noyaux d'origine.
  *
- * Origine : FUN_WIN.EXE 0x00452930 (commande de type 17), 0x00450090 (type 18), 0x005D7000-0x005D7A7D
+ * Origine : FUN_WIN.EXE 0x00452930 (commande de type 17), 0x00450090 (type 18), 0x00455778 (type 7,
+ * sprite tourné fait de deux triangles de type 18), 0x005D7000-0x005D7A7D
  * (gradients et bords), 0x00455AD8 (lignes opaques) et 0x004559F0 (lignes mélangées). Vérifié contre l'assembleur d'origine dans le jeu 32 bits
  * (FT_RASTER_VERIFY, software_rasterizer_command_list.c).
  *
@@ -741,5 +742,79 @@ void ft_render_draw_textured_triangle(const FtRenderFlatTarget *target, const in
 void ft_render_draw_blended_triangle(const FtRenderFlatTarget *target, const int32_t xy[6], const int32_t uv[6],
                                      const uint8_t *texture_page, const uint8_t *blend_table)
 {
+    draw_triangle(target, xy, uv, texture_page, blend_table);
+}
+
+/**
+ * @brief Trace un sprite tourné et mis à l'échelle (commande de type 7) : deux triangles de type 18.
+ * @param target Image et rectangle de découpe.
+ * @param half_delta Demi-largeur et demi-hauteur du sprite, avant la matrice.
+ * @param texture_rectangle Bords du sprite dans la page : gauche, haut, droite, bas (256e de texel).
+ * @param matrix Matrice 2 × 2 en virgule fixe 16 bits (m0, m1, m2, m3).
+ * @param center_x_fixed8 Centre à l'écran, abscisse en 256e de pixel.
+ * @param center_y_fixed8 Centre à l'écran, ordonnée en 256e de pixel.
+ * @param texture_page Page de texture.
+ * @param blend_table Table de mélange.
+ * @note Origine : 0x00455778. Coin haut gauche : centre − demi-tailles × matrice ; les autres coins
+ * ajoutent la largeur (u) et la hauteur (v) de la texture passées par la matrice.
+ */
+void ft_render_draw_sprite_quad(const FtRenderFlatTarget *target, const int32_t half_delta[2],
+                                const int32_t texture_rectangle[4], const int32_t matrix[4], int32_t center_x_fixed8,
+                                int32_t center_y_fixed8, const uint8_t *texture_page, const uint8_t *blend_table)
+{
+    int32_t left = texture_rectangle[0];
+    int32_t top = texture_rectangle[1];
+    int32_t right = texture_rectangle[2];
+    int32_t bottom = texture_rectangle[3];
+    int32_t width = sub32(right, left);
+    int32_t height = sub32(bottom, top);
+    int32_t corner_x[4];
+    int32_t corner_y[4];
+    int32_t xy[6];
+    int32_t uv[6];
+    int k;
+
+    /* Coins : 0 haut gauche, 1 haut droit, 2 bas gauche, 3 bas droit (0x00455778). */
+    corner_x[0] = add32(mul_shift16(sub32(0, half_delta[0]), matrix[0]), mul_shift16(sub32(0, half_delta[1]), matrix[2]));
+    corner_y[0] = add32(mul_shift16(sub32(0, half_delta[0]), matrix[1]), mul_shift16(sub32(0, half_delta[1]), matrix[3]));
+    corner_x[1] = add32(mul_shift16(matrix[0], width), corner_x[0]);
+    corner_y[1] = add32(mul_shift16(matrix[1], width), corner_y[0]);
+    corner_x[2] = add32(mul_shift16(matrix[2], height), corner_x[0]);
+    corner_y[2] = add32(mul_shift16(matrix[3], height), corner_y[0]);
+    corner_x[3] = add32(corner_x[2], mul_shift16(matrix[0], width));
+    corner_y[3] = add32(corner_y[2], mul_shift16(matrix[1], width));
+    for (k = 0; k < 4; ++k) {
+        corner_x[k] = add32(corner_x[k], center_x_fixed8);
+        corner_y[k] = add32(corner_y[k], center_y_fixed8);
+    }
+
+    /* Haut gauche, haut droit, bas gauche. */
+    xy[0] = corner_x[0];
+    xy[1] = corner_y[0];
+    xy[2] = corner_x[1];
+    xy[3] = corner_y[1];
+    xy[4] = corner_x[2];
+    xy[5] = corner_y[2];
+    uv[0] = left;
+    uv[1] = top;
+    uv[2] = right;
+    uv[3] = top;
+    uv[4] = left;
+    uv[5] = bottom;
+    draw_triangle(target, xy, uv, texture_page, blend_table);
+
+    /* Haut droit, bas gauche, bas droit. */
+    xy[0] = corner_x[1];
+    xy[1] = corner_y[1];
+    xy[2] = corner_x[2];
+    xy[3] = corner_y[2];
+    xy[4] = corner_x[3];
+    xy[5] = corner_y[3];
+    uv[0] = right;
+    uv[1] = top;
+    uv[2] = left;
+    uv[3] = bottom;
+    uv[4] = right;
+    uv[5] = bottom;
     draw_triangle(target, xy, uv, texture_page, blend_table);
 }

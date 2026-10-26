@@ -99,6 +99,15 @@ static int draw_command_in_c(const FtRenderCommandList *list, const FtRenderFlat
                                         triangle->blend_table);
         return 1;
     }
+    case FT_RENDER_COMMAND_SPRITE_QUAD: {
+        const FtRenderCommandSpriteQuad *quad = (const FtRenderCommandSpriteQuad *)record;
+        const FtRenderSpriteQuadSource *source = quad->source;
+
+        ft_render_draw_sprite_quad(target, &source->half_delta_x, &source->texture_left, quad->matrix,
+                                   quad->center_x_fixed8, quad->center_y_fixed8, source->texture_page,
+                                   source->blend_table);
+        return 1;
+    }
     case FT_RENDER_COMMAND_TINT_TRIANGLE: {
         const FtRenderCommandTintTriangle *triangle = (const FtRenderCommandTintTriangle *)record;
 
@@ -253,7 +262,8 @@ static int draw_command_list(const void *list_address, int skip_scene_commands)
 #if defined(_M_IX86)
         /* Types portés en 8.6, comparés à l'assembleur sur demande. */
         if ((record[0] == FT_RENDER_COMMAND_TINT_PIXEL || record[0] == FT_RENDER_COMMAND_TINT_TRIANGLE ||
-             record[0] == FT_RENDER_COMMAND_TEXTURED_TRIANGLE || record[0] == FT_RENDER_COMMAND_BLENDED_TRIANGLE) &&
+             record[0] == FT_RENDER_COMMAND_TEXTURED_TRIANGLE || record[0] == FT_RENDER_COMMAND_BLENDED_TRIANGLE ||
+             record[0] == FT_RENDER_COMMAND_SPRITE_QUAD) &&
             verify_enabled()) {
             if (verify_command(list, &single_list, single, &target, record) != 0) {
                 return -1;
