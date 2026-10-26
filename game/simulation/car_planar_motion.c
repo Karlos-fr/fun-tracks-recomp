@@ -1,11 +1,7 @@
-/* Audit 2026-10-17: reconstructed bodies 0x0040E5F0-0x0040EB5B inclusive; 1 physical run(s).
- * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
-/*
- * Updates planar car motion from forces, steering and surface orientation.
- *
- * Original object boundary remains unproven.
- * Compiler profile: MSVC 4.2 /O2 /G5.
- * Preserve local declaration order and recorded floating-point constants.
+/**
+ * @file car_planar_motion.c
+ * @brief Mouvement d'une voiture dans le plan : forces, direction et pente du sol
+ * (0x0040E5F0-0x0040EB5B).
  */
 #include <math.h>
 #include "game/simulation/car_planar_motion.h"
@@ -13,12 +9,10 @@
 /* Origine : 0x0040E5F0 UpdateCarPlanarMotion. */
 void __cdecl ft_sim_update_car_planar_motion(FtSimCarBody *p, int32_t bypass_forces, double gravity_scale)
 {
-    /* Reused as sin(heading + 1.570798) after the yaw-rate update.
-     * This reuse reproduces the original S+0x14 lifetime, not a type pun. */
+    /* Sert ensuite de sin(cap + 1,570798), après la mise à jour de la vitesse de lacet. */
     double target_rate;
     double drive;
     double response_limit;
-    /* Keep side_cos before friction_step: affects the final x87 operand order. */
     double side_cos;
     double speed;
     double velocity_angle;
@@ -28,7 +22,6 @@ void __cdecl ft_sim_update_car_planar_motion(FtSimCarBody *p, int32_t bypass_for
     double longitudinal_accel;
     double normal_factor;
     double lateral_speed;
-    /* roll_tan before pitch_tan: decides which slope product is formed first. */
     double roll_tan;
     double pitch_tan;
 
@@ -73,8 +66,6 @@ void __cdecl ft_sim_update_car_planar_motion(FtSimCarBody *p, int32_t bypass_for
             longitudinal_accel = drive / p->mass_kg + sin(p->slope_forward_rad) * gravity_scale * 9.81;
             cos_heading = cos(p->heading_rad);
             side_cos = cos(p->heading_rad + 1.570798);
-            /* The sideways slope component is grouped before the gravity scale:
-             * MSVC 4.2 otherwise multiplies by gravity_scale first. */
             p->velocity_x_mps += (cos_heading * longitudinal_accel + (side_cos * sin(p->slope_side_rad)) * gravity_scale * 9.81) * (1.0 / 72.0);
             sin_heading = sin(p->heading_rad);
             target_rate = sin(p->heading_rad + 1.570798);

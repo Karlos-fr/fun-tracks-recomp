@@ -1,21 +1,18 @@
-/* ft_sim_adjust_collision_vector_pair (0x0042A8D0). Original file: pool 0x00479F28
- * (0.0, the constant of its 0.0 >= rotated_x test), a third copy of 0.0 after
- * those of ft_sim_update_collision_object (0x00479EB8) and ft_sim_update_world_object_sound_voices
- * (0x00479F50): one copy per file, so it was a file of its own.
+/**
+ * @file adjust_collision_vector_pair.c
+ * @brief Rebond d'une vitesse sur une normale de choc (0x0042A8D0).
+ *
+ * Fichier d'origine : réserve 0x00479F28 (0,0), troisième copie de 0,0 après celles de
+ * ft_sim_update_collision_object et ft_sim_update_world_object_sound_voices : une copie par fichier.
  */
 #include "game/simulation/adjust_collision_vector_pair.h"
 
 /* Origine : 0x0042A8D0 AdjustCollisionVectorPair. */
-/* Rotate the velocity into the normal's frame, reflect its first component
- * when nonpositive, and rotate it back. The normal is left unchanged.
- *
- * Parameters: vector_pair: 48-byte normal/velocity pair of double triplets.
- * Returns: nothing.
- */
+/* Tourne la vitesse dans le repère de la normale, renverse sa première composante si elle n'est
+ * pas positive, puis la ramène. La normale ne change pas (vector_pair : normale puis vitesse,
+ * deux triplets de doubles). */
 void ft_sim_adjust_collision_vector_pair(void *vector_pair)
 {
-    /* This local order and the reused sine/cosine preserve the original
-     * x87 lifetimes under MSVC 4.2. */
     double rotated_x;
     double x;
     double y;
@@ -61,8 +58,6 @@ void ft_sim_adjust_collision_vector_pair(void *vector_pair)
         rotated_x = inverse_x * inverse_cosine - first_z * inverse_sine;
         first_z = first_z * inverse_cosine + inverse_x * inverse_sine;
 
-        /* Using the original argument for X/Y preserves the split X copy
-         * and the intervening x87 stores. Z can keep the read alias. */
         ((FtCollisionVectorPair *)vector_pair)->velocity.x = rotated_x;
         ((FtCollisionVectorPair *)vector_pair)->velocity.y = inverse_y;
         pair->velocity.z = first_z;

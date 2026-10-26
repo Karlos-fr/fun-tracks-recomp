@@ -1,4 +1,12 @@
-/* Initial car physics and race renderer resources (0x0041E730-0x0041F38D). Original file proven by its constant pool 0x00479950-0x00479987: its 0.0 (0x00479970) is a second copy after the one of the preceding file (0x004798A0). */
+/**
+ * @file car_physics_initialization.c
+ * @brief Physique initiale des voitures et ressources de rendu de la course
+ * (0x0041E730-0x0041F38D).
+ *
+ * Fichier d'origine établi par sa réserve de constantes (MSVC 4.2 garde une copie de chaque
+ * constante par fichier) : 0x00479950-0x00479987 ;
+ * son 0,0 (0x00479970) est une seconde copie après celle du fichier précédent (0x004798A0).
+ */
 #include "game/simulation/car_physics_initialization.h"
 #include "game/renderer/race_panel_sprites.h"
 #include "game/data/global_data_links.h"
@@ -62,7 +70,7 @@ void ft_sim_initialize_car_cameras(void)
         ft_app_fatal_out_of_memory();
     }
 
-    /* W12 PHASE: initialize each record from the corresponding car state. */
+    /* Prépare chaque enregistrement depuis l'état de sa voiture. */
     car_index = 0;
     if (FT_ACTIVE_CAR_COUNT > 0) {
         car_state_offset = 0;

@@ -1,5 +1,7 @@
-/* Existing storage retained after phase-1 routine grouping.
- * Its original object layout and external DATA_EXACT remain separate proofs. */
+/**
+ * @file active_car_auxiliary_position.c
+ * @brief Caméras des voitures ; les routines sont dans car_simulation_runtime.
+ */
 #include "game/simulation/car_simulation_runtime.h"
 #include "game/simulation/car.h"
 #include "game/simulation/active_car_auxiliary_position.h"

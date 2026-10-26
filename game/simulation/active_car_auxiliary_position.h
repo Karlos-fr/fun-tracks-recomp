@@ -12,6 +12,7 @@
 extern "C" {
 #endif
 
+/** Caméras des voitures (FtSimCarCamera, une par voiture). */
 extern FtSimCarCamera *g_sim_car_camera_base;
 
 #ifdef __cplusplus

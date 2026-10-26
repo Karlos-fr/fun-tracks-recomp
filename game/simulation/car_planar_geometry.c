@@ -1,17 +1,14 @@
-/* Audit 2026-10-17: reconstructed bodies 0x0040FE20-0x0040FF16 inclusive; 1 physical run(s).
- * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
+/**
+ * @file car_planar_geometry.c
+ * @brief Contour d'une voiture : rotation et translation de quatre points, et contour mis à
+ * l'échelle (0x0040FE20-0x0040FF16).
+ */
 /* Functional grouping; original object boundary remains unproven.
  * Compiler profile: MSVC 4.2 /O2 /G5. */
 #include "game/simulation/car_planar_geometry.h"
 
 
 /* Origine : 0x0040FE20 TransformCarPlanarPoints. */
-/*
- * Parameters:
- *   motion: heading, planar position, local points and both output outlines.
- *   scale: factor applied to rotated offsets for the second outline.
- * Returns: nothing.
- */
 void ft_sim_transform_car_planar_points(FtSimCarBody *motion, double scale)
 {
     double position_x;

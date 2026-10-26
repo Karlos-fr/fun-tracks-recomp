@@ -11,6 +11,7 @@
 extern "C" {
 #endif
 
+/** Images accumulées avant le prochain pas d'animation des objets du monde. */
 extern float g_dynamic_world_frame_accumulator;
 /** Objets de collision (placements 150 à 199), enregistrements de 152 octets. */
 extern int32_t g_sim_collision_object_count;

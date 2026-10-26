@@ -1,4 +1,7 @@
-/* Structures used by the car collision spatial result builder. */
+/**
+ * @file car_collision_spatial_kernel.h
+ * @brief Structures du résultat spatial des chocs de voiture.
+ */
 #ifndef FUNTRACKS_CAR_COLLISION_SPATIAL_KERNEL_H
 #define FUNTRACKS_CAR_COLLISION_SPATIAL_KERNEL_H
 

@@ -1,5 +1,7 @@
-/* Original file of ft_sim_adjust_collision_vector_pair; its declarations stay in
- * simulation/dynamic_world_simulation.h.
+/**
+ * @file adjust_collision_vector_pair.h
+ * @brief Fichier d'origine de ft_sim_adjust_collision_vector_pair ; ses déclarations sont
+ * dans dynamic_world_simulation.h.
  */
 #ifndef FT_SIMULATION_ADJUST_COLLISION_VECTOR_PAIR_H
 #define FT_SIMULATION_ADJUST_COLLISION_VECTOR_PAIR_H

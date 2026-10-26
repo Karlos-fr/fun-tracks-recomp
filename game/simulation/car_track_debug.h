@@ -1,3 +1,7 @@
+/**
+ * @file car_track_debug.h
+ * @brief Affichage de mise au point de la voiture sur la piste.
+ */
 #ifndef FUNTRACKS_CAR_TRACK_DEBUG_H
 #define FUNTRACKS_CAR_TRACK_DEBUG_H
 #include "game/base_types.h"

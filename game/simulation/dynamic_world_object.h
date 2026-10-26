@@ -1,3 +1,7 @@
+/**
+ * @file dynamic_world_object.h
+ * @brief Objets dynamiques du monde (fumées, étincelles, débris, éclairs...).
+ */
 #ifndef FUNTRACKS_SIMULATION_DYNAMIC_WORLD_OBJECT_H
 #define FUNTRACKS_SIMULATION_DYNAMIC_WORLD_OBJECT_H
 

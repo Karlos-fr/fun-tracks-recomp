@@ -18,7 +18,6 @@
 /* Defined by game_lifecycle_graphics.c (0x00498724). */
 /* Defined by game_lifecycle_graphics.c (0x00498728). */
 /* Defined by game_lifecycle_graphics.c (0x0049872C). */
-/* 0049CA2C shares the clip maximum X owner in renderer_bucket_type2_emit.c. */
 /* Origine : 0x004BE5DC g_FtRenderSequenceRecordIndex. */
 int32_t g_render_sequence_record_index;
 /* Origine : 0x004BE610 g_FtActiveLevelShadowData. */

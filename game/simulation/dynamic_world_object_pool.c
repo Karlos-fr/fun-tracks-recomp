@@ -1,3 +1,8 @@
+/**
+ * @file dynamic_world_object_pool.c
+ * @brief Réserve des objets dynamiques du monde ; leur initialisation est dans
+ * race_world_initialization.c.
+ */
 #include "game/data/absolute_symbols.h"
 #include "game/world/world.h"
 #include "game/simulation/dynamic_world_object.h"

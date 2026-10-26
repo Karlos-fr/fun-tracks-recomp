@@ -12,6 +12,8 @@
 extern "C" {
 #endif
 
+/** Objet dynamique en préparation : rempli par les effets puis inséré parmi les
+ *  objets du monde. */
 extern FtDynamicWorldObject g_sim_dynamic_effect_request;
 
 #ifdef __cplusplus

@@ -1,12 +1,10 @@
-/*
- * Builds the car collision spatial result from the world geometry collection.
+/**
+ * @file car_collision_spatial_kernel.c
+ * @brief Résultat spatial des chocs de voiture, tiré de la grille du circuit
+ * (0x00412F00).
  *
- * 0x00412F00 is a C function with an __asm block, not assembler: its
- * prologue and body are cl code, and it has no FPO record because the
- * block moves the stack (EBP frame). Its file of origin is not proven; it
- * stays an object of its own between world_geometry_pipeline and
- * update_car_track_interaction.
- * Compiler profile: MSVC 4.2 /O2 /G5
+ * L'original est une fonction C avec un bloc __asm ; son fichier d'origine n'est pas établi. Elle
+ * reste seule entre world_geometry_pipeline et update_car_track_interaction.
  */
 #include "game/world/world_geometry_pipeline.h"
 #include "game/simulation/car_collision_spatial_kernel.h"
@@ -20,9 +18,8 @@
 #define FT_WORLD_GEOMETRY_ROW_CELL_COUNT (g_world_geometry_collection_state.column_count)
 #define FT_WORLD_GEOMETRY_CELL_TABLE (g_world_geometry_collection_state.cells)
 
-/* Candidate scratch of 0x00412F00 (.bss). The program references only
- * 0x005C2F40 and 0x005C2F48 before the next referenced address 0x005C30D0,
- * so the extent is at most 0x190 bytes: 50 candidates. */
+/* Candidats de 0x00412F00. Le programme n'emploie que 0x005C2F40 et 0x005C2F48 avant la
+ * donnée suivante (0x005C30D0) : 0x190 octets au plus, soit 50 candidats. */
 /* Origine : 0x005C2F40 g_FtCollisionSpatialScratch. */
 static FtSpatialHit g_collision_spatial_scratch[50];
 
@@ -97,8 +94,8 @@ FtSimTrackContact *ft_sim_probe_track_contact(
             }
             /* Genre de surface : mot haut du premier mot du triangle. */
             kind = scan->triplet[0] >> 16;
-            /* Prefer the nearest triangle, but keep one whose kind is 40..79
-             * against a nearer one of another kind. */
+            /* Préfère le triangle le plus proche, mais garde un triangle de genre 40 à 79 face à un plus
+             * proche d'un autre genre. */
             if ((best_distance > distance && (kind < 40 || kind > 79))
                     || ((best_distance > distance || kind < 40 || kind > 79)
                         && best_kind >= 40 && best_kind <= 79)) {

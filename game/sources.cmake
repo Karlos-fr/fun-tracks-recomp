@@ -50,7 +50,6 @@ set(FT_LEGACY_GAME_SOURCES
     game/application/race_render_and_audio_setup.c
     game/application/race_session_state.c
     game/application/race_session.c
-    game/simulation/observed_car_selection.c
     game/application/update_frame_and_race_timers.c
     game/application/process_race_frame_input_and_state.c
     game/application/update_race_cars.c
@@ -62,7 +61,6 @@ set(FT_LEGACY_GAME_SOURCES
     game/simulation/change_car_mesh_for_state.c
     game/simulation/update_car_track_collision_state.c
     game/simulation/track_collision_geometry.c
-    game/simulation/plot_object_update.c
     game/simulation/collision_object_response.c
     game/simulation/update_collision_object.c
     game/simulation/adjust_collision_vector_pair.c
@@ -73,7 +71,6 @@ set(FT_LEGACY_GAME_SOURCES
     game/simulation/active_car_sound_response.c
     game/simulation/race_render_configuration.c
     game/simulation/active_car_surface_effect.c
-    game/simulation/active_car_sound_particle_burst.c
     game/simulation/dynamic_world_object_update.c
     game/simulation/dynamic_world_object_insert.c
     game/renderer/software_render_frame_advance.c
@@ -85,7 +82,6 @@ set(FT_LEGACY_GAME_SOURCES
     game/simulation/update_super_plot_object.c
     game/simulation/update_flying_parts_object.c
     game/simulation/update_lightning_object.c
-    game/simulation/quantized_curve.c
     game/simulation/update_dynamic_world_object_type7.c
     game/simulation/update_dynamic_world_object_type10.c
     game/simulation/spawn_weather_dynamic_objects.c
@@ -114,7 +110,6 @@ set(FT_LEGACY_GAME_SOURCES
     game/simulation/update_active_car_simulation.c
     game/simulation/integrate_active_car_dynamics.c
     game/simulation/update_active_car_sound_and_particle_effects.c
-    game/simulation/active_car_drive_response.c
     game/application/script_player_initialization.c
     game/simulation/emit_active_car_sound_and_particle_burst.c
     game/simulation/emit_active_car_particle_effects.c
@@ -129,7 +124,6 @@ set(FT_LEGACY_GAME_SOURCES
     game/renderer/palette_blend_present.c
     game/application/fatal_error.c
     game/simulation/race_participant_vehicles.c
-    game/renderer/framebuffer_screenshot.c
     game/application/finalize_game_initialization.c
     game/application/race_time_format.c
     game/world/transparent_sprite_object_update.c
@@ -169,7 +163,6 @@ set(FT_LEGACY_GAME_SOURCES
 
 set(FT_LEGACY_WORLD_SOURCES
     render/world/world_scene.c
-    render/world/renderer_bucket_type2_emit.c
 )
 
 set(FT_LEGACY_RASTER_SOURCES

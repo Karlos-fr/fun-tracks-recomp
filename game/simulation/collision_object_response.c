@@ -1,15 +1,10 @@
-/* Collision object responses (0x004290A0-0x00429A31). Original file of
- * ft_sim_compute_collision_object_contact_response and its neighbours: no constant value
- * repeats between them (pool 0x00479E38-0x00479E6F). Its constant pool is
- * emitted by this source alone.
- * ft_sim_get_float_sign (0x00429A10, no referenced constant) joined this file on
- * 2026-10-22: it cannot share an object with the sign_math run 0x004462B0
- * (proven different files lie between). Its only caller is
- * ft_sim_compute_collision_object_contact_response. With the 0.0f literal written below,
- * it could not open the next file (its unreferenced 0.0f would come first
- * there, the original has 50.0 at 0x00479E70). A file of its own (0.0f at
- * 0x00479E6C) stays possible: the placement is the closest one consistent
- * with the evidence, not a proof.
+/**
+ * @file collision_object_response.c
+ * @brief Réponses de choc des objets de collision (0x004290A0-0x00429A31).
+ *
+ * Fichier d'origine de ft_sim_compute_collision_object_contact_response et de ses voisines : aucune
+ * valeur ne se répète entre elles (réserve 0x00479E38-0x00479E6F). ft_sim_get_float_sign
+ * (0x00429A10), sans constante, ne sert qu'ici.
  */
 #include "game/simulation/collision_object_response.h"
 
@@ -33,20 +28,10 @@ float g_sim_collision_contact_x;
 float g_sim_collision_contact_z;
 
 /* Origine : 0x004292C0 ComputeCollisionObjectContactResponse. */
-/*
- * Computes a collision/contact response between two object records.
- *
- * Parameters:
- *   object_a: first collision/contact object.
- *   object_b: second collision/contact object.
- * Returns: 1 when a response is applied, 0 when the sign tests reject it.
- */
 int32_t ft_sim_compute_collision_object_contact_response(
     FtCollisionContact *object_a,
     FtCollisionContact *object_b)
 {
-    /* Narrow reads below retain the original float stores. Ordinary casts
-     * alone let MSVC 4.2 reuse unrounded doubles and change the sign test. */
     float angle_a_14;
     float angle_b_18;
     double projection_a_1c;
@@ -62,8 +47,6 @@ int32_t ft_sim_compute_collision_object_contact_response(
     double saved_a_54;
     double saved_b_5c;
     double temp_a;
-    /* Float deltas keep the original extended x87 square/atan schedule.
-     * After the sign tests, reuse them for the two sine products. */
     float delta_a;
     float delta_b;
     double radius_b;
@@ -158,14 +141,10 @@ int32_t ft_sim_compute_collision_object_contact_response(
     temp_a = temp_a * projection_a_1c;
     temp_b = (temp_b / object_b->divisor_2c) * object_b->scale_28;
     temp_b = temp_b * projection_b_24;
-    /* L24 now holds the float scale total; the double radius copy is dead. */
     *(float *)&projection_b_24 = (float)(object_b->scale_28 + object_a->scale_28);
 
     /* Bloc 09: separate float correction for object_a. */
     scratch_0c = sin((double)g_sim_collision_contact_angle);
-    /* L1C similarly becomes the rounded double cosine. The qualified access,
-     * casts and nested sine-product capture reproduce the two original FMUL
-     * operand pairs; they add no conversion instructions or memory accesses. */
     (*(double *)&projection_a_1c) = cos((double)g_sim_collision_contact_angle);
     correction_44 = (float)(
         (((object_b->scale_28 / (*(float *)&projection_b_24)) * temp_c) * (-1.5)) /
@@ -190,8 +169,6 @@ int32_t ft_sim_compute_collision_object_contact_response(
 
     /* Bloc 12: object_b uses its own double correction. */
     object_b->response_20 = object_b->response_20 - temp_b * correction_b;
-    /* +2CD saves a double after the extended angular product has been formed.
-     * Only the two linear responses reload this rounded snapshot. */
     scratch_0c = correction_b;
     object_b->response_x_10 = object_b->response_x_10 +
         (sin((double)g_sim_collision_contact_angle) * (*(double *)&scratch_0c));
@@ -201,25 +178,15 @@ int32_t ft_sim_compute_collision_object_contact_response(
 }
 
 /* Origine : 0x004295E0 ComputeCollisionObjectOrientationResponse. */
-/*
- * Tests segment pairs from two cyclic point lists, records accepted coordinates,
- * stores their average and writes the orientation of the farthest accepted pair.
- *
- * Parameters:
- *   first_points: first cyclic 2D point list, stride 8 bytes.
- *   first_count: number of points in first_points.
- *   second_points: second cyclic 2D point list, stride 8 bytes.
- *   second_count: number of points in second_points.
- * Returns: 1 when an orientation response is produced, otherwise 0.
- */
+/* Croise les segments de deux listes cycliques de points (pas de 8 octets), range les points
+ * retenus et leur moyenne, et écrit l'orientation de la paire la plus écartée. Rend 1 quand
+ * une orientation est produite, sinon 0. */
 int ft_sim_compute_collision_object_orientation_response(
     FtPoint2f *first_points,
     int first_count,
     FtPoint2f *second_points,
     int second_count)
 {
-    /* This local and independent calculation order improves the measured
-     * MSVC 4.2 allocation; keep the arithmetic and captured reads intact. */
     float local_14;
     float local_10;
     float local_1c;
@@ -336,7 +303,6 @@ second_segment_loop:
     sign_or_delta_y = *(int32_t *)&local_14;
     /* Preserve the word copies between the reused float slots. */
     *(int32_t *)&local_10 = *(int32_t *)&first_delta_x;
-    /* These two narrow reads keep the saved delta load before the next copy. */
     product_a = *(float *)&sign_or_delta_y * local_10;
     *(int32_t *)&local_14 = *(volatile int32_t *)&local_2c;
     *(int32_t *)&local_2c = *(int32_t *)&first_delta_y;
@@ -368,7 +334,7 @@ second_segment_loop:
         return 0;
     }
 
-    /* The loop already carries a byte offset, as in the original stores. */
+    /* La boucle avance déjà par octets, comme les écritures de l'original. */
     *(float *)((char *)g_sim_segment_intersection_second_coordinates + output_byte_offset) = local_10;
     *(float *)((char *)g_sim_segment_intersection_coordinates + output_byte_offset) = local_1c;
     output_byte_offset += 4;
@@ -382,7 +348,6 @@ advance_second_segment:
 
 advance_first_segment:
     first_cursor++;
-    /* This single DWORD read keeps the five original local homes distinct. */
     first_next_index = *(int *)&first_index;
     if (first_next_index < first_count) {
         goto first_segment_loop;
@@ -425,7 +390,7 @@ inner_pair_loop:
               *(float *)((char *)g_sim_segment_intersection_second_coordinates + inner_byte_offset);
     delta_b = *(float *)((char *)g_sim_segment_intersection_coordinates + outer_byte_offset) -
               *(float *)((char *)g_sim_segment_intersection_coordinates + inner_byte_offset);
-    /* The segment scratch is dead here and carries the candidate distance. */
+    /* La zone du segment ne sert plus : elle garde la distance du candidat. */
     local_14 = delta_a * delta_a + delta_b * delta_b;
     if (local_10 < local_14) {
         best_outer_index = outer_index;
@@ -455,10 +420,8 @@ compute_angle:
     return 1;
 }
 
-/* Only caller: ft_sim_compute_collision_object_contact_response above. The comparisons
- * with 0.0f compile to integer tests on the float bits; the 0.0f constant the
- * compiler still emits is pooled with the one of
- * ft_sim_compute_collision_object_orientation_response (0x00479E68). */
+/* Seul appelant : ft_sim_compute_collision_object_contact_response. Les comparaisons à 0,0f
+ * portent sur les bits du float. */
 /* Origine : 0x00429A10 GetFloatSign. */
 int32_t ft_sim_get_float_sign(float value)
 {

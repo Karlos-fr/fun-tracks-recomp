@@ -1,5 +1,7 @@
-/* Existing data storage retained after the routine bodies moved to
- * dynamic_world_simulation. Original object layout is not established. */
+/**
+ * @file dynamic_world_object_insert.c
+ * @brief Fin de course et pause réseau ; les routines sont dans dynamic_world_simulation.
+ */
 #include "game/base_types.h"
 #include "game/simulation/dynamic_world_object_insert.h"
 

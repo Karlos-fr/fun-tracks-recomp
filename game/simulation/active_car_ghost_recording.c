@@ -1,4 +1,8 @@
-/* Ghost storage; routine and partial views are in race_session.c/.h. */
+/**
+ * @file active_car_ghost_recording.c
+ * @brief Enregistrement du fantôme : images, temps et remplissage ; la routine est dans
+ * record_active_car_ghost_frame.c.
+ */
 #include "game/application/race_session.h"
 #include "game/simulation/active_car_ghost_recording.h"
 

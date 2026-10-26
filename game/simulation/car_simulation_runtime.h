@@ -1,3 +1,8 @@
+/**
+ * @file car_simulation_runtime.h
+ * @brief Déclarations communes de la simulation des voitures : objets de piste, vues des
+ * voitures et tables partagées.
+ */
 #ifndef FUNTRACKS_CAR_SIMULATION_RUNTIME_H
 #define FUNTRACKS_CAR_SIMULATION_RUNTIME_H
 
@@ -68,7 +73,7 @@ extern uint32_t g_sim_car_mesh_buffers[22000];
 
 #include "game/audio/audio.h"
 #include "game/world/world.h"
-/* Partial views and existing storage owners; the original object boundary is unproved. */
+/* Vues partielles des données de la simulation des voitures. */
 #define FT_CAR_STATE_MOTION_CAR_STATE_BYTES ((unsigned char *)g_car_state_base)
 
 #define FT_CAR_STATE_MOTION_OUTPUT(base, offset) (*(int32_t *)((base) + output_offset + (offset)))
@@ -189,8 +194,6 @@ extern uint32_t g_sim_car_mesh_buffers[22000];
 
 #define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_LONG(base,off) (*(int32_t *)(void *)((unsigned char *)(base)+(off)))
 
-/* Add the byte offset to the stored address before casting: MSVC 4.2 then
- * reloads the car base in EAX as in the original, without an extra EBX base. */
 #define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_CAR ((FtSimCar *)(((uint8_t *)g_car_state_base) + car_offset))
 
 #define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_BODY ((FtAnimatedObjectTransform *)((unsigned char *)(uintptr_t)g_car_world_object_base + object_offset))

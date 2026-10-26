@@ -1,10 +1,9 @@
-/*
- * ft_sim_change_car_mesh_for_state (0x00426B40): an original source file of its own.
- * Boundary with the previous file (update_car_race_state): 50.0 at 0x00479D80 and
- * 0x00479C48; 20.0 at 0x00479D88 and 0x00479C70; 0.25 at 0x00479D90 and 0x00479C88.
- * Boundary with the next file (update_car_track_collision_state): 0.5 at 0x00479DF0 and
- * 0x00479E08.
- * Compiler profile: MSVC 4.2 /O2 /G5.
+/**
+ * @file change_car_mesh_for_state.c
+ * @brief Maillage et état d'une voiture selon le sol sous ses roues (0x00426B40).
+ *
+ * Fichier d'origine à part. Limite avec le précédent (update_car_race_state) : 50,0, 20,0 et 0,25
+ * répétés ; avec le suivant (update_car_track_collision_state) : 0,5 répété.
  */
 #include "game/simulation/car_collision_spatial_kernel.h"
 #include "game/simulation/change_car_mesh_for_state.h"
@@ -31,15 +30,11 @@
 /* Four-point terrain sampling and car mesh/state effects.
  */
 
-/* The caller copies the first 64 bytes of each spatial query result. */
+/* L'appelant recopie les 64 premiers octets de chaque résultat de recherche spatiale. */
 
 /* Indexed views preserve the existing owners; their total extents are unknown. */
 
 /* Origine : 0x00426B40 ChangeCarMeshForState. */
-/* Sample four car-relative points and update terrain, lap and mesh state.
- * Parameters: car_index, active car index; state_value, observed state code.
- * Returns: nothing.
- */
 void ft_sim_change_car_mesh_for_state(int32_t car_index, int32_t state_value)
 {
     double negative_height_sum;
@@ -77,8 +72,6 @@ void ft_sim_change_car_mesh_for_state(int32_t car_index, int32_t state_value)
     double world_z;
     double spread;
 
-    /* random * C + C is computed in two steps; MSVC otherwise factors
-     * the shared named constant into (random + 1.0) * C. */
     negative_height_sum = 0.0;
     last_height_sum = 0.0;
     first_height_sum = 0.0;
@@ -151,15 +144,13 @@ void ft_sim_change_car_mesh_for_state(int32_t car_index, int32_t state_value)
             FT_SIM_CAR(car_index)->sampled_track_segment = probe->track_segment;
         }
 
-        /* Keep the integer coordinate differences and the x87 term order. */
         *height = (((double)(probe->vertices[1][2] - probe->vertices[0][2]) -
                       (world_z - (double)probe->vertices[0][2])) * (double)probe->normal[2] +
                    ((double)(probe->vertices[1][0] - probe->vertices[0][0]) -
                       (world_x - (double)probe->vertices[0][0])) * (double)probe->normal[0] +
                    (double)(probe->vertices[1][1] - probe->vertices[0][1]) * (double)probe->normal[1]) /
                       (double)probe->normal[1] + (double)probe->vertices[0][1];
-        /* These four sums are present in the original even though later code
-         * only consumes negative_height_sum. */
+        /* Ces quatre sommes existent dans l'original, même si seule negative_height_sum sert ensuite. */
         if (height > heights + 1) last_height_sum += *height;
         else first_height_sum += *height;
         if (height == heights || height == heights + 3) outer_height_sum += *height;
@@ -168,8 +159,6 @@ void ft_sim_change_car_mesh_for_state(int32_t car_index, int32_t state_value)
         height++;
         FT_SIM_CAR(car_index)->wheel_surface_codes[probe_index] = record->surface_code;
         FT_SIM_CAR(car_index)->probe_surface_codes[probe_index] = record->surface_code;
-        /* Identical arms preserve the original discarded floating comparison and
-         * the rounding store of the sum; a bare expression is optimized away. */
         if (20.0 - height[-1] > FT_SIM_CAR(car_index)->position_y) negative_height_sum -= height[-1];
         else negative_height_sum -= height[-1];
         probe_index++;
@@ -258,9 +247,7 @@ void ft_sim_change_car_mesh_for_state(int32_t car_index, int32_t state_value)
         g_sim_dynamic_effect_request.words[5] = 0;
         g_sim_dynamic_effect_request.words[6] = 80;
         ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
-    /* The -2 and -3 branches each spell out the same effect command; MSVC merges
-     * the identical tails into one block (jmp after the -2 header), which is the
-     * original flow. A shared `else if (-2 || -3)` adds two jumps. */
+    /* Les branches -2 et -3 écrivent chacune la même commande d'effet, comme l'original. */
     } else if (state_value == -2) {
         FT_SIM_CAR(car_index)->is_recovering_crash = 1;
         g_sim_dynamic_effect_request.words[0] = 7;

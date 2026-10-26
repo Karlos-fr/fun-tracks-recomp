@@ -1,5 +1,7 @@
-/* Original file of Collision object responses; its declarations stay in
- * simulation/dynamic_world_simulation.h.
+/**
+ * @file collision_object_response.h
+ * @brief Fichier d'origine des réponses de choc ; leurs déclarations sont dans
+ * dynamic_world_simulation.h.
  */
 #ifndef FT_SIMULATION_COLLISION_OBJECT_RESPONSE_H
 #define FT_SIMULATION_COLLISION_OBJECT_RESPONSE_H
