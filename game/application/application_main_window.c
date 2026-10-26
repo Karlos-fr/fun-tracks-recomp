@@ -153,8 +153,14 @@ int ft_app_handle_window_event(const FtWindowEvent *event)
         break;
 
     case FT_WINDOW_EVENT_TOGGLE_FULLSCREEN:
-        /* Alt+Entrée : la fenêtre est refaite dans l'autre mode. */
+        /* Alt+Entrée : la fenêtre est refaite dans l'autre mode. Correction de la recomp : la
+         * palette du jeu est renvoyée à l'affichage refait. En 1997, il repartait avec sa palette
+         * de départ (couleur 0 noire, les autres blanches) jusqu'au prochain envoi de palette du
+         * jeu, parfois la course suivante. */
         if (g_application_subsystems_initialized == 1) {
+            unsigned char palette[3 * 256];
+
+            ft_render_get_palette(palette);
             g_graphics_mode_switch_in_progress = 1;
             ft_platform_release_direct_input();
             ft_render_shutdown_graphics_backend();
@@ -162,6 +168,7 @@ int ft_app_handle_window_event(const FtWindowEvent *event)
             g_app_fullscreen_graphics_mode_enabled =
                 g_app_fullscreen_graphics_mode_enabled == 0;
             ft_render_initialize_graphics_backend();
+            ft_render_set_palette(palette);
             ft_platform_initialize_direct_input(FT_DIRECTINPUT_ORIGINAL_REPEAT_DELAY_MS,
                                   FT_DIRECTINPUT_ORIGINAL_REPEAT_INTERVAL_MS);
             ft_window_set_cursor_visible(g_app_fullscreen_graphics_mode_enabled == 0);
