@@ -4,437 +4,303 @@
 #include "simulation/update_weather_object.h"
 #include "reconstruction/global_data_links.h"
 
+/* Indicateur « dans la zone de pluie ou de neige » de la caméra (participants 0 et 1, voisins dans
+ * l'original, lus par indice). */
+static int32_t camera_speed_range_flag(int32_t camera_index)
+{
+    return camera_index == 0 ? g_sim_participant0_speed_range_flag : g_sim_participant1_speed_range_flag;
+}
+
+/*
+ * Faces du maillage de la météo, après les sommets de drop_count gouttes ou flocons : pluie, deux
+ * faces de 6 mots par goutte (4 sommets) ; neige, deux faces de 9 mots par flocon (2 sommets).
+ */
+static void rebuild_weather_faces(int32_t *mesh, int32_t drop_count, int32_t face_count)
+{
+    int32_t face_index;
+    int32_t *face;
+
+    if (FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 1) {
+        face = mesh + 2 + drop_count * 12;
+        for (face_index = 0; face_index < face_count; ++face_index, face += 6) {
+            face[0] = 13;
+            face[1] = face_index * 2;
+            face[2] = face_index * 2 + 1;
+            face[3] = 30464;
+            face[4] = 31488;
+            face[5] = (int32_t)FT_RASTER_WORD(g_level_shd_aligned_allocation);
+        }
+    } else if (FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 2) {
+        face = mesh + 2 + drop_count * 6;
+        for (face_index = 0; face_index < face_count; ++face_index, face += 9) {
+            face[0] = 7;
+            face[1] = face_index;
+            face[2] = 0;
+            face[3] = 29952;
+            face[4] = 7936;
+            face[5] = 37888;
+            face[6] = 0;
+            face[7] = g_race_view_width_scale * 100;
+            face[8] = g_race_view_height_scale * 100;
+        }
+    }
+}
+
+/* Palette du niveau assombrie selon le nombre de gouttes (pluie, une seule vue). */
+static void darken_palette_for_rain(int32_t drop_count)
+{
+    ft_render_upload_graphics_palette(ft_gfx_blend_rgb_palette_toward_color(
+        FT_WEATHER_OBJECT_UPDATE_SOUND_BASE + 8, 34, 34, 49,
+        ((double)drop_count * 0.02) * 0.5, 0));
+}
+
 /* Origine : 0x00434840 UpdateWeatherObject. */
 /*
- * Updates weather mesh buffers, weather spatial owners, weather audio and
- * lightning effects.
+ * Met à jour la météo de chaque vue : ajoute ou retire des gouttes (pluie) ou des flocons (neige)
+ * dans le maillage de la vue selon que la voiture suivie est dans la zone, les fait tomber, place
+ * les neuf objets spatiaux de la météo autour de la voiture, règle le volume du son de pluie et
+ * déclenche parfois un éclair.
  *
  * Parameters: none.
  * Returns: nothing.
  */
 void ft_sim_update_weather_object(void)
 {
-    /* Keep the measured order of locals and independent mesh/motion calculations. */
-    int temp_10;
-    /* Camera index, later reused for the random effect offset (same slot as the original). */
-    int camera_index_14;
-    int32_t owner_index_1c;
-    int32_t list_18;
-    int loop_20;
-    int car_offset_28;
-    int ptr_24;
-    int esi_value;
-    int eax_value;
-    int32_t edi_value;
-    int32_t ebx_value;
-    int32_t edx_value;
-    int ebp_value;
-    int *list_words;
-    void *voice;
+    int32_t camera_index;
+    int32_t owner_index;
+    int32_t *mesh;
+    int32_t *vertex;
+    const FtSimCar *car;
+    int32_t drop_count;
+    int32_t x;
+    int32_t y;
+    int32_t z;
+    int32_t row;
+    int32_t column;
+    int32_t height;
+    int32_t random_offset;
+    int32_t segment;
+    FtAnimatedObjectTransform *owner;
+    FtAudioVoice *voice;
+    const FtSimPlacement *placement;
 
-    /* Keep the original threshold address and ordered x87 comparison. */
-    if (FT_WEATHER_OBJECT_UPDATE_I(((uint8_t *)FT_WEATHER_OBJECT_UPDATE_CAR_BASE) + 1320) == 1) {
-        if (FT_WEATHER_OBJECT_UPDATE_TIME >= 120.0) {
-            eax_value = FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE;
-            if (eax_value == 1 || eax_value == 2) {
-                eax_value = FT_WEATHER_OBJECT_UPDATE_PRIMARY;
-                edx_value = FT_WEATHER_OBJECT_UPDATE_I(eax_value + 4);
-                if (edx_value <= 0) {
-                    eax_value = FT_WEATHER_OBJECT_UPDATE_SECONDARY;
-                    edx_value = FT_WEATHER_OBJECT_UPDATE_I(eax_value + 4);
-                    if (edx_value <= 0) {
-                        goto finish_sound_fade;
-                    }
-                }
-                eax_value = FT_WEATHER_OBJECT_UPDATE_RACE_MODE;
-                if (eax_value == 0 && FT_WEATHER_OBJECT_UPDATE_I(((uint8_t *)FT_WEATHER_OBJECT_UPDATE_CAR_BASE) + 1320) == 1 &&
-                        FT_WEATHER_OBJECT_UPDATE_TIME >= 120.0) {
-                    goto reset_weather;
-                }
-                eax_value = FT_WEATHER_OBJECT_UPDATE_RACE_MODE;
-                if (eax_value == 1 && FT_WEATHER_OBJECT_UPDATE_I(((uint8_t *)FT_WEATHER_OBJECT_UPDATE_CAR_BASE) + 1320) == 1 &&
-                        FT_WEATHER_OBJECT_UPDATE_I(((uint8_t *)FT_WEATHER_OBJECT_UPDATE_CAR_BASE) + 19828) == 1 &&
-                        FT_WEATHER_OBJECT_UPDATE_TIME >= 120.0) {
-reset_weather:
-                    ft_render_upload_graphics_palette((uint32_t)(FT_WEATHER_OBJECT_UPDATE_SOUND_BASE + 8));
-                    FT_WEATHER_OBJECT_UPDATE_I(FT_WEATHER_OBJECT_UPDATE_PRIMARY + 4) = 0;
-                    FT_WEATHER_OBJECT_UPDATE_I(FT_WEATHER_OBJECT_UPDATE_SECONDARY + 4) = 0;
-                    goto finish_sound_fade;
-                }
+    /* Course finie : maillages vidés et palette rendue (voiture suivie, et la seconde en
+     * écran partagé). */
+    if (FT_WEATHER_OBJECT_UPDATE_CAR_BASE[0].has_finished == 1 && FT_WEATHER_OBJECT_UPDATE_TIME >= 120.0) {
+        if (FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 1 || FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 2) {
+            if (((int32_t *)FT_WEATHER_OBJECT_UPDATE_PRIMARY)[1] <= 0 &&
+                ((int32_t *)FT_WEATHER_OBJECT_UPDATE_SECONDARY)[1] <= 0) {
                 goto finish_sound_fade;
             }
-        }
-    }
-
-    eax_value = FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE;
-    if (eax_value != 1) {
-        if (eax_value != 2) {
+            if ((FT_WEATHER_OBJECT_UPDATE_RACE_MODE == 0 && FT_WEATHER_OBJECT_UPDATE_CAR_BASE[0].has_finished == 1 &&
+                 FT_WEATHER_OBJECT_UPDATE_TIME >= 120.0) ||
+                (FT_WEATHER_OBJECT_UPDATE_RACE_MODE == 1 && FT_WEATHER_OBJECT_UPDATE_CAR_BASE[0].has_finished == 1 &&
+                 FT_WEATHER_OBJECT_UPDATE_CAR_BASE[1].has_finished == 1 && FT_WEATHER_OBJECT_UPDATE_TIME >= 120.0)) {
+                ft_render_upload_graphics_palette(FT_WEATHER_OBJECT_UPDATE_SOUND_BASE + 8);
+                ((int32_t *)FT_WEATHER_OBJECT_UPDATE_PRIMARY)[1] = 0;
+                ((int32_t *)FT_WEATHER_OBJECT_UPDATE_SECONDARY)[1] = 0;
+            }
             goto finish_sound_fade;
         }
     }
 
-    camera_index_14 = 0;
-    if (FT_WEATHER_OBJECT_UPDATE_CAMERA_COUNT <= 0) {
-        goto after_camera_loop;
+    if (FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE != 1 && FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE != 2) {
+        goto finish_sound_fade;
     }
 
-camera_loop:
-    eax_value = camera_index_14;
-    if (eax_value == 0) {
-        owner_index_1c = g_app_observed_car_index;
-        list_18 = FT_WEATHER_OBJECT_UPDATE_PRIMARY;
-    } else {
-        owner_index_1c = 1;
-        list_18 = FT_WEATHER_OBJECT_UPDATE_SECONDARY;
-    }
-
-    temp_10 = FT_WEATHER_OBJECT_UPDATE_WEATHER_PHASE + 2;
-    if ((double)temp_10 >= FT_WEATHER_OBJECT_UPDATE_PHASE_LIMIT) {
-        goto weather_motion;
-    }
-
-    eax_value = ((int *)&g_sim_participant0_speed_range_flag)[camera_index_14];
-    if (eax_value != 1) {
-        goto maybe_remove_weather;
-    }
-    if (!(0.0 > FT_WEATHER_OBJECT_UPDATE_TIME)) {
-        goto maybe_remove_weather;
-    }
-    eax_value = FT_WEATHER_OBJECT_UPDATE_I(list_18 + 4);
-    if (!((double)eax_value < 100.0)) {
-        goto maybe_remove_weather;
-    }
-
-    esi_value = eax_value / 2;
-    if (1 == FT_WEATHER_OBJECT_UPDATE_CAMERA_COUNT && FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 1) {
-        temp_10 = esi_value;
-        ft_render_upload_graphics_palette((uint32_t)ft_gfx_blend_rgb_palette_toward_color(
-            (const uint8_t *)(8 + FT_WEATHER_OBJECT_UPDATE_SOUND_BASE), 34, 34, 49,
-            ((double)temp_10 * 0.02) * 0.5, 0));
-    }
-
-    ebx_value = (int)(ft_math_draw_random_unit() * 1000.0);
-    edi_value = (int)(ft_math_draw_random_unit() * 800.0);
-    eax_value = (int)(ft_math_draw_random_unit() * 1000.0);
-
-    if (FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 1) {
-        FT_WEATHER_OBJECT_UPDATE_I(list_18) += 4;
-        edx_value = esi_value << 4;
-        ebp_value = FT_WEATHER_OBJECT_UPDATE_I(4 + list_18) + 2;
-        FT_WEATHER_OBJECT_UPDATE_I(list_18 + 4) = ebp_value;
-        edx_value += edx_value * 2 + list_18;
-        ebp_value = ebx_value + 4;
-        FT_WEATHER_OBJECT_UPDATE_I(edx_value + 8) = ebx_value;
-        FT_WEATHER_OBJECT_UPDATE_I(edx_value + 12) = -edi_value;
-        FT_WEATHER_OBJECT_UPDATE_I(edx_value + 16) = eax_value;
-        FT_WEATHER_OBJECT_UPDATE_I(edx_value + 20) = ebp_value;
-        FT_WEATHER_OBJECT_UPDATE_I(edx_value + 24) = 60 - edi_value;
-        FT_WEATHER_OBJECT_UPDATE_I(edx_value + 28) = eax_value;
-        FT_WEATHER_OBJECT_UPDATE_I(edx_value + 32) = ebx_value;
-        FT_WEATHER_OBJECT_UPDATE_I(edx_value + 36) = -800 - edi_value;
-        FT_WEATHER_OBJECT_UPDATE_I(edx_value + 40) = eax_value;
-        FT_WEATHER_OBJECT_UPDATE_I(edx_value + 44) = ebp_value;
-        FT_WEATHER_OBJECT_UPDATE_I(edx_value + 48) = -740 - edi_value;
-        FT_WEATHER_OBJECT_UPDATE_I(52 + edx_value) = eax_value;
-    } else if (FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 2) {
-        FT_WEATHER_OBJECT_UPDATE_I(list_18) += 2;
-        edx_value = esi_value + esi_value * 2;
-        edx_value = list_18 + edx_value * 8;
-        ebp_value = FT_WEATHER_OBJECT_UPDATE_I(4 + list_18) + 2;
-        FT_WEATHER_OBJECT_UPDATE_I(4 + list_18) = ebp_value;
-        FT_WEATHER_OBJECT_UPDATE_I(edx_value + 8) = ebx_value;
-        FT_WEATHER_OBJECT_UPDATE_I(edx_value + 12) = -edi_value;
-        FT_WEATHER_OBJECT_UPDATE_I(edx_value + 16) = eax_value;
-        FT_WEATHER_OBJECT_UPDATE_I(edx_value + 20) = ebx_value;
-        FT_WEATHER_OBJECT_UPDATE_I(edx_value + 24) = -800 - edi_value;
-        FT_WEATHER_OBJECT_UPDATE_I(edx_value + 28) = eax_value;
-    }
-
-    edi_value = esi_value * 2 + 2;
-    edx_value = 0;
-    esi_value++;
-    if (edi_value > 0) {
-        eax_value = esi_value + esi_value * 2;
-        ebx_value = list_18 + eax_value * 8 + 8;
-        esi_value <<= 4;
-        eax_value = esi_value + esi_value * 2;
-        esi_value = eax_value + list_18 + 8;
-        eax_value = 0;
-        ebp_value = 0;
-        do {
-            if (FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 1) {
-                FT_WEATHER_OBJECT_UPDATE_I(esi_value) = 13;
-                FT_WEATHER_OBJECT_UPDATE_I(esi_value + 4) = eax_value;
-                FT_WEATHER_OBJECT_UPDATE_I(esi_value + 8) = eax_value + 1;
-                FT_WEATHER_OBJECT_UPDATE_I(esi_value + 12) = 30464;
-                FT_WEATHER_OBJECT_UPDATE_I(esi_value + 16) = 31488;
-                FT_WEATHER_OBJECT_UPDATE_I(esi_value + 20) = g_level_shd_aligned_allocation;
-            } else if (FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 2) {
-                FT_WEATHER_OBJECT_UPDATE_I(ebx_value) = 7;
-                FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 4) = edx_value;
-                FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 8) = ebp_value;
-                FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 12) = 29952;
-                FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 16) = 7936;
-                FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 20) = 37888;
-                FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 24) = ebp_value;
-                FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 28) = g_race_view_width_scale * 100;
-                FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 32) = g_race_view_height_scale * 100;
-            }
-            ebx_value += 36;
-            esi_value += 24;
-            eax_value += 2;
-            edx_value++;
-        } while (edx_value < edi_value);
-    }
-
-maybe_remove_weather:
-    eax_value = ((int *)&g_sim_participant0_speed_range_flag)[camera_index_14];
-    if (eax_value == 0 || !(0.0 > FT_WEATHER_OBJECT_UPDATE_TIME)) {
-        eax_value = FT_WEATHER_OBJECT_UPDATE_I(list_18 + 4);
-        if (eax_value > 0) {
-            if (FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 1) {
-                FT_WEATHER_OBJECT_UPDATE_I(list_18) -= 4;
-                FT_WEATHER_OBJECT_UPDATE_I(list_18 + 4) -= 2;
-            } else if (FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 2) {
-                FT_WEATHER_OBJECT_UPDATE_I(list_18) -= 2;
-                FT_WEATHER_OBJECT_UPDATE_I(4 + list_18) -= 2;
-            }
-            esi_value = FT_WEATHER_OBJECT_UPDATE_I(list_18 + 4) / 2;
-            if (1 == FT_WEATHER_OBJECT_UPDATE_CAMERA_COUNT && FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 1) {
-                temp_10 = esi_value;
-                ft_render_upload_graphics_palette((uint32_t)ft_gfx_blend_rgb_palette_toward_color(
-                    (const uint8_t *)(FT_WEATHER_OBJECT_UPDATE_SOUND_BASE + 8), 34, 34, 49,
-                    ((double)temp_10 * 0.02) * 0.5, 0));
-            }
-            edx_value = 0;
-            edi_value = esi_value * 2;
-            if (edi_value > 0) {
-                eax_value = esi_value + esi_value * 2;
-                ebx_value = list_18 + eax_value * 8 + 8;
-                esi_value <<= 4;
-                eax_value = esi_value + esi_value * 2;
-                esi_value = 0;
-                ebp_value = list_18 + eax_value + 8;
-                eax_value = 0;
-                do {
-                    if (FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 1) {
-                        FT_WEATHER_OBJECT_UPDATE_I(ebp_value) = 13;
-                        FT_WEATHER_OBJECT_UPDATE_I(ebp_value + 4) = eax_value;
-                        FT_WEATHER_OBJECT_UPDATE_I(ebp_value + 8) = eax_value + 1;
-                        FT_WEATHER_OBJECT_UPDATE_I(ebp_value + 12) = 30464;
-                        FT_WEATHER_OBJECT_UPDATE_I(ebp_value + 16) = 31488;
-                        FT_WEATHER_OBJECT_UPDATE_I(ebp_value + 20) = g_level_shd_aligned_allocation;
-                    } else if (FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 2) {
-                        FT_WEATHER_OBJECT_UPDATE_I(ebx_value) = 7;
-                        FT_WEATHER_OBJECT_UPDATE_I(4 + ebx_value) = edx_value;
-                        FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 8) = esi_value;
-                        FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 12) = 29952;
-                        FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 16) = 7936;
-                        FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 20) = 37888;
-                        FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 24) = esi_value;
-                        FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 28) = 100 * g_race_view_width_scale;
-                        FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 32) = g_race_view_height_scale * 100;
-                    }
-                    ebx_value += 36;
-                    ebp_value += 24;
-                    eax_value += 2;
-                    edx_value++;
-                } while (edi_value > edx_value);
-            }
-        }
-    }
-
-weather_motion:
-    if (FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 1) {
-        if (FT_WEATHER_OBJECT_UPDATE_I(list_18) > 0) {
-            /* Both lanes are loaded before either store. */
-            eax_value = (*(int *)((((uint8_t *)&g_sim_precipitation_offset_x_by_camera[0]) + camera_index_14 * 4))) + 5;
-            edx_value = (*(int *)((((uint8_t *)&g_sim_precipitation_offset_y_by_camera[0]) + camera_index_14 * 4))) - 25;
-            (*(int *)((((uint8_t *)&g_sim_precipitation_offset_x_by_camera[0]) + camera_index_14 * 4))) = eax_value;
-            (*(int *)((((uint8_t *)&g_sim_precipitation_offset_y_by_camera[0]) + camera_index_14 * 4))) = edx_value;
-            if ((int)(ft_math_draw_random_unit() * 100.0) == 0 &&
-                    0.0 > FT_WEATHER_OBJECT_UPDATE_TIME) {
-                eax_value = owner_index_1c;
-                esi_value = owner_index_1c;
-                esi_value <<= 8;
-                esi_value += eax_value;
-                esi_value = eax_value + (esi_value + esi_value * 8) * 2;
-                esi_value = ((uint8_t *)FT_WEATHER_OBJECT_UPDATE_CAR_BASE) + esi_value * 4;
-                temp_10 = (int)FT_WEATHER_OBJECT_UPDATE_D(esi_value + 80);
-                ft_sound_start_positional_sound(1, 0, 1, 0, 65536, 0, 0,
-                    (float)(int)FT_WEATHER_OBJECT_UPDATE_D(esi_value + 72),
-                    (float)temp_10);
-            }
-        }
-    } else if (FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 2) {
-        if (FT_WEATHER_OBJECT_UPDATE_I(list_18) > 0) {
-            g_sim_snow_sway_phase_by_camera[camera_index_14] += 0.11781;
-            if (g_sim_snow_sway_phase_by_camera[camera_index_14] > 6.2831853071796) {
-                g_sim_snow_sway_phase_by_camera[camera_index_14] -= 6.2831853071796;
-            }
-            eax_value = (int)(sin(g_sim_snow_sway_phase_by_camera[camera_index_14]) *
-                20.0);
-            (*(int *)((((uint8_t *)&g_sim_precipitation_offset_x_by_camera[0]) + camera_index_14 * 4))) = eax_value;
-            (*(int *)((((uint8_t *)&g_sim_precipitation_offset_y_by_camera[0]) + camera_index_14 * 4))) -= 5;
-            ebp_value = FT_WEATHER_OBJECT_UPDATE_CAR_BASE;
-            ebx_value = owner_index_1c;
-            edi_value = owner_index_1c;
-            edi_value <<= 8;
-            edi_value += ebx_value;
-            edi_value = ebx_value + (edi_value + edi_value * 8) * 2;
-            {
-                double scale;
-                edi_value = ebp_value + edi_value * 4;
-                scale = FT_WEATHER_OBJECT_UPDATE_D(edi_value + 280) * 0.3333333333333333;
-                scale += 3.0;
-                esi_value = (int)(-(cos(FT_WEATHER_OBJECT_UPDATE_D(edi_value + 256)) * scale));
-                edi_value = (int)(-(sin(FT_WEATHER_OBJECT_UPDATE_D(edi_value + 256)) * scale));
-            }
-            eax_value = FT_WEATHER_OBJECT_UPDATE_I(4 + list_18) / 2;
-            if (eax_value > 0) {
-                ebx_value = list_18 + 8;
-                do {
-                    edx_value = FT_WEATHER_OBJECT_UPDATE_I(ebx_value) + esi_value;
-                    ebp_value = FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 8);
-                    ebx_value += 24;
-                    FT_WEATHER_OBJECT_UPDATE_I(ebx_value - 12) = edx_value;
-                    ebp_value += edi_value;
-                    FT_WEATHER_OBJECT_UPDATE_I(ebx_value - 4) = ebp_value;
-                    FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 12) = edx_value;
-                    FT_WEATHER_OBJECT_UPDATE_I(ebx_value + 20) = ebp_value;
-                    --eax_value;
-                } while (0 != eax_value);
-            }
-        }
-    }
-
-    ptr_24 = (int)(uintptr_t)(((uint8_t *)&g_sim_precipitation_offset_y_by_camera[0]) + camera_index_14 * 4);
-    eax_value = FT_WEATHER_OBJECT_UPDATE_I(ptr_24);
-    if (eax_value < -800) {
-        (*(int *)((((uint8_t *)&g_sim_precipitation_offset_x_by_camera[0]) + camera_index_14 * 4))) = 0;
-        eax_value += 800;
-        FT_WEATHER_OBJECT_UPDATE_I(ptr_24) = eax_value;
-    }
-
-    edx_value = owner_index_1c;
-    eax_value = owner_index_1c;
-    eax_value = (eax_value << 8) + edx_value;
-    edx_value = eax_value + eax_value * 8;
-    loop_20 = 0;
-    car_offset_28 = (edx_value * 2 + owner_index_1c) * 4;
-    edi_value = (camera_index_14 + camera_index_14 * 8) << 5;
-    for (; loop_20 < 3; loop_20++) {
-        for (esi_value = 0; esi_value < 3; esi_value++) {
-            ebp_value = ((uint8_t *)FT_WEATHER_OBJECT_UPDATE_CAR_BASE) + car_offset_28;
-            temp_10 = (int)(FT_WEATHER_OBJECT_UPDATE_D(ebp_value + 8) - 200.0);
-            eax_value = (int)(FT_WEATHER_OBJECT_UPDATE_D(ebp_value + 16) * 0.001);
-            ebx_value = loop_20 + eax_value;
-            ebx_value = (((ebx_value + ebx_value * 4 - 5) * 5) * 5) << 3;
-            eax_value = (int)(FT_WEATHER_OBJECT_UPDATE_D(ebp_value + 0) * 0.001);
-            eax_value += esi_value;
-            eax_value = ((eax_value + eax_value * 4 - 5) * 5) * 5;
-            edx_value = (*(int *)((((uint8_t *)&g_sim_precipitation_offset_x_by_camera[0]) + camera_index_14 * 4)));
-            ebp_value = ptr_24;
-            eax_value = edx_value + eax_value * 8;
-            FT_WEATHER_OBJECT_UPDATE_I(((uint8_t *)FT_WEATHER_OBJECT_UPDATE_OWNER_BASE) + edi_value + 4) = eax_value;
-            eax_value = FT_WEATHER_OBJECT_UPDATE_I(ebp_value) + temp_10;
-            FT_WEATHER_OBJECT_UPDATE_I(((uint8_t *)FT_WEATHER_OBJECT_UPDATE_OWNER_BASE) + edi_value + 8) = eax_value;
-            FT_WEATHER_OBJECT_UPDATE_I(((uint8_t *)FT_WEATHER_OBJECT_UPDATE_OWNER_BASE) + edi_value + 12) = ebx_value;
-            FT_WEATHER_OBJECT_UPDATE_I(((uint8_t *)FT_WEATHER_OBJECT_UPDATE_OWNER_BASE) + edi_value + 16) = 0;
-            FT_WEATHER_OBJECT_UPDATE_I(((uint8_t *)FT_WEATHER_OBJECT_UPDATE_OWNER_BASE) + edi_value + 20) = 0;
-            FT_WEATHER_OBJECT_UPDATE_I(((uint8_t *)FT_WEATHER_OBJECT_UPDATE_OWNER_BASE) + edi_value + 24) = 0;
-            if (ft_scene_move_world_object((void *)(((uint8_t *)FT_WEATHER_OBJECT_UPDATE_OWNER_BASE) + edi_value)) != 0) {
-                ft_diag_debug_log("FEL VID LI_MOVEOBJECT WEATHER\n");
-            }
-            edi_value += 32;
-        }
-    }
-
-    voice = ft_audio_resolve_sound_voice_handle(((int *)g_sim_weather_sound_handles)[camera_index_14]);
-    if (voice != 0) {
-        ((int32_t *)voice)[3] =
-            (int)(((double)FT_WEATHER_OBJECT_UPDATE_I(list_18) * 0.01) * 65536.0);
-    }
-
-    if (FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 1 &&
-            ((int *)&g_sim_participant0_speed_range_flag)[camera_index_14] == 1 &&
-            g_race_has_obstacles == 1 &&
-            (int)(ft_math_draw_random_unit() * 200.0) == 0) {
-        /* Original +08F8 reuses the camera-index slot for this random value. */
-        camera_index_14 = (int)(ft_math_draw_random_unit() * 4.0);
-        eax_value = ((uint8_t *)FT_WEATHER_OBJECT_UPDATE_CAR_BASE) + car_offset_28;
-        ebx_value = g_sim_track_segment_count;
-        eax_value = abs(FT_WEATHER_OBJECT_UPDATE_I(eax_value + 868)) + camera_index_14;
-        if (eax_value < ebx_value) {
-            eax_value = FT_WEATHER_OBJECT_UPDATE_I(((uint8_t *)g_race_track_segments) + (eax_value + eax_value * 2) * 8);
+    for (camera_index = 0; camera_index < FT_WEATHER_OBJECT_UPDATE_CAMERA_COUNT; ++camera_index) {
+        /* Maillage de la vue : nombre de sommets, nombre de faces, sommets puis faces. */
+        if (camera_index == 0) {
+            owner_index = g_app_observed_car_index;
+            mesh = (int32_t *)FT_WEATHER_OBJECT_UPDATE_PRIMARY;
         } else {
-            eax_value = FT_WEATHER_OBJECT_UPDATE_I(((uint8_t *)g_race_track_segments) + (camera_index_14 + camera_index_14 * 2) * 8);
+            owner_index = 1;
+            mesh = (int32_t *)FT_WEATHER_OBJECT_UPDATE_SECONDARY;
         }
-        eax_value = ((uint8_t *)g_sim_level_placements) + eax_value * 20;
-        edi_value = FT_WEATHER_OBJECT_UPDATE_I(eax_value + 12) + 25600;
-        ebx_value = -FT_WEATHER_OBJECT_UPDATE_I(eax_value + 16);
-        ebp_value = FT_WEATHER_OBJECT_UPDATE_I(eax_value + 20) + 25600;
-        esi_value = 6;
-        g_sim_dynamic_effect_request.words[0] = esi_value;
-        g_sim_dynamic_effect_request.words[1] = (int)(((double)edi_value + ft_math_draw_random_unit() *
-            200.0 - 100.0) * 1024.0);
-        g_sim_dynamic_effect_request.words[2] = ebx_value << 10;
-        g_sim_dynamic_effect_request.words[3] = (int)(((double)ebp_value + ft_math_draw_random_unit() *
-            200.0 - 100.0) * 1024.0);
-        g_sim_dynamic_effect_request.words[6] = esi_value;
-        g_sim_dynamic_effect_request.words[5] = 0;
-        g_sim_dynamic_effect_request.words[4] = owner_index_1c;
-        ft_sim_insert_dynamic_world_object(FT_WEATHER_OBJECT_UPDATE_EFFECT);
-        esi_value = ((uint8_t *)FT_WEATHER_OBJECT_UPDATE_CAR_BASE) + car_offset_28;
-        temp_10 = (int)FT_WEATHER_OBJECT_UPDATE_D(esi_value + 80);
-        ft_sound_start_positional_sound(1, 0, 2, 0, 65536, 0, 0,
-            (float)(int)FT_WEATHER_OBJECT_UPDATE_D(esi_value + 72), (float)temp_10);
+        car = &FT_WEATHER_OBJECT_UPDATE_CAR_BASE[owner_index];
+
+        if (!((double)(FT_WEATHER_OBJECT_UPDATE_WEATHER_PHASE + 2) >= FT_WEATHER_OBJECT_UPDATE_PHASE_LIMIT)) {
+            if (camera_speed_range_flag(camera_index) == 1 && 0.0 > FT_WEATHER_OBJECT_UPDATE_TIME &&
+                (double)mesh[1] < 100.0) {
+                /* Une goutte ou un flocon de plus, tiré au hasard autour de la vue. */
+                drop_count = mesh[1] / 2;
+                if (1 == FT_WEATHER_OBJECT_UPDATE_CAMERA_COUNT && FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 1) {
+                    darken_palette_for_rain(drop_count);
+                }
+                x = (int32_t)(ft_math_draw_random_unit() * 1000.0);
+                y = (int32_t)(ft_math_draw_random_unit() * 800.0);
+                z = (int32_t)(ft_math_draw_random_unit() * 1000.0);
+                if (FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 1) {
+                    mesh[0] += 4;
+                    mesh[1] += 2;
+                    vertex = mesh + 2 + drop_count * 12;
+                    vertex[0] = x;
+                    vertex[1] = -y;
+                    vertex[2] = z;
+                    vertex[3] = x + 4;
+                    vertex[4] = 60 - y;
+                    vertex[5] = z;
+                    vertex[6] = x;
+                    vertex[7] = -800 - y;
+                    vertex[8] = z;
+                    vertex[9] = x + 4;
+                    vertex[10] = -740 - y;
+                    vertex[11] = z;
+                } else if (FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 2) {
+                    mesh[0] += 2;
+                    mesh[1] += 2;
+                    vertex = mesh + 2 + drop_count * 6;
+                    vertex[0] = x;
+                    vertex[1] = -y;
+                    vertex[2] = z;
+                    vertex[3] = x;
+                    vertex[4] = -800 - y;
+                    vertex[5] = z;
+                }
+                rebuild_weather_faces(mesh, drop_count + 1, drop_count * 2 + 2);
+            }
+
+            if ((camera_speed_range_flag(camera_index) == 0 || !(0.0 > FT_WEATHER_OBJECT_UPDATE_TIME)) && mesh[1] > 0) {
+                /* Une goutte ou un flocon de moins. */
+                if (FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 1) {
+                    mesh[0] -= 4;
+                    mesh[1] -= 2;
+                } else if (FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 2) {
+                    mesh[0] -= 2;
+                    mesh[1] -= 2;
+                }
+                drop_count = mesh[1] / 2;
+                if (1 == FT_WEATHER_OBJECT_UPDATE_CAMERA_COUNT && FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 1) {
+                    darken_palette_for_rain(drop_count);
+                }
+                rebuild_weather_faces(mesh, drop_count, drop_count * 2);
+            }
+        }
+
+        /* Chute de la pluie ou de la neige. */
+        if (FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 1) {
+            if (mesh[0] > 0) {
+                g_sim_precipitation_offset_x_by_camera[camera_index] += 5;
+                g_sim_precipitation_offset_y_by_camera[camera_index] -= 25;
+                if ((int32_t)(ft_math_draw_random_unit() * 100.0) == 0 && 0.0 > FT_WEATHER_OBJECT_UPDATE_TIME) {
+                    ft_sound_start_positional_sound(1, 0, 1, 0, 65536, 0, 0,
+                        (float)(int32_t)car->rear_axle_x, (float)(int32_t)car->rear_axle_z);
+                }
+            }
+        } else if (FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 2) {
+            if (mesh[0] > 0) {
+                double scale;
+                int32_t drift_x;
+                int32_t drift_z;
+
+                g_sim_snow_sway_phase_by_camera[camera_index] += 0.11781;
+                if (g_sim_snow_sway_phase_by_camera[camera_index] > 6.2831853071796) {
+                    g_sim_snow_sway_phase_by_camera[camera_index] -= 6.2831853071796;
+                }
+                g_sim_precipitation_offset_x_by_camera[camera_index] =
+                    (int32_t)(sin(g_sim_snow_sway_phase_by_camera[camera_index]) * 20.0);
+                g_sim_precipitation_offset_y_by_camera[camera_index] -= 5;
+                /* Les flocons dérivent à l'opposé de la vitesse de la voiture. */
+                scale = car->speed_kmh * 0.3333333333333333 + 3.0;
+                drift_x = (int32_t)(-(cos(car->motion_heading_rad) * scale));
+                drift_z = (int32_t)(-(sin(car->motion_heading_rad) * scale));
+                drop_count = mesh[1] / 2;
+                /* Bizarrerie d'origine : chaque flocon recopie son premier sommet décalé dans son
+                 * second et dans le second du suivant ; après le dernier, cela écrit dans les mots 3
+                 * et 5 de la première face. */
+                for (vertex = mesh + 2; drop_count > 0; --drop_count, vertex += 6) {
+                    x = vertex[0] + drift_x;
+                    z = vertex[2] + drift_z;
+                    vertex[3] = x;
+                    vertex[5] = z;
+                    vertex[9] = x;
+                    vertex[11] = z;
+                }
+            }
+        }
+
+        if (g_sim_precipitation_offset_y_by_camera[camera_index] < -800) {
+            g_sim_precipitation_offset_x_by_camera[camera_index] = 0;
+            g_sim_precipitation_offset_y_by_camera[camera_index] += 800;
+        }
+
+        /* Les neuf objets de la vue en carrés de 1000 unités autour de la voiture. */
+        owner = &FT_WEATHER_OBJECT_UPDATE_OWNER_BASE[camera_index * 9];
+        for (row = 0; row < 3; ++row) {
+            for (column = 0; column < 3; ++column, ++owner) {
+                height = (int32_t)(car->position_y - 200.0);
+                z = ((int32_t)(car->position_z * 0.001) + row) * 1000 - 1000;
+                x = (((int32_t)(car->position_x * 0.001) + column) * 5 - 5) * 25;
+                owner->position_x = g_sim_precipitation_offset_x_by_camera[camera_index] + x * 8;
+                owner->position_y = g_sim_precipitation_offset_y_by_camera[camera_index] + height;
+                owner->position_z = z;
+                owner->angle_x = 0;
+                owner->angle_y = 0;
+                owner->angle_z = 0;
+                if (ft_scene_move_world_object(owner) != 0) {
+                    ft_diag_debug_log("FEL VID LI_MOVEOBJECT WEATHER\n");
+                }
+            }
+        }
+
+        voice = ft_audio_resolve_sound_voice_handle(g_sim_weather_sound_handles[camera_index]);
+        if (voice != 0) {
+            voice->volume = (uint32_t)(int32_t)(((double)mesh[0] * 0.01) * 65536.0);
+        }
+
+        /* Pluie : un éclair de temps en temps, au-dessus d'un segment proche de la voiture. */
+        if (FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 1 && camera_speed_range_flag(camera_index) == 1 &&
+            g_race_has_obstacles == 1 && (int32_t)(ft_math_draw_random_unit() * 200.0) == 0) {
+            /* Bizarrerie d'origine : le tirage réutilise la case de l'indice de caméra, et la boucle
+             * des vues continue avec cette valeur. */
+            random_offset = (int32_t)(ft_math_draw_random_unit() * 4.0);
+            camera_index = random_offset;
+            segment = abs(car->track_segment) + random_offset;
+            if (segment >= g_sim_track_segment_count) {
+                segment = random_offset;
+            }
+            placement = &g_sim_level_placements->records[g_race_track_segments[segment].forward_placement];
+            x = placement->x + 25600;
+            y = -placement->y;
+            z = placement->z + 25600;
+            g_sim_dynamic_effect_request.words[0] = 6;
+            g_sim_dynamic_effect_request.words[1] = (int32_t)(((double)x + ft_math_draw_random_unit() * 200.0 - 100.0) * 1024.0);
+            g_sim_dynamic_effect_request.words[2] = y << 10;
+            g_sim_dynamic_effect_request.words[3] = (int32_t)(((double)z + ft_math_draw_random_unit() * 200.0 - 100.0) * 1024.0);
+            g_sim_dynamic_effect_request.words[6] = 6;
+            g_sim_dynamic_effect_request.words[5] = 0;
+            g_sim_dynamic_effect_request.words[4] = owner_index;
+            ft_sim_insert_dynamic_world_object(FT_WEATHER_OBJECT_UPDATE_EFFECT);
+            ft_sound_start_positional_sound(1, 0, 2, 0, 65536, 0, 0,
+                (float)(int32_t)car->rear_axle_x, (float)(int32_t)car->rear_axle_z);
+        }
     }
 
-    eax_value = camera_index_14 + 1;
-    camera_index_14 = eax_value;
-    if (eax_value < FT_WEATHER_OBJECT_UPDATE_CAMERA_COUNT) {
-        goto camera_loop;
-    }
-
-after_camera_loop:
-    temp_10 = FT_WEATHER_OBJECT_UPDATE_WEATHER_PHASE + 2;
     /* TEST AH,1 takes the assignment for less-than and unordered. */
-    if (!((double)temp_10 >= FT_WEATHER_OBJECT_UPDATE_PHASE_LIMIT)) {
-        FT_WEATHER_OBJECT_UPDATE_WEATHER_PHASE = (int)FT_WEATHER_OBJECT_UPDATE_PHASE_LIMIT;
+    if (!((double)(FT_WEATHER_OBJECT_UPDATE_WEATHER_PHASE + 2) >= FT_WEATHER_OBJECT_UPDATE_PHASE_LIMIT)) {
+        FT_WEATHER_OBJECT_UPDATE_WEATHER_PHASE = (int32_t)FT_WEATHER_OBJECT_UPDATE_PHASE_LIMIT;
     }
 
 finish_sound_fade:
-    eax_value = FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE;
-    if (eax_value == 1 || 3 == eax_value) {
-        /* Voice word 3 is the volume; indexing it as long[] keeps each access on [voice+0Ch]. */
-        esi_value = 0;
-        edi_value = 0;
-        if (FT_WEATHER_OBJECT_UPDATE_CAMERA_COUNT > esi_value) {
-            do {
-                voice = ft_audio_resolve_sound_voice_handle(*(int *)(((uint8_t *)g_sim_weather_sound_handles) + esi_value));
-                if (voice != 0) {
-                    eax_value = *(int *)((char *)&g_sim_participant0_speed_range_flag + esi_value);
-                    if (eax_value == 1) {
-                        edx_value = ((int32_t *)voice)[3];
-                        if (edx_value < 30000) {
-                            edx_value += 2500;
-                            ((int32_t *)voice)[3] = edx_value;
-                        }
-                    } else if (eax_value == 0) {
-                        eax_value = ((int32_t *)voice)[3];
-                        if (eax_value > 0) {
-                            eax_value -= 2500;
-                            ((int32_t *)voice)[3] = eax_value;
-                            if (eax_value < 0) {
-                                ((int32_t *)voice)[3] = 0;
-                            }
-                        }
+    /* Volume du son de pluie (ou du vent, mode 3) : monte dans la zone, descend en dehors. */
+    if (FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE == 1 || 3 == FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE) {
+        for (camera_index = 0; camera_index < FT_WEATHER_OBJECT_UPDATE_CAMERA_COUNT; ++camera_index) {
+            voice = ft_audio_resolve_sound_voice_handle(g_sim_weather_sound_handles[camera_index]);
+            if (voice == 0) {
+                continue;
+            }
+            if (camera_speed_range_flag(camera_index) == 1) {
+                if ((int32_t)voice->volume < 30000) {
+                    voice->volume += 2500;
+                }
+            } else if (camera_speed_range_flag(camera_index) == 0) {
+                if ((int32_t)voice->volume > 0) {
+                    voice->volume -= 2500;
+                    if ((int32_t)voice->volume < 0) {
+                        voice->volume = 0;
                     }
                 }
-                esi_value += 4;
-                ++edi_value;
-            } while (FT_WEATHER_OBJECT_UPDATE_CAMERA_COUNT > edi_value);
+            }
         }
     }
 }
