@@ -23,7 +23,10 @@ TYPE_WORD = r"(?:const|volatile|unsigned|signed|struct|union|enum)"
 
 def declaration_pattern(name):
     # Début de ligne, « extern » facultatif, type (mots, puis étoiles), nom, tableaux, « ; » ou « = ».
-    return re.compile(r"^(?P<indent>[ \t]*)(?P<extern>extern[ \t]+)?(?P<type>(?:" + TYPE_WORD + r"[ \t]+)*"
+    # Un mot-clé d'instruction (« return g_x; », « else g_x = 0; ») n'est jamais un type ; une
+    # définition sans « extern » n'est prise qu'en début de ligne (hors des fonctions).
+    return re.compile(r"^(?:(?P<extern_indent>[ \t]*)(?P<extern>extern[ \t]+)|(?P<indent>))"
+                      r"(?!(?:return|else|case|goto|do|sizeof)\b)(?P<type>(?:" + TYPE_WORD + r"[ \t]+)*"
                       r"[A-Za-z_]\w*(?:[ \t]*\*)*[ \t]*(?:__cdecl[ \t]*)?)\b" + re.escape(name)
                       + r"(?P<arrays>(?:[ \t]*\[[^\]\n]*\])*)(?P<end>[ \t]*(?:;(?P<tail>[^\n]*\n?)|=))", re.MULTILINE)
 
@@ -85,7 +88,7 @@ def main():
             if match.group("extern") and header is not None:
                 header_has_declaration = True
             changed += 1
-            return (match.group("indent") + (match.group("extern") or "") + new_type + separator + args.name
+            return ((match.group("extern_indent") or "") + (match.group("extern") or "") + new_type + separator + args.name
                     + match.group("arrays") + match.group("end"))
 
         new_text = pattern.sub(replace, text)

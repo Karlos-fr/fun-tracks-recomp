@@ -336,7 +336,7 @@ void **ft_scene_render_current_world_scene(void)
     if (g_scene_memory_sample_frame == 100) {
         g_scene_memory_sample_frame = 0;
     }
-    void **g_world_record_pool_base;
+    return g_world_record_pool_base;
 }
 
 
