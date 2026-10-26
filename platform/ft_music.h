@@ -3,7 +3,7 @@
  * @brief Musique du jeu : les pistes audio du CD, lues dans les fichiers Music/trackNN.ogg.
  *
  * Remplace le lecteur de CD piloté par MCI (winmm) de la couche Windows de 1997
- * (legacy/engine/audio/cd_audio.c, FUN_WIN.EXE 0x00457C40-0x00458365). Les fichiers gardent la
+ * (game/audio/cd_audio.c, FUN_WIN.EXE 0x00457C40-0x00458365). Les fichiers gardent la
  * numérotation du disque : la piste 1, celle des données, n'a pas de fichier ; les musiques sont
  * les pistes 2 à 8. Décodage par stb_vorbis, sortie par le flux de musique de ft_audio.
  *

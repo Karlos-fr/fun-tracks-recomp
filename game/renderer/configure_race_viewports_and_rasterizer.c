@@ -1,8 +1,11 @@
-/* Original source file proven by its compiler constant pool (MSVC 4.2 keeps one
- * copy of a constant per object): pool 0x0047A848-0x0047A85F (0.5,
- * 204.796875, 327.675); 0.5 is also at 0x0047A838 in the previous file.
- * The rasterizer, presentation and empty-stream helpers that follow have no
- * constant: they stay with it (physically contiguous, 0x0043E7C0-0x0043E82C). */
+/**
+ * @file configure_race_viewports_and_rasterizer.c
+ * @brief Vues de la course, préparation du rastériseur et présentation.
+ *
+ * Fichier d'origine établi par sa réserve de constantes, 0x0047A848-0x0047A85F (0,5,
+ * 204,796875, 327,675) ; 0,5 est aussi dans le fichier précédent. Les aides sans constante qui
+ * suivent restent avec lui (0x0043E7C0-0x0043E82C).
+ */
 #include "game/renderer/configure_race_viewports_and_rasterizer.h"
 #include "game/data/global_data_links.h"
 #include "render/software/software_render_parameters.h"
@@ -20,8 +23,6 @@
 
 
 /* Origine : 0x0043E3C0 ConfigureRaceViewportsAndRasterizer. */
-/* Configure participant view rectangles and the software rasterizer.
- * Parameters: none. Returns: nothing. */
 void __cdecl ft_gfx_configure_race_viewports_and_rasterizer(void)
 {
     int32_t i;
@@ -86,12 +87,8 @@ void __cdecl ft_gfx_configure_race_viewports_and_rasterizer(void)
     g_race_unread_viewport_extents[1] = g_race_view_height_scale * 500;
 }
 
-/*
- * ABI bridge contract:
- *   EAX = width, EBX = height, ESI = context. The caller cleans the stack;
- *   EBX and ESI are preserved. The wrapper ignores the kernel result and
- *   returns 1.
- */
+/* Pont vers le noyau : EAX largeur, EBX hauteur, ESI contexte ; le résultat du
+ * noyau est ignoré et la fonction rend 1. */
 /* Origine : 0x0043E7C0 InitializeSoftwareRasterizerForFrame. */
 int32_t ft_gfx_initialize_software_rasterizer_for_frame(
     uint32_t width,

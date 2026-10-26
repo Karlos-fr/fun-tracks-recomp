@@ -1,8 +1,7 @@
-/* Software render submission, palette blending toward a color and
- * screenshot: original code 0x00445F40-0x004462A0. The next files (0x004462B0
- * onwards) each hold their own copy of the same constants, so this file ends
- * before them. No routine here reads a floating-point constant, so a boundary
- * inside this range is not proven. Compiler profile: MSVC 4.2 /O2 /G5.
+/**
+ * @file race_render_runtime.c
+ * @brief Envoi du rendu logiciel, mélange de palette vers une couleur et capture d'écran
+ * (0x00445F40-0x004462A0).
  */
 #include "game/renderer/race_render_runtime.h"
 #include "render/software/software_render_parameters.h"
@@ -15,10 +14,6 @@
 uint8_t g_gfx_blended_palette[768];
 
 /* Origine : 0x00446040 BlendRgbPaletteTowardColor. */
-/* Blend RGB palette bytes toward a color, except masked entries.
- * Parameters: source_arg contains 768 bytes; red/green/blue are target channels;
- * amount is the interpolation factor; preserve_mask may be null.
- * Returns: the existing palette workspace. */
 uint8_t *ft_gfx_blend_rgb_palette_toward_color(
     const uint8_t *source_arg,
     int32_t red,
@@ -66,8 +61,6 @@ static __inline uint32_t count_screenshot_pixels(void)
 }
 
 /* Origine : 0x00446160 SaveIndexedFramebufferScreenshot. */
-/* Write the indexed frame and level palette to the next IGN%d.TGA file.
- * Parameters: none. Returns: nothing. */
 void ft_gfx_save_indexed_framebuffer_screenshot(void)
 {
     char file_name[16];
@@ -115,7 +108,7 @@ void ft_gfx_save_indexed_framebuffer_screenshot(void)
     output[15] = (uint8_t)((uint32_t)g_frame_height >> 8);
 
     palette_output = output + 0x14;
-    /* Both cursors advance in the iteration expression, as in the original. */
+    /* Les deux curseurs avancent dans l'expression d'itération, comme dans l'original. */
     for (palette_offset = 0; palette_offset < 0x300; palette_output += 3, palette_offset += 3) {
         palette_input = (uint8_t *)(uintptr_t)g_level_color_file_buffer;
         palette_output[0] = palette_input[palette_offset + 8];

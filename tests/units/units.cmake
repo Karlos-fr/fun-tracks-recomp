@@ -20,7 +20,7 @@ add_executable(ft_unit_tests
     ${PROJECT_SOURCE_DIR}/render/software/raster_code_section_data_asm.asm
     ${PROJECT_SOURCE_DIR}/game/renderer/raster_code_section_5D7A80_asm.asm
     ${PROJECT_SOURCE_DIR}/game/audio/sound_voice_runtime.asm
-    ${PROJECT_SOURCE_DIR}/game/renderer/cdp_frame_decoder_asm.asm
+    ${PROJECT_SOURCE_DIR}/tests/units/cdp_frame_decoder_asm.asm
     ${PROJECT_SOURCE_DIR}/game/simulation/world_spatial_non_fpo_helpers_asm.asm)
 target_include_directories(ft_unit_tests PRIVATE ${PROJECT_SOURCE_DIR})
 # Le tracé des triangles d'origine (C du decomp) se compile avec les en-têtes du jeu importé.

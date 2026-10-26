@@ -1,5 +1,7 @@
-/* Renderer storage owner retained during command-unit regrouping.
- * COMMON/external layout and original object boundary remain unproven. */
+/**
+ * @file renderer_bucket_flush.c
+ * @brief Têtes des listes de rendu par case spatiale.
+ */
 #include "game/base_types.h"
 #include "render/world/world_scene.h"
 #include "game/renderer/renderer_bucket_flush.h"

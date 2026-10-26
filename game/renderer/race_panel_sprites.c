@@ -1,7 +1,6 @@
-/*
- * Recomp (étape 8.3) : images du tableau de bord de la course. Le code d'origine décrivait chaque image
- * dans un tableau de huit mots, l'adresse des pixels dans un mot de 32 bits ; ces fonctions, communes à
- * la création (0x0041E980) et à la mise à jour (0x0041F400), les décrivent par FtSpriteDescriptor.
+/**
+ * @file race_panel_sprites.c
+ * @brief Images du tableau de bord de la course (0x0041E980, 0x0041F400).
  */
 #include "game/renderer/race_panel_sprites.h"
 #include "render/software/graphics_dispatch.h"

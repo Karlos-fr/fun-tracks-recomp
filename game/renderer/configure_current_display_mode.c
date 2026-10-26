@@ -1,10 +1,10 @@
-/*
- * Display mode, menu sound, framebuffer present and application clock (0x00403AE0-0x00403E4F).
+/**
+ * @file configure_current_display_mode.c
+ * @brief Mode d'affichage, son des menus, présentation de l'image et horloge
+ * (0x00403AE0-0x00403E4F).
  *
- * Original file proven by its constant pool, 0x00479108-0x0047912F
- * (1.0, 0.036, 0.0, 0.01, 10.8): 1.0 is also kept by the preceding file and 0.0
- * by the next one. 00403E40 uses no constant and stays with the preceding routines.
- * Compiler profile: MSVC 4.2 /O2 /G5.
+ * Fichier d'origine établi par sa réserve de constantes, 0x00479108-0x0047912F (1,0, 0,036,
+ * 0,0, 0,01, 10,8) : 1,0 est aussi gardé par le fichier précédent et 0,0 par le suivant.
  */
 
 #include <stdlib.h>
@@ -41,8 +41,7 @@
 /* Origine : 0x004BE638 g_FtNonPositionalSoundRequest. */
 FtAudioSoundRequest g_gfx_non_positional_sound_request;
 
-/* Sound configuration passed to ft_audio_initialize_sound_system by the menu; the
- * block keeps the name of its first word. */
+/* Configuration du son passée à ft_audio_initialize_sound_system par les menus. */
 /* Origine : 0x004BE808 g_FtMenuSoundInitializationField00. */
 FtAudioSystemConfig g_menu_sound_system_config;
 
@@ -186,11 +185,6 @@ int32_t ft_gfx_present_software_framebuffer(void)
 }
 
 /* Origine : 0x00403DC0 UpdateAndReadClampedApplicationTimeDelta. */
-/*
- * Parameters: none.
- * Returns: elapsed scaled clock units, with zero replaced by 0.01 and
- * values above the original maximum limited to that maximum.
- */
 double ft_gfx_update_and_read_clamped_application_time_delta(void)
 {
     double scaled_clock;

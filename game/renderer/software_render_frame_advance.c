@@ -1,15 +1,13 @@
-/* Existing storage owner; menu routine moved to main_menu_runtime.c. */
+/**
+ * @file software_render_frame_advance.c
+ * @brief Paramètres du rendu logiciel de la vue.
+ */
 #include "game/data/absolute_symbols.h"
 #include "render/software/software_render_parameters.h"
 #include "game/renderer/software_render_frame_advance.h"
 
-/* Software render context 0x00498710-0x0049872F. The rasterizer setup reads
- * it as one structure through its base address (SubmitSoftwareRenderState
- * receives &g_software_render_parameters), and the original keeps it in the
- * initialized .data because of the 319/199 viewport defaults. Every field is
- * therefore an initialized definition here, in address order, so the eight
- * fields stay contiguous in one object instead of being split between .data
- * and the uninitialized block. */
+/* Contexte du rendu logiciel 0x00498710-0x0049872F, lu comme une seule structure ;
+ * l'original le garde en données initialisées (vue par défaut 319 × 199). */
 /* Defined by game_lifecycle_graphics.c (0x00498710). */
 /* Defined by game_lifecycle_graphics.c (0x00498714). */
 /* Defined by game_lifecycle_graphics.c (0x00498718). */

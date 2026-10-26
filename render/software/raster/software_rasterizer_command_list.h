@@ -1,6 +1,8 @@
 #ifndef FUNTRACKS_SOFTWARE_RASTERIZER_COMMAND_LIST_H
 #define FUNTRACKS_SOFTWARE_RASTERIZER_COMMAND_LIST_H
 
+#include "game/base_types.h"
+
 /*
  * Recomp (étape 8.2) : distributeur des listes de commandes du rastériseur, en C. Les commandes
  * d'une couleur (types 0 et 15) sont tracées par render/software/ft_render_flat ; les autres
@@ -14,5 +16,9 @@
  * Rend 0, ou -1 sur un type de commande inconnu (comme l'original, qui s'arrête là).
  */
 int ft_raster_draw_command_list(const void *list, int skip_scene_commands);
+
+/** Prépare les tables du rastériseur pour une image width × height (noyau assembleur 0x0044F1A0 ;
+ *  en 32 bits, il prend ses arguments dans EAX, EBX et ESI). */
+void ft_raster_initialize_kernels(uint32_t width, uint32_t height, uint8_t *context);
 
 #endif

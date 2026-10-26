@@ -1,16 +1,16 @@
-/*
- * Front-end menu resources and state initialization (0x00403E50-0x004042E2).
+/**
+ * @file initialize_menu_resources_and_state.cpp
+ * @brief Ressources et état des menus (0x00403E50-0x004042E2).
  *
- * Original file proven by its constant pool, 0x00479130 (0.0), a value the
- * preceding and the next files keep in their own copies.
- * Compiler profile: MSVC 4.2 /O2 /G5.
+ * Fichier d'origine établi par sa réserve de constantes, 0x00479130 (0,0), valeur dont les
+ * fichiers précédent et suivant gardent leurs propres copies.
  */
 
 #include <stdlib.h>
 #include <string.h>
 
-/* Compiled as C++ for operator new and delete (0x004695E0, 0x004695F0,
- * called by the original routines); every name keeps C linkage. */
+/* Compilé en C++ pour les opérateurs new et delete (0x004695E0, 0x004695F0,
+ * appelés par les routines d'origine) ; tous les noms gardent l'édition de liens C. */
 extern "C" {
 
 #include "game/renderer/initialize_menu_resources_and_state.h"
@@ -24,13 +24,6 @@ extern "C" {
 
 
 /* Origine : 0x00403E50 InitializeMenuResourcesAndState. */
-/*
- * Allocates and loads front-end menu resources, seeds the global menu state
- * block and creates the renderer resources used by the opening menu screens.
- *
- * Parameters: none.
- * Returns: 1 after initialization completes.
- */
 int32_t ft_gfx_initialize_menu_resources_and_state(void)
 {
     int32_t index;
@@ -168,8 +161,6 @@ int32_t ft_gfx_initialize_menu_resources_and_state(void)
     g_menu_resource_descriptor.pixels = g_menu_car_select_pictures;
     g_menu_car_select_sprite = ft_render_manage_software_resource_handle(&g_menu_resource_descriptor, 0);
 
-    /* MSVC 4.2 unrolls this five-handle loop into one absolute store and an
-       EAX-based run that the scheduler interleaves with the stores below. */
     for (index = 0; index < 5; ++index) {
         g_menu_palette_resources.sprite_handles[index] = 0;
     }

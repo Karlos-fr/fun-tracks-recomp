@@ -5,7 +5,7 @@
  * Origine : FUN_WIN.EXE 0x00459E70-0x0045AE7C (directplay.c du decomp). DirectPlay est retiré ;
  * chaque fonction note ce que faisait la couche de 1997, pour un vrai réseau plus tard. Les
  * routines du jeu qui gardent les listes de joueurs et traduisent les résultats en codes du jeu
- * (3000 à 3250) restent dans legacy/engine/application/directplay.c et appellent celles-ci.
+ * (3000 à 3250) restent dans platform/engine/directplay.c et appellent celles-ci.
  *
  * Données de DirectPlay retirées avec lui : l'interface IDirectPlay2A (0x004BAAFC), l'énumération
  * des sessions en cours (0x004BAB00, le dialogue ignorait alors ses commandes), la description de

@@ -1,10 +1,10 @@
-/*
- * Timed text drawing and animated menu framebuffer ripple (0x00404360-0x00404588).
+/**
+ * @file apply_animated_menu_framebuffer_ripple.c
+ * @brief Textes temporaires et ondulation animée de l'image des menus
+ * (0x00404360-0x00404588).
  *
- * Original file proven by its constant pool, 0x00479140-0x00479177
- * (0.0, 4.0, -100.0, 300.0, 2.0, 0.5, 0.75): 0.0 is also kept by the preceding
- * file.
- * Compiler profile: MSVC 4.2 /O2 /G5.
+ * Fichier d'origine établi par sa réserve de constantes, 0x00479140-0x00479177 (0,0, 4,0,
+ * -100,0, 300,0, 2,0, 0,5, 0,75) : 0,0 est aussi gardé par le fichier précédent.
  */
 
 #include <stdlib.h>
@@ -63,7 +63,6 @@ void ft_gfx_apply_animated_menu_framebuffer_ripple(double radius)
     int32_t row;
     int32_t height;
     int32_t width;
-    /* Keep the converted center: MSVC 4.2 must load it before adding radius. */
     double half_height;
     int32_t span;
     int32_t half_width;

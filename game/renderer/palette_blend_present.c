@@ -1,10 +1,8 @@
-/*
- * Frame presentation and RGB palette limiting and interpolation: original code
- * 0x00446540-0x0044668C. Not part of race_render_runtime: the files between
- * 0x004462B0 and 0x00446530 each hold their own copy of 0.0 (0x0047AD68,
- * 0x0047AD88, 0x0047AD98, 0x0047ADA8), and a file's code stays in one piece.
- * Whether this code shares the file of ft_math_wrap_to_period (0x004464C0) is not
- * proven (no constant here). Compiler profile: MSVC 4.2 /O2 /G5.
+/**
+ * @file palette_blend_present.c
+ * @brief Présentation de l'image et mélange de palettes (0x00446540-0x0044668C).
+ *
+ * Hors de race_render_runtime : les fichiers entre 0x004462B0 et 0x00446530 ont chacun leur copie de 0,0.
  */
 #include "game/renderer/palette_blend_present.h"
 #include "render/software/graphics_dispatch.h"
@@ -20,9 +18,6 @@
 #define FT_FRAME_BUFFER g_frame_buffer
 
 /* Origine : 0x00446540 PresentFrameImpl. */
-/* Copy the frame to the primary surface in mode 1; otherwise copy to the
- * software surface and present it. Parameters: none. Returns: backend result.
- */
 int32_t ft_gfx_present_frame_impl(void)
 {
     int32_t presentation_mode;
@@ -54,10 +49,6 @@ int32_t ft_gfx_present_frame_impl(void)
 }
 
 /* Origine : 0x00446620 BlendRgbPaletteBytes. */
-/* Interpolate 768 RGB bytes; factor >= 256 copies source_b.
- * Parameters: both sources and destination contain 768 bytes; factor uses
- * a scale of 256. Returns: nothing.
- */
 void __cdecl ft_gfx_blend_rgb_palette_bytes(
     const unsigned char *source_a, const unsigned char *source_b,
     unsigned char *destination, int32_t factor)

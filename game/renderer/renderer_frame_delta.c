@@ -1,3 +1,7 @@
+/**
+ * @file renderer_frame_delta.c
+ * @brief Horloge du rendu des menus.
+ */
 #include "game/data/absolute_symbols.h"
 #include "game/renderer/renderer_frame_delta.h"
 

@@ -3,7 +3,7 @@
  * @brief Banc d'essai : sprites tournés en C (render/software) contre la chaîne d'origine.
  *
  * Référence : noyau de copie 0x00465CE5 (chemin avec transformation), noyau des coins 0x00468DA0,
- * tracé des triangles 0x0045CB80 et 0x0045D2A0 (C du decomp, legacy/engine/renderer/
+ * tracé des triangles 0x0045CB80 et 0x0045D2A0 (C du decomp, render/software/
  * software_lookup_rasterization.c), noyaux d'arête 0x005D7A80-0x005D8597 et de ligne 0x0046804C
  * (assembleur du decomp, octets identiques à l'original après relocation).
  */

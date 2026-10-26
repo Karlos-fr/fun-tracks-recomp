@@ -1,6 +1,10 @@
-/* Original source file proven by its compiler constant pool (MSVC 4.2 keeps one
- * copy of a constant per object): pool 0x0047A828-0x0047A847 (25.0, 0.02,
- * 0.5, 10.0); the next file stores its own 0.5 at 0x0047A848. */
+/**
+ * @file configure_race_graphics_mode.c
+ * @brief Mode graphique de la course : palette et image.
+ *
+ * Fichier d'origine établi par sa réserve de constantes, 0x0047A828-0x0047A847 (25,0, 0,02,
+ * 0,5, 10,0) ; le fichier suivant garde son propre 0,5.
+ */
 #include "game/renderer/configure_race_graphics_mode.h"
 #include "game/data/global_data_links.h"
 #include "game/application/race_session_loading.h"
@@ -10,8 +14,6 @@
 #include "game/simulation/race_timing_reset.h"
 
 /* Origine : 0x0043DFB0 ConfigureRaceGraphicsMode. */
-/* Configure the selected graphics mode, palette and frame buffer.
- * Parameters: none. Returns: 0, including after recording a backend error. */
 int32_t __cdecl ft_gfx_configure_race_graphics_mode(void)
 {
     int32_t i;

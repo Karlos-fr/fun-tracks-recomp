@@ -1,4 +1,7 @@
-/* Existing byte-band storage owner; routine moved to race_session. */
+/**
+ * @file byte_band_lookup.c
+ * @brief Table des bandes d'octets ; la routine est dans race_session_state.c.
+ */
 #include "game/renderer/byte_band_lookup.h"
 
 /* Origine : 0x00553080 g_FtByteBandLookupBase. */

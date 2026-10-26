@@ -1,3 +1,7 @@
+/**
+ * @file race_render_runtime.h
+ * @brief Rendu de la course : vues, palette, présentation et capture d'écran.
+ */
 #ifndef FUNTRACKS_RACE_RENDER_RUNTIME_H
 #define FUNTRACKS_RACE_RENDER_RUNTIME_H
 #include <stdio.h>
@@ -35,6 +39,8 @@ typedef struct FtLevelInfo { int32_t not_read_here, palette_factor; } FtLevelInf
 #pragma pack(pop)
 typedef char FtRenderAuxRecordSizeCheck[(sizeof(FtRenderAuxRecord)==0xc8)?1:-1];
 extern int __cdecl sprintf(char *, const char *, ...);
+/** Mélange une palette (768 octets) vers une couleur, sauf les entrées
+ *  masquées ; rend la palette de travail. */
 extern uint8_t *__cdecl ft_gfx_blend_rgb_palette_toward_color(const uint8_t *,int32_t,int32_t,int32_t,double,const int32_t *);
 
 
@@ -51,12 +57,8 @@ typedef char FtViewRecordSizeCheck[(sizeof(FtViewRecord)==0x4c)?1:-1];
 
 #include <stdlib.h>
 
-/* Same storage as (*(int32_t *)&g_frame_width); declaration location is part of the tested context. */
 
-extern void ft_raster_initialize_kernels(
-    uint32_t width,
-    uint32_t height,
-    uint8_t *context);
+#include "render/software/raster/software_rasterizer_command_list.h"
 
 
 
@@ -71,12 +73,16 @@ extern uint8_t g_gfx_blended_palette[768];
 
 #include "platform/engine/graphics.h"
 
+/** Copie l'image sur la surface principale (mode 1) ou sur la surface logicielle,
+ *  puis la présente. */
 int32_t ft_gfx_present_frame_impl(void);
 
 
 
 typedef struct FtByteOne { unsigned char v; } FtByteOne;
 
+/** Mélange deux palettes de 768 octets (factor sur 256 ; 256 ou plus donne
+ *  source_b). */
 void __cdecl ft_gfx_blend_rgb_palette_bytes(const unsigned char *source_a,
     const unsigned char *source_b, unsigned char *destination, int32_t factor);
 
@@ -87,6 +93,8 @@ void __cdecl ft_gfx_blend_rgb_palette_bytes(const unsigned char *source_a,
 
 
 
+/** Écrit l'image et la palette du niveau dans le fichier IGN%d.TGA
+ *  suivant. */
 void ft_gfx_save_indexed_framebuffer_screenshot(void);
 
 

@@ -1,3 +1,7 @@
+/**
+ * @file race_panel_sprites.h
+ * @brief Images du tableau de bord de la course.
+ */
 #ifndef FUNTRACKS_RENDERER_RACE_PANEL_SPRITES_H
 #define FUNTRACKS_RENDERER_RACE_PANEL_SPRITES_H
 

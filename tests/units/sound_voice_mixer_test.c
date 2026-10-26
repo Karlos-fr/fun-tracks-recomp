@@ -2,7 +2,7 @@
  * @file sound_voice_mixer_test.c
  * @brief Banc d'essai : mélange d'une voix en C (game/audio) contre le noyau assembleur d'origine.
  *
- * Origine de la référence : FUN_WIN.EXE 0x00469018 (legacy/engine/audio/sound_voice_runtime.asm,
+ * Origine de la référence : FUN_WIN.EXE 0x00469018 (game/audio/sound_voice_runtime.asm,
  * octets identiques à l'original après relocation). Les deux mélangent les mêmes voix tirées au
  * hasard ; tampon de mixage et état de la voix doivent être identiques.
  */

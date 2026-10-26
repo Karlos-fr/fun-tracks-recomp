@@ -1,5 +1,7 @@
-/* Audit 2026-10-17: reconstructed bodies 0x004124A0-0x0041257F inclusive; 1 physical run(s).
- * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
+/**
+ * @file cdp_decoder.c
+ * @brief Vidéos CDP : palette, préparation du décodeur et image suivante (0x004124A0-0x0041257F).
+ */
 #include "game/renderer/cdp_decoder.h"
 #include "render/software/graphics_dispatch.h"
 #include "game/video/cdp_frame_decoder.h"
@@ -11,11 +13,6 @@ int32_t ft_gfx_upload_cdp_palette(const FtCdpDecoder *decoder)
 }
 
 /* Origine : 0x004124C0 InitializeCdpDecoderFromFileData. */
-/*
- * Parameters: decoder holds the address of the loaded CDP file.
- * Returns: 1 for a CDP version 100 header, otherwise 0.
- * The file buffer must contain the header; this routine does not check its size.
- */
 int32_t ft_gfx_initialize_cdp_decoder_from_file_data(FtCdpDecoder *decoder)
 {
     FtCdpFileInfo info;
@@ -37,7 +34,6 @@ int32_t ft_gfx_initialize_cdp_decoder_from_file_data(FtCdpDecoder *decoder)
     return 1;
 }
 
-/* The frame decoder kernel takes the decoder in EAX. */
 /* Origine : 0x00412550 DecodeNextCdpFrame. */
 int32_t ft_gfx_decode_next_cdp_frame(FtCdpDecoder *decoder)
 {

@@ -1,5 +1,8 @@
-/* Images des entrées de la page active du menu. Leur libération (0x00410C60) est dans
- * application/script_player_runtime.cpp. */
+/**
+ * @file renderer_resource_pair_cleanup.c
+ * @brief Images des entrées de la page active du menu ; leur libération (0x00410C60)
+ * est dans script_player_runtime.cpp.
+ */
 #include "game/base_types.h"
 #include "game/application/menu_object_records.h"
 #include "game/renderer/renderer_resource_pair_cleanup.h"

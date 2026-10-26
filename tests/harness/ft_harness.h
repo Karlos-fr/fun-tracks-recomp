@@ -79,7 +79,7 @@ void ft_harness_record_palette(const unsigned char *rgb);
 void ft_harness_capture_frame(const unsigned char *pixels, int pitch, int width, int height);
 
 /**
- * @brief Relève l'état de la course ; fourni par le jeu (legacy/game/harness_probe.c).
+ * @brief Relève l'état de la course ; fourni par le jeu (tests/harness/harness_probe.c).
  * @param state Rempli entièrement ; car_count vaut 0 hors course.
  */
 void ft_harness_probe_read_race_state(FtHarnessRaceState *state);

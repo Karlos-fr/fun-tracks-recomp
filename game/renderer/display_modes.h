@@ -1,3 +1,7 @@
+/**
+ * @file display_modes.h
+ * @brief Les trois modes d'affichage du jeu.
+ */
 #ifndef FUNTRACKS_DISPLAY_MODES_H
 #define FUNTRACKS_DISPLAY_MODES_H
 

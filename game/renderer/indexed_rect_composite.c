@@ -1,12 +1,10 @@
-/* Audit 2026-10-17: reconstructed bodies 0x00446370-0x004463F7 inclusive; 1 physical run(s).
- * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
+/**
+ * @file indexed_rect_composite.c
+ * @brief Composition d'un rectangle d'image par table de correspondance (0x00446370-0x004463F7).
+ */
 #include "game/renderer/indexed_rect_composite.h"
 
 /* Origine : 0x00446370 CompositeIndexedRectWithLookup. */
-/* Composites source pixels into destination pixels through a 65536-byte table.
- * Rectangle bounds and strides are in pixels; lookup index is source*256+destination.
- * Returns: nothing.
- */
 void ft_gfx_composite_indexed_rect_with_lookup(
     const uint8_t *source,
     int source_x,

@@ -1,3 +1,7 @@
+/**
+ * @file cdp_types.h
+ * @brief Fichier CDP et état du décodeur, d'après 0x004124C0 et 0x00412550.
+ */
 #ifndef FUNTRACKS_CDP_TYPES_H
 #define FUNTRACKS_CDP_TYPES_H
 

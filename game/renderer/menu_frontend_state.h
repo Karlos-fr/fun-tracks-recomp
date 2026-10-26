@@ -2,7 +2,7 @@
  * @file menu_frontend_state.h
  * @brief Données de la séquence des menus lues seulement par le rendu des menus.
  *
- * Définitions dans legacy/game/reconstruction/global_data_links.c, à leur place d'origine ;
+ * Définitions dans game/data/global_data_links.c, à leur place d'origine ;
  * lectures dans update_frontend_sequence_frame.cpp et initialize_menu_resources_and_state.cpp.
  */
 #ifndef FUNTRACKS_RENDERER_MENU_FRONTEND_STATE_H

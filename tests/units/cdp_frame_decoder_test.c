@@ -2,7 +2,7 @@
  * @file cdp_frame_decoder_test.c
  * @brief Banc d'essai : décodage CDP en C (game/video) contre le noyau assembleur d'origine.
  *
- * Origine de la référence : FUN_WIN.EXE 0x00499AB4 (legacy/game/renderer/cdp_frame_decoder_asm.asm,
+ * Origine de la référence : FUN_WIN.EXE 0x00499AB4 (tests/units/cdp_frame_decoder_asm.asm,
  * octets identiques à l'original après relocation). Des vidéos de codes tirés au hasard sont
  * décodées par les deux ; images, position dans la vidéo et valeurs rendues doivent concorder.
  */

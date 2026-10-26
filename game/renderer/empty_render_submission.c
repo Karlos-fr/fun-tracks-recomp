@@ -1,3 +1,7 @@
+/**
+ * @file empty_render_submission.c
+ * @brief Liste des commandes de rendu du monde et curseur d'écriture.
+ */
 #include "game/base_types.h"
 #include "game/renderer/empty_render_submission.h"
 

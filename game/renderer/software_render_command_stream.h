@@ -1,3 +1,7 @@
+/**
+ * @file software_render_command_stream.h
+ * @brief Descripteur LI00 (construit en 0x004100B0, lu en 0x00410380).
+ */
 #ifndef FUNTRACKS_SOFTWARE_RENDER_COMMAND_STREAM_H
 #define FUNTRACKS_SOFTWARE_RENDER_COMMAND_STREAM_H
 #include "game/base_types.h"

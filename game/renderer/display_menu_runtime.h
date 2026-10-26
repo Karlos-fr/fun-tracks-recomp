@@ -1,3 +1,7 @@
+/**
+ * @file display_menu_runtime.h
+ * @brief Déclarations communes de l'affichage des menus (0x00402970-0x00404587).
+ */
 #ifndef FUNTRACKS_DISPLAY_MENU_RUNTIME_H
 #define FUNTRACKS_DISPLAY_MENU_RUNTIME_H
 #include <math.h>
@@ -57,15 +61,8 @@ typedef struct FtLongPairPartial {
 #define FT_ENTER_KEY_CODE 0x1cu
 #define FT_LFT_FONT_SLOT_STRIDE 0x640u
 
-/*
- * Shared declarations of the five original files of the display/menu runtime
- * (0x00402970-0x00404587): update_frontend_sequence_frame.c,
- * configure_current_display_mode.c, initialize_menu_resources_and_state.c,
- * store_timed_text_message.c and apply_animated_menu_framebuffer_ripple.c.
- */
 
-/* Interior fields of the front-end state blocks (evidence aliases). The code
- * addresses them through the block offsets of their owner blocks below. */
+/* Champs intérieurs des blocs d'état des menus, adressés par décalage dans leurs blocs. */
 
 #include "platform/engine/joystick_devices.h"
 
@@ -76,10 +73,8 @@ typedef struct FtLongPairPartial {
 
 
 
-/* Front-end dependencies re-declared with their parameter names, as the
- * proven build declares them. */
 
-extern void ft_raster_initialize_kernels(uint32_t width, uint32_t height, uint8_t *context);
+#include "render/software/raster/software_rasterizer_command_list.h"
 
 
 

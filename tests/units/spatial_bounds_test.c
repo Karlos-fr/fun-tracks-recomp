@@ -3,7 +3,7 @@
  * @brief Banc d'essai : recherche par bornes en C (game/simulation) contre l'assembleur d'origine.
  *
  * Origine de la référence : FUN_WIN.EXE 0x004466A8 et 0x00446711
- * (legacy/game/simulation/world_spatial_non_fpo_helpers_asm.asm, octets identiques à l'original
+ * (game/simulation/world_spatial_non_fpo_helpers_asm.asm, octets identiques à l'original
  * après relocation). Des cellules de bornes tirées au hasard sont parcourues par les deux pour des
  * points tirés au hasard ; les candidats écrits doivent être identiques.
  */
