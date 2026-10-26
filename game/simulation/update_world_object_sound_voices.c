@@ -25,7 +25,7 @@ void ft_sim_update_world_object_sound_voices(void)
     int32_t object_index;
     int32_t object_table_offset;
     int32_t object_id;
-    FtWorldObjectSoundPosition *position;
+    const FtAnimatedObjectTransform *position;
     int32_t component_x;
     int32_t component_z;
     int32_t squared_distance;
@@ -86,9 +86,7 @@ use_track_reference:
         }
         object_id = *(int32_t *)((unsigned char *)(uintptr_t)FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_TABLE +
             object_table_offset);
-        position = (FtWorldObjectSoundPosition *)(uintptr_t)
-            (((uint8_t *)FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_POSITION_BASE) +
-                object_id * FT_WORLD_OBJECT_SOUND_VOICES_ANIMATED_OBJECT_TRANSFORM_STRIDE);
+        position = &FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_POSITION_BASE[object_id];
         /* Each track-reference record occupies twenty bytes. */
         reference_byte_offset =
             (FT_WORLD_OBJECT_SOUND_VOICES_SELECTED_TRACK_INDEX * 3 + FT_WORLD_OBJECT_SOUND_VOICES_ROUTE_REFERENCE_VARIANT) * 20;
@@ -101,12 +99,9 @@ use_track_reference:
 use_observed_car:
         object_id = *(int32_t *)((unsigned char *)(uintptr_t)FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_TABLE +
             object_table_offset);
-        position = (FtWorldObjectSoundPosition *)(uintptr_t)
-            (((uint8_t *)FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_POSITION_BASE) +
-                object_id * FT_WORLD_OBJECT_SOUND_VOICES_ANIMATED_OBJECT_TRANSFORM_STRIDE);
+        position = &FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_POSITION_BASE[object_id];
         observed_index = FT_WORLD_OBJECT_SOUND_VOICES_OBSERVED_CAR_INDEX;
-        car_base = ((uint8_t *)FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_BASE) + (((observed_index << 8) +
-            observed_index) * 18 + observed_index) * 4;
+        car_base = (uint8_t *)&FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_BASE[observed_index];
         component_x = (int32_t)fabs((double)position->position_x -
             FT_WORLD_OBJECT_SOUND_VOICES_DOUBLE_AT(car_base));
         component_z = (int32_t)fabs((double)position->position_z -
@@ -130,9 +125,7 @@ compute_attenuation:
         if (FT_WORLD_OBJECT_SOUND_VOICES_RACE_MODE == 1) {
             object_id = *(int32_t *)((unsigned char *)(uintptr_t)FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_TABLE +
                 object_table_offset);
-            position = (FtWorldObjectSoundPosition *)(uintptr_t)
-                (((uint8_t *)FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_POSITION_BASE) +
-                    object_id * FT_WORLD_OBJECT_SOUND_VOICES_ANIMATED_OBJECT_TRANSFORM_STRIDE);
+            position = &FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_POSITION_BASE[object_id];
             component_x = (int32_t)fabs((double)position->position_x -
                 FT_WORLD_OBJECT_SOUND_VOICES_DOUBLE_AT(((uint8_t *)FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_BASE) + FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_STRIDE));
             component_z = (int32_t)fabs((double)position->position_z -

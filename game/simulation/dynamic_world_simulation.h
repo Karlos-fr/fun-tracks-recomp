@@ -86,21 +86,10 @@ typedef struct FtCollisionVectorPair {
 
 
 
-/* Début d'un FtAnimatedObjectTransform, vu par les sons des objets (seuls x et z sont lus). */
-typedef struct FtWorldObjectSoundPosition {
-    struct FtSpatialObject *spatial_object;   /* 0x00 */
-    int32_t position_x;              /* 0x04 */
-    int32_t position_y;              /* 0x08 */
-    int32_t position_z;              /* 0x0C */
-} FtWorldObjectSoundPosition;
 
 
 
 
-enum FtWorldObjectSoundVoicesLayout {
-    /* Taille de FtAnimatedObjectTransform : l'original décale l'indice d'objet de 5 bits. */
-    FT_WORLD_OBJECT_SOUND_VOICES_ANIMATED_OBJECT_TRANSFORM_STRIDE = 32
-};
 #define FT_WORLD_OBJECT_SOUND_VOICES_DOUBLE_AT(address) (*(double *)(uintptr_t)(address))
 #define FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_COUNT g_sim_world_object_sound_count
 #define FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_TABLE g_sim_world_object_sound_table

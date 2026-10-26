@@ -153,7 +153,7 @@ int32_t ft_audio_start_sound_voice(const FtAudioSoundRequest *request)
     voice->sample_position_fraction = 0;
     voice->volume = request->volume;
     if (request->playback_rate_hz == 0) {
-        voice->playback_rate_hz = *(uint32_t *)((unsigned char *)resource_address + 84);
+        voice->playback_rate_hz = resource_address->sample_rate;
     } else {
         voice->playback_rate_hz = request->playback_rate_hz;
     }

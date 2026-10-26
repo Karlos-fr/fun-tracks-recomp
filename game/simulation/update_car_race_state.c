@@ -76,7 +76,7 @@ void ft_sim_update_car_race_state(int32_t car_index)
     FtSimTrackObjectEntry *candidate_cursor;
     int32_t candidate_count;
     int32_t *animated_count_table;
-    int32_t *animated_transform_table;
+    const FtAnimatedObjectTransform *animated_transform_table;
     int32_t animated_type;
     double angle_cos;
     double angle_sin;
@@ -239,16 +239,16 @@ void ft_sim_update_car_race_state(int32_t car_index)
         /* Bloc 04: boucle des candidats. */
         do {
             candidate_index = candidate_cursor->object_index;
-            animated_transform_table = (int32_t *)(void *)g_sim_level_object_transforms;
+            animated_transform_table = g_sim_level_object_transforms;
 
             /* Lecture etroite volatile : l original charge X (puis Y) dans un
              * registre et le convertit via +0x48 ; Z reste un FILD direct. */
-            temp_integer_48 = animated_transform_table[candidate_index * 8 + 1];
+            temp_integer_48 = animated_transform_table[candidate_index].position_x;
             delta_x_48 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_x -
                 (double)temp_integer_48;
             if (delta_x_48 < 200.0) {
                 delta_z_10 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_z -
-                    (double)animated_transform_table[candidate_index * 8 + 3];
+                    (double)animated_transform_table[candidate_index].position_z;
                 if (delta_z_10 < 200.0) {
                     if (g_app_selected_track_index != 5) {
                         goto fallback_renderer_lookup;
@@ -262,7 +262,7 @@ void ft_sim_update_car_race_state(int32_t car_index)
                     }
 
                     if (fabs(delta_x_48) < 30.0) {
-                        temp_integer_48 = animated_transform_table[candidate_index * 8 + 2];
+                        temp_integer_48 = animated_transform_table[candidate_index].position_y;
                         delta_x_48 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_y -
                             (double)temp_integer_48;
                         if (fabs(delta_x_48) < 30.0) {
@@ -313,15 +313,15 @@ void ft_sim_update_car_race_state(int32_t car_index)
                     do {
                         candidate_index = candidate_cursor->object_index;
                         animated_transform_table =
-                            (int32_t *)(void *)g_sim_level_object_transforms;
+                            g_sim_level_object_transforms;
 
                         temp_integer_48 =
-                            animated_transform_table[candidate_index * 8 + 1];
+                            animated_transform_table[candidate_index].position_x;
                         delta_x_48 = (double)temp_integer_48 -
                             FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_x;
                         if (fabs(delta_x_48) < 80.0) {
                             temp_integer_48 =
-                                animated_transform_table[candidate_index * 8 + 3];
+                                animated_transform_table[candidate_index].position_z;
                             delta_z_10 = (double)temp_integer_48 -
                                 FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_z;
                             if (fabs(delta_z_10) < 80.0) {
