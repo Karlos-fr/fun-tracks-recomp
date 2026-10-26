@@ -93,15 +93,6 @@ typedef struct FtLi03Record {
     uint8_t *secondary_lookup_value_1c;    /**< Table d'ombrage. */
 } FtLi03Record;
 
-#ifndef FUNTRACKS_FT_FIXED_SCREEN_POSITION_PARTIAL_DEFINED
-#define FUNTRACKS_FT_FIXED_SCREEN_POSITION_PARTIAL_DEFINED
-typedef struct FtFixedScreenPositionPartial {
-    int32_t x_00;
-    int32_t y_04;
-    int32_t reserved_08;  /* Jamais écrit par les appels du menu. */
-} FtFixedScreenPositionPartial;
-#endif
-
 
 
 /* ---- Globals -------------------------------------------------------- */

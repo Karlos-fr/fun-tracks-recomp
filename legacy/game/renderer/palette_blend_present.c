@@ -12,8 +12,8 @@
 
 
 #define FT_FRAME_PRESENTATION_MODE g_game_frame_presentation_mode
-#define FT_PRIMARY_SURFACE_RECORD ((uint32_t)&g_graphics_surface_records.primary)
-#define FT_SOFTWARE_SURFACE_STATE ((uint32_t)g_graphics_surface_records.back_buffers)
+#define FT_PRIMARY_SURFACE_RECORD (&g_graphics_surface_records.primary)
+#define FT_SOFTWARE_SURFACE_STATE (g_graphics_surface_records.back_buffers)
 #define FT_FRAME_WIDTH g_frame_width
 #define FT_FRAME_HEIGHT g_frame_height
 #define FT_FRAME_BUFFER g_frame_buffer

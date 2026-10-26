@@ -30,6 +30,7 @@ void ft_sim_update_active_car_sound_response(void)
     /* Local order preserves EBX route and the original CMP operand order. */
     int32_t sound_index;
     int32_t route;
+    int32_t route_value;
     int32_t attenuation;
     FtSimCar *gate_cars;
 
@@ -124,11 +125,18 @@ distance_ready:
     if (route == 9) {
         route = 4;
     }
+    /* Code de surface négatif (-1 sans sol) : l'original lit les mots qui précèdent la table, la
+     * fin de la configuration des effets (ft_app_read_car_table_block). */
+    if (route >= 0) {
+        route_value = FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_ROUTE_VALUES[route];
+    } else {
+        ft_app_read_car_table_block(0x200 + route * 4, &route_value, sizeof(route_value));
+    }
     response_value = (int32_t)(
-        (double)FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_ROUTE_VALUES[route] +
+        (double)route_value +
         active_car->speed_kmh * 100.0);
     attenuation = (int32_t)((double)(
-        distance_response * FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_ROUTE_VALUES[route]) *
+        distance_response * route_value) *
         active_car->speed_kmh * 0.01);
     if (attenuation > 0x10000) {
         attenuation = 0x10000;

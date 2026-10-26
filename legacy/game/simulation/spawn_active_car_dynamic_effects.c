@@ -28,12 +28,11 @@
 void ft_sim_spawn_active_car_dynamic_effects(void)
 {
 
-    /* Local order and 32-bit spellings preserve measured MSVC 4.2 codegen. */    FtSimSpriteParticle *command;
+    FtSimSpriteParticle *command;
     double current_value;
     int active_index;
     int initial_gate;
     int scale_400;
-    FtSimCarBody *motion;
     FtSimCar *car;
 
     initial_gate = (int32_t)fmod(g_ghost_frame_time, 3.0);
@@ -91,7 +90,7 @@ void ft_sim_spawn_active_car_dynamic_effects(void)
     command->angle_z = (int32_t)(car->pitch_rad * 572.957795130822);
     command->age = 0;
     command->lifetime = 50;
-    ft_sim_insert_dynamic_world_object((const int32_t *)command);
+    ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
 
 second_effect_path:
     if (initial_gate != 0) {
@@ -147,5 +146,5 @@ second_effect_path:
     command->angle_z = (int32_t)(car->pitch_rad * 572.957795130822);
     command->age = 0;
     command->lifetime = 50;
-    ft_sim_insert_dynamic_world_object((const int32_t *)command);
+    ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
 }

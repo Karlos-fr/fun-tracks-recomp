@@ -8,14 +8,6 @@
 #include "base_types.h"
 #include "platform/ft_net.h"
 
-/** GUID au format de Windows (16 octets). */
-typedef struct FtGuid {
-    uint32_t data1;
-    unsigned short data2;
-    unsigned short data3;
-    unsigned char data4[8];
-} FtGuid;
-
 /** Nombre de places des listes de joueurs (maximum de joueurs d'une session de 1997). */
 #define FT_NET_MAX_PLAYERS 23
 
@@ -91,7 +83,7 @@ extern int32_t g_net_is_player_list_full;
 
 extern int32_t g_net_active_direct_play_player_count;
 
-extern const FtGuid *g_direct_play_application_guid_pointer;
+extern const FtNetApplicationId *g_direct_play_application_guid_pointer;
 
 extern void *g_application_instance_handle;
 

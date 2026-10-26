@@ -32,7 +32,7 @@ void ft_sim_update_dynamic_world_object_type7(FtType7WorldObjectPartial *object_
     int32_t origin_x, origin_y, origin_z, remaining;
     int32_t a, b, c, blocked, i;
     int32_t *geometry, *mesh, *face, *reverse_slot;
-    unsigned char *track, *other;
+    unsigned char *other;
     int32_t loop_count;
     int zero_value;
     int32_t scale_400;

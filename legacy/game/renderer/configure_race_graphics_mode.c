@@ -89,7 +89,7 @@ int32_t __cdecl ft_gfx_configure_race_graphics_mode(void)
                 (value * 0.02) * 0.5,0));
         }
     }
-    ft_render_configure_software_render_target((uint32_t)(*(uint8_t * *)&g_frame_buffer),g_frame_width,g_frame_width,(*(int32_t *)&g_frame_height),8);
+    ft_render_configure_software_render_target(g_frame_buffer,g_frame_width,g_frame_width,(*(int32_t *)&g_frame_height),8);
     for (i = 0; (*(int32_t *)&g_frame_width) * (*(int32_t *)&g_frame_height) > i; ++i) {
         (*(uint8_t * *)&g_frame_buffer)[i] = 0;
     }

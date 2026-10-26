@@ -28,18 +28,18 @@ extern const double g_sim_segment_degenerate_offset;
 
 /* clockwise angle views. */
 
-/* compute collision object contact response views. */
+/* Un des deux corps d'un contact voiture-objet : copié avant la réponse, recopié après. */
 #pragma pack(push, 4)
-typedef struct FtCollisionObjectContactPartial {
-    double coordinate_a_00;      /* 0x00 */
-    double coordinate_b_08;      /* 0x08 */
-    double response_a_10;        /* 0x10 */
-    double response_b_18;        /* 0x18 */
-    double response_c_20;        /* 0x20 */
-    float scale_28;              /* 0x28 */
-    float divisor_2c;            /* 0x2C */
-    float magnitude_30;          /* 0x30 */
-} FtCollisionObjectContactPartial;
+typedef struct FtCollisionContact {
+    double coordinate_x_00;
+    double coordinate_z_08;
+    double response_x_10;
+    double response_z_18;
+    double response_20;
+    float scale_28;
+    float divisor_2c;
+    float magnitude_30;
+} FtCollisionContact;
 #pragma pack(pop)
 
 
@@ -69,19 +69,6 @@ typedef struct FtPoint2f {
 extern float g_sim_segment_intersection_coordinates[8];
 extern float g_sim_segment_intersection_second_coordinates[8];
 
-/* update collision object views. */
-#pragma pack(push, 4)
-typedef struct FtCollisionContactSnapshot29A40 {
-    double coordinate_x_00;
-    double coordinate_z_08;
-    double response_x_10;
-    double response_z_18;
-    double response_20;
-    float scale_28;
-    float divisor_2c;
-    float magnitude_30;
-} FtCollisionContactSnapshot29A40;
-#pragma pack(pop)
 extern int32_t g_sim_collision_object_count;
 extern int32_t g_sim_active_car_count;
 extern FtSimCar *g_car_state_base;
@@ -89,7 +76,7 @@ extern FtSimCarBody *g_car_motion_base;
 extern FtAnimatedObjectTransform *g_sim_level_object_transforms;
 /* Deux quadrilatères (x, z) en flottants, comparés par ft_sim_update_collision_object : les quatre
  * coins de la voiture, puis le carré de 60 unités autour de l'objet. */
-extern float g_sim_collision_overlap_quads[16];
+extern FtPoint2f g_sim_collision_overlap_quads[8]; /* deux quadrilatères : la voiture puis l'objet */
 extern FtDynamicWorldObject g_sim_dynamic_effect_request;
 
 
@@ -99,7 +86,6 @@ extern FtDynamicWorldObject g_sim_dynamic_effect_request;
 #define FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 ((unsigned char *)(g_sim_collision_object_table))
 #define FT_UPDATE_COLLISION_OBJECT_CARS_29A40 ((unsigned char *)g_car_state_base)
 #define FT_UPDATE_COLLISION_OBJECT_BODIES_29A40 ((unsigned char *)g_car_motion_base)
-#define FT_UPDATE_COLLISION_OBJECT_SPATIAL_29A40 ((unsigned char *)g_sim_level_object_transforms)
 #define FT_UPDATE_COLLISION_OBJECT_L(ptr, off) (*(int32_t *)(void *)((unsigned char *)(ptr) + (off)))
 #define FT_UPDATE_COLLISION_OBJECT_F(ptr, off) (*(float *)(void *)((unsigned char *)(ptr) + (off)))
 #define FT_UPDATE_COLLISION_OBJECT_D(ptr, off) (*(double *)(void *)((unsigned char *)(ptr) + (off)))
@@ -303,22 +289,9 @@ extern const double g_sim_transparent_sprite_one_over_1024;
 
 enum FtPlotObjectLayout {
     FT_PLOT_OBJECT_UPDATE_PLOT_OBJECT_COUNT = 200,
-    FT_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_STRIDE = 0x20,
     FT_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_BOUNDS_STRIDE = 0x320
 };
 #pragma pack(push, 4)
-
-
-typedef struct FtPlotObjectDynamicWorldOwnerSlotPartial {
-    struct FtSpatialObject *spatial_object_00;
-    int32_t position_x_04;
-    int32_t position_y_08;
-    int32_t position_z_0c;
-    int32_t angle_x_10;
-    int32_t angle_y_14;
-    int32_t angle_z_18;
-    int32_t angle_1c;
-} FtPlotObjectDynamicWorldOwnerSlotPartial;
 
 
 typedef struct FtPlotBoundsRecordPartial {
@@ -342,22 +315,9 @@ typedef struct FtPlotBoundsRecordPartial {
 /* super plot object update views. */
 
 enum FtSuperPlotObjectLayout {
-    FT_SUPER_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_STRIDE = 0x20,
     FT_SUPER_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_BOUNDS_STRIDE = 0x320
 };
 #pragma pack(push, 4)
-
-
-typedef struct FtSuperPlotObjectDynamicWorldOwnerSlotPartial {
-    struct FtSpatialObject *spatial_object_00;
-    int32_t position_x_04;
-    int32_t position_y_08;
-    int32_t position_z_0c;
-    int32_t orientation_x_10;
-    int32_t orientation_y_14;
-    int32_t orientation_z_18;
-    int32_t angle_1c;
-} FtSuperPlotObjectDynamicWorldOwnerSlotPartial;
 
 
 typedef struct FtSuperPlotBoundsRecordPartial {
@@ -438,7 +398,6 @@ extern uint8_t *g_level_mesh_data;
 /* flying parts object update exact views. */
 extern uint8_t g_app_flying_parts_flame_frames[];
 #define FT_FLYING_PARTS_OBJECT_UPDATE_MESH ((FtFlyingPartsMesh *)&((uint8_t *)g_dynamic_world_object_bounds_storage)[0])
-#define FT_FLYING_PARTS_OBJECT_UPDATE_OWNER ((FtFlyingPartsOwner *)(uintptr_t)g_sim_dynamic_world_owner_slots)
 #define FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT (&g_sim_dynamic_effect_request)
 
 /* dynamic world object update views. */
@@ -478,27 +437,8 @@ extern double g_race_start_countdown_time;
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_ACTIVE_CAR_COUNT (*(int32_t *)&g_sim_active_car_count)
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_CAR_STATES \
     ((FtSimCar *)(uintptr_t)g_car_state_base)
-#pragma pack(push, 4)
-
-
-typedef struct FtLightningRuntimeRecordPartial {
-    int32_t unread_00;            /* Jamais lu par la mise à jour de l'éclair. */
-    int32_t coarse_x_04;
-    int32_t coarse_y_08;
-    int32_t coarse_z_0c;
-    int32_t random_10;
-    int32_t random_14;
-    int32_t unread_18;            /* Jamais lu par la mise à jour de l'éclair. */
-    struct FtSpatialObject *spatial_owner_1c;
-} FtLightningRuntimeRecordPartial;
-#pragma pack(pop)
-
-
 
 extern uint8_t *g_level_color_file_buffer;
-#define FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_RUNTIME_RECORD(index_) \
-    ((FtLightningRuntimeRecordPartial *)(uintptr_t) \
-        (((uint8_t *)g_sim_dynamic_world_owner_slots) + ((index_) << 5)))
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND (&g_sim_dynamic_effect_request)
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COARSE_COORDINATE(coordinate_) ((coordinate_) / 1024)
 
@@ -634,19 +574,19 @@ typedef struct FtPos3d { double x; double y; double z; } FtPos3d;
 /* process active car effect set1 views. */
 
 
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_CARS ((FtSimCar *)(uint32_t)g_car_state_base)
+#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_CARS ((FtSimCar *)g_car_state_base)
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_GLOBAL_EFFECT_GATE g_game_debug_forces_car_effects
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_X_TABLE ((int32_t *)&g_race_wheel_offsets_z[0])
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_Z_TABLE ((int32_t *)&g_race_wheel_offsets_x[0])
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_RACE_PARTICIPANT_INDEX_TABLE ((int32_t *)(uint32_t)g_race_participant_base)
+#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_RACE_PARTICIPANT_INDEX_TABLE ((int32_t *)g_race_participant_base)
 
 /* process active car effect set2 views. */
 
 
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_CARS ((FtSimCar *)(uint32_t)g_car_state_base)
+#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_CARS ((FtSimCar *)g_car_state_base)
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_DISTANCE_TABLE \
     ((int32_t *)(uintptr_t)(g_sim_car_mesh_point_table))
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_PARTICIPANT_TABLE ((int32_t *)(uint32_t)g_race_participant_base)
+#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_PARTICIPANT_TABLE ((int32_t *)g_race_participant_base)
 
 /* active car surface effect views. */
 
@@ -739,8 +679,8 @@ extern int32_t g_app_quantized_curve_lookup[294];
 #define FT_ANIMATED_OBJECT_ANIMATION_SEQUENCE_TABLE g_sim_level_pos_entries
 
 int32_t ft_sim_compute_collision_object_contact_response(
-    FtCollisionObjectContactPartial *object_a,
-    FtCollisionObjectContactPartial *object_b);
+    FtCollisionContact *object_a,
+    FtCollisionContact *object_b);
 int ft_sim_compute_collision_object_orientation_response(
     FtPoint2f *first_points,
     int first_count,

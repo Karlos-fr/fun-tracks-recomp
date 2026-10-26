@@ -15,7 +15,7 @@ void ft_app_update_loading_progress(int32_t progress);
 void ft_app_initialize_race_session_memory_and_load_level(void);
 void ft_app_initialize_world_assets_with_progress(void);
 void ft_app_load_level_surface(void);
-int ft_app_load_level_data_bundle(void);
+void ft_app_load_level_data_bundle(void);
 
 /* Existing storage owners remain separate until their layouts are proven. */
 extern FtSimCar *g_car_state_base;

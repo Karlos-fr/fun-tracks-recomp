@@ -142,7 +142,6 @@ set(FT_LEGACY_GAME_SOURCES
     legacy/game/application/li00_record_table.c
     legacy/game/application/chunk_capacity.c
     legacy/game/application/li03_record_table.c
-    legacy/game/simulation/car_collision_spatial_kernel_bss_asm.asm
     legacy/game/simulation/session_selection_state.c
     legacy/game/application/race_session_loading.c
     legacy/game/simulation/active_car_ghost_recording.c

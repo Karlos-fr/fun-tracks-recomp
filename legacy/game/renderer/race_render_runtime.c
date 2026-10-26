@@ -73,7 +73,6 @@ void ft_gfx_save_indexed_framebuffer_screenshot(void)
     uint8_t *output;
     uint8_t *palette_output;
     uint8_t *palette_input;
-    uint8_t *frame_buffer;
     uint32_t byte_count;
     int32_t palette_offset;
     int32_t pixel_index;

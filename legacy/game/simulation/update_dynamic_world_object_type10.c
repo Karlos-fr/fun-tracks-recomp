@@ -32,7 +32,7 @@ void ft_sim_update_dynamic_world_object_type10(FtType10WorldObjectPartial *objec
     int32_t *geometry, *mesh, *face;
     const FtSimTrackSegment *segments;
     const FtSimTrackSegment *reverse_slot;
-    unsigned char *track, *other;
+    unsigned char *other;
     int loop_count;
     double motion_step, heading, selected_heading, alternate_heading, curve_input, curve;
     void *handle_record;
@@ -318,6 +318,8 @@ void __cdecl ft_sim_update_transient_car_spatial_object(uint8_t *state, int32_t 
     int32_t delta0, delta1, delta2;
     int32_t limit, counter;
     uint32_t q;
+    FtSimSpriteMesh *mesh;
+    FtAnimatedObjectTransform *owner;
 
     car_index = FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(state, 0x04);
     component0 = FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(state, 0x08);
@@ -328,28 +330,30 @@ void __cdecl ft_sim_update_transient_car_spatial_object(uint8_t *state, int32_t 
     delta2 = FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(state, 0x1c);
     counter = FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(state, 0x20);
     limit = FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(state, 0x24);
+    mesh = &FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[slot];
+    owner = &g_sim_dynamic_world_owner_slots[slot];
 
     if (counter == 0) {
-        FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(g_dynamic_world_object_bounds_storage + slot * 0x320, 0x00) = 1;
-        FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(g_dynamic_world_object_bounds_storage + slot * 0x320, 0x04) = 1;
-        FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(g_dynamic_world_object_bounds_storage + slot * 0x320, 0x08) = 0;
-        FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(g_dynamic_world_object_bounds_storage + slot * 0x320, 0x0c) = 0;
-        FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(g_dynamic_world_object_bounds_storage + slot * 0x320, 0x10) = 0;
-        FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(g_dynamic_world_object_bounds_storage + slot * 0x320, 0x14) = 7;
-        FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(g_dynamic_world_object_bounds_storage + slot * 0x320, 0x18) = 0;
-        FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(g_dynamic_world_object_bounds_storage + slot * 0x320, 0x1c) = 0x2100;
-        FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(g_dynamic_world_object_bounds_storage + slot * 0x320, 0x20) = 0x5400;
-        FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(g_dynamic_world_object_bounds_storage + slot * 0x320, 0x24) = 0x4200;
-        FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(g_dynamic_world_object_bounds_storage + slot * 0x320, 0x28) = 0x7500;
-        FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(g_dynamic_world_object_bounds_storage + slot * 0x320, 0x2c) = 0;
-        FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(g_dynamic_world_object_bounds_storage + slot * 0x320, 0x30) = g_race_view_width_scale * 150;
-        FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(g_dynamic_world_object_bounds_storage + slot * 0x320, 0x34) = g_race_view_height_scale * 150;
-        ft_scene_initialize_spatial_object(((uint8_t *)g_sim_dynamic_world_owner_slots) + slot * 32, g_dynamic_world_object_bounds_storage + slot * 0x320, 2, 200, 0, 20, 0);
+        mesh->vertex_count_00 = 1;
+        mesh->polygon_count_04 = 1;
+        mesh->vertex_x = 0;
+        mesh->vertex_y = 0;
+        mesh->vertex_z = 0;
+        mesh->polygon_type_14 = 7;
+        mesh->polygon_vertex_index = 0;
+        mesh->frame_value_0_1c = 0x2100;
+        mesh->frame_value_1_20 = 0x5400;
+        mesh->frame_value_2_24 = 0x4200;
+        mesh->frame_value_3_28 = 0x7500;
+        mesh->polygon_reserved = 0;
+        mesh->width_30 = g_race_view_width_scale * 150;
+        mesh->height_34 = g_race_view_height_scale * 150;
+        ft_scene_initialize_spatial_object(owner, (const FtWorldMesh *)mesh, 2, 200, 0, 20, 0);
     }
 
-    FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(g_dynamic_world_object_bounds_storage + slot * 0x320, 0x08) = 250 - counter * 8;
-    if (FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(g_dynamic_world_object_bounds_storage + slot * 0x320, 0x08) < 50)
-        FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(g_dynamic_world_object_bounds_storage + slot * 0x320, 0x08) = 50;
+    mesh->vertex_x = 250 - counter * 8;
+    if (mesh->vertex_x < 50)
+        mesh->vertex_x = 50;
 
     if (component0 > 0x59c00) {
         q = (uint32_t)(component0 + 0x3ff) / 0x5a000u;
@@ -376,20 +380,18 @@ void __cdecl ft_sim_update_transient_car_spatial_object(uint8_t *state, int32_t 
         component2 += (int32_t)(q * 0x5a000u);
     }
 
-    slot <<= 5;
-    car_index *= 0x484c;
-    FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(((uint8_t *)g_sim_dynamic_world_owner_slots) + slot, 0x04) = (int32_t)((FtPos3d *)(((uint8_t *)g_car_state_base) + car_index))->x;
-    FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(((uint8_t *)g_sim_dynamic_world_owner_slots) + slot, 0x08) = (int32_t)((FtPos3d *)(((uint8_t *)g_car_state_base) + car_index))->y;
-    FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(((uint8_t *)g_sim_dynamic_world_owner_slots) + slot, 0x0c) = (int32_t)((FtPos3d *)(((uint8_t *)g_car_state_base) + car_index))->z;
-    FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(((uint8_t *)g_sim_dynamic_world_owner_slots) + slot, 0x10) = (component0 * 10) / 1024;
-    FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(((uint8_t *)g_sim_dynamic_world_owner_slots) + slot, 0x14) = (component1 * 10) / 1024;
-    FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(((uint8_t *)g_sim_dynamic_world_owner_slots) + slot, 0x18) = (component2 * 10) / 1024;
+    owner->position_x = (int32_t)g_car_state_base[car_index].position_x;
+    owner->position_y = (int32_t)g_car_state_base[car_index].position_y;
+    owner->position_z = (int32_t)g_car_state_base[car_index].position_z;
+    owner->angle_x = (component0 * 10) / 1024;
+    owner->angle_y = (component1 * 10) / 1024;
+    owner->angle_z = (component2 * 10) / 1024;
 
-    if (FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(((uint8_t *)g_sim_dynamic_world_owner_slots) + slot, 0x1c) != 0) {
-        if (ft_scene_move_world_object(((uint8_t *)g_sim_dynamic_world_owner_slots) + slot))
+    if (owner->movement_mode != 0) {
+        if (ft_scene_move_world_object(owner))
             ft_diag_debug_log("FEL VID LI_MOVEOBJECT TRAN SPRITE\n");
     } else {
-        ft_scene_insert_world_spatial_object(((uint8_t *)g_sim_dynamic_world_owner_slots) + slot);
+        ft_scene_insert_world_spatial_object(owner);
     }
 
     component0 += delta0;
@@ -397,7 +399,7 @@ void __cdecl ft_sim_update_transient_car_spatial_object(uint8_t *state, int32_t 
     component2 += delta2;
     ++counter;
     if (counter >= limit) {
-        ft_scene_remove_world_spatial_object(((uint8_t *)g_sim_dynamic_world_owner_slots) + slot);
+        ft_scene_remove_world_spatial_object(owner);
         FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(state, 0) = 0;
     }
     FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(state, 0x08) = component0;

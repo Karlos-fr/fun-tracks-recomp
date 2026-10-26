@@ -152,7 +152,7 @@ void ft_app_rebuild_special_level_mesh_records(void)
     for (record_index = 0; record_index < placements->count; ++record_index) {
         /* Genre 250 : maillage spécial du niveau, reconstruit à chaque course. */
         if (placements->records[record_index].kind == 250) {
-            level_mesh_data = FT_LEVEL_MESH_DATA;
+            level_mesh_data = (uint32_t *)FT_LEVEL_MESH_DATA;
             ft_app_build_nested_allocation_record_from_level_mesh(
                 &level_mesh_data[placements->records[record_index].mesh_index],
                 0);

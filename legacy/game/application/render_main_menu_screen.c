@@ -332,7 +332,6 @@ extern void (__cdecl *g_menu_default_transition_callbacks[5])(int32_t unused, un
 
 #define g_display_dimensions ((uint32_t (*)[2])&g_display_dimensions)
 #define g_gfx_display_mode_index (*(uint32_t *)&g_gfx_display_mode_index)
-#define g_gfx_software_framebuffer (*(uint32_t *)&g_gfx_software_framebuffer)
 #define g_race_color_lookup_table g_race_color_lookup_table
 #define g_render_active_color_lookup_table g_render_active_color_lookup_table
 #define g_gfx_active_level_shadow_data g_gfx_active_level_shadow_data
@@ -438,7 +437,6 @@ void ft_app_render_race_results(void)
 
 #undef g_display_dimensions
 #undef g_gfx_display_mode_index
-#undef g_gfx_software_framebuffer
 #undef g_race_color_lookup_table
 #undef g_render_active_color_lookup_table
 #undef g_gfx_active_level_shadow_data
@@ -614,7 +612,6 @@ int ft_app_submit_menu_software_render_state(const FtSoftwareRenderParameters *s
 
 #undef g_menu_car_placement_file
 #undef FT_SOFTWARE_RENDER_STATE
-#undef g_gfx_software_framebuffer
 #undef g_gfx_display_mode_index
 
 #include "reconstruction/absolute_symbols.h"

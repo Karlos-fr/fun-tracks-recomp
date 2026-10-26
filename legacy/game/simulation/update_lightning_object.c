@@ -20,7 +20,7 @@ extern char g_sim_lightning_mesh[2032];
 void ft_sim_update_lightning_object(FtLightningObjectPartial *object_arg, int32_t index)
 {
     FtLightningObjectPartial *object;
-    FtLightningRuntimeRecordPartial *runtime_record;
+    FtAnimatedObjectTransform *owner;
     uint8_t *blend_result;
     int32_t coordinate_z;
     int32_t coordinate_y;
@@ -30,8 +30,6 @@ void ft_sim_update_lightning_object(FtLightningObjectPartial *object_arg, int32_
     int32_t burst_count;
     int32_t fixed_count;
     int32_t zero_value;
-    uint32_t runtime_offset;
-    uint8_t *runtime_record_address;
 
     object = (FtLightningObjectPartial *)object_arg;
     coordinate_y = object->position_y_08;
@@ -41,8 +39,8 @@ void ft_sim_update_lightning_object(FtLightningObjectPartial *object_arg, int32_
     step_limit = object->step_limit_18;
 
     if (current_step == 0) {
-        ft_scene_initialize_spatial_object(FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_RUNTIME_RECORD(index),
-            g_sim_lightning_mesh, 0, 0x12D, 0, 100, 0);
+        ft_scene_initialize_spatial_object(&g_sim_dynamic_world_owner_slots[index],
+            (const FtWorldMesh *)g_sim_lightning_mesh, 0, 0x12D, 0, 100, 0);
 
         burst_count = 8;
         do {
@@ -107,32 +105,20 @@ void ft_sim_update_lightning_object(FtLightningObjectPartial *object_arg, int32_
         g_race_is_lightning_flash = 1;
     }
 
-    runtime_offset = index << 5;
-    *(int32_t *)(uintptr_t)(runtime_offset +
-        ((uint8_t *)g_sim_dynamic_world_owner_slots) + 4) = FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COARSE_COORDINATE(coordinate_x);
-    *(int32_t *)(uintptr_t)(runtime_offset +
-        ((uint8_t *)g_sim_dynamic_world_owner_slots) + 8) = FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COARSE_COORDINATE(coordinate_y);
-    *(int32_t *)(uintptr_t)(runtime_offset +
-        ((uint8_t *)g_sim_dynamic_world_owner_slots) + 12) = FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COARSE_COORDINATE(coordinate_z);
-    *(int32_t *)(uintptr_t)(runtime_offset +
-        ((uint8_t *)g_sim_dynamic_world_owner_slots) + 16) =
-        (int32_t)(ft_math_draw_random_unit() * 50.0);
-    *(int32_t *)(uintptr_t)(runtime_offset +
-        ((uint8_t *)g_sim_dynamic_world_owner_slots) + 20) =
-        (int32_t)(ft_math_draw_random_unit() * 3599.0);
-    *(int32_t *)(uintptr_t)(runtime_offset +
-        ((uint8_t *)g_sim_dynamic_world_owner_slots) + 24) = 0;
+    owner = &g_sim_dynamic_world_owner_slots[index];
+    owner->position_x = FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COARSE_COORDINATE(coordinate_x);
+    owner->position_y = FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COARSE_COORDINATE(coordinate_y);
+    owner->position_z = FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COARSE_COORDINATE(coordinate_z);
+    owner->angle_x = (int32_t)(ft_math_draw_random_unit() * 50.0);
+    owner->angle_y = (int32_t)(ft_math_draw_random_unit() * 3599.0);
+    owner->angle_z = 0;
 
-    runtime_record_address = ((uint8_t *)g_sim_dynamic_world_owner_slots) +
-        runtime_offset;
-    runtime_record = (FtLightningRuntimeRecordPartial *)(uintptr_t)
-        runtime_record_address;
-    if (runtime_record->spatial_owner_1c != 0) {
-        if (ft_scene_move_world_object((void *)(uintptr_t)runtime_record_address) != 0) {
+    if (owner->movement_mode != 0) {
+        if (ft_scene_move_world_object(owner) != 0) {
             ft_diag_debug_log("FEL VID LI_MOVEOBJECT LIGHTENING\n");
         }
     } else {
-        ft_scene_insert_world_spatial_object((void *)(uintptr_t)runtime_record_address);
+        ft_scene_insert_world_spatial_object(owner);
     }
 
     if (g_race_player_view_count == 1) {
@@ -140,37 +126,37 @@ void ft_sim_update_lightning_object(FtLightningObjectPartial *object_arg, int32_
             blend_result = ft_gfx_blend_rgb_palette_toward_color(
                 (uint8_t *)(uintptr_t)(g_level_color_file_buffer + 8), 255,
                 255, 255, 0.4, 0);
-            ft_render_upload_graphics_palette((uint32_t)(uintptr_t)blend_result);
+            ft_render_upload_graphics_palette(blend_result);
         }
         if (current_step == 1) {
             blend_result = ft_gfx_blend_rgb_palette_toward_color(
                 (uint8_t *)(uintptr_t)(g_level_color_file_buffer + 8), 255,
                 255, 255, 0.8, 0);
-            ft_render_upload_graphics_palette((uint32_t)(uintptr_t)blend_result);
+            ft_render_upload_graphics_palette(blend_result);
         }
         if (current_step == 2) {
             blend_result = ft_gfx_blend_rgb_palette_toward_color(
                 (uint8_t *)(uintptr_t)(g_level_color_file_buffer + 8), 255,
                 255, 255, 0.4, 0);
-            ft_render_upload_graphics_palette((uint32_t)(uintptr_t)blend_result);
+            ft_render_upload_graphics_palette(blend_result);
         }
         if (current_step == 3) {
             blend_result = ft_gfx_blend_rgb_palette_toward_color(
                 (uint8_t *)(uintptr_t)(g_level_color_file_buffer + 8), 255,
                 255, 255, 0.0, 0);
-            ft_render_upload_graphics_palette((uint32_t)(uintptr_t)blend_result);
+            ft_render_upload_graphics_palette(blend_result);
         }
         if (current_step == 4) {
             blend_result = ft_gfx_blend_rgb_palette_toward_color(
                 (uint8_t *)(uintptr_t)(g_level_color_file_buffer + 8), 34,
                 34, 49, 0.5, 0);
-            ft_render_upload_graphics_palette((uint32_t)(uintptr_t)blend_result);
+            ft_render_upload_graphics_palette(blend_result);
         }
         if (current_step == 5) {
             blend_result = ft_gfx_blend_rgb_palette_toward_color(
                 (uint8_t *)(uintptr_t)(g_level_color_file_buffer + 8), 34,
                 34, 49, 0.5, 0);
-            ft_render_upload_graphics_palette((uint32_t)(uintptr_t)blend_result);
+            ft_render_upload_graphics_palette(blend_result);
         }
     }
 
@@ -179,7 +165,7 @@ void ft_sim_update_lightning_object(FtLightningObjectPartial *object_arg, int32_
      * the original CMP operand order under MSVC 4.2. */
     index = *(int32_t *)&step_limit;
     if (current_step >= index) {
-        ft_scene_remove_world_spatial_object((void *)(((uint8_t *)g_sim_dynamic_world_owner_slots) + runtime_offset));
+        ft_scene_remove_world_spatial_object(owner);
         *(int32_t *)object_arg = 0;
         g_race_is_lightning_flash = 0;
     }

@@ -67,7 +67,7 @@ void __cdecl ft_gfx_configure_race_viewports_and_rasterizer(void)
     g_software_render_parameters.command_list = g_world_record_pool_base;
     g_software_render_parameters.level_shadow_data = g_level_shadow_data;
     {
-        uint32_t buffer = g_frame_buffer;
+        uint8_t *buffer = g_frame_buffer;
         g_software_render_parameters.workspace_a = buffer;
         g_software_render_parameters.workspace_b = buffer;
     }

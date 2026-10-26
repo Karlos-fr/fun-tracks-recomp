@@ -14,26 +14,23 @@ void ft_sim_update_super_plot_object(
     FtSuperPlotMoveState *state,
     int32_t object_index)
 {
-    /* This declaration order preserves the original index/offset registers. */
     int32_t orientation_velocity_y;
     int32_t position_y;
     int32_t angular_velocity;
     int32_t orientation_velocity_x;
     int32_t orientation_velocity_z;
     double scaled_x;
-    int32_t owner_offset;
-    FtSuperPlotObjectDynamicWorldOwnerSlotPartial *owner_slot;
+    FtAnimatedObjectTransform *owner;
+    FtSuperPlotBoundsRecordPartial *bounds;
     int32_t position_x;
     int32_t angle;
     double scaled_z;
     int32_t scaled_angle;
     int32_t velocity_z;
-    int32_t bounds_offset;
     int32_t position_z;
     int32_t shape_variant;
 
-    /* Keep these values across the spatial calls; XYZ order also fixes
-     * the initial register allocation under MSVC 4.2. */
+    /* Values kept across the spatial calls. */
     angle = state->angle_24;
     angular_velocity = state->angular_velocity_28;
     shape_variant = state->shape_variant_2c;
@@ -77,43 +74,31 @@ void ft_sim_update_super_plot_object(
         FT_SUPER_PLOT_OBJECT_UPDATE_SUPER_PLOT_BOUNDS[object_index].polygon_3_index_60 = 3;
         FT_SUPER_PLOT_OBJECT_UPDATE_SUPER_PLOT_BOUNDS[object_index].polygon_3_angle_64 = angle / 1024;
 
-        ft_scene_initialize_spatial_object(
-            ((uint8_t *)g_sim_dynamic_world_owner_slots) + object_index * FT_SUPER_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_STRIDE,
-            &FT_SUPER_PLOT_OBJECT_UPDATE_SUPER_PLOT_BOUNDS[object_index], 0, 200, 0, 0, 0);
+        ft_scene_initialize_spatial_object(&g_sim_dynamic_world_owner_slots[object_index],
+            (const FtWorldMesh *)&FT_SUPER_PLOT_OBJECT_UPDATE_SUPER_PLOT_BOUNDS[object_index], 0, 200, 0, 0, 0);
     }
 
-    /* The native owner alias preserves the six original SIB encodings.
-     * Each field reloads the same owner-base global. */
-    owner_offset = object_index * FT_SUPER_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_STRIDE;
-    ((FtSuperPlotObjectDynamicWorldOwnerSlotPartial *)((uint8_t *)g_sim_dynamic_world_owner_slots))[object_index].position_x_04 =
-        state->position_x_04 / 1024;
-    ((FtSuperPlotObjectDynamicWorldOwnerSlotPartial *)((uint8_t *)g_sim_dynamic_world_owner_slots))[object_index].position_y_08 =
-        state->position_y_08 / 1024;
-    ((FtSuperPlotObjectDynamicWorldOwnerSlotPartial *)((uint8_t *)g_sim_dynamic_world_owner_slots))[object_index].position_z_0c =
-        state->position_z_0c / 1024;
-    ((FtSuperPlotObjectDynamicWorldOwnerSlotPartial *)((uint8_t *)g_sim_dynamic_world_owner_slots))[object_index].orientation_x_10 =
-        state->orientation_x_30 / 1024;
-    ((FtSuperPlotObjectDynamicWorldOwnerSlotPartial *)((uint8_t *)g_sim_dynamic_world_owner_slots))[object_index].orientation_y_14 =
-        state->orientation_y_34 / 1024;
-    ((FtSuperPlotObjectDynamicWorldOwnerSlotPartial *)((uint8_t *)g_sim_dynamic_world_owner_slots))[object_index].orientation_z_18 =
-        state->orientation_z_38 / 1024;
+    owner = &g_sim_dynamic_world_owner_slots[object_index];
+    owner->position_x = state->position_x_04 / 1024;
+    owner->position_y = state->position_y_08 / 1024;
+    owner->position_z = state->position_z_0c / 1024;
+    owner->angle_x = state->orientation_x_30 / 1024;
+    owner->angle_y = state->orientation_y_34 / 1024;
+    owner->angle_z = state->orientation_z_38 / 1024;
 
-    /* Form the mesh displacement before dividing the angle: MSVC 4.2
-     * otherwise schedules the quotient ahead of the two index products. */
-    bounds_offset = object_index * FT_SUPER_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_BOUNDS_STRIDE;
+    bounds = &FT_SUPER_PLOT_OBJECT_UPDATE_SUPER_PLOT_BOUNDS[object_index];
     scaled_angle = angle / 1024;
-    ((FtSuperPlotBoundsRecordPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->polygon_0_angle_40 = scaled_angle;
-    ((FtSuperPlotBoundsRecordPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->polygon_1_angle_4c = scaled_angle;
-    ((FtSuperPlotBoundsRecordPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->polygon_2_angle_58 = scaled_angle;
-    ((FtSuperPlotBoundsRecordPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->polygon_3_angle_64 = scaled_angle;
+    bounds->polygon_0_angle_40 = scaled_angle;
+    bounds->polygon_1_angle_4c = scaled_angle;
+    bounds->polygon_2_angle_58 = scaled_angle;
+    bounds->polygon_3_angle_64 = scaled_angle;
 
-    owner_slot = (FtSuperPlotObjectDynamicWorldOwnerSlotPartial *)(((uint8_t *)g_sim_dynamic_world_owner_slots) + owner_offset);
-    if (owner_slot->angle_1c != 0) {
-        if (ft_scene_move_world_object(owner_slot) != 0) {
+    if (owner->movement_mode != 0) {
+        if (ft_scene_move_world_object(owner) != 0) {
             ft_diag_debug_log(FT_SUPER_PLOT_OBJECT_UPDATE_SUPER_PLOT_MOVE_ERROR);
         }
     } else {
-        ft_scene_insert_world_spatial_object(owner_slot);
+        ft_scene_insert_world_spatial_object(owner);
     }
 
     position_x = state->position_x_04 + state->velocity_x_10;
@@ -138,10 +123,7 @@ void ft_sim_update_super_plot_object(
     angle += angular_velocity;
     ++state->age_48;
     if (state->lifetime_4c <= state->age_48) {
-        /* Reload the owner base after movement calls and consume the offset
-         * in the original ADD/PUSH, rather than a separate pointer temporary. */
-        owner_offset += (int32_t)((uint8_t *)g_sim_dynamic_world_owner_slots);
-        ft_scene_remove_world_spatial_object((void *)owner_offset);
+        ft_scene_remove_world_spatial_object(&g_sim_dynamic_world_owner_slots[object_index]);
         state->type_00 = 0;
     }
     state->angle_24 = angle;

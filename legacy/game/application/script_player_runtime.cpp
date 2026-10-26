@@ -1085,11 +1085,11 @@ int32_t ft_app_draw_page_resource_at_pixel_position(
     int32_t x,
     int32_t y)
 {
-    FtFixedScreenPositionPartial position;
+    int32_t position[2]; /* x, y en 256e de pixel */
 
-    position.x_00 = x << 8;
-    position.y_04 = y << 8;
-    return ft_render_draw_software_resource(resource, (const int32_t *)&position, NULL);
+    position[0] = x << 8;
+    position[1] = y << 8;
+    return ft_render_draw_software_resource(resource, position, NULL);
 }
 
 

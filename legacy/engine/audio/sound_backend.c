@@ -1141,7 +1141,13 @@ int32_t ft_audio_sort_active_sound_voices(FtActiveSoundVoicePoolState *mixer)
         ++voice_count;
 
         /* Intensité du bloc de l'échantillon où joue la voix. */
-        score = (int32_t)resource->delta_magnitudes[sample_index];
+        /* À la fin de l'échantillon l'indice vaut 64 : l'original lit alors l'octet qui suit le
+         * tableau, l'octet bas de bits_per_sample. */
+        if (sample_index < 64) {
+            score = (int32_t)resource->delta_magnitudes[sample_index];
+        } else {
+            score = (int32_t)(uint8_t)resource->bits_per_sample;
+        }
         score *= (int32_t)voice->playback_rate_hz;
         score >>= (uint8_t)resource->delta_magnitude_bits;
         score *= ((int32_t)voice->volume >> 10);

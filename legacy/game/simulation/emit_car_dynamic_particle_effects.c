@@ -74,7 +74,7 @@ void ft_sim_emit_car_dynamic_particle_effects(int32_t car_index)
         command->angle_z = (int32_t)(car->pitch_rad * 572.957795130822);
         command->lifetime = 14;
         command->age = 0;
-        ft_sim_insert_dynamic_world_object((const int32_t *)command);
+        ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
         --count;
     } while (count != 0);
 
@@ -121,7 +121,7 @@ void ft_sim_emit_car_dynamic_particle_effects(int32_t car_index)
         command->angle_z = (int32_t)(car->pitch_rad * 572.957795130822);
         command->lifetime = 25;
         command->age = 0;
-        ft_sim_insert_dynamic_world_object((const int32_t *)command);
+        ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
     }
 }
 
@@ -210,8 +210,6 @@ void ft_sim_update_car_direction_state(int32_t car_index)
     int16_t threshold_b;
     int32_t table_index;
     int32_t next_state;
-    int32_t counter;
-    int32_t threshold;
 
     table_index = abs((int32_t)(FT_CAR_DIRECTION_STATE_DIRECTION_MOTION[car_index].forward_speed_mps *
         3.6));

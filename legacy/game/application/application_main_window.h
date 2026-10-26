@@ -10,6 +10,7 @@
 #include "platform/directinput_backend.h"
 #include "renderer/graphics_dispatch.h"
 #include "base_types.h"
+#include "platform/ft_net.h"
 
 #if defined(_MSC_VER)
 #define FT_STDCALL __stdcall
@@ -17,7 +18,7 @@
 #define FT_STDCALL
 #endif
 
-extern const GUID g_net_direct_play_application_guid;
+extern const FtNetApplicationId g_net_direct_play_application_guid;
 extern void *g_application_instance_handle;
 extern int32_t g_application_window_active;
 extern int32_t g_application_lifecycle_phase;

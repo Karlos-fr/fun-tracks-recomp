@@ -222,10 +222,8 @@ void ft_sim_update_car_mesh_state(void)
         if (FT_SIM_ACTIVE_PARTICIPANT->driver_kind != 2 || g_app_active_race_participant_index == 0) {
             FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->is_flattening_locked = 0;
         }
-        if (ft_scene_initialize_spatial_object(FT_UPDATE_CAR_MESH_STATE_WORLD_OBJECT_BASE_35910 +
-                             g_app_active_race_participant_index * FT_UPDATE_CAR_MESH_STATE_WORLD_OBJECT_STRIDE_35910,
-                         (void *)(uintptr_t)
-                             FT_UPDATE_CAR_MESH_STATE_MESH_ASSET_TABLE_35910[FT_SIM_ACTIVE_PARTICIPANT->vehicle_model],
+        if (ft_scene_initialize_spatial_object(&g_car_world_object_base[g_app_active_race_participant_index],
+                         FT_UPDATE_CAR_MESH_STATE_MESH_ASSET_TABLE_35910[FT_SIM_ACTIVE_PARTICIPANT->vehicle_model],
                          1, (unsigned short)(g_app_active_race_participant_index + 100),
                          0, -1, 0) != 0) {
             ft_diag_debug_log("Error while changing car mesh\n");

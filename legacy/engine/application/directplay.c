@@ -103,7 +103,7 @@ int32_t ft_net_initialize_direct_play_state_and_open_configuration_dialog(void)
 
     local_player_id = (FtNetPlayerId)g_direct_play_local_player_id;
     switch (ft_net_choose_session(
-        (const FtNetApplicationId *)(const void *)g_direct_play_application_guid_pointer,
+        g_direct_play_application_guid_pointer,
         &local_player_id)) {
     case FT_NET_CHOICE_LOCAL:
         g_net_session_mode = FT_NET_MODE_LOCAL;
@@ -323,7 +323,7 @@ int32_t ft_net_receive_direct_play_message(
         if (source_player_id == 0) {
             classification = ft_net_classify_direct_play_receive_result(
                 (const uint32_t *)message_buffer,
-                (uint32_t)(uintptr_t)message_size,
+                *message_size,
                 receive_result);
             g_diag_last_diagnostic_line = classification;
             if (classification == 1) {
@@ -335,7 +335,7 @@ int32_t ft_net_receive_direct_play_message(
         classification = ft_net_classify_direct_play_receive_player_result(
             player_index,
             message_buffer,
-            (uint32_t)(uintptr_t)message_size,
+            *message_size,
             receive_result,
             source_player_id);
         g_diag_last_diagnostic_line = classification;

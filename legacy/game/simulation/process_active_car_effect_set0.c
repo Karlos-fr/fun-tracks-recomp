@@ -686,8 +686,8 @@ void ft_sim_update_transparent_sprite_object(FtSimSpriteParticle *object_record,
         FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].width_30 = 0;
         FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].height_34 = 0;
         ft_scene_initialize_spatial_object(
-            (void *)&g_sim_dynamic_world_owner_slots[object_index],
-            &FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index], state->resource_index, 200, 0, 20, 0);
+            &g_sim_dynamic_world_owner_slots[object_index],
+            (const FtWorldMesh *)&FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index], state->resource_index, 200, 0, 20, 0);
     }
 
     FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].frame_value_0_1c =
@@ -797,8 +797,8 @@ void ft_sim_update_transparent_sprite_object_alt(
         owner_base = FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_BASE;
         FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_TRANSPARENT_SPRITE_BOUNDS[object_index].height_34 = 0;
         ft_scene_initialize_spatial_object(
-            (void *)&owner_base[object_index],
-            bounds, state->mesh_field_24, 200, 0, 20, 0);
+            &owner_base[object_index],
+            (const FtWorldMesh *)bounds, state->mesh_field_24, 200, 0, 20, 0);
     }
     // W12 PHASE: initialize_sprite END
 

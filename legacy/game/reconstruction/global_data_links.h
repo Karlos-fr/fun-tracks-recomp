@@ -11,6 +11,7 @@
 #ifndef FT_GLOBAL_DATA_LINKS_H
 #define FT_GLOBAL_DATA_LINKS_H
 
+#include <stddef.h>
 #include "base_types.h"
 #include "simulation/world_object_records.h"
 #include "world/world.h"
@@ -105,6 +106,9 @@ extern int32_t g_race_participant_start_order[8];
 extern FtImageRect g_race_panel_layout_s[36];
 extern FtImageRect g_race_panel_layout_n[36];
 extern FtImageRect g_race_panel_layout_h[36];
+/** Recopie size octets du bloc des tables de voiture de l'original (poids de surface, effets,
+ *  valeurs de son, S_PAN), à offset octets de 0x004972B0 ; zéros hors du bloc. */
+void ft_app_read_car_table_block(int32_t offset, void *out, size_t size);
 /** Descripteur de la cible de rendu par défaut (quatre mots), publié à l'initialisation. */
 extern FtImageRect g_race_default_render_target_descriptor;
 /** Positions de l'interface de course (28 mots) des configurations de rendu 0, 1 et 2. */

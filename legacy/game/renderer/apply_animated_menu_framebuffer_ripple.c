@@ -114,12 +114,13 @@ void ft_gfx_apply_animated_menu_framebuffer_ripple(double radius)
                     int32_t iter_width = ((int32_t (*)[2])g_display_dimensions)[(*(int32_t *)&g_gfx_display_mode_index)][0];
                     unsigned char pixel;
                     unsigned char *destination;
+                    const uint8_t *band_row;
                     int32_t lookup_index;
 
                     destination = (*(unsigned char * *)&g_gfx_software_framebuffer) + iter_width * row + height;
-                    lookup_index = g_gfx_byte_band_lookup_base - iter_width / 2 + height;
+                    band_row = g_gfx_byte_band_lookup_base - iter_width / 2 + height;
                     pixel = *destination;
-                    lookup_index = ((unsigned char *)(uint32_t)lookup_index)[width + 0x190];
+                    lookup_index = band_row[width + 0x190];
                     ++height;
                     /* Indice de la table de combinaison : [bande * 256 + pixel courant]. */
                     lookup_index <<= 8;

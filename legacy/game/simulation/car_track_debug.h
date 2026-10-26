@@ -2,37 +2,6 @@
 #define FUNTRACKS_CAR_TRACK_DEBUG_H
 #include "base_types.h"
 #include "world/world.h"
-#pragma pack(push, 8)
-/* Sommet d'un maillage du décor (12 octets) ; seule la hauteur est lue. */
-typedef struct FtIndexedTripletValue {
-    uint32_t x;     /* +0x00 */
-    int32_t value_04;       /* +0x04, hauteur */
-    uint32_t z;     /* +0x08 */
-} FtIndexedTripletValue;
-#pragma pack(pop)
-#pragma pack(push, 8)
-/* Enregistrement spatial de l'objet qui porte le triangle (même disposition que FtSpatialOwner). */
-typedef struct FtIndexedTripletOwner {
-    uint32_t record_id;     /* +0x00 */
-    const int32_t *values_04;    /* +0x04, maillage : deux compteurs puis les sommets */
-    uint32_t resource_index; /* +0x08 */
-    int32_t origin_x;               /* +0x0C */
-    int32_t bias_10;                /* +0x10, hauteur de l'origine de l'objet */
-} FtIndexedTripletOwner;
-#pragma pack(pop)
-#pragma pack(push, 8)
-/* Triangle du décor (FtTripletRecord) : genre et normale, puis trois index de sommets. */
-typedef struct FtTripletIndices {
-    uint32_t normal_or_sort; /* +0x00, genre de surface dans le mot haut */
-    int32_t indices_04_0c[3];
-} FtTripletIndices;
-#pragma pack(pop)
-#pragma pack(push, 8)
-typedef struct FtIndexedTripletContext {
-    const struct FtIndexedTripletOwner *owner_00;
-    const struct FtTripletIndices *indices_04;
-} FtIndexedTripletContext;
-#pragma pack(pop)
 #pragma pack(push, 1)
 typedef struct FtBitmapFontAtlasPartial {
     unsigned char unread_header[2]; /* +0x00, non lus par le dessin du texte. */
@@ -57,12 +26,6 @@ enum FtSimTrackInteractionStrides {
     FT_TRACK_INTERACTION_PARTICIPANT_STRIDE = 0x4C,
     FT_TRACK_DIRECTION_STRIDE = 24
 };
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 4)
-#pragma pack(pop)
-#pragma pack(push, 4)
-#pragma pack(pop)
 
 extern uint8_t *g_sim_ignition_bitmap_font_data;
 

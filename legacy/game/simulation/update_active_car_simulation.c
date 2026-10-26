@@ -184,7 +184,7 @@ after_state_flag_paths:
                     car = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_CARS[active_index];
                     sound_handle = car->turbo_sound_handle;
                     if (sound_handle != 0) {
-                        voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(sound_handle);
+                        voice = ft_audio_resolve_sound_voice_handle(sound_handle);
                         if (voice != 0) {
                             voice->playback_rate_hz = 0;
                         }
@@ -250,7 +250,7 @@ common_countdown:
     car = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_CARS[active_index];
     sound_handle = car->turbo_sound_handle;
     if (sound_handle != 0) {
-        voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(sound_handle);
+        voice = ft_audio_resolve_sound_voice_handle(sound_handle);
         if (voice != 0) {
             voice->playback_rate_hz = 0;
         }

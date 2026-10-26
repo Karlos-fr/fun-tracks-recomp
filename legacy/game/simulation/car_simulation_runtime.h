@@ -180,7 +180,6 @@ extern uint32_t g_sim_car_mesh_buffers[22000];
 
 #define FT_UPDATE_CAR_MESH_STATE_PARTICIPANT_STRIDE_35910 0x4c
 
-#define FT_UPDATE_CAR_MESH_STATE_WORLD_OBJECT_STRIDE_35910 0x20
 
 #define FT_UPDATE_CAR_MESH_STATE_CAR_BASE_35910 ((unsigned char *)(uintptr_t)g_car_state_base)
 
@@ -202,8 +201,6 @@ extern uint32_t g_sim_car_mesh_buffers[22000];
 #define FT_UPDATE_CAR_MESH_STATE_POINT_TABLE_552E60_35910 (g_ghost_wheel_mesh_table_anchor)
 
 #define FT_UPDATE_CAR_MESH_STATE_MESH_ASSET_TABLE_35910 g_car_mesh_table
-
-#define FT_UPDATE_CAR_MESH_STATE_WORLD_OBJECT_BASE_35910 ((unsigned char *)(uintptr_t)g_car_world_object_base)
 
 #define FT_UPDATE_CAR_MESH_STATE_NEXT_STATE_TABLE_35910 ((int32_t *)(uintptr_t)g_race_track_section_table)
 
@@ -300,10 +297,10 @@ extern uint32_t g_sim_car_mesh_buffers[22000];
 
 #define FT_ACTIVE_CAR_DRIVE_RESPONSE_ACTIVE_PARTICIPANT_INDEX g_app_active_race_participant_index
 
-#define FT_ACTIVE_CAR_DRIVE_RESPONSE_DRIVE_CARS ((FtSimCar *)(uint32_t)g_car_state_base)
+#define FT_ACTIVE_CAR_DRIVE_RESPONSE_DRIVE_CARS ((FtSimCar *)g_car_state_base)
 
 #define FT_ACTIVE_CAR_DRIVE_RESPONSE_DRIVE_PARTICIPANTS \
-    ((FtSimRaceParticipant *)(uint32_t)g_race_participant_base)
+    ((FtSimRaceParticipant *)g_race_participant_base)
 
 #define FT_CAR_DIRECTION_STATE_DIRECTION_TABLE_A (((int16_t *)(g_sim_car_direction_tables + 0x190)))
 
@@ -365,7 +362,7 @@ extern uint32_t g_sim_car_mesh_buffers[22000];
 #define FT_GHOST_CAR_PLAYBACK_SIMULATION_THRESHOLD_REACHED \
     (g_app_simulation_threshold_reached)
 
-#define FT_GHOST_CAR_PLAYBACK_GHOST_FRAMES ((FtGhostCarFrame *)(uint32_t)g_ghost_frame_buffer)
+#define FT_GHOST_CAR_PLAYBACK_GHOST_FRAMES ((FtGhostCarFrame *)g_ghost_frame_buffer)
 
 #pragma pack(push, 4)
 

@@ -191,10 +191,6 @@ projection_done:
          (camera)->pitch_tenth_deg) / smoothing + (camera)->pitch_tenth_deg;
 
     car = FT_SIM_ACTIVE_CAR;
-    /* The original keeps this unused flag comparison before the second divisor. */
-    if (car->is_airborne != 0) {
-        car->has_finished == 1;
-    }
     damping = 10.0;
     if (!(0.0 > g_race_start_countdown_time)) {
         damping = smoothing;

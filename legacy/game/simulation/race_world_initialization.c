@@ -577,7 +577,7 @@ void ft_sim_create_world_objects(void)
     /* Hors partie en réseau en attente : noms des participants écrits, centrés, dans la texture 8
      * du niveau (256 × 256), une ligne tous les 24 texels. */
     if (g_race_network_mode != 2) {
-        ft_render_configure_software_render_target((*(int32_t *)&g_race_level_texture_addresses[8]),256,256,10,8);
+        ft_render_configure_software_render_target(g_race_level_texture_addresses[8],256,256,10,8);
         g_render_active_color_lookup_table = g_race_color_lookup_table;
         set_lft_font_alignment(g_app_system_font_handles[6], 1);
         text_y = 12;

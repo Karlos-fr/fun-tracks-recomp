@@ -58,7 +58,7 @@ void ft_sim_update_flying_parts_object(FtFlyingPartsMoveState *state,int32_t obj
         FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[18]=2;
         FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[19]=1;
         FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index].words[20]=material;
-        ft_scene_initialize_spatial_object(&FT_FLYING_PARTS_OBJECT_UPDATE_OWNER[object_index],&FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index],0,200,0,0,0);
+        ft_scene_initialize_spatial_object(&g_sim_dynamic_world_owner_slots[object_index],(const FtWorldMesh *)&FT_FLYING_PARTS_OBJECT_UPDATE_MESH[object_index],0,200,0,0,0);
     }
     /* Mode 0 and 1 intentionally use different vertical effect speeds. */
     if(mode==0) {
@@ -115,18 +115,18 @@ void ft_sim_update_flying_parts_object(FtFlyingPartsMoveState *state,int32_t obj
     if(az>0x384000) az-=0x384000;
     if(az<0) az+=0x384000;
     {
-    uint32_t owner_offset;
-    owner_offset=object_index*32;
-    (*(int32_t *)(((uint8_t *)g_sim_dynamic_world_owner_slots)+owner_offset+4))=x/1024;
-    (*(int32_t *)(((uint8_t *)g_sim_dynamic_world_owner_slots)+owner_offset+8))=y/1024;
-    (*(int32_t *)(((uint8_t *)g_sim_dynamic_world_owner_slots)+owner_offset+12))=z/1024;
-    (*(int32_t *)(((uint8_t *)g_sim_dynamic_world_owner_slots)+owner_offset+16))=ax/1024;
-    (*(int32_t *)(((uint8_t *)g_sim_dynamic_world_owner_slots)+owner_offset+20))=ay/1024;
-    (*(int32_t *)(((uint8_t *)g_sim_dynamic_world_owner_slots)+owner_offset+24))=az/1024;
-    if(((FtFlyingPartsOwner *)(void *)(((uint8_t *)g_sim_dynamic_world_owner_slots)+owner_offset))->linked_1c==0) {
-        ft_scene_insert_world_spatial_object((void *)(((uint8_t *)g_sim_dynamic_world_owner_slots)+owner_offset));
+    FtAnimatedObjectTransform *owner;
+    owner=&g_sim_dynamic_world_owner_slots[object_index];
+    owner->position_x=x/1024;
+    owner->position_y=y/1024;
+    owner->position_z=z/1024;
+    owner->angle_x=ax/1024;
+    owner->angle_y=ay/1024;
+    owner->angle_z=az/1024;
+    if(owner->movement_mode==0) {
+        ft_scene_insert_world_spatial_object(owner);
     } else {
-        if(ft_scene_move_world_object((void *)(((uint8_t *)g_sim_dynamic_world_owner_slots)+owner_offset))!=0) {
+        if(ft_scene_move_world_object(owner)!=0) {
             ft_diag_debug_log("FEL VID LI_MOVEOBJECT FLYING PARTS\n");
         }
     }
@@ -137,7 +137,7 @@ void ft_sim_update_flying_parts_object(FtFlyingPartsMoveState *state,int32_t obj
     vz=(int32_t)((double)vz*damping*0.0009765625);
     ++age;
     if(age>=lifetime) {
-        ft_scene_remove_world_spatial_object((void *)(((uint8_t *)g_sim_dynamic_world_owner_slots) + owner_offset));
+        ft_scene_remove_world_spatial_object(&g_sim_dynamic_world_owner_slots[object_index]);
         state->type_00=0;
     }
     }

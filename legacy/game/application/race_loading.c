@@ -420,9 +420,9 @@ void ft_app_initialize_race_session_memory_and_load_level(void)
     allocation = ft_platform_allocate_from_memory_arena(
         arena,
         FT_RACE_PARTICIPANT_STORAGE_SIZE);
-    g_race_participant_base = allocation;
+    g_race_participant_base = (FtSimRaceParticipant *)allocation;
     FT_ARENA_ALLOCATED_BYTE_COUNT += FT_RACE_PARTICIPANT_STORAGE_SIZE;
-    if (allocation == 0u) {
+    if (allocation == 0) {
         ft_app_fatal_out_of_memory();
     }
 
@@ -655,7 +655,7 @@ void ft_app_load_level_surface(void)
  * Returns zero when graphics initialization fails; callers ignore the result.
  * The original success path has no defined result assignment.
  */
-int ft_app_load_level_data_bundle(void)
+void ft_app_load_level_data_bundle(void)
 {
     /* Original PIC buffer starts 60 bytes above the common path buffer. */
     char picture_path[52];
@@ -726,7 +726,7 @@ int ft_app_load_level_data_bundle(void)
     if (ft_render_reinitialize_graphics_backend() == 0) {
         sprintf(FT_GRAPHICS_ERROR_BUFFER, FT_CANNOT_USE_GRAPHICS_MODE_MESSAGE);
         FT_INITIALIZATION_STATUS = 1;
-        return 0;
+        return;
     }
 
     ft_app_draw_track_loading_screen();

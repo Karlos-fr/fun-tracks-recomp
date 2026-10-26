@@ -664,11 +664,11 @@ int32_t ft_app_draw_software_resource_at_pixel_position(
     int32_t x,
     int32_t y)
 {
-    FtFixedScreenPositionPartial position;
+    int32_t position[2]; /* x, y en 256e de pixel */
 
-    position.x_00 = x << 8;
-    position.y_04 = y << 8;
-    return ft_render_draw_software_resource(resource, &position, NULL);
+    position[0] = x << 8;
+    position[1] = y << 8;
+    return ft_render_draw_software_resource(resource, position, NULL);
 }
 
 #include "base_types.h"
@@ -681,14 +681,14 @@ int32_t ft_app_draw_software_resource_at_pixel_position_with_transform(
     float scale,
     float angle)
 {
-    FtFixedScreenPositionPartial position;
-    FtSoftwareRenderTransform transform;
+    int32_t position[2]; /* x, y en 256e de pixel */
+    FtSoftwareRendererTransform transform;
 
-    position.x_00 = x << 8;
-    position.y_04 = y << 8;
+    position[0] = x << 8;
+    position[1] = y << 8;
     transform.scale_00 = scale;
     transform.angle_04 = angle;
-    return ft_render_draw_software_resource(resource, &position, &transform);
+    return ft_render_draw_software_resource(resource, position, &transform);
 }
 
 /*

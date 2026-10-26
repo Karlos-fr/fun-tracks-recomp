@@ -42,8 +42,8 @@ float g_sim_collision_contact_z;
  * Returns: 1 when a response is applied, 0 when the sign tests reject it.
  */
 int32_t ft_sim_compute_collision_object_contact_response(
-    FtCollisionObjectContactPartial *object_a,
-    FtCollisionObjectContactPartial *object_b)
+    FtCollisionContact *object_a,
+    FtCollisionContact *object_b)
 {
     /* Narrow reads below retain the original float stores. Ordinary casts
      * alone let MSVC 4.2 reuse unrounded doubles and change the sign test. */
@@ -83,8 +83,8 @@ int32_t ft_sim_compute_collision_object_contact_response(
     double squared_delta_b;
     float correction_44;
     /* Bloc 01: first sign test from object_a. */
-    delta_a = (double)g_sim_collision_contact_x - object_a->coordinate_a_00;
-    delta_b = (double)g_sim_collision_contact_z - object_a->coordinate_b_08;
+    delta_a = (double)g_sim_collision_contact_x - object_a->coordinate_x_00;
+    delta_b = (double)g_sim_collision_contact_z - object_a->coordinate_z_08;
     angle_a_14 = (float)atan2(delta_b, delta_a);
     squared_delta_a = delta_a * delta_a;
     local_3c = (float)sqrt(squared_delta_a + delta_b * delta_b);
@@ -95,8 +95,8 @@ int32_t ft_sim_compute_collision_object_contact_response(
     sign_a = ft_sim_get_float_sign(sign_call_value);
 
     /* Bloc 02: second object angle and radius preparation. */
-    delta_a = (double)g_sim_collision_contact_x - object_b->coordinate_a_00;
-    delta_b = (double)g_sim_collision_contact_z - object_b->coordinate_b_08;
+    delta_a = (double)g_sim_collision_contact_x - object_b->coordinate_x_00;
+    delta_b = (double)g_sim_collision_contact_z - object_b->coordinate_z_08;
     squared_delta_b = delta_b * delta_b;
     squared_delta_a = delta_a * delta_a;
     angle_b_18 = (float)atan2(delta_b, delta_a);
@@ -106,22 +106,22 @@ int32_t ft_sim_compute_collision_object_contact_response(
     /* Bloc 03: projection values around object_a. */
     saved_sin_a_4c = sin((double)angle_a_14);
     projection_a_1c = (double)local_3c;
-    local_34 = (float)(object_a->response_a_10 -
-        ((object_a->response_c_20 * saved_sin_a_4c) * projection_a_1c));
+    local_34 = (float)(object_a->response_x_10 -
+        ((object_a->response_20 * saved_sin_a_4c) * projection_a_1c));
     saved_a_44 = cos((double)angle_a_14);
 
     /* Bloc 04: projection values around object_b. */
-    local_38 = (float)(object_a->response_b_18 +
-        ((saved_a_44 * object_a->response_c_20) * projection_a_1c));
+    local_38 = (float)(object_a->response_z_18 +
+        ((saved_a_44 * object_a->response_20) * projection_a_1c));
     saved_a_54 = sin((double)angle_b_18);
     projection_b_24 = (double)(*(float *)&radius_40);
-    local_2c = (float)(object_b->response_a_10 -
-        ((object_b->response_c_20 * saved_a_54) * projection_b_24));
+    local_2c = (float)(object_b->response_x_10 -
+        ((object_b->response_20 * saved_a_54) * projection_b_24));
     saved_b_5c = cos((double)angle_b_18);
 
     /* Bloc 05: second sign test. */
-    local_30 = (float)(object_b->response_b_18 +
-        ((saved_b_5c * object_b->response_c_20) * projection_b_24));
+    local_30 = (float)(object_b->response_z_18 +
+        ((saved_b_5c * object_b->response_20) * projection_b_24));
     temp_c = (double)(*(float *)&local_34) -
         (double)(*(float *)&local_2c);
     temp_b = (double)(*(float *)&local_38) -
@@ -180,22 +180,22 @@ int32_t ft_sim_compute_collision_object_contact_response(
         (((object_a->scale_28 / (*(float *)&projection_b_24)) * temp_c) * (-1.5)) /
         (((delta_b + projection_a_1c * saved_b_5c) *
           ((double)radius_40 * temp_b)) + 1.0);
-    object_a->response_c_20 = object_a->response_c_20 + temp_a * (*(float *)&correction_44);
+    object_a->response_20 = object_a->response_20 + temp_a * (*(float *)&correction_44);
 
     /* Bloc 11: object_a +0x10/+0x18 uses its float correction. */
-    object_a->response_a_10 = object_a->response_a_10 -
+    object_a->response_x_10 = object_a->response_x_10 -
         (sin((double)g_sim_collision_contact_angle) * correction_44);
-    object_a->response_b_18 = object_a->response_b_18 +
+    object_a->response_z_18 = object_a->response_z_18 +
         cos((double)g_sim_collision_contact_angle) * correction_44;
 
     /* Bloc 12: object_b uses its own double correction. */
-    object_b->response_c_20 = object_b->response_c_20 - temp_b * correction_b;
+    object_b->response_20 = object_b->response_20 - temp_b * correction_b;
     /* +2CD saves a double after the extended angular product has been formed.
      * Only the two linear responses reload this rounded snapshot. */
     scratch_0c = correction_b;
-    object_b->response_a_10 = object_b->response_a_10 +
+    object_b->response_x_10 = object_b->response_x_10 +
         (sin((double)g_sim_collision_contact_angle) * (*(double *)&scratch_0c));
-    object_b->response_b_18 = object_b->response_b_18 -
+    object_b->response_z_18 = object_b->response_z_18 -
         (cos((double)g_sim_collision_contact_angle) * (*(double *)&scratch_0c));
     return 1;
 }

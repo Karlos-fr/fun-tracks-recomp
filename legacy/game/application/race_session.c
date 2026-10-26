@@ -365,8 +365,6 @@ cleanup:
 }
 #define FT_FRAME_BUFFER_BYTE_COUNT 0x75300
 #define FT_FUN_WIN_BTZ_SIZE 1431
-#define FT_GRAPHICS_BACKEND_CONFIG_ADDRESS \
-    ((uint32_t)(uintptr_t)g_graphics_backend_config_block)
 #define FT_SESSION_TRACKED_ALLOCATION g_race_source_picture_buffer
 #define FT_FUN_WIN_BTZ_BUFFER ((void *)&g_settings_race)
 #define FT_FUN_WIN_BTZ_FILE_NAME "fun_win.btz"
@@ -377,7 +375,7 @@ void ft_app_reload_session_resources(void)
 {
     int32_t byte_index;
 
-    ft_render_upload_graphics_palette(FT_GRAPHICS_BACKEND_CONFIG_ADDRESS);
+    ft_render_upload_graphics_palette(g_graphics_backend_config_block);
     for (byte_index = 0;
          byte_index < FT_FRAME_BUFFER_BYTE_COUNT;
          ++byte_index) {
@@ -547,7 +545,6 @@ void ft_app_release_renderer_session_resources(void)
 #undef FT_GHOST_BODY_MESH_STORAGE_BASE
 #undef FT_FRAME_BUFFER_BYTE_COUNT
 #undef FT_FUN_WIN_BTZ_SIZE
-#undef FT_GRAPHICS_BACKEND_CONFIG_ADDRESS
 #undef FT_SESSION_TRACKED_ALLOCATION
 #undef FT_FUN_WIN_BTZ_BUFFER
 #undef FT_FUN_WIN_BTZ_FILE_NAME

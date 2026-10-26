@@ -26,7 +26,7 @@
 #define FT_DISPLAY_MODE_INDEX g_gfx_display_mode_index
 #define FT_SOFTWARE_FRAMEBUFFER g_gfx_software_framebuffer
 #define FT_GRAPHICS_SURFACE_STATE_ADDRESS \
-    ((uint8_t *)g_graphics_surface_records.back_buffers)
+    (g_graphics_surface_records.back_buffers)
 #define FT_SOUND_WARNING_ACKNOWLEDGED g_sound_card_warning_acknowledged
 #define FT_MINI_FONT_ALIGNMENT \
     (*(int32_t *)((unsigned char *)&(*(uint32_t *)((unsigned char *)g_render_lft_font_slots + 0x4)) + \
@@ -70,11 +70,11 @@ void ft_gfx_configure_current_display_mode(void)
     (void)ft_render_reinitialize_graphics_backend();
 
     mode_index = FT_DISPLAY_MODE_INDEX;
-    render_state = (FtDisplayMenuRenderStatePartial *)(uint32_t)
+    render_state = (FtDisplayMenuRenderStatePartial *)
         FT_MAIN_RENDER_STATE_ADDRESS;
     render_state->viewport_center_x_9c =
         ((int32_t)FT_DISPLAY_DIMENSIONS[mode_index].width) / 2;
-    render_state = (FtDisplayMenuRenderStatePartial *)(uint32_t)
+    render_state = (FtDisplayMenuRenderStatePartial *)
         FT_MAIN_RENDER_STATE_ADDRESS;
     render_state->projection_scale_30 = 1.0;
     FT_SKIP_DISPLAY_MODE_PREPASS = 0;
@@ -96,7 +96,7 @@ void ft_gfx_initialize_menu_sound_and_warn_if_unavailable(void)
         warning_acknowledged = FT_SOUND_WARNING_ACKNOWLEDGED;
         if (warning_acknowledged == 0) {
             memset(
-                (void *)(uint32_t)g_gfx_software_framebuffer,
+                (void *)g_gfx_software_framebuffer,
                 0,
                 FT_MENU_FRAMEBUFFER_BYTE_COUNT);
 

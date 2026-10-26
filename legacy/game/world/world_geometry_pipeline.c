@@ -44,10 +44,15 @@ int32_t ft_track_load_srf_level_data(const char *file_name, FtSpatialObject *own
     state->list_a_allocation = (FtSpatialBoundItem **)(state->record_base + record_count);
     state->list_b_allocation = state->list_a_allocation + list_a_count;
 
-    /* Le fichier range des décalages dans ses champs de pointeur. */
+    /* Le fichier range des décalages dans ses champs de pointeur. Une liste vide garde un
+     * décalage sans objet, jamais lu : elle n'est pas relogée. */
     for (index = 0; index < state->column_count * state->row_count; ++index) {
-        FT_RELOCATE_POINTER(state->grid_allocation[index].lower_items, state->list_b_allocation);
-        FT_RELOCATE_POINTER(state->grid_allocation[index].upper_items, state->list_a_allocation);
+        if (state->grid_allocation[index].lower_count != 0) {
+            FT_RELOCATE_POINTER(state->grid_allocation[index].lower_items, state->list_b_allocation);
+        }
+        if (state->grid_allocation[index].upper_count != 0) {
+            FT_RELOCATE_POINTER(state->grid_allocation[index].upper_items, state->list_a_allocation);
+        }
     }
 
     for (index = 0; index < record_count; ++index) {

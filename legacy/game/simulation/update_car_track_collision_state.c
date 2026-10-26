@@ -398,48 +398,48 @@ FtSimTrackContact *ft_sim_find_track_surface_near_car(
     triangle_x = result->triangle_x;
     found = 0;
     triangle_y = result->triangle_y;
-    cars = (FtSimCar *)(uint32_t)g_car_state_base;
+    cars = (FtSimCar *)g_car_state_base;
     near_enough = 0;
     /* CMP/SBB tests the unsigned value against one: every nonzero value wins. */
     distance_limit = cars[car_index].is_on_upper_level != 0 ? 900 : 600;
 
-    renderer = (FtSimWorldViewState *)(uint32_t)g_world_renderer_state;
+    renderer = (FtSimWorldViewState *)g_world_renderer_state;
     renderer->is_look_at_target = 0;
-    cars = (FtSimCar *)(uint32_t)g_car_state_base;
-    renderer = (FtSimWorldViewState *)(uint32_t)g_world_renderer_state;
+    cars = (FtSimCar *)g_car_state_base;
+    renderer = (FtSimWorldViewState *)g_world_renderer_state;
     /* L'original copie le double de la voiture mot à mot. */
     renderer->position_x = cars[car_index].position_x;
-    cars = (FtSimCar *)(uint32_t)g_car_state_base;
-    renderer = (FtSimWorldViewState *)(uint32_t)g_world_renderer_state;
+    cars = (FtSimCar *)g_car_state_base;
+    renderer = (FtSimWorldViewState *)g_world_renderer_state;
     renderer->position_y = cars[car_index].position_y + 500.0;
-    cars = (FtSimCar *)(uint32_t)g_car_state_base;
-    renderer = (FtSimWorldViewState *)(uint32_t)g_world_renderer_state;
+    cars = (FtSimCar *)g_car_state_base;
+    renderer = (FtSimWorldViewState *)g_world_renderer_state;
     /* L'original copie le double de la voiture mot à mot. */
     renderer->position_z = cars[car_index].position_z;
-    renderer = (FtSimWorldViewState *)(uint32_t)g_world_renderer_state;
+    renderer = (FtSimWorldViewState *)g_world_renderer_state;
     renderer->pitch_tenth_deg = 850.0;
-    renderer = (FtSimWorldViewState *)(uint32_t)g_world_renderer_state;
+    renderer = (FtSimWorldViewState *)g_world_renderer_state;
     renderer->heading_tenth_deg = 0.0;
-    renderer = (FtSimWorldViewState *)(uint32_t)g_world_renderer_state;
+    renderer = (FtSimWorldViewState *)g_world_renderer_state;
     renderer->roll_tenth_deg = 0.0;
-    renderer = (FtSimWorldViewState *)(uint32_t)g_world_renderer_state;
+    renderer = (FtSimWorldViewState *)g_world_renderer_state;
     renderer->target_roll = 0;
-    auxiliary_cars = (FtSimCarCamera *)(uint32_t)
+    auxiliary_cars = (FtSimCarCamera *)
         g_sim_car_camera_base;
-    renderer = (FtSimWorldViewState *)(uint32_t)g_world_renderer_state;
+    renderer = (FtSimWorldViewState *)g_world_renderer_state;
     renderer->projection_scale_x = auxiliary_cars[car_index].projection_scale_x;
-    auxiliary_cars = (FtSimCarCamera *)(uint32_t)
+    auxiliary_cars = (FtSimCarCamera *)
         g_sim_car_camera_base;
-    renderer = (FtSimWorldViewState *)(uint32_t)g_world_renderer_state;
+    renderer = (FtSimWorldViewState *)g_world_renderer_state;
     renderer->projection_scale_y = auxiliary_cars[car_index].projection_scale_y;
-    auxiliary_cars = (FtSimCarCamera *)(uint32_t)
+    auxiliary_cars = (FtSimCarCamera *)
         g_sim_car_camera_base;
     edge_other = (int32_t)auxiliary_cars[car_index].depth_bias;
-    renderer = (FtSimWorldViewState *)(uint32_t)g_world_renderer_state;
+    renderer = (FtSimWorldViewState *)g_world_renderer_state;
     renderer->depth_bias = edge_other;
 
     ft_scene_collect_nearby_world_spatial_objects();
-    renderer = (FtSimWorldViewState *)(uint32_t)g_world_renderer_state;
+    renderer = (FtSimWorldViewState *)g_world_renderer_state;
     /* The pool pointer is read only once the loop is known to run. */
     nearby_count = &renderer->nearby_count;
     object_index = 0;

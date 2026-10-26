@@ -259,7 +259,7 @@ int32_t ft_app_update_observed_car_selection(void);
 void ft_app_apply_framebuffer_warp_blend(int32_t amount);
 void ft_app_render_pause_menu_overlay(void);
 void ft_app_render_confirmation_prompt_overlay(void);
-int32_t ft_app_update_race_results_presentation(void);
+void ft_app_update_race_results_presentation(void);
 void __cdecl ft_app_render_race_results_screen(void);
 void ft_app_draw_car_coordinate_debug_overlay(void);
 void ft_app_render_race_hud_status(int32_t car_index, void *effect_context);

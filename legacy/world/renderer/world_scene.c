@@ -195,6 +195,13 @@ static int32_t s_depth21_average_depth;
 static int32_t s_view_cache_clip_max_x;
 /* Origine : 0x0050DD6C g_FtRasterizerFlagByOffset50DD6C. */
 static int32_t s_command_list_remaining;
+
+/* Genre de la commande suivante (11 mots plus loin), 0 s'il n'en reste pas : l'original lisait
+ * cet octet avant de compter les commandes restantes, au-delà du bloc après la dernière. */
+static int32_t next_command_tag(const int32_t *command)
+{
+    return s_command_list_remaining > 1 ? *((const unsigned char *)command + 44) : 0;
+}
 /* Origine : 0x0050DD70 g_FtObservedAbsoluteData_0050DD70+0x0. */
 static int32_t s_texel17_screen_area;
 /* Origine : 0x0050DD74 g_FtObservedAbsoluteData_0050DD70+0x4. */
@@ -1703,15 +1710,13 @@ void ft_scene_load_or_build_palette_conversion_table(void *unused_workspace, con
             palette_index = 0;
             best_distance = 2130706432;
             do {
-                /* Biased address expressions preserve the original SIB encodings.
-                 * Direct palette[offset] reads add a byte under MSVC 4.2. */
-                component_difference = red - (int32_t)((const unsigned char *)(uintptr_t)(palette_byte_index + 1))[(uint32_t)palette - 1];
+                component_difference = red - (int32_t)palette[palette_byte_index];
                 distance = component_difference * component_difference;
                 if (distance < best_distance) {
-                    component_difference = green - (int32_t)((const unsigned char *)(uintptr_t)(palette_byte_index + 1))[(uint32_t)palette];
+                    component_difference = green - (int32_t)palette[palette_byte_index + 1];
                     distance += component_difference * component_difference;
                     if (distance < best_distance) {
-                        component_difference = blue - (int32_t)((const unsigned char *)(uintptr_t)(palette_byte_index + 2))[(uint32_t)palette];
+                        component_difference = blue - (int32_t)palette[palette_byte_index + 2];
                         distance += component_difference * component_difference;
                         if (distance < best_distance) {
                             best_distance = distance;
@@ -2277,7 +2282,7 @@ int32_t ft_scene_update_orientation_angles(void)
     int32_t dz;
     float horizontal;
 
-    state = (FtOrientationState *)(uint32_t)g_world_renderer_state;
+    state = (FtOrientationState *)g_world_renderer_state;
 
     delta_x = (double)state->target_x - state->position_x;
     dx = (int32_t)delta_x;
@@ -3922,7 +3927,7 @@ clip_triangle:
             s_depth17_first_offset = first;
             if (g_raster_clip_max_y_fixed >= y) goto accepted;
 rejected:
-            tag = *((unsigned char *)command + 44);
+            tag = next_command_tag(command);
             command += 11;
             g_render_current_command_cursor = (int32_t *)command;
             --s_command_list_remaining;
@@ -4064,7 +4069,7 @@ accepted:
             node->next = heads[x];
             heads[x] = node;
         }
-        tag = *((unsigned char *)command + 44);
+        tag = next_command_tag(command);
         command += 11;
         g_render_current_command_cursor = (int32_t *)command;
         --s_command_list_remaining;
@@ -4205,7 +4210,7 @@ void __cdecl ft_scene_emit_triangle_command_bucket_payloads(void)
                     }
                 }
 
-                tag = *((unsigned char *)command + 44);
+                tag = next_command_tag(command);
                 --s_command_list_remaining;
                 command += 11;
                 g_render_current_command_cursor = (int32_t *)command;
@@ -4276,7 +4281,7 @@ void __cdecl ft_scene_emit_triangle_command_bucket_payloads(void)
             node->next = heads[depth];
             heads[depth] = node;
         }
-        tag = *((unsigned char *)command + 44);
+        tag = next_command_tag(command);
         command += 11;
         --s_command_list_remaining;
         g_render_current_command_cursor = (int32_t *)command;
@@ -4368,7 +4373,7 @@ clip_triangle:
             s_detail17_first_offset = first;
             if (g_raster_clip_max_y_fixed >= extent) goto accepted;
 rejected:
-            tag = *((unsigned char *)command + 44);
+            tag = next_command_tag(command);
             command += 11;
             --s_command_list_remaining;
             g_render_current_command_cursor = (int32_t *)command;
@@ -4455,7 +4460,7 @@ accepted:
             node->next = heads[depth];
             heads[depth] = node;
         }
-        tag = *((unsigned char *)command + 44);
+        tag = next_command_tag(command);
         --s_command_list_remaining;
         command += 11;
         g_render_current_command_cursor = (int32_t *)command;
@@ -5071,7 +5076,7 @@ clip_triangle:
             s_depth21_first_offset = first;
             if (g_raster_clip_max_y_fixed >= x) goto accepted;
 rejected:
-            tag = *((unsigned char *)command + 44);
+            tag = next_command_tag(command);
             command += 11;
             g_render_current_command_cursor = (int32_t *)command;
             if (tag != 21 || s_command_list_remaining < 3) return;
@@ -5215,7 +5220,7 @@ simple_payload:
             heads[x] = g_render_bucket_node_allocation_cursor;
             g_render_bucket_node_allocation_cursor = next_node;
         }
-        tag = *((unsigned char *)command + 44);
+        tag = next_command_tag(command);
         command += 11;
         g_render_current_command_cursor = (int32_t *)command;
         if (tag != 21 || s_command_list_remaining < 3) return;
@@ -5359,7 +5364,7 @@ clip_triangle:
             s_texel17_first_offset = first;
             if (g_raster_clip_max_y_fixed >= x) goto accepted;
 rejected:
-            tag = *((unsigned char *)command + 44);
+            tag = next_command_tag(command);
             command += 11;
             g_render_current_command_cursor = (int32_t *)command;
             --s_command_list_remaining;
@@ -5467,7 +5472,7 @@ accepted:
             heads[bucket] = g_render_bucket_node_allocation_cursor;
             g_render_bucket_node_allocation_cursor = next_node;
         }
-        tag = *((unsigned char *)command + 44);
+        tag = next_command_tag(command);
         command += 11;
         g_render_current_command_cursor = (int32_t *)command;
         --s_command_list_remaining;
@@ -5564,7 +5569,7 @@ clip_triangle:
             s_texel_depth17_first_offset = first;
             if (g_raster_clip_max_y_fixed >= y) goto accepted;
 rejected:
-            tag = *((unsigned char *)command + 44);
+            tag = next_command_tag(command);
             command += 11;
             g_render_current_command_cursor = (int32_t *)command;
             --s_command_list_remaining;
@@ -5736,7 +5741,7 @@ accepted:
             heads[x] = g_render_bucket_node_allocation_cursor;
             g_render_bucket_node_allocation_cursor = next_node;
         }
-        tag = *((unsigned char *)command + 44);
+        tag = next_command_tag(command);
         command += 11;
         g_render_current_command_cursor = (int32_t *)command;
         --s_command_list_remaining;
@@ -5833,7 +5838,7 @@ clip_triangle:
             s_texel_depth21_first_offset = first;
             if (g_raster_clip_max_y_fixed >= y) goto accepted;
 rejected:
-            tag = *((unsigned char *)command + 44);
+            tag = next_command_tag(command);
             command += 11;
             g_render_current_command_cursor = (int32_t *)command;
             --s_command_list_remaining;
@@ -6007,7 +6012,7 @@ accepted:
             heads[x] = g_render_bucket_node_allocation_cursor;
             g_render_bucket_node_allocation_cursor = next_node;
         }
-        tag = *((unsigned char *)command + 44);
+        tag = next_command_tag(command);
         command += 11;
         g_render_current_command_cursor = (int32_t *)command;
         --s_command_list_remaining;

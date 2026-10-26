@@ -33,7 +33,6 @@ void ft_app_initialize_menu_canada_scene_resources(void)
     uint32_t *fill;
     int32_t fill_count;
     int32_t text_width;
-    int32_t size;
     FtWorldRendererState *view;
     int32_t index;
 

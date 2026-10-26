@@ -6,16 +6,16 @@
 #include "platform/ft_window.h"
 #include "render/ft_render.h"
 
-/* The WinMain file defines the DirectX GUIDs (INITGUID): the original keeps
+/* The WinMain file defined the DirectX GUIDs (INITGUID): the original keeps
  * them in this object's constants, 0x004793D8-0x00479567, right after those
  * of the preceding file (cubic_interpolation_segments, 0x004793C8), in
  * header order: ddraw.h, dinput.h (both removed, steps 5 and 6), then the game's DirectPlay application
  * GUID, which WinMain uses. */
-#include <initguid.h>
 
 /* Origine : 0x00479558 g_net_direct_play_application_guid. */
-DEFINE_GUID(g_net_direct_play_application_guid,
-    0x1D29FDA4, 0x955E, 0x11D0, 0x98, 0x33, 0x00, 0x40, 0x05, 0x23, 0xDF, 0xFD);
+/* GUID {1D29FDA4-955E-11D0-9833-00400523DFFD}, dans l'ordre de ses octets en mémoire. */
+const FtNetApplicationId g_net_direct_play_application_guid = {{
+    0xA4, 0xFD, 0x29, 0x1D, 0x5E, 0x95, 0xD0, 0x11, 0x98, 0x33, 0x00, 0x40, 0x05, 0x23, 0xDF, 0xFD}};
 
 /* Origine : 0x00411FE0 WinMain. */
 /*

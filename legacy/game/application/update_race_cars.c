@@ -119,7 +119,7 @@ void ft_app_update_race_cars(double delta)
                             ft_sim_update_car_vertical_transition(car_index);
                         }
                     } else {
-                        ft_sim_update_car_planar_motion(body, FT_L(car, 0x270), collision_scale);
+                        ft_sim_update_car_planar_motion((FtSimCarBody *)body, FT_L(car, 0x270), collision_scale);
                         ft_app_emit_car_recovery_sound_and_particles(car_index);
                         if (g_race_network_mode != 2) {
                             ft_sim_update_car_planar_response(car_index);
@@ -271,7 +271,7 @@ void ft_app_update_race_cars(double delta)
                     car = FT_CAR_BASE + car_offset;
                     if (fabs(FT_D(car, 0) - FT_D(car, 0x4834)) > 150.0 ||
                             fabs(FT_D(car, 0x10) - FT_D(car, 0x483c)) > 150.0) {
-                        transient_value = ft_sim_collect_nearby_track_collision_geometry((int32_t)(car + 0x9b0),
+                        transient_value = ft_sim_collect_nearby_track_collision_geometry(g_car_state_base[car_index].nearby_border_edges,
                                                         (int32_t)FT_D(car, 0),
                                                         (int32_t)FT_D(car, 8),
                                                         (int32_t)FT_D(car, 0x10),

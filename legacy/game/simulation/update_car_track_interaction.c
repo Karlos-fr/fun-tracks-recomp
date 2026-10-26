@@ -56,35 +56,27 @@ double g_sim_vehicle_tuning_table[(10 + 1) * 9] = {
 uint8_t *g_sim_ignition_bitmap_font_data;
 
 /* Origine : 0x004132C0 AverageIndexedTripletValueWithBias. */
-/* Parameters: context selects the owner and three indices; the other
- * two ABI arguments are unused. Returns their signed sum divided by -3,
- * then increased by the owner bias. */
+/* Parameters: hit gives the world object and its triangle (kind word, then
+ * three vertex indices); the other two ABI arguments are unused. Returns the
+ * sum of the three vertex heights divided by -3, plus the object height. */
 int32_t ft_sim_average_indexed_triplet_value_with_bias(
-    const FtIndexedTripletContext *context,
-    uint32_t unused_1,
-    uint32_t unused_2)
+    const FtSpatialHit *hit,
+    int32_t unused_1,
+    int32_t unused_2)
 {
-    const FtIndexedTripletOwner *owner;
-    const FtTripletIndices *indices;
-    const FtIndexedTripletValue *values;
-    int32_t first;
-    int32_t second;
-    int32_t third;
+    /* La recherche ne connaît que le début de l'objet ; c'est un objet spatial du monde. */
+    const FtSpatialObject *object = (const FtSpatialObject *)hit->owner;
+    const FtWorldMesh *mesh = object->mesh_04;
+    const int32_t *triangle = hit->triplet;
+    int32_t sum;
 
     (void)unused_1;
     (void)unused_2;
 
-    /* Initialize the value base before the indices to preserve registers. */
-    owner = context->owner_00;
-    /* Après les deux compteurs du maillage. */
-    values = (const FtIndexedTripletValue *)(owner->values_04 + 2);
-    indices = context->indices_04;
-    first = values[indices->indices_04_0c[0]].value_04;
-    second = values[indices->indices_04_0c[1]].value_04;
-    first += second;
-    third = values[indices->indices_04_0c[2]].value_04;
-    first += third;
-    return first / -3 + owner->bias_10;
+    sum = mesh->vertices[triangle[1]][1];
+    sum += mesh->vertices[triangle[2]][1];
+    sum += mesh->vertices[triangle[3]][1];
+    return sum / -3 + object->coord_10;
 }
 
 /* Origine : 0x00413310 DrawBitmapFontTextTo8BitSurface. */
@@ -238,6 +230,7 @@ void ft_sim_update_car_track_interaction(char car_index)
     int32_t selected_delta;
     int32_t target_entry;
     double weight;
+    double surface_weight;
     int32_t segment_count;
     double curve_factor;
     double heading_step;
@@ -536,8 +529,13 @@ crossing_found:
     if (g_sim_track_segment_count <= target_entry) {
         target_entry -= g_sim_track_segment_count;
     }
-    weight = (8.0 - g_car_motion_slot_weights[
-        road_detail->surface_code]) * 0.125;
+    /* Hors des 30 poids, l'original lit les tables qui les suivent (ft_app_read_car_table_block). */
+    if (road_detail->surface_code >= 0 && road_detail->surface_code < 30) {
+        surface_weight = g_car_motion_slot_weights[road_detail->surface_code];
+    } else {
+        ft_app_read_car_table_block(road_detail->surface_code * 8, &surface_weight, sizeof(surface_weight));
+    }
+    weight = (8.0 - surface_weight) * 0.125;
     if (weight < 0.0) {
         weight = 0.0;
     }

@@ -932,6 +932,42 @@ FtImageRect g_race_panel_layout_s[36] = {
     { 21, 79, 10, 10 }, { 31, 79, 10, 10 }, { 21, 89, 10, 29 }, { 0, 87, 7, 9 },
     { 0, 0, 1, 1 }, { 123, 139, 104, 33 }, { 0, 0, 14, 14 }, { 127, 0, 20, 18 }
 };
+
+/*
+ * Dans l'exe d'origine, les poids de surface, la configuration des effets, les valeurs de son et
+ * les rectangles S_PAN se suivent (0x004972B0 à 0x00497717). Deux lecteurs du jeu sortent de leur
+ * table et lisent la voisine : les poids pour un code de surface de 30 ou plus (79 et 90 sur Lost
+ * Ruins), les valeurs de son pour un code négatif. Cette fonction recopie ces octets d'après
+ * leur décalage depuis 0x004972B0, sans dépendre de la place des tables en mémoire ; hors de ce
+ * bloc, elle rend des zéros.
+ */
+void ft_app_read_car_table_block(int32_t offset, void *out, size_t size)
+{
+    const struct FtCarTablePart {
+        const void *data;
+        size_t size;
+    } tables[] = {
+        { g_car_motion_slot_weights, sizeof(g_car_motion_slot_weights) },
+        { g_car_effect_state_configuration, sizeof(g_car_effect_state_configuration) },
+        { g_car_sound_route_values, sizeof(g_car_sound_route_values) },
+        { g_race_panel_layout_s, sizeof(g_race_panel_layout_s) },
+    };
+    uint8_t *destination = (uint8_t *)out;
+    size_t table_start = 0;
+    size_t index;
+    size_t byte;
+
+    memset(out, 0, size);
+    for (index = 0; index < sizeof(tables) / sizeof(tables[0]); ++index) {
+        for (byte = 0; byte < size; ++byte) {
+            int64_t position = (int64_t)offset + (int64_t)byte - (int64_t)table_start;
+            if (position >= 0 && position < (int64_t)tables[index].size) {
+                destination[byte] = ((const uint8_t *)tables[index].data)[position];
+            }
+        }
+        table_start += tables[index].size;
+    }
+}
 /* Origine : 0x00497718 g_FtObservedAbsoluteData_00497718. */
 /** Rectangles du tableau de bord N_PAN (configuration de rendu 1). */
 FtImageRect g_race_panel_layout_n[36] = {
@@ -1236,7 +1272,7 @@ int32_t ft_app_run_game_frame(void)
     int32_t frontend_result, placement_index, offset, index;
     int32_t remaining, now;
     unsigned char *car_cursor;
-    unsigned char *motion;
+    FtAnimatedObjectTransform *name_object;
     double frame_delta;
     char text[100];
     int32_t row, column;
@@ -1260,8 +1296,9 @@ int32_t ft_app_run_game_frame(void)
             g_game_is_frontend_running = 0;
         }
     } else {
-        /* Original reads this uninitialized shared buffer slot in this path. */
-        frontend_result = *(int32_t *)(void *)text;
+        /* L'original lit ici un mot non initialisé de la pile ; sans effet, la fermeture du menu
+         * ayant toujours traité le résultat lors de l'image qui l'a produit. */
+        frontend_result = 0;
     }
     if (g_game_is_frontend_done == 1 && ft_gfx_shutdown_game_runtime_resources() != 0) {
         if (frontend_result == 2) {
@@ -1379,8 +1416,8 @@ int32_t ft_app_run_game_frame(void)
                     } else {
                         FT_CAR_DOUBLE(g_app_active_race_participant_index,0x118) = 0.0;
                         if (FT_PARTICIPANT_LONG(g_app_active_race_participant_index,4) == 2 && g_app_active_race_participant_index != 0) {
-                            motion = ((unsigned char *)(uintptr_t)(g_race_car_name_objects))+g_app_active_race_participant_index*32;
-                            if (*(int32_t *)(void *)(motion+28) == 1 && ft_scene_remove_world_spatial_object(motion) != 0)
+                            name_object = &g_race_car_name_objects[g_app_active_race_participant_index];
+                            if (name_object->movement_mode == 1 && ft_scene_remove_world_spatial_object(name_object) != 0)
                                 ft_diag_debug_log("FEL VID LI_HIDEOBJECT HANDLE CAR NAME\n");
                         }
                     }
@@ -1622,16 +1659,13 @@ int ft_app_shutdown_game_lifecycle(void)
  */
 int ft_app_initialize_game_core(void)
 {
-    int command[8];
+    FtSpriteDescriptor sprite;
     FtFsFile *file_handle;
     int column;
     int row_offset;
     int row;
     int index;
-    int *target_descriptor;
-    int descriptor_value;
     int source_offset;
-    int descriptor_height;
     uint8_t *lookup_address;
 
     file_handle = ft_fs_open_read("LEVELS\\JAPAN\\JAPAN.COL");
@@ -1686,7 +1720,7 @@ int ft_app_initialize_game_core(void)
     for (index = 0; index < 192; ++index) {
         ((int *)g_graphics_backend_config_block)[index] = 0;
     }
-    ft_render_upload_graphics_palette((uint32_t)g_graphics_backend_config_block);
+    ft_render_upload_graphics_palette(g_graphics_backend_config_block);
 
     (*(int *)&g_frame_width) = 320;
     g_frame_height = 200;
@@ -1703,25 +1737,24 @@ int ft_app_initialize_game_core(void)
 
     for (index = 0; index < 4; ++index) {
         /* Coin n : n hauteurs sous la première image ; 256 octets par ligne. */
-        command[1] = g_race_render_target_descriptor->width;
-        command[2] = g_race_render_target_descriptor->height;
-        command[5] = 256;
-        command[6] = 0;
-        command[7] = 0;
+        sprite.width = g_race_render_target_descriptor->width;
+        sprite.height = g_race_render_target_descriptor->height;
+        sprite.pitch = 256;
+        sprite.origin_x = 0;
+        sprite.origin_y = 0;
         source_offset = ((g_race_render_target_descriptor->height * index + g_race_render_target_descriptor->y) << 8) +
                         g_race_render_target_descriptor->x;
-        /* Mot de commande du rastériseur logiciel : adresse sur 32 bits (32 bits seulement). */
-        command[4] = (int32_t)(uintptr_t)(g_app_system_graphics_data + source_offset + 846);
-        g_app_shutdown_renderer_handles[index] = ft_render_manage_software_resource_handle((void *)command, 0);
+        sprite.pixels = g_app_system_graphics_data + source_offset + 846;
+        g_app_shutdown_renderer_handles[index] = ft_render_manage_software_resource_handle(&sprite, 0);
     }
 
-    command[1] = 61;
-    command[2] = 58;
-    command[5] = 256;
-    command[6] = 0;
-    command[7] = 0;
-    command[4] = g_app_system_graphics_data + 49639;
-    g_app_additional_shutdown_renderer_handle = ft_render_manage_software_resource_handle((void *)command, 0);
+    sprite.width = 61;
+    sprite.height = 58;
+    sprite.pitch = 256;
+    sprite.origin_x = 0;
+    sprite.origin_y = 0;
+    sprite.pixels = g_app_system_graphics_data + 49639;
+    g_app_additional_shutdown_renderer_handle = ft_render_manage_software_resource_handle(&sprite, 0);
 
     ft_gfx_load_menu_background_data();
     ft_app_initialize_800x405_byte_band_lookup();

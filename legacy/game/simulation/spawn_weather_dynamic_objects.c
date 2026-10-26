@@ -105,10 +105,7 @@ void ft_sim_spawn_weather_dynamic_objects(void)
             } while (emit_count != 0);
         }
     }
-    /* Fixed X is finished. Reuse its x86 address-sized slot for the fresh
-     * counter address: this keeps the original LEA of the field itself. */
-    command_x = (int32_t)&FT_SPAWN_WEATHER_DYNAMIC_OBJECTS_ACTIVE_CAR->weather_effect_frames;
-    if (*(int32_t *)command_x > 0) {
-        --*(int32_t *)command_x;
+    if (FT_SPAWN_WEATHER_DYNAMIC_OBJECTS_ACTIVE_CAR->weather_effect_frames > 0) {
+        --FT_SPAWN_WEATHER_DYNAMIC_OBJECTS_ACTIVE_CAR->weather_effect_frames;
     }
 }

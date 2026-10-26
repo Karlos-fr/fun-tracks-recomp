@@ -21,23 +21,6 @@
 #include "application/menu_object_records.h"
 extern FtMenuObjectRecord *g_menu_language_pages[6][FT_MENU_PAGE_COUNT];
 
-#ifndef FUNTRACKS_FT_FIXED_SCREEN_POSITION_PARTIAL_DEFINED
-#define FUNTRACKS_FT_FIXED_SCREEN_POSITION_PARTIAL_DEFINED
-typedef struct FtFixedScreenPositionPartial {
-    int32_t x_00;
-    int32_t y_04;
-    int32_t reserved_08;  /* Jamais écrit par les appels du menu. */
-} FtFixedScreenPositionPartial;
-#endif
-
-#ifndef FUNTRACKS_FT_SOFTWARE_RENDER_TRANSFORM_DEFINED
-#define FUNTRACKS_FT_SOFTWARE_RENDER_TRANSFORM_DEFINED
-typedef struct FtSoftwareRenderTransform {
-    float scale_00;
-    float angle_04;
-} FtSoftwareRenderTransform;
-#endif
-
 
 
 /* Phase-local typed views refer to the same existing storage. They introduce
