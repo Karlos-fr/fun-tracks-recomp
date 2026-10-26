@@ -1,8 +1,10 @@
-/* Audit 2026-10-17: reconstructed bodies 0x0040FF20-0x00411CF2 inclusive; 1 physical run(s).
- * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
-/* Functional grouping; original object boundary remains unproven. */
-/* Compiled as C++ for operator new and delete (0x004695E0, 0x004695F0,
- * called by the original routines); every name keeps C linkage. */
+/**
+ * @file script_player_runtime.cpp
+ * @brief Lecteur de séquences des menus : blocs LI, commandes de rendu, état des menus et
+ * placements (0x0040FF20-0x00411CF2).
+ */
+/* Compilé en C++ pour les opérateurs new et delete (0x004695E0, 0x004695F0, appelés par les
+ * routines d'origine) ; tous les noms gardent l'édition de liens C. */
 extern "C" {
 #include "platform/engine/memory_resource_management.h"
 #include "game/audio/sound_runtime.h"
@@ -139,8 +141,8 @@ void ft_app_build_li00_record_table(FtLiChunkHeader *chunk)
         return;
     }
 
-    /* Each li00 chunk takes the li01 chunk that precedes it. The table
-     * address is read again for each field, as in the original. */
+    /* Chaque bloc LI00 prend le bloc LI01 qui le précède. L'adresse de la table est relue pour
+     * chaque champ, comme dans l'original. */
     record_count = 0;
     do {
         switch (ft_li_chunk_tag(current)) {
@@ -277,9 +279,6 @@ int32_t ft_app_load_li03_record_table(
 
 
 /* Origine : 0x00410380 BuildSoftwareRenderCommandStreamByIndex. */
-/* Decode LI00 command bytes into an address list and expanded records.
- * The reserved output words are intentionally untouched. Source indices are
- * signed shorts; repeat counts, opcodes and selectors are unsigned bytes. */
 void **ft_app_build_software_render_command_stream_by_index(int32_t command_index)
 {
     FtRenderCommandSourceRecord *record;
@@ -1184,10 +1183,7 @@ int32_t ft_app_build_renderer_entry_resource(
     return 1;
 }
 
-/* Data of this object in original address order, moved from the
- * reconstruction scaffolding (original .data layout). */
 
-/* Menu labels of the main menu object, named by the key name table. */
 
 /* Origine : 0x00492AF0 g_FtKeyboardKeyNameStorage. */
 uint8_t g_keyboard_key_name_storage[1720] = {

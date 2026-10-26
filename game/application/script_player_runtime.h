@@ -1,7 +1,10 @@
+/**
+ * @file script_player_runtime.h
+ * @brief Lecteur de séquences des menus : lecture des blocs LI, commandes de rendu et état des menus.
+ */
 #ifndef FUNTRACKS_SCRIPT_PLAYER_RUNTIME_H
 #define FUNTRACKS_SCRIPT_PLAYER_RUNTIME_H
 
-/* Script player: LI chunk loading, renderer menu state and placements. */
 
 #include "game/base_types.h"
 #include "game/application/menu_object_records.h"
@@ -30,7 +33,6 @@
 #define FT_LI02_CHUNK 0x3230696Cu
 #define FT_LI03_CHUNK 0x3330696Cu
 
-/* ---- Types ---------------------------------------------------------- */
 
 /* Bloc LI du script (identifiant, taille, contenu) : lu par game/ui/li_chunk.h, jamais posé
  * comme une structure. */
@@ -93,38 +95,54 @@ typedef struct FtLi03Record {
 
 
 
-/** ---- Globals -------------------------------------------------------- */
 
 
 
 
 extern uint8_t *g_keyboard_scan_code_names[256];
+/** Caractère de chaque code de touche du clavier (255 : aucun), pour la
+ *  saisie des noms. */
 extern unsigned char g_keyboard_scan_code_to_character[84];
+/** Noms des touches affichés dans les menus de commandes, 8 octets chacun. */
 extern uint8_t g_keyboard_key_name_storage[1720]; /* 0x00492AF0 */
 
 
 
-/* ---- External routines ---------------------------------------------- */
 
-/* Operator new / delete of the original C++ runtime (0x004695E0/0x004695F0). */
 
-/* ---- Routines of this unit ------------------------------------------ */
 
+/** Lit les blocs LI d'une séquence (commandes LI00, LI01,
+ *  enregistrements LI02 et LI03) et prépare le lecteur de
+ *  séquences ; les tables donnent les images et valeurs
+ *  désignées par indice. */
 int32_t ft_app_initialize_script_player_from_li_chunks(
     FtLiChunkHeader *first_chunk,
     uint8_t *const *primary_lookup_table,
     uint8_t *const *secondary_lookup_values);
+/** Construit la table des commandes LI00, chacune avec le bloc LI01 qui la
+ *  précède. */
 void ft_app_build_li00_record_table(FtLiChunkHeader *chunk);
+/** Retient la plus grande taille de bloc LI00 multipliée par 6
+ *  (taille de la réserve des commandes décodées). */
 void ft_app_update_maximum_sixfold_li00_chunk_size(const FtLiChunkHeader *chunk);
+/** Retient la plus grande taille de bloc multipliée par 2. */
 void ft_app_update_maximum_doubled_chunk_size(const FtLiChunkHeader *chunk);
+/** Lit les enregistrements LI02 d'un bloc ; leurs indices d'image passent par
+ *  lookup_table. */
 int32_t ft_app_load_li02_record_table(
     const FtLiChunkHeader *chunk,
     uint8_t *const *lookup_table);
+/** Lit les enregistrements LI03 d'un bloc ; leurs indices passent par les deux
+ *  tables. */
 int32_t ft_app_load_li03_record_table(
     const FtLiChunkHeader *chunk,
     uint8_t *const *primary_lookup_table,
     uint8_t *const *secondary_lookup_table);
+/** Décode les octets de commande LI00 numéro
+ *  command_index en liste de commandes de rendu
+ *  logiciel et rend la liste de leurs adresses. */
 void **ft_app_build_software_render_command_stream_by_index(int32_t command_index);
+/** Libère l'arène mémoire du lecteur de séquences. */
 int32_t ft_app_release_script_player_memory_arena(void);
 /** Ouvre le menu sur sa page racine (g_menu_root_page), sans image d'entrée. */
 int32_t ft_app_initialize_renderer_interaction_state(void);
@@ -140,7 +158,9 @@ int ft_app_advance_script_player_frame(void);
  * Retourne 1.
  */
 int32_t ft_app_submit_script_player_render_placements(void);
+/** Libère les 50 paires de ressources de rendu des menus. */
 int32_t ft_app_release_renderer_resource_pair_table(void);
+/** Bloque les commandes des menus pendant value unités de temps. Rend 1. */
 int32_t ft_app_set_menu_input_lock_time(int32_t value);
 /**
  * Traite les touches enfoncées (256 codes) : saisie d'un nom ou d'une touche dans le champ de
@@ -150,8 +170,13 @@ int32_t ft_app_set_menu_input_lock_time(int32_t value);
 void ft_app_update_and_render_script_player(void);
 /** Copie de l'état du menu lue par les routines des pages (g_menu_snapshot_*). */
 void ft_app_snapshot_renderer_state(void);
+/** Efface l'état de la touche state_index ; rend 1 si elle était
+ *  enfoncée, sinon 0. */
 uint8_t ft_app_clear_input_state_byte_if_set(int16_t state_index);
+/** Temps écoulé depuis l'appel précédent, en unités de jeu
+ *  (millisecondes × 0,036). */
 double ft_app_read_renderer_frame_delta(void);
+/** Traite la file des sons si elle est active. */
 int32_t ft_app_process_sound_queue_if_enabled(void);
 /**
  * Change de page : direction 1 suit la transition des choix faits (ou appelle son rappel, cible
@@ -162,6 +187,7 @@ int32_t ft_app_move_renderer_selection(int16_t direction);
 /** Dessine un libellé : son image (déjà préparée dans resource), puis son texte. */
 void ft_app_submit_render_placement_record(const FtMenuTextElement *element,
                                            const FtSoftwareRendererResourceHandle *resource);
+/** Dessine une ressource de rendu à la position (x, y) en pixels. */
 int32_t ft_app_draw_page_resource_at_pixel_position(
     const FtSoftwareRendererResourceHandle *resource,
     int32_t x,

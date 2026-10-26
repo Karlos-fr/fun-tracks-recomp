@@ -1,5 +1,8 @@
-/* Audit 2026-10-17: reconstructed bodies 0x00419A80-0x0041B344 inclusive; 1 physical run(s).
- * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
+/**
+ * @file session_asset_loading.c
+ * @brief Chargement des données de la course : placements, maillages, textures, polices et images de
+ * l'interface (0x00419A80-0x0041B344).
+ */
 #include "game/io/le_reader.h"
 #include "game/application/session_asset_loading.h"
 #include "game/simulation/car.h"
@@ -213,13 +216,6 @@ extern char *strcat(char *destination, const char *source);
 #define FT_LEVEL_TEXTURE_ALIGNED_SIZE (*(uint32_t *)&g_race_level_texture_size)
 
 /* Origine : 0x00419D00 LoadTextureData. */
-/*
- * Loads the active level texture pack, car textures and shared general texture
- * packs into one aligned allocation, then stores the adjusted texture pointers.
- *
- * Parameters: none.
- * Returns: nothing.
- */
 void ft_app_load_texture_data(void)
 {
     FtTextureLoadWorkspace workspace;
@@ -457,9 +453,7 @@ void ft_app_load_texture_data(void)
 }
 
 
-/* Preserve the prototype visible before the later loaders in the original unit. */
 
-/* Source: src/application/font_assets_loading.c */
 
 
 
@@ -630,8 +624,6 @@ void ft_app_load_ui_picture_assets(void)
 }
 
 
-/* Owned storage retained from the integrated routine sources.
- * This functional ownership does not establish the original object boundary. */
 
 /* Origine : 0x00525E60 g_FtLevelMeshData. */
 uint8_t *g_level_mesh_data;
@@ -666,8 +658,6 @@ uint8_t *g_app_h_signs_pic_data;
 /* Origine : 0x0058A43C g_FtPokalPicData. */
 uint8_t *g_app_pokal_pic_data;
 
-/* Data of this object in original address order, moved from the
- * reconstruction scaffolding (original .data layout). */
 
 
 
