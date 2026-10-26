@@ -177,6 +177,7 @@ void ft_app_render_pause_menu_overlay(void);
 void ft_app_render_confirmation_prompt_overlay(void);
 void ft_app_update_race_results_presentation(void);
 void __cdecl ft_app_render_race_results_screen(void);
+/** car coordinate debug overlay. */
 void ft_app_draw_car_coordinate_debug_overlay(void);
 void ft_app_render_race_hud_status(int32_t car_index, void *effect_context);
 char *ft_app_format_race_time(double elapsed_seconds);

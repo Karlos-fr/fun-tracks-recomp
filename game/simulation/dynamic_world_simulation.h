@@ -22,7 +22,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* segment intersection views. */
+/** segment intersection views. */
 
 extern const double g_sim_segment_degenerate_offset;
 

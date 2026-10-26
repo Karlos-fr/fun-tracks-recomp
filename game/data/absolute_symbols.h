@@ -28,12 +28,12 @@ typedef struct FtDebugLogSwitches {
     unsigned char file_output;
 } FtDebugLogSwitches;
 #endif
-extern uint8_t g_render_lookup_span_carry; /* 0x004BAD58, proven_role_not_named */
-extern uint32_t g_render_lookup_span_step; /* 0x004BAD5C, proven_role_not_named */
-extern uint8_t *g_render_lookup_span_source; /* 0x004BAD60, proven_role_not_named */
-extern uint8_t *g_render_lookup_span_table; /* 0x004BAD64, proven_role_not_named */
-extern uint8_t g_render_sample_span_carry; /* 0x004BAEF4, proven_role_not_named */
-extern uint32_t g_render_sample_span_step; /* 0x004BAEF8, proven_role_not_named */
+extern uint8_t g_render_lookup_span_carry; /** 0x004BAD58, proven_role_not_named */
+extern uint32_t g_render_lookup_span_step; /** 0x004BAD5C, proven_role_not_named */
+extern uint8_t *g_render_lookup_span_source; /** 0x004BAD60, proven_role_not_named */
+extern uint8_t *g_render_lookup_span_table; /** 0x004BAD64, proven_role_not_named */
+extern uint8_t g_render_sample_span_carry; /** 0x004BAEF4, proven_role_not_named */
+extern uint32_t g_render_sample_span_step; /** 0x004BAEF8, proven_role_not_named */
 extern uint8_t *g_render_sample_span_source; /* 0x004BAEFC, proven_role_not_named */
 
 #endif /* FUNTRACKS_ABSOLUTE_SYMBOLS_H */

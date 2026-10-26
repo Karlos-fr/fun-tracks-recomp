@@ -39,6 +39,7 @@ int32_t ft_platform_clear_surface(FtGraphicsSurfaceRecord *record);
 /** Affiche le tampon arrière record. Renvoie 1, ou 0 si ce n'est pas un tampon arrière créé. */
 int32_t ft_platform_flip_surface(FtGraphicsSurfaceRecord *record);
 
+/** Palette de 256 couleurs RGB (768 octets). */
 int32_t ft_platform_upload_rgb_palette(const uint8_t *source_rgb);
 
 /** Les surfaces de DirectDraw pouvaient être perdues (changement d'application) ; l'image de

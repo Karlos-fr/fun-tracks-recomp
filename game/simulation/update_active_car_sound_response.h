@@ -3,6 +3,7 @@
 
 #include "game/simulation/car_simulation_runtime.h"
 
+/** active car sound response */
 extern void ft_sim_update_active_car_sound_response(void);
 
 #endif

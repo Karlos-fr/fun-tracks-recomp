@@ -224,6 +224,9 @@ typedef struct FtWorldObjectComponents {
 /** Maillage de chaque modèle de voiture. */
 extern FtWorldMesh *g_car_mesh_table[11];
 
+/** Requête de son remplie par ft_sound_start_positional_sound puis passée à
+ *  ft_audio_start_sound_voice. Bizarrerie d'origine : la requête lit un mot à +0x1C, après la fin
+ *  de ces 28 octets. */
 extern uint8_t g_audio_sound_request[28];
 extern uint8_t *g_frame_buffer;
 extern double g_frame_delta_time;
@@ -242,6 +245,7 @@ extern int32_t g_gfx_is_sound_queue_enabled;
 extern uint8_t *g_gfx_software_framebuffer;
 extern char g_graphics_error_buffer_anchor[256];
 extern uint8_t *g_input_state_byte_table_base;
+/** SHD level buffer, aligned on 64 KB by ft_app_load_level_data_bundle. */
 extern uint8_t *g_level_shd_aligned_allocation;
 /** Réglage de la musique (g_settings_menu.cd_track) déjà appliqué au lecteur de CD ; -99 au
  *  départ pour forcer la première lecture. Origine : 0x004BE62C. */
@@ -256,6 +260,7 @@ extern uint8_t *g_menu_back_buffer;
 extern int32_t g_menu_car_carousel_direction;
 /** Contenu de baltazar/data/menucar.msh (voitures du menu), alloué au chargement des menus. */
 extern uint8_t *g_menu_car_mesh_file;
+/** Taille de baltazar/data/menucar.msh. */
 extern int32_t g_menu_car_mesh_file_size;
 /** Image de la voiture choisie, refaite depuis g_menu_car_pictures à chaque changement de voiture. */
 extern FtSoftwareRendererResourceHandle *g_menu_car_picture_sprite;
@@ -264,6 +269,7 @@ extern uint8_t *g_menu_car_pictures;
 /** Contenu de baltazar/data/menucar.plc : placements des voitures du menu. */
 extern uint8_t *g_menu_car_placement_file;
 extern int32_t g_menu_car_placement_file_size;
+/** Contenu de baltazar/data/car_sel.pic. */
 extern uint8_t *g_menu_car_select_pictures;
 /** Image 255 x 74 tirée de baltazar/data/car_sel.pic, affichée en (32, 122) sur la page des voitures. */
 extern FtSoftwareRendererResourceHandle *g_menu_car_select_sprite;
@@ -370,6 +376,7 @@ extern FtMenuObjectRecord **g_menu_screens;
 extern FtMenuObjectRecord **g_menu_screens_by_language[6];
 /** Contenu de baltazar/data/test.pfm : script d'animation du frontend (blocs LI) donné au lecteur de script. */
 extern uint8_t *g_menu_script_file;
+/** src/game/application/menu_canada_resources.cpp */
 extern int32_t g_menu_script_file_size;
 /** Temps écoulé de l'image pour le lecteur de script des menus ; il joue un pas par unité entière. */
 extern double g_menu_script_frame_delta;
@@ -382,6 +389,7 @@ extern int32_t g_menu_script_step_index;
 /** Non nul : la mise à jour du frontend s'arrête aussitôt. Le jeu ne fait que le remettre à 0 à l'initialisation des menus. */
 extern int32_t g_menu_skip_frontend_update;
 extern int32_t g_menu_sound_available;
+/** src/game/renderer/update_frontend_sequence_frame.cpp */
 extern int32_t g_menu_sound_output_level;
 extern int32_t g_menu_sound_queue_flag_address;
 extern double g_menu_start_race_fade_time;

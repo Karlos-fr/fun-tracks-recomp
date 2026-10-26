@@ -29,7 +29,7 @@ struct FtMemoryArenaAllocationTable {
 
 typedef void (__cdecl *FtRegisteredMemoryResourceReleaseCallback)(uint32_t resource_value);
 
-/* Storage stays in its established owner; these declarations create no data. */
+/** Storage stays in its established owner; these declarations create no data. */
 extern FtMemoryArena *g_memory_arena_table[FT_MEMORY_ARENA_COUNT];
 
 int __cdecl ft_platform_initialize_default_profile_state(void);

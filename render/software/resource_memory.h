@@ -170,18 +170,18 @@ FtRendererRegistryBlock *ft_render_find_renderer_registry_range_insertion(int32_
 
 void ft_render_initialize_renderer_registry_state(void);
 
-/* ---- Packed-angle sine table. */
+/** ---- Packed-angle sine table. */
 
 extern int32_t g_render_packed_angle_sine_table[4096];
 
 void ft_render_initialize_packed_angle_sine_table(void);
 
-/* ---- Resource index chains. */
+/** ---- Resource index chains. */
 
 
 void ft_render_reset_resource_index_chain_cursor(void);
 
-/* ---- Mesh geometry helpers. */
+/** ---- Mesh geometry helpers. */
 
 extern int32_t g_render_resource_conversion_pending;
 
@@ -199,7 +199,7 @@ void ft_render_add_vec3d_in_place(
 
 /* ---- Renderer state tables. */
 
-/* ---- Globals -------------------------------------------------------- */
+/** ---- Globals -------------------------------------------------------- */
 
 extern FtPointerTableState g_render_empty_pointer_table;
 /** Table de pointeurs remise à vide à l'initialisation ; aucune routine ne la lit. Origine : 0x005203A0. */

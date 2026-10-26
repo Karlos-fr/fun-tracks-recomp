@@ -36,6 +36,7 @@ char *ft_platform_find_and_consume_keyboard_cheat_code(const char *cheat_code);
 
 extern unsigned char g_direct_input_state_bytes[256];
 extern unsigned char g_input_repeat_state_bytes[256];
+/** Text for DirectInput key codes 0x00..0x53; 0xFF marks a key without text. */
 extern uint8_t g_keyboard_code_to_text[84];
 extern uint8_t g_keyboard_key_states[256];
 extern uint8_t g_keyboard_text_ring[65];

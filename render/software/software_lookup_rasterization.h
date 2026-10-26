@@ -94,7 +94,7 @@ typedef struct FtRasterLookupTriangle {
     const uint8_t *lookup_38;
 } FtRasterLookupTriangle;
 
-/* FtRasterSampleEdgeEntry, FtRasterSampleEdgeBuffer et ft_raster_edge_entry :
+/** FtRasterSampleEdgeEntry, FtRasterSampleEdgeBuffer et ft_raster_edge_entry :
  * renderer/software_sample_rasterization.h. */
 
 extern void __cdecl ft_render_rasterize_clipped_software_triangle_lookup(const FtRasterLookupTriangle *triangle);

@@ -3,6 +3,7 @@
 
 #include "game/simulation/car_simulation_runtime.h"
 
+/** active car sound particle burst */
 extern void ft_sim_emit_active_car_sound_and_particle_burst(void);
 
 #endif

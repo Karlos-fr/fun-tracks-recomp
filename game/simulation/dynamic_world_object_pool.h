@@ -13,6 +13,7 @@
 extern "C" {
 #endif
 
+/** Existing storage owner; initialization bodies live in race_world_initialization.c. */
 extern unsigned char g_dynamic_world_object_bounds_storage[];
 extern FtDynamicWorldObject g_dynamic_world_objects[];
 /** Adresse des emplacements de propriétaire spatial des objets dynamiques (32 octets chacun). */

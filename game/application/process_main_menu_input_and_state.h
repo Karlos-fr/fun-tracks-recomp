@@ -64,6 +64,7 @@ extern FtMenuObjectRecord g_menu_en_options;
 extern FtMenuObjectRecord g_menu_en_main;
 extern FtMenuObjectRecord g_menu_language_page;
 extern FtMenuObjectRecord *g_menu_en_screens[128];
+/** Bank 1: 0x00481A80-0x004849E8. */
 extern FtMenuTextElement g_menu_de_confirmation_yes_captions[2];
 extern FtMenuTextElement g_menu_de_confirmation_no_captions[2];
 extern FtMenuItem g_menu_de_quit_confirmation_items[2];
@@ -179,6 +180,7 @@ extern FtMenuTextElement g_menu_de_main_quit_captions[2];
 extern FtMenuItem g_menu_de_main_items[5];
 extern FtMenuObjectRecord g_menu_de_pages[24];
 extern FtMenuObjectRecord *g_menu_de_screens[128];
+/** Bank 2: 0x004849E8-0x00487950. */
 extern FtMenuTextElement g_menu_it_confirmation_yes_captions[2];
 extern FtMenuTextElement g_menu_it_confirmation_no_captions[2];
 extern FtMenuItem g_menu_it_quit_confirmation_items[2];
@@ -294,6 +296,7 @@ extern FtMenuTextElement g_menu_it_main_quit_captions[2];
 extern FtMenuItem g_menu_it_main_items[5];
 extern FtMenuObjectRecord g_menu_it_pages[24];
 extern FtMenuObjectRecord *g_menu_it_screens[128];
+/** Bank 3: 0x00487950-0x0048A8B8. */
 extern FtMenuTextElement g_menu_es_confirmation_yes_captions[2];
 extern FtMenuTextElement g_menu_es_confirmation_no_captions[2];
 extern FtMenuItem g_menu_es_quit_confirmation_items[2];
@@ -409,6 +412,7 @@ extern FtMenuTextElement g_menu_es_main_quit_captions[2];
 extern FtMenuItem g_menu_es_main_items[5];
 extern FtMenuObjectRecord g_menu_es_pages[24];
 extern FtMenuObjectRecord *g_menu_es_screens[128];
+/** Bank 4: 0x0048A8B8-0x0048D820. */
 extern FtMenuTextElement g_menu_sv_confirmation_yes_captions[2];
 extern FtMenuTextElement g_menu_sv_confirmation_no_captions[2];
 extern FtMenuItem g_menu_sv_quit_confirmation_items[2];
@@ -524,6 +528,7 @@ extern FtMenuTextElement g_menu_sv_main_quit_captions[2];
 extern FtMenuItem g_menu_sv_main_items[5];
 extern FtMenuObjectRecord g_menu_sv_pages[24];
 extern FtMenuObjectRecord *g_menu_sv_screens[128];
+/** Bank 5: 0x0048D820-0x00490788. */
 extern FtMenuTextElement g_menu_fr_confirmation_yes_captions[2];
 extern FtMenuTextElement g_menu_fr_confirmation_no_captions[2];
 extern FtMenuItem g_menu_fr_quit_confirmation_items[2];
@@ -677,7 +682,7 @@ extern FtMenuTextElement g_menu_en_track_moosejaw_falls_captions[4];
 extern FtMenuTextElement g_menu_en_track_snake_island_captions[4];
 extern FtMenuTextElement g_menu_en_track_yodel_peaks_captions[4];
 /** Pages de la langue courante, copiées depuis g_menu_language_pages au changement de langue. */
-extern FtMenuObjectRecord *g_menu_pages[25]; /* FT_MENU_PAGE_COUNT (menu_pages.h) */
+extern FtMenuObjectRecord *g_menu_pages[25]; /** FT_MENU_PAGE_COUNT (menu_pages.h) */
 extern FtMenuTransition g_render_default_transitions[25];
 
 #endif /* FUNTRACKS_APPLICATION_PROCESS_MAIN_MENU_INPUT_AND_STATE_H */
