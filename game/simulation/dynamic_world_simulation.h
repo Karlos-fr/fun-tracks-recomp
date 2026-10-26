@@ -143,8 +143,8 @@ typedef struct FtEmitterTransform {
 
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_EMITTER_GATE42BC g_race_has_smoke
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80 (&((FtSimCar *)g_car_state_base)[g_app_active_race_participant_index])
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(p, o) (*(int32_t *)((unsigned char *)(p) + (o)))
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC ((unsigned char *)g_sim_car_mesh_point_table +     ((int32_t *)g_race_participant_base)[g_app_active_race_participant_index * 19] * 48)
+#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC \
+    ((FtSimWheelRecord *)(void *)g_sim_car_mesh_point_table + FT_SIM_ACTIVE_PARTICIPANT->vehicle_model * 4)
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC (&g_sim_skid_mark_spatial_slots[g_sim_skid_mark_next_index])
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_TRACE_GATE42BC g_race_has_skid_marks
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SOUND_RATE42BC(t) (g_car_effect_state_configuration[38 + (t)])

@@ -173,7 +173,15 @@ extern uint8_t *g_race_signs_picture;
 extern int32_t g_race_end_request;
 /** Rectangles du tableau de bord actifs (g_race_panel_layout_s, _n ou _h). */
 extern const FtImageRect *g_race_panel_layout;
-/** Table des points de maillage des voitures (enregistrements de 12 octets par état). */
+/** Roue d'un modèle de voiture (4 par modèle) : nombre de sommets de son maillage, demi-largeur
+ *  du pneu et écart latéral par rapport au centre de la voiture. */
+typedef struct FtSimWheelRecord {
+    int32_t vertex_count;
+    int32_t half_width;
+    int32_t lateral_offset;
+} FtSimWheelRecord;
+
+/** Table des roues des modèles de voiture (FtSimWheelRecord, 4 par modèle). */
 extern uint8_t *g_sim_car_mesh_point_table;
 /** Largeur de la bande du tableau des résultats en cours d'apparition (319 au début). */
 extern int32_t g_race_result_reveal_width;

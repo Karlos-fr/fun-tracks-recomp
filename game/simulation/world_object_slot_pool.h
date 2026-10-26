@@ -14,6 +14,16 @@ extern "C" {
 
 /** Géométries des traces de pneus, 700 × 196 octets. */
 extern uint8_t g_sim_skid_mark_geometry[];
+
+/** Géométrie d'une trace de pneu (196 octets) : 8 sommets et 4 triangles. Chaque commande :
+ *  type 20 (triangle), trois indices de sommet, matière. */
+typedef struct FtSimSkidMarkMesh {
+    int32_t vertex_count;
+    int32_t command_count;
+    int32_t vertices[8][3];
+    int32_t commands[4][5];
+    int32_t unused[3];
+} FtSimSkidMarkMesh;
 /** Prochain emplacement de l'anneau des traces de pneus (0 à 699). */
 extern int32_t g_sim_skid_mark_next_index;
 /** Objets spatiaux des traces de pneus. */
