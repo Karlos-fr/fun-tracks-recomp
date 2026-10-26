@@ -16,9 +16,8 @@
 int32_t ft_audio_is_cd_audio_playing(void);
 /** Relit l'état du lecteur dans g_audio_cd_state ; renvoie 1 si tout a pu être lu. */
 int32_t ft_audio_update_cd_audio_status(void);
-/** Règle le volume de la musique, level de 0 (muet) à 255. Renvoie 1 si le lecteur répond.
- * Bizarrerie d'origine : MCI n'avait que « audio all on » et « audio all off », tout ou rien ; le
- * jeu n'appelle cette routine qu'avec 255. */
+/** Coupe (level 0) ou rétablit la musique à plein volume (level 1 à 255), comme « audio all off »
+ *  et « audio all on » de MCI en 1997. Renvoie 1 si le lecteur répond. */
 int32_t ft_audio_set_cd_audio_output_for_level(int32_t level);
 /** Relit le nombre de pistes, leurs débuts et leurs longueurs ; renvoie 1 si le disque est lu. */
 int32_t ft_audio_read_cd_audio_disc_track_information(void);

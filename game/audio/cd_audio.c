@@ -113,9 +113,11 @@ int32_t ft_audio_update_cd_audio_status(void)
 }
 
 /* Origine : 0x00457E20 SetCdAudioOutputForLevel. */
-/* Règle le volume de la musique, level de 0 (muet) à 255. Renvoie 1 si le lecteur répond.
- * Bizarrerie d'origine : MCI n'avait que « audio all on » et « audio all off », tout ou rien ; le
- * jeu n'appelle cette routine qu'avec 255. */
+/* Coupe (level 0) ou rétablit la musique, level de 0 à 255. Renvoie 1 si le lecteur répond.
+ * Bizarrerie d'origine : le niveau n'est pas un volume. L'original n'envoie que « set cdaudio
+ * audio all on » si level n'est pas nul, « ... off » sinon : la musique est à plein volume ou
+ * muette. Le jeu appelle la routine avec 255 au démarrage et avec 25 (réglage « musique » à 1,
+ * fois 25,5) dans les menus. */
 int32_t ft_audio_set_cd_audio_output_for_level(int32_t level)
 {
     if (level < 0 || level > FT_CD_AUDIO_OUTPUT_LEVEL_MAX) {
@@ -124,7 +126,7 @@ int32_t ft_audio_set_cd_audio_output_for_level(int32_t level)
     if (read_drive_state() == FT_MUSIC_DRIVE_ABSENT) {
         return 0;
     }
-    ft_music_set_volume((float)level / (float)FT_CD_AUDIO_OUTPUT_LEVEL_MAX);
+    ft_music_set_volume(level != 0 ? 1.0f : 0.0f);
     return 1;
 }
 
