@@ -4,28 +4,12 @@
 
 #include "base_types.h"
 #include "simulation/car.h"
+#include "world/world_geometry_pipeline.h"
 
 typedef struct FtSpatialCandidate {
     void *owner;       /* 0x00 */
     void *triplet;     /* 0x04 */
 } FtSpatialCandidate;
-
-typedef struct FtSpatialBoundItem {
-    int32_t base_position;           /* 0x00 */
-    int32_t bound_position;          /* 0x04 */
-    int32_t slope_from_lower;        /* 0x08 */
-    int32_t slope_from_upper;        /* 0x0C */
-    short span;                   /* 0x10 */
-    unsigned short triplet_index; /* 0x12 */
-    void *owner;                  /* 0x14 */
-} FtSpatialBoundItem;
-
-typedef struct FtSpatialCell {
-    FtSpatialBoundItem **lower_items; /* 0x00 */
-    FtSpatialBoundItem **upper_items; /* 0x04 */
-    unsigned short upper_count;       /* 0x08 */
-    unsigned short lower_count;       /* 0x0A */
-} FtSpatialCell;
 
 /* Enregistrement spatial d'un objet du monde vu par le noyau (même disposition que
  * FtSpatialObject de common/world/world.h). */

@@ -19,7 +19,7 @@
 #define FT_WORLD_GEOMETRY_CELL_WIDTH (g_world_geometry_collection_state.cell_width)
 #define FT_WORLD_GEOMETRY_ROW_DEPTH (g_world_geometry_collection_state.cell_height)
 #define FT_WORLD_GEOMETRY_ROW_CELL_COUNT (g_world_geometry_collection_state.column_count)
-#define FT_WORLD_GEOMETRY_CELL_TABLE ((FtSpatialCell *)g_world_geometry_collection_state.grid_allocation)
+#define FT_WORLD_GEOMETRY_CELL_TABLE (g_world_geometry_collection_state.grid_allocation)
 
 /* Candidate scratch of 0x00412F00 (.bss). The program references only
  * 0x005C2F40 and 0x005C2F48 before the next referenced address 0x005C30D0,

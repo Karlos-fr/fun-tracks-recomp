@@ -401,14 +401,14 @@ void ft_app_load_texture_data(void)
 
     aligned_allocation_base = ft_align_address(FT_TEXTURE_LEVEL_BASE, FT_TEXTURE_ALIGNMENT_BYTES);
     FT_VOLATILE_TEXTURE_LEVEL_BASE = aligned_allocation_base;
-    ft_relocate_address(&FT_TEXTURE_CARS_BASE, aligned_allocation_base);
-    ft_relocate_address(&FT_TEXTURE_DIVSPR_BASE, aligned_allocation_base);
-    ft_relocate_address(&FT_TEXTURE_LIGHT_BASE, aligned_allocation_base);
-    ft_relocate_address(&FT_TEXTURE_SMOKE_BASE, aligned_allocation_base);
-    ft_relocate_address(&FT_TEXTURE_DARKSMOK_BASE, aligned_allocation_base);
-    ft_relocate_address(&FT_TEXTURE_BOOM_BASE, aligned_allocation_base);
-    ft_relocate_address(&FT_TEXTURE_EXSMOKE_BASE, aligned_allocation_base);
-    ft_relocate_address(&FT_TEXTURE_END_BASE, aligned_allocation_base);
+    FT_RELOCATE_POINTER(FT_TEXTURE_CARS_BASE, aligned_allocation_base);
+    FT_RELOCATE_POINTER(FT_TEXTURE_DIVSPR_BASE, aligned_allocation_base);
+    FT_RELOCATE_POINTER(FT_TEXTURE_LIGHT_BASE, aligned_allocation_base);
+    FT_RELOCATE_POINTER(FT_TEXTURE_SMOKE_BASE, aligned_allocation_base);
+    FT_RELOCATE_POINTER(FT_TEXTURE_DARKSMOK_BASE, aligned_allocation_base);
+    FT_RELOCATE_POINTER(FT_TEXTURE_BOOM_BASE, aligned_allocation_base);
+    FT_RELOCATE_POINTER(FT_TEXTURE_EXSMOKE_BASE, aligned_allocation_base);
+    FT_RELOCATE_POINTER(FT_TEXTURE_END_BASE, aligned_allocation_base);
 
     sprintf(
         workspace.texture_path,

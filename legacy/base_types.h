@@ -24,20 +24,15 @@ typedef void (*FtCodePtr32)(void);
  * 32 bits (les listes de commandes ont des mots de 4 octets). */
 #define FT_RASTER_WORD(address) ((uint32_t)(uintptr_t)(address))
 
-static __inline FtAddress32 ft_align_address(FtAddress32 address, uintptr_t alignment)
+static __inline uint8_t *ft_align_address(uint8_t *address, uintptr_t alignment)
 {
-    return (FtAddress32)(((uintptr_t)address + alignment - 1u) & ~(alignment - 1u));
+    return (uint8_t *)(((uintptr_t)address + alignment - 1u) & ~(alignment - 1u));
 }
 
-static __inline void ft_relocate_address(FtAddress32 *field, FtAddress32 base)
-{
-    *field = base + (uintptr_t)*field;
-}
-
-static __inline void ft_unrelocate_address(FtAddress32 *field, FtAddress32 base)
-{
-    *field = (FtAddress32)(uintptr_t)(*field - base);
-}
+/* Champ de pointeur d'un fichier chargé qui contient un décalage depuis base : il devient l'adresse
+ * base + décalage (champ de 4 octets du fichier, donc 32 bits seulement ; étape 8.4). */
+#define FT_RELOCATE_POINTER(field, base) \
+    ((field) = (void *)((uint8_t *)(base) + (uintptr_t)(field)))
 
 typedef struct FtVec3d {
     double x;
