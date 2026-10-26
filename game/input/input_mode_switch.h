@@ -1,0 +1,55 @@
+#ifndef FUNTRACKS_INPUT_MODE_SWITCH_H
+#define FUNTRACKS_INPUT_MODE_SWITCH_H
+
+#include "game/application/record_bank_storage.h"
+#include "game/application/menu_object_records.h"
+#include "platform/engine/file_utility.h"
+#include "game/application/multiplayer_sync.h"
+#include "platform/engine/directinput_backend.h"
+#include "game/audio/sound_runtime.h"
+#include "game/renderer/configure_current_display_mode.h"
+#include "game/application/script_player_runtime.h"
+#include "game/input/reset_menu_input_and_selection_state.h"
+#include "game/input/set_input_counter_and_rate_a_on_code6.h"
+#include "game/application/render_main_menu_screen.h"
+#include "platform/engine/directplay.h"
+#include "render/software/graphics_dispatch.h"
+#include "game/application/menu_pages.h"
+#include "game/application/menu_network_session.h"
+#include "game/data/absolute_symbols.h"
+
+/* Shared declarations of set_input_counter_and_rate_a_on_code6.c and
+ * reset_menu_input_and_selection_state.c (0x00404590-0x00404A3E): ABI
+ * declarations and external storage; no globals are defined here. */
+#if defined(_MSC_VER)
+#define FT_STDCALL __stdcall
+#elif defined(__i386__)
+#define FT_STDCALL __attribute__((stdcall))
+#else
+#define FT_STDCALL
+#endif
+
+
+
+
+extern int32_t g_app_fullscreen_graphics_mode_enabled;
+extern int32_t g_graphics_mode_switch_in_progress;
+extern double g_menu_ripple_in_time;
+extern uint8_t *g_menu_palette;
+extern int32_t g_menu_pending_network_role_selection;
+extern int32_t g_game_skip_display_mode_prepass_once;
+extern int32_t g_net_session_mode;
+extern double g_menu_quit_fade_time;
+extern double g_menu_start_race_fade_time;
+
+typedef struct FtOptionRecord {
+    unsigned char reserved[0x14];
+    int value;
+} FtOptionRecord;
+
+extern int32_t g_menu_available_car_indices[11];
+extern const char *g_menu_car_short_names[12];
+
+/* Command handlers; the first argument is ignored by the byte-code handlers. */
+
+#endif

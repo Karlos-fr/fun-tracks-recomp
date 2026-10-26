@@ -23,7 +23,7 @@ set(SDL_SENSOR OFF CACHE BOOL "" FORCE)
 set(SDL_POWER OFF CACHE BOOL "" FORCE)
 set(SDL_RENDER ON CACHE BOOL "" FORCE)
 
-# CRT statique pour SDL, comme pour le jeu importé (legacy/legacy.cmake).
+# CRT statique pour SDL, comme pour le jeu (game/game.cmake).
 set(FT_SAVED_MSVC_RUNTIME "${CMAKE_MSVC_RUNTIME_LIBRARY}")
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded")
 FetchContent_Declare(SDL3

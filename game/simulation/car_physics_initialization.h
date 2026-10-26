@@ -1,0 +1,10 @@
+/* Initial car physics and race renderer resources (0x0041E730-0x0041F38D). */
+#ifndef FT_CAR_PHYSICS_INITIALIZATION_H
+#define FT_CAR_PHYSICS_INITIALIZATION_H
+
+#include "game/simulation/race_world_initialization.h"
+
+void ft_sim_initialize_car_cameras(void);
+void ft_sim_initialize_race_renderer_resources(void);
+
+#endif /* FT_CAR_PHYSICS_INITIALIZATION_H */

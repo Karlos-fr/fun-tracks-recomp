@@ -1,6 +1,6 @@
 # Rendu (étapes 6 et 7 du plan) : bibliothèque ft_render, image du jeu et moteurs d'affichage.
 #
-# Le rastériseur d'origine reste dans legacy/ (assembleur gardé, Windows 32 bits) : il trace
+# Le rastériseur d'origine est dans render/software/raster/ (assembleur gardé, Windows 32 bits) : il trace
 # l'image 8 bits du jeu ; ft_render la présente par un moteur : SDL_Renderer ou WebGPU.
 #
 # WebGPU : wgpu-native, version figée récupérée compilée (bibliothèque statique et en-têtes),
@@ -39,4 +39,4 @@ target_include_directories(ft_render PUBLIC ${PROJECT_SOURCE_DIR})
 target_link_libraries(ft_render PUBLIC ft_platform PRIVATE ft_harness ft_wgpu_native)
 set_property(TARGET ft_render PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
 ft_set_warnings(ft_render)
-ft_legacy_sanitize(ft_render)
+ft_sanitize(ft_render)

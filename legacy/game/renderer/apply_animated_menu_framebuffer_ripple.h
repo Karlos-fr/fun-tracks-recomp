@@ -1,9 +1,0 @@
-#ifndef FUNTRACKS_RENDERER_APPLY_ANIMATED_MENU_FRAMEBUFFER_RIPPLE_H
-#define FUNTRACKS_RENDERER_APPLY_ANIMATED_MENU_FRAMEBUFFER_RIPPLE_H
-
-#include "renderer/display_menu_runtime.h"
-
-void ft_gfx_draw_timed_text_messages(void);
-void ft_gfx_apply_animated_menu_framebuffer_ripple(double radius);
-
-#endif /* FUNTRACKS_RENDERER_APPLY_ANIMATED_MENU_FRAMEBUFFER_RIPPLE_H */

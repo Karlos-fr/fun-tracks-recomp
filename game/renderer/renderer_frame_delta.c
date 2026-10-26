@@ -1,0 +1,6 @@
+#include "game/data/absolute_symbols.h"
+
+/* Origine : 0x004C5290 g_FtPreviousScaledRendererClock. */
+double g_gfx_previous_scaled_renderer_clock;
+
+

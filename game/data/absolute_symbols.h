@@ -1,0 +1,121 @@
+/**
+ * @file absolute_symbols.h
+ * @brief Déclarations partagées de globales de l'original, héritées du decomp.
+ *
+ * Généré à l'origine depuis les preuves de symboles du decomp, ce fichier n'est plus généré :
+ * il ne garde que les déclarations encore employées (les autres ont été retirées à l'étape 4).
+ * Chaque globale est définie dans le fichier de son module ; l'adresse d'origine et l'état de
+ * la preuve suivent chaque déclaration.
+ */
+#ifndef FUNTRACKS_ABSOLUTE_SYMBOLS_H
+#define FUNTRACKS_ABSOLUTE_SYMBOLS_H
+
+#include "game/base_types.h"
+#include "game/simulation/car.h"
+#include "game/world/world.h"
+#include "render/world/world_scene.h"
+#include "render/software/resource_memory.h"
+#include "game/application/menu_object_records.h"
+#include "render/software/software_render_parameters.h"
+
+extern const double g_sim_zero_double_constant; /* 0x00479398, proven */
+extern int32_t g_application_lifecycle_phase; /* 0x00493714, proven */
+extern int32_t g_application_clock_milliseconds; /* 0x0049371C, proven */
+extern int32_t g_application_initialization_dispatched; /* 0x00493790, proven */
+extern int32_t g_application_shutdown_completed; /* 0x00493794, proven */
+extern unsigned char g_app_flying_parts_smoke_frames[400]; /* 0x004980F8, proven_role_not_named */
+extern unsigned char g_app_flying_parts_flame_frames[256]; /* 0x00498288, proven_role_not_named */
+extern int32_t g_scene_texture_detail_enabled; /* 0x0049C9A4, proven_role_not_named */
+extern int32_t g_scene_memory_sample_frame; /* 0x0049C9B4, proven_role_not_named */
+extern int32_t g_raster_edge_rows_allocated; /* 0x004B3CDC, proven */
+extern uint8_t g_keyboard_code_to_text[84]; /* 0x004BA658, proven */
+extern int32_t g_graphics_width; /* 0x004BA6D8, proven */
+extern int32_t g_graphics_height; /* 0x004BA6DC, proven */
+extern int32_t g_graphics_color_depth; /* 0x004BA6E0, proven */
+extern int32_t g_graphics_back_buffer_count; /* 0x004BA6E4, proven */
+extern int32_t g_sound_system_state; /* 0x004BA79C, proven */
+extern char g_diag_default_debug_log_file_name[256]; /* 0x004BAB80, proven */
+#ifndef FT_DEBUG_LOG_SWITCHES_DEFINED
+#define FT_DEBUG_LOG_SWITCHES_DEFINED
+/* Debug log switches, three bytes in a row (0x004BAC80). */
+typedef struct FtDebugLogSwitches {
+    unsigned char enabled;
+    unsigned char console_output;
+    unsigned char file_output;
+} FtDebugLogSwitches;
+#endif
+extern FtDebugLogSwitches g_diag_debug_log_switches;
+extern int32_t g_render_lookup_edges_allocated; /* 0x004BACDC, proven_role_not_named */
+extern int32_t g_render_sample_edges_allocated; /* 0x004BACE0, proven_role_not_named */
+extern uint8_t g_render_lookup_span_carry; /* 0x004BAD58, proven_role_not_named */
+extern uint32_t g_render_lookup_span_step; /* 0x004BAD5C, proven_role_not_named */
+extern uint8_t *g_render_lookup_span_source; /* 0x004BAD60, proven_role_not_named */
+extern uint8_t *g_render_lookup_span_table; /* 0x004BAD64, proven_role_not_named */
+extern uint8_t g_render_sample_span_carry; /* 0x004BAEF4, proven_role_not_named */
+extern uint32_t g_render_sample_span_step; /* 0x004BAEF8, proven_role_not_named */
+extern uint8_t *g_render_sample_span_source; /* 0x004BAEFC, proven_role_not_named */
+extern int32_t g_gfx_is_sound_queue_enabled; /* 0x004BE874, proven_role_not_named */
+extern double g_menu_start_race_fade_time; /* 0x004BE8A0, proven_role_not_named */
+extern double g_menu_quit_fade_time; /* 0x004BE8C0, proven_role_not_named */
+extern int32_t g_app_max_doubled_chunk_size; /* 0x004C4C54, proven_role_not_named */
+extern int32_t g_menu_input_lock_time; /* 0x004C4E5C, proven_role_not_named */
+extern int32_t g_menu_sound_queue_flag_address; /* 0x004C50F4, proven_role_not_named */
+extern int32_t g_application_subsystems_initialized; /* 0x004C5390, proven */
+extern uint8_t *g_keyboard_text_ring_cursor; /* 0x0050DE10, proven */
+extern uint8_t g_keyboard_text_ring[65]; /* 0x0050DE18, proven */
+extern uint8_t g_keyboard_key_states[256]; /* 0x0050DE60, proven */
+extern uint32_t g_keyboard_repeat_delay_ms; /* 0x0050DF64, proven_role_not_named */
+extern uint32_t g_keyboard_repeat_interval_ms; /* 0x0050E274, proven_role_not_named */
+extern int32_t g_sound_disabled; /* 0x0050ED40, proven */
+extern int32_t g_render_lookup_cleared_word; /* 0x0051A9CC, proven_role_not_named */
+extern uint8_t *g_render_lookup_upper_edge; /* 0x0051A9D8, proven_role_not_named */
+extern uint8_t *g_render_lookup_long_edge; /* 0x0051A9DC, proven_role_not_named */
+extern uint8_t *g_render_lookup_lower_edge; /* 0x0051A9E0, proven_role_not_named */
+extern int32_t g_render_sample_cleared_word; /* 0x0051AA50, proven_role_not_named */
+extern uint8_t *g_render_sample_upper_edge; /* 0x0051AA5C, proven_role_not_named */
+extern uint8_t *g_render_sample_long_edge; /* 0x0051AA60, proven_role_not_named */
+extern uint8_t *g_render_sample_lower_edge; /* 0x0051AA64, proven_role_not_named */
+extern struct FtDefaultResourceRecord g_render_default_resource_record; /* 0x0051AAE0, proven */
+extern uint8_t *g_sound_mixer_workspace_allocation; /* 0x005203E4, proven */
+extern uint8_t *g_sound_mixer_auxiliary_allocation; /* 0x0052040C, proven_role_not_named */
+extern int32_t g_game_is_race_running; /* 0x00525E5C, proven_role_not_named */
+extern uint8_t *g_level_color_file_buffer; /* 0x0054F900, proven */
+extern int32_t g_game_unread_graphics_error_flag; /* 0x0054F970, proven_role_not_named */
+extern uint8_t g_sim_car_direction_tables[13200];
+extern char g_track_region_name[12];
+extern int32_t g_race_end_fade_countdown;
+extern int32_t g_race_view_height;
+extern int32_t g_ghost_frame_cursor;
+extern int32_t g_race_is_single_view;
+extern int32_t g_race_view_height_scale;
+extern FtSimTrackSegment *g_race_track_segments;
+extern double g_race_results_panel_angle_rad;
+extern FtAnimatedObjectTransform *g_race_car_body_transforms;
+extern int32_t g_race_track_effect_emitter_count;
+extern int32_t g_race_car_arrow_bounds[14];
+extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
+extern FtSimRaceParticipant *g_race_participant_base; /* 0x00552FFC, proven */
+extern uint32_t g_frame_width; /* 0x00553000, proven */
+extern int32_t g_game_race_loading_step; /* 0x00553290, proven_role_not_named */
+extern uint8_t *g_level_shadow_data; /* 0x00563BE4, proven */
+extern int32_t g_game_is_race_ending; /* 0x00563BF4, proven_role_not_named */
+extern uint32_t g_frame_height; /* 0x00563C10, proven */
+extern int32_t g_game_is_frontend_running; /* 0x00563C3C, proven_role_not_named */
+extern FtSimCarBody *g_car_motion_base; /* 0x00563D54, proven */
+extern int32_t g_game_is_frontend_done; /* 0x00563DA4, proven_role_not_named */
+extern uint8_t *g_frame_buffer; /* 0x00563DB0, proven */
+extern FtSimCar *g_car_state_base; /* 0x00563DC0, proven */
+extern FtAnimatedObjectTransform *g_car_world_object_base; /* 0x00563DFC, proven */
+extern char g_graphics_error_buffer_anchor[256]; /* 0x0058C3C0, proven_role_not_named */
+extern uint32_t g_sim_car_mesh_buffers[22000]; /* 0x0058C8B0, proven */
+extern int32_t g_game_lifecycle_state; /* 0x005C2164, proven */
+extern int32_t g_script_player_memory_arena_index; /* 0x005C30D0, proven */
+extern uint8_t *g_raster_plain_edge_rows; /* 0x005C42E8, proven_role_not_named */
+extern uint8_t *g_raster_textured_edge_rows; /* 0x005C42EC, proven_role_not_named */
+extern uint8_t *g_race_world_render_data; /* 0x005C43C0, proven_role_not_named */
+extern int32_t g_world_memory_pool_descriptor_count; /* 0x005C5380, proven */
+extern uint8_t *g_world_transparent_overlay_table; /* 0x005C5384, proven_role_not_named */
+extern int32_t g_world_owned_allocation_count; /* 0x005C53A4, proven */
+extern struct FtFsFile *g_diag_debug_log_stream; /* 0x005C5458, proven */
+
+#endif /* FUNTRACKS_ABSOLUTE_SYMBOLS_H */

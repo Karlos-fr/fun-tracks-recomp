@@ -1,0 +1,16 @@
+#include "game/base_types.h"
+
+/* Origine : 0x0054F97C g_FtPendingMultiplayerEventCode. */
+int32_t g_app_pending_multiplayer_event_code;
+/* Origine : 0x0054F9A8 g_FtPendingMultiplayerParticipantIndex. */
+int32_t g_app_pending_multiplayer_participant_index;
+/* Origine : 0x005532AC g_FtHostQuitNotificationAge. */
+int32_t g_app_host_quit_notification_age;
+/* Origine : 0x00563CE4 g_FtHostRestartNotificationAge. */
+int32_t g_app_host_restart_notification_age;
+/* Origine : 0x0058C4C0 g_FtParticipantQuitHandled. */
+int32_t g_participant_quit_handled[8];
+
+
+/* Defined by game_lifecycle_graphics.c (0x00495BC8). */
+extern char g_participant_quit_texts_by_language[900];
