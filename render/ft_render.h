@@ -58,6 +58,12 @@ int ft_render_set_image_size(int width, int height);
 void ft_render_set_palette(const unsigned char *rgb);
 
 /**
+ * @brief Copie la palette courante.
+ * @param rgb Reçoit 256 couleurs de trois octets (rouge, vert, bleu).
+ */
+void ft_render_get_palette(unsigned char *rgb);
+
+/**
  * @brief Copie un rectangle de pixels 8 bits dans l'image du jeu.
  * @param source Premier pixel du rectangle.
  * @param source_pitch Octets d'une ligne de source.
