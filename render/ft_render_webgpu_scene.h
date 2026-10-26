@@ -40,6 +40,15 @@ int ft_render_webgpu_scene_create(WGPUDevice device, WGPUQueue queue, WGPUTextur
 void ft_render_webgpu_scene_destroy(void);
 
 /**
+ * @brief Ajuste une ligne d'une table du jeu : sortie ≈ c + k × écran (k commun aux trois
+ * composantes, borné à [0, 1]) par moindres carrés sur les 256 couleurs ; rend c et a = 1 - k.
+ * @param row Ligne de 256 octets (couleur à l'écran → couleur écrite).
+ * @param palette Palette, 256 mots 0xAARRGGBB.
+ * @param out Reçoit c (rouge, vert, bleu, de 0 à 1) puis a.
+ */
+void ft_render_webgpu_fit_blend_row(const uint8_t *row, const uint32_t *palette, float *out);
+
+/**
  * @brief Trace les vues de la scène de l'image (ft_render_scene) par-dessus la surface.
  * @param encoder Encodeur de commandes de l'image.
  * @param color_view Image de la surface, déjà remplie (son contenu est gardé).

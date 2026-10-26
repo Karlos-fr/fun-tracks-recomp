@@ -5,6 +5,7 @@
  */
 #include "game/io/le_reader.h"
 #include "game/application/race_loading.h"
+#include "tests/harness/ft_harness.h"
 #include "game/simulation/car.h"
 #include "game/world/world.h"
 #include "render/world/world_scene.h"
@@ -858,6 +859,10 @@ void ft_app_load_selected_track_configuration(void)
                 ((int32_t *)&g_settings_race.participant_controls[0]),
                 source_offset);
             FT_PARTICIPANT(record_offset)->control_type = value;
+            /* Recomp : harnais, voiture du joueur conduite par l'IA du jeu (essais automatiques). */
+            if (record_offset == 0 && ft_harness_is_autopilot()) {
+                FT_PARTICIPANT(record_offset)->control_type = 1;
+            }
             FT_PARTICIPANT(record_offset)->direction_change_threshold = 30;
             FT_PARTICIPANT(record_offset)->auto_accelerate = 0;
             value = FT_CONFIG_WORD(

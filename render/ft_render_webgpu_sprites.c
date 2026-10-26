@@ -1,0 +1,458 @@
+/**
+ * @file ft_render_webgpu_sprites.c
+ * @brief Interface du jeu tracée par WebGPU en mode 3D : les sprites (textes, compteurs, jauges,
+ * cadres) que le jeu copie après le décor, posés sur la scène 3D.
+ *
+ * Origine : FUN_WIN.EXE 0x00465CE5 (noyau de copie d'un sprite) et 0x00468DA0 (sprite tourné).
+ * Le noyau écrit table[texel × 256 + pixel à l'écran], ce qui fait à la fois la transparence
+ * (texel 0 : le pixel reste) et la translucidité (vitres des compteurs) : chaque ligne de la
+ * table est ajustée en une couleur c et une transparence a, posées en c + (1 - a) × écran.
+ * Chaque sprite est un rectangle (deux triangles) texturé par sa page, découpé au rectangle de
+ * découpe du jeu par un ciseau.
+ */
+#include "render/ft_render_webgpu_sprites.h"
+
+#include "render/ft_render_scene.h"
+
+#include <SDL3/SDL.h>
+#include <string.h>
+
+/** Nombre de pages (256 × 256) gardées sur la carte graphique pour les sprites. */
+#define MAX_SPRITE_PAGES 64
+/** Nombre de tables de mélange gardées (256 lignes ajustées chacune). */
+#define MAX_SPRITE_TABLES 8
+/** Taille d'une page en octets. */
+#define SPRITE_PAGE_BYTES (256u * 256u)
+
+/** Sommet d'un sprite : position dans l'image du jeu, texel, page (16 bits bas) et table (haut). */
+typedef struct SpriteVertex {
+    float position[2];
+    float texel[2];
+    uint32_t page_table;
+} SpriteVertex;
+
+/** Taille de l'image du jeu pour le shader. */
+typedef struct SpriteFrame {
+    float image_size[2];
+    float unused[2];
+} SpriteFrame;
+
+static WGPUDevice s_device;
+static WGPUQueue s_queue;
+static WGPURenderPipeline s_pipeline;
+static WGPUBindGroupLayout s_layout;
+static WGPUBindGroup s_bind_group;
+static WGPUBuffer s_frame_buffer;
+static WGPUBuffer s_material_buffer;
+static WGPUBuffer s_vertex_buffer;
+static WGPUTexture s_page_texture;
+/** Pages du jeu rangées dans les couches de s_page_texture. */
+static const unsigned char *s_pages[MAX_SPRITE_PAGES];
+static int s_page_count;
+/** Tables du jeu ajustées dans s_material_buffer, et palette de cet ajustement. */
+static const unsigned char *s_tables[MAX_SPRITE_TABLES];
+static int s_table_count;
+static uint32_t s_material_palette[256];
+static float s_materials[MAX_SPRITE_TABLES * 256][4];
+static SpriteVertex s_vertices[FT_RENDER_SCENE_MAX_SPRITES * 6];
+
+/** Shader WGSL : position dans l'image du jeu, texel de la page, ligne ajustée de la table. */
+static const char s_shader_source[] =
+    "struct Frame { image_size: vec2f, unused: vec2f };\n"
+    "@group(0) @binding(0) var<uniform> frame: Frame;\n"
+    "@group(0) @binding(1) var<storage, read> materials: array<vec4f>;\n"
+    "@group(0) @binding(2) var pages: texture_2d_array<u32>;\n"
+    "struct VertexInput { @location(0) position: vec2f, @location(1) texel: vec2f,\n"
+    "    @location(2) page_table: u32 };\n"
+    "struct VertexOutput { @builtin(position) position: vec4f, @location(0) texel: vec2f,\n"
+    "    @location(1) @interpolate(flat) page_table: u32 };\n"
+    "@vertex fn vertex_main(input: VertexInput) -> VertexOutput {\n"
+    "    var output: VertexOutput;\n"
+    "    output.position = vec4f(input.position.x / frame.image_size.x * 2.0 - 1.0,\n"
+    "                            1.0 - input.position.y / frame.image_size.y * 2.0, 0.0, 1.0);\n"
+    "    output.texel = input.texel;\n"
+    "    output.page_table = input.page_table;\n"
+    "    return output;\n"
+    "}\n"
+    "@fragment fn fragment_main(input: VertexOutput) -> @location(0) vec4f {\n"
+    "    let texel = vec2i(floor(input.texel)) & vec2i(255);\n"
+    "    let index = textureLoad(pages, texel, i32(input.page_table & 0xffffu), 0).r;\n"
+    "    return materials[(input.page_table >> 16u) * 256u + index];\n"
+    "}\n";
+
+/** @brief Chaîne WebGPU d'une chaîne C. */
+static WGPUStringView string_view(const char *text)
+{
+    WGPUStringView view;
+
+    view.data = text;
+    view.length = WGPU_STRLEN;
+    return view;
+}
+
+/** @brief Tampon de la carte graphique, rempli par la file de commandes. */
+static WGPUBuffer create_buffer(uint64_t size, WGPUBufferUsage usage)
+{
+    WGPUBufferDescriptor descriptor = WGPU_BUFFER_DESCRIPTOR_INIT;
+
+    descriptor.size = size;
+    descriptor.usage = usage | WGPUBufferUsage_CopyDst;
+    return wgpuDeviceCreateBuffer(s_device, &descriptor);
+}
+
+/** @brief Pipeline des sprites : mélange c + (1 - a) × écran, sans profondeur. */
+static int create_pipeline(WGPUTextureFormat color_format)
+{
+    WGPUShaderSourceWGSL wgsl = WGPU_SHADER_SOURCE_WGSL_INIT;
+    WGPUShaderModuleDescriptor module_descriptor = WGPU_SHADER_MODULE_DESCRIPTOR_INIT;
+    WGPUShaderModule module;
+    WGPUBindGroupLayoutEntry entries[3] = { WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT,
+        WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT, WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT };
+    WGPUBindGroupLayoutDescriptor layout_descriptor = WGPU_BIND_GROUP_LAYOUT_DESCRIPTOR_INIT;
+    WGPUPipelineLayoutDescriptor pipeline_layout_descriptor = WGPU_PIPELINE_LAYOUT_DESCRIPTOR_INIT;
+    WGPUPipelineLayout pipeline_layout;
+    WGPUVertexAttribute attributes[3] = { WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT,
+                                          WGPU_VERTEX_ATTRIBUTE_INIT };
+    WGPUVertexBufferLayout vertex_layout = WGPU_VERTEX_BUFFER_LAYOUT_INIT;
+    WGPUColorTargetState target = WGPU_COLOR_TARGET_STATE_INIT;
+    WGPUBlendState blend = WGPU_BLEND_STATE_INIT;
+    WGPUFragmentState fragment = WGPU_FRAGMENT_STATE_INIT;
+    WGPURenderPipelineDescriptor pipeline_descriptor = WGPU_RENDER_PIPELINE_DESCRIPTOR_INIT;
+
+    wgsl.code = string_view(s_shader_source);
+    module_descriptor.nextInChain = &wgsl.chain;
+    module = wgpuDeviceCreateShaderModule(s_device, &module_descriptor);
+    if (module == NULL) {
+        return 0;
+    }
+    entries[0].binding = 0;
+    entries[0].visibility = WGPUShaderStage_Vertex;
+    entries[0].buffer.type = WGPUBufferBindingType_Uniform;
+    entries[1].binding = 1;
+    entries[1].visibility = WGPUShaderStage_Fragment;
+    entries[1].buffer.type = WGPUBufferBindingType_ReadOnlyStorage;
+    entries[2].binding = 2;
+    entries[2].visibility = WGPUShaderStage_Fragment;
+    entries[2].texture.sampleType = WGPUTextureSampleType_Uint;
+    entries[2].texture.viewDimension = WGPUTextureViewDimension_2DArray;
+    layout_descriptor.entryCount = 3;
+    layout_descriptor.entries = entries;
+    s_layout = wgpuDeviceCreateBindGroupLayout(s_device, &layout_descriptor);
+    pipeline_layout_descriptor.bindGroupLayoutCount = 1;
+    pipeline_layout_descriptor.bindGroupLayouts = &s_layout;
+    pipeline_layout = wgpuDeviceCreatePipelineLayout(s_device, &pipeline_layout_descriptor);
+
+    attributes[0].format = WGPUVertexFormat_Float32x2;
+    attributes[0].offset = 0;
+    attributes[0].shaderLocation = 0;
+    attributes[1].format = WGPUVertexFormat_Float32x2;
+    attributes[1].offset = 8;
+    attributes[1].shaderLocation = 1;
+    attributes[2].format = WGPUVertexFormat_Uint32;
+    attributes[2].offset = 16;
+    attributes[2].shaderLocation = 2;
+    vertex_layout.stepMode = WGPUVertexStepMode_Vertex;
+    vertex_layout.arrayStride = sizeof(SpriteVertex);
+    vertex_layout.attributeCount = 3;
+    vertex_layout.attributes = attributes;
+
+    blend.color.operation = WGPUBlendOperation_Add;
+    blend.color.srcFactor = WGPUBlendFactor_One;
+    blend.color.dstFactor = WGPUBlendFactor_OneMinusSrcAlpha;
+    blend.alpha.operation = WGPUBlendOperation_Add;
+    blend.alpha.srcFactor = WGPUBlendFactor_Zero;
+    blend.alpha.dstFactor = WGPUBlendFactor_One;
+    target.format = color_format;
+    target.blend = &blend;
+    fragment.module = module;
+    fragment.entryPoint = string_view("fragment_main");
+    fragment.targetCount = 1;
+    fragment.targets = &target;
+    pipeline_descriptor.layout = pipeline_layout;
+    pipeline_descriptor.vertex.module = module;
+    pipeline_descriptor.vertex.entryPoint = string_view("vertex_main");
+    pipeline_descriptor.vertex.bufferCount = 1;
+    pipeline_descriptor.vertex.buffers = &vertex_layout;
+    pipeline_descriptor.primitive.topology = WGPUPrimitiveTopology_TriangleList;
+    pipeline_descriptor.fragment = &fragment;
+    s_pipeline = wgpuDeviceCreateRenderPipeline(s_device, &pipeline_descriptor);
+    wgpuPipelineLayoutRelease(pipeline_layout);
+    wgpuShaderModuleRelease(module);
+    return s_pipeline != NULL;
+}
+
+/**
+ * @brief Prépare le tracé des sprites (pipeline, pages, tables).
+ * @param device Périphérique WebGPU.
+ * @param queue File de commandes.
+ * @param color_format Format de la surface de la fenêtre.
+ * @return 1 en cas de succès, 0 sinon.
+ */
+int ft_render_webgpu_sprites_create(WGPUDevice device, WGPUQueue queue, WGPUTextureFormat color_format)
+{
+    WGPUTextureDescriptor texture_descriptor = WGPU_TEXTURE_DESCRIPTOR_INIT;
+    WGPUTextureViewDescriptor view_descriptor = WGPU_TEXTURE_VIEW_DESCRIPTOR_INIT;
+    WGPUBindGroupEntry entries[3] = { WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT,
+                                      WGPU_BIND_GROUP_ENTRY_INIT };
+    WGPUBindGroupDescriptor descriptor = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
+    WGPUTextureView page_view;
+
+    s_device = device;
+    s_queue = queue;
+    s_page_count = 0;
+    s_table_count = 0;
+    if (!create_pipeline(color_format)) {
+        return 0;
+    }
+    s_frame_buffer = create_buffer(sizeof(SpriteFrame), WGPUBufferUsage_Uniform);
+    s_material_buffer = create_buffer(sizeof(s_materials), WGPUBufferUsage_Storage);
+    s_vertex_buffer = create_buffer(sizeof(s_vertices), WGPUBufferUsage_Vertex);
+    texture_descriptor.usage = WGPUTextureUsage_TextureBinding | WGPUTextureUsage_CopyDst;
+    texture_descriptor.dimension = WGPUTextureDimension_2D;
+    texture_descriptor.size.width = 256;
+    texture_descriptor.size.height = 256;
+    texture_descriptor.size.depthOrArrayLayers = MAX_SPRITE_PAGES;
+    texture_descriptor.format = WGPUTextureFormat_R8Uint;
+    s_page_texture = wgpuDeviceCreateTexture(s_device, &texture_descriptor);
+    view_descriptor.dimension = WGPUTextureViewDimension_2DArray;
+    view_descriptor.arrayLayerCount = MAX_SPRITE_PAGES;
+    page_view = wgpuTextureCreateView(s_page_texture, &view_descriptor);
+
+    entries[0].binding = 0;
+    entries[0].buffer = s_frame_buffer;
+    entries[0].size = sizeof(SpriteFrame);
+    entries[1].binding = 1;
+    entries[1].buffer = s_material_buffer;
+    entries[1].size = sizeof(s_materials);
+    entries[2].binding = 2;
+    entries[2].textureView = page_view;
+    descriptor.layout = s_layout;
+    descriptor.entryCount = 3;
+    descriptor.entries = entries;
+    s_bind_group = wgpuDeviceCreateBindGroup(s_device, &descriptor);
+    wgpuTextureViewRelease(page_view);
+    return s_bind_group != NULL && s_frame_buffer != NULL && s_material_buffer != NULL &&
+           s_vertex_buffer != NULL && s_page_texture != NULL;
+}
+
+/** @brief Libère le pipeline, les pages et les tables. */
+void ft_render_webgpu_sprites_destroy(void)
+{
+    if (s_bind_group != NULL) {
+        wgpuBindGroupRelease(s_bind_group);
+        s_bind_group = NULL;
+    }
+    if (s_page_texture != NULL) {
+        wgpuTextureRelease(s_page_texture);
+        s_page_texture = NULL;
+    }
+    if (s_vertex_buffer != NULL) {
+        wgpuBufferRelease(s_vertex_buffer);
+        s_vertex_buffer = NULL;
+    }
+    if (s_material_buffer != NULL) {
+        wgpuBufferRelease(s_material_buffer);
+        s_material_buffer = NULL;
+    }
+    if (s_frame_buffer != NULL) {
+        wgpuBufferRelease(s_frame_buffer);
+        s_frame_buffer = NULL;
+    }
+    if (s_pipeline != NULL) {
+        wgpuRenderPipelineRelease(s_pipeline);
+        s_pipeline = NULL;
+    }
+    if (s_layout != NULL) {
+        wgpuBindGroupLayoutRelease(s_layout);
+        s_layout = NULL;
+    }
+    s_page_count = 0;
+    s_table_count = 0;
+}
+
+/** @brief Couche de la page (ajoutée à sa première rencontre) ; -1 si toutes sont prises. */
+static int find_page(const unsigned char *page)
+{
+    int index;
+
+    for (index = 0; index < s_page_count; ++index) {
+        if (s_pages[index] == page) {
+            return index;
+        }
+    }
+    if (s_page_count == MAX_SPRITE_PAGES) {
+        return -1;
+    }
+    s_pages[s_page_count] = page;
+    return s_page_count++;
+}
+
+/** @brief Envoie une page à la carte graphique (son contenu peut changer d'une image à l'autre). */
+static void upload_page(int layer)
+{
+    WGPUTexelCopyTextureInfo destination = WGPU_TEXEL_COPY_TEXTURE_INFO_INIT;
+    WGPUTexelCopyBufferLayout layout = WGPU_TEXEL_COPY_BUFFER_LAYOUT_INIT;
+    WGPUExtent3D size = WGPU_EXTENT_3D_INIT;
+
+    destination.texture = s_page_texture;
+    destination.origin.z = (uint32_t)layer;
+    layout.bytesPerRow = 256;
+    layout.rowsPerImage = 256;
+    size.width = 256;
+    size.height = 256;
+    size.depthOrArrayLayers = 1;
+    wgpuQueueWriteTexture(s_queue, &destination, (const void *)s_pages[layer], SPRITE_PAGE_BYTES, &layout, &size);
+}
+
+/** @brief Ajuste les 256 lignes d'une table (ligne = texel du sprite). */
+static void fit_table(int slot, const uint32_t *palette)
+{
+    int row;
+
+    for (row = 0; row < 256; ++row) {
+        ft_render_webgpu_fit_blend_row(s_tables[slot] + (size_t)row * 256u, palette, s_materials[slot * 256 + row]);
+    }
+}
+
+/** @brief Emplacement de la table (ajustée à sa première rencontre) ; -1 si tous sont pris. */
+static int find_table(const unsigned char *table, const uint32_t *palette)
+{
+    int index;
+
+    for (index = 0; index < s_table_count; ++index) {
+        if (s_tables[index] == table) {
+            return index;
+        }
+    }
+    if (s_table_count == MAX_SPRITE_TABLES) {
+        return -1;
+    }
+    s_tables[s_table_count] = table;
+    fit_table(s_table_count, palette);
+    return s_table_count++;
+}
+
+/** @brief Rectangle de découpe d'un sprite dans la surface (ciseau) ; 0 s'il est vide. */
+static int sprite_scissor(const FtRenderViewport *clip, const FtRenderDisplayArea *area,
+                          int surface_width, int surface_height, uint32_t rect[4])
+{
+    float scale_x = area->width / (float)area->image_width;
+    float scale_y = area->height / (float)area->image_height;
+    float left = area->x + (float)clip->left * scale_x;
+    float top = area->y + (float)clip->top * scale_y;
+    float right = area->x + (float)(clip->right + 1) * scale_x;
+    float bottom = area->y + (float)(clip->bottom + 1) * scale_y;
+
+    if (left < 0.0f) left = 0.0f;
+    if (top < 0.0f) top = 0.0f;
+    if (right > (float)surface_width) right = (float)surface_width;
+    if (bottom > (float)surface_height) bottom = (float)surface_height;
+    if (right <= left || bottom <= top) {
+        return 0;
+    }
+    rect[0] = (uint32_t)(left + 0.5f);
+    rect[1] = (uint32_t)(top + 0.5f);
+    rect[2] = (uint32_t)(right + 0.5f) - rect[0];
+    rect[3] = (uint32_t)(bottom + 0.5f) - rect[1];
+    return rect[2] > 0 && rect[3] > 0;
+}
+
+/**
+ * @brief Trace les sprites d'interface de l'image (ft_render_scene) par-dessus la surface.
+ * @param encoder Encodeur de commandes de l'image.
+ * @param color_view Image de la surface, déjà remplie (son contenu est gardé).
+ * @param surface_width Largeur de la surface en pixels.
+ * @param surface_height Hauteur de la surface en pixels.
+ * @param area Zone d'affichage de l'image du jeu.
+ * @param palette Palette courante, 256 mots 0xAARRGGBB.
+ */
+void ft_render_webgpu_sprites_draw(WGPUCommandEncoder encoder, WGPUTextureView color_view,
+                                   int surface_width, int surface_height,
+                                   const FtRenderDisplayArea *area, const uint32_t *palette)
+{
+    static const int corners[6] = { 0, 1, 2, 1, 2, 3 };
+    static unsigned char s_page_uploaded[MAX_SPRITE_PAGES];
+    const FtRenderSceneSprite *sprites;
+    SpriteFrame frame;
+    WGPURenderPassColorAttachment color = WGPU_RENDER_PASS_COLOR_ATTACHMENT_INIT;
+    WGPURenderPassDescriptor pass_descriptor = WGPU_RENDER_PASS_DESCRIPTOR_INIT;
+    WGPURenderPassEncoder pass;
+    int sprite_count;
+    int drawn = 0;
+    int index;
+    int corner;
+    int layers[FT_RENDER_SCENE_MAX_SPRITES];
+
+    sprites = ft_render_scene_get_sprites(&sprite_count);
+    if (s_pipeline == NULL || sprite_count == 0) {
+        return;
+    }
+    /* Palette changée : toutes les lignes de mélange sont à refaire. */
+    if (memcmp(s_material_palette, palette, sizeof(s_material_palette)) != 0) {
+        memcpy(s_material_palette, palette, sizeof(s_material_palette));
+        for (index = 0; index < s_table_count; ++index) {
+            fit_table(index, palette);
+        }
+    }
+    memset(s_page_uploaded, 0, sizeof(s_page_uploaded));
+    for (index = 0; index < sprite_count; ++index) {
+        const FtRenderSceneSprite *sprite = &sprites[index];
+        int layer = find_page(sprite->page);
+        int table = find_table(sprite->table, palette);
+
+        layers[index] = -1;
+        if (layer < 0 || table < 0) {
+            continue;
+        }
+        if (!s_page_uploaded[layer]) {
+            upload_page(layer);
+            s_page_uploaded[layer] = 1;
+        }
+        layers[index] = drawn;
+        for (corner = 0; corner < 6; ++corner) {
+            SpriteVertex *vertex = &s_vertices[drawn * 6 + corner];
+            int k = corners[corner];
+
+            vertex->position[0] = sprite->x[k];
+            vertex->position[1] = sprite->y[k];
+            vertex->texel[0] = sprite->u[k];
+            vertex->texel[1] = sprite->v[k];
+            vertex->page_table = ((uint32_t)table << 16) | (uint32_t)layer;
+        }
+        ++drawn;
+    }
+    if (drawn == 0) {
+        return;
+    }
+    frame.image_size[0] = (float)area->image_width;
+    frame.image_size[1] = (float)area->image_height;
+    frame.unused[0] = 0.0f;
+    frame.unused[1] = 0.0f;
+    wgpuQueueWriteBuffer(s_queue, s_frame_buffer, 0, &frame, sizeof(frame));
+    wgpuQueueWriteBuffer(s_queue, s_material_buffer, 0, s_materials, sizeof(s_materials));
+    wgpuQueueWriteBuffer(s_queue, s_vertex_buffer, 0, s_vertices, sizeof(SpriteVertex) * 6u * (size_t)drawn);
+
+    color.view = color_view;
+    color.loadOp = WGPULoadOp_Load;
+    color.storeOp = WGPUStoreOp_Store;
+    pass_descriptor.colorAttachmentCount = 1;
+    pass_descriptor.colorAttachments = &color;
+    pass = wgpuCommandEncoderBeginRenderPass(encoder, &pass_descriptor);
+    wgpuRenderPassEncoderSetViewport(pass, area->x, area->y, area->width, area->height, 0.0f, 1.0f);
+    wgpuRenderPassEncoderSetPipeline(pass, s_pipeline);
+    wgpuRenderPassEncoderSetBindGroup(pass, 0, s_bind_group, 0, NULL);
+    wgpuRenderPassEncoderSetVertexBuffer(pass, 0, s_vertex_buffer, 0, sizeof(SpriteVertex) * 6u * (size_t)drawn);
+    /* Dans l'ordre du jeu, chacun découpé à son rectangle. */
+    for (index = 0; index < sprite_count; ++index) {
+        uint32_t rect[4];
+
+        if (layers[index] < 0 ||
+            !sprite_scissor(&sprites[index].clip, area, surface_width, surface_height, rect)) {
+            continue;
+        }
+        wgpuRenderPassEncoderSetScissorRect(pass, rect[0], rect[1], rect[2], rect[3]);
+        wgpuRenderPassEncoderDraw(pass, 6, 1, (uint32_t)layers[index] * 6u, 0);
+    }
+    wgpuRenderPassEncoderEnd(pass);
+    wgpuRenderPassEncoderRelease(pass);
+}

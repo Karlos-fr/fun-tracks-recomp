@@ -74,6 +74,8 @@ int ft_unit_test_math(void)
     failures += compare_unary("ft_cos (petits angles)", ft_cos, cos, -1.0, 1.0);
     failures += compare_unary("ft_atan", ft_atan, atan, -100.0, 100.0);
     failures += compare_unary("ft_asin", ft_asin, asin, -1.0, 1.0);
+    failures += compare_unary("ft_tan", ft_tan, tan, -1000.0, 1000.0);
+    failures += compare_unary("ft_tan (petits angles)", ft_tan, tan, -1.5, 1.5);
     for (trial = 0; trial < TRIAL_COUNT; ++trial) {
         double y = random_between(-30000.0, 30000.0);
         double x = random_between(-30000.0, 30000.0);

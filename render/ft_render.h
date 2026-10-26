@@ -90,6 +90,15 @@ void ft_render_write_image(const unsigned char *source, int source_pitch, int wi
 void ft_render_mark_world_image(const unsigned char *pixels, int pitch, int left, int top, int right,
                                 int bottom);
 
+/**
+ * @brief Dit si un sprite copié dans cette image est tracé par le moteur GPU plutôt qu'en
+ *        logiciel : en mode 3D, dans l'image du jeu, une fois le décor d'une vue tracé
+ *        (l'interface de la course, posée sur la scène 3D).
+ * @param pixels Premier pixel de l'image où le jeu copie le sprite.
+ * @return Non nul si le sprite va au moteur GPU (ft_render_scene_add_sprite).
+ */
+int ft_render_takes_interface_sprite(const unsigned char *pixels);
+
 /** @brief Remet toute l'image à la couleur 0. */
 void ft_render_clear_image(void);
 

@@ -14,6 +14,73 @@
 
 #include "render/software/software_renderer.h"
 #include "render/software/ft_render_sprite.h"
+#include "render/ft_render.h"
+#include "render/ft_render_scene.h"
+
+/*
+ * Recomp (étape 10) : en mode 3D, l'interface copiée après le décor (textes, compteurs, jauges)
+ * va au moteur GPU, qui la pose sur la scène avec la position, la découpe et la table de mélange
+ * du noyau de copie (0x00465CE5, ou 0x00468DA0 pour un sprite tourné).
+ */
+static void queue_interface_sprite(const FtRenderSpriteTarget *target, int32_t x_fixed8, int32_t y_fixed8,
+                                   const FtRenderSpriteSource *source, const int32_t *matrix)
+{
+    FtRenderSceneSprite sprite;
+    int corner;
+
+    sprite.page = (const unsigned char *)((uintptr_t)source->page & ~(uintptr_t)0xFFFF);
+    sprite.table = (const unsigned char *)((uintptr_t)source->blend_table & ~(uintptr_t)0xFFFF);
+    sprite.clip.left = target->left;
+    sprite.clip.top = target->top;
+    sprite.clip.right = target->right - 1;
+    sprite.clip.bottom = target->bottom - 1;
+    if (matrix == NULL) {
+        /* Comme le noyau : coin haut gauche entier, largeur et hauteur en texels entiers. */
+        int32_t x = (int32_t)((uint32_t)x_fixed8 - (uint32_t)source->hotspot_x_fixed8) >> 8;
+        int32_t y = (int32_t)((uint32_t)y_fixed8 - (uint32_t)source->hotspot_y_fixed8) >> 8;
+        int32_t width = (source->right_fixed8 >> 8) - (source->left_fixed8 >> 8);
+        int32_t height = (source->bottom_fixed8 >> 8) - (source->top_fixed8 >> 8);
+        float u = (float)((source->left_fixed8 >> 8) & 0xFF);
+        float v = (float)((source->top_fixed8 >> 8) & 0xFF);
+
+        if (width <= 0 || height <= 0) {
+            return;
+        }
+        for (corner = 0; corner < 4; ++corner) {
+            int right = corner & 1;
+            int bottom = corner >> 1;
+
+            sprite.x[corner] = (float)(x + (right ? width : 0));
+            sprite.y[corner] = (float)(y + (bottom ? height : 0));
+            sprite.u[corner] = u + (float)(right ? width : 0);
+            sprite.v[corner] = v + (float)(bottom ? height : 0);
+        }
+    } else {
+        /* Comme le noyau des sprites tournés : coins par la matrice (en 65536e) depuis le point
+         * d'accroche, bord droit et bas rentrés d'un seizième de texel. */
+        double m0 = (double)matrix[0] / 65536.0;
+        double m1 = (double)matrix[1] / 65536.0;
+        double m2 = (double)matrix[2] / 65536.0;
+        double m3 = (double)matrix[3] / 65536.0;
+        double hotspot_x = (double)source->hotspot_x_fixed8 / 256.0;
+        double hotspot_y = (double)source->hotspot_y_fixed8 / 256.0;
+        double width = (double)(source->right_fixed8 - 0x10 - source->left_fixed8) / 256.0;
+        double height = (double)(source->bottom_fixed8 - 0x10 - source->top_fixed8) / 256.0;
+        double origin_x = (double)x_fixed8 / 256.0 - hotspot_x * m0 - hotspot_y * m2;
+        double origin_y = (double)y_fixed8 / 256.0 - hotspot_x * m1 - hotspot_y * m3;
+
+        for (corner = 0; corner < 4; ++corner) {
+            double right = (double)(corner & 1);
+            double bottom = (double)(corner >> 1);
+
+            sprite.x[corner] = (float)(origin_x + right * width * m0 + bottom * height * m2);
+            sprite.y[corner] = (float)(origin_y + right * width * m1 + bottom * height * m3);
+            sprite.u[corner] = (float)((double)source->left_fixed8 / 256.0 + right * width);
+            sprite.v[corner] = (float)((double)source->top_fixed8 / 256.0 + bottom * height);
+        }
+    }
+    ft_render_scene_add_sprite(&sprite);
+}
 
 /* Origine : 0x00456F90 RegisterSoftwareRendererCallbacks. */
 /* Recomp (étape 8.3) : la table d'appels du rendu logiciel n'est plus remplie (graphics_dispatch.c
@@ -190,6 +257,10 @@ void ft_render_rasterize_current_software_renderer_resource(void)
         source.bottom_fixed8 = g_software_renderer_blit_parameters.source_bottom_fixed8_14;
         source.page = g_software_renderer_blit_parameters.source_page_18;
         source.blend_table = g_software_renderer_blit_parameters.color_lookup_1c;
+        if (ft_render_takes_interface_sprite(target.pixels)) {
+            queue_interface_sprite(&target, sprite_position[0], sprite_position[1], &source, matrix);
+            return;
+        }
         if (matrix == 0) {
             ft_render_blit_sprite(&target, sprite_position[0], sprite_position[1], &source);
         } else {

@@ -49,6 +49,8 @@ static const FtHarnessKeyName s_key_names[] = {
 
 static bool s_is_initialized;
 static bool s_is_active;
+/** Commande « autopilot » du scénario : la voiture du joueur conduite par l'IA du jeu. */
+static bool s_is_autopilot;
 static char s_output_directory[FT_HARNESS_PATH_LENGTH_MAX];
 static FtHarnessKeyEvent s_key_events[FT_HARNESS_KEY_EVENT_COUNT_MAX];
 static size_t s_key_event_count;
@@ -164,6 +166,8 @@ static void load_scenario(const char *path)
                 fail("trop d'images dans le scénario", "");
             }
             s_image_ticks[s_image_tick_count++] = tick;
+        } else if (word_count == 2 && strcmp(command, "autopilot") == 0) {
+            s_is_autopilot = true;
         } else if (word_count == 2 && strcmp(command, "end") == 0) {
             s_end_tick = tick;
             has_end = true;
@@ -207,6 +211,16 @@ bool ft_harness_is_active(void)
         s_is_active = true;
     }
     return s_is_active;
+}
+
+/**
+ * @brief Dit si le scénario confie la voiture du joueur à l'IA du jeu (commande « autopilot ») :
+ *        elle suit la piste comme les adversaires ; caméra et interface restent celles du joueur.
+ * @return false hors harnais.
+ */
+bool ft_harness_is_autopilot(void)
+{
+    return ft_harness_is_active() && s_is_autopilot;
 }
 
 long ft_harness_read_clock_ms(void)

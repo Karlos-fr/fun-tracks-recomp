@@ -10,6 +10,7 @@
 #include "render/ft_render_engine.h"
 #include "render/ft_render.h"
 #include "render/ft_render_webgpu_scene.h"
+#include "render/ft_render_webgpu_sprites.h"
 #include "render/ft_render_webgpu.h"
 
 #include <SDL3/SDL.h>
@@ -304,6 +305,7 @@ static void release_image_texture(void)
 /** @brief Libère tous les objets WebGPU, dans l'ordre inverse de leur création. */
 static void destroy_engine(void)
 {
+    ft_render_webgpu_sprites_destroy();
     ft_render_webgpu_scene_destroy();
     release_image_texture();
     if (s_sampler != NULL) {
@@ -414,7 +416,8 @@ static int create_engine(SDL_Window *window, int is_vsync_enabled)
     }
     s_queue = wgpuDeviceGetQueue(s_device);
     if (!choose_surface_format() || !create_pipeline() ||
-        !ft_render_webgpu_scene_create(s_device, s_queue, s_surface_format)) {
+        !ft_render_webgpu_scene_create(s_device, s_queue, s_surface_format) ||
+        !ft_render_webgpu_sprites_create(s_device, s_queue, s_surface_format)) {
         destroy_engine();
         return 0;
     }
@@ -615,6 +618,7 @@ static void compare_with_software(const uint32_t *pixels, const uint32_t *palett
     draw_layer(encoder, view, s_pipeline, s_bind_group, &area);
     ft_render_webgpu_scene_draw(encoder, view, s_image_width, s_image_height, &area, palette);
     draw_layer(encoder, view, s_overlay_pipeline, s_overlay_bind_group, &area);
+    ft_render_webgpu_sprites_draw(encoder, view, s_image_width, s_image_height, &area, palette);
     source.texture = texture;
     destination.buffer = buffer;
     destination.layout.bytesPerRow = (uint32_t)s_image_width * 4u;
@@ -757,6 +761,7 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
     if (is_scene_drawn) {
         ft_render_webgpu_scene_draw(encoder, view, s_surface_width, s_surface_height, &area, palette);
         draw_layer(encoder, view, s_overlay_pipeline, s_overlay_bind_group, &area);
+        ft_render_webgpu_sprites_draw(encoder, view, s_surface_width, s_surface_height, &area, palette);
     }
     commands = wgpuCommandEncoderFinish(encoder, NULL);
     wgpuQueueSubmit(s_queue, 1, &commands);

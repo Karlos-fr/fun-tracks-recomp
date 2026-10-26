@@ -44,6 +44,8 @@ static FtRenderViewport s_world_rects[FT_RENDER_SCENE_MAX_VIEWS];
 static int s_world_rect_count;
 /** Palette en couleurs vraies (0xFFRRGGBB). */
 static uint32_t s_palette[FT_RENDER_PALETTE_COLOR_COUNT];
+/** Image du jeu dont le décor d'une vue est tracé pour l'image en cours (NULL : aucune). */
+static const unsigned char *s_world_source;
 
 /** @brief Palette de départ de DirectDraw en 1997 : couleur 0 noire, toutes les autres blanches. */
 static void reset_palette(void)
@@ -271,11 +273,24 @@ void ft_render_mark_world_image(const unsigned char *pixels, int pitch, int left
                pixels + (ptrdiff_t)row * pitch + left, (size_t)(right - left + 1));
     }
     rect = &s_world_rects[s_world_rect_count++];
+    s_world_source = pixels;
     rect->left = left;
     rect->top = top;
     rect->right = right;
     rect->bottom = bottom;
     ft_render_scene_mark_world_drawn();
+}
+
+/**
+ * @brief Dit si un sprite copié dans cette image est tracé par le moteur GPU plutôt qu'en
+ *        logiciel : en mode 3D, dans l'image du jeu, une fois le décor d'une vue tracé
+ *        (l'interface de la course, posée sur la scène 3D).
+ * @param pixels Premier pixel de l'image où le jeu copie le sprite.
+ * @return Non nul si le sprite va au moteur GPU (ft_render_scene_add_sprite).
+ */
+int ft_render_takes_interface_sprite(const unsigned char *pixels)
+{
+    return s_world_rect_count > 0 && pixels == s_world_source && ft_render_is_scene_3d();
 }
 
 /**
@@ -365,5 +380,6 @@ void ft_render_present(void)
     s_engine->present(s_color_image, s_palette,
                       s_is_scene_3d && s_engine == &g_render_engine_webgpu && build_overlay() ? s_overlay : NULL);
     s_world_rect_count = 0;
+    s_world_source = NULL;
     ft_render_scene_clear();
 }

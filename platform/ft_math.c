@@ -2,8 +2,8 @@
  * @file ft_math.c
  * @brief Fonctions trigonométriques identiques au bit près sur toutes les plates-formes.
  *
- * D'après fdlibm 5.3 (k_sin.c, k_cos.c, e_rem_pio2.c, s_sin.c, s_cos.c, s_atan.c, e_atan2.c,
- * e_asin.c) :
+ * D'après fdlibm 5.3 (k_sin.c, k_cos.c, k_tan.c, e_rem_pio2.c, s_sin.c, s_cos.c, s_tan.c, s_atan.c,
+ * e_atan2.c, e_asin.c) :
  *
  *   Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
  *   Developed at SunPro, a Sun Microsystems, Inc. business.
@@ -445,4 +445,96 @@ double ft_asin(double x)
         t = quarter_pi_high - (p - q);
     }
     return hx > 0 ? t : -t;
+}
+
+/**
+ * Tangente sur [−π/4, π/4] ; y : correction de x ; odd : 1 rend tan, −1 rend −1/tan (k_tan.c,
+ * version corrigée de 2004).
+ */
+static double kernel_tan(double x, double y, int odd)
+{
+    static const double t[13] = {
+        3.33333333333334091986e-01, 1.33333333333201242699e-01, 5.39682539762260521377e-02,
+        2.18694882948595424599e-02, 8.86323982359930005737e-03, 3.59207910759131235356e-03,
+        1.45620945432529025516e-03, 5.88041240820264096874e-04, 2.46463134818469906812e-04,
+        7.81794442939557092300e-05, 7.14072491382608190305e-05, -1.85586374855275456654e-05,
+        2.59073051863633712884e-05
+    };
+    static const double quarter_pi = 7.85398163397448278999e-01;
+    static const double quarter_pi_low = 3.06161699786838301793e-17;
+    int32_t hx = high_word(x);
+    int32_t ix = hx & 0x7fffffff;
+    double z;
+    double r;
+    double v;
+    double w;
+    double s;
+    double a;
+    double inverse;
+
+    if (ix < 0x3e300000 && (int)x == 0) { /* |x| < 2^-28 */
+        if (((uint32_t)ix | low_word(x) | (uint32_t)(odd + 1)) == 0) {
+            return 1.0 / fabs(x);
+        }
+        if (odd == 1) {
+            return x;
+        }
+        /* −1 / (x + y), soigneusement. */
+        w = x + y;
+        z = from_words(high_word(w), 0);
+        v = y - (z - x);
+        a = -1.0 / w;
+        inverse = from_words(high_word(a), 0);
+        s = 1.0 + inverse * z;
+        return inverse + a * (s + inverse * v);
+    }
+    if (ix >= 0x3FE59428) { /* |x| ≥ 0,6744 : tan(π/4 − x) */
+        if (hx < 0) {
+            x = -x;
+            y = -y;
+        }
+        z = quarter_pi - x;
+        w = quarter_pi_low - y;
+        x = z + w;
+        y = 0.0;
+    }
+    z = x * x;
+    w = z * z;
+    r = t[1] + w * (t[3] + w * (t[5] + w * (t[7] + w * (t[9] + w * t[11]))));
+    v = z * (t[2] + w * (t[4] + w * (t[6] + w * (t[8] + w * (t[10] + w * t[12])))));
+    s = z * x;
+    r = y + z * (s * (r + v) + y);
+    r += t[0] * s;
+    w = x + r;
+    if (ix >= 0x3FE59428) {
+        v = (double)odd;
+        return (double)(1 - ((hx >> 30) & 2)) * (v - 2.0 * (x - (w * w / (w + v) - r)));
+    }
+    if (odd == 1) {
+        return w;
+    }
+    /* −1 / (x + r), soigneusement. */
+    z = from_words(high_word(w), 0);
+    v = r - (z - x);
+    a = -1.0 / w;
+    inverse = from_words(high_word(a), 0);
+    s = 1.0 + inverse * z;
+    return inverse + a * (s + inverse * v);
+}
+
+/** Tangente de x (radians) (s_tan.c). */
+double ft_tan(double x)
+{
+    double y[2];
+    int32_t ix = high_word(x) & 0x7fffffff;
+    int32_t n;
+
+    if (ix <= 0x3fe921fb) {
+        return kernel_tan(x, 0.0, 1);
+    }
+    if (ix >= 0x7ff00000) {
+        return x - x;
+    }
+    n = reduce_half_pi(x, y);
+    return kernel_tan(y[0], y[1], 1 - ((n & 1) << 1)); /* 1 : n pair, −1 : n impair */
 }

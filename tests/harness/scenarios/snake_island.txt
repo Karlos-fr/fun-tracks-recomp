@@ -1,0 +1,33 @@
+# Snake Island (circuit 3, l'île) en course unique : menus, puis voiture du joueur conduite par l'IA du
+# jeu (commande autopilot), qui suit la piste comme les adversaires.
+0 autopilot
+250 press RETURN
+254 release RETURN
+340 press RETURN
+344 release RETURN
+410 press RETURN
+414 release RETURN
+445 press DOWN
+449 release DOWN
+480 press RETURN
+484 release RETURN
+560 press RETURN
+564 release RETURN
+600 press DOWN
+604 release DOWN
+615 press DOWN
+619 release DOWN
+640 press RETURN
+644 release RETURN
+900 image
+1500 image
+2100 image
+2700 image
+3300 image
+3900 image
+4500 image
+5100 image
+5700 image
+6300 image
+6900 image
+7200 end

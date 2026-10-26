@@ -70,6 +70,8 @@ typedef struct SceneVertex {
     uint32_t page;    /* Page de texture (16 bits bas) ; sorte de mélange (bits 16 et suivants). */
     float corner[2];  /* Sprites : décalage du coin à l'écran, en pixels × profondeur (taille fixe :
                          en pixels) ; 0 sinon. */
+    float others[2][3]; /* Faces : positions des deux autres sommets du triangle (le jeu rejette
+                           un triangle d'après la somme de ses trois profondeurs) ; sinon nulles. */
 } SceneVertex;
 
 /** Jeu de pages de texture, tableau de textures de la carte graphique. */
@@ -142,8 +144,14 @@ static int s_has_materials;
 /** Faces rencontrées par code, pour le journal (FT_RENDER_SCENE_LOG). */
 static unsigned long s_face_code_counts[FACE_CODE_COUNT];
 
-/** Shader WGSL : projection du jeu, texel lu dans la page, palette ou mélange ajusté. */
-static const char s_shader_source[] =
+/*
+ * Shader WGSL : projection du jeu, texel lu dans la page, palette ou mélange ajusté. En deux
+ * chaînes (sommets, puis pixels) réunies à la création : C99 ne garantit pas plus de 4095
+ * caractères par chaîne (refusé par le compilateur d'Android).
+ */
+/** Shader WGSL, première partie : déclarations et traitement des sommets. */
+static const char s_shader_vertex_source[] =
+    "const FRONT_FACING: bool = true;\n"
     "struct View { r0: vec4f, r1: vec4f, r2: vec4f, projection: vec4f, misc: vec4f };\n"
     "struct Object { offset: vec4f, c0: vec4f, c1: vec4f, c2: vec4f };\n"
     "@group(0) @binding(0) var<storage, read> views: array<View>;\n"
@@ -152,9 +160,15 @@ static const char s_shader_source[] =
     "@group(0) @binding(3) var<storage, read> materials: array<vec4f, 768>;\n"
     "@group(1) @binding(0) var pages: texture_2d_array<u32>;\n"
     "struct VertexInput { @location(0) position: vec3f, @location(1) texel: vec2f, @location(2) page: u32,\n"
-    "    @location(3) corner: vec2f };\n"
+    "    @location(3) corner: vec2f, @location(4) other0: vec3f, @location(5) other1: vec3f };\n"
     "struct VertexOutput { @builtin(position) position: vec4f, @location(0) texel: vec2f,\n"
-    "    @location(1) @interpolate(flat) page: u32 };\n"
+    "    @location(1) @interpolate(flat) page: u32, @location(2) @interpolate(flat) cull: u32 };\n"
+    /* Profondeur d'un sommet avant la borne du jeu (Z + depth_bias). */
+    "fn vertex_depth(view: View, object: Object, position: vec3f) -> f32 {\n"
+    "    let world = object.offset.xyz + object.c0.xyz * position.x\n"
+    "        + object.c1.xyz * position.y + object.c2.xyz * position.z;\n"
+    "    return dot(view.r2.xyz, world) + view.misc.x;\n"
+    "}\n"
     "@vertex fn vertex_main(input: VertexInput, @builtin(instance_index) object_index: u32) -> VertexOutput {\n"
     "    let object = objects[object_index];\n"
     "    let view = views[u32(object.offset.w)];\n"
@@ -162,7 +176,10 @@ static const char s_shader_source[] =
     "        + object.c1.xyz * input.position.y + object.c2.xyz * input.position.z;\n"
     "    let x = dot(view.r0.xyz, world);\n"
     "    let y = dot(view.r1.xyz, world);\n"
-    "    let w = dot(view.r2.xyz, world) + view.misc.x;\n"
+    /* Comme le jeu (0x00449FA0), un sommet derrière la caméra est ramené sur son plan (profondeur
+     * bornée à depth_bias) au lieu d'être découpé. */
+    "    let depth = vertex_depth(view, object, input.position);\n"
+    "    let w = max(depth, view.misc.x);\n"
     "    let kind = input.page >> 16u;\n"
     "    var corner = input.corner;\n"
     "    if (kind == 4u || kind == 5u) {\n"
@@ -175,17 +192,55 @@ static const char s_shader_source[] =
     "                                - corner.y * view.misc.w, view.misc.y, w);\n"
     "    output.texel = input.texel;\n"
     "    output.page = input.page;\n"
+    /* Faces des maillages (coin nul : ni sprite ni point) : éliminées vues de dos, comme le jeu
+     * (aire signée à l'écran) ; bit 1 : vue en miroir (rétroviseur, échelle de projection négative),
+     * où le jeu inverse le signe. */
+    "    output.cull = select(0u, 1u, input.corner.x == 0.0 && input.corner.y == 0.0)\n"
+    "        | select(0u, 2u, view.projection.y > 0.0);\n"
+    /* Le jeu ne trace une face que si la somme des profondeurs (bornées) de ses trois sommets,
+     * en quarts d'unité, dépasse 600 : la face trop proche de la caméra est rejetée entière (ses
+     * trois sommets, qui font le même calcul, sont posés au même point hors de l'image). Le jeu
+     * n'a pas de tampon de profondeur : il trie les faces par cette somme. Une face dont un sommet
+     * est ramené sur le plan de la caméra n'a pas de profondeur par pixel qui ait un sens ; elle
+     * prend donc, constante, la profondeur moyenne de sa clé de tri. */
+    "    if ((output.cull & 1u) != 0u) {\n"
+    "        let depth0 = vertex_depth(view, object, input.other0);\n"
+    "        let depth1 = vertex_depth(view, object, input.other1);\n"
+    "        let sum = w + max(depth0, view.misc.x) + max(depth1, view.misc.x);\n"
+    "        if (4.0 * sum <= 600.0) {\n"
+    "            output.position = vec4f(2.0, 2.0, 0.0, 1.0);\n"
+    "        } else if (min(depth, min(depth0, depth1)) < view.misc.x) {\n"
+    "            output.position.z = view.misc.y * 3.0 / sum * w;\n"
+    "        }\n"
+    "    }\n"
     "    return output;\n"
+    "}\n";
+
+/** Shader WGSL, seconde partie : traitement des pixels. */
+static const char s_shader_fragment_source[] =
+    "fn is_back_face(input: VertexOutput, front_facing: bool) -> bool {\n"
+    "    if ((input.cull & 1u) == 0u) {\n"
+    "        return false;\n"
+    "    }\n"
+    "    return (front_facing == FRONT_FACING) == ((input.cull & 2u) != 0u);\n"
     "}\n"
     "fn texel_index(input: VertexOutput) -> u32 {\n"
     "    let texel = vec2i(floor(input.texel)) & vec2i(255);\n"
     "    return textureLoad(pages, texel, i32(input.page & 0xffffu), 0).r;\n"
     "}\n"
-    "@fragment fn fragment_opaque(input: VertexOutput) -> @location(0) vec4f {\n"
+    "@fragment fn fragment_opaque(input: VertexOutput, @builtin(front_facing) front_facing: bool)\n"
+    "    -> @location(0) vec4f {\n"
+    "    if (is_back_face(input, front_facing)) {\n"
+    "        discard;\n"
+    "    }\n"
     "    let color = palette[texel_index(input)];\n"
     "    return vec4f(f32((color >> 16u) & 255u), f32((color >> 8u) & 255u), f32(color & 255u), 255.0) / 255.0;\n"
     "}\n"
-    "@fragment fn fragment_blended(input: VertexOutput) -> @location(0) vec4f {\n"
+    "@fragment fn fragment_blended(input: VertexOutput, @builtin(front_facing) front_facing: bool)\n"
+    "    -> @location(0) vec4f {\n"
+    "    if (is_back_face(input, front_facing)) {\n"
+    "        discard;\n"
+    "    }\n"
     "    let kind = input.page >> 16u;\n"
     "    var row: u32;\n"
     "    if (kind == 3u) {\n"
@@ -236,7 +291,8 @@ static int create_pipelines(WGPUTextureFormat color_format)
     WGPUBindGroupLayout layouts[2];
     WGPUPipelineLayoutDescriptor pipeline_layout_descriptor = WGPU_PIPELINE_LAYOUT_DESCRIPTOR_INIT;
     WGPUPipelineLayout pipeline_layout;
-    WGPUVertexAttribute attributes[4] = { WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT,
+    WGPUVertexAttribute attributes[6] = { WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT,
+                                          WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT,
                                           WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT };
     WGPUVertexBufferLayout vertex_layout = WGPU_VERTEX_BUFFER_LAYOUT_INIT;
     WGPUColorTargetState target = WGPU_COLOR_TARGET_STATE_INIT;
@@ -245,10 +301,15 @@ static int create_pipelines(WGPUTextureFormat color_format)
     WGPUDepthStencilState depth = WGPU_DEPTH_STENCIL_STATE_INIT;
     WGPURenderPipelineDescriptor pipeline_descriptor = WGPU_RENDER_PIPELINE_DESCRIPTOR_INIT;
     int index;
+    char *source = NULL;
 
-    wgsl.code = string_view(s_shader_source);
+    if (SDL_asprintf(&source, "%s%s", s_shader_vertex_source, s_shader_fragment_source) < 0) {
+        return 0;
+    }
+    wgsl.code = string_view(source);
     module_descriptor.nextInChain = &wgsl.chain;
     module = wgpuDeviceCreateShaderModule(s_device, &module_descriptor);
+    SDL_free(source);
     if (module == NULL) {
         return 0;
     }
@@ -286,9 +347,15 @@ static int create_pipelines(WGPUTextureFormat color_format)
     attributes[3].format = WGPUVertexFormat_Float32x2;
     attributes[3].offset = 24;
     attributes[3].shaderLocation = 3;
+    attributes[4].format = WGPUVertexFormat_Float32x3;
+    attributes[4].offset = 32;
+    attributes[4].shaderLocation = 4;
+    attributes[5].format = WGPUVertexFormat_Float32x3;
+    attributes[5].offset = 44;
+    attributes[5].shaderLocation = 5;
     vertex_layout.stepMode = WGPUVertexStepMode_Vertex;
     vertex_layout.arrayStride = sizeof(SceneVertex);
-    vertex_layout.attributeCount = 4;
+    vertex_layout.attributeCount = 6;
     vertex_layout.attributes = attributes;
 
     target.format = color_format;
@@ -463,6 +530,17 @@ static int find_texture_set(const uint8_t *texture_set)
     return s_texture_set_count++;
 }
 
+/** @brief Donne à chaque sommet d'une face les positions des deux autres. */
+static void link_triangle(SceneVertex *triangle)
+{
+    int corner;
+
+    for (corner = 0; corner < 3; ++corner) {
+        SDL_memcpy(triangle[corner].others[0], triangle[(corner + 1) % 3].position, sizeof(float) * 3);
+        SDL_memcpy(triangle[corner].others[1], triangle[(corner + 2) % 3].position, sizeof(float) * 3);
+    }
+}
+
 /** @brief Ajoute les trois sommets d'une face texturée (page, sorte de mélange). */
 static void add_textured_face(SceneVertex *out, const int32_t *vertices, const int32_t *face,
                               uint32_t page)
@@ -482,6 +560,7 @@ static void add_textured_face(SceneVertex *out, const int32_t *vertices, const i
         out[corner].corner[0] = 0.0f;
         out[corner].corner[1] = 0.0f;
     }
+    link_triangle(out);
 }
 
 /**
@@ -575,8 +654,8 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
             base = s_texture_sets[set_index].base;
         }
     }
-    opaque = (SceneVertex *)SDL_malloc((size_t)(face_count > 0 ? face_count : 1) * 3 * sizeof(SceneVertex));
-    blended = (SceneVertex *)SDL_malloc((size_t)(face_count > 0 ? face_count : 1) * 6 * sizeof(SceneVertex));
+    opaque = (SceneVertex *)SDL_calloc((size_t)(face_count > 0 ? face_count : 1) * 3, sizeof(SceneVertex));
+    blended = (SceneVertex *)SDL_calloc((size_t)(face_count > 0 ? face_count : 1) * 6, sizeof(SceneVertex));
     if (opaque == NULL || blended == NULL) {
         SDL_free(opaque);
         SDL_free(blended);
@@ -608,6 +687,7 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
                 out->corner[0] = 0.0f;
                 out->corner[1] = 0.0f;
             }
+            link_triangle(&blended[blended_count]);
             blended_count += 3;
         } else if (code == 7 && set_index >= 0) {
             /* Sprite : page du jeu de textures + décalage (mot 6). */
@@ -654,6 +734,7 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
                 out->corner[0] = 0.0f;
                 out->corner[1] = 0.0f;
             }
+            link_triangle(&blended[blended_count]);
             blended_count += 3;
         } else if (code == 2) {
             /* Point : un pixel du jeu, teinté par la table de surimpression (ligne du mot 2). */
@@ -796,8 +877,11 @@ static void upload_texture_set(TextureSet *set)
 /**
  * @brief Ajuste une ligne d'une table du jeu : sortie ≈ c + k × écran (k commun aux trois
  * composantes, borné à [0, 1]) par moindres carrés sur les 256 couleurs ; rend c et a = 1 - k.
+ * @param row Ligne de 256 octets (couleur à l'écran → couleur écrite).
+ * @param palette Palette, 256 mots 0xAARRGGBB.
+ * @param out Reçoit c (rouge, vert, bleu, de 0 à 1) puis a.
  */
-static void fit_material_row(const uint8_t *row, const uint32_t *palette, float *out)
+void ft_render_webgpu_fit_blend_row(const uint8_t *row, const uint32_t *palette, float *out)
 {
     double mean_in[3] = { 0.0, 0.0, 0.0 };
     double mean_out[3] = { 0.0, 0.0, 0.0 };
@@ -863,7 +947,7 @@ static void update_materials(const FtRenderSceneView *view, const uint32_t *pale
                 out[0] = out[1] = out[2] = 0.0f;
                 out[3] = 0.0f; /* Sans table : rien n'est tracé. */
             } else {
-                fit_material_row(tables[table] + row * 256, palette, out);
+                ft_render_webgpu_fit_blend_row(tables[table] + row * 256, palette, out);
             }
         }
     }

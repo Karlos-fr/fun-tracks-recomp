@@ -38,7 +38,7 @@ void __cdecl ft_sim_update_car_planar_motion(FtSimCarBody *p, int32_t bypass_for
             ft_sin(p->heading_rad) * p->velocity_z_mps;
 
         if (p->is_sliding == 0) {
-            target_rate = tan(p->steering_rad) / (p->front_axle_length_m + p->rear_axle_length_m) * p->forward_speed_mps;
+            target_rate = ft_tan(p->steering_rad) / (p->front_axle_length_m + p->rear_axle_length_m) * p->forward_speed_mps;
             response_limit = p->grip_force / p->yaw_inertia * (1.0 / 24.0);
         } else {
             if (p->velocity_z_mps == 0.0 && p->velocity_x_mps == 0.0) {
@@ -96,8 +96,8 @@ void __cdecl ft_sim_update_car_planar_motion(FtSimCarBody *p, int32_t bypass_for
             p->velocity_x_mps -= ft_cos(velocity_angle) * friction_step;
             p->velocity_z_mps -= ft_sin(velocity_angle) * friction_step;
         }
-        pitch_tan = tan(p->slope_forward_rad);
-        roll_tan = tan(p->slope_side_rad);
+        pitch_tan = ft_tan(p->slope_forward_rad);
+        roll_tan = ft_tan(p->slope_side_rad);
         p->position_x_m += ft_cos(ft_atan(cos_heading * pitch_tan + sin_heading * roll_tan)) * p->velocity_x_mps * (1.0 / 72.0);
         p->position_z_m += ft_cos(ft_atan(sin_heading * pitch_tan + cos_heading * roll_tan)) * p->velocity_z_mps * (1.0 / 72.0);
     } else {
@@ -107,7 +107,7 @@ void __cdecl ft_sim_update_car_planar_motion(FtSimCarBody *p, int32_t bypass_for
         p->friction_force = 0.0;
         p->is_drive_limited = 1;
         p->heading_rad += p->yaw_rate_rad * (1.0 / 72.0);
-        p->position_x_m += ft_cos(ft_atan(tan(p->slope_forward_rad) * ft_cos(p->heading_rad) + ft_sin(p->heading_rad) * tan(p->slope_side_rad))) * p->velocity_x_mps * (1.0 / 72.0);
-        p->position_z_m += ft_cos(ft_atan(tan(p->slope_forward_rad) * ft_sin(p->heading_rad) + ft_cos(p->heading_rad) * tan(p->slope_side_rad))) * p->velocity_z_mps * (1.0 / 72.0);
+        p->position_x_m += ft_cos(ft_atan(ft_tan(p->slope_forward_rad) * ft_cos(p->heading_rad) + ft_sin(p->heading_rad) * ft_tan(p->slope_side_rad))) * p->velocity_x_mps * (1.0 / 72.0);
+        p->position_z_m += ft_cos(ft_atan(ft_tan(p->slope_forward_rad) * ft_sin(p->heading_rad) + ft_cos(p->heading_rad) * ft_tan(p->slope_side_rad))) * p->velocity_z_mps * (1.0 / 72.0);
     }
 }

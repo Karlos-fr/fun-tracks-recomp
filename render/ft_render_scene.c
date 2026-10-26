@@ -104,6 +104,33 @@ void ft_render_scene_set_image_offset(int x, int y)
     s_offset_y = y;
 }
 
+/** Sprites d'interface de l'image en cours. */
+static FtRenderSceneSprite s_sprites[FT_RENDER_SCENE_MAX_SPRITES];
+static int s_sprite_count;
+
+/**
+ * @brief Ajoute un sprite d'interface à l'image en cours (ignoré au-delà de
+ *        FT_RENDER_SCENE_MAX_SPRITES).
+ * @param sprite Sprite, copié.
+ */
+void ft_render_scene_add_sprite(const FtRenderSceneSprite *sprite)
+{
+    if (s_sprite_count < FT_RENDER_SCENE_MAX_SPRITES) {
+        s_sprites[s_sprite_count++] = *sprite;
+    }
+}
+
+/**
+ * @brief Sprites d'interface de l'image en cours (usage des moteurs).
+ * @param sprite_count Reçoit leur nombre.
+ * @return Les sprites, dans l'ordre où le jeu les a copiés.
+ */
+const FtRenderSceneSprite *ft_render_scene_get_sprites(int *sprite_count)
+{
+    *sprite_count = s_sprite_count;
+    return s_sprites;
+}
+
 /** @brief Vide la scène : appelé après chaque présentation d'une image. */
 void ft_render_scene_clear(void)
 {
@@ -122,5 +149,6 @@ void ft_render_scene_clear(void)
         }
     }
     s_view_count = 0;
+    s_sprite_count = 0;
     ++s_frame_number;
 }

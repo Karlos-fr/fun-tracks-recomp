@@ -23,7 +23,7 @@ Deux façons de poser ces crochets, pour une même trace :
 
 ## Scénario
 
-Une commande par ligne, repérée par son tick. Scénarios : `single_race` (menus par défaut, course, accélération), `menus_tour` (meilleurs temps, mode poursuite, autre voiture, autre circuit, début de course ; aucun réglage modifié), `menus_input` (saisie du nom du joueur 1, valeur d’une option, touches affectées dont une déjà prise ; référence faite avec le code de la fin de l’étape 8.2).
+Une commande par ligne, repérée par son tick. Scénarios : `single_race` (menus par défaut, course, accélération), `menus_tour` (meilleurs temps, mode poursuite, autre voiture, autre circuit, début de course ; aucun réglage modifié), `menus_input` (saisie du nom du joueur 1, valeur d’une option, touches affectées dont une déjà prise ; référence faite avec le code de la fin de l’étape 8.2), `snake_island` (course unique sur le circuit 3, l'île, trois tours entiers pilotés par l'IA : tracé 3D des drapeaux et de l'interface, dérive 32/64 bits sur une longue course).
 
 Format :
 
@@ -33,6 +33,7 @@ Format :
 254 release RETURN    touche relâchée
 600 image             enregistrer en BMP l'image affichée au premier tick >= 600
 1600 end              arrêter le jeu à ce tick
+0 autopilot           recomp seulement : la voiture du joueur est conduite par l'IA du jeu
 ```
 
 ## Trace
@@ -72,6 +73,8 @@ Une référence dépend de la version des données du jeu : après un changement
 ## Même calcul en 32 et en 64 bits (2026-10-26, étape 8.6)
 
 Le 32 bits compile en SSE2 comme le 64 bits (et non plus en x87), et sin, cos, atan, atan2, asin passent par `platform/ft_math` au lieu de la bibliothèque C, dont le dernier bit diffère entre 32 et 64 bits. Les deux exécutables donnent alors des traces identiques au bit près sur les trois scénarios ; `tools/check.ps1` rejoue chaque référence avec l'un puis l'autre. Les références ont été régénérées à ce moment : par rapport aux précédentes, rien ne change dans les menus ; la course de démonstration de `menus_tour` (14 images) et la course de `single_race` (784 images à partir de l'image 821) dérivent comme les écarts flottants décrits plus haut.
+
+Ajout du 2026-10-26 : tan passe aussi par `platform/ft_math`. La longue course de `snake_island` divergeait au dernier bit entre 32 et 64 bits à l'image 4747 : la vitesse de lacet (`car_planar_motion.c`) appelait encore le `tan` de la bibliothèque C. Les trois anciennes références sont inchangées (tan n'y donnait pas d'écart).
 
 ## Précision du x87 (2026-10-26, étape 8.3)
 

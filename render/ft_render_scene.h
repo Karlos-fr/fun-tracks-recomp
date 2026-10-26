@@ -113,6 +113,39 @@ void ft_render_scene_mark_world_drawn(void);
  */
 void ft_render_scene_set_image_offset(int x, int y);
 
+/** Nombre maximal de sprites d'interface par image. */
+#define FT_RENDER_SCENE_MAX_SPRITES 1024
+
+/**
+ * Sprite d'interface copié par le jeu après le décor (textes, compteurs, jauges), tracé par le
+ * moteur GPU par-dessus la scène en mode 3D. Chaque pixel vaut, comme dans le noyau de copie,
+ * table[texel × 256 + pixel à l'écran].
+ */
+typedef struct FtRenderSceneSprite {
+    const unsigned char *page;  /**< Page de texture du jeu (256 × 256, alignée sur 64 Ko). */
+    const unsigned char *table; /**< Table de mélange (64 Ko). */
+    float x[4];                 /**< Coins dans l'image du jeu, en pixels : haut gauche, haut droit,
+                                     bas gauche, bas droit. */
+    float y[4];                 /**< Ordonnées des coins. */
+    float u[4];                 /**< Colonnes de la page aux coins, en texels. */
+    float v[4];                 /**< Lignes de la page aux coins. */
+    FtRenderViewport clip;      /**< Rectangle de découpe, bornes comprises. */
+} FtRenderSceneSprite;
+
+/**
+ * @brief Ajoute un sprite d'interface à l'image en cours (ignoré au-delà de
+ *        FT_RENDER_SCENE_MAX_SPRITES).
+ * @param sprite Sprite, copié.
+ */
+void ft_render_scene_add_sprite(const FtRenderSceneSprite *sprite);
+
+/**
+ * @brief Sprites d'interface de l'image en cours (usage des moteurs).
+ * @param sprite_count Reçoit leur nombre.
+ * @return Les sprites, dans l'ordre où le jeu les a copiés.
+ */
+const FtRenderSceneSprite *ft_render_scene_get_sprites(int *sprite_count);
+
 /** @brief Vide la scène : appelé après chaque présentation d'une image. */
 void ft_render_scene_clear(void);
 

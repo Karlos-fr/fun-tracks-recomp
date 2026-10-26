@@ -40,6 +40,13 @@ typedef struct FtHarnessRaceState {
 bool ft_harness_is_active(void);
 
 /**
+ * @brief Dit si le scénario confie la voiture du joueur à l'IA du jeu (commande « autopilot ») :
+ *        elle suit la piste comme les adversaires ; caméra et interface restent celles du joueur.
+ * @return false hors harnais.
+ */
+bool ft_harness_is_autopilot(void);
+
+/**
  * @brief Remplace l'horloge du jeu : chaque appel avance d'un tick.
  * @return Temps en millisecondes, tick × FT_HARNESS_TICK_MILLISECONDS.
  * @note Au tick de fin du scénario, écrit la trace et termine le processus.

@@ -341,8 +341,10 @@ def main() -> int:
     options.output.mkdir(parents=True, exist_ok=True)
     started = time.time()
     exe = options.exe.resolve()
-    run = OracleRun(exe, (options.game or exe.parent).resolve(), hs.load_scenario(options.scenario),
-                    options.output, symbols)
+    scenario = hs.load_scenario(options.scenario)
+    if scenario.is_autopilot:
+        raise SystemExit(f"{options.scenario} : commande autopilot, propre à la recomp (pas d'oracle)")
+    run = OracleRun(exe, (options.game or exe.parent).resolve(), scenario, options.output, symbols)
     with hs.game_lock(), hs.fresh_saves(run.game):
         result = run.run()
     print(f"durée {time.time() - started:.1f} s")
