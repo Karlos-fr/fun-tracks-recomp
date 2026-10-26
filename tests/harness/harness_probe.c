@@ -9,9 +9,6 @@
 
 #include <string.h>
 
-/* Enregistrement d'une voiture ; x, y, z en double à +0, +8, +16. */
-#define FT_HARNESS_PROBE_CAR_RECORD_SIZE 0x484C
-
 extern FtSimCar *g_car_state_base;
 extern int32_t g_sim_active_car_count;
 extern double g_race_elapsed_seconds;
@@ -27,10 +24,10 @@ void ft_harness_probe_read_race_state(FtHarnessRaceState *state)
         return;
     }
     state->car_count = g_sim_active_car_count;
+    /* Position de chaque voiture (x, y, z), lue comme le pilote de l'oracle à +0, +8, +16. */
     for (index = 0; index < g_sim_active_car_count; ++index) {
-        memcpy(&state->cars[index],
-               (const unsigned char *)(uintptr_t)g_car_state_base +
-                   index * FT_HARNESS_PROBE_CAR_RECORD_SIZE,
-               sizeof(state->cars[index]));
+        state->cars[index].x = g_car_state_base[index].position_x;
+        state->cars[index].y = g_car_state_base[index].position_y;
+        state->cars[index].z = g_car_state_base[index].position_z;
     }
 }
