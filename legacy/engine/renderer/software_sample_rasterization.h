@@ -23,9 +23,9 @@ typedef struct FtRasterSampleEdgeBuffer {
 } FtRasterSampleEdgeBuffer;
 
 /* Ligne row d'un tampon d'arête. */
-static __inline FtRasterSampleEdgeEntry *ft_raster_edge_entry(FtAddress32 buffer, int32_t row)
+static __inline FtRasterSampleEdgeEntry *ft_raster_edge_entry(uint8_t *buffer, int32_t row)
 {
-    return ((FtRasterSampleEdgeBuffer *)(uintptr_t)buffer)->rows + row;
+    return ((FtRasterSampleEdgeBuffer *)buffer)->rows + row;
 }
 
 void ft_render_initialize_sample_edge_buffers(void);
@@ -34,13 +34,13 @@ void ft_raster_configure_sampling_kernel(void);
 /* Register-ABI kernels: EDI destination, ESI pixel count, ECX accumulator,
  * EBX source coordinate (and EAX blend edge state for the blended span). */
 extern void ft_raster_draw_blended_sample_span_kernel(
-    FtAddress32 destination,
+    uint8_t *destination,
     int32_t pixel_count,
     uint32_t sampling_accumulator,
     uint32_t source_coordinate,
-    FtAddress32 blend_edge_state);
+    const FtRasterSampleEdgeEntry *blend_edge_state);
 extern void ft_raster_draw_sample_span_kernel(
-    FtAddress32 destination,
+    uint8_t *destination,
     int32_t pixel_count,
     uint32_t sampling_accumulator,
     uint32_t source_coordinate);

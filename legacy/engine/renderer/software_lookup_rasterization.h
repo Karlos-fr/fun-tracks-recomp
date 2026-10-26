@@ -28,25 +28,25 @@ typedef struct FtRasterClippedEdgeInput {
 
 /** Position d'écriture du triangle en cours : ligne courante du tampon et abscisse minimale. */
 typedef struct FtRasterSpanCursor {
-    uint32_t framebuffer_cursor;
+    uint8_t *framebuffer_cursor;
     int32_t minimum_x;
 } FtRasterSpanCursor;
 
 void ft_render_configure_software_rasterizer_lookup_sampling(
     int32_t first_delta,
     int32_t second_delta,
-    FtAddress32 source,
-    FtAddress32 lookup_table);
+    const uint8_t *source,
+    const uint8_t *lookup_table);
 
 void ft_render_draw_software_rasterizer_blended_span(
-    FtAddress32 destination,
+    uint8_t *destination,
     int32_t pixel_count,
     uint32_t lookup_accumulator,
     uint32_t source_coordinate,
-    FtAddress32 blend_edge_state);
+    const struct FtRasterSampleEdgeEntry *blend_edge_state);
 
 void ft_render_draw_software_rasterizer_lookup_span(
-    FtAddress32 destination,
+    uint8_t *destination,
     int32_t pixel_count,
     uint32_t lookup_accumulator,
     uint32_t source_coordinate);
@@ -56,14 +56,14 @@ void ft_render_initialize_lookup_edge_buffers(void);
 extern void ft_raster_configure_lookup_sampling_kernel(void);
 
 extern void ft_raster_draw_blended_span_kernel(
-    FtAddress32 destination,
+    uint8_t *destination,
     int32_t pixel_count,
     uint32_t lookup_accumulator,
     uint32_t source_coordinate,
-    FtAddress32 blend_edge_state);
+    const struct FtRasterSampleEdgeEntry *blend_edge_state);
 
 extern void ft_raster_draw_lookup_span_kernel(
-    FtAddress32 destination,
+    uint8_t *destination,
     int32_t pixel_count,
     uint32_t lookup_accumulator,
     uint32_t source_coordinate);
@@ -100,8 +100,8 @@ typedef struct FtRasterLookupTriangle {
     int32_t sample1_b_28;
     int32_t sample2_a_2c;
     int32_t sample2_b_30;
-    FtAddress32 source_34;
-    FtAddress32 lookup_38;
+    const uint8_t *source_34;
+    const uint8_t *lookup_38;
 } FtRasterLookupTriangle;
 
 /* FtRasterSampleEdgeEntry, FtRasterSampleEdgeBuffer et ft_raster_edge_entry :
@@ -149,7 +149,7 @@ extern int32_t g_raster_sample_delta_a;
 extern int32_t g_raster_sample_delta_b;
 
 /** Image source du triangle en cours. Origine : 0x0051A9C4. */
-extern uint32_t g_render_lookup_triangle_source;
+extern const uint8_t *g_render_lookup_triangle_source;
 
 extern int32_t g_raster_sample_vertex2_x;
 
