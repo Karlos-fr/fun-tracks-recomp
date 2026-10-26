@@ -11,11 +11,40 @@
 #include "render/software/sprite_descriptor.h"
 #include "game/data/global_data_links.h"
 #include "game/settings/game_settings.h"
-extern int32_t g_graphics_mode_selection;
 #include "game/application/level_mesh_processing.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
+#include "game/application/application_main_window.h"
+#include "game/application/game_lifecycle_graphics.h"
+#include "game/application/process_main_menu_input_and_state.h"
+#include "game/application/race_session_loading.h"
+#include "game/application/render_race_hud_status.h"
+#include "game/application/session_asset_loading.h"
+#include "game/application/track_asset_names.h"
+#include "game/application/update_frame_and_race_timers.h"
+#include "game/application/update_script_player_object_transforms.h"
+#include "game/application/world_asset_loading.h"
+#include "game/data/unresolved_absolute_tables.h"
+#include "game/renderer/byte_band_lookup.h"
+#include "game/renderer/renderer_byte_lookup.h"
+#include "game/simulation/active_car_auxiliary_position.h"
+#include "game/simulation/active_car_ghost_recording.h"
+#include "game/simulation/active_car_sound_response.h"
+#include "game/simulation/active_car_surface_effect.h"
+#include "game/simulation/animated_object.h"
+#include "game/simulation/dynamic_world_object_insert.h"
+#include "game/simulation/dynamic_world_object_pool.h"
+#include "game/simulation/dynamic_world_object_update.h"
+#include "game/simulation/eligible_car_race_times.h"
+#include "game/simulation/ghost_car_playback.h"
+#include "game/simulation/participant_speed_range_flags.h"
+#include "game/simulation/race_participant_vehicles.h"
+#include "game/simulation/race_timing_reset.h"
+#include "game/simulation/race_world_initialization.h"
+#include "game/simulation/world_object_slot_pool.h"
+#include "game/ui/pause_menu_overlay.h"
+#include "game/world/transparent_sprite_object_update.h"
 
 /* Defined by region_rendering.c. */
 void ft_gfx_release_menu_background_data(void);
@@ -532,7 +561,6 @@ void ft_app_release_renderer_session_resources(void)
 
 /* Car model names, indexed by the participant model number (9 bytes each). */
 /* Defined by game_lifecycle_graphics.c (0x00494A50). */
-extern char g_app_car_model_names[11][9];
 
 
 
@@ -632,10 +660,8 @@ double ft_app_compute_frame_delta(void)
 /* Definitions retained from the merged owners. Each initialized contribution
  * is compared separately; this does not prove original object placement. */
 /* Defined by game_lifecycle_graphics.c (0x00494968). */
-extern int32_t g_frame_rate_sample_total;
 
 /* Defined by game_lifecycle_graphics.c (0x0049496C). */
-extern int32_t g_frame_rate_sample_count;
 
 /* Origine : 0x0054F948 g_FtObservedAbsoluteData_0054F948. */
 double g_race_car_update_accumulator;
@@ -647,7 +673,6 @@ FtSoftwareRendererResourceHandle *g_app_shutdown_renderer_handles[4];
 FtSoftwareRendererResourceHandle *g_app_additional_shutdown_renderer_handle;
 
 /* Defined by game_lifecycle_graphics.c (0x00494964). */
-extern int32_t g_app_current_frame_rate;
 
 /* Origine : 0x0058C8A0 g_FtPreviousScaledFrameClock. */
 double g_app_previous_scaled_frame_clock;
@@ -668,7 +693,6 @@ int32_t g_race_timing_state;
 int32_t g_app_simulation_threshold_reached;
 
 /* Defined by game_lifecycle_graphics.c (0x00494970). */
-extern int32_t g_game_paused;
 
 /* Origine : 0x00525E98 g_FtOpaqueZeroFillRegion_00525E98. */
 /** Maillages des quatre roues du fantôme (2 080 octets chacun, à partir de l'octet 8). Bizarrerie

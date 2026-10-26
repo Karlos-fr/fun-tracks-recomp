@@ -10,6 +10,7 @@
 #include "render/ft_render_engine.h"
 #include "render/ft_render.h"
 #include "render/ft_render_webgpu_scene.h"
+#include "render/ft_render_webgpu.h"
 
 #include <SDL3/SDL.h>
 #include <webgpu/webgpu.h>

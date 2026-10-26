@@ -15,25 +15,6 @@
 /** Caméra de fin de course (3 par circuit) : position et orientation. Même disposition que la
  *  déclaration de race_presentation.h, qui la lit sous d'autres noms de champs. */
 
-extern double g_dynamic_world_object_distance_gate_value;
-extern int32_t g_race_is_two_players;
-extern int32_t g_app_selected_track_index;
-extern int32_t g_sim_trackside_camera_index;
-extern int32_t g_app_observed_car_index;
-extern char g_track_region_name[12];
-extern int32_t g_race_end_fade_countdown;
-extern int32_t g_race_view_height;
-extern int32_t g_ghost_frame_cursor;
-extern int32_t g_race_is_single_view;
-extern int32_t g_race_view_height_scale;
-extern FtSimTrackSegment *g_race_track_segments;
-extern double g_race_results_panel_angle_rad;
-extern FtAnimatedObjectTransform *g_race_car_body_transforms;
-extern int32_t g_race_track_effect_emitter_count;
-extern int32_t g_race_car_arrow_bounds[14];
-extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
-extern FtSimTrackCamera g_car_sound_track_references[21];
-extern unsigned char g_audio_sound_request[28];
 
 #define FT_CARS ((FtSimCar *)(uintptr_t)g_car_state_base)
 #define FT_SOUND_REQUEST (*(FtAudioSoundRequest *)(void *)g_audio_sound_request)

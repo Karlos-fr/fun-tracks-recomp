@@ -6,4 +6,7 @@
 
 #include "game/application/race_session.h"
 
+extern int32_t g_app_active_race_participant_index;
+extern double g_app_simulation_frame_delta;
+
 #endif

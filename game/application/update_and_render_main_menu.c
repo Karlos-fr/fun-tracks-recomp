@@ -23,6 +23,36 @@
 #include "game/audio/cd_audio.h"
 #include "game/application/menu_text_tables.h"
 #include "game/application/game_lifecycle_graphics.h"
+#include "game/application/application_main_window.h"
+#include "game/application/race_session_loading.h"
+#include "game/application/session_asset_loading.h"
+#include "game/application/system_graphics_loading.h"
+#include "game/application/track_asset_names.h"
+#include "game/application/update_frame_and_race_timers.h"
+#include "game/application/update_script_player_object_transforms.h"
+#include "game/application/world_asset_loading.h"
+#include "game/data/unresolved_absolute_tables.h"
+#include "game/renderer/renderer_state_snapshot.h"
+#include "game/renderer/software_render_frame_advance.h"
+#include "game/simulation/active_car_auxiliary_position.h"
+#include "game/simulation/active_car_ghost_recording.h"
+#include "game/simulation/active_car_sound_response.h"
+#include "game/simulation/active_car_surface_effect.h"
+#include "game/simulation/animated_object.h"
+#include "game/simulation/dynamic_world_object_insert.h"
+#include "game/simulation/dynamic_world_object_pool.h"
+#include "game/simulation/dynamic_world_object_update.h"
+#include "game/simulation/eligible_car_race_times.h"
+#include "game/simulation/ghost_car_playback.h"
+#include "game/simulation/participant_speed_range_flags.h"
+#include "game/simulation/race_participant_vehicles.h"
+#include "game/simulation/race_timing_reset.h"
+#include "game/simulation/race_world_initialization.h"
+#include "game/simulation/world_object_slot_pool.h"
+#include "game/ui/pause_menu_overlay.h"
+#include "game/world/transparent_sprite_object_update.h"
+#include "platform/engine/directplay_session_shutdown.h"
+#include "platform/engine/directplay_state_initialization.h"
 
 #include "game/base_types.h"
 #include "render/software/sprite_descriptor.h"
@@ -35,10 +65,6 @@ extern int sprintf(char *destination, const char *format, ...);
 
 #include "game/data/absolute_symbols.h"
 
-extern int32_t g_menu_needs_redraw;
-extern int32_t g_menu_available_car_indices[11];
-extern int32_t g_menu_is_track_picture_refresh_requested;
-extern int32_t g_menu_available_car_count;
 
 /*
  * Advance the active render sequence and submit its software-render state.
@@ -47,9 +73,6 @@ extern int32_t g_menu_available_car_count;
 #include "game/data/absolute_symbols.h"
 
 
-extern uint32_t g_gfx_display_mode_index;
-extern uint8_t *g_gfx_active_level_shadow_data;
-extern uint8_t *g_software_render_shared_workspace;
 
 /*
  * Processes runtime input for the main menu and related menu states.
@@ -58,13 +81,6 @@ extern uint8_t *g_software_render_shared_workspace;
  * Compiler profile: MSVC 4.2 /O2
  */
 
-extern int32_t g_menu_local_ready_state;
-extern double g_menu_credits_time;
-extern int32_t g_menu_frontend_result;
-extern FtSoftwareRendererResourceHandle *g_menu_credits_second_sprite;
-extern FtSoftwareRendererResourceHandle *g_menu_car_picture_sprite;
-extern uint8_t *g_menu_car_pictures;
-extern double g_menu_voice_timer;
 /* Storage owners referenced by address (no original number left in code).
  * MSVC 4.2 allocates registers from the count of names declared before a
  * routine: each new name here is balanced by a removed unused one or by a
@@ -72,12 +88,7 @@ extern double g_menu_voice_timer;
 /* This declaration order restores the menu-gate loads and the secondary-list
  * owner reload under MSVC 4.2 /O2 /G5; all neighboring bodies stay unchanged. */
 
-extern uint8_t *g_gfx_software_framebuffer;
-extern int16_t g_menu_snapshot_player_mode;
 
-extern double g_menu_frame_time_step;
-extern uint8_t *g_menu_white_palette;
-extern int32_t g_menu_network_ready_state;
 
 
  /* 00403D10 */
@@ -110,64 +121,17 @@ extern void ft_gfx_render_region_node_chain_to_buffer(unsigned char *target_base
     int row_stride_bytes);
 
 
-extern double g_frame_delta_time;
 
-extern int32_t g_application_clock_milliseconds;
 
-extern int32_t g_net_active_direct_play_player_count;
 
 #include "platform/engine/joystick_devices.h"
-extern int32_t g_menu_is_page_changed;
-extern int32_t g_menu_is_loaded;
-extern int32_t g_menu_is_track_picture_dirty;
-extern FtSoftwareRendererResourceHandle *g_menu_title_sprite;
-extern FtSoftwareRendererResourceHandle *g_menu_track_picture_sprite;
-extern uint8_t *g_menu_car_select_pictures;
-extern int32_t g_menu_is_key_conflict_shown;
-extern FtSpriteDescriptor g_menu_resource_descriptor;
 
-extern uint8_t *g_menu_track_sprites;
-extern FtSoftwareRendererResourceHandle *g_menu_credits_first_sprite;
-extern int32_t g_menu_is_settings_saved;
 
-extern double g_menu_preview_phase;
-extern int32_t g_menu_car_mesh_file_size;
-extern int32_t g_menu_voice_first_handle;
-extern int32_t g_menu_voice_second_handle;
-extern uint8_t *g_menu_back_buffer;
-extern int32_t g_menu_applied_cd_volume;
-extern int32_t g_menu_frame_tick;
-extern int32_t g_menu_car_spin_time;
-extern uint8_t *g_menu_intro_videos[6];
-extern FtSoftwareRendererResourceHandle *g_menu_car_select_sprite;
-extern uint8_t *g_menu_car_mesh_file;
-extern uint8_t *g_menu_script_file;
-extern int32_t g_menu_car_carousel_direction;
-extern int32_t g_menu_skip_frontend_update;
-extern uint8_t *g_menu_car_placement_file;
-extern int32_t g_menu_cd_check_timer;
-extern int32_t g_menu_language_index;
-extern uint8_t *g_menu_blend_palette;
-extern int32_t g_menu_selector_spin_time;
 
-extern double g_menu_intro_frame_time;
-extern int32_t g_menu_page_entry_frame_count;
-extern int32_t g_menu_intro_frame_index;
 
-extern double g_menu_start_race_fade_time;
-extern int32_t g_net_session_mode;
-extern uint8_t *g_race_color_lookup_table;
 
-extern uint8_t *g_render_active_color_lookup_table;
 
-extern int32_t g_app_system_font_handles[8];
-extern uint8_t g_menu_default_key_commands[256];
-extern uint8_t g_menu_key_commands[256];
-extern FtSoftwareRendererResourceHandle *g_app_shutdown_renderer_handles[4];
 
-extern int32_t g_menu_renderer_offsets[8];
-extern uint8_t g_menu_credits_phases[128];
-extern FtSoftwareRendererResourceHandle *g_menu_car_icons[12];
 
 /* Copie un rectangle de l'image de fond des menus dans l'image affichée, par la table d'ombrage du
  * décor (les pixels nuls de l'image de fond ne sont pas copiés). */
@@ -771,7 +735,6 @@ extern void (__cdecl *g_menu_default_transition_callbacks[5])(int32_t unused, un
 #undef g_display_dimensions
 #undef g_input_state_byte_table_base
 
-extern uint8_t g_menu_key_commands[256];
 
 
 /* Origine : 0x004BF580 g_FtObservedAbsoluteData_004BF580. */

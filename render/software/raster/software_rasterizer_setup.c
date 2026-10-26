@@ -1,5 +1,9 @@
 #include "game/data/absolute_symbols.h"
 #include "game/data/kernel_workspaces.h"
+#include "game/application/race_session_loading.h"
+#include "game/application/update_frame_and_race_timers.h"
+#include "game/application/world_asset_loading.h"
+#include "game/simulation/active_car_auxiliary_position.h"
 
 /*
  * Données seules. Le noyau d'initialisation qui remplit ces tables (ft_raster_initialize_kernels,

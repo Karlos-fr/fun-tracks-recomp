@@ -2,6 +2,11 @@
  * copy of a constant per object): pool 0x00479300-0x00479327 (0.0, 2.0, 1.0,
  * -0.25, 0.25); its 0.0 repeats in the next file at 0x00479328. */
 #include "game/application/apply_script_player_transform_blend.h"
+#include "game/application/race_session_loading.h"
+#include "game/application/update_frame_and_race_timers.h"
+#include "game/application/update_script_player_object_transforms.h"
+#include "game/application/world_asset_loading.h"
+#include "game/simulation/active_car_auxiliary_position.h"
 
 /*
  * Impulsion de choc entre deux voitures au point de contact (vitesses et rotation).

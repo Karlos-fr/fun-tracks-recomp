@@ -7,11 +7,36 @@
  */
 #include "game/application/update_insert_cd_loading_screen.h"
 #include "render/software/graphics_dispatch.h"
-extern int32_t g_graphics_mode_selection;
 #include "game/audio/cd_audio.h"
+#include "game/application/application_main_window.h"
+#include "game/application/finalize_game_initialization.h"
+#include "game/application/race_session_loading.h"
+#include "game/application/session_asset_loading.h"
+#include "game/application/system_graphics_loading.h"
+#include "game/application/track_asset_names.h"
+#include "game/application/update_frame_and_race_timers.h"
+#include "game/application/update_script_player_object_transforms.h"
+#include "game/application/world_asset_loading.h"
+#include "game/data/unresolved_absolute_tables.h"
+#include "game/simulation/active_car_auxiliary_position.h"
+#include "game/simulation/active_car_ghost_recording.h"
+#include "game/simulation/active_car_sound_response.h"
+#include "game/simulation/active_car_surface_effect.h"
+#include "game/simulation/animated_object.h"
+#include "game/simulation/dynamic_world_object_insert.h"
+#include "game/simulation/dynamic_world_object_pool.h"
+#include "game/simulation/dynamic_world_object_update.h"
+#include "game/simulation/eligible_car_race_times.h"
+#include "game/simulation/ghost_car_playback.h"
+#include "game/simulation/participant_speed_range_flags.h"
+#include "game/simulation/race_participant_vehicles.h"
+#include "game/simulation/race_timing_reset.h"
+#include "game/simulation/race_world_initialization.h"
+#include "game/simulation/world_object_slot_pool.h"
+#include "game/ui/pause_menu_overlay.h"
+#include "game/world/transparent_sprite_object_update.h"
 
 /* Defined by game_lifecycle_graphics.c (0x00495970); row 5 is French. */
-extern char g_app_insert_cd_prompt_text_by_language[6][2][50];
 
 /* Origine : 0x00418270 UpdateInsertCdLoadingScreen. */
 void ft_app_update_insert_cd_loading_screen(void)
@@ -63,10 +88,8 @@ void ft_app_update_insert_cd_loading_screen(void)
 }
 
 /* Storage remains in finalize_game_initialization.c. */
-extern int32_t g_game_unread_cd_audio_word;
 
 /* Storage remains in finalize_game_initialization.c. */
-extern int32_t g_game_initialization_ready;
 /* Origine : 0x00418450 FinalizeGameInitialization. */
 int32_t ft_app_finalize_game_initialization(void)
 {

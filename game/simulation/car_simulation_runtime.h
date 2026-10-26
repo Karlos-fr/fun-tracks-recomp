@@ -20,13 +20,8 @@
 
 
 
-extern FtSimCar *g_car_state_base;
-extern FtSimCarBody *g_car_motion_base;
 
-extern FtSimRaceParticipant *g_race_participant_base;
 
-extern unsigned char g_sim_car_special_bounds[1600];
-extern int32_t g_race_view_width_scale;
 
 #pragma pack(push, 4)
 
@@ -50,26 +45,9 @@ typedef struct FtSimTrackObjectEntry {
 typedef struct FtCarMeshAssetPartial { int32_t vertex_count_00; int32_t polygon_count_04; int32_t data_08[1]; } FtCarMeshAssetPartial;
 typedef struct FtCarMeshBufferPartial { int32_t vertex_count_00; int32_t polygon_count_04; int32_t data_08[(0x1f40-8)/4]; } FtCarMeshBufferPartial;
 #pragma pack(pop)
-extern FtAnimatedObjectTransform *g_sim_level_object_transforms;
-extern FtSimPlacementTable *g_sim_level_placements;
-extern int32_t g_app_selected_track_index;
-extern int32_t g_race_is_two_players;
-extern int32_t g_race_network_mode;
-extern int32_t g_race_result_row_count;
-extern double g_race_elapsed_seconds;
-extern int32_t g_app_observed_car_switch_delay;
-extern double g_sim_current_lap_record_time;
 
-extern int32_t g_sim_trackside_camera_index;
-extern int32_t g_game_unread_cd_audio_word;
 
-extern double g_car_motion_slot_weights[30];
-extern double g_sim_player_car_friction_table[44];
-extern int32_t g_sim_vehicle_setup_lookup_table[11];
-extern int32_t g_sim_opponent_configuration_index;
-extern FtDynamicWorldObject g_sim_dynamic_effect_request;
 extern int32_t g_sim_bump_sound_cooldown;
-extern int32_t g_sim_active_car_count;
 
 extern int abs(int value);
 extern int sprintf(char *destination, const char *format, ...);
@@ -80,12 +58,9 @@ extern int32_t ft_app_add_timed_message(
     int32_t target_index);
 
 #include <stdlib.h>
-extern unsigned char g_sim_car_wheel_meshes[66560];
-extern int32_t g_sim_car_surface_effect_frames[36];
 
 /* Partial views used by impact effects and mesh rebuilding. */
 
-extern FtAnimatedObjectTransform *g_car_world_object_base;
 extern uint32_t g_sim_car_mesh_buffers[22000];
 
 /* Typed relocation alias of g_car_state_base, owned by world_asset_loading.c.
@@ -407,9 +382,10 @@ typedef struct FtActiveCarCurrentCommandPair {
     int32_t command_a_00;
     int32_t command_b_04;
 } FtActiveCarCurrentCommandPair;
+/* Définie par update_active_car_simulation.c (déclarée ici, à côté de son type). */
+extern FtActiveCarCurrentCommandPair g_sim_active_car_last_commands;
 /* Deux premières commandes reçues par ft_sim_update_active_car_simulation, avant la reprise des
  * commandes enregistrées (0x1F02) ; écrites seulement. Défini dans update_active_car_simulation.c. */
-extern FtActiveCarCurrentCommandPair g_sim_active_car_last_commands;
 #pragma pack(pop)
 /** Tailles d'enregistrement des voitures (FtSimCar, FtSimCarBody, FtSimRaceParticipant). */
 enum FtSimCarRecordStrides {
@@ -440,41 +416,12 @@ typedef struct FtGhostMeshHeader {
 } FtGhostMeshHeader;
 /* Routine interfaces and references to storage retained in its owners. */
 
-extern double g_sim_track_edge_work[];
-extern int32_t g_game_paused;
-extern int32_t g_app_selected_menu_repeat;
-extern int32_t g_menu_horizontal_intent;
-extern int32_t g_menu_vertical_intent;
-extern int32_t g_menu_previous_horizontal_intent;
-extern int32_t g_menu_previous_vertical_intent;
-extern int32_t g_race_render_configuration_group;
-extern int32_t g_race_game_mode;
-extern int32_t g_game_mode7_output_flag;
-extern int32_t g_app_active_race_participant_index;
-extern int32_t g_race_cd_track_number;
-extern int32_t g_race_championship_retries_left;
-extern int32_t g_race_results_screen_step;
-extern int32_t g_race_pause_menu_selection;
-extern int32_t g_app_simulation_threshold_reached;
-extern int32_t g_game_mode7_confirm_enabled;
-extern int32_t g_race_is_results_retry_taken;
-extern int32_t g_race_pause_restart_ticks;
-extern int32_t g_ui_confirmation_prompt_mode;
-extern uint8_t *g_frame_buffer;
-extern uint32_t g_frame_height;
-extern uint32_t g_frame_width;
 #include "platform/engine/joystick_devices.h"
 
 extern double cos(double value);
 
-extern unsigned char g_app_flying_parts_flame_frames[256]; /* 0x00498288 */
 
-extern int32_t g_sim_track_segment_count;
 
-extern int32_t g_sim_track_probe_triangle_y[3];
-extern int32_t g_sim_track_probe_triangle_z[10];
-extern FtSimTrackContact g_sim_track_probe_candidates[10];
-extern FtSimCarCamera *g_sim_car_camera_base;
 /** Résultat de ft_sim_find_track_surface_near_car, puis X et Y des sommets du triangle essayé
  *  (3 mots servent de chaque tableau). */
 typedef struct FtSimTrackSurfaceResult {
@@ -482,58 +429,19 @@ typedef struct FtSimTrackSurfaceResult {
     int32_t triangle_x[10];
     int32_t triangle_y[164];
 } FtSimTrackSurfaceResult;
+/* Définie par update_car_track_collision_state.c (déclarée ici, à côté de son type). */
 extern FtSimTrackSurfaceResult g_sim_track_surface_result;
-extern uint8_t *g_level_mesh_data;
 
 extern double sin(double value);
 
-extern FtAnimatedObjectTransform *g_race_car_object_transforms;
-extern int32_t g_keyboard_cheat_toggle_flags[10];
-extern unsigned char g_sim_car_shadow_bounds[960];
 
 
-extern unsigned char g_sim_saved_car_command_sets[176];
 
-extern int32_t g_game_is_player_catch_up_enabled;
-extern double g_ghost_frame_time;
-extern unsigned char g_sim_car_direction_tables[13200];
-extern double g_race_start_countdown_time;
 
-extern uint32_t g_app_active_car_particle_resource_grid[36];
 
-extern unsigned char g_app_flying_parts_smoke_frames[400];
 extern double fmod(double value, double divisor);
 
-extern double g_app_drive_response_thresholds[11];
-extern double g_app_drive_response_mode_one_threshold;
-extern double g_app_drive_response_divisors[11];
-extern double g_app_drive_response_mode_one_divisor;
-extern int32_t g_app_drive_response_step_counts[11];
 
-extern int32_t g_car_sound_route_values[FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_ROUTE_COUNT];
-extern FtSimTrackCamera
-    g_car_sound_track_references[FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_REFERENCE_COUNT];
-extern int32_t g_app_observed_car_index;
-extern char g_track_region_name[12];
-extern int32_t g_race_end_fade_countdown;
-extern int32_t g_race_view_height;
-extern int32_t g_ghost_frame_cursor;
-extern int32_t g_race_is_single_view;
-extern int32_t g_race_view_height_scale;
-extern FtSimTrackSegment *g_race_track_segments;
-extern double g_race_results_panel_angle_rad;
-extern FtAnimatedObjectTransform *g_race_car_body_transforms;
-extern int32_t g_race_track_effect_emitter_count;
-extern int32_t g_race_car_arrow_bounds[14];
-extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
-extern FtAnimatedObjectTransform *g_ghost_object_transforms;
-extern double g_dynamic_world_object_distance_gate_value;
 
-extern uint8_t g_race_ghost_wheel_meshes[8328];
-extern int32_t g_ghost_playback_car_index;
-extern int32_t g_ghost_body_mesh_vertex_count[2000];
-extern uint8_t *g_ghost_frame_buffer;
 
-extern int32_t g_app_vehicle_initial_motion_values[12];
-extern int32_t g_sim_computer_car_effect_coefficient_by_model[11];
 #endif

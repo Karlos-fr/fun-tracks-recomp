@@ -12,8 +12,8 @@
 #include "platform/engine/memory_resource_management.h"
 #include <stdlib.h>
 #include <string.h>
+#include "platform/engine/application_diagnostics.h"
 
-extern int32_t g_diag_last_diagnostic_line;
 
 /* Origine : 0x00457550 ReadExactFileSliceAtOffset. */
 /* Lit byte_count octets à partir de offset. Renvoie 1, 2000 (ouverture) ou 2010 (lecture courte). */

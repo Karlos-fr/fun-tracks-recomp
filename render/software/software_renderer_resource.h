@@ -30,8 +30,6 @@ extern uint8_t *g_render_lookup_lower_edge;
 extern uint8_t *g_render_sample_upper_edge;
 extern uint8_t *g_render_sample_long_edge;
 extern uint8_t *g_render_sample_lower_edge;
-extern int32_t g_render_lookup_edges_allocated;
-extern int32_t g_render_sample_edges_allocated;
 extern int32_t g_render_lookup_cleared_word;
 /** Remis à zéro par ft_render_initialize_sample_edge_buffers ; aucune routine ne le lit. Origine : 0x0051AA50. */
 extern int32_t g_render_sample_cleared_word;
@@ -43,8 +41,4 @@ extern struct FtRendererResourceDescriptor g_software_renderer_resource_descript
 extern FtSoftwareRendererResourceHandle g_software_renderer_resource_handles[FT_SOFTWARE_RENDERER_HANDLE_COUNT];
 
 /** État du noyau de tracé de ligne « lookup » (données de software_rasterizer_lookup_span_runtime.asm) : retenue, pas, source et table. */
-extern unsigned char g_render_lookup_span_carry;
-extern uint32_t g_render_lookup_span_step;
-extern uint8_t *g_render_lookup_span_source;
-extern uint8_t *g_render_lookup_span_table;
 #endif

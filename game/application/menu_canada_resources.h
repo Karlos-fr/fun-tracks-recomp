@@ -20,36 +20,6 @@
 
 extern void *memset(void *destination, int value, uint32_t count);
 
-extern uint8_t *g_gfx_software_framebuffer;
-extern uint8_t *g_menu_car_mesh_file;
-extern uint8_t *g_menu_script_file;
-extern int32_t g_menu_car_carousel_direction;
-extern int32_t g_menu_skip_frontend_update;
-extern uint8_t *g_menu_car_placement_file;
-extern int32_t g_menu_cd_check_timer;
-extern int32_t g_menu_language_index;
-extern int32_t g_app_system_font_handles[8];
-extern double g_menu_ripple_in_time;
-extern uint8_t *g_menu_palette;
-extern uint8_t *g_app_canada_texture_load_buffer;
-extern uint8_t *g_app_canada_shadow_workspace_allocation;
-extern int32_t g_render_sequence_record_table_byte_size;
-extern int32_t g_render_sequence_record_index;
-extern int32_t g_render_sequence_frame_index;
-extern int32_t g_menu_script_file_size;
-extern uint8_t *g_app_canada_texture_page_table_anchor[30];
-extern uint8_t *g_app_canada_shadow_tables[3];
-extern double g_menu_preview_phase;
-extern int32_t g_menu_car_mesh_file_size;
-extern int32_t g_menu_car_placement_file_size;
-extern int32_t g_menu_car_texture_size;
-extern uint8_t *g_menu_car_texture_allocation;
-extern uint8_t *g_gfx_active_level_shadow_data;
-extern FtWorldRendererState *g_game_main_render_state_address;
-extern uint32_t g_gfx_display_mode_index;
-extern FtAnimatedObjectTransform *g_menu_world_object_records;
-extern char g_app_canada_texture_file_names[];
-extern char g_app_canada_shadow_file_name[];
 
 void ft_app_initialize_menu_canada_scene_resources(void);
 void ft_app_load_menu_car_scene_resources(void);

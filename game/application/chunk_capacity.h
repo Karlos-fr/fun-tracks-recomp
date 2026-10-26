@@ -1,0 +1,20 @@
+/**
+ * @file chunk_capacity.h
+ * @brief Données globales définies par chunk_capacity.c.
+ */
+#ifndef FT_GAME_APPLICATION_CHUNK_CAPACITY_H
+#define FT_GAME_APPLICATION_CHUNK_CAPACITY_H
+
+#include "game/base_types.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+extern int32_t g_app_max_doubled_chunk_size;
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

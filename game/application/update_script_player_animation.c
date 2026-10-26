@@ -3,6 +3,11 @@
  * 1.0); 0.0 repeats the previous pool. */
 #include "game/application/update_script_player_animation.h"
 #include "game/data/global_data_links.h"
+#include "game/application/race_session_loading.h"
+#include "game/application/update_frame_and_race_timers.h"
+#include "game/application/update_script_player_object_transforms.h"
+#include "game/application/world_asset_loading.h"
+#include "game/simulation/active_car_auxiliary_position.h"
 
 /* Origine : 0x004C4BD0 g_FtObservedAbsoluteData_004C4BD0. */
 double g_app_car_barrier_contact_z[8];

@@ -23,40 +23,6 @@
  * routine). The renderer default tables (0x0047DF68, 0x0047DE68, 0x004909E0)
  * have no owner in src/ yet and keep their original numbers. */
 struct FtMenuObjectRecord;
-extern FtMenuObjectRecord *g_menu_default_language_pages[150];
-extern unsigned char g_direct_input_state_bytes[256];
-extern FtMenuObjectRecord *g_menu_language_pages[6][FT_MENU_PAGE_COUNT];
-extern struct FtMenuObjectRecord g_menu_en_main;
-extern struct FtMenuObjectRecord g_menu_en_options;
-extern struct FtMenuObjectRecord g_menu_en_multiplayer;
-extern struct FtMenuObjectRecord g_menu_en_game_mode;
-extern struct FtMenuObjectRecord g_menu_en_player1_car;
-extern struct FtMenuObjectRecord g_menu_en_player2_car;
-extern struct FtMenuObjectRecord g_menu_en_track;
-extern struct FtMenuObjectRecord g_menu_en_network_role;
-extern struct FtMenuObjectRecord g_menu_en_network_session;
-extern struct FtMenuObjectRecord g_menu_en_display_options;
-extern struct FtMenuObjectRecord g_menu_en_sound_options;
-extern struct FtMenuObjectRecord g_menu_en_player1_options;
-extern struct FtMenuObjectRecord g_menu_en_player2_options;
-extern struct FtMenuObjectRecord g_menu_en_player1_keys;
-extern struct FtMenuObjectRecord g_menu_en_player2_keys;
-extern struct FtMenuObjectRecord g_menu_en_race_options;
-extern struct FtMenuObjectRecord g_menu_en_best_times;
-extern struct FtMenuObjectRecord g_menu_en_player1_joystick_calibration;
-extern struct FtMenuObjectRecord g_menu_en_player2_joystick_calibration;
-extern struct FtMenuObjectRecord g_menu_en_player1_pedals_calibration;
-extern struct FtMenuObjectRecord g_menu_en_player2_pedals_calibration;
-extern struct FtMenuObjectRecord g_menu_language_page;
-extern struct FtMenuObjectRecord g_menu_en_quit_confirmation;
-extern struct FtMenuObjectRecord g_menu_en_restore_settings_confirmation;
-extern struct FtMenuObjectRecord g_menu_en_reset_ghost_confirmation;
-extern struct FtMenuObjectRecord *g_menu_en_screens[128];
-extern struct FtMenuObjectRecord *g_menu_de_screens[128];
-extern struct FtMenuObjectRecord *g_menu_it_screens[128];
-extern struct FtMenuObjectRecord *g_menu_es_screens[128];
-extern struct FtMenuObjectRecord *g_menu_sv_screens[128];
-extern struct FtMenuObjectRecord *g_menu_fr_screens[128];
 #define FT_ADDRESS_OF(storage) ((void *)(storage))
 #define FT_INITIAL_MENU_OBJECT0_ADDRESS FT_ADDRESS_OF(&g_menu_en_main)
 #define FT_INITIAL_MENU_OBJECT1_ADDRESS FT_ADDRESS_OF(&g_menu_en_options)

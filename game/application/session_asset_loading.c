@@ -9,6 +9,16 @@
 #include "platform/engine/memory_resource_management.h"
 #include "platform/engine/application_diagnostics.h"
 #include "game/data/global_data_links.h"
+#include "game/application/game_lifecycle_graphics.h"
+#include "game/application/race_session.h"
+#include "game/application/race_session_loading.h"
+#include "game/application/track_asset_names.h"
+#include "game/application/update_frame_and_race_timers.h"
+#include "game/application/world_asset_loading.h"
+#include "game/renderer/renderer_byte_lookup.h"
+#include "game/simulation/active_car_auxiliary_position.h"
+#include "game/simulation/animated_object.h"
+#include "game/simulation/update_car_track_interaction.h"
 
 /*
  * Placement, mesh, texture, font, and UI picture asset loading.
@@ -22,23 +32,6 @@
 
 
 
-extern uint32_t g_game_arena_allocated_byte_count;
-extern FtSimPlacementTable *g_sim_level_placements;
-extern char g_track_region_name[12];
-extern int32_t g_race_end_fade_countdown;
-extern int32_t g_race_view_height;
-extern int32_t g_ghost_frame_cursor;
-extern int32_t g_race_is_single_view;
-extern int32_t g_race_view_height_scale;
-extern FtSimTrackSegment *g_race_track_segments;
-extern double g_race_results_panel_angle_rad;
-extern FtAnimatedObjectTransform *g_race_car_body_transforms;
-extern int32_t g_race_track_effect_emitter_count;
-extern int32_t g_race_car_arrow_bounds[14];
-extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
-extern uint8_t *g_car_placement_data;
-extern int32_t g_race_memory_arena;
-extern char g_track_directory_prefix[64];
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
     g_game_arena_allocated_byte_count
@@ -111,24 +104,6 @@ void ft_app_load_placement_data(void)
 
 
 
-extern uint32_t g_game_arena_allocated_byte_count;
-extern char g_car_asset_directory_name[32];
-extern uint8_t *g_level_mesh_data;
-extern uint8_t *g_car_mesh_data;
-extern char g_track_region_name[12];
-extern int32_t g_race_end_fade_countdown;
-extern int32_t g_race_view_height;
-extern int32_t g_ghost_frame_cursor;
-extern int32_t g_race_is_single_view;
-extern int32_t g_race_view_height_scale;
-extern FtSimTrackSegment *g_race_track_segments;
-extern double g_race_results_panel_angle_rad;
-extern FtAnimatedObjectTransform *g_race_car_body_transforms;
-extern int32_t g_race_track_effect_emitter_count;
-extern int32_t g_race_car_arrow_bounds[14];
-extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
-extern int32_t g_race_memory_arena;
-extern char g_track_directory_prefix[64];
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
     g_game_arena_allocated_byte_count
@@ -205,29 +180,6 @@ extern char *strcpy(char *destination, const char *source);
 extern char *strcat(char *destination, const char *source);
 
 
-extern uint32_t g_game_arena_allocated_byte_count;
-extern char g_car_asset_directory_name[32];
-extern char g_app_light_sprite_name[16];
-extern char g_app_smoke_sprite_name[16];
-extern char g_app_dark_smoke_sprite_name[16];
-extern char g_app_explosion_sprite_name[16];
-extern char g_app_explosion_smoke_sprite_name[16];
-extern char g_app_misc_sprite_name[16];
-extern char g_app_general_asset_directory_name[32];
-extern char g_track_region_name[12];
-extern int32_t g_race_end_fade_countdown;
-extern int32_t g_race_view_height;
-extern int32_t g_ghost_frame_cursor;
-extern int32_t g_race_is_single_view;
-extern int32_t g_race_view_height_scale;
-extern FtSimTrackSegment *g_race_track_segments;
-extern double g_race_results_panel_angle_rad;
-extern FtAnimatedObjectTransform *g_race_car_body_transforms;
-extern int32_t g_race_track_effect_emitter_count;
-extern int32_t g_race_car_arrow_bounds[14];
-extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
-extern int32_t g_race_memory_arena;
-extern char g_track_directory_prefix[64];
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
     g_game_arena_allocated_byte_count
@@ -515,10 +467,6 @@ void ft_app_load_texture_data(void)
 
 
 
-extern uint32_t g_game_arena_allocated_byte_count;
-extern uint8_t *g_sim_ignition_bitmap_font_data;
-extern int32_t g_race_memory_arena;
-extern char g_font_asset_directory_name[32];
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT g_game_arena_allocated_byte_count
 #define FT_FONT_DIRECTORY g_font_asset_directory_name
@@ -591,16 +539,6 @@ void ft_app_load_fonts(void)
 
 
 
-extern uint32_t g_game_arena_allocated_byte_count;
-extern int32_t g_race_memory_arena;
-extern uint8_t *g_app_s_pan_gfx_pic_data;
-extern uint8_t *g_app_n_pan_gfx_pic_data;
-extern uint8_t *g_app_h_pan1_pic_data;
-extern uint8_t *g_app_h_pan2_pic_data;
-extern uint8_t *g_app_s_signs_pic_data;
-extern uint8_t *g_app_n_signs_pic_data;
-extern uint8_t *g_app_h_signs_pic_data;
-extern uint8_t *g_app_pokal_pic_data;
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
     g_game_arena_allocated_byte_count
@@ -699,7 +637,6 @@ void ft_app_load_ui_picture_assets(void)
 /* Owned storage retained from the integrated routine sources.
  * This functional ownership does not establish the original object boundary. */
 /* Defined by game_lifecycle_graphics.c (0x00494A10). */
-extern char g_car_asset_directory_name[32];
 
 /* Origine : 0x00525E60 g_FtLevelMeshData. */
 uint8_t *g_level_mesh_data;
@@ -738,24 +675,17 @@ uint8_t *g_app_pokal_pic_data;
  * reconstruction scaffolding (original .data layout). */
 
 /* Defined by game_lifecycle_graphics.c (0x00497210). */
-extern char g_app_light_sprite_name[16];
 
 /* Defined by game_lifecycle_graphics.c (0x00497220). */
-extern char g_app_smoke_sprite_name[16];
 
 /* Defined by game_lifecycle_graphics.c (0x00497230). */
-extern char g_app_dark_smoke_sprite_name[16];
 
 /* Defined by game_lifecycle_graphics.c (0x00497240). */
-extern char g_app_explosion_sprite_name[16];
 
 /* Defined by game_lifecycle_graphics.c (0x00497250). */
-extern char g_app_explosion_smoke_sprite_name[16];
 
 /* Defined by game_lifecycle_graphics.c (0x00497260). */
-extern char g_app_misc_sprite_name[16];
 
 /* Defined by game_lifecycle_graphics.c (0x00497270). */
-extern char g_app_general_asset_directory_name[32];
 
 /* End of moved data. */

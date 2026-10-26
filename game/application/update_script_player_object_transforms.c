@@ -3,6 +3,10 @@
  * 0.0 is also at 0x00479300 and 0x00479340, in the neighbouring files. */
 #include "game/application/update_script_player_object_transforms.h"
 #include "game/data/global_data_links.h"
+#include "game/application/race_session_loading.h"
+#include "game/application/update_frame_and_race_timers.h"
+#include "game/application/world_asset_loading.h"
+#include "game/simulation/active_car_auxiliary_position.h"
 
 /* Origine : 0x00492198 g_FtCanadaTextureFileNames. */
 /* Eight texture paths of 50 characters. */

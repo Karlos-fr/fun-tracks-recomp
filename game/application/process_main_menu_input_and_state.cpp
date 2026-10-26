@@ -28,6 +28,46 @@ extern "C" {
 #include "platform/engine/file_utility.h"
 #include "render/software/lft_font.h"
 #include "render/software/graphics_dispatch.h"
+#include "game/application/game_lifecycle_graphics.h"
+#include "game/application/menu_text_tables.h"
+#include "game/application/process_main_menu_input_and_state.h"
+#include "game/application/race_presentation.h"
+#include "game/application/race_session.h"
+#include "game/application/race_session_loading.h"
+#include "game/application/session_asset_loading.h"
+#include "game/application/system_graphics_loading.h"
+#include "game/application/track_asset_names.h"
+#include "game/application/update_and_render_main_menu.h"
+#include "game/application/update_frame_and_race_timers.h"
+#include "game/application/update_script_player_object_transforms.h"
+#include "game/application/world_asset_loading.h"
+#include "game/data/global_data_links.h"
+#include "game/data/unresolved_absolute_tables.h"
+#include "game/renderer/renderer_state_initialization.h"
+#include "game/renderer/renderer_state_snapshot.h"
+#include "game/simulation/active_car_auxiliary_position.h"
+#include "game/simulation/active_car_ghost_recording.h"
+#include "game/simulation/active_car_sound_response.h"
+#include "game/simulation/active_car_surface_effect.h"
+#include "game/simulation/animated_object.h"
+#include "game/simulation/car_simulation_runtime.h"
+#include "game/simulation/dynamic_world_object_insert.h"
+#include "game/simulation/dynamic_world_object_pool.h"
+#include "game/simulation/dynamic_world_object_update.h"
+#include "game/simulation/eligible_car_race_times.h"
+#include "game/simulation/ghost_car_playback.h"
+#include "game/simulation/participant_speed_range_flags.h"
+#include "game/simulation/race_participant_vehicles.h"
+#include "game/simulation/race_timing_reset.h"
+#include "game/simulation/race_world_initialization.h"
+#include "game/simulation/update_car_track_collision_state.h"
+#include "game/simulation/world_object_slot_pool.h"
+#include "game/ui/pause_menu_overlay.h"
+#include "game/world/transparent_sprite_object_update.h"
+#include "platform/engine/directinput_backend.h"
+#include "platform/engine/directplay_state_initialization.h"
+#include "platform/engine/joystick_devices.h"
+#include "render/world/world_scene.h"
 
 #include "game/application/process_main_menu_input_and_state.h"
 #include "game/application/update_and_render_main_menu.h"
@@ -48,29 +88,9 @@ extern "C" {
 #include "game/base_types.h"
 
 
-extern FtMenuTextElement g_menu_en_track_moosejaw_falls_captions[4];
-extern FtMenuTextElement g_menu_en_track_gold_rush_captions[4];
-extern FtMenuTextElement g_menu_en_track_snake_island_captions[4];
-extern FtMenuTextElement g_menu_en_track_lost_ruins_captions[4];
-extern FtMenuTextElement g_menu_en_track_yodel_peaks_captions[4];
-extern FtMenuTextElement g_menu_en_track_cape_thor_captions[4];
-extern unsigned char g_menu_fr_track_label_loaded_groups;
-extern unsigned char g_menu_en_track_label_loaded_groups;
-extern unsigned char g_menu_de_track_label_loaded_groups;
-extern unsigned char g_menu_it_track_label_loaded_groups;
-extern unsigned char g_menu_es_track_label_loaded_groups;
-extern unsigned char g_menu_sv_track_label_loaded_groups;
-extern unsigned char g_app_default_configuration_word_storage[840];
-extern uint32_t g_menu_transition_count;
-extern uint32_t g_menu_view_scale;
-extern uint32_t g_menu_is_coordinate_scaling;
-extern uint32_t g_menu_is_entry_selection_kept;
-extern uint32_t g_menu_display_width;
-extern uint32_t g_menu_display_height;
 
 
 
-extern uint8_t g_menu_key_commands[256];
 
 #define g_menu_snapshot_player_mode (*(int16_t *)&g_menu_snapshot_player_mode)
 #define g_display_dimensions ((uint8_t *)&g_display_dimensions)
@@ -107,7 +127,6 @@ extern uint8_t g_menu_key_commands[256];
  */
 #include "game/base_types.h"
 
-extern FtMenuTransitionCallback g_menu_default_transition_callbacks[5];
 
 #define g_display_dimensions ((uint32_t (*)[2])&g_display_dimensions)
 #define g_gfx_software_framebuffer (*(uint32_t *)&g_gfx_software_framebuffer)
@@ -2952,66 +2971,19 @@ FtMenuObjectRecord *ft_app_initialize_track_label_record_banks(void)
 void *memcpy(void *, const void *, unsigned int);
 void *memset(void *, int, unsigned int);
 
-extern int32_t g_menu_local_ready_state;
-extern double g_menu_credits_time;
-extern int32_t g_menu_frontend_result;
-extern FtSoftwareRendererResourceHandle *g_menu_credits_second_sprite;
-extern FtSoftwareRendererResourceHandle *g_menu_car_picture_sprite;
-extern uint8_t *g_menu_car_pictures;
-extern double g_menu_voice_timer;
 /* Storage owners referenced by address (no original number left in code).
  * MSVC 4.2 allocates registers from the count of names declared before a
  * routine: each new name here is balanced by a removed unused one or by a
  * parameter of FtRaceResultsCompilationContext (see the unit manifest). */
-extern FtMenuObjectRecord *g_menu_language_pages[6][FT_MENU_PAGE_COUNT];
-extern const char *g_menu_intro_video_files[6];
-extern double g_menu_ripple_in_time;
-extern uint8_t *g_menu_palette;
 /* This declaration order restores the menu-gate loads and the secondary-list
  * owner reload under MSVC 4.2 /O2 /G5; all neighboring bodies stay unchanged. */
 
-extern uint8_t *g_gfx_software_framebuffer;
-extern int16_t g_menu_snapshot_player_mode;
 
-extern double g_menu_frame_time_step;
-extern uint8_t *g_menu_white_palette;
-extern int32_t g_menu_network_ready_state;
-extern int32_t g_menu_voice_first_handle;
-extern int32_t g_menu_voice_second_handle;
-extern uint8_t *g_menu_back_buffer;
-extern int32_t g_menu_applied_cd_volume;
-extern int32_t g_net_active_direct_play_player_count;
-extern int g_menu_snapshot_entry_index;
-extern int32_t g_menu_resource_page_command_seen;
-extern uint8_t *g_menu_car_mesh_file;
-extern uint8_t *g_menu_script_file;
-extern int32_t g_menu_car_carousel_direction;
-extern int32_t g_menu_skip_frontend_update;
-extern uint8_t *g_menu_car_placement_file;
-extern int32_t g_menu_cd_check_timer;
-extern int32_t g_menu_language_index;
 
-extern int32_t g_menu_is_first_frontend_entry;
 /* 0x004BE560 is the frontend decoder time, a double (fld/fstp qword in
  * 0x00402BB0); 0x004BE56C is its frame counter. The double store gives the
  * original scheduling of the framebuffer clear. */
-extern double g_menu_intro_frame_time;
-extern int32_t g_menu_page_entry_frame_count;
-extern int32_t g_menu_intro_frame_index;
-extern int32_t g_app_system_font_handles[8];
-extern FtCdpDecoder g_menu_intro_decoder;
-extern int32_t g_menu_frame_tick;
-extern int32_t g_menu_car_spin_time;
-extern uint8_t *g_menu_intro_videos[6];
-extern uint8_t *g_menu_blend_palette;
-extern int32_t g_menu_selector_spin_time;
 
-extern int32_t g_menu_is_loaded;
-extern int32_t g_menu_is_track_picture_dirty;
-extern FtSoftwareRendererResourceHandle *g_menu_title_sprite;
-extern FtSoftwareRendererResourceHandle *g_menu_track_picture_sprite;
-extern uint8_t *g_menu_car_select_pictures;
-extern int32_t g_menu_is_key_conflict_shown;
 
  /* 00403D10 */
 
@@ -3336,11 +3308,6 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
 #undef g_menu_available_car_count
 #undef g_menu_is_track_picture_refresh_requested
 
-extern int32_t g_keyboard_cheat_toggle_flags[10];
-extern int32_t g_menu_needs_redraw;
-extern int32_t g_menu_available_car_indices[11];
-extern int32_t g_menu_is_track_picture_refresh_requested;
-extern int32_t g_menu_available_car_count;
 
 #define FT_CHEAT_CODE_TABLE g_keyboard_cheat_code_table
 #define FT_CHEAT_TOGGLE_FLAGS g_keyboard_cheat_toggle_flags
@@ -3415,22 +3382,6 @@ void ft_app_process_keyboard_cheat_codes(void)
  * elements, item arrays, value fields, object records and pointer
  * tables), built by ft_app_initialize_track_label_record_banks (0x00404A40), the
  * only code that references them. */
-extern uint8_t g_menu_key_commands[256];
-extern FtMenuItem g_menu_en_quit_confirmation_items[2];
-extern FtMenuItem g_menu_en_restore_settings_confirmation_items[2];
-extern FtMenuItem g_menu_en_reset_ghost_confirmation_items[2];
-extern FtMenuItem g_menu_en_player1_joystick_calibration_items[1];
-extern FtMenuItem g_menu_en_player2_joystick_calibration_items[1];
-extern FtMenuItem g_menu_en_player1_pedals_calibration_items[1];
-extern FtMenuItem g_menu_en_player2_pedals_calibration_items[1];
-extern FtMenuItem g_menu_en_player1_keys_items[8];
-extern FtMenuItem g_menu_en_player2_keys_items[8];
-extern FtMenuItem g_menu_en_race_options_items[3];
-extern FtMenuItem g_menu_en_display_options_items[6];
-extern FtMenuItem g_menu_en_sound_options_items[3];
-extern FtMenuItem g_menu_en_player1_options_items[7];
-extern FtMenuItem g_menu_en_player2_options_items[7];
-extern FtMenuItem g_menu_en_network_session_items[1];
 
 
 /* Menu banks 0x0047EAE0-0x004920EF: this object's initialized data. It lies
@@ -9759,12 +9710,6 @@ int32_t g_menu_is_track_picture_refresh_requested;
 int32_t g_menu_available_car_count;
 
 #undef g_keyboard_cheat_toggle_flags
-extern unsigned char g_menu_fr_track_label_loaded_groups;
-extern unsigned char g_menu_en_track_label_loaded_groups;
-extern unsigned char g_menu_de_track_label_loaded_groups;
-extern unsigned char g_menu_it_track_label_loaded_groups;
-extern unsigned char g_menu_es_track_label_loaded_groups;
-extern unsigned char g_menu_sv_track_label_loaded_groups;
 
 /* Origine : 0x0054F920 g_FtKeyboardCheatToggleFlags. */
 int32_t g_keyboard_cheat_toggle_flags[10];

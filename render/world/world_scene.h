@@ -68,11 +68,8 @@ extern int32_t g_raster_clip_max_x_fixed;
 extern int32_t g_raster_clip_max_y_fixed;
 extern int32_t g_scene_memory_sample_frame;
 extern FtWorldRendererState *g_world_renderer_state;
-extern FtRendererBucketNode **g_gfx_spatial_bucket_head_table_base;
-extern void **g_world_record_pool_base;
 /* Keep the measured order of these existing pool declarations: MSVC 4.2
  * uses it for allocation captures in ft_scene_initialize_world_memory_pools. */
-extern uint8_t *g_render_command_write_cursor;
 extern float *g_world_sine_table_base;
 extern float *g_world_sine_table_offset900;
 extern FtRendererBucketNode *g_world_eight_byte_record_pool;
@@ -465,5 +462,7 @@ void __cdecl ft_scene_emit_type2_renderer_bucket_payload(void);
 void __cdecl ft_scene_rasterize_world_renderer_triangle_variant_dd_90(void);
 void __cdecl ft_scene_emit_resource_detail_interpolated_triangle_commands(void);
 void __cdecl ft_scene_emit_biased_resource_detail_triangle_commands(void);
+
+extern int32_t g_render_triangle_orientation_xor_mask;
 
 #endif

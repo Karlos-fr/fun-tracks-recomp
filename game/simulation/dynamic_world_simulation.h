@@ -43,9 +43,6 @@ typedef struct FtCollisionContact {
 #pragma pack(pop)
 
 
-extern float g_sim_collision_contact_x;
-extern float g_sim_collision_contact_z;
-extern float g_sim_collision_contact_angle;
 
 
 extern double atan2(double y, double x);
@@ -66,18 +63,9 @@ typedef struct FtPoint2f {
 } FtPoint2f;
 
 
-extern float g_sim_segment_intersection_coordinates[8];
-extern float g_sim_segment_intersection_second_coordinates[8];
 
-extern int32_t g_sim_collision_object_count;
-extern int32_t g_sim_active_car_count;
-extern FtSimCar *g_car_state_base;
-extern FtSimCarBody *g_car_motion_base;
-extern FtAnimatedObjectTransform *g_sim_level_object_transforms;
 /* Deux quadrilatères (x, z) en flottants, comparés par ft_sim_update_collision_object : les quatre
  * coins de la voiture, puis le carré de 60 unités autour de l'objet. */
-extern FtPoint2f g_sim_collision_overlap_quads[8]; /* deux quadrilatères : la voiture puis l'objet */
-extern FtDynamicWorldObject g_sim_dynamic_effect_request;
 
 
 #define FT_UPDATE_COLLISION_OBJECT_OBJECT_STRIDE_29A40 0x98
@@ -112,14 +100,8 @@ typedef struct FtWorldObjectSoundPosition {
 } FtWorldObjectSoundPosition;
 
 
-extern int32_t g_sim_world_object_sound_count;
-extern int32_t g_race_is_two_players;
-extern int32_t g_app_selected_track_index;
-extern int32_t g_sim_trackside_camera_index;
-extern int32_t g_app_observed_car_index;
 /* This declaration order preserves the value-first x87 comparison in
  * ft_sim_insert_dynamic_world_object with MSVC 4.2. */
-extern FtSimTrackCamera g_car_sound_track_references[];
 
 
 enum FtWorldObjectSoundVoicesLayout {
@@ -143,10 +125,6 @@ enum FtWorldObjectSoundVoicesLayout {
 #define FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_STRIDE sizeof(FtSimCar)
 
 /* update dynamic object emitters views. */
-extern int32_t g_sim_world_object_kind_count;
-extern int32_t g_race_game_mode;
-extern int32_t g_sim_car_surface_effect_frames[36];
-extern uint32_t g_app_active_car_particle_resource_grid[36];
 
 
 typedef struct FtDynamicEmitterRecord {
@@ -176,7 +154,6 @@ typedef struct FtEmitterTransform {
 /* FtSimTrackEffectEmitter : simulation/world_object_records.h. */
 
 /* active car effects views. */
-extern int32_t g_app_active_race_participant_index;
 #define FT_ACTIVE_CAR_EFFECTS_ACTIVE_RACE_PARTICIPANT_INDEX g_app_active_race_participant_index
 #define FT_ACTIVE_CAR_EFFECTS_CAR_STATE_BASE g_car_state_base
 #define FT_ACTIVE_CAR_EFFECTS_CAR_STATE ((FtSimCar *)(uintptr_t)FT_ACTIVE_CAR_EFFECTS_CAR_STATE_BASE)
@@ -184,11 +161,7 @@ extern int32_t g_app_active_race_participant_index;
 /* process active car effect set0 views. */
 
 
-extern FtSimRaceParticipant *g_race_participant_base;
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_EMITTER_GATE42BC g_race_has_smoke
-extern int32_t g_car_effect_state_configuration[68];
-extern int32_t g_sim_skid_mark_next_index;
-extern unsigned char g_sim_skid_mark_geometry[];
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80 (&((FtSimCar *)g_car_state_base)[g_app_active_race_participant_index])
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(p, o) (*(int32_t *)((unsigned char *)(p) + (o)))
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC ((unsigned char *)g_sim_car_mesh_point_table +     ((int32_t *)g_race_participant_base)[g_app_active_race_participant_index * 19] * 48)
@@ -234,22 +207,6 @@ typedef struct FtSimSpriteMesh {
 #pragma pack(pop)
 
 
-extern unsigned char g_dynamic_world_object_bounds_storage[0x27100];
-extern FtAnimatedObjectTransform *g_sim_dynamic_world_owner_slots;
-extern char g_track_region_name[12];
-extern int32_t g_race_end_fade_countdown;
-extern int32_t g_race_view_height;
-extern int32_t g_ghost_frame_cursor;
-extern int32_t g_race_is_single_view;
-extern int32_t g_race_view_height_scale;
-extern FtSimTrackSegment *g_race_track_segments;
-extern double g_race_results_panel_angle_rad;
-extern FtAnimatedObjectTransform *g_race_car_body_transforms;
-extern int32_t g_race_track_effect_emitter_count;
-extern int32_t g_race_car_arrow_bounds[14];
-extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
-extern FtAnimatedObjectTransform *g_ghost_object_transforms;
-extern int32_t g_race_view_width_scale;
 #define FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS ((FtSimSpriteMesh *)g_dynamic_world_object_bounds_storage)
 #define FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_WORLD_RENDER_HEIGHT_SCALE g_race_view_height_scale
 
@@ -357,14 +314,6 @@ typedef struct FtSuperPlotBoundsRecordPartial {
 #define FT_SUPER_PLOT_OBJECT_UPDATE_SUPER_PLOT_MOVE_ERROR "FEL VID LI_MOVEOBJECT SUPER PLOT\n"
 
 /* update dynamic world object type3 views. */
-extern FtAnimatedObjectTransform *g_car_world_object_base;
-extern FtAnimatedObjectTransform *g_race_car_object_transforms;
-extern int32_t g_keyboard_cheat_toggle_flags[10];
-extern unsigned char g_app_flying_parts_smoke_frames[400];
-extern FtSimCarCamera *g_sim_car_camera_base;
-extern int32_t g_sim_track_segment_count;
-extern FtSimPlacementTable *g_sim_level_placements;
-extern uint8_t *g_level_mesh_data;
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CHEAT_GATE g_keyboard_cheat_toggle_flags[4]
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(i) ((unsigned char *)(uintptr_t)g_car_state_base + (i)*18508)
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_L42ED(p,o) (*(int32_t *)(void *)((unsigned char *)(p)+(o)))
@@ -396,7 +345,6 @@ extern uint8_t *g_level_mesh_data;
 
 
 /* flying parts object update exact views. */
-extern uint8_t g_app_flying_parts_flame_frames[];
 #define FT_FLYING_PARTS_OBJECT_UPDATE_MESH ((FtFlyingPartsMesh *)&((uint8_t *)g_dynamic_world_object_bounds_storage)[0])
 #define FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT (&g_sim_dynamic_effect_request)
 
@@ -413,11 +361,6 @@ extern void ft_app_apply_nested_allocation_record_frame_deltas(void);
 
 
 extern void ft_app_update_timed_message_slot_lifetimes(void);
-extern int32_t g_track_world_frame_intervals[7];
-extern int32_t g_sim_remaining_participant_count;
-extern float g_dynamic_world_frame_accumulator;
-extern FtDynamicWorldObject g_dynamic_world_objects[200];
-extern double g_race_start_countdown_time;
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_OBJECTS \
     (&g_dynamic_world_objects[0])
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_OBJECTS_END \
@@ -438,7 +381,6 @@ extern double g_race_start_countdown_time;
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_CAR_STATES \
     ((FtSimCar *)(uintptr_t)g_car_state_base)
 
-extern uint8_t *g_level_color_file_buffer;
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND (&g_sim_dynamic_effect_request)
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COARSE_COORDINATE(coordinate_) ((coordinate_) / 1024)
 
@@ -605,9 +547,6 @@ enum FtSimDynamicWorldInsertConstants {
     FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECT_DWORDS = 25,
     FT_DYNAMIC_WORLD_OBJECT_INSERT_CAR_STATE_STRIDE = 0x484C
 };
-extern double g_dynamic_world_object_distance_gate_value;
-extern int32_t g_dynamic_world_object_type_priority[20];
-extern int32_t g_dynamic_world_object_distance_gate_flag;
 #define FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECTS g_dynamic_world_objects
 #define FT_DYNAMIC_WORLD_OBJECT_INSERT_OBSERVED_CAR_INDEX g_app_observed_car_index
 #define FT_DYNAMIC_WORLD_OBJECT_INSERT_RACE_MODE g_race_is_two_players
@@ -618,12 +557,6 @@ extern int abs(int value);
 
 /* weather object update views. */
 
-extern uint8_t *g_level_shd_aligned_allocation;
-extern int g_race_speed_range_rule_mode;
-extern int32_t g_sim_weather_phase;
-extern double g_ghost_frame_time;
-extern int g_sim_participant0_speed_range_flag;
-extern int32_t g_sim_weather_sound_handles[2];
 #define FT_WEATHER_OBJECT_UPDATE_CAR_BASE g_car_state_base
 #define FT_WEATHER_OBJECT_UPDATE_TIME g_dynamic_world_object_distance_gate_value
 #define FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE g_race_speed_range_rule_mode
@@ -642,11 +575,6 @@ extern int32_t g_sim_weather_sound_handles[2];
 
 
 extern double __cdecl fmod(double x, double y);
-extern int32_t g_app_simulation_threshold_reached;
-extern int32_t g_race_result_row_count;
-extern double g_race_elapsed_seconds;
-extern unsigned char g_race_hud_slot_timers[80];
-extern int32_t g_race_results_screen_step;
 #define FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS ((FtSimCar *)(void *)g_car_state_base)
 #define FT_WEATHER_SYSTEM_UPDATE_ACTIVE_CAR_COUNT g_sim_active_car_count
 #define FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX g_app_active_race_participant_index
@@ -669,8 +597,6 @@ extern int32_t g_race_results_screen_step;
 /* Lightning mesh of ft_sim_update_lightning_object (0x00493CD0, global_data_links.c).
    Declared here, in place of a former unused declaration: moving this name
    elsewhere in the header shifts the codegen of 0042E5A0, 00432BB0, 004307B0. */
-extern char g_sim_lightning_mesh[2032];
-extern int32_t g_app_quantized_curve_lookup[294];
 
 /* animated object views. */
 #define FT_ANIMATED_OBJECT_ANIMATED_OBJECT_COUNT \

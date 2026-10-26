@@ -1,6 +1,7 @@
 /* Existing data storage retained after the routine bodies moved to
  * dynamic_world_simulation. Original object layout is not established. */
 #include "game/base_types.h"
+#include "game/world/transparent_sprite_object_update.h"
 
 
 /* Origine : 0x00552D80 g_FtWorldRenderWidthScaleByOffset552D80. */

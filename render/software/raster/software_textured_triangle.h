@@ -5,12 +5,7 @@
 #include "render/software/raster/software_rasterizer_buffers.h"
 
 /* Clip rectangle of the software renderer, 16.16 fixed point. */
-extern int32_t g_raster_clip_min_x_fixed;
-extern int32_t g_raster_clip_min_y_fixed;
-extern int32_t g_raster_clip_max_x_fixed;
-extern int32_t g_raster_clip_max_y_fixed;
 /** Octets d'une ligne du tampon d'image du rasteriseur (données du module assembleur). */
-extern int32_t g_raster_framebuffer_pitch;
 
 /*
  * État du triangle en cours, dans la zone non initialisée des modules assembleur (étiquettes

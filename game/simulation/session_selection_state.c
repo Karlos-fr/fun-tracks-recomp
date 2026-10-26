@@ -6,6 +6,7 @@
  * Dans ces étapes, l'état 3 est celui de l'hôte, l'état 4 celui d'un client.
  */
 #include "game/base_types.h"
+#include "game/simulation/session_selection_state.h"
 
 /** Côté client : joueur DirectPlay de l'hôte, le premier à envoyer le message 1 ; -1 avant. */
 /* Origine : 0x005C31AC g_FtSessionSelectedEntry5C31AC. */

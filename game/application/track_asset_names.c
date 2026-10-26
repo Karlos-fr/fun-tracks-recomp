@@ -2,6 +2,11 @@
 #include "game/application/race_loading.h"
 #include "game/simulation/car.h"
 #include "game/world/world.h"
+#include "game/application/race_session_loading.h"
+#include "game/application/track_asset_names.h"
+#include "game/application/update_frame_and_race_timers.h"
+#include "game/application/world_asset_loading.h"
+#include "game/simulation/active_car_auxiliary_position.h"
 
 /** Nom du circuit (« CAPETHOR », « MOOSEJAW »...), base des fichiers LEVELS\<pays>\<nom>.PLC, .MSH, .TEX, .SRF et .TRI. */
 /* Origine : 0x00552F40 g_FtTrackRegionName+0x0. */

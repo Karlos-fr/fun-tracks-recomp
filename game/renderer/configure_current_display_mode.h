@@ -3,7 +3,6 @@
 
 #include "game/renderer/display_menu_runtime.h"
 
-extern int32_t g_sound_card_warning_acknowledged;
 extern FtAudioSoundRequest g_gfx_non_positional_sound_request;
 extern FtAudioSystemConfig g_menu_sound_system_config;
 extern double g_gfx_previous_scaled_application_clock;

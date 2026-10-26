@@ -1,4 +1,5 @@
 #include "game/base_types.h"
+#include "game/application/multiplayer_notifications.h"
 
 /* Origine : 0x0054F97C g_FtPendingMultiplayerEventCode. */
 int32_t g_app_pending_multiplayer_event_code;
@@ -13,4 +14,3 @@ int32_t g_participant_quit_handled[8];
 
 
 /* Defined by game_lifecycle_graphics.c (0x00495BC8). */
-extern char g_participant_quit_texts_by_language[900];

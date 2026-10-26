@@ -8,6 +8,7 @@
  * 0x2C Unlock) ne sont plus remplies.
  */
 #include "platform/engine/graphics_backend.h"
+#include "game/application/application_main_window.h"
 
 #include "platform/ft_window.h"
 #include "render/ft_render.h"

@@ -6,4 +6,6 @@
 
 #include "game/simulation/dynamic_world_simulation.h"
 
+extern FtPoint2f g_sim_collision_overlap_quads[8];
+
 #endif

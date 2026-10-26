@@ -26,6 +26,36 @@ extern "C" {
 #include "game/renderer/apply_animated_menu_framebuffer_ripple.h"
 #include "game/audio/cd_audio.h"
 #include "game/application/menu_text_tables.h"
+#include "game/application/canada_shadow_loading.h"
+#include "game/application/canada_texture_loading.h"
+#include "game/application/game_lifecycle_graphics.h"
+#include "game/application/race_session_loading.h"
+#include "game/application/session_asset_loading.h"
+#include "game/application/system_graphics_loading.h"
+#include "game/application/track_asset_names.h"
+#include "game/application/update_frame_and_race_timers.h"
+#include "game/application/update_script_player_object_transforms.h"
+#include "game/application/world_asset_loading.h"
+#include "game/data/unresolved_absolute_tables.h"
+#include "game/renderer/renderer_state_snapshot.h"
+#include "game/renderer/software_render_frame_advance.h"
+#include "game/simulation/active_car_auxiliary_position.h"
+#include "game/simulation/active_car_ghost_recording.h"
+#include "game/simulation/active_car_sound_response.h"
+#include "game/simulation/active_car_surface_effect.h"
+#include "game/simulation/animated_object.h"
+#include "game/simulation/dynamic_world_object_insert.h"
+#include "game/simulation/dynamic_world_object_pool.h"
+#include "game/simulation/dynamic_world_object_update.h"
+#include "game/simulation/eligible_car_race_times.h"
+#include "game/simulation/ghost_car_playback.h"
+#include "game/simulation/participant_speed_range_flags.h"
+#include "game/simulation/race_participant_vehicles.h"
+#include "game/simulation/race_timing_reset.h"
+#include "game/simulation/race_world_initialization.h"
+#include "game/simulation/world_object_slot_pool.h"
+#include "game/ui/pause_menu_overlay.h"
+#include "game/world/transparent_sprite_object_update.h"
 
 /* Field accessors over the observed data blocks. */
 
@@ -55,65 +85,31 @@ char g_menu_color_file_path[23] = "baltazar\\data\\menu.col";
 FtAnimatedObjectTransform *g_menu_world_object_records =
     (FtAnimatedObjectTransform *)operator new(11 * sizeof(FtAnimatedObjectTransform));
 
-extern int32_t g_menu_sound_output_level;
-
-extern int32_t g_menu_local_ready_state;
-extern double g_menu_credits_time;
-extern int32_t g_menu_frontend_result;
-
-extern double g_menu_ripple_in_time;
-extern uint8_t *g_menu_palette;
-
-extern FtCdpDecoder g_menu_intro_decoder;
 
 
 
-extern int32_t g_menu_sound_available;
-
-extern uint8_t *g_menu_car_mesh_file;
-extern uint8_t *g_menu_script_file;
-extern int32_t g_menu_car_carousel_direction;
-extern int32_t g_menu_skip_frontend_update;
-extern uint8_t *g_menu_car_placement_file;
-extern int32_t g_menu_cd_check_timer;
-extern int32_t g_menu_language_index;
-
-
-extern int32_t g_menu_pending_network_role_selection;
-
-extern uint8_t *g_menu_car_texture_allocation;
-
-extern int32_t g_game_skip_display_mode_prepass_once;
 
 
 
-extern uint8_t *g_menu_track_sprites;
-extern FtSoftwareRendererResourceHandle *g_menu_credits_first_sprite;
-extern int32_t g_menu_is_settings_saved;
 
 
 
-extern int32_t g_gfx_is_sound_queue_enabled;
-
-extern int32_t g_menu_frame_tick;
-extern int32_t g_menu_car_spin_time;
-extern uint8_t *g_menu_intro_videos[6];
-
-extern double g_menu_start_race_fade_time;
 
 
 
-extern uint8_t *g_game_active_palette_buffer_address;
-
-extern double g_frame_delta_time;
 
 
-extern int32_t g_menu_is_loaded;
-extern int32_t g_menu_is_track_picture_dirty;
-extern FtSoftwareRendererResourceHandle *g_menu_title_sprite;
-extern FtSoftwareRendererResourceHandle *g_menu_track_picture_sprite;
-extern uint8_t *g_menu_car_select_pictures;
-extern int32_t g_menu_is_key_conflict_shown;
+
+
+
+
+
+
+
+
+
+
+
 
 /* Origine : 0x004029A0 InitializeMenuSceneResources. */
 /*

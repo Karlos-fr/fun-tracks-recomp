@@ -131,9 +131,6 @@ typedef union FtNetMessage {
 #define FT_NET_CAR_SYNC_PACKET_SIZE 198u
 
 /* Données partagées avec les menus et la boucle de course. */
-extern int32_t g_net_session_poll_tick_count[1];
-extern int32_t g_net_session_assigned_player_number[1];
-extern int32_t g_net_session_host_player_index;
 /** Message de l'échange des réglages (types 1 et 7). Origine : 0x004BFB50. */
 extern FtNetMessage g_net_session_message;
 extern FtNetMessage g_net_stage2_message;
@@ -143,12 +140,6 @@ extern FtNetMessage g_net_sync_message;
 extern FtNetMessage *g_net_sync_message_cursor;
 /** Paquet de synchronisation de voiture envoyé (type 5). Origine : 0x005C30E0. */
 extern FtNetCarSyncPacket g_net_car_sync_packet;
-extern int32_t g_app_pending_multiplayer_event_code;
-extern int32_t g_app_pending_multiplayer_participant_index;
-extern int32_t g_net_active_direct_play_player_count;
-extern int32_t g_net_active_direct_play_player_flags[23];
-extern int32_t g_net_session_player_ready_flags[237];
-extern int32_t g_net_session_ready_resend_tick_count[1];
 
 int32_t ft_app_exchange_direct_play_session(FtMenuNetworkSession *session, FtSettings *settings);
 void ft_app_process_multiplayer_sync_stage2(FtMenuNetworkSession *session, FtSettings *settings);
@@ -160,5 +151,7 @@ void ft_app_process_multiplayer_sync_stage3(FtMenuNetworkSession *session);
 void ft_app_process_multiplayer_sync_stage4(FtMenuNetworkSession *session);
 void ft_app_update_multiplayer_sync_state_machine(FtMenuNetworkSession *session, FtSimCar *cars,
     FtSimCarBody *bodies, int32_t frame_time_low, int32_t frame_time_high);
+
+extern int32_t g_net_session_participant_count;
 
 #endif

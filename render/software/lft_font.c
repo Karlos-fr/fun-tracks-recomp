@@ -3,6 +3,9 @@
 #include <string.h>
 
 #include "render/software/lft_font.h"
+#include "game/data/global_data_links.h"
+#include "game/renderer/font_shutdown.h"
+#include "platform/engine/application_diagnostics.h"
 
 /* Origine : 0x0047AEC8 g_FtLftFontMetricScale. */
 const double g_lft_font_metric_scale = 0.35;

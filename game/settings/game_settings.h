@@ -21,9 +21,7 @@ extern "C" {
 #endif
 
 /** Copie des menus : modifiée par les pages d'options, écrite dans fun_win.btz. Origine : 0x004BF580. */
-extern FtSettings g_settings_menu;
 /** Copie de la course : relue depuis fun_win.btz au départ de chaque course. Origine : 0x005C2170. */
-extern FtSettings g_settings_race;
 
 #ifdef __cplusplus
 }

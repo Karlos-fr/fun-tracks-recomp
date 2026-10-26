@@ -7,6 +7,7 @@
  * qui appellera la routine de fermeture des polices à la libération.
  */
 #include "platform/engine/memory_resource_management.h"
+#include "game/renderer/font_shutdown.h"
 
 /** Nom de l'entrée du registre : la chaîne « fontExit() ». */
 /* Origine : 0x005C5460 g_FtLftFontCleanupName5C5460. */

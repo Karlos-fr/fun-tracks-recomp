@@ -46,10 +46,6 @@ typedef char FtLftFontSlotSizeCheck[sizeof(FtLftFontSlot) == FT_LFT_FONT_SLOT_SI
 
 /** 1 une fois ft_render_initialize_lft_font_system appelée. Origine : 0x004BA6BC. */
 extern int32_t g_render_font_is_initialized;
-extern int32_t g_render_lft_font_resource_owner;
-extern int32_t g_render_lft_font_slots[13093];
-extern int32_t g_render_lft_font_cleanup_value;
-extern int32_t g_diag_last_diagnostic_line;
 extern const double g_lft_font_metric_scale;
 extern const double g_lft_font_fixed_point_to_integer_scale;
 

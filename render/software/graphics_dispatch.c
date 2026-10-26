@@ -146,6 +146,5 @@ int32_t g_graphics_color_depth=8;
 int32_t g_graphics_back_buffer_count=1;
 
 /* Defined by game_lifecycle_graphics.c (0x004949A4). */
-extern int32_t g_game_frame_presentation_mode;
 /* Origine : 0x0050E688 g_FtGraphicsSurfaceStateByOffset50E688. */
 FtGraphicsSurfaceRecords g_graphics_surface_records;

@@ -13,10 +13,43 @@
 #include "game/data/global_data_links.h"
 #include "game/settings/game_settings.h"
 #include "render/software/software_render_parameters.h"
-extern int32_t g_graphics_mode_selection;
 #include <math.h>
 #include <string.h>
 #include <stdlib.h>
+#include "game/application/game_lifecycle_graphics.h"
+#include "game/application/process_main_menu_input_and_state.h"
+#include "game/application/race_session_loading.h"
+#include "game/application/render_race_hud_status.h"
+#include "game/application/session_asset_loading.h"
+#include "game/application/system_graphics_loading.h"
+#include "game/application/track_asset_names.h"
+#include "game/application/update_frame_and_race_timers.h"
+#include "game/application/update_script_player_object_transforms.h"
+#include "game/application/world_asset_loading.h"
+#include "game/data/unresolved_absolute_tables.h"
+#include "game/renderer/byte_band_lookup.h"
+#include "game/renderer/empty_render_submission.h"
+#include "game/renderer/renderer_byte_lookup.h"
+#include "game/simulation/active_car_auxiliary_position.h"
+#include "game/simulation/active_car_ghost_recording.h"
+#include "game/simulation/active_car_sound_response.h"
+#include "game/simulation/active_car_surface_effect.h"
+#include "game/simulation/animated_object.h"
+#include "game/simulation/car_physics_initialization.h"
+#include "game/simulation/dynamic_world_object_insert.h"
+#include "game/simulation/dynamic_world_object_pool.h"
+#include "game/simulation/dynamic_world_object_update.h"
+#include "game/simulation/eligible_car_race_times.h"
+#include "game/simulation/ghost_car_playback.h"
+#include "game/simulation/participant_speed_range_flags.h"
+#include "game/simulation/race_participant_vehicles.h"
+#include "game/simulation/race_render_configuration.h"
+#include "game/simulation/race_timing_reset.h"
+#include "game/simulation/race_world_initialization.h"
+#include "game/simulation/world_object_slot_pool.h"
+#include "game/ui/confirmation_prompt_overlay.h"
+#include "game/ui/pause_menu_overlay.h"
+#include "game/world/transparent_sprite_object_update.h"
 
 /* render race frame. */
 /* Race frame; MSVC4.2 /O2, original 0x00436990. */
@@ -288,44 +321,32 @@ extern int32_t g_graphics_mode_selection;
 } while (0)
 
 /* Defined by game_lifecycle_graphics.c (0x00495450). */
-extern char g_app_track_results_title_by_language[184];
 
 /* Defined by game_lifecycle_graphics.c (0x00495508). */
-extern char g_app_track_score_title_by_language[184];
 
 /* Defined by game_lifecycle_graphics.c (0x004955C0). */
-extern char g_app_total_score_title_by_language[184];
 
 /* Defined by game_lifecycle_graphics.c (0x00495678). */
-extern char g_app_play_track_again_prompt_by_language[272];
 
 /* Defined by game_lifecycle_graphics.c (0x00495788). */
-extern char g_app_waiting_for_host_text_by_language[184];
 
 /* Defined by game_lifecycle_graphics.c (0x00495840). */
-extern char g_app_press_return_to_continue_text[6][50];
 
 /* Defined by game_lifecycle_graphics.c (0x00495F50). */
-extern char g_app_difficulty_completed_text_by_language[600];
 
 /* Defined by game_lifecycle_graphics.c (0x004961A8). */
-extern char g_app_next_track_prompt_by_language[600];
 
 /* Defined by game_lifecycle_graphics.c (0x00496400). */
-extern char g_app_place_required_text_by_language[6][2][50];
 
 /* Defined by game_lifecycle_graphics.c (0x00496432). */
 
 /* Defined by game_lifecycle_graphics.c (0x00496658). */
-extern char g_app_difficulty_names_by_language[6][4][30];
 
 /* Defined by game_lifecycle_graphics.c (0x00496676). */
 
 /* Defined by game_lifecycle_graphics.c (0x00496928). */
-extern char g_app_points_format_by_language[96];
 
 /* Defined by game_lifecycle_graphics.c (0x00496988). */
-extern char g_app_championship_completed_text_by_language[6][7][35];
 
 /* Defined by game_lifecycle_graphics.c (0x004969AB). */
 
@@ -340,10 +361,8 @@ extern char g_app_championship_completed_text_by_language[6][7][35];
 /* Defined by game_lifecycle_graphics.c (0x00496A5A). */
 
 /* Defined by game_lifecycle_graphics.c (0x00496F48). */
-extern char g_app_try_league_message_format[240];
 
 /* Defined by game_lifecycle_graphics.c (0x00497038). */
-extern char g_app_gold_statue_requirement_line1[6][2][35];
 
 /* Defined by game_lifecycle_graphics.c (0x0049705B). */
 

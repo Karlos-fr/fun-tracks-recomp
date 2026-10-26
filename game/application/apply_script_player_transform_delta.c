@@ -2,6 +2,11 @@
  * copy of a constant per object): pool 0x00479338-0x0047937F (0.3, 0.0, 2.0,
  * 0.5, 0.1, -0.1, 1.0, -0.25, 0.25); 0.0 and 2.0 repeat the neighbouring pools. */
 #include "game/application/apply_script_player_transform_delta.h"
+#include "game/application/race_session_loading.h"
+#include "game/application/update_frame_and_race_timers.h"
+#include "game/application/update_script_player_object_transforms.h"
+#include "game/application/world_asset_loading.h"
+#include "game/simulation/active_car_auxiliary_position.h"
 
 /* Side of a point relative to a direction (sine, cosine). */
 static __inline double compute_delta_side(double x, double z, double sine, double cosine)

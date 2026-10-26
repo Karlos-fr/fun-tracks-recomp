@@ -11,6 +11,9 @@
  */
 #include "render/software/raster/software_textured_triangle.h"
 #include <stdlib.h>
+#include "game/data/absolute_symbols.h"
+#include "game/data/kernel_workspaces.h"
+#include "render/world/world_scene.h"
 
 /* Origine : 0x00452140 InitializeSoftwareRasterizerScratchBuffersByOffset452140. */
 /* Initialize the same scratch buffers for the second rasterizer path.

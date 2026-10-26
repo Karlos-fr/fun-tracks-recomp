@@ -39,6 +39,7 @@
 #include "platform/ft_fs.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include "render/software/software_render_parameters.h"
 enum FtMultiplayerEvent {
     FT_MULTIPLAYER_EVENT_HOST_QUIT = 100,
     FT_MULTIPLAYER_EVENT_HOST_RESTART = 101,
@@ -78,67 +79,21 @@ int32_t ft_app_finalize_game_initialization(void);
 int32_t ft_app_apply_selected_graphics_mode(void);
 int32_t ft_app_configure_default_320x200_render_target(void);
 
-extern int32_t g_application_lifecycle_phase;
-extern int32_t g_application_clock_milliseconds;
 extern int32_t g_game_paused;
 extern int32_t g_app_selected_menu_repeat;
 extern int32_t g_game_last_cd_music_check_s;
-extern int32_t g_net_session_mode;
-extern int32_t g_race_clock_baseline_milliseconds;
 extern int32_t g_game_is_race_running;
-extern int32_t g_race_game_mode;
-extern int32_t g_game_mode7_output_flag;
-extern int32_t g_app_active_race_participant_index;
-extern double g_ghost_frame_time;
-extern int32_t g_app_pending_multiplayer_event_code;
 extern int32_t g_game_is_back_from_race;
-extern double g_race_start_countdown_time;
-extern int32_t g_race_cd_track_number;
-extern int32_t g_race_network_mode;
 /* Synchronisation réseau (application/multiplayer_sync.h, qui ne peut être inclus ici). */
-extern int32_t g_race_championship_retries_left;
-extern FtSimRaceParticipant *g_race_participant_base;
-extern uint32_t g_frame_width;
-extern int32_t g_race_is_two_players;
-extern double g_race_elapsed_seconds;
-extern int32_t g_ghost_recording_buffer_full;
-extern int32_t g_race_result_row_count;
 extern int32_t g_game_race_loading_step;
-extern int32_t g_app_host_quit_notification_age;
-extern int32_t g_dynamic_world_object_distance_gate_flag;
-extern int32_t g_race_timing_state;
 extern int32_t g_game_is_race_ending;
-extern uint32_t g_frame_height;
 extern int32_t g_game_is_frontend_running;
-extern int32_t g_app_host_restart_notification_age;
-extern FtSimCarBody *g_car_motion_base;
-extern double g_app_simulation_frame_delta;
 extern int32_t g_game_is_frontend_done;
-extern int32_t g_race_is_results_retry_taken;
-extern uint8_t *g_frame_buffer;
-extern int32_t g_race_pause_restart_ticks;
-extern FtSimCar *g_car_state_base;
-extern int32_t g_ui_confirmation_prompt_mode;
-extern int32_t g_sim_active_car_count;
 extern int32_t g_game_lifecycle_state;
-extern int32_t g_render_lft_font_slots[13093];
 extern char g_participant_quit_texts_by_language[900];
 extern char g_app_insert_cd_prompt_text_by_language[6][2][50];
 extern char g_font_asset_directory_name[32];
-extern int32_t g_app_pending_multiplayer_participant_index;
-extern int32_t g_participant_quit_handled[FT_MULTIPLAYER_PARTICIPANT_COUNT];
-extern char g_graphics_error_buffer_anchor[256];
 extern double g_game_version;
-extern int32_t g_race_memory_arena;
-extern uint8_t *g_race_color_lookup_table;
-extern uint8_t *g_render_active_color_lookup_table;
-extern int32_t g_gfx_byte_band_lookup_arena_index;
-extern int g_graphics_back_buffer_count;
-extern int g_graphics_width;
-extern int g_graphics_height;
-extern int g_graphics_color_depth;
-extern int g_game_unread_graphics_error_flag;
-extern uint8_t g_graphics_backend_config_block[768];
 #ifndef FT_DEBUG_LOG_SWITCHES_DEFINED
 #define FT_DEBUG_LOG_SWITCHES_DEFINED
 /* Debug log switches, three bytes in a row (0x004BAC80). */
@@ -148,29 +103,8 @@ typedef struct FtDebugLogSwitches {
     unsigned char file_output;
 } FtDebugLogSwitches;
 #endif
-extern FtDebugLogSwitches g_diag_debug_log_switches;
-extern uint8_t *g_app_system_graphics_data;
-extern FtSoftwareRendererResourceHandle *g_app_shutdown_renderer_handles[4];
-extern int32_t g_keyboard_cheat_toggle_flags[10];
-extern FtSoftwareRendererResourceHandle *g_app_additional_shutdown_renderer_handle;
-extern uint8_t *g_app_system_color_data;
 extern unsigned char g_app_lookup_alignment_anchor[131072];
-extern int32_t g_app_system_font_handles[8];
-extern uint8_t *g_app_system_graphics2_data;
-extern int32_t g_game_initialization_ready;
 extern int32_t g_game_unread_cd_audio_word;
-extern char g_track_region_name[12];
-extern int32_t g_race_end_fade_countdown;
-extern int32_t g_race_view_height;
-extern int32_t g_ghost_frame_cursor;
-extern int32_t g_race_is_single_view;
-extern int32_t g_race_view_height_scale;
-extern FtSimTrackSegment *g_race_track_segments;
-extern double g_race_results_panel_angle_rad;
-extern FtAnimatedObjectTransform *g_race_car_body_transforms;
-extern int32_t g_race_track_effect_emitter_count;
-extern int32_t g_race_car_arrow_bounds[14];
-extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
 
 /* Routines and data used by the lifecycle and graphics code. */
 extern int32_t ft_app_add_timed_message(const char *text, int32_t lifetime,
@@ -185,5 +119,87 @@ extern void ft_app_update_active_participant_controls(void);
 extern void ft_sim_update_animated_object(void);
 extern void ft_gfx_load_menu_background_data(void);
 extern int32_t ft_gfx_present_frame_impl(void);
+
+extern uint32_t g_app_active_car_particle_resource_grid[36];
+extern char g_app_car_model_names[11][9];
+extern char g_app_championship_completed_text_by_language[6][7][35];
+extern int32_t g_app_current_frame_rate;
+extern char g_app_dark_smoke_sprite_name[16];
+extern char g_app_difficulty_completed_text_by_language[600];
+extern char g_app_difficulty_names_by_language[6][4][30];
+extern char g_app_explosion_smoke_sprite_name[16];
+extern char g_app_explosion_sprite_name[16];
+extern unsigned char g_app_flying_parts_flame_frames[256];
+extern unsigned char g_app_flying_parts_smoke_frames[400];
+extern char g_app_general_asset_directory_name[32];
+extern char g_app_gold_statue_requirement_line1[6][2][35];
+extern char g_app_light_sprite_name[16];
+extern char g_app_loading_text_by_language[184];
+extern char g_app_localized_pause_menu_texts[6][7][30];
+extern char g_app_misc_sprite_name[16];
+extern char g_app_next_track_prompt_by_language[600];
+extern int32_t g_app_observed_car_index;
+extern int32_t g_app_observed_car_switch_delay;
+extern char g_app_place_required_text_by_language[6][2][50];
+extern char g_app_play_track_again_prompt_by_language[272];
+extern char g_app_points_format_by_language[96];
+extern char g_app_press_return_to_continue_text[6][50];
+extern int32_t g_app_quantized_curve_lookup[294];
+extern char g_app_quit_prompt_text_by_language[180];
+extern char g_app_restart_prompt_text_by_language[180];
+extern int32_t g_app_screenshot_sequence_number;
+extern char *g_app_settings_file_name;
+extern char g_app_smoke_sprite_name[16];
+extern char g_app_total_score_title_by_language[184];
+extern char g_app_track_names_by_language[632];
+extern char g_app_track_results_title_by_language[184];
+extern char g_app_track_score_title_by_language[184];
+extern char g_app_try_league_message_format[240];
+extern char g_app_vehicle_code_table[11 * 4];
+extern char g_app_waiting_for_host_text_by_language[184];
+extern char g_car_asset_directory_name[32];
+extern int32_t g_car_coordinate_debug_overlay_enabled;
+extern int32_t g_car_effect_state_configuration[68];
+extern double g_car_motion_slot_weights[30];
+extern int32_t g_car_sound_route_values[10];
+extern FtSimTrackCamera g_car_sound_track_references[21];
+extern int32_t g_dynamic_world_object_type_priority[20];
+extern int32_t g_frame_rate_sample_count;
+extern int32_t g_frame_rate_sample_total;
+extern uint32_t g_game_arena_allocated_byte_count;
+extern int32_t g_game_debug_forces_car_effects;
+extern int32_t g_game_frame_presentation_mode;
+extern int32_t g_game_is_player_catch_up_enabled;
+extern int32_t g_game_unread_level_surface_flag;
+extern int32_t g_menu_horizontal_intent;
+extern int32_t g_menu_previous_horizontal_intent;
+extern int32_t g_menu_previous_vertical_intent;
+extern int32_t g_menu_vertical_intent;
+extern int32_t g_race_default_cd_track_by_track[8];
+extern FtImageRect g_race_default_render_target_descriptor;
+extern int32_t g_race_hud_configuration_h[28];
+extern int32_t g_race_hud_configuration_n[28];
+extern int32_t g_race_hud_configuration_s[28];
+extern FtImageRect g_race_panel_layout_h[36];
+extern FtImageRect g_race_panel_layout_n[36];
+extern FtImageRect g_race_panel_layout_s[36];
+extern int32_t g_race_participant_start_order[8];
+extern int32_t g_race_render_configuration_preset0[8];
+extern int32_t g_race_render_configuration_preset1[8];
+extern int32_t g_race_render_configuration_preset2[8];
+extern int32_t g_race_sign_icon_order_by_difficulty[4][20];
+extern int32_t g_race_track_fill_colours[8];
+extern int32_t g_race_track_order_by_difficulty[4][7];
+extern int32_t g_race_unread_viewport_extents[2];
+extern double g_race_view_scale_pairs[8];
+extern int32_t g_sim_car_particle_frames[2][16];
+extern int32_t g_sim_car_surface_effect_frames[36];
+extern int32_t g_sim_collision_object_sprite_frames[20];
+extern char g_sim_lightning_mesh[2032];
+extern int32_t g_sim_single_particle_frame[4];
+extern int32_t g_sim_type7_object_sprite_frames[44];
+extern FtSoftwareRenderParameters g_software_render_parameters;
+extern int32_t g_track_world_frame_intervals[7];
+extern int32_t g_world_lens_flare_object_descriptor[12];
 
 #endif /* FUNTRACKS_GAME_LIFECYCLE_GRAPHICS_H */

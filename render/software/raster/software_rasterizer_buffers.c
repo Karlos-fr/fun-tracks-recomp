@@ -6,7 +6,6 @@
 
 /* Existing storage owner; original contiguous data contribution remains unproven. */
 /* In the .data of the rasterizer assembly module (0x004B3CDC). */
-extern int32_t g_raster_edge_rows_allocated;
 /* Origine : 0x005C42E8 g_FtSoftwareRasterizerScratchBufferByOffset5C42E8. */
 uint8_t *g_raster_plain_edge_rows;
 /* Origine : 0x005C42EC g_FtSoftwareRasterizerScratchBufferByOffset5C42EC. */

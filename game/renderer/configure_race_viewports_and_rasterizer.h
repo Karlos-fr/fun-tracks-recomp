@@ -4,7 +4,6 @@
 #include "game/renderer/race_render_runtime.h"
 #include "game/data/global_data_links.h"
 
-extern double g_race_view_scale_pairs[8];
 
 void __cdecl ft_gfx_configure_race_viewports_and_rasterizer(void);
 int32_t ft_gfx_initialize_software_rasterizer_for_frame(

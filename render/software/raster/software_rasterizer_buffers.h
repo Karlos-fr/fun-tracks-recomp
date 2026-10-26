@@ -16,7 +16,6 @@ extern const void *g_raster_span_head_jump_1;
 extern const void *g_raster_span_head_jump_2;
 extern const void *g_raster_span_head_jump_3;
 /** 1 une fois les deux tampons d'arête alloués (données du module assembleur). */
-extern int32_t g_raster_edge_rows_allocated;
 /**
  * Tampons d'arête des noyaux de triangle texturé : abscisse seule par ligne (2408 octets : en-tête
  * de 8 octets et 600 lignes de 4) et abscisse avec coordonnées de texture (7208 octets : 600 lignes

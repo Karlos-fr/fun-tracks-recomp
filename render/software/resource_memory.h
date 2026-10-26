@@ -34,13 +34,8 @@ typedef struct FtResourceLookupRecord {
 #pragma pack(pop)
 
 extern FtResourceLookupRecord g_render_default_resource_lookup_record;
-extern FtPointerTableState g_render_allocation_table;
-extern FtPointerTableState g_render_resource_next_slot;
-extern FtPointerTableState g_render_variant_table;
 /* This declaration order preserves the lookup CMP operands and exact neighbors
  * under MSVC 4.2 /O2. See historical/0045F8E0/summary.json. */
-extern FtPointerTableState g_render_resource_lookup_table;
-extern FtPointerTableState g_render_resource_record_table;
 
 void *ft_render_allocate_memory_if_nonzero(uint32_t size);
 
@@ -119,7 +114,6 @@ void ft_render_release_renderer_registry_allocation(FtRendererResourceDescriptor
 extern FtDefaultResourceRecord g_render_default_resource_record;
 /** Table de hachage des noms de ressources (hachage du nom vers indice d'enregistrement). Origine : 0x00520370. */
 extern FtHashTableState g_render_resource_name_hash_table;
-extern FtPointerTableState g_render_resource_next_slot;
 /* Globals defined in resource_record.c. Their original object boundary is unproven. */
 /* Declaration order preserves the descriptor cursor comparisons in MSVC 4.2. */
 extern FtRendererResourceDescriptor g_render_default_renderer_resource_name_pointer;
@@ -153,8 +147,6 @@ typedef struct FtRendererRegistryBucketNode {
 #define FT_RENDER_REGISTRY_LEADING_GAP ((FtRendererRegistryBlock *)-1)
 
 /* Definitions remain in renderer_registry.c and global_data_links.c. */
-extern FtRendererRegistryBlock g_render_image_page_block_template;
-extern FtRendererRegistryBlock *g_render_image_page_list_head;
 /** Nombre de listes du registre, une par nombre de lignes (0 à 256). */
 #define FT_RENDER_REGISTRY_ROW_BUCKETS 257
 /** Listes de blocs du registre, indexées par nombre de lignes. Origine : 0x0051FF58. */
@@ -179,7 +171,6 @@ void ft_render_initialize_packed_angle_sine_table(void);
 /* ---- Resource index chains. */
 
 /* Keep the cursor in its existing contiguous data owner. */
-extern FtPointerTableState g_render_resource_index_chain;
 
 void ft_render_reset_resource_index_chain_cursor(void);
 
@@ -210,9 +201,7 @@ extern FtPointerTableState g_render_unused_pointer_table;
 extern int32_t g_render_quantized_palette_initialization_pending;
 extern int32_t g_render_resource_conversion_pending;
 
-extern int32_t g_render_packed_angle_sine_table[0x1000];
 
-extern FtHashTableState g_render_unread_hash_table;
 
 /* ---- Routines of this unit ------------------------------------------ */
 

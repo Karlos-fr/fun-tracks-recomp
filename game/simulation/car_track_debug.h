@@ -17,28 +17,7 @@ enum FtSimTrackInteractionStrides {
     FT_TRACK_DIRECTION_STRIDE = 24
 };
 
-extern uint8_t *g_sim_ignition_bitmap_font_data;
 
-extern int32_t g_ui_debug_integer_overlay_row_y;
-extern int32_t g_sim_track_segment_count;
-extern int32_t g_app_selected_track_index;
-extern int32_t g_sim_active_car_count;
-extern char g_track_region_name[12];
-extern int32_t g_race_end_fade_countdown;
-extern int32_t g_race_view_height;
-extern int32_t g_ghost_frame_cursor;
-extern int32_t g_race_is_single_view;
-extern int32_t g_race_view_height_scale;
-extern FtSimTrackSegment *g_race_track_segments;
-extern double g_race_results_panel_angle_rad;
-extern FtAnimatedObjectTransform *g_race_car_body_transforms;
-extern int32_t g_race_track_effect_emitter_count;
-extern int32_t g_race_car_arrow_bounds[14];
-extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
-extern FtSimRaceParticipant *g_race_participant_base;
-extern FtSimCar *g_car_state_base;
-extern FtSimCarBody *g_car_motion_base;
-extern short g_track_interaction_configuration[92];
 /** Limite de vitesse d'un adversaire sur un segment de piste (update_car_track_interaction.c). */
 typedef struct FtSimOpponentSpeedLimit {
     short segment_index;   /**< Segment de piste pair ; -999 : inutilisé. */
@@ -48,9 +27,6 @@ enum FtSimOpponentSpeedLimitLayout {
     FT_SIM_SPEED_LIMIT_TRACK_COUNT = 7,
     FT_SIM_SPEED_LIMITS_PER_TRACK = 8
 };
-extern FtSimOpponentSpeedLimit g_sim_opponent_speed_limits[FT_SIM_SPEED_LIMIT_TRACK_COUNT][FT_SIM_SPEED_LIMITS_PER_TRACK];
-extern double g_car_motion_slot_weights[30];
-extern int32_t g_app_system_font_handles[8];
 
 
 

@@ -111,26 +111,6 @@ typedef struct FtRendererResourcePair {
 #ifdef __cplusplus
 extern "C" {
 #endif
-extern FtRendererResourcePair g_menu_resource_pairs[50];  /* par entrée de la page active */
-extern FtMenuObjectRecord *g_menu_root_page;            /* page d'ouverture */
-extern FtMenuObjectRecord *g_menu_active_page;
-extern FtMenuObjectRecord *g_menu_previous_page;        /* page quittée au dernier changement */
-extern int32_t g_menu_previous_entry_index;              /* entrée choisie avant la dernière touche */
-extern FtMenuObjectRecord *g_menu_entry_by_slot[16];    /* page de chaque profondeur */
-extern FtMenuObjectRecord *g_menu_snapshot_entry_by_slot[16];
-extern FtMenuObjectRecord *g_menu_snapshot_page;
-extern FtMenuObjectRecord *g_menu_snapshot_previous_page;
-extern FtMenuTransitionCallback *g_menu_transition_callbacks;
-extern uint8_t *g_menu_assignable_keys;                  /* touches permises (non nul), ou aucune limite */
-extern FtMenuObjectRecord **g_menu_screens;             /* pages de la langue courante, par rang */
-extern FtMenuObjectRecord **g_menu_screens_by_language[6];
-extern FtMenuTransition *g_menu_transitions;
-extern int32_t *g_menu_font_table;                       /* polices, par rang de police des pages */
-extern uint8_t *g_input_state_byte_table_base;           /* touche enfoncée, par code de touche */
-extern uint8_t *g_menu_script_input_states;              /* commande de chaque touche, page active */
-extern uint8_t g_menu_fallback_key_commands[256];        /* commandes d'une page qui n'en a pas */
-extern void *g_menu_resource_pair_allocation;
-extern FtMenuTransition g_render_default_transitions[25];
 #ifdef __cplusplus
 }
 #endif

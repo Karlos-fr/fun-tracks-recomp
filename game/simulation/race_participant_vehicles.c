@@ -1,10 +1,13 @@
 /* Existing vehicle tables; routine bodies belong to race_loading.c. */
 #include "game/application/race_loading.h"
+#include "game/application/race_session_loading.h"
+#include "game/application/update_frame_and_race_timers.h"
+#include "game/application/world_asset_loading.h"
+#include "game/simulation/active_car_auxiliary_position.h"
+#include "game/simulation/race_participant_vehicles.h"
 
 /* Defined by update_car_track_interaction.c (0x00493940). */
-extern double g_sim_vehicle_tuning_table[(FT_VEHICLE_COUNT + 1) * FT_TUNING_VALUES_PER_VEHICLE];
 /* Defined by game_lifecycle_graphics.c (0x004971E0). */
-extern char g_app_vehicle_code_table[(FT_VEHICLE_COUNT + 1) * FT_VEHICLE_CODE_SIZE];
 /* Origine : 0x004997D8 g_FtComputerVehicleAssignmentTable. */
 int32_t g_sim_computer_vehicle_assignment_table[40] = {
     1, 3, 5, 0, 2, 6, 9, 4, 7, 8,

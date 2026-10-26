@@ -7,6 +7,11 @@
  * pas prouvé.
  */
 #include "game/data/absolute_symbols.h"
+#include "game/application/race_session_loading.h"
+#include "game/application/update_frame_and_race_timers.h"
+#include "game/application/world_asset_loading.h"
+#include "game/renderer/renderer_byte_lookup.h"
+#include "game/simulation/active_car_auxiliary_position.h"
 
 /** Arène mémoire de la course, créée au chargement de la session ; la plupart des tampons de
  *  la course y sont pris. */

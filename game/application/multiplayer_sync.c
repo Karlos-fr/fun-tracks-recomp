@@ -15,6 +15,13 @@
 #include "game/data/global_data_links.h"
 #include <stdio.h>
 #include <string.h>
+#include "game/application/multiplayer_notifications.h"
+#include "game/application/race_session_loading.h"
+#include "game/application/update_frame_and_race_timers.h"
+#include "game/application/world_asset_loading.h"
+#include "game/simulation/active_car_auxiliary_position.h"
+#include "game/simulation/session_selection_state.h"
+#include "platform/engine/directplay_state_initialization.h"
 
 /* Origine : 0x0040CDD0 ResetSessionSelectionState. */
 /* Remet à zéro les marques « prêt » des joueurs et les compteurs de l'échange.

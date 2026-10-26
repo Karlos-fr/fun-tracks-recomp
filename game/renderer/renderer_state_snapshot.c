@@ -1,6 +1,7 @@
 /* État de navigation du moteur des pages du menu et sa copie (ft_app_snapshot_renderer_state). */
 #include "game/base_types.h"
 #include "game/application/menu_object_records.h"
+#include "game/renderer/renderer_state_snapshot.h"
 
 /* Origine : 0x004C4E58 g_FtRendererMode4C4E58. */
 int16_t g_menu_player_mode;

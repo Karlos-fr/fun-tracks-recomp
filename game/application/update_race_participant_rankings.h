@@ -7,4 +7,6 @@
 
 #include "game/application/race_session.h"
 
+extern int32_t g_race_unread_ghost_comparison;
+
 #endif

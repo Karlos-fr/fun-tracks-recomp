@@ -15,6 +15,31 @@
 #include "render/software/resource_memory.h"
 #include "game/application/menu_object_records.h"
 #include "game/renderer/menu_frontend_state.h"
+#include "game/application/game_lifecycle_graphics.h"
+#include "game/application/race_session_loading.h"
+#include "game/application/session_asset_loading.h"
+#include "game/application/track_asset_names.h"
+#include "game/application/update_frame_and_race_timers.h"
+#include "game/application/update_script_player_object_transforms.h"
+#include "game/application/world_asset_loading.h"
+#include "game/data/unresolved_absolute_tables.h"
+#include "game/simulation/active_car_auxiliary_position.h"
+#include "game/simulation/active_car_ghost_recording.h"
+#include "game/simulation/active_car_sound_response.h"
+#include "game/simulation/active_car_surface_effect.h"
+#include "game/simulation/animated_object.h"
+#include "game/simulation/dynamic_world_object_insert.h"
+#include "game/simulation/dynamic_world_object_pool.h"
+#include "game/simulation/dynamic_world_object_update.h"
+#include "game/simulation/eligible_car_race_times.h"
+#include "game/simulation/ghost_car_playback.h"
+#include "game/simulation/participant_speed_range_flags.h"
+#include "game/simulation/race_participant_vehicles.h"
+#include "game/simulation/race_timing_reset.h"
+#include "game/simulation/race_world_initialization.h"
+#include "game/simulation/world_object_slot_pool.h"
+#include "game/ui/pause_menu_overlay.h"
+#include "game/world/transparent_sprite_object_update.h"
 
 /*
  * Partially understood zero-filled state blocks.  Their byte extents are
@@ -41,10 +66,8 @@ typedef struct FtDebugLogSwitches {
     unsigned char file_output;
 } FtDebugLogSwitches;
 #endif
-extern FtDebugLogSwitches g_diag_debug_log_switches;
 
 /* Defined by world_scene.c (0x0049C9AC). */
-extern int32_t g_scene_texel_variants_disabled;
 
 
 
@@ -100,43 +123,7 @@ uint32_t g_menu_is_entry_selection_kept;
 
 /* BEGIN BATCH-PORTED GLOBAL STATE */
 
-extern uint8_t g_menu_key_commands[256];
 
-extern FtMenuObjectRecord g_menu_de_pages[24];
-extern FtMenuObjectRecord g_menu_it_pages[24];
-extern FtMenuObjectRecord g_menu_es_pages[24];
-extern FtMenuObjectRecord g_menu_sv_pages[24];
-extern FtMenuObjectRecord g_menu_fr_pages[24];
-extern FtMenuObjectRecord g_menu_en_quit_confirmation;
-extern FtMenuObjectRecord g_menu_en_restore_settings_confirmation;
-extern FtMenuObjectRecord g_menu_en_reset_ghost_confirmation;
-extern FtMenuObjectRecord g_menu_en_player1_joystick_calibration;
-extern FtMenuObjectRecord g_menu_en_player2_joystick_calibration;
-extern FtMenuObjectRecord g_menu_en_player1_pedals_calibration;
-extern FtMenuObjectRecord g_menu_en_player2_pedals_calibration;
-extern FtMenuObjectRecord g_menu_en_player1_keys;
-extern FtMenuObjectRecord g_menu_en_player2_keys;
-extern FtMenuObjectRecord g_menu_en_race_options;
-extern FtMenuObjectRecord g_menu_en_display_options;
-extern FtMenuObjectRecord g_menu_en_sound_options;
-extern FtMenuObjectRecord g_menu_en_player1_options;
-extern FtMenuObjectRecord g_menu_en_player2_options;
-extern FtMenuObjectRecord g_menu_en_network_session;
-extern FtMenuObjectRecord g_menu_en_track;
-extern FtMenuObjectRecord g_menu_en_player2_car;
-extern FtMenuObjectRecord g_menu_en_player1_car;
-extern FtMenuObjectRecord g_menu_en_game_mode;
-extern FtMenuObjectRecord g_menu_en_network_role;
-extern FtMenuObjectRecord g_menu_en_multiplayer;
-extern FtMenuObjectRecord g_menu_en_best_times;
-extern FtMenuObjectRecord g_menu_en_options;
-extern FtMenuObjectRecord g_menu_en_main;
-extern FtMenuObjectRecord g_menu_language_page;
-extern FtMenuItem g_menu_fr_quit_confirmation_items[2];
-extern FtMenuItem g_menu_fr_restore_settings_confirmation_items[2];
-extern FtMenuItem g_menu_fr_reset_ghost_confirmation_items[2];
-extern FtMenuItem g_menu_fr_player1_joystick_calibration_items[1];
-extern FtMenuItem g_menu_fr_player2_joystick_calibration_items[1];
 
 /* Menu texts referenced by the text elements (contents of the original). */
 /* Menu texts 0x00491020-0x00491F93 are defined by main_menu_runtime.c. */
@@ -155,28 +142,21 @@ extern FtMenuItem g_menu_fr_player2_joystick_calibration_items[1];
 /* Defined by world_scene.c (0x0049C9A4). */
 
 /* Defined by world_scene.c (0x0049C9B4). */
-extern int32_t g_scene_memory_sample_frame;
 
 /* After the keyboard table (0x004BA658, 84 bytes): four zero bytes, then
  * the font module version text; referenced by no code, owner object unknown. */
 
 /* In the .data of the span assembly module (0x004BAD58). */
-extern uint8_t g_render_lookup_span_carry;
 
 /* In the .data of the span assembly module (0x004BAD5C). */
-extern uint32_t g_render_lookup_span_step;
 
 /* In the .data of the span assembly module (0x004BAD60). */
-extern uint8_t *g_render_lookup_span_source;
 
 /* In the .data of the span assembly module (0x004BAEF4). */
-extern uint8_t g_render_sample_span_carry;
 
 /* In the .data of the span assembly module (0x004BAEF8). */
-extern uint32_t g_render_sample_span_step;
 
 /* In the .data of the span assembly module (0x004BAEFC). */
-extern uint8_t *g_render_sample_span_source;
 
 /* Origine : 0x004BE730 g_FtDisplayModeIndexByOffset4BE730. */
 uint32_t g_gfx_display_mode_index;

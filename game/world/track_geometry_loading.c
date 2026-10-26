@@ -14,6 +14,19 @@
 #include "game/settings/game_settings.h"
 #include "game/simulation/car.h"
 #include "platform/ft_fs.h"
+#include "game/application/race_presentation.h"
+#include "game/application/race_session.h"
+#include "game/application/race_session_loading.h"
+#include "game/application/session_asset_loading.h"
+#include "game/application/track_asset_names.h"
+#include "game/application/update_frame_and_race_timers.h"
+#include "game/application/world_asset_loading.h"
+#include "game/renderer/renderer_byte_lookup.h"
+#include "game/simulation/active_car_auxiliary_position.h"
+#include "game/simulation/active_car_ghost_recording.h"
+#include "game/simulation/animated_object.h"
+#include "game/simulation/race_timing_reset.h"
+#include "game/simulation/update_car_track_interaction.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -81,8 +94,6 @@ FtTrackRoadNode *g_track_road_node_cursor;
 /** Faces du maillage balayé (11 mots chacune : genre, trois sommets...). */
 /* Origine : 0x005C2F34 g_FtObservedAbsoluteData_005C2F34. */
 const int32_t *g_track_mesh_faces;
-extern FtSimCar *g_car_state_base;
-extern double g_sim_vehicle_tuning_table[];
 
 /** Coefficients de conduite par modèle dans g_sim_vehicle_tuning_table. */
 #define FT_TRACK_TUNING_VALUES_PER_VEHICLE 9
@@ -567,10 +578,6 @@ void ft_track_find_next_road_node(short entry_index, short side,
 /* Recenter level mesh placements and order the forward/reverse track geometry.
  * Compiler profile: MSVC 4.2 /O2 /G5. Original CU boundary unproven.
  */
-extern FtSimPlacementTable *g_sim_level_placements;
-extern uint8_t *g_level_mesh_data;
-extern int32_t g_race_memory_arena;
-extern int32_t g_sim_track_segment_count;
 
 #define FT_BYTE_PTR(address) ((unsigned char *)(uintptr_t)(address))
 #define FT_PLACEMENT_BASE ((uint8_t *)g_sim_level_placements)

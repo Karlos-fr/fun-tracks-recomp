@@ -15,12 +15,7 @@
 #include "platform/engine/application_diagnostics.h"
 #include "game/data/global_data_links.h"
 #include "render/software/software_render_parameters.h"
-extern uint8_t *g_frame_buffer;
-extern uint32_t g_frame_height;
-extern uint8_t *g_level_color_file_buffer;
-extern uint32_t g_frame_width;
 
-extern uint8_t *g_level_shadow_data;
 
 #pragma pack(push,4)
 /** Vue partielle de l'état auxiliaire d'une voiture (200 octets par voiture,
@@ -38,14 +33,6 @@ typedef struct FtRenderAuxRecord {
 typedef struct FtLevelInfo { int32_t not_read_here, palette_factor; } FtLevelInfo;
 #pragma pack(pop)
 typedef char FtRenderAuxRecordSizeCheck[(sizeof(FtRenderAuxRecord)==0xc8)?1:-1];
-extern int32_t g_graphics_width;
-extern int32_t g_sim_active_car_count;
-extern FtSimCarCamera *g_sim_car_camera_base;
-extern int32_t g_game_unread_graphics_error_flag;
-extern char g_graphics_error_buffer_anchor[256];
-extern int32_t g_race_is_two_players;
-extern int32_t g_sim_participant0_speed_range_flag;
-extern int32_t g_race_speed_range_rule_mode;
 extern int __cdecl sprintf(char *, const char *, ...);
 extern uint8_t *__cdecl ft_gfx_blend_rgb_palette_toward_color(const uint8_t *,int32_t,int32_t,int32_t,double,const int32_t *);
 
@@ -61,22 +48,6 @@ typedef struct FtViewRecord {
 #pragma pack(pop)
 typedef char FtViewRecordSizeCheck[(sizeof(FtViewRecord)==0x4c)?1:-1];
 
-extern int32_t g_race_render_configuration_group;
-extern double g_race_view_scale_pairs[8];
-extern char g_track_region_name[12];
-extern int32_t g_race_end_fade_countdown;
-extern int32_t g_race_view_height;
-extern int32_t g_ghost_frame_cursor;
-extern int32_t g_race_is_single_view;
-extern int32_t g_race_view_height_scale;
-extern FtSimTrackSegment *g_race_track_segments;
-extern double g_race_results_panel_angle_rad;
-extern FtAnimatedObjectTransform *g_race_car_body_transforms;
-extern int32_t g_race_track_effect_emitter_count;
-extern int32_t g_race_car_arrow_bounds[14];
-extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
-extern int32_t g_race_view_width_scale;
-extern FtSimRaceParticipant *g_race_participant_base;
 #include <stdlib.h>
 
 /* Same storage as (*(int32_t *)&g_frame_width); declaration location is part of the tested context. */
@@ -94,11 +65,9 @@ extern uint8_t g_gfx_blended_palette[768];
 extern int sprintf(char *destination, const char *format, ...);
 
 
-extern int32_t g_app_screenshot_sequence_number;
 
 
 
-extern int32_t g_game_frame_presentation_mode;
 #include "platform/engine/graphics.h"
 
 int32_t ft_gfx_present_frame_impl(void);

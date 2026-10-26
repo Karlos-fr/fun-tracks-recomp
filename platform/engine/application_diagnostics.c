@@ -8,6 +8,7 @@
  * The grouping is functional; the original object boundary is not proven.
  */
 #include "platform/engine/application_diagnostics.h"
+#include "platform/engine/debug_logging.h"
 
 #include <stdarg.h>
 #include <stdio.h>

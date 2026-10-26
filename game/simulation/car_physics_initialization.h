@@ -7,4 +7,11 @@
 void ft_sim_initialize_car_cameras(void);
 void ft_sim_initialize_race_renderer_resources(void);
 
+extern double g_car_physics_accumulator0;
+extern double g_car_physics_accumulator1;
+extern double g_car_physics_accumulator2;
+extern double g_dynamic_world_reference_position0;
+extern double g_dynamic_world_reference_position1;
+extern double g_dynamic_world_reference_position2;
+
 #endif /* FT_CAR_PHYSICS_INITIALIZATION_H */

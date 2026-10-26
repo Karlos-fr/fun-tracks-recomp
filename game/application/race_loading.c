@@ -35,6 +35,37 @@
 #include "game/application/race_participant.h"
 #include "game/data/global_data_links.h"
 #include "game/settings/game_settings.h"
+#include "game/application/game_lifecycle_graphics.h"
+#include "game/application/multiplayer_notifications.h"
+#include "game/application/process_main_menu_input_and_state.h"
+#include "game/application/race_session_loading.h"
+#include "game/application/render_race_hud_status.h"
+#include "game/application/system_graphics_loading.h"
+#include "game/application/timed_message_slots.h"
+#include "game/application/track_asset_names.h"
+#include "game/application/update_frame_and_race_timers.h"
+#include "game/application/update_script_player_object_transforms.h"
+#include "game/application/world_asset_loading.h"
+#include "game/data/unresolved_absolute_tables.h"
+#include "game/renderer/renderer_byte_lookup.h"
+#include "game/simulation/active_car_auxiliary_position.h"
+#include "game/simulation/active_car_ghost_recording.h"
+#include "game/simulation/active_car_sound_response.h"
+#include "game/simulation/active_car_surface_effect.h"
+#include "game/simulation/animated_object.h"
+#include "game/simulation/dynamic_world_object_insert.h"
+#include "game/simulation/dynamic_world_object_pool.h"
+#include "game/simulation/dynamic_world_object_update.h"
+#include "game/simulation/eligible_car_race_times.h"
+#include "game/simulation/ghost_car_playback.h"
+#include "game/simulation/participant_speed_range_flags.h"
+#include "game/simulation/race_participant_vehicles.h"
+#include "game/simulation/race_render_configuration.h"
+#include "game/simulation/race_timing_reset.h"
+#include "game/simulation/session_selection_state.h"
+#include "game/simulation/world_object_slot_pool.h"
+#include "game/ui/pause_menu_overlay.h"
+#include "game/world/transparent_sprite_object_update.h"
 /* Recomp (étape 3) : déclarations prouvées (uint32_t) ; ce fichier les déclarait en int, d'où
  * les conversions en long des macros ci-dessous, qui gardent l'arithmétique signée. */
 #include "game/data/absolute_symbols.h"
@@ -63,18 +94,7 @@ extern void ft_gfx_render_region_node_chain_to_buffer(
 extern int ft_gfx_present_frame_impl(void);
 
 #define FT_UCHAR_PTR(address) ((unsigned char *)(uintptr_t)(address))
-extern char g_app_track_names_by_language[];
-extern char g_app_loading_text_by_language[];
-extern uint8_t *g_race_source_picture_buffer;
-extern uint8_t *g_race_color_lookup_table;
-extern FtSoftwareRendererResourceHandle *g_app_shutdown_renderer_handles[];
-extern FtSoftwareRendererResourceHandle *g_app_additional_shutdown_renderer_handle;
-extern int32_t g_app_system_font_handles[8];
 /* Declaration order preserves MSVC 4.2 width-first products. */
-extern uint8_t *g_race_large_work_buffer;
-extern uint8_t *g_frame_buffer;
-extern uint8_t *g_race_color_blend_table;
-extern uint8_t *g_render_active_color_lookup_table;
 
 #define FT_TRACK_NAME_TEXTS g_app_track_names_by_language
 #define FT_LOADING_TEXTS g_app_loading_text_by_language
@@ -256,11 +276,6 @@ void ft_app_draw_track_loading_screen(void)
 
 #include <stdint.h>
 
-extern uint8_t *g_frame_buffer;
-extern uint8_t *g_race_source_picture_buffer;
-extern char g_app_loading_text_by_language[];
-extern uint8_t *g_race_large_work_buffer;
-extern uint8_t *g_race_color_blend_table;
 
 #define FT_LOADING_FRAME_WIDTH ((int32_t)g_frame_width)
 
@@ -322,26 +337,7 @@ enum FtRaceWorkBufferConstant {
 extern int sprintf(char *destination, const char *format, ...);
 #include <stdlib.h>
 
-extern void ft_app_configure_default_320x200_render_target(void);
 
-extern uint32_t g_game_arena_allocated_byte_count;
-extern int32_t g_graphics_width;
-extern int32_t g_graphics_height;
-extern int32_t g_graphics_color_depth;
-extern int32_t g_graphics_back_buffer_count;
-extern uint8_t *g_race_color_lookup_table;
-extern uint8_t *g_race_source_picture_buffer;
-extern int32_t g_race_memory_arena;
-extern int32_t g_race_is_mip_mapping_enabled;
-extern int32_t g_game_unread_graphics_error_flag;
-extern int32_t g_race_is_two_players;
-extern uint8_t *g_race_color_blend_table;
-extern char g_graphics_error_buffer_anchor[256];
-extern uint8_t *g_race_small_work_buffer_a;
-extern uint8_t *g_race_large_work_buffer;
-extern uint8_t *g_race_small_work_buffer_b;
-extern uint8_t *g_race_world_render_data;
-extern uint8_t *g_render_active_color_lookup_table;
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
     g_game_arena_allocated_byte_count
@@ -377,20 +373,6 @@ extern uint8_t *g_render_active_color_lookup_table;
 
 #define FT_LEVEL_SHD_ALIGNED_ALLOCATION g_level_shd_aligned_allocation
 
-extern char g_track_region_name[12];
-extern int32_t g_race_end_fade_countdown;
-extern int32_t g_race_view_height;
-extern int32_t g_ghost_frame_cursor;
-extern int32_t g_race_is_single_view;
-extern int32_t g_race_view_height_scale;
-extern FtSimTrackSegment *g_race_track_segments;
-extern double g_race_results_panel_angle_rad;
-extern FtAnimatedObjectTransform *g_race_car_body_transforms;
-extern int32_t g_race_track_effect_emitter_count;
-extern int32_t g_race_car_arrow_bounds[14];
-extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
-extern int32_t g_graphics_mode_selection;
-extern char g_track_directory_prefix[64];
 #define FT_TRACK_REGION_NAME g_track_region_name
 #define FT_TRACK_DIRECTORY_PREFIX g_track_directory_prefix
 
@@ -435,7 +417,6 @@ void ft_app_initialize_race_session_memory_and_load_level(void)
 #include "game/base_types.h"
 
 
-extern FtSimCar *g_car_state_base;
 
 
 /* Origine : 0x00418BD0 InitializeWorldAssetsWithProgress. */
@@ -467,9 +448,7 @@ void ft_app_initialize_world_assets_with_progress(void)
  *  de la course et lu par aucun code. */
 int32_t g_race_cd_music_volume;
 
-extern FtSimCarBody *g_car_motion_base;
 
-extern FtAnimatedObjectTransform *g_car_world_object_base;
 
 
 
@@ -490,29 +469,6 @@ extern int sprintf(char *destination, const char *format, ...);
 
 extern void ft_sim_build_cyclic_animation_translation_deltas(void);
 
-extern uint32_t g_game_arena_allocated_byte_count;
-extern int g_app_pending_multiplayer_event_code;
-extern int g_app_pending_multiplayer_participant_index;
-extern double g_race_start_countdown_time;
-extern uint8_t *g_app_timed_message_slots_address;
-extern char g_track_region_name[12];
-extern int32_t g_race_end_fade_countdown;
-extern int32_t g_race_view_height;
-extern int32_t g_ghost_frame_cursor;
-extern int32_t g_race_is_single_view;
-extern int32_t g_race_view_height_scale;
-extern FtSimTrackSegment *g_race_track_segments;
-extern double g_race_results_panel_angle_rad;
-extern FtAnimatedObjectTransform *g_race_car_body_transforms;
-extern int32_t g_race_track_effect_emitter_count;
-extern int32_t g_race_car_arrow_bounds[14];
-extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
-extern int32_t g_race_memory_arena;
-extern unsigned char g_sim_saved_car_command_sets[176];
-extern int g_app_host_quit_notification_age;
-extern char g_track_directory_prefix[64];
-extern int g_app_host_restart_notification_age;
-extern int g_net_session_player_ready_flags[237];
 
 #define FT_ARENA_ALLOCATED_BYTES g_game_arena_allocated_byte_count
 #define FT_LEVEL_SURFACE_FORMAT "LEVELS\\%s%s.SRF"
@@ -1243,13 +1199,10 @@ void ft_app_set_selected_track_asset_names(void)
 
 
 /* Defined by game_lifecycle_graphics.c (0x00494AB8). */
-extern char *g_app_settings_file_name;
 
 /* Defined by game_lifecycle_graphics.c (0x00494AC0). */
-extern char g_app_track_names_by_language[632];
 
 /* Defined by game_lifecycle_graphics.c (0x00495398). */
-extern char g_app_loading_text_by_language[184];
 
 
 /* End of moved data. */

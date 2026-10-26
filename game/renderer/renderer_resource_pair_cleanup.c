@@ -2,6 +2,7 @@
  * application/script_player_runtime.cpp. */
 #include "game/base_types.h"
 #include "game/application/menu_object_records.h"
+#include "game/renderer/renderer_resource_pair_cleanup.h"
 
 /* Origine : 0x004C4CB0 g_FtRendererResourcePairs4C4CB0. */
 FtRendererResourcePair g_menu_resource_pairs[50];

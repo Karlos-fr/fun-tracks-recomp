@@ -36,6 +36,5 @@ enum FtMenuPage {
 };
 
 /* Pages de la langue courante (enregistrements FtMenuObjectRecord), par rang FtMenuPage. */
-extern FtMenuObjectRecord *g_menu_pages[FT_MENU_PAGE_COUNT];
 
 #endif

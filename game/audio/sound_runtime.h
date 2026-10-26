@@ -12,11 +12,6 @@ extern short g_sound_voice_generations[256];
 extern uint32_t g_sound_lead_block_count;
 /** Deuxième mot de la configuration du son (100 au menu et en course) ; jamais relu. Origine : 0x005C540C. */
 extern uint32_t g_sound_config_unread_value;
-extern uint32_t g_sound_output_sample_rate;
-extern uint32_t g_sound_output_sample_bits;
-extern uint32_t g_sound_output_is_stereo;
-extern uint32_t g_sound_output_block_frames;
-extern uint32_t g_sound_output_is_16_bit;
 extern short g_sound_mixer_request_scale_rows;
 extern short g_sound_mixer_request_unread_value;
 extern uint32_t g_sound_mixer_request_sample_rate;

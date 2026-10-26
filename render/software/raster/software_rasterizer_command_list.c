@@ -2,6 +2,7 @@
  * l'appel direct du distributeur assembleur par ProcessSoftwareRenderCommandStream 0x004380D0 et
  * SubmitSoftwareRenderState (0x0040C5F0) ; harnais exact. */
 #include "render/software/raster/software_rasterizer_command_list.h"
+#include "game/data/kernel_workspaces.h"
 
 #include "render/ft_render_primitives.h"
 #include "render/software/ft_render_flat.h"
@@ -11,7 +12,6 @@
 
 extern int ft_raster_dispatch_commands(void);
 /* Pas d'une ligne de l'image, fixé par ft_raster_initialize_kernels (0x0044F1A0). */
-extern int32_t g_raster_framebuffer_pitch;
 
 /* Passe une liste au distributeur assembleur (ESI = liste ; il garde tous les registres). */
 static int dispatch_with_kernel(const FtRenderCommandList *list)

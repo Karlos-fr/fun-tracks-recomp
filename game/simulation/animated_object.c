@@ -8,6 +8,11 @@
 #include "game/base_types.h"
 #include "game/simulation/car.h"
 #include "game/world/world.h"
+#include "game/application/race_session_loading.h"
+#include "game/application/update_frame_and_race_timers.h"
+#include "game/application/world_asset_loading.h"
+#include "game/simulation/active_car_auxiliary_position.h"
+#include "game/simulation/animated_object.h"
 
 /**
  * Transformations des objets du niveau (FtAnimatedObjectTransform, 32 octets), une par

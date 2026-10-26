@@ -70,7 +70,6 @@ extern void ft_raster_draw_lookup_span_kernel(
 
 
 /** Remis à zéro par ft_render_initialize_lookup_edge_buffers ; aucune routine ne le lit. Origine : 0x0051A9CC. */
-extern int32_t g_render_lookup_cleared_word;
 
 /** 1 une fois les trois tampons d'arête alloués. Origine : 0x004BACDC. */
 extern int32_t g_render_lookup_edges_allocated;
@@ -80,11 +79,8 @@ extern int32_t g_render_lookup_edges_allocated;
  * sommet haut au sommet du milieu, arête longue (haut vers bas), arête du milieu au bas.
  * Origine : 0x0051A9D8, 0x0051A9DC, 0x0051A9E0.
  */
-extern uint8_t *g_render_lookup_upper_edge;
 
-extern uint8_t *g_render_lookup_long_edge;
 
-extern uint8_t *g_render_lookup_lower_edge;
 
 typedef struct FtRasterLookupTriangle {
     uint32_t reserved_00;
@@ -156,17 +152,11 @@ extern int32_t g_raster_sample_vertex2_x;
 /** Origine : 0x0051A9D0. */
 extern FtRasterSpanCursor g_render_lookup_span_cursor;
 
-extern uint32_t g_render_mirror_viewport_top_fixed8;
 
-extern uint32_t g_render_mirror_viewport_bottom_fixed8;
 
-extern uint32_t g_render_mirror_viewport_left_fixed8;
 
-extern uint32_t g_render_mirror_viewport_right_fixed8;
 
-extern uint32_t g_render_mirror_pitch;
 
-extern uint8_t *g_render_mirror_buffer;
 
 /** Entrée des noyaux d'arête du tracé non découpé. Origine : 0x0051A9A0. */
 extern FtRasterEdgeInput g_render_lookup_edge_input;
@@ -181,7 +171,6 @@ extern void __cdecl ft_raster_walk_clipped_blend_edge_kernel(void);
 /** Entrée des noyaux d'arête du tracé découpé. Origine : 0x0051AA00. */
 extern FtRasterClippedEdgeInput g_render_lookup_clipped_edge_input;
 
-extern int32_t g_render_mirror_viewport_left;
 
 
 

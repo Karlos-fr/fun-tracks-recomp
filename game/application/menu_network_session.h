@@ -11,6 +11,5 @@ typedef struct FtMenuNetworkSession {
     int32_t active_player_count; /* Joueurs actifs annoncés lors du dernier échange. */
 } FtMenuNetworkSession;
 
-extern FtMenuNetworkSession g_menu_network_session;
 
 #endif

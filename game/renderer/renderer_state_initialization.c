@@ -9,6 +9,7 @@
 #include "game/base_types.h"
 #include "game/application/menu_object_records.h"
 #include "render/software/resource_memory.h"
+#include "game/renderer/renderer_state_initialization.h"
 
 /** 1 de l'initialisation de la navigation des menus jusqu'à la fin de la première image ;
  *  à 0, chaque image remet à zéro le compteur d'octets sauvegardés de la page. */

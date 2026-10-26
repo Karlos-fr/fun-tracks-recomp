@@ -1,4 +1,5 @@
 #include "game/base_types.h"
+#include "game/renderer/empty_render_submission.h"
 
 /* Origine : 0x005C538C g_FtWorldRecordPoolBase. */
 void **g_world_record_pool_base;

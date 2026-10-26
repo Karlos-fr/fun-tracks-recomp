@@ -19,7 +19,6 @@
 #endif
 
 extern const FtNetApplicationId g_net_direct_play_application_guid;
-extern void *g_application_instance_handle;
 extern int32_t g_application_window_active;
 extern int32_t g_application_lifecycle_phase;
 extern int32_t g_application_clock_milliseconds;
@@ -46,4 +45,6 @@ void ft_app_request_main_window_close(void);
 int ft_app_shutdown_graphics_and_input(void);
 
 extern int32_t g_application_subsystems_initialized;
+extern char g_application_window_title[52];
+
 #endif

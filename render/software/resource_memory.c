@@ -17,6 +17,9 @@
 #include <math.h>
 #include <string.h>
 #include <stdlib.h>
+#include "game/data/global_data_links.h"
+#include "game/renderer/renderer_registry.h"
+#include "game/renderer/renderer_state_initialization.h"
 
 /* ---- Renderer state tables, lookup rendering, packed-angle matrices and
  * projection, 0x0045E740..0x0045F5C0. */

@@ -6,6 +6,7 @@
  * d'une page. Les routines sont dans resource_memory.c.
  */
 #include "render/software/resource_memory.h"
+#include "game/renderer/renderer_registry.h"
 
 /** Bloc vide (tout à zéro) recopié dans chaque nouveau bloc de page avant de le remplir. */
 /* Origine : 0x0051FC00 g_FtRendererRegistryStateByOffset51FC00. */

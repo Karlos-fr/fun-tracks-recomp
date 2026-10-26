@@ -13,6 +13,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include "game/data/kernel_workspaces.h"
+#include "game/data/global_data_links.h"
+#include "render/world/world_scene.h"
 
 /* Origine : 0x0047AEC0 g_FtRdataConstantBlock_0047AEC0. */
 const FtRasterUnitConstant g_raster_unit_constant = { 1.0f, 0.0f };

@@ -32,23 +32,12 @@
 
 
 
-extern int32_t g_app_fullscreen_graphics_mode_enabled;
-extern int32_t g_graphics_mode_switch_in_progress;
-extern double g_menu_ripple_in_time;
-extern uint8_t *g_menu_palette;
-extern int32_t g_menu_pending_network_role_selection;
-extern int32_t g_game_skip_display_mode_prepass_once;
-extern int32_t g_net_session_mode;
-extern double g_menu_quit_fade_time;
-extern double g_menu_start_race_fade_time;
 
 typedef struct FtOptionRecord {
     unsigned char reserved[0x14];
     int value;
 } FtOptionRecord;
 
-extern int32_t g_menu_available_car_indices[11];
-extern const char *g_menu_car_short_names[12];
 
 /* Command handlers; the first argument is ignored by the byte-code handlers. */
 

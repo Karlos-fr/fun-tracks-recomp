@@ -1,5 +1,9 @@
 #include "game/application/race_loading.h"
 #include "game/simulation/car.h"
+#include "game/application/race_session_loading.h"
+#include "game/application/update_frame_and_race_timers.h"
+#include "game/application/world_asset_loading.h"
+#include "game/simulation/active_car_auxiliary_position.h"
 
 /* Origine : 0x00525E64 g_FtColorLookupTableByOffset525E64. */
 /** Table de correspondance des couleurs du niveau, publiée comme table active du rendu logiciel

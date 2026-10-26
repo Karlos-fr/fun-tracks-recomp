@@ -17,6 +17,11 @@
 #include "game/world/world.h"
 #include "render/software/sprite_descriptor.h"
 #include "game/audio/audio.h"
+#include "game/application/menu_object_records.h"
+#include "game/renderer/cdp_types.h"
+#include "game/renderer/menu_frontend_state.h"
+#include "render/software/resource_memory.h"
+#include "render/world/world_scene.h"
 
 /** Rectangle d'une image dans les graphismes du système (pixels). */
 typedef struct FtImageRect {
@@ -48,7 +53,6 @@ extern int32_t g_race_has_smoke;
 /** Voiture fantôme en course : réglage is_ghost_car_enabled, forcé à 0 hors du mode de jeu 2
  *  ou dès que plus d'un participant n'est pas piloté par l'ordinateur. Définie avec l'affichage
  *  du tableau de bord (render_race_hud_status.c). */
-extern int32_t g_race_is_ghost_car_enabled;
 /** Taille de la vue de course (réglage view_size_index), recopiée aussi par le menu de pause. */
 extern int32_t g_race_view_size_index;
 /** Nombre de vues de joueur à l'écran : 1, ou 2 en course à deux joueurs. */
@@ -65,7 +69,6 @@ extern int32_t g_race_sound_mixer_second_word;
 /** Configuration passée à ft_audio_initialize_sound_system au chargement des sons de course
  *  (0x0041F9A0) : 10, g_race_sound_mixer_second_word et g_race_sound_mixer_scale_row_count.
  *  Définie avec la session de course (race_session.c). */
-extern FtAudioSystemConfig g_race_sound_initialization_config;
 
 /* --- État de course ------------------------------------------------------------------------------ */
 
@@ -96,47 +99,27 @@ extern int32_t g_race_observed_car_index;
 
 /** Réglage de mise au point (0 dans l'original) : à 1, le second jeu d'effets de voiture est émis
  *  sur toutes les cases de piste. */
-extern int32_t g_game_debug_forces_car_effects;
 /** Mis à 1 après le chargement de la surface du niveau et lu par aucun code. */
-extern int32_t g_game_unread_level_surface_flag;
 /** Place de départ de chaque participant, recopiée du réglage participant_order au départ. */
-extern int32_t g_race_participant_start_order[8];
 /** Rectangles du tableau de bord S_PAN, N_PAN et H_PAN (configurations de rendu 0, 1 et 2) :
  *  quadruplets lus par la préparation de l'interface de course. */
-extern FtImageRect g_race_panel_layout_s[36];
-extern FtImageRect g_race_panel_layout_n[36];
-extern FtImageRect g_race_panel_layout_h[36];
 /** Recopie size octets du bloc des tables de voiture de l'original (poids de surface, effets,
  *  valeurs de son, S_PAN), à offset octets de 0x004972B0 ; zéros hors du bloc. */
 void ft_app_read_car_table_block(int32_t offset, void *out, size_t size);
 /** Descripteur de la cible de rendu par défaut (quatre mots), publié à l'initialisation. */
-extern FtImageRect g_race_default_render_target_descriptor;
 /** Positions de l'interface de course (28 mots) des configurations de rendu 0, 1 et 2. */
-extern int32_t g_race_hud_configuration_s[28];
-extern int32_t g_race_hud_configuration_n[28];
-extern int32_t g_race_hud_configuration_h[28];
 /** Icône de panneau affichée pour chaque valeur 1 à 20, par niveau de difficulté ; le mode
  *  miroir (3) échange les paires gauche et droite. */
-extern int32_t g_race_sign_icon_order_by_difficulty[4][20];
 /** Piste du CD jouée par défaut sur chaque circuit (réglage cd_track à 0). */
-extern int32_t g_race_default_cd_track_by_track[8];
 /** Couleur de fond (indice de palette) de chaque circuit dans la présentation hors course. */
-extern int32_t g_race_track_fill_colours[8];
 /** Cadres de sprite des objets de collision. */
-extern int32_t g_sim_collision_object_sprite_frames[20];
 /** Cadres de sprite des objets dynamiques du genre 7. */
-extern int32_t g_sim_type7_object_sprite_frames[44];
 /** Deux suites de cadres de sprite des particules émises par les voitures. */
-extern int32_t g_sim_car_particle_frames[2][16];
 /** Cadre de sprite unique des particules projetées au hasard par les voitures. */
-extern int32_t g_sim_single_particle_frame[4];
 /** Descripteur des objets d'éclat de lentille (lens flare) créés avec les objets du monde. */
-extern int32_t g_world_lens_flare_object_descriptor[12];
 /** Largeur et hauteur de la vue de course multipliées par 500, lues par aucun code. */
-extern int32_t g_race_unread_viewport_extents[2];
 /** Ordre des circuits du championnat (4 niveaux × 7 circuits), lu à l'indice difficulté × 7 +
  *  circuit. */
-extern int32_t g_race_track_order_by_difficulty[4][7];
 
 /* --- État de course, météo et interface (global_data_links.c) ----------------------------------- */
 
@@ -234,17 +217,12 @@ extern int32_t g_sim_track_collision_positions_x[10];
 /* --- Session et présentation de course (race_session.c, race_presentation.c, HUD) -------------- */
 
 /** Largeur d'une vue en course à deux joueurs (pixels), fixée à la configuration des vues. */
-extern int32_t g_race_split_view_width;
 /** Question oui/non affichée en course (rejouer, quitter) : les touches y répondent. */
-extern int32_t g_race_is_prompt_active;
 /** Pas des ressources du tableau de bord (123, 227 ou 256 selon la configuration de rendu). */
-extern int32_t g_race_panel_resource_pitch;
 /** Éclair de l'orage visible (1 pendant le flash). */
-extern int32_t g_race_is_lightning_flash;
 /** Ressources du moteur de rendu de la course : sprites du tableau de bord et icônes (indices
  *  fixés par ft_app_apply_race_renderer_resource_set). Les cases 17 à 28 de l'original gardaient les
  *  polices : elles sont dans g_race_font_handles. */
-extern FtSoftwareRendererResourceHandle *g_race_resource_handles[134];
 
 /** Polices LFT de la course, une par définition d'écran (0 basse, 1 normale, 2 haute). */
 typedef struct FtRaceFontHandles {
@@ -252,71 +230,40 @@ typedef struct FtRaceFontHandles {
     int32_t position[3]; /**< Cases 23 à 25 : rang. */
     int32_t speed[3];    /**< Cases 26 à 28 : temps et vitesse. */
 } FtRaceFontHandles;
-extern FtRaceFontHandles g_race_font_handles;
 /** Avance accumulée de la mise à jour des voitures, par demi-pas (0,5). */
-extern double g_race_car_update_accumulator;
 /** Demi-pas en cours de la mise à jour des voitures (0 ou 1, alterné à chaque demi-pas). */
-extern int32_t g_race_is_second_half_step;
 /** Position et angles de caméra mémorisés par le mode éditeur. */
-extern int32_t g_race_editor_saved_camera_position[3];
-extern int32_t g_race_editor_saved_camera_angles[3];
 /** Score de chaque place du classement d'arrivée, trié avec g_race_result_order. */
-extern int32_t g_race_result_scores[9];
 /** Lignes du tableau des résultats déjà affichées. */
-extern int32_t g_race_revealed_result_rows;
 /** Nombre de sections de piste retenues au chargement de la géométrie. */
-extern int32_t g_track_relevant_section_count;
 /** Table des sons des objets du monde, allouée à la création du monde. */
-extern FtSimWorldObjectSound *g_sim_world_object_sound_table;
 /** Roulis de la caméra du mode éditeur, en dixièmes de degré. */
-extern int32_t g_race_editor_camera_roll;
 /** Décalage de la caméra du mode éditeur par rapport à la voiture suivie. */
-extern double g_race_editor_camera_offset_x;
-extern double g_race_editor_camera_offset_y;
-extern double g_race_editor_camera_offset_z;
 /** Échelle et rotation des sprites dessinés par l'interface (paramètres du rendu logiciel). */
 /** Échelle et rotation des sprites du tableau de bord. */
-extern struct FtSoftwareRendererTransform g_race_sprite_transform;
 /** Position des emplacements de l'interface de course (X puis Y). */
-extern int32_t g_race_hud_slot_x[24];
-extern int32_t g_race_hud_slot_y[20];
 
 /* --- Tables des voitures et du score (définies avec update_script_player_object_transforms.c) -- */
 
 /** Facteur de puissance des voitures de l'ordinateur, par modèle (multiplie l'état +0x148). */
-extern double g_sim_computer_car_power_by_model[11];
 /** Facteur de puissance des voitures des joueurs (1,3). */
-extern double g_sim_player_car_power_factor;
 /** Coefficient d'effet des voitures des joueurs (145), en place du coefficient par modèle. */
-extern int32_t g_sim_player_car_effect_coefficient;
 /** Progression d'un effet de voiture à chaque image, par modèle (jusqu'à 100). */
-extern double g_sim_car_effect_rate_by_model[12];
 /** Profils de conduite des voitures de l'ordinateur : 11 modèles × 3 niveaux, huit mots chacun
  *  (le cinquième sert de diviseur de rapport, le huitième de commande de repli). */
-extern int32_t g_sim_car_drive_profiles[33][8];
 /** Profils de conduite des voitures des joueurs, par niveau (même disposition). */
-extern int32_t g_sim_player_drive_profiles[3][8];
 /** Diviseur de puissance des joueurs, par niveau de difficulté. */
-extern double g_sim_player_difficulty_power[4];
 /** Facteur de puissance des voitures de l'ordinateur, par niveau de difficulté. */
-extern double g_sim_computer_difficulty_power[4];
 /** Points du championnat par place d'arrivée (1re à 6e). */
-extern int32_t g_race_points_by_place[6];
 /** Arêtes des contours de voiture : paires d'indices des quatre points (deux suites de quatre
  *  paires, pour le contour complet et le contour réduit). */
-extern int32_t g_app_car_outline_edges[16];
 /** Points de contact entre les contours de deux voitures (Z puis X), huit au plus. */
-extern double g_app_car_pair_contact_z[8];
-extern double g_app_car_pair_contact_x[8];
 /** Points de contact entre une voiture et le bord de piste (Z puis X), huit au plus. */
-extern double g_app_car_barrier_contact_z[8];
-extern double g_app_car_barrier_contact_x[8];
 
 /* --- Réseau (définis avec multiplayer_sync.c) --------------------------------------------------- */
 
 /* Le paquet de synchronisation des voitures est déclaré dans application/multiplayer_sync.h. */
 /** Nombre de participants de la session réseau (réglage participant_count de l'hôte). */
-extern int32_t g_net_session_participant_count;
 
 #ifdef __cplusplus
 }
@@ -336,12 +283,131 @@ typedef struct FtWorldObjectComponents {
 /** Maillage de chaque modèle de voiture. */
 extern FtWorldMesh *g_car_mesh_table[11];
 /** Maillages des roues (quatre par modèle). */
-extern FtWorldMesh *g_ghost_wheel_mesh_table_anchor[44];
 /** Séquence d'animation de chaque objet de placement (-1 : aucune). */
-extern int32_t *g_sim_level_pos_entries;
 /** Objets spatiaux des traces de pneus. */
-extern FtAnimatedObjectTransform *g_sim_skid_mark_spatial_slots;
 /** Composantes du genre de chaque objet de placement. */
-extern FtWorldObjectComponents *g_world_object_component_table;
+
+extern uint8_t g_audio_sound_request[28];
+extern uint8_t *g_frame_buffer;
+extern double g_frame_delta_time;
+extern uint32_t g_frame_height;
+extern uint32_t g_frame_width;
+extern uint8_t *g_game_active_palette_buffer_address;
+extern FtWorldRendererState *g_game_main_render_state_address;
+extern int32_t g_game_mode7_confirm_enabled;
+extern int32_t g_game_mode7_output_flag;
+extern int32_t g_game_skip_display_mode_prepass_once;
+extern int32_t g_game_unread_graphics_error_flag;
+extern uint32_t g_gfx_display_mode_index;
+extern int32_t g_gfx_is_sound_queue_enabled;
+extern uint8_t *g_gfx_software_framebuffer;
+extern char g_graphics_error_buffer_anchor[256];
+extern uint8_t *g_input_state_byte_table_base;
+extern uint8_t *g_level_shd_aligned_allocation;
+extern int32_t g_menu_applied_cd_track_setting;
+extern int32_t g_menu_applied_cd_volume;
+extern uint8_t *g_menu_assignable_keys;
+extern uint8_t *g_menu_back_buffer;
+extern int32_t g_menu_car_carousel_direction;
+extern uint8_t *g_menu_car_mesh_file;
+extern int32_t g_menu_car_mesh_file_size;
+extern FtSoftwareRendererResourceHandle *g_menu_car_picture_sprite;
+extern uint8_t *g_menu_car_pictures;
+extern uint8_t *g_menu_car_placement_file;
+extern int32_t g_menu_car_placement_file_size;
+extern uint8_t *g_menu_car_select_pictures;
+extern FtSoftwareRendererResourceHandle *g_menu_car_select_sprite;
+extern int32_t g_menu_car_spin_time;
+extern uint8_t *g_menu_car_texture_allocation;
+extern int32_t g_menu_car_texture_size;
+extern int32_t g_menu_cd_check_timer;
+extern FtMenuColorTable g_menu_color_table;
+extern FtSoftwareRendererResourceHandle *g_menu_credits_first_sprite;
+extern FtSoftwareRendererResourceHandle *g_menu_credits_second_sprite;
+extern double g_menu_credits_time;
+extern unsigned char g_menu_de_track_label_loaded_groups;
+extern uint32_t g_menu_display_height;
+extern uint32_t g_menu_display_width;
+extern unsigned char g_menu_en_track_label_loaded_groups;
+extern unsigned char g_menu_es_track_label_loaded_groups;
+extern uint8_t *g_menu_flags_picture;
+extern int32_t *g_menu_font_table;
+extern unsigned char g_menu_fr_track_label_loaded_groups;
+extern int32_t g_menu_frame_count;
+extern int32_t g_menu_frame_tick;
+extern double g_menu_frame_time_step;
+extern int32_t g_menu_frontend_result;
+extern uint8_t *g_menu_ign_logo_picture;
+extern int32_t g_menu_input_lock_time;
+extern FtCdpDecoder g_menu_intro_decoder;
+extern int32_t g_menu_intro_frame_index;
+extern double g_menu_intro_frame_time;
+extern uint8_t *g_menu_intro_videos[6];
+extern uint32_t g_menu_is_coordinate_scaling;
+extern uint32_t g_menu_is_entry_selection_kept;
+extern int32_t g_menu_is_key_conflict_shown;
+extern int32_t g_menu_is_loaded;
+extern int32_t g_menu_is_page_changed;
+extern int32_t g_menu_is_settings_saved;
+extern int32_t g_menu_is_track_picture_dirty;
+extern unsigned char g_menu_it_track_label_loaded_groups;
+extern int32_t g_menu_language_index;
+extern FtAudioVoice *g_menu_last_voice;
+extern int32_t g_menu_local_ready_state;
+extern int32_t g_menu_network_ready_state;
+extern FtMenuPadAxisLatches g_menu_pad_axis_latches;
+extern FtMenuPadButtonLatches g_menu_pad_button_latches;
+extern int32_t g_menu_page_entry_frame_count;
+extern FtSpriteDescriptor g_menu_page_sprite_descriptor;
+extern uint8_t *g_menu_palette;
+extern FtMenuPaletteResources g_menu_palette_resources;
+extern int32_t g_menu_pending_network_role_selection;
+extern double g_menu_preview_phase;
+extern double g_menu_quit_fade_time;
+extern FtSpriteDescriptor g_menu_resource_descriptor;
+extern int32_t g_menu_resource_page_command_seen;
+extern double g_menu_ripple_in_time;
+extern FtMenuObjectRecord **g_menu_screens;
+extern FtMenuObjectRecord **g_menu_screens_by_language[6];
+extern uint8_t *g_menu_script_file;
+extern int32_t g_menu_script_file_size;
+extern double g_menu_script_frame_delta;
+extern uint8_t *g_menu_script_input_states;
+extern double g_menu_script_step_fraction;
+extern int32_t g_menu_script_step_index;
+extern int32_t g_menu_skip_frontend_update;
+extern int32_t g_menu_sound_available;
+extern int32_t g_menu_sound_output_level;
+extern int32_t g_menu_sound_queue_flag_address;
+extern double g_menu_start_race_fade_time;
+extern unsigned char g_menu_sv_track_label_loaded_groups;
+extern char g_menu_text_input[260];
+extern FtSoftwareRendererResourceHandle *g_menu_title_sprite;
+extern FtSoftwareRendererResourceHandle *g_menu_track_picture_sprite;
+extern uint8_t *g_menu_track_sprites;
+extern FtMenuTransitionCallback *g_menu_transition_callbacks;
+extern uint32_t g_menu_transition_count;
+extern int32_t g_menu_transition_index;
+extern FtMenuTransition *g_menu_transitions;
+extern uint32_t g_menu_view_scale;
+extern int32_t g_menu_voice_first_handle;
+extern int32_t g_menu_voice_second_handle;
+extern double g_menu_voice_timer;
+extern uint8_t *g_menu_white_palette;
+extern FtAnimatedObjectTransform *g_race_car_object_transforms;
+extern int32_t g_race_is_mip_mapping_enabled;
+extern int32_t g_race_result_row_count;
+extern double g_race_start_countdown_time;
+extern FtPointerTableState g_render_allocation_table;
+extern int32_t g_render_lft_font_slots[13093];
+extern FtPointerTableState g_render_resource_index_chain;
+extern FtPointerTableState g_render_resource_lookup_table;
+extern FtPointerTableState g_render_resource_next_slot;
+extern FtPointerTableState g_render_resource_record_table;
+extern uint8_t g_render_sample_edge_state[36];
+extern uint8_t g_render_triangle_rasterizer_state[128];
+extern FtPointerTableState g_render_variant_table;
+extern uint8_t g_sim_saved_car_command_sets[176];
+extern int32_t g_sim_weather_phase;
 
 #endif /* FT_GLOBAL_DATA_LINKS_H */

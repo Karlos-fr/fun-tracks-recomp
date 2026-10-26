@@ -645,16 +645,34 @@ extern int32_t g_menu_available_car_indices[11];
 extern int32_t g_menu_is_track_picture_refresh_requested;
 extern int32_t g_menu_available_car_count;
 extern FtMenuObjectRecord *g_menu_language_pages[6][FT_MENU_PAGE_COUNT];
-extern unsigned char g_menu_fr_track_label_loaded_groups;
-extern unsigned char g_menu_en_track_label_loaded_groups;
-extern unsigned char g_menu_de_track_label_loaded_groups;
-extern unsigned char g_menu_it_track_label_loaded_groups;
-extern unsigned char g_menu_es_track_label_loaded_groups;
-extern unsigned char g_menu_sv_track_label_loaded_groups;
 extern int32_t g_keyboard_cheat_toggle_flags[10];
 
 FtMenuObjectRecord *ft_app_initialize_track_label_record_banks(void);
 int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, signed char command);
 void ft_app_process_keyboard_cheat_codes(void);
+
+extern FtMenuItem g_menu_en_display_options_items[6];
+extern FtMenuItem g_menu_en_network_session_items[1];
+extern FtMenuItem g_menu_en_player1_joystick_calibration_items[1];
+extern FtMenuItem g_menu_en_player1_keys_items[8];
+extern FtMenuItem g_menu_en_player1_options_items[7];
+extern FtMenuItem g_menu_en_player1_pedals_calibration_items[1];
+extern FtMenuItem g_menu_en_player2_joystick_calibration_items[1];
+extern FtMenuItem g_menu_en_player2_keys_items[8];
+extern FtMenuItem g_menu_en_player2_options_items[7];
+extern FtMenuItem g_menu_en_player2_pedals_calibration_items[1];
+extern FtMenuItem g_menu_en_quit_confirmation_items[2];
+extern FtMenuItem g_menu_en_race_options_items[3];
+extern FtMenuItem g_menu_en_reset_ghost_confirmation_items[2];
+extern FtMenuItem g_menu_en_restore_settings_confirmation_items[2];
+extern FtMenuItem g_menu_en_sound_options_items[3];
+extern FtMenuTextElement g_menu_en_track_cape_thor_captions[4];
+extern FtMenuTextElement g_menu_en_track_gold_rush_captions[4];
+extern FtMenuTextElement g_menu_en_track_lost_ruins_captions[4];
+extern FtMenuTextElement g_menu_en_track_moosejaw_falls_captions[4];
+extern FtMenuTextElement g_menu_en_track_snake_island_captions[4];
+extern FtMenuTextElement g_menu_en_track_yodel_peaks_captions[4];
+extern FtMenuObjectRecord *g_menu_pages[25]; /* FT_MENU_PAGE_COUNT (menu_pages.h) */
+extern FtMenuTransition g_render_default_transitions[25];
 
 #endif /* FUNTRACKS_APPLICATION_PROCESS_MAIN_MENU_INPUT_AND_STATE_H */

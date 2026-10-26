@@ -17,4 +17,9 @@ extern FtSimTrackContact *ft_sim_find_track_surface_near_car(
     int32_t coordinate_z,
     int32_t car_index);
 
+extern double g_sim_track_edge_work[4008];
+extern FtSimTrackContact g_sim_track_probe_candidates[10];
+extern int32_t g_sim_track_probe_triangle_y[3];
+extern int32_t g_sim_track_probe_triangle_z[10];
+
 #endif

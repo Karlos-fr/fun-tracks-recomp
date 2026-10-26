@@ -1,11 +1,10 @@
 /* DirectPlay data storage; original ownership retained during code regrouping. */
 #include "platform/engine/directplay.h"
+#include "platform/engine/directplay_state_initialization.h"
 
 /* Defined by directplay.c (0x004BAAF0). */
-extern int32_t g_net_unused_state_a;
 
 /* Defined by directplay.c (0x004BAAF4). */
-extern int32_t g_net_unused_state_b;
 
 /* Origine : 0x004C5398 g_FtApplicationInstanceHandle. */
 void *g_application_instance_handle;

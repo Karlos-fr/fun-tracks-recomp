@@ -10,6 +10,11 @@
  * de l'interface, rejoindre, créer). Le bouchon ne trouve aucune session : le jeu reste en solo.
  */
 #include "platform/engine/directplay.h"
+#include "game/application/directplay_player_enumeration.h"
+#include "game/application/directplay_session_enumeration.h"
+#include "platform/engine/application_diagnostics.h"
+#include "platform/engine/directplay_session_shutdown.h"
+#include "platform/engine/directplay_state_initialization.h"
 
 #include <string.h>
 

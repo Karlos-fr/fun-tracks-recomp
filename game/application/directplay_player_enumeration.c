@@ -1,5 +1,6 @@
 /* DirectPlay data storage; original ownership retained during code regrouping. */
 #include "platform/engine/directplay.h"
+#include "game/application/directplay_player_enumeration.h"
 
 /* Origine : 0x0050F8D8 g_FtEnumeratedDirectPlayPlayerIds. */
 uint32_t g_app_enumerated_direct_play_player_ids[23];

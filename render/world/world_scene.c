@@ -27,6 +27,11 @@
 #include "render/world/world_scene.h"
 #include "render/ft_render_scene.h"
 #include "platform/ft_fs.h"
+#include "game/application/game_lifecycle_graphics.h"
+#include "game/application/race_session_loading.h"
+#include "game/renderer/empty_render_submission.h"
+#include "game/renderer/renderer_bucket_flush.h"
+#include "game/renderer/renderer_byte_lookup.h"
 
 /*
  * Variables static de fichier du bloc .bss d'origine 0x004CDBA8-0x0050DE0C, dans l'ordre des
@@ -1765,10 +1770,6 @@ FtWorldMemoryRegionDescriptor g_world_memory_region_descriptors[500];
  * transforms (0x00448AC0-0x0044B595). */
 
 /* Data of other files used by the geometry and command routines. */
-extern uint8_t *g_race_world_render_data;
-extern uint8_t *g_world_transparent_overlay_table;
-extern uint8_t *g_world_color_blend_table;
-extern unsigned char g_render_triangle_rasterizer_state[128];
 
 /* Tables de vue et pointeur d'état des routines de géométrie. */
 /*

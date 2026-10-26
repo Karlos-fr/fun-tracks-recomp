@@ -1,38 +1,17 @@
 #include "game/data/absolute_symbols.h"
 #include "render/software/software_sample_rasterization.h"
 #include "render/software/renderer.h"
+#include "game/application/race_session_loading.h"
+#include "game/application/update_frame_and_race_timers.h"
+#include "game/application/world_asset_loading.h"
+#include "game/simulation/active_car_auxiliary_position.h"
+#include "render/software/software_rasterizer_sample_triangle.h"
 
 
-extern int32_t g_render_raster_sample_edge_x0[8];
 extern void ft_raster_begin_sample_triangle_kernel(void);
 extern void ft_raster_walk_sampled_edge_kernel(void);
 extern void ft_raster_walk_blend_edge_kernel(void);
 
-extern int32_t g_raster_sample_vertex0_x;
-extern int32_t g_raster_sample_vertex0_y;
-extern int32_t g_raster_sample_vertex1_x;
-extern int32_t g_raster_sample_vertex1_y;
-extern int32_t g_raster_sample_vertex2_x;
-extern int32_t g_raster_sample_vertex2_y;
-extern int32_t g_raster_sample_vertex0_a;
-extern int32_t g_raster_sample_vertex0_b;
-extern int32_t g_raster_sample_vertex1_a;
-extern int32_t g_raster_sample_vertex1_b;
-extern int32_t g_raster_sample_vertex2_a;
-extern int32_t g_raster_sample_vertex2_b;
-extern int32_t g_raster_sample_delta_a;
-extern int32_t g_raster_sample_delta_b;
-extern int32_t g_render_raster_sample_edge_x0[8];
-extern uint8_t *g_render_raster_sample_triangle_source;
-extern uint8_t *g_render_raster_sample_framebuffer_cursor;
-extern int32_t g_render_raster_sample_minimum_x;
-extern int32_t g_render_raster_sample_maximum_x;
-extern uint32_t g_render_mirror_viewport_top_fixed8;
-extern uint32_t g_render_mirror_viewport_bottom_fixed8;
-extern uint32_t g_render_mirror_viewport_left_fixed8;
-extern uint32_t g_render_mirror_viewport_right_fixed8;
-extern uint32_t g_render_mirror_pitch;
-extern uint8_t *g_render_mirror_buffer;
 
 #define FT_V0_X g_raster_sample_vertex0_x
 #define FT_V0_Y g_raster_sample_vertex0_y
@@ -120,33 +99,19 @@ extern uint8_t *g_render_mirror_buffer;
  * (same names); these byte copies keep absolute original addresses. */
 
 /* In the .data of raster_code_section_data_asm (0x004BAD6C). */
-extern int32_t g_raster_sample_vertex0_x;
 /* In the .data of raster_code_section_data_asm (0x004BAD70). */
-extern int32_t g_raster_sample_vertex0_y;
 /* In the .data of raster_code_section_data_asm (0x004BAD74). */
-extern int32_t g_raster_sample_vertex1_x;
 /* In the .data of raster_code_section_data_asm (0x004BAD78). */
-extern int32_t g_raster_sample_vertex1_y;
 /* In the .data of raster_code_section_data_asm (0x004BAD7C). */
-extern int32_t g_raster_sample_vertex2_x;
 /* In the .data of raster_code_section_data_asm (0x004BAD80). */
-extern int32_t g_raster_sample_vertex2_y;
 /* In the .data of raster_code_section_data_asm (0x004BAD84). */
-extern int32_t g_raster_sample_vertex0_a;
 /* In the .data of raster_code_section_data_asm (0x004BAD88). */
-extern int32_t g_raster_sample_vertex0_b;
 /* In the .data of raster_code_section_data_asm (0x004BAD8C). */
-extern int32_t g_raster_sample_vertex1_a;
 /* In the .data of raster_code_section_data_asm (0x004BAD90). */
-extern int32_t g_raster_sample_vertex1_b;
 /* In the .data of raster_code_section_data_asm (0x004BAD94). */
-extern int32_t g_raster_sample_vertex2_a;
 /* In the .data of raster_code_section_data_asm (0x004BAD98). */
-extern int32_t g_raster_sample_vertex2_b;
 /* In the .data of raster_code_section_data_asm (0x004BAD9C). */
-extern int32_t g_raster_sample_delta_a;
 /* In the .data of raster_code_section_data_asm (0x004BADA0). */
-extern int32_t g_raster_sample_delta_b;
 
 /* Sample edge block read by the edge kernels through one pointer:
  * x0, y0, x1, y1, a0, b0, a1, b1. It keeps the name of its first word. */

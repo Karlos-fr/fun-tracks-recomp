@@ -9,6 +9,8 @@
  * puis le moteur choisi (ft_render_engine.h) l'affiche.
  */
 #include "render/ft_render.h"
+#include "render/ft_render_sdl.h"
+#include "render/ft_render_webgpu.h"
 
 #include "platform/ft_settings.h"
 #include "platform/ft_window.h"

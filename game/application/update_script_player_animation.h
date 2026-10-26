@@ -11,4 +11,7 @@
     g_app_car_barrier_contact_z[index]
 
 int32_t ft_app_resolve_car_barrier_contact(FtCarContactBody *record, const FtCarBarrierSegment *frame_points, int32_t frame_count);
+extern double g_app_car_barrier_contact_x[8];
+extern double g_app_car_barrier_contact_z[8];
+
 #endif

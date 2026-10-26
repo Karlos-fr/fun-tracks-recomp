@@ -47,16 +47,11 @@ enum FtNetSystemMessage {
     FT_NET_DPSYS_HOST = 0x0101          /**< Ce poste devient l'hôte. */
 };
 
-extern int32_t g_net_active_direct_play_player_flags[FT_NET_MAX_PLAYERS];
 
-extern uint32_t g_direct_play_local_player_id;
 
-extern uint32_t g_net_active_direct_play_player_ids[FT_NET_MAX_PLAYERS];
 
-extern int32_t g_diag_last_diagnostic_line;
 
 /** Mode réseau choisi (FT_NET_MODE_*) ; remis à zéro à la fermeture de la session. Origine : 0x0050F9E4. */
-extern int32_t g_net_session_mode;
 
 /**
  * Session ouverte : 1 à l'initialisation, 0 à la fermeture ou à la réception de
@@ -64,16 +59,11 @@ extern int32_t g_net_session_mode;
  */
 extern int32_t g_net_is_session_active;
 
-extern int32_t g_app_enumerated_direct_play_player_count;
 
-extern unsigned char g_app_enumerated_direct_play_player_names[FT_NET_MAX_PLAYERS * 100];
 
-extern int32_t g_app_enumerated_direct_play_player_active[FT_NET_MAX_PLAYERS];
 
-extern uint32_t g_app_enumerated_direct_play_player_ids[FT_NET_MAX_PLAYERS];
 
 /** Noms et capacités des joueurs actifs, en face de g_net_active_direct_play_player_ids. Origine : 0x005102F0. */
-extern FtNetPlayerRecord g_net_active_direct_play_player_records[FT_NET_MAX_PLAYERS];
 
 /** Capacités de la session lues par ft_net_refresh_direct_play_player_list. Origine : 0x0050F860. */
 extern FtNetConnectionCaps g_net_session_caps;
@@ -81,11 +71,8 @@ extern FtNetConnectionCaps g_net_session_caps;
 /** 1 quand la liste active a atteint ses 23 joueurs lors du dernier rafraîchissement. Origine : 0x0050F80C. */
 extern int32_t g_net_is_player_list_full;
 
-extern int32_t g_net_active_direct_play_player_count;
 
-extern const FtNetApplicationId *g_direct_play_application_guid_pointer;
 
-extern void *g_application_instance_handle;
 
 /** Mot remis à zéro par ft_net_initialize_direct_play_state_and_open_configuration_dialog ; aucune routine ne le lit. Origine : 0x004BAAF4. */
 extern int32_t g_net_unused_state_b;

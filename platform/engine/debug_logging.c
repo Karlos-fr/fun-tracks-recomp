@@ -1,5 +1,6 @@
 /* Journal storage; routines are in application_diagnostics.c. */
 #include "platform/engine/application_diagnostics.h"
+#include "platform/engine/debug_logging.h"
 #ifndef FT_DEBUG_LOG_SWITCHES_DEFINED
 #define FT_DEBUG_LOG_SWITCHES_DEFINED
 /* Debug log switches, three bytes in a row (0x004BAC80). */

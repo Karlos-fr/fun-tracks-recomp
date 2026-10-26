@@ -15,6 +15,11 @@
 #include "platform/ft_audio.h"
 #include "game/audio/sound_voice_mixer.h"
 #include "game/math/fixed_point.h"
+#include "game/application/race_session_loading.h"
+#include "game/application/update_frame_and_race_timers.h"
+#include "game/application/world_asset_loading.h"
+#include "game/audio/sound_runtime.h"
+#include "game/simulation/active_car_auxiliary_position.h"
 
 /** Trames d'un bloc de 10 ms au plus grand format de la table (44 100 Hz). */
 #define FT_SOUND_MIX_BLOCK_FRAMES_MAX 441
@@ -38,43 +43,7 @@ typedef struct FtSoundWriteRegions {
 #include "game/audio/sound_resource_bank.h"
 #include <stdlib.h>
 
-extern int32_t g_sound_system_state;
-extern int32_t g_sound_disabled;
-extern short g_sound_voice_generations[256];
-extern short g_sound_mixer_request_scale_rows;
-extern short g_sound_mixer_request_unread_value;
-extern uint32_t g_sound_mixer_request_sample_rate;
-extern uint32_t g_sound_mixer_request_sample_bits;
-extern uint32_t g_sound_mixer_request_is_stereo;
-extern uint32_t g_sound_mixer_request_block_frames;
-extern uint32_t g_sound_mixer_request_is_16_bit;
-extern int32_t g_sound_mixer_unread_config_value;
-extern int32_t g_sound_mixer_position_divisor;
-extern unsigned char g_sound_mixer_is_stereo;
-extern int32_t g_sound_mixer_scale_row_count;
-extern uint32_t g_sound_mixer_is_16_bit;
-extern uint32_t g_sound_mixer_sample_bits;
 /* This declaration order keeps EDX for the split count in ft_audio_initialize_sound_mixer. */
-extern int32_t g_sound_mixer_scratch_buffer_a_initialized;
-extern int32_t g_sound_mixer_scratch_buffer_b_initialized;
-extern int32_t g_sound_mixer_scratch_sample_count;
-extern short *g_sound_mixer_scratch_buffer_a;
-extern short *g_sound_mixer_scratch_buffer_b;
-extern short *g_sound_mixer_scratch_buffer_c;
-extern int32_t g_sound_mixer_scratch_buffer_c_initialized;
-extern FtAudioMixerTable g_sound_mixer_sample_scale_table;
-extern uint8_t *g_sound_mixer_workspace_allocation;
-extern uint8_t *g_sound_mixer_auxiliary_allocation;
-extern int32_t g_sound_output_initialized;
-extern int32_t g_sound_output_lead_bytes;
-extern int32_t g_sound_output_buffer_size;
-extern uint32_t g_sound_lead_block_count;
-extern uint32_t g_sound_output_block_frames;
-extern uint32_t g_sound_output_bytes_per_frame;
-extern uint32_t g_sound_output_sample_rate;
-extern uint32_t g_sound_output_sample_bits;
-extern uint32_t g_sound_output_is_stereo;
-extern uint32_t g_sound_output_is_16_bit;
 
 #define FT_MIXER_UNREAD_CONFIG_VALUE g_sound_mixer_unread_config_value
 #define FT_MIXER_POSITION_DIVISOR g_sound_mixer_position_divisor

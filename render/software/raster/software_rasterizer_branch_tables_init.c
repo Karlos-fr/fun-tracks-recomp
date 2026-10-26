@@ -8,6 +8,7 @@
  */
 #include "render/software/raster/software_rasterizer_branch_tables_init.h"
 #include <stdlib.h>
+#include "game/data/absolute_symbols.h"
 
 /* Origine : 0x004528A0 InitializeSoftwareRasterizerScratchBuffersAndBranchTables. */
 /* Initialize scratch buffers and eight runtime branch targets.

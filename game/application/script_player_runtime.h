@@ -95,62 +95,14 @@ typedef struct FtLi03Record {
 
 /* ---- Globals -------------------------------------------------------- */
 
-extern int32_t g_script_player_memory_arena_index;
-extern int32_t g_app_max_doubled_chunk_size;
-extern int32_t g_app_max_sixfold_li00_chunk_size;
-extern FtLi00Record *g_app_li00_record_table;
-extern FtLi02Record *g_app_li02_record_table;
-extern FtLi03Record *g_app_li03_record_table;
-extern void **g_app_li00_quarter_scratch_buffer;    /* liste des commandes construites */
-extern int32_t *g_app_li01_scratch_buffer;          /* couples de coordonnées (x 16) */
-extern uint8_t *g_app_li03_secondary_lookup_table[16];
-extern uint32_t *g_app_li00_scratch_buffer;         /* mots des commandes construites */
 
-extern double g_menu_script_step_fraction;
-extern int16_t g_menu_player_mode;
-extern int32_t g_menu_input_lock_time;
-extern int32_t g_menu_is_first_navigation_frame;
-extern int32_t g_menu_selection_by_slot[79];
-extern char g_menu_text_input[260];
-extern int32_t g_menu_active_entry_index;
-extern uint32_t g_menu_transition_count;
-extern int32_t g_menu_sound_queue_flag_address;
-extern uint32_t g_menu_view_scale;
-extern uint32_t g_menu_is_coordinate_scaling;
-extern uint32_t g_menu_is_entry_selection_kept;
-extern int32_t g_menu_transition_index;
-extern FtSpriteDescriptor g_menu_page_sprite_descriptor;
-extern int32_t g_menu_is_exit_requested;
-extern int32_t g_menu_script_step_index;
-extern int32_t g_menu_text_input_length;
-extern double g_menu_script_frame_delta;
-extern int32_t g_menu_active_slot;
-extern int32_t g_menu_snapshot_selection_by_slot[16];
-extern int32_t g_menu_snapshot_slot;
-extern int32_t g_menu_snapshot_entry_index;
-extern int32_t g_menu_snapshot_selection_index;
-extern int16_t g_menu_snapshot_player_mode;
-extern int32_t g_menu_is_page_changed;
 
-extern double g_gfx_previous_scaled_renderer_clock;
 
-extern int32_t g_application_clock_milliseconds;
 extern uint8_t *g_keyboard_scan_code_names[256];
 extern unsigned char g_keyboard_scan_code_to_character[84];
 extern uint8_t g_keyboard_key_name_storage[1720]; /* 0x00492AF0 */
 
-extern int32_t g_app_fullscreen_graphics_mode_enabled;
-extern int32_t g_graphics_mode_switch_in_progress;
-extern double g_menu_ripple_in_time;
-extern uint8_t *g_menu_palette;
-extern int32_t g_menu_pending_network_role_selection;
-extern int32_t g_game_skip_display_mode_prepass_once;
-extern int32_t g_net_session_mode;
 
-extern uint32_t g_menu_display_width;
-extern uint32_t g_menu_display_height;
-extern uint8_t *g_render_active_color_lookup_table;
-extern uint8_t *g_race_color_lookup_table;
 
 /* ---- External routines ---------------------------------------------- */
 
@@ -195,5 +147,7 @@ int32_t ft_app_build_renderer_entry_resource(
     int32_t entry_index,
     int32_t use_secondary_resource,
     int32_t is_current_entry);
+
+extern uint8_t g_menu_fallback_key_commands[256];
 
 #endif

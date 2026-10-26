@@ -4,10 +4,10 @@
  * dynamic_world_simulation ; la frontière d'objet d'origine n'est pas établie.
  */
 #include "game/base_types.h"
+#include "game/simulation/dynamic_world_object_update.h"
 
 
 /* Defined by game_lifecycle_graphics.c (0x00498460). */
-extern int32_t g_track_world_frame_intervals[7];
 
 /* Origine : 0x00527F24 g_FtRemainingRaceParticipantCountByOffset527F24. */
 /** Voitures encore en course (mode élimination) ; à 1, la course se termine. */

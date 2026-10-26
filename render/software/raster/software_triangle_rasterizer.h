@@ -28,15 +28,12 @@ void ft_raster_rasterize_software_triangle(const FtSoftwareTrianglePrimitive *pr
 
 /** Origine : 0x0047AEC0. */
 extern const FtRasterUnitConstant g_raster_unit_constant;
-extern unsigned char g_render_triangle_rasterizer_state[128];
 /** Écarts du dernier triangle préparé : profondeur entre les sommets 2 et 3, hauteurs 1-2 et 2-3. Origine : 0x005C4328 à 0x005C4330. */
 extern int32_t g_raster_scan_delta_z_23;
 extern int32_t g_raster_scan_delta_y_12;
 extern int32_t g_raster_scan_delta_y_23;
 /* Existing second-span word; storage stays in the previous-span block. */
 /* Interior words of the primary scan record; storage remains in its byte block. */
-extern int32_t g_raster_clip_min_y_fixed;
-extern int32_t g_raster_clip_max_y_fixed;
 void ft_raster_prepare_fpu_triangle_scan(void);
 
 #endif

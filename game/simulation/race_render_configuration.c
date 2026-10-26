@@ -1,12 +1,10 @@
 /* Race render configuration storage; ownership and definitions preserved. */
 #include "game/base_types.h"
+#include "game/simulation/race_render_configuration.h"
 
 /* Defined by game_lifecycle_graphics.c (0x00497BA8). */
-extern int32_t g_race_render_configuration_preset0[8];
 /* Defined by game_lifecycle_graphics.c (0x00497BC8). */
-extern int32_t g_race_render_configuration_preset1[8];
 /* Defined by game_lifecycle_graphics.c (0x00497BE8). */
-extern int32_t g_race_render_configuration_preset2[8];
 /* Origine : 0x00527F28 g_FtRaceRenderConfigurationGroup. */
 int32_t g_race_render_configuration_group;
 /* Origine : 0x00527F2C g_FtRaceDisplayModeCode. */

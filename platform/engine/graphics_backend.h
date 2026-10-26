@@ -10,12 +10,6 @@
 #include "render/software/graphics_dispatch.h"
 #include "platform/engine/graphics.h"
 
-extern int32_t g_app_fullscreen_graphics_mode_enabled;
-extern char g_application_window_title[52];
-extern int32_t g_graphics_width;
-extern int32_t g_graphics_height;
-extern int32_t g_graphics_color_depth;
-extern int32_t g_graphics_back_buffer_count;
 
 int32_t ft_platform_initialize_graphics_display(void);
 

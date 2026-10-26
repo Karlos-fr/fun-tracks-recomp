@@ -8,6 +8,7 @@
  */
 #include "render/software/raster/software_rasterizer_scratch_init.h"
 #include <stdlib.h>
+#include "game/data/absolute_symbols.h"
 
 /* Origine : 0x00450050 InitializeSoftwareRasterizerScratchBuffers. */
 /* Allocate the two shared scratch buffers once.

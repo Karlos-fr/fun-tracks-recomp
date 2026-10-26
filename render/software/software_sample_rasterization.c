@@ -4,6 +4,8 @@
  * Reconstructed grouping; original object boundary remains unproven.
  * Compiler profile: MSVC 4.2 /O2. */
 #include "render/software/software_sample_rasterization.h"
+#include "game/data/global_data_links.h"
+#include "render/software/software_rasterizer_sample_triangle.h"
 
 
 #undef FT_RASTERIZER_LOOKUP_CARRY

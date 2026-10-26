@@ -59,46 +59,12 @@ extern void ft_raster_walk_clipped_sampled_edge_kernel(void);
 extern void ft_raster_walk_clipped_blend_edge_kernel(void);
 
 
-extern int32_t g_render_sample_cleared_word;
 extern int32_t g_render_sample_edges_allocated;
-extern uint8_t *g_render_sample_upper_edge;
-extern uint8_t *g_render_sample_long_edge;
-extern uint8_t *g_render_sample_lower_edge;
 
-extern int32_t g_raster_sample_vertex0_x;
-extern int32_t g_raster_sample_vertex0_y;
-extern int32_t g_raster_sample_vertex1_x;
-extern int32_t g_raster_sample_vertex1_y;
-extern int32_t g_raster_sample_vertex2_x;
-extern int32_t g_raster_sample_vertex2_y;
-extern int32_t g_raster_sample_vertex0_a;
-extern int32_t g_raster_sample_vertex0_b;
-extern int32_t g_raster_sample_vertex1_a;
-extern int32_t g_raster_sample_vertex1_b;
-extern int32_t g_raster_sample_vertex2_a;
-extern int32_t g_raster_sample_vertex2_b;
-extern int32_t g_raster_sample_delta_a;
-extern int32_t g_raster_sample_delta_b;
 
 /* These eight words are consumed by the runtime ASM kernels. */
-extern int32_t g_render_raster_sample_edge_x0[8];
-extern unsigned char g_render_sample_edge_state[36];
-
-extern uint8_t *g_render_raster_sample_triangle_source;
-extern uint8_t *g_render_raster_sample_framebuffer_cursor;
-extern int32_t g_render_raster_sample_minimum_x;
-extern int32_t g_render_raster_sample_maximum_x;
-extern uint32_t g_render_mirror_viewport_top_fixed8;
-extern uint32_t g_render_mirror_viewport_bottom_fixed8;
-extern uint32_t g_render_mirror_viewport_left_fixed8;
-extern uint32_t g_render_mirror_viewport_right_fixed8;
-extern int32_t g_render_mirror_viewport_left;
-extern uint32_t g_render_mirror_pitch;
-extern uint8_t *g_render_mirror_buffer;
 
 
-extern unsigned char g_render_sample_span_carry;
-extern uint32_t g_render_sample_span_step;
-extern uint8_t *g_render_sample_span_source;
+
 
 #endif

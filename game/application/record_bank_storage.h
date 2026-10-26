@@ -5,6 +5,5 @@
 #include "game/application/main_menu_runtime.h"
 
 /* Proven access spans; original object boundaries and final placement remain open. */
-extern FtMenuObjectRecord *g_menu_default_language_pages[150];
 
 #endif

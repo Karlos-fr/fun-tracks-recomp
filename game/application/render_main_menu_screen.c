@@ -25,6 +25,36 @@
 #include "game/application/process_main_menu_input_and_state.h"
 #include "game/application/update_and_render_main_menu.h"
 #include "game/application/menu_text_tables.h"
+#include "game/application/game_lifecycle_graphics.h"
+#include "game/application/race_session_loading.h"
+#include "game/application/race_time_format.h"
+#include "game/application/session_asset_loading.h"
+#include "game/application/system_graphics_loading.h"
+#include "game/application/track_asset_names.h"
+#include "game/application/update_frame_and_race_timers.h"
+#include "game/application/update_script_player_object_transforms.h"
+#include "game/application/world_asset_loading.h"
+#include "game/data/unresolved_absolute_tables.h"
+#include "game/renderer/empty_render_submission.h"
+#include "game/renderer/renderer_state_snapshot.h"
+#include "game/renderer/software_render_frame_advance.h"
+#include "game/simulation/active_car_auxiliary_position.h"
+#include "game/simulation/active_car_ghost_recording.h"
+#include "game/simulation/active_car_sound_response.h"
+#include "game/simulation/active_car_surface_effect.h"
+#include "game/simulation/animated_object.h"
+#include "game/simulation/dynamic_world_object_insert.h"
+#include "game/simulation/dynamic_world_object_pool.h"
+#include "game/simulation/dynamic_world_object_update.h"
+#include "game/simulation/eligible_car_race_times.h"
+#include "game/simulation/ghost_car_playback.h"
+#include "game/simulation/participant_speed_range_flags.h"
+#include "game/simulation/race_participant_vehicles.h"
+#include "game/simulation/race_timing_reset.h"
+#include "game/simulation/race_world_initialization.h"
+#include "game/simulation/world_object_slot_pool.h"
+#include "game/ui/pause_menu_overlay.h"
+#include "game/world/transparent_sprite_object_update.h"
 
 #include "game/base_types.h"
 #include "game/application/menu_pages.h"
@@ -35,13 +65,7 @@
 
 void *memset(void *, int, unsigned int);
 
-extern FtSoftwareRendererResourceHandle *g_menu_credits_second_sprite;
-extern FtSoftwareRendererResourceHandle *g_menu_car_picture_sprite;
-extern uint8_t *g_menu_car_pictures;
-extern double g_menu_voice_timer;
 
-extern uint8_t *g_gfx_software_framebuffer;
-extern int16_t g_menu_snapshot_player_mode;
 
  /* 00403D10 */
 
@@ -59,22 +83,11 @@ extern void ft_gfx_render_region_node_chain_to_buffer(unsigned char *target_base
 
 
 
-extern uint8_t *g_menu_car_mesh_file;
-extern uint8_t *g_menu_script_file;
-extern int32_t g_menu_car_carousel_direction;
-extern int32_t g_menu_skip_frontend_update;
-extern uint8_t *g_menu_car_placement_file;
-extern int32_t g_menu_cd_check_timer;
-extern int32_t g_menu_language_index;
 
 
-extern uint8_t *g_race_color_lookup_table;
 
-extern uint8_t *g_render_active_color_lookup_table;
 
-extern int32_t g_app_system_font_handles[8];
 
-extern uint8_t g_menu_credits_phases[128];
 
 
 /*
@@ -88,25 +101,12 @@ extern uint8_t g_menu_credits_phases[128];
 
 #include "game/base_types.h"
 
-extern int32_t g_menu_voice_first_handle;
-extern int32_t g_menu_voice_second_handle;
-extern uint8_t *g_menu_back_buffer;
-extern int32_t g_menu_applied_cd_volume;
 
 /* Ordre de déclaration hérité du decomp, où il réglait le code produit par MSVC 4.2 ;
  * sans effet sur le comportement. */
-extern int32_t g_menu_local_ready_state;
-extern double g_menu_credits_time;
-extern int32_t g_menu_frontend_result;
 
 
 
-extern int32_t g_menu_is_loaded;
-extern int32_t g_menu_is_track_picture_dirty;
-extern FtSoftwareRendererResourceHandle *g_menu_title_sprite;
-extern FtSoftwareRendererResourceHandle *g_menu_track_picture_sprite;
-extern uint8_t *g_menu_car_select_pictures;
-extern int32_t g_menu_is_key_conflict_shown;
 
  /* 0x00403E40 */
        /* 0x004010F0 */
@@ -326,7 +326,6 @@ void ft_app_render_main_menu_screen(void)
  */
 #include "game/base_types.h"
 
-extern int32_t g_render_lft_font_slots[13093];
 extern void (__cdecl *g_menu_default_transition_callbacks[5])(int32_t unused, unsigned char code);
 
 
@@ -443,7 +442,6 @@ void ft_app_render_race_results(void)
 
 extern int sprintf(char *destination, const char *format, ...);
 
-extern char g_race_result_time_text_buffer[32];
 #define FT_RACE_RESULT_TIME_TEXT_BUFFER g_race_result_time_text_buffer
 /* Origine : 0x0040C3F0 FormatDurationForRaceResults. */
 char *ft_app_format_duration_for_race_results(double elapsed_seconds)
@@ -623,13 +621,6 @@ int ft_app_submit_menu_software_render_state(const FtSoftwareRenderParameters *s
 #include "game/data/absolute_symbols.h"
 
 
-extern uint32_t g_gfx_display_mode_index;
-extern int32_t g_raster_clip_max_x_fixed;
-extern int32_t g_render_sequence_record_index;
-extern uint8_t *g_gfx_active_level_shadow_data;
-extern int32_t g_render_sequence_frame_index;
-extern int32_t g_render_sequence_record_table_byte_size;
-extern uint8_t *g_software_render_shared_workspace;
 
 #define FT_DISPLAY_DIMENSIONS ((FtDisplayDimensions *)g_display_dimensions)
 #define FT_DISPLAY_MODE_INDEX g_gfx_display_mode_index
