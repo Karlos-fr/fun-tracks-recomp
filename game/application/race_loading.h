@@ -17,7 +17,6 @@ void ft_app_initialize_world_assets_with_progress(void);
 void ft_app_load_level_surface(void);
 void ft_app_load_level_data_bundle(void);
 
-/* Existing storage owners remain separate until their layouts are proven. */
 
 
 /* Staged declarations preserve the six existing exact bodies and improve

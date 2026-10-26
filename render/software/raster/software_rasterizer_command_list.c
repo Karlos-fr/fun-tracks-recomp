@@ -11,7 +11,6 @@
 #include <stdint.h>
 
 extern int ft_raster_dispatch_commands(void);
-/* Pas d'une ligne de l'image, fixé par ft_raster_initialize_kernels (0x0044F1A0). */
 
 /* Passe une liste au distributeur assembleur (ESI = liste ; il garde tous les registres). */
 static int dispatch_with_kernel(const FtRenderCommandList *list)

@@ -51,7 +51,6 @@ enum FtNetSystemMessage {
 
 
 
-/** Mode réseau choisi (FT_NET_MODE_*) ; remis à zéro à la fermeture de la session. Origine : 0x0050F9E4. */
 
 /**
  * Session ouverte : 1 à l'initialisation, 0 à la fermeture ou à la réception de
@@ -63,7 +62,6 @@ extern int32_t g_net_is_session_active;
 
 
 
-/** Noms et capacités des joueurs actifs, en face de g_net_active_direct_play_player_ids. Origine : 0x005102F0. */
 
 /** Capacités de la session lues par ft_net_refresh_direct_play_player_list. Origine : 0x0050F860. */
 extern FtNetConnectionCaps g_net_session_caps;

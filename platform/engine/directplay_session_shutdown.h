@@ -12,6 +12,7 @@ extern "C" {
 #endif
 
 extern uint32_t g_direct_play_local_player_id;
+/** Mode réseau choisi (FT_NET_MODE_*) ; remis à zéro à la fermeture de la session. Origine : 0x0050F9E4. */
 extern int32_t g_net_session_mode;
 
 #ifdef __cplusplus

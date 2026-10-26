@@ -29,8 +29,6 @@
 #include "game/simulation/world_object_slot_pool.h"
 #include "game/ui/pause_menu_overlay.h"
 #include "game/world/transparent_sprite_object_update.h"
-/* Recomp (étape 3) : les quatre réglages du mode (0x004BA6D8-0x004BA6E7) sont écrits par leur nom,
- * et non plus à travers une structure posée sur g_graphics_width. */
 
 /* Origine : 0x0043DFB0 ConfigureRaceGraphicsMode. */
 /* Configure the selected graphics mode, palette and frame buffer.

@@ -17,6 +17,7 @@ extern char *g_menu_track_display_names[8];
 
 extern unsigned char g_app_default_configuration_word_storage[840];
 extern double g_app_timed_text_slot_countdowns[10];
+/** Les trois modes : 320 × 200, 640 × 480, 800 × 600. Origine : 0x0047DC28. */
 extern FtDisplayDimensions g_display_dimensions[3];
 extern const char *g_keyboard_cheat_code_table[7];
 extern const char *g_menu_car_short_names[12];

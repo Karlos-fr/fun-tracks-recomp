@@ -6,7 +6,6 @@
  * ownership is established. Caller headers prove use, not ownership.
  * Descriptive names follow observed roles; GLOBAL markers retain addresses. */
 
-/* Defined by game_lifecycle_graphics.c (0x004972B0). */
 
 /* Defined by update_script_player_object_transforms.c (0x004929F8). */
 

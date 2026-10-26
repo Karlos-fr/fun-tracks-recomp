@@ -35,7 +35,6 @@
 #include "game/ui/pause_menu_overlay.h"
 #include "game/world/transparent_sprite_object_update.h"
 
-/* Defined by game_lifecycle_graphics.c (0x004949D0). */
 
 /* Defined by game_lifecycle_graphics.c (0x00498458). */
 

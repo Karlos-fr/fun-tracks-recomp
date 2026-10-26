@@ -184,4 +184,3 @@ void ft_sim_integrate_active_car_dynamics(int32_t command_value, int32_t mode_fl
     }
 }
 
-/* Defined by game_lifecycle_graphics.c (0x004949A0). */

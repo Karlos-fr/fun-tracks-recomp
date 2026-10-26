@@ -50,10 +50,6 @@
 #define FT_RED_DARK_FONT_HANDLE g_app_system_font_handles[0]
 #define FT_TIMED_TEXT_END ((const char *)(FT_TIMED_TEXT_COUNTDOWNS + 10))
 
-/* Ripple effect dependencies, declared where the effect routine uses them.
- * The names are the evidence aliases of the display mode, the display
- * dimension table, the framebuffer and the colour lookup (see the unit
- * manifest targets). */
 
 /* Origine : 0x00404360 DrawTimedTextMessages. */
 /*

@@ -54,12 +54,7 @@ typedef struct FtExclusionLocals {
 
 #if !0 && !defined(FUNTRACKS_MAIN_MENU_GLOBAL_DECLARATIONS)
 #define FUNTRACKS_MAIN_MENU_GLOBAL_DECLARATIONS
-/* Shared storage remains in its owning subsystem. Observed interior views
- * resolve to the existing storage through the documented COFF aliases. */
-/* Raw owner storage; FtDisplayDimensions provides the established 8-byte view. */
 #include "platform/engine/joystick_devices.h"
-/* Screen, result formatting and render-state dependencies. Definitions remain
- * in the single storage owners recorded by reconstruction/units/main_menu_runtime.json. */
 
 #endif
 #endif

@@ -16,8 +16,6 @@ enum FtCanadaTextureLimit {
 
 
 
-/* Defined by update_script_player_object_transforms.c (0x00492198). */
-/* Defined by update_script_player_object_transforms.c (0x00492328). */
 /* Origine : 0x004BE660 g_FtCanadaTexturePageTableAnchor. */
 uint8_t *g_app_canada_texture_page_table_anchor[30];
 /* Origine : 0x004BE898 g_FtCanadaTextureLoadBuffer. */

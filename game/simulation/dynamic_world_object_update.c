@@ -7,7 +7,6 @@
 #include "game/simulation/dynamic_world_object_update.h"
 
 
-/* Defined by game_lifecycle_graphics.c (0x00498460). */
 
 /* Origine : 0x00527F24 g_FtRemainingRaceParticipantCountByOffset527F24. */
 /** Voitures encore en course (mode élimination) ; à 1, la course se termine. */

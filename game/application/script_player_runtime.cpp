@@ -58,7 +58,6 @@ extern "C" {
 #include "game/application/menu_object_records.h"
 #include "render/software/sprite_descriptor.h"
 
-/* Defined by update_script_player_object_transforms.c (0x00492AE0). */
 
 /* Recomp (étape 8.4) : le script est lu octet par octet (game/ui/li_chunk.h). */
 /** Mot de 16 bits suivant d'un contenu de bloc. */

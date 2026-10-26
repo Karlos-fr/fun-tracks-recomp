@@ -12,6 +12,7 @@
 extern "C" {
 #endif
 
+/** Moteur WebGPU (wgpu-native : Direct3D 12 sous Windows). */
 extern const FtRenderEngine g_render_engine_webgpu;
 
 #ifdef __cplusplus

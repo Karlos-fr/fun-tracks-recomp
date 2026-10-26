@@ -84,6 +84,7 @@ extern int32_t g_graphics_height;
 extern int32_t g_graphics_color_depth;
 /** Nombre de tampons arrière demandés à DirectDraw en plein écran (1 à 4). Origine : 0x004BA6E4. */
 extern int32_t g_graphics_back_buffer_count;
+/** Surfaces DirectDraw du moteur. Origine : 0x0050E688. */
 extern FtGraphicsSurfaceRecords g_graphics_surface_records;
 
 #endif

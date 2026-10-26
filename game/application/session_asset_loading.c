@@ -636,7 +636,6 @@ void ft_app_load_ui_picture_assets(void)
 
 /* Owned storage retained from the integrated routine sources.
  * This functional ownership does not establish the original object boundary. */
-/* Defined by game_lifecycle_graphics.c (0x00494A10). */
 
 /* Origine : 0x00525E60 g_FtLevelMeshData. */
 uint8_t *g_level_mesh_data;
@@ -674,18 +673,11 @@ uint8_t *g_app_pokal_pic_data;
 /* Data of this object in original address order, moved from the
  * reconstruction scaffolding (original .data layout). */
 
-/* Defined by game_lifecycle_graphics.c (0x00497210). */
 
-/* Defined by game_lifecycle_graphics.c (0x00497220). */
 
-/* Defined by game_lifecycle_graphics.c (0x00497230). */
 
-/* Defined by game_lifecycle_graphics.c (0x00497240). */
 
-/* Defined by game_lifecycle_graphics.c (0x00497250). */
 
-/* Defined by game_lifecycle_graphics.c (0x00497260). */
 
-/* Defined by game_lifecycle_graphics.c (0x00497270). */
 
 /* End of moved data. */

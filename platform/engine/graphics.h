@@ -44,6 +44,5 @@ typedef struct FtGraphicsSurfaceRecords {
 typedef char FtGraphicsSurfaceRecordSizeCheck[sizeof(FtGraphicsSurfaceRecord) == 48 ? 1 : -1];
 typedef char FtGraphicsSurfaceRecordsSizeCheck[sizeof(FtGraphicsSurfaceRecords) == 1248 ? 1 : -1];
 
-/** Surfaces DirectDraw du moteur. Origine : 0x0050E688. */
 
 #endif /* FUNTRACKS_GRAPHICS_H */

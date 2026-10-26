@@ -6,8 +6,6 @@
 #include "game/simulation/active_car_auxiliary_position.h"
 #include "game/simulation/race_participant_vehicles.h"
 
-/* Defined by update_car_track_interaction.c (0x00493940). */
-/* Defined by game_lifecycle_graphics.c (0x004971E0). */
 /* Origine : 0x004997D8 g_FtComputerVehicleAssignmentTable. */
 int32_t g_sim_computer_vehicle_assignment_table[40] = {
     1, 3, 5, 0, 2, 6, 9, 4, 7, 8,

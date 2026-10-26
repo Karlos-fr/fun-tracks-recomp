@@ -157,6 +157,5 @@ void ft_sim_update_active_car_sound_and_particle_effects(void)
         ft_sim_emit_active_car_particle_effects();
 }
 
-/* Defined by update_script_player_object_transforms.c (0x004923D8). */
 
 /* Defined by update_script_player_object_transforms.c (0x00492404). */

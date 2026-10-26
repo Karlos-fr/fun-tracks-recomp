@@ -50,9 +50,6 @@ extern int32_t g_race_has_skid_marks;
 extern int32_t g_race_has_obstacles;
 /** Fumée (réglage has_smoke) ; lu par les émetteurs de particules des voitures. */
 extern int32_t g_race_has_smoke;
-/** Voiture fantôme en course : réglage is_ghost_car_enabled, forcé à 0 hors du mode de jeu 2
- *  ou dès que plus d'un participant n'est pas piloté par l'ordinateur. Définie avec l'affichage
- *  du tableau de bord (render_race_hud_status.c). */
 /** Taille de la vue de course (réglage view_size_index), recopiée aussi par le menu de pause. */
 extern int32_t g_race_view_size_index;
 /** Nombre de vues de joueur à l'écran : 1, ou 2 en course à deux joueurs. */
@@ -66,9 +63,6 @@ extern int32_t g_race_is_sound_effects_enabled;
 extern int32_t g_race_sound_mixer_scale_row_count;
 /** Deuxième mot de la configuration du son : 100, passé à l'initialisation du son. */
 extern int32_t g_race_sound_mixer_second_word;
-/** Configuration passée à ft_audio_initialize_sound_system au chargement des sons de course
- *  (0x0041F9A0) : 10, g_race_sound_mixer_second_word et g_race_sound_mixer_scale_row_count.
- *  Définie avec la session de course (race_session.c). */
 
 /* --- État de course ------------------------------------------------------------------------------ */
 
@@ -97,29 +91,9 @@ extern int32_t g_race_observed_car_index;
 
 /* --- Tables et réglages définis avec le cycle de vie du jeu (game_lifecycle_graphics.c) ---------- */
 
-/** Réglage de mise au point (0 dans l'original) : à 1, le second jeu d'effets de voiture est émis
- *  sur toutes les cases de piste. */
-/** Mis à 1 après le chargement de la surface du niveau et lu par aucun code. */
-/** Place de départ de chaque participant, recopiée du réglage participant_order au départ. */
-/** Rectangles du tableau de bord S_PAN, N_PAN et H_PAN (configurations de rendu 0, 1 et 2) :
- *  quadruplets lus par la préparation de l'interface de course. */
 /** Recopie size octets du bloc des tables de voiture de l'original (poids de surface, effets,
  *  valeurs de son, S_PAN), à offset octets de 0x004972B0 ; zéros hors du bloc. */
 void ft_app_read_car_table_block(int32_t offset, void *out, size_t size);
-/** Descripteur de la cible de rendu par défaut (quatre mots), publié à l'initialisation. */
-/** Positions de l'interface de course (28 mots) des configurations de rendu 0, 1 et 2. */
-/** Icône de panneau affichée pour chaque valeur 1 à 20, par niveau de difficulté ; le mode
- *  miroir (3) échange les paires gauche et droite. */
-/** Piste du CD jouée par défaut sur chaque circuit (réglage cd_track à 0). */
-/** Couleur de fond (indice de palette) de chaque circuit dans la présentation hors course. */
-/** Cadres de sprite des objets de collision. */
-/** Cadres de sprite des objets dynamiques du genre 7. */
-/** Deux suites de cadres de sprite des particules émises par les voitures. */
-/** Cadre de sprite unique des particules projetées au hasard par les voitures. */
-/** Descripteur des objets d'éclat de lentille (lens flare) créés avec les objets du monde. */
-/** Largeur et hauteur de la vue de course multipliées par 500, lues par aucun code. */
-/** Ordre des circuits du championnat (4 niveaux × 7 circuits), lu à l'indice difficulté × 7 +
- *  circuit. */
 
 /* --- État de course, météo et interface (global_data_links.c) ----------------------------------- */
 
@@ -216,13 +190,6 @@ extern int32_t g_sim_track_collision_positions_x[10];
 
 /* --- Session et présentation de course (race_session.c, race_presentation.c, HUD) -------------- */
 
-/** Largeur d'une vue en course à deux joueurs (pixels), fixée à la configuration des vues. */
-/** Question oui/non affichée en course (rejouer, quitter) : les touches y répondent. */
-/** Pas des ressources du tableau de bord (123, 227 ou 256 selon la configuration de rendu). */
-/** Éclair de l'orage visible (1 pendant le flash). */
-/** Ressources du moteur de rendu de la course : sprites du tableau de bord et icônes (indices
- *  fixés par ft_app_apply_race_renderer_resource_set). Les cases 17 à 28 de l'original gardaient les
- *  polices : elles sont dans g_race_font_handles. */
 
 /** Polices LFT de la course, une par définition d'écran (0 basse, 1 normale, 2 haute). */
 typedef struct FtRaceFontHandles {
@@ -230,40 +197,14 @@ typedef struct FtRaceFontHandles {
     int32_t position[3]; /**< Cases 23 à 25 : rang. */
     int32_t speed[3];    /**< Cases 26 à 28 : temps et vitesse. */
 } FtRaceFontHandles;
-/** Avance accumulée de la mise à jour des voitures, par demi-pas (0,5). */
-/** Demi-pas en cours de la mise à jour des voitures (0 ou 1, alterné à chaque demi-pas). */
-/** Position et angles de caméra mémorisés par le mode éditeur. */
-/** Score de chaque place du classement d'arrivée, trié avec g_race_result_order. */
-/** Lignes du tableau des résultats déjà affichées. */
-/** Nombre de sections de piste retenues au chargement de la géométrie. */
-/** Table des sons des objets du monde, allouée à la création du monde. */
-/** Roulis de la caméra du mode éditeur, en dixièmes de degré. */
-/** Décalage de la caméra du mode éditeur par rapport à la voiture suivie. */
 /** Échelle et rotation des sprites dessinés par l'interface (paramètres du rendu logiciel). */
-/** Échelle et rotation des sprites du tableau de bord. */
-/** Position des emplacements de l'interface de course (X puis Y). */
 
 /* --- Tables des voitures et du score (définies avec update_script_player_object_transforms.c) -- */
 
-/** Facteur de puissance des voitures de l'ordinateur, par modèle (multiplie l'état +0x148). */
-/** Facteur de puissance des voitures des joueurs (1,3). */
-/** Coefficient d'effet des voitures des joueurs (145), en place du coefficient par modèle. */
-/** Progression d'un effet de voiture à chaque image, par modèle (jusqu'à 100). */
-/** Profils de conduite des voitures de l'ordinateur : 11 modèles × 3 niveaux, huit mots chacun
- *  (le cinquième sert de diviseur de rapport, le huitième de commande de repli). */
-/** Profils de conduite des voitures des joueurs, par niveau (même disposition). */
-/** Diviseur de puissance des joueurs, par niveau de difficulté. */
-/** Facteur de puissance des voitures de l'ordinateur, par niveau de difficulté. */
-/** Points du championnat par place d'arrivée (1re à 6e). */
-/** Arêtes des contours de voiture : paires d'indices des quatre points (deux suites de quatre
- *  paires, pour le contour complet et le contour réduit). */
-/** Points de contact entre les contours de deux voitures (Z puis X), huit au plus. */
-/** Points de contact entre une voiture et le bord de piste (Z puis X), huit au plus. */
 
 /* --- Réseau (définis avec multiplayer_sync.c) --------------------------------------------------- */
 
 /* Le paquet de synchronisation des voitures est déclaré dans application/multiplayer_sync.h. */
-/** Nombre de participants de la session réseau (réglage participant_count de l'hôte). */
 
 #ifdef __cplusplus
 }
@@ -282,10 +223,6 @@ typedef struct FtWorldObjectComponents {
 #pragma pack(pop)
 /** Maillage de chaque modèle de voiture. */
 extern FtWorldMesh *g_car_mesh_table[11];
-/** Maillages des roues (quatre par modèle). */
-/** Séquence d'animation de chaque objet de placement (-1 : aucune). */
-/** Objets spatiaux des traces de pneus. */
-/** Composantes du genre de chaque objet de placement. */
 
 extern uint8_t g_audio_sound_request[28];
 extern uint8_t *g_frame_buffer;
@@ -306,6 +243,8 @@ extern uint8_t *g_gfx_software_framebuffer;
 extern char g_graphics_error_buffer_anchor[256];
 extern uint8_t *g_input_state_byte_table_base;
 extern uint8_t *g_level_shd_aligned_allocation;
+/** Réglage de la musique (g_settings_menu.cd_track) déjà appliqué au lecteur de CD ; -99 au
+ *  départ pour forcer la première lecture. Origine : 0x004BE62C. */
 extern int32_t g_menu_applied_cd_track_setting;
 /** Dernier volume CD appliqué par le menu (-99 au départ : aucun) ; le volume réel vaut ce niveau fois 25,5. */
 extern int32_t g_menu_applied_cd_volume;
@@ -335,6 +274,7 @@ extern uint8_t *g_menu_car_texture_allocation;
 extern int32_t g_menu_car_texture_size;
 /** Temps cumulé (27 par image) avant de vérifier que la piste CD joue encore ; vérifiée au-delà de 2000. */
 extern int32_t g_menu_cd_check_timer;
+/** Table de couleurs des menus (menu.tab). Origine : 0x004BE86C. */
 extern FtMenuColorTable g_menu_color_table;
 /** Image 253 x 58 des crédits tirée des graphismes système, affichée en (160, 125) quand la phase de crédits vaut -2. */
 extern FtSoftwareRendererResourceHandle *g_menu_credits_first_sprite;
@@ -352,11 +292,13 @@ extern uint32_t g_menu_display_width;
 extern unsigned char g_menu_en_track_label_loaded_groups;
 /** Groupes de libellés de pistes déjà construits pour la banque espagnole (un bit par groupe). */
 extern unsigned char g_menu_es_track_label_loaded_groups;
+/** Image flaggor.pic (drapeaux), 38 796 octets. Origine : 0x004BE8A8. */
 extern uint8_t *g_menu_flags_picture;
 /** Polices du système données au lecteur de pages. */
 extern int32_t *g_menu_font_table;
 /** Groupes de libellés de pistes déjà construits pour la banque française (un bit par groupe). */
 extern unsigned char g_menu_fr_track_label_loaded_groups;
+/** Images de la séquence des menus affichées depuis l'initialisation. Origine : 0x004BE72C. */
 extern int32_t g_menu_frame_count;
 /** Pas d'horloge traité dans la boucle de mise à jour du frontend (0 jusqu'au temps écoulé de l'image). */
 extern int32_t g_menu_frame_tick;
@@ -364,6 +306,7 @@ extern int32_t g_menu_frame_tick;
 extern double g_menu_frame_time_step;
 /** Résultat du frontend rendu chaque image : 1 rester dans les menus, 2 lancer la course, 3 quitter le jeu. */
 extern int32_t g_menu_frontend_result;
+/** Image ign_logo.pic, 9 861 octets. Origine : 0x004BEB48. */
 extern uint8_t *g_menu_ign_logo_picture;
 extern int32_t g_menu_input_lock_time;
 /** Décodeur de l'animation CDP d'introduction du frontend (ign*.cdp), image après image. */
@@ -398,7 +341,9 @@ extern FtAudioVoice *g_menu_last_voice;
 extern int32_t g_menu_local_ready_state;
 /** Mis à 1 en partie réseau quand le second joueur n'est pas prêt, -1 à l'initialisation. Bizarrerie d'origine : jamais lu. */
 extern int32_t g_menu_network_ready_state;
+/** Axes des manettes déjà traduits en touche fléchée. Origine : 0x004BE5E0. */
 extern FtMenuPadAxisLatches g_menu_pad_axis_latches;
+/** Boutons des manettes déjà traduits en touche. Origine : 0x004BE830. */
 extern FtMenuPadButtonLatches g_menu_pad_button_latches;
 /** Images passées sur la page courante du menu ; à la première, l'entrée et la sélection du menu sont remises à zéro. */
 extern int32_t g_menu_page_entry_frame_count;
@@ -406,6 +351,7 @@ extern int32_t g_menu_page_entry_frame_count;
 extern FtSpriteDescriptor g_menu_page_sprite_descriptor;
 /** Palette des menus (768 octets lus dans le fichier de palette), installée à l'affichage des menus. */
 extern uint8_t *g_menu_palette;
+/** Palette des menus et ressources libérées à la fermeture. Origine : 0x004BE614. */
 extern FtMenuPaletteResources g_menu_palette_resources;
 /** Choix à rendre à la page du rôle réseau après un changement de mode graphique en partie réseau (1 ou 2 : entrée choisie plus un ; 0 : rien). */
 extern int32_t g_menu_pending_network_role_selection;

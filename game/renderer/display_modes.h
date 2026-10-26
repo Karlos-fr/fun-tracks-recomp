@@ -12,6 +12,5 @@ typedef struct FtDisplayDimensions {
     int32_t height;
 } FtDisplayDimensions;
 
-/** Les trois modes : 320 × 200, 640 × 480, 800 × 600. Origine : 0x0047DC28. */
 
 #endif

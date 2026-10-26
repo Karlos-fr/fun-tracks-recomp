@@ -13,7 +13,6 @@ int ft_diag_initialize_debug_log(void);
 int ft_diag_shutdown_debug_log(void);
 int ft_diag_debug_log(const char *format, ...);
 
-/* Storage remains in its existing owners until the original layout is proven. */
 #ifndef FT_DEBUG_LOG_SWITCHES_DEFINED
 #define FT_DEBUG_LOG_SWITCHES_DEFINED
 /* Debug log switches, three bytes in a row (0x004BAC80). */

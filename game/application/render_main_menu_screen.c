@@ -102,8 +102,6 @@ extern void ft_gfx_render_region_node_chain_to_buffer(unsigned char *target_base
 #include "game/base_types.h"
 
 
-/* Ordre de déclaration hérité du decomp, où il réglait le code produit par MSVC 4.2 ;
- * sans effet sur le comportement. */
 
 
 

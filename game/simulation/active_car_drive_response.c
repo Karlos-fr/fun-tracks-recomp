@@ -28,8 +28,3 @@
 #include "game/ui/pause_menu_overlay.h"
 #include "game/world/transparent_sprite_object_update.h"
 
-/* Defined by update_script_player_object_transforms.c (0x00492408). */
-/* Defined by update_script_player_object_transforms.c (0x00492460). */
-/* Defined by update_script_player_object_transforms.c (0x00492468). */
-/* Defined by update_script_player_object_transforms.c (0x004924C0). */
-/* Defined by update_script_player_object_transforms.c (0x004924C8). */

@@ -30,6 +30,7 @@ int32_t ft_app_draw_software_resource_at_pixel_position_with_transform(
 
 /** Session réseau des menus (rôle, étape d'échange, nombre de joueurs). */
 extern FtMenuNetworkSession g_menu_network_session;
+/** Copie des menus : modifiée par les pages d'options, écrite dans fun_win.btz. Origine : 0x004BF580. */
 extern FtSettings g_settings_menu;
 
 #endif /* FUNTRACKS_APPLICATION_UPDATE_AND_RENDER_MAIN_MENU_H */

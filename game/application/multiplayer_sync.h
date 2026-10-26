@@ -130,7 +130,6 @@ typedef union FtNetMessage {
 #define FT_NET_SELECTION_PACKET_SIZE 27u
 #define FT_NET_CAR_SYNC_PACKET_SIZE 198u
 
-/* Données partagées avec les menus et la boucle de course. */
 /** Message de l'échange des réglages (types 1 et 7). Origine : 0x004BFB50. */
 extern FtNetMessage g_net_session_message;
 /** Message DirectPlay de l'étape 2 de la synchronisation (reçu, puis réponse de type 8). */
@@ -194,6 +193,7 @@ void ft_app_process_multiplayer_sync_stage4(FtMenuNetworkSession *session);
 void ft_app_update_multiplayer_sync_state_machine(FtMenuNetworkSession *session, FtSimCar *cars,
     FtSimCarBody *bodies, int32_t frame_time_low, int32_t frame_time_high);
 
+/** Nombre de participants de la session réseau (réglage participant_count de l'hôte). */
 extern int32_t g_net_session_participant_count;
 
 #endif

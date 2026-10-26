@@ -34,6 +34,4 @@ int32_t g_ui_confirmation_prompt_mode;
 
 
 
-/* Defined by game_lifecycle_graphics.c (0x00495228). */
 
-/* Defined by game_lifecycle_graphics.c (0x004952E0). */

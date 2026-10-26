@@ -148,7 +148,6 @@ typedef struct FtTimedMessageRenderSlot {
 
 
 
-/* Existing declaration order preserves the observed-car CMPs in MSVC 4.2. */
 
 /** Run a software-render command stream through the rasterizer dispatcher.
  * Recomp (étape 8.2) : distributeur en C (raster/renderer/software_rasterizer_command_list.c). */
@@ -198,12 +197,18 @@ void ft_app_render_timed_messages(void);
 extern double g_race_editor_camera_offset_x;
 extern double g_race_editor_camera_offset_y;
 extern double g_race_editor_camera_offset_z;
+/** Roulis de la caméra du mode éditeur, en dixièmes de degré. */
 extern int32_t g_race_editor_camera_roll;
 extern int32_t g_race_editor_saved_camera_angles[3];
+/** Position et angles de caméra mémorisés par le mode éditeur. */
 extern int32_t g_race_editor_saved_camera_position[3];
+/** Score de chaque place du classement d'arrivée, trié avec g_race_result_order. */
 extern int32_t g_race_result_scores[9];
+/** Lignes du tableau des résultats déjà affichées. */
 extern int32_t g_race_revealed_result_rows;
+/** Table des sons des objets du monde, allouée à la création du monde. */
 extern FtSimWorldObjectSound *g_sim_world_object_sound_table;
+/** Nombre de sections de piste retenues au chargement de la géométrie. */
 extern int32_t g_track_relevant_section_count;
 
 #endif

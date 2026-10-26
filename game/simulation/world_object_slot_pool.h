@@ -14,6 +14,7 @@ extern "C" {
 
 extern uint8_t g_sim_skid_mark_geometry[];
 extern int32_t g_sim_skid_mark_next_index;
+/** Objets spatiaux des traces de pneus. */
 extern FtAnimatedObjectTransform *g_sim_skid_mark_spatial_slots;
 
 #ifdef __cplusplus

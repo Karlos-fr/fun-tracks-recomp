@@ -43,7 +43,6 @@ typedef struct FtSoundWriteRegions {
 #include "game/audio/sound_resource_bank.h"
 #include <stdlib.h>
 
-/* This declaration order keeps EDX for the split count in ft_audio_initialize_sound_mixer. */
 
 #define FT_MIXER_UNREAD_CONFIG_VALUE g_sound_mixer_unread_config_value
 #define FT_MIXER_POSITION_DIVISOR g_sound_mixer_position_divisor

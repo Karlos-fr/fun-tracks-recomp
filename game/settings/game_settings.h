@@ -20,8 +20,6 @@
 extern "C" {
 #endif
 
-/** Copie des menus : modifiée par les pages d'options, écrite dans fun_win.btz. Origine : 0x004BF580. */
-/** Copie de la course : relue depuis fun_win.btz au départ de chaque course. Origine : 0x005C2170. */
 
 #ifdef __cplusplus
 }

@@ -1769,7 +1769,6 @@ FtWorldMemoryRegionDescriptor g_world_memory_region_descriptors[500];
 /* World renderer geometry: orientation, visibility, projection and polygon
  * transforms (0x00448AC0-0x0044B595). */
 
-/* Data of other files used by the geometry and command routines. */
 
 /* Tables de vue et pointeur d'état des routines de géométrie. */
 /*

@@ -4,7 +4,6 @@
 #include "render/software/sprite_descriptor.h"
 #include "game/data/global_data_links.h"
 
-/* Observed storage retained here while original object ownership remains open. */
 /** Vignettes 51 x 44 des voitures tirées des graphismes système, dessinées à côté du nom de chaque joueur réseau. */
 extern FtSoftwareRendererResourceHandle *g_menu_car_icons[12];
 /** Sons de la météo (pluie, orage), un identifiant de voix par caméra. */

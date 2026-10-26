@@ -98,20 +98,6 @@ extern void ft_raster_walk_blend_edge_kernel(void);
  * section, rebuilt as relocatable MASM in the game raster code section module
  * (same names); these byte copies keep absolute original addresses. */
 
-/* In the .data of raster_code_section_data_asm (0x004BAD6C). */
-/* In the .data of raster_code_section_data_asm (0x004BAD70). */
-/* In the .data of raster_code_section_data_asm (0x004BAD74). */
-/* In the .data of raster_code_section_data_asm (0x004BAD78). */
-/* In the .data of raster_code_section_data_asm (0x004BAD7C). */
-/* In the .data of raster_code_section_data_asm (0x004BAD80). */
-/* In the .data of raster_code_section_data_asm (0x004BAD84). */
-/* In the .data of raster_code_section_data_asm (0x004BAD88). */
-/* In the .data of raster_code_section_data_asm (0x004BAD8C). */
-/* In the .data of raster_code_section_data_asm (0x004BAD90). */
-/* In the .data of raster_code_section_data_asm (0x004BAD94). */
-/* In the .data of raster_code_section_data_asm (0x004BAD98). */
-/* In the .data of raster_code_section_data_asm (0x004BAD9C). */
-/* In the .data of raster_code_section_data_asm (0x004BADA0). */
 
 /* Sample edge block read by the edge kernels through one pointer:
  * x0, y0, x1, y1, a0, b0, a1, b1. It keeps the name of its first word. */

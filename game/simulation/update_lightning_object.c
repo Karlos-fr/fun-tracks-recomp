@@ -31,7 +31,6 @@
 #include "game/ui/pause_menu_overlay.h"
 #include "game/world/transparent_sprite_object_update.h"
 
-/* Defined by game_lifecycle_graphics.c (0x00493CD0). */
 
 /* Origine : 0x00430300 UpdateLightningObject. */
 /*

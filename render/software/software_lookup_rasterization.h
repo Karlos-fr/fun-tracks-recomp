@@ -69,16 +69,10 @@ extern void ft_raster_draw_lookup_span_kernel(
     uint32_t source_coordinate);
 
 
-/** Remis à zéro par ft_render_initialize_lookup_edge_buffers ; aucune routine ne le lit. Origine : 0x0051A9CC. */
 
 /** 1 une fois les trois tampons d'arête alloués. Origine : 0x004BACDC. */
 extern int32_t g_render_lookup_edges_allocated;
 
-/**
- * Tampons d'arête du triangle en cours (FtRasterSampleEdgeBuffer, 700 lignes chacun) : arête du
- * sommet haut au sommet du milieu, arête longue (haut vers bas), arête du milieu au bas.
- * Origine : 0x0051A9D8, 0x0051A9DC, 0x0051A9E0.
- */
 
 
 

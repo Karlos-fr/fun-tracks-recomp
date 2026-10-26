@@ -560,7 +560,6 @@ void ft_app_release_renderer_session_resources(void)
     g_app_additional_shutdown_renderer_handle
 
 /* Car model names, indexed by the participant model number (9 bytes each). */
-/* Defined by game_lifecycle_graphics.c (0x00494A50). */
 
 
 
@@ -659,9 +658,7 @@ double ft_app_compute_frame_delta(void)
 
 /* Definitions retained from the merged owners. Each initialized contribution
  * is compared separately; this does not prove original object placement. */
-/* Defined by game_lifecycle_graphics.c (0x00494968). */
 
-/* Defined by game_lifecycle_graphics.c (0x0049496C). */
 
 /* Origine : 0x0054F948 g_FtObservedAbsoluteData_0054F948. */
 double g_race_car_update_accumulator;
@@ -672,7 +669,6 @@ FtSoftwareRendererResourceHandle *g_app_shutdown_renderer_handles[4];
 /* Origine : 0x00552D84 g_FtAdditionalShutdownRendererHandle. */
 FtSoftwareRendererResourceHandle *g_app_additional_shutdown_renderer_handle;
 
-/* Defined by game_lifecycle_graphics.c (0x00494964). */
 
 /* Origine : 0x0058C8A0 g_FtPreviousScaledFrameClock. */
 double g_app_previous_scaled_frame_clock;
@@ -692,7 +688,6 @@ int32_t g_race_timing_state;
 /* Origine : 0x00563C60 g_FtSimulationThresholdReached. */
 int32_t g_app_simulation_threshold_reached;
 
-/* Defined by game_lifecycle_graphics.c (0x00494970). */
 
 /* Origine : 0x00525E98 g_FtOpaqueZeroFillRegion_00525E98. */
 /** Maillages des quatre roues du fantôme (2 080 octets chacun, à partir de l'octet 8). Bizarrerie

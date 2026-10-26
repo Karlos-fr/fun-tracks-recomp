@@ -36,7 +36,6 @@
 #include "game/ui/pause_menu_overlay.h"
 #include "game/world/transparent_sprite_object_update.h"
 
-/* Defined by game_lifecycle_graphics.c (0x00495970); row 5 is French. */
 
 /* Origine : 0x00418270 UpdateInsertCdLoadingScreen. */
 void ft_app_update_insert_cd_loading_screen(void)
@@ -87,9 +86,7 @@ void ft_app_update_insert_cd_loading_screen(void)
     }
 }
 
-/* Storage remains in finalize_game_initialization.c. */
 
-/* Storage remains in finalize_game_initialization.c. */
 /* Origine : 0x00418450 FinalizeGameInitialization. */
 int32_t ft_app_finalize_game_initialization(void)
 {

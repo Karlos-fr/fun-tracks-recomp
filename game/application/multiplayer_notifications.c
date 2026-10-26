@@ -13,4 +13,3 @@ int32_t g_app_host_restart_notification_age;
 int32_t g_participant_quit_handled[8];
 
 
-/* Defined by game_lifecycle_graphics.c (0x00495BC8). */

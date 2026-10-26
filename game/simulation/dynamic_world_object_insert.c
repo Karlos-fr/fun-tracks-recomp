@@ -5,7 +5,6 @@
 
 
 
-/* Defined by game_lifecycle_graphics.c (0x004986C0). */
 
 
 /* Origine : 0x0054F980 g_FtDynamicWorldObjectDistanceGateValue. */

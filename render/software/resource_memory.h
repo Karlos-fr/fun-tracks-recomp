@@ -34,8 +34,6 @@ typedef struct FtResourceLookupRecord {
 #pragma pack(pop)
 
 extern FtResourceLookupRecord g_render_default_resource_lookup_record;
-/* This declaration order preserves the lookup CMP operands and exact neighbors
- * under MSVC 4.2 /O2. See historical/0045F8E0/summary.json. */
 
 void *ft_render_allocate_memory_if_nonzero(uint32_t size);
 
@@ -154,7 +152,6 @@ typedef struct FtRendererRegistryBucketNode {
 /** Résultat de ft_render_find_renderer_registry_range_insertion : la place libre est en tête. */
 #define FT_RENDER_REGISTRY_LEADING_GAP ((FtRendererRegistryBlock *)-1)
 
-/* Definitions remain in renderer_registry.c and global_data_links.c. */
 /** Nombre de listes du registre, une par nombre de lignes (0 à 256). */
 #define FT_RENDER_REGISTRY_ROW_BUCKETS 257
 /** Listes de blocs du registre, indexées par nombre de lignes. Origine : 0x0051FF58. */
@@ -181,7 +178,6 @@ void ft_render_initialize_packed_angle_sine_table(void);
 
 /* ---- Resource index chains. */
 
-/* Keep the cursor in its existing contiguous data owner. */
 
 void ft_render_reset_resource_index_chain_cursor(void);
 

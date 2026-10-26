@@ -16,6 +16,7 @@ extern void *g_application_instance_handle;
 extern int32_t g_net_active_direct_play_player_count;
 extern int32_t g_net_active_direct_play_player_flags[23];
 extern uint32_t g_net_active_direct_play_player_ids[23];
+/** Noms et capacités des joueurs actifs, en face de g_net_active_direct_play_player_ids. Origine : 0x005102F0. */
 extern FtNetPlayerRecord g_net_active_direct_play_player_records[];
 
 #ifdef __cplusplus

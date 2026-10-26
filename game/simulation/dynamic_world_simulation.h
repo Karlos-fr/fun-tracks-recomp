@@ -64,8 +64,6 @@ typedef struct FtPoint2f {
 
 
 
-/* Deux quadrilatères (x, z) en flottants, comparés par ft_sim_update_collision_object : les quatre
- * coins de la voiture, puis le carré de 60 unités autour de l'objet. */
 
 
 #define FT_UPDATE_COLLISION_OBJECT_OBJECT_STRIDE_29A40 0x98
@@ -100,8 +98,6 @@ typedef struct FtWorldObjectSoundPosition {
 } FtWorldObjectSoundPosition;
 
 
-/* This declaration order preserves the value-first x87 comparison in
- * ft_sim_insert_dynamic_world_object with MSVC 4.2. */
 
 
 enum FtWorldObjectSoundVoicesLayout {
@@ -124,7 +120,6 @@ enum FtWorldObjectSoundVoicesLayout {
 #define FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_FLAG_OFFSET offsetof(FtSimCar, has_finished)
 #define FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_STRIDE sizeof(FtSimCar)
 
-/* update dynamic object emitters views. */
 
 
 typedef struct FtDynamicEmitterRecord {
@@ -153,7 +148,6 @@ typedef struct FtEmitterTransform {
 
 /* FtSimTrackEffectEmitter : simulation/world_object_records.h. */
 
-/* active car effects views. */
 #define FT_ACTIVE_CAR_EFFECTS_ACTIVE_RACE_PARTICIPANT_INDEX g_app_active_race_participant_index
 #define FT_ACTIVE_CAR_EFFECTS_CAR_STATE_BASE g_car_state_base
 #define FT_ACTIVE_CAR_EFFECTS_CAR_STATE ((FtSimCar *)(uintptr_t)FT_ACTIVE_CAR_EFFECTS_CAR_STATE_BASE)
@@ -313,7 +307,6 @@ typedef struct FtSuperPlotBoundsRecordPartial {
     ((FtSuperPlotBoundsRecordPartial *)&g_dynamic_world_object_bounds_storage[0])
 #define FT_SUPER_PLOT_OBJECT_UPDATE_SUPER_PLOT_MOVE_ERROR "FEL VID LI_MOVEOBJECT SUPER PLOT\n"
 
-/* update dynamic world object type3 views. */
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CHEAT_GATE g_keyboard_cheat_toggle_flags[4]
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(i) ((unsigned char *)(uintptr_t)g_car_state_base + (i)*18508)
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_L42ED(p,o) (*(int32_t *)(void *)((unsigned char *)(p)+(o)))
@@ -344,7 +337,6 @@ typedef struct FtSuperPlotBoundsRecordPartial {
 
 
 
-/* flying parts object update exact views. */
 #define FT_FLYING_PARTS_OBJECT_UPDATE_MESH ((FtFlyingPartsMesh *)&((uint8_t *)g_dynamic_world_object_bounds_storage)[0])
 #define FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT (&g_sim_dynamic_effect_request)
 
@@ -594,9 +586,6 @@ extern double __cdecl fmod(double x, double y);
 #define FT_WEATHER_SYSTEM_UPDATE_RESULTS_DROP_ANGLE_RAD g_race_results_panel_angle_rad
 
 /* quantized curve views. */
-/* Lightning mesh of ft_sim_update_lightning_object (0x00493CD0, global_data_links.c).
-   Declared here, in place of a former unused declaration: moving this name
-   elsewhere in the header shifts the codegen of 0042E5A0, 00432BB0, 004307B0. */
 
 /* animated object views. */
 #define FT_ANIMATED_OBJECT_ANIMATED_OBJECT_COUNT \

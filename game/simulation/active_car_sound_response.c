@@ -30,9 +30,7 @@
 #include "game/ui/pause_menu_overlay.h"
 #include "game/world/transparent_sprite_object_update.h"
 
-/* Defined by game_lifecycle_graphics.c (0x004974B0). */
 
-/* Defined by game_lifecycle_graphics.c (0x00498518). */
 
 /**
  * Caméra suivie après l'arrivée : 0 à 2 caméras fixes du circuit (FtSimTrackCamera, index

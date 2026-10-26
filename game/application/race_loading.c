@@ -94,7 +94,6 @@ extern void ft_gfx_render_region_node_chain_to_buffer(
 extern int ft_gfx_present_frame_impl(void);
 
 #define FT_UCHAR_PTR(address) ((unsigned char *)(uintptr_t)(address))
-/* Declaration order preserves MSVC 4.2 width-first products. */
 
 #define FT_TRACK_NAME_TEXTS g_app_track_names_by_language
 #define FT_LOADING_TEXTS g_app_loading_text_by_language
@@ -1198,11 +1197,8 @@ void ft_app_set_selected_track_asset_names(void)
  * reconstruction scaffolding (original .data layout). */
 
 
-/* Defined by game_lifecycle_graphics.c (0x00494AB8). */
 
-/* Defined by game_lifecycle_graphics.c (0x00494AC0). */
 
-/* Defined by game_lifecycle_graphics.c (0x00495398). */
 
 
 /* End of moved data. */

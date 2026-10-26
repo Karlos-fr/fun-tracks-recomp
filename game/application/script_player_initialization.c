@@ -38,7 +38,6 @@
 
 
 
-/* Defined by update_script_player_object_transforms.c (0x00492AE0). */
 /* Origine : 0x004C4C5C g_FtLi00QuarterScratchBuffer. */
 void **g_app_li00_quarter_scratch_buffer;
 /* Origine : 0x004C4C60 g_FtLi01ScratchBuffer. */

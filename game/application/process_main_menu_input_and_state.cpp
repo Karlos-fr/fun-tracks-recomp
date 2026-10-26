@@ -2971,18 +2971,11 @@ FtMenuObjectRecord *ft_app_initialize_track_label_record_banks(void)
 void *memcpy(void *, const void *, unsigned int);
 void *memset(void *, int, unsigned int);
 
-/* Storage owners referenced by address (no original number left in code).
- * MSVC 4.2 allocates registers from the count of names declared before a
- * routine: each new name here is balanced by a removed unused one or by a
- * parameter of FtRaceResultsCompilationContext (see the unit manifest). */
 /* This declaration order restores the menu-gate loads and the secondary-list
  * owner reload under MSVC 4.2 /O2 /G5; all neighboring bodies stay unchanged. */
 
 
 
-/* 0x004BE560 is the frontend decoder time, a double (fld/fstp qword in
- * 0x00402BB0); 0x004BE56C is its frame counter. The double store gives the
- * original scheduling of the framebuffer clear. */
 
 
  /* 00403D10 */
@@ -3378,10 +3371,6 @@ void ft_app_process_keyboard_cheat_codes(void)
 #undef FT_CHEAT_TARGET_RECORD_C
 #undef FT_CHEAT_INDEX_COUNT
 
-/* Menu objects of the language banks 0x00480BD0-0x0048D968 (caption
- * elements, item arrays, value fields, object records and pointer
- * tables), built by ft_app_initialize_track_label_record_banks (0x00404A40), the
- * only code that references them. */
 
 
 /* Menu banks 0x0047EAE0-0x004920EF: this object's initialized data. It lies

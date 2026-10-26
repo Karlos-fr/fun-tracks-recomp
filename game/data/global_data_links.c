@@ -67,7 +67,6 @@ typedef struct FtDebugLogSwitches {
 } FtDebugLogSwitches;
 #endif
 
-/* Defined by world_scene.c (0x0049C9AC). */
 
 
 
@@ -141,22 +140,15 @@ uint32_t g_menu_is_entry_selection_kept;
 
 /* Defined by world_scene.c (0x0049C9A4). */
 
-/* Defined by world_scene.c (0x0049C9B4). */
 
 /* After the keyboard table (0x004BA658, 84 bytes): four zero bytes, then
  * the font module version text; referenced by no code, owner object unknown. */
 
-/* In the .data of the span assembly module (0x004BAD58). */
 
-/* In the .data of the span assembly module (0x004BAD5C). */
 
-/* In the .data of the span assembly module (0x004BAD60). */
 
-/* In the .data of the span assembly module (0x004BAEF4). */
 
-/* In the .data of the span assembly module (0x004BAEF8). */
 
-/* In the .data of the span assembly module (0x004BAEFC). */
 
 /* Origine : 0x004BE730 g_FtDisplayModeIndexByOffset4BE730. */
 uint32_t g_gfx_display_mode_index;

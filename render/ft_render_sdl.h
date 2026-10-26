@@ -12,6 +12,7 @@
 extern "C" {
 #endif
 
+/** Moteur SDL_Renderer (Direct3D 11 sous Windows, choisi par SDL). */
 extern const FtRenderEngine g_render_engine_sdl;
 
 #ifdef __cplusplus

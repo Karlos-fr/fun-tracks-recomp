@@ -35,6 +35,5 @@ enum FtMenuPage {
     FT_MENU_PAGE_COUNT = 25
 };
 
-/* Pages de la langue courante (enregistrements FtMenuObjectRecord), par rang FtMenuPage. */
 
 #endif

@@ -100,9 +100,7 @@ uint8_t *g_render_sample_long_edge;
 /* Origine : 0x0051AA64 g_FtRendererScratchBufferByOffset51AA64. */
 uint8_t *g_render_sample_lower_edge;
 
-/* Defined by software_lookup_rasterization.c (0x004BACDC). */
 
-/* Defined by software_sample_rasterization.c (0x004BACE0). */
 
 /* Origine : 0x0051A9CC g_FtRendererScratchStateByOffset51A9CC. */
 int32_t g_render_lookup_cleared_word;

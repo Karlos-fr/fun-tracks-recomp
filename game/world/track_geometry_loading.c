@@ -575,9 +575,6 @@ void ft_track_find_next_road_node(short entry_index, short side,
 #include <string.h>
 #include "game/base_types.h"
 
-/* Recenter level mesh placements and order the forward/reverse track geometry.
- * Compiler profile: MSVC 4.2 /O2 /G5. Original CU boundary unproven.
- */
 
 #define FT_BYTE_PTR(address) ((unsigned char *)(uintptr_t)(address))
 #define FT_PLACEMENT_BASE ((uint8_t *)g_sim_level_placements)

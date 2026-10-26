@@ -4,8 +4,6 @@
 #include "game/base_types.h"
 #include "render/software/raster/software_rasterizer_buffers.h"
 
-/* Clip rectangle of the software renderer, 16.16 fixed point. */
-/** Octets d'une ligne du tampon d'image du rasteriseur (données du module assembleur). */
 
 /*
  * État du triangle en cours, dans la zone non initialisée des modules assembleur (étiquettes

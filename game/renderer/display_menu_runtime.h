@@ -64,12 +64,10 @@ typedef struct FtLongPairPartial {
 /* Interior fields of the front-end state blocks (evidence aliases). The code
  * addresses them through the block offsets of their owner blocks below. */
 
-/* Front-end sequence state and dependencies. */
 #include "platform/engine/joystick_devices.h"
 
 #include "game/data/absolute_symbols.h"
 
-/* Menu scene, display, sound and shutdown state. */
 #include "platform/engine/graphics.h"
 
 
@@ -81,11 +79,9 @@ extern double cos(double value);
 /* Front-end dependencies re-declared with their parameter names, as the
  * proven build declares them. */
 
-/* Shutdown and scene initialization dependencies. */
 extern void ft_raster_initialize_kernels(uint32_t width, uint32_t height, uint8_t *context);
 extern int abs(int value);
 
 
-/* Interior fields of the menu state blocks (evidence aliases). */
 
 #endif /* FUNTRACKS_DISPLAY_MENU_RUNTIME_H */

@@ -5,4 +5,3 @@
 
 
 
-/* Defined by game_lifecycle_graphics.c (0x004944C0). */

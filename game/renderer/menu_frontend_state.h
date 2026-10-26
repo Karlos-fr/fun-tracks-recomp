@@ -44,14 +44,5 @@ typedef struct FtMenuColorTable {
     uint8_t *allocation;            /**< +0x04, allocation d'origine, libérée à la fermeture. */
 } FtMenuColorTable;
 
-/** Axes des manettes déjà traduits en touche fléchée. Origine : 0x004BE5E0. */
-/** Palette des menus et ressources libérées à la fermeture. Origine : 0x004BE614. */
-/** Réglage de la musique (g_settings_menu.cd_track) déjà appliqué au lecteur de CD ; -99 au
- *  départ pour forcer la première lecture. Origine : 0x004BE62C. */
-/** Images de la séquence des menus affichées depuis l'initialisation. Origine : 0x004BE72C. */
-/** Boutons des manettes déjà traduits en touche. Origine : 0x004BE830. */
-/** Table de couleurs des menus (menu.tab). Origine : 0x004BE86C. */
-/** Image flaggor.pic (drapeaux), 38 796 octets. Origine : 0x004BE8A8. */
-/** Image ign_logo.pic, 9 861 octets. Origine : 0x004BEB48. */
 
 #endif /* FUNTRACKS_RENDERER_MENU_FRONTEND_STATE_H */

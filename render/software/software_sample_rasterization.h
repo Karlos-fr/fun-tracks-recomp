@@ -62,7 +62,6 @@ extern void ft_raster_walk_clipped_blend_edge_kernel(void);
 extern int32_t g_render_sample_edges_allocated;
 
 
-/* These eight words are consumed by the runtime ASM kernels. */
 
 
 

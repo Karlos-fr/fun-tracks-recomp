@@ -68,8 +68,6 @@ extern int32_t g_raster_clip_max_x_fixed;
 extern int32_t g_raster_clip_max_y_fixed;
 extern int32_t g_scene_memory_sample_frame;
 extern FtWorldRendererState *g_world_renderer_state;
-/* Keep the measured order of these existing pool declarations: MSVC 4.2
- * uses it for allocation captures in ft_scene_initialize_world_memory_pools. */
 extern float *g_world_sine_table_base;
 extern float *g_world_sine_table_offset900;
 extern FtRendererBucketNode *g_world_eight_byte_record_pool;

@@ -320,33 +320,21 @@
     } \
 } while (0)
 
-/* Defined by game_lifecycle_graphics.c (0x00495450). */
 
-/* Defined by game_lifecycle_graphics.c (0x00495508). */
 
-/* Defined by game_lifecycle_graphics.c (0x004955C0). */
 
-/* Defined by game_lifecycle_graphics.c (0x00495678). */
 
-/* Defined by game_lifecycle_graphics.c (0x00495788). */
 
-/* Defined by game_lifecycle_graphics.c (0x00495840). */
 
-/* Defined by game_lifecycle_graphics.c (0x00495F50). */
 
-/* Defined by game_lifecycle_graphics.c (0x004961A8). */
 
-/* Defined by game_lifecycle_graphics.c (0x00496400). */
 
 /* Defined by game_lifecycle_graphics.c (0x00496432). */
 
-/* Defined by game_lifecycle_graphics.c (0x00496658). */
 
 /* Defined by game_lifecycle_graphics.c (0x00496676). */
 
-/* Defined by game_lifecycle_graphics.c (0x00496928). */
 
-/* Defined by game_lifecycle_graphics.c (0x00496988). */
 
 /* Defined by game_lifecycle_graphics.c (0x004969AB). */
 
@@ -360,9 +348,7 @@
 
 /* Defined by game_lifecycle_graphics.c (0x00496A5A). */
 
-/* Defined by game_lifecycle_graphics.c (0x00496F48). */
 
-/* Defined by game_lifecycle_graphics.c (0x00497038). */
 
 /* Defined by game_lifecycle_graphics.c (0x0049705B). */
 

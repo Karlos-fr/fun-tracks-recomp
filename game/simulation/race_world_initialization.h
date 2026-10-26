@@ -90,6 +90,7 @@ enum FtSimSkidMarkPoolLayout {
 extern int abs(int value);
 extern int32_t g_sim_first_car_start_position[3];
 
+/** Composantes du genre de chaque objet de placement. */
 extern FtWorldObjectComponents *g_world_object_component_table;
 
 #endif

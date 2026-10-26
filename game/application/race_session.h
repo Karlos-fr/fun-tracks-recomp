@@ -48,8 +48,6 @@ void ft_app_release_renderer_session_resources(void);
 
 
 
-/* Keep this order with g_sim_active_car_count for the elimination loop CMP. */
-/* MSVC 4.2 uses this declaration order for the ghost-save comparison. */
 extern int32_t g_race_frame_counter;
 extern int32_t g_race_timing_state;
 extern int32_t g_app_simulation_threshold_reached;
@@ -215,13 +213,25 @@ void ft_app_update_race_cars(double delta);
 extern double g_race_car_update_accumulator;
 /** Recomp (étape 8.3) : polices des cases 17 à 28 de g_race_resource_handles. */
 extern FtRaceFontHandles g_race_font_handles;
+/** Éclair de l'orage visible (1 pendant le flash). */
 extern int32_t g_race_is_lightning_flash;
+/** Question oui/non affichée en course (rejouer, quitter) : les touches y répondent. */
 extern int32_t g_race_is_prompt_active;
+/** Demi-pas en cours de la mise à jour des voitures (0 ou 1, alterné à chaque demi-pas). */
 extern int32_t g_race_is_second_half_step;
+/** Pas des ressources du tableau de bord (123, 227 ou 256 selon la configuration de rendu). */
 extern int32_t g_race_panel_resource_pitch;
+/** Ressources du moteur de rendu de la course : sprites du tableau de bord et icônes (indices
+ *  fixés par ft_app_apply_race_renderer_resource_set). Les cases 17 à 28 de l'original gardaient les
+ *  polices : elles sont dans g_race_font_handles. */
 extern FtSoftwareRendererResourceHandle *g_race_resource_handles[134];
+/** Configuration passée à ft_audio_initialize_sound_system au chargement des sons de course
+ *  (0x0041F9A0) : 10, g_race_sound_mixer_second_word et g_race_sound_mixer_scale_row_count.
+ *  Définie avec la session de course (race_session.c). */
 extern FtAudioSystemConfig g_race_sound_initialization_config;
+/** Largeur d'une vue en course à deux joueurs (pixels), fixée à la configuration des vues. */
 extern int32_t g_race_split_view_width;
+/** Copie de la course : relue depuis fun_win.btz au départ de chaque course. Origine : 0x005C2170. */
 extern FtSettings g_settings_race;
 
 #endif

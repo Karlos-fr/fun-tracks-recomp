@@ -15,6 +15,7 @@ extern "C" {
 extern int32_t g_ghost_body_mesh_vertex_count[2000];
 extern FtAnimatedObjectTransform *g_ghost_object_transforms;
 extern int32_t g_ghost_playback_car_index;
+/** Maillages des roues (quatre par modèle). */
 extern FtWorldMesh *g_ghost_wheel_mesh_table_anchor[44];
 
 #ifdef __cplusplus
