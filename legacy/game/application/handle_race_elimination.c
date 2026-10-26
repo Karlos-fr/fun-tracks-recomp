@@ -71,15 +71,15 @@ void ft_app_handle_race_elimination(void)
              car->weather_values[0]);
 
     car->is_recovering_fall = 1;
-    g_sim_dynamic_effect_request[0] = 3;
-    g_sim_dynamic_effect_request[1] = (int32_t)(car->rear_axle_x * 1024.0);
-    g_sim_dynamic_effect_request[2] = (int32_t)(car->position_y * 1024.0);
-    g_sim_dynamic_effect_request[3] = (int32_t)(car->rear_axle_z * 1024.0);
-    g_sim_dynamic_effect_request[4] = selected_index;
-    g_sim_dynamic_effect_request[5] = 0;
-    g_sim_dynamic_effect_request[6] = 0x50;
-    g_sim_dynamic_effect_request[7] = 1;
-    ft_sim_insert_dynamic_world_object(g_sim_dynamic_effect_request);
+    g_sim_dynamic_effect_request.words[0] = 3;
+    g_sim_dynamic_effect_request.words[1] = (int32_t)(car->rear_axle_x * 1024.0);
+    g_sim_dynamic_effect_request.words[2] = (int32_t)(car->position_y * 1024.0);
+    g_sim_dynamic_effect_request.words[3] = (int32_t)(car->rear_axle_z * 1024.0);
+    g_sim_dynamic_effect_request.words[4] = selected_index;
+    g_sim_dynamic_effect_request.words[5] = 0;
+    g_sim_dynamic_effect_request.words[6] = 0x50;
+    g_sim_dynamic_effect_request.words[7] = 1;
+    ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
 
     car->weather_values[0] = 1.0;
     /* Bizarrerie d'origine : le son de l'explosion est placé sur la première voiture, pas sur

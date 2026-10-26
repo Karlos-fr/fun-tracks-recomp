@@ -46,7 +46,6 @@ void ft_app_update_race_cars(double delta)
     unsigned char *other_car;
     double rear_x;
     int32_t participant_type;
-    unsigned char *renderer;
     int32_t car_index;
     int32_t other_car_offset;
     int32_t participant_offset;
@@ -255,29 +254,19 @@ void ft_app_update_race_cars(double delta)
                     } else {
                         g_render_world_object_filter = 0;
                     }
-                    renderer = g_world_renderer_state;
-                    FT_L(renderer, 0x38) = 0;
+                    /* Vue de la voiture : 500 au-dessus d'elle, angle de 85 degrés, sans roulis. */
                     car = FT_CAR_BASE + car_offset;
-                    renderer = g_world_renderer_state;
-                    FT_L(renderer, 4) = FT_L(car, 4);
-                    FT_L(renderer, 0) = FT_L(car, 0);
-                    car = FT_CAR_BASE + car_offset;
-                    renderer = g_world_renderer_state;
-                    FT_D(renderer, 8) = FT_D(car, 8) + 500.0;
-                    renderer = g_world_renderer_state;
-                    car = FT_CAR_BASE + car_offset;
-                    FT_L(renderer, 0x14) = FT_L(car, 0x14);
-                    FT_L(renderer, 0x10) = FT_L(car, 0x10);
-                    renderer = g_world_renderer_state;
-                    FT_D(renderer, 0x18) = 850.0;
-                    renderer = g_world_renderer_state;
-                    FT_D(renderer, 0x20) = 0.0;
-                    renderer = g_world_renderer_state;
-                    FT_D(renderer, 0x28) = 0.0;
-                    FT_L(g_world_renderer_state, 0x7c) = 0;
-                    FT_L(g_world_renderer_state, 0x80) = FT_L(((unsigned char *)(uintptr_t)g_sim_car_camera_base), auxiliary_offset + 0x58);
-                    FT_L(g_world_renderer_state, 0x84) = FT_L(((unsigned char *)(uintptr_t)g_sim_car_camera_base), auxiliary_offset + 0x5c);
-                    FT_L(g_world_renderer_state, 0x88) = (int32_t)FT_D(((unsigned char *)(uintptr_t)g_sim_car_camera_base), auxiliary_offset + 0x60);
+                    g_world_renderer_state->stage_enabled[FT_WORLD_STAGE_ORIENTATION] = 0;
+                    g_world_renderer_state->position[0] = FT_D(car, 0);
+                    g_world_renderer_state->position[1] = FT_D(car, 8) + 500.0;
+                    g_world_renderer_state->position[2] = FT_D(car, 0x10);
+                    g_world_renderer_state->angles[0] = 850.0;
+                    g_world_renderer_state->angles[1] = 0.0;
+                    g_world_renderer_state->angles[2] = 0.0;
+                    g_world_renderer_state->roll = 0;
+                    g_world_renderer_state->scaled_width = FT_L(((unsigned char *)(uintptr_t)g_sim_car_camera_base), auxiliary_offset + 0x58);
+                    g_world_renderer_state->scaled_height = FT_L(((unsigned char *)(uintptr_t)g_sim_car_camera_base), auxiliary_offset + 0x5c);
+                    g_world_renderer_state->combined_dimension_scale = (int32_t)FT_D(((unsigned char *)(uintptr_t)g_sim_car_camera_base), auxiliary_offset + 0x60);
                     ft_scene_collect_nearby_world_spatial_objects();
                     car = FT_CAR_BASE + car_offset;
                     if (fabs(FT_D(car, 0) - FT_D(car, 0x4834)) > 150.0 ||

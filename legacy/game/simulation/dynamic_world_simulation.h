@@ -1,6 +1,7 @@
 #ifndef FUNTRACKS_DYNAMIC_WORLD_SIMULATION_H
 #define FUNTRACKS_DYNAMIC_WORLD_SIMULATION_H
 #include "simulation/world_object_records.h"
+#include "simulation/dynamic_world_object.h"
 #include "simulation/emit_car_dynamic_particle_effects.h"
 #include "renderer/race_render_runtime.h"
 #include "simulation/update_car_and_wheel_objects.h"
@@ -95,7 +96,7 @@ extern FtAnimatedObjectTransform *g_sim_level_object_transforms;
 /* Deux quadrilatères (x, z) en flottants, comparés par ft_sim_update_collision_object : les quatre
  * coins de la voiture, puis le carré de 60 unités autour de l'objet. */
 extern float g_sim_collision_overlap_quads[16];
-extern int32_t g_sim_dynamic_effect_request[25];
+extern FtDynamicWorldObject g_sim_dynamic_effect_request;
 
 
 #define FT_UPDATE_COLLISION_OBJECT_OBJECT_STRIDE_29A40 0x98
@@ -229,12 +230,6 @@ enum FtSimSpriteSlotStrides {
     FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_DYNAMIC_WORLD_BOUNDS_STRIDE = 0x320
 };
 #pragma pack(push, 4)
-typedef struct FtTransparentSpriteAnimationFrame {
-    int32_t value_00;
-    int32_t value_04;
-    int32_t value_08;
-    int32_t value_0c;
-} FtTransparentSpriteAnimationFrame;
 
 
 typedef struct FtDynamicWorldOwnerSlotPartial {
@@ -306,33 +301,8 @@ enum FtSimSpriteAltSlotStrides {
     FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_DYNAMIC_WORLD_BOUNDS_STRIDE = 0x320
 };
 #pragma pack(push, 4)
-typedef struct FtTransparentSpriteObjectTransparentSpriteAnimationFrame {
-    int32_t value_00;
-    int32_t value_04;
-    int32_t value_08;
-    int32_t value_0c;
-} FtTransparentSpriteObjectTransparentSpriteAnimationFrame;
 
 
-typedef struct FtTransparentSpriteMoveStateAlt {
-    int32_t type_00;
-    int32_t position_x_04;
-    int32_t position_y_08;
-    int32_t position_z_0c;
-    int32_t velocity_x_10;
-    int32_t velocity_y_14;
-    int32_t velocity_z_18;
-    int32_t horizontal_damping_1c;
-    int32_t vertical_acceleration_20;
-    int32_t mesh_field_24;
-    int32_t animation_position_28;
-    int32_t animation_step_2c;
-    int32_t width_scale_30;
-    int32_t height_scale_34;
-    FtAddress32 animation_frames_38;
-    int32_t age_3c;
-    int32_t lifetime_40;
-} FtTransparentSpriteMoveStateAlt;
 
 
 typedef struct FtTransparentSpriteObjectDynamicWorldOwnerSlotPartial {
@@ -372,22 +342,6 @@ enum FtPlotObjectLayout {
     FT_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_BOUNDS_STRIDE = 0x320
 };
 #pragma pack(push, 4)
-typedef struct FtPlotMoveState {
-    int32_t type_00;
-    int32_t position_x_04;
-    int32_t position_y_08;
-    int32_t position_z_0c;
-    int32_t velocity_x_10;
-    int32_t velocity_y_14;
-    int32_t velocity_z_18;
-    int32_t horizontal_damping_1c;
-    int32_t vertical_acceleration_20;
-    int32_t angle_24;
-    int32_t angular_velocity_28;
-    int32_t shape_variant_2c;
-    int32_t age_30;
-    int32_t lifetime_34;
-} FtPlotMoveState;
 
 
 typedef struct FtPlotObjectDynamicWorldOwnerSlotPartial {
@@ -428,28 +382,6 @@ enum FtSuperPlotObjectLayout {
     FT_SUPER_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_BOUNDS_STRIDE = 0x320
 };
 #pragma pack(push, 4)
-typedef struct FtSuperPlotMoveState {
-    int32_t type_00;
-    int32_t position_x_04;
-    int32_t position_y_08;
-    int32_t position_z_0c;
-    int32_t velocity_x_10;
-    int32_t velocity_y_14;
-    int32_t velocity_z_18;
-    int32_t horizontal_damping_1c;
-    int32_t vertical_acceleration_20;
-    int32_t angle_24;
-    int32_t angular_velocity_28;
-    int32_t shape_variant_2c;
-    int32_t orientation_x_30;
-    int32_t orientation_y_34;
-    int32_t orientation_z_38;
-    int32_t orientation_velocity_x_3c;
-    int32_t orientation_velocity_y_40;
-    int32_t orientation_velocity_z_44;
-    int32_t age_48;
-    int32_t lifetime_4c;
-} FtSuperPlotMoveState;
 
 
 typedef struct FtSuperPlotObjectDynamicWorldOwnerSlotPartial {
@@ -513,9 +445,6 @@ extern FtAddress32 g_level_mesh_data;
 #pragma pack(push, 4)
 typedef union FtType3DoubleWords { double value; int32_t words[2]; } FtType3DoubleWords;
 
-typedef struct FtType3WorldObjectPartial {
-    int32_t type, x, y, z, car_index, phase, lifetime, flag;
-} FtType3WorldObjectPartial;
 
 #pragma pack(pop)
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_OWNER_GROUP (*(FtAddress32 *)(void *)&g_race_car_wheel_transforms)
@@ -527,7 +456,6 @@ typedef struct FtType3WorldObjectPartial {
 
 
 
-typedef char FtType3StateProof[(sizeof(FtType3WorldObjectPartial)==32)?1:-1];
 
 
 
@@ -555,7 +483,7 @@ typedef char FtType3StateProof[(sizeof(FtType3WorldObjectPartial)==32)?1:-1];
 extern uint8_t g_app_flying_parts_flame_frames[];
 #define FT_FLYING_PARTS_OBJECT_UPDATE_MESH ((FtFlyingPartsMesh *)&((uint8_t *)g_dynamic_world_object_bounds_storage)[0])
 #define FT_FLYING_PARTS_OBJECT_UPDATE_OWNER ((FtFlyingPartsOwner *)(uintptr_t)g_sim_dynamic_world_owner_slots)
-#define FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT ((int32_t *)g_sim_dynamic_effect_request)
+#define FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT (&g_sim_dynamic_effect_request)
 
 /* dynamic world object update views. */
 
@@ -575,12 +503,12 @@ extern void ft_app_update_timed_message_slot_lifetimes(void);
 extern int32_t g_track_world_frame_intervals[7];
 extern int32_t g_sim_remaining_participant_count;
 extern float g_dynamic_world_frame_accumulator;
-extern uint8_t g_dynamic_world_objects[20000];
+extern FtDynamicWorldObject g_dynamic_world_objects[200];
 extern double g_race_start_countdown_time;
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_OBJECTS \
-    ((FtDynamicWorldObject *)&g_dynamic_world_objects[0])
+    (&g_dynamic_world_objects[0])
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_OBJECTS_END \
-    ((FtDynamicWorldObject *)&g_dynamic_world_objects[20000])
+    (&g_dynamic_world_objects[200])
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_TRACK_WORLD_FRAME_INTERVALS g_track_world_frame_intervals
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_REMAINING_RACE_PARTICIPANTS \
     g_sim_remaining_participant_count
@@ -597,15 +525,6 @@ extern double g_race_start_countdown_time;
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_CAR_STATES \
     ((FtSimCar *)(uintptr_t)g_car_state_base)
 #pragma pack(push, 4)
-typedef struct FtLightningObjectPartial {
-    int32_t unread_00;            /* Jamais lu par la mise à jour de l'éclair. */
-    int32_t position_x_04;
-    int32_t position_y_08;
-    int32_t position_z_0c;
-    int32_t unread_10;            /* Jamais lu par la mise à jour de l'éclair. */
-    int32_t current_step_14;
-    int32_t step_limit_18;
-} FtLightningObjectPartial;
 
 
 typedef struct FtLightningRuntimeRecordPartial {
@@ -626,7 +545,7 @@ extern uint8_t *g_level_color_file_buffer;
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_RUNTIME_RECORD(index_) \
     ((FtLightningRuntimeRecordPartial *)(uintptr_t) \
         (((uint8_t *)g_sim_dynamic_world_owner_slots) + ((index_) << 5)))
-#define FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND ((int32_t *)g_sim_dynamic_effect_request)
+#define FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND (&g_sim_dynamic_effect_request)
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COARSE_COORDINATE(coordinate_) ((coordinate_) / 1024)
 
 /* update dynamic world object type7 views. */
@@ -634,9 +553,6 @@ extern uint8_t *g_level_color_file_buffer;
 #pragma pack(push, 4)
 typedef union FtType7DoubleWords { double value; int32_t words[2]; } FtType7DoubleWords;
 
-typedef struct FtType7WorldObjectPartial {
-    int32_t type, x, y, z, car_index, phase, lifetime;
-} FtType7WorldObjectPartial;
 
 #pragma pack(pop)
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_GROUP (*(FtAddress32 *)(void *)&g_race_car_wheel_transforms)
@@ -648,7 +564,6 @@ typedef struct FtType7WorldObjectPartial {
 
 
 
-typedef char FtType7StateProof[(sizeof(FtType7WorldObjectPartial)==28)?1:-1];
 
 
 
@@ -679,38 +594,8 @@ enum FtDeferredDynamicWorldObjectLayout {
     FT_DEFERRED_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_BOUNDS_STRIDE = 0x320
 };
 #pragma pack(push, 4)
-typedef struct FtAnimatedMeshFrame {
-    int32_t value_00;
-    int32_t value_04;
-    int32_t value_08;
-    int32_t value_0c;
-} FtAnimatedMeshFrame;
 
 
-typedef struct FtDynamicMeshMoveState {
-    int32_t type_00;
-    int32_t vertex_0_x_04;
-    int32_t vertex_0_y_08;
-    int32_t vertex_0_z_0c;
-    int32_t vertex_1_x_10;
-    int32_t vertex_1_y_14;
-    int32_t vertex_1_z_18;
-    int32_t vertex_2_x_1c;
-    int32_t vertex_2_y_20;
-    int32_t vertex_2_z_24;
-    int32_t vertex_3_x_28;
-    int32_t vertex_3_y_2c;
-    int32_t vertex_3_z_30;
-    FtAddress32 animation_frames_34;
-    int32_t mesh_field_38;
-    int32_t position_x_3c;
-    int32_t position_y_40;
-    int32_t position_z_44;
-    int32_t animation_position_48;
-    int32_t animation_step_4c;
-    int32_t age_50;
-    int32_t lifetime_54;
-} FtDynamicMeshMoveState;
 
 
 typedef struct FtDynamicMeshBoundsPartial {
@@ -763,9 +648,6 @@ typedef struct FtDynamicMeshBoundsPartial {
 #pragma pack(push, 4)
 typedef union FtType10DoubleWords { double value; int32_t words[2]; } FtType10DoubleWords;
 
-typedef struct FtType10WorldObjectPartial {
-    int32_t type, x, y, z, car_index, phase, lifetime;
-} FtType10WorldObjectPartial;
 
 #pragma pack(pop)
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_OWNER_GROUP (*(FtAddress32 *)(void *)&g_race_car_wheel_transforms)
@@ -776,7 +658,6 @@ typedef struct FtType10WorldObjectPartial {
 
 
 
-typedef char FtType10StateProof[(sizeof(FtType10WorldObjectPartial)==28)?1:-1];
 
 
 
@@ -835,7 +716,7 @@ typedef struct FtPos3d { double x; double y; double z; } FtPos3d;
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_DISTANCE_TABLE \
     ((int32_t *)(uintptr_t)(g_sim_car_mesh_point_table))
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_PARTICIPANT_TABLE ((int32_t *)(uint32_t)g_race_participant_base)
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_COMMAND g_sim_dynamic_effect_request
+#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_COMMAND (&g_sim_dynamic_effect_request)
 
 /* active car surface effect views. */
 #pragma pack(push, 4)
@@ -848,7 +729,7 @@ typedef struct FtPos3d { double x; double y; double z; } FtPos3d;
 #define FT_ACTIVE_CAR_SURFACE_EFFECT_CAR_STATES ((FtSimCar *)(uintptr_t)g_car_state_base)
 #define FT_ACTIVE_CAR_SURFACE_EFFECT_RANDOM_RANGE 150.0
 #define FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_RESOURCE ((FtAddress32)(uintptr_t)&g_sim_car_surface_effect_frames)
-#define FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND ((FtSimSpriteParticle *)&((int32_t *)g_sim_dynamic_effect_request)[0])
+#define FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND (&g_sim_dynamic_effect_request.sprite)
 
 /* dynamic world object insert views. */
 
@@ -861,7 +742,7 @@ enum FtSimDynamicWorldInsertConstants {
 extern double g_dynamic_world_object_distance_gate_value;
 extern int32_t g_dynamic_world_object_type_priority[20];
 extern int32_t g_dynamic_world_object_distance_gate_flag;
-#define FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECTS ((FtDynamicWorldObject *)((unsigned char *)g_dynamic_world_objects))
+#define FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECTS g_dynamic_world_objects
 #define FT_DYNAMIC_WORLD_OBJECT_INSERT_CAR_STATE_BYTES ((unsigned char *)(uintptr_t)g_car_state_base)
 #define FT_DYNAMIC_WORLD_OBJECT_INSERT_OBSERVED_CAR_INDEX g_app_observed_car_index
 #define FT_DYNAMIC_WORLD_OBJECT_INSERT_RACE_MODE g_race_is_two_players
@@ -918,7 +799,7 @@ extern uint8_t g_sim_weather_sound_handles[8];
 #define FT_WEATHER_OBJECT_UPDATE_WEATHER_PHASE (g_sim_weather_phase)
 #define FT_WEATHER_OBJECT_UPDATE_PHASE_LIMIT g_ghost_frame_time
 #define FT_WEATHER_OBJECT_UPDATE_OWNER_BASE g_sim_weather_spatial_owners
-#define FT_WEATHER_OBJECT_UPDATE_EFFECT ((int *)g_sim_dynamic_effect_request)
+#define FT_WEATHER_OBJECT_UPDATE_EFFECT (&g_sim_dynamic_effect_request)
 
 /* weather system update views. */
 
@@ -991,7 +872,7 @@ void ft_sim_update_dynamic_object_emitters(void);
 void ft_sim_update_track_effect_emitters(void);
 void ft_sim_process_active_car_effects_if_unblocked(void);
 void ft_sim_process_active_car_effect_set0(void);
-void ft_sim_update_transparent_sprite_object(void *object_record, int32_t object_index);
+void ft_sim_update_transparent_sprite_object(FtSimSpriteParticle *object_record, int32_t object_index);
 void ft_sim_update_transparent_sprite_object_alt(
     FtTransparentSpriteMoveStateAlt *state,
     int32_t object_index);
@@ -999,21 +880,21 @@ void ft_sim_update_plot_object(FtPlotMoveState *state, int32_t object_index);
 void ft_sim_update_super_plot_object(
     FtSuperPlotMoveState *state,
     int32_t object_index);
-void ft_sim_update_dynamic_world_object_type3(void *object_record, int32_t object_index);
+void ft_sim_update_dynamic_world_object_type3(FtType3WorldObjectPartial *object_record, int32_t object_index);
 void ft_sim_update_flying_parts_object(FtFlyingPartsMoveState *state,int32_t object_index);
-void ft_sim_update_lightning_object(void *object_arg, int32_t index);
+void ft_sim_update_lightning_object(FtLightningObjectPartial *object_arg, int32_t index);
 void ft_sim_update_dynamic_world_objects(void);
-void ft_sim_update_dynamic_world_object_type7(void *object_record, int32_t object_index);
+void ft_sim_update_dynamic_world_object_type7(FtType7WorldObjectPartial *object_record, int32_t object_index);
 void ft_sim_update_dynamic_world_object_spatial_state(
     FtDynamicMeshMoveState *state,
     int32_t object_index);
-void ft_sim_update_dynamic_world_object_type10(void *object_record, int32_t object_index);
+void ft_sim_update_dynamic_world_object_type10(FtType10WorldObjectPartial *object_record, int32_t object_index);
 void __cdecl ft_sim_update_transient_car_spatial_object(uint8_t *state, int32_t slot);
 void ft_sim_spawn_weather_dynamic_objects(void);
 void ft_sim_process_active_car_effect_set1(void);
 void ft_sim_process_active_car_effect_set2(void);
 void ft_sim_process_active_car_effect_set3(void);
-int32_t ft_sim_insert_dynamic_world_object(const int32_t *record);
+int32_t ft_sim_insert_dynamic_world_object(const FtDynamicWorldObject *record);
 void ft_sim_update_weather_object(void);
 void ft_sim_update_weather_system(void);
 double ft_sim_evaluate_quantized_curve(double value);

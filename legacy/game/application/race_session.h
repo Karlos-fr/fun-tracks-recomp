@@ -2,6 +2,7 @@
 #define FUNTRACKS_RACE_SESSION_H
 
 #include "base_types.h"
+#include "simulation/dynamic_world_object.h"
 #include "world/world.h"
 #include "renderer/sprite_descriptor.h"
 #include "simulation/track_collision_geometry.h"
@@ -279,7 +280,7 @@ extern void ft_app_record_active_car_ghost_frame(void);
 
 extern int32_t g_app_observed_car_switch_delay;
 
-extern int32_t g_sim_dynamic_effect_request[25];
+extern FtDynamicWorldObject g_sim_dynamic_effect_request;
 
 
 

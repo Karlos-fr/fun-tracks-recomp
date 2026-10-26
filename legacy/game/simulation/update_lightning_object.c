@@ -17,7 +17,7 @@ extern char g_sim_lightning_mesh[2032];
  *   index: runtime object slot, stride 0x20 in the owner table.
  * Returns: nothing.
  */
-void ft_sim_update_lightning_object(void *object_arg, int32_t index)
+void ft_sim_update_lightning_object(FtLightningObjectPartial *object_arg, int32_t index)
 {
     FtLightningObjectPartial *object;
     FtLightningRuntimeRecordPartial *runtime_record;
@@ -46,28 +46,28 @@ void ft_sim_update_lightning_object(void *object_arg, int32_t index)
 
         burst_count = 8;
         do {
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[1] = coordinate_x;
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[2] = coordinate_y;
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[0] = 2;
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[3] = coordinate_z;
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[4] = (int32_t)
+            g_sim_dynamic_effect_request.words[1] = coordinate_x;
+            g_sim_dynamic_effect_request.words[2] = coordinate_y;
+            g_sim_dynamic_effect_request.words[0] = 2;
+            g_sim_dynamic_effect_request.words[3] = coordinate_z;
+            g_sim_dynamic_effect_request.words[4] = (int32_t)
                 ((ft_math_draw_random_unit() * 4.0 -
                   4.0) * 1024.0);
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[5] = (int32_t)
+            g_sim_dynamic_effect_request.words[5] = (int32_t)
                 ((ft_math_draw_random_unit() * 3.0 +
                   3.0) * 1024.0);
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[6] = (int32_t)
+            g_sim_dynamic_effect_request.words[6] = (int32_t)
                 ((ft_math_draw_random_unit() * 4.0 -
                   4.0) * 1024.0);
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[7] = 0x3E1;
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[8] = -153;
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[9] = (int32_t)
+            g_sim_dynamic_effect_request.words[7] = 0x3E1;
+            g_sim_dynamic_effect_request.words[8] = -153;
+            g_sim_dynamic_effect_request.words[9] = (int32_t)
                 ((ft_math_draw_random_unit() * (-5.0) +
                   15.0) * 1024.0);
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[10] = -614;
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[11] = 1;
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[12] = 0;
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[13] = 15;
+            g_sim_dynamic_effect_request.words[10] = -614;
+            g_sim_dynamic_effect_request.words[11] = 1;
+            g_sim_dynamic_effect_request.words[12] = 0;
+            g_sim_dynamic_effect_request.words[13] = 15;
             ft_sim_insert_dynamic_world_object(FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND);
             --burst_count;
         } while (burst_count != 0);
@@ -75,32 +75,31 @@ void ft_sim_update_lightning_object(void *object_arg, int32_t index)
         fixed_count = 4;
         zero_value = 0;
         do {
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[1] = coordinate_x;
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[2] = coordinate_y;
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[3] = coordinate_z;
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[4] = zero_value;
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[0] = 1;
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[5] = (int32_t)
+            g_sim_dynamic_effect_request.sprite.position_x = coordinate_x;
+            g_sim_dynamic_effect_request.sprite.position_y = coordinate_y;
+            g_sim_dynamic_effect_request.sprite.position_z = coordinate_z;
+            g_sim_dynamic_effect_request.sprite.velocity_x = zero_value;
+            g_sim_dynamic_effect_request.sprite.type = 1;
+            g_sim_dynamic_effect_request.sprite.velocity_y = (int32_t)
                 ((ft_math_draw_random_unit() * 3.0 +
                   1.0) * 1024.0);
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[6] = zero_value;
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[8] = zero_value;
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[10] = zero_value;
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[15] = zero_value;
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[16] = zero_value;
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[17] = zero_value;
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[18] = zero_value;
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[19] = zero_value;
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[20] = zero_value;
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[21] = zero_value;
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[7] = 1024;
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[9] = 5;
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[11] = 153;
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[12] = 0x19000;
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[13] = 0x1000;
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[14] = (int32_t)(uintptr_t)
-                g_app_flying_parts_smoke_frames;
-            FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND[22] = 50;
+            g_sim_dynamic_effect_request.sprite.velocity_z = zero_value;
+            g_sim_dynamic_effect_request.sprite.vertical_acceleration = zero_value;
+            g_sim_dynamic_effect_request.sprite.animation_position = zero_value;
+            g_sim_dynamic_effect_request.sprite.vertex_x = zero_value;
+            g_sim_dynamic_effect_request.sprite.vertex_y = zero_value;
+            g_sim_dynamic_effect_request.sprite.vertex_z = zero_value;
+            g_sim_dynamic_effect_request.sprite.angle_x = zero_value;
+            g_sim_dynamic_effect_request.sprite.angle_y = zero_value;
+            g_sim_dynamic_effect_request.sprite.angle_z = zero_value;
+            g_sim_dynamic_effect_request.sprite.age = zero_value;
+            g_sim_dynamic_effect_request.sprite.horizontal_damping = 1024;
+            g_sim_dynamic_effect_request.sprite.resource_index = 5;
+            g_sim_dynamic_effect_request.sprite.animation_step = 153;
+            g_sim_dynamic_effect_request.sprite.size = 0x19000;
+            g_sim_dynamic_effect_request.sprite.size_step = 0x1000;
+            g_sim_dynamic_effect_request.sprite.animation_frames = (const FtTransparentSpriteAnimationFrame *)(const void *)g_app_flying_parts_smoke_frames;
+            g_sim_dynamic_effect_request.sprite.lifetime = 50;
             ft_sim_insert_dynamic_world_object(FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND);
             --fixed_count;
         } while (fixed_count != 0);

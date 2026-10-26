@@ -85,7 +85,7 @@ extern double g_car_motion_slot_weights[30];
 extern double g_sim_player_car_friction_table[44];
 extern int32_t g_sim_vehicle_setup_lookup_table[11];
 extern int32_t g_sim_opponent_configuration_index;
-extern int32_t g_sim_dynamic_effect_request[25];
+extern FtDynamicWorldObject g_sim_dynamic_effect_request;
 extern int32_t g_sim_bump_sound_cooldown;
 extern int32_t g_sim_active_car_count;
 
@@ -404,9 +404,9 @@ extern uint32_t g_sim_car_mesh_buffers[22000];
 
 #define FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_PARTICIPANT_WORDS ((int32_t *)(uintptr_t)g_race_participant_base)
 
-#define FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_EFFECT_COMMAND ((FtSimSpriteParticle *)&g_sim_dynamic_effect_request[0])
+#define FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_EFFECT_COMMAND (&g_sim_dynamic_effect_request.sprite)
 
-#define FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_EFFECT_TYPE_WORD g_sim_dynamic_effect_request[0]
+#define FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_EFFECT_TYPE_WORD g_sim_dynamic_effect_request.type
 
 #define FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_EFFECT_RESOURCE \
     ((FtAddress32)(uintptr_t)&g_app_active_car_particle_resource_grid[0])
@@ -423,7 +423,7 @@ extern uint32_t g_sim_car_mesh_buffers[22000];
 
 #define FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_STATE_BASE ((FtSimCar *)(uintptr_t)g_car_state_base)
 
-#define FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND ((FtSimSpriteParticle *)(void *)&g_sim_dynamic_effect_request[0])
+#define FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND (&g_sim_dynamic_effect_request.sprite)
 
 #define FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_RESOURCE ((FtAddress32)(uintptr_t)&g_app_flying_parts_smoke_frames[0])
 

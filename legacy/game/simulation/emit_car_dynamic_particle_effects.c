@@ -33,7 +33,7 @@ void ft_sim_emit_car_dynamic_particle_effects(int32_t car_index)
     car_offset = car_index * 0x484C;
     count = 2;
     do {
-        command = (FtSimSpriteParticle *)g_sim_dynamic_effect_request;
+        command = &g_sim_dynamic_effect_request.sprite;
         command->type = 1;
         car = (FtSimCar *)((uint8_t *)g_car_state_base + car_offset);
         command->position_x = (int32_t)(car->position_x * 1024.0);
@@ -67,7 +67,7 @@ void ft_sim_emit_car_dynamic_particle_effects(int32_t car_index)
         command->vertex_x = (int32_t)(value + car->body_min_x);
         command->vertex_y = 0;
         converted = (int32_t)((double)ft_math_draw_random_unit() * 30.0 - 15.0);
-        ((FtSimSpriteParticle *)g_sim_dynamic_effect_request)->vertex_z = converted;
+        (&g_sim_dynamic_effect_request.sprite)->vertex_z = converted;
         car = (FtSimCar *)((uint8_t *)g_car_state_base + car_offset);
         command->angle_x = (int32_t)(car->roll_rad * 572.957795130822);
         command->angle_y = (int32_t)(car->heading_rad * 572.957795130822);
@@ -79,7 +79,7 @@ void ft_sim_emit_car_dynamic_particle_effects(int32_t car_index)
     } while (count != 0);
 
     if ((int32_t)((double)ft_math_draw_random_unit() * 2.0) == 0) {
-        command = (FtSimSpriteParticle *)g_sim_dynamic_effect_request;
+        command = &g_sim_dynamic_effect_request.sprite;
         command->type = 1;
         car = (FtSimCar *)((uint8_t *)g_car_state_base + car_offset);
         command->position_x = (int32_t)(car->position_x * 1024.0);
@@ -100,11 +100,11 @@ void ft_sim_emit_car_dynamic_particle_effects(int32_t car_index)
         command->velocity_z = (int32_t)value;
 
         command->horizontal_damping = 0x400;
-        ((FtSimSpriteParticle *)g_sim_dynamic_effect_request)->resource_index = 5;
-        ((FtSimSpriteParticle *)g_sim_dynamic_effect_request)->animation_step = 0x133;
-        ((FtSimSpriteParticle *)g_sim_dynamic_effect_request)->size = 0x25800;
-        ((FtSimSpriteParticle *)g_sim_dynamic_effect_request)->size_step = 0x1000;
-        ((FtSimSpriteParticle *)g_sim_dynamic_effect_request)->animation_frames =
+        (&g_sim_dynamic_effect_request.sprite)->resource_index = 5;
+        (&g_sim_dynamic_effect_request.sprite)->animation_step = 0x133;
+        (&g_sim_dynamic_effect_request.sprite)->size = 0x25800;
+        (&g_sim_dynamic_effect_request.sprite)->size_step = 0x1000;
+        (&g_sim_dynamic_effect_request.sprite)->animation_frames =
             (FtAddress32)(uintptr_t)g_app_flying_parts_smoke_frames;
         command->vertical_acceleration = 0;
         command->animation_position = 0;

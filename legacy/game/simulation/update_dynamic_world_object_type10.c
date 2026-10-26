@@ -19,7 +19,7 @@
  *   object_index: caller supplied object index, currently kept for ABI shape.
  * Returns: nothing.
  */
-void ft_sim_update_dynamic_world_object_type10(void *object_record, int32_t object_index)
+void ft_sim_update_dynamic_world_object_type10(FtType10WorldObjectPartial *object_record, int32_t object_index)
 {
     FtType10WorldObjectPartial *record;
     int32_t lifetime;
@@ -39,7 +39,6 @@ void ft_sim_update_dynamic_world_object_type10(void *object_record, int32_t obje
     unsigned char *track, *other;
     int loop_count;
     double motion_step, heading, selected_heading, alternate_heading, curve_input, curve;
-    int32_t *command;
     void *handle_record;
 
 
@@ -55,7 +54,6 @@ void ft_sim_update_dynamic_world_object_type10(void *object_record, int32_t obje
     car_index = record->car_index;
     mode = record->phase;
     lifetime = record->lifetime;
-    command = g_sim_dynamic_effect_request;
 
     ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(car_index))->turbo_charge = 100.0;
     ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(car_index))->turbo_mode = 0;
@@ -153,19 +151,19 @@ void ft_sim_update_dynamic_world_object_type10(void *object_record, int32_t obje
     if (lifetime - mode == 20) {
         loop_count = 10;
         do {
-            command[0] = 11;
-            command[1] = car_index;
-            command[2] = 0;
-            command[3] = (int32_t)(((double)ft_math_draw_random_unit() *
+            g_sim_dynamic_effect_request.words[0] = 11;
+            g_sim_dynamic_effect_request.words[1] = car_index;
+            g_sim_dynamic_effect_request.words[2] = 0;
+            g_sim_dynamic_effect_request.words[3] = (int32_t)(((double)ft_math_draw_random_unit() *
                 359.0) * 1024.0);
-            command[4] = (int32_t)(((double)ft_math_draw_random_unit() *
+            g_sim_dynamic_effect_request.words[4] = (int32_t)(((double)ft_math_draw_random_unit() *
                 359.0) * 1024.0);
-            command[5] = 0;
-            command[6] = 0;
-            command[7] = 10240;
-            command[9] = 60;
-            command[8] = 0;
-            ft_sim_insert_dynamic_world_object(command);
+            g_sim_dynamic_effect_request.words[5] = 0;
+            g_sim_dynamic_effect_request.words[6] = 0;
+            g_sim_dynamic_effect_request.words[7] = 10240;
+            g_sim_dynamic_effect_request.words[9] = 60;
+            g_sim_dynamic_effect_request.words[8] = 0;
+            ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
         } while (--loop_count != 0);
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(car_index);
         ft_sound_start_positional_sound(0, 4, 3, 0, 57344, 0, 0,

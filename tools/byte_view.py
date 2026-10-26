@@ -2,7 +2,8 @@
 
 Le code importé additionne des octets à des globales FtAddress32 (« base + index * 32 »). Si la
 globale devient un pointeur de structure, ces additions changent de sens sans avertissement. Pour
-chaque nom, l'outil écrit « ((uint8_t *)NOM) » devant chaque addition ou soustraction qui n'est pas
+chaque nom, l'outil écrit « ((uint8_t *)NOM) » devant chaque addition ou soustraction, et pour le
+premier argument d'une macro d'accès (« FT_L(NOM, 0x7c) »), qui n'est pas
 déjà faite sur une conversion en octets, et remplace « (*(uint8_t **)&NOM) » par la même forme.
 
 Usage : python tools/retype_global.py ... après python tools/byte_view.py NOM [NOM...] [--dry-run]
@@ -24,6 +25,10 @@ def convert(text, name):
     # (*(uint8_t * *)&NOM) et variantes : la valeur de NOM vue en octets.
     alias = re.compile(r"\(\*\((?:uint8_t|unsigned char) \* ?\*\)&" + re.escape(name) + r"\)")
     text, n = alias.subn("((uint8_t *)" + name + ")", text)
+    count += n
+    # Premier argument d'une macro d'accès par décalage (« FT_L(NOM, 0x7c) ») : vu en octets aussi.
+    macro_argument = re.compile(r"(\b[A-Z][A-Z_0-9]*\(\s*)" + re.escape(name) + r"(?=\s*,)")
+    text, n = macro_argument.subn(r"\1((uint8_t *)" + name + ")", text)
     count += n
     arithmetic = re.compile(r"(?<![\w&.>])" + re.escape(name) + r"(?=\s*\)?\s*[+-][^+\-=>])")
     reverse = re.compile(r"(?<=[^+\-]\s[+-]\s)" + re.escape(name) + r"\b(?!\s*\[)")

@@ -3,14 +3,6 @@
 
 #include "base_types.h"
 
-/**
- * Objet dynamique du monde (100 octets), parcouru par 0x00434190 avec un pas de 0x64.
- * Seul le type est établi ; la suite dépend du type et n'est lue que par décalage.
- */
-typedef struct FtDynamicWorldObject {
-    int32_t type;                /**< +0x00, choisit la routine de mise à jour. */
-    uint8_t type_state[0x60];    /**< +0x04..+0x63, état propre au type. */
-} FtDynamicWorldObject;
 
 
 /* Maillage d'un objet du monde, tel que le lisent les routines spatiales et de rendu : nombre de

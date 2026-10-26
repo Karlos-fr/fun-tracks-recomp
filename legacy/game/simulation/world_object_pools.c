@@ -10,9 +10,9 @@
     g_sim_dynamic_world_owner_slots
 #define FT_MAIN_MEMORY_ARENA g_race_memory_arena
 #define FT_DYNAMIC_WORLD_OBJECTS \
-    ((uint32_t)(uintptr_t)&g_dynamic_world_objects[0])
+    (&g_dynamic_world_objects[0])
 #define FT_DYNAMIC_WORLD_OBJECTS_END \
-    ((FtDynamicWorldObject *)&g_dynamic_world_objects[20000])
+    (&g_dynamic_world_objects[200])
 
 /* Origine : 0x0041CD60 InitializeDynamicWorldObjectPool. */
 /* Initialize the slot pool, allocate its owners and create each spatial object.

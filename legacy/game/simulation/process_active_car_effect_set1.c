@@ -152,35 +152,35 @@ emit_loop:
             4.0 - 2.0;
         /* Capture the byte offset before publishing the command type. */
         participant_offset = g_app_active_race_participant_index * sizeof(FtSimCar);
-        g_sim_dynamic_effect_request[0] = 8;
+        g_sim_dynamic_effect_request.words[0] = 8;
         car = (FtSimCar *)((unsigned char *)g_car_state_base + participant_offset);
-        g_sim_dynamic_effect_request[1] = (int32_t)((car->position_x + offset_x) *
+        g_sim_dynamic_effect_request.words[1] = (int32_t)((car->position_x + offset_x) *
             1024.0);
-        g_sim_dynamic_effect_request[2] = (int32_t)(car->position_y * 1024.0);
-        g_sim_dynamic_effect_request[3] = (int32_t)((car->position_z + offset_z) *
+        g_sim_dynamic_effect_request.words[2] = (int32_t)(car->position_y * 1024.0);
+        g_sim_dynamic_effect_request.words[3] = (int32_t)((car->position_z + offset_z) *
             1024.0);
-        g_sim_dynamic_effect_request[4] = (int32_t)((random_x + scaled_x_velocity) *
+        g_sim_dynamic_effect_request.words[4] = (int32_t)((random_x + scaled_x_velocity) *
             1024.0);
-        g_sim_dynamic_effect_request[5] = vertical_base;
-        g_sim_dynamic_effect_request[6] = (int32_t)((random_z + scaled_z_velocity) *
+        g_sim_dynamic_effect_request.words[5] = vertical_base;
+        g_sim_dynamic_effect_request.words[6] = (int32_t)((random_z + scaled_z_velocity) *
             1024.0);
-        g_sim_dynamic_effect_request[12] = 0;
-        g_sim_dynamic_effect_request[13] = 0;
-        g_sim_dynamic_effect_request[14] = 0;
-        g_sim_dynamic_effect_request[7] = 983;
-        g_sim_dynamic_effect_request[8] = -153;
-        g_sim_dynamic_effect_request[9] = 125952;
-        g_sim_dynamic_effect_request[10] = -32;
-        g_sim_dynamic_effect_request[11] = 1;
-        g_sim_dynamic_effect_request[15] = (int32_t)((double)ft_math_draw_random_unit() *
+        g_sim_dynamic_effect_request.words[12] = 0;
+        g_sim_dynamic_effect_request.words[13] = 0;
+        g_sim_dynamic_effect_request.words[14] = 0;
+        g_sim_dynamic_effect_request.words[7] = 983;
+        g_sim_dynamic_effect_request.words[8] = -153;
+        g_sim_dynamic_effect_request.words[9] = 125952;
+        g_sim_dynamic_effect_request.words[10] = -32;
+        g_sim_dynamic_effect_request.words[11] = 1;
+        g_sim_dynamic_effect_request.words[15] = (int32_t)((double)ft_math_draw_random_unit() *
             100.0);
-        g_sim_dynamic_effect_request[16] = (int32_t)((double)ft_math_draw_random_unit() *
+        g_sim_dynamic_effect_request.words[16] = (int32_t)((double)ft_math_draw_random_unit() *
             100.0);
-        g_sim_dynamic_effect_request[17] = (int32_t)((double)ft_math_draw_random_unit() *
+        g_sim_dynamic_effect_request.words[17] = (int32_t)((double)ft_math_draw_random_unit() *
             100.0);
-        g_sim_dynamic_effect_request[18] = 0;
-        g_sim_dynamic_effect_request[19] = 60;
-        ft_sim_insert_dynamic_world_object(g_sim_dynamic_effect_request);
+        g_sim_dynamic_effect_request.words[18] = 0;
+        g_sim_dynamic_effect_request.words[19] = 60;
+        ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
         --emit_count;
         if (emit_count != 0) {
             goto emit_loop;

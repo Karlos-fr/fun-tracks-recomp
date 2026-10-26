@@ -126,7 +126,7 @@ enum FtSimDynamicWorldPoolLayout {
 };
 extern unsigned char g_dynamic_world_object_bounds_storage[0x27100];
 extern FtAnimatedObjectTransform *g_sim_dynamic_world_owner_slots;
-extern unsigned char g_dynamic_world_objects[20000];
+extern FtDynamicWorldObject g_dynamic_world_objects[200];
 static __inline void ensure_dynamic_world_owner_slots(uint32_t allocation)
 {
     if (allocation == 0u) {

@@ -375,15 +375,15 @@ weather_motion:
         ebx_value = -FT_WEATHER_OBJECT_UPDATE_I(eax_value + 16);
         ebp_value = FT_WEATHER_OBJECT_UPDATE_I(eax_value + 20) + 25600;
         esi_value = 6;
-        FT_WEATHER_OBJECT_UPDATE_EFFECT[0] = esi_value;
-        FT_WEATHER_OBJECT_UPDATE_EFFECT[1] = (int)(((double)edi_value + ft_math_draw_random_unit() *
+        g_sim_dynamic_effect_request.words[0] = esi_value;
+        g_sim_dynamic_effect_request.words[1] = (int)(((double)edi_value + ft_math_draw_random_unit() *
             200.0 - 100.0) * 1024.0);
-        FT_WEATHER_OBJECT_UPDATE_EFFECT[2] = ebx_value << 10;
-        FT_WEATHER_OBJECT_UPDATE_EFFECT[3] = (int)(((double)ebp_value + ft_math_draw_random_unit() *
+        g_sim_dynamic_effect_request.words[2] = ebx_value << 10;
+        g_sim_dynamic_effect_request.words[3] = (int)(((double)ebp_value + ft_math_draw_random_unit() *
             200.0 - 100.0) * 1024.0);
-        FT_WEATHER_OBJECT_UPDATE_EFFECT[6] = esi_value;
-        FT_WEATHER_OBJECT_UPDATE_EFFECT[5] = 0;
-        FT_WEATHER_OBJECT_UPDATE_EFFECT[4] = owner_index_1c;
+        g_sim_dynamic_effect_request.words[6] = esi_value;
+        g_sim_dynamic_effect_request.words[5] = 0;
+        g_sim_dynamic_effect_request.words[4] = owner_index_1c;
         ft_sim_insert_dynamic_world_object(FT_WEATHER_OBJECT_UPDATE_EFFECT);
         esi_value = FT_WEATHER_OBJECT_UPDATE_CAR_BASE + car_offset_28;
         temp_10 = (int)FT_WEATHER_OBJECT_UPDATE_D(esi_value + 80);

@@ -63,129 +63,129 @@ void ft_sim_process_active_car_effect_set2(void)
      * their scheduling under MSVC 4.2. Keep all four emission blocks. */
     /* Effect 1: retain this repeated block in original order. */
     project_surface_effect_offset(car, &lateral_x, &lateral_z);
-    g_sim_dynamic_effect_request[0] = one_value;
-    g_sim_dynamic_effect_request[1] = (int32_t)((car->front_axle_x + lateral_x) * 1024.0);
-    g_sim_dynamic_effect_request[2] = (int32_t)(car->position_y * 1024.0);
-    g_sim_dynamic_effect_request[3] = (int32_t)((car->front_axle_z + lateral_z) * 1024.0);
-    g_sim_dynamic_effect_request[4] = (int32_t)(((double)ft_math_draw_random_unit() * 2.0 -
+    g_sim_dynamic_effect_request.sprite.type = one_value;
+    g_sim_dynamic_effect_request.sprite.position_x = (int32_t)((car->front_axle_x + lateral_x) * 1024.0);
+    g_sim_dynamic_effect_request.sprite.position_y = (int32_t)(car->position_y * 1024.0);
+    g_sim_dynamic_effect_request.sprite.position_z = (int32_t)((car->front_axle_z + lateral_z) * 1024.0);
+    g_sim_dynamic_effect_request.sprite.velocity_x = (int32_t)(((double)ft_math_draw_random_unit() * 2.0 -
         1.0) * 1024.0);
-    g_sim_dynamic_effect_request[5] = -1024;
-    g_sim_dynamic_effect_request[6] = (int32_t)(((double)ft_math_draw_random_unit() * 2.0 -
+    g_sim_dynamic_effect_request.sprite.velocity_y = -1024;
+    g_sim_dynamic_effect_request.sprite.velocity_z = (int32_t)(((double)ft_math_draw_random_unit() * 2.0 -
         1.0) * 1024.0);
     /* Natural field order keeps the first zero after the random FMUL in
      * MSVC 4.2. The emitted stores retain the original 8/7/9/11/10 order. */
-    g_sim_dynamic_effect_request[7] = 1024;
-    g_sim_dynamic_effect_request[8] = 0;
-    g_sim_dynamic_effect_request[9] = 4;
-    g_sim_dynamic_effect_request[10] = 0;
-    g_sim_dynamic_effect_request[11] = 204;
-    g_sim_dynamic_effect_request[12] = (int32_t)(((double)ft_math_draw_random_unit() * 50.0 +
+    g_sim_dynamic_effect_request.sprite.horizontal_damping = 1024;
+    g_sim_dynamic_effect_request.sprite.vertical_acceleration = 0;
+    g_sim_dynamic_effect_request.sprite.resource_index = 4;
+    g_sim_dynamic_effect_request.sprite.animation_position = 0;
+    g_sim_dynamic_effect_request.sprite.animation_step = 204;
+    g_sim_dynamic_effect_request.sprite.size = (int32_t)(((double)ft_math_draw_random_unit() * 50.0 +
         50.0) * 1024.0);
-    g_sim_dynamic_effect_request[13] = (int32_t)(((double)ft_math_draw_random_unit() * 2.0 +
+    g_sim_dynamic_effect_request.sprite.size_step = (int32_t)(((double)ft_math_draw_random_unit() * 2.0 +
         2.0) * 1024.0);
-    g_sim_dynamic_effect_request[15] = 0;
-    g_sim_dynamic_effect_request[16] = 0;
-    g_sim_dynamic_effect_request[17] = 0;
-    g_sim_dynamic_effect_request[18] = 0;
-    g_sim_dynamic_effect_request[19] = 0;
-    g_sim_dynamic_effect_request[20] = 0;
-    g_sim_dynamic_effect_request[21] = 0;
-    g_sim_dynamic_effect_request[14] = (int32_t)(void *)&g_sim_car_surface_effect_frames;
-    g_sim_dynamic_effect_request[22] = 40;
+    g_sim_dynamic_effect_request.sprite.vertex_x = 0;
+    g_sim_dynamic_effect_request.sprite.vertex_y = 0;
+    g_sim_dynamic_effect_request.sprite.vertex_z = 0;
+    g_sim_dynamic_effect_request.sprite.angle_x = 0;
+    g_sim_dynamic_effect_request.sprite.angle_y = 0;
+    g_sim_dynamic_effect_request.sprite.angle_z = 0;
+    g_sim_dynamic_effect_request.sprite.age = 0;
+    g_sim_dynamic_effect_request.sprite.animation_frames = (const FtTransparentSpriteAnimationFrame *)(const void *)&g_sim_car_surface_effect_frames;
+    g_sim_dynamic_effect_request.sprite.lifetime = 40;
 
-    ft_sim_insert_dynamic_world_object(g_sim_dynamic_effect_request);
+    ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
     car = &FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_CARS[g_app_active_race_participant_index];
     /* Effect 2: retain this repeated block in original order. */
     project_surface_effect_offset(car, &lateral_x, &lateral_z);
-    g_sim_dynamic_effect_request[0] = one_value;
-    g_sim_dynamic_effect_request[1] = (int32_t)((car->front_axle_x - lateral_x) * 1024.0);
-    g_sim_dynamic_effect_request[2] = (int32_t)(car->position_y * 1024.0);
-    g_sim_dynamic_effect_request[3] = (int32_t)((car->front_axle_z - lateral_z) * 1024.0);
-    g_sim_dynamic_effect_request[4] = (int32_t)(((double)ft_math_draw_random_unit() * 2.0 -
+    g_sim_dynamic_effect_request.sprite.type = one_value;
+    g_sim_dynamic_effect_request.sprite.position_x = (int32_t)((car->front_axle_x - lateral_x) * 1024.0);
+    g_sim_dynamic_effect_request.sprite.position_y = (int32_t)(car->position_y * 1024.0);
+    g_sim_dynamic_effect_request.sprite.position_z = (int32_t)((car->front_axle_z - lateral_z) * 1024.0);
+    g_sim_dynamic_effect_request.sprite.velocity_x = (int32_t)(((double)ft_math_draw_random_unit() * 2.0 -
         1.0) * 1024.0);
-    g_sim_dynamic_effect_request[5] = -1024;
-    g_sim_dynamic_effect_request[6] = (int32_t)(((double)ft_math_draw_random_unit() * 2.0 -
+    g_sim_dynamic_effect_request.sprite.velocity_y = -1024;
+    g_sim_dynamic_effect_request.sprite.velocity_z = (int32_t)(((double)ft_math_draw_random_unit() * 2.0 -
         1.0) * 1024.0);
-    g_sim_dynamic_effect_request[8] = 0;
-    g_sim_dynamic_effect_request[10] = 0;
-    g_sim_dynamic_effect_request[7] = 1024;
-    g_sim_dynamic_effect_request[9] = 4;
-    g_sim_dynamic_effect_request[11] = 204;
+    g_sim_dynamic_effect_request.sprite.vertical_acceleration = 0;
+    g_sim_dynamic_effect_request.sprite.animation_position = 0;
+    g_sim_dynamic_effect_request.sprite.horizontal_damping = 1024;
+    g_sim_dynamic_effect_request.sprite.resource_index = 4;
+    g_sim_dynamic_effect_request.sprite.animation_step = 204;
 
-    g_sim_dynamic_effect_request[12] = (int32_t)(((double)ft_math_draw_random_unit() * 50.0 +
+    g_sim_dynamic_effect_request.sprite.size = (int32_t)(((double)ft_math_draw_random_unit() * 50.0 +
         50.0) * 1024.0);
-    g_sim_dynamic_effect_request[13] = (int32_t)(((double)ft_math_draw_random_unit() * 2.0 +
+    g_sim_dynamic_effect_request.sprite.size_step = (int32_t)(((double)ft_math_draw_random_unit() * 2.0 +
         2.0) * 1024.0);
-    g_sim_dynamic_effect_request[15] = 0;
-    g_sim_dynamic_effect_request[16] = 0;
-    g_sim_dynamic_effect_request[17] = 0;
-    g_sim_dynamic_effect_request[18] = 0;
-    g_sim_dynamic_effect_request[19] = 0;
-    g_sim_dynamic_effect_request[20] = 0;
-    g_sim_dynamic_effect_request[14] = (int32_t)(void *)&g_sim_car_surface_effect_frames;
-    g_sim_dynamic_effect_request[22] = 40;
-    g_sim_dynamic_effect_request[21] = 0;
-    ft_sim_insert_dynamic_world_object(g_sim_dynamic_effect_request);
+    g_sim_dynamic_effect_request.sprite.vertex_x = 0;
+    g_sim_dynamic_effect_request.sprite.vertex_y = 0;
+    g_sim_dynamic_effect_request.sprite.vertex_z = 0;
+    g_sim_dynamic_effect_request.sprite.angle_x = 0;
+    g_sim_dynamic_effect_request.sprite.angle_y = 0;
+    g_sim_dynamic_effect_request.sprite.angle_z = 0;
+    g_sim_dynamic_effect_request.sprite.animation_frames = (const FtTransparentSpriteAnimationFrame *)(const void *)&g_sim_car_surface_effect_frames;
+    g_sim_dynamic_effect_request.sprite.lifetime = 40;
+    g_sim_dynamic_effect_request.sprite.age = 0;
+    ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
     car = &FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_CARS[g_app_active_race_participant_index];
     /* Effect 3: retain this repeated block in original order. */
     project_surface_effect_offset(car, &lateral_x, &lateral_z);
-    g_sim_dynamic_effect_request[0] = one_value;
-    g_sim_dynamic_effect_request[1] = (int32_t)((car->rear_axle_x + lateral_x) * 1024.0);
-    g_sim_dynamic_effect_request[2] = (int32_t)(car->position_y * 1024.0);
-    g_sim_dynamic_effect_request[3] = (int32_t)((car->rear_axle_z + lateral_z) * 1024.0);
-    g_sim_dynamic_effect_request[4] = (int32_t)(((double)ft_math_draw_random_unit() * 2.0 -
+    g_sim_dynamic_effect_request.sprite.type = one_value;
+    g_sim_dynamic_effect_request.sprite.position_x = (int32_t)((car->rear_axle_x + lateral_x) * 1024.0);
+    g_sim_dynamic_effect_request.sprite.position_y = (int32_t)(car->position_y * 1024.0);
+    g_sim_dynamic_effect_request.sprite.position_z = (int32_t)((car->rear_axle_z + lateral_z) * 1024.0);
+    g_sim_dynamic_effect_request.sprite.velocity_x = (int32_t)(((double)ft_math_draw_random_unit() * 2.0 -
         1.0) * 1024.0);
-    g_sim_dynamic_effect_request[5] = -1024;
-    g_sim_dynamic_effect_request[6] = (int32_t)(((double)ft_math_draw_random_unit() * 2.0 -
+    g_sim_dynamic_effect_request.sprite.velocity_y = -1024;
+    g_sim_dynamic_effect_request.sprite.velocity_z = (int32_t)(((double)ft_math_draw_random_unit() * 2.0 -
         1.0) * 1024.0);
-    g_sim_dynamic_effect_request[8] = 0;
-    g_sim_dynamic_effect_request[7] = 1024;
-    g_sim_dynamic_effect_request[9] = 4;
-    g_sim_dynamic_effect_request[11] = 204;
-    g_sim_dynamic_effect_request[10] = 0;
-    g_sim_dynamic_effect_request[12] = (int32_t)(((double)ft_math_draw_random_unit() * 50.0 +
+    g_sim_dynamic_effect_request.sprite.vertical_acceleration = 0;
+    g_sim_dynamic_effect_request.sprite.horizontal_damping = 1024;
+    g_sim_dynamic_effect_request.sprite.resource_index = 4;
+    g_sim_dynamic_effect_request.sprite.animation_step = 204;
+    g_sim_dynamic_effect_request.sprite.animation_position = 0;
+    g_sim_dynamic_effect_request.sprite.size = (int32_t)(((double)ft_math_draw_random_unit() * 50.0 +
         50.0) * 1024.0);
-    g_sim_dynamic_effect_request[13] = (int32_t)(((double)ft_math_draw_random_unit() * 2.0 +
+    g_sim_dynamic_effect_request.sprite.size_step = (int32_t)(((double)ft_math_draw_random_unit() * 2.0 +
         2.0) * 1024.0);
-    g_sim_dynamic_effect_request[15] = 0;
-    g_sim_dynamic_effect_request[16] = 0;
-    g_sim_dynamic_effect_request[17] = 0;
-    g_sim_dynamic_effect_request[18] = 0;
-    g_sim_dynamic_effect_request[19] = 0;
-    g_sim_dynamic_effect_request[20] = 0;
-    g_sim_dynamic_effect_request[14] = (int32_t)(void *)&g_sim_car_surface_effect_frames;
-    g_sim_dynamic_effect_request[22] = 40;
-    g_sim_dynamic_effect_request[21] = 0;
-    ft_sim_insert_dynamic_world_object(g_sim_dynamic_effect_request);
+    g_sim_dynamic_effect_request.sprite.vertex_x = 0;
+    g_sim_dynamic_effect_request.sprite.vertex_y = 0;
+    g_sim_dynamic_effect_request.sprite.vertex_z = 0;
+    g_sim_dynamic_effect_request.sprite.angle_x = 0;
+    g_sim_dynamic_effect_request.sprite.angle_y = 0;
+    g_sim_dynamic_effect_request.sprite.angle_z = 0;
+    g_sim_dynamic_effect_request.sprite.animation_frames = (const FtTransparentSpriteAnimationFrame *)(const void *)&g_sim_car_surface_effect_frames;
+    g_sim_dynamic_effect_request.sprite.lifetime = 40;
+    g_sim_dynamic_effect_request.sprite.age = 0;
+    ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
     car = &FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_CARS[g_app_active_race_participant_index];
     /* Effect 4: retain this repeated block in original order. */
     project_surface_effect_offset(car, &lateral_x, &lateral_z);
-    g_sim_dynamic_effect_request[0] = one_value;
-    g_sim_dynamic_effect_request[1] = (int32_t)((car->rear_axle_x - lateral_x) * 1024.0);
-    g_sim_dynamic_effect_request[2] = (int32_t)(car->position_y * 1024.0);
-    g_sim_dynamic_effect_request[3] = (int32_t)((car->rear_axle_z - lateral_z) * 1024.0);
-    g_sim_dynamic_effect_request[4] = (int32_t)(((double)ft_math_draw_random_unit() * 2.0 -
+    g_sim_dynamic_effect_request.sprite.type = one_value;
+    g_sim_dynamic_effect_request.sprite.position_x = (int32_t)((car->rear_axle_x - lateral_x) * 1024.0);
+    g_sim_dynamic_effect_request.sprite.position_y = (int32_t)(car->position_y * 1024.0);
+    g_sim_dynamic_effect_request.sprite.position_z = (int32_t)((car->rear_axle_z - lateral_z) * 1024.0);
+    g_sim_dynamic_effect_request.sprite.velocity_x = (int32_t)(((double)ft_math_draw_random_unit() * 2.0 -
         1.0) * 1024.0);
-    g_sim_dynamic_effect_request[5] = -1024;
-    g_sim_dynamic_effect_request[6] = (int32_t)(((double)ft_math_draw_random_unit() * 2.0 -
+    g_sim_dynamic_effect_request.sprite.velocity_y = -1024;
+    g_sim_dynamic_effect_request.sprite.velocity_z = (int32_t)(((double)ft_math_draw_random_unit() * 2.0 -
         1.0) * 1024.0);
-    g_sim_dynamic_effect_request[8] = 0;
-    g_sim_dynamic_effect_request[7] = 1024;
-    g_sim_dynamic_effect_request[9] = 4;
-    g_sim_dynamic_effect_request[11] = 204;
-    g_sim_dynamic_effect_request[10] = 0;
-    g_sim_dynamic_effect_request[12] = (int32_t)(((double)ft_math_draw_random_unit() * 50.0 +
+    g_sim_dynamic_effect_request.sprite.vertical_acceleration = 0;
+    g_sim_dynamic_effect_request.sprite.horizontal_damping = 1024;
+    g_sim_dynamic_effect_request.sprite.resource_index = 4;
+    g_sim_dynamic_effect_request.sprite.animation_step = 204;
+    g_sim_dynamic_effect_request.sprite.animation_position = 0;
+    g_sim_dynamic_effect_request.sprite.size = (int32_t)(((double)ft_math_draw_random_unit() * 50.0 +
         50.0) * 1024.0);
-    g_sim_dynamic_effect_request[13] = (int32_t)(((double)ft_math_draw_random_unit() * 2.0 +
+    g_sim_dynamic_effect_request.sprite.size_step = (int32_t)(((double)ft_math_draw_random_unit() * 2.0 +
         2.0) * 1024.0);
-    g_sim_dynamic_effect_request[15] = 0;
-    g_sim_dynamic_effect_request[16] = 0;
-    g_sim_dynamic_effect_request[17] = 0;
-    g_sim_dynamic_effect_request[18] = 0;
-    g_sim_dynamic_effect_request[19] = 0;
-    g_sim_dynamic_effect_request[20] = 0;
-    g_sim_dynamic_effect_request[14] = (int32_t)(void *)&g_sim_car_surface_effect_frames;
-    g_sim_dynamic_effect_request[22] = 40;
-    g_sim_dynamic_effect_request[21] = 0;
-    ft_sim_insert_dynamic_world_object(g_sim_dynamic_effect_request);
+    g_sim_dynamic_effect_request.sprite.vertex_x = 0;
+    g_sim_dynamic_effect_request.sprite.vertex_y = 0;
+    g_sim_dynamic_effect_request.sprite.vertex_z = 0;
+    g_sim_dynamic_effect_request.sprite.angle_x = 0;
+    g_sim_dynamic_effect_request.sprite.angle_y = 0;
+    g_sim_dynamic_effect_request.sprite.angle_z = 0;
+    g_sim_dynamic_effect_request.sprite.animation_frames = (const FtTransparentSpriteAnimationFrame *)(const void *)&g_sim_car_surface_effect_frames;
+    g_sim_dynamic_effect_request.sprite.lifetime = 40;
+    g_sim_dynamic_effect_request.sprite.age = 0;
+    ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
 }
