@@ -5,6 +5,7 @@
  */
 #include "game/application/render_main_menu_screen.h"
 #include "platform/ft_input.h"
+#include "game/text/ft_language.h"
 #include "game/renderer/display_menu_runtime.h"
 #include "game/application/menu_canada_resources.h"
 #include "render/software/sprite_descriptor.h"
@@ -738,6 +739,7 @@ void ft_app_initialize_input_defaults(void)
     g_settings_menu.unlocked_bonus_car_count = 0;
     g_settings_menu.is_last_bonus_car_unlocked = 0;
     g_settings_menu.cleared_on_menu_reset = 0;
-    g_settings_menu.language = 5;
+    /* La version française imposait la langue 5 (ft_language_current : choix, système, anglais). */
+    g_settings_menu.language = ft_language_current();
 }
 

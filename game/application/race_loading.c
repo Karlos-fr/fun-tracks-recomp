@@ -6,6 +6,7 @@
 #include "game/io/le_reader.h"
 #include "game/application/race_loading.h"
 #include "tests/harness/ft_harness.h"
+#include "game/text/ft_language.h"
 #include "game/simulation/car.h"
 #include "game/world/world.h"
 #include "render/world/world_scene.h"
@@ -921,7 +922,8 @@ void ft_app_load_selected_track_configuration(void)
     }
     g_race_player_view_count =
         g_race_is_two_players + 1;
-    g_settings_race.language = 5;
+    /* La version française imposait la langue 5 (ft_language_current : choix, système, anglais). */
+    g_settings_race.language = ft_language_current();
 }
 
 

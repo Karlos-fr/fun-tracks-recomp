@@ -117,3 +117,94 @@ const char *ft_settings_get(const char *name, const char *default_value)
     }
     return default_value;
 }
+
+/**
+ * @brief Change un réglage et l'écrit dans le fichier : la ligne du réglage est remplacée (ou
+ *        ajoutée à la fin) ; les autres lignes et les commentaires sont gardés.
+ * @param name Nom du réglage.
+ * @param value Nouvelle valeur.
+ * @return 1 si le fichier est écrit, 0 sinon (la valeur reste changée pour cette partie).
+ */
+int ft_settings_set(const char *name, const char *value)
+{
+    size_t size = 0;
+    char *text;
+    char *output;
+    size_t output_length = 0;
+    size_t capacity;
+    const char *line;
+    const char *end;
+    int is_written = 0;
+    int index;
+    long written;
+
+    if (!s_is_loaded) {
+        load_settings();
+    }
+    for (index = 0; index < s_setting_count; ++index) {
+        if (SDL_strcasecmp(s_settings[index].name, name) == 0) {
+            break;
+        }
+    }
+    if (index == s_setting_count && s_setting_count < MAX_SETTINGS) {
+        copy_trimmed(s_settings[index].name, name, name + SDL_strlen(name));
+        ++s_setting_count;
+    }
+    if (index < s_setting_count) {
+        copy_trimmed(s_settings[index].value, value, value + SDL_strlen(value));
+    }
+
+    /* Le fichier est réécrit ligne par ligne : seule la ligne du réglage change. */
+    text = (char *)ft_fs_load_file(FT_SETTINGS_FILE_NAME, &size);
+    capacity = size + SDL_strlen(name) + SDL_strlen(value) + 8;
+    output = (char *)SDL_malloc(capacity);
+    if (output == NULL) {
+        ft_fs_free_file_contents(text);
+        return 0;
+    }
+    line = text;
+    end = text != NULL ? text + size : NULL;
+    while (line != NULL && line < end) {
+        const char *line_end = line;
+        const char *next;
+        char line_name[MAX_TEXT];
+        char *comment;
+        char *equal;
+
+        while (line_end < end && *line_end != '\n') {
+            ++line_end;
+        }
+        next = line_end < end ? line_end + 1 : line_end;
+        comment = find_char((char *)line, (char *)line_end, '#');
+        equal = find_char((char *)line, comment != NULL ? comment : (char *)line_end, '=');
+        line_name[0] = '\0';
+        if (equal != NULL) {
+            copy_trimmed(line_name, line, equal);
+        }
+        if (!is_written && line_name[0] != '\0' && SDL_strcasecmp(line_name, name) == 0) {
+            int has_carriage_return = line_end > line && line_end[-1] == '\r';
+
+            output_length += (size_t)SDL_snprintf(output + output_length, capacity - output_length,
+                                                  "%s = %s%s", name, value, has_carriage_return ? "\r" : "");
+            if (line_end < end) {
+                output[output_length++] = '\n';
+            }
+            is_written = 1;
+        } else {
+            SDL_memcpy(output + output_length, line, (size_t)(next - line));
+            output_length += (size_t)(next - line);
+        }
+        line = next;
+    }
+    if (!is_written) {
+        if (output_length > 0 && output[output_length - 1] != '\n') {
+            output[output_length++] = '\n';
+        }
+        output_length += (size_t)SDL_snprintf(output + output_length, capacity - output_length, "%s = %s\n",
+                                              name, value);
+    }
+    written = ft_fs_write_file(FT_SETTINGS_FILE_NAME, output, output_length);
+    SDL_free(output);
+    ft_fs_free_file_contents(text);
+    return written == (long)output_length;
+}

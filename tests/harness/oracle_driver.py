@@ -342,8 +342,8 @@ def main() -> int:
     started = time.time()
     exe = options.exe.resolve()
     scenario = hs.load_scenario(options.scenario)
-    if scenario.is_autopilot:
-        raise SystemExit(f"{options.scenario} : commande autopilot, propre à la recomp (pas d'oracle)")
+    if scenario.is_autopilot or scenario.language != "fr":
+        raise SystemExit(f"{options.scenario} : commande autopilot ou language, propre à la recomp (pas d'oracle)")
     run = OracleRun(exe, (options.game or exe.parent).resolve(), scenario, options.output, symbols)
     with hs.game_lock(), hs.fresh_saves(run.game):
         result = run.run()

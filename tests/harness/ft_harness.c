@@ -51,6 +51,9 @@ static bool s_is_initialized;
 static bool s_is_active;
 /** Commande « autopilot » du scénario : la voiture du joueur conduite par l'IA du jeu. */
 static bool s_is_autopilot;
+/** Commande « language » du scénario : langue imposée au jeu ; « fr » par défaut, langue de la
+ *  version dont les références ont été faites. */
+static char s_language_code[8] = "fr";
 static char s_output_directory[FT_HARNESS_PATH_LENGTH_MAX];
 static FtHarnessKeyEvent s_key_events[FT_HARNESS_KEY_EVENT_COUNT_MAX];
 static size_t s_key_event_count;
@@ -168,6 +171,8 @@ static void load_scenario(const char *path)
             s_image_ticks[s_image_tick_count++] = tick;
         } else if (word_count == 2 && strcmp(command, "autopilot") == 0) {
             s_is_autopilot = true;
+        } else if (word_count == 3 && strcmp(command, "language") == 0) {
+            snprintf(s_language_code, sizeof(s_language_code), "%s", key_name);
         } else if (word_count == 2 && strcmp(command, "end") == 0) {
             s_end_tick = tick;
             has_end = true;
@@ -221,6 +226,16 @@ bool ft_harness_is_active(void)
 bool ft_harness_is_autopilot(void)
 {
     return ft_harness_is_active() && s_is_autopilot;
+}
+
+/**
+ * @brief Langue imposée au jeu par le scénario (commande « language », « fr » sinon) : les
+ *        parties du harnais ne dépendent pas de la langue du système.
+ * @return Code de la langue (« en », « de », « it », « es », « sv », « fr »), NULL hors harnais.
+ */
+const char *ft_harness_language_code(void)
+{
+    return ft_harness_is_active() ? s_language_code : NULL;
 }
 
 long ft_harness_read_clock_ms(void)

@@ -214,5 +214,7 @@ set(FT_LEGACY_ENGINE_SOURCES
     render/software/software_renderer_resource.c
     render/software/resource_memory.c
     game/audio/sound_backend.c
+    # Ajouts de la recomp (sans origine dans l'exécutable de 1997).
+    game/text/ft_language.c
 )
 

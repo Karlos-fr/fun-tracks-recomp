@@ -42,6 +42,7 @@ extern "C" {
 
 #include "game/base_types.h"
 #include "game/application/menu_pages.h"
+#include "game/text/ft_language.h"
 #include "game/application/menu_network_session.h"
 #include "game/renderer/cdp_types.h"
 
@@ -9327,12 +9328,15 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
         if (cmd == 6 && g_menu_voice_timer == 0.0) {
             /* Rebuild option list, excluding a small local set. */
             {
-            g_settings_menu.language = 5;
-            g_menu_language_index = 5;
-            g_menu_screens = g_menu_screens_by_language[5];
+            /* La version française imposait la langue 5 ; la recomp prend la langue choisie, celle
+             * du système ou l'anglais (ft_language_current). */
+            int language = ft_language_current();
+
+            g_settings_menu.language = language;
+            g_menu_language_index = language;
+            g_menu_screens = g_menu_screens_by_language[language];
             candidate_output = (int *)g_menu_available_car_indices;
-            /* Pages françaises (langue 5). */
-            memcpy(g_menu_pages, g_menu_language_pages[5], sizeof(g_menu_pages));
+            memcpy(g_menu_pages, g_menu_language_pages[language], sizeof(g_menu_pages));
             }
 
             candidate_count = 0;

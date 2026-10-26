@@ -9,6 +9,7 @@ Un scénario est un fichier texte, une commande par ligne, repérée par son num
     600 image             enregistrer l'image affichée au premier tick >= 600
     2400 end              arrêter le jeu à ce tick
     0 autopilot           voiture du joueur conduite par l'IA du jeu (recomp seulement)
+    0 language en         langue imposée au jeu (recomp seulement ; « fr » par défaut)
 
 Le module C (ft_harness.c) lit le même format ; les deux tables de touches doivent rester égales.
 """
@@ -106,6 +107,7 @@ class Scenario:
     image_ticks: list[int]
     end_tick: int
     is_autopilot: bool = False
+    language: str = "fr"
 
 
 def load_scenario(path: pathlib.Path) -> Scenario:
@@ -113,6 +115,7 @@ def load_scenario(path: pathlib.Path) -> Scenario:
     image_ticks: list[int] = []
     end_tick = None
     is_autopilot = False
+    language = "fr"
     for number, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         words = raw.split("#", 1)[0].split()
         if not words:
@@ -127,12 +130,14 @@ def load_scenario(path: pathlib.Path) -> Scenario:
             end_tick = tick
         elif command == "autopilot" and len(words) == 2:
             is_autopilot = True
+        elif command == "language" and len(words) == 3:
+            language = words[2]
         else:
             raise ValueError(f"{path}:{number}: commande inconnue : {raw.strip()}")
     if end_tick is None:
         raise ValueError(f"{path}: commande « end » absente")
     key_events.sort(key=lambda event: event.tick)
-    return Scenario(key_events, sorted(image_ticks), end_tick, is_autopilot)
+    return Scenario(key_events, sorted(image_ticks), end_tick, is_autopilot, language)
 
 
 def double_bits(value: bytes) -> str:

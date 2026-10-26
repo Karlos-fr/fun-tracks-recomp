@@ -47,6 +47,13 @@ bool ft_harness_is_active(void);
 bool ft_harness_is_autopilot(void);
 
 /**
+ * @brief Langue imposée au jeu par le scénario (commande « language », « fr » sinon) : les
+ *        parties du harnais ne dépendent pas de la langue du système.
+ * @return Code de la langue (« en », « de », « it », « es », « sv », « fr »), NULL hors harnais.
+ */
+const char *ft_harness_language_code(void);
+
+/**
  * @brief Remplace l'horloge du jeu : chaque appel avance d'un tick.
  * @return Temps en millisecondes, tick × FT_HARNESS_TICK_MILLISECONDS.
  * @note Au tick de fin du scénario, écrit la trace et termine le processus.

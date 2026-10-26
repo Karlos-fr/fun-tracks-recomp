@@ -61,6 +61,7 @@ add_library(ft_platform STATIC
     ${CMAKE_CURRENT_LIST_DIR}/ft_music.c
     ${CMAKE_CURRENT_LIST_DIR}/ft_net.c
     ${CMAKE_CURRENT_LIST_DIR}/ft_settings.c
+    ${CMAKE_CURRENT_LIST_DIR}/ft_locale.c
     ${CMAKE_CURRENT_LIST_DIR}/ft_math.c
     ${CMAKE_CURRENT_LIST_DIR}/ft_time.c
     ${CMAKE_CURRENT_LIST_DIR}/ft_window.c

@@ -28,6 +28,15 @@ extern "C" {
  */
 const char *ft_settings_get(const char *name, const char *default_value);
 
+/**
+ * @brief Change un réglage et l'écrit dans le fichier : la ligne du réglage est remplacée (ou
+ *        ajoutée à la fin) ; les autres lignes et les commentaires sont gardés.
+ * @param name Nom du réglage.
+ * @param value Nouvelle valeur.
+ * @return 1 si le fichier est écrit, 0 sinon (la valeur reste changée pour cette partie).
+ */
+int ft_settings_set(const char *name, const char *value);
+
 #ifdef __cplusplus
 }
 #endif
