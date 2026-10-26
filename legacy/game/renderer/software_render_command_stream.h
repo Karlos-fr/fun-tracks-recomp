@@ -4,8 +4,8 @@
 #include "application/script_player_runtime.h"
 /* Observed LI00 descriptor, built at 0x004100B0 and read at 0x00410380. */
 typedef struct FtRenderCommandSourceRecord {
-    unsigned char *command_bytes;
-    short *pair_words;
+    const unsigned char *command_bytes; /* Contenu du bloc li00. */
+    const unsigned char *pair_words;    /* Contenu du bloc li01 : couples de 16 bits signés. */
     int32_t pair_count;
 } FtRenderCommandSourceRecord;
 #endif

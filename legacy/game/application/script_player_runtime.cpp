@@ -9,11 +9,22 @@ extern "C" {
 #include "renderer/graphics_dispatch.h"
 
 #include "application/script_player_runtime.h"
+#include "game/ui/li_chunk.h"
 #include "application/menu_object_records.h"
 #include "renderer/sprite_descriptor.h"
 
 /* Defined by update_script_player_object_transforms.c (0x00492AE0). */
 extern char g_script_player_arena_name[14];
+
+/* Recomp (étape 8.4) : le script est lu octet par octet (game/ui/li_chunk.h). */
+/** Mot de 16 bits suivant d'un contenu de bloc. */
+static uint16_t take_u16(const uint8_t **cursor)
+{
+    uint16_t value = ft_le_u16_at(*cursor, 0);
+
+    *cursor += 2;
+    return value;
+}
 
 /* Origine : 0x0040FF20 InitializeScriptPlayerFromLiChunks. */
 int32_t ft_app_initialize_script_player_from_li_chunks(
@@ -45,10 +56,10 @@ int32_t ft_app_initialize_script_player_from_li_chunks(
     }
 
     chunk = first_chunk;
-    if (chunk->tag != FT_LI_CHUNK_END) {
+    if (ft_li_chunk_tag(chunk) != FT_LI_CHUNK_END) {
         do {
             /* Tags are compared as signed longs. */
-            switch ((int32_t)chunk->tag) {
+            switch ((int32_t)ft_li_chunk_tag(chunk)) {
             case FT_LI00_CHUNK:
                 ++li00_count;
                 ft_app_update_maximum_sixfold_li00_chunk_size(chunk);
@@ -69,8 +80,8 @@ int32_t ft_app_initialize_script_player_from_li_chunks(
                 return -1;
             }
             chunk = (FtLiChunkHeader *)(
-                (uint8_t *)chunk + chunk->payload_size + 8);
-        } while (chunk->tag != FT_LI_CHUNK_END);
+                (uint8_t *)chunk + ft_li_chunk_payload_size(chunk) + 8);
+        } while (ft_li_chunk_tag(chunk) != FT_LI_CHUNK_END);
     }
 
     g_app_li00_quarter_scratch_buffer = (void **)ft_platform_allocate_named_memory_arena_block(
@@ -107,11 +118,11 @@ void ft_app_build_li00_record_table(FtLiChunkHeader *chunk)
 {
     FtLiChunkHeader *current;
     int32_t li01_word_count;
-    uint8_t *li01_payload;
+    const uint8_t *li01_payload;
     int32_t record_count;
 
     current = chunk;
-    if (current->tag == FT_LI_CHUNK_END) {
+    if (ft_li_chunk_tag(current) == FT_LI_CHUNK_END) {
         return;
     }
 
@@ -119,21 +130,21 @@ void ft_app_build_li00_record_table(FtLiChunkHeader *chunk)
      * address is read again for each field, as in the original. */
     record_count = 0;
     do {
-        switch (current->tag) {
+        switch (ft_li_chunk_tag(current)) {
         case FT_LI00_CHUNK:
-            g_app_li00_record_table[record_count].command_bytes = current->payload;
-            g_app_li00_record_table[record_count].pair_words = (short *)li01_payload;
+            g_app_li00_record_table[record_count].command_bytes = ft_li_chunk_payload(current);
+            g_app_li00_record_table[record_count].pair_words = li01_payload;
             g_app_li00_record_table[record_count].pair_count = li01_word_count;
             ++record_count;
             break;
         case FT_LI01_CHUNK:
-            li01_word_count = current->payload_size / 4;
-            li01_payload = current->payload;
+            li01_word_count = ft_li_chunk_payload_size(current) / 4;
+            li01_payload = ft_li_chunk_payload(current);
             break;
         }
         current = (FtLiChunkHeader *)(
-            (uint8_t *)current + current->payload_size + 8);
-    } while (current->tag != FT_LI_CHUNK_END);
+            (uint8_t *)current + ft_li_chunk_payload_size(current) + 8);
+    } while (ft_li_chunk_tag(current) != FT_LI_CHUNK_END);
 }
 
 
@@ -145,7 +156,7 @@ void ft_app_update_maximum_sixfold_li00_chunk_size(const FtLiChunkHeader *chunk)
     int32_t required;
 
     maximum = g_app_max_sixfold_li00_chunk_size;
-    required = chunk->payload_size * 6;
+    required = ft_li_chunk_payload_size(chunk) * 6;
     if (maximum < required) {
         g_app_max_sixfold_li00_chunk_size = required;
     }
@@ -160,7 +171,7 @@ void ft_app_update_maximum_doubled_chunk_size(const FtLiChunkHeader *chunk)
     int32_t required;
 
     maximum = g_app_max_doubled_chunk_size;
-    required = chunk->payload_size * 2;
+    required = ft_li_chunk_payload_size(chunk) * 2;
     if (maximum < required) {
         g_app_max_doubled_chunk_size = required;
     }
@@ -173,13 +184,13 @@ int32_t ft_app_load_li02_record_table(
     const FtLiChunkHeader *chunk,
     uint8_t *const *lookup_table)
 {
-    const uint16_t *source;
+    const uint8_t *source;
     int32_t count;
     FtLi02Record *record;
     int32_t lookup_index;
 
-    source = (const uint16_t *)chunk->payload;
-    count = chunk->payload_size / (int32_t)sizeof(FtLi02SourceRecord);
+    source = ft_li_chunk_payload(chunk);
+    count = ft_li_chunk_payload_size(chunk) / (int32_t)sizeof(FtLi02SourceRecord);
     g_app_li02_record_table = (FtLi02Record *)ft_platform_allocate_named_memory_arena_block(
         g_script_player_memory_arena_index,
         (uint32_t)count * sizeof(FtLi02Record));
@@ -190,15 +201,15 @@ int32_t ft_app_load_li02_record_table(
     if (count > 0) {
         record = g_app_li02_record_table;
         do {
-            record->value_00 = *source++;
-            record->value_04 = *source++;
-            record->value_08 = *source++;
-            record->value_0c = *source++;
-            record->value_10 = *source++;
-            record->value_14 = *source++;
+            record->value_00 = take_u16(&source);
+            record->value_04 = take_u16(&source);
+            record->value_08 = take_u16(&source);
+            record->value_0c = take_u16(&source);
+            record->value_10 = take_u16(&source);
+            record->value_14 = take_u16(&source);
 
-            lookup_index = *(const int32_t *)source;
-            source += 2;
+            lookup_index = (int32_t)ft_le_u32_at(source, 0);
+            source += 4;
             if (lookup_index > 30) {
                 lookup_index = 0;
             } else if (lookup_index < 0) {
@@ -220,12 +231,12 @@ int32_t ft_app_load_li03_record_table(
     uint8_t *const *primary_lookup_table,
     uint8_t *const *secondary_lookup_table)
 {
-    const uint16_t *source;
+    const uint8_t *source;
     int32_t count;
     FtLi03Record *record;
 
-    source = (const uint16_t *)chunk->payload;
-    count = chunk->payload_size / (int32_t)sizeof(FtLi03SourceRecord);
+    source = ft_li_chunk_payload(chunk);
+    count = ft_li_chunk_payload_size(chunk) / (int32_t)sizeof(FtLi03SourceRecord);
     g_app_li03_record_table = (FtLi03Record *)ft_platform_allocate_named_memory_arena_block(
         g_script_player_memory_arena_index,
         (uint32_t)count * sizeof(FtLi03Record));
@@ -236,14 +247,14 @@ int32_t ft_app_load_li03_record_table(
     if (count > 0) {
         record = g_app_li03_record_table;
         do {
-            record->signed_value_00 = (int32_t)(int16_t)*source++ << 8;
-            record->signed_value_04 = (int32_t)(int16_t)*source++ << 8;
-            record->value_08 = (uint32_t)*source++ << 8;
-            record->value_0c = (uint32_t)*source++ << 8;
-            record->value_10 = (uint32_t)*source++ << 8;
-            record->value_14 = (uint32_t)*source++ << 8;
-            record->primary_lookup_value_18 = primary_lookup_table[*source++];
-            record->secondary_lookup_value_1c = secondary_lookup_table[*source++];
+            record->signed_value_00 = (int32_t)(int16_t)take_u16(&source) << 8;
+            record->signed_value_04 = (int32_t)(int16_t)take_u16(&source) << 8;
+            record->value_08 = (uint32_t)take_u16(&source) << 8;
+            record->value_0c = (uint32_t)take_u16(&source) << 8;
+            record->value_10 = (uint32_t)take_u16(&source) << 8;
+            record->value_14 = (uint32_t)take_u16(&source) << 8;
+            record->primary_lookup_value_18 = primary_lookup_table[take_u16(&source)];
+            record->secondary_lookup_value_1c = secondary_lookup_table[take_u16(&source)];
             ++record;
             --count;
         } while (count != 0);
@@ -260,10 +271,10 @@ void **ft_app_build_software_render_command_stream_by_index(int32_t command_inde
 {
     FtRenderCommandSourceRecord *record;
     uint32_t *output;
-    short *pair_words;
+    const unsigned char *pair_words;
     int32_t *pair_output;
     void **addresses;
-    unsigned char *input;
+    const unsigned char *input;
     int32_t pair_count;
     int32_t count;
     int32_t opcode;
@@ -277,7 +288,8 @@ void **ft_app_build_software_render_command_stream_by_index(int32_t command_inde
     /* Coordinate pairs, scaled by 16. */
     pair_output = g_app_li01_scratch_buffer;
     for (count = pair_count * 2; count > 0; --count) {
-        *pair_output++ = (int32_t)*pair_words++ * 16;
+        *pair_output++ = (int32_t)ft_li_i16_at(pair_words) * 16;
+        pair_words += 2;
     }
     addresses = g_app_li00_quarter_scratch_buffer;
     output = g_app_li00_scratch_buffer;
@@ -290,17 +302,17 @@ void **ft_app_build_software_render_command_stream_by_index(int32_t command_inde
                 do {
                     *addresses++ = output;
                     output[0] = opcode;
-                    output[1] = FT_RASTER_WORD(&g_app_li03_record_table[*(short *)input]);
+                    output[1] = FT_RASTER_WORD(&g_app_li03_record_table[ft_li_i16_at(input)]);
                     input += 2;
                     output[2] = FT_RASTER_WORD(output + 5);
-                    value = (uint32_t)*(unsigned short *)input * 256;
+                    value = (uint32_t)ft_le_u16_at(input, 0) * 256;
                     output[5] = value;
                     input += 2;
                     output[6] = 0;
                     output[7] = 0;
-                    output[8] = (uint32_t)*(unsigned short *)input * 256;
+                    output[8] = (uint32_t)ft_le_u16_at(input, 0) * 256;
                     input += 2;
-                    index = *(short *)input;
+                    index = ft_li_i16_at(input);
                     input += 2;
                     output[3] = (uint32_t)g_app_li01_scratch_buffer[index * 2];
                     output[4] = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
@@ -313,12 +325,12 @@ void **ft_app_build_software_render_command_stream_by_index(int32_t command_inde
                 do {
                     *addresses++ = output;
                     *output++ = opcode;
-                    index = *(short *)input;
+                    index = ft_li_i16_at(input);
                     input += 2;
                     *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
                     *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
                     ++output;
-                    index = *(short *)input;
+                    index = ft_li_i16_at(input);
                     input += 2;
                     *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
                     *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
@@ -336,17 +348,17 @@ void **ft_app_build_software_render_command_stream_by_index(int32_t command_inde
                 do {
                     *addresses++ = output;
                     *output++ = opcode;
-                    index = *(short *)input;
+                    index = ft_li_i16_at(input);
                     input += 2;
                     *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
                     *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
                     ++output;
-                    index = *(short *)input;
+                    index = ft_li_i16_at(input);
                     input += 2;
                     *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
                     *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
                     ++output;
-                    index = *(short *)input;
+                    index = ft_li_i16_at(input);
                     input += 2;
                     *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
                     *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
@@ -361,19 +373,19 @@ void **ft_app_build_software_render_command_stream_by_index(int32_t command_inde
                 do {
                     *addresses++ = output;
                     *output++ = opcode;
-                    index = *(short *)input;
+                    index = ft_li_i16_at(input);
                     input += 2;
                     *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
                     *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
-                    index = *(short *)input;
+                    index = ft_li_i16_at(input);
                     input += 2;
                     *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
                     *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
-                    index = *(short *)input;
+                    index = ft_li_i16_at(input);
                     input += 2;
                     *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
                     *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
-                    index = *(short *)input;
+                    index = ft_li_i16_at(input);
                     input += 2;
                     *output++ = FT_RASTER_WORD(&g_app_li02_record_table[index]);
                     *output++ = FT_RASTER_WORD(g_app_li02_record_table[index].lookup_value_18);
@@ -385,19 +397,19 @@ void **ft_app_build_software_render_command_stream_by_index(int32_t command_inde
                 do {
                     *addresses++ = output;
                     *output++ = opcode;
-                    index = *(short *)input;
+                    index = ft_li_i16_at(input);
                     input += 2;
                     *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
                     *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
-                    index = *(short *)input;
+                    index = ft_li_i16_at(input);
                     input += 2;
                     *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
                     *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
-                    index = *(short *)input;
+                    index = ft_li_i16_at(input);
                     input += 2;
                     *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
                     *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
-                    index = *(short *)input;
+                    index = ft_li_i16_at(input);
                     input += 2;
                     *output++ = FT_RASTER_WORD(&g_app_li02_record_table[index]);
                     *output++ = FT_RASTER_WORD(g_app_li02_record_table[index].lookup_value_18);
@@ -410,15 +422,15 @@ void **ft_app_build_software_render_command_stream_by_index(int32_t command_inde
                 do {
                     *addresses++ = output;
                     *output++ = opcode;
-                    index = *(short *)input;
+                    index = ft_li_i16_at(input);
                     input += 2;
                     *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
                     *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
-                    index = *(short *)input;
+                    index = ft_li_i16_at(input);
                     input += 2;
                     *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
                     *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
-                    index = *(short *)input;
+                    index = ft_li_i16_at(input);
                     input += 2;
                     *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
                     *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
