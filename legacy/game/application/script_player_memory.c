@@ -1,5 +1,0 @@
-/* Table des enregistrements li02 du lecteur de script (application/script_player_runtime.cpp). */
-#include "application/script_player_runtime.h"
-
-/* Origine : 0x004C4C64 g_FtLi02RecordTable. */
-FtLi02Record *g_app_li02_record_table;

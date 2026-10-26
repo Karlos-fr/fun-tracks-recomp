@@ -8,6 +8,15 @@
  */
 #include "render/software/ft_render_sprite.h"
 
+/**
+ * @brief Copie un sprite dans l'image, découpé au rectangle de l'image.
+ * @param target Image et rectangle de découpe.
+ * @param x_fixed8 Position du point d'accroche, en 256e de pixel.
+ * @param y_fixed8 Position verticale.
+ * @param source Sprite.
+ * @note Hauteur nulle ou négative sans découpe : l'original bouclait sans fin ; ici, rien n'est
+ * copié. Origine : 0x00465CE5.
+ */
 void ft_render_blit_sprite(const FtRenderSpriteTarget *target, int32_t x_fixed8, int32_t y_fixed8,
                            const FtRenderSpriteSource *source)
 {

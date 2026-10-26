@@ -225,6 +225,14 @@ static bool get_path_info(const char *game_path, SDL_PathInfo *info)
     return SDL_GetPathInfo(path, info);
 }
 
+/**
+ * @brief Choisit la provenance des données du jeu.
+ * @param kind Dossier ou paquet.
+ * @param path Dossier racine, ou fichier du paquet ; NULL ou "" : le dossier courant.
+ * @return true si la provenance est prise ; false pour un paquet (pas encore pris en charge) ou un
+ *         dossier introuvable : la provenance précédente reste alors en place.
+ * @note Sans appel, les données sont lues et écrites dans le dossier courant, comme en 1997.
+ */
 bool ft_fs_mount(FtFsSourceKind kind, const char *path)
 {
     char normalized[FT_FS_PATH_CAPACITY];
@@ -255,21 +263,42 @@ bool ft_fs_mount(FtFsSourceKind kind, const char *path)
     return true;
 }
 
+/**
+ * @brief Ouvre un fichier existant en lecture binaire.
+ * @param game_path Chemin du jeu (« \ » ou « / », casse indifférente).
+ * @return Le fichier, ou NULL s'il n'existe pas ou ne s'ouvre pas.
+ */
 FtFsFile *ft_fs_open_read(const char *game_path)
 {
     return open_file(game_path, "rb");
 }
 
+/**
+ * @brief Crée un fichier (ou le vide s'il existe) et l'ouvre en écriture binaire.
+ * @param game_path Chemin du jeu ; un fichier existant de casse différente est réutilisé, sinon le
+ *        nom est créé tel qu'écrit dans son dossier (dossiers du chemin retrouvés sans la casse).
+ * @return Le fichier, ou NULL si le dossier n'existe pas ou n'est pas accessible en écriture.
+ */
 FtFsFile *ft_fs_open_write(const char *game_path)
 {
     return open_file(game_path, "wb");
 }
 
+/**
+ * @brief Ouvre un fichier existant en lecture et écriture binaires, sans le vider (« rb+ »).
+ * @param game_path Chemin du jeu.
+ * @return Le fichier, ou NULL s'il n'existe pas ou ne s'ouvre pas.
+ */
 FtFsFile *ft_fs_open_update(const char *game_path)
 {
     return open_file(game_path, "r+b");
 }
 
+/**
+ * @brief Taille d'un fichier ouvert, sans changer la position de lecture.
+ * @param file Fichier ouvert, ou NULL.
+ * @return Taille en octets ; -1 pour NULL ou en cas d'erreur.
+ */
 long ft_fs_get_size(FtFsFile *file)
 {
     Sint64 size;
@@ -281,6 +310,12 @@ long ft_fs_get_size(FtFsFile *file)
     return size < 0 ? -1 : (long)size;
 }
 
+/**
+ * @brief Place la position de lecture ou d'écriture.
+ * @param file Fichier ouvert, ou NULL.
+ * @param offset Décalage en octets depuis le début du fichier.
+ * @return true si la position est prise.
+ */
 bool ft_fs_seek(FtFsFile *file, long offset)
 {
     if (file == NULL) {
@@ -289,6 +324,13 @@ bool ft_fs_seek(FtFsFile *file, long offset)
     return SDL_SeekIO(file->stream, (Sint64)offset, SDL_IO_SEEK_SET) >= 0;
 }
 
+/**
+ * @brief Lit des octets à la position courante.
+ * @param file Fichier ouvert, ou NULL.
+ * @param destination Mémoire qui reçoit les octets.
+ * @param byte_count Nombre d'octets voulus.
+ * @return Nombre d'octets lus, plus petit à la fin du fichier ; 0 pour NULL.
+ */
 size_t ft_fs_read(FtFsFile *file, void *destination, size_t byte_count)
 {
     if (file == NULL || byte_count == 0) {
@@ -297,6 +339,13 @@ size_t ft_fs_read(FtFsFile *file, void *destination, size_t byte_count)
     return SDL_ReadIO(file->stream, destination, byte_count);
 }
 
+/**
+ * @brief Écrit des octets à la position courante.
+ * @param file Fichier ouvert en écriture, ou NULL.
+ * @param source Octets à écrire.
+ * @param byte_count Nombre d'octets.
+ * @return Nombre d'octets écrits ; 0 pour NULL.
+ */
 size_t ft_fs_write(FtFsFile *file, const void *source, size_t byte_count)
 {
     if (file == NULL || byte_count == 0) {
@@ -305,6 +354,14 @@ size_t ft_fs_write(FtFsFile *file, const void *source, size_t byte_count)
     return SDL_WriteIO(file->stream, source, byte_count);
 }
 
+/**
+ * @brief Écrit un texte formaté comme printf (journal, listes de mise au point).
+ * @param file Fichier ouvert en écriture, ou NULL.
+ * @param format Format de printf ; le texte produit est tronqué à 1 023 octets.
+ * @return Nombre d'octets écrits ; 0 pour NULL.
+ * @note Les fins de ligne restent « \n » : les fichiers texte de 1997 (ouverts en « w ») en
+ *       avaient « \r\n » sous Windows ; seuls des fichiers de mise au point sont concernés.
+ */
 size_t ft_fs_print(FtFsFile *file, const char *format, ...)
 {
     char text[FT_FS_PRINT_CAPACITY];
@@ -323,11 +380,21 @@ size_t ft_fs_print(FtFsFile *file, const char *format, ...)
     return ft_fs_write(file, text, SDL_strlen(text));
 }
 
+/**
+ * @brief Envoie au disque ce qui attend dans les tampons du fichier.
+ * @param file Fichier ouvert, ou NULL.
+ * @return true si rien n'est resté en attente.
+ */
 bool ft_fs_flush(FtFsFile *file)
 {
     return file != NULL && SDL_FlushIO(file->stream);
 }
 
+/**
+ * @brief Ferme un fichier.
+ * @param file Fichier ouvert, ou NULL (sans effet).
+ * @return true si la fermeture a réussi (pour un fichier écrit : toutes les données sont parties).
+ */
 bool ft_fs_close(FtFsFile *file)
 {
     bool is_closed;
@@ -340,6 +407,11 @@ bool ft_fs_close(FtFsFile *file)
     return is_closed;
 }
 
+/**
+ * @brief Dit si un fichier existe.
+ * @param game_path Chemin du jeu.
+ * @return true pour un fichier existant (un dossier ne compte pas).
+ */
 bool ft_fs_exists(const char *game_path)
 {
     SDL_PathInfo info;
@@ -347,6 +419,11 @@ bool ft_fs_exists(const char *game_path)
     return get_path_info(game_path, &info) && info.type == SDL_PATHTYPE_FILE;
 }
 
+/**
+ * @brief Taille d'un fichier désigné par son chemin.
+ * @param game_path Chemin du jeu.
+ * @return Taille en octets, ou -1 si le fichier n'existe pas.
+ */
 long ft_fs_get_file_size(const char *game_path)
 {
     SDL_PathInfo info;
@@ -357,6 +434,15 @@ long ft_fs_get_file_size(const char *game_path)
     return (long)info.size;
 }
 
+/**
+ * @brief Lit une tranche d'un fichier.
+ * @param game_path Chemin du jeu.
+ * @param offset Début de la tranche, en octets depuis le début du fichier.
+ * @param destination Mémoire qui reçoit la tranche.
+ * @param byte_count Taille de la tranche.
+ * @return Nombre d'octets lus (moins que byte_count si le fichier est plus court), ou -1 si le
+ *         fichier ne s'ouvre pas.
+ */
 long ft_fs_read_slice(const char *game_path, long offset, void *destination, size_t byte_count)
 {
     FtFsFile *file;
@@ -373,6 +459,13 @@ long ft_fs_read_slice(const char *game_path, long offset, void *destination, siz
     return (long)transferred;
 }
 
+/**
+ * @brief Lit un fichier entier dans une mémoire allouée.
+ * @param game_path Chemin du jeu.
+ * @param size_out Reçoit la taille en octets ; peut être NULL.
+ * @return Le contenu, à libérer par ft_fs_free_file_contents(), ou NULL si le fichier n'existe pas,
+ *         est vide ou ne se lit pas en entier.
+ */
 void *ft_fs_load_file(const char *game_path, size_t *size_out)
 {
     FtFsFile *file;
@@ -401,11 +494,22 @@ void *ft_fs_load_file(const char *game_path, size_t *size_out)
     return contents;
 }
 
+/**
+ * @brief Libère un contenu rendu par ft_fs_load_file().
+ * @param contents Contenu, ou NULL (sans effet).
+ */
 void ft_fs_free_file_contents(void *contents)
 {
     SDL_free(contents);
 }
 
+/**
+ * @brief Écrit un fichier entier (créé, ou vidé puis réécrit).
+ * @param game_path Chemin du jeu.
+ * @param source Contenu.
+ * @param byte_count Taille du contenu.
+ * @return Nombre d'octets écrits, ou -1 si le fichier ne s'ouvre pas en écriture.
+ */
 long ft_fs_write_file(const char *game_path, const void *source, size_t byte_count)
 {
     FtFsFile *file;
@@ -422,6 +526,11 @@ long ft_fs_write_file(const char *game_path, const void *source, size_t byte_cou
     return (long)transferred;
 }
 
+/**
+ * @brief Supprime un fichier (fantômes de course).
+ * @param game_path Chemin du jeu.
+ * @return true si le fichier a été supprimé ; false s'il n'existait pas, comme remove() en 1997.
+ */
 bool ft_fs_delete(const char *game_path)
 {
     char path[FT_FS_PATH_CAPACITY];
@@ -493,6 +602,15 @@ static int SDLCALL compare_names_upper(const void *left, const void *right)
     return SDL_toupper(*a) - SDL_toupper(*b);
 }
 
+/**
+ * @brief Liste les fichiers d'un dossier (banques de sons, rangées par fichier numéroté).
+ * @param game_directory Chemin du jeu du dossier.
+ * @param callback Appelée une fois par fichier ; les sous-dossiers ne sont pas listés.
+ * @param context Passé tel quel à callback.
+ * @return false si le dossier ne se lit pas.
+ * @note Ordre des noms comparés en majuscules, celui de _findfirst sur NTFS en 1997, le même sur
+ *       toutes les plateformes. Les fichiers cachés ou système ne sont plus écartés.
+ */
 bool ft_fs_list_directory(const char *game_directory, FtFsListFn callback, void *context)
 {
     char path[FT_FS_PATH_CAPACITY];
@@ -521,6 +639,13 @@ bool ft_fs_list_directory(const char *game_directory, FtFsListFn callback, void 
     return is_listed;
 }
 
+/**
+ * @brief Renomme un fichier.
+ * @param existing_path Chemin du jeu du fichier existant.
+ * @param new_path Nouveau chemin du jeu.
+ * @return true si le fichier a été renommé ; false s'il n'existe pas ou si new_path existe déjà,
+ *         comme rename() en 1997.
+ */
 bool ft_fs_rename(const char *existing_path, const char *new_path)
 {
     char old_resolved[FT_FS_PATH_CAPACITY];

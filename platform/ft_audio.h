@@ -4,7 +4,7 @@
  *
  * Remplace DirectSound de la couche Windows de 1997 (InitializeDirectSound, 0x00467A50, et le
  * tampon circulaire verrouillé par LockSoundOutputRegions, 0x00467640). Le jeu mélange toujours
- * ses voix lui-même (legacy/engine/audio/sound_backend.c) dans un bloc de 10 ms, puis le confie à
+ * ses voix lui-même (game/audio/sound_backend.c) dans un bloc de 10 ms, puis le confie à
  * ft_audio au lieu de l'écrire dans le tampon DirectSound. La musique (ft_music) a son propre flux,
  * mélangé par SDL avec celui des effets sur le même périphérique de sortie.
  *

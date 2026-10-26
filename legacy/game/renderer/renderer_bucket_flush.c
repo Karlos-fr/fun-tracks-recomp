@@ -1,7 +1,0 @@
-/* Renderer storage owner retained during command-unit regrouping.
- * COMMON/external layout and original object boundary remain unproven. */
-#include "base_types.h"
-#include "renderer/world_scene.h"
-
-/* Origine : 0x005C43B8 g_FtSpatialBucketHeadTableBase. */
-FtRendererBucketNode **g_gfx_spatial_bucket_head_table_base;

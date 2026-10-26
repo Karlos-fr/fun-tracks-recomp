@@ -1,0 +1,102 @@
+/**
+ * @file configure_race_graphics_mode.c
+ * @brief Mode graphique de la course : palette et image.
+ *
+ * Fichier d'origine établi par sa réserve de constantes, 0x0047A828-0x0047A847 (25,0, 0,02,
+ * 0,5, 10,0) ; le fichier suivant garde son propre 0,5.
+ */
+#include "game/renderer/configure_race_graphics_mode.h"
+#include "game/data/global_data_links.h"
+#include "game/application/race_session_loading.h"
+#include "game/application/track_asset_names.h"
+#include "game/simulation/active_car_auxiliary_position.h"
+#include "game/simulation/participant_speed_range_flags.h"
+#include "game/simulation/race_timing_reset.h"
+
+/* Origine : 0x0043DFB0 ConfigureRaceGraphicsMode. */
+/** Applique le mode graphique de la course, sa palette et son image ; rend 0. */
+int32_t __cdecl ft_gfx_configure_race_graphics_mode(void)
+{
+    int32_t i;
+    if (g_graphics_mode_selection == 0) {
+        int32_t i;
+        g_graphics_width = 320;
+        g_graphics_height = 200;
+        g_graphics_color_depth = 8;
+        g_graphics_back_buffer_count = 1;
+        if (!ft_render_reinitialize_graphics_backend()) {
+            sprintf(((char *)g_graphics_error_buffer_anchor),"Cannot use this graphics mode.\n");
+            g_game_unread_graphics_error_flag = 1;
+            return 0;
+        }
+        g_frame_width = 320;
+        (*(int32_t *)&g_frame_height) = 200;
+        for (i = 0; g_sim_active_car_count > i; ++i) {
+            (*(FtRenderAuxRecord * *)&g_sim_car_camera_base)[i].projection_scale_x = 200;
+            (*(FtRenderAuxRecord * *)&g_sim_car_camera_base)[i].projection_scale_y = 164;
+            (*(FtRenderAuxRecord * *)&g_sim_car_camera_base)[i].combined_scale = 25.0;
+        }
+        ft_gfx_upload_level_palette_and_sync_render_state();
+        if (g_sim_participant0_speed_range_flag == 1 && !g_race_is_two_players && g_race_player_view_count == 1 && g_race_speed_range_rule_mode == 1) {
+            int32_t value = (*(FtLevelInfo * *)&g_race_level_info)->palette_factor / 2;
+            ft_render_upload_graphics_palette(ft_gfx_blend_rgb_palette_toward_color((*(uint8_t * *)&g_level_color_file_buffer) + 8,34,34,49,
+                (value * 0.02) * 0.5,0));
+        }
+    }
+    if (g_graphics_mode_selection == 1) {
+        g_graphics_width = 640;
+        g_graphics_height = 480;
+        g_graphics_color_depth = 8;
+        g_graphics_back_buffer_count = 1;
+        if (!ft_render_reinitialize_graphics_backend()) {
+            sprintf(((char *)g_graphics_error_buffer_anchor),"Cannot use this graphics mode.\n");
+            g_game_unread_graphics_error_flag = 1;
+            return 0;
+        }
+        g_frame_width = 640;
+        (*(int32_t *)&g_frame_height) = 480;
+        for (i = 0; g_sim_active_car_count > i; ++i) {
+            (*(FtRenderAuxRecord * *)&g_sim_car_camera_base)[i].projection_scale_x = 425;
+            (*(FtRenderAuxRecord * *)&g_sim_car_camera_base)[i].projection_scale_y = 425;
+            (*(FtRenderAuxRecord * *)&g_sim_car_camera_base)[i].combined_scale = 10.0;
+        }
+        ft_gfx_upload_level_palette_and_sync_render_state();
+        if (g_sim_participant0_speed_range_flag == 1 && !g_race_is_two_players && g_race_player_view_count == 1 && g_race_speed_range_rule_mode == 1) {
+            int32_t value = (*(FtLevelInfo * *)&g_race_level_info)->palette_factor / 2;
+            ft_render_upload_graphics_palette(ft_gfx_blend_rgb_palette_toward_color((*(uint8_t * *)&g_level_color_file_buffer) + 8,34,34,49,
+                (value * 0.02) * 0.5,0));
+        }
+    }
+    if (g_graphics_mode_selection == 2) {
+        g_graphics_width = 800;
+        g_graphics_height = 600;
+        g_graphics_color_depth = 8;
+        g_graphics_back_buffer_count = 1;
+        if (!ft_render_reinitialize_graphics_backend()) {
+            sprintf(((char *)g_graphics_error_buffer_anchor),"Cannot use this graphics mode.\n");
+            g_game_unread_graphics_error_flag = 1;
+            return 0;
+        }
+        g_frame_width = 800;
+        (*(int32_t *)&g_frame_height) = 600;
+        for (i = 0; g_sim_active_car_count > i; ++i) {
+            (*(FtRenderAuxRecord * *)&g_sim_car_camera_base)[i].projection_scale_x = 550;
+            (*(FtRenderAuxRecord * *)&g_sim_car_camera_base)[i].projection_scale_y = 550;
+            (*(FtRenderAuxRecord * *)&g_sim_car_camera_base)[i].combined_scale = 10.0;
+        }
+        ft_gfx_upload_level_palette_and_sync_render_state();
+        if (g_sim_participant0_speed_range_flag == 1 && !g_race_is_two_players && g_race_player_view_count == 1 && g_race_speed_range_rule_mode == 1) {
+            int32_t value = (*(FtLevelInfo * *)&g_race_level_info)->palette_factor / 2;
+            ft_render_upload_graphics_palette(ft_gfx_blend_rgb_palette_toward_color((*(uint8_t * *)&g_level_color_file_buffer) + 8,34,34,49,
+                (value * 0.02) * 0.5,0));
+        }
+    }
+    ft_render_configure_software_render_target(g_frame_buffer,g_frame_width,g_frame_width,(*(int32_t *)&g_frame_height),8);
+    for (i = 0; (*(int32_t *)&g_frame_width) * (*(int32_t *)&g_frame_height) > i; ++i) {
+        (*(uint8_t * *)&g_frame_buffer)[i] = 0;
+    }
+    ft_gfx_configure_race_viewports_and_rasterizer();
+    ft_app_compute_frame_delta();
+    return 0;
+}
+

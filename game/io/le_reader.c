@@ -6,6 +6,7 @@
 
 #include <string.h>
 
+/** @brief Prépare un lecteur au début d'un bloc. */
 void ft_le_reader_init(FtLeReader *reader, const void *data, size_t size)
 {
     reader->data = (const uint8_t *)data;
@@ -14,6 +15,7 @@ void ft_le_reader_init(FtLeReader *reader, const void *data, size_t size)
     reader->failed = 0;
 }
 
+/** @brief Place le lecteur à une position absolue (échec si elle dépasse la fin). */
 void ft_le_reader_seek(FtLeReader *reader, size_t position)
 {
     if (position > reader->size) {
@@ -38,6 +40,7 @@ static const uint8_t *take(FtLeReader *reader, size_t count)
     return bytes;
 }
 
+/** @brief Entier de 16 bits sans signe à un décalage d'un bloc (sans contrôle de taille). */
 uint16_t ft_le_u16_at(const void *data, size_t offset)
 {
     const uint8_t *bytes = (const uint8_t *)data + offset;
@@ -45,6 +48,7 @@ uint16_t ft_le_u16_at(const void *data, size_t offset)
     return (uint16_t)(bytes[0] | (bytes[1] << 8));
 }
 
+/** @brief Entier de 32 bits sans signe à un décalage d'un bloc (sans contrôle de taille). */
 uint32_t ft_le_u32_at(const void *data, size_t offset)
 {
     const uint8_t *bytes = (const uint8_t *)data + offset;
@@ -53,6 +57,7 @@ uint32_t ft_le_u32_at(const void *data, size_t offset)
            ((uint32_t)bytes[3] << 24);
 }
 
+/** @brief Lit un octet. */
 uint8_t ft_le_read_u8(FtLeReader *reader)
 {
     const uint8_t *bytes = take(reader, 1);
@@ -60,6 +65,7 @@ uint8_t ft_le_read_u8(FtLeReader *reader)
     return bytes ? bytes[0] : 0;
 }
 
+/** @brief Lit un entier de 16 bits sans signe. */
 uint16_t ft_le_read_u16(FtLeReader *reader)
 {
     const uint8_t *bytes = take(reader, 2);
@@ -67,11 +73,13 @@ uint16_t ft_le_read_u16(FtLeReader *reader)
     return bytes ? ft_le_u16_at(bytes, 0) : 0;
 }
 
+/** @brief Lit un entier de 16 bits signé. */
 int16_t ft_le_read_i16(FtLeReader *reader)
 {
     return (int16_t)ft_le_read_u16(reader);
 }
 
+/** @brief Lit un entier de 32 bits sans signe. */
 uint32_t ft_le_read_u32(FtLeReader *reader)
 {
     const uint8_t *bytes = take(reader, 4);
@@ -79,11 +87,13 @@ uint32_t ft_le_read_u32(FtLeReader *reader)
     return bytes ? ft_le_u32_at(bytes, 0) : 0;
 }
 
+/** @brief Lit un entier de 32 bits signé. */
 int32_t ft_le_read_i32(FtLeReader *reader)
 {
     return (int32_t)ft_le_read_u32(reader);
 }
 
+/** @brief Lit un flottant de 32 bits (IEEE 754). */
 float ft_le_read_f32(FtLeReader *reader)
 {
     uint32_t bits = ft_le_read_u32(reader);
@@ -93,6 +103,7 @@ float ft_le_read_f32(FtLeReader *reader)
     return value;
 }
 
+/** @brief Copie count octets tels quels (texte, pixels). */
 void ft_le_read_bytes(FtLeReader *reader, void *out, size_t count)
 {
     const uint8_t *bytes = take(reader, count);
@@ -104,6 +115,13 @@ void ft_le_read_bytes(FtLeReader *reader, void *out, size_t count)
     }
 }
 
+/**
+ * @brief Décode en place une suite de mots de 32 bits petit-boutistes (maillages, animations,
+ * placements) : chaque mot devient un int32_t de la machine. Sur une machine petit-boutiste, les
+ * octets ne changent pas.
+ * @param words Bloc chargé, aligné sur 4 octets.
+ * @param byte_count Taille du bloc ; un reste de moins de 4 octets n'est pas touché.
+ */
 void ft_le_decode_words(void *words, size_t byte_count)
 {
     uint8_t *bytes = (uint8_t *)words;

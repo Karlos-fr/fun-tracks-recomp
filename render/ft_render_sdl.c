@@ -7,6 +7,7 @@
  */
 #include "render/ft_render_engine.h"
 #include "render/ft_render.h"
+#include "render/ft_render_sdl.h"
 
 #include <SDL3/SDL.h>
 

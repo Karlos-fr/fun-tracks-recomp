@@ -29,6 +29,15 @@ static FtSpatialHit *write_hit(const FtSpatialBound *bound, FtSpatialHit *out)
     return out + 1;
 }
 
+/**
+ * @brief Candidats des bornes basses : start_depth ≤ z ≤ start_depth + span.
+ * @param bounds Bornes de la cellule.
+ * @param count Nombre de bornes.
+ * @param depth Profondeur z du point.
+ * @param position Position x du point.
+ * @param out Premier candidat à écrire.
+ * @return Fin des candidats écrits. Origine : 0x004466A8.
+ */
 FtSpatialHit *ft_sim_collect_lower_bound_hits(const FtSpatialBound *const *bounds, int count,
                                               int32_t depth, int32_t position, FtSpatialHit *out)
 {
@@ -46,6 +55,15 @@ FtSpatialHit *ft_sim_collect_lower_bound_hits(const FtSpatialBound *const *bound
     return out;
 }
 
+/**
+ * @brief Candidats des bornes hautes : start_depth + span ≤ z ≤ start_depth.
+ * @param bounds Bornes de la cellule.
+ * @param count Nombre de bornes.
+ * @param depth Profondeur z du point.
+ * @param position Position x du point.
+ * @param out Premier candidat à écrire.
+ * @return Fin des candidats écrits. Origine : 0x00446711.
+ */
 FtSpatialHit *ft_sim_collect_upper_bound_hits(const FtSpatialBound *const *bounds, int count,
                                               int32_t depth, int32_t position, FtSpatialHit *out)
 {

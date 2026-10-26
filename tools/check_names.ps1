@@ -1,9 +1,8 @@
 ﻿# Refuse les entités anonymes et les noms interdits (CONVENTIONS.md, « Aucune entité anonyme »).
 #
-# Parcourt les .c, .cpp et .h de game/, render/, platform/, tests/ et legacy/. Les fichiers importés
-# du decomp pas encore renommés sont listés dans docs/NAME_EXCEPTIONS.txt (un chemin ou motif par
-# ligne) ; cette liste doit être vide à la fin de l'étape 4 du plan. La règle FtAddress32 vaut aussi
-# pour legacy/ depuis l'étape 8.3 (adresses 32 bits remplacées par de vrais pointeurs).
+# Parcourt les .c, .cpp et .h de game/, render/, platform/ et tests/. Les fichiers exemptés sont
+# listés dans docs/NAME_EXCEPTIONS.txt (un chemin ou motif par ligne ; vide depuis l'étape 4 du plan).
+# La règle FtAddress32 vaut depuis l'étape 8.3 (adresses 32 bits remplacées par de vrais pointeurs).
 # Code de sortie : 0 si rien n'est trouvé, 1 sinon.
 param([string]$Root = (Split-Path -Parent $PSScriptRoot))
 
@@ -26,7 +25,7 @@ if (Test-Path $exceptionsFile) {
 }
 
 $found = 0
-foreach ($dir in 'game', 'render', 'platform', 'tests', 'legacy') {
+foreach ($dir in 'game', 'render', 'platform', 'tests') {
     $path = Join-Path $Root $dir
     if (-not (Test-Path $path)) { continue }
     foreach ($file in Get-ChildItem $path -Recurse -Include *.c, *.cpp, *.h) {

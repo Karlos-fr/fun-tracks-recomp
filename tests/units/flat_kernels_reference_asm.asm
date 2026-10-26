@@ -1,5 +1,5 @@
 ; Banc d'essai (tests/units/flat_test.c) : noyaux d'origine des commandes de type 0 et 15,
-; recopiés tels quels de legacy/raster/renderer/software_rasterizer_dispatch_entries_asm.asm
+; recopiés tels quels de render/software/raster/software_rasterizer_dispatch_entries_asm.asm
 ; (0x004507C3-0x004510B1 et la préparation qui le précède) et software_rasterizer_textured_span_block_asm.asm
 ; (0x00454678), avec leurs variables dans le même ordre en mémoire que dans l'original
 ; (le noyau du type 15 écrit des mots de 32 bits qui chevauchent les variables voisines).

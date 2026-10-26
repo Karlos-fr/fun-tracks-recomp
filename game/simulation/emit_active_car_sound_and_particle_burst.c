@@ -1,0 +1,101 @@
+/**
+ * @file emit_active_car_sound_and_particle_burst.c
+ * @brief Son et gerbe de particules de la voiture active (0x00443440).
+ *
+ * Fichier d'origine à part. Limites : 2,0 et 20,0 répétés avec
+ * update_active_car_sound_and_particle_effects (avant) ; 1024,0, 4,0 et 2,0 avec
+ * emit_active_car_particle_effects (après).
+ */
+#include "game/simulation/emit_active_car_sound_and_particle_burst.h"
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+#include "game/application/game_lifecycle_graphics.h"
+#include "game/application/race_session_loading.h"
+#include "game/application/update_frame_and_race_timers.h"
+#include "game/application/world_asset_loading.h"
+#include "game/simulation/active_car_surface_effect.h"
+
+
+
+/* Origine : 0x00443440 EmitActiveCarSoundAndParticleBurst. */
+/** Son et gerbe de particules de la voiture active. */
+void ft_sim_emit_active_car_sound_and_particle_burst(void)
+{
+    FtSimCar *car;
+    FtSimSpriteParticle *command;
+    FtAudioVoice *voice;
+    int32_t index;
+    double random_height;
+
+    index = FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_ACTIVE_CAR_INDEX;
+    car = &FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_CARS[index];
+    ft_sound_start_positional_sound(
+        0, 3, FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_PARTICIPANT_WORDS[FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_ACTIVE_CAR_INDEX * 19] + 4,
+        0, 0x10000u, 0x55F0u, 0,
+        (float)(int32_t)car->rear_axle_x,
+        (float)(int32_t)car->rear_axle_z);
+
+    index = FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_ACTIVE_CAR_INDEX;
+    car = &FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_CARS[index];
+    voice = ft_audio_resolve_sound_voice_handle(car->burst_sound_handle);
+    if (FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_PARTICIPANT_WORDS[FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_ACTIVE_CAR_INDEX * 19] == 3 &&
+            voice == 0) {
+        car = &FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_CARS[FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_ACTIVE_CAR_INDEX];
+        car->burst_sound_handle = ft_sound_start_positional_sound(
+            0, 3, 3, 1, 0xE000u, 0, 0,
+            (float)(int32_t)car->position_x,
+            (float)(int32_t)car->position_z);
+    }
+
+    index = 10;
+    do {
+        command = FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_EFFECT_COMMAND;
+        /* Acces au mot global direct: retablit le load index avant ce store. */
+        FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_EFFECT_TYPE_WORD = 1;
+        car = &FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_CARS[FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_ACTIVE_CAR_INDEX];
+        command->position_x =
+            (int32_t)(car->position_x * 1024.0);
+        command->position_y =
+            (int32_t)(car->position_y * 1024.0);
+        command->position_z =
+            (int32_t)(car->position_z * 1024.0);
+        command->velocity_x = (int32_t)(
+            ((double)ft_math_draw_random_unit() * 4.0 -
+                2.0) * 1024.0);
+        command->velocity_y = (int32_t)(
+            (double)ft_math_draw_random_unit() * 1024.0);
+        command->velocity_z = (int32_t)(
+            ((double)ft_math_draw_random_unit() * 4.0 -
+                2.0) * 1024.0);
+        command->vertical_acceleration = 0;
+        command->horizontal_damping = 0x400;
+        command->resource_index = 4;
+        command->animation_step = 0x99;
+        command->size = 0x32000;
+        command->size_step = 0x800;
+        command->animation_frames = FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_EFFECT_RESOURCE;
+        command->animation_position = 0;
+
+        /* Recharger la voiture apres cet appel, comme l ASM a +0x233..+0x256. */
+        random_height = (double)ft_math_draw_random_unit() * 20.0;
+        car = &FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_CARS[FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_ACTIVE_CAR_INDEX];
+        command->vertex_x = (int32_t)(random_height + car->body_min_x);
+        command->vertex_y = 0;
+        command->vertex_z = (int32_t)(
+            (double)ft_math_draw_random_unit() * 60.0 -
+                30.0);
+
+        car = &FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_CARS[FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_ACTIVE_CAR_INDEX];
+        command->angle_x =
+            (int32_t)(car->roll_rad * 1024.0);
+        command->angle_y =
+            (int32_t)(car->heading_rad * 1024.0);
+        command->angle_z =
+            (int32_t)(car->pitch_rad * 1024.0);
+        command->lifetime = 50;
+        command->age = 0;
+        ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
+        --index;
+    } while (index != 0);
+}

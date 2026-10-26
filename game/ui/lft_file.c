@@ -19,6 +19,12 @@ enum FtLftFileLayout {
     LFT_PIXELS = 0x84C
 };
 
+/**
+ * @brief Lit une police chargée.
+ * @param data Octets du fichier (gardés tant que font->pixels sert).
+ * @param size Taille du fichier.
+ * @param font Rempli si le résultat est FT_LFT_FILE_OK.
+ */
 FtLftFileResult ft_lft_file_parse(const void *data, size_t size, FtLftFile *font)
 {
     FtLeReader reader;

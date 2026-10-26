@@ -3,7 +3,7 @@
 usage : python tools/rename_symbols.py <table.csv> [--dry-run]
 
 Table CSV, en-tête « old,new » : un identifiant C par ligne. Le renommage s'applique, en mot entier,
-à legacy/ et tests/ (fichiers .c, .cpp, .h ; dans les .asm, la forme décorée _old devient _new).
+à game/, render/, platform/ et tests/ (fichiers .c, .cpp, .h ; dans les .asm, la forme décorée _old devient _new).
 Le marqueur du decomp placé avant la définition (« // FUNCTION: FUNWIN 0x… » ou
 « // GLOBAL: FUNWIN 0x… ») devient « /* Origine : 0x… AncienNom. */ », lu par
 tools/gen_origin_map.py ; ces commentaires d'origine ne sont jamais renommés. Refuse un nouveau
@@ -18,7 +18,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-SOURCE_DIRS = ("legacy", "tests")
+SOURCE_DIRS = ("game", "render", "platform", "tests")
 C_SUFFIXES = {".c", ".cpp", ".h"}
 ASM_SUFFIXES = {".asm", ".inc"}
 MARKER = re.compile(r"^([ \t]*)// (?:FUNCTION|GLOBAL): FUNWIN (0x[0-9A-Fa-f]{8})[ \t]*$")

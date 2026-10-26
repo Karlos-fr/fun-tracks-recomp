@@ -36,6 +36,13 @@ static const FtSpatialBound *const *list_entry(const FtSpatialBound **list, int3
     return list + index;
 }
 
+/**
+ * @brief Lit un fichier .SRF chargé.
+ * @param data Octets du fichier.
+ * @param size Taille du fichier.
+ * @param level Rempli ; ses tableaux sont alloués (ft_srf_release les libère).
+ * @return 1 si le fichier est complet et cohérent, 0 sinon (level est alors vide).
+ */
 int ft_srf_parse(const void *data, size_t size, FtSrfLevel *level)
 {
     FtLeReader reader;
@@ -132,6 +139,12 @@ int ft_srf_parse(const void *data, size_t size, FtSrfLevel *level)
     return 1;
 }
 
+/**
+ * @brief Relie chaque bord à son objet propriétaire : owner_base + rang × owner_stride.
+ * @param level Fichier lu.
+ * @param owner_base Premier objet de la réserve d'objets spatiaux.
+ * @param owner_stride Taille d'un objet de la réserve dans ce programme.
+ */
 void ft_srf_bind_owners(FtSrfLevel *level, const void *owner_base, size_t owner_stride)
 {
     int32_t index;
@@ -142,6 +155,7 @@ void ft_srf_bind_owners(FtSrfLevel *level, const void *owner_base, size_t owner_
     }
 }
 
+/** @brief Libère les tableaux d'un fichier lu et remet level à zéro. */
 void ft_srf_release(FtSrfLevel *level)
 {
     free(level->cells);

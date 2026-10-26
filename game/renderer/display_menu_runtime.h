@@ -1,0 +1,81 @@
+/**
+ * @file display_menu_runtime.h
+ * @brief Déclarations communes de l'affichage des menus (0x00402970-0x00404587).
+ */
+#ifndef FUNTRACKS_DISPLAY_MENU_RUNTIME_H
+#define FUNTRACKS_DISPLAY_MENU_RUNTIME_H
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include "game/renderer/display_modes.h"
+#include "game/application/menu_object_records.h"
+#include "game/base_types.h"
+#include "game/renderer/store_timed_text_message.h"
+#include "game/renderer/initialize_menu_resources_and_state.h"
+#include "game/renderer/apply_animated_menu_framebuffer_ripple.h"
+#include "render/world/world_scene.h"
+#include "game/renderer/cdp_decoder.h"
+#include "game/application/multiplayer_sync.h"
+#include "game/application/menu_canada_resources.h"
+#include "game/renderer/update_frontend_sequence_frame.h"
+#include "game/audio/sound_resource_bank.h"
+#include "game/input/reset_menu_input_and_selection_state.h"
+#include "game/application/script_player_runtime.h"
+#include "game/input/set_input_counter_and_rate_a_on_code6.h"
+#include "game/renderer/configure_current_display_mode.h"
+#include "platform/engine/directinput_backend.h"
+#include "game/application/race_session.h"
+#include "game/audio/sound_runtime.h"
+#include "game/audio/cd_audio.h"
+#include "platform/engine/file_utility.h"
+#include "render/software/lft_font.h"
+#include "render/software/graphics_dispatch.h"
+#include "render/software/sprite_descriptor.h"
+#include "game/application/menu_pages.h"
+#include "game/application/menu_network_session.h"
+#include "game/renderer/cdp_types.h"
+#include "render/software/software_render_parameters.h"
+#include "game/audio/audio.h"
+#include "game/application/record_bank_initialization.h"
+#include "game/renderer/menu_frontend_state.h"
+
+/** Vue partielle de l'état du rendu 3D des menus (g_game_main_render_state_address) : seuls
+ *  les champs écrits par les menus sont nommés, le reste est l'état du rendu non décrit ici. */
+typedef struct FtDisplayMenuRenderStatePartial {
+    double camera_position[3];             /**< +0x00, x, y, z (1000, 1100, 800 au menu Canada). */
+    unsigned char other_state_a[0x18];     /**< +0x18, non lu par les menus. */
+    double projection_scale_30;            /**< +0x30, 1.0 aux menus. */
+    unsigned char other_state_b[0x64];     /**< +0x38, non lu par les menus. */
+    int32_t viewport_center_x_9c;             /**< +0x9C, demi-largeur de l'affichage. */
+    int32_t viewport_center_y_a0;             /**< +0xA0. */
+    uint32_t other_state_c;           /**< +0xA4, non lu par les menus. */
+} FtDisplayMenuRenderStatePartial;
+
+
+typedef struct FtLongPairPartial {
+    int32_t low;
+    int32_t high;
+} FtLongPairPartial;
+
+#define FT_MENU_FRAMEBUFFER_BYTE_COUNT 64000u
+#define FT_ENTER_KEY_CODE 0x1cu
+#define FT_LFT_FONT_SLOT_STRIDE 0x640u
+
+
+/* Champs intérieurs des blocs d'état des menus, adressés par décalage dans leurs blocs. */
+
+#include "platform/engine/joystick_devices.h"
+
+#include "game/data/absolute_symbols.h"
+
+#include "platform/engine/graphics.h"
+
+
+
+
+
+#include "render/software/raster/software_rasterizer_command_list.h"
+
+
+
+#endif /* FUNTRACKS_DISPLAY_MENU_RUNTIME_H */

@@ -43,10 +43,6 @@ typedef struct FtRenderEngine {
     void (*present)(const uint32_t *pixels, const uint32_t *palette, const uint32_t *overlay);
 } FtRenderEngine;
 
-/** Moteur SDL_Renderer (Direct3D 11 sous Windows, choisi par SDL). */
-extern const FtRenderEngine g_render_engine_sdl;
-/** Moteur WebGPU (wgpu-native : Direct3D 12 sous Windows). */
-extern const FtRenderEngine g_render_engine_webgpu;
 
 #ifdef __cplusplus
 }

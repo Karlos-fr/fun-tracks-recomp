@@ -40,7 +40,7 @@ add_library(ft_game STATIC
     game/video/cdp_file.c
     game/audio/sound_file.c)
 target_include_directories(ft_game PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-# CRT statique, comme le jeu importé qui lie cette bibliothèque (legacy/legacy.cmake).
+# CRT statique, comme le jeu qui lie cette bibliothèque (game/game.cmake).
 set_property(TARGET ft_game PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
 target_compile_definitions(ft_game PRIVATE FT_VERSION_STRING="${PROJECT_VERSION}")
 ft_set_warnings(ft_game)
@@ -68,9 +68,9 @@ endif()
 # Réglages propres au poste (chemins), non versionnés : voir local/settings.cmake.example.
 include(${CMAKE_CURRENT_SOURCE_DIR}/local/settings.cmake OPTIONAL)
 
-# Jeu importé du decomp (legacy/) : Windows 32 bits seulement, jusqu'au passage en 64 bits.
-option(FT_LEGACY "Construire le jeu importé du decomp (legacy/)" ON)
+# Jeu complet (code reconstruit du decomp) : Windows 32 bits seulement, jusqu'au passage en 64 bits.
+option(FT_LEGACY "Construire le jeu complet (code reconstruit du decomp)" ON)
 if(FT_LEGACY AND NOT FT_CORE_ONLY AND WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 4)
     enable_language(CXX)
-    include(${CMAKE_CURRENT_SOURCE_DIR}/legacy/legacy.cmake)
+    include(${CMAKE_CURRENT_SOURCE_DIR}/game/game.cmake)
 endif()

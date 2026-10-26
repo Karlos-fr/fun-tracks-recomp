@@ -11,6 +11,13 @@
 
 #include "game/io/le_reader.h"
 
+/**
+ * @brief Lit l'en-tête d'une vidéo.
+ * @param data Octets du fichier.
+ * @param size Taille disponible (au moins les 16 octets de l'en-tête).
+ * @param info Rempli quand le résultat vaut 1.
+ * @return 1 pour une vidéo CDP de version 100, sinon 0.
+ */
 int ft_cdp_file_read_header(const void *data, size_t size, FtCdpFileInfo *info)
 {
     FtLeReader reader;

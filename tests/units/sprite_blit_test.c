@@ -2,7 +2,7 @@
  * @file sprite_blit_test.c
  * @brief Banc d'essai : copie de sprites en C (render/software) contre le noyau assembleur d'origine.
  *
- * Origine de la référence : FUN_WIN.EXE 0x00465CE5 (legacy/engine/renderer/
+ * Origine de la référence : FUN_WIN.EXE 0x00465CE5 (render/software/
  * software_renderer_blit_runtime_asm.asm, octets identiques à l'original après relocation),
  * chemin sans transformation. Le noyau lit l'image et la découpe dans des variables globales du
  * moteur, définies ici.

@@ -2,7 +2,7 @@
 
 usage : python tools/gen_origin_map.py [--check]
 
-Sources lues : les définitions de legacy/, game/, render/ et platform/ précédées d'un commentaire « Origine : 0x… NomDuDecomp »
+Sources lues : les définitions de game/, render/ et platform/ précédées d'un commentaire « Origine : 0x… NomDuDecomp »
 (entités renommées) ou d'un marqueur « // FUNCTION: FUNWIN 0x… » / « // GLOBAL: FUNWIN 0x… »
 (pas encore renommées : nom actuel = nom du decomp). --check échoue si le fichier n'est pas à jour.
 """
@@ -18,8 +18,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 ORIGIN = re.compile(r"Origine : (0x[0-9A-Fa-f]{8}) (\w+)")
 MARKER = re.compile(r"// (FUNCTION|GLOBAL): FUNWIN (0x[0-9A-Fa-f]{8})")
-# Code importé, puis les dossiers où il part en quittant legacy/ (étapes 5 à 8 du plan).
-SOURCE_FOLDERS = ("legacy", "game", "render", "platform")
+# Code du jeu (legacy/ jusqu'à l'étape 8.5, rangé depuis dans ces trois dossiers).
+SOURCE_FOLDERS = ("game", "render", "platform")
 DEFINITION = re.compile(r"^[A-Za-z_][\w \t\*]*?\b([A-Za-z_]\w*)\s*(\(|\[|=|;)")
 
 
