@@ -27,12 +27,14 @@ void __cdecl ft_gfx_configure_race_viewports_and_rasterizer(void)
 {
     int32_t i;
     int32_t scale_index;
+    /* Couple (largeur, hauteur) du groupe de configuration de rendu. */
+    scale_index = g_race_render_configuration_group * 2;
     if (g_race_is_two_players && g_race_is_single_view != 1) {
-        g_race_split_view_width = (int32_t)((*(int32_t *)&g_frame_width) * *(double *)((uint8_t *)((double (*)[2])g_race_view_scale_pairs) + (scale_index = g_race_render_configuration_group * 16)) * 0.5);
+        g_race_split_view_width = (int32_t)((*(int32_t *)&g_frame_width) * g_race_view_scale_pairs[scale_index] * 0.5);
     } else {
-        g_race_split_view_width = (int32_t)((*(int32_t *)&g_frame_width) * *(double *)((uint8_t *)((double (*)[2])g_race_view_scale_pairs) + (scale_index = g_race_render_configuration_group * 16)));
+        g_race_split_view_width = (int32_t)((*(int32_t *)&g_frame_width) * g_race_view_scale_pairs[scale_index]);
     }
-    g_race_view_height = (int32_t)((*(int32_t *)&g_frame_height) * *(double *)((uint8_t *)((double (*)[2])g_race_view_scale_pairs) + scale_index + 8));
+    g_race_view_height = (int32_t)((*(int32_t *)&g_frame_height) * g_race_view_scale_pairs[scale_index + 1]);
     g_race_view_width_scale = (int32_t)((*(int32_t *)&g_frame_width) * 204.796875);
     g_race_view_height_scale = (int32_t)((*(int32_t *)&g_frame_height) * 327.675);
 

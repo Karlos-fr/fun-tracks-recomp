@@ -124,7 +124,7 @@ extern uint32_t g_sim_car_mesh_buffers[22000];
 /** Objets de piste proches, recueillis par ft_scene_collect_nearby_world_spatial_objects. */
 #define FT_SIM_NEARBY_OBJECTS ((unsigned char **)g_world_dword_pool1500)
 /** Nombre d'objets dans FT_SIM_NEARBY_OBJECTS (mot +0x60 de l'état du moteur de rendu). */
-#define FT_SIM_NEARBY_OBJECT_COUNT (*(int32_t *)(void *)((unsigned char *)g_world_renderer_state + 0x60))
+#define FT_SIM_NEARBY_OBJECT_COUNT (g_world_renderer_state->near_object_count)
 /** Mot d'un objet de piste (FtSpatialObject) à un décalage d'octets. */
 /** Demi-mot d'un objet de piste (FtSpatialObject) à un décalage d'octets. */
 /** Résultat commun des recherches de sol. */

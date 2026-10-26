@@ -37,7 +37,6 @@ extern "C" {
 
 
 /* État de la séquence des menus. */
-#define FT_FRONTEND_PAD_RECORD ((unsigned char *)&g_joystick_devices.joysticks[0].x_axis)
 
 
 
@@ -205,7 +204,7 @@ int ft_gfx_initialize_software_rasterizer(
  *  palette et présentation. Rend le code de résultat des menus. */
 int32_t ft_gfx_update_frontend_sequence_frame(void)
 {
-    unsigned char *input_record;
+    const FtJoystickState *pad;
     int32_t pad_index;
     int32_t tick_index;
     short axis_value;
@@ -234,45 +233,44 @@ int32_t ft_gfx_update_frontend_sequence_frame(void)
             }
 
             pad_index = 0;
-            input_record = FT_FRONTEND_PAD_RECORD;
+            pad = &g_joystick_devices.joysticks[0];
             do {
-                if (input_record == FT_FRONTEND_PAD_RECORD) {
-                    if (g_menu_pages[FT_MENU_PAGE_PLAYER2_CAR] == g_menu_snapshot_page) goto next_input_record;
+                if (pad == &g_joystick_devices.joysticks[0]) {
+                    if (g_menu_pages[FT_MENU_PAGE_PLAYER2_CAR] == g_menu_snapshot_page) goto next_pad;
                 }
-                if (input_record == FT_FRONTEND_PAD_RECORD + 68) {
-                    if (g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR] == g_menu_snapshot_page) goto next_input_record;
+                if (pad == &g_joystick_devices.joysticks[1]) {
+                    if (g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR] == g_menu_snapshot_page) goto next_pad;
                 }
-                if (*(int32_t *)(void *)(input_record - 16) == 0 ||
-                    *(int32_t *)(void *)(input_record - 12) == 0) {
-                    goto next_input_record;
+                if (pad->is_present == 0 || pad->is_enabled == 0) {
+                    goto next_pad;
                 }
 
-                if (input_record[16] != 0) {
+                if (pad->buttons[0] != 0) {
                     if (g_menu_pad_button_latches.is_confirm_held[pad_index] == 0) {
-                        ((unsigned char *)(uintptr_t)g_input_state_byte_table_base)[28] = 1;
+                        g_input_state_byte_table_base[28] = 1;
                         g_menu_pad_button_latches.is_confirm_held[pad_index] = 1;
                     }
                 } else {
                     g_menu_pad_button_latches.is_confirm_held[pad_index] = 0;
                 }
-                if (input_record[17] != 0) {
+                if (pad->buttons[1] != 0) {
                     if (g_menu_pad_button_latches.is_back_held[pad_index] == 0) {
-                        ((unsigned char *)(uintptr_t)g_input_state_byte_table_base)[1] = 1;
+                        g_input_state_byte_table_base[1] = 1;
                         g_menu_pad_button_latches.is_back_held[pad_index] = 1;
                     }
                 } else {
                     g_menu_pad_button_latches.is_back_held[pad_index] = 0;
                 }
 
-                axis_value = *(short *)(void *)input_record;
+                axis_value = pad->x_axis;
                 converted_value = abs((int)axis_value);
                 if (converted_value > FT_MENU_PAD_AXIS_THRESHOLD) {
                     if (g_menu_pad_axis_latches.is_horizontal_held[pad_index] == 0) {
                         if (axis_value < 0) {
-                            ((unsigned char *)(uintptr_t)g_input_state_byte_table_base)[203] = 1;
+                            g_input_state_byte_table_base[203] = 1;
                             g_menu_pad_axis_latches.is_horizontal_held[pad_index] = 1;
                         } else {
-                            ((unsigned char *)(uintptr_t)g_input_state_byte_table_base)[205] = 1;
+                            g_input_state_byte_table_base[205] = 1;
                             g_menu_pad_axis_latches.is_horizontal_held[pad_index] = 1;
                         }
                     }
@@ -280,25 +278,25 @@ int32_t ft_gfx_update_frontend_sequence_frame(void)
                     g_menu_pad_axis_latches.is_horizontal_held[pad_index] = 0;
                 }
 
-                axis_value = *(short *)(void *)(input_record + 2);
+                axis_value = pad->y_axis;
                 converted_value = abs((int)axis_value);
                 if (converted_value > FT_MENU_PAD_AXIS_THRESHOLD) {
                     if (g_menu_pad_axis_latches.is_vertical_held[pad_index] == 0) {
                         if (axis_value < 0) {
-                            ((unsigned char *)(uintptr_t)g_input_state_byte_table_base)[200] = 1;
+                            g_input_state_byte_table_base[200] = 1;
                             g_menu_pad_axis_latches.is_vertical_held[pad_index] = 1;
                         } else {
-                            ((unsigned char *)(uintptr_t)g_input_state_byte_table_base)[208] = 1;
+                            g_input_state_byte_table_base[208] = 1;
                             g_menu_pad_axis_latches.is_vertical_held[pad_index] = 1;
                         }
                     }
                 } else {
                     g_menu_pad_axis_latches.is_vertical_held[pad_index] = 0;
                 }
-next_input_record:
+next_pad:
                 ++pad_index;
-                input_record += 68;
-            } while (input_record < FT_FRONTEND_PAD_RECORD + 136);
+                ++pad;
+            } while (pad < &g_joystick_devices.joysticks[2]);
 
             ft_platform_poll_direct_input_events();
             ft_gfx_no_op_after_direct_input_poll();
@@ -549,9 +547,9 @@ decoder_finished:
 
     if (g_menu_pages[FT_MENU_PAGE_LANGUAGE] == g_menu_snapshot_page) {
         if (g_menu_is_first_frontend_entry == 0) {
-            ((unsigned char *)(uintptr_t)g_input_state_byte_table_base)[28] = 1;
+            g_input_state_byte_table_base[28] = 1;
         }
-        ((unsigned char *)(uintptr_t)g_input_state_byte_table_base)[28] = 1;
+        g_input_state_byte_table_base[28] = 1;
     }
     if (g_menu_voice_timer >= 1278.0 && g_menu_is_loaded != 0) {
         g_menu_is_loaded = 0;
@@ -572,11 +570,11 @@ finish:
     if (g_menu_pages[FT_MENU_PAGE_NETWORK_ROLE] == g_menu_snapshot_page) {
         if (g_menu_pending_network_role_selection != 0) {
             ((int32_t *)(uintptr_t)g_menu_snapshot_page)[5] = g_menu_pending_network_role_selection - 1;
-            ((unsigned char *)(uintptr_t)g_input_state_byte_table_base)[28] = 1;
+            g_input_state_byte_table_base[28] = 1;
             ft_app_advance_script_player_frame();
             g_menu_pending_network_role_selection = 0;
         } else {
-            ((unsigned char *)(uintptr_t)g_input_state_byte_table_base)[1] = 1;
+            g_input_state_byte_table_base[1] = 1;
         }
     }
 

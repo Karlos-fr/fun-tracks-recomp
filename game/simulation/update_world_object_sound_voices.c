@@ -32,7 +32,7 @@ void ft_sim_update_world_object_sound_voices(void)
     double attenuation;
     double secondary_attenuation;
     double scaled_attenuation;
-    int32_t reference_byte_offset;
+    int32_t reference_index;
     int32_t observed_index;
     const FtSimCar *observed_car;
 
@@ -86,13 +86,12 @@ use_track_reference:
         object_id = *(int32_t *)((unsigned char *)(uintptr_t)FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_TABLE +
             object_table_offset);
         position = &FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_POSITION_BASE[object_id];
-        /* Each track-reference record occupies twenty bytes. */
-        reference_byte_offset =
-            (FT_WORLD_OBJECT_SOUND_VOICES_SELECTED_TRACK_INDEX * 3 + FT_WORLD_OBJECT_SOUND_VOICES_ROUTE_REFERENCE_VARIANT) * 20;
+        reference_index =
+            (FT_WORLD_OBJECT_SOUND_VOICES_SELECTED_TRACK_INDEX * 3 + FT_WORLD_OBJECT_SOUND_VOICES_ROUTE_REFERENCE_VARIANT);
         component_x = (int32_t)fabs((double)position->position_x -
-            (double)*(float *)((unsigned char *)FT_WORLD_OBJECT_SOUND_VOICES_TRACK_REFERENCE_TABLE + reference_byte_offset));
+            (double)FT_WORLD_OBJECT_SOUND_VOICES_TRACK_REFERENCE_TABLE[reference_index].x);
         component_z = (int32_t)fabs((double)position->position_z -
-            (double)*(float *)((unsigned char *)FT_WORLD_OBJECT_SOUND_VOICES_TRACK_REFERENCE_TABLE + reference_byte_offset + 8));
+            (double)FT_WORLD_OBJECT_SOUND_VOICES_TRACK_REFERENCE_TABLE[reference_index].z);
         goto compute_attenuation;
 
 use_observed_car:

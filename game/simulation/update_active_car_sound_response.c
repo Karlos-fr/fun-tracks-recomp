@@ -26,7 +26,7 @@ void ft_sim_update_active_car_sound_response(void)
 {
     FtSimCar *active_car;
     FtSimCar *reference_car;
-    int32_t track_offset;
+    int32_t reference_index;
     FtAudioVoice *voice;
     int32_t component_a;
     int32_t component_b;
@@ -69,13 +69,12 @@ track_gate:
         goto observed_distance;
     }
     {
-        /* Retain the byte offset across FTOL, rather than the full pointer. */
-        track_offset = (FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_SELECTED_TRACK * 3 +
-            FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_REFERENCE_VARIANT) * sizeof(FtSimTrackCamera);
+        reference_index = (FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_SELECTED_TRACK * 3 +
+            FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_REFERENCE_VARIANT);
         component_a = (int32_t)fabs(active_car->position_x -
-            (double)*(float *)((unsigned char *)FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_TRACK_REFERENCES + track_offset));
+            (double)FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_TRACK_REFERENCES[reference_index].x);
         component_b = (int32_t)fabs(active_car->position_z -
-            (double)*(float *)((unsigned char *)FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_TRACK_REFERENCES + track_offset + 8));
+            (double)FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_TRACK_REFERENCES[reference_index].z);
         goto distance_ready;
     }
 observed_distance:
