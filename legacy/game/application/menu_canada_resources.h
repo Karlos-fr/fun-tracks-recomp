@@ -2,6 +2,12 @@
 #define FUNTRACKS_MENU_CANADA_RESOURCES_H
 
 #include "base_types.h"
+#include "application/script_player_runtime.h"
+#include "renderer/world_scene.h"
+#include "renderer/configure_current_display_mode.h"
+#include "runtime/file_utility.h"
+#include "renderer/lft_font.h"
+#include "renderer/graphics_dispatch.h"
 
 #define FT_CANADA_TEXTURE_FILE_COUNT 8
 #define FT_CANADA_TEXTURE_PATH_STRIDE 50
@@ -10,38 +16,6 @@
 #define FT_CANADA_SHADOW_BLOCK_SIZE 65536
 #define FT_CANADA_SHADE_ROW_SIZE 256
 
-extern long ft_render_measure_lft_text_width(const char *text, long font_slot);
-extern int32_t ft_render_lft_text(const char *text, int32_t font_slot, int32_t x, int32_t y);
-extern void ft_gfx_present_software_framebuffer(void);
-extern void ft_render_upload_graphics_palette(FtAddress32 value);
-extern long ft_file_get_file_size_by_path(const char *file_name);
-extern long ft_file_read_exact_file_slice_at_offset(
-    const char *file_name,
-    void *destination,
-    unsigned long byte_count,
-    long offset);
-extern int32_t ft_app_initialize_script_player_from_li_chunks(
-    void *first_chunk,
-    const uint32_t *primary_lookup_table,
-    const uint32_t *secondary_lookup_values);
-extern long ft_scene_build_texture_mipmaps(
-    FtAddress32 state,
-    long width,
-    long height,
-    long x,
-    long y,
-    long count,
-    FtAddress32 table_a,
-    FtAddress32 table_b,
-    FtAddress32 palette);
-extern long ft_scene_allocate_world_spatial_object(
-    FtAddress32 owner_slot,
-    FtAddress32 bounds,
-    FtAddress32 user,
-    unsigned long object_tag,
-    unsigned long placement_component,
-    long radius,
-    unsigned long visibility_group);
 extern void *memset(void *destination, int value, unsigned long count);
 
 extern FtAddress32 g_gfx_software_framebuffer;

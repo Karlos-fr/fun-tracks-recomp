@@ -2,6 +2,7 @@
 #define FUNTRACKS_SOFTWARE_SAMPLE_RASTERIZATION_H
 
 #include "base_types.h"
+#include "renderer/resource_memory.h"
 
 typedef struct FtRasterSampleTriangle {
     uint32_t reserved_00;
@@ -152,8 +153,6 @@ extern int32_t g_render_mirror_viewport_left;
 extern uint32_t g_render_mirror_pitch;
 extern FtAddress32 g_render_mirror_buffer;
 
-extern FtAddress32 ft_render_allocate_memory_if_nonzero(uint32_t size);
-extern void ft_render_free_memory_if_nonzero(FtAddress32 allocation);
 
 extern unsigned char g_render_sample_span_carry;
 extern unsigned long g_render_sample_span_step;

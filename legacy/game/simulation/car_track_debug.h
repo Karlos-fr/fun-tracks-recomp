@@ -1,6 +1,9 @@
 #ifndef FUNTRACKS_CAR_TRACK_DEBUG_H
 #define FUNTRACKS_CAR_TRACK_DEBUG_H
 #include "base_types.h"
+#include "simulation/update_active_car_simulation.h"
+#include "simulation/update_car_track_interaction.h"
+#include "renderer/lft_font.h"
 #include "reconstruction/global_data_links.h"
 #include "simulation/car.h"
 #include "world/track_geometry_loading.h"
@@ -60,25 +63,6 @@ enum FtSimTrackInteractionStrides {
 #pragma pack(push, 4)
 #pragma pack(pop)
 
-long ft_sim_average_indexed_triplet_value_with_bias(
-    const FtIndexedTripletContext *context,
-    unsigned long unused_1,
-    unsigned long unused_2);
-void ft_sim_draw_bitmap_font_text_to_8bit_surface(
-    long x,
-    long y,
-    const char *text,
-    unsigned char *surface,
-    long stride,
-    const void *font_data,
-    int color_bias);
-void ft_sim_update_car_track_interaction(char car_index);
-void ft_sim_draw_debug_integer_label_and_advance_row(
-    const char *label,
-    int32_t value);
-void ft_sim_draw_debug_float_label_and_advance_row(
-    const char *label,
-    double value);
 void ft_sim_draw_car_debug_linked_record_markers(int32_t car_index);
 void ft_sim_draw_debug_vector_endpoints(
     double horizontal_delta,
@@ -120,16 +104,6 @@ extern FtSimOpponentSpeedLimit g_sim_opponent_speed_limits[FT_SIM_SPEED_LIMIT_TR
 extern double g_car_motion_slot_weights[30];
 extern int32_t g_app_system_font_handles[8];
 
-extern void ft_sim_update_active_car_simulation(long control_a, long control_b, long control_c, long control_d);
-extern int32_t ft_render_lft_text(
-    const char *text,
-    int32_t font_slot,
-    int32_t x,
-    int32_t y);
-void ft_track_draw_debug_pixel_no_op(
-    int32_t x,
-    int32_t y,
-    int8_t color);
 
 
 #endif /* FUNTRACKS_CAR_TRACK_DEBUG_H */

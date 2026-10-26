@@ -5,6 +5,8 @@
  */
 
 #include "base_types.h"
+#include "application/update_and_render_main_menu.h"
+#include "application/process_main_menu_input_and_state.h"
 #include "renderer/sprite_descriptor.h"
 #include "renderer/cdp_types.h"
 #include "reconstruction/global_data_links.h"
@@ -114,8 +116,6 @@ uint8_t g_palette_conversion_table_write_bias;
 
 /* BEGIN BATCH-PORTED GLOBAL STATE */
 
-extern void __cdecl ft_app_update_and_render_main_menu(void);
-extern int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, signed char command);
 extern uint8_t g_menu_key_commands[256];
 
 extern FtMenuObjectRecord g_menu_de_pages[24];

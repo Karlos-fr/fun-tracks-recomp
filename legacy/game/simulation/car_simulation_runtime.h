@@ -2,6 +2,12 @@
 #define FUNTRACKS_CAR_SIMULATION_RUNTIME_H
 
 #include "simulation/world_object_records.h"
+#include "simulation/dynamic_world_simulation.h"
+#include "renderer/world_scene.h"
+#include "audio/sound_runtime.h"
+#include "audio/positional_sound.h"
+#include "audio/cd_audio.h"
+#include "application/application_diagnostics.h"
 #include "base_types.h"
 #include "reconstruction/global_data_links.h"
 #include "simulation/car.h"
@@ -95,26 +101,6 @@ extern FtSimTrackContact *ft_sim_probe_track_contact(
     long coordinate_a,
     long coordinate_b,
     long coordinate_c);
-extern long ft_sim_insert_dynamic_world_object(const long *record);
-extern long ft_sound_start_positional_sound(
-    long bank_index,
-    long block_index,
-    long resource_index,
-    long loop_count,
-    long level,
-    long playback_rate_hz,
-    long priority_bias,
-    float position_x,
-    float position_z);
-extern int ft_scene_initialize_spatial_object(
-    void *object,
-    void *mesh,
-    long resource_index,
-    unsigned short object_id,
-    long placement_component,
-    long radius,
-    long visibility_group);
-extern long ft_diag_debug_log(const char *format, ...);
 #include <stdlib.h>
 extern FtAddress32 g_ghost_wheel_mesh_table_anchor[44];
 extern unsigned char g_sim_car_wheel_meshes[66560];
@@ -685,9 +671,6 @@ extern unsigned long g_frame_height;
 extern unsigned long g_frame_width;
 #include "platform/joystick_devices.h"
 
-extern long ft_audio_update_cd_audio_status(void);
-extern long ft_audio_read_cd_audio_disc_track_information(void);
-extern long ft_audio_play_cd_audio_track(long track_number);
 extern double cos(double value);
 
 extern unsigned char g_app_flying_parts_flame_frames[256]; /* 0x00498288 */
@@ -699,7 +682,6 @@ extern long g_sim_track_probe_triangle_z[10];
 extern FtSimTrackContact g_sim_track_probe_candidates[10];
 extern FtAddress32 g_sim_car_camera_base;
 extern long g_sim_track_surface_result[];
-extern long ft_scene_collect_nearby_world_spatial_objects(void);
 extern FtAddress32 g_world_object_component_table;
 extern FtAddress32 g_level_mesh_data;
 
@@ -709,12 +691,9 @@ extern FtAddress32 g_race_car_object_transforms;
 extern long g_keyboard_cheat_toggle_flags[10];
 extern unsigned char g_sim_car_shadow_bounds[960];
 
-extern long ft_scene_move_world_object(FtAnimatedObjectTransform *record);
-extern long ft_scene_insert_world_spatial_object(void *record);
 
 extern unsigned char g_sim_saved_car_command_sets[176];
 
-extern FtAudioVoice *ft_audio_resolve_sound_voice_handle(long handle);
 extern long g_game_is_player_catch_up_enabled;
 extern double g_ghost_frame_time;
 extern unsigned char g_sim_car_direction_tables[13200];

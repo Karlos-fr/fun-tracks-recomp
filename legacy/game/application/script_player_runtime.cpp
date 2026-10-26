@@ -4,6 +4,9 @@
 /* Compiled as C++ for operator new and delete (0x004695E0, 0x004695F0,
  * called by the original routines); every name keeps C linkage. */
 extern "C" {
+#include "platform/memory_resource_management.h"
+#include "audio/sound_runtime.h"
+#include "renderer/graphics_dispatch.h"
 
 #include "application/script_player_runtime.h"
 #include "application/menu_object_records.h"
@@ -474,7 +477,6 @@ unsigned long ft_app_build_software_render_command_stream_by_index(long command_
 /* Origine : 0x00410860 ReleaseScriptPlayerMemoryArena. */
 int32_t ft_app_release_script_player_memory_arena(void)
 {
-    return ft_platform_release_named_memory_arena(g_script_player_memory_arena_index);
 }
 
 
@@ -1123,7 +1125,6 @@ int32_t ft_app_process_sound_queue_if_enabled(void)
 
     enabled = g_menu_sound_queue_flag_address;
     if (enabled != 0) {
-        return ft_audio_process_sound_queue();
     }
     return enabled;
 }
@@ -1374,7 +1375,6 @@ int32_t ft_app_draw_page_resource_at_pixel_position(
 
     position.x_00 = x << 8;
     position.y_04 = y << 8;
-    return ft_render_draw_software_resource(resource, &position, NULL);
 }
 
 

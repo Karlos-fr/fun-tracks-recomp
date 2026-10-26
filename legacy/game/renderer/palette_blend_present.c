@@ -7,6 +7,7 @@
  * proven (no constant here). Compiler profile: MSVC 4.2 /O2 /G5.
  */
 #include "renderer/palette_blend_present.h"
+#include "renderer/graphics_dispatch.h"
 #include <stdlib.h>
 
 
@@ -27,16 +28,6 @@ long ft_gfx_present_frame_impl(void)
 
     presentation_mode = FT_FRAME_PRESENTATION_MODE;
     if (presentation_mode == 1) {
-        return ft_render_copy_pixels_to_graphics_surface(
-            FT_FRAME_BUFFER,
-            FT_FRAME_WIDTH,
-            0,
-            0,
-            FT_FRAME_WIDTH,
-            FT_FRAME_HEIGHT,
-            FT_PRIMARY_SURFACE_RECORD,
-            0,
-            0);
     }
     (void)ft_render_copy_pixels_to_graphics_surface(
         FT_FRAME_BUFFER,
@@ -48,7 +39,6 @@ long ft_gfx_present_frame_impl(void)
         FT_SOFTWARE_SURFACE_STATE,
         0,
         0);
-    return ft_render_flip_graphics_surface(FT_SOFTWARE_SURFACE_STATE);
 }
 
 /* Origine : 0x004465B0 ClampRgbPaletteDifference. */

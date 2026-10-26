@@ -8,6 +8,12 @@
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
 #include "application/update_and_render_main_menu.h"
+#include "application/multiplayer_sync.h"
+#include "renderer/configure_current_display_mode.h"
+#include "renderer/indexed_rect_composite.h"
+#include "platform/reset_menu_input_and_selection_state.h"
+#include "renderer/lft_font.h"
+#include "renderer/graphics_dispatch.h"
 #include "reconstruction/global_data_links.h"
 #include "settings/game_settings.h"
 #include "application/process_main_menu_input_and_state.h"
@@ -37,7 +43,6 @@ extern int32_t g_menu_available_car_count;
  */
 #include "reconstruction/absolute_symbols.h"
 
-extern int32_t ft_gfx_process_sound_queue_if_enabled(void);
 
 extern uint32_t g_gfx_display_mode_index;
 extern FtAddress32 g_gfx_active_level_shadow_data;
@@ -74,8 +79,6 @@ extern long g_menu_network_ready_state;
 
 
  /* 00403D10 */
-extern int __cdecl ft_render_measure_lft_text_width(const char *text, int font); /* 00456600 */
-extern int32_t __cdecl ft_render_lft_text(const char *text, int32_t font, int32_t x, int32_t y); /* 00456790 */
 
 #define g_menu_needs_redraw (*(int *)&g_menu_needs_redraw)
 #define g_menu_available_car_count (*(int *)&g_menu_available_car_count)
@@ -101,34 +104,13 @@ extern int32_t __cdecl ft_render_lft_text(const char *text, int32_t font, int32_
 #define FT_US(addr) (*(unsigned short *)(uintptr_t)(addr))
 #define FT_B(addr) (*(unsigned char *)(uintptr_t)(addr))
 
-extern long ft_render_configure_software_render_target(unsigned long target,
-    unsigned long width, unsigned long height, unsigned long parameter4,
-    unsigned long parameter5);
 
-extern int32_t ft_app_draw_software_resource_at_pixel_position(uint32_t resource,
-    int32_t x, int32_t y);
-extern int32_t ft_app_draw_software_resource_at_pixel_position_with_transform(
-    uint32_t resource, int32_t x, int32_t y, float scale, float angle);
-extern void ft_app_render_main_menu_screen(void);
-extern void ft_app_render_race_results(void);
-extern void ft_app_advance_and_submit_software_render_frame(void);
-extern long ft_render_manage_software_resource_handle(unsigned long descriptor, unsigned long resource);
-extern void ft_app_render_menu_world_object_preview(long object_key, long angle_delta,
-    double preview_scale, long x_offset, long y_offset);
-extern void ft_sys_reset_menu_input_and_selection_state(void);
 
-extern void ft_sys_set_input_counter_and_rate_b_on_code6(long a, long b);
 extern void ft_gfx_reset_region_node_chain(void);
 extern void ft_gfx_append_region_node(int x, int logical_row, int width,
     int vertical_offset, int remap_mode);
 extern void ft_gfx_render_region_node_chain_to_buffer(unsigned char *target_base,
     int row_stride_bytes);
-extern void ft_gfx_composite_indexed_rect_with_lookup(unsigned long source,
-    int source_x, int source_y, int source_right, int source_bottom,
-    unsigned long destination, int destination_x, int destination_y,
-    unsigned long color_lookup, int source_stride, int destination_stride);
-extern int ft_app_exchange_direct_play_session(int *state, unsigned char *record);
-extern void ft_app_process_multiplayer_sync_stage2(void *state, void *record);
 
 extern FtAddress32 g_menu_snapshot_page;
 
@@ -1118,10 +1100,6 @@ voice_timer_check:
 #undef g_gfx_software_framebuffer
 #undef g_display_dimensions
 
-extern int32_t ft_render_draw_software_resource(
-    uint32_t resource,
-    FtFixedScreenPositionPartial *position,
-    void *transform);
 /* Origine : 0x0040B670 DrawSoftwareResourceAtPixelPosition. */
 int32_t ft_app_draw_software_resource_at_pixel_position(
     uint32_t resource,
@@ -1132,7 +1110,6 @@ int32_t ft_app_draw_software_resource_at_pixel_position(
 
     position.x_00 = x << 8;
     position.y_04 = y << 8;
-    return ft_render_draw_software_resource(resource, &position, NULL);
 }
 
 #include "base_types.h"
@@ -1152,7 +1129,6 @@ int32_t ft_app_draw_software_resource_at_pixel_position_with_transform(
     position.y_04 = y << 8;
     transform.scale_00 = scale;
     transform.angle_04 = angle;
-    return ft_render_draw_software_resource(resource, &position, &transform);
 }
 
 /*

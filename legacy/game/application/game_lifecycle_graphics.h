@@ -1,6 +1,35 @@
 #ifndef FUNTRACKS_GAME_LIFECYCLE_GRAPHICS_H
 #define FUNTRACKS_GAME_LIFECYCLE_GRAPHICS_H
 #include "base_types.h"
+#include "simulation/update_active_car_input_and_audio.h"
+#include "simulation/dynamic_world_simulation.h"
+#include "simulation/spawn_active_car_dynamic_effects.h"
+#include "simulation/update_active_car_sound_and_particle_effects.h"
+#include "simulation/update_car_looping_sound_voices.h"
+#include "simulation/update_car_heading_alignment_counter.h"
+#include "simulation/update_car_physics_state.h"
+#include "simulation/update_car_mesh_state.h"
+#include "simulation/update_car_track_collision_state.h"
+#include "application/race_loading.h"
+#include "application/multiplayer_sync.h"
+#include "platform/joystick_devices.h"
+#include "application/race_session_state.h"
+#include "simulation/update_car_and_wheel_objects.h"
+#include "renderer/update_frontend_sequence_frame.h"
+#include "application/race_presentation.h"
+#include "application/race_render_and_audio_setup.h"
+#include "renderer/configure_race_viewports_and_rasterizer.h"
+#include "renderer/world_scene.h"
+#include "platform/directinput_backend.h"
+#include "application/directplay.h"
+#include "application/race_session.h"
+#include "runtime/file_utility.h"
+#include "audio/sound_runtime.h"
+#include "audio/cd_audio.h"
+#include "platform/memory_resource_management.h"
+#include "renderer/lft_font.h"
+#include "renderer/graphics_dispatch.h"
+#include "application/application_diagnostics.h"
 #include "application/race_participant.h"
 #include "simulation/car.h"
 #include "application/menu_network_session.h"
@@ -65,12 +94,6 @@ extern double g_race_start_countdown_time;
 extern long g_race_cd_track_number;
 extern long g_race_network_mode;
 /* Synchronisation réseau (application/multiplayer_sync.h, qui ne peut être inclus ici). */
-extern void ft_app_broadcast_multiplayer_session_state(FtMenuNetworkSession *session,
-    FtSimCar *cars, FtSimCarBody *bodies);
-extern void ft_app_update_multiplayer_sync_state_machine(FtMenuNetworkSession *session,
-    FtSimCar *cars, FtSimCarBody *bodies, long frame_time_low, long frame_time_high);
-extern void ft_app_process_multiplayer_sync_stage3(FtMenuNetworkSession *session);
-extern void ft_app_process_multiplayer_sync_stage4(FtMenuNetworkSession *session);
 extern long g_race_championship_retries_left;
 extern FtAddress32 g_race_participant_base;
 extern long g_frame_width;
@@ -150,64 +173,15 @@ extern FtAddress32 g_race_car_wheel_transforms;
 /* Routines and data used by the lifecycle and graphics code. */
 extern int32_t ft_app_add_timed_message(const char *text, int32_t lifetime,
                                        int32_t display_parameter, int32_t target_index);
-extern void ft_app_shutdown_game_core(void);
-extern void ft_net_shutdown_direct_play_session(void);
-extern long ft_gfx_initialize_menu_scene_resources(void);
-extern long ft_gfx_update_frontend_sequence_frame(void);
-extern long ft_gfx_shutdown_game_runtime_resources(void);
-extern void ft_app_load_level_surface(void);
-extern void ft_app_initialize_world_assets_with_progress(void);
-extern void ft_app_initialize_race_session_memory_and_load_level(void);
-extern void ft_render_restore_graphics_surfaces(void);
-extern double ft_app_compute_frame_delta(void);
-extern void ft_platform_poll_direct_input_events(void);
 extern void ft_app_update_frame_and_race_timers(void);
-extern void ft_sim_update_car_pair_averages(long);
 extern void ft_app_update_race_cars(double);
-extern void ft_sim_update_car_mesh_state(void);
-extern void ft_sim_update_car_and_wheel_objects(long);
-extern long ft_scene_remove_world_spatial_object(void *);
-extern void ft_diag_debug_log(const char *,...);
-extern void ft_sim_update_car_camera(void);
 extern void ft_sim_process_active_car_effects_if_unblocked(void);
-extern void ft_audio_process_sound_queue(void);
 extern void ft_app_update_participant_speed_range_flags(void);
-extern void ft_sim_update_car_heading_alignment_counter(long,double);
-extern void ft_sim_update_ghost_car_objects(void);
-extern void ft_gfx_present_frame(void);
 extern void ft_sim_update_weather_system(void);
 extern void ft_app_process_race_frame_input_and_state(void);
 extern void ft_app_update_active_participant_controls(void);
-extern void ft_sim_update_active_car_sound_and_particle_effects(void);
-extern void ft_sim_spawn_active_car_dynamic_effects(void);
-extern void ft_sim_update_dynamic_world_objects(void);
 extern void ft_sim_update_animated_object(void);
-extern void ft_app_render_race_frame(double);
-extern void ft_sim_update_active_car_input_and_audio(void);
-extern long ft_audio_is_cd_audio_playing(void);
-extern long ft_audio_play_cd_audio_track(long track_number);
-extern int32_t ft_render_lft_text(const char *,int32_t,int32_t,int32_t);
-extern long ft_audio_update_cd_audio_status(void);
-extern long ft_audio_read_cd_audio_disc_track_information(void);
-extern void ft_app_reset_race_timing_state(void);
-extern void ft_app_render_pause_menu_overlay(void);
-extern void ft_app_render_confirmation_prompt_overlay(void);
-extern void ft_app_reload_session_resources(void);
-extern FtAddress32 ft_platform_allocate_from_memory_arena(FtAddress32 arena, uint32_t size);
-extern int ft_platform_create_named_memory_arena(const char *name);
-extern int ft_render_reinitialize_graphics_backend(void);
-extern int ft_diag_initialize_debug_log(void);
 extern void ft_gfx_load_menu_background_data(void);
-extern void ft_app_initialize_800x405_byte_band_lookup(void);
-extern void ft_platform_initialize_joystick_input_devices(void);
-extern long ft_audio_initialize_cd_audio_device(void);
-extern long ft_audio_set_cd_audio_output_for_level(long level);
-extern int ft_render_configure_software_render_target( FtAddress32 buffer, int pitch, int width, int height, int bits_per_pixel);
-extern int ft_render_manage_software_resource_handle(void *command, int zero);
-extern FtAddress32 ft_file_load_file_into_tracked_allocation( const char *file_name);
-extern int32_t ft_render_load_lft_font(const char *file_name, int32_t option);
 extern int32_t ft_gfx_present_frame_impl(void);
-extern int32_t ft_platform_get_keyboard_key_state(int32_t key);
-extern int32_t ft_render_upload_graphics_palette(uint32_t palette_data);
 
 #endif /* FUNTRACKS_GAME_LIFECYCLE_GRAPHICS_H */

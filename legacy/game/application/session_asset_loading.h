@@ -2,6 +2,10 @@
 #define FUNTRACKS_SESSION_ASSET_LOADING_H
 
 #include "reconstruction/global_data_links.h"
+#include "renderer/lft_font.h"
+#include "application/fatal_error.h"
+#include "platform/memory_resource_management.h"
+#include "application/application_diagnostics.h"
 #include "platform/ft_fs.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -16,13 +20,6 @@ enum FtSessionAssetConstant {
 };
 
 
-extern void ft_diag_debug_log(const char *message, ...);
-extern void ft_diag_debug_log(const char *format, ...);
-extern void ft_app_fatal_out_of_memory(void);
-extern FtAddress32 ft_platform_allocate_named_memory_arena_block(
-    long arena_index,
-    unsigned long size);
-extern long ft_render_load_lft_font(const char *file_name, long option);
 
 extern uint32_t g_game_arena_allocated_byte_count;
 extern char g_car_asset_directory_name[];

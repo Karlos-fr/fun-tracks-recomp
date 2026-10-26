@@ -6,6 +6,7 @@
  * evidence either way).
  */
 #include "application/update_insert_cd_loading_screen.h"
+#include "renderer/graphics_dispatch.h"
 extern long g_graphics_mode_selection;
 #include "audio/cd_audio.h"
 
@@ -141,5 +142,4 @@ int32_t ft_app_configure_default_320x200_render_target(void)
 {
     g_frame_width = 320u;
     g_frame_height = 200u;
-    return ft_render_configure_software_render_target(g_frame_buffer, 320u, 320u, 200u, 8u);
 }

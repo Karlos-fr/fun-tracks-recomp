@@ -4,6 +4,14 @@
 #define FUNTRACKS_RACE_PRESENTATION_H
 
 #include "base_types.h"
+#include "simulation/update_car_track_interaction.h"
+#include "renderer/indexed_rect_composite.h"
+#include "renderer/world_scene.h"
+#include "renderer/configure_race_graphics_mode.h"
+#include "audio/positional_sound.h"
+#include "audio/cd_audio.h"
+#include "renderer/lft_font.h"
+#include "renderer/graphics_dispatch.h"
 #include "application/race_participant.h"
 #include "reconstruction/global_data_links.h"
 #include "math/game_math.h"
@@ -254,36 +262,16 @@ extern char g_race_time_text_buffer[32];
 extern FtAddress32 g_car_motion_base;
 extern int32_t g_car_coordinate_debug_overlay_enabled;
 
-extern void ft_scene_render_current_world_scene(void);
 int ft_app_process_software_render_command_stream(void *state);
-extern long ft_scene_insert_world_spatial_object(void *object);
-extern long ft_scene_remove_world_spatial_object(void *object);
-extern long ft_render_draw_software_resource(unsigned long resource, long *position, void *extra);
 extern void ft_app_save_ghost_car_recording(void);
 extern double asin(double value);
 extern double cos(double value);
 extern int sprintf(char *destination, const char *format, ...);
-extern long ft_render_configure_software_render_target(unsigned long, unsigned long, unsigned long, unsigned long, unsigned long);
-extern long ft_render_measure_lft_text_width(const char *text, long font);
 extern void ft_gfx_append_region_node(
     long x, long row, long width, long unknown, long selected);
 extern void ft_gfx_render_region_node_chain_to_buffer(FtAddress32 target, long stride);
 extern void ft_gfx_reset_region_node_chain(void);
-extern int32_t ft_render_lft_text(const char *text, int32_t font, int32_t x, int32_t y);
-extern void ft_gfx_composite_indexed_rect_with_lookup(FtAddress32 source, long source_x, long source_y, long width, long height, FtAddress32 destination, long destination_x, long destination_y, FtAddress32 lookup, long source_stride, long destination_stride);
-extern long ft_gfx_configure_race_graphics_mode(void);
-extern long ft_render_set_software_viewport(unsigned long left, unsigned long top, unsigned long right, unsigned long bottom);
-extern long ft_audio_play_cd_audio_track(long track_number);
 extern double sin(double);
-extern void ft_sim_draw_bitmap_font_text_to_8bit_surface(
-    long x,
-    long y,
-    const char *text,
-    unsigned char *surface,
-    long stride,
-    const void *font_data,
-    int color_bias);
-extern long ft_sound_start_positional_sound(long,long,long,long,long,long,long,float,float);
 
 void ft_app_render_race_frame(double delta);
 long ft_app_update_observed_car_selection(void);

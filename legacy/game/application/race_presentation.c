@@ -813,7 +813,6 @@ void ft_app_render_race_frame(double delta)
  * Recomp (étape 8.2) : distributeur en C (raster/renderer/software_rasterizer_command_list.c). */
 int ft_app_process_software_render_command_stream(void *state)
 {
-    return ft_raster_draw_command_list(state, 0);
 }
 
 /* Origine : 0x004380F0 UpdateObservedCarSelection. */

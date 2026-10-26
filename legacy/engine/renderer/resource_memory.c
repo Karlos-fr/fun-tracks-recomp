@@ -600,7 +600,6 @@ FtAddress32 ft_render_allocate_pointer_table_memory(unsigned long size)
     slot = (*(long *)&g_render_allocation_table.free_slot_hint);
     if (slot >= g_render_allocation_table.capacity) {
         ft_render_grow_pointer_table_capacity((&g_render_allocation_table));
-        return ft_render_allocate_memory_if_nonzero(size);
     }
 
     if ((*(int32_t *)&g_render_allocation_table.scan_hint) < (*(long *)&g_render_allocation_table.free_slot_hint)) {
@@ -720,33 +719,21 @@ void ft_render_get_resource_lookup_record_by_index(
 /* Origine : 0x0045F820 FindNextOccupiedResourceLookupSlot. */
 long ft_render_find_next_occupied_resource_lookup_slot(long current_index)
 {
-    return ft_render_find_next_occupied_pointer_table_slot(
-        current_index,
-        (&g_render_resource_lookup_table));
 }
 
 /* Origine : 0x0045F840 FindNextOccupiedRendererStateSlot. */
 long ft_render_find_next_occupied_renderer_state_slot(long current_index)
 {
-    return ft_render_find_next_occupied_pointer_table_slot(
-        current_index,
-        (&g_render_variant_table));
 }
 
 /* Origine : 0x0045F860 FindNextOccupiedResourceRecordSlot. */
 long ft_render_find_next_occupied_resource_record_slot(long current_index)
 {
-    return ft_render_find_next_occupied_pointer_table_slot(
-        current_index,
-        (&g_render_resource_record_table));
 }
 
 /* Origine : 0x0045F880 FindNextOccupiedRendererResourceSlot. */
 long ft_render_find_next_occupied_renderer_resource_slot(long current_index)
 {
-    return ft_render_find_next_occupied_pointer_table_slot(
-        current_index,
-        (&g_render_resource_next_slot));
 }
 
 
@@ -2232,7 +2219,6 @@ unsigned long ft_render_find_resource_record_by_name(const char *name)
 {
     unsigned long hash = ft_render_compute_string_hash(name);
     long slot;
-    return ft_render_find_hash_table_value(hash, &g_render_resource_name_hash_table, &slot);
 }
 
 /* Origine : 0x00460DE0 InitializeDefaultResourceRecord. */
@@ -2456,7 +2442,6 @@ long ft_render_store_resource_record_by_name_or_index(
         if (FT_RECORD_STATE->capacity_08
             <= FT_RECORD_STATE->cursor_00) {
             ft_render_grow_pointer_table_capacity(FT_RECORD_STATE);
-            return ft_render_store_or_remove_resource_record_by_index((const FtStoredResourceRecord *)source, index);
         }
 
         name = (const unsigned char *)source->name_00;
@@ -3649,7 +3634,6 @@ extern FtAddress32 g_fmt_ds_secondary_list_head;
 
 
 
-void ft_render_parse_ds_chunks(void);
 
 /* Origine : 0x00462570 Parse3dsChunkStream. */
 FtFiveAllocationRecord ft_render_parse_ds_chunk_stream(
@@ -3778,13 +3762,6 @@ extern Ft3dsMesh *g_gfx_ds_current_mesh;
 #define FT_LOOKUP_HANDLE (g_fmt_ds_instance_lookup.record.resource_index)
 #define FT_LOOKUP_RESULT (g_fmt_ds_lookup_result)
 
-extern unsigned char ft_render_read_next_ds_byte(void);
-extern unsigned short ft_render_read_next_ds_word(void);
-extern uint32_t ft_render_read_next_ds_dword(void);
-extern float ft_render_read_next_ds_float(void);
-extern int32_t ft_render_store_renderer_resource_record(FtAddress32 source, int32_t slot);
-extern void ft_render_append_dword_to_growable_array(FtAddress32 *allocation,int32_t *count,uint32_t value);
-extern int32_t ft_render_load_and_register_indexed_texture_resource(const char *name,const char *prefix,FtAddress32 *allocations,int32_t *counts);
 
 /* Origine : 0x00462670 Parse3dsChunks. */
 /* Parameters: none. Consumes one chunk and leaves the shared cursor at its end.
@@ -4072,16 +4049,6 @@ float ft_render_read_next_ds_float(void)
     return value;
 }
 
-extern FtAddress32 ft_render_allocate_memory_if_nonzero(uint32_t size);
-extern void ft_render_free_memory_if_nonzero(FtAddress32 allocation);
-extern uint32_t ft_render_load_file_with_path_prefix(
-    const char *file_name,
-    const char *path_prefix,
-    FtAddress32 *allocation_out);
-extern void ft_render_append_dword_to_growable_array(
-    FtAddress32 *allocation,
-    int32_t *count,
-    uint32_t value);
 
 /* Origine : 0x00463380 LoadAndRegisterTextureResource. */
 int32_t ft_render_load_and_register_texture_resource(
@@ -4216,7 +4183,6 @@ int32_t ft_render_load_and_register_indexed_texture_resource(
 }
 
 
-extern FtAddress32 ft_render_allocate_memory_if_nonzero(uint32_t size);
 
 /* Origine : 0x004636B0 LoadFileWithPathPrefix. */
 uint32_t ft_render_load_file_with_path_prefix(
@@ -4246,8 +4212,6 @@ uint32_t ft_render_load_file_with_path_prefix(
 
 /* ---- Five-slot allocation records and growable dword arrays, 0x00463760..0x004637E0. */
 
-extern FtAddress32 ft_render_allocate_memory_if_nonzero(uint32_t size);
-extern void ft_render_free_memory_if_nonzero(FtAddress32 allocation);
 
 /* Keep the append body first: placing it after both record helpers changes
  * MSVC 4.2 register allocation in the copy loop (114 instead of 112 bytes). */
@@ -4336,7 +4300,6 @@ void ft_render_no_op_record_storage_arguments(
 
 /* ---- Hash tables and keyed record storage, 0x00463860..0x00463BE0. */
 
-extern uint32_t ft_render_allocate_memory_if_nonzero(uint32_t size);
 
 /* Origine : 0x00463860 FindOrAllocateRecordStorage. */
 /*
@@ -5844,7 +5807,6 @@ double ft_render_dot_vec3d_with_normalized_difference(
     difference = *minuend;
     ft_render_subtract_vec3d_in_place(&difference, subtrahend);
     ft_render_normalize_vec3d_in_place(&difference);
-    return ft_render_dot_vec3d(&difference, reference);
 }
 
 /* Origine : 0x00465A90 DotVec3d. */

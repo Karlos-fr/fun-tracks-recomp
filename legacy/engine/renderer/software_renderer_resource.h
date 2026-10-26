@@ -2,6 +2,7 @@
 #define FUNTRACKS_SOFTWARE_RENDERER_RESOURCE_H
 
 #include "base_types.h"
+#include "renderer/resource_memory.h"
 
 typedef struct FtSoftwareRendererResourceHandle {
     unsigned long resource_id;
@@ -26,17 +27,6 @@ long ft_render_copy_software_renderer_resource_descriptor(
 int ft_render_forward_resource_callback(unsigned int value);
 
 /* External renderer and rasterizer dependencies. */
-extern void ft_render_copy_renderer_resource_descriptor_by_index(
-    unsigned long *destination,
-    long index);
-extern void ft_render_release_copied_renderer_resource_descriptor_allocations(
-    void *descriptor);
-extern long ft_render_manage_renderer_resource_descriptor(
-    const void *descriptor,
-    long index);
-extern void ft_render_copy_renderer_resource_descriptor_deep_by_index(
-    void *destination,
-    long index);
 long ft_render_resource_callback_returns_zero(
     unsigned long value);
 extern void ft_raster_configure_lookup_sampling_kernel(void);

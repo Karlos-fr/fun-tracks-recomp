@@ -156,15 +156,6 @@ extern unsigned long g_sound_output_is_16_bit;
 #define FT_SCRATCH_BUFFER_B_INITIALIZED g_sound_mixer_scratch_buffer_b_initialized
 #define FT_SCRATCH_BUFFER_C_INITIALIZED g_sound_mixer_scratch_buffer_c_initialized
 
-extern void ft_audio_build_sound_mixer_sample_scale_table(long step);
-extern long ft_audio_collect_finished_sound_voices(FtActiveSoundVoicePoolState *mixer);
-extern long ft_audio_sort_active_sound_voices(FtSoundMixerPoolView *mixer);
-extern void ft_audio_reset_sound_mixer_scratch_buffers(void);
-extern long ft_audio_prepare_active_sound_voices(FtAddress32 active_voices);
-extern long ft_audio_mix_active_sound_voices(FtAddress32 output, int sample_count, unsigned long sample_offset);
-extern unsigned long ft_audio_unsigned_multiply_high32(unsigned long left, unsigned long right);
-extern void ft_audio_mix_sound_voice_samples(FtAddress32 voice, FtAddress32 scratch, int sample_count, FtAddress32 table_address);
-extern void ft_audio_advance_sound_voice_position(unsigned long sample_step, unsigned long *position_high, unsigned long *position_low, unsigned long divisor);
 
 
 /* Origine : 0x00465EC0 AdvanceSoundVoicePosition. */

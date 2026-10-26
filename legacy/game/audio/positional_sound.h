@@ -7,6 +7,7 @@
  */
 #include <math.h>
 #include "reconstruction/absolute_symbols.h"
+#include "audio/sound_runtime.h"
 #include "audio/audio.h"
 #include "simulation/car.h"
 
@@ -39,7 +40,6 @@ extern long g_race_car_arrow_bounds[14];
 extern FtAddress32 g_race_car_wheel_transforms;
 extern FtCarSoundReferencePartial g_car_sound_track_references[21];
 extern unsigned char g_audio_sound_request[28];
-extern long ft_audio_start_sound_voice(const FtAudioSoundRequest *request);
 
 #define FT_CARS ((FtSimCar *)(uintptr_t)g_car_state_base)
 #define FT_SOUND_REQUEST (*(FtAudioSoundRequest *)(void *)g_audio_sound_request)

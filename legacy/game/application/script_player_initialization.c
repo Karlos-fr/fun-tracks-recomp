@@ -1,4 +1,6 @@
 #include "reconstruction/absolute_symbols.h"
+#include "application/script_player_runtime.h"
+#include "platform/memory_resource_management.h"
 
 #define FT_LI_CHUNK_END 0x7878696Cu
 #define FT_LI00_CHUNK 0x3030696Cu
@@ -13,20 +15,6 @@ typedef struct FtLiChunkHeader {
 } FtLiChunkHeader;
 
 
-extern int32_t ft_platform_create_named_memory_arena(const char *name);
-extern FtAddress32 ft_platform_allocate_named_memory_arena_block(
-    int32_t arena_index, uint32_t size);
-extern void ft_app_update_maximum_sixfold_li00_chunk_size(
-    FtAddress32 chunk_address);
-extern void ft_app_update_maximum_doubled_chunk_size(
-    FtAddress32 chunk_address);
-extern int32_t ft_app_load_li02_record_table(
-    const FtLiChunkHeader *chunk, const uint32_t *lookup_table);
-extern int32_t ft_app_load_li03_record_table(
-    const FtLiChunkHeader *chunk,
-    const uint32_t *primary_lookup_table,
-    const uint32_t *secondary_lookup_table);
-extern void ft_app_build_li00_record_table(FtLiChunkHeader *chunk);
 
 extern int32_t g_app_max_sixfold_li00_chunk_size;
 extern FtAddress32 g_app_li00_record_table;

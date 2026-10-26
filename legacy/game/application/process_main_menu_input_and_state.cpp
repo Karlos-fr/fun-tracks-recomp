@@ -15,6 +15,16 @@
 /* Compiled as C++ for operator new and delete (0x004695E0, 0x004695F0,
  * called by the original routines); every name keeps C linkage. */
 extern "C" {
+#include "platform/directinput_backend.h"
+#include "renderer/cdp_decoder.h"
+#include "application/menu_canada_resources.h"
+#include "audio/sound_resource_bank.h"
+#include "application/script_player_runtime.h"
+#include "renderer/configure_current_display_mode.h"
+#include "audio/sound_runtime.h"
+#include "runtime/file_utility.h"
+#include "renderer/lft_font.h"
+#include "renderer/graphics_dispatch.h"
 
 #include "application/process_main_menu_input_and_state.h"
 #include "application/update_and_render_main_menu.h"
@@ -3034,22 +3044,7 @@ extern long g_menu_track_picture_sprite;
 extern FtAddress32 g_menu_car_select_pictures;
 extern long g_menu_is_key_conflict_shown;
 
-extern void __cdecl ft_app_process_keyboard_cheat_codes(void);                 /* 00409ED0 */
-extern void __cdecl ft_render_upload_graphics_palette(int value);       /* 00456D70 */
-extern unsigned char *__cdecl ft_audio_resolve_sound_voice_handle(int handle);    /* 00457BD0 */
-extern void __cdecl ft_audio_clear_sound_output_buffer_forwarder(void);    /* 00457A40 */
  /* 00403D10 */
-extern int __cdecl ft_render_measure_lft_text_width(const char *text, int font); /* 00456600 */
-extern int32_t __cdecl ft_render_lft_text(const char *text, int32_t font, int32_t x, int32_t y); /* 00456790 */
-extern void __cdecl ft_gfx_present_software_framebuffer(void);               /* 00403D70 */
-extern int __cdecl ft_file_get_file_size_by_path(const char *path);         /* 00457760 */
-extern long __cdecl ft_file_read_exact_file_slice_at_offset(const char *path, void *dst, unsigned long size, long offset); /* 00457550 */
-extern long __cdecl ft_gfx_start_non_positional_sound(unsigned long block_index, unsigned long resource_index,
-    unsigned long volume, unsigned long playback_rate_hz); /* 00403D10 */
-extern void __cdecl ft_gfx_initialize_cdp_decoder_from_file_data(void *state);  /* 004124C0 */
-extern void __cdecl ft_audio_release_sound_resource_allocation_by_index(int a, int b, int c); /* 00458EB0 */
-extern void __cdecl ft_app_initialize_menu_canada_scene_resources(void);                 /* 0040C930 */
-extern void __cdecl ft_app_set_menu_input_lock_time(int value);  /* 00410CB0 */
 
 
 #define g_menu_needs_redraw (*(int *)&g_menu_needs_redraw)
@@ -3409,12 +3404,6 @@ extern int32_t g_menu_available_car_count;
     g_menu_pages[FT_MENU_PAGE_RACE_OPTIONS]
 #define FT_CHEAT_INDEX_COUNT g_menu_available_car_count
 
-char *ft_platform_find_and_consume_keyboard_cheat_code(char *cheat_code);
-long ft_gfx_start_non_positional_sound(
-    unsigned long block_index,
-    unsigned long resource_index,
-    unsigned long volume,
-    unsigned long playback_rate_hz);
 /* Première entrée d'une page : les codes secrets changent sa valeur maximale. */
 static __inline FtMenuItem *first_page_item(FtAddress32 page)
 {

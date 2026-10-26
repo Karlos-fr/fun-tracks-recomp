@@ -9,6 +9,7 @@
 
 #include <stdlib.h>
 #include "renderer/apply_animated_menu_framebuffer_ripple.h"
+#include "renderer/configure_current_display_mode.h"
 #include "renderer/update_frontend_sequence_frame.h"
 #include "renderer/store_timed_text_message.h"
 #include <string.h>
@@ -24,7 +25,6 @@
  * The names are the evidence aliases of the display mode, the display
  * dimension table, the framebuffer and the colour lookup (see the unit
  * manifest targets). */
-extern long ft_gfx_process_sound_queue_if_enabled(void);
 extern uint32_t g_gfx_display_mode_index;
 extern FtAddress32 g_gfx_software_framebuffer;
 extern FtAddress32 g_gfx_byte_band_lookup_base;

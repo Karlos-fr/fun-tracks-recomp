@@ -1,6 +1,6 @@
 #include "reconstruction/absolute_symbols.h"
+#include "platform/memory_resource_management.h"
 
-extern int32_t ft_platform_release_named_memory_arena(int32_t arena_index);
 
 
 

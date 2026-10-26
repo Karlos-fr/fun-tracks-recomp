@@ -7,6 +7,25 @@
  * Compiler profile: MSVC 4.2 /O2 /G5
  */
 #include "application/race_loading.h"
+#include "world/world_geometry_pipeline.h"
+#include "simulation/world_object_pools.h"
+#include "simulation/car_physics_initialization.h"
+#include "simulation/race_cars_and_wheels.h"
+#include "world/track_geometry_loading.h"
+#include "simulation/race_world_initialization.h"
+#include "application/session_asset_loading.h"
+#include "application/race_session_state.h"
+#include "renderer/upload_level_palette_and_sync_render_state.h"
+#include "renderer/indexed_rect_composite.h"
+#include "application/race_render_and_audio_setup.h"
+#include "renderer/configure_race_graphics_mode.h"
+#include "application/race_session.h"
+#include "application/fatal_error.h"
+#include "runtime/file_utility.h"
+#include "platform/memory_resource_management.h"
+#include "renderer/lft_font.h"
+#include "renderer/graphics_dispatch.h"
+#include "application/application_diagnostics.h"
 #include "platform/ft_fs.h"
 #include "application/race_participant.h"
 #include "reconstruction/global_data_links.h"
@@ -36,23 +55,6 @@ extern void ft_gfx_append_region_node(
 extern void ft_gfx_render_region_node_chain_to_buffer(
     FtAddress32 target_base,
     int row_stride_bytes);
-extern void ft_gfx_upload_level_palette_and_sync_render_state(void);
-extern int ft_render_measure_lft_text_width(const char *text, int font_slot);
-extern int ft_render_lft_text(
-    const char *text,
-    int font_slot,
-    int x,
-    int y);
-extern int ft_render_configure_software_render_target(
-    FtAddress32 target,
-    int width,
-    int height,
-    int parameter4,
-    int bits_per_pixel);
-extern int ft_render_draw_software_resource(
-    int resource,
-    const int *position,
-    int transform);
 extern int ft_gfx_present_frame_impl(void);
 
 #define FT_UCHAR_PTR(address) ((unsigned char *)(uintptr_t)(address))
@@ -260,18 +262,6 @@ extern FtAddress32 g_race_color_blend_table;
 
 #define FT_LOADING_FRAME_WIDTH ((long)g_frame_width)
 
-extern void ft_gfx_composite_indexed_rect_with_lookup(
-    FtAddress32 source,
-    int32_t source_x,
-    int32_t source_y,
-    int32_t source_right,
-    int32_t source_bottom,
-    FtAddress32 destination,
-    int32_t destination_x,
-    int32_t destination_y,
-    FtAddress32 color_lookup,
-    int32_t source_stride,
-    int32_t destination_stride);
 
 /* Origine : 0x00418A10 UpdateLoadingProgress. */
 void ft_app_update_loading_progress(int32_t scale)
@@ -330,23 +320,7 @@ enum FtRaceWorkBufferConstant {
 extern int sprintf(char *destination, const char *format, ...);
 #include <stdlib.h>
 
-extern int32_t ft_platform_create_named_memory_arena(const char *name);
-extern FtAddress32 ft_platform_allocate_named_memory_arena_block(
-    FtAddress32 arena,
-    uint32_t size);
-extern void ft_app_fatal_out_of_memory(void);
-extern void ft_diag_debug_log(const char *format, ...);
-extern FtAddress32 ft_file_load_file_into_tracked_allocation(const char *path);
 extern void ft_app_configure_default_320x200_render_target(void);
-extern void ft_app_draw_track_loading_screen(void);
-extern int32_t ft_render_reinitialize_graphics_backend(void);
-extern void ft_app_load_placement_data(void);
-extern void ft_app_load_mesh_data(void);
-extern void ft_app_load_texture_data(void);
-extern void ft_app_load_fonts(void);
-extern void ft_app_load_ui_picture_assets(void);
-extern void ft_app_load_selected_track_configuration(void);
-extern int ft_app_load_level_data_bundle(void);
 
 extern uint32_t g_game_arena_allocated_byte_count;
 extern int32_t g_graphics_width;
@@ -419,9 +393,6 @@ extern char g_track_directory_prefix[64];
 #define FT_TRACK_REGION_NAME g_track_region_name
 #define FT_TRACK_DIRECTORY_PREFIX g_track_directory_prefix
 
-extern FtAddress32 ft_platform_allocate_from_memory_arena(
-    FtAddress32 arena,
-    uint32_t size);
 /* Origine : 0x00418B20 InitializeRaceSessionMemoryAndLoadLevel. */
 void ft_app_initialize_race_session_memory_and_load_level(void)
 {
@@ -462,14 +433,6 @@ void ft_app_initialize_race_session_memory_and_load_level(void)
 
 #include "base_types.h"
 
-void ft_sim_split_placement_kind_components(void);
-void ft_track_build_track_surface_geometry(void);
-void ft_app_update_loading_progress(int32_t progress);
-FtAddress32 ft_sim_initialize_renderer_byte_lookup(void);
-void ft_sim_initialize_race_cars_and_wheels(void);
-void ft_sim_initialize_car_cameras(void);
-void ft_app_initialize_game_audio_assets(void);
-void ft_sim_create_world_objects(void);
 
 extern FtAddress32 g_car_state_base;
 
@@ -525,21 +488,6 @@ enum FtRaceLoadingConstant {
 extern int sprintf(char *destination, const char *format, ...);
 
 extern void ft_sim_build_cyclic_animation_translation_deltas(void);
-extern void ft_track_load_opponent_track_data(void);
-extern void ft_sim_initialize_dynamic_world_object_pool(void);
-extern void ft_sim_initialize_race_renderer_resources(void);
-extern void ft_app_initialize_race_session_state(void);
-extern void ft_app_rebuild_special_level_mesh_records(void);
-extern void ft_app_load_ghost_car_recording(void);
-extern void ft_track_load_srf_level_data(const char *path, FtAddress32 pool);
-extern long ft_gfx_configure_race_graphics_mode(void);
-extern FtAddress32 ft_platform_allocate_from_memory_arena(FtAddress32 arena, uint32_t size);
-extern void ft_app_fatal_out_of_memory(void);
-extern long ft_audio_update_cd_audio_status(void);
-extern long ft_audio_read_cd_audio_disc_track_information(void);
-extern long ft_audio_play_cd_audio_track(long track_number);
-extern double ft_app_compute_frame_delta(void);
-extern void ft_app_reset_race_timing_state(void);
 
 extern uint32_t g_game_arena_allocated_byte_count;
 extern int g_app_pending_multiplayer_event_code;

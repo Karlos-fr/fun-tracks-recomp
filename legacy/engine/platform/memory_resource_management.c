@@ -3,6 +3,10 @@
 #include <stdlib.h>
 #include <string.h>
 #include "platform/memory_resource_management.h"
+#include "renderer/resource_memory.h"
+#include "application/application_diagnostics.h"
+#include "renderer/graphics_dispatch.h"
+#include "platform/directinput_backend.h"
 
 /** Chaîne de version en tête des données du module d'origine ; aucune routine ne la lit. */
 /* Origine : 0x004BAB04 g_FtString004BAB04. */
@@ -11,10 +15,6 @@ char g_platform_memory_version_string[] = "1.00.0";
 FtAddress32 g_memory_arena_table[256];
 
 extern void *__cdecl malloc(size_t size);
-extern int ft_diag_publish_build_information(void);
-extern int ft_platform_reset_direct_input_state(void);
-extern int ft_render_initialize_renderer_state_tables(void);
-extern int ft_render_configure_graphics_backend(int backend);
 
 /* Origine : 0x0045AE80 InitializeDefaultProfileState. */
 int __cdecl ft_platform_initialize_default_profile_state(void)

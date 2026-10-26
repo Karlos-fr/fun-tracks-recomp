@@ -7,6 +7,7 @@
  * file.
  */
 #include "application/game_lifecycle_graphics.h"
+#include "application/race_presentation.h"
 #include "application/race_participant.h"
 #include "reconstruction/global_data_links.h"
 #include "settings/game_settings.h"
@@ -1541,7 +1542,6 @@ long ft_app_run_game_frame(void)
                 ft_app_render_race_frame(0.0);
                 if (g_dynamic_world_object_distance_gate_flag != 1) {
                     if (g_ui_confirmation_prompt_mode == 0) ft_app_render_pause_menu_overlay();
-                    else ft_app_render_confirmation_prompt_overlay();
                 }
                 ft_gfx_present_frame();
                 if (g_race_pause_restart_ticks > 0) {
@@ -1552,7 +1552,6 @@ long ft_app_run_game_frame(void)
             } else {
                 if (g_dynamic_world_object_distance_gate_flag != 1) {
                     if (g_ui_confirmation_prompt_mode == 0) ft_app_render_pause_menu_overlay();
-                    else ft_app_render_confirmation_prompt_overlay();
                     ft_gfx_present_frame();
                 }
             }

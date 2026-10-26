@@ -9,6 +9,7 @@
  * Compiler profile: MSVC 4.2 /O2 /G5
  */
 #include "car_collision_spatial_kernel.h"
+#include "simulation/update_car_track_interaction.h"
 #include "game/simulation/spatial_bounds.h"
 
 #define FT_COLLISION_DISTANCE_SENTINEL 1000000000L
@@ -34,7 +35,6 @@ unsigned char g_sim_collision_unread_bytes[8] = { 0 };
  * so the extent is at most 0x190 bytes: 50 candidates. */
 /* Origine : 0x005C2F40 g_FtCollisionSpatialScratch. */
 FtSpatialCandidate g_collision_spatial_scratch[50];
-extern long ft_sim_average_indexed_triplet_value_with_bias(void *context, long fixed_position, long fixed_depth);
 extern void ft_sim_build_spatial_object_lower_bound(void);
 extern void ft_sim_build_spatial_object_upper_bound(void);
 

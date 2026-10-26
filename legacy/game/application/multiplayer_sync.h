@@ -160,14 +160,5 @@ void ft_app_process_multiplayer_sync_stage3(FtMenuNetworkSession *session);
 void ft_app_process_multiplayer_sync_stage4(FtMenuNetworkSession *session);
 void ft_app_update_multiplayer_sync_state_machine(FtMenuNetworkSession *session, FtSimCar *cars,
     FtSimCarBody *bodies, long frame_time_low, long frame_time_high);
-extern long ft_net_receive_direct_play_message(
-    long *player_index,
-    void *message_buffer,
-    unsigned long *message_size,
-    long receive_mode);
-extern long ft_net_send_direct_play_message(
-    long destination_player_index,
-    const void *message_buffer,
-    unsigned long message_size);
 
 #endif

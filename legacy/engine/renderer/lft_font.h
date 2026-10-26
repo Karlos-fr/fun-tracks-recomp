@@ -2,6 +2,9 @@
 #define FUNTRACKS_LFT_FONT_H
 
 #include "base_types.h"
+#include "platform/memory_resource_management.h"
+#include "runtime/file_utility.h"
+#include "renderer/graphics_dispatch.h"
 /*
  * LFT font lifecycle, registration, loading, release, measuring, and text drawing.
  *
@@ -71,13 +74,6 @@ extern int32_t g_diag_last_diagnostic_line;
 extern const double g_lft_font_metric_scale;
 extern const double g_lft_font_fixed_point_to_integer_scale;
 
-extern int32_t ft_platform_acquire_registered_memory_resource_handle(void);
-extern int32_t ft_platform_register_lft_font_cleanup_resource_flag10000(uint32_t owner);
-extern int32_t ft_platform_deactivate_registered_memory_resources_by_owner(uint32_t owner);
-extern int32_t ft_render_manage_software_resource_handle(uint32_t a0, uint32_t a1);
-extern FtAddress32 ft_file_load_file_into_tracked_allocation(const char *file_name);
-extern int32_t ft_platform_release_tracked_allocation(uint32_t arena_index, FtAddress32 allocation);
-extern int32_t ft_render_draw_software_resource(uint32_t resource, int32_t *position, void *transform);
 
 int32_t ft_render_shutdown_lft_font_system(void);
 int32_t ft_render_register_lft_font_data(FtAddress32 font_data, int32_t option);

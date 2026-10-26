@@ -9,24 +9,9 @@
 #include <stddef.h>
 
 #include "audio/sound_runtime.h"
+#include "audio/sound_resource_bank.h"
+#include "audio/sound_backend.h"
 
-extern long ft_audio_release_all_sound_resource_banks(void);
-extern long ft_audio_release_sound_mixer_allocations(void);
-extern long ft_audio_shutdown_sound_output(void);
-extern long ft_audio_initialize_sound_output(void);
-extern long ft_audio_clear_sound_output_buffer(void);
-extern FtAddress32 ft_audio_initialize_sound_resource_bank_table(void);
-extern long ft_audio_initialize_sound_mixer(void);
-extern long ft_audio_initialize_active_sound_voice_pool(FtAddress32 state);
-extern FtSoundOutputRegions *ft_audio_lock_sound_output_regions(void);
-extern long ft_audio_mix_active_sounds_into_output_regions(
-    FtSoundOutputRegions *regions,
-    FtSoundMixerPoolView *mixer);
-extern long ft_audio_unlock_sound_output_buffer_and_advance_cursor(void);
-extern FtAddress32 ft_audio_resolve_sound_resource(
-    unsigned long bank_index,
-    unsigned long block_index,
-    unsigned long resource_index);
 
 /* Origine : 0x004578D0 InitializeSoundSystem. */
 long ft_audio_initialize_sound_system(
@@ -115,7 +100,6 @@ long ft_audio_shutdown_sound_system(void)
 /* Origine : 0x00457A40 ClearDirectSoundOutputBufferForwarder. */
 long ft_audio_clear_sound_output_buffer_forwarder(void)
 {
-    return ft_audio_clear_sound_output_buffer();
 }
 
 /* Origine : 0x00457A50 SuspendSoundSystem. */

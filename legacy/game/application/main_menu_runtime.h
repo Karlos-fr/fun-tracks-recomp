@@ -4,6 +4,9 @@
  * process_main_menu_input_and_state.c, update_and_render_main_menu.c and
  * render_main_menu_screen.c. */
 #include "base_types.h"
+#include "application/update_and_render_main_menu.h"
+#include "application/process_main_menu_input_and_state.h"
+#include "application/render_main_menu_screen.h"
 #include "renderer/sprite_descriptor.h"
 #include "application/menu_pages.h"
 #include "application/menu_network_session.h"
@@ -12,17 +15,6 @@
 #include "renderer/software_render_parameters.h"
 #include "application/record_bank_initialization.h"
 #include "application/menu_object_records.h"
-int ft_app_process_main_menu_input_and_state(unsigned char input_code, signed char command);
-void ft_app_process_keyboard_cheat_codes(void);
-void ft_app_update_and_render_main_menu(void);
-int32_t ft_app_draw_software_resource_at_pixel_position(uint32_t resource, int32_t x, int32_t y);
-int32_t ft_app_draw_software_resource_at_pixel_position_with_transform(uint32_t resource, int32_t x, int32_t y, float scale, float angle);
-void ft_app_render_main_menu_screen(void);
-void ft_app_render_race_results(void);
-char *ft_app_format_duration_for_race_results(double elapsed_seconds);
-void ft_app_render_menu_world_object_preview(long object_key, long angle_delta, double preview_scale, long x_offset, long y_offset);
-void ft_app_advance_and_submit_software_render_frame(void);
-void ft_app_initialize_input_defaults(void);
 extern FtAddress32 g_menu_language_pages[6][25];
 /* File reads and default initialization cover this complete serialized block.
  * Individual fields remain byte views: this is not a recovered full schema. */
@@ -232,5 +224,4 @@ extern FtAddress32 g_menu_world_object_records;
 extern FtAddress32 g_game_main_render_state_address;
 extern FtAddress32 g_world_dword_pool1500;
 
-int ft_app_initialize_track_label_record_banks(void);
 #endif

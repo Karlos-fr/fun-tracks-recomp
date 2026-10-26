@@ -2,6 +2,10 @@
 #define FUNTRACKS_SOFTWARE_RENDERER_H
 
 #include "base_types.h"
+#include "renderer/software_renderer_resource.h"
+#include "renderer/software_sample_rasterization.h"
+#include "renderer/software_lookup_rasterization.h"
+#include "renderer/resource_memory.h"
 #include "platform/graphics.h"
 #include "renderer/renderer.h"
 
@@ -132,17 +136,7 @@ void ft_render_ignore_software_renderer_list_value(long unused);
 void ft_render_rasterize_current_software_renderer_list_triangle(void);
 void ft_render_rasterize_current_software_renderer_resource(void);
 
-void ft_render_initialize_sample_edge_buffers(void);
-void ft_render_initialize_lookup_edge_buffers(void);
-long ft_render_initialize_software_renderer_resource_handle_pool(void);
-void *ft_render_manage_software_renderer_resource_handle(const unsigned long *descriptor, void *handle);
-long ft_render_copy_software_renderer_resource_descriptor_deep(void *destination, long index);
-long ft_render_release_software_renderer_resource_descriptor_copy(void *descriptor);
-long ft_render_copy_software_renderer_resource_descriptor(unsigned long *destination, long index);
-long ft_render_manage_renderer_resource_descriptor(const void *descriptor, long index);
 long ft_render_resource_callback_returns_zero(unsigned long value);
-void ft_render_rasterize_software_sample_triangle(const FtRasterSampleTriangle *triangle);
-void ft_render_copy_renderer_resource_descriptor_by_index(FtRendererResourceDescriptor *destination, long index);
 void ft_raster_blit_kernel(void);
 
 #endif

@@ -7,6 +7,7 @@
  * Origine : FUN_WIN.EXE 0x004682A0-0x00468D9F.
  */
 #include "formats/l3d_resource_parser.h"
+#include "renderer/resource_memory.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -86,12 +87,6 @@ FtL3dMeshScratch g_l3d_mesh_scratch;
 /** 1 si l'appelant n'a pas donné de décalages : la section des instances est sautée. */
 long g_l3d_is_instance_section_skipped;
 
-extern void ft_render_initialize_resource_record_by_variant(void *record, int variant);
-extern void ft_render_release_resource_record_payload_allocations(void *record);
-extern void ft_render_append_dword_to_growable_array(
-    FtAddress32 *array_address,
-    int32_t *count,
-    uint32_t value);
 
 /* Origine : 0x004682A0 ParseL3dResourceFile. */
 /*
@@ -196,27 +191,6 @@ void ft_l3d_release_named_record_list(void)
     }
 }
 
-extern unsigned short ft_l3d_begin_next_resource_chunk(void);
-extern void ft_l3d_end_current_resource_chunk(void);
-extern long ft_l3d_current_resource_chunk_has_remaining_data(void);
-extern unsigned long ft_l3d_read_next_resource_chunk_dword(void);
-extern float ft_l3d_read_next_resource_chunk_float(void);
-extern void ft_render_get_resource_lookup_record_by_index(
-    FtL3dInstanceRecord *destination,
-    int32_t index);
-extern long ft_render_update_resource_lookup_record_slot(
-    FtL3dInstanceRecord *record,
-    long index);
-extern FtAddress32 ft_render_store_renderer_resource_record(
-    FtAddress32 source_address,
-    int32_t slot);
-extern void ft_render_copy_resource_record_deep_by_index(void *destination, long index);
-extern long ft_render_store_or_remove_resource_record_by_index(void *source, long index);
-extern int32_t ft_render_load_and_register_indexed_texture_resource(
-    const char *file_name,
-    const char *path_prefix,
-    FtAddress32 *array_allocations,
-    int32_t *array_counts);
 
 /* Le curseur du bloc vu comme la chaîne courante. */
 #define FT_CHUNK_STRING_CURSOR (*(char **)(void *)&g_resource_chunk_cursor)

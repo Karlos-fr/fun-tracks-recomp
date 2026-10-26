@@ -1,17 +1,13 @@
 #include <string.h>
 
 #include "reconstruction/absolute_symbols.h"
+#include "runtime/file_utility.h"
 
 enum FtCanadaShadowSize {
     FT_CANADA_SHADOW_BLOCK_SIZE = 0x10000,
     FT_CANADA_SHADE_ROW_SIZE = 0x100
 };
 
-extern int32_t ft_file_read_exact_file_slice_at_offset(
-    const char *file_name,
-    void *destination,
-    uint32_t byte_count,
-    int32_t offset);
 
 extern char g_app_canada_shadow_file_name[25];
 extern FtAddress32 g_app_canada_shadow_workspace_allocation;

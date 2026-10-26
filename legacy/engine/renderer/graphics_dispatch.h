@@ -7,6 +7,8 @@
  * Compiler profile: MSVC 4.2 /O2
  */
 #include "platform/graphics.h"
+#include "renderer/software_renderer.h"
+#include "platform/graphics_backend.h"
 
 typedef long (*FtFn1)(unsigned long);
 typedef long (*FtFn2)(unsigned long, unsigned long);
@@ -24,8 +26,6 @@ typedef int (*FtNoArgIntFn)(void);
 typedef long (*FtConfigureTargetFn)(unsigned long, unsigned long, unsigned long, unsigned long, unsigned long);
 
 
-extern int ft_platform_register_graphics_backend_callbacks(void);
-extern int ft_render_register_software_renderer_callbacks(void);
 extern FtNoArgInt32Fn g_graphics_backend_slot08_by_offset;
 extern FtFn9 g_graphics_backend_slot18_by_offset;
 extern FtFn1 g_graphics_backend_slot1c_by_offset;

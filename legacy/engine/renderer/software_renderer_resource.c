@@ -1,6 +1,7 @@
 /* Audit 2026-10-17: reconstructed bodies 0x0045C920-0x00461BB2 inclusive; 2 physical run(s).
  * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
 #include "renderer/software_renderer_resource.h"
+#include "renderer/resource_memory.h"
 #include "reconstruction/absolute_symbols.h"
 
 /*
@@ -94,7 +95,6 @@ int ft_render_manage_software_renderer_resource_descriptor(
     const void *descriptor,
     int index)
 {
-    return ft_render_manage_renderer_resource_descriptor(descriptor, index);
 }
 
 /* Origine : 0x0045CA50 CopySoftwareRendererResourceDescriptorDeep. */

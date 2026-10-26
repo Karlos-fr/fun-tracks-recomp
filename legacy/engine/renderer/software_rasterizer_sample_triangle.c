@@ -1,4 +1,5 @@
 #include "reconstruction/absolute_symbols.h"
+#include "renderer/software_sample_rasterization.h"
 #include "renderer/renderer.h"
 
 typedef struct FtRasterSampleEdgeEntry {
@@ -13,23 +14,6 @@ typedef struct FtRasterSampleEdgeBuffer {
     FtRasterSampleEdgeEntry entries_08[1];
 } FtRasterSampleEdgeBuffer;
 
-extern void ft_render_configure_software_rasterizer_sampling(
-    int32_t first_delta,
-    int32_t second_delta,
-    FtAddress32 source);
-extern void ft_render_draw_software_rasterizer_blended_sample_span(
-    FtAddress32 destination,
-    int32_t pixel_count,
-    uint32_t sampling_accumulator,
-    uint32_t source_coordinate,
-    FtAddress32 blend_edge_state);
-extern int32_t ft_render_compute_raster_sample_edge_slope_q8(
-    int32_t x0,
-    int32_t y0,
-    int32_t x1,
-    int32_t y1);
-extern void ft_render_rasterize_clipped_software_sample_triangle(
-    const FtRasterSampleTriangle *triangle);
 extern int32_t g_render_raster_sample_edge_x0[8];
 extern void ft_raster_begin_sample_triangle_kernel(void);
 extern void ft_raster_walk_sampled_edge_kernel(void);

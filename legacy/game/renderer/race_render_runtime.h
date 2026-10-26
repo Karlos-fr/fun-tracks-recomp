@@ -1,6 +1,16 @@
 #ifndef FUNTRACKS_RACE_RENDER_RUNTIME_H
 #define FUNTRACKS_RACE_RENDER_RUNTIME_H
 #include "base_types.h"
+#include "renderer/world_scene.h"
+#include "application/race_presentation.h"
+#include "renderer/upload_level_palette_and_sync_render_state.h"
+#include "renderer/configure_race_viewports_and_rasterizer.h"
+#include "renderer/configure_race_graphics_mode.h"
+#include "application/race_session.h"
+#include "runtime/file_utility.h"
+#include "platform/memory_resource_management.h"
+#include "renderer/graphics_dispatch.h"
+#include "application/application_diagnostics.h"
 #include "reconstruction/global_data_links.h"
 #include "renderer/software_render_parameters.h"
 extern FtAddress32 g_frame_buffer;
@@ -39,13 +49,8 @@ extern char g_graphics_error_buffer_anchor[256];
 extern int32_t g_race_is_two_players;
 extern int32_t g_sim_participant0_speed_range_flag;
 extern int32_t g_race_speed_range_rule_mode;
-extern int32_t __cdecl ft_render_reinitialize_graphics_backend(void);
 extern int __cdecl sprintf(char *, const char *, ...);
-extern void __cdecl ft_gfx_upload_level_palette_and_sync_render_state(void);
 extern uint8_t *__cdecl ft_gfx_blend_rgb_palette_toward_color(const uint8_t *,int32_t,int32_t,int32_t,double,const int32_t *);
-extern int32_t __cdecl ft_render_configure_software_render_target(uint32_t,uint32_t,uint32_t,uint32_t,uint32_t);
-extern void __cdecl ft_gfx_configure_race_viewports_and_rasterizer(void);
-extern double __cdecl ft_app_compute_frame_delta(void);
 
 
 #pragma pack(push,4)
@@ -75,11 +80,7 @@ extern long g_race_car_arrow_bounds[14];
 extern FtAddress32 g_race_car_wheel_transforms;
 extern int32_t g_race_view_width_scale;
 extern FtAddress32 g_race_participant_base;
-extern void __cdecl ft_scene_configure_world_renderer_dimensions(int32_t width, int32_t height);
-extern int32_t __cdecl ft_gfx_initialize_software_rasterizer_for_frame(uint32_t width, uint32_t height, uint32_t context);
-extern void __cdecl ft_diag_debug_log(const char *message);
 #include <stdlib.h>
-extern void __cdecl ft_gfx_submit_empty_software_render_command_stream(void);
 
 /* Same storage as (*(int32_t *)&g_frame_width); declaration location is part of the tested context. */
 
@@ -89,21 +90,10 @@ extern void ft_raster_initialize_kernels(
     FtAddress32 context);
 
 
-extern int ft_app_process_software_render_command_stream(FtAddress32 *renderer_state);
 
-extern int32_t ft_render_upload_graphics_palette(uint32_t palette_data);
 
 extern uint8_t g_gfx_blended_palette[768];
 
-extern int32_t ft_platform_create_named_memory_arena(const char *name);
-extern FtAddress32 ft_platform_allocate_from_memory_arena(
-    FtAddress32 arena,
-    uint32_t size);
-extern int32_t ft_file_write_exact_file_contents(
-    const char *file_name,
-    void *buffer,
-    int32_t byte_count);
-extern int32_t ft_platform_release_named_memory_arena(int32_t arena_index);
 extern int sprintf(char *destination, const char *format, ...);
 
 
@@ -114,13 +104,7 @@ extern int32_t g_app_screenshot_sequence_number;
 extern long g_game_frame_presentation_mode;
 #include "platform/graphics.h"
 
-long ft_gfx_present_frame(void);
 long ft_gfx_present_frame_impl(void);
-long ft_render_copy_pixels_to_graphics_surface(unsigned long source,
-    unsigned long source_pitch, unsigned long source_x, unsigned long source_y,
-    unsigned long width, unsigned long height, unsigned long surface_state,
-    unsigned long destination_x, unsigned long destination_y);
-long ft_render_flip_graphics_surface(unsigned long surface_state);
 
 
 
@@ -132,18 +116,10 @@ void __cdecl ft_gfx_blend_rgb_palette_bytes(const unsigned char *source_a,
     const unsigned char *source_b, unsigned char *destination, long factor);
 
 
-int32_t __cdecl ft_gfx_configure_race_graphics_mode(void);
 
-void __cdecl ft_gfx_configure_race_viewports_and_rasterizer(void);
 
-int32_t ft_gfx_initialize_software_rasterizer_for_frame(
-    uint32_t width,
-    uint32_t height,
-    FtAddress32 context);
 
-void ft_gfx_submit_empty_software_render_command_stream(void);
 
-void ft_gfx_upload_level_palette_and_sync_render_state(void);
 
 void ft_gfx_submit_software_render_command11(
     int32_t x0,
@@ -167,7 +143,6 @@ uint8_t *ft_gfx_blend_rgb_palette_toward_color(
 
 void ft_gfx_save_indexed_framebuffer_screenshot(void);
 
-long ft_gfx_present_frame(void);
 
 long ft_gfx_present_frame_impl(void);
 

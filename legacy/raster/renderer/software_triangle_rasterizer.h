@@ -2,6 +2,7 @@
 #define FUNTRACKS_SOFTWARE_TRIANGLE_RASTERIZER_H
 
 #include "base_types.h"
+#include "platform/directinput_backend.h"
 #include "renderer/software_rasterizer_buffers.h"
 #include "renderer/software_triangle_rasterization.h"
 
@@ -37,6 +38,5 @@ extern long g_raster_scan_delta_y_23;
 extern long g_raster_clip_min_y_fixed;
 extern long g_raster_clip_max_y_fixed;
 void ft_raster_prepare_fpu_triangle_scan(void);
-int ft_platform_reset_direct_input_state(void);
 
 #endif

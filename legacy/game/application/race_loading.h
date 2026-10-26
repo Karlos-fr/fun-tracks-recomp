@@ -2,6 +2,8 @@
 #define FUNTRACKS_RACE_LOADING_H
 
 #include "base_types.h"
+#include "runtime/file_utility.h"
+#include "application/application_diagnostics.h"
 #include "application/race_participant.h"
 #include "reconstruction/global_data_links.h"
 #include "math/game_math.h"
@@ -37,10 +39,6 @@ extern FtAddress32 g_level_shadow_data;
 #if !defined(FT_RACE_LOADING_IMPLEMENTATION) || defined(FT_RACE_LOADING_CONFIGURATION)
 #ifndef FUNTRACKS_RACE_LOADING_CONFIGURATION_H
 #define FUNTRACKS_RACE_LOADING_CONFIGURATION_H
-extern long ft_file_get_file_size_by_path(const char *path);
-extern int ft_file_read_exact_file_slice_at_offset(
-    const char *path, void *destination, unsigned long count, long offset);
-extern void ft_diag_debug_log(const char *format, ...);
 extern void _exit(int status);
 extern void ft_app_set_selected_track_asset_names(void);
 extern int sprintf(char *destination, const char *format, ...);

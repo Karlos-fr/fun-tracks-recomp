@@ -2,6 +2,17 @@
 #define FUNTRACKS_INPUT_MODE_SWITCH_H
 
 #include "application/record_bank_storage.h"
+#include "runtime/file_utility.h"
+#include "application/multiplayer_sync.h"
+#include "platform/directinput_backend.h"
+#include "audio/sound_runtime.h"
+#include "renderer/configure_current_display_mode.h"
+#include "application/script_player_runtime.h"
+#include "platform/reset_menu_input_and_selection_state.h"
+#include "platform/set_input_counter_and_rate_a_on_code6.h"
+#include "application/render_main_menu_screen.h"
+#include "application/directplay.h"
+#include "renderer/graphics_dispatch.h"
 #include "application/menu_pages.h"
 #include "application/menu_network_session.h"
 #include "reconstruction/absolute_symbols.h"
@@ -21,21 +32,6 @@ typedef long (FT_STDCALL *FtDestroyWindowProc)(FtAddress32 window);
 
 extern __declspec(dllimport) long FT_STDCALL DestroyWindow(FtAddress32 window);
 
-extern long ft_gfx_configure_current_display_mode(void);
-extern long ft_app_reset_session_selection_state(FtAddress32 state);
-extern long ft_platform_shutdown_direct_input(void);
-extern long ft_platform_reinitialize_direct_input(void);
-extern long ft_render_initialize_graphics_backend(void);
-extern long ft_render_shutdown_graphics_backend(void);
-extern long ft_render_upload_graphics_palette(FtAddress32 palette_data);
-extern long ft_audio_suspend_sound_system(void);
-extern long ft_audio_resume_sound_system(void);
-extern long ft_net_initialize_direct_play_state_and_open_configuration_dialog(void);
-extern long ft_net_shutdown_direct_play_session(void);
-extern long ft_net_refresh_direct_play_player_list(void);
-extern long ft_app_set_menu_input_lock_time(long value);
-extern void ft_app_initialize_input_defaults(void);
-extern long ft_file_delete_file_and_map_result(const char *file_name);
 
 extern int32_t g_app_fullscreen_graphics_mode_enabled;
 extern long g_graphics_mode_switch_in_progress;
@@ -58,13 +54,5 @@ extern int32_t g_menu_available_car_indices[11];
 extern FtAddress32 g_menu_car_short_names[12];
 
 /* Command handlers; the first argument is ignored by the byte-code handlers. */
-void ft_sys_set_input_counter_and_rate_a_on_code6(long unused, unsigned char code);
-void ft_sys_set_input_counter_and_rate_b_on_code6(long unused, unsigned char code);
-void ft_sys_reinitialize_runtime_subsystems_for_mode_change(
-    long unused, unsigned char code);
-void ft_sys_reset_input_defaults_preserving_selected_fields_on_code6(
-    unsigned long unused, unsigned char code);
-void ft_sys_delete_bundled_ghost_files_on_code6(unsigned long unused, unsigned char code);
-void ft_sys_reset_menu_input_and_selection_state(void);
 
 #endif

@@ -4,6 +4,15 @@
 /* Script player: LI chunk loading, renderer menu state and placements. */
 
 #include "base_types.h"
+#include "renderer/resource_memory.h"
+#include "application/multiplayer_sync.h"
+#include "platform/directinput_backend.h"
+#include "renderer/configure_current_display_mode.h"
+#include "application/directplay.h"
+#include "audio/sound_runtime.h"
+#include "platform/memory_resource_management.h"
+#include "renderer/lft_font.h"
+#include "renderer/graphics_dispatch.h"
 #include "renderer/sprite_descriptor.h"
 #include "application/menu_network_session.h"
 #include "renderer/software_render_command_stream.h"
@@ -241,29 +250,7 @@ extern FtAddress32 g_race_color_lookup_table;
 
 /* ---- External routines ---------------------------------------------- */
 
-extern int32_t ft_platform_create_named_memory_arena(const char *name);
-extern FtAddress32 ft_platform_allocate_named_memory_arena_block(int32_t arena_index, uint32_t size);
-extern int32_t ft_platform_release_named_memory_arena(int32_t arena_index);
 /* Operator new / delete of the original C++ runtime (0x004695E0/0x004695F0). */
-extern int32_t ft_render_manage_software_resource_handle(uint32_t a0, uint32_t a1);
-extern int32_t ft_render_draw_software_resource(
-    uint32_t resource,
-    FtFixedScreenPositionPartial *position,
-    void *transform);
-extern void ft_render_initialize_state_record_with128_byte_buffer(void *state);
-extern int32_t ft_audio_process_sound_queue(void);
-extern int32_t ft_gfx_configure_current_display_mode(void);
-extern int32_t ft_app_reset_session_selection_state(FtAddress32 state);
-extern int32_t ft_platform_shutdown_direct_input(void);
-extern int32_t ft_platform_reinitialize_direct_input(void);
-extern int32_t ft_render_initialize_graphics_backend(void);
-extern int32_t ft_render_shutdown_graphics_backend(void);
-extern int32_t ft_render_upload_graphics_palette(FtAddress32 palette_data);
-extern int32_t ft_audio_suspend_sound_system(void);
-extern int32_t ft_audio_resume_sound_system(void);
-extern int32_t ft_net_initialize_direct_play_state_and_open_configuration_dialog(void);
-extern int32_t ft_net_shutdown_direct_play_session(void);
-extern void ft_render_lft_text(FtAddress32 object, FtAddress32 table_value, int32_t x, int32_t y);
 
 /* ---- Routines of this unit ------------------------------------------ */
 

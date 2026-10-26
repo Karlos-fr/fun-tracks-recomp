@@ -1,4 +1,5 @@
 #include "reconstruction/absolute_symbols.h"
+#include "platform/memory_resource_management.h"
 
 typedef struct FtLi03Chunk {
     uint32_t tag_00;
@@ -29,9 +30,6 @@ typedef struct FtLi03Record {
 } FtLi03Record;
 
 
-extern FtAddress32 ft_platform_allocate_named_memory_arena_block(
-    int32_t arena_index,
-    uint32_t size);
 
 /* Origine : 0x004C4C58 g_FtLi03RecordTable. */
 FtAddress32 g_app_li03_record_table;

@@ -8,6 +8,8 @@
  * Profil du compilateur d'origine : MSVC 4.2 /O2 /G5.
  */
 #include "world/track_geometry_loading.h"
+#include "platform/memory_resource_management.h"
+#include "runtime/file_utility.h"
 #include "reconstruction/global_data_links.h"
 #include "settings/game_settings.h"
 #include "simulation/car.h"
@@ -81,8 +83,6 @@ FtAddress32 g_track_road_node_cursor;
 FtAddress32 g_track_mesh_faces;
 extern FtAddress32 g_car_state_base;
 extern double g_sim_vehicle_tuning_table[];
-extern long ft_file_read_exact_file_slice_at_offset(const char *name, void *buffer,
-    unsigned long size, long offset);
 
 /** Coefficients de conduite par modèle dans g_sim_vehicle_tuning_table. */
 #define FT_TRACK_TUNING_VALUES_PER_VEHICLE 9
@@ -641,7 +641,6 @@ extern FtAddress32 g_sim_level_placements;
 extern FtAddress32 g_level_mesh_data;
 extern FtAddress32 g_race_memory_arena;
 extern int32_t g_sim_track_segment_count;
-extern FtAddress32 ft_platform_allocate_from_memory_arena(FtAddress32 arena,uint32_t size);
 
 #define FT_BYTE_PTR(address) ((unsigned char *)(uintptr_t)(address))
 #define FT_PLACEMENT_BASE (*(unsigned char **)&g_sim_level_placements)

@@ -1,12 +1,12 @@
 /* Audit 2026-10-17: reconstructed bodies 0x004124A0-0x0041257F inclusive; 1 physical run(s).
  * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
 #include "renderer/cdp_decoder.h"
+#include "renderer/graphics_dispatch.h"
 #include "game/video/cdp_frame_decoder.h"
 
 /* Origine : 0x004124A0 UploadCdpPalette. */
 long ft_gfx_upload_cdp_palette(const FtCdpDecoder *decoder)
 {
-    return ft_render_upload_graphics_palette(decoder->file_data + 16);
 }
 
 /* Origine : 0x004124C0 InitializeCdpDecoderFromFileData. */

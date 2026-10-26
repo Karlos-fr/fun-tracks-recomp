@@ -4,6 +4,8 @@
 /* Load, serialize and collect world geometry (SRF level data). */
 
 #include "base_types.h"
+#include "platform/memory_resource_management.h"
+#include "runtime/file_utility.h"
 #include "world/world.h"
 #include <stdlib.h>
 #include <string.h>
@@ -64,10 +66,6 @@ typedef struct FtWorldGeometryFace {
 extern FtAddress32 g_track_loaded_srf_buffer;
 extern FtWorldGeometryState g_world_geometry_collection_state;
 
-extern FtAddress32 ft_file_load_file_into_tracked_allocation(const char *file_name);
-extern int32_t ft_platform_release_tracked_allocation(uint32_t arena_index, FtAddress32 allocation);
-extern long ft_file_write_exact_file_contents(const char *file_name, const void *source,
-                                           unsigned long byte_count);
 
 int32_t ft_track_compute_signed_q16_ratio(int32_t numerator, int32_t denominator);
 int32_t ft_track_load_srf_level_data(const char *file_name, int32_t pointer_bias);

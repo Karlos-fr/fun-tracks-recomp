@@ -1,6 +1,7 @@
 /* Audit 2026-10-17: reconstructed bodies 0x0043E830-0x0043EAD0 inclusive; 1 physical run(s).
  * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
 #include "audio/positional_sound.h"
+#include "audio/sound_runtime.h"
 
 /* Origine : 0x0043E830 StartPositionalSound. */
 /* Apply attenuation from the route reference or observed car, optionally using
@@ -76,5 +77,4 @@ long ft_sound_start_positional_sound(
     FT_SOUND_REQUEST.volume = (long)attenuation;
     FT_SOUND_REQUEST.playback_rate_hz = playback_rate_hz;
     FT_SOUND_REQUEST.priority_bias = priority_bias;
-    return ft_audio_start_sound_voice(&FT_SOUND_REQUEST);
 }

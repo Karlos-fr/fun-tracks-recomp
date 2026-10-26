@@ -2,6 +2,9 @@
 #define FUNTRACKS_RECORD_BANK_INITIALIZATION_SYMBOLS_H
 
 #include "record_bank_initialization.h"
+#include "application/script_player_runtime.h"
+#include "application/render_main_menu_screen.h"
+#include "runtime/file_utility.h"
 #include "application/menu_pages.h"
 #include "settings/game_settings.h"
 
@@ -9,11 +12,6 @@
 
 typedef struct FtDisplayDimensionPair { unsigned long width; unsigned long height; } FtDisplayDimensionPair;
 /* Call addresses and stack arguments checked against the original ASM. */
-extern void ft_app_initialize_input_defaults(void);
-extern long ft_file_check_readable_file(const char *file_name);
-extern long ft_file_read_exact_file_slice_at_offset(
-    const char *file_name, void *destination, unsigned long byte_count, long offset);
-extern long ft_app_initialize_renderer_interaction_state(void);
 
 
 #define g_display_dimensions ((FtDisplayDimensionPair *)g_display_dimensions)

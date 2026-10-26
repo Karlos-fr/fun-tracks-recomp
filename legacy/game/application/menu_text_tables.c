@@ -27,6 +27,8 @@
  */
 
 #include "base_types.h"
+#include "platform/reset_menu_input_and_selection_state.h"
+#include "platform/set_input_counter_and_rate_a_on_code6.h"
 #include "application/menu_text_tables.h"
 
 /* Origine : 0x0047DC28 g_FtDisplayDimensions. */
@@ -118,11 +120,6 @@ uint8_t g_menu_default_assignable_keys[256] = {
 
 /* Callbacks of src/platform/input_mode_switch.c; the last two take an
  * unsigned first parameter. */
-extern void __cdecl ft_sys_set_input_counter_and_rate_a_on_code6(long unused, unsigned char code);
-extern void __cdecl ft_sys_set_input_counter_and_rate_b_on_code6(long unused, unsigned char code);
-extern void __cdecl ft_sys_reinitialize_runtime_subsystems_for_mode_change(long unused, unsigned char code);
-extern void __cdecl ft_sys_reset_input_defaults_preserving_selected_fields_on_code6(unsigned long unused, unsigned char code);
-extern void __cdecl ft_sys_delete_bundled_ghost_files_on_code6(unsigned long unused, unsigned char code);
 typedef void (__cdecl *FtMenuTransitionCallback)(long unused, unsigned char code);
 /* Origine : 0x0047DF68 g_FtRendererDefaultTransitionCallbacks. */
 FtMenuTransitionCallback g_menu_default_transition_callbacks[5] = {

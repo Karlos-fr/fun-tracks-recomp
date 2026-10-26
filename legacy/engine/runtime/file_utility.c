@@ -9,13 +9,13 @@
  * platform/ft_fs.h (chemins « \ », casse indifférente).
  */
 #include "runtime/file_utility.h"
+#include "platform/memory_resource_management.h"
 #include <string.h>
 /** Chaîne de version en tête des données du module d'origine ; aucune routine ne la lit. */
 /* Origine : 0x004BA780 g_FtString004BA780. */
 char g_file_version_string[] = "File 1.00.0";
 
 extern long g_diag_last_diagnostic_line;
-extern FtAddress32 ft_platform_allocate_named_memory_arena_block(long arena_index, unsigned long size);
 
 /* Origine : 0x00457550 ReadExactFileSliceAtOffset. */
 /* Lit byte_count octets à partir de offset. Renvoie 1, 2000 (ouverture) ou 2010 (lecture courte). */

@@ -1,6 +1,7 @@
 /* Audit 2026-10-17: reconstructed bodies 0x00411FE0-0x00412499 inclusive; 1 physical run(s).
  * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
 #include "application/application_main_window.h"
+#include "platform/directinput_backend.h"
 #include "platform/ft_time.h"
 #include "platform/ft_window.h"
 #include "render/ft_render.h"
@@ -203,7 +204,6 @@ void ft_app_request_main_window_close(void)
 int ft_app_shutdown_graphics_and_input(void)
 {
     ft_render_shutdown_graphics_backend();
-    return ft_platform_release_direct_input();
 }
 
 

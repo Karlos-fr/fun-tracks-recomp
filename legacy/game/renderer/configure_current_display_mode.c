@@ -9,6 +9,8 @@
 
 #include <stdlib.h>
 #include "renderer/configure_current_display_mode.h"
+#include "renderer/graphics_dispatch.h"
+#include "audio/sound_runtime.h"
 #include "renderer/update_frontend_sequence_frame.h"
 #include <string.h>
 
@@ -154,7 +156,6 @@ long ft_gfx_start_non_positional_sound(
     FT_NON_POSITIONAL_SOUND_REQUEST.priority_bias = 0;
     FT_NON_POSITIONAL_SOUND_REQUEST.is_kept_when_finished = 0;
 
-    return ft_audio_start_sound_voice(&FT_NON_POSITIONAL_SOUND_REQUEST);
 }
 
 /* Origine : 0x00403D70 PresentSoftwareFramebuffer. */
@@ -178,7 +179,6 @@ long ft_gfx_present_software_framebuffer(void)
         FT_GRAPHICS_SURFACE_STATE_ADDRESS,
         0,
         0);
-    return ft_render_flip_graphics_surface(FT_GRAPHICS_SURFACE_STATE_ADDRESS);
 }
 
 /* Origine : 0x00403DC0 UpdateAndReadClampedApplicationTimeDelta. */
@@ -211,7 +211,6 @@ long ft_gfx_process_sound_queue_if_enabled(void)
 
     enabled = FT_SOUND_QUEUE_ENABLED;
     if (enabled != 0) {
-        return ft_audio_process_sound_queue();
     }
     return enabled;
 }

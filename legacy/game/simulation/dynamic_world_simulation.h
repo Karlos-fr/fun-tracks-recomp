@@ -1,6 +1,15 @@
 #ifndef FUNTRACKS_DYNAMIC_WORLD_SIMULATION_H
 #define FUNTRACKS_DYNAMIC_WORLD_SIMULATION_H
 #include "simulation/world_object_records.h"
+#include "simulation/emit_car_dynamic_particle_effects.h"
+#include "renderer/race_render_runtime.h"
+#include "simulation/update_car_and_wheel_objects.h"
+#include "renderer/world_scene.h"
+#include "audio/sound_runtime.h"
+#include "audio/positional_sound.h"
+#include "renderer/resource_memory.h"
+#include "renderer/graphics_dispatch.h"
+#include "application/application_diagnostics.h"
 #include "base_types.h"
 #include "reconstruction/global_data_links.h"
 #include "math/game_math.h"
@@ -91,9 +100,6 @@ extern long g_sim_dynamic_effect_request[25];
 
 extern long *ft_sim_probe_track_contact(long coordinate_a,
     long coordinate_b, long coordinate_c);
-extern long ft_sound_start_positional_sound(long,long,long,long,long,long,long,float,float);
-extern long ft_scene_move_world_object(void *owner);
-extern long ft_diag_debug_log(const char *format, ...);
 #define FT_UPDATE_COLLISION_OBJECT_OBJECT_STRIDE_29A40 0x98
 #define FT_UPDATE_COLLISION_OBJECT_CAR_STRIDE_29A40 0x484c
 #define FT_UPDATE_COLLISION_OBJECT_BODY_STRIDE_29A40 0x1d0
@@ -127,7 +133,6 @@ typedef struct FtWorldObjectSoundPosition {
 } FtWorldObjectSoundPosition;
 
 
-extern FtAudioVoice *ft_audio_resolve_sound_voice_handle(long handle);
 extern long g_sim_world_object_sound_count;
 extern FtAddress32 g_sim_level_pos_entries;
 extern int32_t g_race_is_two_players;
@@ -209,10 +214,6 @@ extern int32_t g_car_effect_state_configuration[68];
 extern long g_sim_skid_mark_next_index;
 extern FtAddress32 g_sim_skid_mark_spatial_slots;
 extern unsigned char g_sim_skid_mark_geometry[];
-extern int ft_scene_initialize_spatial_object(void *owner, void *mesh, long resource_index,
-    unsigned short object_id, unsigned short placement_component, short radius_or_auto,
-    unsigned short visibility_group);
-extern long ft_scene_insert_world_spatial_object(void *owner);
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80 (&((FtSimCar *)g_car_state_base)[g_app_active_race_participant_index])
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(p, o) (*(long *)((unsigned char *)(p) + (o)))
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_D42BC(p, o) (*(double *)((unsigned char *)(p) + (o)))
@@ -295,7 +296,6 @@ extern long g_race_view_width_scale;
 #define FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_DYNAMIC_WORLD_OWNER_BASE ((FtDynamicWorldOwnerSlotPartial *)g_sim_dynamic_world_owner_slots)
 #define FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_WORLD_RENDER_WIDTH_SCALE g_race_view_width_scale
 #define FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_WORLD_RENDER_HEIGHT_SCALE g_race_view_height_scale
-extern long ft_scene_remove_world_spatial_object(void *owner);
 
 
 
@@ -572,7 +572,6 @@ enum FtSimDynamicWorldUpdateConstants {
 
 extern void ft_app_apply_nested_allocation_record_frame_deltas(void);
 
-extern void ft_sim_emit_car_dynamic_particle_effects(int32_t car_index);
 
 extern void ft_app_update_timed_message_slot_lifetimes(void);
 extern int32_t g_track_world_frame_intervals[7];
@@ -624,11 +623,7 @@ typedef struct FtLightningRuntimeRecordPartial {
 #pragma pack(pop)
 
 
-extern uint8_t *ft_gfx_blend_rgb_palette_toward_color(const uint8_t *source_arg,
-    int32_t red, int32_t green, int32_t blue, double amount,
-    const int32_t *preserve_mask);
 
-extern int32_t ft_render_upload_graphics_palette(uint32_t a0);
 extern FtAddress32 g_level_color_file_buffer;
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_RUNTIME_RECORD(index_) \
     ((FtLightningRuntimeRecordPartial *)(uintptr_t) \
@@ -638,7 +633,6 @@ extern FtAddress32 g_level_color_file_buffer;
 
 /* update dynamic world object type7 views. */
 
-extern void ft_sim_update_car_and_wheel_objects(long car_index);
 #pragma pack(push, 4)
 typedef union FtType7DoubleWords { double value; long words[2]; } FtType7DoubleWords;
 
@@ -930,9 +924,7 @@ extern uint8_t g_sim_weather_sound_handles[8];
 
 /* weather system update views. */
 
-extern FtAddress32 ft_render_allocate_memory_if_nonzero(uint32_t size);
 
-extern void ft_render_free_memory_if_nonzero(FtAddress32 allocation);
 
 extern double __cdecl fmod(double x, double y);
 #pragma pack(push, 4)

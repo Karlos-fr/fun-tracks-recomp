@@ -9,6 +9,10 @@
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
 #include "application/render_main_menu_screen.h"
+#include "application/script_player_runtime.h"
+#include "renderer/world_scene.h"
+#include "renderer/lft_font.h"
+#include "renderer/graphics_dispatch.h"
 #include "settings/game_settings.h"
 #include "renderer/software_render_parameters.h"
 #include "renderer/software_rasterizer_command_list.h"
@@ -36,22 +40,12 @@ extern unsigned char * g_gfx_software_framebuffer;
 extern unsigned short g_menu_snapshot_player_mode;
 
  /* 00403D10 */
-extern int __cdecl ft_render_measure_lft_text_width(const char *text, int font); /* 00456600 */
-extern int32_t __cdecl ft_render_lft_text(const char *text, int32_t font, int32_t x, int32_t y); /* 00456790 */
 
 #include <math.h>
 #include <stdio.h>
 #include "base_types.h"
 
-extern long ft_render_configure_software_render_target(unsigned long target,
-    unsigned long width, unsigned long height, unsigned long parameter4,
-    unsigned long parameter5);
 
-extern void ft_app_render_main_menu_screen(void);
-extern void ft_app_render_race_results(void);
-extern void ft_app_advance_and_submit_software_render_frame(void);
-extern void ft_app_render_menu_world_object_preview(long object_key, long angle_delta,
-    double preview_scale, long x_offset, long y_offset);
 
 extern void ft_gfx_reset_region_node_chain(void);
 extern void ft_gfx_append_region_node(int x, int logical_row, int width,
@@ -124,7 +118,6 @@ extern long g_menu_is_key_conflict_shown;
        /* 0x004010F0 */
  /* 0x00401140 */
    /* 0x00401190 */
-extern void ft_app_submit_script_player_render_placements(void);    /* 0x00410A30 */
 
             /* 0x00456600 */
      /* 0x00456790 */
@@ -473,8 +466,6 @@ finished:
 extern int32_t g_render_lft_font_slots[13093];
 extern void (__cdecl *g_menu_default_transition_callbacks[5])(long unused, unsigned char code);
 
-extern int32_t ft_render_lft_text(const char *text, int32_t font_slot, int32_t x, int32_t y);
-extern char *ft_app_format_duration_for_race_results(double elapsed_seconds);
 
 #define g_display_dimensions ((unsigned long (*)[2])&g_display_dimensions)
 #define g_gfx_display_mode_index (*(unsigned long *)&g_gfx_display_mode_index)
@@ -634,12 +625,10 @@ char *ft_app_format_duration_for_race_results(double elapsed_seconds)
 
 /* This existing declaration order preserves the preview's final SIB byte. */
 extern FtAddress32 g_menu_world_object_records;
-extern void ft_scene_render_current_world_scene(void);
 
 extern FtAddress32 g_world_record_pool_base;
 
 
-extern long ft_scene_move_world_object(void *object_record);
 
 extern FtAddress32 g_game_main_render_state_address;
 
@@ -768,7 +757,6 @@ void ft_app_render_menu_world_object_preview(
  * Recomp (étape 8.2) : distributeur en C (raster/renderer/software_rasterizer_command_list.c). */
 int ft_app_submit_menu_software_render_state(FtAddress32 *state)
 {
-    return ft_raster_draw_command_list(state, 0);
 }
 
 #undef g_menu_car_placement_file
@@ -784,8 +772,6 @@ int ft_app_submit_menu_software_render_state(FtAddress32 *state)
  */
 #include "reconstruction/absolute_symbols.h"
 
-extern FtAddress32 ft_app_build_software_render_command_stream_by_index(
-    int32_t command_index);
 
 extern uint32_t g_gfx_display_mode_index;
 extern int32_t g_raster_clip_max_x_fixed;

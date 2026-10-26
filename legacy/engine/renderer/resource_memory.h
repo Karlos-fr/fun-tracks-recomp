@@ -3,6 +3,8 @@
 #define FUNTRACKS_RESOURCE_MEMORY_H
 
 #include "base_types.h"
+#include "formats/l3d_resource_parser.h"
+#include "renderer/graphics_dispatch.h"
 
 /* ---- Allocation tables and resource payload variants. */
 
@@ -553,7 +555,6 @@ FtFiveAllocationRecord ft_render_deserialize_indexed_mesh_resources(void *, unsi
 
 extern uint32_t ft_render_load_file_with_path_prefix(const char *, const char *, FtAddress32 *);
 extern void ft_render_free_memory_if_nonzero(FtAddress32);
-extern FtFiveAllocationRecord ft_l3d_parse_l3d_resource_file(unsigned long, unsigned long, unsigned long, unsigned long);
 extern void ft_render_get_resource_lookup_record_by_index(FtResourceLookupRecord *, int32_t);
 extern long ft_render_update_resource_lookup_record_slot(const FtResourceLookupRecord *, long);
 extern void ft_render_append_dword_to_growable_array(FtAddress32 *, int32_t *, uint32_t);
@@ -1445,12 +1446,8 @@ extern void ft_render_build_quantized_rgb_palette_index_table(
     const uint8_t *palette, uint8_t *output);
 extern void ft_render_get_resource_lookup_record_by_index(
     FtResourceLookupRecord *destination, int32_t index);
-extern int32_t ft_render_configure_software_render_target(
-    uint32_t target, uint32_t width, uint32_t height,
-    uint32_t parameter4, uint32_t parameter5);
 extern void ft_render_prepare_renderer_resources_for_lookup(
     FtResourceLookupRecord *lookup);
-extern int32_t ft_render_process_software_list(uint32_t command);
 
 /* ---- Routines of this unit ------------------------------------------ */
 
