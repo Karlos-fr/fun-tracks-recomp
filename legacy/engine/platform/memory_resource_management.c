@@ -12,14 +12,14 @@
 /* Origine : 0x004BAB04 g_FtString004BAB04. */
 char g_platform_memory_version_string[] = "1.00.0";
 /* Origine : 0x005C5470 g_FtMemoryArenaTable. */
-FtAddress32 g_memory_arena_table[256];
+FtMemoryArena *g_memory_arena_table[FT_MEMORY_ARENA_COUNT];
 
 extern void *__cdecl malloc(size_t size);
 
 /* Origine : 0x0045AE80 InitializeDefaultProfileState. */
 int __cdecl ft_platform_initialize_default_profile_state(void)
 {
-    memset(g_memory_arena_table, 0, 256 * sizeof(FtAddress32));
+    memset(g_memory_arena_table, 0, sizeof(g_memory_arena_table));
     ft_platform_create_named_memory_arena("DEFAULT");
     return 1;
 }
@@ -29,20 +29,14 @@ int __cdecl ft_platform_initialize_default_profile_state(void)
 int32_t __cdecl ft_platform_create_named_memory_arena(const char *name)
 {
     FtMemoryArena *arena;
-    FtAddress32 *slot;
     int32_t index;
     int32_t length;
 
-    slot = g_memory_arena_table;
     index = 0;
-    while (*slot != 0) {
-        ++slot;
+    while (index < FT_MEMORY_ARENA_COUNT && g_memory_arena_table[index] != 0) {
         ++index;
-        if (slot >= g_memory_arena_table + 256) {
-            break;
-        }
     }
-    if (index == 256) {
+    if (index == FT_MEMORY_ARENA_COUNT) {
         return -1;
     }
 
@@ -50,7 +44,7 @@ int32_t __cdecl ft_platform_create_named_memory_arena(const char *name)
     if (arena == NULL) {
         return -1;
     }
-    g_memory_arena_table[index] = (FtAddress32)arena;
+    g_memory_arena_table[index] = arena;
 
     if (name != NULL) {
         length = 0;
@@ -70,7 +64,7 @@ int32_t __cdecl ft_platform_create_named_memory_arena(const char *name)
 }
 
 /* Origine : 0x0045AF40 AllocateNamedMemoryArenaBlock. */
-FtAddress32 __cdecl ft_platform_allocate_named_memory_arena_block(int32_t arena_index, uint32_t size)
+void *__cdecl ft_platform_allocate_named_memory_arena_block(int32_t arena_index, uint32_t size)
 {
     FtMemoryArena *arena;
     FtMemoryArenaAllocationTable *table;
@@ -78,30 +72,23 @@ FtAddress32 __cdecl ft_platform_allocate_named_memory_arena_block(int32_t arena_
     int32_t table_index, record_index, page_index;
     FtMemoryArenaAllocationRecord *record;
     void *allocation;
-    FtMemoryArenaAllocationTable **table_slot;
-    FtMemoryArenaAllocationPage **page_slot;
-    uint32_t *record_size;
 
-
-    arena = (FtMemoryArena *)g_memory_arena_table[arena_index];
-    table_slot = arena->allocation_tables;
+    arena = g_memory_arena_table[arena_index];
     table_index = 0;
 
     /* Recomp (étape 3) : chaque boucle vérifie sa borne avant de lire la case.
      * Bizarrerie d'origine : l'original lit d'abord la case suivant la dernière (table, page ou
      * enregistrement pleins) et, si elle n'est pas nulle, continue au-delà. */
-    while (table_index < 64 && *table_slot != 0) {
-        table = *table_slot;
+    while (table_index < 64 && arena->allocation_tables[table_index] != 0) {
+        table = arena->allocation_tables[table_index];
         page_index = 0;
 
         while (page_index < 64 && table->pages[page_index] != 0) {
-            page_slot = &table->pages[page_index];
-            page = *page_slot;
-            record_size = &page->records[0].size;
+            page = table->pages[page_index];
             record_index = 0;
 
-            while (record_index < 16 && *record_size != 0) {
-                record_size += 2;
+            /* Une taille nulle marque un enregistrement libre. */
+            while (record_index < 16 && page->records[record_index].size != 0) {
                 ++record_index;
             }
 
@@ -113,9 +100,8 @@ FtAddress32 __cdecl ft_platform_allocate_named_memory_arena_block(int32_t arena_
                 record = &page->records[record_index];
                 record->allocation = allocation;
                 record->size = size;
-                return (FtAddress32)allocation;
+                return allocation;
             }
-            ++page_slot;
             ++page_index;
         }
 
@@ -125,15 +111,8 @@ FtAddress32 __cdecl ft_platform_allocate_named_memory_arena_block(int32_t arena_
                 return 0;
             }
             table->pages[page_index] = page;
-            {
-                int32_t clear_count;
-                uint32_t *clear_ptr;
-                clear_ptr = &page->records[1].size;
-                clear_count = 15;
-                do {
-                    *clear_ptr = 0;
-                    clear_ptr += 2;
-                } while (--clear_count != 0);
+            for (record_index = 1; record_index < 16; ++record_index) {
+                page->records[record_index].size = 0;
             }
 
             allocation = malloc(size);
@@ -142,10 +121,9 @@ FtAddress32 __cdecl ft_platform_allocate_named_memory_arena_block(int32_t arena_
             }
             page->records[0].allocation = allocation;
             page->records[0].size = size;
-            return (FtAddress32)allocation;
+            return allocation;
         }
 
-        ++table_slot;
         ++table_index;
     }
 
@@ -176,7 +154,7 @@ FtAddress32 __cdecl ft_platform_allocate_named_memory_arena_block(int32_t arena_
     }
     page->records[0].allocation = allocation;
     page->records[0].size = size;
-    return (FtAddress32)allocation;
+    return allocation;
 }
 
 /* Origine : 0x0045B0E0 AllocateFromMemoryArena. */
@@ -184,14 +162,14 @@ FtAddress32 __cdecl ft_platform_allocate_named_memory_arena_block(int32_t arena_
  * Parameters: arena_index selects the arena; byte_count is the block size.
  * Returns: the block address, or 0.
  * The clear was an __asm block (REP STOSD then REP STOSB) in the original. */
-FtAddress32 __cdecl ft_platform_allocate_from_memory_arena(int32_t arena_index, uint32_t byte_count)
+void *__cdecl ft_platform_allocate_from_memory_arena(int32_t arena_index, uint32_t byte_count)
 {
-    FtAddress32 allocation;
+    void *allocation;
 
     allocation = ft_platform_allocate_named_memory_arena_block(arena_index, byte_count);
     if (allocation != 0) {
         /* Recomp (étape 8.1) : REP STOSD puis REP STOSB de l'original. */
-        memset((void *)(uintptr_t)allocation, 0, byte_count);
+        memset(allocation, 0, byte_count);
     }
     return allocation;
 }
@@ -202,44 +180,34 @@ FtAddress32 __cdecl ft_platform_allocate_from_memory_arena(int32_t arena_index, 
  * address to find. Returns 1 after free and size reset, or 0 when absent.
  * The address field is deliberately left unchanged, as in the original.
  */
-int32_t __cdecl ft_platform_release_tracked_allocation(uint32_t arena_index, FtAddress32 allocation)
+int32_t __cdecl ft_platform_release_tracked_allocation(uint32_t arena_index, void *allocation)
 {
-    FtMemoryArenaAllocationPage **page_slot;
-    FtMemoryArenaAllocationRecord *record;
-    int32_t table_index = 0;
+    FtMemoryArena *arena = g_memory_arena_table[arena_index];
+    FtMemoryArenaAllocationTable *table;
     FtMemoryArenaAllocationPage *page;
+    int32_t table_index;
     int32_t page_index;
-    FtMemoryArenaAllocationTable **table_slot;
     int32_t record_index;
 
-    table_slot = ((FtMemoryArena *)g_memory_arena_table[arena_index])->allocation_tables;
-    do {
-        /* pages is the first member; keep a null table null until its test. */
-        page_slot = (FtMemoryArenaAllocationPage **)*table_slot;
-        if (page_slot != 0) {
-            page_index = 0;
-            do {
-                page = *page_slot;
-                if (page != 0) {
-                    record_index = 0;
-                    record = page->records;
-                    do {
-                        if (record->allocation == (void *)allocation) {
-                            free((void *)allocation);
-                            page->records[record_index].size = 0;
-                            return 1;
-                        }
-                        ++record;
-                        ++record_index;
-                    } while (record_index < 16);
-                }
-                ++page_slot;
-                ++page_index;
-            } while (page_index < 64);
+    for (table_index = 0; table_index < 64; ++table_index) {
+        table = arena->allocation_tables[table_index];
+        if (table == 0) {
+            continue;
         }
-        ++table_slot;
-        ++table_index;
-    } while (table_index < 64);
+        for (page_index = 0; page_index < 64; ++page_index) {
+            page = table->pages[page_index];
+            if (page == 0) {
+                continue;
+            }
+            for (record_index = 0; record_index < 16; ++record_index) {
+                if (page->records[record_index].allocation == allocation) {
+                    free(allocation);
+                    page->records[record_index].size = 0;
+                    return 1;
+                }
+            }
+        }
+    }
     return 0;
 }
 
@@ -253,7 +221,7 @@ int32_t __cdecl ft_platform_release_named_memory_arena(int32_t arena_index)
     int32_t page_index;
     int32_t record_index;
 
-    arena = (FtMemoryArena *)g_memory_arena_table[arena_index];
+    arena = g_memory_arena_table[arena_index];
     for (table_index = 0; table_index < 64; ++table_index) {
         if (arena->allocation_tables[table_index] == 0) {
             continue;
@@ -283,7 +251,7 @@ int32_t __cdecl ft_platform_release_all_named_memory_arenas(void)
 {
     int32_t index;
 
-    for (index = 0; index < 256; ++index) {
+    for (index = 0; index < FT_MEMORY_ARENA_COUNT; ++index) {
         if (g_memory_arena_table[index] != 0) {
             ft_platform_release_named_memory_arena(index);
         }
@@ -358,57 +326,36 @@ int32_t __cdecl ft_platform_initialize_indexed_resource_state(void)
 }
 
 /* Origine : 0x0045B370 ReleaseRegisteredMemoryResources. */
+/* Appelle la libération des ressources actives : catégorie 0x10000, puis 0x20000. */
 int32_t __cdecl ft_platform_release_registered_memory_resources(void)
 {
-    int32_t byte_offset;
+    int32_t index;
     uint32_t category;
 
     if (g_diag_registered_memory_resources_initialized[0] == 0) {
         return 1;
     }
 
-    byte_offset = 0;
-    category = 0x10000;
     g_diag_registered_memory_resources_initialized[0] = 0;
-    do {
-        if (*(int32_t *)((unsigned char *)
-                g_sys_registered_memory_resource_active + byte_offset) == 1 &&
-            *(uint32_t *)((unsigned char *)
-                g_sys_registered_memory_resource_flags + byte_offset) ==
-                    category) {
-            *(int32_t *)((unsigned char *)
-                g_sys_registered_memory_resource_active + byte_offset) = 0;
-            ((FtRegisteredMemoryResourceReleaseCallback)
-                *(FtCodePtr32 *)((unsigned char *)
-                    g_sys_registered_memory_resource_release_callback +
-                    byte_offset))(
-                        *(uint32_t *)((unsigned char *)
-                            g_sys_registered_memory_resource_value +
-                            byte_offset));
+    category = 0x10000;
+    for (index = 0; index < FT_REGISTERED_MEMORY_RESOURCE_COUNT; ++index) {
+        if (g_sys_registered_memory_resource_active[index] == 1 &&
+            g_sys_registered_memory_resource_flags[index] == category) {
+            g_sys_registered_memory_resource_active[index] = 0;
+            g_sys_registered_memory_resource_release_callback[index](
+                g_sys_registered_memory_resource_value[index]);
         }
-        byte_offset += 4;
-    } while (byte_offset < 800);
+    }
 
-    byte_offset = 0;
     category = 0x20000;
-    do {
-        if (*(int32_t *)((unsigned char *)
-                g_sys_registered_memory_resource_active + byte_offset) == 1 &&
-            *(uint32_t *)((unsigned char *)
-                g_sys_registered_memory_resource_flags + byte_offset) ==
-                    category) {
-            *(int32_t *)((unsigned char *)
-                g_sys_registered_memory_resource_active + byte_offset) = 0;
-            ((FtRegisteredMemoryResourceReleaseCallback)
-                *(FtCodePtr32 *)((unsigned char *)
-                    g_sys_registered_memory_resource_release_callback +
-                    byte_offset))(
-                        *(uint32_t *)((unsigned char *)
-                            g_sys_registered_memory_resource_value +
-                            byte_offset));
+    for (index = 0; index < FT_REGISTERED_MEMORY_RESOURCE_COUNT; ++index) {
+        if (g_sys_registered_memory_resource_active[index] == 1 &&
+            g_sys_registered_memory_resource_flags[index] == category) {
+            g_sys_registered_memory_resource_active[index] = 0;
+            g_sys_registered_memory_resource_release_callback[index](
+                g_sys_registered_memory_resource_value[index]);
         }
-        byte_offset += 4;
-    } while (byte_offset < 800);
+    }
 
     return 1;
 }
@@ -495,20 +442,18 @@ int32_t __cdecl ft_platform_clear_registered_memory_resource_slot(uint32_t slot_
 /* Origine : 0x0045B540 DeactivateRegisteredMemoryResourcesByOwner. */
 int32_t __cdecl ft_platform_deactivate_registered_memory_resources_by_owner(uint32_t owner)
 {
-    int32_t byte_offset;
+    int32_t index;
 
     if (g_diag_registered_memory_resources_initialized[0] == 0) {
         return 0;
     }
 
-    byte_offset = 0;
-    do {
-        if (*(int32_t *)((unsigned char *)g_sys_registered_memory_resource_active + byte_offset) == 1 &&
-            *(uint32_t *)((unsigned char *)g_sys_registered_memory_resource_owner + byte_offset) == owner) {
-            *(int32_t *)((unsigned char *)g_sys_registered_memory_resource_active + byte_offset) = 0;
+    for (index = 0; index < FT_REGISTERED_MEMORY_RESOURCE_COUNT; ++index) {
+        if (g_sys_registered_memory_resource_active[index] == 1 &&
+            g_sys_registered_memory_resource_owner[index] == owner) {
+            g_sys_registered_memory_resource_active[index] = 0;
         }
-        byte_offset += 4;
-    } while (byte_offset < 800);
+    }
 
     return 1;
 }
@@ -520,39 +465,28 @@ int32_t __cdecl ft_platform_release_registered_memory_resource_slot(uint32_t slo
         return 0;
     }
     g_sys_registered_memory_resource_active[slot_index] = 0;
-    ((FtRegisteredMemoryResourceReleaseCallback)
-        g_sys_registered_memory_resource_release_callback[slot_index])(
-            g_sys_registered_memory_resource_value[slot_index]);
+    g_sys_registered_memory_resource_release_callback[slot_index](
+        g_sys_registered_memory_resource_value[slot_index]);
     return 1;
 }
 
 /* Origine : 0x0045B5C0 ReleaseRegisteredMemoryResourcesByOwner. */
 int32_t __cdecl ft_platform_release_registered_memory_resources_by_owner(uint32_t owner)
 {
-    int32_t byte_offset;
+    int32_t index;
 
     if (g_diag_registered_memory_resources_initialized[0] == 0) {
         return 0;
     }
 
-    byte_offset = 0;
-    do {
-        if (*(int32_t *)((unsigned char *)
-                g_sys_registered_memory_resource_active + byte_offset) == 1 &&
-            *(uint32_t *)((unsigned char *)
-                g_sys_registered_memory_resource_owner + byte_offset) == owner) {
-            *(int32_t *)((unsigned char *)
-                g_sys_registered_memory_resource_active + byte_offset) = 0;
-            ((FtRegisteredMemoryResourceReleaseCallback)
-                *(FtCodePtr32 *)((unsigned char *)
-                    g_sys_registered_memory_resource_release_callback +
-                    byte_offset))(
-                        *(uint32_t *)((unsigned char *)
-                            g_sys_registered_memory_resource_value +
-                            byte_offset));
+    for (index = 0; index < FT_REGISTERED_MEMORY_RESOURCE_COUNT; ++index) {
+        if (g_sys_registered_memory_resource_active[index] == 1 &&
+            g_sys_registered_memory_resource_owner[index] == owner) {
+            g_sys_registered_memory_resource_active[index] = 0;
+            g_sys_registered_memory_resource_release_callback[index](
+                g_sys_registered_memory_resource_value[index]);
         }
-        byte_offset += 4;
-    } while (byte_offset < 800);
+    }
 
     return 1;
 }

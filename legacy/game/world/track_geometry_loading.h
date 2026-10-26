@@ -194,5 +194,5 @@ extern int g_track_selected_vertex_indices[50];
 extern FtAddress32 g_track_edge_vertex_cursor;
 extern volatile int32_t g_track_retained_triangle_count;
 extern int32_t g_app_selected_track_index;
-extern FtAddress32 g_race_memory_arena;
+extern int32_t g_race_memory_arena;
 #endif /* FUNTRACKS_TRACK_GEOMETRY_LOADING_H */

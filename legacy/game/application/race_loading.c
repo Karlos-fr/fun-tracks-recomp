@@ -331,7 +331,7 @@ extern int32_t g_graphics_color_depth;
 extern int32_t g_graphics_back_buffer_count;
 extern uint8_t *g_race_color_lookup_table;
 extern uint8_t *g_race_source_picture_buffer;
-extern FtAddress32 g_race_memory_arena;
+extern int32_t g_race_memory_arena;
 extern FtAddress32 g_sim_level_pos_entries;
 extern int32_t g_race_is_mip_mapping_enabled;
 extern int32_t g_game_unread_graphics_error_flag;
@@ -398,11 +398,11 @@ extern char g_track_directory_prefix[64];
 /* Origine : 0x00418B20 InitializeRaceSessionMemoryAndLoadLevel. */
 void ft_app_initialize_race_session_memory_and_load_level(void)
 {
-    FtAddress32 arena;
-    FtAddress32 allocation;
+    int32_t arena;
+    uint8_t *allocation;
 
     FT_ACTIVE_COLOR_LOOKUP_TABLE = FT_COLOR_LOOKUP_TABLE;
-    arena = (FtAddress32)ft_platform_create_named_memory_arena((const char *)0);
+    arena = ft_platform_create_named_memory_arena((const char *)0);
     FT_MAIN_MEMORY_ARENA = arena;
 
     FT_RACE_SMALL_WORK_BUFFER_A = ft_platform_allocate_from_memory_arena(
@@ -508,7 +508,7 @@ extern FtAnimatedObjectTransform *g_race_car_body_transforms;
 extern int32_t g_race_track_effect_emitter_count;
 extern int32_t g_race_car_arrow_bounds[14];
 extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
-extern FtAddress32 g_race_memory_arena;
+extern int32_t g_race_memory_arena;
 extern unsigned char g_sim_saved_car_command_sets[176];
 extern int g_app_host_quit_notification_age;
 extern char g_track_directory_prefix[64];

@@ -6,11 +6,11 @@
  * recopier dans une case du registre des ressources mémoire (memory_resource_management.c),
  * qui appellera la routine de fermeture des polices à la libération.
  */
-#include "base_types.h"
+#include "platform/memory_resource_management.h"
 
 /** Nom de l'entrée du registre : la chaîne « fontExit() ». */
 /* Origine : 0x005C5460 g_FtLftFontCleanupName5C5460. */
-FtAddress32 g_render_lft_font_cleanup_name;
+const char *g_render_lft_font_cleanup_name;
 
 /** Valeur rangée avec l'entrée du registre (toujours 0). */
 /* Origine : 0x005C5468 g_FtLftFontCleanupContext5C5468. */
@@ -23,4 +23,4 @@ int32_t g_render_lft_font_resource_owner;
 
 /** Routine appelée à la libération : ft_render_shutdown_lft_font_system. */
 /* Origine : 0x005C5464 g_FtLftFontCleanupCallback5C5464. */
-FtCodePtr32 g_render_lft_font_cleanup_callback;
+FtRegisteredMemoryResourceReleaseCallback g_render_lft_font_cleanup_callback;

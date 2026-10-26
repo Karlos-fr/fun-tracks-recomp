@@ -42,6 +42,15 @@ int32_t g_render_font_is_initialized = 0;
 #define FT_LFT_METRIC_SCALE g_lft_font_metric_scale
 #define FT_LFT_FIXED_TO_INTEGER_SCALE g_lft_font_fixed_point_to_integer_scale
 
+/* Recomp (étape 8.3) : le registre appelle sa routine de libération avec la valeur rangée ;
+ * l'original y posait ft_render_shutdown_lft_font_system, qui n'a pas de paramètre (sans effet
+ * en __cdecl). Ce relais garde un appel bien typé. */
+static void __cdecl release_lft_fonts(uint32_t value)
+{
+    (void)value;
+    (void)ft_render_shutdown_lft_font_system();
+}
+
 /* Origine : 0x004562B0 InitializeLftFontSystem. */
 /*
  * Initializes the LFT font subsystem and clears all 30 font slots.
@@ -63,10 +72,8 @@ int32_t ft_render_initialize_lft_font_system(void)
     zero = 0;
     FT_LFT_FONT_SUBSYSTEM_INITIALIZED = one;
     FT_LFT_FONT_REGISTRY_HANDLE = ft_platform_acquire_registered_memory_resource_handle();
-    FT_LFT_FONT_CLEANUP_NAME =
-        (FtAddress32)(uintptr_t)"fontExit()";
-    FT_LFT_FONT_CLEANUP_CALLBACK =
-        (FtCodePtr32)(uintptr_t)ft_render_shutdown_lft_font_system;
+    FT_LFT_FONT_CLEANUP_NAME = "fontExit()";
+    FT_LFT_FONT_CLEANUP_CALLBACK = release_lft_fonts;
     FT_LFT_FONT_CLEANUP_CONTEXT = zero;
     (void)ft_platform_register_lft_font_cleanup_resource_flag10000(
         (uint32_t)FT_LFT_FONT_REGISTRY_HANDLE);
@@ -127,7 +134,7 @@ int32_t ft_render_shutdown_lft_font_system(void)
  *   option: unused option value preserved from the original call shape.
  * Returns: font slot index, or -1 on validation/slot failure.
  */
-int32_t ft_render_register_lft_font_data(FtAddress32 font_data, int32_t option)
+int32_t ft_render_register_lft_font_data(uint8_t *font_data, int32_t option)
 {
     int slot_index;
     int saved_index;
@@ -220,11 +227,11 @@ int32_t ft_render_register_lft_font_data(FtAddress32 font_data, int32_t option)
  */
 int32_t ft_render_load_lft_font(const char *file_name, int32_t option)
 {
-    FtAddress32 font_data;
+    uint8_t *font_data;
     int32_t font_handle;
 
     font_data = ft_file_load_file_into_tracked_allocation(file_name);
-    if (font_data == 0u) {
+    if (font_data == 0) {
         FT_LAST_DIAGNOSTIC_LINE = 1000;
         return -1;
     }

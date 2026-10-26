@@ -129,7 +129,7 @@ extern int32_t g_app_pending_multiplayer_participant_index;
 extern int32_t g_participant_quit_handled[FT_MULTIPLAYER_PARTICIPANT_COUNT];
 extern char g_graphics_error_buffer_anchor[256];
 extern double g_game_version;
-extern FtAddress32 g_race_memory_arena;
+extern int32_t g_race_memory_arena;
 extern uint8_t *g_race_color_lookup_table;
 extern uint8_t *g_render_active_color_lookup_table;
 extern int32_t g_gfx_byte_band_lookup_arena_index;

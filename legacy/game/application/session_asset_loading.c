@@ -36,7 +36,7 @@ extern int32_t g_race_track_effect_emitter_count;
 extern int32_t g_race_car_arrow_bounds[14];
 extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
 extern uint8_t *g_car_placement_data;
-extern FtAddress32 g_race_memory_arena;
+extern int32_t g_race_memory_arena;
 extern char g_track_directory_prefix[64];
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
@@ -124,7 +124,7 @@ extern FtAnimatedObjectTransform *g_race_car_body_transforms;
 extern int32_t g_race_track_effect_emitter_count;
 extern int32_t g_race_car_arrow_bounds[14];
 extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
-extern FtAddress32 g_race_memory_arena;
+extern int32_t g_race_memory_arena;
 extern char g_track_directory_prefix[64];
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
@@ -221,7 +221,7 @@ extern FtAnimatedObjectTransform *g_race_car_body_transforms;
 extern int32_t g_race_track_effect_emitter_count;
 extern int32_t g_race_car_arrow_bounds[14];
 extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
-extern FtAddress32 g_race_memory_arena;
+extern int32_t g_race_memory_arena;
 extern char g_track_directory_prefix[64];
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
@@ -514,7 +514,7 @@ void ft_app_load_texture_data(void)
 
 extern uint32_t g_game_arena_allocated_byte_count;
 extern uint8_t *g_sim_ignition_bitmap_font_data;
-extern FtAddress32 g_race_memory_arena;
+extern int32_t g_race_memory_arena;
 extern char g_font_asset_directory_name[32];
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT g_game_arena_allocated_byte_count
@@ -589,7 +589,7 @@ void ft_app_load_fonts(void)
 
 
 extern uint32_t g_game_arena_allocated_byte_count;
-extern FtAddress32 g_race_memory_arena;
+extern int32_t g_race_memory_arena;
 extern uint8_t *g_app_s_pan_gfx_pic_data;
 extern uint8_t *g_app_n_pan_gfx_pic_data;
 extern uint8_t *g_app_h_pan1_pic_data;

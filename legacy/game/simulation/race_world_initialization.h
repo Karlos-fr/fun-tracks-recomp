@@ -63,7 +63,7 @@ extern int32_t g_sim_participant0_speed_range_flag;
 extern int32_t g_sim_participant1_speed_range_flag;
 extern uint8_t g_sim_weather_sound_handles[8];
 extern FtSimPlacementTable *g_sim_level_placements;
-extern FtAddress32 g_race_memory_arena;
+extern int32_t g_race_memory_arena;
 extern uint32_t g_game_arena_allocated_byte_count;
 extern uint8_t *g_race_transparent_overlay_table;
 extern uint8_t *g_race_color_blend_table;

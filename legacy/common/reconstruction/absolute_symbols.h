@@ -137,6 +137,5 @@ extern int32_t g_world_memory_pool_descriptor_count; /* 0x005C5380, proven */
 extern uint8_t *g_world_transparent_overlay_table; /* 0x005C5384, proven_role_not_named */
 extern int32_t g_world_owned_allocation_count; /* 0x005C53A4, proven */
 extern struct FtFsFile *g_diag_debug_log_stream; /* 0x005C5458, proven */
-extern FtAddress32 g_memory_arena_table[256]; /* 0x005C5470, proven */
 
 #endif /* FUNTRACKS_ABSOLUTE_SYMBOLS_H */

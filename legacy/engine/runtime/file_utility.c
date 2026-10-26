@@ -43,11 +43,11 @@ int32_t ft_file_read_exact_file_slice_at_offset(
  * Charge un fichier entier dans un bloc de l'arène 0. Renvoie le bloc, ou 0 avec
  * g_diag_last_diagnostic_line à 2030 (illisible), 2040 (vide), 2050 (mémoire), 2000 ou 2010.
  */
-FtAddress32 ft_file_load_file_into_tracked_allocation(const char *file_name)
+uint8_t *ft_file_load_file_into_tracked_allocation(const char *file_name)
 {
     FtFsFile *file;
     uint32_t file_size;
-    FtAddress32 allocation;
+    uint8_t *allocation;
 
     if (ft_file_check_readable_file(file_name) != 1) {
         g_diag_last_diagnostic_line = 2030;
@@ -72,7 +72,7 @@ FtAddress32 ft_file_load_file_into_tracked_allocation(const char *file_name)
         return 0;
     }
 
-    if (ft_fs_read(file, (void *)allocation, file_size) != file_size) {
+    if (ft_fs_read(file, allocation, file_size) != file_size) {
         ft_fs_close(file);
         g_diag_last_diagnostic_line = 2010;
         return 0;

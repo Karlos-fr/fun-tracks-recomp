@@ -92,7 +92,7 @@ extern int32_t g_race_track_effect_emitter_count;
 extern int32_t g_race_car_arrow_bounds[14];
 extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
 extern FtSimRaceParticipant *g_race_participant_base;
-extern FtAddress32 g_race_memory_arena;
+extern int32_t g_race_memory_arena;
 extern int32_t g_race_results_screen_step;
 extern int32_t g_ghost_recording_buffer_full;
 extern int32_t g_race_frame_counter;

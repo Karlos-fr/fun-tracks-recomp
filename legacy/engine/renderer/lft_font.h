@@ -55,8 +55,6 @@ typedef char FtLftFontSlotSizeCheck[sizeof(FtLftFontSlot) == FT_LFT_FONT_SLOT_SI
 extern int32_t g_render_font_is_initialized;
 extern int32_t g_render_lft_font_resource_owner;
 extern int32_t g_render_lft_font_slots[13093];
-extern FtAddress32 g_render_lft_font_cleanup_name;
-extern FtCodePtr32 g_render_lft_font_cleanup_callback;
 extern int32_t g_render_lft_font_cleanup_value;
 extern int32_t g_diag_last_diagnostic_line;
 extern const double g_lft_font_metric_scale;
@@ -64,7 +62,7 @@ extern const double g_lft_font_fixed_point_to_integer_scale;
 
 
 int32_t ft_render_shutdown_lft_font_system(void);
-int32_t ft_render_register_lft_font_data(FtAddress32 font_data, int32_t option);
+int32_t ft_render_register_lft_font_data(uint8_t *font_data, int32_t option);
 int32_t ft_render_release_lft_font(int32_t font_index);
 int32_t ft_render_initialize_lft_font_system(void);
 int32_t ft_render_load_lft_font(const char *file_name, int32_t option);

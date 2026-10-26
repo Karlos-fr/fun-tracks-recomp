@@ -9,7 +9,7 @@ int32_t ft_file_read_exact_file_slice_at_offset(
     void *destination,
     uint32_t byte_count,
     int32_t offset);
-FtAddress32 ft_file_load_file_into_tracked_allocation(const char *file_name);
+uint8_t *ft_file_load_file_into_tracked_allocation(const char *file_name);
 int32_t ft_file_write_exact_file_contents(
     const char *file_name,
     const void *source,

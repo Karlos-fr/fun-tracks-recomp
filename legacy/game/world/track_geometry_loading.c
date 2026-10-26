@@ -639,7 +639,7 @@ void ft_track_dump_segment_node_lists(int32_t environment_count)
  */
 extern FtSimPlacementTable *g_sim_level_placements;
 extern uint8_t *g_level_mesh_data;
-extern FtAddress32 g_race_memory_arena;
+extern int32_t g_race_memory_arena;
 extern int32_t g_sim_track_segment_count;
 
 #define FT_BYTE_PTR(address) ((unsigned char *)(uintptr_t)(address))

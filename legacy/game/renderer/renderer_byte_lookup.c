@@ -11,7 +11,7 @@
 /** Arène mémoire de la course, créée au chargement de la session ; la plupart des tampons de
  *  la course y sont pris. */
 /* Origine : 0x0055307C g_FtMainMemoryArenaByOffset55307C. */
-FtAddress32 g_race_memory_arena;
+int32_t g_race_memory_arena;
 /** Table de superposition 256×256 : [source * 256 + fond] vaut source, ou fond si la source est
  *  0 (couleur transparente). Prise dans g_race_memory_arena, alignée sur 64 Kio. */
 /* Origine : 0x00563CF8 g_FtRendererByteLookupAllocationByOffset563CF8. */
