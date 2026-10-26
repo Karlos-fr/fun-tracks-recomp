@@ -52,7 +52,6 @@ extern FtMenuTextElement g_menu_en_track_snake_island_captions[4];
 extern FtMenuTextElement g_menu_en_track_lost_ruins_captions[4];
 extern FtMenuTextElement g_menu_en_track_yodel_peaks_captions[4];
 extern FtMenuTextElement g_menu_en_track_cape_thor_captions[4];
-extern char *g_menu_track_display_names[8];
 extern unsigned char g_menu_fr_track_label_loaded_groups;
 extern unsigned char g_menu_en_track_label_loaded_groups;
 extern unsigned char g_menu_de_track_label_loaded_groups;

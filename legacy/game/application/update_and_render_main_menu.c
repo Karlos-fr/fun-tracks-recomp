@@ -21,6 +21,7 @@
 #include "application/render_main_menu_screen.h"
 #include "audio/cd_audio.h"
 #include "application/menu_text_tables.h"
+#include "application/game_lifecycle_graphics.h"
 
 #include "base_types.h"
 #include "renderer/sprite_descriptor.h"
@@ -99,11 +100,6 @@ extern int32_t g_menu_network_ready_state;
  * Probable original compilation unit: 0x00409F90-0x0040B6A0
  * Known local compiler profile: MSVC 4.2 /O2 /G5
  */
-#define FT_I(addr) (*(int32_t *)(uintptr_t)(addr))
-#define FT_U(addr) (*(uint32_t *)(uintptr_t)(addr))
-#define FT_S(addr) (*(short *)(uintptr_t)(addr))
-#define FT_US(addr) (*(unsigned short *)(uintptr_t)(addr))
-#define FT_B(addr) (*(unsigned char *)(uintptr_t)(addr))
 
 
 
@@ -157,8 +153,6 @@ extern int32_t g_menu_selector_spin_time;
 extern double g_menu_intro_frame_time;
 extern int32_t g_menu_page_entry_frame_count;
 extern int32_t g_menu_intro_frame_index;
-/* Track abbreviation table (0x0047DFA0), referenced by address. */
-extern uint8_t g_menu_track_display_names[32];
 
 extern double g_menu_start_race_fade_time;
 extern int32_t g_net_session_mode;
@@ -175,927 +169,494 @@ extern int32_t g_menu_renderer_offsets[8];
 extern uint8_t g_menu_credits_phases[128];
 extern FtAddress32 g_menu_car_icons[12];
 
-#define g_menu_snapshot_player_mode (*(int16_t *)&g_menu_snapshot_player_mode)
-#define g_gfx_software_framebuffer (*(FtAddress32 *)&g_gfx_software_framebuffer)
-#define g_display_dimensions ((uint8_t *)&g_display_dimensions)
-/* Language text records: 200 bytes per language, base 0x0047DFE0. */
+/* Copie un rectangle de l'image de fond des menus dans l'image affichée, par la table d'ombrage du
+ * décor (les pixels nuls de l'image de fond ne sont pas copiés). */
+static void composite_menu_rect(int32_t left, int32_t top, int32_t right, int32_t bottom)
+{
+    int32_t width = g_display_dimensions[g_gfx_display_mode_index].width;
+
+    ft_gfx_composite_indexed_rect_with_lookup(g_menu_back_buffer, left, top, right, bottom, g_gfx_software_framebuffer,
+                                              left, top, g_gfx_active_level_shadow_data, width, width);
+}
+
+/* Page affichée parmi les pages des rangs donnés (liste terminée par -1). */
+static int is_snapshot_page(const int32_t *pages)
+{
+    for (; *pages >= 0; ++pages) {
+        if (g_menu_snapshot_page == g_menu_pages[*pages]) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static int is_car_page(void)
+{
+    return g_menu_snapshot_page == g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR] ||
+           g_menu_snapshot_page == g_menu_pages[FT_MENU_PAGE_PLAYER2_CAR];
+}
+
+/* Mode deux joueurs sur un poste (page principale sur « multijoueur », puis « deux joueurs »). */
+static int is_split_screen_selected(void)
+{
+    return g_menu_pages[FT_MENU_PAGE_MAIN]->selected_item == 1 &&
+           g_menu_pages[FT_MENU_PAGE_MULTIPLAYER]->selected_item == 0;
+}
+
+/* Échelle de l'image choisie pendant qu'elle tourne : 1 - rate * temps, en valeur absolue, au plus 1. */
+static double spin_scale(int32_t spin_time, double rate)
+{
+    double scale = (double)spin_time * -rate + 1.0;
+
+    if (scale < 0.0) {
+        scale = -scale;
+    }
+    if (1.0 < scale) {
+        scale = 1;
+    }
+    return scale;
+}
+
+/* Voiture du carrousel : celle du rang choisi décalé de offset, en boucle sur les voitures permises. */
+static int32_t carousel_car(int32_t selected, int32_t offset)
+{
+    int32_t index = selected + offset;
+
+    if (index < 0) {
+        index += g_menu_available_car_count;
+    }
+    if (index >= g_menu_available_car_count) {
+        index -= g_menu_available_car_count;
+    }
+    return g_menu_available_car_indices[index];
+}
+
+/* Rotation des voitures de l'aperçu pendant cette image, en dixièmes de degré. */
+#define FT_PREVIEW_TURN(factor) ((int32_t)((g_frame_delta_time * 27.777777777777775) * (factor)))
+
+/* Carrousel des voitures des pages de choix de voiture : trois voitures, ou quatre pendant qu'il tourne
+ * vers la voiture suivante ou précédente. */
+static void draw_car_carousel(int32_t player)
+{
+    int32_t selected = g_settings_menu.player_cars[player];
+    int32_t cars[4];
+    int32_t index;
+    double phase_sine;
+
+    if (g_menu_car_spin_time <= 0) {
+        for (index = 0; index < 3; ++index) {
+            cars[index] = carousel_car(selected, index - 1);
+        }
+        ft_app_render_menu_world_object_preview(cars[0], FT_PREVIEW_TURN(1.0588235294117647), 1.01, 78, 158);
+        ft_app_render_menu_world_object_preview(cars[2], FT_PREVIEW_TURN(1.0588235294117647), 1.01, 240, 158);
+        ft_app_render_menu_world_object_preview(cars[1], FT_PREVIEW_TURN(1.894736842105263), 1.61, 159, 158);
+        return;
+    }
+
+    phase_sine = sin((double)g_menu_car_spin_time * 0.00392699081698725);
+    if (g_menu_car_carousel_direction < 0) {
+        for (index = 0; index < 4; ++index) {
+            cars[index] = carousel_car(selected, index - 1);
+        }
+        ft_app_render_menu_world_object_preview(cars[0], FT_PREVIEW_TURN(1.0588235294117647), phase_sine + 0.01, 78, 158);
+        ft_app_render_menu_world_object_preview(cars[3], FT_PREVIEW_TURN(1.0588235294117647), 1.01 - phase_sine, 240, 158);
+        ft_app_render_menu_world_object_preview(cars[1], FT_PREVIEW_TURN(1.0588235294117647),
+                                                phase_sine * 0.6000000000000001 + 1.01,
+                                                (int32_t)(81.0 * phase_sine + 78.0), 158);
+        ft_app_render_menu_world_object_preview(cars[2], FT_PREVIEW_TURN(1.894736842105263),
+                                                phase_sine * -0.6000000000000001 + 1.61,
+                                                (int32_t)(81.0 * phase_sine + 159.0), 158);
+    } else {
+        for (index = 0; index < 4; ++index) {
+            cars[index] = carousel_car(selected, index - 2);
+        }
+        ft_app_render_menu_world_object_preview(cars[3], FT_PREVIEW_TURN(1.0588235294117647), phase_sine + 0.01, 240, 158);
+        ft_app_render_menu_world_object_preview(cars[2], FT_PREVIEW_TURN(1.0588235294117647),
+                                                phase_sine * 0.6000000000000001 + 1.01,
+                                                (int32_t)(-81.0 * phase_sine + 240.0), 158);
+        ft_app_render_menu_world_object_preview(cars[0], FT_PREVIEW_TURN(1.0588235294117647), 1.01 - phase_sine, 78, 158);
+        ft_app_render_menu_world_object_preview(cars[1], FT_PREVIEW_TURN(1.894736842105263),
+                                                phase_sine * -0.6000000000000001 + 1.61,
+                                                (int32_t)(-81.0 * phase_sine + 159.0), 158);
+    }
+}
+
+#undef FT_PREVIEW_TURN
+
+/* Texte centré en bas de l'écran (y = 174) avec sa région de fond. */
+static void draw_network_status(const char *text)
+{
+    int32_t width = ft_render_measure_lft_text_width(text, g_app_system_font_handles[1]);
+
+    ft_gfx_reset_region_node_chain();
+    ft_gfx_append_region_node(147 - width / 2, 9, width, -9, 0);
+    ft_gfx_render_region_node_chain_to_buffer(g_menu_back_buffer, g_display_dimensions[g_gfx_display_mode_index].width);
+    ft_render_lft_text(text, g_app_system_font_handles[1], 160 - width / 2, 174);
+}
+
+/* Places des joueurs sur la page de la session réseau, selon leur nombre (1 à 6) : six couples (x, y)
+ * relatifs à (160, 105) ; -1 : place inutilisée. */
+static const int32_t k_network_player_positions[6][12] = {
+    { 0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 },
+    { -30, 0, 30, 0, -1, -1, -1, -1, -1, -1, -1, -1 },
+    { -60, 0, 0, 0, 60, 0, -1, -1, -1, -1, -1, -1 },
+    { -30, -30, 30, -30, -30, 30, 30, 30, -1, -1, -1, -1 },
+    { -60, -30, 60, -30, 0, 0, -60, 30, 60, 30, -1, -1 },
+    { -60, -30, 0, -30, 60, -30, -60, 30, 0, 30, 60, 30 },
+};
+
+/* Page de la session réseau : circuit, voitures et noms des joueurs, état de l'échange avec les autres
+ * postes ; l'échange avance d'une étape par image. */
+static void update_network_session_page(void)
+{
+    const char *const *texts = g_menu_texts_by_language.texts[g_menu_language_index];
+    const char *track_name = g_menu_track_display_names[g_settings_menu.track_index];
+    const FtDisplayDimensions *display = &g_display_dimensions[g_gfx_display_mode_index];
+    FtAppLftFontSlotView *name_font = &((FtAppLftFontSlotView *)(void *)g_render_lft_font_slots)[g_app_system_font_handles[7]];
+    char formatted_name[52];
+    int32_t title_width;
+    int32_t label_width;
+    int32_t player_count = 0;
+    int32_t participant;
+    int32_t position;
+
+    g_menu_network_session.role = g_net_session_mode;
+    if (++g_menu_page_entry_frame_count == 1) {
+        ft_sys_reset_menu_input_and_selection_state();
+    }
+    memset(g_menu_back_buffer, 0, 64000);
+    ft_render_configure_software_render_target(g_menu_back_buffer, display->width, display->width, display->height, 8);
+    g_render_active_color_lookup_table = g_race_color_lookup_table;
+    if (g_menu_network_session.role != 2 && g_settings_menu.game_mode == 2) {
+        g_settings_menu.participant_count = g_net_active_direct_play_player_count + 1;
+    }
+
+    /* Titre, puis « circuit : » et le nom du circuit. */
+    ft_gfx_reset_region_node_chain();
+    title_width = ft_render_measure_lft_text_width(texts[7], g_app_system_font_handles[1]);
+    label_width = ft_render_measure_lft_text_width(texts[8], g_app_system_font_handles[1]);
+    ft_gfx_append_region_node(147 - title_width / 2, 0, title_width, -2, 0);
+    ft_gfx_append_region_node(11, 1, label_width, -2, 0);
+    ft_gfx_append_region_node(label_width + 38, 1, ft_render_measure_lft_text_width(track_name, g_app_system_font_handles[1]),
+                              -2, 1);
+    ft_gfx_render_region_node_chain_to_buffer(g_menu_back_buffer, display->width);
+    ft_render_lft_text(texts[7], g_app_system_font_handles[1], 160 - title_width / 2, 10);
+    ft_render_lft_text(texts[8], g_app_system_font_handles[0], 24, 29);
+    ft_render_lft_text(track_name, g_app_system_font_handles[2], label_width + 51, 29);
+
+    /* Voiture et nom de chaque joueur (participant piloté sur ce poste ou par un autre). */
+    ft_gfx_reset_region_node_chain();
+    for (participant = 0; participant < g_settings_menu.participant_count; ++participant) {
+        if (g_settings_menu.participant_controls[participant] == 0 || g_settings_menu.participant_controls[participant] == 2) {
+            ++player_count;
+        }
+    }
+    name_font->horizontal_alignment = 1;
+    if (g_settings_menu.participant_count > 0) {
+        position = 0;
+        for (participant = 0; participant < g_settings_menu.participant_count; ++participant) {
+            int32_t x;
+            int32_t y;
+
+            if (g_settings_menu.participant_controls[participant] != 0 && g_settings_menu.participant_controls[participant] != 2) {
+                continue;
+            }
+            x = k_network_player_positions[player_count - 1][position] + 160;
+            y = k_network_player_positions[player_count - 1][position + 1];
+            position += 2;
+            ft_app_draw_software_resource_at_pixel_position(g_menu_car_icons[g_settings_menu.participant_cars[participant]],
+                                                            x, y + 105);
+            sprintf(formatted_name, "%s", g_settings_menu.participant_names[participant]);
+            ft_render_lft_text(formatted_name, g_app_system_font_handles[7], x, y + 127);
+        }
+    }
+    name_font->horizontal_alignment = 0;
+    ft_gfx_render_region_node_chain_to_buffer(g_menu_back_buffer, display->width);
+
+    /* Échange : annonce de l'hôte (en attente de joueurs, ou prêt) ou de l'invité, puis étapes 1 et 2. */
+    if (g_menu_network_session.sync_stage == 0) {
+        if (g_menu_network_session.role == 3) {
+            draw_network_status(g_net_active_direct_play_player_count > 0 ? texts[10] : texts[12]);
+        } else if (g_menu_network_session.role == 4) {
+            draw_network_status(texts[11]);
+        } else {
+            ft_gfx_reset_region_node_chain();
+            ft_gfx_render_region_node_chain_to_buffer(g_menu_back_buffer, display->width);
+        }
+        ft_app_exchange_direct_play_session(&g_menu_network_session, &g_settings_menu);
+    }
+    if (g_menu_network_session.sync_stage == 1) {
+        if (g_menu_network_session.role == 4) {
+            draw_network_status(texts[12]);
+        } else {
+            ft_gfx_reset_region_node_chain();
+        }
+        ft_app_process_multiplayer_sync_stage2(&g_menu_network_session, &g_settings_menu);
+    }
+    if (g_menu_network_session.sync_stage == 2 && g_menu_start_race_fade_time == 0.0) {
+        ft_sys_set_input_counter_and_rate_b_on_code6(0, 6);
+    }
+
+    g_render_active_color_lookup_table = g_gfx_active_level_shadow_data;
+    display = &g_display_dimensions[g_gfx_display_mode_index];
+    ft_render_configure_software_render_target(g_gfx_software_framebuffer, display->width, display->width,
+                                               display->height, 8);
+}
+
 /* Origine : 0x00409F90 UpdateAndRenderMainMenu. */
 /*
- * Runs the main menu state update and submits the visible menu rendering work.
- * All branches are drafted; source-order/x87 precision audit is still pending.
- *
- * Parameters: none.
- * Returns: nothing.
+ * Image des menus : réglages liés à la page affichée, images du choix de voiture et de circuit, fond
+ * animé, puis la page (image de fond des menus copiée par dessus), le carrousel des voitures, la page de
+ * la session réseau et les coins de l'écran.
  */
 void ft_app_update_and_render_main_menu(void)
 {
-    /* Measured MSVC 4.2 layout workaround, not a recovered game structure:
-     * width and eligible count occupy ESP+0x14 and ESP+0x18. Keeping this
-     * pair together and the index ordinary preserves the 352-byte frame.
-     * Volatile width preserves the separate measurement paths below. */
-    int32_t participant_index;
-    struct FtMenuParticipantCounters {
-        int32_t title_width;
-        int32_t eligible_count;  /* Joueurs réseau affichés. */
-    } counters;
-    int32_t position_index;
-    int32_t clock_remainder;
-    uint32_t reset_byte_offset;
-    char formatted_name[52];
-    FtMenuUpdateScratch scratch;
-    double preview_sine, preview_scale;
-    int32_t preview_x, resource_index;
-    uint32_t eax;
-    /* Declaration order affects /G5 allocation; copy-loop registers still differ. */
-    uint32_t edx;
-    uint32_t ecx;
-    uint32_t ebx;
-    uint32_t esi;
-    uint32_t edi;
-    uint32_t ebp;
+    static const int32_t k_pages_without_title[] = {
+        FT_MENU_PAGE_LANGUAGE, FT_MENU_PAGE_PLAYER1_KEYS, FT_MENU_PAGE_PLAYER2_KEYS, FT_MENU_PAGE_BEST_TIMES,
+        FT_MENU_PAGE_NETWORK_SESSION, -1
+    };
+    static const int32_t k_confirmation_pages[] = {
+        FT_MENU_PAGE_QUIT_CONFIRMATION, FT_MENU_PAGE_RESTORE_SETTINGS_CONFIRMATION,
+        FT_MENU_PAGE_RESET_GHOST_CONFIRMATION, -1
+    };
+    const FtDisplayDimensions *display;
+    int32_t index;
+    int16_t credits_cue;
 
-    eax = 0;
-    g_menu_key_commands[14] = (unsigned char)eax;
-    counters.eligible_count = eax;
-    if ((unsigned short)((uint16_t)g_menu_snapshot_player_mode) == (unsigned short)eax) {
+    /* Retour arrière (code 14) : commande « retour » hors saisie. */
+    g_menu_key_commands[14] = 0;
+    if (g_menu_snapshot_player_mode == 0) {
         g_menu_key_commands[14] = 250;
     }
-
-    eax = g_settings_menu.participant_names[0][0];
-    if ((unsigned char)eax == 0) {
-        g_settings_menu.participant_names[0][0] = 32;
+    if (g_settings_menu.participant_names[0][0] == 0) {
+        g_settings_menu.participant_names[0][0] = ' ';
         g_settings_menu.participant_names[0][1] = 0;
     }
-    eax = g_settings_menu.participant_names[1][0];
-    if ((unsigned char)eax == 0) {
-        g_settings_menu.participant_names[1][0] = 32;
+    if (g_settings_menu.participant_names[1][0] == 0) {
+        g_settings_menu.participant_names[1][0] = ' ';
         g_settings_menu.participant_names[1][1] = 0;
     }
 
-    /* Keep the original menu-pointer load before the target-record load.
-     * An ordinary view reverses these reads under the measured /G5 profile. */
-    eax = *(uint32_t *)&g_menu_snapshot_page;
-    ecx = g_menu_pages[FT_MENU_PAGE_PLAYER2_CAR];
-    if (ecx == eax) {
-        eax = g_settings_menu.key_bindings[1][0];
-        eax += ((uint32_t)(uintptr_t)g_menu_key_commands);
-        if (FT_B(eax) == 0) {
-            FT_B(eax) = 253;
-        }
-        eax = g_settings_menu.key_bindings[1][1];
-        eax += ((uint32_t)(uintptr_t)g_menu_key_commands);
-        if (FT_B(eax) == 0) {
-            FT_B(eax) = 3;
-        }
-        eax = g_settings_menu.key_bindings[1][2];
-        eax += ((uint32_t)(uintptr_t)g_menu_key_commands);
-        if (FT_B(eax) == 0) {
-            FT_B(eax) = 255;
-        }
-        eax = g_settings_menu.key_bindings[1][3];
-        eax += ((uint32_t)(uintptr_t)g_menu_key_commands);
-        if (FT_B(eax) == 0) {
-            FT_B(eax) = 1;
-        }
-    } else {
-        eax = 0;
-        ecx = 0;
-        do {
-            /* This equivalent index form emits XOR before INC under /G5. */
-            ecx = g_settings_menu.key_bindings[1][eax];
-            ++eax;
-            edx = g_menu_default_key_commands[ecx];
-            g_menu_key_commands[ecx] = (unsigned char)edx;
-        } while ((int32_t)eax < 4);
-    }
+    /* Sur la page de voiture du joueur 2, ses touches gauche, droite, haut et bas naviguent aussi ;
+     * ailleurs elles reprennent leur commande par défaut. */
+    if (g_menu_snapshot_page == g_menu_pages[FT_MENU_PAGE_PLAYER2_CAR]) {
+        static const uint8_t k_player2_commands[4] = { 253, 3, 255, 1 };
 
-    /* Distinct owner slots retain CMP node,current under MSVC 4.2 /G5.
-     * Scoped redeclarations preserve this measured compiler context. */
-    {
-        /* Keep this owner read before the three node reads, as in the ASM. */
-        eax = *(uint32_t *)&g_menu_snapshot_page;
-        ecx = g_menu_pages[FT_MENU_PAGE_QUIT_CONFIRMATION];
-        if (ecx != eax) {
-            ecx = g_menu_pages[FT_MENU_PAGE_RESTORE_SETTINGS_CONFIRMATION];
-            if (ecx != eax) {
-                ecx = g_menu_pages[FT_MENU_PAGE_RESET_GHOST_CONFIRMATION];
-                if (ecx != eax) {
-                    eax = g_menu_pages[FT_MENU_PAGE_QUIT_CONFIRMATION];
-                    ecx = 1;
-                    FT_I(eax + 20) = ecx;
-                    edx = g_menu_pages[FT_MENU_PAGE_RESTORE_SETTINGS_CONFIRMATION];
-                    FT_I(edx + 20) = ecx;
-                    eax = g_menu_pages[FT_MENU_PAGE_RESET_GHOST_CONFIRMATION];
-                    FT_I(eax + 20) = ecx;
-                }
+        for (index = 0; index < 4; ++index) {
+            uint8_t *command = &g_menu_key_commands[g_settings_menu.key_bindings[1][index]];
+
+            if (*command == 0) {
+                *command = k_player2_commands[index];
             }
         }
+    } else {
+        for (index = 0; index < 4; ++index) {
+            g_menu_key_commands[g_settings_menu.key_bindings[1][index]] =
+                g_menu_default_key_commands[g_settings_menu.key_bindings[1][index]];
+        }
     }
 
+    /* Hors des confirmations, elles s'ouvrent sur « non ». */
+    if (!is_snapshot_page(k_confirmation_pages)) {
+        g_menu_pages[FT_MENU_PAGE_QUIT_CONFIRMATION]->selected_item = 1;
+        g_menu_pages[FT_MENU_PAGE_RESTORE_SETTINGS_CONFIRMATION]->selected_item = 1;
+        g_menu_pages[FT_MENU_PAGE_RESET_GHOST_CONFIRMATION]->selected_item = 1;
+    }
+
+    /* Musique du CD : autant de choix que de pistes (au plus 25) ; un choix trop grand est corrigé par
+     * un appui simulé sur la flèche droite (code 205). */
     if (g_audio_cd_state.track_count > 0) {
-        ecx = g_audio_cd_state.track_count;
-        eax = g_menu_pages[FT_MENU_PAGE_SOUND_OPTIONS];
-        edx = FT_U(eax + 16);
-        FT_I(edx + 64) = ecx;
-        eax = g_menu_pages[FT_MENU_PAGE_SOUND_OPTIONS];
-        eax = FT_U(eax + 16);
-        ebx = FT_I(eax + 64);
-        eax += 64;
-        if ((int32_t)ebx > 25) {
-            FT_I(eax) = 25;
+        FtMenuItem *cd_track_item = &g_menu_pages[FT_MENU_PAGE_SOUND_OPTIONS]->items[2];
+
+        cd_track_item->maximum = g_audio_cd_state.track_count;
+        if (cd_track_item->maximum > 25) {
+            cd_track_item->maximum = 25;
         }
-        eax = g_menu_pages[FT_MENU_PAGE_SOUND_OPTIONS];
-        ecx = g_settings_menu.cd_track;
-        edx = FT_U(eax + 16);
-        if (FT_I(edx + 64) < (int32_t)ecx) {
-            eax = FT_U((uintptr_t)&g_input_state_byte_table_base);
-            FT_B(eax + 205) = 1;
+        if (cd_track_item->maximum < g_settings_menu.cd_track) {
+            g_input_state_byte_table_base[205] = 1;
         }
     }
 
-    g_joystick_devices.joysticks[0].is_enabled = 1;
-    eax = g_settings_menu.player_controls[0];
-    if ((int32_t)eax <= 0) {
-        g_joystick_devices.joysticks[0].is_enabled = 0;
-    }
-    g_joystick_devices.joysticks[1].is_enabled = 1;
-    eax = g_settings_menu.player_controls[1];
-    if ((int32_t)eax <= 0) {
-        g_joystick_devices.joysticks[1].is_enabled = 0;
+    g_joystick_devices.joysticks[0].is_enabled = g_settings_menu.player_controls[0] > 0;
+    g_joystick_devices.joysticks[1].is_enabled = g_settings_menu.player_controls[1] > 0;
+
+    /* Image de la voiture choisie (186 × 61). */
+    if ((g_menu_is_page_changed != 0 || g_menu_is_track_picture_dirty != 0) && is_car_page()) {
+        const FtMenuItem *item = &g_menu_snapshot_page->items[g_menu_snapshot_page->selected_item];
+
+        g_menu_is_track_picture_dirty = 0;
+        g_menu_resource_descriptor.width = 186;
+        g_menu_resource_descriptor.pitch = 186;
+        g_menu_resource_descriptor.height = 61;
+        g_menu_resource_descriptor.origin_x = 23808;
+        g_menu_resource_descriptor.origin_y = 7808;
+        g_menu_resource_descriptor.pixels = g_menu_car_pictures + g_menu_available_car_indices[*item->value] * 186 * 61;
+        g_menu_car_picture_sprite =
+            ft_render_manage_software_resource_handle(&g_menu_resource_descriptor, g_menu_car_picture_sprite);
     }
 
-    eax = g_menu_is_page_changed;
-    if (eax == 0) {
-        eax = g_menu_is_track_picture_dirty;
-        if (eax == 0) {
-            goto track_picture_refresh;
-        }
-    }
-    /* Preserve the same load order for the paired menu-record gate. */
-    eax = *(uint32_t *)&g_menu_snapshot_page;
-    ecx = g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR];
-    if (ecx != eax) {
-        ecx = g_menu_pages[FT_MENU_PAGE_PLAYER2_CAR];
-        if (ecx != eax) {
-            goto track_picture_refresh;
-        }
-    }
-    g_menu_is_track_picture_dirty = 0;
-    eax = 186;
-    edx = g_menu_snapshot_page;
-    g_menu_resource_descriptor.width = eax;
-    g_menu_resource_descriptor.pitch = eax;
-    g_menu_resource_descriptor.height = 61;
-    g_menu_resource_descriptor.origin_x = 23808;
-    g_menu_resource_descriptor.origin_y = 7808;
-    /* Natural entry stride and a separate resource index preserve the
-     * decoded-key/result lifetimes required by MSVC 4.2 /G5. */
-    ecx = FT_I(edx + 20) * 28;
-    eax = FT_U(edx + 16);
-    ecx = FT_U(eax + ecx);
-    edx = FT_U(ecx);
-    resource_index = g_menu_available_car_indices[edx];
-    g_menu_resource_descriptor.pixels =
-        g_menu_car_pictures + resource_index * 11346;
-    g_menu_car_picture_sprite =
-        ft_render_manage_software_resource_handle((uint32_t)(uintptr_t)&g_menu_resource_descriptor,
-            g_menu_car_picture_sprite);
-
-track_picture_refresh:
-    if (((g_menu_is_page_changed != 0) &&
-         ((*(unsigned char **)&g_menu_snapshot_page) == (*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_TRACK]))) ||
+    /* Image du circuit choisi (115 × 99) ; les circuits bonus (rangs 5 et 6) ne s'offrent qu'avec
+     * assez de niveaux de difficulté gagnés. */
+    if ((g_menu_is_page_changed != 0 && g_menu_snapshot_page == g_menu_pages[FT_MENU_PAGE_TRACK]) ||
         g_menu_is_track_picture_refresh_requested != 0) {
-        eax = g_menu_pages[FT_MENU_PAGE_TRACK];
-        ecx = 1;
-        edx = FT_U(eax + 16);
-        FT_US(edx + 166) = (unsigned short)ecx;
-        eax = g_menu_pages[FT_MENU_PAGE_TRACK];
-        edx = FT_U(eax + 16);
-        FT_US(edx + 194) = (unsigned short)ecx;
-        ecx = 0;
-        edx = 2;
-        eax = g_menu_pages[FT_MENU_PAGE_RACE_OPTIONS];
-        ebx = FT_U(eax + 16);
-        edx -= FT_I(ebx + 8);
-        if ((int32_t)edx > 0) {
-            reset_byte_offset = 0;
-            edx = 0;
-            do {
-                eax = g_menu_pages[FT_MENU_PAGE_TRACK];
+        FtMenuObjectRecord *track_page = g_menu_pages[FT_MENU_PAGE_TRACK];
+        int32_t locked_count = 2 - g_menu_pages[FT_MENU_PAGE_RACE_OPTIONS]->items[0].maximum;
 
-                edi = 2;
-                eax = FT_U(eax + 16);
-                eax -= reset_byte_offset;
-                reset_byte_offset += 28;
-                FT_US(eax + 194) = (unsigned short)edx;
-                eax = g_menu_pages[FT_MENU_PAGE_RACE_OPTIONS];
-                ebx = FT_U(eax + 16);
-                edi -= FT_I(ebx + 8);
-            } while ((int32_t)edi > (int32_t)++ecx);
+        track_page->items[5].is_enabled = 1;
+        track_page->items[6].is_enabled = 1;
+        for (index = 0; index < locked_count; ++index) {
+            track_page->items[6 - index].is_enabled = 0;
         }
         g_menu_is_track_picture_refresh_requested = 0;
         g_menu_resource_descriptor.height = 99;
-        eax = 115;
-        ecx = g_menu_pages[FT_MENU_PAGE_TRACK];
-        g_menu_resource_descriptor.width = eax;
-        g_menu_resource_descriptor.pitch = eax;
-        eax = 14720;
-        ebx = g_menu_track_sprites;
-        g_menu_resource_descriptor.origin_x = eax;
-        g_menu_resource_descriptor.origin_y = eax;
-        edx = FT_I(ecx + 20);
-        ecx = g_menu_track_picture_sprite;
-        eax = FT_I(((uint32_t)(uintptr_t)g_menu_renderer_offsets) + edx * 4);
-        eax += ebx;
-        g_menu_resource_descriptor.pixels = eax;
-        eax = ft_render_manage_software_resource_handle((uint32_t)(uintptr_t)&g_menu_resource_descriptor, ecx);
-        g_menu_track_picture_sprite = eax;
-
+        g_menu_resource_descriptor.width = 115;
+        g_menu_resource_descriptor.pitch = 115;
+        g_menu_resource_descriptor.origin_x = 14720;
+        g_menu_resource_descriptor.origin_y = 14720;
+        g_menu_resource_descriptor.pixels = g_menu_track_sprites + g_menu_renderer_offsets[track_page->selected_item];
+        g_menu_track_picture_sprite =
+            ft_render_manage_software_resource_handle(&g_menu_resource_descriptor, g_menu_track_picture_sprite);
     }
-redraw_screen:
-    eax = g_menu_needs_redraw;
-    if (eax != 0) {
+
+    if (g_menu_needs_redraw != 0) {
         g_menu_needs_redraw = 0;
         ft_app_render_main_menu_screen();
-        if ((*(unsigned char **)&g_menu_snapshot_page) == (*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_BEST_TIMES])) {
-            /* File-scope declarations regress the exact prefix under /G5. */
-            if (g_menu_credits_time < 1080.0) {
-                ft_app_render_race_results();
-            }
-        }
-    }
-
-    if (g_menu_voice_timer != 0.0) {
-        if (g_menu_voice_timer < 1278.0) {
-            goto language_page;
-        }
-    }
-
-    if ((*(unsigned char **)&g_menu_snapshot_page) == (*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_LANGUAGE])) {
-        edi = FT_U((uintptr_t)&g_gfx_software_framebuffer);
-        eax = 0;
-        ecx = 16000;
-        do {
-            FT_I(edi) = eax;
-            edi += 4;
-            --ecx;
-        } while (ecx != 0);
-        goto language_page;
-    }
-
-    /* The fresh captured operand preserves FLD period / FADD frame delta. */
-    preview_sine = g_menu_preview_phase;
-    g_menu_preview_phase = preview_sine + g_frame_delta_time;
-    if (g_menu_preview_phase >= 2.1176470588235294) {
-        while (g_menu_preview_phase >= 2.1176470588235294) {
-            g_menu_preview_phase = g_menu_preview_phase - 2.1176470588235294;
-        }
-        ft_app_advance_and_submit_software_render_frame();
-    }
-    eax = g_software_render_shared_workspace;
-    ecx = g_gfx_software_framebuffer;
-    edx = 16000;
-    do {
-        FT_I(ecx) = FT_I(eax);
-        eax += 4;
-        ecx += 4;
-        --edx;
-    } while (edx != 0);
-
-language_page:
-    eax = (uint32_t)(*(unsigned char **)&g_menu_snapshot_page);
-    ecx = (uint32_t)(*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_LANGUAGE]);
-    if (ecx == eax) {
-        goto credits_phase;
-    }
-    ecx = (uint32_t)(*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_PLAYER1_KEYS]);
-    if (ecx == eax) {
-        goto credits_phase;
-    }
-    ecx = (uint32_t)(*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_PLAYER2_KEYS]);
-    if (ecx == eax) {
-        goto credits_phase;
-    }
-    /* A fresh slot read preserves CMP node,current under MSVC 4.2 /G5. */
-    ecx = g_menu_pages[FT_MENU_PAGE_BEST_TIMES];
-    if (ecx == eax) {
-        goto credits_phase;
-    }
-    ecx = (uint32_t)(*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_NETWORK_SESSION]);
-    if (ecx == eax) {
-        goto credits_phase;
-    }
-    eax = ((((uint32_t *)&g_menu_voice_timer))[1]);
-    ecx = (*(uint32_t *)&g_menu_voice_timer);
-    eax &= 0x7fffffffUL;
-    eax |= ecx;
-    if (eax != 0) {
-        /* Scalar view keeps FLD phase before FCOMP limit. */
-        if (g_menu_voice_timer < 1306.8) {
-            goto credits_phase;
-        }
-    }
-
-    ft_app_draw_software_resource_at_pixel_position(g_menu_title_sprite, 54, 2);
-credits_phase:
-    eax = (uint32_t)((int32_t)(g_menu_credits_time - 1080.0));
-    ecx = 168;
-    eax = (int32_t)eax / (int32_t)ecx;
-    {
-        /* Keep the cue 16-bit: a long adds a spurious zero-extension. */
-        short animation_cue;
-        /* Bizarrerie d'origine : avant 912 (page du réseau quittée sans session, par exemple),
-         * l'indice est négatif et 1997 lisait avant la table ; les mots lus là dans l'original
-         * (-14 676 à -14 504) ne sont ni -2 ni -3 : aucun dessin, comme ici sans lecture. */
-        animation_cue = (int32_t)eax >= 0
-            ? (short)FT_US(((uint32_t)(uintptr_t)g_menu_credits_phases) + eax * 8)
-            : 0;
-        if (animation_cue == -2) {
-            ft_app_draw_software_resource_at_pixel_position(g_menu_credits_first_sprite, 160, 125);
-        } else if (animation_cue == -3) {
-            ft_app_draw_software_resource_at_pixel_position(g_menu_credits_second_sprite, 160, 125);
-        }
-    }
-    if ((*(unsigned char **)&g_menu_snapshot_page) == (*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_BEST_TIMES])) {
-        eax = g_menu_is_page_changed;
-        if (eax != 0) {
+        if (g_menu_snapshot_page == g_menu_pages[FT_MENU_PAGE_BEST_TIMES] && g_menu_credits_time < 1080.0) {
             ft_app_render_race_results();
         }
     }
+
+    /* Fond : noir sur la page des langues, sinon l'animation de fond (une image tous les 2,12 pas). */
+    if (!(g_menu_voice_timer != 0.0 && g_menu_voice_timer < 1278.0)) {
+        if (g_menu_snapshot_page == g_menu_pages[FT_MENU_PAGE_LANGUAGE]) {
+            memset(g_gfx_software_framebuffer, 0, 64000);
+        } else {
+            g_menu_preview_phase = g_menu_preview_phase + g_frame_delta_time;
+            if (g_menu_preview_phase >= 2.1176470588235294) {
+                while (g_menu_preview_phase >= 2.1176470588235294) {
+                    g_menu_preview_phase = g_menu_preview_phase - 2.1176470588235294;
+                }
+                ft_app_advance_and_submit_software_render_frame();
+            }
+            memcpy(g_gfx_software_framebuffer, g_software_render_shared_workspace, 64000);
+        }
+    }
+
+    if (!is_snapshot_page(k_pages_without_title) && !(g_menu_voice_timer != 0.0 && g_menu_voice_timer < 1306.8)) {
+        ft_app_draw_software_resource_at_pixel_position(g_menu_title_sprite, 54, 2);
+    }
+
+    /* Générique : images de certaines phases (repère -2 ou -3 à la place du titre). Bizarrerie
+     * d'origine : avant le générique, le rang est négatif et 1997 lisait avant la table ; les mots lus là
+     * dans l'original (-14 676 à -14 504) ne sont ni -2 ni -3 : aucun dessin, comme ici sans lecture. */
+    index = (int32_t)(g_menu_credits_time - 1080.0) / 168;
+    credits_cue = index >= 0 ? ((const int16_t *)g_menu_credits_phases)[index * 4] : 0;
+    if (credits_cue == -2) {
+        ft_app_draw_software_resource_at_pixel_position(g_menu_credits_first_sprite, 160, 125);
+    } else if (credits_cue == -3) {
+        ft_app_draw_software_resource_at_pixel_position(g_menu_credits_second_sprite, 160, 125);
+    }
+    if (g_menu_snapshot_page == g_menu_pages[FT_MENU_PAGE_BEST_TIMES] && g_menu_is_page_changed != 0) {
+        ft_app_render_race_results();
+    }
     ft_gfx_process_sound_queue_if_enabled();
 
-    {
-        /* Native timer view preserves FLD timer / FCOMP limit. */
-        /* Keep argument loads inside each branch: common temporaries hoist them
-         * before IDIV and change the measured register allocation. */
-        if (g_menu_credits_time > 1080.0) {
-            if ((int32_t)g_application_clock_milliseconds % 809 < 500) {
-                ft_gfx_composite_indexed_rect_with_lookup(
-                    g_menu_back_buffer,
-                    10, 68, 319, 199, g_gfx_software_framebuffer,
-                    10, 68, g_gfx_active_level_shadow_data,
-                    FT_U((uint8_t *)g_display_dimensions + g_gfx_display_mode_index * 8),
-                    FT_U((uint8_t *)g_display_dimensions + g_gfx_display_mode_index * 8));
+    /* Page : la partie de l'image de fond des menus qui la porte. */
+    if (g_menu_credits_time > 1080.0) {
+        /* Le message du bas du générique clignote. */
+        composite_menu_rect(10, 68, 319, g_application_clock_milliseconds % 809 < 500 ? 199 : 191);
+    } else if (g_menu_snapshot_page == g_menu_pages[FT_MENU_PAGE_BEST_TIMES]) {
+        composite_menu_rect(8, 0, 319, 180);
+    } else if (g_menu_snapshot_page == g_menu_pages[FT_MENU_PAGE_NETWORK_SESSION]) {
+        composite_menu_rect(10, 0, 319, 199);
+    } else if (is_snapshot_page(k_confirmation_pages)) {
+        composite_menu_rect(0, 64, 319, 159);
+    } else if (g_menu_snapshot_page == g_menu_pages[FT_MENU_PAGE_PLAYER1_JOYSTICK_CALIBRATION] ||
+               g_menu_snapshot_page == g_menu_pages[FT_MENU_PAGE_PLAYER2_JOYSTICK_CALIBRATION]) {
+        composite_menu_rect(0, 65, 320, 168);
+    } else if (g_menu_snapshot_page == g_menu_pages[FT_MENU_PAGE_PLAYER1_PEDALS_CALIBRATION] ||
+               g_menu_snapshot_page == g_menu_pages[FT_MENU_PAGE_PLAYER2_PEDALS_CALIBRATION]) {
+        composite_menu_rect(0, 65, 320, 188);
+    } else {
+        /* Autres pages : les lignes de leurs entrées (19 pixels chacune) sous l'image de la première. */
+        const FtMenuTextElement *first_caption = g_menu_snapshot_page->items[0].captions;
+
+        if (first_caption != 0 && !(g_menu_voice_timer != 0.0 && g_menu_voice_timer < 1306.8)) {
+            int32_t top = first_caption->image_y + g_display_dimensions[g_gfx_display_mode_index].height / 2 - 4;
+
+            composite_menu_rect(0, top, 319, g_menu_snapshot_page->item_count * 19 + top + 5);
+        }
+    }
+
+    if (g_menu_credits_time < 1080.0) {
+        if (is_car_page()) {
+            double scale = spin_scale(g_menu_car_spin_time, 0.00625);
+
+            if (g_menu_car_spin_time == 0) {
+                ft_app_draw_software_resource_at_pixel_position(g_menu_car_picture_sprite, 160, 90);
             } else {
-                ft_gfx_composite_indexed_rect_with_lookup(
-                    g_menu_back_buffer,
-                    10, 68, 319, 191, g_gfx_software_framebuffer,
-                    10, 68, g_gfx_active_level_shadow_data,
-                    FT_U((uint8_t *)g_display_dimensions + g_gfx_display_mode_index * 8),
-                    FT_U((uint8_t *)g_display_dimensions + g_gfx_display_mode_index * 8));
+                ft_app_draw_software_resource_at_pixel_position_with_transform(g_menu_car_picture_sprite, 160, 90,
+                                                                               (float)scale, 0.0f);
             }
-            goto page_overlays;
-        }
-    }
+            ft_app_draw_software_resource_at_pixel_position(g_menu_car_select_sprite, 32, 122);
+            if (is_split_screen_selected()) {
+                const char *prompt = g_menu_texts_by_language.texts[g_menu_language_index][
+                    g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR] == g_menu_snapshot_page ? 5 : 6];
 
-    if ((*(unsigned char **)&g_menu_snapshot_page) == (*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_BEST_TIMES])) {
-        eax = FT_I((uintptr_t)&g_gfx_display_mode_index);
-        ecx = g_gfx_active_level_shadow_data;
-        edx = FT_U((uintptr_t)&g_gfx_software_framebuffer);
-        eax = FT_U(((uint32_t)(uintptr_t)(g_display_dimensions + 0)) + eax * 8);
-        ft_gfx_composite_indexed_rect_with_lookup(g_menu_back_buffer, 8, 0, 319, 180, edx, 8, 0, ecx, eax, eax);
-        goto page_overlays;
-    }
-    eax = g_menu_snapshot_page;
-    ecx = g_menu_pages[FT_MENU_PAGE_NETWORK_SESSION];
-    if (ecx == eax) {
-        eax = FT_I((uintptr_t)&g_gfx_display_mode_index);
-        ecx = g_gfx_active_level_shadow_data;
-        edx = FT_U((uintptr_t)&g_gfx_software_framebuffer);
-        eax = FT_U(((uint32_t)(uintptr_t)(g_display_dimensions + 0)) + eax * 8);
-        ft_gfx_composite_indexed_rect_with_lookup(g_menu_back_buffer, 10, 0, 319, 199, edx, 10, 0, ecx, eax, eax);
-        goto page_overlays;
-    }
-    eax = g_menu_snapshot_page;
-    ecx = g_menu_pages[FT_MENU_PAGE_QUIT_CONFIRMATION];
-    if (ecx == eax) goto draw_to_framebuffer;
-    ecx = g_menu_pages[FT_MENU_PAGE_RESTORE_SETTINGS_CONFIRMATION];
-    if (ecx == eax) goto draw_to_framebuffer;
-    ecx = g_menu_pages[FT_MENU_PAGE_RESET_GHOST_CONFIRMATION];
-    if (ecx == eax) goto draw_to_framebuffer;
-    ecx = g_menu_pages[FT_MENU_PAGE_PLAYER1_JOYSTICK_CALIBRATION];
-    if (ecx == eax) {
-        eax = FT_I((uintptr_t)&g_gfx_display_mode_index);
-        ecx = g_gfx_active_level_shadow_data;
-        edx = FT_U((uintptr_t)&g_gfx_software_framebuffer);
-        eax = FT_U(((uint32_t)(uintptr_t)(g_display_dimensions + 0)) + eax * 8);
-        ft_gfx_composite_indexed_rect_with_lookup(g_menu_back_buffer, 0, 65, 320, 168, edx, 0, 65, ecx, eax, eax);
-        goto page_overlays;
-    }
-    eax = g_menu_snapshot_page;
-    ecx = g_menu_pages[FT_MENU_PAGE_PLAYER2_JOYSTICK_CALIBRATION];
-    if (ecx == eax) {
-        eax = FT_I((uintptr_t)&g_gfx_display_mode_index);
-        ecx = g_gfx_active_level_shadow_data;
-        edx = FT_U((uintptr_t)&g_gfx_software_framebuffer);
-        eax = FT_U(((uint32_t)(uintptr_t)(g_display_dimensions + 0)) + eax * 8);
-        ft_gfx_composite_indexed_rect_with_lookup(g_menu_back_buffer, 0, 65, 320, 168, edx, 0, 65, ecx, eax, eax);
-        goto page_overlays;
-    }
-    eax = g_menu_snapshot_page;
-    ecx = g_menu_pages[FT_MENU_PAGE_PLAYER1_PEDALS_CALIBRATION];
-    if (ecx == eax) {
-        eax = FT_I((uintptr_t)&g_gfx_display_mode_index);
-        ecx = g_gfx_active_level_shadow_data;
-        edx = FT_U((uintptr_t)&g_gfx_software_framebuffer);
-        eax = FT_U(((uint32_t)(uintptr_t)(g_display_dimensions + 0)) + eax * 8);
-        ft_gfx_composite_indexed_rect_with_lookup(g_menu_back_buffer, 0, 65, 320, 188, edx, 0, 65, ecx, eax, eax);
-        goto page_overlays;
-    }
-    eax = g_menu_snapshot_page;
-    ecx = g_menu_pages[FT_MENU_PAGE_PLAYER2_PEDALS_CALIBRATION];
-    if (ecx == eax) {
-        eax = FT_I((uintptr_t)&g_gfx_display_mode_index);
-        ecx = g_gfx_active_level_shadow_data;
-        edx = FT_U((uintptr_t)&g_gfx_software_framebuffer);
-        eax = FT_U(((uint32_t)(uintptr_t)(g_display_dimensions + 0)) + eax * 8);
-        ft_gfx_composite_indexed_rect_with_lookup(g_menu_back_buffer, 0, 65, 320, 188, edx, 0, 65, ecx, eax, eax);
-        goto page_overlays;
-    }
-    eax = g_menu_snapshot_page;
-    edx = FT_U(eax + 16);
-    ecx = FT_U(edx + 12);
-    if (ecx != 0) {
-        eax = ((((uint32_t *)&g_menu_voice_timer))[1]);
-        edx = (*(uint32_t *)&g_menu_voice_timer);
-        eax &= 0x7fffffffUL;
-        eax |= edx;
-        if (eax == 0 || !(g_menu_voice_timer < 1306.8)) {
-            esi = FT_I((uintptr_t)&g_gfx_display_mode_index) << 3;
-            ecx = (int32_t)FT_S(ecx + 6);
-            eax = FT_I(esi + ((uint32_t)(uintptr_t)(g_display_dimensions + 4)));
-            eax = (int32_t)eax / 2;
-            edx = ecx + eax - 4;
-            ft_gfx_composite_indexed_rect_with_lookup(*(uint32_t *)&g_menu_back_buffer,
-                0, edx, 319, *(int32_t *)((*(unsigned char **)&g_menu_snapshot_page) + 12) * 19 + edx + 5,
-                g_gfx_software_framebuffer, 0, edx, g_gfx_active_level_shadow_data,
-                FT_U(esi + (uint8_t *)g_display_dimensions),
-                FT_U(esi + (uint8_t *)g_display_dimensions));
+                ft_render_lft_text(prompt, g_app_system_font_handles[6],
+                                   160 - ft_render_measure_lft_text_width(prompt, g_app_system_font_handles[6]) / 2, 192);
+            }
         }
-    }
-    goto page_overlays;
 
-draw_to_framebuffer:
-    eax = FT_I((uintptr_t)&g_gfx_display_mode_index);
-    ecx = g_gfx_active_level_shadow_data;
-    edx = FT_U((uintptr_t)&g_gfx_software_framebuffer);
-    eax = FT_U(((uint32_t)(uintptr_t)(g_display_dimensions + 0)) + eax * 8);
-    ft_gfx_composite_indexed_rect_with_lookup(g_menu_back_buffer, 0, 64, 319, 159, edx, 0, 64, ecx, eax, eax);
+        if (g_menu_snapshot_page == g_menu_pages[FT_MENU_PAGE_TRACK]) {
+            double scale = spin_scale(g_menu_selector_spin_time, 0.005);
 
-page_overlays:
-    if (g_menu_credits_time >= 1080.0) {
-        goto network_session_page;
-    }
-    eax = g_menu_snapshot_page;
-    ecx = g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR];
-    if (ecx != eax) {
-        ecx = g_menu_pages[FT_MENU_PAGE_PLAYER2_CAR];
-        if (ecx != eax) {
-            goto track_page_overlay;
-        }
-    }
-    scratch.scale = (double)g_menu_car_spin_time * -0.00625 + 1.0;
-    if ((double)scratch.scale < 0.0) {
-        scratch.scale = -scratch.scale;
-    }
-    if (1.0 < (double)scratch.scale) {
-        scratch.scale = 1;
-    }
-    eax = g_menu_car_spin_time;
-    if (eax == 0) {
-        ft_app_draw_software_resource_at_pixel_position(g_menu_car_picture_sprite, 160, 90);
-    } else {
-        ft_app_draw_software_resource_at_pixel_position_with_transform(g_menu_car_picture_sprite, 160, 90,
-            (float)(double)scratch.scale, 0.0f);
-    }
-    ft_app_draw_software_resource_at_pixel_position(g_menu_car_select_sprite, 32, 122);
-    eax = g_menu_pages[FT_MENU_PAGE_MAIN];
-    ecx = FT_I(eax + 20);
-    if (ecx == 1) {
-        eax = g_menu_pages[FT_MENU_PAGE_MULTIPLAYER];
-        ecx = FT_I(eax + 20);
-        if (ecx == 0) {
-            const char *prompt = g_menu_texts_by_language.texts[g_menu_language_index][
-                g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR] == g_menu_snapshot_page ? 5 : 6];
-
-            ft_render_lft_text(prompt, g_app_system_font_handles[6],
-                160 - ft_render_measure_lft_text_width(prompt, g_app_system_font_handles[6]) / 2, 192);
-        }
-    }
-
-track_page_overlay:
-    eax = g_menu_snapshot_page;
-    ecx = g_menu_pages[FT_MENU_PAGE_TRACK];
-    if (ecx == eax) {
-        scratch.scale = (double)g_menu_selector_spin_time * -0.005 + 1.0;
-        if ((double)scratch.scale < 0.0) {
-            scratch.scale = -scratch.scale;
-        }
-        if (1.0 < (double)scratch.scale) {
-            scratch.scale = 1;
-        }
-        eax = g_menu_selector_spin_time;
-        if (eax == 0) {
-            ft_app_draw_software_resource_at_pixel_position(g_menu_track_picture_sprite, 251, 136);
-        } else {
-            ft_app_draw_software_resource_at_pixel_position_with_transform(g_menu_track_picture_sprite, 251, 136,
-                (float)(double)scratch.scale, 0.0f);
-        }
-        eax = g_menu_is_page_changed;
-        if (eax != 0) {
-            eax = g_menu_pages[FT_MENU_PAGE_MAIN];
-            ecx = FT_I(eax + 20);
-            if (ecx == 1) {
-                eax = g_menu_pages[FT_MENU_PAGE_MULTIPLAYER];
-                ecx = FT_I(eax + 20);
-                if (ecx == 0) {
+            if (g_menu_selector_spin_time == 0) {
+                ft_app_draw_software_resource_at_pixel_position(g_menu_track_picture_sprite, 251, 136);
+            } else {
+                ft_app_draw_software_resource_at_pixel_position_with_transform(g_menu_track_picture_sprite, 251, 136,
+                                                                               (float)scale, 0.0f);
+            }
+            if (g_menu_is_page_changed != 0) {
+                if (is_split_screen_selected()) {
                     g_menu_network_ready_state = 1;
-                    goto car_page_overlay;
+                } else {
+                    g_menu_local_ready_state = 1;
                 }
             }
-            g_menu_local_ready_state = 1;
         }
-    }
 
-car_page_overlay:
-    eax = g_menu_snapshot_page;
-    ecx = g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR];
-    if (ecx != eax) {
-        ecx = g_menu_pages[FT_MENU_PAGE_PLAYER2_CAR];
-        if (ecx != eax) {
-            goto network_session_page;
-        }
-    }
-    eax = g_menu_snapshot_page;
-    ecx = g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR];
-    if (ecx == eax) {
-        eax = 0;
-    } else {
-        eax = 1;
-        ecx = g_menu_is_page_changed;
-        if (ecx != 0) {
-            g_menu_network_ready_state = eax;
-        }
-    }
-    /* Preview carousel: 004791F0 holds the double factors; every scale and
-     * X position is computed inside its call, as in the ASM (the Y push comes
-     * first). preview_x and preview_scale stay declared: removing them
-     * changes the 0040B6F0 allocation (measured 2026-10-19). */
-#define FT_PREVIEW_PHASE_SINE sin((double)g_menu_car_spin_time * 0.00392699081698725)
-#define FT_PREVIEW_TURN(factor) ((int32_t)((g_frame_delta_time * 27.777777777777775) * (factor)))
-    /* The original reads the count separately for wrap-add and upper bound.
-     * Narrow views keep those reads in their branch/order; the global
-     * storage and its declaration remain unchanged. */
-    ecx = g_menu_car_spin_time;
-    if ((int32_t)ecx > 0) {
-        ecx = g_menu_car_carousel_direction;
-        if ((int32_t)ecx < 0) {
-            /* Selection index is captured once; only the relative key advances. */
-            edx = 0;
-            ecx = FT_I(((uint32_t)(uintptr_t)&g_settings_menu.player_cars[0]) + eax * 4);
-            do {
-                eax = ecx + edx - 1;
-                if ((int32_t)eax < 0)
-                    eax += *(int32_t *)&g_menu_available_car_count;
-                ebx = *(int32_t *)&g_menu_available_car_count;
-                if ((int32_t)eax >= (int32_t)ebx)
-                    eax -= ebx;
-                eax = g_menu_available_car_indices[eax];
-                ++edx;
-                scratch.preview_keys[edx - 1] = eax;
-            } while ((int32_t)edx < 4);
+        if (is_car_page()) {
+            int32_t player = g_menu_snapshot_page == g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR] ? 0 : 1;
 
-            /* Keep the angle conversion in the call argument: the original pushes
-             * the double scale before __ftol consumes the angle value. The literal
-             * factor preserves FLD frame / FMUL constant at 00479208. */
-            ft_app_render_menu_world_object_preview(scratch.preview_keys[0], FT_PREVIEW_TURN(1.0588235294117647),
-                FT_PREVIEW_PHASE_SINE + 0.01, 78, 158);
-
-            ft_app_render_menu_world_object_preview(scratch.preview_keys[3], FT_PREVIEW_TURN(1.0588235294117647),
-                1.01 - FT_PREVIEW_PHASE_SINE, 240, 158);
-
-            preview_sine = FT_PREVIEW_PHASE_SINE;
-            ft_app_render_menu_world_object_preview(scratch.preview_keys[1], FT_PREVIEW_TURN(1.0588235294117647),
-                preview_sine * 0.6000000000000001 + 1.01, (int32_t)(81.0 * preview_sine + 78.0), 158);
-
-            preview_sine = FT_PREVIEW_PHASE_SINE;
-            ft_app_render_menu_world_object_preview(scratch.preview_keys[2], FT_PREVIEW_TURN(1.894736842105263),
-                preview_sine * -0.6000000000000001 + 1.61, (int32_t)(81.0 * preview_sine + 159.0), 158);
-
-        } else {
-            edx = 0;
-            ecx = FT_I(((uint32_t)(uintptr_t)&g_settings_menu.player_cars[0]) + eax * 4);
-            do {
-                eax = ecx + edx - 2;
-                if ((int32_t)eax < 0)
-                    eax += *(int32_t *)&g_menu_available_car_count;
-                ebx = *(int32_t *)&g_menu_available_car_count;
-                if ((int32_t)eax >= (int32_t)ebx)
-                    eax -= ebx;
-                eax = g_menu_available_car_indices[eax];
-                ++edx;
-                scratch.preview_keys[edx - 1] = eax;
-            } while ((int32_t)edx < 4);
-
-            ft_app_render_menu_world_object_preview(scratch.preview_keys[3], FT_PREVIEW_TURN(1.0588235294117647),
-                FT_PREVIEW_PHASE_SINE + 0.01, 240, 158);
-
-            preview_sine = FT_PREVIEW_PHASE_SINE;
-            ft_app_render_menu_world_object_preview(scratch.preview_keys[2], FT_PREVIEW_TURN(1.0588235294117647),
-                preview_sine * 0.6000000000000001 + 1.01, (int32_t)(-81.0 * preview_sine + 240.0), 158);
-
-            ft_app_render_menu_world_object_preview(scratch.preview_keys[0], FT_PREVIEW_TURN(1.0588235294117647),
-                1.01 - FT_PREVIEW_PHASE_SINE, 78, 158);
-
-            preview_sine = FT_PREVIEW_PHASE_SINE;
-            ft_app_render_menu_world_object_preview(scratch.preview_keys[1], FT_PREVIEW_TURN(1.894736842105263),
-                preview_sine * -0.6000000000000001 + 1.61, (int32_t)(-81.0 * preview_sine + 159.0), 158);
-
-        }
-    } else {
-        edx = 0;
-        ecx = FT_I(((uint32_t)(uintptr_t)&g_settings_menu.player_cars[0]) + eax * 4);
-        do {
-            eax = ecx + edx - 1;
-            if ((int32_t)eax < 0)
-                eax += *(int32_t *)&g_menu_available_car_count;
-            ebx = *(int32_t *)&g_menu_available_car_count;
-            if ((int32_t)eax >= (int32_t)ebx)
-                eax -= ebx;
-            eax = g_menu_available_car_indices[eax];
-            ++edx;
-            scratch.preview_keys[edx - 1] = eax;
-        } while ((int32_t)edx < 3);
-
-        ft_app_render_menu_world_object_preview(scratch.preview_keys[0], FT_PREVIEW_TURN(1.0588235294117647),
-                1.01, 78, 158);
-        ft_app_render_menu_world_object_preview(scratch.preview_keys[2], FT_PREVIEW_TURN(1.0588235294117647),
-                1.01, 240, 158);
-        ft_app_render_menu_world_object_preview(scratch.preview_keys[1], FT_PREVIEW_TURN(1.894736842105263),
-                1.61, 159, 158);
-
-    }
-
-#undef FT_PREVIEW_PHASE_SINE
-#undef FT_PREVIEW_TURN
-
-network_session_page:
-    if ((*(unsigned char **)&g_menu_snapshot_page) == (*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_NETWORK_SESSION])) {
-        eax = g_menu_page_entry_frame_count;
-        ecx = FT_I((uintptr_t)&g_net_session_mode);
-        ++eax;
-        g_menu_network_session.role = ecx;
-        g_menu_page_entry_frame_count = eax;
-        if (eax == 1)
-            ft_sys_reset_menu_input_and_selection_state();
-        eax = 0;
-        do {
-            ecx = g_menu_back_buffer;
-            ++eax;
-            FT_B(ecx + eax - 1) = 0;
-        } while ((int32_t)eax < 64000);
-        eax = FT_I((uintptr_t)&g_gfx_display_mode_index) * 8;
-        ecx = FT_I(((uint32_t)(uintptr_t)(g_display_dimensions + 0)) + eax);
-        edx = FT_I(((uint32_t)(uintptr_t)(g_display_dimensions + 4)) + eax);
-        ft_render_configure_software_render_target(g_menu_back_buffer, ecx, ecx, edx, 8);
-        ecx = FT_U((uintptr_t)&g_race_color_lookup_table);
-        eax = g_menu_network_session.role;
-        FT_U((uintptr_t)&g_render_active_color_lookup_table) = ecx;
-        if (eax != 2) {
-            eax = g_settings_menu.game_mode;
-            if (eax == 2) {
-                eax = g_net_active_direct_play_player_count;
-                ++eax;
-                g_settings_menu.participant_count = eax;
+            if (player == 1 && g_menu_is_page_changed != 0) {
+                g_menu_network_ready_state = 1;
             }
-        }
-        ft_gfx_reset_region_node_chain();
-        counters.title_width = ft_render_measure_lft_text_width(g_menu_texts_by_language.texts[g_menu_language_index][7], FT_I((uintptr_t)&g_app_system_font_handles[1]));
-        edi = ft_render_measure_lft_text_width(g_menu_texts_by_language.texts[g_menu_language_index][8], FT_I((uintptr_t)&g_app_system_font_handles[1]));
-        esi = 0;
-        ebx = counters.title_width / 2;
-        ft_gfx_append_region_node(147 - ebx, 0, counters.title_width, -2, 0);
-        ft_gfx_append_region_node(11, 1, edi, -2, 0);
-        ft_gfx_append_region_node(edi + 38, 1, ft_render_measure_lft_text_width((const char *)(uintptr_t)FT_U(g_menu_track_display_names + g_settings_menu.track_index * 4), FT_I((uintptr_t)&g_app_system_font_handles[1])), -2, 1);
-        ft_gfx_render_region_node_chain_to_buffer(g_menu_back_buffer, FT_I(((uint32_t)(uintptr_t)(g_display_dimensions + 0)) + FT_I((uintptr_t)&g_gfx_display_mode_index) * 8));
-        ft_render_lft_text(g_menu_texts_by_language.texts[g_menu_language_index][7], FT_I((uintptr_t)&g_app_system_font_handles[1]), 160 - ebx, 10);
-        edi += 51;
-        ft_render_lft_text(g_menu_texts_by_language.texts[g_menu_language_index][8], g_app_system_font_handles[0], 24, 29);
-        ft_render_lft_text((const char *)(uintptr_t)FT_U(g_menu_track_display_names + g_settings_menu.track_index * 4), FT_I((uintptr_t)&g_app_system_font_handles[2]), edi, 29);
-
-        scratch.participant_positions[0] = 0;
-        scratch.participant_positions[1] = 0;
-        scratch.participant_positions[2] = -1;
-        scratch.participant_positions[3] = -1;
-        scratch.participant_positions[4] = -1;
-        scratch.participant_positions[5] = -1;
-        scratch.participant_positions[6] = -1;
-        scratch.participant_positions[7] = -1;
-        scratch.participant_positions[8] = -1;
-        scratch.participant_positions[9] = -1;
-        scratch.participant_positions[10] = -1;
-        scratch.participant_positions[11] = -1;
-        scratch.participant_positions[12] = -30;
-        scratch.participant_positions[13] = 0;
-        scratch.participant_positions[14] = 30;
-        scratch.participant_positions[15] = 0;
-        scratch.participant_positions[16] = -1;
-        scratch.participant_positions[17] = -1;
-        scratch.participant_positions[18] = -1;
-        scratch.participant_positions[19] = -1;
-        scratch.participant_positions[20] = -1;
-        scratch.participant_positions[21] = -1;
-        scratch.participant_positions[22] = -1;
-        scratch.participant_positions[23] = -1;
-        scratch.participant_positions[24] = -60;
-        scratch.participant_positions[25] = 0;
-        scratch.participant_positions[26] = 0;
-        scratch.participant_positions[27] = 0;
-        scratch.participant_positions[28] = 60;
-        scratch.participant_positions[29] = 0;
-        scratch.participant_positions[30] = -1;
-        scratch.participant_positions[31] = -1;
-        scratch.participant_positions[32] = -1;
-        scratch.participant_positions[33] = -1;
-        scratch.participant_positions[34] = -1;
-        scratch.participant_positions[35] = -1;
-        scratch.participant_positions[36] = -30;
-        scratch.participant_positions[37] = -30;
-        scratch.participant_positions[38] = 30;
-        scratch.participant_positions[39] = -30;
-        scratch.participant_positions[40] = -30;
-        scratch.participant_positions[41] = 30;
-        scratch.participant_positions[42] = 30;
-        scratch.participant_positions[43] = 30;
-        scratch.participant_positions[44] = -1;
-        scratch.participant_positions[45] = -1;
-        scratch.participant_positions[46] = -1;
-        scratch.participant_positions[47] = -1;
-        scratch.participant_positions[48] = -60;
-        scratch.participant_positions[49] = -30;
-        scratch.participant_positions[50] = 60;
-        scratch.participant_positions[51] = -30;
-        scratch.participant_positions[52] = 0;
-        scratch.participant_positions[53] = 0;
-        scratch.participant_positions[54] = -60;
-        scratch.participant_positions[55] = 30;
-        scratch.participant_positions[56] = 60;
-        scratch.participant_positions[57] = 30;
-        scratch.participant_positions[58] = -1;
-        scratch.participant_positions[59] = -1;
-        scratch.participant_positions[60] = -60;
-        scratch.participant_positions[61] = -30;
-        scratch.participant_positions[62] = 0;
-        scratch.participant_positions[63] = -30;
-        scratch.participant_positions[64] = 60;
-        scratch.participant_positions[65] = -30;
-        scratch.participant_positions[66] = -60;
-        scratch.participant_positions[67] = 30;
-        scratch.participant_positions[68] = 0;
-        scratch.participant_positions[69] = 30;
-        scratch.participant_positions[70] = 60;
-        scratch.participant_positions[71] = 30;
-
-        ft_gfx_reset_region_node_chain();
-        if (g_settings_menu.participant_count > 0) {
-            ecx = (uintptr_t)&g_settings_menu.participant_controls[0]; /* participant statuses, 0x004BF6DF */
-            eax = g_settings_menu.participant_count;
-            do {
-                edx = FT_I(ecx);
-                if (edx == 0 || edx == 2)
-                    ++counters.eligible_count;
-                ecx += 4;
-                --eax;
-            } while (eax != 0);
-        }
-        eax = FT_I((uintptr_t)&g_app_system_font_handles[7]) * 25 * 64;
-        edx = g_settings_menu.participant_count;
-        participant_index = 0;
-        FT_I(0x005C80B4u + eax) = 1;
-        if ((int32_t)edx > 0) {
-            /* Integer offset avoids forming a pointer before the array when no
-             * statuses are eligible; only eligible entries consume coordinates. */
-            position_index = counters.eligible_count * 12 - 11;
-            edi = (uintptr_t)&g_settings_menu.participant_names[0]; /* participant names, 0x004BF5EC */
-            esi = (uintptr_t)&g_settings_menu.participant_controls[0]; /* participant statuses, 0x004BF6DF */
-            do {
-                eax = FT_I(esi);
-                if (eax == 0 || eax == 2) {
-                    ebp = scratch.participant_positions[position_index - 1] + 160;
-                    eax = scratch.participant_positions[position_index] + 105;
-                    ecx = FT_I(esi - 323);
-                    position_index += 2;
-                    edx = g_menu_car_icons[ecx];
-                    ft_app_draw_software_resource_at_pixel_position(edx, ebp, eax);
-                    sprintf(formatted_name, "%s", (const char *)(uintptr_t)edi);
-                    eax = scratch.participant_positions[position_index - 2] + 127;
-                    ft_render_lft_text(formatted_name, FT_I((uintptr_t)&g_app_system_font_handles[7]), ebp, eax);
-                }
-                edi += 15;
-                esi += 4;
-            } while (g_settings_menu.participant_count > ++participant_index);
-        }
-        eax = FT_I((uintptr_t)&g_app_system_font_handles[7]);
-        ecx = eax + eax * 4;
-        eax = (ecx + ecx * 4) * 64;
-        ecx = FT_I((uintptr_t)&g_gfx_display_mode_index);
-        FT_I(0x005C80B4u + eax) = 0;
-        ft_gfx_render_region_node_chain_to_buffer(g_menu_back_buffer, FT_I(((uint32_t)(uintptr_t)(g_display_dimensions + 0)) + ecx * 8));
-        if (g_menu_network_session.sync_stage != 0)
-            goto network_sync_start;
-        ft_gfx_reset_region_node_chain();
-        eax = g_menu_network_session.role;
-        if (eax == 3) {
-            if ((int32_t)g_net_active_direct_play_player_count > 0)
-                counters.title_width = ft_render_measure_lft_text_width(g_menu_texts_by_language.texts[g_menu_language_index][10], FT_I((uintptr_t)&g_app_system_font_handles[1]));
-            else
-                counters.title_width = ft_render_measure_lft_text_width(g_menu_texts_by_language.texts[g_menu_language_index][12], FT_I((uintptr_t)&g_app_system_font_handles[1]));
-            ft_gfx_append_region_node(147 - counters.title_width / 2, 9, counters.title_width, -9, 0);
-    } else {
-        eax = g_menu_network_session.role;
-        if (eax == 4) {
-            counters.title_width = ft_render_measure_lft_text_width(g_menu_texts_by_language.texts[g_menu_language_index][11], FT_I((uintptr_t)&g_app_system_font_handles[1]));
-            ft_gfx_append_region_node(147 - counters.title_width / 2, 9, counters.title_width, -9, 0);
+            draw_car_carousel(player);
         }
     }
-    ft_gfx_render_region_node_chain_to_buffer(g_menu_back_buffer, FT_I(((uint32_t)(uintptr_t)(g_display_dimensions + 0)) + FT_I((uintptr_t)&g_gfx_display_mode_index) * 8));
-    ecx = g_menu_network_session.role;
-    if (ecx == 3) {
-        /* Each arm keeps its own full call, as in the original. */
-        if ((int32_t)g_net_active_direct_play_player_count > 0)
-            ft_render_lft_text(g_menu_texts_by_language.texts[g_menu_language_index][10], FT_I((uintptr_t)&g_app_system_font_handles[1]), 160 - counters.title_width / 2, 174);
-        else
-            ft_render_lft_text(g_menu_texts_by_language.texts[g_menu_language_index][12], FT_I((uintptr_t)&g_app_system_font_handles[1]), 160 - counters.title_width / 2, 174);
-    } else {
-        eax = g_menu_network_session.role;
-        if (eax == 4) {
-            ft_render_lft_text(g_menu_texts_by_language.texts[g_menu_language_index][11], FT_I((uintptr_t)&g_app_system_font_handles[1]), 160 - counters.title_width / 2, 174);
-        }
-    }
-    ft_app_exchange_direct_play_session((int32_t *)&g_menu_network_session, (unsigned char *)&g_settings_menu);
 
-network_sync_start:
-    if (g_menu_network_session.sync_stage != 1)
-        goto network_sync_wait;
-    ft_gfx_reset_region_node_chain();
-    if (g_menu_network_session.role == 4) {
-        ecx = ft_render_measure_lft_text_width(g_menu_texts_by_language.texts[g_menu_language_index][12], FT_I((uintptr_t)&g_app_system_font_handles[1]));
-        esi = (int32_t)ecx / 2;
-        ft_gfx_append_region_node(147 - esi, 9, ecx, -9, 0);
-        ft_gfx_render_region_node_chain_to_buffer(g_menu_back_buffer, FT_I(((uint32_t)(uintptr_t)(g_display_dimensions + 0)) + FT_I((uintptr_t)&g_gfx_display_mode_index) * 8));
-        ft_render_lft_text(g_menu_texts_by_language.texts[g_menu_language_index][12], FT_I((uintptr_t)&g_app_system_font_handles[1]), 160 - esi, 174);
-    }
-    ft_app_process_multiplayer_sync_stage2(&g_menu_network_session, &g_settings_menu);
-
-network_sync_wait:
-    if (g_menu_network_session.sync_stage == 2) {
-        eax = FT_U((uintptr_t)&g_menu_start_race_fade_time + 4) & 0x7fffffff;
-        ecx = FT_U((uintptr_t)&g_menu_start_race_fade_time);
-        if ((eax | ecx) == 0)
-            ft_sys_set_input_counter_and_rate_b_on_code6(0, 6);
-    }
-    eax = g_gfx_active_level_shadow_data;
-    FT_U((uintptr_t)&g_render_active_color_lookup_table) = eax;
-    eax = FT_I((uintptr_t)&g_gfx_display_mode_index) * 8;
-    ecx = FT_I(((uint32_t)(uintptr_t)(g_display_dimensions + 0)) + eax);
-    edx = FT_I(((uint32_t)(uintptr_t)(g_display_dimensions + 4)) + eax);
-    ft_render_configure_software_render_target(FT_U((uintptr_t)&g_gfx_software_framebuffer), ecx, ecx, edx, 8);
+    if (g_menu_snapshot_page == g_menu_pages[FT_MENU_PAGE_NETWORK_SESSION]) {
+        update_network_session_page();
     } else {
         g_menu_network_session.role = 2;
         g_menu_page_entry_frame_count = 0;
     }
-voice_timer_check:
-    eax = ((((uint32_t *)&g_menu_voice_timer))[1]) & 0x7fffffff;
-    ecx = (*(uint32_t *)&g_menu_voice_timer);
-    if ((eax | ecx) != 0) {
-        if (g_menu_voice_timer < 1306.8)
-            return;
-    }
-    ft_app_draw_software_resource_at_pixel_position(g_app_shutdown_renderer_handles[0], 0, 0);
-    /* Corner overlays: the right and bottom positions are computed inside
-     * each call, as in the ASM. */
-#define FT_MODE_WIDTH FT_I(((uint32_t)(uintptr_t)(g_display_dimensions + 0)) + FT_I((uintptr_t)&g_gfx_display_mode_index) * 8)
-#define FT_MODE_HEIGHT FT_I(((uint32_t)(uintptr_t)(g_display_dimensions + 4)) + FT_I((uintptr_t)&g_gfx_display_mode_index) * 8)
-#define FT_SHUTDOWN_LAYOUT_FIELD_08 (*(int32_t *)(uintptr_t)((g_race_render_target_descriptor + 8)))
-#define FT_SHUTDOWN_LAYOUT_FIELD_0C (*(int32_t *)(uintptr_t)((g_race_render_target_descriptor + 12)))
-    ft_app_draw_software_resource_at_pixel_position(g_app_shutdown_renderer_handles[1], FT_MODE_WIDTH - FT_SHUTDOWN_LAYOUT_FIELD_08, 0);
-    ft_app_draw_software_resource_at_pixel_position(g_app_shutdown_renderer_handles[2], 0, FT_MODE_HEIGHT - FT_SHUTDOWN_LAYOUT_FIELD_0C);
-    ft_app_draw_software_resource_at_pixel_position(g_app_shutdown_renderer_handles[3], FT_MODE_WIDTH - FT_SHUTDOWN_LAYOUT_FIELD_08,
-                                        FT_MODE_HEIGHT - FT_SHUTDOWN_LAYOUT_FIELD_0C);
-#undef FT_MODE_WIDTH
-#undef FT_MODE_HEIGHT
-#undef FT_SHUTDOWN_LAYOUT_FIELD_08
-#undef FT_SHUTDOWN_LAYOUT_FIELD_0C
-}
 
-#undef FT_I
-#undef FT_U
-#undef FT_S
-#undef FT_US
-#undef FT_B
-#undef g_menu_snapshot_player_mode
-#undef g_gfx_software_framebuffer
-#undef g_display_dimensions
+    /* Coins de l'écran (pendant le fondu d'entrée, pas encore). */
+    if (g_menu_voice_timer != 0.0 && g_menu_voice_timer < 1306.8) {
+        return;
+    }
+    display = &g_display_dimensions[g_gfx_display_mode_index];
+    ft_app_draw_software_resource_at_pixel_position(g_app_shutdown_renderer_handles[0], 0, 0);
+    ft_app_draw_software_resource_at_pixel_position(g_app_shutdown_renderer_handles[1],
+                                                    display->width - g_race_render_target_descriptor->width, 0);
+    ft_app_draw_software_resource_at_pixel_position(g_app_shutdown_renderer_handles[2], 0,
+                                                    display->height - g_race_render_target_descriptor->height);
+    ft_app_draw_software_resource_at_pixel_position(g_app_shutdown_renderer_handles[3],
+                                                    display->width - g_race_render_target_descriptor->width,
+                                                    display->height - g_race_render_target_descriptor->height);
+}
 
 /* Origine : 0x0040B670 DrawSoftwareResourceAtPixelPosition. */
 int32_t ft_app_draw_software_resource_at_pixel_position(

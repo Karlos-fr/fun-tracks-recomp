@@ -11,5 +11,7 @@ typedef struct FtMenuTextsByLanguage {
 } FtMenuTextsByLanguage;
 
 extern FtMenuTextsByLanguage g_menu_texts_by_language;
+/* Noms des circuits, par rang (le dernier : nom vide). */
+extern char *g_menu_track_display_names[8];
 
 #endif /* FUNTRACKS_APPLICATION_MENU_TEXT_TABLES_H */

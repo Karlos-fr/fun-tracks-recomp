@@ -505,7 +505,7 @@ int32_t g_race_editor_mode;
 int32_t g_race_last_key_code;
 
 /* Origine : 0x00563C58 g_FtObservedAbsoluteData_00563C58. */
-FtAddress32 g_race_render_target_descriptor;
+const FtImageRect *g_race_render_target_descriptor;
 /* Origine : 0x00563C5C g_FtObservedAbsoluteData_00563C58. */
 int32_t g_race_editor_car_index;
 

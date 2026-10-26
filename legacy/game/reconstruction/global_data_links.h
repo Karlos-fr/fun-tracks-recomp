@@ -99,7 +99,15 @@ extern int32_t g_race_panel_layout_s[144];
 extern int32_t g_race_panel_layout_n[144];
 extern int32_t g_race_panel_layout_h[144];
 /** Descripteur de la cible de rendu par défaut (quatre mots), publié à l'initialisation. */
-extern int32_t g_race_default_render_target_descriptor[4];
+/** Rectangle d'une image dans les graphismes du système (pixels). */
+typedef struct FtImageRect {
+    int32_t x;
+    int32_t y;
+    int32_t width;
+    int32_t height;
+} FtImageRect;
+
+extern FtImageRect g_race_default_render_target_descriptor;
 /** Positions de l'interface de course (28 mots) des configurations de rendu 0, 1 et 2. */
 extern int32_t g_race_hud_configuration_s[28];
 extern int32_t g_race_hud_configuration_n[28];
@@ -188,7 +196,7 @@ extern FtAddress32 g_race_level_info;
 /** État de la séquence d'apparition de l'interface de course. */
 extern int32_t g_race_hud_sequence_state;
 /** Descripteur de la cible de rendu active (par défaut g_race_default_render_target_descriptor). */
-extern FtAddress32 g_race_render_target_descriptor;
+extern const FtImageRect *g_race_render_target_descriptor;
 /** Voiture suivie par la caméra du mode éditeur. */
 extern int32_t g_race_editor_car_index;
 /** Score de chaque voiture sur le circuit, ajouté aux points de sa place. */

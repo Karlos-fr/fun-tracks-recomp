@@ -997,9 +997,9 @@ int32_t g_race_panel_layout_h[144] = {
         123, 139, 104, 33, 0, 0, 56, 56, 83, 0, 44, 38
     };
 /* Origine : 0x00497B98 g_FtObservedAbsoluteData_00497958. */
-/** Descripteur de la cible de rendu par défaut (quatre mots), publié à l'initialisation des
- *  graphismes. */
-int32_t g_race_default_render_target_descriptor[4] = { 236, 0, 20, 20 };
+/** Image d'un coin de l'écran dans les graphismes du système (20 × 20 en (236, 0) ; les quatre coins
+ *  sont l'un sous l'autre), publiée à l'initialisation des graphismes. */
+FtImageRect g_race_default_render_target_descriptor = { 236, 0, 20, 20 };
 /* Origine : 0x00497BA8 g_FtRaceRenderConfigurationPreset0. */
 int32_t g_race_render_configuration_preset0[8] = {
     15, 32, 42, 52, 4, -20, -18, -11
@@ -1737,8 +1737,7 @@ int ft_app_initialize_game_core(void)
     ft_render_configure_software_render_target(g_frame_buffer, 320, 320, 200, 8);
     /* Default render target descriptor: the 16-byte record at 0x00497B98,
        last entry of the observed block starting at 0x00497958. */
-    g_race_render_target_descriptor =
-        (FtAddress32)(uintptr_t)((uint8_t *)&g_race_default_render_target_descriptor[0]);
+    g_race_render_target_descriptor = &g_race_default_render_target_descriptor;
 
     ft_diag_initialize_debug_log();
     g_diag_debug_log_switches.console_output = 0;
@@ -1747,19 +1746,14 @@ int ft_app_initialize_game_core(void)
     ft_app_load_system_graphics_and_fonts();
 
     for (index = 0; index < 4; ++index) {
-        target_descriptor = *(int **)(volatile FtAddress32 *)&g_race_render_target_descriptor;
-        command[1] = target_descriptor[2];
-        command[2] = target_descriptor[3];
+        /* Coin n : n hauteurs sous la première image ; 256 octets par ligne. */
+        command[1] = g_race_render_target_descriptor->width;
+        command[2] = g_race_render_target_descriptor->height;
         command[5] = 256;
         command[6] = 0;
         command[7] = 0;
-        descriptor_value = target_descriptor[3];
-        target_descriptor = (int *)(g_race_render_target_descriptor);
-        source_offset = descriptor_value * index;
-        descriptor_height = target_descriptor[1];
-        source_offset += descriptor_height;
-        source_offset <<= 8;
-        source_offset += target_descriptor[0];
+        source_offset = ((g_race_render_target_descriptor->height * index + g_race_render_target_descriptor->y) << 8) +
+                        g_race_render_target_descriptor->x;
         /* Mot de commande du rastériseur logiciel : adresse sur 32 bits (32 bits seulement). */
         command[4] = (int32_t)(uintptr_t)(g_app_system_graphics_data + source_offset + 846);
         g_app_shutdown_renderer_handles[index] = ft_render_manage_software_resource_handle((void *)command, 0);

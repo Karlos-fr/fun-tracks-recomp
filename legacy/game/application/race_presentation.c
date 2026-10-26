@@ -48,7 +48,6 @@ extern int32_t g_graphics_mode_selection;
 #define FT_FRAME_EDITOR g_dynamic_world_object_distance_gate_flag
 #define FT_FRAME_EDITOR_MODE g_race_editor_mode
 #define FT_FRAME_EDITOR_CAR g_race_editor_car_index
-#define FT_FRAME_MARKER_DESCRIPTOR ((unsigned char *)(uintptr_t)(g_race_render_target_descriptor))
 #define FT_FRAME_EXTRA_OBJECT(i) (((unsigned char *)(uintptr_t)(g_race_car_name_objects))+(i)*32)
 #define FT_FRAME_FILTER g_render_world_object_filter
 #define FT_FRAME_SELECTION g_race_observed_car_index
@@ -777,14 +776,14 @@ void ft_app_render_race_frame(double delta)
         position[0] = 0;
         position[1] = 0;
         ft_render_draw_software_resource(g_app_shutdown_renderer_handles[0], position, 0);
-        position[0] = (right - FT_FRAME_LONG(FT_FRAME_MARKER_DESCRIPTOR, 8)) << 8;
+        position[0] = (right - g_race_render_target_descriptor->width) << 8;
         position[1] = 0;
         ft_render_draw_software_resource(g_app_shutdown_renderer_handles[1], position, 0);
         position[0] = 0;
-        position[1] = (bottom - FT_FRAME_LONG(FT_FRAME_MARKER_DESCRIPTOR, 0x0c)) << 8;
+        position[1] = (bottom - g_race_render_target_descriptor->height) << 8;
         ft_render_draw_software_resource(g_app_shutdown_renderer_handles[2], position, 0);
-        position[0] = (right - FT_FRAME_LONG(FT_FRAME_MARKER_DESCRIPTOR, 8)) << 8;
-        position[1] = (bottom - FT_FRAME_LONG(FT_FRAME_MARKER_DESCRIPTOR, 0x0c)) << 8;
+        position[0] = (right - g_race_render_target_descriptor->width) << 8;
+        position[1] = (bottom - g_race_render_target_descriptor->height) << 8;
         ft_render_draw_software_resource(g_app_shutdown_renderer_handles[3], position, 0);
     }
     if (g_app_simulation_threshold_reached == 1) {

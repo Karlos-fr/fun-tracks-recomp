@@ -88,7 +88,6 @@ extern FtAddress32 g_render_active_color_lookup_table;
 #define FT_BLUE_LIGHT_FONT_HANDLE g_app_system_font_handles[3]
 #define FT_FRAME_WIDTH ((int32_t)g_frame_width)
 #define FT_FRAME_HEIGHT ((int32_t)g_frame_height)
-#define FT_LEVEL_DESCRIPTOR g_race_render_target_descriptor
 #define FT_RACE_LARGE_WORK_BUFFER g_race_large_work_buffer
 #define FT_FRAME_BUFFER g_frame_buffer
 #define FT_RENDERER_STATE g_race_color_blend_table
@@ -146,18 +145,18 @@ void ft_app_draw_track_loading_screen(void)
     locals[1] = 0;
     ft_render_draw_software_resource(FT_TRACK_LOADING_RESOURCE_A, &locals[0], 0);
 
-    width = FT_FRAME_WIDTH - FT_INT_AT(FT_LEVEL_DESCRIPTOR + 8);
+    width = FT_FRAME_WIDTH - g_race_render_target_descriptor->width;
     locals[0] = width << 8;
     locals[1] = 0;
     ft_render_draw_software_resource(FT_TRACK_LOADING_RESOURCE_B, &locals[0], 0);
 
     locals[0] = 0;
-    height = FT_FRAME_HEIGHT - FT_INT_AT(FT_LEVEL_DESCRIPTOR + 12);
+    height = FT_FRAME_HEIGHT - g_race_render_target_descriptor->height;
     locals[1] = height << 8;
     ft_render_draw_software_resource(FT_TRACK_LOADING_RESOURCE_C, &locals[0], 0);
 
-    locals[0] = (FT_FRAME_WIDTH - FT_INT_AT(FT_LEVEL_DESCRIPTOR + 8)) << 8;
-    locals[1] = (FT_FRAME_HEIGHT - FT_INT_AT(FT_LEVEL_DESCRIPTOR + 12)) << 8;
+    locals[0] = (FT_FRAME_WIDTH - g_race_render_target_descriptor->width) << 8;
+    locals[1] = (FT_FRAME_HEIGHT - g_race_render_target_descriptor->height) << 8;
     ft_render_draw_software_resource(FT_TRACK_LOADING_RESOURCE_D, &locals[0], 0);
 
     for (index = 0; index < 480000; ++index) {
