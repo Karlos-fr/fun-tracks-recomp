@@ -1,3 +1,8 @@
+/**
+ * @file race_session.h
+ * @brief Session de course : préparation et libération, horloge, commandes, classement, fantômes
+ * et réglages de la course.
+ */
 #ifndef FUNTRACKS_RACE_SESSION_H
 #define FUNTRACKS_RACE_SESSION_H
 
@@ -42,14 +47,23 @@
 #include "game/audio/audio.h"
 #include "game/settings/settings_file.h"
 
+/** Charge le fantôme du circuit quand il est demandé : recopie ses images
+ *  enregistrées, puis prépare les maillages de la caisse et des quatre roues. */
 void ft_app_load_ghost_car_recording(void);
+/** Recharge la palette et efface l'image au retour en course. */
 void ft_app_reload_session_resources(void);
+/** Libère les ressources du moteur de rendu tenues par la course. */
 void ft_app_release_renderer_session_resources(void);
 
 
 
+/** Images de course depuis le départ. */
 extern int32_t g_race_frame_counter;
+/** Départ de la course : 0 compte à rebours, 1 départ reçu d'un autre joueur
+ *  (événement réseau 10), 2 course lancée. */
 extern int32_t g_race_timing_state;
+/** 1 quand une touche a déjà répondu à l'écran de fin en cours (une
+ *  seule réponse par écran). */
 extern int32_t g_app_simulation_threshold_reached;
 #include "platform/engine/joystick_devices.h"
 extern int sprintf(char *destination, const char *format, ...);
@@ -59,13 +73,15 @@ extern int sprintf(char *buffer, const char *format, ...);
  *  d'origine : le code les adresse depuis 32 octets avant chaque maillage, donc avant le début du
  *  tableau pour le premier. */
 extern unsigned char g_race_ghost_wheel_meshes[8328];
+/** Met à jour les réglages et meilleurs temps et les écrit dans fun_win.btz. */
 extern void ft_app_save_fun_win_btz_state(void);
+/** Palette envoyée au pilote graphique (256 couleurs de trois octets). */
 extern unsigned char g_graphics_backend_config_block[768];
 /** Image source suivie par la session de course (libérée avec elle). */
 extern uint8_t *g_race_source_picture_buffer;
 
 
-/* Session control, persistence and simulation views. */
+/* Contrôle de la session, enregistrement et vues de la simulation. */
 enum FtRaceSessionConstant {
     FT_TRACK_RECORD_STRIDE = 0x78,
     FT_CAR_TRACK_RECORD_OFFSET = 0x3A4,
@@ -80,19 +96,26 @@ enum FtRaceSessionConstant {
 
 
 
+/** Ressources du moteur de rendu créées au démarrage, libérées à l'arrêt. */
 extern FtSoftwareRendererResourceHandle *g_app_shutdown_renderer_handles[4];
 
+/** Ressource de rendu supplémentaire créée au démarrage, libérée à
+ *  l'arrêt. */
 extern FtSoftwareRendererResourceHandle *g_app_additional_shutdown_renderer_handle;
 
 
 
+/** Horloge de l'image précédente, en unités de jeu (millisecondes × 0,036). */
 extern double g_app_previous_scaled_frame_clock;
 
 
 
+/** Temps écoulé depuis l'image précédente, en unités de jeu (millisecondes × 0,036). */
 extern double ft_app_compute_frame_delta(void);
 
 
+/** Avance le temps de course des voitures qui courent encore (moins de
+ *  trois tours, ou mode 3). */
 extern void ft_app_update_eligible_car_race_times(void);
 
 
@@ -128,6 +151,7 @@ extern void ft_app_update_eligible_car_race_times(void);
 
 
 
+/** Recalcule le classement des participants. */
 extern void ft_app_update_race_participant_rankings(void);
 
 
@@ -166,6 +190,7 @@ extern int _ftol(void);
 
 
 
+/** Son et particules d'une voiture qui revient en piste. */
 extern void ft_app_emit_car_recovery_sound_and_particles(int32_t car_index);
 
 
@@ -188,6 +213,7 @@ extern void ft_app_handle_race_elimination(void);
 
 
 
+/** Enregistre une image du fantôme de la voiture du joueur. */
 extern void ft_app_record_active_car_ghost_frame(void);
 
 
@@ -198,18 +224,29 @@ extern void ft_app_record_active_car_ghost_frame(void);
 
 
 
-extern int32_t ft_app_add_timed_message(const char *text, int32_t lifetime, int32_t display_parameter, int32_t target_index);
 
+/** Arrête le cœur du jeu : CD audio, manettes, fond des menus, ressources et
+ *  arène mémoire. */
 void ft_app_shutdown_game_core(void);
+/** Avance l'horloge du départ (lance la course au bout du compte à rebours
+ *  ou au signal réseau), le compteur d'images et les temps des voitures. */
 void ft_app_update_frame_and_race_timers(void);
+/** Applique les commandes du participant actif (clavier, manette ou
+ *  réseau) hors pause. */
 void ft_app_update_active_participant_controls(void);
+/** Traite les touches de la course : pause, questions, écrans de fin,
+ *  captures d'écran et changement de vue. */
 void ft_app_process_race_frame_input_and_state(void);
+/** Lit les touches de conduite de la voiture du joueur. */
 void ft_app_process_active_car_keyboard_controls(void);
+/** Enregistre le fantôme du meilleur tour dans son fichier du dossier GHOSTS. */
 void ft_app_save_ghost_car_recording(void);
+/** Avance la physique de toutes les voitures du temps delta (unités de jeu), par
+ *  demi-pas. */
 void ft_app_update_race_cars(double delta);
 
 
-/* Deferred in the canonical C to preserve the existing compiler context. */
+/** Temps de simulation en attente d'un demi-pas des voitures. */
 extern double g_race_car_update_accumulator;
 /** Recomp (étape 8.3) : polices des cases 17 à 28 de g_race_resource_handles. */
 extern FtRaceFontHandles g_race_font_handles;
@@ -234,25 +271,23 @@ extern int32_t g_race_split_view_width;
 /** Copie de la course : relue depuis fun_win.btz au départ de chaque course. Origine : 0x005C2170. */
 extern FtSettings g_settings_race;
 
-#endif
 
-#if !defined(FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS) && !defined(FUNTRACKS_RACE_SESSION_TRACKING_H)
-#define FUNTRACKS_RACE_SESSION_TRACKING_H
 
-/* Raw words preserve the original MOV copies, including NaN payloads. */
+/* Copie brute d'un double (garde aussi les NaN tels quels). */
 typedef union FtRaceRankingDoubleWords {
     double value;
     struct FtRaceDoubleWordPair { uint32_t low; uint32_t high; } words;
 } FtRaceRankingDoubleWords;
 
 typedef struct FtRaceRankingLocalFramePartial {
-    int32_t key_stack[8];        /* final esp +0x24 */
-    int32_t index_stack[8];      /* final esp +0x44 */
-    FtRaceRankingDoubleWords group_value_stack[8];    /* final esp +0x64 */
+    int32_t key_stack[8];
+    int32_t index_stack[8];
+    FtRaceRankingDoubleWords group_value_stack[8];
 } FtRaceRankingLocalFramePartial;
 
 
-/* Phase 4: participant speed rules, ranking and ghost recording. */
+/** Règles de vitesse propres à certains circuits (zones où le
+ *  participant actif doit ralentir). */
 void ft_app_update_participant_speed_range_flags(void);
 
 #endif

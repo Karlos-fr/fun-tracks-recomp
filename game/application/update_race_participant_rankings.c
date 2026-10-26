@@ -1,4 +1,3 @@
-#define FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS
 /* ft_app_update_race_participant_rankings and ft_app_update_eligible_car_race_times
  * (0x00440DB0-0x00441285). Separate original file: format_race_time lies
  * before it and timed_messages after it. The routines without constants after
@@ -26,8 +25,6 @@
  *  lue par aucun code. */
 int32_t g_race_unread_ghost_comparison;
 
-/* Tracking declarations are read here so the 21 existing bodies keep their context. */
-#undef FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS
 #include "game/application/race_session.h"
 #define FT_CAR_STATE_AT(index_) \
     ((FtSimCar *)(void *) \

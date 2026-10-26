@@ -8,6 +8,7 @@
  * suivent restent ici : rien ne dit où le fichier finit avant
  * ft_app_update_insert_cd_loading_screen (0x00418270), dont la réserve répète 0,45 et 0,5.
  */
+#include "game/application/timed_messages.h"
 #include "game/application/game_lifecycle_graphics.h"
 #include "game/application/race_presentation.h"
 #include "game/application/race_participant.h"

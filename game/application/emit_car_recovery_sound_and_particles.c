@@ -1,4 +1,3 @@
-#define FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS
 /* ft_app_emit_car_recovery_sound_and_particles (0x00423AA0). Original file: pool
  * 0x00479B30-0x00479B9F; car_simulation_runtime follows (0x00423EA0).
  */
@@ -129,6 +128,4 @@ cleanup:
 #undef CURRENT_CAR
 
 
-/* Tracking declarations are read here so the 21 existing bodies keep their context. */
-#undef FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS
 #include "game/application/race_session.h"

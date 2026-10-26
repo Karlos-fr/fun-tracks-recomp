@@ -1,4 +1,3 @@
-#define FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS
 /* ft_app_update_participant_speed_range_flags (0x00434580). Separate original file: it
  * lies between two dynamic world files (0x00434380 and 0x00434840, which
  * repeat 120); no constant.
@@ -14,8 +13,6 @@
 #include "game/simulation/participant_speed_range_flags.h"
 #define FT_CAR_STATE ((FtSimCar *)(uintptr_t)FT_CAR_STATE_BASE)
 
-/* Tracking declarations are read here so the 21 existing bodies keep their context. */
-#undef FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS
 #include "game/application/race_session.h"
 #define FT_SPEED_RULE_MODE g_race_speed_range_rule_mode
 #define FT_PARTICIPANT_0_RANGE_FLAG g_sim_participant0_speed_range_flag

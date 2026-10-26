@@ -3,6 +3,7 @@
  * no constant.
  */
 #include "game/application/timed_messages.h"
+#include "game/application/race_presentation.h"
 #include "game/application/race_participant.h"
 #include "game/application/race_session_loading.h"
 #include "game/application/system_graphics_loading.h"

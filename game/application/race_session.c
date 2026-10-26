@@ -1,11 +1,12 @@
-/* Race-session setup, resources and frame clock (0x0041F390-0x00420CF6).
- * Original file of ft_app_load_ghost_car_recording and ft_app_compute_frame_delta: no value
- * repeated between their pools (0x004799B0-0x004799F7);
- * ft_app_update_frame_and_race_timers repeats 0.036 (0x004799B8 here, 0x00479A00 there).
- * The declarations of all the former race session files stay in
- * race_session.h.
+/**
+ * @file race_session.c
+ * @brief Session de course : préparation, ressources et horloge des images (0x0041F390-0x00420CF6).
+ *
+ * Fichier d'origine de ft_app_load_ghost_car_recording et ft_app_compute_frame_delta : aucune
+ * valeur ne se répète entre leurs réserves (0x004799B0-0x004799F7) ;
+ * ft_app_update_frame_and_race_timers répète 0,036 (0x004799B8 ici, 0x00479A00 là). race_session.h
+ * garde les déclarations de tous les anciens fichiers de la session de course.
  */
-#define FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS
 #include "game/race/ghost_file.h"
 #include "game/application/race_session.h"
 #include "render/software/sprite_descriptor.h"
@@ -33,9 +34,6 @@
 
 #define FT_RESOURCE_DESCRIPTOR (*(int32_t * *)&g_race_panel_layout)
 
-/* Load ghost recordings and prepare their playback meshes and transforms.
- * Reconstructed grouping; original object boundary remains unproven.
- */
 
 /* Première voiture : la voiture du joueur, dont le fantôme reprend la pose de départ. */
 #define FT_GHOST_FIRST_CAR ((FtSimCar *)(uintptr_t)g_car_state_base)
@@ -46,18 +44,15 @@
 #define FT_GHOST_TRANSFORM_BYTES 160
 #define FT_GHOST_FILE_TIME_FALLBACK 3000000
 #define FT_GHOST_BODY_RESOURCE_LIMIT 2000
-/* The wheel meshes (2080 bytes each) start 8 bytes into 0x00525E98. The
- * original addresses them from 32 bytes before a mesh: +40 is its vertex
- * data, +44 its polygon data. */
+/* Les maillages des roues (2 080 octets chacun) commencent 8 octets après le début de leur
+ * réserve. L'original les adresse depuis 32 octets avant le maillage : +40 pour ses sommets,
+ * +44 pour ses faces. */
 #define FT_GHOST_WHEEL_MESH_STORAGE_BASE (g_race_ghost_wheel_meshes - 24)
 #define FT_GHOST_WHEEL_MESH_BOUNDS_BASE (g_race_ghost_wheel_meshes + 8)
 #define FT_GHOST_WHEEL_MESH_COPY_BASE (g_race_ghost_wheel_meshes + 8)
-/* The body mesh copy is addressed the same way, from 32 bytes before it. */
+/* La copie du maillage de la caisse s'adresse de la même façon, 32 octets avant. */
 #define FT_GHOST_BODY_MESH_STORAGE_BASE ((unsigned char *)g_ghost_body_mesh_vertex_count - 32)
 
-/* The inline copy has its own index lifetime: MSVC 4.2 then uses the
- * original source/destination registers in the wheel loop. This boundary is
- * measured codegen context, not evidence of an original helper. */
 static __inline void copy_ghost_mesh_values(int32_t *mesh, int32_t *destination)
 {
     int index = 0;
@@ -70,19 +65,8 @@ static __inline void copy_ghost_mesh_values(int32_t *mesh, int32_t *destination)
 }
 
 /* Origine : 0x00420230 LoadGhostCarRecording. */
-/*
- * Loads a ghost recording when race playback is enabled, copies the saved frame
- * stream into the ghost frame buffer, then prepares the body and four wheel
- * meshes and spatial object transforms.
- *
- * Parameters: none.
- * Returns: nothing.
- */
 void ft_app_load_ghost_car_recording(void)
 {
-    /* MSVC 4.2: keep this declaration order. Moving track_index below the
-     * polygon locals restores CMP EDI,ECX; the cursor order restores the
-     * original body-copy source/destination registers. */
     /* Local order and independent wheel-offset advances retain closer MSVC codegen. */
     char local_frame[52];
     FtGhostFileHeader ghost_header;
@@ -199,8 +183,6 @@ void ft_app_load_ghost_car_recording(void)
         polygon_index = 0;
         if (*(int32_t *)(void *)(body_mesh + 4) > 0) {
             body_source_offset = 0;
-            /* Reuse the later wheel ordinal for this body byte offset;
-             * separate lifetimes restore the destination register. */
             polygon_position = 0;
             do {
                 body_source_offset += 44;
@@ -261,7 +243,7 @@ void ft_app_load_ghost_car_recording(void)
             if (*(int32_t *)(void *)body_mesh > 0) {
                 ghost_body_cursor = (int32_t *)(void *)(FT_GHOST_WHEEL_MESH_STORAGE_BASE +
                     frame_offset + 40);
-                /* The original captures both wheel offsets before any vertex write. */
+                /* L'original lit les deux décalages de roue avant d'écrire un sommet. */
                 wheel_x_offset = g_race_wheel_offsets_x[track_index + g_ghost_playback_car_index * 4];
                 wheel_z_offset = g_race_wheel_offsets_z[track_index + g_ghost_playback_car_index * 4];
                 do {
@@ -404,12 +386,6 @@ void ft_app_reload_session_resources(void)
 }
 
 /* Origine : 0x00420980 ReleaseRendererSessionResourcesByOffset420980. */
-/*
- * Unregisters the renderer resources held by the race/session resource tables.
- *
- * Parameters: none.
- * Returns: nothing.
- */
 void ft_app_release_renderer_session_resources(void)
 {
     FtSoftwareRendererResourceHandle **cursor;
@@ -638,8 +614,6 @@ double ft_app_compute_frame_delta(void)
 #undef FT_RACE_ELAPSED_SECONDS
 #undef FT_PREVIOUS_SCALED_FRAME_CLOCK
 
-/* Definitions retained from the merged owners. Each initialized contribution
- * is compared separately; this does not prove original object placement. */
 
 
 /* Origine : 0x0054F948 g_FtObservedAbsoluteData_0054F948. */
@@ -713,6 +687,3 @@ FtRaceFontHandles g_race_font_handles;
 FtSettings g_settings_race;
 
 
-/* Tracking declarations are read here so the 21 existing bodies keep their context. */
-#undef FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS
-#include "game/application/race_session.h"

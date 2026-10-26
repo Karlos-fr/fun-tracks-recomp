@@ -1,4 +1,3 @@
-#define FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS
 /* Race frame input, keyboard controls and saves (0x00420EA0-0x0042267B).
  * Original file of ft_app_process_race_frame_input_and_state,
  * ft_app_process_active_car_keyboard_controls and ft_app_save_ghost_car_recording: no value
@@ -854,6 +853,4 @@ void ft_app_save_fun_win_btz_state(void)
 #undef FT_GRAPHICS_MODE_SELECTION
 
 
-/* Tracking declarations are read here so the 21 existing bodies keep their context. */
-#undef FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS
 #include "game/application/race_session.h"

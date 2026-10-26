@@ -1,4 +1,3 @@
-#define FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS
 /* ft_app_update_frame_and_race_timers (0x00420D00-0x00420E90). Original file: pool
  * 0x004799F8-0x00479A1F; ft_app_process_race_frame_input_and_state repeats -1 (0x004799F8
  * here, 0x00479A20 there). The routines without constants after it stay with
@@ -120,6 +119,4 @@ double g_app_simulation_frame_delta;
 /* Origine : 0x005285C0 g_FtActiveRaceParticipantIndex. */
 int32_t g_app_active_race_participant_index;
 
-/* Tracking declarations are read here so the 21 existing bodies keep their context. */
-#undef FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS
 #include "game/application/race_session.h"

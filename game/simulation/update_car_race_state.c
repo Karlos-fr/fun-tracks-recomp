@@ -8,6 +8,7 @@
  * No duplicated constant between ft_sim_update_car_race_state and ft_sim_rebuild_car_mesh: kept together.
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
+#include "game/application/timed_messages.h"
 #include "game/simulation/car_collision_spatial_kernel.h"
 #include "game/simulation/update_car_race_state.h"
 #include "game/data/global_data_links.h"

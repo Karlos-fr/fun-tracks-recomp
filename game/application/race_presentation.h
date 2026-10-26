@@ -7,6 +7,7 @@
 #define FUNTRACKS_RACE_PRESENTATION_H
 
 #include "game/base_types.h"
+#include "game/application/timed_messages.h"
 #include <math.h>
 #include <stdio.h>
 #include "game/world/world.h"
@@ -193,17 +194,6 @@ char *ft_app_format_race_time(double elapsed_seconds);
 /** Tableau de bord de la voiture car_index (aiguilles, vitesse)
  *  et secousses de sa vue ; le second paramètre est ignoré. */
 void ft_app_update_race_hud_and_car_viewport_effects(int32_t car_index, void *unused_context);
-/** Affiche un message pendant lifetime images (cinq places au plus). Rend la place
- *  prise, ou -1 si toutes sont occupées. */
-int32_t ft_app_add_timed_message(
-    const char *text,
-    int32_t lifetime,
-    int32_t display_parameter,
-    int32_t target_index);
-/** Vieillit les messages affichés et libère ceux qui ont expiré. */
-void ft_app_update_timed_message_slot_lifetimes(void);
-/** Dessine les messages affichés. */
-void ft_app_render_timed_messages(void);
 
 
 /* Championship threshold table at 0x005A2070, [tier][slot]; the two tiers

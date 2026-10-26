@@ -2,6 +2,7 @@
  * ft_app_format_race_time repeats 100 (0x0047A8F8 here, 0x0047A958 there), the code
  * before it belongs to car_simulation_runtime (0x0043EF10).
  */
+#include "game/application/timed_messages.h"
 #include "game/application/render_race_hud_status.h"
 #include "game/data/global_data_links.h"
 #include "game/settings/game_settings.h"

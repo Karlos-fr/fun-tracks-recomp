@@ -1,4 +1,3 @@
-#define FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS
 /* ft_app_update_race_cars (0x00422680). Original file: pool 0x00479A50-0x00479B17;
  * ft_app_emit_car_recovery_sound_and_particles repeats 5 (0x00479AE0 here, 0x00479B58
  * there), and ft_app_handle_race_elimination, which repeats its unreferenced 0.0 and

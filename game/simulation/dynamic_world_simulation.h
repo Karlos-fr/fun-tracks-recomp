@@ -1,6 +1,7 @@
 #ifndef FUNTRACKS_DYNAMIC_WORLD_SIMULATION_H
 #define FUNTRACKS_DYNAMIC_WORLD_SIMULATION_H
 #include "game/simulation/world_object_records.h"
+#include "game/application/timed_messages.h"
 #include "game/simulation/dynamic_world_object.h"
 #include "game/simulation/emit_car_dynamic_particle_effects.h"
 #include "game/renderer/race_render_runtime.h"
@@ -350,7 +351,6 @@ enum FtSimDynamicWorldUpdateConstants {
 extern void ft_app_apply_nested_allocation_record_frame_deltas(void);
 
 
-extern void ft_app_update_timed_message_slot_lifetimes(void);
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_OBJECTS \
     (&g_dynamic_world_objects[0])
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_OBJECTS_END \

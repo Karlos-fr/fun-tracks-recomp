@@ -50,15 +50,9 @@ typedef struct FtCarMeshBufferPartial { int32_t vertex_count_00; int32_t polygon
 /** Images à attendre avant de pouvoir rejouer le son de bosse (15 après chaque son). */
 extern int32_t g_sim_bump_sound_cooldown;
 
-extern int abs(int value);
-extern int sprintf(char *destination, const char *format, ...);
-extern int32_t ft_app_add_timed_message(
-    const char *text,
-    int32_t lifetime,
-    int32_t display_parameter,
-    int32_t target_index);
-
+#include <stdio.h>
 #include <stdlib.h>
+#include "game/application/timed_messages.h"
 
 /* Partial views used by impact effects and mesh rebuilding. */
 

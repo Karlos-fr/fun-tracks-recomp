@@ -1,10 +1,10 @@
-#define FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS
 /* ft_app_handle_race_elimination (0x00423620). Original file: pool
  * 0x00479B18-0x00479B2F (0.0, 1024, 1.0). Its 0.0 and 1.0 (unreferenced: the
  * weather_values[0] test and store) are second copies of those of ft_app_update_race_cars
  * (0x00479AD0, 0x00479A60): MSVC 4.2 keeps one copy of a constant per file,
  * so the two routines were separate files.
  */
+#include "game/application/timed_messages.h"
 #include "game/application/handle_race_elimination.h"
 #include "game/application/race_participant.h"
 #include "game/data/global_data_links.h"
@@ -170,6 +170,4 @@ void ft_app_handle_race_elimination(void)
 
 
 
-/* Tracking declarations are read here so the 21 existing bodies keep their context. */
-#undef FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS
 #include "game/application/race_session.h"
