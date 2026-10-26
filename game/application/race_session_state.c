@@ -23,19 +23,11 @@
 #include "game/ui/confirmation_prompt_overlay.h"
 #include "game/ui/pause_menu_overlay.h"
 
-/* Macros shared with the file this one was split from. */
+/* Macros communes avec le fichier d'où celui-ci est tiré. */
 #define FT_LEVEL_MESH_DATA g_level_mesh_data
 #define FT_PLACEMENT_MESH_RECORD_TABLE g_sim_level_placements
 
 /* Origine : 0x0041FE50 InitializeRaceSessionState. */
-/*
- * Clears race-session state, allocates the ghost frame buffer for ghost mode,
- * initializes per-participant counters, and publishes two result flags derived
- * from the current race participant configuration.
- *
- * Parameters: none.
- * Returns: nothing.
- */
 void ft_app_initialize_race_session_state(void)
 {
     int32_t zero;
@@ -53,7 +45,6 @@ void ft_app_initialize_race_session_state(void)
     g_app_simulation_threshold_reached = 0;
     g_dynamic_world_object_distance_gate_value = -1.0;
 
-    /* This cursor view keeps the track read after both range stores in MSVC 4.2. */
     clear_cursor = (int32_t *)&g_race_finish_banner_timers[0];
     clear_cursor[0] = missing_value;
     clear_cursor[1] = missing_value;
@@ -144,8 +135,6 @@ void ft_app_initialize_race_session_state(void)
         limit_cursor[9] = 100;
     } while (limit_cursor < ((int32_t *)(void *)(g_race_hud_slot_timers + 40)));
 
-    /* Form the field addresses before converting them to pointers: MSVC 4.2
-     * then reloads the participant base for the second record, as in the ASM. */
     if (*(int32_t *)(((uint8_t *)g_race_participant_base) + 8) == 1 ||
         *(int32_t *)(((uint8_t *)g_race_participant_base) + 8) == 3) {
         if (*(int32_t *)(((uint8_t *)g_race_participant_base) + 84) == 1 ||
@@ -210,8 +199,6 @@ void ft_app_initialize_800x405_byte_band_lookup(void)
         end = row + 400;
         while (column < end) {
             if (column >= 0 && column < 800) {
-                /* Form the column address first: MSVC 4.2 then adds the row
-                 * offset with the original ADD and SIB register choices. */
                 lookup = (uint8_t *)(FT_BYTE_BAND_LOOKUP_BASE + column);
                 lookup[row_offset] = 5;
             }

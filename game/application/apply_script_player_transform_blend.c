@@ -102,7 +102,7 @@ int32_t ft_app_apply_car_pair_contact_impulse(
     second_correction *= 2.0;
     mass_sum = second_record->mass + first_record->mass;
     restitution = 1.0 + radius_product;
-    /* FCHS applies to the weighted impulse before restitution is multiplied. */
+    /* Le changement de signe porte sur l'impulsion pondérée, avant la restitution. */
     first_step = (second_record->mass / mass_sum * impulse * -restitution) /
         ((blend_sin * first_sin + first_cos * blend_cos) * first_distance * first_correction +
             1.0);

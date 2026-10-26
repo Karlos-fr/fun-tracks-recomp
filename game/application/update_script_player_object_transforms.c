@@ -254,9 +254,7 @@ int32_t ft_app_resolve_car_pair_contact(
                 end_relative_x * second_segment_z);
             if (second_gate == first_gate) goto advance_second_pair;
 
-            /* Intersection point of the two segments, with the segment
-             * differences written out as in the textbook formula: MSVC 4.2
-             * then copies them into its own temporaries like the original. */
+            /* Point d'intersection des deux segments (formule usuelle). */
             product_a = (second_z0 - second_z1) * (first_x0 - first_x1);
             product_b = (first_z0 - first_z1) * (second_x0 - second_x1);
             denominator = product_a - product_b;
@@ -292,7 +290,7 @@ advance_second_pair:
     average_x = contact_x / (double)contact_count;
     average_z = contact_z / (double)contact_count;
 
-    /* Original writes pair indices only when the strict maximum increases. */
+    /* L'original n'écrit les indices de la paire que si le maximum augmente strictement. */
     far_distance = 0.0;
     for (outer = 0; outer <= contact_count - 2; outer++) {
         for (inner = outer; inner <= contact_count - 1; inner++) {
@@ -318,7 +316,7 @@ advance_second_pair:
         FT_CAR_PAIR_CONTACT_X(far_a) - FT_CAR_PAIR_CONTACT_X(far_b));
 store_contact:
 
-    /* +452 and +460 are high words of these two doubles. */
+    /* +452 et +460 sont les mots hauts de ces deux doubles. */
     first_record->contact_x = average_x;
     first_record->contact_z = average_z;
     second_record->contact_x = average_x;

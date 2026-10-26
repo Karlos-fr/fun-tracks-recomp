@@ -230,7 +230,6 @@ void ft_app_process_race_frame_input_and_state(void)
                 }
             } else if (g_race_results_screen_step == 3 && g_race_game_mode == 0) {
                 car = (FtSimCar *)(uintptr_t)g_car_state_base;
-                /* The mode guard is followed by a fresh car-base read in the ASM. */
                 if (car->finish_position < 4 ||
                         (g_race_is_two_players == 1 &&
                          ((FtSimCar *)
@@ -452,8 +451,6 @@ void ft_app_process_race_frame_input_and_state(void)
                     g_app_pending_multiplayer_event_code = 0x65;
                     g_app_host_restart_notification_age = 1;
                 }
-                /* Keep the shared input flag after the mode-specific stores:
-                 * MSVC 4.2 otherwise shares their constant with ESI. */
                 handled = 1;
             } else if (g_ui_confirmation_prompt_mode == 2) {
                 g_game_mode7_output_flag = 1;
@@ -524,9 +521,6 @@ void ft_app_process_race_frame_input_and_state(void)
  */
 void ft_app_process_active_car_keyboard_controls(void)
 {
-    /* The original callees consume a byte key and return the sign in ST(0).
-     * Keep these declarations local: the shared header still has the wider
-     * keyboard view. Unnamed parameters preserve the exact CU neighbors. */
     FtSimCar *car;
     int32_t *centering_value;
     int32_t right_value;
@@ -552,7 +546,6 @@ void ft_app_process_active_car_keyboard_controls(void)
             car = FT_ACTIVE_CAR21BC0;
             heading_index = car->track_segment;
             if (heading_index >= 0) {
-                /* Form the triplet first to preserve the original table/index registers. */
                 heading_index = heading_index + heading_index * 2;
                 car->keyboard_steering_target_rad = *(double *)(void *)(FT_HEADING_TABLE21BC0 + heading_index * 8 + 4) - 1.5707963267949;
             } else {
@@ -667,13 +660,6 @@ void ft_app_process_active_car_keyboard_controls(void)
 #define FT_SAVE_FRAME_INDEX (*(int32_t *)&g_ghost_frame_cursor)
 
 /* Origine : 0x004222B0 SaveGhostCarRecording. */
-/*
- * Saves the active ghost recording buffer to a GST file when the race state is
- * eligible, then updates campaign score helper arrays before saving fun_win.btz.
- *
- * Parameters: none.
- * Returns: nothing.
- */
 void ft_app_save_ghost_car_recording(void)
 {
     /* Captures before local advances preserve the measured copy scheduling. */
@@ -749,9 +735,6 @@ void ft_app_save_ghost_car_recording(void)
             if (remaining > 0) {
                 participant = (unsigned char *)FT_PRIMARY_CAR_STATE + 0x3A0;
                 score_cursor = FT_TRACK_SCORE_BASE;
-                /* This countdown starts after the cursors. Together with the
-                 * compound score update, MSVC 4.2 keeps the original EAX
-                 * capture and ECX loop counter without reloading the global. */
                 cursor = remaining;
                 do {
                     car_state = *(int32_t *)participant;
@@ -763,8 +746,6 @@ void ft_app_save_ghost_car_recording(void)
             }
             active_count = FT_ACTIVE_CAR_COUNT_FOR_GHOST;
             if (active_count > 0) {
-                /* The file buffer is released above; reuse its finished
-                 * pointer for this independent car-state traversal. */
                 recording = (unsigned char *)FT_PRIMARY_CAR_STATE + 0x3A0;
                 score_cursor = FT_RESULT_POSITION_BASE;
                 active_count = FT_ACTIVE_CAR_COUNT_FOR_GHOST;
@@ -806,14 +787,6 @@ void ft_app_save_ghost_car_recording(void)
 #define FT_GRAPHICS_MODE_SELECTION g_graphics_mode_selection
 
 /* Origine : 0x004225D0 SaveFunWinBtzState. */
-/*
- * Shuffles the saved fun_win.btz participant table when the current race state
- * requires it, records the current persisted state fields, then writes the
- * 1431-byte fun_win.btz buffer.
- *
- * Parameters: none.
- * Returns: nothing.
- */
 void ft_app_save_fun_win_btz_state(void)
 {
     int first_value;

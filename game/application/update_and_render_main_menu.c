@@ -46,19 +46,7 @@
 
 
 
-/*
- * Processes runtime input for the main menu and related menu states.
- *
- * Probable original compilation unit: 0x004095F0-0x00409ED0
- * Compiler profile: MSVC 4.2 /O2
- */
 
-/* Storage owners referenced by address (no original number left in code).
- * MSVC 4.2 allocates registers from the count of names declared before a
- * routine: each new name here is balanced by a removed unused one or by a
- * parameter of FtRaceResultsCompilationContext (see the unit manifest). */
-/* This declaration order restores the menu-gate loads and the secondary-list
- * owner reload under MSVC 4.2 /O2 /G5; all neighboring bodies stay unchanged. */
 
 
 
@@ -660,12 +648,6 @@ int32_t ft_app_draw_software_resource_at_pixel_position_with_transform(
 #undef g_menu_snapshot_player_mode
 #undef g_app_system_font_handles
 
-/*
- * Draws the five race result rows into the software framebuffer.
- *
- * Probable original compilation unit: 0x0040C0B0-0x0040C3E3
- * Compiler profile: MSVC 4.2 /O2 /G5
- */
 #include "game/base_types.h"
 
 extern void (__cdecl *g_menu_default_transition_callbacks[5])(int32_t unused, unsigned char code);

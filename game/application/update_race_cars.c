@@ -34,13 +34,6 @@
 #define FT_D(ptr, off) (*(double *)(void *)((ptr) + (off)))
 
 /* Origine : 0x00422680 UpdateRaceCars. */
-/*
- * Updates all race cars while the fixed-step accumulator is above threshold.
- *
- * Parameters:
- *   delta: frame delta to accumulate.
- * Returns: nothing.
- */
 void ft_app_update_race_cars(double delta)
 {
     /* Local order and adjacent read-only captures retain closer MSVC scheduling. */
@@ -70,7 +63,7 @@ void ft_app_update_race_cars(double delta)
     g_race_car_update_accumulator = delta;
     while (g_race_car_update_accumulator > 0.5) {
         car_index = 0;
-        /* The offsets become live only after the positive-count guard. */
+        /* Les décalages ne servent qu'après le test du nombre positif. */
         if (g_sim_active_car_count > 0) {
             car_offset = 0;
             participant_offset = 0;
@@ -170,8 +163,6 @@ void ft_app_update_race_cars(double delta)
         participant_offset = 0;
         while (car_index < g_sim_active_car_count - 1) {
             other_index = car_index + 1;
-            /* Derive the three inner cursors from the accepted ordinal;
-             * this keeps their spills inside the original 36-byte frame. */
             if (g_sim_active_car_count > other_index) {
                 other_body_offset = other_index * FT_BODY_STRIDE;
                 other_participant_offset = other_index * FT_PARTICIPANT_STRIDE;
@@ -179,8 +170,6 @@ void ft_app_update_race_cars(double delta)
                 do {
                     car = FT_CAR_BASE;
                     if (fabs(FT_D(car, car_offset) - FT_D(car, other_car_offset)) < 200.0) {
-                        /* Original reload after the X gate: do not retain the
-                         * first base or its X separation across this read. */
                         other_car = FT_CAR_BASE + other_car_offset;
                         car = (unsigned char *)(uintptr_t)g_car_state_base + car_offset;
                         collision_scale = fabs(FT_D(car, 0x10) - FT_D(other_car, 0x10));

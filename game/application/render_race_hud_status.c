@@ -36,14 +36,14 @@
  */
 
 
-/* Local views of the original owner blocks; no data is defined here. */
+/* Vues locales des données d'origine ; aucune donnée n'est définie ici. */
 #define FT_HUD_FT_WORDS(block) ((int32_t *)(void *)(block))
 #define FT_HUD_g_FtRaceMode g_race_network_mode
 #define FT_HUD_g_FtRaceViewSelection g_race_game_mode
 #define FT_HUD_g_FtRaceParticipantCount g_sim_active_car_count
 #define FT_HUD_g_FtHudSequenceState g_race_hud_sequence_state
 #define FT_HUD_g_FtHudSpriteAlpha g_race_sprite_transform.scale_00
-/* The sprite rotation is the float after the scale (0x563D74). */
+/* La rotation du sprite est le float qui suit l'échelle (0x563D74). */
 #define FT_HUD_g_FtHudSpriteRotation g_race_sprite_transform.angle_04
 #define FT_HUD_g_FtCurrentLapOrPosition g_sim_remaining_participant_count
 #define FT_HUD_g_FtRaceEliminationSlots ((int32_t *)&g_race_finish_banner_timers[0])
@@ -135,7 +135,6 @@ void ft_app_render_race_hud_status(int32_t car_index, void *effect_context)
 
     body_offset = car_index * FT_HUD_FT_RACE_BODY_STRIDE;
     body = FT_HUD_FT_BODY_BASE + body_offset;
-    /* MSVC 4.2 emits the original integer test on the double bits. */
     if ((FT_HUD_FT_D(body, 0x38) != 0.0) &&
             g_game_paused != 1) {
         if (ft_math_draw_random_unit() >= 0.5) {
@@ -325,7 +324,7 @@ void ft_app_render_race_hud_status(int32_t car_index, void *effect_context)
         ft_render_draw_software_resource(g_race_resource_handles[15],position,0);
     } else if (FT_HUD_FT_L(car,0x53c)==0 && FT_HUD_FT_D(car,0x534)>=100.0) {
         if (g_game_paused==0 || g_race_network_mode!=2) {
-            /* Blink counter addressed from the car base each time (no car temp). */
+            /* Compteur de clignotement lu depuis la voiture à chaque fois. */
             ++FT_HUD_FT_L((FT_HUD_FT_CAR_BASE+car_offset),0x540);
             if (FT_HUD_FT_L((FT_HUD_FT_CAR_BASE+car_offset),0x540)>14) FT_HUD_FT_L((FT_HUD_FT_CAR_BASE+car_offset),0x540)=0;
         }
@@ -555,9 +554,7 @@ void ft_app_render_race_hud_status(int32_t car_index, void *effect_context)
             position[1] = ((bottom - top) / 2) << 8;
             FT_HUD_g_FtHudSpriteRotation = 0.0f;
             FT_HUD_g_FtHudSpriteAlpha = (float)((double)FT_HUD_FT_L(car,0x5d4)*0.04);
-            /* Two separate calls, not a conditional argument: MSVC 4.2 merges
-             * their common tail and only keeps the two pushes apart, which is
-             * the branch shape of the original. */
+            /* Deux appels distincts plutôt qu'un argument conditionnel, comme dans l'original. */
             if (FT_HUD_FT_L(car, 0x5d4) < 25) {
                 ft_render_draw_software_resource(FT_HUD_g_FtHudObjectiveIconTable[FT_HUD_FT_L(car, 0x3a0)], position,
                     &g_race_sprite_transform);

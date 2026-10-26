@@ -19,8 +19,6 @@
 #include "game/simulation/race_timing_reset.h"
 #include "game/ui/pause_menu_overlay.h"
 
-/* Keep the extent check at the former array definition: it also preserves
- * the following ranking routine's MSVC declaration context. */
 
 /* Origine : 0x0058C3B0 g_FtObservedAbsoluteData_0058C3B0. */
 /** Comparaison avec le fantôme à l'arrivée (1 : le fantôme est devant, 2 : le joueur), écrite et
@@ -41,12 +39,6 @@ int32_t g_race_unread_ghost_comparison;
         ((((selector_) << 3) - (selector_)) * 2) + 12))
 
 /* Origine : 0x00440DB0 UpdateRaceParticipantRankings. */
-/*
- * Recomputes the two rank/order fields for the current car state table.
- *
- * Parameters: none.
- * Returns: nothing.
- */
 void ft_app_update_race_participant_rankings(void)
 {
     /* Local order preserves the closer MSVC 4.2 allocation in this unit. */
@@ -126,8 +118,6 @@ void ft_app_update_race_participant_rankings(void)
                     computed_key = ((FtSimCar *)(void *)(progress_cursor - 884))->frames_on_segment +
                         ((progress_value + computed_key * 2) * 30);
                     *(int32_t *)((unsigned char *)local_frame.key_stack + stack_byte_offset) = computed_key;
-                    /* The literal preserves FLD time / FCOMP limit and the
-                     * original unordered path; the external byte view does not. */
                     if (!(g_ghost_frame_time >= 250.0)) {
                         computed_key -= 11;
                         *(int32_t *)((unsigned char *)local_frame.key_stack + stack_byte_offset) = computed_key;
@@ -196,8 +186,6 @@ void ft_app_update_race_participant_rankings(void)
                 if (g_sim_active_car_count > inner_index) {
                     inner_offset = inner_index * FT_CAR_STATE_STRIDE;
                     do {
-                        /* Keep the two observed base reads distinct. The
-                         * finished outer pointer then holds the copy base. */
                         inner_participant = (FtSimCar *)
                             ((unsigned char *)g_car_state_base + inner_offset);
                         if (inner_participant->has_finished == 1) {
@@ -319,11 +307,6 @@ void ft_app_update_race_participant_rankings(void)
 #define FT_CAR_STATE_BASE g_car_state_base
 
 /* Origine : 0x004411E0 UpdateEligibleCarRaceTimes. */
-/*
- * Update race time and time since lap_start_race_time_s for eligible active cars.
- * Parameters: none. Returns: nothing.
- * Keep both mode tests and repeated base reads in original source order.
- */
 void ft_app_update_eligible_car_race_times(void)
 {
     FtSimCar *car;

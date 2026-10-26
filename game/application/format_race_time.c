@@ -81,14 +81,6 @@ char *ft_app_format_race_time(double elapsed_seconds)
 }
 
 /* Origine : 0x00440960 UpdateRaceHudAndCarViewportEffects. */
-/*
- * Updates one car indexed HUD/viewport effect and submits the related renderer commands.
- *
- * Parameters:
- *   car_index: first argument, race participant and car slot index.
- *   unused_context: second slot is not read by the original routine.
- * Returns: nothing.
- */
 void ft_app_update_race_hud_and_car_viewport_effects(int32_t car_index, void *unused_context)
 {
     int32_t auxiliary_offset;
@@ -103,7 +95,7 @@ void ft_app_update_race_hud_and_car_viewport_effects(int32_t car_index, void *un
     FtSoftwareRenderParameters *render_state;
     int32_t participant_x;
     int32_t participant_y;
-    /* Three-word renderer position; this caller only writes X and Y. */
+    /* Position de rendu en trois mots ; seuls x et y sont écrits ici. */
     int32_t point[3];
     /* A/B/D have dedicated homes; C reuses the finished integer scratch. */
     int32_t projected_a;

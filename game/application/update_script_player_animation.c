@@ -77,14 +77,14 @@ int32_t ft_app_resolve_car_barrier_contact(
         frame_z1 = frame_source->end_z * 0.04596;
         frame_segment_x = frame_x0 - frame_x1;
         frame_segment_z = frame_z0 - frame_z1;
-        /* The four outline edges are the second half of the index table. */
+        /* Les quatre bords du contour sont la seconde moitié de la table des indices. */
         for (edge = FT_CAR_OUTLINE_EDGES + 8; edge < FT_CAR_OUTLINE_EDGES + 16; edge += 2) {
             record_x0 = record_points[edge[0]].x;
             record_z0 = record_points[edge[0]].z;
             record_x1 = record_points[edge[1]].x;
             record_z1 = record_points[edge[1]].z;
 
-            /* Both outline points on the same side of the frame segment? */
+            /* Les deux points du contour sont-ils du même côté du segment du bord ? */
             point0_delta_x = frame_x0 - record_x0;
             point0_delta_z = frame_z0 - record_z0;
             point1_delta_x = frame_x0 - record_x1;
@@ -96,7 +96,7 @@ int32_t ft_app_resolve_car_barrier_contact(
             if (second_gate == first_gate)
                 continue;
 
-            /* Both frame points on the same side of the outline edge? */
+            /* Les deux points du bord sont-ils du même côté du bord du contour ? */
             record_segment_x = record_x0 - record_x1;
             record_segment_z = record_z0 - record_z1;
             denominator = (record_z0 - frame_z0) * record_segment_x -
@@ -142,8 +142,8 @@ int32_t ft_app_resolve_car_barrier_contact(
     far_distance = 0.0;
     average_x /= (double)contact_count;
     average_z /= (double)contact_count;
-    /* The widest pair of contacts; the indices are only written when the
-     * distance strictly increases. */
+    /* La paire de contacts la plus écartée ; les indices ne s'écrivent que si l'écart augmente
+     * strictement. */
     for (index = 0; index <= contact_count - 2; ++index) {
         for (other = index; other <= contact_count - 1; ++other) {
             delta_x = FT_CAR_BARRIER_CONTACT_X(index) - FT_CAR_BARRIER_CONTACT_X(other);

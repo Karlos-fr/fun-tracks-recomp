@@ -91,19 +91,14 @@ void ft_app_release_nested_allocation_record_table(void)
 
 
 /* Origine : 0x00401950 ReleaseSessionResourceCollection. */
-/*
- * Performs the second observed release pass over the session record table (same body).
- *
- * Parameters: none.
- * Returns: nothing.
- */
+/* Second passage de libération sur la table des enregistrements (même corps). */
 void ft_app_release_session_resource_collection(void)
 {
     release_nested_allocation_records();
 }
 
 
-/* Helpers defined after the routines that call them. */
+/* Aides définies après les routines qui les appellent. */
 int ft_app_initialize_nested_allocation_record_and_count_mesh_entries(
     unsigned int *mesh_record);
 FtLevelMeshEntry **ft_app_collect_accepted_mesh_entries(
@@ -176,7 +171,7 @@ void ft_app_build_nested_allocation_record_from_level_mesh(unsigned int *mesh_re
     int x;
     int y;
 
-    /* Grow the record table by one slot and copy the previous pointers. */
+    /* Agrandit la table des enregistrements d'une place et recopie les pointeurs précédents. */
     old_table = g_app_nested_allocation_record_table;
     g_app_nested_allocation_record_table = (FtNestedAllocationRecord **)malloc(
         ((unsigned int)g_app_nested_allocation_record_count + 1) * sizeof(FtNestedAllocationRecord *));
@@ -196,7 +191,7 @@ void ft_app_build_nested_allocation_record_from_level_mesh(unsigned int *mesh_re
     record->frame_slots[0] = 1;
     record->frame_slots[1] = 0;
 
-    /* Copy the masked coordinates and tags of the accepted mesh entries. */
+    /* Recopie les coordonnées masquées et les repères des entrées retenues. */
     entry_count = (int)mesh_record[1];
     mesh_word_index = mesh_record[0] * 3 + 2;
     entry = (const FtLevelMeshEntry *)(mesh_record + mesh_word_index);
@@ -213,8 +208,8 @@ void ft_app_build_nested_allocation_record_from_level_mesh(unsigned int *mesh_re
         for (entry_index = 0; entry_index < record->allocation_count; entry_index++) {
             x = record->coordinate_pairs[entry_index * 2];
             y = record->coordinate_pairs[entry_index * 2 + 1];
-            /* First pass: count the accepted faces, skipping a position that duplicates an
-             * earlier one. The object list holds at most 100000 pointers and ends on -1. */
+            /* Premier passage : compte les faces retenues, en sautant une position déjà vue. La liste
+             * d'objets tient au plus 100 000 pointeurs et finit par -1. */
             accepted_count = 0;
             if (!is_duplicate_position(record, entry_index)) {
                 for (previous_index = 0; previous_index < 100000; previous_index++) {
@@ -226,7 +221,7 @@ void ft_app_build_nested_allocation_record_from_level_mesh(unsigned int *mesh_re
                             x, y, x + 0x4000, y + 0x4000);
                 }
             }
-            /* Room for the terminating zero, plus one unused slot, as in the original. */
+            /* Place pour le zéro final, plus une place inutilisée, comme dans l'original. */
             record->object_lists[entry_index] =
                 (FtLevelMeshEntry **)malloc(((unsigned int)accepted_count + 2) * sizeof(FtLevelMeshEntry *));
             /* Second pass: fill the list. */
@@ -243,20 +238,15 @@ void ft_app_build_nested_allocation_record_from_level_mesh(unsigned int *mesh_re
             }
             *output_cursor = 0;
         }
-        /* The record only counts when it holds at least one entry. */
+        /* L'enregistrement ne compte que s'il contient au moins une entrée. */
         ++g_app_nested_allocation_record_count;
     }
 }
 
 
 /* Origine : 0x00401E90 InitializeNestedAllocationRecordAndCountMeshEntries. */
-/*
- * Initializes the current record and counts its eligible mesh entries.
- *
- * Parameters:
- *   mesh_record: packed mesh record containing its count and entry offset.
- * Returns: number of entries visited before a terminating entry type.
- */
+/* Prépare l'enregistrement courant et compte ses entrées de maillage admissibles ; rend le
+ * nombre d'entrées vues avant une entrée de fin. */
 int ft_app_initialize_nested_allocation_record_and_count_mesh_entries(
     unsigned int *mesh_record)
 {
@@ -333,19 +323,8 @@ void ft_app_apply_nested_allocation_record_frame_deltas(void)
 }
 
 /* Origine : 0x00402050 CollectAcceptedMeshEntries. */
-/*
- * Collects mesh entries whose three tagged points lie inside the bounds.
- *
- * Parameters:
- *   output_cursor: next output pointer slot.
- *   mesh_record: packed mesh record to scan.
- *   required_tag: tag required on every tested point.
- *   minimum_x: inclusive lower horizontal bound.
- *   minimum_y: inclusive lower vertical bound.
- *   maximum_x: inclusive upper horizontal bound.
- *   maximum_y: inclusive upper vertical bound.
- * Returns: the slot immediately after the last pointer written.
- */
+/* Range les entrées de maillage dont les trois points marqués sont dans les bornes (incluses)
+ * et rend la place qui suit le dernier pointeur écrit. */
 FtLevelMeshEntry **ft_app_collect_accepted_mesh_entries(
     FtLevelMeshEntry **output_cursor,
     unsigned int *mesh_record,
@@ -382,19 +361,7 @@ FtLevelMeshEntry **ft_app_collect_accepted_mesh_entries(
 
 
 /* Origine : 0x004020E0 AdvanceOutputCursorForAcceptedMeshEntries. */
-/*
- * Counts the accepted mesh entries (the original advanced an address by one pointer each).
- *
- * Parameters:
- *   accepted_count: entries already counted.
- *   mesh_record: packed mesh record to scan.
- *   required_tag: tag required on every tested point.
- *   minimum_x: inclusive lower horizontal bound.
- *   minimum_y: inclusive lower vertical bound.
- *   maximum_x: inclusive upper horizontal bound.
- *   maximum_y: inclusive upper vertical bound.
- * Returns: accepted_count plus the accepted entries of this mesh.
- */
+/* Compte les entrées de maillage retenues ; rend accepted_count plus celles de ce maillage. */
 int32_t ft_app_advance_output_cursor_for_accepted_mesh_entries(
     int32_t accepted_count,
     unsigned int *mesh_record,
@@ -430,18 +397,7 @@ int32_t ft_app_advance_output_cursor_for_accepted_mesh_entries(
 }
 
 /* Origine : 0x00402170 IsMeshEntryAcceptedByBounds. */
-/*
- * Verifies that all three tagged points of a mesh entry lie in the bounds.
- *
- * Parameters:
- *   mesh_entry: packed mesh entry containing three coordinate pairs and a tag.
- *   required_tag: tag required on every point.
- *   minimum_x: inclusive lower horizontal bound.
- *   minimum_y: inclusive lower vertical bound.
- *   maximum_x: inclusive upper horizontal bound.
- *   maximum_y: inclusive upper vertical bound.
- * Returns: 1 when all three points are accepted, otherwise 0.
- */
+/* 1 si les trois points marqués d'une entrée sont dans les bornes (incluses), sinon 0. */
 int ft_app_is_mesh_entry_accepted_by_bounds(
     unsigned int *mesh_entry,
     int required_tag,
@@ -473,20 +429,8 @@ rejected:
 
 
 /* Origine : 0x00402210 IsTaggedPointWithinBounds. */
-/*
- * Tests one tagged point against an inclusive rectangle.
- *
- * Parameters:
- *   tag: tag carried by the point.
- *   x: horizontal coordinate.
- *   y: vertical coordinate.
- *   required_tag: tag required by the caller.
- *   minimum_x: inclusive lower horizontal bound.
- *   minimum_y: inclusive lower vertical bound.
- *   maximum_x: inclusive upper horizontal bound.
- *   maximum_y: inclusive upper vertical bound.
- * Returns: 1 when the tag and coordinates are accepted, otherwise 0.
- */
+/* 1 si le point porte le repère demandé et se trouve dans le rectangle (bornes incluses),
+ * sinon 0. */
 int ft_app_is_tagged_point_within_bounds(
     int tag,
     int x,

@@ -80,8 +80,8 @@ int32_t ft_app_apply_car_barrier_contact_impulse(
         correction = -0.1;
     }
 
-    /* 0040F7D8-0040F7FC: radius weights the numerator; the directional
-     * projection weights the denominator. Keep the negative factor grouped. */
+    /* 0040F7D8-0040F7FC : le rayon pondère le numérateur, la projection sur la
+     * direction pondère le dénominateur. */
     step = (-(1.0 + radius) * impulse) /
         ((blend_sin * target_sin + target_cos * blend_cos) * correction * distance +
             1.0);

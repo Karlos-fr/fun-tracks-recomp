@@ -17,17 +17,11 @@
 #include "game/simulation/race_timing_reset.h"
 
 
-/* Output indices below are observed address deltas from 0x005285E0,
- * spanning several original data owners; this declares no storage extent. */
+/* Les indices de sortie ci-dessous sont des écarts d'adresse depuis 0x005285E0. */
 
 /* Initialization moved to the canonical race-world unit. */
 
 /* Origine : 0x0041F390 SelectRaceRenderConfiguration. */
-/*
- * Parameters: none.
- * Returns: nothing; publishes the display code, index and active preset address.
- * Indices outside 0..2 leave the active preset address unchanged.
- */
 void ft_app_select_race_render_configuration(void)
 {
     int32_t graphics_mode;
@@ -36,7 +30,6 @@ void ft_app_select_race_render_configuration(void)
 
     graphics_mode = g_graphics_mode_selection;
     table_offset = g_race_render_configuration_group + graphics_mode * 4;
-    /* Keep the display-code store before the table read, as in the ASM. */
     *(int32_t *)&g_race_display_mode_code = 6;
     configuration_index = g_race_render_configuration_index_table[
         g_race_is_two_players + table_offset * 2];
@@ -62,9 +55,6 @@ void ft_app_apply_race_renderer_resource_set(void)
     ft_gfx_build_race_panel_sprites(1);
 }
 
-/* Reset race timing and session state and rebuild special level mesh records.
- * Reconstructed grouping; original object boundary remains unproven.
- */
 
 #define FT_RACE_CLOCK_BASELINE g_race_clock_baseline_milliseconds
 #define FT_CURRENT_LAP_RECORD g_sim_current_lap_record_time
@@ -121,9 +111,6 @@ void ft_app_reset_race_timing_state(void)
     FT_RACE_CLOCK_BASELINE = FT_APPLICATION_CLOCK;
 }
 
-/* Initialize and load the shared and per-car race audio assets.
- * Reconstructed grouping; original object boundary remains unproven.
- */
 
 /*
  * Initializes and loads game audio resources for races.
@@ -141,13 +128,6 @@ void ft_app_reset_race_timing_state(void)
 #define FT_ENGINE_SAMPLE_BYTES 200
 
 /* Origine : 0x0041F9A0 InitializeGameAudioAssets. */
-/*
- * Initializes the sound system, loads shared and track sound resources, then
- * prepares per-car engine samples and positional sound handles.
- *
- * Parameters: none.
- * Returns: nothing.
- */
 void ft_app_initialize_game_audio_assets(void)
 {
     char sound_path[100];
@@ -255,7 +235,6 @@ void ft_app_initialize_game_audio_assets(void)
     active_car_index = 0;
     if (g_sim_active_car_count > 0) {
         car_offset = 0;
-        /* The for increments preserve the original interleaving with call pushes. */
         for (; g_sim_active_car_count > active_car_index; car_offset += FT_CAR_RECORD_STRIDE, ++active_car_index) {
             FT_AUDIO_CAR_AT(car_offset)->engine_voice_handles[0] =
                 ft_sound_start_positional_sound(

@@ -283,12 +283,6 @@ void ft_app_render_main_menu_screen(void)
                                                display->height, 8);
 }
 
-/*
- * Draws the five race result rows into the software framebuffer.
- *
- * Probable original compilation unit: 0x0040C0B0-0x0040C3E3
- * Compiler profile: MSVC 4.2 /O2 /G5
- */
 #include "game/base_types.h"
 
 extern void (__cdecl *g_menu_default_transition_callbacks[5])(int32_t unused, unsigned char code);
@@ -300,13 +294,7 @@ extern void (__cdecl *g_menu_default_transition_callbacks[5])(int32_t unused, un
 #define g_render_active_color_lookup_table g_render_active_color_lookup_table
 #define g_gfx_active_level_shadow_data g_gfx_active_level_shadow_data
 /* Origine : 0x0040C0B0 RenderRaceResults. */
-/*
- * Draws the five race result ranks, names and elapsed times using the
- * selected result record set.
- *
- * Parameters: none.
- * Returns: nothing.
- */
+/* Dessine les cinq lignes de résultats (place, nom, temps) du jeu de résultats choisi. */
 void ft_app_render_race_results(void)
 {
     const char *rank_labels[5] = {
@@ -316,7 +304,6 @@ void ft_app_render_race_results(void)
         "4",
         "5"
     };
-    /* Rank before ordinate preserves the original EBX/ESI allocation. */
     int row_index;
     int row_y;
     int row_number;
@@ -324,9 +311,6 @@ void ft_app_render_race_results(void)
     int next_row_y;
     uint32_t display_mode;
 
-    /* Capture the mode once, as in the original. Keeping the dimension
-     * reads in the arguments preserves MSVC 4.2's buffer load and the
-     * second text-loop preheader; separate width/height locals reorder it. */
     display_mode = g_gfx_display_mode_index;
     ft_render_configure_software_render_target(g_menu_back_buffer,
                                   (int)g_display_dimensions[display_mode][0],
@@ -334,9 +318,8 @@ void ft_app_render_race_results(void)
                                   g_display_dimensions[(int32_t)display_mode][1], 8);
     g_render_active_color_lookup_table = g_race_color_lookup_table;
 
-    /* Seven 120-byte result sets live in the serialized configuration.
-     * Each variant has five four-byte names followed by five doubles.
-     * Keep a fresh selector and font read for each text call. */
+    /* Sept jeux de résultats de 120 octets dans les réglages : cinq noms de quatre octets puis
+     * cinq doubles. */
     if ((*(uint32_t *)&g_settings_menu.records_view_kind) == 0) {
         ft_gfx_reset_region_node_chain();
         row_y = 77;
@@ -457,18 +440,6 @@ char *ft_app_format_duration_for_race_results(double elapsed_seconds)
 
 #define g_gfx_display_mode_index (*(uint32_t *)&g_gfx_display_mode_index)
 /* Origine : 0x0040C470 RenderMenuWorldObjectPreview. */
-/*
- * Selects a menu world-object slot, prepares a centered software-render
- * viewport, updates the preview object transform and submits one render pass.
- *
- * Parameters:
- *   object_key: key searched in the menu preview table.
- *   angle_delta: value added to the selected object field at offset 20.
- *   preview_scale: divisor used for the two render-state double fields.
- *   x_offset: framebuffer byte offset added after centering.
- *   y_offset: framebuffer row multiplier before centering.
- * Returns: nothing.
- */
 void ft_app_render_menu_world_object_preview(
     int32_t object_key,
     int32_t angle_delta,
@@ -511,16 +482,12 @@ void ft_app_render_menu_world_object_preview(
     framebuffer_offset -= (display_height * display_width) / 2;
     framebuffer_offset -= display_width / 2;
     framebuffer_origin = g_gfx_software_framebuffer + framebuffer_offset;
-    /* Keep the final X addition in the publications, and the viewport fields
-     * in address order: MSVC 4.2 then retains the original store schedule. */
     --display_height;
     g_software_render_parameters.workspace_a = framebuffer_origin + x_offset;
     g_software_render_parameters.level_shadow_data = g_gfx_active_level_shadow_data;
     --display_width;
     g_software_render_parameters.workspace_b = framebuffer_origin + x_offset;
 
-    /* The literals at 00479290/00479298 let MSVC overlap the second division
-     * with the first conversion; byte-block views inhibit that schedule. */
     converted_value =
         (int32_t)(240.0 / preview_scale +
                1000.0);
@@ -602,9 +569,6 @@ int ft_app_submit_menu_software_render_state(const FtSoftwareRenderParameters *s
 #define FT_RENDER_SHARED_WORKSPACE \
     g_software_render_shared_workspace
 /* Origine : 0x0040C610 AdvanceAndSubmitSoftwareRenderFrame. */
-/* Advance one frame, wrap the sequence, then submit the viewport and buffers.
- * Parameters: none. Returns: nothing.
- */
 void ft_app_advance_and_submit_software_render_frame(void)
 {
     int32_t *record_table;
@@ -637,7 +601,6 @@ void ft_app_advance_and_submit_software_render_frame(void)
 
     FT_SOFTWARE_RENDER_STATE->command_list =
         ft_app_build_software_render_command_stream_by_index(command_index);
-    /* Preserve the workspace read after the command/shadow stores. */
     workspace = FT_RENDER_SHARED_WORKSPACE;
     FT_SOFTWARE_RENDER_STATE->workspace_a = workspace;
     FT_SOFTWARE_RENDER_STATE->workspace_b = workspace;
@@ -649,7 +612,6 @@ void ft_app_advance_and_submit_software_render_frame(void)
         (int32_t)FT_DISPLAY_DIMENSIONS[mode_index].width - 1;
     FT_SOFTWARE_RENDER_STATE->viewport_bottom =
         (int32_t)FT_DISPLAY_DIMENSIONS[mode_index].height - 1;
-    /* This source position preserves MSVC 4.2 scheduling of the final push. */
     FT_RASTERIZER_COORDINATE_LIMIT = 81664;
     ft_app_submit_menu_software_render_state(FT_SOFTWARE_RENDER_STATE);
 }

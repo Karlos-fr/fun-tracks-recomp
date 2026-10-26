@@ -37,11 +37,6 @@
     ((uint8_t *)(void *)&(*(uint32_t *)((unsigned char *)g_render_lft_font_slots + 0x4)))
 
 /* Origine : 0x00441290 AddTimedMessage. */
-/*
- * Fill the first free entry among the five timed message slots.
- * Parameters: text, lifetime, blink half-period, and target region index.
- * Returns: slot index, or -1 when all five slots are occupied.
- */
 int32_t ft_app_add_timed_message(
     const char *text,
     int32_t lifetime,
