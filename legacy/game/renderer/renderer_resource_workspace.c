@@ -14,7 +14,7 @@ uint32_t g_render_shared_record_field4;
 /* Origine : 0x0051FCF8 g_FtRendererWorkspaceA. */
 uint8_t g_render_workspace_a;
 /* Origine : 0x0051FE28 g_FtRendererWorkspaceCursorB. */
-FtAddress32 g_render_workspace_cursor_b;
+uint8_t *g_render_workspace_cursor_b;
 /* Origine : 0x0051FE44 g_FtRendererResourceTableOffset. */
 uint32_t g_render_resource_table_offset;
 /* Origine : 0x0051FE90 g_FtRendererWorkspaceB. */
@@ -24,7 +24,7 @@ FtAddress32 g_render_shared_record_pointer_table[1024];
 /* Origine : 0x00520390 g_FtRendererResourceEntryCount. */
 uint32_t g_render_resource_entry_count;
 /* Origine : 0x005203C8 g_FtRendererWorkspaceCursorA. */
-FtAddress32 g_render_workspace_cursor_a;
+uint8_t *g_render_workspace_cursor_a;
 /* Origine : 0x0051FCE0 g_FtRendererCommandBuffer. */
 uint32_t g_render_command_buffer;
 /* Current 3DS mesh of the parser (three_ds_loading); its manifest names this

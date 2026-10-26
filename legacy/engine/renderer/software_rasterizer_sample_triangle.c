@@ -23,8 +23,8 @@ extern int32_t g_raster_sample_vertex2_b;
 extern int32_t g_raster_sample_delta_a;
 extern int32_t g_raster_sample_delta_b;
 extern int32_t g_render_raster_sample_edge_x0[8];
-extern FtAddress32 g_render_raster_sample_triangle_source;
-extern FtAddress32 g_render_raster_sample_framebuffer_cursor;
+extern uint8_t *g_render_raster_sample_triangle_source;
+extern uint8_t *g_render_raster_sample_framebuffer_cursor;
 extern int32_t g_render_raster_sample_minimum_x;
 extern int32_t g_render_raster_sample_maximum_x;
 extern uint32_t g_render_mirror_viewport_top_fixed8;
@@ -153,9 +153,9 @@ extern int32_t g_raster_sample_delta_b;
 /* Origine : 0x0051AA28 g_FtRasterSampleEdgeX0. */
 int32_t g_render_raster_sample_edge_x0[8];
 /* Origine : 0x0051AA48 g_FtRasterSampleTriangleSource. */
-FtAddress32 g_render_raster_sample_triangle_source;
+uint8_t *g_render_raster_sample_triangle_source;
 /* Origine : 0x0051AA54 g_FtRasterSampleFramebufferCursor. */
-FtAddress32 g_render_raster_sample_framebuffer_cursor;
+uint8_t *g_render_raster_sample_framebuffer_cursor;
 /* Origine : 0x0051AA58 g_FtRasterSampleMinimumX. */
 int32_t g_render_raster_sample_minimum_x;
 /* Origine : 0x0051AA78 g_FtRasterSampleMaximumX. */

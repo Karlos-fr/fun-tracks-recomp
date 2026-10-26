@@ -34,7 +34,7 @@ extern FtAnimatedObjectTransform *g_race_car_body_transforms;
 extern int32_t g_race_track_effect_emitter_count;
 extern int32_t g_race_car_arrow_bounds[14];
 extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
-extern FtAddress32 g_car_placement_data;
+extern uint8_t *g_car_placement_data;
 extern FtAddress32 g_race_memory_arena;
 extern char g_track_directory_prefix[64];
 
@@ -109,8 +109,8 @@ void ft_app_load_placement_data(void)
 
 extern uint32_t g_game_arena_allocated_byte_count;
 extern char g_car_asset_directory_name[32];
-extern FtAddress32 g_level_mesh_data;
-extern FtAddress32 g_car_mesh_data;
+extern uint8_t *g_level_mesh_data;
+extern uint8_t *g_car_mesh_data;
 extern char g_track_region_name[12];
 extern int32_t g_race_end_fade_countdown;
 extern int32_t g_race_view_height;
@@ -698,13 +698,13 @@ void ft_app_load_ui_picture_assets(void)
 extern char g_car_asset_directory_name[32];
 
 /* Origine : 0x00525E60 g_FtLevelMeshData. */
-FtAddress32 g_level_mesh_data;
+uint8_t *g_level_mesh_data;
 
 /* Origine : 0x00527F34 g_FtCarMeshData. */
-FtAddress32 g_car_mesh_data;
+uint8_t *g_car_mesh_data;
 
 /* Origine : 0x00552FC8 g_FtCarPlacementData. */
-FtAddress32 g_car_placement_data;
+uint8_t *g_car_placement_data;
 
 /* Origine : 0x00563C08 g_FtSPanGfxPicData. */
 uint8_t *g_app_s_pan_gfx_pic_data;

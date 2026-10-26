@@ -139,22 +139,22 @@ int ft_render_forward_resource_callback(unsigned int value)
 /* Owned storage retained from the integrated routine sources.
  * This functional ownership does not establish the original object boundary. */
 /* Origine : 0x0051A9D8 g_FtRendererScratchBufferByOffset51A9D8. */
-FtAddress32 g_render_lookup_upper_edge;
+uint8_t *g_render_lookup_upper_edge;
 
 /* Origine : 0x0051A9DC g_FtRendererScratchBufferByOffset51A9DC. */
-FtAddress32 g_render_lookup_long_edge;
+uint8_t *g_render_lookup_long_edge;
 
 /* Origine : 0x0051A9E0 g_FtRendererScratchBufferByOffset51A9E0. */
-FtAddress32 g_render_lookup_lower_edge;
+uint8_t *g_render_lookup_lower_edge;
 
 /* Origine : 0x0051AA5C g_FtRendererScratchBufferByOffset51AA5C. */
-FtAddress32 g_render_sample_upper_edge;
+uint8_t *g_render_sample_upper_edge;
 
 /* Origine : 0x0051AA60 g_FtRendererScratchBufferByOffset51AA60. */
-FtAddress32 g_render_sample_long_edge;
+uint8_t *g_render_sample_long_edge;
 
 /* Origine : 0x0051AA64 g_FtRendererScratchBufferByOffset51AA64. */
-FtAddress32 g_render_sample_lower_edge;
+uint8_t *g_render_sample_lower_edge;
 
 /* Defined by software_lookup_rasterization.c (0x004BACDC). */
 extern int32_t g_render_lookup_edges_allocated;

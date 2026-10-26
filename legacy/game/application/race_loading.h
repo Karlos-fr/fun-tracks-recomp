@@ -62,7 +62,7 @@ extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
 extern int32_t g_race_render_configuration_group;
 extern int32_t g_race_is_two_players;
 extern int32_t g_race_network_mode;
-extern FtAddress32 g_level_shd_aligned_allocation;
+extern uint8_t *g_level_shd_aligned_allocation;
 extern int32_t g_sim_opponent_configuration_index;
 extern int32_t g_sim_active_car_count;
 extern int32_t g_race_cd_music_volume;

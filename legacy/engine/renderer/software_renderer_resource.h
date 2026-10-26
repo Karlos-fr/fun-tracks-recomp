@@ -33,13 +33,13 @@ int32_t ft_render_resource_callback_returns_zero(
 extern void ft_raster_configure_lookup_sampling_kernel(void);
 
 /** Tampons d'arête (haut, longue, bas) du rasteriseur « lookup », voir software_lookup_rasterization.h. */
-extern FtAddress32 g_render_lookup_upper_edge;
-extern FtAddress32 g_render_lookup_long_edge;
-extern FtAddress32 g_render_lookup_lower_edge;
+extern uint8_t *g_render_lookup_upper_edge;
+extern uint8_t *g_render_lookup_long_edge;
+extern uint8_t *g_render_lookup_lower_edge;
 /** Tampons d'arête (haut, longue, bas) du rasteriseur « sample ». Origine : 0x0051AA5C, 0x0051AA60, 0x0051AA64. */
-extern FtAddress32 g_render_sample_upper_edge;
-extern FtAddress32 g_render_sample_long_edge;
-extern FtAddress32 g_render_sample_lower_edge;
+extern uint8_t *g_render_sample_upper_edge;
+extern uint8_t *g_render_sample_long_edge;
+extern uint8_t *g_render_sample_lower_edge;
 extern int32_t g_render_lookup_edges_allocated;
 extern int32_t g_render_sample_edges_allocated;
 extern int32_t g_render_lookup_cleared_word;
@@ -52,6 +52,6 @@ extern uint32_t g_software_renderer_resource_handle_pool_anchor[6000];
 /** État du noyau de tracé de ligne « lookup » (données de software_rasterizer_lookup_span_runtime.asm) : retenue, pas, source et table. */
 extern unsigned char g_render_lookup_span_carry;
 extern uint32_t g_render_lookup_span_step;
-extern FtAddress32 g_render_lookup_span_source;
-extern FtAddress32 g_render_lookup_span_table;
+extern uint8_t *g_render_lookup_span_source;
+extern uint8_t *g_render_lookup_span_table;
 #endif

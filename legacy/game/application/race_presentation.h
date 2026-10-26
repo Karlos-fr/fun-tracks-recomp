@@ -207,7 +207,7 @@ extern int32_t g_race_car_arrow_bounds[14];
 extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
 extern int32_t g_app_observed_car_switch_delay;
 extern int32_t g_sim_active_car_count;
-extern FtAddress32 g_gfx_byte_band_lookup_base;
+extern uint8_t *g_gfx_byte_band_lookup_base;
 extern char g_app_localized_pause_menu_texts[6][7][30];
 extern uint8_t *g_race_color_lookup_table;
 extern int32_t g_race_cd_track_number;

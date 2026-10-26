@@ -100,7 +100,7 @@ extern int32_t g_race_result_row_count;
 extern int32_t g_race_timing_state;
 extern int32_t g_race_pause_menu_selection;
 extern int32_t g_app_simulation_threshold_reached;
-extern FtAddress32 g_ghost_frame_buffer;
+extern uint8_t *g_ghost_frame_buffer;
 extern int32_t g_race_is_results_retry_taken;
 extern int32_t g_race_pause_restart_ticks;
 extern int32_t g_ui_confirmation_prompt_mode;
@@ -108,7 +108,7 @@ extern int32_t g_participant_quit_handled[8];
 #include "platform/joystick_devices.h"
 extern int32_t g_app_selected_track_index;
 extern unsigned char g_race_hud_slot_timers[80];
-extern FtAddress32 g_level_mesh_data;
+extern uint8_t *g_level_mesh_data;
 extern FtAddress32 g_sim_level_placements;
 extern int sprintf(char *destination, const char *format, ...);
 #include <stdlib.h>
@@ -127,8 +127,8 @@ extern FtAddress32 g_car_mesh_table[11];
 extern FtAddress32 g_ghost_wheel_mesh_table_anchor[44];
 extern unsigned char g_race_ghost_wheel_meshes[8328];
 extern int32_t g_ghost_body_mesh_vertex_count[2000];
-extern FtAddress32 g_gfx_byte_band_lookup_base;
-extern FtAddress32 g_gfx_byte_band_lookup_arena_index;
+extern uint8_t *g_gfx_byte_band_lookup_base;
+extern int32_t g_gfx_byte_band_lookup_arena_index;
 extern void ft_app_save_fun_win_btz_state(void);
 extern unsigned char g_graphics_backend_config_block[768];
 extern uint8_t *g_race_source_picture_buffer;

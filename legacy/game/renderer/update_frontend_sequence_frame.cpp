@@ -81,7 +81,7 @@ extern int32_t g_menu_language_index;
 
 extern int32_t g_menu_pending_network_role_selection;
 
-extern FtAddress32 g_menu_car_texture_allocation;
+extern uint8_t *g_menu_car_texture_allocation;
 
 extern int32_t g_game_skip_display_mode_prepass_once;
 

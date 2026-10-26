@@ -172,7 +172,7 @@ extern int32_t g_race_session_stage;
 extern FtAnimatedObjectTransform *g_sim_weather_spatial_owners;
 /** Adresses des textures chargées : niveau, voitures, DIVSPR, LIGHT, SMOKE, DARKSMOK, BOOM,
  *  EXSMOKE puis fin ; les mots suivants sont recopiés dans l'état du monde. */
-extern FtAddress32 g_race_level_texture_addresses[50];
+extern uint8_t *g_race_level_texture_addresses[50];
 /** Emplacements de l'interface de course déjà déclenchés (un mot par emplacement). */
 extern int32_t g_race_hud_slot_triggered[4];
 /** Décalages des quatre roues de chaque voiture en Z et en X (quatre mots par modèle). */

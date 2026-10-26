@@ -638,7 +638,7 @@ void ft_track_dump_segment_node_lists(int32_t environment_count)
  * Compiler profile: MSVC 4.2 /O2 /G5. Original CU boundary unproven.
  */
 extern FtAddress32 g_sim_level_placements;
-extern FtAddress32 g_level_mesh_data;
+extern uint8_t *g_level_mesh_data;
 extern FtAddress32 g_race_memory_arena;
 extern int32_t g_sim_track_segment_count;
 

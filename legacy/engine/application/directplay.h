@@ -93,7 +93,7 @@ extern int32_t g_net_active_direct_play_player_count;
 
 extern const FtGuid *g_direct_play_application_guid_pointer;
 
-extern FtAddress32 g_application_instance_handle;
+extern void *g_application_instance_handle;
 
 /** Mot remis à zéro par ft_net_initialize_direct_play_state_and_open_configuration_dialog ; aucune routine ne le lit. Origine : 0x004BAAF4. */
 extern int32_t g_net_unused_state_b;

@@ -184,7 +184,7 @@ extern uint8_t g_render_lookup_span_carry;
 extern uint32_t g_render_lookup_span_step;
 
 /* In the .data of the span assembly module (0x004BAD60). */
-extern FtAddress32 g_render_lookup_span_source;
+extern uint8_t *g_render_lookup_span_source;
 
 /* In the .data of the span assembly module (0x004BAEF4). */
 extern uint8_t g_render_sample_span_carry;
@@ -193,7 +193,7 @@ extern uint8_t g_render_sample_span_carry;
 extern uint32_t g_render_sample_span_step;
 
 /* In the .data of the span assembly module (0x004BAEFC). */
-extern FtAddress32 g_render_sample_span_source;
+extern uint8_t *g_render_sample_span_source;
 
 /* Origine : 0x004BE730 g_FtDisplayModeIndexByOffset4BE730. */
 uint32_t g_gfx_display_mode_index;
@@ -348,7 +348,7 @@ int32_t g_race_unused_after_result_order;
 uint8_t g_render_sample_edge_state[36];
 
 /* Origine : 0x005530F0 g_FtObservedAbsoluteData_005530F0. */
-FtAddress32 g_race_level_texture_addresses[50];
+uint8_t *g_race_level_texture_addresses[50];
 
 /* Origine : 0x005532D0 g_FtObservedAbsoluteData_005532D0. */
 /** Requête de son remplie par ft_sound_start_positional_sound puis passée à
@@ -448,7 +448,7 @@ int32_t g_game_mode7_output_flag;
 
 /* SHD level buffer, aligned on 64 KB by ft_app_load_level_data_bundle. */
 /* Origine : 0x00527F74 g_FtLevelShdAlignedAllocation. */
-FtAddress32 g_level_shd_aligned_allocation;
+uint8_t *g_level_shd_aligned_allocation;
 
 /* Palette mode read from the track configuration. */
 /* Origine : 0x00527F78 g_FtPaletteMode. */
@@ -720,7 +720,7 @@ int32_t g_menu_applied_cd_track_setting;
 int32_t g_menu_pending_network_role_selection;
 /** Allocation de baltazar/data/menucar.tex agrandie de 64 Ko ; les textures sont placées à l'adresse alignée sur 64 Ko qu'elle contient. */
 /* Origine : 0x004BE658 g_FtObservedAbsoluteData_004BE658+0x0. */
-FtAddress32 g_menu_car_texture_allocation;
+uint8_t *g_menu_car_texture_allocation;
 /* Origine : 0x004BE65C g_FtSkipDisplayModePrepassOnce. */
 int32_t g_game_skip_display_mode_prepass_once;
 /* Origine : 0x004BE72C g_FtObservedAbsoluteData_004BE72C. */
@@ -848,4 +848,4 @@ unsigned char g_menu_sv_track_label_loaded_groups;
  * directdraw_backend.obj at the first game reference, before directplay,
  * memory management and diagnostics, unlike the original code order. */
 /* Origine : 0x004C539C g_FtMainWindow. */
-FtAddress32 g_game_main_window;
+void *g_game_main_window;

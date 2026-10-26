@@ -69,7 +69,7 @@ FtL3dResultCountsBlock g_l3d_result_counts;
 FtAddress32 g_l3d_object_list_tail;
 
 /* Origine : 0x0052560C g_FtResourceChunkCursor. */
-FtAddress32 g_resource_chunk_cursor;
+uint8_t *g_resource_chunk_cursor;
 
 /* Origine : 0x00525640 g_FtObservedResourceRecord_00525640. */
 /** Enregistrement de lumière en cours de lecture (bloc 0x4200). */

@@ -21,6 +21,6 @@ extern int32_t g_raster_edge_rows_allocated;
  * de 8 octets et 600 lignes de 4) et abscisse avec coordonnées de texture (7208 octets : 600 lignes
  * de 12). Origine : 0x005C42E8 et 0x005C42EC.
  */
-extern FtAddress32 g_raster_plain_edge_rows;
-extern FtAddress32 g_raster_textured_edge_rows;
+extern uint8_t *g_raster_plain_edge_rows;
+extern uint8_t *g_raster_textured_edge_rows;
 #endif

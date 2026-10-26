@@ -5,8 +5,8 @@
 
 
 
-extern FtAddress32 g_render_rgb_palette_for_quantized_index_table;
-extern FtAddress32 g_render_quantized_rgb_palette_index_table;
+extern uint8_t *g_render_rgb_palette_for_quantized_index_table;
+extern uint8_t *g_render_quantized_rgb_palette_index_table;
 
 #define FT_PALETTE_INITIALIZATION_PENDING \
     g_render_quantized_palette_initialization_pending
@@ -36,7 +36,7 @@ extern int32_t g_render_resource_conversion_pending;
 /* 0x00463E00 is reconstructed in mesh_resource_preparation.c. */
 
 /* Origine : 0x0051AB34 g_FtRgbPaletteForQuantizedIndexTable. */
-FtAddress32 g_render_rgb_palette_for_quantized_index_table;
+uint8_t *g_render_rgb_palette_for_quantized_index_table;
 
 /* Origine : 0x0051FE48 g_FtQuantizedRgbPaletteIndexTable. */
-FtAddress32 g_render_quantized_rgb_palette_index_table;
+uint8_t *g_render_quantized_rgb_palette_index_table;

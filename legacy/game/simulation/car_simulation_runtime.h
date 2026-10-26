@@ -667,7 +667,7 @@ extern FtSimTrackContact g_sim_track_probe_candidates[10];
 extern FtAddress32 g_sim_car_camera_base;
 extern int32_t g_sim_track_surface_result[];
 extern FtAddress32 g_world_object_component_table;
-extern FtAddress32 g_level_mesh_data;
+extern uint8_t *g_level_mesh_data;
 
 extern double sin(double value);
 
@@ -716,7 +716,7 @@ extern double g_dynamic_world_object_distance_gate_value;
 extern uint8_t g_race_ghost_wheel_meshes[8328];
 extern int32_t g_ghost_playback_car_index;
 extern int32_t g_ghost_body_mesh_vertex_count[2000];
-extern FtAddress32 g_ghost_frame_buffer;
+extern uint8_t *g_ghost_frame_buffer;
 
 extern int32_t g_app_vehicle_initial_motion_values[12];
 extern int32_t g_sim_computer_car_effect_coefficient_by_model[11];

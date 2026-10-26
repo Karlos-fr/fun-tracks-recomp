@@ -104,9 +104,9 @@ extern void ft_raster_walk_clipped_blend_edge_kernel(void);
 
 extern int32_t g_render_sample_cleared_word;
 extern int32_t g_render_sample_edges_allocated;
-extern FtAddress32 g_render_sample_upper_edge;
-extern FtAddress32 g_render_sample_long_edge;
-extern FtAddress32 g_render_sample_lower_edge;
+extern uint8_t *g_render_sample_upper_edge;
+extern uint8_t *g_render_sample_long_edge;
+extern uint8_t *g_render_sample_lower_edge;
 
 extern int32_t g_raster_sample_vertex0_x;
 extern int32_t g_raster_sample_vertex0_y;
@@ -127,8 +127,8 @@ extern int32_t g_raster_sample_delta_b;
 extern int32_t g_render_raster_sample_edge_x0[8];
 extern unsigned char g_render_sample_edge_state[36];
 
-extern FtAddress32 g_render_raster_sample_triangle_source;
-extern FtAddress32 g_render_raster_sample_framebuffer_cursor;
+extern uint8_t *g_render_raster_sample_triangle_source;
+extern uint8_t *g_render_raster_sample_framebuffer_cursor;
 extern int32_t g_render_raster_sample_minimum_x;
 extern int32_t g_render_raster_sample_maximum_x;
 extern uint32_t g_render_mirror_viewport_top_fixed8;
@@ -142,6 +142,6 @@ extern uint8_t *g_render_mirror_buffer;
 
 extern unsigned char g_render_sample_span_carry;
 extern uint32_t g_render_sample_span_step;
-extern FtAddress32 g_render_sample_span_source;
+extern uint8_t *g_render_sample_span_source;
 
 #endif

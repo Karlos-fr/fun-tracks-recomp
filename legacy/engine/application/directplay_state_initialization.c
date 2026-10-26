@@ -8,7 +8,7 @@ extern int32_t g_net_unused_state_a;
 extern int32_t g_net_unused_state_b;
 
 /* Origine : 0x004C5398 g_FtApplicationInstanceHandle. */
-FtAddress32 g_application_instance_handle;
+void *g_application_instance_handle;
 
 /* Origine : 0x0050F7A8 g_FtActiveDirectPlayPlayerCount. */
 int32_t g_net_active_direct_play_player_count;

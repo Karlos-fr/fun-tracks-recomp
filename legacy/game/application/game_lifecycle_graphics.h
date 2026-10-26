@@ -132,7 +132,7 @@ extern double g_game_version;
 extern FtAddress32 g_race_memory_arena;
 extern uint8_t *g_race_color_lookup_table;
 extern uint8_t *g_render_active_color_lookup_table;
-extern FtAddress32 g_gfx_byte_band_lookup_arena_index;
+extern int32_t g_gfx_byte_band_lookup_arena_index;
 extern int g_graphics_back_buffer_count;
 extern int g_graphics_width;
 extern int g_graphics_height;

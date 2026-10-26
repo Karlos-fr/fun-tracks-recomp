@@ -645,8 +645,8 @@ extern uint32_t g_fmt_ds_parse_result_values[219];
 extern FtAddress32 g_fmt_ds_primary_list_insert_cursor;
 extern FtAddress32 g_fmt_ds_secondary_list_insert_cursor;
 extern uint32_t g_fmt_ds_parser_scratch_values[22];
-extern FtAddress32 g_render_ds_chunk_cursor;
-extern FtAddress32 g_fmt_ds_chunk_end;
+extern uint8_t *g_render_ds_chunk_cursor;
+extern uint8_t *g_fmt_ds_chunk_end;
 extern Ft3dsResourceScratch g_fmt_ds_parser_resource_scratch;
 extern FtAddress32 g_fmt_ds_primary_list_head;
 extern FtAddress32 g_fmt_ds_secondary_list_head;
@@ -841,8 +841,8 @@ typedef union FtRgb24TextureFrame {
 extern FtAddress32 g_render_signed_square_lookup_center_pointer;
 extern int32_t g_render_signed_square_lookup_table[810];
 extern int32_t g_render_resource_conversion_pending;
-extern FtAddress32 g_render_rgb_palette_for_quantized_index_table;
-extern FtAddress32 g_render_quantized_rgb_palette_index_table;
+extern uint8_t *g_render_rgb_palette_for_quantized_index_table;
+extern uint8_t *g_render_quantized_rgb_palette_index_table;
 /**
  * Zone de travail RGB24 (lignes de 768 octets) de ft_render_prepare_renderer_resources_for_lookup.
  * Bizarrerie de reconstruction : déclarée sur 8 octets comme dans le decomp, alors que la routine
@@ -1391,8 +1391,8 @@ extern FtPointerTableState g_render_empty_pointer_table;
 /** Table de pointeurs remise à vide à l'initialisation ; aucune routine ne la lit. Origine : 0x005203A0. */
 extern FtPointerTableState g_render_unused_pointer_table;
 
-extern FtAddress32 g_render_rgb_palette_for_quantized_index_table;
-extern FtAddress32 g_render_quantized_rgb_palette_index_table;
+extern uint8_t *g_render_rgb_palette_for_quantized_index_table;
+extern uint8_t *g_render_quantized_rgb_palette_index_table;
 extern int32_t g_render_quantized_palette_initialization_pending;
 extern int32_t g_render_resource_conversion_pending;
 
@@ -1402,8 +1402,8 @@ extern uint32_t g_render_shared_record_field0;
 extern uint32_t g_render_shared_record_field4;
 extern uint8_t g_render_workspace_a;
 extern uint8_t g_render_workspace_b;
-extern FtAddress32 g_render_workspace_cursor_a;
-extern FtAddress32 g_render_workspace_cursor_b;
+extern uint8_t *g_render_workspace_cursor_a;
+extern uint8_t *g_render_workspace_cursor_b;
 extern uint32_t g_render_resource_table_offset;
 extern uint32_t g_render_resource_entry_count;
 extern FtAddress32 g_render_shared_record_pointer_table[1024];

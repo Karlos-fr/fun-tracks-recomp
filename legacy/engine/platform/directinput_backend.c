@@ -50,7 +50,7 @@ uint8_t g_keyboard_code_to_text[84] =
     "\377\377\377\377\377\377\377\377\377\377\377\377\377" "789-456+1230.";
 
 /* Origine : 0x0050DE10 g_FtKeyboardTextRingCursor. */
-FtAddress32 g_keyboard_text_ring_cursor;
+uint8_t *g_keyboard_text_ring_cursor;
 
 /* Origine : 0x0050DE14 g_FtKeyboardEventHookByOffset50DE14. */
 FtCodePtr32 g_keyboard_event_hook;

@@ -24,7 +24,7 @@ extern uint8_t *g_menu_car_placement_file;
 extern int32_t g_menu_cd_check_timer;
 extern int32_t g_menu_language_index;
 extern int32_t g_menu_pending_network_role_selection;
-extern FtAddress32 g_menu_car_texture_allocation;
+extern uint8_t *g_menu_car_texture_allocation;
 extern int32_t g_game_skip_display_mode_prepass_once;
 extern uint8_t *g_menu_track_sprites;
 extern FtSoftwareRendererResourceHandle *g_menu_credits_first_sprite;

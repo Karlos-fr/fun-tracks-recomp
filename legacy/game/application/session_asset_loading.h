@@ -32,9 +32,9 @@ extern char g_app_misc_sprite_name[];
 extern char g_app_general_asset_directory_name[];
 
 extern FtAddress32 g_sim_level_placements;
-extern FtAddress32 g_car_placement_data;
-extern FtAddress32 g_level_mesh_data;
-extern FtAddress32 g_car_mesh_data;
+extern uint8_t *g_car_placement_data;
+extern uint8_t *g_level_mesh_data;
+extern uint8_t *g_car_mesh_data;
 extern uint8_t *g_sim_ignition_bitmap_font_data;
 extern FtAddress32 g_race_memory_arena;
 extern uint8_t *g_app_s_pan_gfx_pic_data;

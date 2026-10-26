@@ -168,7 +168,7 @@ extern FtAddress32 g_track_node_pointer_pool;
 extern FtTrackNodeSearch g_track_node_search;
 extern FtAddress32 g_track_road_node_cursor;
 extern FtAddress32 g_track_mesh_faces;
-extern FtAddress32 g_level_mesh_data;
+extern uint8_t *g_level_mesh_data;
 extern FtAddress32 g_sim_level_placements;
 extern char g_track_region_name[12];
 extern int32_t g_race_end_fade_countdown;

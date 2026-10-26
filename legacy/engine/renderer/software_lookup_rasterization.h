@@ -80,11 +80,11 @@ extern int32_t g_render_lookup_edges_allocated;
  * sommet haut au sommet du milieu, arête longue (haut vers bas), arête du milieu au bas.
  * Origine : 0x0051A9D8, 0x0051A9DC, 0x0051A9E0.
  */
-extern FtAddress32 g_render_lookup_upper_edge;
+extern uint8_t *g_render_lookup_upper_edge;
 
-extern FtAddress32 g_render_lookup_long_edge;
+extern uint8_t *g_render_lookup_long_edge;
 
-extern FtAddress32 g_render_lookup_lower_edge;
+extern uint8_t *g_render_lookup_lower_edge;
 
 typedef struct FtRasterLookupTriangle {
     uint32_t reserved_00;

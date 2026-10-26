@@ -18,7 +18,7 @@
 #endif
 
 extern const GUID g_net_direct_play_application_guid;
-extern FtAddress32 g_application_instance_handle;
+extern void *g_application_instance_handle;
 extern int32_t g_application_window_active;
 extern char g_application_window_class_name[];
 extern int32_t g_application_lifecycle_phase;

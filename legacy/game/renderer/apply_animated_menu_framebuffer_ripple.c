@@ -27,7 +27,7 @@
  * manifest targets). */
 extern uint32_t g_gfx_display_mode_index;
 extern uint8_t *g_gfx_software_framebuffer;
-extern FtAddress32 g_gfx_byte_band_lookup_base;
+extern uint8_t *g_gfx_byte_band_lookup_base;
 extern uint8_t *g_gfx_active_level_shadow_data;
 
 /* Origine : 0x00404360 DrawTimedTextMessages. */

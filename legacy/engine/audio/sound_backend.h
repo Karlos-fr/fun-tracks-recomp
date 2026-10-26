@@ -40,8 +40,8 @@ extern int32_t g_sound_mixer_scratch_buffer_a_initialized;
 extern int32_t g_sound_mixer_scratch_buffer_b_initialized;
 extern int32_t g_sound_mixer_scratch_buffer_c_initialized;
 extern FtAddress32 g_sound_mixer_sample_scale_table[3];
-extern FtAddress32 g_sound_mixer_workspace_allocation;
-extern FtAddress32 g_sound_mixer_auxiliary_allocation;
+extern uint8_t *g_sound_mixer_workspace_allocation;
+extern uint8_t *g_sound_mixer_auxiliary_allocation;
 extern int32_t g_sound_output_lead_bytes;
 /**
  * Avance d'écriture sur la lecture, en blocs de 10 ms (premier mot de la configuration : 5 au

@@ -100,8 +100,8 @@ extern short *g_sound_mixer_scratch_buffer_b;
 extern short *g_sound_mixer_scratch_buffer_c;
 extern int32_t g_sound_mixer_scratch_buffer_c_initialized;
 extern FtAddress32 g_sound_mixer_sample_scale_table[3];
-extern FtAddress32 g_sound_mixer_workspace_allocation;
-extern FtAddress32 g_sound_mixer_auxiliary_allocation;
+extern uint8_t *g_sound_mixer_workspace_allocation;
+extern uint8_t *g_sound_mixer_auxiliary_allocation;
 extern int32_t g_sound_output_initialized;
 extern int32_t g_sound_output_lead_bytes;
 extern int32_t g_sound_output_buffer_size;
@@ -1441,7 +1441,7 @@ short *g_sound_mixer_scratch_buffer_a;
 short *g_sound_mixer_scratch_buffer_c;
 
 /* Origine : 0x005203E4 g_FtSoundMixerWorkspaceAllocation. */
-FtAddress32 g_sound_mixer_workspace_allocation;
+uint8_t *g_sound_mixer_workspace_allocation;
 
 /* Origine : 0x005203E8 g_FtSoundMixerPositionDivisor. */
 int32_t g_sound_mixer_position_divisor;
@@ -1456,7 +1456,7 @@ uint32_t g_sound_mixer_is_16_bit;
 uint32_t g_sound_mixer_sample_bits;
 
 /* Origine : 0x0052040C g_FtSoundMixerAuxiliaryAllocation. */
-FtAddress32 g_sound_mixer_auxiliary_allocation;
+uint8_t *g_sound_mixer_auxiliary_allocation;
 
 /* Origine : 0x00520410 g_FtSoundMixerScratchBufferAInitialized. */
 int32_t g_sound_mixer_scratch_buffer_a_initialized;

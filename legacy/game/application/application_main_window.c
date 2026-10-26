@@ -231,7 +231,7 @@ int32_t g_app_unused_after_mode_switch_flag = 0;
 /* Origine : 0x00493714 g_FtApplicationLifecyclePhase. */
 int32_t g_application_lifecycle_phase = 0;
 /* Origine : 0x00493718 g_FtSoundWindow. */
-FtAddress32 g_sound_window = 0;
+void *g_sound_window = 0;
 /* Origine : 0x0049371C g_FtApplicationClockMilliseconds. */
 int32_t g_application_clock_milliseconds = 0;
 /* Origine : 0x00493720 g_FtApplicationWindowClassName. */

@@ -441,7 +441,7 @@ extern unsigned char g_app_flying_parts_smoke_frames[400];
 extern FtAddress32 g_sim_car_camera_base;
 extern int32_t g_sim_track_segment_count;
 extern FtAddress32 g_sim_level_placements;
-extern FtAddress32 g_level_mesh_data;
+extern uint8_t *g_level_mesh_data;
 #pragma pack(push, 4)
 typedef union FtType3DoubleWords { double value; int32_t words[2]; } FtType3DoubleWords;
 
@@ -753,7 +753,7 @@ extern int abs(int value);
 
 /* weather object update views. */
 
-extern FtAddress32 g_level_shd_aligned_allocation;
+extern uint8_t *g_level_shd_aligned_allocation;
 extern int g_race_speed_range_rule_mode;
 extern int32_t g_sim_weather_phase;
 extern double g_ghost_frame_time;

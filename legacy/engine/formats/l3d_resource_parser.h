@@ -140,7 +140,7 @@ typedef struct FtResourceChunkScope {
 
 /** Pile des blocs ouverts (le plus profond en dernier). Origine : 0x00525BEC. */
 extern FtAddress32 g_l3d_chunk_scope_head;
-extern FtAddress32 g_resource_chunk_cursor;
+extern uint8_t *g_resource_chunk_cursor;
 
 unsigned short ft_l3d_begin_next_resource_chunk(void);
 void ft_l3d_end_current_resource_chunk(void);

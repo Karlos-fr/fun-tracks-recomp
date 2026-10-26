@@ -3611,7 +3611,7 @@ float g_fmt_ds_mesh_matrix_02;
 int32_t g_fmt_ds_read_value;
 
 /* Origine : 0x0051FCD4 g_Ft3dsChunkCursor. */
-FtAddress32 g_render_ds_chunk_cursor;
+uint8_t *g_render_ds_chunk_cursor;
 
 /* Origine : 0x0051FD28 g_FtOpaqueZeroFillRegion_0051FD28. */
 uint8_t g_fmt_ds_name_buffer[256];
@@ -3638,7 +3638,7 @@ extern uint32_t g_fmt_ds_parse_result_values[219];
 extern FtAddress32 g_fmt_ds_primary_list_insert_cursor;
 extern FtAddress32 g_fmt_ds_secondary_list_insert_cursor;
 extern uint32_t g_fmt_ds_parser_scratch_values[22];
-extern FtAddress32 g_fmt_ds_chunk_end;
+extern uint8_t *g_fmt_ds_chunk_end;
 
 extern FtAddress32 g_fmt_ds_primary_list_head;
 extern FtAddress32 g_fmt_ds_secondary_list_head;
@@ -3711,8 +3711,8 @@ FtFiveAllocationRecord ft_render_parse_ds_chunk_stream(
 }
 
 
-extern FtAddress32 g_render_ds_chunk_cursor;
-extern FtAddress32 g_fmt_ds_chunk_end;
+extern uint8_t *g_render_ds_chunk_cursor;
+extern uint8_t *g_fmt_ds_chunk_end;
 extern int32_t g_fmt_ds_loop_index;
 extern float g_fmt_ds_mesh_matrix_02;
 extern int32_t g_fmt_ds_read_value;
