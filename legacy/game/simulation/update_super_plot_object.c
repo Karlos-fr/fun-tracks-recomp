@@ -206,43 +206,29 @@ void ft_sim_update_dynamic_world_object_type3(FtType3WorldObjectPartial *object_
     ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->turbo_mode = 0;
 
     if (mode == 0) {
-        if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_L42ED((void *)(uintptr_t)(((uint8_t *)g_car_world_object_base) +
-                (car_index << 5)), 0x1c) != 0) {
-            ft_scene_remove_world_spatial_object((void *)(uintptr_t)
-                (((uint8_t *)g_car_world_object_base) + (car_index << 5)));
+        if (g_car_world_object_base[car_index].movement_mode != 0) {
+            ft_scene_remove_world_spatial_object(&g_car_world_object_base[car_index]);
         }
-        if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_L42ED((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_OWNER_GROUP +
-                (car_index << 7)), 0x1c) != 0) {
-            ft_scene_remove_world_spatial_object((void *)(uintptr_t)
-                (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_OWNER_GROUP + (car_index << 7)));
+        if (g_race_car_wheel_transforms[car_index * 4].movement_mode != 0) {
+            ft_scene_remove_world_spatial_object(&g_race_car_wheel_transforms[car_index * 4]);
         }
-        if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_L42ED((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_OWNER_GROUP +
-                (car_index << 7)), 0x3c) != 0) {
-            ft_scene_remove_world_spatial_object((void *)(uintptr_t)
-                (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_OWNER_GROUP + (car_index << 7) + 0x20));
+        if (g_race_car_wheel_transforms[car_index * 4 + 1].movement_mode != 0) {
+            ft_scene_remove_world_spatial_object(&g_race_car_wheel_transforms[car_index * 4 + 1]);
         }
-        if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_L42ED((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_OWNER_GROUP +
-                (car_index << 7)), 0x5c) != 0) {
-            ft_scene_remove_world_spatial_object((void *)(uintptr_t)
-                (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_OWNER_GROUP + (car_index << 7) + 0x40));
+        if (g_race_car_wheel_transforms[car_index * 4 + 2].movement_mode != 0) {
+            ft_scene_remove_world_spatial_object(&g_race_car_wheel_transforms[car_index * 4 + 2]);
         }
-        if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_L42ED((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_OWNER_GROUP +
-                (car_index << 7)), 0x7c) != 0) {
-            ft_scene_remove_world_spatial_object((void *)(uintptr_t)
-                (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_OWNER_GROUP + (car_index << 7) + 0x60));
+        if (g_race_car_wheel_transforms[car_index * 4 + 3].movement_mode != 0) {
+            ft_scene_remove_world_spatial_object(&g_race_car_wheel_transforms[car_index * 4 + 3]);
         }
-        if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_L42ED((void *)(uintptr_t)(((uint8_t *)g_race_car_object_transforms) +
-                (car_index << 5)), 0x1c) != 0 && FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CHEAT_GATE == 0) {
-            ft_scene_remove_world_spatial_object((void *)(uintptr_t)
-                (((uint8_t *)g_race_car_object_transforms) + (car_index << 5)));
+        if (g_race_car_object_transforms[car_index].movement_mode != 0 && FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CHEAT_GATE == 0) {
+            ft_scene_remove_world_spatial_object(&g_race_car_object_transforms[car_index]);
         }
         if (((int32_t *)(uintptr_t)g_race_participant_base)[
                 car_index + car_index * 18] == 7 &&
                 FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CHEAT_GATE == 0) {
-            if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_L42ED((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_OWNER_EXTRA +
-                    (car_index << 5)), 0x1c) != 0) {
-                ft_scene_remove_world_spatial_object((void *)(uintptr_t)
-                    (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_OWNER_EXTRA + (car_index << 5)));
+            if (g_race_car_body_transforms[car_index].movement_mode != 0) {
+                ft_scene_remove_world_spatial_object(&g_race_car_body_transforms[car_index]);
             }
         }
 
@@ -534,43 +520,29 @@ void ft_sim_update_dynamic_world_object_type3(FtType3WorldObjectPartial *object_
             ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->is_just_recovered = 1;
             ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->is_recovering_fall = 0;
             ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->turbo_charge = 100.0;
-            if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_L42ED((void *)(uintptr_t)(((uint8_t *)g_car_world_object_base) +
-                    (car_index << 5)), 0x1c) == 0 && FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CHEAT_GATE == 0) {
-                ft_scene_insert_world_spatial_object((void *)(uintptr_t)
-                    (((uint8_t *)g_car_world_object_base) + (car_index << 5)));
+            if (g_car_world_object_base[car_index].movement_mode == 0 && FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CHEAT_GATE == 0) {
+                ft_scene_insert_world_spatial_object(&g_car_world_object_base[car_index]);
             }
-            if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_L42ED((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_OWNER_GROUP +
-                    (car_index << 7)), 0x1c) == 0) {
-                ft_scene_insert_world_spatial_object((void *)(uintptr_t)
-                    (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_OWNER_GROUP + (car_index << 7)));
+            if (g_race_car_wheel_transforms[car_index * 4].movement_mode == 0) {
+                ft_scene_insert_world_spatial_object(&g_race_car_wheel_transforms[car_index * 4]);
             }
-            if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_L42ED((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_OWNER_GROUP +
-                    (car_index << 7)), 0x3c) == 0) {
-                ft_scene_insert_world_spatial_object((void *)(uintptr_t)
-                    (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_OWNER_GROUP + (car_index << 7) + 0x20));
+            if (g_race_car_wheel_transforms[car_index * 4 + 1].movement_mode == 0) {
+                ft_scene_insert_world_spatial_object(&g_race_car_wheel_transforms[car_index * 4 + 1]);
             }
-            if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_L42ED((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_OWNER_GROUP +
-                    (car_index << 7)), 0x5c) == 0) {
-                ft_scene_insert_world_spatial_object((void *)(uintptr_t)
-                    (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_OWNER_GROUP + (car_index << 7) + 0x40));
+            if (g_race_car_wheel_transforms[car_index * 4 + 2].movement_mode == 0) {
+                ft_scene_insert_world_spatial_object(&g_race_car_wheel_transforms[car_index * 4 + 2]);
             }
-            if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_L42ED((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_OWNER_GROUP +
-                    (car_index << 7)), 0x7c) == 0) {
-                ft_scene_insert_world_spatial_object((void *)(uintptr_t)
-                    (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_OWNER_GROUP + (car_index << 7) + 0x60));
+            if (g_race_car_wheel_transforms[car_index * 4 + 3].movement_mode == 0) {
+                ft_scene_insert_world_spatial_object(&g_race_car_wheel_transforms[car_index * 4 + 3]);
             }
-            if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_L42ED((void *)(uintptr_t)(((uint8_t *)g_race_car_object_transforms) +
-                    (car_index << 5)), 0x1c) == 0 && FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CHEAT_GATE == 0) {
-                ft_scene_insert_world_spatial_object((void *)(uintptr_t)
-                    (((uint8_t *)g_race_car_object_transforms) + (car_index << 5)));
+            if (g_race_car_object_transforms[car_index].movement_mode == 0 && FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CHEAT_GATE == 0) {
+                ft_scene_insert_world_spatial_object(&g_race_car_object_transforms[car_index]);
             }
             if (((int32_t *)(uintptr_t)g_race_participant_base)[
                     car_index + car_index * 18] == 7 &&
                     FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CHEAT_GATE == 0) {
-                if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_L42ED((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_OWNER_EXTRA +
-                        (car_index << 5)), 0x1c) == 0) {
-                    ft_scene_insert_world_spatial_object((void *)(uintptr_t)
-                        (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_OWNER_EXTRA + (car_index << 5)));
+                if (g_race_car_body_transforms[car_index].movement_mode == 0) {
+                    ft_scene_insert_world_spatial_object(&g_race_car_body_transforms[car_index]);
                 }
             }
 
