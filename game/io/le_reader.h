@@ -1,0 +1,75 @@
+/**
+ * @file le_reader.h
+ * @brief Lecture des fichiers du jeu : entiers petit-boutistes lus octet par octet.
+ *
+ * Les fichiers de 1997 rangent leurs nombres dans l'ordre du x86 (octet de poids faible d'abord).
+ * Ces fonctions les lisent sans poser de structure sur les octets chargés : le résultat ne dépend
+ * ni de l'ordre des octets de la machine, ni de la taille des pointeurs, ni de l'alignement. Un
+ * lecteur suit sa position ; une lecture qui dépasserait la fin rend 0 et marque le lecteur en
+ * échec, ce que l'appelant vérifie une fois à la fin.
+ */
+#ifndef FT_LE_READER_H
+#define FT_LE_READER_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/** Position de lecture dans un bloc d'octets chargé. */
+typedef struct FtLeReader {
+    const uint8_t *data; /**< Premier octet du bloc. */
+    size_t size;         /**< Taille du bloc en octets. */
+    size_t position;     /**< Prochain octet lu. */
+    int failed;          /**< 1 dès qu'une lecture a dépassé la fin. */
+} FtLeReader;
+
+/** @brief Prépare un lecteur au début d'un bloc. */
+void ft_le_reader_init(FtLeReader *reader, const void *data, size_t size);
+
+/** @brief Place le lecteur à une position absolue (échec si elle dépasse la fin). */
+void ft_le_reader_seek(FtLeReader *reader, size_t position);
+
+/** @brief Lit un octet. */
+uint8_t ft_le_read_u8(FtLeReader *reader);
+
+/** @brief Lit un entier de 16 bits sans signe. */
+uint16_t ft_le_read_u16(FtLeReader *reader);
+
+/** @brief Lit un entier de 16 bits signé. */
+int16_t ft_le_read_i16(FtLeReader *reader);
+
+/** @brief Lit un entier de 32 bits sans signe. */
+uint32_t ft_le_read_u32(FtLeReader *reader);
+
+/** @brief Lit un entier de 32 bits signé. */
+int32_t ft_le_read_i32(FtLeReader *reader);
+
+/** @brief Lit un flottant de 32 bits (IEEE 754). */
+float ft_le_read_f32(FtLeReader *reader);
+
+/** @brief Copie count octets tels quels (texte, pixels). */
+void ft_le_read_bytes(FtLeReader *reader, void *out, size_t count);
+
+/** @brief Entier de 16 bits sans signe à un décalage d'un bloc (sans contrôle de taille). */
+uint16_t ft_le_u16_at(const void *data, size_t offset);
+
+/** @brief Entier de 32 bits sans signe à un décalage d'un bloc (sans contrôle de taille). */
+uint32_t ft_le_u32_at(const void *data, size_t offset);
+
+/**
+ * @brief Décode en place une suite de mots de 32 bits petit-boutistes (maillages, animations,
+ * placements) : chaque mot devient un int32_t de la machine. Sur une machine petit-boutiste, les
+ * octets ne changent pas.
+ * @param words Bloc chargé, aligné sur 4 octets.
+ * @param byte_count Taille du bloc ; un reste de moins de 4 octets n'est pas touché.
+ */
+void ft_le_decode_words(void *words, size_t byte_count);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* FT_LE_READER_H */

@@ -18,7 +18,7 @@
 #define FT_WORLD_GEOMETRY_CELL_WIDTH (g_world_geometry_collection_state.cell_width)
 #define FT_WORLD_GEOMETRY_ROW_DEPTH (g_world_geometry_collection_state.cell_height)
 #define FT_WORLD_GEOMETRY_ROW_CELL_COUNT (g_world_geometry_collection_state.column_count)
-#define FT_WORLD_GEOMETRY_CELL_TABLE (g_world_geometry_collection_state.grid_allocation)
+#define FT_WORLD_GEOMETRY_CELL_TABLE (g_world_geometry_collection_state.cells)
 
 /* Candidate scratch of 0x00412F00 (.bss). The program references only
  * 0x005C2F40 and 0x005C2F48 before the next referenced address 0x005C30D0,
@@ -72,10 +72,10 @@ FtSimTrackContact *ft_sim_probe_track_contact(
     /* Recomp (étape 8.1) : les deux parcours de bornes (assembleur 0x004466A8 et 0x00446711)
      * sont en C (game/simulation/spatial_bounds.c), vérifiés contre l'original par tests/units. */
     candidate_end = ft_sim_collect_lower_bound_hits(
-        (const FtSpatialBound *const *)cell->lower_items, cell->lower_count,
+        cell->lower_items, cell->lower_count,
         fixed_depth, fixed_position, g_collision_spatial_scratch);
     candidate_end = ft_sim_collect_upper_bound_hits(
-        (const FtSpatialBound *const *)cell->upper_items, cell->upper_count,
+        cell->upper_items, cell->upper_count,
         fixed_depth, fixed_position, candidate_end);
 
     if (candidate_end == g_collision_spatial_scratch) {

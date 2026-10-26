@@ -30,7 +30,9 @@ add_library(ft_game STATIC
     game/audio/sound_voice_mixer.c
     game/video/cdp_frame_decoder.c
     game/simulation/spatial_bounds.c
-    game/math/fixed_point.c)
+    game/math/fixed_point.c
+    game/io/le_reader.c
+    game/world/srf_file.c)
 target_include_directories(ft_game PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 # CRT statique, comme le jeu importé qui lie cette bibliothèque (legacy/legacy.cmake).
 set_property(TARGET ft_game PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
