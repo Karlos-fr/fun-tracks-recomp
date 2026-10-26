@@ -3,7 +3,7 @@
  * @brief Rastériseur « lookup » : lignes, zones de travail, triangles, découpe et
  * pentes (0x0045CAC0-0x0045D904).
  */
-#include "render/software/software_lookup_rasterization.h"
+#include "tests/units/reference/software_lookup_rasterization.h"
 
 /* Origine : 0x004BACDC g_FtRendererScratchInitializedByOffset4BACDC. */
 int32_t g_render_lookup_edges_allocated = 0;

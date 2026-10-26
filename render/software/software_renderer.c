@@ -19,8 +19,6 @@
  * appelle les routines directement) ; restent les préparations. */
 int32_t ft_render_register_software_renderer_callbacks(void)
 {
-    ft_render_initialize_sample_edge_buffers();
-    ft_render_initialize_lookup_edge_buffers();
     ft_render_initialize_software_renderer_resource_handle_pool();
     return 1;
 }
