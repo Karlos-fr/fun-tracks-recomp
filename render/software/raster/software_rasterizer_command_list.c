@@ -14,6 +14,7 @@
 
 #include "render/ft_render_primitives.h"
 #include "render/software/ft_render_flat.h"
+#include "render/software/ft_render_textured.h"
 #include "render/software/ft_render_tint.h"
 
 #include <float.h>
@@ -75,6 +76,16 @@ static int draw_command_in_c(const FtRenderCommandList *list, const FtRenderFlat
         ft_render_draw_flat_triangle(target, xy,
                                      ft_render_flat_shade_color(list->shade_table, triangle->shade_row,
                                                                 triangle->shade_column));
+        return 1;
+    }
+    case FT_RENDER_COMMAND_TEXTURED_TRIANGLE: {
+        const FtRenderCommandTexturedTriangle *triangle = (const FtRenderCommandTexturedTriangle *)record;
+
+        for (vertex = 0; vertex < 3; ++vertex) {
+            xy[vertex * 2] = triangle->vertices[vertex].x_fixed8;
+            xy[vertex * 2 + 1] = triangle->vertices[vertex].y_fixed8;
+        }
+        ft_render_draw_textured_triangle(target, xy, &triangle->texture_coordinates->u0, triangle->texture_page);
         return 1;
     }
     case FT_RENDER_COMMAND_TINT_TRIANGLE: {
@@ -230,7 +241,8 @@ static int draw_command_list(const void *list_address, int skip_scene_commands)
         }
 #if defined(_M_IX86)
         /* Types portés en 8.6, comparés à l'assembleur sur demande. */
-        if ((record[0] == FT_RENDER_COMMAND_TINT_PIXEL || record[0] == FT_RENDER_COMMAND_TINT_TRIANGLE) &&
+        if ((record[0] == FT_RENDER_COMMAND_TINT_PIXEL || record[0] == FT_RENDER_COMMAND_TINT_TRIANGLE ||
+             record[0] == FT_RENDER_COMMAND_TEXTURED_TRIANGLE) &&
             verify_enabled()) {
             if (verify_command(list, &single_list, single, &target, record) != 0) {
                 return -1;
