@@ -2,11 +2,12 @@
 
 Le code importé additionne des octets à des globales FtAddress32 (« base + index * 32 »). Si la
 globale devient un pointeur de structure, ces additions changent de sens sans avertissement. Pour
-chaque nom, l'outil écrit « ((uint8_t *)NOM) » devant chaque addition ou soustraction, et pour le
-premier argument d'une macro d'accès (« FT_L(NOM, 0x7c) »), qui n'est pas
-déjà faite sur une conversion en octets, et remplace « (*(uint8_t **)&NOM) » par la même forme.
+chaque nom (et les macros qui ne font que le nommer), l'outil écrit « ((uint8_t *)NOM) » pour chaque
+addition ou soustraction qui n'est pas déjà faite sur une conversion en octets, et pour le premier
+argument d'une macro d'accès (« FT_L(NOM, 0x7c) ») ; « (*(uint8_t **)&NOM) » prend la même forme.
+À lancer AVANT le changement de type : après, une addition d'éléments serait prise pour des octets.
 
-Usage : python tools/retype_global.py ... après python tools/byte_view.py NOM [NOM...] [--dry-run]
+Usage : python tools/byte_view.py NOM [NOM...] [--dry-run], puis python tools/retype_global.py ...
 """
 import argparse
 import pathlib
