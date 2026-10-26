@@ -511,7 +511,7 @@ void ft_app_load_texture_data(void)
 
 
 extern uint32_t g_game_arena_allocated_byte_count;
-extern FtAddress32 g_sim_ignition_bitmap_font_data;
+extern uint8_t *g_sim_ignition_bitmap_font_data;
 extern FtAddress32 g_race_memory_arena;
 extern char g_font_asset_directory_name[32];
 
@@ -588,14 +588,14 @@ void ft_app_load_fonts(void)
 
 extern uint32_t g_game_arena_allocated_byte_count;
 extern FtAddress32 g_race_memory_arena;
-extern FtAddress32 g_app_s_pan_gfx_pic_data;
-extern FtAddress32 g_app_n_pan_gfx_pic_data;
-extern FtAddress32 g_app_h_pan1_pic_data;
-extern FtAddress32 g_app_h_pan2_pic_data;
-extern FtAddress32 g_app_s_signs_pic_data;
-extern FtAddress32 g_app_n_signs_pic_data;
-extern FtAddress32 g_app_h_signs_pic_data;
-extern FtAddress32 g_app_pokal_pic_data;
+extern uint8_t *g_app_s_pan_gfx_pic_data;
+extern uint8_t *g_app_n_pan_gfx_pic_data;
+extern uint8_t *g_app_h_pan1_pic_data;
+extern uint8_t *g_app_h_pan2_pic_data;
+extern uint8_t *g_app_s_signs_pic_data;
+extern uint8_t *g_app_n_signs_pic_data;
+extern uint8_t *g_app_h_signs_pic_data;
+extern uint8_t *g_app_pokal_pic_data;
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
     g_game_arena_allocated_byte_count
@@ -706,28 +706,28 @@ FtAddress32 g_car_mesh_data;
 FtAddress32 g_car_placement_data;
 
 /* Origine : 0x00563C08 g_FtSPanGfxPicData. */
-FtAddress32 g_app_s_pan_gfx_pic_data;
+uint8_t *g_app_s_pan_gfx_pic_data;
 
 /* Origine : 0x00563C00 g_FtNPanGfxPicData. */
-FtAddress32 g_app_n_pan_gfx_pic_data;
+uint8_t *g_app_n_pan_gfx_pic_data;
 
 /* Origine : 0x0058A430 g_FtHPan1PicData. */
-FtAddress32 g_app_h_pan1_pic_data;
+uint8_t *g_app_h_pan1_pic_data;
 
 /* Origine : 0x0058A440 g_FtHPan2PicData. */
-FtAddress32 g_app_h_pan2_pic_data;
+uint8_t *g_app_h_pan2_pic_data;
 
 /* Origine : 0x0054F990 g_FtSSignsPicData. */
-FtAddress32 g_app_s_signs_pic_data;
+uint8_t *g_app_s_signs_pic_data;
 
 /* Origine : 0x0054F910 g_FtNSignsPicData. */
-FtAddress32 g_app_n_signs_pic_data;
+uint8_t *g_app_n_signs_pic_data;
 
 /* Origine : 0x0054F950 g_FtHSignsPicData. */
-FtAddress32 g_app_h_signs_pic_data;
+uint8_t *g_app_h_signs_pic_data;
 
 /* Origine : 0x0058A43C g_FtPokalPicData. */
-FtAddress32 g_app_pokal_pic_data;
+uint8_t *g_app_pokal_pic_data;
 
 /* Data of this object in original address order, moved from the
  * reconstruction scaffolding (original .data layout). */

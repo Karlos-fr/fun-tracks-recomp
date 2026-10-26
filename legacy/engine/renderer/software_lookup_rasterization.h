@@ -166,7 +166,7 @@ extern uint32_t g_render_mirror_viewport_right_fixed8;
 
 extern uint32_t g_render_mirror_pitch;
 
-extern FtAddress32 g_render_mirror_buffer;
+extern uint8_t *g_render_mirror_buffer;
 
 /** Entrée des noyaux d'arête du tracé non découpé. Origine : 0x0051A9A0. */
 extern FtRasterEdgeInput g_render_lookup_edge_input;

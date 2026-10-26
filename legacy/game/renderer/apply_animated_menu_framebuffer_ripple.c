@@ -26,9 +26,9 @@
  * dimension table, the framebuffer and the colour lookup (see the unit
  * manifest targets). */
 extern uint32_t g_gfx_display_mode_index;
-extern FtAddress32 g_gfx_software_framebuffer;
+extern uint8_t *g_gfx_software_framebuffer;
 extern FtAddress32 g_gfx_byte_band_lookup_base;
-extern FtAddress32 g_gfx_active_level_shadow_data;
+extern uint8_t *g_gfx_active_level_shadow_data;
 
 /* Origine : 0x00404360 DrawTimedTextMessages. */
 /*

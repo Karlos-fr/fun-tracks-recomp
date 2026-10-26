@@ -10,7 +10,7 @@
 #include "renderer/renderer.h"
 
 
-extern FtAddress32 g_software_renderer_buffer;
+extern uint8_t *g_software_renderer_buffer;
 extern uint32_t g_software_renderer_pitch;
 extern uint32_t g_software_renderer_width;
 extern uint32_t g_software_renderer_height;
@@ -33,7 +33,7 @@ extern uint32_t g_render_mirror_viewport_bottom_fixed8;
 extern uint32_t g_render_mirror_pitch;
 extern uint32_t g_render_mirror_viewport_left_fixed8;
 extern uint32_t g_render_mirror_viewport_right_fixed8;
-extern FtAddress32 g_render_mirror_buffer;
+extern uint8_t *g_render_mirror_buffer;
 
 extern const float g_software_renderer_fixed_transform_scale;
 /* Native byte cursor: keeps staged list reads in MSVC 4.2.
@@ -42,7 +42,7 @@ extern const char *g_software_renderer_current_list_entry;
 extern uint32_t g_software_renderer_list_entry_stride_dwords;
 extern FtRasterSampleTriangle g_software_renderer_raster_sample_triangle;
 /** Table de couleurs (256 octets) appliquée par les copies d'image du rendu logiciel ; posée par le jeu avant de dessiner. Origine : 0x005C80A8. */
-extern FtAddress32 g_render_active_color_lookup_table;
+extern uint8_t *g_render_active_color_lookup_table;
 
 typedef struct FtSoftwareRendererSubmissionScratch {
     FtAddress32 position_00;

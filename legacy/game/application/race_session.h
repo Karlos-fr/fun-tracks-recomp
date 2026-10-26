@@ -53,16 +53,16 @@ extern int32_t g_race_display_mode_code;
 extern int32_t g_race_render_configuration_index_table[];
 extern FtAddress32 g_sim_active_race_render_configuration;
 extern int32_t g_race_render_configuration_index;
-extern FtAddress32 g_app_s_pan_gfx_pic_data;
-extern FtAddress32 g_app_n_pan_gfx_pic_data;
-extern FtAddress32 g_app_h_pan1_pic_data;
-extern FtAddress32 g_app_h_pan2_pic_data;
-extern FtAddress32 g_app_s_signs_pic_data;
-extern FtAddress32 g_app_n_signs_pic_data;
-extern FtAddress32 g_app_h_signs_pic_data;
-extern FtAddress32 g_app_system_graphics_data;
-extern FtAddress32 g_app_system_graphics2_data;
-extern FtAddress32 g_app_pokal_pic_data;
+extern uint8_t *g_app_s_pan_gfx_pic_data;
+extern uint8_t *g_app_n_pan_gfx_pic_data;
+extern uint8_t *g_app_h_pan1_pic_data;
+extern uint8_t *g_app_h_pan2_pic_data;
+extern uint8_t *g_app_s_signs_pic_data;
+extern uint8_t *g_app_n_signs_pic_data;
+extern uint8_t *g_app_h_signs_pic_data;
+extern uint8_t *g_app_system_graphics_data;
+extern uint8_t *g_app_system_graphics2_data;
+extern uint8_t *g_app_pokal_pic_data;
 extern int32_t g_race_clock_baseline_milliseconds;
 extern double g_sim_current_lap_record_time;
 /* Keep this order with g_sim_active_car_count for the elimination loop CMP. */
@@ -129,9 +129,9 @@ extern FtAddress32 g_gfx_byte_band_lookup_base;
 extern FtAddress32 g_gfx_byte_band_lookup_arena_index;
 extern void ft_app_save_fun_win_btz_state(void);
 extern unsigned char g_graphics_backend_config_block[768];
-extern FtAddress32 g_race_source_picture_buffer;
+extern uint8_t *g_race_source_picture_buffer;
 extern int32_t g_race_network_mode;
-extern FtAddress32 g_frame_buffer;
+extern uint8_t *g_frame_buffer;
 
 
 /* Session control, persistence and simulation views. */

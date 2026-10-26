@@ -2957,7 +2957,7 @@ extern double g_menu_credits_time;
 extern int32_t g_menu_frontend_result;
 extern FtSoftwareRendererResourceHandle *g_menu_credits_second_sprite;
 extern FtSoftwareRendererResourceHandle *g_menu_car_picture_sprite;
-extern FtAddress32 g_menu_car_pictures;
+extern uint8_t *g_menu_car_pictures;
 extern double g_menu_voice_timer;
 /* Storage owners referenced by address (no original number left in code).
  * MSVC 4.2 allocates registers from the count of names declared before a
@@ -2966,29 +2966,29 @@ extern double g_menu_voice_timer;
 extern FtMenuObjectRecord *g_menu_language_pages[6][FT_MENU_PAGE_COUNT];
 extern const char *g_menu_intro_video_files[6];
 extern double g_menu_ripple_in_time;
-extern FtAddress32 g_menu_palette;
+extern uint8_t *g_menu_palette;
 /* This declaration order restores the menu-gate loads and the secondary-list
  * owner reload under MSVC 4.2 /O2 /G5; all neighboring bodies stay unchanged. */
 
-extern unsigned char * g_gfx_software_framebuffer;
+extern uint8_t *g_gfx_software_framebuffer;
 extern int16_t g_menu_snapshot_player_mode;
 
 extern double g_menu_frame_time_step;
-extern FtAddress32 g_menu_white_palette;
+extern uint8_t *g_menu_white_palette;
 extern FtAddress32 g_menu_last_voice;
 extern int32_t g_menu_network_ready_state;
 extern int32_t g_menu_voice_first_handle;
 extern int32_t g_menu_voice_second_handle;
-extern FtAddress32 g_menu_back_buffer;
+extern uint8_t *g_menu_back_buffer;
 extern int32_t g_menu_applied_cd_volume;
 extern int32_t g_net_active_direct_play_player_count;
 extern int g_menu_snapshot_entry_index;
 extern int32_t g_menu_resource_page_command_seen;
-extern FtAddress32 g_menu_car_mesh_file;
-extern FtAddress32 g_menu_script_file;
+extern uint8_t *g_menu_car_mesh_file;
+extern uint8_t *g_menu_script_file;
 extern int32_t g_menu_car_carousel_direction;
 extern int32_t g_menu_skip_frontend_update;
-extern FtAddress32 g_menu_car_placement_file;
+extern uint8_t *g_menu_car_placement_file;
 extern int32_t g_menu_cd_check_timer;
 extern int32_t g_menu_language_index;
 
@@ -3003,15 +3003,15 @@ extern int32_t g_app_system_font_handles[8];
 extern FtCdpDecoder g_menu_intro_decoder;
 extern int32_t g_menu_frame_tick;
 extern int32_t g_menu_car_spin_time;
-extern FtAddress32 g_menu_intro_videos[6];
-extern FtAddress32 g_menu_blend_palette;
+extern uint8_t *g_menu_intro_videos[6];
+extern uint8_t *g_menu_blend_palette;
 extern int32_t g_menu_selector_spin_time;
 
 extern int32_t g_menu_is_loaded;
 extern int32_t g_menu_is_track_picture_dirty;
 extern FtSoftwareRendererResourceHandle *g_menu_title_sprite;
 extern FtSoftwareRendererResourceHandle *g_menu_track_picture_sprite;
-extern FtAddress32 g_menu_car_select_pictures;
+extern uint8_t *g_menu_car_select_pictures;
 extern int32_t g_menu_is_key_conflict_shown;
 
  /* 00403D10 */

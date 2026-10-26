@@ -63,7 +63,7 @@ typedef struct FtWorldGeometryFace {
 } FtWorldGeometryFace;
 
 
-extern FtAddress32 g_track_loaded_srf_buffer;
+extern uint8_t *g_track_loaded_srf_buffer;
 extern FtWorldGeometryState g_world_geometry_collection_state;
 
 

@@ -159,7 +159,7 @@ extern uint8_t g_keyboard_key_name_storage[1720]; /* 0x00492AF0 */
 extern int32_t g_app_fullscreen_graphics_mode_enabled;
 extern int32_t g_graphics_mode_switch_in_progress;
 extern double g_menu_ripple_in_time;
-extern FtAddress32 g_menu_palette;
+extern uint8_t *g_menu_palette;
 extern int32_t g_menu_pending_network_role_selection;
 extern int32_t g_game_skip_display_mode_prepass_once;
 extern FtAddress32 g_game_main_window;
@@ -167,8 +167,8 @@ extern int32_t g_net_session_mode;
 
 extern uint32_t g_menu_display_width;
 extern uint32_t g_menu_display_height;
-extern FtAddress32 g_render_active_color_lookup_table;
-extern FtAddress32 g_race_color_lookup_table;
+extern uint8_t *g_render_active_color_lookup_table;
+extern uint8_t *g_race_color_lookup_table;
 
 /* ---- External routines ---------------------------------------------- */
 

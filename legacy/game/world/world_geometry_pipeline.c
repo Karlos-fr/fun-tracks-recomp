@@ -20,7 +20,7 @@ int32_t ft_track_compute_signed_q16_ratio(
 }
 
 /* Origine : 0x0049379C g_FtLoadedSrfBuffer. */
-FtAddress32 g_track_loaded_srf_buffer = 0;
+uint8_t *g_track_loaded_srf_buffer = 0;
 /* Origine : 0x004125B0 LoadSrfLevelData. */
 /*
  * Loads an SRF file and turns its stored offsets back into pointers.

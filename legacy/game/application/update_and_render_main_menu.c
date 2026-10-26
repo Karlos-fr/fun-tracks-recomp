@@ -47,8 +47,8 @@ extern int32_t g_menu_available_car_count;
 
 
 extern uint32_t g_gfx_display_mode_index;
-extern FtAddress32 g_gfx_active_level_shadow_data;
-extern FtAddress32 g_software_render_shared_workspace;
+extern uint8_t *g_gfx_active_level_shadow_data;
+extern uint8_t *g_software_render_shared_workspace;
 
 /*
  * Processes runtime input for the main menu and related menu states.
@@ -62,7 +62,7 @@ extern double g_menu_credits_time;
 extern int32_t g_menu_frontend_result;
 extern FtSoftwareRendererResourceHandle *g_menu_credits_second_sprite;
 extern FtSoftwareRendererResourceHandle *g_menu_car_picture_sprite;
-extern FtAddress32 g_menu_car_pictures;
+extern uint8_t *g_menu_car_pictures;
 extern double g_menu_voice_timer;
 /* Storage owners referenced by address (no original number left in code).
  * MSVC 4.2 allocates registers from the count of names declared before a
@@ -71,11 +71,11 @@ extern double g_menu_voice_timer;
 /* This declaration order restores the menu-gate loads and the secondary-list
  * owner reload under MSVC 4.2 /O2 /G5; all neighboring bodies stay unchanged. */
 
-extern unsigned char * g_gfx_software_framebuffer;
+extern uint8_t *g_gfx_software_framebuffer;
 extern int16_t g_menu_snapshot_player_mode;
 
 extern double g_menu_frame_time_step;
-extern FtAddress32 g_menu_white_palette;
+extern uint8_t *g_menu_white_palette;
 extern FtAddress32 g_menu_last_voice;
 extern int32_t g_menu_network_ready_state;
 
@@ -122,11 +122,11 @@ extern int32_t g_menu_is_loaded;
 extern int32_t g_menu_is_track_picture_dirty;
 extern FtSoftwareRendererResourceHandle *g_menu_title_sprite;
 extern FtSoftwareRendererResourceHandle *g_menu_track_picture_sprite;
-extern FtAddress32 g_menu_car_select_pictures;
+extern uint8_t *g_menu_car_select_pictures;
 extern int32_t g_menu_is_key_conflict_shown;
 extern FtSpriteDescriptor g_menu_resource_descriptor;
 
-extern FtAddress32 g_menu_track_sprites;
+extern uint8_t *g_menu_track_sprites;
 extern FtSoftwareRendererResourceHandle *g_menu_credits_first_sprite;
 extern int32_t g_menu_is_settings_saved;
 
@@ -134,20 +134,20 @@ extern double g_menu_preview_phase;
 extern int32_t g_menu_car_mesh_file_size;
 extern int32_t g_menu_voice_first_handle;
 extern int32_t g_menu_voice_second_handle;
-extern FtAddress32 g_menu_back_buffer;
+extern uint8_t *g_menu_back_buffer;
 extern int32_t g_menu_applied_cd_volume;
 extern int32_t g_menu_frame_tick;
 extern int32_t g_menu_car_spin_time;
-extern FtAddress32 g_menu_intro_videos[6];
+extern uint8_t *g_menu_intro_videos[6];
 extern FtSoftwareRendererResourceHandle *g_menu_car_select_sprite;
-extern FtAddress32 g_menu_car_mesh_file;
-extern FtAddress32 g_menu_script_file;
+extern uint8_t *g_menu_car_mesh_file;
+extern uint8_t *g_menu_script_file;
 extern int32_t g_menu_car_carousel_direction;
 extern int32_t g_menu_skip_frontend_update;
-extern FtAddress32 g_menu_car_placement_file;
+extern uint8_t *g_menu_car_placement_file;
 extern int32_t g_menu_cd_check_timer;
 extern int32_t g_menu_language_index;
-extern FtAddress32 g_menu_blend_palette;
+extern uint8_t *g_menu_blend_palette;
 extern int32_t g_menu_selector_spin_time;
 
 extern double g_menu_intro_frame_time;
@@ -156,9 +156,9 @@ extern int32_t g_menu_intro_frame_index;
 
 extern double g_menu_start_race_fade_time;
 extern int32_t g_net_session_mode;
-extern FtAddress32 g_race_color_lookup_table;
+extern uint8_t *g_race_color_lookup_table;
 
-extern FtAddress32 g_render_active_color_lookup_table;
+extern uint8_t *g_render_active_color_lookup_table;
 
 extern int32_t g_app_system_font_handles[8];
 extern uint8_t g_menu_default_key_commands[256];
@@ -792,7 +792,7 @@ FtMenuNetworkSession g_menu_network_session;
 
 /** Palette de travail (768 octets) où se calculent les fondus du frontend avant d'être installée. */
 /* Origine : 0x004BE720 g_FtObservedAbsoluteData_004BE720+0x0. */
-FtAddress32 g_menu_blend_palette;
+uint8_t *g_menu_blend_palette;
 /** Avance de l'animation de rotation de l'image choisie sur la page de sélection (0 : immobile) ; l'échelle vaut 1 - 0,005 fois ce temps. */
 /* Origine : 0x004BE724 g_FtObservedAbsoluteData_004BE720+0x4. */
 int32_t g_menu_selector_spin_time;

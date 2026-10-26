@@ -58,8 +58,8 @@ extern FtMenuPadButtonLatches g_menu_pad_button_latches;
 /** Table de couleurs des menus (menu.tab). Origine : 0x004BE86C. */
 extern FtMenuColorTable g_menu_color_table;
 /** Image flaggor.pic (drapeaux), 38 796 octets. Origine : 0x004BE8A8. */
-extern FtAddress32 g_menu_flags_picture;
+extern uint8_t *g_menu_flags_picture;
 /** Image ign_logo.pic, 9 861 octets. Origine : 0x004BEB48. */
-extern FtAddress32 g_menu_ign_logo_picture;
+extern uint8_t *g_menu_ign_logo_picture;
 
 #endif /* FUNTRACKS_RENDERER_MENU_FRONTEND_STATE_H */

@@ -88,7 +88,7 @@ extern FtAddress32 g_sound_mixer_workspace_allocation; /* 0x005203E4, proven */
 extern FtAddress32 g_sound_mixer_auxiliary_allocation; /* 0x0052040C, proven_role_not_named */
 extern FtAddress32 g_resource_chunk_cursor; /* 0x0052560C, proven */
 extern int32_t g_game_is_race_running; /* 0x00525E5C, proven_role_not_named */
-extern FtAddress32 g_level_color_file_buffer; /* 0x0054F900, proven */
+extern uint8_t *g_level_color_file_buffer; /* 0x0054F900, proven */
 extern int32_t g_game_unread_graphics_error_flag; /* 0x0054F970, proven_role_not_named */
 extern uint8_t g_sim_car_direction_tables[13200];
 extern char g_track_region_name[12];
@@ -106,13 +106,13 @@ extern FtAddress32 g_race_car_wheel_transforms;
 extern FtAddress32 g_race_participant_base; /* 0x00552FFC, proven */
 extern uint32_t g_frame_width; /* 0x00553000, proven */
 extern int32_t g_game_race_loading_step; /* 0x00553290, proven_role_not_named */
-extern FtAddress32 g_level_shadow_data; /* 0x00563BE4, proven */
+extern uint8_t *g_level_shadow_data; /* 0x00563BE4, proven */
 extern int32_t g_game_is_race_ending; /* 0x00563BF4, proven_role_not_named */
 extern uint32_t g_frame_height; /* 0x00563C10, proven */
 extern int32_t g_game_is_frontend_running; /* 0x00563C3C, proven_role_not_named */
 extern FtAddress32 g_car_motion_base; /* 0x00563D54, proven */
 extern int32_t g_game_is_frontend_done; /* 0x00563DA4, proven_role_not_named */
-extern FtAddress32 g_frame_buffer; /* 0x00563DB0, proven */
+extern uint8_t *g_frame_buffer; /* 0x00563DB0, proven */
 extern FtAddress32 g_car_state_base; /* 0x00563DC0, proven */
 extern FtAddress32 g_car_mesh_table[11]; /* 0x00563DD0, proven */
 extern FtAddress32 g_car_world_object_base; /* 0x00563DFC, proven */
@@ -132,7 +132,7 @@ extern FtCodePtr32 g_raster_span_head_jump_2; /* 0x005C4318, proven_role_not_nam
 extern FtCodePtr32 g_raster_span_head_jump_3; /* 0x005C431C, proven_role_not_named */
 extern FtAddress32 g_race_world_render_data; /* 0x005C43C0, proven_role_not_named */
 extern int32_t g_world_memory_pool_descriptor_count; /* 0x005C5380, proven */
-extern FtAddress32 g_world_transparent_overlay_table; /* 0x005C5384, proven_role_not_named */
+extern uint8_t *g_world_transparent_overlay_table; /* 0x005C5384, proven_role_not_named */
 extern FtAddress32 g_world_record_pool_base; /* 0x005C538C, proven */
 extern FtAddress32 g_world_owned_allocation_table; /* 0x005C53A0, proven */
 extern int32_t g_world_owned_allocation_count; /* 0x005C53A4, proven */

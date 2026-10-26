@@ -4,7 +4,7 @@
 #include "application/main_menu_runtime.h"
 #include "renderer/sprite_descriptor.h"
 
-extern FtAddress32 g_menu_blend_palette;
+extern uint8_t *g_menu_blend_palette;
 extern int32_t g_menu_selector_spin_time;
 
 void ft_app_update_and_render_main_menu(void);

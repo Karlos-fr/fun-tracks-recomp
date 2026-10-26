@@ -652,7 +652,7 @@ extern int32_t g_game_mode7_confirm_enabled;
 extern int32_t g_race_is_results_retry_taken;
 extern int32_t g_race_pause_restart_ticks;
 extern int32_t g_ui_confirmation_prompt_mode;
-extern FtAddress32 g_frame_buffer;
+extern uint8_t *g_frame_buffer;
 extern uint32_t g_frame_height;
 extern uint32_t g_frame_width;
 #include "platform/joystick_devices.h"

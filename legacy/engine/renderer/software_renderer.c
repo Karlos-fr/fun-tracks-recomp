@@ -353,19 +353,19 @@ int32_t g_software_renderer_viewport_bottom;
 uint32_t g_software_renderer_height;
 
 /* Origine : 0x005C80A4 g_FtRendererMirrorBuffer. */
-FtAddress32 g_render_mirror_buffer;
+uint8_t *g_render_mirror_buffer;
 
 /* The active color lookup table ends this file's uninitialized block
  * 0x005C807C..0x005C80AB. The game's references to it are why LINK pulled
  * this file fourth from the engine library in the original (right after
  * graphics_dispatch, before file_utility). */
 /* Origine : 0x005C80A8 g_FtActiveColorLookupTableByOffset5C80A8. */
-FtAddress32 g_render_active_color_lookup_table;
+uint8_t *g_render_active_color_lookup_table;
 /* Initialized data of this object in original order, 0x004BA6FC-0x004BA78B.
  * The submission scratch and blit parameters lie between this object's
  * initialized words, so they are initialized data too. */
 /* Origine : 0x004BA6F0 g_FtSoftwareRendererBuffer. */
-FtAddress32 g_software_renderer_buffer = 0;
+uint8_t *g_software_renderer_buffer = 0;
 /* Two words read by no routine (0 and 3 in the original). */
 /* Origine : 0x004BA6F4 g_FtObservedAbsoluteData_004BA6F4. */
 int32_t g_software_renderer_unread_word_a = 0;

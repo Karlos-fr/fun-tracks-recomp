@@ -62,16 +62,16 @@ extern int ft_gfx_present_frame_impl(void);
 #define FT_INT_AT(address) (*(int *)(uintptr_t)(address))
 extern char g_app_track_names_by_language[];
 extern char g_app_loading_text_by_language[];
-extern FtAddress32 g_race_source_picture_buffer;
-extern FtAddress32 g_race_color_lookup_table;
+extern uint8_t *g_race_source_picture_buffer;
+extern uint8_t *g_race_color_lookup_table;
 extern FtSoftwareRendererResourceHandle *g_app_shutdown_renderer_handles[];
 extern FtSoftwareRendererResourceHandle *g_app_additional_shutdown_renderer_handle;
 extern int32_t g_app_system_font_handles[8];
 /* Declaration order preserves MSVC 4.2 width-first products. */
-extern FtAddress32 g_race_large_work_buffer;
-extern FtAddress32 g_frame_buffer;
-extern FtAddress32 g_race_color_blend_table;
-extern FtAddress32 g_render_active_color_lookup_table;
+extern uint8_t *g_race_large_work_buffer;
+extern uint8_t *g_frame_buffer;
+extern uint8_t *g_race_color_blend_table;
+extern uint8_t *g_render_active_color_lookup_table;
 
 #define FT_TRACK_NAME_TEXTS g_app_track_names_by_language
 #define FT_LOADING_TEXTS g_app_loading_text_by_language
@@ -253,11 +253,11 @@ void ft_app_draw_track_loading_screen(void)
 
 #include <stdint.h>
 
-extern FtAddress32 g_frame_buffer;
-extern FtAddress32 g_race_source_picture_buffer;
+extern uint8_t *g_frame_buffer;
+extern uint8_t *g_race_source_picture_buffer;
 extern char g_app_loading_text_by_language[];
-extern FtAddress32 g_race_large_work_buffer;
-extern FtAddress32 g_race_color_blend_table;
+extern uint8_t *g_race_large_work_buffer;
+extern uint8_t *g_race_color_blend_table;
 
 #define FT_LOADING_FRAME_WIDTH ((int32_t)g_frame_width)
 
@@ -326,20 +326,20 @@ extern int32_t g_graphics_width;
 extern int32_t g_graphics_height;
 extern int32_t g_graphics_color_depth;
 extern int32_t g_graphics_back_buffer_count;
-extern FtAddress32 g_race_color_lookup_table;
-extern FtAddress32 g_race_source_picture_buffer;
+extern uint8_t *g_race_color_lookup_table;
+extern uint8_t *g_race_source_picture_buffer;
 extern FtAddress32 g_race_memory_arena;
 extern FtAddress32 g_sim_level_pos_entries;
 extern int32_t g_race_is_mip_mapping_enabled;
 extern int32_t g_game_unread_graphics_error_flag;
 extern int32_t g_race_is_two_players;
-extern FtAddress32 g_race_color_blend_table;
+extern uint8_t *g_race_color_blend_table;
 extern char g_graphics_error_buffer_anchor[256];
-extern FtAddress32 g_race_small_work_buffer_a;
-extern FtAddress32 g_race_large_work_buffer;
-extern FtAddress32 g_race_small_work_buffer_b;
+extern uint8_t *g_race_small_work_buffer_a;
+extern uint8_t *g_race_large_work_buffer;
+extern uint8_t *g_race_small_work_buffer_b;
 extern FtAddress32 g_race_world_render_data;
-extern FtAddress32 g_render_active_color_lookup_table;
+extern uint8_t *g_render_active_color_lookup_table;
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
     g_game_arena_allocated_byte_count

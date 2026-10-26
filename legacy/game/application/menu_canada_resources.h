@@ -19,18 +19,18 @@
 
 extern void *memset(void *destination, int value, uint32_t count);
 
-extern FtAddress32 g_gfx_software_framebuffer;
-extern FtAddress32 g_menu_car_mesh_file;
-extern FtAddress32 g_menu_script_file;
+extern uint8_t *g_gfx_software_framebuffer;
+extern uint8_t *g_menu_car_mesh_file;
+extern uint8_t *g_menu_script_file;
 extern int32_t g_menu_car_carousel_direction;
 extern int32_t g_menu_skip_frontend_update;
-extern FtAddress32 g_menu_car_placement_file;
+extern uint8_t *g_menu_car_placement_file;
 extern int32_t g_menu_cd_check_timer;
 extern int32_t g_menu_language_index;
 extern int32_t g_app_system_font_handles[8];
 extern double g_menu_ripple_in_time;
-extern FtAddress32 g_menu_palette;
-extern FtAddress32 g_app_canada_texture_load_buffer;
+extern uint8_t *g_menu_palette;
+extern uint8_t *g_app_canada_texture_load_buffer;
 extern FtAddress32 g_app_canada_shadow_workspace_allocation;
 extern int32_t g_render_sequence_record_table_byte_size;
 extern FtAddress32 g_render_sequence_record_table;
@@ -45,7 +45,7 @@ extern int32_t g_menu_car_placement_file_size;
 extern int32_t g_menu_car_texture_size;
 extern FtAddress32 g_menu_car_texture_allocation;
 extern FtAddress32 g_world_dword_pool1000;
-extern FtAddress32 g_gfx_active_level_shadow_data;
+extern uint8_t *g_gfx_active_level_shadow_data;
 extern FtAddress32 g_game_main_render_state_address;
 extern uint32_t g_gfx_display_mode_index;
 extern FtAddress32 g_menu_world_object_records;

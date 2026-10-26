@@ -13,14 +13,14 @@
 #include "application/application_diagnostics.h"
 #include "reconstruction/global_data_links.h"
 #include "renderer/software_render_parameters.h"
-extern FtAddress32 g_frame_buffer;
+extern uint8_t *g_frame_buffer;
 extern uint32_t g_frame_height;
-extern FtAddress32 g_level_color_file_buffer;
+extern uint8_t *g_level_color_file_buffer;
 extern uint32_t g_frame_width;
 
 extern FtAddress32 g_world_record_pool_base;
 extern FtAddress32 g_render_command_write_cursor;
-extern FtAddress32 g_level_shadow_data;
+extern uint8_t *g_level_shadow_data;
 
 #pragma pack(push,4)
 /** Vue partielle de l'état auxiliaire d'une voiture (200 octets par voiture,

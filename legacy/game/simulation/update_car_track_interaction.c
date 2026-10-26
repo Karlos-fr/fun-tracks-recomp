@@ -53,7 +53,7 @@ double g_sim_vehicle_tuning_table[(10 + 1) * 9] = {
     FT_TUNING_DEFAULTS, FT_TUNING_DEFAULTS
 };
 /* Origine : 0x00525E58 g_FtIgnitionBitmapFontData. */
-FtAddress32 g_sim_ignition_bitmap_font_data;
+uint8_t *g_sim_ignition_bitmap_font_data;
 
 /* Origine : 0x004132C0 AverageIndexedTripletValueWithBias. */
 /* Parameters: context selects the owner and three indices; the other

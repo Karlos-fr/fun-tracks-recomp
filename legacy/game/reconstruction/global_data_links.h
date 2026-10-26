@@ -71,9 +71,9 @@ extern FtAudioSystemConfig g_race_sound_initialization_config;
 extern double g_race_animated_object_step_accumulator;
 /** Image du tableau de bord de droite (pan2 en mode haute résolution, sinon la même que
  *  g_race_panel_picture). */
-extern FtAddress32 g_race_panel_secondary_picture;
+extern uint8_t *g_race_panel_secondary_picture;
 /** Image du tableau de bord (S_PAN, N_PAN ou H_PAN1 selon la configuration de rendu). */
-extern FtAddress32 g_race_panel_picture;
+extern uint8_t *g_race_panel_picture;
 /** Table des objets du monde par genre : enregistrements de 12 octets (indice d'objet, genre,
  *  donnée), allouée à la création du monde. */
 extern FtAddress32 g_race_world_object_kind_table;
@@ -211,7 +211,7 @@ extern int32_t g_race_network_sync_car_index;
 /** Horloge des objets animés à la dernière image, en unités d'horloge (1/36 ms × 1 000). */
 extern double g_race_animated_object_clock;
 /** Image des panneaux (S_SIGNS, N_SIGNS ou H_SIGNS selon la configuration de rendu). */
-extern FtAddress32 g_race_signs_picture;
+extern uint8_t *g_race_signs_picture;
 /** Fin de session demandée (1, ou 2 par la présentation) : la boucle de jeu termine la course. */
 extern int32_t g_race_end_request;
 /** Rectangles du tableau de bord actifs (g_race_panel_layout_s, _n ou _h). */

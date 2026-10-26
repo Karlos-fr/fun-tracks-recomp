@@ -37,7 +37,7 @@ extern __declspec(dllimport) int32_t FT_STDCALL DestroyWindow(FtAddress32 window
 extern int32_t g_app_fullscreen_graphics_mode_enabled;
 extern int32_t g_graphics_mode_switch_in_progress;
 extern double g_menu_ripple_in_time;
-extern FtAddress32 g_menu_palette;
+extern uint8_t *g_menu_palette;
 extern int32_t g_menu_pending_network_role_selection;
 extern int32_t g_game_skip_display_mode_prepass_once;
 extern FtAddress32 g_game_main_window;

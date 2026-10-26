@@ -622,7 +622,7 @@ typedef struct FtLightningRuntimeRecordPartial {
 
 
 
-extern FtAddress32 g_level_color_file_buffer;
+extern uint8_t *g_level_color_file_buffer;
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_RUNTIME_RECORD(index_) \
     ((FtLightningRuntimeRecordPartial *)(uintptr_t) \
         (g_sim_dynamic_world_owner_slots + ((index_) << 5)))

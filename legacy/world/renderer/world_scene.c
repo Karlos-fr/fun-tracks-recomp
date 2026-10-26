@@ -2206,8 +2206,8 @@ FtWorldMemoryRegionDescriptor g_world_memory_region_descriptors[500];
 
 /* Data of other files used by the geometry and command routines. */
 extern FtAddress32 g_race_world_render_data;
-extern FtAddress32 g_world_transparent_overlay_table;
-extern FtAddress32 g_world_color_blend_table;
+extern uint8_t *g_world_transparent_overlay_table;
+extern uint8_t *g_world_color_blend_table;
 extern unsigned char g_render_triangle_rasterizer_state[128];
 
 /* Tables de vue et pointeur d'état des routines de géométrie. */

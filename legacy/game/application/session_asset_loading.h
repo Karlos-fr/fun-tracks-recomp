@@ -34,16 +34,16 @@ extern FtAddress32 g_sim_level_placements;
 extern FtAddress32 g_car_placement_data;
 extern FtAddress32 g_level_mesh_data;
 extern FtAddress32 g_car_mesh_data;
-extern FtAddress32 g_sim_ignition_bitmap_font_data;
+extern uint8_t *g_sim_ignition_bitmap_font_data;
 extern FtAddress32 g_race_memory_arena;
-extern FtAddress32 g_app_s_pan_gfx_pic_data;
-extern FtAddress32 g_app_n_pan_gfx_pic_data;
-extern FtAddress32 g_app_h_pan1_pic_data;
-extern FtAddress32 g_app_h_pan2_pic_data;
-extern FtAddress32 g_app_s_signs_pic_data;
-extern FtAddress32 g_app_n_signs_pic_data;
-extern FtAddress32 g_app_h_signs_pic_data;
-extern FtAddress32 g_app_pokal_pic_data;
+extern uint8_t *g_app_s_pan_gfx_pic_data;
+extern uint8_t *g_app_n_pan_gfx_pic_data;
+extern uint8_t *g_app_h_pan1_pic_data;
+extern uint8_t *g_app_h_pan2_pic_data;
+extern uint8_t *g_app_s_signs_pic_data;
+extern uint8_t *g_app_n_signs_pic_data;
+extern uint8_t *g_app_h_signs_pic_data;
+extern uint8_t *g_app_pokal_pic_data;
 
 
 extern char g_track_region_name[12];

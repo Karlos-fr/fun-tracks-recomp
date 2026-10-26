@@ -69,7 +69,7 @@ void ft_sim_draw_debug_vector_endpoints(
     int16_t y,
     int8_t color);
 void ft_sim_draw_active_car_debug_bars(void);
-extern FtAddress32 g_sim_ignition_bitmap_font_data;
+extern uint8_t *g_sim_ignition_bitmap_font_data;
 
 extern int32_t g_ui_debug_integer_overlay_row_y;
 extern int32_t g_sim_track_segment_count;

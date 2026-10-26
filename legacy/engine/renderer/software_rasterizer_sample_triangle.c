@@ -32,7 +32,7 @@ extern uint32_t g_render_mirror_viewport_bottom_fixed8;
 extern uint32_t g_render_mirror_viewport_left_fixed8;
 extern uint32_t g_render_mirror_viewport_right_fixed8;
 extern uint32_t g_render_mirror_pitch;
-extern FtAddress32 g_render_mirror_buffer;
+extern uint8_t *g_render_mirror_buffer;
 
 #define FT_V0_X g_raster_sample_vertex0_x
 #define FT_V0_Y g_raster_sample_vertex0_y

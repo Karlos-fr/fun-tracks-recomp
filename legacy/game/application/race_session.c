@@ -716,7 +716,7 @@ uint8_t g_graphics_backend_config_block[768];
 
 /* Origine : 0x00525E94 g_FtSessionTrackedAllocationByOffset525E94. */
 /** Image source suivie par la session de course (libérée avec elle). */
-FtAddress32 g_race_source_picture_buffer;
+uint8_t *g_race_source_picture_buffer;
 
 /* Origine : 0x005285C4 g_FtObservedAbsoluteData_005285C4. */
 int32_t g_race_split_view_width;

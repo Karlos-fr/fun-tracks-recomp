@@ -35,10 +35,10 @@ void *memset(void *, int, unsigned int);
 
 extern FtSoftwareRendererResourceHandle *g_menu_credits_second_sprite;
 extern FtSoftwareRendererResourceHandle *g_menu_car_picture_sprite;
-extern FtAddress32 g_menu_car_pictures;
+extern uint8_t *g_menu_car_pictures;
 extern double g_menu_voice_timer;
 
-extern unsigned char * g_gfx_software_framebuffer;
+extern uint8_t *g_gfx_software_framebuffer;
 extern int16_t g_menu_snapshot_player_mode;
 
  /* 00403D10 */
@@ -57,18 +57,18 @@ extern void ft_gfx_render_region_node_chain_to_buffer(unsigned char *target_base
 
 
 
-extern FtAddress32 g_menu_car_mesh_file;
-extern FtAddress32 g_menu_script_file;
+extern uint8_t *g_menu_car_mesh_file;
+extern uint8_t *g_menu_script_file;
 extern int32_t g_menu_car_carousel_direction;
 extern int32_t g_menu_skip_frontend_update;
-extern FtAddress32 g_menu_car_placement_file;
+extern uint8_t *g_menu_car_placement_file;
 extern int32_t g_menu_cd_check_timer;
 extern int32_t g_menu_language_index;
 
 
-extern FtAddress32 g_race_color_lookup_table;
+extern uint8_t *g_race_color_lookup_table;
 
-extern FtAddress32 g_render_active_color_lookup_table;
+extern uint8_t *g_render_active_color_lookup_table;
 
 extern int32_t g_app_system_font_handles[8];
 
@@ -88,7 +88,7 @@ extern uint8_t g_menu_credits_phases[128];
 
 extern int32_t g_menu_voice_first_handle;
 extern int32_t g_menu_voice_second_handle;
-extern FtAddress32 g_menu_back_buffer;
+extern uint8_t *g_menu_back_buffer;
 extern int32_t g_menu_applied_cd_volume;
 
 /* Ordre de déclaration hérité du decomp, où il réglait le code produit par MSVC 4.2 ;
@@ -103,7 +103,7 @@ extern int32_t g_menu_is_loaded;
 extern int32_t g_menu_is_track_picture_dirty;
 extern FtSoftwareRendererResourceHandle *g_menu_title_sprite;
 extern FtSoftwareRendererResourceHandle *g_menu_track_picture_sprite;
-extern FtAddress32 g_menu_car_select_pictures;
+extern uint8_t *g_menu_car_select_pictures;
 extern int32_t g_menu_is_key_conflict_shown;
 
  /* 0x00403E40 */
@@ -639,11 +639,11 @@ int ft_app_submit_menu_software_render_state(FtAddress32 *state)
 extern uint32_t g_gfx_display_mode_index;
 extern int32_t g_raster_clip_max_x_fixed;
 extern int32_t g_render_sequence_record_index;
-extern FtAddress32 g_gfx_active_level_shadow_data;
+extern uint8_t *g_gfx_active_level_shadow_data;
 extern FtAddress32 g_render_sequence_record_table;
 extern int32_t g_render_sequence_frame_index;
 extern int32_t g_render_sequence_record_table_byte_size;
-extern FtAddress32 g_software_render_shared_workspace;
+extern uint8_t *g_software_render_shared_workspace;
 
 #define FT_DISPLAY_DIMENSIONS ((FtDisplayDimensions *)g_display_dimensions)
 #define FT_DISPLAY_MODE_INDEX g_gfx_display_mode_index
