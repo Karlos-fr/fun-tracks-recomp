@@ -32,8 +32,7 @@
     (g_graphics_surface_records.back_buffers)
 #define FT_SOUND_WARNING_ACKNOWLEDGED g_sound_card_warning_acknowledged
 #define FT_MINI_FONT_ALIGNMENT \
-    (*(int32_t *)((unsigned char *)&(*(uint32_t *)((unsigned char *)g_render_lft_font_slots + 0x4)) + \
-        (uint32_t)g_app_system_font_handles[6] * FT_LFT_FONT_SLOT_STRIDE))
+    (g_render_lft_font_slots[g_app_system_font_handles[6]].horizontal_alignment)
 #define FT_SOUND_QUEUE_ENABLED g_gfx_is_sound_queue_enabled
 #define FT_NON_POSITIONAL_SOUND_REQUEST g_gfx_non_positional_sound_request
 

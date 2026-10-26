@@ -233,7 +233,7 @@ static void update_network_session_page(void)
     const char *const *texts = g_menu_texts_by_language.texts[g_menu_language_index];
     const char *track_name = g_menu_track_display_names[g_settings_menu.track_index];
     const FtDisplayDimensions *display = &g_display_dimensions[g_gfx_display_mode_index];
-    FtAppLftFontSlotView *name_font = &((FtAppLftFontSlotView *)(void *)g_render_lft_font_slots)[g_app_system_font_handles[7]];
+    FtLftFontSlot *name_font = &g_render_lft_font_slots[g_app_system_font_handles[7]];
     char formatted_name[52];
     int32_t title_width;
     int32_t label_width;

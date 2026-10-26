@@ -125,11 +125,10 @@ static void place_transform_on_placement(FtAnimatedObjectTransform *transform,
     transform->angle_z = 0;
 }
 
-/* Alignement horizontal d'une police LFT (FtLftFontSlot.horizontal_alignment, slots de 1600
- * octets) ; 1 : texte centré. */
+/* Alignement horizontal d'une police LFT ; 1 : texte centré. */
 static void set_lft_font_alignment(int32_t font_handle, int32_t alignment)
 {
-    *(int32_t *)(void *)((unsigned char *)g_render_lft_font_slots + 4 + font_handle * 1600L) = alignment;
+    g_render_lft_font_slots[font_handle].horizontal_alignment = alignment;
 }
 
 /* Origine : 0x0041B460 CreateWorldObjects. */

@@ -33,7 +33,7 @@ int32_t g_render_font_is_initialized = 0;
 #define FT_LFT_FONT_CLEANUP_CALLBACK g_render_lft_font_cleanup_callback
 #define FT_LFT_FONT_CLEANUP_CONTEXT g_render_lft_font_cleanup_value
 #define FT_LAST_DIAGNOSTIC_LINE g_diag_last_diagnostic_line
-#define FT_LFT_FONT_SLOTS ((FtLftFontSlot *)(void *)&g_render_lft_font_slots)
+#define FT_LFT_FONT_SLOTS g_render_lft_font_slots
 #define FT_LFT_FONT_SLOTS_END (FT_LFT_FONT_SLOTS + FT_LFT_FONT_SLOT_COUNT)
 #define FT_LFT_SLOT_AT_OFFSET (&FT_LFT_FONT_SLOTS[saved_index])
 #define FT_LFT_TEXT_MEASURE_SLOTS FT_LFT_FONT_SLOTS

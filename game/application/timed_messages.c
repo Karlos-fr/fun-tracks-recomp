@@ -32,8 +32,6 @@
 #define FT_MESSAGE_RENDER_PARTICIPANTS \
     ((FtRaceParticipant *)(uintptr_t)g_race_participant_base)
 #define FT_MESSAGE_RENDER_FRAME_WIDTH g_frame_width
-#define FT_MESSAGE_RENDER_FONT_ALIGNMENT_BASE \
-    ((uint8_t *)(void *)&(*(uint32_t *)((unsigned char *)g_render_lft_font_slots + 0x4)))
 
 /* Origine : 0x00441290 AddTimedMessage. */
 /** Affiche un message pendant lifetime images (cinq places au plus). Rend la place prise, ou -1
@@ -122,15 +120,13 @@ void ft_app_render_timed_messages(void)
             }
 
             font_handle = FT_MESSAGE_RENDER_FONT_HANDLES[FT_MESSAGE_RENDER_DISPLAY_MODE];
-            *(int32_t *)(FT_MESSAGE_RENDER_FONT_ALIGNMENT_BASE +
-                         font_handle * FT_MESSAGE_RENDER_LFT_FONT_SLOT_SIZE) = 1;
+            g_render_lft_font_slots[font_handle].horizontal_alignment = 1;
             y = FT_MESSAGE_RENDER_PARTICIPANTS[0].view_bottom +
                 (5 - FT_MESSAGE_RENDER_DISPLAY_MODE) * (message_index + 1) * 8;
             ft_render_lft_text(slot->text_04, font_handle, x, y);
 
             font_handle = FT_MESSAGE_RENDER_FONT_HANDLES[FT_MESSAGE_RENDER_DISPLAY_MODE];
-            *(int32_t *)(FT_MESSAGE_RENDER_FONT_ALIGNMENT_BASE +
-                         font_handle * FT_MESSAGE_RENDER_LFT_FONT_SLOT_SIZE) = 0;
+            g_render_lft_font_slots[font_handle].horizontal_alignment = 0;
         }
         byte_offset += FT_MESSAGE_RENDER_TIMED_MESSAGE_SLOT_SIZE;
         ++message_index;

@@ -37,7 +37,6 @@ enum FtRacePromptConstant {
     FT_PROMPT_PROMPT_RESTART = 2,
     FT_PROMPT_PROMPT_QUIT = 1,
     FT_PROMPT_PROMPT_TEXT_STRIDE = 30,
-    FT_PROMPT_FONT_SLOT_STRIDE = 0x640,
     FT_PROMPT_OVERLAY_WIDTH = 320,
     FT_PROMPT_OVERLAY_HEIGHT = 100,
     FT_PROMPT_OVERLAY_BUFFER_OFFSET = 0x25800
@@ -64,10 +63,8 @@ typedef struct FtResultsLocals {
 
 typedef int32_t I32;
 
-typedef unsigned char U8;
 
 
-typedef struct Font { I32 loaded; I32 alignment; U8 rest[0x640-8]; } Font;
 
 
 
@@ -139,8 +136,7 @@ typedef struct FtTimedMessageSlot {
 enum FtTimedMessageRenderConstant {
     FT_MESSAGE_RENDER_TIMED_MESSAGE_COUNT = 5,
     FT_MESSAGE_RENDER_TIMED_MESSAGE_SLOT_SIZE = 0x78,
-    FT_MESSAGE_RENDER_RACE_PARTICIPANT_SIZE = 0x4C,
-    FT_MESSAGE_RENDER_LFT_FONT_SLOT_SIZE = 0x640
+    FT_MESSAGE_RENDER_RACE_PARTICIPANT_SIZE = 0x4C
 };
 
 typedef struct FtTimedMessageRenderSlot {

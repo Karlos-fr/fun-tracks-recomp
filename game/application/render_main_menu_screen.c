@@ -337,14 +337,14 @@ void ft_app_render_race_results(void)
                                       g_display_dimensions[g_gfx_display_mode_index][0]);
         for (row_index = 0; row_index < 5; ++row_index) {
             row_y = 77 + row_index * 19;
-            ((int32_t *)&(*(uint32_t *)((unsigned char *)g_render_lft_font_slots + 0x4)))[(*(uint32_t *)&g_app_system_font_handles[2]) * 400] = 1;
+            g_render_lft_font_slots[g_app_system_font_handles[2]].horizontal_alignment = 1;
             ft_render_lft_text(rank_labels[row_index], (*(uint32_t *)&g_app_system_font_handles[2]), 59, row_y);
             ft_render_lft_text(g_settings_menu.track_records[g_settings_menu.records_view_track].race.names[row_index],
                           (*(uint32_t *)&g_app_system_font_handles[2]), 116, row_y);
             ft_render_lft_text(ft_app_format_duration_for_race_results(
                               g_settings_menu.track_records[g_settings_menu.records_view_track].race.times_s[row_index]),
                           (*(uint32_t *)&g_app_system_font_handles[2]), 217, row_y);
-            ((int32_t *)&(*(uint32_t *)((unsigned char *)g_render_lft_font_slots + 0x4)))[(*(uint32_t *)&g_app_system_font_handles[2]) * 400] = 0;
+            g_render_lft_font_slots[g_app_system_font_handles[2]].horizontal_alignment = 0;
         }
     } else {
         ft_gfx_reset_region_node_chain();
@@ -363,14 +363,14 @@ void ft_app_render_race_results(void)
                                       g_display_dimensions[g_gfx_display_mode_index][0]);
         for (row_index = 0; row_index < 5; ++row_index) {
             row_y = 77 + row_index * 19;
-            ((int32_t *)&(*(uint32_t *)((unsigned char *)g_render_lft_font_slots + 0x4)))[(*(uint32_t *)&g_app_system_font_handles[2]) * 400] = 1;
+            g_render_lft_font_slots[g_app_system_font_handles[2]].horizontal_alignment = 1;
             ft_render_lft_text(rank_labels[row_index], (*(uint32_t *)&g_app_system_font_handles[2]), 59, row_y);
             ft_render_lft_text(g_settings_menu.track_records[g_settings_menu.records_view_track].lap.names[row_index],
                           (*(uint32_t *)&g_app_system_font_handles[2]), 116, row_y);
             ft_render_lft_text(ft_app_format_duration_for_race_results(
                               g_settings_menu.track_records[g_settings_menu.records_view_track].lap.times_s[row_index]),
                           (*(uint32_t *)&g_app_system_font_handles[2]), 217, row_y);
-            ((int32_t *)&(*(uint32_t *)((unsigned char *)g_render_lft_font_slots + 0x4)))[(*(uint32_t *)&g_app_system_font_handles[2]) * 400] = 0;
+            g_render_lft_font_slots[g_app_system_font_handles[2]].horizontal_alignment = 0;
         }
     }
 

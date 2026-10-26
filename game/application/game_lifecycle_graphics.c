@@ -48,7 +48,7 @@
 #define FT_CAR_LONG(index,offset) (*(int32_t *)(void *)(FT_BYTE_PTR(((uint8_t *)g_car_state_base))+(index)*(int32_t)sizeof(FtSimCar)+(offset)))
 #define FT_CAR_DOUBLE(index,offset) (*(double *)(void *)(FT_BYTE_PTR(((uint8_t *)g_car_state_base))+(index)*(int32_t)sizeof(FtSimCar)+(offset)))
 #define FT_PARTICIPANT_LONG(index,offset) (*(int32_t *)(void *)(FT_BYTE_PTR(((uint8_t *)g_race_participant_base))+(index)*76L+(offset)))
-#define FT_FONT_ALIGNMENT(index) (*(int32_t *)(void *)((unsigned char *)&(*(uint32_t *)((unsigned char *)g_render_lft_font_slots + 0x4))+(index)*1600L))
+#define FT_FONT_ALIGNMENT(index) (g_render_lft_font_slots[index].horizontal_alignment)
 
 /* Données initialisées de ce fichier. 0x00494958-0x004949CF : version du jeu, puis l'état
  * commun du jeu, mis à zéro explicitement (donc en .data et non en COMMON). */
@@ -1793,7 +1793,6 @@ void ft_app_load_system_graphics_and_fonts(void)
 {
     char color_file_name[52];
     int32_t font_index;
-    int32_t font_offset;
     int32_t font_handle;
 
     g_app_system_graphics_data =
@@ -1830,9 +1829,9 @@ void ft_app_load_system_graphics_and_fonts(void)
          font_index < 8;
          ++font_index) {
         font_handle = g_app_system_font_handles[font_index];
-        font_offset = font_handle * 0x640;
-        *(int32_t *)(((uint8_t *)&g_render_lft_font_slots[3]) + font_offset) = 1;
-        *(int32_t *)(((uint8_t *)&g_render_lft_font_slots[4]) + font_offset) = 1;
+        /* Bizarrerie d'origine : écrit avant le test, donc aussi pour une poignée -1. */
+        g_render_lft_font_slots[font_handle].use_variable_widths = 1;
+        g_render_lft_font_slots[font_handle].glyph_spacing = 1;
         if (font_handle == -1) {
             ft_diag_debug_log(
                 (const char *)g_graphics_error_buffer_anchor,
