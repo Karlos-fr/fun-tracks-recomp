@@ -18,6 +18,10 @@ static Uint64 s_previous_sample_ms;
 /** Millisecondes cumulées fenêtre active. */
 static Uint64 s_active_ms;
 
+/**
+ * @brief Prépare l'horloge ; à appeler une fois au démarrage, avant ft_time_read_milliseconds().
+ * @note Prend l'instant présent comme origine.
+ */
 void ft_time_initialize(void)
 {
     s_origin_ns = SDL_GetTicksNS();
@@ -25,6 +29,12 @@ void ft_time_initialize(void)
     s_active_ms = 0;
 }
 
+/**
+ * @brief Millisecondes écoulées depuis le démarrage, comptées seulement fenêtre active.
+ * @param is_window_active Non nul si la fenêtre du jeu est active : le temps passé fenêtre
+ *        inactive (jeu en pause dans une autre application) n'est pas compté, comme en 1997.
+ * @return Millisecondes actives ; avec le harnais, son horloge déterministe (un pas par appel).
+ */
 long ft_time_read_milliseconds(int is_window_active)
 {
     Uint64 sample_ms;

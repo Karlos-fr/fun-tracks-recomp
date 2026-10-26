@@ -7,12 +7,15 @@
 #include "game/video/cdp_frame_decoder.h"
 
 /* Origine : 0x004124A0 UploadCdpPalette. */
+/** Envoie au pilote graphique les 256 couleurs qui suivent l'en-tête du fichier CDP. */
 int32_t ft_gfx_upload_cdp_palette(const FtCdpDecoder *decoder)
 {
     return ft_render_upload_graphics_palette(decoder->file_data + 16);
 }
 
 /* Origine : 0x004124C0 InitializeCdpDecoderFromFileData. */
+/** Prépare le décodeur depuis le fichier CDP chargé ; rend 1 pour
+ *  un en-tête CDP de version 100, sinon 0. */
 int32_t ft_gfx_initialize_cdp_decoder_from_file_data(FtCdpDecoder *decoder)
 {
     FtCdpFileInfo info;
@@ -35,6 +38,7 @@ int32_t ft_gfx_initialize_cdp_decoder_from_file_data(FtCdpDecoder *decoder)
 }
 
 /* Origine : 0x00412550 DecodeNextCdpFrame. */
+/** Décode l'image suivante de la vidéo ; rend 0 en fin de vidéo. */
 int32_t ft_gfx_decode_next_cdp_frame(FtCdpDecoder *decoder)
 {
     FtCdpFrameStream stream;

@@ -30,6 +30,8 @@ FtRasterClippedEdgeInput g_render_lookup_clipped_edge_input;
 #define FT_RENDERER_SCRATCH_BUFFER_C g_render_lookup_lower_edge
 
 /* Origine : 0x0045CAC0 ConfigureSoftwareRasterizerLookupSampling. */
+/** Règle l'échantillonnage « lookup » à partir des
+ *  écarts. */
 void ft_render_configure_software_rasterizer_lookup_sampling(
     int32_t first_delta,
     int32_t second_delta,
@@ -54,6 +56,7 @@ void ft_render_configure_software_rasterizer_lookup_sampling(
 }
 
 /* Origine : 0x0045CAE0 DrawSoftwareRasterizerBlendedSpan. */
+/** Trace une ligne mélangée. */
 void ft_render_draw_software_rasterizer_blended_span(
     uint8_t *destination,
     int32_t pixel_count,
@@ -81,6 +84,7 @@ void ft_render_draw_software_rasterizer_blended_span(
 }
 
 /* Origine : 0x0045CB00 DrawSoftwareRasterizerLookupSpan. */
+/** Trace une ligne échantillonnée par table. */
 void ft_render_draw_software_rasterizer_lookup_span(
     uint8_t *destination,
     int32_t pixel_count,
@@ -105,6 +109,7 @@ void ft_render_draw_software_rasterizer_lookup_span(
 }
 
 /* Origine : 0x0045CB20 InitializeRendererScratchBuffersByOffset51A9D8. */
+/** Prépare les zones d'arêtes du rastériseur « lookup ». */
 void ft_render_initialize_lookup_edge_buffers(void)
 {
     FT_RENDERER_SCRATCH_STATE = 0;
@@ -152,6 +157,7 @@ void ft_render_initialize_lookup_edge_buffers(void)
 #define FT_EDGE_B0 (g_render_lookup_edge_input.b0)
 #define FT_EDGE_A1 (g_render_lookup_edge_input.a1)
 #define FT_EDGE_B1 (g_render_lookup_edge_input.b1)
+/** Parcourt l'arête haute avec le noyau d'arête échantillonnée. */
 static __inline void run_lookup_sampled_edge_upper(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
@@ -166,6 +172,7 @@ static __inline void run_lookup_sampled_edge_upper(void)
     }
 }
 
+/** Parcourt l'arête longue avec le noyau d'arête échantillonnée. */
 static __inline void run_lookup_sampled_edge_long(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
@@ -180,6 +187,7 @@ static __inline void run_lookup_sampled_edge_long(void)
     }
 }
 
+/** Parcourt l'arête basse avec le noyau d'arête échantillonnée. */
 static __inline void run_lookup_sampled_edge_lower(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
@@ -194,6 +202,7 @@ static __inline void run_lookup_sampled_edge_lower(void)
     }
 }
 
+/** Parcourt l'arête haute avec le noyau d'arête mélangée. */
 static __inline void run_lookup_blend_edge_upper(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
@@ -208,6 +217,7 @@ static __inline void run_lookup_blend_edge_upper(void)
     }
 }
 
+/** Parcourt l'arête longue avec le noyau d'arête mélangée. */
 static __inline void run_lookup_blend_edge_long(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
@@ -222,6 +232,7 @@ static __inline void run_lookup_blend_edge_long(void)
     }
 }
 
+/** Parcourt l'arête basse avec le noyau d'arête mélangée. */
 static __inline void run_lookup_blend_edge_lower(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
@@ -236,6 +247,7 @@ static __inline void run_lookup_blend_edge_lower(void)
     }
 }
 
+/** Appelle le noyau de début de triangle. */
 static __inline void begin_lookup_triangle(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
@@ -252,6 +264,8 @@ static __inline void begin_lookup_triangle(void)
 /* Origine : 0x0045CB80 RasterizeSoftwareTriangleLookup. */
 #undef FT_BUFFER_A
 #define FT_BUFFER_A g_render_lookup_upper_edge
+/** Trace un triangle « lookup » : tri des sommets, découpe au
+ *  besoin, arêtes puis les deux demi-triangles. */
 void ft_render_rasterize_software_triangle_lookup(
     const FtRasterLookupTriangle *triangle)
 {
@@ -579,6 +593,7 @@ void ft_render_rasterize_software_triangle_lookup(
 #define FT_EDGE_B1 (g_render_lookup_clipped_edge_input.edge.b1)
 #define FT_EDGE_ROW(buffer, byte_offset)  ((FtRasterSampleEdgeBuffer *)((buffer) + (byte_offset)))
 #define FT_CLIP_LEFT ((int32_t)g_render_mirror_viewport_left)
+/** Parcourt l'arête haute découpée (arête échantillonnée). */
 static __inline void run_clipped_lookup_sampled_edge_upper(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
@@ -593,6 +608,7 @@ static __inline void run_clipped_lookup_sampled_edge_upper(void)
     }
 }
 
+/** Parcourt l'arête longue découpée (arête échantillonnée). */
 static __inline void run_clipped_lookup_sampled_edge_long(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
@@ -607,6 +623,7 @@ static __inline void run_clipped_lookup_sampled_edge_long(void)
     }
 }
 
+/** Parcourt l'arête basse découpée (arête échantillonnée). */
 static __inline void run_clipped_lookup_sampled_edge_lower(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
@@ -621,6 +638,7 @@ static __inline void run_clipped_lookup_sampled_edge_lower(void)
     }
 }
 
+/** Parcourt l'arête haute découpée (arête mélangée). */
 static __inline void run_clipped_lookup_blend_edge_upper(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
@@ -635,6 +653,7 @@ static __inline void run_clipped_lookup_blend_edge_upper(void)
     }
 }
 
+/** Parcourt l'arête longue découpée (arête mélangée). */
 static __inline void run_clipped_lookup_blend_edge_long(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
@@ -649,6 +668,7 @@ static __inline void run_clipped_lookup_blend_edge_long(void)
     }
 }
 
+/** Parcourt l'arête basse découpée (arête mélangée). */
 static __inline void run_clipped_lookup_blend_edge_lower(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
@@ -663,6 +683,7 @@ static __inline void run_clipped_lookup_blend_edge_lower(void)
     }
 }
 
+/** Appelle le noyau de début de triangle (tracé découpé). */
 static __inline void begin_clipped_lookup_triangle(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
@@ -678,6 +699,8 @@ static __inline void begin_clipped_lookup_triangle(void)
 }
 
 /* Origine : 0x0045D2A0 RasterizeClippedSoftwareTriangleLookup. */
+/** FtRasterSampleEdgeEntry, FtRasterSampleEdgeBuffer et ft_raster_edge_entry :
+ * renderer/software_sample_rasterization.h. */
 void __cdecl ft_render_rasterize_clipped_software_triangle_lookup(const FtRasterLookupTriangle *triangle)
 {
     int32_t long_slope;
@@ -899,6 +922,7 @@ void __cdecl ft_render_rasterize_clipped_software_triangle_lookup(const FtRaster
 
 
 /* Origine : 0x0045D8D0 ComputeRasterEdgeSlopeQ8. */
+/** Pente d'une arête en virgule fixe 8 bits. */
 int32_t ft_render_compute_raster_edge_slope_q8(
     int32_t x0,
     int32_t y0,

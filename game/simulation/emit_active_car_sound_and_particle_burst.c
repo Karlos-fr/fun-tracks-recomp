@@ -19,6 +19,7 @@
 
 
 /* Origine : 0x00443440 EmitActiveCarSoundAndParticleBurst. */
+/** Son et gerbe de particules de la voiture active. */
 void ft_sim_emit_active_car_sound_and_particle_burst(void)
 {
     FtSimCar *car;

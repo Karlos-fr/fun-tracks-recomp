@@ -81,6 +81,15 @@ FtAnimatedObjectTransform *g_menu_world_object_records =
 
 
 /* Origine : 0x004029A0 InitializeMenuSceneResources. */
+/**
+ * Allocates menu scene buffers, loads menu color/table resources, initializes
+ * the software framebuffer, draws the initial menu label, then starts menu
+ * input/sound/resource state.
+ *
+ * Parameters: none.
+ * Returns: le résultat de ft_gfx_initialize_menu_resources_and_state (1) : l'appelant
+ * (RunGameLifecycle) teste EAX, laissé par ce dernier appel dans l'original.
+ */
 int32_t ft_gfx_initialize_menu_scene_resources(void)
 {
     uint8_t *render_target;
@@ -192,6 +201,8 @@ int ft_gfx_initialize_software_rasterizer(
 }
 
 /* Origine : 0x00402BB0 UpdateFrontendSequenceFrame. */
+/** Avance la séquence des menus d'une image : entrées, transitions, vidéos,
+ *  palette et présentation. Rend le code de résultat des menus. */
 int32_t ft_gfx_update_frontend_sequence_frame(void)
 {
     unsigned char *input_record;
@@ -593,6 +604,8 @@ finish:
 }
 
 /* Origine : 0x004038C0 ShutdownGameRuntimeResources. */
+/** Arrête le son et le rendu, libère les ressources de rendu puis les
+ *  allocations, dans l'ordre de l'original. Rend 1. */
 int ft_gfx_shutdown_game_runtime_resources(void)
 {
     FtSoftwareRendererResourceHandle **resource;
@@ -650,6 +663,7 @@ int ft_gfx_shutdown_game_runtime_resources(void)
 }
 
 /* Origine : 0x00403AD0 NoOpAfterDirectInputPoll. */
+/** Ne fait rien (appelée après la lecture des entrées, comme dans l'original). */
 void ft_gfx_no_op_after_direct_input_poll(void)
 {
 }

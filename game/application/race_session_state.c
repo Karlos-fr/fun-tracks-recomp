@@ -28,6 +28,7 @@
 #define FT_PLACEMENT_MESH_RECORD_TABLE g_sim_level_placements
 
 /* Origine : 0x0041FE50 InitializeRaceSessionState. */
+/** Remet à zéro l'état de la session de course et prépare le fantôme. */
 void ft_app_initialize_race_session_state(void)
 {
     int32_t zero;
@@ -150,6 +151,7 @@ void ft_app_initialize_race_session_state(void)
 }
 
 /* Origine : 0x00420080 RebuildSpecialLevelMeshRecords. */
+/** Reconstruit les enregistrements des maillages spéciaux du circuit. */
 void ft_app_rebuild_special_level_mesh_records(void)
 {
     int32_t record_index;
@@ -172,6 +174,7 @@ void ft_app_rebuild_special_level_mesh_records(void)
 #define FT_BYTE_BAND_LOOKUP_ARENA_INDEX g_gfx_byte_band_lookup_arena_index
 
 /* Origine : 0x004200D0 Initialize800x405ByteBandLookup. */
+/** Prépare la table des bandes d'octets du mode 800 × 405. */
 void ft_app_initialize_800x405_byte_band_lookup(void)
 {
     int32_t row_offset;

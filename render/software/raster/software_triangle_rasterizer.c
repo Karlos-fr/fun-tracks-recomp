@@ -76,6 +76,8 @@ int32_t g_raster_scan_delta_y_23;
 #define FT_SOFTWARE_TRIANGLE_OUTPUT ((int32_t *)(g_raster_triangle_scan_workspace.bytes + 0xc0))
 
 /* Origine : 0x004510C0 PrepareSoftwareTriangleEdges. */
+/** Prépare les écarts de texture, la perspective et les pentes des
+ *  trois bords du triangle trié. */
 void __cdecl ft_raster_prepare_software_triangle_edges(void)
 {
 
@@ -188,6 +190,8 @@ void __cdecl ft_raster_prepare_software_triangle_edges(void)
 }
 
 /* Origine : 0x00451410 SortSoftwareTriangleVertices. */
+/** Trie les sommets du triangle et recopie leurs coordonnées dans l'état
+ *  du rastériseur. */
 void ft_raster_sort_software_triangle_vertices(
     const FtSoftwareTrianglePrimitive *primitive)
 {
@@ -292,6 +296,8 @@ static __inline void copy_second_triangle_edge(int32_t previous_start, int32_t c
 }
 
 /* Origine : 0x004515A0 PrepareSoftwareTriangleScanConversion. */
+/** Découpe le triangle en lignes visibles et les passe au
+ *  noyau de lignes. */
 void ft_raster_prepare_software_triangle_scan_conversion(void)
 {
     int32_t minimum_clip_delta;
@@ -411,6 +417,7 @@ void ft_raster_prepare_software_triangle_scan_conversion(void)
 }
 
 /* Origine : 0x00451820 RasterizeSoftwareTriangle. */
+/** Trace un triangle : tri des sommets, bords puis lignes. */
 void ft_raster_rasterize_software_triangle(
     const FtSoftwareTrianglePrimitive *primitive)
 {

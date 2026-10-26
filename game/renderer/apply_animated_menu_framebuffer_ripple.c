@@ -27,6 +27,8 @@
 
 
 /* Origine : 0x00404360 DrawTimedTextMessages. */
+/** Décompte les textes temporaires actifs et les dessine sur des lignes de
+ *  16 pixels. */
 void ft_gfx_draw_timed_text_messages(void)
 {
     /* This declaration order preserves MSVC 4.2's ESI/EDI/EBX allocation. */
@@ -52,6 +54,8 @@ void ft_gfx_draw_timed_text_messages(void)
 }
 
 /* Origine : 0x004043D0 ApplyAnimatedMenuFramebufferRipple. */
+/** Fait onduler l'image des menus : les pixels passent par une bande
+ *  elliptique animée de rayon radius. */
 void ft_gfx_apply_animated_menu_framebuffer_ripple(double radius)
 {
     int32_t row;

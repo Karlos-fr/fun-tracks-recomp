@@ -32,6 +32,7 @@ static int dispatch_with_kernel(const FtRenderCommandList *list)
     return result;
 }
 
+/** Trace une liste de commandes ; avec skip_scene_commands, seules les commandes de remplissage. */
 static int draw_command_list(const void *list_address, int skip_scene_commands)
 {
     const FtRenderCommandList *list = (const FtRenderCommandList *)list_address;
@@ -98,6 +99,12 @@ static int draw_command_list(const void *list_address, int skip_scene_commands)
     return 0;
 }
 
+/**
+ * Trace une liste de commandes (FtRenderCommandList : commandes, image, table d'ombrage,
+ * découpe). Avec skip_scene_commands, seules les commandes de remplissage (type 0, le fond) sont
+ * tracées : la carte graphique trace le reste de la scène en 3D.
+ * Rend 0, ou -1 sur un type de commande inconnu (comme l'original, qui s'arrête là).
+ */
 int ft_raster_draw_command_list(const void *list_address, int skip_scene_commands)
 {
     int result = draw_command_list(list_address, skip_scene_commands);

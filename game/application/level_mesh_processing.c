@@ -78,6 +78,7 @@ static void release_nested_allocation_records(void)
 }
 
 /* Origine : 0x00401850 ReleaseNestedAllocationRecordTable. */
+/** Libère la table des enregistrements des maillages du circuit. */
 void ft_app_release_nested_allocation_record_table(void)
 {
     release_nested_allocation_records();
@@ -140,6 +141,8 @@ static int is_duplicate_position(const FtNestedAllocationRecord *record, int ent
 }
 
 /* Origine : 0x00401A50 BuildNestedAllocationRecordFromLevelMesh. */
+/** Construit l'enregistrement d'un maillage du circuit
+ *  (listes d'objets, coordonnées, images). */
 void ft_app_build_nested_allocation_record_from_level_mesh(unsigned int *mesh_record,int mode)
 {
     int32_t record_index;
@@ -263,6 +266,8 @@ int ft_app_initialize_nested_allocation_record_and_count_mesh_entries(
 
 
 /* Origine : 0x00401F00 ApplyNestedAllocationRecordFrameDeltas. */
+/** Applique à chaque objet lié l'écart entre deux images
+ *  enregistrées (animation des maillages du circuit). */
 void ft_app_apply_nested_allocation_record_frame_deltas(void)
 {
     int record_index;

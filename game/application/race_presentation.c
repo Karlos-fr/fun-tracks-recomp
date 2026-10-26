@@ -418,6 +418,8 @@ static void mark_world_image(void)
 }
 
 /* Origine : 0x00436990 RenderRaceFrame. */
+/** Dessine une image de course : vues des voitures, interface, messages et
+ *  surimpressions (pause, question, résultats). */
 void ft_app_render_race_frame(double delta)
 {
     double camera_x, camera_y, camera_z, camera_pitch, camera_yaw;
@@ -805,6 +807,8 @@ int ft_app_process_software_render_command_stream(void *state)
 }
 
 /* Origine : 0x004380F0 UpdateObservedCarSelection. */
+/** Choisit la voiture suivie par la caméra quand la voiture observée
+ *  ne court plus. */
 int32_t ft_app_update_observed_car_selection(void)
 {
     int32_t selected_index;
@@ -856,6 +860,7 @@ int32_t ft_app_update_observed_car_selection(void)
 #define g_frame_width (*(int32_t *)&g_frame_width)
 #define HVAL (((FtHeightBox *)&g_frame_height)->value)
 /* Origine : 0x004382F0 ApplyFramebufferWarpBlend. */
+/** Déforme et fond l'image de la course (effet de transition), selon amount. */
 void ft_app_apply_framebuffer_warp_blend(int32_t amount)
 {
     int32_t y;
@@ -1051,6 +1056,8 @@ void ft_app_render_pause_menu_overlay(void)
 }
 
 /* Origine : 0x00438950 RenderConfirmationPromptOverlay. */
+/** Dessine la question « recommencer ? » ou « quitter ? » (O/N) de la
+ *  langue choisie par-dessus l'image de la course. */
 void ft_app_render_confirmation_prompt_overlay(void)
 {
     uint8_t *overlay_buffer;
@@ -1134,6 +1141,8 @@ void ft_app_render_confirmation_prompt_overlay(void)
 }
 
 /* Origine : 0x00438B30 UpdateRaceResultsPresentation. */
+/** Fait avancer les écrans de fin de course : résultats, scores,
+ *  records, passage au championnat et questions. */
 void ft_app_update_race_results_presentation(void)
 {
     /* Local widths and independent store order retain the measured MSVC schedule. */
@@ -2451,6 +2460,8 @@ void ft_app_update_race_results_presentation(void)
 }
 
 /* Origine : 0x0043C4D0 RenderRaceResultsScreen. */
+/** Dessine les libellés des résultats et les images des participants dans
+ *  la zone de travail, puis rétablit la cible de l'image. */
 void __cdecl ft_app_render_race_results_screen(void)
 {
     I32 order[8];

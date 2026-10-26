@@ -34,6 +34,8 @@
 #define FT_D(ptr, off) (*(double *)(void *)((ptr) + (off)))
 
 /* Origine : 0x00422680 UpdateRaceCars. */
+/** Avance la physique de toutes les voitures du temps delta (unités de jeu), par
+ *  demi-pas. */
 void ft_app_update_race_cars(double delta)
 {
     /* Local order and adjacent read-only captures retain closer MSVC scheduling. */

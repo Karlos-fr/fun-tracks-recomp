@@ -65,6 +65,18 @@ static void mix_run(FtAudioVoiceState *voice, const FtAudioSampleInfo *sample, i
     voice->position_fraction = fraction;
 }
 
+/**
+ * @brief Ajoute une voix au tampon de mixage.
+ * @param voice État de la voix : position avancée, fréquence mise à 0 si le son se termine,
+ *        boucles décomptées.
+ * @param sample Son joué.
+ * @param mix Tampon de mixage, une valeur 16 bits par image de sortie.
+ * @param frame_count Nombre d'images de sortie à mélanger.
+ * @param mixer Table de volume et réglages.
+ * @note La fréquence du son doit être comprise entre 1/16 et 16 fois la fréquence de sortie :
+ * au-delà, la division du noyau d'origine débordait (exception du processeur) ; le jeu reste
+ * dans ces bornes. Origine : 0x00469018.
+ */
 void ft_audio_mix_voice(FtAudioVoiceState *voice, const FtAudioSampleInfo *sample, int16_t *mix,
                         int32_t frame_count, const FtAudioMixerTable *mixer)
 {

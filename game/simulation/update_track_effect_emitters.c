@@ -13,6 +13,7 @@
 #include "game/simulation/animated_object.h"
 
 /* Origine : 0x0042B5D0 UpdateTrackEffectEmitters. */
+/** Avance les émetteurs d'effets de la piste et crée leurs objets. */
 void ft_sim_update_track_effect_emitters(void)
 {
     int32_t entry_offset;
@@ -218,6 +219,8 @@ void ft_sim_update_track_effect_emitters(void)
 }
 
 /* Origine : 0x0042BC20 ProcessActiveCarEffectsIfUnblocked. */
+/** Effets de la voiture active, sauf pendant une remise en piste
+ *  (chute, accident, noyade). */
 void ft_sim_process_active_car_effects_if_unblocked(void)
 {
     FtSimCar *car;

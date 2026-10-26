@@ -22,6 +22,8 @@
 #define FT_SESSION_SELECTION_STATE_ADDRESS ((uint8_t *)&g_menu_network_session)
 #define FT_DIRECTPLAY_LIST_REFRESH_FLAG g_menu_network_session.sync_stage
 /* Origine : 0x004045C0 SetInputCounterAndRateBOnCode6. */
+/** Action « Départ » (code 6) : bloque les commandes du menu et lance le fondu de départ de la
+ *  course (g_menu_start_race_fade_time). Le premier paramètre est ignoré. */
 void ft_sys_set_input_counter_and_rate_b_on_code6(int32_t unused, unsigned char code)
 {
     (void)unused;
@@ -74,6 +76,8 @@ void ft_sys_reinitialize_runtime_subsystems_for_mode_change(
 }
 
 /* Origine : 0x00404720 ResetInputDefaultsPreservingSelectedFieldsOnCode6. */
+/** Action « Réglages par défaut » (code 6) : remet les réglages d'origine en gardant les voitures
+ *  bonus débloquées et la langue. Le premier paramètre est ignoré. */
 void ft_sys_reset_input_defaults_preserving_selected_fields_on_code6(
     int32_t unused,
     unsigned char code)
@@ -96,6 +100,8 @@ void ft_sys_reset_input_defaults_preserving_selected_fields_on_code6(
 }
 
 /* Origine : 0x00404770 DeleteBundledGhostFilesOnCode6. */
+/** Action « Effacer les fantômes » (code 6) : supprime les sept fichiers .GST du dossier GHOSTS. Le premier
+ *  paramètre est ignoré. */
 void ft_sys_delete_bundled_ghost_files_on_code6(
     int32_t unused,
     unsigned char code)
@@ -117,6 +123,8 @@ void ft_sys_delete_bundled_ghost_files_on_code6(
 }
 
 /* Origine : 0x004047E0 ResetMenuInputAndSelectionState. */
+/** Reporte les choix des pages de menu dans g_settings_menu (mode de jeu, voitures, noms,
+ *  boîtes, commandes, circuit, nombre de participants), avant l'écriture de fun_win.btz. */
 void ft_sys_reset_menu_input_and_selection_state(void)
 {
     int offset;

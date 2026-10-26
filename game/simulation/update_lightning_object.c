@@ -13,6 +13,7 @@
 
 
 /* Origine : 0x00430300 UpdateLightningObject. */
+/** Avance un éclair et passe son maillage au rendu. */
 void ft_sim_update_lightning_object(FtLightningObjectPartial *object_arg, int32_t index)
 {
     FtLightningObjectPartial *object;

@@ -34,6 +34,8 @@
 #define FT_FRAME_BUFFER_BYTES ((unsigned char *)(uintptr_t)g_frame_buffer)
 
 /* Origine : 0x00420EA0 ProcessRaceFrameInputAndState. */
+/** Traite les touches de la course : pause, questions, écrans de fin,
+ *  captures d'écran et changement de vue. */
 void ft_app_process_race_frame_input_and_state(void)
 {
     int32_t handled;
@@ -507,6 +509,7 @@ void ft_app_process_race_frame_input_and_state(void)
     (*(double *)(void *)(FT_HEADING_TABLE21BC0 + ((index_) * 24) + (offset_)))
 
 /* Origine : 0x00421BC0 ProcessActiveCarKeyboardControls. */
+/** Lit les touches de conduite de la voiture du joueur. */
 void ft_app_process_active_car_keyboard_controls(void)
 {
     FtSimCar *car;
@@ -648,6 +651,7 @@ void ft_app_process_active_car_keyboard_controls(void)
 #define FT_SAVE_FRAME_INDEX (*(int32_t *)&g_ghost_frame_cursor)
 
 /* Origine : 0x004222B0 SaveGhostCarRecording. */
+/** Enregistre le fantôme du meilleur tour dans son fichier GHOSTS\*.GST. */
 void ft_app_save_ghost_car_recording(void)
 {
     /* Captures before local advances preserve the measured copy scheduling. */
@@ -775,6 +779,7 @@ void ft_app_save_ghost_car_recording(void)
 #define FT_GRAPHICS_MODE_SELECTION g_graphics_mode_selection
 
 /* Origine : 0x004225D0 SaveFunWinBtzState. */
+/** Met à jour les réglages et meilleurs temps et les écrit dans fun_win.btz. */
 void ft_app_save_fun_win_btz_state(void)
 {
     int first_value;

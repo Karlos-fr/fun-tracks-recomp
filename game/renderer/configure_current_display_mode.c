@@ -49,6 +49,7 @@ FtAudioSystemConfig g_menu_sound_system_config;
 double g_gfx_previous_scaled_application_clock;
 
 /* Origine : 0x00403AE0 ConfigureCurrentDisplayMode. */
+/** Applique le mode d'affichage choisi dans les menus. */
 void ft_gfx_configure_current_display_mode(void)
 {
     uint32_t mode_index;
@@ -82,6 +83,8 @@ void ft_gfx_configure_current_display_mode(void)
 }
 
 /* Origine : 0x00403B90 InitializeMenuSoundAndWarnIfUnavailable. */
+/** Prépare le son des menus et avertit s'il n'y a pas de
+ *  carte son. */
 void ft_gfx_initialize_menu_sound_and_warn_if_unavailable(void)
 {
     char warning_line[100];
@@ -138,6 +141,7 @@ void ft_gfx_initialize_menu_sound_and_warn_if_unavailable(void)
 }
 
 /* Origine : 0x00403D10 StartNonPositionalSound. */
+/** Joue un son sans position (bloc, ressource, volume, fréquence). */
 int32_t ft_gfx_start_non_positional_sound(
     uint32_t block_index,
     uint32_t resource_index,
@@ -161,6 +165,7 @@ int32_t ft_gfx_start_non_positional_sound(
 }
 
 /* Origine : 0x00403D70 PresentSoftwareFramebuffer. */
+/** Présente l'image logicielle des menus. */
 int32_t ft_gfx_present_software_framebuffer(void)
 {
     uint32_t mode_index;
@@ -185,6 +190,8 @@ int32_t ft_gfx_present_software_framebuffer(void)
 }
 
 /* Origine : 0x00403DC0 UpdateAndReadClampedApplicationTimeDelta. */
+/** Temps écoulé depuis l'appel précédent en unités de
+ *  jeu, 0,01 au lieu de 0 et plafonné à 10,8. */
 double ft_gfx_update_and_read_clamped_application_time_delta(void)
 {
     double scaled_clock;
@@ -203,6 +210,7 @@ double ft_gfx_update_and_read_clamped_application_time_delta(void)
 }
 
 /* Origine : 0x00403E40 ProcessSoundQueueIfFlag4BE874Set. */
+/** Traite la file des sons si elle est active. */
 int32_t ft_gfx_process_sound_queue_if_enabled(void)
 {
     int32_t enabled;

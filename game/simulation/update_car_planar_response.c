@@ -37,6 +37,8 @@ void ft_sim_update_car_vertical_transition(int32_t car_index)
 }
 
 /* Origine : 0x00423F00 IntegrateCarPlanarPosition. */
+/** Avance la position de la voiture dans le plan (hors voiture pilotée par
+ *  le réseau). */
 void __cdecl ft_sim_integrate_car_planar_position(int32_t car_index)
 {
     if (((FtSimCar *)g_car_state_base)[car_index].is_network_driven == 0) {
@@ -50,6 +52,9 @@ void __cdecl ft_sim_integrate_car_planar_position(int32_t car_index)
 }
 
 /* Origine : 0x00423F70 UpdateCarPlanarResponse. */
+/** Borne l'écart de la voiture à son point de référence, le tourne en deux
+ *  composantes de réponse et met à jour les valeurs projetées des
+ *  participants de genre 7. */
 void __cdecl ft_sim_update_car_planar_response(int car_index)
 {
     /* Local order and store placement preserve the measured MSVC 4.2 allocation. */

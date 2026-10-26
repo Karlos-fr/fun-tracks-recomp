@@ -391,6 +391,7 @@ void ft_app_render_race_results(void)
 
 #define FT_RACE_RESULT_TIME_TEXT_BUFFER g_race_result_time_text_buffer
 /* Origine : 0x0040C3F0 FormatDurationForRaceResults. */
+/** Écrit une durée pour les résultats et rend le texte. */
 char *ft_app_format_duration_for_race_results(double elapsed_seconds)
 {
     int32_t minutes;
@@ -440,6 +441,8 @@ char *ft_app_format_duration_for_race_results(double elapsed_seconds)
 
 #define g_gfx_display_mode_index (*(uint32_t *)&g_gfx_display_mode_index)
 /* Origine : 0x0040C470 RenderMenuWorldObjectPreview. */
+/** Dessine l'aperçu d'un objet du monde dans les menus (voiture qui
+ *  tourne). */
 void ft_app_render_menu_world_object_preview(
     int32_t object_key,
     int32_t angle_delta,
@@ -569,6 +572,8 @@ int ft_app_submit_menu_software_render_state(const FtSoftwareRenderParameters *s
 #define FT_RENDER_SHARED_WORKSPACE \
     g_software_render_shared_workspace
 /* Origine : 0x0040C610 AdvanceAndSubmitSoftwareRenderFrame. */
+/** Avance la séquence de rendu active et envoie son état au
+ *  rendu logiciel. */
 void ft_app_advance_and_submit_software_render_frame(void)
 {
     int32_t *record_table;

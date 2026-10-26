@@ -104,21 +104,25 @@ static FtSimTrackSegment *track_segments(void)
     return g_race_track_segments;
 }
 
+/** Table des placements du circuit. */
 static FtSimPlacementTable *level_placements(void)
 {
     return g_sim_level_placements;
 }
 
+/** Prochain nœud de route libre. */
 static FtTrackRoadNode *current_road_node(void)
 {
     return g_track_road_node_cursor;
 }
 
+/** Réserve des pointeurs des listes de nœuds. */
 static FtTrackNodeEntry *node_pointer_pool(void)
 {
     return g_track_node_pointer_pool;
 }
 
+/** Ligne du fichier .TRI d'un placement. */
 static const FtTrackTriangleRow *triangle_row(int32_t placement_index)
 {
     return &g_track_triangle_scan.rows[placement_index];
@@ -585,6 +589,9 @@ void ft_track_find_next_road_node(short entry_index, short side,
 #define FT_DIRECTIONS ((FtSurfaceDirection *)(uintptr_t)g_race_track_segments)
 #define FT_RELEVANT_COUNT g_track_relevant_section_count
 /* Origine : 0x00416190 BuildTrackSurfaceGeometry. */
+/** Prépare la géométrie des segments de piste : centre le maillage de chaque placement sur la
+ *  moyenne de ses faces de route, puis enchaîne les placements, du départ au plus proche
+ *  suivant, pour remplir le cap de chaque sens de segment (embranchements compris). Rend 0. */
 int32_t ft_track_build_track_surface_geometry(void)
 {
     double heading, distance, best_distance;

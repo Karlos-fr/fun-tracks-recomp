@@ -29,6 +29,8 @@ static __inline void project_surface_effect_offset(
 }
 
 /* Origine : 0x004338D0 ProcessActiveCarEffectSet2. */
+/** Effets de la voiture active, jeu 2 : quatre effets du genre 1 autour de la
+ *  voiture quand sa surface le permet. */
 void ft_sim_process_active_car_effect_set2(void)
 {
     FtSimCar *car;

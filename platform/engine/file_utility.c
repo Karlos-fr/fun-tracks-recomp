@@ -160,6 +160,7 @@ int32_t ft_file_read_settings(const char *file_name, FtSettings *settings)
     return 1;
 }
 
+/** Réglages écrits dans la disposition du fichier ; même résultat que ft_file_write_exact_file_contents. */
 int32_t ft_file_write_settings(const char *file_name, const FtSettings *settings)
 {
     uint8_t bytes[FT_SETTINGS_FILE_SIZE];

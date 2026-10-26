@@ -26,6 +26,8 @@
 
 
 /* Origine : 0x004414B0 UpdateActiveCarInputAndAudio. */
+/** Lit les entrées et les applique à la voiture du joueur et aux menus
+ *  de course. */
 void ft_sim_update_active_car_input_and_audio(void)
 {
     int32_t throttle;

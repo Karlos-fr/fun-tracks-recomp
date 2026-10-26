@@ -112,6 +112,7 @@ static int g_gfx_region_upper_remap_mode;
 static int g_gfx_current_region_remap_mode;
 
 /* Origine : 0x00401000 LoadMenuBackgroundData. */
+/** Charge MenuBkg.dat et prépare la table de correspondance des caractères des menus. */
 void ft_gfx_load_menu_background_data(void)
 {
     char remap_pairs[17] = {
@@ -147,6 +148,7 @@ void ft_gfx_load_menu_background_data(void)
 }
 
 /* Origine : 0x004010F0 ResetRegionNodeChain. */
+/** Libère toutes les régions enregistrées et repart d'une liste vide. */
 void ft_gfx_reset_region_node_chain(void)
 {
     ft_gfx_release_region_node_chain(g_gfx_region_node_chain_head);
@@ -165,6 +167,11 @@ static void ft_gfx_release_region_node_chain(FtRegionNode *node)
 }
 
 /* Origine : 0x00401140 AppendRegionNode. */
+/**
+ * Ajoute une région rectangulaire à dessiner : bord gauche x, ligne logique du menu, largeur en
+ * pixels, décalage vertical en pixels, et remap_mode non nul pour passer les couleurs par la
+ * table de correspondance.
+ */
 void ft_gfx_append_region_node(
     int x,
     int logical_row,
@@ -189,6 +196,8 @@ void ft_gfx_append_region_node(
 }
 
 /* Origine : 0x00401190 RenderRegionNodeChainToBuffer. */
+/** Dessine toutes les régions enregistrées dans l'image target_base (row_stride_bytes octets par
+ *  ligne), avec leurs coins et leurs bords selon les régions voisines. */
 void ft_gfx_render_region_node_chain_to_buffer(
     unsigned char *target_base,
     int row_stride_bytes)
@@ -530,6 +539,7 @@ static void ft_gfx_blit_vertically_flipped_masked_region_block(
 }
 
 /* Origine : 0x00401840 ReleaseMenuBackgroundData. */
+/** Libère les données de MenuBkg.dat. */
 void ft_gfx_release_menu_background_data(void)
 {
     free(g_menu_background_buffer);

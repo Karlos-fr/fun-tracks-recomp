@@ -972,6 +972,7 @@ int32_t ft_scene_build_texture_mipmaps(
 }
 
 /* Origine : 0x004476F0 BuildPaletteInterpolatedTextureBlocks. */
+/** Construit les plans de texture interpolés par la palette. */
 void ft_scene_build_palette_interpolated_texture_blocks(
     const unsigned char *source_indices,
     const unsigned char *palette_rgba,
@@ -1293,6 +1294,8 @@ void ft_scene_build_palette_interpolated_texture_blocks(
 }
 
 /* Origine : 0x004480E0 ConvertIndexedImageWithPaletteDither. */
+/** Convertit une image indexée par quatre échantillons voisins
+ *  de palette, avec diffusion de la moitié de l'erreur. */
 void ft_scene_convert_indexed_image_with_palette_dither(
     const unsigned char *source,
     unsigned char *destination,
@@ -1603,6 +1606,8 @@ void ft_scene_convert_indexed_image_with_radius_palette_dither(
     }
 }
 
+/** Somme de contrôle d'une palette (addition puis rotation
+ *  d'un bit, gardée sur 16 bits par l'appelant). */
 static __inline uint32_t compute_palette_checksum(const FtPaletteRgbBytes *palette)
 {
     uint32_t checksum = 0;
@@ -1616,6 +1621,8 @@ static __inline uint32_t compute_palette_checksum(const FtPaletteRgbBytes *palet
 }
 
 /* Origine : 0x00448750 LoadOrBuildPaletteConversionTable. */
+/** Charge ou construit la table de conversion de la palette du
+ *  niveau. */
 void ft_scene_load_or_build_palette_conversion_table(void *unused_workspace, const unsigned char *palette)
 {
     int32_t table_index;
@@ -2219,6 +2226,7 @@ int32_t g_scene_memory_sample_frame = 1;
 FtWorldRendererState *g_world_renderer_state;
 
 /* Origine : 0x00448AC0 UpdateOrientationAngles. */
+/** Avance les angles d'orientation de la vue. */
 int32_t ft_scene_update_orientation_angles(void)
 {
     FtOrientationState *state;
@@ -2320,6 +2328,7 @@ heading_done:
 #define FT_SPATIAL_ROWS ((const int32_t *)(const void *)g_scene_view_window_rows)
 
 /* Origine : 0x00448D60 CollectNearbyWorldSpatialObjects. */
+/** Rassemble les objets spatiaux proches ; rend 0. */
 int32_t __cdecl ft_scene_collect_nearby_world_spatial_objects(void)
 {
     int32_t direction;
@@ -2439,6 +2448,8 @@ int32_t __cdecl ft_scene_collect_nearby_world_spatial_objects(void)
 
 
 /* Origine : 0x00448FA0 BuildWorldRendererViewTransform. */
+/** Construit la transformation de la vue et rassemble les objets
+ *  visibles ; rend 0. */
 int32_t __cdecl ft_scene_build_world_renderer_view_transform(void)
 {
     FtSpatialObject **cell;
@@ -2788,6 +2799,8 @@ static void submit_render_scene_view(void)
 }
 
 /* Origine : 0x00449FA0 BuildWorldRendererPolygonCommands. */
+/** Construit les commandes de rendu des polygones des objets
+ *  visibles. */
 void __cdecl ft_scene_build_world_renderer_polygon_commands(void)
 {
     FtPolygonRendererState *state;
@@ -2921,6 +2934,7 @@ void __cdecl ft_scene_build_world_renderer_polygon_commands(void)
 #define FT_BATCH_SINGLE(value) (value)
 
 /* Origine : 0x0044A500 ProcessWorldRendererPolygonBatch. */
+/** Traite un lot de polygones des objets visibles ; rend 0. */
 int32_t __cdecl ft_scene_process_world_renderer_polygon_batch(void)
 {
     FtPolygonBatchState *state;
@@ -3038,6 +3052,8 @@ int32_t __cdecl ft_scene_process_world_renderer_polygon_batch(void)
 
 
 /* Origine : 0x0044AA30 TransformWorldRendererPolygonVariantA. */
+/** Transforme le maillage d'un objet (déplacement, angles
+ *  ramenés dans 0..3600) ; variante A. Rend 0. */
 int32_t __cdecl ft_scene_transform_world_renderer_polygon_variant_a(
     int32_t dx,int32_t dy,int32_t dz,FtSpatialObject *object,int32_t *mesh)
 {
@@ -3169,6 +3185,7 @@ int32_t __cdecl ft_scene_transform_world_renderer_polygon_variant_a(
 
 
 /* Origine : 0x0044AF50 TransformWorldRendererPolygonVariantB. */
+/** Transforme le maillage d'un objet ; variante B. Rend 0. */
 int32_t __cdecl ft_scene_transform_world_renderer_polygon_variant_b(
     int32_t dx,int32_t dy,int32_t dz,FtSpatialObject *object,int32_t *mesh)
 {
@@ -3302,6 +3319,8 @@ int32_t __cdecl ft_scene_transform_world_renderer_polygon_variant_b(
 
 
 /* Origine : 0x0044B470 BuildWorldRendererFixedRotationMatrix3x3. */
+/** Construit la matrice de rotation de la vue en
+ *  virgule fixe (× 16 384). */
 void ft_scene_build_world_renderer_fixed_rotation_matrix_3x3(
     FtFixedRotationMatrix3x3 *matrix)
 {
@@ -3369,6 +3388,13 @@ void ft_scene_build_world_renderer_fixed_rotation_matrix_3x3(
 int32_t g_scene_depth_bias_minus_quarter;
 
 /* Origine : 0x0044B5B0 SelectWorldRendererRasterizerCallbacks. */
+/**
+ * Choisit deux callbacks de rasterisation selon l'etat courant du renderer et
+ * remet deux champs de dispatch a zero.
+ *
+ * Parameters: none.
+ * Returns: nothing.
+ */
 void __cdecl ft_scene_select_world_renderer_rasterizer_callbacks(void)
 {
     /* Les décalages en mots 34, 22, 26, 27 sont les champs 88, 58, 68, 6C de l'original. */
@@ -3420,12 +3446,14 @@ void __cdecl ft_scene_select_world_renderer_rasterizer_callbacks(void)
 }
 
 /* Origine : 0x0044B690 EnableRasterizerFlagByOffset50DD6C. */
+/** Émetteur de la table des commandes de rendu : fin de liste. */
 void ft_scene_stop_command_list(void)
 {
     s_command_list_remaining = 1;
 }
 
 /* Origine : 0x0044B710 EmitTaggedRendererBucketPayload. */
+/** Émetteur de la table des commandes de rendu : commande marquée. */
 void __cdecl ft_scene_emit_tagged_renderer_bucket_payload(void)
 {
     int32_t *command;
@@ -3468,6 +3496,8 @@ void __cdecl ft_scene_emit_tagged_renderer_bucket_payload(void)
 }
 
 /* Origine : 0x0044B7C0 EmitPairedTripletRendererBucketPayload40ZeroTail. */
+/** Émetteur de la table des commandes de rendu : paire de points de 40 octets, deux mots
+ *  nuls à la fin, si la profondeur dépasse 400. */
 void __cdecl ft_scene_emit_paired_triplet_renderer_bucket_payload40_zero_tail(void)
 {
     int32_t *command;
@@ -3520,6 +3550,7 @@ void __cdecl ft_scene_emit_paired_triplet_renderer_bucket_payload40_zero_tail(vo
 
 
 /* Origine : 0x0044B8A0 EmitTriangleRendererBucketPayload48. */
+/** Émetteur de la table des commandes de rendu : triangle de 48 octets après découpe et rejet. */
 void __cdecl ft_scene_emit_triangle_renderer_bucket_payload48(void)
 {
     int32_t *command;
@@ -3606,6 +3637,7 @@ clip_rejected:
 }
 
 /* Origine : 0x0044BAB0 EmitZeroPaddedTriangleRendererBucketPayload56. */
+/** Émetteur de la table des commandes de rendu : triangle de 56 octets après découpe et rejet. */
 void __cdecl ft_scene_emit_zero_padded_triangle_renderer_bucket_payload56(void)
 {
     int32_t *command;
@@ -3694,6 +3726,8 @@ clip_rejected:
 }
 
 /* Origine : 0x0044BCC0 EmitDepthInterpolatedType17TriangleCommandBuckets. */
+/** Émetteur de la table des commandes de rendu : triangles de genre 17, détail selon la
+ *  profondeur. */
 void __cdecl ft_scene_emit_depth_interpolated_type17_triangle_command_buckets(void)
 {
     int32_t *vertices;
@@ -3927,6 +3961,8 @@ accepted:
 }
 
 /* Origine : 0x0044C320 DispatchWorldRendererCommandLists. */
+/** Passe chaque liste de commandes du monde à ses émetteurs et
+ *  compte les nœuds produits ; rend 0. */
 int ft_scene_dispatch_world_renderer_command_lists(void)
 {
     const FtRendererCommandListEntry *entry;
@@ -3958,6 +3994,7 @@ int ft_scene_dispatch_world_renderer_command_lists(void)
 
 
 /* Origine : 0x0044C410 EmitTriangleCommandBucketPayloads. */
+/** Émetteur de la table des commandes de rendu : triangles de genre 17, détail fixe. */
 void __cdecl ft_scene_emit_triangle_command_bucket_payloads(void)
 {
     int32_t *command;
@@ -4127,6 +4164,7 @@ void __cdecl ft_scene_emit_triangle_command_bucket_payloads(void)
 }
 
 /* Origine : 0x0044C740 EmitType17TriangleCommandBuckets. */
+/** Émetteur de la table des commandes de rendu : triangles de genre 17, détail calculé. */
 void ft_scene_emit_type17_triangle_command_buckets(void)
 {
     int32_t *command;
@@ -4302,30 +4340,36 @@ accepted:
 }
 
 /* Origine : 0x0044CBD0 ProcessRenderDataByOffset5C5384. */
+/** Émetteur de la table des commandes de rendu : triangle transparent. */
 void ft_scene_emit_transparent_overlay_triangle(void)
 {
     ft_scene_emit_overlay_triangle(g_world_transparent_overlay_table, 0);
 }
 
 /* Origine : 0x0044CBF0 ProcessRenderDataByOffset5C43C0. */
+/** Émetteur de la table des commandes de rendu : triangle de surimpression de course. */
 void ft_scene_emit_race_overlay_triangle(void)
 {
     ft_scene_emit_overlay_triangle(g_race_world_render_data, 0);
 }
 
 /* Origine : 0x0044CC10 ProcessRenderDataByOffset5C5384WithOffset50. */
+/** Émetteur de la table des commandes de rendu : triangle transparent, seau rapproché de 80. */
 void ft_scene_emit_transparent_overlay_triangle_nearer(void)
 {
     ft_scene_emit_overlay_triangle(g_world_transparent_overlay_table, 80);
 }
 
 /* Origine : 0x0044CC30 ProcessRenderDataByOffset5C43C0WithOffset50. */
+/** Émetteur de la table des commandes de rendu : triangle de surimpression, seau rapproché de 80. */
 void ft_scene_emit_race_overlay_triangle_nearer(void)
 {
     ft_scene_emit_overlay_triangle(g_race_world_render_data, 80);
 }
 
 /* Origine : 0x0044CC50 ProcessRenderDataByOffset44CC50. */
+/** Émet un triangle de surimpression avec render_data, dans le seau décalé de
+ *  bucket_offset. */
 void __cdecl ft_scene_emit_overlay_triangle(
     const uint8_t *render_data, int32_t bucket_offset)
 {
@@ -4463,6 +4507,7 @@ clipped:
 
 
 /* Origine : 0x0044D030 EmitTriangleRendererBucketPayload36. */
+/** Émetteur de la table des commandes de rendu : triangle de 36 octets. */
 void __cdecl ft_scene_emit_triangle_renderer_bucket_payload36(void)
 {
     int32_t second;
@@ -4549,6 +4594,7 @@ clipped:
 }
 
 /* Origine : 0x0044D220 EmitOpcode7RendererBucketPayload68. */
+/** Émetteur de la table des commandes de rendu : commande 7 de 68 octets si la profondeur dépasse 200. */
 void __cdecl ft_scene_emit_opcode7_renderer_bucket_payload68(void)
 {
     FtRendererOpcode7Command *command;
@@ -4623,6 +4669,7 @@ void __cdecl ft_scene_emit_opcode7_renderer_bucket_payload68(void)
 }
 
 /* Origine : 0x0044D360 EmitRendererOpcode8Primitive. */
+/** Émetteur de la table des commandes de rendu : commande 8 si la profondeur dépasse 200. */
 void __cdecl ft_scene_emit_renderer_opcode8_primitive(void)
 {
     FtRendererOpcode8Command *command;
@@ -4703,6 +4750,7 @@ void __cdecl ft_scene_emit_renderer_opcode8_primitive(void)
 
 
 /* Origine : 0x0044D4D0 EmitPairedTripletRendererBucketPayload36. */
+/** Émetteur de la table des commandes de rendu : paire de points si la profondeur dépasse 400. */
 void __cdecl ft_scene_emit_paired_triplet_renderer_bucket_payload36(void)
 {
     int32_t *command;
@@ -4754,6 +4802,8 @@ void __cdecl ft_scene_emit_paired_triplet_renderer_bucket_payload36(void)
 
 
 /* Origine : 0x0044D5A0 EmitPairedTripletRendererBucketPayload40. */
+/** Émetteur de la table des commandes de rendu : paire de points de 40 octets si la profondeur
+ *  dépasse 400. */
 void __cdecl ft_scene_emit_paired_triplet_renderer_bucket_payload40(void)
 {
     int32_t *command;
@@ -4800,6 +4850,7 @@ void __cdecl ft_scene_emit_paired_triplet_renderer_bucket_payload40(void)
 
 
 /* Origine : 0x0044D680 ProcessRendererOpcode21. */
+/** Émetteur de la table des commandes de rendu : triangles de genre 21, seau rapproché de 80. */
 void __cdecl ft_scene_process_renderer_opcode21(void)
 {
     int32_t *command;
@@ -5035,6 +5086,7 @@ simple_payload:
 }
 
 /* Origine : 0x0044DCE0 EmitType2RendererBucketPayload. */
+/** Émetteur de la table des commandes de rendu : commande de genre 2 si la profondeur dépasse 200. */
 void __cdecl ft_scene_emit_type2_renderer_bucket_payload(void)
 {
     int32_t triplet_offset;
@@ -5079,6 +5131,7 @@ void __cdecl ft_scene_emit_type2_renderer_bucket_payload(void)
 
 
 /* Origine : 0x0044DD90 RasterizeWorldRendererTriangleVariantDD90. */
+/** Émetteur de la table des commandes de rendu : triangles à texel (genre 17 ou 22). */
 void __cdecl ft_scene_rasterize_world_renderer_triangle_variant_dd_90(void)
 {
     int32_t *command;
@@ -5278,6 +5331,8 @@ accepted:
 }
 
 /* Origine : 0x0044E2E0 EmitResourceDetailInterpolatedTriangleCommands. */
+/** Émetteur de la table des commandes de rendu : triangles à texel, détail selon la
+ *  profondeur. */
 void __cdecl ft_scene_emit_resource_detail_interpolated_triangle_commands(void)
 {
     int32_t *vertices;
@@ -5542,6 +5597,7 @@ accepted:
 }
 
 /* Origine : 0x0044EA30 EmitBiasedResourceDetailTriangleCommands. */
+/** Émetteur de la table des commandes de rendu : triangles à texel, seau rapproché de 80. */
 void __cdecl ft_scene_emit_biased_resource_detail_triangle_commands(void)
 {
     int32_t *vertices;

@@ -114,12 +114,14 @@ int32_t ft_gfx_initialize_software_rasterizer_for_frame(
 }
 
 /* Origine : 0x0043E7E0 PresentFrame. */
+/** Présente l'image (pilote graphique). */
 int32_t ft_gfx_present_frame(void)
 {
     return ft_gfx_present_frame_impl();
 }
 
 /* Origine : 0x0043E7F0 SubmitEmptySoftwareRenderCommandStream. */
+/** Envoie une liste de commandes vide au rendu logiciel. */
 void ft_gfx_submit_empty_software_render_command_stream(void)
 {
     /* Une seule commande, vide (trois mots nuls). */

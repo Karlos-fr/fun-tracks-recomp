@@ -45,6 +45,7 @@
 #define FT_TRACK_DIRECTORY_PREFIX g_track_directory_prefix
 
 /* Origine : 0x00419A80 LoadPlacementData. */
+/** Charge les placements des voitures et du circuit (fichiers .PLC). */
 void ft_app_load_placement_data(void)
 {
     char file_name[52];
@@ -118,6 +119,7 @@ void ft_app_load_placement_data(void)
 #define FT_TRACK_DIRECTORY_PREFIX g_track_directory_prefix
 
 /* Origine : 0x00419BC0 LoadMeshData. */
+/** Charge les maillages des voitures et du circuit (fichiers .MSH). */
 void ft_app_load_mesh_data(void)
 {
     char file_name[52];
@@ -215,6 +217,8 @@ void ft_app_load_mesh_data(void)
 #define FT_LEVEL_TEXTURE_ALIGNED_SIZE (*(uint32_t *)&g_race_level_texture_size)
 
 /* Origine : 0x00419D00 LoadTextureData. */
+/** Charge les textures du circuit, des voitures et les textures communes dans une
+ *  seule allocation alignée, puis range l'adresse de chaque paquet. */
 void ft_app_load_texture_data(void)
 {
     FtTextureLoadWorkspace workspace;
@@ -485,6 +489,7 @@ void ft_app_load_texture_data(void)
     } while (0)
 
 /* Origine : 0x0041AC30 LoadFonts. */
+/** Charge les polices de la course (IGNITION.FNT...). */
 void ft_app_load_fonts(void)
 {
     char file_name[52];
@@ -581,6 +586,8 @@ void ft_app_load_fonts(void)
     } while (0)
 
 /* Origine : 0x0041AF60 LoadUiPictureAssets. */
+/** Charge les images de l'interface de course : tableaux de bord, panneaux et
+ *  coupe. */
 void ft_app_load_ui_picture_assets(void)
 {
     FtFsFile *file_handle;

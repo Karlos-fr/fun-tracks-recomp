@@ -9,6 +9,7 @@
 
 #include "game/game_version.h"
 
+/** Programme de démonstration : écrit la version du jeu. */
 int main(void)
 {
     printf("Fun Tracks recomp %s\n", ft_game_version_string());

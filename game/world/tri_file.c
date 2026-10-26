@@ -11,6 +11,13 @@
 
 #include "game/io/le_reader.h"
 
+/**
+ * @brief Lit les lignes d'un fichier .TRI chargé.
+ * @param data Octets du fichier.
+ * @param size Taille du fichier ; une ligne qui n'y tient pas entièrement est mise à zéro.
+ * @param row_count Nombre de lignes voulues (nombre de placements du circuit).
+ * @param rows row_count lignes écrites.
+ */
 void ft_tri_file_decode_rows(const void *data, size_t size, int32_t row_count, FtTrackTriangleRow *rows)
 {
     const uint8_t *bytes = (const uint8_t *)data;

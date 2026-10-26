@@ -53,6 +53,7 @@
 /* La copie du maillage de la caisse s'adresse de la même façon, 32 octets avant. */
 #define FT_GHOST_BODY_MESH_STORAGE_BASE ((unsigned char *)g_ghost_body_mesh_vertex_count - 32)
 
+/** Recopie un maillage (en-tête, sommets et faces) vers la copie du fantôme. */
 static __inline void copy_ghost_mesh_values(int32_t *mesh, int32_t *destination)
 {
     int index = 0;
@@ -65,6 +66,8 @@ static __inline void copy_ghost_mesh_values(int32_t *mesh, int32_t *destination)
 }
 
 /* Origine : 0x00420230 LoadGhostCarRecording. */
+/** Charge le fantôme du circuit quand il est demandé : recopie ses images
+ *  enregistrées, puis prépare les maillages de la caisse et des quatre roues. */
 void ft_app_load_ghost_car_recording(void)
 {
     /* Local order and independent wheel-offset advances retain closer MSVC codegen. */
@@ -344,6 +347,7 @@ cleanup:
 #define FT_MAIN_MEMORY_ARENA g_race_memory_arena
 
 /* Origine : 0x00420860 ReloadSessionResources. */
+/** Recharge la palette et efface l'image au retour en course. */
 void ft_app_reload_session_resources(void)
 {
     int32_t byte_index;
@@ -386,6 +390,7 @@ void ft_app_reload_session_resources(void)
 }
 
 /* Origine : 0x00420980 ReleaseRendererSessionResourcesByOffset420980. */
+/** Libère les ressources du moteur de rendu tenues par la course. */
 void ft_app_release_renderer_session_resources(void)
 {
     FtSoftwareRendererResourceHandle **cursor;
@@ -526,6 +531,8 @@ void ft_app_release_renderer_session_resources(void)
 #define FT_NORMAL_SHUTDOWN_FORMAT "Funtracks has been shutdown normaly. Average framerate:%d\n"
 
 /* Origine : 0x00420B60 ShutdownGameCore. */
+/** Arrête le cœur du jeu : CD audio, manettes, fond des menus, ressources et
+ *  arène mémoire. */
 void ft_app_shutdown_game_core(void)
 {
     FtSoftwareRendererResourceHandle **handle;
@@ -570,6 +577,7 @@ void ft_app_shutdown_game_core(void)
 #define FT_PREVIOUS_SCALED_FRAME_CLOCK g_app_previous_scaled_frame_clock
 
 /* Origine : 0x00420BF0 ComputeFrameDelta. */
+/** Temps écoulé depuis l'image précédente, en unités de jeu (millisecondes × 0,036). */
 double ft_app_compute_frame_delta(void)
 {
     int32_t current_clock;

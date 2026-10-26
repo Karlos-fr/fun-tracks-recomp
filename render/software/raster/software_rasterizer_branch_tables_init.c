@@ -10,6 +10,7 @@
 #include "game/data/absolute_symbols.h"
 
 /* Origine : 0x004528A0 InitializeSoftwareRasterizerScratchBuffersAndBranchTables. */
+/** Alloue les zones de travail et pose les huit sauts du noyau de ligne texturée. */
 void ft_raster_initialize_software_rasterizer_scratch_buffers_and_branch_tables(void)
 {
     extern char ft_raster_textured_span_head_1[];

@@ -20,6 +20,7 @@
 #include "game/simulation/race_timing_reset.h"
 
 /* Origine : 0x004307B0 UpdateDynamicWorldObjectType7. */
+/** Avance un objet dynamique du genre 7. */
 void ft_sim_update_dynamic_world_object_type7(FtType7WorldObjectPartial *object_record, int32_t object_index)
 {
     double heading, selected_heading, alternate_heading, curve_input, curve;
@@ -599,6 +600,9 @@ void ft_sim_update_dynamic_world_object_type7(FtType7WorldObjectPartial *object_
 }
 
 /* Origine : 0x00431D00 UpdateDynamicWorldObjectSpatialState. */
+/** Gerbe d'eau : prépare le maillage au premier passage, déplace
+ *  son objet spatial, avance ses deux images et le retire en
+ *  fin de vie. */
 void ft_sim_update_dynamic_world_object_spatial_state(
     FtDynamicMeshMoveState *state,
     int32_t object_index)

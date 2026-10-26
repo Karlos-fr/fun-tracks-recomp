@@ -28,6 +28,13 @@ static uint16_t read_word(const uint8_t *bytes)
     return (uint16_t)(bytes[0] | (bytes[1] << 8));
 }
 
+/**
+ * @brief Décode l'image suivante dans pixels et avance la vidéo.
+ * @param stream Vidéo ; après la dernière image, elle revient au début.
+ * @param pixels Image 8 bits, modifiée sur place (les pixels sautés restent).
+ * @return 1 si la vidéo continue, 0 si sa dernière image vient d'être décodée et qu'elle ne
+ *         boucle pas. Origine : 0x00499AB4.
+ */
 int ft_video_decode_cdp_frame(FtCdpFrameStream *stream, uint8_t *pixels)
 {
     const uint8_t *code = stream->cursor;

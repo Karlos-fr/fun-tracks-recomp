@@ -1245,6 +1245,8 @@ unsigned char g_app_lookup_alignment_anchor[131072];
 int32_t g_game_lifecycle_state;
 
 /* Origine : 0x004171B0 InitializeGameLifecycle. */
+/** Démarre le jeu : état 2 (écran « insérez le CD »), menus non lancés, puis initialise le cœur
+ *  du jeu et termine l'initialisation. */
 int ft_app_initialize_game_lifecycle(void)
 {
     int32_t zero;
@@ -1280,6 +1282,8 @@ static FtMenuNetworkSession race_network_session_view(void)
 }
 
 /* Origine : 0x004171F0 RunGameFrame. */
+/** Une image du jeu : écran du CD, menus, chargement de la course, puis course (temps,
+ *  voitures, monde, entrées, rendu et son). Rend 0. */
 int32_t ft_app_run_game_frame(void)
 {
     FtMenuNetworkSession race_session;
@@ -1595,6 +1599,8 @@ exit_application:
 }
 
 /* Origine : 0x00417C70 ProcessPendingMultiplayerNotification. */
+/** Affiche le message de l'événement réseau en attente (hôte parti, course relancée, joueur
+ *  parti) et en tire les conséquences sur la course. */
 void ft_app_process_pending_multiplayer_notification(void)
 {
     char message[100];
@@ -1657,6 +1663,7 @@ void ft_app_process_pending_multiplayer_notification(void)
 }
 
 /* Origine : 0x00417DE0 ShutdownGameLifecycle. */
+/** Arrête le jeu (libère le cœur du jeu). Rend 0. */
 int ft_app_shutdown_game_lifecycle(void)
 {
     ft_app_shutdown_game_core();
@@ -1664,6 +1671,8 @@ int ft_app_shutdown_game_lifecycle(void)
 }
 
 /* Origine : 0x00417DF0 InitializeGameCore. */
+/** Initialise le cœur du jeu : arène mémoire, table de couleurs, cibles de rendu, graphismes du
+ *  système, manettes et CD audio. Rend 1. */
 int ft_app_initialize_game_core(void)
 {
     FtSpriteDescriptor sprite;
@@ -1779,6 +1788,7 @@ int ft_app_initialize_game_core(void)
 }
 
 /* Origine : 0x004180D0 LoadSystemGraphicsAndFonts. */
+/** Charge les graphismes du système (n_Sysgfx.pic), leurs couleurs et les polices LFT. */
 void ft_app_load_system_graphics_and_fonts(void)
 {
     char color_file_name[52];

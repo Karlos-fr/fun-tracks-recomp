@@ -21,6 +21,7 @@
 
 
 /* Origine : 0x004450C0 UpdateActiveCarSoundResponse. */
+/** Son de roulement de la voiture active selon sa vitesse et le sol. */
 void ft_sim_update_active_car_sound_response(void)
 {
     FtSimCar *active_car;

@@ -18,6 +18,8 @@
 #define FT_FRAME_BUFFER g_frame_buffer
 
 /* Origine : 0x00446540 PresentFrameImpl. */
+/** Copie l'image sur la surface principale (mode 1) ou sur la surface logicielle,
+ *  puis la présente. */
 int32_t ft_gfx_present_frame_impl(void)
 {
     int32_t presentation_mode;
@@ -49,6 +51,8 @@ int32_t ft_gfx_present_frame_impl(void)
 }
 
 /* Origine : 0x00446620 BlendRgbPaletteBytes. */
+/** Mélange deux palettes de 768 octets (factor sur 256 ; 256 ou plus donne
+ *  source_b). */
 void __cdecl ft_gfx_blend_rgb_palette_bytes(
     const unsigned char *source_a, const unsigned char *source_b,
     unsigned char *destination, int32_t factor)

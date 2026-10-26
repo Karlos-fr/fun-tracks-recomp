@@ -28,6 +28,9 @@ float g_sim_collision_contact_x;
 float g_sim_collision_contact_z;
 
 /* Origine : 0x004292C0 ComputeCollisionObjectContactResponse. */
+/** Réponse de choc entre deux objets de collision ; rend 1 si
+ *  une réponse est appliquée, 0 si les tests de signe la
+ *  refusent. */
 int32_t ft_sim_compute_collision_object_contact_response(
     FtCollisionContact *object_a,
     FtCollisionContact *object_b)

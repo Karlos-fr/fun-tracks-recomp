@@ -41,6 +41,7 @@ void __cdecl ft_render_initialize_renderer_state_tables(void)
 }
 
 /* Origine : 0x0045F5C0 InitializeRendererStateByOffset51FC20. */
+/** Prépare la table de hachage de réserve. */
 void ft_render_initialize_spare_hash_table(void)
 {
     ft_render_initialize_state_record_with128_byte_buffer(&g_render_unread_hash_table);
@@ -58,6 +59,7 @@ FtPointerTableState g_render_unused_pointer_table;
 FtResourceLookupRecord g_render_default_resource_lookup_record;
 
 /* Origine : 0x0045F5D0 AllocateMemoryIfNonzero. */
+/** malloc, sauf pour une taille nulle (rend NULL). */
 void *ft_render_allocate_memory_if_nonzero(uint32_t size)
 {
     if (size == 0) {
@@ -68,6 +70,7 @@ void *ft_render_allocate_memory_if_nonzero(uint32_t size)
 }
 
 /* Origine : 0x0045F690 GrowPointerTableCapacity. */
+/** Agrandit une table de pointeurs de 1 000 entrées. */
 void ft_render_grow_pointer_table_capacity(FtPointerTableState *table)
 {
     void **old_entries;
@@ -88,6 +91,7 @@ void ft_render_grow_pointer_table_capacity(FtPointerTableState *table)
 }
 
 /* Origine : 0x0045F770 InitializeDefaultResourceLookupRecord. */
+/** Prépare l'enregistrement de recherche par défaut. */
 void ft_render_initialize_default_resource_lookup_record(void)
 {
     g_render_default_resource_lookup_record.position.x = 0.0;
@@ -102,6 +106,7 @@ void ft_render_initialize_default_resource_lookup_record(void)
 }
 
 /* Origine : 0x0045F9E0 FreeMemoryIfNonzero. */
+/** free, sauf pour NULL. */
 void ft_render_free_memory_if_nonzero(void *allocation)
 {
     if (allocation != 0) {
@@ -110,12 +115,14 @@ void ft_render_free_memory_if_nonzero(void *allocation)
 }
 
 /* Origine : 0x0045FB80 InitializeRendererStateByOffset51FE30. */
+/** Réserve les places des ressources intégrées. */
 void ft_render_reserve_builtin_resource_record_slots(void)
 {
     g_render_variant_table.free_slot_hint = 8;
 }
 
 /* Origine : 0x004605B0 DuplicateStringAllocation. */
+/** Recopie une chaîne dans une nouvelle allocation (NULL pour NULL). */
 void ft_render_duplicate_string_allocation(
     const char *source,
     char **copy_out)
@@ -149,6 +156,7 @@ void ft_render_duplicate_string_allocation(
 int32_t g_render_packed_angle_sine_table[4096];
 
 /* Origine : 0x00460870 InitializePackedAngleSineTable. */
+/** Remplit la table de 4 096 sinus des angles compactés. */
 void ft_render_initialize_packed_angle_sine_table(void)
 {
     int32_t index;
@@ -199,6 +207,8 @@ void ft_render_initialize_resource_record_registry(void)
 }
 
 /* Origine : 0x00461300 InitializeDefaultRendererResourceDescriptor. */
+/** Prépare le descripteur par défaut et la prochaine
+ *  place libre. */
 void ft_render_initialize_default_renderer_resource_descriptor(void)
 {
     g_render_default_renderer_resource_name_pointer.name = "default";
@@ -212,6 +222,7 @@ void ft_render_initialize_default_renderer_resource_descriptor(void)
 }
 
 /* Origine : 0x004613D0 CopyRendererResourceDescriptorData. */
+/** Recopie les pixels d'un descripteur ligne par ligne. */
 void ft_render_copy_renderer_resource_descriptor_data(const FtRendererResourceDescriptor *source, FtRendererResourceDescriptor *destination)
 {
     int32_t column;
@@ -417,6 +428,8 @@ void ft_render_link_renderer_registry_block_between(
 }
 
 /* Origine : 0x004617F0 EnsureRendererRegistryRowBucket. */
+/** Trouve la place d'une suite de lignes, crée son bloc et
+ *  le relie à son seau. */
 void ft_render_ensure_renderer_registry_row_bucket(
     int32_t row_count,
     FtRendererRegistryBlock *head)
@@ -506,6 +519,9 @@ uint8_t *ft_render_allocate_aligned_memory(uint32_t size, uint32_t alignment)
 }
 
 /* Origine : 0x004619A0 FindRendererRegistryRangeInsertion. */
+/** Cherche un trou de la largeur demandée dans la liste ;
+ *  rend le bloc d'insertion, -1 pour le début, NULL si
+ *  plein. */
 FtRendererRegistryBlock *ft_render_find_renderer_registry_range_insertion(
     int32_t width,
     FtRendererRegistryBlock *block)
@@ -666,6 +682,7 @@ FtDefaultResourceRecord g_render_default_resource_record;
 FtRendererResourceDescriptor g_render_default_renderer_resource_name_pointer;
 
 /* Origine : 0x00461B90 FreeAlignedMemory. */
+/** Libère une allocation alignée (base rangée juste avant). */
 void ft_render_free_aligned_memory(uint8_t *aligned_allocation)
 {
     ft_render_free_memory_if_nonzero(((void **)aligned_allocation)[-1]);
@@ -690,6 +707,14 @@ void ft_render_initialize_state_record_with128_byte_buffer(FtHashTableState *sta
 }
 
 /* Origine : 0x00465CA0 AddVec3dInPlace. */
+/**
+ * Ajoute un vecteur 3D au vecteur destination.
+ *
+ * Parameters:
+ *   destination: vecteur modifie en place.
+ *   addend: vecteur ajoute.
+ * Returns: nothing.
+ */
 void ft_render_add_vec3d_in_place(
     FtVec3d *destination,
     const FtVec3d *addend)

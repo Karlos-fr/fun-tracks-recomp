@@ -5,6 +5,8 @@
 #include "game/renderer/indexed_rect_composite.h"
 
 /* Origine : 0x00446370 CompositeIndexedRectWithLookup. */
+/** Compose un rectangle de pixels source sur la destination par une
+ *  table de 65 536 octets (indice source × 256 + destination). */
 void ft_gfx_composite_indexed_rect_with_lookup(
     const uint8_t *source,
     int source_x,

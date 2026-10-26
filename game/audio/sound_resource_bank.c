@@ -19,6 +19,7 @@
 FtSoundResourceBank *g_sound_resource_bank_table_anchor[FT_SOUND_BANK_COUNT];
 
 /* Origine : 0x00458370 ComputeUnsignedQ32Reciprocal. */
+/** En-têtes des fichiers de sons : game/audio/sound_file.h. */
 uint32_t ft_audio_compute_unsigned_q32_reciprocal(uint32_t divisor)
 {
     /* Recomp (étape 8.1) : calcul en C (game/math/fixed_point.c). */
@@ -38,6 +39,7 @@ FtSoundResourceBank **ft_audio_initialize_sound_resource_bank_table(void)
 }
 
 /* Origine : 0x004583B0 ReleaseAllSoundResourceBanks. */
+/** Libère toutes les banques de sons ; rend 1. */
 int32_t ft_audio_release_all_sound_resource_banks(void)
 {
     int32_t bank_index;
@@ -51,6 +53,8 @@ int32_t ft_audio_release_all_sound_resource_banks(void)
 }
 
 /* Origine : 0x004583E0 LoadGf1PatchSoundResource. */
+/** Charge un échantillon GF1PATCH110 dans la place donnée ; rend 1, ou 0
+ *  en cas d'échec. */
 int32_t ft_audio_load_gf1_patch_sound_resource(
     const char *file_name,
     int32_t bank_index,
@@ -124,6 +128,7 @@ int32_t ft_audio_load_gf1_patch_sound_resource(
 }
 
 /* Origine : 0x00458600 LoadXiSoundResource. */
+/** Charge et décode le premier échantillon d'un fichier XI ; rend 1, ou 0. */
 int32_t ft_audio_load_xi_sound_resource(
     const char *file_name,
     int32_t bank_index,
@@ -230,6 +235,7 @@ int32_t ft_audio_load_xi_sound_resource(
 }
 
 /* Origine : 0x004587D0 LoadRaw8SoundResource. */
+/** Charge un échantillon brut 8 bits à 22 050 Hz ; rend 1, ou 0. */
 int32_t ft_audio_load_raw8_sound_resource(
     const char *file_name,
     int32_t bank_index,
@@ -305,6 +311,7 @@ int32_t ft_audio_load_raw8_sound_resource(
     do { if (failed) { ft_audio_free_memory_and_return_success(sample); fclose(stream); return 0; } } while (0)
 
 /* Origine : 0x00458900 LoadWaveSoundResource. */
+/** Charge un fichier WAV mono ; rend 1, ou 0. */
 int32_t ft_audio_load_wave_sound_resource(const char *file_name,
     int32_t bank_index, int32_t block_index, int32_t allocation_index)
 {
@@ -515,6 +522,9 @@ int32_t ft_audio_release_sound_resource_allocation_by_index(
 }
 
 /* Origine : 0x00458F30 LoadSoundResourceDirectorySlot. */
+/** Charge les fichiers numérotés d'un dossier dans une place de banque
+ *  (banque 0 à 7, ressource 0 à 127) ; rend 0 sur un indice invalide
+ *  ou un échec de chargement. */
 int32_t ft_audio_load_sound_resource_directory_slot(
     const char *directory_path,
     int32_t bank_index,
@@ -617,6 +627,8 @@ int32_t ft_audio_load_sound_resource_directory_slot(
 }
 
 /* Origine : 0x00459270 LoadSoundResourceBankDirectory. */
+/** Charge les sous-dossiers de sons d'une banque (0 à 7) ; rend 0 pour
+ *  une banque invalide. */
 int32_t ft_audio_load_sound_resource_bank_directory(
     const char *base_path,
     int32_t bank_index)
@@ -699,6 +711,8 @@ FtSoundSampleBuffer *ft_audio_resolve_sound_resource(
 }
 
 /* Origine : 0x00459490 AllocateSoundSampleBuffer. */
+/** Alloue un descripteur d'échantillon de 96 octets suivi de data_size
+ *  octets. */
 FtSoundSampleBuffer *ft_audio_allocate_sound_sample_buffer(uint32_t data_size)
 {
     FtSoundSampleBuffer *sample;
@@ -821,6 +835,8 @@ int32_t ft_audio_free_memory_and_return_success(void *allocation)
 }
 
 /* Origine : 0x00459660 TogglePcmSampleSignBits. */
+/** Inverse le bit de signe des échantillons 8 ou 16 bits ; rend 0 pour une
+ *  autre taille. */
 int32_t ft_audio_toggle_pcm_sample_sign_bits(FtSoundSampleBuffer *buffer)
 {
     switch (buffer->bits_per_sample) {
@@ -865,6 +881,8 @@ success:
 }
 
 /* Origine : 0x004596B0 BuildPcmDeltaMagnitudeTable. */
+/** Construit 64 amplitudes normalisées à partir des écarts entre
+ *  échantillons voisins ; rend 1. */
 int32_t ft_audio_build_pcm_delta_magnitude_table(FtSoundSampleBuffer *sample)
 {
     int32_t block_magnitudes[64];

@@ -7,6 +7,8 @@
 #include "game/simulation/car_planar_motion.h"
 
 /* Origine : 0x0040E5F0 UpdateCarPlanarMotion. */
+/** Avance le mouvement d'une voiture dans le plan selon ses forces, sa
+ *  direction et la pente du sol ; bypass_forces saute les forces. */
 void __cdecl ft_sim_update_car_planar_motion(FtSimCarBody *p, int32_t bypass_forces, double gravity_scale)
 {
     /* Sert ensuite de sin(cap + 1,570798), après la mise à jour de la vitesse de lacet. */

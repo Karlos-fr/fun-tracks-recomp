@@ -31,6 +31,7 @@ int32_t ft_track_load_srf_level_data(const char *file_name, FtSpatialObject *own
 }
 
 /* Origine : 0x004126E0 ReleaseLoadedSrfBuffer. */
+/** Libère la grille SRF du circuit (fin de course). */
 void ft_track_release_loaded_srf_buffer(void)
 {
     ft_srf_release(&g_world_geometry_collection_state);

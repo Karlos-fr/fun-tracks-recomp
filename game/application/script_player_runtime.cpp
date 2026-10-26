@@ -42,6 +42,10 @@ static uint16_t take_u16(const uint8_t **cursor)
 }
 
 /* Origine : 0x0040FF20 InitializeScriptPlayerFromLiChunks. */
+/** Lit les blocs LI d'une séquence (commandes LI00, LI01,
+ *  enregistrements LI02 et LI03) et prépare le lecteur de
+ *  séquences ; les tables donnent les images et valeurs
+ *  désignées par indice. */
 int32_t ft_app_initialize_script_player_from_li_chunks(
     FtLiChunkHeader *first_chunk,
     uint8_t *const *primary_lookup_table,
@@ -129,6 +133,8 @@ int32_t ft_app_initialize_script_player_from_li_chunks(
 }
 
 
+/** Construit la table des commandes LI00, chacune avec le bloc LI01 qui la
+ *  précède. */
 void ft_app_build_li00_record_table(FtLiChunkHeader *chunk)
 {
     FtLiChunkHeader *current;
@@ -165,6 +171,8 @@ void ft_app_build_li00_record_table(FtLiChunkHeader *chunk)
 
 
 /* Origine : 0x00410130 UpdateMaximumSixfoldLi00ChunkSize. */
+/** Retient la plus grande taille de bloc LI00 multipliée par 6
+ *  (taille de la réserve des commandes décodées). */
 void ft_app_update_maximum_sixfold_li00_chunk_size(const FtLiChunkHeader *chunk)
 {
     int32_t maximum;
@@ -180,6 +188,7 @@ void ft_app_update_maximum_sixfold_li00_chunk_size(const FtLiChunkHeader *chunk)
 
 
 /* Origine : 0x00410150 UpdateMaximumDoubledChunkSize. */
+/** Retient la plus grande taille de bloc multipliée par 2. */
 void ft_app_update_maximum_doubled_chunk_size(const FtLiChunkHeader *chunk)
 {
     int32_t maximum;
@@ -195,6 +204,8 @@ void ft_app_update_maximum_doubled_chunk_size(const FtLiChunkHeader *chunk)
 
 
 /* Origine : 0x00410170 LoadLi02RecordTable. */
+/** Lit les enregistrements LI02 d'un bloc ; leurs indices d'image passent par
+ *  lookup_table. */
 int32_t ft_app_load_li02_record_table(
     const FtLiChunkHeader *chunk,
     uint8_t *const *lookup_table)
@@ -241,6 +252,8 @@ int32_t ft_app_load_li02_record_table(
 
 
 /* Origine : 0x00410270 LoadLi03RecordTable. */
+/** Lit les enregistrements LI03 d'un bloc ; leurs indices passent par les deux
+ *  tables. */
 int32_t ft_app_load_li03_record_table(
     const FtLiChunkHeader *chunk,
     uint8_t *const *primary_lookup_table,
@@ -279,6 +292,9 @@ int32_t ft_app_load_li03_record_table(
 
 
 /* Origine : 0x00410380 BuildSoftwareRenderCommandStreamByIndex. */
+/** Décode les octets de commande LI00 numéro
+ *  command_index en liste de commandes de rendu
+ *  logiciel et rend la liste de leurs adresses. */
 void **ft_app_build_software_render_command_stream_by_index(int32_t command_index)
 {
     FtRenderCommandSourceRecord *record;
@@ -462,6 +478,7 @@ void **ft_app_build_software_render_command_stream_by_index(int32_t command_inde
 
 
 /* Origine : 0x00410860 ReleaseScriptPlayerMemoryArena. */
+/** Libère l'arène mémoire du lecteur de séquences. */
 int32_t ft_app_release_script_player_memory_arena(void)
 {
     return ft_platform_release_named_memory_arena(g_script_player_memory_arena_index);
@@ -641,6 +658,7 @@ int32_t ft_app_submit_script_player_render_placements(void)
 
 
 /* Origine : 0x00410C60 ReleaseRendererResourcePairTable. */
+/** Libère les 50 paires de ressources de rendu des menus. */
 int32_t ft_app_release_renderer_resource_pair_table(void)
 {
     FtRendererResourcePair *pair;
@@ -660,6 +678,7 @@ int32_t ft_app_release_renderer_resource_pair_table(void)
 
 
 /* Origine : 0x00410CB0 SetInputCounterByOffset4C4E5C. */
+/** Bloque les commandes des menus pendant value unités de temps. Rend 1. */
 int32_t ft_app_set_menu_input_lock_time(int32_t value)
 {
     g_menu_input_lock_time = value;
@@ -899,6 +918,8 @@ void ft_app_snapshot_renderer_state(void)
 
 
 /* Origine : 0x004114D0 ClearInputStateByteIfSet. */
+/** Efface l'état de la touche state_index ; rend 1 si elle était
+ *  enfoncée, sinon 0. */
 uint8_t ft_app_clear_input_state_byte_if_set(int16_t state_index)
 {
     uint8_t *state = &g_input_state_byte_table_base[state_index];
@@ -913,6 +934,8 @@ uint8_t ft_app_clear_input_state_byte_if_set(int16_t state_index)
 
 
 /* Origine : 0x004114F0 ReadRendererFrameDelta. */
+/** Temps écoulé depuis l'appel précédent, en unités de jeu
+ *  (millisecondes × 0,036). */
 double ft_app_read_renderer_frame_delta(void)
 {
     double scaled_clock;
@@ -934,6 +957,7 @@ double ft_app_read_renderer_frame_delta(void)
 
 
 /* Origine : 0x00411570 ProcessSoundQueueIfEnabled. */
+/** Traite la file des sons si elle est active. */
 int32_t ft_app_process_sound_queue_if_enabled(void)
 {
     int32_t enabled;
@@ -1068,6 +1092,8 @@ static int32_t page_pixel_x(int16_t x)
     return g_menu_is_coordinate_scaling != 0 ? ((int32_t)x * width) / 3200 + center : (int32_t)x + center;
 }
 
+/** Ordonnée d'un élément de page en pixels (mise à l'échelle et centrée selon
+ *  l'affichage). */
 static int32_t page_pixel_y(int16_t y)
 {
     int32_t height = (int32_t)g_menu_display_height;
@@ -1104,6 +1130,7 @@ void ft_app_submit_render_placement_record(const FtMenuTextElement *element,
 
 
 /* Origine : 0x00411A50 DrawSoftwareResourceAtPixelPositionByOffset411A50. */
+/** Dessine une ressource de rendu à la position (x, y) en pixels. */
 int32_t ft_app_draw_page_resource_at_pixel_position(
     const FtSoftwareRendererResourceHandle *resource,
     int32_t x,

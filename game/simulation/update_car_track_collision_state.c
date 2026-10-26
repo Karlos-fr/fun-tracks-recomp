@@ -14,6 +14,7 @@
 #include "game/simulation/active_car_auxiliary_position.h"
 
 /* Origine : 0x00427D70 UpdateCarPairAverages. */
+/** Range les moyennes des essieux (+0x640 et +0x648) dans l'état de la voiture. */
 void __cdecl ft_sim_update_car_pair_averages(int32_t car_index)
 {
     ((FtSimCar *)g_car_state_base)[car_index].mean_axle_velocity_x =
@@ -328,6 +329,8 @@ FtSimTrackContact *ft_sim_update_car_track_collision_state(int32_t x, int32_t y,
 // SIZE 0x2c
 
 /* Origine : 0x00428730 FindTrackSurfaceNearCar. */
+/** Cherche un triangle d'objet du monde sous la position de la voiture et le
+ *  recopie dans le résultat commun ; premier champ à -1 sans triangle. */
 FtSimTrackContact *ft_sim_find_track_surface_near_car(
     int32_t position_x, int32_t position_y, int32_t position_z,
     int32_t car_index)

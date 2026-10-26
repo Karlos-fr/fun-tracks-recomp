@@ -12,6 +12,7 @@
 #include "game/ui/pause_menu_overlay.h"
 
 /* Origine : 0x0042ACB0 UpdateDynamicObjectEmitters. */
+/** Avance les émetteurs d'objets dynamiques et crée leurs objets. */
 void ft_sim_update_dynamic_object_emitters(void)
 {
     int32_t position_z;

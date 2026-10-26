@@ -21,6 +21,7 @@ int32_t g_diag_registered_memory_resources_initialized[1] = { 0 };
 FtFsFile *g_diag_debug_log_stream;
 
 /* Origine : 0x0045B620 PublishBuildInformation. */
+/** Écrit la bannière de version et le copyright ; rend 0. */
 int ft_diag_publish_build_information(void)
 {
     (void)printf("\nLisa 2 Development System, %s\n", g_diag_build_compilation_label);
@@ -29,6 +30,8 @@ int ft_diag_publish_build_information(void)
 }
 
 /* Origine : 0x0045B680 InitializeDebugLog. */
+/** Active le journal et ouvre son fichier si la sortie fichier est demandée ; rend
+ *  0 si le fichier ne s'ouvre pas. */
 int ft_diag_initialize_debug_log(void)
 {
     g_diag_debug_log_switches.enabled = 1;
@@ -60,6 +63,8 @@ int ft_diag_shutdown_debug_log(void)
 }
 
 /* Origine : 0x0045B6F0 DebugLog. */
+/** Écrit un message (200 octets au plus) dans les sorties actives ; rend 0 si le journal
+ *  est éteint. */
 int ft_diag_debug_log(const char *format, ...)
 {
     char message[200];

@@ -11,6 +11,7 @@
 
 
 /* Origine : 0x0042FC80 UpdateFlyingPartsObject. */
+/** Avance un débris projeté (flammes et fumée). */
 void ft_sim_update_flying_parts_object(FtFlyingPartsMoveState *state,int32_t object_index)
 {
     int32_t x,y,z;

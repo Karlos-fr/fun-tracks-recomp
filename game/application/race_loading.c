@@ -84,6 +84,8 @@
 #define FT_ACTIVE_COLOR_LOOKUP g_render_active_color_lookup_table
 
 /* Origine : 0x004185E0 DrawTrackLoadingScreen. */
+/** Dessine l'écran de chargement du circuit dans la langue choisie : cadre, titre, légende et
+ *  régions de la barre de progression. */
 void ft_app_draw_track_loading_screen(void)
 {
     int locals[16];
@@ -239,6 +241,7 @@ void ft_app_draw_track_loading_screen(void)
 
 
 /* Origine : 0x00418A10 UpdateLoadingProgress. */
+/** Avance la barre de progression du chargement jusqu'à progress (0 à 100) et présente l'image. */
 void ft_app_update_loading_progress(int32_t scale)
 {
     int32_t x;
@@ -334,6 +337,7 @@ enum FtRaceWorkBufferConstant {
 #define FT_TRACK_DIRECTORY_PREFIX g_track_directory_prefix
 
 /* Origine : 0x00418B20 InitializeRaceSessionMemoryAndLoadLevel. */
+/** Crée l'arène mémoire de la course, puis charge les réglages et les données du circuit. */
 void ft_app_initialize_race_session_memory_and_load_level(void)
 {
     int32_t arena;
@@ -377,6 +381,7 @@ void ft_app_initialize_race_session_memory_and_load_level(void)
 
 
 /* Origine : 0x00418BD0 InitializeWorldAssetsWithProgress. */
+/** Prépare le monde (géométrie de la piste, objets, sons...) en avançant la barre de progression. */
 void ft_app_initialize_world_assets_with_progress(void)
 {
     ft_sim_split_placement_kind_components();
@@ -454,6 +459,7 @@ extern void ft_sim_build_cyclic_animation_translation_deltas(void);
 #define FT_WORLD_SPATIAL_OBJECT_POOL g_world_spatial_object_pool
 
 /* Origine : 0x00418C30 LoadLevelSurface. */
+/** Charge la surface du circuit (fichier SRF), les objets du monde et l'état propre à la course. */
 void ft_app_load_level_surface(void)
 {
     char surface_path[52];
@@ -554,6 +560,8 @@ void ft_app_load_level_surface(void)
     (*(int32_t *)(void *)((unsigned char *)(symbol) + (offset)))
 
 /* Origine : 0x00418DC0 LoadLevelDataBundle. */
+/** Charge les fichiers du circuit (COL, PAN, PIC, SHD, TAB, POS), puis les placements, maillages,
+ *  textures, polices et le panorama. */
 void ft_app_load_level_data_bundle(void)
 {
     /* Original PIC buffer starts 60 bytes above the common path buffer. */
@@ -716,6 +724,8 @@ void ft_app_load_level_data_bundle(void)
 
 
 /* Origine : 0x00419250 LoadSelectedTrackConfiguration. */
+/** Lit les réglages du circuit choisi, publie les options de la course et remplit les
+ *  participants depuis les tables de configuration chargées. */
 void ft_app_load_selected_track_configuration(void)
 {
     int non_computer_count;
@@ -925,6 +935,8 @@ void ft_app_load_selected_track_configuration(void)
 
 
 /* Origine : 0x00419690 ConfigureRaceParticipantVehicles. */
+/** Donne aux participants de l'ordinateur les voitures que les joueurs n'ont pas prises, publie
+ *  leurs noms, puis règle leurs voitures. */
 void ft_app_configure_race_participant_vehicles(void)
 {
     struct FtVehicleAssignmentScan {
@@ -1073,6 +1085,7 @@ void ft_app_configure_race_participant_vehicles(void)
     sprintf(FT_TRACK_LEVEL_NAME, level)
 
 /* Origine : 0x004198C0 SetSelectedTrackAssetNames. */
+/** Choisit les noms des dossiers et fichiers du circuit choisi. */
 void ft_app_set_selected_track_asset_names(void)
 {
     if (FT_SELECTED_TRACK_INDEX == 5) {

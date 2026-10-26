@@ -20,6 +20,7 @@
 
 
 /* Origine : 0x004449B0 EmitCarDynamicParticleEffects. */
+/** Émet les particules dynamiques de la voiture car_index. */
 void ft_sim_emit_car_dynamic_particle_effects(int32_t car_index)
 {
     FtSimCar *car;
@@ -127,6 +128,8 @@ void ft_sim_emit_car_dynamic_particle_effects(int32_t car_index)
 
 
 /* Origine : 0x00444D40 UpdateActiveCarDriveResponse. */
+/** Direction de la voiture active : filtre la commande et règle sa
+ *  réponse selon la vitesse et le modèle de voiture. */
 void ft_sim_update_active_car_drive_response(int32_t control_value)
 {
     /* Separate input/output lifetimes allow the original three double slots. */
@@ -195,6 +198,7 @@ void ft_sim_update_active_car_drive_response(int32_t control_value)
 
 
 /* Origine : 0x00444F40 UpdateCarDirectionState. */
+/** Sens de marche de la voiture active_index (avant ou arrière). */
 void ft_sim_update_car_direction_state(int32_t car_index)
 {
     FtSimRaceParticipant *participant;

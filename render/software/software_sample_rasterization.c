@@ -28,6 +28,7 @@
 #define FT_RENDERER_SCRATCH_BUFFER_ALT_C g_render_sample_lower_edge
 
 /* Origine : 0x0045D970 InitializeRendererScratchBuffersByOffset51AA5C. */
+/** Prépare les zones d'arêtes du rastériseur échantillonné. */
 void ft_render_initialize_sample_edge_buffers(void)
 {
     FT_RENDERER_SCRATCH_STATE_ALT = 0;
@@ -85,6 +86,7 @@ void ft_render_initialize_sample_edge_buffers(void)
 #define FT_VIEW_RIGHT g_render_mirror_viewport_right_fixed8
 #define FT_PITCH g_render_mirror_pitch
 #define FT_FRAMEBUFFER g_render_mirror_buffer
+/** Parcourt l'arête haute avec le noyau d'arête échantillonnée. */
 static __inline void run_sample_sampled_edge_upper(void)
 {
 
@@ -101,6 +103,7 @@ static __inline void run_sample_sampled_edge_upper(void)
 
 }
 
+/** Parcourt l'arête haute avec le noyau d'arête mélangée. */
 static __inline void run_sample_blend_edge_upper(void)
 {
 
@@ -117,6 +120,7 @@ static __inline void run_sample_blend_edge_upper(void)
 
 }
 
+/** Parcourt l'arête longue avec le noyau d'arête échantillonnée. */
 static __inline void run_sample_sampled_edge_long(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
@@ -131,6 +135,7 @@ static __inline void run_sample_sampled_edge_long(void)
     }
 }
 
+/** Parcourt l'arête longue avec le noyau d'arête mélangée. */
 static __inline void run_sample_blend_edge_long(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
@@ -145,6 +150,7 @@ static __inline void run_sample_blend_edge_long(void)
     }
 }
 
+/** Parcourt l'arête basse avec le noyau d'arête échantillonnée. */
 static __inline void run_sample_sampled_edge_lower(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
@@ -159,6 +165,7 @@ static __inline void run_sample_sampled_edge_lower(void)
     }
 }
 
+/** Parcourt l'arête basse avec le noyau d'arête mélangée. */
 static __inline void run_sample_blend_edge_lower(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
@@ -173,6 +180,7 @@ static __inline void run_sample_blend_edge_lower(void)
     }
 }
 
+/** Appelle le noyau de début de triangle. */
 static __inline void begin_sample_triangle(void)
 {
 
@@ -251,6 +259,7 @@ static __inline void begin_sample_triangle(void)
 #define FT_VIEW_RIGHT g_render_mirror_viewport_right_fixed8
 #define FT_PITCH g_render_mirror_pitch
 #define FT_CLIP_LEFT ((int32_t)g_render_mirror_viewport_left)
+/** Parcourt l'arête haute découpée (arête échantillonnée). */
 static __inline void run_clipped_sample_sampled_edge_upper(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
@@ -265,6 +274,7 @@ static __inline void run_clipped_sample_sampled_edge_upper(void)
     }
 }
 
+/** Parcourt l'arête longue découpée (arête échantillonnée). */
 static __inline void run_clipped_sample_sampled_edge_long(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
@@ -279,6 +289,7 @@ static __inline void run_clipped_sample_sampled_edge_long(void)
     }
 }
 
+/** Parcourt l'arête basse découpée (arête échantillonnée). */
 static __inline void run_clipped_sample_sampled_edge_lower(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
@@ -293,6 +304,7 @@ static __inline void run_clipped_sample_sampled_edge_lower(void)
     }
 }
 
+/** Parcourt l'arête haute découpée (arête mélangée). */
 static __inline void run_clipped_sample_blend_edge_upper(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
@@ -307,6 +319,7 @@ static __inline void run_clipped_sample_blend_edge_upper(void)
     }
 }
 
+/** Parcourt l'arête longue découpée (arête mélangée). */
 static __inline void run_clipped_sample_blend_edge_long(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
@@ -321,6 +334,7 @@ static __inline void run_clipped_sample_blend_edge_long(void)
     }
 }
 
+/** Parcourt l'arête basse découpée (arête mélangée). */
 static __inline void run_clipped_sample_blend_edge_lower(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
@@ -335,6 +349,7 @@ static __inline void run_clipped_sample_blend_edge_lower(void)
     }
 }
 
+/** Appelle le noyau de début de triangle (tracé découpé). */
 static __inline void begin_clipped_sample_triangle(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les

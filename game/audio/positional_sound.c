@@ -13,6 +13,9 @@
 #include "game/simulation/dynamic_world_object_insert.h"
 
 /* Origine : 0x0043E830 StartPositionalSound. */
+/** Joue un son atténué selon sa distance au point de la route ou à la voiture
+ *  observée (en gardant la plus forte des deux voitures) ; rend la poignée de
+ *  la voix. */
 int32_t ft_sound_start_positional_sound(
     int32_t bank_index, int32_t block_index, int32_t resource_index,
     int32_t loop_count, int32_t level, int32_t playback_rate_hz, int32_t priority_bias,

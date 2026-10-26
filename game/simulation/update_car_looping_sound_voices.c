@@ -52,6 +52,7 @@ static __inline void update_engine_voice(int32_t handle, int32_t pitch, int32_t 
 }
 
 /* Origine : 0x004453E0 UpdateCarLoopingSoundVoices. */
+/** Sons en boucle de deux voitures et, s'il y a lieu, du fantôme. */
 void ft_sim_update_car_looping_sound_voices(void)
 {
     FtSimCar *car;
@@ -178,6 +179,7 @@ static __inline void shade_ghost_wheel_mesh(FtWorldMesh **slot, int32_t shade, i
 }
 
 /* Origine : 0x00445A60 UpdateGhostCarObjects. */
+/** Applique une image du fantôme à sa caisse et à ses quatre roues. */
 void ft_sim_update_ghost_car_objects(void)
 {
     FtAnimatedObjectTransform *objects;

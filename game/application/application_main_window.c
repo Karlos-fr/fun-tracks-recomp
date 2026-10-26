@@ -72,6 +72,8 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR command_line, i
 }
 
 /* Origine : 0x00412170 IdleFrameDispatch. */
+/** Une itération de la boucle principale hors événements : initialisation au
+ *  premier passage, puis une image de jeu. Rend 0 quand le jeu doit s'arrêter. */
 int32_t ft_app_idle_frame_dispatch(void)
 {
     int32_t phase;
@@ -172,6 +174,7 @@ int ft_app_handle_window_event(const FtWindowEvent *event)
 }
 
 /* Origine : 0x004123A0 ReadApplicationClockMilliseconds. */
+/** Horloge du jeu en millisecondes, qui n'avance que fenêtre active. */
 int32_t ft_app_read_application_clock_milliseconds(void)
 {
     /* Recomp (étape 5) : le cumul du temps actif est fait par ft_time (harnais compris). */
@@ -179,6 +182,8 @@ int32_t ft_app_read_application_clock_milliseconds(void)
 }
 
 /* Origine : 0x00412440 InitializeApplicationSubsystems. */
+/** Initialise le graphisme et les entrées (clavier, manettes).
+ *  Rend 0 en cas d'échec. */
 int ft_app_initialize_application_subsystems(void)
 {
     ft_render_configure_graphics_backend(0);
@@ -199,12 +204,14 @@ initialization_failed:
 }
 
 /* Origine : 0x00412470 RequestMainWindowClose. */
+/** Demande la fermeture de la fenêtre du jeu. */
 void ft_app_request_main_window_close(void)
 {
     ft_window_request_close();
 }
 
 /* Origine : 0x00412490 ShutdownGraphicsAndInput. */
+/** Arrête le graphisme et les entrées. */
 int ft_app_shutdown_graphics_and_input(void)
 {
     ft_render_shutdown_graphics_backend();

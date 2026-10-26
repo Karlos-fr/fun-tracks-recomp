@@ -30,6 +30,7 @@ uint32_t g_keyboard_repeat_delay_ms;
 uint32_t g_keyboard_repeat_interval_ms;
 
 /* Origine : 0x00455BE0 ResetDirectInputState. */
+/** Remet à zéro l'état du clavier. */
 int ft_platform_reset_direct_input_state(void)
 {
     g_keyboard_event_hook = 0;
@@ -81,6 +82,7 @@ int32_t ft_platform_initialize_direct_input(uint32_t repeat_delay, uint32_t repe
 uint8_t g_keyboard_key_states[256];
 
 /* Origine : 0x00455F50 ReleaseDirectInput. */
+/** Libère le clavier ; rend 1. */
 int32_t ft_platform_release_direct_input(void)
 {
     if (g_keyboard_direct_input_acquired != 0) {
@@ -91,6 +93,7 @@ int32_t ft_platform_release_direct_input(void)
 }
 
 /* Origine : 0x00456020 PollDirectInputEvents. */
+/** Lit les événements du clavier : états, répétition, rappel et texte tapé. */
 void ft_platform_poll_direct_input_events(void)
 {
     int32_t event_count;
@@ -147,12 +150,14 @@ void ft_platform_poll_direct_input_events(void)
 }
 
 /* Origine : 0x004561A0 GetKeyboardKeyState. */
+/** État de la touche key_code (1 enfoncée). */
 uint32_t ft_platform_get_keyboard_key_state(unsigned char key_code)
 {
     return g_keyboard_key_states[key_code];
 }
 
 /* Origine : 0x004561F0 DispatchKeyboardEventHook. */
+/** Appelle le rappel du clavier pour une touche, s'il y en a un. */
 void ft_platform_dispatch_keyboard_event_hook(uint32_t pressed, uint32_t key_code)
 {
     FtKeyboardEventHook hook;
@@ -164,6 +169,8 @@ void ft_platform_dispatch_keyboard_event_hook(uint32_t pressed, uint32_t key_cod
 }
 
 /* Origine : 0x00456210 AppendKeyboardTextCode. */
+/** Ajoute le caractère d'une touche à l'anneau de 32 octets (recopié 32
+ *  octets plus loin). */
 void ft_platform_append_keyboard_text_code(uint32_t unused, uint32_t key_code)
 {
     unsigned char mapped_code;
@@ -182,6 +189,8 @@ void ft_platform_append_keyboard_text_code(uint32_t unused, uint32_t key_code)
 }
 
 /* Origine : 0x00456250 FindAndConsumeKeyboardCheatCode. */
+/** Cherche un code secret dans le texte tapé ; s'il y est, le
+ *  retire et rend sa position, sinon NULL. */
 char *ft_platform_find_and_consume_keyboard_cheat_code(const char *cheat_code)
 {
     char *match;

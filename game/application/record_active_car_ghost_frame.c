@@ -27,6 +27,7 @@
 #define FT_SIMULATION_THRESHOLD_REACHED g_app_simulation_threshold_reached
 
 /* Origine : 0x00445D30 RecordActiveCarGhostFrame. */
+/** Enregistre une image du fantôme de la voiture du joueur. */
 void ft_app_record_active_car_ghost_frame(void)
 {
     int32_t absolute_state;

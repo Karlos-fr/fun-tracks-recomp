@@ -54,6 +54,7 @@ double g_car_physics_accumulator2;
         ((uint8_t *)FT_CAR_STATE_BASE) + (byte_offset)))
 
 /* Origine : 0x0041E730 InitializeCarPhysicsByOffset41E730. */
+/** Place la caméra de chaque voiture au départ de la course. */
 void ft_sim_initialize_car_cameras(void)
 {
     int32_t auxiliary_offset;

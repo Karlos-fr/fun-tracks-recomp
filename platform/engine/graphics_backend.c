@@ -69,6 +69,7 @@ int32_t ft_platform_reinitialize_graphics_display(void)
 }
 
 /* Origine : 0x0045C190 ShutdownDirectDrawInterfaces. */
+/** Ferme l'affichage (ft_render) ; rend 1. */
 int32_t ft_platform_shutdown_graphics_display(void)
 {
     ft_render_destroy();

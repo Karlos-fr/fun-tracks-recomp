@@ -14,12 +14,19 @@
 /** Début des images dans le fichier. */
 enum FtGhostFileLayout { GHOST_FRAMES_OFFSET = 10 };
 
+/** Écrit un entier de 16 bits signé en petit-boutiste. */
 static void put_i16(uint8_t *bytes, int16_t value)
 {
     bytes[0] = (uint8_t)((uint16_t)value & 0xFF);
     bytes[1] = (uint8_t)((uint16_t)value >> 8);
 }
 
+/**
+ * @brief Lit un fichier fantôme.
+ * @param file FT_GHOST_FILE_SIZE octets.
+ * @param header En-tête lu ; le nom est coupé à 15 caractères (l'original pouvait déborder).
+ * @param frames FT_GHOST_FILE_FRAME_COUNT × 7 entiers, ou 0 pour ne lire que l'en-tête.
+ */
 void ft_ghost_file_decode(const uint8_t *file, FtGhostFileHeader *header, int16_t *frames)
 {
     size_t index;
@@ -42,6 +49,12 @@ void ft_ghost_file_decode(const uint8_t *file, FtGhostFileHeader *header, int16_
     }
 }
 
+/**
+ * @brief Écrit un fichier fantôme.
+ * @param header En-tête ; seuls les quatre premiers octets du nom tiennent dans le fichier.
+ * @param frames FT_GHOST_FILE_FRAME_COUNT × 7 entiers.
+ * @param file FT_GHOST_FILE_SIZE octets écrits.
+ */
 void ft_ghost_file_encode(const FtGhostFileHeader *header, const int16_t *frames, uint8_t *file)
 {
     size_t name_length;

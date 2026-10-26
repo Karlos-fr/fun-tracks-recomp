@@ -13,6 +13,7 @@
 
 
 /* Origine : 0x0043ED90 DrawCarCoordinateDebugOverlay. */
+/** Affiche les coordonnées de la voiture (réglage de mise au point). */
 void ft_app_draw_car_coordinate_debug_overlay(void)
 {
     char buffer[32];

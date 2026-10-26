@@ -10,6 +10,9 @@
 #include "game/application/session_asset_loading.h"
 #include "game/simulation/race_render_configuration.h"
 
+/** Image du rendu logiciel tirée du rectangle (x, y, width, height) d'une image PIC de pitch octets par
+ * ligne, d'origine (origin_x, origin_y) en 1/256 de pixel. Met à jour handle, ou en crée une s'il est
+ * nul ; rend la poignée. */
 FtSoftwareRendererResourceHandle *ft_gfx_make_picture_sprite(const uint8_t *picture, int32_t pitch, int32_t x,
                                                              int32_t y, int32_t width, int32_t height,
                                                              int32_t origin_x, int32_t origin_y,
@@ -28,6 +31,8 @@ FtSoftwareRendererResourceHandle *ft_gfx_make_picture_sprite(const uint8_t *pict
     return ft_render_manage_software_resource_handle(&descriptor, handle);
 }
 
+/** Images, rectangles et positions du tableau de bord de la configuration de rendu de la course
+ * (g_race_render_configuration_index : 0 petit écran, 1 normal, 2 haute résolution). */
 void ft_gfx_select_race_panel_pictures(void)
 {
     if (g_race_render_configuration_index == 0) {
@@ -72,6 +77,8 @@ static void build_panel_sprite(int is_update, int32_t index, const uint8_t *pict
     }
 }
 
+/** Images du tableau de bord tirées de ses rectangles (g_race_resource_handles 0 à 16 et 29 à 48) :
+ * créées, ou mises à jour si is_update (les quatorze premières gardent alors leur poignée). */
 void ft_gfx_build_race_panel_sprites(int is_update)
 {
     static const int32_t k_frame_rects[5] = { 0, 1, 2, 3, 26 };

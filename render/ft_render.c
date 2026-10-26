@@ -92,6 +92,14 @@ static const FtRenderEngine *select_engine(void)
     return &g_render_engine_sdl;
 }
 
+/**
+ * @brief Prépare le rendu dans la fenêtre du jeu (ft_window_create doit précéder).
+ * @param width Largeur de l'image du jeu en pixels (640 ou 320).
+ * @param height Hauteur de l'image du jeu en pixels (480 ou 200).
+ * @return 1 en cas de succès, 0 sinon.
+ * @note L'image commence noire, la palette noire pour la couleur 0 et blanche pour les autres,
+ * comme la palette créée par DirectDraw en 1997.
+ */
 int ft_render_create(int width, int height)
 {
     SDL_Window *window;
@@ -123,6 +131,7 @@ int ft_render_create(int width, int height)
     return 1;
 }
 
+/** @brief Libère le rendu (avant ft_window_destroy ; sans effet s'il n'existe pas). */
 void ft_render_destroy(void)
 {
     release_image();
@@ -132,6 +141,13 @@ void ft_render_destroy(void)
     }
 }
 
+/**
+ * @brief Change la taille de l'image du jeu (changement de mode graphique).
+ * @param width Nouvelle largeur en pixels.
+ * @param height Nouvelle hauteur en pixels.
+ * @return 1 en cas de succès, 0 sinon.
+ * @note L'image redevient noire et la palette revient à celle de ft_render_create().
+ */
 int ft_render_set_image_size(int width, int height)
 {
     if (s_engine == NULL || width <= 0 || height <= 0) {
@@ -153,6 +169,10 @@ int ft_render_set_image_size(int width, int height)
     return 1;
 }
 
+/**
+ * @brief Remplace la palette.
+ * @param rgb 256 couleurs de trois octets (rouge, vert, bleu, de 0 à 255).
+ */
 void ft_render_set_palette(const unsigned char *rgb)
 {
     int index;
@@ -163,6 +183,16 @@ void ft_render_set_palette(const unsigned char *rgb)
     }
 }
 
+/**
+ * @brief Copie un rectangle de pixels 8 bits dans l'image du jeu.
+ * @param source Premier pixel du rectangle.
+ * @param source_pitch Octets d'une ligne de source.
+ * @param width Largeur du rectangle.
+ * @param height Hauteur du rectangle.
+ * @param destination_x Colonne de l'image où va le coin haut gauche.
+ * @param destination_y Ligne de l'image où va le coin haut gauche.
+ * @note Le rectangle est rogné aux bords de l'image.
+ */
 void ft_render_write_image(const unsigned char *source, int source_pitch, int width, int height,
                            int destination_x, int destination_y)
 {
@@ -194,6 +224,17 @@ void ft_render_write_image(const unsigned char *source, int source_pitch, int wi
     }
 }
 
+/**
+ * @brief Garde l'image du jeu juste après le tracé du décor d'une vue, avant l'interface.
+ * @param pixels Image 8 bits du jeu (même taille que celle de ft_render).
+ * @param pitch Octets d'une ligne de pixels.
+ * @param left Colonne de gauche de la vue.
+ * @param top Ligne du haut de la vue.
+ * @param right Colonne de droite de la vue (comprise).
+ * @param bottom Ligne du bas de la vue (comprise).
+ * @note Ce que le jeu dessine ensuite dans la vue (compteurs, textes) forme le calque
+ * d'interface que le moteur 3D pose sur sa scène ; hors des vues, tout est interface.
+ */
 void ft_render_mark_world_image(const unsigned char *pixels, int pitch, int left, int top, int right,
                                 int bottom)
 {
@@ -256,11 +297,20 @@ static int build_overlay(void)
     return 1;
 }
 
+/**
+ * @brief Bascule entre la scène 3D moderne et l'image d'origine (touche F11).
+ * @note Sans effet si le moteur d'affichage ne trace pas la 3D (moteur d'origine).
+ */
 void ft_render_toggle_scene_3d(void)
 {
     s_is_scene_3d = !s_is_scene_3d;
 }
 
+/**
+ * @brief Indique si la scène 3D moderne est tracée (moteur WebGPU et mode 3D actif) : le jeu ne
+ * trace alors plus le décor en logiciel, seulement le fond et l'interface.
+ * @return Non nul en mode 3D.
+ */
 int ft_render_is_scene_3d(void)
 {
     /* La mesure de l'écart (FT_RENDER_COMPARE) compare à l'image logicielle complète : le décor y
@@ -271,6 +321,7 @@ int ft_render_is_scene_3d(void)
     return s_is_scene_3d && s_engine == &g_render_engine_webgpu;
 }
 
+/** @brief Remet toute l'image à la couleur 0. */
 void ft_render_clear_image(void)
 {
     if (s_image != NULL) {
@@ -278,6 +329,11 @@ void ft_render_clear_image(void)
     }
 }
 
+/**
+ * @brief Affiche l'image du jeu avec la palette courante.
+ * @note Attend le retour de balayage de l'écran, comme la bascule de DirectDraw, sauf sous le
+ * harnais de comparaison, qui avance à son propre rythme.
+ */
 void ft_render_present(void)
 {
     size_t index;

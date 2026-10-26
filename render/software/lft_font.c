@@ -51,6 +51,8 @@ static void __cdecl release_lft_fonts(uint32_t value)
 }
 
 /* Origine : 0x004562B0 InitializeLftFontSystem. */
+/** Démarre les polices LFT et vide les 30 places ; rend 1, ou 1010 si déjà
+ *  démarré. */
 int32_t ft_render_initialize_lft_font_system(void)
 {
     FtLftFontSlot *slot;
@@ -86,6 +88,7 @@ int32_t ft_render_initialize_lft_font_system(void)
 }
 
 /* Origine : 0x00456340 ShutdownLftFontSystem. */
+/** Libère les polices LFT ; rend 1, ou 1020 si rien n'était démarré. */
 int32_t ft_render_shutdown_lft_font_system(void)
 {
     int32_t font_index;
@@ -113,6 +116,8 @@ int32_t ft_render_shutdown_lft_font_system(void)
 
 
 /* Origine : 0x004563A0 RegisterLftFontData. */
+/** Enregistre une police LFT en mémoire et crée les images de ses caractères ;
+ *  rend sa place, ou -1. */
 int32_t ft_render_register_lft_font_data(const uint8_t *font_data, size_t font_size, int32_t option)
 {
     int slot_index;
@@ -191,6 +196,7 @@ int32_t ft_render_register_lft_font_data(const uint8_t *font_data, size_t font_s
 }
 
 /* Origine : 0x00456550 LoadLftFont. */
+/** Charge un fichier LFT et l'enregistre ; rend sa place, ou -1. */
 int32_t ft_render_load_lft_font(const char *file_name, int32_t option)
 {
     uint8_t *font_data;
@@ -210,6 +216,7 @@ int32_t ft_render_load_lft_font(const char *file_name, int32_t option)
 
 
 /* Origine : 0x004565A0 ReleaseLftFont. */
+/** Libère les images des caractères d'une police ; rend 1. */
 int32_t ft_render_release_lft_font(int32_t font_index)
 {
     int32_t glyph_index;
@@ -233,6 +240,7 @@ int32_t ft_render_release_lft_font(int32_t font_index)
 /* Origine : 0x00456600 MeasureLftTextWidth. */
 
 
+/** Largeur affichée d'un texte dans une police. */
 int32_t ft_render_measure_lft_text_width(const char *text, int32_t font_slot)
 {
     int32_t width;
@@ -285,6 +293,8 @@ int32_t ft_render_measure_lft_text_width(const char *text, int32_t font_slot)
 
 
 /* Origine : 0x00456790 RenderLftText. */
+/** Trace un texte dans une police à (x, y) ; rend 1, 2 pour un champ désactivé, 1040 pour
+ *  une place invalide. */
 int32_t ft_render_lft_text(
     const char *text,
     int32_t font_slot,

@@ -156,6 +156,11 @@ static void codec_settings(FtSettingsCodec *codec)
     codec_i32(codec, FIELD(language), 1);
 }
 
+/**
+ * @brief Écrit les réglages dans la disposition du fichier.
+ * @param settings Réglages.
+ * @param out FT_SETTINGS_FILE_SIZE octets.
+ */
 void ft_settings_encode(const FtSettings *settings, uint8_t *out)
 {
     FtSettingsCodec codec;
@@ -168,6 +173,14 @@ void ft_settings_encode(const FtSettings *settings, uint8_t *out)
     codec_settings(&codec);
 }
 
+/**
+ * @brief Lit les réglages d'un fichier fun_win.btz chargé.
+ * Comme le jeu d'origine, un fichier plus court ne remplace que ses premiers octets (le reste de
+ * settings est gardé) ; au-delà de 1 431 octets, la suite est ignorée (l'original débordait).
+ * @param data Octets du fichier.
+ * @param size Taille du fichier.
+ * @param settings Réglages mis à jour.
+ */
 void ft_settings_decode(const void *data, size_t size, FtSettings *settings)
 {
     uint8_t image[FT_SETTINGS_FILE_SIZE];

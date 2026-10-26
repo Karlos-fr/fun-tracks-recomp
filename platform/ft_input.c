@@ -84,6 +84,10 @@ static int key_code_of(SDL_Scancode scancode)
     return 0;
 }
 
+/**
+ * @brief Prépare le clavier et ouvre les manettes branchées ; vide la file des touches.
+ * @return 1 en cas de succès, 0 sinon.
+ */
 int ft_input_initialize(void)
 {
     SDL_JoystickID *ids;
@@ -108,12 +112,19 @@ int ft_input_initialize(void)
     return 1;
 }
 
+/** @brief Oublie les touches en attente (changement de mode graphique, arrêt du jeu). */
 void ft_input_release_keyboard(void)
 {
     s_key_queue_head = 0;
     s_key_queue_count = 0;
 }
 
+/**
+ * @brief Range une touche du clavier reçue par la fenêtre (usage interne de ft_window).
+ * @param scancode Code de position de SDL (SDL_Scancode).
+ * @param is_pressed Non nul : touche enfoncée.
+ * @param timestamp_ms Instant de l'événement, en millisecondes.
+ */
 void ft_input_queue_keyboard_event(int scancode, int is_pressed, unsigned int timestamp_ms)
 {
     FtInputKeyEvent *event;
@@ -135,6 +146,12 @@ void ft_input_queue_keyboard_event(int scancode, int is_pressed, unsigned int ti
     ++s_key_queue_count;
 }
 
+/**
+ * @brief Prend les changements de touches arrivés depuis le dernier appel.
+ * @param events Reçoit au plus capacity événements, du plus ancien au plus récent.
+ * @param capacity Place disponible dans events.
+ * @return Nombre d'événements rendus ; avec le harnais, les touches de son scénario dues à ce pas.
+ */
 int ft_input_read_key_events(FtInputKeyEvent *events, int capacity)
 {
     int count = 0;
@@ -159,6 +176,12 @@ int ft_input_read_key_events(FtInputKeyEvent *events, int capacity)
     return count;
 }
 
+/**
+ * @brief Décrit une manette.
+ * @param index Manette 0 ou 1.
+ * @param caps Reçoit sa description.
+ * @return 1 si la manette est branchée, 0 sinon.
+ */
 int ft_input_get_joystick_caps(int index, FtInputJoystickCaps *caps)
 {
     SDL_Joystick *joystick;
@@ -181,6 +204,12 @@ int ft_input_get_joystick_caps(int index, FtInputJoystickCaps *caps)
     return 1;
 }
 
+/**
+ * @brief Lit la position d'une manette.
+ * @param index Manette 0 ou 1.
+ * @param position Reçoit les axes, les boutons et le chapeau.
+ * @return 1 si la manette est branchée, 0 si elle a été débranchée.
+ */
 int ft_input_read_joystick(int index, FtInputJoystickPosition *position)
 {
     SDL_Joystick *joystick;

@@ -72,6 +72,7 @@ void ft_app_apply_race_renderer_resource_set(void)
 #define FT_PLACEMENT_MESH_RECORD_TABLE g_sim_level_placements
 
 /* Origine : 0x0041F8E0 ResetRaceTimingState. */
+/** Remet à zéro les temps de la course. */
 void ft_app_reset_race_timing_state(void)
 {
     int32_t car_offset;
@@ -127,6 +128,7 @@ void ft_app_reset_race_timing_state(void)
 #define FT_ENGINE_SAMPLE_BYTES 200
 
 /* Origine : 0x0041F9A0 InitializeGameAudioAssets. */
+/** Charge les sons du jeu. */
 void ft_app_initialize_game_audio_assets(void)
 {
     char sound_path[100];

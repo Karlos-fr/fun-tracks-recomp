@@ -16,6 +16,7 @@
 
 
 /* Origine : 0x0043EF10 UpdateCarHeadingAlignmentCounter. */
+/** Avance le compteur d'alignement du cap de la voiture car_index de adjustment. */
 void ft_sim_update_car_heading_alignment_counter(
     int32_t car_index,
     double adjustment)

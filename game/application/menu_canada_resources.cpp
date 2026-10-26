@@ -21,6 +21,7 @@ extern "C" {
 
 
 /* Origine : 0x0040C930 InitializeMenuCanadaSceneResources. */
+/** Charge les textures et les ombres de la scène du Canada des menus. */
 void ft_app_initialize_menu_canada_scene_resources(void)
 {
     uint32_t *fill;
@@ -144,6 +145,7 @@ void ft_app_initialize_menu_canada_scene_resources(void)
 
 #if !defined(FT_MENU_CANADA_SCENE_BODY_ONLY)
 /* Origine : 0x0040CCA0 LoadCanadaTextureFilesIntoPageTable. */
+/** Lit les huit fichiers de textures du Canada dans leurs pages. */
 int32_t ft_app_load_canada_texture_files_into_page_table(void)
 {
     const char *file_name;
@@ -192,6 +194,7 @@ int32_t ft_app_load_canada_texture_files_into_page_table(void)
 }
 
 /* Origine : 0x0040CD40 LoadCanadaShadowDataAndBuildShadeTable. */
+/** Lit canada.SHD et construit les tables d'ombre. */
 int32_t ft_app_load_canada_shadow_data_and_build_shade_table(void)
 {
     unsigned char *cursor;

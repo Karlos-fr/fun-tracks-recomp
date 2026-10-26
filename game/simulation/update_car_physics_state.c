@@ -19,6 +19,7 @@
 
 
 /* Origine : 0x0043CA20 UpdateCarPhysicsState. */
+/** Met à jour la caméra de la voiture active. */
 void ft_sim_update_car_camera(void)
 {
     /* MSVC reuses one stack slot for angle, vertical contribution and limit. */

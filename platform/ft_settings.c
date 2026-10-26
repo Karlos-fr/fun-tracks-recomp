@@ -93,6 +93,13 @@ static void load_settings(void)
     SDL_free(text);
 }
 
+/**
+ * @brief Valeur d'un réglage.
+ * @param name Nom du réglage.
+ * @param default_value Valeur rendue si le fichier ou le réglage manque.
+ * @return La valeur lue (texte gardé jusqu'à la fin du programme) ou default_value.
+ * @note Le fichier est lu au premier appel.
+ */
 const char *ft_settings_get(const char *name, const char *default_value)
 {
     int index;

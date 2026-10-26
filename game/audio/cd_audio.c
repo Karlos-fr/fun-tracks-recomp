@@ -59,6 +59,7 @@ static int32_t read_track_start_frames(int track_number)
 }
 
 /* Origine : 0x00457C40 IsCdAudioPlaying. */
+/** 1 si une piste du CD joue. */
 int32_t ft_audio_is_cd_audio_playing(void)
 {
     if (read_drive_state() != FT_MUSIC_DISC_PRESENT) {
@@ -166,6 +167,7 @@ int32_t ft_audio_play_cd_audio_track(int32_t track_number)
 }
 
 /* Origine : 0x004580F0 StopCdAudioPlayback. */
+/** Arrête la musique du CD. */
 int32_t ft_audio_stop_cd_audio_playback(void)
 {
     if (read_drive_state() != FT_MUSIC_DISC_PRESENT) {
@@ -176,12 +178,14 @@ int32_t ft_audio_stop_cd_audio_playback(void)
 }
 
 /* Origine : 0x00458170 InitializeCdAudioDevice. */
+/** Ouvre le lecteur de CD audio ; rend 0 s'il manque. */
 int32_t ft_audio_initialize_cd_audio_device(void)
 {
     return read_drive_state() != FT_MUSIC_DRIVE_ABSENT;
 }
 
 /* Origine : 0x004581D0 CloseCdAudioDevice. */
+/** Ferme le lecteur de CD audio ; rend 1 s'il était ouvert. */
 int32_t ft_audio_close_cd_audio_device(void)
 {
     int32_t was_open = ft_music_get_drive_state() != FT_MUSIC_DRIVE_ABSENT;

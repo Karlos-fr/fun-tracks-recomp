@@ -63,6 +63,9 @@ double g_sim_vehicle_tuning_table[(10 + 1) * 9] = {
 uint8_t *g_sim_ignition_bitmap_font_data;
 
 /* Origine : 0x004132C0 AverageIndexedTripletValueWithBias. */
+/** Hauteur d'un triangle d'objet : somme des hauteurs de ses trois
+ *  sommets divisée par -3, plus la hauteur de l'objet ; les deux
+ *  autres arguments sont ignorés. */
 int32_t ft_sim_average_indexed_triplet_value_with_bias(
     const FtSpatialHit *hit,
     int32_t unused_1,
@@ -84,6 +87,8 @@ int32_t ft_sim_average_indexed_triplet_value_with_bias(
 }
 
 /* Origine : 0x00413310 DrawBitmapFontTextTo8BitSurface. */
+/** Écrit un texte en police bitmap dans une image 8 bits (pixels non
+ *  nuls de la police, plus color_bias modulo 256), sans découpage. */
 void ft_sim_draw_bitmap_font_text_to_8bit_surface(
     int32_t x,
     int32_t y,
@@ -165,6 +170,8 @@ void ft_sim_draw_bitmap_font_text_to_8bit_surface(
     g_settings_race.difficulty
 
 /* Origine : 0x00413420 UpdateCarTrackInteraction. */
+/** Met à jour l'interaction de la voiture avec la piste : côté de la route,
+ *  direction et commandes employées par la simulation. */
 void ft_sim_update_car_track_interaction(char car_index)
 {
     /* Existing local declarations ordered by whole-unit MSVC 4.2 comparison. */

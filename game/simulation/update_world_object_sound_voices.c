@@ -16,6 +16,8 @@
 #include "game/simulation/dynamic_world_object_update.h"
 
 /* Origine : 0x0042AA00 UpdateWorldObjectSoundVoices. */
+/** Règle le volume des sons des objets du monde selon leur distance aux
+ *  points de la piste ou à la voiture observée. */
 void ft_sim_update_world_object_sound_voices(void)
 {
     int32_t sound_handle;

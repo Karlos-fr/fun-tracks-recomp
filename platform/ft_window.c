@@ -54,6 +54,10 @@ static LRESULT CALLBACK activation_window_proc(HWND window, UINT message, WPARAM
 }
 #endif
 
+/**
+ * @brief Prépare SDL (vidéo) ; à appeler une fois au démarrage, avant toute autre fonction.
+ * @return 1 en cas de succès, 0 sinon.
+ */
 int ft_window_initialize(void)
 {
     /* Le jeu garde son propre point d'entrée (WinMain) : SDL n'y installe pas le sien. */
@@ -66,11 +70,22 @@ int ft_window_initialize(void)
     return s_close_event_type != 0;
 }
 
+/** @brief Libère SDL vidéo ; la fenêtre doit être détruite avant. */
 void ft_window_shutdown(void)
 {
     SDL_QuitSubSystem(SDL_INIT_VIDEO);
 }
 
+/**
+ * @brief Crée la fenêtre du jeu, encore cachée (ft_window_show() la montre).
+ * @param title Titre de la fenêtre.
+ * @param is_fullscreen Non nul : fenêtre sans bord couvrant l'écran, qui garde sa résolution
+ *        (ft_render agrandit l'image) ; nul : fenêtre décorée dont la zone cliente fait client_width × client_height,
+ *        placée en haut à gauche de la zone de travail, comme en 1997.
+ * @param client_width Largeur de la zone cliente en mode fenêtré (640 dans le jeu).
+ * @param client_height Hauteur de la zone cliente en mode fenêtré (480 dans le jeu).
+ * @return 1 en cas de succès, 0 sinon.
+ */
 int ft_window_create(const char *title, int is_fullscreen, int client_width, int client_height)
 {
     SDL_DisplayID display;
@@ -108,6 +123,7 @@ int ft_window_create(const char *title, int is_fullscreen, int client_width, int
     return 1;
 }
 
+/** @brief Montre la fenêtre et lui donne le clavier. */
 void ft_window_show(void)
 {
     if (s_window != NULL) {
@@ -116,6 +132,7 @@ void ft_window_show(void)
     }
 }
 
+/** @brief Détruit la fenêtre (sans effet s'il n'y en a pas). */
 void ft_window_destroy(void)
 {
     if (s_window != NULL) {
@@ -129,6 +146,10 @@ struct SDL_Window *ft_window_sdl_window(void)
     return s_window;
 }
 
+/**
+ * @brief Zone cliente en coordonnées d'écran : gauche, haut, droite, bas.
+ * @param rectangle Reçoit les quatre bornes ; en plein écran, l'écran entier.
+ */
 void ft_window_get_client_rect(long rectangle[4])
 {
     SDL_Rect bounds;
@@ -155,6 +176,10 @@ void ft_window_get_client_rect(long rectangle[4])
     rectangle[3] = y + height;
 }
 
+/**
+ * @brief Montre ou cache le pointeur de la souris au-dessus de la fenêtre.
+ * @param is_visible Non nul pour le montrer (mode fenêtré), nul pour le cacher (plein écran).
+ */
 void ft_window_set_cursor_visible(int is_visible)
 {
     if (is_visible) {
@@ -223,6 +248,12 @@ static int translate_event(const SDL_Event *source, FtWindowEvent *event)
     }
 }
 
+/**
+ * @brief Prend le prochain événement de fenêtre sans attendre.
+ * @param event Reçoit l'événement.
+ * @return 1 si un événement a été rendu, 0 si la file est vide.
+ * @note Traite aussi les autres événements de SDL (clavier, manettes) pour ft_input.
+ */
 int ft_window_poll_event(FtWindowEvent *event)
 {
     SDL_Event source;
@@ -236,6 +267,10 @@ int ft_window_poll_event(FtWindowEvent *event)
     return 0;
 }
 
+/**
+ * @brief Attend le prochain événement de fenêtre (jeu en pause, fenêtre inactive).
+ * @param event Reçoit l'événement.
+ */
 void ft_window_wait_event(FtWindowEvent *event)
 {
     SDL_Event source;
@@ -247,6 +282,7 @@ void ft_window_wait_event(FtWindowEvent *event)
     }
 }
 
+/** @brief Demande la fermeture : un FT_WINDOW_EVENT_CLOSE suivra (PostMessage WM_CLOSE en 1997). */
 void ft_window_request_close(void)
 {
     SDL_Event close_event;

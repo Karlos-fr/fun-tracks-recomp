@@ -39,6 +39,7 @@ int32_t g_race_unread_ghost_comparison;
         ((((selector_) << 3) - (selector_)) * 2) + 12))
 
 /* Origine : 0x00440DB0 UpdateRaceParticipantRankings. */
+/** Recalcule le classement des participants. */
 void ft_app_update_race_participant_rankings(void)
 {
     /* Local order preserves the closer MSVC 4.2 allocation in this unit. */
@@ -307,6 +308,8 @@ void ft_app_update_race_participant_rankings(void)
 #define FT_CAR_STATE_BASE g_car_state_base
 
 /* Origine : 0x004411E0 UpdateEligibleCarRaceTimes. */
+/** Avance le temps de course des voitures qui courent encore (moins de
+ *  trois tours, ou mode 3). */
 void ft_app_update_eligible_car_race_times(void)
 {
     FtSimCar *car;

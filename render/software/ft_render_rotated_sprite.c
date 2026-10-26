@@ -83,8 +83,11 @@ static EdgeBuffer s_lower_edge;
 
 /* Arithmétique 32 bits qui déborde en boucle (comme le processeur, sans comportement indéfini). */
 static int32_t add32(int32_t a, int32_t b) { return (int32_t)((uint32_t)a + (uint32_t)b); }
+/** Soustraction sur 32 bits qui déborde en boucle. */
 static int32_t sub32(int32_t a, int32_t b) { return (int32_t)((uint32_t)a - (uint32_t)b); }
+/** Multiplication sur 32 bits qui déborde en boucle. */
 static int32_t mul32(int32_t a, int32_t b) { return (int32_t)((uint32_t)a * (uint32_t)b); }
+/** Décalage à gauche sur 32 bits qui déborde en boucle. */
 static int32_t shl32(int32_t a, int n) { return (int32_t)((uint32_t)a << n); }
 
 /** Mot haut du produit sur 64 bits (imul, résultat dans EDX). */
@@ -615,6 +618,17 @@ static void rasterize_triangle(Raster *r, const Viewport *view, const Triangle *
     }
 }
 
+/**
+ * @brief Copie un sprite tourné ou mis à l'échelle (deux triangles texturés), découpé à l'image.
+ * @param target Image et rectangle de découpe.
+ * @param x_fixed8 Position du point d'accroche, en 256e de pixel.
+ * @param y_fixed8 Position verticale.
+ * @param source Sprite.
+ * @param matrix Matrice 2 × 2 en 65536e : x' = x·m0 + y·m2, y' = x·m1 + y·m3 (rotation et
+ * échelle du jeu : cosinus, sinus, sinus, cosinus).
+ * @note Origine : noyau 0x00468DA0 et tracé des triangles 0x0045CB80 (render/software/
+ * ft_render_rotated_sprite.c).
+ */
 void ft_render_blit_rotated_sprite(const FtRenderSpriteTarget *target, int32_t x_fixed8, int32_t y_fixed8,
                                    const FtRenderSpriteSource *source, const int32_t matrix[4])
 {

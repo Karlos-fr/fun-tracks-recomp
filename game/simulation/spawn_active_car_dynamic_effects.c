@@ -19,6 +19,7 @@
 
 
 /* Origine : 0x00444570 SpawnActiveCarDynamicEffects. */
+/** Crée jusqu'à deux effets visuels autour de la voiture active. */
 void ft_sim_spawn_active_car_dynamic_effects(void)
 {
 

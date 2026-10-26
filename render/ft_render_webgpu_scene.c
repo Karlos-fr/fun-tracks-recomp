@@ -329,6 +329,13 @@ static int create_pipelines(WGPUTextureFormat color_format)
     return s_opaque_pipeline != NULL && s_blended_pipeline != NULL;
 }
 
+/**
+ * @brief Prépare le tracé 3D (pipeline, tampons).
+ * @param device Périphérique WebGPU.
+ * @param queue File de commandes.
+ * @param color_format Format de la surface de la fenêtre.
+ * @return 1 en cas de succès, 0 sinon.
+ */
 int ft_render_webgpu_scene_create(WGPUDevice device, WGPUQueue queue, WGPUTextureFormat color_format)
 {
     WGPUBindGroupEntry entries[4] = { WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT,
@@ -387,6 +394,7 @@ static void release_buffer(WGPUBuffer *buffer)
     }
 }
 
+/** @brief Libère maillages, textures et pipeline du tracé 3D. */
 void ft_render_webgpu_scene_destroy(void)
 {
     int index;
@@ -983,6 +991,15 @@ static int view_scissor(const FtRenderSceneView *view, const FtRenderDisplayArea
     return 1;
 }
 
+/**
+ * @brief Trace les vues de la scène de l'image (ft_render_scene) par-dessus la surface.
+ * @param encoder Encodeur de commandes de l'image.
+ * @param color_view Image de la surface, déjà remplie (son contenu est gardé).
+ * @param surface_width Largeur de la surface en pixels.
+ * @param surface_height Hauteur de la surface en pixels.
+ * @param area Zone d'affichage de l'image du jeu.
+ * @param palette Palette courante, 256 mots 0xAARRGGBB.
+ */
 void ft_render_webgpu_scene_draw(WGPUCommandEncoder encoder, WGPUTextureView color_view,
                                  int surface_width, int surface_height,
                                  const FtRenderDisplayArea *area, const uint32_t *palette)

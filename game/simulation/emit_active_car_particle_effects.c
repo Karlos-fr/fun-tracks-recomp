@@ -19,6 +19,8 @@
 
 
 /* Origine : 0x00443760 EmitActiveCarParticleEffects. */
+/** Émet les particules de la voiture active selon ses positions, ses
+ *  angles et son état d'effet. */
 void ft_sim_emit_active_car_particle_effects(void)
 {
     FtSimCar *car;

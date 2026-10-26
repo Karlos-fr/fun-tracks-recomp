@@ -9190,6 +9190,9 @@ FtMenuObjectRecord *ft_app_initialize_track_label_record_banks(void)
 #define g_menu_available_car_count (*(int *)&g_menu_available_car_count)
 #define g_menu_is_track_picture_refresh_requested (*(int *)&g_menu_is_track_picture_refresh_requested)
 /* Origine : 0x004095F0 ProcessMainMenuInputAndState. */
+/** Traite une entrée dans la page de menu courante : input_code est comparé aux touches des
+ *  entrées, command est l'ordre de navigation (0xFA, 0xFD, 0x06, 0x03...). Rend 0x441 quand
+ *  le menu a pris l'entrée, sinon 0. */
 int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, signed char command)
 {
     int j;
@@ -9515,6 +9518,8 @@ static __inline FtMenuItem *first_page_item(FtMenuObjectRecord *page)
 }
 
 /* Origine : 0x00409ED0 ProcessKeyboardCheatCodes. */
+/** Reconnaît les codes secrets tapés au clavier et applique leurs effets aux pages du menu
+ *  (circuits et voitures supplémentaires). */
 void ft_app_process_keyboard_cheat_codes(void)
 {
     int32_t index;

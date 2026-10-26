@@ -2,7 +2,8 @@
 #
 # Chaque fichier .c/.cpp/.h commence par un en-tête Doxygen avec @file et @brief ; chaque fonction et
 # chaque globale déclarées dans un .h sont précédées d'un commentaire /** ... */ (ou suivies de
-# /**< ... */) ; les commentaires sont en français (heuristique : un commentaire où les mots anglais
+# /**< ... */) ; chaque fonction définie dans un .c/.cpp a un commentaire juste avant sa définition
+# (la ligne « Origine : » seule ne suffit pas) ; les commentaires sont en français (heuristique : un commentaire où les mots anglais
 # courants dominent est signalé). Tout le code du jeu est contrôlé depuis l'étape 8.5 du plan.
 # Code de sortie : 0 si rien n'est trouvé, 1 sinon.
 param([string]$Root = (Split-Path -Parent $PSScriptRoot))
@@ -50,6 +51,38 @@ foreach ($dir in 'game', 'render', 'platform') {
                 while ($k -ge 0 -and $lines[$k] -notmatch '/\*') { $k-- }
                 if ($k -lt 0 -or $lines[$k] -notmatch '/\*\*') {
                     Report $relative ($i + 1) "commentaire de $name non Doxygen (/** ... */)"
+                }
+            }
+        }
+
+        # Définitions de fonctions des .c/.cpp : un commentaire juste avant (une ligne « Origine : »
+        # seule ne compte pas ; le commentaire qui la précède alors, si).
+        if ($file.Extension -ne '.h') {
+            for ($i = 0; $i -lt $lines.Count; $i++) {
+                $line = $lines[$i]
+                if ($line -notmatch '^(?!(if|while|for|switch|return|else|do|typedef|struct|enum|union)\b)[A-Za-z_][\w \*]*?\b([A-Za-z_]\w*)\s*\(') { continue }
+                if ($line.Split('(')[0] -match '=') { continue }
+                $name = $matches[2]
+                # Signature jusqu'à « { » sans « ; » avant.
+                $j = $i; $signature = $line
+                while ($signature -notmatch '[{;]' -and $j + 1 -lt $lines.Count -and $j - $i -lt 15) {
+                    $j++; $signature += "`n" + $lines[$j]
+                }
+                $head = $signature.Split('{')[0]
+                if ($signature -notmatch '\{' -or $head -match ';' -or $head.TrimEnd() -notmatch '\)$') { continue }
+                $k = $i - 1
+                $described = $false
+                while ($true) {
+                    while ($k -ge 0 -and $lines[$k].Trim() -eq '') { $k-- }
+                    if ($k -lt 0 -or $lines[$k] -notmatch '\*/\s*$') { break }
+                    $start = $k
+                    while ($start -ge 0 -and $lines[$start] -notmatch '/\*') { $start-- }
+                    if ($start -eq $k -and $lines[$k] -match 'Origine :') { $k = $start - 1; continue }
+                    $described = $true
+                    break
+                }
+                if (-not $described) {
+                    Report $relative ($i + 1) "fonction sans commentaire : $name"
                 }
             }
         }

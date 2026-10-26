@@ -79,6 +79,7 @@ typedef struct FtSoundWriteRegions {
 
 
 /* Origine : 0x00465EC0 AdvanceSoundVoicePosition. */
+/** Avance la position d'une voix (virgule fixe sur 64 bits). */
 void ft_audio_advance_sound_voice_position(
     uint32_t sample_step,
     uint32_t *position_high,
@@ -92,6 +93,7 @@ void ft_audio_advance_sound_voice_position(
 
 
 /* Origine : 0x00465EF0 UnsignedMultiplyHigh32. */
+/** Mot haut du produit de deux entiers non signés de 32 bits. */
 uint32_t ft_audio_unsigned_multiply_high32(uint32_t left, uint32_t right)
 {
     /* Recomp (étape 8.1) : MUL de l'original, en C (game/math/fixed_point.c). */
@@ -129,6 +131,8 @@ void ft_audio_mix_sound_voice_samples(
 }
 
 /* Origine : 0x00465F20 InitializeSoundMixer. */
+/** Vérifie la configuration, alloue la zone alignée et les trois zones de
+ *  mélange ; rend 0 en cas d'échec. */
 int32_t ft_audio_initialize_sound_mixer(void)
 {
     uint8_t *workspace;
@@ -179,6 +183,7 @@ int32_t ft_audio_initialize_sound_mixer(void)
 
 
 /* Origine : 0x00466050 MixActiveSoundsIntoOutputRegions. */
+/** Mélange les voix actives dans les régions de sortie. */
 int32_t ft_audio_mix_active_sounds_into_output_regions(
     FtSoundWriteRegions *regions,
     FtActiveSoundVoicePoolState *mixer)
@@ -208,6 +213,7 @@ int32_t ft_audio_mix_active_sounds_into_output_regions(
 
 
 /* Origine : 0x004660D0 ReleaseSoundMixerAllocations. */
+/** Libère les allocations du mélangeur. */
 int32_t ft_audio_release_sound_mixer_allocations(void)
 {
     free(FT_SOUND_MIXER_AUXILIARY_ALLOCATION);
@@ -219,6 +225,7 @@ int32_t ft_audio_release_sound_mixer_allocations(void)
 #include "game/audio/active_sound_voice_pool.h"
 
 /* Origine : 0x00466100 InitializeActiveSoundVoicePool. */
+/** Prépare la pile libre et les champs des 256 voix ; rend 1. */
 int32_t ft_audio_initialize_active_sound_voice_pool(
     FtActiveSoundVoicePoolState *pool)
 {
@@ -250,6 +257,7 @@ int32_t ft_audio_initialize_active_sound_voice_pool(
 
 
 /* Origine : 0x00466160 BuildSoundMixerSampleScaleTable. */
+/** Construit la table d'échelle des échantillons (pas step). */
 void ft_audio_build_sound_mixer_sample_scale_table(int32_t step)
 {
     int32_t outer_count;
@@ -300,6 +308,7 @@ void ft_audio_build_sound_mixer_sample_scale_table(int32_t step)
 
 
 /* Origine : 0x004661D0 ResetSoundMixerScratchBuffers. */
+/** Remet à zéro les zones de mélange. */
 void ft_audio_reset_sound_mixer_scratch_buffers(void)
 {
     int32_t index;
@@ -343,6 +352,8 @@ void ft_audio_reset_sound_mixer_scratch_buffers(void)
 #define FT_MIX_OUTPUT_BYTES ((unsigned char *)output)
 
 /* Origine : 0x00466280 MixActiveSoundVoices. */
+/** Convertit les zones de mélange choisies au format de sortie ; rend 0 pour un
+ *  masque de voies invalide, sinon 1. */
 int32_t ft_audio_mix_active_sound_voices(
     void *output,
     int sample_count,
@@ -951,6 +962,7 @@ int32_t ft_audio_mix_active_sound_voices(
 #undef FT_MIX_OUTPUT_BYTES
 
 /* Origine : 0x00467250 CollectFinishedSoundVoices. */
+/** Rend à la réserve les voix terminées. */
 int32_t ft_audio_collect_finished_sound_voices(
     FtActiveSoundVoicePoolState *mixer)
 {
@@ -985,6 +997,7 @@ int32_t ft_audio_collect_finished_sound_voices(
 #define FT_CURRENT_VOICE active_voices
 
 /* Origine : 0x004672B0 PrepareActiveSoundVoices. */
+/** Prépare les voix actives pour le bloc à mélanger. */
 int32_t ft_audio_prepare_active_sound_voices(FtAudioVoice *active_voices)
 {
     const FtSoundSampleBuffer *resource;
@@ -1042,6 +1055,7 @@ int32_t ft_audio_prepare_active_sound_voices(FtAudioVoice *active_voices)
 
 
 /* Origine : 0x00467370 SortActiveSoundVoices. */
+/** Trie les voix actives par priorité. */
 int32_t ft_audio_sort_active_sound_voices(FtActiveSoundVoicePoolState *mixer)
 {
     FtAudioVoice *temporary_voice;

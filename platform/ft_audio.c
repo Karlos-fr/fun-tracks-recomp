@@ -64,6 +64,16 @@ static bool select_output_format(int sample_bits, SDL_AudioFormat *format)
     return false;
 }
 
+/**
+ * @brief Ouvre la sortie des effets au format que le mélangeur du jeu produit.
+ * @param sample_rate Fréquence en Hz (22 050 ou 44 100 dans la table du jeu).
+ * @param channel_count 1 (mono) ou 2 (stéréo, gauche puis droite).
+ * @param sample_bits 16 (entiers signés) ou 8 (octets non signés, centrés sur 128).
+ * @return true si la sortie est prête ; false si le format est refusé ou s'il n'y a pas de
+ *         périphérique de son (le jeu se passe alors de son, comme sans carte en 1997).
+ * @note Initialise le sous-système audio de SDL au premier appel. Ferme d'abord une sortie déjà
+ *       ouverte.
+ */
 bool ft_audio_open_output(int sample_rate, int channel_count, int sample_bits)
 {
     SDL_AudioSpec spec;
@@ -96,6 +106,7 @@ bool ft_audio_open_output(int sample_rate, int channel_count, int sample_bits)
     return true;
 }
 
+/** @brief Ferme la sortie des effets ; les échantillons en attente sont perdus. */
 void ft_audio_close_output(void)
 {
     if (s_output_stream != NULL) {
@@ -116,6 +127,11 @@ static Uint64 virtual_played_frames(void)
     return (Uint64)elapsed_ms * (Uint64)s_output_sample_rate / 1000u;
 }
 
+/**
+ * @brief Trames confiées à la sortie des effets et pas encore jouées.
+ * @return Nombre de trames en attente (0 si la sortie est fermée). Le jeu mélange un nouveau bloc
+ *         tant que ce nombre reste sous son avance de lecture.
+ */
 int ft_audio_get_queued_output_frames(void)
 {
     Uint64 played_frames;
@@ -136,6 +152,12 @@ int ft_audio_get_queued_output_frames(void)
     return queued_bytes > 0 ? queued_bytes / s_output_bytes_per_frame : 0;
 }
 
+/**
+ * @brief Confie des trames mélangées à la sortie des effets.
+ * @param samples Trames au format donné à ft_audio_open_output(), canaux entrelacés.
+ * @param frame_count Nombre de trames.
+ * @return false si la sortie est fermée ou si SDL refuse les données.
+ */
 bool ft_audio_queue_output(const void *samples, int frame_count)
 {
     if (s_output_bytes_per_frame == 0 || frame_count < 0) {
@@ -149,6 +171,7 @@ bool ft_audio_queue_output(const void *samples, int frame_count)
     return SDL_PutAudioStreamData(s_output_stream, samples, frame_count * s_output_bytes_per_frame);
 }
 
+/** @brief Vide la sortie des effets (trames en attente abandonnées), sans la fermer. */
 void ft_audio_clear_output(void)
 {
     if (s_output_stream != NULL) {
@@ -180,6 +203,15 @@ static void SDLCALL pull_music(void *user_data, SDL_AudioStream *stream, int add
     }
 }
 
+/**
+ * @brief Démarre (ou redémarre) le flux de la musique, tiré à la demande depuis une source.
+ * @param sample_rate Fréquence de la source en Hz.
+ * @param channel_count Canaux de la source (1 ou 2).
+ * @param fill Fonction qui produit les trames, appelée depuis le fil audio de SDL.
+ * @param user_data Donnée rendue à fill.
+ * @return false sans périphérique de son, ou avec le harnais (musique ignorée).
+ * @note Les trames de la source précédente encore en attente sont abandonnées.
+ */
 bool ft_audio_start_music(int sample_rate, int channel_count, FtAudioMusicFillFn fill,
                           void *user_data)
 {
@@ -218,6 +250,10 @@ bool ft_audio_start_music(int sample_rate, int channel_count, FtAudioMusicFillFn
     return true;
 }
 
+/**
+ * @brief Arrête le flux de la musique.
+ * @note Au retour, la source n'est plus jamais appelée : son état peut être libéré.
+ */
 void ft_audio_stop_music(void)
 {
     if (s_music_stream == NULL) {
@@ -231,6 +267,11 @@ void ft_audio_stop_music(void)
     s_music_stream = NULL;
 }
 
+/**
+ * @brief Règle le volume de la musique.
+ * @param gain 0 (muet) à 1 (volume de la source).
+ * @note Retenu pour les flux démarrés ensuite.
+ */
 void ft_audio_set_music_gain(float gain)
 {
     if (gain < 0.0f) {

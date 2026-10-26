@@ -26,6 +26,8 @@
 
 
 /* Origine : 0x00435910 UpdateCarMeshState. */
+/** Reconstruit le maillage, le placement et les objets de rendu de
+ *  la voiture active. */
 void ft_sim_update_car_mesh_state(void)
 {
 

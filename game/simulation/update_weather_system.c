@@ -19,6 +19,7 @@
 #include "game/ui/pause_menu_overlay.h"
 
 /* Origine : 0x00435350 UpdateWeatherSystem. */
+/** Avance la météo (pluie, neige, orage) de la course. */
 void ft_sim_update_weather_system(void)
 {
     FtSimCar *car;
@@ -102,6 +103,8 @@ increment_frame_counters:
 }
 
 /* Origine : 0x004356D0 BuildCyclicAnimationTranslationDeltas. */
+/** Change les translations de chaque séquence d'animation en
+ *  écarts cycliques (la dernière image revient à la première). */
 void ft_sim_build_cyclic_animation_translation_deltas(void)
 {
     int32_t *next_frame;
@@ -155,6 +158,7 @@ void ft_sim_build_cyclic_animation_translation_deltas(void)
 }
 
 /* Origine : 0x004357A0 UpdateAnimatedObject. */
+/** Avance les objets animés du circuit d'une image. */
 void ft_sim_update_animated_object(void)
 {
     FtAnimationSequencePartial *sequence;
@@ -207,6 +211,8 @@ void ft_sim_update_animated_object(void)
 }
 
 /* Origine : 0x004358E0 EvaluateQuantizedCurve. */
+/** Lit la courbe en escalier g_app_quantized_curve_lookup (value × 200 en indice,
+ *  résultat × 0,005). */
 double ft_sim_evaluate_quantized_curve(double value)
 {
     int32_t index;

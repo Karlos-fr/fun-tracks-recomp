@@ -21,6 +21,7 @@
 #include "game/ui/pause_menu_overlay.h"
 
 /* Origine : 0x00433F90 ProcessActiveCarEffectSet3. */
+/** Effets de la voiture active, jeu 3. */
 void ft_sim_process_active_car_effect_set3(void)
 {
     FtSimCar *car;
@@ -90,6 +91,7 @@ void ft_sim_process_active_car_effect_set3(void)
 }
 
 /* Origine : 0x00434190 UpdateDynamicWorldObjects. */
+/** Avance tous les objets dynamiques du monde selon leur genre. */
 void ft_sim_update_dynamic_world_objects(void)
 {
     FtDynamicWorldObject *object;

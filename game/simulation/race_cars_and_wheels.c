@@ -56,6 +56,9 @@
 #define FT_DIRECTION_HEADING (*FT_DOUBLE_PTR(((uint8_t *)g_race_track_segments) + 4))
 
 /* Origine : 0x0041D180 InitializeRaceCarsAndWheels. */
+/** Alloue les voitures de la course, prépare les onze modèles et leurs
+ *  roues, puis les maillages, positions, physiques et limites des
+ *  participants. */
 void ft_sim_initialize_race_cars_and_wheels(void)
 {
     int32_t *mesh_cursor;

@@ -11,6 +11,8 @@
 #include "game/simulation/active_car_surface_effect.h"
 
 /* Origine : 0x00432F20 SpawnWeatherDynamicObjects. */
+/** Émet les particules de météo au dernier point de contact retenu de la
+ *  voiture active. */
 void ft_sim_spawn_weather_dynamic_objects(void)
 {
     double world_z;

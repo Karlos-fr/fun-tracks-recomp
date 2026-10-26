@@ -110,6 +110,7 @@ static int is_snapshot_page(const int32_t *pages)
     return 0;
 }
 
+/** 1 si la page copiée est une page de choix de voiture. */
 static int is_car_page(void)
 {
     return g_menu_snapshot_page == g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR] ||
@@ -579,6 +580,7 @@ void ft_app_update_and_render_main_menu(void)
 }
 
 /* Origine : 0x0040B670 DrawSoftwareResourceAtPixelPosition. */
+/** Dessine une ressource de rendu à la position (x, y) en pixels. */
 int32_t ft_app_draw_software_resource_at_pixel_position(
     const FtSoftwareRendererResourceHandle *resource,
     int32_t x,
@@ -594,6 +596,8 @@ int32_t ft_app_draw_software_resource_at_pixel_position(
 #include "game/base_types.h"
 
 /* Origine : 0x0040B6A0 DrawSoftwareResourceAtPixelPositionWithTransform. */
+/** Dessine une ressource de rendu à la position
+ *  (x, y) en pixels, avec une transformation. */
 int32_t ft_app_draw_software_resource_at_pixel_position_with_transform(
     const FtSoftwareRendererResourceHandle *resource,
     int32_t x,

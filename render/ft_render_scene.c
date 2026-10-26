@@ -22,6 +22,15 @@ static unsigned long s_frame_number;
 static int s_offset_x;
 static int s_offset_y;
 
+/**
+ * @brief Ajoute une vue à l'image en cours (appelé par le jeu avant sa projection).
+ * @param viewport Rectangle de l'écran de la vue.
+ * @param camera Caméra de la vue.
+ * @param tables Tables de couleurs du jeu (FtRenderSceneTables).
+ * @return Tableau où le jeu range les objets de la vue (FT_RENDER_SCENE_MAX_OBJECTS places), ou
+ *         NULL si l'image a déjà FT_RENDER_SCENE_MAX_VIEWS vues ; ft_render_scene_set_object_count
+ *         en donne ensuite le nombre.
+ */
 FtRenderObject *ft_render_scene_add_view(const FtRenderViewport *viewport, const FtRenderCamera *camera,
                                          const FtRenderSceneTables *tables)
 {
@@ -47,6 +56,10 @@ FtRenderObject *ft_render_scene_add_view(const FtRenderViewport *viewport, const
     return s_objects[s_view_count - 1];
 }
 
+/**
+ * @brief Donne le nombre d'objets rangés dans la dernière vue ajoutée.
+ * @param object_count Nombre d'objets (borné à FT_RENDER_SCENE_MAX_OBJECTS).
+ */
 void ft_render_scene_set_object_count(int object_count)
 {
     if (s_view_count == 0) {
@@ -58,12 +71,18 @@ void ft_render_scene_set_object_count(int object_count)
     s_views[s_view_count - 1].object_count = object_count < 0 ? 0 : object_count;
 }
 
+/**
+ * @brief Vues de l'image en cours (usage des moteurs).
+ * @param view_count Reçoit le nombre de vues.
+ * @return Les vues, dans l'ordre où le jeu les a tracées.
+ */
 const FtRenderSceneView *ft_render_scene_get_views(int *view_count)
 {
     *view_count = s_view_count;
     return s_views;
 }
 
+/** @brief Marque les vues ajoutées depuis le dernier appel : leur décor est tracé (usage de ft_render). */
 void ft_render_scene_mark_world_drawn(void)
 {
     int index;
@@ -73,12 +92,19 @@ void ft_render_scene_mark_world_drawn(void)
     }
 }
 
+/**
+ * @brief Décale les vues ajoutées ensuite (rectangle et centre de projection) : le jeu trace
+ * l'aperçu des menus avec une origine déplacée dans l'image.
+ * @param x Décalage horizontal en pixels (0 pour revenir à l'origine de l'image).
+ * @param y Décalage vertical en pixels.
+ */
 void ft_render_scene_set_image_offset(int x, int y)
 {
     s_offset_x = x;
     s_offset_y = y;
 }
 
+/** @brief Vide la scène : appelé après chaque présentation d'une image. */
 void ft_render_scene_clear(void)
 {
     int index;

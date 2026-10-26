@@ -36,6 +36,8 @@
     ((uint8_t *)(void *)&(*(uint32_t *)((unsigned char *)g_render_lft_font_slots + 0x4)))
 
 /* Origine : 0x00441290 AddTimedMessage. */
+/** Affiche un message pendant lifetime images (cinq places au plus). Rend la place prise, ou -1
+ *  si toutes sont occupées. */
 int32_t ft_app_add_timed_message(
     const char *text,
     int32_t lifetime,
@@ -68,6 +70,7 @@ int32_t ft_app_add_timed_message(
 }
 
 /* Origine : 0x00441330 UpdateTimedMessageSlotLifetimes. */
+/** Vieillit les messages affichés et libère ceux qui ont expiré. */
 void ft_app_update_timed_message_slot_lifetimes(void)
 {
     int32_t byte_offset;
@@ -90,6 +93,7 @@ void ft_app_update_timed_message_slot_lifetimes(void)
 }
 
 /* Origine : 0x00441370 RenderTimedMessages. */
+/** Dessine les messages affichés. */
 void ft_app_render_timed_messages(void)
 {
     int32_t byte_offset;

@@ -32,6 +32,8 @@
     ((FtSimCar *)(uintptr_t)g_car_state_base)
 
 /* Origine : 0x00420D00 UpdateFrameAndRaceTimers. */
+/** Avance l'horloge du départ (lance la course au bout du compte à rebours
+ *  ou au signal réseau), le compteur d'images et les temps des voitures. */
 void ft_app_update_frame_and_race_timers(void)
 {
     if (FT_RACE_CONTROL_TIME > (-1.0)) {
@@ -93,6 +95,8 @@ void ft_app_update_frame_and_race_timers(void)
 #define FT_RACE_PARTICIPANT_BASE g_race_participant_base
 
 /* Origine : 0x00420E50 UpdateActiveParticipantControls. */
+/** Applique les commandes du participant actif (clavier, manette ou
+ *  réseau) hors pause. */
 void ft_app_update_active_participant_controls(void)
 {
     FtRaceParticipant *participants;

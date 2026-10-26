@@ -67,6 +67,12 @@ static stb_vorbis *open_track_decoder(int track_number)
     return stb_vorbis_open_filename(path, &error, NULL);
 }
 
+/**
+ * @brief Ouvre le « lecteur » : relève les fichiers Music/track01.ogg à track99.ogg du dossier
+ *        courant (le dossier du jeu) et la durée de chacun.
+ * @return true si au moins une piste est trouvée, ou avec le harnais (lecteur vide).
+ * @note Déjà ouvert : ne fait rien et rend le même résultat.
+ */
 bool ft_music_open(void)
 {
     stb_vorbis *decoder;
@@ -103,6 +109,7 @@ bool ft_music_open(void)
     return s_drive_state != FT_MUSIC_DRIVE_ABSENT;
 }
 
+/** @brief Arrête la lecture et ferme le lecteur ; ft_music_open() le rouvre. */
 void ft_music_close(void)
 {
     ft_music_stop();
@@ -111,16 +118,30 @@ void ft_music_close(void)
     s_track_count = 0;
 }
 
+/**
+ * @brief État du lecteur vu par le jeu.
+ * @return FT_MUSIC_DRIVE_ABSENT tant que ft_music_open() n'a rien trouvé.
+ */
 FtMusicDriveState ft_music_get_drive_state(void)
 {
     return s_drive_state;
 }
 
+/**
+ * @brief Nombre de pistes du disque : plus grand numéro de piste qui a son fichier.
+ * @return 0 sans disque. Les pistes sans fichier (la 1, celle des données) comptent mais sont
+ *         muettes.
+ */
 int ft_music_get_track_count(void)
 {
     return s_track_count;
 }
 
+/**
+ * @brief Durée d'une piste.
+ * @param track_number Numéro de piste, de 1 à ft_music_get_track_count().
+ * @return Durée en millisecondes ; 0 pour une piste sans fichier ou hors du disque.
+ */
 long ft_music_get_track_length_ms(int track_number)
 {
     if (track_number < 1 || track_number > s_track_count) {
@@ -153,6 +174,14 @@ static int decode_track_frames(void *user_data, short *samples, int frame_capaci
     return frame_count;
 }
 
+/**
+ * @brief Joue une piste depuis son début, à la place de la piste en cours.
+ * @param track_number Numéro de piste, de 1 à ft_music_get_track_count().
+ * @param is_looping true pour reprendre au début à la fin ; le jeu de 1997 ne boucle pas lui-même
+ *        la musique : il relance la piste quand il la trouve arrêtée.
+ * @return false si la piste n'a pas de fichier, est illisible ou s'il n'y a pas de sortie son
+ *         (la lecture en cours est alors arrêtée).
+ */
 bool ft_music_play_track(int track_number, bool is_looping)
 {
     stb_vorbis_info info;
@@ -183,6 +212,7 @@ bool ft_music_play_track(int track_number, bool is_looping)
     return true;
 }
 
+/** @brief Arrête la lecture. */
 void ft_music_stop(void)
 {
     /* Le flux d'abord : au retour, le fil audio ne lit plus le décodeur. */
@@ -194,16 +224,29 @@ void ft_music_stop(void)
     }
 }
 
+/**
+ * @brief Dit si une piste est en train de jouer.
+ * @return false avant toute lecture, après ft_music_stop() ou à la fin d'une piste sans boucle.
+ */
 bool ft_music_is_playing(void)
 {
     return SDL_GetAtomicInt(&s_is_playing) != 0;
 }
 
+/**
+ * @brief Piste en cours ou dernière piste jouée.
+ * @return Numéro de piste ; 1 avant toute lecture, comme MCI sur un disque arrêté.
+ */
 int ft_music_get_current_track(void)
 {
     return s_current_track;
 }
 
+/**
+ * @brief Position dans la piste en cours.
+ * @return Millisecondes décodées depuis le début de la piste (le flux en tient quelques dizaines
+ *         d'avance sur ce qu'on entend) ; 0 sans lecture.
+ */
 long ft_music_get_position_ms(void)
 {
     if (s_decoder == NULL || s_decoder_sample_rate <= 0) {
@@ -213,6 +256,10 @@ long ft_music_get_position_ms(void)
                   (Uint64)s_decoder_sample_rate);
 }
 
+/**
+ * @brief Règle le volume de la musique.
+ * @param gain 0 (muet) à 1 (volume des fichiers).
+ */
 void ft_music_set_volume(float gain)
 {
     s_volume = gain < 0.0f ? 0.0f : (gain > 1.0f ? 1.0f : gain);

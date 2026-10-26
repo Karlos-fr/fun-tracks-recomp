@@ -1547,6 +1547,8 @@ bloc22_after_random_effect:
 }
 
 /* Origine : 0x004269A0 RebuildCarMesh. */
+/** Recopie et met à l'échelle le maillage de la voiture,
+ *  reconstruit son objet spatial et joue son son. */
 void ft_sim_rebuild_car_mesh(int32_t car_index)
 {
     FtCarMeshAssetPartial *source;

@@ -12,6 +12,8 @@
 #include "game/simulation/active_car_surface_effect.h"
 
 /* Origine : 0x004333E0 ProcessActiveCarEffectSet1. */
+/** Effets de la voiture active, jeu 1 : deux effets du genre 8 depuis un
+ *  de ses quatre emplacements d'effet. */
 void ft_sim_process_active_car_effect_set1(void)
 {
     int participant_offset;

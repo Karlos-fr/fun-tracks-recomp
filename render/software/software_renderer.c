@@ -26,13 +26,17 @@ int32_t ft_render_register_software_renderer_callbacks(void)
 }
 
 /* Origine : 0x00457050 SoftwareRendererCallback00. */
+/** Rappel vide du rendu logiciel ; rend 1. */
 int32_t ft_render_software_renderer_callback00(void) { return 1; }
 
 /* Origine : 0x00457060 SoftwareRendererCallback04. */
+/** Rappel vide du rendu logiciel ; rend 1. */
 int32_t ft_render_software_renderer_callback04(void) { return 1; }
 
 
 /* Origine : 0x00457090 ConfigureSoftwareRendererState. */
+/** Pose l'image, son pas, ses dimensions et ses bits par pixel ;
+ *  la vue couvre toute l'image. Rend 1. */
 int32_t ft_render_configure_software_renderer_state(
     uint8_t *buffer, uint32_t pitch, uint32_t width,
     uint32_t height, uint32_t bits_per_pixel)
@@ -68,6 +72,7 @@ int32_t ft_render_configure_software_renderer_state(
 
 
 /* Origine : 0x00457150 SetSoftwareRendererViewport. */
+/** Pose la vue (bornée à l'image) ; rend 1. */
 int32_t ft_render_set_software_renderer_viewport(int32_t left, int32_t top, int32_t right, int32_t bottom)
 {
     if (left < 0 || top < 0 || right <= left || bottom <= top ||
@@ -99,6 +104,8 @@ int32_t ft_render_set_software_renderer_viewport(int32_t left, int32_t top, int3
 }
 
 /* Origine : 0x004572E0 SubmitSoftwareRendererResource. */
+/** Trace une ressource à une position, avec une transformation
+ *  facultative ; rend 1. */
 int32_t ft_render_submit_software_renderer_resource(
     const FtSoftwareRendererResourceHandle *resource, const int32_t *position,
     const FtSoftwareRendererTransform *transform)
@@ -126,6 +133,7 @@ int32_t ft_render_submit_software_renderer_resource(
 }
 
 /* Origine : 0x004574A0 RasterizeCurrentSoftwareRendererResource. */
+/** Trace la ressource en cours. */
 void ft_render_rasterize_current_software_renderer_resource(void)
 {
     struct FtSoftwareRendererPosition {

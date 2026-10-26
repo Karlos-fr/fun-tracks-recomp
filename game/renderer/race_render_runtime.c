@@ -14,6 +14,8 @@
 uint8_t g_gfx_blended_palette[768];
 
 /* Origine : 0x00446040 BlendRgbPaletteTowardColor. */
+/** Mélange une palette (768 octets) vers une couleur, sauf les entrées
+ *  masquées ; rend la palette de travail. */
 uint8_t *ft_gfx_blend_rgb_palette_toward_color(
     const uint8_t *source_arg,
     int32_t red,
@@ -51,6 +53,7 @@ uint8_t *ft_gfx_blend_rgb_palette_toward_color(
     return g_gfx_blended_palette;
 }
 
+/** Nombre de pixels de l'image (largeur × hauteur). */
 static __inline uint32_t count_screenshot_pixels(void)
 {
     uint32_t pixel_count;
@@ -61,6 +64,8 @@ static __inline uint32_t count_screenshot_pixels(void)
 }
 
 /* Origine : 0x00446160 SaveIndexedFramebufferScreenshot. */
+/** Écrit l'image et la palette du niveau dans le fichier IGN%d.TGA
+ *  suivant. */
 void ft_gfx_save_indexed_framebuffer_screenshot(void)
 {
     char file_name[16];

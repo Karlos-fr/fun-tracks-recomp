@@ -19,6 +19,7 @@
 
 
 /* Origine : 0x0042BC80 ProcessActiveCarEffectSet0. */
+/** Effets de la voiture active, jeu 0 (particules selon la surface). */
 void ft_sim_process_active_car_effect_set0(void)
 {
     FtSimCar *car;
@@ -658,6 +659,8 @@ second_cleanup:
 }
 
 /* Origine : 0x0042E2E0 UpdateTransparentSpriteObject. */
+/** Avance un objet sprite (genre 1) et son objet spatial ; amortissement
+ *  en virgule fixe (division par 1024). */
 void ft_sim_update_transparent_sprite_object(FtSimSpriteParticle *object_record, int32_t object_index)
 {
     int32_t next_x;
@@ -761,6 +764,8 @@ void ft_sim_update_transparent_sprite_object(FtSimSpriteParticle *object_record,
 }
 
 /* Origine : 0x0042E5A0 UpdateTransparentSpriteObjectAlt. */
+/** Avance un objet sprite de la variante alternative et son objet
+ *  spatial. */
 void ft_sim_update_transparent_sprite_object_alt(
     FtTransparentSpriteMoveStateAlt *state,
     int32_t object_index)

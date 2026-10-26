@@ -22,6 +22,8 @@
 
 
 /* Origine : 0x00442E90 UpdateActiveCarControlIntensityState. */
+/** Applique l'intensité de commande aux drapeaux de la
+ *  voiture active. */
 void ft_sim_update_active_car_control_intensity_state(int32_t intensity)
 {
     FtSimCar *car;
@@ -46,6 +48,8 @@ void ft_sim_update_active_car_control_intensity_state(int32_t intensity)
 
 
 /* Origine : 0x00442FE0 UpdateActiveCarSoundAndParticleEffects. */
+/** Sons, valeurs de mouvement temporaires et particules de
+ *  la voiture active. */
 void ft_sim_update_active_car_sound_and_particle_effects(void)
 {
     FtSimCar *car;

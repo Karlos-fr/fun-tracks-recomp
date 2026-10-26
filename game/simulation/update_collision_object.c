@@ -22,6 +22,8 @@
 FtPoint2f g_sim_collision_overlap_quads[8];
 
 /* Origine : 0x00429A40 UpdateCollisionObject. */
+/** Avance les objets de collision : contacts avec les voitures, mouvement, mise à
+ *  jour de leurs objets spatiaux et effets du genre 4. */
 void ft_sim_update_collision_object(void)
 {
     FtAnimatedObjectTransform *transform;

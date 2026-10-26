@@ -27,6 +27,8 @@
     (&g_dynamic_world_objects[200])
 
 /* Origine : 0x0041CD60 InitializeDynamicWorldObjectPool. */
+/** Prépare les emplacements des objets dynamiques, alloue leurs
+ *  propriétaires et crée leurs objets spatiaux. */
 void ft_sim_initialize_dynamic_world_object_pool(void)
 {
     FtDynamicWorldObject *object;
@@ -121,6 +123,7 @@ void ft_sim_initialize_skid_mark_pool(void)
 #define g_car_state_base g_car_state_base
 
 /* Origine : 0x0041CE90 InitializeWorldWeatherAndCameras. */
+/** Prépare la météo et les caméras du monde. */
 void ft_sim_initialize_world_weather_and_cameras(void)
 {
     uint8_t *bounds;

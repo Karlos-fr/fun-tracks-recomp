@@ -19,6 +19,7 @@ FtMemoryArena *g_memory_arena_table[FT_MEMORY_ARENA_COUNT];
 extern void *__cdecl malloc(size_t size);
 
 /* Origine : 0x0045AE80 InitializeDefaultProfileState. */
+/** Vide la table des arènes et crée l'arène DEFAULT ; rend 1. */
 int __cdecl ft_platform_initialize_default_profile_state(void)
 {
     memset(g_memory_arena_table, 0, sizeof(g_memory_arena_table));
@@ -28,6 +29,7 @@ int __cdecl ft_platform_initialize_default_profile_state(void)
 
 
 /* Origine : 0x0045AEB0 CreateNamedMemoryArena. */
+/** Crée une arène mémoire ; rend son indice. */
 int32_t __cdecl ft_platform_create_named_memory_arena(const char *name)
 {
     FtMemoryArena *arena;
@@ -66,6 +68,7 @@ int32_t __cdecl ft_platform_create_named_memory_arena(const char *name)
 }
 
 /* Origine : 0x0045AF40 AllocateNamedMemoryArenaBlock. */
+/** Alloue un bloc dans une arène (fatal en cas de manque). */
 void *__cdecl ft_platform_allocate_named_memory_arena_block(int32_t arena_index, uint32_t size)
 {
     FtMemoryArena *arena;
@@ -160,6 +163,7 @@ void *__cdecl ft_platform_allocate_named_memory_arena_block(int32_t arena_index,
 }
 
 /* Origine : 0x0045B0E0 AllocateFromMemoryArena. */
+/** Alloue un bloc mis à zéro dans une arène ; rend 0 en cas d'échec. */
 void *__cdecl ft_platform_allocate_from_memory_arena(int32_t arena_index, uint32_t byte_count)
 {
     void *allocation;
@@ -173,6 +177,7 @@ void *__cdecl ft_platform_allocate_from_memory_arena(int32_t arena_index, uint32
 }
 
 /* Origine : 0x0045B130 ReleaseTrackedAllocation. */
+/** Libère un bloc d'une arène ; rend 0 s'il n'y est pas. */
 int32_t __cdecl ft_platform_release_tracked_allocation(uint32_t arena_index, void *allocation)
 {
     FtMemoryArena *arena = g_memory_arena_table[arena_index];
@@ -205,6 +210,7 @@ int32_t __cdecl ft_platform_release_tracked_allocation(uint32_t arena_index, voi
 }
 
 /* Origine : 0x0045B1B0 ReleaseNamedMemoryArena. */
+/** Libère une arène et tous ses blocs. */
 int32_t __cdecl ft_platform_release_named_memory_arena(int32_t arena_index)
 {
     FtMemoryArena *arena;
@@ -240,6 +246,7 @@ int32_t __cdecl ft_platform_release_named_memory_arena(int32_t arena_index)
 }
 
 /* Origine : 0x0045B270 ReleaseAllNamedMemoryArenas. */
+/** Libère toutes les arènes. */
 int32_t __cdecl ft_platform_release_all_named_memory_arenas(void)
 {
     int32_t index;
@@ -253,6 +260,8 @@ int32_t __cdecl ft_platform_release_all_named_memory_arenas(void)
 }
 
 /* Origine : 0x0045B2A0 PrepareApplicationSubsystems. */
+/** Prépare les sous-systèmes : bannière, mémoire, clavier,
+ *  ressources et rendu. */
 int ft_platform_prepare_application_subsystems(void)
 {
     ft_diag_publish_build_information();
@@ -265,6 +274,7 @@ int ft_platform_prepare_application_subsystems(void)
 }
 
 /* Origine : 0x0045B2D0 ShutdownMemorySubsystem. */
+/** Libère les ressources enregistrées puis toutes les arènes. */
 int32_t __cdecl ft_platform_shutdown_memory_subsystem(void)
 {
     ft_platform_release_registered_memory_resources();
@@ -273,6 +283,8 @@ int32_t __cdecl ft_platform_shutdown_memory_subsystem(void)
 }
 
 /* Origine : 0x0045B2E0 AcquireRegisteredMemoryResourceHandle. */
+/** Prend un emplacement libre du registre des
+ *  ressources ; rend -1 s'il n'y en a plus. */
 int32_t __cdecl ft_platform_acquire_registered_memory_resource_handle(void)
 {
     short cursor;
@@ -293,6 +305,7 @@ int32_t __cdecl ft_platform_acquire_registered_memory_resource_handle(void)
 }
 
 /* Origine : 0x0045B320 InitializeIndexedResourceState. */
+/** Prépare le registre des ressources. */
 int32_t __cdecl ft_platform_initialize_indexed_resource_state(void)
 {
     int32_t index;
@@ -354,6 +367,8 @@ int32_t __cdecl ft_platform_release_registered_memory_resources(void)
 }
 
 /* Origine : 0x0045B490 RegisterLftFontCleanupResourceFlag10000. */
+/** Enregistre la libération des polices LFT
+ *  (catégorie 0x10000) pour owner. */
 int32_t __cdecl ft_platform_register_lft_font_cleanup_resource_flag10000(uint32_t owner)
 {
     int32_t slot_index;
@@ -389,6 +404,7 @@ int32_t __cdecl ft_platform_register_lft_font_cleanup_resource_flag10000(uint32_
 
 
 /* Origine : 0x0045B540 DeactivateRegisteredMemoryResourcesByOwner. */
+/** Libère les ressources enregistrées par owner. */
 int32_t __cdecl ft_platform_deactivate_registered_memory_resources_by_owner(uint32_t owner)
 {
     int32_t index;
