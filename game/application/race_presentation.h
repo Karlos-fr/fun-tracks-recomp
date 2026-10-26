@@ -1,9 +1,14 @@
-/* Isolated declaration order preserves the proven O2 code generation.
- * Both contexts use the single bodies in race_presentation.c. */
+/**
+ * @file race_presentation.h
+ * @brief Présentation de la course : image de course, surimpressions, résultats, interface et
+ * messages temporaires.
+ */
 #ifndef FUNTRACKS_RACE_PRESENTATION_H
 #define FUNTRACKS_RACE_PRESENTATION_H
 
 #include "game/base_types.h"
+#include <math.h>
+#include <stdio.h>
 #include "game/world/world.h"
 #include "render/software/sprite_descriptor.h"
 #include "game/simulation/update_car_track_interaction.h"
@@ -149,45 +154,55 @@ typedef struct FtTimedMessageRenderSlot {
 
 
 
-/** Run a software-render command stream through the rasterizer dispatcher.
- * Recomp (étape 8.2) : distributeur en C (raster/renderer/software_rasterizer_command_list.c). */
+/** Passe une liste de commandes de rendu logiciel au distributeur du rastériseur
+ *  (render/software/raster/software_rasterizer_command_list.c). */
 int ft_app_process_software_render_command_stream(void *state);
+/** Enregistre le fantôme du meilleur tour dans son fichier GHOSTS\*.GST. */
 extern void ft_app_save_ghost_car_recording(void);
-extern double asin(double value);
-extern double cos(double value);
-extern int sprintf(char *destination, const char *format, ...);
-extern void ft_gfx_append_region_node(
-    int32_t x, int32_t row, int32_t width, int32_t unknown, int32_t selected);
-extern void ft_gfx_render_region_node_chain_to_buffer(uint8_t *target, int32_t stride);
-extern void ft_gfx_reset_region_node_chain(void);
-extern double sin(double);
 
+/** Dessine une image de course : vues des voitures, interface, messages et
+ *  surimpressions (pause, question, résultats). */
 void ft_app_render_race_frame(double delta);
+/** Choisit la voiture suivie par la caméra quand la voiture observée
+ *  ne court plus. */
 int32_t ft_app_update_observed_car_selection(void);
+/** Déforme et fond l'image de la course (effet de transition), selon amount. */
 void ft_app_apply_framebuffer_warp_blend(int32_t amount);
 /**
  * Efface la cible temporaire et dessine les quatre lignes du menu pause,
  * leur selection, la valeur du choix CD et les marqueurs des participants.
  * Compose ensuite cette cible au centre du framebuffer et restaure le rendu.
- *
- * Parameters: none.
- * Returns: nothing.
  */
 void ft_app_render_pause_menu_overlay(void);
+/** Dessine la question « recommencer ? » ou « quitter ? » (O/N) de la
+ *  langue choisie par-dessus l'image de la course. */
 void ft_app_render_confirmation_prompt_overlay(void);
+/** Fait avancer les écrans de fin de course : résultats, scores,
+ *  records, passage au championnat et questions. */
 void ft_app_update_race_results_presentation(void);
+/** Dessine les libellés des résultats et les images des participants dans
+ *  la zone de travail, puis rétablit la cible de l'image. */
 void __cdecl ft_app_render_race_results_screen(void);
-/** car coordinate debug overlay. */
+/** Affiche les coordonnées de la voiture (réglage de mise au point). */
 void ft_app_draw_car_coordinate_debug_overlay(void);
+/** Dessine l'interface de course (place, tour, temps...) de la voiture car_index. */
 void ft_app_render_race_hud_status(int32_t car_index, void *effect_context);
+/** Écrit un temps de course en « mm:ss:cc » (minutes plafonnées à 99) dans un
+ *  tampon commun et le rend. */
 char *ft_app_format_race_time(double elapsed_seconds);
+/** Tableau de bord de la voiture car_index (aiguilles, vitesse)
+ *  et secousses de sa vue ; le second paramètre est ignoré. */
 void ft_app_update_race_hud_and_car_viewport_effects(int32_t car_index, void *unused_context);
+/** Affiche un message pendant lifetime images (cinq places au plus). Rend la place
+ *  prise, ou -1 si toutes sont occupées. */
 int32_t ft_app_add_timed_message(
     const char *text,
     int32_t lifetime,
     int32_t display_parameter,
     int32_t target_index);
+/** Vieillit les messages affichés et libère ceux qui ont expiré. */
 void ft_app_update_timed_message_slot_lifetimes(void);
+/** Dessine les messages affichés. */
 void ft_app_render_timed_messages(void);
 
 
@@ -195,7 +210,6 @@ void ft_app_render_timed_messages(void);
  * were once also declared as two separate six-entry tables.  Declared last on
  * purpose: moving this name earlier changes the register allocation of
  * ft_app_format_race_time (0x004408E0) and makes it non-exact. */
-/** Lignes du tableau des résultats déjà affichées. */
 extern int32_t g_race_revealed_result_rows;
 /** Table des sons des objets du monde, allouée à la création du monde. */
 extern FtSimWorldObjectSound *g_sim_world_object_sound_table;

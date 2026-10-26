@@ -65,16 +65,7 @@
 
 extern int sprintf(char *destination, const char *format, ...);
 
-extern void ft_gfx_reset_region_node_chain(void);
-extern void ft_gfx_append_region_node(
-    int x,
-    int row,
-    int width,
-    int vertical_offset,
-    int remap_mode);
-extern void ft_gfx_render_region_node_chain_to_buffer(
-    uint8_t *target_base,
-    int row_stride_bytes);
+#include "game/renderer/region_rendering.h"
 extern int ft_gfx_present_frame_impl(void);
 
 #define FT_UCHAR_PTR(address) ((unsigned char *)(uintptr_t)(address))

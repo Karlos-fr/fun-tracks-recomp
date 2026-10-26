@@ -122,9 +122,6 @@ typedef struct FtDebugLogSwitches {
  *  physique des voitures et lue par aucun code. */
 extern int32_t g_game_unread_cd_audio_word;
 
-/** Charge MenuBkg.dat et la table de correspondance des caractères des menus
- *  (renderer/region_rendering.c). */
-void ft_gfx_load_menu_background_data(void);
 
 /** Cadres de sprite des particules de la voiture active (x, y, largeur, hauteur...). */
 extern uint32_t g_app_active_car_particle_resource_grid[36];

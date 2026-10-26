@@ -23,6 +23,7 @@
 #include "game/application/update_frame_and_race_timers.h"
 #include "game/application/world_asset_loading.h"
 #include "game/renderer/byte_band_lookup.h"
+#include "game/renderer/region_rendering.h"
 #include "game/renderer/renderer_byte_lookup.h"
 #include "game/simulation/active_car_ghost_recording.h"
 #include "game/simulation/dynamic_world_object_insert.h"

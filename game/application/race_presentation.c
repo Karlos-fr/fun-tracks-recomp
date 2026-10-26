@@ -1,11 +1,14 @@
-/* Race frame presentation, overlays and results (0x00436990-0x0043CA13).
- * Original file of ft_app_render_race_frame, ft_app_apply_framebuffer_warp_blend and
- * ft_app_update_race_results_presentation: no constant value repeats between their pools
- * (0x0047A578-0x0047A6BF); the file ends before car_simulation_runtime
- * (0x0043CA20). The declarations of all the former race presentation files
- * stay in race_presentation.h.
+/**
+ * @file race_presentation.c
+ * @brief Présentation de la course : image de course, surimpressions et résultats (0x00436990-0x0043CA13).
+ *
+ * Fichier d'origine de ft_app_render_race_frame, ft_app_apply_framebuffer_warp_blend et
+ * ft_app_update_race_results_presentation : aucune valeur ne se répète entre leurs réserves de
+ * constantes (0x0047A578-0x0047A6BF) ; le fichier finit avant car_simulation_runtime (0x0043CA20).
+ * race_presentation.h garde les déclarations de tous les anciens fichiers de présentation.
  */
 #include "game/application/race_presentation.h"
+#include "game/renderer/region_rendering.h"
 #include "game/simulation/world_object_records.h"
 #include "render/ft_render.h"
 #include "render/software/raster/software_rasterizer_command_list.h"
@@ -417,7 +420,6 @@ static void mark_world_image(void)
 }
 
 /* Origine : 0x00436990 RenderRaceFrame. */
-/* Each repeated render path keeps the original global reloads around callbacks. */
 void ft_app_render_race_frame(double delta)
 {
     double camera_x, camera_y, camera_z, camera_pitch, camera_yaw;
@@ -812,7 +814,7 @@ int32_t ft_app_update_observed_car_selection(void)
     FtSimCar *cars;
     int32_t car_index;
 
-    /* The original leaves selected_index untouched when no car qualifies. */
+    /* Aucune voiture ne convient : selected_index reste inchangé (comme l'original). */
     if (g_race_game_mode != 3) {
         best_order = g_sim_active_car_count + 1;
         cars = (FtSimCar *)(uintptr_t)g_car_state_base;
@@ -853,8 +855,6 @@ int32_t ft_app_update_observed_car_selection(void)
 }
 
 
-/* Keep the isolated pointer/height-box declarations for the proven O2 profile.
- * The CU refers to the same existing 32-bit storage through narrow views. */
 #define g_frame_width (*(int32_t *)&g_frame_width)
 #define HVAL (((FtHeightBox *)&g_frame_height)->value)
 /* Origine : 0x004382F0 ApplyFramebufferWarpBlend. */
@@ -989,8 +989,6 @@ void ft_app_render_pause_menu_overlay(void)
     }
     if (FT_PAUSE_PAUSE_MENU_SELECTION == 2) {
         ft_render_lft_text(
-            /* Same proven QUIT base, kept distinct from the normal-font path
-             * so MSVC 4.2 preserves both original localization blocks. */
             FT_PAUSE_LOCALIZED(g_app_localized_pause_menu_texts[0][2]), FT_PAUSE_PROMPT_FONT, 70, 50);
     } else {
         ft_render_lft_text(FT_PAUSE_LOCALIZED(FT_PAUSE_QUIT_BASE),
@@ -1005,9 +1003,7 @@ void ft_app_render_pause_menu_overlay(void)
     }
 
     if (FT_PAUSE_CD_TRACK_CHOICE == 0) {
-        /* DEFAULT is four 30-byte slots after RESTART in each seven-slot row.
-         * Keep this slot index in the x86 address expression: a pointer
-         * addition makes MSVC prepare sprintf's destination too early. */
+        /* DÉFAUT est quatre cases de 30 octets après RECOMMENCER dans chaque ligne de sept cases. */
         sprintf(cd_value, FT_PAUSE_PERCENT_STRING_FORMAT,
                  (const char *)((uint32_t)FT_PAUSE_RESTART_BASE +
                      (FT_PAUSE_LANGUAGE_INDEX * 7 + 4) * 30));
@@ -1043,8 +1039,6 @@ void ft_app_render_pause_menu_overlay(void)
         }
     }
 
-    /* Same width at 0x00553000: the existing alias preserves the original
-     * independent reads for the destination stride and centered X. */
     ft_gfx_composite_indexed_rect_with_lookup((uint8_t *)temporary, 0, 0, 320, 100, g_frame_buffer,
                  (int32_t)g_frame_width / 2 - 160,
                  (int32_t)g_frame_height / 2 - 50,
@@ -1059,8 +1053,6 @@ void ft_app_render_pause_menu_overlay(void)
 }
 
 /* Origine : 0x00438950 RenderConfirmationPromptOverlay. */
-/* Draw the localized restart/quit prompt over the race framebuffer.
- * Parameters: none. Returns: nothing. */
 void ft_app_render_confirmation_prompt_overlay(void)
 {
     uint8_t *overlay_buffer;
@@ -1100,8 +1092,6 @@ void ft_app_render_confirmation_prompt_overlay(void)
     ft_gfx_reset_region_node_chain();
 
     font_slot = FT_PROMPT_PROMPT_FONT_SLOT;
-    /* Keep this read before the alignment write. The consumed width local
-     * carries the font byte offset; its evaluated capture retains EAX. */
     prompt_mode = FT_PROMPT_PROMPT_MODE_READ;
     prompt_width = FT_PROMPT_PROMPT_FONT_SLOT_READ * FT_PROMPT_FONT_SLOT_STRIDE;
     *(int32_t *)(FT_PROMPT_FONT_ALIGNMENT_BASE + prompt_width) = 1;
@@ -1146,10 +1136,6 @@ void ft_app_render_confirmation_prompt_overlay(void)
 }
 
 /* Origine : 0x00438B30 UpdateRaceResultsPresentation. */
-/* Update race result panels, records, prompts and post-race rendering.
- * Parameters: none. Returns: none.
- * Stack/codegen reconciliation and the complete ASM audit remain in progress.
- */
 void ft_app_update_race_results_presentation(void)
 {
     /* Local widths and independent store order retain the measured MSVC schedule. */
@@ -1159,8 +1145,8 @@ void ft_app_update_race_results_presentation(void)
     FtResultsLocals local;
     int32_t tail_y;
     int32_t other_car;
-    /* Not reset between the two state-8 lookups: an unmatched car keeps
-     * the previous position, as in the original. */
+    /* Pas remis à zéro entre les deux recherches de l'état 8 : une voiture non trouvée garde la
+     * position précédente (comme l'original). */
     int32_t order_pos;
 
     if (g_race_render_configuration_group != 0) {
@@ -1263,7 +1249,6 @@ void ft_app_update_race_results_presentation(void)
             int32_t region_y;
             region_y = 40 + car_index * 60;
 
-            /* Mode 3 is the second arm: its region tail is shared by MSVC. */
             if (g_race_game_mode != 3) {
                 local.position_x = marker_x;
                 local.position_y = marker_y;
@@ -1521,8 +1506,7 @@ void ft_app_update_race_results_presentation(void)
             if (g_race_is_two_players == qualifies)
                 *(int32_t *)((unsigned char *)g_car_state_base + 0x4e50) = qualifies;
 
-            /* Reset the first six thresholds of both tiers; the original
-             * walks the [2][10] table with one pointer and a pointer test. */
+            /* Remet à zéro les six premiers seuils des deux niveaux. */
             {
                 int32_t *threshold;
                 threshold = ((int32_t (*)[10])g_race_hud_slot_timers)[0];
@@ -1533,7 +1517,7 @@ void ft_app_update_race_results_presentation(void)
                 } while (threshold < ((int32_t (*)[10])g_race_hud_slot_timers)[0] + 6);
             }
 
-            /* Original stores scores one DWORD after the nominal base. */
+            /* L'original range les scores un mot après la base de la table. */
             for (score_index = 0; score_index < g_sim_active_car_count; ++score_index) {
                 int rank = *(int32_t *)((unsigned char *)g_car_state_base + score_index * 0x484c + 0x3a0);
                 g_race_result_order[score_index] = score_index;
@@ -1653,7 +1637,7 @@ void ft_app_update_race_results_presentation(void)
             if (g_race_results_screen_step == 1) {
                 if (g_race_is_ghost_car_enabled == 0) {
                     participant_offset = selected_car * 0x4c;
-                    /* The marker consumes this X word; frame_pad is unrelated. */
+                    /* Le repère lit ce mot x. */
                     local.position_x = 256;
                     if (row & 1) local.position_x = 68864;
                     local.position_y = row * 0x3c00 + 0x2500;
@@ -1674,8 +1658,7 @@ void ft_app_update_race_results_presentation(void)
                     FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 1;
                     ft_render_lft_text(local.message, g_app_system_font_handles[1], 206, y);
                 } else {
-                    /* Ghost/reference comparison path.  The original reuses
-                     * the row itself as the 0/1 ordering decision. */
+                    /* Comparaison avec le fantôme : la ligne elle-même décide de l'ordre (0 ou 1). */
                     row = 0;
                     if ((double)(g_race_ghost_time_cs) * 0.01 <=
                         *(double *)((unsigned char *)g_car_state_base + 0x3a4))
@@ -1720,11 +1703,8 @@ void ft_app_update_race_results_presentation(void)
                     FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 1;
                     ft_render_lft_text(local.message, g_app_system_font_handles[1], 206, y);
                 }
-                /* Each state branch restores the frame target itself; a
-                 * state outside 1/3/5 leaves the work buffer selected, as in
-                 * the original.  The shared align reset after the inner
-                 * if/else keeps this ft_render_lft_text call distinct from the
-                 * one shared by states 3/5 and the selection path. */
+                /* Chaque état rétablit lui-même la cible de l'image ; un état autre que 1, 3 ou 5 laisse la
+                 * zone de travail choisie (comme l'original). */
                 FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 0;
                 ft_render_configure_software_render_target(g_frame_buffer, (*(int32_t *)(unsigned char *)&g_frame_width),
                     (*(int32_t *)(unsigned char *)&g_frame_width), (*(int32_t *)(unsigned char *)&g_frame_height), 8);
@@ -1849,8 +1829,8 @@ void ft_app_update_race_results_presentation(void)
         i += 0x484c;
     }
 
-    /* Original pre-tail layout selection.  These values remain live through
-     * states 7/8 and feed the common card compositor at the end. */
+    /* Choix de la mise en page : ces valeurs servent pendant les états 7 et 8, puis à la
+     * composition commune des cartes, à la fin. */
     if (g_graphics_mode_selection == 0) {
         local.scores[0] = 25;
         tail_y = 45;
@@ -1882,9 +1862,8 @@ void ft_app_update_race_results_presentation(void)
     }
 
     if (g_race_results_screen_step > 5 && g_race_results_screen_step < 8) {
-        /* State 7: qualification/championship transition.  A rank >= 4 takes
-         * the retry/quit path; a top-three result continues into the
-         * championship celebration path. */
+        /* État 7 : passage au championnat. À partir de la 4e place, rejouer ou quitter ; dans les trois
+         * premiers, la fête du championnat. */
         int32_t top_three;
 
         top_three = 0;
@@ -1903,7 +1882,7 @@ void ft_app_update_race_results_presentation(void)
                 char *quit_buffer;
                 char *retry_buffer;
 
-                /* The original clears only the central 320x110 strip. */
+                /* Seule la bande centrale de 320 × 110 est effacée. */
                 i = 0x2580;
                 while (i < 0xaf00) {
                     car_index = 0;
@@ -2083,8 +2062,7 @@ void ft_app_update_race_results_presentation(void)
                 FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[7]) = 0;
             }
 
-            /* Six celebration-particle slots.  The original updates their state
-             * here but does not dispatch a draw call in this loop. */
+            /* Six particules de la fête : leur état avance ici, mais cette boucle ne les dessine pas. */
             i = 0;
             while (i < 6) {
                 if (12 < ((int32_t *)g_race_hud_slot_timers)[i] &&
@@ -2123,9 +2101,7 @@ void ft_app_update_race_results_presentation(void)
     }
 
     if (g_race_results_screen_step == 8) {
-        /* Alternate TOTAL SCORE presentation used by the two-player/result
-         * path.  The original reuses the preinitialised car_map DWORDs as
-         * scratch constants and geometry temporaries. */
+        /* Autre présentation du SCORE TOTAL, pour deux joueurs. */
         for (i = 0; i < 0x25800; ++i)
             ((unsigned char *)g_race_large_work_buffer)[i] = 0;
 
@@ -2152,8 +2128,7 @@ void ft_app_update_race_results_presentation(void)
             ++car_index;
         }
 
-        /* Stable descending bubble sort, exactly matching the two parallel
-         * arrays manipulated by the original state-8 block. */
+        /* Tri à bulles décroissant et stable des deux tableaux parallèles. */
         i = g_sim_active_car_count;
         while (i >= 0) {
             car_index = g_sim_active_car_count;
@@ -2182,13 +2157,11 @@ void ft_app_update_race_results_presentation(void)
             --i;
         }
 
-        /* Height-derived anchors are stored in the same scratch DWORDs used
-         * by the original FPO frame. */
+        /* Repères tirés de la hauteur de l'image. */
         local.center_y = (*(int32_t *)(unsigned char *)&g_frame_height) / 2;
         *(int32_t *)&local.swap_name[4] = (*(int32_t *)(unsigned char *)&g_frame_height) / 8;
 
-        /* Choose which of cars 0/1 is displayed first from their current
-         * score contribution; the other one is displayed second. */
+        /* La voiture (0 ou 1) au plus haut score s'affiche en premier. */
         {
             int32_t rank0;
             int32_t rank1;
@@ -2204,8 +2177,7 @@ void ft_app_update_race_results_presentation(void)
             }
         }
 
-        /* Original code contains two physical copies of this presentation
-         * path; keep them separate to preserve branch/scheduling. */
+        /* L'original a deux copies de ce chemin de présentation. */
         {
             int32_t display_car;
             int32_t participant_offset;
@@ -2230,7 +2202,7 @@ void ft_app_update_race_results_presentation(void)
                     g_race_resource_handles[g_sim_opponent_configuration_index * 3 + order_pos + 118],
                     &local.position_x, &g_race_sprite_transform);
             }
-            /* The car marker sits right of the place marker, two pixels up. */
+            /* Le repère de voiture se place à droite de celui de la place, deux pixels plus haut. */
             local.position_x = 0x4600;
             local.position_y = (y_anchor - 15) << 8;
             ft_render_draw_software_resource(
@@ -2333,10 +2305,7 @@ void ft_app_update_race_results_presentation(void)
     }
 
 
-    /* COMMON FINAL TAIL Ã¢â‚¬â€ result-card compositor shared by states 1/3/5.
-     * The original uses ESI as destination Y, EDI as source bottom and EBX as
-     * the displayed row index.  Existing frame slots are deliberately reused
-     * here instead of introducing new long-lived locals. */
+    /* Fin commune : composition des cartes de résultat des états 1, 3 et 5. */
     local.car_map[1] = g_sim_active_car_count;
     if (g_race_is_ghost_car_enabled == 1) {
         local.car_map[0] = g_race_ghost_time_cs / 100;
@@ -2484,9 +2453,6 @@ void ft_app_update_race_results_presentation(void)
 }
 
 /* Origine : 0x0043C4D0 RenderRaceResultsScreen. */
-/* Draw localized race result labels and participant images in the offscreen
- * buffer, then restore the frame render target and lookup state.
- * Parameters: none. Returns: nothing. */
 void __cdecl ft_app_render_race_results_screen(void)
 {
     I32 order[8];
@@ -2499,7 +2465,7 @@ void __cdecl ft_app_render_race_results_screen(void)
         }
         if (j < g_sim_active_car_count) order[i] = j;
     }
-    /* The measured value is intentionally discarded, as in the ASM. */
+    /* La valeur mesurée n'est pas gardée (comme l'original). */
     ft_render_measure_lft_text_width(((const char (*)[30])g_app_track_results_title_by_language)[g_settings_race.language], g_app_system_font_handles[1]);
     ft_render_configure_software_render_target(g_race_large_work_buffer, 320, 320, 480, 8);
     g_render_active_color_lookup_table = g_race_color_lookup_table;
@@ -2540,7 +2506,7 @@ void __cdecl ft_app_render_race_results_screen(void)
         }
     }
 
-    /* Draw the image list and composite each region immediately. */
+    /* Dessine la liste d'images et compose chaque région aussitôt. */
     for (i = 0; i < g_sim_active_car_count; ++i) {
         if (g_race_game_mode != 3) {
             position[0] = 0x3400;

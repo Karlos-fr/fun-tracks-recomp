@@ -29,7 +29,7 @@
 #include "game/ui/pause_menu_overlay.h"
 
 /* Defined by region_rendering.c. */
-void ft_gfx_release_menu_background_data(void);
+#include "game/renderer/region_rendering.h"
 
 #define FT_RESOURCE_DESCRIPTOR (*(int32_t * *)&g_race_panel_layout)
 

@@ -1,17 +1,10 @@
-/*
- * Loads the background, builds and draws the linked list of menu regions.
+/**
+ * @file region_rendering.c
+ * @brief Fond des menus : chargement de MenuBkg.dat, liste des régions à dessiner et leur dessin
+ * (0x00401000-0x0040183B, premier fichier de l'exécutable).
  *
- * Probable original compilation unit: 0x00401000-0x0040183B (eight routines,
- * the first object of the image; its end is not proven).
- * Compiler profile: MSVC 4.2 /O2 /G5
- *
- * Everything the file needs is declared here: the original had no header
- * of its own before this code (declaring the five routines called by other
- * files ahead of the code changes the size of 0x00401730), and its data is
- * used by this file only (static in .bss; kept as plain globals here because
- * MSVC 4.2 orders the statics of .bss by name and the original names are
- * unknown).
- * 0x004011C0 and 0x00401730 keep the original flow, not its registers.
+ * Les données de ce fichier ne servent qu'à lui. 0x004011C0 et 0x00401730 suivent le
+ * déroulement de l'original.
  */
 
 #include <stdio.h>
@@ -20,11 +13,11 @@
 #include <string.h>
 
 #include "game/base_types.h"
+#include "game/renderer/region_rendering.h"
 
-/* Layout of MenuBkg.dat, loaded whole by ft_gfx_load_menu_background_data: four corner
- * blocks of 16x19 pixels, 27 left and 31 right edge blocks of 32x19 pixels
- * (one per horizontal offset to a neighbouring region), four far/overlap
- * blocks of 16x19 pixels and the 24 fill values of a region body. */
+/* Contenu de MenuBkg.dat, chargé d'un bloc : quatre coins de 16 × 19 pixels, 27 bords gauches et
+ * 31 bords droits de 32 × 19 pixels (un par décalage horizontal vers une région voisine), quatre
+ * blocs lointains ou de recouvrement de 16 × 19 pixels, et les 24 couleurs du corps d'une région. */
 typedef struct FtMenuBackgroundFile {
     unsigned char top_left[304];
     unsigned char top_right[304];
@@ -48,24 +41,22 @@ typedef struct FtRegionNode {
     struct FtRegionNode *next;
 } FtRegionNode;
 
-/* Routines of this file called before their definition. */
-void ft_gfx_release_region_node_chain(FtRegionNode *node);
-void ft_gfx_render_region_node_with_neighbor_masks(FtRegionNode *node);
-void ft_gfx_fill_region_span_with_byte(
+static void ft_gfx_release_region_node_chain(FtRegionNode *node);
+static void ft_gfx_render_region_node_with_neighbor_masks(FtRegionNode *node);
+static void ft_gfx_fill_region_span_with_byte(
     unsigned char *destination,
     int count,
     unsigned char value);
-void ft_gfx_blit_vertically_flipped_masked_region_block(
+static void ft_gfx_blit_vertically_flipped_masked_region_block(
     const unsigned char *source,
     int source_row_stride,
     int source_row_count,
     unsigned char *destination,
     int destination_row_stride);
 
-/* Byte offsets of the blocks of MenuBkg.dat (see FtMenuBackgroundFile): the
- * left edges start at left_edges[0], shifted left edges at left_edges[13],
- * the right edges at right_edges[0] and shifted right edges at
- * right_edges[15]. MSVC 4.2 rejects offsetof in enumerator values. */
+/* Décalages en octets des blocs de MenuBkg.dat (voir FtMenuBackgroundFile) : bords gauches à
+ * left_edges[0], bords gauches décalés à left_edges[13], bords droits à right_edges[0] et bords
+ * droits décalés à right_edges[15]. */
 enum FtRegionMenuBackgroundLayout {
     FT_REGION_ROW_HEIGHT = 19,
     FT_REGION_FILL_ROWS = 24,
@@ -84,54 +75,43 @@ enum FtRegionMenuBackgroundLayout {
 };
 
 /* Origine : 0x0047C030 g_FtRegionNodeChainHead. */
-/* First region waiting to be rendered. */
-FtRegionNode *g_gfx_region_node_chain_head = NULL;
+/* Première région à dessiner. */
+static FtRegionNode *g_gfx_region_node_chain_head = NULL;
 
-/* Uninitialized state. The first uninitialized block of the image starts
- * right after the initialized data, at 0x004BCC40, as expected for the first
- * object linked. The literals "MenuBkg.dat" and "rb" of ft_gfx_load_menu_background_data
- * land at 0x0047C034 and 0x0047C040; the linker keeps this copy of "rb" for
- * every object that uses the same literal. */
 
 /* Origine : 0x004BCC40 g_FtRegionRenderTargetRowStrideBytes. */
-/* Number of destination bytes between two rendered rows. */
-int g_gfx_region_render_target_row_stride_bytes;
+/* Octets entre deux lignes de l'image de destination. */
+static int g_gfx_region_render_target_row_stride_bytes;
 
 /* Origine : 0x004BCC44 g_FtRegionRenderTarget. */
-/* First byte of the active menu rendering surface. */
-unsigned char *g_gfx_region_render_target;
+/* Premier octet de l'image de destination. */
+static unsigned char *g_gfx_region_render_target;
 
 /* Origine : 0x004BCC48 g_FtMenuCharacterRemapTable. */
-/* Converts menu character and pixel indices to their display indices. */
-unsigned char g_menu_character_remap_table[256];
+/* Correspondance des couleurs et des caractères des menus vers leurs couleurs affichées. */
+static unsigned char g_menu_character_remap_table[256];
 
 /* Origine : 0x004BCD48 g_FtRegionLowerRemapMode. */
-/* Remapping mode used for the lower half of a region block. */
-int g_gfx_region_lower_remap_mode;
+/* Mode de correspondance de la moitié basse d'un bloc. */
+static int g_gfx_region_lower_remap_mode;
 
 /* Origine : 0x004BCD4C g_FtRegionNodeChainInsertionCursor. */
-/* Address of the link that will receive the next appended region. */
-FtRegionNode **g_gfx_region_node_chain_insertion_cursor;
+/* Lien qui recevra la prochaine région ajoutée. */
+static FtRegionNode **g_gfx_region_node_chain_insertion_cursor;
 
 /* Origine : 0x004BCD50 g_FtMenuBackgroundBuffer. */
-/* Loaded bytes from MenuBkg.dat. */
-unsigned char *g_menu_background_buffer;
+/* Contenu de MenuBkg.dat. */
+static unsigned char *g_menu_background_buffer;
 
 /* Origine : 0x004BCD54 g_FtRegionUpperRemapMode. */
-/* Remapping mode used for the upper half of a region block. */
-int g_gfx_region_upper_remap_mode;
+/* Mode de correspondance de la moitié haute d'un bloc. */
+static int g_gfx_region_upper_remap_mode;
 
 /* Origine : 0x004BCD58 g_FtCurrentRegionRemapMode. */
-/* Remapping mode of the region currently being rendered. */
-int g_gfx_current_region_remap_mode;
+/* Mode de correspondance de la région en cours de dessin. */
+static int g_gfx_current_region_remap_mode;
 
 /* Origine : 0x00401000 LoadMenuBackgroundData. */
-/*
- * Loads MenuBkg.dat and initializes the menu character remapping table.
- *
- * Parameters: none.
- * Returns: nothing.
- */
 void ft_gfx_load_menu_background_data(void)
 {
     char remap_pairs[17] = {
@@ -167,12 +147,6 @@ void ft_gfx_load_menu_background_data(void)
 }
 
 /* Origine : 0x004010F0 ResetRegionNodeChain. */
-/*
- * Releases every registered region and resets the insertion cursor.
- *
- * Parameters: none.
- * Returns: nothing.
- */
 void ft_gfx_reset_region_node_chain(void)
 {
     ft_gfx_release_region_node_chain(g_gfx_region_node_chain_head);
@@ -181,14 +155,8 @@ void ft_gfx_reset_region_node_chain(void)
 }
 
 /* Origine : 0x00401120 ReleaseRegionNodeChain. */
-/*
- * Recursively releases a region and every region linked after it.
- *
- * Parameters:
- *   node: first region to release; NULL is accepted.
- * Returns: nothing.
- */
-void ft_gfx_release_region_node_chain(FtRegionNode *node)
+/* Libère une région et toutes celles qui la suivent (node peut être NULL). */
+static void ft_gfx_release_region_node_chain(FtRegionNode *node)
 {
     if (node != NULL) {
         ft_gfx_release_region_node_chain(node->next);
@@ -197,17 +165,6 @@ void ft_gfx_release_region_node_chain(FtRegionNode *node)
 }
 
 /* Origine : 0x00401140 AppendRegionNode. */
-/*
- * Adds one rectangular menu region to the rendering chain.
- *
- * Parameters:
- *   x: horizontal coordinate of the left edge.
- *   logical_row: logical menu row containing the region.
- *   width: width of the region in pixels.
- *   vertical_offset: additional vertical displacement in pixels.
- *   remap_mode: nonzero when palette indices must be remapped.
- * Returns: nothing.
- */
 void ft_gfx_append_region_node(
     int x,
     int logical_row,
@@ -232,14 +189,6 @@ void ft_gfx_append_region_node(
 }
 
 /* Origine : 0x00401190 RenderRegionNodeChainToBuffer. */
-/*
- * Renders every registered menu region into a destination surface.
- *
- * Parameters:
- *   target_base: first byte of the destination surface.
- *   row_stride_bytes: number of bytes between destination rows.
- * Returns: nothing.
- */
 void ft_gfx_render_region_node_chain_to_buffer(
     unsigned char *target_base,
     int row_stride_bytes)
@@ -257,14 +206,8 @@ void ft_gfx_render_region_node_chain_to_buffer(
 }
 
 /* Origine : 0x004011C0 RenderRegionNodeWithNeighborMasks. */
-/*
- * Draws one region and selects edge masks from its neighbouring regions.
- *
- * Parameters:
- *   node: region to draw; it must belong to the active region chain.
- * Returns: nothing.
- */
-void ft_gfx_render_region_node_with_neighbor_masks(FtRegionNode *node)
+/* Dessine une région, avec des coins et des bords choisis selon ses régions voisines. */
+static void ft_gfx_render_region_node_with_neighbor_masks(FtRegionNode *node)
 {
     int has_top_right;
     int has_top_left;
@@ -290,7 +233,6 @@ void ft_gfx_render_region_node_with_neighbor_masks(FtRegionNode *node)
     }
 
     {
-        /* Declaration order keeps deltas in EBX/EDI and the neighbor in EBP. */
         int right_delta;
         int left_delta;
         FtRegionNode *other;
@@ -415,7 +357,7 @@ void ft_gfx_render_region_node_with_neighbor_masks(FtRegionNode *node)
                     }
                 }
 
-                /* The original evaluates this independently of the test above. */
+                /* Test indépendant du précédent, comme dans l'original. */
                 if (node->row - other->row == -1) {
                     if (left_delta >= -13 && left_delta <= 13 && !has_bottom_left) {
                         has_bottom_left = 1;
@@ -476,10 +418,9 @@ void ft_gfx_render_region_node_with_neighbor_masks(FtRegionNode *node)
     }
 }
 
-/* Pixel conventions shared by the two drawing primitives below: remap mode 1
- * sends every palette index through g_menu_character_remap_table, index 0 is
- * transparent in a block, and a block is split into 10 upper and 9 lower rows
- * with their own remap modes. */
+/* Conventions des deux primitives de dessin : le mode 1 passe chaque couleur par
+ * g_menu_character_remap_table, la couleur 0 est transparente dans un bloc, et un bloc se
+ * partage en 10 lignes hautes et 9 basses, chacune avec son mode de correspondance. */
 enum FtRegionPixelConvention {
     FT_REGION_REMAP_CHARACTERS = 1,
     FT_REGION_TRANSPARENT_INDEX = 0,
@@ -487,16 +428,9 @@ enum FtRegionPixelConvention {
 };
 
 /* Origine : 0x004016D0 FillRegionSpanWithByte. */
-/*
- * Fills a horizontal span with one palette index.
- *
- * Parameters:
- *   destination: first byte to write.
- *   count: number of bytes to write.
- *   value: palette index written before optional remapping.
- * Returns: nothing.
- */
-void ft_gfx_fill_region_span_with_byte(
+/* Remplit count octets à partir de destination avec la couleur value (passée par la table de
+ * correspondance selon le mode). */
+static void ft_gfx_fill_region_span_with_byte(
     unsigned char *destination,
     int count,
     unsigned char value)
@@ -518,18 +452,8 @@ void ft_gfx_fill_region_span_with_byte(
 }
 
 /* Origine : 0x00401730 BlitVerticallyFlippedMaskedRegionBlock. */
-/*
- * Copies a masked image block from bottom to top into the render target.
- *
- * Parameters:
- *   source: first byte of the source block.
- *   source_row_stride: number of source bytes per row.
- *   source_row_count: number of rows in the source block.
- *   destination: first byte of the destination block.
- *   destination_row_stride: number of bytes between destination rows.
- * Returns: nothing.
- */
-void ft_gfx_blit_vertically_flipped_masked_region_block(
+/* Copie un bloc masqué de bas en haut dans l'image de destination. */
+static void ft_gfx_blit_vertically_flipped_masked_region_block(
     const unsigned char *source,
     int source_row_stride,
     int source_row_count,
@@ -606,12 +530,6 @@ void ft_gfx_blit_vertically_flipped_masked_region_block(
 }
 
 /* Origine : 0x00401840 ReleaseMenuBackgroundData. */
-/*
- * Releases the loaded menu background data.
- *
- * Parameters: none.
- * Returns: nothing.
- */
 void ft_gfx_release_menu_background_data(void)
 {
     free(g_menu_background_buffer);

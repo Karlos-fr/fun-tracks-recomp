@@ -52,11 +52,7 @@ void *memset(void *, int, unsigned int);
 
 
 
-extern void ft_gfx_reset_region_node_chain(void);
-extern void ft_gfx_append_region_node(int x, int logical_row, int width,
-    int vertical_offset, int remap_mode);
-extern void ft_gfx_render_region_node_chain_to_buffer(unsigned char *target_base,
-    int row_stride_bytes);
+#include "game/renderer/region_rendering.h"
 
 
 
