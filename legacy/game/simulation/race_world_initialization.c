@@ -6,6 +6,7 @@
  * Origine : FUN_WIN.EXE 0x0041B350-0x0041F38D (frontière du fichier d'origine non prouvée).
  */
 #include "simulation/race_world_initialization.h"
+#include "world/world.h"
 #include "reconstruction/global_data_links.h"
 #include "world/track_geometry_loading.h"
 extern int32_t g_graphics_mode_selection;
@@ -24,7 +25,7 @@ int32_t g_sim_first_car_start_position[3];
 
 /* Objets spatiaux des reflets du soleil (32 octets chacun), dans l'arène de course.
  * Origine : 0x00553460 g_FtObservedAbsoluteData_00553460. */
-FtAddress32 g_sim_lens_flare_objects;
+FtAnimatedObjectTransform *g_sim_lens_flare_objects;
 
 /* Mis à zéro à la fin de ft_sim_create_world_objects ; aucun lecteur dans l'original.
  * Origine : 0x00563DA0 g_FtObservedAbsoluteData_00563DA0. */

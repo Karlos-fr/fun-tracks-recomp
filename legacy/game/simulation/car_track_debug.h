@@ -1,6 +1,7 @@
 #ifndef FUNTRACKS_CAR_TRACK_DEBUG_H
 #define FUNTRACKS_CAR_TRACK_DEBUG_H
 #include "base_types.h"
+#include "world/world.h"
 #pragma pack(push, 8)
 /* Sommet d'un maillage du décor (12 octets) ; seule la hauteur est lue. */
 typedef struct FtIndexedTripletValue {
@@ -83,10 +84,10 @@ extern int32_t g_race_is_single_view;
 extern int32_t g_race_view_height_scale;
 extern FtAddress32 g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
-extern FtAddress32 g_race_car_body_transforms;
+extern FtAnimatedObjectTransform *g_race_car_body_transforms;
 extern int32_t g_race_track_effect_emitter_count;
 extern int32_t g_race_car_arrow_bounds[14];
-extern FtAddress32 g_race_car_wheel_transforms;
+extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
 extern FtAddress32 g_race_participant_base;
 extern FtAddress32 g_car_state_base;
 extern FtAddress32 g_car_motion_base;

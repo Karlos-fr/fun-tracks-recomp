@@ -336,14 +336,14 @@ weather_motion:
             edx_value = (*(int *)((((uint8_t *)&g_sim_precipitation_offset_x_by_camera[0]) + camera_index_14 * 4)));
             ebp_value = ptr_24;
             eax_value = edx_value + eax_value * 8;
-            FT_WEATHER_OBJECT_UPDATE_I(FT_WEATHER_OBJECT_UPDATE_OWNER_BASE + edi_value + 4) = eax_value;
+            FT_WEATHER_OBJECT_UPDATE_I(((uint8_t *)FT_WEATHER_OBJECT_UPDATE_OWNER_BASE) + edi_value + 4) = eax_value;
             eax_value = FT_WEATHER_OBJECT_UPDATE_I(ebp_value) + temp_10;
-            FT_WEATHER_OBJECT_UPDATE_I(FT_WEATHER_OBJECT_UPDATE_OWNER_BASE + edi_value + 8) = eax_value;
-            FT_WEATHER_OBJECT_UPDATE_I(FT_WEATHER_OBJECT_UPDATE_OWNER_BASE + edi_value + 12) = ebx_value;
-            FT_WEATHER_OBJECT_UPDATE_I(FT_WEATHER_OBJECT_UPDATE_OWNER_BASE + edi_value + 16) = 0;
-            FT_WEATHER_OBJECT_UPDATE_I(FT_WEATHER_OBJECT_UPDATE_OWNER_BASE + edi_value + 20) = 0;
-            FT_WEATHER_OBJECT_UPDATE_I(FT_WEATHER_OBJECT_UPDATE_OWNER_BASE + edi_value + 24) = 0;
-            if (ft_scene_move_world_object((void *)(FT_WEATHER_OBJECT_UPDATE_OWNER_BASE + edi_value)) != 0) {
+            FT_WEATHER_OBJECT_UPDATE_I(((uint8_t *)FT_WEATHER_OBJECT_UPDATE_OWNER_BASE) + edi_value + 8) = eax_value;
+            FT_WEATHER_OBJECT_UPDATE_I(((uint8_t *)FT_WEATHER_OBJECT_UPDATE_OWNER_BASE) + edi_value + 12) = ebx_value;
+            FT_WEATHER_OBJECT_UPDATE_I(((uint8_t *)FT_WEATHER_OBJECT_UPDATE_OWNER_BASE) + edi_value + 16) = 0;
+            FT_WEATHER_OBJECT_UPDATE_I(((uint8_t *)FT_WEATHER_OBJECT_UPDATE_OWNER_BASE) + edi_value + 20) = 0;
+            FT_WEATHER_OBJECT_UPDATE_I(((uint8_t *)FT_WEATHER_OBJECT_UPDATE_OWNER_BASE) + edi_value + 24) = 0;
+            if (ft_scene_move_world_object((void *)(((uint8_t *)FT_WEATHER_OBJECT_UPDATE_OWNER_BASE) + edi_value)) != 0) {
                 ft_diag_debug_log("FEL VID LI_MOVEOBJECT WEATHER\n");
             }
             edi_value += 32;

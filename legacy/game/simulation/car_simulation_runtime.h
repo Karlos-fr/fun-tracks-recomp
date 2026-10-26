@@ -68,7 +68,7 @@ typedef struct FtSimTrackObjectEntry {
 typedef struct FtCarMeshAssetPartial { int32_t vertex_count_00; int32_t polygon_count_04; int32_t data_08[1]; } FtCarMeshAssetPartial;
 typedef struct FtCarMeshBufferPartial { int32_t vertex_count_00; int32_t polygon_count_04; int32_t data_08[(0x1f40-8)/4]; } FtCarMeshBufferPartial;
 #pragma pack(pop)
-extern FtAddress32 g_sim_level_object_transforms;
+extern FtAnimatedObjectTransform *g_sim_level_object_transforms;
 extern FtAddress32 g_sim_level_placements;
 extern int32_t g_app_selected_track_index;
 extern int32_t g_race_is_two_players;
@@ -107,7 +107,7 @@ extern int32_t g_sim_car_surface_effect_frames[36];
 #pragma pack(pop)
 
 extern FtAddress32 g_car_mesh_table[11];
-extern FtAddress32 g_car_world_object_base;
+extern FtAnimatedObjectTransform *g_car_world_object_base;
 extern uint32_t g_sim_car_mesh_buffers[22000];
 
 /* Typed relocation alias of g_car_state_base, owned by world_asset_loading.c.
@@ -671,7 +671,7 @@ extern FtAddress32 g_level_mesh_data;
 
 extern double sin(double value);
 
-extern FtAddress32 g_race_car_object_transforms;
+extern FtAnimatedObjectTransform *g_race_car_object_transforms;
 extern int32_t g_keyboard_cheat_toggle_flags[10];
 extern unsigned char g_sim_car_shadow_bounds[960];
 
@@ -706,11 +706,11 @@ extern int32_t g_race_is_single_view;
 extern int32_t g_race_view_height_scale;
 extern FtAddress32 g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
-extern FtAddress32 g_race_car_body_transforms;
+extern FtAnimatedObjectTransform *g_race_car_body_transforms;
 extern int32_t g_race_track_effect_emitter_count;
 extern int32_t g_race_car_arrow_bounds[14];
-extern FtAddress32 g_race_car_wheel_transforms;
-extern FtAddress32 g_ghost_object_transforms;
+extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
+extern FtAnimatedObjectTransform *g_ghost_object_transforms;
 extern double g_dynamic_world_object_distance_gate_value;
 
 extern uint8_t g_race_ghost_wheel_meshes[8328];

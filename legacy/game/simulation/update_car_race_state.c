@@ -1404,7 +1404,7 @@ bloc21_after_scan_nearby_cars:
         }
 
         if (ft_scene_initialize_spatial_object(
-                (void *)(g_car_world_object_base + car_index * 32),
+                (void *)(((uint8_t *)g_car_world_object_base) + car_index * 32),
                 (void *)g_car_mesh_table
                     [FT_CAR_STATE_MOTION_RACE_PARTICIPANT_AT_OFFSET(participant_offset)->vehicle_model],
                 1,

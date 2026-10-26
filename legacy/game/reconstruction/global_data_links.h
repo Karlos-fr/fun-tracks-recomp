@@ -12,6 +12,7 @@
 #define FT_GLOBAL_DATA_LINKS_H
 
 #include "base_types.h"
+#include "world/world.h"
 #include "renderer/sprite_descriptor.h"
 #include "audio/audio.h"
 
@@ -168,7 +169,7 @@ extern int32_t g_race_result_reveal_row;
 /** Étape de la session de course lue par la boucle de jeu (2, 3, 4 : course en cours). */
 extern int32_t g_race_session_stage;
 /** Propriétaires spatiaux des objets de la météo, alloués à la création du monde. */
-extern FtAddress32 g_sim_weather_spatial_owners;
+extern FtAnimatedObjectTransform *g_sim_weather_spatial_owners;
 /** Adresses des textures chargées : niveau, voitures, DIVSPR, LIGHT, SMOKE, DARKSMOK, BOOM,
  *  EXSMOKE puis fin ; les mots suivants sont recopiés dans l'état du monde. */
 extern FtAddress32 g_race_level_texture_addresses[50];
@@ -183,7 +184,7 @@ extern const int32_t *g_race_hud_configuration;
 /** Table des sections de piste (enregistrements de 12 octets), construite au chargement. */
 extern FtAddress32 g_race_track_section_table;
 /** Objets des noms de voiture (32 octets par participant). */
-extern FtAddress32 g_race_car_name_objects;
+extern FtAnimatedObjectTransform *g_race_car_name_objects;
 /** Largeur en octets de l'image du tableau de bord active (56, 112 ou 256). */
 extern int32_t g_race_panel_picture_pitch;
 /** Mode éditeur de la caméra en course (réglage de mise au point). */

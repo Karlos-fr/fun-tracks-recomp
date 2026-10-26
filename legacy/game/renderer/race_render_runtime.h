@@ -1,6 +1,7 @@
 #ifndef FUNTRACKS_RACE_RENDER_RUNTIME_H
 #define FUNTRACKS_RACE_RENDER_RUNTIME_H
 #include "base_types.h"
+#include "world/world.h"
 #include "renderer/world_scene.h"
 #include "application/race_presentation.h"
 #include "renderer/upload_level_palette_and_sync_render_state.h"
@@ -72,10 +73,10 @@ extern int32_t g_race_is_single_view;
 extern int32_t g_race_view_height_scale;
 extern FtAddress32 g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
-extern FtAddress32 g_race_car_body_transforms;
+extern FtAnimatedObjectTransform *g_race_car_body_transforms;
 extern int32_t g_race_track_effect_emitter_count;
 extern int32_t g_race_car_arrow_bounds[14];
-extern FtAddress32 g_race_car_wheel_transforms;
+extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
 extern int32_t g_race_view_width_scale;
 extern FtAddress32 g_race_participant_base;
 #include <stdlib.h>

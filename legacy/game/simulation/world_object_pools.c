@@ -43,7 +43,7 @@ void ft_sim_initialize_dynamic_world_object_pool(void)
     do {
         memset(object, 0, sizeof(int32_t));
         if (ft_scene_allocate_world_spatial_object(
-                FT_DYNAMIC_WORLD_OWNER_SLOTS + owner_offset,
+                ((uint8_t *)FT_DYNAMIC_WORLD_OWNER_SLOTS) + owner_offset,
                 bounds,
                 1,
                 0,
@@ -164,7 +164,7 @@ void ft_sim_initialize_world_weather_and_cameras(void)
                 do {
                     if (camera_index == 0) {
                         if (ft_scene_allocate_world_spatial_object(
-                                g_sim_weather_spatial_owners + owner_offset,
+                                ((uint8_t *)g_sim_weather_spatial_owners) + owner_offset,
                                 g_race_level_info,
                                 2, 200, zero, 1000, zero) == -1) {
                             ft_diag_debug_log("Error while creating the weather");
@@ -172,7 +172,7 @@ void ft_sim_initialize_world_weather_and_cameras(void)
                         }
                     } else if (camera_index == 1) {
                         if (ft_scene_allocate_world_spatial_object(
-                                g_sim_weather_spatial_owners + owner_offset,
+                                ((uint8_t *)g_sim_weather_spatial_owners) + owner_offset,
                                 g_sim_weather_secondary_bounds,
                                 2, 200, zero, 1000, zero) == -1) {
                             ft_diag_debug_log("Error while creating the weather");
@@ -183,16 +183,16 @@ void ft_sim_initialize_world_weather_and_cameras(void)
                         exit(1);
                     }
 
-                    ((FtWeatherSpatialOwner *)(uintptr_t)(g_sim_weather_spatial_owners + owner_offset))->position_x =
+                    ((FtWeatherSpatialOwner *)(uintptr_t)(((uint8_t *)g_sim_weather_spatial_owners) + owner_offset))->position_x =
                         (int32_t)*(double *)(uintptr_t)(g_car_state_base + 0);
-                    ((FtWeatherSpatialOwner *)(uintptr_t)(g_sim_weather_spatial_owners + owner_offset))->position_y =
+                    ((FtWeatherSpatialOwner *)(uintptr_t)(((uint8_t *)g_sim_weather_spatial_owners) + owner_offset))->position_y =
                         (int32_t)*(double *)(uintptr_t)(g_car_state_base + 8);
-                    ((FtWeatherSpatialOwner *)(uintptr_t)(g_sim_weather_spatial_owners + owner_offset))->position_z =
+                    ((FtWeatherSpatialOwner *)(uintptr_t)(((uint8_t *)g_sim_weather_spatial_owners) + owner_offset))->position_z =
                         (int32_t)*(double *)(uintptr_t)(g_car_state_base + 16);
-                    ((FtWeatherSpatialOwner *)(uintptr_t)(g_sim_weather_spatial_owners + owner_offset))->angle_x = zero;
-                    ((FtWeatherSpatialOwner *)(uintptr_t)(g_sim_weather_spatial_owners + owner_offset))->angle_y = zero;
-                    ((FtWeatherSpatialOwner *)(uintptr_t)(g_sim_weather_spatial_owners + owner_offset))->angle_z = zero;
-                    ft_scene_insert_world_spatial_object((FtWeatherSpatialOwner *)(uintptr_t)(g_sim_weather_spatial_owners + owner_offset));
+                    ((FtWeatherSpatialOwner *)(uintptr_t)(((uint8_t *)g_sim_weather_spatial_owners) + owner_offset))->angle_x = zero;
+                    ((FtWeatherSpatialOwner *)(uintptr_t)(((uint8_t *)g_sim_weather_spatial_owners) + owner_offset))->angle_y = zero;
+                    ((FtWeatherSpatialOwner *)(uintptr_t)(((uint8_t *)g_sim_weather_spatial_owners) + owner_offset))->angle_z = zero;
+                    ft_scene_insert_world_spatial_object((FtWeatherSpatialOwner *)(uintptr_t)(((uint8_t *)g_sim_weather_spatial_owners) + owner_offset));
                     owner_offset += 0x20;
                     --remaining;
                 } while (remaining != 0);

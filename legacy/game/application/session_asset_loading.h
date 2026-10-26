@@ -2,6 +2,7 @@
 #define FUNTRACKS_SESSION_ASSET_LOADING_H
 
 #include "reconstruction/global_data_links.h"
+#include "world/world.h"
 #include "renderer/lft_font.h"
 #include "application/fatal_error.h"
 #include "platform/memory_resource_management.h"
@@ -54,10 +55,10 @@ extern int32_t g_race_is_single_view;
 extern int32_t g_race_view_height_scale;
 extern FtAddress32 g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
-extern FtAddress32 g_race_car_body_transforms;
+extern FtAnimatedObjectTransform *g_race_car_body_transforms;
 extern int32_t g_race_track_effect_emitter_count;
 extern int32_t g_race_car_arrow_bounds[14];
-extern FtAddress32 g_race_car_wheel_transforms;
+extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
 extern char g_track_directory_prefix[64];
 
 typedef struct FtTextureLoadWorkspace {

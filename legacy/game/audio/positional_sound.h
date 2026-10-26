@@ -6,6 +6,7 @@
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
 #include <math.h>
+#include "world/world.h"
 #include "reconstruction/absolute_symbols.h"
 #include "audio/sound_runtime.h"
 #include "audio/audio.h"
@@ -27,10 +28,10 @@ extern int32_t g_race_is_single_view;
 extern int32_t g_race_view_height_scale;
 extern FtAddress32 g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
-extern FtAddress32 g_race_car_body_transforms;
+extern FtAnimatedObjectTransform *g_race_car_body_transforms;
 extern int32_t g_race_track_effect_emitter_count;
 extern int32_t g_race_car_arrow_bounds[14];
-extern FtAddress32 g_race_car_wheel_transforms;
+extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
 extern FtSimTrackCamera g_car_sound_track_references[21];
 extern unsigned char g_audio_sound_request[28];
 

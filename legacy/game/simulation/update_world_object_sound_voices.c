@@ -82,7 +82,7 @@ use_track_reference:
         object_id = *(int32_t *)((unsigned char *)(uintptr_t)FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_TABLE +
             object_table_offset);
         position = (FtWorldObjectSoundPosition *)(uintptr_t)
-            (FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_POSITION_BASE +
+            (((uint8_t *)FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_POSITION_BASE) +
                 object_id * FT_WORLD_OBJECT_SOUND_VOICES_ANIMATED_OBJECT_TRANSFORM_STRIDE);
         /* Each track-reference record occupies twenty bytes. */
         reference_byte_offset =
@@ -97,7 +97,7 @@ use_observed_car:
         object_id = *(int32_t *)((unsigned char *)(uintptr_t)FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_TABLE +
             object_table_offset);
         position = (FtWorldObjectSoundPosition *)(uintptr_t)
-            (FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_POSITION_BASE +
+            (((uint8_t *)FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_POSITION_BASE) +
                 object_id * FT_WORLD_OBJECT_SOUND_VOICES_ANIMATED_OBJECT_TRANSFORM_STRIDE);
         observed_index = FT_WORLD_OBJECT_SOUND_VOICES_OBSERVED_CAR_INDEX;
         car_base = FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_BASE + (((observed_index << 8) +
@@ -126,7 +126,7 @@ compute_attenuation:
             object_id = *(int32_t *)((unsigned char *)(uintptr_t)FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_TABLE +
                 object_table_offset);
             position = (FtWorldObjectSoundPosition *)(uintptr_t)
-                (FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_POSITION_BASE +
+                (((uint8_t *)FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_POSITION_BASE) +
                     object_id * FT_WORLD_OBJECT_SOUND_VOICES_ANIMATED_OBJECT_TRANSFORM_STRIDE);
             component_x = (int32_t)fabs((double)position->position_x -
                 FT_WORLD_OBJECT_SOUND_VOICES_DOUBLE_AT(FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_BASE + FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_STRIDE));

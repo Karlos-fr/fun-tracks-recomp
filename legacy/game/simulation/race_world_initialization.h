@@ -74,7 +74,7 @@ extern int32_t g_race_is_two_players;
 extern int32_t g_race_display_mode_code;
 extern int32_t g_race_render_configuration_index;
 extern int32_t g_sim_opponent_configuration_index;
-extern FtAddress32 g_sim_level_object_transforms;
+extern FtAnimatedObjectTransform *g_sim_level_object_transforms;
 extern int32_t g_sim_collision_object_count;
 extern int32_t g_sim_world_object_sound_count;
 extern int32_t g_sim_world_object_kind_count;
@@ -82,10 +82,10 @@ extern FtAddress32 g_level_mesh_data;
 extern int32_t g_app_selected_track_index;
 extern FtAddress32 g_sim_level_pos_entries;
 extern FtAddress32 g_car_state_base;
-extern FtAddress32 g_car_world_object_base;
+extern FtAnimatedObjectTransform *g_car_world_object_base;
 extern FtAddress32 g_race_participant_base;
 extern int32_t g_sim_active_car_count;
-extern FtAddress32 g_race_car_object_transforms;
+extern FtAnimatedObjectTransform *g_race_car_object_transforms;
 extern int32_t g_app_system_font_handles[8];
 extern int32_t g_race_network_mode;
 extern uint8_t *g_frame_buffer;
@@ -94,7 +94,7 @@ extern uint8_t *g_render_active_color_lookup_table;
 extern int32_t g_render_lft_font_slots[13093];
 extern int32_t g_race_is_mip_mapping_enabled;
 extern int32_t g_sim_lens_flare_count;
-extern FtAddress32 g_sim_lens_flare_objects;
+extern FtAnimatedObjectTransform *g_sim_lens_flare_objects;
 extern int32_t g_sim_unread_world_reset_word;
 extern unsigned char g_sim_car_special_bounds[];
 extern unsigned char g_sim_car_wheel_meshes[];
@@ -110,10 +110,10 @@ extern int32_t g_race_is_single_view;
 extern int32_t g_race_view_height_scale;
 extern FtAddress32 g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
-extern FtAddress32 g_race_car_body_transforms;
+extern FtAnimatedObjectTransform *g_race_car_body_transforms;
 extern int32_t g_race_track_effect_emitter_count;
 extern int32_t g_race_car_arrow_bounds[14];
-extern FtAddress32 g_race_car_wheel_transforms;
+extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
 extern char g_track_directory_prefix[];
 extern int sprintf(char *, const char *, ...);
 /** Disposition de la réserve des objets dynamiques (world_object_pools.c). */
@@ -125,7 +125,7 @@ enum FtSimDynamicWorldPoolLayout {
     FT_DYNAMIC_WORLD_BOUNDS_STORAGE_SIZE = 0x27100
 };
 extern unsigned char g_dynamic_world_object_bounds_storage[0x27100];
-extern FtAddress32 g_sim_dynamic_world_owner_slots;
+extern FtAnimatedObjectTransform *g_sim_dynamic_world_owner_slots;
 extern unsigned char g_dynamic_world_objects[20000];
 static __inline void ensure_dynamic_world_owner_slots(uint32_t allocation)
 {

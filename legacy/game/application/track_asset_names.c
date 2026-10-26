@@ -1,5 +1,6 @@
 /* Existing track-name storage; routine body belongs to race_loading.c. */
 #include "application/race_loading.h"
+#include "world/world.h"
 
 /** Nom du circuit (« CAPETHOR », « MOOSEJAW »...), base des fichiers LEVELS\<pays>\<nom>.PLC, .MSH, .TEX, .SRF et .TRI. */
 /* Origine : 0x00552F40 g_FtTrackRegionName+0x0. */
@@ -27,7 +28,7 @@ FtAddress32 g_race_track_segments;
 double g_race_results_panel_angle_rad;
 /** Transformations des caisses des voitures (32 octets par voiture). */
 /* Origine : 0x00552F70 g_FtTrackRegionName+0x30. */
-FtAddress32 g_race_car_body_transforms;
+FtAnimatedObjectTransform *g_race_car_body_transforms;
 /** Nombre d'objets de piste animés ou spéciaux (FtSimTrackObjectEntry) recensés au chargement. */
 /* Origine : 0x00552F78 g_FtTrackRegionName+0x38. */
 int32_t g_race_track_effect_emitter_count;
@@ -36,7 +37,7 @@ int32_t g_race_track_effect_emitter_count;
 int32_t g_race_car_arrow_bounds[14];
 /** Transformations des roues des voitures (quatre de 32 octets par voiture). */
 /* Origine : 0x00552FBC g_FtTrackRegionName+0x7c. */
-FtAddress32 g_race_car_wheel_transforms;
+FtAnimatedObjectTransform *g_race_car_wheel_transforms;
 /* Graphics mode chosen with the race keys (0 to 2). */
 /* Origine : 0x00552FC0 g_FtGraphicsModeSelection. */
 int32_t g_graphics_mode_selection;

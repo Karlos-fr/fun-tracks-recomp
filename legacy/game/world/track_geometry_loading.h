@@ -8,6 +8,7 @@
 #ifndef FUNTRACKS_TRACK_GEOMETRY_LOADING_H
 #define FUNTRACKS_TRACK_GEOMETRY_LOADING_H
 #include "base_types.h"
+#include "world/world.h"
 #include "reconstruction/global_data_links.h"
 
 /** Genre d'un élément des listes de nœuds (premier octet de l'élément). */
@@ -177,10 +178,10 @@ extern int32_t g_race_is_single_view;
 extern int32_t g_race_view_height_scale;
 extern FtAddress32 g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
-extern FtAddress32 g_race_car_body_transforms;
+extern FtAnimatedObjectTransform *g_race_car_body_transforms;
 extern int32_t g_race_track_effect_emitter_count;
 extern int32_t g_race_car_arrow_bounds[14];
-extern FtAddress32 g_race_car_wheel_transforms;
+extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
 extern char g_track_directory_prefix[64];
 extern FtTrackMeshScan g_track_mesh_scan;
 extern FtTrackTriangleScan g_track_triangle_scan;

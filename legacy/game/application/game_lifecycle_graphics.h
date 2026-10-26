@@ -1,6 +1,7 @@
 #ifndef FUNTRACKS_GAME_LIFECYCLE_GRAPHICS_H
 #define FUNTRACKS_GAME_LIFECYCLE_GRAPHICS_H
 #include "base_types.h"
+#include "world/world.h"
 #include "renderer/sprite_descriptor.h"
 #include "simulation/update_active_car_input_and_audio.h"
 #include "simulation/dynamic_world_simulation.h"
@@ -166,10 +167,10 @@ extern int32_t g_race_is_single_view;
 extern int32_t g_race_view_height_scale;
 extern FtAddress32 g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
-extern FtAddress32 g_race_car_body_transforms;
+extern FtAnimatedObjectTransform *g_race_car_body_transforms;
 extern int32_t g_race_track_effect_emitter_count;
 extern int32_t g_race_car_arrow_bounds[14];
-extern FtAddress32 g_race_car_wheel_transforms;
+extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
 
 /* Routines and data used by the lifecycle and graphics code. */
 extern int32_t ft_app_add_timed_message(const char *text, int32_t lifetime,

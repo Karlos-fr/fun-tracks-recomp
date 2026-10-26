@@ -2,6 +2,7 @@
 #define FUNTRACKS_RACE_LOADING_H
 
 #include "base_types.h"
+#include "world/world.h"
 #include "runtime/file_utility.h"
 #include "application/application_diagnostics.h"
 #include "application/race_participant.h"
@@ -19,7 +20,7 @@ int ft_app_load_level_data_bundle(void);
 /* Existing storage owners remain separate until their layouts are proven. */
 extern FtAddress32 g_car_state_base;
 extern FtAddress32 g_car_motion_base;
-extern FtAddress32 g_car_world_object_base;
+extern FtAnimatedObjectTransform *g_car_world_object_base;
 extern uint8_t *g_race_color_lookup_table;
 extern int32_t g_race_is_two_players;
 extern uint8_t *g_race_large_work_buffer;
@@ -54,10 +55,10 @@ extern int32_t g_race_is_single_view;
 extern int32_t g_race_view_height_scale;
 extern FtAddress32 g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
-extern FtAddress32 g_race_car_body_transforms;
+extern FtAnimatedObjectTransform *g_race_car_body_transforms;
 extern int32_t g_race_track_effect_emitter_count;
 extern int32_t g_race_car_arrow_bounds[14];
-extern FtAddress32 g_race_car_wheel_transforms;
+extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
 extern int32_t g_race_render_configuration_group;
 extern int32_t g_race_is_two_players;
 extern int32_t g_race_network_mode;
@@ -113,10 +114,10 @@ extern int32_t g_race_is_single_view;
 extern int32_t g_race_view_height_scale;
 extern FtAddress32 g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
-extern FtAddress32 g_race_car_body_transforms;
+extern FtAnimatedObjectTransform *g_race_car_body_transforms;
 extern int32_t g_race_track_effect_emitter_count;
 extern int32_t g_race_car_arrow_bounds[14];
-extern FtAddress32 g_race_car_wheel_transforms;
+extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
 extern int32_t g_app_selected_track_index;
 extern char g_track_level_name[12];
 extern char g_track_directory_prefix[64];

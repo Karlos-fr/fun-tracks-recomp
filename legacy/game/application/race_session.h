@@ -2,6 +2,7 @@
 #define FUNTRACKS_RACE_SESSION_H
 
 #include "base_types.h"
+#include "world/world.h"
 #include "renderer/sprite_descriptor.h"
 #include "simulation/track_collision_geometry.h"
 #include "simulation/emit_car_impact_sound_and_particles.h"
@@ -85,10 +86,10 @@ extern int32_t g_race_is_single_view;
 extern int32_t g_race_view_height_scale;
 extern FtAddress32 g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
-extern FtAddress32 g_race_car_body_transforms;
+extern FtAnimatedObjectTransform *g_race_car_body_transforms;
 extern int32_t g_race_track_effect_emitter_count;
 extern int32_t g_race_car_arrow_bounds[14];
-extern FtAddress32 g_race_car_wheel_transforms;
+extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
 extern FtAddress32 g_race_participant_base;
 extern FtAddress32 g_race_memory_arena;
 extern int32_t g_race_results_screen_step;
@@ -120,7 +121,7 @@ extern char g_track_directory_prefix[64];
 extern int sprintf(char *buffer, const char *format, ...);
 extern char g_track_level_name[12];
 extern int32_t g_ghost_playback_car_index;
-extern FtAddress32 g_ghost_object_transforms;
+extern FtAnimatedObjectTransform *g_ghost_object_transforms;
 extern FtAddress32 g_car_mesh_table[11];
 extern FtAddress32 g_ghost_wheel_mesh_table_anchor[44];
 extern unsigned char g_race_ghost_wheel_meshes[8328];

@@ -5,6 +5,7 @@
  */
 
 #include "base_types.h"
+#include "world/world.h"
 #include "application/update_and_render_main_menu.h"
 #include "application/process_main_menu_input_and_state.h"
 #include "renderer/sprite_descriptor.h"
@@ -223,7 +224,7 @@ int32_t g_game_unread_graphics_error_flag;
 /* Origine : 0x00552F20 g_FtCarObjectTransformRecordBaseByOffset552F20. */
 /** Transformations des objets voiture (32 octets par voiture : position, angles), allouées à la
  *  création du monde. */
-FtAddress32 g_race_car_object_transforms;
+FtAnimatedObjectTransform *g_race_car_object_transforms;
 
 /* Origine : 0x00553000 g_FtFrameWidth. */
 uint32_t g_frame_width;
@@ -439,7 +440,7 @@ const int32_t *g_race_hud_configuration;
 /* Origine : 0x00553784 g_FtObservedAbsoluteData_00553780. */
 FtAddress32 g_race_track_section_table;
 /* Origine : 0x00553788 g_FtObservedAbsoluteData_00553780. */
-FtAddress32 g_race_car_name_objects;
+FtAnimatedObjectTransform *g_race_car_name_objects;
 
 /* Mode 7 output flag (0, 1 or 2), set by the race frame and the car input. */
 /* Origine : 0x00527F70 g_FtMode7OutputFlag. */
@@ -621,7 +622,7 @@ FtAddress32 g_sim_collision_object_table;
 int32_t g_race_has_skid_marks;
 
 /* Origine : 0x00553030 g_FtObservedAbsoluteData_00553030. */
-FtAddress32 g_sim_weather_spatial_owners;
+FtAnimatedObjectTransform *g_sim_weather_spatial_owners;
 
 /* Origine : 0x00563BF8 g_FtObservedAbsoluteData_00563BF8. */
 int32_t g_race_panel_picture_pitch;

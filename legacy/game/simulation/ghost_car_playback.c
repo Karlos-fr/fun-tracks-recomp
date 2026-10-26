@@ -1,9 +1,10 @@
 /* Existing storage retained after phase-1 routine grouping.
  * Its original object layout and external DATA_EXACT remain separate proofs. */
 #include "simulation/car_simulation_runtime.h"
+#include "world/world.h"
 
 /* Origine : 0x00525E40 g_FtGhostObjectTransforms. */
-FtAddress32 g_ghost_object_transforms;
+FtAnimatedObjectTransform *g_ghost_object_transforms;
 /* Origine : 0x00552E60 g_FtGhostWheelMeshTableAnchor. */
 FtAddress32 g_ghost_wheel_mesh_table_anchor[44];
 /* Origine : 0x00563D30 g_FtGhostPlaybackCarIndex. */

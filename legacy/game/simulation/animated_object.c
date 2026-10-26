@@ -6,13 +6,14 @@
  * dynamic_world_simulation.c ; les adresses restent des entiers 32 bits jusqu'à l'étape 8.
  */
 #include "base_types.h"
+#include "world/world.h"
 
 /**
  * Transformations des objets du niveau (FtAnimatedObjectTransform, 32 octets), une par
  * placement de g_sim_level_placements, dans le même ordre ; allouées au chargement du niveau.
  */
 /* Origine : 0x0054F908 g_FtAnimatedObjectTransforms. */
-FtAddress32 g_sim_level_object_transforms;
+FtAnimatedObjectTransform *g_sim_level_object_transforms;
 
 /** Table de placement du niveau (FtSimPlacementTable), lue dans le fichier du circuit. */
 /* Origine : 0x0054F9CC g_FtAnimatedObjectCountPointer. */

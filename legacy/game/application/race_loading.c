@@ -7,6 +7,7 @@
  * Compiler profile: MSVC 4.2 /O2 /G5
  */
 #include "application/race_loading.h"
+#include "world/world.h"
 #include "renderer/world_scene.h"
 #include "renderer/sprite_descriptor.h"
 #include "world/world_geometry_pipeline.h"
@@ -384,10 +385,10 @@ extern int32_t g_race_is_single_view;
 extern int32_t g_race_view_height_scale;
 extern FtAddress32 g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
-extern FtAddress32 g_race_car_body_transforms;
+extern FtAnimatedObjectTransform *g_race_car_body_transforms;
 extern int32_t g_race_track_effect_emitter_count;
 extern int32_t g_race_car_arrow_bounds[14];
-extern FtAddress32 g_race_car_wheel_transforms;
+extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
 extern int32_t g_graphics_mode_selection;
 extern char g_track_directory_prefix[64];
 #define FT_TRACK_REGION_NAME g_track_region_name
@@ -468,7 +469,7 @@ int32_t g_race_cd_music_volume;
 
 extern FtAddress32 g_car_motion_base;
 
-extern FtAddress32 g_car_world_object_base;
+extern FtAnimatedObjectTransform *g_car_world_object_base;
 
 
 
@@ -502,10 +503,10 @@ extern int32_t g_race_is_single_view;
 extern int32_t g_race_view_height_scale;
 extern FtAddress32 g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
-extern FtAddress32 g_race_car_body_transforms;
+extern FtAnimatedObjectTransform *g_race_car_body_transforms;
 extern int32_t g_race_track_effect_emitter_count;
 extern int32_t g_race_car_arrow_bounds[14];
-extern FtAddress32 g_race_car_wheel_transforms;
+extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
 extern FtAddress32 g_race_memory_arena;
 extern unsigned char g_sim_saved_car_command_sets[176];
 extern int g_app_host_quit_notification_age;

@@ -117,16 +117,16 @@ void ft_sim_update_flying_parts_object(FtFlyingPartsMoveState *state,int32_t obj
     {
     uint32_t owner_offset;
     owner_offset=object_index*32;
-    (*(int32_t *)(g_sim_dynamic_world_owner_slots+owner_offset+4))=x/1024;
-    (*(int32_t *)(g_sim_dynamic_world_owner_slots+owner_offset+8))=y/1024;
-    (*(int32_t *)(g_sim_dynamic_world_owner_slots+owner_offset+12))=z/1024;
-    (*(int32_t *)(g_sim_dynamic_world_owner_slots+owner_offset+16))=ax/1024;
-    (*(int32_t *)(g_sim_dynamic_world_owner_slots+owner_offset+20))=ay/1024;
-    (*(int32_t *)(g_sim_dynamic_world_owner_slots+owner_offset+24))=az/1024;
-    if(((FtFlyingPartsOwner *)(void *)(g_sim_dynamic_world_owner_slots+owner_offset))->linked_1c==0) {
-        ft_scene_insert_world_spatial_object((void *)(g_sim_dynamic_world_owner_slots+owner_offset));
+    (*(int32_t *)(((uint8_t *)g_sim_dynamic_world_owner_slots)+owner_offset+4))=x/1024;
+    (*(int32_t *)(((uint8_t *)g_sim_dynamic_world_owner_slots)+owner_offset+8))=y/1024;
+    (*(int32_t *)(((uint8_t *)g_sim_dynamic_world_owner_slots)+owner_offset+12))=z/1024;
+    (*(int32_t *)(((uint8_t *)g_sim_dynamic_world_owner_slots)+owner_offset+16))=ax/1024;
+    (*(int32_t *)(((uint8_t *)g_sim_dynamic_world_owner_slots)+owner_offset+20))=ay/1024;
+    (*(int32_t *)(((uint8_t *)g_sim_dynamic_world_owner_slots)+owner_offset+24))=az/1024;
+    if(((FtFlyingPartsOwner *)(void *)(((uint8_t *)g_sim_dynamic_world_owner_slots)+owner_offset))->linked_1c==0) {
+        ft_scene_insert_world_spatial_object((void *)(((uint8_t *)g_sim_dynamic_world_owner_slots)+owner_offset));
     } else {
-        if(ft_scene_move_world_object((void *)(g_sim_dynamic_world_owner_slots+owner_offset))!=0) {
+        if(ft_scene_move_world_object((void *)(((uint8_t *)g_sim_dynamic_world_owner_slots)+owner_offset))!=0) {
             ft_diag_debug_log("FEL VID LI_MOVEOBJECT FLYING PARTS\n");
         }
     }
@@ -137,7 +137,7 @@ void ft_sim_update_flying_parts_object(FtFlyingPartsMoveState *state,int32_t obj
     vz=(int32_t)((double)vz*damping*0.0009765625);
     ++age;
     if(age>=lifetime) {
-        ft_scene_remove_world_spatial_object((void *)(g_sim_dynamic_world_owner_slots + owner_offset));
+        ft_scene_remove_world_spatial_object((void *)(((uint8_t *)g_sim_dynamic_world_owner_slots) + owner_offset));
         state->type_00=0;
     }
     }

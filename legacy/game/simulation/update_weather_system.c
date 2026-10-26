@@ -170,7 +170,7 @@ void ft_sim_update_animated_object(void)
     do {
         if ((*(int32_t *)(uintptr_t)(FT_ANIMATED_OBJECT_ANIMATION_SEQUENCE_TABLE +
                     sequence_map_offset) != -1) &&
-                (*(int32_t *)(uintptr_t)(FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS +
+                (*(int32_t *)(uintptr_t)(((uint8_t *)FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS) +
                     0x1c + transform_offset) == 1)) {
             sequence_index = *(int32_t *)(uintptr_t)
                 (FT_ANIMATED_OBJECT_ANIMATION_SEQUENCE_TABLE + sequence_map_offset) +
@@ -185,47 +185,47 @@ void ft_sim_update_animated_object(void)
             frame_address = frame_address + frame_address * 2;
             frame_address = (int32_t)(uintptr_t)sequence + 8 +
                 frame_address * 8;
-            field = (int32_t *)(uintptr_t)(FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS +
+            field = (int32_t *)(uintptr_t)(((uint8_t *)FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS) +
                 4 + transform_offset);
             *field = *field - *(int32_t *)(uintptr_t)frame_address;
-            field = (int32_t *)(uintptr_t)(FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS +
+            field = (int32_t *)(uintptr_t)(((uint8_t *)FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS) +
                 8 + transform_offset);
             *field = *field - *(int32_t *)(uintptr_t)(frame_address + 4);
-            field = (int32_t *)(uintptr_t)(FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS +
+            field = (int32_t *)(uintptr_t)(((uint8_t *)FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS) +
                 0x0c + transform_offset);
             *field = *field - *(int32_t *)(uintptr_t)(frame_address + 8);
-            *(int32_t *)(uintptr_t)(FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS +
+            *(int32_t *)(uintptr_t)(((uint8_t *)FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS) +
                 0x10 + transform_offset) =
                 *(int32_t *)(uintptr_t)(frame_address + 0x0c);
-            *(int32_t *)(uintptr_t)(FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS +
+            *(int32_t *)(uintptr_t)(((uint8_t *)FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS) +
                 0x14 + transform_offset) =
                 *(int32_t *)(uintptr_t)(frame_address + 0x10);
-            *(int32_t *)(uintptr_t)(FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS +
+            *(int32_t *)(uintptr_t)(((uint8_t *)FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS) +
                 0x18 + transform_offset) =
                 *(int32_t *)(uintptr_t)(frame_address + 0x14);
 
             frame_address = *(int32_t *)(uintptr_t)
-                (FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS + 0x10 + transform_offset);
+                (((uint8_t *)FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS) + 0x10 + transform_offset);
             if (frame_address >= 3600) {
-                *(int32_t *)(uintptr_t)(FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS +
+                *(int32_t *)(uintptr_t)(((uint8_t *)FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS) +
                     0x10 + transform_offset) = frame_address - 3600;
             }
             frame_address = *(int32_t *)(uintptr_t)
-                (FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS + 0x14 + transform_offset);
+                (((uint8_t *)FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS) + 0x14 + transform_offset);
             if (frame_address >= 3600) {
-                *(int32_t *)(uintptr_t)(FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS +
+                *(int32_t *)(uintptr_t)(((uint8_t *)FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS) +
                     0x14 + transform_offset) = frame_address - 3600;
             }
             frame_address = *(int32_t *)(uintptr_t)
-                (FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS + 0x18 + transform_offset);
+                (((uint8_t *)FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS) + 0x18 + transform_offset);
             if (frame_address >= 3600) {
-                *(int32_t *)(uintptr_t)(FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS +
+                *(int32_t *)(uintptr_t)(((uint8_t *)FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS) +
                     0x18 + transform_offset) = frame_address - 3600;
             }
 
             frame_address = ft_scene_move_world_object(
                 (FtAnimatedObjectTransform *)(uintptr_t)
-                    (FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS + transform_offset));
+                    (((uint8_t *)FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS) + transform_offset));
             if (frame_address != 0) {
                 ft_diag_debug_log("FEL VID LI_MOVEOBJECT ANIM OBJ\n");
             }

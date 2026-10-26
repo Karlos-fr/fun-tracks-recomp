@@ -91,7 +91,7 @@ extern int32_t g_sim_collision_object_count;
 extern int32_t g_sim_active_car_count;
 extern FtAddress32 g_car_state_base;
 extern FtAddress32 g_car_motion_base;
-extern FtAddress32 g_sim_level_object_transforms;
+extern FtAnimatedObjectTransform *g_sim_level_object_transforms;
 /* Deux quadrilatères (x, z) en flottants, comparés par ft_sim_update_collision_object : les quatre
  * coins de la voiture, puis le carré de 60 unités autour de l'objet. */
 extern float g_sim_collision_overlap_quads[16];
@@ -275,7 +275,7 @@ typedef struct FtSimSpriteMesh {
 
 
 extern unsigned char g_dynamic_world_object_bounds_storage[0x27100];
-extern FtAddress32 g_sim_dynamic_world_owner_slots;
+extern FtAnimatedObjectTransform *g_sim_dynamic_world_owner_slots;
 extern char g_track_region_name[12];
 extern int32_t g_race_end_fade_countdown;
 extern int32_t g_race_view_height;
@@ -284,11 +284,11 @@ extern int32_t g_race_is_single_view;
 extern int32_t g_race_view_height_scale;
 extern FtAddress32 g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
-extern FtAddress32 g_race_car_body_transforms;
+extern FtAnimatedObjectTransform *g_race_car_body_transforms;
 extern int32_t g_race_track_effect_emitter_count;
 extern int32_t g_race_car_arrow_bounds[14];
-extern FtAddress32 g_race_car_wheel_transforms;
-extern FtAddress32 g_ghost_object_transforms;
+extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
+extern FtAnimatedObjectTransform *g_ghost_object_transforms;
 extern int32_t g_race_view_width_scale;
 #define FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS ((FtSimSpriteMesh *)g_dynamic_world_object_bounds_storage)
 #define FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_DYNAMIC_WORLD_OWNER_BASE ((FtDynamicWorldOwnerSlotPartial *)g_sim_dynamic_world_owner_slots)
@@ -356,7 +356,7 @@ extern const double g_sim_transparent_sprite_one_over_1024;
 /* Native aliases preserve MSVC 4.2 reloads and address-register allocation.
  * Their existing declarations map to the same external storage. */
 #define FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_BASE \
-    ((FtTransparentSpriteObjectDynamicWorldOwnerSlotPartial *)(*(uint8_t * *)&g_sim_dynamic_world_owner_slots))
+    ((FtTransparentSpriteObjectDynamicWorldOwnerSlotPartial *)((uint8_t *)g_sim_dynamic_world_owner_slots))
 #define FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_WORLD_RENDER_WIDTH_SCALE \
     g_race_view_width_scale
 #define FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_WORLD_RENDER_HEIGHT_SCALE \
@@ -502,8 +502,8 @@ typedef struct FtSuperPlotBoundsRecordPartial {
 #define FT_SUPER_PLOT_OBJECT_UPDATE_SUPER_PLOT_MOVE_ERROR "FEL VID LI_MOVEOBJECT SUPER PLOT\n"
 
 /* update dynamic world object type3 views. */
-extern FtAddress32 g_car_world_object_base;
-extern FtAddress32 g_race_car_object_transforms;
+extern FtAnimatedObjectTransform *g_car_world_object_base;
+extern FtAnimatedObjectTransform *g_race_car_object_transforms;
 extern int32_t g_keyboard_cheat_toggle_flags[10];
 extern unsigned char g_app_flying_parts_smoke_frames[400];
 extern FtAddress32 g_sim_car_camera_base;
@@ -625,7 +625,7 @@ typedef struct FtLightningRuntimeRecordPartial {
 extern uint8_t *g_level_color_file_buffer;
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_RUNTIME_RECORD(index_) \
     ((FtLightningRuntimeRecordPartial *)(uintptr_t) \
-        (g_sim_dynamic_world_owner_slots + ((index_) << 5)))
+        (((uint8_t *)g_sim_dynamic_world_owner_slots) + ((index_) << 5)))
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND ((int32_t *)g_sim_dynamic_effect_request)
 #define FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COARSE_COORDINATE(coordinate_) ((coordinate_) / 1024)
 
