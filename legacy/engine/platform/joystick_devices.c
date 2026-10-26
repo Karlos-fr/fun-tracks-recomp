@@ -251,9 +251,6 @@ int32_t ft_platform_shutdown_joystick_input(void)
 }
 
 
-/** Chaîne de version en tête des données du module d'origine ; aucune routine ne la lit. */
-/* Origine : 0x004BA9E0 g_FtString004BA9E0. */
-char g_platform_joystick_version_string[] = "1.00.0";
 /* Origine : 0x004BA9E8 g_FtObservedAbsoluteData_004BA9E8. */
 FtJoystickDevices g_joystick_devices = {
     { { 0 }, { 0 } },

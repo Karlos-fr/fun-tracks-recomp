@@ -114,7 +114,6 @@ extern int sprintf(char *destination, const char *format, ...);
 #include <stdlib.h>
 extern char g_car_asset_directory_name[32];
 extern char g_app_car_model_names[11][9];
-extern char *g_app_test_ais_file_name;
 extern char g_app_general_asset_directory_name[32];
 extern unsigned char g_audio_sound_request[28];
 extern int32_t g_race_is_best_time_recorded[8]; /* 0x00553010 */

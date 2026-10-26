@@ -524,17 +524,6 @@ void ft_track_find_mesh_edge_center(void)
     }
 }
 
-/* Origine : 0x00415FE0 DrawDebugPixelNoOp. */
-void ft_track_draw_debug_pixel_no_op(
-    int32_t x,
-    int32_t y,
-    int8_t color)
-{
-    (void)x;
-    (void)y;
-    (void)color;
-}
-
 /* Origine : 0x00415FF0 FindNextValidTrackGridEntry. */
 /*
  * Cherche, à partir d'un segment (ramené dans 0..g_sim_track_segment_count-1) et en avançant
@@ -597,33 +586,6 @@ void ft_track_find_next_road_node(short entry_index, short side,
 #define FT_AI_ENVIRONMENT_LISTS \
     ((FtAiEnvironmentEntry **)(uintptr_t)g_track_segment_node_lists)
 
-/* Origine : 0x00416100 DumpAiEnvironmentLists. */
-/*
- * Écrit dans ailists.txt les listes de nœuds des premiers segments et le genre de chaque
- * élément. Paramètre : nombre de listes. Rien n'est écrit si le fichier ne s'ouvre pas.
- */
-void ft_track_dump_segment_node_lists(int32_t environment_count)
-{
-    FtFsFile *file;
-    FtAiEnvironmentEntry *entry_cursor;
-    FtAiEnvironmentEntry entry;
-    int32_t environment_index;
-
-    file = ft_fs_open_write(FT_AI_LISTS_DUMP_FILE_NAME);
-    if (file != NULL) {
-        for (environment_index = 0; environment_index < environment_count; ++environment_index) {
-            ft_fs_print(file, FT_AI_ENVIRONMENT_HEADER_FORMAT,
-                environment_index, FT_AI_ENVIRONMENT_LISTS[environment_index]);
-            entry_cursor = FT_AI_ENVIRONMENT_LISTS[environment_index];
-            while (*entry_cursor != 0) {
-                entry = *entry_cursor++;
-                ft_fs_print(file, FT_AI_LIST_ENTRY_FORMAT, entry, (int32_t)*entry);
-            }
-            ft_fs_print(file, FT_AI_LIST_NULL_TEXT);
-        }
-        ft_fs_close(file);
-    }
-}
 #undef FT_AI_LIST_NULL_TEXT
 #undef FT_AI_LIST_ENTRY_FORMAT
 #undef FT_AI_ENVIRONMENT_HEADER_FORMAT

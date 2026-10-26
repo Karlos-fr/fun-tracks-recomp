@@ -106,9 +106,6 @@ extern uint32_t g_sound_output_is_16_bit;
 #define FT_SOUND_MIXER_SCALE_ROW_COUNT g_sound_mixer_scale_row_count
 #define FT_SOUND_MIXER_AUXILIARY_ALLOCATION g_sound_mixer_auxiliary_allocation
 #define FT_SOUND_MIXER_WORKSPACE_ALLOCATION g_sound_mixer_workspace_allocation
-#define FT_SOUND_SYSTEM_STATE g_sound_system_state
-#define FT_SOUND_DISABLED g_sound_disabled
-#define FT_SOUND_VOICE_GENERATIONS g_sound_voice_generations
 #define FT_SCRATCH_SAMPLE_COUNT g_sound_mixer_scratch_sample_count
 #define FT_SCRATCH_BUFFER_A g_sound_mixer_scratch_buffer_a
 #define FT_SCRATCH_BUFFER_B g_sound_mixer_scratch_buffer_b
@@ -1414,7 +1411,3 @@ int32_t g_sound_mixer_scale_row_count;
  * keeps the name of its first word. */
 /* Origine : 0x005203F8 g_FtSoundMixerSampleScaleTable. */
 FtAudioMixerTable g_sound_mixer_sample_scale_table;
-
-/** Octets nuls jamais lus qui ferment les données du module d'origine. */
-/* Origine : 0x004BAD48 g_FtObservedAbsoluteData_004BAD48. */
-unsigned char g_sound_backend_trailing_zeros[16] = { 0 };

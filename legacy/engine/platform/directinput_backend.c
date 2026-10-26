@@ -94,22 +94,6 @@ int32_t ft_platform_release_direct_input(void)
     return 1;
 }
 
-/* Origine : 0x00455FD0 ShutdownDirectInput. */
-int32_t ft_platform_shutdown_direct_input(void)
-{
-    ft_platform_release_direct_input();
-    return 1;
-}
-
-/* Origine : 0x00455FE0 ReinitializeDirectInput. */
-int32_t ft_platform_reinitialize_direct_input(void)
-{
-    ft_platform_initialize_direct_input(
-        g_keyboard_repeat_delay_ms,
-        g_keyboard_repeat_interval_ms);
-    return 1;
-}
-
 /* Origine : 0x00456020 PollDirectInputEvents. */
 void ft_platform_poll_direct_input_events(void)
 {
@@ -170,26 +154,6 @@ void ft_platform_poll_direct_input_events(void)
 uint32_t ft_platform_get_keyboard_key_state(unsigned char key_code)
 {
     return g_keyboard_key_states[key_code];
-}
-
-/* Origine : 0x004561B0 ClearInputStateByteByIndex. */
-int32_t ft_platform_clear_input_state_byte_by_index(unsigned char state_index)
-{
-    if (g_direct_input_state_bytes[state_index] != 0) {
-        g_direct_input_state_bytes[state_index] = 0;
-        return 1;
-    }
-    return 0;
-}
-
-/* Origine : 0x004561D0 ClearInputRepeatStateByteByIndex. */
-int32_t ft_platform_clear_input_repeat_state_byte_by_index(unsigned char state_index)
-{
-    if (g_input_repeat_state_bytes[state_index] != 0) {
-        g_input_repeat_state_bytes[state_index] = 0;
-        return 1;
-    }
-    return 0;
 }
 
 /* Origine : 0x004561F0 DispatchKeyboardEventHook. */

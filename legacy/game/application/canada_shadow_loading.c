@@ -12,9 +12,6 @@ enum FtCanadaShadowSize {
 extern char g_app_canada_shadow_file_name[25];
 extern uint8_t *g_app_canada_shadow_workspace_allocation;
 
-#define FT_CANADA_SHADOW_FILE_NAME g_app_canada_shadow_file_name
-#define FT_CANADA_SHADOW_WORKSPACE_ALLOCATION \
-    g_app_canada_shadow_workspace_allocation
 
 /* Origine : 0x004BE804 g_FtCanadaShadowWorkspaceAllocation. */
 uint8_t *g_app_canada_shadow_workspace_allocation;

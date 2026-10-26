@@ -24,7 +24,6 @@ extern int32_t g_graphics_mode_selection;
 
 #define FT_FRAME_LONG(p,o) (*(int32_t *)(void *)((unsigned char *)(p)+(o)))
 #define FT_FRAME_DOUBLE(p,o) (*(double *)(void *)((unsigned char *)(p)+(o)))
-#define FT_FRAME_FLOAT(p,o) (*(float *)(void *)((unsigned char *)(p)+(o)))
 #define FT_FRAME_PTR(a) ((unsigned char *)(uintptr_t)(a))
 #define FT_FRAME_CARS FT_FRAME_PTR(g_car_state_base)
 #define FT_FRAME_CAR(i) (FT_FRAME_CARS+(i)*18508)
@@ -56,11 +55,6 @@ extern int32_t g_graphics_mode_selection;
 #define FT_FRAME_CAMERA(i) (g_car_sound_track_references[i])
 #define FT_FRAME_FILL_COLOUR (*(uint8_t *)&g_race_track_fill_colours[FT_FRAME_TRACK])
 
-
-/* race participant region mirror. */
-#define FT_MIRROR_RACE_PARTICIPANT_AT(offset) \
-    (*(FtRaceParticipant *)(uintptr_t)( \
-        ((uint8_t *)g_race_participant_base) + (offset)))
 
 #undef HVAL
 #undef g_frame_width
@@ -364,8 +358,6 @@ extern char g_app_gold_statue_requirement_line1[6][2][35];
 /* Origine : 0x0054F9D8 g_FtObservedAbsoluteData_0054F9D8. */
 int32_t g_race_editor_saved_camera_position[3];
 
-/* Origine : 0x0055303C g_FtObservedAbsoluteData_0055303C. */
-int32_t g_race_unused_before_result_scores;
 /* Origine : 0x00553040 g_FtObservedAbsoluteData_0055303C. */
 int32_t g_race_result_scores[9];
 
@@ -863,61 +855,6 @@ int32_t ft_app_update_observed_car_selection(void)
     g_app_observed_car_switch_delay = 0;
     return best_order;
 }
-
-/* Origine : 0x00438220 MirrorRaceParticipantFramebufferRegion. */
-/* Mirror the participant's framebuffer region horizontally.
- * Parameters: participant_index selects a 76-byte render-region record.
- * Returns: nothing. Right and bottom bounds are exclusive.
- */
-void ft_app_mirror_race_participant_framebuffer_region(int32_t participant_index)
-{
-    int32_t participant_offset;
-    int32_t row;
-    int32_t bottom;
-
-    participant_offset =
-        participant_index * (int32_t)sizeof(FtRaceParticipant);
-    row = FT_MIRROR_RACE_PARTICIPANT_AT(participant_offset).view_top;
-    bottom = FT_MIRROR_RACE_PARTICIPANT_AT(participant_offset).view_bottom;
-    while (row < bottom) {
-        int32_t offset;
-        int32_t left;
-        int32_t right;
-        int32_t half_width;
-
-        offset = 0;
-        right = FT_MIRROR_RACE_PARTICIPANT_AT(participant_offset).view_right;
-        left = FT_MIRROR_RACE_PARTICIPANT_AT(participant_offset).view_left;
-        half_width = (right - left) / 2;
-        while (offset < half_width) {
-            /* Integer temporary preserves the original zero extension. */
-            int32_t saved_pixel;
-            unsigned char *pixel;
-
-            left = FT_MIRROR_RACE_PARTICIPANT_AT(participant_offset).view_left + offset;
-            right = FT_MIRROR_RACE_PARTICIPANT_AT(participant_offset).view_right - offset;
-            /* Keep the byte-pointer addition here: casting the whole sum
-             * exchanges two ADD operands under MSVC 4.2. The existing frame
-             * aliases preserve its global-load order (same storage). */
-            pixel = g_frame_buffer + left + row * (*(int32_t *)(unsigned char *)&g_frame_width);
-            saved_pixel = *pixel;
-            *pixel = *(unsigned char *)(right + g_frame_buffer + row * (*(int32_t *)(unsigned char *)&g_frame_width) - 1);
-            *(unsigned char *)(
-                g_frame_buffer + row * (*(int32_t *)(unsigned char *)&g_frame_width) +
-                FT_MIRROR_RACE_PARTICIPANT_AT(participant_offset).view_right -
-                offset - 1) = saved_pixel;
-            ++offset;
-            right = FT_MIRROR_RACE_PARTICIPANT_AT(participant_offset).view_right;
-            left = FT_MIRROR_RACE_PARTICIPANT_AT(participant_offset).view_left;
-            half_width = (right - left) / 2;
-        }
-        ++row;
-        bottom = FT_MIRROR_RACE_PARTICIPANT_AT(participant_offset).view_bottom;
-    }
-}
-
-/* framebuffer warp blend. */
-#define FT_WARP_HVAL (((FtHeightBox *)&g_frame_height)->value)
 
 
 /* Keep the isolated pointer/height-box declarations for the proven O2 profile.

@@ -12,55 +12,6 @@
 /* Origine : 0x004CD8A8 g_FtRgbTripletWorkspace004CD8A8. */
 uint8_t g_gfx_blended_palette[768];
 
-/* Origine : 0x00445F40 SubmitSoftwareRenderCommand11. */
-/* Submit command 11 with four coordinates shifted by eight bits.
- * Parameters: x0/y0/x1/y1 are coordinates; value is the command payload.
- * Returns: nothing. */
-void ft_gfx_submit_software_render_command11(
-    int32_t x0,
-    int32_t y0,
-    int32_t x1,
-    int32_t y1,
-    uint32_t value)
-{
-    *(FtAddress32 *)(uintptr_t)g_world_record_pool_base =
-        g_render_command_write_cursor;
-    g_world_record_pool_base[1] = 0;
-
-    *(uint32_t *)(uintptr_t)g_render_command_write_cursor = 11;
-    *(int32_t *)(uintptr_t)(g_render_command_write_cursor + 4) = x0 << 8;
-    *(int32_t *)(uintptr_t)(g_render_command_write_cursor + 8) = y0 << 8;
-    *(int32_t *)(uintptr_t)(g_render_command_write_cursor + 16) = x1 << 8;
-    *(int32_t *)(uintptr_t)(g_render_command_write_cursor + 20) = y1 << 8;
-    *(uint32_t *)(uintptr_t)(g_render_command_write_cursor + 28) = value;
-    *(uint32_t *)(uintptr_t)(g_render_command_write_cursor + 36) = 0;
-
-    ft_app_process_software_render_command_stream(&g_software_render_parameters);
-}
-
-/* Origine : 0x00445FD0 SubmitSoftwareRenderCommand1. */
-/* Submit command 1 with two coordinates shifted by eight bits.
- * Parameters: x/y are coordinates; value is the command payload.
- * Returns: nothing. */
-void ft_gfx_submit_software_render_command1(
-    int32_t x,
-    int32_t y,
-    uint32_t value)
-{
-    *(FtAddress32 *)(uintptr_t)g_world_record_pool_base =
-        g_render_command_write_cursor;
-    g_world_record_pool_base[1] = 0;
-
-    *(uint32_t *)(uintptr_t)g_render_command_write_cursor = 1;
-    *(int32_t *)(uintptr_t)(g_render_command_write_cursor + 4) = x << 8;
-    *(int32_t *)(uintptr_t)(g_render_command_write_cursor + 8) = y << 8;
-    *(uint32_t *)(uintptr_t)(g_render_command_write_cursor + 12) = 0;
-    *(uint32_t *)(uintptr_t)(g_render_command_write_cursor + 16) = value;
-    *(uint32_t *)(uintptr_t)(g_render_command_write_cursor + 20) = 0;
-
-    ft_app_process_software_render_command_stream(&g_software_render_parameters);
-}
-
 /* Origine : 0x00446040 BlendRgbPaletteTowardColor. */
 /* Blend RGB palette bytes toward a color, except masked entries.
  * Parameters: source_arg contains 768 bytes; red/green/blue are target channels;

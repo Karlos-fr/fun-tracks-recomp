@@ -144,13 +144,8 @@ typedef struct FtSurfaceDirection {
 int32_t ft_track_load_opponent_track_data(void);
 int32_t ft_track_release_opponent_track_data(void);
 void ft_track_find_mesh_edge_center(void);
-void ft_track_draw_debug_pixel_no_op(
-    int32_t x,
-    int32_t y,
-    int8_t color);
 void ft_track_find_next_road_node(short entry_index, short side,
     short step);
-void ft_track_dump_segment_node_lists(int32_t environment_count);
 int32_t ft_track_build_track_surface_geometry(void);
 
 extern int32_t g_sim_active_car_count;

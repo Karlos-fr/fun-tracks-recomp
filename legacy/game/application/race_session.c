@@ -565,10 +565,6 @@ void ft_app_release_renderer_session_resources(void)
 /* Defined by game_lifecycle_graphics.c (0x00494A50). */
 extern char g_app_car_model_names[11][9];
 
-/* Not referenced by the code; kept next to the car names. */
-/* Defined by game_lifecycle_graphics.c (0x00494AB4). */
-extern char *g_app_test_ais_file_name;
-
 
 
 /* Origine : 0x0049916C ft_app_shutdown_game_core. */

@@ -21,10 +21,6 @@
 #define FT_WORLD_GEOMETRY_ROW_CELL_COUNT (g_world_geometry_collection_state.column_count)
 #define FT_WORLD_GEOMETRY_CELL_TABLE ((FtSpatialCell *)g_world_geometry_collection_state.grid_allocation)
 
-/* Bizarrerie d'origine : huit octets nuls qu'aucune routine ne lit. Ils suivent les 4 octets de
- * .data de world_geometry_pipeline (0x0049379C), alignés sur 8, et ouvrent le .data de ce fichier. */
-/* Origine : 0x004937A0 g_FtObservedAbsoluteData_004937A0. */
-unsigned char g_sim_collision_unread_bytes[8] = { 0 };
 /* Candidate scratch of 0x00412F00 (.bss). The program references only
  * 0x005C2F40 and 0x005C2F48 before the next referenced address 0x005C30D0,
  * so the extent is at most 0x190 bytes: 50 candidates. */

@@ -5,8 +5,6 @@ typedef struct FtChunkHeader {
     int32_t size;
 } FtChunkHeader;
 
-#define FT_MAX_DOUBLED_CHUNK_SIZE g_app_max_doubled_chunk_size
-
 
 
 /* Origine : 0x004C4C54 g_FtMaxDoubledChunkSizeByOffset4C4C54. */

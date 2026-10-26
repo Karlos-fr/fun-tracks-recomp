@@ -32,8 +32,6 @@ int32_t ft_audio_initialize_sound_system(
 int32_t ft_audio_process_sound_queue(void);
 int32_t ft_audio_shutdown_sound_system(void);
 int32_t ft_audio_clear_sound_output_buffer_forwarder(void);
-int32_t ft_audio_suspend_sound_system(void);
-int32_t ft_audio_resume_sound_system(void);
 int32_t ft_audio_initialize_default_sound_request(FtAudioSoundRequest *request);
 int32_t ft_audio_start_sound_voice(const FtAudioSoundRequest *request);
 FtAudioVoice *ft_audio_resolve_sound_voice_handle(int32_t handle);

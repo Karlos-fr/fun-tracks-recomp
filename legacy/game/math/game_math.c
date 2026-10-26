@@ -107,33 +107,6 @@ double ft_math_classify_sign(double value)
     return -2.0;
 }
 
-/* Origine : 0x00446350 GetIntegerSign. */
-int32_t ft_math_get_long_sign(int32_t value)
-{
-    if (value > 0) {
-        return 1;
-    }
-    if (value == 0) {
-        return 0;
-    }
-    /* Toujours -1 ici ; forme d'origine. */
-    return (value < 0) - 2;
-}
-
-/* Origine : 0x00446400 WrapAngleDegrees. */
-double ft_math_wrap_degrees(double angle)
-{
-    if (angle < 0.0) {
-        do {
-            angle += 360.0;
-        } while (angle < 0.0);
-    }
-    while (angle >= 360.0) {
-        angle -= 360.0;
-    }
-    return angle;
-}
-
 /* Origine : 0x00446460 WrapAngleRadians. */
 double ft_math_wrap_radians(double angle)
 {

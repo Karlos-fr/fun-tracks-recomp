@@ -90,52 +90,6 @@ FtSoftwareRendererResourceHandle *ft_render_manage_software_renderer_resource_ha
     return handle;
 }
 
-/* Origine : 0x0045CA30 ManageSoftwareRendererResourceDescriptor. */
-int ft_render_manage_software_renderer_resource_descriptor(
-    const void *descriptor,
-    int index)
-{
-    return ft_render_manage_renderer_resource_descriptor(descriptor, index);
-}
-
-/* Origine : 0x0045CA50 CopySoftwareRendererResourceDescriptorDeep. */
-int32_t ft_render_copy_software_renderer_resource_descriptor_deep(
-    void *destination,
-    int32_t index)
-{
-    ft_render_copy_renderer_resource_descriptor_deep_by_index(destination, index);
-    return 1;
-}
-
-/* Origine : 0x0045CA70 ReleaseSoftwareRendererResourceDescriptorCopy. */
-int32_t ft_render_release_software_renderer_resource_descriptor_copy(void *descriptor)
-{
-    ft_render_release_copied_renderer_resource_descriptor_allocations(descriptor);
-    return 1;
-}
-
-/* Origine : 0x0045CA90 CopySoftwareRendererResourceDescriptor. */
-int32_t ft_render_copy_software_renderer_resource_descriptor(
-    uint32_t *destination,
-    int32_t index)
-{
-    ft_render_copy_renderer_resource_descriptor_by_index(destination, index);
-    return 1;
-}
-
-/* Origine : 0x0045CAB0 RendererResourceCallbackByOffset45CAB0. */
-/*
- * Forwards one renderer resource value to the implementation callback.
- *
- * Parameters:
- *   value: renderer resource value forwarded unchanged.
- * Returns: the value returned by the implementation callback.
- */
-int ft_render_forward_resource_callback(unsigned int value)
-{
-    return ft_render_resource_callback_returns_zero(value);
-}
-
 /* Owned storage retained from the integrated routine sources.
  * This functional ownership does not establish the original object boundary. */
 /* Origine : 0x0051A9D8 g_FtRendererScratchBufferByOffset51A9D8. */

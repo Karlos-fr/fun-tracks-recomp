@@ -14,9 +14,6 @@
 #include <stddef.h>
 #include "base_types.h"
 
-/** Nombre de sondes de sol autour d'une voiture (une par coin de la caisse). */
-#define FT_SIM_CAR_PROBE_COUNT 4
-
 #pragma pack(push, 4)
 
 /**
@@ -92,7 +89,7 @@ typedef struct FtGhostCarFrame {
 #pragma pack(pop)
 
 /** Taille d'un enregistrement de voiture (FtSimCar) dans l'original. */
-enum { FT_CAR_STATE_STRIDE = 0x484C };
+enum FtSimCarLayout { FT_CAR_STATE_STRIDE = 0x484C };
 
 /** Une voiture de la course : enregistrement d'origine de 0x484C octets. */
 typedef struct FtSimCar {

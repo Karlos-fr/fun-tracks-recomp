@@ -52,36 +52,6 @@ int32_t ft_gfx_present_frame_impl(void)
     return ft_render_flip_graphics_surface(FT_SOFTWARE_SURFACE_STATE);
 }
 
-/* Origine : 0x004465B0 ClampRgbPaletteDifference. */
-/* Limit each of 768 RGB bytes to threshold steps from source_a toward source_b.
- * Parameters: source palettes and destination contain 768 bytes; threshold is
- * the signed maximum difference tested by the original. Returns: nothing.
- */
-void __cdecl ft_gfx_clamp_rgb_palette_difference(
-    const unsigned char *source_a, const unsigned char *source_b,
-    unsigned char *destination, int32_t threshold)
-{
-    int32_t i;
-    unsigned char a;
-    /* The union preserves the proven four-byte stack slot for this byte. */
-    union BLocal { unsigned char b; int32_t align; } bslot;
-    int32_t ai;
-    i = 0;
-    do {
-        a = source_a[i];
-        ai = (int32_t)a;
-        bslot.b = source_b[i];
-        if (abs(ai - (int32_t)bslot.b) <= threshold) {
-            destination[i] = bslot.b;
-        } else if ((int32_t)bslot.b - ai < 0) {
-            destination[i] = (unsigned char)(a - threshold);
-        } else {
-            destination[i] = (unsigned char)(a + threshold);
-        }
-        ++i;
-    } while (i < 768);
-}
-
 /* Origine : 0x00446620 BlendRgbPaletteBytes. */
 /* Interpolate 768 RGB bytes; factor >= 256 copies source_b.
  * Parameters: both sources and destination contain 768 bytes; factor uses

@@ -6,10 +6,6 @@
  */
 #include "simulation/update_dynamic_world_object_type10.h"
 
-/* Segments de la piste (tableau pointé par le mot +0x20 de g_track_region_name), relu à chaque
- * accès comme dans l'original. */
-#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_TRACK_SEGMENTS     ((FtSimTrackSegment *)(uintptr_t)g_race_track_segments)
-
 /* Origine : 0x00432040 UpdateDynamicWorldObjectType10. */
 /*
  * Updates a type 10 dynamic world object and restores the car after its initial motion.

@@ -8,9 +8,6 @@
 #include <stddef.h>
 #include "base_types.h"
 
-/** Volume maximal d'une voix ou d'une demande (1.0 en virgule fixe 16.16). */
-#define FT_AUDIO_FULL_VOLUME 65536
-
 /** Réglages passés à ft_audio_initialize_sound_system (0x004578D0) : 12 octets. */
 typedef struct FtAudioSystemConfig {
     uint32_t output_lead_frame_count; /**< +0x00, avance de l'écriture sur la lecture du tampon

@@ -48,46 +48,12 @@ typedef struct FtWorldGeometryRecordPartial {
     FtAddress32 owner_14;
 } FtWorldGeometryRecordPartial;
 
-typedef struct FtWorldGeometryVertex {
-    int32_t x;
-    int32_t height;  /* Hauteur, ignorée par la projection plane. */
-    int32_t y;       /* Deuxième coordonnée du plan (la profondeur). */
-} FtWorldGeometryVertex;
-
-typedef struct FtWorldGeometryFace {
-    int32_t surface_word;  /* Mot haut : code de surface de la face. */
-    int32_t first_vertex;
-    int32_t middle_vertex;
-    int32_t last_vertex;
-    uint8_t rest[0x1c];
-} FtWorldGeometryFace;
-
 
 extern uint8_t *g_track_loaded_srf_buffer;
 extern FtWorldGeometryState g_world_geometry_collection_state;
 
 
-int32_t ft_track_compute_signed_q16_ratio(int32_t numerator, int32_t denominator);
 int32_t ft_track_load_srf_level_data(const char *file_name, int32_t pointer_bias);
 void ft_track_release_loaded_srf_buffer(void);
-int32_t ft_track_build_world_geometry_submission_lists(
-    FtAddress32 *spatial_objects,
-    int32_t view_height,
-    int32_t view_width,
-    int32_t span,
-    int32_t cell_width,
-    int32_t cell_height);
-int32_t ft_track_serialize_world_geometry_to_file(const char *file_name, FtAddress32 owner_base);
-void ft_track_collect_visible_world_geometry_records(
-    FtWorldGeometryCellSubmission *output,
-    int32_t min_x,
-    int32_t scan_y);
-void ft_track_collect_world_spatial_object_geometry_recursive(FtSpatialObject *object);
-void ft_track_collect_world_spatial_object_geometry(
-    int32_t *owner,
-    int32_t coord_0c,
-    int32_t coord_10,
-    int32_t coord_14,
-    FtSpatialObject *object);
 
 #endif /* FUNTRACKS_WORLD_GEOMETRY_PIPELINE_H */

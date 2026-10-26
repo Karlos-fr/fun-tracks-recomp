@@ -11,8 +11,6 @@
 #define FT_TIME_RACE_TIME_TEXT_BUFFER g_race_time_text_buffer
 
 
-#define FT_TIME_RACE_RESULT_TIME_TEXT_BUFFER g_race_result_time_text_buffer
-
 
 static __inline double scale_race_time_to_minutes(double elapsed_seconds)
 {
@@ -29,25 +27,13 @@ static __inline double scale_race_time_to_minutes(double elapsed_seconds)
 
 
 
-#define FT_VIEW_PARTICIPANT_STRIDE 76
 #define FT_VIEW_CAR_AUXILIARY_STRIDE 200
 #define FT_VIEW_CAR_STATE_STRIDE 0x484c
 #define FT_VIEW_CAR_MOTION_STRIDE 464
 
-#define FT_VIEW_RACE_PARTICIPANT(index_) \
-    ((FtRaceParticipant *)(void *)(((uint8_t *)g_race_participant_base) + \
-        (int32_t)(index_) * FT_VIEW_PARTICIPANT_STRIDE))
-#define FT_VIEW_CAR_AUXILIARY(index_) \
-    ((FtRaceCarShakeView *)(void *)(((uint8_t *)g_sim_car_camera_base) + \
-        (int32_t)(index_) * FT_VIEW_CAR_AUXILIARY_STRIDE))
-#define FT_VIEW_CAR_STATE(index_) \
-    ((FtRaceCarGaugeView *)(void *)(((uint8_t *)g_car_state_base) + \
-        (int32_t)(index_) * FT_VIEW_CAR_STATE_STRIDE))
 #define FT_VIEW_CAR_MOTION(index_) \
     ((FtRaceCarSpeedView *)(void *)(((uint8_t *)g_car_motion_base) + \
         (int32_t)(index_) * FT_VIEW_CAR_MOTION_STRIDE))
-#define FT_VIEW_ACTIVE_RACE_RENDER_CONFIGURATION \
-    ((FtRaceSpeedGaugeLayout *)(void *)g_sim_active_race_render_configuration)
 #define FT_VIEW_RENDER_WORLD_STATE (&g_software_render_parameters)
 #define FT_VIEW_RENDER_COMMAND_PAYLOAD \
     ((FtRaceNeedleCommand *)(void *)g_render_command_write_cursor)

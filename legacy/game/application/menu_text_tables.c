@@ -55,10 +55,6 @@ const char *g_menu_intro_video_files[6] = {
 /* Origine : 0x0047DC60 g_FtObservedAbsoluteData_0047DC60. */
 int32_t g_menu_is_first_frontend_entry = 1;
 
-/* Four zero bytes referenced by no code; the object's layout holds them. */
-/* Origine : 0x0047DC64 g_FtObservedAbsoluteData_0047DC64. */
-int32_t g_menu_unused_word_a = 0;
-
 /* Origine : 0x0047DC68 g_FtObservedByteLookup_0047DC68. */
 uint8_t g_menu_default_key_commands[256] = {
     0, 250, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 250, 0,
@@ -128,10 +124,6 @@ FtMenuTransitionCallback g_menu_default_transition_callbacks[5] = {
     ft_sys_delete_bundled_ghost_files_on_code6
 };
 
-/* Four zero bytes referenced by no code; the object's layout holds them. */
-/* Origine : 0x0047DF7C g_FtObservedAbsoluteData_0047DF7C. */
-int32_t g_menu_unused_word_b = 0;
-
 /* Cheat codes, read by ft_app_process_keyboard_cheat_codes (0x00409ED0). */
 /* Origine : 0x0047DF80 g_FtKeyboardCheatCodeTable. */
 const char *g_keyboard_cheat_code_table[7] = {
@@ -143,10 +135,6 @@ const char *g_keyboard_cheat_code_table[7] = {
     "SVINPOLE",
     "STRINGS"
 };
-
-/* Four zero bytes referenced by no code; the object's layout holds them. */
-/* Origine : 0x0047DF9C g_FtObservedAbsoluteData_0047DF9C. */
-int32_t g_menu_unused_word_c = 0;
 
 /* Track display names. */
 /* Origine : 0x0047DFA0 g_FtObservedDataBlock_00404A40_0047DFA0. */

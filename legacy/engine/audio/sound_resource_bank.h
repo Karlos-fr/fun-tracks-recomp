@@ -4,7 +4,6 @@
 #include "base_types.h"
 
 #define FT_SOUND_BANK_COUNT 8
-#define FT_SOUND_RESOURCE_COUNT 128
 #define FT_SOUND_RESOURCE_BLOCK_COUNT 128
 #define FT_FIND_ATTRIBUTE_DIRECTORY 0x10
 /* Sons d'un bloc (allocation de 64 octets en 32 bits). */
@@ -131,15 +130,6 @@ typedef struct FtWaveSamplerChunkPrefix {
     uint32_t loop_play_count;
     unsigned char remaining_prefix[24];
 } FtWaveSamplerChunkPrefix;
-
-typedef struct FtMsvcFindData32 {
-    uint32_t attributes_00;
-    int32_t creation_time_04;
-    int32_t access_time_08;
-    int32_t write_time_0c;
-    uint32_t size_10;
-    char name_14[260];
-} FtMsvcFindData32;
 
 typedef struct FtWaveFormatChunk {
     FtWaveChunkHeader header;

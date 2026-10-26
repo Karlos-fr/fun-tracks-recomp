@@ -103,28 +103,6 @@ int32_t ft_audio_clear_sound_output_buffer_forwarder(void)
     return ft_audio_clear_sound_output_buffer();
 }
 
-/* Origine : 0x00457A50 SuspendSoundSystem. */
-int32_t ft_audio_suspend_sound_system(void)
-{
-    if (g_sound_disabled == 0 && g_sound_system_state == 1) {
-        (void)ft_audio_shutdown_sound_output();
-        g_sound_system_state = 0;
-    }
-
-    return 1;
-}
-
-/* Origine : 0x00457A80 ResumeSoundSystem. */
-int32_t ft_audio_resume_sound_system(void)
-{
-    if (g_sound_disabled == 0 && g_sound_system_state == 0) {
-        (void)ft_audio_initialize_sound_output();
-        g_sound_system_state = 1;
-    }
-
-    return 1;
-}
-
 /* Origine : 0x00457AB0 InitializeDefaultSoundRequest. */
 int32_t ft_audio_initialize_default_sound_request(FtAudioSoundRequest *request)
 {
@@ -227,11 +205,6 @@ int32_t ft_audio_set_sound_output_level(int32_t level)
     return result;
 }
 
-/* Owned storage retained from the integrated routine sources.
- * This functional ownership does not establish the original object boundary. */
-/** Chaîne de version en tête des données du module d'origine ; aucune routine ne la lit. */
-/* Origine : 0x004BA794 g_FtString004BA794. */
-char g_audio_sound_version_string[] = "1.00.1";
 /* Origine : 0x004BA79C g_FtSoundSystemState. */
 int32_t g_sound_system_state = -1;
 

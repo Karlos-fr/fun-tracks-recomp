@@ -62,7 +62,6 @@ extern void ft_gfx_render_region_node_chain_to_buffer(
 extern int ft_gfx_present_frame_impl(void);
 
 #define FT_UCHAR_PTR(address) ((unsigned char *)(uintptr_t)(address))
-#define FT_INT_AT(address) (*(int *)(uintptr_t)(address))
 extern char g_app_track_names_by_language[];
 extern char g_app_loading_text_by_language[];
 extern uint8_t *g_race_source_picture_buffer;
@@ -517,7 +516,6 @@ extern int g_net_session_player_ready_flags[237];
 
 #define FT_ARENA_ALLOCATED_BYTES g_game_arena_allocated_byte_count
 #define FT_LEVEL_SURFACE_FORMAT "LEVELS\\%s%s.SRF"
-#define FT_CD_AUDIO_MEDIA_PRESENT g_audio_cd_state.is_media_present
 #define FT_VOLATILE_CD_AUDIO_MEDIA_PRESENT \
     g_audio_cd_state.is_media_present
 #define FT_PENDING_MULTIPLAYER_EVENT_CODE g_app_pending_multiplayer_event_code
@@ -525,15 +523,12 @@ extern int g_net_session_player_ready_flags[237];
     g_app_pending_multiplayer_participant_index
 #define FT_RACE_CONTROL_TIME g_race_start_countdown_time
 #define FT_SELECTED_CD_TRACK_NUMBER g_race_cd_track_number
-#define FT_RACE_MODE_STATE g_race_network_mode
 #define FT_VOLATILE_RACE_MODE_STATE \
     (*(int *)&g_race_network_mode)
 #define FT_SESSION_STAGE g_race_session_stage
 #define FT_VOLATILE_SESSION_STAGE \
     (*(int *)(int *)&g_race_session_stage)
 #define FT_TIMED_MESSAGE_SLOTS_ADDRESS g_app_timed_message_slots_address
-#define FT_VOLATILE_TIMED_MESSAGE_SLOTS_ADDRESS \
-    g_app_timed_message_slots_address
 #define FT_TRACK_REGION_NAME g_track_region_name
 #define FT_MAIN_MEMORY_ARENA g_race_memory_arena
 #define FT_RACE_PARTICIPANT_RECORDS g_sim_saved_car_command_sets

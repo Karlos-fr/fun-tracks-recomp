@@ -101,9 +101,6 @@ extern int32_t g_net_unused_state_b;
 /** Mot remis à zéro par ft_net_initialize_direct_play_state_and_open_configuration_dialog ; aucune routine ne le lit. Origine : 0x004BAAF0. */
 extern int32_t g_net_unused_state_a;
 
-/** Nom du joueur local, saisi en rejoignant une session. Origine : 0x0050F810. */
-extern char g_direct_play_player_name_buffer[];
-
 int32_t ft_net_send_direct_play_message(
     int32_t destination_player_index,
     const void *message_buffer,
@@ -120,9 +117,6 @@ int32_t ft_net_shutdown_direct_play_session(void);
 int32_t ft_net_initialize_direct_play_state_and_open_configuration_dialog(void);
 
 int32_t ft_net_refresh_direct_play_player_list(void);
-
-/** Renvoie 2. Aucun appelant connu ; rôle inconnu. Origine : 0x0045A260. */
-int32_t ft_net_return_two(void);
 
 int32_t ft_net_classify_direct_play_receive_result(
     const uint32_t *message_type,

@@ -85,8 +85,6 @@ extern int32_t g_race_unread_reset_value;
 extern FtSimTrackEffectEmitter *g_race_track_effect_emitters;
 /** Classement d'arrivée : indices de voiture triés, du premier au dernier. */
 extern int32_t g_race_result_order[FT_RACE_RESULT_ORDER_COUNT];
-/** Mot après le classement, lu par aucun code. */
-extern int32_t g_race_unused_after_result_order;
 /** Choix de fin de course : 0 « recommencer », 1 « quitter » (flèches haut et bas). */
 extern int32_t g_race_retry_or_quit_choice;
 /** Voiture suivie par la caméra hors course (présentation) ; égale au nombre de voitures quand
@@ -98,8 +96,6 @@ extern int32_t g_race_observed_car_index;
 /** Réglage de mise au point (0 dans l'original) : à 1, le second jeu d'effets de voiture est émis
  *  sur toutes les cases de piste. */
 extern int32_t g_game_debug_forces_car_effects;
-/** Réglage de mise au point (0 dans l'original) : affiche les images par seconde en course. */
-extern int32_t g_game_debug_frame_rate_enabled;
 /** Mis à 1 après le chargement de la surface du niveau et lu par aucun code. */
 extern int32_t g_game_unread_level_surface_flag;
 /** Place de départ de chaque participant, recopiée du réglage participant_order au départ. */
@@ -128,8 +124,6 @@ extern int32_t g_sim_collision_object_sprite_frames[20];
 extern int32_t g_sim_type7_object_sprite_frames[44];
 /** Deux suites de cadres de sprite des particules émises par les voitures. */
 extern int32_t g_sim_car_particle_frames[2][16];
-/** Cadre de sprite lu par aucun code. */
-extern int32_t g_sim_unused_particle_frame[4];
 /** Cadre de sprite unique des particules projetées au hasard par les voitures. */
 extern int32_t g_sim_single_particle_frame[4];
 /** Descripteur des objets d'éclat de lentille (lens flare) créés avec les objets du monde. */
@@ -139,13 +133,9 @@ extern int32_t g_race_unread_viewport_extents[2];
 /** Ordre des circuits du championnat (4 niveaux × 7 circuits), lu à l'indice difficulté × 7 +
  *  circuit. */
 extern int32_t g_race_track_order_by_difficulty[4][7];
-/** Dix mots après l'ordre des circuits, lus par aucun code. */
-extern int32_t g_race_unused_after_track_order[10];
 
 /* --- État de course, météo et interface (global_data_links.c) ----------------------------------- */
 
-/** Cinq mots lus par aucun code, avant g_race_presentation_pulse. */
-extern int32_t g_race_unused_before_presentation_pulse[5];
 /** Phase de clignotement de la présentation hors course, remise à 0 au départ. */
 extern float g_race_presentation_pulse;
 /** Phase du balancement de la neige, par caméra (radians, 0 à 2π). */
@@ -230,8 +220,6 @@ extern int32_t g_race_ghost_car_sound_handle;
 extern int32_t g_race_next_track_index;
 /** Filtre des objets du monde dessinés : 0 pour tous, sinon le genre retenu. */
 extern int32_t g_render_world_object_filter;
-/** Trois mots en fin de .bss lus par aucun code. */
-extern int32_t g_game_unused_bss_tail[3];
 /** Indice de table de géométrie de chaque circuit. */
 extern int16_t g_track_geometry_table_by_track[8];
 /** Résultats et positions X des collisions avec la piste. */
@@ -258,8 +246,6 @@ extern int32_t g_race_is_second_half_step;
 /** Position et angles de caméra mémorisés par le mode éditeur. */
 extern int32_t g_race_editor_saved_camera_position[3];
 extern int32_t g_race_editor_saved_camera_angles[3];
-/** Mot lu par aucun code, avant g_race_result_scores. */
-extern int32_t g_race_unused_before_result_scores;
 /** Score de chaque place du classement d'arrivée, trié avec g_race_result_order. */
 extern int32_t g_race_result_scores[9];
 /** Lignes du tableau des résultats déjà affichées. */
@@ -302,8 +288,6 @@ extern double g_sim_player_difficulty_power[4];
 extern double g_sim_computer_difficulty_power[4];
 /** Points du championnat par place d'arrivée (1re à 6e). */
 extern int32_t g_race_points_by_place[6];
-/** Quatre lignes de sept valeurs croissantes lues par aucun code. */
-extern int32_t g_race_unused_score_table[4][7];
 /** Arêtes des contours de voiture : paires d'indices des quatre points (deux suites de quatre
  *  paires, pour le contour complet et le contour réduit). */
 extern int32_t g_app_car_outline_edges[16];

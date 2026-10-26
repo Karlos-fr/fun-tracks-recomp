@@ -54,7 +54,6 @@ extern uint8_t *g_render_lookup_span_table; /* 0x004BAD64, proven_role_not_named
 extern uint8_t g_render_sample_span_carry; /* 0x004BAEF4, proven_role_not_named */
 extern uint32_t g_render_sample_span_step; /* 0x004BAEF8, proven_role_not_named */
 extern uint8_t *g_render_sample_span_source; /* 0x004BAEFC, proven_role_not_named */
-extern FtAddress32 g_l3d_named_record_list_head; /* 0x004BAF0C, proven */
 extern int32_t g_gfx_is_sound_queue_enabled; /* 0x004BE874, proven_role_not_named */
 extern double g_menu_start_race_fade_time; /* 0x004BE8A0, proven_role_not_named */
 extern double g_menu_quit_fade_time; /* 0x004BE8C0, proven_role_not_named */
@@ -62,7 +61,6 @@ extern int32_t g_app_max_doubled_chunk_size; /* 0x004C4C54, proven_role_not_name
 extern int32_t g_menu_input_lock_time; /* 0x004C4E5C, proven_role_not_named */
 extern int32_t g_menu_sound_queue_flag_address; /* 0x004C50F4, proven_role_not_named */
 extern int32_t g_application_subsystems_initialized; /* 0x004C5390, proven */
-extern void *g_game_main_window; /* 0x004C539C, proven */
 extern uint8_t *g_keyboard_text_ring_cursor; /* 0x0050DE10, proven */
 extern FtCodePtr32 g_keyboard_event_hook; /* 0x0050DE14, proven_role_not_named */
 extern uint8_t g_keyboard_text_ring[65]; /* 0x0050DE18, proven */
@@ -83,12 +81,10 @@ extern uint8_t *g_render_sample_upper_edge; /* 0x0051AA5C, proven_role_not_named
 extern uint8_t *g_render_sample_long_edge; /* 0x0051AA60, proven_role_not_named */
 extern uint8_t *g_render_sample_lower_edge; /* 0x0051AA64, proven_role_not_named */
 extern struct FtDefaultResourceRecord g_render_default_resource_record; /* 0x0051AAE0, proven */
-extern uint8_t *g_render_ds_chunk_cursor; /* 0x0051FCD4, proven */
 extern FtAddress32 g_render_image_page_list_head; /* 0x0051FE40, proven */
 extern FtAddress32 g_render_registry_row_buckets[]; /* 0x0051FF58, proven_role_not_named */
 extern uint8_t *g_sound_mixer_workspace_allocation; /* 0x005203E4, proven */
 extern uint8_t *g_sound_mixer_auxiliary_allocation; /* 0x0052040C, proven_role_not_named */
-extern uint8_t *g_resource_chunk_cursor; /* 0x0052560C, proven */
 extern int32_t g_game_is_race_running; /* 0x00525E5C, proven_role_not_named */
 extern uint8_t *g_level_color_file_buffer; /* 0x0054F900, proven */
 extern int32_t g_game_unread_graphics_error_flag; /* 0x0054F970, proven_role_not_named */

@@ -860,54 +860,6 @@ crossing_found:
 
 #define FT_DEBUG_INTEGER_OVERLAY_ROW_Y g_ui_debug_integer_overlay_row_y
 #define FT_MINI_FONT_HANDLE g_app_system_font_handles[6]
-/* Origine : 0x00414AA0 DrawDebugIntegerLabelAndAdvanceRow. */
-void ft_sim_draw_debug_integer_label_and_advance_row(
-    const char *label,
-    int32_t value)
-{
-    char formatted_value[52];
-
-    sprintf(formatted_value, "%d", value);
-    ft_render_lft_text(
-        label,
-        FT_MINI_FONT_HANDLE,
-        220,
-        FT_DEBUG_INTEGER_OVERLAY_ROW_Y);
-    ft_render_lft_text(
-        formatted_value,
-        FT_MINI_FONT_HANDLE,
-        260,
-        FT_DEBUG_INTEGER_OVERLAY_ROW_Y);
-
-    FT_DEBUG_INTEGER_OVERLAY_ROW_Y += 8;
-    if (FT_DEBUG_INTEGER_OVERLAY_ROW_Y > 190) {
-        FT_DEBUG_INTEGER_OVERLAY_ROW_Y = 0;
-    }
-}
-/* Origine : 0x00414B20 DrawDebugFloatLabelAndAdvanceRow. */
-void ft_sim_draw_debug_float_label_and_advance_row(
-    const char *label,
-    double value)
-{
-    char formatted_value[52];
-
-    sprintf(formatted_value, "%f", value);
-    ft_render_lft_text(
-        label,
-        FT_MINI_FONT_HANDLE,
-        220,
-        FT_DEBUG_INTEGER_OVERLAY_ROW_Y);
-    ft_render_lft_text(
-        formatted_value,
-        FT_MINI_FONT_HANDLE,
-        260,
-        FT_DEBUG_INTEGER_OVERLAY_ROW_Y);
-
-    FT_DEBUG_INTEGER_OVERLAY_ROW_Y += 8;
-    if (FT_DEBUG_INTEGER_OVERLAY_ROW_Y > 190) {
-        FT_DEBUG_INTEGER_OVERLAY_ROW_Y = 0;
-    }
-}
 #undef FT_DECIMAL_INTEGER_FORMAT
 #undef FT_FLOAT_FORMAT
 #undef FT_DEBUG_INTEGER_OVERLAY_ROW_Y

@@ -109,13 +109,6 @@ double g_sim_player_difficulty_power[4] = { 1.0, 1.15, 1.3, 1.3 };
 double g_sim_computer_difficulty_power[4] = { 1.0, 1.15, 1.3, 1.3 };
 /* Origine : 0x00492A18 g_FtObservedInitializedBlock_004929F8. */
 int32_t g_race_points_by_place[6] = { 10, 7, 5, 3, 2, 1 };
-/* Origine : 0x00492A30 g_FtObservedInitializedBlock_004929F8. */
-int32_t g_race_unused_score_table[4][7] = {
-    { 3, 7, 12, 18, 25, 0, 0 },
-    { 5, 11, 18, 26, 35, 43, 0 },
-    { 7, 16, 24, 32, 41, 50, 59 },
-    { 10, 20, 30, 40, 50, 60, 70 }
-};
 /* Origine : 0x00492AA0 g_FtObservedInitializedBlock_004929F8. */
 int32_t g_app_car_outline_edges[16] = {
         0, 1, 1, 2, 2, 3, 3, 0, 0, 1, 1, 2,

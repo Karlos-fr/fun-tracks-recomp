@@ -696,14 +696,6 @@ int32_t __cdecl ft_scene_remove_world_spatial_object(FtAnimatedObjectTransform *
 }
 
 
-/* Origine : 0x004472F0 ReturnWorldSpatialObjectToPool. */
-/* Rend l'objet spatial du propriétaire à la réserve. Rend 0. */
-int32_t ft_scene_return_world_spatial_object_to_pool(FtAnimatedObjectTransform *owner)
-{
-    *--g_world_spatial_free_cursor = owner->spatial_object;
-    return 0;
-}
-
 
 /* Origine : 0x00447310 ConfigureWorldRendererDimensions. */
 /*
@@ -1349,62 +1341,6 @@ void ft_scene_build_palette_interpolated_texture_blocks(
     free(cache);
 }
 
-/* Origine : 0x00448040 CopyRgbPaletteToFourByteEntries. */
-void ft_scene_copy_rgb_palette_to_four_byte_entries(
-    const unsigned char *source_rgb,
-    unsigned char *destination_entries)
-{
-    int32_t remaining;
-    unsigned char *destination;
-    const unsigned char *source;
-
-    source = source_rgb;
-    destination = destination_entries;
-    remaining = FT_PALETTE_ENTRY_COUNT;
-
-    do {
-        destination[0] = source[0];
-        destination[1] = source[1];
-        destination[2] = source[2];
-        source += 3;
-        destination += 4;
-    } while (--remaining != 0);
-}
-
-/* Origine : 0x00448070 ConvertIndexedImageWithOptionalRadiusDither. */
-void ft_scene_convert_indexed_image_with_optional_radius_dither(
-    const unsigned char *source,
-    unsigned char *destination,
-    int32_t width,
-    int32_t height,
-    int32_t row_stride,
-    const unsigned char *palette_entries,
-    const void *unused_context,
-    int32_t radius)
-{
-    if (radius == 0) {
-        ft_scene_convert_indexed_image_with_palette_dither(
-            source,
-            destination,
-            width,
-            height,
-            row_stride,
-            palette_entries,
-            unused_context);
-        return;
-    }
-
-    ft_scene_convert_indexed_image_with_radius_palette_dither(
-        source,
-        destination,
-        width,
-        height,
-        row_stride,
-        palette_entries,
-        unused_context,
-        radius);
-}
-
 /* Origine : 0x004480E0 ConvertIndexedImageWithPaletteDither. */
 /* Convert an indexed image using four neighboring palette samples and carry
  * half the quantization error to the next pixel. Error resets at each row.
@@ -1824,72 +1760,6 @@ void ft_scene_load_or_build_palette_conversion_table(void *unused_workspace, con
             ft_fs_close(file);
         }
     }
-}
-
-/* Origine : 0x00448990 FindNearestPaletteColorIndex. */
-int32_t ft_scene_find_nearest_palette_color_index(
-    const FtRgbInt32 *target,
-    const FtRgb8 *palette)
-{
-    /* This local order preserves the original base/index order in all three reads. */
-    int32_t offset;
-    int32_t best_index;
-    int32_t best_distance;
-    int32_t index;
-    const unsigned char *palette_bytes;
-    int32_t distance;
-    int32_t difference;
-
-    palette_bytes = (const unsigned char *)palette;
-    best_distance = 2130706432;
-    index = 0;
-    offset = 0;
-    do {
-        difference = target->red - palette_bytes[offset];
-        distance = difference * difference;
-        if (distance < best_distance) {
-            difference = target->green - palette_bytes[offset + 1];
-            distance += difference * difference;
-            if (distance < best_distance) {
-                difference = target->blue - palette_bytes[offset + 2];
-                distance += difference * difference;
-                if (distance < best_distance) {
-                    best_index = index;
-                    best_distance = distance;
-                }
-            }
-        }
-        offset += 3;
-        ++index;
-    } while (index < FT_PALETTE_ENTRY_COUNT);
-
-    return best_index;
-}
-
-/* Origine : 0x00448A40 AccumulateRandomWorldMemorySamples. */
-/* Add three signed byte samples from a random world memory region per iteration.
- * Parameters: iteration_count, number of regions to sample; nonpositive skips.
- * Returns: nothing. */
-void ft_scene_accumulate_random_world_memory_samples(int32_t iteration_count)
-{
-    signed char *region_base;
-    int32_t region_size;
-    int32_t region_count;
-    int32_t region_index;
-
-    region_count = g_world_memory_pool_descriptor_count / 2;
-    if (region_count <= 0 || iteration_count <= 0) {
-        return;
-    }
-
-    do {
-        region_index = rand() % region_count;
-        region_base = (signed char *)g_world_memory_region_descriptors[region_index].base;
-        region_size = g_world_memory_region_descriptors[region_index].size;
-        g_scene_random_memory_sample_accumulator += region_base[(rand() << 10) % region_size];
-        g_scene_random_memory_sample_accumulator += region_base[(rand() << 10) % region_size];
-        g_scene_random_memory_sample_accumulator += region_base[(rand() << 10) % region_size];
-    } while (--iteration_count != 0);
 }
 
 /* Layout checks follow the bodies: moving these typedef assertions before
@@ -2409,39 +2279,17 @@ FtRendererOpcodeCallback g_render_opcode_dispatch_table[24] = {
     ft_scene_emit_transparent_overlay_triangle_nearer,
     ft_scene_emit_race_overlay_triangle_nearer
 };
-/*
- * Taille en mots de 32 bits de chaque commande de rendu, opcodes 0 à 23 à partir de l'indice 2
- * (0 : l'opcode arrête la liste). Lue par aucune routine.
- * Bizarrerie d'origine : les opcodes 13 (0) et 14 (6) semblent permutés, la routine de
- * l'opcode 13 consommant 6 mots.
- * Origine : 0x0049C938 g_FtObservedAbsoluteData_0049C938.
- */
-int32_t g_scene_opcode_command_dwords[26] = {
-    0x00000000, 0x00000000, 0x00000000, 0x00000003, 0x00000003, 0x00000000,
-    0x00000000, 0x00000000, 0x00000000, 0x00000009, 0x00000009, 0x00000000,
-    0x00000000, 0x00000004, 0x00000004, 0x00000000, 0x00000006, 0x00000005,
-    0x00000005, 0x0000000B, 0x0000000B, 0x0000000B, 0x00000005, 0x0000000B,
-    0x0000000B, 0x0000000B
-};
 /* Origine : 0x0049C9A0 g_FtRendererTriangleOrientationXorMask. */
 int32_t g_render_triangle_orientation_xor_mask = 0;
 /* 1 une fois des niveaux de détail (mipmaps) construits : les émetteurs choisissent alors le
  * niveau de détail de chaque triangle. Origine : 0x0049C9A4 g_FtWorldState49C9A4. */
 int32_t g_scene_texture_detail_enabled = 0;
-/* Lue par aucune routine (0x97063011 dans l'original). */
-/* Origine : 0x0049C9A8 g_FtObservedAbsoluteData_0049C9A8. */
-uint32_t g_scene_unread_constant_a = 0x97063011UL;
 /* Non nul (toujours, 320017171) : ft_scene_select_world_renderer_rasterizer_callbacks ne choisit
  * pas les émetteurs à texel (type 22). Origine : 0x0049C9AC g_FtRendererModeFlag49C9AC. */
 int32_t g_scene_texel_variants_disabled = 320017171;
-/* Lue par aucune routine (0x00001248 dans l'original). */
-/* Origine : 0x0049C9B0 g_FtObservedAbsoluteData_0049C9B0. */
-uint32_t g_scene_unread_constant_b = 0x00001248UL;
 /* Compteur d'images de l'échantillonnage aléatoire de la mémoire du monde (1 à 99, 0 : arrêté).
  * Origine : 0x0049C9B4 g_FtWorldState49C9B4. */
 int32_t g_scene_memory_sample_frame = 1;
-/* 1 : les plans de la pyramide de vue sont à recalculer (vrai au démarrage). Origine : 0x0049C9B8 g_FtObservedAbsoluteData_0049C9B8. */
-int32_t g_scene_view_planes_dirty = 1;
 
 /* Origine : 0x005C53C0 g_FtWorldRendererState. */
 FtWorldRendererState *g_world_renderer_state;
@@ -2546,7 +2394,6 @@ heading_done:
 
 #define FT_SPATIAL_ANGLE_SCALE 0.01
 #define FT_SPATIAL_ROWS ((const int32_t *)(const void *)g_scene_view_window_rows)
-#define FT_SPATIAL_DIRECTIONS ((const int32_t *)(const void *)g_scene_view_direction_cell_offsets)
 
 /* Renderer state, cell-head table and output list are separate allocations
  * (world_scene.c). This local alias setting restores the conversion setup. */
@@ -2971,368 +2818,7 @@ int32_t __cdecl ft_scene_build_world_renderer_view_transform(void)
 #define FT_VIEW_ROWS ((const int32_t *)(const void *)g_scene_view_window_rows)
 #define FT_VIEW_DIRECTION_PAIRS ((const int32_t *)(const void *)g_scene_view_direction_cell_offsets)
 
-#define FT_VISIBLE_STATE ((FtWorldRendererViewTransformState *)(uintptr_t)g_world_renderer_state)
-#define FT_VISIBLE_DENOMINATOR_SCALE (-256.0)
-#define FT_VISIBLE_CORNER_SCALE 1000.0
-#define FT_VISIBLE_NORMAL_SCALE 262144.0f
 
-
-/* Origine : 0x004495A0 BuildWorldRendererVisiblePrimitiveList. */
-/* Parameters: none. Returns zero.
- * Captures span/count/yaw/z references, collects candidates, rebuilds cached
- * view planes when needed, rotates them and compacts the candidate list.
- */
-int32_t __cdecl ft_scene_build_world_renderer_visible_primitive_list(void)
-{
-    int32_t *nearby_count;
-    FtWorldRendererViewTransformState *state;
-    const double *yaw_pointer, *z_pointer;
-    FtSpatialObject **cell, **output, **output_cursor, **input_cursor;
-    FtSpatialObject *object;
-    int32_t span, span_third, half_span, cell_index, direction, filter;
-    int32_t rows, columns, row_step, ring_index;
-    short object_filter;
-    double angle, span_factor;
-    double denominator_x, denominator_y;
-    int32_t center_x, center_y, left_fixed;
-    float left, right, top, bottom;
-    float length;
-    double pitch, yaw, roll, cosine_pitch, cosine_yaw, sine_pitch, sine_yaw, sine_roll;
-    float cosine_roll, sine_pitch_sine_yaw;
-    float *normal, *normal_z;
-    int32_t *plane, tx, ty, tz, remaining, radius, accumulator, plane_value;
-    int32_t corner, next_corner, vector;
-    /* These two phases use the same original stack range. */
-    union FtSceneViewPlaneScratch {
-        float corners[4][3];
-        /* Four plane records and the three coordinates of the fifth vector. */
-        int32_t planes[19];
-    } scratch;
-    state=(FtWorldRendererViewTransformState *)(uintptr_t)g_world_renderer_state;
-    span=state->view_cell_span;
-    state=FT_VISIBLE_STATE;
-    if (span != 0) {
-        state->nearby_count=0;
-        nearby_count=&state->nearby_count;
-        span_third=span/3;
-        yaw_pointer=&FT_VISIBLE_STATE->angle_y;
-        angle=*yaw_pointer*FT_VIEW_ANGLE_SCALE;
-        z_pointer=&FT_VISIBLE_STATE->position_z;
-        span_factor=(double)span_third;
-        half_span=span/2;
-        cell_index=(int32_t)(cos(angle)*span_factor);
-        cell_index += ((int32_t)*z_pointer/256);
-        cell_index -= (half_span);
-        cell_index*=g_world_spatial_grid_width;
-        cell_index+=(int32_t)(sin(angle)*span_factor);
-        cell_index+=(int32_t)FT_VISIBLE_STATE->position_x/256;
-        cell_index-=half_span;
-        output=(FtSpatialObject **)(uintptr_t)g_world_dword_pool1500;
-        cell=(FtSpatialObject **)(uintptr_t)g_world_spatial_cell_heads+cell_index;
-        filter=g_render_world_object_filter;
-        if(filter==0) {
-            if(span > 0) {
-                output=(FtSpatialObject **)(uintptr_t)g_world_dword_pool1500;
-                rows=span;
-                row_step=(g_world_spatial_grid_width-span)*4;
-                do {
-                    columns=span;
-                    if(columns > 0) {
-                        do {
-                            object=*cell;
-                            if(0 != object && object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
-                                output[*nearby_count]=object;
-                                (*nearby_count)++;
-                                if(object->next_26 != 0) {
-                                    output_cursor=output+(*nearby_count);
-                                    do {
-                                        object=(FtSpatialObject *)(uintptr_t)object->next_26;
-                                        if(object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
-                                            *output_cursor=object;
-                                            ++output_cursor;
-                                            (*nearby_count)++;
-                                        }
-                                    } while(0 != object->next_26);
-                                }
-                            }
-                            ++cell;
-                            --columns;
-                        } while(columns != 0);
-                    }
-                    cell=(FtSpatialObject **)((unsigned char *)cell+row_step);
-                    --rows;
-                } while(rows!=0);
-            }
-        } else {
-            if(0 < span) {
-                row_step=(g_world_spatial_grid_width-span)*4;
-                output=(FtSpatialObject **)(uintptr_t)g_world_dword_pool1500;
-                rows=span;
-                do {
-                    columns=span;
-                    if(columns > 0) {
-                        do {
-                            object=*cell;
-                            if(object != 0 && object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
-                                object_filter=object->visibility_group;
-                                if(0 == object_filter || (int32_t)object_filter==filter) {
-                                    output[*nearby_count]=object;
-                                    (*nearby_count)++;
-                                }
-                                if (object->next_26 != 0) {
-                                    output_cursor=output+(*nearby_count);
-                                    do {
-                                        object=(FtSpatialObject *)(uintptr_t)object->next_26;
-                                        if(object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
-                                            object_filter=object->visibility_group;
-                                            if(object_filter == 0 || (int32_t)object_filter==filter) {
-                                                *output_cursor=object;
-                                                (*nearby_count)++;
-                                                ++output_cursor;
-                                            }
-                                        }
-                                    } while(object->next_26 != 0);
-                                }
-                            }
-                            ++cell;
-                            --columns;
-                        } while(columns != 0);
-                    }
-                    cell=(FtSpatialObject **)((unsigned char *)cell+row_step);
-                    rows--;
-                } while(0 != rows);
-            }
-        }
-    } else {
-        state=FT_VISIBLE_STATE;
-        state->nearby_count=0;
-        yaw_pointer=&FT_VISIBLE_STATE->angle_y;
-        direction=(int32_t)(FT_VISIBLE_STATE->angle_x*FT_VIEW_DIRECTION_SCALE)*36;
-        nearby_count=&state->nearby_count;
-        direction+=(int32_t)(*yaw_pointer*FT_VIEW_DIRECTION_SCALE);
-        z_pointer=&FT_VISIBLE_STATE->position_z;
-        cell_index=FT_VIEW_DIRECTION_PAIRS[direction*2+1]+(int32_t)*z_pointer/256;
-        cell_index += (FT_VIEW_ROWS[1]);
-        cell_index *= (g_world_spatial_grid_width);
-        cell_index += ((int32_t)FT_VISIBLE_STATE->position_x/256);
-        cell_index+=FT_VIEW_DIRECTION_PAIRS[direction*2];
-        cell_index += (FT_VIEW_ROWS[2]);
-        filter=g_render_world_object_filter;
-        ring_index=3;
-        output=(FtSpatialObject **)(uintptr_t)g_world_dword_pool1500;
-        cell=(FtSpatialObject **)(uintptr_t)g_world_spatial_cell_heads+cell_index;
-        if (filter == 0) {
-            if(FT_VIEW_ROWS[ring_index]!=-5000) {
-                output=(FtSpatialObject **)(uintptr_t)g_world_dword_pool1500;
-                do {
-                    columns=FT_VIEW_ROWS[ring_index];
-                    if(columns > 0) {
-                        do {
-                            object=cell[1];
-                            cell++;
-                            if(object != 0 && object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
-                                output[*nearby_count]=object;
-                                (*nearby_count)++;
-                                if (object->next_26 != 0) {
-                                    output_cursor=output+(*nearby_count);
-                                    do {
-                                        object=(FtSpatialObject *)(uintptr_t)object->next_26;
-                                        if(object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
-                                            *output_cursor=object;
-                                            (*nearby_count)++;
-                                            ++output_cursor;
-                                        }
-                                    } while(object->next_26 != 0);
-                                }
-                            }
-                            columns--;
-                        } while(0 != columns);
-                    }
-                    ++ring_index;
-                    row_step=FT_VIEW_ROWS[ring_index]+g_world_spatial_grid_width;
-                    cell += (row_step);
-                    ++ring_index;
-                } while(FT_VIEW_ROWS[ring_index]!=-5000);
-            }
-        } else {
-            if(FT_VIEW_ROWS[ring_index]!=-5000) {
-                output=(FtSpatialObject **)(uintptr_t)g_world_dword_pool1500;
-                do {
-                    columns=ring_index[FT_VIEW_ROWS];
-                    if(columns > 0) {
-                        do {
-                            object=cell[1];
-                            ++cell;
-                            if(object != 0 && object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
-                                object_filter=object->visibility_group;
-                                if(object_filter==0 || (int32_t)object_filter==filter) {
-                                    output[*nearby_count]=object;
-                                    (*nearby_count)++;
-                                }
-                                if (object->next_26 != 0) {
-                                    output_cursor=output+(*nearby_count);
-                                    do {
-                                        object=(FtSpatialObject *)(uintptr_t)object->next_26;
-                                        if(object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
-                                            object_filter=object->visibility_group;
-                                            if(object_filter==0 || (int32_t)object_filter==filter) {
-                                                *output_cursor=object;
-                                                ++output_cursor;
-                                                (*nearby_count)++;
-                                            }
-                                        }
-                                    } while(object->next_26 != 0);
-                                }
-                            }
-                            --columns;
-                        } while(columns != 0);
-                    }
-                    ++ring_index;
-                    row_step=FT_VIEW_ROWS[ring_index]+g_world_spatial_grid_width;
-                    ring_index++;
-                    cell += (row_step);
-                } while(FT_VIEW_ROWS[ring_index]!=-5000);
-            }
-        }
-    }
-
-    state=FT_VISIBLE_STATE;
-    center_x=state->projection_center_x;
-    left_fixed=g_raster_clip_min_x_fixed-(center_x<<8);
-    if(s_view_cache_clip_min_x != left_fixed ||
-       s_view_cache_clip_max_x!=g_raster_clip_max_x_fixed-(center_x<<8) ||
-       s_view_cache_clip_min_y!=g_raster_clip_min_y_fixed-(FT_VISIBLE_STATE->projection_center_y<<8) ||
-       s_view_cache_clip_max_y!=g_raster_clip_max_y_fixed-(FT_VISIBLE_STATE->projection_center_y<<8) ||
-       FT_VISIBLE_STATE->projection_scale_x != s_view_cache_scale_x ||
-       s_view_cache_scale_y!=FT_VISIBLE_STATE->projection_scale_y ||
-       g_scene_view_planes_dirty==1) {
-        g_scene_view_planes_dirty=0;
-        s_view_cache_clip_min_x=left_fixed;
-        s_view_cache_clip_max_x=g_raster_clip_max_x_fixed-(center_x<<8);
-        center_y=FT_VISIBLE_STATE->projection_center_y;
-        s_view_cache_clip_min_y=g_raster_clip_min_y_fixed-(center_y<<8);
-        s_view_cache_clip_max_y=g_raster_clip_max_y_fixed-(center_y<<8);
-        s_view_cache_scale_x=FT_VISIBLE_STATE->projection_scale_x;
-        s_view_cache_scale_y=FT_VISIBLE_STATE->projection_scale_y;
-        /* The original multiplies by the corner scale before dividing, and
-         * converts each float corner once per store (float locals). */
-        denominator_x=(double)s_view_cache_scale_x*FT_VISIBLE_DENOMINATOR_SCALE;
-        left=((double)(((-1-center_x)<<8)+g_raster_clip_min_x_fixed)*FT_VISIBLE_CORNER_SCALE)/denominator_x;
-        denominator_y=(double)s_view_cache_scale_y*FT_VISIBLE_DENOMINATOR_SCALE;
-        right=((double)(((1-center_x)<<8)+g_raster_clip_max_x_fixed)*FT_VISIBLE_CORNER_SCALE)/denominator_x;
-        top=((double)(((-1-center_y)<<8)+g_raster_clip_min_y_fixed)*FT_VISIBLE_CORNER_SCALE)/denominator_y;
-        bottom=((double)(((1-center_y)<<8)+g_raster_clip_max_y_fixed)*FT_VISIBLE_CORNER_SCALE)/denominator_y;
-        scratch.corners[0][0]=left;
-        scratch.corners[0][1]=top;
-        scratch.corners[0][2]=1000.0f;
-        scratch.corners[1][0]=right;
-        scratch.corners[1][1]=top;
-        scratch.corners[1][2]=1000.0f;
-        scratch.corners[2][0]=right;
-        scratch.corners[2][1]=bottom;
-        scratch.corners[2][2]=1000.0f;
-        scratch.corners[3][0]=left;
-        scratch.corners[3][1]=bottom;
-        corner=0;
-        scratch.corners[3][2]=1000.0f;
-        /* One shared index advances the corner and normal streams.
-         * With corner=1, s_view_plane_vectors[corner*3-3] is the first normal (0x004CDCA0). */
-        do {
-            ++corner;
-            next_corner=corner&3;
-            s_view_plane_vectors[corner*3-3]=scratch.corners[next_corner][2]*scratch.corners[corner-1][1]-
-                scratch.corners[next_corner][1]*scratch.corners[corner-1][2];
-            s_view_plane_vectors[corner*3-2]=scratch.corners[next_corner][0]*scratch.corners[corner-1][2]-
-                scratch.corners[next_corner][2]*scratch.corners[corner-1][0];
-            s_view_plane_vectors[corner*3-1]=scratch.corners[next_corner][1]*scratch.corners[corner-1][0]-
-                scratch.corners[next_corner][0]*scratch.corners[corner-1][1];
-            length=(float)sqrt(s_view_plane_vectors[corner*3-1]*s_view_plane_vectors[corner*3-1]+
-                s_view_plane_vectors[corner*3-2]*s_view_plane_vectors[corner*3-2]+
-                s_view_plane_vectors[corner*3-3]*s_view_plane_vectors[corner*3-3]);
-            /* No zero-length guard appears in the original. */
-            s_view_plane_vectors[corner*3-3]=(float)(s_view_plane_vectors[corner*3-3]/length*FT_VISIBLE_NORMAL_SCALE);
-            s_view_plane_vectors[corner*3-2]=(float)(s_view_plane_vectors[corner*3-2]/length*FT_VISIBLE_NORMAL_SCALE);
-            s_view_plane_vectors[corner*3-1]=(float)(s_view_plane_vectors[corner*3-1]/length*FT_VISIBLE_NORMAL_SCALE);
-        } while(corner < 4);
-    }
-
-    state=FT_VISIBLE_STATE;
-    pitch=state->angle_x*FT_VIEW_ANGLE_SCALE;
-    yaw=*yaw_pointer*FT_VIEW_ANGLE_SCALE;
-    cosine_pitch=cos(pitch);
-    cosine_yaw=cos(yaw);
-    sine_pitch=sin(pitch);
-    roll=state->angle_z*FT_VIEW_ANGLE_SCALE;
-    sine_yaw=sin(yaw);
-    cosine_roll=(float)cos(roll);
-    sine_pitch_sine_yaw=(float)(sine_pitch * sine_yaw);
-    sine_roll=sin(roll);
-    s_view_rotation[0]=(float)(cosine_roll*cosine_yaw+sine_pitch_sine_yaw*sine_roll);
-    s_view_rotation[1]=(float)(cosine_roll*sine_pitch_sine_yaw-cosine_yaw*sine_roll);
-    s_view_rotation[2]=sine_pitch_sine_yaw;
-    s_view_rotation[3]=(float)(cosine_pitch * sine_roll);
-    s_view_rotation[4]=(float)(cosine_roll*cosine_pitch);
-    s_view_rotation[5]=(float)-sine_pitch;
-    s_view_rotation[6]=(float)(sine_roll*(sine_pitch*cosine_yaw)-cosine_roll*sine_yaw);
-    s_view_rotation[7]=(float)(sine_yaw*sine_roll+cosine_roll*(sine_pitch*cosine_yaw));
-    s_view_plane_vectors[12 + 0]=0.0f;
-    s_view_rotation[8]=(float)(cosine_pitch*cosine_yaw);
-    s_view_plane_vectors[12 + 1]=0.0f;
-    s_view_plane_vectors[12 + 2]=0.0f;
-    normal=s_view_plane_vectors;
-    normal_z=normal + 2;
-    /* Rotate four plane normals and the point (fifth vector) into the
-     * indexed local plane records; the state reloads after each __ftol
-     * follow from this indexed form. */
-    vector=0;
-    do {
-        scratch.planes[vector*4]=(int32_t)(normal_z[0]*sine_pitch_sine_yaw+
-            normal_z[-1]*s_view_rotation[1]+normal_z[-2]*s_view_rotation[0]);
-        scratch.planes[vector*4+1]=(int32_t)(normal_z[-2]*s_view_rotation[3]+
-            normal_z[-1]*s_view_rotation[4]+normal_z[0]*s_view_rotation[5]);
-        scratch.planes[vector*4+2]=(int32_t)(normal_z[0]*s_view_rotation[8]+
-            normal_z[-1]*s_view_rotation[7]+normal_z[-2]*s_view_rotation[6]);
-        vector++;
-        normal_z += 3;
-    } while(normal_z<s_view_plane_vectors+17);
-    tx=(int32_t)(FT_VISIBLE_STATE->position_x-(double)scratch.planes[16]);
-    ty=(int32_t)(FT_VISIBLE_STATE->position_y-(double)scratch.planes[17]);
-    tz=(int32_t)(*z_pointer-(double)scratch.planes[18]);
-    remaining=*nearby_count;
-    FT_VISIBLE_STATE->nearby_count_mirror=remaining;
-    *nearby_count=0;
-    plane=&scratch.planes[3];
-    do {
-        plane[0]=-(plane[-1]*tz+plane[-2]*ty+plane[-3]*tx);
-        plane+=4;
-    } while(plane<&scratch.planes[19]);
-    if(0 < remaining) {
-        output_cursor=output;
-        input_cursor=output;
-        do {
-            object=*input_cursor;
-            accumulator=0;
-            radius=(int32_t)object->radius_22<<18;
-            plane=&scratch.planes[2];
-            do {
-                plane_value=plane[-1]*object->coord_10+plane[-2]*object->coord_0c+
-                    plane[0]*object->coord_14+plane[1]+radius;
-                accumulator |= (plane_value);
-                if(0 > accumulator) break;
-                plane += 4;
-            } while(plane<&scratch.planes[18]);
-            /* The original also rejects the all-zero accumulator. */
-            if(0 < accumulator) {
-                ++output_cursor;
-                output_cursor[-1]=object;
-                (*nearby_count)++;
-            }
-            ++input_cursor;
-            --remaining;
-        } while(0 != remaining);
-    }
-    return 0;
-}
 
 
 /* Builds mesh/vertex command pairs and projects ordinary mesh vertices.
@@ -3958,12 +3444,6 @@ int32_t __cdecl ft_scene_transform_world_renderer_polygon_variant_b(
     return 0;
 }
 
-/* Origine : 0x0044B460 ReturnZeroBeforeRendererRotationMatrixBuild. */
-int32_t ft_scene_return_zero_before_renderer_rotation_matrix_build(void)
-{
-    return 0;
-}
-
 #define FT_WORLD_RENDERER_STATE \
     ((FtWorldRendererStatePartial *)(uintptr_t)g_world_renderer_state)
 #define FT_WORLD_RENDERER_ANGLE_SCALE (-0.0017453292519943333)
@@ -4047,18 +3527,6 @@ void ft_scene_build_world_renderer_fixed_rotation_matrix_3x3(
  */
 int32_t g_scene_depth_bias_minus_quarter;
 
-/* Origine : 0x0044B5A0 ReturnZeroBeforeRasterizerDispatchSelection. */
-/*
- * Returns zero; its original role is not established.
- *
- * Parameters: none.
- * Returns: zero.
- */
-int __cdecl ft_scene_return_zero_before_rasterizer_dispatch_selection(void)
-{
-    return 0;
-}
-
 /* Origine : 0x0044B5B0 SelectWorldRendererRasterizerCallbacks. */
 /*
  * Choisit deux callbacks de rasterisation selon l'etat courant du renderer et
@@ -4121,40 +3589,6 @@ void __cdecl ft_scene_select_world_renderer_rasterizer_callbacks(void)
 void ft_scene_stop_command_list(void)
 {
     s_command_list_remaining = 1;
-}
-
-/* Origine : 0x0044B6A0 CollectAndClearRendererBucketPayloads. */
-/* Parameters: none. Returns zero after terminating the output with a null entry.
- * Bucket nodes and the output array occupy separate buffers (/Oa).
- */
-int32_t __cdecl ft_scene_collect_and_clear_renderer_bucket_payloads(void)
-{
-    FtValueNode **head;
-    uint32_t *output;
-    int32_t output_count;
-    FtValueNode *node;
-    int32_t outer_count;
-
-    head = (FtValueNode **)&g_gfx_spatial_bucket_head_table_base[5999];
-    outer_count = 5999;
-    output = (uint32_t *)g_world_record_pool_base;
-    output_count = 0;
-
-    do {
-        node = *head;
-        if (node != 0) {
-            output[output_count++] = node->value;
-            while (node->next != 0) {
-                node = node->next;
-                output[output_count++] = node->value;
-            }
-        }
-        *head = 0;
-        --head;
-    } while (--outer_count >= 0);
-
-    output[output_count] = 0;
-    return 0;
 }
 
 /* Origine : 0x0044B710 EmitTaggedRendererBucketPayload. */

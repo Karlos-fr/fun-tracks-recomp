@@ -46,21 +46,6 @@ extern FtDebugLogSwitches g_diag_debug_log_switches;
 /* Defined by world_scene.c (0x0049C9AC). */
 extern int32_t g_scene_texel_variants_disabled;
 
-/* Palette search tables 0x004BCD60-0x004BE55F (zero, filled at run time by
- * the palette routines). Not the palette file's data: its .data is the one
- * pointer at 0x0047C67C, directly followed by the menu texts. File of origin
- * not proven. */
-/* Origine : 0x004BCD60 g_PaletteIndicesLumaBelow96. */
-/** Indices de palette par bande de luminance (moins de 96, 33 à 159, 97 à 223, plus de 160),
- *  chaque liste terminée par -1. Bizarrerie d'origine : quatre tableaux contigus que la
- *  recherche de couleur parcourt d'un seul pointeur (bande × 256) ; réunis ici en un seul. */
-int32_t g_palette_indices_by_luma_band[4][256];
-/* Origine : 0x004BDD60 g_PaletteGreenShareByIndex. */
-/** Part du vert de chaque entrée de palette (0 à 255). */
-int32_t g_palette_green_share_by_index[256];
-/* Origine : 0x004BE160 g_PaletteRedShareByIndex. */
-/** Part du rouge de chaque entrée de palette (0 à 255 ; 85 pour un gris). */
-int32_t g_palette_red_share_by_index[256];
 
 
 /* BEGIN PORTED SCALAR CONSTANTS */
@@ -109,9 +94,6 @@ uint32_t g_menu_is_entry_selection_kept;
 
 /* Data owned by exact-only translation units in the global build. */
 
-
-/* Origine : 0x004CDD17 g_FtPaletteConversionTableWriteBias. */
-uint8_t g_palette_conversion_table_write_bias;
 
 
 /* END FPO-DEPENDENCY DATA */
@@ -272,8 +254,6 @@ int32_t g_render_lft_font_slots[13093];
 
 /* BEGIN AUTO-PORTED TABLE DATA */
 
-typedef void (*FtRendererOpcodeHandler)(void);
-
 
 /* Storage for 0x004BE768 is owned by main_menu_runtime.c. */
 
@@ -309,10 +289,6 @@ FtAddress32 g_car_mesh_table[11];
 
 /* BEGIN RESOLVED ABSOLUTE DATA RANGES */
 
-/* Origine : 0x0051FEF0 g_FtObservedAbsoluteData_0051FEF0. */
-/** Zone de travail des maillages du moteur de rendu (coins, matrice, matériau). */
-uint8_t g_render_mesh_scratch[104];
-
 /* Origine : 0x004C5488 g_FtObservedAbsoluteData_004C5488. */
 int16_t g_track_geometry_table_by_track[8];
 /* Origine : 0x004C5498 g_FtObservedAbsoluteData_004C5488. */
@@ -321,8 +297,6 @@ int32_t g_sim_track_collision_results[16];
 int32_t g_sim_track_collision_positions_x[10];
 
 
-/* Origine : 0x00525E18 g_FtObservedAbsoluteData_00525E18. */
-int32_t g_race_unused_before_presentation_pulse[5];
 /* Origine : 0x00525E2C g_FtObservedAbsoluteData_00525E18. */
 float g_race_presentation_pulse;
 /* Origine : 0x00525E30 g_FtObservedAbsoluteData_00525E18. */
@@ -340,8 +314,6 @@ int32_t g_race_has_perspective_polygons;
 FtSimTrackEffectEmitter *g_race_track_effect_emitters;
 /* Origine : 0x00525E70 g_FtObservedAbsoluteData_00525E68. */
 int32_t g_race_result_order[8];
-/* Origine : 0x00525E90 g_FtObservedAbsoluteData_00525E68. */
-int32_t g_race_unused_after_result_order;
 
 /* Origine : 0x0051AA80 g_FtObservedAbsoluteData_0051AA80. */
 /** État des arêtes du rendu logiciel par échantillons (lu par l'assembleur de
@@ -479,9 +451,6 @@ double g_menu_preview_phase;
 /** Taille de baltazar/data/menucar.msh. */
 /* Origine : 0x004BF578 g_FtObservedAbsoluteData_004BF570+0x8. */
 int32_t g_menu_car_mesh_file_size;
-
-/* Origine : 0x005D4D44 g_FtObservedAbsoluteData_005D4D44. */
-int32_t g_game_unused_bss_tail[3];
 
 
 /* Origine : 0x0058A450 g_FtObservedAbsoluteData_0058A450. */
@@ -635,15 +604,6 @@ int32_t g_sim_weather_phase;
 /* Origine : 0x0058C8A8 g_FtObservedAbsoluteData_0058C8A8. */
 int32_t g_race_ghost_car_sound_handle;
 
-
-/* Version texts after the DirectPlay enumeration flag (0x004BAB00);
- * referenced by no code, owner object unknown. The first array keeps the
- * four zero bytes at 0x004BAB0C. */
-/* Defined by directplay.c (0x004BAB04). */
-extern char g_platform_memory_version_string[12];
-
-/* Defined by directplay.c (0x004BAB10). */
-extern char g_diag_version_string[8];
 
 
 
@@ -843,10 +803,3 @@ unsigned char g_menu_es_track_label_loaded_groups;
 /** Groupes de libellés de pistes déjà construits pour la banque suédoise (un bit par groupe). */
 /* Origine : 0x004BFB2C g_FtObservedDataBlock_00404A40_004BFB18+0x14. */
 unsigned char g_menu_sv_track_label_loaded_groups;
-
-/* Main window handle (uninitialized, 0x004C539C). Not defined by the
- * engine library: a definition there would make LINK pull
- * directdraw_backend.obj at the first game reference, before directplay,
- * memory management and diagnostics, unlike the original code order. */
-/* Origine : 0x004C539C g_FtMainWindow. */
-void *g_game_main_window;

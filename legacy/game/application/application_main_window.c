@@ -208,34 +208,14 @@ int ft_app_shutdown_graphics_and_input(void)
 }
 
 
-/* Owned storage retained from the integrated routine sources.
- * This functional ownership does not establish the original object boundary. */
-/*
- * Initialized data of this file, 0x00493700-0x0049379F: the original keeps it
- * in .data (explicit initializers), in this order, between the data of the
- * previous and the next object. The window class name and title, the
- * fullscreen flag and the sound window handle lie inside this range, so they
- * belong to this file; their array sizes are the gaps to the next datum.
- * 0x00493704 and 0x00493710 are read by no routine.
- */
-/* Origine : 0x00493704 g_FtObservedAbsoluteData_00493704. */
-/** Mot (1) lu par aucun code, après g_app_high_resolution_timer_available. */
-int32_t g_app_unused_after_timer_flag = 1;
 /* Origine : 0x00493708 g_FtFullscreenGraphicsModeEnabled. */
 int32_t g_app_fullscreen_graphics_mode_enabled = 1;
 /* Origine : 0x0049370C g_FtGraphicsModeSwitchInProgress. */
 int32_t g_graphics_mode_switch_in_progress = 0;
-/* Origine : 0x00493710 g_FtObservedAbsoluteData_00493710. */
-/** Mot lu par aucun code, après g_graphics_mode_switch_in_progress. */
-int32_t g_app_unused_after_mode_switch_flag = 0;
 /* Origine : 0x00493714 g_FtApplicationLifecyclePhase. */
 int32_t g_application_lifecycle_phase = 0;
-/* Origine : 0x00493718 g_FtSoundWindow. */
-void *g_sound_window = 0;
 /* Origine : 0x0049371C g_FtApplicationClockMilliseconds. */
 int32_t g_application_clock_milliseconds = 0;
-/* Origine : 0x00493720 g_FtApplicationWindowClassName. */
-char g_application_window_class_name[56] = "Fun Tracks";
 /* Origine : 0x00493758 g_FtApplicationWindowTitle. */
 char g_application_window_title[52] = "Fun Tracks";
 /* Origine : 0x00493790 g_FtApplicationInitializationDispatched. */

@@ -12,15 +12,6 @@
 
 extern int32_t g_app_max_sixfold_li00_chunk_size;
 
-#define FT_SCRIPT_PLAYER_ARENA g_script_player_memory_arena_index
-#define FT_MAX_LI01_SCRATCH_SIZE g_app_max_doubled_chunk_size
-#define FT_MAX_LI00_SCRATCH_SIZE g_app_max_sixfold_li00_chunk_size
-#define FT_LI00_RECORD_TABLE g_app_li00_record_table
-#define FT_SCRIPT_PLAYER_ARENA_NAME g_script_player_arena_name
-#define FT_LI00_QUARTER_SCRATCH g_app_li00_quarter_scratch_buffer
-#define FT_LI01_SCRATCH g_app_li01_scratch_buffer
-#define FT_LI03_SECONDARY_LOOKUP g_app_li03_secondary_lookup_table
-#define FT_LI00_SCRATCH g_app_li00_scratch_buffer
 
 /* Defined by update_script_player_object_transforms.c (0x00492AE0). */
 extern char g_script_player_arena_name[14];

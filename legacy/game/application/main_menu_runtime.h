@@ -19,11 +19,6 @@
 #include "application/record_bank_initialization.h"
 #include "application/menu_object_records.h"
 extern FtMenuObjectRecord *g_menu_language_pages[6][FT_MENU_PAGE_COUNT];
-/* File reads and default initialization cover this complete serialized block.
- * Individual fields remain byte views: this is not a recovered full schema. */
-typedef struct FtInputDefaultsSerializedBlock {
-    unsigned char bytes[1431];
-} FtInputDefaultsSerializedBlock;
 
 #ifndef FUNTRACKS_FT_FIXED_SCREEN_POSITION_PARTIAL_DEFINED
 #define FUNTRACKS_FT_FIXED_SCREEN_POSITION_PARTIAL_DEFINED
@@ -59,20 +54,10 @@ typedef struct FtExclusionLocals {
 
 #ifndef FUNTRACKS_FT_MENU_UPDATE_SCRATCH_DEFINED
 #define FUNTRACKS_FT_MENU_UPDATE_SCRATCH_DEFINED
-typedef union FtMenuUpdateScratch {
-    double scale;
-    int32_t preview_keys[4];
-    int32_t participant_positions[72];
-} FtMenuUpdateScratch;
 #endif
 
 #if (!0 || 0)  && !defined(FUNTRACKS_MAIN_MENU_RENDER_CALLBACK_TYPES)
 #define FUNTRACKS_MAIN_MENU_RENDER_CALLBACK_TYPES
-typedef int (*FtConfigureTargetFn)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
-typedef int (*FtMeasureTextFn)(const char *, int32_t);
-typedef int (*FtDrawBoxFn)(int32_t, int32_t, int32_t, int32_t, int32_t);
-typedef int (*FtCopyTargetFn)(uint32_t, uint32_t);
-typedef int (*FtDrawTextFn)(const char *, int32_t, int32_t, int32_t);
 #endif
 
 #ifndef FUNTRACKS_FT_MENU_DISPLAY_DIMENSIONS_DEFINED

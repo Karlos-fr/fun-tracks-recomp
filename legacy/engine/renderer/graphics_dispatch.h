@@ -68,8 +68,6 @@ int32_t ft_render_configure_software_render_target(
     uint32_t bits_per_pixel);
 /** Fixe la fenêtre de tracé du rendu logiciel (case 0x14). */
 int32_t ft_render_set_software_viewport(int32_t left, int32_t top, int32_t right, int32_t bottom);
-/** Trace une liste de commandes du rendu logiciel (case 0x18). */
-int32_t ft_render_process_software_list(FtAddress32 list);
 /** Trace une image du rendu logiciel à une position (x, y en 256e de pixel), avec une
  *  transformation facultative (case 0x1C). */
 int32_t ft_render_draw_software_resource(const FtSoftwareRendererResourceHandle *resource, const int32_t *position,
@@ -77,18 +75,6 @@ int32_t ft_render_draw_software_resource(const FtSoftwareRendererResourceHandle 
 /** Crée, met à jour ou libère une poignée d'image du rendu logiciel (case 0x20) ; rend la poignée. */
 FtSoftwareRendererResourceHandle *ft_render_manage_software_resource_handle(const FtSpriteDescriptor *descriptor,
                                                                             FtSoftwareRendererResourceHandle *handle);
-/** Enregistre, remplace ou retire un descripteur de ressource (case 0x38). */
-int32_t ft_render_manage_software_descriptor(const struct FtRendererResourceDescriptor *descriptor, int32_t index);
-/** Copie complète d'un descripteur de ressource (case 0x34). */
-int32_t ft_render_copy_software_descriptor_deep(void *destination, int32_t index);
-/** Libère une copie de descripteur (case 0x3C). */
-int32_t ft_render_release_software_descriptor_copy(void *descriptor);
-/** Copie simple d'un descripteur de ressource (case 0x40). */
-int32_t ft_render_copy_software_descriptor(uint32_t *destination, int32_t index);
-/** Appelle le rappel de ressource du rendu logiciel, qui renvoie 0 (case 0x44). */
-int32_t ft_render_call_software_resource_callback(uint32_t value);
-int32_t ft_render_software_renderer_get_config_dispatch(struct FtSoftwareRendererConfig *out);
-int32_t ft_render_software_renderer_apply_config_dispatch(const struct FtSoftwareRendererConfig *config);
 
 extern int32_t g_graphics_width;
 extern int32_t g_graphics_height;

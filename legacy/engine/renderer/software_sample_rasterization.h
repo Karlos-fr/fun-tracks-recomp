@@ -28,50 +28,7 @@ static __inline FtRasterSampleEdgeEntry *ft_raster_edge_entry(FtAddress32 buffer
     return ((FtRasterSampleEdgeBuffer *)(uintptr_t)buffer)->rows + row;
 }
 
-// EAX=first_delta, EBX=second_delta, ECX=source; EBX is preserved by the
-// wrapper, the caller cleans the three stack arguments, and there is no return
-// value.
-void ft_render_configure_software_rasterizer_sampling(
-    int32_t first_delta,
-    int32_t second_delta,
-    FtAddress32 source);
-
-/*
- * ABI bridge contract:
- *   EDI = destination, ESI = pixel_count, ECX = sampling_accumulator,
- *   EBX = source_coordinate, EAX = blend_edge_state. The caller cleans the
- *   stack; EBX, ESI, and EDI are preserved. The register kernel has no
- *   separate C return value.
- */
-void ft_render_draw_software_rasterizer_blended_sample_span(
-    FtAddress32 destination,
-    int32_t pixel_count,
-    uint32_t sampling_accumulator,
-    uint32_t source_coordinate,
-    FtAddress32 blend_edge_state);
-
-/*
- * ABI bridge contract:
- *   EDI = destination, ESI = pixel_count, ECX = sampling_accumulator,
- *   EBX = source_coordinate. The caller cleans the stack; EBX, ESI, and EDI
- *   are preserved. The register kernel has no separate C return value.
- */
-void ft_render_draw_software_rasterizer_sample_span(
-    FtAddress32 destination,
-    int32_t pixel_count,
-    uint32_t sampling_accumulator,
-    uint32_t source_coordinate);
-
 void ft_render_initialize_sample_edge_buffers(void);
-void ft_render_rasterize_software_sample_triangle(
-    const FtRasterSampleTriangle *triangle);
-void ft_render_rasterize_clipped_software_sample_triangle(
-    const FtRasterSampleTriangle *triangle);
-int32_t ft_render_compute_raster_sample_edge_slope_q8(
-    int32_t x0,
-    int32_t y0,
-    int32_t x1,
-    int32_t y1);
 void ft_raster_configure_sampling_kernel(void);
 
 /* Register-ABI kernels: EDI destination, ESI pixel count, ECX accumulator,

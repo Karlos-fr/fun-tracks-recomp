@@ -11,9 +11,6 @@
 #include "runtime/file_utility.h"
 #include "platform/memory_resource_management.h"
 #include <string.h>
-/** Chaîne de version en tête des données du module d'origine ; aucune routine ne la lit. */
-/* Origine : 0x004BA780 g_FtString004BA780. */
-char g_file_version_string[] = "File 1.00.0";
 
 extern int32_t g_diag_last_diagnostic_line;
 
@@ -101,13 +98,6 @@ int32_t ft_file_write_exact_file_contents(
     return 1;
 }
 
-/* Origine : 0x00457720 MeasureStreamLengthPreservingPosition. */
-/* Taille d'un fichier ouvert, sans changer sa position. */
-int32_t ft_file_measure_stream_length_preserving_position(FtFsFile *file)
-{
-    return ft_fs_get_size(file);
-}
-
 /* Origine : 0x00457760 GetFileSizeByPath. */
 /*
  * Taille d'un fichier désigné par son chemin.
@@ -125,15 +115,6 @@ int32_t ft_file_delete_file_and_map_result(const char *file_name)
     return ft_fs_delete(file_name) ? 1 : 2060;
 }
 
-/* Origine : 0x004577B0 MoveFileAndMapResult. */
-/* Renomme un fichier. Renvoie 1, ou 2070 en cas d'échec (destination existante comprise). */
-int32_t ft_file_move_file_and_map_result(
-    const char *existing_name,
-    const char *new_name)
-{
-    return ft_fs_rename(existing_name, new_name) ? 1 : 2070;
-}
-
 /* Origine : 0x004577E0 CheckReadableFile. */
 /* Renvoie 1 si le fichier s'ouvre en lecture, 2031 sinon. */
 int32_t ft_file_check_readable_file(const char *file_name)
@@ -147,29 +128,4 @@ int32_t ft_file_check_readable_file(const char *file_name)
 
     ft_fs_close(file);
     return 1;
-}
-
-/* Origine : 0x00457810 OpenFirstCandidatePathWithSuffix. */
-/*
- * Ouvre en lecture et écriture « <préfixe><suffixe> » pour le premier préfixe d'une liste
- * terminée par une chaîne vide. Aucun appelant connu.
- * Bizarrerie d'origine : la lisibilité est testée sur le suffixe seul, et le test rend 2031 (non
- * nul) en cas d'échec : le premier préfixe est toujours pris.
- */
-FtFsFile *ft_file_open_first_candidate_path_with_suffix(
-    const char *suffix,
-    const char *const *path_prefixes)
-{
-    char file_name[516];
-
-    while ((*path_prefixes)[0] != '\0') {
-        strcpy(file_name, *path_prefixes);
-        strcat(file_name, suffix);
-        if (ft_file_check_readable_file(suffix) != 0) {
-            return ft_fs_open_update(file_name);
-        }
-        ++path_prefixes;
-    }
-
-    return 0;
 }

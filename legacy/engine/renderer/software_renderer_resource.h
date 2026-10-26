@@ -15,21 +15,7 @@ int32_t ft_render_initialize_software_renderer_resource_handle_pool(void);
 FtSoftwareRendererResourceHandle *ft_render_manage_software_renderer_resource_handle(
     const FtSpriteDescriptor *descriptor,
     FtSoftwareRendererResourceHandle *handle);
-int ft_render_manage_software_renderer_resource_descriptor(
-    const void *descriptor,
-    int index);
-int32_t ft_render_copy_software_renderer_resource_descriptor_deep(
-    void *destination,
-    int32_t index);
-int32_t ft_render_release_software_renderer_resource_descriptor_copy(void *descriptor);
-int32_t ft_render_copy_software_renderer_resource_descriptor(
-    uint32_t *destination,
-    int32_t index);
-int ft_render_forward_resource_callback(unsigned int value);
 
-/* External renderer and rasterizer dependencies. */
-int32_t ft_render_resource_callback_returns_zero(
-    uint32_t value);
 extern void ft_raster_configure_lookup_sampling_kernel(void);
 
 /** Tampons d'arête (haut, longue, bas) du rasteriseur « lookup », voir software_lookup_rasterization.h. */

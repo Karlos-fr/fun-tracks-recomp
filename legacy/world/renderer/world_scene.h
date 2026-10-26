@@ -47,7 +47,7 @@ typedef struct FtWorldRendererState {
     int32_t near_object_count;         /* +0x60 */
     int32_t near_object_count_copy;    /* +0x64 */
     int32_t emitted_bucket_count;      /* +0x68 */
-    int32_t unknown_6c;                /* +0x6C */
+    int32_t unread_6c;                 /* +0x6C, aucun lecteur connu */
     int32_t target[3];                 /* +0x70 */
     int32_t roll;                      /* +0x7C */
     int32_t scaled_width;              /* +0x80 */
@@ -119,10 +119,7 @@ int ft_scene_initialize_spatial_object(
     short radius_or_auto,
     unsigned short visibility_group);
 int32_t __cdecl ft_scene_remove_world_spatial_object(FtAnimatedObjectTransform *owner);
-int32_t ft_scene_return_world_spatial_object_to_pool(FtAnimatedObjectTransform *owner);
 int32_t ft_scene_configure_world_renderer_dimensions(int32_t width, int32_t height);
-
-void ft_scene_accumulate_random_world_memory_samples(int32_t);
 
 /* Indexed texture preparation (same original file). */
 /* Four interpolated rows follow the packed key of four source indices. */
@@ -143,18 +140,6 @@ typedef union FtRgbComponents {
     int component[3];
 } FtRgbComponents;
 
-typedef struct FtRgbInt32 {
-    int32_t red;
-    int32_t green;
-    int32_t blue;
-} FtRgbInt32;
-
-typedef struct FtRgb8 {
-    unsigned char red;
-    unsigned char green;
-    unsigned char blue;
-} FtRgb8;
-
 typedef struct FtPaletteRgbBytes {
     unsigned char values[768];
 } FtPaletteRgbBytes;
@@ -170,12 +155,6 @@ int32_t ft_scene_build_texture_mipmaps(
 void ft_scene_build_palette_interpolated_texture_blocks(
     const unsigned char *source_indices, const unsigned char *palette_rgba,
     int unused_width, int source_height, FtAddress32 *output_block_planes);
-void ft_scene_copy_rgb_palette_to_four_byte_entries(
-    const unsigned char *source_rgb, unsigned char *destination_entries);
-void ft_scene_convert_indexed_image_with_optional_radius_dither(
-    const unsigned char *source, unsigned char *destination,
-    int32_t width, int32_t height, int32_t row_stride,
-    const unsigned char *palette_entries, const void *unused_context, int32_t radius);
 void ft_scene_convert_indexed_image_with_palette_dither(
     const unsigned char *source, unsigned char *destination,
     int32_t width, int32_t height, int32_t row_stride,
@@ -186,8 +165,6 @@ void ft_scene_convert_indexed_image_with_radius_palette_dither(
     const unsigned char *palette_entries, const void *unused_context, int32_t radius);
 void ft_scene_load_or_build_palette_conversion_table(
     void *unused_workspace, const unsigned char *palette);
-int32_t ft_scene_find_nearest_palette_color_index(
-    const FtRgbInt32 *target, const FtRgb8 *palette);
 
 
 /* World renderer geometry (same original file). */
@@ -292,14 +269,12 @@ typedef struct FtPolygonVariantState {
 int32_t ft_scene_update_orientation_angles(void);
 int32_t __cdecl ft_scene_collect_nearby_world_spatial_objects(void);
 int32_t __cdecl ft_scene_build_world_renderer_view_transform(void);
-int32_t __cdecl ft_scene_build_world_renderer_visible_primitive_list(void);
 void __cdecl ft_scene_build_world_renderer_polygon_commands(void);
 int32_t __cdecl ft_scene_process_world_renderer_polygon_batch(void);
 int32_t __cdecl ft_scene_transform_world_renderer_polygon_variant_a(
     int32_t dx,int32_t dy,int32_t dz,FtSpatialObject *object,int32_t *mesh);
 int32_t __cdecl ft_scene_transform_world_renderer_polygon_variant_b(
     int32_t dx,int32_t dy,int32_t dz,FtSpatialObject *object,int32_t *mesh);
-int32_t ft_scene_return_zero_before_renderer_rotation_matrix_build(void);
 void ft_scene_build_world_renderer_fixed_rotation_matrix_3x3(
     FtFixedRotationMatrix3x3 *matrix);
 
@@ -307,11 +282,6 @@ void ft_scene_build_world_renderer_fixed_rotation_matrix_3x3(
 /* Native x86 views used by renderer command dispatch and bucket payloads. */
 
 typedef void (__cdecl *FtRendererOpcodeCallback)(void);
-
-typedef struct FtValueNode {
-    uint32_t value;
-    struct FtValueNode *next;
-} FtValueNode;
 
 typedef struct FtBucketNode {
     int32_t *payload;
@@ -330,15 +300,6 @@ typedef struct FtRendererType2Payload {
     int32_t command_value;
     unsigned char *render_data;
 } FtRendererType2Payload;
-
-typedef struct FtRendererCommandPayload24 {
-    uint32_t command_tag;
-    int32_t triplet_x;
-    int32_t triplet_y;
-    uint32_t triplet_z_unwritten; /* +0x0C, laissé tel quel par l'émetteur */
-    int32_t command_value;
-    uint32_t zero_14;
-} FtRendererCommandPayload24;
 
 typedef struct FtRendererPairedTripletPayload36 {
     uint32_t command_tag;
@@ -508,10 +469,8 @@ typedef struct FtRendererOpcode8Payload {
     int32_t converted_b_40;     /* 64 */
 } FtRendererOpcode8Payload;
 
-int __cdecl ft_scene_return_zero_before_rasterizer_dispatch_selection(void);
 void __cdecl ft_scene_select_world_renderer_rasterizer_callbacks(void);
 void ft_scene_stop_command_list(void);
-int32_t __cdecl ft_scene_collect_and_clear_renderer_bucket_payloads(void);
 void __cdecl ft_scene_emit_tagged_renderer_bucket_payload(void);
 void __cdecl ft_scene_emit_paired_triplet_renderer_bucket_payload40_zero_tail(void);
 void __cdecl ft_scene_emit_triangle_renderer_bucket_payload48(void);

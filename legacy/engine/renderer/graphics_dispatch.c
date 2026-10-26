@@ -122,12 +122,6 @@ int32_t ft_render_set_software_viewport(int32_t left, int32_t top, int32_t right
     return ft_render_set_software_renderer_viewport(left, top, right, bottom);
 }
 
-/* Origine : 0x00456E40 SoftwareRendererDispatch18. */
-int32_t ft_render_process_software_list(FtAddress32 list)
-{
-    return ft_render_process_software_renderer_list(list);
-}
-
 /* Origine : 0x00456E50 SoftwareRendererDispatch1C. */
 int32_t ft_render_draw_software_resource(const FtSoftwareRendererResourceHandle *resource, const int32_t *position,
                                          const FtSoftwareRendererTransform *transform)
@@ -142,57 +136,6 @@ FtSoftwareRendererResourceHandle *ft_render_manage_software_resource_handle(cons
     return ft_render_manage_software_renderer_resource_handle(descriptor, handle);
 }
 
-/* Origine : 0x00456EF0 SoftwareRendererDispatch38. */
-int32_t ft_render_manage_software_descriptor(const FtRendererResourceDescriptor *descriptor, int32_t index)
-{
-    return ft_render_manage_renderer_resource_descriptor(descriptor, index);
-}
-
-/* Origine : 0x00456F10 SoftwareRendererDispatch34. */
-int32_t ft_render_copy_software_descriptor_deep(void *destination, int32_t index)
-{
-    return ft_render_copy_software_renderer_resource_descriptor_deep(destination, index);
-}
-
-/* Origine : 0x00456F30 SoftwareRendererDispatch3C. */
-int32_t ft_render_release_software_descriptor_copy(void *descriptor)
-{
-    return ft_render_release_software_renderer_resource_descriptor_copy(descriptor);
-}
-
-/* Origine : 0x00456F40 SoftwareRendererDispatch40. */
-int32_t ft_render_copy_software_descriptor(uint32_t *destination, int32_t index)
-{
-    return ft_render_copy_software_renderer_resource_descriptor(destination, index);
-}
-
-/* Origine : 0x00456F60 SoftwareRendererDispatch44. */
-int32_t ft_render_call_software_resource_callback(uint32_t value)
-{
-    return ft_render_resource_callback_returns_zero(value);
-}
-
-/* Origine : 0x00456F70 SoftwareRendererGetConfigDispatch. */
-int32_t ft_render_software_renderer_get_config_dispatch(FtSoftwareRendererConfig *out)
-{
-    return ft_render_get_software_renderer_config(out);
-}
-
-/* Origine : 0x00456F80 SoftwareRendererApplyConfigDispatch. */
-int32_t ft_render_software_renderer_apply_config_dispatch(const FtSoftwareRendererConfig *config)
-{
-    return ft_render_apply_software_renderer_config(config);
-}
-
-/* Display mode (0x004BA6D8-0x004BA6E7). The engine library's data follows
- * the order in which LINK pulled its members: this block sits between the
- * data of the LFT font object (pulled second) and the software renderer's
- * (pulled fourth), so it belongs to this object, pulled third. In the
- * DirectDraw backend object it made LINK pull that object at the first game
- * reference, ten members too early. */
-/** Chaîne de version en tête des données du module d'origine ; aucune routine ne la lit. */
-/* Origine : 0x004BA6D0 g_FtString004BA6D0. */
-char g_render_graphics_version_string[] = "1.01.0";
 /* Origine : 0x004BA6D8 g_FtGraphicsWidth. */
 int32_t g_graphics_width=640;
 /* Origine : 0x004BA6DC g_FtGraphicsHeight. */
@@ -206,7 +149,3 @@ int32_t g_graphics_back_buffer_count=1;
 extern int32_t g_game_frame_presentation_mode;
 /* Origine : 0x0050E688 g_FtGraphicsSurfaceStateByOffset50E688. */
 FtGraphicsSurfaceRecords g_graphics_surface_records;
-
-/** Deux mots jamais lus qui ferment les données du module d'origine (0, puis 1.0f). */
-/* Origine : 0x004BA6E8 g_FtObservedAbsoluteData_004BA6E8. */
-unsigned char g_graphics_dispatch_trailing_words[8] = { 0, 0, 0, 0, 0, 0, 0x80, 0x3F };

@@ -39,8 +39,6 @@ extern const float g_software_renderer_fixed_transform_scale;
 /* Native byte cursor: keeps staged list reads in MSVC 4.2.
  * Proof: reconstruction/historical/004573F0/summary.json. */
 extern const char *g_software_renderer_current_list_entry;
-extern uint32_t g_software_renderer_list_entry_stride_dwords;
-extern FtRasterSampleTriangle g_software_renderer_raster_sample_triangle;
 /** Table de couleurs (256 octets) appliquée par les copies d'image du rendu logiciel ; posée par le jeu avant de dessiner. Origine : 0x005C80A8. */
 extern uint8_t *g_render_active_color_lookup_table;
 
@@ -102,23 +100,15 @@ extern FtSoftwareRendererBlitCommand g_software_renderer_blit_command;
 int32_t ft_render_register_software_renderer_callbacks(void);
 int32_t ft_render_software_renderer_callback00(void);
 int32_t ft_render_software_renderer_callback04(void);
-int32_t ft_render_software_renderer_callback08(void);
-int32_t ft_render_software_renderer_callback0c(void);
 int32_t ft_render_configure_software_renderer_state(
     FtAddress32 buffer, uint32_t pitch, uint32_t width,
     uint32_t height, uint32_t bits_per_pixel);
 int32_t ft_render_set_software_renderer_viewport(int32_t left, int32_t top, int32_t right, int32_t bottom);
-int32_t ft_render_get_software_renderer_config(FtSoftwareRendererConfig *out);
-int32_t ft_render_apply_software_renderer_config(const FtSoftwareRendererConfig *config);
 int32_t ft_render_submit_software_renderer_resource(
     FtAddress32 resource, FtAddress32 position,
     const FtSoftwareRendererTransform *transform);
-int32_t ft_render_process_software_renderer_list(FtAddress32 list_address);
-void ft_render_ignore_software_renderer_list_value(int32_t unused);
-void ft_render_rasterize_current_software_renderer_list_triangle(void);
 void ft_render_rasterize_current_software_renderer_resource(void);
 
-int32_t ft_render_resource_callback_returns_zero(uint32_t value);
 void ft_raster_blit_kernel(void);
 
 #endif

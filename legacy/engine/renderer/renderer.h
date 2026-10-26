@@ -24,22 +24,5 @@ typedef struct FtSoftwareRendererConfig {
 } FtSoftwareRendererConfig;
 
 
-typedef struct FtRasterSampleTriangle {
-    uint32_t reserved_00;
-    int32_t x0_04;
-    int32_t y0_08;
-    int32_t x1_0c;
-    int32_t y1_10;
-    int32_t x2_14;
-    int32_t y2_18;
-    int32_t sample0_a_1c;
-    int32_t sample0_b_20;
-    int32_t sample1_a_24;
-    int32_t sample1_b_28;
-    int32_t sample2_a_2c;
-    int32_t sample2_b_30;
-    FtAddress32 source_34;
-} FtRasterSampleTriangle;
-
 
 #endif /* FUNTRACKS_RENDERER_H */

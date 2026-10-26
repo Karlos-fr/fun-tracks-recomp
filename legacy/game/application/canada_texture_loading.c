@@ -14,13 +14,6 @@ extern char g_app_canada_shadow_file_name[25];
 extern uint8_t *g_app_canada_texture_page_table_anchor[30];
 extern uint8_t *g_app_canada_texture_load_buffer;
 
-#define FT_CANADA_TEXTURE_FILE_NAMES \
-    ((const char *)&g_app_canada_texture_file_names[0])
-#define FT_CANADA_TEXTURE_FILE_NAMES_END \
-    ((const char *)&g_app_canada_shadow_file_name[0])
-#define FT_CANADA_TEXTURE_PAGE_TABLE \
-    ((FtAddress32 *)g_app_canada_texture_page_table_anchor)
-#define FT_CANADA_TEXTURE_LOAD_BUFFER g_app_canada_texture_load_buffer
 
 /* Defined by update_script_player_object_transforms.c (0x00492198). */
 extern char g_app_canada_texture_file_names[

@@ -20,9 +20,6 @@
 #define FT_Z4 FT_Z2 FT_Z2
 #define FT_Z8 FT_Z4 FT_Z4
 #define FT_Z16 FT_Z8 FT_Z8
-#define FT_Z32 FT_Z16 FT_Z16
-#define FT_Z64 FT_Z32 FT_Z32
-#define FT_Z128 FT_Z64 FT_Z64
 
 /* Car (18508 bytes) and race participant (76 bytes) records by index and
  * byte offset, and the per-font horizontal alignment (1600-byte stride). */
@@ -427,12 +424,6 @@ int32_t g_frame_rate_sample_total = 0;
 int32_t g_frame_rate_sample_count = 0;
 /* Origine : 0x00494970 g_FtGamePaused. */
 int32_t g_game_paused = 0;
-/* Origine : 0x00494974 g_FtObservedAbsoluteData_00494974. */
-/** Mot lu par aucun code, après g_game_paused. */
-int32_t g_game_unused_after_paused_flag = 0;
-/* Origine : 0x00494978 g_FtObservedAbsoluteData_00494978. */
-/** Mot lu par aucun code, avant g_app_selected_menu_repeat. */
-int32_t g_game_unused_before_menu_repeat = 0;
 /* Origine : 0x0049497C g_FtSelectedMenuRepeat. */
 int32_t g_app_selected_menu_repeat = 0;
 /* Origine : 0x00494980 g_FtObservedAbsoluteData_00494980. */
@@ -443,16 +434,10 @@ int32_t g_game_last_cd_music_check_s = 0;
 int32_t g_app_observed_car_index = 0;
 /* Origine : 0x00494988 g_FtObservedCarSwitchDelay. */
 int32_t g_app_observed_car_switch_delay = 0;
-/* Origine : 0x0049498C g_FtObservedAbsoluteData_0049498C. */
-/** Mot (1) lu par aucun code, après g_app_observed_car_switch_delay. */
-int32_t g_game_unused_after_observed_car_delay = 1;
 /* Origine : 0x00494990 g_FtObservedAbsoluteData_00494990. */
 /** Réglage de mise au point (0 dans l'original) : à 1, le second jeu d'effets de voiture est
  *  émis sur toutes les cases de piste. */
 int32_t g_game_debug_forces_car_effects = 0;
-/* Origine : 0x00494994 g_FtObservedAbsoluteData_00494990. */
-/** Réglage de mise au point (0 dans l'original) : affiche les images par seconde en course. */
-int32_t g_game_debug_frame_rate_enabled = 0;
 /* Origine : 0x00494998 g_FtObservedAbsoluteData_00494990. */
 /** Mis à 1 après le chargement de la surface du niveau et lu par aucun code. */
 int32_t g_game_unread_level_surface_flag = 0;
@@ -476,21 +461,10 @@ int32_t g_menu_vertical_intent = 0;
 int32_t g_menu_previous_horizontal_intent = 0;
 /* Origine : 0x004949B8 g_FtMenuPreviousVerticalIntent. */
 int32_t g_menu_previous_vertical_intent = 0;
-/* Origine : 0x004949BC g_FtRecordingOverlayEnabled. */
-int32_t g_app_recording_overlay_enabled = 0;
 /* Origine : 0x004949C0 g_FtGameStateByOffset4949C0. */
 /** Copie d'un mot de l'état du CD audio (+0x38C) à la fin de l'initialisation, remise à 0 par la
  *  physique des voitures et lue par aucun code. */
 int32_t g_game_unread_cd_audio_word = 0;
-/* Origine : 0x004949C4 g_FtObservedAbsoluteData_004949C4. */
-/** Mot lu par aucun code, avant g_race_view_scale_pairs. */
-int32_t g_game_unused_before_view_scales_0 = 0;
-/* Origine : 0x004949C8 g_FtObservedAbsoluteData_004949C8. */
-/** Mot lu par aucun code, avant g_race_view_scale_pairs. */
-int32_t g_game_unused_before_view_scales_1 = 0;
-/* Origine : 0x004949CC g_FtObservedAbsoluteData_004949CC. */
-/** Mot lu par aucun code, avant g_race_view_scale_pairs. */
-int32_t g_game_unused_before_view_scales_2 = 0;
 /* Origine : 0x004949D0 g_FtRaceViewScalePairs. */
 double g_race_view_scale_pairs[8] = {
     1.0, 1.0,
@@ -508,9 +482,6 @@ char g_app_car_model_names[11][9] = {
     "COOPER", "PORSCHE", "JEEP", "COP", "MUSTANG", "SCHOOL",
     "VAN", "VW", "TRUCK", "DODGE", "NASCAR"
 };
-/* Origine : 0x00494AB4 g_FtString00494AB4. */
-/** Chemin d'un fichier de trajectoire de test (CARS\TEST.AIS). */
-char *g_app_test_ais_file_name = "CARS\\TEST.AIS";
 /* Origine : 0x00494AB8 g_FtObservedPointer_00494AB8. */
 /** Nom du fichier des réglages et meilleurs temps (fun_win.btz), relu au départ de chaque course. */
 char *g_app_settings_file_name = "fun_win.btz";
@@ -1139,9 +1110,6 @@ int32_t g_sim_car_particle_frames[2][16] = { {
         0, 42, 42, 84, 42, 42, 84, 84, 84, 42, 126, 84,
         126, 42, 168, 84
     } };
-/* Origine : 0x00498408 g_FtObservedInitializedBlock_00498388. */
-/** Cadre de sprite lu par aucun code. */
-int32_t g_sim_unused_particle_frame[4] = { 33, 84, 66, 117 };
 /* Origine : 0x00498418 g_FtObservedInitializedBlock_00498388. */
 /** Cadre de sprite unique des particules projetées au hasard par les voitures. */
 int32_t g_sim_single_particle_frame[4] = { 0, 148, 33, 181 };
@@ -1158,9 +1126,6 @@ int32_t g_track_world_frame_intervals[7] = { 6, 20, 2, 4, 12, 9, 12 };
 /** Ordre des circuits du championnat (4 niveaux × 7 circuits), lu à l'indice difficulté × 7 +
  *  circuit. */
 int32_t g_race_track_order_by_difficulty[4][7] = { { 0, 1, 2, 3, 4, 0, 0 }, { 3, 2, 0, 4, 1, 5, 0 }, { 4, 3, 5, 1, 0, 2, 6 }, { 5, 0, 4, 6, 2, 1, 3 } };
-/* Origine : 0x004984F0 g_FtObservedInitializedBlock_00498480. */
-/** Dix mots après l'ordre des circuits, lus par aucun code. */
-int32_t g_race_unused_after_track_order[10] = { 0, 0, 22848, 31581, 0, 0, 0, 0, 0, 0 };
 /* Origine : 0x00498518 g_FtCarSoundTrackReferences. */
 /** Caméras fixes au bord de la piste après l'arrivée, trois par circuit (7 circuits). */
 FtSimTrackCamera g_car_sound_track_references[21] = {

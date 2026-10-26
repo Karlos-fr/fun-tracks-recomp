@@ -16,10 +16,4 @@ void ft_sim_draw_bitmap_font_text_to_8bit_surface(
     const void *font_data,
     int color_bias);
 void ft_sim_update_car_track_interaction(char car_index);
-void ft_sim_draw_debug_integer_label_and_advance_row(
-    const char *label,
-    int32_t value);
-void ft_sim_draw_debug_float_label_and_advance_row(
-    const char *label,
-    double value);
 #endif

@@ -21,11 +21,6 @@
 #include "simulation/car.h"
 
 /* Proven partial views; functional grouping does not prove an object boundary. */
-#pragma pack(push, 4)
-
-
-
-#pragma pack(pop)
 
 
 
@@ -62,24 +57,13 @@ typedef struct FtResultsLocals {
 
 typedef int32_t I32;
 
-typedef uint32_t U32;
-
 typedef unsigned char U8;
 
 
 typedef struct Font { I32 loaded; I32 alignment; U8 rest[0x640-8]; } Font;
 
-#pragma pack(push, 4)
 
 
-
-#pragma pack(pop)
-
-
-#pragma pack(push, 4)
-
-
-#pragma pack(pop)
 
 
 #pragma pack(push, 4)
@@ -244,7 +228,6 @@ extern char g_app_gold_statue_requirement_line1[6][2][35];
 extern char g_app_try_league_message_format[240];
 extern double g_race_elapsed_seconds;
 extern int32_t g_app_current_frame_rate;
-extern int32_t g_app_recording_overlay_enabled;
 extern uint8_t *g_sim_ignition_bitmap_font_data;
 extern int32_t g_sim_opponent_configuration_index;
 extern int32_t g_sim_remaining_participant_count;
@@ -274,13 +257,11 @@ extern double sin(double);
 
 void ft_app_render_race_frame(double delta);
 int32_t ft_app_update_observed_car_selection(void);
-void ft_app_mirror_race_participant_framebuffer_region(int32_t participant_index);
 void ft_app_apply_framebuffer_warp_blend(int32_t amount);
 void ft_app_render_pause_menu_overlay(void);
 void ft_app_render_confirmation_prompt_overlay(void);
 int32_t ft_app_update_race_results_presentation(void);
 void __cdecl ft_app_render_race_results_screen(void);
-void ft_app_render_debug_telemetry(void);
 void ft_app_draw_car_coordinate_debug_overlay(void);
 void ft_app_render_race_hud_status(int32_t car_index, void *effect_context);
 char *ft_app_format_race_time(double elapsed_seconds);

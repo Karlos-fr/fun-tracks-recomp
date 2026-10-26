@@ -23,10 +23,6 @@ int32_t g_net_is_session_active = 0;
 /* Origine : 0x0050F80C g_FtObservedAbsoluteData_0050F80C. */
 int32_t g_net_is_player_list_full;
 
-/* Origine : 0x0050F810 g_FtDirectPlayPlayerNameBuffer. */
-/* Écrit en 1997 en rejoignant une session (0x0045A9D0) ; aucune routine du jeu ne le lit. */
-char g_direct_play_player_name_buffer[80];
-
 /* Origine : 0x0050F860 g_FtObservedAbsoluteData_0050F860. */
 FtNetConnectionCaps g_net_session_caps;
 
@@ -238,13 +234,6 @@ int32_t ft_net_refresh_direct_play_player_list(void)
     }
 
     return 1;
-}
-
-/* Origine : 0x0045A260 ReturnTwoByOffset45A260. */
-/* Renvoie 2 ; aucun appelant connu. */
-int32_t ft_net_return_two(void)
-{
-    return 2;
 }
 
 

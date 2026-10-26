@@ -8,9 +8,6 @@
 #include "renderer/graphics_dispatch.h"
 #include "platform/directinput_backend.h"
 
-/** Chaîne de version en tête des données du module d'origine ; aucune routine ne la lit. */
-/* Origine : 0x004BAB04 g_FtString004BAB04. */
-char g_platform_memory_version_string[] = "1.00.0";
 /* Origine : 0x005C5470 g_FtMemoryArenaTable. */
 FtMemoryArena *g_memory_arena_table[FT_MEMORY_ARENA_COUNT];
 
@@ -360,40 +357,6 @@ int32_t __cdecl ft_platform_release_registered_memory_resources(void)
     return 1;
 }
 
-/* Origine : 0x0045B410 RegisterLftFontCleanupResourceFlag20000. */
-int32_t __cdecl ft_platform_register_lft_font_cleanup_resource_flag20000(uint32_t owner)
-{
-    int32_t slot_index;
-    int32_t inactive;
-
-    if (g_diag_registered_memory_resources_initialized[0] == 0) {
-        return 0;
-    }
-
-    slot_index = 0;
-    inactive = 0;
-    do {
-        if (slot_index == 200) {
-            return -1;
-        }
-        if (g_sys_registered_memory_resource_active[slot_index] == inactive) {
-            break;
-        }
-        ++slot_index;
-    } while (slot_index <= 200);
-
-    g_sys_registered_memory_resource_active[slot_index] = 1;
-    g_sys_registered_memory_resource_flags[slot_index] = 0x20000;
-    g_sys_registered_memory_resource_name[slot_index] =
-        g_render_lft_font_cleanup_name;
-    g_sys_registered_memory_resource_owner[slot_index] = owner;
-    g_sys_registered_memory_resource_value[slot_index] =
-        g_render_lft_font_cleanup_value;
-    g_sys_registered_memory_resource_release_callback[slot_index] =
-        g_render_lft_font_cleanup_callback;
-    return slot_index;
-}
-
 /* Origine : 0x0045B490 RegisterLftFontCleanupResourceFlag10000. */
 int32_t __cdecl ft_platform_register_lft_font_cleanup_resource_flag10000(uint32_t owner)
 {
@@ -428,16 +391,6 @@ int32_t __cdecl ft_platform_register_lft_font_cleanup_resource_flag10000(uint32_
     return slot_index;
 }
 
-/* Origine : 0x0045B510 ClearRegisteredMemoryResourceSlot. */
-int32_t __cdecl ft_platform_clear_registered_memory_resource_slot(uint32_t slot_index)
-{
-    if (g_diag_registered_memory_resources_initialized[0] == 0) {
-        return 0;
-    }
-    g_sys_registered_memory_resource_active[slot_index] = 0;
-    return 1;
-}
-
 
 /* Origine : 0x0045B540 DeactivateRegisteredMemoryResourcesByOwner. */
 int32_t __cdecl ft_platform_deactivate_registered_memory_resources_by_owner(uint32_t owner)
@@ -452,39 +405,6 @@ int32_t __cdecl ft_platform_deactivate_registered_memory_resources_by_owner(uint
         if (g_sys_registered_memory_resource_active[index] == 1 &&
             g_sys_registered_memory_resource_owner[index] == owner) {
             g_sys_registered_memory_resource_active[index] = 0;
-        }
-    }
-
-    return 1;
-}
-
-/* Origine : 0x0045B580 ReleaseRegisteredMemoryResourceSlot. */
-int32_t __cdecl ft_platform_release_registered_memory_resource_slot(uint32_t slot_index)
-{
-    if (g_diag_registered_memory_resources_initialized[0] == 0) {
-        return 0;
-    }
-    g_sys_registered_memory_resource_active[slot_index] = 0;
-    g_sys_registered_memory_resource_release_callback[slot_index](
-        g_sys_registered_memory_resource_value[slot_index]);
-    return 1;
-}
-
-/* Origine : 0x0045B5C0 ReleaseRegisteredMemoryResourcesByOwner. */
-int32_t __cdecl ft_platform_release_registered_memory_resources_by_owner(uint32_t owner)
-{
-    int32_t index;
-
-    if (g_diag_registered_memory_resources_initialized[0] == 0) {
-        return 0;
-    }
-
-    for (index = 0; index < FT_REGISTERED_MEMORY_RESOURCE_COUNT; ++index) {
-        if (g_sys_registered_memory_resource_active[index] == 1 &&
-            g_sys_registered_memory_resource_owner[index] == owner) {
-            g_sys_registered_memory_resource_active[index] = 0;
-            g_sys_registered_memory_resource_release_callback[index](
-                g_sys_registered_memory_resource_value[index]);
         }
     }
 

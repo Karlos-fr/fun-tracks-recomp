@@ -56,12 +56,8 @@ int32_t __cdecl ft_platform_shutdown_memory_subsystem(void);
 int32_t __cdecl ft_platform_acquire_registered_memory_resource_handle(void);
 int32_t __cdecl ft_platform_initialize_indexed_resource_state(void);
 int32_t __cdecl ft_platform_release_registered_memory_resources(void);
-int32_t __cdecl ft_platform_register_lft_font_cleanup_resource_flag20000(uint32_t owner);
 int32_t __cdecl ft_platform_register_lft_font_cleanup_resource_flag10000(uint32_t owner);
-int32_t __cdecl ft_platform_clear_registered_memory_resource_slot(uint32_t slot_index);
 int32_t __cdecl ft_platform_deactivate_registered_memory_resources_by_owner(uint32_t owner);
-int32_t __cdecl ft_platform_release_registered_memory_resource_slot(uint32_t slot_index);
-int32_t __cdecl ft_platform_release_registered_memory_resources_by_owner(uint32_t owner);
 
 
 #endif

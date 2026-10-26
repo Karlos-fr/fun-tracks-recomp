@@ -44,19 +44,10 @@ typedef struct FtWorldSpatialMeshSource {
 #define FT_NESTED_RECORD_AT_OFFSET(byte_offset) \
     (*(FtNestedAllocationRecord **)((char *)FT_NESTED_RECORD_TABLE + (unsigned int)(byte_offset)))
 
-/* Defined by the world scene file (0x005C5390). */
-/* Defined by the palette file (its first datum, 0x0047C67C). */
-extern FtAddress32 g_gfx_secondary_signed_square_lookup_center_pointer;
-
 /* Origine : 0x0047C044 g_FtNestedAllocationRecordTable. */
 FtNestedAllocationRecord **g_app_nested_allocation_record_table = 0;
 /* Origine : 0x0047C048 g_FtNestedAllocationRecordCount. */
 int g_app_nested_allocation_record_count = 0;
-
-/* Squares of -299..299. The code addresses the table from its centre
- * (index 299, 0x005C3AA0) and writes both halves from there. */
-/* Origine : 0x005C35F4 g_FtSecondarySignedSquareLookupCenter. */
-int g_app_secondary_signed_square_lookup_center[599];
 
 /* Origine : 0x00401850 ReleaseNestedAllocationRecordTable. */
 /*
@@ -635,50 +626,3 @@ int ft_app_is_tagged_point_within_bounds(
 }
 
 
-/* Origine : 0x00402250 NoOpOneArgument. */
-/*
- * Accepts one value and intentionally performs no operation.
- *
- * Parameters:
- *   unused: ignored value retained by the original call contract.
- * Returns: nothing.
- */
-void ft_app_no_op_one_argument(int unused)
-{
-    (void)unused;
-}
-
-
-/* Origine : 0x00402260 InitializeSecondarySignedSquareLookupTable. */
-/*
- * Lazily fills the secondary lookup table with squares for -299 through 299.
- *
- * Parameters: none.
- * Returns: nothing.
- */
-void ft_app_initialize_secondary_signed_square_lookup_table(void)
-{
-    int byte_offset;
-    int index;
-    int *center;
-
-    center = &g_app_secondary_signed_square_lookup_center[299];
-    if ((int *)(uintptr_t)g_gfx_secondary_signed_square_lookup_center_pointer
-            != center) {
-        g_gfx_secondary_signed_square_lookup_center_pointer =
-            (FtAddress32)(uintptr_t)center;
-        index = 0;
-        do {
-            byte_offset = (unsigned int)index * sizeof(int);
-            *(int *)(uintptr_t)(
-                byte_offset + g_gfx_secondary_signed_square_lookup_center_pointer) =
-                    index * index;
-            *(int *)(uintptr_t)(
-                g_gfx_secondary_signed_square_lookup_center_pointer - byte_offset) =
-                    *(int *)(uintptr_t)(
-                        byte_offset
-                        + g_gfx_secondary_signed_square_lookup_center_pointer);
-            ++index;
-        } while (index < 300);
-    }
-}

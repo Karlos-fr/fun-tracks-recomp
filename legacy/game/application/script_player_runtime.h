@@ -93,8 +93,6 @@ typedef struct FtLi03Record {
     uint8_t *secondary_lookup_value_1c;    /**< Table d'ombrage. */
 } FtLi03Record;
 
-typedef void (*FtInputPollHook)(void);
-
 #ifndef FUNTRACKS_FT_FIXED_SCREEN_POSITION_PARTIAL_DEFINED
 #define FUNTRACKS_FT_FIXED_SCREEN_POSITION_PARTIAL_DEFINED
 typedef struct FtFixedScreenPositionPartial {
@@ -158,7 +156,6 @@ extern double g_menu_ripple_in_time;
 extern uint8_t *g_menu_palette;
 extern int32_t g_menu_pending_network_role_selection;
 extern int32_t g_game_skip_display_mode_prepass_once;
-extern void *g_game_main_window;
 extern int32_t g_net_session_mode;
 
 extern uint32_t g_menu_display_width;

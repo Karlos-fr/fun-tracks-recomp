@@ -33,9 +33,6 @@ typedef struct FtRenderAuxRecord {
     double combined_scale;         /**< +0x60, 25 en 320×200, 10 sinon. */
     uint8_t other_state_b[0x60];   /**< +0x68, non lu ici. */
 } FtRenderAuxRecord;
-typedef struct FtModeSettings {
-    int32_t width, height, bits, flags;
-} FtModeSettings;
 /** Vue partielle de l'enregistrement pointé par le bloc 0x00563C30 (+4) : seul le second mot
  *  est lu, pour assombrir la palette (part = palette_factor / 2 * 0,01). */
 typedef struct FtLevelInfo { int32_t not_read_here, palette_factor; } FtLevelInfo;
@@ -110,8 +107,6 @@ int32_t ft_gfx_present_frame_impl(void);
 
 typedef struct FtByteOne { unsigned char v; } FtByteOne;
 
-void __cdecl ft_gfx_clamp_rgb_palette_difference(const unsigned char *source_a,
-    const unsigned char *source_b, unsigned char *destination, int32_t threshold);
 void __cdecl ft_gfx_blend_rgb_palette_bytes(const unsigned char *source_a,
     const unsigned char *source_b, unsigned char *destination, int32_t factor);
 
@@ -120,18 +115,6 @@ void __cdecl ft_gfx_blend_rgb_palette_bytes(const unsigned char *source_a,
 
 
 
-
-void ft_gfx_submit_software_render_command11(
-    int32_t x0,
-    int32_t y0,
-    int32_t x1,
-    int32_t y1,
-    uint32_t value);
-
-void ft_gfx_submit_software_render_command1(
-    int32_t x,
-    int32_t y,
-    uint32_t value);
 
 
 void ft_gfx_save_indexed_framebuffer_screenshot(void);

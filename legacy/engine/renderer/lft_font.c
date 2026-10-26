@@ -10,12 +10,6 @@ const double g_lft_font_metric_scale = 0.35;
 /* Origine : 0x0047AED0 g_FtLftFontFixedPointToIntegerScale. */
 const double g_lft_font_fixed_point_to_integer_scale = 0.00390625;
 
-/* Initialized data of this object, 0x004BA6B0-0x004BA6BF, then its code
- * literals "fontExit()" (0x004BA6C0) and "LFT" (0x004BA6CC). The version
- * text is referenced by no code. The zero word 0x004BA6AC before it is the
- * alignment of this object's data (an array: 8 bytes). */
-/* Origine : 0x004BA6B0 g_FtString004BA6B0. */
-char g_render_font_version_string[] = "Font 1.00.2";
 /* Origine : 0x004BA6BC g_FtLftFontSubsystemInitialized4BA6BC. */
 int32_t g_render_font_is_initialized = 0;
 
