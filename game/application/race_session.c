@@ -41,7 +41,7 @@
 #define FT_GHOST_RECORDING_BYTES 302412
 #define FT_GHOST_FRAME_BYTES 302400
 #define FT_GHOST_FRAME_STRIDE 14
-#define FT_GHOST_TRANSFORM_BYTES 160
+#define FT_GHOST_TRANSFORM_BYTES (5 * (int32_t)sizeof(FtAnimatedObjectTransform))
 #define FT_GHOST_FILE_TIME_FALLBACK 3000000
 #define FT_GHOST_BODY_RESOURCE_LIMIT 2000
 /* Les maillages des roues (2 080 octets chacun) commencent 8 octets après le début de leur
@@ -89,7 +89,7 @@ void ft_app_load_ghost_car_recording(void)
     int32_t vertex_byte_offset;
     int32_t wheel_x_offset;
     int32_t wheel_z_offset;
-    int32_t transform_offset;
+    int32_t transform_offset; /* roue en cours (0 à 3) */
     int wheel_vertex_value;
     int32_t polygon_position;
     int32_t body_source_offset;
@@ -142,19 +142,19 @@ void ft_app_load_ghost_car_recording(void)
             ft_app_fatal_out_of_memory();
         }
 
-        *(int32_t *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms + 4) =
+        g_ghost_object_transforms[0].position_x =
             (int32_t)FT_GHOST_FIRST_CAR->position_x;
-        *(int32_t *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms + 8) =
+        g_ghost_object_transforms[0].position_y =
             (int32_t)FT_GHOST_FIRST_CAR->position_y;
-        *(int32_t *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms + 12) =
+        g_ghost_object_transforms[0].position_z =
             (int32_t)FT_GHOST_FIRST_CAR->position_z;
-        *(int32_t *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms + 16) =
+        g_ghost_object_transforms[0].angle_x =
             (int32_t)(FT_GHOST_FIRST_CAR->roll_rad *
                 572.957795130822);
-        *(int32_t *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms + 20) =
+        g_ghost_object_transforms[0].angle_y =
             (int32_t)(FT_GHOST_FIRST_CAR->heading_rad *
                 572.957795130822);
-        *(int32_t *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms + 24) =
+        g_ghost_object_transforms[0].angle_z =
             (int32_t)(FT_GHOST_FIRST_CAR->pitch_rad *
                 572.957795130822);
 
@@ -294,31 +294,24 @@ void ft_app_load_ghost_car_recording(void)
                 } while (*(int32_t *)(void *)(body_mesh + 4) > polygon_position);
             }
 
-            *(int32_t *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms +
-                    transform_offset + 36) =
+            g_ghost_object_transforms[transform_offset + 1].position_x =
                 (int32_t)FT_GHOST_FIRST_CAR->position_x;
-            *(int32_t *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms +
-                    transform_offset + 40) =
+            g_ghost_object_transforms[transform_offset + 1].position_y =
                 (int32_t)FT_GHOST_FIRST_CAR->position_y;
-            *(int32_t *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms +
-                    transform_offset + 44) =
+            g_ghost_object_transforms[transform_offset + 1].position_z =
                 (int32_t)FT_GHOST_FIRST_CAR->position_z;
-            *(int32_t *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms +
-                    transform_offset + 48) =
+            g_ghost_object_transforms[transform_offset + 1].angle_x =
                 (int32_t)(FT_GHOST_FIRST_CAR->roll_rad *
                     572.957795130822);
-            *(int32_t *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms +
-                    transform_offset + 52) =
+            g_ghost_object_transforms[transform_offset + 1].angle_y =
                 (int32_t)(FT_GHOST_FIRST_CAR->heading_rad *
                     572.957795130822);
-            *(int32_t *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms +
-                    transform_offset + 56) =
+            g_ghost_object_transforms[transform_offset + 1].angle_z =
                 (int32_t)(FT_GHOST_FIRST_CAR->pitch_rad *
                     572.957795130822);
 
             if (ft_scene_allocate_world_spatial_object(
-                    (void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms +
-                        transform_offset + 32),
+                    &g_ghost_object_transforms[transform_offset + 1],
                     (void *)(FT_GHOST_WHEEL_MESH_BOUNDS_BASE + frame_offset),
                     1,
                     200,
@@ -329,7 +322,7 @@ void ft_app_load_ghost_car_recording(void)
                 exit(1);
             }
 
-            transform_offset += 32;
+            ++transform_offset;
             frame_offset += 2080;
             ++track_index;
         }

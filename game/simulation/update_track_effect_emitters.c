@@ -42,7 +42,7 @@ void ft_sim_update_track_effect_emitters(void)
             /* Original AH41 rejects equality and unordered values. */
             if ((double)entry->frame_counter >
                     (double)ft_math_draw_random_unit() + 1.0) {
-                object_offset = object_index << 5;
+                object_offset = object_index * (int32_t)sizeof(FtAnimatedObjectTransform);
                 position_x = (int32_t)((double)ft_math_draw_random_unit() *
                     150.0 + (double)((FtEmitterTransform *)(void *)((unsigned char *)g_sim_level_object_transforms + object_offset))->x -
                     75.0);
@@ -91,7 +91,7 @@ void ft_sim_update_track_effect_emitters(void)
             converted = (int32_t)((double)ft_math_draw_random_unit() *
                 10.0);
             if (converted == 1) {
-                object_offset = object_index << 5;
+                object_offset = object_index * (int32_t)sizeof(FtAnimatedObjectTransform);
                 position_x = (int32_t)((double)ft_math_draw_random_unit() *
                     100.0 + (double)((FtEmitterTransform *)(void *)((unsigned char *)g_sim_level_object_transforms + object_offset))->x -
                     50.0);
@@ -153,7 +153,7 @@ void ft_sim_update_track_effect_emitters(void)
                 entry->burst_step = 1;
             }
             if (entry->burst_step > 0) {
-                object_offset = object_index << 5;
+                object_offset = object_index * (int32_t)sizeof(FtAnimatedObjectTransform);
                 position_x = (int32_t)((double)ft_math_draw_random_unit() *
                     50.0 + (double)((FtEmitterTransform *)(void *)((unsigned char *)g_sim_level_object_transforms + object_offset))->x -
                     25.0);

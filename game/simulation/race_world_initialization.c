@@ -230,8 +230,8 @@ void ft_sim_create_world_objects(void)
 
     placements = (FtSimPlacementTable *)(uintptr_t)g_sim_level_placements;
     pos_entries = g_sim_level_pos_entries;
-    g_sim_level_object_transforms = ft_platform_allocate_from_memory_arena(g_race_memory_arena,placements->count * 32);
-    g_game_arena_allocated_byte_count = g_game_arena_allocated_byte_count + (placements->count * 32);
+    g_sim_level_object_transforms = ft_platform_allocate_from_memory_arena(g_race_memory_arena,placements->count * (int32_t)sizeof(FtAnimatedObjectTransform));
+    g_game_arena_allocated_byte_count = g_game_arena_allocated_byte_count + (placements->count * (int32_t)sizeof(FtAnimatedObjectTransform));
     if (g_sim_level_object_transforms == 0) ft_app_fatal_out_of_memory();
     transforms = (FtAnimatedObjectTransform *)(uintptr_t)g_sim_level_object_transforms;
     g_sim_collision_object_count = 0;
@@ -292,8 +292,8 @@ void ft_sim_create_world_objects(void)
     }
 
     if (g_sim_collision_object_count > 0) {
-        g_sim_collision_object_table = ft_platform_allocate_from_memory_arena(g_race_memory_arena,g_sim_collision_object_count*152);
-        g_game_arena_allocated_byte_count += g_sim_collision_object_count*152;
+        g_sim_collision_object_table = ft_platform_allocate_from_memory_arena(g_race_memory_arena,g_sim_collision_object_count*(int32_t)sizeof(FtSimCollisionObject));
+        g_game_arena_allocated_byte_count += g_sim_collision_object_count*(int32_t)sizeof(FtSimCollisionObject);
         if (g_sim_collision_object_table == 0) ft_app_fatal_out_of_memory();
         collision_object = (FtSimCollisionObject *)(uintptr_t)g_sim_collision_object_table;
         for (object_index = 0; object_index < placements->count; ++object_index) {
@@ -354,8 +354,8 @@ void ft_sim_create_world_objects(void)
         }
     }
     if (0 < g_sim_world_object_sound_count) {
-        g_sim_world_object_sound_table = ft_platform_allocate_from_memory_arena(g_race_memory_arena,g_sim_world_object_sound_count*8);
-        g_game_arena_allocated_byte_count += g_sim_world_object_sound_count*8;
+        g_sim_world_object_sound_table = ft_platform_allocate_from_memory_arena(g_race_memory_arena,g_sim_world_object_sound_count*(int32_t)sizeof(FtSimWorldObjectSound));
+        g_game_arena_allocated_byte_count += g_sim_world_object_sound_count*(int32_t)sizeof(FtSimWorldObjectSound);
         if (g_sim_world_object_sound_table == 0) ft_app_fatal_out_of_memory();
         zero = 0;
         sound = (FtSimWorldObjectSound *)(uintptr_t)g_sim_world_object_sound_table;
@@ -376,12 +376,12 @@ void ft_sim_create_world_objects(void)
         }
     }
     if (g_sim_world_object_kind_count > 0) {
-        g_race_world_object_kind_table = ft_platform_allocate_from_memory_arena(g_race_memory_arena,g_sim_world_object_kind_count*12);
-        g_game_arena_allocated_byte_count += g_sim_world_object_kind_count*12;
+        g_race_world_object_kind_table = ft_platform_allocate_from_memory_arena(g_race_memory_arena,g_sim_world_object_kind_count*(int32_t)sizeof(FtSimWorldObjectKindRecord));
+        g_game_arena_allocated_byte_count += g_sim_world_object_kind_count*(int32_t)sizeof(FtSimWorldObjectKindRecord);
         if (g_race_world_object_kind_table == 0) ft_app_fatal_out_of_memory();
         if (g_sim_lens_flare_count > 0) {
-            g_sim_lens_flare_objects = ft_platform_allocate_from_memory_arena(g_race_memory_arena,g_sim_lens_flare_count*32);
-            g_game_arena_allocated_byte_count += g_sim_lens_flare_count*32;
+            g_sim_lens_flare_objects = ft_platform_allocate_from_memory_arena(g_race_memory_arena,g_sim_lens_flare_count*(int32_t)sizeof(FtAnimatedObjectTransform));
+            g_game_arena_allocated_byte_count += g_sim_lens_flare_count*(int32_t)sizeof(FtAnimatedObjectTransform);
             if (g_sim_lens_flare_objects == 0) ft_app_fatal_out_of_memory();
         }
         kinds = (FtSimWorldObjectKindRecord *)(uintptr_t)g_race_world_object_kind_table;
@@ -416,8 +416,8 @@ void ft_sim_create_world_objects(void)
         }
     }
     if (g_race_track_effect_emitter_count > 0) {
-        g_race_track_effect_emitters = ft_platform_allocate_from_memory_arena(g_race_memory_arena,g_race_track_effect_emitter_count*16);
-        g_game_arena_allocated_byte_count += g_race_track_effect_emitter_count*16;
+        g_race_track_effect_emitters = ft_platform_allocate_from_memory_arena(g_race_memory_arena,g_race_track_effect_emitter_count*(int32_t)sizeof(FtSimTrackEffectEmitter));
+        g_game_arena_allocated_byte_count += g_race_track_effect_emitter_count*(int32_t)sizeof(FtSimTrackEffectEmitter);
         if (g_race_track_effect_emitters == 0) ft_app_fatal_out_of_memory();
         zero = 0;
         phase = 0;
@@ -443,21 +443,21 @@ void ft_sim_create_world_objects(void)
             }
         }
     }
-    g_car_world_object_base = ft_platform_allocate_from_memory_arena(g_race_memory_arena,g_sim_active_car_count*32);
-    g_game_arena_allocated_byte_count += g_sim_active_car_count*32;
+    g_car_world_object_base = ft_platform_allocate_from_memory_arena(g_race_memory_arena,g_sim_active_car_count*(int32_t)sizeof(FtAnimatedObjectTransform));
+    g_game_arena_allocated_byte_count += g_sim_active_car_count*(int32_t)sizeof(FtAnimatedObjectTransform);
     if (g_car_world_object_base == 0) ft_app_fatal_out_of_memory();
-    g_race_car_name_objects = ft_platform_allocate_from_memory_arena(g_race_memory_arena,(g_sim_active_car_count+2)*32);
+    g_race_car_name_objects = ft_platform_allocate_from_memory_arena(g_race_memory_arena,(g_sim_active_car_count+2)*(int32_t)sizeof(FtAnimatedObjectTransform));
     /* Bizarrerie d'origine : le compte de l'arène omet les deux flèches ajoutées. */
-    g_game_arena_allocated_byte_count = g_game_arena_allocated_byte_count + (g_sim_active_car_count*32);
+    g_game_arena_allocated_byte_count = g_game_arena_allocated_byte_count + (g_sim_active_car_count*(int32_t)sizeof(FtAnimatedObjectTransform));
     if (g_race_car_name_objects == 0) ft_app_fatal_out_of_memory();
-    g_race_car_wheel_transforms = ft_platform_allocate_from_memory_arena(g_race_memory_arena,g_sim_active_car_count*128);
-    g_game_arena_allocated_byte_count += g_sim_active_car_count*128;
+    g_race_car_wheel_transforms = ft_platform_allocate_from_memory_arena(g_race_memory_arena,g_sim_active_car_count*4*(int32_t)sizeof(FtAnimatedObjectTransform));
+    g_game_arena_allocated_byte_count += g_sim_active_car_count*4*(int32_t)sizeof(FtAnimatedObjectTransform);
     if (g_race_car_wheel_transforms == 0) ft_app_fatal_out_of_memory();
-    g_race_car_body_transforms = ft_platform_allocate_from_memory_arena(g_race_memory_arena,g_sim_active_car_count*32);
-    g_game_arena_allocated_byte_count += g_sim_active_car_count*32;
+    g_race_car_body_transforms = ft_platform_allocate_from_memory_arena(g_race_memory_arena,g_sim_active_car_count*(int32_t)sizeof(FtAnimatedObjectTransform));
+    g_game_arena_allocated_byte_count += g_sim_active_car_count*(int32_t)sizeof(FtAnimatedObjectTransform);
     if (g_race_car_body_transforms == 0) ft_app_fatal_out_of_memory();
-    g_race_car_object_transforms = ft_platform_allocate_from_memory_arena(g_race_memory_arena,g_sim_active_car_count*32);
-    g_game_arena_allocated_byte_count = g_game_arena_allocated_byte_count + (g_sim_active_car_count*32);
+    g_race_car_object_transforms = ft_platform_allocate_from_memory_arena(g_race_memory_arena,g_sim_active_car_count*(int32_t)sizeof(FtAnimatedObjectTransform));
+    g_game_arena_allocated_byte_count = g_game_arena_allocated_byte_count + (g_sim_active_car_count*(int32_t)sizeof(FtAnimatedObjectTransform));
     if (g_race_car_object_transforms == 0) ft_app_fatal_out_of_memory();
 
     cars = (FtSimCar *)(uintptr_t)g_car_state_base;
