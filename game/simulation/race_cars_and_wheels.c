@@ -25,7 +25,7 @@
 #define FT_BYTE_PTR(address) ((unsigned char *)(uintptr_t)(address))
 #define FT_LONG_PTR(address) ((int32_t *)(uintptr_t)(address))
 #define FT_PARTICIPANT_RECORD_SIZE 76
-#define FT_CAR_STATE_STRIDE 18508
+#define FT_CAR_STATE_STRIDE (int32_t)sizeof(FtSimCar)
 #define FT_CAR_MOTION_STRIDE 464
 #define FT_CAR_MESH_ASSET_SLOT_SIZE 4
 #define FT_TRACK_PLACEMENT_RECORD_SIZE 20
@@ -108,13 +108,11 @@ void ft_sim_initialize_race_cars_and_wheels(void)
     double origin_z;
     double angle;
     active_car_count = g_sim_active_car_count;
-    allocation_size = (((active_car_count << 8) + active_car_count) * 9 * 2 +
-        active_car_count) * 4;
+    allocation_size = active_car_count * (int32_t)sizeof(FtSimCar);
     g_car_state_base = ft_platform_allocate_from_memory_arena(
         g_race_memory_arena, (uint32_t)allocation_size);
     active_car_count = g_sim_active_car_count;
-    g_game_arena_allocated_byte_count += (uint32_t)
-        ((((active_car_count << 8) + active_car_count) * 9 * 2 + active_car_count) * 4);
+    g_game_arena_allocated_byte_count += (uint32_t)(active_car_count * (int32_t)sizeof(FtSimCar));
     if (g_car_state_base == 0) {
         ft_app_fatal_out_of_memory();
     }
@@ -128,8 +126,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
     }
 
     active_car_count = g_sim_active_car_count;
-    allocation_size = ((active_car_count << 3) - active_car_count);
-    allocation_size = (active_car_count + allocation_size * 4) << 4;
+    allocation_size = active_car_count * (int32_t)sizeof(FtSimCarBody);
     g_car_motion_base = ft_platform_allocate_from_memory_arena(
         g_race_memory_arena, (uint32_t)allocation_size);
     active_car_count = g_sim_active_car_count;
@@ -577,7 +574,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
             shadow_bounds[-10] = 0;
             participant_offset += 76;
             shadow_bounds[-9] = 3;
-            car_offset += 18508;
+            car_offset += (int32_t)sizeof(FtSimCar);
             shadow_bounds[-8] = 2;
             shadow_bounds[-7] = 40;
             shadow_bounds[-6] = 0;

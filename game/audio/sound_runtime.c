@@ -166,9 +166,7 @@ int32_t ft_audio_start_sound_voice(const FtAudioSoundRequest *request)
 
     voice->next = g_audio_active_sound_voice_pool.active_voice_head;
     g_audio_active_sound_voice_pool.active_voice_head = voice;
-    voice_index = ((uint32_t)voice -
-        (uint32_t)g_audio_active_sound_voice_pool.voices) /
-        sizeof(FtAudioVoice);
+    voice_index = (uint32_t)(voice - g_audio_active_sound_voice_pool.voices);
     if (++g_sound_voice_generations[voice_index] == 0) {
         ++g_sound_voice_generations[voice_index];
     }

@@ -48,6 +48,18 @@
       }
     },
     {
+      "name": "windows-x64-asan",
+      "displayName": "Windows 64 bits, AddressSanitizer (MSVC)",
+      "inherits": "windows-base",
+      "architecture": {
+        "value": "x64",
+        "strategy": "set"
+      },
+      "cacheVariables": {
+        "FT_SANITIZER": "address"
+      }
+    },
+    {
       "name": "windows-x86-ubsan",
       "displayName": "Windows 32 bits, UndefinedBehaviorSanitizer (clang-cl, à lancer par tools/run_in_vcvars32.ps1)",
       "generator": "Ninja",
@@ -117,6 +129,11 @@
     {
       "name": "windows-x86-asan",
       "configurePreset": "windows-x86-asan",
+      "configuration": "RelWithDebInfo"
+    },
+    {
+      "name": "windows-x64-asan",
+      "configurePreset": "windows-x64-asan",
       "configuration": "RelWithDebInfo"
     },
     {

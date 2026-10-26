@@ -26,7 +26,7 @@ void ft_sim_update_car_vertical_transition(int32_t car_index)
     int32_t car_offset;
     unsigned char *car;
 
-    car_offset = car_index * 18508;
+    car_offset = car_index * (int32_t)sizeof(FtSimCar);
     car = FT_CAR_STATE_MOTION_CAR_STATE_BYTES + car_offset;
     if (*(double *)(car + 0x120) + 5.0 >
             *(double *)(car + 0x08) &&

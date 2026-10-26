@@ -588,7 +588,7 @@ crossing_found:
         1.0;
     base_control /= weight * 0.4 + 1.0;
     target_value = control_work->top_speed_factor * 60.0 + 120.0;
-    control_value = target_value - FT_DOUBLE_AT_BASE(car, 0x118);
+    control_value = target_value - car->speed_kmh;
     if (control_value < 0.0) {
         control_value = 0.0;
     }
@@ -619,7 +619,7 @@ crossing_found:
     if (special_value != -1.0 && special_value != 500.0) {
         if (special_value * (1.0 / 3.6) <
                 FT_DOUBLE_AT_BASE(((uint8_t *)g_car_motion_base), input_index * 464 + 0x98)) {
-            brake = (int32_t)((FT_DOUBLE_AT_BASE(car, 0x118) -
+            brake = (int32_t)((car->speed_kmh -
                 special_value) * 0.5);
         }
         if (50 < brake) brake = 50;
@@ -639,19 +639,19 @@ crossing_found:
 
     /* 00414014: keep the two different angle-normalization orders. */
     bearing = atan2(midpoint_y - car->position_z, midpoint_x - car->position_x);
-    angle_a = FT_DOUBLE_AT_BASE(car, 0x100) -
-        FT_DOUBLE_AT_BASE(car, 0xF8);
+    angle_a = car->motion_heading_rad -
+        car->heading_rad;
     if (angle_a < -FT_PI) angle_a += FT_TWO_PI;
     if (angle_a > FT_PI) angle_a -= FT_TWO_PI;
     interpolated_heading = angle_a * 0.15 +
-        FT_DOUBLE_AT_BASE(car, 0xF8);
+        car->heading_rad;
     if (interpolated_heading < -FT_PI) interpolated_heading += FT_TWO_PI;
     if (interpolated_heading > FT_PI) interpolated_heading -= FT_TWO_PI;
-    angle_a = fabs(FT_DOUBLE_AT_BASE(car, 0xF8) -
-        FT_DOUBLE_AT_BASE(car, 0x100));
+    angle_a = fabs(car->heading_rad -
+        car->motion_heading_rad);
     if (angle_a > FT_PI) angle_a = -(angle_a - FT_TWO_PI);
     if (angle_a > FT_QUARTER_PI) {
-        interpolated_heading = FT_DOUBLE_AT_BASE(car, 0xF8);
+        interpolated_heading = car->heading_rad;
     }
     bearing = bearing - (interpolated_heading);
     if (bearing > FT_PI) bearing -= FT_TWO_PI;
@@ -691,9 +691,9 @@ crossing_found:
     if (nearest_index != -1) {
         angle_a = atan2(
             FT_DOUBLE_AT_BASE(((uint8_t *)g_car_state_base), nearest_index * FT_TRACK_INTERACTION_CAR_STRIDE + 0x50) -
-                FT_DOUBLE_AT_BASE(car, 0x70),
+                car->front_axle_z,
             FT_DOUBLE_AT_BASE(((uint8_t *)g_car_state_base), nearest_index * FT_TRACK_INTERACTION_CAR_STRIDE + 0x48) -
-                FT_DOUBLE_AT_BASE(car, 0x68));
+                car->front_axle_x);
         angle_a = angle_a - interpolated_heading + FT_HALF_PI;
         while (angle_a < -FT_PI) angle_a += FT_TWO_PI;
         while (angle_a > FT_PI) angle_a -= FT_TWO_PI;

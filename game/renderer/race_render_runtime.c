@@ -25,19 +25,18 @@ uint8_t *ft_gfx_blend_rgb_palette_toward_color(
     const int32_t *preserve_mask)
 {
     uint32_t i;
-    uint32_t source = (uint32_t)source_arg;
-    uintptr_t mask_cursor;
+    const int32_t *mask_cursor;
     uint8_t *p;
 
     for (i = 0; (int32_t)i < 768; ++i) {
         g_gfx_blended_palette[i] =
-            ((const uint8_t *)(uintptr_t)source)[i];
+            source_arg[i];
     }
     p = g_gfx_blended_palette;
-    mask_cursor = (uintptr_t)preserve_mask;
+    mask_cursor = preserve_mask;
     do {
         if (preserve_mask != 0) {
-            if (*(const int32_t *)mask_cursor == 0) {
+            if (*mask_cursor == 0) {
                 p[0] = (uint8_t)(p[0] + (int32_t)((red - p[0]) * amount));
                 p[1] = (uint8_t)(p[1] + (int32_t)((green - p[1]) * amount));
                 p[2] = (uint8_t)(p[2] + (int32_t)((blue - p[2]) * amount));
@@ -48,7 +47,7 @@ uint8_t *ft_gfx_blend_rgb_palette_toward_color(
             p[2] = (uint8_t)(p[2] + (int32_t)((blue - p[2]) * amount));
         }
         p += 3;
-        mask_cursor += 4;
+        ++mask_cursor;
     } while (p < g_gfx_blended_palette + 768);
     return g_gfx_blended_palette;
 }

@@ -195,15 +195,15 @@ void ft_app_load_ghost_car_recording(void)
                     vertex_triplets * 4 + polygon_position + 40) = 20;
                 vertex_triplets = *(int32_t *)(void *)body_mesh * 3;
                 vertex_byte_offset = vertex_triplets * 4;
-                *(int32_t *)((unsigned char *)((uint32_t)FT_GHOST_BODY_MESH_STORAGE_BASE + vertex_byte_offset) + polygon_position + 44) =
+                *(int32_t *)((FT_GHOST_BODY_MESH_STORAGE_BASE + vertex_byte_offset) + polygon_position + 44) =
                     *(int32_t *)(FT_GHOST_BODY_MESH_STORAGE_BASE + vertex_byte_offset + body_source_offset);
                 vertex_triplets = *(int32_t *)(void *)body_mesh * 3;
                 vertex_byte_offset = vertex_triplets * 4;
-                *(int32_t *)((unsigned char *)((uint32_t)FT_GHOST_BODY_MESH_STORAGE_BASE + vertex_byte_offset) + polygon_position + 48) =
+                *(int32_t *)((FT_GHOST_BODY_MESH_STORAGE_BASE + vertex_byte_offset) + polygon_position + 48) =
                     *(int32_t *)(FT_GHOST_BODY_MESH_STORAGE_BASE + vertex_byte_offset + body_source_offset + 4);
                 vertex_triplets = *(int32_t *)(void *)body_mesh * 3;
                 vertex_byte_offset = vertex_triplets * 4;
-                *(int32_t *)((unsigned char *)((uint32_t)FT_GHOST_BODY_MESH_STORAGE_BASE + vertex_byte_offset) + polygon_position + 52) =
+                *(int32_t *)((FT_GHOST_BODY_MESH_STORAGE_BASE + vertex_byte_offset) + polygon_position + 52) =
                     *(int32_t *)(FT_GHOST_BODY_MESH_STORAGE_BASE + vertex_byte_offset + body_source_offset + 8);
                 vertex_triplets = *(int32_t *)(void *)body_mesh * 3;
                 *(int32_t *)(void *)(FT_GHOST_BODY_MESH_STORAGE_BASE +

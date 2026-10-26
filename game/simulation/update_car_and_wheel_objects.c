@@ -45,7 +45,7 @@ void ft_sim_update_car_and_wheel_objects(int32_t car_index)
     double rotated_z;
     int car_offset;
 
-    car_offset = 18508 * car_index;
+    car_offset = (int32_t)sizeof(FtSimCar) * car_index;
     car = FT_UPDATE_CAR_AND_WHEEL_OBJECTS_CAR;
     object_offset = car_index * 32;
     height = car->position_y - car->ground_height;

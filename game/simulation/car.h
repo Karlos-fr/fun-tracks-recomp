@@ -88,9 +88,6 @@ typedef struct FtGhostCarFrame {
 } FtGhostCarFrame;
 #pragma pack(pop)
 
-/** Taille d'un enregistrement de voiture (FtSimCar) dans l'original. */
-enum FtSimCarLayout { FT_CAR_STATE_STRIDE = 0x484C };
-
 /** Une voiture de la course : enregistrement d'origine de 0x484C octets. */
 typedef struct FtSimCar {
     double position_x;                               /**< +0x0000, Position dans le monde (unités du monde, +25600 au centre de la carte). */
@@ -256,6 +253,9 @@ typedef struct FtSimCar {
     int32_t network_event;                              /**< +0x4844, Événement à transmettre aux autres joueurs (sortie, choc, surface), 0 après envoi. */
     int32_t is_network_driven;                          /**< +0x4848, Remis à 0 à chaque pas ; non nul, la position n'est pas intégrée. */
 } FtSimCar;
+
+/** Pas d'une voiture dans le tableau des voitures (0x484C octets en 32 bits). */
+#define FT_CAR_STATE_STRIDE ((int32_t)sizeof(FtSimCar))
 
 
 #pragma pack(pop)

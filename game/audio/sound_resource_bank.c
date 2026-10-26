@@ -534,7 +534,7 @@ int32_t ft_audio_load_sound_resource_directory_slot(
     char extension[20];
     char path[256];
     struct _finddata_t find_data;
-    int32_t search_handle;
+    intptr_t search_handle;
     int32_t find_status;
     int32_t allocation_index;
     int32_t name_index;
@@ -636,7 +636,7 @@ int32_t ft_audio_load_sound_resource_bank_directory(
     char wildcard_suffix[5];
     char path[256];
     struct _finddata_t find_data;
-    int32_t search_handle;
+    intptr_t search_handle;
     int32_t find_status;
     int32_t name_index;
     int32_t resource_index;

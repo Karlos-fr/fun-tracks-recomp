@@ -26,59 +26,59 @@ void ft_app_emit_car_recovery_sound_and_particles(int32_t car_index)
     double impact_delta;
     double floor_ref;
 
-    car_offset = car_index * 0x484c;
-    impact_delta = D64_AT(CURRENT_CAR, 0x128) - D64_AT(CURRENT_CAR, 0x120);
-    if (fabs(D64_AT(CURRENT_CAR, 0x118)) < 50.0 && fabs(impact_delta) > 4.0) {
+    car_offset = car_index * (int32_t)sizeof(FtSimCar);
+    impact_delta = ((FtSimCar *)(CURRENT_CAR))->previous_ground_height - ((FtSimCar *)(CURRENT_CAR))->ground_height;
+    if (fabs(((FtSimCar *)(CURRENT_CAR))->speed_kmh) < 50.0 && fabs(impact_delta) > 4.0) {
         impact_delta = 0.0;
     }
-    if (fabs(D64_AT(CURRENT_CAR, 0x118) * 0.05) < impact_delta) {
+    if (fabs(((FtSimCar *)(CURRENT_CAR))->speed_kmh * 0.05) < impact_delta) {
         impact_delta = 0.0;
     }
 
-    D64_AT(CURRENT_CAR, 0x20) += 0.2;
-    D64_AT(CURRENT_CAR, 0x08) -= D64_AT(CURRENT_CAR, 0x20);
+    ((FtSimCar *)(CURRENT_CAR))->velocity_y += 0.2;
+    ((FtSimCar *)(CURRENT_CAR))->position_y -= ((FtSimCar *)(CURRENT_CAR))->velocity_y;
 
-    floor_ref = D64_AT(CURRENT_CAR, 0x120) + 5.0;
-    if (floor_ref <= D64_AT(CURRENT_CAR, 0x08)) {
+    floor_ref = ((FtSimCar *)(CURRENT_CAR))->ground_height + 5.0;
+    if (floor_ref <= ((FtSimCar *)(CURRENT_CAR))->position_y) {
         goto cleanup;
     }
-    D64_AT(CURRENT_CAR, 0x08) = floor_ref;
+    ((FtSimCar *)(CURRENT_CAR))->position_y = floor_ref;
 
-    if (I32_AT(CURRENT_CAR, 0x270) == 0) {
-        D64_AT(CURRENT_CAR, 0x20) = impact_delta;
+    if (((FtSimCar *)(CURRENT_CAR))->is_airborne == 0) {
+        ((FtSimCar *)(CURRENT_CAR))->velocity_y = impact_delta;
         goto cleanup;
     }
-    if (I32_AT(CURRENT_CAR, 0x270) != 1) {
+    if (((FtSimCar *)(CURRENT_CAR))->is_airborne != 1) {
         goto cleanup;
     }
 
-    if (D64_AT(CURRENT_CAR, 0x20) > 8.0) {
-        D64_AT(CURRENT_CAR, 0x20) *= (-0.2);
+    if (((FtSimCar *)(CURRENT_CAR))->velocity_y > 8.0) {
+        ((FtSimCar *)(CURRENT_CAR))->velocity_y *= (-0.2);
     } else {
-        D64_AT(CURRENT_CAR, 0x20) *= 0.5;
+        ((FtSimCar *)(CURRENT_CAR))->velocity_y *= 0.5;
     }
-    if (D64_AT(CURRENT_CAR, 0x20) < (-15.0)) {
-        D64_AT(CURRENT_CAR, 0x20) = -15.0;
+    if (((FtSimCar *)(CURRENT_CAR))->velocity_y < (-15.0)) {
+        ((FtSimCar *)(CURRENT_CAR))->velocity_y = -15.0;
     }
-    I32_AT(CURRENT_CAR, 0x270) = 0;
-    I32_AT(CURRENT_CAR, 0x278) = 1;
+    ((FtSimCar *)(CURRENT_CAR))->is_airborne = 0;
+    ((FtSimCar *)(CURRENT_CAR))->landing_frames = 1;
 
     mode = I32_AT(CURRENT_CAR, 0x170);
     if (mode == 100 ||
         ((((mode >= 110 && mode <= 130) || (mode >= 20 && mode < 30)) &&
-          I32_AT(CURRENT_CAR, 0x274) == 1)) ||
+          ((FtSimCar *)(CURRENT_CAR))->is_on_upper_level == 1)) ||
         (-35.0) > impact_delta) {
-        I32_AT(CURRENT_CAR, 0x354) = 1;
+        ((FtSimCar *)(CURRENT_CAR))->is_recovering_fall = 1;
         g_sim_dynamic_effect_request.words[0] = 3;
-        g_sim_dynamic_effect_request.words[1] = (int32_t)(D64_AT(CURRENT_CAR, 0x48) * 1024.0);
-        g_sim_dynamic_effect_request.words[2] = (int32_t)(D64_AT(CURRENT_CAR, 0x08) * 1024.0);
-        g_sim_dynamic_effect_request.words[3] = (int32_t)(D64_AT(CURRENT_CAR, 0x50) * 1024.0);
+        g_sim_dynamic_effect_request.words[1] = (int32_t)(((FtSimCar *)(CURRENT_CAR))->rear_axle_x * 1024.0);
+        g_sim_dynamic_effect_request.words[2] = (int32_t)(((FtSimCar *)(CURRENT_CAR))->position_y * 1024.0);
+        g_sim_dynamic_effect_request.words[3] = (int32_t)(((FtSimCar *)(CURRENT_CAR))->rear_axle_z * 1024.0);
         g_sim_dynamic_effect_request.words[4] = car_index;
         g_sim_dynamic_effect_request.words[7] = 1;
         g_sim_dynamic_effect_request.words[5] = 0;
         g_sim_dynamic_effect_request.words[6] = 0x50;
         ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
-        I32_AT(CURRENT_CAR, 0x4844) = -1;
+        ((FtSimCar *)(CURRENT_CAR))->network_event = -1;
     }
 
     {
@@ -88,29 +88,29 @@ void ft_app_emit_car_recovery_sound_and_particles(int32_t car_index)
     mode2 = I32_AT(state_car, 0x170);
     if (mode2 == 101 ||
         (((mode2 >= 130 && mode2 <= 150) || (mode2 >= 30 && mode2 < 40)) &&
-         I32_AT(state_car, 0x274) == 1)) {
-        I32_AT(state_car, 0x358) = 1;
+         ((FtSimCar *)(state_car))->is_on_upper_level == 1)) {
+        ((FtSimCar *)(state_car))->is_recovering_crash = 1;
         g_sim_dynamic_effect_request.words[0] = 7;
-        g_sim_dynamic_effect_request.words[1] = (int32_t)(D64_AT(CURRENT_CAR, 0x48) * 1024.0);
-        g_sim_dynamic_effect_request.words[2] = (int32_t)(D64_AT(CURRENT_CAR, 0x08) * 1024.0);
-        g_sim_dynamic_effect_request.words[3] = (int32_t)(D64_AT(CURRENT_CAR, 0x50) * 1024.0);
+        g_sim_dynamic_effect_request.words[1] = (int32_t)(((FtSimCar *)(CURRENT_CAR))->rear_axle_x * 1024.0);
+        g_sim_dynamic_effect_request.words[2] = (int32_t)(((FtSimCar *)(CURRENT_CAR))->position_y * 1024.0);
+        g_sim_dynamic_effect_request.words[3] = (int32_t)(((FtSimCar *)(CURRENT_CAR))->rear_axle_z * 1024.0);
         g_sim_dynamic_effect_request.words[4] = car_index;
         g_sim_dynamic_effect_request.words[5] = 0;
         g_sim_dynamic_effect_request.words[6] = 0x50;
         ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
-        I32_AT(CURRENT_CAR, 0x4844) = -2;
+        ((FtSimCar *)(CURRENT_CAR))->network_event = -2;
     }
     }
 
-    intensity = (int32_t)(fabs(D64_AT(CURRENT_CAR, 0x20) * 64.0) + 4096.0);
+    intensity = (int32_t)(fabs(((FtSimCar *)(CURRENT_CAR))->velocity_y * 64.0) + 4096.0);
     if (intensity > 0x10000) {
         intensity = 0x10000;
     }
 
     ft_sound_start_positional_sound(
         0, 2, 3, 0, intensity, 0x55f0, 0,
-        (float)(int32_t)D64_AT(CURRENT_CAR, 0x00),
-        (float)(int32_t)D64_AT(CURRENT_CAR, 0x10));
+        (float)(int32_t)((FtSimCar *)(CURRENT_CAR))->position_x,
+        (float)(int32_t)((FtSimCar *)(CURRENT_CAR))->position_z);
 
 cleanup:
     if (I32_AT(((unsigned char *)(uintptr_t)g_car_state_base), 0x528) == 1 &&
@@ -118,11 +118,11 @@ cleanup:
         int32_t i, reset_offset;
         i = 1;
         if (g_sim_active_car_count > i) {
-            reset_offset = 0x484c;
+            reset_offset = (int32_t)sizeof(FtSimCar);
             do {
-                reset_offset += 0x484c;
+                reset_offset += (int32_t)sizeof(FtSimCar);
                 ++i;
-                D64_AT(((unsigned char *)(uintptr_t)g_car_state_base) + reset_offset - 0x484c, 0x08) = 1800.0;
+                D64_AT(((unsigned char *)(uintptr_t)g_car_state_base) + reset_offset - (int32_t)sizeof(FtSimCar), 0x08) = 1800.0;
             } while (g_sim_active_car_count > i);
         }
     }

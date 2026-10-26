@@ -39,7 +39,7 @@ static __inline double scale_race_time_to_minutes(double elapsed_seconds)
 
 
 #define FT_VIEW_CAR_AUXILIARY_STRIDE 200
-#define FT_VIEW_CAR_STATE_STRIDE 0x484c
+#define FT_VIEW_CAR_STATE_STRIDE (int32_t)sizeof(FtSimCar)
 #define FT_VIEW_CAR_MOTION_STRIDE 464
 
 #define FT_VIEW_CAR_MOTION(index_) \

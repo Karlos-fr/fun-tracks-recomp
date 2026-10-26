@@ -45,8 +45,8 @@
 /* Voitures (18 508 octets) et participants (76 octets) par indice et décalage, et alignement
  * horizontal de chaque police (pas de 1 600 octets). */
 #define FT_BYTE_PTR(value) ((unsigned char *)(uintptr_t)(value))
-#define FT_CAR_LONG(index,offset) (*(int32_t *)(void *)(FT_BYTE_PTR(((uint8_t *)g_car_state_base))+(index)*18508L+(offset)))
-#define FT_CAR_DOUBLE(index,offset) (*(double *)(void *)(FT_BYTE_PTR(((uint8_t *)g_car_state_base))+(index)*18508L+(offset)))
+#define FT_CAR_LONG(index,offset) (*(int32_t *)(void *)(FT_BYTE_PTR(((uint8_t *)g_car_state_base))+(index)*(int32_t)sizeof(FtSimCar)+(offset)))
+#define FT_CAR_DOUBLE(index,offset) (*(double *)(void *)(FT_BYTE_PTR(((uint8_t *)g_car_state_base))+(index)*(int32_t)sizeof(FtSimCar)+(offset)))
 #define FT_PARTICIPANT_LONG(index,offset) (*(int32_t *)(void *)(FT_BYTE_PTR(((uint8_t *)g_race_participant_base))+(index)*76L+(offset)))
 #define FT_FONT_ALIGNMENT(index) (*(int32_t *)(void *)((unsigned char *)&(*(uint32_t *)((unsigned char *)g_render_lft_font_slots + 0x4))+(index)*1600L))
 
@@ -1387,7 +1387,7 @@ int32_t ft_app_run_game_frame(void)
                         do {
                             if (*(int32_t *)(void *)(FT_BYTE_PTR(((uint8_t *)g_race_participant_base))+participant_offset+4) == 1)
                                 *(double *)(void *)(FT_BYTE_PTR(((uint8_t *)g_car_state_base))+offset+0x614) = g_ghost_frame_time;
-                            offset += 18508;
+                            offset += (int32_t)sizeof(FtSimCar);
                             participant_offset += 76;
                             ++placement_index;
                         } while (g_sim_active_car_count > placement_index);
@@ -1408,7 +1408,7 @@ int32_t ft_app_run_game_frame(void)
                             ++index;
                         if (*(int32_t *)(void *)(car_cursor+0x431c) == 10 && g_race_timing_state == 0)
                             g_race_timing_state = 1;
-                        car_cursor += 18508;
+                        car_cursor += (int32_t)sizeof(FtSimCar);
                         --remaining;
                     } while (remaining != 0);
                 }

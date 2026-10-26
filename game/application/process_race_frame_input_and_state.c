@@ -230,7 +230,7 @@ void ft_app_process_race_frame_input_and_state(void)
                         (g_race_is_two_players == 1 &&
                          ((FtSimCar *)
                           ((unsigned char *)g_car_state_base +
-                           0x484c))->finish_position < 4)) {
+                           (int32_t)sizeof(FtSimCar)))->finish_position < 4)) {
                     g_race_revealed_result_rows = 0;
                     g_race_result_reveal_row = g_sim_active_car_count - 1;
                     g_sim_trackside_camera_index++;
@@ -253,7 +253,7 @@ void ft_app_process_race_frame_input_and_state(void)
                                 car = (FtSimCar *)(void *)((unsigned char *)g_car_state_base + participant_offset);
                                 car->finish_position = car->race_position;
                             }
-                            participant_offset += 0x484c;
+                            participant_offset += (int32_t)sizeof(FtSimCar);
                             participant_index++;
                         } while (participant_index < g_sim_active_car_count);
                     }
@@ -502,7 +502,7 @@ void ft_app_process_race_frame_input_and_state(void)
 #define FT_ACTIVE_CAR21BC0 \
     ((FtSimCar *)(void *) \
         ((unsigned char *)(uintptr_t)g_car_state_base + \
-         g_app_active_race_participant_index * 0x484c))
+         g_app_active_race_participant_index * (int32_t)sizeof(FtSimCar)))
 #define FT_HEADING_TABLE21BC0 \
     ((unsigned char *)(uintptr_t)g_race_track_segments)
 #define FT_TABLE_DOUBLE21BC0(index_, offset_) \

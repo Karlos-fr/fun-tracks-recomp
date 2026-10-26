@@ -46,7 +46,7 @@ typedef struct FtWeatherBoundsHeader { int32_t first; int32_t second; } FtWeathe
 /** Tailles des enregistrements de voiture. */
 enum FtSimCarRecordSize {
     FT_CAR_AUXILIARY_STATE_SIZE = 0xC8,
-    FT_CAR_STATE_SIZE = 0x484C
+    FT_CAR_STATE_SIZE = (int32_t)sizeof(FtSimCar)
 };
 #pragma pack(pop)
 

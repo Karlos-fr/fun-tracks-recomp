@@ -123,7 +123,7 @@ void ft_app_reset_race_timing_state(void)
 #define FT_AUDIO_CAR_AT(car_offset) ((FtSimCar *)(uintptr_t)(((uint8_t *)g_car_state_base) + (car_offset)))
 #define FT_SOUND_REQUEST_BLOCK ((void *)g_audio_sound_request)
 #define FT_PARTICIPANT_TABLE_BYTES ((unsigned char *)(uintptr_t)g_race_participant_base)
-#define FT_CAR_RECORD_STRIDE 18508
+#define FT_CAR_RECORD_STRIDE (int32_t)sizeof(FtSimCar)
 #define FT_CAR_NAME_STRIDE 76
 #define FT_ENGINE_SAMPLE_BYTES 200
 

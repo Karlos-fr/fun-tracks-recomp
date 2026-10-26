@@ -66,7 +66,7 @@ typedef struct FtPoint2f {
 
 
 #define FT_UPDATE_COLLISION_OBJECT_OBJECT_STRIDE_29A40 0x98
-#define FT_UPDATE_COLLISION_OBJECT_CAR_STRIDE_29A40 0x484c
+#define FT_UPDATE_COLLISION_OBJECT_CAR_STRIDE_29A40 (int32_t)sizeof(FtSimCar)
 #define FT_UPDATE_COLLISION_OBJECT_BODY_STRIDE_29A40 0x1d0
 #define FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 ((unsigned char *)(g_sim_collision_object_table))
 #define FT_UPDATE_COLLISION_OBJECT_CARS_29A40 ((unsigned char *)g_car_state_base)
@@ -300,7 +300,7 @@ typedef struct FtSuperPlotBoundsRecordPartial {
 #define FT_SUPER_PLOT_OBJECT_UPDATE_SUPER_PLOT_MOVE_ERROR "FEL VID LI_MOVEOBJECT SUPER PLOT\n"
 
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CHEAT_GATE g_keyboard_cheat_toggle_flags[4]
-#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(i) ((unsigned char *)(uintptr_t)g_car_state_base + (i)*18508)
+#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(i) ((unsigned char *)(uintptr_t)g_car_state_base + (i)*(int32_t)sizeof(FtSimCar))
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_L42ED(p,o) (*(int32_t *)(void *)((unsigned char *)(p)+(o)))
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_D42ED(p,o) (*(double *)(void *)((unsigned char *)(p)+(o)))
 
@@ -336,7 +336,7 @@ typedef struct FtSuperPlotBoundsRecordPartial {
 /** Capacité de la table des objets dynamiques et pas des voitures, vus par la mise à jour. */
 enum FtSimDynamicWorldUpdateConstants {
     FT_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_OBJECT_COUNT = 200,
-    FT_DYNAMIC_WORLD_OBJECT_UPDATE_CAR_STATE_STRIDE = 0x484C
+    FT_DYNAMIC_WORLD_OBJECT_UPDATE_CAR_STATE_STRIDE = (int32_t)sizeof(FtSimCar)
 };
 
 
@@ -371,7 +371,7 @@ extern void ft_app_apply_nested_allocation_record_frame_deltas(void);
 /* update dynamic world object type7 views. */
 
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CHEAT_GATE g_keyboard_cheat_toggle_flags[4]
-#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(i) ((unsigned char *)(uintptr_t)g_car_state_base + (i)*18508)
+#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(i) ((unsigned char *)(uintptr_t)g_car_state_base + (i)*(int32_t)sizeof(FtSimCar))
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307(p,o) (*(int32_t *)(void *)((unsigned char *)(p)+(o)))
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_D4307(p,o) (*(double *)(void *)((unsigned char *)(p)+(o)))
 
@@ -456,7 +456,7 @@ typedef struct FtDynamicMeshBoundsPartial {
 
 /* update dynamic world object type10 views. */
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CHEAT_GATE g_keyboard_cheat_toggle_flags[4]
-#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(i) ((unsigned char *)(uintptr_t)g_car_state_base + (i)*18508)
+#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(i) ((unsigned char *)(uintptr_t)g_car_state_base + (i)*(int32_t)sizeof(FtSimCar))
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_L432040(p,o) (*(int32_t *)(void *)((unsigned char *)(p)+(o)))
 
 
@@ -525,7 +525,7 @@ typedef struct FtPos3d { double x; double y; double z; } FtPos3d;
 enum FtSimDynamicWorldInsertConstants {
     FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECT_COUNT = 200,
     FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECT_DWORDS = 25,
-    FT_DYNAMIC_WORLD_OBJECT_INSERT_CAR_STATE_STRIDE = 0x484C
+    FT_DYNAMIC_WORLD_OBJECT_INSERT_CAR_STATE_STRIDE = (int32_t)sizeof(FtSimCar)
 };
 #define FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECTS g_dynamic_world_objects
 #define FT_DYNAMIC_WORLD_OBJECT_INSERT_OBSERVED_CAR_INDEX g_app_observed_car_index

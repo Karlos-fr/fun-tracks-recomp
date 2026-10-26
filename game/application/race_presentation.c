@@ -51,7 +51,7 @@
 #define FT_FRAME_DOUBLE(p,o) (*(double *)(void *)((unsigned char *)(p)+(o)))
 #define FT_FRAME_PTR(a) ((unsigned char *)(uintptr_t)(a))
 #define FT_FRAME_CARS FT_FRAME_PTR(g_car_state_base)
-#define FT_FRAME_CAR(i) (FT_FRAME_CARS+(i)*18508)
+#define FT_FRAME_CAR(i) (FT_FRAME_CARS+(i)*(int32_t)sizeof(FtSimCar))
 #define FT_FRAME_AUX(i) (FT_FRAME_PTR(((uint8_t *)g_sim_car_camera_base))+(i)*200)
 #define FT_FRAME_PART(i) (((FtRaceParticipant *)(uintptr_t)g_race_participant_base)+(i))
 #define FT_FRAME_RENDERER FT_FRAME_PTR(g_world_renderer_state)
@@ -446,10 +446,10 @@ void ft_app_render_race_frame(double delta)
         }
     }
     if (FT_FRAME_TRACK == 5) {
-        state = FT_FRAME_LONG(FT_FRAME_CAR(FT_FRAME_VIEWED), 0x364);
+        state = ((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_VIEWED)))->track_segment;
         FT_FRAME_LONG(FT_FRAME_RENDERER, 0xa4) = state > 27 && state < 70 ? 30 : 0;
     } else if (FT_FRAME_TRACK == 3) {
-        state = FT_FRAME_LONG(FT_FRAME_CAR(FT_FRAME_VIEWED), 0x364);
+        state = ((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_VIEWED)))->track_segment;
         if (state > 0 && state < 30)
             FT_FRAME_LONG(FT_FRAME_RENDERER, 0xa4) = 25;
         else if (state > 187 && state < 197)
@@ -479,10 +479,10 @@ void ft_app_render_race_frame(double delta)
         }
         /* Track2 leaves rendererA4 as it was. */
     } else if (FT_FRAME_TRACK == 1) {
-        state = FT_FRAME_LONG(FT_FRAME_CAR(FT_FRAME_VIEWED), 0x364);
+        state = ((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_VIEWED)))->track_segment;
         FT_FRAME_LONG(FT_FRAME_RENDERER, 0xa4) = state > -124 && state < -113 ? 30 : 0;
     } else if (FT_FRAME_TRACK == 0) {
-        state = FT_FRAME_LONG(FT_FRAME_CAR(FT_FRAME_VIEWED), 0x364);
+        state = ((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_VIEWED)))->track_segment;
         if (state > 36 && state < 46)
             FT_FRAME_LONG(FT_FRAME_RENDERER, 0xa4) = 30;
         else if (state > 124 && state < 140)
@@ -490,7 +490,7 @@ void ft_app_render_race_frame(double delta)
         else
             FT_FRAME_LONG(FT_FRAME_RENDERER, 0xa4) = 0;
     } else if (FT_FRAME_TRACK == 4) {
-        state = FT_FRAME_LONG(FT_FRAME_CAR(FT_FRAME_VIEWED), 0x364);
+        state = ((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_VIEWED)))->track_segment;
         FT_FRAME_LONG(FT_FRAME_RENDERER, 0xa4) = state > 6 && state < 14 ? 35 : 0;
     }
     if (FT_FRAME_CHEAT_OVERHEAD == 1) {
@@ -518,7 +518,7 @@ void ft_app_render_race_frame(double delta)
 
     car = FT_FRAME_CAR(FT_FRAME_VIEWED);
     auxiliary = FT_FRAME_AUX(FT_FRAME_VIEWED);
-    if (FT_FRAME_LONG(car, 0x5a4) == 0) {
+    if (((FtSimCar *)(car))->is_second_button_held == 0) {
         camera_x = FT_FRAME_DOUBLE(auxiliary, 0x78);
         camera_y = FT_FRAME_DOUBLE(auxiliary, 0x38) + FT_FRAME_DOUBLE(auxiliary, 0);
         camera_z = FT_FRAME_DOUBLE(auxiliary, 0x88);
@@ -532,17 +532,17 @@ void ft_app_render_race_frame(double delta)
         camera_yaw = FT_FRAME_DOUBLE(auxiliary, 0x70);
     }
     if (FT_FRAME_CHEAT_OVERHEAD == 1) {
-        camera_x = cos(FT_FRAME_DOUBLE(car, 0xf8)) * (-150.0) + FT_FRAME_DOUBLE(car, 0);
-        camera_y = FT_FRAME_DOUBLE(car, 8) + 100.0;
-        camera_z = sin(FT_FRAME_DOUBLE(car, 0xf8)) * (-150.0) + FT_FRAME_DOUBLE(car, 0x10);
+        camera_x = cos(((FtSimCar *)(car))->heading_rad) * (-150.0) + ((FtSimCar *)(car))->position_x;
+        camera_y = ((FtSimCar *)(car))->position_y + 100.0;
+        camera_z = sin(((FtSimCar *)(car))->heading_rad) * (-150.0) + ((FtSimCar *)(car))->position_z;
         camera_pitch = 150.0;
-        camera_yaw = FT_FRAME_DOUBLE(car, 0xf8) * (-572.957795130822) + 900.0;
+        camera_yaw = ((FtSimCar *)(car))->heading_rad * (-572.957795130822) + 900.0;
         while (!(camera_yaw >= 0.0)) camera_yaw += 3600.0;
         while (camera_yaw > 3599.0) camera_yaw -= 3600.0;
     }
     if (FT_FRAME_VARIANT == 1 && FT_FRAME_SINGLE == 0) {
         auxiliary = FT_FRAME_AUX(1);
-        if (FT_FRAME_LONG(FT_FRAME_CAR(1), 0x5a4) == 0) {
+        if (((FtSimCar *)(FT_FRAME_CAR(1)))->is_second_button_held == 0) {
             secondary_y = FT_FRAME_DOUBLE(auxiliary, 0) + FT_FRAME_DOUBLE(auxiliary, 0x38);
             secondary_x = FT_FRAME_DOUBLE(auxiliary, 0x78);
             secondary_z = FT_FRAME_DOUBLE(auxiliary, 0x88);
@@ -556,11 +556,11 @@ void ft_app_render_race_frame(double delta)
             secondary_yaw = FT_FRAME_DOUBLE(auxiliary, 0x70);
         }
         if (FT_FRAME_CHEAT_OVERHEAD == 1) {
-            secondary_x = cos(FT_FRAME_DOUBLE(FT_FRAME_CAR(1), 0xf8)) * (-150.0) + FT_FRAME_DOUBLE(FT_FRAME_CAR(1), 0);
-            secondary_y = FT_FRAME_DOUBLE(FT_FRAME_CAR(1), 8) + 100.0;
-            secondary_z = sin(FT_FRAME_DOUBLE(FT_FRAME_CAR(1), 0xf8)) * (-150.0) + FT_FRAME_DOUBLE(FT_FRAME_CAR(1), 0x10);
+            secondary_x = cos(((FtSimCar *)(FT_FRAME_CAR(1)))->heading_rad) * (-150.0) + ((FtSimCar *)(FT_FRAME_CAR(1)))->position_x;
+            secondary_y = ((FtSimCar *)(FT_FRAME_CAR(1)))->position_y + 100.0;
+            secondary_z = sin(((FtSimCar *)(FT_FRAME_CAR(1)))->heading_rad) * (-150.0) + ((FtSimCar *)(FT_FRAME_CAR(1)))->position_z;
             secondary_pitch = 150.0;
-            secondary_yaw = FT_FRAME_DOUBLE(FT_FRAME_CAR(1), 0xf8) * (-572.957795130822) + 900.0;
+            secondary_yaw = ((FtSimCar *)(FT_FRAME_CAR(1)))->heading_rad * (-572.957795130822) + 900.0;
             while (!(secondary_yaw >= 0.0)) secondary_yaw += 3600.0;
             while (secondary_yaw > 3599.0) secondary_yaw -= 3600.0;
         }
@@ -571,14 +571,14 @@ void ft_app_render_race_frame(double delta)
     if ((!(0.0 > FT_FRAME_TIMER) && !(FT_FRAME_TIMER >= 120.0)) || g_race_results_screen_step == 7) {
         FT_FRAME_TIMER += delta;
         car = FT_FRAME_CAR(0);
-        if (FT_FRAME_LONG(car, 0x528) == 1 && FT_FRAME_LONG(car, 0x5d4) < 25)
-            FT_FRAME_LONG(car, 0x5d4) = (int32_t)((double)FT_FRAME_LONG(car, 0x5d4) + delta);
+        if (((FtSimCar *)(car))->has_finished == 1 && ((FtSimCar *)(car))->finish_banner_frames < 25)
+            ((FtSimCar *)(car))->finish_banner_frames = (int32_t)((double)((FtSimCar *)(car))->finish_banner_frames + delta);
         car = FT_FRAME_CAR(1);
-        if (FT_FRAME_LONG(car, 0x528) == 1 && FT_FRAME_LONG(car, 0x5d4) < 25)
-            FT_FRAME_LONG(car, 0x5d4) = (int32_t)((double)FT_FRAME_LONG(car, 0x5d4) + delta);
+        if (((FtSimCar *)(car))->has_finished == 1 && ((FtSimCar *)(car))->finish_banner_frames < 25)
+            ((FtSimCar *)(car))->finish_banner_frames = (int32_t)((double)((FtSimCar *)(car))->finish_banner_frames + delta);
     } else if (FT_FRAME_TIMER >= 120.0 &&
-               ((FT_FRAME_VARIANT == 0 && FT_FRAME_LONG(FT_FRAME_CAR(0), 0x528) == 1) ||
-                (FT_FRAME_VARIANT == 1 && FT_FRAME_LONG(FT_FRAME_CAR(0), 0x528) == 1 && FT_FRAME_LONG(FT_FRAME_CAR(1), 0x528) == 1))) {
+               ((FT_FRAME_VARIANT == 0 && ((FtSimCar *)(FT_FRAME_CAR(0)))->has_finished == 1) ||
+                (FT_FRAME_VARIANT == 1 && ((FtSimCar *)(FT_FRAME_CAR(0)))->has_finished == 1 && ((FtSimCar *)(FT_FRAME_CAR(1)))->has_finished == 1))) {
         if (FT_FRAME_CYCLE != 3) {
             record = FT_FRAME_TRACK * 3 + FT_FRAME_CYCLE;
             camera_x = FT_FRAME_CAMERA(record).x;
@@ -652,23 +652,23 @@ void ft_app_render_race_frame(double delta)
         FT_FRAME_LONG(FT_FRAME_RENDERER, 0x7c) = g_race_editor_camera_roll;
         if (FT_FRAME_EDITOR_MODE == 1) {
             FT_FRAME_LONG(FT_FRAME_RENDERER, 0x38) = 1;
-            FT_FRAME_LONG(FT_FRAME_RENDERER, 0x70) = (int32_t)FT_FRAME_DOUBLE(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR), 0);
-            FT_FRAME_LONG(FT_FRAME_RENDERER, 0x74) = (int32_t)FT_FRAME_DOUBLE(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR), 8);
-            FT_FRAME_LONG(FT_FRAME_RENDERER, 0x78) = (int32_t)FT_FRAME_DOUBLE(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR), 0x10);
+            FT_FRAME_LONG(FT_FRAME_RENDERER, 0x70) = (int32_t)((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR)))->position_x;
+            FT_FRAME_LONG(FT_FRAME_RENDERER, 0x74) = (int32_t)((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR)))->position_y;
+            FT_FRAME_LONG(FT_FRAME_RENDERER, 0x78) = (int32_t)((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR)))->position_z;
         }
         if (FT_FRAME_EDITOR_MODE == 2) {
             car = FT_FRAME_CAR(FT_FRAME_EDITOR_CAR);
-            if (FT_FRAME_LONG(car, 0x354) == 0 && FT_FRAME_LONG(car, 0x358) == 0 && FT_FRAME_LONG(car, 0x35c) == 0) {
+            if (((FtSimCar *)(car))->is_recovering_fall == 0 && ((FtSimCar *)(car))->is_recovering_crash == 0 && ((FtSimCar *)(car))->is_recovering_drowned == 0) {
                 FT_FRAME_LONG(FT_FRAME_RENDERER, 0x38) = 1;
-                FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 0) = FT_FRAME_DOUBLE(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR), 0) + g_race_editor_camera_offset_x;
+                FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 0) = ((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR)))->position_x + g_race_editor_camera_offset_x;
                 g_dynamic_world_reference_position2 = FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 0);
-                FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 8) = FT_FRAME_DOUBLE(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR), 8) + g_race_editor_camera_offset_y;
+                FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 8) = ((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR)))->position_y + g_race_editor_camera_offset_y;
                 g_dynamic_world_reference_position1 = FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 8);
-                FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 0x10) = FT_FRAME_DOUBLE(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR), 0x10) + g_race_editor_camera_offset_z;
+                FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 0x10) = ((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR)))->position_z + g_race_editor_camera_offset_z;
                 g_dynamic_world_reference_position0 = FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 0x10);
-                FT_FRAME_LONG(FT_FRAME_RENDERER, 0x70) = (int32_t)FT_FRAME_DOUBLE(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR), 0);
-                FT_FRAME_LONG(FT_FRAME_RENDERER, 0x74) = (int32_t)FT_FRAME_DOUBLE(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR), 8);
-                FT_FRAME_LONG(FT_FRAME_RENDERER, 0x78) = (int32_t)FT_FRAME_DOUBLE(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR), 0x10);
+                FT_FRAME_LONG(FT_FRAME_RENDERER, 0x70) = (int32_t)((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR)))->position_x;
+                FT_FRAME_LONG(FT_FRAME_RENDERER, 0x74) = (int32_t)((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR)))->position_y;
+                FT_FRAME_LONG(FT_FRAME_RENDERER, 0x78) = (int32_t)((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR)))->position_z;
                 g_race_editor_saved_camera_position[0] = (int32_t)FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 0);
                 g_race_editor_saved_camera_position[1] = (int32_t)FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 8);
                 g_race_editor_saved_camera_position[2] = (int32_t)FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 0x10);
@@ -702,7 +702,7 @@ void ft_app_render_race_frame(double delta)
     g_software_render_parameters.viewport_top = FT_FRAME_PART(FT_FRAME_VIEWED)->view_top;
     g_software_render_parameters.viewport_right = FT_FRAME_PART(FT_FRAME_VIEWED)->view_right - 1;
     g_software_render_parameters.viewport_bottom = FT_FRAME_PART(FT_FRAME_VIEWED)->view_bottom - 1;
-    state = FT_FRAME_LONG(FT_FRAME_CAR(FT_FRAME_VIEWED), 0x364);
+    state = ((FtSimCar *)(FT_FRAME_CAR(FT_FRAME_VIEWED)))->track_segment;
     if (state >= 0) record = FT_FRAME_LONG(FT_FRAME_PTR(((uint8_t *)g_race_track_segments)) + state * 24, 0);
     else record = FT_FRAME_LONG(FT_FRAME_PTR(((uint8_t *)g_race_track_segments)) + abs(state) * 24, 0x0c);
     if (!(FT_FRAME_TIMER >= 120.0))
@@ -713,7 +713,7 @@ void ft_app_render_race_frame(double delta)
     mark_world_image();
     object = FT_FRAME_EXTRA_OBJECT(g_sim_active_car_count);
     if (object->movement_mode == 1) ft_scene_remove_world_spatial_object(object);
-    if ((FT_FRAME_LONG(FT_FRAME_CAR(0), 0x528) == 0 || !(FT_FRAME_TIMER > 120.0)) && FT_FRAME_EDITOR == 0)
+    if ((((FtSimCar *)(FT_FRAME_CAR(0)))->has_finished == 0 || !(FT_FRAME_TIMER > 120.0)) && FT_FRAME_EDITOR == 0)
         ft_app_render_race_hud_status(FT_FRAME_VIEWED, 0);
 
     if (FT_FRAME_VARIANT == 1 && FT_FRAME_SINGLE == 0) {
@@ -742,7 +742,7 @@ void ft_app_render_race_frame(double delta)
             object = FT_FRAME_EXTRA_OBJECT(g_sim_active_car_count + 1);
             if (object->movement_mode == 0) ft_scene_insert_world_spatial_object(object);
         }
-        state = FT_FRAME_LONG(FT_FRAME_CAR(1), 0x364);
+        state = ((FtSimCar *)(FT_FRAME_CAR(1)))->track_segment;
         if (state >= 0) record = FT_FRAME_LONG(FT_FRAME_PTR(((uint8_t *)g_race_track_segments)) + state * 24, 0);
         else record = FT_FRAME_LONG(FT_FRAME_PTR(((uint8_t *)g_race_track_segments)) + abs(state) * 24, 0x0c);
         FT_FRAME_FILTER = FT_FRAME_LONG(FT_FRAME_PTR(((uint8_t *)g_world_object_component_table)) + record * 12, 0);
@@ -751,14 +751,14 @@ void ft_app_render_race_frame(double delta)
         mark_world_image();
         object = FT_FRAME_EXTRA_OBJECT(g_sim_active_car_count + 1);
         if (object->movement_mode == 1) ft_scene_remove_world_spatial_object(object);
-        if (FT_FRAME_LONG(FT_FRAME_CAR(1), 0x528) == 0 || !(FT_FRAME_TIMER > 120.0))
+        if (((FtSimCar *)(FT_FRAME_CAR(1)))->has_finished == 0 || !(FT_FRAME_TIMER > 120.0))
             ft_app_render_race_hud_status(1, (void *)1);
     }
     ft_app_draw_car_coordinate_debug_overlay();
     if (!(0.0 > FT_FRAME_CONTROL_TIME) && !(FT_FRAME_CONTROL_TIME >= 100.0))
         ft_app_apply_framebuffer_warp_blend((int32_t)FT_FRAME_CONTROL_TIME);
-    if (((FT_FRAME_VARIANT == 0 && FT_FRAME_LONG(FT_FRAME_CAR(0), 0x528) == 1) ||
-         (FT_FRAME_VARIANT == 1 && FT_FRAME_LONG(FT_FRAME_CAR(0), 0x528) == 1 && FT_FRAME_LONG(FT_FRAME_CAR(1), 0x528) == 1)) &&
+    if (((FT_FRAME_VARIANT == 0 && ((FtSimCar *)(FT_FRAME_CAR(0)))->has_finished == 1) ||
+         (FT_FRAME_VARIANT == 1 && ((FtSimCar *)(FT_FRAME_CAR(0)))->has_finished == 1 && ((FtSimCar *)(FT_FRAME_CAR(1)))->has_finished == 1)) &&
         FT_FRAME_TIMER >= 120.0 && g_app_simulation_threshold_reached == 0 && FT_FRAME_EDITOR == 0)
         ft_app_update_race_results_presentation();
     bottom = FT_FRAME_PART(0)->view_bottom;
@@ -1008,8 +1008,7 @@ void ft_app_render_pause_menu_overlay(void)
     if (FT_PAUSE_CD_TRACK_CHOICE == 0) {
         /* DÉFAUT est quatre cases de 30 octets après RECOMMENCER dans chaque ligne de sept cases. */
         sprintf(cd_value, FT_PAUSE_PERCENT_STRING_FORMAT,
-                 (const char *)((uint32_t)FT_PAUSE_RESTART_BASE +
-                     (FT_PAUSE_LANGUAGE_INDEX * 7 + 4) * 30));
+                 (const char *)FT_PAUSE_RESTART_BASE + (FT_PAUSE_LANGUAGE_INDEX * 7 + 4) * 30);
     } else if (FT_PAUSE_CD_TRACK_CHOICE == -1) {
         sprintf(cd_value, FT_PAUSE_PERCENT_STRING_FORMAT,
                  FT_PAUSE_LOCALIZED(FT_PAUSE_RANDOM_BASE));
@@ -1169,7 +1168,7 @@ void ft_app_update_race_results_presentation(void)
             if (*(int32_t *)car_flag == 0 && *(int32_t *)participant_field == 0)
                 return;
             participant_field += 0x4c;
-            car_flag += 0x484c;
+            car_flag += (int32_t)sizeof(FtSimCar);
             ++car_index;
         } while (g_sim_active_car_count > car_index);
     }
@@ -1193,7 +1192,7 @@ void ft_app_update_race_results_presentation(void)
         while (g_race_result_row_count > row) {
             for (car_index = 0; car_index < g_sim_active_car_count; ++car_index) {
                 int32_t value = *(int32_t *)((unsigned char *)g_car_state_base +
-                    car_index * 0x484c + 0x3a0);
+                    car_index * (int32_t)sizeof(FtSimCar) + 0x3a0);
                 if (value - row == 1)
                     break;
             }
@@ -1313,7 +1312,7 @@ void ft_app_update_race_results_presentation(void)
         while (row < g_race_result_row_count) {
             for (car_index = 0; car_index < g_sim_active_car_count; ++car_index) {
                 int32_t value = *(int32_t *)((unsigned char *)g_car_state_base +
-                    car_index * 0x484c + 0x3a0);
+                    car_index * (int32_t)sizeof(FtSimCar) + 0x3a0);
                 if (value - row == 1)
                     break;
             }
@@ -1378,7 +1377,7 @@ void ft_app_update_race_results_presentation(void)
         while (row < g_race_result_row_count) {
             for (car_index = 0; car_index < g_sim_active_car_count; ++car_index) {
                 int32_t value = *(int32_t *)((unsigned char *)g_car_state_base +
-                    car_index * 0x484c + 0x3a0);
+                    car_index * (int32_t)sizeof(FtSimCar) + 0x3a0);
                 if (value - row == 1)
                     break;
             }
@@ -1526,7 +1525,7 @@ void ft_app_update_race_results_presentation(void)
 
             /* L'original range les scores un mot après la base de la table. */
             for (score_index = 0; score_index < g_sim_active_car_count; ++score_index) {
-                int rank = *(int32_t *)((unsigned char *)g_car_state_base + score_index * 0x484c + 0x3a0);
+                int rank = *(int32_t *)((unsigned char *)g_car_state_base + score_index * (int32_t)sizeof(FtSimCar) + 0x3a0);
                 g_race_result_order[score_index] = score_index;
                 g_race_result_scores[score_index] =
                     g_race_points_by_place[rank - 1] + g_race_track_scores[score_index];
@@ -1582,7 +1581,7 @@ void ft_app_update_race_results_presentation(void)
         /* Build local score/order arrays. */
         for (score_index = 0; score_index < g_sim_active_car_count; ++score_index) {
             int32_t rank = *(int32_t *)((unsigned char *)g_car_state_base +
-                score_index * 0x484c + 0x3a0);
+                score_index * (int32_t)sizeof(FtSimCar) + 0x3a0);
             local.scores[score_index] =
                 g_race_points_by_place[rank - 1] + g_race_track_scores[score_index];
             local.car_map[score_index] = score_index;
@@ -1629,7 +1628,7 @@ void ft_app_update_race_results_presentation(void)
             if (g_race_game_mode != 3) {
                 for (selected_car = 0; selected_car < g_sim_active_car_count; ++selected_car) {
                     int32_t order = *(int32_t *)((unsigned char *)g_car_state_base +
-                        selected_car * 0x484c + 0x3a0);
+                        selected_car * (int32_t)sizeof(FtSimCar) + 0x3a0);
                     if (order - row == 1)
                         break;
                 }
@@ -1661,7 +1660,7 @@ void ft_app_update_race_results_presentation(void)
                     FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 0;
                     sprintf(local.message, "%s",
                         ft_app_format_race_time(*(double *)((unsigned char *)
-                            ((uint8_t *)g_car_state_base) + selected_car * 0x484c + 0x3a4)));
+                            ((uint8_t *)g_car_state_base) + selected_car * (int32_t)sizeof(FtSimCar) + 0x3a4)));
                     FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 1;
                     ft_render_lft_text(local.message, g_app_system_font_handles[1], 206, y);
                 } else {
@@ -1733,7 +1732,7 @@ void ft_app_update_race_results_presentation(void)
                 ft_render_lft_text(local.message, g_app_system_font_handles[1], 147, y);
                 FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 0;
                 rank = *(int32_t *)((unsigned char *)g_car_state_base +
-                    selected_car * 0x484c + 0x3a0);
+                    selected_car * (int32_t)sizeof(FtSimCar) + 0x3a0);
                 sprintf(local.message, "%d", g_race_points_by_place[rank - 1]);
                 FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 1;
                 ft_render_lft_text(local.message, g_app_system_font_handles[1], 207, y);
@@ -1769,7 +1768,7 @@ void ft_app_update_race_results_presentation(void)
             } else {
                 for (selected_car = 0; selected_car < g_sim_active_car_count; ++selected_car) {
                     int32_t order = *(int32_t *)((unsigned char *)g_car_state_base +
-                        selected_car * 0x484c + 0x3a0);
+                        selected_car * (int32_t)sizeof(FtSimCar) + 0x3a0);
                     if (order + row == 6)
                         break;
                 }
@@ -1833,7 +1832,7 @@ void ft_app_update_race_results_presentation(void)
                 &g_settings_race.track_records[g_app_selected_track_index].lap, record_name);
         }
         ++local.scores[0];
-        i += 0x484c;
+        i += (int32_t)sizeof(FtSimCar);
     }
 
     /* Choix de la mise en page : ces valeurs servent pendant les états 7 et 8, puis à la
@@ -2128,7 +2127,7 @@ void ft_app_update_race_results_presentation(void)
         while (car_index < g_sim_active_car_count) {
             int32_t rank;
             rank = *(int32_t *)((unsigned char *)g_car_state_base +
-                car_index * 0x484c + 0x3a0);
+                car_index * (int32_t)sizeof(FtSimCar) + 0x3a0);
             g_race_result_order[car_index] = car_index;
             g_race_result_scores[car_index] =
                 g_race_points_by_place[rank - 1] + g_race_track_scores[car_index];
@@ -2173,7 +2172,7 @@ void ft_app_update_race_results_presentation(void)
             int32_t rank0;
             int32_t rank1;
             rank0 = *(int32_t *)((unsigned char *)g_car_state_base + 0x3a0);
-            rank1 = *(int32_t *)((unsigned char *)g_car_state_base + 0x484c + 0x3a0);
+            rank1 = *(int32_t *)((unsigned char *)g_car_state_base + (int32_t)sizeof(FtSimCar) + 0x3a0);
             if (g_race_points_by_place[rank0 - 1] + g_race_track_scores[0] >=
                 g_race_points_by_place[rank1 - 1] + g_race_track_scores[1]) {
                 car_index = 0;
@@ -2228,7 +2227,7 @@ void ft_app_update_race_results_presentation(void)
 
             sprintf(local.message, g_app_points_format_by_language,
                 g_race_points_by_place[*(int32_t *)((unsigned char *)g_car_state_base +
-                    display_car * 0x484c + 0x3a0) - 1] + g_race_track_scores[display_car]);
+                    display_car * (int32_t)sizeof(FtSimCar) + 0x3a0) - 1] + g_race_track_scores[display_car]);
             text_width = ft_render_measure_lft_text_width(local.message, g_app_system_font_handles[1]);
             ft_gfx_append_region_node(175, 0, text_width, y_anchor - 23, 0);
             ft_gfx_render_region_node_chain_to_buffer(g_race_large_work_buffer, 0x140);
@@ -2279,7 +2278,7 @@ void ft_app_update_race_results_presentation(void)
 
             sprintf(local.message, g_app_points_format_by_language,
                 g_race_track_scores[display_car] + g_race_points_by_place[*(int32_t *)((unsigned char *)g_car_state_base +
-                    display_car * 0x484c + 0x3a0) - 1]);
+                    display_car * (int32_t)sizeof(FtSimCar) + 0x3a0) - 1]);
             text_width = ft_render_measure_lft_text_width(local.message, g_app_system_font_handles[1]);
             ft_gfx_append_region_node(175, 0, text_width, local.center_y + *(int32_t *)&local.swap_name[4] + 7, 0);
             ft_gfx_render_region_node_chain_to_buffer(g_race_large_work_buffer, 0x140);
@@ -2329,7 +2328,7 @@ void ft_app_update_race_results_presentation(void)
             local.car_map[0] = 0;
             while (local.car_map[0] < g_sim_active_car_count) {
                 if (*(int32_t *)((unsigned char *)g_car_state_base +
-                        local.car_map[0] * 0x484c + 0x3a0) - car_index == 1)
+                        local.car_map[0] * (int32_t)sizeof(FtSimCar) + 0x3a0) - car_index == 1)
                     break;
                 ++local.car_map[0];
             }
