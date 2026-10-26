@@ -35,7 +35,8 @@ add_library(ft_game STATIC
     game/world/srf_file.c
     game/settings/settings_file.c
     game/race/ghost_file.c
-    game/world/tri_file.c)
+    game/world/tri_file.c
+    game/ui/lft_file.c)
 target_include_directories(ft_game PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 # CRT statique, comme le jeu importé qui lie cette bibliothèque (legacy/legacy.cmake).
 set_property(TARGET ft_game PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")

@@ -5,6 +5,7 @@
 #include "platform/memory_resource_management.h"
 #include "runtime/file_utility.h"
 #include "renderer/graphics_dispatch.h"
+#include "game/ui/lft_file.h"
 /*
  * LFT font lifecycle, registration, loading, release, measuring, and text drawing.
  *
@@ -41,14 +42,6 @@ typedef struct FtLftFontSlot {
 
 typedef char FtLftFontSlotSizeCheck[sizeof(FtLftFontSlot) == FT_LFT_FONT_SLOT_SIZE ? 1 : -1];
 
-/** En-tête d'un fichier de police LFT (« LFT », version 100). */
-#define FT_LFT_FILE_VERSION 100u
-#define FT_LFT_FILE_HEADER_METRIC_OFFSET 6
-#define FT_LFT_FILE_DEFAULT_WIDTH_OFFSET 8
-#define FT_LFT_FILE_HEIGHT_OFFSET 10
-#define FT_LFT_FILE_GLYPH_OFFSETS_OFFSET 0x0C   /**< int32 par glyphe : décalage des pixels ou -1. */
-#define FT_LFT_FILE_GLYPH_WIDTHS_OFFSET 0x68C   /**< uint16 par glyphe. */
-#define FT_LFT_FILE_PIXELS_OFFSET 0x84C
 
 
 /** 1 une fois ft_render_initialize_lft_font_system appelée. Origine : 0x004BA6BC. */
@@ -62,7 +55,7 @@ extern const double g_lft_font_fixed_point_to_integer_scale;
 
 
 int32_t ft_render_shutdown_lft_font_system(void);
-int32_t ft_render_register_lft_font_data(uint8_t *font_data, int32_t option);
+int32_t ft_render_register_lft_font_data(const uint8_t *font_data, size_t font_size, int32_t option);
 int32_t ft_render_release_lft_font(int32_t font_index);
 int32_t ft_render_initialize_lft_font_system(void);
 int32_t ft_render_load_lft_font(const char *file_name, int32_t option);
