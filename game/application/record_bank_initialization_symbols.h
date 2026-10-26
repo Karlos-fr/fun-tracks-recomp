@@ -1,3 +1,8 @@
+/**
+ * @file record_bank_initialization_symbols.h
+ * @brief Adresses des pages et des tables du menu employées par
+ * ft_app_initialize_track_label_record_banks.
+ */
 #ifndef FUNTRACKS_RECORD_BANK_INITIALIZATION_SYMBOLS_H
 #define FUNTRACKS_RECORD_BANK_INITIALIZATION_SYMBOLS_H
 
@@ -10,18 +15,10 @@
 #include "game/application/menu_pages.h"
 #include "game/settings/game_settings.h"
 
-/* Names of the record bank fields, read in the data that holds them. */
-
-/* Call addresses and stack arguments checked against the original ASM. */
 
 
-/* Original address bindings; these introduce no storage or new owner.
- * Storage with a reconstructed owner is named so the linker relocates it:
- * FT_ADDRESS_OF for values stored or pushed as integers, a byte pointer for
- * the tables walked by the loops below (an integer cast of the table there
- * makes MSVC 4.2 hoist the address into a register and reallocate the whole
- * routine). The renderer default tables (0x0047DF68, 0x0047DE68, 0x004909E0)
- * have no owner in src/ yet and keep their original numbers. */
+
+/* Adresses des pages et tables du menu employées par l'initialisation. */
 struct FtMenuObjectRecord;
 #define FT_ADDRESS_OF(storage) ((void *)(storage))
 #define FT_INITIAL_MENU_OBJECT0_ADDRESS FT_ADDRESS_OF(&g_menu_en_main)
@@ -51,8 +48,7 @@ struct FtMenuObjectRecord;
 #define FT_INITIAL_MENU_OBJECT24_ADDRESS FT_ADDRESS_OF(&g_menu_en_reset_ghost_confirmation)
 /* 0x004BE768: 25 menu object pointers, walked by byte offset. */
 #define FT_INITIAL_MENU_OBJECT_TABLE_BYTES ((unsigned char *)g_menu_pages)
-/* 0x004BFA87: the 25 selection indices live at byte 1287 of the 1431-byte
- * serialized input configuration. */
+/* 0x004BFA87 : les 25 indices choisis sont à l'octet 1287 des 1431 octets des réglages. */
 #define FT_MENU_SELECTION_INDICES ((uint32_t *)&g_settings_menu.menu_option_values[0])
 #define FT_SERIALIZED_INPUT_CONFIGURATION_ADDRESS FT_ADDRESS_OF(&g_settings_menu)
 /* 0x00490788: six original 100-byte menu object pointer tables. */

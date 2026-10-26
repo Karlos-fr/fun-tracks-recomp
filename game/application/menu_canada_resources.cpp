@@ -1,14 +1,10 @@
-/* Audit 2026-10-17: reconstructed bodies 0x0040C930-0x0040CDC4 inclusive; 1 physical run(s).
- * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
-/*
- * Canada/menu resource loading unit.
- *
- * Probable original compilation unit: 0x0040C930-0x0040CD40
- * Compiler profile: MSVC 4.2 /O2 /G5
+/**
+ * @file menu_canada_resources.cpp
+ * @brief Ressources de la scène du Canada et de la voiture des menus (0x0040C930-0x0040CDC4).
  */
 
-/* Compiled as C++ for operator new and delete (0x004695E0, 0x004695F0,
- * called by the original routines); every name keeps C linkage. */
+/* Compilé en C++ pour les opérateurs new et delete (0x004695E0, 0x004695F0, appelés par les
+ * routines d'origine) ; tous les noms gardent l'édition de liens C. */
 extern "C" {
 
 #include "game/io/le_reader.h"
@@ -25,13 +21,6 @@ extern "C" {
 
 
 /* Origine : 0x0040C930 InitializeMenuCanadaSceneResources. */
-/*
- * Loads the default front-end resources, prepares Canada texture/shadow lookup
- * data and initializes the menu car object records.
- *
- * Parameters: none.
- * Returns: nothing.
- */
 void ft_app_initialize_menu_canada_scene_resources(void)
 {
     uint32_t *fill;

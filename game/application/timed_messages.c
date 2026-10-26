@@ -1,6 +1,9 @@
-/* Timed messages (0x00441290-0x00441473). Separate original file: race_session
- * (0x004411E0) lies before it and race_render_runtime (0x00441480) after it;
- * no constant.
+/**
+ * @file timed_messages.c
+ * @brief Messages temporaires (0x00441290-0x00441473).
+ *
+ * Fichier d'origine à part : race_session (0x004411E0) le précède et race_render_runtime
+ * (0x00441480) le suit ; sans constante.
  */
 #include "game/application/timed_messages.h"
 #include "game/application/race_presentation.h"

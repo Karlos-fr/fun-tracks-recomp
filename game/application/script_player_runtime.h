@@ -99,6 +99,7 @@ typedef struct FtLi03Record {
 
 
 
+/** Nom affiché de chaque code de touche. */
 extern uint8_t *g_keyboard_scan_code_names[256];
 /** Caractère de chaque code de touche du clavier (255 : aucun), pour la
  *  saisie des noms. */

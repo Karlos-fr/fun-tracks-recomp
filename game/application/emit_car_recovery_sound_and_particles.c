@@ -1,5 +1,8 @@
-/* ft_app_emit_car_recovery_sound_and_particles (0x00423AA0). Original file: pool
- * 0x00479B30-0x00479B9F; car_simulation_runtime follows (0x00423EA0).
+/**
+ * @file emit_car_recovery_sound_and_particles.c
+ * @brief Son et particules d'une voiture qui revient en piste (0x00423AA0).
+ *
+ * Fichier d'origine : réserve 0x00479B30-0x00479B9F ; car_simulation_runtime suit (0x00423EA0).
  */
 #include "game/application/emit_car_recovery_sound_and_particles.h"
 #include <math.h>

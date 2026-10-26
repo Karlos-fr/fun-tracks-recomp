@@ -1,6 +1,11 @@
-/* Original source file proven by its compiler constant pool (MSVC 4.2 keeps one
- * copy of a constant per object): pool 0x00479338-0x0047937F (0.3, 0.0, 2.0,
- * 0.5, 0.1, -0.1, 1.0, -0.25, 0.25); 0.0 and 2.0 repeat the neighbouring pools. */
+/**
+ * @file apply_script_player_transform_delta.c
+ * @brief Impulsion de choc d'une voiture contre le bord de piste.
+ *
+ * Fichier d'origine établi par sa réserve de constantes (MSVC 4.2 garde une copie de chaque
+ * constante par fichier) : 0x00479338-0x0047937F (0,3, 0,0, 2,0, 0,5, 0,1,
+ * -0,1, 1,0, -0,25, 0,25) ; 0,0 et 2,0 répètent les réserves voisines.
+ */
 #include "game/application/apply_script_player_transform_delta.h"
 
 /* Side of a point relative to a direction (sine, cosine). */

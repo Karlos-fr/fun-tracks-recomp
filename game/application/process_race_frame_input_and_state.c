@@ -1,9 +1,10 @@
-/* Race frame input, keyboard controls and saves (0x00420EA0-0x0042267B).
- * Original file of ft_app_process_race_frame_input_and_state,
- * ft_app_process_active_car_keyboard_controls and ft_app_save_ghost_car_recording: no value
- * repeated between their pools (0x00479A20-0x00479A4F); ft_app_update_race_cars repeats
- * 1 (0x00479A28 here, 0x00479A60 there). The routines without constants after
- * it stay with it (no evidence either way).
+/**
+ * @file process_race_frame_input_and_state.c
+ * @brief Touches de la course, conduite au clavier et enregistrements (0x00420EA0-0x0042267B).
+ *
+ * Fichier d'origine de ft_app_process_race_frame_input_and_state,
+ * ft_app_process_active_car_keyboard_controls et ft_app_save_ghost_car_recording : aucune valeur ne se
+ * répète entre leurs réserves (0x00479A20-0x00479A4F) ; ft_app_update_race_cars répète 1.
  */
 #include <stdio.h>
 #include "game/race/ghost_file.h"

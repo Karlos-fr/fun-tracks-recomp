@@ -1,5 +1,9 @@
 /**
  * @file track_asset_names.h
+ * @brief Noms des fichiers du circuit choisi et état de la vue de course.
+ */
+/**
+ * @file track_asset_names.h
  * @brief Données globales définies par track_asset_names.c.
  */
 #ifndef FT_GAME_APPLICATION_TRACK_ASSET_NAMES_H
@@ -13,9 +17,11 @@
 extern "C" {
 #endif
 
+/** Circuit choisi (0 à 6). */
 extern int32_t g_app_selected_track_index;
 /** Image courante du fantôme, à l'enregistrement comme à la lecture (0 à FT_GHOST_FRAME_COUNT - 1). */
 extern int32_t g_ghost_frame_cursor;
+/** Mode graphique choisi (0 : 320 × 200, 1 : 640 × 480, 2 : 800 × 600). */
 extern int32_t g_graphics_mode_selection;
 /** Maillage de la flèche au-dessus de la voiture du joueur : en-tête et un sommet, remplis à la création des objets. */
 extern int32_t g_race_car_arrow_bounds[14];
@@ -37,7 +43,9 @@ extern FtSimTrackSegment *g_race_track_segments;
 extern int32_t g_race_view_height;
 /** Échelle verticale de projection du monde : hauteur de l'image x 327,675 ; base de taille des sprites et des objets transitoires. */
 extern int32_t g_race_view_height_scale;
+/** Dossier du pays du circuit choisi, dans LEVELS. */
 extern char g_track_directory_prefix[64];
+/** Nom du niveau du circuit choisi, base des noms de ses fichiers. */
 extern char g_track_level_name[12];
 /** Nom du circuit (« CAPETHOR », « MOOSEJAW »...), base des fichiers LEVELS\<pays>\<nom>.PLC, .MSH, .TEX, .SRF et .TRI. */
 extern char g_track_region_name[12];

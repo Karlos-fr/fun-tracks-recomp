@@ -1,3 +1,7 @@
+/**
+ * @file apply_script_player_transform_delta.h
+ * @brief Impulsion de choc d'une voiture contre le bord de piste.
+ */
 #ifndef FUNTRACKS_APPLY_SCRIPT_PLAYER_TRANSFORM_DELTA_H
 #define FUNTRACKS_APPLY_SCRIPT_PLAYER_TRANSFORM_DELTA_H
 #include "game/application/script_player_transform_record.h"

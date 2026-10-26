@@ -1,6 +1,9 @@
-/* ft_app_update_participant_speed_range_flags (0x00434580). Separate original file: it
- * lies between two dynamic world files (0x00434380 and 0x00434840, which
- * repeat 120); no constant.
+/**
+ * @file update_participant_speed_range_flags.c
+ * @brief Règles de vitesse propres à certains circuits (0x00434580).
+ *
+ * Fichier d'origine à part, entre deux fichiers du monde dynamique (0x00434380 et 0x00434840) ;
+ * sans constante.
  */
 #include "game/application/update_participant_speed_range_flags.h"
 #include <math.h>

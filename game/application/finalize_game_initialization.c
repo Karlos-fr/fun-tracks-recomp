@@ -1,3 +1,7 @@
+/**
+ * @file finalize_game_initialization.c
+ * @brief Fin de l'initialisation du jeu.
+ */
 #include "game/base_types.h"
 #include "game/application/finalize_game_initialization.h"
 

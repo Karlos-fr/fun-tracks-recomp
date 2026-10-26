@@ -1,4 +1,7 @@
-/* Existing system graphics storage, retained in its original owner. */
+/**
+ * @file system_graphics_loading.c
+ * @brief Graphismes, couleurs et polices du système.
+ */
 #include "game/application/game_lifecycle_graphics.h"
 #include "game/application/system_graphics_loading.h"
 

@@ -196,10 +196,7 @@ char *ft_app_format_race_time(double elapsed_seconds);
 void ft_app_update_race_hud_and_car_viewport_effects(int32_t car_index, void *unused_context);
 
 
-/* Championship threshold table at 0x005A2070, [tier][slot]; the two tiers
- * were once also declared as two separate six-entry tables.  Declared last on
- * purpose: moving this name earlier changes the register allocation of
- * ft_app_format_race_time (0x004408E0) and makes it non-exact. */
+/** Lignes du tableau des résultats déjà affichées. */
 extern int32_t g_race_revealed_result_rows;
 /** Table des sons des objets du monde, allouée à la création du monde. */
 extern FtSimWorldObjectSound *g_sim_world_object_sound_table;

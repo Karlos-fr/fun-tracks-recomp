@@ -1,3 +1,7 @@
+/**
+ * @file chunk_capacity.c
+ * @brief Plus grande taille de bloc doublée, pour la réserve du lecteur de séquences.
+ */
 #include "game/data/absolute_symbols.h"
 #include "game/application/chunk_capacity.h"
 

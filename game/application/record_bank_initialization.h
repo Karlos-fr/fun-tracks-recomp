@@ -1,3 +1,7 @@
+/**
+ * @file record_bank_initialization.h
+ * @brief Libellés des circuits des six langues et pages du menu.
+ */
 #ifndef FUNTRACKS_RECORD_BANK_INITIALIZATION_H
 #define FUNTRACKS_RECORD_BANK_INITIALIZATION_H
 
@@ -6,9 +10,5 @@
 
 
 
-/* Initializes six track-label record banks and applies their configuration.
- * No parameters. Returns the address of the default menu object in the original ABI.
- * Adresse d'origine : 0x00404A40.
- */
 
 #endif /* FUNTRACKS_RECORD_BANK_INITIALIZATION_H */

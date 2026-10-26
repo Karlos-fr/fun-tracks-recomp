@@ -1,4 +1,7 @@
-/* DirectPlay data storage; original ownership retained during code regrouping. */
+/**
+ * @file directplay_session_enumeration.c
+ * @brief Identifiant DirectPlay du jeu, pour chercher les parties en réseau.
+ */
 #include "platform/engine/directplay.h"
 #include "game/application/directplay_session_enumeration.h"
 

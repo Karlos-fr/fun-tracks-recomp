@@ -1,3 +1,7 @@
+/**
+ * @file update_script_player_animation.h
+ * @brief Choc d'une voiture contre le bord de piste : points de contact.
+ */
 #ifndef FUNTRACKS_UPDATE_SCRIPT_PLAYER_ANIMATION_H
 #define FUNTRACKS_UPDATE_SCRIPT_PLAYER_ANIMATION_H
 #include "game/application/script_player_transform_record.h"

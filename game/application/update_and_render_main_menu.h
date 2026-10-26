@@ -1,3 +1,7 @@
+/**
+ * @file update_and_render_main_menu.h
+ * @brief Image du menu principal et dessin des ressources de rendu.
+ */
 #ifndef FUNTRACKS_APPLICATION_UPDATE_AND_RENDER_MAIN_MENU_H
 #define FUNTRACKS_APPLICATION_UPDATE_AND_RENDER_MAIN_MENU_H
 
@@ -17,10 +21,13 @@ extern int32_t g_menu_selector_spin_time;
  * la session réseau et les coins de l'écran.
  */
 void ft_app_update_and_render_main_menu(void);
+/** Dessine une ressource de rendu à la position (x, y) en pixels. */
 int32_t ft_app_draw_software_resource_at_pixel_position(
     const FtSoftwareRendererResourceHandle *resource,
     int32_t x,
     int32_t y);
+/** Dessine une ressource de rendu à la position
+ *  (x, y) en pixels, avec une transformation. */
 int32_t ft_app_draw_software_resource_at_pixel_position_with_transform(
     const FtSoftwareRendererResourceHandle *resource,
     int32_t x,

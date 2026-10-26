@@ -1,5 +1,7 @@
-/* Original file of Race frame input, keyboard controls and saves; its
- * declarations stay in application/race_session.h.
+/**
+ * @file process_race_frame_input_and_state.h
+ * @brief Fichier d'origine des touches de la course ; ses déclarations sont dans
+ * race_session.h.
  */
 #ifndef FT_APPLICATION_PROCESS_RACE_FRAME_INPUT_AND_STATE_H
 #define FT_APPLICATION_PROCESS_RACE_FRAME_INPUT_AND_STATE_H

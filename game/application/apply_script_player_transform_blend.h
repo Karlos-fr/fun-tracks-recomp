@@ -1,3 +1,7 @@
+/**
+ * @file apply_script_player_transform_blend.h
+ * @brief Impulsion de choc entre deux voitures.
+ */
 #ifndef FUNTRACKS_APPLY_SCRIPT_PLAYER_TRANSFORM_BLEND_H
 #define FUNTRACKS_APPLY_SCRIPT_PLAYER_TRANSFORM_BLEND_H
 #include "game/application/script_player_transform_record.h"

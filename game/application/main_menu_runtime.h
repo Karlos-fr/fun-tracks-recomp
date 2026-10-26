@@ -1,8 +1,11 @@
+/**
+ * @file main_menu_runtime.h
+ * @brief Déclarations communes des trois fichiers du menu principal (0x00404A40-0x0040C926) :
+ * process_main_menu_input_and_state.cpp, update_and_render_main_menu.c et
+ * render_main_menu_screen.c.
+ */
 #ifndef FUNTRACKS_MAIN_MENU_RUNTIME_H
 #define FUNTRACKS_MAIN_MENU_RUNTIME_H
-/* Shared declarations of the three original main-menu files (0x00404A40-0x0040C926):
- * process_main_menu_input_and_state.c, update_and_render_main_menu.c and
- * render_main_menu_screen.c. */
 #include "game/renderer/display_modes.h"
 #include "game/renderer/display_menu_runtime.h"
 #include "game/application/menu_canada_resources.h"
@@ -22,8 +25,6 @@
 
 
 
-/* Phase-local typed views refer to the same existing storage. They introduce
- * neither definitions nor new owners; their byte widths come from the old C. */
 
 #ifndef FUNTRACKS_FT_EXCLUSION_LOCALS_DEFINED
 #define FUNTRACKS_FT_EXCLUSION_LOCALS_DEFINED

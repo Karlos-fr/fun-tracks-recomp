@@ -1,27 +1,24 @@
+/**
+ * @file menu_object_records.h
+ * @brief Pages, entrées et textes des menus (six langues, construits par 0x00404A40).
+ */
 #ifndef FUNTRACKS_MENU_OBJECT_RECORDS_H
 #define FUNTRACKS_MENU_OBJECT_RECORDS_H
 #include "game/base_types.h"
 #include "render/software/sprite_descriptor.h"
 
-/* Main menu objects (six language banks, built by 0x00404A40).
+/* Pages du menu principal (six langues, construites par 0x00404A40).
  *
- * Every bank is laid out as: caption elements, the menu item arrays with
- * their caption elements and value fields, 24 menu object records, the
- * 128-entry object pointer table (25 entries named by the existing bank
- * storage, then the rest of the table), as in the original .data.
- * The structures below follow the original base relocations (pointer
- * positions) and the readers 0x0040B6F0 (ft_app_render_main_menu_screen),
- * 0x004095F0 (ft_app_process_main_menu_input_and_state) and 0x00409F90:
- * - text element (24 bytes): text at +0x0E, x/y at +0x12/+0x14 and the
- *   system font index at +0x16; the item caption and option captions use it;
- * - value field (24 bytes): pointer at +0x04 into the serialized input
- *   configuration (text, or a key scan code byte when kind == 3), x/y at
- *   +0x08/+0x0A, font index at +0x0C, kind at +0x14;
- * - menu item (28 bytes): selected-index pointer at +0x00, minimum and
- *   maximum at +0x04/+0x08, captions at +0x0C, value field at +0x16.
- * Pointers at +0x0E and +0x16 are 2-byte aligned: the original packing
- * is 2. Item arrays with an odd item count are followed in the original
- * by 4 zero bytes (8-byte alignment of the next object). */
+ * Chaque langue se range ainsi : textes des libellés, tableaux des entrées avec leurs libellés et
+ * leurs champs de valeur, 24 pages, puis la table de 128 pointeurs de pages, comme dans les
+ * données de l'original. Les structures suivent les pointeurs de l'original et ses lecteurs
+ * 0x0040B6F0, 0x004095F0 et 0x00409F90 :
+ * - texte (24 octets) : texte en +0x0E, x et y en +0x12 et +0x14, police en +0x16 ;
+ * - champ de valeur (24 octets) : pointeur en +0x04 dans les réglages (texte, ou code de touche
+ *   quand kind vaut 3), x et y en +0x08 et +0x0A, police en +0x0C, kind en +0x14 ;
+ * - entrée (28 octets) : pointeur de l'indice choisi en +0x00, minimum et maximum en +0x04 et
+ *   +0x08, libellés en +0x0C, champ de valeur en +0x16.
+ * Les pointeurs en +0x0E et +0x16 sont alignés sur 2 octets (alignement 2 de l'original). */
 #pragma pack(push, 2)
 /* Libellé d'une entrée : une image facultative (pixels nuls : aucune) puis un texte. Une entrée a
  * plusieurs libellés : [0] entrée choisie, [1] entrée non choisie, puis les mêmes paires pour

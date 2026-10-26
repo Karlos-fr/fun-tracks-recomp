@@ -1,3 +1,7 @@
+/**
+ * @file chunk_capacity_li00.c
+ * @brief Plus grande taille de bloc LI00 multipliée par 6, pour la réserve des commandes décodées.
+ */
 #include "game/data/absolute_symbols.h"
 #include "game/application/chunk_capacity_li00.h"
 

@@ -1,3 +1,8 @@
+/**
+ * @file race_session_loading.c
+ * @brief Données chargées pour la session de course : couleurs, ombres, zones de travail et
+ * participants.
+ */
 #include "game/application/race_loading.h"
 #include "game/simulation/car.h"
 #include "game/application/race_session_loading.h"

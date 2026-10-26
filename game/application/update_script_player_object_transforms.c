@@ -1,6 +1,12 @@
-/* Original source file proven by its compiler constant pool (MSVC 4.2 keeps one
- * copy of a constant per object): pool 0x00479328-0x00479337 (0.0, 1.0);
- * 0.0 is also at 0x00479300 and 0x00479340, in the neighbouring files. */
+/**
+ * @file update_script_player_object_transforms.c
+ * @brief Choc entre deux voitures et tables des voitures (puissance,
+ * direction, masses) et de la scène du Canada.
+ *
+ * Fichier d'origine établi par sa réserve de constantes (MSVC 4.2 garde une copie de chaque
+ * constante par fichier) : 0x00479328-0x00479337 (0,0, 1,0) ;
+ * 0,0 se trouve aussi en 0x00479300 et 0x00479340, dans les fichiers voisins.
+ */
 #include "game/application/update_script_player_object_transforms.h"
 #include "game/data/global_data_links.h"
 

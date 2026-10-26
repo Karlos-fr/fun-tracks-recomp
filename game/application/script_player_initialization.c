@@ -1,3 +1,7 @@
+/**
+ * @file script_player_initialization.c
+ * @brief Réserves du lecteur de séquences des menus.
+ */
 #include "game/data/absolute_symbols.h"
 #include "game/application/script_player_runtime.h"
 #include "platform/engine/memory_resource_management.h"

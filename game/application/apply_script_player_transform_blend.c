@@ -1,6 +1,11 @@
-/* Original source file proven by its compiler constant pool (MSVC 4.2 keeps one
- * copy of a constant per object): pool 0x00479300-0x00479327 (0.0, 2.0, 1.0,
- * -0.25, 0.25); its 0.0 repeats in the next file at 0x00479328. */
+/**
+ * @file apply_script_player_transform_blend.c
+ * @brief Impulsion de choc entre deux voitures.
+ *
+ * Fichier d'origine établi par sa réserve de constantes (MSVC 4.2 garde une copie de chaque
+ * constante par fichier) : 0x00479300-0x00479327 (0,0, 2,0, 1,0, -0,25, 0,25) ;
+ * son 0,0 se répète dans le fichier suivant, en 0x00479328.
+ */
 #include "game/application/apply_script_player_transform_blend.h"
 
 /*

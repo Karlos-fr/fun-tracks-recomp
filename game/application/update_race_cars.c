@@ -1,7 +1,9 @@
-/* ft_app_update_race_cars (0x00422680). Original file: pool 0x00479A50-0x00479B17;
- * ft_app_emit_car_recovery_sound_and_particles repeats 5 (0x00479AE0 here, 0x00479B58
- * there), and ft_app_handle_race_elimination, which repeats its unreferenced 0.0 and
- * 1.0 (0x00479B18, 0x00479B28), was a file of its own.
+/**
+ * @file update_race_cars.c
+ * @brief Avance des voitures de la course (0x00422680).
+ *
+ * Fichier d'origine : réserve 0x00479A50-0x00479B17 ; ft_app_emit_car_recovery_sound_and_particles
+ * répète 5, et ft_app_handle_race_elimination, qui répète 0,0 et 1,0, était dans son propre fichier.
  */
 #include "game/application/update_race_cars.h"
 #include "game/data/global_data_links.h"

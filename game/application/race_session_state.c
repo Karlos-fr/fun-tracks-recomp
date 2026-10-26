@@ -1,4 +1,8 @@
-/* Race session state reset, special level meshes and the 800x405 band lookup (0x0041FE50-0x0042022F). Original file proven by its constant pool 0x00479998-0x004799AF: -1.0, then 0.0 and 0.0f, second copies after those of ft_app_reset_race_timing_state and ft_app_initialize_game_audio_assets (0x00479988, 0x00479990). */
+/**
+ * @file race_session_state.c
+ * @brief État de la session de course, maillages spéciaux du circuit et table des bandes
+ * 800 × 405 (0x0041FE50-0x0042022F).
+ */
 #include "game/application/race_session_state.h"
 #include "game/data/global_data_links.h"
 #include "game/settings/game_settings.h"

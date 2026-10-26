@@ -1,7 +1,9 @@
-/* ft_app_update_race_participant_rankings and ft_app_update_eligible_car_race_times
- * (0x00440DB0-0x00441285). Separate original file: format_race_time lies
- * before it and timed_messages after it. The routines without constants after
- * it stay with it (no evidence either way).
+/**
+ * @file update_race_participant_rankings.c
+ * @brief Classement des participants et temps des voitures en course
+ * (0x00440DB0-0x00441285).
+ *
+ * Fichier d'origine à part : format_race_time le précède et timed_messages le suit.
  */
 #include "game/application/update_race_participant_rankings.h"
 #include "game/data/global_data_links.h"

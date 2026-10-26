@@ -1,4 +1,7 @@
-/* Storage retained at its existing owner; routines are in race_presentation.c. */
+/**
+ * @file timed_message_slots.c
+ * @brief Places des messages temporaires ; les routines sont dans timed_messages.c.
+ */
 #include "game/application/race_presentation.h"
 #include "game/application/timed_message_slots.h"
 

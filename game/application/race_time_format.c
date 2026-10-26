@@ -1,4 +1,8 @@
-/* Storage retained at its existing owner; routines are in race_presentation.c. */
+/**
+ * @file race_time_format.c
+ * @brief Tampons des temps écrits ; les routines sont dans race_presentation.c et
+ * format_race_time.c.
+ */
 #include "game/application/race_presentation.h"
 #include "game/application/race_time_format.h"
 

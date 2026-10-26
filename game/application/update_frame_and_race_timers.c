@@ -1,7 +1,9 @@
-/* ft_app_update_frame_and_race_timers (0x00420D00-0x00420E90). Original file: pool
- * 0x004799F8-0x00479A1F; ft_app_process_race_frame_input_and_state repeats -1 (0x004799F8
- * here, 0x00479A20 there). The routines without constants after it stay with
- * it (no evidence either way).
+/**
+ * @file update_frame_and_race_timers.c
+ * @brief Horloges de la course et commandes du participant actif (0x00420D00-0x00420E90).
+ *
+ * Fichier d'origine : réserve 0x004799F8-0x00479A1F ; ft_app_process_race_frame_input_and_state
+ * répète -1.
  */
 #include "game/application/update_frame_and_race_timers.h"
 #include "game/application/race_participant.h"

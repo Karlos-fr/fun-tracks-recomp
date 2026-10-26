@@ -1,9 +1,10 @@
-/* Insert-CD and loading screens, graphics mode selection
- * (0x00418270-0x004185D3). Original file of ft_app_update_insert_cd_loading_screen: its
- * constant pool 0x00479800-0x00479817 (0.45, 0.5, 0.55) repeats 0.45 and 0.5
- * of ft_app_run_game_frame (0x004797F0, 0x004797F8), so the two routines were compiled
- * in different files. The routines without constants after it stay with it (no
- * evidence either way).
+/**
+ * @file update_insert_cd_loading_screen.c
+ * @brief Écran « insérez le CD », fin de l'initialisation et choix du mode graphique
+ * (0x00418270-0x004185D3).
+ *
+ * Fichier d'origine : sa réserve 0x00479800-0x00479817 (0,45, 0,5, 0,55) répète 0,45 et 0,5 de
+ * ft_app_run_game_frame, les deux routines étaient donc dans deux fichiers.
  */
 #include "game/application/update_insert_cd_loading_screen.h"
 #include "render/software/graphics_dispatch.h"

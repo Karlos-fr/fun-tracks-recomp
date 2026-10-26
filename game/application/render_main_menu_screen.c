@@ -1,12 +1,7 @@
-/*
- * Main-menu screen, race results, previews and input defaults (0x0040B6F0-0x0040C926).
- *
- * Original file proven by its constant pool, 0x00479268-0x0047929F
- * (0.0, 1080.0, 1/60, 100.0, 240.0, 1000.0, -460.0): 0.0, 1080.0 and 240.0 are
- * also kept by the preceding file and 1000.0 by the next one (0x004792A8).
- * No duplicate separates its routines; 0040C0B0, 0040C610 and 0040C6E0 use no
- * constant.
- * Compiler profile: MSVC 4.2 /O2 /G5.
+/**
+ * @file render_main_menu_screen.c
+ * @brief Écran du menu principal, résultats, aperçus et réglages par défaut des entrées
+ * (0x0040B6F0-0x0040C926).
  */
 #include "game/application/render_main_menu_screen.h"
 #include "game/renderer/display_menu_runtime.h"

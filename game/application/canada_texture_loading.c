@@ -1,3 +1,7 @@
+/**
+ * @file canada_texture_loading.c
+ * @brief Textures de la scène du Canada des menus.
+ */
 #include "game/data/absolute_symbols.h"
 #include "platform/engine/file_utility.h"
 #include "game/application/canada_texture_loading.h"

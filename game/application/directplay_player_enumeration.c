@@ -1,4 +1,7 @@
-/* DirectPlay data storage; original ownership retained during code regrouping. */
+/**
+ * @file directplay_player_enumeration.c
+ * @brief Joueurs trouvés dans une partie en réseau.
+ */
 #include "platform/engine/directplay.h"
 #include "game/application/directplay_player_enumeration.h"
 

@@ -1,8 +1,10 @@
-/* ft_app_handle_race_elimination (0x00423620). Original file: pool
- * 0x00479B18-0x00479B2F (0.0, 1024, 1.0). Its 0.0 and 1.0 (unreferenced: the
- * weather_values[0] test and store) are second copies of those of ft_app_update_race_cars
- * (0x00479AD0, 0x00479A60): MSVC 4.2 keeps one copy of a constant per file,
- * so the two routines were separate files.
+/**
+ * @file handle_race_elimination.c
+ * @brief Élimination d'un participant en course (0x00423620).
+ *
+ * Fichier d'origine : réserve 0x00479B18-0x00479B2F (0,0, 1024, 1,0). Ses 0,0 et 1,0, inutilisés,
+ * sont des secondes copies de ceux de ft_app_update_race_cars (0x00479AD0, 0x00479A60) : MSVC 4.2
+ * garde une copie de chaque constante par fichier, les deux routines étaient donc dans deux fichiers.
  */
 #include "game/application/timed_messages.h"
 #include "game/application/handle_race_elimination.h"

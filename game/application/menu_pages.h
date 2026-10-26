@@ -1,3 +1,7 @@
+/**
+ * @file menu_pages.h
+ * @brief Rang de chaque page dans la table des pages du menu.
+ */
 #ifndef FUNTRACKS_MENU_PAGES_H
 #define FUNTRACKS_MENU_PAGES_H
 

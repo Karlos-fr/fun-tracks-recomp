@@ -1,3 +1,7 @@
+/**
+ * @file update_script_player_object_transforms.h
+ * @brief Choc entre deux voitures et tables des voitures et de la scène du Canada.
+ */
 #ifndef FUNTRACKS_UPDATE_SCRIPT_PLAYER_OBJECT_TRANSFORMS_H
 #define FUNTRACKS_UPDATE_SCRIPT_PLAYER_OBJECT_TRANSFORMS_H
 #include "game/application/script_player_transform_record.h"
@@ -17,19 +21,29 @@
  * Returns: 1 when at least one valid contact span was applied; otherwise 0.
  */
 int32_t ft_app_resolve_car_pair_contact(FtCarContactBody *first_record, FtCarContactBody *second_record);
+/** Fichier des ombres de la scène du Canada. */
 extern char g_app_canada_shadow_file_name[25];
+/** Fichiers de textures de la scène du Canada (huit noms de 50 caractères). */
 extern char g_app_canada_texture_file_names[8 * 50];
 /** Arêtes des contours de voiture : paires d'indices des quatre points (deux suites de quatre
  *  paires, pour le contour complet et le contour réduit). */
 extern int32_t g_app_car_outline_edges[16];
+/** Pente de la direction selon la vitesse, par modèle de voiture : sous le
+ *  seuil, le rapport vaut (seuil - vitesse) / diviseur + 0,3. */
 extern double g_app_drive_response_divisors[11];
+/** Diviseur de la direction pour les participants de genre 1. */
 extern double g_app_drive_response_mode_one_divisor;
+/** Seuil de vitesse de la direction pour les participants de genre 1. */
 extern double g_app_drive_response_mode_one_threshold;
+/** Pas de la direction par modèle de voiture. */
 extern int32_t g_app_drive_response_step_counts[11];
+/** Seuil de vitesse de la direction, par modèle de voiture. */
 extern double g_app_drive_response_thresholds[11];
+/** Masse de chaque modèle de voiture (kg). */
 extern int32_t g_app_vehicle_initial_motion_values[12];
 /** Points du championnat par place d'arrivée (1re à 6e). */
 extern int32_t g_race_points_by_place[6];
+/** Nom de l'arène mémoire du lecteur de séquences. */
 extern char g_script_player_arena_name[14];
 /** Profils de conduite des voitures de l'ordinateur : 11 modèles × 3 niveaux, huit mots chacun
  *  (le cinquième sert de diviseur de rapport, le huitième de commande de repli). */

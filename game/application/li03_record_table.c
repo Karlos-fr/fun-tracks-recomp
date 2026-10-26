@@ -1,4 +1,7 @@
-/* Table des enregistrements li03 du lecteur de script (application/script_player_runtime.cpp). */
+/**
+ * @file li03_record_table.c
+ * @brief Table des enregistrements LI03 du lecteur de séquences (script_player_runtime.cpp).
+ */
 #include "game/application/script_player_runtime.h"
 #include "game/application/li03_record_table.h"
 

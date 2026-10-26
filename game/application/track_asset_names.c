@@ -1,4 +1,8 @@
-/* Existing track-name storage; routine body belongs to race_loading.c. */
+/**
+ * @file track_asset_names.c
+ * @brief Noms des fichiers du circuit choisi et état de la vue de course ; la routine est dans
+ * race_loading.c.
+ */
 #include "game/application/race_loading.h"
 #include "game/simulation/car.h"
 #include "game/world/world.h"

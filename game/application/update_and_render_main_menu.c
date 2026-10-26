@@ -1,11 +1,6 @@
-/*
- * Main-menu frame update and software resource drawing (0x00409F90-0x0040B6E2).
- *
- * Original file proven by its constant pool, 0x004791B0-0x00479267
- * (1080.0, 0.0, 1278.0 ... 240.0, with a float 0.0f): 1080.0, 0.0 and 1278.0
- * are also kept by the preceding file, 0.0, 1080.0 and 240.0 by the next one.
- * 0040B670 and 0040B6A0 use no constant and stay with 00409F90.
- * Compiler profile: MSVC 4.2 /O2 /G5.
+/**
+ * @file update_and_render_main_menu.c
+ * @brief Image du menu principal et dessin des ressources de rendu (0x00409F90-0x0040B6E2).
  */
 #include "game/application/update_and_render_main_menu.h"
 #include "game/renderer/display_menu_runtime.h"

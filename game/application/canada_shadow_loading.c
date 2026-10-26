@@ -1,3 +1,7 @@
+/**
+ * @file canada_shadow_loading.c
+ * @brief Ombres de la scène du Canada des menus.
+ */
 #include <string.h>
 
 #include "game/data/absolute_symbols.h"

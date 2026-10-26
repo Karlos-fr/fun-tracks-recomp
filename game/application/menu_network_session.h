@@ -1,3 +1,7 @@
+/**
+ * @file menu_network_session.h
+ * @brief État de la session réseau tenu par les menus.
+ */
 #ifndef FUNTRACKS_MENU_NETWORK_SESSION_H
 #define FUNTRACKS_MENU_NETWORK_SESSION_H
 #include "game/base_types.h"

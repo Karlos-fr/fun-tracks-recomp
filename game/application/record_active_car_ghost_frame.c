@@ -1,6 +1,9 @@
-/* ft_app_record_active_car_ghost_frame (0x00445D30). Separate original file between
- * car_simulation_runtime (0x004414B0-0x00445D2F) and race_render_runtime
- * (0x00445F40); pool 0x0047AD38-0x0047AD4F.
+/**
+ * @file record_active_car_ghost_frame.c
+ * @brief Enregistrement d'une image du fantôme (0x00445D30).
+ *
+ * Fichier d'origine à part, entre car_simulation_runtime (0x004414B0-0x00445D2F) et
+ * race_render_runtime (0x00445F40) ; réserve 0x0047AD38-0x0047AD4F.
  */
 #include "game/application/record_active_car_ghost_frame.h"
 #include <math.h>

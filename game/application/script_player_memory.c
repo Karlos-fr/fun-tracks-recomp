@@ -1,4 +1,7 @@
-/* Table des enregistrements li02 du lecteur de script (application/script_player_runtime.cpp). */
+/**
+ * @file script_player_memory.c
+ * @brief Table des enregistrements LI02 du lecteur de séquences (script_player_runtime.cpp).
+ */
 #include "game/application/script_player_runtime.h"
 #include "game/application/script_player_memory.h"
 

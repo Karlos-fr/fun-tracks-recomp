@@ -1,6 +1,8 @@
-/* ft_app_render_race_hud_status (0x0043F050). Original file: pool 0x0047A8B0-0x0047A947;
- * ft_app_format_race_time repeats 100 (0x0047A8F8 here, 0x0047A958 there), the code
- * before it belongs to car_simulation_runtime (0x0043EF10).
+/**
+ * @file render_race_hud_status.c
+ * @brief Interface de course d'une voiture (0x0043F050).
+ *
+ * Fichier d'origine : réserve 0x0047A8B0-0x0047A947 ; ft_app_format_race_time répète 100.
  */
 #include "game/application/timed_messages.h"
 #include "game/application/render_race_hud_status.h"

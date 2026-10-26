@@ -1,4 +1,8 @@
-/* Race render configuration, renderer resources, race timing reset and game audio assets (0x0041F390-0x0041FE4F). Original file proven by its constant pool 0x00479988-0x00479997 (0.0, 0.0f, 5000.0f): the next file repeats 0.0 and 0.0f. */
+/**
+ * @file race_render_and_audio_setup.c
+ * @brief Configuration de rendu de la course, ressources du moteur de rendu, remise à zéro
+ * des temps et sons du jeu (0x0041F390-0x0041FE4F).
+ */
 #include "game/application/race_render_and_audio_setup.h"
 #include "game/data/global_data_links.h"
 #include "game/settings/game_settings.h"

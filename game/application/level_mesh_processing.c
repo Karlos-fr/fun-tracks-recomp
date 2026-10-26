@@ -1,8 +1,7 @@
-/*
- * Releases, builds, selects and updates records derived from level-mesh data.
- *
- * Probable original compilation unit candidate: 0x00401850-0x004022A2
- * Compiler profile: MSVC 4.2 /O2 /G5
+/**
+ * @file level_mesh_processing.c
+ * @brief Enregistrements tirés des maillages du circuit : création, choix, mise à jour et
+ * libération (0x00401850-0x004022A2).
  */
 #include <stdlib.h>
 #include "render/world/world_scene.h"

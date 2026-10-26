@@ -15,6 +15,7 @@ typedef struct FtMenuTextsByLanguage {
     const char *credits_names[18];
 } FtMenuTextsByLanguage;
 
+/** Textes des menus, par langue. */
 extern FtMenuTextsByLanguage g_menu_texts_by_language;
 /** Noms des circuits, par rang (le dernier : nom vide). */
 extern char *g_menu_track_display_names[8];

@@ -1,5 +1,9 @@
 /**
  * @file chunk_capacity.h
+ * @brief Plus grande taille de bloc doublée, pour la réserve du lecteur de séquences.
+ */
+/**
+ * @file chunk_capacity.h
  * @brief Données globales définies par chunk_capacity.c.
  */
 #ifndef FT_GAME_APPLICATION_CHUNK_CAPACITY_H

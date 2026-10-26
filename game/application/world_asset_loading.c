@@ -1,3 +1,7 @@
+/**
+ * @file world_asset_loading.c
+ * @brief Bases des tables des voitures (état, caisse et objets du monde).
+ */
 #include "game/application/race_loading.h"
 #include "game/simulation/car.h"
 #include "game/world/world.h"

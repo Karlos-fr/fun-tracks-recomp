@@ -1,6 +1,9 @@
-/* ft_app_format_race_time and ft_app_update_race_hud_and_car_viewport_effects
- * (0x004408E0-0x00440DAD). Original file: pool 0x0047A950-0x0047A9B7, no value
- * repeated between the two; the file ends before race_session (0x00440DB0).
+/**
+ * @file format_race_time.c
+ * @brief Écriture des temps de course et tableau de bord des voitures (0x004408E0-0x00440DAD).
+ *
+ * Fichier d'origine : réserve 0x0047A950-0x0047A9B7, sans valeur répétée entre les deux routines ;
+ * le fichier finit avant race_session (0x00440DB0).
  */
 #include "game/application/format_race_time.h"
 #include "game/application/race_participant.h"

@@ -1,7 +1,9 @@
-/* ft_app_render_debug_telemetry and ft_app_draw_car_coordinate_debug_overlay
- * (0x0043EAE0-0x0043EF05). Separate original file: other units lie on both
- * sides (positional_sound 0x0043E830, car_simulation_runtime 0x0043EF10); no
- * constant, the two stay together.
+/**
+ * @file render_debug_telemetry.c
+ * @brief Affichages de mise au point en course (0x0043EAE0-0x0043EF05).
+ *
+ * Fichier d'origine à part : d'autres fichiers l'entourent (positional_sound 0x0043E830,
+ * car_simulation_runtime 0x0043EF10) ; sans constante, les deux routines restent ensemble.
  */
 #include "game/application/render_debug_telemetry.h"
 #include "game/application/race_participant.h"

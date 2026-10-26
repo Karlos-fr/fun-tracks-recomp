@@ -1,6 +1,11 @@
-/* Original source file proven by its compiler constant pool (MSVC 4.2 keeps one
- * copy of a constant per object): pool 0x00479380-0x00479397 (0.04596, 0.0,
- * 1.0); 0.0 repeats the previous pool. */
+/**
+ * @file update_script_player_animation.c
+ * @brief Choc d'une voiture contre le bord de piste : points de contact.
+ *
+ * Fichier d'origine établi par sa réserve de constantes (MSVC 4.2 garde une copie de chaque
+ * constante par fichier) : 0x00479380-0x00479397 (0,04596, 0,0, 1,0) ;
+ * 0,0 répète la réserve précédente.
+ */
 #include "game/application/update_script_player_animation.h"
 #include "game/data/global_data_links.h"
 #include "game/application/update_script_player_object_transforms.h"

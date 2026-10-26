@@ -1,3 +1,7 @@
+/**
+ * @file multiplayer_notifications.c
+ * @brief Événements réseau en attente (hôte parti, course relancée, joueur parti).
+ */
 #include "game/base_types.h"
 #include "game/application/multiplayer_notifications.h"
 
