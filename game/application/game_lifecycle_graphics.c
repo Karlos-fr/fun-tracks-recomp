@@ -1284,8 +1284,7 @@ static FtMenuNetworkSession race_network_session_view(void)
 int32_t ft_app_run_game_frame(void)
 {
     FtMenuNetworkSession race_session;
-    int32_t participant_offset;
-    int32_t frontend_result, placement_index, offset, index;
+    int32_t frontend_result, placement_index, index;
     int32_t remaining, now;
     FtSimCar *car_cursor;
     FtAnimatedObjectTransform *name_object;
@@ -1377,17 +1376,9 @@ int32_t ft_app_run_game_frame(void)
                     ft_app_process_pending_multiplayer_notification();
                 ((FtSimCar *)g_car_state_base)[0].weather_values[1] = g_ghost_frame_time;
                 if (g_race_network_mode == 3) {
-                    placement_index = 0;
-                    if (g_sim_active_car_count > placement_index) {
-                        offset = 0;
-                        participant_offset = 0;
-                        do {
-                            if (*(int32_t *)(void *)(FT_BYTE_PTR(((uint8_t *)g_race_participant_base))+participant_offset+4) == 1)
-                                *(double *)(void *)(FT_BYTE_PTR(((uint8_t *)g_car_state_base))+offset+0x614) = g_ghost_frame_time;
-                            offset += (int32_t)sizeof(FtSimCar);
-                            participant_offset += 76;
-                            ++placement_index;
-                        } while (g_sim_active_car_count > placement_index);
+                    for (placement_index = 0; placement_index < g_sim_active_car_count; ++placement_index) {
+                        if (FT_SIM_PARTICIPANT(placement_index)->driver_kind == 1)
+                            ((FtSimCar *)g_car_state_base)[placement_index].weather_values[1] = g_ghost_frame_time;
                     }
                 }
                 race_session = race_network_session_view();

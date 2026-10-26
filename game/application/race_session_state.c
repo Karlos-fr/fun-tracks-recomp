@@ -136,10 +136,10 @@ void ft_app_initialize_race_session_state(void)
         limit_cursor[9] = 100;
     } while (limit_cursor < ((int32_t *)(void *)(g_race_hud_slot_timers + 40)));
 
-    if (*(int32_t *)(((uint8_t *)g_race_participant_base) + 8) == 1 ||
-        *(int32_t *)(((uint8_t *)g_race_participant_base) + 8) == 3) {
-        if (*(int32_t *)(((uint8_t *)g_race_participant_base) + 84) == 1 ||
-            *(int32_t *)(((uint8_t *)g_race_participant_base) + 84) == 3) {
+    if (FT_SIM_PARTICIPANT(0)->control_device == 1 ||
+        FT_SIM_PARTICIPANT(0)->control_device == 3) {
+        if (FT_SIM_PARTICIPANT(1)->control_device == 1 ||
+            FT_SIM_PARTICIPANT(1)->control_device == 3) {
             g_joystick_devices.joysticks[0].is_enabled = 1;
             g_joystick_devices.joysticks[1].is_enabled = 1;
             return;

@@ -44,24 +44,37 @@
 #define FT_GHOST_TRANSFORM_BYTES (5 * (int32_t)sizeof(FtAnimatedObjectTransform))
 #define FT_GHOST_FILE_TIME_FALLBACK 3000000
 #define FT_GHOST_BODY_RESOURCE_LIMIT 2000
-/* Les maillages des roues (2 080 octets chacun) commencent 8 octets après le début de leur
- * réserve. L'original les adresse depuis 32 octets avant le maillage : +40 pour ses sommets,
- * +44 pour ses faces. */
-#define FT_GHOST_WHEEL_MESH_STORAGE_BASE (g_race_ghost_wheel_meshes - 24)
-#define FT_GHOST_WHEEL_MESH_BOUNDS_BASE (g_race_ghost_wheel_meshes + 8)
-#define FT_GHOST_WHEEL_MESH_COPY_BASE (g_race_ghost_wheel_meshes + 8)
-/* La copie du maillage de la caisse s'adresse de la même façon, 32 octets avant. */
-#define FT_GHOST_BODY_MESH_STORAGE_BASE ((unsigned char *)g_ghost_body_mesh_vertex_count - 32)
+/* Maillages des roues du fantôme (2 080 octets chacun), 8 octets après le début de leur réserve. */
+#define FT_GHOST_WHEEL_MESHES (g_race_ghost_wheel_meshes + 8)
 
-/** Recopie un maillage (en-tête, sommets et faces) vers la copie du fantôme. */
-static __inline void copy_ghost_mesh_values(int32_t *mesh, int32_t *destination)
+/** Nombre de mots d'un maillage : en-tête, sommets (3 mots) et commandes (11 mots). */
+static int32_t ghost_mesh_value_count(const FtWorldMesh *mesh)
 {
-    int index = 0;
-    if (mesh[0] * 3 + mesh[1] * 11 + 2 > 0) {
-        do {
-            destination[index] = mesh[index];
-            ++index;
-        } while (index < mesh[0] * 3 + mesh[1] * 11 + 2);
+    return mesh->vertex_count * 3 + mesh->command_count * 11 + 2;
+}
+
+/** Recopie un maillage (en-tête, sommets et commandes) vers la copie du fantôme. */
+static void copy_ghost_mesh_values(const FtWorldMesh *mesh, FtWorldMesh *destination)
+{
+    memcpy(destination, mesh, (size_t)ghost_mesh_value_count(mesh) * sizeof(int32_t));
+}
+
+/** Réduit sur place chaque commande du maillage (11 mots) à un triangle de 5 mots : type 20,
+ *  ses trois sommets, couleur 1 (le fantôme est dessiné d'un seul ton). */
+static void pack_ghost_mesh_triangles(FtWorldMesh *mesh)
+{
+    int32_t *commands = &mesh->vertices[mesh->vertex_count][0];
+    int32_t index;
+
+    for (index = 0; index < mesh->command_count; ++index) {
+        const int32_t *source = commands + index * 11;
+        int32_t *packed = commands + index * 5;
+
+        packed[0] = 20;
+        packed[1] = source[1];
+        packed[2] = source[2];
+        packed[3] = source[3];
+        packed[4] = 1;
     }
 }
 
@@ -73,26 +86,16 @@ void ft_app_load_ghost_car_recording(void)
     /* Local order and independent wheel-offset advances retain closer MSVC codegen. */
     char local_frame[52];
     FtGhostFileHeader ghost_header;
-    int source_polygon_offset;
     int32_t frame_offset;
     unsigned char *recording;
-    int copied_values;
-    int body_mesh_value_count;
-    unsigned char *body_mesh;
+    const FtWorldMesh *body_mesh;
+    FtWorldMesh *ghost_mesh;
     int32_t recording_arena;
-    int32_t polygon_offset;
     int32_t polygon_index;
-    int32_t vertex_triplets;
     int32_t track_index;
-    int32_t *body_mesh_cursor;
-    int32_t *ghost_body_cursor;
-    int32_t vertex_byte_offset;
     int32_t wheel_x_offset;
     int32_t wheel_z_offset;
     int32_t transform_offset; /* roue en cours (0 à 3) */
-    int wheel_vertex_value;
-    int32_t polygon_position;
-    int32_t body_source_offset;
 
     recording_arena = ft_platform_create_named_memory_arena(0);
     recording = (unsigned char *)(uintptr_t)ft_platform_allocate_from_memory_arena(
@@ -158,59 +161,13 @@ void ft_app_load_ghost_car_recording(void)
             (int32_t)(FT_GHOST_FIRST_CAR->pitch_rad *
                 572.957795130822);
 
-        body_mesh = (unsigned char *)(uintptr_t)
-            g_car_mesh_table[g_ghost_playback_car_index];
-        body_mesh_value_count =
-            *(int32_t *)(void *)body_mesh * 3 + *(int32_t *)(void *)(body_mesh + 4) * 11 + 2;
-        if (body_mesh_value_count > FT_GHOST_BODY_RESOURCE_LIMIT) {
+        body_mesh = g_car_mesh_table[g_ghost_playback_car_index];
+        if (ghost_mesh_value_count(body_mesh) > FT_GHOST_BODY_RESOURCE_LIMIT) {
             ft_diag_debug_log("TO LITTLE CAR MSH MEMORY!!\n");
             exit(1);
         }
-
-        copied_values = 0;
-        if (*(int32_t *)(void *)body_mesh * 3 +
-                *(int32_t *)(void *)(body_mesh + 4) * 11 + 2 > 0) {
-            body_mesh_cursor = (int32_t *)(void *)body_mesh;
-            ghost_body_cursor = (int32_t *)(void *)&g_ghost_body_mesh_vertex_count;
-            do {
-                *ghost_body_cursor = *body_mesh_cursor;
-                ++body_mesh_cursor;
-                ++ghost_body_cursor;
-                ++copied_values;
-                body_mesh_value_count =
-                    *(int32_t *)(void *)body_mesh * 3 +
-                    *(int32_t *)(void *)(body_mesh + 4) * 11 + 2;
-            } while (copied_values < body_mesh_value_count);
-        }
-
-        polygon_index = 0;
-        if (*(int32_t *)(void *)(body_mesh + 4) > 0) {
-            body_source_offset = 0;
-            polygon_position = 0;
-            do {
-                body_source_offset += 44;
-                ++polygon_index;
-                vertex_triplets = *(int32_t *)(void *)body_mesh * 3;
-                *(int32_t *)(void *)(FT_GHOST_BODY_MESH_STORAGE_BASE +
-                    vertex_triplets * 4 + polygon_position + 40) = 20;
-                vertex_triplets = *(int32_t *)(void *)body_mesh * 3;
-                vertex_byte_offset = vertex_triplets * 4;
-                *(int32_t *)((FT_GHOST_BODY_MESH_STORAGE_BASE + vertex_byte_offset) + polygon_position + 44) =
-                    *(int32_t *)(FT_GHOST_BODY_MESH_STORAGE_BASE + vertex_byte_offset + body_source_offset);
-                vertex_triplets = *(int32_t *)(void *)body_mesh * 3;
-                vertex_byte_offset = vertex_triplets * 4;
-                *(int32_t *)((FT_GHOST_BODY_MESH_STORAGE_BASE + vertex_byte_offset) + polygon_position + 48) =
-                    *(int32_t *)(FT_GHOST_BODY_MESH_STORAGE_BASE + vertex_byte_offset + body_source_offset + 4);
-                vertex_triplets = *(int32_t *)(void *)body_mesh * 3;
-                vertex_byte_offset = vertex_triplets * 4;
-                *(int32_t *)((FT_GHOST_BODY_MESH_STORAGE_BASE + vertex_byte_offset) + polygon_position + 52) =
-                    *(int32_t *)(FT_GHOST_BODY_MESH_STORAGE_BASE + vertex_byte_offset + body_source_offset + 8);
-                vertex_triplets = *(int32_t *)(void *)body_mesh * 3;
-                *(int32_t *)(void *)(FT_GHOST_BODY_MESH_STORAGE_BASE +
-                    vertex_triplets * 4 + polygon_position + 56) = 1;
-                polygon_position += 20;
-            } while (polygon_index < *(int32_t *)(void *)(body_mesh + 4));
-        }
+        copy_ghost_mesh_values(body_mesh, (FtWorldMesh *)(void *)g_ghost_body_mesh_vertex_count);
+        pack_ghost_mesh_triangles((FtWorldMesh *)(void *)g_ghost_body_mesh_vertex_count);
 
         if (ft_scene_allocate_world_spatial_object(
                 (void *)(uintptr_t)g_ghost_object_transforms,
@@ -228,71 +185,22 @@ void ft_app_load_ghost_car_recording(void)
         frame_offset = 0;
         transform_offset = 0;
         while (frame_offset < 8320) {
-            body_mesh = (unsigned char *)(uintptr_t)
-                g_ghost_wheel_mesh_table_anchor
-                    [track_index + g_ghost_playback_car_index * 4];
-            body_mesh_value_count =
-                *(int32_t *)(void *)body_mesh * 3 +
-                *(int32_t *)(void *)(body_mesh + 4) * 11 + 2;
-            if (body_mesh_value_count > 520) {
+            body_mesh = g_ghost_wheel_mesh_table_anchor[track_index + g_ghost_playback_car_index * 4];
+            if (ghost_mesh_value_count(body_mesh) > 520) {
                 ft_diag_debug_log("TO LITTLE WHEEL MSH MEMORY!!\n");
                 exit(1);
             }
+            ghost_mesh = (FtWorldMesh *)(void *)(FT_GHOST_WHEEL_MESHES + frame_offset);
+            copy_ghost_mesh_values(body_mesh, ghost_mesh);
 
-            copy_ghost_mesh_values((int32_t *)body_mesh,
-                (int32_t *)(FT_GHOST_WHEEL_MESH_COPY_BASE + frame_offset));
-
-            polygon_index = 0;
-            if (*(int32_t *)(void *)body_mesh > 0) {
-                ghost_body_cursor = (int32_t *)(void *)(FT_GHOST_WHEEL_MESH_STORAGE_BASE +
-                    frame_offset + 40);
-                /* L'original lit les deux décalages de roue avant d'écrire un sommet. */
-                wheel_x_offset = g_race_wheel_offsets_x[track_index + g_ghost_playback_car_index * 4];
-                wheel_z_offset = g_race_wheel_offsets_z[track_index + g_ghost_playback_car_index * 4];
-                do {
-                    wheel_vertex_value = *ghost_body_cursor;
-                    ghost_body_cursor += 3;
-                    wheel_vertex_value += wheel_x_offset;
-                    ++polygon_index;
-                    ghost_body_cursor[-3] = wheel_vertex_value;
-                    ghost_body_cursor[-1] += wheel_z_offset;
-                } while (*(int32_t *)(void *)body_mesh > polygon_index);
+            /* Sommets de la roue décalés à sa place sur la voiture. */
+            wheel_x_offset = g_race_wheel_offsets_x[track_index + g_ghost_playback_car_index * 4];
+            wheel_z_offset = g_race_wheel_offsets_z[track_index + g_ghost_playback_car_index * 4];
+            for (polygon_index = 0; polygon_index < body_mesh->vertex_count; ++polygon_index) {
+                ghost_mesh->vertices[polygon_index][0] += wheel_x_offset;
+                ghost_mesh->vertices[polygon_index][2] += wheel_z_offset;
             }
-
-            polygon_position = 0;
-            if (*(int32_t *)(void *)(body_mesh + 4) > 0) {
-                source_polygon_offset = 0;
-                polygon_offset = frame_offset;
-                do {
-                    vertex_triplets = *(int32_t *)(void *)body_mesh * 3;
-                    polygon_offset += 20;
-                    *(int32_t *)(void *)((unsigned char *)FT_GHOST_WHEEL_MESH_STORAGE_BASE +
-                        vertex_triplets * 4 + polygon_offset + 20) = 20;
-                    vertex_triplets = *(int32_t *)(void *)body_mesh * 3;
-                    vertex_byte_offset = vertex_triplets * 4;
-                    *(int32_t *)(void *)((unsigned char *)FT_GHOST_WHEEL_MESH_STORAGE_BASE +
-                        vertex_byte_offset + polygon_offset + 24) =
-                        *(int32_t *)(void *)((unsigned char *)FT_GHOST_WHEEL_MESH_STORAGE_BASE +
-                            frame_offset + vertex_byte_offset + source_polygon_offset + 44);
-                    vertex_triplets = *(int32_t *)(void *)body_mesh * 3;
-                    vertex_byte_offset = vertex_triplets * 4;
-                    *(int32_t *)(void *)((unsigned char *)FT_GHOST_WHEEL_MESH_STORAGE_BASE +
-                        vertex_byte_offset + polygon_offset + 28) =
-                        *(int32_t *)(void *)((unsigned char *)FT_GHOST_WHEEL_MESH_STORAGE_BASE +
-                            frame_offset + vertex_byte_offset + source_polygon_offset + 48);
-                    vertex_triplets = *(int32_t *)(void *)body_mesh * 3;
-                    vertex_byte_offset = vertex_triplets * 4;
-                    *(int32_t *)(void *)((unsigned char *)FT_GHOST_WHEEL_MESH_STORAGE_BASE +
-                        vertex_byte_offset + polygon_offset + 32) =
-                        *(int32_t *)(void *)((unsigned char *)FT_GHOST_WHEEL_MESH_STORAGE_BASE +
-                            frame_offset + vertex_byte_offset + source_polygon_offset + 52);
-                    vertex_triplets = *(int32_t *)(void *)body_mesh * 3;
-                    *(int32_t *)(void *)((unsigned char *)FT_GHOST_WHEEL_MESH_STORAGE_BASE +
-                        vertex_triplets * 4 + polygon_offset + 36) = 1;
-                    source_polygon_offset += 44;
-                    ++polygon_position;
-                } while (*(int32_t *)(void *)(body_mesh + 4) > polygon_position);
-            }
+            pack_ghost_mesh_triangles(ghost_mesh);
 
             g_ghost_object_transforms[transform_offset + 1].position_x =
                 (int32_t)FT_GHOST_FIRST_CAR->position_x;
@@ -312,7 +220,7 @@ void ft_app_load_ghost_car_recording(void)
 
             if (ft_scene_allocate_world_spatial_object(
                     &g_ghost_object_transforms[transform_offset + 1],
-                    (void *)(FT_GHOST_WHEEL_MESH_BOUNDS_BASE + frame_offset),
+                    (void *)(FT_GHOST_WHEEL_MESHES + frame_offset),
                     1,
                     200,
                     0,
@@ -501,10 +409,7 @@ void ft_app_release_renderer_session_resources(void)
 #undef FT_GHOST_TRANSFORM_BYTES
 #undef FT_GHOST_FILE_TIME_FALLBACK
 #undef FT_GHOST_BODY_RESOURCE_LIMIT
-#undef FT_GHOST_WHEEL_MESH_STORAGE_BASE
-#undef FT_GHOST_WHEEL_MESH_BOUNDS_BASE
-#undef FT_GHOST_WHEEL_MESH_COPY_BASE
-#undef FT_GHOST_BODY_MESH_STORAGE_BASE
+#undef FT_GHOST_WHEEL_MESHES
 #undef FT_FRAME_BUFFER_BYTE_COUNT
 #undef FT_SESSION_TRACKED_ALLOCATION
 #undef FT_FUN_WIN_BTZ_FILE_NAME

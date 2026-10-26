@@ -25,14 +25,14 @@
 void ft_sim_update_car_vertical_transition(int32_t car_index)
 {
     int32_t car_offset;
-    unsigned char *car;
+    FtSimCar *car;
 
     car_offset = car_index * (int32_t)sizeof(FtSimCar);
-    car = FT_CAR_STATE_MOTION_CAR_STATE_BYTES + car_offset;
-    if (*(double *)(car + 0x120) + 5.0 >
-            *(double *)(car + 0x08) &&
-        *(int32_t *)(car + 0x270) == 1) {
-        *(int32_t *)(car + 0x270) = 0;
+    car = (FtSimCar *)(void *)(FT_CAR_STATE_MOTION_CAR_STATE_BYTES + car_offset);
+    if (car->ground_height + 5.0 >
+            car->position_y &&
+        car->is_airborne == 1) {
+        car->is_airborne = 0;
         ((FtSimCar *)g_car_state_base)[car_index].landing_frames = 1;
     }
 }

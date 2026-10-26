@@ -341,7 +341,7 @@ void ft_app_render_race_hud_status(int32_t car_index, void *effect_context)
             rect = (FtRaceParticipant *)(void *)(FT_HUD_FT_RECT_BASE + participant_offset);
             local_value_b = rect->view_left;
             position[0] = (((rect->view_right - local_value_b) / 2 -
-                      (*(int32_t *)(void *)((unsigned char *)(void *)((((unsigned char *)(void *)(g_race_panel_layout)))) + 0x228)) / 2) + local_value_b) << 8;
+                      g_race_panel_layout[34].width / 2) + local_value_b) << 8;
             position[1] = (FT_HUD_g_FtHudPositionTableB[27] + top) << 8;
             ft_render_draw_software_resource(g_race_resource_handles[48], position, 0);
         } else {
@@ -352,7 +352,7 @@ void ft_app_render_race_hud_status(int32_t car_index, void *effect_context)
                     rect = (FtRaceParticipant *)(void *)(FT_HUD_FT_RECT_BASE + participant_offset);
                     local_value_b = rect->view_left;
                     position[0] = (((rect->view_right - local_value_b) / 2 -
-                              (*(int32_t *)(void *)((unsigned char *)(void *)((((unsigned char *)(void *)(g_race_panel_layout)))) + 0x228)) / 2) + local_value_b) << 8;
+                              g_race_panel_layout[34].width / 2) + local_value_b) << 8;
                     position[1] = (FT_HUD_g_FtHudPositionTableB[27] + top) << 8;
                     local_value = (int32_t)g_world_object_component_table[table_index].component_24_31;
                     if (16 < local_value) {

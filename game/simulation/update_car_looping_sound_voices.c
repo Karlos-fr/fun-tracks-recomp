@@ -58,7 +58,7 @@ void ft_sim_update_car_looping_sound_voices(void)
 {
     FtSimCar *car;
     FtSimCar *reference;
-    unsigned char *voice;
+    FtAudioVoice *voice;
     int32_t camera_index;
     int32_t squared_distance;
     int32_t response_index;
@@ -112,10 +112,10 @@ void ft_sim_update_car_looping_sound_voices(void)
         update_engine_voice(FT_SIM_ACTIVE_CAR->engine_voice_handles[1], pitch,
             response_index, delta_z, FT_SIM_ACTIVE_CAR->engine_volume_table_b);
     } else {
-        voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(car->engine_voice_handles[0]);
-        if (voice != 0) *(int32_t *)(voice + 12) = 0;
-        voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(FT_SIM_ACTIVE_CAR->engine_voice_handles[1]);
-        if (voice != 0) *(int32_t *)(voice + 12) = 0;
+        voice = ft_audio_resolve_sound_voice_handle(car->engine_voice_handles[0]);
+        if (voice != 0) voice->volume = 0;
+        voice = ft_audio_resolve_sound_voice_handle(FT_SIM_ACTIVE_CAR->engine_voice_handles[1]);
+        if (voice != 0) voice->volume = 0;
     }
     if (g_race_is_ghost_car_enabled != 1 || g_race_game_mode != 2)
         return;
@@ -150,14 +150,14 @@ void ft_sim_update_car_looping_sound_voices(void)
                 delta_x = (1500 - squared_distance) / 1500;
             if (!(delta_z >= delta_x)) delta_z = delta_x;
         }
-        voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(g_race_ghost_car_sound_handle);
-        if (voice != 0) *(int32_t *)(voice + 12) = (int32_t)(delta_z * 35000.0);
+        voice = ft_audio_resolve_sound_voice_handle(g_race_ghost_car_sound_handle);
+        if (voice != 0) voice->volume = (int32_t)(delta_z * 35000.0);
     } else {
-        voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(g_race_ghost_car_sound_handle);
-        if (voice != 0) *(int32_t *)(voice + 12) = 0;
+        voice = ft_audio_resolve_sound_voice_handle(g_race_ghost_car_sound_handle);
+        if (voice != 0) voice->volume = 0;
         /* L'original fait bien les deux recherches de poignée. */
-        voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(g_race_ghost_car_sound_handle);
-        if (voice != 0) *(int32_t *)(voice + 12) = 0;
+        voice = ft_audio_resolve_sound_voice_handle(g_race_ghost_car_sound_handle);
+        if (voice != 0) voice->volume = 0;
     }
 }
 

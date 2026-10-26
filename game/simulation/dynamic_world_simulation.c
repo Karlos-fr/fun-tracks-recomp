@@ -211,18 +211,18 @@ int32_t ft_sim_insert_dynamic_world_object(const FtDynamicWorldObject *record)
     int32_t record_priority;
     int32_t index;
     int32_t observed_delta;
-    unsigned char *observed_car;
+    const FtSimCar *observed_car;
     FtDynamicWorldObject *cursor;
 
     selection = 1;
     if (record->type == 1 || record->type == 2 || record->type == 8) {
         selection = 0;
         record_x = record->words[1] / 1024;
-        observed_car = (unsigned char *)g_car_state_base +
-            FT_DYNAMIC_WORLD_OBJECT_INSERT_OBSERVED_CAR_INDEX * FT_DYNAMIC_WORLD_OBJECT_INSERT_CAR_STATE_STRIDE;
-        observed_delta = record_x - (int32_t)*(double *)observed_car;
+        observed_car = (const FtSimCar *)(const void *)((unsigned char *)g_car_state_base +
+            FT_DYNAMIC_WORLD_OBJECT_INSERT_OBSERVED_CAR_INDEX * FT_DYNAMIC_WORLD_OBJECT_INSERT_CAR_STATE_STRIDE);
+        observed_delta = record_x - (int32_t)observed_car->position_x;
         if (abs(observed_delta) < 3500) {
-            observed_delta = record->words[3] / 1024 - (int32_t)*(double *)(observed_car + 16);
+            observed_delta = record->words[3] / 1024 - (int32_t)observed_car->position_z;
             if (abs(observed_delta) < 3500) {
                 selection = 1;
                 goto observed_gate_done;

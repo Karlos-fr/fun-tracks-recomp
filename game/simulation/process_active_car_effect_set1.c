@@ -62,12 +62,12 @@ slot_loop:
             FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_GLOBAL_EFFECT_GATE == 1) {
         if (slot_index == 0) {
             heading_cos = ft_cos(car->heading_rad);
-            /* Participant stride is 19 words; table_index is a byte offset. */
+            /* table_index : première roue du modèle du participant (19 mots par participant). */
             table_index = FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_RACE_PARTICIPANT_INDEX_TABLE[
-                g_app_active_race_participant_index * 19] * 16;
-            local_z = *(int32_t *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_Z_TABLE + table_index + 12);
+                g_app_active_race_participant_index * 19] * 4;
+            local_z = FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_Z_TABLE[table_index + 3];
             heading_sin = ft_sin(car->heading_rad);
-            local_x = *(int32_t *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_X_TABLE + table_index + 12);
+            local_x = FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_X_TABLE[table_index + 3];
             offset_x = heading_cos * (double)local_z -
                 heading_sin * (double)local_x;
             offset_z = heading_sin * (double)local_z +
@@ -82,12 +82,12 @@ slot_loop:
             FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_GLOBAL_EFFECT_GATE == 1) {
         if (slot_index == 1) {
             heading_cos = ft_cos(car->heading_rad);
-            /* Participant stride is 19 words; table_index is a byte offset. */
+            /* table_index : première roue du modèle du participant (19 mots par participant). */
             table_index = FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_RACE_PARTICIPANT_INDEX_TABLE[
-                g_app_active_race_participant_index * 19] * 16;
-            local_z = *(int32_t *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_Z_TABLE + table_index + 8);
+                g_app_active_race_participant_index * 19] * 4;
+            local_z = FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_Z_TABLE[table_index + 2];
             heading_sin = ft_sin(car->heading_rad);
-            local_x = *(int32_t *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_X_TABLE + table_index + 8);
+            local_x = FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_X_TABLE[table_index + 2];
             offset_x = heading_cos * (double)local_z -
                 heading_sin * (double)local_x;
             offset_z = heading_sin * (double)local_z +
@@ -102,12 +102,12 @@ slot_loop:
             FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_GLOBAL_EFFECT_GATE == 1) {
         if (slot_index == 2) {
             heading_cos = ft_cos(car->heading_rad);
-            /* Participant stride is 19 words; table_index is a byte offset. */
+            /* table_index : première roue du modèle du participant (19 mots par participant). */
             table_index = FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_RACE_PARTICIPANT_INDEX_TABLE[
-                g_app_active_race_participant_index * 19] * 16;
-            local_z = *(int32_t *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_Z_TABLE + table_index + 4);
+                g_app_active_race_participant_index * 19] * 4;
+            local_z = FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_Z_TABLE[table_index + 1];
             heading_sin = ft_sin(car->heading_rad);
-            local_x = *(int32_t *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_X_TABLE + table_index + 4);
+            local_x = FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_X_TABLE[table_index + 1];
             offset_x = heading_cos * (double)local_z -
                 heading_sin * (double)local_x;
             offset_z = heading_sin * (double)local_z +
@@ -122,11 +122,11 @@ slot_loop:
             FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_GLOBAL_EFFECT_GATE == 1) {
         if (slot_index == 3) {
             heading_cos = ft_cos(car->heading_rad);
-            /* Participant stride is 19 words; table_index is a byte offset. */
+            /* table_index : première roue du modèle du participant (19 mots par participant). */
             table_index = FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_RACE_PARTICIPANT_INDEX_TABLE[
-                g_app_active_race_participant_index * 19] * 16;
-            last_z = *(int32_t *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_Z_TABLE + table_index);
-            last_x = *(int32_t *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_X_TABLE + table_index);
+                g_app_active_race_participant_index * 19] * 4;
+            last_z = FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_Z_TABLE[table_index];
+            last_x = FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_X_TABLE[table_index];
             heading_sin = ft_sin(car->heading_rad);
             offset_x = heading_cos * (double)last_z;
             offset_x -= heading_sin * (double)last_x;
