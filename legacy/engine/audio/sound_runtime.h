@@ -3,10 +3,11 @@
 
 #include "audio/audio.h"
 #include "active_sound_voice_pool.h"
+#include "audio/sound_resource_bank.h"
 
 extern int32_t g_sound_system_state;
 extern int32_t g_sound_disabled;
-extern FtAddress32 g_sound_resource_bank_table_address;
+extern FtSoundResourceBank **g_sound_resource_bank_table_address;
 extern short g_sound_voice_generations[256];
 extern uint32_t g_sound_lead_block_count;
 /** Deuxième mot de la configuration du son (100 au menu et en course) ; jamais relu. Origine : 0x005C540C. */
@@ -25,14 +26,6 @@ extern uint32_t g_sound_mixer_request_block_frames;
 extern uint32_t g_sound_mixer_request_is_16_bit;
 extern FtActiveSoundVoicePoolState g_audio_active_sound_voice_pool;
 
-typedef struct FtSoundOutputRegions {
-    FtAddress32 first_data;
-    FtAddress32 second_data;
-    uint32_t first_sample_count;
-    uint32_t second_sample_count;
-} FtSoundOutputRegions;
-
-typedef struct FtSoundMixerPoolView FtSoundMixerPoolView;
 
 int32_t ft_audio_initialize_sound_system(
     const FtAudioSystemConfig *config);

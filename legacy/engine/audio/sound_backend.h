@@ -4,11 +4,10 @@
 #include "base_types.h"
 #include "audio/audio.h"
 #include "active_sound_voice_pool.h"
+#include "game/audio/sound_voice_mixer.h"
 
 /* Backend layouts remain private to sound_backend.c. */
 struct FtSoundWriteRegions;
-struct FtSoundOutputRegions;
-struct FtSoundMixerPoolView;
 
 extern int32_t g_sound_system_state;
 extern int32_t g_sound_disabled;
@@ -39,7 +38,7 @@ extern short *g_sound_mixer_scratch_buffer_c;
 extern int32_t g_sound_mixer_scratch_buffer_a_initialized;
 extern int32_t g_sound_mixer_scratch_buffer_b_initialized;
 extern int32_t g_sound_mixer_scratch_buffer_c_initialized;
-extern FtAddress32 g_sound_mixer_sample_scale_table[3];
+extern FtAudioMixerTable g_sound_mixer_sample_scale_table;
 extern uint8_t *g_sound_mixer_workspace_allocation;
 extern uint8_t *g_sound_mixer_auxiliary_allocation;
 extern int32_t g_sound_output_lead_bytes;
@@ -66,18 +65,19 @@ extern struct FtSoundWriteRegions g_sound_write_regions;
 
 extern void ft_audio_build_sound_mixer_sample_scale_table(int32_t step);
 extern int32_t ft_audio_collect_finished_sound_voices(FtActiveSoundVoicePoolState *mixer);
-extern int32_t ft_audio_sort_active_sound_voices(struct FtSoundMixerPoolView *mixer);
+extern int32_t ft_audio_sort_active_sound_voices(FtActiveSoundVoicePoolState *mixer);
 extern void ft_audio_reset_sound_mixer_scratch_buffers(void);
-extern int32_t ft_audio_prepare_active_sound_voices(FtAddress32 active_voices);
-extern int32_t ft_audio_mix_active_sound_voices(FtAddress32 output, int sample_count, uint32_t sample_offset);
+extern int32_t ft_audio_prepare_active_sound_voices(FtAudioVoice *active_voices);
+extern int32_t ft_audio_mix_active_sound_voices(void *output, int sample_count, uint32_t sample_offset);
 extern uint32_t ft_audio_unsigned_multiply_high32(uint32_t left, uint32_t right);
-extern void ft_audio_mix_sound_voice_samples(FtAddress32 voice, FtAddress32 scratch, int sample_count, FtAddress32 table_address);
+extern void ft_audio_mix_sound_voice_samples(FtAudioVoice *voice, int16_t *scratch, int sample_count,
+                                             const FtAudioMixerTable *mixer);
 extern void ft_audio_advance_sound_voice_position(uint32_t sample_step, uint32_t *position_high, uint32_t *position_low, uint32_t divisor);
 
 int32_t ft_audio_initialize_sound_mixer(void);
 int32_t ft_audio_mix_active_sounds_into_output_regions(
-    struct FtSoundOutputRegions *regions,
-    struct FtSoundMixerPoolView *mixer);
+    struct FtSoundWriteRegions *regions,
+    FtActiveSoundVoicePoolState *mixer);
 int32_t ft_audio_release_sound_mixer_allocations(void);
 int ft_audio_clear_sound_output_buffer(void);
 int32_t ft_audio_shutdown_sound_output(void);

@@ -23,7 +23,7 @@
 
 
 /* Origine : 0x0050F528 g_FtSoundResourceBankTableAnchor. */
-FtAddress32 g_sound_resource_bank_table_anchor[8];
+FtSoundResourceBank *g_sound_resource_bank_table_anchor[FT_SOUND_BANK_COUNT];
 
 /* Origine : 0x00458370 ComputeUnsignedQ32Reciprocal. */
 /*
@@ -39,20 +39,15 @@ uint32_t ft_audio_compute_unsigned_q32_reciprocal(uint32_t divisor)
 }
 
 /* Origine : 0x00458390 InitializeSoundResourceBankTable. */
-/*
- * Clears the eight bank pointers.
- *
- * Parameters: none.
- * Returns: address of the bank table.
- */
-FtAddress32 ft_audio_initialize_sound_resource_bank_table(void)
+/* Vide les huit banques. Rend la table des banques. */
+FtSoundResourceBank **ft_audio_initialize_sound_resource_bank_table(void)
 {
     int32_t index;
 
-    for (index = 0; index < 8; ++index) {
+    for (index = 0; index < FT_SOUND_BANK_COUNT; ++index) {
         g_sound_resource_bank_table_anchor[index] = 0;
     }
-    return (FtAddress32)g_sound_resource_bank_table_anchor;
+    return g_sound_resource_bank_table_anchor;
 }
 
 /* Origine : 0x004583B0 ReleaseAllSoundResourceBanks. */
@@ -115,12 +110,12 @@ int32_t ft_audio_load_gf1_patch_sound_resource(
     }
 
     if (data_byte_count != (int32_t)fread(sample->samples, 1, (uint32_t)data_byte_count, stream)) {
-        (void)ft_audio_free_memory_and_return_success((FtAddress32)sample);
+        (void)ft_audio_free_memory_and_return_success(sample);
         (void)fclose(stream);
         return 0;
     }
     if (fclose(stream) != 0) {
-        (void)ft_audio_free_memory_and_return_success((FtAddress32)sample);
+        (void)ft_audio_free_memory_and_return_success(sample);
         return 0;
     }
     sample->sample_count = data_byte_count;
@@ -142,8 +137,8 @@ int32_t ft_audio_load_gf1_patch_sound_resource(
         sample->loop_length = sample->sample_count - sample->loop_start;
     }
     if (ft_audio_store_sound_resource_allocation(
-            bank_index, block_index, allocation_index, (FtAddress32)sample) == 0) {
-        (void)ft_audio_free_memory_and_return_success((FtAddress32)sample);
+            bank_index, block_index, allocation_index, sample) == 0) {
+        (void)ft_audio_free_memory_and_return_success(sample);
         return 0;
     }
     return 1;
@@ -197,13 +192,13 @@ int32_t ft_audio_load_xi_sound_resource(
         (uint32_t)data_byte_count,
         stream);
     if (data_byte_count != bytes_read) {
-        (void)ft_audio_free_memory_and_return_success((FtAddress32)sample);
+        (void)ft_audio_free_memory_and_return_success(sample);
         (void)fclose(stream);
         return 0;
     }
 
     if (fclose(stream) != 0) {
-        (void)ft_audio_free_memory_and_return_success((FtAddress32)sample);
+        (void)ft_audio_free_memory_and_return_success(sample);
         return 0;
     }
 
@@ -252,8 +247,8 @@ int32_t ft_audio_load_xi_sound_resource(
             bank_index,
             block_index,
             allocation_index,
-            (FtAddress32)sample) == 0) {
-        (void)ft_audio_free_memory_and_return_success((FtAddress32)sample);
+            sample) == 0) {
+        (void)ft_audio_free_memory_and_return_success(sample);
         return 0;
     }
     return 1;
@@ -296,19 +291,19 @@ int32_t ft_audio_load_raw8_sound_resource(
 
     stream = fopen(file_name, "rb");
     if (stream == 0) {
-        (void)ft_audio_free_memory_and_return_success((FtAddress32)sample);
+        (void)ft_audio_free_memory_and_return_success(sample);
         return 0;
     }
 
     bytes_read = (int32_t)fread(sample->samples, 1, (uint32_t)data_byte_count, stream);
     if (data_byte_count != bytes_read) {
-        (void)ft_audio_free_memory_and_return_success((FtAddress32)sample);
+        (void)ft_audio_free_memory_and_return_success(sample);
         (void)fclose(stream);
         return 0;
     }
 
     if (fclose(stream) != 0) {
-        (void)ft_audio_free_memory_and_return_success((FtAddress32)sample);
+        (void)ft_audio_free_memory_and_return_success(sample);
         return 0;
     }
 
@@ -327,8 +322,8 @@ int32_t ft_audio_load_raw8_sound_resource(
             bank_index,
             block_index,
             allocation_index,
-            (FtAddress32)sample) == 0) {
-        (void)ft_audio_free_memory_and_return_success((FtAddress32)sample);
+            sample) == 0) {
+        (void)ft_audio_free_memory_and_return_success(sample);
         return 0;
     }
     return 1;
@@ -338,7 +333,7 @@ int32_t ft_audio_load_raw8_sound_resource(
 #define FT_WAVE_CLOSE_IF(failed) \
     do { if (failed) { fclose(stream); return 0; } } while (0)
 #define FT_WAVE_FREE_CLOSE_IF(failed) \
-    do { if (failed) { ft_audio_free_memory_and_return_success((FtAddress32)sample); fclose(stream); return 0; } } while (0)
+    do { if (failed) { ft_audio_free_memory_and_return_success(sample); fclose(stream); return 0; } } while (0)
 
 /* Origine : 0x00458900 LoadWaveSoundResource. */
 /* Read RIFF chunks and publish mono PCM sample metadata.
@@ -423,15 +418,15 @@ int32_t ft_audio_load_wave_sound_resource(const char *file_name,
     if (fclose(stream)) return 0;
     if (!sample) return 0;
     if (format.header.id != FT_FMT_ID) {
-        ft_audio_free_memory_and_return_success((FtAddress32)sample);
+        ft_audio_free_memory_and_return_success(sample);
         return 0;
     }
     if (format.payload.format_tag != 1) {
-        ft_audio_free_memory_and_return_success((FtAddress32)sample);
+        ft_audio_free_memory_and_return_success(sample);
         return 0;
     }
     if (format.payload.channel_count != 1) {
-        ft_audio_free_memory_and_return_success((FtAddress32)sample);
+        ft_audio_free_memory_and_return_success(sample);
         return 0;
     }
     sample->sample_rate = format.payload.sample_rate;
@@ -452,8 +447,8 @@ int32_t ft_audio_load_wave_sound_resource(const char *file_name,
     if (sample->bits_per_sample == 8) ft_audio_toggle_pcm_sample_sign_bits(sample);
     ft_audio_build_pcm_delta_magnitude_table(sample);
     if (*loop_length == 0) *loop_length = sample->sample_count - *loop_start;
-    if (!ft_audio_store_sound_resource_allocation(bank_index, block_index, allocation_index, (FtAddress32)sample)) {
-        ft_audio_free_memory_and_return_success((FtAddress32)sample);
+    if (!ft_audio_store_sound_resource_allocation(bank_index, block_index, allocation_index, sample)) {
+        ft_audio_free_memory_and_return_success(sample);
         return 0;
     }
     return 1;
@@ -463,120 +458,79 @@ invalid_riff:
 }
 
 /* Origine : 0x00458DE0 ReleaseSoundResourceBank. */
-/*
- * Releases the 128 blocks and storage of one bank.
- *
- * Parameters: bank_index: bank from 0 to 7.
- * Returns: one if a bank was released, otherwise zero.
- */
+/* Libère les blocs d'une banque (0 à 7), puis la banque. Rend 1, ou 0 sans banque. */
 int32_t ft_audio_release_sound_resource_bank(int32_t bank_index)
 {
-    FtAddress32 *bank_slot;
-    int32_t remaining;
-    FtAddress32 *block;
-    FtAddress32 *bank;
+    FtSoundResourceBank *bank;
+    int32_t block_index;
 
     if (bank_index < 0 || bank_index > 7) {
         return 0;
     }
-
-    bank_slot = g_sound_resource_bank_table_anchor + bank_index;
-    bank = (FtAddress32 *)*bank_slot;
+    bank = g_sound_resource_bank_table_anchor[bank_index];
     if (bank == 0) {
         return 0;
     }
-
-    block = bank;
-    remaining = 128;
-    do {
-        if (*block != 0) {
-            (void)ft_audio_release_sound_resource_block(*block);
+    for (block_index = 0; block_index < FT_SOUND_RESOURCE_BLOCK_COUNT; ++block_index) {
+        if (bank->blocks[block_index] != 0) {
+            (void)ft_audio_release_sound_resource_block(bank->blocks[block_index]);
         }
-        ++block;
-    } while (--remaining != 0);
-
+    }
     free(bank);
-    *bank_slot = 0;
+    g_sound_resource_bank_table_anchor[bank_index] = 0;
     return 1;
 }
 
 /* Origine : 0x00458E50 ReleaseSoundResourceBlockByIndex. */
-/*
- * Releases a populated block and clears its bank slot.
- *
- * Parameters: bank_index: 0 to 7; block_index: 0 to 127.
- * Returns: one if released, otherwise zero.
- */
+/* Libère un bloc (banque 0 à 7, bloc 0 à 127) et vide sa place. Rend 1, ou 0 sans bloc. */
 int32_t ft_audio_release_sound_resource_block_by_index(
     int32_t bank_index,
     int32_t block_index)
 {
-    FtAddress32 *block_slot;
-    FtAddress32 bank;
+    FtSoundResourceBank *bank;
 
     if (bank_index < 0 || bank_index > 7 ||
         block_index < 0 || block_index > 127) {
         return 0;
     }
-
     bank = g_sound_resource_bank_table_anchor[bank_index];
-    if (bank == 0) {
+    if (bank == 0 || bank->blocks[block_index] == 0) {
         return 0;
     }
-
-    block_slot = (FtAddress32 *)bank + block_index;
-    if (*block_slot == 0) {
+    if (ft_audio_release_sound_resource_block(bank->blocks[block_index]) == 0) {
         return 0;
     }
-    if (ft_audio_release_sound_resource_block(*block_slot) == 0) {
-        return 0;
-    }
-
-    *block_slot = 0;
+    bank->blocks[block_index] = 0;
     return 1;
 }
 
 /* Origine : 0x00458EB0 ReleaseSoundResourceAllocationByIndex. */
-/*
- * Releases an allocation and clears its block slot.
- *
- * Parameters: bank_index: 0 to 7; block_index: 0 to 127; allocation_index: 0 to 15.
- * Returns: one if released, otherwise zero.
- */
+/* Libère un son (banque 0 à 7, bloc 0 à 127, son 0 à 15) et vide sa place. Rend 1, ou 0 sans son. */
 int32_t ft_audio_release_sound_resource_allocation_by_index(
     int32_t bank_index,
     int32_t block_index,
     int32_t allocation_index)
 {
-    FtAddress32 *allocation_slot;
-    FtAddress32 block;
-    FtAddress32 bank;
+    FtSoundResourceBank *bank;
+    FtSoundResourceBlock *block;
 
     if (bank_index < 0 || bank_index > 7 ||
         block_index < 0 || block_index > 127 ||
         allocation_index < 0 || allocation_index > 15) {
         return 0;
     }
-
     bank = g_sound_resource_bank_table_anchor[bank_index];
     if (bank == 0) {
         return 0;
     }
-
-    block = ((FtAddress32 *)bank)[block_index];
-    if (block == 0) {
+    block = bank->blocks[block_index];
+    if (block == 0 || block->resources[allocation_index] == 0) {
         return 0;
     }
-
-    allocation_slot = (FtAddress32 *)block + allocation_index;
-    if (*allocation_slot == 0) {
+    if (ft_audio_free_memory_and_return_success(block->resources[allocation_index]) == 0) {
         return 0;
     }
-    if (ft_audio_free_memory_and_return_success(*allocation_slot) == 0) {
-        return 0;
-    }
-
-    *allocation_slot = 0;
+    block->resources[allocation_index] = 0;
     return 1;
 }
 
@@ -760,31 +714,18 @@ int32_t ft_audio_load_sound_resource_bank_directory(
 }
 
 /* Origine : 0x00459460 ResolveSoundResource. */
-/*
- * Resolves a bank/block/allocation lookup without index bounds checks.
- *
- * Parameters: bank_index, block_index, resource_index: valid table indices supplied by caller.
- * Returns: allocation address, or zero for an absent parent.
- */
-FtAddress32 ft_audio_resolve_sound_resource(
+/* Son d'une banque, d'un bloc et d'un rang (indices non vérifiés), ou 0. */
+FtSoundSampleBuffer *ft_audio_resolve_sound_resource(
     uint32_t bank_index,
     uint32_t block_index,
     uint32_t resource_index)
 {
-    FtAddress32 bank;
-    FtAddress32 block;
+    FtSoundResourceBank *bank = g_sound_resource_bank_table_anchor[bank_index];
 
-    bank = g_sound_resource_bank_table_anchor[bank_index];
-    if (bank == 0) {
+    if (bank == 0 || bank->blocks[block_index] == 0) {
         return 0;
     }
-
-    block = ((FtAddress32 *)bank)[block_index];
-    if (block == 0) {
-        return 0;
-    }
-
-    return ((FtAddress32 *)block)[resource_index];
+    return bank->blocks[block_index]->resources[resource_index];
 }
 
 /* Origine : 0x00459490 AllocateSoundSampleBuffer. */
@@ -806,171 +747,112 @@ FtSoundSampleBuffer *ft_audio_allocate_sound_sample_buffer(uint32_t data_size)
 }
 
 /* Origine : 0x004594B0 StoreSoundResourceAllocation. */
-/*
- * Store an allocation in a bank/block slot, freeing the previous allocation.
- * Missing parent tables are created through the existing reset routines.
- * Parameters: bank_index, block_index, allocation_index select the slot;
- * allocation is the new 32-bit allocation address. Returns: 1, or 0 if a
- * parent-table allocation fails.
- */
+/* Range un son à sa place (la banque et le bloc sont créés au besoin), en libérant le précédent.
+ * Rend 1, ou 0 si une table n'a pu être allouée. */
 int32_t ft_audio_store_sound_resource_allocation(
     int32_t bank_index,
     int32_t block_index,
     int32_t allocation_index,
-    FtAddress32 allocation)
+    FtSoundSampleBuffer *allocation)
 {
-    FtAddress32 *slot;
+    FtSoundSampleBuffer **slot;
 
-    slot = g_sound_resource_bank_table_anchor + bank_index;
-    if (*slot == 0) {
+    if (g_sound_resource_bank_table_anchor[bank_index] == 0) {
         if (ft_audio_reset_sound_resource_bank(bank_index) == 0) {
             return 0;
         }
     }
-
-    slot = (FtAddress32 *)*slot + block_index;
-    if (*slot == 0) {
+    if (g_sound_resource_bank_table_anchor[bank_index]->blocks[block_index] == 0) {
         if (ft_audio_reset_sound_resource_block(bank_index, block_index) == 0) {
             return 0;
         }
     }
-
-    slot = (FtAddress32 *)*slot + allocation_index;
+    slot = &g_sound_resource_bank_table_anchor[bank_index]->blocks[block_index]->resources[allocation_index];
     if (*slot != 0) {
-        (void)ft_audio_free_memory_and_return_success(
-            *slot);
+        (void)ft_audio_free_memory_and_return_success(*slot);
     }
-
     *slot = allocation;
     return 1;
 }
 
 /* Origine : 0x00459520 ResetSoundResourceBank. */
-/*
- * Creates or empties a table of 128 sound blocks.
- *
- * Parameters: bank_index: valid bank index supplied by caller.
- * Returns: one on success, zero on allocation failure.
- */
+/* Crée une banque vide, ou vide la banque existante. Rend 1, ou 0 si l'allocation échoue. */
 int32_t ft_audio_reset_sound_resource_bank(int32_t bank_index)
 {
-    FtAddress32 **bank_slot;
-    int32_t remaining;
-    FtAddress32 *block;
+    FtSoundResourceBank *bank = g_sound_resource_bank_table_anchor[bank_index];
+    int32_t block_index;
 
-    bank_slot = (FtAddress32 **)g_sound_resource_bank_table_anchor + bank_index;
-    block = *bank_slot;
-    if (block == 0) {
-        block = (FtAddress32 *)malloc(
-            FT_SOUND_RESOURCE_BLOCK_COUNT * sizeof(FtAddress32));
-        if (block == 0) {
+    if (bank == 0) {
+        bank = (FtSoundResourceBank *)malloc(sizeof(FtSoundResourceBank));
+        if (bank == 0) {
             return 0;
         }
-        *bank_slot = block;
+        g_sound_resource_bank_table_anchor[bank_index] = bank;
     } else {
-        remaining = FT_SOUND_RESOURCE_BLOCK_COUNT;
-        do {
-            if (*block != 0) {
-                (void)ft_audio_release_sound_resource_block(*block);
+        for (block_index = 0; block_index < FT_SOUND_RESOURCE_BLOCK_COUNT; ++block_index) {
+            if (bank->blocks[block_index] != 0) {
+                (void)ft_audio_release_sound_resource_block(bank->blocks[block_index]);
             }
-            ++block;
-        } while (--remaining != 0);
+        }
     }
-
-    memset(
-        *bank_slot,
-        0,
-        FT_SOUND_RESOURCE_BLOCK_COUNT * sizeof(FtAddress32));
+    memset(bank, 0, sizeof(FtSoundResourceBank));
     return 1;
 }
 
 /* Origine : 0x00459580 ResetSoundResourceBlock. */
-/*
- * Creates or empties a sound allocation table.
- *
- * Parameters: first_index: valid bank; second_index: valid block index.
- * Returns: one on success, zero on allocation failure.
- */
+/* Crée un bloc vide (et sa banque au besoin), ou vide le bloc existant. Rend 1, ou 0 si l'allocation
+ * échoue. Bizarrerie d'origine : vider un bloc existant y lisait 128 sons au lieu de 16 (au-delà de
+ * son allocation) ; le recomp en lit 16. */
 int32_t ft_audio_reset_sound_resource_block(int32_t first_index, int32_t second_index)
 {
-    void **parent;
-    void * block;
-    void **slot;
-    int32_t count;
-    void **entry;
+    FtSoundResourceBank *bank;
+    FtSoundResourceBlock *block;
+    int32_t index;
 
-    slot = (void **)&g_sound_resource_bank_table_anchor[first_index];
-    if (*slot == 0)
+    if (g_sound_resource_bank_table_anchor[first_index] == 0) {
         ft_audio_reset_sound_resource_bank(first_index);
-
-    parent = (void **)(*slot);
-    slot = &parent[second_index];
-    block = parent[second_index];
-    if (block == 0) {
-        block = malloc(64);
-        if (block == 0)
-            return 0;
-        *slot = block;
-    } else {
-        entry = (void **)block;
-        /* Original scans 128 entries here despite allocating only 16 slots.
-         * Preserve this observed behavior; ft_audio_release_sound_resource_block scans 16. */
-        count = 128;
-        do {
-            if (*entry != 0)
-                ft_audio_free_memory_and_return_success((FtAddress32)*entry);
-            ++entry;
-            --count;
-        } while (count != 0);
     }
-
-    entry = (void **)block;
-    count = 16;
-    do {
-        *entry++ = 0;
-        --count;
-    } while (count != 0);
-
+    bank = g_sound_resource_bank_table_anchor[first_index];
+    block = bank->blocks[second_index];
+    if (block == 0) {
+        block = (FtSoundResourceBlock *)malloc(sizeof(FtSoundResourceBlock));
+        if (block == 0) {
+            return 0;
+        }
+        bank->blocks[second_index] = block;
+    } else {
+        for (index = 0; index < FT_SOUND_BLOCK_RESOURCE_COUNT; ++index) {
+            if (block->resources[index] != 0) {
+                ft_audio_free_memory_and_return_success(block->resources[index]);
+            }
+        }
+    }
+    for (index = 0; index < FT_SOUND_BLOCK_RESOURCE_COUNT; ++index) {
+        block->resources[index] = 0;
+    }
     return 1;
 }
 
 /* Origine : 0x00459600 ReleaseSoundResourceBlock. */
-/*
- * Releases 16 allocations and their block table.
- *
- * Parameters: block: address of a populated allocation table.
- * Returns: one.
- */
-int32_t ft_audio_release_sound_resource_block(FtAddress32 block)
+/* Libère les seize sons d'un bloc, puis le bloc. Rend 1. */
+int32_t ft_audio_release_sound_resource_block(FtSoundResourceBlock *block)
 {
-    FtAddress32 *block_start;
-    int32_t remaining;
-    FtAddress32 *allocation;
+    int32_t index;
 
-    block_start = (FtAddress32 *)block;
-    allocation = block_start;
-    remaining = 16;
-    do {
-        if (*allocation != 0) {
-            (void)ft_audio_free_memory_and_return_success(*allocation);
+    for (index = 0; index < FT_SOUND_BLOCK_RESOURCE_COUNT; ++index) {
+        if (block->resources[index] != 0) {
+            (void)ft_audio_free_memory_and_return_success(block->resources[index]);
         }
-        ++allocation;
-    } while (--remaining != 0);
-
-    free(block_start);
+    }
+    free(block);
     return 1;
 }
 
 /* Origine : 0x00459640 FreeMemoryAndReturnSuccess. */
-/*
- * Frees the supplied allocation using the original CRT.
- *
- * Parameters: allocation: allocation address accepted by free.
- * Returns: one.
- */
-int32_t ft_audio_free_memory_and_return_success(FtAddress32 allocation)
+/* Libère une allocation. Rend 1. */
+int32_t ft_audio_free_memory_and_return_success(void *allocation)
 {
-    free((void *)allocation);
+    free(allocation);
     return 1;
 }
 

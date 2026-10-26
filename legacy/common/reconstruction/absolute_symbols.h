@@ -70,7 +70,6 @@ extern uint8_t g_keyboard_key_states[256]; /* 0x0050DE60, proven */
 extern uint32_t g_keyboard_repeat_delay_ms; /* 0x0050DF64, proven_role_not_named */
 extern uint32_t g_keyboard_repeat_interval_ms; /* 0x0050E274, proven_role_not_named */
 extern int32_t g_sound_disabled; /* 0x0050ED40, proven */
-extern FtAddress32 g_sound_resource_bank_table_anchor[8]; /* 0x0050F528, proven */
 extern FtAddress32 g_software_renderer_resource_free_slot_table_anchor[2000]; /* 0x00512C58, proven */
 extern uint32_t g_software_renderer_resource_descriptor_scratch_anchor[16]; /* 0x00514B98, proven */
 extern uint32_t g_software_renderer_resource_handle_pool_anchor[6000]; /* 0x00514BD8, proven */

@@ -50,7 +50,7 @@ int32_t ft_audio_initialize_sound_system(
         return 0;
     }
 
-    (void)ft_audio_initialize_active_sound_voice_pool((FtAddress32)&g_audio_active_sound_voice_pool);
+    (void)ft_audio_initialize_active_sound_voice_pool(&g_audio_active_sound_voice_pool);
     for (index = 0; index < 256; ++index) {
         g_sound_voice_generations[index] = 0;
     }
@@ -60,7 +60,7 @@ int32_t ft_audio_initialize_sound_system(
 /* Origine : 0x004579C0 ProcessSoundQueue. */
 int32_t ft_audio_process_sound_queue(void)
 {
-    FtSoundOutputRegions *regions;
+    struct FtSoundWriteRegions *regions;
 
     if (g_sound_system_state == -1) {
         return 0;
@@ -71,7 +71,7 @@ int32_t ft_audio_process_sound_queue(void)
         while (regions != 0) {
             (void)ft_audio_mix_active_sounds_into_output_regions(
                 regions,
-                (FtSoundMixerPoolView *)&g_audio_active_sound_voice_pool);
+                &g_audio_active_sound_voice_pool);
             (void)ft_audio_unlock_sound_output_buffer_and_advance_cursor();
             regions = ft_audio_lock_sound_output_regions();
         }
@@ -142,7 +142,7 @@ int32_t ft_audio_initialize_default_sound_request(FtAudioSoundRequest *request)
 /* Origine : 0x00457AE0 StartSoundVoice. */
 int32_t ft_audio_start_sound_voice(const FtAudioSoundRequest *request)
 {
-    FtAddress32 resource_address;
+    const FtSoundSampleBuffer *resource_address;
     uint32_t voice_index;
     FtAudioVoice *voice;
 
@@ -184,7 +184,7 @@ int32_t ft_audio_start_sound_voice(const FtAudioSoundRequest *request)
     }
 
     voice->next = g_audio_active_sound_voice_pool.active_voice_head;
-    g_audio_active_sound_voice_pool.active_voice_head = (FtAddress32)voice;
+    g_audio_active_sound_voice_pool.active_voice_head = voice;
     voice_index = ((uint32_t)voice -
         (uint32_t)g_audio_active_sound_voice_pool.voices) /
         sizeof(FtAudioVoice);
@@ -267,7 +267,7 @@ uint32_t g_sound_mixer_request_is_16_bit;
 uint32_t g_sound_config_unread_value;
 
 /* Origine : 0x0050ED44 g_FtSoundResourceBankTableAddress. */
-FtAddress32 g_sound_resource_bank_table_address;
+FtSoundResourceBank **g_sound_resource_bank_table_address;
 
 /* Origine : 0x0050ED48 g_FtSoundVoiceGenerations. */
 short g_sound_voice_generations[256];
