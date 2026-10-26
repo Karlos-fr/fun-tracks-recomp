@@ -2364,13 +2364,12 @@ int32_t __cdecl ft_scene_collect_nearby_world_spatial_objects(void)
     direction = (int32_t)angle_sample;
     direction *= 36;
     direction += (int32_t)(state->angle_y * FT_SPATIAL_ANGLE_SCALE);
-    /* L'original indexe la table des paires par un décalage en octets. */
-    direction *= 8;
-    cell_base = *(const int32_t *)(const void *)(g_scene_view_direction_cell_offsets + direction + 4) + (int32_t)state->position_z / 256;
+    /* Couple (colonne, ligne) de la direction ; l'original l'adresse par direction * 8 octets. */
+    cell_base = (int32_t)g_scene_view_direction_cell_offsets[direction * 2 + 1] + (int32_t)state->position_z / 256;
     cell_base += FT_SPATIAL_ROWS[1];
     cell_base *= g_world_spatial_grid_width;
     cell_base += (int32_t)state->position_x / 256;
-    cell_base += *(const int32_t *)(const void *)(g_scene_view_direction_cell_offsets + direction);
+    cell_base += (int32_t)g_scene_view_direction_cell_offsets[direction * 2];
     cell_base += FT_SPATIAL_ROWS[2];
     cell_heads = g_world_spatial_cell_heads + cell_base;
     ring_index = 3;
