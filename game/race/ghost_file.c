@@ -12,7 +12,7 @@
 #include "game/io/le_reader.h"
 
 /** Début des images dans le fichier. */
-enum { GHOST_FRAMES_OFFSET = 10 };
+enum FtGhostFileLayout { GHOST_FRAMES_OFFSET = 10 };
 
 static void put_i16(uint8_t *bytes, int16_t value)
 {

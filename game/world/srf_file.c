@@ -12,7 +12,7 @@
 #include "game/io/le_reader.h"
 
 /** Tailles des éléments dans le fichier. */
-enum {
+enum FtSrfFileLayout {
     SRF_HEADER_SIZE = 36,
     SRF_CELL_SIZE = 12,
     SRF_BOUND_SIZE = 24,

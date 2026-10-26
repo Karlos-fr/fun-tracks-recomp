@@ -12,7 +12,7 @@
 #include "game/io/le_reader.h"
 
 /** Positions dans le fichier. */
-enum {
+enum FtLftFileLayout {
     LFT_VERSION = 100,
     LFT_GLYPH_OFFSETS = 0x0C,
     LFT_GLYPH_WIDTHS = 0x68C,

@@ -6,6 +6,7 @@
 #   origines     docs/ORIGIN_MAP.csv à jour (tools/gen_origin_map.py)
 #   noms         tools/check_names.ps1
 #   documentation tools/check_docs.ps1 (game/, render/, platform/)
+#   fichiers     lecture des fichiers du jeu identique en 32 et en 64 bits (check_asset_reading.ps1)
 #   harnais      chaque scénario ayant une référence (tests/harness/baselines) rejoué et comparé, si le
 #                dossier du jeu est donné par -GameDir ou la variable FT_GAME_DIR
 # Le build Linux du cœur tourne sur GitHub Actions (.github/workflows/linux-core.yml).
@@ -58,6 +59,14 @@ if ($GameDir -and (Test-Path $GameDir) -and (Test-Path $exe)) {
             --baseline $baseline.FullName | Select-Object -Last 1 | ForEach-Object { "    $_" }
         if ($LASTEXITCODE -ne 0) { $failed += "harnais $name" }
     }
+} else {
+    Write-Output '  ignoré : dossier du jeu absent (-GameDir ou FT_GAME_DIR)'
+}
+
+Write-Output '== lecture des fichiers en 32 et en 64 bits'
+if ($GameDir -and (Test-Path $GameDir)) {
+    & (Join-Path $PSScriptRoot 'check_asset_reading.ps1') -GameDir $GameDir
+    if ($LASTEXITCODE -ne 0) { $failed += 'lecture des fichiers' }
 } else {
     Write-Output '  ignoré : dossier du jeu absent (-GameDir ou FT_GAME_DIR)'
 }
