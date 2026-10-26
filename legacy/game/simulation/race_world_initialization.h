@@ -23,16 +23,9 @@
 #include "simulation/world_object_records.h"
 
 #pragma pack(push, 4)
-/** Composantes extraites du mot de genre d'un objet de placement (12 octets par objet). */
-typedef struct FtWorldObjectComponents {
-    uint32_t component_12_15; /**< Bits 12 à 15, passés à l'objet spatial de l'objet. */
-    uint32_t component_16_23; /**< Bits 16 à 23. */
-    uint32_t component_24_31; /**< Bits 24 à 31. */
-} FtWorldObjectComponents;
-
 /** Objet spatial d'un flocon ou d'une goutte (world_object_pools.c), 32 octets. */
 typedef struct FtWeatherSpatialOwner {
-    FtAddress32 spatial_object;
+    struct FtSpatialObject *spatial_object;
     int32_t position_x;
     int32_t position_y;
     int32_t position_z;
@@ -53,9 +46,8 @@ enum FtSimCarRecordSize {
 #pragma pack(pop)
 
 void ft_sim_split_placement_kind_components(void);
-FtAddress32 ft_sim_initialize_renderer_byte_lookup(void);
+uint8_t *ft_sim_initialize_renderer_byte_lookup(void);
 void ft_sim_create_world_objects(void);
-extern FtAddress32 g_world_object_component_table;
 
 extern int32_t g_race_speed_range_rule_mode;
 extern int32_t g_sim_weather_phase;
@@ -80,7 +72,6 @@ extern int32_t g_sim_world_object_sound_count;
 extern int32_t g_sim_world_object_kind_count;
 extern uint8_t *g_level_mesh_data;
 extern int32_t g_app_selected_track_index;
-extern FtAddress32 g_sim_level_pos_entries;
 extern FtSimCar *g_car_state_base;
 extern FtAnimatedObjectTransform *g_car_world_object_base;
 extern FtSimRaceParticipant *g_race_participant_base;
@@ -142,13 +133,10 @@ enum FtSimSkidMarkPoolLayout {
     FT_SIM_SKID_MARK_GEOMETRY_STORAGE_SIZE = FT_SIM_SKID_MARK_COUNT * FT_SIM_SKID_MARK_GEOMETRY_SIZE
 };
 extern int32_t g_sim_skid_mark_next_index;
-extern FtAddress32 g_sim_skid_mark_spatial_slots;
 extern uint8_t g_sim_skid_mark_geometry[];
 extern uint8_t *g_car_placement_data;
 extern uint8_t *g_car_mesh_data;
 extern FtSimCarBody *g_car_motion_base;
-extern FtAddress32 g_car_mesh_table[11];
-extern FtAddress32 g_ghost_wheel_mesh_table_anchor[44];
 extern unsigned char g_sim_car_direction_tables[13200];
 extern int abs(int value);
 extern int32_t g_sim_track_segment_count;

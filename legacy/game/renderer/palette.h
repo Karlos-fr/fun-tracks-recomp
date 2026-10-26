@@ -5,6 +5,6 @@
 
 
 
-uint32_t ft_gfx_initialize_byte_selection_lookup_table(uint32_t table);
+uint8_t *ft_gfx_initialize_byte_selection_lookup_table(uint8_t *table);
 
 #endif

@@ -127,7 +127,6 @@ typedef struct FtWorldObjectSoundPosition {
 
 
 extern int32_t g_sim_world_object_sound_count;
-extern FtAddress32 g_sim_level_pos_entries;
 extern int32_t g_race_is_two_players;
 extern int32_t g_app_selected_track_index;
 extern int32_t g_sim_trackside_camera_index;
@@ -203,7 +202,6 @@ extern FtSimRaceParticipant *g_race_participant_base;
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_EMITTER_GATE42BC g_race_has_smoke
 extern int32_t g_car_effect_state_configuration[68];
 extern int32_t g_sim_skid_mark_next_index;
-extern FtAddress32 g_sim_skid_mark_spatial_slots;
 extern unsigned char g_sim_skid_mark_geometry[];
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80 (&((FtSimCar *)g_car_state_base)[g_app_active_race_participant_index])
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(p, o) (*(int32_t *)((unsigned char *)(p) + (o)))

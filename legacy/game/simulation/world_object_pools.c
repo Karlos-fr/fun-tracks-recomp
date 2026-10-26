@@ -92,7 +92,7 @@ void ft_sim_initialize_skid_mark_pool(void)
         /* Chaque objet vise d'abord la première géométrie ; la trace posée plus tard
          * (process_active_car_effect_set0.c) le rattache à la sienne. */
         if (ft_scene_allocate_world_spatial_object(
-                g_sim_skid_mark_spatial_slots + offset,
+                ((uint8_t *)g_sim_skid_mark_spatial_slots) + offset,
                 (FtAddress32)(uintptr_t)&g_sim_skid_mark_geometry,
                 0,
                 0,

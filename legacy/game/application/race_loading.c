@@ -331,7 +331,6 @@ extern int32_t g_graphics_back_buffer_count;
 extern uint8_t *g_race_color_lookup_table;
 extern uint8_t *g_race_source_picture_buffer;
 extern int32_t g_race_memory_arena;
-extern FtAddress32 g_sim_level_pos_entries;
 extern int32_t g_race_is_mip_mapping_enabled;
 extern int32_t g_game_unread_graphics_error_flag;
 extern int32_t g_race_is_two_players;

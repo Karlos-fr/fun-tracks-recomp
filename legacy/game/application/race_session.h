@@ -122,8 +122,6 @@ extern int sprintf(char *buffer, const char *format, ...);
 extern char g_track_level_name[12];
 extern int32_t g_ghost_playback_car_index;
 extern FtAnimatedObjectTransform *g_ghost_object_transforms;
-extern FtAddress32 g_car_mesh_table[11];
-extern FtAddress32 g_ghost_wheel_mesh_table_anchor[44];
 extern unsigned char g_race_ghost_wheel_meshes[8328];
 extern int32_t g_ghost_body_mesh_vertex_count[2000];
 extern uint8_t *g_gfx_byte_band_lookup_base;
@@ -245,7 +243,6 @@ extern int _ftol(void);
 
 
 
-extern FtAddress32 g_world_object_component_table;
 
 extern FtSimCarBody *g_car_motion_base;
 

@@ -317,4 +317,26 @@ extern int32_t g_net_session_participant_count;
 }
 #endif
 
+
+/* Tables de la course partagées par la simulation et le rendu (race_world_initialization.c). */
+#pragma pack(push, 4)
+/** Composantes extraites du mot de genre d'un objet de placement (12 octets par objet). */
+typedef struct FtWorldObjectComponents {
+    uint32_t component_12_15; /**< Bits 12 à 15, passés à l'objet spatial de l'objet. */
+    uint32_t component_16_23; /**< Bits 16 à 23. */
+    uint32_t component_24_31; /**< Bits 24 à 31. */
+} FtWorldObjectComponents;
+
+#pragma pack(pop)
+/** Maillage de chaque modèle de voiture. */
+extern FtWorldMesh *g_car_mesh_table[11];
+/** Maillages des roues (quatre par modèle). */
+extern FtWorldMesh *g_ghost_wheel_mesh_table_anchor[44];
+/** Séquence d'animation de chaque objet de placement (-1 : aucune). */
+extern int32_t *g_sim_level_pos_entries;
+/** Objets spatiaux des traces de pneus. */
+extern uint8_t *g_sim_skid_mark_spatial_slots;
+/** Composantes du genre de chaque objet de placement. */
+extern FtWorldObjectComponents *g_world_object_component_table;
+
 #endif /* FT_GLOBAL_DATA_LINKS_H */

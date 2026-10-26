@@ -168,15 +168,15 @@ void ft_sim_update_animated_object(void)
 
     transform_offset = 0;
     do {
-        if ((*(int32_t *)(uintptr_t)(FT_ANIMATED_OBJECT_ANIMATION_SEQUENCE_TABLE +
+        if ((*(int32_t *)(uintptr_t)(((uint8_t *)FT_ANIMATED_OBJECT_ANIMATION_SEQUENCE_TABLE) +
                     sequence_map_offset) != -1) &&
                 (*(int32_t *)(uintptr_t)(((uint8_t *)FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS) +
                     0x1c + transform_offset) == 1)) {
             sequence_index = *(int32_t *)(uintptr_t)
-                (FT_ANIMATED_OBJECT_ANIMATION_SEQUENCE_TABLE + sequence_map_offset) +
+                (((uint8_t *)FT_ANIMATED_OBJECT_ANIMATION_SEQUENCE_TABLE) + sequence_map_offset) +
                 object_index;
             sequence = (FtAnimationSequencePartial *)(uintptr_t)
-                (FT_ANIMATED_OBJECT_ANIMATION_SEQUENCE_TABLE + sequence_index * 4);
+                (((uint8_t *)FT_ANIMATED_OBJECT_ANIMATION_SEQUENCE_TABLE) + sequence_index * 4);
             if (sequence->current_frame == sequence->frame_count) {
                 sequence->current_frame = 0;
             }

@@ -25,4 +25,4 @@ FtSimPlacementTable *g_sim_level_placements;
  * -1 pour un placement sans entrée (les objets 350 et 351 avec entrée sont alors sautés).
  */
 /* Origine : 0x00553064 g_FtAnimationSequenceTable. */
-FtAddress32 g_sim_level_pos_entries;
+int32_t *g_sim_level_pos_entries;

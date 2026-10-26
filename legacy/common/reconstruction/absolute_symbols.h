@@ -106,7 +106,6 @@ extern FtSimCarBody *g_car_motion_base; /* 0x00563D54, proven */
 extern int32_t g_game_is_frontend_done; /* 0x00563DA4, proven_role_not_named */
 extern uint8_t *g_frame_buffer; /* 0x00563DB0, proven */
 extern FtSimCar *g_car_state_base; /* 0x00563DC0, proven */
-extern FtAddress32 g_car_mesh_table[11]; /* 0x00563DD0, proven */
 extern FtAnimatedObjectTransform *g_car_world_object_base; /* 0x00563DFC, proven */
 extern char g_graphics_error_buffer_anchor[256]; /* 0x0058C3C0, proven_role_not_named */
 extern uint32_t g_sim_car_mesh_buffers[22000]; /* 0x0058C8B0, proven */

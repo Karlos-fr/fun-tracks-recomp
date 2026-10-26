@@ -6,7 +6,7 @@
 /* Origine : 0x00525E40 g_FtGhostObjectTransforms. */
 FtAnimatedObjectTransform *g_ghost_object_transforms;
 /* Origine : 0x00552E60 g_FtGhostWheelMeshTableAnchor. */
-FtAddress32 g_ghost_wheel_mesh_table_anchor[44];
+FtWorldMesh *g_ghost_wheel_mesh_table_anchor[44];
 /* Origine : 0x00563D30 g_FtGhostPlaybackCarIndex. */
 int32_t g_ghost_playback_car_index;
 /* Ghost body mesh copy: vertex count, polygon count, then the mesh data

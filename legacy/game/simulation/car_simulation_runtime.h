@@ -80,13 +80,11 @@ extern int32_t ft_app_add_timed_message(
     int32_t target_index);
 
 #include <stdlib.h>
-extern FtAddress32 g_ghost_wheel_mesh_table_anchor[44];
 extern unsigned char g_sim_car_wheel_meshes[66560];
 extern int32_t g_sim_car_surface_effect_frames[36];
 
 /* Partial views used by impact effects and mesh rebuilding. */
 
-extern FtAddress32 g_car_mesh_table[11];
 extern FtAnimatedObjectTransform *g_car_world_object_base;
 extern uint32_t g_sim_car_mesh_buffers[22000];
 
@@ -493,7 +491,6 @@ extern int32_t g_sim_track_probe_triangle_z[10];
 extern FtSimTrackContact g_sim_track_probe_candidates[10];
 extern FtSimCarCamera *g_sim_car_camera_base;
 extern int32_t g_sim_track_surface_result[];
-extern FtAddress32 g_world_object_component_table;
 extern uint8_t *g_level_mesh_data;
 
 extern double sin(double value);

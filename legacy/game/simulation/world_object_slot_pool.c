@@ -15,7 +15,7 @@
 int32_t g_sim_skid_mark_next_index;
 /* Objets spatiaux des traces de pneus, 700 × 32 octets pris dans l'arène de course.
  * Origine : 0x00563CEC g_FtWorldObjectSlotRecordsByOffset563CEC. */
-FtAddress32 g_sim_skid_mark_spatial_slots;
+uint8_t *g_sim_skid_mark_spatial_slots;
 /* Géométries des traces de pneus, 700 × 196 octets (sommets et faces lus par le rendu du monde).
  * Origine : 0x00568C40 g_FtWorldObjectSharedBoundsByOffset568C40. */
 uint8_t g_sim_skid_mark_geometry[FT_SIM_SKID_MARK_GEOMETRY_STORAGE_SIZE];

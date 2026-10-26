@@ -16,7 +16,7 @@ extern int32_t g_graphics_mode_selection;
 int32_t g_sim_lens_flare_count;
 
 /* Origine : 0x00552E40 g_FtWorldObjectComponentTable. */
-FtAddress32 g_world_object_component_table;
+FtWorldObjectComponents *g_world_object_component_table;
 
 /* Position de départ de la première voiture (x, y, z arrondis), écrite par
  * ft_sim_initialize_race_cars_and_wheels ; aucun lecteur dans l'original.
@@ -49,11 +49,11 @@ void ft_sim_split_placement_kind_components(void)
     FtSimPlacementTable *placements;
     FtWorldObjectComponents *components;
 
-    placements = (FtSimPlacementTable *)(uintptr_t)g_sim_level_placements;
-    g_world_object_component_table = ft_platform_allocate_from_memory_arena(
+    placements = g_sim_level_placements;
+    g_world_object_component_table = (FtWorldObjectComponents *)ft_platform_allocate_from_memory_arena(
         g_race_memory_arena,
         placements->count * sizeof(FtWorldObjectComponents));
-    components = (FtWorldObjectComponents *)(uintptr_t)g_world_object_component_table;
+    components = g_world_object_component_table;
     for (index = 0; index < placements->count; ++index) {
         packed = (uint32_t)placements->records[index].kind;
         components[index].component_12_15 = (packed & 0xF000) >> 12;
@@ -66,14 +66,14 @@ void ft_sim_split_placement_kind_components(void)
 /* Origine : 0x0041B3F0 InitializeRendererByteLookup. */
 /* Alloue la table de sélection d'octets du rendu (64 Kio alignés sur 64 Kio) et la partage avec le
  * rendu du monde, qui reçoit aussi la table de mélange des couleurs de la course. */
-FtAddress32 ft_sim_initialize_renderer_byte_lookup(void)
+uint8_t *ft_sim_initialize_renderer_byte_lookup(void)
 {
-    FtAddress32 result;
+    uint8_t *result;
 
     g_race_transparent_overlay_table =
-        ft_platform_allocate_from_memory_arena(g_race_memory_arena, 0x20000u);
+        (uint8_t *)ft_platform_allocate_from_memory_arena(g_race_memory_arena, 0x20000u);
     g_game_arena_allocated_byte_count += 0x20000u;
-    if (g_race_transparent_overlay_table == 0u) {
+    if (g_race_transparent_overlay_table == 0) {
         ft_app_fatal_out_of_memory();
     }
     g_race_transparent_overlay_table = ft_align_address(g_race_transparent_overlay_table, 0x10000u);
@@ -150,7 +150,7 @@ void ft_sim_create_world_objects(void)
     FtSimWorldViewState *view;
     const int32_t *pos_entries;
     unsigned char *shadow_bounds_cursor, *wheel_mesh_cursor, *special_bounds_cursor;
-    FtAddress32 temporary_palette, aligned_palette;
+    uint8_t *temporary_palette, *aligned_palette;
     char path[52];
 
     auxiliary_offset = -1;
@@ -165,23 +165,22 @@ void ft_sim_create_world_objects(void)
     }
     /* Les neuf textures du niveau, puis leurs réductions (mip-mapping ou non). */
     for (texture_index = 0; texture_index < 9; ++texture_index) {
-        ((int32_t *)(uintptr_t)g_world_dword_pool1000)[texture_index] =
-            (int32_t)g_race_level_texture_addresses[texture_index];
+        g_world_dword_pool1000[texture_index] = g_race_level_texture_addresses[texture_index];
     }
-    temporary_palette = (FtAddress32)(uintptr_t)calloc(131072,1);
+    temporary_palette = (uint8_t *)calloc(131072,1);
     aligned_palette = ft_align_address(temporary_palette, 0x10000u);
     if (g_race_is_mip_mapping_enabled == 0) {
         for (texture_index = 0; texture_index < 9; ++texture_index) {
-            ft_scene_build_texture_mipmaps(&g_world_dword_pool1000[texture_index],500,0,0,64,64,100,(unsigned char *)(uintptr_t)aligned_palette,(unsigned char *)(uintptr_t)g_level_color_file_buffer+8);
+            ft_scene_build_texture_mipmaps(&g_world_dword_pool1000[texture_index],500,0,0,64,64,100,aligned_palette,(unsigned char *)(uintptr_t)g_level_color_file_buffer+8);
         }
     } else if (g_race_is_mip_mapping_enabled == 1) {
-        ft_scene_load_or_build_palette_conversion_table((unsigned char *)(uintptr_t)aligned_palette,(unsigned char *)(uintptr_t)g_level_color_file_buffer+8);
-        ft_scene_build_texture_mipmaps(g_world_dword_pool1000,800,0,3,64,64,g_race_level_texture_size/256,(unsigned char *)(uintptr_t)aligned_palette,(unsigned char *)(uintptr_t)g_level_color_file_buffer+8);
+        ft_scene_load_or_build_palette_conversion_table(aligned_palette,(unsigned char *)(uintptr_t)g_level_color_file_buffer+8);
+        ft_scene_build_texture_mipmaps(g_world_dword_pool1000,800,0,3,64,64,g_race_level_texture_size/256,aligned_palette,(unsigned char *)(uintptr_t)g_level_color_file_buffer+8);
         for (texture_index = 1; texture_index < 9; ++texture_index) {
-            ft_scene_build_texture_mipmaps(&g_world_dword_pool1000[texture_index],500,0,0,64,64,100,(unsigned char *)(uintptr_t)aligned_palette,(unsigned char *)(uintptr_t)g_level_color_file_buffer+8);
+            ft_scene_build_texture_mipmaps(&g_world_dword_pool1000[texture_index],500,0,0,64,64,100,aligned_palette,(unsigned char *)(uintptr_t)g_level_color_file_buffer+8);
         }
     }
-    free((void *)(uintptr_t)temporary_palette);
+    free(temporary_palette);
     one = 1;
     zero = 0;
     g_race_render_configuration_index_table[0] = one;
@@ -216,7 +215,7 @@ void ft_sim_create_world_objects(void)
     if (ft_scene_initialize_world_spatial_index(51200,51200,1500) == -1) ft_app_fatal_out_of_memory();
 
     placements = (FtSimPlacementTable *)(uintptr_t)g_sim_level_placements;
-    pos_entries = (const int32_t *)(uintptr_t)g_sim_level_pos_entries;
+    pos_entries = g_sim_level_pos_entries;
     g_sim_level_object_transforms = ft_platform_allocate_from_memory_arena(g_race_memory_arena,placements->count * 32);
     g_game_arena_allocated_byte_count = g_game_arena_allocated_byte_count + (placements->count * 32);
     if (g_sim_level_object_transforms == 0) ft_app_fatal_out_of_memory();
@@ -232,7 +231,7 @@ void ft_sim_create_world_objects(void)
         placement = &placements->records[object_index];
         placement_type = placement->kind;
         if (placement_type < 100) {
-            if (ft_scene_allocate_world_spatial_object((FtAddress32)(uintptr_t)&transforms[object_index],g_level_mesh_data+placement->mesh_index*4,0,placement_type,((const FtSurfaceDirectionHalf *)(uintptr_t)g_race_track_section_table)[object_index].placement,-1,((const FtWorldObjectComponents *)(uintptr_t)g_world_object_component_table)[object_index].component_12_15) == -1) {
+            if (ft_scene_allocate_world_spatial_object(&transforms[object_index],(const FtWorldMesh *)(g_level_mesh_data+placement->mesh_index*4),0,placement_type,((const FtSurfaceDirectionHalf *)(uintptr_t)g_race_track_section_table)[object_index].placement,-1,g_world_object_component_table[object_index].component_12_15) == -1) {
                 ft_diag_debug_log("Error while creating the world");
                 exit(1);
             }
@@ -251,7 +250,7 @@ void ft_sim_create_world_objects(void)
         if (placement_type >= 150 && placement_type <= 199 && g_race_has_obstacles == 0) continue;
         if (placement_type == 357 && g_race_has_obstacles == 0) continue;
         if ((placement_type == 350 || placement_type == 351) && pos_entries[object_index] != -1 && g_race_has_obstacles == 0) continue;
-        if (ft_scene_allocate_world_spatial_object((FtAddress32)(uintptr_t)&transforms[object_index],g_level_mesh_data+placement->mesh_index*4,0,placement_type,((const FtSurfaceDirectionHalf *)(uintptr_t)g_race_track_section_table)[object_index].placement,-1,((const FtWorldObjectComponents *)(uintptr_t)g_world_object_component_table)[object_index].component_12_15) == -1) {
+        if (ft_scene_allocate_world_spatial_object(&transforms[object_index],(const FtWorldMesh *)(g_level_mesh_data+placement->mesh_index*4),0,placement_type,((const FtSurfaceDirectionHalf *)(uintptr_t)g_race_track_section_table)[object_index].placement,-1,g_world_object_component_table[object_index].component_12_15) == -1) {
             ft_diag_debug_log("Error while creating the world");
             exit(1);
         }
@@ -384,7 +383,7 @@ void ft_sim_create_world_objects(void)
                 kinds[kind_index].kind = placement->kind-350;
                 if (kinds[kind_index].kind == 4 && 0 < g_sim_lens_flare_count) {
                     /* Genre 354 : reflet du soleil, 80 unités sous le point placé. */
-                    if (ft_scene_allocate_world_spatial_object((FtAddress32)(uintptr_t)lens_flare,((FtAddress32)(uintptr_t)((uint8_t *)&g_world_lens_flare_object_descriptor[0])),3,200,0,-1,0) == -1) {
+                    if (ft_scene_allocate_world_spatial_object(lens_flare,(const FtWorldMesh *)&g_world_lens_flare_object_descriptor[0],3,200,0,-1,0) == -1) {
                         ft_diag_debug_log("Error while creating lens flaires");
                         exit(1);
                     }
@@ -463,7 +462,7 @@ void ft_sim_create_world_objects(void)
 
         /* Caisse de la voiture : maillage de son modèle. */
         place_transform_on_car(body, &cars[object_index]);
-        if (ft_scene_allocate_world_spatial_object((FtAddress32)(uintptr_t)body,g_car_mesh_table[participants[object_index].vehicle_model],1,(short)(object_index+100),0,-1,0) != 0) {
+        if (ft_scene_allocate_world_spatial_object(body,g_car_mesh_table[participants[object_index].vehicle_model],1,(short)(object_index+100),0,-1,0) != 0) {
             ft_diag_debug_log("Error while creating car\n");
             exit(1);
         }
@@ -472,7 +471,7 @@ void ft_sim_create_world_objects(void)
         remaining = 4;
         do {
             place_transform_on_car(wheel, &cars[object_index]);
-            if (ft_scene_allocate_world_spatial_object((FtAddress32)(uintptr_t)wheel,(FtAddress32)(uintptr_t)wheel_mesh_cursor,1,210,0,-1,0) != 0) {
+            if (ft_scene_allocate_world_spatial_object(wheel,(const FtWorldMesh *)wheel_mesh_cursor,1,210,0,-1,0) != 0) {
                 ft_diag_debug_log("Error while creating wheel\n");
                 exit(1);
             }
@@ -484,7 +483,7 @@ void ft_sim_create_world_objects(void)
         /* Modèle 7 : objet supplémentaire (g_sim_car_special_bounds). */
         if (participants[object_index].vehicle_model == 7 && g_keyboard_cheat_toggle_flags[4] == 0) {
             place_transform_on_car(special, &cars[object_index]);
-            if (ft_scene_allocate_world_spatial_object((FtAddress32)(uintptr_t)special,(FtAddress32)(uintptr_t)special_bounds_cursor,2,200,0,-1,0) != 0) {
+            if (ft_scene_allocate_world_spatial_object(special,(const FtWorldMesh *)special_bounds_cursor,2,200,0,-1,0) != 0) {
                 ft_diag_debug_log("Error while creating car\n");
                 exit(1);
             }
@@ -492,7 +491,7 @@ void ft_sim_create_world_objects(void)
         }
         /* Ombre. */
         place_transform_on_car(shadow, &cars[object_index]);
-        if (ft_scene_allocate_world_spatial_object((FtAddress32)(uintptr_t)shadow,(FtAddress32)(uintptr_t)shadow_bounds_cursor,0,200,0,-1,0) != 0) {
+        if (ft_scene_allocate_world_spatial_object(shadow,(const FtWorldMesh *)shadow_bounds_cursor,0,200,0,-1,0) != 0) {
             ft_diag_debug_log("Error while creating shadow\n");
             exit(1);
         }
@@ -520,7 +519,7 @@ void ft_sim_create_world_objects(void)
             name_sprite->mesh.texture_extra = 0;
             name_sprite->mesh.width = 98304;
             name_sprite->mesh.height = 91750;
-            if (ft_scene_allocate_world_spatial_object((FtAddress32)(uintptr_t)name,(FtAddress32)(uintptr_t)&name_sprite->mesh,8,200,0,100,0) != 0) {
+            if (ft_scene_allocate_world_spatial_object(name,(const FtWorldMesh *)&name_sprite->mesh,8,200,0,100,0) != 0) {
                 ft_diag_debug_log("Error while creating car name obj\n");
                 exit(1);
             }
@@ -557,7 +556,7 @@ void ft_sim_create_world_objects(void)
         arrow->angle_x = 0;
         arrow->angle_y = 0;
         arrow->angle_z = 0;
-        if (ft_scene_allocate_world_spatial_object((FtAddress32)(uintptr_t)arrow,(FtAddress32)(uintptr_t)arrow_mesh,2,200,0,100,0) != 0) {
+        if (ft_scene_allocate_world_spatial_object(arrow,(const FtWorldMesh *)arrow_mesh,2,200,0,100,0) != 0) {
             ft_diag_debug_log("Error while creating car arrow obj\n");
             exit(1);
         }
@@ -569,7 +568,7 @@ void ft_sim_create_world_objects(void)
             arrow->angle_x = 0;
             arrow->angle_y = 0;
             arrow->angle_z = 0;
-            if (ft_scene_allocate_world_spatial_object((FtAddress32)(uintptr_t)arrow,(FtAddress32)(uintptr_t)arrow_mesh,2,200,0,100,0) != 0) {
+            if (ft_scene_allocate_world_spatial_object(arrow,(const FtWorldMesh *)arrow_mesh,2,200,0,100,0) != 0) {
                 ft_diag_debug_log("Error while creating car arrow obj\n");
                 exit(1);
             }

@@ -708,7 +708,7 @@ void ft_app_render_race_frame(double delta)
     if (state >= 0) record = FT_FRAME_LONG(FT_FRAME_PTR(((uint8_t *)g_race_track_segments)) + state * 24, 0);
     else record = FT_FRAME_LONG(FT_FRAME_PTR(((uint8_t *)g_race_track_segments)) + abs(state) * 24, 0x0c);
     if (!(FT_FRAME_TIMER >= 120.0))
-        FT_FRAME_FILTER = FT_FRAME_LONG(FT_FRAME_PTR(g_world_object_component_table) + record * 12, 0);
+        FT_FRAME_FILTER = FT_FRAME_LONG(FT_FRAME_PTR(((uint8_t *)g_world_object_component_table)) + record * 12, 0);
     else FT_FRAME_FILTER = 0;
     ft_scene_render_current_world_scene();
     draw_world_commands();
@@ -747,7 +747,7 @@ void ft_app_render_race_frame(double delta)
         state = FT_FRAME_LONG(FT_FRAME_CAR(1), 0x364);
         if (state >= 0) record = FT_FRAME_LONG(FT_FRAME_PTR(((uint8_t *)g_race_track_segments)) + state * 24, 0);
         else record = FT_FRAME_LONG(FT_FRAME_PTR(((uint8_t *)g_race_track_segments)) + abs(state) * 24, 0x0c);
-        FT_FRAME_FILTER = FT_FRAME_LONG(FT_FRAME_PTR(g_world_object_component_table) + record * 12, 0);
+        FT_FRAME_FILTER = FT_FRAME_LONG(FT_FRAME_PTR(((uint8_t *)g_world_object_component_table)) + record * 12, 0);
         ft_scene_render_current_world_scene();
         draw_world_commands();
         mark_world_image();

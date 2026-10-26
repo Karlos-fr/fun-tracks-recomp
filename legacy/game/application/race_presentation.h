@@ -156,7 +156,6 @@ extern double g_ghost_frame_time;
 extern int32_t g_keyboard_cheat_toggle_flags[10];
 extern FtSoftwareRendererResourceHandle *g_app_shutdown_renderer_handles[4];
 extern double g_dynamic_world_object_distance_gate_value;
-extern FtAddress32 g_world_object_component_table;
 extern double g_race_start_countdown_time;
 extern int32_t g_app_selected_track_index;
 extern FtSimRaceParticipant *g_race_participant_base;
