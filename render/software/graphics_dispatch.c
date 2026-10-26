@@ -1,5 +1,7 @@
-/* Audit 2026-10-17: reconstructed bodies 0x00456B70-0x00456F8E inclusive; 1 physical run(s).
- * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
+/**
+ * @file graphics_dispatch.c
+ * @brief Appels du dorsal graphique et du rendu logiciel (0x00456B70-0x00456F8E).
+ */
 #include "render/software/graphics_dispatch.h"
 
 /* Origine : 0x00456B70 InitializeDirectDrawSurfaceRecordPools. */

@@ -1,10 +1,8 @@
-/* Audit 2026-10-17: reconstructed bodies 0x0045CAC0-0x0045D904 inclusive; 1 physical run(s).
- * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
-/* Canonical software lookup rasterization routines.
- * Seven routines in image order, 0x0045CAC0..0x0045D8D0: span helpers,
- * scratch setup, rasterizer, clipped body and edge slope. This mirrors the
- * sample rasterizer unit 0x0045D910..0x0045E700; the original object boundary
- * itself remains unproven. Compiler profile: MSVC 4.2 /O2. */
+/**
+ * @file software_lookup_rasterization.c
+ * @brief Rastériseur « lookup » : lignes, zones de travail, triangles, découpe et
+ * pentes (0x0045CAC0-0x0045D904).
+ */
 #include "render/software/software_lookup_rasterization.h"
 
 /* Origine : 0x004BACDC g_FtRendererScratchInitializedByOffset4BACDC. */
@@ -252,14 +250,6 @@ static __inline void begin_lookup_triangle(void)
     }
 }
 /* Origine : 0x0045CB80 RasterizeSoftwareTriangleLookup. */
-/*
- * Sort the shared triangle vertices, delegate viewport crossings, then prepare
- * lookup edges and draw the two span segments.
- * Parameters: triangle, screen coordinates, sampling words and lookup source.
- * Returns: nothing.
- */
-/* Reload the shared A pointer after advancing the framebuffer, as in the
- * original. This view is local to the unclipped rasterizer phase. */
 #undef FT_BUFFER_A
 #define FT_BUFFER_A g_render_lookup_upper_edge
 void ft_render_rasterize_software_triangle_lookup(
@@ -275,8 +265,8 @@ void ft_render_rasterize_software_triangle_lookup(
     int rows;
     int32_t swap_x;
     int32_t swap_y;
-    /* Sample points to a row header: its words are at +8/+12/+16.
-     * Blend points directly to the entry passed to the span kernel. */
+    /* L'échantillon pointe sur un en-tête de ligne (mots en +8, +12, +16) ; le mélange pointe
+     * directement sur l'entrée passée au noyau de ligne. */
     FtRasterSampleEdgeEntry *sample;
     int32_t coordinate;
     int swap_a;
@@ -312,8 +302,6 @@ void ft_render_rasterize_software_triangle_lookup(
         FT_MIN_X = FT_V2_X;
     }
 
-    /* Keep the two right-to-left exchanges and the final left-to-right
-     * exchange: the saved Y and the B/X/A loads then match the original. */
     if (FT_V0_Y > FT_V2_Y) {
         swap_y = FT_V2_Y;
         FT_V2_Y = FT_V0_Y;
@@ -381,8 +369,6 @@ void ft_render_rasterize_software_triangle_lookup(
     short_slope = ft_render_compute_raster_edge_slope_q8(
         FT_V0_X, FT_V0_Y, FT_V1_X, FT_V1_Y);
 
-    /* Duplicated ordinary first-edge stores let MSVC hoist the common state
-     * after CMP and keep its flags live through the eight publications. */
     if (long_slope > short_slope) {
         *(int32_t *)&FT_EDGE_X0 = FT_V0_X;
         *(int32_t *)&FT_EDGE_Y0 = FT_V0_Y;
@@ -411,7 +397,7 @@ void ft_render_rasterize_software_triangle_lookup(
         FT_EDGE_A1 = FT_V2_A;
         FT_EDGE_B1 = FT_V2_B;
         run_lookup_blend_edge_lower();
-        /* Original advances the framebuffer to its first row only once. */
+        /* L'original n'avance l'image à sa première ligne qu'une fois. */
         FT_FRAMEBUFFER_CURSOR += ((FtRasterSampleEdgeBuffer *)FT_BUFFER_A)->first_row * FT_PITCH;
         rows = 0;
         while (rows < ((FtRasterSampleEdgeBuffer *)FT_BUFFER_A)->row_count) {
@@ -717,8 +703,6 @@ void __cdecl ft_render_rasterize_clipped_software_triangle_lookup(const FtRaster
     short_slope = ft_render_compute_raster_edge_slope_q8(
         FT_V0_X, FT_V0_Y, FT_V1_X, FT_V1_Y);
 
-    /* Both branches start with the same V0-V1 edge; MSVC hoists these stores
-     * above the conditional jump, after the early slope CMP. */
     if (long_slope > short_slope) {
         FT_EDGE_X0 = FT_V0_X;
         FT_EDGE_Y0 = FT_V0_Y;
@@ -752,7 +736,7 @@ void __cdecl ft_render_rasterize_clipped_software_triangle_lookup(const FtRaster
         for (rows = 0; rows < ((FtRasterSampleEdgeBuffer *)FT_BUFFER_A)->row_count; rows++) {
             blend = ft_raster_edge_entry(FT_BUFFER_A, rows);
             x = blend->x;
-            /* Each branch rereads the sample buffer pointer, as in the original. */
+            /* Chaque branche relit le pointeur de la zone d'échantillons, comme l'original. */
             if (FT_CLIP_LEFT > x) {
                 sample = ft_raster_edge_entry(FT_BUFFER_B, rows);
                 ft_render_draw_software_rasterizer_lookup_span(
@@ -822,8 +806,6 @@ void __cdecl ft_render_rasterize_clipped_software_triangle_lookup(const FtRaster
         FT_EDGE_B1 = FT_V2_B;
         run_clipped_lookup_sampled_edge_lower();
         FT_FRAMEBUFFER_CURSOR += ((FtRasterSampleEdgeBuffer *)FT_BUFFER_B)->first_row * FT_PITCH;
-        /* This branch keeps explicit byte offsets: the original zeroes both
-         * counters before the first loop guard. */
         offset = 0;
         rows = 0;
         while (rows < ((FtRasterSampleEdgeBuffer *)FT_BUFFER_A)->row_count) {

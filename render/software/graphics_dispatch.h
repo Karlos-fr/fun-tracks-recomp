@@ -1,11 +1,9 @@
+/**
+ * @file graphics_dispatch.h
+ * @brief Appels du dorsal graphique et du rendu logiciel.
+ */
 #ifndef FUNTRACKS_GRAPHICS_DISPATCH_H
 #define FUNTRACKS_GRAPHICS_DISPATCH_H
-/*
- * Graphics backend and software renderer dispatch wrappers.
- *
- * Probable original compilation unit: 0x00456B70-0x00456F8F
- * Compiler profile: MSVC 4.2 /O2
- */
 #include "platform/engine/graphics.h"
 #include "render/software/software_renderer.h"
 #include "render/software/sprite_descriptor.h"
@@ -31,6 +29,7 @@ static __inline void initialize_direct_draw_surface_record(
 }
 
 
+/** Prépare les réserves des enregistrements de surfaces. */
 int32_t ft_render_initialize_direct_draw_surface_record_pools(void);
 /* Types nommés par leur étiquette : en-têtes qui s'incluent mutuellement. */
 struct FtSoftwareRendererTransform;
@@ -53,12 +52,15 @@ int32_t ft_render_copy_pixels_to_graphics_surface(
     int32_t destination_y);
 /** Efface une surface (case 0x1C). */
 int32_t ft_render_clear_graphics_surface(FtGraphicsSurfaceRecord *surface);
+/** Ouvre l'affichage ; rend 0 en cas d'échec. */
 int ft_render_initialize_graphics_backend(void);
 /** Recrée les surfaces et la palette du dorsal graphique (case 0x08 : ft_platform_reinitialize_graphics_display). */
 int32_t ft_render_reinitialize_graphics_backend(void);
+/** Ferme l'affichage ; rend 0 en cas d'échec. */
 int ft_render_shutdown_graphics_backend(void);
 /** Envoie une palette de 256 couleurs RGB au dorsal (case 0x30). */
 int32_t ft_render_upload_graphics_palette(const uint8_t *palette_rgb);
+/** Rétablit les surfaces graphiques perdues. */
 int ft_render_restore_graphics_surfaces(void);
 /** Affiche un tampon arrière (case 0x20). */
 int32_t ft_render_flip_graphics_surface(FtGraphicsSurfaceRecord *surface);
@@ -79,8 +81,11 @@ int32_t ft_render_draw_software_resource(const FtSoftwareRendererResourceHandle 
 FtSoftwareRendererResourceHandle *ft_render_manage_software_resource_handle(const FtSpriteDescriptor *descriptor,
                                                                             FtSoftwareRendererResourceHandle *handle);
 
+/** Largeur de l'affichage (pixels). */
 extern int32_t g_graphics_width;
+/** Hauteur de l'affichage (pixels). */
 extern int32_t g_graphics_height;
+/** Bits par pixel de l'affichage. */
 extern int32_t g_graphics_color_depth;
 /** Nombre de tampons arrière demandés à DirectDraw en plein écran (1 à 4). Origine : 0x004BA6E4. */
 extern int32_t g_graphics_back_buffer_count;

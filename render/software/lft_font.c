@@ -1,5 +1,8 @@
-/* Audit 2026-10-17: reconstructed bodies 0x004562B0-0x00456B61 inclusive; 1 physical run(s).
- * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
+/**
+ * @file lft_font.c
+ * @brief Polices LFT : démarrage, enregistrement, chargement, libération, mesure et tracé du
+ * texte (0x004562B0-0x00456B61).
+ */
 #include <string.h>
 
 #include "render/software/lft_font.h"
@@ -48,12 +51,6 @@ static void __cdecl release_lft_fonts(uint32_t value)
 }
 
 /* Origine : 0x004562B0 InitializeLftFontSystem. */
-/*
- * Initializes the LFT font subsystem and clears all 30 font slots.
- *
- * Parameters: none.
- * Returns: 1 on initialization, or 1010 when it was already initialized.
- */
 int32_t ft_render_initialize_lft_font_system(void)
 {
     FtLftFontSlot *slot;
@@ -89,12 +86,6 @@ int32_t ft_render_initialize_lft_font_system(void)
 }
 
 /* Origine : 0x00456340 ShutdownLftFontSystem. */
-/*
- * Releases registered LFT font resources and loaded font slots.
- *
- * Parameters: none.
- * Returns: 1 on shutdown, or 1020 when the subsystem was not initialized.
- */
 int32_t ft_render_shutdown_lft_font_system(void)
 {
     int32_t font_index;
@@ -122,14 +113,6 @@ int32_t ft_render_shutdown_lft_font_system(void)
 
 
 /* Origine : 0x004563A0 RegisterLftFontData. */
-/*
- * Registers a memory-backed LFT font and creates glyph renderer resources.
- *
- * Parameters:
- *   font_data: address of an LFT font buffer.
- *   option: unused option value preserved from the original call shape.
- * Returns: font slot index, or -1 on validation/slot failure.
- */
 int32_t ft_render_register_lft_font_data(const uint8_t *font_data, size_t font_size, int32_t option)
 {
     int slot_index;
@@ -171,7 +154,7 @@ int32_t ft_render_register_lft_font_data(const uint8_t *font_data, size_t font_s
         return -1;
     }
 
-    /* The original saves the scan index only after the free slot is found. */
+    /* L'original ne garde l'indice qu'une fois la place libre trouvée. */
     saved_index = slot_index;
     FT_LFT_SLOT_AT_OFFSET->header_metric = font.header_metric;
     FT_LFT_SLOT_AT_OFFSET->default_glyph_width = font.default_glyph_width;
@@ -208,14 +191,6 @@ int32_t ft_render_register_lft_font_data(const uint8_t *font_data, size_t font_s
 }
 
 /* Origine : 0x00456550 LoadLftFont. */
-/*
- * Loads an LFT font file, registers it, then releases the temporary buffer.
- *
- * Parameters:
- *   file_name: path to the LFT font file.
- *   option: option passed to ft_render_register_lft_font_data.
- * Returns: registered font slot, or -1 when loading fails.
- */
 int32_t ft_render_load_lft_font(const char *file_name, int32_t option)
 {
     uint8_t *font_data;
@@ -235,13 +210,6 @@ int32_t ft_render_load_lft_font(const char *file_name, int32_t option)
 
 
 /* Origine : 0x004565A0 ReleaseLftFont. */
-/*
- * Releases all active glyph renderer resources for one LFT font slot.
- *
- * Parameters:
- *   font_index: index of the font slot to release.
- * Returns: 1.
- */
 int32_t ft_render_release_lft_font(int32_t font_index)
 {
     int32_t glyph_index;
@@ -263,14 +231,6 @@ int32_t ft_render_release_lft_font(int32_t font_index)
 }
 
 /* Origine : 0x00456600 MeasureLftTextWidth. */
-/*
- * Measures the display width of an LFT string for one font slot.
- *
- * Parameters:
- *   text: zero-terminated text.
- *   font_slot: index of the LFT font slot.
- * Returns: measured width, or 2 for a disabled field case.
- */
 
 
 int32_t ft_render_measure_lft_text_width(const char *text, int32_t font_slot)
@@ -325,24 +285,12 @@ int32_t ft_render_measure_lft_text_width(const char *text, int32_t font_slot)
 
 
 /* Origine : 0x00456790 RenderLftText. */
-/*
- * Draws an LFT string through the software renderer and advances per glyph.
- *
- * Parameters:
- *   text: zero-terminated text.
- *   font_slot: index of the LFT font slot.
- *   x: screen x coordinate.
- *   y: screen y coordinate.
- * Returns: 1 on draw, 2 for a disabled field case, or 1040 for an invalid slot.
- */
 int32_t ft_render_lft_text(
     const char *text,
     int32_t font_slot,
     int32_t x,
     int32_t y)
 {
-    /* The saved alignment x and the last space conversion share the +0x14 slot.
-     * A saved member preserves its original store and reloads. */
     union FtLftSavedX {
         int32_t original_x;
         int32_t scaled_width;
@@ -351,8 +299,7 @@ int32_t ft_render_lft_text(
     int32_t glyph_index;
     int32_t glyph_offset;
     int32_t advance;
-    /* Three-word submission buffer fits the original 0x14 frame; only x/y
-     * are written, as in the other renderer caller pause_menu_overlay. */
+    /* Tampon de trois mots ; seuls x et y sont écrits. */
     int32_t position[3];
     char character;
 

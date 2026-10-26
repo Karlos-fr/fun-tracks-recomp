@@ -1,10 +1,6 @@
-/*
- * Recomp : bloc des paramètres du rendu logiciel, 0x00498710-0x0049872F dans l'original.
- *
- * Le jeu passe l'adresse de son premier mot au rastériseur
- * (ft_app_process_software_render_command_stream, vues du menu), qui lit les huit mots à la suite.
- * Le decomp les définit en huit globales dont MSVC 4.2 gardait l'ordre ; un compilateur
- * moderne les sépare (les valeurs nulles vont en .bss) : elles forment donc une structure.
+/**
+ * @file software_render_parameters.h
+ * @brief Paramètres du rendu logiciel (0x00498710-0x0049872F dans l'original).
  */
 #ifndef FT_SOFTWARE_RENDER_PARAMETERS_H
 #define FT_SOFTWARE_RENDER_PARAMETERS_H

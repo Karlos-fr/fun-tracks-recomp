@@ -1,5 +1,8 @@
-/* Audit 2026-10-17: reconstructed bodies 0x0045D910-0x0045E734 inclusive; 1 physical run(s).
- * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
+/**
+ * @file software_sample_rasterization.c
+ * @brief Rastériseur échantillonné : zones de travail, triangles et lignes
+ * (0x0045D910-0x0045E734).
+ */
 /* Canonical software sample rasterization routines.
  * Reconstructed grouping; original object boundary remains unproven.
  * Compiler profile: MSVC 4.2 /O2. */

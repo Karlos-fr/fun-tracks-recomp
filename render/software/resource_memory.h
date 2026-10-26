@@ -1,4 +1,7 @@
-/* Declarations of renderer/resource_memory.c (one original file, see there). */
+/**
+ * @file resource_memory.h
+ * @brief Ressources du rendu (voir resource_memory.c).
+ */
 #ifndef FUNTRACKS_RESOURCE_MEMORY_H
 #define FUNTRACKS_RESOURCE_MEMORY_H
 
@@ -32,23 +35,25 @@ typedef struct FtResourceLookupRecord {
 } FtResourceLookupRecord;
 #pragma pack(pop)
 
+/** Enregistrement de recherche par défaut. */
 extern FtResourceLookupRecord g_render_default_resource_lookup_record;
 
+/** malloc, sauf pour une taille nulle (rend NULL). */
 void *ft_render_allocate_memory_if_nonzero(uint32_t size);
 
+/** Agrandit une table de pointeurs de 1 000 entrées. */
 void ft_render_grow_pointer_table_capacity(FtPointerTableState *table);
 
+/** Prépare l'enregistrement de recherche par défaut. */
 void ft_render_initialize_default_resource_lookup_record(void);
 
+/** free, sauf pour NULL. */
 void ft_render_free_memory_if_nonzero(void *allocation);
 
+/** Réserve les places des ressources intégrées. */
 void ft_render_reserve_builtin_resource_record_slots(void);
 
-/*
- * Parameters: source is a zero-terminated string or NULL; copy_out receives
- * a newly allocated copy, including its terminator, or NULL for null input.
- * Returns: nothing. Allocation failure is not checked in the original.
- */
+/** Recopie une chaîne dans une nouvelle allocation (NULL pour NULL). */
 void ft_render_duplicate_string_allocation(
     const char *source,
     char **copy_out);
@@ -67,6 +72,8 @@ typedef struct FtHashTableState {
     FtHashTableEntry *entries;   /* +0x0C: entry array */
 } FtHashTableState;
 
+/** Prépare une table de hachage de 16 entrées (128
+ *  octets). */
 void ft_render_initialize_state_record_with128_byte_buffer(FtHashTableState *state);
 
 
@@ -114,18 +121,29 @@ void ft_render_allocate_renderer_descriptor_storage(FtRendererResourceDescriptor
  */
 void ft_render_release_renderer_registry_allocation(FtRendererResourceDescriptor *descriptor);
 /* Original data owner remains global_data_links.c. */
+/** Ressource par défaut. */
 extern FtDefaultResourceRecord g_render_default_resource_record;
 /** Table de hachage des noms de ressources (hachage du nom vers indice d'enregistrement). Origine : 0x00520370. */
 extern FtHashTableState g_render_resource_name_hash_table;
 /* Globals defined in resource_record.c. Their original object boundary is unproven. */
 /* Declaration order preserves the descriptor cursor comparisons in MSVC 4.2. */
+/** Descripteur d'image par défaut (« default »). */
 extern FtRendererResourceDescriptor g_render_default_renderer_resource_name_pointer;
+/** Prépare la ressource par défaut et les deux tables de
+ *  recherche. */
 void ft_render_initialize_resource_record_registry(void);
+/** Prépare le descripteur par défaut et la prochaine
+ *  place libre. */
 void ft_render_initialize_default_renderer_resource_descriptor(void);
+/** Recopie les pixels d'un descripteur ligne par ligne. */
 void ft_render_copy_renderer_resource_descriptor_data(const FtRendererResourceDescriptor *source, FtRendererResourceDescriptor *destination);
+/** Recopie un descripteur par indice (le défaut s'il
+ *  manque). */
 void ft_render_copy_renderer_resource_descriptor_by_index(
     FtRendererResourceDescriptor *destination,
     int32_t index);
+/** Range ou retire un descripteur et ses allocations ; rend
+ *  l'indice choisi, ou 0. */
 int32_t ft_render_manage_renderer_resource_descriptor(
     const FtRendererResourceDescriptor *descriptor,
     int32_t index);
@@ -156,21 +174,31 @@ extern FtRendererRegistryBucketNode *g_render_registry_row_buckets[FT_RENDER_REG
 /** Allocation alignée ; l'allocation brute est rangée juste avant le résultat.
  * Recomp (étape 8.3) : cette case a la taille d'un pointeur (4 octets à l'origine). */
 uint8_t *ft_render_allocate_aligned_memory(uint32_t size, uint32_t alignment);
+/** Libère une allocation alignée (base rangée juste avant). */
 void ft_render_free_aligned_memory(uint8_t *allocation);
+/** Insère un bloc entre ses deux voisins. */
 void ft_render_link_renderer_registry_block_between(FtRendererRegistryBlock *previous,
     FtRendererRegistryBlock *block, FtRendererRegistryBlock *next);
+/** Trouve la place d'une suite de lignes, crée son bloc et
+ *  le relie à son seau. */
 void ft_render_ensure_renderer_registry_row_bucket(int32_t row_count, FtRendererRegistryBlock *head);
 /** Crée une page d'images (64 Kio alignés sur 64 Kio) en tête de la liste des pages. */
 void ft_render_create_renderer_registry_block(void);
+/** Cherche un trou de la largeur demandée dans la liste ;
+ *  rend le bloc d'insertion, -1 pour le début, NULL si
+ *  plein. */
 FtRendererRegistryBlock *ft_render_find_renderer_registry_range_insertion(int32_t width,
     FtRendererRegistryBlock *block);
 
+/** Vide le modèle de bloc, la table et la tête de liste du
+ *  registre. */
 void ft_render_initialize_renderer_registry_state(void);
 
 /** ---- Packed-angle sine table. */
 
 extern int32_t g_render_packed_angle_sine_table[4096];
 
+/** Remplit la table de 4 096 sinus des angles compactés. */
 void ft_render_initialize_packed_angle_sine_table(void);
 
 /** ---- Resource index chains. */
@@ -180,6 +208,7 @@ void ft_render_reset_resource_index_chain_cursor(void);
 
 /** ---- Mesh geometry helpers. */
 
+/** 1 quand une conversion de ressources est en attente. */
 extern int32_t g_render_resource_conversion_pending;
 
 /**
@@ -201,13 +230,15 @@ extern FtPointerTableState g_render_empty_pointer_table;
 /** Table de pointeurs remise à vide à l'initialisation ; aucune routine ne la lit. Origine : 0x005203A0. */
 extern FtPointerTableState g_render_unused_pointer_table;
 
+/** 1 tant que la palette réduite reste à préparer. */
 extern int32_t g_render_quantized_palette_initialization_pending;
-extern int32_t g_render_resource_conversion_pending;
 
 
 
 
+/** Prépare toutes les tables d'état du rendu. */
 void __cdecl ft_render_initialize_renderer_state_tables(void);
+/** Prépare la table de hachage de réserve. */
 void ft_render_initialize_spare_hash_table(void);
 
 #endif

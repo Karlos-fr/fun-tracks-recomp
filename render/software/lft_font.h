@@ -1,3 +1,7 @@
+/**
+ * @file lft_font.h
+ * @brief Polices LFT : chargement, mesure et tracé du texte.
+ */
 #ifndef FUNTRACKS_LFT_FONT_H
 #define FUNTRACKS_LFT_FONT_H
 
@@ -6,12 +10,6 @@
 #include "platform/engine/file_utility.h"
 #include "render/software/graphics_dispatch.h"
 #include "game/ui/lft_file.h"
-/*
- * LFT font lifecycle, registration, loading, release, measuring, and text drawing.
- *
- * Probable original compilation unit: 0x004562B0-0x00456B62
- * Compiler profile: MSVC 4.2 /O2
- */
 
 #define FT_LFT_FONT_SLOT_COUNT 30
 #define FT_LFT_FONT_GLYPH_COUNT 224
@@ -46,12 +44,22 @@ typedef char FtLftFontSlotSizeCheck[sizeof(FtLftFontSlot) == FT_LFT_FONT_SLOT_SI
 
 
 
+/** Libère les polices LFT ; rend 1, ou 1020 si rien n'était démarré. */
 int32_t ft_render_shutdown_lft_font_system(void);
+/** Enregistre une police LFT en mémoire et crée les images de ses caractères ;
+ *  rend sa place, ou -1. */
 int32_t ft_render_register_lft_font_data(const uint8_t *font_data, size_t font_size, int32_t option);
+/** Libère les images des caractères d'une police ; rend 1. */
 int32_t ft_render_release_lft_font(int32_t font_index);
+/** Démarre les polices LFT et vide les 30 places ; rend 1, ou 1010 si déjà
+ *  démarré. */
 int32_t ft_render_initialize_lft_font_system(void);
+/** Charge un fichier LFT et l'enregistre ; rend sa place, ou -1. */
 int32_t ft_render_load_lft_font(const char *file_name, int32_t option);
+/** Largeur affichée d'un texte dans une police. */
 int32_t ft_render_measure_lft_text_width(const char *text, int32_t font_slot);
+/** Trace un texte dans une police à (x, y) ; rend 1, 2 pour un champ désactivé, 1040 pour
+ *  une place invalide. */
 int32_t ft_render_lft_text(
     const char *text,
     int32_t font_slot,

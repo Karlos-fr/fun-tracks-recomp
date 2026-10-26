@@ -1,5 +1,7 @@
-/* Audit 2026-10-17: reconstructed bodies 0x00456F90-0x00457546 inclusive; 1 physical run(s).
- * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
+/**
+ * @file software_renderer.c
+ * @brief Rendu logiciel : état, vue, envoi et tracé des ressources (0x00456F90-0x00457546).
+ */
 /*
  * Software renderer callback registration, configuration and submission.
  *
@@ -68,7 +70,6 @@ int32_t ft_render_configure_software_renderer_state(
 /* Origine : 0x00457150 SetSoftwareRendererViewport. */
 int32_t ft_render_set_software_renderer_viewport(int32_t left, int32_t top, int32_t right, int32_t bottom)
 {
-    /* The height identity preserves the original memory-first CMP/JG. */
     if (left < 0 || top < 0 || right <= left || bottom <= top ||
         right > (int32_t)g_software_renderer_width ||
         bottom > ((int32_t)g_software_renderer_height &&
@@ -127,9 +128,6 @@ int32_t ft_render_submit_software_renderer_resource(
 /* Origine : 0x004574A0 RasterizeCurrentSoftwareRendererResource. */
 void ft_render_rasterize_current_software_renderer_resource(void)
 {
-    /* Keep the coordinate pair together: MSVC 4.2 then retains Y in EDX
-     * while masking X. The pair emits no additional stack storage.
-     * Proof: reconstruction/historical/004574A0/summary.json. */
     struct FtSoftwareRendererPosition {
         int32_t x;
         int32_t y;
@@ -193,8 +191,6 @@ void ft_render_rasterize_current_software_renderer_resource(void)
     }
 }
 
-/* Owned storage retained from the integrated routine sources.
- * This functional ownership does not establish the original object boundary. */
 
 /* Origine : 0x005C8080 g_FtRendererMirrorViewportTopFixed8. */
 uint32_t g_render_mirror_viewport_top_fixed8;
@@ -235,15 +231,10 @@ uint32_t g_software_renderer_height;
 /* Origine : 0x005C80A4 g_FtRendererMirrorBuffer. */
 uint8_t *g_render_mirror_buffer;
 
-/* The active color lookup table ends this file's uninitialized block
- * 0x005C807C..0x005C80AB. The game's references to it are why LINK pulled
- * this file fourth from the engine library in the original (right after
- * graphics_dispatch, before file_utility). */
+/* La table de couleurs active termine le bloc non initialisé de ce fichier. */
 /* Origine : 0x005C80A8 g_FtActiveColorLookupTableByOffset5C80A8. */
 uint8_t *g_render_active_color_lookup_table;
-/* Initialized data of this object in original order, 0x004BA6FC-0x004BA78B.
- * The submission scratch and blit parameters lie between this object's
- * initialized words, so they are initialized data too. */
+/* Données initialisées de ce fichier, dans l'ordre de l'original (0x004BA6FC-0x004BA78B). */
 /* Origine : 0x004BA6F0 g_FtSoftwareRendererBuffer. */
 uint8_t *g_software_renderer_buffer = 0;
 

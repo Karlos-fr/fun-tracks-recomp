@@ -1,9 +1,6 @@
-/*
- * Recomp : description d'une image que le jeu donne au rendu logiciel pour en faire une ressource
- * (ft_render_manage_software_resource_handle, puis ft_render_manage_software_renderer_resource_handle).
- *
- * Le moteur recopie les mots 1 à 5 dans sa description de ressource et garde les mots 6 et 7
- * (le point d'origine) dans la poignée rendue.
+/**
+ * @file sprite_descriptor.h
+ * @brief Description d'une image donnée au rendu logiciel pour en faire une ressource.
  */
 #ifndef FT_SPRITE_DESCRIPTOR_H
 #define FT_SPRITE_DESCRIPTOR_H

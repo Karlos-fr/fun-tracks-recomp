@@ -1,17 +1,10 @@
-/*
- * Renderer resources: state tables, lookup rendering, packed-angle matrices
- * and projection, allocation tables, resource records and their payload
- * variants, packed-angle sines, index chains, renderer descriptors, resource
- * file and 3DS loading, hash tables and mesh texture preparation,
- * 0x0045E740..0x00465CA0. MSVC 4.2 /O2 (engine library).
+/**
+ * @file resource_memory.c
+ * @brief Ressources du rendu : tables d'état, matrices et projection à angles compactés, tables
+ * d'allocation, descripteurs d'images, sinus, fichiers de ressources et 3DS, tables de hachage et
+ * textures des maillages (0x0045E740-0x00465CA0), un seul fichier d'origine.
  *
- * One original file. Its routines share compiler literals that only one
- * object can hold (0x0047AEF8 and 0x0047AF04 are read by 0x0045F0D0/0x0045F160
- * and by 0x00463E00/0x00464D30; 0x0047AF10, 0x0047AF14, 0x0047AF24, 0x0047AF38
- * by 0x0045FC20 and by 0x00463E00..0x00465BF0), and this file compiled alone
- * emits the original literal pool 0x0047AEF0..0x0047AFC7 byte for byte, in the
- * same order (see NATURAL_BUILD_PLAN.md). The assembly module at 0x00465CE5
- * ends the object.
+ * Ses routines partagent des constantes que seul un fichier peut tenir (0x0047AEF8, 0x0047AF04...).
  */
 #include "render/software/resource_memory.h"
 #include <math.h>
@@ -123,11 +116,6 @@ void ft_render_reserve_builtin_resource_record_slots(void)
 }
 
 /* Origine : 0x004605B0 DuplicateStringAllocation. */
-/*
- * Parameters: source is a zero-terminated string or NULL; copy_out receives
- * a newly allocated copy, including its terminator, or NULL for null input.
- * Returns: nothing. Allocation failure is not checked in the original.
- */
 void ft_render_duplicate_string_allocation(
     const char *source,
     char **copy_out)
@@ -161,15 +149,11 @@ void ft_render_duplicate_string_allocation(
 int32_t g_render_packed_angle_sine_table[4096];
 
 /* Origine : 0x00460870 InitializePackedAngleSineTable. */
-/* Fill 4096 signed sine samples from the packed-angle phase.
- * Parameters: none. Returns: nothing.
- */
 void ft_render_initialize_packed_angle_sine_table(void)
 {
     int32_t index;
     double angle;
 
-    /* Separate steps keep the 1/4096 and 6.283192 multiplications apart. */
     for (index = 0; index < 4096; ++index) {
         angle = index / 4096.0;
         angle = angle * 6.283192;
@@ -188,10 +172,6 @@ void ft_render_reset_resource_index_chain_cursor(void)
 /* ---- Resource records, renderer descriptors and their registry, 0x00460C80..0x00461B90. */
 
 /* Origine : 0x00460C80 InitializeResourceRecordRegistry. */
-/* Initialize the default record and both resource lookup states.
- * Parameters: none.
- * Returns: nothing.
- */
 void ft_render_initialize_resource_record_registry(void)
 {
     FtDefaultResourceRecord *record = &g_render_default_resource_record;
@@ -219,10 +199,6 @@ void ft_render_initialize_resource_record_registry(void)
 }
 
 /* Origine : 0x00461300 InitializeDefaultRendererResourceDescriptor. */
-/* Initialize the default renderer descriptor and next free slot.
- * Parameters: none.
- * Returns: nothing.
- */
 void ft_render_initialize_default_renderer_resource_descriptor(void)
 {
     g_render_default_renderer_resource_name_pointer.name = "default";
@@ -236,10 +212,6 @@ void ft_render_initialize_default_renderer_resource_descriptor(void)
 }
 
 /* Origine : 0x004613D0 CopyRendererResourceDescriptorData. */
-/* Copy descriptor pixels row by row using each row stride.
- * Parameters: source and destination descriptors.
- * Returns: nothing.
- */
 void ft_render_copy_renderer_resource_descriptor_data(const FtRendererResourceDescriptor *source, FtRendererResourceDescriptor *destination)
 {
     int32_t column;
@@ -445,13 +417,6 @@ void ft_render_link_renderer_registry_block_between(
 }
 
 /* Origine : 0x004617F0 EnsureRendererRegistryRowBucket. */
-/*
- * Find room for a row range, create its registry block, and link the row bucket.
- * Parameters:
- *   row_count: range length and index in the row bucket lookup table.
- *   head: first storage block to scan; a null head triggers block creation.
- * Returns: nothing.
- */
 void ft_render_ensure_renderer_registry_row_bucket(
     int32_t row_count,
     FtRendererRegistryBlock *head)
@@ -541,10 +506,6 @@ uint8_t *ft_render_allocate_aligned_memory(uint32_t size, uint32_t alignment)
 }
 
 /* Origine : 0x004619A0 FindRendererRegistryRangeInsertion. */
-/* Find a gap of the requested width in the ordered block list.
- * Parameters: width, first block.
- * Returns: insertion block, -1 for the leading gap, or null when full.
- */
 FtRendererRegistryBlock *ft_render_find_renderer_registry_range_insertion(
     int32_t width,
     FtRendererRegistryBlock *block)
@@ -700,13 +661,11 @@ int32_t g_render_resource_conversion_pending = 0;
 /* Origine : 0x0051AAE0 g_FtDefaultResourceRecord. */
 FtDefaultResourceRecord g_render_default_resource_record;
 
-/* Default renderer descriptor (index 0); the block keeps the name of its
- * first word. */
+/* Descripteur d'image par défaut (indice 0). */
 /* Origine : 0x0051FB88 g_FtDefaultRendererResourceNamePointer. */
 FtRendererResourceDescriptor g_render_default_renderer_resource_name_pointer;
 
 /* Origine : 0x00461B90 FreeAlignedMemory. */
-/* Free the allocation base stored immediately before the aligned pointer. */
 void ft_render_free_aligned_memory(uint8_t *aligned_allocation)
 {
     ft_render_free_memory_if_nonzero(((void **)aligned_allocation)[-1]);
@@ -715,13 +674,6 @@ void ft_render_free_aligned_memory(uint8_t *aligned_allocation)
 /* ---- Hash tables and keyed record storage, 0x00463860..0x00463BE0. */
 
 /* Origine : 0x00463BE0 InitializeStateRecordWith128ByteBuffer. */
-/*
- * Allocate and clear a 128-byte array for sixteen hash entries.
- *
- * Parameters:
- *   state: receives the entry address, capacity sixteen, mask fifteen and count zero.
- * Returns: nothing.
- */
 void ft_render_initialize_state_record_with128_byte_buffer(FtHashTableState *state)
 {
     int32_t index;

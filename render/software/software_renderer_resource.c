@@ -1,5 +1,7 @@
-/* Audit 2026-10-17: reconstructed bodies 0x0045C920-0x00461BB2 inclusive; 2 physical run(s).
- * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
+/**
+ * @file software_renderer_resource.c
+ * @brief Poignées des images du rendu logiciel (0x0045C920-0x00461BB2).
+ */
 #include "render/software/software_renderer_resource.h"
 #include "render/software/resource_memory.h"
 #include "game/data/absolute_symbols.h"
@@ -76,8 +78,6 @@ FtSoftwareRendererResourceHandle *ft_render_manage_software_renderer_resource_ha
     return handle;
 }
 
-/* Owned storage retained from the integrated routine sources.
- * This functional ownership does not establish the original object boundary. */
 /* Origine : 0x0051A9D8 g_FtRendererScratchBufferByOffset51A9D8. */
 uint8_t *g_render_lookup_upper_edge;
 

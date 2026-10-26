@@ -1,3 +1,7 @@
+/**
+ * @file software_sample_rasterization.h
+ * @brief Rastériseur échantillonné et ses noyaux assembleur.
+ */
 #ifndef FUNTRACKS_SOFTWARE_SAMPLE_RASTERIZATION_H
 #define FUNTRACKS_SOFTWARE_SAMPLE_RASTERIZATION_H
 
@@ -6,7 +10,7 @@
 #include "render/software/renderer.h"
 #include "render/software/resource_memory.h"
 
-/* FtRasterSampleTriangle : renderer/renderer.h. */
+/* FtRasterSampleTriangle : render/software/renderer.h. */
 
 /** Une ligne d'une arête : valeurs d'échantillonnage et abscisse à cette ligne (12 octets). */
 typedef struct FtRasterSampleEdgeEntry {
@@ -28,37 +32,41 @@ static __inline FtRasterSampleEdgeEntry *ft_raster_edge_entry(uint8_t *buffer, i
     return ((FtRasterSampleEdgeBuffer *)buffer)->rows + row;
 }
 
+/** Prépare les zones d'arêtes du rastériseur échantillonné. */
 void ft_render_initialize_sample_edge_buffers(void);
+/** Noyau assembleur (arguments dans les registres) : réglage de l'échantillonnage. */
 void ft_raster_configure_sampling_kernel(void);
 
-/* Register-ABI kernels: EDI destination, ESI pixel count, ECX accumulator,
- * EBX source coordinate (and EAX blend edge state for the blended span). */
+/* Noyaux à registres : EDI destination, ESI nombre de pixels, ECX accumulateur, EBX coordonnée
+ * source (et EAX état de l'arête pour le mélange). */
+/** Noyau assembleur (arguments dans les registres) : ligne échantillonnée mélangée. */
 extern void ft_raster_draw_blended_sample_span_kernel(
     uint8_t *destination,
     int32_t pixel_count,
     uint32_t sampling_accumulator,
     uint32_t source_coordinate,
     const FtRasterSampleEdgeEntry *blend_edge_state);
+/** Noyau assembleur (arguments dans les registres) : ligne échantillonnée. */
 extern void ft_raster_draw_sample_span_kernel(
     uint8_t *destination,
     int32_t pixel_count,
     uint32_t sampling_accumulator,
     uint32_t source_coordinate);
-extern void ft_raster_configure_lookup_sampling_kernel(void);
 
-/*
- * Raster edge kernels generated into the fixed renderer code arena at
- * runtime. Their complete callsites prove the same register ABI: EBX is an
- * output buffer and ESI is the eight-DWORD edge state beginning at
- * 0x0051AA28. No calculation is performed in assembly here.
- */
+/* Noyaux d'arête : EBX tampon de sortie, ESI état de l'arête (huit mots à partir de 0x0051AA28). */
+/** Noyau assembleur (arguments dans les registres) : début d'un triangle échantillonné. */
 extern void ft_raster_begin_sample_triangle_kernel(void);
+/** Noyau assembleur (arguments dans les registres) : parcours d'une arête échantillonnée. */
 extern void ft_raster_walk_sampled_edge_kernel(void);
+/** Noyau assembleur (arguments dans les registres) : parcours d'une arête mélangée. */
 extern void ft_raster_walk_blend_edge_kernel(void);
+/** Noyau assembleur (arguments dans les registres) : parcours d'une arête échantillonnée découpée. */
 extern void ft_raster_walk_clipped_sampled_edge_kernel(void);
+/** Noyau assembleur (arguments dans les registres) : parcours d'une arête mélangée découpée. */
 extern void ft_raster_walk_clipped_blend_edge_kernel(void);
 
 
+/** 1 une fois les zones d'arêtes allouées. */
 extern int32_t g_render_sample_edges_allocated;
 
 

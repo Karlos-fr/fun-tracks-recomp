@@ -1,3 +1,7 @@
+/**
+ * @file software_rasterizer_sample_triangle.c
+ * @brief Triangle échantillonné du rastériseur.
+ */
 #include "game/data/absolute_symbols.h"
 #include "render/software/software_sample_rasterization.h"
 #include "render/software/renderer.h"
@@ -23,8 +27,8 @@ extern void ft_raster_walk_blend_edge_kernel(void);
 #define FT_V2_B g_raster_sample_vertex2_b
 #define FT_SAMPLE_DELTA_A g_raster_sample_delta_a
 #define FT_SAMPLE_DELTA_B g_raster_sample_delta_b
-/* These eight words are consumed by the runtime ASM kernels.
- * Volatile preserves every store across their register-ABI calls. */
+/* Ces huit mots sont lus par les noyaux assembleur ; volatile garde chaque
+ * écriture autour de leurs appels. */
 #define FT_EDGE_X0 (*(volatile int32_t *)&g_render_raster_sample_edge_x0)
 #define FT_EDGE_Y0 (*(volatile int32_t *)&g_render_raster_sample_edge_x0[1])
 #define FT_EDGE_X1 (*(volatile int32_t *)&g_render_raster_sample_edge_x0[2])
@@ -48,12 +52,7 @@ extern void ft_raster_walk_blend_edge_kernel(void);
 #define FT_FRAMEBUFFER g_render_mirror_buffer
 
 
-/*
- * The three targets below are raster edge kernels generated into the fixed
- * renderer code arena at runtime.  Their complete callsites prove the same
- * register ABI: EBX is an output buffer and ESI is the eight-DWORD edge state
- * beginning at 0x0051AA28.  No calculation is performed in assembly here.
- */
+/* Noyaux d'arête : EBX tampon de sortie, ESI état de l'arête (huit mots à partir de 0x0051AA28). */
 
 
 
@@ -75,26 +74,12 @@ extern void ft_raster_walk_blend_edge_kernel(void);
 
 
 
-/*
- * Sorts the three vertices, prepares the three sample edges and draws spans.
- * Parameters: triangle, three screen vertices and their sampling values.
- * Returns: nothing; clipped triangles use the separate clipping routine.
- */
 
 
 
-/*
- * Runtime kernels generated into the original renderer code arena. Public
- * kernels keep their original byte bodies; direct calls to private helpers are
- * symbolic so the linker can relocate them safely.
- */
-/* The standalone build links these routines from the original `code`
- * section, rebuilt as relocatable MASM in the game raster code section module
- * (same names); these byte copies keep absolute original addresses. */
 
 
-/* Sample edge block read by the edge kernels through one pointer:
- * x0, y0, x1, y1, a0, b0, a1, b1. It keeps the name of its first word. */
+/* Bloc d'arête lu par les noyaux par un seul pointeur : x0, y0, x1, y1, a0, b0, a1, b1. */
 /* Origine : 0x0051AA28 g_FtRasterSampleEdgeX0. */
 int32_t g_render_raster_sample_edge_x0[8];
 /* Origine : 0x0051AA48 g_FtRasterSampleTriangleSource. */
