@@ -23,7 +23,7 @@ Deux façons de poser ces crochets, pour une même trace :
 
 ## Scénario
 
-Une commande par ligne, repérée par son tick. Scénarios : `single_race` (menus par défaut, course, accélération), `menus_tour` (meilleurs temps, mode poursuite, autre voiture, autre circuit, début de course ; aucun réglage modifié).
+Une commande par ligne, repérée par son tick. Scénarios : `single_race` (menus par défaut, course, accélération), `menus_tour` (meilleurs temps, mode poursuite, autre voiture, autre circuit, début de course ; aucun réglage modifié), `menus_input` (saisie du nom du joueur 1, valeur d’une option, touches affectées dont une déjà prise ; référence faite avec le code de la fin de l’étape 8.2).
 
 Format :
 
