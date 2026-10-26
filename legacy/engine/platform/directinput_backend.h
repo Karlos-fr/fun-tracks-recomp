@@ -13,25 +13,23 @@
 #endif
 #endif
 
-/** Rappel facultatif appelé à chaque touche (pressée, code) ; remis à zéro, jamais posé par le jeu. Origine : 0x0050DE14. */
-extern FtCodePtr32 g_keyboard_event_hook;
+/** Rappel facultatif appelé à chaque touche (pressée, code). */
+typedef void (*FtKeyboardEventHook)(uint32_t pressed, uint32_t key_code);
+/** Rappel des touches ; remis à zéro, jamais posé par le jeu. Origine : 0x0050DE14. */
+extern FtKeyboardEventHook g_keyboard_event_hook;
 /** Délai avant la première répétition d'une touche tenue (ms). Origine : 0x0050DF64. */
 extern uint32_t g_keyboard_repeat_delay_ms;
 /** Intervalle entre deux répétitions d'une touche tenue (ms). Origine : 0x0050E274. */
 extern uint32_t g_keyboard_repeat_interval_ms;
 
 int ft_platform_reset_direct_input_state(void);
-long ft_platform_initialize_direct_input(unsigned long repeat_delay, unsigned long repeat_interval);
-long ft_platform_release_direct_input(void);
-long ft_platform_shutdown_direct_input(void);
-long ft_platform_reinitialize_direct_input(void);
+int32_t ft_platform_initialize_direct_input(uint32_t repeat_delay, uint32_t repeat_interval);
+int32_t ft_platform_release_direct_input(void);
 void ft_platform_poll_direct_input_events(void);
-unsigned long ft_platform_get_keyboard_key_state(unsigned char key_code);
-long ft_platform_clear_input_state_byte_by_index(unsigned char state_index);
-long ft_platform_clear_input_repeat_state_byte_by_index(unsigned char state_index);
-void ft_platform_dispatch_keyboard_event_hook(unsigned long pressed, unsigned long key_code);
-void ft_platform_append_keyboard_text_code(unsigned long unused, unsigned long key_code);
-char *ft_platform_find_and_consume_keyboard_cheat_code(char *cheat_code);
+uint32_t ft_platform_get_keyboard_key_state(unsigned char key_code);
+void ft_platform_dispatch_keyboard_event_hook(uint32_t pressed, uint32_t key_code);
+void ft_platform_append_keyboard_text_code(uint32_t unused, uint32_t key_code);
+char *ft_platform_find_and_consume_keyboard_cheat_code(const char *cheat_code);
 
 
 extern unsigned char g_direct_input_state_bytes[256];

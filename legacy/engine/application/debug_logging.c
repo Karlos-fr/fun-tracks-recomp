@@ -10,9 +10,6 @@ typedef struct FtDebugLogSwitches {
 } FtDebugLogSwitches;
 #endif
 
-/** Chaîne de version en tête des données du module d'origine ; aucune routine ne la lit. */
-/* Origine : 0x004BAB78 g_FtString004BAB78. */
-char g_diag_debug_log_version_string[] = "1.00.0";
 /* Origine : 0x004BAB80 g_FtDefaultDebugLogFileName. */
 char g_diag_default_debug_log_file_name[256] = "Default.fil";
 

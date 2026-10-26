@@ -5,7 +5,7 @@
 #include "reconstruction/global_data_links.h"
 /* Recomp (étape 3) : les quatre réglages du mode (0x004BA6D8-0x004BA6E7) sont écrits par leur nom,
  * et non plus à travers une structure posée sur g_graphics_width. */
-extern long g_graphics_mode_selection;
+extern int32_t g_graphics_mode_selection;
 extern int32_t g_graphics_back_buffer_count;
 extern int32_t g_graphics_color_depth;
 extern int32_t g_graphics_height;
@@ -89,7 +89,7 @@ int32_t __cdecl ft_gfx_configure_race_graphics_mode(void)
                 (value * 0.02) * 0.5,0));
         }
     }
-    ft_render_configure_software_render_target((uint32_t)(*(uint8_t * *)&g_frame_buffer),g_frame_width,g_frame_width,(*(int32_t *)&g_frame_height),8);
+    ft_render_configure_software_render_target(g_frame_buffer,g_frame_width,g_frame_width,(*(int32_t *)&g_frame_height),8);
     for (i = 0; (*(int32_t *)&g_frame_width) * (*(int32_t *)&g_frame_height) > i; ++i) {
         (*(uint8_t * *)&g_frame_buffer)[i] = 0;
     }

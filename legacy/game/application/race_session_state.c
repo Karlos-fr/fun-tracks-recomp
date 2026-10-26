@@ -18,13 +18,13 @@
  */
 void ft_app_initialize_race_session_state(void)
 {
-    long zero;
-    long missing_value;
-    long active_car_count;
-    long race_mode;
+    int32_t zero;
+    int32_t missing_value;
+    int32_t active_car_count;
+    int32_t race_mode;
     unsigned char *allocation;
-    long *limit_cursor;
-    long *clear_cursor;
+    int32_t *limit_cursor;
+    int32_t *clear_cursor;
 
     missing_value = -1;
     g_race_result_row_count = 0;
@@ -34,7 +34,7 @@ void ft_app_initialize_race_session_state(void)
     g_dynamic_world_object_distance_gate_value = -1.0;
 
     /* This cursor view keeps the track read after both range stores in MSVC 4.2. */
-    clear_cursor = (long *)&g_race_finish_banner_timers[0];
+    clear_cursor = (int32_t *)&g_race_finish_banner_timers[0];
     clear_cursor[0] = missing_value;
     clear_cursor[1] = missing_value;
 
@@ -76,7 +76,7 @@ void ft_app_initialize_race_session_state(void)
     if (g_race_game_mode == 0 &&
         g_settings_race.track_index == 0 &&
         g_sim_active_car_count > 0) {
-        clear_cursor = (long *)&g_race_track_scores[0];
+        clear_cursor = (int32_t *)&g_race_track_scores[0];
         /* A word-count loop emits REP STOSD without byte-count shifts. */
         for (active_car_count = g_sim_active_car_count;
              active_car_count > 0;
@@ -85,10 +85,10 @@ void ft_app_initialize_race_session_state(void)
         }
     }
 
-    memset(g_participant_quit_handled, 0, 8u * sizeof(long));
+    memset(g_participant_quit_handled, 0, 8u * sizeof(int32_t));
 
-    clear_cursor = ((long *)g_race_is_best_time_recorded);
-    memset(clear_cursor, 0, 8u * sizeof(long));
+    clear_cursor = ((int32_t *)g_race_is_best_time_recorded);
+    memset(clear_cursor, 0, 8u * sizeof(int32_t));
 
     zero = 0;
     active_car_count = g_sim_active_car_count;
@@ -102,10 +102,9 @@ void ft_app_initialize_race_session_state(void)
         allocation = (unsigned char *)ft_platform_allocate_from_memory_arena(
             g_race_memory_arena,
             302400u);
-        /* Preserve the 32-bit address view of the existing buffer global. */
-        g_ghost_frame_buffer = (FtAddress32)allocation;
+        g_ghost_frame_buffer = allocation;
         g_game_arena_allocated_byte_count += 302400u;
-        if (g_ghost_frame_buffer == (FtAddress32)zero) {
+        if (g_ghost_frame_buffer == 0) {
             ft_app_fatal_out_of_memory();
         }
     }
@@ -118,19 +117,19 @@ void ft_app_initialize_race_session_state(void)
         g_race_result_reveal_row = g_sim_active_car_count - 1;
     }
 
-    limit_cursor = (long *)(void *)g_race_hud_slot_timers;
+    limit_cursor = (int32_t *)(void *)g_race_hud_slot_timers;
     do {
         limit_cursor[0] = 100;
         ++limit_cursor;
         limit_cursor[9] = 100;
-    } while (limit_cursor < ((long *)(void *)(g_race_hud_slot_timers + 40)));
+    } while (limit_cursor < ((int32_t *)(void *)(g_race_hud_slot_timers + 40)));
 
     /* Form the field addresses before converting them to pointers: MSVC 4.2
      * then reloads the participant base for the second record, as in the ASM. */
-    if (*(long *)(g_race_participant_base + 8) == 1 ||
-        *(long *)(g_race_participant_base + 8) == 3) {
-        if (*(long *)(g_race_participant_base + 84) == 1 ||
-            *(long *)(g_race_participant_base + 84) == 3) {
+    if (*(int32_t *)(((uint8_t *)g_race_participant_base) + 8) == 1 ||
+        *(int32_t *)(((uint8_t *)g_race_participant_base) + 8) == 3) {
+        if (*(int32_t *)(((uint8_t *)g_race_participant_base) + 84) == 1 ||
+            *(int32_t *)(((uint8_t *)g_race_participant_base) + 84) == 3) {
             g_joystick_devices.joysticks[0].is_enabled = 1;
             g_joystick_devices.joysticks[1].is_enabled = 1;
             return;
@@ -153,7 +152,7 @@ void ft_app_rebuild_special_level_mesh_records(void)
     for (record_index = 0; record_index < placements->count; ++record_index) {
         /* Genre 250 : maillage spécial du niveau, reconstruit à chaque course. */
         if (placements->records[record_index].kind == 250) {
-            level_mesh_data = FT_LEVEL_MESH_DATA;
+            level_mesh_data = (uint32_t *)FT_LEVEL_MESH_DATA;
             ft_app_build_nested_allocation_record_from_level_mesh(
                 &level_mesh_data[placements->records[record_index].mesh_index],
                 0);
@@ -173,13 +172,13 @@ void ft_app_initialize_800x405_byte_band_lookup(void)
     int32_t index;
     uint8_t *lookup;
 
-    FT_BYTE_BAND_LOOKUP_BASE = (FtAddress32)ft_platform_allocate_from_memory_arena(
+    FT_BYTE_BAND_LOOKUP_BASE = (uint8_t *)ft_platform_allocate_from_memory_arena(
         FT_BYTE_BAND_LOOKUP_ARENA_INDEX,
         0x4F1A0u);
 
     index = 0;
     do {
-        lookup = (uint8_t *)(uintptr_t)FT_BYTE_BAND_LOOKUP_BASE;
+        lookup = FT_BYTE_BAND_LOOKUP_BASE;
         lookup[index] = 20;
         ++index;
     } while (index < 0x4F1A0);

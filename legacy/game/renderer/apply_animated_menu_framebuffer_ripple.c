@@ -9,6 +9,7 @@
 
 #include <stdlib.h>
 #include "renderer/apply_animated_menu_framebuffer_ripple.h"
+#include "renderer/configure_current_display_mode.h"
 #include "renderer/update_frontend_sequence_frame.h"
 #include "renderer/store_timed_text_message.h"
 #include <string.h>
@@ -24,11 +25,10 @@
  * The names are the evidence aliases of the display mode, the display
  * dimension table, the framebuffer and the colour lookup (see the unit
  * manifest targets). */
-extern long ft_gfx_process_sound_queue_if_enabled(void);
 extern uint32_t g_gfx_display_mode_index;
-extern FtAddress32 g_gfx_software_framebuffer;
-extern FtAddress32 g_gfx_byte_band_lookup_base;
-extern FtAddress32 g_gfx_active_level_shadow_data;
+extern uint8_t *g_gfx_software_framebuffer;
+extern uint8_t *g_gfx_byte_band_lookup_base;
+extern uint8_t *g_gfx_active_level_shadow_data;
 
 /* Origine : 0x00404360 DrawTimedTextMessages. */
 /*
@@ -39,7 +39,7 @@ void ft_gfx_draw_timed_text_messages(void)
 {
     /* This declaration order preserves MSVC 4.2's ESI/EDI/EBX allocation. */
     double *countdown;
-    long y;
+    int32_t y;
     char *text;
 
     text = FT_TIMED_TEXT_BUFFERS;
@@ -64,28 +64,28 @@ void ft_gfx_draw_timed_text_messages(void)
  * radius: effect radius before display-width scaling. Returns nothing. */
 void ft_gfx_apply_animated_menu_framebuffer_ripple(double radius)
 {
-    long row;
-    long height;
-    long width;
+    int32_t row;
+    int32_t height;
+    int32_t width;
     /* Keep the converted center: MSVC 4.2 must load it before adding radius. */
     double half_height;
-    long span;
-    long half_width;
-    long mode;
-    long scale;
+    int32_t span;
+    int32_t half_width;
+    int32_t mode;
+    int32_t scale;
     double end_row;
 
     ft_gfx_process_sound_queue_if_enabled();
-    mode = (*(long *)&g_gfx_display_mode_index);
-    width = ((long (*)[2])g_display_dimensions)[mode][0];
+    mode = (*(int32_t *)&g_gfx_display_mode_index);
+    width = ((int32_t (*)[2])g_display_dimensions)[mode][0];
     scale = width / 320;
     radius = ((double)scale * radius) * 4.0;
-    row = (long)((double)scale * -100.0);
+    row = (int32_t)((double)scale * -100.0);
     end_row = (double)scale * 300.0;
 
     while ((double)row < end_row) {
-        mode = (*(long *)&g_gfx_display_mode_index);
-        height = ((long (*)[2])g_display_dimensions)[mode][1];
+        mode = (*(int32_t *)&g_gfx_display_mode_index);
+        height = ((int32_t (*)[2])g_display_dimensions)[mode][1];
         half_height = (double)(height / 2);
         if ((double)row > (double)half_height - radius &&
             (double)row < (double)half_height + radius) {
@@ -94,9 +94,9 @@ void ft_gfx_apply_animated_menu_framebuffer_ripple(double radius)
                 double span_width;
                 angle = asin(((((double)row - ((double)half_height - radius)) /
                               (radius * 2.0)) - 0.5) * 2.0);
-                span_width = (double)((long (*)[2])g_display_dimensions)[mode][0];
+                span_width = (double)((int32_t (*)[2])g_display_dimensions)[mode][0];
                 angle = cos(angle);
-                span = (long)((span_width * angle / (double)height) *
+                span = (int32_t)((span_width * angle / (double)height) *
                               radius * 0.75);
             }
         } else {
@@ -104,28 +104,29 @@ void ft_gfx_apply_animated_menu_framebuffer_ripple(double radius)
         }
         if (span < 0) span = 0;
 
-        width = ((long (*)[2])g_display_dimensions)[mode][0];
+        width = ((int32_t (*)[2])g_display_dimensions)[mode][0];
         half_width = width / 2;
         if (span <= half_width + 4 && row >= 0 && row < height) {
             height = 0;
             if (width > 0) {
                 width = span * 800;
                 do {
-                    long iter_width = ((long (*)[2])g_display_dimensions)[(*(long *)&g_gfx_display_mode_index)][0];
+                    int32_t iter_width = ((int32_t (*)[2])g_display_dimensions)[(*(int32_t *)&g_gfx_display_mode_index)][0];
                     unsigned char pixel;
                     unsigned char *destination;
-                    long lookup_index;
+                    const uint8_t *band_row;
+                    int32_t lookup_index;
 
                     destination = (*(unsigned char * *)&g_gfx_software_framebuffer) + iter_width * row + height;
-                    lookup_index = (*(long *)&g_gfx_byte_band_lookup_base) - iter_width / 2 + height;
+                    band_row = g_gfx_byte_band_lookup_base - iter_width / 2 + height;
                     pixel = *destination;
-                    lookup_index = ((unsigned char *)(unsigned long)lookup_index)[width + 0x190];
+                    lookup_index = band_row[width + 0x190];
                     ++height;
                     /* Indice de la table de combinaison : [bande * 256 + pixel courant]. */
                     lookup_index <<= 8;
                     lookup_index += pixel;
                     *destination = (*(unsigned char * *)&g_gfx_active_level_shadow_data)[lookup_index];
-                } while (height < ((long (*)[2])g_display_dimensions)[(*(long *)&g_gfx_display_mode_index)][0]);
+                } while (height < ((int32_t (*)[2])g_display_dimensions)[(*(int32_t *)&g_gfx_display_mode_index)][0]);
             }
         }
         ++row;

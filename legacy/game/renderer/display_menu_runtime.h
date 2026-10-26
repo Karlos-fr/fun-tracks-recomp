@@ -1,6 +1,28 @@
 #ifndef FUNTRACKS_DISPLAY_MENU_RUNTIME_H
 #define FUNTRACKS_DISPLAY_MENU_RUNTIME_H
+#include "renderer/display_modes.h"
+#include "application/menu_object_records.h"
 #include "base_types.h"
+#include "renderer/store_timed_text_message.h"
+#include "renderer/initialize_menu_resources_and_state.h"
+#include "renderer/apply_animated_menu_framebuffer_ripple.h"
+#include "renderer/world_scene.h"
+#include "renderer/cdp_decoder.h"
+#include "application/multiplayer_sync.h"
+#include "application/menu_canada_resources.h"
+#include "renderer/update_frontend_sequence_frame.h"
+#include "audio/sound_resource_bank.h"
+#include "platform/reset_menu_input_and_selection_state.h"
+#include "application/script_player_runtime.h"
+#include "platform/set_input_counter_and_rate_a_on_code6.h"
+#include "renderer/configure_current_display_mode.h"
+#include "platform/directinput_backend.h"
+#include "application/race_session.h"
+#include "audio/sound_runtime.h"
+#include "audio/cd_audio.h"
+#include "runtime/file_utility.h"
+#include "renderer/lft_font.h"
+#include "renderer/graphics_dispatch.h"
 #include "renderer/sprite_descriptor.h"
 #include "application/menu_pages.h"
 #include "application/menu_network_session.h"
@@ -9,10 +31,6 @@
 #include "audio/audio.h"
 #include "application/record_bank_initialization.h"
 #include "renderer/menu_frontend_state.h"
-typedef struct FtDisplayMenuRuntimeDimensions {
-    long width;
-    long height;
-} FtDisplayMenuRuntimeDimensions;
 
 /** Vue partielle de l'état du rendu 3D des menus (g_game_main_render_state_address) : seuls
  *  les champs écrits par les menus sont nommés, le reste est l'état du rendu non décrit ici. */
@@ -21,15 +39,15 @@ typedef struct FtDisplayMenuRenderStatePartial {
     unsigned char other_state_a[0x18];     /**< +0x18, non lu par les menus. */
     double projection_scale_30;            /**< +0x30, 1.0 aux menus. */
     unsigned char other_state_b[0x64];     /**< +0x38, non lu par les menus. */
-    long viewport_center_x_9c;             /**< +0x9C, demi-largeur de l'affichage. */
-    long viewport_center_y_a0;             /**< +0xA0. */
-    unsigned long other_state_c;           /**< +0xA4, non lu par les menus. */
+    int32_t viewport_center_x_9c;             /**< +0x9C, demi-largeur de l'affichage. */
+    int32_t viewport_center_y_a0;             /**< +0xA0. */
+    uint32_t other_state_c;           /**< +0xA4, non lu par les menus. */
 } FtDisplayMenuRenderStatePartial;
 
 
 typedef struct FtLongPairPartial {
-    long low;
-    long high;
+    int32_t low;
+    int32_t high;
 } FtLongPairPartial;
 
 #define FT_MENU_FRAMEBUFFER_BYTE_COUNT 64000u
@@ -49,279 +67,149 @@ typedef struct FtLongPairPartial {
 /* Front-end sequence state and dependencies. */
 extern double g_menu_start_race_fade_time;
 extern double g_menu_frame_time_step;
-extern FtAddress32 g_menu_white_palette;
-extern FtAddress32 g_menu_last_voice;
-extern long g_menu_network_ready_state;
-extern FtAddress32 g_menu_snapshot_page;
+extern uint8_t *g_menu_white_palette;
+extern FtAudioVoice *g_menu_last_voice;
+extern int32_t g_menu_network_ready_state;
 #include "platform/joystick_devices.h"
-extern long g_menu_is_ambient_sound_pending;
-extern long g_menu_is_first_frontend_entry;
+extern int32_t g_menu_is_ambient_sound_pending;
+extern int32_t g_menu_is_first_frontend_entry;
 extern double g_menu_intro_frame_time;
-extern long g_menu_page_entry_frame_count;
-extern long g_menu_intro_frame_index;
-extern long g_menu_needs_redraw;
-extern long g_menu_local_ready_state;
+extern int32_t g_menu_page_entry_frame_count;
+extern int32_t g_menu_intro_frame_index;
+extern int32_t g_menu_needs_redraw;
+extern int32_t g_menu_local_ready_state;
 extern double g_menu_credits_time;
-extern long g_menu_frontend_result;
+extern int32_t g_menu_frontend_result;
 extern double g_menu_ripple_in_time;
-extern FtAddress32 g_menu_palette;
-extern long g_menu_sound_output_level;
+extern uint8_t *g_menu_palette;
+extern int32_t g_menu_sound_output_level;
 extern FtCdpDecoder g_menu_intro_decoder;
-extern long g_menu_sound_available;
-extern FtAddress32 g_menu_car_mesh_file;
-extern FtAddress32 g_menu_script_file;
-extern long g_menu_car_carousel_direction;
-extern long g_menu_skip_frontend_update;
-extern FtAddress32 g_menu_car_placement_file;
-extern long g_menu_cd_check_timer;
-extern long g_menu_language_index;
-extern long g_menu_pending_network_role_selection;
-extern FtAddress32 g_menu_blend_palette;
-extern long g_menu_selector_spin_time;
-extern long g_menu_is_track_picture_refresh_requested;
-extern FtAddress32 g_menu_track_sprites;
-extern FtAddress32 g_menu_credits_first_sprite;
-extern long g_menu_is_settings_saved;
-extern FtAddress32 g_gfx_software_framebuffer;
-extern FtAddress32 g_menu_credits_second_sprite;
-extern long g_menu_car_picture_sprite;
-extern FtAddress32 g_menu_car_pictures;
+extern int32_t g_menu_sound_available;
+extern uint8_t *g_menu_car_mesh_file;
+extern uint8_t *g_menu_script_file;
+extern int32_t g_menu_car_carousel_direction;
+extern int32_t g_menu_skip_frontend_update;
+extern uint8_t *g_menu_car_placement_file;
+extern int32_t g_menu_cd_check_timer;
+extern int32_t g_menu_language_index;
+extern int32_t g_menu_pending_network_role_selection;
+extern uint8_t *g_menu_blend_palette;
+extern int32_t g_menu_selector_spin_time;
+extern int32_t g_menu_is_track_picture_refresh_requested;
+extern uint8_t *g_menu_track_sprites;
+extern FtSoftwareRendererResourceHandle *g_menu_credits_first_sprite;
+extern int32_t g_menu_is_settings_saved;
+extern uint8_t *g_gfx_software_framebuffer;
+extern FtSoftwareRendererResourceHandle *g_menu_credits_second_sprite;
+extern FtSoftwareRendererResourceHandle *g_menu_car_picture_sprite;
+extern uint8_t *g_menu_car_pictures;
 extern double g_menu_voice_timer;
 extern int32_t g_gfx_is_sound_queue_enabled;
-extern long g_menu_frame_tick;
-extern long g_menu_car_spin_time;
-extern FtAddress32 g_menu_intro_videos[6];
-extern long g_menu_voice_first_handle;
-extern long g_menu_voice_second_handle;
-extern FtAddress32 g_menu_back_buffer;
-extern long g_menu_applied_cd_volume;
+extern int32_t g_menu_frame_tick;
+extern int32_t g_menu_car_spin_time;
+extern uint8_t *g_menu_intro_videos[6];
+extern int32_t g_menu_voice_first_handle;
+extern int32_t g_menu_voice_second_handle;
+extern uint8_t *g_menu_back_buffer;
+extern int32_t g_menu_applied_cd_volume;
 extern double g_menu_quit_fade_time;
-extern FtAddress32 g_game_active_palette_buffer_address;
+extern uint8_t *g_game_active_palette_buffer_address;
 extern double g_frame_delta_time;
-extern long g_menu_is_loaded;
-extern long g_menu_is_track_picture_dirty;
-extern FtAddress32 g_menu_title_sprite;
-extern long g_menu_track_picture_sprite;
-extern FtAddress32 g_menu_car_select_pictures;
-extern long g_menu_is_key_conflict_shown;
-extern FtAddress32 g_input_state_byte_table_base;
-extern int ft_render_restore_graphics_surfaces(void);
-extern double ft_gfx_update_and_read_clamped_application_time_delta(void);
-extern void ft_platform_poll_direct_input_events(void);
-extern void ft_gfx_no_op_after_direct_input_poll(void);
-extern void ft_gfx_apply_animated_menu_framebuffer_ripple(double position);
-extern void ft_sys_reset_menu_input_and_selection_state(void);
-extern void ft_app_initialize_menu_canada_scene_resources(void);
-extern void ft_app_process_multiplayer_sync_stage2(void *state, void *file_buffer);
-extern long ft_gfx_process_sound_queue_if_enabled(void);
-extern int ft_gfx_decode_next_cdp_frame(void *decoder);
-extern int ft_gfx_initialize_cdp_decoder_from_file_data(void *decoder);
-extern void ft_gfx_upload_cdp_palette(void *decoder);
-extern void ft_app_set_menu_input_lock_time(long value);
-extern long ft_render_upload_graphics_palette(unsigned long palette_data);
-extern FtAddress32 ft_audio_resolve_sound_voice_handle(FtAddress32 handle);
-extern void ft_audio_clear_sound_output_buffer_forwarder(void);
-extern void ft_audio_release_sound_resource_allocation_by_index(long group, long index, long type);
-extern void ft_file_write_exact_file_contents(const char *name, const void *bytes, unsigned long length);
-extern void ft_gfx_blend_rgb_palette_bytes(FtAddress32 source_a, FtAddress32 source_b, FtAddress32 destination, long blend);
-extern long ft_audio_set_cd_audio_output_for_level(long level);
-extern long ft_audio_is_cd_audio_playing(void);
-extern long ft_audio_update_cd_audio_status(void);
-extern long ft_audio_read_cd_audio_disc_track_information(void);
-extern long ft_audio_play_cd_audio_track(long track_number);
-extern long ft_audio_set_sound_output_level(long level);
-extern long ft_gfx_start_non_positional_sound(
-    unsigned long block_index,
-    unsigned long resource_index,
-    unsigned long volume,
-    unsigned long playback_rate_hz);
-extern long ft_app_advance_script_player_frame(void);
-extern void ft_sys_set_input_counter_and_rate_a_on_code6(long unused, unsigned char code);
-extern void ft_gfx_draw_timed_text_messages(void);
-extern long ft_gfx_present_software_framebuffer(void);
+extern int32_t g_menu_is_loaded;
+extern int32_t g_menu_is_track_picture_dirty;
+extern FtSoftwareRendererResourceHandle *g_menu_title_sprite;
+extern FtSoftwareRendererResourceHandle *g_menu_track_picture_sprite;
+extern uint8_t *g_menu_car_select_pictures;
+extern int32_t g_menu_is_key_conflict_shown;
 
 #include "reconstruction/absolute_symbols.h"
 
 /* Menu scene, display, sound and shutdown state. */
-extern FtDisplayMenuRuntimeDimensions g_display_dimensions[3];
-extern long g_game_skip_display_mode_prepass_once;
-extern FtAddress32 g_game_main_render_state_address;
-extern FtAddress32 g_game_active_palette_buffer_address;
+extern int32_t g_game_skip_display_mode_prepass_once;
+extern uint8_t *g_game_active_palette_buffer_address;
 extern uint32_t g_gfx_display_mode_index;
 #include "platform/graphics.h"
-extern FtAddress32 g_gfx_software_framebuffer;
-extern FtAddress32 g_gfx_active_level_shadow_data;
-extern long g_sound_card_warning_acknowledged;
-extern long g_menu_sound_output_level;
-extern long g_menu_sound_available;
+extern uint8_t *g_gfx_software_framebuffer;
+extern uint8_t *g_gfx_active_level_shadow_data;
+extern int32_t g_sound_card_warning_acknowledged;
+extern int32_t g_menu_sound_output_level;
+extern int32_t g_menu_sound_available;
 extern int32_t g_render_lft_font_slots[13093];
-extern FtAddress32 g_gfx_byte_band_lookup_base;
+extern uint8_t *g_gfx_byte_band_lookup_base;
 extern FtAudioSoundRequest g_gfx_non_positional_sound_request;
 extern double g_gfx_previous_scaled_application_clock;
 extern double g_app_timed_text_slot_countdowns[10];
 extern char g_gfx_timed_text_slot_buffers[2560];
 extern double g_frame_delta_time;
 extern char g_menu_table_path[23];
-extern long g_app_system_font_handles[8];
+extern int32_t g_app_system_font_handles[8];
 
-extern long g_menu_local_ready_state;
+extern int32_t g_menu_local_ready_state;
 extern double g_menu_credits_time;
-extern long g_menu_frontend_result;
+extern int32_t g_menu_frontend_result;
 extern double g_menu_ripple_in_time;
-extern FtAddress32 g_menu_palette;
-extern FtAddress32 g_menu_car_mesh_file;
-extern FtAddress32 g_menu_script_file;
-extern long g_menu_car_carousel_direction;
-extern long g_menu_skip_frontend_update;
-extern FtAddress32 g_menu_car_placement_file;
-extern long g_menu_cd_check_timer;
-extern long g_menu_language_index;
-extern long g_menu_pending_network_role_selection;
-extern FtAddress32 g_menu_track_sprites;
-extern FtAddress32 g_menu_credits_first_sprite;
-extern long g_menu_is_settings_saved;
+extern uint8_t *g_menu_palette;
+extern uint8_t *g_menu_car_mesh_file;
+extern uint8_t *g_menu_script_file;
+extern int32_t g_menu_car_carousel_direction;
+extern int32_t g_menu_skip_frontend_update;
+extern uint8_t *g_menu_car_placement_file;
+extern int32_t g_menu_cd_check_timer;
+extern int32_t g_menu_language_index;
+extern int32_t g_menu_pending_network_role_selection;
+extern uint8_t *g_menu_track_sprites;
+extern FtSoftwareRendererResourceHandle *g_menu_credits_first_sprite;
+extern int32_t g_menu_is_settings_saved;
 extern double g_menu_frame_time_step;
-extern FtAddress32 g_menu_white_palette;
-extern FtAddress32 g_menu_last_voice;
-extern long g_menu_network_ready_state;
-extern FtAddress32 g_menu_blend_palette;
-extern long g_menu_selector_spin_time;
-extern long g_menu_voice_first_handle;
-extern long g_menu_voice_second_handle;
-extern FtAddress32 g_menu_back_buffer;
-extern long g_menu_applied_cd_volume;
-extern long g_menu_is_loaded;
-extern long g_menu_is_track_picture_dirty;
-extern FtAddress32 g_menu_title_sprite;
-extern long g_menu_track_picture_sprite;
-extern FtAddress32 g_menu_car_select_pictures;
-extern long g_menu_is_key_conflict_shown;
-extern FtAddress32 g_menu_credits_second_sprite;
-extern long g_menu_car_picture_sprite;
-extern FtAddress32 g_menu_car_pictures;
+extern uint8_t *g_menu_white_palette;
+extern FtAudioVoice *g_menu_last_voice;
+extern int32_t g_menu_network_ready_state;
+extern uint8_t *g_menu_blend_palette;
+extern int32_t g_menu_selector_spin_time;
+extern int32_t g_menu_voice_first_handle;
+extern int32_t g_menu_voice_second_handle;
+extern uint8_t *g_menu_back_buffer;
+extern int32_t g_menu_applied_cd_volume;
+extern int32_t g_menu_is_loaded;
+extern int32_t g_menu_is_track_picture_dirty;
+extern FtSoftwareRendererResourceHandle *g_menu_title_sprite;
+extern FtSoftwareRendererResourceHandle *g_menu_track_picture_sprite;
+extern uint8_t *g_menu_car_select_pictures;
+extern int32_t g_menu_is_key_conflict_shown;
+extern FtSoftwareRendererResourceHandle *g_menu_credits_second_sprite;
+extern FtSoftwareRendererResourceHandle *g_menu_car_picture_sprite;
+extern uint8_t *g_menu_car_pictures;
 extern double g_menu_voice_timer;
 extern double g_menu_intro_frame_time;
-extern long g_menu_page_entry_frame_count;
-extern long g_menu_intro_frame_index;
-extern long g_menu_resource_page_command_seen;
-extern FtAddress32 g_menu_car_select_sprite;
-extern long g_menu_frame_tick;
-extern long g_menu_car_spin_time;
-extern FtAddress32 g_menu_intro_videos[6];
-extern FtAddress32 g_menu_car_icons[12];
-extern long g_menu_is_track_picture_refresh_requested;
-extern FtAddress32 g_software_render_shared_workspace;
+extern int32_t g_menu_page_entry_frame_count;
+extern int32_t g_menu_intro_frame_index;
+extern int32_t g_menu_resource_page_command_seen;
+extern FtSoftwareRendererResourceHandle *g_menu_car_select_sprite;
+extern int32_t g_menu_frame_tick;
+extern int32_t g_menu_car_spin_time;
+extern uint8_t *g_menu_intro_videos[6];
+extern FtSoftwareRendererResourceHandle *g_menu_car_icons[12];
+extern int32_t g_menu_is_track_picture_refresh_requested;
+extern uint8_t *g_software_render_shared_workspace;
 extern char g_menu_color_file_path[23];
-extern FtAddress32 g_app_system_graphics_data;
+extern uint8_t *g_app_system_graphics_data;
 
-extern long ft_render_reinitialize_graphics_backend(void);
-extern long ft_render_copy_pixels_to_graphics_surface(
-    unsigned long source,
-    unsigned long source_pitch,
-    unsigned long source_x,
-    unsigned long source_y,
-    unsigned long width,
-    unsigned long height,
-    unsigned long surface_state,
-    unsigned long destination_x,
-    unsigned long destination_y);
-extern long ft_render_clear_graphics_surface(unsigned long surface_state);
-extern long ft_render_flip_graphics_surface(unsigned long surface_state);
-extern long ft_render_upload_graphics_palette(unsigned long palette_data);
-extern long ft_audio_initialize_sound_system(
-    const FtAudioSystemConfig *config);
-extern int32_t ft_render_lft_text(
-    const char *text,
-    int32_t font_slot,
-    int32_t x,
-    int32_t y);
-extern void ft_platform_poll_direct_input_events(void);
-extern unsigned long ft_platform_get_keyboard_key_state(unsigned char key_code);
-extern long ft_audio_load_sound_resource_bank_directory(
-    const char *base_path,
-    long bank_index);
-extern long ft_audio_set_sound_output_level(long level);
-extern long ft_audio_start_sound_voice(const FtAudioSoundRequest *request);
 extern int sprintf(char *destination, const char *format, ...);
-extern int ft_file_read_exact_file_slice_at_offset(
-    const char *path,
-    void *buffer,
-    unsigned long size,
-    long offset);
-extern int ft_render_restore_graphics_surfaces(void);
-extern int ft_render_manage_software_resource_handle(unsigned long command, unsigned long zero);
-extern double ft_app_compute_frame_delta(void);
 extern double asin(double value);
 extern double cos(double value);
 
-void ft_gfx_configure_current_display_mode(void);
-void ft_gfx_initialize_menu_sound_and_warn_if_unavailable(void);
-long ft_gfx_start_non_positional_sound(
-    unsigned long block_index,
-    unsigned long resource_index,
-    unsigned long volume,
-    unsigned long playback_rate_hz);
-long ft_gfx_present_software_framebuffer(void);
-double ft_gfx_update_and_read_clamped_application_time_delta(void);
-long ft_gfx_process_sound_queue_if_enabled(void);
-long ft_audio_process_sound_queue(void);
-long ft_gfx_initialize_menu_resources_and_state(void);
-void ft_gfx_store_timed_text_message(const char *text, double countdown);
-void ft_gfx_draw_timed_text_messages(void);
-void ft_gfx_apply_animated_menu_framebuffer_ripple(double radius);
 
 /* Front-end dependencies re-declared with their parameter names, as the
  * proven build declares them. */
-extern void ft_gfx_apply_animated_menu_framebuffer_ripple(double position);
-extern void ft_app_process_multiplayer_sync_stage2(void *state, void *file_buffer);
-extern int ft_gfx_decode_next_cdp_frame(void *decoder);
-extern int ft_gfx_initialize_cdp_decoder_from_file_data(void *decoder);
-extern void ft_gfx_upload_cdp_palette(void *decoder);
-extern void ft_app_set_menu_input_lock_time(long value);
-extern FtAddress32 ft_audio_resolve_sound_voice_handle(FtAddress32 handle);
-extern void ft_audio_release_sound_resource_allocation_by_index(long group, long index, long type);
-extern void ft_file_write_exact_file_contents(const char *name, const void *bytes, unsigned long length);
-extern void ft_gfx_blend_rgb_palette_bytes(FtAddress32 source_a, FtAddress32 source_b, FtAddress32 destination, long blend);
-extern long ft_audio_set_cd_audio_output_for_level(long level);
-extern long ft_audio_play_cd_audio_track(long track_number);
-extern void ft_sys_set_input_counter_and_rate_a_on_code6(long unused, unsigned char code);
 
 /* Shutdown and scene initialization dependencies. */
-extern long ft_audio_stop_cd_audio_playback(void);
-extern void ft_app_release_renderer_resource_pair_table(void);
-extern void ft_audio_shutdown_sound_system(void);
-extern void ft_app_release_script_player_memory_arena(void);
-extern void ft_scene_shutdown_world_memory_pools(void);
-extern unsigned long g_render_sequence_record_table;
-extern unsigned long g_app_canada_texture_load_buffer;
-extern unsigned long g_app_canada_shadow_workspace_allocation;
-extern FtAddress32 g_menu_car_texture_allocation;
+extern int32_t *g_render_sequence_record_table;
+extern uint8_t *g_app_canada_texture_load_buffer;
+extern uint8_t *g_app_canada_shadow_workspace_allocation;
+extern uint8_t *g_menu_car_texture_allocation;
 extern unsigned char g_graphics_backend_config_block[768];
-extern FtAddress32 ft_scene_initialize_world_memory_pools(void);
-extern int ft_render_configure_software_render_target(
-    FtAddress32 target,
-    unsigned long width,
-    unsigned long height,
-    unsigned long parameter4,
-    unsigned long parameter5);
-extern int ft_gfx_initialize_software_rasterizer(
-    unsigned long width,
-    unsigned long height,
-    FtAddress32 context);
-extern int ft_render_measure_lft_text_width(
-    const char *text,
-    long font_slot);
-extern void ft_scene_initialize_world_spatial_index(
-    long bucket_count,
-    long record_count,
-    long record_stride);
-extern FtAddress32 g_render_active_color_lookup_table;
-extern FtAddress32 g_menu_world_object_records;
-extern void ft_raster_initialize_kernels(unsigned long width, unsigned long height, FtAddress32 context);
-void ft_gfx_initialize_menu_scene_resources(void);
-int ft_gfx_initialize_software_rasterizer(unsigned long width, unsigned long height, FtAddress32 context);
-long ft_gfx_update_frontend_sequence_frame(void);
-int ft_gfx_shutdown_game_runtime_resources(void);
+extern uint8_t *g_render_active_color_lookup_table;
+extern void ft_raster_initialize_kernels(uint32_t width, uint32_t height, uint8_t *context);
 extern int abs(int value);
 
 

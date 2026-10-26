@@ -16,27 +16,26 @@
  *   object_index: caller supplied object index, currently kept for ABI shape.
  * Returns: nothing.
  */
-void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_index)
+void ft_sim_update_dynamic_world_object_type7(FtType7WorldObjectPartial *object_record, int32_t object_index)
 {
     double heading, selected_heading, alternate_heading, curve_input, curve;
     FtType7WorldObjectPartial *record;
     unsigned char *car;
-    long x_value;
-    long y_value;
+    int32_t x_value;
+    int32_t y_value;
     int z_value;
-    long car_index;
+    int32_t car_index;
     int mode;
     int lifetime;
-    long sum_x, sum_y, sum_z, vertex_count;
-    long direction, magnitude, geometry_id, steps;
-    long origin_x, origin_y, origin_z, remaining;
-    long a, b, c, blocked, i;
-    long *geometry, *mesh, *face, *reverse_slot;
-    unsigned char *track, *other;
-    long loop_count;
+    int32_t sum_x, sum_y, sum_z, vertex_count;
+    int32_t direction, magnitude, geometry_id, steps;
+    int32_t origin_x, origin_y, origin_z, remaining;
+    int32_t a, b, c, blocked, i;
+    int32_t *geometry, *mesh, *face, *reverse_slot;
+    unsigned char *other;
+    int32_t loop_count;
     int zero_value;
-    long scale_400;
-    long *command;
+    int32_t scale_400;
     void *handle_record;
 
 
@@ -55,49 +54,34 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
     car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
     scale_400 = 0x400;
     zero_value = 0;
-    command = g_sim_dynamic_effect_request;
 
     ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index))->turbo_charge = 100.0;
     ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index))->turbo_mode = 0;
 
     if (mode == 0) {
-        if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307((void *)(uintptr_t)(g_car_world_object_base +
-                (car_index << 5)), 0x1c) != 0 && FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CHEAT_GATE == 0) {
-            ft_scene_remove_world_spatial_object((void *)(uintptr_t)
-                (g_car_world_object_base + (car_index << 5)));
+        if (g_car_world_object_base[car_index].movement_mode != 0 && FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CHEAT_GATE == 0) {
+            ft_scene_remove_world_spatial_object(&g_car_world_object_base[car_index]);
         }
-        if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_GROUP +
-                (car_index << 7)), 0x1c) != 0) {
-            ft_scene_remove_world_spatial_object((void *)(uintptr_t)
-                (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_GROUP + (car_index << 7)));
+        if (g_race_car_wheel_transforms[car_index * 4].movement_mode != 0) {
+            ft_scene_remove_world_spatial_object(&g_race_car_wheel_transforms[car_index * 4]);
         }
-        if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_GROUP +
-                (car_index << 7)), 0x3c) != 0) {
-            ft_scene_remove_world_spatial_object((void *)(uintptr_t)
-                (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_GROUP + (car_index << 7) + 0x20));
+        if (g_race_car_wheel_transforms[car_index * 4 + 1].movement_mode != 0) {
+            ft_scene_remove_world_spatial_object(&g_race_car_wheel_transforms[car_index * 4 + 1]);
         }
-        if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_GROUP +
-                (car_index << 7)), 0x5c) != 0) {
-            ft_scene_remove_world_spatial_object((void *)(uintptr_t)
-                (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_GROUP + (car_index << 7) + 0x40));
+        if (g_race_car_wheel_transforms[car_index * 4 + 2].movement_mode != 0) {
+            ft_scene_remove_world_spatial_object(&g_race_car_wheel_transforms[car_index * 4 + 2]);
         }
-        if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_GROUP +
-                (car_index << 7)), 0x7c) != 0) {
-            ft_scene_remove_world_spatial_object((void *)(uintptr_t)
-                (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_GROUP + (car_index << 7) + 0x60));
+        if (g_race_car_wheel_transforms[car_index * 4 + 3].movement_mode != 0) {
+            ft_scene_remove_world_spatial_object(&g_race_car_wheel_transforms[car_index * 4 + 3]);
         }
-        if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307((void *)(uintptr_t)(g_race_car_object_transforms +
-                (car_index << 5)), 0x1c) != 0 && FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CHEAT_GATE == 0) {
-            ft_scene_remove_world_spatial_object((void *)(uintptr_t)
-                (g_race_car_object_transforms + (car_index << 5)));
+        if (g_race_car_object_transforms[car_index].movement_mode != 0 && FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CHEAT_GATE == 0) {
+            ft_scene_remove_world_spatial_object(&g_race_car_object_transforms[car_index]);
         }
-        if (((long *)(uintptr_t)g_race_participant_base)[
+        if (((int32_t *)(uintptr_t)g_race_participant_base)[
                 car_index + car_index * 18] == 7 &&
                 0 == FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CHEAT_GATE) {
-            if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_EXTRA +
-                    (car_index << 5)), 0x1c) != 0) {
-                ft_scene_remove_world_spatial_object((void *)(uintptr_t)
-                    (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_EXTRA + (car_index << 5)));
+            if (g_race_car_body_transforms[car_index].movement_mode != 0) {
+                ft_scene_remove_world_spatial_object(&g_race_car_body_transforms[car_index]);
             }
         }
 
@@ -123,316 +107,316 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
         }
 
         /* Car-attached type9 block 1. */
-        command[1] = -60;
-        command[2] = 0;
-        command[4] = -60;
-        command[6] = 0;
-        command[0] = 9;
-        command[9] = 0;
-        command[7] = 60;
-        command[10] = 60;
-        command[3] = -40;
-        command[5] = -300;
-        command[8] = -300;
+        g_sim_dynamic_effect_request.mesh.vertex_0_x_04 = -60;
+        g_sim_dynamic_effect_request.mesh.vertex_0_y_08 = 0;
+        g_sim_dynamic_effect_request.mesh.vertex_1_x_10 = -60;
+        g_sim_dynamic_effect_request.mesh.vertex_1_z_18 = 0;
+        g_sim_dynamic_effect_request.mesh.type_00 = 9;
+        g_sim_dynamic_effect_request.mesh.vertex_2_z_24 = 0;
+        g_sim_dynamic_effect_request.mesh.vertex_2_x_1c = 60;
+        g_sim_dynamic_effect_request.mesh.vertex_3_x_28 = 60;
+        g_sim_dynamic_effect_request.mesh.vertex_0_z_0c = -40;
+        g_sim_dynamic_effect_request.mesh.vertex_1_y_14 = -300;
+        g_sim_dynamic_effect_request.mesh.vertex_2_y_20 = -300;
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
-        command[11] = 0;
-        command[12] = -40;
-        command[13] = (long)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
-        command[14] = 3;
-        command[15] = (long)(((FtSimCar *)(void *)car)->position_x * 1024.0);
-        command[16] = (long)(((FtSimCar *)(void *)car)->position_y * 1024.0);
-        command[17] = (long)(((FtSimCar *)(void *)car)->position_z * 1024.0);
-        command[18] = 0;
-        command[20] = 0;
-        command[19] = 358;
-        command[21] = 31;
-        ft_sim_insert_dynamic_world_object(command);
+        g_sim_dynamic_effect_request.mesh.vertex_3_y_2c = 0;
+        g_sim_dynamic_effect_request.mesh.vertex_3_z_30 = -40;
+        g_sim_dynamic_effect_request.mesh.animation_frames_34 = (const FtTransparentSpriteAnimationFrame *)(const void *)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
+        g_sim_dynamic_effect_request.mesh.mesh_field_38 = 3;
+        g_sim_dynamic_effect_request.mesh.position_x_3c = (int32_t)(((FtSimCar *)(void *)car)->position_x * 1024.0);
+        g_sim_dynamic_effect_request.mesh.position_y_40 = (int32_t)(((FtSimCar *)(void *)car)->position_y * 1024.0);
+        g_sim_dynamic_effect_request.mesh.position_z_44 = (int32_t)(((FtSimCar *)(void *)car)->position_z * 1024.0);
+        g_sim_dynamic_effect_request.mesh.animation_position_48 = 0;
+        g_sim_dynamic_effect_request.mesh.age_50 = 0;
+        g_sim_dynamic_effect_request.mesh.animation_step_4c = 358;
+        g_sim_dynamic_effect_request.mesh.lifetime_54 = 31;
+        ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
 
         /* Car-attached type9 block 2. */
-        command[1] = 60;
-        command[2] = 0;
-        command[4] = 60;
-        command[6] = 0;
-        command[7] = -60;
-        command[0] = 9;
-        command[9] = 0;
-        command[10] = -60;
-        command[3] = -40;
-        command[5] = -300;
-        command[8] = -300;
+        g_sim_dynamic_effect_request.mesh.vertex_0_x_04 = 60;
+        g_sim_dynamic_effect_request.mesh.vertex_0_y_08 = 0;
+        g_sim_dynamic_effect_request.mesh.vertex_1_x_10 = 60;
+        g_sim_dynamic_effect_request.mesh.vertex_1_z_18 = 0;
+        g_sim_dynamic_effect_request.mesh.vertex_2_x_1c = -60;
+        g_sim_dynamic_effect_request.mesh.type_00 = 9;
+        g_sim_dynamic_effect_request.mesh.vertex_2_z_24 = 0;
+        g_sim_dynamic_effect_request.mesh.vertex_3_x_28 = -60;
+        g_sim_dynamic_effect_request.mesh.vertex_0_z_0c = -40;
+        g_sim_dynamic_effect_request.mesh.vertex_1_y_14 = -300;
+        g_sim_dynamic_effect_request.mesh.vertex_2_y_20 = -300;
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
-        command[11] = 0;
-        command[12] = -40;
-        command[13] = (long)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
-        command[14] = 3;
-        command[15] = (long)(((FtSimCar *)(void *)car)->position_x * 1024.0);
-        command[16] = (long)(((FtSimCar *)(void *)car)->position_y * 1024.0);
-        command[17] = (long)(((FtSimCar *)(void *)car)->position_z * 1024.0);
-        command[18] = 0;
-        command[20] = 0;
-        command[19] = 358;
-        command[21] = 31;
-        ft_sim_insert_dynamic_world_object(command);
+        g_sim_dynamic_effect_request.mesh.vertex_3_y_2c = 0;
+        g_sim_dynamic_effect_request.mesh.vertex_3_z_30 = -40;
+        g_sim_dynamic_effect_request.mesh.animation_frames_34 = (const FtTransparentSpriteAnimationFrame *)(const void *)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
+        g_sim_dynamic_effect_request.mesh.mesh_field_38 = 3;
+        g_sim_dynamic_effect_request.mesh.position_x_3c = (int32_t)(((FtSimCar *)(void *)car)->position_x * 1024.0);
+        g_sim_dynamic_effect_request.mesh.position_y_40 = (int32_t)(((FtSimCar *)(void *)car)->position_y * 1024.0);
+        g_sim_dynamic_effect_request.mesh.position_z_44 = (int32_t)(((FtSimCar *)(void *)car)->position_z * 1024.0);
+        g_sim_dynamic_effect_request.mesh.animation_position_48 = 0;
+        g_sim_dynamic_effect_request.mesh.age_50 = 0;
+        g_sim_dynamic_effect_request.mesh.animation_step_4c = 358;
+        g_sim_dynamic_effect_request.mesh.lifetime_54 = 31;
+        ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
 
         /* Car-attached type9 block 3. */
-        command[2] = 0;
-        command[3] = 60;
-        command[4] = 0;
-        command[6] = 60;
-        command[7] = 0;
-        command[0] = 9;
-        command[1] = -40;
-        command[9] = -60;
-        command[11] = 0;
-        command[5] = -300;
-        command[8] = -300;
-        command[12] = -60;
+        g_sim_dynamic_effect_request.mesh.vertex_0_y_08 = 0;
+        g_sim_dynamic_effect_request.mesh.vertex_0_z_0c = 60;
+        g_sim_dynamic_effect_request.mesh.vertex_1_x_10 = 0;
+        g_sim_dynamic_effect_request.mesh.vertex_1_z_18 = 60;
+        g_sim_dynamic_effect_request.mesh.vertex_2_x_1c = 0;
+        g_sim_dynamic_effect_request.mesh.type_00 = 9;
+        g_sim_dynamic_effect_request.mesh.vertex_0_x_04 = -40;
+        g_sim_dynamic_effect_request.mesh.vertex_2_z_24 = -60;
+        g_sim_dynamic_effect_request.mesh.vertex_3_y_2c = 0;
+        g_sim_dynamic_effect_request.mesh.vertex_1_y_14 = -300;
+        g_sim_dynamic_effect_request.mesh.vertex_2_y_20 = -300;
+        g_sim_dynamic_effect_request.mesh.vertex_3_z_30 = -60;
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
-        command[10] = -40;
-        command[13] = (long)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
-        command[14] = 3;
-        command[15] = (long)(((FtSimCar *)(void *)car)->position_x * 1024.0);
-        command[16] = (long)(((FtSimCar *)(void *)car)->position_y * 1024.0);
-        command[17] = (long)(((FtSimCar *)(void *)car)->position_z * 1024.0);
-        command[18] = 0;
-        command[20] = 0;
-        command[19] = 358;
-        command[21] = 31;
-        ft_sim_insert_dynamic_world_object(command);
+        g_sim_dynamic_effect_request.mesh.vertex_3_x_28 = -40;
+        g_sim_dynamic_effect_request.mesh.animation_frames_34 = (const FtTransparentSpriteAnimationFrame *)(const void *)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
+        g_sim_dynamic_effect_request.mesh.mesh_field_38 = 3;
+        g_sim_dynamic_effect_request.mesh.position_x_3c = (int32_t)(((FtSimCar *)(void *)car)->position_x * 1024.0);
+        g_sim_dynamic_effect_request.mesh.position_y_40 = (int32_t)(((FtSimCar *)(void *)car)->position_y * 1024.0);
+        g_sim_dynamic_effect_request.mesh.position_z_44 = (int32_t)(((FtSimCar *)(void *)car)->position_z * 1024.0);
+        g_sim_dynamic_effect_request.mesh.animation_position_48 = 0;
+        g_sim_dynamic_effect_request.mesh.age_50 = 0;
+        g_sim_dynamic_effect_request.mesh.animation_step_4c = 358;
+        g_sim_dynamic_effect_request.mesh.lifetime_54 = 31;
+        ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
 
         /* Car-attached type9 block 4. */
-        command[2] = 0;
-        command[3] = -60;
-        command[4] = 0;
-        command[6] = -60;
-        command[7] = 0;
-        command[0] = 9;
-        command[1] = -40;
-        command[9] = 60;
-        command[11] = 0;
-        command[5] = -300;
-        command[8] = -300;
-        command[10] = -40;
-        command[12] = 60;
-        command[13] = (long)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
-        command[14] = 3;
+        g_sim_dynamic_effect_request.mesh.vertex_0_y_08 = 0;
+        g_sim_dynamic_effect_request.mesh.vertex_0_z_0c = -60;
+        g_sim_dynamic_effect_request.mesh.vertex_1_x_10 = 0;
+        g_sim_dynamic_effect_request.mesh.vertex_1_z_18 = -60;
+        g_sim_dynamic_effect_request.mesh.vertex_2_x_1c = 0;
+        g_sim_dynamic_effect_request.mesh.type_00 = 9;
+        g_sim_dynamic_effect_request.mesh.vertex_0_x_04 = -40;
+        g_sim_dynamic_effect_request.mesh.vertex_2_z_24 = 60;
+        g_sim_dynamic_effect_request.mesh.vertex_3_y_2c = 0;
+        g_sim_dynamic_effect_request.mesh.vertex_1_y_14 = -300;
+        g_sim_dynamic_effect_request.mesh.vertex_2_y_20 = -300;
+        g_sim_dynamic_effect_request.mesh.vertex_3_x_28 = -40;
+        g_sim_dynamic_effect_request.mesh.vertex_3_z_30 = 60;
+        g_sim_dynamic_effect_request.mesh.animation_frames_34 = (const FtTransparentSpriteAnimationFrame *)(const void *)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
+        g_sim_dynamic_effect_request.mesh.mesh_field_38 = 3;
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
-        command[15] = (long)(((FtSimCar *)(void *)car)->position_x * 1024.0);
-        command[16] = (long)(((FtSimCar *)(void *)car)->position_y * 1024.0);
-        command[17] = (long)(((FtSimCar *)(void *)car)->position_z * 1024.0);
-        command[18] = 0;
-        command[20] = 0;
-        command[19] = 358;
-        command[21] = 31;
-        ft_sim_insert_dynamic_world_object(command);
+        g_sim_dynamic_effect_request.mesh.position_x_3c = (int32_t)(((FtSimCar *)(void *)car)->position_x * 1024.0);
+        g_sim_dynamic_effect_request.mesh.position_y_40 = (int32_t)(((FtSimCar *)(void *)car)->position_y * 1024.0);
+        g_sim_dynamic_effect_request.mesh.position_z_44 = (int32_t)(((FtSimCar *)(void *)car)->position_z * 1024.0);
+        g_sim_dynamic_effect_request.mesh.animation_position_48 = 0;
+        g_sim_dynamic_effect_request.mesh.age_50 = 0;
+        g_sim_dynamic_effect_request.mesh.animation_step_4c = 358;
+        g_sim_dynamic_effect_request.mesh.lifetime_54 = 31;
+        ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
 
         /* Car-attached type9 block 5. */
-        command[1] = -60;
-        command[2] = 0;
-        command[4] = -60;
-        command[6] = 0;
-        command[7] = 60;
-        command[0] = 9;
-        command[9] = 0;
-        command[10] = 60;
-        command[3] = 40;
-        command[5] = -300;
-        command[8] = -300;
+        g_sim_dynamic_effect_request.mesh.vertex_0_x_04 = -60;
+        g_sim_dynamic_effect_request.mesh.vertex_0_y_08 = 0;
+        g_sim_dynamic_effect_request.mesh.vertex_1_x_10 = -60;
+        g_sim_dynamic_effect_request.mesh.vertex_1_z_18 = 0;
+        g_sim_dynamic_effect_request.mesh.vertex_2_x_1c = 60;
+        g_sim_dynamic_effect_request.mesh.type_00 = 9;
+        g_sim_dynamic_effect_request.mesh.vertex_2_z_24 = 0;
+        g_sim_dynamic_effect_request.mesh.vertex_3_x_28 = 60;
+        g_sim_dynamic_effect_request.mesh.vertex_0_z_0c = 40;
+        g_sim_dynamic_effect_request.mesh.vertex_1_y_14 = -300;
+        g_sim_dynamic_effect_request.mesh.vertex_2_y_20 = -300;
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
-        command[11] = 0;
-        command[12] = 40;
-        command[13] = (long)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
-        command[14] = 3;
-        command[15] = (long)(((FtSimCar *)(void *)car)->position_x * 1024.0);
-        command[16] = (long)(((FtSimCar *)(void *)car)->position_y * 1024.0);
-        command[17] = (long)(((FtSimCar *)(void *)car)->position_z * 1024.0);
-        command[18] = 0;
-        command[20] = 0;
-        command[19] = 358;
-        command[21] = 31;
-        ft_sim_insert_dynamic_world_object(command);
+        g_sim_dynamic_effect_request.mesh.vertex_3_y_2c = 0;
+        g_sim_dynamic_effect_request.mesh.vertex_3_z_30 = 40;
+        g_sim_dynamic_effect_request.mesh.animation_frames_34 = (const FtTransparentSpriteAnimationFrame *)(const void *)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
+        g_sim_dynamic_effect_request.mesh.mesh_field_38 = 3;
+        g_sim_dynamic_effect_request.mesh.position_x_3c = (int32_t)(((FtSimCar *)(void *)car)->position_x * 1024.0);
+        g_sim_dynamic_effect_request.mesh.position_y_40 = (int32_t)(((FtSimCar *)(void *)car)->position_y * 1024.0);
+        g_sim_dynamic_effect_request.mesh.position_z_44 = (int32_t)(((FtSimCar *)(void *)car)->position_z * 1024.0);
+        g_sim_dynamic_effect_request.mesh.animation_position_48 = 0;
+        g_sim_dynamic_effect_request.mesh.age_50 = 0;
+        g_sim_dynamic_effect_request.mesh.animation_step_4c = 358;
+        g_sim_dynamic_effect_request.mesh.lifetime_54 = 31;
+        ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
 
         /* Car-attached type9 block 6. */
-        command[1] = 60;
-        command[0] = 9;
-        command[2] = 0;
-        command[4] = 60;
-        command[6] = 0;
-        command[7] = -60;
-        command[9] = 0;
-        command[10] = -60;
-        command[11] = 0;
-        command[3] = 40;
-        command[5] = -300;
-        command[8] = -300;
-        command[12] = 40;
-        command[13] = (long)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
-        command[14] = 3;
+        g_sim_dynamic_effect_request.mesh.vertex_0_x_04 = 60;
+        g_sim_dynamic_effect_request.mesh.type_00 = 9;
+        g_sim_dynamic_effect_request.mesh.vertex_0_y_08 = 0;
+        g_sim_dynamic_effect_request.mesh.vertex_1_x_10 = 60;
+        g_sim_dynamic_effect_request.mesh.vertex_1_z_18 = 0;
+        g_sim_dynamic_effect_request.mesh.vertex_2_x_1c = -60;
+        g_sim_dynamic_effect_request.mesh.vertex_2_z_24 = 0;
+        g_sim_dynamic_effect_request.mesh.vertex_3_x_28 = -60;
+        g_sim_dynamic_effect_request.mesh.vertex_3_y_2c = 0;
+        g_sim_dynamic_effect_request.mesh.vertex_0_z_0c = 40;
+        g_sim_dynamic_effect_request.mesh.vertex_1_y_14 = -300;
+        g_sim_dynamic_effect_request.mesh.vertex_2_y_20 = -300;
+        g_sim_dynamic_effect_request.mesh.vertex_3_z_30 = 40;
+        g_sim_dynamic_effect_request.mesh.animation_frames_34 = (const FtTransparentSpriteAnimationFrame *)(const void *)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
+        g_sim_dynamic_effect_request.mesh.mesh_field_38 = 3;
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
-        command[15] = (long)(((FtSimCar *)(void *)car)->position_x * 1024.0);
-        command[16] = (long)(((FtSimCar *)(void *)car)->position_y * 1024.0);
-        command[17] = (long)(((FtSimCar *)(void *)car)->position_z * 1024.0);
-        command[18] = 0;
-        command[20] = 0;
-        command[19] = 358;
-        command[21] = 31;
-        ft_sim_insert_dynamic_world_object(command);
+        g_sim_dynamic_effect_request.mesh.position_x_3c = (int32_t)(((FtSimCar *)(void *)car)->position_x * 1024.0);
+        g_sim_dynamic_effect_request.mesh.position_y_40 = (int32_t)(((FtSimCar *)(void *)car)->position_y * 1024.0);
+        g_sim_dynamic_effect_request.mesh.position_z_44 = (int32_t)(((FtSimCar *)(void *)car)->position_z * 1024.0);
+        g_sim_dynamic_effect_request.mesh.animation_position_48 = 0;
+        g_sim_dynamic_effect_request.mesh.age_50 = 0;
+        g_sim_dynamic_effect_request.mesh.animation_step_4c = 358;
+        g_sim_dynamic_effect_request.mesh.lifetime_54 = 31;
+        ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
 
         /* Car-attached type9 block 7. */
-        command[2] = 0;
-        command[3] = 60;
-        command[4] = 0;
-        command[6] = 60;
-        command[7] = 0;
-        command[0] = 9;
-        command[1] = 40;
-        command[9] = -60;
-        command[11] = 0;
-        command[5] = -300;
-        command[8] = -300;
+        g_sim_dynamic_effect_request.mesh.vertex_0_y_08 = 0;
+        g_sim_dynamic_effect_request.mesh.vertex_0_z_0c = 60;
+        g_sim_dynamic_effect_request.mesh.vertex_1_x_10 = 0;
+        g_sim_dynamic_effect_request.mesh.vertex_1_z_18 = 60;
+        g_sim_dynamic_effect_request.mesh.vertex_2_x_1c = 0;
+        g_sim_dynamic_effect_request.mesh.type_00 = 9;
+        g_sim_dynamic_effect_request.mesh.vertex_0_x_04 = 40;
+        g_sim_dynamic_effect_request.mesh.vertex_2_z_24 = -60;
+        g_sim_dynamic_effect_request.mesh.vertex_3_y_2c = 0;
+        g_sim_dynamic_effect_request.mesh.vertex_1_y_14 = -300;
+        g_sim_dynamic_effect_request.mesh.vertex_2_y_20 = -300;
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
-        command[12] = -60;
-        command[10] = 40;
-        command[13] = (long)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
-        command[14] = 3;
-        command[15] = (long)(((FtSimCar *)(void *)car)->position_x * 1024.0);
-        command[16] = (long)(((FtSimCar *)(void *)car)->position_y * 1024.0);
-        command[17] = (long)(((FtSimCar *)(void *)car)->position_z * 1024.0);
-        command[18] = 0;
-        command[19] = 358;
-        command[21] = 31;
-        command[20] = 0;
-        ft_sim_insert_dynamic_world_object(command);
+        g_sim_dynamic_effect_request.mesh.vertex_3_z_30 = -60;
+        g_sim_dynamic_effect_request.mesh.vertex_3_x_28 = 40;
+        g_sim_dynamic_effect_request.mesh.animation_frames_34 = (const FtTransparentSpriteAnimationFrame *)(const void *)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
+        g_sim_dynamic_effect_request.mesh.mesh_field_38 = 3;
+        g_sim_dynamic_effect_request.mesh.position_x_3c = (int32_t)(((FtSimCar *)(void *)car)->position_x * 1024.0);
+        g_sim_dynamic_effect_request.mesh.position_y_40 = (int32_t)(((FtSimCar *)(void *)car)->position_y * 1024.0);
+        g_sim_dynamic_effect_request.mesh.position_z_44 = (int32_t)(((FtSimCar *)(void *)car)->position_z * 1024.0);
+        g_sim_dynamic_effect_request.mesh.animation_position_48 = 0;
+        g_sim_dynamic_effect_request.mesh.animation_step_4c = 358;
+        g_sim_dynamic_effect_request.mesh.lifetime_54 = 31;
+        g_sim_dynamic_effect_request.mesh.age_50 = 0;
+        ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
 
         /* Car-attached type9 block 8. */
-        command[2] = 0;
-        command[3] = -60;
-        command[4] = 0;
-        command[6] = -60;
-        command[7] = 0;
-        command[0] = 9;
-        command[1] = 40;
-        command[9] = 60;
-        command[11] = 0;
-        command[5] = -300;
-        command[8] = -300;
-        command[12] = 60;
+        g_sim_dynamic_effect_request.mesh.vertex_0_y_08 = 0;
+        g_sim_dynamic_effect_request.mesh.vertex_0_z_0c = -60;
+        g_sim_dynamic_effect_request.mesh.vertex_1_x_10 = 0;
+        g_sim_dynamic_effect_request.mesh.vertex_1_z_18 = -60;
+        g_sim_dynamic_effect_request.mesh.vertex_2_x_1c = 0;
+        g_sim_dynamic_effect_request.mesh.type_00 = 9;
+        g_sim_dynamic_effect_request.mesh.vertex_0_x_04 = 40;
+        g_sim_dynamic_effect_request.mesh.vertex_2_z_24 = 60;
+        g_sim_dynamic_effect_request.mesh.vertex_3_y_2c = 0;
+        g_sim_dynamic_effect_request.mesh.vertex_1_y_14 = -300;
+        g_sim_dynamic_effect_request.mesh.vertex_2_y_20 = -300;
+        g_sim_dynamic_effect_request.mesh.vertex_3_z_30 = 60;
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
-        command[10] = 40;
-        command[13] = (long)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
-        command[14] = 3;
-        command[15] = (long)(((FtSimCar *)(void *)car)->position_x * 1024.0);
-        command[16] = (long)(((FtSimCar *)(void *)car)->position_y * 1024.0);
-        command[17] = (long)(((FtSimCar *)(void *)car)->position_z * 1024.0);
-        command[18] = 0;
-        command[20] = 0;
-        command[19] = 358;
-        command[21] = 31;
-        ft_sim_insert_dynamic_world_object(command);
+        g_sim_dynamic_effect_request.mesh.vertex_3_x_28 = 40;
+        g_sim_dynamic_effect_request.mesh.animation_frames_34 = (const FtTransparentSpriteAnimationFrame *)(const void *)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
+        g_sim_dynamic_effect_request.mesh.mesh_field_38 = 3;
+        g_sim_dynamic_effect_request.mesh.position_x_3c = (int32_t)(((FtSimCar *)(void *)car)->position_x * 1024.0);
+        g_sim_dynamic_effect_request.mesh.position_y_40 = (int32_t)(((FtSimCar *)(void *)car)->position_y * 1024.0);
+        g_sim_dynamic_effect_request.mesh.position_z_44 = (int32_t)(((FtSimCar *)(void *)car)->position_z * 1024.0);
+        g_sim_dynamic_effect_request.mesh.animation_position_48 = 0;
+        g_sim_dynamic_effect_request.mesh.age_50 = 0;
+        g_sim_dynamic_effect_request.mesh.animation_step_4c = 358;
+        g_sim_dynamic_effect_request.mesh.lifetime_54 = 31;
+        ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
 
         /* Car-attached type9 block 9. */
-        command[1] = -60;
-        command[3] = 0;
-        command[4] = -60;
-        command[6] = 60;
-        command[7] = 60;
-        command[0] = 9;
-        command[9] = 60;
-        command[10] = 60;
-        command[2] = 10;
-        command[5] = 10;
-        command[8] = 10;
+        g_sim_dynamic_effect_request.mesh.vertex_0_x_04 = -60;
+        g_sim_dynamic_effect_request.mesh.vertex_0_z_0c = 0;
+        g_sim_dynamic_effect_request.mesh.vertex_1_x_10 = -60;
+        g_sim_dynamic_effect_request.mesh.vertex_1_z_18 = 60;
+        g_sim_dynamic_effect_request.mesh.vertex_2_x_1c = 60;
+        g_sim_dynamic_effect_request.mesh.type_00 = 9;
+        g_sim_dynamic_effect_request.mesh.vertex_2_z_24 = 60;
+        g_sim_dynamic_effect_request.mesh.vertex_3_x_28 = 60;
+        g_sim_dynamic_effect_request.mesh.vertex_0_y_08 = 10;
+        g_sim_dynamic_effect_request.mesh.vertex_1_y_14 = 10;
+        g_sim_dynamic_effect_request.mesh.vertex_2_y_20 = 10;
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
-        command[12] = 0;
-        command[11] = 10;
-        command[13] = (long)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
-        command[14] = 3;
-        command[15] = (long)(((FtSimCar *)(void *)car)->position_x * 1024.0);
-        command[16] = (long)(((FtSimCar *)(void *)car)->position_y * 1024.0);
-        command[17] = (long)(((FtSimCar *)(void *)car)->position_z * 1024.0);
-        command[18] = 0;
-        command[20] = 0;
-        command[19] = 358;
-        command[21] = 31;
-        ft_sim_insert_dynamic_world_object(command);
+        g_sim_dynamic_effect_request.mesh.vertex_3_z_30 = 0;
+        g_sim_dynamic_effect_request.mesh.vertex_3_y_2c = 10;
+        g_sim_dynamic_effect_request.mesh.animation_frames_34 = (const FtTransparentSpriteAnimationFrame *)(const void *)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
+        g_sim_dynamic_effect_request.mesh.mesh_field_38 = 3;
+        g_sim_dynamic_effect_request.mesh.position_x_3c = (int32_t)(((FtSimCar *)(void *)car)->position_x * 1024.0);
+        g_sim_dynamic_effect_request.mesh.position_y_40 = (int32_t)(((FtSimCar *)(void *)car)->position_y * 1024.0);
+        g_sim_dynamic_effect_request.mesh.position_z_44 = (int32_t)(((FtSimCar *)(void *)car)->position_z * 1024.0);
+        g_sim_dynamic_effect_request.mesh.animation_position_48 = 0;
+        g_sim_dynamic_effect_request.mesh.age_50 = 0;
+        g_sim_dynamic_effect_request.mesh.animation_step_4c = 358;
+        g_sim_dynamic_effect_request.mesh.lifetime_54 = 31;
+        ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
 
         /* Car-attached type9 block 10. */
-        command[1] = 60;
-        command[3] = 0;
-        command[4] = 60;
-        command[6] = 60;
-        command[7] = -60;
-        command[0] = 9;
-        command[9] = 60;
-        command[10] = -60;
-        command[2] = 10;
-        command[5] = 10;
-        command[8] = 10;
+        g_sim_dynamic_effect_request.mesh.vertex_0_x_04 = 60;
+        g_sim_dynamic_effect_request.mesh.vertex_0_z_0c = 0;
+        g_sim_dynamic_effect_request.mesh.vertex_1_x_10 = 60;
+        g_sim_dynamic_effect_request.mesh.vertex_1_z_18 = 60;
+        g_sim_dynamic_effect_request.mesh.vertex_2_x_1c = -60;
+        g_sim_dynamic_effect_request.mesh.type_00 = 9;
+        g_sim_dynamic_effect_request.mesh.vertex_2_z_24 = 60;
+        g_sim_dynamic_effect_request.mesh.vertex_3_x_28 = -60;
+        g_sim_dynamic_effect_request.mesh.vertex_0_y_08 = 10;
+        g_sim_dynamic_effect_request.mesh.vertex_1_y_14 = 10;
+        g_sim_dynamic_effect_request.mesh.vertex_2_y_20 = 10;
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
-        command[12] = 0;
-        command[11] = 10;
-        command[13] = (long)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
-        command[14] = 3;
-        command[15] = (long)(((FtSimCar *)(void *)car)->position_x * 1024.0);
-        command[16] = (long)(((FtSimCar *)(void *)car)->position_y * 1024.0);
-        command[17] = (long)(((FtSimCar *)(void *)car)->position_z * 1024.0);
-        command[18] = 0;
-        command[20] = 0;
-        command[19] = 358;
-        command[21] = 31;
-        ft_sim_insert_dynamic_world_object(command);
+        g_sim_dynamic_effect_request.mesh.vertex_3_z_30 = 0;
+        g_sim_dynamic_effect_request.mesh.vertex_3_y_2c = 10;
+        g_sim_dynamic_effect_request.mesh.animation_frames_34 = (const FtTransparentSpriteAnimationFrame *)(const void *)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
+        g_sim_dynamic_effect_request.mesh.mesh_field_38 = 3;
+        g_sim_dynamic_effect_request.mesh.position_x_3c = (int32_t)(((FtSimCar *)(void *)car)->position_x * 1024.0);
+        g_sim_dynamic_effect_request.mesh.position_y_40 = (int32_t)(((FtSimCar *)(void *)car)->position_y * 1024.0);
+        g_sim_dynamic_effect_request.mesh.position_z_44 = (int32_t)(((FtSimCar *)(void *)car)->position_z * 1024.0);
+        g_sim_dynamic_effect_request.mesh.animation_position_48 = 0;
+        g_sim_dynamic_effect_request.mesh.age_50 = 0;
+        g_sim_dynamic_effect_request.mesh.animation_step_4c = 358;
+        g_sim_dynamic_effect_request.mesh.lifetime_54 = 31;
+        ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
 
         /* Car-attached type9 block 11. */
-        command[1] = -60;
-        command[3] = -60;
-        command[4] = -60;
-        command[6] = 0;
-        command[7] = 60;
-        command[0] = 9;
-        command[2] = 10;
-        command[5] = 10;
-        command[8] = 10;
-        command[9] = 0;
-        command[10] = 60;
-        command[12] = -60;
-        command[11] = 10;
-        command[13] = (long)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
-        command[14] = 3;
+        g_sim_dynamic_effect_request.mesh.vertex_0_x_04 = -60;
+        g_sim_dynamic_effect_request.mesh.vertex_0_z_0c = -60;
+        g_sim_dynamic_effect_request.mesh.vertex_1_x_10 = -60;
+        g_sim_dynamic_effect_request.mesh.vertex_1_z_18 = 0;
+        g_sim_dynamic_effect_request.mesh.vertex_2_x_1c = 60;
+        g_sim_dynamic_effect_request.mesh.type_00 = 9;
+        g_sim_dynamic_effect_request.mesh.vertex_0_y_08 = 10;
+        g_sim_dynamic_effect_request.mesh.vertex_1_y_14 = 10;
+        g_sim_dynamic_effect_request.mesh.vertex_2_y_20 = 10;
+        g_sim_dynamic_effect_request.mesh.vertex_2_z_24 = 0;
+        g_sim_dynamic_effect_request.mesh.vertex_3_x_28 = 60;
+        g_sim_dynamic_effect_request.mesh.vertex_3_z_30 = -60;
+        g_sim_dynamic_effect_request.mesh.vertex_3_y_2c = 10;
+        g_sim_dynamic_effect_request.mesh.animation_frames_34 = (const FtTransparentSpriteAnimationFrame *)(const void *)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
+        g_sim_dynamic_effect_request.mesh.mesh_field_38 = 3;
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
-        command[15] = (long)(((FtSimCar *)(void *)car)->position_x * 1024.0);
-        command[16] = (long)(((FtSimCar *)(void *)car)->position_y * 1024.0);
-        command[17] = (long)(((FtSimCar *)(void *)car)->position_z * 1024.0);
-        command[18] = 0;
-        command[20] = 0;
-        command[19] = 358;
-        command[21] = 31;
-        ft_sim_insert_dynamic_world_object(command);
+        g_sim_dynamic_effect_request.mesh.position_x_3c = (int32_t)(((FtSimCar *)(void *)car)->position_x * 1024.0);
+        g_sim_dynamic_effect_request.mesh.position_y_40 = (int32_t)(((FtSimCar *)(void *)car)->position_y * 1024.0);
+        g_sim_dynamic_effect_request.mesh.position_z_44 = (int32_t)(((FtSimCar *)(void *)car)->position_z * 1024.0);
+        g_sim_dynamic_effect_request.mesh.animation_position_48 = 0;
+        g_sim_dynamic_effect_request.mesh.age_50 = 0;
+        g_sim_dynamic_effect_request.mesh.animation_step_4c = 358;
+        g_sim_dynamic_effect_request.mesh.lifetime_54 = 31;
+        ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
 
         /* Car-attached type9 block 12. */
-        command[1] = 60;
-        command[3] = -60;
-        command[4] = 60;
-        command[6] = 0;
-        command[7] = -60;
-        command[0] = 9;
-        command[9] = 0;
-        command[10] = -60;
-        command[2] = 10;
-        command[5] = 10;
-        command[8] = 10;
-        command[11] = 10;
-        command[13] = (long)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
-        command[14] = 3;
-        command[12] = -60;
+        g_sim_dynamic_effect_request.mesh.vertex_0_x_04 = 60;
+        g_sim_dynamic_effect_request.mesh.vertex_0_z_0c = -60;
+        g_sim_dynamic_effect_request.mesh.vertex_1_x_10 = 60;
+        g_sim_dynamic_effect_request.mesh.vertex_1_z_18 = 0;
+        g_sim_dynamic_effect_request.mesh.vertex_2_x_1c = -60;
+        g_sim_dynamic_effect_request.mesh.type_00 = 9;
+        g_sim_dynamic_effect_request.mesh.vertex_2_z_24 = 0;
+        g_sim_dynamic_effect_request.mesh.vertex_3_x_28 = -60;
+        g_sim_dynamic_effect_request.mesh.vertex_0_y_08 = 10;
+        g_sim_dynamic_effect_request.mesh.vertex_1_y_14 = 10;
+        g_sim_dynamic_effect_request.mesh.vertex_2_y_20 = 10;
+        g_sim_dynamic_effect_request.mesh.vertex_3_y_2c = 10;
+        g_sim_dynamic_effect_request.mesh.animation_frames_34 = (const FtTransparentSpriteAnimationFrame *)(const void *)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
+        g_sim_dynamic_effect_request.mesh.mesh_field_38 = 3;
+        g_sim_dynamic_effect_request.mesh.vertex_3_z_30 = -60;
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
-        command[15] = (long)(((FtSimCar *)(void *)car)->position_x * 1024.0);
-        command[16] = (long)(((FtSimCar *)(void *)car)->position_y * 1024.0);
-        command[17] = (long)(((FtSimCar *)(void *)car)->position_z * 1024.0);
-        command[18] = 0;
-        command[20] = 0;
-        command[19] = 358;
-        command[21] = 31;
-        ft_sim_insert_dynamic_world_object(command);
+        g_sim_dynamic_effect_request.mesh.position_x_3c = (int32_t)(((FtSimCar *)(void *)car)->position_x * 1024.0);
+        g_sim_dynamic_effect_request.mesh.position_y_40 = (int32_t)(((FtSimCar *)(void *)car)->position_y * 1024.0);
+        g_sim_dynamic_effect_request.mesh.position_z_44 = (int32_t)(((FtSimCar *)(void *)car)->position_z * 1024.0);
+        g_sim_dynamic_effect_request.mesh.animation_position_48 = 0;
+        g_sim_dynamic_effect_request.mesh.age_50 = 0;
+        g_sim_dynamic_effect_request.mesh.animation_step_4c = 358;
+        g_sim_dynamic_effect_request.mesh.lifetime_54 = 31;
+        ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
 
         ft_sound_start_positional_sound(0, 2, 5, 0, 65536, 22000, 0,
             (float)(x_value / 1024), (float)(z_value / 1024));
@@ -440,23 +424,23 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
     if (lifetime - mode == 20) {
         loop_count = 10;
         do {
-            command[0] = 11;
-            command[1] = car_index;
-            command[2] = 0;
-            command[3] = (long)(((double)ft_math_draw_random_unit() *
+            g_sim_dynamic_effect_request.words[0] = 11;
+            g_sim_dynamic_effect_request.words[1] = car_index;
+            g_sim_dynamic_effect_request.words[2] = 0;
+            g_sim_dynamic_effect_request.words[3] = (int32_t)(((double)ft_math_draw_random_unit() *
                 359.0) * 1024.0);
-            command[4] = (long)(((double)ft_math_draw_random_unit() *
+            g_sim_dynamic_effect_request.words[4] = (int32_t)(((double)ft_math_draw_random_unit() *
                 359.0) * 1024.0);
-            command[5] = 0;
-            command[6] = 0;
-            command[7] = 10240;
-            command[9] = 60;
-            command[8] = 0;
-            ft_sim_insert_dynamic_world_object(command);
+            g_sim_dynamic_effect_request.words[5] = 0;
+            g_sim_dynamic_effect_request.words[6] = 0;
+            g_sim_dynamic_effect_request.words[7] = 10240;
+            g_sim_dynamic_effect_request.words[9] = 60;
+            g_sim_dynamic_effect_request.words[8] = 0;
+            ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
         } while (--loop_count != 0);
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
         ft_sound_start_positional_sound(0, 4, 3, 0, 57344, 0, 0,
-            (float)(long)((FtSimCar *)(void *)car)->position_x, (float)(long)((FtSimCar *)(void *)car)->position_z);
+            (float)(int32_t)((FtSimCar *)(void *)car)->position_x, (float)(int32_t)((FtSimCar *)(void *)car)->position_z);
     }
     if (lifetime - 40 < mode) {
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
@@ -469,7 +453,7 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
                 geometry_id = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307(((unsigned char *)(uintptr_t)g_race_track_segments) + direction * 24, 0x30);
                 if (0.0 > heading) heading += 6.2831853071796;
             } else {
-                reverse_slot = (long *)(void *)(((unsigned char *)(uintptr_t)g_race_track_segments) + magnitude * 24 + 0x3c);
+                reverse_slot = (int32_t *)(void *)(((unsigned char *)(uintptr_t)g_race_track_segments) + magnitude * 24 + 0x3c);
                 geometry_id = *reverse_slot;
                 heading = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_D4307(((unsigned char *)(uintptr_t)g_race_track_segments) + magnitude * 24, 0x40) - 1.5707963267949;
                 if (0.0 > heading) heading += 6.2831853071796;
@@ -496,10 +480,10 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
             if (heading < 0.0) heading += 6.2831853071796;
         }
         /* Observed stride is 20, including the Z read at offset 20. */
-        geometry = (long *)(uintptr_t)g_sim_level_placements + geometry_id * 5;
+        geometry = (int32_t *)(uintptr_t)g_sim_level_placements + geometry_id * 5;
         origin_x = 25600 + geometry[3];
         origin_y = geometry[4];
-        mesh = (long *)(uintptr_t)g_level_mesh_data + geometry[1];
+        mesh = (int32_t *)(uintptr_t)g_level_mesh_data + geometry[1];
         origin_z = 25600 + geometry[5];
         face = mesh + 2 + mesh[0] * 3;
         remaining = mesh[1];
@@ -508,7 +492,7 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
                 a = face[1] * 3;
                 b = face[2] * 3;
                 c = face[3] * 3;
-                if (((unsigned long)face[0] & 0xffff0000UL) < 0x00280000UL) {
+                if (((uint32_t)face[0] & 0xffff0000UL) < 0x00280000UL) {
                     sum_x += mesh[a + 2] + origin_x;
                     sum_x += (mesh[b + 2] + origin_x);
                     sum_x += (origin_x + mesh[c + 2]);
@@ -575,43 +559,29 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
             ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index))->is_just_recovered = 1;
             ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index))->is_recovering_crash = 0;
             ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index))->turbo_charge = 100.0;
-            if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307((void *)(uintptr_t)(g_car_world_object_base +
-                    (car_index << 5)), 0x1c) == 0 && FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CHEAT_GATE == 0) {
-                ft_scene_insert_world_spatial_object((void *)(uintptr_t)
-                    (g_car_world_object_base + (car_index << 5)));
+            if (g_car_world_object_base[car_index].movement_mode == 0 && FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CHEAT_GATE == 0) {
+                ft_scene_insert_world_spatial_object(&g_car_world_object_base[car_index]);
             }
-            if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_GROUP +
-                    (car_index << 7)), 0x1c) == 0) {
-                ft_scene_insert_world_spatial_object((void *)(uintptr_t)
-                    (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_GROUP + (car_index << 7)));
+            if (g_race_car_wheel_transforms[car_index * 4].movement_mode == 0) {
+                ft_scene_insert_world_spatial_object(&g_race_car_wheel_transforms[car_index * 4]);
             }
-            if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_GROUP +
-                    (car_index << 7)), 0x3c) == 0) {
-                ft_scene_insert_world_spatial_object((void *)(uintptr_t)
-                    (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_GROUP + (car_index << 7) + 0x20));
+            if (g_race_car_wheel_transforms[car_index * 4 + 1].movement_mode == 0) {
+                ft_scene_insert_world_spatial_object(&g_race_car_wheel_transforms[car_index * 4 + 1]);
             }
-            if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_GROUP +
-                    (car_index << 7)), 0x5c) == 0) {
-                ft_scene_insert_world_spatial_object((void *)(uintptr_t)
-                    (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_GROUP + (car_index << 7) + 0x40));
+            if (g_race_car_wheel_transforms[car_index * 4 + 2].movement_mode == 0) {
+                ft_scene_insert_world_spatial_object(&g_race_car_wheel_transforms[car_index * 4 + 2]);
             }
-            if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_GROUP +
-                    (car_index << 7)), 0x7c) == 0) {
-                ft_scene_insert_world_spatial_object((void *)(uintptr_t)
-                    (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_GROUP + (car_index << 7) + 0x60));
+            if (g_race_car_wheel_transforms[car_index * 4 + 3].movement_mode == 0) {
+                ft_scene_insert_world_spatial_object(&g_race_car_wheel_transforms[car_index * 4 + 3]);
             }
-            if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307((void *)(uintptr_t)(g_race_car_object_transforms +
-                    (car_index << 5)), 0x1c) == 0 && FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CHEAT_GATE == 0) {
-                ft_scene_insert_world_spatial_object((void *)(uintptr_t)
-                    (g_race_car_object_transforms + (car_index << 5)));
+            if (g_race_car_object_transforms[car_index].movement_mode == 0 && FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CHEAT_GATE == 0) {
+                ft_scene_insert_world_spatial_object(&g_race_car_object_transforms[car_index]);
             }
-            if (((long *)(uintptr_t)g_race_participant_base)[
+            if (((int32_t *)(uintptr_t)g_race_participant_base)[
                     car_index + car_index * 18] == 7 &&
                     0 == FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CHEAT_GATE) {
-                if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_EXTRA +
-                        (car_index << 5)), 0x1c) == 0) {
-                    ft_scene_insert_world_spatial_object((void *)(uintptr_t)
-                        (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_EXTRA + (car_index << 5)));
+                if (g_race_car_body_transforms[car_index].movement_mode == 0) {
+                    ft_scene_insert_world_spatial_object(&g_race_car_body_transforms[car_index]);
                 }
             }
 
@@ -631,39 +601,38 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
  * Returns: nothing. Global owner base is reloaded across spatial calls. */
 void ft_sim_update_dynamic_world_object_spatial_state(
     FtDynamicMeshMoveState *state,
-    long object_index)
+    int32_t object_index)
 {
     /* This local and independent calculation order improves the measured
      * MSVC 4.2 allocation; keep the arithmetic and captured reads intact. */
-    long vertex_0_x;
-    long position_x;
-    long vertex_1_y;
-    long vertex_2_x;
+    int32_t vertex_0_x;
+    int32_t position_x;
+    int32_t vertex_1_y;
+    int32_t vertex_2_x;
     int vertex_2_z;
-    FtAnimatedMeshFrame *animation_frames;
-    long vertex_2_y;
-    long vertex_3_x;
+    FtTransparentSpriteAnimationFrame *animation_frames;
+    int32_t vertex_2_y;
+    int32_t vertex_3_x;
     int vertex_0_y;
     int vertex_1_x;
-    long age;
-    long position_z;
-    long position_y;
+    int32_t age;
+    int32_t position_z;
+    int32_t position_y;
     int vertex_1_z;
     int vertex_0_z;
-    long vertex_3_y;
+    int32_t vertex_3_y;
     /* Original stores the cursor, then reloads it for signed /1024. */
-    long animation_position;
-    long animation_step;
+    int32_t animation_position;
+    int32_t animation_step;
     /* This declaration order keeps the captured mesh in ECX and the last
      * vertex Z in EDX through initialization under MSVC 4.2. */
-    long mesh_field;
+    int32_t mesh_field;
     int lifetime;
 
     int bounds_offset;
     int vertex_3_z;
-    FtDynamicWorldOwnerSlotPartial *owner_slot;
-    long owner_offset;
-    FtAnimatedMeshFrame *frame;
+    FtAnimatedObjectTransform *owner_slot;
+    FtTransparentSpriteAnimationFrame *frame;
     vertex_0_x = state->vertex_0_x_04;
     vertex_0_y = state->vertex_0_y_08;
     vertex_0_z = state->vertex_0_z_0c;
@@ -677,7 +646,7 @@ void ft_sim_update_dynamic_world_object_spatial_state(
     vertex_3_y = state->vertex_3_y_2c;
     vertex_3_z = state->vertex_3_z_30;
     mesh_field = state->mesh_field_38;
-    animation_frames = (FtAnimatedMeshFrame *)state->animation_frames_34;
+    animation_frames = (FtTransparentSpriteAnimationFrame *)state->animation_frames_34;
     position_x = state->position_x_3c;
     position_y = state->position_y_40;
     position_z = state->position_z_44;
@@ -714,23 +683,21 @@ void ft_sim_update_dynamic_world_object_spatial_state(
         ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->polygon_1_field_8c = mesh_field;
 
         ft_scene_initialize_spatial_object(
-            (*(uint8_t * *)&g_sim_dynamic_world_owner_slots) +
-                object_index * FT_DEFERRED_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_STRIDE,
-            g_dynamic_world_object_bounds_storage + bounds_offset, mesh_field, 200, 0, 20, 0);
+            &g_sim_dynamic_world_owner_slots[object_index],
+            (const FtWorldMesh *)(g_dynamic_world_object_bounds_storage + bounds_offset), mesh_field, 200, 0, 20, 0);
     }
 
-    owner_offset = object_index * FT_DEFERRED_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_STRIDE;
     /* The native pointer alias restores the original 831-byte body size.
      * Preserve the repeated base reads; spatial calls can replace this base. */
-    ((FtDynamicWorldOwnerSlotPartial *)((*(uint8_t * *)&g_sim_dynamic_world_owner_slots) + owner_offset))->position_x_04 = position_x / 1024;
-    ((FtDynamicWorldOwnerSlotPartial *)((*(uint8_t * *)&g_sim_dynamic_world_owner_slots) + owner_offset))->position_y_08 = position_y / 1024;
-    ((FtDynamicWorldOwnerSlotPartial *)((*(uint8_t * *)&g_sim_dynamic_world_owner_slots) + owner_offset))->position_z_0c = position_z / 1024;
-    ((FtDynamicWorldOwnerSlotPartial *)((*(uint8_t * *)&g_sim_dynamic_world_owner_slots) + owner_offset))->orientation_x_10 = 0;
-    ((FtDynamicWorldOwnerSlotPartial *)((*(uint8_t * *)&g_sim_dynamic_world_owner_slots) + owner_offset))->orientation_y_14 = 0;
-    ((FtDynamicWorldOwnerSlotPartial *)((*(uint8_t * *)&g_sim_dynamic_world_owner_slots) + owner_offset))->orientation_z_18 = 0;
+    (&g_sim_dynamic_world_owner_slots[object_index])->position_x = position_x / 1024;
+    (&g_sim_dynamic_world_owner_slots[object_index])->position_y = position_y / 1024;
+    (&g_sim_dynamic_world_owner_slots[object_index])->position_z = position_z / 1024;
+    (&g_sim_dynamic_world_owner_slots[object_index])->angle_x = 0;
+    (&g_sim_dynamic_world_owner_slots[object_index])->angle_y = 0;
+    (&g_sim_dynamic_world_owner_slots[object_index])->angle_z = 0;
 
-    owner_slot = (FtDynamicWorldOwnerSlotPartial *)((*(uint8_t * *)&g_sim_dynamic_world_owner_slots) + owner_offset);
-    if (owner_slot->linked_1c == 0) {
+    owner_slot = &g_sim_dynamic_world_owner_slots[object_index];
+    if (owner_slot->movement_mode == 0) {
         ft_scene_insert_world_spatial_object(owner_slot);
     } else if (ft_scene_move_world_object(owner_slot) != 0) {
         ft_diag_debug_log(FT_DEFERRED_DYNAMIC_WORLD_OBJECT_UPDATE_MOVE_OBJECT_WATER_SPLASH_DIAGNOSTIC);
@@ -755,7 +722,7 @@ void ft_sim_update_dynamic_world_object_spatial_state(
     ++age;
     if (age >= lifetime) {
         /* The spatial helpers can change the global owner base. */
-        ft_scene_remove_world_spatial_object((void *)((*(uint8_t * *)&g_sim_dynamic_world_owner_slots) + owner_offset));
+        ft_scene_remove_world_spatial_object(&g_sim_dynamic_world_owner_slots[object_index]);
         state->type_00 = 0;
     }
     state->age_50 = age;

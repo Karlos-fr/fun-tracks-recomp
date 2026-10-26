@@ -7,9 +7,10 @@
  */
 #define FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS
 #include "application/race_session.h"
+#include "renderer/sprite_descriptor.h"
 #include "reconstruction/global_data_links.h"
 #include "settings/game_settings.h"
-extern long g_graphics_mode_selection;
+extern int32_t g_graphics_mode_selection;
 #include "application/level_mesh_processing.h"
 #include <math.h>
 #include <stdlib.h>
@@ -18,7 +19,7 @@ extern long g_graphics_mode_selection;
 /* Defined by region_rendering.c. */
 void ft_gfx_release_menu_background_data(void);
 
-#define FT_RESOURCE_DESCRIPTOR (*(long * *)&g_race_panel_layout)
+#define FT_RESOURCE_DESCRIPTOR (*(int32_t * *)&g_race_panel_layout)
 
 /* Load ghost recordings and prepare their playback meshes and transforms.
  * Reconstructed grouping; original object boundary remains unproven.
@@ -45,7 +46,7 @@ void ft_gfx_release_menu_background_data(void);
 /* The inline copy has its own index lifetime: MSVC 4.2 then uses the
  * original source/destination registers in the wheel loop. This boundary is
  * measured codegen context, not evidence of an original helper. */
-static __inline void copy_ghost_mesh_values(long *mesh, long *destination)
+static __inline void copy_ghost_mesh_values(int32_t *mesh, int32_t *destination)
 {
     int index = 0;
     if (mesh[0] * 3 + mesh[1] * 11 + 2 > 0) {
@@ -74,25 +75,25 @@ void ft_app_load_ghost_car_recording(void)
     char local_frame[52];
     int source_polygon_offset;
     unsigned char *frame_source;
-    long frame_offset;
+    int32_t frame_offset;
     unsigned char *recording;
     int copied_values;
     int body_mesh_value_count;
     unsigned char *body_mesh;
-    FtAddress32 recording_arena;
-    long polygon_offset;
-    long polygon_index;
-    long vertex_triplets;
-    long track_index;
-    long *body_mesh_cursor;
-    long *ghost_body_cursor;
-    long vertex_byte_offset;
-    long wheel_x_offset;
-    long wheel_z_offset;
-    long transform_offset;
+    int32_t recording_arena;
+    int32_t polygon_offset;
+    int32_t polygon_index;
+    int32_t vertex_triplets;
+    int32_t track_index;
+    int32_t *body_mesh_cursor;
+    int32_t *ghost_body_cursor;
+    int32_t vertex_byte_offset;
+    int32_t wheel_x_offset;
+    int32_t wheel_z_offset;
+    int32_t transform_offset;
     int wheel_vertex_value;
-    long polygon_position;
-    long body_source_offset;
+    int32_t polygon_position;
+    int32_t body_source_offset;
 
     recording_arena = ft_platform_create_named_memory_arena(0);
     recording = (unsigned char *)(uintptr_t)ft_platform_allocate_from_memory_arena(
@@ -123,10 +124,10 @@ void ft_app_load_ghost_car_recording(void)
         goto cleanup;
     }
 
-    g_ghost_playback_car_index = (long)*(short *)(void *)recording;
-    track_index = (long)*(short *)(void *)(recording + 2);
+    g_ghost_playback_car_index = (int32_t)*(short *)(void *)recording;
+    track_index = (int32_t)*(short *)(void *)(recording + 2);
     g_race_ghost_time_cs =
-        (long)*(short *)(void *)(recording + 4);
+        (int32_t)*(short *)(void *)(recording + 4);
     sprintf(g_race_ghost_driver_name,
         "%s",
         recording + 6);
@@ -161,49 +162,49 @@ void ft_app_load_ghost_car_recording(void)
             ft_app_fatal_out_of_memory();
         }
 
-        *(long *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms + 4) =
-            (long)FT_GHOST_FIRST_CAR->position_x;
-        *(long *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms + 8) =
-            (long)FT_GHOST_FIRST_CAR->position_y;
-        *(long *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms + 12) =
-            (long)FT_GHOST_FIRST_CAR->position_z;
-        *(long *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms + 16) =
-            (long)(FT_GHOST_FIRST_CAR->roll_rad *
+        *(int32_t *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms + 4) =
+            (int32_t)FT_GHOST_FIRST_CAR->position_x;
+        *(int32_t *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms + 8) =
+            (int32_t)FT_GHOST_FIRST_CAR->position_y;
+        *(int32_t *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms + 12) =
+            (int32_t)FT_GHOST_FIRST_CAR->position_z;
+        *(int32_t *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms + 16) =
+            (int32_t)(FT_GHOST_FIRST_CAR->roll_rad *
                 572.957795130822);
-        *(long *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms + 20) =
-            (long)(FT_GHOST_FIRST_CAR->heading_rad *
+        *(int32_t *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms + 20) =
+            (int32_t)(FT_GHOST_FIRST_CAR->heading_rad *
                 572.957795130822);
-        *(long *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms + 24) =
-            (long)(FT_GHOST_FIRST_CAR->pitch_rad *
+        *(int32_t *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms + 24) =
+            (int32_t)(FT_GHOST_FIRST_CAR->pitch_rad *
                 572.957795130822);
 
         body_mesh = (unsigned char *)(uintptr_t)
-            ((FtAddress32 *)(void *)&g_car_mesh_asset_table_anchor)[g_ghost_playback_car_index];
+            g_car_mesh_table[g_ghost_playback_car_index];
         body_mesh_value_count =
-            *(long *)(void *)body_mesh * 3 + *(long *)(void *)(body_mesh + 4) * 11 + 2;
+            *(int32_t *)(void *)body_mesh * 3 + *(int32_t *)(void *)(body_mesh + 4) * 11 + 2;
         if (body_mesh_value_count > FT_GHOST_BODY_RESOURCE_LIMIT) {
             ft_diag_debug_log("TO LITTLE CAR MSH MEMORY!!\n");
             exit(1);
         }
 
         copied_values = 0;
-        if (*(long *)(void *)body_mesh * 3 +
-                *(long *)(void *)(body_mesh + 4) * 11 + 2 > 0) {
-            body_mesh_cursor = (long *)(void *)body_mesh;
-            ghost_body_cursor = (long *)(void *)&g_ghost_body_mesh_vertex_count;
+        if (*(int32_t *)(void *)body_mesh * 3 +
+                *(int32_t *)(void *)(body_mesh + 4) * 11 + 2 > 0) {
+            body_mesh_cursor = (int32_t *)(void *)body_mesh;
+            ghost_body_cursor = (int32_t *)(void *)&g_ghost_body_mesh_vertex_count;
             do {
                 *ghost_body_cursor = *body_mesh_cursor;
                 ++body_mesh_cursor;
                 ++ghost_body_cursor;
                 ++copied_values;
                 body_mesh_value_count =
-                    *(long *)(void *)body_mesh * 3 +
-                    *(long *)(void *)(body_mesh + 4) * 11 + 2;
+                    *(int32_t *)(void *)body_mesh * 3 +
+                    *(int32_t *)(void *)(body_mesh + 4) * 11 + 2;
             } while (copied_values < body_mesh_value_count);
         }
 
         polygon_index = 0;
-        if (*(long *)(void *)(body_mesh + 4) > 0) {
+        if (*(int32_t *)(void *)(body_mesh + 4) > 0) {
             body_source_offset = 0;
             /* Reuse the later wheel ordinal for this body byte offset;
              * separate lifetimes restore the destination register. */
@@ -211,26 +212,26 @@ void ft_app_load_ghost_car_recording(void)
             do {
                 body_source_offset += 44;
                 ++polygon_index;
-                vertex_triplets = *(long *)(void *)body_mesh * 3;
-                *(long *)(void *)(FT_GHOST_BODY_MESH_STORAGE_BASE +
+                vertex_triplets = *(int32_t *)(void *)body_mesh * 3;
+                *(int32_t *)(void *)(FT_GHOST_BODY_MESH_STORAGE_BASE +
                     vertex_triplets * 4 + polygon_position + 40) = 20;
-                vertex_triplets = *(long *)(void *)body_mesh * 3;
+                vertex_triplets = *(int32_t *)(void *)body_mesh * 3;
                 vertex_byte_offset = vertex_triplets * 4;
-                *(long *)((unsigned char *)((unsigned long)FT_GHOST_BODY_MESH_STORAGE_BASE + vertex_byte_offset) + polygon_position + 44) =
-                    *(long *)(FT_GHOST_BODY_MESH_STORAGE_BASE + vertex_byte_offset + body_source_offset);
-                vertex_triplets = *(long *)(void *)body_mesh * 3;
+                *(int32_t *)((unsigned char *)((uint32_t)FT_GHOST_BODY_MESH_STORAGE_BASE + vertex_byte_offset) + polygon_position + 44) =
+                    *(int32_t *)(FT_GHOST_BODY_MESH_STORAGE_BASE + vertex_byte_offset + body_source_offset);
+                vertex_triplets = *(int32_t *)(void *)body_mesh * 3;
                 vertex_byte_offset = vertex_triplets * 4;
-                *(long *)((unsigned char *)((unsigned long)FT_GHOST_BODY_MESH_STORAGE_BASE + vertex_byte_offset) + polygon_position + 48) =
-                    *(long *)(FT_GHOST_BODY_MESH_STORAGE_BASE + vertex_byte_offset + body_source_offset + 4);
-                vertex_triplets = *(long *)(void *)body_mesh * 3;
+                *(int32_t *)((unsigned char *)((uint32_t)FT_GHOST_BODY_MESH_STORAGE_BASE + vertex_byte_offset) + polygon_position + 48) =
+                    *(int32_t *)(FT_GHOST_BODY_MESH_STORAGE_BASE + vertex_byte_offset + body_source_offset + 4);
+                vertex_triplets = *(int32_t *)(void *)body_mesh * 3;
                 vertex_byte_offset = vertex_triplets * 4;
-                *(long *)((unsigned char *)((unsigned long)FT_GHOST_BODY_MESH_STORAGE_BASE + vertex_byte_offset) + polygon_position + 52) =
-                    *(long *)(FT_GHOST_BODY_MESH_STORAGE_BASE + vertex_byte_offset + body_source_offset + 8);
-                vertex_triplets = *(long *)(void *)body_mesh * 3;
-                *(long *)(void *)(FT_GHOST_BODY_MESH_STORAGE_BASE +
+                *(int32_t *)((unsigned char *)((uint32_t)FT_GHOST_BODY_MESH_STORAGE_BASE + vertex_byte_offset) + polygon_position + 52) =
+                    *(int32_t *)(FT_GHOST_BODY_MESH_STORAGE_BASE + vertex_byte_offset + body_source_offset + 8);
+                vertex_triplets = *(int32_t *)(void *)body_mesh * 3;
+                *(int32_t *)(void *)(FT_GHOST_BODY_MESH_STORAGE_BASE +
                     vertex_triplets * 4 + polygon_position + 56) = 1;
                 polygon_position += 20;
-            } while (polygon_index < *(long *)(void *)(body_mesh + 4));
+            } while (polygon_index < *(int32_t *)(void *)(body_mesh + 4));
         }
 
         if (ft_scene_allocate_world_spatial_object(
@@ -250,22 +251,22 @@ void ft_app_load_ghost_car_recording(void)
         transform_offset = 0;
         while (frame_offset < 8320) {
             body_mesh = (unsigned char *)(uintptr_t)
-                ((FtAddress32 *)(void *)&g_ghost_wheel_mesh_table_anchor)
+                g_ghost_wheel_mesh_table_anchor
                     [track_index + g_ghost_playback_car_index * 4];
             body_mesh_value_count =
-                *(long *)(void *)body_mesh * 3 +
-                *(long *)(void *)(body_mesh + 4) * 11 + 2;
+                *(int32_t *)(void *)body_mesh * 3 +
+                *(int32_t *)(void *)(body_mesh + 4) * 11 + 2;
             if (body_mesh_value_count > 520) {
                 ft_diag_debug_log("TO LITTLE WHEEL MSH MEMORY!!\n");
                 exit(1);
             }
 
-            copy_ghost_mesh_values((long *)body_mesh,
-                (long *)(FT_GHOST_WHEEL_MESH_COPY_BASE + frame_offset));
+            copy_ghost_mesh_values((int32_t *)body_mesh,
+                (int32_t *)(FT_GHOST_WHEEL_MESH_COPY_BASE + frame_offset));
 
             polygon_index = 0;
-            if (*(long *)(void *)body_mesh > 0) {
-                ghost_body_cursor = (long *)(void *)(FT_GHOST_WHEEL_MESH_STORAGE_BASE +
+            if (*(int32_t *)(void *)body_mesh > 0) {
+                ghost_body_cursor = (int32_t *)(void *)(FT_GHOST_WHEEL_MESH_STORAGE_BASE +
                     frame_offset + 40);
                 /* The original captures both wheel offsets before any vertex write. */
                 wheel_x_offset = g_race_wheel_offsets_x[track_index + g_ghost_playback_car_index * 4];
@@ -277,64 +278,64 @@ void ft_app_load_ghost_car_recording(void)
                     ++polygon_index;
                     ghost_body_cursor[-3] = wheel_vertex_value;
                     ghost_body_cursor[-1] += wheel_z_offset;
-                } while (*(long *)(void *)body_mesh > polygon_index);
+                } while (*(int32_t *)(void *)body_mesh > polygon_index);
             }
 
             polygon_position = 0;
-            if (*(long *)(void *)(body_mesh + 4) > 0) {
+            if (*(int32_t *)(void *)(body_mesh + 4) > 0) {
                 source_polygon_offset = 0;
                 polygon_offset = frame_offset;
                 do {
-                    vertex_triplets = *(long *)(void *)body_mesh * 3;
+                    vertex_triplets = *(int32_t *)(void *)body_mesh * 3;
                     polygon_offset += 20;
-                    *(long *)(void *)((unsigned char *)FT_GHOST_WHEEL_MESH_STORAGE_BASE +
+                    *(int32_t *)(void *)((unsigned char *)FT_GHOST_WHEEL_MESH_STORAGE_BASE +
                         vertex_triplets * 4 + polygon_offset + 20) = 20;
-                    vertex_triplets = *(long *)(void *)body_mesh * 3;
+                    vertex_triplets = *(int32_t *)(void *)body_mesh * 3;
                     vertex_byte_offset = vertex_triplets * 4;
-                    *(long *)(void *)((unsigned char *)FT_GHOST_WHEEL_MESH_STORAGE_BASE +
+                    *(int32_t *)(void *)((unsigned char *)FT_GHOST_WHEEL_MESH_STORAGE_BASE +
                         vertex_byte_offset + polygon_offset + 24) =
-                        *(long *)(void *)((unsigned char *)FT_GHOST_WHEEL_MESH_STORAGE_BASE +
+                        *(int32_t *)(void *)((unsigned char *)FT_GHOST_WHEEL_MESH_STORAGE_BASE +
                             frame_offset + vertex_byte_offset + source_polygon_offset + 44);
-                    vertex_triplets = *(long *)(void *)body_mesh * 3;
+                    vertex_triplets = *(int32_t *)(void *)body_mesh * 3;
                     vertex_byte_offset = vertex_triplets * 4;
-                    *(long *)(void *)((unsigned char *)FT_GHOST_WHEEL_MESH_STORAGE_BASE +
+                    *(int32_t *)(void *)((unsigned char *)FT_GHOST_WHEEL_MESH_STORAGE_BASE +
                         vertex_byte_offset + polygon_offset + 28) =
-                        *(long *)(void *)((unsigned char *)FT_GHOST_WHEEL_MESH_STORAGE_BASE +
+                        *(int32_t *)(void *)((unsigned char *)FT_GHOST_WHEEL_MESH_STORAGE_BASE +
                             frame_offset + vertex_byte_offset + source_polygon_offset + 48);
-                    vertex_triplets = *(long *)(void *)body_mesh * 3;
+                    vertex_triplets = *(int32_t *)(void *)body_mesh * 3;
                     vertex_byte_offset = vertex_triplets * 4;
-                    *(long *)(void *)((unsigned char *)FT_GHOST_WHEEL_MESH_STORAGE_BASE +
+                    *(int32_t *)(void *)((unsigned char *)FT_GHOST_WHEEL_MESH_STORAGE_BASE +
                         vertex_byte_offset + polygon_offset + 32) =
-                        *(long *)(void *)((unsigned char *)FT_GHOST_WHEEL_MESH_STORAGE_BASE +
+                        *(int32_t *)(void *)((unsigned char *)FT_GHOST_WHEEL_MESH_STORAGE_BASE +
                             frame_offset + vertex_byte_offset + source_polygon_offset + 52);
-                    vertex_triplets = *(long *)(void *)body_mesh * 3;
-                    *(long *)(void *)((unsigned char *)FT_GHOST_WHEEL_MESH_STORAGE_BASE +
+                    vertex_triplets = *(int32_t *)(void *)body_mesh * 3;
+                    *(int32_t *)(void *)((unsigned char *)FT_GHOST_WHEEL_MESH_STORAGE_BASE +
                         vertex_triplets * 4 + polygon_offset + 36) = 1;
                     source_polygon_offset += 44;
                     ++polygon_position;
-                } while (*(long *)(void *)(body_mesh + 4) > polygon_position);
+                } while (*(int32_t *)(void *)(body_mesh + 4) > polygon_position);
             }
 
-            *(long *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms +
+            *(int32_t *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms +
                     transform_offset + 36) =
-                (long)FT_GHOST_FIRST_CAR->position_x;
-            *(long *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms +
+                (int32_t)FT_GHOST_FIRST_CAR->position_x;
+            *(int32_t *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms +
                     transform_offset + 40) =
-                (long)FT_GHOST_FIRST_CAR->position_y;
-            *(long *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms +
+                (int32_t)FT_GHOST_FIRST_CAR->position_y;
+            *(int32_t *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms +
                     transform_offset + 44) =
-                (long)FT_GHOST_FIRST_CAR->position_z;
-            *(long *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms +
+                (int32_t)FT_GHOST_FIRST_CAR->position_z;
+            *(int32_t *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms +
                     transform_offset + 48) =
-                (long)(FT_GHOST_FIRST_CAR->roll_rad *
+                (int32_t)(FT_GHOST_FIRST_CAR->roll_rad *
                     572.957795130822);
-            *(long *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms +
+            *(int32_t *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms +
                     transform_offset + 52) =
-                (long)(FT_GHOST_FIRST_CAR->heading_rad *
+                (int32_t)(FT_GHOST_FIRST_CAR->heading_rad *
                     572.957795130822);
-            *(long *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms +
+            *(int32_t *)(void *)((unsigned char *)(uintptr_t)g_ghost_object_transforms +
                     transform_offset + 56) =
-                (long)(FT_GHOST_FIRST_CAR->pitch_rad *
+                (int32_t)(FT_GHOST_FIRST_CAR->pitch_rad *
                     572.957795130822);
 
             if (ft_scene_allocate_world_spatial_object(
@@ -360,14 +361,10 @@ void ft_app_load_ghost_car_recording(void)
     }
 
 cleanup:
-    ft_platform_release_named_memory_arena((FtAddress32)recording_arena);
+    ft_platform_release_named_memory_arena(recording_arena);
 }
 #define FT_FRAME_BUFFER_BYTE_COUNT 0x75300
 #define FT_FUN_WIN_BTZ_SIZE 1431
-#define FT_SESSION_DWORD(block, index) \
-    (((FtAddress32 *)(void *)(block))[index])
-#define FT_GRAPHICS_BACKEND_CONFIG_ADDRESS \
-    ((uint32_t)(uintptr_t)g_graphics_backend_config_block)
 #define FT_SESSION_TRACKED_ALLOCATION g_race_source_picture_buffer
 #define FT_FUN_WIN_BTZ_BUFFER ((void *)&g_settings_race)
 #define FT_FUN_WIN_BTZ_FILE_NAME "fun_win.btz"
@@ -378,7 +375,7 @@ void ft_app_reload_session_resources(void)
 {
     int32_t byte_index;
 
-    ft_render_upload_graphics_palette(FT_GRAPHICS_BACKEND_CONFIG_ADDRESS);
+    ft_render_upload_graphics_palette(g_graphics_backend_config_block);
     for (byte_index = 0;
          byte_index < FT_FRAME_BUFFER_BYTE_COUNT;
          ++byte_index) {
@@ -394,15 +391,15 @@ void ft_app_reload_session_resources(void)
     ft_app_save_fun_win_btz_state();
 
     ft_platform_release_tracked_allocation(0, FT_SESSION_TRACKED_ALLOCATION);
-    ft_render_release_lft_font((*(long *)&g_race_resource_handles[17]));
-    ft_render_release_lft_font((*(long *)&g_race_resource_handles[23]));
-    ft_render_release_lft_font((*(long *)&g_race_resource_handles[26]));
-    ft_render_release_lft_font((*(long *)&g_race_resource_handles[18]));
-    ft_render_release_lft_font((*(long *)&g_race_resource_handles[24]));
-    ft_render_release_lft_font((*(long *)&g_race_resource_handles[27]));
-    ft_render_release_lft_font((*(long *)&g_race_resource_handles[19]));
-    ft_render_release_lft_font((*(long *)&g_race_resource_handles[25]));
-    ft_render_release_lft_font((*(long *)&g_race_resource_handles[28]));
+    ft_render_release_lft_font(g_race_font_handles.yellow[0]);
+    ft_render_release_lft_font(g_race_font_handles.position[0]);
+    ft_render_release_lft_font(g_race_font_handles.speed[0]);
+    ft_render_release_lft_font(g_race_font_handles.yellow[1]);
+    ft_render_release_lft_font(g_race_font_handles.position[1]);
+    ft_render_release_lft_font(g_race_font_handles.speed[1]);
+    ft_render_release_lft_font(g_race_font_handles.yellow[2]);
+    ft_render_release_lft_font(g_race_font_handles.position[2]);
+    ft_render_release_lft_font(g_race_font_handles.speed[2]);
 
     ft_app_release_session_resource_collection();
     ft_file_write_exact_file_contents(
@@ -427,11 +424,11 @@ void ft_app_reload_session_resources(void)
  */
 void ft_app_release_renderer_session_resources(void)
 {
-    FtAddress32 *cursor;
-    long outer_count;
-    long inner_count;
+    FtSoftwareRendererResourceHandle **cursor;
+    int32_t outer_count;
+    int32_t inner_count;
     /* Keep the matrix cursor separate: MSVC 4.2 assigns EBX here. */
-    FtAddress32 *matrix_cursor;
+    FtSoftwareRendererResourceHandle **matrix_cursor;
 
     ft_render_manage_software_resource_handle(0, g_race_resource_handles[(0)]);
     ft_render_manage_software_resource_handle(0, g_race_resource_handles[(1)]);
@@ -439,67 +436,67 @@ void ft_app_release_renderer_session_resources(void)
     ft_render_manage_software_resource_handle(0, g_race_resource_handles[(3)]);
 
     ft_render_manage_software_resource_handle(0, g_race_resource_handles[(4)]);
-    cursor = ((FtAddress32 *)(void *)&(*((uint8_t *)&g_race_resource_handles[5])));
+    cursor = &g_race_resource_handles[5];
     do {
         ft_render_manage_software_resource_handle(0, *cursor);
         ++cursor;
-    } while (cursor < ((FtAddress32 *)&g_race_resource_handles[14]));
+    } while (cursor < &g_race_resource_handles[14]);
 
-    cursor = ((FtAddress32 *)&g_race_resource_handles[14]);
+    cursor = &g_race_resource_handles[14];
     do {
         ft_render_manage_software_resource_handle(0, *cursor);
         ++cursor;
-    } while (cursor < ((FtAddress32 *)&g_race_resource_handles[17]));
+    } while (cursor < &g_race_resource_handles[17]);
 
-    cursor = ((FtAddress32 *)&g_race_resource_handles[29]);
+    cursor = &g_race_resource_handles[29];
     do {
         ft_render_manage_software_resource_handle(0, *cursor);
         ++cursor;
-    } while (cursor < ((FtAddress32 *)&g_race_resource_handles[33]));
+    } while (cursor < &g_race_resource_handles[33]);
 
-    cursor = ((FtAddress32 *)&g_race_resource_handles[33]);
+    cursor = &g_race_resource_handles[33];
     do {
         ft_render_manage_software_resource_handle(0, *cursor);
         ++cursor;
-    } while (cursor < ((FtAddress32 *)&g_race_resource_handles[49]));
+    } while (cursor < &g_race_resource_handles[49]);
 
-    cursor = ((FtAddress32 *)&g_race_resource_handles[69]);
+    cursor = &g_race_resource_handles[69];
     do {
         ft_render_manage_software_resource_handle(0, *cursor);
         ++cursor;
-    } while (cursor < ((FtAddress32 *)&g_race_resource_handles[75]));
+    } while (cursor < &g_race_resource_handles[75]);
 
-    cursor = ((FtAddress32 *)&g_race_resource_handles[75]);
+    cursor = &g_race_resource_handles[75];
     do {
         ft_render_manage_software_resource_handle(0, *cursor);
         ++cursor;
-    } while (cursor < ((FtAddress32 *)&g_race_resource_handles[87]));
+    } while (cursor < &g_race_resource_handles[87]);
 
-    cursor = ((FtAddress32 *)&g_race_resource_handles[87]);
+    cursor = &g_race_resource_handles[87];
     do {
         ft_render_manage_software_resource_handle(0, *cursor);
         ++cursor;
-    } while (cursor < ((FtAddress32 *)&g_race_resource_handles[97]));
+    } while (cursor < &g_race_resource_handles[97]);
 
-    cursor = ((FtAddress32 *)&g_race_resource_handles[97]);
+    cursor = &g_race_resource_handles[97];
     do {
         ft_render_manage_software_resource_handle(0, *cursor);
         ++cursor;
-    } while (cursor < ((FtAddress32 *)&g_race_resource_handles[109]));
+    } while (cursor < &g_race_resource_handles[109]);
 
     ft_render_manage_software_resource_handle(0, g_race_resource_handles[(0) + 131]);
     ft_render_manage_software_resource_handle(0, g_race_resource_handles[(1) + 131]);
     ft_render_manage_software_resource_handle(0, g_race_resource_handles[(2) + 131]);
 
     ft_render_manage_software_resource_handle(0, g_race_resource_handles[109]);
-    cursor = ((FtAddress32 *)&g_race_resource_handles[110]);
+    cursor = &g_race_resource_handles[110];
     do {
         ft_render_manage_software_resource_handle(0, *cursor);
         ++cursor;
-    } while (cursor < ((FtAddress32 *)&g_race_resource_handles[113]));
+    } while (cursor < &g_race_resource_handles[113]);
 
     ft_render_manage_software_resource_handle(0, g_race_resource_handles[130]);
-    matrix_cursor = ((FtAddress32 *)&g_race_resource_handles[118]);
+    matrix_cursor = &g_race_resource_handles[118];
     outer_count = 4;
     do {
         inner_count = 3;
@@ -548,8 +545,6 @@ void ft_app_release_renderer_session_resources(void)
 #undef FT_GHOST_BODY_MESH_STORAGE_BASE
 #undef FT_FRAME_BUFFER_BYTE_COUNT
 #undef FT_FUN_WIN_BTZ_SIZE
-#undef FT_SESSION_DWORD
-#undef FT_GRAPHICS_BACKEND_CONFIG_ADDRESS
 #undef FT_SESSION_TRACKED_ALLOCATION
 #undef FT_FUN_WIN_BTZ_BUFFER
 #undef FT_FUN_WIN_BTZ_FILE_NAME
@@ -564,10 +559,6 @@ void ft_app_release_renderer_session_resources(void)
 /* Defined by game_lifecycle_graphics.c (0x00494A50). */
 extern char g_app_car_model_names[11][9];
 
-/* Not referenced by the code; kept next to the car names. */
-/* Defined by game_lifecycle_graphics.c (0x00494AB4). */
-extern char *g_app_test_ais_file_name;
-
 
 
 /* Origine : 0x0049916C ft_app_shutdown_game_core. */
@@ -577,7 +568,7 @@ extern char *g_app_test_ais_file_name;
 /* Origine : 0x00420B60 ShutdownGameCore. */
 void ft_app_shutdown_game_core(void)
 {
-    uint32_t *handle;
+    FtSoftwareRendererResourceHandle **handle;
     int32_t sample_count;
 
     (void)ft_audio_stop_cd_audio_playback();
@@ -675,10 +666,10 @@ extern int32_t g_frame_rate_sample_count;
 double g_race_car_update_accumulator;
 
 /* Origine : 0x0054F960 g_FtShutdownRendererHandles. */
-uint32_t g_app_shutdown_renderer_handles[4];
+FtSoftwareRendererResourceHandle *g_app_shutdown_renderer_handles[4];
 
 /* Origine : 0x00552D84 g_FtAdditionalShutdownRendererHandle. */
-uint32_t g_app_additional_shutdown_renderer_handle;
+FtSoftwareRendererResourceHandle *g_app_additional_shutdown_renderer_handle;
 
 /* Defined by game_lifecycle_graphics.c (0x00494964). */
 extern int32_t g_app_current_frame_rate;
@@ -715,7 +706,7 @@ uint8_t g_graphics_backend_config_block[768];
 
 /* Origine : 0x00525E94 g_FtSessionTrackedAllocationByOffset525E94. */
 /** Image source suivie par la session de course (libérée avec elle). */
-FtAddress32 g_race_source_picture_buffer;
+uint8_t *g_race_source_picture_buffer;
 
 /* Origine : 0x005285C4 g_FtObservedAbsoluteData_005285C4. */
 int32_t g_race_split_view_width;
@@ -727,7 +718,10 @@ int32_t g_race_panel_resource_pitch;
 int32_t g_race_is_lightning_flash;
 
 /* Origine : 0x005285E0 g_FtObservedAbsoluteData_005285E0. */
-FtAddress32 g_race_resource_handles[134];
+FtSoftwareRendererResourceHandle *g_race_resource_handles[134];
+
+/* Recomp (étape 8.3) : polices des cases 17 à 28 de g_race_resource_handles. */
+FtRaceFontHandles g_race_font_handles;
 
 
 

@@ -33,7 +33,7 @@ Une entité dont le rôle n'est pas encore compris est étudiée avant d'être n
 Règles :
 - Pas d'abréviation obscure ; les unités et les repères (degrés, dixièmes de degré, virgule fixe) figurent dans le nom ou le commentaire.
 - Types à taille fixe (`int32_t`, `uint8_t`) pour les données de fichier et de format ; `int`, `size_t`, `bool` ailleurs.
-- Une adresse est un pointeur typé, jamais un entier (`FtAddress32` disparaît à l'étape 8).
+- Une adresse est un pointeur typé, jamais un entier (`FtAddress32` a disparu à l'étape 8.3 ; `tools/check_names.ps1` refuse son retour).
 - Pas de nom en `_t` (réservé par POSIX), pas de nom commençant par `_`.
 - Pas de macro de calcul : fonction `static inline` à la place.
 

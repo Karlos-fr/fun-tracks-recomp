@@ -2,15 +2,15 @@
 #define FUNTRACKS_INDEXED_RECT_COMPOSITE_H
 #include "base_types.h"
 void ft_gfx_composite_indexed_rect_with_lookup(
-    FtAddress32 source,
+    const uint8_t *source,
     int source_x,
     int source_y,
     int source_right,
     int source_bottom,
-    FtAddress32 destination,
+    uint8_t *destination,
     int destination_x,
     int destination_y,
-    FtAddress32 color_lookup,
+    const uint8_t *color_lookup,
     int source_stride,
     int destination_stride);
 #endif

@@ -5,12 +5,12 @@
 #include "renderer/software_rasterizer_buffers.h"
 
 /* Clip rectangle of the software renderer, 16.16 fixed point. */
-extern long g_raster_clip_min_x_fixed;
-extern long g_raster_clip_min_y_fixed;
-extern long g_raster_clip_max_x_fixed;
-extern long g_raster_clip_max_y_fixed;
+extern int32_t g_raster_clip_min_x_fixed;
+extern int32_t g_raster_clip_min_y_fixed;
+extern int32_t g_raster_clip_max_x_fixed;
+extern int32_t g_raster_clip_max_y_fixed;
 /** Octets d'une ligne du tampon d'image du rasteriseur (données du module assembleur). */
-extern long g_raster_framebuffer_pitch;
+extern int32_t g_raster_framebuffer_pitch;
 
 /*
  * État du triangle en cours, dans la zone non initialisée des modules assembleur (étiquettes
@@ -18,46 +18,46 @@ extern long g_raster_framebuffer_pitch;
  * impairs 1, 3, 5 du tableau de sommets.
  */
 /** Plus grande abscisse des trois sommets. Origine : 0x005C4324. */
-extern long g_raster_triangle_max_x;
+extern int32_t g_raster_triangle_max_x;
 /** Plus petite abscisse des trois sommets. Origine : 0x005C42B0. */
-extern long g_raster_triangle_min_x;
+extern int32_t g_raster_triangle_min_x;
 /**
  * Indices (1, 3 ou 5) des sommets a (le plus haut), b (celui du milieu) et c (le plus bas).
  * Bizarrerie d'origine : le mot de g_raster_triangle_a_index sert aussi de base à la table
  * des sauts de fin de ligne (g_raster_span_tail_jump_0..3, indices -4 à -1).
  * Origine : 0x005C4300, 0x005C4320 et 0x005C42E4.
  */
-extern long g_raster_triangle_a_index;
-extern long g_raster_triangle_b_index;
-extern long g_raster_triangle_c_index;
+extern int32_t g_raster_triangle_a_index;
+extern int32_t g_raster_triangle_b_index;
+extern int32_t g_raster_triangle_c_index;
 /**
  * Paramètres d'un parcours d'arête : x0, y0, x1, y1, puis u0, v0, u1, v1 pour une arête
  * texturée. Origine : 0x005C42C0.
  */
-extern long g_raster_edge_input[8];
+extern int32_t g_raster_edge_input[8];
 /** Destination du tracé gardée entre les deux moitiés du triangle. Origine : 0x005C42E0. */
-extern long g_raster_span_saved_destination;
+extern int32_t g_raster_span_saved_destination;
 /** Adresse du tampon d'image du rasteriseur. */
-extern long g_raster_framebuffer;
+extern int32_t g_raster_framebuffer;
 /*
  * Triangle texturé en cours, dans l'espace de travail des noyaux (données du module assembleur) :
  * sommets a, b, c (a en haut), coordonnées de texture sur 14 bits multipliées par 4, texture, et
  * largeur signée du triangle à la ligne du sommet du milieu (calculée par le noyau de préparation).
  */
-extern long g_raster_triangle_a_x;
-extern long g_raster_triangle_a_y;
-extern long g_raster_triangle_b_x;
-extern long g_raster_triangle_b_y;
-extern long g_raster_triangle_c_x;
-extern long g_raster_triangle_c_y;
-extern long g_raster_triangle_a_u;
-extern long g_raster_triangle_a_v;
-extern long g_raster_triangle_b_u;
-extern long g_raster_triangle_b_v;
-extern long g_raster_triangle_c_u;
-extern long g_raster_triangle_c_v;
-extern long g_raster_triangle_texture;
-extern long g_raster_triangle_middle_span;
+extern int32_t g_raster_triangle_a_x;
+extern int32_t g_raster_triangle_a_y;
+extern int32_t g_raster_triangle_b_x;
+extern int32_t g_raster_triangle_b_y;
+extern int32_t g_raster_triangle_c_x;
+extern int32_t g_raster_triangle_c_y;
+extern int32_t g_raster_triangle_a_u;
+extern int32_t g_raster_triangle_a_v;
+extern int32_t g_raster_triangle_b_u;
+extern int32_t g_raster_triangle_b_v;
+extern int32_t g_raster_triangle_c_u;
+extern int32_t g_raster_triangle_c_v;
+extern int32_t g_raster_triangle_texture;
+extern int32_t g_raster_triangle_middle_span;
 
 /*
  * Noyaux à convention par registres du module assembleur 0x005D7000. Les parcours d'arête
@@ -77,6 +77,6 @@ extern void ft_raster_walk_plain_edge_clipped(void);
 extern void ft_raster_draw_textured_spans(void);
 
 void ft_raster_initialize_textured_triangle_edge_rows(void);
-void ft_raster_rasterize_textured_triangle(long *vertex);
+void ft_raster_rasterize_textured_triangle(int32_t *vertex);
 
 #endif

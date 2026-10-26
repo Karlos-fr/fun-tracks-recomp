@@ -4,7 +4,7 @@
 
 /* Software render context 0x00498710-0x0049872F. The rasterizer setup reads
  * it as one structure through its base address (SubmitSoftwareRenderState
- * receives &g_software_render_parameters.world_record_pool_base), and the original keeps it in the
+ * receives &g_software_render_parameters), and the original keeps it in the
  * initialized .data because of the 319/199 viewport defaults. Every field is
  * therefore an initialized definition here, in address order, so the eight
  * fields stay contiguous in one object instead of being split between .data
@@ -21,12 +21,12 @@
 /* Origine : 0x004BE5DC g_FtRenderSequenceRecordIndex. */
 int32_t g_render_sequence_record_index;
 /* Origine : 0x004BE610 g_FtActiveLevelShadowData. */
-FtAddress32 g_gfx_active_level_shadow_data;
+uint8_t *g_gfx_active_level_shadow_data;
 /* Origine : 0x004BE630 g_FtRenderSequenceRecordTable. */
-FtAddress32 g_render_sequence_record_table;
+int32_t *g_render_sequence_record_table;
 /* Origine : 0x004BE75C g_FtRenderSequenceFrameIndex. */
 int32_t g_render_sequence_frame_index;
 /* Origine : 0x004BE760 g_FtRenderSequenceRecordTableByteSize. */
 int32_t g_render_sequence_record_table_byte_size;
 /* Origine : 0x004BE81C g_FtSoftwareRenderSharedWorkspace. */
-FtAddress32 g_software_render_shared_workspace;
+uint8_t *g_software_render_shared_workspace;

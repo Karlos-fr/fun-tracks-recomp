@@ -1,35 +1,8 @@
 #include "reconstruction/absolute_symbols.h"
+#include "renderer/software_sample_rasterization.h"
 #include "renderer/renderer.h"
 
-typedef struct FtRasterSampleEdgeEntry {
-    uint32_t sample_00;
-    int32_t source_coordinate_04;
-    int32_t x_08;
-} FtRasterSampleEdgeEntry;
 
-typedef struct FtRasterSampleEdgeBuffer {
-    int32_t first_row_00;
-    int32_t count_04;
-    FtRasterSampleEdgeEntry entries_08[1];
-} FtRasterSampleEdgeBuffer;
-
-extern void ft_render_configure_software_rasterizer_sampling(
-    int32_t first_delta,
-    int32_t second_delta,
-    FtAddress32 source);
-extern void ft_render_draw_software_rasterizer_blended_sample_span(
-    FtAddress32 destination,
-    int32_t pixel_count,
-    uint32_t sampling_accumulator,
-    uint32_t source_coordinate,
-    FtAddress32 blend_edge_state);
-extern int32_t ft_render_compute_raster_sample_edge_slope_q8(
-    int32_t x0,
-    int32_t y0,
-    int32_t x1,
-    int32_t y1);
-extern void ft_render_rasterize_clipped_software_sample_triangle(
-    const FtRasterSampleTriangle *triangle);
 extern int32_t g_render_raster_sample_edge_x0[8];
 extern void ft_raster_begin_sample_triangle_kernel(void);
 extern void ft_raster_walk_sampled_edge_kernel(void);
@@ -50,8 +23,8 @@ extern int32_t g_raster_sample_vertex2_b;
 extern int32_t g_raster_sample_delta_a;
 extern int32_t g_raster_sample_delta_b;
 extern int32_t g_render_raster_sample_edge_x0[8];
-extern FtAddress32 g_render_raster_sample_triangle_source;
-extern FtAddress32 g_render_raster_sample_framebuffer_cursor;
+extern uint8_t *g_render_raster_sample_triangle_source;
+extern uint8_t *g_render_raster_sample_framebuffer_cursor;
 extern int32_t g_render_raster_sample_minimum_x;
 extern int32_t g_render_raster_sample_maximum_x;
 extern uint32_t g_render_mirror_viewport_top_fixed8;
@@ -59,7 +32,7 @@ extern uint32_t g_render_mirror_viewport_bottom_fixed8;
 extern uint32_t g_render_mirror_viewport_left_fixed8;
 extern uint32_t g_render_mirror_viewport_right_fixed8;
 extern uint32_t g_render_mirror_pitch;
-extern FtAddress32 g_render_mirror_buffer;
+extern uint8_t *g_render_mirror_buffer;
 
 #define FT_V0_X g_raster_sample_vertex0_x
 #define FT_V0_Y g_raster_sample_vertex0_y
@@ -77,14 +50,14 @@ extern FtAddress32 g_render_mirror_buffer;
 #define FT_SAMPLE_DELTA_B g_raster_sample_delta_b
 /* These eight words are consumed by the runtime ASM kernels.
  * Volatile preserves every store across their register-ABI calls. */
-#define FT_EDGE_X0 (*(volatile long *)&g_render_raster_sample_edge_x0)
-#define FT_EDGE_Y0 (*(volatile long *)&g_render_raster_sample_edge_x0[1])
-#define FT_EDGE_X1 (*(volatile long *)&g_render_raster_sample_edge_x0[2])
-#define FT_EDGE_Y1 (*(volatile long *)&g_render_raster_sample_edge_x0[3])
-#define FT_EDGE_A0 (*(volatile long *)&g_render_raster_sample_edge_x0[4])
-#define FT_EDGE_B0 (*(volatile long *)&g_render_raster_sample_edge_x0[5])
-#define FT_EDGE_A1 (*(volatile long *)&g_render_raster_sample_edge_x0[6])
-#define FT_EDGE_B1 (*(volatile long *)&g_render_raster_sample_edge_x0[7])
+#define FT_EDGE_X0 (*(volatile int32_t *)&g_render_raster_sample_edge_x0)
+#define FT_EDGE_Y0 (*(volatile int32_t *)&g_render_raster_sample_edge_x0[1])
+#define FT_EDGE_X1 (*(volatile int32_t *)&g_render_raster_sample_edge_x0[2])
+#define FT_EDGE_Y1 (*(volatile int32_t *)&g_render_raster_sample_edge_x0[3])
+#define FT_EDGE_A0 (*(volatile int32_t *)&g_render_raster_sample_edge_x0[4])
+#define FT_EDGE_B0 (*(volatile int32_t *)&g_render_raster_sample_edge_x0[5])
+#define FT_EDGE_A1 (*(volatile int32_t *)&g_render_raster_sample_edge_x0[6])
+#define FT_EDGE_B1 (*(volatile int32_t *)&g_render_raster_sample_edge_x0[7])
 #define FT_SAMPLE_SOURCE g_render_raster_sample_triangle_source
 #define FT_FRAMEBUFFER_CURSOR g_render_raster_sample_framebuffer_cursor
 #define FT_MIN_X g_render_raster_sample_minimum_x
@@ -180,15 +153,15 @@ extern int32_t g_raster_sample_delta_b;
 /* Origine : 0x0051AA28 g_FtRasterSampleEdgeX0. */
 int32_t g_render_raster_sample_edge_x0[8];
 /* Origine : 0x0051AA48 g_FtRasterSampleTriangleSource. */
-FtAddress32 g_render_raster_sample_triangle_source;
+uint8_t *g_render_raster_sample_triangle_source;
 /* Origine : 0x0051AA54 g_FtRasterSampleFramebufferCursor. */
-FtAddress32 g_render_raster_sample_framebuffer_cursor;
+uint8_t *g_render_raster_sample_framebuffer_cursor;
 /* Origine : 0x0051AA58 g_FtRasterSampleMinimumX. */
 int32_t g_render_raster_sample_minimum_x;
 /* Origine : 0x0051AA78 g_FtRasterSampleMaximumX. */
 int32_t g_render_raster_sample_maximum_x;
 
 /* In the .data of raster_code_section_data_asm (0x004BADA4). */
-extern long g_render_raster_unread_word_a;
+extern int32_t g_render_raster_unread_word_a;
 /* In the .data of raster_code_section_data_asm (0x004BADA8). */
-extern long g_render_raster_unread_word_b;
+extern int32_t g_render_raster_unread_word_b;

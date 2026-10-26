@@ -9,18 +9,16 @@
  * Parameters: state is the 56-byte movement record; object_index selects
  * the mesh record and 32-byte owner slot. Returns: none.
  */
-void ft_sim_update_plot_object(FtPlotMoveState *state, long object_index)
+void ft_sim_update_plot_object(FtPlotMoveState *state, int32_t object_index)
 {
-    long angle;
-    long angular_velocity;
-    long shape_variant;
-    long owner_offset;
-    unsigned char *owner_base;
-    FtPlotObjectDynamicWorldOwnerSlotPartial *owner_slot;
-    long velocity_z;
-    long position_x;
-    long position_y;
-    long position_z;
+    int32_t angle;
+    int32_t angular_velocity;
+    int32_t shape_variant;
+    FtAnimatedObjectTransform *owner;
+    int32_t velocity_z;
+    int32_t position_x;
+    int32_t position_y;
+    int32_t position_z;
     double scaled_x;
     double scaled_z;
 
@@ -41,42 +39,26 @@ void ft_sim_update_plot_object(FtPlotMoveState *state, long object_index)
         FT_PLOT_OBJECT_UPDATE_PLOT_BOUNDS[object_index].polygon_field_14 = shape_variant + 1;
         FT_PLOT_OBJECT_UPDATE_PLOT_BOUNDS[object_index].polygon_field_18 = 0;
         FT_PLOT_OBJECT_UPDATE_PLOT_BOUNDS[object_index].polygon_field_1c = angle / 1024;
-        owner_base = (*(uint8_t * *)&g_sim_dynamic_world_owner_slots);
-        ft_scene_initialize_spatial_object(
-            (void *)(owner_base +
-                object_index * FT_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_STRIDE),
-            &FT_PLOT_OBJECT_UPDATE_PLOT_BOUNDS[object_index], 0, 200, 0, 0, 0);
+        ft_scene_initialize_spatial_object(&g_sim_dynamic_world_owner_slots[object_index],
+            (const FtWorldMesh *)&FT_PLOT_OBJECT_UPDATE_PLOT_BOUNDS[object_index], 0, 200, 0, 0, 0);
     }
 
-    owner_offset = object_index * FT_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_STRIDE;
-    ((FtPlotObjectDynamicWorldOwnerSlotPartial *)
-        ((*(uint8_t * *)&g_sim_dynamic_world_owner_slots) + owner_offset))->position_x_04 =
-        state->position_x_04 / 1024;
-    ((FtPlotObjectDynamicWorldOwnerSlotPartial *)
-        ((*(uint8_t * *)&g_sim_dynamic_world_owner_slots) + owner_offset))->position_y_08 =
-        state->position_y_08 / 1024;
-    ((FtPlotObjectDynamicWorldOwnerSlotPartial *)
-        ((*(uint8_t * *)&g_sim_dynamic_world_owner_slots) + owner_offset))->position_z_0c =
-        state->position_z_0c / 1024;
-    ((FtPlotObjectDynamicWorldOwnerSlotPartial *)
-        ((*(uint8_t * *)&g_sim_dynamic_world_owner_slots) + owner_offset))->angle_x_10 = 0;
-    ((FtPlotObjectDynamicWorldOwnerSlotPartial *)
-        ((*(uint8_t * *)&g_sim_dynamic_world_owner_slots) + owner_offset))->angle_y_14 = 0;
-    ((FtPlotObjectDynamicWorldOwnerSlotPartial *)
-        ((*(uint8_t * *)&g_sim_dynamic_world_owner_slots) + owner_offset))->angle_z_18 = 0;
-    /* Original writes the mesh angle again; owner +28 is only tested. */
+    owner = &g_sim_dynamic_world_owner_slots[object_index];
+    owner->position_x = state->position_x_04 / 1024;
+    owner->position_y = state->position_y_08 / 1024;
+    owner->position_z = state->position_z_0c / 1024;
+    owner->angle_x = 0;
+    owner->angle_y = 0;
+    owner->angle_z = 0;
+    /* Original writes the mesh angle again. */
     FT_PLOT_OBJECT_UPDATE_PLOT_BOUNDS[object_index].polygon_field_1c = angle / 1024;
 
-    owner_base = (*(uint8_t * *)&g_sim_dynamic_world_owner_slots);
-    owner_slot = (FtPlotObjectDynamicWorldOwnerSlotPartial *)
-        (owner_base + owner_offset);
-
-    if (owner_slot->angle_1c != 0) {
-        if (ft_scene_move_world_object(owner_slot) != 0) {
+    if (owner->movement_mode != 0) {
+        if (ft_scene_move_world_object(owner) != 0) {
             ft_diag_debug_log(FT_PLOT_OBJECT_UPDATE_PLOT_MOVE_ERROR);
         }
     } else {
-        ft_scene_insert_world_spatial_object(owner_slot);
+        ft_scene_insert_world_spatial_object(owner);
     }
 
     position_x = state->position_x_04 + state->velocity_x_10;
@@ -88,18 +70,16 @@ void ft_sim_update_plot_object(FtPlotMoveState *state, long object_index)
     state->position_z_0c = position_z + velocity_z;
     scaled_x = (double)state->velocity_x_10 * state->horizontal_damping_1c;
     scaled_x *= 0.0009765625;
-    state->velocity_x_10 = (long)scaled_x;
+    state->velocity_x_10 = (int32_t)scaled_x;
     state->velocity_y_14 += state->vertical_acceleration_20;
     scaled_z = (double)velocity_z * state->horizontal_damping_1c;
     scaled_z *= 0.0009765625;
-    state->velocity_z_18 = (long)scaled_z;
+    state->velocity_z_18 = (int32_t)scaled_z;
 
     angle += angular_velocity;
     ++state->age_30;
     if (state->lifetime_34 <= state->age_30) {
-        /* The original reloads the base after the movement calls. */
-        owner_offset += (long)(*(uint8_t * *)&g_sim_dynamic_world_owner_slots);
-        ft_scene_remove_world_spatial_object((void *)owner_offset);
+        ft_scene_remove_world_spatial_object(&g_sim_dynamic_world_owner_slots[object_index]);
         state->type_00 = 0;
     }
     state->angle_24 = angle;

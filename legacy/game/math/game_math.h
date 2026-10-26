@@ -53,24 +53,6 @@ float ft_math_draw_random_unit(void);
 double ft_math_classify_sign(double value);
 
 /**
- * @brief Donne le signe d'un entier : 1, 0 ou -1.
- * @param value Valeur testée.
- * @return 1, 0 ou -1.
- * @note Jamais appelée par le jeu.
- * Origine : 0x00446350 GetIntegerSign.
- */
-long ft_math_get_long_sign(long value);
-
-/**
- * @brief Ramène un angle en degrés dans [0, 360[ par ajouts ou retraits de 360.
- * @param angle Angle en degrés.
- * @return L'angle équivalent dans [0, 360[.
- * @note Jamais appelée par le jeu.
- * Origine : 0x00446400 WrapAngleDegrees.
- */
-double ft_math_wrap_degrees(double angle);
-
-/**
  * @brief Ramène un angle en radians dans [0, 2 pi[ par ajouts ou retraits de 2 pi.
  * @param angle Angle en radians.
  * @return L'angle équivalent dans [0, 2 pi[ (2 pi pris à 6.2831853071796).

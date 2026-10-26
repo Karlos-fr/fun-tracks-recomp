@@ -8,9 +8,6 @@
 #include <stddef.h>
 #include "base_types.h"
 
-/** Volume maximal d'une voix ou d'une demande (1.0 en virgule fixe 16.16). */
-#define FT_AUDIO_FULL_VOLUME 65536
-
 /** Réglages passés à ft_audio_initialize_sound_system (0x004578D0) : 12 octets. */
 typedef struct FtAudioSystemConfig {
     uint32_t output_lead_frame_count; /**< +0x00, avance de l'écriture sur la lecture du tampon
@@ -45,7 +42,7 @@ typedef struct FtAudioSoundRequest {
  * (0x005C7C74). Son descripteur rendu au jeu vaut (rang << 16) + génération de la voix.
  */
 typedef struct FtAudioVoice {
-    FtAddress32 resource;      /**< +0x00, ressource jouée (échantillon et boucle). */
+    const struct FtSoundSampleBuffer *resource; /**< +0x00, ressource jouée (échantillon et boucle). */
     uint32_t sample_position;  /**< +0x04, position dans l'échantillon, en octets. */
     uint32_t sample_position_fraction; /**< +0x08, partie fractionnaire de la position. */
     uint32_t volume;           /**< +0x0C, 0 à FT_AUDIO_FULL_VOLUME (borné à 0xFFFF au mélange). */
@@ -54,13 +51,15 @@ typedef struct FtAudioVoice {
     uint32_t priority_bias;    /**< +0x18, le tri multiplie l'intensité de la voix par
                                     (priority_bias + 128). */
     uint32_t is_kept_when_finished; /**< +0x1C, 1 : non rendue à la réserve quand elle s'arrête. */
-    FtAddress32 next;          /**< +0x20, voix active suivante. */
+    struct FtAudioVoice *next; /**< +0x20, voix active suivante. */
 } FtAudioVoice;
 
 /* Dispositions d'origine : vérifiées à la compilation. */
 typedef char FtAudioSystemConfigSizeCheck[sizeof(FtAudioSystemConfig) == 12 ? 1 : -1];
 typedef char FtAudioSoundRequestSizeCheck[sizeof(FtAudioSoundRequest) == 32 ? 1 : -1];
+#if UINTPTR_MAX == 0xFFFFFFFFu
 typedef char FtAudioVoiceSizeCheck[sizeof(FtAudioVoice) == 36 ? 1 : -1];
 typedef char FtAudioVoiceNextOffsetCheck[offsetof(FtAudioVoice, next) == 0x20 ? 1 : -1];
+#endif
 
 #endif /* FUNTRACKS_AUDIO_H */

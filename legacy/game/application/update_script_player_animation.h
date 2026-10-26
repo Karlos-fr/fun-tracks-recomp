@@ -10,5 +10,5 @@
 #define FT_CAR_BARRIER_CONTACT_Z(index) \
     g_app_car_barrier_contact_z[index]
 
-long ft_app_resolve_car_barrier_contact(FtCarContactBody *record, const FtCarBarrierSegment *frame_points, long frame_count);
+int32_t ft_app_resolve_car_barrier_contact(FtCarContactBody *record, const FtCarBarrierSegment *frame_points, int32_t frame_count);
 #endif

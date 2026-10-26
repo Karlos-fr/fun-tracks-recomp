@@ -18,12 +18,12 @@ double g_app_car_barrier_contact_x[8];
  * Parameters: record, mouvement de la voiture ; frame_points, frame_count segments du bord.
  * Returns: 1 after applying a contact span; 0 for fewer than two contacts
  * or an intersection list exceeding eight entries. */
-long ft_app_resolve_car_barrier_contact(
-    FtCarContactBody *record, const FtCarBarrierSegment *frame_points, long frame_count)
+int32_t ft_app_resolve_car_barrier_contact(
+    FtCarContactBody *record, const FtCarBarrierSegment *frame_points, int32_t frame_count)
 {
     const FtCarBarrierSegment *frame_source;
     const FtSimPlanarPoint *record_points;
-    const long *edge;
+    const int32_t *edge;
     double frame_x0;
     double frame_z0;
     double frame_x1;
@@ -52,14 +52,14 @@ long ft_app_resolve_car_barrier_contact(
     double delta_x;
     double delta_z;
     double contact_angle;
-    long first_gate;
-    long second_gate;
-    long contact_count;
-    long frame_index;
-    long index;
-    long other;
-    long far_first;
-    long far_second;
+    int32_t first_gate;
+    int32_t second_gate;
+    int32_t contact_count;
+    int32_t frame_index;
+    int32_t index;
+    int32_t other;
+    int32_t far_first;
+    int32_t far_second;
 
     contact_count = 0;
     record_points = record->scaled_outline;

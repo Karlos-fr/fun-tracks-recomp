@@ -1,20 +1,21 @@
 /* Audit 2026-10-17: reconstructed bodies 0x00411FE0-0x00412499 inclusive; 1 physical run(s).
  * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
 #include "application/application_main_window.h"
+#include "platform/directinput_backend.h"
 #include "platform/ft_time.h"
 #include "platform/ft_window.h"
 #include "render/ft_render.h"
 
-/* The WinMain file defines the DirectX GUIDs (INITGUID): the original keeps
+/* The WinMain file defined the DirectX GUIDs (INITGUID): the original keeps
  * them in this object's constants, 0x004793D8-0x00479567, right after those
  * of the preceding file (cubic_interpolation_segments, 0x004793C8), in
  * header order: ddraw.h, dinput.h (both removed, steps 5 and 6), then the game's DirectPlay application
  * GUID, which WinMain uses. */
-#include <initguid.h>
 
 /* Origine : 0x00479558 g_net_direct_play_application_guid. */
-DEFINE_GUID(g_net_direct_play_application_guid,
-    0x1D29FDA4, 0x955E, 0x11D0, 0x98, 0x33, 0x00, 0x40, 0x05, 0x23, 0xDF, 0xFD);
+/* GUID {1D29FDA4-955E-11D0-9833-00400523DFFD}, dans l'ordre de ses octets en mémoire. */
+const FtNetApplicationId g_net_direct_play_application_guid = {{
+    0xA4, 0xFD, 0x29, 0x1D, 0x5E, 0x95, 0xD0, 0x11, 0x98, 0x33, 0x00, 0x40, 0x05, 0x23, 0xDF, 0xFD}};
 
 /* Origine : 0x00411FE0 WinMain. */
 /*
@@ -31,7 +32,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR command_line, i
     (void)show_command;
 
     g_direct_play_application_guid_pointer = &g_net_direct_play_application_guid;
-    g_application_instance_handle = (FtAddress32)(uintptr_t)instance;
+    g_application_instance_handle = instance;
 
     if (!ft_window_initialize()) {
         return 0;
@@ -67,10 +68,10 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR command_line, i
 }
 
 /* Origine : 0x00412170 IdleFrameDispatch. */
-long ft_app_idle_frame_dispatch(void)
+int32_t ft_app_idle_frame_dispatch(void)
 {
-    long phase;
-    long shutdown_completed;
+    int32_t phase;
+    int32_t shutdown_completed;
 
     phase = g_application_lifecycle_phase;
     if (phase != 0) {
@@ -167,7 +168,7 @@ int ft_app_handle_window_event(const FtWindowEvent *event)
 }
 
 /* Origine : 0x004123A0 ReadApplicationClockMilliseconds. */
-long ft_app_read_application_clock_milliseconds(void)
+int32_t ft_app_read_application_clock_milliseconds(void)
 {
     /* Recomp (étape 5) : le cumul du temps actif est fait par ft_time (harnais compris). */
     return ft_time_read_milliseconds(g_application_window_active != 0);
@@ -207,46 +208,26 @@ int ft_app_shutdown_graphics_and_input(void)
 }
 
 
-/* Owned storage retained from the integrated routine sources.
- * This functional ownership does not establish the original object boundary. */
-/*
- * Initialized data of this file, 0x00493700-0x0049379F: the original keeps it
- * in .data (explicit initializers), in this order, between the data of the
- * previous and the next object. The window class name and title, the
- * fullscreen flag and the sound window handle lie inside this range, so they
- * belong to this file; their array sizes are the gaps to the next datum.
- * 0x00493704 and 0x00493710 are read by no routine.
- */
-/* Origine : 0x00493704 g_FtObservedAbsoluteData_00493704. */
-/** Mot (1) lu par aucun code, après g_app_high_resolution_timer_available. */
-long g_app_unused_after_timer_flag = 1;
 /* Origine : 0x00493708 g_FtFullscreenGraphicsModeEnabled. */
 int32_t g_app_fullscreen_graphics_mode_enabled = 1;
 /* Origine : 0x0049370C g_FtGraphicsModeSwitchInProgress. */
-long g_graphics_mode_switch_in_progress = 0;
-/* Origine : 0x00493710 g_FtObservedAbsoluteData_00493710. */
-/** Mot lu par aucun code, après g_graphics_mode_switch_in_progress. */
-long g_app_unused_after_mode_switch_flag = 0;
+int32_t g_graphics_mode_switch_in_progress = 0;
 /* Origine : 0x00493714 g_FtApplicationLifecyclePhase. */
-long g_application_lifecycle_phase = 0;
-/* Origine : 0x00493718 g_FtSoundWindow. */
-FtAddress32 g_sound_window = 0;
+int32_t g_application_lifecycle_phase = 0;
 /* Origine : 0x0049371C g_FtApplicationClockMilliseconds. */
 int32_t g_application_clock_milliseconds = 0;
-/* Origine : 0x00493720 g_FtApplicationWindowClassName. */
-char g_application_window_class_name[56] = "Fun Tracks";
 /* Origine : 0x00493758 g_FtApplicationWindowTitle. */
 char g_application_window_title[52] = "Fun Tracks";
 /* Origine : 0x00493790 g_FtApplicationInitializationDispatched. */
-long g_application_initialization_dispatched = 0;
+int32_t g_application_initialization_dispatched = 0;
 /* Origine : 0x00493794 g_FtApplicationShutdownCompleted. */
-long g_application_shutdown_completed = 0;
+int32_t g_application_shutdown_completed = 0;
 
 /* Origine : 0x004C5384 g_FtApplicationWindowActive. */
-long g_application_window_active;
+int32_t g_application_window_active;
 
 /* Origine : 0x004C5350 g_FtMainWindowClientRectangle. */
-long g_app_main_window_client_rectangle[4];
+int32_t g_app_main_window_client_rectangle[4];
 
 /* Origine : 0x004C5390 g_FtApplicationSubsystemsInitialized. */
-long g_application_subsystems_initialized;
+int32_t g_application_subsystems_initialized;

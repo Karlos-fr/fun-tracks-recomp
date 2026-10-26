@@ -6,6 +6,7 @@
 #include "render/ft_render_primitives.h"
 #include "render/software/ft_render_flat.h"
 
+#include <float.h>
 #include <stdint.h>
 
 extern int ft_raster_dispatch_commands(void);
@@ -29,7 +30,7 @@ static int dispatch_with_kernel(const FtRenderCommandList *list)
     return result;
 }
 
-int ft_raster_draw_command_list(const void *list_address, int skip_scene_commands)
+static int draw_command_list(const void *list_address, int skip_scene_commands)
 {
     const FtRenderCommandList *list = (const FtRenderCommandList *)list_address;
     const uint32_t *const *command;
@@ -93,4 +94,18 @@ int ft_raster_draw_command_list(const void *list_address, int skip_scene_command
         }
     }
     return 0;
+}
+
+int ft_raster_draw_command_list(const void *list_address, int skip_scene_commands)
+{
+    int result = draw_command_list(list_address, skip_scene_commands);
+
+    /* Recomp (étape 8.3) : le tracé des triangles en perspective (0x0045390C) réinitialise le x87
+     * (fninit) et le laisse en précision étendue (64 bits de mantisse) ; en 1997, toute la suite
+     * du jeu, physique comprise, calculait ensuite ainsi, et le dernier bit de ses résultats
+     * dépendait du code du compilateur (valeur gardée en registre ou relue en mémoire). La
+     * précision double est rétablie après chaque liste : calculs identiques quel que soit le code
+     * généré, en mode d'origine comme en mode 3D (où ce tracé ne passe plus) et en 64 bits (SSE). */
+    _controlfp(_PC_53, _MCW_PC);
+    return result;
 }

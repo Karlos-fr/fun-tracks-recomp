@@ -5,7 +5,6 @@
 #include "platform/ft_fs.h"
 
 int ft_diag_publish_build_information(void);
-void ft_diag_set_debug_log_file_name(const char *file_name);
 int ft_diag_initialize_debug_log(void);
 int ft_diag_shutdown_debug_log(void);
 int ft_diag_debug_log(const char *format, ...);

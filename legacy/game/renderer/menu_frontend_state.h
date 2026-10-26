@@ -9,6 +9,7 @@
 #define FUNTRACKS_RENDERER_MENU_FRONTEND_STATE_H
 
 #include "base_types.h"
+#include "renderer/sprite_descriptor.h"
 
 /** Valeur de g_menu_applied_cd_track_setting avant toute lecture du CD. */
 #define FT_MENU_CD_TRACK_SETTING_NONE (-99)
@@ -32,15 +33,15 @@ typedef struct FtMenuPadButtonLatches {
 
 /** Palette des menus et cinq ressources du rendu libérées à la fermeture. */
 typedef struct FtMenuPaletteResources {
-    FtAddress32 palette;            /**< +0x00, 768 octets lus de menu.col (décalage 8). */
-    uint32_t sprite_handles[5];     /**< +0x04, mis à 0 à l'initialisation, libérés à la
+    uint8_t *palette;               /**< +0x00, 768 octets lus de menu.col (décalage 8). */
+    FtSoftwareRendererResourceHandle *sprite_handles[5]; /**< +0x04, mis à 0 à l'initialisation, libérés à la
                                          fermeture. Bizarrerie d'origine : rien ne les remplit. */
 } FtMenuPaletteResources;
 
 /** Table de couleurs 256×256 des menus (menu.tab), dans une allocation de 128 Kio. */
 typedef struct FtMenuColorTable {
-    FtAddress32 table;              /**< +0x00, début de la table, aligné sur 64 Kio. */
-    FtAddress32 allocation;         /**< +0x04, allocation d'origine, libérée à la fermeture. */
+    uint8_t *table;                 /**< +0x00, début de la table, aligné sur 64 Kio. */
+    uint8_t *allocation;            /**< +0x04, allocation d'origine, libérée à la fermeture. */
 } FtMenuColorTable;
 
 /** Axes des manettes déjà traduits en touche fléchée. Origine : 0x004BE5E0. */
@@ -57,8 +58,8 @@ extern FtMenuPadButtonLatches g_menu_pad_button_latches;
 /** Table de couleurs des menus (menu.tab). Origine : 0x004BE86C. */
 extern FtMenuColorTable g_menu_color_table;
 /** Image flaggor.pic (drapeaux), 38 796 octets. Origine : 0x004BE8A8. */
-extern FtAddress32 g_menu_flags_picture;
+extern uint8_t *g_menu_flags_picture;
 /** Image ign_logo.pic, 9 861 octets. Origine : 0x004BEB48. */
-extern FtAddress32 g_menu_ign_logo_picture;
+extern uint8_t *g_menu_ign_logo_picture;
 
 #endif /* FUNTRACKS_RENDERER_MENU_FRONTEND_STATE_H */

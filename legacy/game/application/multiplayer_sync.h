@@ -38,30 +38,30 @@ enum FtNetSessionRole {
 
 /** Message de type 1 : numéro de joueur attribué par l'hôte à un invité. */
 typedef struct FtNetPlayerNumberMessage {
-    long message_type;
-    long player_number;
+    int32_t message_type;
+    int32_t player_number;
 } FtNetPlayerNumberMessage;
 
 /** Message de type 6 (244 octets) : réglages de la course de l'hôte et ses participants. */
 typedef struct FtSessionRosterPacket {
-    long message_type;
-    long track_index;
-    long difficulty;
-    long has_obstacles;
-    long game_mode;
-    long participant_count;
-    long active_player_count;
-    long participant_controls[8];
-    long participant_cars[8];
-    long participant_order[8];
+    int32_t message_type;
+    int32_t track_index;
+    int32_t difficulty;
+    int32_t has_obstacles;
+    int32_t game_mode;
+    int32_t participant_count;
+    int32_t active_player_count;
+    int32_t participant_controls[8];
+    int32_t participant_cars[8];
+    int32_t participant_order[8];
     char participant_names[8][15];
 } FtSessionRosterPacket;
 
 /** Message de type 7 (27 octets envoyés) : voiture et nom d'un invité. */
 typedef struct FtSessionSelectionPacket {
-    long message_type;
-    long participant_car;
-    long participant_control; /**< Toujours 2 : joueur distant. */
+    int32_t message_type;
+    int32_t participant_car;
+    int32_t participant_control; /**< Toujours 2 : joueur distant. */
     char player_name[16];
 } FtSessionSelectionPacket;
 
@@ -70,7 +70,7 @@ typedef struct FtSessionSelectionPacket {
  * l'événement réseau en cours. Les octets 192 à 197 portent des états tronqués à un octet signé.
  */
 typedef struct FtNetCarSyncPacket {
-    long message_type;
+    int32_t message_type;
     short entry_index;            /**< Index de la voiture dans la session. */
     short network_event;          /**< FtSimCar.network_event ; 0 : rien. */
     short pending_event_code;     /**< g_app_pending_multiplayer_event_code ; 0 : rien. */
@@ -95,7 +95,7 @@ typedef struct FtNetCarSyncPacket {
     double rear_slip_angle_rad;
     double front_slip_angle_rad;
     double race_time_s;
-    long is_full_throttle;
+    int32_t is_full_throttle;
     double body_roll_tilt_deg;
     double body_pitch_tilt_deg;
     signed char body_is_sliding;
@@ -114,7 +114,7 @@ typedef char FtNetCarSyncPacketSizeCheck[(sizeof(FtNetCarSyncPacket) == 200) ? 1
 
 /** Tampon d'un message DirectPlay (4 096 octets, 1 024 lus au plus), vu selon son type. */
 typedef union FtNetMessage {
-    long message_type;
+    int32_t message_type;
     FtNetPlayerNumberMessage player_number;
     FtSessionRosterPacket roster;
     FtSessionSelectionPacket selection;
@@ -131,9 +131,9 @@ typedef union FtNetMessage {
 #define FT_NET_CAR_SYNC_PACKET_SIZE 198u
 
 /* Données partagées avec les menus et la boucle de course. */
-extern long g_net_session_poll_tick_count[1];
-extern long g_net_session_assigned_player_number[1];
-extern long g_net_session_host_player_index;
+extern int32_t g_net_session_poll_tick_count[1];
+extern int32_t g_net_session_assigned_player_number[1];
+extern int32_t g_net_session_host_player_index;
 /** Message de l'échange des réglages (types 1 et 7). Origine : 0x004BFB50. */
 extern FtNetMessage g_net_session_message;
 extern FtNetMessage g_net_stage2_message;
@@ -143,31 +143,22 @@ extern FtNetMessage g_net_sync_message;
 extern FtNetMessage *g_net_sync_message_cursor;
 /** Paquet de synchronisation de voiture envoyé (type 5). Origine : 0x005C30E0. */
 extern FtNetCarSyncPacket g_net_car_sync_packet;
-extern long g_app_pending_multiplayer_event_code;
-extern long g_app_pending_multiplayer_participant_index;
-extern long g_net_active_direct_play_player_count;
-extern long g_net_active_direct_play_player_flags[23];
-extern long g_net_session_player_ready_flags[237];
-extern long g_net_session_ready_resend_tick_count[1];
+extern int32_t g_app_pending_multiplayer_event_code;
+extern int32_t g_app_pending_multiplayer_participant_index;
+extern int32_t g_net_active_direct_play_player_count;
+extern int32_t g_net_active_direct_play_player_flags[23];
+extern int32_t g_net_session_player_ready_flags[237];
+extern int32_t g_net_session_ready_resend_tick_count[1];
 
-long ft_app_exchange_direct_play_session(FtMenuNetworkSession *session, FtSettings *settings);
+int32_t ft_app_exchange_direct_play_session(FtMenuNetworkSession *session, FtSettings *settings);
 void ft_app_process_multiplayer_sync_stage2(FtMenuNetworkSession *session, FtSettings *settings);
 void ft_app_broadcast_multiplayer_session_state(
     FtMenuNetworkSession *session, FtSimCar *cars, FtSimCarBody *bodies);
-long ft_app_swap_zero_and_selected_session_entry_index(long player_index);
+int32_t ft_app_swap_zero_and_selected_session_entry_index(int32_t player_index);
 void ft_app_reset_session_selection_state(void *unused);
 void ft_app_process_multiplayer_sync_stage3(FtMenuNetworkSession *session);
 void ft_app_process_multiplayer_sync_stage4(FtMenuNetworkSession *session);
 void ft_app_update_multiplayer_sync_state_machine(FtMenuNetworkSession *session, FtSimCar *cars,
-    FtSimCarBody *bodies, long frame_time_low, long frame_time_high);
-extern long ft_net_receive_direct_play_message(
-    long *player_index,
-    void *message_buffer,
-    unsigned long *message_size,
-    long receive_mode);
-extern long ft_net_send_direct_play_message(
-    long destination_player_index,
-    const void *message_buffer,
-    unsigned long message_size);
+    FtSimCarBody *bodies, int32_t frame_time_low, int32_t frame_time_high);
 
 #endif

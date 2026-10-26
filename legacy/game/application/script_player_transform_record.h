@@ -52,5 +52,5 @@ typedef struct FtCarBarrierSegment {
 } FtCarBarrierSegment;
 
 /** Arêtes des contours : paires d'indices de points, quatre pour chaque contour. */
-#define FT_CAR_OUTLINE_EDGES ((const long *)g_app_car_outline_edges)
+#define FT_CAR_OUTLINE_EDGES ((const int32_t *)g_app_car_outline_edges)
 #endif

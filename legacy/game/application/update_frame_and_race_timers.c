@@ -6,6 +6,7 @@
  */
 #include "application/update_frame_and_race_timers.h"
 #include "application/race_participant.h"
+#include "simulation/update_active_car_input_and_audio.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>

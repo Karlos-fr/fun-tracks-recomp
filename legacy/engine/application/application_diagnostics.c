@@ -13,21 +13,12 @@
 #include <stdio.h>
 #include <string.h>
 
-/* Initialized data of this object, 0x004BAB18-0x004BAB33, then its code
- * literals (0x004BAB34, 0x004BAB54). The two words lie between this
- * object's version text and its literals, so they are its own although
- * other objects use them. MSVC 4.2 emits a routine's literals in reverse
- * order of use: the copyright text before the banner, as in the original,
- * which places the version text before them as a named array. */
-/** Chaîne de version en tête des données du module d'origine ; aucune routine ne la lit. */
-/* Origine : 0x004BAB10 g_FtString004BAB10. */
-char g_diag_version_string[] = "1.0.0";
 /* Origine : 0x004BAB18 g_FtBuildCompilationLabel. */
 char g_diag_build_compilation_label[] = "Compilation 0.91.0";
 /* Origine : 0x004BAB2C g_FtLastDiagnosticLine. */
 int32_t g_diag_last_diagnostic_line = 0;
 /* Origine : 0x004BAB30 g_FtRegisteredMemoryResourcesInitialized. */
-long g_diag_registered_memory_resources_initialized[1] = { 0 };
+int32_t g_diag_registered_memory_resources_initialized[1] = { 0 };
 
 /* Origine : 0x005C5458 g_FtDebugLogStream. */
 FtFsFile *g_diag_debug_log_stream;
@@ -43,18 +34,6 @@ int ft_diag_publish_build_information(void)
     (void)printf("\nLisa 2 Development System, %s\n", g_diag_build_compilation_label);
     (void)printf("Copyright (c) UDS, 1995-1996\n\n");
     return 0;
-}
-
-/* Origine : 0x0045B650 SetDebugLogFileName. */
-/*
- * Copy the file name into the journal's 256-byte storage, including its terminator.
- * Parameters:
- *   file_name: terminated string that fits in the destination.
- * Returns: nothing.
- */
-void ft_diag_set_debug_log_file_name(const char *file_name)
-{
-    strcpy(g_diag_default_debug_log_file_name, file_name);
 }
 
 /* Origine : 0x0045B680 InitializeDebugLog. */

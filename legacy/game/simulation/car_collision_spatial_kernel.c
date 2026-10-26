@@ -8,69 +8,27 @@
  * update_car_track_interaction.
  * Compiler profile: MSVC 4.2 /O2 /G5
  */
+#include "world/world_geometry_pipeline.h"
 #include "car_collision_spatial_kernel.h"
-#include "game/simulation/spatial_bounds.h"
+#include "simulation/update_car_track_interaction.h"
 
 #define FT_COLLISION_DISTANCE_SENTINEL 1000000000L
 
-#define FT_WORLD_GEOMETRY_CELL_WIDTH ((long)g_world_geometry_collection_state[0x14 / 4])
-#define FT_WORLD_GEOMETRY_ROW_DEPTH ((long)g_world_geometry_collection_state[0x24 / 4])
-#define FT_WORLD_GEOMETRY_ROW_CELL_COUNT ((long)g_world_geometry_collection_state[0x28 / 4])
-#define FT_WORLD_GEOMETRY_CELL_TABLE ((FtSpatialCell *)g_world_geometry_collection_state[0x30 / 4])
-#define FT_WORLD_GEOMETRY_CANDIDATE_END ((FtSpatialCandidate *)g_world_geometry_collection_state[0x34 / 4])
-#define FT_WORLD_GEOMETRY_RESULT ((unsigned long *)&g_world_geometry_collection_state[0x3C / 4])
-#define FT_WORLD_GEOMETRY_SELECTED_CELL ((FtSpatialCell *)g_world_geometry_collection_state[0xDC / 4])
-#define FT_WORLD_GEOMETRY_BEST_CANDIDATE_SLOT (*(FtSpatialCandidate * volatile *)&g_world_geometry_collection_state[0x88 / 4])
-#define FT_WORLD_GEOMETRY_CANDIDATE_DISTANCE_SLOT (*(volatile long *)&g_world_geometry_collection_state[0xCC / 4])
-#define FT_WORLD_GEOMETRY_SCAN_CANDIDATE_SLOT (*(FtSpatialCandidate **)&g_world_geometry_collection_state[0xD8 / 4])
+/* Grille de la géométrie du décor (world/world_geometry_pipeline.h). */
+#define FT_WORLD_GEOMETRY_CELL_WIDTH (g_world_geometry_collection_state.cell_width)
+#define FT_WORLD_GEOMETRY_ROW_DEPTH (g_world_geometry_collection_state.cell_height)
+#define FT_WORLD_GEOMETRY_ROW_CELL_COUNT (g_world_geometry_collection_state.column_count)
+#define FT_WORLD_GEOMETRY_CELL_TABLE (g_world_geometry_collection_state.grid_allocation)
 
-extern unsigned long g_world_geometry_collection_state[];
-/* Bizarrerie d'origine : huit octets nuls qu'aucune routine ne lit. Ils suivent les 4 octets de
- * .data de world_geometry_pipeline (0x0049379C), alignés sur 8, et ouvrent le .data de ce fichier. */
-/* Origine : 0x004937A0 g_FtObservedAbsoluteData_004937A0. */
-unsigned char g_sim_collision_unread_bytes[8] = { 0 };
 /* Candidate scratch of 0x00412F00 (.bss). The program references only
  * 0x005C2F40 and 0x005C2F48 before the next referenced address 0x005C30D0,
  * so the extent is at most 0x190 bytes: 50 candidates. */
 /* Origine : 0x005C2F40 g_FtCollisionSpatialScratch. */
-FtSpatialCandidate g_collision_spatial_scratch[50];
-extern long ft_sim_average_indexed_triplet_value_with_bias(void *context, long fixed_position, long fixed_depth);
-extern void ft_sim_build_spatial_object_lower_bound(void);
-extern void ft_sim_build_spatial_object_upper_bound(void);
+static FtSpatialHit g_collision_spatial_scratch[50];
 
-
-/* Work area of the kernel, 0x004C53D8..0x004C5483 (.bss, the assembler
- * storage module car_collision_spatial_kernel_bss_asm.asm). The result
- * block returned to the callers starts at 0x004C53E0. */
-typedef struct FtCarCollisionSpatialWork {
-    FtSpatialCandidate *candidate_end; /* 0x004C53D8 */
-    long unused_04;                    /* 0x004C53DC */
-    long result_kind;                  /* 0x004C53E0: -1 when no candidate */
-    long result_normal[3];             /* 0x004C53E4 */
-    long result_vertices[9];           /* 0x004C53F0: three vertices, origin added */
-    long result_record_id;             /* 0x004C5414 */
-    long result_response_y;            /* 0x004C5418 */
-    long result_response_z;            /* 0x004C541C */
-    long unused_44[3];                 /* 0x004C5420 */
-    FtSpatialCandidate *best;          /* 0x004C542C */
-    long kind;                         /* 0x004C5430 */
-    long origin[3];                    /* 0x004C5434 */
-    long vertex0[3];                   /* 0x004C5440 */
-    long vertex1[3];                   /* 0x004C544C */
-    long vertex2[3];                   /* 0x004C5458 */
-    long record_id;                    /* 0x004C5464 */
-    long response_y;                   /* 0x004C5468 */
-    long response_z;                   /* 0x004C546C */
-    long distance;                     /* 0x004C5470 */
-    long depth;                        /* 0x004C5474 */
-    long position;                     /* 0x004C5478 */
-    FtSpatialCandidate *scan;          /* 0x004C547C */
-    FtSpatialCell *cell;               /* 0x004C5480 */
-} FtCarCollisionSpatialWork;
-
-/* Zone de travail du noyau, définie en assembleur (car_collision_spatial_kernel_bss_asm.asm). */
-extern unsigned char g_sim_collision_spatial_work[0xAC];
-#define FT_WORK (*(FtCarCollisionSpatialWork *)g_sim_collision_spatial_work)
+/* Bloc résultat rendu aux appelants (0x004C53E0 dans l'original, au milieu de la zone de travail
+ * 0x004C53D8..0x004C5483 du noyau ; les autres mots de cette zone ne servent que pendant l'appel). */
+static FtSimTrackContact g_sim_track_contact_result;
 
 /* Origine : 0x00412F00 BuildCarCollisionSpatialObject412F00. */
 /*
@@ -79,119 +37,113 @@ extern unsigned char g_sim_collision_spatial_work[0xAC];
  *
  * fixed_position, fixed_depth : coordonnées X et Z du point ; choisissent la cellule de la grille.
  * fixed_height : hauteur comparée à la moyenne de chaque triangle candidat.
- * Retour : le bloc résultat (0x004C53E0), type -1 si aucun triangle.
+ * Retour : le bloc résultat, type -1 si aucun triangle ; il reste valable jusqu'à l'appel suivant.
  *
  * Les deux parcours de bornes, en assembleur dans l'original (arguments en registres), sont
  * appelés en C (game/simulation/spatial_bounds.c).
  */
-long *ft_sim_probe_track_contact(
-    long fixed_position,
-    long fixed_height,
-    long fixed_depth)
+FtSimTrackContact *ft_sim_probe_track_contact(
+    int32_t fixed_position,
+    int32_t fixed_height,
+    int32_t fixed_depth)
 {
-    long best_distance;
-    long best_kind;
-    long kind;
-    FtSpatialOwner *owner;
-    FtTripletRecord *triplet;
-    long *vertices;
-    long ax, ay, az;
-    long bx, by, bz;
+    FtSimTrackContact *result = &g_sim_track_contact_result;
+    const FtSpatialCell *cell;
+    FtSpatialHit *candidate_end;
+    const FtSpatialHit *best;
+    const FtSpatialHit *scan;
+    const FtSpatialObject *object;
+    const int32_t *triangle;
+    const int32_t *vertex0;
+    const int32_t *vertex1;
+    const int32_t *vertex2;
+    int32_t origin_x, origin_y, origin_z;
+    int32_t best_distance;
+    int32_t best_kind;
+    int32_t kind;
+    int32_t distance;
+    int32_t ax, ay, az;
+    int32_t bx, by, bz;
 
-    FT_WORK.cell = (FtSpatialCell *)FT_WORLD_GEOMETRY_CELL_TABLE
+    cell = (const FtSpatialCell *)FT_WORLD_GEOMETRY_CELL_TABLE
         + (fixed_depth / FT_WORLD_GEOMETRY_ROW_DEPTH) * FT_WORLD_GEOMETRY_ROW_CELL_COUNT
         + fixed_position / FT_WORLD_GEOMETRY_CELL_WIDTH;
-    FT_WORK.position = fixed_position;
-    FT_WORK.depth = fixed_depth;
 
     /* Recomp (étape 8.1) : les deux parcours de bornes (assembleur 0x004466A8 et 0x00446711)
      * sont en C (game/simulation/spatial_bounds.c), vérifiés contre l'original par tests/units. */
-    FT_WORK.candidate_end = (FtSpatialCandidate *)ft_sim_collect_lower_bound_hits(
-        (const FtSpatialBound *const *)FT_WORK.cell->lower_items, FT_WORK.cell->lower_count,
-        FT_WORK.depth, FT_WORK.position, (FtSpatialHit *)g_collision_spatial_scratch);
-    FT_WORK.candidate_end = (FtSpatialCandidate *)ft_sim_collect_upper_bound_hits(
-        (const FtSpatialBound *const *)FT_WORK.cell->upper_items, FT_WORK.cell->upper_count,
-        FT_WORK.depth, FT_WORK.position, (FtSpatialHit *)FT_WORK.candidate_end);
+    candidate_end = ft_sim_collect_lower_bound_hits(
+        (const FtSpatialBound *const *)cell->lower_items, cell->lower_count,
+        fixed_depth, fixed_position, g_collision_spatial_scratch);
+    candidate_end = ft_sim_collect_upper_bound_hits(
+        (const FtSpatialBound *const *)cell->upper_items, cell->upper_count,
+        fixed_depth, fixed_position, candidate_end);
 
-    if (FT_WORK.candidate_end == g_collision_spatial_scratch) {
-        FT_WORK.result_kind = -1;
-        return &FT_WORK.result_kind;
+    if (candidate_end == g_collision_spatial_scratch) {
+        result->surface_code = -1;
+        return result;
     }
 
     best_kind = 79;
-    FT_WORK.best = g_collision_spatial_scratch;
-    if (FT_WORK.candidate_end > g_collision_spatial_scratch + 1) {
+    best = g_collision_spatial_scratch;
+    if (candidate_end > g_collision_spatial_scratch + 1) {
         best_distance = FT_COLLISION_DISTANCE_SENTINEL;
-        for (FT_WORK.scan = g_collision_spatial_scratch;
-             FT_WORK.candidate_end > FT_WORK.scan;
-             FT_WORK.scan++) {
-            FT_WORK.distance = ft_sim_average_indexed_triplet_value_with_bias(
-                FT_WORK.scan, fixed_position, fixed_depth);
-            FT_WORK.distance -= fixed_height;
-            if (FT_WORK.distance < 0) {
-                FT_WORK.distance = -FT_WORK.distance;
+        for (scan = g_collision_spatial_scratch; candidate_end > scan; scan++) {
+            distance = ft_sim_average_indexed_triplet_value_with_bias(scan, fixed_position, fixed_depth);
+            distance -= fixed_height;
+            if (distance < 0) {
+                distance = -distance;
             } else {
-                FT_WORK.distance *= FT_WORK.distance;
+                distance *= distance;
             }
-            kind = ((FtTripletRecord *)FT_WORK.scan->triplet)->normal_or_sort >> 16;
+            /* Genre de surface : mot haut du premier mot du triangle. */
+            kind = scan->triplet[0] >> 16;
             /* Prefer the nearest triangle, but keep one whose kind is 40..79
              * against a nearer one of another kind. */
-            if ((best_distance > FT_WORK.distance && (kind < 40 || kind > 79))
-                    || ((best_distance > FT_WORK.distance || kind < 40 || kind > 79)
+            if ((best_distance > distance && (kind < 40 || kind > 79))
+                    || ((best_distance > distance || kind < 40 || kind > 79)
                         && best_kind >= 40 && best_kind <= 79)) {
                 best_kind = kind;
-                best_distance = FT_WORK.distance;
-                FT_WORK.best = FT_WORK.scan;
+                best_distance = distance;
+                best = scan;
             }
         }
     }
 
-    owner = (FtSpatialOwner *)FT_WORK.best->owner;
-    triplet = (FtTripletRecord *)FT_WORK.best->triplet;
-    FT_WORK.kind = triplet->normal_or_sort >> 16;
-    FT_WORK.origin[0] = owner->origin_x;
-    FT_WORK.origin[1] = owner->origin_y;
-    FT_WORK.origin[2] = owner->origin_z;
-    vertices = owner->vertex_records + 2 + triplet->first_index * 3;
-    FT_WORK.vertex0[0] = vertices[0];
-    FT_WORK.vertex0[1] = vertices[1];
-    FT_WORK.vertex0[2] = vertices[2];
-    vertices = owner->vertex_records + 2 + triplet->second_index * 3;
-    FT_WORK.vertex1[0] = vertices[0];
-    FT_WORK.vertex1[1] = vertices[1];
-    FT_WORK.vertex1[2] = vertices[2];
-    vertices = owner->vertex_records + 2 + triplet->third_index * 3;
-    FT_WORK.vertex2[0] = vertices[0];
-    FT_WORK.vertex2[1] = vertices[1];
-    FT_WORK.vertex2[2] = vertices[2];
-    FT_WORK.record_id = owner->record_id;
-    FT_WORK.response_y = owner->response_y;
-    FT_WORK.response_z = owner->response_z;
+    /* La recherche ne connaît que le début de l'objet ; c'est un objet spatial du monde. */
+    object = (const FtSpatialObject *)best->owner;
+    triangle = best->triplet;
+    origin_x = object->coord_0c;
+    origin_y = object->coord_10;
+    origin_z = object->coord_14;
+    vertex0 = object->mesh_04->vertices[triangle[1]];
+    vertex1 = object->mesh_04->vertices[triangle[2]];
+    vertex2 = object->mesh_04->vertices[triangle[3]];
 
     /* Normal: (vertex0 - vertex1) x (vertex2 - vertex1). */
-    ax = FT_WORK.vertex0[0] - FT_WORK.vertex1[0];
-    ay = FT_WORK.vertex0[1] - FT_WORK.vertex1[1];
-    az = FT_WORK.vertex0[2] - FT_WORK.vertex1[2];
-    bx = FT_WORK.vertex2[0] - FT_WORK.vertex1[0];
-    by = FT_WORK.vertex2[1] - FT_WORK.vertex1[1];
-    bz = FT_WORK.vertex2[2] - FT_WORK.vertex1[2];
-    FT_WORK.result_kind = FT_WORK.kind;
-    FT_WORK.result_normal[0] = ay * bz - az * by;
-    FT_WORK.result_normal[1] = az * bx - ax * bz;
-    FT_WORK.result_normal[2] = ax * by - ay * bx;
+    ax = vertex0[0] - vertex1[0];
+    ay = vertex0[1] - vertex1[1];
+    az = vertex0[2] - vertex1[2];
+    bx = vertex2[0] - vertex1[0];
+    by = vertex2[1] - vertex1[1];
+    bz = vertex2[2] - vertex1[2];
+    result->surface_code = triangle[0] >> 16;
+    result->normal[0] = ay * bz - az * by;
+    result->normal[1] = az * bx - ax * bz;
+    result->normal[2] = ax * by - ay * bx;
 
     /* Vertices in world space: x and z offset by the origin, y measured down. */
-    FT_WORK.result_vertices[0] = FT_WORK.origin[0] + FT_WORK.vertex0[0];
-    FT_WORK.result_vertices[1] = FT_WORK.vertex0[1] - FT_WORK.origin[1];
-    FT_WORK.result_vertices[2] = FT_WORK.vertex0[2] + FT_WORK.origin[2];
-    FT_WORK.result_vertices[3] = FT_WORK.origin[0] + FT_WORK.vertex1[0];
-    FT_WORK.result_vertices[4] = FT_WORK.vertex1[1] - FT_WORK.origin[1];
-    FT_WORK.result_vertices[5] = FT_WORK.vertex1[2] + FT_WORK.origin[2];
-    FT_WORK.result_vertices[6] = FT_WORK.origin[0] + FT_WORK.vertex2[0];
-    FT_WORK.result_vertices[7] = FT_WORK.vertex2[1] - FT_WORK.origin[1];
-    FT_WORK.result_vertices[8] = FT_WORK.origin[2] + FT_WORK.vertex2[2];
-    FT_WORK.result_record_id = FT_WORK.record_id;
-    FT_WORK.result_response_y = FT_WORK.response_y;
-    FT_WORK.result_response_z = FT_WORK.response_z;
-    return &FT_WORK.result_kind;
+    result->vertices[0][0] = origin_x + vertex0[0];
+    result->vertices[0][1] = vertex0[1] - origin_y;
+    result->vertices[0][2] = vertex0[2] + origin_z;
+    result->vertices[1][0] = origin_x + vertex1[0];
+    result->vertices[1][1] = vertex1[1] - origin_y;
+    result->vertices[1][2] = vertex1[2] + origin_z;
+    result->vertices[2][0] = origin_x + vertex2[0];
+    result->vertices[2][1] = vertex2[1] - origin_y;
+    result->vertices[2][2] = origin_z + vertex2[2];
+    /* Premier mot de l'objet spatial : l'objet lui-même. */
+    result->object = object->link_or_self_00;
+    result->track_segment = object->placement_component;
+    result->object_kind = object->object_tag;
+    return result;
 }

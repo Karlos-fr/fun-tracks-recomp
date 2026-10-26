@@ -10,5 +10,5 @@ void ft_gfx_upload_level_palette_and_sync_render_state(void)
 {
     (void)ft_render_upload_graphics_palette(g_level_color_file_buffer + 8u);
     g_software_render_parameters.level_shadow_data = g_level_shadow_data;
-    g_software_render_parameters.world_record_pool_base = g_world_record_pool_base;
+    g_software_render_parameters.command_list = g_world_record_pool_base;
 }

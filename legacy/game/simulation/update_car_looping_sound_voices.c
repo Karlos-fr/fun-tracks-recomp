@@ -22,11 +22,11 @@
 /* The shared secondary-distance calculation keeps both magnitudes on x87.
  * The result is truncated to long before the caller takes its square root.
  * This is a reconstruction helper, not an identified original routine. */
-static __inline long loop_sound_squared_distance(double x, double z)
+static __inline int32_t loop_sound_squared_distance(double x, double z)
 {
     x = fabs(x);
     z = fabs(z);
-    return (long)(x * x + z * z);
+    return (int32_t)(x * x + z * z);
 }
 
 /*
@@ -35,13 +35,13 @@ static __inline long loop_sound_squared_distance(double x, double z)
  * Bizarrerie d'origine : le volume est lu une case avant la hauteur (index response_index - 1,
  * table à +0x71F et +0x8AF au lieu de +0x720 et +0x8B0).
  */
-static __inline void update_engine_voice(long handle, long pitch, long response_index,
+static __inline void update_engine_voice(int32_t handle, int32_t pitch, int32_t response_index,
                                          double attenuation, const signed char *volume_table)
 {
     FtAudioVoice *voice = ft_audio_resolve_sound_voice_handle(handle);
     if (voice != 0) {
         voice->playback_rate_hz = pitch;
-        voice->volume = (long)(volume_table[response_index - 1] * attenuation * 650.0);
+        voice->volume = (int32_t)(volume_table[response_index - 1] * attenuation * 650.0);
     }
 }
 
@@ -54,10 +54,10 @@ void ft_sim_update_car_looping_sound_voices(void)
     FtSimCar *car;
     FtSimCar *reference;
     unsigned char *voice;
-    long camera_index;
-    long squared_distance;
-    long response_index;
-    long pitch;
+    int32_t camera_index;
+    int32_t squared_distance;
+    int32_t response_index;
+    int32_t pitch;
     double delta_x;
     double delta_z;
 
@@ -83,7 +83,7 @@ void ft_sim_update_car_looping_sound_voices(void)
         }
         /* Once the squared distance is consumed, delta_z retains the gain.
          * Reusing this finished magnitude preserves the two-slot x87 frame. */
-        squared_distance = (long)(delta_x * delta_x + delta_z * delta_z);
+        squared_distance = (int32_t)(delta_x * delta_x + delta_z * delta_z);
         if (squared_distance != 0)
             delta_z = (1500.0 - sqrt((double)squared_distance)) * 0.0006666666666666666;
         else
@@ -101,7 +101,7 @@ void ft_sim_update_car_looping_sound_voices(void)
             if (!(delta_z >= delta_x))
                 delta_z = delta_x;
         }
-        response_index = (long)car->engine_rpm_percent * 2;
+        response_index = (int32_t)car->engine_rpm_percent * 2;
         if (response_index > 199) response_index = 199;
         if (response_index < 1) response_index = 1;
         pitch = FT_SIM_ACTIVE_CAR->engine_pitch_table_a[response_index] * 600 + 20000;
@@ -112,9 +112,9 @@ void ft_sim_update_car_looping_sound_voices(void)
             response_index, delta_z, FT_SIM_ACTIVE_CAR->engine_volume_table_b);
     } else {
         voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(car->engine_voice_handles[0]);
-        if (voice != 0) *(long *)(voice + 12) = 0;
+        if (voice != 0) *(int32_t *)(voice + 12) = 0;
         voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(FT_SIM_ACTIVE_CAR->engine_voice_handles[1]);
-        if (voice != 0) *(long *)(voice + 12) = 0;
+        if (voice != 0) *(int32_t *)(voice + 12) = 0;
     }
     if (g_race_is_ghost_car_enabled != 1 || g_race_game_mode != 2)
         return;
@@ -131,7 +131,7 @@ void ft_sim_update_car_looping_sound_voices(void)
             delta_x = fabs((double)FT_SIM_GHOST_OBJECTS[0].position_x - reference->position_x);
             delta_z = fabs((double)FT_SIM_GHOST_OBJECTS[0].position_z - reference->position_z);
         }
-        squared_distance = (long)(delta_x * delta_x + delta_z * delta_z);
+        squared_distance = (int32_t)(delta_x * delta_x + delta_z * delta_z);
         if (squared_distance != 0)
             delta_z = (1500.0 - sqrt((double)squared_distance)) * 0.0006666666666666666;
         else
@@ -150,13 +150,13 @@ void ft_sim_update_car_looping_sound_voices(void)
             if (!(delta_z >= delta_x)) delta_z = delta_x;
         }
         voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(g_race_ghost_car_sound_handle);
-        if (voice != 0) *(long *)(voice + 12) = (long)(delta_z * 35000.0);
+        if (voice != 0) *(int32_t *)(voice + 12) = (int32_t)(delta_z * 35000.0);
     } else {
         voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(g_race_ghost_car_sound_handle);
-        if (voice != 0) *(long *)(voice + 12) = 0;
+        if (voice != 0) *(int32_t *)(voice + 12) = 0;
         /* Both independent handle lookups are present in the original. */
         voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(g_race_ghost_car_sound_handle);
-        if (voice != 0) *(long *)(voice + 12) = 0;
+        if (voice != 0) *(int32_t *)(voice + 12) = 0;
     }
 }
 
@@ -165,15 +165,15 @@ void ft_sim_update_car_looping_sound_voices(void)
 
 /* Shade each polygon field of one wheel mesh. The destination offset is
  * measured in longs; the historical wheel shade stride is 2080 bytes. */
-static __inline void shade_ghost_wheel_mesh(FtAddress32 *slot, long shade, long word_offset)
+static __inline void shade_ghost_wheel_mesh(FtWorldMesh **slot, int32_t shade, int32_t word_offset)
 {
-    long shade_offset;
+    int32_t shade_offset;
     FtGhostMeshHeader *mesh;
 
     mesh = (FtGhostMeshHeader *)*slot;
     shade_offset = 0;
     while (shade_offset < mesh->polygon_count * 5) {
-        ((long *)FT_GHOST_CAR_PLAYBACK_GHOST_WHEEL_SHADE)[
+        ((int32_t *)FT_GHOST_CAR_PLAYBACK_GHOST_WHEEL_SHADE)[
             mesh->vertex_count * 3 +
             shade_offset + word_offset] = shade;
         shade_offset += 5;
@@ -195,20 +195,20 @@ void ft_sim_update_ghost_car_objects(void)
     double angle_x;
     double angle_y;
     double angle_z;
-    long body_shade;
+    int32_t body_shade;
     FtGhostMeshHeader *body_mesh;
-    long wheel_shade;
-    long shade_offset;
-    long wheel_index;
-    long simulation_threshold;
+    int32_t wheel_shade;
+    int32_t shade_offset;
+    int32_t wheel_index;
+    int32_t simulation_threshold;
     double pulse;
     double angle_conversion;
-    long position_x_integer;
-    long position_y_integer;
-    long position_z_integer;
-    long angle_x_integer;
-    long angle_y_integer;
-    long angle_z_integer;
+    int32_t position_x_integer;
+    int32_t position_y_integer;
+    int32_t position_z_integer;
+    int32_t angle_x_integer;
+    int32_t angle_y_integer;
+    int32_t angle_z_integer;
 
     simulation_threshold = FT_GHOST_CAR_PLAYBACK_SIMULATION_THRESHOLD_REACHED;
     if (simulation_threshold == 1) {
@@ -216,9 +216,9 @@ void ft_sim_update_ghost_car_objects(void)
     }
 
     frame = &FT_GHOST_CAR_PLAYBACK_GHOST_FRAMES[FT_GHOST_CAR_PLAYBACK_GHOST_FRAME_CURSOR];
-    position_x = (double)((long)frame->position_x + FT_GHOST_CAR_PLAYBACK_GHOST_POSITION_BIAS);
+    position_x = (double)((int32_t)frame->position_x + FT_GHOST_CAR_PLAYBACK_GHOST_POSITION_BIAS);
     position_y = (double)frame->position_y;
-    position_z = (double)((long)frame->position_z + FT_GHOST_CAR_PLAYBACK_GHOST_POSITION_BIAS);
+    position_z = (double)((int32_t)frame->position_z + FT_GHOST_CAR_PLAYBACK_GHOST_POSITION_BIAS);
     angle_x = (double)frame->angle_x * 0.0009765625;
     angle_z = (double)frame->angle_z * 0.0009765625;
     angle_y = (double)frame->angle_y * 0.0009765625;
@@ -226,13 +226,13 @@ void ft_sim_update_ghost_car_objects(void)
     pulse = FT_GHOST_CAR_PLAYBACK_GHOST_TIME * 0.3333333333333333;
     pulse = sin(pulse);
     pulse = pulse * 3.0;
-    body_shade = (long)pulse + FT_GHOST_CAR_PLAYBACK_GHOST_SHADE_BASE;
+    body_shade = (int32_t)pulse + FT_GHOST_CAR_PLAYBACK_GHOST_SHADE_BASE;
     /* The body mesh header (vertex and polygon counts) precedes its shade
      * fields; both counts are read again after each store into the mesh. */
     body_mesh = (FtGhostMeshHeader *)&FT_GHOST_CAR_PLAYBACK_BODY_VERTEX_COUNT;
     shade_offset = 0;
     while (shade_offset < body_mesh->polygon_count * FT_GHOST_CAR_PLAYBACK_GHOST_SHADE_FIELD_STRIDE) {
-        ((long *)FT_GHOST_CAR_PLAYBACK_GHOST_BODY_SHADE)[body_mesh->vertex_count * 3 + shade_offset] = body_shade;
+        ((int32_t *)FT_GHOST_CAR_PLAYBACK_GHOST_BODY_SHADE)[body_mesh->vertex_count * 3 + shade_offset] = body_shade;
         shade_offset += FT_GHOST_CAR_PLAYBACK_GHOST_SHADE_FIELD_STRIDE;
     }
 
@@ -240,7 +240,7 @@ void ft_sim_update_ghost_car_objects(void)
     pulse = pulse * 0.3333333333333333;
     pulse = sin(pulse);
     pulse = pulse * 3.0;
-    wheel_shade = (long)pulse + FT_GHOST_CAR_PLAYBACK_GHOST_SHADE_BASE;
+    wheel_shade = (int32_t)pulse + FT_GHOST_CAR_PLAYBACK_GHOST_SHADE_BASE;
     /* Index the mesh table directly: MSVC strength-reduces it into the
      * original table cursor (EDX) beside the shade offset (EDI). */
     wheel_index = 0;
@@ -249,23 +249,23 @@ void ft_sim_update_ghost_car_objects(void)
         ++wheel_index;
     } while (wheel_index < FT_GHOST_CAR_PLAYBACK_GHOST_WHEEL_COUNT);
 
-    position_x_integer = (long)position_x;
+    position_x_integer = (int32_t)position_x;
     FT_SIM_GHOST_OBJECTS[0].position_x = position_x_integer;
-    position_y_integer = (long)position_y;
+    position_y_integer = (int32_t)position_y;
     FT_SIM_GHOST_OBJECTS[0].position_y = position_y_integer;
-    position_z_integer = (long)position_z;
+    position_z_integer = (int32_t)position_z;
     FT_SIM_GHOST_OBJECTS[0].position_z = position_z_integer;
     angle_conversion = angle_x * 57.295779513082195;
     angle_conversion = angle_conversion * 10.0;
-    angle_x_integer = (long)angle_conversion;
+    angle_x_integer = (int32_t)angle_conversion;
     FT_SIM_GHOST_OBJECTS[0].angle_x = angle_x_integer;
     angle_conversion = angle_y * 57.295779513082195;
     angle_conversion = angle_conversion * 10.0;
-    angle_y_integer = (long)angle_conversion;
+    angle_y_integer = (int32_t)angle_conversion;
     FT_SIM_GHOST_OBJECTS[0].angle_y = angle_y_integer;
     angle_conversion = angle_z * 57.295779513082195;
     angle_conversion = angle_conversion * 10.0;
-    angle_z_integer = (long)angle_conversion;
+    angle_z_integer = (int32_t)angle_conversion;
     FT_SIM_GHOST_OBJECTS[0].angle_z = angle_z_integer;
 
     objects = FT_SIM_GHOST_OBJECTS;

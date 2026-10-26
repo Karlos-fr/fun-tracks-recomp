@@ -8,6 +8,6 @@
 /* In the .data of the rasterizer assembly module (0x004B3CDC). */
 extern int32_t g_raster_edge_rows_allocated;
 /* Origine : 0x005C42E8 g_FtSoftwareRasterizerScratchBufferByOffset5C42E8. */
-FtAddress32 g_raster_plain_edge_rows;
+uint8_t *g_raster_plain_edge_rows;
 /* Origine : 0x005C42EC g_FtSoftwareRasterizerScratchBufferByOffset5C42EC. */
-FtAddress32 g_raster_textured_edge_rows;
+uint8_t *g_raster_textured_edge_rows;

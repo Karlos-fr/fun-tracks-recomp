@@ -13,10 +13,10 @@ void ft_sim_update_weather_system(void)
     FtSimCar *car;
     double *weather_value;
     double wrapped_value;
-    long active_car_count;
-    long *counter;
-    long next_stage;
-    long observed_value;
+    int32_t active_car_count;
+    int32_t *counter;
+    int32_t next_stage;
+    int32_t observed_value;
 
     FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX = 0;
     if (FT_WEATHER_SYSTEM_UPDATE_ACTIVE_CAR_COUNT <= 0) goto update_weather_object;
@@ -42,7 +42,7 @@ per_car_loop:
         if (*weather_value < 10.0) *weather_value += 0.3;
     }
     ++FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX;
-    active_car_count = *(long *)&FT_WEATHER_SYSTEM_UPDATE_ACTIVE_CAR_COUNT;
+    active_car_count = *(int32_t *)&FT_WEATHER_SYSTEM_UPDATE_ACTIVE_CAR_COUNT;
     if (active_car_count > FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX) goto per_car_loop;
 update_weather_object:
     ft_sim_update_weather_object();
@@ -99,17 +99,17 @@ increment_frame_counters:
  */
 void ft_sim_build_cyclic_animation_translation_deltas(void)
 {
-    long *next_frame;
-    long *frames;
-    long *sequence;
-    long *frame;
-    long initial_x;
-    long initial_y;
-    long initial_z;
-    long frame_index;
-    long frame_count_minus_one;
-    long sequence_index;
-    long object_index;
+    int32_t *next_frame;
+    int32_t *frames;
+    int32_t *sequence;
+    int32_t *frame;
+    int32_t initial_x;
+    int32_t initial_y;
+    int32_t initial_z;
+    int32_t frame_index;
+    int32_t frame_count_minus_one;
+    int32_t sequence_index;
+    int32_t object_index;
 
     object_index = 0;
     if (FT_ANIMATED_OBJECT_ANIMATED_OBJECT_COUNT <= 0) {
@@ -117,9 +117,9 @@ void ft_sim_build_cyclic_animation_translation_deltas(void)
     }
 
     do {
-        sequence_index = (*(long **)(void *)&FT_ANIMATED_OBJECT_ANIMATION_SEQUENCE_TABLE)[object_index];
+        sequence_index = (*(int32_t **)(void *)&FT_ANIMATED_OBJECT_ANIMATION_SEQUENCE_TABLE)[object_index];
         if (sequence_index != -1) {
-            sequence = (*(long **)(void *)&FT_ANIMATED_OBJECT_ANIMATION_SEQUENCE_TABLE) +
+            sequence = (*(int32_t **)(void *)&FT_ANIMATED_OBJECT_ANIMATION_SEQUENCE_TABLE) +
                 (sequence_index + object_index);
             frames = sequence + 2;
             initial_x = frames[0];
@@ -153,87 +153,51 @@ void ft_sim_build_cyclic_animation_translation_deltas(void)
 void ft_sim_update_animated_object(void)
 {
     FtAnimationSequencePartial *sequence;
-    int32_t *field;
-    int32_t frame_address;
-    int32_t sequence_index;
-    int32_t transform_offset;
-    int32_t sequence_map_offset;
+    const FtAnimationFrame *frame;
+    FtAnimatedObjectTransform *transform;
+    int32_t sequence_offset;
     int32_t object_index;
 
-    sequence_map_offset = 0;
     object_index = 0;
     if (FT_ANIMATED_OBJECT_ANIMATED_OBJECT_COUNT <= 0) {
         return;
     }
 
-    transform_offset = 0;
     do {
-        if ((*(int32_t *)(uintptr_t)(FT_ANIMATED_OBJECT_ANIMATION_SEQUENCE_TABLE +
-                    sequence_map_offset) != -1) &&
-                (*(int32_t *)(uintptr_t)(FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS +
-                    0x1c + transform_offset) == 1)) {
-            sequence_index = *(int32_t *)(uintptr_t)
-                (FT_ANIMATED_OBJECT_ANIMATION_SEQUENCE_TABLE + sequence_map_offset) +
-                object_index;
-            sequence = (FtAnimationSequencePartial *)(uintptr_t)
-                (FT_ANIMATED_OBJECT_ANIMATION_SEQUENCE_TABLE + sequence_index * 4);
+        /* Table des séquences : un mot par objet, -1 sans animation, sinon le décalage (en mots,
+         * depuis ce mot) de sa séquence dans la même table. */
+        sequence_offset = FT_ANIMATED_OBJECT_ANIMATION_SEQUENCE_TABLE[object_index];
+        transform = &FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS[object_index];
+        if (sequence_offset != -1 && transform->movement_mode == 1) {
+            sequence = (FtAnimationSequencePartial *)
+                &FT_ANIMATED_OBJECT_ANIMATION_SEQUENCE_TABLE[sequence_offset + object_index];
             if (sequence->current_frame == sequence->frame_count) {
                 sequence->current_frame = 0;
             }
 
-            frame_address = sequence->current_frame;
-            frame_address = frame_address + frame_address * 2;
-            frame_address = (int32_t)(uintptr_t)sequence + 8 +
-                frame_address * 8;
-            field = (int32_t *)(uintptr_t)(FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS +
-                4 + transform_offset);
-            *field = *field - *(int32_t *)(uintptr_t)frame_address;
-            field = (int32_t *)(uintptr_t)(FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS +
-                8 + transform_offset);
-            *field = *field - *(int32_t *)(uintptr_t)(frame_address + 4);
-            field = (int32_t *)(uintptr_t)(FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS +
-                0x0c + transform_offset);
-            *field = *field - *(int32_t *)(uintptr_t)(frame_address + 8);
-            *(int32_t *)(uintptr_t)(FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS +
-                0x10 + transform_offset) =
-                *(int32_t *)(uintptr_t)(frame_address + 0x0c);
-            *(int32_t *)(uintptr_t)(FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS +
-                0x14 + transform_offset) =
-                *(int32_t *)(uintptr_t)(frame_address + 0x10);
-            *(int32_t *)(uintptr_t)(FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS +
-                0x18 + transform_offset) =
-                *(int32_t *)(uintptr_t)(frame_address + 0x14);
-
-            frame_address = *(int32_t *)(uintptr_t)
-                (FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS + 0x10 + transform_offset);
-            if (frame_address >= 3600) {
-                *(int32_t *)(uintptr_t)(FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS +
-                    0x10 + transform_offset) = frame_address - 3600;
+            /* La position avance des écarts de la trame ; les angles prennent ceux de la trame. */
+            frame = &sequence->frames[sequence->current_frame];
+            transform->position_x -= frame->translation_x;
+            transform->position_y -= frame->translation_y;
+            transform->position_z -= frame->translation_z;
+            transform->angle_x = frame->angle_x;
+            transform->angle_y = frame->angle_y;
+            transform->angle_z = frame->angle_z;
+            if (transform->angle_x >= 3600) {
+                transform->angle_x -= 3600;
             }
-            frame_address = *(int32_t *)(uintptr_t)
-                (FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS + 0x14 + transform_offset);
-            if (frame_address >= 3600) {
-                *(int32_t *)(uintptr_t)(FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS +
-                    0x14 + transform_offset) = frame_address - 3600;
+            if (transform->angle_y >= 3600) {
+                transform->angle_y -= 3600;
             }
-            frame_address = *(int32_t *)(uintptr_t)
-                (FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS + 0x18 + transform_offset);
-            if (frame_address >= 3600) {
-                *(int32_t *)(uintptr_t)(FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS +
-                    0x18 + transform_offset) = frame_address - 3600;
+            if (transform->angle_z >= 3600) {
+                transform->angle_z -= 3600;
             }
 
-            frame_address = ft_scene_move_world_object(
-                (FtAnimatedObjectTransform *)(uintptr_t)
-                    (FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS + transform_offset));
-            if (frame_address != 0) {
+            if (ft_scene_move_world_object(transform) != 0) {
                 ft_diag_debug_log("FEL VID LI_MOVEOBJECT ANIM OBJ\n");
             }
             sequence->current_frame = sequence->current_frame + 1;
         }
-
-        transform_offset = transform_offset + 0x20;
-        sequence_map_offset = sequence_map_offset + 4;
     } while (FT_ANIMATED_OBJECT_ANIMATED_OBJECT_COUNT > (object_index = object_index + 1));
 }
 

@@ -2,6 +2,12 @@
 #define FUNTRACKS_SESSION_ASSET_LOADING_H
 
 #include "reconstruction/global_data_links.h"
+#include "simulation/car.h"
+#include "world/world.h"
+#include "renderer/lft_font.h"
+#include "application/fatal_error.h"
+#include "platform/memory_resource_management.h"
+#include "application/application_diagnostics.h"
 #include "platform/ft_fs.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -16,13 +22,6 @@ enum FtSessionAssetConstant {
 };
 
 
-extern void ft_diag_debug_log(const char *message, ...);
-extern void ft_diag_debug_log(const char *format, ...);
-extern void ft_app_fatal_out_of_memory(void);
-extern FtAddress32 ft_platform_allocate_named_memory_arena_block(
-    long arena_index,
-    unsigned long size);
-extern long ft_render_load_lft_font(const char *file_name, long option);
 
 extern uint32_t g_game_arena_allocated_byte_count;
 extern char g_car_asset_directory_name[];
@@ -33,45 +32,45 @@ extern char g_app_explosion_smoke_sprite_name[];
 extern char g_app_misc_sprite_name[];
 extern char g_app_general_asset_directory_name[];
 
-extern FtAddress32 g_sim_level_placements;
-extern FtAddress32 g_car_placement_data;
-extern FtAddress32 g_level_mesh_data;
-extern FtAddress32 g_car_mesh_data;
-extern FtAddress32 g_sim_ignition_bitmap_font_data;
-extern FtAddress32 g_race_memory_arena;
-extern FtAddress32 g_app_s_pan_gfx_pic_data;
-extern FtAddress32 g_app_n_pan_gfx_pic_data;
-extern FtAddress32 g_app_h_pan1_pic_data;
-extern FtAddress32 g_app_h_pan2_pic_data;
-extern FtAddress32 g_app_s_signs_pic_data;
-extern FtAddress32 g_app_n_signs_pic_data;
-extern FtAddress32 g_app_h_signs_pic_data;
-extern FtAddress32 g_app_pokal_pic_data;
+extern FtSimPlacementTable *g_sim_level_placements;
+extern uint8_t *g_car_placement_data;
+extern uint8_t *g_level_mesh_data;
+extern uint8_t *g_car_mesh_data;
+extern uint8_t *g_sim_ignition_bitmap_font_data;
+extern int32_t g_race_memory_arena;
+extern uint8_t *g_app_s_pan_gfx_pic_data;
+extern uint8_t *g_app_n_pan_gfx_pic_data;
+extern uint8_t *g_app_h_pan1_pic_data;
+extern uint8_t *g_app_h_pan2_pic_data;
+extern uint8_t *g_app_s_signs_pic_data;
+extern uint8_t *g_app_n_signs_pic_data;
+extern uint8_t *g_app_h_signs_pic_data;
+extern uint8_t *g_app_pokal_pic_data;
 
 
 extern char g_track_region_name[12];
-extern long g_race_end_fade_countdown;
-extern long g_race_view_height;
-extern long g_ghost_frame_cursor;
-extern long g_race_is_single_view;
-extern long g_race_view_height_scale;
-extern FtAddress32 g_race_track_segments;
+extern int32_t g_race_end_fade_countdown;
+extern int32_t g_race_view_height;
+extern int32_t g_ghost_frame_cursor;
+extern int32_t g_race_is_single_view;
+extern int32_t g_race_view_height_scale;
+extern FtSimTrackSegment *g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
-extern FtAddress32 g_race_car_body_transforms;
-extern long g_race_track_effect_emitter_count;
-extern long g_race_car_arrow_bounds[14];
-extern FtAddress32 g_race_car_wheel_transforms;
+extern FtAnimatedObjectTransform *g_race_car_body_transforms;
+extern int32_t g_race_track_effect_emitter_count;
+extern int32_t g_race_car_arrow_bounds[14];
+extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
 extern char g_track_directory_prefix[64];
 
 typedef struct FtTextureLoadWorkspace {
     char texture_path[52];
-    unsigned long level_texture_size;
-    unsigned long cars_texture_size;
-    unsigned long smoke_texture_size;
-    unsigned long darksmok_texture_size;
-    unsigned long boom_texture_size;
-    unsigned long exsmoke_texture_size;
-    unsigned long divspr_texture_size;
+    uint32_t level_texture_size;
+    uint32_t cars_texture_size;
+    uint32_t smoke_texture_size;
+    uint32_t darksmok_texture_size;
+    uint32_t boom_texture_size;
+    uint32_t exsmoke_texture_size;
+    uint32_t divspr_texture_size;
     char texture_name[52];
 } FtTextureLoadWorkspace;
 

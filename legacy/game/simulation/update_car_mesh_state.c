@@ -30,43 +30,43 @@ void ft_sim_update_car_mesh_state(void)
 
     /* Local order and 32-bit spellings preserve measured MSVC 4.2 codegen. */    double mesh_angle;
     double derived_height;
-    long vertex_a;
+    int32_t vertex_a;
     FtSimTrackSegment *mesh_state_record;
     int car_index;
     double car_z;
     FtSimCar *car;
     unsigned char *mesh_index_table;
-    long avg_y;
+    int32_t avg_y;
     unsigned char *triangle_cursor;
     unsigned char *participant;
-    long vertex_c;
+    int32_t vertex_c;
     /* Parcourt les segments suivants pour le sens inverse, indépendamment du segment retenu. */
     FtSimTrackSegment *reverse_segment;
     unsigned char *point_destination;
-    long abs_mesh_state;
+    int32_t abs_mesh_state;
     int mesh_state;
     int vertex_count;
     int selected_record;
-    long mesh_record_index;
+    int32_t mesh_record_index;
     FtSimPlacement *track_record;
-    long mesh_base_index;
-    long vertex_sum_x;
-    long vertex_sum_y;
-    long vertex_sum_z;
-    long triangle_count;
+    int32_t mesh_base_index;
+    int32_t vertex_sum_x;
+    int32_t vertex_sum_y;
+    int32_t vertex_sum_z;
+    int32_t triangle_count;
     int vertex_b;
-    long origin_x;
+    int32_t origin_x;
     int origin_z;
-    long origin_y;
-    long avg_x;
+    int32_t origin_y;
+    int32_t avg_x;
     int avg_z;
-    long renderer_y;
-    long collision_y;
-    long loop_index;
+    int32_t renderer_y;
+    int32_t collision_y;
+    int32_t loop_index;
     int inner_index;
-    long point_count;
-    long local_table_index;
-    long *collision_record;
+    int32_t point_count;
+    int32_t local_table_index;
+    int32_t *collision_record;
     unsigned char *point_source;
 
     vertex_sum_x = 0;
@@ -143,7 +143,7 @@ void ft_sim_update_car_mesh_state(void)
         vertex_a = FT_UPDATE_CAR_MESH_STATE_L_35910(triangle_cursor, 4) * 3;
         vertex_b = FT_UPDATE_CAR_MESH_STATE_L_35910(triangle_cursor, 8) * 3;
         vertex_c = FT_UPDATE_CAR_MESH_STATE_L_35910(triangle_cursor, 12) * 3;
-        if (((unsigned long)FT_UPDATE_CAR_MESH_STATE_L_35910(triangle_cursor, 0) & 0xffff0000UL) < 0x280000UL) {
+        if (((uint32_t)FT_UPDATE_CAR_MESH_STATE_L_35910(triangle_cursor, 0) & 0xffff0000UL) < 0x280000UL) {
             vertex_sum_x += FT_UPDATE_CAR_MESH_STATE_L_35910(mesh_index_table, 8 + vertex_a * 4) + origin_x;
             vertex_sum_x += FT_UPDATE_CAR_MESH_STATE_L_35910(mesh_index_table, 8 + vertex_b * 4) + origin_x;
             vertex_sum_x += FT_UPDATE_CAR_MESH_STATE_L_35910(mesh_index_table, 8 + vertex_c * 4) + origin_x;
@@ -181,13 +181,13 @@ void ft_sim_update_car_mesh_state(void)
     FT_UPDATE_CAR_MESH_STATE_L_35910((void *)(uintptr_t)g_world_renderer_state, 0x7c) = 0;
     FT_UPDATE_CAR_MESH_STATE_L_35910((void *)(uintptr_t)g_world_renderer_state, 0x80) = FT_SIM_ACTIVE_CAR_CAMERA->projection_scale_x;
     FT_UPDATE_CAR_MESH_STATE_L_35910((void *)(uintptr_t)g_world_renderer_state, 0x84) = FT_SIM_ACTIVE_CAR_CAMERA->projection_scale_y;
-    FT_UPDATE_CAR_MESH_STATE_L_35910((void *)(uintptr_t)g_world_renderer_state, 0x88) = (long)FT_SIM_ACTIVE_CAR_CAMERA->depth_bias;
+    FT_UPDATE_CAR_MESH_STATE_L_35910((void *)(uintptr_t)g_world_renderer_state, 0x88) = (int32_t)FT_SIM_ACTIVE_CAR_CAMERA->depth_bias;
     ft_scene_collect_nearby_world_spatial_objects();
 
-    collision_record = (long *)ft_sim_update_car_track_collision_state(avg_x, collision_y, avg_z, -1, 50);
+    collision_record = (int32_t *)ft_sim_update_car_track_collision_state(avg_x, collision_y, avg_z, -1, 50);
     if (collision_record[0] == -1) {
         avg_x -= 20;
-        collision_record = (long *)ft_sim_update_car_track_collision_state(avg_x, collision_y, avg_z, -1, 50);
+        collision_record = (int32_t *)ft_sim_update_car_track_collision_state(avg_x, collision_y, avg_z, -1, 50);
         if (collision_record[0] == -1) {
             ft_diag_debug_log("N\344 nu ger jag upp! Ingen yta under bilen vid restart!");
         }
@@ -197,7 +197,7 @@ void ft_sim_update_car_mesh_state(void)
     while (loop_index < 0x40) {
         inner_index = 0;
         while (inner_index < 0x10) {
-            ((long *)FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->wheel_contacts)[loop_index + inner_index] =
+            ((int32_t *)FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->wheel_contacts)[loop_index + inner_index] =
                 collision_record[inner_index];
             inner_index++;
         }
@@ -222,10 +222,8 @@ void ft_sim_update_car_mesh_state(void)
         if (FT_SIM_ACTIVE_PARTICIPANT->driver_kind != 2 || g_app_active_race_participant_index == 0) {
             FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->is_flattening_locked = 0;
         }
-        if (ft_scene_initialize_spatial_object(FT_UPDATE_CAR_MESH_STATE_WORLD_OBJECT_BASE_35910 +
-                             g_app_active_race_participant_index * FT_UPDATE_CAR_MESH_STATE_WORLD_OBJECT_STRIDE_35910,
-                         (void *)(uintptr_t)
-                             FT_UPDATE_CAR_MESH_STATE_MESH_ASSET_TABLE_35910[FT_SIM_ACTIVE_PARTICIPANT->vehicle_model],
+        if (ft_scene_initialize_spatial_object(&g_car_world_object_base[g_app_active_race_participant_index],
+                         FT_UPDATE_CAR_MESH_STATE_MESH_ASSET_TABLE_35910[FT_SIM_ACTIVE_PARTICIPANT->vehicle_model],
                          1, (unsigned short)(g_app_active_race_participant_index + 100),
                          0, -1, 0) != 0) {
             ft_diag_debug_log("Error while changing car mesh\n");
@@ -236,11 +234,11 @@ void ft_sim_update_car_mesh_state(void)
         loop_index = 0;
         while (loop_index < 4) {
             local_table_index = loop_index + FT_SIM_ACTIVE_PARTICIPANT->vehicle_model * 4;
-            point_count = ((long *)(uintptr_t)g_sim_car_mesh_point_table)[local_table_index * 3];
+            point_count = ((int32_t *)(uintptr_t)g_sim_car_mesh_point_table)[local_table_index * 3];
             if (point_count > 0) {
                 point_source = (unsigned char *)(uintptr_t)FT_UPDATE_CAR_MESH_STATE_POINT_TABLE_552E60_35910[local_table_index] + 8;
                 inner_index = 0;
-                while (inner_index < ((long *)(uintptr_t)g_sim_car_mesh_point_table)[(loop_index + FT_SIM_ACTIVE_PARTICIPANT->vehicle_model * 4) * 3]) {
+                while (inner_index < ((int32_t *)(uintptr_t)g_sim_car_mesh_point_table)[(loop_index + FT_SIM_ACTIVE_PARTICIPANT->vehicle_model * 4) * 3]) {
                     local_table_index = loop_index + FT_SIM_ACTIVE_PARTICIPANT->vehicle_model * 4;
                     FT_UPDATE_CAR_MESH_STATE_L_35910(point_destination, inner_index * 12) =
                         g_race_wheel_offsets_x[local_table_index] +

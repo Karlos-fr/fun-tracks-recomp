@@ -26,7 +26,7 @@
     ((FtRaceParticipant *)(uintptr_t)g_race_participant_base)
 #define FT_MESSAGE_RENDER_FRAME_WIDTH g_frame_width
 #define FT_MESSAGE_RENDER_FONT_ALIGNMENT_BASE \
-    ((uint8_t *)(void *)&(*(unsigned long *)((unsigned char *)g_render_lft_font_slots + 0x4)))
+    ((uint8_t *)(void *)&(*(uint32_t *)((unsigned char *)g_render_lft_font_slots + 0x4)))
 
 /* Origine : 0x00441290 AddTimedMessage. */
 /*
@@ -34,14 +34,14 @@
  * Parameters: text, lifetime, blink half-period, and target region index.
  * Returns: slot index, or -1 when all five slots are occupied.
  */
-long ft_app_add_timed_message(
+int32_t ft_app_add_timed_message(
     const char *text,
-    long lifetime,
-    long display_parameter,
-    long target_index)
+    int32_t lifetime,
+    int32_t display_parameter,
+    int32_t target_index)
 {
     FtTimedMessageSlot *slot;
-    long index;
+    int32_t index;
 
     slot = FT_MESSAGE_RELOADED_TIMED_MESSAGE_SLOTS;
     index = 0;
@@ -68,7 +68,7 @@ long ft_app_add_timed_message(
 /* Origine : 0x00441330 UpdateTimedMessageSlotLifetimes. */
 void ft_app_update_timed_message_slot_lifetimes(void)
 {
-    long byte_offset;
+    int32_t byte_offset;
     FtTimedMessageSlot *slot;
 
     byte_offset = 0;
@@ -84,7 +84,7 @@ void ft_app_update_timed_message_slot_lifetimes(void)
             }
         }
         byte_offset += sizeof(FtTimedMessageSlot);
-    } while (byte_offset < 5 * (long)sizeof(FtTimedMessageSlot));
+    } while (byte_offset < 5 * (int32_t)sizeof(FtTimedMessageSlot));
 }
 
 /* Origine : 0x00441370 RenderTimedMessages. */

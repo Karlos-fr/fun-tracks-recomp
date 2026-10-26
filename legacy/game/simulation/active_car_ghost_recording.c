@@ -9,4 +9,4 @@ int32_t g_sim_track_segment_count;
 /* Origine : 0x005530B8 g_FtGhostRecordingBufferFull. */
 int32_t g_ghost_recording_buffer_full;
 /* Origine : 0x00563D7C g_FtGhostFrameBuffer. */
-FtAddress32 g_ghost_frame_buffer;
+uint8_t *g_ghost_frame_buffer;

@@ -14,18 +14,14 @@
 #include <string.h>
 
 /* Origine : 0x004BAAF0 g_FtDirectPlayStateByOffset4BAAF0. */
-long g_net_unused_state_a = 0;
+int32_t g_net_unused_state_a = 0;
 /* Origine : 0x004BAAF4 g_FtDirectPlayStateByOffset4BAAF4. */
-long g_net_unused_state_b = 0;
+int32_t g_net_unused_state_b = 0;
 /* Origine : 0x004BAAF8 g_FtDirectPlayStateByOffset4BAAF8. */
-long g_net_is_session_active = 0;
+int32_t g_net_is_session_active = 0;
 
 /* Origine : 0x0050F80C g_FtObservedAbsoluteData_0050F80C. */
-long g_net_is_player_list_full;
-
-/* Origine : 0x0050F810 g_FtDirectPlayPlayerNameBuffer. */
-/* Écrit en 1997 en rejoignant une session (0x0045A9D0) ; aucune routine du jeu ne le lit. */
-char g_direct_play_player_name_buffer[80];
+int32_t g_net_is_player_list_full;
 
 /* Origine : 0x0050F860 g_FtObservedAbsoluteData_0050F860. */
 FtNetConnectionCaps g_net_session_caps;
@@ -68,10 +64,10 @@ static bool add_enumerated_player(FtNetPlayerId player_id, const char *short_nam
  * Vide les listes de joueurs, puis laisse le joueur choisir une session (en 1997, dialogue 102
  * par DialogBoxParamA, dont la procédure fixait g_net_session_mode). Renvoie 1.
  */
-long ft_net_initialize_direct_play_state_and_open_configuration_dialog(void)
+int32_t ft_net_initialize_direct_play_state_and_open_configuration_dialog(void)
 {
     FtNetPlayerRecord *enumerated_players;
-    long player_index;
+    int32_t player_index;
     FtNetPlayerId local_player_id;
 
     g_net_session_mode = FT_NET_MODE_NONE;
@@ -81,10 +77,10 @@ long ft_net_initialize_direct_play_state_and_open_configuration_dialog(void)
     g_app_enumerated_direct_play_player_count = 0;
     g_net_is_session_active = 1;
 
-    memset(g_net_active_direct_play_player_flags, 0, FT_NET_MAX_PLAYERS * sizeof(long));
-    memset(g_net_active_direct_play_player_ids, 0, FT_NET_MAX_PLAYERS * sizeof(unsigned long));
-    memset(g_app_enumerated_direct_play_player_active, 0, FT_NET_MAX_PLAYERS * sizeof(long));
-    memset(g_app_enumerated_direct_play_player_ids, 0, FT_NET_MAX_PLAYERS * sizeof(unsigned long));
+    memset(g_net_active_direct_play_player_flags, 0, FT_NET_MAX_PLAYERS * sizeof(int32_t));
+    memset(g_net_active_direct_play_player_ids, 0, FT_NET_MAX_PLAYERS * sizeof(uint32_t));
+    memset(g_app_enumerated_direct_play_player_active, 0, FT_NET_MAX_PLAYERS * sizeof(int32_t));
+    memset(g_app_enumerated_direct_play_player_ids, 0, FT_NET_MAX_PLAYERS * sizeof(uint32_t));
 
     /* La liste énumérée est définie hors de ce module en octets : mêmes enregistrements de 100 octets. */
     enumerated_players = (FtNetPlayerRecord *)(void *)g_app_enumerated_direct_play_player_names;
@@ -107,7 +103,7 @@ long ft_net_initialize_direct_play_state_and_open_configuration_dialog(void)
 
     local_player_id = (FtNetPlayerId)g_direct_play_local_player_id;
     switch (ft_net_choose_session(
-        (const FtNetApplicationId *)(const void *)g_direct_play_application_guid_pointer,
+        g_direct_play_application_guid_pointer,
         &local_player_id)) {
     case FT_NET_CHOICE_LOCAL:
         g_net_session_mode = FT_NET_MODE_LOCAL;
@@ -129,7 +125,7 @@ long ft_net_initialize_direct_play_state_and_open_configuration_dialog(void)
 
 /* Origine : 0x00459F40 ShutdownDirectPlaySession. */
 /* Quitte une session créée ou rejointe, puis remet le mode à zéro. Renvoie 1. */
-long ft_net_shutdown_direct_play_session(void)
+int32_t ft_net_shutdown_direct_play_session(void)
 {
     if (g_net_session_mode == FT_NET_MODE_HOST || g_net_session_mode == FT_NET_MODE_JOINED) {
         ft_net_close_session((FtNetPlayerId)g_direct_play_local_player_id);
@@ -148,15 +144,15 @@ long ft_net_shutdown_direct_play_session(void)
  * Renvoie 1, ou 3000 (énumération), 3010 (capacités de la session), 3020 (capacités d'un joueur),
  * 3250 (liste active pleine).
  */
-long ft_net_refresh_direct_play_player_list(void)
+int32_t ft_net_refresh_direct_play_player_list(void)
 {
     FtNetPlayerRecord *enumerated_player;
     FtNetPlayerRecord *enumerated_players;
     FtNetCaps caps;
-    long active_index;
-    unsigned long player_id;
-    long enumerated_index;
-    long active_count;
+    int32_t active_index;
+    uint32_t player_id;
+    int32_t enumerated_index;
+    int32_t active_count;
 
     enumerated_players = (FtNetPlayerRecord *)(void *)g_app_enumerated_direct_play_player_names;
     enumerated_player = enumerated_players;
@@ -240,25 +236,18 @@ long ft_net_refresh_direct_play_player_list(void)
     return 1;
 }
 
-/* Origine : 0x0045A260 ReturnTwoByOffset45A260. */
-/* Renvoie 2 ; aucun appelant connu. */
-long ft_net_return_two(void)
-{
-    return 2;
-}
-
 
 /* Origine : 0x0045A270 SendDirectPlayMessage. */
 /*
  * Envoie un message au joueur actif d'indice destination_player_index, ou à tous avec
  * FT_NET_BROADCAST_PLAYER_INDEX. Renvoie 1, 3030 (joueur inactif) ou le code du résultat.
  */
-long ft_net_send_direct_play_message(
-    long destination_player_index,
+int32_t ft_net_send_direct_play_message(
+    int32_t destination_player_index,
     const void *message_buffer,
-    unsigned long message_size)
+    uint32_t message_size)
 {
-    unsigned long destination_player_id;
+    uint32_t destination_player_id;
 
     if (destination_player_index == FT_NET_BROADCAST_PLAYER_INDEX) {
         destination_player_id = FT_NET_ALL_PLAYERS;
@@ -298,18 +287,18 @@ long ft_net_send_direct_play_message(
  * classement rend 1. receive_mode 1 : tout message ; sinon, messages adressés au joueur local,
  * *player_index désignant un joueur actif. Renvoie le classement, ou 3031 (joueur inactif).
  */
-long ft_net_receive_direct_play_message(
-    long *player_index,
+int32_t ft_net_receive_direct_play_message(
+    int32_t *player_index,
     void *message_buffer,
-    unsigned long *message_size,
-    long receive_mode)
+    uint32_t *message_size,
+    int32_t receive_mode)
 {
     FtNetPlayerId source_player_id;
     FtNetPlayerId local_player_id;
     size_t received_size;
     FtNetResult receive_result;
-    long classification;
-    long selected_player_index;
+    int32_t classification;
+    int32_t selected_player_index;
 
     if (receive_mode == 1) {
         /* DirectPlay ignorait l'émetteur en entrée : 0 ici plutôt qu'une valeur indéterminée. */
@@ -330,11 +319,11 @@ long ft_net_receive_direct_play_message(
         receive_result = ft_net_receive(&source_player_id, &local_player_id, receive_mode == 1,
                                         message_buffer, &received_size);
         g_direct_play_local_player_id = local_player_id;
-        *message_size = (unsigned long)received_size;
+        *message_size = (uint32_t)received_size;
         if (source_player_id == 0) {
             classification = ft_net_classify_direct_play_receive_result(
-                (const unsigned long *)message_buffer,
-                (unsigned long)(uintptr_t)message_size,
+                (const uint32_t *)message_buffer,
+                *message_size,
                 receive_result);
             g_diag_last_diagnostic_line = classification;
             if (classification == 1) {
@@ -346,7 +335,7 @@ long ft_net_receive_direct_play_message(
         classification = ft_net_classify_direct_play_receive_player_result(
             player_index,
             message_buffer,
-            (unsigned long)(uintptr_t)message_size,
+            *message_size,
             receive_result,
             source_player_id);
         g_diag_last_diagnostic_line = classification;
@@ -361,9 +350,9 @@ long ft_net_receive_direct_play_message(
  * 3140, 3150 ou 3160 pour un échec, 3210 (session perdue) ou 3200 (ce poste devient l'hôte).
  * Bizarrerie d'origine : unused_message_size reçoit l'adresse de la taille, jamais lue.
  */
-long ft_net_classify_direct_play_receive_result(
-    const unsigned long *message_type,
-    unsigned long unused_message_size,
+int32_t ft_net_classify_direct_play_receive_result(
+    const uint32_t *message_type,
+    uint32_t unused_message_size,
     FtNetResult receive_result)
 {
     (void)unused_message_size;
@@ -395,14 +384,14 @@ long ft_net_classify_direct_play_receive_result(
  * Classe la réception d'un message de joueur et rend dans *player_index_out l'indice actif de
  * l'émetteur. Renvoie 1, ou 3080 à 3121 pour un échec ou un émetteur inconnu.
  */
-long ft_net_classify_direct_play_receive_player_result(
-    long *player_index_out,
+int32_t ft_net_classify_direct_play_receive_player_result(
+    int32_t *player_index_out,
     const void *message_buffer,
-    unsigned long message_size,
+    uint32_t message_size,
     FtNetResult receive_result,
-    unsigned long player_id)
+    uint32_t player_id)
 {
-    long player_index;
+    int32_t player_index;
 
     (void)message_buffer;
     (void)message_size;

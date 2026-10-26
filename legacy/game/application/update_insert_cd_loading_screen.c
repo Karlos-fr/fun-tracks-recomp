@@ -6,7 +6,8 @@
  * evidence either way).
  */
 #include "application/update_insert_cd_loading_screen.h"
-extern long g_graphics_mode_selection;
+#include "renderer/graphics_dispatch.h"
+extern int32_t g_graphics_mode_selection;
 #include "audio/cd_audio.h"
 
 /* Defined by game_lifecycle_graphics.c (0x00495970); row 5 is French. */
@@ -23,13 +24,13 @@ void ft_app_update_insert_cd_loading_screen(void)
 
     sprintf(text, g_app_insert_cd_prompt_text_by_language[5][0]);
     ft_render_lft_text(text, g_app_system_font_handles[6],
-        (int32_t)((double)g_frame_width * 0.5),
-        (int32_t)((double)g_frame_height * 0.45));
+        (int32_t)((double)((int32_t)g_frame_width) * 0.5),
+        (int32_t)((double)((int32_t)g_frame_height) * 0.45));
 
     sprintf(text, g_app_insert_cd_prompt_text_by_language[5][1]);
     ft_render_lft_text(text, g_app_system_font_handles[6],
-        (int32_t)((double)g_frame_width * 0.5),
-        (int32_t)((double)g_frame_height * 0.55));
+        (int32_t)((double)((int32_t)g_frame_width) * 0.5),
+        (int32_t)((double)((int32_t)g_frame_height) * 0.55));
 
     ((FtAppLftFontSlotView *)(void *)g_render_lft_font_slots)[g_app_system_font_handles[6]].horizontal_alignment = 0;
     ft_gfx_present_frame_impl();
@@ -46,7 +47,7 @@ void ft_app_update_insert_cd_loading_screen(void)
 
     if (g_game_initialization_ready == 1) {
         i = 0;
-        while (i < g_frame_width * g_frame_height) {
+        while (i < ((int32_t)g_frame_width) * ((int32_t)g_frame_height)) {
             (*(uint8_t **)(void *)&g_frame_buffer)[i] = 0;
             ++i;
         }
@@ -54,22 +55,22 @@ void ft_app_update_insert_cd_loading_screen(void)
         ((FtAppLftFontSlotView *)(void *)g_render_lft_font_slots)[g_app_system_font_handles[6]].horizontal_alignment = 1;
         sprintf(text, "LOADING");
         ft_render_lft_text(text, g_app_system_font_handles[6],
-            (int32_t)((double)g_frame_width * 0.5),
-            (int32_t)((double)g_frame_height * 0.5));
+            (int32_t)((double)((int32_t)g_frame_width) * 0.5),
+            (int32_t)((double)((int32_t)g_frame_height) * 0.5));
         ((FtAppLftFontSlotView *)(void *)g_render_lft_font_slots)[g_app_system_font_handles[6]].horizontal_alignment = 0;
         ft_gfx_present_frame_impl();
     }
 }
 
 /* Storage remains in finalize_game_initialization.c. */
-extern long g_game_unread_cd_audio_word;
+extern int32_t g_game_unread_cd_audio_word;
 
 /* Storage remains in finalize_game_initialization.c. */
 extern int32_t g_game_initialization_ready;
 /* Origine : 0x00418450 FinalizeGameInitialization. */
-long ft_app_finalize_game_initialization(void)
+int32_t ft_app_finalize_game_initialization(void)
 {
-    long byte_offset;
+    int32_t byte_offset;
 
     ft_audio_update_cd_audio_status();
     if (g_audio_cd_state.is_media_present == 1) {
@@ -79,7 +80,7 @@ long ft_app_finalize_game_initialization(void)
     byte_offset = 8;
     do {
         g_game_unread_cd_audio_word =
-            *(long *)((char *)g_audio_cd_state.track_lengths_frames + byte_offset);
+            *(int32_t *)((char *)g_audio_cd_state.track_lengths_frames + byte_offset);
         byte_offset += 4;
     } while (byte_offset < 16);
 

@@ -2,6 +2,7 @@
 #define FUNTRACKS_RECORD_BANK_INITIALIZATION_H
 
 #include "base_types.h"
+#include "application/process_main_menu_input_and_state.h"
 
 
 
@@ -9,6 +10,5 @@
  * No parameters. Returns the address of the default menu object in the original ABI.
  * Adresse d'origine : 0x00404A40.
  */
-extern int ft_app_initialize_track_label_record_banks(void);
 
 #endif /* FUNTRACKS_RECORD_BANK_INITIALIZATION_H */

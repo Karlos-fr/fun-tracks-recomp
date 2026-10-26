@@ -5,7 +5,7 @@
 #include "simulation/car_simulation_runtime.h"
 
 /* Defined by game_lifecycle_graphics.c (0x004974B0). */
-extern long g_car_sound_route_values[FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_ROUTE_COUNT];
+extern int32_t g_car_sound_route_values[FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_ROUTE_COUNT];
 
 /* Defined by game_lifecycle_graphics.c (0x00498518). */
 extern FtSimTrackCamera g_car_sound_track_references[FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_REFERENCE_COUNT];
@@ -15,4 +15,4 @@ extern FtSimTrackCamera g_car_sound_track_references[FT_ACTIVE_CAR_SOUND_RESPONS
  * circuit x 3 + valeur), 3 caméra de la voiture observée. Changée par le joueur.
  */
 /* Origine : 0x00563D20 g_FtCarSoundReferenceVariant. */
-long g_sim_trackside_camera_index;
+int32_t g_sim_trackside_camera_index;

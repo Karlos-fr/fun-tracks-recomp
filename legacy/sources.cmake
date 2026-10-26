@@ -4,7 +4,6 @@
 set(FT_LEGACY_GAME_SOURCES
     legacy/game/renderer/region_rendering.c
     legacy/game/application/level_mesh_processing.c
-    legacy/game/renderer/cursor_segment_traversal.c
     legacy/game/renderer/palette.c
     legacy/game/application/menu_text_tables.c
     legacy/game/renderer/update_frontend_sequence_frame.cpp
@@ -36,7 +35,6 @@ set(FT_LEGACY_GAME_SOURCES
     legacy/game/simulation/car_collision_spatial_kernel.c
     legacy/game/simulation/update_car_track_interaction.c
     legacy/game/ui/debug_integer_overlay.c
-    legacy/game/simulation/car_track_debug.c
     legacy/game/world/track_geometry_loading.c
     legacy/game/application/game_lifecycle_graphics.c
     legacy/game/renderer/renderer_byte_lookup.c
@@ -129,6 +127,7 @@ set(FT_LEGACY_GAME_SOURCES
     legacy/game/application/record_active_car_ghost_frame.c
     legacy/game/renderer/race_render_runtime.c
     legacy/game/renderer/indexed_rect_composite.c
+    legacy/game/renderer/race_panel_sprites.c
     legacy/game/renderer/palette_blend_present.c
     legacy/game/application/fatal_error.c
     legacy/game/simulation/race_participant_vehicles.c
@@ -143,7 +142,6 @@ set(FT_LEGACY_GAME_SOURCES
     legacy/game/application/li00_record_table.c
     legacy/game/application/chunk_capacity.c
     legacy/game/application/li03_record_table.c
-    legacy/game/simulation/car_collision_spatial_kernel_bss_asm.asm
     legacy/game/simulation/session_selection_state.c
     legacy/game/application/race_session_loading.c
     legacy/game/simulation/active_car_ghost_recording.c
@@ -164,8 +162,6 @@ set(FT_LEGACY_GAME_SOURCES
     legacy/game/platform/registered_resource_registry_init.c
     legacy/game/renderer/byte_band_lookup.c
     legacy/game/simulation/eligible_car_race_times.c
-    legacy/game/formats/three_ds_parser_session.c
-    legacy/game/renderer/renderer_resource_workspace.c
     legacy/game/renderer/renderer_registry.c
     legacy/game/platform/registered_resource_slots.c
     legacy/game/renderer/font_shutdown.c
@@ -219,14 +215,12 @@ set(FT_LEGACY_ENGINE_SOURCES
     legacy/engine/renderer/software_lookup_rasterization.c
     legacy/engine/renderer/software_sample_rasterization.c
     legacy/engine/renderer/resource_memory.c
-    legacy/engine/renderer/resource_lookup_render.c
     legacy/engine/renderer/software_renderer_blit_runtime_asm.asm
     legacy/engine/audio/sound_backend.c
     legacy/engine/renderer/software_rasterizer_sample_triangle.c
     legacy/engine/renderer/raster_code_section_data_asm.asm
     legacy/engine/renderer/software_rasterizer_lookup_span_runtime.asm
     legacy/engine/renderer/software_rasterizer_sample_span_runtime.asm
-    legacy/engine/formats/l3d_resource_parser.c
     legacy/engine/renderer/software_renderer_span_runtime.asm
 )
 

@@ -89,9 +89,9 @@ float ft_math_draw_random_unit(void)
 double ft_math_classify_sign(double value)
 {
     /* Mots du double, poids faible d'abord (x86) : le zéro se reconnaît sans son bit de signe. */
-    const unsigned long *words = (const unsigned long *)&value;
-    unsigned long magnitude_high;
-    unsigned long magnitude_low;
+    const uint32_t *words = (const uint32_t *)&value;
+    uint32_t magnitude_high;
+    uint32_t magnitude_low;
 
     if (value > 0.0) {
         return 1.0;
@@ -105,33 +105,6 @@ double ft_math_classify_sign(double value)
         return -1.0;
     }
     return -2.0;
-}
-
-/* Origine : 0x00446350 GetIntegerSign. */
-long ft_math_get_long_sign(long value)
-{
-    if (value > 0) {
-        return 1;
-    }
-    if (value == 0) {
-        return 0;
-    }
-    /* Toujours -1 ici ; forme d'origine. */
-    return (value < 0) - 2;
-}
-
-/* Origine : 0x00446400 WrapAngleDegrees. */
-double ft_math_wrap_degrees(double angle)
-{
-    if (angle < 0.0) {
-        do {
-            angle += 360.0;
-        } while (angle < 0.0);
-    }
-    while (angle >= 360.0) {
-        angle -= 360.0;
-    }
-    return angle;
 }
 
 /* Origine : 0x00446460 WrapAngleRadians. */

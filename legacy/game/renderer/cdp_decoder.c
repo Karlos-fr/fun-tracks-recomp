@@ -1,10 +1,11 @@
 /* Audit 2026-10-17: reconstructed bodies 0x004124A0-0x0041257F inclusive; 1 physical run(s).
  * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
 #include "renderer/cdp_decoder.h"
+#include "renderer/graphics_dispatch.h"
 #include "game/video/cdp_frame_decoder.h"
 
 /* Origine : 0x004124A0 UploadCdpPalette. */
-long ft_gfx_upload_cdp_palette(const FtCdpDecoder *decoder)
+int32_t ft_gfx_upload_cdp_palette(const FtCdpDecoder *decoder)
 {
     return ft_render_upload_graphics_palette(decoder->file_data + 16);
 }
@@ -15,7 +16,7 @@ long ft_gfx_upload_cdp_palette(const FtCdpDecoder *decoder)
  * Returns: 1 for a CDP version 100 header, otherwise 0.
  * The file buffer must contain the header; this routine does not check its size.
  */
-long ft_gfx_initialize_cdp_decoder_from_file_data(FtCdpDecoder *decoder)
+int32_t ft_gfx_initialize_cdp_decoder_from_file_data(FtCdpDecoder *decoder)
 {
     const FtCdpFileHeader *header;
 
@@ -47,10 +48,10 @@ long ft_gfx_initialize_cdp_decoder_from_file_data(FtCdpDecoder *decoder)
 
 /* The frame decoder kernel takes the decoder in EAX. */
 /* Origine : 0x00412550 DecodeNextCdpFrame. */
-long ft_gfx_decode_next_cdp_frame(FtCdpDecoder *decoder)
+int32_t ft_gfx_decode_next_cdp_frame(FtCdpDecoder *decoder)
 {
     FtCdpFrameStream stream;
-    long result;
+    int32_t result;
 
     if (!decoder->is_valid) {
         return -1;
@@ -58,13 +59,14 @@ long ft_gfx_decode_next_cdp_frame(FtCdpDecoder *decoder)
 
     /* Recomp (étape 8.1) : le noyau assembleur 0x00499AB4 est remplacé par
      * ft_video_decode_cdp_frame (game/video), vérifié contre lui par tests/units. */
-    stream.frames_start = (const uint8_t *)(uintptr_t)decoder->frame_stream_start;
-    stream.cursor = (const uint8_t *)(uintptr_t)decoder->frame_stream_cursor;
+    stream.frames_start = decoder->frame_stream_start;
+    stream.cursor = decoder->frame_stream_cursor;
     stream.frame_count = decoder->frame_count;
     stream.frame_index = decoder->frame_index;
     stream.loop_mode = decoder->loop_mode;
-    result = ft_video_decode_cdp_frame(&stream, (uint8_t *)(uintptr_t)decoder->output_pixels);
-    decoder->frame_stream_cursor = (FtAddress32)(uintptr_t)stream.cursor;
+    result = ft_video_decode_cdp_frame(&stream, decoder->output_pixels);
+    /* Le flux des images est dans le fichier chargé, que le décodeur ne modifie pas. */
+    decoder->frame_stream_cursor = (uint8_t *)stream.cursor;
     decoder->frame_index = stream.frame_index;
     return result;
 }

@@ -2,17 +2,18 @@
 #define FUNTRACKS_APPLICATION_UPDATE_AND_RENDER_MAIN_MENU_H
 
 #include "application/main_menu_runtime.h"
+#include "renderer/sprite_descriptor.h"
 
-extern FtAddress32 g_menu_blend_palette;
-extern long g_menu_selector_spin_time;
+extern uint8_t *g_menu_blend_palette;
+extern int32_t g_menu_selector_spin_time;
 
 void ft_app_update_and_render_main_menu(void);
 int32_t ft_app_draw_software_resource_at_pixel_position(
-    uint32_t resource,
+    const FtSoftwareRendererResourceHandle *resource,
     int32_t x,
     int32_t y);
 int32_t ft_app_draw_software_resource_at_pixel_position_with_transform(
-    uint32_t resource,
+    const FtSoftwareRendererResourceHandle *resource,
     int32_t x,
     int32_t y,
     float scale,

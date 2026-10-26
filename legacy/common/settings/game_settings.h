@@ -16,8 +16,6 @@
 #include <stddef.h>
 #include "base_types.h"
 
-/** Version attendue en tête du fichier ; un autre numéro fait ignorer le fichier. */
-#define FT_SETTINGS_FILE_VERSION 31
 /** Nombre de voitures d'une course, joueurs compris. */
 #define FT_SETTINGS_PARTICIPANT_COUNT_MAX 8
 /** Nombre de circuits. */

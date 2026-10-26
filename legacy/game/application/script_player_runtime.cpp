@@ -4,25 +4,13 @@
 /* Compiled as C++ for operator new and delete (0x004695E0, 0x004695F0,
  * called by the original routines); every name keeps C linkage. */
 extern "C" {
+#include "platform/memory_resource_management.h"
+#include "audio/sound_runtime.h"
+#include "renderer/graphics_dispatch.h"
 
 #include "application/script_player_runtime.h"
 #include "application/menu_object_records.h"
 #include "renderer/sprite_descriptor.h"
-
-/* Field access in the renderer menu objects, whose layouts are only
- * partially known: byte offsets from a base address. */
-#define FT_ADDRESS_AT(base, offset) (*(FtAddress32 *)(void *)((unsigned char *)(base) + (offset)))
-#define FT_U32(a) (*(uint32_t *)(uint32_t)(a))
-#define FT_I32(a) (*(int32_t *)(uint32_t)(a))
-#define FT_I16(a) (*(int16_t *)(uint32_t)(a))
-/* Entry (28 bytes) at a byte offset in the current object, and its detail. */
-#define FT_SCRIPT_PLAYER_ENTRY(offset) \
-    ((unsigned char *)FT_ADDRESS_AT((void *)g_menu_active_page, 16) + (offset))
-#define FT_SCRIPT_PLAYER_DETAIL(offset) \
-    ((unsigned char *)FT_ADDRESS_AT(FT_SCRIPT_PLAYER_ENTRY(offset), 22))
-/* Les mêmes, typés : l'entrée de page (FtMenuItem) et son champ de valeur. */
-#define FT_SCRIPT_PLAYER_ITEM(offset) ((FtMenuItem *)FT_SCRIPT_PLAYER_ENTRY(offset))
-#define FT_SCRIPT_PLAYER_VALUE_FIELD(offset) ((FtMenuValueField *)FT_SCRIPT_PLAYER_DETAIL(offset))
 
 /* Defined by update_script_player_object_transforms.c (0x00492AE0). */
 extern char g_script_player_arena_name[14];
@@ -30,12 +18,12 @@ extern char g_script_player_arena_name[14];
 /* Origine : 0x0040FF20 InitializeScriptPlayerFromLiChunks. */
 int32_t ft_app_initialize_script_player_from_li_chunks(
     FtLiChunkHeader *first_chunk,
-    const uint32_t *primary_lookup_table,
-    const uint32_t *secondary_lookup_values)
+    uint8_t *const *primary_lookup_table,
+    uint8_t *const *secondary_lookup_values)
 {
     FtLiChunkHeader *chunk;
-    uint32_t *destination;
-    const uint32_t *source;
+    uint8_t **destination;
+    uint8_t *const *source;
     int32_t li00_count;
 
     li00_count = 0;
@@ -46,28 +34,27 @@ int32_t ft_app_initialize_script_player_from_li_chunks(
     }
 
     source = secondary_lookup_values;
-    if (*source != 0u) {
+    if (*source != 0) {
         destination = g_app_li03_secondary_lookup_table;
         do {
             if (destination >= g_app_li03_secondary_lookup_table + 16) {
                 break;
             }
             *destination++ = *source++;
-        } while (*source != 0u);
+        } while (*source != 0);
     }
 
     chunk = first_chunk;
     if (chunk->tag != FT_LI_CHUNK_END) {
         do {
             /* Tags are compared as signed longs. */
-            switch ((long)chunk->tag) {
+            switch ((int32_t)chunk->tag) {
             case FT_LI00_CHUNK:
                 ++li00_count;
-                ft_app_update_maximum_sixfold_li00_chunk_size(
-                    (FtAddress32)(uintptr_t)chunk);
+                ft_app_update_maximum_sixfold_li00_chunk_size(chunk);
                 break;
             case FT_LI01_CHUNK:
-                ft_app_update_maximum_doubled_chunk_size((FtAddress32)(uintptr_t)chunk);
+                ft_app_update_maximum_doubled_chunk_size(chunk);
                 break;
             case FT_LI02_CHUNK:
                 ft_app_load_li02_record_table(chunk, primary_lookup_table);
@@ -86,28 +73,28 @@ int32_t ft_app_initialize_script_player_from_li_chunks(
         } while (chunk->tag != FT_LI_CHUNK_END);
     }
 
-    g_app_li00_quarter_scratch_buffer = ft_platform_allocate_named_memory_arena_block(
+    g_app_li00_quarter_scratch_buffer = (void **)ft_platform_allocate_named_memory_arena_block(
         g_script_player_memory_arena_index,
         (uint32_t)(g_app_max_sixfold_li00_chunk_size / 4));
-    if (g_app_li00_quarter_scratch_buffer == 0u) {
+    if (g_app_li00_quarter_scratch_buffer == 0) {
         return -1;
     }
-    g_app_li00_scratch_buffer = ft_platform_allocate_named_memory_arena_block(
+    g_app_li00_scratch_buffer = (uint32_t *)ft_platform_allocate_named_memory_arena_block(
         g_script_player_memory_arena_index,
         (uint32_t)g_app_max_sixfold_li00_chunk_size);
-    if (g_app_li00_scratch_buffer == 0u) {
+    if (g_app_li00_scratch_buffer == 0) {
         return -1;
     }
-    g_app_li01_scratch_buffer = ft_platform_allocate_named_memory_arena_block(
+    g_app_li01_scratch_buffer = (int32_t *)ft_platform_allocate_named_memory_arena_block(
         g_script_player_memory_arena_index,
         (uint32_t)g_app_max_doubled_chunk_size);
-    if (g_app_li01_scratch_buffer == 0u) {
+    if (g_app_li01_scratch_buffer == 0) {
         return -1;
     }
-    g_app_li00_record_table = ft_platform_allocate_named_memory_arena_block(
+    g_app_li00_record_table = (FtLi00Record *)ft_platform_allocate_named_memory_arena_block(
         g_script_player_memory_arena_index,
-        (uint32_t)li00_count * 12u);
-    if (g_app_li00_record_table == 0u) {
+        (uint32_t)li00_count * (uint32_t)sizeof(FtLi00Record));
+    if (g_app_li00_record_table == 0) {
         return -1;
     }
 
@@ -134,9 +121,9 @@ void ft_app_build_li00_record_table(FtLiChunkHeader *chunk)
     do {
         switch (current->tag) {
         case FT_LI00_CHUNK:
-            ((FtLi00Record *)g_app_li00_record_table)[record_count].li00_payload = (FtAddress32)current->payload;
-            ((FtLi00Record *)g_app_li00_record_table)[record_count].li01_payload = (FtAddress32)li01_payload;
-            ((FtLi00Record *)g_app_li00_record_table)[record_count].li01_word_count = li01_word_count;
+            g_app_li00_record_table[record_count].command_bytes = current->payload;
+            g_app_li00_record_table[record_count].pair_words = (short *)li01_payload;
+            g_app_li00_record_table[record_count].pair_count = li01_word_count;
             ++record_count;
             break;
         case FT_LI01_CHUNK:
@@ -152,15 +139,13 @@ void ft_app_build_li00_record_table(FtLiChunkHeader *chunk)
 
 
 /* Origine : 0x00410130 UpdateMaximumSixfoldLi00ChunkSize. */
-void ft_app_update_maximum_sixfold_li00_chunk_size(FtAddress32 chunk_address)
+void ft_app_update_maximum_sixfold_li00_chunk_size(const FtLiChunkHeader *chunk)
 {
-    const FtLi00ChunkHeader *chunk;
     int32_t maximum;
     int32_t required;
 
-    chunk = (const FtLi00ChunkHeader *)(uintptr_t)chunk_address;
     maximum = g_app_max_sixfold_li00_chunk_size;
-    required = chunk->size * 6;
+    required = chunk->payload_size * 6;
     if (maximum < required) {
         g_app_max_sixfold_li00_chunk_size = required;
     }
@@ -169,15 +154,13 @@ void ft_app_update_maximum_sixfold_li00_chunk_size(FtAddress32 chunk_address)
 
 
 /* Origine : 0x00410150 UpdateMaximumDoubledChunkSize. */
-void ft_app_update_maximum_doubled_chunk_size(FtAddress32 chunk_address)
+void ft_app_update_maximum_doubled_chunk_size(const FtLiChunkHeader *chunk)
 {
-    const FtChunkHeader *chunk;
     int32_t maximum;
     int32_t required;
 
-    chunk = (const FtChunkHeader *)(uintptr_t)chunk_address;
     maximum = g_app_max_doubled_chunk_size;
-    required = chunk->size * 2;
+    required = chunk->payload_size * 2;
     if (maximum < required) {
         g_app_max_doubled_chunk_size = required;
     }
@@ -188,37 +171,31 @@ void ft_app_update_maximum_doubled_chunk_size(FtAddress32 chunk_address)
 /* Origine : 0x00410170 LoadLi02RecordTable. */
 int32_t ft_app_load_li02_record_table(
     const FtLiChunkHeader *chunk,
-    const uint32_t *lookup_table)
+    uint8_t *const *lookup_table)
 {
     const uint16_t *source;
     int32_t count;
-    int32_t output_offset;
+    FtLi02Record *record;
     int32_t lookup_index;
 
     source = (const uint16_t *)chunk->payload;
     count = chunk->payload_size / (int32_t)sizeof(FtLi02SourceRecord);
-    g_app_li02_record_table = ft_platform_allocate_named_memory_arena_block(
+    g_app_li02_record_table = (FtLi02Record *)ft_platform_allocate_named_memory_arena_block(
         g_script_player_memory_arena_index,
         (uint32_t)count * sizeof(FtLi02Record));
-    if (g_app_li02_record_table == 0u) {
+    if (g_app_li02_record_table == 0) {
         return -1;
     }
 
     if (count > 0) {
-        output_offset = 0;
+        record = g_app_li02_record_table;
         do {
-            *(uint32_t *)(uintptr_t)(g_app_li02_record_table + output_offset) =
-                *source++;
-            *(uint32_t *)(uintptr_t)(g_app_li02_record_table + output_offset + 4) =
-                *source++;
-            *(uint32_t *)(uintptr_t)(g_app_li02_record_table + output_offset + 8) =
-                *source++;
-            *(uint32_t *)(uintptr_t)(g_app_li02_record_table + output_offset + 12) =
-                *source++;
-            *(uint32_t *)(uintptr_t)(g_app_li02_record_table + output_offset + 16) =
-                *source++;
-            *(uint32_t *)(uintptr_t)(g_app_li02_record_table + output_offset + 20) =
-                *source++;
+            record->value_00 = *source++;
+            record->value_04 = *source++;
+            record->value_08 = *source++;
+            record->value_0c = *source++;
+            record->value_10 = *source++;
+            record->value_14 = *source++;
 
             lookup_index = *(const int32_t *)source;
             source += 2;
@@ -227,10 +204,8 @@ int32_t ft_app_load_li02_record_table(
             } else if (lookup_index < 0) {
                 lookup_index = 0;
             }
-            *(uint32_t *)(uintptr_t)(g_app_li02_record_table + output_offset + 24) =
-                lookup_table[lookup_index];
-
-            output_offset += (int32_t)sizeof(FtLi02Record);
+            record->lookup_value_18 = lookup_table[lookup_index];
+            ++record;
             --count;
         } while (count != 0);
     }
@@ -242,43 +217,34 @@ int32_t ft_app_load_li02_record_table(
 /* Origine : 0x00410270 LoadLi03RecordTable. */
 int32_t ft_app_load_li03_record_table(
     const FtLiChunkHeader *chunk,
-    const uint32_t *primary_lookup_table,
-    const uint32_t *secondary_lookup_table)
+    uint8_t *const *primary_lookup_table,
+    uint8_t *const *secondary_lookup_table)
 {
     const uint16_t *source;
     int32_t count;
-    int32_t output_offset;
+    FtLi03Record *record;
 
     source = (const uint16_t *)chunk->payload;
     count = chunk->payload_size / (int32_t)sizeof(FtLi03SourceRecord);
-    g_app_li03_record_table = ft_platform_allocate_named_memory_arena_block(
+    g_app_li03_record_table = (FtLi03Record *)ft_platform_allocate_named_memory_arena_block(
         g_script_player_memory_arena_index,
         (uint32_t)count * sizeof(FtLi03Record));
-    if (g_app_li03_record_table == 0u) {
+    if (g_app_li03_record_table == 0) {
         return -1;
     }
 
     if (count > 0) {
-        output_offset = 0;
+        record = g_app_li03_record_table;
         do {
-            *(int32_t *)(uintptr_t)(g_app_li03_record_table + output_offset) =
-                (int32_t)(int16_t)*source++ << 8;
-            *(int32_t *)(uintptr_t)(g_app_li03_record_table + output_offset + 4) =
-                (int32_t)(int16_t)*source++ << 8;
-            *(uint32_t *)(uintptr_t)(g_app_li03_record_table + output_offset + 8) =
-                (uint32_t)*source++ << 8;
-            *(uint32_t *)(uintptr_t)(g_app_li03_record_table + output_offset + 12) =
-                (uint32_t)*source++ << 8;
-            *(uint32_t *)(uintptr_t)(g_app_li03_record_table + output_offset + 16) =
-                (uint32_t)*source++ << 8;
-            *(uint32_t *)(uintptr_t)(g_app_li03_record_table + output_offset + 20) =
-                (uint32_t)*source++ << 8;
-            *(uint32_t *)(uintptr_t)(g_app_li03_record_table + output_offset + 24) =
-                primary_lookup_table[*source++];
-            *(uint32_t *)(uintptr_t)(g_app_li03_record_table + output_offset + 28) =
-                secondary_lookup_table[*source++];
-
-            output_offset += (int32_t)sizeof(FtLi03Record);
+            record->signed_value_00 = (int32_t)(int16_t)*source++ << 8;
+            record->signed_value_04 = (int32_t)(int16_t)*source++ << 8;
+            record->value_08 = (uint32_t)*source++ << 8;
+            record->value_0c = (uint32_t)*source++ << 8;
+            record->value_10 = (uint32_t)*source++ << 8;
+            record->value_14 = (uint32_t)*source++ << 8;
+            record->primary_lookup_value_18 = primary_lookup_table[*source++];
+            record->secondary_lookup_value_1c = secondary_lookup_table[*source++];
+            ++record;
             --count;
         } while (count != 0);
     }
@@ -290,31 +256,31 @@ int32_t ft_app_load_li03_record_table(
 /* Decode LI00 command bytes into an address list and expanded records.
  * The reserved output words are intentionally untouched. Source indices are
  * signed shorts; repeat counts, opcodes and selectors are unsigned bytes. */
-unsigned long ft_app_build_software_render_command_stream_by_index(long command_index)
+void **ft_app_build_software_render_command_stream_by_index(int32_t command_index)
 {
     FtRenderCommandSourceRecord *record;
-    unsigned long *output;
+    uint32_t *output;
     short *pair_words;
-    long *pair_output;
-    unsigned long *addresses;
+    int32_t *pair_output;
+    void **addresses;
     unsigned char *input;
-    long pair_count;
-    long count;
-    long opcode;
-    long index;
-    unsigned long value;
+    int32_t pair_count;
+    int32_t count;
+    int32_t opcode;
+    int32_t index;
+    uint32_t value;
 
-    record = ((FtRenderCommandSourceRecord *)g_app_li00_record_table) + command_index;
+    record = &g_app_li00_record_table[command_index];
     input = record->command_bytes;
     pair_count = record->pair_count;
     pair_words = record->pair_words;
     /* Coordinate pairs, scaled by 16. */
-    pair_output = (long *)g_app_li01_scratch_buffer;
+    pair_output = g_app_li01_scratch_buffer;
     for (count = pair_count * 2; count > 0; --count) {
-        *pair_output++ = (long)*pair_words++ * 16;
+        *pair_output++ = (int32_t)*pair_words++ * 16;
     }
-    addresses = (unsigned long *)g_app_li00_quarter_scratch_buffer;
-    output = (unsigned long *)g_app_li00_scratch_buffer;
+    addresses = g_app_li00_quarter_scratch_buffer;
+    output = g_app_li00_scratch_buffer;
     while (*input != 255) {
         opcode = *input++;
         count = *input++;
@@ -322,22 +288,22 @@ unsigned long ft_app_build_software_render_command_stream_by_index(long command_
         case 7:
             if (count > 0) {
                 do {
-                    *addresses++ = (unsigned long)output;
+                    *addresses++ = output;
                     output[0] = opcode;
-                    output[1] = g_app_li03_record_table + *(short *)input * 32;
+                    output[1] = FT_RASTER_WORD(&g_app_li03_record_table[*(short *)input]);
                     input += 2;
-                    output[2] = (unsigned long)(output + 5);
-                    value = (unsigned long)*(unsigned short *)input * 256;
+                    output[2] = FT_RASTER_WORD(output + 5);
+                    value = (uint32_t)*(unsigned short *)input * 256;
                     output[5] = value;
                     input += 2;
                     output[6] = 0;
                     output[7] = 0;
-                    output[8] = (unsigned long)*(unsigned short *)input * 256;
+                    output[8] = (uint32_t)*(unsigned short *)input * 256;
                     input += 2;
                     index = *(short *)input;
                     input += 2;
-                    output[3] = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2];
-                    output[4] = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2 + 1];
+                    output[3] = (uint32_t)g_app_li01_scratch_buffer[index * 2];
+                    output[4] = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
                     output += 9;
                 } while (--count != 0);
             }
@@ -345,17 +311,17 @@ unsigned long ft_app_build_software_render_command_stream_by_index(long command_
         case 11:
             if (count > 0) {
                 do {
-                    *addresses++ = (unsigned long)output;
+                    *addresses++ = output;
                     *output++ = opcode;
                     index = *(short *)input;
                     input += 2;
-                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2];
-                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2 + 1];
+                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
+                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
                     ++output;
                     index = *(short *)input;
                     input += 2;
-                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2];
-                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2 + 1];
+                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
+                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
                     ++output;
                     *output++ = *input++;
                     *output++ = 0;
@@ -368,22 +334,22 @@ unsigned long ft_app_build_software_render_command_stream_by_index(long command_
         case 15:
             if (count > 0) {
                 do {
-                    *addresses++ = (unsigned long)output;
+                    *addresses++ = output;
                     *output++ = opcode;
                     index = *(short *)input;
                     input += 2;
-                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2];
-                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2 + 1];
+                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
+                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
                     ++output;
                     index = *(short *)input;
                     input += 2;
-                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2];
-                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2 + 1];
+                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
+                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
                     ++output;
                     index = *(short *)input;
                     input += 2;
-                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2];
-                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2 + 1];
+                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
+                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
                     ++output;
                     *output++ = *input++;
                     *output++ = 0;
@@ -393,71 +359,71 @@ unsigned long ft_app_build_software_render_command_stream_by_index(long command_
         case 17:
             if (count > 0) {
                 do {
-                    *addresses++ = (unsigned long)output;
+                    *addresses++ = output;
                     *output++ = opcode;
                     index = *(short *)input;
                     input += 2;
-                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2];
-                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2 + 1];
+                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
+                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
                     index = *(short *)input;
                     input += 2;
-                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2];
-                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2 + 1];
+                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
+                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
                     index = *(short *)input;
                     input += 2;
-                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2];
-                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2 + 1];
+                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
+                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
                     index = *(short *)input;
                     input += 2;
-                    *output++ = (unsigned long)(((FtLi02Record *)g_app_li02_record_table) + index);
-                    *output++ = ((FtLi02Record *)g_app_li02_record_table)[index].lookup_value_18;
+                    *output++ = FT_RASTER_WORD(&g_app_li02_record_table[index]);
+                    *output++ = FT_RASTER_WORD(g_app_li02_record_table[index].lookup_value_18);
                 } while (--count != 0);
             }
             break;
         case 18:
             if (count > 0) {
                 do {
-                    *addresses++ = (unsigned long)output;
+                    *addresses++ = output;
                     *output++ = opcode;
                     index = *(short *)input;
                     input += 2;
-                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2];
-                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2 + 1];
+                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
+                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
                     index = *(short *)input;
                     input += 2;
-                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2];
-                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2 + 1];
+                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
+                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
                     index = *(short *)input;
                     input += 2;
-                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2];
-                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2 + 1];
+                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
+                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
                     index = *(short *)input;
                     input += 2;
-                    *output++ = (unsigned long)(((FtLi02Record *)g_app_li02_record_table) + index);
-                    *output++ = ((FtLi02Record *)g_app_li02_record_table)[index].lookup_value_18;
-                    *output++ = g_app_li03_secondary_lookup_table[*input++];
+                    *output++ = FT_RASTER_WORD(&g_app_li02_record_table[index]);
+                    *output++ = FT_RASTER_WORD(g_app_li02_record_table[index].lookup_value_18);
+                    *output++ = FT_RASTER_WORD(g_app_li03_secondary_lookup_table[*input++]);
                 } while (--count != 0);
             }
             break;
         case 19:
             if (count > 0) {
                 do {
-                    *addresses++ = (unsigned long)output;
+                    *addresses++ = output;
                     *output++ = opcode;
                     index = *(short *)input;
                     input += 2;
-                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2];
-                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2 + 1];
+                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
+                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
                     index = *(short *)input;
                     input += 2;
-                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2];
-                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2 + 1];
+                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
+                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
                     index = *(short *)input;
                     input += 2;
-                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2];
-                    *output++ = ((unsigned long *)g_app_li01_scratch_buffer)[index * 2 + 1];
+                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2];
+                    *output++ = (uint32_t)g_app_li01_scratch_buffer[index * 2 + 1];
                     *output++ = *input++;
-                    *output++ = g_app_li03_secondary_lookup_table[*input++];
+                    *output++ = FT_RASTER_WORD(g_app_li03_secondary_lookup_table[*input++]);
                 } while (--count != 0);
             }
             break;
@@ -479,31 +445,36 @@ int32_t ft_app_release_script_player_memory_arena(void)
 
 
 
+/* Entrée choisie de la page active. */
+static FtMenuItem *active_item(void)
+{
+    return &g_menu_active_page->items[g_menu_active_entry_index];
+}
+
 /* Origine : 0x00410870 InitializeRendererInteractionState. */
+/* Ouvre le menu sur sa page racine (g_menu_root_page), sans image d'entrée. */
 int32_t ft_app_initialize_renderer_interaction_state(void)
 {
     FtRendererResourcePair *resource_pair;
-    FtAddress32 default_entry;
+    FtMenuObjectRecord *root_page;
 
-    g_menu_resource_pair_allocation[0] = (FtAddress32)operator new(0x300u);
+    /* Bloc de 0x300 octets alloué et libéré par le menu, jamais lu. */
+    g_menu_resource_pair_allocation = operator new(0x300u);
     g_menu_player_mode = 0;
-    default_entry = g_menu_root_page;
+    root_page = g_menu_root_page;
     g_menu_is_exit_requested = 0;
-    g_menu_entry_by_slot[0] = default_entry;
+    g_menu_entry_by_slot[0] = root_page;
     g_menu_text_input_length = 0;
     g_menu_active_slot = 0;
     g_menu_selection_by_slot[0] = 0;
-    g_menu_active_page = default_entry;
-    g_menu_resource_pairs_end[0].first = default_entry;
-    g_menu_active_entry_index =
-        *(int32_t *)(uintptr_t)(default_entry + 0x14u);
+    g_menu_active_page = root_page;
+    g_menu_previous_page = root_page;
+    g_menu_active_entry_index = root_page->selected_item;
 
-    resource_pair = g_menu_resource_pairs;
-    do {
+    for (resource_pair = g_menu_resource_pairs; resource_pair < g_menu_resource_pairs + 50; ++resource_pair) {
         resource_pair->first = 0;
         resource_pair->second = 0;
-        ++resource_pair;
-    } while (resource_pair < g_menu_resource_pairs + 50);
+    }
 
     g_menu_input_lock_time = 0;
     (void)ft_app_read_renderer_frame_delta();
@@ -517,51 +488,37 @@ int32_t ft_app_initialize_renderer_interaction_state(void)
 
 /* Origine : 0x00410910 AdvanceScriptPlayerFrame. */
 /*
- * Advances the active script player by the integer part of the renderer frame
- * delta, updates the fractional remainder and input countdown, then snapshots
- * or invokes the current script callback.
- *
- * Parameters: none.
- * Returns: 1 when the frame completed, or -1 when the abort flag was consumed.
+ * Avance le menu d'autant de pas que la partie entière du temps écoulé (un pas de plus pour la
+ * fraction), traite les touches à chaque pas libre, puis appelle la mise à jour de la page active.
+ * Retourne 1, ou -1 quand une sortie du menu a été demandée.
  */
 int ft_app_advance_script_player_frame(void)
 {
-    long frame_integer;
-    void (*script_callback)(void);
+    void (*update)(void);
 
-    g_menu_active_entry_index =
-        *(long *)(uintptr_t)(g_menu_active_page + 20);
+    g_menu_active_entry_index = g_menu_active_page->selected_item;
     g_menu_script_frame_delta = ft_app_read_renderer_frame_delta();
     if (g_menu_is_first_navigation_frame == 0) {
         g_menu_is_page_changed = 0;
     }
 
-    g_menu_script_step_index = 0;
-    frame_integer = (long)g_menu_script_frame_delta;
-    if (frame_integer >= 0) {
-        do {
-            frame_integer = (long)g_menu_script_frame_delta;
-            if (frame_integer == g_menu_script_step_index) {
-                g_menu_script_step_fraction =
-                    g_menu_script_frame_delta -
-                    (double)g_menu_script_step_index;
-            } else {
-                g_menu_script_step_fraction = 1.0;
-            }
+    for (g_menu_script_step_index = 0; (int32_t)g_menu_script_frame_delta >= g_menu_script_step_index;
+         ++g_menu_script_step_index) {
+        if ((int32_t)g_menu_script_frame_delta == g_menu_script_step_index) {
+            g_menu_script_step_fraction = g_menu_script_frame_delta - (double)g_menu_script_step_index;
+        } else {
+            g_menu_script_step_fraction = 1.0;
+        }
 
-            if (g_menu_input_lock_time > 0) {
-                g_menu_input_lock_time += -27;
-            } else {
-                ft_app_update_and_render_script_player();
-            }
-
-            if (g_menu_input_lock_time < 0) {
-                g_menu_input_lock_time = 0;
-            }
-
-            ++g_menu_script_step_index;
-            frame_integer = (long)g_menu_script_frame_delta;
-        } while (frame_integer >= g_menu_script_step_index);
+        /* Verrou des touches, en millisecondes : 27 par pas. */
+        if (g_menu_input_lock_time > 0) {
+            g_menu_input_lock_time -= 27;
+        } else {
+            ft_app_update_and_render_script_player();
+        }
+        if (g_menu_input_lock_time < 0) {
+            g_menu_input_lock_time = 0;
+        }
     }
 
     if (g_menu_is_exit_requested != 0) {
@@ -570,11 +527,10 @@ int ft_app_advance_script_player_frame(void)
     }
 
     ft_app_process_sound_queue_if_enabled();
-    script_callback =
-        *(void (**)(void))(uintptr_t)g_menu_active_page;
-    if (script_callback != 0) {
+    update = g_menu_active_page->update;
+    if (update != 0) {
         ft_app_snapshot_renderer_state();
-        script_callback();
+        update();
     }
     ft_app_snapshot_renderer_state();
     g_menu_is_first_navigation_frame = 0;
@@ -583,124 +539,78 @@ int ft_app_advance_script_player_frame(void)
 
 
 
+/* Rang du libellé d'une entrée : choisie ou non, puis décalé après les libellés actifs quand
+ * l'entrée est désactivée (une paire par valeur pour une entrée à valeurs). */
+static int32_t item_caption_index(const FtMenuItem *item, int32_t is_selected)
+{
+    int32_t caption_index = is_selected ^ 1;
+
+    if (item->is_enabled == 0) {
+        caption_index += 2;
+        if (item->value != 0) {
+            caption_index += (item->maximum - item->minimum) * 2 + 2;
+        }
+    }
+    return caption_index;
+}
+
 /* Origine : 0x00410A30 SubmitScriptPlayerRenderPlacements. */
 /*
- * Walks the current renderer object's script-player entries and submits their
- * placement records, including the selected-entry label and blinking input
- * prompt cases observed in the original assembly.
- *
- * Parameters: none.
- * Returns: 1 after the placement pass completes.
+ * Dessine chaque entrée de la page active : son libellé, celui de sa valeur choisie, puis son champ
+ * modifiable (nom, ou touche affectée), avec le curseur clignotant de la saisie en cours.
+ * Retourne 1.
  */
-long ft_app_submit_script_player_render_placements(void)
+int32_t ft_app_submit_script_player_render_placements(void)
 {
-    FtRenderPlacementRecord placement_packet;
-    long placement_index;
-    long entry_offset;
-    FtRendererResourcePairForScriptPlayer *resource_pair;
-    long entry_index;
-    long is_selected;
-    FtAddress32 context;
-    unsigned char *placement_address;
-    long text_length;
-    long resource_offset;
-    short label_period;
-    long blink_period;
-    long blink_remainder;
+    FtRendererResourcePair *resource_pair = g_menu_resource_pairs;
+    int32_t entry_index;
 
-    entry_index = 0;
-    if (((FtRendererObject *)((void *)(uintptr_t)g_menu_active_page))->item_count > entry_index) {
-        resource_pair = (FtRendererResourcePairForScriptPlayer *)(void *)g_menu_resource_pairs;
-        entry_offset = 0;
-        do {
-            is_selected = (g_menu_active_entry_index == entry_index);
-            placement_index = is_selected ^ 1;
-            if (FT_SCRIPT_PLAYER_ITEM(entry_offset)->is_enabled == 0) {
-                placement_index += 2;
-                if (FT_ADDRESS_AT(FT_SCRIPT_PLAYER_ENTRY(entry_offset), 0) != 0) {
-                    placement_index += (FT_SCRIPT_PLAYER_ITEM(entry_offset)->maximum - FT_SCRIPT_PLAYER_ITEM(entry_offset)->minimum) * 2 + 2;
+    for (entry_index = 0; entry_index < g_menu_active_page->item_count; ++entry_index, ++resource_pair) {
+        const FtMenuItem *item = &g_menu_active_page->items[entry_index];
+        const FtMenuValueField *field = item->value_field;
+        int32_t is_selected = g_menu_active_entry_index == entry_index;
+        int32_t caption_index = item_caption_index(item, is_selected);
+
+        if (item->captions != 0) {
+            ft_app_submit_render_placement_record(&item->captions[caption_index], resource_pair->first);
+        }
+        if (item->value != 0 && item->captions != 0) {
+            caption_index += (*item->value - item->minimum) * 2;
+            ft_app_submit_render_placement_record(&item->captions[caption_index + 2], resource_pair->first);
+        }
+
+        if (field != 0) {
+            FtMenuTextElement text_element;
+
+            text_element.image_pixels = 0;
+            if (field->kind == 3 && !(g_menu_player_mode != 0 && is_selected)) {
+                text_element.text = (const char *)g_keyboard_scan_code_names[field->value[0]];
+            } else {
+                text_element.text = (const char *)field->value;
+            }
+
+            if (is_selected) {
+                if (g_menu_player_mode != 0) {
+                    ft_app_submit_render_placement_record(field->editing_caption, resource_pair->second);
+                    text_element.text = g_menu_text_input;
                 }
-            }
-
-            if (FT_ADDRESS_AT(FT_SCRIPT_PLAYER_ENTRY(entry_offset), 12) != 0) {
-                ft_app_submit_render_placement_record(
-                    (FtRenderPlacementRecord *)(void *)
-                        (FT_ADDRESS_AT(FT_SCRIPT_PLAYER_ENTRY(entry_offset), 12) + placement_index * 24),
-                    resource_pair->primary_00);
-            }
-
-            if (FT_ADDRESS_AT(FT_SCRIPT_PLAYER_ENTRY(entry_offset), 0) != 0) {
-                resource_offset = *FT_SCRIPT_PLAYER_ITEM(entry_offset)->value -
-                    FT_SCRIPT_PLAYER_ITEM(entry_offset)->minimum;
-                if (FT_ADDRESS_AT(FT_SCRIPT_PLAYER_ENTRY(entry_offset), 12) != 0) {
-                    placement_index += resource_offset * 2;
-                    context = resource_pair->primary_00;
-                    placement_address = (unsigned char *)
-                        (FT_ADDRESS_AT(FT_SCRIPT_PLAYER_ENTRY(entry_offset), 12) + placement_index * 24) + 48;
-                    ft_app_submit_render_placement_record(
-                        (FtRenderPlacementRecord *)(void *)placement_address,
-                        context);
-                }
-            }
-
-            if (FT_SCRIPT_PLAYER_DETAIL(entry_offset) != 0) {
-                placement_packet.primary_00 = 0;
-
-                if (FT_SCRIPT_PLAYER_VALUE_FIELD(entry_offset)->kind == 3) {
-                    if (g_menu_player_mode != 0 &&
-                            g_menu_active_entry_index == entry_index) {
-                        placement_packet.secondary_0e = FT_ADDRESS_AT(FT_SCRIPT_PLAYER_DETAIL(entry_offset), 4);
-                    } else {
-                        placement_packet.secondary_0e =
-                            (FtAddress32)g_keyboard_scan_code_names[
-                                *FT_SCRIPT_PLAYER_VALUE_FIELD(entry_offset)->value];
-                    }
+                /* Curseur fixe, ou visible la première moitié de chaque période. */
+                if (field->cursor_blink_period == 0 ||
+                    g_application_clock_milliseconds % field->cursor_blink_period <
+                        (int16_t)(field->cursor_blink_period / 2)) {
+                    g_menu_text_input[g_menu_text_input_length] = field->cursor_character;
+                    g_menu_text_input[g_menu_text_input_length + 1] = 0;
                 } else {
-                    placement_packet.secondary_0e = FT_ADDRESS_AT(FT_SCRIPT_PLAYER_DETAIL(entry_offset), 4);
+                    g_menu_text_input[g_menu_text_input_length] = 0;
                 }
-
-                if (g_menu_active_entry_index == entry_index) {
-                    if (g_menu_player_mode != 0) {
-                        ft_app_submit_render_placement_record(
-                            (FtRenderPlacementRecord *)(void *)
-                                FT_ADDRESS_AT(FT_SCRIPT_PLAYER_DETAIL(entry_offset), 0),
-                            resource_pair->secondary_04);
-                        placement_packet.secondary_0e = (FtAddress32)((char *)&g_menu_text_input[0]);
-                    }
-
-                    if ((label_period = FT_SCRIPT_PLAYER_VALUE_FIELD(entry_offset)->cursor_blink_period) == 0) {
-                        text_length = g_menu_text_input_length;
-                        g_menu_text_input[text_length] = FT_SCRIPT_PLAYER_VALUE_FIELD(entry_offset)->cursor_character;
-                        g_menu_text_input[text_length + 1] = 0;
-                    } else {
-                        blink_period = (long)label_period;
-                        blink_remainder = g_application_clock_milliseconds % blink_period;
-                        if (blink_remainder < (short)((long)label_period / 2)) {
-                            text_length = g_menu_text_input_length;
-                            g_menu_text_input[text_length] = FT_SCRIPT_PLAYER_VALUE_FIELD(entry_offset)->cursor_character;
-                            g_menu_text_input[text_length + 1] = 0;
-                        } else {
-                            g_menu_text_input[g_menu_text_input_length] = 0;
-                        }
-                    }
-                }
-
-                placement_packet.x1_12 = FT_SCRIPT_PLAYER_VALUE_FIELD(entry_offset)->x;
-                placement_packet.y1_14 = FT_SCRIPT_PLAYER_VALUE_FIELD(entry_offset)->y;
-                if (is_selected) {
-                    placement_packet.table_index_16 = FT_SCRIPT_PLAYER_VALUE_FIELD(entry_offset)->selected_font_index;
-                } else {
-                    placement_packet.table_index_16 = FT_SCRIPT_PLAYER_VALUE_FIELD(entry_offset)->font_index;
-                }
-
-                ft_app_submit_render_placement_record(&placement_packet, 0);
             }
 
-            ++resource_pair;
-            entry_offset += 28;
-        } while (((FtRendererObject *)((void *)(uintptr_t)g_menu_active_page))->item_count > ++entry_index);
+            text_element.x = field->x;
+            text_element.y = field->y;
+            text_element.font_index = is_selected ? field->selected_font_index : field->font_index;
+            ft_app_submit_render_placement_record(&text_element, 0);
+        }
     }
-
     return 1;
 }
 
@@ -711,18 +621,15 @@ int32_t ft_app_release_renderer_resource_pair_table(void)
 {
     FtRendererResourcePair *pair;
 
-    operator delete(((void *)(uintptr_t)g_menu_resource_pair_allocation[0]));
-    pair = g_menu_resource_pairs;
-    do {
+    operator delete(g_menu_resource_pair_allocation);
+    for (pair = g_menu_resource_pairs; pair < g_menu_resource_pairs + 50; ++pair) {
         if (pair->first != 0) {
             (void)ft_render_manage_software_resource_handle(0, pair->first);
         }
         if (pair->second != 0) {
             (void)ft_render_manage_software_resource_handle(0, pair->second);
         }
-        ++pair;
-    } while (pair < g_menu_resource_pairs + 50);
-
+    }
     return 1;
 }
 
@@ -737,128 +644,145 @@ int32_t ft_app_set_menu_input_lock_time(int32_t value)
 
 
 
+/* Choix suivant ou précédent parmi les entrées actives (step : 1 ou -1). Une entrée qui dépasse
+ * le bord revient à l'autre bord (wrap) ou y reste ; sans entrée active trouvée, le choix initial est
+ * gardé si keep_if_none. */
+static void move_to_enabled_entry(int32_t step, int32_t wrap, int32_t keep_if_none)
+{
+    int32_t original_index = g_menu_active_entry_index;
+    int32_t count = g_menu_active_page->item_count;
+    int32_t skipped;
+
+    for (skipped = 0; skipped < count; ++skipped) {
+        g_menu_active_entry_index += step;
+        if (step < 0 && g_menu_active_entry_index < 0) {
+            g_menu_active_entry_index = wrap ? count - 1 : 0;
+        } else if (step > 0 && g_menu_active_entry_index > count - 1) {
+            g_menu_active_entry_index = wrap ? 0 : count - 1;
+        }
+        if (active_item()->is_enabled != 0) {
+            break;
+        }
+    }
+    if (keep_if_none && skipped == count) {
+        g_menu_active_entry_index = original_index;
+    }
+}
+
+/* Valide l'entrée choisie : ouvre ou ferme la saisie de son champ, ou passe à la page suivante. */
+static void validate_active_entry(void)
+{
+    FtMenuItem *item = active_item();
+    FtMenuValueField *field = item->value_field;
+
+    if (field == 0) {
+        ft_app_move_renderer_selection(item->action == -1 ? -1 : 1);
+        return;
+    }
+    if (g_menu_player_mode == 0) {
+        if (item->is_enabled != 0) {
+            if (field->kind == 1) {
+                g_menu_player_mode = 1;
+                strcpy(g_menu_text_input, (const char *)field->value);
+                g_menu_text_input_length = (int32_t)strlen(g_menu_text_input);
+            } else if (field->kind == 3) {
+                g_menu_text_input[0] = 0;
+                g_menu_text_input_length = 0;
+                g_menu_player_mode = 3;
+            }
+        }
+    } else if (g_menu_player_mode == 1 || g_menu_player_mode == 2) {
+        int16_t mode = g_menu_player_mode;
+
+        g_menu_player_mode = 0;
+        g_menu_text_input[g_menu_text_input_length] = 0;
+        strcpy((char *)field->value, g_menu_text_input);
+        if (mode == 2) {
+            ft_app_move_renderer_selection(active_item()->action == -1 ? -1 : 1);
+        }
+    }
+}
+
 /* Origine : 0x00410CC0 UpdateAndRenderScriptPlayer. */
 /*
- * Scans the 256 input-state slots used by the script-player menu, dispatches
- * navigation commands and edit-field commits, and refreshes renderer entry
- * state when the selected entry changes.
- *
- * Parameters: none.
- * Returns: nothing.
+ * Traite les touches enfoncées (256 codes) : saisie d'un nom ou d'une touche dans le champ de
+ * l'entrée choisie, puis commande de la touche dans la page (g_menu_script_input_states) : choix
+ * d'une entrée, d'une valeur, validation ou retour. Les images des entrées changées sont refaites.
  */
 void ft_app_update_and_render_script_player(void)
 {
-    /* The original initializes a 256-byte local even though it is not read. */
-    unsigned char cleared_bytes[256] = {0};
-    unsigned char *entry;
-    unsigned char *detail;
-    unsigned char translated;
-    long selected_offset;
-    unsigned char *input_table;
-    FtMenuObjectCallback object_callback;
-    FtMenuEntryCallback entry_callback;
-    long input_index;
-    long input_value;
-    long command;
-    long limit;
-    long previous_value;
-    long *value_pointer;
-    long skipped;
-    long original_index;
-    long entry_offset;
-    FtAddress32 *entries_field;
-    long *count_pointer;
+    /* La valeur d'avant la commande ; gardée d'une touche à l'autre comme dans l'original. */
+    int32_t previous_value = 0;
+    int32_t input_index;
 
-    input_index = 0;
-    do {
-        if (ft_app_clear_input_state_byte_if_set((unsigned char)input_index) == 0) {
-            goto next_input_slot;
+    for (input_index = 0; input_index < 256; ++input_index) {
+        FtMenuItem *item;
+        FtMenuValueField *field;
+        signed char command;
+
+        if (ft_app_clear_input_state_byte_if_set((int16_t)input_index) == 0) {
+            continue;
         }
-
-        object_callback = *(FtMenuObjectCallback *)(void *)((unsigned char *)(uintptr_t)(*(unsigned char **)(void *)&g_menu_active_page) + 4);
-        if (object_callback != 0) {
+        if (g_menu_active_page->process_input != 0) {
             ft_app_snapshot_renderer_state();
-            if (object_callback(input_index, ((unsigned char *)(uintptr_t)g_menu_script_input_states)[input_index]) == 1089) {
-                goto next_input_slot;
+            if (g_menu_active_page->process_input((unsigned char)input_index,
+                                                  (signed char)g_menu_script_input_states[input_index]) == 1089) {
+                continue;
             }
         }
 
-        entries_field = (FtAddress32 *)(void *)((unsigned char *)(uintptr_t)(*(unsigned char **)(void *)&g_menu_active_page) + 16);
-        entry_offset = (g_menu_active_entry_index * 8 - g_menu_active_entry_index) * 4;
-        entry = (unsigned char *)(uintptr_t)*entries_field + entry_offset;
-        detail = (unsigned char *)(uintptr_t)FT_ADDRESS_AT(entry, 22);
-        if (detail != 0 &&
-            (g_menu_player_mode == 1 || g_menu_player_mode == 2) &&
-            input_index < 84) {
-            translated = g_keyboard_scan_code_to_character[input_index];
-            if (translated != 255) {
-                if ((long)((FtMenuValueField *)detail)->max_length - 1 <= g_menu_text_input_length) {
-                    g_menu_text_input_length =
-                        (long)((FtMenuValueField *)detail)->max_length - 2;
+        field = active_item()->value_field;
+        if (field != 0 && (g_menu_player_mode == 1 || g_menu_player_mode == 2) && input_index < 84) {
+            /* Saisie d'un nom : caractère de la touche, ou effacement (code 14). */
+            unsigned char character = g_keyboard_scan_code_to_character[input_index];
+
+            if (character != 255) {
+                if (field->max_length - 1 <= g_menu_text_input_length) {
+                    g_menu_text_input_length = field->max_length - 2;
                 }
-                {
-                    long output_length = g_menu_text_input_length + 1;
-                    g_menu_text_input_length = output_length;
-                    g_menu_text_input[output_length - 1] = translated;
-                }
+                g_menu_text_input[g_menu_text_input_length++] = (char)character;
                 g_menu_text_input[g_menu_text_input_length] = 0;
-                goto dispatch_input;
+            } else if (input_index == 14 && g_menu_text_input_length > 0) {
+                g_menu_text_input[--g_menu_text_input_length] = 0;
             }
-            if (input_index == 14 && g_menu_text_input_length > 0) {
-                g_menu_text_input[g_menu_text_input_length - 1] = 0;
-                --g_menu_text_input_length;
-                goto dispatch_input;
-            }
-        } else if (detail != 0 && g_menu_player_mode == 3) {
-            FtAddress32 filter;
-            filter = g_menu_assignable_keys;
-            if (filter == 0 || ((unsigned char *)(uintptr_t)filter)[input_index] != 0) {
-                detail = FT_SCRIPT_PLAYER_DETAIL((g_menu_active_entry_index * 8 - g_menu_active_entry_index) * 4);
-                *(unsigned char *)(uintptr_t)FT_ADDRESS_AT(detail, 4) = (unsigned char)input_index;
+        } else if (field != 0 && g_menu_player_mode == 3) {
+            /* Affectation d'une touche : seules les touches permises sont prises. */
+            if (g_menu_assignable_keys == 0 || g_menu_assignable_keys[input_index] != 0) {
+                active_item()->value_field->value[0] = (unsigned char)input_index;
                 g_menu_player_mode = 0;
-                return;
             }
             return;
         }
 
-dispatch_input:
-        input_table = (unsigned char *)(uintptr_t)g_menu_script_input_states;
-        if (input_table[input_index] == 0) {
-            goto next_input_slot;
+        if (g_menu_script_input_states[input_index] == 0) {
+            continue;
         }
 
-        (*(long *)((unsigned char *)g_menu_resource_pairs_end + 0x4)) = g_menu_active_entry_index;
-        entry = (unsigned char *)(uintptr_t)*entries_field + entry_offset;
-        value_pointer = (long *)(uintptr_t)FT_ADDRESS_AT(entry, 0);
-        if (value_pointer != 0) {
-            previous_value = *value_pointer;
+        g_menu_previous_entry_index = g_menu_active_entry_index;
+        item = active_item();
+        if (item->value != 0) {
+            previous_value = *item->value;
         }
+        if (item->action > 0) {
+            FtMenuTransitionCallback callback = g_menu_transition_callbacks[item->action - 1];
 
-        if (((FtMenuItem *)entry)->action > 0) {
-            entry_callback = ((FtMenuEntryCallback *)(uintptr_t)(*(FtAddress32 *)(void *)&g_menu_transition_callbacks))[((FtMenuItem *)entry)->action - 1];
-            if (entry_callback != 0) {
+            if (callback != 0) {
                 ft_app_snapshot_renderer_state();
-                entry_callback(FT_ADDRESS_AT(FT_SCRIPT_PLAYER_ENTRY((g_menu_active_entry_index * 8 - g_menu_active_entry_index) * 4), 18), (signed char)((unsigned char *)(uintptr_t)g_menu_script_input_states)[input_index]);
+                callback(active_item()->action_argument, (unsigned char)g_menu_script_input_states[input_index]);
             }
         }
 
-        entries_field = (FtAddress32 *)(void *)((unsigned char *)(uintptr_t)(*(unsigned char **)(void *)&g_menu_active_page) + 16);
-        selected_offset = (g_menu_active_entry_index * 8 - g_menu_active_entry_index) * 4;
-        entry = (unsigned char *)(uintptr_t)*entries_field + selected_offset;
-        value_pointer = (long *)(uintptr_t)FT_ADDRESS_AT(entry, 0);
-        if (value_pointer == 0) {
-            input_value = abs((signed char)((unsigned char *)(uintptr_t)g_menu_script_input_states)[input_index]);
-            if (input_value >= 3 && input_value <= 5) {
-                goto after_command;
-            }
-        }
-        if (g_menu_player_mode != 0 &&
-            abs((signed char)((unsigned char *)(uintptr_t)g_menu_script_input_states)[input_index]) != 6) {
+        /* Le rappel a pu changer de page. */
+        item = active_item();
+        command = (signed char)g_menu_script_input_states[input_index];
+        if (item->value == 0 && abs(command) >= 3 && abs(command) <= 5) {
             goto after_command;
         }
-        command = (signed char)((unsigned char *)(uintptr_t)g_menu_script_input_states)[input_index];
+        if (g_menu_player_mode != 0 && abs(command) != 6) {
+            goto after_command;
+        }
         switch (command) {
-        case -6:
+        case -6: /* retour */
             if (g_menu_player_mode == 0) {
                 ft_app_move_renderer_selection(-1);
             } else if (g_menu_player_mode == 1) {
@@ -868,212 +792,83 @@ dispatch_input:
                 ft_app_move_renderer_selection(-1);
             }
             break;
-        case -5:
-            *value_pointer = ((FtMenuItem *)entry)->minimum;
+        case -5: /* valeur minimale */
+            *item->value = item->minimum;
             break;
-        case -4:
-            if (((FtMenuItem *)entry)->is_enabled != 0) {
-                --*value_pointer;
-                entry = FT_SCRIPT_PLAYER_ENTRY((g_menu_active_entry_index * 8 - g_menu_active_entry_index) * 4);
-                limit = ((FtMenuItem *)entry)->minimum;
-                value_pointer = (long *)(uintptr_t)FT_ADDRESS_AT(entry, 0);
-                if (*value_pointer < limit) {
-                    *value_pointer = limit;
-                }
+        case -4: /* valeur précédente, arrêtée au minimum */
+            if (item->is_enabled != 0 && --*item->value < item->minimum) {
+                *item->value = item->minimum;
             }
             break;
-        case -3:
-            if (((FtMenuItem *)entry)->is_enabled != 0) {
-                --*value_pointer;
-                entry = FT_SCRIPT_PLAYER_ENTRY((g_menu_active_entry_index * 8 - g_menu_active_entry_index) * 4);
-                value_pointer = (long *)(uintptr_t)FT_ADDRESS_AT(entry, 0);
-                if (((FtMenuItem *)entry)->minimum > *value_pointer) {
-                    *value_pointer = ((FtMenuItem *)entry)->maximum;
-                }
+        case -3: /* valeur précédente, en boucle */
+            if (item->is_enabled != 0 && --*item->value < item->minimum) {
+                *item->value = item->maximum;
             }
             break;
-        case -2:
-            original_index = g_menu_active_entry_index;
-            skipped = 0;
-            count_pointer = (long *)(void *)((unsigned char *)(uintptr_t)(*(unsigned char **)(void *)&g_menu_active_page) + 12);
-            if (*count_pointer > 0) {
-                do {
-                    --g_menu_active_entry_index;
-                    if (g_menu_active_entry_index < 0) {
-                        g_menu_active_entry_index = 0;
-                    }
-                    if (((FtMenuItem *)((unsigned char *)(uintptr_t)*entries_field + (g_menu_active_entry_index * 8 - g_menu_active_entry_index) * 4))->is_enabled != 0) {
-                        break;
-                    }
-                    ++skipped;
-                } while (*count_pointer > skipped);
-            }
-            if (*count_pointer == skipped) {
-                g_menu_active_entry_index = original_index;
+        case -2: /* entrée précédente, arrêtée à la première */
+            move_to_enabled_entry(-1, 0, 1);
+            break;
+        case -1: /* entrée précédente, en boucle */
+            move_to_enabled_entry(-1, 1, 0);
+            break;
+        case 1: /* entrée suivante, en boucle */
+            move_to_enabled_entry(1, 1, 0);
+            break;
+        case 2: /* entrée suivante, arrêtée à la dernière */
+            move_to_enabled_entry(1, 0, 1);
+            break;
+        case 3: /* valeur suivante, en boucle */
+            if (item->is_enabled != 0 && ++*item->value > item->maximum) {
+                *item->value = item->minimum;
             }
             break;
-        case -1:
-            skipped = 0;
-            count_pointer = (long *)(void *)((unsigned char *)(uintptr_t)(*(unsigned char **)(void *)&g_menu_active_page) + 12);
-            if (*count_pointer > 0) {
-                do {
-                    --g_menu_active_entry_index;
-                    if (g_menu_active_entry_index < 0) {
-                        g_menu_active_entry_index = *count_pointer - 1;
-                    }
-                    if (((FtMenuItem *)((unsigned char *)(uintptr_t)*entries_field + (g_menu_active_entry_index * 8 - g_menu_active_entry_index) * 4))->is_enabled != 0) {
-                        break;
-                    }
-                    ++skipped;
-                } while (*count_pointer > skipped);
+        case 4: /* valeur suivante, arrêtée au maximum */
+            if (item->is_enabled != 0 && ++*item->value > item->maximum) {
+                *item->value = item->maximum;
             }
             break;
-        case 1:
-            skipped = 0;
-            count_pointer = (long *)(void *)((unsigned char *)(uintptr_t)(*(unsigned char **)(void *)&g_menu_active_page) + 12);
-            if (*count_pointer > 0) {
-                do {
-                    ++g_menu_active_entry_index;
-                    if (*count_pointer - 1 < g_menu_active_entry_index) {
-                        g_menu_active_entry_index = 0;
-                    }
-                    if (((FtMenuItem *)((unsigned char *)(uintptr_t)*entries_field + (g_menu_active_entry_index * 8 - g_menu_active_entry_index) * 4))->is_enabled != 0) {
-                        break;
-                    }
-                    ++skipped;
-                } while (*count_pointer > skipped);
-            }
+        case 5: /* valeur maximale */
+            *item->value = item->maximum;
             break;
-        case 2:
-            original_index = g_menu_active_entry_index;
-            skipped = 0;
-            count_pointer = (long *)(void *)((unsigned char *)(uintptr_t)(*(unsigned char **)(void *)&g_menu_active_page) + 12);
-            if (*count_pointer > 0) {
-                do {
-                    ++g_menu_active_entry_index;
-                    if (*count_pointer - 1 < g_menu_active_entry_index) {
-                        g_menu_active_entry_index = *count_pointer - 1;
-                    }
-                    if (((FtMenuItem *)((unsigned char *)(uintptr_t)*entries_field + (g_menu_active_entry_index * 8 - g_menu_active_entry_index) * 4))->is_enabled != 0) {
-                        break;
-                    }
-                    ++skipped;
-                } while (*count_pointer > skipped);
-            }
-            if (*count_pointer == skipped) {
-                g_menu_active_entry_index = original_index;
-            }
-            break;
-        case 3:
-            if (((FtMenuItem *)entry)->is_enabled != 0) {
-                ++*value_pointer;
-                entry = FT_SCRIPT_PLAYER_ENTRY((g_menu_active_entry_index * 8 - g_menu_active_entry_index) * 4);
-                value_pointer = (long *)(uintptr_t)FT_ADDRESS_AT(entry, 0);
-                if (*value_pointer > ((FtMenuItem *)entry)->maximum) {
-                    *value_pointer = ((FtMenuItem *)entry)->minimum;
-                }
-            }
-            break;
-        case 4:
-            if (((FtMenuItem *)entry)->is_enabled != 0) {
-                ++*value_pointer;
-                entry = FT_SCRIPT_PLAYER_ENTRY((g_menu_active_entry_index * 8 - g_menu_active_entry_index) * 4);
-                limit = ((FtMenuItem *)entry)->maximum;
-                value_pointer = (long *)(uintptr_t)FT_ADDRESS_AT(entry, 0);
-                if (*value_pointer > limit) {
-                    *value_pointer = limit;
-                }
-            }
-            break;
-        case 5:
-            *value_pointer = ((FtMenuItem *)entry)->maximum;
-            break;
-        case 6:
-            detail = (unsigned char *)(uintptr_t)FT_ADDRESS_AT(entry, 22);
-            if (detail != 0) {
-                if (g_menu_player_mode == 0) {
-                    if (((FtMenuItem *)entry)->is_enabled != 0) {
-                        if (((FtMenuValueField *)detail)->kind == 1) {
-                            g_menu_player_mode = 1;
-                            strcpy((char *)((char *)&g_menu_text_input[0]),
-                                (char *)(uintptr_t)FT_ADDRESS_AT((void *)(uintptr_t)FT_ADDRESS_AT((unsigned char *)(uintptr_t)*entries_field + selected_offset, 22), 4));
-                            g_menu_text_input_length =
-                                strlen((char *)((char *)&g_menu_text_input[0]));
-                        } else if (((FtMenuValueField *)detail)->kind == 3) {
-                            g_menu_text_input[0] = 0;
-                            g_menu_text_input_length = 0;
-                            g_menu_player_mode = 3;
-                        }
-                    }
-                } else if (g_menu_player_mode == 1) {
-                    g_menu_player_mode = 0;
-                    g_menu_text_input[g_menu_text_input_length] = 0;
-                    strcpy((char *)(uintptr_t)FT_ADDRESS_AT((void *)(uintptr_t)FT_ADDRESS_AT((unsigned char *)(uintptr_t)*entries_field + selected_offset, 22), 4), (char *)((char *)&g_menu_text_input[0]));
-                } else if (g_menu_player_mode == 2) {
-                    g_menu_player_mode = 0;
-                    g_menu_text_input[g_menu_text_input_length] = 0;
-                    strcpy((char *)(uintptr_t)FT_ADDRESS_AT((void *)(uintptr_t)FT_ADDRESS_AT((unsigned char *)(uintptr_t)*entries_field + selected_offset, 22), 4), (char *)((char *)&g_menu_text_input[0]));
-                    entry = FT_SCRIPT_PLAYER_ENTRY((g_menu_active_entry_index * 8 - g_menu_active_entry_index) * 4);
-                    if (((FtMenuItem *)entry)->action == -1) {
-                        ft_app_move_renderer_selection(-1);
-                    } else {
-                        ft_app_move_renderer_selection(1);
-                    }
-                }
-            } else {
-                if (((FtMenuItem *)entry)->action == -1) {
-                    ft_app_move_renderer_selection(-1);
-                } else {
-                    ft_app_move_renderer_selection(1);
-                }
-            }
+        case 6: /* validation */
+            validate_active_entry();
             break;
         default:
             break;
         }
 
 after_command:
-        if ((*(long *)((unsigned char *)g_menu_resource_pairs_end + 0x4)) != g_menu_active_entry_index) {
-            ((FtRendererObject *)((void *)(uintptr_t)(*(unsigned char **)(void *)&g_menu_active_page)))->selected_item =
-                g_menu_active_entry_index;
-            ft_app_build_renderer_entry_resource((*(long *)((unsigned char *)g_menu_resource_pairs_end + 0x4)), 0, 0);
-            ft_app_build_renderer_entry_resource((*(long *)((unsigned char *)g_menu_resource_pairs_end + 0x4)), 1, 0);
+        if (g_menu_previous_entry_index != g_menu_active_entry_index) {
+            g_menu_active_page->selected_item = g_menu_active_entry_index;
+            ft_app_build_renderer_entry_resource(g_menu_previous_entry_index, 0, 0);
+            ft_app_build_renderer_entry_resource(g_menu_previous_entry_index, 1, 0);
             ft_app_build_renderer_entry_resource(g_menu_active_entry_index, 0, 1);
             ft_app_build_renderer_entry_resource(g_menu_active_entry_index, 1, 1);
         }
-
-        entry = FT_SCRIPT_PLAYER_ENTRY((g_menu_active_entry_index * 8 - g_menu_active_entry_index) * 4);
-        value_pointer = (long *)(uintptr_t)FT_ADDRESS_AT(entry, 0);
-        if (value_pointer != 0 && *value_pointer != previous_value) {
+        item = active_item();
+        if (item->value != 0 && *item->value != previous_value) {
             ft_app_build_renderer_entry_resource(g_menu_active_entry_index, 1, 1);
         }
-
-next_input_slot:
-        ++input_index;
-    } while (input_index < 256);
-
-    (void)cleared_bytes;
+    }
 }
 
 
 
 /* Origine : 0x00411460 SnapshotRendererState. */
+/* Copie de l'état du menu lue par les routines des pages (g_menu_snapshot_*). */
 void ft_app_snapshot_renderer_state(void)
 {
     int32_t slot;
-    FtAddress32 *saved_entry = g_menu_snapshot_entry_by_slot;
-    int32_t *saved_selection = g_menu_snapshot_selection_by_slot;
 
     for (slot = 0; slot < 16; ++slot) {
-        saved_entry[slot] = g_menu_entry_by_slot[slot];
-        saved_selection[slot] = g_menu_selection_by_slot[slot];
+        g_menu_snapshot_entry_by_slot[slot] = g_menu_entry_by_slot[slot];
+        g_menu_snapshot_selection_by_slot[slot] = g_menu_selection_by_slot[slot];
     }
-
     g_menu_snapshot_page = g_menu_active_page;
-    g_menu_snapshot_resource_value = (*(FtAddress32 *)g_menu_resource_pairs_end);
+    g_menu_snapshot_previous_page = g_menu_previous_page;
     g_menu_snapshot_slot = g_menu_active_slot;
     g_menu_snapshot_entry_index = g_menu_active_entry_index;
-    g_menu_snapshot_selection_index = (*(int32_t *)((unsigned char *)g_menu_resource_pairs_end + 0x4));
+    g_menu_snapshot_selection_index = g_menu_previous_entry_index;
     g_menu_snapshot_player_mode = g_menu_player_mode;
 }
 
@@ -1082,10 +877,8 @@ void ft_app_snapshot_renderer_state(void)
 /* Origine : 0x004114D0 ClearInputStateByteIfSet. */
 uint8_t ft_app_clear_input_state_byte_if_set(int16_t state_index)
 {
-    uint8_t *state;
+    uint8_t *state = &g_input_state_byte_table_base[state_index];
 
-    state = (uint8_t *)(uintptr_t)(
-        g_input_state_byte_table_base + state_index);
     if (*state != 0) {
         *state = 0;
         return 1;
@@ -1130,396 +923,240 @@ int32_t ft_app_process_sound_queue_if_enabled(void)
 
 
 
+/* Transition dont les choix des pages précédentes (jusqu'au rang slot compris) correspondent. */
+static int transition_matches(const FtMenuTransition *transition, int32_t slot)
+{
+    int32_t compare_slot;
+
+    for (compare_slot = 0; compare_slot <= slot; ++compare_slot) {
+        int16_t required = transition->slot[compare_slot].required_selection_plus_one;
+
+        if (required != 0 && required - g_menu_selection_by_slot[compare_slot] != 1) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
 /* Origine : 0x00411580 MoveRendererSelection. */
+/*
+ * Change de page : direction 1 suit la transition des choix faits (ou appelle son rappel, cible
+ * négative), -1 revient à la page précédente (ou demande la sortie depuis la racine), 0 rafraîchit la
+ * page active. Refait ensuite les images de ses entrées. Retourne 1, ou 0 sans changement.
+ */
 int32_t ft_app_move_renderer_selection(int16_t direction)
 {
-    uint8_t *transition_record;
-    int32_t compare_slot;
-    int16_t *current_slot_target;
-    int32_t target;
-    int32_t entry_index;
-    int32_t slot_limit;
-    int32_t slot_byte_offset;
     int32_t transition_index;
-    FtAddress32 *entries_field;
-    uint8_t *entry;
-    FtAddress32 current_title;
-    FtRendererEntryDetail *detail;
-    FtRendererTransitionCallback callback;
-    FtRendererObject *object;
+    int32_t entry_index;
+    FtMenuValueField *field;
 
-    if (direction < 0) {
-        if (g_menu_active_slot == 0) {
-            g_menu_is_exit_requested = 1;
-            return 0;
-        }
+    if (direction < 0 && g_menu_active_slot == 0) {
+        g_menu_is_exit_requested = 1;
+        return 0;
     }
-    if (direction > 0) {
-        object = (FtRendererObject *)(uintptr_t)g_menu_active_page;
-        target = g_menu_active_entry_index;
-        if (*(int16_t *)(uintptr_t)(object->items + target * 28 + 0x1A) == 0) {
-            return 0;
-        }
+    if (direction > 0 && active_item()->is_enabled == 0) {
+        return 0;
     }
 
-    object = (FtRendererObject *)(uintptr_t)g_menu_active_page;
-    object->selected_item = g_menu_active_entry_index;
+    g_menu_active_page->selected_item = g_menu_active_entry_index;
+    g_menu_selection_by_slot[g_menu_active_slot] = g_menu_active_entry_index;
 
-    slot_byte_offset = g_menu_active_slot * 4;
-    transition_index = 0;
-    g_menu_selection_by_slot[g_menu_active_slot] =
-        g_menu_active_entry_index;
+    for (transition_index = 0; transition_index < (int32_t)g_menu_transition_count; ++transition_index) {
+        int16_t target = g_menu_transitions[transition_index].slot[g_menu_active_slot].target;
 
-    if ((*(int32_t *)&g_menu_transition_count) > 0) {
-        transition_record = (uint8_t *)(uintptr_t)g_menu_transitions;
-        current_slot_target = (int16_t *)(void *)(transition_record + 2);
-        current_slot_target = (int16_t *)(void *)((FtAddress32)(uintptr_t)current_slot_target + (FtAddress32)slot_byte_offset);
-        slot_limit = g_menu_active_slot + 1;
-
-search_next_transition:
-        compare_slot = 0;
-        if (slot_limit > 0) {
-            uint8_t *cell;
-            int32_t *selection;
-            selection = g_menu_selection_by_slot;
-            cell = transition_record;
-            do {
-                int16_t required = *(int16_t *)(void *)cell;
-                if (required != 0) {
-                    if ((int32_t)required - *selection != 1) {
-                        goto transition_mismatch;
-                    }
-                }
-                ++selection;
-                cell += 4;
-                ++compare_slot;
-            } while (compare_slot < slot_limit);
+        if (!transition_matches(&g_menu_transitions[transition_index], g_menu_active_slot)) {
+            continue;
         }
+        g_menu_transition_index = transition_index;
+        if (target < 0) {
+            FtMenuTransitionCallback callback = g_menu_transition_callbacks[-target - 1];
 
-        (g_menu_transition_index) = transition_index;
-        if (*current_slot_target < 0) {
-            target = (*(FtRendererTransitionRecord **)(void *)&g_menu_transitions)
-                [(g_menu_transition_index)]
-                .slot[g_menu_active_slot].target_02;
-            callback = (*(FtRendererTransitionCallback **)(void *)&(*(FtAddress32 *)&g_menu_transition_callbacks))
-                [-target - 1];
             if (callback != 0) {
                 ft_app_snapshot_renderer_state();
-                if (direction < 0) {
-                    callback(0, -6);
-                } else {
-                    callback(0, 6);
-                }
+                callback(0, (unsigned char)(direction < 0 ? -6 : 6));
             }
-            goto transition_search_finished;
+            break;
         }
         if (direction > 0) {
-            goto apply_forward_transition;
-        }
-
-transition_mismatch:
-        current_slot_target = (int16_t *)(void *)((uint8_t *)current_slot_target + 0x40);
-        transition_record += 0x40;
-        ++transition_index;
-        if (transition_index < (*(int32_t *)&g_menu_transition_count)) {
-            goto search_next_transition;
+            g_menu_previous_page = g_menu_active_page;
+            g_menu_active_page = g_menu_screens[target];
+            g_menu_entry_by_slot[g_menu_active_slot + 1] = g_menu_active_page;
+            if (g_menu_is_entry_selection_kept == 0) {
+                g_menu_active_page->selected_item = 0;
+            }
+            goto update_current_selection;
         }
     }
 
-transition_search_finished:
     if (direction > 0) {
         return 0;
     }
     if (direction < 0) {
-        (*(FtAddress32 *)g_menu_resource_pairs_end) = g_menu_active_page;
-        object = (FtRendererObject *)(uintptr_t)
-            g_menu_entry_by_slot[g_menu_active_slot - 1];
-        g_menu_active_page = (FtAddress32)(uintptr_t)object;
-        if ((*(int32_t *)&g_menu_is_entry_selection_kept) != 0) {
-            object->selected_item =
-                g_menu_selection_by_slot[g_menu_active_slot - 1];
+        g_menu_previous_page = g_menu_active_page;
+        g_menu_active_page = g_menu_entry_by_slot[g_menu_active_slot - 1];
+        if (g_menu_is_entry_selection_kept != 0) {
+            g_menu_active_page->selected_item = g_menu_selection_by_slot[g_menu_active_slot - 1];
         } else {
-            ((FtRendererObject *)(uintptr_t)g_menu_active_page)->selected_item = 0;
+            g_menu_active_page->selected_item = 0;
         }
         goto update_current_selection;
     }
-    goto renderer_state_changed;
-
-apply_forward_transition:
-    object = (FtRendererObject *)(uintptr_t)g_menu_active_page;
-    (*(FtAddress32 *)g_menu_resource_pairs_end) = g_menu_active_page;
-    target = *(int16_t *)(void *)((uint8_t *)(uintptr_t)g_menu_transitions +
-        ((g_menu_transition_index) * 16 + g_menu_active_slot) * 4 + 2);
-    object = (FtRendererObject *)(uintptr_t)((FtAddress32 *)(uintptr_t)g_menu_screens)[target];
-    g_menu_active_page = (FtAddress32)(uintptr_t)object;
-    g_menu_entry_by_slot[g_menu_active_slot + 1] =
-        (FtAddress32)(uintptr_t)object;
-    if ((*(int32_t *)&g_menu_is_entry_selection_kept) == 0) {
-        object->selected_item = 0;
-    }
+    goto page_changed;
 
 update_current_selection:
-    object = (FtRendererObject *)(uintptr_t)g_menu_active_page;
-    g_menu_active_entry_index = object->selected_item;
-    (*(int32_t *)((unsigned char *)g_menu_resource_pairs_end + 0x4)) = g_menu_active_entry_index;
+    g_menu_active_entry_index = g_menu_active_page->selected_item;
+    g_menu_previous_entry_index = g_menu_active_entry_index;
 
-renderer_state_changed:
+page_changed:
     g_menu_is_page_changed = 1;
     g_menu_active_slot += direction;
 
-    current_title = ((FtRendererObject *)(uintptr_t)
-        g_menu_active_page)->key_commands;
-    /* Default title: the empty string stored at 0x004931A8, inside the
-       keyboard name storage block (offset 1720). */
-    g_menu_script_input_states =
-        (FtAddress32)(uintptr_t)(g_keyboard_key_name_storage + 1720);
-    if (current_title != 0) {
-        g_menu_script_input_states = current_title;
+    /* Page sans table de commandes : table par défaut (aucune commande sauf Échap et Entrée). */
+    g_menu_script_input_states = g_menu_active_page->key_commands != 0 ? g_menu_active_page->key_commands
+                                                                       : g_menu_fallback_key_commands;
+
+    /* Une entrée dont le champ est de genre 2 s'ouvre en saisie. */
+    field = active_item()->value_field;
+    if (field != 0 && field->kind == 2) {
+        g_menu_player_mode = 2;
+        strcpy(g_menu_text_input, (const char *)field->value);
+        g_menu_text_input_length = (int32_t)strlen(g_menu_text_input);
     }
 
-    {
-        entries_field = &((FtRendererObject *)(uintptr_t)
-            g_menu_active_page)->items;
-        entry = (uint8_t *)(uintptr_t)(*entries_field) +
-            g_menu_active_entry_index * 28;
-        detail = (FtRendererEntryDetail *)(uintptr_t)*(FtAddress32 *)(void *)(entry + 0x16);
-        if (detail != 0 && detail->type_14 == 2) {
-            g_menu_player_mode = 2;
-            entry = (uint8_t *)(uintptr_t)(*entries_field) +
-                g_menu_active_entry_index * 28;
-            detail = (FtRendererEntryDetail *)(uintptr_t)*(FtAddress32 *)(void *)(entry + 0x16);
-            strcpy(((char *)&g_menu_text_input[0]),
-                (const char *)(uintptr_t)detail->label_04);
-            g_menu_text_input_length =
-                (int32_t)strlen(((char *)&g_menu_text_input[0]));
-        }
-    }
+    for (entry_index = 0; entry_index < g_menu_active_page->item_count; ++entry_index) {
+        int32_t is_current = entry_index == g_menu_active_entry_index;
 
-    entry_index = 0;
-    object = (FtRendererObject *)(uintptr_t)g_menu_active_page;
-    if (object->item_count > 0) {
-        do {
-            if (entry_index == g_menu_active_entry_index) {
-                ft_app_build_renderer_entry_resource(entry_index, 0, 1);
-                ft_app_build_renderer_entry_resource(entry_index, 1, 1);
-            } else {
-                ft_app_build_renderer_entry_resource(entry_index, 0, 0);
-                ft_app_build_renderer_entry_resource(entry_index, 1, 0);
-            }
-            ++entry_index;
-            object = (FtRendererObject *)(uintptr_t)g_menu_active_page;
-        } while (entry_index < object->item_count);
+        ft_app_build_renderer_entry_resource(entry_index, 0, is_current);
+        ft_app_build_renderer_entry_resource(entry_index, 1, is_current);
     }
-
     return 1;
 }
 
 
-/* Origine : 0x004118A0 SubmitRenderPlacementRecord. */
-void ft_app_submit_render_placement_record(FtRenderPlacementRecord *record, FtAddress32 context)
+/* Coordonnées d'une page (relatives au centre de la vue) en pixels de l'écran : g_menu_view_scale
+ * fois la moitié de l'écran, plus la coordonnée, ou la coordonnée en 1/3200 de largeur et 1/2400
+ * de hauteur quand g_menu_is_coordinate_scaling est mis. */
+static int32_t page_pixel_x(int16_t x)
 {
-    FtAddress32 saved_context;
+    int32_t width = (int32_t)g_menu_display_width;
+    int32_t center = ((int32_t)g_menu_view_scale * width) / 2;
 
-    if (record == 0) {
+    return g_menu_is_coordinate_scaling != 0 ? ((int32_t)x * width) / 3200 + center : (int32_t)x + center;
+}
+
+static int32_t page_pixel_y(int16_t y)
+{
+    int32_t height = (int32_t)g_menu_display_height;
+    int32_t center = (height * (int32_t)g_menu_view_scale) / 2;
+
+    return g_menu_is_coordinate_scaling != 0 ? ((int32_t)y * height) / 2400 + center : (int32_t)y + center;
+}
+
+/* Origine : 0x004118A0 SubmitRenderPlacementRecord. */
+/* Dessine un libellé : son image (déjà préparée dans resource), puis son texte. */
+void ft_app_submit_render_placement_record(const FtMenuTextElement *element,
+                                           const FtSoftwareRendererResourceHandle *resource)
+{
+    uint8_t *saved_lookup_table;
+
+    if (element == 0) {
+        return;
+    }
+    if (element->image_pixels != 0) {
+        ft_app_draw_page_resource_at_pixel_position(resource, page_pixel_x(element->image_x),
+                                                    page_pixel_y(element->image_y));
+    }
+    if (element->text == 0) {
         return;
     }
 
-    if (record->primary_00 != 0) {
-        if ((*(int32_t *)&g_menu_is_coordinate_scaling) != 0) {
-            ft_app_draw_page_resource_at_pixel_position(
-                context,
-                ((int32_t)record->x0_04 * (*(int32_t *)&g_menu_display_width)) / 3200 + ((*(int32_t *)&g_menu_view_scale) * (*(int32_t *)&g_menu_display_width)) / 2,
-                ((int32_t)record->y0_06 * (*(int32_t *)&g_menu_display_height)) / 2400 + ((*(int32_t *)&g_menu_display_height) * (*(int32_t *)&g_menu_view_scale)) / 2);
-        } else {
-            ft_app_draw_page_resource_at_pixel_position(
-                context,
-                (int32_t)record->x0_04 + ((*(int32_t *)&g_menu_view_scale) * (*(int32_t *)&g_menu_display_width)) / 2,
-                (int32_t)record->y0_06 + ((*(int32_t *)&g_menu_display_height) * (*(int32_t *)&g_menu_view_scale)) / 2);
-        }
-    }
-
-    if (record->secondary_0e == 0) {
-        return;
-    }
-
-    saved_context = g_render_active_color_lookup_table;
+    saved_lookup_table = g_render_active_color_lookup_table;
     g_render_active_color_lookup_table = g_race_color_lookup_table;
-
-    if ((*(int32_t *)&g_menu_is_coordinate_scaling) != 0) {
-        ft_render_lft_text(
-            record->secondary_0e,
-            ((FtAddress32 *)(uint32_t)g_menu_font_table)[record->table_index_16],
-            ((int32_t)record->x1_12 * (*(int32_t *)&g_menu_display_width)) / 3200 + ((*(int32_t *)&g_menu_view_scale) * (*(int32_t *)&g_menu_display_width)) / 2,
-            ((int32_t)record->y1_14 * (*(int32_t *)&g_menu_display_height)) / 2400 + ((*(int32_t *)&g_menu_display_height) * (*(int32_t *)&g_menu_view_scale)) / 2);
-    } else {
-        ft_render_lft_text(
-            record->secondary_0e,
-            ((FtAddress32 *)(uint32_t)g_menu_font_table)[record->table_index_16],
-            (int32_t)record->x1_12 + ((*(int32_t *)&g_menu_view_scale) * (*(int32_t *)&g_menu_display_width)) / 2,
-            (int32_t)record->y1_14 + ((*(int32_t *)&g_menu_display_height) * (*(int32_t *)&g_menu_view_scale)) / 2);
-    }
-
-    g_render_active_color_lookup_table = saved_context;
+    ft_render_lft_text(element->text, g_menu_font_table[element->font_index], page_pixel_x(element->x),
+                       page_pixel_y(element->y));
+    g_render_active_color_lookup_table = saved_lookup_table;
 }
 
 
 
 /* Origine : 0x00411A50 DrawSoftwareResourceAtPixelPositionByOffset411A50. */
 int32_t ft_app_draw_page_resource_at_pixel_position(
-    uint32_t resource,
+    const FtSoftwareRendererResourceHandle *resource,
     int32_t x,
     int32_t y)
 {
-    FtFixedScreenPositionPartial position;
+    int32_t position[2]; /* x, y en 256e de pixel */
 
-    position.x_00 = x << 8;
-    position.y_04 = y << 8;
-    return ft_render_draw_software_resource(resource, &position, NULL);
+    position[0] = x << 8;
+    position[1] = y << 8;
+    return ft_render_draw_software_resource(resource, position, NULL);
 }
 
 
 
+/* Prépare l'image d'un libellé dans la ressource *resource. Une taille nulle ou négative (négative
+ * seulement si negative_only) prend celle de l'écran. */
+static void build_caption_image(const FtMenuTextElement *element, int negative_only,
+                                FtSoftwareRendererResourceHandle **resource)
+{
+    g_menu_page_sprite_descriptor.width = element->image_width;
+    if (negative_only ? g_menu_page_sprite_descriptor.width < 0 : g_menu_page_sprite_descriptor.width <= 0) {
+        g_menu_page_sprite_descriptor.width = (int32_t)g_menu_display_width;
+    }
+    g_menu_page_sprite_descriptor.height = element->image_height;
+    if (negative_only ? g_menu_page_sprite_descriptor.height < 0 : g_menu_page_sprite_descriptor.height <= 0) {
+        g_menu_page_sprite_descriptor.height = (int32_t)g_menu_display_height;
+    }
+    g_menu_page_sprite_descriptor.pitch = element->image_pitch;
+    g_menu_page_sprite_descriptor.origin_x = 0;
+    g_menu_page_sprite_descriptor.origin_y = 0;
+    g_menu_page_sprite_descriptor.pixels = element->image_pixels;
+    *resource = ft_render_manage_software_resource_handle(&g_menu_page_sprite_descriptor, *resource);
+}
+
 /* Origine : 0x00411A80 BuildRendererEntryResource. */
+/*
+ * Prépare l'image d'une entrée de la page active : son libellé (use_secondary_resource nul), ou celle
+ * de sa valeur choisie, ou à défaut celle du libellé de saisie de son champ. Les libellés sans image
+ * sont ignorés. Retourne 0 pour une entrée sans libellés ou hors de la page, 1 sinon.
+ */
 int32_t ft_app_build_renderer_entry_resource(
     int32_t entry_index,
     int32_t use_secondary_resource,
     int32_t is_current_entry)
 {
-    uint32_t entry_table_slot_address;
-    uint32_t entry_address;
-    int32_t record_byte_offset;
-    int32_t entry_byte_offset;
-    int32_t variant_index;
-    uint32_t variants_address;
-    int32_t span;
-    uint32_t fallback_chain_address;
-    uint32_t fallback_record_address;
-    uint32_t payload;
+    const FtMenuItem *item = &g_menu_active_page->items[entry_index];
+    const FtMenuTextElement *caption;
+    int32_t caption_index;
 
-    entry_table_slot_address = g_menu_active_page + 0x10;
-    entry_byte_offset = entry_index * 0x1c;
-    entry_address = FT_U32(entry_table_slot_address) + entry_byte_offset;
-    variants_address = FT_U32(entry_address + 0x0c);
-    if (variants_address == 0) {
+    if (item->captions == 0) {
         return 0;
     }
-    if (entry_index < 0 ||
-            entry_index >= FT_I32(g_menu_active_page + 0x0c)) {
-        goto invalid_entry;
+    if (entry_index < 0 || entry_index >= g_menu_active_page->item_count) {
+        return 0;
     }
 
-    variant_index = is_current_entry ^ 1;
-    if (FT_I16(entry_address + 0x1a) == 0) {
-        variant_index += 2;
-        if (FT_U32(entry_address) != 0) {
-            span = FT_I32(entry_address + 8) - FT_I32(entry_address + 4);
-            variant_index += span * 2 + 2;
-        }
-    }
-
+    caption_index = item_caption_index(item, is_current_entry);
     if (use_secondary_resource == 0) {
-        record_byte_offset = variant_index * 24;
-        payload = FT_U32(variants_address + record_byte_offset);
-        if (payload == 0) {
-            goto success;
+        caption = &item->captions[caption_index];
+        if (caption->image_pixels != 0) {
+            build_caption_image(caption, 1, &g_menu_resource_pairs[entry_index].first);
         }
-        g_menu_page_sprite_descriptor.width = FT_I16(variants_address + record_byte_offset + 8);
-        if (g_menu_page_sprite_descriptor.width < 0) {
-            g_menu_page_sprite_descriptor.width = (*(int32_t *)&g_menu_display_width);
-        }
-        variants_address = FT_U32(FT_U32(entry_table_slot_address) + entry_byte_offset + 0x0c);
-        g_menu_page_sprite_descriptor.height = FT_I16(variants_address + record_byte_offset + 0x0a);
-        if (g_menu_page_sprite_descriptor.height < 0) {
-            g_menu_page_sprite_descriptor.height = (*(int32_t *)&g_menu_display_height);
-        }
-        variants_address = FT_U32(FT_U32(entry_table_slot_address) + entry_byte_offset + 0x0c);
-        g_menu_page_sprite_descriptor.pitch = FT_I16(variants_address + record_byte_offset + 0x0c);
-        g_menu_page_sprite_descriptor.origin_x = 0;
-        g_menu_page_sprite_descriptor.origin_y = 0;
-        variants_address = FT_U32(FT_U32(entry_table_slot_address) + entry_byte_offset + 0x0c);
-        g_menu_page_sprite_descriptor.pixels = FT_U32(variants_address + record_byte_offset);
-        g_menu_resource_pairs[entry_index].first =
-            (FtAddress32)ft_render_manage_software_resource_handle(
-                (uint32_t)&g_menu_page_sprite_descriptor,
-                g_menu_resource_pairs[entry_index].first);
         return 1;
     }
 
-    if (FT_U32(entry_address) != 0) {
-        span = FT_I32(FT_U32(entry_address)) - FT_I32(entry_address + 4);
-        variant_index += span * 2;
-        record_byte_offset = variant_index * 24;
-        payload = FT_U32(variants_address + record_byte_offset + 0x30);
-        if (payload == 0) {
-            goto success;
+    if (item->value != 0) {
+        caption = &item->captions[caption_index + (*item->value - item->minimum) * 2 + 2];
+    } else {
+        caption = item->value_field != 0 ? item->value_field->editing_caption : 0;
+        if (caption == 0) {
+            return 1;
         }
-        g_menu_page_sprite_descriptor.width = FT_I16(variants_address + record_byte_offset + 0x38);
-        if (g_menu_page_sprite_descriptor.width <= 0) {
-            g_menu_page_sprite_descriptor.width = (*(int32_t *)&g_menu_display_width);
-        }
-        variants_address = FT_U32(FT_U32(entry_table_slot_address) + entry_byte_offset + 0x0c);
-        g_menu_page_sprite_descriptor.height = FT_I16(variants_address + record_byte_offset + 0x3a);
-        if (g_menu_page_sprite_descriptor.height <= 0) {
-            g_menu_page_sprite_descriptor.height = (*(int32_t *)&g_menu_display_height);
-        }
-        variants_address = FT_U32(FT_U32(entry_table_slot_address) + entry_byte_offset + 0x0c);
-        g_menu_page_sprite_descriptor.pitch = FT_I16(variants_address + record_byte_offset + 0x3c);
-        g_menu_page_sprite_descriptor.origin_x = 0;
-        g_menu_page_sprite_descriptor.origin_y = 0;
-        variants_address = FT_U32(FT_U32(entry_table_slot_address) + entry_byte_offset + 0x0c);
-        g_menu_page_sprite_descriptor.pixels = FT_U32(variants_address + record_byte_offset + 0x30);
-        g_menu_resource_pairs[entry_index].second =
-            (FtAddress32)ft_render_manage_software_resource_handle(
-                (uint32_t)&g_menu_page_sprite_descriptor,
-                g_menu_resource_pairs[entry_index].second);
-        return 1;
     }
-
-    fallback_chain_address = FT_U32(entry_address + 0x16);
-    if (fallback_chain_address == 0) {
-        goto success;
+    if (caption->image_pixels != 0) {
+        build_caption_image(caption, 0, &g_menu_resource_pairs[entry_index].second);
     }
-    fallback_record_address = FT_U32(fallback_chain_address);
-    if (fallback_record_address == 0) {
-        goto success;
-    }
-    payload = FT_U32(fallback_record_address);
-    if (payload == 0) {
-        goto success;
-    }
-    g_menu_page_sprite_descriptor.width = FT_I16(fallback_record_address + 8);
-    if (g_menu_page_sprite_descriptor.width <= 0) {
-        g_menu_page_sprite_descriptor.width = (*(int32_t *)&g_menu_display_width);
-    }
-    fallback_chain_address = FT_U32(FT_U32(entry_table_slot_address) + entry_byte_offset + 0x16);
-    fallback_record_address = FT_U32(fallback_chain_address);
-    g_menu_page_sprite_descriptor.height = FT_I16(fallback_record_address + 0x0a);
-    if (g_menu_page_sprite_descriptor.height <= 0) {
-        g_menu_page_sprite_descriptor.height = (*(int32_t *)&g_menu_display_height);
-    }
-    fallback_chain_address = FT_U32(FT_U32(entry_table_slot_address) + entry_byte_offset + 0x16);
-    fallback_record_address = FT_U32(fallback_chain_address);
-    g_menu_page_sprite_descriptor.pitch = FT_I16(fallback_record_address + 0x0c);
-    g_menu_page_sprite_descriptor.origin_x = 0;
-    g_menu_page_sprite_descriptor.origin_y = 0;
-    {
-        uint32_t final_entry_base;
-        uint32_t final_chain;
-        uint32_t final_record;
-        final_entry_base = FT_U32(entry_table_slot_address);
-        final_chain = FT_U32(final_entry_base + entry_byte_offset + 0x16);
-        final_record = FT_U32(final_chain);
-        g_menu_page_sprite_descriptor.pixels = FT_U32(final_record);
-        g_menu_resource_pairs[entry_index].second =
-            (FtAddress32)ft_render_manage_software_resource_handle(
-                (uint32_t)&g_menu_page_sprite_descriptor,
-                g_menu_resource_pairs[entry_index].second);
-    }
-
-success:
     return 1;
-invalid_entry:
-    return 0;
 }
 
 /* Data of this object in original address order, moved from the
@@ -1528,7 +1165,7 @@ invalid_entry:
 /* Menu labels of the main menu object, named by the key name table. */
 
 /* Origine : 0x00492AF0 g_FtKeyboardKeyNameStorage. */
-uint8_t g_keyboard_key_name_storage[1976] = {
+uint8_t g_keyboard_key_name_storage[1720] = {
     68, 73, 75, 32, 70, 70, 0, 0, 68, 73, 75, 32, 70, 69, 0, 0,
     68, 73, 75, 32, 70, 68, 0, 0, 68, 73, 75, 32, 70, 67, 0, 0,
     68, 73, 75, 32, 70, 66, 0, 0, 68, 73, 75, 32, 70, 65, 0, 0,
@@ -1636,23 +1273,28 @@ uint8_t g_keyboard_key_name_storage[1976] = {
     84, 0, 0, 0, 82, 0, 0, 0, 69, 0, 0, 0, 90, 0, 0, 0,
     65, 0, 0, 0, 84, 65, 66, 0, 69, 70, 70, 65, 67, 69, 0, 0,
     61, 0, 0, 0, 45, 0, 0, 0, 69, 83, 67, 65, 80, 69, 0, 0,
-    68, 73, 75, 32, 48, 48, 0, 0, 0, 250, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    68, 73, 75, 32, 48, 48, 0, 0
+};
+
+/* Commandes des touches d'une page sans table (0x004931A8) : Échap revient (0xFA), Entrée
+ * valide (6), le pavé numérique entre aussi (6). */
+uint8_t g_menu_fallback_key_commands[256] = {
+    0, 250, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    254, 0, 0, 252, 0, 4, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 254, 0, 0, 252, 0, 4, 0, 0,
+    2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 };
 
 /* Origine : 0x004932A8 g_FtKeyboardScanCodeToCharacter. */
@@ -1926,33 +1568,5 @@ uint8_t * g_keyboard_scan_code_names[256] = {
     g_keyboard_key_name_storage + 0,
 };
 
-/* End of moved data. */
-
-extern double g_menu_script_step_fraction;
-
-extern FtAddress32 g_menu_script_input_states;
-
-extern int32_t g_menu_input_lock_time;
-
-extern char g_menu_text_input[260];
-
-extern FtAddress32 g_menu_transition_callbacks;
-
-extern FtAddress32 g_input_state_byte_table_base;
-
-extern FtAddress32 g_menu_assignable_keys;
-extern FtAddress32 g_menu_screens;
-extern FtAddress32 g_menu_transitions;
-extern unsigned long g_menu_transition_count;
-
-extern int32_t g_menu_sound_queue_flag_address;
-
-extern long g_menu_transition_index;
-
-extern FtSpriteDescriptor g_menu_page_sprite_descriptor;
-
-extern long g_menu_script_step_index;
-
-extern double g_menu_script_frame_delta;
 
 } /* extern "C" */

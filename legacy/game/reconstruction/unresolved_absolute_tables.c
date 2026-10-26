@@ -1,4 +1,5 @@
 #include "unresolved_absolute_tables.h"
+#include "renderer/sprite_descriptor.h"
 #include "reconstruction/global_data_links.h"
 
 /* Complete storage blocks retained here until original compilation-unit
@@ -18,11 +19,11 @@ extern double g_car_motion_slot_weights[30];
 
 /** Vignettes 51 x 44 des voitures tirées des graphismes système, dessinées à côté du nom de chaque joueur réseau. */
 /* Origine : 0x004BE7D0 g_FtOpaqueZeroFillRegion_004BE7D0+0x0. */
-FtAddress32 g_menu_car_icons[12];
+FtSoftwareRendererResourceHandle *g_menu_car_icons[12];
 
 /* Origine : 0x00525E50 g_FtOpaqueZeroFillRegion_00525E50. */
 /** Sons de la météo (pluie, orage), un identifiant de voix par caméra. */
-uint8_t g_sim_weather_sound_handles[8];
+int32_t g_sim_weather_sound_handles[2];
 
 
 
@@ -60,7 +61,7 @@ unsigned char g_sim_car_wheel_meshes[66560];
 unsigned char g_sim_car_shadow_bounds[960];
 
 /* Origine : 0x00553010 g_PerCarRecordProcessed. */
-long g_race_is_best_time_recorded[8];
+int32_t g_race_is_best_time_recorded[8];
 
 /* Defined by game_lifecycle_graphics.c (0x004974D8). */
 

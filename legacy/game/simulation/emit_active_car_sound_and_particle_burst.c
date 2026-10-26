@@ -90,7 +90,7 @@ void ft_sim_emit_active_car_sound_and_particle_burst(void)
             (int32_t)(car->pitch_rad * 1024.0);
         command->lifetime = 50;
         command->age = 0;
-        ft_sim_insert_dynamic_world_object((const int32_t *)command);
+        ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
         --index;
     } while (index != 0);
 }

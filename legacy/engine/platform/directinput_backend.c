@@ -12,19 +12,18 @@
 
 #include <string.h>
 
-typedef void (*FtKeyboardEventHook)(unsigned long pressed, unsigned long key_code);
 
 /* Uninitialized data of this object: the block 0x0050DE10-0x0050E67F is read
  * and written only by the routines of this file (the game reads only the key
  * states 0x0050E068, at 0x0040957B). */
 /* Origine : 0x0050E270 g_FtKeyboardDirectInputAcquired. */
-long g_keyboard_direct_input_acquired;
+int32_t g_keyboard_direct_input_acquired;
 /* Origine : 0x0050E168 g_FtKeyboardTransitionLatched. */
 unsigned char g_keyboard_transition_latched[256];
 /* Origine : 0x0050E278 g_FtKeyboardRepeatDeadlines. */
-long g_keyboard_repeat_deadlines[256];
+int32_t g_keyboard_repeat_deadlines[256];
 /* Origine : 0x0050E268 g_FtDirectInputLastPollMilliseconds. */
-long g_direct_input_last_poll_milliseconds;
+int32_t g_direct_input_last_poll_milliseconds;
 /* Origine : 0x0050DE18 g_FtKeyboardTextRing. */
 uint8_t g_keyboard_text_ring[65];
 /* Origine : 0x0050DF64 g_FtDirectInputValueByOffset50DF64. */
@@ -50,22 +49,22 @@ uint8_t g_keyboard_code_to_text[84] =
     "\377\377\377\377\377\377\377\377\377\377\377\377\377" "789-456+1230.";
 
 /* Origine : 0x0050DE10 g_FtKeyboardTextRingCursor. */
-FtAddress32 g_keyboard_text_ring_cursor;
+uint8_t *g_keyboard_text_ring_cursor;
 
 /* Origine : 0x0050DE14 g_FtKeyboardEventHookByOffset50DE14. */
-FtCodePtr32 g_keyboard_event_hook;
+FtKeyboardEventHook g_keyboard_event_hook;
 
 /* Origine : 0x00455BF0 InitializeDirectInput. */
 /* Recomp (étape 5) : le clavier vient de ft_input (SDL3) ; l'état du jeu est remis à zéro comme
  * en 1997. La variante à minuterie multimédia (0x00455D90), jamais appelée, est retirée. */
-long ft_platform_initialize_direct_input(unsigned long repeat_delay, unsigned long repeat_interval)
+int32_t ft_platform_initialize_direct_input(uint32_t repeat_delay, uint32_t repeat_interval)
 {
-    long index;
+    int32_t index;
 
     if (!ft_input_initialize())
         return 0;
     g_keyboard_direct_input_acquired = 1;
-    g_keyboard_text_ring_cursor = (FtAddress32)g_keyboard_text_ring;
+    g_keyboard_text_ring_cursor = g_keyboard_text_ring;
     memset(g_keyboard_text_ring, 0xff, 64);
     g_keyboard_text_ring[64] = 0;
     memset(g_input_repeat_state_bytes, 0, 256);
@@ -85,7 +84,7 @@ long ft_platform_initialize_direct_input(unsigned long repeat_delay, unsigned lo
 uint8_t g_keyboard_key_states[256];
 
 /* Origine : 0x00455F50 ReleaseDirectInput. */
-long ft_platform_release_direct_input(void)
+int32_t ft_platform_release_direct_input(void)
 {
     if (g_keyboard_direct_input_acquired != 0) {
         ft_input_release_keyboard();
@@ -94,32 +93,16 @@ long ft_platform_release_direct_input(void)
     return 1;
 }
 
-/* Origine : 0x00455FD0 ShutdownDirectInput. */
-long ft_platform_shutdown_direct_input(void)
-{
-    ft_platform_release_direct_input();
-    return 1;
-}
-
-/* Origine : 0x00455FE0 ReinitializeDirectInput. */
-long ft_platform_reinitialize_direct_input(void)
-{
-    ft_platform_initialize_direct_input(
-        g_keyboard_repeat_delay_ms,
-        g_keyboard_repeat_interval_ms);
-    return 1;
-}
-
 /* Origine : 0x00456020 PollDirectInputEvents. */
 void ft_platform_poll_direct_input_events(void)
 {
-    long event_count;
+    int32_t event_count;
     FtInputKeyEvent events[32];
-    long index;
-    long *repeat_deadline;
-    long repeat_time;
-    long repeat_threshold;
-    unsigned long key_code;
+    int32_t index;
+    int32_t *repeat_deadline;
+    int32_t repeat_time;
+    int32_t repeat_threshold;
+    uint32_t key_code;
 
     /* Avance l'horloge de répétition des touches tenues. */
     index = 0;
@@ -128,12 +111,12 @@ void ft_platform_poll_direct_input_events(void)
         if (g_keyboard_key_states[index] == 1) {
             repeat_time = *repeat_deadline - g_direct_input_last_poll_milliseconds +
                           g_application_clock_milliseconds;
-            repeat_threshold = (long)g_keyboard_repeat_delay_ms +
-                               (long)g_keyboard_repeat_interval_ms;
+            repeat_threshold = (int32_t)g_keyboard_repeat_delay_ms +
+                               (int32_t)g_keyboard_repeat_interval_ms;
             *repeat_deadline = repeat_time;
             if (repeat_threshold <= repeat_time) {
                 g_input_repeat_state_bytes[index] = 1;
-                *repeat_deadline = repeat_time - (long)g_keyboard_repeat_interval_ms;
+                *repeat_deadline = repeat_time - (int32_t)g_keyboard_repeat_interval_ms;
             }
         }
         ++index;
@@ -142,7 +125,7 @@ void ft_platform_poll_direct_input_events(void)
     /* Recomp (étape 5) : les touches viennent de ft_input (le harnais y injecte les siennes). */
     event_count = ft_input_read_key_events(events, 32);
     for (index = 0; index < event_count; ++index) {
-        key_code = (unsigned long)events[index].key_code & 0xffu;
+        key_code = (uint32_t)events[index].key_code & 0xffu;
         if (events[index].is_pressed) {
             g_keyboard_key_states[key_code] = 1;
             if (g_keyboard_transition_latched[key_code] == 0) {
@@ -167,37 +150,17 @@ void ft_platform_poll_direct_input_events(void)
 }
 
 /* Origine : 0x004561A0 GetKeyboardKeyState. */
-unsigned long ft_platform_get_keyboard_key_state(unsigned char key_code)
+uint32_t ft_platform_get_keyboard_key_state(unsigned char key_code)
 {
     return g_keyboard_key_states[key_code];
 }
 
-/* Origine : 0x004561B0 ClearInputStateByteByIndex. */
-long ft_platform_clear_input_state_byte_by_index(unsigned char state_index)
-{
-    if (g_direct_input_state_bytes[state_index] != 0) {
-        g_direct_input_state_bytes[state_index] = 0;
-        return 1;
-    }
-    return 0;
-}
-
-/* Origine : 0x004561D0 ClearInputRepeatStateByteByIndex. */
-long ft_platform_clear_input_repeat_state_byte_by_index(unsigned char state_index)
-{
-    if (g_input_repeat_state_bytes[state_index] != 0) {
-        g_input_repeat_state_bytes[state_index] = 0;
-        return 1;
-    }
-    return 0;
-}
-
 /* Origine : 0x004561F0 DispatchKeyboardEventHook. */
-void ft_platform_dispatch_keyboard_event_hook(unsigned long pressed, unsigned long key_code)
+void ft_platform_dispatch_keyboard_event_hook(uint32_t pressed, uint32_t key_code)
 {
     FtKeyboardEventHook hook;
 
-    hook = (FtKeyboardEventHook)g_keyboard_event_hook;
+    hook = g_keyboard_event_hook;
     if (hook != 0) {
         hook(pressed, key_code);
     }
@@ -205,29 +168,30 @@ void ft_platform_dispatch_keyboard_event_hook(unsigned long pressed, unsigned lo
 
 /* Origine : 0x00456210 AppendKeyboardTextCode. */
 /* Append the text code of a key to the 32-byte ring (mirrored 32 bytes on). */
-void ft_platform_append_keyboard_text_code(unsigned long unused, unsigned long key_code)
+void ft_platform_append_keyboard_text_code(uint32_t unused, uint32_t key_code)
 {
     unsigned char mapped_code;
     unsigned char *cursor;
 
-    if ((long)key_code <= 0x53) {
+    if ((int32_t)key_code <= 0x53) {
         mapped_code = g_keyboard_code_to_text[key_code];
         cursor = (unsigned char *)g_keyboard_text_ring_cursor;
         cursor[0] = mapped_code;
         cursor[32] = mapped_code;
         ++g_keyboard_text_ring_cursor;
-        if (g_keyboard_text_ring_cursor == (FtAddress32)&g_keyboard_text_ring[32]) {
-            g_keyboard_text_ring_cursor = (FtAddress32)&g_keyboard_text_ring[0];
+        if (g_keyboard_text_ring_cursor == &g_keyboard_text_ring[32]) {
+            g_keyboard_text_ring_cursor = &g_keyboard_text_ring[0];
         }
     }
 }
 
 /* Origine : 0x00456250 FindAndConsumeKeyboardCheatCode. */
-char *ft_platform_find_and_consume_keyboard_cheat_code(char *cheat_code)
+char *ft_platform_find_and_consume_keyboard_cheat_code(const char *cheat_code)
 {
     char *match;
 
-    match = strstr((const char *)g_keyboard_text_ring, strupr(cheat_code));
+    /* L'original passait le code par strupr ; les sept codes sont déjà en majuscules. */
+    match = strstr((const char *)g_keyboard_text_ring, cheat_code);
     if (match != 0) {
         memset(g_keyboard_text_ring, 0xff, 64);
     }

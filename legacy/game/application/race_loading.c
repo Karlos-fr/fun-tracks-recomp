@@ -7,6 +7,29 @@
  * Compiler profile: MSVC 4.2 /O2 /G5
  */
 #include "application/race_loading.h"
+#include "simulation/car.h"
+#include "world/world.h"
+#include "renderer/world_scene.h"
+#include "renderer/sprite_descriptor.h"
+#include "world/world_geometry_pipeline.h"
+#include "simulation/world_object_pools.h"
+#include "simulation/car_physics_initialization.h"
+#include "simulation/race_cars_and_wheels.h"
+#include "world/track_geometry_loading.h"
+#include "simulation/race_world_initialization.h"
+#include "application/session_asset_loading.h"
+#include "application/race_session_state.h"
+#include "renderer/upload_level_palette_and_sync_render_state.h"
+#include "renderer/indexed_rect_composite.h"
+#include "application/race_render_and_audio_setup.h"
+#include "renderer/configure_race_graphics_mode.h"
+#include "application/race_session.h"
+#include "application/fatal_error.h"
+#include "runtime/file_utility.h"
+#include "platform/memory_resource_management.h"
+#include "renderer/lft_font.h"
+#include "renderer/graphics_dispatch.h"
+#include "application/application_diagnostics.h"
 #include "platform/ft_fs.h"
 #include "application/race_participant.h"
 #include "reconstruction/global_data_links.h"
@@ -34,41 +57,23 @@ extern void ft_gfx_append_region_node(
     int vertical_offset,
     int remap_mode);
 extern void ft_gfx_render_region_node_chain_to_buffer(
-    FtAddress32 target_base,
+    uint8_t *target_base,
     int row_stride_bytes);
-extern void ft_gfx_upload_level_palette_and_sync_render_state(void);
-extern int ft_render_measure_lft_text_width(const char *text, int font_slot);
-extern int ft_render_lft_text(
-    const char *text,
-    int font_slot,
-    int x,
-    int y);
-extern int ft_render_configure_software_render_target(
-    FtAddress32 target,
-    int width,
-    int height,
-    int parameter4,
-    int bits_per_pixel);
-extern int ft_render_draw_software_resource(
-    int resource,
-    const int *position,
-    int transform);
 extern int ft_gfx_present_frame_impl(void);
 
 #define FT_UCHAR_PTR(address) ((unsigned char *)(uintptr_t)(address))
-#define FT_INT_AT(address) (*(int *)(uintptr_t)(address))
 extern char g_app_track_names_by_language[];
 extern char g_app_loading_text_by_language[];
-extern FtAddress32 g_race_source_picture_buffer;
-extern FtAddress32 g_race_color_lookup_table;
-extern int g_app_shutdown_renderer_handles[];
-extern int g_app_additional_shutdown_renderer_handle;
+extern uint8_t *g_race_source_picture_buffer;
+extern uint8_t *g_race_color_lookup_table;
+extern FtSoftwareRendererResourceHandle *g_app_shutdown_renderer_handles[];
+extern FtSoftwareRendererResourceHandle *g_app_additional_shutdown_renderer_handle;
 extern int32_t g_app_system_font_handles[8];
 /* Declaration order preserves MSVC 4.2 width-first products. */
-extern FtAddress32 g_race_large_work_buffer;
-extern FtAddress32 g_frame_buffer;
-extern FtAddress32 g_race_color_blend_table;
-extern FtAddress32 g_render_active_color_lookup_table;
+extern uint8_t *g_race_large_work_buffer;
+extern uint8_t *g_frame_buffer;
+extern uint8_t *g_race_color_blend_table;
+extern uint8_t *g_render_active_color_lookup_table;
 
 #define FT_TRACK_NAME_TEXTS g_app_track_names_by_language
 #define FT_LOADING_TEXTS g_app_loading_text_by_language
@@ -84,9 +89,8 @@ extern FtAddress32 g_render_active_color_lookup_table;
 #define FT_SELECTED_TRACK_INDEX g_app_selected_track_index
 #define FT_PROMPT_FONT_SLOT g_app_system_font_handles[1]
 #define FT_BLUE_LIGHT_FONT_HANDLE g_app_system_font_handles[3]
-#define FT_FRAME_WIDTH ((long)g_frame_width)
-#define FT_FRAME_HEIGHT ((long)g_frame_height)
-#define FT_LEVEL_DESCRIPTOR g_race_render_target_descriptor
+#define FT_FRAME_WIDTH ((int32_t)g_frame_width)
+#define FT_FRAME_HEIGHT ((int32_t)g_frame_height)
 #define FT_RACE_LARGE_WORK_BUFFER g_race_large_work_buffer
 #define FT_FRAME_BUFFER g_frame_buffer
 #define FT_RENDERER_STATE g_race_color_blend_table
@@ -144,18 +148,18 @@ void ft_app_draw_track_loading_screen(void)
     locals[1] = 0;
     ft_render_draw_software_resource(FT_TRACK_LOADING_RESOURCE_A, &locals[0], 0);
 
-    width = FT_FRAME_WIDTH - FT_INT_AT(FT_LEVEL_DESCRIPTOR + 8);
+    width = FT_FRAME_WIDTH - g_race_render_target_descriptor->width;
     locals[0] = width << 8;
     locals[1] = 0;
     ft_render_draw_software_resource(FT_TRACK_LOADING_RESOURCE_B, &locals[0], 0);
 
     locals[0] = 0;
-    height = FT_FRAME_HEIGHT - FT_INT_AT(FT_LEVEL_DESCRIPTOR + 12);
+    height = FT_FRAME_HEIGHT - g_race_render_target_descriptor->height;
     locals[1] = height << 8;
     ft_render_draw_software_resource(FT_TRACK_LOADING_RESOURCE_C, &locals[0], 0);
 
-    locals[0] = (FT_FRAME_WIDTH - FT_INT_AT(FT_LEVEL_DESCRIPTOR + 8)) << 8;
-    locals[1] = (FT_FRAME_HEIGHT - FT_INT_AT(FT_LEVEL_DESCRIPTOR + 12)) << 8;
+    locals[0] = (FT_FRAME_WIDTH - g_race_render_target_descriptor->width) << 8;
+    locals[1] = (FT_FRAME_HEIGHT - g_race_render_target_descriptor->height) << 8;
     ft_render_draw_software_resource(FT_TRACK_LOADING_RESOURCE_D, &locals[0], 0);
 
     for (index = 0; index < 480000; ++index) {
@@ -250,37 +254,24 @@ void ft_app_draw_track_loading_screen(void)
 
 
 #include <stdint.h>
-typedef uint32_t FtAddress32;
 
-extern FtAddress32 g_frame_buffer;
-extern FtAddress32 g_race_source_picture_buffer;
+extern uint8_t *g_frame_buffer;
+extern uint8_t *g_race_source_picture_buffer;
 extern char g_app_loading_text_by_language[];
-extern FtAddress32 g_race_large_work_buffer;
-extern FtAddress32 g_race_color_blend_table;
+extern uint8_t *g_race_large_work_buffer;
+extern uint8_t *g_race_color_blend_table;
 
-#define FT_LOADING_FRAME_WIDTH ((long)g_frame_width)
+#define FT_LOADING_FRAME_WIDTH ((int32_t)g_frame_width)
 
-extern void ft_gfx_composite_indexed_rect_with_lookup(
-    FtAddress32 source,
-    int32_t source_x,
-    int32_t source_y,
-    int32_t source_right,
-    int32_t source_bottom,
-    FtAddress32 destination,
-    int32_t destination_x,
-    int32_t destination_y,
-    FtAddress32 color_lookup,
-    int32_t source_stride,
-    int32_t destination_stride);
 
 /* Origine : 0x00418A10 UpdateLoadingProgress. */
 void ft_app_update_loading_progress(int32_t scale)
 {
-    long x;
-    long row;
-    long offset;
-    long index;
-    long center_x;
+    int32_t x;
+    int32_t row;
+    int32_t offset;
+    int32_t index;
+    int32_t center_x;
 
     row = 0;
     do {
@@ -290,13 +281,13 @@ void ft_app_update_loading_progress(int32_t scale)
             index = row * FT_LOADING_FRAME_WIDTH + x;
             pixel_base = (unsigned char *)(index + 0x34e);
             ((unsigned char *)g_frame_buffer)[index] =
-                pixel_base[(unsigned long)g_race_source_picture_buffer];
+                pixel_base[(uint32_t)g_race_source_picture_buffer];
             ++x;
         } while (x < 295);
         ++row;
     } while (row < 27);
 
-    offset = (long)((double)((ft_render_measure_lft_text_width(g_app_loading_text_by_language + g_settings_race.language * 30, g_app_system_font_handles[1]) + 20) * scale) *
+    offset = (int32_t)((double)((ft_render_measure_lft_text_width(g_app_loading_text_by_language + g_settings_race.language * 30, g_app_system_font_handles[1]) + 20) * scale) *
         0.011899999999999999);
 
     ft_gfx_composite_indexed_rect_with_lookup(
@@ -330,43 +321,26 @@ enum FtRaceWorkBufferConstant {
 extern int sprintf(char *destination, const char *format, ...);
 #include <stdlib.h>
 
-extern int32_t ft_platform_create_named_memory_arena(const char *name);
-extern FtAddress32 ft_platform_allocate_named_memory_arena_block(
-    FtAddress32 arena,
-    uint32_t size);
-extern void ft_app_fatal_out_of_memory(void);
-extern void ft_diag_debug_log(const char *format, ...);
-extern FtAddress32 ft_file_load_file_into_tracked_allocation(const char *path);
 extern void ft_app_configure_default_320x200_render_target(void);
-extern void ft_app_draw_track_loading_screen(void);
-extern int32_t ft_render_reinitialize_graphics_backend(void);
-extern void ft_app_load_placement_data(void);
-extern void ft_app_load_mesh_data(void);
-extern void ft_app_load_texture_data(void);
-extern void ft_app_load_fonts(void);
-extern void ft_app_load_ui_picture_assets(void);
-extern void ft_app_load_selected_track_configuration(void);
-extern int ft_app_load_level_data_bundle(void);
 
 extern uint32_t g_game_arena_allocated_byte_count;
 extern int32_t g_graphics_width;
 extern int32_t g_graphics_height;
 extern int32_t g_graphics_color_depth;
 extern int32_t g_graphics_back_buffer_count;
-extern FtAddress32 g_race_color_lookup_table;
-extern FtAddress32 g_race_source_picture_buffer;
-extern FtAddress32 g_race_memory_arena;
-extern FtAddress32 g_sim_level_pos_entries;
-extern long g_race_is_mip_mapping_enabled;
+extern uint8_t *g_race_color_lookup_table;
+extern uint8_t *g_race_source_picture_buffer;
+extern int32_t g_race_memory_arena;
+extern int32_t g_race_is_mip_mapping_enabled;
 extern int32_t g_game_unread_graphics_error_flag;
 extern int32_t g_race_is_two_players;
-extern FtAddress32 g_race_color_blend_table;
+extern uint8_t *g_race_color_blend_table;
 extern char g_graphics_error_buffer_anchor[256];
-extern FtAddress32 g_race_small_work_buffer_a;
-extern FtAddress32 g_race_large_work_buffer;
-extern FtAddress32 g_race_small_work_buffer_b;
-extern FtAddress32 g_race_world_render_data;
-extern FtAddress32 g_render_active_color_lookup_table;
+extern uint8_t *g_race_small_work_buffer_a;
+extern uint8_t *g_race_large_work_buffer;
+extern uint8_t *g_race_small_work_buffer_b;
+extern uint8_t *g_race_world_render_data;
+extern uint8_t *g_render_active_color_lookup_table;
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
     g_game_arena_allocated_byte_count
@@ -403,33 +377,30 @@ extern FtAddress32 g_render_active_color_lookup_table;
 #define FT_LEVEL_SHD_ALIGNED_ALLOCATION g_level_shd_aligned_allocation
 
 extern char g_track_region_name[12];
-extern long g_race_end_fade_countdown;
-extern long g_race_view_height;
-extern long g_ghost_frame_cursor;
-extern long g_race_is_single_view;
-extern long g_race_view_height_scale;
-extern FtAddress32 g_race_track_segments;
+extern int32_t g_race_end_fade_countdown;
+extern int32_t g_race_view_height;
+extern int32_t g_ghost_frame_cursor;
+extern int32_t g_race_is_single_view;
+extern int32_t g_race_view_height_scale;
+extern FtSimTrackSegment *g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
-extern FtAddress32 g_race_car_body_transforms;
-extern long g_race_track_effect_emitter_count;
-extern long g_race_car_arrow_bounds[14];
-extern FtAddress32 g_race_car_wheel_transforms;
-extern long g_graphics_mode_selection;
+extern FtAnimatedObjectTransform *g_race_car_body_transforms;
+extern int32_t g_race_track_effect_emitter_count;
+extern int32_t g_race_car_arrow_bounds[14];
+extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
+extern int32_t g_graphics_mode_selection;
 extern char g_track_directory_prefix[64];
 #define FT_TRACK_REGION_NAME g_track_region_name
 #define FT_TRACK_DIRECTORY_PREFIX g_track_directory_prefix
 
-extern FtAddress32 ft_platform_allocate_from_memory_arena(
-    FtAddress32 arena,
-    uint32_t size);
 /* Origine : 0x00418B20 InitializeRaceSessionMemoryAndLoadLevel. */
 void ft_app_initialize_race_session_memory_and_load_level(void)
 {
-    FtAddress32 arena;
-    FtAddress32 allocation;
+    int32_t arena;
+    uint8_t *allocation;
 
     FT_ACTIVE_COLOR_LOOKUP_TABLE = FT_COLOR_LOOKUP_TABLE;
-    arena = (FtAddress32)ft_platform_create_named_memory_arena((const char *)0);
+    arena = ft_platform_create_named_memory_arena((const char *)0);
     FT_MAIN_MEMORY_ARENA = arena;
 
     FT_RACE_SMALL_WORK_BUFFER_A = ft_platform_allocate_from_memory_arena(
@@ -449,9 +420,9 @@ void ft_app_initialize_race_session_memory_and_load_level(void)
     allocation = ft_platform_allocate_from_memory_arena(
         arena,
         FT_RACE_PARTICIPANT_STORAGE_SIZE);
-    g_race_participant_base = allocation;
+    g_race_participant_base = (FtSimRaceParticipant *)allocation;
     FT_ARENA_ALLOCATED_BYTE_COUNT += FT_RACE_PARTICIPANT_STORAGE_SIZE;
-    if (allocation == 0u) {
+    if (allocation == 0) {
         ft_app_fatal_out_of_memory();
     }
 
@@ -462,16 +433,8 @@ void ft_app_initialize_race_session_memory_and_load_level(void)
 
 #include "base_types.h"
 
-void ft_sim_split_placement_kind_components(void);
-void ft_track_build_track_surface_geometry(void);
-void ft_app_update_loading_progress(int32_t progress);
-FtAddress32 ft_sim_initialize_renderer_byte_lookup(void);
-void ft_sim_initialize_race_cars_and_wheels(void);
-void ft_sim_initialize_car_cameras(void);
-void ft_app_initialize_game_audio_assets(void);
-void ft_sim_create_world_objects(void);
 
-extern FtAddress32 g_car_state_base;
+extern FtSimCar *g_car_state_base;
 
 
 /* Origine : 0x00418BD0 InitializeWorldAssetsWithProgress. */
@@ -501,11 +464,11 @@ void ft_app_initialize_world_assets_with_progress(void)
 /* Origine : 0x00527F30 g_FtObservedAbsoluteData_00527F30. */
 /** Volume de la musique du CD : réglage is_cd_music_enabled multiplié par 10, écrit au départ
  *  de la course et lu par aucun code. */
-long g_race_cd_music_volume;
+int32_t g_race_cd_music_volume;
 
-extern FtAddress32 g_car_motion_base;
+extern FtSimCarBody *g_car_motion_base;
 
-extern FtAddress32 g_car_world_object_base;
+extern FtAnimatedObjectTransform *g_car_world_object_base;
 
 
 
@@ -525,50 +488,33 @@ enum FtRaceLoadingConstant {
 extern int sprintf(char *destination, const char *format, ...);
 
 extern void ft_sim_build_cyclic_animation_translation_deltas(void);
-extern void ft_track_load_opponent_track_data(void);
-extern void ft_sim_initialize_dynamic_world_object_pool(void);
-extern void ft_sim_initialize_race_renderer_resources(void);
-extern void ft_app_initialize_race_session_state(void);
-extern void ft_app_rebuild_special_level_mesh_records(void);
-extern void ft_app_load_ghost_car_recording(void);
-extern void ft_track_load_srf_level_data(const char *path, FtAddress32 pool);
-extern long ft_gfx_configure_race_graphics_mode(void);
-extern FtAddress32 ft_platform_allocate_from_memory_arena(FtAddress32 arena, uint32_t size);
-extern void ft_app_fatal_out_of_memory(void);
-extern long ft_audio_update_cd_audio_status(void);
-extern long ft_audio_read_cd_audio_disc_track_information(void);
-extern long ft_audio_play_cd_audio_track(long track_number);
-extern double ft_app_compute_frame_delta(void);
-extern void ft_app_reset_race_timing_state(void);
 
 extern uint32_t g_game_arena_allocated_byte_count;
 extern int g_app_pending_multiplayer_event_code;
 extern int g_app_pending_multiplayer_participant_index;
 extern double g_race_start_countdown_time;
-extern FtAddress32 g_app_timed_message_slots_address;
+extern uint8_t *g_app_timed_message_slots_address;
 extern char g_track_region_name[12];
-extern long g_race_end_fade_countdown;
-extern long g_race_view_height;
-extern long g_ghost_frame_cursor;
-extern long g_race_is_single_view;
-extern long g_race_view_height_scale;
-extern FtAddress32 g_race_track_segments;
+extern int32_t g_race_end_fade_countdown;
+extern int32_t g_race_view_height;
+extern int32_t g_ghost_frame_cursor;
+extern int32_t g_race_is_single_view;
+extern int32_t g_race_view_height_scale;
+extern FtSimTrackSegment *g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
-extern FtAddress32 g_race_car_body_transforms;
-extern long g_race_track_effect_emitter_count;
-extern long g_race_car_arrow_bounds[14];
-extern FtAddress32 g_race_car_wheel_transforms;
-extern FtAddress32 g_race_memory_arena;
+extern FtAnimatedObjectTransform *g_race_car_body_transforms;
+extern int32_t g_race_track_effect_emitter_count;
+extern int32_t g_race_car_arrow_bounds[14];
+extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
+extern int32_t g_race_memory_arena;
 extern unsigned char g_sim_saved_car_command_sets[176];
 extern int g_app_host_quit_notification_age;
 extern char g_track_directory_prefix[64];
 extern int g_app_host_restart_notification_age;
 extern int g_net_session_player_ready_flags[237];
-extern FtAddress32 g_world_spatial_object_pool;
 
 #define FT_ARENA_ALLOCATED_BYTES g_game_arena_allocated_byte_count
 #define FT_LEVEL_SURFACE_FORMAT "LEVELS\\%s%s.SRF"
-#define FT_CD_AUDIO_MEDIA_PRESENT g_audio_cd_state.is_media_present
 #define FT_VOLATILE_CD_AUDIO_MEDIA_PRESENT \
     g_audio_cd_state.is_media_present
 #define FT_PENDING_MULTIPLAYER_EVENT_CODE g_app_pending_multiplayer_event_code
@@ -576,15 +522,12 @@ extern FtAddress32 g_world_spatial_object_pool;
     g_app_pending_multiplayer_participant_index
 #define FT_RACE_CONTROL_TIME g_race_start_countdown_time
 #define FT_SELECTED_CD_TRACK_NUMBER g_race_cd_track_number
-#define FT_RACE_MODE_STATE g_race_network_mode
 #define FT_VOLATILE_RACE_MODE_STATE \
     (*(int *)&g_race_network_mode)
 #define FT_SESSION_STAGE g_race_session_stage
 #define FT_VOLATILE_SESSION_STAGE \
     (*(int *)(int *)&g_race_session_stage)
 #define FT_TIMED_MESSAGE_SLOTS_ADDRESS g_app_timed_message_slots_address
-#define FT_VOLATILE_TIMED_MESSAGE_SLOTS_ADDRESS \
-    (*(FtAddress32 *)&g_app_timed_message_slots_address)
 #define FT_TRACK_REGION_NAME g_track_region_name
 #define FT_MAIN_MEMORY_ARENA g_race_memory_arena
 #define FT_RACE_PARTICIPANT_RECORDS g_sim_saved_car_command_sets
@@ -613,7 +556,7 @@ void ft_app_load_level_surface(void)
     int race_mode;
     int session_stage;
     int cd_audio_media_present;
-    FtAddress32 timed_message_slots;
+    uint8_t *timed_message_slots;
 
     ft_sim_build_cyclic_animation_translation_deltas();
     ft_track_load_opponent_track_data();
@@ -649,7 +592,7 @@ void ft_app_load_level_surface(void)
     ft_app_update_loading_progress(100);
     ft_gfx_configure_race_graphics_mode();
 
-    timed_message_slots = ft_platform_allocate_from_memory_arena(
+    timed_message_slots = (uint8_t *)ft_platform_allocate_from_memory_arena(
         FT_MAIN_MEMORY_ARENA,
         FT_TIMED_MESSAGE_SLOT_COUNT * FT_TIMED_MESSAGE_SLOT_BYTES);
     FT_TIMED_MESSAGE_SLOTS_ADDRESS = timed_message_slots;
@@ -701,7 +644,7 @@ void ft_app_load_level_surface(void)
 #define FT_TRACK_REGION_VALUE_80 g_graphics_mode_selection
 /* The configuration sources advance by four bytes independently of the record. */
 #define FT_CONFIG_WORD(symbol, offset) \
-    (*(long *)(void *)((unsigned char *)(symbol) + (offset)))
+    (*(int32_t *)(void *)((unsigned char *)(symbol) + (offset)))
 
 /* Origine : 0x00418DC0 LoadLevelDataBundle. */
 /*
@@ -712,13 +655,13 @@ void ft_app_load_level_surface(void)
  * Returns zero when graphics initialization fails; callers ignore the result.
  * The original success path has no defined result assignment.
  */
-int ft_app_load_level_data_bundle(void)
+void ft_app_load_level_data_bundle(void)
 {
     /* Original PIC buffer starts 60 bytes above the common path buffer. */
     char picture_path[52];
     char path[60];
     FtFsFile *file_handle;
-    unsigned long file_size;
+    uint32_t file_size;
 
     sprintf(
         path,
@@ -760,8 +703,7 @@ int ft_app_load_level_data_bundle(void)
     if (FT_RENDERER_STATE == 0) {
         ft_app_fatal_out_of_memory();
     }
-    FT_RENDERER_STATE =
-        (FT_RENDERER_STATE + FT_PANORAMA_ALIGNMENT_BYTES - 1) & 0xffff0000u;
+    FT_RENDERER_STATE = ft_align_address(FT_RENDERER_STATE, FT_PANORAMA_ALIGNMENT_BYTES);
     ft_fs_read(file_handle, (void *)FT_RENDERER_STATE, file_size);
     ft_fs_close(file_handle);
 
@@ -784,7 +726,7 @@ int ft_app_load_level_data_bundle(void)
     if (ft_render_reinitialize_graphics_backend() == 0) {
         sprintf(FT_GRAPHICS_ERROR_BUFFER, FT_CANNOT_USE_GRAPHICS_MODE_MESSAGE);
         FT_INITIALIZATION_STATUS = 1;
-        return 0;
+        return;
     }
 
     ft_app_draw_track_loading_screen();
@@ -810,8 +752,7 @@ int ft_app_load_level_data_bundle(void)
         ft_app_fatal_out_of_memory();
     }
     FT_LEVEL_SHD_ALIGNED_ALLOCATION =
-        (FT_LEVEL_SHD_ALIGNED_ALLOCATION + FT_PANORAMA_ALIGNMENT_BYTES - 1) &
-        0xffff0000u;
+        ft_align_address(FT_LEVEL_SHD_ALIGNED_ALLOCATION, FT_PANORAMA_ALIGNMENT_BYTES);
     ft_fs_read(file_handle, (void *)FT_LEVEL_SHD_ALIGNED_ALLOCATION, file_size);
     ft_fs_close(file_handle);
     FT_RENDER_DATA = FT_LEVEL_SHD_ALIGNED_ALLOCATION;
@@ -836,8 +777,7 @@ int ft_app_load_level_data_bundle(void)
     if (FT_LEVEL_SHADOW_DATA == 0) {
         ft_app_fatal_out_of_memory();
     }
-    FT_LEVEL_SHADOW_DATA =
-        (FT_LEVEL_SHADOW_DATA + FT_SHADOW_ALIGNMENT_BYTES - 1) & 0xffffff00u;
+    FT_LEVEL_SHADOW_DATA = ft_align_address(FT_LEVEL_SHADOW_DATA, FT_SHADOW_ALIGNMENT_BYTES);
     ft_fs_read(file_handle, (void *)FT_LEVEL_SHADOW_DATA, file_size);
     ft_fs_close(file_handle);
 
@@ -887,18 +827,18 @@ void ft_app_load_selected_track_configuration(void)
 {
     int non_computer_count;
     FtFsFile *file;
-    long file_size;
-    long value;
-    long other_value;
-    long third_value;
-    long mode;
+    int32_t file_size;
+    int32_t value;
+    int32_t other_value;
+    int32_t third_value;
+    int32_t mode;
     unsigned char *display_code;
-    long source_offset;
+    int32_t source_offset;
     unsigned char *name;
-    long record_offset;
+    int32_t record_offset;
     int participant;
     int remaining_participants;
-    long *control_type;
+    int32_t *control_type;
 
     file = ft_fs_open_read(g_app_settings_file_name);
     if (file == NULL) {
@@ -915,7 +855,7 @@ void ft_app_load_selected_track_configuration(void)
         _exit(1);
     }
 
-    switch ((unsigned long)g_settings_race.game_mode) {
+    switch ((uint32_t)g_settings_race.game_mode) {
     case 0: g_race_game_mode = 0; break;
     case 1: g_race_game_mode = 1; break;
     case 2: g_race_game_mode = 2; break;
@@ -980,7 +920,7 @@ void ft_app_load_selected_track_configuration(void)
         }
     } else if (g_settings_race.cd_track == -1) {
         g_race_cd_track_number =
-            (long)(ft_math_draw_random_unit() * g_audio_cd_state.track_count +
+            (int32_t)(ft_math_draw_random_unit() * g_audio_cd_state.track_count +
                    1.0);
     } else {
         g_race_cd_track_number =
@@ -1011,22 +951,22 @@ void ft_app_load_selected_track_configuration(void)
         name = (unsigned char *)g_settings_race.participant_names[0];
         record_offset = 0;
         do {
-            value = FT_CONFIG_WORD(((long *)&g_settings_race.participant_cars[0]), source_offset);
+            value = FT_CONFIG_WORD(((int32_t *)&g_settings_race.participant_cars[0]), source_offset);
             FT_PARTICIPANT(record_offset)->vehicle_id = value;
             other_value = FT_CONFIG_WORD(
-                ((long *)&g_settings_race.participant_gearboxes[0]),
+                ((int32_t *)&g_settings_race.participant_gearboxes[0]),
                 source_offset);
             FT_PARTICIPANT(record_offset)->gearbox = other_value;
             value = FT_CONFIG_WORD(
-                ((long *)&g_settings_race.participant_controls[0]),
+                ((int32_t *)&g_settings_race.participant_controls[0]),
                 source_offset);
             FT_PARTICIPANT(record_offset)->control_type = value;
             FT_PARTICIPANT(record_offset)->direction_change_threshold = 30;
             FT_PARTICIPANT(record_offset)->auto_accelerate = 0;
             value = FT_CONFIG_WORD(
-                ((long *)&g_settings_race.participant_order[0]),
+                ((int32_t *)&g_settings_race.participant_order[0]),
                 source_offset);
-            (*(long *)(void *)((unsigned char *)(((long *)&g_race_participant_start_order[0])) + (source_offset))) = value;
+            (*(int32_t *)(void *)((unsigned char *)(((int32_t *)&g_race_participant_start_order[0])) + (source_offset))) = value;
             sprintf(FT_PARTICIPANT(record_offset)->name,
                     "%s",
                     (char *)name);
@@ -1047,11 +987,11 @@ void ft_app_load_selected_track_configuration(void)
                 FT_PARTICIPANT(record_offset)->key_bindings[6] = display_code[6];
                 FT_PARTICIPANT(record_offset)->key_bindings[7] = display_code[7];
                 FT_PARTICIPANT(record_offset)->input_device =
-                    FT_CONFIG_WORD(((long *)&g_settings_race.player_controls[0]),
+                    FT_CONFIG_WORD(((int32_t *)&g_settings_race.player_controls[0]),
                                    source_offset);
                 FT_PARTICIPANT(record_offset)->auto_accelerate =
                     FT_CONFIG_WORD(
-                        ((long *)&g_settings_race.player_auto_accelerate[0]),
+                        ((int32_t *)&g_settings_race.player_auto_accelerate[0]),
                         source_offset);
             }
             source_offset += 4;
@@ -1065,12 +1005,12 @@ void ft_app_load_selected_track_configuration(void)
     non_computer_count = 0;
     remaining_participants = g_sim_active_car_count;
     if (remaining_participants > 0) {
-        control_type = (long *)(void *)((unsigned char *)g_race_participant_base + 4);
+        control_type = (int32_t *)(void *)((unsigned char *)g_race_participant_base + 4);
         do {
             if (*control_type != 1) {
                 ++non_computer_count;
             }
-            control_type = (long *)((unsigned char *)control_type + 76);
+            control_type = (int32_t *)((unsigned char *)control_type + 76);
             --remaining_participants;
         } while (remaining_participants != 0);
     }
@@ -1104,30 +1044,30 @@ void ft_app_configure_race_participant_vehicles(void)
      * can then load both loop counters before publishing either increment.
      * Five stack-displacement bytes still differ from the original. */
     struct FtVehicleAssignmentScan {
-        long participant_offset;
-        long player_count;
+        int32_t participant_offset;
+        int32_t player_count;
     } scan;
-    long participant_index;
+    int32_t participant_index;
     /* This declaration order preserves the original first-pass register use. */
-    long player_vehicle_ids[FT_PARTICIPANT_COUNT_LIMIT];
-    long *control_cursor;
-    long remaining;
-    long *destination;
-    long candidate_is_unused;
-    long initial_count;
-    long computer_index, replacement_index;
+    int32_t player_vehicle_ids[FT_PARTICIPANT_COUNT_LIMIT];
+    int32_t *control_cursor;
+    int32_t remaining;
+    int32_t *destination;
+    int32_t candidate_is_unused;
+    int32_t initial_count;
+    int32_t computer_index, replacement_index;
     /* This order retains EDI for the flag and EBP for the search cursor. */
-    long *search_cursor;
-    long candidate_vehicle;
-    long search_index;
-    long car_offset, zero;
+    int32_t *search_cursor;
+    int32_t candidate_vehicle;
+    int32_t search_index;
+    int32_t car_offset, zero;
     const int32_t *assignment_cursor;
     FtRaceParticipant *participant;
 
     scan.player_count = 0;
     initial_count = FT_ACTIVE_CAR_COUNT;
     if (initial_count > 0) {
-        control_cursor = (long *)(void *)FT_PARTICIPANTS+1;
+        control_cursor = (int32_t *)(void *)FT_PARTICIPANTS+1;
         destination = player_vehicle_ids;
         remaining = initial_count;
         do {

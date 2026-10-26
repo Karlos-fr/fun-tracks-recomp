@@ -2,13 +2,13 @@
 #include "application/directplay.h"
 
 /* Origine : 0x0050F8D8 g_FtEnumeratedDirectPlayPlayerIds. */
-unsigned long g_app_enumerated_direct_play_player_ids[23];
+uint32_t g_app_enumerated_direct_play_player_ids[23];
 
 /* Origine : 0x0050F988 g_FtEnumeratedDirectPlayPlayerActive. */
-long g_app_enumerated_direct_play_player_active[23];
+int32_t g_app_enumerated_direct_play_player_active[23];
 
 /* Origine : 0x0050F9F0 g_FtEnumeratedDirectPlayPlayerNames. */
 unsigned char g_app_enumerated_direct_play_player_names[23 * 100];
 
 /* Origine : 0x00510BEC g_FtEnumeratedDirectPlayPlayerCount. */
-long g_app_enumerated_direct_play_player_count;
+int32_t g_app_enumerated_direct_play_player_count;

@@ -9,6 +9,8 @@
 
 #include <stdlib.h>
 #include "renderer/configure_current_display_mode.h"
+#include "renderer/graphics_dispatch.h"
+#include "audio/sound_runtime.h"
 #include "renderer/update_frontend_sequence_frame.h"
 #include <string.h>
 
@@ -24,11 +26,11 @@
 #define FT_DISPLAY_MODE_INDEX g_gfx_display_mode_index
 #define FT_SOFTWARE_FRAMEBUFFER g_gfx_software_framebuffer
 #define FT_GRAPHICS_SURFACE_STATE_ADDRESS \
-    ((FtAddress32)(unsigned long)g_graphics_surface_records.back_buffers)
+    (g_graphics_surface_records.back_buffers)
 #define FT_SOUND_WARNING_ACKNOWLEDGED g_sound_card_warning_acknowledged
 #define FT_MINI_FONT_ALIGNMENT \
-    (*(long *)((unsigned char *)&(*(unsigned long *)((unsigned char *)g_render_lft_font_slots + 0x4)) + \
-        (unsigned long)g_app_system_font_handles[6] * FT_LFT_FONT_SLOT_STRIDE))
+    (*(int32_t *)((unsigned char *)&(*(uint32_t *)((unsigned char *)g_render_lft_font_slots + 0x4)) + \
+        (uint32_t)g_app_system_font_handles[6] * FT_LFT_FONT_SLOT_STRIDE))
 #define FT_SOUND_QUEUE_ENABLED g_gfx_is_sound_queue_enabled
 #define FT_NON_POSITIONAL_SOUND_REQUEST g_gfx_non_positional_sound_request
 
@@ -48,8 +50,8 @@ double g_gfx_previous_scaled_application_clock;
 /* Origine : 0x00403AE0 ConfigureCurrentDisplayMode. */
 void ft_gfx_configure_current_display_mode(void)
 {
-    unsigned long mode_index;
-    long skip_prepass;
+    uint32_t mode_index;
+    int32_t skip_prepass;
     FtDisplayMenuRenderStatePartial *render_state;
 
     skip_prepass = FT_SKIP_DISPLAY_MODE_PREPASS;
@@ -68,11 +70,11 @@ void ft_gfx_configure_current_display_mode(void)
     (void)ft_render_reinitialize_graphics_backend();
 
     mode_index = FT_DISPLAY_MODE_INDEX;
-    render_state = (FtDisplayMenuRenderStatePartial *)(unsigned long)
+    render_state = (FtDisplayMenuRenderStatePartial *)
         FT_MAIN_RENDER_STATE_ADDRESS;
     render_state->viewport_center_x_9c =
-        ((long)FT_DISPLAY_DIMENSIONS[mode_index].width) / 2;
-    render_state = (FtDisplayMenuRenderStatePartial *)(unsigned long)
+        ((int32_t)FT_DISPLAY_DIMENSIONS[mode_index].width) / 2;
+    render_state = (FtDisplayMenuRenderStatePartial *)
         FT_MAIN_RENDER_STATE_ADDRESS;
     render_state->projection_scale_30 = 1.0;
     FT_SKIP_DISPLAY_MODE_PREPASS = 0;
@@ -82,8 +84,8 @@ void ft_gfx_configure_current_display_mode(void)
 void ft_gfx_initialize_menu_sound_and_warn_if_unavailable(void)
 {
     char warning_line[100];
-    long initialization_result;
-    long warning_acknowledged;
+    int32_t initialization_result;
+    int32_t warning_acknowledged;
 
     g_menu_sound_system_config.output_lead_frame_count = 5;
     g_menu_sound_system_config.unread_setting = 100;
@@ -94,7 +96,7 @@ void ft_gfx_initialize_menu_sound_and_warn_if_unavailable(void)
         warning_acknowledged = FT_SOUND_WARNING_ACKNOWLEDGED;
         if (warning_acknowledged == 0) {
             memset(
-                (void *)(unsigned long)g_gfx_software_framebuffer,
+                (void *)g_gfx_software_framebuffer,
                 0,
                 FT_MENU_FRAMEBUFFER_BYTE_COUNT);
 
@@ -135,11 +137,11 @@ void ft_gfx_initialize_menu_sound_and_warn_if_unavailable(void)
 }
 
 /* Origine : 0x00403D10 StartNonPositionalSound. */
-long ft_gfx_start_non_positional_sound(
-    unsigned long block_index,
-    unsigned long resource_index,
-    unsigned long volume,
-    unsigned long playback_rate_hz)
+int32_t ft_gfx_start_non_positional_sound(
+    uint32_t block_index,
+    uint32_t resource_index,
+    uint32_t volume,
+    uint32_t playback_rate_hz)
 {
     if (FT_SOUND_QUEUE_ENABLED == 0) {
         return -1;
@@ -158,11 +160,11 @@ long ft_gfx_start_non_positional_sound(
 }
 
 /* Origine : 0x00403D70 PresentSoftwareFramebuffer. */
-long ft_gfx_present_software_framebuffer(void)
+int32_t ft_gfx_present_software_framebuffer(void)
 {
-    unsigned long mode_index;
-    unsigned long width;
-    unsigned long height;
+    uint32_t mode_index;
+    uint32_t width;
+    uint32_t height;
 
     (void)ft_gfx_process_sound_queue_if_enabled();
     mode_index = FT_DISPLAY_MODE_INDEX;
@@ -205,9 +207,9 @@ double ft_gfx_update_and_read_clamped_application_time_delta(void)
 }
 
 /* Origine : 0x00403E40 ProcessSoundQueueIfFlag4BE874Set. */
-long ft_gfx_process_sound_queue_if_enabled(void)
+int32_t ft_gfx_process_sound_queue_if_enabled(void)
 {
-    long enabled;
+    int32_t enabled;
 
     enabled = FT_SOUND_QUEUE_ENABLED;
     if (enabled != 0) {

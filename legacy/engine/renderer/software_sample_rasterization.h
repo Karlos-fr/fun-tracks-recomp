@@ -2,23 +2,11 @@
 #define FUNTRACKS_SOFTWARE_SAMPLE_RASTERIZATION_H
 
 #include "base_types.h"
+#include <stdlib.h>
+#include "renderer/renderer.h"
+#include "renderer/resource_memory.h"
 
-typedef struct FtRasterSampleTriangle {
-    uint32_t reserved_00;
-    int32_t x0_04;
-    int32_t y0_08;
-    int32_t x1_0c;
-    int32_t y1_10;
-    int32_t x2_14;
-    int32_t y2_18;
-    int32_t sample0_a_1c;
-    int32_t sample0_b_20;
-    int32_t sample1_a_24;
-    int32_t sample1_b_28;
-    int32_t sample2_a_2c;
-    int32_t sample2_b_30;
-    FtAddress32 source_34;
-} FtRasterSampleTriangle;
+/* FtRasterSampleTriangle : renderer/renderer.h. */
 
 /** Une ligne d'une arête : valeurs d'échantillonnage et abscisse à cette ligne (12 octets). */
 typedef struct FtRasterSampleEdgeEntry {
@@ -35,67 +23,24 @@ typedef struct FtRasterSampleEdgeBuffer {
 } FtRasterSampleEdgeBuffer;
 
 /* Ligne row d'un tampon d'arête. */
-static __inline FtRasterSampleEdgeEntry *ft_raster_edge_entry(FtAddress32 buffer, long row)
+static __inline FtRasterSampleEdgeEntry *ft_raster_edge_entry(uint8_t *buffer, int32_t row)
 {
-    return ((FtRasterSampleEdgeBuffer *)(uintptr_t)buffer)->rows + row;
+    return ((FtRasterSampleEdgeBuffer *)buffer)->rows + row;
 }
 
-// EAX=first_delta, EBX=second_delta, ECX=source; EBX is preserved by the
-// wrapper, the caller cleans the three stack arguments, and there is no return
-// value.
-void ft_render_configure_software_rasterizer_sampling(
-    int32_t first_delta,
-    int32_t second_delta,
-    FtAddress32 source);
-
-/*
- * ABI bridge contract:
- *   EDI = destination, ESI = pixel_count, ECX = sampling_accumulator,
- *   EBX = source_coordinate, EAX = blend_edge_state. The caller cleans the
- *   stack; EBX, ESI, and EDI are preserved. The register kernel has no
- *   separate C return value.
- */
-void ft_render_draw_software_rasterizer_blended_sample_span(
-    FtAddress32 destination,
-    int32_t pixel_count,
-    uint32_t sampling_accumulator,
-    uint32_t source_coordinate,
-    FtAddress32 blend_edge_state);
-
-/*
- * ABI bridge contract:
- *   EDI = destination, ESI = pixel_count, ECX = sampling_accumulator,
- *   EBX = source_coordinate. The caller cleans the stack; EBX, ESI, and EDI
- *   are preserved. The register kernel has no separate C return value.
- */
-void ft_render_draw_software_rasterizer_sample_span(
-    FtAddress32 destination,
-    int32_t pixel_count,
-    uint32_t sampling_accumulator,
-    uint32_t source_coordinate);
-
 void ft_render_initialize_sample_edge_buffers(void);
-void ft_render_rasterize_software_sample_triangle(
-    const FtRasterSampleTriangle *triangle);
-void ft_render_rasterize_clipped_software_sample_triangle(
-    const FtRasterSampleTriangle *triangle);
-int32_t ft_render_compute_raster_sample_edge_slope_q8(
-    int32_t x0,
-    int32_t y0,
-    int32_t x1,
-    int32_t y1);
 void ft_raster_configure_sampling_kernel(void);
 
 /* Register-ABI kernels: EDI destination, ESI pixel count, ECX accumulator,
  * EBX source coordinate (and EAX blend edge state for the blended span). */
 extern void ft_raster_draw_blended_sample_span_kernel(
-    FtAddress32 destination,
+    uint8_t *destination,
     int32_t pixel_count,
     uint32_t sampling_accumulator,
     uint32_t source_coordinate,
-    FtAddress32 blend_edge_state);
+    const FtRasterSampleEdgeEntry *blend_edge_state);
 extern void ft_raster_draw_sample_span_kernel(
-    FtAddress32 destination,
+    uint8_t *destination,
     int32_t pixel_count,
     uint32_t sampling_accumulator,
     uint32_t source_coordinate);
@@ -113,13 +58,12 @@ extern void ft_raster_walk_blend_edge_kernel(void);
 extern void ft_raster_walk_clipped_sampled_edge_kernel(void);
 extern void ft_raster_walk_clipped_blend_edge_kernel(void);
 
-extern FtAddress32 malloc(uint32_t size);
 
 extern int32_t g_render_sample_cleared_word;
 extern int32_t g_render_sample_edges_allocated;
-extern FtAddress32 g_render_sample_upper_edge;
-extern FtAddress32 g_render_sample_long_edge;
-extern FtAddress32 g_render_sample_lower_edge;
+extern uint8_t *g_render_sample_upper_edge;
+extern uint8_t *g_render_sample_long_edge;
+extern uint8_t *g_render_sample_lower_edge;
 
 extern int32_t g_raster_sample_vertex0_x;
 extern int32_t g_raster_sample_vertex0_y;
@@ -140,8 +84,8 @@ extern int32_t g_raster_sample_delta_b;
 extern int32_t g_render_raster_sample_edge_x0[8];
 extern unsigned char g_render_sample_edge_state[36];
 
-extern FtAddress32 g_render_raster_sample_triangle_source;
-extern FtAddress32 g_render_raster_sample_framebuffer_cursor;
+extern uint8_t *g_render_raster_sample_triangle_source;
+extern uint8_t *g_render_raster_sample_framebuffer_cursor;
 extern int32_t g_render_raster_sample_minimum_x;
 extern int32_t g_render_raster_sample_maximum_x;
 extern uint32_t g_render_mirror_viewport_top_fixed8;
@@ -150,13 +94,11 @@ extern uint32_t g_render_mirror_viewport_left_fixed8;
 extern uint32_t g_render_mirror_viewport_right_fixed8;
 extern int32_t g_render_mirror_viewport_left;
 extern uint32_t g_render_mirror_pitch;
-extern FtAddress32 g_render_mirror_buffer;
+extern uint8_t *g_render_mirror_buffer;
 
-extern FtAddress32 ft_render_allocate_memory_if_nonzero(uint32_t size);
-extern void ft_render_free_memory_if_nonzero(FtAddress32 allocation);
 
 extern unsigned char g_render_sample_span_carry;
-extern unsigned long g_render_sample_span_step;
-extern FtAddress32 g_render_sample_span_source;
+extern uint32_t g_render_sample_span_step;
+extern uint8_t *g_render_sample_span_source;
 
 #endif

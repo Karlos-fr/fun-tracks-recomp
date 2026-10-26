@@ -1,6 +1,7 @@
 /* Audit 2026-10-17: reconstructed bodies 0x0043E830-0x0043EAD0 inclusive; 1 physical run(s).
  * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
 #include "audio/positional_sound.h"
+#include "audio/sound_runtime.h"
 
 /* Origine : 0x0043E830 StartPositionalSound. */
 /* Apply attenuation from the route reference or observed car, optionally using
@@ -8,17 +9,17 @@
  * Parameters: three resource keys, request fields, signed level, float X/Z.
  * Returns: ft_audio_start_sound_voice's handle. is_kept_when_finished of the shared request is left as is.
  */
-long ft_sound_start_positional_sound(
-    long bank_index, long block_index, long resource_index,
-    long loop_count, long level, long playback_rate_hz, long priority_bias,
+int32_t ft_sound_start_positional_sound(
+    int32_t bank_index, int32_t block_index, int32_t resource_index,
+    int32_t loop_count, int32_t level, int32_t playback_rate_hz, int32_t priority_bias,
     float position_x, float position_z)
 {
     double delta_x;
     double delta_z;
     double attenuation;
     FtSimCar *car;
-    long reference_index;
-    long observed_index;
+    int32_t reference_index;
+    int32_t observed_index;
 
     if (g_dynamic_world_object_distance_gate_value >= 120.0 &&
         ((g_race_is_two_players == 0 && FT_CARS[0].has_finished == 1) ||
@@ -73,7 +74,7 @@ long ft_sound_start_positional_sound(
     FT_SOUND_REQUEST.block_index = block_index;
     FT_SOUND_REQUEST.resource_index = resource_index;
     FT_SOUND_REQUEST.loop_count = loop_count;
-    FT_SOUND_REQUEST.volume = (long)attenuation;
+    FT_SOUND_REQUEST.volume = (int32_t)attenuation;
     FT_SOUND_REQUEST.playback_rate_hz = playback_rate_hz;
     FT_SOUND_REQUEST.priority_bias = priority_bias;
     return ft_audio_start_sound_voice(&FT_SOUND_REQUEST);

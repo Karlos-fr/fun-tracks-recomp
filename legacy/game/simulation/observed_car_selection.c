@@ -5,4 +5,4 @@
 extern int32_t g_app_observed_car_index;
 
 /* Defined by game_lifecycle_graphics.c (0x00494988). */
-extern long g_app_observed_car_switch_delay;
+extern int32_t g_app_observed_car_switch_delay;

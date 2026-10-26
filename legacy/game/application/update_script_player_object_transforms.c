@@ -56,7 +56,7 @@ double g_app_drive_response_divisors[11] = {
 /* Origine : 0x004924C0 g_FtDriveResponseModeOneDivisor. */
 double g_app_drive_response_mode_one_divisor = 90.0;
 /* Origine : 0x004924C8 g_FtDriveResponseStepCounts. */
-long g_app_drive_response_step_counts[11] = {
+int32_t g_app_drive_response_step_counts[11] = {
     14, 6, 16, 11, 9, 7, 10, 8, 9, 5, 5
 };
 /* Origine : 0x004924F8 g_FtObservedInitializedBlock_004924F8. */
@@ -109,13 +109,6 @@ double g_sim_player_difficulty_power[4] = { 1.0, 1.15, 1.3, 1.3 };
 double g_sim_computer_difficulty_power[4] = { 1.0, 1.15, 1.3, 1.3 };
 /* Origine : 0x00492A18 g_FtObservedInitializedBlock_004929F8. */
 int32_t g_race_points_by_place[6] = { 10, 7, 5, 3, 2, 1 };
-/* Origine : 0x00492A30 g_FtObservedInitializedBlock_004929F8. */
-int32_t g_race_unused_score_table[4][7] = {
-    { 3, 7, 12, 18, 25, 0, 0 },
-    { 5, 11, 18, 26, 35, 43, 0 },
-    { 7, 16, 24, 32, 41, 50, 59 },
-    { 10, 20, 30, 40, 50, 60, 70 }
-};
 /* Origine : 0x00492AA0 g_FtObservedInitializedBlock_004929F8. */
 int32_t g_app_car_outline_edges[16] = {
         0, 1, 1, 2, 2, 3, 3, 0, 0, 1, 1, 2,
@@ -138,14 +131,14 @@ double g_app_car_pair_contact_x[8];
  *   first_record, second_record: mouvement des deux voitures, modifié sur place.
  * Returns: 1 when at least one valid contact span was applied; otherwise 0.
  */
-long ft_app_resolve_car_pair_contact(
+int32_t ft_app_resolve_car_pair_contact(
     FtCarContactBody *first_record,
     FtCarContactBody *second_record)
 {
     const FtSimPlanarPoint *first_points;
     double current_relative_x;
-    const long *outer_indices;
-    const long *inner_indices;
+    const int32_t *outer_indices;
+    const int32_t *inner_indices;
     double dx;
     double dz;
     double first_x0;
@@ -162,7 +155,7 @@ long ft_app_resolve_car_pair_contact(
     double second_z0;
     double end_relative_z;
     double current_relative_z;
-    long outer;
+    int32_t outer;
     int inner;
     const FtSimPlanarPoint *second_points;
     double end_relative_x;
@@ -171,17 +164,17 @@ long ft_app_resolve_car_pair_contact(
     double contact_z;
     double average_x;
     double contact_x;
-    long contact_offset;
+    int32_t contact_offset;
     double average_z;
-    long second_gate;
+    int32_t second_gate;
     double contact_angle;
     double denominator;
     double distance;
     int first_gate;
     double far_distance;
     double second_segment_x;
-    long contact_count;
-    long far_a;
+    int32_t contact_count;
+    int32_t far_a;
     int far_b;
 
     first_points = first_record->world_outline;
@@ -207,8 +200,8 @@ long ft_app_resolve_car_pair_contact(
     contact_count = 0;
     outer_indices = FT_CAR_OUTLINE_EDGES;
     do {
-        long outer_end;
-        long outer_start;
+        int32_t outer_end;
+        int32_t outer_start;
 
         outer_start = outer_indices[0];
         first_x0 = first_points[outer_start].x;
@@ -221,8 +214,8 @@ long ft_app_resolve_car_pair_contact(
         first_segment_z = first_z0 - first_z1;
         contact_offset = contact_count * 8;
         do {
-            long inner_end;
-            long inner_start;
+            int32_t inner_end;
+            int32_t inner_start;
 
             inner_start = inner_indices[0];
             inner_end = inner_indices[1];

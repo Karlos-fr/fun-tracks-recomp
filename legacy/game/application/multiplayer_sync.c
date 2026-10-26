@@ -22,7 +22,7 @@
 void ft_app_reset_session_selection_state(void *unused)
 {
     (void)unused;
-    memset(g_net_session_player_ready_flags, 0, 23 * sizeof(long));
+    memset(g_net_session_player_ready_flags, 0, 23 * sizeof(int32_t));
     g_net_session_poll_tick_count[0] = 0;
     g_net_session_ready_resend_tick_count[0] = 0;
     g_net_session_host_player_index = -1;
@@ -37,16 +37,16 @@ void ft_app_reset_session_selection_state(void *unused)
  * nom à l'hôte.
  * Retour : hôte, 1 si le nombre de joueurs actifs a changé ; invité, 0 ; sinon le rôle reçu.
  */
-long ft_app_exchange_direct_play_session(FtMenuNetworkSession *session, FtSettings *settings)
+int32_t ft_app_exchange_direct_play_session(FtMenuNetworkSession *session, FtSettings *settings)
 {
-    long role;
-    long player_index;
-    long received_player_index;
-    long active_flag_count;
-    long has_changed;
-    long receive_result;
-    long participant;
-    unsigned long message_size;
+    int32_t role;
+    int32_t player_index;
+    int32_t received_player_index;
+    int32_t active_flag_count;
+    int32_t has_changed;
+    int32_t receive_result;
+    int32_t participant;
+    uint32_t message_size;
     FtSessionSelectionPacket selection_packet;
     FtSessionRosterPacket roster_packet;
 
@@ -164,10 +164,10 @@ long ft_app_exchange_direct_play_session(FtMenuNetworkSession *session, FtSettin
  */
 void ft_app_process_multiplayer_sync_stage2(FtMenuNetworkSession *session, FtSettings *settings)
 {
-    unsigned long message_size;
-    long player_index;
-    long i;
-    long entry;
+    uint32_t message_size;
+    int32_t player_index;
+    int32_t i;
+    int32_t entry;
     FtSessionRosterPacket *roster;
 
     if (session->role == FT_NET_ROLE_HOST) {
@@ -219,10 +219,10 @@ void ft_app_process_multiplayer_sync_stage2(FtMenuNetworkSession *session, FtSet
 
 /* Lit tous les messages en attente d'un joueur dans un tampon d'étape et marque ce joueur prêt
  * à chaque message du type attendu. */
-static void collect_ready_messages(FtNetMessage *message, long player, long ready_type)
+static void collect_ready_messages(FtNetMessage *message, int32_t player, int32_t ready_type)
 {
-    long player_index;
-    unsigned long message_size;
+    int32_t player_index;
+    uint32_t message_size;
 
     player_index = player;
     message_size = FT_NET_MESSAGE_READ_SIZE;
@@ -237,10 +237,10 @@ static void collect_ready_messages(FtNetMessage *message, long player, long read
 }
 
 /* Nombre de joueurs DirectPlay marqués prêts. */
-static long count_ready_players(void)
+static int32_t count_ready_players(void)
 {
-    long player;
-    long ready_count;
+    int32_t player;
+    int32_t ready_count;
 
     ready_count = 0;
     for (player = 0; player < g_net_active_direct_play_player_count; ++player) {
@@ -253,11 +253,11 @@ static long count_ready_players(void)
 
 /* Invité : renvoie son message de type ready_type à l'hôte toutes les resend_ticks + 1 images,
  * et passe à next_stage quand l'hôte répond par go_type. */
-static void wait_for_host(FtMenuNetworkSession *session, FtNetMessage *message, long ready_type,
-    long resend_ticks, long go_type, long next_stage)
+static void wait_for_host(FtMenuNetworkSession *session, FtNetMessage *message, int32_t ready_type,
+    int32_t resend_ticks, int32_t go_type, int32_t next_stage)
 {
-    long player_index;
-    unsigned long message_size;
+    int32_t player_index;
+    uint32_t message_size;
 
     ++g_net_session_ready_resend_tick_count[0];
     if (g_net_session_ready_resend_tick_count[0] > resend_ticks) {
@@ -284,7 +284,7 @@ static void wait_for_host(FtMenuNetworkSession *session, FtNetMessage *message, 
  */
 void ft_app_process_multiplayer_sync_stage3(FtMenuNetworkSession *session)
 {
-    long player;
+    int32_t player;
 
     if (session->role == FT_NET_ROLE_HOST) {
         g_net_stage3_message.message_type = 0;
@@ -320,7 +320,7 @@ void ft_app_process_multiplayer_sync_stage3(FtMenuNetworkSession *session)
  */
 void ft_app_process_multiplayer_sync_stage4(FtMenuNetworkSession *session)
 {
-    long player;
+    int32_t player;
 
     if (session->role == FT_NET_ROLE_HOST) {
         g_net_stage4_message.message_type = 0;
@@ -416,12 +416,12 @@ static void apply_car_sync_turbo(FtSimCar *car, const FtNetCarSyncPacket *packet
  * frame_time_low et frame_time_high : les deux mots du temps de course (g_ghost_frame_time).
  */
 void ft_app_update_multiplayer_sync_state_machine(FtMenuNetworkSession *session, FtSimCar *cars,
-    FtSimCarBody *bodies, long frame_time_low, long frame_time_high)
+    FtSimCarBody *bodies, int32_t frame_time_low, int32_t frame_time_high)
 {
-    unsigned long message_size;
-    long player;
-    long player_index;
-    long entry_index;
+    uint32_t message_size;
+    int32_t player;
+    int32_t player_index;
+    int32_t entry_index;
     FtSimCar *car;
     const FtNetCarSyncPacket *packet;
 
@@ -446,8 +446,8 @@ void ft_app_update_multiplayer_sync_state_machine(FtMenuNetworkSession *session,
                          * le temps de course local, mot par mot. */
                         car->weather_values[2] = car->weather_values[1];
                         car->weather_values[4] = car->weather_values[3];
-                        ((long *)(void *)&car->weather_values[3])[1] = frame_time_high;
-                        ((long *)(void *)&car->weather_values[3])[0] = frame_time_low;
+                        ((int32_t *)(void *)&car->weather_values[3])[1] = frame_time_high;
+                        ((int32_t *)(void *)&car->weather_values[3])[0] = frame_time_low;
                         apply_car_sync_turbo(car, packet);
                     }
                 }
@@ -539,8 +539,8 @@ static void fill_car_sync_packet(FtNetCarSyncPacket *packet, short entry_index,
 void ft_app_broadcast_multiplayer_session_state(
     FtMenuNetworkSession *session, FtSimCar *cars, FtSimCarBody *bodies)
 {
-    long entry_index;
-    long player_index;
+    int32_t entry_index;
+    int32_t player_index;
 
     if (session->role == FT_NET_ROLE_HOST) {
         for (player_index = 0; player_index < g_net_active_direct_play_player_count;
@@ -571,7 +571,7 @@ void ft_app_broadcast_multiplayer_session_state(
 
 /* Origine : 0x0040E5D0 SwapZeroAndSelectedSessionEntryIndex. */
 /* Échange l'index 0 (la voiture locale) et le numéro de joueur attribué par l'hôte. */
-long ft_app_swap_zero_and_selected_session_entry_index(long entry_index)
+int32_t ft_app_swap_zero_and_selected_session_entry_index(int32_t entry_index)
 {
     if (entry_index == 0) {
         entry_index = g_net_session_assigned_player_number[0];

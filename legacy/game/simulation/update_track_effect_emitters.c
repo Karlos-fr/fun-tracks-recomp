@@ -15,15 +15,15 @@
  */
 void ft_sim_update_track_effect_emitters(void)
 {
-    long entry_offset;
+    int32_t entry_offset;
     /* This local order preserves the original final CMP operand order. */
-    long entry_index;
-    long object_index;
-    long object_offset;
-    long position_x;
-    long position_y;
-    long position_z;
-    long converted;
+    int32_t entry_index;
+    int32_t object_index;
+    int32_t object_offset;
+    int32_t position_x;
+    int32_t position_y;
+    int32_t position_z;
+    int32_t converted;
     FtSimTrackEffectEmitter *entry;
     FtEmitterTransform *animated_object;
 
@@ -43,105 +43,105 @@ void ft_sim_update_track_effect_emitters(void)
             if ((double)entry->frame_counter >
                     (double)ft_math_draw_random_unit() + 1.0) {
                 object_offset = object_index << 5;
-                position_x = (long)((double)ft_math_draw_random_unit() *
+                position_x = (int32_t)((double)ft_math_draw_random_unit() *
                     150.0 + (double)((FtEmitterTransform *)(void *)((unsigned char *)g_sim_level_object_transforms + object_offset))->x -
                     75.0);
                 animated_object = (FtEmitterTransform *)(void *)((unsigned char *)g_sim_level_object_transforms + object_offset);
                 position_y = animated_object->y;
-                position_z = (long)((double)ft_math_draw_random_unit() *
+                position_z = (int32_t)((double)ft_math_draw_random_unit() *
                     150.0 + (double)animated_object->z -
                     75.0);
 
-                g_sim_dynamic_effect_request[2] = position_y << 10;
-                g_sim_dynamic_effect_request[1] = position_x << 10;
-                g_sim_dynamic_effect_request[3] = position_z << 10;
-                g_sim_dynamic_effect_request[0] = 1;
-                g_sim_dynamic_effect_request[4] = 0;
-                g_sim_dynamic_effect_request[5] = (long)((double)((double)ft_math_draw_random_unit() *
+                g_sim_dynamic_effect_request.sprite.position_y = position_y << 10;
+                g_sim_dynamic_effect_request.sprite.position_x = position_x << 10;
+                g_sim_dynamic_effect_request.sprite.position_z = position_z << 10;
+                g_sim_dynamic_effect_request.sprite.type = 1;
+                g_sim_dynamic_effect_request.sprite.velocity_x = 0;
+                g_sim_dynamic_effect_request.sprite.velocity_y = (int32_t)((double)((double)ft_math_draw_random_unit() *
                     0.5 +
                     0.5) *
                     1024.0);
-                g_sim_dynamic_effect_request[6] = 0;
-                g_sim_dynamic_effect_request[7] = 0x400;
-                g_sim_dynamic_effect_request[8] = 0;
-                g_sim_dynamic_effect_request[9] = 4;
-                g_sim_dynamic_effect_request[10] = 0;
-                g_sim_dynamic_effect_request[11] = 0x10f;
-                g_sim_dynamic_effect_request[12] = (long)((double)((double)ft_math_draw_random_unit() *
+                g_sim_dynamic_effect_request.sprite.velocity_z = 0;
+                g_sim_dynamic_effect_request.sprite.horizontal_damping = 0x400;
+                g_sim_dynamic_effect_request.sprite.vertical_acceleration = 0;
+                g_sim_dynamic_effect_request.sprite.resource_index = 4;
+                g_sim_dynamic_effect_request.sprite.animation_position = 0;
+                g_sim_dynamic_effect_request.sprite.animation_step = 0x10f;
+                g_sim_dynamic_effect_request.sprite.size = (int32_t)((double)((double)ft_math_draw_random_unit() *
                     150.0 +
                     150.0) *
                     1024.0);
-                g_sim_dynamic_effect_request[13] = (long)((double)((double)ft_math_draw_random_unit() *
+                g_sim_dynamic_effect_request.sprite.size_step = (int32_t)((double)((double)ft_math_draw_random_unit() *
                     3.0 +
                     3.0) *
                     1024.0);
-                g_sim_dynamic_effect_request[14] = (long)&(*(const char *)&g_sim_car_surface_effect_frames);
-                g_sim_dynamic_effect_request[15] = 0;
-                g_sim_dynamic_effect_request[16] = 0;
-                g_sim_dynamic_effect_request[17] = 0;
-                g_sim_dynamic_effect_request[18] = 0;
-                g_sim_dynamic_effect_request[19] = 0;
-                g_sim_dynamic_effect_request[20] = 0;
-                g_sim_dynamic_effect_request[21] = 0;
-                g_sim_dynamic_effect_request[22] = 30;
-                ft_sim_insert_dynamic_world_object(g_sim_dynamic_effect_request);
+                g_sim_dynamic_effect_request.sprite.animation_frames = (const FtTransparentSpriteAnimationFrame *)(const void *)&(*(const char *)&g_sim_car_surface_effect_frames);
+                g_sim_dynamic_effect_request.sprite.vertex_x = 0;
+                g_sim_dynamic_effect_request.sprite.vertex_y = 0;
+                g_sim_dynamic_effect_request.sprite.vertex_z = 0;
+                g_sim_dynamic_effect_request.sprite.angle_x = 0;
+                g_sim_dynamic_effect_request.sprite.angle_y = 0;
+                g_sim_dynamic_effect_request.sprite.angle_z = 0;
+                g_sim_dynamic_effect_request.sprite.age = 0;
+                g_sim_dynamic_effect_request.sprite.lifetime = 30;
+                ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
                 entry->frame_counter = 0;
             }
 
-            converted = (long)((double)ft_math_draw_random_unit() *
+            converted = (int32_t)((double)ft_math_draw_random_unit() *
                 10.0);
             if (converted == 1) {
                 object_offset = object_index << 5;
-                position_x = (long)((double)ft_math_draw_random_unit() *
+                position_x = (int32_t)((double)ft_math_draw_random_unit() *
                     100.0 + (double)((FtEmitterTransform *)(void *)((unsigned char *)g_sim_level_object_transforms + object_offset))->x -
                     50.0);
-                position_y = (long)((double)ft_math_draw_random_unit() *
+                position_y = (int32_t)((double)ft_math_draw_random_unit() *
                     100.0 +
                     (double)(((FtEmitterTransform *)(void *)((unsigned char *)g_sim_level_object_transforms + object_offset))->y + 200));
-                position_z = (long)((double)ft_math_draw_random_unit() *
+                position_z = (int32_t)((double)ft_math_draw_random_unit() *
                     100.0 + (double)((FtEmitterTransform *)(void *)((unsigned char *)g_sim_level_object_transforms + object_offset))->z -
                     50.0);
 
-                g_sim_dynamic_effect_request[1] = position_x << 10;
-                g_sim_dynamic_effect_request[2] = position_y << 10;
-                g_sim_dynamic_effect_request[3] = position_z << 10;
-                g_sim_dynamic_effect_request[0] = 5;
-                g_sim_dynamic_effect_request[4] = (long)((double)((double)ft_math_draw_random_unit() *
+                g_sim_dynamic_effect_request.words[1] = position_x << 10;
+                g_sim_dynamic_effect_request.words[2] = position_y << 10;
+                g_sim_dynamic_effect_request.words[3] = position_z << 10;
+                g_sim_dynamic_effect_request.words[0] = 5;
+                g_sim_dynamic_effect_request.words[4] = (int32_t)((double)((double)ft_math_draw_random_unit() *
                     20.0 -
                     10.0) *
                     1024.0);
-                g_sim_dynamic_effect_request[5] = (long)((double)((double)ft_math_draw_random_unit() *
+                g_sim_dynamic_effect_request.words[5] = (int32_t)((double)((double)ft_math_draw_random_unit() *
                     5.0 +
                     5.0) *
                     1024.0);
-                g_sim_dynamic_effect_request[6] = (long)((double)((double)ft_math_draw_random_unit() *
+                g_sim_dynamic_effect_request.words[6] = (int32_t)((double)((double)ft_math_draw_random_unit() *
                     20.0 -
                     10.0) *
                     1024.0);
-                g_sim_dynamic_effect_request[7] = 0x400;
-                g_sim_dynamic_effect_request[8] = -460;
-                g_sim_dynamic_effect_request[9] = 0;
-                g_sim_dynamic_effect_request[10] = 0;
-                g_sim_dynamic_effect_request[11] = 0;
-                g_sim_dynamic_effect_request[12] = (long)((double)((double)ft_math_draw_random_unit() *
+                g_sim_dynamic_effect_request.words[7] = 0x400;
+                g_sim_dynamic_effect_request.words[8] = -460;
+                g_sim_dynamic_effect_request.words[9] = 0;
+                g_sim_dynamic_effect_request.words[10] = 0;
+                g_sim_dynamic_effect_request.words[11] = 0;
+                g_sim_dynamic_effect_request.words[12] = (int32_t)((double)((double)ft_math_draw_random_unit() *
                     100.0 -
                     50.0) *
                     1024.0);
-                g_sim_dynamic_effect_request[13] = (long)((double)((double)ft_math_draw_random_unit() *
+                g_sim_dynamic_effect_request.words[13] = (int32_t)((double)((double)ft_math_draw_random_unit() *
                     100.0 -
                     50.0) *
                     1024.0);
-                g_sim_dynamic_effect_request[14] = (long)((double)((double)ft_math_draw_random_unit() *
+                g_sim_dynamic_effect_request.words[14] = (int32_t)((double)((double)ft_math_draw_random_unit() *
                     100.0 -
                     50.0) *
                     1024.0);
-                g_sim_dynamic_effect_request[15] = (long)((double)ft_math_draw_random_unit() *
+                g_sim_dynamic_effect_request.words[15] = (int32_t)((double)ft_math_draw_random_unit() *
                     7.0 + 4.0);
-                g_sim_dynamic_effect_request[16] = 0;
-                g_sim_dynamic_effect_request[17] = 0;
-                g_sim_dynamic_effect_request[18] = 0;
-                g_sim_dynamic_effect_request[19] = 60;
-                ft_sim_insert_dynamic_world_object(g_sim_dynamic_effect_request);
+                g_sim_dynamic_effect_request.words[16] = 0;
+                g_sim_dynamic_effect_request.words[17] = 0;
+                g_sim_dynamic_effect_request.words[18] = 0;
+                g_sim_dynamic_effect_request.words[19] = 60;
+                ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
             }
         }
 
@@ -154,56 +154,56 @@ void ft_sim_update_track_effect_emitters(void)
             }
             if (entry->burst_step > 0) {
                 object_offset = object_index << 5;
-                position_x = (long)((double)ft_math_draw_random_unit() *
+                position_x = (int32_t)((double)ft_math_draw_random_unit() *
                     50.0 + (double)((FtEmitterTransform *)(void *)((unsigned char *)g_sim_level_object_transforms + object_offset))->x -
                     25.0);
                 animated_object = (FtEmitterTransform *)(void *)((unsigned char *)g_sim_level_object_transforms + object_offset);
                 position_y = animated_object->y;
-                position_z = (long)((double)ft_math_draw_random_unit() *
+                position_z = (int32_t)((double)ft_math_draw_random_unit() *
                     50.0 + (double)animated_object->z -
                     25.0);
                 if ((entry->burst_step & 1) == 0) {
-                    g_sim_dynamic_effect_request[0] = 1;
-                    g_sim_dynamic_effect_request[1] = position_x << 10;
-                    g_sim_dynamic_effect_request[2] = position_y << 10;
-                    g_sim_dynamic_effect_request[3] = position_z << 10;
-                    g_sim_dynamic_effect_request[4] = (long)((double)((double)ft_math_draw_random_unit() *
+                    g_sim_dynamic_effect_request.sprite.type = 1;
+                    g_sim_dynamic_effect_request.sprite.position_x = position_x << 10;
+                    g_sim_dynamic_effect_request.sprite.position_y = position_y << 10;
+                    g_sim_dynamic_effect_request.sprite.position_z = position_z << 10;
+                    g_sim_dynamic_effect_request.sprite.velocity_x = (int32_t)((double)((double)ft_math_draw_random_unit() *
                         2.0 -
                         1.0) *
                         1024.0);
                     /* The random term has a zero scale: MSVC 4.2 keeps the
                      * call, drops its result and still adds 0.0 + 10.0. */
-                    g_sim_dynamic_effect_request[5] = (long)((double)((double)ft_math_draw_random_unit() *
+                    g_sim_dynamic_effect_request.sprite.velocity_y = (int32_t)((double)((double)ft_math_draw_random_unit() *
                         0.0 +
                         10.0) *
                         1024.0);
-                    g_sim_dynamic_effect_request[6] = (long)((double)((double)ft_math_draw_random_unit() *
+                    g_sim_dynamic_effect_request.sprite.velocity_z = (int32_t)((double)((double)ft_math_draw_random_unit() *
                         2.0 -
                         1.0) *
                         1024.0);
-                    g_sim_dynamic_effect_request[7] = 0x400;
-                    g_sim_dynamic_effect_request[8] = 0;
-                    g_sim_dynamic_effect_request[9] = 4;
-                    g_sim_dynamic_effect_request[10] = 0;
-                    g_sim_dynamic_effect_request[11] = 0x18f;
-                    g_sim_dynamic_effect_request[12] = (long)((double)((double)ft_math_draw_random_unit() *
+                    g_sim_dynamic_effect_request.sprite.horizontal_damping = 0x400;
+                    g_sim_dynamic_effect_request.sprite.vertical_acceleration = 0;
+                    g_sim_dynamic_effect_request.sprite.resource_index = 4;
+                    g_sim_dynamic_effect_request.sprite.animation_position = 0;
+                    g_sim_dynamic_effect_request.sprite.animation_step = 0x18f;
+                    g_sim_dynamic_effect_request.sprite.size = (int32_t)((double)((double)ft_math_draw_random_unit() *
                         150.0 +
                         100.0) *
                         1024.0);
-                    g_sim_dynamic_effect_request[13] = (long)((double)((double)ft_math_draw_random_unit() *
+                    g_sim_dynamic_effect_request.sprite.size_step = (int32_t)((double)((double)ft_math_draw_random_unit() *
                         3.0 +
                         3.0) *
                         1024.0);
-                    g_sim_dynamic_effect_request[14] = (long)&(*(const char *)g_app_active_car_particle_resource_grid);
-                    g_sim_dynamic_effect_request[15] = 0;
-                    g_sim_dynamic_effect_request[16] = 0;
-                    g_sim_dynamic_effect_request[17] = 0;
-                    g_sim_dynamic_effect_request[18] = 0;
-                    g_sim_dynamic_effect_request[19] = 0;
-                    g_sim_dynamic_effect_request[20] = 0;
-                    g_sim_dynamic_effect_request[21] = 0;
-                    g_sim_dynamic_effect_request[22] = 20;
-                    ft_sim_insert_dynamic_world_object(g_sim_dynamic_effect_request);
+                    g_sim_dynamic_effect_request.sprite.animation_frames = (const FtTransparentSpriteAnimationFrame *)(const void *)&(*(const char *)g_app_active_car_particle_resource_grid);
+                    g_sim_dynamic_effect_request.sprite.vertex_x = 0;
+                    g_sim_dynamic_effect_request.sprite.vertex_y = 0;
+                    g_sim_dynamic_effect_request.sprite.vertex_z = 0;
+                    g_sim_dynamic_effect_request.sprite.angle_x = 0;
+                    g_sim_dynamic_effect_request.sprite.angle_y = 0;
+                    g_sim_dynamic_effect_request.sprite.angle_z = 0;
+                    g_sim_dynamic_effect_request.sprite.age = 0;
+                    g_sim_dynamic_effect_request.sprite.lifetime = 20;
+                    ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
                 }
                 entry->burst_step++;
                 if (entry->burst_step > 15) {

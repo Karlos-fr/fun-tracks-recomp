@@ -4,15 +4,13 @@
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
     g_game_arena_allocated_byte_count
-#define FT_DYNAMIC_WORLD_BOUNDS_BASE \
-    ((unsigned long)(uintptr_t)&g_dynamic_world_object_bounds_storage[0])
 #define FT_DYNAMIC_WORLD_OWNER_SLOTS \
     g_sim_dynamic_world_owner_slots
 #define FT_MAIN_MEMORY_ARENA g_race_memory_arena
 #define FT_DYNAMIC_WORLD_OBJECTS \
-    ((unsigned long)(uintptr_t)&g_dynamic_world_objects[0])
+    (&g_dynamic_world_objects[0])
 #define FT_DYNAMIC_WORLD_OBJECTS_END \
-    ((FtDynamicWorldObject *)&g_dynamic_world_objects[20000])
+    (&g_dynamic_world_objects[200])
 
 /* Origine : 0x0041CD60 InitializeDynamicWorldObjectPool. */
 /* Initialize the slot pool, allocate its owners and create each spatial object.
@@ -22,29 +20,30 @@
 void ft_sim_initialize_dynamic_world_object_pool(void)
 {
     FtDynamicWorldObject *object;
-    unsigned long bounds;
-    long owner_offset;
-    unsigned long allocation;
+    const uint8_t *bounds;
+    int32_t owner_index;
+    void *allocation;
 
     ft_sim_initialize_skid_mark_pool();
 
     allocation = ft_platform_allocate_from_memory_arena(
         FT_MAIN_MEMORY_ARENA,
         FT_DYNAMIC_WORLD_OWNER_STORAGE_SIZE);
-    FT_DYNAMIC_WORLD_OWNER_SLOTS = allocation;
+    FT_DYNAMIC_WORLD_OWNER_SLOTS = (FtAnimatedObjectTransform *)allocation;
     FT_ARENA_ALLOCATED_BYTE_COUNT += FT_DYNAMIC_WORLD_OWNER_STORAGE_SIZE;
-    if (allocation == 0u) {
+    if (allocation == 0) {
         ft_app_fatal_out_of_memory();
     }
 
-    owner_offset = 0;
-    bounds = FT_DYNAMIC_WORLD_BOUNDS_BASE;
+    /* Un emplacement spatial et un maillage de 800 octets par objet dynamique. */
+    owner_index = 0;
+    bounds = g_dynamic_world_object_bounds_storage;
     object = (FtDynamicWorldObject *)FT_DYNAMIC_WORLD_OBJECTS;
     do {
-        memset(object, 0, sizeof(long));
+        memset(object, 0, sizeof(int32_t));
         if (ft_scene_allocate_world_spatial_object(
-                FT_DYNAMIC_WORLD_OWNER_SLOTS + owner_offset,
-                bounds,
+                &FT_DYNAMIC_WORLD_OWNER_SLOTS[owner_index],
+                (const FtWorldMesh *)bounds,
                 1,
                 0,
                 0,
@@ -55,7 +54,7 @@ void ft_sim_initialize_dynamic_world_object_pool(void)
         }
         ensure_dynamic_world_owner_slots(FT_DYNAMIC_WORLD_OWNER_SLOTS);
 
-        owner_offset += FT_DYNAMIC_WORLD_OWNER_SLOT_SIZE;
+        ++owner_index;
         bounds += FT_DYNAMIC_WORLD_BOUNDS_STRIDE;
         ++object;
     } while (object < FT_DYNAMIC_WORLD_OBJECTS_END);
@@ -64,7 +63,6 @@ void ft_sim_initialize_dynamic_world_object_pool(void)
 }
 #undef FT_ARENA_ALLOCATED_BYTE_COUNT
 #undef FT_WORLD_CREATION_ERROR_MESSAGE
-#undef FT_DYNAMIC_WORLD_BOUNDS_BASE
 #undef FT_DYNAMIC_WORLD_OWNER_SLOTS
 #undef FT_MAIN_MEMORY_ARENA
 #undef FT_DYNAMIC_WORLD_OBJECTS
@@ -75,25 +73,25 @@ void ft_sim_initialize_dynamic_world_object_pool(void)
  * géométries, puis remet l'anneau à son premier emplacement. */
 void ft_sim_initialize_skid_mark_pool(void)
 {
-    int32_t offset;
-    FtAddress32 allocation;
+    int32_t index;
+    void *allocation;
 
     allocation = ft_platform_allocate_from_memory_arena(
         g_race_memory_arena,
         FT_SIM_SKID_MARK_SPATIAL_SLOTS_SIZE);
-    g_sim_skid_mark_spatial_slots = allocation;
+    g_sim_skid_mark_spatial_slots = (FtAnimatedObjectTransform *)allocation;
     g_game_arena_allocated_byte_count += FT_SIM_SKID_MARK_SPATIAL_SLOTS_SIZE;
-    if (allocation == 0u) {
+    if (allocation == 0) {
         ft_app_fatal_out_of_memory();
     }
 
-    offset = 0;
+    index = 0;
     do {
         /* Chaque objet vise d'abord la première géométrie ; la trace posée plus tard
          * (process_active_car_effect_set0.c) le rattache à la sienne. */
         if (ft_scene_allocate_world_spatial_object(
-                g_sim_skid_mark_spatial_slots + offset,
-                (FtAddress32)(uintptr_t)&g_sim_skid_mark_geometry,
+                &g_sim_skid_mark_spatial_slots[index],
+                (const FtWorldMesh *)g_sim_skid_mark_geometry,
                 0,
                 0,
                 0,
@@ -102,8 +100,8 @@ void ft_sim_initialize_skid_mark_pool(void)
             ft_diag_debug_log("Maximum of objects reached!\n");
             exit(1);
         }
-        offset += FT_SIM_SKID_MARK_SPATIAL_SLOT_SIZE;
-    } while (offset < FT_SIM_SKID_MARK_SPATIAL_SLOTS_SIZE);
+        ++index;
+    } while (index < FT_SIM_SKID_MARK_COUNT);
 
     g_sim_skid_mark_next_index = 0;
 }
@@ -115,9 +113,9 @@ void ft_sim_initialize_skid_mark_pool(void)
 /* Origine : 0x0041CE90 InitializeWorldWeatherAndCameras. */
 void ft_sim_initialize_world_weather_and_cameras(void)
 {
-    FtAddress32 bounds;
+    uint8_t *bounds;
     int32_t remaining;
-    int32_t owner_offset;
+    int32_t owner_index;
     /* This position preserves the original loop CMP operands in the merged CU. */
     int32_t bounds_camera_index;
     int32_t camera_index;
@@ -130,8 +128,8 @@ void ft_sim_initialize_world_weather_and_cameras(void)
     if (g_app_selected_track_index == 1) g_race_speed_range_rule_mode = 3;
 
     if (g_race_speed_range_rule_mode == 1 || g_race_speed_range_rule_mode == 2) {
-        g_race_level_info = ft_platform_allocate_from_memory_arena(g_race_memory_arena, 0x9C40u);
-        g_sim_weather_secondary_bounds = ft_platform_allocate_from_memory_arena(g_race_memory_arena, 0x9C40u);
+        g_race_level_info = (uint8_t *)ft_platform_allocate_from_memory_arena(g_race_memory_arena, 0x9C40u);
+        g_sim_weather_secondary_bounds = (uint8_t *)ft_platform_allocate_from_memory_arena(g_race_memory_arena, 0x9C40u);
 
         bounds_camera_index = 0;
         if (g_race_player_view_count > bounds_camera_index) {
@@ -141,39 +139,39 @@ void ft_sim_initialize_world_weather_and_cameras(void)
                     bounds = g_race_level_info;
                 else
                     bounds = g_sim_weather_secondary_bounds;
-                bounds_header = (FtWeatherBoundsHeader *)(uintptr_t)bounds;
+                bounds_header = (FtWeatherBoundsHeader *)bounds;
                 ++bounds_camera_index;
                 bounds_header->first = 0;
                 bounds_header->second = 0;
             } while (g_race_player_view_count > bounds_camera_index);
         }
 
-        g_sim_weather_spatial_owners = ft_platform_allocate_from_memory_arena(
+        g_sim_weather_spatial_owners = (FtAnimatedObjectTransform *)ft_platform_allocate_from_memory_arena(
             g_race_memory_arena,
-            g_race_player_view_count * 9 * 32);
+            g_race_player_view_count * 9 * (uint32_t)sizeof(FtAnimatedObjectTransform));
         (*(int32_t *)&g_game_arena_allocated_byte_count) += g_race_player_view_count * 9 * 32;
         if (g_sim_weather_spatial_owners == 0)
             ft_app_fatal_out_of_memory();
 
         camera_index = 0;
         if (g_race_player_view_count > camera_index) {
-            owner_offset = 0;
+            owner_index = 0;
             do {
                 remaining = 9;
                 zero = 0;
                 do {
                     if (camera_index == 0) {
                         if (ft_scene_allocate_world_spatial_object(
-                                g_sim_weather_spatial_owners + owner_offset,
-                                g_race_level_info,
+                                &g_sim_weather_spatial_owners[owner_index],
+                                (const FtWorldMesh *)g_race_level_info,
                                 2, 200, zero, 1000, zero) == -1) {
                             ft_diag_debug_log("Error while creating the weather");
                             exit(1);
                         }
                     } else if (camera_index == 1) {
                         if (ft_scene_allocate_world_spatial_object(
-                                g_sim_weather_spatial_owners + owner_offset,
-                                g_sim_weather_secondary_bounds,
+                                &g_sim_weather_spatial_owners[owner_index],
+                                (const FtWorldMesh *)g_sim_weather_secondary_bounds,
                                 2, 200, zero, 1000, zero) == -1) {
                             ft_diag_debug_log("Error while creating the weather");
                             exit(1);
@@ -183,17 +181,14 @@ void ft_sim_initialize_world_weather_and_cameras(void)
                         exit(1);
                     }
 
-                    ((FtWeatherSpatialOwner *)(uintptr_t)(g_sim_weather_spatial_owners + owner_offset))->position_x =
-                        (int32_t)*(double *)(uintptr_t)(g_car_state_base + 0);
-                    ((FtWeatherSpatialOwner *)(uintptr_t)(g_sim_weather_spatial_owners + owner_offset))->position_y =
-                        (int32_t)*(double *)(uintptr_t)(g_car_state_base + 8);
-                    ((FtWeatherSpatialOwner *)(uintptr_t)(g_sim_weather_spatial_owners + owner_offset))->position_z =
-                        (int32_t)*(double *)(uintptr_t)(g_car_state_base + 16);
-                    ((FtWeatherSpatialOwner *)(uintptr_t)(g_sim_weather_spatial_owners + owner_offset))->angle_x = zero;
-                    ((FtWeatherSpatialOwner *)(uintptr_t)(g_sim_weather_spatial_owners + owner_offset))->angle_y = zero;
-                    ((FtWeatherSpatialOwner *)(uintptr_t)(g_sim_weather_spatial_owners + owner_offset))->angle_z = zero;
-                    ft_scene_insert_world_spatial_object((FtWeatherSpatialOwner *)(uintptr_t)(g_sim_weather_spatial_owners + owner_offset));
-                    owner_offset += 0x20;
+                    g_sim_weather_spatial_owners[owner_index].position_x = (int32_t)g_car_state_base->position_x;
+                    g_sim_weather_spatial_owners[owner_index].position_y = (int32_t)g_car_state_base->position_y;
+                    g_sim_weather_spatial_owners[owner_index].position_z = (int32_t)g_car_state_base->position_z;
+                    g_sim_weather_spatial_owners[owner_index].angle_x = zero;
+                    g_sim_weather_spatial_owners[owner_index].angle_y = zero;
+                    g_sim_weather_spatial_owners[owner_index].angle_z = zero;
+                    ft_scene_insert_world_spatial_object(&g_sim_weather_spatial_owners[owner_index]);
+                    ++owner_index;
                     --remaining;
                 } while (remaining != 0);
                 ++camera_index;
@@ -213,11 +208,11 @@ void ft_sim_initialize_world_weather_and_cameras(void)
         if (g_race_player_view_count > camera_index) {
             do {
                 if (g_race_speed_range_rule_mode == 1) {
-                    ((int32_t *)g_sim_weather_sound_handles)[camera_index] =
+                    g_sim_weather_sound_handles[camera_index] =
                         ft_sound_start_positional_sound(1,0,0,-1,0,0,0,0,0);
                 }
                 if (g_race_speed_range_rule_mode == 3) {
-                    ((int32_t *)g_sim_weather_sound_handles)[camera_index] =
+                    g_sim_weather_sound_handles[camera_index] =
                         ft_sound_start_positional_sound(1,0,2,-1,0,0,0,0,0);
                 }
                 ++camera_index;

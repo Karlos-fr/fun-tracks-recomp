@@ -15,21 +15,21 @@
  */
 void ft_sim_update_world_object_sound_voices(void)
 {
-    long sound_handle;
+    int32_t sound_handle;
     FtAudioVoice *voice;
-    long object_index;
-    long object_table_offset;
-    long object_id;
+    int32_t object_index;
+    int32_t object_table_offset;
+    int32_t object_id;
     FtWorldObjectSoundPosition *position;
-    long component_x;
-    long component_z;
-    long squared_distance;
+    int32_t component_x;
+    int32_t component_z;
+    int32_t squared_distance;
     double attenuation;
     double secondary_attenuation;
     double scaled_attenuation;
-    long reference_byte_offset;
-    long observed_index;
-    FtAddress32 car_base;
+    int32_t reference_byte_offset;
+    int32_t observed_index;
+    uint8_t *car_base;
 
     object_index = 0;
     if (FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_COUNT <= 0) {
@@ -38,14 +38,14 @@ void ft_sim_update_world_object_sound_voices(void)
 
     object_table_offset = 0;
     do {
-        sound_handle = *(long *)((unsigned char *)(uintptr_t)FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_TABLE +
+        sound_handle = *(int32_t *)((unsigned char *)(uintptr_t)FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_TABLE +
             object_table_offset + 4);
         voice = ft_audio_resolve_sound_voice_handle(sound_handle);
 
         if (FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_REQUIRE_SEQUENCE == 0) {
-            object_id = *(long *)((unsigned char *)(uintptr_t)FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_TABLE +
+            object_id = *(int32_t *)((unsigned char *)(uintptr_t)FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_TABLE +
                 object_table_offset);
-            if (((long *)(uintptr_t)FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_SEQUENCE_TABLE)
+            if (((int32_t *)(uintptr_t)FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_SEQUENCE_TABLE)
                     [object_id] != -1) {
                 goto next_object;
             }
@@ -57,7 +57,7 @@ void ft_sim_update_world_object_sound_voices(void)
         }
 
         if (FT_WORLD_OBJECT_SOUND_VOICES_RACE_MODE == 0) {
-            if (*(long *)(uintptr_t)(FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_BASE +
+            if (*(int32_t *)(uintptr_t)(((uint8_t *)FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_BASE) +
                     FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_FLAG_OFFSET) == 1) {
                 goto use_track_reference;
             }
@@ -66,11 +66,11 @@ void ft_sim_update_world_object_sound_voices(void)
         if (FT_WORLD_OBJECT_SOUND_VOICES_RACE_MODE != 1) {
             goto use_observed_car;
         }
-        if (*(long *)(uintptr_t)(FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_BASE +
+        if (*(int32_t *)(uintptr_t)(((uint8_t *)FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_BASE) +
                 FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_FLAG_OFFSET) != 1) {
             goto use_observed_car;
         }
-        if (*(long *)(uintptr_t)(FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_BASE + FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_STRIDE +
+        if (*(int32_t *)(uintptr_t)(((uint8_t *)FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_BASE) + FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_STRIDE +
                 FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_FLAG_OFFSET) != 1) {
             goto use_observed_car;
         }
@@ -79,32 +79,32 @@ use_track_reference:
         if (FT_WORLD_OBJECT_SOUND_VOICES_ROUTE_REFERENCE_VARIANT >= 3) {
             goto use_observed_car;
         }
-        object_id = *(long *)((unsigned char *)(uintptr_t)FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_TABLE +
+        object_id = *(int32_t *)((unsigned char *)(uintptr_t)FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_TABLE +
             object_table_offset);
         position = (FtWorldObjectSoundPosition *)(uintptr_t)
-            (FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_POSITION_BASE +
+            (((uint8_t *)FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_POSITION_BASE) +
                 object_id * FT_WORLD_OBJECT_SOUND_VOICES_ANIMATED_OBJECT_TRANSFORM_STRIDE);
         /* Each track-reference record occupies twenty bytes. */
         reference_byte_offset =
             (FT_WORLD_OBJECT_SOUND_VOICES_SELECTED_TRACK_INDEX * 3 + FT_WORLD_OBJECT_SOUND_VOICES_ROUTE_REFERENCE_VARIANT) * 20;
-        component_x = (long)fabs((double)position->position_x -
+        component_x = (int32_t)fabs((double)position->position_x -
             (double)*(float *)((unsigned char *)FT_WORLD_OBJECT_SOUND_VOICES_TRACK_REFERENCE_TABLE + reference_byte_offset));
-        component_z = (long)fabs((double)position->position_z -
+        component_z = (int32_t)fabs((double)position->position_z -
             (double)*(float *)((unsigned char *)FT_WORLD_OBJECT_SOUND_VOICES_TRACK_REFERENCE_TABLE + reference_byte_offset + 8));
         goto compute_attenuation;
 
 use_observed_car:
-        object_id = *(long *)((unsigned char *)(uintptr_t)FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_TABLE +
+        object_id = *(int32_t *)((unsigned char *)(uintptr_t)FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_TABLE +
             object_table_offset);
         position = (FtWorldObjectSoundPosition *)(uintptr_t)
-            (FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_POSITION_BASE +
+            (((uint8_t *)FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_POSITION_BASE) +
                 object_id * FT_WORLD_OBJECT_SOUND_VOICES_ANIMATED_OBJECT_TRANSFORM_STRIDE);
         observed_index = FT_WORLD_OBJECT_SOUND_VOICES_OBSERVED_CAR_INDEX;
-        car_base = FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_BASE + (((observed_index << 8) +
+        car_base = ((uint8_t *)FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_BASE) + (((observed_index << 8) +
             observed_index) * 18 + observed_index) * 4;
-        component_x = (long)fabs((double)position->position_x -
+        component_x = (int32_t)fabs((double)position->position_x -
             FT_WORLD_OBJECT_SOUND_VOICES_DOUBLE_AT(car_base));
-        component_z = (long)fabs((double)position->position_z -
+        component_z = (int32_t)fabs((double)position->position_z -
             FT_WORLD_OBJECT_SOUND_VOICES_DOUBLE_AT(car_base + 16));
 
 compute_attenuation:
@@ -123,15 +123,15 @@ compute_attenuation:
         }
 
         if (FT_WORLD_OBJECT_SOUND_VOICES_RACE_MODE == 1) {
-            object_id = *(long *)((unsigned char *)(uintptr_t)FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_TABLE +
+            object_id = *(int32_t *)((unsigned char *)(uintptr_t)FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_TABLE +
                 object_table_offset);
             position = (FtWorldObjectSoundPosition *)(uintptr_t)
-                (FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_POSITION_BASE +
+                (((uint8_t *)FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_POSITION_BASE) +
                     object_id * FT_WORLD_OBJECT_SOUND_VOICES_ANIMATED_OBJECT_TRANSFORM_STRIDE);
-            component_x = (long)fabs((double)position->position_x -
-                FT_WORLD_OBJECT_SOUND_VOICES_DOUBLE_AT(FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_BASE + FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_STRIDE));
-            component_z = (long)fabs((double)position->position_z -
-                FT_WORLD_OBJECT_SOUND_VOICES_DOUBLE_AT(FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_BASE + FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_STRIDE + 16));
+            component_x = (int32_t)fabs((double)position->position_x -
+                FT_WORLD_OBJECT_SOUND_VOICES_DOUBLE_AT(((uint8_t *)FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_BASE) + FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_STRIDE));
+            component_z = (int32_t)fabs((double)position->position_z -
+                FT_WORLD_OBJECT_SOUND_VOICES_DOUBLE_AT(((uint8_t *)FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_BASE) + FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_STRIDE + 16));
             squared_distance = component_x * component_x +
                 component_z * component_z;
             if (squared_distance != 0) {
@@ -153,9 +153,9 @@ compute_attenuation:
         if (voice != 0) {
             /* Keep the two multiplies separate to retain their original order. */
             scaled_attenuation = attenuation * 0.75;
-            voice->volume = (unsigned long)(long)(scaled_attenuation * 65536.0);
+            voice->volume = (uint32_t)(int32_t)(scaled_attenuation * 65536.0);
             if (object_table_offset < 16 && FT_WORLD_OBJECT_SOUND_VOICES_SELECTED_TRACK_INDEX == 4) {
-                voice->volume = (unsigned long)(long)(
+                voice->volume = (uint32_t)(int32_t)(
                     attenuation * 65536.0);
             }
         }

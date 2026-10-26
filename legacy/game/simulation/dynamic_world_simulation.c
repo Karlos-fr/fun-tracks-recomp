@@ -75,7 +75,7 @@ void ft_sim_process_active_car_effect_set3(void)
     FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->animation_frames = FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_RESOURCE;
     FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->lifetime = 100;
     FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->age = 0;
-    ft_sim_insert_dynamic_world_object((const int32_t *)command);
+    ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
 }
 
 /* Origine : 0x00434190 UpdateDynamicWorldObjects. */
@@ -95,37 +95,37 @@ void ft_sim_update_dynamic_world_objects(void)
         if (object->type != 0) {
             switch (object->type) {
             case 1:
-                ft_sim_update_transparent_sprite_object(object, object_index);
+                ft_sim_update_transparent_sprite_object(&object->sprite, object_index);
                 break;
             case 2:
-                ft_sim_update_plot_object(object, object_index);
+                ft_sim_update_plot_object(&object->plot, object_index);
                 break;
             case 3:
-                ft_sim_update_dynamic_world_object_type3(object, object_index);
+                ft_sim_update_dynamic_world_object_type3(&object->type3, object_index);
                 break;
             case 4:
-                ft_sim_update_transparent_sprite_object_alt(object, object_index);
+                ft_sim_update_transparent_sprite_object_alt(&object->sprite_alt, object_index);
                 break;
             case 5:
-                ft_sim_update_flying_parts_object(object, object_index);
+                ft_sim_update_flying_parts_object(&object->flying_parts, object_index);
                 break;
             case 6:
-                ft_sim_update_lightning_object(object, object_index);
+                ft_sim_update_lightning_object(&object->lightning, object_index);
                 break;
             case 7:
-                ft_sim_update_dynamic_world_object_type7(object, object_index);
+                ft_sim_update_dynamic_world_object_type7(&object->type7, object_index);
                 break;
             case 8:
-                ft_sim_update_super_plot_object(object, object_index);
+                ft_sim_update_super_plot_object(&object->super_plot, object_index);
                 break;
             case 9:
-                ft_sim_update_dynamic_world_object_spatial_state(object, object_index);
+                ft_sim_update_dynamic_world_object_spatial_state(&object->mesh, object_index);
                 break;
             case 10:
-                ft_sim_update_dynamic_world_object_type10(object, object_index);
+                ft_sim_update_dynamic_world_object_type10(&object->type10, object_index);
                 break;
             case 11:
-                ft_sim_update_transient_car_spatial_object(object, object_index);
+                ft_sim_update_transient_car_spatial_object((uint8_t *)object, object_index);
                 break;
             }
         }
@@ -186,32 +186,30 @@ void ft_sim_update_dynamic_world_objects(void)
 }
 
 /* Origine : 0x00434380 InsertDynamicWorldObject. */
-/* Insert a complete 100-byte record, respecting proximity and type priority.
- * Parameters: record points to 25 words. Returns: slot index, or -1.
- */
-long ft_sim_insert_dynamic_world_object(const long *record)
+/* Ajoute un objet dynamique (copie de record) : les sprites et plots loin des voitures observées sont
+ * ignorés ; table pleine, il remplace l'objet de plus faible priorité s'il est moins prioritaire.
+ * Rend l'emplacement, ou -1. */
+int32_t ft_sim_insert_dynamic_world_object(const FtDynamicWorldObject *record)
 {
-    long selection;
-    long chosen_slot;
-    long priority;
-    long record_x;
-    long record_priority;
-    long index;
-    long observed_delta;
-    long remaining;
+    int32_t selection;
+    int32_t chosen_slot;
+    int32_t priority;
+    int32_t record_x;
+    int32_t record_priority;
+    int32_t index;
+    int32_t observed_delta;
     unsigned char *observed_car;
     FtDynamicWorldObject *cursor;
-    long *destination;
 
     selection = 1;
-    if (record[0] == 1 || record[0] == 2 || record[0] == 8) {
+    if (record->type == 1 || record->type == 2 || record->type == 8) {
         selection = 0;
-        record_x = record[1] / 1024;
+        record_x = record->words[1] / 1024;
         observed_car = (unsigned char *)g_car_state_base +
             FT_DYNAMIC_WORLD_OBJECT_INSERT_OBSERVED_CAR_INDEX * FT_DYNAMIC_WORLD_OBJECT_INSERT_CAR_STATE_STRIDE;
-        observed_delta = record_x - (long)*(double *)observed_car;
+        observed_delta = record_x - (int32_t)*(double *)observed_car;
         if (abs(observed_delta) < 3500) {
-            observed_delta = record[3] / 1024 - (long)*(double *)(observed_car + 16);
+            observed_delta = record->words[3] / 1024 - (int32_t)*(double *)(observed_car + 16);
             if (abs(observed_delta) < 3500) {
                 selection = 1;
                 goto observed_gate_done;
@@ -223,9 +221,9 @@ long ft_sim_insert_dynamic_world_object(const long *record)
             selection = 1;
     observed_gate_done:
         if (FT_DYNAMIC_WORLD_OBJECT_INSERT_RACE_MODE == 1) {
-            if ((abs(record_x - (long)*(double *)((unsigned char *)g_car_state_base +
+            if ((abs(record_x - (int32_t)*(double *)((unsigned char *)g_car_state_base +
                         FT_DYNAMIC_WORLD_OBJECT_INSERT_CAR_STATE_STRIDE)) < 2500 &&
-                 abs(record[3] / 1024 - (long)*(double *)((unsigned char *)g_car_state_base +
+                 abs(record->words[3] / 1024 - (int32_t)*(double *)((unsigned char *)g_car_state_base +
                         FT_DYNAMIC_WORLD_OBJECT_INSERT_CAR_STATE_STRIDE + 16)) < 2500) ||
                 FT_DYNAMIC_WORLD_OBJECT_INSERT_DISTANCE_GATE_VALUE >= 120.0)
                 selection = 1;
@@ -239,12 +237,12 @@ long ft_sim_insert_dynamic_world_object(const long *record)
                 break;
             ++cursor;
             ++index;
-        } while ((unsigned long)cursor < (unsigned long)(FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECTS + FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECT_COUNT));
+        } while (cursor < FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECTS + FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECT_COUNT);
         if (index >= FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECT_COUNT) {
             /* Table full: replace the first slot of lowest priority, if the
              * new record ranks above it. chosen_slot is only set when a slot
              * ranks below 100 (the original never initializes it). */
-            index = record[0];
+            index = record->type;
             record_priority = FT_DYNAMIC_WORLD_OBJECT_INSERT_TYPE_PRIORITY[index];
             selection = 100;
             cursor = FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECTS;
@@ -257,19 +255,12 @@ long ft_sim_insert_dynamic_world_object(const long *record)
                 }
                 ++cursor;
                 ++index;
-            } while ((unsigned long)cursor < (unsigned long)(FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECTS + FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECT_COUNT));
+            } while (cursor < FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECTS + FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECT_COUNT);
             if (record_priority > selection)
                 index = chosen_slot;
         }
         if (index < FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECT_COUNT) {
-            destination = (long *)&FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECTS[index];
-            remaining = FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECT_DWORDS;
-            do {
-                *destination = *record;
-                ++record;
-                ++destination;
-                --remaining;
-            } while (remaining != 0);
+            FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECTS[index] = *record;
             return index;
         }
         return -1;

@@ -11,13 +11,14 @@
  * called by the original routines); every name keeps C linkage. */
 extern "C" {
 
+#include "renderer/display_modes.h"
 #include "application/menu_canada_resources.h"
 #include "application/menu_text_tables.h"
 
 
-extern long g_menu_script_file_size;
+extern int32_t g_menu_script_file_size;
 
-extern long g_menu_car_texture_size;
+extern int32_t g_menu_car_texture_size;
 
 /* Origine : 0x0040C930 InitializeMenuCanadaSceneResources. */
 /*
@@ -29,19 +30,13 @@ extern long g_menu_car_texture_size;
  */
 void ft_app_initialize_menu_canada_scene_resources(void)
 {
-    unsigned long *fill;
-    long fill_count;
-    long text_width;
-    long size;
-    FtAddress32 allocation;
-    FtAddress32 *aligned_slot;
-    long render_state;
-    FtAddress32 object_records;
-    long object_offset;
-    long mesh_cursor;
-    long zero_value;
+    uint32_t *fill;
+    int32_t fill_count;
+    int32_t text_width;
+    FtWorldRendererState *view;
+    int32_t index;
 
-    fill = (unsigned long *)(uintptr_t)g_gfx_software_framebuffer;
+    fill = (uint32_t *)(uintptr_t)g_gfx_software_framebuffer;
     fill_count = 16000;
     do {
         *fill++ = 0xfbfbfbfbu;
@@ -49,10 +44,10 @@ void ft_app_initialize_menu_canada_scene_resources(void)
     } while (fill_count != 0);
 
     text_width = ft_render_measure_lft_text_width(
-        (const char *)g_menu_texts_by_language.texts[g_menu_language_index][46],
+        g_menu_texts_by_language.texts[g_menu_language_index][46],
         g_app_system_font_handles[7]);
     ft_render_lft_text(
-        (const char *)g_menu_texts_by_language.texts[g_menu_language_index][46],
+        g_menu_texts_by_language.texts[g_menu_language_index][46],
         g_app_system_font_handles[7],
         160 - text_width / 2,
         94);
@@ -61,145 +56,109 @@ void ft_app_initialize_menu_canada_scene_resources(void)
     ft_render_upload_graphics_palette(g_menu_palette);
 
     g_app_canada_texture_load_buffer =
-        (FtAddress32)(uintptr_t)operator new(1966079);
+        (uint8_t *)operator new(1966079);
     g_app_canada_shadow_workspace_allocation =
-        (FtAddress32)(uintptr_t)operator new(196607);
+        (uint8_t *)operator new(196607);
 
     g_render_sequence_record_table_byte_size = ft_file_get_file_size_by_path("baltazar\\data\\default.psq");
-    g_render_sequence_record_table = (FtAddress32)(uintptr_t)operator new(
-        (unsigned long)((g_render_sequence_record_table_byte_size / 4) * 4));
+    g_render_sequence_record_table = (int32_t *)operator new(
+        (uint32_t)((g_render_sequence_record_table_byte_size / 4) * 4));
     ft_file_read_exact_file_slice_at_offset(
         "baltazar\\data\\default.psq",
-        (void *)(uintptr_t)g_render_sequence_record_table,
-        (unsigned long)g_render_sequence_record_table_byte_size,
+        g_render_sequence_record_table,
+        (uint32_t)g_render_sequence_record_table_byte_size,
         0);
     g_render_sequence_record_index = 0;
     g_render_sequence_frame_index = 0;
 
     (g_menu_script_file_size) = ft_file_get_file_size_by_path("baltazar\\data\\test.pfm");
-    g_menu_script_file = (FtAddress32)(uintptr_t)operator new(
-        (unsigned long)(((g_menu_script_file_size) / 4) * 4 + 4));
+    g_menu_script_file = (uint8_t *)operator new(
+        (uint32_t)(((g_menu_script_file_size) / 4) * 4 + 4));
     ft_file_read_exact_file_slice_at_offset(
         "baltazar\\data\\test.pfm",
-        (void *)(uintptr_t)g_menu_script_file,
-        (unsigned long)(g_menu_script_file_size),
+        (FtLiChunkHeader *)g_menu_script_file,
+        (uint32_t)(g_menu_script_file_size),
         0);
 
     ft_app_load_canada_texture_files_into_page_table();
     ft_app_load_canada_shadow_data_and_build_shade_table();
     ft_app_initialize_script_player_from_li_chunks(
-        (void *)(uintptr_t)g_menu_script_file,
+        (FtLiChunkHeader *)g_menu_script_file,
         g_app_canada_texture_page_table_anchor,
         g_app_canada_shadow_tables);
 
     g_menu_preview_phase = 0.0;
 
     g_menu_car_placement_file_size = ft_file_get_file_size_by_path("baltazar\\data\\menucar.plc");
-    g_menu_car_placement_file = (FtAddress32)(uintptr_t)operator new(
-        (unsigned long)((g_menu_car_placement_file_size / 4) * 4 + 4));
+    g_menu_car_placement_file = (uint8_t *)operator new(
+        (uint32_t)((g_menu_car_placement_file_size / 4) * 4 + 4));
     ft_file_read_exact_file_slice_at_offset(
         "baltazar\\data\\menucar.plc",
-        (void *)(uintptr_t)g_menu_car_placement_file,
-        (unsigned long)g_menu_car_placement_file_size,
+        (void *)g_menu_car_placement_file,
+        (uint32_t)g_menu_car_placement_file_size,
         0);
 
     g_menu_car_mesh_file_size = ft_file_get_file_size_by_path("baltazar\\data\\menucar.msh");
-    g_menu_car_mesh_file = (FtAddress32)(uintptr_t)operator new(
-        (unsigned long)((g_menu_car_mesh_file_size / 4) * 4 + 4));
+    g_menu_car_mesh_file = (uint8_t *)operator new(
+        (uint32_t)((g_menu_car_mesh_file_size / 4) * 4 + 4));
     ft_file_read_exact_file_slice_at_offset(
         "baltazar\\data\\menucar.msh",
-        (void *)(uintptr_t)g_menu_car_mesh_file,
-        (unsigned long)g_menu_car_mesh_file_size,
+        (void *)g_menu_car_mesh_file,
+        (uint32_t)g_menu_car_mesh_file_size,
         0);
 
+    /* Texture des voitures, alignée sur une page de 64 Kio : page 0 des textures du monde. */
     (g_menu_car_texture_size) = ft_file_get_file_size_by_path("baltazar\\data\\menucar.tex");
-    g_menu_car_texture_allocation = (FtAddress32)(uintptr_t)operator new(
-        (unsigned long)((g_menu_car_texture_size) + 65536));
-    allocation = g_menu_car_texture_allocation + 65535u;
-    allocation &= 0xffff0000u;
-    aligned_slot = (*(FtAddress32 * *)&g_world_dword_pool1000);
-    *aligned_slot = allocation;
-    ft_file_read_exact_file_slice_at_offset(
-        "baltazar\\data\\menucar.tex",
-        (void *)(uintptr_t)*(*(FtAddress32 * *)&g_world_dword_pool1000),
-        (unsigned long)(g_menu_car_texture_size),
-        0);
+    g_menu_car_texture_allocation = (uint8_t *)operator new((uint32_t)((g_menu_car_texture_size) + 65536));
+    g_world_dword_pool1000[0] = ft_align_address(g_menu_car_texture_allocation, 0x10000u);
+    ft_file_read_exact_file_slice_at_offset("baltazar\\data\\menucar.tex", g_world_dword_pool1000[0],
+                                            (uint32_t)(g_menu_car_texture_size), 0);
+    ft_scene_build_texture_mipmaps(g_world_dword_pool1000, 500, 0, 0, 64, 64, 100, g_gfx_active_level_shadow_data,
+                                   g_menu_palette);
 
-    ft_scene_build_texture_mipmaps(
-        (FtAddress32)(uintptr_t)(*(FtAddress32 * *)&g_world_dword_pool1000),
-        500,
-        0,
-        0,
-        64,
-        64,
-        100,
-        g_gfx_active_level_shadow_data,
-        g_menu_palette);
+    /* Vue 3D des menus : caméra en (1000, 1100, 800) visant (1000, 1000, 1000). */
+    view = g_game_main_render_state_address;
+    view->position[0] = 1000.0;
+    view->position[1] = 1100.0;
+    view->position[2] = 800.0;
+    view->target[0] = 1000;
+    view->target[1] = 1000;
+    view->target[2] = 1000;
+    view->roll = 0;
+    view->half_width = g_display_dimensions[((int32_t)g_gfx_display_mode_index)].width / 2;
+    view->projection_scale = 1.0;
 
-    render_state = g_game_main_render_state_address;
-    *(double *)(uintptr_t)(render_state + 0) = 1000.0;
-    render_state = g_game_main_render_state_address;
-    *(double *)(uintptr_t)(render_state + 8) = 1100.0;
-    render_state = g_game_main_render_state_address;
-    *(double *)(uintptr_t)(render_state + 16) = 800.0;
-    render_state = g_game_main_render_state_address;
-    *(long *)(uintptr_t)(render_state + 112) = 1000;
-    render_state = g_game_main_render_state_address;
-    *(long *)(uintptr_t)(render_state + 116) = 1000;
-    render_state = g_game_main_render_state_address;
-    *(long *)(uintptr_t)(render_state + 120) = 1000;
-    render_state = g_game_main_render_state_address;
-    *(long *)(uintptr_t)(render_state + 124) = 0;
-    render_state = g_game_main_render_state_address;
-    *(long *)(uintptr_t)(render_state + 156) =
-        (long)g_display_dimensions[g_gfx_display_mode_index * 2] / 2;
-    render_state = g_game_main_render_state_address;
-    *(double *)(uintptr_t)(render_state + 48) = 1.0;
+    /* Onze voitures, chacune avec le maillage donné par son placement (menucar.plc, 20 octets par
+     * voiture : le mot +4 est le rang du maillage, en mots, dans menucar.msh). */
+    for (index = 0; index < 11; ++index) {
+        FtAnimatedObjectTransform *object = &g_menu_world_object_records[index];
+        int32_t mesh_word = ((const int32_t *)(g_menu_car_placement_file + index * 20))[1];
 
-    object_offset = 0;
-    zero_value = 0;
-    mesh_cursor = 0;
-    /* For-loop increments retain the original argument-push scheduling. */
-    for (; object_offset < 352; object_offset += 32, mesh_cursor += 20) {
-        object_records = g_menu_world_object_records;
-        *(long *)(uintptr_t)(object_records + object_offset + 4) = 1000;
-        object_records = g_menu_world_object_records;
-        *(long *)(uintptr_t)(object_records + object_offset + 8) = 1000;
-        object_records = g_menu_world_object_records;
-        *(long *)(uintptr_t)(object_records + object_offset + 12) = 1000;
-        object_records = g_menu_world_object_records;
-        *(long *)(uintptr_t)(object_records + object_offset + 16) = zero_value;
-        object_records = g_menu_world_object_records;
-        *(long *)(uintptr_t)(object_records + object_offset + 20) = zero_value;
-        object_records = g_menu_world_object_records;
-        *(long *)(uintptr_t)(object_records + object_offset + 24) = zero_value;
-        ft_scene_allocate_world_spatial_object(
-            g_menu_world_object_records + object_offset,
-            g_menu_car_mesh_file +
-                (*(long *)(uintptr_t)(g_menu_car_placement_file + mesh_cursor + 4) * 4),
-            zero_value,
-            zero_value,
-            zero_value,
-            -1,
-            zero_value);
+        object->position_x = 1000;
+        object->position_y = 1000;
+        object->position_z = 1000;
+        object->angle_x = 0;
+        object->angle_y = 0;
+        object->angle_z = 0;
+        ft_scene_allocate_world_spatial_object(object,
+                                               (const FtWorldMesh *)((const int32_t *)g_menu_car_mesh_file + mesh_word),
+                                               0, 0, 0, -1, 0);
     }
 }
 
 #if !defined(FT_MENU_CANADA_SCENE_BODY_ONLY)
 /* Origine : 0x0040CCA0 LoadCanadaTextureFilesIntoPageTable. */
-long ft_app_load_canada_texture_files_into_page_table(void)
+int32_t ft_app_load_canada_texture_files_into_page_table(void)
 {
     const char *file_name;
-    long file_size;
-    FtAddress32 destination;
-    long page_count;
-    long pages_remaining;
-    FtAddress32 *page_entry;
+    int32_t file_size;
+    uint8_t *destination;
+    int32_t page_count;
+    int32_t pages_remaining;
+    uint8_t **page_entry;
 
-    destination = g_app_canada_texture_load_buffer;
-    destination += FT_CANADA_TEXTURE_PAGE_SIZE - 1;
+    destination = ft_align_address(g_app_canada_texture_load_buffer, FT_CANADA_TEXTURE_PAGE_SIZE);
     page_count = 0;
-    destination &= ~(FT_CANADA_TEXTURE_PAGE_SIZE - 1);
     file_name = g_app_canada_texture_file_names;
 
     do {
@@ -213,14 +172,14 @@ long ft_app_load_canada_texture_files_into_page_table(void)
 
         ft_file_read_exact_file_slice_at_offset(
             file_name,
-            (void *)(uintptr_t)destination,
-            (unsigned long)file_size,
+            (void *)destination,
+            (uint32_t)file_size,
             0);
 
         if (file_size > 0) {
             page_entry = g_app_canada_texture_page_table_anchor + page_count;
-            pages_remaining = (long)(
-                (unsigned long)(file_size + FT_CANADA_TEXTURE_PAGE_SIZE - 1) >> 16);
+            pages_remaining = (int32_t)(
+                (uint32_t)(file_size + FT_CANADA_TEXTURE_PAGE_SIZE - 1) >> 16);
             page_count += pages_remaining;
             do {
                 *page_entry++ = destination;
@@ -232,21 +191,18 @@ long ft_app_load_canada_texture_files_into_page_table(void)
         file_name += FT_CANADA_TEXTURE_PATH_STRIDE;
     } while (file_name < g_app_canada_texture_file_names + FT_CANADA_TEXTURE_FILE_COUNT * FT_CANADA_TEXTURE_PATH_STRIDE);
 
-    (g_app_canada_texture_page_table_anchor)[page_count] = 0u;
+    (g_app_canada_texture_page_table_anchor)[page_count] = 0;
     return 0;
 }
 
 /* Origine : 0x0040CD40 LoadCanadaShadowDataAndBuildShadeTable. */
-long ft_app_load_canada_shadow_data_and_build_shade_table(void)
+int32_t ft_app_load_canada_shadow_data_and_build_shade_table(void)
 {
     unsigned char *cursor;
-    long shade;
+    int32_t shade;
 
-    cursor = (unsigned char *)(uintptr_t)(
-        (g_app_canada_shadow_workspace_allocation +
-         FT_CANADA_SHADOW_BLOCK_SIZE - 1u) &
-        ~(FT_CANADA_SHADOW_BLOCK_SIZE - 1u));
-    g_app_canada_shadow_tables[0] = (FtAddress32)(uintptr_t)cursor;
+    cursor = ft_align_address(g_app_canada_shadow_workspace_allocation, FT_CANADA_SHADOW_BLOCK_SIZE);
+    g_app_canada_shadow_tables[0] = cursor;
     ft_file_read_exact_file_slice_at_offset(
         g_app_canada_shadow_file_name,
         cursor,
@@ -254,7 +210,7 @@ long ft_app_load_canada_shadow_data_and_build_shade_table(void)
         0);
 
     cursor += FT_CANADA_SHADOW_BLOCK_SIZE;
-    g_app_canada_shadow_tables[1] = (FtAddress32)(uintptr_t)cursor;
+    g_app_canada_shadow_tables[1] = cursor;
     shade = 0;
     do {
         *cursor++ = (unsigned char)shade;
@@ -268,7 +224,8 @@ long ft_app_load_canada_shadow_data_and_build_shade_table(void)
         ++shade;
     } while (shade < FT_CANADA_SHADE_ROW_SIZE);
 
-    return g_app_canada_shadow_tables[2] = 0;
+    g_app_canada_shadow_tables[2] = 0;
+    return 0;
 }
 #endif
 

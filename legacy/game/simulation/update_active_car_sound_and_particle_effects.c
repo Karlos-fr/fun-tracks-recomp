@@ -21,7 +21,7 @@
 
 /* Origine : 0x00442E90 UpdateActiveCarControlIntensityState. */
 /* Applies the caller's intensity to the active car's control flags. */
-void ft_sim_update_active_car_control_intensity_state(long intensity)
+void ft_sim_update_active_car_control_intensity_state(int32_t intensity)
 {
     FtSimCar *car;
     car = FT_SIM_ACTIVE_CAR;
@@ -59,8 +59,8 @@ void ft_sim_update_active_car_sound_and_particle_effects(void)
     FtSimRaceParticipant *participant;
     unsigned char *voice;
     double *field;
-    long handle;
-    long mode;
+    int32_t handle;
+    int32_t mode;
     float extra;
 
     if (FT_SIM_ACTIVE_CAR->turbo_burst_request == 1) {
@@ -73,8 +73,8 @@ void ft_sim_update_active_car_sound_and_particle_effects(void)
         }
         car = FT_SIM_ACTIVE_CAR;
         car->turbo_sound_handle = ft_sound_start_positional_sound(0,3,0,0,40960,22000,0,
-            (float)(long)car->rear_axle_x,
-            (float)(long)car->rear_axle_z);
+            (float)(int32_t)car->rear_axle_x,
+            (float)(int32_t)car->rear_axle_z);
         FT_SIM_ACTIVE_CAR->turbo_burst_request = 0;
     }
     car = FT_SIM_ACTIVE_CAR;
@@ -121,8 +121,8 @@ void ft_sim_update_active_car_sound_and_particle_effects(void)
             if (g_app_active_race_participant_index == 0 ||
                 (g_race_is_two_players == 1 && g_app_active_race_participant_index == 1)) {
                 car->turbo_sound_handle = ft_sound_start_positional_sound(0,3,2,0,65536,22000,0,
-                    (float)(long)car->rear_axle_x,
-                    (float)(long)car->rear_axle_z);
+                    (float)(int32_t)car->rear_axle_x,
+                    (float)(int32_t)car->rear_axle_z);
             }
             FT_SIM_ACTIVE_CAR->turbo_charge = 100.0;
         }

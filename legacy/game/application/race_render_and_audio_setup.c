@@ -2,10 +2,9 @@
 #include "application/race_render_and_audio_setup.h"
 #include "reconstruction/global_data_links.h"
 #include "settings/game_settings.h"
-extern long g_graphics_mode_selection;
+#include "renderer/race_panel_sprites.h"
+extern int32_t g_graphics_mode_selection;
 
-/* Macros shared with the file this one was split from. */
-#define FT_RESOURCE_DESCRIPTOR (*(long * *)&g_race_panel_layout)
 
 /* Output indices below are observed address deltas from 0x005285E0,
  * spanning several original data owners; this declares no storage extent. */
@@ -20,205 +19,36 @@ extern long g_graphics_mode_selection;
  */
 void ft_app_select_race_render_configuration(void)
 {
-    long graphics_mode;
-    long table_offset;
-    long configuration_index;
+    int32_t graphics_mode;
+    int32_t table_offset;
+    int32_t configuration_index;
 
     graphics_mode = g_graphics_mode_selection;
     table_offset = g_race_render_configuration_group + graphics_mode * 4;
     /* Keep the display-code store before the table read, as in the ASM. */
-    *(long *)&g_race_display_mode_code = 6;
+    *(int32_t *)&g_race_display_mode_code = 6;
     configuration_index = g_race_render_configuration_index_table[
         g_race_is_two_players + table_offset * 2];
     if (graphics_mode != 0) {
-        *(long *)&g_race_display_mode_code = 7;
+        *(int32_t *)&g_race_display_mode_code = 7;
     }
     if (configuration_index == 0) {
-        g_sim_active_race_render_configuration = (FtAddress32)g_race_render_configuration_preset0;
+        g_sim_active_race_render_configuration = g_race_render_configuration_preset0;
     }
     if (configuration_index == 1) {
-        g_sim_active_race_render_configuration = (FtAddress32)g_race_render_configuration_preset1;
+        g_sim_active_race_render_configuration = g_race_render_configuration_preset1;
     }
     g_race_render_configuration_index = configuration_index;
     if (configuration_index == 2) {
-        g_sim_active_race_render_configuration = (FtAddress32)g_race_render_configuration_preset2;
+        g_sim_active_race_render_configuration = g_race_render_configuration_preset2;
     }
 }
-#define FT_RACE_RENDERER_RESOURCE_HANDLES ((FtAddress32 *)&g_race_resource_handles[0])
 /* Origine : 0x0041F400 ApplyRaceRendererResourceSet. */
-/* Applies 37 existing handles; first 14 calls discard the returned handle.
- * Parameters: none. Returns: nothing. */
+/* Remet à jour les images du tableau de bord pour la configuration de rendu choisie. */
 void ft_app_apply_race_renderer_resource_set(void)
 {
-    /* Words 0 and 3 are untouched in the original 32-byte descriptor. */
-    long command[8];
-    long *descriptor;
-    FtAddress32 signs_picture;
-    int source_offset;
-    int pitch;
-    FtAddress32 primary_picture;
-    FtAddress32 *output;
-    int column;
-    int row;
-    /* Narrow stores keep the two preset publications in original
-     * order; ordinary stores move the descriptor ahead of the picture loads. */
-    if (g_race_render_configuration_index == 0) {
-        primary_picture = g_app_s_pan_gfx_pic_data;
-        signs_picture = g_app_s_signs_pic_data;
-        *(FtAddress32 *)&g_race_panel_picture = primary_picture;
-        g_race_panel_secondary_picture = primary_picture;
-        *(long **)(long * *)&g_race_panel_layout = (long *)&g_race_panel_layout_s[0];
-        *(FtAddress32 *)(FtAddress32 *)&g_race_hud_configuration = (FtAddress32)(uintptr_t)((uint8_t *)&g_race_hud_configuration_s[0]);
-        *(long *)&g_race_panel_resource_pitch = 123;
-        *(long *)(long *)&g_race_panel_picture_pitch = 56;
-        g_race_signs_picture = signs_picture;
-    }
-    if (g_race_render_configuration_index == 1) {
-        primary_picture = g_app_n_pan_gfx_pic_data;
-        signs_picture = g_app_n_signs_pic_data;
-        *(FtAddress32 *)&g_race_panel_picture = primary_picture;
-        g_race_panel_secondary_picture = primary_picture;
-        *(long **)(long * *)&g_race_panel_layout = (long *)&g_race_panel_layout_n[0];
-        *(FtAddress32 *)(FtAddress32 *)&g_race_hud_configuration = (FtAddress32)(uintptr_t)((uint8_t *)&g_race_hud_configuration_n[0]);
-        *(long *)&g_race_panel_resource_pitch = 227;
-        *(long *)(long *)&g_race_panel_picture_pitch = 112;
-        g_race_signs_picture = signs_picture;
-    }
-    if (g_race_render_configuration_index == 2) {
-        primary_picture = g_app_h_pan1_pic_data;
-        signs_picture = g_app_h_signs_pic_data;
-        g_race_panel_picture = primary_picture;
-        g_race_panel_secondary_picture = g_app_h_pan2_pic_data;
-        g_race_signs_picture = signs_picture;
-        g_race_panel_resource_pitch = 256;
-        (*(long * *)&g_race_panel_layout) = (long *)&g_race_panel_layout_h[0];
-        g_race_hud_configuration = (FtAddress32)(uintptr_t)((uint8_t *)&g_race_hud_configuration_h[0]);
-        g_race_panel_picture_pitch = 256;
-    }
-    /* Keep the shared table base and original DWORD field offsets; advancing
-     * this local pointer changes the emitted address calculations. */
-    descriptor = FT_RESOURCE_DESCRIPTOR;
-    command[1] = descriptor[2];
-    pitch = g_race_panel_resource_pitch;
-    command[2] = descriptor[3];
-    command[5] = pitch;
-    command[6] = 0;
-    command[7] = 0;
-    command[4] = descriptor[1] * pitch + descriptor[0] + (long)(g_race_panel_picture) + 846;
-    (void)ft_render_manage_software_resource_handle((void *)command,
-        (unsigned long)FT_RACE_RENDERER_RESOURCE_HANDLES[0]);
-    descriptor = FT_RESOURCE_DESCRIPTOR;
-    command[1] = descriptor[6];
-    pitch = g_race_panel_resource_pitch;
-    command[2] = descriptor[7];
-    command[5] = pitch;
-    command[6] = 0;
-    command[7] = 0;
-    command[4] = descriptor[5] * pitch + descriptor[4] + (long)(g_race_panel_picture) + 846;
-    (void)ft_render_manage_software_resource_handle((void *)command,
-        (unsigned long)FT_RACE_RENDERER_RESOURCE_HANDLES[1]);
-    descriptor = FT_RESOURCE_DESCRIPTOR;
-    command[1] = descriptor[10];
-    pitch = g_race_panel_resource_pitch;
-    command[2] = descriptor[11];
-    command[5] = pitch;
-    command[6] = 0;
-    command[7] = 0;
-    command[4] = descriptor[9] * pitch + descriptor[8] + (long)(g_race_panel_picture) + 846;
-    (void)ft_render_manage_software_resource_handle((void *)command,
-        (unsigned long)FT_RACE_RENDERER_RESOURCE_HANDLES[2]);
-    descriptor = FT_RESOURCE_DESCRIPTOR;
-    command[1] = descriptor[14];
-    pitch = g_race_panel_resource_pitch;
-    command[2] = descriptor[15];
-    command[5] = pitch;
-    command[6] = 0;
-    command[7] = 0;
-    command[4] = descriptor[13] * pitch + descriptor[12] + (long)(g_race_panel_picture) + 846;
-    (void)ft_render_manage_software_resource_handle((void *)command,
-        (unsigned long)FT_RACE_RENDERER_RESOURCE_HANDLES[3]);
-    descriptor = FT_RESOURCE_DESCRIPTOR;
-    command[1] = descriptor[106];
-    pitch = g_race_panel_resource_pitch;
-    command[2] = descriptor[107];
-    command[5] = pitch;
-    command[6] = 0;
-    command[7] = 0;
-    command[4] = descriptor[105] * pitch + descriptor[104] + (long)(g_race_panel_picture) + 846;
-    (void)ft_render_manage_software_resource_handle((void *)command,
-        (unsigned long)FT_RACE_RENDERER_RESOURCE_HANDLES[4]);
-    output = FT_RACE_RENDERER_RESOURCE_HANDLES + 5;
-    source_offset = 0;
-    do {
-        descriptor = (long *)((unsigned char *)FT_RESOURCE_DESCRIPTOR + source_offset);
-        command[1] = descriptor[18];
-        pitch = g_race_panel_resource_pitch;
-        command[2] = descriptor[19];
-        command[5] = pitch;
-        command[6] = 0;
-        command[7] = 0;
-        command[4] = descriptor[17] * pitch + descriptor[16] + (long)(g_race_panel_secondary_picture) + 846;
-        (void)ft_render_manage_software_resource_handle((void *)command,
-            (unsigned long)*output);
-        ++output;
-        source_offset += 16;
-    } while (source_offset < 144);
-    /* These three updates retain packet words 6/7 from the previous call;
-     * the original does not clear them again inside this loop. */
-    output = FT_RACE_RENDERER_RESOURCE_HANDLES + 14;
-    source_offset = 0;
-    do {
-        descriptor = (long *)((unsigned char *)FT_RESOURCE_DESCRIPTOR + source_offset);
-        command[1] = descriptor[110];
-        pitch = g_race_panel_resource_pitch;
-        command[2] = descriptor[111];
-        command[5] = pitch;
-        command[4] = descriptor[109] * pitch + descriptor[108] + (long)(g_race_panel_picture) + 846;
-        *output =
-            (FtAddress32)ft_render_manage_software_resource_handle((void *)command, (unsigned long)*output);
-        ++output;
-        source_offset += 16;
-    } while (source_offset < 48);
-    row = 0;
-    pitch = 227;
-    do {
-        descriptor = FT_RESOURCE_DESCRIPTOR;
-        command[1] = descriptor[134];
-        command[2] = descriptor[135];
-        command[5] = pitch;
-        command[6] = 0;
-        command[7] = 0;
-        command[4] = (descriptor[135] * row + descriptor[133]) * 227 +
-            descriptor[132] + (long)g_app_n_pan_gfx_pic_data + 846;
-        ++row;
-        FT_RACE_RENDERER_RESOURCE_HANDLES[(0x00528650 - 0x005285E0) / 4 + row] =
-            (FtAddress32)ft_render_manage_software_resource_handle((void *)command,
-            (unsigned long)FT_RACE_RENDERER_RESOURCE_HANDLES[(0x00528650 - 0x005285E0) / 4 + row]);
-    } while (row < 4);
-    row = 0;
-    do {
-        column = 0;
-        do {
-            descriptor = FT_RESOURCE_DESCRIPTOR;
-            pitch = g_race_panel_picture_pitch;
-            command[1] = descriptor[138];
-            command[2] = descriptor[139];
-            command[5] = pitch;
-            command[6] = 0;
-            command[7] = 0;
-            /* Finish the relative pixel offset before advancing the column. */
-            source_offset = (descriptor[139] * row + descriptor[137]) *
-                g_race_panel_picture_pitch + descriptor[138] * column +
-                descriptor[136];
-            command[4] = source_offset + (long)(g_race_signs_picture) + 846;
-            output = FT_RACE_RENDERER_RESOURCE_HANDLES +
-                (0x00528664 - 0x005285E0) / 4 + row * 4 + column;
-            *output = (FtAddress32)ft_render_manage_software_resource_handle((void *)command,
-                (unsigned long)*output);
-            ++column;
-        } while (column < 4);
-        ++row;
-    } while (row < 4);
+    ft_gfx_select_race_panel_pictures();
+    ft_gfx_build_race_panel_sprites(1);
 }
 
 /* Reset race timing and session state and rebuild special level mesh records.
@@ -292,7 +122,7 @@ void ft_app_reset_race_timing_state(void)
  */
 
 /* Enregistrement de voiture à un décalage en octets de g_car_state_base. */
-#define FT_AUDIO_CAR_AT(car_offset) ((FtSimCar *)(uintptr_t)(g_car_state_base + (car_offset)))
+#define FT_AUDIO_CAR_AT(car_offset) ((FtSimCar *)(uintptr_t)(((uint8_t *)g_car_state_base) + (car_offset)))
 #define FT_SOUND_REQUEST_BLOCK ((void *)g_audio_sound_request)
 #define FT_PARTICIPANT_TABLE_BYTES ((unsigned char *)(uintptr_t)g_race_participant_base)
 #define FT_CAR_RECORD_STRIDE 18508
@@ -310,16 +140,16 @@ void ft_app_reset_race_timing_state(void)
 void ft_app_initialize_game_audio_assets(void)
 {
     char sound_path[100];
-    long coordinate_value;
-    long car_offset;
-    long active_car_index;
-    FtAddress32 engine_info;
-    long sound_car_offset;
-    long name_offset;
-    long sample_index;
-    long sound_position_x;
-    long sound_position_y;
-    long audio_scale;
+    int32_t coordinate_value;
+    int32_t car_offset;
+    int32_t active_car_index;
+    uint8_t *engine_info;
+    int32_t sound_car_offset;
+    int32_t name_offset;
+    int32_t sample_index;
+    int32_t sound_position_x;
+    int32_t sound_position_y;
+    int32_t audio_scale;
 
     g_race_sound_initialization_config.unread_setting = g_race_sound_mixer_second_word;
     g_race_sound_initialization_config.mixed_voice_count = (short)g_race_sound_mixer_scale_row_count;
@@ -369,7 +199,7 @@ void ft_app_initialize_game_audio_assets(void)
                 sound_path,
                 "%s%s\\SOUND",
                 g_car_asset_directory_name,
-                g_app_car_model_names[*(long *)(void *)(FT_PARTICIPANT_TABLE_BYTES + name_offset)]);
+                g_app_car_model_names[*(int32_t *)(void *)(FT_PARTICIPANT_TABLE_BYTES + name_offset)]);
             if (ft_audio_load_sound_resource_directory_slot(sound_path, 2, active_car_index) == 0) {
                 ft_diag_debug_log("Error while loading sound\n");
                 exit(1);
@@ -379,7 +209,7 @@ void ft_app_initialize_game_audio_assets(void)
                 sound_path,
                 "%s%s\\SOUND\\ENGINE.INF",
                 g_car_asset_directory_name,
-                g_app_car_model_names[*(long *)(void *)(FT_PARTICIPANT_TABLE_BYTES + name_offset)]);
+                g_app_car_model_names[*(int32_t *)(void *)(FT_PARTICIPANT_TABLE_BYTES + name_offset)]);
             engine_info = ft_file_load_file_into_tracked_allocation(sound_path);
             if (engine_info == 0u) {
                 ft_diag_debug_log("Error while loading %s\n", sound_path);
@@ -390,13 +220,13 @@ void ft_app_initialize_game_audio_assets(void)
             do {
                 /* ENGINE.INF : quatre tables de 200 octets, dans l'ordre des champs. */
                 FT_AUDIO_CAR_AT(sound_car_offset)->engine_pitch_table_a[sample_index] =
-                    ((signed char *)(uintptr_t)engine_info)[sample_index];
+                    ((signed char *)engine_info)[sample_index];
                 FT_AUDIO_CAR_AT(sound_car_offset)->engine_volume_table_a[sample_index] =
-                    ((signed char *)(uintptr_t)engine_info)[sample_index + 200];
+                    ((signed char *)engine_info)[sample_index + 200];
                 FT_AUDIO_CAR_AT(sound_car_offset)->engine_pitch_table_b[sample_index] =
-                    ((signed char *)(uintptr_t)engine_info)[sample_index + 400];
+                    ((signed char *)engine_info)[sample_index + 400];
                 FT_AUDIO_CAR_AT(sound_car_offset)->engine_volume_table_b[sample_index] =
-                    ((signed char *)(uintptr_t)engine_info)[sample_index + 600];
+                    ((signed char *)engine_info)[sample_index + 600];
                 ++sample_index;
             } while (sample_index < FT_ENGINE_SAMPLE_BYTES);
 
@@ -425,8 +255,8 @@ void ft_app_initialize_game_audio_assets(void)
                     65536,
                     5000,
                     0,
-                    (float)(long)FT_AUDIO_CAR_AT(car_offset)->rear_axle_x,
-                    (float)(long)FT_AUDIO_CAR_AT(car_offset)->rear_axle_z);
+                    (float)(int32_t)FT_AUDIO_CAR_AT(car_offset)->rear_axle_x,
+                    (float)(int32_t)FT_AUDIO_CAR_AT(car_offset)->rear_axle_z);
 
             FT_AUDIO_CAR_AT(car_offset)->engine_voice_handles[1] =
                 ft_sound_start_positional_sound(
@@ -437,8 +267,8 @@ void ft_app_initialize_game_audio_assets(void)
                     65536,
                     5000,
                     0,
-                    (float)(long)FT_AUDIO_CAR_AT(car_offset)->rear_axle_x,
-                    (float)(long)FT_AUDIO_CAR_AT(car_offset)->rear_axle_z);
+                    (float)(int32_t)FT_AUDIO_CAR_AT(car_offset)->rear_axle_x,
+                    (float)(int32_t)FT_AUDIO_CAR_AT(car_offset)->rear_axle_z);
 
             FT_AUDIO_CAR_AT(car_offset)->response_sound_handles[0] =
                 ft_sound_start_positional_sound(0, 0, 0, -1, 0, 5000, 0, 0.0f, 0.0f);

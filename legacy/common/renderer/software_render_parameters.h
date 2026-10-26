@@ -16,10 +16,10 @@ extern "C" {
 #endif
 
 typedef struct FtSoftwareRenderParameters {
-    FtAddress32 world_record_pool_base; /* 0x00498710 */
-    FtAddress32 workspace_a;            /* 0x00498714 */
-    FtAddress32 workspace_b;            /* 0x00498718 */
-    FtAddress32 level_shadow_data;      /* 0x0049871C */
+    void **command_list;                /* 0x00498710, commandes à tracer (liste terminée par 0) */
+    uint8_t *workspace_a;               /* 0x00498714, image où tracer */
+    uint8_t *workspace_b;               /* 0x00498718 */
+    uint8_t *level_shadow_data;         /* 0x0049871C, table d'ombrage */
     int32_t viewport_left;              /* 0x00498720 */
     int32_t viewport_top;               /* 0x00498724 */
     int32_t viewport_right;             /* 0x00498728 */

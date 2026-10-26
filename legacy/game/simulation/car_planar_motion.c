@@ -11,7 +11,7 @@
 #include "simulation/car_planar_motion.h"
 
 /* Origine : 0x0040E5F0 UpdateCarPlanarMotion. */
-void __cdecl ft_sim_update_car_planar_motion(FtSimCarBody *p, long bypass_forces, double gravity_scale)
+void __cdecl ft_sim_update_car_planar_motion(FtSimCarBody *p, int32_t bypass_forces, double gravity_scale)
 {
     /* Reused as sin(heading + 1.570798) after the yaw-rate update.
      * This reuse reproduces the original S+0x14 lifetime, not a type pun. */

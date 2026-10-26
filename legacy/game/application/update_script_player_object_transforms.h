@@ -8,5 +8,5 @@
 #define FT_CAR_PAIR_CONTACT_X(index) g_app_car_pair_contact_x[index]
 #define FT_CAR_PAIR_CONTACT_Z(index) g_app_car_pair_contact_z[index]
 
-long ft_app_resolve_car_pair_contact(FtCarContactBody *first_record, FtCarContactBody *second_record);
+int32_t ft_app_resolve_car_pair_contact(FtCarContactBody *first_record, FtCarContactBody *second_record);
 #endif

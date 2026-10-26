@@ -12,19 +12,19 @@
 #pragma pack(push, 4)
 /** JOYINFOEX de WinMM (mmsystem.h), 52 octets. */
 typedef struct FtWinmmJoyInfoEx {
-    unsigned long size;
-    unsigned long flags;
-    unsigned long x_position;
-    unsigned long y_position;
-    unsigned long z_position;
-    unsigned long r_position;
-    unsigned long u_position;
-    unsigned long v_position;
-    unsigned long buttons;          /**< Un bit par bouton enfoncé. */
-    unsigned long button_number;
-    unsigned long pov;
-    unsigned long reserved1;
-    unsigned long reserved2;
+    uint32_t size;
+    uint32_t flags;
+    uint32_t x_position;
+    uint32_t y_position;
+    uint32_t z_position;
+    uint32_t r_position;
+    uint32_t u_position;
+    uint32_t v_position;
+    uint32_t buttons;          /**< Un bit par bouton enfoncé. */
+    uint32_t button_number;
+    uint32_t pov;
+    uint32_t reserved1;
+    uint32_t reserved2;
 } FtWinmmJoyInfoEx;
 
 /** JOYCAPSA de WinMM (mmsystem.h), 404 octets ; bornes des axes et nombre de boutons. */
@@ -32,25 +32,25 @@ typedef struct FtWinmmJoyCapsA {
     unsigned short manufacturer_id;
     unsigned short product_id;
     char product_name[32];
-    unsigned long x_min;            /**< +36 */
-    unsigned long x_max;
-    unsigned long y_min;
-    unsigned long y_max;
-    unsigned long z_min;
-    unsigned long z_max;
-    unsigned long button_count;
-    unsigned long period_min;
-    unsigned long period_max;
-    unsigned long r_min;            /**< +72 */
-    unsigned long r_max;
-    unsigned long u_min;
-    unsigned long u_max;
-    unsigned long v_min;
-    unsigned long v_max;
-    unsigned long caps;             /**< +96 : JOYCAPS_HASZ (1), HASR (2), HASU (4), HASV (8), HASPOV (16). */
-    unsigned long max_axes;
-    unsigned long axis_count;
-    unsigned long max_buttons;      /**< +108 */
+    uint32_t x_min;            /**< +36 */
+    uint32_t x_max;
+    uint32_t y_min;
+    uint32_t y_max;
+    uint32_t z_min;
+    uint32_t z_max;
+    uint32_t button_count;
+    uint32_t period_min;
+    uint32_t period_max;
+    uint32_t r_min;            /**< +72 */
+    uint32_t r_max;
+    uint32_t u_min;
+    uint32_t u_max;
+    uint32_t v_min;
+    uint32_t v_max;
+    uint32_t caps;             /**< +96 : JOYCAPS_HASZ (1), HASR (2), HASU (4), HASV (8), HASPOV (16). */
+    uint32_t max_axes;
+    uint32_t axis_count;
+    uint32_t max_buttons;      /**< +108 */
     char registry_key[32];
     char oem_vxd[260];
 } FtWinmmJoyCapsA;
@@ -60,10 +60,10 @@ typedef struct FtWinmmJoyCapsA {
  * (-100 à 100), boutons à 0 ou 1.
  */
 typedef struct FtJoystickState {
-    long is_present;                /**< 1 si joyGetDevCapsA a réussi. */
-    long is_enabled;                /**< 1 si un joueur utilise cette manette (réglages du menu). */
-    long query_mode;                /**< 1 : joyGetPosEx avec JOY_RETURNALL (0x8FF), sinon flags à 0. */
-    long button_count;              /**< Mis à 4 à l'initialisation ; borne la lecture des boutons. */
+    int32_t is_present;                /**< 1 si joyGetDevCapsA a réussi. */
+    int32_t is_enabled;                /**< 1 si un joueur utilise cette manette (réglages du menu). */
+    int32_t query_mode;                /**< 1 : joyGetPosEx avec JOY_RETURNALL (0x8FF), sinon flags à 0. */
+    int32_t button_count;              /**< Mis à 4 à l'initialisation ; borne la lecture des boutons. */
     short x_axis;                   /**< +0x10 */
     short y_axis;
     short z_axis;
@@ -80,7 +80,7 @@ typedef struct FtJoystickState {
 /** Les deux manettes et les masques des 32 boutons (1, 2, 4... 0x80000000). */
 typedef struct FtJoystickDevices {
     FtJoystickState joysticks[FT_JOYSTICK_COUNT];
-    unsigned long button_masks[FT_JOYSTICK_BUTTON_COUNT]; /**< +0x88 */
+    uint32_t button_masks[FT_JOYSTICK_BUTTON_COUNT]; /**< +0x88 */
 } FtJoystickDevices;
 
 /** Constantes des axes, en .rdata à l'origine : étendue et centre en pourcentage. */
@@ -112,8 +112,8 @@ extern double g_joystick_u_axis_scale[FT_JOYSTICK_COUNT];
 extern double g_joystick_v_axis_scale[FT_JOYSTICK_COUNT];
 
 
-long ft_platform_initialize_joystick_input_devices(void);
-long ft_platform_poll_joystick_input_state(void);
+int32_t ft_platform_initialize_joystick_input_devices(void);
+int32_t ft_platform_poll_joystick_input_state(void);
 int32_t ft_platform_shutdown_joystick_input(void);
 
 #endif

@@ -32,98 +32,6 @@ float g_sim_collision_contact_x;
 /** Point de contact, Z du monde. */
 float g_sim_collision_contact_z;
 
-/* Origine : 0x004290A0 AccumulateSegmentIntersection2D. */
-void ft_sim_accumulate_segment_intersection2d(
-    double first_x1,
-    double first_y1,
-    double first_x2,
-    double first_y2,
-    double second_x1,
-    double second_y1,
-    double second_x2,
-    double second_y2,
-    FtSegmentIntersectionAccumulator *result)
-{
-    const double degenerate_offset = 0.1;
-    double first_intercept;
-    double second_intercept;
-    double first_slope;
-    double second_slope;
-    double intersection_x;
-    double intersection_y;
-    double temporary;
-
-    /* The literal maps to 00479E38. An extern changes the x87 load order. */
-    if (first_x2 == first_x1) {
-        first_x2 += degenerate_offset;
-    }
-    if (first_y2 == first_y1) {
-        first_y2 += degenerate_offset;
-    }
-    if (second_x1 == second_x2) {
-        second_x2 += degenerate_offset;
-    }
-    if (second_y2 == second_y1) {
-        second_y2 += degenerate_offset;
-    }
-
-    if (first_y2 < first_y1) {
-        temporary = first_x1;
-        first_x1 = first_x2;
-        first_x2 = temporary;
-        temporary = first_y1;
-        first_y1 = first_y2;
-        first_y2 = temporary;
-    }
-    if (second_y2 < second_y1) {
-        temporary = second_x1;
-        second_x1 = second_x2;
-        second_x2 = temporary;
-        temporary = second_y1;
-        second_y1 = second_y2;
-        second_y2 = temporary;
-    }
-
-    first_slope = (first_y2 - first_y1) / (first_x2 - first_x1);
-    second_slope = (second_y2 - second_y1) / (second_x2 - second_x1);
-    if (second_slope == first_slope) {
-        return;
-    }
-
-    /* Keep both intercepts separate from the result. This declaration order
-     * preserves the measured MSVC 4.2 x87 comparisons. */
-    first_intercept = first_y1 - first_slope * first_x1;
-    second_intercept = second_y1 - second_slope * second_x1;
-    intersection_x = (first_intercept - second_intercept) /
-        (second_slope - first_slope);
-    intersection_y = intersection_x * first_slope + first_intercept;
-
-    if (intersection_y > first_y1) {
-        if (intersection_y < first_y2) {
-            if (intersection_y > second_y1) {
-                if (intersection_y < second_y2) {
-                    result->count += 1;
-                    result->x_sum += (int32_t)intersection_x;
-                    result->y_sum += (int32_t)intersection_y;
-                }
-            }
-        }
-    }
-}
-
-/* Origine : 0x00429280 ComputeWrappedClockwiseAngle. */
-double ft_sim_compute_wrapped_clockwise_angle(double first, double second)
-{
-    double angle;
-
-    angle = atan2(first, second) - 1.5707963267949;
-    if (angle < 0.0) {
-        angle += 6.2831853071796;
-    }
-
-    return 6.2831853071796 - angle;
-}
-
 /* Origine : 0x004292C0 ComputeCollisionObjectContactResponse. */
 /*
  * Computes a collision/contact response between two object records.
@@ -133,9 +41,9 @@ double ft_sim_compute_wrapped_clockwise_angle(double first, double second)
  *   object_b: second collision/contact object.
  * Returns: 1 when a response is applied, 0 when the sign tests reject it.
  */
-long ft_sim_compute_collision_object_contact_response(
-    FtCollisionObjectContactPartial *object_a,
-    FtCollisionObjectContactPartial *object_b)
+int32_t ft_sim_compute_collision_object_contact_response(
+    FtCollisionContact *object_a,
+    FtCollisionContact *object_b)
 {
     /* Narrow reads below retain the original float stores. Ordinary casts
      * alone let MSVC 4.2 reuse unrounded doubles and change the sign test. */
@@ -163,11 +71,11 @@ long ft_sim_compute_collision_object_contact_response(
     double temp_c;
     double temp_b;
     float sign_call_value;
-    long sign_b;
-    long sign_a;
+    int32_t sign_b;
+    int32_t sign_a;
     float sign_input_b;
     double sine_global;
-    long magnitude;
+    int32_t magnitude;
     double scratch_0c;
     double cosine_global;
     double correction_b;
@@ -175,8 +83,8 @@ long ft_sim_compute_collision_object_contact_response(
     double squared_delta_b;
     float correction_44;
     /* Bloc 01: first sign test from object_a. */
-    delta_a = (double)g_sim_collision_contact_x - object_a->coordinate_a_00;
-    delta_b = (double)g_sim_collision_contact_z - object_a->coordinate_b_08;
+    delta_a = (double)g_sim_collision_contact_x - object_a->coordinate_x_00;
+    delta_b = (double)g_sim_collision_contact_z - object_a->coordinate_z_08;
     angle_a_14 = (float)atan2(delta_b, delta_a);
     squared_delta_a = delta_a * delta_a;
     local_3c = (float)sqrt(squared_delta_a + delta_b * delta_b);
@@ -187,8 +95,8 @@ long ft_sim_compute_collision_object_contact_response(
     sign_a = ft_sim_get_float_sign(sign_call_value);
 
     /* Bloc 02: second object angle and radius preparation. */
-    delta_a = (double)g_sim_collision_contact_x - object_b->coordinate_a_00;
-    delta_b = (double)g_sim_collision_contact_z - object_b->coordinate_b_08;
+    delta_a = (double)g_sim_collision_contact_x - object_b->coordinate_x_00;
+    delta_b = (double)g_sim_collision_contact_z - object_b->coordinate_z_08;
     squared_delta_b = delta_b * delta_b;
     squared_delta_a = delta_a * delta_a;
     angle_b_18 = (float)atan2(delta_b, delta_a);
@@ -198,22 +106,22 @@ long ft_sim_compute_collision_object_contact_response(
     /* Bloc 03: projection values around object_a. */
     saved_sin_a_4c = sin((double)angle_a_14);
     projection_a_1c = (double)local_3c;
-    local_34 = (float)(object_a->response_a_10 -
-        ((object_a->response_c_20 * saved_sin_a_4c) * projection_a_1c));
+    local_34 = (float)(object_a->response_x_10 -
+        ((object_a->response_20 * saved_sin_a_4c) * projection_a_1c));
     saved_a_44 = cos((double)angle_a_14);
 
     /* Bloc 04: projection values around object_b. */
-    local_38 = (float)(object_a->response_b_18 +
-        ((saved_a_44 * object_a->response_c_20) * projection_a_1c));
+    local_38 = (float)(object_a->response_z_18 +
+        ((saved_a_44 * object_a->response_20) * projection_a_1c));
     saved_a_54 = sin((double)angle_b_18);
     projection_b_24 = (double)(*(float *)&radius_40);
-    local_2c = (float)(object_b->response_a_10 -
-        ((object_b->response_c_20 * saved_a_54) * projection_b_24));
+    local_2c = (float)(object_b->response_x_10 -
+        ((object_b->response_20 * saved_a_54) * projection_b_24));
     saved_b_5c = cos((double)angle_b_18);
 
     /* Bloc 05: second sign test. */
-    local_30 = (float)(object_b->response_b_18 +
-        ((saved_b_5c * object_b->response_c_20) * projection_b_24));
+    local_30 = (float)(object_b->response_z_18 +
+        ((saved_b_5c * object_b->response_20) * projection_b_24));
     temp_c = (double)(*(float *)&local_34) -
         (double)(*(float *)&local_2c);
     temp_b = (double)(*(float *)&local_38) -
@@ -237,7 +145,7 @@ long ft_sim_compute_collision_object_contact_response(
     temp_c =
         (((double)local_2c * sine_global) - ((double)local_30 * cosine_global)) -
         (((double)local_34 * sine_global) - ((double)local_38 * cosine_global));
-    magnitude = abs((long)temp_c);
+    magnitude = abs((int32_t)temp_c);
     object_a->magnitude_30 = (float)magnitude;
     object_b->magnitude_30 = (float)magnitude;
 
@@ -272,22 +180,22 @@ long ft_sim_compute_collision_object_contact_response(
         (((object_a->scale_28 / (*(float *)&projection_b_24)) * temp_c) * (-1.5)) /
         (((delta_b + projection_a_1c * saved_b_5c) *
           ((double)radius_40 * temp_b)) + 1.0);
-    object_a->response_c_20 = object_a->response_c_20 + temp_a * (*(float *)&correction_44);
+    object_a->response_20 = object_a->response_20 + temp_a * (*(float *)&correction_44);
 
     /* Bloc 11: object_a +0x10/+0x18 uses its float correction. */
-    object_a->response_a_10 = object_a->response_a_10 -
+    object_a->response_x_10 = object_a->response_x_10 -
         (sin((double)g_sim_collision_contact_angle) * correction_44);
-    object_a->response_b_18 = object_a->response_b_18 +
+    object_a->response_z_18 = object_a->response_z_18 +
         cos((double)g_sim_collision_contact_angle) * correction_44;
 
     /* Bloc 12: object_b uses its own double correction. */
-    object_b->response_c_20 = object_b->response_c_20 - temp_b * correction_b;
+    object_b->response_20 = object_b->response_20 - temp_b * correction_b;
     /* +2CD saves a double after the extended angular product has been formed.
      * Only the two linear responses reload this rounded snapshot. */
     scratch_0c = correction_b;
-    object_b->response_a_10 = object_b->response_a_10 +
+    object_b->response_x_10 = object_b->response_x_10 +
         (sin((double)g_sim_collision_contact_angle) * (*(double *)&scratch_0c));
-    object_b->response_b_18 = object_b->response_b_18 -
+    object_b->response_z_18 = object_b->response_z_18 -
         (cos((double)g_sim_collision_contact_angle) * (*(double *)&scratch_0c));
     return 1;
 }
@@ -319,13 +227,13 @@ int ft_sim_compute_collision_object_orientation_response(
     float local_20;
     float local_24;
     /* Disjoint roles: integer sign, then the saved second-segment Y delta bits. */
-    long sign_or_delta_y;
+    int32_t sign_or_delta_y;
     float local_2c;
     float first_current_x;
     float second_current_x;
     FtPoint2f *first_cursor;
     float second_current_y;
-    long first_next_index;
+    int32_t first_next_index;
     float first_delta_x;
     int first_index;
     float first_delta_y;
@@ -336,17 +244,17 @@ int ft_sim_compute_collision_object_orientation_response(
     float first_next_y;
     float first_current_y;
     int second_index;
-    long second_next_index;
+    int32_t second_next_index;
     float local_6c;
     int best_inner_index;
     FtPoint2f *second_cursor;
     int output_byte_offset;
-    long outer_index;
+    int32_t outer_index;
     float denominator;
     int inner_index;
-    long outer_byte_offset;
-    long sign_b;
-    long last_outer;
+    int32_t outer_byte_offset;
+    int32_t sign_b;
+    int32_t last_outer;
     double delta_a;
     int inner_byte_offset;
     float delta_b;
@@ -400,9 +308,9 @@ second_segment_loop:
     local_24 = first_current_x - local_14;
     local_20 = first_current_y - local_10;
 
-    sign_or_delta_y = (long)ft_math_classify_sign(
+    sign_or_delta_y = (int32_t)ft_math_classify_sign(
         (double)(local_1c * first_delta_x - local_6c * first_delta_y));
-    sign_b = (long)ft_math_classify_sign(
+    sign_b = (int32_t)ft_math_classify_sign(
         (double)(local_20 * first_delta_x - local_24 * first_delta_y));
     if (sign_b == sign_or_delta_y) {
         goto advance_second_segment;
@@ -417,25 +325,25 @@ second_segment_loop:
     local_24 = second_current_x - first_next_x;
     local_20 = second_current_y - first_next_y;
 
-    sign_or_delta_y = (long)ft_math_classify_sign(
+    sign_or_delta_y = (int32_t)ft_math_classify_sign(
         (double)(delta_b - delta_a));
-    sign_b = (long)ft_math_classify_sign(
+    sign_b = (int32_t)ft_math_classify_sign(
         (double)(local_20 * local_2c - local_24 * local_14));
     if (sign_b == sign_or_delta_y) {
         goto advance_second_segment;
     }
 
-    sign_or_delta_y = *(long *)&local_14;
+    sign_or_delta_y = *(int32_t *)&local_14;
     /* Preserve the word copies between the reused float slots. */
-    *(long *)&local_10 = *(long *)&first_delta_x;
+    *(int32_t *)&local_10 = *(int32_t *)&first_delta_x;
     /* These two narrow reads keep the saved delta load before the next copy. */
     product_a = *(float *)&sign_or_delta_y * local_10;
-    *(long *)&local_14 = *(volatile long *)&local_2c;
-    *(long *)&local_2c = *(long *)&first_delta_y;
+    *(int32_t *)&local_14 = *(volatile int32_t *)&local_2c;
+    *(int32_t *)&local_2c = *(int32_t *)&first_delta_y;
     product_b = local_14 * local_2c;
 
-    *(long *)&local_24 = *(long *)&product_a;
-    *(long *)&local_20 = *(long *)&product_b;
+    *(int32_t *)&local_24 = *(int32_t *)&product_a;
+    *(int32_t *)&local_20 = *(int32_t *)&product_b;
     denominator = local_24 - local_20;
     if (denominator == 0.0f) {
         goto advance_second_segment;
@@ -552,7 +460,7 @@ compute_angle:
  * compiler still emits is pooled with the one of
  * ft_sim_compute_collision_object_orientation_response (0x00479E68). */
 /* Origine : 0x00429A10 GetFloatSign. */
-long ft_sim_get_float_sign(float value)
+int32_t ft_sim_get_float_sign(float value)
 {
     if (value < 0.0f) {
         return -1;

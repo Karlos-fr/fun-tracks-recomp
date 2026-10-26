@@ -1,0 +1,81 @@
+# Saisie dans les menus : nom du joueur 1 (effacé puis retapé), valeur d'une option, deux touches
+# affectées (la seconde déjà prise : message de conflit), puis retour à la page principale.
+250 press RETURN
+254 release RETURN
+340 press RETURN
+344 release RETURN
+# Options
+400 press DOWN
+403 release DOWN
+415 press DOWN
+418 release DOWN
+440 press RETURN
+444 release RETURN
+# Options du joueur 1
+500 press DOWN
+503 release DOWN
+515 press DOWN
+518 release DOWN
+530 press DOWN
+533 release DOWN
+560 press RETURN
+564 release RETURN
+# Nom : saisie, trois effacements, « ABC », validation
+620 press RETURN
+624 release RETURN
+640 press BACKSPACE
+643 release BACKSPACE
+655 press BACKSPACE
+658 release BACKSPACE
+670 press BACKSPACE
+673 release BACKSPACE
+690 press A
+693 release A
+705 press B
+708 release B
+720 press C
+723 release C
+740 image
+745 press RETURN
+749 release RETURN
+# Commandes : valeur suivante deux fois
+780 press DOWN
+783 release DOWN
+795 press DOWN
+798 release DOWN
+815 press RIGHT
+818 release RIGHT
+835 press RIGHT
+838 release RIGHT
+860 image
+# Configuration du clavier
+880 press DOWN
+883 release DOWN
+895 press DOWN
+898 release DOWN
+920 press RETURN
+924 release RETURN
+# Tourner à gauche : Q
+980 press RETURN
+984 release RETURN
+1000 press Q
+1003 release Q
+# Tourner à droite : Q aussi (déjà prise)
+1030 press DOWN
+1033 release DOWN
+1050 press RETURN
+1054 release RETURN
+1070 press Q
+1073 release Q
+1090 image
+# Retour à la page principale
+1200 press ESCAPE
+1204 release ESCAPE
+1240 press ESCAPE
+1244 release ESCAPE
+1280 press ESCAPE
+1284 release ESCAPE
+1320 press ESCAPE
+1324 release ESCAPE
+1360 image
+1400 end

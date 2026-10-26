@@ -1,5 +1,8 @@
 #ifndef FUNTRACKS_APPLICATION_PROCESS_MAIN_MENU_INPUT_AND_STATE_H
 #define FUNTRACKS_APPLICATION_PROCESS_MAIN_MENU_INPUT_AND_STATE_H
+#include "application/menu_object_records.h"
+#include "renderer/sprite_descriptor.h"
+#include "renderer/cdp_types.h"
 
 #include "application/main_menu_runtime.h"
 #include "application/menu_pages.h"
@@ -636,14 +639,12 @@ extern FtMenuTextElement g_menu_fr_main_quit_captions[2];
 extern FtMenuItem g_menu_fr_main_items[5];
 extern FtMenuObjectRecord g_menu_fr_pages[24];
 extern FtMenuObjectRecord *g_menu_fr_screens[128];
-extern FtAddress32 g_menu_default_language_pages[150];
-extern int16_t g_render_default_transitions[25][32];
+extern FtMenuObjectRecord *g_menu_default_language_pages[150];
 extern int32_t g_menu_needs_redraw;
 extern int32_t g_menu_available_car_indices[11];
 extern int32_t g_menu_is_track_picture_refresh_requested;
 extern int32_t g_menu_available_car_count;
-extern FtAddress32 g_menu_language_pages[6][25];
-extern FtAddress32 g_menu_screens_by_language[6];
+extern FtMenuObjectRecord *g_menu_language_pages[6][FT_MENU_PAGE_COUNT];
 extern unsigned char g_menu_fr_track_label_loaded_groups;
 extern unsigned char g_menu_en_track_label_loaded_groups;
 extern unsigned char g_menu_de_track_label_loaded_groups;
@@ -652,7 +653,7 @@ extern unsigned char g_menu_es_track_label_loaded_groups;
 extern unsigned char g_menu_sv_track_label_loaded_groups;
 extern int32_t g_keyboard_cheat_toggle_flags[10];
 
-int ft_app_initialize_track_label_record_banks(void);
+FtMenuObjectRecord *ft_app_initialize_track_label_record_banks(void);
 int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, signed char command);
 void ft_app_process_keyboard_cheat_codes(void);
 
