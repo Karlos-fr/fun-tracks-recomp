@@ -364,9 +364,7 @@ cleanup:
     ft_platform_release_named_memory_arena(recording_arena);
 }
 #define FT_FRAME_BUFFER_BYTE_COUNT 0x75300
-#define FT_FUN_WIN_BTZ_SIZE 1431
 #define FT_SESSION_TRACKED_ALLOCATION g_race_source_picture_buffer
-#define FT_FUN_WIN_BTZ_BUFFER ((void *)&g_settings_race)
 #define FT_FUN_WIN_BTZ_FILE_NAME "fun_win.btz"
 #define FT_MAIN_MEMORY_ARENA g_race_memory_arena
 
@@ -402,10 +400,7 @@ void ft_app_reload_session_resources(void)
     ft_render_release_lft_font(g_race_font_handles.speed[2]);
 
     ft_app_release_session_resource_collection();
-    ft_file_write_exact_file_contents(
-        FT_FUN_WIN_BTZ_FILE_NAME,
-        FT_FUN_WIN_BTZ_BUFFER,
-        FT_FUN_WIN_BTZ_SIZE);
+    ft_file_write_settings(FT_FUN_WIN_BTZ_FILE_NAME, &g_settings_race);
     for (byte_index = 0;
          byte_index < FT_FRAME_BUFFER_BYTE_COUNT;
          ++byte_index) {
@@ -544,9 +539,7 @@ void ft_app_release_renderer_session_resources(void)
 #undef FT_GHOST_WHEEL_MESH_COPY_BASE
 #undef FT_GHOST_BODY_MESH_STORAGE_BASE
 #undef FT_FRAME_BUFFER_BYTE_COUNT
-#undef FT_FUN_WIN_BTZ_SIZE
 #undef FT_SESSION_TRACKED_ALLOCATION
-#undef FT_FUN_WIN_BTZ_BUFFER
 #undef FT_FUN_WIN_BTZ_FILE_NAME
 #undef FT_MAIN_MEMORY_ARENA
 #define FT_FRAME_RATE_SAMPLE_TOTAL g_frame_rate_sample_total

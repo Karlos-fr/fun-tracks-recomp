@@ -10,6 +10,7 @@
  */
 #include "runtime/file_utility.h"
 #include "platform/memory_resource_management.h"
+#include <stdlib.h>
 #include <string.h>
 
 extern int32_t g_diag_last_diagnostic_line;
@@ -128,4 +129,42 @@ int32_t ft_file_check_readable_file(const char *file_name)
 
     ft_fs_close(file);
     return 1;
+}
+
+/* Recomp (étape 8.4) : le jeu lisait et écrivait fun_win.btz comme l'image de sa structure en
+ * mémoire ; ces deux fonctions passent par la lecture champ par champ (game/settings). */
+int32_t ft_file_read_settings(const char *file_name, FtSettings *settings)
+{
+    FtFsFile *file;
+    int32_t size;
+    uint8_t *bytes;
+    int32_t transferred;
+
+    file = ft_fs_open_read(file_name);
+    if (file == NULL) {
+        return 0;
+    }
+    size = (int32_t)ft_fs_get_size(file);
+    bytes = (uint8_t *)malloc(size > 0 ? (size_t)size : 1);
+    if (bytes == NULL) {
+        ft_fs_close(file);
+        return 0;
+    }
+    transferred = (int32_t)ft_fs_read(file, bytes, (uint32_t)size);
+    ft_fs_close(file);
+    if (transferred != size) {
+        free(bytes);
+        return 0;
+    }
+    ft_settings_decode(bytes, (size_t)size, settings);
+    free(bytes);
+    return 1;
+}
+
+int32_t ft_file_write_settings(const char *file_name, const FtSettings *settings)
+{
+    uint8_t bytes[FT_SETTINGS_FILE_SIZE];
+
+    ft_settings_encode(settings, bytes);
+    return ft_file_write_exact_file_contents(file_name, bytes, FT_SETTINGS_FILE_SIZE);
 }

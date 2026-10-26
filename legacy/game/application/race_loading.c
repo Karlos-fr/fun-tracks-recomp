@@ -849,10 +849,8 @@ void ft_app_load_selected_track_configuration(void)
     }
     file_size = ft_file_get_file_size_by_path(g_app_settings_file_name);
     ft_fs_close(file);
-    /* Bizarrerie d'origine : le fichier est lu en entier, quelle que soit sa taille ; un fichier
-     * de plus de 1 431 octets déborderait de g_settings_race. */
-    if (ft_file_read_exact_file_slice_at_offset(g_app_settings_file_name,
-                                   &g_settings_race, file_size, 0) == 0) {
+    /* L'original lisait le fichier entier sur g_settings_race, quelle que soit sa taille. */
+    if (ft_file_read_settings(g_app_settings_file_name, &g_settings_race) == 0) {
         ft_diag_debug_log("LOAD ERROR\n");
         _exit(1);
     }

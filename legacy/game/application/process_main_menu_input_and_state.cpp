@@ -134,7 +134,6 @@ extern FtMenuTransitionCallback g_menu_default_transition_callbacks[5];
 /* Origine : 0x00404A40 InitializeTrackLabelRecordBanks. */
 FtMenuObjectRecord *ft_app_initialize_track_label_record_banks(void)
 {
-    int32_t configuration_version = 0;
     int32_t language;
     int32_t page_index;
     unsigned char initialized_groups;
@@ -2840,9 +2839,11 @@ FtMenuObjectRecord *ft_app_initialize_track_label_record_banks(void)
     memcpy(g_settings_menu.track_records, g_app_default_configuration_word_storage,
            sizeof(g_app_default_configuration_word_storage));
     if (ft_file_check_readable_file("fun_win.btz") != 0) {
-        ft_file_read_exact_file_slice_at_offset("fun_win.btz", &configuration_version, 4, 0);
-        if (configuration_version == 31) {
-            ft_file_read_exact_file_slice_at_offset("fun_win.btz", &g_settings_menu, 1431, 0);
+        /* Le fichier n'est repris que s'il est de la version 31 (premier mot). */
+        FtSettings saved = g_settings_menu;
+
+        if (ft_file_read_settings("fun_win.btz", &saved) != 0 && saved.version == 31) {
+            g_settings_menu = saved;
         }
     }
 

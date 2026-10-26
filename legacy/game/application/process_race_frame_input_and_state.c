@@ -849,7 +849,7 @@ void ft_app_save_fun_win_btz_state(void)
     /* La taille de vue et la résolution changées pendant la course sont gardées. */
     g_settings_race.view_size_index = FT_SESSION_SAVE_SOURCE_STATE;
     g_settings_race.resolution = FT_GRAPHICS_MODE_SELECTION;
-    ft_file_write_exact_file_contents(FT_FUN_WIN_BTZ_FILE_NAME, &g_settings_race, sizeof(g_settings_race));
+    ft_file_write_settings(FT_FUN_WIN_BTZ_FILE_NAME, &g_settings_race);
 }
 #undef FT_FUN_WIN_BTZ_ORDER
 #undef FT_FUN_WIN_BTZ_FILE_NAME
