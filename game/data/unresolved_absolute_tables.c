@@ -1,19 +1,15 @@
+/**
+ * @file unresolved_absolute_tables.c
+ * @brief Tables de l'original dont le module propriétaire n'est pas établi.
+ *
+ * Chaque bloc garde la taille complète observée dans l'original ; aucune frontière de fichier
+ * d'origine n'est affirmée.
+ */
 #include "game/data/unresolved_absolute_tables.h"
 #include "render/software/sprite_descriptor.h"
 #include "game/data/global_data_links.h"
 
-/* Complete storage blocks retained here until original compilation-unit
- * ownership is established. Caller headers prove use, not ownership.
- * Descriptive names follow observed roles; GLOBAL markers retain addresses. */
 
-
-/* Defined by update_script_player_object_transforms.c (0x004929F8). */
-
-/* Defined by game_lifecycle_graphics.c (0x00497290). */
-
-/* Defined by game_lifecycle_graphics.c (0x00497D54). */
-
-/* Defined by game_lifecycle_graphics.c (0x00498388). */
 
 /** Vignettes 51 x 44 des voitures tirées des graphismes système, dessinées à côté du nom de chaque joueur réseau. */
 /* Origine : 0x004BE7D0 g_FtOpaqueZeroFillRegion_004BE7D0+0x0. */
@@ -41,9 +37,8 @@ uint8_t g_race_hud_slot_timers[80];
 
 
 
-/* Complete observed contiguous footprints. No original object boundary is claimed.
- * Bounds buffers: eight slots with strides 200, 4*2080, 120 and 60.
- * Lookup workspace: two 64 KiB pages retain the original alignment calculation. */
+/* Blocs contigus observés en entier ; aucune frontière de fichier d'origine n'est affirmée.
+ * Boîtes englobantes : huit emplacements de 200, 4 × 2080, 120 et 60 octets. */
 
 /* Origine : 0x00527F80 g_FtObservedAbsoluteData_00527F80. */
 /** Boîtes englobantes particulières des voitures : huit emplacements de 200 octets. */
@@ -59,17 +54,7 @@ unsigned char g_sim_car_wheel_meshes[66560];
 unsigned char g_sim_car_shadow_bounds[960];
 
 /* Origine : 0x00553010 g_PerCarRecordProcessed. */
+/** 1 pour chaque voiture dont le meilleur temps est déjà inscrit (remis à 0 au départ). */
 int32_t g_race_is_best_time_recorded[8];
 
-/* Defined by game_lifecycle_graphics.c (0x004974D8). */
-
-/* Defined by game_lifecycle_graphics.c (0x00497718). */
-
-/* Defined by game_lifecycle_graphics.c (0x00497958). */
-
-/* Defined by game_lifecycle_graphics.c (0x00497C08). */
-
-/* Defined by game_lifecycle_graphics.c (0x00497C78). */
-
-/* Defined by game_lifecycle_graphics.c (0x00497CE8). */
 

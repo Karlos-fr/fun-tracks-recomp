@@ -1,7 +1,10 @@
-/*
- * Named linkage carriers for proven original globals that otherwise remain
- * anonymous compiler literals.  This source is linked after reconstructed
- * function sources so exposing the names does not perturb their literal pools.
+/**
+ * @file global_data_links.c
+ * @brief Données globales de l'original rangées ensemble faute de module propriétaire établi.
+ *
+ * Ces données n'avaient pas de nom dans l'original (simples adresses) ; elles sont nommées ici
+ * d'après leurs lecteurs et leurs écrivains. Le fichier venait en fin d'édition des liens dans
+ * le decomp, pour ne pas déranger les constantes des autres fichiers.
  */
 
 #include "game/base_types.h"
@@ -42,9 +45,8 @@
 #include "game/world/transparent_sprite_object_update.h"
 
 /*
- * Partially understood zero-filled state blocks.  Their byte extents are
- * proven by the original accesses and the adjacent known symbols; field
- * layouts remain intentionally opaque.
+ * Blocs d'état mis à zéro au départ, compris en partie : leur taille est établie par les accès
+ * de l'original et par les données voisines connues ; leurs champs restent opaques.
  */
 
 /* Version text after the sound state (0x004BA79C); referenced by no code,
@@ -84,10 +86,10 @@ double g_race_start_countdown_time;
 
 
 
-/* Mesh passed by ft_sim_update_lightning_object (0x00430300) to 0x004471A0.
- * Header: 17 vertices, 22 faces; then 17 x/y/z triples and 22 five-word
- * faces (0x00493D9C-0x00493F5B). 163 words = 652 bytes; the words after
- * 0x00493F5C have no proven link to this mesh. */
+/* Maillage passé par ft_sim_update_lightning_object (0x00430300) à 0x004471A0.
+ * En-tête : 17 sommets, 22 faces ; puis 17 triplets x, y, z et 22 faces de cinq mots
+ * (0x00493D9C-0x00493F5B). 163 mots, soit 652 octets ; les mots qui suivent 0x00493F5C n'ont
+ * aucun lien établi avec ce maillage. */
 
 
 /* END AUTO-PORTED STRING DATA */
@@ -124,13 +126,13 @@ uint32_t g_menu_is_entry_selection_kept;
 
 
 
-/* Menu texts referenced by the text elements (contents of the original). */
+/* Textes des menus cités par les éléments de texte (contenu de l'original). */
 /* Menu texts 0x00491020-0x00491F93 are defined by main_menu_runtime.c. */
 
 
-/* Bank 5 menu object pointer table, 128 entries. ft_app_move_renderer_selection
- * (0x00411580) indexes it with transition targets beyond entry 25, so the
- * whole table is one object (separate tails were padded apart by MSVC). */
+/* Table des objets de menu de la banque 5, 128 entrées. ft_app_move_renderer_selection
+ * (0x00411580) l'indexe avec des cibles de transition au-delà de l'entrée 25 : la table entière
+ * est donc un seul objet (des morceaux séparés seraient espacés par MSVC). */
 
 
 /* 25 default transition records of 32 signed words. */
@@ -141,8 +143,8 @@ uint32_t g_menu_is_entry_selection_kept;
 /* Defined by world_scene.c (0x0049C9A4). */
 
 
-/* After the keyboard table (0x004BA658, 84 bytes): four zero bytes, then
- * the font module version text; referenced by no code, owner object unknown. */
+/* Après la table du clavier (0x004BA658, 84 octets) : quatre octets nuls, puis le texte de
+ * version du module des polices ; lu par aucun code, fichier propriétaire inconnu. */
 
 
 
@@ -214,14 +216,14 @@ int32_t g_render_lft_font_slots[13093];
 
 /* BEGIN PORTED RDATA CONSTANT BLOCKS */
 
-/* 0x00479E10 (500.0) and 0x00479E18 (850.0) are compiler constants of
- * car_simulation_runtime (ft_sim_find_track_surface_near_car). The three doubles that
- * follow (0.0, 0.0, 1.0) are referenced by no code; owner unknown. */
-/* 0x0047AEB0..0x0047AEBF are the two opcode 8 scale constants emitted by
- * world_renderer_commands.c; only the float 1.0 that follows stays here. */
+/* 0x00479E10 (500.0) et 0x00479E18 (850.0) sont des constantes du compilateur dans
+ * car_simulation_runtime (ft_sim_find_track_surface_near_car). Les trois doubles qui suivent
+ * (0.0, 0.0, 1.0) ne sont lus par aucun code ; propriétaire inconnu. */
+/* 0x0047AEB0..0x0047AEBF sont les deux constantes d'échelle de la commande 8, émises par
+ * world_renderer_commands.c ; seul le flottant 1.0 qui les suit reste ici. */
 
-/* 0x0047AEF0..0x0047AFC7 is the literal pool of renderer/resource_memory.c.
- * The words that follow belong to later objects not yet rebuilt in C. */
+/* 0x0047AEF0..0x0047AFC7 est la réserve de constantes de renderer/resource_memory.c. Les mots
+ * qui suivent appartiennent à des fichiers suivants, pas encore réécrits en C. */
 /* END PORTED RDATA CONSTANT BLOCKS */
 
 /* BEGIN AUTO-PORTED TABLE DATA */
@@ -387,7 +389,8 @@ uint8_t *g_race_track_section_table;
 /* Origine : 0x00553788 g_FtObservedAbsoluteData_00553780. */
 FtAnimatedObjectTransform *g_race_car_name_objects;
 
-/* Mode 7 output flag (0, 1 or 2), set by the race frame and the car input. */
+/* Suite de la course une fois finie (0, 1 ou 2), posée par l'image de course et par les
+ * commandes de la voiture. */
 /* Origine : 0x00527F70 g_FtMode7OutputFlag. */
 int32_t g_game_mode7_output_flag;
 
@@ -395,7 +398,6 @@ int32_t g_game_mode7_output_flag;
 /* Origine : 0x00527F74 g_FtLevelShdAlignedAllocation. */
 uint8_t *g_level_shd_aligned_allocation;
 
-/* Palette mode read from the track configuration. */
 /* Origine : 0x00527F78 g_FtPaletteMode. */
 int32_t g_race_is_mip_mapping_enabled;
 
@@ -472,8 +474,8 @@ int32_t g_race_sound_mixer_scale_row_count;
 /* Origine : 0x004BE738 g_FtMenuResourceDescriptor. */
 FtSpriteDescriptor g_menu_resource_descriptor;
 
-/* Size of baltazar\data\menucar.plc (menu_canada_resources.c). It was only
- * reachable through the former 0x004BE748[20] block, which overlapped it. */
+/* Taille de baltazar\data\menucar.plc (menu_canada_resources.c). Elle n'était atteinte que par
+ * l'ancien bloc 0x004BE748[20], qui la recouvrait. */
 /* Origine : 0x004BE758 g_FtMenuCarPlacementFileSize. */
 int32_t g_menu_car_placement_file_size;
 
@@ -593,8 +595,8 @@ extern void _fptrap(void);
 /* BEGIN RESOLVED ABSOLUTE REVIEWED RANGES */
 /* END RESOLVED ABSOLUTE REVIEWED RANGES */
 
-/* Zero-filled data used by the menu files compiled as C++ (which would
- * place it in their own .bss); file of origin not proven. */
+/* Données mises à zéro employées par les fichiers des menus compilés en C++ (qui les auraient
+ * placées dans leur propre .bss) ; fichier d'origine non établi. */
 /* src/game/application/menu_canada_resources.cpp */
 /* Origine : 0x004BE734 g_FtObservedAbsoluteData_004BE734. */
 int32_t g_menu_script_file_size;

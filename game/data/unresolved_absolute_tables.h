@@ -1,3 +1,7 @@
+/**
+ * @file unresolved_absolute_tables.h
+ * @brief Tables de l'original dont le module propriétaire n'est pas établi.
+ */
 #ifndef FUNTRACKS_UNRESOLVED_ABSOLUTE_TABLES_H
 #define FUNTRACKS_UNRESOLVED_ABSOLUTE_TABLES_H
 #include "game/base_types.h"
@@ -20,5 +24,7 @@ extern unsigned char g_sim_car_special_bounds[1600];
 extern unsigned char g_sim_car_wheel_meshes[66560];
 /** Boîtes englobantes des ombres des voitures : huit emplacements de 120 octets. */
 extern unsigned char g_sim_car_shadow_bounds[960];
+/** 1 pour chaque voiture dont le meilleur temps a déjà été inscrit dans le tableau des records
+ *  à la fin de la course ; remis à 0 au départ. */
 extern int32_t g_race_is_best_time_recorded[8];
 #endif

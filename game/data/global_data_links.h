@@ -129,6 +129,7 @@ extern uint8_t *g_race_level_texture_addresses[50];
 extern int32_t g_race_hud_slot_triggered[4];
 /** Décalages des quatre roues de chaque voiture en Z et en X (quatre mots par modèle). */
 extern int32_t g_race_wheel_offsets_z[44];
+/** Décalage en x de chaque roue (quatre par modèle de voiture) depuis le centre de la voiture. */
 extern int32_t g_race_wheel_offsets_x[44];
 /** Positions de l'interface de la configuration de rendu active (g_race_hud_configuration_s,
  *  _n ou _h). */
@@ -158,6 +159,8 @@ extern int32_t g_race_track_scores[8];
 /** Décalage horizontal et vertical de la pluie ou de la neige, par caméra (la chute repart au
  *  sommet sous -800). */
 extern int32_t g_sim_precipitation_offset_x_by_camera[2];
+/** Hauteur de chute de la pluie ou de la neige, par caméra : descend à chaque image et repart
+ *  d'en haut sous -800. */
 extern int32_t g_sim_precipitation_offset_y_by_camera[2];
 /** Voiture dont l'interaction avec la piste est recalculée à cette image en réseau, à tour de rôle. */
 extern int32_t g_race_network_sync_car_index;
@@ -186,6 +189,7 @@ extern int16_t g_track_geometry_table_by_track[8];
 /** Résultats et positions X des collisions avec la piste. */
 /** Résultat commun des recherches de sol sous les sondes des voitures. */
 extern struct FtSimTrackContact g_sim_track_collision_results;
+/** Coordonnées x des triangles de piste trouvés sous une sonde de voiture. */
 extern int32_t g_sim_track_collision_positions_x[10];
 
 /* --- Session et présentation de course (race_session.c, race_presentation.c, HUD) -------------- */
@@ -228,22 +232,41 @@ extern FtWorldMesh *g_car_mesh_table[11];
  *  ft_audio_start_sound_voice. Bizarrerie d'origine : la requête lit un mot à +0x1C, après la fin
  *  de ces 28 octets. */
 extern uint8_t g_audio_sound_request[28];
+/** Image 8 bits de la course (489 600 octets, jusqu'à 800 × 600), où tout est tracé avant la
+ *  présentation. */
 extern uint8_t *g_frame_buffer;
+/** Temps écoulé depuis l'image précédente, en unités d'horloge du jeu. */
 extern double g_frame_delta_time;
+/** Hauteur de l'image de course, en pixels. */
 extern uint32_t g_frame_height;
+/** Largeur de l'image de course, en pixels. */
 extern uint32_t g_frame_width;
+/** Palette en cours d'affichage (768 octets), envoyée à l'écran par le réglage de l'affichage. */
 extern uint8_t *g_game_active_palette_buffer_address;
+/** Vue 3D principale : caméra et projection de la scène du monde (menus et course). */
 extern FtWorldRendererState *g_game_main_render_state_address;
+/** 1 quand l'écran des résultats du championnat propose de continuer (circuit suivant ou
+ *  nouvelle tentative), 0 quand le championnat est fini ou perdu. */
 extern int32_t g_game_mode7_confirm_enabled;
+/** Suite de la course une fois finie : 1 la recommencer (nouvelle tentative du championnat ou
+ *  demande de l'hôte réseau), sinon retour aux menus (0, ou 2 après une question validée). */
 extern int32_t g_game_mode7_output_flag;
+/** 1 : le prochain réglage de l'affichage saute la préparation (palette, effacement, échange). */
 extern int32_t g_game_skip_display_mode_prepass_once;
 /** Mis à 1 quand un message d'erreur graphique est écrit (mode graphique refusé) et lu par aucun
  *  code ; remis à 0 à l'initialisation du jeu. */
 extern int32_t g_game_unread_graphics_error_flag;
+/** Mode d'affichage choisi (0 320 × 200, 1 640 × 480, 2 800 × 600), indice de
+ *  g_display_dimensions. */
 extern uint32_t g_gfx_display_mode_index;
+/** 1 quand le son des menus est actif (carte son présente et initialisée). */
 extern int32_t g_gfx_is_sound_queue_enabled;
+/** Image 8 bits des menus (64 321 octets), où le frontend trace ses pages. */
 extern uint8_t *g_gfx_software_framebuffer;
+/** Message d'erreur graphique (« Cannot set graphics mode. »), affiché en quittant le jeu. */
 extern char g_graphics_error_buffer_anchor[256];
+/** États des touches (un octet par code) que le lecteur de script lit pour les commandes des
+ *  pages. */
 extern uint8_t *g_input_state_byte_table_base;
 /** SHD level buffer, aligned on 64 KB by ft_app_load_level_data_bundle. */
 extern uint8_t *g_level_shd_aligned_allocation;
@@ -268,6 +291,7 @@ extern FtSoftwareRendererResourceHandle *g_menu_car_picture_sprite;
 extern uint8_t *g_menu_car_pictures;
 /** Contenu de baltazar/data/menucar.plc : placements des voitures du menu. */
 extern uint8_t *g_menu_car_placement_file;
+/** Taille de baltazar/data/menucar.plc. */
 extern int32_t g_menu_car_placement_file_size;
 /** Contenu de baltazar/data/car_sel.pic. */
 extern uint8_t *g_menu_car_select_pictures;
@@ -277,6 +301,7 @@ extern FtSoftwareRendererResourceHandle *g_menu_car_select_sprite;
 extern int32_t g_menu_car_spin_time;
 /** Allocation de baltazar/data/menucar.tex agrandie de 64 Ko ; les textures sont placées à l'adresse alignée sur 64 Ko qu'elle contient. */
 extern uint8_t *g_menu_car_texture_allocation;
+/** Taille de baltazar/data/menucar.tex. */
 extern int32_t g_menu_car_texture_size;
 /** Temps cumulé (27 par image) avant de vérifier que la piste CD joue encore ; vérifiée au-delà de 2000. */
 extern int32_t g_menu_cd_check_timer;
@@ -314,6 +339,8 @@ extern double g_menu_frame_time_step;
 extern int32_t g_menu_frontend_result;
 /** Image ign_logo.pic, 9 861 octets. Origine : 0x004BEB48. */
 extern uint8_t *g_menu_ign_logo_picture;
+/** Temps restant pendant lequel les commandes des menus sont ignorées ; baisse de 27 par pas
+ *  du lecteur de script. */
 extern int32_t g_menu_input_lock_time;
 /** Décodeur de l'animation CDP d'introduction du frontend (ign*.cdp), image après image. */
 extern FtCdpDecoder g_menu_intro_decoder;
@@ -363,6 +390,8 @@ extern FtMenuPaletteResources g_menu_palette_resources;
 extern int32_t g_menu_pending_network_role_selection;
 /** Phase de l'oscillation de l'aperçu 3D du menu, ramenée dans une période de 2,1176. */
 extern double g_menu_preview_phase;
+/** Fondu de sortie du jeu depuis les menus : 0 au repos, part de 0,01 ; à 28,8 les réglages
+ *  sont écrits et le frontend rend 3 (quitter). */
 extern double g_menu_quit_fade_time;
 /** Description d'image que les menus remplissent avant chaque création de ressource. */
 extern FtSpriteDescriptor g_menu_resource_descriptor;
@@ -388,10 +417,15 @@ extern double g_menu_script_step_fraction;
 extern int32_t g_menu_script_step_index;
 /** Non nul : la mise à jour du frontend s'arrête aussitôt. Le jeu ne fait que le remettre à 0 à l'initialisation des menus. */
 extern int32_t g_menu_skip_frontend_update;
+/** 1 si le son a pu être initialisé au réglage de l'affichage des menus. */
 extern int32_t g_menu_sound_available;
 /** src/game/renderer/update_frontend_sequence_frame.cpp */
 extern int32_t g_menu_sound_output_level;
+/** Copie de g_gfx_is_sound_queue_enabled donnée au lecteur de script : non nul, les pages
+ *  jouent leurs sons. */
 extern int32_t g_menu_sound_queue_flag_address;
+/** Fondu de départ de la course depuis les menus : 0 au repos, part de 0,01 ; à 28,8 les
+ *  réglages sont écrits et le frontend rend 2 (lancer la course). */
 extern double g_menu_start_race_fade_time;
 /** Groupes de libellés de pistes déjà construits pour la banque suédoise (un bit par groupe). */
 extern unsigned char g_menu_sv_track_label_loaded_groups;
@@ -403,9 +437,13 @@ extern FtSoftwareRendererResourceHandle *g_menu_title_sprite;
 extern FtSoftwareRendererResourceHandle *g_menu_track_picture_sprite;
 /** Contenu de baltazar/data/trk_spr.pic : vignettes des pistes du menu. */
 extern uint8_t *g_menu_track_sprites;
+/** Actions des entrées de menu : une entrée d'action n > 0 appelle la fonction n - 1 à la
+ *  validation. */
 extern FtMenuTransitionCallback *g_menu_transition_callbacks;
 /** Nombre de pages de la table des transitions (25). */
 extern uint32_t g_menu_transition_count;
+/** Dernière transition de page jouée par le lecteur de script. Bizarrerie d'origine : jamais
+ *  lue. */
 extern int32_t g_menu_transition_index;
 /** Table des transitions entre pages (FtRendererTransitionRecord par page). */
 extern FtMenuTransition *g_menu_transitions;
@@ -422,6 +460,8 @@ extern uint8_t *g_menu_white_palette;
 /** Transformations des objets voiture (32 octets par voiture : position, angles), allouées à la
  *  création du monde. */
 extern FtAnimatedObjectTransform *g_race_car_object_transforms;
+/** Réglage is_mip_mapping_enabled de la course : 1 construit des textures réduites selon la
+ *  distance (avec la table de conversion de palette), 0 garde une seule taille. */
 extern int32_t g_race_is_mip_mapping_enabled;
 /** Nombre de lignes du tableau des résultats : participants arrivés ou éliminés. */
 extern int32_t g_race_result_row_count;
@@ -438,6 +478,8 @@ extern int32_t g_render_lft_font_slots[13093];
 extern FtPointerTableState g_render_resource_index_chain;
 /** Table de recherche des ressources du moteur de rendu. */
 extern FtPointerTableState g_render_resource_lookup_table;
+/** Table des descripteurs de ressource du moteur de rendu, indexée par poignée (copie par
+ *  indice). */
 extern FtPointerTableState g_render_resource_next_slot;
 /** Table des enregistrements de ressource du moteur de rendu. */
 extern FtPointerTableState g_render_resource_record_table;

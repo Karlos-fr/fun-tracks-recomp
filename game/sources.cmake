@@ -165,9 +165,7 @@ set(FT_LEGACY_GAME_SOURCES
     game/renderer/renderer_registry.c
     game/input/registered_resource_slots.c
     game/renderer/font_shutdown.c
-    game/data/bootstrap.c
     game/data/global_data_links.c
-    game/data/proven_data_constants.c
     game/data/unresolved_absolute_tables.c
 )
 
