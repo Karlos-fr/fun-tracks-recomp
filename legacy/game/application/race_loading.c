@@ -340,7 +340,7 @@ extern char g_graphics_error_buffer_anchor[256];
 extern uint8_t *g_race_small_work_buffer_a;
 extern uint8_t *g_race_large_work_buffer;
 extern uint8_t *g_race_small_work_buffer_b;
-extern FtAddress32 g_race_world_render_data;
+extern uint8_t *g_race_world_render_data;
 extern uint8_t *g_render_active_color_lookup_table;
 
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \

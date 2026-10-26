@@ -95,7 +95,9 @@ static int32_t s_view_cache_scale_y;
 /* Origine : 0x004CDC24 g_FtObservedAbsoluteData_004CDC24. */
 static int32_t s_view_cache_clip_max_y;
 /* Origine : 0x004CDC28 g_FtRendererCurrentResourceData. */
-static FtAddress32 g_render_current_resource_data;
+/* Plans de texture de l'objet courant (table de ft_scene_build_texture_mipmaps) : indices -5 à -1,
+ * niveaux de détail ; 0 à 15, blocs interpolés. */
+static uint8_t *const *g_render_current_resource_data;
 /* Origine : 0x004CDC2C g_FtObservedAbsoluteData_004CDC2C. */
 static int32_t s_texel17_bucket;
 /* Origine : 0x004CDC30 g_FtObservedAbsoluteData_004CDC30. */
@@ -126,7 +128,7 @@ static int32_t s_depth17_screen_area;
 /* Origine : 0x004CDC60 g_FtObservedAbsoluteData_004CDC60. */
 static int32_t s_view_fixed_matrix[9];
 /* Origine : 0x004CDC84 g_FtRendererBucketNodeAllocationCursor. */
-static FtAddress32 g_render_bucket_node_allocation_cursor;
+static FtRendererBucketNode *g_render_bucket_node_allocation_cursor;
 /* Origine : 0x004CDC88 g_FtObservedAbsoluteData_004CDC88+0x0. */
 static int32_t s_depth21_third_offset;
 /* Origine : 0x004CDC8C g_FtObservedAbsoluteData_004CDC88+0x4. */
@@ -160,7 +162,7 @@ static int32_t s_depth21_third_depth;
 /* Origine : 0x0050DD24 g_FtObservedAbsoluteData_0050DD18+0xc. */
 static int32_t s_depth17_world_kind;
 /* Origine : 0x0050DD28 g_FtRendererCurrentWorldRecord. */
-static FtAddress32 g_render_current_world_record;
+static const FtSpatialObject *g_render_current_world_record;
 /* Origine : 0x0050DD2C g_FtObservedAbsoluteData_0050DD2C. */
 static int32_t s_view_cache_clip_min_y;
 /* Origine : 0x0050DD30 g_FtObservedAbsoluteData_0050DD30. */
@@ -208,7 +210,7 @@ static int32_t s_depth21_screen_area;
 /* Origine : 0x0050DD88 g_FtObservedAbsoluteData_0050DD70+0x18. */
 static int32_t s_view_cache_clip_min_x;
 /* Origine : 0x0050DD8C g_FtRendererCurrentTripletTableBase. */
-static FtAddress32 g_render_current_triplet_table_base;
+static int32_t *g_render_current_triplet_table_base;
 /* Origine : 0x0050DD90 g_FtObservedAbsoluteData_0050DD90+0x0. */
 static int32_t s_plain17_clip_extent;
 /* Origine : 0x0050DD94 g_FtObservedAbsoluteData_0050DD90+0x4. */
@@ -246,7 +248,7 @@ static int32_t s_texel17_payload;
 /* Origine : 0x0050DDD8 g_FtObservedAbsoluteData_0050DDD8. */
 static int32_t s_texel_depth17_orientation;
 /* Origine : 0x0050DDDC g_FtRendererCurrentCommandCursor. */
-static FtAddress32 g_render_current_command_cursor;
+static int32_t *g_render_current_command_cursor;
 /* Origine : 0x0050DDE0 g_FtObservedAbsoluteData_0050DDE0+0x0. */
 static int32_t s_view_translation_y;
 /* Origine : 0x0050DDE4 g_FtObservedAbsoluteData_0050DDE0+0x4. */
@@ -369,30 +371,31 @@ FtWorldRendererState *__cdecl ft_scene_initialize_world_memory_pools(void)
     g_world_owned_allocation_table = (void **)calloc(5000, sizeof(void *));
     g_world_owned_allocation_count = 0;
     g_world_dword_pool1500 = (FtSpatialObject **)calloc(1500, sizeof(FtSpatialObject *));
-    g_world_dword_pool3000 = (FtAddress32)calloc(3000, 4);
+    g_world_object_command_lists = (FtRendererCommandListEntry *)calloc(1500, sizeof(FtRendererCommandListEntry));
     g_gfx_spatial_bucket_head_table_base = (FtRendererBucketNode **)calloc(6200, sizeof(FtRendererBucketNode *));
     add_memory_region(g_gfx_spatial_bucket_head_table_base, 6800);
     memset(g_gfx_spatial_bucket_head_table_base, 0, 6000 * sizeof(FtRendererBucketNode *));
     g_world_renderer_state = (FtWorldRendererState *)calloc(1, sizeof(FtWorldRendererState));
-    g_world_twelve_byte_record_pool = (FtAddress32)calloc(20000, 12);
+    g_world_projected_vertices = (int32_t *)calloc(20000 * 3, sizeof(int32_t));
     g_world_eight_byte_record_pool = (FtRendererBucketNode *)calloc(14000, sizeof(FtRendererBucketNode));
-    g_world_dword_pool1000 = (FtAddress32)calloc(1000, 4);
+    g_world_dword_pool1000 = (uint8_t **)calloc(1000, sizeof(uint8_t *));
     add_memory_region(g_world_dword_pool1000, 4000);
-    g_world_record_pool_base = (void **)g_world_twelve_byte_record_pool;
+    /* Le même bloc sert ensuite de liste de commandes du rastériseur. */
+    g_world_record_pool_base = (void **)g_world_projected_vertices;
     g_render_command_write_cursor = (uint8_t *)calloc(150000, 4);
     g_world_sine_table_base = (float *)calloc(8100, sizeof(float));
     add_memory_region(g_world_sine_table_base, 10800);
     add_owned_allocation(g_world_dword_pool1500);
-    add_owned_allocation(g_world_dword_pool3000);
+    add_owned_allocation(g_world_object_command_lists);
     add_owned_allocation(g_gfx_spatial_bucket_head_table_base);
     add_owned_allocation(g_world_renderer_state);
-    add_owned_allocation(g_world_twelve_byte_record_pool);
+    add_owned_allocation(g_world_projected_vertices);
     add_owned_allocation(g_world_eight_byte_record_pool);
     add_owned_allocation(g_world_dword_pool1000);
     add_owned_allocation(g_render_command_write_cursor);
     add_owned_allocation(g_world_sine_table_base);
 
-    if (g_world_renderer_state == 0 || g_world_twelve_byte_record_pool == 0 || g_world_eight_byte_record_pool == 0 ||
+    if (g_world_renderer_state == 0 || g_world_projected_vertices == 0 || g_world_eight_byte_record_pool == 0 ||
         g_world_dword_pool1500 == 0 || g_render_command_write_cursor == 0 || g_gfx_spatial_bucket_head_table_base == 0 ||
         g_world_sine_table_base == 0 || g_world_dword_pool1000 == 0) {
         return 0;
@@ -735,10 +738,10 @@ uint8_t **g_world_dword_pool1000;
 FtSpatialObject **g_world_dword_pool1500;
 
 /* Origine : 0x005C53BC g_FtWorldTwelveByteRecordPool. */
-FtAddress32 g_world_twelve_byte_record_pool;
+int32_t *g_world_projected_vertices;
 
 /* Origine : 0x005C53CC g_FtWorldDwordPool3000. */
-FtAddress32 g_world_dword_pool3000;
+FtRendererCommandListEntry *g_world_object_command_lists;
 
 /* Origine : 0x005C5380 g_FtWorldMemoryPoolDescriptorCount. */
 int32_t g_world_memory_pool_descriptor_count;
@@ -793,10 +796,6 @@ enum FtScenePaletteLimits {
 #define FT_MIP_SCALE 0.0078125
 
 /* These aliases describe the shared allocation tables, not private storage. */
-#define FT_WORLD_MEMORY_REGIONS g_world_memory_region_descriptors
-#define FT_WORLD_MEMORY_REGION_COUNT g_world_memory_pool_descriptor_count
-#define FT_WORLD_OWNED_ALLOCATIONS g_world_owned_allocation_table
-#define FT_WORLD_OWNED_ALLOCATION_COUNT g_world_owned_allocation_count
 
 /* Origine : 0x004473B0 BuildTextureMipmaps. */
 /*
@@ -817,7 +816,7 @@ enum FtScenePaletteLimits {
  * Returns: zero.
  */
 int32_t ft_scene_build_texture_mipmaps(
-    FtAddress32 *texture_slot,
+    uint8_t **texture_slot,
     int32_t scale_seed,
     int32_t unused_parameter,
     int32_t mip_level_count,
@@ -830,25 +829,25 @@ int32_t ft_scene_build_texture_mipmaps(
     unsigned char palette_rgba[FT_PALETTE_ENTRY_COUNT * FT_PALETTE_ENTRY_SIZE];
     unsigned char *palette_cursor;
     const unsigned char *source_palette_cursor;
-    FtAddress32 *mip_planes;
-    FtAddress32 *mip_table;
-    /* The source address dies after the row snapshot; its word then holds
-     * the signed column quotient until the next level resets the address. */
-    FtAddress32 source_or_repeat;
-    FtAddress32 current_destination;
-    int32_t allocation_or_budget;
+    /* Table de 21 plans : cinq niveaux de détail, puis seize blocs interpolés (mip_planes). */
+    uint8_t **mip_table;
+    uint8_t **mip_planes;
+    /* Plan source du niveau en cours (texture d'origine, puis le niveau précédent). */
+    uint8_t *source_plane;
+    uint8_t *current_destination;
+    int32_t conversion_budget_limit;
     float conversion_budget;
-    int32_t descriptor_slot;
     int32_t last_mip_index;
     int conversion_budget_per_level;
     int conversion_budget_used;
     int32_t allocation_size_with_slack;
     int mip_index;
-    FtAddress32 source_plane_row;
+    uint8_t *source_plane_row;
     int plane_row_bytes;
     int column_repeat_count;
     int row_repeat_count;
     int source_rows_per_plane_row;
+    int columns_per_row;
     int y;
     int output_row_step;
 
@@ -864,58 +863,45 @@ int32_t ft_scene_build_texture_mipmaps(
         palette_cursor += 4;
     } while (palette_cursor < palette_rgba + sizeof(palette_rgba));
 
-    /* The seed product stays live across calloc, as in the original. */
     scale_seed *= 3;
-    allocation_or_budget = (int32_t)calloc(21, 4);
-    ((FtAddress32 *)g_world_owned_allocation_table)[g_world_owned_allocation_count++] = (FtAddress32)allocation_or_budget;
-    mip_table = (FtAddress32 *)allocation_or_budget;
-    allocation_or_budget += 20;
-    mip_planes = (FtAddress32 *)allocation_or_budget;
+    mip_table = (uint8_t **)calloc(21, sizeof(uint8_t *));
+    add_owned_allocation(mip_table);
+    mip_planes = mip_table + 5;
 
-    allocation_or_budget = (int32_t)(conversion_budget = (float)((double)scale_seed * FT_MIP_SCALE));
+    conversion_budget_limit = (int32_t)(conversion_budget = (float)((double)scale_seed * FT_MIP_SCALE));
     conversion_budget_used = 0;
-    while (conversion_budget_used < allocation_or_budget &&
+    while (conversion_budget_used < conversion_budget_limit &&
            conversion_budget_used < 6000) {
         ++conversion_budget_used;
     }
 
-    /* This literal emits the float at 0047AE18 and keeps budget loaded first. */
     conversion_budget_per_level = (int32_t)(conversion_budget *= 2.0f);
-    source_or_repeat = *texture_slot;
-    mip_table[0] = source_or_repeat;
-    mip_table[1] = source_or_repeat;
-    mip_table[2] = source_or_repeat;
-    mip_table[3] = source_or_repeat;
-    mip_table[4] = source_or_repeat;
-    *mip_planes = source_or_repeat;
+    source_plane = *texture_slot;
+    mip_table[0] = source_plane;
+    mip_table[1] = source_plane;
+    mip_table[2] = source_plane;
+    mip_table[3] = source_plane;
+    mip_table[4] = source_plane;
+    *mip_planes = source_plane;
 
     mip_index = 0;
     last_mip_index = mip_level_count - 1;
     if (last_mip_index > 0) {
         allocation_size_with_slack = (plane_height << 8) + 65535;
-        /* Keep the second observed DWORD read and its separate shift. */
-        plane_row_bytes = *(int32_t *)&plane_height << 8;
+        plane_row_bytes = plane_height << 8;
         source_rows_per_plane_row = plane_height / source_height;
 
         do {
-            FtAddress32 aligned_allocation;
-            FtAddress32 raw_allocation;
+            uint8_t *aligned_allocation;
+            uint8_t *raw_allocation;
 
             g_scene_memory_sample_frame = 1;
             g_scene_texture_detail_enabled = 1;
-            raw_allocation = (FtAddress32)calloc(
-                allocation_size_with_slack, 1);
-            ((FtAddress32 *)g_world_owned_allocation_table)[g_world_owned_allocation_count++] = raw_allocation;
+            raw_allocation = (uint8_t *)calloc(allocation_size_with_slack, 1);
+            add_owned_allocation(raw_allocation);
             /* Zone alignée sur 64 Ko dans l'allocation (pages de texture). */
-            aligned_allocation = (FtAddress32)(((uintptr_t)raw_allocation + 65535u) & ~(uintptr_t)0xffffu);
-            /* Advance over each DWORD of the pair before publishing the count.
-             * The separate indices retain both INCs under MSVC 4.2. */
-            descriptor_slot = g_world_memory_pool_descriptor_count;
-            ++descriptor_slot;
-            ((int32_t *)g_world_memory_region_descriptors)[descriptor_slot - 1] = (int32_t)aligned_allocation;
-            ++descriptor_slot;
-            ((int32_t *)g_world_memory_region_descriptors)[descriptor_slot - 1] = plane_row_bytes;
-            g_world_memory_pool_descriptor_count = descriptor_slot;
+            aligned_allocation = ft_align_address(raw_allocation, 65536u);
+            add_memory_region(aligned_allocation, plane_row_bytes);
 
             row_repeat_count = 1 + mip_index;
             if (row_repeat_count < 5) {
@@ -931,19 +917,19 @@ int32_t ft_scene_build_texture_mipmaps(
 
             if (source_rows_per_plane_row > 0) {
                 current_destination = aligned_allocation;
-                source_plane_row = source_or_repeat;
+                source_plane_row = source_plane;
                 output_row_step = source_height << 8;
-                source_or_repeat = 256 / source_width;
+                columns_per_row = 256 / source_width;
                 y = source_rows_per_plane_row;
                 do {
                     unsigned char *source_row;
                     unsigned char *destination_row;
                     int x_count;
 
-                    if ((int)source_or_repeat > 0) {
-                        x_count = source_or_repeat;
-                        source_row = (unsigned char *)source_plane_row;
-                        destination_row = (unsigned char *)current_destination;
+                    if (columns_per_row > 0) {
+                        x_count = columns_per_row;
+                        source_row = source_plane_row;
+                        destination_row = current_destination;
                         do {
                             if (mip_index == 0) {
                                 ft_scene_convert_indexed_image_with_palette_dither(
@@ -978,21 +964,23 @@ int32_t ft_scene_build_texture_mipmaps(
             }
 
             conversion_budget_per_level = (int32_t)(conversion_budget *= 2.0f);
-            source_or_repeat = aligned_allocation;
+            source_plane = aligned_allocation;
             mip_index = row_repeat_count;
         } while (last_mip_index > mip_index);
     }
 
     for (; mip_index < 4; ++mip_index) {
-        mip_table[mip_index + 1] = source_or_repeat;
+        mip_table[mip_index + 1] = source_plane;
     }
 
-    *texture_slot = (FtAddress32)mip_planes;
+    /* La case de la texture reçoit la table des plans (lue par les émetteurs de triangles). */
+    *texture_slot = (uint8_t *)mip_planes;
     if (g_scene_texel_variants_disabled == 0 && mip_level_count > 1) {
+        /* Le troisième argument, lu par aucun code, était l'adresse du contexte. */
         ft_scene_build_palette_interpolated_texture_blocks(
-            (const unsigned char *)mip_table[0],
+            mip_table[0],
             palette_rgba,
-            (int32_t)unused_context,
+            0,
             plane_height,
             mip_planes);
     }
@@ -1006,13 +994,13 @@ void ft_scene_build_palette_interpolated_texture_blocks(
     const unsigned char *palette_rgba,
     int unused_width,
     int source_height,
-    FtAddress32 *output_block_planes)
+    uint8_t **output_block_planes)
 {
     /* Keep this declaration order for the measured MSVC 4.2
      * stack and allocation of the palette interpolation loops. */
     FtPaletteInterpolationCacheRecord *record;
     FtPaletteInterpolationCacheRecord *cache;
-    FtAddress32 *output_planes;
+    uint8_t **output_planes;
     unsigned char *output_base;
     unsigned char *raw_output;
     FtRgbComponents error;
@@ -1021,11 +1009,8 @@ void ft_scene_build_palette_interpolated_texture_blocks(
     int block_start;
     unsigned int hash_index;
     unsigned char lower_left;
-    int allocation_count;
     unsigned int source_key;
     int32_t column;
-    int descriptor_slot;
-    FtAddress32 *owned_allocations;
     int32_t output_allocation_size;
     unsigned char upper_left;
     int row;
@@ -1054,28 +1039,16 @@ void ft_scene_build_palette_interpolated_texture_blocks(
         padded_allocation_size = source_height * FT_OUTPUT_BYTES_PER_SOURCE_ROW + 65535;
         raw_output = (unsigned char *)calloc(
             (unsigned int)padded_allocation_size, 1);
-        owned_allocations = FT_WORLD_OWNED_ALLOCATIONS;
-        allocation_count = FT_WORLD_OWNED_ALLOCATION_COUNT;
-        ++allocation_count;
-        FT_WORLD_OWNED_ALLOCATION_COUNT = allocation_count;
-        owned_allocations[allocation_count - 1] = (FtAddress32)raw_output;
+        add_owned_allocation(raw_output);
 
-        output_base = (unsigned char *)(((uint32_t)raw_output + 65535) &
-            0xffff0000UL);
+        output_base = ft_align_address(raw_output, 65536u);
         output_allocation_size = FT_OUTPUT_BYTES_PER_SOURCE_ROW * source_height;
-        /* Same pair shape as ft_scene_build_texture_mipmaps: direct global stores let
-         * MSVC keep both INCs and publish the count before the two DWORDs. */
-        descriptor_slot = FT_WORLD_MEMORY_REGION_COUNT;
-        ++descriptor_slot;
-        ((FtAddress32 *)FT_WORLD_MEMORY_REGIONS)[descriptor_slot - 1] = (FtAddress32)output_base;
-        ++descriptor_slot;
-        ((FtAddress32 *)FT_WORLD_MEMORY_REGIONS)[descriptor_slot - 1] = (FtAddress32)output_allocation_size;
-        FT_WORLD_MEMORY_REGION_COUNT = descriptor_slot;
+        add_memory_region(output_base, output_allocation_size);
 
-        output_planes[0] = (FtAddress32)output_base;
-        output_planes[1] = (FtAddress32)output_base;
-        output_planes[2] = (FtAddress32)output_base;
-        output_planes[3] = (FtAddress32)output_base;
+        output_planes[0] = output_base;
+        output_planes[1] = output_base;
+        output_planes[2] = output_base;
+        output_planes[3] = output_base;
         output_planes += (FT_OUTPUT_PHASE_COUNT);
 
         row = 0;
@@ -1778,7 +1751,6 @@ typedef char FtSceneLayoutCheckPolygon[offsetof(FtPolygonRendererState, center_x
 typedef char FtSceneLayoutCheckBatch[offsetof(FtPolygonBatchState, center_y) == 0xa0 ? 1 : -1];
 typedef char FtSceneLayoutCheckOrientation[offsetof(FtOrientationState, target_roll) == 0x7c ? 1 : -1];
 typedef char FtSceneLayoutCheckRotation[offsetof(FtWorldRendererStatePartial, rotation_x_tenths_degrees_18) == 0x18 ? 1 : -1];
-typedef char FtSceneLayoutCheckDispatch[offsetof(FtWorldRendererDispatchState, emitted_bucket_count) == 0x68 ? 1 : -1];
 typedef char FtSceneLayoutCheckPayload56[offsetof(FtRendererTrianglePayload56, command_value) == 0x34 ? 1 : -1];
 
 /* Origine : 0x005C43E0 g_FtWorldMemoryRegionDescriptors. */
@@ -1788,7 +1760,7 @@ FtWorldMemoryRegionDescriptor g_world_memory_region_descriptors[500];
  * transforms (0x00448AC0-0x0044B595). */
 
 /* Data of other files used by the geometry and command routines. */
-extern FtAddress32 g_race_world_render_data;
+extern uint8_t *g_race_world_render_data;
 extern uint8_t *g_world_transparent_overlay_table;
 extern uint8_t *g_world_color_blend_table;
 extern unsigned char g_render_triangle_rasterizer_state[128];
@@ -2433,7 +2405,7 @@ int32_t __cdecl ft_scene_collect_nearby_world_spatial_objects(void)
     cell_base += (int32_t)state->position_x / 256;
     cell_base += *(const int32_t *)(const void *)(g_scene_view_direction_cell_offsets + direction);
     cell_base += FT_SPATIAL_ROWS[2];
-    cell_heads = (FtSpatialObject **)(uintptr_t)g_world_spatial_cell_heads + cell_base;
+    cell_heads = g_world_spatial_cell_heads + cell_base;
     ring_index = 3;
     if (g_render_world_object_filter == 0) {
         if (FT_SPATIAL_ROWS[ring_index] != -5000) {
@@ -2441,16 +2413,16 @@ int32_t __cdecl ft_scene_collect_nearby_world_spatial_objects(void)
                 row_count = FT_SPATIAL_ROWS[ring_index];
                 if (row_count > 0) {
                     for (direction = 0; direction < row_count; direction++) {
-                        output = (FtSpatialObject **)(uintptr_t)g_world_dword_pool1500;
+                        output = g_world_dword_pool1500;
                         object = cell_heads[1];
                         cell_heads++;
-                        if (object != 0 && object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
+                        if (object != 0 && object->link_or_self_00 == object) {
                             output[++state->nearby_count - 1] = object;
                             if (object->next_26 != 0) {
                                 output_cursor = output + state->nearby_count;
                                 do {
-                                    object = (FtSpatialObject *)(uintptr_t)object->next_26;
-                                    if (object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
+                                    object = object->next_26;
+                                    if (object->link_or_self_00 == object) {
                                         *output_cursor = object;
                                         output_cursor++;
                                         state->nearby_count++;
@@ -2471,14 +2443,14 @@ int32_t __cdecl ft_scene_collect_nearby_world_spatial_objects(void)
         }
     } else {
         if (FT_SPATIAL_ROWS[ring_index] != -5000) {
-            output = (FtSpatialObject **)(uintptr_t)g_world_dword_pool1500;
+            output = g_world_dword_pool1500;
             do {
                 row_count = FT_SPATIAL_ROWS[ring_index];
                 if (row_count > 0) {
                     for (direction = 0; direction < row_count; direction++) {
                         object = cell_heads[1];
                         cell_heads++;
-                        if (object != 0 && object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
+                        if (object != 0 && object->link_or_self_00 == object) {
                             filter_value = object->visibility_group;
                             if (filter_value == 0 || (int32_t)filter_value == g_render_world_object_filter) {
                                 output[++state->nearby_count - 1] = object;
@@ -2486,8 +2458,8 @@ int32_t __cdecl ft_scene_collect_nearby_world_spatial_objects(void)
                             if (object->next_26 != 0) {
                                 output_cursor = output + state->nearby_count;
                                 do {
-                                    object = (FtSpatialObject *)(uintptr_t)object->next_26;
-                                    if (object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
+                                    object = object->next_26;
+                                    if (object->link_or_self_00 == object) {
                                         filter_value = object->visibility_group;
                                         if (filter_value == 0 || (int32_t)filter_value == g_render_world_object_filter) {
                                             *output_cursor = object;
@@ -2537,12 +2509,12 @@ int32_t __cdecl ft_scene_collect_nearby_world_spatial_objects(void)
  */
 int32_t __cdecl ft_scene_build_world_renderer_view_transform(void)
 {
-    FtAddress32 *cell;
+    FtSpatialObject **cell;
     FtWorldRendererViewTransformState *state;
     FtSpatialObject *object;
-    FtAddress32 *input_cursor;
-    FtAddress32 *output;
-    FtAddress32 *output_cursor;
+    FtSpatialObject **input_cursor;
+    FtSpatialObject **output;
+    FtSpatialObject **output_cursor;
     int half_span;
     int32_t filter;
     int initial_span;
@@ -2591,28 +2563,28 @@ int32_t __cdecl ft_scene_build_world_renderer_view_transform(void)
         cell_index += ((int32_t)(sin(angle)*span_factor));
         cell_index += ((int32_t)state->position_x/256);
         cell_index -= (half_span);
-        cell=(FtAddress32 *)(uintptr_t)g_world_spatial_cell_heads+cell_index;
+        cell=g_world_spatial_cell_heads+cell_index;
         filter=g_render_world_object_filter;
         if (filter == 0) {
             if(FT_VIEW_SPAN > 0) {
                 /* The stride and row counter share one fresh span read. */
-                output=(FtAddress32 *)(uintptr_t)g_world_dword_pool1500;
-                row_step=(g_world_spatial_grid_width-(rows=FT_VIEW_SPAN))*4;
+                output=g_world_dword_pool1500;
+                row_step=g_world_spatial_grid_width-(rows=FT_VIEW_SPAN);
                 do {
                     /* Reuse the finished span temporary for the column guard. */
                     initial_span=FT_VIEW_SPAN;
                     if(initial_span > 0) {
                         columns=initial_span;
                         do {
-                            object=(FtSpatialObject *)(uintptr_t)*cell;
-                            if(object != 0 && object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
-                                output[++state->nearby_count-1]=(FtAddress32)(uintptr_t)object;
+                            object=*cell;
+                            if(object != 0 && object->link_or_self_00 == object) {
+                                output[++state->nearby_count-1]=object;
                                 if (object->next_26 != 0) {
                                     output_cursor=output+state->nearby_count;
                                     do {
-                                        object=(FtSpatialObject *)(uintptr_t)object->next_26;
-                                        if(object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
-                                            *output_cursor=(FtAddress32)(uintptr_t)object;
+                                        object=object->next_26;
+                                        if(object->link_or_self_00 == object) {
+                                            *output_cursor=object;
                                             output_cursor++;
                                             state->nearby_count++;
                                         }
@@ -2623,35 +2595,35 @@ int32_t __cdecl ft_scene_build_world_renderer_view_transform(void)
                             --columns;
                         } while(0 != columns);
                     }
-                    cell=(FtAddress32 *)((unsigned char *)cell+row_step);
+                    cell += row_step;
                     rows--;
                 } while(rows!=0);
             }
         } else {
             if(0 < FT_VIEW_SPAN) {
                 /* The stride and row counter share one fresh span read. */
-                output=(FtAddress32 *)(uintptr_t)g_world_dword_pool1500;
-                row_step=(g_world_spatial_grid_width-(rows=FT_VIEW_SPAN))*4;
+                output=g_world_dword_pool1500;
+                row_step=g_world_spatial_grid_width-(rows=FT_VIEW_SPAN);
                 do {
                     /* Reuse the finished span temporary for the column guard. */
                     initial_span=FT_VIEW_SPAN;
                     if(initial_span > 0) {
                         columns=initial_span;
                         do {
-                            object=(FtSpatialObject *)(uintptr_t)*cell;
-                            if(object != 0 && object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
+                            object=*cell;
+                            if(object != 0 && object->link_or_self_00 == object) {
                                 object_filter=object->visibility_group;
                                 if(object_filter==0 || (int32_t)object_filter==filter) {
-                                    output[++state->nearby_count-1]=(FtAddress32)(uintptr_t)object;
+                                    output[++state->nearby_count-1]=object;
                                 }
                                 if(object->next_26 != 0) {
                                     output_cursor=output+state->nearby_count;
                                     do {
-                                        object=(FtSpatialObject *)(uintptr_t)object->next_26;
-                                        if(object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
+                                        object=object->next_26;
+                                        if(object->link_or_self_00 == object) {
                                             object_filter=object->visibility_group;
                                             if(object_filter==0 || (int32_t)object_filter==filter) {
-                                                *output_cursor=(FtAddress32)(uintptr_t)object;
+                                                *output_cursor=object;
                                                 output_cursor++;
                                                 state->nearby_count++;
                                             }
@@ -2663,7 +2635,7 @@ int32_t __cdecl ft_scene_build_world_renderer_view_transform(void)
                             --columns;
                         } while(0 != columns);
                     }
-                    cell=(FtAddress32 *)((unsigned char *)cell+row_step);
+                    cell += row_step;
                     rows--;
                 } while(rows != 0);
             }
@@ -2677,7 +2649,7 @@ int32_t __cdecl ft_scene_build_world_renderer_view_transform(void)
         cell_index+=(int32_t)state->position_x/256;
         cell_index += (FT_VIEW_DIRECTION_PAIRS[direction*2]);
         cell_index += ((FT_VIEW_ROWS[2]));
-        cell=(FtAddress32 *)(uintptr_t)g_world_spatial_cell_heads+cell_index;
+        cell=g_world_spatial_cell_heads+cell_index;
         ring_index=3;
         filter=g_render_world_object_filter;
         if(filter==0) {
@@ -2688,19 +2660,19 @@ int32_t __cdecl ft_scene_build_world_renderer_view_transform(void)
                     if(initial_span > 0) {
                         /* This capture separates the list/cell lifetimes;
                          * MSVC hoists its single read before the row loop. */
-                        output=(FtAddress32 *)(uintptr_t)g_world_dword_pool1500;
+                        output=g_world_dword_pool1500;
                         columns=initial_span;
                         do {
-                            object=(FtSpatialObject *)(uintptr_t)cell[1];
+                            object=cell[1];
                             ++cell;
-                            if(0 != object && object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
-                                output[++state->nearby_count-1]=(FtAddress32)(uintptr_t)object;
+                            if(0 != object && object->link_or_self_00 == object) {
+                                output[++state->nearby_count-1]=object;
                                 if(object->next_26 != 0) {
-                                    output_cursor=(FtAddress32 *)((int32_t)output+state->nearby_count*4);
+                                    output_cursor=output+state->nearby_count;
                                     do {
-                                        object=(FtSpatialObject *)(uintptr_t)object->next_26;
-                                        if(object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
-                                            *output_cursor=(FtAddress32)(uintptr_t)object;
+                                        object=object->next_26;
+                                        if(object->link_or_self_00 == object) {
+                                            *output_cursor=object;
                                             ++output_cursor;
                                             state->nearby_count++;
                                         }
@@ -2718,28 +2690,28 @@ int32_t __cdecl ft_scene_build_world_renderer_view_transform(void)
             }
         } else {
             if(FT_VIEW_ROWS[ring_index]!=-5000) {
-                output=(FtAddress32 *)(uintptr_t)g_world_dword_pool1500;
+                output=g_world_dword_pool1500;
                 do {
                     /* Reuse the finished span temporary for the column guard. */
                     initial_span=FT_VIEW_ROWS[ring_index];
                     if(0 < initial_span) {
                         columns=initial_span;
                         do {
-                            object=(FtSpatialObject *)(uintptr_t)cell[1];
+                            object=cell[1];
                             cell++;
-                            if(0 != object && object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
+                            if(0 != object && object->link_or_self_00 == object) {
                                 object_filter=object->visibility_group;
                                 if(0 == object_filter || (int32_t)object_filter==filter) {
-                                    output[++state->nearby_count-1]=(FtAddress32)(uintptr_t)object;
+                                    output[++state->nearby_count-1]=object;
                                 }
                                 if (object->next_26 != 0) {
                                     output_cursor=state->nearby_count + output;
                                     do {
-                                        object=(FtSpatialObject *)(uintptr_t)object->next_26;
-                                        if(object->link_or_self_00 == (FtAddress32)(uintptr_t)object) {
+                                        object=object->next_26;
+                                        if(object->link_or_self_00 == object) {
                                             object_filter=object->visibility_group;
                                             if(0 == object_filter || (int32_t)object_filter==filter) {
-                                                *output_cursor=(FtAddress32)(uintptr_t)object;
+                                                *output_cursor=object;
                                                 ++output_cursor;
                                                 state->nearby_count++;
                                             }
@@ -2776,11 +2748,11 @@ int32_t __cdecl ft_scene_build_world_renderer_view_transform(void)
     state->nearby_count_mirror=ring_index;
     state->nearby_count=0;
     if(ring_index > 0) {
-        output_cursor=(FtAddress32 *)(uintptr_t)g_world_dword_pool1500;
+        output_cursor=g_world_dword_pool1500;
         remaining=ring_index;
         input_cursor=output_cursor;
         do {
-            object=(FtSpatialObject *)(uintptr_t)*input_cursor;
+            object=*input_cursor;
             dx=(int32_t)((double)object->coord_0c-state->position_x);
             dy=(int32_t)((double)object->coord_10-state->position_y);
             dz=(int32_t)((double)object->coord_14-state->position_z);
@@ -2799,7 +2771,7 @@ int32_t __cdecl ft_scene_build_world_renderer_view_transform(void)
                 goto next_view_object;
             output_cursor++;
             state->nearby_count++;
-            output_cursor[-1]=(FtAddress32)(uintptr_t)object;
+            output_cursor[-1]=object;
         next_view_object:
             ++input_cursor;
             remaining--;
@@ -2826,14 +2798,14 @@ int32_t __cdecl ft_scene_build_world_renderer_view_transform(void)
  */
 
 /* Keep the distinct state reloads present around the CRT conversions. */
-#define FT_POLYGON_STATE ((FtPolygonRendererState *)(uintptr_t)(*(const FtAddress32 *)(const void *)&g_world_renderer_state))
+#define FT_POLYGON_STATE ((FtPolygonRendererState *)g_world_renderer_state)
 
 /* Recomp (étape 7) : donne à ft_render la caméra et les objets visibles de la vue, avant la
  * projection du jeu ; le moteur GPU les trace en 3D, le moteur logiciel les ignore. */
 static void submit_render_scene_view(void)
 {
     const FtPolygonRendererState *state = FT_POLYGON_STATE;
-    const FtAddress32 *visible = (const FtAddress32 *)(uintptr_t)g_world_dword_pool1500;
+    FtSpatialObject *const *visible = g_world_dword_pool1500;
     FtRenderViewport viewport;
     FtRenderCamera camera;
     FtRenderObject *objects;
@@ -2857,7 +2829,7 @@ static void submit_render_scene_view(void)
     camera.center_x = state->center_x;
     camera.center_y = state->center_y;
     tables.translucent = (const unsigned char *)(uintptr_t)g_world_transparent_overlay_table;
-    tables.overlay = (const unsigned char *)(uintptr_t)g_race_world_render_data;
+    tables.overlay = g_race_world_render_data;
     tables.color_blend = (const unsigned char *)(uintptr_t)g_world_color_blend_table;
     tables.shade = (const unsigned char *)(uintptr_t)g_software_render_parameters.level_shadow_data;
     objects = ft_render_scene_add_view(&viewport, &camera, &tables);
@@ -2865,9 +2837,9 @@ static void submit_render_scene_view(void)
         return;
     }
     for (index = 0; index < state->object_count && index < FT_RENDER_SCENE_MAX_OBJECTS; ++index) {
-        const FtSpatialObject *object = (const FtSpatialObject *)(uintptr_t)visible[index];
+        const FtSpatialObject *object = visible[index];
 
-        objects[index].mesh = (const int *)(uintptr_t)object->mesh_04;
+        objects[index].mesh = (const int *)object->mesh_04;
         objects[index].position[0] = object->coord_0c;
         objects[index].position[1] = object->coord_10;
         objects[index].position[2] = object->coord_14;
@@ -2879,11 +2851,10 @@ static void submit_render_scene_view(void)
          * détail le plus fin (lu ainsi par les émetteurs de triangles). */
         objects[index].texture_set = NULL;
         if (object->user_08 < 1000u) {
-            const FtAddress32 *resource_data = (const FtAddress32 *)(uintptr_t)
-                ((const FtAddress32 *)(uintptr_t)g_world_dword_pool1000)[object->user_08];
+            uint8_t *const *resource_data = (uint8_t *const *)g_world_dword_pool1000[object->user_08];
 
             if (resource_data != NULL) {
-                objects[index].texture_set = (const unsigned char *)(uintptr_t)resource_data[-5];
+                objects[index].texture_set = resource_data[-5];
             }
         }
     }
@@ -2907,10 +2878,10 @@ void __cdecl ft_scene_build_world_renderer_polygon_commands(void)
     float cr,scale_x,scale_y,sp_sy,sp_cy;
 
     int32_t fraction_x,fraction_y,fraction_z;
-    int32_t object_index,command_offset,input_offset;
+    int32_t object_index;
     FtSpatialObject *object;
     int32_t *mesh,*vertex;
-    FtAddress32 *command;
+    FtRendererCommandListEntry *command;
     int32_t old_count,remaining,mesh_index;
     int32_t dy,dz,vx,vy,vz,x_numerator,depth;
 
@@ -2977,19 +2948,17 @@ void __cdecl ft_scene_build_world_renderer_polygon_commands(void)
     s_view_translation_z=(fraction_x*s_view_fixed_matrix[6]+fraction_z*s_view_fixed_matrix[8]+fraction_y*s_view_fixed_matrix[7])/4096;
     object_index=0;
     if(0 < FT_POLYGON_STATE->object_count) {
-        command_offset=0;
-        input_offset=0;
         do {
             state=FT_POLYGON_STATE;
-            object=(FtSpatialObject *)(uintptr_t)*(FtAddress32 *)((uint8_t *)g_world_dword_pool1500 + input_offset);
-            command=(FtAddress32 *)(uintptr_t)(command_offset + g_world_dword_pool3000);
-            mesh=(int32_t *)(uintptr_t)object->mesh_04;
+            object=g_world_dword_pool1500[object_index];
+            command=&g_world_object_command_lists[object_index];
+            mesh=(int32_t *)object->mesh_04;
             old_count=state->vertex_count;
-            vertex=(int32_t *)(uintptr_t)g_world_twelve_byte_record_pool+old_count*3;
-            command[0]=(FtAddress32)(uintptr_t)mesh;
+            vertex=g_world_projected_vertices+old_count*3;
+            command->mesh=object->mesh_04;
             dx=object->coord_0c-integer_x;
             dy=object->coord_10-integer_y;
-            command[1]=(FtAddress32)(uintptr_t)vertex;
+            command->projected_vertices=vertex;
             dz=object->coord_14-integer_z;
             if((short)(object->angle_x|object->angle_y|object->angle_z)!=0) {
                 ft_scene_transform_world_renderer_polygon_variant_a(dx,dy,dz,object,mesh);
@@ -3017,8 +2986,6 @@ void __cdecl ft_scene_build_world_renderer_polygon_commands(void)
                     } while(remaining!=0);
                 }
             }
-            command_offset += 8;
-            input_offset += 4;
             ++object_index;
         } while(object_index < FT_POLYGON_STATE->object_count);
     }
@@ -3047,11 +3014,11 @@ int32_t __cdecl ft_scene_process_world_renderer_polygon_batch(void)
     int32_t center_x;
     int32_t integer_x,integer_y,integer_z;
     int32_t fraction_x,fraction_y,fraction_z;
-    int32_t object_index,command_offset,input_offset;
+    int32_t object_index;
     float cr,scale_x,scale_y,sp_sy,sp_cy;
     FtSpatialObject *object;
     int32_t *mesh,*vertex;
-    FtAddress32 *command;
+    FtRendererCommandListEntry *command;
     int32_t old_count,remaining,mesh_index;
     int32_t dx,dy,dz,vx,vy,vz,x_numerator,y_numerator,depth;
 
@@ -3108,18 +3075,16 @@ int32_t __cdecl ft_scene_process_world_renderer_polygon_batch(void)
     s_view_translation_z=(fraction_z*s_view_fixed_matrix[8]+fraction_y*s_view_fixed_matrix[7]+fraction_x*s_view_fixed_matrix[6])/4096;
     object_index=0;
     if(FT_BATCH_STATE->object_count > 0) {
-        command_offset=0;
-        input_offset=0;
         do {
-            object=(FtSpatialObject *)(uintptr_t)*(FtAddress32 *)((uint8_t *)g_world_dword_pool1500 + input_offset);
-            command=(FtAddress32 *)(uintptr_t)(command_offset + g_world_dword_pool3000);
-            mesh=(int32_t *)(uintptr_t)object->mesh_04;
+            object=g_world_dword_pool1500[object_index];
+            command=&g_world_object_command_lists[object_index];
+            mesh=(int32_t *)object->mesh_04;
             state=FT_BATCH_STATE;
-            command[0]=(FtAddress32)(uintptr_t)mesh;
+            command->mesh=object->mesh_04;
             old_count=state->vertex_count;
-            vertex=(int32_t *)(uintptr_t)g_world_twelve_byte_record_pool+old_count*3;
-            command=(FtAddress32 *)(uintptr_t)(command_offset + g_world_dword_pool3000);
-            command[1]=(FtAddress32)(uintptr_t)vertex;
+            vertex=g_world_projected_vertices+old_count*3;
+            command=&g_world_object_command_lists[object_index];
+            command->projected_vertices=vertex;
             dx=object->coord_0c-integer_x;
             dy=object->coord_10-integer_y;
             dz=object->coord_14-integer_z;
@@ -3154,8 +3119,6 @@ int32_t __cdecl ft_scene_process_world_renderer_polygon_batch(void)
                     } while(0 != remaining);
                 }
             }
-            input_offset += 4;
-            command_offset += 8;
             ++object_index;
         } while(object_index < FT_BATCH_STATE->object_count);
     }
@@ -3278,7 +3241,7 @@ int32_t __cdecl ft_scene_transform_world_renderer_polygon_variant_a(
     if(remaining > 0) {
         state=(FtPolygonVariantState *)(uintptr_t)g_world_renderer_state;
         old_count=state->vertex_count;
-        vertex=(int32_t *)(uintptr_t)g_world_twelve_byte_record_pool+old_count*3;
+        vertex=g_world_projected_vertices+old_count*3;
         /* Consume the old count after forming the output address. */
         old_count+=remaining;
         state->vertex_count=old_count;
@@ -3420,7 +3383,7 @@ int32_t __cdecl ft_scene_transform_world_renderer_polygon_variant_b(
     if(remaining>0) {
         state=(FtPolygonVariantState *)(uintptr_t)g_world_renderer_state;
         old_count=state->vertex_count;
-        vertex=(int32_t *)(uintptr_t)g_world_twelve_byte_record_pool+old_count*3;
+        vertex=g_world_projected_vertices+old_count*3;
         state->vertex_count=old_count + remaining;
         do {
             ++mesh_index;
@@ -3598,17 +3561,17 @@ void __cdecl ft_scene_emit_tagged_renderer_bucket_payload(void)
     int32_t *triplets;
     int32_t index;
     int32_t depth;
-    FtBucketNode *node;
+    FtRendererBucketNode *node;
     int32_t *payload;
-    FtBucketNode *next_node;
-    FtBucketNode **heads;
+    FtRendererBucketNode *next_node;
+    FtRendererBucketNode **heads;
 
-    command = (int32_t *)g_render_current_command_cursor;
-    triplets = (int32_t *)g_render_current_triplet_table_base;
+    command = g_render_current_command_cursor;
+    triplets = g_render_current_triplet_table_base;
     index = command[1] * 3;
     depth = triplets[index + 2];
     if (depth > 200) {
-        node = (FtBucketNode *)g_render_bucket_node_allocation_cursor;
+        node = g_render_bucket_node_allocation_cursor;
         payload = node->payload;
         payload[0] = command[0] & 0xffff;
         payload[1] = triplets[index];
@@ -3616,7 +3579,7 @@ void __cdecl ft_scene_emit_tagged_renderer_bucket_payload(void)
         payload[5] = 0;
         payload[4] = command[2];
         depth *= 3;
-        if (*(short *)(g_render_current_world_record + 30) >= 100) {
+        if (g_render_current_world_record->object_tag >= 100) {
             depth = (depth >> 4) - 92;
             if (depth < 0) depth = 0;
         } else {
@@ -3625,12 +3588,12 @@ void __cdecl ft_scene_emit_tagged_renderer_bucket_payload(void)
         next_node = node + 1;
         next_node->payload = payload + 6;
         if (depth >= 6000) depth = 5999;
-        heads = (FtBucketNode **)g_gfx_spatial_bucket_head_table_base;
-        g_render_bucket_node_allocation_cursor = (uint32_t)next_node;
+        heads = (FtRendererBucketNode **)g_gfx_spatial_bucket_head_table_base;
+        g_render_bucket_node_allocation_cursor = next_node;
         node->next = heads[depth];
         heads[depth] = node;
     }
-    g_render_current_command_cursor = (uint32_t)(command + 3);
+    g_render_current_command_cursor = command + 3;
 }
 
 /* Origine : 0x0044B7C0 EmitPairedTripletRendererBucketPayload40ZeroTail. */
@@ -3644,18 +3607,18 @@ void __cdecl ft_scene_emit_paired_triplet_renderer_bucket_payload40_zero_tail(vo
     FtRendererPairedTripletPayload40 *payload;
     int32_t second_index;
     int32_t *triplet_base;
-    FtRendererBucketNodeType2 *node;
-    FtRendererBucketNodeType2 *next_node;
-    uint32_t *bucket_heads;
+    FtRendererBucketNode *node;
+    FtRendererBucketNode *next_node;
+    FtRendererBucketNode **bucket_heads;
     int32_t bucket_index;
 
-    command = (int32_t *)g_render_current_command_cursor;
+    command = g_render_current_command_cursor;
     first_index = command[1] * 3;
     second_index = command[2] * 3;
-    triplet_base = (int32_t *)g_render_current_triplet_table_base;
+    triplet_base = g_render_current_triplet_table_base;
 
     if (triplet_base[first_index + 2] + triplet_base[second_index + 2] > 400) {
-        node = (FtRendererBucketNodeType2 *)g_render_bucket_node_allocation_cursor;
+        node = g_render_bucket_node_allocation_cursor;
         payload = (FtRendererPairedTripletPayload40 *)node->payload;
         payload->command_tag = command[0] & 0xffff;
         payload->first_x = triplet_base[first_index];
@@ -3666,7 +3629,7 @@ void __cdecl ft_scene_emit_paired_triplet_renderer_bucket_payload40_zero_tail(vo
         payload->second_y = triplet_base[second_index + 1];
         payload->command_value_1c = command[3];
 
-        if (*(short *)(g_render_current_world_record + 30) >= 100) {
+        if (g_render_current_world_record->object_tag >= 100) {
             bucket_index = ((triplet_base[first_index + 2] + triplet_base[second_index + 2] * 2) >> 4) - 92;
             if (bucket_index < 0) bucket_index = 0;
         } else {
@@ -3678,13 +3641,13 @@ void __cdecl ft_scene_emit_paired_triplet_renderer_bucket_payload40_zero_tail(vo
             bucket_index = 5999;
         }
 
-        bucket_heads = (uint32_t *)g_gfx_spatial_bucket_head_table_base;
-        g_render_bucket_node_allocation_cursor = (uint32_t)next_node;
-        node->next = (FtRendererBucketNodeType2 *)bucket_heads[bucket_index];
-        bucket_heads[bucket_index] = (uint32_t)node;
+        bucket_heads = g_gfx_spatial_bucket_head_table_base;
+        g_render_bucket_node_allocation_cursor = next_node;
+        node->next = bucket_heads[bucket_index];
+        bucket_heads[bucket_index] = node;
     }
 
-    g_render_current_command_cursor = (uint32_t)(command + 4);
+    g_render_current_command_cursor = command + 4;
 }
 
 
@@ -3709,16 +3672,16 @@ void __cdecl ft_scene_emit_triangle_renderer_bucket_payload48(void)
     int32_t orientation;
     int32_t depth_sum;
     int32_t bucket_index;
-    FtRendererBucketNodeType2 *node;
-    FtRendererBucketNodeType2 *next_node;
+    FtRendererBucketNode *node;
+    FtRendererBucketNode *next_node;
     FtRendererTrianglePayload48 *payload;
-    uint32_t *bucket_heads;
+    FtRendererBucketNode **bucket_heads;
 
-    command = (int32_t *)g_render_current_command_cursor;
+    command = g_render_current_command_cursor;
     first_index = command[1] * 3;
     third_index = command[3] * 3;
     second_index = command[2] * 3;
-    triplet_base = (int32_t *)g_render_current_triplet_table_base;
+    triplet_base = g_render_current_triplet_table_base;
     second_x = triplet_base[second_index];
     first_x = triplet_base[first_index];
     maximum = second_x;
@@ -3747,7 +3710,7 @@ void __cdecl ft_scene_emit_triangle_renderer_bucket_payload48(void)
     depth_sum = triplet_base[third_index + 2] +
                 triplet_base[second_index + 2] + triplet_base[first_index + 2];
     if (depth_sum > 600 && orientation > 0) {
-        node = (FtRendererBucketNodeType2 *)g_render_bucket_node_allocation_cursor;
+        node = g_render_bucket_node_allocation_cursor;
         payload = (FtRendererTrianglePayload48 *)node->payload;
         payload->command_tag = command[0] & 0xffff;
         payload->first_x = first_x;
@@ -3758,7 +3721,7 @@ void __cdecl ft_scene_emit_triangle_renderer_bucket_payload48(void)
         payload->third_y = triplet_base[third_index + 1];
         payload->zero_2c = 0;
         payload->command_value = command[4];
-        if (*(short *)(g_render_current_world_record + 30) >= 100) {
+        if (g_render_current_world_record->object_tag >= 100) {
             bucket_index = (depth_sum >> 4) - 92;
             if (bucket_index < 0) bucket_index = 0;
         } else {
@@ -3767,15 +3730,15 @@ void __cdecl ft_scene_emit_triangle_renderer_bucket_payload48(void)
         next_node = node + 1;
         next_node->payload = payload + 1;
         if (bucket_index >= 6000) bucket_index = 5999;
-        bucket_heads = (uint32_t *)g_gfx_spatial_bucket_head_table_base;
-        g_render_bucket_node_allocation_cursor = (uint32_t)next_node;
-        node->next = (FtRendererBucketNodeType2 *)bucket_heads[bucket_index];
-        bucket_heads[bucket_index] = (uint32_t)node;
+        bucket_heads = g_gfx_spatial_bucket_head_table_base;
+        g_render_bucket_node_allocation_cursor = next_node;
+        node->next = bucket_heads[bucket_index];
+        bucket_heads[bucket_index] = node;
     }
-    g_render_current_command_cursor += 20;
+    g_render_current_command_cursor += 5;
     return;
 clip_rejected:
-    g_render_current_command_cursor += 20;
+    g_render_current_command_cursor += 5;
 }
 
 /* Origine : 0x0044BAB0 EmitZeroPaddedTriangleRendererBucketPayload56. */
@@ -3799,16 +3762,16 @@ void __cdecl ft_scene_emit_zero_padded_triangle_renderer_bucket_payload56(void)
     int32_t orientation;
     int32_t depth_sum;
     int32_t bucket_index;
-    FtRendererBucketNodeType2 *node;
-    FtRendererBucketNodeType2 *next_node;
+    FtRendererBucketNode *node;
+    FtRendererBucketNode *next_node;
     FtRendererTrianglePayload56 *payload;
-    uint32_t *bucket_heads;
+    FtRendererBucketNode **bucket_heads;
 
-    command = (int32_t *)g_render_current_command_cursor;
+    command = g_render_current_command_cursor;
     first_index = command[1] * 3;
     second_index = command[2] * 3;
     third_index = command[3] * 3;
-    triplet_base = (int32_t *)g_render_current_triplet_table_base;
+    triplet_base = g_render_current_triplet_table_base;
     first_x = triplet_base[first_index];
     second_x = triplet_base[second_index];
     maximum = second_x;
@@ -3837,7 +3800,7 @@ void __cdecl ft_scene_emit_zero_padded_triangle_renderer_bucket_payload56(void)
     depth_sum = triplet_base[third_index + 2] +
                 triplet_base[second_index + 2] + triplet_base[first_index + 2];
     if (depth_sum > 600 && orientation > 0) {
-        node = (FtRendererBucketNodeType2 *)g_render_bucket_node_allocation_cursor;
+        node = g_render_bucket_node_allocation_cursor;
         payload = (FtRendererTrianglePayload56 *)node->payload;
         payload->command_tag = command[0] & 0xffff;
         payload->first_x = first_x;
@@ -3850,7 +3813,7 @@ void __cdecl ft_scene_emit_zero_padded_triangle_renderer_bucket_payload56(void)
         payload->zero_20 = 0;
         payload->zero_30 = 0;
         payload->command_value = command[4];
-        if (*(short *)(g_render_current_world_record + 30) >= 100) {
+        if (g_render_current_world_record->object_tag >= 100) {
             bucket_index = (depth_sum >> 4) - 92;
             if (bucket_index < 0) bucket_index = 0;
         } else {
@@ -3859,15 +3822,15 @@ void __cdecl ft_scene_emit_zero_padded_triangle_renderer_bucket_payload56(void)
         next_node = node + 1;
         next_node->payload = payload + 1;
         if (bucket_index >= 6000) bucket_index = 5999;
-        bucket_heads = (uint32_t *)g_gfx_spatial_bucket_head_table_base;
-        g_render_bucket_node_allocation_cursor = (uint32_t)next_node;
-        node->next = (FtRendererBucketNodeType2 *)bucket_heads[bucket_index];
-        bucket_heads[bucket_index] = (uint32_t)node;
+        bucket_heads = g_gfx_spatial_bucket_head_table_base;
+        g_render_bucket_node_allocation_cursor = next_node;
+        node->next = bucket_heads[bucket_index];
+        bucket_heads[bucket_index] = node;
     }
-    g_render_current_command_cursor += 20;
+    g_render_current_command_cursor += 5;
     return;
 clip_rejected:
-    g_render_current_command_cursor += 20;
+    g_render_current_command_cursor += 5;
 }
 
 /* Origine : 0x0044BCC0 EmitDepthInterpolatedType17TriangleCommandBuckets. */
@@ -3899,13 +3862,13 @@ void __cdecl ft_scene_emit_depth_interpolated_type17_triangle_command_buckets(vo
     int32_t x1, y1, x2, y2, x3, y3;
     short world_kind;
     int32_t *payload;
-    int32_t next_node;
-    int32_t *node;
-    int32_t *heads;
+    FtRendererBucketNode *next_node;
+    FtRendererBucketNode *node;
+    FtRendererBucketNode **heads;
     unsigned char tag;
 
-    vertices = (int32_t *)g_render_current_triplet_table_base;
-    command = (int32_t *)g_render_current_command_cursor;
+    vertices = g_render_current_triplet_table_base;
+    command = g_render_current_command_cursor;
     s_depth17_vertices = (int32_t)vertices;
     do {
         first = command[1];
@@ -3961,7 +3924,7 @@ clip_triangle:
 rejected:
             tag = *((unsigned char *)command + 44);
             command += 11;
-            g_render_current_command_cursor = (int32_t)command;
+            g_render_current_command_cursor = (int32_t *)command;
             --s_command_list_remaining;
             if (tag != 17 || s_command_list_remaining <= 0) {
                 ++s_command_list_remaining;
@@ -4000,7 +3963,7 @@ accepted:
         depth_sum += vertices[first + 2];
         if (depth_sum > 600 && area > 0) {
             s_depth17_bucket = depth_sum >> 4;
-            payload = *(int32_t **)g_render_bucket_node_allocation_cursor;
+            payload = (int32_t *)g_render_bucket_node_allocation_cursor->payload;
             /* Detail slot: compare the screen area of the triangle with the
              * area of its texture coordinates (both in 1/256 units). */
             if (g_scene_texture_detail_enabled == 1) {
@@ -4029,7 +3992,7 @@ accepted:
             } else {
                 s_depth17_detail_slot = -5;
             }
-            world_kind = *(short *)(g_render_current_world_record + 30);
+            world_kind = g_render_current_world_record->object_tag;
             z = world_kind;
             s_depth17_world_kind = z;
             if (s_depth17_bucket <= 720 &&
@@ -4065,8 +4028,8 @@ accepted:
                 payload[14] = command[7];
                 payload[15] = command[8];
                 payload[16] = command[9];
-                x = ((int32_t *)g_render_current_resource_data)[s_depth17_detail_slot] + command[10];
-                next_node = g_render_bucket_node_allocation_cursor + 8;
+                x = (int32_t)FT_RASTER_WORD(g_render_current_resource_data[s_depth17_detail_slot] + command[10]);
+                next_node = g_render_bucket_node_allocation_cursor + 1;
                 payload += 17;
                 payload[-16] = x;
             } else {
@@ -4080,30 +4043,30 @@ accepted:
                 payload[4] = second_y;
                 payload[5] = third_x;
                 payload[6] = third_y;
-                payload[7] = (int32_t)(command + 4);
-                x = ((int32_t *)g_render_current_resource_data)[s_depth17_detail_slot];
+                payload[7] = (int32_t)FT_RASTER_WORD(command + 4);
+                x = (int32_t)FT_RASTER_WORD(g_render_current_resource_data[s_depth17_detail_slot]);
                 payload += 9;
                 x += command[10];
                 payload[-1] = x;
-                next_node = g_render_bucket_node_allocation_cursor + 8;
+                next_node = g_render_bucket_node_allocation_cursor + 1;
             }
-            *(int32_t *)next_node = (int32_t)payload;
+            next_node->payload = payload;
             if (world_kind >= 100) {
                 if (world_kind == 210) s_depth17_bucket -= 84;
                 else s_depth17_bucket -= 92;
                 if (s_depth17_bucket < 0) s_depth17_bucket = 0;
             }
             if (s_depth17_bucket >= 6000) s_depth17_bucket = 5999;
-            heads = (int32_t *)g_gfx_spatial_bucket_head_table_base;
+            heads = g_gfx_spatial_bucket_head_table_base;
             x = s_depth17_bucket;
-            node = (int32_t *)g_render_bucket_node_allocation_cursor;
+            node = g_render_bucket_node_allocation_cursor;
             g_render_bucket_node_allocation_cursor = next_node;
-            node[1] = heads[x];
-            heads[x] = (int32_t)node;
+            node->next = heads[x];
+            heads[x] = node;
         }
         tag = *((unsigned char *)command + 44);
         command += 11;
-        g_render_current_command_cursor = (int32_t)command;
+        g_render_current_command_cursor = (int32_t *)command;
         --s_command_list_remaining;
     } while (tag == 17 && s_command_list_remaining > 0);
     ++s_command_list_remaining;
@@ -4119,42 +4082,30 @@ accepted:
  */
 int ft_scene_dispatch_world_renderer_command_lists(void)
 {
-    FtRendererCommandListHeader *header;
-    int record_offset;
-    int entry_offset;
+    const FtRendererCommandListEntry *entry;
+    const FtWorldMesh *mesh;
     int list_index;
 
     ft_scene_select_world_renderer_rasterizer_callbacks();
     g_render_bucket_node_allocation_cursor = g_world_eight_byte_record_pool;
-    *(uint32_t *)g_render_bucket_node_allocation_cursor = g_render_command_write_cursor;
-    list_index = 0;
-    if (((FtWorldRendererDispatchState *)g_world_renderer_state)->command_list_count > 0)
-    {
-        entry_offset = 0;
-        record_offset = 0;
-        do
+    g_render_bucket_node_allocation_cursor->payload = g_render_command_write_cursor;
+    for (list_index = 0; list_index < g_world_renderer_state->near_object_count; ++list_index) {
+        entry = &g_world_object_command_lists[list_index];
+        mesh = entry->mesh;
+        g_render_current_world_record = g_world_dword_pool1500[list_index];
+        g_render_current_resource_data = (uint8_t *const *)g_world_dword_pool1000[g_render_current_world_record->user_08];
+        /* Les commandes suivent les sommets du maillage ; elles ne sont que lues. */
+        g_render_current_command_cursor = (int32_t *)(&mesh->vertex_count + 2 + mesh->vertex_count * 3);
+        g_render_current_triplet_table_base = entry->projected_vertices;
+        for (s_command_list_remaining = mesh->command_count;
+             s_command_list_remaining > 0;
+             --s_command_list_remaining)
         {
-            g_render_current_world_record = *(uint32_t *)((uint8_t *)g_world_dword_pool1500 + record_offset);
-            header = *(FtRendererCommandListHeader **)(g_world_dword_pool3000 + entry_offset);
-            g_render_current_resource_data = ((uint32_t *)g_world_dword_pool1000)
-                [((FtRendererWorldRecordHeader *)g_render_current_world_record)->resource_index];
-            g_render_current_command_cursor = (uint32_t)((int32_t *)header + header->vertex_count * 3 + 2);
-            g_render_current_triplet_table_base = ((FtRendererCommandListEntry *)(g_world_dword_pool3000 + entry_offset))->triplet_table;
-            for (s_command_list_remaining = header->command_count;
-                 s_command_list_remaining > 0;
-                 --s_command_list_remaining)
-            {
-                g_render_opcode_dispatch_table[*(signed char *)g_render_current_command_cursor]();
-            }
-            entry_offset += 8;
-            record_offset += 4;
-            ++list_index;
+            g_render_opcode_dispatch_table[*(const signed char *)g_render_current_command_cursor]();
         }
-        while (list_index < ((FtWorldRendererDispatchState *)g_world_renderer_state)->command_list_count);
     }
-    ((FtWorldRendererDispatchState *)g_world_renderer_state)->emitted_bucket_count =
-        ((int32_t)g_render_bucket_node_allocation_cursor - (int32_t)g_world_eight_byte_record_pool) / 8;
-    *(uint32_t *)g_render_bucket_node_allocation_cursor = 0;
+    g_world_renderer_state->emitted_bucket_count = (int32_t)(g_render_bucket_node_allocation_cursor - g_world_eight_byte_record_pool);
+    g_render_bucket_node_allocation_cursor->payload = 0;
     return 0;
 }
 
@@ -4177,21 +4128,21 @@ void __cdecl ft_scene_emit_triangle_command_bucket_payloads(void)
     int32_t third_x;
     int32_t c;
     int32_t x;
-    FtBucketNode *next_node;
+    FtRendererBucketNode *next_node;
     int32_t second_y;
     short kind;
     unsigned char tag;
     int32_t second_x;
     int32_t third_y;
     int32_t z;
-    FtBucketNode *node;
+    FtRendererBucketNode *node;
     int32_t y;
     int32_t depth;
-    FtBucketNode **heads;
+    FtRendererBucketNode **heads;
     int32_t b;
 
-    vertices = (int32_t *)g_render_current_triplet_table_base;
-    command = (int32_t *)g_render_current_command_cursor;
+    vertices = g_render_current_triplet_table_base;
+    command = g_render_current_command_cursor;
     s_plain17_vertices = (int32_t)vertices;
     do
     {
@@ -4257,7 +4208,7 @@ void __cdecl ft_scene_emit_triangle_command_bucket_payloads(void)
                 tag = *((unsigned char *)command + 44);
                 --s_command_list_remaining;
                 command += 11;
-                g_render_current_command_cursor = (int32_t)command;
+                g_render_current_command_cursor = (int32_t *)command;
                 if (tag != 17 || s_command_list_remaining <= 0)
                 {
                     ++s_command_list_remaining;
@@ -4287,7 +4238,7 @@ void __cdecl ft_scene_emit_triangle_command_bucket_payloads(void)
         depth = vertices[x + 2] + vertices[z + 2] + vertices[first + 2];
         if (depth > 600 && orientation > 0)
         {
-            node = (FtBucketNode *)g_render_bucket_node_allocation_cursor;
+            node = g_render_bucket_node_allocation_cursor;
             depth >>= 4;
             payload = node->payload;
             y = vertices[first + 1];
@@ -4300,15 +4251,15 @@ void __cdecl ft_scene_emit_triangle_command_bucket_payloads(void)
             payload[4] = second_y;
             payload[5] = third_x;
             payload[6] = third_y;
-            payload[7] = (int32_t)(command + 4);
-            x = ((int32_t *)g_render_current_resource_data)[-5];
+            payload[7] = (int32_t)FT_RASTER_WORD(command + 4);
+            x = (int32_t)FT_RASTER_WORD(g_render_current_resource_data[-5]);
             y = command[10];
-            next_node = (FtBucketNode *)g_render_bucket_node_allocation_cursor + 1;
+            next_node = g_render_bucket_node_allocation_cursor + 1;
             payload += 9;
             x += y;
             next_node->payload = payload;
             payload[-1] = x;
-            kind = *(short *)(g_render_current_world_record + 30);
+            kind = g_render_current_world_record->object_tag;
             if (kind >= 100)
             {
                 if (kind == 210) depth -= 84;
@@ -4319,16 +4270,16 @@ void __cdecl ft_scene_emit_triangle_command_bucket_payloads(void)
             s_plain17_bucket = depth;
             if (depth >= 6000) depth = 5999;
             s_plain17_bucket = depth;
-            node = (FtBucketNode *)g_render_bucket_node_allocation_cursor;
-            heads = (FtBucketNode **)g_gfx_spatial_bucket_head_table_base;
-            g_render_bucket_node_allocation_cursor = (uint32_t)next_node;
+            node = g_render_bucket_node_allocation_cursor;
+            heads = (FtRendererBucketNode **)g_gfx_spatial_bucket_head_table_base;
+            g_render_bucket_node_allocation_cursor = next_node;
             node->next = heads[depth];
             heads[depth] = node;
         }
         tag = *((unsigned char *)command + 44);
         command += 11;
         --s_command_list_remaining;
-        g_render_current_command_cursor = (int32_t)command;
+        g_render_current_command_cursor = (int32_t *)command;
     } while (tag == 17 && s_command_list_remaining > 0);
     ++s_command_list_remaining;
 }
@@ -4355,14 +4306,14 @@ void ft_scene_emit_type17_triangle_command_buckets(void)
     int32_t y;
     int32_t second_x, second_y, third_x, third_y;
     int32_t x1, y1, x2, y2, x3, y3;
-    int32_t *node;
-    int32_t next_node;
+    FtRendererBucketNode *node;
+    FtRendererBucketNode *next_node;
     short kind;
     unsigned char tag;
-    int32_t *heads;
+    FtRendererBucketNode **heads;
 
-    vertices = (int32_t *)g_render_current_triplet_table_base;
-    command = (int32_t *)g_render_current_command_cursor;
+    vertices = g_render_current_triplet_table_base;
+    command = g_render_current_command_cursor;
     s_detail17_vertices = (int32_t)vertices;
     do {
         y = command[2];
@@ -4420,7 +4371,7 @@ rejected:
             tag = *((unsigned char *)command + 44);
             command += 11;
             --s_command_list_remaining;
-            g_render_current_command_cursor = (int32_t)command;
+            g_render_current_command_cursor = (int32_t *)command;
             if (tag != 17 || s_command_list_remaining <= 0) {
                 ++s_command_list_remaining;
                 return;
@@ -4449,7 +4400,7 @@ accepted:
                 vertices[s_detail17_second_offset + 2];
         if (depth > 600 && s_detail17_clip_extent > 0) {
             depth >>= 4;
-            payload = *(int32_t **)g_render_bucket_node_allocation_cursor;
+            payload = (int32_t *)g_render_bucket_node_allocation_cursor->payload;
             payload[0] = 17;
             payload[1] = vertices[first];
             payload[2] = vertices[first + 1];
@@ -4457,7 +4408,7 @@ accepted:
             payload[4] = second_y;
             payload[5] = third_x;
             payload[6] = third_y;
-            payload[7] = (int32_t)(command + 4);
+            payload[7] = (int32_t)FT_RASTER_WORD(command + 4);
 
             /* Detail slot: screen area against texture-coordinate area. */
             x1 = vertices[first] >> 8;
@@ -4484,11 +4435,11 @@ accepted:
             s_detail17_payload = (int32_t)payload;
             s_detail17_detail_slot = slot;
             payload += 9;
-            area = ((int32_t *)g_render_current_resource_data)[slot] + command[10];
+            area = (int32_t)FT_RASTER_WORD(g_render_current_resource_data[slot] + command[10]);
             payload[-1] = area;
-            next_node = g_render_bucket_node_allocation_cursor+8;
-            kind = *(short *)(g_render_current_world_record+30);
-            *(int32_t *)next_node = (int32_t)payload;
+            next_node = g_render_bucket_node_allocation_cursor + 1;
+            kind = g_render_current_world_record->object_tag;
+            next_node->payload = payload;
             if (kind >= 100) {
                 if (kind == 210) depth -= 84;
                 else depth -= 92;
@@ -4497,17 +4448,17 @@ accepted:
             }
             s_detail17_bucket = depth;
             if (depth >= 6000) depth = 5999;
-            heads = (int32_t *)g_gfx_spatial_bucket_head_table_base;
-            node = (int32_t *)g_render_bucket_node_allocation_cursor;
+            heads = g_gfx_spatial_bucket_head_table_base;
+            node = g_render_bucket_node_allocation_cursor;
             s_detail17_bucket = depth;
             g_render_bucket_node_allocation_cursor = next_node;
-            node[1] = heads[depth];
-            heads[depth] = (int32_t)node;
+            node->next = heads[depth];
+            heads[depth] = node;
         }
         tag = *((unsigned char *)command + 44);
         --s_command_list_remaining;
         command += 11;
-        g_render_current_command_cursor = (int32_t)command;
+        g_render_current_command_cursor = (int32_t *)command;
     } while (tag == 17 && 0 < s_command_list_remaining);
     ++s_command_list_remaining;
 }
@@ -4541,7 +4492,7 @@ void ft_scene_emit_race_overlay_triangle_nearer(void)
  * Clipped/rejected commands still advance the captured cursor by 44 bytes.
  */
 void __cdecl ft_scene_emit_overlay_triangle(
-    uint32_t render_data, int32_t bucket_offset)
+    const uint8_t *render_data, int32_t bucket_offset)
 {
     int32_t *vertices;
     int32_t *command;
@@ -4564,15 +4515,15 @@ void __cdecl ft_scene_emit_overlay_triangle(
     int32_t *payload;
     int32_t kind;
     double factor;
-    int *heads;
-    int *next_node;
-    int32_t *node;
+    FtRendererBucketNode **heads;
+    FtRendererBucketNode *next_node;
+    FtRendererBucketNode *node;
 
-    command = (int32_t *)g_render_current_command_cursor;
+    command = g_render_current_command_cursor;
     first = command[1] * 3;
     second = 3 * command[2];
     third = command[3] * 3;
-    vertices = (int32_t *)g_render_current_triplet_table_base;
+    vertices = g_render_current_triplet_table_base;
     first_x = vertices[first];
     extent = vertices[second];
     if (extent <= first_x) extent = first_x;
@@ -4607,9 +4558,9 @@ void __cdecl ft_scene_emit_overlay_triangle(
     depth = (vertices[second + 2] + third_z) + first_z;
     if (depth <= 600 || orientation <= 0) goto done;
 
-    payload = (int32_t *)*(int32_t *)g_render_bucket_node_allocation_cursor;
+    payload = (int32_t *)g_render_bucket_node_allocation_cursor->payload;
     bucket = depth >> 4;
-    kind = *(short *)(g_render_current_world_record + 30);
+    kind = g_render_current_world_record->object_tag;
     if (bucket <= 720 &&
         (kind < 100 || kind == 200 || (kind >= 300 && kind <= 302)) &&
         g_world_renderer_state->stage_enabled[FT_WORLD_STAGE_PERSPECTIVE] != 0 &&
@@ -4639,9 +4590,9 @@ void __cdecl ft_scene_emit_overlay_triangle(
         payload[14] = command[7];
         payload[15] = command[8];
         payload[16] = command[9];
-        payload[17] = (int32_t)render_data;
-        next_node = (int32_t *)(g_render_bucket_node_allocation_cursor + 8);
-        payload[1] = ((int32_t *)g_render_current_resource_data)[-5] + command[10];
+        payload[17] = (int32_t)FT_RASTER_WORD(render_data);
+        next_node = g_render_bucket_node_allocation_cursor + 1;
+        payload[1] = (int32_t)FT_RASTER_WORD(g_render_current_resource_data[-5] + command[10]);
         payload += 18;
     } else {
         payload[0] = 18;
@@ -4651,28 +4602,28 @@ void __cdecl ft_scene_emit_overlay_triangle(
         payload[4] = vertices[second + 1];
         payload[5] = third_x;
         payload[6] = third_y;
-        payload[7] = (int32_t)(command + 4);
-        payload[9] = (int32_t)render_data;
-        payload[8] = ((int32_t *)g_render_current_resource_data)[-5] + command[10];
-        next_node = (int32_t *)(g_render_bucket_node_allocation_cursor + 8);
+        payload[7] = (int32_t)FT_RASTER_WORD(command + 4);
+        payload[9] = (int32_t)FT_RASTER_WORD(render_data);
+        payload[8] = (int32_t)FT_RASTER_WORD(g_render_current_resource_data[-5] + command[10]);
+        next_node = g_render_bucket_node_allocation_cursor + 1;
         payload += 10;
     }
-    *next_node = (int32_t)payload;
+    next_node->payload = payload;
     bucket -= bucket_offset;
-    if (*(short *)(g_render_current_world_record + 30) >= 100)
+    if (g_render_current_world_record->object_tag >= 100)
         bucket -= 92;
-    heads = (int32_t *)g_gfx_spatial_bucket_head_table_base;
+    heads = g_gfx_spatial_bucket_head_table_base;
     if (bucket < 0) bucket = 0;
     if (bucket >= 6000) bucket = 5999;
-    node = (int32_t *)g_render_bucket_node_allocation_cursor;
-    g_render_bucket_node_allocation_cursor = (int32_t)next_node;
-    node[1] = heads[bucket];
-    heads[bucket] = (int32_t)node;
+    node = g_render_bucket_node_allocation_cursor;
+    g_render_bucket_node_allocation_cursor = next_node;
+    node->next = heads[bucket];
+    heads[bucket] = node;
 done:
-    g_render_current_command_cursor = (int32_t)(command + 11);
+    g_render_current_command_cursor = command + 11;
     return;
 clipped:
-    g_render_current_command_cursor = (int32_t)(command + 11);
+    g_render_current_command_cursor = command + 11;
 }
 
 
@@ -4691,18 +4642,18 @@ void __cdecl ft_scene_emit_triangle_renderer_bucket_payload36(void)
     int third;
     int32_t extent;
     int bucket;
-    int32_t *heads;
-    int32_t *next_node;
+    FtRendererBucketNode **heads;
+    FtRendererBucketNode *next_node;
     FtRendererTrianglePayload36 *payload;
-    int32_t *node;
+    FtRendererBucketNode *node;
     int32_t first_y;
     int scratch;
 
-    first = ((int32_t *)g_render_current_command_cursor)[1] * 3;
-    vertices = (int *)g_render_current_triplet_table_base;
-    second = ((int32_t *)g_render_current_command_cursor)[2] * 3;
+    first = g_render_current_command_cursor[1] * 3;
+    vertices = g_render_current_triplet_table_base;
+    second = g_render_current_command_cursor[2] * 3;
     first_x = vertices[first];
-    third = ((int32_t *)g_render_current_command_cursor)[3] * 3;
+    third = g_render_current_command_cursor[3] * 3;
     extent = vertices[second];
     if (first_x >= extent) extent = first_x;
     scratch = vertices[third];
@@ -4734,7 +4685,7 @@ void __cdecl ft_scene_emit_triangle_renderer_bucket_payload36(void)
     depth = (vertices[third + 2] + vertices[second + 2]) + vertices[first + 2];
     if (depth <= 600 || orientation <= 0) goto done;
 
-    payload = (FtRendererTrianglePayload36 *)*(int32_t *)g_render_bucket_node_allocation_cursor;
+    payload = (FtRendererTrianglePayload36 *)g_render_bucket_node_allocation_cursor->payload;
     payload->kind = 19;
     payload->first_x = first_x;
     payload->first_y = first_y;
@@ -4742,27 +4693,27 @@ void __cdecl ft_scene_emit_triangle_renderer_bucket_payload36(void)
     payload->second_y = vertices[second + 1];
     payload->third_x = vertices[third];
     payload->third_y = vertices[third + 1];
-    payload->command_value = ((int32_t *)g_render_current_command_cursor)[4];
+    payload->command_value = g_render_current_command_cursor[4];
     payload->render_data = (unsigned char *)g_race_world_render_data;
-    if (*(short *)(g_render_current_world_record + 30) >= 100) {
+    if (g_render_current_world_record->object_tag >= 100) {
         bucket = (depth >> 4) - 76;
         if (bucket < 0) bucket = 0;
     } else {
         bucket = depth >> 4;
     }
-    node = (int32_t *)g_render_bucket_node_allocation_cursor;
-    node[2] = (int32_t)(payload + 1);
-    next_node = node + 2;
+    node = g_render_bucket_node_allocation_cursor;
+    next_node = node + 1;
+    next_node->payload = payload + 1;
     if (bucket >= 6000) bucket = 5999;
-    heads = (int32_t *)g_gfx_spatial_bucket_head_table_base;
-    g_render_bucket_node_allocation_cursor = (int32_t)next_node;
-    node[1] = heads[bucket];
-    heads[bucket] = (int32_t)node;
+    heads = g_gfx_spatial_bucket_head_table_base;
+    g_render_bucket_node_allocation_cursor = next_node;
+    node->next = heads[bucket];
+    heads[bucket] = node;
 done:
-    g_render_current_command_cursor += 20;
+    g_render_current_command_cursor += 5;
     return;
 clipped:
-    g_render_current_command_cursor += 20;
+    g_render_current_command_cursor += 5;
 }
 
 /* Origine : 0x0044D220 EmitOpcode7RendererBucketPayload68. */
@@ -4774,20 +4725,20 @@ void __cdecl ft_scene_emit_opcode7_renderer_bucket_payload68(void)
     FtRendererOpcode7Command *command;
     int32_t triplet_offset;
     int32_t *triplet_base;
-    FtRendererBucketNodeOpcode7 *node;
+    FtRendererBucketNode *node;
     FtRendererOpcode7Payload *payload;
-    FtRendererBucketNodeOpcode7 *next_node;
+    FtRendererBucketNode *next_node;
     double perspective_factor;
     double depth;
     int32_t bucket_index;
 
     command = (FtRendererOpcode7Command *)g_render_current_command_cursor;
     triplet_offset = command->triplet_index_04 * 3;
-    triplet_base = (int32_t *)g_render_current_triplet_table_base;
+    triplet_base = g_render_current_triplet_table_base;
 
     if (triplet_base[triplet_offset + 2] > 200) {
-        uint32_t *bucket_heads;
-        node = (FtRendererBucketNodeOpcode7 *)g_render_bucket_node_allocation_cursor;
+        FtRendererBucketNode **bucket_heads;
+        node = g_render_bucket_node_allocation_cursor;
         payload = (FtRendererOpcode7Payload *)node->payload;
 
         payload->kind_00 = 7;
@@ -4821,9 +4772,8 @@ void __cdecl ft_scene_emit_opcode7_renderer_bucket_payload68(void)
         bucket_index =
             ((int32_t)(depth * 2.8)) >> 4;
         payload->resource_offset_2c =
-            *(int32_t *)(g_render_current_resource_data - 20) +
-            command->resource_offset_18;
-        if (*(short *)(g_render_current_world_record + 30) >= 100) {
+            (int32_t)FT_RASTER_WORD(g_render_current_resource_data[-5] + command->resource_offset_18);
+        if (g_render_current_world_record->object_tag >= 100) {
             bucket_index -= 92;
             if (bucket_index < 0)
                 bucket_index = 0;
@@ -4833,14 +4783,14 @@ void __cdecl ft_scene_emit_opcode7_renderer_bucket_payload68(void)
         if (bucket_index >= 6000)
             bucket_index = 5999;
 
-        bucket_heads = (uint32_t *)g_gfx_spatial_bucket_head_table_base;
-        node->next = (FtRendererBucketNodeOpcode7 *)bucket_heads[bucket_index];
-        g_render_bucket_node_allocation_cursor = (uint32_t)next_node;
-        bucket_heads[bucket_index] = (uint32_t)node;
+        bucket_heads = g_gfx_spatial_bucket_head_table_base;
+        node->next = bucket_heads[bucket_index];
+        g_render_bucket_node_allocation_cursor = next_node;
+        bucket_heads[bucket_index] = node;
     }
 
     ++command;
-    g_render_current_command_cursor = (uint32_t)command;
+    g_render_current_command_cursor = (int32_t *)command;
 }
 
 /* Origine : 0x0044D360 EmitRendererOpcode8Primitive. */
@@ -4857,24 +4807,23 @@ void __cdecl ft_scene_emit_renderer_opcode8_primitive(void)
     int32_t triplet_offset;
     int32_t *triplet_base;
     int32_t world_value;
-    FtRendererBucketNodeOpcode8 *node;
+    FtRendererBucketNode *node;
     FtRendererOpcode8Payload *payload;
     int32_t bucket_index;
     int32_t *first_pair;
 
     command = (FtRendererOpcode8Command *)g_render_current_command_cursor;
     triplet_offset = command->triplet_index_04 * 3;
-    triplet_base = (int32_t *)g_render_current_triplet_table_base;
+    triplet_base = g_render_current_triplet_table_base;
 
     if (triplet_base[triplet_offset + 2] > 200) {
         int32_t numerator;
         int32_t x_delta;
         int32_t y_delta;
-        int32_t *bucket_heads;
-        FtRendererBucketNodeOpcode8 *next_node;
+        FtRendererBucketNode **bucket_heads;
+        FtRendererBucketNode *next_node;
 
-        node = (FtRendererBucketNodeOpcode8 *)
-            g_render_bucket_node_allocation_cursor;
+        node = g_render_bucket_node_allocation_cursor;
         payload = (FtRendererOpcode8Payload *)node->payload;
 
         payload->kind_00 = 7;
@@ -4906,9 +4855,8 @@ void __cdecl ft_scene_emit_renderer_opcode8_primitive(void)
         bucket_index = ((int32_t)((double)triplet_base[triplet_offset + 2] *
                               2.8)) >> 4;
         payload->resource_offset_2c =
-            *(int32_t *)(g_render_current_resource_data - 20) +
-            command->resource_offset_18;
-        if (*(short *)(g_render_current_world_record + 30) >= 100) {
+            (int32_t)FT_RASTER_WORD(g_render_current_resource_data[-5] + command->resource_offset_18);
+        if (g_render_current_world_record->object_tag >= 100) {
             bucket_index -= 92;
             if (bucket_index < 0) {
                 bucket_index = 0;
@@ -4921,14 +4869,14 @@ void __cdecl ft_scene_emit_renderer_opcode8_primitive(void)
             bucket_index = 5999;
         }
 
-        bucket_heads = (int32_t *)g_gfx_spatial_bucket_head_table_base;
-        node->next = (FtRendererBucketNodeOpcode8 *)bucket_heads[bucket_index];
-        bucket_heads[bucket_index] = (int32_t)node;
-        g_render_bucket_node_allocation_cursor = (uint32_t)next_node;
+        bucket_heads = g_gfx_spatial_bucket_head_table_base;
+        node->next = bucket_heads[bucket_index];
+        bucket_heads[bucket_index] = node;
+        g_render_bucket_node_allocation_cursor = next_node;
     }
 
     ++command;
-    g_render_current_command_cursor = (uint32_t)command;
+    g_render_current_command_cursor = (int32_t *)command;
 }
 
 
@@ -4943,18 +4891,18 @@ void __cdecl ft_scene_emit_paired_triplet_renderer_bucket_payload36(void)
     int32_t first_index;
     FtRendererPairedTripletPayload36 *payload;
     int32_t *triplet_base;
-    FtRendererBucketNodeType2 *node;
-    FtRendererBucketNodeType2 *next_node;
-    uint32_t *bucket_heads;
+    FtRendererBucketNode *node;
+    FtRendererBucketNode *next_node;
+    FtRendererBucketNode **bucket_heads;
     int32_t bucket_index;
 
-    command = (int32_t *)g_render_current_command_cursor;
+    command = g_render_current_command_cursor;
     first_index = command[1] * 3;
     second_index = command[2] * 3;
-    triplet_base = (int32_t *)g_render_current_triplet_table_base;
+    triplet_base = g_render_current_triplet_table_base;
 
     if (triplet_base[first_index + 2] + triplet_base[second_index + 2] > 400) {
-        node = (FtRendererBucketNodeType2 *)g_render_bucket_node_allocation_cursor;
+        node = g_render_bucket_node_allocation_cursor;
         payload = (FtRendererPairedTripletPayload36 *)node->payload;
         payload->command_tag = command[0] & 0xffff;
         payload->first_x = triplet_base[first_index];
@@ -4964,7 +4912,7 @@ void __cdecl ft_scene_emit_paired_triplet_renderer_bucket_payload36(void)
         payload->second_y = triplet_base[second_index + 1];
         payload->command_value = command[3];
 
-        if (*(short *)(g_render_current_world_record + 30) >= 100) {
+        if (g_render_current_world_record->object_tag >= 100) {
             bucket_index = ((triplet_base[first_index + 2] + triplet_base[second_index + 2] * 2) >> 4) - 92;
             if (bucket_index < 0) bucket_index = 0;
         } else {
@@ -4976,13 +4924,13 @@ void __cdecl ft_scene_emit_paired_triplet_renderer_bucket_payload36(void)
             bucket_index = 5999;
         }
 
-        bucket_heads = (uint32_t *)g_gfx_spatial_bucket_head_table_base;
-        g_render_bucket_node_allocation_cursor = (uint32_t)next_node;
-        node->next = (FtRendererBucketNodeType2 *)bucket_heads[bucket_index];
-        bucket_heads[bucket_index] = (uint32_t)node;
+        bucket_heads = g_gfx_spatial_bucket_head_table_base;
+        g_render_bucket_node_allocation_cursor = next_node;
+        node->next = bucket_heads[bucket_index];
+        bucket_heads[bucket_index] = node;
     }
 
-    g_render_current_command_cursor = (uint32_t)(command + 4);
+    g_render_current_command_cursor = command + 4;
 }
 
 
@@ -4997,17 +4945,17 @@ void __cdecl ft_scene_emit_paired_triplet_renderer_bucket_payload40(void)
     int32_t first_offset;
     int32_t second_offset;
     int32_t *triplet_base;
-    FtRendererBucketNodeType2 *next_node;
+    FtRendererBucketNode *next_node;
     int32_t bucket_index;
-    FtRendererBucketNodeType2 *node;
-    uint32_t *bucket_heads;
+    FtRendererBucketNode *node;
+    FtRendererBucketNode **bucket_heads;
 
-    command = (int32_t *)g_render_current_command_cursor;
+    command = g_render_current_command_cursor;
     first_offset = command[1] * 3;
     second_offset = command[2] * 3;
-    triplet_base = (int32_t *)g_render_current_triplet_table_base;
+    triplet_base = g_render_current_triplet_table_base;
     if (triplet_base[first_offset + 2] + triplet_base[second_offset + 2] > 400) {
-        node = (FtRendererBucketNodeType2 *)g_render_bucket_node_allocation_cursor;
+        node = g_render_bucket_node_allocation_cursor;
         payload = (FtRendererPairedTripletPayload40 *)node->payload;
         payload->command_tag = command[0] & 0xffff;
         payload->first_x = triplet_base[first_offset];
@@ -5017,7 +4965,7 @@ void __cdecl ft_scene_emit_paired_triplet_renderer_bucket_payload40(void)
         payload->command_value_1c = command[5];
         payload->command_value_20 = command[3];
         payload->command_value_24 = command[4];
-        if (*(short *)(g_render_current_world_record + 30) >= 100) {
+        if (g_render_current_world_record->object_tag >= 100) {
             bucket_index = ((triplet_base[first_offset + 2] + triplet_base[second_offset + 2] * 2) >> 4) - 92;
             if (bucket_index < 0) bucket_index = 0;
         } else {
@@ -5026,12 +4974,12 @@ void __cdecl ft_scene_emit_paired_triplet_renderer_bucket_payload40(void)
         next_node = node + 1;
         next_node->payload = payload + 1;
         if (bucket_index >= 6000) bucket_index = 5999;
-        g_render_bucket_node_allocation_cursor = (uint32_t)next_node;
-        bucket_heads = (uint32_t *)g_gfx_spatial_bucket_head_table_base;
-        node->next = (FtRendererBucketNodeType2 *)bucket_heads[bucket_index];
-        bucket_heads[bucket_index] = (uint32_t)node;
+        g_render_bucket_node_allocation_cursor = next_node;
+        bucket_heads = g_gfx_spatial_bucket_head_table_base;
+        node->next = bucket_heads[bucket_index];
+        bucket_heads[bucket_index] = node;
     }
-    g_render_current_command_cursor = (uint32_t)(command + 6);
+    g_render_current_command_cursor = command + 6;
 }
 
 
@@ -5064,12 +5012,12 @@ void __cdecl ft_scene_process_renderer_opcode21(void)
     int32_t x1, y1, x2, y2, x3, y3;
     short world_kind;
     int32_t *payload;
-    int32_t next_node;
-    int32_t *heads;
+    FtRendererBucketNode *next_node;
+    FtRendererBucketNode **heads;
     unsigned char tag;
 
-    vertices = (int32_t *)g_render_current_triplet_table_base;
-    command = (int32_t *)g_render_current_command_cursor;
+    vertices = g_render_current_triplet_table_base;
+    command = g_render_current_command_cursor;
     s_depth21_vertices = (int32_t)vertices;
     do {
         first = command[1];
@@ -5125,7 +5073,7 @@ clip_triangle:
 rejected:
             tag = *((unsigned char *)command + 44);
             command += 11;
-            g_render_current_command_cursor = (int32_t)command;
+            g_render_current_command_cursor = (int32_t *)command;
             if (tag != 21 || s_command_list_remaining < 3) return;
             --s_command_list_remaining;
             first = command[1];
@@ -5161,7 +5109,7 @@ accepted:
         depth_sum += vertices[first + 2];
         if (depth_sum > 600 && s_depth21_orientation > 0) {
             s_depth21_bucket = depth_sum >> 4;
-            payload = *(int32_t **)g_render_bucket_node_allocation_cursor;
+            payload = (int32_t *)g_render_bucket_node_allocation_cursor->payload;
             /* Detail slot: screen area against texture-coordinate area. */
             if (g_scene_texture_detail_enabled == 1) {
                 x1 = vertices[first] >> 8;
@@ -5190,7 +5138,7 @@ accepted:
                 s_depth21_detail_slot = -5;
             }
             if (g_world_renderer_state->stage_enabled[FT_WORLD_STAGE_PERSPECTIVE] == 0) goto simple_payload;
-            z = *(short *)(g_render_current_world_record + 30);
+            z = g_render_current_world_record->object_tag;
             s_depth21_world_kind = z;
             if (s_depth21_bucket <= 720 &&
                 (z < 100 || z == 200 || (z >= 300 && z <= 302))) {
@@ -5226,10 +5174,9 @@ accepted:
                 payload[16] = command[9];
                 a = s_depth21_detail_slot;
                 payload += 17;
-                b = g_render_current_resource_data;
                 c = command[10];
-                x = ((int32_t *)b)[a] + c;
-                next_node = g_render_bucket_node_allocation_cursor + 8;
+                x = (int32_t)FT_RASTER_WORD(g_render_current_resource_data[a]) + c;
+                next_node = g_render_bucket_node_allocation_cursor + 1;
                 payload[-16] = x;
             } else {
 simple_payload:
@@ -5240,38 +5187,37 @@ simple_payload:
                 payload[1] = x;
                 payload[2] = y;
                 payload[3] = second_x;
-                b = g_render_current_resource_data;
                 payload[4] = second_y;
                 payload[5] = third_x;
                 a = s_depth21_detail_slot;
                 payload[6] = third_y;
-                payload[7] = (int32_t)(command + 4);
-                x = ((int32_t *)b)[a];
+                payload[7] = (int32_t)FT_RASTER_WORD(command + 4);
+                x = (int32_t)FT_RASTER_WORD(g_render_current_resource_data[a]);
                 payload += 9;
                 x += command[10];
-                next_node = g_render_bucket_node_allocation_cursor + 8;
+                next_node = g_render_bucket_node_allocation_cursor + 1;
                 payload[-1] = x;
             }
             /* This callback applies -80 even for world kinds below100. */
             x = s_depth21_bucket - 80;
-            *(int32_t *)next_node = (int32_t)payload;
+            next_node->payload = payload;
             s_depth21_bucket = x;
-            world_kind = *(short *)(g_render_current_world_record + 30);
+            world_kind = g_render_current_world_record->object_tag;
             if (world_kind >= 100) {
                 if (world_kind == 210) s_depth21_bucket -= 84;
                 else s_depth21_bucket -= 92;
             }
             if (s_depth21_bucket < 0) s_depth21_bucket = 0;
             if (s_depth21_bucket >= 6000) s_depth21_bucket = 5999;
-            heads = (int32_t *)g_gfx_spatial_bucket_head_table_base;
+            heads = g_gfx_spatial_bucket_head_table_base;
             x = s_depth21_bucket;
-            ((int32_t *)g_render_bucket_node_allocation_cursor)[1] = heads[x];
-            heads[x] = (int32_t)g_render_bucket_node_allocation_cursor;
+            g_render_bucket_node_allocation_cursor->next = heads[x];
+            heads[x] = g_render_bucket_node_allocation_cursor;
             g_render_bucket_node_allocation_cursor = next_node;
         }
         tag = *((unsigned char *)command + 44);
         command += 11;
-        g_render_current_command_cursor = (int32_t)command;
+        g_render_current_command_cursor = (int32_t *)command;
         if (tag != 21 || s_command_list_remaining < 3) return;
         --s_command_list_remaining;
     } while (1);
@@ -5288,17 +5234,17 @@ void __cdecl ft_scene_emit_type2_renderer_bucket_payload(void)
     int32_t *command;
     int32_t *triplet_base;
     FtRendererType2Payload *payload;
-    uint32_t *bucket_heads;
-    FtRendererBucketNodeType2 *next_node;
+    FtRendererBucketNode **bucket_heads;
+    FtRendererBucketNode *next_node;
     int32_t bucket_index;
-    FtRendererBucketNodeType2 *node;
+    FtRendererBucketNode *node;
 
-    command = (int32_t *)g_render_current_command_cursor;
-    triplet_base = (int32_t *)g_render_current_triplet_table_base;
+    command = g_render_current_command_cursor;
+    triplet_base = g_render_current_triplet_table_base;
     triplet_offset = command[1] * 3;
     bucket_index = triplet_base[triplet_offset + 2];
     if (bucket_index > 200) {
-        node = (FtRendererBucketNodeType2 *)g_render_bucket_node_allocation_cursor;
+        node = g_render_bucket_node_allocation_cursor;
         payload = (FtRendererType2Payload *)node->payload;
         payload->kind = 2;
         payload->triplet_x = triplet_base[triplet_offset];
@@ -5307,7 +5253,7 @@ void __cdecl ft_scene_emit_type2_renderer_bucket_payload(void)
         payload->render_data =
             (unsigned char *)g_race_world_render_data;
         bucket_index *= 3;
-        if (*(short *)(g_render_current_world_record + 30) >= 100) {
+        if (g_render_current_world_record->object_tag >= 100) {
             bucket_index = (bucket_index >> 4) - 92;
             if (bucket_index < 0) bucket_index = 0;
         } else {
@@ -5316,12 +5262,12 @@ void __cdecl ft_scene_emit_type2_renderer_bucket_payload(void)
         next_node = node + 1;
         next_node->payload = (void *)(1 + payload);
         if (6000 <= bucket_index) bucket_index = 5999;
-        bucket_heads = (uint32_t *)g_gfx_spatial_bucket_head_table_base;
-        g_render_bucket_node_allocation_cursor = (uint32_t)next_node;
-        node->next = (FtRendererBucketNodeType2 *)bucket_heads[bucket_index];
-        bucket_heads[bucket_index] = (uint32_t)node;
+        bucket_heads = g_gfx_spatial_bucket_head_table_base;
+        g_render_bucket_node_allocation_cursor = next_node;
+        node->next = bucket_heads[bucket_index];
+        bucket_heads[bucket_index] = node;
     }
-    g_render_current_command_cursor = (uint32_t)(command + 3);
+    g_render_current_command_cursor = command + 3;
 }
 
 
@@ -5355,14 +5301,14 @@ void __cdecl ft_scene_rasterize_world_renderer_triangle_variant_dd_90(void)
     int32_t c;
     int32_t x1, y1, x2, y2, x3, y3;
     int32_t screen_area;
-    int32_t *resource_data;
+    uint8_t *const *resource_data;
     int32_t *payload;
-    int32_t next_node;
+    FtRendererBucketNode *next_node;
     unsigned char tag;
-    int32_t *heads;
+    FtRendererBucketNode **heads;
 
-    vertices = (int32_t *)g_render_current_triplet_table_base;
-    command = (int32_t *)g_render_current_command_cursor;
+    vertices = g_render_current_triplet_table_base;
+    command = g_render_current_command_cursor;
     s_texel17_vertices = (int32_t)vertices;
     do {
         first = command[1] * 3;
@@ -5415,7 +5361,7 @@ clip_triangle:
 rejected:
             tag = *((unsigned char *)command + 44);
             command += 11;
-            g_render_current_command_cursor = (int32_t)command;
+            g_render_current_command_cursor = (int32_t *)command;
             --s_command_list_remaining;
             if (tag != 17 || s_command_list_remaining <= 0) {
                 ++s_command_list_remaining;
@@ -5453,7 +5399,7 @@ accepted:
         depth_sum += vertices[x + 2];
         if (depth_sum > 600 && s_texel17_clip_extent > 0) {
             bucket = depth_sum >> 4;
-            payload = *(int32_t **)g_render_bucket_node_allocation_cursor;
+            payload = (int32_t *)g_render_bucket_node_allocation_cursor->payload;
             /* Detail slot: screen area against texture-coordinate area. */
             x1 = vertices[first] >> 8;
             y1 = vertices[first + 1] >> 8;
@@ -5486,8 +5432,8 @@ accepted:
             payload[4] = second_y;
             payload[5] = third_x;
             payload[6] = third_y;
-            payload[7] = (int32_t)(command + 4);
-            resource_data = (int32_t *)g_render_current_resource_data;
+            payload[7] = (int32_t)FT_RASTER_WORD(command + 4);
+            resource_data = g_render_current_resource_data;
             s_texel17_detail_slot = slot;
             if (slot == -5 && resource_data[-5] != resource_data[0]) {
                 /* Type 22: texel address taken from the first UV pair. */
@@ -5497,16 +5443,16 @@ accepted:
                 s_texel17_texel_column = x;
                 s_texel17_texel_row = y;
                 payload[8] = ((command[10] + (y << 14)) << 2) +
-                             *(int32_t *)((unsigned char *)resource_data + (x << 4));
+                             (int32_t)FT_RASTER_WORD(resource_data[x * 4]);
             } else {
                 payload[0] = 17;
-                payload[8] = resource_data[slot] + command[10];
+                payload[8] = (int32_t)FT_RASTER_WORD(resource_data[slot] + command[10]);
             }
-            next_node = g_render_bucket_node_allocation_cursor + 8;
-            kind = *(short *)(g_render_current_world_record + 30);
+            next_node = g_render_bucket_node_allocation_cursor + 1;
+            kind = g_render_current_world_record->object_tag;
             s_texel17_payload = (int32_t)payload;
             payload += 9;
-            *(int32_t *)next_node = (int32_t)payload;
+            next_node->payload = payload;
             if (kind >= 100) {
                 if (kind == 210) bucket -= 84;
                 else bucket -= 92;
@@ -5515,15 +5461,15 @@ accepted:
             }
             s_texel17_bucket = bucket;
             if (bucket >= 6000) bucket = 5999;
-            heads = (int32_t *)g_gfx_spatial_bucket_head_table_base;
+            heads = g_gfx_spatial_bucket_head_table_base;
             s_texel17_bucket = bucket;
-            ((int32_t *)g_render_bucket_node_allocation_cursor)[1] = heads[bucket];
-            heads[bucket] = (int32_t)g_render_bucket_node_allocation_cursor;
+            g_render_bucket_node_allocation_cursor->next = heads[bucket];
+            heads[bucket] = g_render_bucket_node_allocation_cursor;
             g_render_bucket_node_allocation_cursor = next_node;
         }
         tag = *((unsigned char *)command + 44);
         command += 11;
-        g_render_current_command_cursor = (int32_t)command;
+        g_render_current_command_cursor = (int32_t *)command;
         --s_command_list_remaining;
     } while (tag == 17 && s_command_list_remaining > 0);
     ++s_command_list_remaining;
@@ -5559,12 +5505,12 @@ void __cdecl ft_scene_emit_resource_detail_interpolated_triangle_commands(void)
     int32_t screen_area;
     short world_kind;
     int32_t *payload;
-    int32_t next_node;
-    int32_t *heads;
+    FtRendererBucketNode *next_node;
+    FtRendererBucketNode **heads;
     unsigned char tag;
 
-    vertices = (int32_t *)g_render_current_triplet_table_base;
-    command = (int32_t *)g_render_current_command_cursor;
+    vertices = g_render_current_triplet_table_base;
+    command = g_render_current_command_cursor;
     s_texel_depth17_vertices = (int32_t)vertices;
     do {
         first = command[1];
@@ -5620,7 +5566,7 @@ clip_triangle:
 rejected:
             tag = *((unsigned char *)command + 44);
             command += 11;
-            g_render_current_command_cursor = (int32_t)command;
+            g_render_current_command_cursor = (int32_t *)command;
             --s_command_list_remaining;
             if (tag != 17 || s_command_list_remaining <= 0) {
                 ++s_command_list_remaining;
@@ -5658,7 +5604,7 @@ accepted:
         depth_sum += third_z;
         if (depth_sum > 600 && area > 0) {
             s_texel_depth17_bucket = depth_sum >> 4;
-            payload = *(int32_t **)g_render_bucket_node_allocation_cursor;
+            payload = (int32_t *)g_render_bucket_node_allocation_cursor->payload;
             /* Detail slot: screen area against texture-coordinate area. */
             if (g_scene_texture_detail_enabled == 1) {
                 x1 = vertices[first] >> 8;
@@ -5689,7 +5635,7 @@ accepted:
             } else {
                 s_texel_depth17_detail_slot = -4;
             }
-            world_kind = *(short *)(g_render_current_world_record + 30);
+            world_kind = g_render_current_world_record->object_tag;
             z = world_kind;
             s_texel_depth17_world_kind = z;
             if (s_texel_depth17_bucket <= 720 &&
@@ -5719,7 +5665,7 @@ accepted:
                 payload[8] = third_x;
                 payload[9] = third_y;
                 z = s_texel_depth17_detail_slot;
-                if (z == -5 && ((int32_t *)g_render_current_resource_data)[-5] != ((int32_t *)g_render_current_resource_data)[0]) {
+                if (z == -5 && g_render_current_resource_data[-5] != g_render_current_resource_data[0]) {
                     x = command[4];
                     y = command[5];
                     payload[11] = (x & 16383) << 2;
@@ -5735,7 +5681,7 @@ accepted:
                     y <<= 14;
                     x <<= 4;
                     y += command[10];
-                    z = *(int32_t *)(g_render_current_resource_data + x);
+                    z = (int32_t)FT_RASTER_WORD(g_render_current_resource_data[x / 4]);
                     x = z + y * 4;
                 } else {
                     payload[11] = command[4];
@@ -5744,9 +5690,9 @@ accepted:
                     payload[14] = command[7];
                     payload[15] = command[8];
                     payload[16] = command[9];
-                    x = ((int32_t *)g_render_current_resource_data)[s_texel_depth17_detail_slot] + command[10];
+                    x = (int32_t)FT_RASTER_WORD(g_render_current_resource_data[s_texel_depth17_detail_slot] + command[10]);
                 }
-                next_node = g_render_bucket_node_allocation_cursor + 8;
+                next_node = g_render_bucket_node_allocation_cursor + 1;
                 payload[1] = x;
                 s_texel_depth17_payload = (int32_t)payload;
                 payload += 17;
@@ -5759,40 +5705,40 @@ accepted:
                 payload[4] = second_y;
                 payload[5] = third_x;
                 payload[6] = third_y;
-                payload[7] = (int32_t)(command + 4);
+                payload[7] = (int32_t)FT_RASTER_WORD(command + 4);
                 z = s_texel_depth17_detail_slot;
-                if (z == -5 && ((int32_t *)g_render_current_resource_data)[-5] != ((int32_t *)g_render_current_resource_data)[0]) {
+                if (z == -5 && g_render_current_resource_data[-5] != g_render_current_resource_data[0]) {
                     x = command[4] >> 14;
                     y = command[5] >> 14;
                     payload[0] = 22;
                     s_texel_depth17_texel_column = x;
                     s_texel_depth17_texel_row = y;
-                    payload[8] = *(int32_t *)(g_render_current_resource_data + (x << 4)) +
+                    payload[8] = (int32_t)FT_RASTER_WORD(g_render_current_resource_data[x * 4]) +
                                  (command[10] + (y << 14)) * 4;
                 } else {
                     payload[0] = 17;
-                    payload[8] = ((int32_t *)g_render_current_resource_data)[z] + command[10];
+                    payload[8] = (int32_t)FT_RASTER_WORD(g_render_current_resource_data[z] + command[10]);
                 }
-                next_node = g_render_bucket_node_allocation_cursor + 8;
+                next_node = g_render_bucket_node_allocation_cursor + 1;
                 s_texel_depth17_payload = (int32_t)payload;
                 payload += 9;
             }
-            *(int32_t *)next_node = (int32_t)payload;
+            next_node->payload = payload;
             if (world_kind >= 100) {
                 if (world_kind == 210) s_texel_depth17_bucket -= 84;
                 else s_texel_depth17_bucket -= 92;
                 if (s_texel_depth17_bucket < 0) s_texel_depth17_bucket = 0;
             }
             if (s_texel_depth17_bucket >= 6000) s_texel_depth17_bucket = 5999;
-            heads = (int32_t *)g_gfx_spatial_bucket_head_table_base;
+            heads = g_gfx_spatial_bucket_head_table_base;
             x = s_texel_depth17_bucket;
-            ((int32_t *)g_render_bucket_node_allocation_cursor)[1] = heads[x];
-            heads[x] = (int32_t)g_render_bucket_node_allocation_cursor;
+            g_render_bucket_node_allocation_cursor->next = heads[x];
+            heads[x] = g_render_bucket_node_allocation_cursor;
             g_render_bucket_node_allocation_cursor = next_node;
         }
         tag = *((unsigned char *)command + 44);
         command += 11;
-        g_render_current_command_cursor = (int32_t)command;
+        g_render_current_command_cursor = (int32_t *)command;
         --s_command_list_remaining;
     } while (tag == 17 && s_command_list_remaining > 0);
     ++s_command_list_remaining;
@@ -5828,12 +5774,12 @@ void __cdecl ft_scene_emit_biased_resource_detail_triangle_commands(void)
     int32_t screen_area;
     short kind;
     int32_t *payload;
-    int32_t next_node;
-    int32_t *heads;
+    FtRendererBucketNode *next_node;
+    FtRendererBucketNode **heads;
     unsigned char tag;
 
-    vertices = (int32_t *)g_render_current_triplet_table_base;
-    command = (int32_t *)g_render_current_command_cursor;
+    vertices = g_render_current_triplet_table_base;
+    command = g_render_current_command_cursor;
     s_texel_depth21_vertices = (int32_t)vertices;
     do {
         first = command[1];
@@ -5889,7 +5835,7 @@ clip_triangle:
 rejected:
             tag = *((unsigned char *)command + 44);
             command += 11;
-            g_render_current_command_cursor = (int32_t)command;
+            g_render_current_command_cursor = (int32_t *)command;
             --s_command_list_remaining;
             if (tag != 17 || s_command_list_remaining <= 0) {
                 ++s_command_list_remaining;
@@ -5927,7 +5873,7 @@ accepted:
         depth_sum += vertices[first + 2];
         if (depth_sum > 600 && area > 0) {
             s_texel_depth21_bucket = depth_sum >> 4;
-            payload = *(int32_t **)g_render_bucket_node_allocation_cursor;
+            payload = (int32_t *)g_render_bucket_node_allocation_cursor->payload;
             /* Detail slot: screen area against texture-coordinate area. */
             if (g_scene_texture_detail_enabled == 1) {
                 x1 = vertices[first] >> 8;
@@ -5958,7 +5904,7 @@ accepted:
             } else {
                 s_texel_depth21_detail_slot = -4;
             }
-            kind = *(short *)(g_render_current_world_record + 30);
+            kind = g_render_current_world_record->object_tag;
             z = kind;
             s_texel_depth21_world_kind = z;
             if (s_texel_depth21_bucket <= 720 &&
@@ -5988,7 +5934,7 @@ accepted:
                 payload[8] = third_x;
                 payload[9] = third_y;
                 z = s_texel_depth21_detail_slot;
-                if (z == -5 && ((int32_t *)g_render_current_resource_data)[-5] != ((int32_t *)g_render_current_resource_data)[0]) {
+                if (z == -5 && g_render_current_resource_data[-5] != g_render_current_resource_data[0]) {
                     x = command[4];
                     y = command[5];
                     payload[11] = (x & 16383) << 2;
@@ -6004,7 +5950,7 @@ accepted:
                     y <<= 14;
                     x <<= 4;
                     y += command[10];
-                    z = *(int32_t *)(g_render_current_resource_data + x);
+                    z = (int32_t)FT_RASTER_WORD(g_render_current_resource_data[x / 4]);
                     x = z + y * 4;
                 } else {
                     payload[11] = command[4];
@@ -6013,9 +5959,9 @@ accepted:
                     payload[14] = command[7];
                     payload[15] = command[8];
                     payload[16] = command[9];
-                    x = ((int32_t *)g_render_current_resource_data)[s_texel_depth21_detail_slot] + command[10];
+                    x = (int32_t)FT_RASTER_WORD(g_render_current_resource_data[s_texel_depth21_detail_slot] + command[10]);
                 }
-                next_node = g_render_bucket_node_allocation_cursor + 8;
+                next_node = g_render_bucket_node_allocation_cursor + 1;
                 payload[1] = x;
                 s_texel_depth21_payload = (int32_t)payload;
                 payload += 17;
@@ -6028,25 +5974,25 @@ accepted:
                 payload[4] = second_y;
                 payload[5] = third_x;
                 payload[6] = third_y;
-                payload[7] = (int32_t)(command + 4);
+                payload[7] = (int32_t)FT_RASTER_WORD(command + 4);
                 z = s_texel_depth21_detail_slot;
-                if (z == -5 && ((int32_t *)g_render_current_resource_data)[-5] != ((int32_t *)g_render_current_resource_data)[0]) {
+                if (z == -5 && g_render_current_resource_data[-5] != g_render_current_resource_data[0]) {
                     x = command[4] >> 14;
                     y = command[5] >> 14;
                     payload[0] = 22;
                     s_texel_depth21_texel_column = x;
                     s_texel_depth21_texel_row = y;
-                    payload[8] = *(int32_t *)(g_render_current_resource_data + (x << 4)) +
+                    payload[8] = (int32_t)FT_RASTER_WORD(g_render_current_resource_data[x * 4]) +
                                  (command[10] + (y << 14)) * 4;
                 } else {
                     payload[0] = 17;
-                    payload[8] = ((int32_t *)g_render_current_resource_data)[z] + command[10];
+                    payload[8] = (int32_t)FT_RASTER_WORD(g_render_current_resource_data[z] + command[10]);
                 }
-                next_node = g_render_bucket_node_allocation_cursor + 8;
+                next_node = g_render_bucket_node_allocation_cursor + 1;
                 s_texel_depth21_payload = (int32_t)payload;
                 payload += 9;
             }
-            *(int32_t *)next_node = (int32_t)payload;
+            next_node->payload = payload;
             /* This variant biases every bucket before the world-kind bias. */
             s_texel_depth21_bucket -= 80;
             if (kind >= 100) {
@@ -6055,15 +6001,15 @@ accepted:
             }
             if (s_texel_depth21_bucket < 0) s_texel_depth21_bucket = 0;
             if (s_texel_depth21_bucket >= 6000) s_texel_depth21_bucket = 5999;
-            heads = (int32_t *)g_gfx_spatial_bucket_head_table_base;
+            heads = g_gfx_spatial_bucket_head_table_base;
             x = s_texel_depth21_bucket;
-            ((int32_t *)g_render_bucket_node_allocation_cursor)[1] = heads[x];
-            heads[x] = (int32_t)g_render_bucket_node_allocation_cursor;
+            g_render_bucket_node_allocation_cursor->next = heads[x];
+            heads[x] = g_render_bucket_node_allocation_cursor;
             g_render_bucket_node_allocation_cursor = next_node;
         }
         tag = *((unsigned char *)command + 44);
         command += 11;
-        g_render_current_command_cursor = (int32_t)command;
+        g_render_current_command_cursor = (int32_t *)command;
         --s_command_list_remaining;
     } while (tag == 17 && s_command_list_remaining > 0);
     ++s_command_list_remaining;

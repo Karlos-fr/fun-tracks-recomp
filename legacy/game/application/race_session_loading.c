@@ -31,7 +31,7 @@ uint8_t *g_level_color_file_buffer;
 
 /* Origine : 0x005C43C0 g_FtRenderDataByOffset5C43C0. */
 /** Données de rendu du monde chargées avec le niveau, passées à la scène du monde. */
-FtAddress32 g_race_world_render_data;
+uint8_t *g_race_world_render_data;
 
 /* Origine : 0x00563BE4 g_FtLevelShadowData. */
 uint8_t *g_level_shadow_data;

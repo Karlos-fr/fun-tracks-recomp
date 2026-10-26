@@ -79,10 +79,11 @@ extern FtRendererBucketNode *g_world_eight_byte_record_pool;
 extern uint8_t **g_world_dword_pool1000;
 extern FtSpatialObject **g_world_dword_pool1500;
 extern void **g_world_owned_allocation_table;
-extern FtAddress32 g_world_dword_pool3000;
+extern struct FtRendererCommandListEntry *g_world_object_command_lists;
 extern FtWorldMemoryRegionDescriptor g_world_memory_region_descriptors[500];
 extern int32_t g_world_memory_pool_descriptor_count;
-extern FtAddress32 g_world_twelve_byte_record_pool;
+/** Sommets projetés (x, y, profondeur) des objets visibles, à la suite. */
+extern int32_t *g_world_projected_vertices;
 extern int32_t g_world_owned_allocation_count;
 extern int32_t g_scene_texture_detail_enabled;
 extern FtSpatialObject **g_world_spatial_cell_heads;
@@ -148,13 +149,13 @@ extern int32_t g_scene_texel_variants_disabled;
 
 
 int32_t ft_scene_build_texture_mipmaps(
-    FtAddress32 *texture_slot, int32_t scale_seed, int32_t unused_parameter,
+    uint8_t **texture_slot, int32_t scale_seed, int32_t unused_parameter,
     int32_t mip_level_count, int32_t source_width, int32_t source_height,
     int32_t plane_height, const void *unused_context,
     const unsigned char *palette_rgb);
 void ft_scene_build_palette_interpolated_texture_blocks(
     const unsigned char *source_indices, const unsigned char *palette_rgba,
-    int unused_width, int source_height, FtAddress32 *output_block_planes);
+    int unused_width, int source_height, uint8_t **output_block_planes);
 void ft_scene_convert_indexed_image_with_palette_dither(
     const unsigned char *source, unsigned char *destination,
     int32_t width, int32_t height, int32_t row_stride,
@@ -283,16 +284,6 @@ void ft_scene_build_world_renderer_fixed_rotation_matrix_3x3(
 
 typedef void (__cdecl *FtRendererOpcodeCallback)(void);
 
-typedef struct FtBucketNode {
-    int32_t *payload;
-    struct FtBucketNode *next;
-} FtBucketNode;
-
-typedef struct FtRendererBucketNodeType2 {
-    void *payload;
-    struct FtRendererBucketNodeType2 *next;
-} FtRendererBucketNodeType2;
-
 typedef struct FtRendererType2Payload {
     int32_t kind;
     int32_t triplet_x;
@@ -370,22 +361,11 @@ typedef struct FtRendererTrianglePayload56 {
     int32_t command_value;
 } FtRendererTrianglePayload56;
 
-typedef struct FtWorldRendererDispatchState {
-    unsigned char camera_and_stages[96]; /* +0x00..+0x5F */
-    int command_list_count;      /* 96 : nombre d'objets proches, une liste chacun */
-    int nearby_count_mirror;     /* 100 */
-    int emitted_bucket_count;    /* 104 */
-} FtWorldRendererDispatchState;
-
 /** En-tête du maillage d'un objet : les commandes suivent les vertex_count sommets (x, y, z). */
-typedef struct FtRendererCommandListHeader {
-    int vertex_count;            /* 0 */
-    int command_count;           /* 4 */
-} FtRendererCommandListHeader;
-
+/** Liste de commandes d'un objet visible : son maillage et ses sommets projetés. */
 typedef struct FtRendererCommandListEntry {
-    uint32_t command_list;    /* 0 */
-    uint32_t triplet_table;   /* 4 */
+    const FtWorldMesh *mesh;
+    int32_t *projected_vertices;
 } FtRendererCommandListEntry;
 
 /** Début d'un objet spatial (FtSpatialObject) : son troisième mot désigne la ressource de rendu. */
@@ -394,11 +374,6 @@ typedef struct FtRendererWorldRecordHeader {
     int mesh;                    /* 4 */
     int resource_index;          /* 8 : user_08 de FtSpatialObject */
 } FtRendererWorldRecordHeader;
-
-typedef struct FtRendererBucketNodeOpcode7 {
-    void *payload;
-    struct FtRendererBucketNodeOpcode7 *next;
-} FtRendererBucketNodeOpcode7;
 
 typedef struct FtRendererOpcode7Command {
     int32_t opcode_00;
@@ -431,11 +406,6 @@ typedef struct FtRendererOpcode7Payload {
     int32_t zero_3c;
     int32_t perspective_b_40;
 } FtRendererOpcode7Payload;
-
-typedef struct FtRendererBucketNodeOpcode8 {
-    void *payload; /* 0 */
-    struct FtRendererBucketNodeOpcode8 *next;   /* 4 */
-} FtRendererBucketNodeOpcode8;
 
 typedef struct FtRendererOpcode8Command {
     int32_t opcode_00;          /* 0 */
@@ -484,7 +454,7 @@ void ft_scene_emit_race_overlay_triangle(void);
 void ft_scene_emit_transparent_overlay_triangle_nearer(void);
 void ft_scene_emit_race_overlay_triangle_nearer(void);
 void __cdecl ft_scene_emit_overlay_triangle(
-    uint32_t render_data, int32_t bucket_offset);
+    const uint8_t *render_data, int32_t bucket_offset);
 void __cdecl ft_scene_emit_triangle_renderer_bucket_payload36(void);
 void __cdecl ft_scene_emit_opcode7_renderer_bucket_payload68(void);
 void __cdecl ft_scene_emit_renderer_opcode8_primitive(void);

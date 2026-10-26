@@ -29,7 +29,7 @@ extern uint8_t *g_race_small_work_buffer_a;
 extern uint8_t *g_render_active_color_lookup_table;
 extern FtSimRaceParticipant *g_race_participant_base;
 extern uint8_t *g_level_color_file_buffer;
-extern FtAddress32 g_race_world_render_data;
+extern uint8_t *g_race_world_render_data;
 extern uint8_t *g_level_shadow_data;
 
 

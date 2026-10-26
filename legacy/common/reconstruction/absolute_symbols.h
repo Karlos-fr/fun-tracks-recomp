@@ -122,7 +122,7 @@ extern FtCodePtr32 g_raster_span_head_jump_0; /* 0x005C4310, proven_role_not_nam
 extern FtCodePtr32 g_raster_span_head_jump_1; /* 0x005C4314, proven_role_not_named */
 extern FtCodePtr32 g_raster_span_head_jump_2; /* 0x005C4318, proven_role_not_named */
 extern FtCodePtr32 g_raster_span_head_jump_3; /* 0x005C431C, proven_role_not_named */
-extern FtAddress32 g_race_world_render_data; /* 0x005C43C0, proven_role_not_named */
+extern uint8_t *g_race_world_render_data; /* 0x005C43C0, proven_role_not_named */
 extern int32_t g_world_memory_pool_descriptor_count; /* 0x005C5380, proven */
 extern uint8_t *g_world_transparent_overlay_table; /* 0x005C5384, proven_role_not_named */
 extern int32_t g_world_owned_allocation_count; /* 0x005C53A4, proven */

@@ -172,13 +172,13 @@ void ft_sim_create_world_objects(void)
     aligned_palette = ft_align_address(temporary_palette, 0x10000u);
     if (g_race_is_mip_mapping_enabled == 0) {
         for (texture_index = 0; texture_index < 9; ++texture_index) {
-            ft_scene_build_texture_mipmaps(&((FtAddress32 *)(uintptr_t)g_world_dword_pool1000)[texture_index],500,0,0,64,64,100,(unsigned char *)(uintptr_t)aligned_palette,(unsigned char *)(uintptr_t)g_level_color_file_buffer+8);
+            ft_scene_build_texture_mipmaps(&g_world_dword_pool1000[texture_index],500,0,0,64,64,100,(unsigned char *)(uintptr_t)aligned_palette,(unsigned char *)(uintptr_t)g_level_color_file_buffer+8);
         }
     } else if (g_race_is_mip_mapping_enabled == 1) {
         ft_scene_load_or_build_palette_conversion_table((unsigned char *)(uintptr_t)aligned_palette,(unsigned char *)(uintptr_t)g_level_color_file_buffer+8);
-        ft_scene_build_texture_mipmaps((FtAddress32 *)(uintptr_t)g_world_dword_pool1000,800,0,3,64,64,g_race_level_texture_size/256,(unsigned char *)(uintptr_t)aligned_palette,(unsigned char *)(uintptr_t)g_level_color_file_buffer+8);
+        ft_scene_build_texture_mipmaps(g_world_dword_pool1000,800,0,3,64,64,g_race_level_texture_size/256,(unsigned char *)(uintptr_t)aligned_palette,(unsigned char *)(uintptr_t)g_level_color_file_buffer+8);
         for (texture_index = 1; texture_index < 9; ++texture_index) {
-            ft_scene_build_texture_mipmaps(&((FtAddress32 *)(uintptr_t)g_world_dword_pool1000)[texture_index],500,0,0,64,64,100,(unsigned char *)(uintptr_t)aligned_palette,(unsigned char *)(uintptr_t)g_level_color_file_buffer+8);
+            ft_scene_build_texture_mipmaps(&g_world_dword_pool1000[texture_index],500,0,0,64,64,100,(unsigned char *)(uintptr_t)aligned_palette,(unsigned char *)(uintptr_t)g_level_color_file_buffer+8);
         }
     }
     free((void *)(uintptr_t)temporary_palette);
